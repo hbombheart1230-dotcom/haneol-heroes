@@ -1411,3 +1411,55 @@ msgstr "Vine Hide"
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "도토리 벼락"
 msgstr "Acorn Thunder"
+
+#: data/enemies/boss_general.tres (갈로한 ① 기본기, 도감용, 메인 12-13)
+msgid "도끼 내려찍기"
+msgstr "Axe Cleave"
+
+#: data/enemies/boss_general.tres (갈로한 ② 거리 기술, 도감용, 메인 12-13)
+msgid "말 돌진"
+msgstr "Cavalry Charge"
+
+#: data/enemies/draw/galohan_pool.tres:draw_name
+msgid "돌진 회전 베기"
+msgstr "Charging Spin Cut"
+
+#: data/enemies/draw/galohan_pool.tres:draw_name
+msgid "쓸고 도끼"
+msgstr "Sweep and Axe"
+
+#: data/enemies/yodong_murongxi.tres (모용희 ① 부채꼴, 메인 12-13)
+msgid "칼 휘두르기"
+msgstr "Sword Sweep"
+
+#: data/enemies/yodong_murongxi.tres (모용희 ② 거리 기술)
+msgid "철기 돌진"
+msgstr "Iron Cavalry Charge"
+
+#: data/enemies/draw/murongxi_four_pool.tres:draw_name
+msgid "칼 회오리"
+msgstr "Blade Whirl"
+
+#: data/enemies/draw/murongxi_four_pool.tres:draw_name
+msgid "칼 내려찍기"
+msgstr "Sword Cleave"
+
+#: data/enemies/four_garrisons_chief.tres (이만주 ① 부채꼴, 메인 12-13)
+msgid "칼 베기"
+msgstr "Blade Cut"
+
+#: data/enemies/four_garrisons_chief.tres (이만주 ② 거리 기술)
+msgid "먼 돌진"
+msgstr "Long Charge"
+
+#: data/enemies/draw/limanju_four_pool.tres:draw_name
+msgid "쌍칼 회오리"
+msgstr "Twin-Blade Whirl"
+
+#: data/enemies/draw/limanju_four_pool.tres:draw_name
+msgid "회오리 돌진 베기"
+msgstr "Whirl, Charge and Cut"
+
+#: data/enemies/draw/limanju_four_pool.tres:draw_name
+msgid "사냥개 부르고 내려찍기"
+msgstr "Hounds and Slam"

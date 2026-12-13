@@ -13,69 +13,23 @@
 [ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
 [ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
-[ext_resource type="Resource" path="res://data/enemies/draw/manchuria_pool.tres" id="draw_pool"]
+[ext_resource type="Resource" path="res://data/enemies/draw/galohan_pool.tres" id="draw_pool"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot_normal.tres" id="g_lead_shot_normal"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
-[ext_resource type="Resource" path="res://data/enemies/draw/manchuria/push_spin.tres" id="fz_push"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy/manchuria_lasso_pull.tres" id="fz_pull"]
+[ext_resource type="Resource" path="res://data/enemies/manchuria_ring_rider.tres" id="ring_rider"]
+[ext_resource type="Resource" path="res://data/combat/boss_frame_galohan.tres" id="frame"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
-
-[sub_resource type="Resource" id="Gu_chop_follow"]
-script = ExtResource("2_attack")
-drop_weight = ExtResource("sw_weight")
-kind = 0
-anim = &"attack"
-live_anim = &"l1_attack"
-trigger_range = 300.0
-windup = 0.95
-radius = 110.0
-damage = 25
-cooldown = 2.0
-recovery = 1.3
-bypass_cap = true
-kite_while_aiming = 0.8
-
-[sub_resource type="Resource" id="Gu_sweep"]
-script = ExtResource("2_attack")
-kind = 3
-counter_cue = true
-anim = &"attack2"
-live_anim = &"l1_attack2"
-trigger_range = 220.0
-windup = 0.85
-radius = 230.0
-angle_degrees = 140.0
-damage = 20
-cooldown = 1.6
-recovery = 1.0
-bypass_cap = true
-
-[sub_resource type="Resource" id="Gu_chop_read_follow"]
-script = ExtResource("2_attack")
-drop_weight = ExtResource("sw_weight")
-kind = 0
-anim = &"attack"
-live_anim = &"l1_attack"
-trigger_range = 300.0
-windup = 0.95
-radius = 110.0
-damage = 25
-cooldown = 2.0
-recovery = 1.3
-bypass_cap = true
-kite_while_aiming = 0.8
-
-[sub_resource type="Resource" id="Gu_chop_read_level"]
-script = ExtResource("lvl")
-follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("Gu_chop_read_follow"), SubResource("Gu_chop_read_follow")])
-follow_by_level_gap = 0.4
 
 [sub_resource type="Resource" id="Gu_chop"]
 script = ExtResource("2_attack")
 drop_weight = ExtResource("sw_weight")
 kind = 0
+move_name = "도끼 내려찍기"
+counter_cue = true
+momentum_big = true
 anim = &"attack"
 live_anim = &"l1_attack"
 trigger_range = 300.0
@@ -86,154 +40,6 @@ cooldown = 1.7
 recovery = 1.1
 bypass_cap = true
 kite_while_aiming = 0.8
-level_up = SubResource("Gu_chop_read_level")
-
-[sub_resource type="Resource" id="Gu_sweep_combo"]
-script = ExtResource("2_attack")
-kind = 3
-anim = &"attack2"
-live_anim = &"l1_attack2"
-trigger_range = 220.0
-windup = 0.85
-radius = 230.0
-angle_degrees = 140.0
-damage = 20
-cooldown = 1.6
-recovery = 0.35
-bypass_cap = true
-follow_up = SubResource("Gu_chop_follow")
-follow_gap = 0.35
-
-[sub_resource type="Resource" id="Gu_arrow3"]
-script = ExtResource("2_attack")
-kind = 1
-anim = &"attack"
-live_anim = &"l1_attack"
-trigger_range = 560.0
-windup = 0.8
-damage = 15
-cooldown = 2.4
-recovery = 1.2
-bypass_cap = true
-chain_repeat = true
-projectile_speed = 780.0
-projectile_range = 700.0
-projectile_radius = 14.0
-
-[sub_resource type="Resource" id="Gu_arrow2"]
-script = ExtResource("2_attack")
-kind = 1
-anim = &"attack"
-live_anim = &"l1_attack"
-trigger_range = 560.0
-windup = 0.8
-damage = 15
-cooldown = 2.4
-recovery = 0.2
-bypass_cap = true
-chain_repeat = true
-follow_up = SubResource("Gu_arrow3")
-follow_gap = 0.2
-projectile_speed = 780.0
-projectile_range = 700.0
-projectile_radius = 14.0
-
-[sub_resource type="Resource" id="Gu_arrow1"]
-script = ExtResource("2_attack")
-kind = 1
-anim = &"attack"
-live_anim = &"l1_attack"
-trigger_range = 560.0
-windup = 0.9
-damage = 15
-cooldown = 2.4
-recovery = 0.2
-bypass_cap = true
-chain_repeat = true
-follow_up = SubResource("Gu_arrow2")
-follow_gap = 0.2
-min_range = 280.0
-projectile_speed = 780.0
-projectile_range = 700.0
-projectile_radius = 14.0
-kite_while_aiming = 0.9
-
-[sub_resource type="Resource" id="Gu_arrow_single"]
-script = ExtResource("2_attack")
-kind = 1
-anim = &"attack"
-live_anim = &"l1_attack"
-trigger_range = 560.0
-windup = 0.9
-damage = 15
-cooldown = 2.0
-recovery = 1.0
-bypass_cap = true
-min_range = 280.0
-projectile_speed = 780.0
-projectile_range = 700.0
-projectile_radius = 14.0
-kite_while_aiming = 0.9
-
-[sub_resource type="Resource" id="Gu_spin"]
-script = ExtResource("2_attack")
-kind = 3
-anim = &"attack2"
-live_anim = &"l1_attack2"
-trigger_range = 260.0
-windup = 0.8
-radius = 210.0
-angle_degrees = 360.0
-damage = 20
-cooldown = 2.0
-recovery = 1.4
-bypass_cap = true
-
-[sub_resource type="Resource" id="Gu_charge_spin"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"run"
-live_anim = &"l1_attack"
-trigger_range = 460.0
-windup = 0.9
-length = 480.0
-width = 100.0
-damage = 20
-cooldown = 2.0
-recovery = 0.3
-bypass_cap = true
-follow_up = SubResource("Gu_spin")
-follow_gap = 0.3
-
-[sub_resource type="Resource" id="Gu_shove_arrow"]
-script = ExtResource("2_attack")
-kind = 1
-projectile_speed = 700.0
-anim = &"attack"
-live_anim = &"l1_attack"
-trigger_range = 600.0
-windup = 0.9
-damage = 19
-cooldown = 1.8
-recovery = 0.9
-bypass_cap = true
-
-[sub_resource type="Resource" id="Gu_shove_combo"]
-script = ExtResource("2_attack")
-kind = 2
-anim = &"attack2"
-live_anim = &"l1_attack2"
-trigger_range = 200.0
-windup = 0.9
-radius = 200.0
-damage = 19
-cooldown = 1.8
-recovery = 0.6
-bypass_cap = true
-follow_up = SubResource("Gu_shove_arrow")
-follow_gap = 0.35
-pull_time = 0.3
-push_distance = 200.0
 
 [sub_resource type="Resource" id="Gu_shove"]
 script = ExtResource("2_attack")
@@ -260,6 +66,7 @@ charge_time_by_level = PackedFloat32Array(1, 1, 0.8)
 [sub_resource type="Resource" id="Gu_ride1"]
 script = ExtResource("2_attack")
 kind = 4
+move_name = "말 돌진"
 anim = &"run"
 live_anim = &"l1_attack2"
 trigger_range = 320.0
@@ -278,6 +85,7 @@ level_up = SubResource("Ride_level")
 [sub_resource type="Resource" id="Gu_ride2"]
 script = ExtResource("2_attack")
 kind = 4
+move_name = "말 돌진"
 anim = &"run"
 live_anim = &"l1_attack2"
 trigger_range = 600.0
@@ -300,6 +108,7 @@ level_up = SubResource("Ride_level")
 [sub_resource type="Resource" id="Gu_lunge"]
 script = ExtResource("2_attack")
 kind = 4
+move_name = "말 돌진"
 anim = &"run"
 live_anim = &"l1_attack2"
 trigger_range = 320.0
@@ -316,10 +125,28 @@ recovery = 0.3
 bypass_cap = true
 level_up = SubResource("Ride_level")
 
+[sub_resource type="Resource" id="Gu_lasso"]
+script = ExtResource("2_attack")
+resource_name = "lasso_snare"
+kind = 0
+move_name = "올가미 낚기"
+move_rank = 1
+anim = &"attack2"
+live_anim = &"l1_attack2"
+trigger_range = 460.0
+windup = 0.9
+radius = 130.0
+damage = 12
+cooldown = 3.0
+recovery = 1.0
+bypass_cap = true
+root_time = 0.8
+reuse_after = 40.0
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep_combo"), SubResource("Gu_charge_spin"), SubResource("Gu_chop"), SubResource("Gu_arrow1"), SubResource("Gu_shove_combo"), SubResource("Gu_lunge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_chop"), SubResource("Gu_lunge"), SubResource("Gu_lasso")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_chaser"), ExtResource("6_archer")])
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -329,7 +156,7 @@ stagger_gauge_mult = 1.5
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep_combo"), SubResource("Gu_charge_spin"), SubResource("Gu_chop"), SubResource("Gu_arrow1"), SubResource("Gu_shove_combo"), SubResource("Gu_lunge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_chop"), SubResource("Gu_lunge"), SubResource("Gu_lasso")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_chaser"), ExtResource("5_chaser"), ExtResource("6_archer")])
 invuln_time = 1.8
@@ -338,85 +165,16 @@ seal_label = "짓밟아라!"
 stagger_gauge_mult = 1.5
 stagger_immune = 8.0
 
-[sub_resource type="Resource" id="Gu_hell_sweep"]
-script = ExtResource("2_attack")
-kind = 3
-anim = &"attack2"
-live_anim = &"l1_attack2"
-trigger_range = 220.0
-windup = 0.85
-radius = 230.0
-angle_degrees = 140.0
-damage = 20
-cooldown = 1.8
-recovery = 0.35
-bypass_cap = true
-follow_up = SubResource("Gu_charge_spin")
-follow_gap = 0.35
-
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Gu_hell_sweep"), SubResource("Gu_arrow1"), SubResource("Gu_chop"), SubResource("Gu_shove")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_chop"), SubResource("Gu_lunge"), SubResource("Gu_lasso")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
 seal_label = "끝장내라!"
 stagger_gauge_mult = 1.5
 stagger_immune = 8.0
-
-[sub_resource type="Resource" id="Gu_hell_arrow"]
-script = ExtResource("2_attack")
-resource_name = "hell_arrow"
-kind = 1
-anim = &"attack"
-live_anim = &"l1_attack"
-trigger_range = 560.0
-windup = 0.9
-damage = 15
-cooldown = 2.4
-recovery = 0.2
-bypass_cap = true
-min_range = 280.0
-projectile_speed = 780.0
-projectile_range = 700.0
-projectile_radius = 14.0
-
-[sub_resource type="Resource" id="Beat_ride3"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"run"
-live_anim = &"l1_attack2"
-trigger_range = 2000.0
-windup = 1.0
-length = 560.0
-width = 110.0
-charge_time = 0.3
-miss_overshoot = 60.0
-damage = 20
-cooldown = 2.0
-recovery = 0.6
-bypass_cap = true
-resource_name = "beat_ride3"
-
-[sub_resource type="Resource" id="Beat_ride2"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"run"
-live_anim = &"l1_attack2"
-trigger_range = 2000.0
-windup = 1.0
-length = 560.0
-width = 110.0
-charge_time = 0.3
-miss_overshoot = 60.0
-damage = 20
-cooldown = 2.0
-recovery = 0.3
-bypass_cap = true
-follow_up = SubResource("Beat_ride3")
-follow_gap = 0.35
-resource_name = "beat_ride2"
 
 [sub_resource type="Resource" id="Beat_ride1"]
 script = ExtResource("2_attack")
@@ -431,25 +189,43 @@ charge_time = 0.3
 miss_overshoot = 60.0
 damage = 20
 cooldown = 2.0
+recovery = 0.6
+bypass_cap = true
+resource_name = "beat_ride1"
+
+[sub_resource type="Resource" id="Beat_hoof"]
+script = ExtResource("2_attack")
+resource_name = "beat_hoof"
+kind = 0
+anim = &"attack2"
+live_anim = &"l1_attack2"
+trigger_range = 2000.0
+windup = 1.0
+radius = 0.0
+damage = 0
+cooldown = 2.0
 recovery = 0.3
 bypass_cap = true
-follow_up = SubResource("Beat_ride2")
+spawn_on_strike = ExtResource("ring_rider")
+spawn_cap = 3
+spawn_count = 3
+spawn_gap = 230.0
+spawn_arc = 180.0
+follow_up = SubResource("Beat_ride1")
 follow_gap = 0.35
-resource_name = "beat_ride1"
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")
-attack = SubResource("Beat_ride1")
-label = "말을 몰아라!"
+attack = SubResource("Beat_hoof")
+label = "말발굽 몰이"
 down_time = 2.0
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
 break_gauge_mult = 0.4
 big_beat = SubResource("BigBeat")
-smarts_follow = SubResource("Gu_chop_follow")
+frame = ExtResource("frame")
 frenzy = ExtResource("frenzy")
-frenzy_push = ExtResource("fz_push")
 frenzy_pull = ExtResource("fz_pull")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
@@ -467,7 +243,6 @@ phase_anim = &"attack2"
 chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
-smarts_follow_2 = SubResource("Gu_hell_arrow")
 
 [sub_resource type="Resource" id="Read_dash"]
 script = ExtResource("g_trait_script")
@@ -522,7 +297,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep"), SubResource("Gu_chop"), SubResource("Gu_arrow_single"), SubResource("Gu_shove"), SubResource("Gu_ride1")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_chop"), SubResource("Gu_ride1"), SubResource("Gu_lasso")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 sat_override = 1.5

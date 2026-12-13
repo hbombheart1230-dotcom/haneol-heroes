@@ -88,7 +88,7 @@ func test_hp_mult_framed_only() -> void:
 	assert_int(BossHpScale.for_hero(BOSS, hero).max_hp).is_equal(roundi(BOSS.max_hp * BossHpScale.mult(u, hero) * FRAME.hp_mult))
 	assert_float(BossHpScale.mult(BOSS, null)).is_equal_approx(FRAME.hp_mult, 0.001)
 	assert_float(BossHpScale.mult(u, null)).is_equal(1.0)
-	var other := load("res://data/enemies/boss_general.tres") as EnemyData
+	var other := load("res://tests/data/galohan_19_2e.tres") as EnemyData  # 틀 없는 우두머리 (옛 갈로한)
 	assert_float(BossHpScale.frame_mult(other)).is_equal(1.0)
 
 

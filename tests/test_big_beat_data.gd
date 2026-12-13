@@ -72,7 +72,7 @@ func test_beat_rules() -> void:
 
 ## 난이도 배율 사본(StatBands)에도 큰 박자 사슬이 같은 배율로 들어간다.
 func test_scaled_copy_scales_beat() -> void:
-	var src := load(DIR + "boss_general.tres") as EnemyData
+	var src := load("res://tests/data/galohan_19_2e.tres") as EnemyData  # 옛 갈로한 (3연 돌진 큰 박자, 피해 20) — 4기술 갈로한은 첫 수가 기마 에워싸기(피해 0)
 	var m := {"hp": 1.0, "damage": 2.0, "move": 1.0, "attack_speed": 1.0}
 	var feel := StatBands._feel(src.boss_feel, m, {})
 	assert_object(feel.big_beat).is_not_same(src.boss_feel.big_beat)

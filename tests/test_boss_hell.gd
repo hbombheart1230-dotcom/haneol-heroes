@@ -40,7 +40,7 @@ func test_hell_three_or_four_each() -> void:
 
 ## 둘째 고리는 난이도가 지옥일 때만 (똑똑함 칸 3은 보통에서도 나온다).
 func test_follow2_only_in_hell() -> void:
-	var e := _d("boss_general")
+	var e := ResourceLoader.load("res://tests/data/galohan_19_2e.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData  # 옛 갈로한 (지옥 둘째 고리 화살) — 4기술 갈로한은 뽑기뿐
 	var f2 := e.boss_feel.smarts_follow_2
 	assert_object(f2).is_not_null()
 	assert_str(f2.resource_name).is_equal("hell_arrow")

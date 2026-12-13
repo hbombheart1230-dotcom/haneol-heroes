@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 만주 우두머리 뽑기 묶음 넷 (C1, BossDraw 틀 위): 말발굽 흙먼지(느리게 장판)·기마 에워싸기(영웅 뒤 호에 기마 셋, 보스 쪽 빈틈)·
 ## 화살 비(둘레 세 자리 함께 터짐)·밀쳐내기 회전(충격파 밀치기). 뽑을 수 0 = 보통 그대로, 벽 + 밀치기는 함께 안 뽑는다.
 
-const BOSS := "res://data/enemies/boss_general.tres"
+const BOSS := "res://tests/data/galohan_19_2e.tres"  # 옛 갈로한: 만주 묶음은 객귀 갈로한이 그대로 씀, 4기술 갈로한은 galohan_pool (test_galohan_four_skills)
 const POOL := "res://data/enemies/draw/manchuria_pool.tres"
 const DIR := "res://data/enemies/draw/manchuria/%s.tres"
 

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BossFrameCallsData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_frame_calls_data.gd" id="1_calls"]
+[ext_resource type="Resource" path="res://data/enemies/yodong_soldier.tres" id="2_chaser"]
+[ext_resource type="Resource" path="res://data/formations/murongxi_groggy_archers.tres" id="3_ga"]
+[ext_resource type="Resource" path="res://data/formations/murongxi_entrance_archers.tres" id="4_ea"]
+[ext_resource type="Resource" path="res://data/enemies/yodong_shieldman.tres" id="5_heavy"]
+
+[resource]
+script = ExtResource("1_calls")
+groggy_melee = ExtResource("2_chaser")
+groggy_melee_count = 10
+groggy_gunners = ExtResource("3_ga")
+groggy_gunner_lines_max = 1
+groggy_gunner_leave = 0.8
+shout_label = "막아라!"
+entrance_hp = 0.7
+entrance_melee = ExtResource("2_chaser")
+entrance_melee_count = 12
+entrance_gunners = ExtResource("4_ea")
+entrance_mid_slot = 0
+frenzy_mid_slot = 1
+fall_back_px = 270.0
+fall_back_time = 4.0
+fall_back_speed_mult = 1.6
+harass_damage_mult = 0.5
+melee_cap = 16
+melee_mix = ExtResource("5_heavy")
+melee_mix_every = 4
+rush_rows = 3
+wave_gap = 3.0
