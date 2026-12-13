@@ -56,21 +56,28 @@ func test_level_weapon_turns_the_aim_forward() -> void:
 
 ## 12-13 이만주: 칼날이 위팔·허벅지 뼈에 묶여 휘던 것 → 가공 모델에서 rigid 캡슐 안 정점은 모두 손뼈 100%.
 func test_four_garrisons_chief_blade_is_bound_to_the_hand_in_the_packed_model() -> void:
-	assert_int(_bound_in_packed("four_garrisons_chief", "four_garrisons_chief")).is_greater(500)
+	assert_int(_bound_in_packed("four_garrisons_chief", "four_garrisons_chief")).is_greater(1100)
 
 
 ## 12-13 적장 4: 거란 언월도(손), 와키자카 등 깃대·깃발(등뼈), 구루시마 칼날(칼자루 뼈)도 한 뼈에 100%.
-func test_commander_weapons_are_bound_to_one_bone_in_the_packed_models() -> void:
-	assert_int(_bound_in_packed("biryeo_chieftain", "biryeo_chieftain")).is_greater(1500)
-	assert_int(_bound_in_packed("waegun_commander", "waegun_commander")).is_greater(1500)
-	assert_int(_bound_in_packed("myeong_kurushima", "myeong_kurushima")).is_greater(50)
+## 하한 = 12-13 가공 때 묶인 정점 수(이만주 1177, 아래 2060·1835·61)보다 조금 낮게 — 캡슐이 빠지거나 줄면 깨진다.
+func test_khitan_glaive_is_bound_to_the_hand() -> void:
+	assert_int(_bound_in_packed("biryeo_chieftain", "biryeo_chieftain")).is_greater(1900)
+
+
+func test_wakizaka_banner_pole_and_cloth_are_bound_to_the_spine() -> void:
+	assert_int(_bound_in_packed("waegun_commander", "waegun_commander")).is_greater(1700)
+
+
+func test_kurushima_blade_is_bound_to_the_hilt_bone() -> void:
+	assert_int(_bound_in_packed("myeong_kurushima", "myeong_kurushima")).is_greater(55)
 
 
 ## 굽기 설정의 rigid 캡슐 안 정점이 모두 그 뼈 100%인지 보고 그 수를 돌려준다.
 func _bound_in_packed(job_name: String, model_dir: String) -> int:
 	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % job_name))
 	var boxes: Array = job["rigid"]["boxes"]
-	var model: Node = (load("res://assets/live3d/%s/model.scn" % model_dir) as PackedScene).instantiate()
+	var model: Node = auto_free((load("res://assets/live3d/%s/model.scn" % model_dir) as PackedScene).instantiate())
 	var mi := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var bone := RigidWeapon.bind_index(mi.skin, null, String(job["rigid"]["bone"]))
 	var arr := (mi.mesh as ArrayMesh).surface_get_arrays(0)
@@ -84,7 +91,6 @@ func _bound_in_packed(job_name: String, model_dir: String) -> int:
 			n += 1
 			assert_int(bones[i * per]).is_equal(bone)
 			assert_float(weights[i * per]).is_equal_approx(1.0, 0.001)
-	model.free()
 	return n
 
 

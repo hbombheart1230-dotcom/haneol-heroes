@@ -13,6 +13,11 @@ extends SceneTree
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
+	var need := 3 if a.size() > 0 and String(a[0]) == "dump" else 5
+	if a.size() < need:
+		printerr("WEAPON-CUT 쓰기: dump <모델.glb> <이름> | cut <모델.glb> <뼈> <캡슐 JSON> <출력.scn> [mirror]")
+		quit(1)
+		return
 	var mi := _mesh(String(a[1]))
 	if mi == null:
 		printerr("WEAPON-CUT 메시 없음 ", a[1])
@@ -21,7 +26,11 @@ func _initialize() -> void:
 	if String(a[0]) == "dump":
 		_dump(mi, String(a[2]))
 	else:
-		var boxes: Array = JSON.parse_string(String(a[3]))
+		var boxes = JSON.parse_string(String(a[3]))
+		if not boxes is Array or (boxes as Array).is_empty():
+			printerr("WEAPON-CUT 캡슐 JSON을 읽지 못함 ", a[3])
+			quit(1)
+			return
 		quit(_cut(mi, String(a[2]), boxes, String(a[4]), a.size() > 5 and String(a[5]) == "mirror"))
 		return
 	quit()
@@ -60,6 +69,9 @@ func _cut(mi: MeshInstance3D, bone: String, boxes: Array, out: String, mirror :=
 		return 1
 	var to_bone: Transform3D = mi.skin.get_bind_pose(bind)
 	var unit := to_bone.basis.get_scale().x  # cm 뼈대(바인드 ×100)면 미터로 되돌린다 → 소품은 늘 미터 (cm 뼈대에 붙일 땐 prop scale 100)
+	if unit <= 0.0001:
+		printerr("WEAPON-CUT 바인드 포즈 크기가 0")
+		return 1
 	to_bone = Transform3D(to_bone.basis / unit, to_bone.origin / unit)
 	var flip := Basis.from_scale(Vector3(-1, 1, 1)) if mirror else Basis.IDENTITY
 	var arr := (mi.mesh as ArrayMesh).surface_get_arrays(0)
@@ -67,7 +79,6 @@ func _cut(mi: MeshInstance3D, bone: String, boxes: Array, out: String, mirror :=
 	var nrm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-	var keep := {}
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tris := 0
@@ -83,7 +94,6 @@ func _cut(mi: MeshInstance3D, bone: String, boxes: Array, out: String, mirror :=
 		for jj in 3:
 			var j: int = 2 - jj if mirror else jj  # 거울이면 감는 방향도 뒤집어 앞면 유지
 			var i := idx[t + j]
-			keep[i] = true
 			if not nrm.is_empty():
 				st.set_normal((to_bone.basis * (flip * nrm[i])).normalized())
 			if not uv.is_empty():
@@ -106,6 +116,6 @@ func _cut(mi: MeshInstance3D, bone: String, boxes: Array, out: String, mirror :=
 	ps.pack(node)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out.get_base_dir()))
 	var err := ResourceSaver.save(ps, out)
-	print("WEAPON-CUT ", out, " tris=", tris, " verts=", keep.size(), " save=", err)
+	print("WEAPON-CUT ", out, " tris=", tris, " verts=", mesh.surface_get_array_len(0), " save=", err)
 	node.free()
 	return err
