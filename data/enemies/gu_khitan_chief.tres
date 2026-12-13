@@ -23,7 +23,7 @@
 [ext_resource type="Resource" path="res://data/enemies/frenzy/manchuria_lasso_pull.tres" id="fz_pull"]
 
 [ext_resource type="Resource" path="res://data/enemies/feel/tsushima_crossbow_feel.tres" id="pr_feel"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
 
 [sub_resource type="Resource" id="Gu_chop_follow"]
 script = ExtResource("2_attack")

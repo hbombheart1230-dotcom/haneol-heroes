@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/mid_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_mid_fx.tres" id="fx_waegun"]
 [ext_resource type="Resource" path="res://data/enemies/draw/waegun_elite_pool.tres" id="draw_pool"]
 
 [sub_resource type="Resource" id="El_charge_follow"]

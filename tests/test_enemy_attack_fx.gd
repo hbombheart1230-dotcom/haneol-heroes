@@ -145,10 +145,11 @@ func test_waegun_elites_share_the_set() -> void:
 			"ny_flagship_captain", "ny_ironclad_elite", "tsushima_elite_captain", "noryang_ninja"]:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_bool(e.is_elite or e.is_boss).override_failure_message(id).is_true()
-		assert_object(e.attack_fx).override_failure_message(id).is_same(fx)
+		assert_object(e.attack_fx).override_failure_message(id).is_same(_army(e, fx))
 	# 신라 구원의 정예는 왜 (이와와케·사키노 스쿠네…) — 왜군 벌
 	for id in ["silla_elite_captain", "silla_spear", "silla_archer", "silla_shaman"]:
-		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_same(fx)
+		var s := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_object(s.attack_fx).override_failure_message(id).is_same(_army(s, fx))
 
 
 ## 북방 (거란·여진·후연, 객귀 포함) 정예·중장 (2단계): 얼음 청록 벌. 우두머리는 각 boss-frame 뒤.
@@ -158,7 +159,7 @@ func test_north_elites_share_the_north_set() -> void:
 			"fg_clan_chief", "fg_forest_brave", "gu_khitan_chief", "gu_yan_wall_archer"]:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_bool(e.is_elite).override_failure_message(id).is_true()
-		assert_object(e.attack_fx).override_failure_message(id).is_same(fx)
+		assert_object(e.attack_fx).override_failure_message(id).is_same(_army(e, fx))
 	for id in ["yodong_murongxi", "boss_general", "four_garrisons_chief", "jurchen_chieftain"]:  # 대장은 제 세트 (test_boss_fx_sets) 또는 없음, 정예 벌은 아님
 		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_not_same(fx)
 
@@ -170,6 +171,32 @@ func test_garden_elites_share_the_garden_set() -> void:
 	for id in ["cc_mantis_captain", "cc2_old_frog", "cc_beetle_drummer", "mk_mantis_chief", "mk_beast", "gu_painted_toad"]:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_bool(e.is_elite).override_failure_message(id).is_true()
-		assert_object(e.attack_fx).override_failure_message(id).is_same(fx)
+		assert_object(e.attack_fx).override_failure_message(id).is_same(_army(e, fx))
 	for id in ["cc_frog", "chochungdo2_mantis", "mukpodo_squirrel"]:  # 대장은 제 세트 (test_boss_fx_sets) 또는 없음, 정예 벌은 아님
 		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_not_same(fx)
+
+
+## 중장(무리 우두머리, boss_feel 있음)은 군대 벌의 '강하게' 짝 (메인 12-13): 같은 그림·색, 맞는 순간 세기만. 정예는 군대 벌 그대로.
+func _army(e: EnemyData, fx: EnemyFxSet) -> EnemyFxSet:
+	return load(fx.resource_path.replace("_fx.tres", "_mid_fx.tres")) if e.boss_feel else fx
+
+
+func test_mid_sets_are_the_army_art_only_stronger() -> void:
+	for army in ["waegun", "north", "garden"]:
+		var base := load("res://data/vfx/enemy/%s_fx.tres" % army) as EnemyFxSet
+		var mid := load("res://data/vfx/enemy/%s_mid_fx.tres" % army) as EnemyFxSet
+		assert_float(base.boost()).is_equal(1.0)
+		assert_float(mid.boost()).override_failure_message(army).is_greater(1.0)
+		assert_int(mid.grade).is_equal(EnemyFxSet.Grade.STRONG)
+		for slot in ["windup", "strike", "impact"]:
+			var a: Array = base.get(slot)
+			var b: Array = mid.get(slot)
+			assert_int(b.size()).is_equal(a.size())
+			for i in a.size():
+				if a[i] == null:
+					assert_object(b[i]).is_null()
+				else:
+					var ta: Texture2D = a[i].decal if a[i].decal else a[i].strip
+					var tb: Texture2D = b[i].decal if b[i].decal else b[i].strip
+					assert_str((tb as AtlasTexture).atlas.resource_path).is_equal((ta as AtlasTexture).atlas.resource_path)
+					assert_float(b[i].decal_size).is_equal(a[i].decal_size)

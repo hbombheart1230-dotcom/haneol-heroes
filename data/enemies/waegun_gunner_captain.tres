@@ -13,7 +13,7 @@
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="g_lead_shot"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_mid_fx.tres" id="fx_waegun"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark"]
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")

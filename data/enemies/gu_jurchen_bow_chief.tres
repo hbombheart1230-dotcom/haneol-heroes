@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/hard_kite.tres" id="g_hard_kite"]
 
 [ext_resource type="Resource" path="res://data/enemies/feel/gyeongbok_mid_group_feel.tres" id="pr_feel"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")

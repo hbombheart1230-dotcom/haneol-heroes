@@ -9,7 +9,7 @@
 [ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="6_gunner"]
 [ext_resource type="Resource" path="res://data/enemies/feel/cc2_toad_feel.tres" id="feel"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/garden_fx.tres" id="fx_garden"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_mid_fx.tres" id="fx_garden"]
 [ext_resource type="Resource" path="res://data/enemies/draw/sejong_saimdang_mid/c2_spit.tres" id="spit"]
 [ext_resource type="Resource" path="res://data/enemies/traits/drum_volley_normal.tres" id="drum_normal"]
 

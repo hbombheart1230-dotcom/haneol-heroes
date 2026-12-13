@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
 [ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark_script"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
 
 [sub_resource type="Resource" id="Rain_marks"]
 script = ExtResource("mark_script")

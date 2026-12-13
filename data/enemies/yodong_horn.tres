@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/yodong_horn_feel.tres" id="feel"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/traits/drum_volley_normal.tres" id="drum_normal"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
 [ext_resource type="Resource" path="res://data/enemies/draw/gwanggaeto_mid/frozen_stones.tres" id="stones"]
 
 [sub_resource type="Resource" id="Horn_call"]

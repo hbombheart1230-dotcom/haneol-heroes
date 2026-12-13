@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/mk_frog_feel.tres" id="feel"]
 
 [ext_resource type="Resource" path="res://data/enemies/feel/mk_frog_feel.tres" id="pr_feel"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/garden_fx.tres" id="fx_garden"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_mid_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
