@@ -29,4 +29,11 @@ items = Array[Dictionary]([{
 "prop": "duel_scale",
 "res": "res://data/feel/commander_size.tres",
 "values": [0.0, 0.68, 0.62]
+}, {
+"default": 1,
+"id": &"physics_catchup",
+"label": "밀린 물리 따라잡기",
+"prop": "max_steps",
+"res": "res://data/feel/physics_catchup.tres",
+"values": [8, 4, 3]
 }])
