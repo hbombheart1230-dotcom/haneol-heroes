@@ -1411,3 +1411,11 @@ msgstr "Vine Hide"
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "도토리 벼락"
 msgstr "Acorn Thunder"
+
+#: data/enemies/cc_frog.tres (오이당 ① 기본기, 도감용, 메인 12-13)
+msgid "앞발 후려치기"
+msgstr "Paw Slap"
+
+#: data/enemies/cc_frog.tres (오이당 ② 거리 기술, 도감용, 메인 12-13)
+msgid "끈끈이 침"
+msgstr "Sticky Spit"
