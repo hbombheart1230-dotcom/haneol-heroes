@@ -11,6 +11,7 @@ const CHASER := preload("res://data/enemies/chaser.tres")
 const BOSS := preload("res://data/enemies/boss_general.tres")
 const ELITE := preload("res://data/enemies/cc2_frog_elite.tres")
 const MID := preload("res://data/enemies/elite_warrior.tres")  # boss_feel = 중간 우두머리
+const HEAVY := preload("res://data/enemies/heavy.tres")  # 중장병 (슈퍼아머, 배율 0.3)
 const DT := 1.0 / 60.0
 
 var player: Player
@@ -142,16 +143,21 @@ func test_skips_flying_and_behind() -> void:
 	assert_bool(behind.launch.active()).is_false()
 
 
-## 대장급만 빠짐 (12-14): 정예는 같은 자리면 (배율대로 조금) 끌리고, 대장·중간 우두머리는 안 끌린다.
+## 대장급만 빠짐 (12-14): 정예(갑옷이 깨지면 — 갑옷 있는 동안은 예전처럼 안 밀림)·중장병은 배율대로 끌리고, 대장·중간 우두머리는 안 끌린다.
 func test_elite_pulled_bosses_not() -> void:
 	var elite := _enemy_at(Vector2(_pull_x(), 0), ELITE)
-	var grunt := _enemy_at(Vector2(_pull_x(), 40), CHASER)
+	var armored := _enemy_at(Vector2(_pull_x(), -80), ELITE)
+	var heavy := _enemy_at(Vector2(_pull_x(), 40), HEAVY)
 	var boss := _enemy_at(Vector2(_pull_x(), -40), BOSS)
 	var mid := _enemy_at(Vector2(_pull_x(), 80), MID)
+	if elite.poise:
+		elite.poise.armor = 0.0  # 갑옷 깨진 정예
 	assert_bool(CritterSwat.is_boss_tier(mid)).is_true()
-	assert_int(_pull_at(3)).is_equal(2)
+	var armor_on := armored.poise != null and armored.poise.is_armored()
+	assert_int(_pull_at(3)).is_equal(2 if armor_on else 3)
 	assert_bool(elite.launch.active()).is_true()
-	assert_bool(grunt.launch.active()).is_true()
+	assert_bool(heavy.launch.active()).is_true()
+	assert_bool(armored.launch.active()).is_equal(not armor_on)
 	assert_bool(boss.launch.active()).is_false()
 	assert_bool(mid.launch.active()).is_false()
 

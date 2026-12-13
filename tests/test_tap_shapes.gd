@@ -222,6 +222,7 @@ func test_gw_aftershock_keeps_first_direction() -> void:
 	player.hero = GW
 	var q := (GW.kit.tap as QuakeSkill).duplicate() as QuakeSkill
 	q.body_motion = null
+	q.fan = GW_FAN  # 부채일 때만 방향이 있다 (18.9 원은 뒤도 맞음)
 	q.aftershock_delay = 0.1
 	var back := _enemy(Vector2(-q.radius * 0.5, 0))
 	var run := QuakeSkill.AftershockRun.new(q, ctx, player.global_position, Vector2.RIGHT)
