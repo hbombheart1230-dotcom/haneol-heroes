@@ -18,6 +18,9 @@ func test_make_table() -> void:
 	var heroes: Array = HEROES if pick == "" else Array(pick.split(","))
 	var seeds := maxi(int(OS.get_environment("HH_SEEDS")), 3) if OS.get_environment("HH_SEEDS") != "" else 3
 	var rows := {}
+	var old_size := get_tree().root.size
+	if OS.get_environment("HH_VS_PORTRAIT") == "1":
+		get_tree().root.size = Vector2i(720, 1280)  # 세로 폰 (사람 봇 시뮬과 같게)
 	for hid: String in heroes:
 		var camp := (load("res://data/campaigns/%s.tres" % hid) as HeroCampaign)
 		for slot in camp.slots:
@@ -25,9 +28,11 @@ func test_make_table() -> void:
 			for s in seeds:
 				var g: Array = await GrownHeroes.take(self, hid, s + 1, GrownHeroes.At.BOSS, String(slot.id))
 				got.append([int(g[1]), g[3]])
+				print("[rush-seed] %s %s seed %d level %d %s" % [hid, slot.id, s + 1, int(g[1]), JSON.stringify(g[3])])  # 중앙값 표용 (씨앗마다 패)
 			var row := BossRushTable.summarize(got)
 			rows[BossRushTable.key(hid, slot.id)] = row
 			print("[rush-row] %s %s levels %s -> %s" % [hid, slot.id, str(got.map(func(x: Array) -> int: return x[0])), JSON.stringify(row)])
 			GrownHeroes._cache.clear()  # 사본이 쌓이지 않게
 	print("[rush-table] " + JSON.stringify(rows))
+	get_tree().root.size = old_size
 	assert_int(rows.size()).is_greater(0)
