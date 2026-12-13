@@ -18,7 +18,7 @@ static func draw(c: CanvasItem, hp_rect: Rect2, b: Enemy) -> void:
 	var r := Rect2(hp_rect.position.x, hp_rect.end.y + GAP, hp_rect.size.x * W_FRAC, H)
 	paint(c, r, b, k, 4.0)
 	if BossBreak.broken(b):
-		var a := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 90.0)
+		var a := 0.65 + 0.35 * sin(PromoClock.msec() / 90.0)
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x + 6.0, r.end.y + 2.0), Loc.t(LABEL), 26, Color(BROKEN, a), r.size.x,
 			Color(0, 0, 0, 0.9), 8)
 

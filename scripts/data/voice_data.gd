@@ -23,7 +23,7 @@ func say(owner: Node, use: StringName, fb: Feedback = null) -> bool:
 	var f := fb if fb else Feedback.instance
 	if f == null or not is_instance_valid(f):
 		return false
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := PromoClock.msec() / 1000.0
 	var last: Dictionary = owner.get_meta(META, {})
 	if now - float(last.get(use, -INF)) < float(gaps.get(use, default_gap)) or now - float(last.get(&"_any", -INF)) < any_gap:
 		return false

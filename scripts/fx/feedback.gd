@@ -218,7 +218,7 @@ static func poise_broken(_pos: Vector2, armor: bool) -> void:
 
 ## 타격 진동 (Haptics → 설정 "타격 진동"을 따름). haptic_min_gap 안에 다시 오면 무시 (더 센 진동만 덮어씀). 진동했으면 true.
 func haptic(ms: int, amplitude: float) -> bool:
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := PromoClock.msec() / 1000.0
 	if not Haptics.passes_gap(now - _last_haptic, feel.haptic_min_gap, ms * amplitude, _last_haptic_power):
 		return false
 	if not Haptics.pulse(ms, amplitude):

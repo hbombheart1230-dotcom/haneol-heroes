@@ -53,7 +53,7 @@ static func on_blocked_hit(e: Enemy) -> void:
 	var d := data_of(e)
 	if d == null or d.block_strokes <= 0 or GameTime.clock.is_valid():
 		return
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := PromoClock.msec() / 1000.0
 	if now - float(e.get_meta(BLOCK_AT, -INF)) < BossArmorFx.GAP:
 		return
 	e.set_meta(BLOCK_AT, now)

@@ -93,7 +93,7 @@ func is_on(pos: Vector2) -> bool:
 
 ## 누름 처리 (테스트에서 직접 부른다). 단추 위의 누름이면 true (영웅 조작으로 넘기지 않음).
 func handle_touch(index: int, pos: Vector2, pressed: bool, time: float = -1.0) -> bool:
-	var now := time if time >= 0.0 else Time.get_ticks_msec() / 1000.0
+	var now := time if time >= 0.0 else PromoClock.msec() / 1000.0
 	if not visible or not shown():
 		_press_index = -1
 		return false
@@ -201,7 +201,7 @@ func _hand_to_move(index: int, screen_pos: Vector2) -> void:
 	e.index = index
 	e.position = screen_pos
 	e.pressed = true
-	tc.handle_event(e, Time.get_ticks_usec() / 1_000_000.0)
+	tc.handle_event(e, PromoClock.usec() / 1_000_000.0)
 
 
 ## 화면 좌표 → 이 칸 좌표 (HUD는 화면 전체).

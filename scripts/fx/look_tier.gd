@@ -82,11 +82,11 @@ static func take_fresh(ramp: VfxRamp) -> bool:
 
 ## 조각 그림이 첫 기술이면: sec초 동안 그 줄 조각에 금빛 테 (LookDecor.piece).
 static func fresh_pieces_until(ramp: VfxRamp, sec: float) -> void:
-	_fresh_pieces_ms[clampi(ramp.row, 0, 3)] = Time.get_ticks_msec() + int(sec * 1000.0)
+	_fresh_pieces_ms[clampi(ramp.row, 0, 3)] = PromoClock.msec() + int(sec * 1000.0)
 
 
 static func pieces_fresh(ramp: VfxRamp) -> bool:
-	return ramp != null and Time.get_ticks_msec() < _fresh_pieces_ms[clampi(ramp.row, 0, 3)]
+	return ramp != null and PromoClock.msec() < _fresh_pieces_ms[clampi(ramp.row, 0, 3)]
 
 
 ## 기술을 쓸 때 소리 겹 (4단계): 영웅 자료의 sfx_layer.

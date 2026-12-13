@@ -33,7 +33,7 @@ static func draw(c: CanvasItem, b: Enemy, chip: float, width: float, top: float 
 	var guard := b.phase_invuln > 0.0
 	var fill := INVULN if guard else FILL
 	if guard:  # 전환 무적: 금빛으로 맥박
-		fill = fill.lerp(Color.WHITE, 0.15 + 0.15 * sin(Time.get_ticks_msec() / 90.0))
+		fill = fill.lerp(Color.WHITE, 0.15 + 0.15 * sin(PromoClock.msec() / 90.0))
 	var st := InkUiStyle.default()
 	InkPaint.bar(c, r, 0.0, fill, Color(1, 1, 1, 1.0), PAD, Color(st.bar_under, 0.5))  # 한지 밑칠 + 먹 획 바탕
 	_gold_trim(c, r)

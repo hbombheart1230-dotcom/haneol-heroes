@@ -52,7 +52,7 @@ func on_end(pos: Vector2, enemies: Array, now_sec: float = -1.0) -> int:
 		return 0
 	if draw_path:
 		_draw_path(pos)  # 지나간 길은 대시마다
-	var now := now_sec if now_sec >= 0.0 else (float(clock.call()) if clock.is_valid() else Time.get_ticks_msec() / 1000.0)
+	var now := now_sec if now_sec >= 0.0 else (float(clock.call()) if clock.is_valid() else PromoClock.msec() / 1000.0)
 	if now - _last_effect < style.end_cooldown:
 		return 0  # 연속 대시: 도착 그림·효과 모두 간격마다 한 번 (자취는 계속)
 	_last_effect = now

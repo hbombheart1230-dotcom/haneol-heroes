@@ -10,7 +10,7 @@ const META := &"frenzy_roar_motion"
 
 
 static func now() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return PromoClock.msec() / 1000.0
 
 
 ## 광폭 외침 시작 (FrenzyCry.start): 몸짓을 건다. 영웅이 오른쪽이면 왼쪽(뒤)으로 젖힌다.

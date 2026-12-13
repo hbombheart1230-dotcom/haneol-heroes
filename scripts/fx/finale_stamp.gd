@@ -27,12 +27,12 @@ static func play(fb: Feedback, boss_screen: Vector2 = Vector2(-1, -1), d: Finale
 	s.process_mode = Node.PROCESS_MODE_ALWAYS
 	layer.add_child(s)
 	fb.add_child(layer)
-	s._t0_ms = Time.get_ticks_msec()
+	s._t0_ms = PromoClock.msec()
 	return s
 
 
 func elapsed() -> float:
-	return float(Time.get_ticks_msec() - _t0_ms) / 1000.0
+	return float(PromoClock.msec() - _t0_ms) / 1000.0
 
 
 func total_time() -> float:

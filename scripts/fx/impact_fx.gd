@@ -14,7 +14,7 @@ static func hit_label(fb: Feedback, pos: Vector2, bonus: int) -> bool:
 		return false
 	var im := fb.feel.impact_data()
 	var lab := HitBonus.label(bonus, im)
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := PromoClock.msec() / 1000.0
 	if lab[0] == "" or now - _last_label < im.label_min_gap:
 		return false
 	_last_label = now

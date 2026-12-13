@@ -88,7 +88,7 @@ static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 			"unlock":  # 순서대로 열기: 다음 영웅이 열렸다
 				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.unlock_line, 34, UiStyle.GOLD, w, Color(0, 0, 0, 0.7), 4)
 			"look":  # 붓글씨 한 줄이 1.2초 동안 떠오르고 금빛 줄이 펼쳐진다
-				var k := clampf(float(Time.get_ticks_msec() - hud.look_at_ms) / 1200.0, 0.0, 1.0)
+				var k := clampf(float(PromoClock.msec() - hud.look_at_ms) / 1200.0, 0.0, 1.0)
 				var e := 1.0 - pow(1.0 - k, 3.0)
 				y -= 10.0 * (1.0 - e)
 				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.look_line, 30, Color(UiStyle.GOLD, e), w, Color(0, 0, 0, 0.7 * e), 4)

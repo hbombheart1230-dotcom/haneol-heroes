@@ -15,7 +15,7 @@ static func tick(e: Enemy) -> void:
 	var fb := Feedback.instance
 	if fb == null or fb.fx == null:
 		return
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := PromoClock.msec() / 1000.0
 	if now < float(e.get_meta(NEXT, 0.0)):
 		return
 	e.set_meta(NEXT, now + EVERY)

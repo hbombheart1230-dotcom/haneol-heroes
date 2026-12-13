@@ -91,7 +91,7 @@ static func _opening(e: Enemy) -> void:
 	if a == null or a.state != EnemyAttack.State.RECOVER:
 		return
 	var top := Vector2(0, -e.body_radius * 2.4)
-	var spin := -Time.get_ticks_msec() * 0.006
+	var spin := -PromoClock.msec() * 0.006
 	InkPaint.arc(e, top, e.body_radius * 0.55, spin, spin + PI * 1.5, 8.0, Color(Ink.INK, 0.55), 7)  # 붓 소용돌이: 먹 밑 + 흰 획
 	InkPaint.arc(e, top, e.body_radius * 0.55, spin, spin + PI * 1.5, 5.0, Color(Ink.PAPER, 0.95), 7)
 

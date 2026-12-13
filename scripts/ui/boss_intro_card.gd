@@ -54,7 +54,7 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 	guests.clear()
 	_note_guest(e)
 	_len = feel.total()
-	_start_ms = Time.get_ticks_msec()
+	_start_ms = PromoClock.msec()
 	_elapsed = 0.0
 	if apply_effects:
 		GameTime.stop(get_tree(), _len, feel.slow_scale, minf(feel.ramp, _len * 0.5), true, feel.slow_in)

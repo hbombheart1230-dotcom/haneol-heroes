@@ -12,7 +12,7 @@ static var _dim: ChargeMarkerData
 
 
 static func _now() -> float:
-	return Time.get_ticks_usec() / 1_000_000.0
+	return PromoClock.usec() / 1_000_000.0
 
 
 ## 매 물리 프레임: 조준 방향 따라가기, 고리 입자·마디 소리·다 찬 번쩍임.

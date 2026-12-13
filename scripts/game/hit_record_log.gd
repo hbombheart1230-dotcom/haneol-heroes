@@ -142,7 +142,7 @@ func write() -> void:
 		return
 	if path == "":
 		DirAccess.make_dir_recursive_absolute(dir)
-		path = "%s/run_%s_%d.csv" % [dir, Time.get_datetime_string_from_system().replace(":", "-"), Time.get_ticks_msec()]
+		path = "%s/run_%s_%d.csv" % [dir, Time.get_datetime_string_from_system().replace(":", "-"), PromoClock.msec()]
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return

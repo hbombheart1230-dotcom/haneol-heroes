@@ -20,7 +20,7 @@ static func record(main: Node, won: bool) -> void:
 	var look := LookTier.rise_line(hero, look_before) if won else ""
 	if look != "" and main.hud:  # 기술 모습이 올랐다: 결과 한 줄 + 그 영웅 소리 한 번
 		main.hud.look_line = look
-		main.hud.look_at_ms = Time.get_ticks_msec()
+		main.hud.look_at_ms = PromoClock.msec()
 		if Feedback.instance and hero.look_growth.sfx_layer != &"":
 			Feedback.instance.play(hero.look_growth.sfx_layer, 0.0, hero.look_growth.sfx_pitch)
 	var called := HeroUnlock.after_record(was_open, main.heroes)  # 순서대로 열기: 이 승리로 다음 영웅이 열렸나

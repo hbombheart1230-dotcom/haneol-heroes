@@ -19,7 +19,7 @@ func _init() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	note(event, Time.get_ticks_usec() / 1_000_000.0)
+	note(event, PromoClock.usec() / 1_000_000.0)
 
 
 ## 켜진 채 멈춘 동안의 누름·뗌만 적는다 (시험이 직접 부를 수 있다).

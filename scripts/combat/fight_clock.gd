@@ -73,4 +73,4 @@ static func now() -> float:
 
 
 static func _wall() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return PromoClock.msec() / 1000.0
