@@ -7,11 +7,13 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 판마다 FrameLog 파일을 user://bench/NN_<전장>_<난이도>.csv로 옮겨 적고, 끝나면 user://bench/done을 만든다.
 
 const CFG := "user://bench.cfg"
+const BossEntryTrace := preload("res://tools/bench/boss_entry_trace.gd")
 const OUT := "user://bench"
 const DEFAULTS := {"stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo", "difficulty": "normal",
 	"runs": "1", "limit": "420", "miss": "0.0"}
 
 var _cfg: Dictionary = {}
+var _trace: RefCounted  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
 
 
 static func parse_cfg(text: String, args: PackedStringArray = []) -> Dictionary:
@@ -23,10 +25,6 @@ static func parse_cfg(text: String, args: PackedStringArray = []) -> Dictionary:
 		if kv.size() == 2 and out.has(kv[0]) and kv[1] != "":
 			out[kv[0]] = kv[1]
 	return out
-
-
-const BossEntryTrace := preload("res://tools/bench/boss_entry_trace.gd")
-var _trace: RefCounted
 
 
 func plan() -> Dictionary:

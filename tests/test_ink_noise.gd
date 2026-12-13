@@ -11,6 +11,16 @@ func test_texture_is_one_shared_seamless_noise() -> void:
 	var t := InkNoise.texture()
 	assert_object(t).is_not_null()
 	assert_bool(t.seamless).is_true()
+	# 예전 쓰는 곳마다 만들던 것과 같은 설정 (엔진 기본 크기·FastNoiseLite 기본값·씨앗 0): 모양이 그대로
+	var ref := NoiseTexture2D.new()
+	assert_int(t.width).is_equal(ref.width)
+	assert_int(t.height).is_equal(ref.height)
+	assert_object(t.noise).is_instanceof(FastNoiseLite)
+	var n := t.noise as FastNoiseLite
+	var base := FastNoiseLite.new()
+	assert_int(n.seed).is_equal(base.seed)
+	assert_int(n.noise_type).is_equal(base.noise_type)
+	assert_float(n.frequency).is_equal(base.frequency)
 	assert_object(InkNoise.texture()).is_same(t)
 
 
