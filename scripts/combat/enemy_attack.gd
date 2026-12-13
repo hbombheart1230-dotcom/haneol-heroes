@@ -134,6 +134,11 @@ func is_chaining() -> bool:
 	return _chained
 
 
+## 지금 예고가 이어치기 뒤따르는 타인지 (begin이 _chained에서 적음; 시뮬 BossMoveTally가 읽는다).
+func is_chain_hit() -> bool:
+	return _chain_hit
+
+
 ## 마지막 타(예고 끝) 뒤 지난 초 (DrumVolley: 박자를 놓친 철포 대장이 혼자 쏠 때).
 func since_strike() -> float:
 	return _since_strike
