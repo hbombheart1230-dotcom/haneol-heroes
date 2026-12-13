@@ -119,7 +119,10 @@ func _check_rhythm_data(boss: EnemyData) -> void:
 	for a: EnemyAttackData in boss.patterns:
 		if not framed or not a.resource_name.begins_with("duel_"):  # 맞서는 장수 내닫기 연타는 1단계에도 (12-10 맞서는 와키자카)
 			assert_object(a.follow_up).is_null()  # 1단계는 홑공격만
-	assert_int(boss.phases.size()).is_equal(1 if boss.boss_feel and boss.boss_feel.frame else 2)  # 3단계 (66%·33%), 보스 틀은 2단계 (50%)
+	if framed:  # 보스 틀: 와키자카 2단계 (50%), 갈다합은 4기술 틀에도 단계 66·33% 그대로 (12-13 북방2, 메인 결정 1)
+		assert_int(boss.phases.size()).is_between(1, 2)
+	else:
+		assert_int(boss.phases.size()).is_equal(2)  # 3단계 (66%·33%)
 	var combos := 0
 	for ph: BossPhaseData in boss.phases:
 		combos = 0

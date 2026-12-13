@@ -31,7 +31,7 @@ func test_chapter1_bosses_have_push_and_pull() -> void:
 		assert_int(int(f.frenzy_pull.kind)).override_failure_message(b).is_equal(int(EnemyAttackData.Kind.PULL))
 		if f.frame:  # 와키자카 기술 4개 (12-13): 광폭 끌기 = ② 갈고리, 방패 밀치기는 어려움·지옥 뽑기로 — 광폭 밀기 없음
 			assert_object(f.frenzy_push).is_null()
-			assert_str(f.frenzy_pull.move_name).is_equal("갈고리 당기기")
+			assert_bool(f.frenzy_pull.move_name in ["갈고리 당기기", ""]).override_failure_message(b).is_true()  # 갈다합은 갈고리 창 뽑기 파일 (이름표 없음)
 		else:
 			assert_object(f.frenzy_push).override_failure_message(b).is_not_null()
 			assert_float(f.frenzy_push.push_distance).override_failure_message(b).is_greater(0.0)

@@ -40,7 +40,8 @@ func test_hell_phase_opens_with_a_three_link_chain_and_keeps_the_draws() -> void
 		var longest := 0
 		for a: EnemyAttackData in last.patterns:
 			longest = maxi(longest, _chain_len(a))
-		assert_int(longest).is_greater_equal(3)
+		if not boss.boss_feel.frame:  # 4기술 대장 (12-13): 지옥 단계도 같은 넷 — 단계로 새 사슬 안 붙임
+			assert_int(longest).is_greater_equal(3)
 		var names := BossDraw.picks_of(hell).map(func(a: EnemyAttackData) -> String: return a.draw_name)
 		for a: EnemyAttackData in last.patterns.filter(func(x: EnemyAttackData) -> bool: return x.draw_name != ""):
 			assert_bool(a.draw_name in names).is_true()
@@ -53,8 +54,9 @@ func test_hell_chain_links_change_kind_each_step() -> void:
 	for path: String in BOSSES:
 		var boss := load(path) as EnemyData
 		var a: EnemyAttackData = boss.boss_feel.extra_phase.patterns[0]
-		if boss.boss_feel.frame:  # 와키자카 기술 4개 (12-13): 지옥 단계도 같은 넷 + 뽑기 둘, 첫 수는 3연 베기 (되풀이 사슬, 같은 꼴)
-			assert_bool(a.chain_repeat).is_true()
+		if boss.boss_feel.frame:  # 4기술 대장 (12-13): 지옥 단계도 같은 넷 + 뽑기 둘 (와키자카 첫 수 3연 베기는 되풀이 사슬)
+			if boss.id == &"waegun_commander":
+				assert_bool(a.chain_repeat).is_true()
 			continue
 		var n := 0
 		while a and a.follow_up:

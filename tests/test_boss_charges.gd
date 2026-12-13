@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const HANSAN := preload("res://data/enemies/waegun_commander.tres")
 const MANCHU := preload("res://data/enemies/boss_general.tres")
-const GYEONG := preload("res://data/enemies/jurchen_chieftain.tres")
+const GYEONG := preload("res://tests/data/galdahap_19_2e.tres")
 
 var player: Player
 
