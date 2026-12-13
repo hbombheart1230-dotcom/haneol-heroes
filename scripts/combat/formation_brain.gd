@@ -37,6 +37,8 @@ var _aim_wait := -1.0
 ## 마지막 겨눔 시작 시각 (EnemyAttack.now_sec, 다른 대형이 박자를 엇갈리게 본다).
 var aimed_at := -INF
 var _offsets := PackedVector2Array()
+## 밖에 처진 대형 걸어 들어오기 (12-13, FormationWalkIn).
+var walk := FormationWalkIn.new()
 var _done := false
 ## 0 이상이면 끝난 뒤 늦게 온 구성원도 이 초 뒤 흩어져 사라진다 (쏘고 물러난 줄, BossFrameCalls.leave). 음수 = 혼자 싸움 (예전 그대로).
 var late_life := -1.0
@@ -49,7 +51,7 @@ func _init(d: FormationData, sp: EnemySpawner, p_anchor: Vector2, p_facing: Vect
 	facing = p_facing
 	cycle = FormationCycle.new(d)
 	members.resize(d.count)
-	_offsets = FormationLayout.offsets(d, d.count, facing, int(p_anchor.x * 7.0 + p_anchor.y))
+	_offsets = _layout(d.count, int(p_anchor.x * 7.0 + p_anchor.y))
 
 
 ## 구성원 하나가 나왔다 (생성기 warn_spawn의 configure).
@@ -127,8 +129,13 @@ func tick(delta: float) -> void:
 		broken.emit()
 		return
 	var player := MetaRef.valid(spawner.target if spawner else null) as Node2D
-	var arrived := _move_anchor(delta, player)
-	cycle.tick(delta, arrived, ready)
+	FormationWalkIn.latch_hold(self)
+	var walk_in := walk.active(self, player)
+	walk.speed = 0.0
+	var arrived := _move_anchor(delta, player, walk_in)
+	cycle.tick(delta, arrived and not walk_in, ready, walk_in)
+	if cycle.entered == FormationCycle.Phase.MOVE:
+		walk.new_cycle()
 	if cycle.entered == FormationCycle.Phase.MOVE and player:
 		_face(player.global_position)
 	if cycle.entered == FormationCycle.Phase.AIM:
@@ -156,7 +163,12 @@ func steer(e: Enemy) -> Vector2:
 	var d := to.length()
 	if d <= data.slot_tolerance:
 		return Vector2.ZERO
-	return to / d * e.move_speed * e.speed_scale() * clampf(d / maxf(data.steer_slow_dist, 1.0), data.steer_min_mult, 1.0) * OffscreenCatchup.mult(e)  # 화면 밖이면 자리로 빨리 (12-10)
+	var slow := clampf(d / maxf(data.steer_slow_dist, 1.0), data.steer_min_mult, 1.0)  # 자리 가까우면 천천히
+	var v := e.move_speed * e.speed_scale() * slow * OffscreenCatchup.mult(e)  # 화면 밖이면 자리로 빨리 (12-10)
+	var cu := OffscreenCatchup.get_default()
+	if walk.speed > 0.0 and cu:  # 가운데가 걸어 들어오는 중: 구성원이 처지지 않게 (12-13 ①)
+		v = maxf(v, walk.speed * cu.member_follow_mult * slow)
+	return to / d * v
 
 
 ## HOP 구성원이 뛸 방향 (Enemy → EnemyBrain.tick_hop): 자기 자리 쪽, 길이 = 남은 거리 ÷ 한 번 뛰는 거리 (넘어 뛰지 않게).
@@ -178,41 +190,15 @@ func _prune() -> void:
 	if lost and data.close_ranks:  # 빈자리 좁히기: 남은 사람을 앞쪽 자리부터 다시
 		var left := alive()
 		members.fill(null)
-		_offsets = FormationLayout.offsets(data, left.size(), facing)
+		_offsets = _layout(left.size())
 		for i in left.size():
 			members[i] = left[i]
 			(left[i] as Enemy).formation_slot = i
 
 
-## 대형 가운데 옮기기. 반환: 움직임을 끝낼 만큼 왔는지.
-func _move_anchor(delta: float, player: Node2D) -> bool:
-	if player == null or not cycle.is_moving() or cycle.phase == FormationCycle.Phase.FORM:
-		return false
-	var to := player.global_position - anchor
-	var dist := to.length()
-	var speed := (data.member.move_speed if data.member else 0.0) * data.speed_mult
-	var cu := OffscreenCatchup.get_default()
-	if cu and cu.enabled and spawner and spawner.is_inside_tree() and OffscreenCatchup.is_off(spawner.get_viewport(), anchor, cu.margin):
-		_off_for += delta
-	else:
-		_off_for = 0.0
-	speed *= OffscreenCatchup.anchor_mult(data.member, dist > data.stop_range, _off_for)  # 화면 밖 가운데: 다가올 때만 빨리 (12-10, 물러날 땐 그대로)
-	match data.move:
-		FormationData.Move.ADVANCE, FormationData.Move.HOP:
-			if dist <= data.stop_range:
-				return true
-			anchor = spawner.bounded(anchor + to / dist * minf(speed * delta, dist - data.stop_range))
-		FormationData.Move.KITE:  # 거리 띠를 지킨다: 멀면 다가오고 (쏴도 닿게), 가까우면 물러난다
-			var gap := dist - data.stop_range
-			if absf(gap) <= data.kite_band:
-				return true
-			anchor = spawner.bounded(anchor + to / maxf(dist, 1.0) * signf(gap) * minf(speed * delta, absf(gap)))
-		FormationData.Move.HOLD:  # 화면 밖에 생긴 제자리 대형: 화면 안쪽까지 걸어 들어온 뒤 선다 (12-10)
-			if _held or not spawner.is_inside_tree() or OffscreenCatchup.hold_ready(spawner.get_viewport(), anchor) or dist < 1.0:
-				_held = true  # 한 번 섰으면 다시 따라오지 않는다 (둘레 덫은 영웅이 벗어날 수 있게, 독립 검토)
-				return true
-			anchor = spawner.bounded(anchor + to / dist * minf(speed * delta, dist))
-	return false
+## 대형 가운데 옮기기 (FormationMove). 반환: 움직임을 끝낼 만큼 왔는지.
+func _move_anchor(delta: float, player: Node2D, walk_in: bool = false) -> bool:
+	return FormationMove.anchor(self, delta, player, walk_in)
 
 
 func _face(target: Vector2) -> void:
@@ -221,7 +207,14 @@ func _face(target: Vector2) -> void:
 	var f := target - anchor
 	if f.length_squared() > 1.0:
 		facing = f.normalized()
-		_offsets = FormationLayout.offsets(data, members.size() if not data.close_ranks else alive().size(), facing)
+		_offsets = _layout(members.size() if not data.close_ranks else alive().size())
+
+
+## 자리 계산 + 세로 화면이면 옆 폭을 화면 폭 안에 (12-13 ②, OffscreenCatchup.fit_width).
+func _layout(n: int, seed_i: int = 0) -> PackedVector2Array:
+	var o := FormationLayout.offsets(data, n, facing, seed_i)
+	var vp := spawner.get_viewport() if spawner and spawner.is_inside_tree() else null
+	return FormationLayout.fit_side(data, o, facing, OffscreenCatchup.fit_width(vp))
 
 
 ## 같은 순간 모두 겨눔 시작. 못 겨누는 사람(회복·기절·경직·넘어짐)이 있으면 data.aim_gather까지 기다려 다 같이,
