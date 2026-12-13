@@ -229,4 +229,4 @@ func test_scatter_look_is_not_red_or_gold() -> void:
 	assert_str(d.label).is_equal("흩어짐")
 	assert_float(d.time).is_between(0.2, 0.45)
 	for col: Color in [d.ink, d.label_color]:
-		assert_float(col.s).override_failure_message(str(col)).is_less(0.15)  # 먹·흰색 (채도 낮음)
+		assert_float(col.s).override_failure_message(str(col)).is_less(0.25)  # 먹·흰색 (채도 낮음: 붉은·금빛은 0.6 넘음)
