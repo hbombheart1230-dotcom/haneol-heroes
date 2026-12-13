@@ -23,6 +23,21 @@ func test_headless_apply_keeps_engine_value() -> void:
 	assert_int(Engine.max_physics_steps_per_frame).is_equal(before)
 
 
+func test_put_sets_engine_value() -> void:
+	var before := Engine.max_physics_steps_per_frame
+	var d := load(PhysicsCatchup.PATH) as PhysicsCatchup
+	assert_bool(PhysicsCatchup.put(d)).is_true()
+	assert_int(Engine.max_physics_steps_per_frame).is_equal(d.max_steps)
+	assert_bool(PhysicsCatchup.put(null)).is_false()
+	assert_int(Engine.max_physics_steps_per_frame).is_equal(d.max_steps)
+	Engine.max_physics_steps_per_frame = before
+
+
+func test_toggle_values_in_range() -> void:
+	for v in _toggle()["values"] as Array:  # @export_range(1, 8)
+		assert_int(int(v)).is_between(1, 8)
+
+
 func _toggle() -> Dictionary:
 	for it in TestToggles.items():
 		if String(it["id"]) == "physics_catchup":

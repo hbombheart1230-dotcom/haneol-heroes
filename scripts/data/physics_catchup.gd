@@ -16,7 +16,11 @@ const BASE_TICKS := 60
 static func apply() -> bool:
 	if not wants(DisplayServer.get_name() == "headless", Engine.physics_ticks_per_second):
 		return false
-	var d := load(PATH) as PhysicsCatchup
+	return put(load(PATH) as PhysicsCatchup)
+
+
+## 엔진에 넣기 (없으면 그대로, 넣으면 참).
+static func put(d: PhysicsCatchup) -> bool:
 	if d == null:
 		return false
 	Engine.max_physics_steps_per_frame = d.max_steps
