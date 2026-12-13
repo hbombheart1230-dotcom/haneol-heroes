@@ -65,6 +65,9 @@ extends Resource
 ## 판정 중에는 영웅을 걷게 하지 않는다 (TouchController): 이 거리를 넘어 이동으로 바뀌어야 걷는다.
 @export var gesture_slop_grace: float = 0.12
 @export var gesture_hold_slop: float = 28.0
+## 모으는 중 첫 마디(ChargeScaling 1칸)가 차기 전에 누른 곳에서 이 거리(px) 넘게 끌면 모으기를 버리고 걷는다
+## (사용자 12-13 M1 "이동하려 했는데 써짐"). 첫 마디가 찬 뒤엔 멀리 끌어도 조준만 (다 모은 조준이 풀리지 않게). 0이면 끔.
+@export var gesture_charge_cancel_drag: float = 90.0
 ## 제자리 누름이 이 시간(초) 넘으면 모으기 고리가 옅게 차오르기 시작 (모으기 시작 전에도 반응이 보이게, 실제 시작 시점은 그대로).
 ## 연타 탭(이보다 짧음)에는 보이지 않는다.
 @export var gesture_pre_ring_from: float = 0.12

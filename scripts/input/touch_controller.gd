@@ -241,7 +241,7 @@ func cancel_all() -> void:
 	pause_log.clear()
 	touch_input.reset()
 	if skill_caster:
-		skill_caster.cancel_input()
+		skill_caster.cancel_input(true)  # 화면이 덮는 취소: 흩어짐 없이
 	if player:
 		player.set_move_input(Vector2.ZERO)
 

@@ -19,6 +19,7 @@ static func _now() -> float:
 static func tick(c: SkillCaster, delta: float) -> void:
 	if c.player == null:
 		return
+	c.scatter.tick(delta)
 	var charging := c.is_charging_alive()
 	var k := c.input.charge_ratio(_now()) if charging else 0.0
 	var m := c._marker()
@@ -37,9 +38,15 @@ static func tick(c: SkillCaster, delta: float) -> void:
 static func draw(c: SkillCaster) -> void:
 	if c.player == null:
 		return
+	c.scatter.draw(c)  # 안 나가고 사라진 모으기: 깨진 고리 조각 (12-13)
 	var charging := c.is_charging_alive()
 	var k := c.input.charge_ratio(_now()) if charging else 1.0
 	var m := c._marker()
+	var held := held_ring(c)
+	m.held = held
+	m.blink = ring_blink(c, _now())
+	if held:
+		k = c.knock_release.charge
 	m.draw(c, charging, k)
 	if not charging and c.kit and c.kit.charge and c.input.is_from(SkillInput.Source.GESTURE) and not c.player.is_dead() 			and c.cooldown_left(SkillCaster.Slot.CHARGE) <= 0.0:  # 제자리 누름 판정 중: 고리가 옅게 차오름 (시작 시점 그대로, 쿨타임이면 없음)
 		m.draw_pre(c, c.input.pending_ratio(_now(), c.kit.gesture_pre_ring_from))
@@ -54,6 +61,17 @@ static func draw(c: SkillCaster) -> void:
 			md = _dimmed(md)
 		if not scaled(d).draw_aim(c, k, c.aim.dir, md, c.aim.power):
 			c.aim.draw(c, scaled(d).aim_length(k), aim_width(c, k), k, md)  # 길이도 성장 배율이 든 판정대로
+
+
+## 날며 뗀 모으기(KnockRelease)를 들고 있어 손을 뗐어도 고리를 그리는지 (일어나면 나감).
+static func held_ring(c: SkillCaster) -> bool:
+	return not c.is_charging_alive() and c.knock_release.pending() and c.player != null and not c.player.is_dead()
+
+
+## 고리 투명도 배율: 날거나 쓰러진 동안 살아 있는 모으기(쥔 채·뗀 채)는 깜빡임, 아니면 1.
+static func ring_blink(c: SkillCaster, now: float) -> float:
+	var knocked := c.player != null and c.player.knock.active() and c.is_charging_alive()
+	return ChargeScatter.blink(now) if knocked or held_ring(c) else 1.0
 
 
 ## 조준 길 폭: 쏘는 물결과 같은 성장 단계 배율 (SkillCaster.cast가 SkillGrowthData.scaled_def로 키운 판정과 맞춘다).

@@ -12,7 +12,7 @@ static func on_press(c: SkillCaster, index: int, time: float) -> bool:
 		c.input.reset()
 	if c.player == null or c.kit == null or c.player.is_dead() or not c.input.press(index, time):
 		return false
-	c.knock_release.clear()  # 새 누름: 날며 뗀 옛 모으기는 버린다 (마지막 입력이 이긴다)
+	c.knock_release.drop(c)  # 새 누름: 날며 뗀 옛 모으기는 버린다 (마지막 입력이 이긴다, 흩어짐으로 보임)
 	var instant := c._instant_slot()
 	if instant != SkillCaster.Slot.NONE:
 		c.input.consume()
@@ -46,6 +46,7 @@ static func on_release(c: SkillCaster, index: int, time: float) -> SkillCaster.S
 			if c.is_ready(SkillCaster.Slot.CHARGE):
 				c.cast(SkillCaster.Slot.CHARGE, float(r["charge"]))
 				return SkillCaster.Slot.CHARGE
+			c.scatter.burst(c)  # 쿨타임 중 뗌: 안 나감이 보이게 (12-13, 규칙 C1은 그대로)
 	return SkillCaster.Slot.NONE
 
 

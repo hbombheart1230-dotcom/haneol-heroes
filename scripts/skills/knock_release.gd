@@ -18,9 +18,17 @@ func pending() -> bool:
 func hold(c: SkillCaster, p_charge: float) -> void:
 	clear()
 	if not c.is_ready(SkillCaster.Slot.CHARGE):
+		c.scatter.burst(c)  # 쿨타임 중 뗌: 안 나감 (서서 뗀 것과 같게 흩어짐)
 		return
 	charge = p_charge
 	aim = [c.aim.dir, c.aim.steered, c.aim.power] if c.aim.active else []
+
+
+## 들고 있던 모으기를 버린다 (새 누름·cancel_input): 들고 있었으면 흩어짐으로 보인다.
+func drop(c: SkillCaster) -> void:
+	if pending():
+		c.scatter.burst(c)
+	clear()
 
 
 func clear() -> void:
@@ -36,6 +44,7 @@ func tick(c: SkillCaster) -> void:
 	var a := aim
 	clear()
 	if c.player.is_dead():
+		c.scatter.burst(c)  # 날다 죽음: 들고 있던 모으기가 흩어짐
 		return
 	if a.size() == 3:  # 뗄 때 겨눈 쪽 (날며 몸이 돌아도)
 		c.aim.active = true
