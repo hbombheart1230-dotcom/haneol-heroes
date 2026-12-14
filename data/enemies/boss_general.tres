@@ -85,48 +85,50 @@ recovery = 1.0
 bypass_cap = true
 level_up = SubResource("Ride_level")
 
-[sub_resource type="Resource" id="Gu_ride2"]
+[sub_resource type="Resource" id="Gu_bow2"]
 script = ExtResource("2_attack")
-kind = 4
-move_name = "말 돌진"
-anim = &"run"
+kind = 1
+anim = &"attack2"
 live_anim = &"l1_attack2"
-trigger_range = 600.0
-windup = 0.8
-length = 300.0
-width = 100.0
-charge_time = 0.3
-chain_turn_max_deg = 30.0
-push_distance = 320.0
-pull_time = 0.3
-wall_slam_root = 0.6
-miss_overshoot = 40.0
-miss_recovery = 1.3
-damage = 20
-cooldown = 2.0
-recovery = 1.0
+trigger_range = 650.0
+windup = 0.45
+damage = 12
+cooldown = 2.2
+recovery = 0.35
 bypass_cap = true
-level_up = SubResource("Ride_level")
+min_range = 280.0
+kite_while_aiming = 0.8
+kite_after_shot = 0.8
+projectile_speed = 700.0
+projectile_range = 720.0
+projectile_radius = 14.0
+shot_count = 3
+shot_spread = 20.0
+strike_sfx = &"e_bow"
 
-[sub_resource type="Resource" id="Gu_lunge"]
+[sub_resource type="Resource" id="Gu_bow"]
 script = ExtResource("2_attack")
-kind = 4
-move_name = "말 돌진"
-anim = &"run"
+kind = 1
+move_name = "말 위 활 세 발"
+anim = &"attack2"
 live_anim = &"l1_attack2"
-trigger_range = 320.0
+trigger_range = 650.0
 windup = 0.8
-length = 300.0
-width = 100.0
-charge_time = 0.3
-follow_up = SubResource("Gu_ride2")
-follow_gap = 0.32
-chain_repeat = true
-damage = 20
-cooldown = 1.8
+damage = 16
+cooldown = 2.2
 recovery = 0.3
 bypass_cap = true
-level_up = SubResource("Ride_level")
+min_range = 280.0
+kite_while_aiming = 0.8
+kite_after_shot = 0.4
+projectile_speed = 700.0
+projectile_range = 720.0
+projectile_radius = 14.0
+shot_count = 3
+shot_spread = 14.0
+strike_sfx = &"e_bow"
+follow_up = SubResource("Gu_bow2")
+follow_gap = 0.3
 
 [sub_resource type="Resource" id="Gu_lasso"]
 script = ExtResource("2_attack")
@@ -150,7 +152,7 @@ reuse_after = 40.0
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Gu_chop"), SubResource("Gu_lunge"), SubResource("Gu_lasso")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_chop"), SubResource("Gu_bow"), SubResource("Gu_lasso")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_chaser"), ExtResource("6_archer")])
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -160,7 +162,7 @@ stagger_gauge_mult = 1.5
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Gu_chop"), SubResource("Gu_lunge"), SubResource("Gu_lasso")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_chop"), SubResource("Gu_bow"), SubResource("Gu_lasso")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_chaser"), ExtResource("5_chaser"), ExtResource("6_archer")])
 invuln_time = 1.8
@@ -172,7 +174,7 @@ stagger_immune = 8.0
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Gu_chop"), SubResource("Gu_lunge"), SubResource("Gu_lasso")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_chop"), SubResource("Gu_bow"), SubResource("Gu_lasso")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")

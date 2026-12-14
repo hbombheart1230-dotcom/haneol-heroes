@@ -45,12 +45,9 @@ func _attacks(d: EnemyData) -> Array:
 
 
 func test_data_per_boss() -> void:
-	var slam := 0
-	for a: EnemyAttackData in _attacks(MANCHU):
+	for a: EnemyAttackData in _attacks(MANCHU):  # 만주: 벽 묶기 밀치기는 12-14 말 돌진 2연과 함께 빠짐 (말 위 활) — 남은 것이 있으면 세게 민다
 		if a.wall_slam_root > 0.0:
-			slam += 1
 			assert_float(a.push_distance).is_greater_equal(300.0)
-	assert_int(slam).is_greater_equal(1)  # 만주: 밀어내기
 	assert_object(GYEONG.boss_feel.lane_flanks).is_null()  # 경복궁: 피해 띠 대신 벽
 	for a: EnemyAttackData in _attacks(GYEONG):
 		if a.kind == EnemyAttackData.Kind.CHARGE:
@@ -123,10 +120,11 @@ func test_mud_lands_at_the_mouth() -> void:
 func test_push_into_a_wall_roots() -> void:
 	var e: Enemy = sp.spawn_at(MANCHU, Vector2(0, -100))
 	e.set_physics_process(false)
-	var d: EnemyAttackData = null
-	for a: EnemyAttackData in _attacks(MANCHU):
-		if a.wall_slam_root > 0.0:
-			d = a
+	var d := EnemyAttackData.new()  # 옛 만주 둘째 말 돌진(12-14 전 Gu_ride2)의 밀치기·묶기 칸 — 엔진 규칙 시험 (데이터에서는 빠짐)
+	d.kind = EnemyAttackData.Kind.CHARGE
+	d.push_distance = 320.0
+	d.pull_time = 0.3
+	d.wall_slam_root = 0.6
 	assert_bool(player.apply_control(e, Vector2.ZERO, d.pull_time)).is_true()  # 게임처럼 밀치기가 먼저 버팀을 건다 (독립 검토: 이 뒤 묶기가 늘 막히던 것)
 	BossBinds.wall_slam(e, d, player)  # 영웅이 움직이지 않음 = 벽에 막힘
 	await get_tree().create_timer(d.pull_time + 0.15).timeout

@@ -1535,3 +1535,7 @@ msgstr "Gong Ripple"
 #: data/enemies/yodong_murongxi.tres (모용희 ② 눈보라 고리, 12-14 철기 돌진 대신)
 msgid "눈보라 고리"
 msgstr "Blizzard Ring"
+
+#: data/enemies/boss_general.tres (갈로한 2·3단계 말 위 활 세 발, 12-14 말 돌진 2연 대신)
+msgid "말 위 활 세 발"
+msgstr "Saddle Volley"

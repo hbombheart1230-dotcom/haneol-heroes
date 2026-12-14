@@ -84,8 +84,8 @@ func test_skill_shapes_follow_the_control_rules() -> void:
 func test_late_phase_chases_the_dodge() -> void:
 	# 와키자카·갈다합 먼 돌진은 어려움·지옥 뽑기로 (기술 4개, 12-13) — 3단계 먼 돌진 뒤 따라치기는 갈로한만 (아래)
 	var gu := ((load("res://data/enemies/boss_general.tres") as EnemyData).phases.back() as BossPhaseData).patterns
-	assert_object(_find(gu, "Gu_lunge")).is_not_null()  # 갈로한 기술 4개: ② 말 돌진이 3단계엔 두 번 (꺾어 다시 달림 = 피한 자리로)
-	assert_object(_find(gu, "Gu_lunge").follow_up).is_not_null()
+	assert_object(_find(gu, "Gu_bow")).is_not_null()  # 갈로한 ② 2·3단계: 말 위 활 세 발 → 다시 겨눈 세 발 (12-14 말 돌진 2연 대신 — 피한 자리로)
+	assert_object(_find(gu, "Gu_bow").follow_up).is_not_null()
 
 
 ## 3단계 이어치기 간격 (Codex 92f56993): 엔진은 경직(recovery)을 다 기다린 뒤 이어치기 예고를 시작한다 → 실제 간격 = max(recovery, follow_gap).
