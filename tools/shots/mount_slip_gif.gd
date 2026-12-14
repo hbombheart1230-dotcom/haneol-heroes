@@ -9,7 +9,9 @@ const SLOW := 0.25
 const CROP := Rect2i(180, 500, 360, 280)
 const HERO_AT := Vector2(330, 0)
 ## 한 기병이 띠 안에서 다리와 바닥이 함께 보이게 사진기를 물린다 (Codex 12-14: 너무 확대됨).
-const ZOOM_K := 0.55
+const ZOOM_K := 1.0
+## 첫 기병을 따라가는 자르기 (몸은 가운데, 바닥이 발밑으로 흐르는 것이 보이게, Codex 12-14).
+const FOLLOW := Vector2i(320, 260)
 
 
 func _initialize() -> void:
@@ -54,7 +56,7 @@ func _run() -> void:
 	for i in range(3, args.size()):
 		var d := load("res://data/enemies/%s.tres" % args[i]) as EnemyData
 		var row := i - 3
-		spawner.spawn_at(d, p0 + Vector2(-760.0 - 60.0 * row, -80.0 * row))
+		spawner.spawn_at(d, p0 + Vector2(-520.0 - 60.0 * row, -80.0 * row))
 	Engine.time_scale = SLOW  # 느린 그리기에서도 칸을 촘촘히 (시각은 게임 시각으로 적는다)
 	var t := 0.0
 	var n := 0
@@ -67,7 +69,14 @@ func _run() -> void:
 			continue
 		next = t + 1.0 / 15.0
 		await RenderingServer.frame_post_draw
-		var img := root.get_texture().get_image().get_region(CROP)
+		var img := root.get_texture().get_image()
+		var rider := _first_enemy(spawner)
+		if rider:
+			var at := Vector2i(rider.get_global_transform_with_canvas().origin) - FOLLOW / 2 + Vector2i(0, -30)
+			at = at.clamp(Vector2i.ZERO, Vector2i(img.get_width(), img.get_height()) - FOLLOW)
+			img = img.get_region(Rect2i(at, FOLLOW))
+		else:
+			img = img.get_region(Rect2i(CROP.position, FOLLOW))
 		img.save_png("%s/f_%03d.png" % [out, n])
 		lines.append("%d" % int(t * 1000.0))
 		n += 1
@@ -76,3 +85,10 @@ func _run() -> void:
 	f.close()
 	print("MOUNT-GIF frames=%d secs=%.2f" % [n, t])
 	quit()
+
+
+func _first_enemy(spawner: Node) -> Enemy:
+	for e in spawner.get_children():
+		if e is Enemy and not e.is_queued_for_deletion():
+			return e
+	return null
