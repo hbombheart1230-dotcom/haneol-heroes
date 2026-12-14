@@ -79,7 +79,7 @@ static func plan_growth(accents: Array[StageAccent], stage: int, pos: Vector2, d
 	var fwd := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.RIGHT
 	var side := fwd.orthogonal()
 	for acc in accents:
-		if acc == null or acc.vfx == null or stage < acc.from_stage:
+		if acc == null or acc.vfx == null or not acc.on_at(stage):
 			continue
 		for i in acc.points.size():
 			var off := fwd * acc.points[i].x + side * acc.points[i].y

@@ -52,7 +52,7 @@ pilsal_hit_frac = 0.35
 check_time = 3.0
 check_armor = 0.4
 check_k = Dictionary[StringName, float]({
-&"gwanggaeto": 45.0,
+&"gwanggaeto": 18.0,
 &"sejong": 20.0,
 &"shin_saimdang": 8.0,
 &"yi_sun_sin": 35.0

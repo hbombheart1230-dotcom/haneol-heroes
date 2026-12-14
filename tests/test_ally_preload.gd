@@ -72,11 +72,22 @@ func test_2d_ally_sheet_is_fully_loaded_at_begin() -> void:
 	assert_int(_loaded(home.sprite_sheet)).is_equal(home.sprite_sheet.texture_paths.size())
 
 
-## 3D 영웅이면 내닫기 잔상 그림 한 장만 (시트 전체는 안 읽는다).
+## 3D 영웅이면 잔상이 쓸 동작의 그림만 (내닫기 잔상 + 12-11 순간이동 잔상 예열 HeroGhostAnims) — 시트 전체는 안 읽는다.
+## (12-04엔 내닫기 한 장뿐이라 1을 기대했다. 12-11 예열 뒤 순신은 넷, 메인 OK 12-15로 기대값을 잔상 동작이 걸친 시트 수로.)
 func test_3d_ally_loads_only_the_dash_frame_sheet() -> void:
 	if not Live3DSwitch.enabled():
 		return
 	var home := _home_copy(&"yi_sun_sin")
 	var b := _begin_with_home(home)
 	assert_bool(b.offered).is_true()
-	assert_int(_loaded(home.sprite_sheet)).is_equal(1 if home.dash_look else 0)
+	var sheet := home.sprite_sheet
+	var want := {}
+	for a in HeroGhostAnims.anims(home):
+		var i := sheet.anim_names.find(a)
+		if i >= 0:
+			want[i] = true
+	assert_int(want.size()).is_greater(0)
+	assert_int(want.size()).is_less(sheet.texture_paths.size())  # 시트 전체가 아님
+	assert_int(_loaded(sheet)).is_equal(want.size())
+	for i in sheet.texture_paths.size():  # 그 밖의 시트는 읽지 않음
+		assert_bool(sheet.is_loaded(i)).override_failure_message("sheet %d (%s) loaded but no afterimage uses it" % [i, sheet.anim_names[i]]).is_equal(want.has(i))

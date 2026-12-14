@@ -59,7 +59,7 @@ static func attach(g: FixedGiant) -> GiantDeck:
 
 ## 뱃전을 깔 무대 (생성기와 같은 부모의 Arena, 가림 층이 있을 때만). 없으면 null.
 static func floor_of(g: FixedGiant) -> Arena:
-	var sp := g.spawner as Node
+	var sp := MetaRef.valid(g.spawner) as Node  # 담아 둔 생성기는 풀렸을 수 있다 (출시 엔진 as = SIGSEGV, test_freed_cast)
 	var main := sp.get_parent() if sp else null
 	var arena := main.get_node_or_null(^"Arena") as Arena if main else null
 	return arena if arena and is_instance_valid(arena.occluders) else null

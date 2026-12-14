@@ -141,6 +141,14 @@ func test_giant_hit_flash_softer() -> void:
 	var plain := EnemyData.new()
 	assert_float(rd.flash_mult(plain)).is_equal(1.0)
 	assert_float(rd.flash_mult(null)).is_equal(1.0)
+	# 크기 기준표 (노트 boss_size_12-13): 구루시마 259 초거대 → 약하게, 모용희·소다 160 사람 대장 → 그대로 (거인화는 나중).
+	var kurushima := load("res://data/enemies/myeongnyang_kurushima.tres") as EnemyData
+	assert_float(kurushima.look_size).is_equal(259.0)
+	assert_float(rd.flash_mult(kurushima)).is_equal_approx(0.4, 0.001)
+	for id in ["yodong_murongxi", "tsushima_pirate_chief"]:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_float(d.look_size).override_failure_message(id).is_equal(160.0)
+		assert_float(rd.flash_mult(d)).override_failure_message(id).is_equal(1.0)
 
 
 func test_overlap_turns_on_under_the_giant_only() -> void:
