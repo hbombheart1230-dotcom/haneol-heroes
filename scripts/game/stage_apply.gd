@@ -7,6 +7,7 @@ extends RefCounted
 ## 무대 바꾸기: 바닥·소품, 적 구성. 고르기 화면과 시작 때 부른다.
 static func stage(m, st: StageTheme) -> void:
 	RangedTelegraphData.floor_shadow_mult = st.ranged_shadow_mult if st else 1.0  # 밝은 바닥은 조준선 그림자 진하게 (없으면 되돌림)
+	StageSmarts.current = st.smarts if st else null  # 전장 똑똑함 (없으면 공통 값으로 되돌림)
 	if st == null:
 		return
 	if m.run_config:
@@ -76,8 +77,10 @@ static func difficulty(m, st: StageTheme) -> void:
 	m.spawner.elite_data = StatBands.scaled(m.difficulty.scaled(BossHpScale.for_hero(elite, _hero(m)) if st.elite else elite, tier), sid, dif)  # 중간 보스면 영웅 배율 × 단계
 	var boss: EnemyData = st.boss if st.boss else m.spawner.boss_data
 	if st.boss:  # 무작위 기술 뽑기 (난이도 단계별 뽑을 수, 보통 0 = 그대로). 단계 배율 전에 더해 같이 오른다
+		boss = BossModePick.apply(boss)  # 와키자카 시험 설정 (지금·빠름·아주 빠름, 12-10) — 뽑기 전에
 		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m), maxi(BossDraw.level_of(m), 0))
 		boss = BossLevels.apply(boss, maxi(BossDraw.level_of(m), 0))  # 간판 기술 어려움·지옥판 (AttackLevelData) + 단계별 이어치기 떼기 (follow_min_level, 보통도 사본일 수 있음)
+		boss = CommanderSize.shape(boss)  # 대장 크기 1배 (시험판): 칼 닿는 거리도 몸을 따라
 	m.spawner.boss_data = StatBands.scaled(m.difficulty.scaled(boss, tier), sid, dif)  # 영웅 배율 × 단계 × 능력치 배율
 	_difficulty_level(m)
 	m.spawner.interval_start = m._base_spawn["start"] * m.difficulty.interval(tier)

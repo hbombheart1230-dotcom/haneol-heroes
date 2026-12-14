@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## 그 사이 문턱을 더 넘으면 마지막 단계만. BossStaging이 없는 적은 예전처럼 바로.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
-const BOSS := "res://data/enemies/jurchen_chieftain.tres"  # 세 단계(66·33%) 우두머리 (와키자카는 보스 틀로 두 단계, 12-09)
+const BOSS := "res://tests/data/galdahap_19_2e.tres"  # 세 단계(66·33%) + 광폭, 보스 틀 없음 — 옛 갈다합 19.2e 사본 (갈다합은 4기술 틀, 12-13 북방2)
 
 var sp: EnemySpawner
 var player: Player

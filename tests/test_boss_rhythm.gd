@@ -109,22 +109,25 @@ func _check_rhythm_data(boss: EnemyData) -> void:
 	for a: EnemyAttackData in _all_attacks(boss):
 		assert_bool(a.bypass_cap).is_true()
 		assert_bool(boss.sprite_sheet.has_anim(a.anim)).override_failure_message("%s: no clip %s" % [boss.id, a.anim]).is_true()
-		assert_float(a.windup).is_greater_equal(minf(ai.min_windup, 0.45) if UnframedBoss.min_windup(boss, a) < 0.8 else maxf(ai.min_windup, 0.8))  # 보스 예고 0.8초 이상 (한 손 세로 화면에서 읽히는 길이) — 보스 틀은 큰 수만, 작은 수 0.45
+		assert_float(a.windup).is_greater_equal(minf(ai.min_windup, UnframedBoss.min_windup(boss, a)) if UnframedBoss.min_windup(boss, a) < 0.8 else maxf(ai.min_windup, 0.8))  # 보스 예고 0.8초 이상 (한 손 세로 화면에서 읽히는 길이) — 보스 틀은 큰 수만, 작은 수 0.45, 맞서는 장수 내닫기 0.3
 		if a.follow_up == null:
 			assert_float(a.recovery).is_greater_equal(0.9)  # 조합 끝·홑공격 뒤엔 반드시 때릴 틈
 			assert_float(maxf(a.cooldown, a.recovery)).is_greater_equal(1.6)  # 타격 → 다음 예고
 		elif not a.chain_repeat:  # 일부러 잇는 연속 (격노 3연 돌진)은 빼고
 			assert_int(int(a.follow_up.kind)).is_not_equal(int(a.kind))  # 이어치기도 같은 종류 연속 아님
+	var framed := boss.boss_feel != null and boss.boss_feel.frame != null
 	for a: EnemyAttackData in boss.patterns:
-		assert_object(a.follow_up).is_null()  # 1단계는 홑공격만
-	assert_int(boss.phases.size()).is_equal(1 if boss.boss_feel and boss.boss_feel.frame else 2)  # 3단계 (66%·33%), 보스 틀은 2단계 (50%)
+		if not framed or not (a.resource_name.begins_with("duel_") or a.chain_repeat):  # 맞서는 장수 내닫기 연타·기술 4개의 2연 수(오이당 후려치기, 12-13)는 1단계에도
+			assert_object(a.follow_up).is_null()  # 1단계는 홑공격만
+	assert_int(boss.phases.size()).is_equal(1 if boss.id == &"waegun_commander" else 2)  # 3단계 (66%·33%), 와키자카 보스 틀은 2단계 (50%) — 갈로한·오이당·갈다합은 틀이어도 3단계 그대로 (12-13 기술 4개)
 	var combos := 0
 	for ph: BossPhaseData in boss.phases:
 		combos = 0
 		for a: EnemyAttackData in ph.patterns:
 			combos += 1 if a.follow_up else 0
 		assert_int(combos).is_greater(0)
-	assert_int(combos).is_greater_equal(3)  # 3단계는 조합 셋 이상 (0.4.4 보통 후반: 장치 뒤 따라치기)
+	if not framed:  # 보스 틀 와키자카는 기술 4개 (메인 12-13): 2단계도 같은 넷, 조합은 3연 베기 하나
+		assert_int(combos).is_greater_equal(3)  # 3단계는 조합 셋 이상 (0.4.4 보통 후반: 장치 뒤 따라치기)
 	assert_object(boss.boss_feel).is_not_null()
 	assert_int(boss.contact_damage).is_equal(0)  # 모든 피해는 예고로
 	assert_float(boss.launch_scale).is_less(1.0)  # 날아가지 않음
@@ -175,7 +178,7 @@ func test_other_bosses_keep_old_rotation() -> void:
 ## --- 단계 전환 ---
 
 func test_phase_transition_beat_then_pick_then_summons_behind_boss() -> void:
-	var d := load("res://data/enemies/jurchen_chieftain.tres") as EnemyData  # 단계 부하를 부르는 우두머리 (와키자카는 보스 틀: 부르기는 광폭 때만)
+	var d := UnframedBoss.of(load("res://data/enemies/jurchen_chieftain.tres"))  # 단계 부하를 부르는 우두머리 — 틀 부르기(70% 등장 무리)는 빼고 단계 부르기만 본다 (갈다합 calls 12-13)
 	var b := _boss(d)
 	var f: BossFeelData = d.boss_feel
 	var picks := [0]

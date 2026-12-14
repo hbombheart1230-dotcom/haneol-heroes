@@ -27,7 +27,8 @@ func test_boss_data_matches_bake_job() -> void:
 		assert_bool(d.model_path.begins_with("res://assets/live3d/%s/" % BOSSES[path])).is_true()
 		assert_int(d.frame).is_equal(int(job["frame"]))
 		assert_float(d.ortho_size).is_equal(float(job["ortho_size"]))
-		assert_float(d.render_scale).is_equal(2.0)  # 한산 대장과 같은 화질
+		assert_float(d.render_scale).is_equal(e.hires_render_scale if e.hires_render_scale > 0.0 else 2.0)  # 고해상 (12-13, 기본): S20 늘림 1.25 이하
+		assert_float(d.render_scale).is_less_equal(3.5)
 		assert_int(d.upper_bones.size()).is_greater(0)
 		for a in job["anims"]:
 			var c := d.clip(String(a["key"]))
@@ -116,3 +117,39 @@ func _enemy(path: String, live: bool) -> Enemy:
 	add_child(auto_free(e))
 	ProjectSettings.set_setting(Switch.SETTING, was)
 	return e
+
+
+
+## 12-13 '칼질이 안 보임': 1장 우두머리 넷과 그 몸을 빌린 중간 넷은 모든 공격(돌진 포함)이 3D 휘두름 동작(strike_i)을 쓴다
+## (칸 시각 길은 피해 순간이 실제 휘두름보다 앞이었고, 돌진 예고는 제자리 걷기였다).
+## 범위: _patterns(e)(이 파일 92~108줄) = 기본 공격 + patterns + phases[*].patterns + 지옥 단계(boss_feel.extra_phase)
+## + 모든 follow_up 고리. live_anim이 빈 공격은 d.clip("")가 빈 사전이라 strike_i 검사에서 깨진다.
+func test_chapter1_bosses_swing_on_the_strike_clip() -> void:
+	for id in ["waegun_commander", "my_vice_admiral", "jurchen_chieftain", "fg_clan_chief",
+			"boss_general", "gu_khitan_chief", "cc_frog", "cc2_old_frog"]:
+		var e: EnemyData = load("res://data/enemies/%s.tres" % id)
+		var d := EnemySprite3D.live_data(e)
+		for a: EnemyAttackData in _patterns(e):
+			var c := d.clip(String(a.live_anim))
+			assert_bool(c.has("strike_i")).override_failure_message("%s %s %s" % [id, a.anim, a.live_anim]).is_true()
+			assert_int((c["times"] as Array).size()).is_greater(int(c.get("strike_i", 99)))
+
+
+## 돌진(시트는 되풀이 걷기)도 예고 동안 휘두름 동작을 놓아 둔다 (재생 속도 0 = 치켜든 자세 버팀), 걷기를 틀지 않는다.
+func test_charge_windup_holds_the_swing_clip_not_the_walk() -> void:
+	var boss := _enemy("res://tests/data/galdahap_19_2e.tres", true)
+	boss.set_physics_process(false)
+	var a := boss.attack
+	for p in _patterns(boss.data):
+		if p.kind == EnemyAttackData.Kind.CHARGE:
+			a.data = p
+			break
+	assert_int(a.data.kind).is_equal(EnemyAttackData.Kind.CHARGE)
+	a.state = EnemyAttack.State.WINDUP
+	a._windup_total = a.data.windup
+	a._timer = a.data.windup * 0.5
+	EnemySprite3D.sync(boss, String(a.data.anim), Vector2.DOWN, false)
+	var rig := EnemySprite3D.rig_of(boss)
+	assert_str(rig.body_anim()).is_equal(String(a.data.live_anim))
+	assert_float(rig.body_speed()).is_equal(0.0)
+	a.state = EnemyAttack.State.READY

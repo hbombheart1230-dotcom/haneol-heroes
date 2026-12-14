@@ -70,7 +70,8 @@ func test_commander_renders_at_render_scale_but_same_on_screen_size() -> void:
 	var boss := _enemy(COMMANDER, true)
 	var rig := EnemySprite3D.rig_of(boss)
 	var d := EnemySprite3D.live_data(boss.data)
-	assert_float(d.render_scale).is_equal(2.0)
+	assert_float((load(COMMANDER) as EnemyData).hires_render_scale).is_equal(2.78125)  # 자료에 고해상 값이 있다 (크기 기준표 12-13)
+	assert_float(d.render_scale).is_equal(2.78125)  # 기본 지금+고해상: 2 → 2.78125 (S20 늘림 1.84 → 1.24)
 	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale))
 	var off := _enemy(COMMANDER, false)
 	assert_float(boss.sprite.scale.x * rig.viewport.size.x).is_equal_approx(off.sprite.scale.x * d.frame, 0.01)  # 화면 크기 같음
@@ -92,8 +93,14 @@ func test_windup_seeks_clip_to_strike_time() -> void:
 		return
 	a.state = EnemyAttack.State.WINDUP
 	a._timer = 0.0  # 예고 끝
+	a.late_hold = 0.0  # 늦게 치기 한 박자 없이 (3D 휘두름 길은 그 박자까지 세어 맞닿는다)
+	a._windup_total = a.data.windup  # 예고를 시작한 것처럼 (3D 휘두름 길은 예고 길이로 휘두름 구간을 나눈다)
 	EnemySprite3D.sync(boss, String(a.data.anim), Vector2.DOWN, true)
 	var strike: int = boss.data.sprite_sheet.strike_frame(String(a.data.anim))
+	var live := (rig.data as Live3DHeroData).clip(String(a.data.live_anim))
+	if live.has("strike_i"):  # 12-13: 1장 우두머리도 3D 휘두름 동작 → 예고 끝 = 맞닿는 칸
+		clip = live
+		strike = int(live["strike_i"])
 	assert_float(rig.last_seek()).is_equal_approx(float(clip["times"][strike]) - float(clip["start"]), 0.001)
 	assert_float(rig.body_speed()).is_equal(0.0)
 	a.state = EnemyAttack.State.READY

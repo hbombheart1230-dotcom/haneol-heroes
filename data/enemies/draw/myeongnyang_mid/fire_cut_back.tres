@@ -31,3 +31,4 @@ follow_up = SubResource("Back")
 follow_gap = 0.35
 draw_name = "불 베기 되돌이"
 draw_tags = PackedStringArray("combo")
+move_tag = &"칼2"

@@ -22,6 +22,7 @@
 
 [ext_resource type="Resource" path="res://data/enemies/feel/mk_squirrel_feel.tres" id="pr_feel"]
 [ext_resource type="Resource" path="res://data/enemies/intro/mk_mantis_chief.tres" id="intro_card"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_mid_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Tear"]
 script = ExtResource("9_mark")
@@ -35,6 +36,7 @@ band_width = 100.0
 script = ExtResource("2_attack")
 kind = 3
 anim = &"attack"
+live_anim = &"l_claw"
 trigger_range = 220.0
 windup = 0.85
 radius = 230.0
@@ -44,6 +46,7 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="T_claw_read_level"]
 script = ExtResource("lvl")
@@ -54,6 +57,7 @@ follow_by_level_gap = 0.4
 script = ExtResource("2_attack")
 kind = 3
 anim = &"attack"
+live_anim = &"l_claw"
 trigger_range = 220.0
 windup = 0.85
 radius = 230.0
@@ -64,11 +68,14 @@ recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
 level_up = SubResource("T_claw_read_level")
+draw_tags = PackedStringArray("combo")
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="T_claw2b"]
 script = ExtResource("2_attack")
 kind = 3
 anim = &"attack"
+live_anim = &"l_combo"
 trigger_range = 220.0
 windup = 0.8
 radius = 230.0
@@ -78,11 +85,13 @@ cooldown = 1.8
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="T_claw2"]
 script = ExtResource("2_attack")
 kind = 3
 anim = &"attack"
+live_anim = &"l_combo"
 trigger_range = 220.0
 windup = 0.85
 radius = 230.0
@@ -95,11 +104,13 @@ strike_sfx = &"e_swing"
 chain_repeat = true
 follow_up = SubResource("T_claw2b")
 follow_gap = 0.3
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="T_pounce"]
 script = ExtResource("2_attack")
 kind = 4
 anim = &"attack2"
+live_anim = &"l_pounce"
 trigger_range = 520.0
 windup = 0.9
 length = 460.0
@@ -111,11 +122,13 @@ cooldown = 2.0
 recovery = 0.3
 bypass_cap = true
 min_range = 280.0
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="T_pounce_claw"]
 script = ExtResource("2_attack")
 kind = 4
 anim = &"attack2"
+live_anim = &"l_pounce"
 trigger_range = 520.0
 windup = 0.9
 length = 460.0
@@ -129,11 +142,13 @@ bypass_cap = true
 min_range = 280.0
 follow_up = SubResource("T_claw")
 follow_gap = 0.35
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="T_pounce_claw2"]
 script = ExtResource("2_attack")
 kind = 4
 anim = &"attack2"
+live_anim = &"l_pounce"
 trigger_range = 520.0
 windup = 0.9
 length = 460.0
@@ -147,11 +162,13 @@ bypass_cap = true
 min_range = 280.0
 follow_up = SubResource("T_claw2")
 follow_gap = 0.35
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="T_claw_pounce"]
 script = ExtResource("2_attack")
 kind = 3
 anim = &"attack"
+live_anim = &"l_claw"
 trigger_range = 220.0
 windup = 0.85
 radius = 230.0
@@ -163,11 +180,13 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 follow_up = SubResource("T_pounce")
 follow_gap = 0.35
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="T_grab"]
 script = ExtResource("2_attack")
 kind = 6
 anim = &"attack2"
+live_anim = &"l_grab"
 trigger_range = 420.0
 windup = 0.8
 length = 400.0
@@ -181,11 +200,13 @@ follow_up = SubResource("T_claw")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "root")
 resource_name = "read_far"
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="T_grab2"]
 script = ExtResource("2_attack")
 kind = 6
 anim = &"attack2"
+live_anim = &"l_grab"
 trigger_range = 420.0
 windup = 0.8
 length = 400.0
@@ -198,11 +219,13 @@ root_time = 0.8
 follow_up = SubResource("T_claw2")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "root")
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="T_grab3"]
 script = ExtResource("2_attack")
 kind = 6
 anim = &"attack2"
+live_anim = &"l_grab"
 trigger_range = 420.0
 windup = 0.8
 length = 400.0
@@ -215,11 +238,13 @@ root_time = 0.8
 follow_up = SubResource("T_claw_pounce")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "root")
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="T_stance"]
 script = ExtResource("2_attack")
 kind = 0
 anim = &"attack2"
+live_anim = &"l_stance"
 trigger_range = 420.0
 windup = 0.6
 radius = 0.0
@@ -229,11 +254,14 @@ recovery = 0.0
 bypass_cap = true
 follow_up = SubResource("T_grab")
 follow_gap = 0.0
+draw_tags = PackedStringArray("heavy")
+move_tag = &"칼1"
 
 [sub_resource type="Resource" id="T_stance2"]
 script = ExtResource("2_attack")
 kind = 0
 anim = &"attack2"
+live_anim = &"l_stance"
 trigger_range = 420.0
 windup = 0.6
 radius = 0.0
@@ -243,11 +271,13 @@ recovery = 0.0
 bypass_cap = true
 follow_up = SubResource("T_grab2")
 follow_gap = 0.0
+move_tag = &"칼1"
 
 [sub_resource type="Resource" id="T_stance3"]
 script = ExtResource("2_attack")
 kind = 0
 anim = &"attack2"
+live_anim = &"l_stance"
 trigger_range = 420.0
 windup = 0.6
 radius = 0.0
@@ -257,11 +287,13 @@ recovery = 0.0
 bypass_cap = true
 follow_up = SubResource("T_grab3")
 follow_gap = 0.0
+move_tag = &"칼1"
 
 [sub_resource type="Resource" id="T_tear_b"]
 script = ExtResource("2_attack")
 kind = 0
 anim = &"attack2"
+live_anim = &"l_tear"
 trigger_range = 700.0
 windup = 0.8
 radius = 0.0
@@ -278,6 +310,7 @@ draw_tags = PackedStringArray("lane")
 script = ExtResource("2_attack")
 kind = 0
 anim = &"attack2"
+live_anim = &"l_tear"
 trigger_range = 700.0
 windup = 1.1
 radius = 0.0
@@ -386,6 +419,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_garden")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 id = &"mk_mantis_chief"
@@ -406,6 +440,7 @@ knockback_scale = 0.1
 stun_scale = 0.3
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.4
+art_scale = 0.64
 shot_scale = 1.6
 sprite_offset = Vector2(0, -81)
 launch_scale = 0.4

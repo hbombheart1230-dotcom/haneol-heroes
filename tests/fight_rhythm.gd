@@ -1,13 +1,30 @@
 class_name FightRhythm
 extends RefCounted
 ## 우두머리·중간 우두머리 싸움의 박자 확인 (test_boss_balance_sim, test_mid_boss): 막힘·묶임을 문제 목록으로 돌려준다.
-## 막힘 = 휘청 시간을 뺀 공격 간격 (gaps_free). 그런데 휘청을 빼기만 하면 소환물이 우두머리를 계속 휘청이게 묶어도
+## 막힘 = 칠 수 없는 시간(cant_act)을 뺀 공격 간격 (gaps_free). 맨 간격(gaps)은 무대 무적 박자(staged)만 뺀다 (휘청은 포함). 그런데 휘청을 빼기만 하면 소환물이 우두머리를 계속 휘청이게 묶어도
 ## 통과하므로, 휘청 비율(boss_stun / time)과 맨 간격(gaps) 상한을 함께 둔다.
 
 ## 싸움 시간 중 우두머리가 휘청인 몫 상한.
 const STUN_MAX := 0.35
-## 휘청을 빼지 않은 공격 간격 상한(초): 이보다 길게 한 번도 치지 못하면 묶인 것.
+## 휘청을 빼지 않은 공격 간격 상한(초): 이보다 길게 한 번도 치지 못하면 묶인 것 (무대 무적 박자는 묶임이 아니라 뺀다, 12-14).
 const RAW_GAP_MAX := 15.0
+
+
+## 우두머리가 칠 수 없는 시간인가 (gaps_free에서 뺀다): 휘청·기절, 넘어짐, 멈춤, 그리고 무대 무적 박자 (phase_invuln —
+## 단계 전환 '치지도 맞지도 않는 한 박자'·광폭 외침(보스 틀 frenzy_invuln 7초)·솟아오르기). 휘청 비율(boss_stun)에는 넣지 않는다.
+static func cant_act(e: Enemy) -> bool:
+	return e.is_stunned() or (e.reaction != null and e.reaction.is_down()) or e.is_frozen() or e.phase_invuln > 0.0
+
+
+## 무대 무적 박자만 (영웅이 건 휘청·넘어짐·멈춤이 아닌데 phase_invuln): 단계 전환·광폭 외침·솟아오르기. 묶임(gaps)에서 뺀다.
+static func staged(e: Enemy) -> bool:
+	return e.phase_invuln > 0.0 and not (e.is_stunned() or (e.reaction != null and e.reaction.is_down()) or e.is_frozen())
+
+
+## 보스 예고 시작 때 (boss_sim): 지난 타 뒤 raw초 간격을 맨 간격(gaps, 무대 박자 뺌)·막힘(gaps_free, 칠 수 없던 시간 모두 뺌)으로.
+static func add_gap(res: Dictionary, raw: float, cant: float, stage: float) -> void:
+	res["gaps"].append(snappedf(raw - stage, 0.01))
+	res["gaps_free"].append(snappedf(raw - cant, 0.01))
 
 
 static func stun_ratio(r: Dictionary) -> float:

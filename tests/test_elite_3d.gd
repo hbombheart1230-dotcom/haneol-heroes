@@ -1,0 +1,70 @@
+extends GdUnitTestSuite
+## 한산 정예 실시간 3D (사용자 12-13 "응"): 이마이(waegun_captain)가 와타나베와 같은 모델로 live3d 길,
+## 공격은 3D 휘두름(l1_attack, strike_i), 화면 늘림 1.25 이하의 고해상. 시험 스위치 '정예 그림'이 '지금'이면 끔.
+
+const ELITES := {"res://data/enemies/waegun_captain.tres": 2.78125}  # 적 → 고해상 render_scale (정예 조금 크게 1.07 포함, 12-13)
+const MID := "res://data/enemies/waegun_elite.tres"
+const BOSS := "res://data/enemies/waegun_commander.tres"
+const GRUNT := "res://data/enemies/waegun_soldier.tres"
+const S20 := 1.09 * 2.0  # 세계 px → S20 화면 px (크기 기준표와 같은 셈)
+
+
+func after_test() -> void:
+	HitRecordLog.force = false
+	GameSettings.test_toggles.erase("elite_art")
+	TestToggles.restore_all()
+
+
+func test_hansan_elites_are_live3d_at_hires() -> void:
+	for path: String in ELITES:
+		var e: EnemyData = load(path)
+		assert_bool(EliteArt.is_plain_elite(e)).override_failure_message(path).is_true()
+		var d := EnemySprite3D.live_data(e)
+		assert_object(d).override_failure_message(path).is_not_null()
+		assert_bool(ResourceLoader.exists(d.model_path)).is_true()
+		assert_float(d.render_scale).override_failure_message(path).is_equal(ELITES[path])
+		var stretch := e.sprite_scale * CommanderSize.look(e) * S20 / d.render_scale  # 정예는 몸 배율 1
+		assert_float(stretch).override_failure_message(path).is_between(1.15, 1.25)
+
+
+## 공격 (돌진 말고) 모두 3D 휘두름 동작, 그 동작은 맞닿는 칸(strike_i)이 있다.
+func test_attacks_use_live_swing() -> void:
+	for path: String in ELITES:
+		var e: EnemyData = load(path)
+		var c := EnemySprite3D.live_data(e).clip("l1_attack")
+		assert_bool(c.is_empty()).override_failure_message(path).is_false()
+		assert_int(int(c.get("strike_i", -1))).is_equal(4)
+		var n := 0
+		for a: EnemyAttackData in (e.patterns if not e.patterns.is_empty() else [e.attack]):
+			if a.kind != EnemyAttackData.Kind.CHARGE:
+				assert_str(String(a.live_anim)).override_failure_message(path).is_equal("l1_attack")
+				n += 1
+		assert_int(n).is_greater(0)
+
+
+## 설정의 모든 동작이 실제 파일을 가리킨다 (빈 file이면 그 동작이 3D로 안 나온다).
+func test_every_clip_file_exists() -> void:
+	for path: String in ELITES:
+		for c: Dictionary in EnemySprite3D.live_data(load(path)).clips:
+			var f := String(c.get("file", ""))
+			assert_str(f).override_failure_message("%s %s" % [path, c["key"]]).is_not_empty()
+			assert_bool(ResourceLoader.exists(f)).override_failure_message(f).is_true()
+
+
+## 스위치 '정예 그림' = 지금이면 정예만 구운 그림, 중간 우두머리·대장은 3D 그대로. 잡몹은 늘 구운 그림.
+func test_switch_turns_only_elites_off() -> void:
+	assert_object(EnemySprite3D.live_data(load(GRUNT))).is_null()
+	HitRecordLog.force = true
+	var it: Dictionary = TestToggles.items().filter(func(x: Dictionary) -> bool: return x["id"] == &"elite_art")[0]
+	assert_str(String(it["label"])).is_equal("정예 그림")
+	assert_str(TestToggles.value_text(it, 0)).is_equal("3D 기본")
+	GameSettings.test_toggles["elite_art"] = 1
+	TestToggles.apply()
+	for path: String in ELITES:
+		assert_object(EnemySprite3D.live_data(load(path))).override_failure_message(path).is_null()
+	assert_object(EnemySprite3D.live_data(load(MID))).is_not_null()
+	assert_object(EnemySprite3D.live_data(load(BOSS))).is_not_null()
+	GameSettings.test_toggles["elite_art"] = 0
+	TestToggles.apply()
+	for path: String in ELITES:
+		assert_object(EnemySprite3D.live_data(load(path))).override_failure_message(path).is_not_null()

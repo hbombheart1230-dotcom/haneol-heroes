@@ -16,3 +16,4 @@ recovery = 0.8
 bypass_cap = true
 draw_name = "창 휘두르기"
 draw_tags = PackedStringArray("spin")
+move_tag = &"칼3"

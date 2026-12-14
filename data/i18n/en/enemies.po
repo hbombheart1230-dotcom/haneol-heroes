@@ -1307,3 +1307,215 @@ msgstr "Ink Beast Under the Vines"
 #: data/stages/guests/yodong_402.tres:name_override
 msgid "객귀 왜 수군 부장"
 msgstr "Wandering Wa Navy Vice Commander"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "칼바람 쓸기"
+msgstr "Gale Blade Sweep"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "군기 꽂기"
+msgstr "Banner Strike"
+
+#: data/enemies/waegun_commander.tres (와키자카 ① 기본기, 도감용, 메인 12-13)
+msgid "3연 베기"
+msgstr "Triple Cut"
+
+#: data/enemies/waegun_commander.tres (와키자카 ② 거리 기술, 도감용, 메인 12-13)
+msgid "갈고리 당기기"
+msgstr "Hook Pull"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "물때 포격"
+msgstr "Tide Barrage"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "뱃전 갈고리"
+msgstr "Gunwale Hook"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "사지 돌파"
+msgstr "Death-Ground Breakout"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "불판자 길"
+msgstr "Burning Plank Road"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "말발굽 몰이"
+msgstr "Hoof Stampede"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "올가미 낚기"
+msgstr "Lasso Snare"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "천왕 눈보라"
+msgstr "Heavenly King's Blizzard"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "방패 성벽"
+msgstr "Shield Rampart"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "징 세 번"
+msgstr "Three Gong Strikes"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "방패 세우기"
+msgstr "Raise Shields"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "사냥개 풀기"
+msgstr "Loose the Hounds"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "사냥 도약"
+msgstr "Hunter's Leap"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "조이는 활 고리"
+msgstr "Tightening Bow Ring"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "목책 박기"
+msgstr "Drive the Palisade"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "연막 낙하"
+msgstr "Smoke Drop"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "화약 항아리"
+msgstr "Powder Jar"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "연못 넘치기"
+msgstr "Pond Overflow"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "혀 낚아채기"
+msgstr "Tongue Snatch"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "당랑거철"
+msgstr "Mantis Against the Cart"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "대숲 낫질"
+msgstr "Bamboo Scythe"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "덩굴 숨기"
+msgstr "Vine Hide"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "도토리 벼락"
+msgstr "Acorn Thunder"
+
+#: data/enemies/boss_general.tres (갈로한 ① 기본기, 도감용, 메인 12-13)
+msgid "도끼 내려찍기"
+msgstr "Axe Cleave"
+
+#: data/enemies/boss_general.tres (갈로한 ② 거리 기술, 도감용, 메인 12-13)
+msgid "말 돌진"
+msgstr "Cavalry Charge"
+
+#: data/enemies/draw/galohan_pool.tres:draw_name
+msgid "돌진 회전 베기"
+msgstr "Charging Spin Cut"
+
+#: data/enemies/draw/galohan_pool.tres:draw_name
+msgid "쓸고 도끼"
+msgstr "Sweep and Axe"
+
+#: data/enemies/yodong_murongxi.tres (모용희 ① 부채꼴, 메인 12-13)
+msgid "칼 휘두르기"
+msgstr "Sword Sweep"
+
+#: data/enemies/yodong_murongxi.tres (모용희 ② 거리 기술)
+msgid "철기 돌진"
+msgstr "Iron Cavalry Charge"
+
+#: data/enemies/draw/murongxi_four_pool.tres:draw_name
+msgid "칼 회오리"
+msgstr "Blade Whirl"
+
+#: data/enemies/draw/murongxi_four_pool.tres:draw_name
+msgid "칼 내려찍기"
+msgstr "Sword Cleave"
+
+#: data/enemies/four_garrisons_chief.tres (이만주 ① 부채꼴, 메인 12-13)
+msgid "칼 베기"
+msgstr "Blade Cut"
+
+#: data/enemies/four_garrisons_chief.tres (이만주 ② 거리 기술)
+msgid "먼 돌진"
+msgstr "Long Charge"
+
+#: data/enemies/draw/limanju_four_pool.tres:draw_name
+msgid "쌍칼 회오리"
+msgstr "Twin-Blade Whirl"
+
+#: data/enemies/draw/limanju_four_pool.tres:draw_name
+msgid "회오리 돌진 베기"
+msgstr "Whirl, Charge and Cut"
+
+#: data/enemies/draw/limanju_four_pool.tres:draw_name
+msgid "사냥개 부르고 내려찍기"
+msgstr "Hounds and Slam"
+
+#: data/enemies/chochungdo2_mantis.tres (죽림공 ① 기본기, 도감용, 메인 12-13)
+msgid "낫 2연 베기"
+msgstr "Twin Scythe Cut"
+
+#: data/enemies/chochungdo2_mantis.tres (죽림공 ② 거리 기술, 도감용, 메인 12-13)
+msgid "뛰어 덮치기"
+msgstr "Leaping Pounce"
+
+#: data/enemies/mukpodo_squirrel.tres (묵포공 ① 기본기, 도감용, 메인 12-13)
+msgid "앞발 할퀴기"
+msgstr "Paw Swipe"
+
+#: data/enemies/mukpodo_squirrel.tres (묵포공 ② 거리 기술, 도감용, 메인 12-13)
+msgid "그림 폭 접기"
+msgstr "Scroll Fold"
+
+#: data/enemies/cc_frog.tres (오이당 ① 기본기, 도감용, 메인 12-13)
+msgid "앞발 후려치기"
+msgstr "Paw Slap"
+
+#: data/enemies/cc_frog.tres (오이당 ② 거리 기술, 도감용, 메인 12-13)
+msgid "끈끈이 침"
+msgstr "Sticky Spit"
+
+#: data/enemies/noryang_shimazu.tres (시마즈 ② 거리 기술, 도감용, 메인 12-14)
+msgid "어깨 밀어 돌진"
+msgstr "Shoulder Charge"
+
+#: data/enemies/noryang_shimazu.tres (2단계 외침, 12-14)
+msgid "밀고 나간다!"
+msgstr "Push through!"
+
+#: data/enemies/draw/shimazu_four_pool.tres:draw_name
+msgid "물러서는 척 매복"
+msgstr "Feigned Retreat Ambush"
+
+#: data/enemies/draw/shimazu_four_pool.tres:draw_name
+msgid "내려찍기"
+msgstr "Overhead Smash"
+
+#: data/enemies/draw/shimazu_four_pool.tres:draw_name
+msgid "베고 내려찍기"
+msgstr "Cut and Smash"
+
+#: data/enemies/tsushima_pirate_chief.tres (소다 ① 기본기, 도감용, 메인 12-14)
+msgid "해적칼 쓸기"
+msgstr "Pirate Cutlass Sweep"
+
+#: data/enemies/tsushima_pirate_chief.tres (소다 ② 거리 기술, 도감용, 메인 12-14)
+msgid "올가미 던지기"
+msgstr "Snare Throw"
+
+#: data/enemies/draw/soda_four_pool.tres:draw_name
+msgid "쓸고 돌진"
+msgstr "Sweep and Charge"

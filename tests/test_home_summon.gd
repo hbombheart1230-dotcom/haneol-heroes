@@ -256,7 +256,7 @@ func test_summon_scale_follows_the_targeted_enemy() -> void:
 	assert_float(r.damage_scale_for(scaled, 1.0)).is_equal_approx(r.entry.damage_scale * 1.5, 0.001)
 
 
-## 부르기 기술은 늘 최종 강화 모습 (사용자 "기술 최종 단계만 붙여서"): 모습 단계 6 + 대표 큰 변형, 판정도 성장 배율만큼 크다.
+## 부르기 기술은 늘 최종 강화 모습 (사용자 "기술 최종 단계만 붙여서"): 모습 단계 6 + 대표 큰 변형 (판정 성장 배율은 쓰는 길 SkillFlow가).
 func test_summon_skill_is_the_final_stage() -> void:
 	var hs := _heroes()
 	for owner: String in STAGES:
@@ -280,17 +280,19 @@ func test_battle_seals_are_ink_not_red() -> void:
 			assert_bool(src.contains(red)).override_failure_message("%s에 붉은색: %s" % [path, red]).is_false()
 
 
-## 부를 때만 바꾸는 속성 (HomeSummonEntry.props, 18.3): 부른 사본만 예전 값, 플레이어 기술은 그대로.
-func test_summon_props_touch_only_the_summoned_copy() -> void:
+## 부르기 기술 = 그 영웅이 지금 쓰는 기술 (사용자 12-10 '불려 온 영웅이 옛날 판'): 따로 둔 예전 기술(skill_override)·
+## 예전 값(props) 없이, 최종 단계·대표 변형만 다르다.
+func test_summon_skill_is_the_heros_current_skill() -> void:
 	var d := HomeSummonData.get_default()
 	for e: HomeSummonEntry in d.entries:
-		if e.props.is_empty():
-			continue
+		assert_object(e.skill_override).override_failure_message(String(e.hero_id)).is_null()
+		assert_bool(e.props.is_empty()).override_failure_message(String(e.hero_id)).is_true()
 		var hero := load("res://data/heroes/%s.tres" % e.hero_id) as HeroData
 		var own := hero.kit.charge
 		var c := e.final_def(own)
-		assert_object(c).is_not_same(own)
-		for k in e.props:
-			assert_that(c.get(k)).is_equal(e.props[k])  # 같은 형 (int·bool·배열)
-	var gw := load("res://data/heroes/gwanggaeto.tres") as HeroData
-	assert_bool(gw.kit.charge.get("spread_bolts")).is_true()  # 플레이어 낙뢰는 흩뿌림 그대로
+		assert_str(c.get_script().resource_path).is_equal(own.get_script().resource_path)
+		for p in own.get_property_list():
+			var n := String(p["name"])
+			if not (int(p["usage"]) & PROPERTY_USAGE_STORAGE) or n in ["vfx_level", String(e.major_property), "resource_path", "resource_name"]:
+				continue
+			assert_that(c.get(n)).override_failure_message("%s.%s" % [e.hero_id, n]).is_equal(own.get(n))

@@ -89,6 +89,7 @@ var formation_slot: int = -1
 ## 정예 변종 (없으면 null)과 무리 이벤트 배율 (떼: 작고 빠르고 약하게).
 var affix: EliteAffixData
 var size_mult: float = 1.0
+var art_mult: float = 1.0  ## 그림만의 배율 (크기 기준표, EnemyData.art_scale): 그림 크기 = size_mult × art_mult (EnemySprite.look)
 var speed_mult: float = 1.0
 var hp_mult: float = 1.0
 var _damage_mult: float = 1.0
@@ -374,7 +375,7 @@ func _on_died(_entity: Node) -> void:
 	ReviveSwirl.on_died(self)  # 신라 무당 둘레면 넋 소용돌이
 	AuraTricks.on_owner_died(self)  # 몰이꾼이면 흩어 둔 간격 되돌림
 	launch.drop_lift()  # 끌려 뜬 채 죽으면 내려앉는다 (쓰러지는 몸이 허공에 남지 않게, Codex e4ada372)
-	var posed := EnemyRetreat.begin(self) or EnemyDeathPose.begin(self)  # 살아남은 장수는 물러나 흩어짐, 죽는 동작이 있으면 쓰러졌다 사라진다
+	var posed := EnemyRetreat.begin(self) or EnemyFling.kill(self) or EnemyDeathPose.begin(self)  # 살아남은 장수는 물러나 흩어짐, 죽는 동작이 있으면 쓰러졌다 사라진다
 	Feedback.enemy_died(self, _last_hit_dir, _last_damage, posed)
 	killed.emit(self)
 	if not posed:

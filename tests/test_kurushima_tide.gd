@@ -1,8 +1,10 @@
 extends GdUnitTestSuite
-## 명량 3국면 "물살이 돌아선다" (TideLinger)와 지옥 "대장기" (EnemyData.break_reels_owner): 둘 다 우두머리를 휘청이게 한다 (BossReel).
+## 명량 "물살이 돌아선다" (TideLinger, 4기술 12-13부터 뽑기 꺾인 물살)와 대장기 (EnemyData.break_reels_owner, 중장 ny_flagship_captain도 씀):
+## 둘 다 우두머리를 휘청이게 한다 (BossReel). 구루시마 지옥 단계에서 대장기는 뺐으니 대장기 시험은 같은 깃발 데이터로 직접 세운다.
 
 const BOSS := "res://data/enemies/myeongnyang_kurushima.tres"
 const ANY := "res://data/enemies/draw/myeongnyang/sekibune.tres"
+const FLAG := "res://data/enemies/kurushima_flag.tres"
 
 
 func after_test() -> void:
@@ -11,10 +13,21 @@ func after_test() -> void:
 
 func _turned_mark() -> BossMarkData:
 	var d := load(BOSS) as EnemyData
-	for a: EnemyAttackData in d.phases[1].patterns:
+	for a: EnemyAttackData in d.boss_feel.draw_pool.skills:
 		if a.marks and a.marks.linger > 0.0:
 			return a.marks
 	return null
+
+
+## 대장기 세우기 (예전 구루시마 지옥 K_flag와 같은 값).
+static func _flag_attack() -> EnemyAttackData:
+	var a := EnemyAttackData.new()
+	a.kind = EnemyAttackData.Kind.SLAM
+	a.radius = 150.0
+	a.damage = 10
+	a.spawn_on_strike = load(FLAG)
+	a.spawn_cap = 1
+	return a
 
 
 ## 띠 하나를 영웅 자리에 놓고 터뜨린다 (보스는 (0,0), 영웅은 (0,300), 띠는 가로).
@@ -71,7 +84,7 @@ func test_turned_tide_fades_without_the_boss() -> void:
 func test_plain_tide_does_not_linger() -> void:
 	var r := DrawRig.make(self, BOSS, ANY, 300.0)
 	var m := BossMark.new()
-	m.data = (load(BOSS) as EnemyData).patterns.filter(func(a: EnemyAttackData) -> bool: return a.marks != null)[0].marks
+	m.data = (load(BOSS) as EnemyData).boss_feel.draw_pool.skills.filter(func(a: EnemyAttackData) -> bool: return a.draw_name == "물살 띠")[0].marks
 	m.source = r[0]
 	m.player = r[1]
 	r[2].add_child(m)
@@ -89,10 +102,10 @@ func test_breaking_the_hell_flag_reels_the_boss() -> void:
 	var e: Enemy = r[0]
 	var p: Player = r[1]
 	var sp: EnemySpawner = r[2]
-	var flag_atk: EnemyAttackData = (load(BOSS) as EnemyData).boss_feel.extra_phase.patterns.filter(
-		func(a: EnemyAttackData) -> bool: return a.spawn_on_strike != null)[0]
+	var flag_atk := _flag_attack()
 	e.attack.begin_windup(e.global_position, p)
 	EnemyActions.plant(e, flag_atk)
+	e.attack.cancel()  # 보스 틀 (4기술 12-13): 예고 중 휘청은 친 뒤로 밀림 (SwingThrough) — 세운 뒤 쉬는 때에 꺾는다
 	var flags := sp.get_children().filter(func(c: Node) -> bool: return c is Enemy and (c as Enemy).data.id == &"kurushima_flag")
 	assert_int(flags.size()).is_equal(1)
 	assert_bool(e.is_stunned()).is_false()
@@ -121,8 +134,7 @@ func test_flag_broken_after_the_boss_is_gone_is_quiet() -> void:
 	var r := DrawRig.make(self, BOSS, ANY, 300.0)
 	var e: Enemy = r[0]
 	var sp: EnemySpawner = r[2]
-	var flag_atk: EnemyAttackData = (load(BOSS) as EnemyData).boss_feel.extra_phase.patterns.filter(
-		func(a: EnemyAttackData) -> bool: return a.spawn_on_strike != null)[0]
+	var flag_atk := _flag_attack()
 	e.attack.begin_windup(e.global_position, r[1])
 	EnemyActions.plant(e, flag_atk)
 	var flag: Enemy = sp.get_children().filter(func(c: Node) -> bool: return c is Enemy and (c as Enemy).data.id == &"kurushima_flag")[0]

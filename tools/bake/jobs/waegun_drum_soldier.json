@@ -3,6 +3,8 @@
   "model": "res://assets/models/meshy/waegun_drum_soldier/soldier_web_meshyrig.glb",
   "ortho_size": 2.2,
   "frame": 160,
+  "live3d_id": "waegun_drummer",
+  "live3d_render_scale": 2.0,
   "style": "ink",
   "ink": {
     "inner_line": 0.1,
@@ -123,5 +125,22 @@
       ]
     ],
     "hide_bone": "Hips"
-  }
+  },
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Heavy_Hammer_Swing",
+      "loop": false,
+      "times": [
+        0.63,
+        0.9,
+        1.13,
+        1.37,
+        1.53,
+        1.67,
+        1.77
+      ],
+      "strike_i": 4
+    }
+  ]
 }

@@ -13,21 +13,25 @@ var picked: Dictionary = {}
 
 ## 영웅 데이터를 복사해 플레이어·기술·기본 공격이 사본을 쓰게 연결한다.
 ## 내부 하위 리소스(기술·기본 공격·구성)만 복사하고 텍스처·스프라이트 시트는 공유한다.
-func begin(p_player: Player, p_caster: SkillCaster, p_attack: AutoAttack) -> void:
+## own_run = false: 같이 싸우는 영웅 (AllyHero) — 같은 사본 길이되 고른 영웅의 판 상태(패 짝·막기)는 건드리지 않는다.
+func begin(p_player: Player, p_caster: SkillCaster, p_attack: AutoAttack, own_run: bool = true) -> void:
 	player = p_player
 	caster = p_caster
 	attack = p_attack
 	picked.clear()
-	SynergyState.reset()
+	if own_run:
+		SynergyState.reset()
 	if player == null or player.hero == null:
 		return
 	hero = player.hero.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
 	player.hero = hero
+	PlayerStats.refresh(player, hero.max_hp)  # 판 시작 시험 스위치(TestToggles)가 바꾼 내닫기 충전 등을 다시 읽는다 (체력은 그대로)
 	if caster:
 		caster.apply_kit(hero.kit)
 	if attack:
 		attack.data = hero.attack
-	PlayerGuard.attach(player)
+	if own_run:
+		PlayerGuard.attach(player)
 
 
 func target_of(name: StringName) -> Object:
@@ -108,6 +112,8 @@ static func cards_of(sk: SkillDef) -> int:
 func card_capped(u: UpgradeDef, steps: int) -> bool:
 	var g := SkillGrowthData.get_default()
 	if u == null or not (u.max_stacks > 1 or g.count_major_cards):
+		return false
+	if hero and BranchLock.lifts_cap(hero.upgrade_pool, u, picked):  # 잠긴 갈래로 몰면 기술당 패 상한을 넘는다
 		return false
 	for m in u.mods:
 		var sk := target_of(m.target) as SkillDef

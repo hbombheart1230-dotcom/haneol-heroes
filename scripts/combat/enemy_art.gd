@@ -9,7 +9,7 @@ static func draw(e: Enemy) -> void:
 		_telegraph(e)
 		return
 	EnemyAura.draw(e)  # 먹물 장판은 맨 아래
-	BossInk.draw_ring(e, Vector2(0, e.body_radius * 0.7), e.body_radius * e.size_mult * Feedback.feel_data().enemy_shadow_scale)  # 우두머리 먹 고리: 예고 채움 아래
+	BossInk.draw_ring(e, Vector2(0, e.body_radius * 0.7), e.body_radius * EnemySprite.look(e) * Feedback.feel_data().enemy_shadow_scale)  # 우두머리 먹 고리: 예고 채움 아래
 	_telegraph(e)
 	var r := e.body_radius
 	var id: StringName = e.data.id if e.data else &"chaser"
@@ -17,7 +17,7 @@ static func draw(e: Enemy) -> void:
 		id = &"boss"
 	var seed := float(e.get_instance_id() % 97)
 	var feel := Feedback.feel_data()  # 큰 적일수록 넓고 진한 먹 그림자 (무게감)
-	var rr := r * e.size_mult
+	var rr := r * EnemySprite.look(e)  # 그림자는 그림 크기를 따라 (크기 기준표)
 	var big := clampf((rr - 18.0) / maxf(feel.enemy_shadow_big_radius - 18.0, 1.0), 0.0, 1.0)
 	var boss := e.data != null and e.data.is_boss  # 우두머리는 더 크고 진하게
 	if not EnemyClones.is_decoy(e):  # 분신 가짜는 발밑 그림자 없음 (진짜를 가려낼 단서)
@@ -142,6 +142,12 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 	var do_fill := part & FILL != 0
 	var do_rim := part & RIM != 0
 	var origin := e.to_local(a.aim_origin)
+	TelegraphPaint.owner(a.data.has_meta(CommanderKit.BIG), CommanderKit.tier_of(e))  # 적장: 큰 공격 굵은 획 + 등급 색 테
+	_tell_shape(e, c, a, origin, k, flash, do_fill, do_rim)
+	TelegraphPaint.owner(false, 0)
+
+
+static func _tell_shape(e: Enemy, c: CanvasItem, a: EnemyAttack, origin: Vector2, k: float, flash: bool, do_fill: bool, do_rim: bool) -> void:
 	match a.data.kind:
 		EnemyAttackData.Kind.SHOOT:  # 조준선 자체가 테두리
 			if do_rim and not RangedTelegraphLayer.claim(e):  # 전장 한 층이 모아 그린다 (InkBatch)
@@ -153,7 +159,10 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 			TelegraphPaint.band(c, origin - d * a.data.width * 0.5, origin + d * a.data.length, d.orthogonal() * a.data.width * 0.5,
 				k, flash, do_fill, do_rim, true, not flash and TelegraphOverlap.quiet(e))  # 겹친 졸병 띠는 하나만 채움
 		EnemyAttackData.Kind.SHOCKWAVE:
-			TelegraphPaint.circle(c, origin, a.data.radius, k, flash, do_fill, do_rim, 3.0)
+			if a.data.ring_inner > 0.0:  # 속 빈 고리 (안쪽은 안전, 칼바람 쓸기)
+				TelegraphRing.ring(c, origin, a.data.ring_inner, a.data.radius, k, flash, do_fill, do_rim, 3.0)
+			else:
+				TelegraphPaint.circle(c, origin, a.data.radius, k, flash, do_fill, do_rim, 3.0)
 		_:  # SLAM: 플레이어 자리
 			TelegraphPaint.circle(c, e.to_local(a.target_point), a.data.radius, k, flash, do_fill, do_rim, 4.0, a.data.drop_weight == null)
 

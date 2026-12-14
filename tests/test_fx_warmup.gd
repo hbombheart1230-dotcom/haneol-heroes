@@ -171,3 +171,20 @@ func test_layer_draws_every_chunk_before_leaving() -> void:
 		await get_tree().process_frame
 	assert_bool(is_instance_valid(layer)).is_false()
 	assert_int(seen).is_equal(need)
+
+
+## 원정 판: 불려 올 영웅과 부르기 기술을 같은 예열에 (첫 부르기 멈칫 12-10). 자기 전장이면 없음. skip "extra"면 뺀다 (측정 전).
+func test_summoned_hero_joins_the_warmup() -> void:
+	var hs: Array = []
+	for id in HEROES:
+		hs.append(_hero(id))
+	var roots := HomeSummonRules.warm_roots(hs, _hero("sejong"), &"hansan_1592")
+	assert_int(roots.size()).is_equal(2)
+	assert_str(String((roots[0] as HeroData).id)).is_equal("yi_sun_sin")
+	assert_bool(HomeSummonRules.warm_roots(hs, _hero("yi_sun_sin"), &"hansan_1592").is_empty()).is_true()
+	var holder: Node2D = auto_free(Node2D.new())
+	add_child(holder)
+	var yi_charge := String((roots[0] as HeroData).kit.charge.display_name)
+	assert_bool(FxWarmup.run(holder, _hero("sejong"), null, roots)["words"].has(yi_charge)).is_true()
+	FxWarmup.skip = PackedStringArray(["extra"])
+	assert_bool(FxWarmup.run(holder, _hero("sejong"), null, roots)["words"].has(yi_charge)).is_false()

@@ -8,6 +8,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
 	play_sfx(d, false, e.formation != null)  # 휘두름·내려침·발사 소리 (E1)
+	EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
 	if r == EnemyAttack.Result.FIRED:
 		fire_arrow(e)
 	elif d.kind == EnemyAttackData.Kind.CHARGE:
@@ -28,16 +29,21 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)
 		CritterSwat.swat(e, e.attack.contains)
 	CritterSwat.shake(e)  # 공격마다 몸 둘레 풀벌레 털기 (사격 포함)
+	Brace.on_strike(e)  # 버티기 털기(정예·보스 틀)였으면 원래 공격으로
+	CommanderBeat.on_result(e, r)  # 적장 피한 자리 이어치기: 영웅 피하기 무적이 끝날 때 떨어지게
 	if BossMark.marks_for(e):  # 함께 터질 표시 (화약 단지·불배·화살 비·빠질 길 막기): 이 공격이 칠 때 같이
 		BossMark.fire(e)
 	if d.patch and e.get_parent():
 		GroundPatch.lay(e.get_parent(), d.patch, BossBinds.patch_point(e, d), MetaRef.valid(e.target) as Player, e)  # 초충도 늪은 입 앞
 	if r == EnemyAttack.Result.HIT and MetaRef.valid(e.target) is Player:
 		control(e, d, MetaRef.valid(e.target) as Player)
+	BossPilsalDodge.on_strike(e, r)  # 필살: 잡기 → 붙잡아 던지기 (제어 뒤에 덮어씀), 마지막 칼 → 피하기 판정
+	BossMomentum.on_strike(e, r)  # 큰 수를 아슬하게 피함: 기세 칸 (다 차면 그로기)
 
 
 ## 예고 시작 (enemy.gd): 예고 소리 + 다른 자리에서 함께 터질 표시 (BossMark: 화약 단지·불배).
 static func on_windup(e: Enemy) -> void:
+	TraitTips.meet(e)  # 재주 적 처음 만남: 이름 + 한 줄 (처음 한 번)
 	if e.attack.data.lob:  # 포탄 포물선은 전장 층이 그린다
 		ShotTrailLayer.ensure(e)
 	if e.has_meta(MidAnswers.BEFORE):  # 바꿔 둔 공격이 예고까지 갔다 (끊기면 원래 공격으로, MidAnswers)
@@ -59,15 +65,19 @@ static func on_windup(e: Enemy) -> void:
 		Feedback.instance.play(own, 0.06)
 	else:
 		play_sfx(e.attack.data, true)  # 예고 소리 (E1)
+	BossPilsalDodge.on_windup(e)  # 필살 마지막 칼: 예고 길이 손잡이 (내닫기 읽기보다 먼저 — 마지막 칼은 읽기가 건너뜀)
 	BossFrameRead.aim(e)  # 보스 틀: 내닫기 끝 자리 다시 겨눔·무적 끝에 맞춘 예고 (띠도 그 자리에 깔리게 먼저)
 	if BossMark.marks_for(e):
 		BossMark.spawn(e)
+	EnemyAttackFx.windup(e)  # 지휘관 예고 꾸밈 (군대 벌, 겉모습만)
+	BossPresence.on_windup(e)  # 보스 틀 큰 수: 카메라 당김 + 잠깐 느린 시간
 	EnemyLeap.start(e)  # 솟기·뛰기면 몸을 숨기고 그림자
 	BossBinds.tell(e)  # 경복궁 막아 두기: 벽 설 자리 먹 그림자
 	SlamWeight.spawn(e)  # 내려찍기: 하늘에서 떨어지는 쇳덩이 추 (drop_weight 있는 공격만)
 	if e.data and e.data.is_boss:
 		BossHell.on_windup(e)  # 지옥 반 박자 늦춤·방향 틀기 차례 (지옥만; 예고를 여는 모든 길이 여기를 지난다 — 통합 검토)
 		BossFrameRead.late(e)  # 보스 틀: 큰 수 늦게 치기 (데이터 late_hold)
+	CommanderBeat.on_windup(e)  # 적장 큰 공격: 늦게 치기 차례 + 둘레 졸병 같은 박자 (CommanderThreatData)
 	if e.data and e.data.voice:  # 우두머리 기합: 공격 예고 (4초 간격이라 큰 공격 위주로 들림, VoiceData.gaps)
 		e.data.voice.say(e, &"windup")
 
@@ -78,16 +88,19 @@ static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 	var dir := to_me.normalized() if to_me.length_squared() > 0.01 else Vector2.UP
 	if d.kind == EnemyAttackData.Kind.PULL and d.pull_distance > 0.0:
 		var dist := minf(d.pull_distance, maxf(to_me.length() - e.body_radius - p.body_radius, 0.0))
-		p.apply_control(e, dir * dist, d.pull_time)
+		if p.apply_control(e, dir * dist, d.pull_time):
+			BossPresence.on_control(e, d, p)  # 보스 틀: 멈춤·흔들림·먹 끌린 자국
 	elif d.push_distance > 0.0:
 		if p.apply_control(e, -dir * d.push_distance, d.pull_time):
+			BossPresence.on_control(e, d, p)
 			BossBinds.wall_slam(e, d, p)  # 만주 밀어내기: 벽에 꽝 → 묶임
 	elif HeroKnockRun.try_start(e, d, p):  # 우두머리 강타: 날아감·뜸 (HeroKnockData, 큰 한 방 밀림 대신)
 		pass
 	elif d.root_time <= 0.0 and d.kind != EnemyAttackData.Kind.PULL and e.attack.is_big_hit():
 		big_push(e, p, dir)
 	if d.root_time > 0.0:  # 쇠사슬 올가미: 걷기만 멈춤, 내닫기로 풀림
-		p.cc_guard.root(e, d.root_time, Feedback.feel_data().cc_guard_time)
+		if p.cc_guard.root(e, d.root_time, Feedback.feel_data().cc_guard_time):
+			BossFairGate.on_control(e, d)  # 공정함: 묶인 동안(+쉼) 못 읽는 수 없음 (12-13 공용 고침 2, 밀고 당기기와 같게)
 
 
 ## 큰 한 방 밀림 (영웅 제어 B1, HeroCcFeelData.big_push_px, 0 = 끔): 정예·중간·우두머리의 큰 한 방에 맞으면 적 반대쪽으로.
@@ -121,6 +134,8 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 		if w:
 			ShieldBlock.planted(w, e, e.attack.aim_dir)  # 세운 방패: 앞면을 영웅 쪽으로 고정 (hold_facing만)
 			BossFrame.note_plant(e, w)  # 보스 틀: 세운 것이 살아 있는 동안 막는 상태
+			BossPresence.on_plant(e, w)  # 보스 틀: 군기 크게 + 먹 튐
+			BossFlag.on_plant(e, w)  # 깃발 A: '깃발을 꺾어라' 알림, 꺾으면 무력화 게이지 깎기
 		n += 1
 		if d.tip_event != &"":  # 벽이면 처음 한 번 빈틈으로 빠지라고 알린다 (FirstTimeTip)
 			FirstTimeTip.notify(d.tip_event)

@@ -54,11 +54,12 @@ func test_shimazu_normal_beside_hansan() -> void:
 			for s in _seeds():
 				var r: Dictionary = await _run(boss, hero, s, 0.0)
 				var label := "%s vs %s seed %d" % [hero, boss, s]
-				assert_bool(r["won"]).override_failure_message("%s did not win" % label).is_true()
 				var bd := load(BOSSES[boss]) as EnemyData
-				assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
+				if boss != "hansan":  # 한산(와키 4기술)에서 피하기만 하는 봇은 보고만 (메인 12-13: 피하기 봇만 실패면 보고만 — 3초 필살 막대를 거의 안 쳐 200초 컷에 걸림; 판정은 36씨앗 사람 봇)
+					assert_bool(r["won"]).override_failure_message("%s did not win" % label).is_true()
+					assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
 				assert_array(FightRhythm.problems(r, label, UnframedBoss.stall_limit(bd, 9.0))).is_empty()
-				assert_int(r["max_minions"]).override_failure_message("%s minions %d" % [label, r["max_minions"]]).is_less_equal(BAL.MINION_CAP)
+				assert_int(BAL.minion_peak(r, bd)).override_failure_message("%s minions %d > cap %d" % [label, BAL.minion_peak(r, bd), BAL.minion_cap(bd)]).is_less_equal(BAL.minion_cap(bd))  # 와키자카는 무리 부르기 근접 상한 (메인 12-11 (a))
 				times.append(r["time"])
 				took += int(r["damage"])
 				stun = maxf(stun, FightRhythm.stun_ratio(r))

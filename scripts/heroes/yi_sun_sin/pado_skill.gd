@@ -19,6 +19,11 @@ extends SkillDef
 @export_group("갈래 변형 · 물길 따라 (물결 갈래, 카드 개편 4a)")
 ## 남은 물길(YiWaterPath, 해일검기 물길 패)마다 그 길 위 적을 한 번 친다: 피해 = 이 파도격 한 번 총 피해 × 이 비율.
 @export var path_follow_ratio: float = 0.6
+@export_group("형 · 물길 남김 (사용자 12-13 '추천' 1)")
+## 0보다 크면 파도격이 지나간 띠에 이 초만큼 물길(YiWaterPath)을 남긴다 — 다음 파도격마다 남은 물길이 다시 친다 (물길 따라).
+@export var leave_path_time: float = 0.0
+## 남긴 물길 그림 (비면 vfx_impact.strip).
+@export var leave_path_tex: Texture2D
 
 @export_group("연타 그림 (연파)")
 ## 한 타마다 물결 띠 한 줄 (vfx_impact.strip 그림): 판정 폭 × 이 배율 굵기, 줄 사이 간격(px), 남는 시간(초).
@@ -48,6 +53,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	run.strike()
 	run.hits += YiWaterPath.strike_all(ctx, roundi(damage_per_hit * hit_count * path_follow_ratio),
 		vfx_impact.strip if vfx_impact else null)
+	if leave_path_time > 0.0:  # 형 '물길 남김': 지금 친 띠를 물길로 (이번 타는 위에서 이미 쳤으니 다음 파도격부터)
+		YiWaterPath.leave(ctx, a, b, width, leave_path_time, leave_path_tex if leave_path_tex else (vfx_impact.strip if vfx_impact else null))
 	return run
 
 

@@ -25,3 +25,4 @@ bypass_cap = true
 marks = SubResource("M")
 draw_name = "도토리 하나"
 draw_tags = PackedStringArray("multi")
+move_tag = &"칼1"

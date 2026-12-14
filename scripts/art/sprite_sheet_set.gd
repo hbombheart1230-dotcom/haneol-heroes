@@ -72,6 +72,13 @@ func release() -> void:
 	_cache.erase(resource_path if resource_path != "" else str(get_instance_id()))
 
 
+## 동작 i의 그림을 이미 읽어 두었는지 (미리 읽기 시험용). 경로가 아니라 그림을 바로 가진 시트는 늘 참.
+func is_loaded(i: int) -> bool:
+	if i < textures.size() and textures[i] != null:
+		return true
+	return i >= 0 and i < _loaded.size() and _loaded[i] != null
+
+
 ## 그림을 모두 지금 읽는다 (판 시작 때: 적이 처음 나오는 틀에 읽느라 끊기지 않게).
 func preload_textures() -> void:
 	for i in texture_count():

@@ -6,3 +6,8 @@
 script = ExtResource("1_bc")
 chip_frac = 0.3
 min_interval = 3.0
+cue_color = Color(1, 1, 1, 0.95)
+cue_time = 0.25
+cue_ring_k = 1.6
+cue_glint_len = 2.2
+cue_glint_width = 14.0

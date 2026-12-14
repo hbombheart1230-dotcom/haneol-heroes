@@ -47,7 +47,8 @@ func test_hard_reads_on() -> void:
 					assert_object(a.follow_up.follow_up).is_null()  # 한 번만
 					assert_float(maxf(a.follow_gap, a.recovery)).is_greater_equal(BossLevels.MIN_FOLLOW_GAP)
 					assert_float(a.follow_up.windup).is_greater_equal(0.8)  # 예고는 그대로 읽힌다
-			assert_int(found).override_failure_message("%s 1단계 이어 치기" % p).is_equal(1)
+			var want := 0 if e.boss_feel.frame else 1  # 와키자카 기술 4개 (12-13): 어려움·지옥 더함은 뽑기 (+1·+2)뿐, 피한 자리 이어치기 없음
+			assert_int(found).override_failure_message("%s 1단계 이어 치기" % p).is_equal(want)
 
 
 ## 버릇 읽기: 붙음은 밀어내기, 멂은 끌어오기 — 우두머리마다 하나(제어 하나).
@@ -87,6 +88,8 @@ func test_habit_uses_scaled_copy() -> void:
 				habit = t
 		var ref := habit.habit_near_attack if habit.habit_near_attack else habit.habit_far_attack
 		assert_str(ref.resource_name).is_not_empty()
+		if BossReads._live(e, ref) == ref:  # 갈로한 기술 4개 (12-13 결정 C): 밀쳐내기는 네 기술 밖 버릇 읽기 전용 — 데이터 그대로
+			continue
 		var hard := BossLevels.apply(e, 1)
 		var c := hard.duplicate() as EnemyData
 		var pats: Array[EnemyAttackData] = []

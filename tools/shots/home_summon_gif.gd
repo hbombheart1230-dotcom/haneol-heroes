@@ -1,7 +1,7 @@
 extends SceneTree
 ## 주인 영웅 부르기 움직이는 그림: home_summon_strip.gd와 같은 판 (우두머리 + 잡몹 셋, 실제 누름)을 seconds초 동안
 ## 1/15초마다 찍어 폴더에 남긴다 (frames_to_gif.py로 GIF). 고른 영웅은 0.2초마다 탭 (같이 싸우는 모습 보기).
-## godot --path . --resolution 720x1280 -s res://tools/shots/home_summon_gif.gd -- <고른 영웅 id> <전장 id> <출력 폴더> [초=9]
+## godot --path . --resolution 720x1280 -s res://tools/shots/home_summon_gif.gd -- <고른 영웅 id> <전장 id> <출력 폴더> [초=9] [nostory: 짝 말 그림 끔]
 
 const PRESS_AT := 0.5
 const STEP := 1.0 / 15.0
@@ -27,7 +27,7 @@ func _run() -> void:
 	GameSettings.hero_id = StringName(args[0])
 	GameSettings.stage_id = StringName(args[1])
 	GameSettings.tutorial_enabled = false
-	GameSettings.story_enabled = true
+	GameSettings.story_enabled = not (args.size() > 4 and args[4] == "nostory")
 	GameSettings.enemy_hp_bars = false
 	GameSettings.want_stage_list = false
 	GameSettings.save_settings()

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BossFrameCallsData" load_steps=4 format=3]
+; 오시와케 부르기 (메인 12-13 표 2 · boss_mid_elite_design §9): 호위 = 근접 무리에 방패병(silla_shieldman) 넷째마다, 광폭 중장 = 궁대장(elite_group 1째).
+; 70% 등장 중장은 없음 (어려움 창병 호위 막타 위험 — 중장을 더하지 않음): entrance_hp 0. 그로기 "막아라!" 근접 10. 철포 줄 없음.
+
+[ext_resource type="Script" path="res://scripts/data/boss_frame_calls_data.gd" id="1_calls"]
+[ext_resource type="Resource" path="res://data/enemies/silla_wae_soldier.tres" id="2_soldier"]
+[ext_resource type="Resource" path="res://data/enemies/silla_shieldman.tres" id="3_shield"]
+
+[resource]
+script = ExtResource("1_calls")
+groggy_melee = ExtResource("2_soldier")
+groggy_melee_count = 10
+shout_label = "막아라!"
+entrance_hp = 0.0
+entrance_melee = ExtResource("2_soldier")
+entrance_melee_count = 12
+entrance_mid_slot = 0
+frenzy_mid_slot = 1
+melee_mix = ExtResource("3_shield")
+melee_mix_every = 4

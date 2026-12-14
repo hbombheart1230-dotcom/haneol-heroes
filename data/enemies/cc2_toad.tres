@@ -9,6 +9,9 @@
 [ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="6_gunner"]
 [ext_resource type="Resource" path="res://data/enemies/feel/cc2_toad_feel.tres" id="feel"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_mid_fx.tres" id="fx_garden"]
+[ext_resource type="Resource" path="res://data/enemies/draw/sejong_saimdang_mid/c2_spit.tres" id="spit"]
+[ext_resource type="Resource" path="res://data/enemies/traits/drum_volley_normal.tres" id="drum_normal"]
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
@@ -29,6 +32,8 @@ damage = 13
 cooldown = 3.5
 recovery = 0.7
 bypass_cap = true
+move_name = "배 울림"
+move_tag = &"지2"
 
 [sub_resource type="Resource" id="Phase_drum_1"]
 script = ExtResource("4_phase")
@@ -46,6 +51,8 @@ seal_label = "북을 울려라!"
 
 [resource]
 script = ExtResource("1_enemy")
+drum_volley = ExtResource("drum_normal")
+attack_fx = ExtResource("fx_garden")
 intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2
@@ -57,7 +64,8 @@ max_hp = 1200
 xp = 3
 move_speed = 120.0
 contact_damage = 0
-attack = SubResource("Drum_slam")
+attack = ExtResource("spit")
+patterns = Array[ExtResource("2_attack")]([ExtResource("spit"), SubResource("Drum_slam")])
 body_radius = 26.0
 color = Color(0.6, 0.3, 0.2, 1)
 preferred_range = 260.0
@@ -73,6 +81,7 @@ boss_hp_by_hero = {
 aura = SubResource("Aura")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 2.52
+art_scale = 0.543
 shot_scale = 1.3
 sprite_tint = Color(0.8, 1, 0.75, 1)
 sprite_offset = Vector2(0, -88.48)

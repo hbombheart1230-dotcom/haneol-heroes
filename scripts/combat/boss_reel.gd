@@ -10,6 +10,9 @@ extends RefCounted
 static func reel(e: Enemy, seconds: float) -> bool:
 	if e == null or not is_instance_valid(e) or e.health.is_dead() or seconds <= 0.0 or BossFrenzyRoar.roaring(e) 			or e.phase_invuln > 0.0:
 		return false
+	if SwingThrough.defers(e):  # 틀 우두머리 예고 중: 친 뒤에 휘청 (끝까지 휘두름)
+		SwingThrough.later(e, &"reel", func() -> void: reel(e, seconds))
+		return true
 	var fb := Feedback.instance
 	if fb and fb.feel.impact_data().stagger_gugak != &"":
 		fb.play(fb.feel.impact_data().stagger_gugak, 0.0)

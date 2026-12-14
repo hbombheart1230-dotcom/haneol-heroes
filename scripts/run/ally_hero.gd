@@ -3,6 +3,7 @@ extends Node2D
 ## 불려 온 주인 영웅 (HomeSummonButton, 사용자 2026-11-26 "기술 한 방이 끝이라 짧다. 같이 싸우는 게 좋겠다"):
 ## 원정 온 영웅 옆에 나타나 HomeSummonData.ally_time초 동안 같이 싸우다 물러간다.
 ## 몸은 플레이어와 같은 부품을 그대로 쓴다 (Player·PlayerView(3D 자동)·Health·AutoAttack·SkillCaster — 새 전투 코드 없음),
+## 영웅 자료도 고른 영웅과 같은 길 (RunBuild 사본 + 판 밖 성장 GrowthApply.apply_hero, 기술은 SkillFlow.cast_def — 사용자 12-10 '옛날 판'),
 ## 손 대신 이 노드가 움직임·탭을 넣는다: 가장 가까운 적(우두머리 먼저)에 붙어 탭 연타 (4타 마무리 포함, TapChain 그대로),
 ## ally_skill_times초에 부르기 기술 (HomeSummonCast). 맞지 않고(무적, 접촉 감지 없음) 적의 겨냥 대상도 아니다 (적은 spawner.target만 본다).
 ## 이름 띠는 머리 위에 작게 (이 노드가 그린다).
@@ -18,11 +19,12 @@ var body: Player
 var caster: SkillCaster
 var attack: AutoAttack
 var rules: HomeSummonRules
+## 이 영웅의 판 사본 (고른 영웅의 Main.build와 같은 길, 판 상태는 건드리지 않음).
+var build := RunBuild.new()
 var _left: float = 0.0
 var _age: float = 0.0
 var _tap_t: float = 0.0
 var _skills_done: int = 0
-var _runs: Array[SkillRun] = []
 var _leaving := false
 var _me: Player
 var _exit_t := -1.0
@@ -101,6 +103,9 @@ func _build(main: Node, me: Player) -> void:
 	body.hero = scaled_hero(hero, data.ally_hit_scale)  # 능력치·기술 묶음·그림 (Player가 AutoAttack·SkillCaster에 나눠 준다)
 	body.global_position = me.global_position + data.ally_offset
 	main.add_child(body)
+	build.begin(body, caster, attack, false)  # 고른 영웅과 같은 사본 길 (Main._begin_build)
+	if not manual:  # 시뮬은 성장 0 기준 그대로 (GrowthApply 머리말, 검토 12-10)
+		GrowthApply.apply_hero(build, HeroGrowth.points(GameSettings.hero_cleared, hero.id))  # 그 영웅 자신이 깬 만큼
 	body.grant_invulnerability(data.ally_time + 1.0)
 	_ink(body.global_position)
 
@@ -183,9 +188,6 @@ func _brain(delta: float) -> void:
 	if not is_instance_valid(body):
 		queue_free()
 		return
-	for r in _runs.duplicate():
-		if r.tick(delta):
-			_runs.erase(r)
 	if _exit_t >= 0.0:
 		_exiting(delta)
 		return
@@ -263,9 +265,7 @@ func _skills(_delta: float) -> void:
 	_skills_done += 1
 	var foe := HomeSummonCast.target(caster._context())
 	var k := rules.damage_scale_for(foe.data if foe else null) * data.ally_skill_scale
-	var run := HomeSummonCast.cast(caster, hero, rules.skill(), data.charge, k)
-	if run and not run.finished:
-		_runs.append(run)
+	HomeSummonCast.cast(caster, hero, rules.skill(), data.charge, k, rules.entry.slot)  # 진행은 caster가 굴린다 (고른 영웅과 같게)
 
 
 func _leave() -> void:
@@ -319,5 +319,5 @@ func _draw() -> void:
 		return
 	var p := label_pos() - global_position
 	var a := clampf(minf(_age, _left) / 0.3, 0.0, 1.0)  # 나타날 때·물러갈 때 흐려짐
-	UiStyle.text(self, UiStyle.TITLE_FONT, p + Vector2(-90, 0), hero.display_name, data.ally_name_px,
+	UiStyle.text(self, UiStyle.TITLE_FONT, p + Vector2(-90, 0), Loc.t(hero.display_name), data.ally_name_px,
 		Color(UiStyle.GOLD, a), 180.0, Color(UiStyle.INK, 0.85 * a), 5)

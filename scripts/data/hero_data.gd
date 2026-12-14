@@ -45,6 +45,10 @@ extends Resource
 @export var max_hp: int = 100
 ## 휘두르는 동안 버팀 (SwingGuardData: 받는 피해 줄임·맞아도 안 끊김). 비면 없음.
 @export var swing_guard: SwingGuardData
+## 되찾기 (RallyData, 광개토 G안 12-13): 맞은 몫 일부를 때려서 되찾는다. 비면 없음.
+@export var rally: RallyData
+## 안 밀림 (HurtPoiseData, 광개토 G안 12-13): 맞는 순간 작은 밀림·움찔 곱. 비면 그대로.
+@export var hurt_poise: HurtPoiseData
 @export var move_speed: float = 340.0
 ## 멈춤 → 최고 속도까지 걸리는 시간(초)과 최고 속도 → 멈춤 시간. 0이면 즉시 (가벼움 ↔ 무게감).
 @export var move_accel_time: float = 0.0
@@ -57,6 +61,8 @@ extends Resource
 @export_group("대시")
 @export var dash_distance: float = 260.0
 @export var dash_duration: float = 0.12
+## 내닫기가 끝난 뒤 더 무적인 초 (사용자 12-13 A, DashAfterInvulnData가 켬/끔). 스쳐 피하기 무적과 겹치면 긴 쪽.
+@export var dash_after_invuln: float = 0.0
 @export var max_dash_charges: int = 2
 @export var dash_recharge_time: float = 1.2
 ## 0보다 크면 대시 경로 옆의 적을 이 힘으로 밀쳐 낸다 (광개토대왕 돌격). 대시 한 번에 적마다 한 번.

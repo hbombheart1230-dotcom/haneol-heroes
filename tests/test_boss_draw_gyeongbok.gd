@@ -24,8 +24,9 @@ func test_pool_has_four_korean_skills_and_draws_nothing_by_default() -> void:
 	var latin := RegEx.create_from_string("[A-Za-z]")
 	for n: String in _names(pool.skills):
 		assert_object(latin.search(n)).is_null()
-	var boss := load(BOSS) as EnemyData
+	var boss := load("res://tests/data/galdahap_19_2e.tres") as EnemyData  # 옛 갈다합 (19.2e) 묶음 — 지금은 4군 중간 아다랑가 몫 (갈다합은 4기술 뽑기 셋, 12-13 북방2)
 	assert_object(boss.boss_feel.draw_pool).is_equal(pool)
+	assert_object((load(BOSS) as EnemyData).boss_feel.draw_pool).is_not_equal(pool)
 	assert_object(BossDraw.apply(boss, 5)).is_same(boss)
 
 

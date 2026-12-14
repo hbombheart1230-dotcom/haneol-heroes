@@ -7,6 +7,8 @@ const GW := preload("res://data/heroes/gwanggaeto.tres")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const HEAVY := preload("res://data/enemies/heavy.tres")
+## 12-09 앞 금 가르기 부채 (12-14 18.9 되돌림 뒤에는 시험 스위치 '광개토 1번·3타' 끔 차례에만 쓰임).
+const GW_FAN := preload("res://data/heroes/fan/gwanggaeto_quake_fan.tres")
 
 var player: Player
 var view: PlayerView
@@ -144,7 +146,11 @@ func test_gw_leap_strikes_on_landing() -> void:
 	var e := _enemy(Vector2(q.radius * 0.5, 0))
 	BodyMotion.on_cast(view, q)
 	assert_float(BodyMotion.offset(view).y).is_equal(0.0)  # 뜬 몫은 따로 (그림자가 땅에 남게)
-	assert_float(view.position.y).is_equal(-m.leap_px)
+	if m.leap_rise_share > 0.0:  # 부드럽게 떠오름 (12-10): 오르는 몫이 지나면 거의 꼭대기
+		await _frames(ceili(m.leap_up * m.leap_rise_share * Engine.physics_ticks_per_second) + 1)
+		assert_float(view.position.y).is_less(-m.leap_px * 0.6)  # 한 틀 어긋남 허용
+	else:
+		assert_float(view.position.y).is_equal(-m.leap_px)
 	var run := q.cast(ctx, 0.0)
 	assert_bool(run.finished).is_false()
 	assert_int(_lost(e)).is_equal(0)
@@ -177,10 +183,12 @@ func test_gw_without_leap_strikes_at_once() -> void:
 
 ## 광개토 뇌진격 앞 금 가르기 (사용자 12-09 '1번·3번 둘 다 제자리 원' + '1번 너무 강력'): 겨눈 쪽 부채 (순신 해룡참보다 좁고 길게) —
 ## 뒤 적은 예전 원 안이어도 안 맞고, 앞 먼 적은 예전 원 밖이어도 맞는다. 그림은 앞으로 뻗는 금. 우두머리 기절은 줄였다.
+## 12-14부터 기본은 18.9 원 (test_gw_quake_189_circle) — 부채는 시험 스위치 끔 차례라 장치만 본다.
 func test_gw_quake_cracks_forward_only() -> void:
 	player.hero = GW
 	var q := (GW.kit.tap as QuakeSkill).duplicate() as QuakeSkill
 	q.body_motion = null
+	q.fan = GW_FAN
 	assert_object(q.fan).is_not_null()
 	assert_bool(q.fan.radial).is_true()
 	assert_float(q.fan.deg).is_less((YI.kit.tap as HaeryongSkill).fan.deg)
@@ -214,9 +222,42 @@ func test_gw_aftershock_keeps_first_direction() -> void:
 	player.hero = GW
 	var q := (GW.kit.tap as QuakeSkill).duplicate() as QuakeSkill
 	q.body_motion = null
+	q.fan = GW_FAN  # 부채일 때만 방향이 있다 (18.9 원은 뒤도 맞음)
 	q.aftershock_delay = 0.1
 	var back := _enemy(Vector2(-q.radius * 0.5, 0))
 	var run := QuakeSkill.AftershockRun.new(q, ctx, player.global_position, Vector2.RIGHT)
 	await _run(run, 0.2)
 	await _frames(ceili((q.beat_interval * q.beats + 0.1) * Engine.physics_ticks_per_second))
 	assert_int(_lost(back)).is_equal(0)
+
+
+## 4타 넓힘 (사용자 12-13 '광개토 4타 스킬 범위랑 이펙트 좀 키워'): 부채 때 범위 ×1.3 (180 → 234), 금 굵기·흔들림도 같은 비율.
+## 12-14 18.9 원으로 되돌리며 반경은 만주 짝 측정으로 180 (234는 12판 짝 +15.6, 180은 −0.8 — 띠 안). 흔들림 ×1.3은 남김.
+## 234·부채는 시험 스위치 '광개토 1번·3타' 끔 차례 (data/feel/test_toggles.tres). 피해는 그대로 (성장 규칙: 범위·속도·수만).
+func test_gw_quake_big_scales_range_and_fx_together() -> void:
+	var q := GW.kit.tap as QuakeSkill
+	assert_float(q.radius).is_equal(180.0)
+	assert_float(q.shake_mult).is_equal_approx(1.3, 0.01)
+	assert_float(GW_FAN.crest_size.y / 48.0).is_equal_approx(1.3, 0.02)
+	assert_int(q.damage).is_equal(33)
+
+
+## 18.9 손맛 (사용자 12-14 '스킬 범위 바꾸면서 쓰는 맛이 확 떨어졌다', 메인): 1번은 다시 제자리 원 — 뒤 적도 맞고, 일반 적 기절 0.5,
+## 대장 기절 배율은 그대로 (boss_stun_mult). 그림은 18.9 착지 판 (quake_landing).
+func test_gw_quake_189_circle() -> void:
+	player.hero = GW
+	var q := (GW.kit.tap as QuakeSkill).duplicate() as QuakeSkill
+	q.body_motion = null
+	assert_object(q.fan).is_null()
+	assert_float(q.stun_time).is_equal_approx(0.5, 0.001)
+	assert_float(q.boss_stun_mult).is_equal_approx(0.4, 0.001)
+	assert_str(q.vfx_impact.resource_path).is_equal("res://data/vfx/skill/gwanggaeto_quake_landing.tres")
+	assert_float(q.reach()).is_equal(q.radius)
+	var back := _enemy(Vector2(-q.radius * 0.9, 0))
+	var side := _enemy(Vector2(0, q.radius * 0.9))
+	var out := _enemy(Vector2(q.radius * 1.3, 0))
+	q.cast(ctx, 0.0)
+	await _frames(ceili((q.beat_interval * q.beats + 0.1) * Engine.physics_ticks_per_second))
+	assert_int(_lost(back)).is_greater(0)
+	assert_int(_lost(side)).is_greater(0)
+	assert_int(_lost(out)).is_equal(0)

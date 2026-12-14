@@ -13,7 +13,10 @@ static func apply(e: Enemy) -> void:
 		e.body_radius = data.body_radius
 		if data.blocks_hero:
 			e.collision_layer |= 16  # 장애물 층: 영웅 몸(mask 16)이 막힌다 (목책, 독립 검토: 막아 두기인데 영웅이 지나가던 것)
-		e.size_mult *= Enemy.ai_data().boss_size_mult if data.is_boss else (Enemy.ai_data().mid_boss_size_mult if data.boss_feel else 1.0)  # 우두머리 크게
+		var duel := BossDuelData.of_data(data)  # 맞서는 장수: 영웅만 한 몸 (와키자카)
+		e.size_mult *= duel.size_mult if duel else (Enemy.ai_data().boss_size_mult if data.is_boss else (Enemy.ai_data().mid_boss_size_mult if data.boss_feel else 1.0))  # 우두머리 크게
+		e.size_mult *= CommanderSize.art(data)  # 대장 크기 1배 (시험판): 그림·몸 판정 같이 졸병 키로
+		e.art_mult = CommanderSize.look(data)  # 크기 기준표: 그림만 (판정 그대로)
 		e.move_speed *= e.speed_mult * (e.affix.speed_mult if e.affix else 1.0)
 		e.health.max = maxi(roundi(data.max_hp * e.hp_mult * (e.affix.hp_mult if e.affix else 1.0)), 1)
 		e.health.current = e.health.max
@@ -55,12 +58,14 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 		e.attack.ai = Enemy.AI
 		e.attack.tell_level = e.difficulty_mode  # 고른 난이도의 예고 보이기 (스포너가 _ready 전에 넣는다, 첫 예고부터)
 		e.attack.shot_gate = PocketGuard.shot_ok.bind(e)  # 주머니·화면 밖에서는 쏘지 않음 (우두머리급은 shot_ok가 통과)
+	CommanderKit.apply(e)  # 정예·중간 우두머리: 빠른 작은 공격 + 느린 큰 공격, 피한 자리 이어치기 (CommanderThreatData)
 	if e.attack and BigHit.applies_to(e):  # 큰 한 방: 예고 있는 큰 공격은 영웅 최대 체력 대비 (BigHitData), 보스 틀이면 필살 사슬만
 		e.attack.hit_damage = func(d: EnemyAttackData, p: Player) -> int: return BossFrame.hit_damage(e, d, p)
 	if e.attack and data.is_boss:  # 다른 적 예고가 떠 있으면 큰 한 방 예고를 잠깐 미룸 (BossHushData.defer_max, 안 '가')
-		e.attack.big_defer = func() -> bool: return BossHush.defer(e)
+		e.attack.big_defer = func() -> bool: return BossHush.defer(e) or BossFairGate.unread_held(e)  # + 끌어온 뒤 못 읽는 수 잠깐 없음 (틀만)
 	if e.attack and not data.is_boss:  # 우두머리 큰 한 방 동안 새 공격 멈춤 (BossHushData)
-		e.attack.hush_hold = func() -> bool: return BossHush.gate(e)
+		e.attack.hush_hold = func() -> bool: return BossHush.gate(e) or CommanderSpacing.holds(e)  # + 적장끼리 같은 순간 치지 않게 (12-10)
+		e.attack.fire_hold = func() -> bool: return BossFairGate.fire_held(e)  # 틀 우두머리 큰 수 예고 동안 쏘지 않고 기다림 (12-13)
 	if e.attack and data.fire_on_beat:  # 북잡이가 치는 동안은 마지막 박자에만 (DrumVolley.strike가 겨눔을 시작)
 		e.attack.beat_hold = func() -> bool: return DrumVolley.drumming_near(e)
 	if data.drum_volley and e.get_node_or_null("DrumVolley") == null:

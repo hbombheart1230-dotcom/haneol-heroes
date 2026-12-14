@@ -61,6 +61,7 @@ static func begin(e: Enemy, d: BossFrenzyData, parent: Node, cam: Camera2D = nul
 func _begin(cam: Camera2D) -> void:
 	var tree := get_tree()
 	tree.call_group(TouchController.GROUP, &"drop_pending_release")  # 멈추기 전에 (강화 고르기와 같게): 기다리던 손 뗌 발동이 풀린 뒤 늦게 나가지 않게
+	tree.call_group(TouchController.GROUP, &"arm_pause_log")  # 멈춘 동안 온 누름·뗌을 적어 풀릴 때 넣는다 (12-13)
 	tree.paused = true
 	_left = data.freeze_time
 	_show_boss()
@@ -142,7 +143,7 @@ func finish() -> void:
 	if is_inside_tree():
 		var tree := get_tree()
 		tree.paused = false
-		tree.call_group(TouchController.GROUP, &"cancel_all")  # 멈춘 동안 뗀 손가락은 안 들어왔다: 옛 이동·누름을 버린다 (설정 화면 닫힘과 같게, 독립 검토)
+		tree.call_group(TouchController.GROUP, &"resume_after_pause")  # 멈춘 동안 온 누름·뗌을 넣는다 (PauseTouchLog): 쥔 모으기는 이어지고 뗀 것은 지금 나간다 (12-13)
 		for n in tree.get_nodes_in_group(Enemy.GROUP):
 			var en := n as Enemy
 			if en and en.attack:  # 쉬는 적도 회복 중(이어치기 사이)인 적도: 풀린 뒤 resume_guard초 안엔 새 공격을 시작하지 않는다 (독립 검토)
@@ -168,5 +169,7 @@ func _exit_tree() -> void:
 	if not _done:
 		_done = true
 		_restore()
+		if is_inside_tree():  # 멈춤 중 적던 손 기록을 끈다 (다음 고르기·설정 멈춤의 누름이 적히지 않게, 검토 09ab2ea5)
+			get_tree().call_group(TouchController.GROUP, &"disarm_pause_log")  # 쥔 손·모으기는 건드리지 않는다
 	if current == self:
 		current = null

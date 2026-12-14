@@ -27,6 +27,7 @@ patch = ExtResource("fire_patch")
 
 [resource]
 script = ExtResource("1_enemy")
+meet_tip = &"meet_tsushima_wako_a"
 death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"tsushima_wako_a"
@@ -42,6 +43,7 @@ color = Color(0.75, 0.2, 0.25, 1)
 attack = SubResource("Attack_slam")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 0.8313
+art_scale = 0.914
 sprite_offset = Vector2(0, -62)
 rim_color = Color(1, 0.72, 0.3, 0.9)
 rim_width = 4.8

@@ -59,14 +59,19 @@ func _hero(id: String) -> void:
 	player.hero = load("res://data/heroes/%s.tres" % id) as HeroData
 
 
-func test_data_is_framed_only_for_wakizaka() -> void:
+func test_data_is_framed_for_wakizaka_and_oidang() -> void:
 	assert_object(BOSS.boss_feel.frame).is_same(FRAME)
+	var frog := load("res://data/enemies/cc_frog.tres") as EnemyData  # 오이당 기술 4개 (12-13): 제 틀·제 소환 목록
+	assert_str(frog.boss_feel.frame.resource_path).is_equal("res://data/combat/boss_frame_cc_frog.tres")
+	assert_str(frog.boss_feel.frame.calls.resource_path).is_equal("res://data/combat/oidang_calls.tres")
+	assert_float(frog.boss_feel.frame.hp_mult).is_equal_approx(0.64, 0.001)
+	assert_int(frog.phases.size()).is_equal(2)
 	assert_int(BOSS.phases.size()).is_equal(1)
 	assert_float(BOSS.phases[0].hp_frac).is_equal(0.5)
 	assert_float(BOSS.phases[0].stagger_immune).is_equal(0.0)
-	for id in ["boss_general", "cc_frog", "jurchen_chieftain"]:
+	for id in ["boss_general", "cc_frog", "jurchen_chieftain"]:  # 1장 우두머리 넷 모두 4기술 틀 (12-13: 갈로한·오이당·갈다합 + 와키자카 BOSS)
 		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
-		assert_object(d.boss_feel.frame).override_failure_message(id).is_null()
+		assert_object(d.boss_feel.frame).override_failure_message(id).is_not_null()
 
 
 func test_framed_armor_vs_unframed() -> void:
@@ -126,7 +131,8 @@ func test_check_success_cancels_pilsal_and_opens_groggy() -> void:
 	_hero("yi_sun_sin")
 	var b := _boss()
 	var bb := _armed(b)
-	BossBreak.chip(b, b.poise.gauge_max)  # ×27: 넉넉히 깬다
+	b.set_meta(BossCheckWindows.UNTIL, now + 1.0)  # 1장은 흰 받아치기 창 안에서만 깎인다 (BossCheckWindows)
+	BossBreak.chip(b, b.poise.gauge_max)  # 창 안 맞음 (1장 창당 상한 끔 = 메인 12-10)
 	assert_bool(BossBreak.broken(b)).is_true()
 	assert_int(bb.state).is_equal(BossBigBeat.State.DOWN)  # 필살 취소 → 쓰러짐 창
 	assert_bool(BossBreakCheck.checking(b)).is_false()
@@ -148,11 +154,11 @@ func test_check_fail_pilsal_hits_half_hero_hp() -> void:
 	assert_bool(BossBreakCheck.checking(b)).is_false()
 	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)  # 필살은 그대로
 	var chain := b.data.boss_feel.big_beat.attack
-	assert_int(BossFrame.hit_damage(b, chain, player)).is_equal(100)
-	assert_int(BossFrame.hit_damage(b, chain.follow_up, player)).is_equal(100)
-	var plain: EnemyAttackData = BOSS.patterns[3]  # 끌기: 작은 수 — 필살 밖 작은 수는 데이터 피해
+	assert_int(BossFrame.hit_damage(b, chain, player)).is_equal(roundi(200 * FRAME.pilsal_hit_frac))  # 1장 0.35 (메인 12-10: 순신 80 미만이면 50%→35%)
+	assert_object(chain.follow_up).is_null()  # 칼바람 쓸기 한 번 (4기술, 12-13)
+	var plain: EnemyAttackData = BOSS.patterns[1]  # 끌기: 작은 수 — 필살 밖 작은 수는 데이터 피해
 	assert_int(BossFrame.hit_damage(b, plain, player)).is_equal(plain.damage)
-	var big: EnemyAttackData = BOSS.patterns[1]  # 돌진: 큰 수 — 영웅 최대 체력 × big_hit_frac (필살 0.5보다 작게)
+	var big: EnemyAttackData = BOSS.boss_feel.draw_pool.skills[1]  # 먼 돌진 (뽑기): 큰 수 — 영웅 최대 체력 × big_hit_frac (필살보다 작게)
 	assert_int(BossFrame.hit_damage(b, big, player)).is_equal(roundi(200 * FRAME.big_hit_frac))
 	var u := _boss(UnframedBoss.of(BOSS))
 	assert_int(BossFrame.hit_damage(u, big, player)).is_equal(BigHit.damage(u, big, player))
@@ -176,11 +182,12 @@ func test_check_chip_uses_hero_k() -> void:
 		_hero(id)
 		var b := _boss()
 		_armed(b)
+		b.set_meta(BossCheckWindows.UNTIL, now + 1.0)  # 창 안
 		BossBreak.chip(b, 0.001 * b.poise.gauge_max)
 		got[id] = b.poise.gauge / b.poise.gauge_max
 		b.queue_free()
-	assert_float(float(got["yi_sun_sin"]) / float(got["gwanggaeto"])).is_equal_approx(35.0 / 22.0, 0.01)
-	assert_float(float(got["sejong"]) / float(got["shin_saimdang"])).is_equal_approx(20.0 / 6.0, 0.01)
+	assert_float(float(got["yi_sun_sin"]) / float(got["gwanggaeto"])).is_equal_approx(FRAME.check_k[&"yi_sun_sin"] / FRAME.check_k[&"gwanggaeto"], 0.01)  # 데이터에서 (사임당 6→8, 메인 12-13 원인 고침)
+	assert_float(float(got["sejong"]) / float(got["shin_saimdang"])).is_equal_approx(FRAME.check_k[&"sejong"] / FRAME.check_k[&"shin_saimdang"], 0.01)
 	var hd := HeroData.new()
 	hd.id = &"someone"
 	player.hero = hd

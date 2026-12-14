@@ -18,6 +18,8 @@ extends GdUnitTestSuite
 ## 우두머리·중간 우두머리가 부르는 부하는 제 데이터 사본이라 성질이 남는다 (만주·경복궁·초충도) — 0.4.3과 아주 같지는 않다.
 
 const SEEDS := [11, 23, 37, 41, 53, 67]
+## 피하기 봇 이김을 보고만 하는 전장 (와키 A틀, 메인 12-13 (a)).
+const DODGE_REPORT_ONLY := ["hansan_1592"]
 const SLOPPY := BossSim.SLOPPY_MISS
 ## 서툰 봇이 지는 판 수 띠 (6판 중, 어느 물결이든 — 2026-12-03 가).
 const LOSS_MIN := 1
@@ -97,7 +99,10 @@ func _band(id: String) -> void:
 	for s in SEEDS:
 		var d: Dictionary = await _run(id, s, 0.0)
 		print(_line("%s seed %d dodge" % [id, s], d))
-		assert_bool(d["won"]).override_failure_message("%s seed %d: 피하는 봇이 못 이김 (%s)" % [id, s, _line("", d)]).is_true()
+		# 와키 A틀 전장(한산)의 피하기 봇은 보고만 (메인 12-13 (a), boss_sim·단계 3과 같은 결정): 피하기만 하는 봇은
+		# 3초 필살 막대를 거의 안 깎아 200초 안에 못 끝낸다. 한산 길이는 36씨앗 사람 봇으로 판정.
+		if id not in DODGE_REPORT_ONLY:
+			assert_bool(d["won"]).override_failure_message("%s seed %d: 피하는 봇이 못 이김 (%s)" % [id, s, _line("", d)]).is_true()
 		var r: Dictionary = await _run(id, s, SLOPPY)
 		print(_line("%s seed %d sloppy" % [id, s], r))
 		assert_bool(r["won"] or r["lost"]).override_failure_message("%s seed %d: 서툰 봇 시간 끝" % [id, s]).is_true()

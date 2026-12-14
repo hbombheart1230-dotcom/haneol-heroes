@@ -29,6 +29,9 @@ func test_boss_chains_get_one_more_link_from_smarts_two() -> void:
 	for id in BOSSES:
 		var boss := load("res://data/enemies/%s.tres" % id) as EnemyData
 		var tail := boss.boss_feel.smarts_follow
+		if boss.boss_feel.frame:  # 와키자카 기술 4개 (12-13): 사슬은 3연 베기(되풀이)뿐 — 꼬리 없음, 어려움·지옥은 뽑기로
+			assert_object(tail).is_null()
+			continue
 		assert_object(tail).override_failure_message(id).is_not_null()
 		var before := _longest(boss)
 		var low := BossDraw.apply(boss, 3, 0, 1, 0)

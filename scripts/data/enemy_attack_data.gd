@@ -23,6 +23,8 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var windup: float = 0.6
 ## 타격 원 반지름(px). 부채꼴(CONE)은 길이로 쓴다.
 @export var radius: float = 80.0
+## 충격파(SHOCKWAVE) 고리: 0보다 크면 제 둘레 이 반지름(px) 안은 안전 (속 빈 고리 예고, TelegraphRing). 0 = 꽉 찬 원 (예전 그대로).
+@export var ring_inner: float = 0.0
 ## 부채꼴 각도(도).
 @export var angle_degrees: float = 100.0
 ## 돌진(CHARGE) 직사각형 길이·폭(px).
@@ -38,6 +40,15 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 늦게 치기 (초): 예고가 다 찬 뒤 이만큼 숨을 고르고 친다 (EnemyAttack.late_hold, 이어치기 다음 타·사격은 없음).
 ## 지금은 보스 틀 우두머리만 읽는다 (BossFrameRead.late — 큰 수 속임, 12-09 적장 위협). 0 = 바로.
 @export var late_hold: float = 0.0
+## 보스 틀 우두머리만 (BossFrame.hit_damage): 0보다 크면 피해 = 영웅 최대 체력 × 이 값 (데이터 피해보다 약해지지 않음).
+## 큰 쓸기 몰아치기 다음 타·욕심 벌 털기처럼 '작은 수/큰 수' 문턱과 따로 정한 몫 (12-10 적장 이빨). 0 = 끔.
+@export var frame_hp_frac: float = 0.0
+## 보스 틀 기세 (BossMomentum.big): 켜면 피해 문턱·frame_hp_frac와 무관하게 '큰 수' — 아슬하게 피하면 기세 한 칸 (12-13 와키 3연 베기 셋째).
+@export var momentum_big: bool = false
+## 고르기(BossPatternPicker.fresh): 이 공격을 쓴 뒤 이만큼(초) 지나야 다시 고른다. 0 = 제한 없음 (12-13 와키 군기 꽂기).
+@export var reuse_after: float = 0.0
+## 무리 큰 수 (K3, 중장·정예 설계 12-13): 켜면(또는 뽑기 기술이면) 같은 무리 안 다른 큰 수가 예고 중일 때 시작하지 않는다 (BossStaging).
+@export var group_big: bool = false
 
 @export_group("고르기 조건 (보스)")
 ## 0보다 크면 영웅이 이 거리(px)보다 멀 때만 고른다 (원거리 대응: 뒷걸음질만으로 이기지 못하게, 근접 영웅 판은 그대로).
@@ -77,6 +88,9 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var follow_if_evaded: bool = false
 ## 우두머리 카운터 신호 (BossCounter): 켜면 예고 시작 때 금빛 창이 열려 그 안에 맞은 반격이 무력화를 크게 깎는다.
 @export var counter_cue: bool = false
+## 받아치기 자세 (HitCounter, 12-13 공용): 이 공격 예고(자세) 중 영웅에게 맞으면 곧장 이 반격으로 넘어간다 (반격 자기 예고로 다시 시작).
+## 안 맞으면 아무 일 없음. 비면 끔. 반격은 이어치기처럼 같은 공격 연속 문 밖 (AttackSwap.counter).
+@export var on_hit_counter: EnemyAttackData
 
 @export_group("소리·이펙트 (타격감 2차 E1)")
 ## 예고 시작·타격(발사) 순간 소리 (SoundBank 종류). 비우면 EnemyAIData.attack_sfx의 종류별 기본값.
@@ -88,6 +102,18 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var fire_vfx: SkillVfxData
 ## 쏜 자리에 남는 흰 화약 연기 (조총, 비우면 없음). 일제 사격이면 횡대 앞에 연기 줄이 핀다.
 @export var smoke_vfx: SkillVfxData
+## 지휘관 공격 이펙트 (겉모습만): 예고 꾸밈·휘두름 자취·맞닿음 터짐. 비우면 적의 군대 벌(EnemyData.attack_fx)의 같은 꼴 칸.
+@export var windup_vfx: SkillVfxData
+@export var strike_vfx: SkillVfxData
+@export var impact_vfx: SkillVfxData
+## 공용 기술 서랍 번호 (예 &"칼1", MoveVfxTable): 있으면 제 칸이 빈 칸에 그 기술 그림 (군대 색으로 물들임), 군대 벌 꼴 칸보다 먼저.
+## 겉모습만 (판정·예고는 그대로). 서랍 뜻은 노트 shared_move_library_12-13.md 표 1.
+@export var move_tag: StringName = &""
+## 대장 기술 이름 (예고 시작에 대장 머리 위 붓글씨, BossMoveName). 비우면 안 띄움. 화면 글은 한국어 (영어판은 Loc).
+@export var move_name: String = ""
+## 이름 크기 등급: 필살은 크게, 간판 기술은 작게 (판마다 처음 몇 번만 크게, MoveNameStyle).
+enum MoveRank { NONE, SIGNATURE, PILSAL }
+@export var move_rank: MoveRank = MoveRank.NONE
 ## 탄 겉모습 (비우면 화살 그림). 조총 = data/enemies/look/musket_ball.tres.
 @export var shot_look: ShotLookData
 

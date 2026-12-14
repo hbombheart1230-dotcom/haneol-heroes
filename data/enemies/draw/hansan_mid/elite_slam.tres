@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
+
+[resource]
+script = ExtResource("1_atk")
+drop_weight = ExtResource("sw_weight")
+kind = 0
+anim = &"attack"
+live_anim = &"l1_attack"
+trigger_range = 200.0
+windup = 0.9
+radius = 140.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+move_name = "뱃전 내려찍기"
+draw_name = "뱃전 내려찍기"
+draw_tags = PackedStringArray("heavy")

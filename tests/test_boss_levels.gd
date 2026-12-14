@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 간판 기술 어려움·지옥판 (BossLevels, AttackLevelData): 보통은 원본 그대로, 어려움·지옥은 사본만 키운다.
-## 한산 갈고리 = 중력장 (끌어옴 220 → 300 · 380, 사용자 2026-12-02 "중력장은 더 크고").
+## 한산 갈고리 = 중력장 (끌어옴 원본의 1.36·1.73배 — 처음 220 → 300 · 380, 사용자 2026-12-02 "중력장은 더 크고").
 
 const HANSAN := preload("res://data/enemies/waegun_commander.tres")
 
@@ -32,11 +32,18 @@ func test_hook_grows_by_level_without_touching_the_original() -> void:
 	assert_int(before.size()).is_greater(0)
 	var hard := BossLevels.apply(HANSAN, 1)
 	var hell := BossLevels.apply(HANSAN, 2)
-	for h: EnemyAttackData in _hooks(hard):
-		assert_float(h.pull_distance).is_equal_approx(300.0, 2.0)
+	# 끌어옴은 원본 × 단계 배율 (원본 220 → 와키자카 440, 메인 12-11 "끌기 ×2"; 배율은 그대로 1.36·1.73 = 예전 300·380)
+	var orig: Array = _hooks(HANSAN)
+	for j in _hooks(hard).size():
+		var h: EnemyAttackData = _hooks(hard)[j]
+		var o: EnemyAttackData = orig[j]
+		assert_float(h.pull_distance).is_equal_approx(o.pull_distance * AttackLevelData.at(o.level_up.pull_by_level, 1), 0.5)
+		assert_float(h.pull_distance / o.pull_distance).is_equal_approx(300.0 / 220.0, 0.01)
 		assert_float(h.trigger_range).is_equal_approx(h.length, 0.5)
-	for h: EnemyAttackData in _hooks(hell):
-		assert_float(h.pull_distance).is_equal_approx(380.0, 2.0)
+	for j in _hooks(hell).size():
+		var h: EnemyAttackData = _hooks(hell)[j]
+		var o: EnemyAttackData = orig[j]
+		assert_float(h.pull_distance / o.pull_distance).is_equal_approx(380.0 / 220.0, 0.01)
 		assert_float(h.width).is_equal_approx(110.0, 1.0)
 	var i := 0
 	for h: EnemyAttackData in _hooks(HANSAN):

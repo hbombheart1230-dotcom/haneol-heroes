@@ -2,7 +2,7 @@ extends SceneTree
 ## 우두머리 움직임 gif (손맛 연구 12-08): 실제 main에서 그 무대 우두머리(또는 중간 우두머리 id)에게 공격 하나만 쥐여 주고
 ## 예고 시작부터 회복 끝까지 우두머리 둘레를 잘라 찍는다 (f_000.png… + times.txt, capture.yml gif_dir). 영웅은 날아가지 않게.
 ## 새 API를 쓰지 않아 고치기 전 가지에서도 같은 장면 (전·후 비교). 결과 줄에 프레임마다 그리기 호출 평균·최대.
-## godot --path . --resolution 720x1280 -s res://tools/shots/boss_motion_gif.gd -- <out 폴더> [무대 id] [영웅 id] [공격 id] [거리 px] [적 id(비우면 무대 우두머리)]
+## godot --path . --resolution 720x1280 -s res://tools/shots/boss_motion_gif.gd -- <out 폴더> [무대 id] [영웅 id] [공격 id] [거리 px] [적 id(비우면 무대 우두머리, - 도 됨)] [효과 등급 0|1|2 — 전후 비교]
 
 var main: Node
 
@@ -17,7 +17,7 @@ func _run() -> void:
 	var stage := StringName(a[1] if a.size() > 1 else "hansan_1592")
 	var skill_id := String(a[3] if a.size() > 3 else "Boss_charge")
 	var dist := float(a[4]) if a.size() > 4 else 200.0
-	var who := String(a[5]) if a.size() > 5 else ""
+	var who := String(a[5]) if a.size() > 5 and a[5] != "-" else ""
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.title_seen = true
@@ -47,6 +47,8 @@ func _run() -> void:
 	if aa:  # 기다리는 동안 영웅이 중간 우두머리를 잡지 않게
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
 	var boss: Enemy = sp.spawn_boss() if who == "" else sp.spawn_at(load("res://data/enemies/%s.tres" % who), player.global_position + Vector2(0, -dist))
+	if a.size() > 6 and boss.data.attack_fx:  # 효과 등급 전후 (지금·강하게·영웅급, 대장 영웅급 효과 12-14)
+		boss.data.attack_fx.grade = int(a[6]) as EnemyFxSet.Grade
 	var atk: EnemyAttackData = null
 	var src := load("res://data/enemies/%s.tres" % boss.data.id) as EnemyData  # 원본에서 찾기 (난이도 사본은 id가 빠질 수 있음)
 	if src == null:
@@ -58,6 +60,8 @@ func _run() -> void:
 		lists.append(ph.patterns)
 	if src.boss_feel and src.boss_feel.draw_pool:
 		lists.append(src.boss_feel.draw_pool.skills)
+	if src.boss_feel and src.boss_feel.big_beat and src.boss_feel.big_beat.attack:
+		lists.append([src.boss_feel.big_beat.attack])  # 필살 (기술 4개 대장의 ④, 예: 와키 Beat_wind_sweep)
 	var flat: Array = []
 	for l: Array in lists:
 		flat.append_array(l)

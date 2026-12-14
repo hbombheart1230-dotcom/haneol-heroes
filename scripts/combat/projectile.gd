@@ -6,6 +6,8 @@ extends HitBox2D
 
 @export var speed: float = 700.0
 @export var lifetime: float = 0.8
+## 이 초가 지나면 판정을 끄고 남은 시간 동안 옅어지며 그림만 남는다 (물결이 빠져나가는 꼬리, 메인 12-10). 0 이하 = 끝까지 판정.
+@export var harm_time: float = 0.0
 ## 참이면 lifetime이 다 돼도 화면 안에 있는 동안 계속 난다 (기본 원거리 탄, ScreenCull).
 @export var to_edge: bool = false
 @export var damage: int = 10
@@ -102,10 +104,7 @@ static func flow_material() -> ShaderMaterial:
 	if _flow_mat == null:
 		_flow_mat = ShaderMaterial.new()
 		_flow_mat.shader = preload("res://shaders/ink_decal.gdshader")
-		var noise := NoiseTexture2D.new()
-		noise.noise = FastNoiseLite.new()
-		noise.seamless = true
-		_flow_mat.set_shader_parameter("noise_tex", noise)
+		_flow_mat.set_shader_parameter("noise_tex", InkNoise.texture())  # 효과 층과 같은 잡음 하나
 		_flow_mat.set_shader_parameter("flicker_amp", 0.05)
 		_flow_mat.set_shader_parameter("flicker_speed", Vector2(-0.6, 0.1))  # 물결이 뒤로 흘러간다
 	return _flow_mat
@@ -116,6 +115,11 @@ func _physics_process(delta: float) -> void:
 	_age += delta
 	if ScreenCull.done(self, global_position, _age, lifetime, to_edge):
 		queue_free()
+	if harm_time > 0.0 and _age >= harm_time:
+		if not ignore_collisions:
+			ignore_collisions = true
+			set_deferred("monitoring", false)
+		modulate.a = clampf(1.0 - (_age - harm_time) / maxf(lifetime - harm_time, 0.001), 0.0, 1.0)
 	if wake:
 		_wake_left -= delta
 		if _wake_left <= 0.0:
@@ -137,7 +141,13 @@ func _on_area_entered(area: Area2D) -> void:
 				Feedback.instance.play(&"mat_blunt", 0.05, 1.3)
 			queue_free()
 			return
+	var en2 := MetaRef.valid(area.get_parent()) as Enemy if area is HurtBox2D and (has_meta(BossSkillBreak.KIND) or has_meta(BossFrame.SUMMON)) else null
+	BossSkillBreak.mark(en2, int(get_meta(BossSkillBreak.KIND, 0)))  # 기술 탄: 피해 동안 기술 종류를 붙인다 (풀린·풀릴 적은 안 붙임)
+	if has_meta(BossFrame.SUMMON):
+		BossFrame.summon_begin(en2)  # 부르기 탄: 갑옷 없이
 	super(area)
+	BossFrame.summon_end(en2)
+	BossSkillBreak.clear(en2)
 
 
 func _on_action_applied(hurt_box: HurtBox2D) -> void:

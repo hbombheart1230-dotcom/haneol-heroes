@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BossFrameCallsData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_frame_calls_data.gd" id="1_calls"]
+[ext_resource type="Resource" path="res://data/enemies/myeong_ashigaru.tres" id="2_ashigaru"]
+
+[resource]
+script = ExtResource("1_calls")
+groggy_melee = ExtResource("2_ashigaru")
+groggy_melee_count = 10
+shout_label = "막아라!"
+entrance_hp = 0.7
+entrance_melee = ExtResource("2_ashigaru")
+entrance_melee_count = 12
+entrance_mid_slot = 1
+frenzy_mid_slot = 0
+fall_back_px = 0.0
+fall_back_time = 0.0
+harass_damage_mult = 0.5
+melee_cap = 24
+rush_rows = 3
+wave_gap = 3.0

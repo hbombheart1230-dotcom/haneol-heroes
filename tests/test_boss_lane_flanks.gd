@@ -19,6 +19,8 @@ func _lane_attacks(d: EnemyData) -> Array:
 		lists.append(ph.patterns)
 	if d.boss_feel and d.boss_feel.extra_phase:
 		lists.append(d.boss_feel.extra_phase.patterns)
+	if d.boss_feel and d.boss_feel.frame and d.boss_feel.draw_pool:  # 와키자카 기술 4개 (12-13): 줄 공격은 어려움+ 뽑기에만
+		lists.append(d.boss_feel.draw_pool.skills)
 	for l in lists:
 		for a: EnemyAttackData in l:
 			var x := a

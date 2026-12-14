@@ -53,12 +53,12 @@ static func ratio(e: Enemy, d: BossBreakData = DATA) -> float:
 
 ## 기절·붙잡기 seconds초가 막혔다: 게이지를 깎는다.
 static func on_stun(e: Enemy, seconds: float, d: BossBreakData = DATA) -> void:
-	chip(e, seconds * d.stun_per_sec * e.poise.gauge_max * cc_mult(e), d)
+	chip(e, BossCcCover.fresh(e, BossCcCover.STUN_UNTIL, seconds) * d.stun_per_sec * e.poise.gauge_max * cc_mult(e), d, true)
 
 
 ## 느려짐(factor, seconds)이 막혔다.
 static func on_slow(e: Enemy, factor: float, seconds: float, d: BossBreakData = DATA) -> void:
-	chip(e, seconds * clampf(1.0 - factor, 0.0, 1.0) * d.slow_per_sec * e.poise.gauge_max * cc_mult(e), d)
+	chip(e, BossCcCover.fresh(e, BossCcCover.SLOW_UNTIL, seconds) * clampf(1.0 - factor, 0.0, 1.0) * d.slow_per_sec * e.poise.gauge_max * cc_mult(e), d, true)
 
 
 ## 이 우두머리를 상대하는 영웅의 피해·받아치기 몫 배율 (HeroData.break_hit_mult, 없으면 1).
@@ -80,30 +80,61 @@ static func on_damage(e: Enemy, applied: int, heavy: bool, d: BossBreakData = DA
 		BossFrame.on_damage(e, f)  # 그로기 상한
 	if applied <= 0 or broken(e):
 		return
-	if f:
-		applied = roundi(applied / maxf(BossFrame.hp_mult(e, f), 0.01))  # 게이지는 갑옷·막는 상태 전 피해로
-	chip(e, float(applied) * d.damage_k * (d.heavy_mult if heavy else 1.0) * hit_mult(e), d)  # 게이지 크기 = 최대 체력 × boss_stagger_frac 이라 피해와 같은 단위
+	var hm := d.heavy_mult if heavy else 1.0
+	if f == null:
+		chip(e, float(applied) * d.damage_k * hm * hit_mult(e), d)  # 게이지 크기 = 최대 체력 × boss_stagger_frac 이라 피해와 같은 단위
+		return
+	applied = roundi(applied / maxf(BossFrame.hp_mult(e, f), 0.01))  # 게이지는 갑옷·막는 상태 전 피해로
+	var sb := BossSkillBreak.data_of(e)
+	var kind := BossSkillBreak.pending(e)
+	var amount := float(applied) * d.damage_k * BossSkillBreak.factor(sb, kind, hm) * hit_mult(e)  # 기술 무력화: 기술은 heavy_mult 대신 종류별 배율
+	var before := ratio(e, d)
+	chip(e, amount, d)
+	BossSkillBreak.note(e, kind, before, sb)  # 시뮬 기록 (실제 깎인 몫) + 깎인 자리 그림
 
 
-## 게이지를 amount만큼 깎는다. 다 깎이면 무력화.
-static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
+## 게이지를 amount만큼 깎는다. 다 깎이면 무력화. cc = 묶임 몫 (셈 동안 막대면 check_cc_k, 아니면 check_k).
+static func chip(e: Enemy, amount: float, d: BossBreakData = DATA, cc: bool = false) -> void:
 	var chk := BossBreakCheck.checking(e)
 	if chk:
-		amount *= BossFrame.check_k(e, BossFrame.of(e))  # 필살 앞 체크: 영웅별 깎기 배율, 잠금은 보지 않음
-	if not applies(e, d) or broken(e) or amount <= 0.0 or (not chk and EnemyAttack.now_sec() < float(e.get_meta(LOCK_UNTIL, -INF))) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
+		var cf := BossFrame.of(e)
+		if not BossCheckWindows.drains(e, cf):  # 창 모드: 셈 동안 흰 창 밖 맞음은 안 깎음
+			return
+		amount *= BossFrame.check_k(e, cf, cc) * BossCheckWindows.k_mult(cf)  # 필살 앞 체크: 영웅별 깎기 배율, 잠금은 보지 않음
+	if not applies(e, d) or broken(e) or amount <= 0.0 or (chk and BossFrame.resting(e)) or (not chk and EnemyAttack.now_sec() < float(e.get_meta(LOCK_UNTIL, -INF))) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
 			or e.poise.immune_left > 0.0:  # 격노 단계 휘청 면역 (BossPhaseData.stagger_immune)
 		return
 	e.set_meta(LAST, EnemyAttack.now_sec())
 	var feel := e.data.boss_feel
 	if feel and feel.break_gauge_mult > 0.0:
 		amount /= feel.break_gauge_mult  # 우두머리별 게이지 크기 (모든 몫을 나눔)
+	if chk:
+		amount = BossCheckWindows.take(e, BossFrame.of(e), amount)  # 창 하나가 깎는 몫 상한 (두 창이 있어야 깸)
 	e.poise.gauge += amount
 	if e.poise.gauge >= e.poise.gauge_max:
 		open(e, d)
 
 
+## 게이지 몫 frac(게이지 크기 비율)을 곧바로 깎는다 (군기를 꺾음, BossFlag): 체크·영웅·우두머리 배율 없이. 다 깎이면 무력화.
+static func cut_share(e: Enemy, frac: float, d: BossBreakData = DATA) -> void:
+	if not applies(e, d) or broken(e) or frac <= 0.0 or (BossBreakCheck.checking(e) and BossFrame.resting(e)) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0:
+		return
+	var before := ratio(e, d)
+	e.set_meta(LAST, EnemyAttack.now_sec())
+	e.poise.gauge += frac * e.poise.gauge_max
+	if e.poise.gauge >= e.poise.gauge_max:
+		open(e, d)
+	else:
+		e.set_meta(BossSkillBreak.CUT, [EnemyAttack.now_sec(), before])  # 깎인 자리 그림 (기술과 같은 획)
+
+
 ## 무력화를 연다.
 static func open(e: Enemy, d: BossBreakData = DATA) -> void:
+	if SwingThrough.defers(e) and not BossPilsalDodge.opening(e) and not BossBreakCheck.checking(e):  # 예고 중에 깨짐: 친 뒤에 연다 (끝까지 휘두름, 필살 앞 체크는 그대로 끊음)
+		SwingThrough.later(e, &"break", func() -> void:
+			if not broken(e):  # 그새 다른 길로 깨졌으면 다시 열지 않음 (횟수·그로기 부르기가 겹치지 않게)
+				open(e, d))
+		return
 	var f := BossFrame.of(e)
 	var secs := BossFrame.open_break(e, f) if f else d.break_time  # 틀: 체크 안이면 그로기, 밖이면 휘청
 	e.poise.gauge = 0.0
@@ -118,6 +149,8 @@ static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 		e.reaction.anim_left = e.reaction.data.hit_anim_time
 		EnemySprite.start_hit(e)
 	EnemySprite.show_pose(e, &"down", secs)  # 시트에 쓰러짐이 있을 때만
+	if f and e.has_meta(BossFrame.GROGGY):
+		BossFrameCalls.on_groggy(e)  # 그로기: 외침 + 무리가 몰려와 막음
 	var fb := Feedback.instance
 	if fb and fb.feel.impact_data().stagger_gugak != &"":
 		fb.play(fb.feel.impact_data().stagger_gugak, 0.0)
@@ -133,6 +166,7 @@ static func tick(e: Enemy, delta: float, d: BossBreakData = DATA) -> void:
 		return
 	var f := BossFrame.of(e)
 	if f:
+		SwingThrough.tick(e)
 		BossBreakCheck.tick(e)
 	var now := EnemyAttack.now_sec()
 	if e.has_meta(UNTIL) and now >= float(e.get_meta(UNTIL)):

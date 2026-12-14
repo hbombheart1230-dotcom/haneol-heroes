@@ -29,3 +29,4 @@ follow_up = SubResource("Again")
 follow_gap = 0.35
 draw_name = "두 번 내려찍기"
 draw_tags = PackedStringArray("combo")
+move_tag = &"칼1"

@@ -2,12 +2,23 @@ extends GdUnitTestSuite
 ## 보통은 기술 모습 3단계까지 (사용자 시험판 12: "보통에서 스킬 효과 끝까지 열지 말자 이전 버전까지만").
 ## 4단계는 어려움부터 (데이터 SkillGrowthData.max_stage_by_mode [3, 4, 4]). 4단계 문턱(4장째)에 닿는 패는 보통에 나오지 않는다.
 
+## 갈래 잠금(UpgradeFormsData.lock_on, 12-13)은 잠긴 갈래 패의 기술당 패 상한을 푼다 — 여기 시험들은 잠금 끈 상한을 본다.
+## 잠금 켠 경우는 test_locked_branch_lifts_card_count_but_stage_stays_three (+ test_yi_forms).
+
 const HERO := "res://data/heroes/yi_sun_sin.tres"
+
+var lock_keep := true
+
+
+func before_test() -> void:
+	lock_keep = UpgradeFormsData.get_default().lock_on
+	UpgradeFormsData.get_default().lock_on = false
 
 
 func after_test() -> void:
 	SkillGrowthData.top_open = false
 	SkillGrowthData.mode = -1
+	UpgradeFormsData.get_default().lock_on = lock_keep
 
 
 func _build() -> RunBuild:
@@ -107,4 +118,21 @@ func test_merged_pick_stops_before_stage_four_gate() -> void:
 			break
 		b.apply(deep)
 	assert_int(RunBuild.cards_of(b.hero.kit.tap)).is_equal(3)
+	assert_int(SkillGrowthData.get_default().stage_of(b.hero.kit.tap.vfx_level)).is_less_equal(3)
+
+
+func test_locked_branch_lifts_card_count_but_stage_stays_three() -> void:
+	# 잠금 켬: 같은 갈래 3장이면 그 갈래로 잠겨 합친 고르기가 3장째에서 멈추지 않는다. 그래도 보통 모습은 3단계까지.
+	UpgradeFormsData.get_default().lock_on = true
+	var b := _build()
+	SkillGrowthData.mode = 0
+	var wide := _card(b, &"haeryong_wide")
+	b.apply(wide)
+	b.apply(wide)
+	var deep := _card(b, &"haeryong_deep")
+	for i in 3:  # run_offers.on_upgrade_chosen과 같은 식
+		if i > 0 and b.card_capped(deep, 1):
+			break
+		b.apply(deep)
+	assert_int(RunBuild.cards_of(b.hero.kit.tap)).is_equal(5)
 	assert_int(SkillGrowthData.get_default().stage_of(b.hero.kit.tap.vfx_level)).is_less_equal(3)

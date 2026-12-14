@@ -8,6 +8,9 @@ extends RefCounted
 ## 예고는 기술 값 그대로 (광폭 줄이기를 거치지 않음, 읽힘 선 0.8초 이상), 처음 쓸 때 이름 외침 + 예고 더 길게.
 
 const META := &"frenzy_shove_at"
+const SWAPPED := &"frenzy_shove_swapped"  # 끼운 밀기·당기기 사본 (쓰러짐·기절이면 되돌림)
+const BEFORE := &"frenzy_shove_before"  # 끼우기 전 공격
+const NAMED := &"frenzy_shove_named"  # 처음 쓴 뽑기 이름 사전 (첫 예고 덤은 한 번만)
 
 
 ## 매 프레임 (BossStaging): 광폭이고, 준비(READY)고, 이어치기 중이 아니면 —
@@ -19,6 +22,10 @@ static func tick(e: Enemy, target: Node2D) -> void:
 		return
 	if e.health == null or e.health.is_dead() or target == null:
 		return
+	var pl := MetaRef.valid(target) as Player
+	if BossBreak.broken(e) or e.is_stunned() or (pl and pl.health and pl.health.is_dead()):
+		drop(e)  # 이미 끼워 둔 것도 되돌린다: 쓰러짐이 끝나자마자 나가지 않게 (Codex 192c3)
+		return  # 쓰러짐·기절 중이나 영웅이 쓰러진 끝 장면엔 걸지 않는다 (19.2c 합치기, Codex 192c high)
 	var a := e.attack
 	if a.state != EnemyAttack.State.READY or a.is_chaining():
 		return
@@ -26,13 +33,19 @@ static func tick(e: Enemy, target: Node2D) -> void:
 	var feel := e.data.boss_feel
 	var dist := e.global_position.distance_to(target.global_position)
 	var s: EnemyAttackData = null
-	if BossFrame.of(e):  # 보스 틀: 광폭 무적에서 돌아온 뒤 한 번만
-		if e.has_meta(META) or not e.has_meta(BossFrame.RETURNED) or BossFrenzyRoar.roaring(e):
+	var f := BossFrame.of(e)
+	if f:  # 보스 틀: 광폭 무적에서 돌아온 뒤 한 번 (frenzy_shove_repeat면 그 뒤로 shove_every초마다)
+		if not e.has_meta(BossFrame.RETURNED) or BossFrenzyRoar.roaring(e):
 			return
-		var half := (d.shove_near + d.shove_far) * 0.5
-		s = pick(dist, feel.frenzy_push, feel.frenzy_pull, half, half)
-		if d.shove_enter_mult > 0.0:
-			s = big(s, d.shove_enter_mult)
+		if not e.has_meta(META):
+			var half := (d.shove_near + d.shove_far) * 0.5
+			s = pick(dist, feel.frenzy_push, feel.frenzy_pull, half, half)
+			if d.shove_enter_mult > 0.0:
+				s = big(s, d.shove_enter_mult)
+		elif f.frenzy_shove_repeat and d.shove_every > 0.0 and now - float(e.get_meta(META)) >= d.shove_every:
+			s = pick(dist, feel.frenzy_push, feel.frenzy_pull, d.shove_near, d.shove_far)
+		else:
+			return
 	elif not e.has_meta(META):  # 광폭이 켜진 뒤 첫 준비
 		if d.shove_enter_mult <= 0.0:
 			e.set_meta(META, now)
@@ -44,11 +57,27 @@ static func tick(e: Enemy, target: Node2D) -> void:
 	if s == null or same_kind(s, a.last_kind):
 		return  # 바로 전과 같은 종류면 이번 준비는 건너뜀 (같은 공격 연속 금지, BossPatternPicker 규칙 — 다음 준비 때 다시 봄)
 	e.set_meta(META, now)
-	if s.draw_name != "" and not e.has_meta(&"shove_named_" + s.draw_name):
-		e.set_meta(&"shove_named_" + s.draw_name, true)
+	var named: Dictionary = e.get_meta(NAMED, {})  # 처음 쓴 뽑기 이름 (한글 이름은 메타 키가 못 됨 — 사전 한 칸에, 12-13)
+	if s.draw_name != "" and not named.has(s.draw_name):
+		named[s.draw_name] = true
+		e.set_meta(NAMED, named)
 		var pool := feel.draw_pool
 		a.first_use[s.draw_name] = pool.first_windup_extra if pool else 0.3
-	AttackSwap.to(a, settled(s, d.shove_settle))  # 같은 종류는 위에서 이미 걸렀다 (문은 하나)
+	var before := a.data
+	var c := settled(s, d.shove_settle)
+	if AttackSwap.to(a, c):  # 같은 종류는 위에서 이미 걸렀다 (문은 하나)
+		e.set_meta(SWAPPED, c)
+		e.set_meta(BEFORE, before)
+
+
+## 끼워 둔 밀기·당기기가 아직 안 나갔으면 원래 공격으로 되돌린다 (나갔거나 다른 것으로 바뀌었으면 표만 지움).
+static func drop(e: Enemy) -> void:
+	if e == null or not e.has_meta(SWAPPED):
+		return
+	if e.attack and e.attack.data == e.get_meta(SWAPPED) and e.attack.state == EnemyAttack.State.READY:
+		AttackSwap.restore(e.attack, e.get_meta(BEFORE))
+	e.remove_meta(SWAPPED)
+	e.remove_meta(BEFORE)
 
 
 ## 순수 로직: 밀기·당기기 s가 바로 전 공격(last_kind = BossPatternPicker.shape_of, -1 = 없음)과 같은 종류인가.

@@ -129,6 +129,14 @@ static func boss_factor(scaled_boss: EnemyData, base_boss: EnemyData) -> float:
 	return float(scaled_boss.max_hp) / float(base_boss.max_hp)
 
 
+## 판 시작 예열(FxWarmup.run extra)에 넣을 것: 이 판에 불려 올 영웅(몸·기술 묶음·평타)과 부르기 기술 사본. 없으면 빈 배열.
+static func warm_roots(heroes: Array, player_hero: HeroData, stage_id: StringName) -> Array:
+	var r := HomeSummonRules.new()
+	if not r.begin(heroes, player_hero, stage_id):
+		return []
+	return [r.home, r.skill()]
+
+
 ## 이 전장의 주인 영웅: 전장 목록(campaign)에 이 전장이 있는 영웅. 고른 영웅 자신이면(자기 전장) null.
 static func home_hero(heroes: Array, player_hero: HeroData, stage_id: StringName) -> HeroData:
 	if player_hero and player_hero.campaign and player_hero.campaign.has(stage_id):

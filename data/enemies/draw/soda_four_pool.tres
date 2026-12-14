@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BossDrawPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+
+[sub_resource type="Resource" id="T_slam"]
+script = ExtResource("2_atk")
+kind = 0
+anim = &"attack"
+live_anim = &"l_chop"
+trigger_range = 200.0
+windup = 1.0
+radius = 120.0
+damage = 25
+cooldown = 1.7
+recovery = 1.1
+bypass_cap = true
+strike_sfx = &"e_heavy"
+draw_name = "내려찍기"
+
+[sub_resource type="Resource" id="T_charge"]
+script = ExtResource("2_atk")
+kind = 4
+anim = &"charge"
+live_anim = &"l_charge"
+trigger_range = 300.0
+windup = 0.9
+length = 460.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+
+[sub_resource type="Resource" id="T_sweep_charge"]
+script = ExtResource("2_atk")
+kind = 3
+anim = &"attack2"
+live_anim = &"l_sweep"
+trigger_range = 220.0
+windup = 0.85
+radius = 240.0
+angle_degrees = 140.0
+damage = 20
+cooldown = 1.6
+recovery = 0.35
+bypass_cap = true
+strike_sfx = &"e_swing"
+follow_up = SubResource("T_charge")
+follow_gap = 0.35
+draw_name = "쓸고 돌진"
+
+[sub_resource type="Resource" id="T_far"]
+script = ExtResource("2_atk")
+kind = 4
+anim = &"charge"
+live_anim = &"l_charge"
+trigger_range = 700.0
+windup = 0.9
+length = 620.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 320.0
+draw_name = "먼 돌진"
+
+[resource]
+script = ExtResource("1_pool")
+skills = Array[ExtResource("2_atk")]([SubResource("T_slam"), SubResource("T_sweep_charge"), SubResource("T_far")])
+draws_by_level = PackedInt32Array(0, 1, 2)
+draws_by_mode = PackedInt32Array(0, 1, 2)
+max_control = 1
+forbidden = PackedStringArray("control+control")
+first_windup_extra = 0.3
+announce = false

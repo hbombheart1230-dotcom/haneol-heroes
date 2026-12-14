@@ -1,0 +1,52 @@
+extends GdUnitTestSuite
+## 대장 기술 이름 붓글씨 (BossMoveName): 필살 크게, 간판 작게, 판마다 처음 몇 번만 크게. 먹 글씨 (빨강·금색 없음).
+
+const RANK := EnemyAttackData.MoveRank
+
+
+func test_pilsal_big_signature_smaller_then_small() -> void:
+	var st := BossMoveName.STYLE
+	assert_int(BossMoveName.size_for(RANK.PILSAL, 0)).is_equal(st.pilsal_size)
+	assert_int(BossMoveName.size_for(RANK.SIGNATURE, 0)).is_equal(st.signature_size)
+	assert_int(st.pilsal_size).is_greater(st.signature_size)
+	assert_int(st.signature_size).is_greater(st.small_size)
+	assert_int(BossMoveName.size_for(RANK.PILSAL, st.big_count)).is_equal(st.small_size)
+	assert_int(BossMoveName.size_for(RANK.SIGNATURE, st.big_count + 3)).is_equal(st.small_size)
+	assert_int(BossMoveName.size_for(RANK.NONE, 0)).is_equal(0)
+
+
+func test_style_time_and_ink_colour() -> void:
+	var st := BossMoveName.STYLE
+	assert_float(st.time).is_equal_approx(0.8, 0.001)
+	var c := st.color
+	assert_bool(c.r < 0.3 and c.g < 0.3 and c.b < 0.3).override_failure_message("먹 글씨").is_true()
+
+
+## 판 시작 예열: 한산 우두머리(와키자카)의 간판 '군기 꽂기'를 큰 크기·작은 크기 둘 다 미리 그린다.
+func test_warm_texts_cover_stage_boss_names() -> void:
+	var stage := load("res://data/stages/hansan_1592.tres") as StageTheme
+	var got := BossMoveName.warm_texts(TextWarm.bosses(stage))
+	var sizes := {}
+	for t in got:
+		if String(t[1]) == Loc.t("군기 꽂기"):
+			sizes[int(t[2])] = true
+	assert_bool(sizes.has(BossMoveName.STYLE.signature_size)).is_true()
+	assert_bool(sizes.has(BossMoveName.STYLE.small_size)).is_true()
+
+
+## 큰 박자 필살은 옆 이름을 띄우지 않는다 (BossBreakCheck 외침 글자 몫, boss-big-beat 12-13 (가)): beat_* 이름이거나 BigBeat.attack.
+func test_big_beat_skipped() -> void:
+	var d := EnemyAttackData.new()
+	assert_bool(BossMoveName.is_big_beat(d)).is_false()
+	d.resource_name = "beat_wind_sweep"
+	assert_bool(BossMoveName.is_big_beat(d)).is_true()
+	var k := load("res://data/enemies/myeongnyang_kurushima.tres") as EnemyData
+	assert_bool(BossMoveName.is_big_beat(k.boss_feel.big_beat.attack, k)).is_true()
+
+
+## 간판 이름은 대장 머리 위 (군기 꽂기: 위쪽 큰 '깃발을 꺾어라' 알림과 겹치지 않게), 필살은 옆.
+func test_signature_above_head() -> void:
+	var st := BossMoveName.STYLE
+	assert_float(st.signature_offset_k.x).is_equal(0.0)
+	assert_float(st.signature_offset_k.y).is_less(-2.0)
+	assert_float(st.offset_k.x).is_greater(1.0)

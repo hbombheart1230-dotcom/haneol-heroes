@@ -14,6 +14,8 @@ extends Resource
 @export var radius: float = 210.0
 ## 켜면 졸병만 끌린다 (정예·우두머리는 그대로). 사용자 12-09 '1번 너무 강력' → 3타 끌기를 없애지 않고 약하게 (메인).
 @export var grunts_only: bool = false
+## 켜면 우두머리급(대장·중간 우두머리, CritterSwat.is_boss_tier)만 빠진다 — 정예·중장병은 끌린다 (사용자 12-14 '18.9 손맛': 210/50 되돌리되 대장 빼고).
+@export var skip_bosses: bool = false
 ## 끌리는 시간(초). 칼이 닿기 end_before초 전에 끝나게 더 줄인다.
 @export var time: float = 0.16
 @export var end_before: float = 0.03

@@ -14,5 +14,6 @@ damage = 20
 cooldown = 3.4
 recovery = 0.8
 bypass_cap = true
+move_name = "창 휘두르기"
 draw_name = "창 휘두르기"
 draw_tags = PackedStringArray("spin")

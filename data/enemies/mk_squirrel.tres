@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/enemies/mk_mouse.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/mk_hopper.tres" id="6_gunner"]
 [ext_resource type="Resource" path="res://data/enemies/feel/mk_squirrel_feel.tres" id="feel"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_mid_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
@@ -28,6 +29,8 @@ damage = 13
 cooldown = 3.5
 recovery = 0.7
 bypass_cap = true
+draw_tags = PackedStringArray("heavy")
+move_tag = &"지2"
 
 [sub_resource type="Resource" id="Phase_drum_1"]
 script = ExtResource("4_phase")
@@ -45,6 +48,7 @@ seal_label = "북을 울려라!"
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_garden")
 intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2
@@ -72,6 +76,7 @@ boss_hp_by_hero = {
 aura = SubResource("Aura")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 2.856
+art_scale = 0.488
 shot_scale = 1.3
 sprite_tint = Color(0.8, 1, 0.75, 1)
 sprite_offset = Vector2(0, -88.48)

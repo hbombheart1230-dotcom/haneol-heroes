@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/foam.png" id="t_foam"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/stack_haeil_break.tres" id="yi_stack"]
 
 [resource]
 resource_name = "해일 부서짐 (HaeilCut 끝, 칼바람 마지막 칼)"
@@ -24,3 +25,4 @@ decal_spin = 0.3
 ground_time = 0.9
 ground_size = 360.0
 ground_color = Color(0.07, 0.06, 0.08, 0.45)
+stack = ExtResource("yi_stack")

@@ -25,3 +25,4 @@ bypass_cap = true
 marks = SubResource("Embers")
 draw_name = "불씨 흩기"
 draw_tags = PackedStringArray("multi")
+move_tag = &"원2"

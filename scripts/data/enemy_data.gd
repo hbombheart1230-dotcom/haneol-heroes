@@ -73,6 +73,8 @@ extends Resource
 @export var blocks_hero: bool = false
 ## 거짓이면 영웅 자동 공격(평타 조준·번짐)이 이 적을 고르지 않는다 (목책: 사용자 2026-12-04 "자동 공격 대상에서 빼기, 기술·대시로만 부숨").
 @export var auto_target: bool = true
+## 화면 밖 따라붙기(OffscreenCatchup)에서 뺀다: 거대 고정형·땅 밑/숨기처럼 일부러 화면 밖에 있는 적.
+@export var offscreen_exempt: bool = false
 ## 참이면 영웅 평타 탄(세종 글자 탄 등 Projectile.basic)이 닿을 때 피해 없이 막힌다 — 엄폐물. 기술·내닫기는 그대로 맞는다.
 @export var blocks_basic_shots: bool = false
 ## 참이면 적 탄(화살·조총)도 몸에 닿으면 막힌다 — 영웅이 뒤에 숨는 엄폐물 (ShotCover, 신라 큰 나무 방패).
@@ -102,11 +104,23 @@ extends Resource
 ## 구워진 8방향 스프라이트 (tools/bake). 비어 있으면 코드 그림.
 @export var sprite_sheet: SpriteSheetSet
 @export var sprite_scale: float = 1.0
+## 대장 크기 (시험 화면, CommanderSize): 0보다 크면 고른 크기(1.1배·1배)를 받는 사람 대장. 값 = 영웅 키 1배가 되는 배율 (와키자카 0.62). 0 = 해당 없음.
+@export var duel_scale: float = 0.0
+## 크기 기준표 (사용자 12-13, 네 영웅 평균 키(세계 약 164px) = 100, 어느 영웅이 와도 같은 크기: 잡몹 85~90·원거리 80~85·정예·중장병 105~110·중간 우두머리 120·사람 대장 160·짐승 대장 180~200·초거대 250+):
+## 그림만의 배율 (그림·발 자리·그림자·고리·체력띠·이름·효과가 따라감). 몸 판정·닿는 거리·빠르기는 그대로. 1 = 그대로.
+## 시험 스위치 '대장 크기'가 '기준표'(기본, 출시도)일 때만 (CommanderSize.look).
+@export var art_scale: float = 1.0
+## 고해상 (12-13): 3D 대장 화면(SubViewport) render_scale을 이 값으로 — S20에서 텍셀 하나가 1.25픽셀 넘게 늘지 않게. 0 = 데이터 그대로.
+## art_scale과 같이 '대장 크기' 기본(지금+고해상)에서만.
+@export var hires_render_scale: float = 0.0
 ## 이 적이 쏘는 탄 그림 배율 (겉모습만: 판정 반지름·속도·피해는 그대로). 잡몹 1, 정예·중간 우두머리 약 1.3, 우두머리 약 1.6 (덩치에 맞게).
 @export var shot_scale: float = 1.0
 @export var sprite_offset: Vector2 = Vector2(0, -24)
 ## 스프라이트 색 보정 (보스 금빛 등).
 @export var sprite_tint: Color = Color(1, 1, 1)
+
+## 지휘관 공격 이펙트 한 벌 (군대마다, EnemyFxSet). 비우면 없음 (잡몹).
+@export var attack_fx: EnemyFxSet
 
 @export_group("망령 (사람 모습 + 수묵·후처리)")
 ## 망령 빛 색 (군대마다). 알파 0이면 망령 처리 없음 (곤충 등). 알파 = 세기.
@@ -152,6 +166,8 @@ extends Resource
 @export var dash_copy: DashCopyData
 ## 떼 함성 돌격 (신라 왜병 고참): 외치면 둘레 졸병과 한꺼번에 곧게 돌격 (GroupChargeData, GroupCharge). 비면 없음.
 @export var group_charge: GroupChargeData
+## 처음 만나 재주를 부릴 때 띄울 안내 이벤트 (data/tips/tips.tres의 event, TraitTips). 비면 없음.
+@export var meet_tip: StringName = &""
 
 func active_traits(level: int = 0, wave: int = 0, mode: int = 0) -> Array[EnemyTraitData]:
 	return pick_traits(traits, level, wave, mode)

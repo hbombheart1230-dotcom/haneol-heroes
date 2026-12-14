@@ -15,6 +15,7 @@ func down(c: SkillCaster, index: int, pos: Vector2, time: float) -> bool:
 		return false
 	if not c.input.press(index, time, SkillInput.Source.GESTURE, threshold(c, time)):
 		return false
+	c.knock_release.drop(c)  # 새 누름: 날며 뗀 옛 모으기는 버린다 (마지막 입력이 이긴다, 흩어짐으로 보임)
 	origin = pos
 	return true
 
@@ -25,6 +26,22 @@ func move(c: SkillCaster, index: int, pos: Vector2, time: float) -> void:
 	c.input.update(time)
 	if c.input.state == SkillInput.State.PRESSED and pos.distance_to(origin) > slop(c, time):
 		c.input.reset()
+	elif c.input.state == SkillInput.State.CHARGING and far_before_stage(c, pos, time):
+		c.scatter.burst(c)  # M1 (12-13): 첫 마디 전 멀리 끌기 = 이동하려던 것 → 모으기를 버리고 걷는다
+		c.input.reset()
+
+
+## M1: 첫 마디(ChargeScaling 1칸)가 차기 전에 누른 곳에서 gesture_charge_cancel_drag 넘게 끌었는지.
+## 첫 마디가 찬 뒤(다 모은 조준 포함)엔 늘 false: 그때 끌기는 조준만. 날거나 쓰러진 동안도 false (걸을 수 없고, 쥔 모으기는 살아 있음).
+func far_before_stage(c: SkillCaster, pos: Vector2, time: float) -> bool:
+	if c.player.knock.active():
+		return false
+	var lim := c.kit.gesture_charge_cancel_drag
+	var d := c.def_of(SkillCaster.Slot.CHARGE)
+	var sc := d.charge_scaling if d else null
+	if lim <= 0.0 or sc == null or pos.distance_to(origin) <= lim:
+		return false
+	return sc.stage_of(c.input.charge_ratio(time)) < 1
 
 
 ## 이동으로 바뀌는 거리: 누른 직후(gesture_slop_grace)는 gesture_tap_slop (빠른 끌기 = 이동), 그 뒤 판정 중은 gesture_hold_slop.
@@ -50,6 +67,8 @@ func up(c: SkillCaster, index: int, time: float) -> SkillCaster.Slot:
 		var linked := link_slot(c)  # 내닫기 연계 안이면 예전처럼 파도격·반격 (시작 0.35 < 연계 0.45, 검토 12-08)
 		if linked != SkillCaster.Slot.NONE:
 			c.cast(linked)
+		else:
+			c.scatter.burst(c)  # 안 나감이 보이게 (12-13)
 		return linked
 	return c.on_release(index, time)
 

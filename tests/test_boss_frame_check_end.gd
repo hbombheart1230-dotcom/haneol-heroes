@@ -46,6 +46,12 @@ func _armed() -> Array:
 	var bb := BossBigBeat.attach(b, b.data.boss_feel.big_beat)
 	b.health.current = int(b.health.max * 0.69)
 	bb.tick(0.05)
+	if b.has_meta(BossCheckWindows.BACK_PENDING):  # 셈 시작 밀치기를 친 것으로 끝냄 (사용자 12-10)
+		bb.tick(0.01)  # 밀치기 예고 동안 큰 박자가 한 틱 (게임은 매 틱)
+		Brace.on_strike(b)
+		b.attack.state = EnemyAttack.State.READY
+		Brace.restore_if_dropped(b)
+		BossBreakCheck.tick(b)
 	return [b, bb]
 
 

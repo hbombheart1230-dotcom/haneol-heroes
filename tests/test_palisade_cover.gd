@@ -74,7 +74,7 @@ func test_screen_only_on_hard_and_only_for_a_far_hero() -> void:
 	var boss := _spawn(SOLDIER, Vector2.ZERO)
 	boss.target = player
 	var d: EnemyAttackData = null
-	var chief := load("res://data/enemies/jurchen_chieftain.tres") as EnemyData
+	var chief := load("res://tests/data/galdahap_19_2e.tres") as EnemyData
 	var lists: Array = [chief.patterns]
 	for ph in chief.phases:
 		lists.append((ph as BossPhaseData).patterns)

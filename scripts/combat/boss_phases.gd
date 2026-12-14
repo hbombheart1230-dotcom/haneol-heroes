@@ -69,6 +69,7 @@ static func enter(e: Enemy, ph: BossPhaseData) -> void:
 				list = BossFrenzy.tuned_for(e, list)
 				BossFrenzy.phase_swapped(e)
 			e.attack.set_patterns(list)
+			CommanderKit.apply(e)  # 정예·중간 우두머리 단계 공격도 두 속도로 (우두머리는 그대로)
 	e.phase_invuln = maxf(e.phase_invuln, ph.invuln_time)  # 광폭 외침 무적(1.2초)을 줄이지 않게
 	if e.poise:  # 단계마다 휘청 게이지를 키우고, 격노면 잠깐 휘청 면역
 		e.poise.gauge_max *= ph.stagger_gauge_mult

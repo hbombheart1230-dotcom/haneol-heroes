@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/geyser.png" id="t_geyser"]
+
+[resource]
+script = ExtResource("2_vfx")
+count = 0
+aim = 0
+speed = Vector2(180, 460)
+damping = 5.0
+spawn_radius = 40.0
+life = Vector2(0.3, 0.55)
+size = Vector2(10, 22)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.2
+color = Color(0.85, 0.95, 0.92, 1)
+color_end = Color(0.09, 0.09, 0.11, 0)
+decal = ExtResource("t_geyser")
+decal_size = 360.0
+decal_grow = 1.25
+decal_time = 0.38
+decal_fade_in = 0.04
+decal_layers = 1
+glow = 0.0
+glow_color = Color(0.11, 0.53, 0.56, 1)
+glow_size = 0.85
+piece_count = 0
+piece_pop = 0.3
+piece_scatter = 60.0
+flicker = 0.7
+twist = 0.6
+art_fill = 0.95
+gold_ring = false

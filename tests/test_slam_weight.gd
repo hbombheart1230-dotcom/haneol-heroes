@@ -69,13 +69,17 @@ func _weight() -> SlamWeight:
 ## 네 전장 우두머리·정예의 맨 내려찍기에 추가 달렸다 (초충도 개구리는 몸이 뛰어 내려찍어 없음).
 func test_data_has_weights_on_plain_slams() -> void:
 	for path in ["res://data/enemies/jurchen_chieftain.tres", "res://data/enemies/boss_general.tres",
-			"res://data/enemies/jurchen_elite.tres", "res://data/enemies/waegun_elite.tres", "res://data/enemies/cc_mantis_captain.tres"]:
+			"res://data/enemies/jurchen_elite.tres", "res://data/enemies/cc_mantis_captain.tres"]:
 		var n := 0
 		for a: EnemyAttackData in _all(load(path) as EnemyData):
 			if a.drop_weight:
 				assert_int(a.kind).is_equal(EnemyAttackData.Kind.SLAM)
 				n += 1
 		assert_int(n).override_failure_message(path).is_greater(0)
+	# 와타나베 내려찍기는 중장 설계(12-13)로 어려움 뽑기 묶음에 옮겨 갔다 — 추는 그대로 달려 있다.
+	var moved := load("res://data/enemies/draw/hansan_mid/elite_slam.tres") as EnemyAttackData
+	assert_object(moved.drop_weight).is_not_null()
+	assert_int(moved.kind).is_equal(EnemyAttackData.Kind.SLAM)
 	var d: SlamWeightData = load("res://data/combat/slam_weight.tres")
 	assert_float(d.appear_at).is_between(0.2, 0.8)
 	assert_object(d.dust).is_not_null()

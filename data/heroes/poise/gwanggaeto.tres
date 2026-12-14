@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="HurtPoiseData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hurt_poise_data.gd" id="1_poise"]
+
+[resource]
+resource_name = "안 밀림"
+script = ExtResource("1_poise")
+push_mult = 0.0
+flinch_mult = 0.4

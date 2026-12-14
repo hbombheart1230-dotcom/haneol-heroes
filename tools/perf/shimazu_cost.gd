@@ -2,13 +2,15 @@ extends SceneTree
 ## 노량 시마즈 그리기 비용 (규칙 12-02: 전후 그리기 호출·도형 수). 한산 무대(명량 자리표시)에 우두머리를 세우고 영웅(무적)이
 ## 300px 둘레를 천천히 돌게 해 기술을 다 쓰게 한 뒤, 10초 동안 프레임마다 잰다.
 ## 전 = 한산 수군 장수 (v05 뼈대 자리표시), 후 = 시마즈. 단계: 0 바탕 · 3 셋째 국면 · hell 지옥 단계 + 뽑기 둘.
-## godot --path . --resolution 330x587 -s res://tools/perf/shimazu_cost.gd -- <out(무시)> <hansan|shimazu|yodong|silla|mantis|squirrel|tsushima|four> <0|3|hell>
+## godot --path . --resolution 330x587 -s res://tools/perf/shimazu_cost.gd -- <out(무시)> <hansan|shimazu|yodong|silla|mantis|squirrel|tsushima|four|galohan|gyeong|frog> <0|3|hell> [효과 등급 0|1|2 — 전후 비교, 비면 데이터 그대로]
 ## 결과 줄: KCOST <우두머리> <단계> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n> planks <n>
 
 const PATHS := {"hansan": "res://data/enemies/waegun_commander.tres", "shimazu": "res://data/enemies/noryang_shimazu.tres",
 	"yodong": "res://data/enemies/yodong_murongxi.tres", "silla": "res://data/enemies/silla_relief_chief.tres",
 	"mantis": "res://data/enemies/chochungdo2_mantis.tres", "squirrel": "res://data/enemies/mukpodo_squirrel.tres",
-	"tsushima": "res://data/enemies/tsushima_pirate_chief.tres", "four": "res://data/enemies/four_garrisons_chief.tres"}
+	"tsushima": "res://data/enemies/tsushima_pirate_chief.tres", "four": "res://data/enemies/four_garrisons_chief.tres",
+	"galohan": "res://data/enemies/boss_general.tres", "gyeong": "res://data/enemies/jurchen_chieftain.tres",
+	"frog": "res://data/enemies/cc_frog.tres"}
 
 
 func _initialize() -> void:
@@ -28,6 +30,8 @@ func _run() -> void:
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(9999.0)
 	var d := ResourceLoader.load(PATHS[who], "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
+	if a.size() > 3 and d.attack_fx:  # 효과 등급 전후 (지금·강하게·영웅급, 대장 영웅급 효과 12-14)
+		d.attack_fx.grade = int(a[3]) as EnemyFxSet.Grade
 	if stage_mode == "hell":
 		d = BossDraw.apply(d, 7, 2, 2)
 	sp.boss_data = d

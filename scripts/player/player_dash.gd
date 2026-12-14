@@ -25,6 +25,7 @@ static func request(p: Player, direction: Vector2) -> bool:
 	if not p.dash.try_consume():
 		return false
 	p._dash_dir = dir.normalized()
+	p.dash_after_left = 0.0  # 새 내닫기가 시작된 뒤에만 (충전이 없어 실패하면 끝 무적 그대로): 새 내닫기가 끝날 때 다시 건다.
 	p._dash_time_left = p.dash_duration
 	p._dash_dk = 1.0
 	p._dash_tk = 1.0
@@ -57,6 +58,8 @@ static func step(p: Player, delta: float) -> Vector2:
 		# 대시 직후엔 가속을 다시 기다리지 않는다 (대시 → 걷기 끊김 없이).
 		p._walk_vel = p.move_input * p.move_speed * p.press_walk_mult  # 단추를 누른 채면 반 걸음 그대로 (12-10 C안 검토)
 		p._arrive_pending = true
+		p.dash_after_total = DashAfterInvulnData.seconds(p.hero)  # 내닫기 끝 무적 (사용자 12-13 A)
+		p.dash_after_left = p.dash_after_total
 		p.dash_ended.emit()
 	return v
 

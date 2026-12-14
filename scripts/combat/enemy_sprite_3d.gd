@@ -10,6 +10,8 @@ extends EnemySprite
 const RIG_SCRIPT := "res://scripts/art/live3d/live3d_rig.gd"
 const SHADER := "res://shaders/enemy_live.gdshader"
 const META := &"live3d_rig"
+## 고해상 사본의 원래 설정 경로 (동작 묶음·예열 리그 열쇠는 원래 경로로).
+const SRC := &"live3d_src"
 ## 영웅 3D 그림의 공용 계산 (시트 길이, 한 칸 SpriteFrames). class_name이 없어 경로로.
 const PV3D := preload("res://scripts/player/player_view_3d.gd")
 ## 켜기 설정 (자동 로드 이름은 도구 스크립트(-s)에서 안 보여 경로로).
@@ -22,10 +24,14 @@ const WARM_RIG := "res://scripts/art/live3d/live3d_warm_rig.gd"
 ## 한 프레임이 ~110ms 멈췄다 (클라우드 헤드리스, mass_kill_perf BOSSLOAD — 만들기는 0.1ms). 판 시작에 그 무대 적들의
 ## 모델을 뒤에서 읽어 판 내내 쥐고 있다 (캐시에서 빠지지 않게). 무대가 바뀌면 warm이 비우고 새로 부탁한다.
 static var _pre := ZonePreload.new()
+## 불려 올 영웅 모델은 따로 (warm의 "같은 무대 다시" 비교에 섞이면 다시 시작할 때 적 모델까지 지우고 다시 읽었다, 검토 12-10).
+static var _pre_hero := ZonePreload.new()
 ## 3D 설정(.tres)과 3D 적 셰이더도 판 내내 쥔다: 캐시는 약한 참조라 놓으면 우두머리가 나오는 순간 다시 디스크에서 읽는다.
 static var _keep: Array = []
 ## 이 판 3D 적 [설정, durations] (warm이 모으고 warm_rigs가 쓴다).
 static var _jobs: Array = []
+## 고해상 사본: "원래 경로@배율" → 사본 (판을 넘어 같은 것을 쓴다).
+static var _hires: Dictionary = {}
 
 
 ## 판 시작 (StageApply): 이 적들 가운데 3D가 준비된 것의 모델을 뒤에서 읽기 시작한다.
@@ -57,6 +63,27 @@ static func warm(list: Array) -> void:
 		_pre.request(p)
 
 
+## 판 시작 (main.begin_run, warm 뒤·warm_rigs 전): 3D 영웅 하나도 같은 예열에 (원정 판에 불려 올 영웅, 첫 부르기 멈칫 12-10).
+## 모델·동작 파일·영웅 셰이더를 뒤에서 읽고, warm_rigs가 리그를 만들어 숨겨 둔다 → PlayerView3D가 take로 그대로 쓴다.
+## null이면 (부를 영웅 없는 판) 지난 판에 쥔 영웅 모델을 놓는다.
+static func warm_hero(h: HeroData) -> void:
+	var l: Live3DHeroData = PV3D.live_data(h) if h and Switch.enabled() else null
+	if l == null:
+		_pre_hero.clear()
+		return
+	_keep.append(l)
+	for c in l.clips:
+		var f := String((c as Dictionary).get("file", ""))
+		if f != "" and ResourceLoader.exists(f):
+			_keep.append(load(f))
+	_keep.append(load(PV3D.INK_SHADER))
+	_keep.append(load(RIG_SCRIPT))
+	_jobs.push_front([l, PV3D.durations(h.sprite_sheet)])  # 먼저: 부르기는 무대 띠 뒤 바로 쓸 수 있고 우두머리는 늦게 나온다
+	if not _pre_hero.pending().has(l.model_path):
+		_pre_hero.clear()
+		_pre_hero.request(l.model_path)
+
+
 ## 판 시작 (main.begin_run, warm 뒤): 모델을 다 읽으면 동작 묶음을 프레임마다 나눠 만들고, 보이지 않는 리그를 몇 프레임 그려
 ## 첫 그리기를 미리 치른다 (우두머리 등장 프레임 S20 72ms → 판 시작에 나눔).
 static func warm_rigs(parent: Node) -> void:
@@ -67,7 +94,7 @@ static func warm_rigs(parent: Node) -> void:
 	var seen := {}
 	var node: Node = (load(WARM_RIG) as GDScript).new()
 	for j in _jobs:  # 설정마다 하나 (동작 묶음은 설정마다 따로라 같은 모델을 써도 각각)
-		var path: String = (j[0] as Live3DHeroData).resource_path
+		var path: String = source_path(j[0] as Live3DHeroData) + "@%s" % (j[0] as Live3DHeroData).render_scale
 		if not seen.has(path):
 			seen[path] = true
 			node.jobs.append(j)
@@ -85,10 +112,27 @@ static func data_path(id: StringName) -> String:
 
 ## 그 적의 3D 설정 (없거나 모델이 없으면 null).
 static func live_data(d: EnemyData) -> Live3DHeroData:
-	if d == null or d.sprite_sheet == null or not ResourceLoader.exists(data_path(d.id)):
-		return null
+	if d == null or d.sprite_sheet == null or not ResourceLoader.exists(data_path(d.id)) or not MidBossArt.allows(d) or not EliteArt.allows(d):
+		return null  # 중간 우두머리·정예는 스위치 '중간 우두머리 그림'·'정예 그림'이 3D일 때만 (12-13)
 	var l := load(data_path(d.id)) as Live3DHeroData
-	return l if l and ResourceLoader.exists(l.model_path) else null
+	if l == null or not ResourceLoader.exists(l.model_path):
+		return null
+	var hr := CommanderSize.hires(d, l.render_scale)  # 정예·중장 조금 크게면 같은 몫 더 선명하게
+	if hr <= 0.0 or is_equal_approx(hr, l.render_scale):
+		return l
+	# 고해상 (12-13): 캐시된 공유 설정은 고치지 않고 배율마다 사본 하나 (붙은 리그·다른 적과 값이 어긋나지 않게, 클라우드 검토)
+	var k := "%s@%s" % [l.resource_path, hr]
+	if not _hires.has(k):
+		var c := l.duplicate() as Live3DHeroData
+		c.render_scale = hr
+		c.set_meta(SRC, l.resource_path)
+		_hires[k] = c
+	return _hires[k]
+
+
+## 원래 설정 경로 (고해상 사본이면 원본 경로).
+static func source_path(l: Live3DHeroData) -> String:
+	return String(l.get_meta(SRC, l.resource_path))
 
 
 ## EnemySprite.setup 뒤: 켜져 있고 3D가 준비된 적이면 리그를 붙이고 스프라이트를 3D 화면 한 칸으로 바꾼다.
@@ -194,7 +238,9 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 	var clip := l.clip(key)
 	rig.set_facing(face, e.get_physics_process_delta_time())
 	var a := e.attack
-	if frame_driven and a and clip.has("strike_i"):  # 3D만의 공격 동작: 치켜들기·버팀 → 원본 빠르기 휘두름 (LiveAttackMotion)
+	# 3D만의 공격 동작: 치켜들기·버팀 → 원본 빠르기 휘두름 (LiveAttackMotion). 돌진(시트는 되풀이 동작)도 휘두름 동작을
+	# 골랐으면 (key != anim) 같은 길: 예고 = 웅크려 치켜듦, 맞닿음 = 내닫는 순간, 회복 = 미끄러지며 휘두른 자세 (12-13)
+	if (frame_driven or key != anim) and a and clip.has("strike_i"):
 		rig.play_body(key, false, maxf(LiveAttackMotion.clip_time(e, clip) - float(clip.get("start", 0.0)), 0.0), 0.0)
 	elif frame_driven and a and clip.has("times"):
 		var wr := BossMotion.ratios(e)
@@ -220,8 +266,8 @@ static func live_key(e: Enemy, anim: String, l: Live3DHeroData) -> String:
 ## 걷기 재생 빠르기를 실제 이동에 맞춘다 (run_px_per_sec가 있을 때만, 우두머리 포함). 없으면 스프라이트 속도 그대로.
 static func run_rate(e: Enemy, l: Live3DHeroData) -> float:
 	if l.run_px_per_sec <= 0.0:
-		return e.sprite.speed_scale
-	return clampf(e.velocity.length() / (l.run_px_per_sec * e.size_mult), 0.4, 1.6)
+		return minf(e.sprite.speed_scale, 2.6)  # 구운 시트 보폭 배율을 3D 동작에 그대로 쓰지 않게 상한 (클립 길이가 다를 수 있음, 독립 검토 12-13)
+	return clampf(e.velocity.length() / (l.run_px_per_sec * EnemySprite.look(e)), 0.4, 1.6)  # 보폭은 그려진 크기 따라 (크기 기준표 12-13, 발 미끄러짐 없게)
 
 
 ## 맞는 동작을 처음부터 (EnemySprite.start_hit 뒤).

@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 죽는 순간의 일(killed·무리 수)은 그 순간 그대로, 기다림은 GameTime 시계로 잰다.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
-const ELITE := "res://data/enemies/waegun_elite.tres"
+const ELITE := "res://data/enemies/waegun_elite.tres"  # 중간 우두머리 와타나베: 구운 그림 죽음은 스위치 '구운 그림'으로 본다 (12-13부터 기본 3D)
 const SOLDIER := "res://data/enemies/waegun_soldier.tres"
 const COMMANDER := "res://data/enemies/waegun_commander.tres"
 
@@ -15,6 +15,9 @@ var now_ms := 0
 func before_test() -> void:
 	BossSim.reset_globals()
 	now_ms = 1000
+	HitRecordLog.force = true  # 구운 칸 죽음 동작을 보는 시험: 스위치 '중간 우두머리 그림' = 구운 그림 (3D는 test_mid_boss_3d)
+	GameSettings.test_toggles["mid_boss_art"] = 1
+	TestToggles.apply()
 	GameTime.clock = func() -> int: return now_ms
 	player = auto_free(Player.new())
 	var h := Health.new()
@@ -33,6 +36,9 @@ func before_test() -> void:
 func after_test() -> void:
 	GameTime.clock = Callable()
 	BossSim.reset_globals()
+	GameSettings.test_toggles.erase("mid_boss_art")
+	TestToggles.restore_all()
+	HitRecordLog.force = false
 
 
 func _load(path: String) -> EnemyData:

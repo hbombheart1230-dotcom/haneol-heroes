@@ -64,6 +64,6 @@ static func draw_polyline_aim(canvas: CanvasItem, pts: PackedVector2Array, width
 		return
 	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
 	InkPaint.path(canvas, InkPaint.STREAK, pts, width * 1.6, Color(d.aim_fill, d.aim_fill.a * a))  # 붓 획 마디 + 마디마다 먹 튐
-	InkPaint.path(canvas, InkPaint.STREAK, pts, d.aim_line_width * 3.0, Color(d.aim_ink, d.aim_ink.a * a))
+	InkPaint.path(canvas, InkPaint.STROKE, pts, d.aim_line_width * 4.2, Color(d.aim_ink, d.aim_ink.a * a))  # 별 잇는 선 = 털 갈라진 붓 한 획 (12-10 그림 검사 '평범한 직선')
 	for i in pts.size():
 		InkPaint.stamp(canvas, InkPaint.SPLAT, pts[i], i * 1.7, Vector2.ONE * d.aim_line_width * 7.0, Color(d.aim_ink, d.aim_ink.a * a))

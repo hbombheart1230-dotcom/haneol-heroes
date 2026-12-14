@@ -27,11 +27,17 @@ func test_chapter1_bosses_have_push_and_pull() -> void:
 	for b in BOSSES:
 		var d: EnemyData = load("res://data/enemies/%s.tres" % b)
 		var f := d.boss_feel
-		assert_object(f.frenzy_push).override_failure_message(b).is_not_null()
 		assert_object(f.frenzy_pull).override_failure_message(b).is_not_null()
-		assert_float(f.frenzy_push.push_distance).override_failure_message(b).is_greater(0.0)
 		assert_int(int(f.frenzy_pull.kind)).override_failure_message(b).is_equal(int(EnemyAttackData.Kind.PULL))
-		for a: EnemyAttackData in [f.frenzy_push, f.frenzy_pull]:
+		if f.frame:  # 기술 4개 (12-13): 광폭 밀기 없음 (밀치기는 어려움·지옥 뽑기로). 와키자카 광폭 끌기 = ② 갈고리, 갈로한은 올가미 던지기 그대로
+			assert_object(f.frenzy_push).is_null()
+			var want := {"waegun_commander": "갈고리 당기기", "jurchen_chieftain": ""}  # 갈다합은 갈고리 창 뽑기 파일 (이름표 없음), 갈로한·오이당은 제 끌기 그대로
+			if want.has(b):
+				assert_str(f.frenzy_pull.move_name).override_failure_message(b).is_equal(want[b])
+		else:
+			assert_object(f.frenzy_push).override_failure_message(b).is_not_null()
+			assert_float(f.frenzy_push.push_distance).override_failure_message(b).is_greater(0.0)
+		for a: EnemyAttackData in [f.frenzy_push, f.frenzy_pull].filter(func(x: EnemyAttackData) -> bool: return x != null):
 			assert_float(a.windup).override_failure_message(b).is_greater_equal(0.8)
 			assert_float(a.root_time).override_failure_message(b).is_equal(0.0)
 		assert_float(f.frenzy.shove_every).is_equal(5.0)  # 사용자 12-07: 5초마다로 약하게 (느낌용, 난이도 손잡이 아님)
@@ -63,3 +69,25 @@ func test_same_kind_is_skipped() -> void:
 	assert_bool(BossFrenzyShove.same_kind(pull, int(EnemyAttackData.Kind.CHARGE))).is_false()
 	assert_bool(BossFrenzyShove.same_kind(push, -1)).is_false()  # 바로 전 공격 없음
 	assert_bool(BossFrenzyShove.same_kind(null, 2)).is_false()
+
+
+## 끼워 둔 밀기가 안 나간 채 쓰러짐·기절이 오면 원래 공격으로 (19.2c 합치기, Codex 192c3): 쓰러짐이 끝나자마자 나가지 않게.
+func test_drop_restores_unfired_shove() -> void:
+	var e: Enemy = auto_free(Enemy.new())
+	var orig := EnemyAttackData.new()
+	var shove := EnemyAttackData.new()
+	var a := EnemyAttack.new(orig)
+	e.attack = a
+	a.data = shove
+	e.set_meta(BossFrenzyShove.SWAPPED, shove)
+	e.set_meta(BossFrenzyShove.BEFORE, orig)
+	BossFrenzyShove.drop(e)
+	assert_object(a.data).is_same(orig)
+	assert_bool(e.has_meta(BossFrenzyShove.SWAPPED)).is_false()
+	a.data = EnemyAttackData.new()  # 이미 나가 다른 공격으로 바뀌었으면 표만 지운다
+	e.set_meta(BossFrenzyShove.SWAPPED, shove)
+	e.set_meta(BossFrenzyShove.BEFORE, orig)
+	var now := a.data
+	BossFrenzyShove.drop(e)
+	assert_object(a.data).is_same(now)
+	assert_bool(e.has_meta(BossFrenzyShove.BEFORE)).is_false()

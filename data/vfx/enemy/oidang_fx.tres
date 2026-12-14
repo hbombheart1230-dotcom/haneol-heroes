@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyFxSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/oidang_hero_fx.tres" id="h_hero"]
+
+[resource]
+script = ExtResource("1_set")
+resource_name = "오이당 효과"
+hit_boost = 1.3
+art_under_bodies = true
+strip_width_k = 1.8
+grade = 2
+hero = ExtResource("h_hero")

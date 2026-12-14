@@ -1,38 +1,52 @@
 extends GdUnitTestSuite
-## 광개토 2번·3번 모양 가르기 (사용자 18.9 "색 모양 거의 비슷해 보라색 금색 둥근원형", 시안대로 12-09):
-## 2번 벽력돌파 = 길 따라 줄 (둥근 먹 고리·모이는 둥근 입자 없음, 붓 번개 한 줄, 끝 세로 벼락 짧게),
-## 3번 정복자의 일격 = 네모 도장 (돌던 왕관 고리·범위 고리·사방 직선 획 없음, 먹 갈라짐 + 마지막 쾅 도장). 판정은 그대로.
+## 광개토 2번·3번 그림 (사용자 18.9 "색 모양 거의 비슷해 보라색 금색 둥근원형" → 12-09 줄·도장 → 12-14 '18.9 손맛' 되돌림, 메인):
+## 2번 벽력돌파 = 착지 먹 고리 110 + 모이는 입자 10 + 끝 벼락 420 (12-09의 길 붓 번개 한 줄은 그대로),
+## 3번 정복자의 일격 = 컷인 + 도는 왕관 고리 (조각 10) — 금색은 무력화 전용이라 왕관 고리는 쪽빛 띠 (금 없음), '王' 도장은 그대로.
+## 판정은 그대로. 시험 스위치 '광개토 2·3번 그림' 끔이면 12-09 그림 (data/feel/test_toggles.tres).
 
 const HERO := "res://data/heroes/gwanggaeto.tres"
+const CROWN_RAMP := "res://data/vfx/ramp/gwanggaeto_crown.tres"
 
 
 func _kit() -> SkillKit:
 	return (ResourceLoader.load(HERO, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData).kit
 
 
-func test_thunder_trail_is_a_line() -> void:
+func test_thunder_trail_189_look() -> void:
 	var t := _kit().dash as ThunderTrailSkill
-	assert_float(t.land_ring).is_equal(0.0)
+	assert_float(t.land_ring).is_equal(110.0)
 	assert_object(t.line_tex).is_not_null()
 	assert_bool(t.range_rings).is_false()
-	assert_int(t.vfx_impact.gather_count).is_equal(0)
-	assert_float(t.vfx_impact.bolt_height).is_less_equal(240.0)
+	assert_int(t.vfx_impact.gather_count).is_equal(10)
+	assert_float(t.vfx_impact.bolt_height).is_equal(420.0)
 	assert_float(t.width).is_equal(110.0)  # 판정 그대로
 	assert_int(t.damage).is_equal(35)
 
 
-func test_conqueror_is_a_stamp() -> void:
+func test_conqueror_189_crown_and_stamp() -> void:
 	var c := _kit().counter as ConquerorSkill
+	assert_bool(c.cutin).is_true()
 	assert_bool(c.range_rings).is_false()
-	assert_object(c.stamp_vfx).is_not_null()
+	assert_object(c.stamp_vfx).is_not_null()  # '王' 도장은 남김
 	assert_str(c.stamp_vfx.decal.resource_path).is_equal("res://assets/vfx/gw_seal.png")
-	assert_float(c.stamp_vfx.decal_spin).is_equal(0.0)
-	assert_bool(c.stamp_vfx.gold_ring).is_false()
 	var v := c.vfx_impact
-	assert_str(v.decal.resource_path).is_not_equal("res://assets/vfx/royal_shock.png")
-	assert_float(v.decal_spin).is_equal(0.0)
-	assert_int(v.piece_count).is_equal(0)
-	assert_object(v.ramp).is_null()  # 금·먹색 그대로 (영웅 보라 색 띠 없음)
-	assert_float(v.glow).is_equal(0.5)  # 반격 빛 낮춘 값 그대로 (우두머리 예고 빨강이 읽히게)
+	assert_str(v.decal.resource_path).is_equal("res://assets/vfx/royal_shock.png")
+	assert_float(v.decal_spin).is_equal(1.0)
+	assert_int(v.decal_layers).is_equal(2)
+	assert_int(v.piece_count).is_equal(10)
+	assert_str(v.ramp.resource_path).is_equal(CROWN_RAMP)
 	assert_float(c.radius).is_equal(250.0)  # 판정 그대로
 	assert_int(c.damage).is_equal(70)
+
+
+## 금색은 무력화 전용 (12-14 메인): 왕관 고리 띠·빛에 금·노랑 (색상 35°~65°, 채도 있음)이 없다. 묵직하게: 가장 밝은 끝도 너무 희지 않다.
+func test_crown_ring_has_no_gold() -> void:
+	var r := load(CROWN_RAMP) as VfxRamp
+	var v := (_kit().counter as ConquerorSkill).vfx_impact
+	var cols: Array = Array(r.gradient.colors) + Array(r.deep.colors) + [r.shape_glow_color, v.glow_color, v.color, v.bolt_color]  # 3번 빛·입자·번개도 (검토 12-14)
+	for c: Color in cols:
+		var gold := c.s > 0.25 and c.v > 0.3 and c.h > 35.0 / 360.0 and c.h < 65.0 / 360.0
+		assert_bool(gold).override_failure_message("%s h=%.0f" % [c, c.h * 360.0]).is_false()
+	assert_float(r.gradient.sample(1.0).v).is_less(0.99)
+	VfxRamp.deep_rows = PackedInt32Array([0, 0, 0, 0])
+	assert_int(VfxRamp.atlas_row(r)).is_equal(10)  # 덧띠 칸 5 (기본 줄)

@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="6_gunner"]
 [ext_resource type="Resource" path="res://data/enemies/feel/chochung_mid_group_feel.tres" id="feel"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
@@ -20,13 +21,15 @@ ally_speed_mult = 1.3
 script = ExtResource("2_attack")
 kind = 0
 anim = &"attack"
-trigger_range = 320.0
+trigger_range = 160.0
 windup = 1.0
-radius = 110.0
+radius = 120.0
 damage = 13
 cooldown = 3.5
 recovery = 0.7
 bypass_cap = true
+move_name = "몸 찍기"
+move_tag = &"지2"
 
 [sub_resource type="Resource" id="Phase_drum_1"]
 script = ExtResource("4_phase")
@@ -44,22 +47,25 @@ seal_label = "북을 울려라!"
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_garden")
 id = &"mk_beetle_drummer"
 display_name = "먹물 풍뎅이 · 까망이"
 max_hp = 400
 xp = 12
 is_elite = true
+super_armor = true
 move_speed = 120.0
 contact_damage = 0
 attack = SubResource("Drum_slam")
 body_radius = 26.0
 color = Color(0.6, 0.3, 0.2, 1)
-preferred_range = 260.0
+preferred_range = 0.0
 knockback_scale = 0.15
 stun_scale = 0.5
 aura = SubResource("Aura")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.6509
+art_scale = 0.563
 shot_scale = 1.3
 sprite_tint = Color(1, 1, 1, 1)
 sprite_offset = Vector2(0, -115.93)

@@ -17,6 +17,14 @@ extends Resource
 @export var tint: Color = Color(0.8, 0.92, 0.96, 0.97)
 ## 부채 파도의 물보라(FanWaveData.burst_vfx)도 낼지. 끄면 용만 (흰 물보라가 용을 가리지 않게, 그리기도 덜).
 @export var keep_burst: bool = false
+## 성장 단계(0~4)마다 머리·몸 크기 배율 (사용자 12-10 '단계 발전이 안 보여, 초반에도'). 비면 1.
+@export var size_by_stage: PackedFloat32Array = PackedFloat32Array()
+## 이 단계부터 용 뒤로 부채 물마루(FanWaveFx, 단계마다 마루 수 +)·물보라도 함께 (-1 = 끔).
+@export var crests_from_stage: int = -1
+@export var burst_from_stage: int = -1
+## 단계마다 덧붙는 용 수 (번갈아 반대쪽으로 휘감고, 하나 붙을 때마다 twin_size배·조금 짧게). 그림만. 비면 0.
+@export var extra_by_stage: PackedInt32Array = PackedInt32Array()
+@export var twin_size: float = 0.8
 
 @export_group("길 (부채 안 활)")
 ## 활 반지름 = 부채 닿는 끝 × radius_k. 솟는 구간(길 앞쪽 rise 비율)은 칼끝(rise_from × 반지름)에서 바깥으로.

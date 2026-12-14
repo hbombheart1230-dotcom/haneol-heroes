@@ -13,7 +13,8 @@ extends Resource
 ## 무력화가 아닐 때 받는 체력 피해 배율.
 @export var armor: float = 0.9
 ## 우두머리 체력 배율 (BossHpScale, 영웅 배율에 곱함). 12-09: 틀이 35% 채우기를 빼 싸움이 7~13초 짧아짐(60 vs 68~73초) → +15%.
-@export var hp_mult: float = 1.15
+## 12-10 적장 이빨 (욕심 벌·몰아치기·비켜서기로 맞는 틈이 줄어든 뒤) 다시 +25% → 1.15 × 1.25 ≈ 1.44.
+@export var hp_mult: float = 1.44
 
 @export_group("평소 공격 두 박자 (12-09 적장 위협)")
 ## 큰 수 (큰 한 방 문턱 BigHit.is_big 이상, 필살 사슬 밖) 피해 = 영웅 최대 체력 × 이 값 (데이터 피해보다 약해지지 않음).
@@ -29,11 +30,35 @@ extends Resource
 @export var read_slack: float = 0.1
 ## 그래도 예고는 이 초보다 짧게 줄이지 않는다 (데이터 예고보다 길게 늘이지도 않음).
 @export var read_min_windup: float = 0.35
+## 착지 맞춤 (12-10 '빠름', 메인 결정): 0보다 크면 읽은 이어치기는 영웅 무적(내닫기·회피 무적 가운데 지금 지키는 것)이 끝난 뒤
+## 이 초에 내닫기 끝 자리에 떨어진다 (영웅마다 실제 무적 길이로, 데이터 예고보다 길어질 수 있음, read_min_windup 밑으로는 안).
+## 남은 내닫기로 다시 내닫으면 피한다. 0이면 무적 끝 + read_slack 규칙 (데이터 예고 상한).
+@export var read_land_slack: float = 0.0
 
 @export_group("붙잡기 (12-09 적장 위협)")
 ## 우두머리 자신의 '사거리 안·쿨다운 끝인데 안 침' 붙잡기 배율: 큰 한 방 미루기(BossHush.defer의 pre_hush·defer_max)와
 ## 화면 안 문턱(onscreen_margin). 다른 적의 숨죽임(hush)은 그대로.
 @export var hold_scale: float = 0.5
+
+@export_group("욕심 벌 (12-10 적장 이빨)")
+## 버티기 (Brace, 12-10 정예 버티기와 하나로): 영웅이 쉬지 않고 이어 때리면 (내닫기·틈이 끊음) 몸 둘레를 털어 낸다. 비면 끔.
+@export var brace: BraceData
+
+@export_group("몰아치기 (12-10 적장 이빨)")
+## 공격 사이 쿨타임·마지막 타 회복 배율 (BossLevels가 우두머리 데이터 사본에, 이어치기 안 틈·빗나간 돌진 회복은 그대로).
+@export var gap_mult: float = 0.7
+## 몫 피해(frame_hp_frac) 이어치기 다음 타는 내닫기 읽기로도 예고를 이 초보다 짧게 줄이지 않는다.
+@export var chain_min_tell: float = 0.45
+
+@export_group("자리 옮기기 (12-10 적장 이빨)")
+## 공격 회복이 끝나면 영웅 옆·뒤로 이만큼(px) 비켜 선다 (BossFrameStep, 무력화·체크·광폭 외침 밖).
+@export var step_px: float = 180.0
+## 비켜 서는 빠르기 = 이동 속도 × 이 값.
+@export var step_speed_mult: float = 1.5
+## 옆걸음에 섞는 뒤로 물러남 (0 = 바로 옆, 1 = 45도 뒤).
+@export var step_back: float = 0.4
+## 벽에 막혀 이 초 동안 못 움직이면 그만.
+@export var step_stuck: float = 0.2
 
 @export_group("필살 (큰 박자)")
 ## 체력 비율이 이 줄들을 처음 넘을 때 필살 (높은 줄부터).
@@ -43,6 +68,20 @@ extends Resource
 ## 필살 사슬 한 타 피해 = 영웅 최대 체력 × 이 값.
 @export var pilsal_hit_frac: float = 0.5
 
+@export_group("필살 피하기 (12-10 필살이 시험)")
+## 필살 마지막 칼을 피하면 그로기 (BossPilsalDodge): 칠 때 − dodge_lookback초의 영웅 자리가 칼 영역 안이었고, 칠 때 내닫기로 피했으면 (EVADED).
+## 끄면 (false) 필살은 그냥 사슬 — 무력화 체크(check_time)가 있으면 그쪽.
+@export var pilsal_dodge: bool = false
+@export var pilsal_dodge_lookback: float = 0.25
+## 마지막 칼 예고 (초, 0 이하면 데이터 windup). 시뮬 피하기 비율 맞추는 손잡이.
+@export var pilsal_final_windup: float = 0.8
+## 늦은 다시 겨눔: 칠 때까지 이 초 남으면 영웅 지금 자리로 다시 겨눈다 (일찍 내닫거나 서 있으면 맞음). 0이면 안 함.
+@export var pilsal_reaim_at: float = 0.3
+## 잡기(사슬 첫 타)가 맞으면: hold초 붙잡힘 (아무것도 못 함, 무적) → throw_px를 throw_time초에 트인 쪽으로 던짐 → 곧장 마지막 칼.
+@export var pilsal_grab_hold: float = 0.8
+@export var pilsal_throw_px: float = 200.0
+@export var pilsal_throw_time: float = 0.3
+
 @export_group("무력화 체크")
 ## 필살 앞 기 모으기 (초).
 @export var check_time: float = 3.0
@@ -50,24 +89,128 @@ extends Resource
 @export var check_armor: float = 0.4
 ## 체크 동안 게이지 깎기 배율 (영웅 id → 배율, 없으면 check_k_default).
 ## 12-09 보통·사람 봇 성공률 목표 65~75%: k 14·20·35·14에서 광개토 40%·세종 85%·순신 85%·사임당 100% → 28·16·27·9.
-@export var check_k: Dictionary[StringName, float] = {&"yi_sun_sin": 35.0, &"gwanggaeto": 22.0, &"sejong": 20.0, &"shin_saimdang": 6.0}
+@export var check_k: Dictionary[StringName, float] = {&"yi_sun_sin": 35.0, &"gwanggaeto": 22.0, &"sejong": 20.0, &"shin_saimdang": 8.0}
 @export var check_k_default: float = 20.0
 ## 체크 안에 깨면 그로기: 기절 groggy_time초, 받는 피해 × groggy_mult, 최대 체력의 groggy_cap만큼 깎이면 일찍 끝.
 @export var groggy_time: float = 3.2
 @export var groggy_mult: float = 2.75
 @export var groggy_cap: float = 0.18
+## 그로기 뒤 쉼 (메인 12-13, 대장 기절 잠금 금지): 그로기가 끝난 뒤 우두머리가 한 번 칠 때까지 필살 앞 셈 동안 게이지가 깎이지 않는다
+## (맞음·기술·군기 꺾기 모두, 그 필살은 나간다) — 그로기 → 셈 → 또 그로기로 묶이지 않게. 셈 밖 휘청(1초)은 그대로. 치지 못해도 groggy_rest_max초면 풀림. 0이면 쉼 없음.
+@export var groggy_rest_max: float = 5.0
+## 받아치기 창 (BossCheckWindows, 12-10 "셈 동안 붙어서 치면 됨" → "마구 치면 풀림"): 셈 동안 창을 최대 이 수만큼. 0이면 지금 규칙
+## (셈 내내 맞으면 깎임). 창 모드면 창 안 맞음만 깎고 (× check_k × check_window_k_mult), 창 밖 맞음은 곧장 욕심 벌 털기.
+@export var check_window_count: int = 0
+## 무력화 막대 A (메인 12-13, 사용자 19.2d "흰창이 뜨고 두번 뭐 이런걸 잘 모르겠는데"): 참이면 흰 창을 끄고 (창 값은 남겨 둠, 시험 스위치
+## '무력화 셈'), 셈 동안 모든 맞음이 큰 막대를 깎는다 — × 영웅별 check_k × check_bar_k_mult, 창 상한 없음. 시뮬 HH_WAKI_SIMPLE=0이면 흰 창 (디버그만).
+@export var check_simple_bar: bool = false
+@export var check_bar_k_mult: float = 1.0
+## 막대일 때 셈 동안 묶임(느려짐·기절) 몫의 배율 — 영웅 check_k 대신 하나 (영웅 차이는 HeroData.break_cc_mult). 0이면 check_k.
+## 메인 12-13: 사임당 check_k 6은 겹친 느려짐이 막대를 채우던 것을 누르려고 낮춘 값이라 피해 몫까지 깎였다 → 묶임을 따로.
+@export var check_cc_k: float = 0.0
+## 묶임 몫은 덮은 시간만 (BossCcCover): 겹친 장판·거듭 느려짐이 쌓이지 않음.
+@export var cc_cover: bool = false
+## 창이 열리는 때: 뒤로 내닫기가 끝난 뒤 영웅이 이 거리(px) 안으로 다가오면 칼을 들어 받는다 (셈 시작 min_at초 뒤부터, 창 사이 gap초).
+## 영웅이 안 오면 fallback_at초에 하나 (아직 하나도 안 열렸을 때만, 0이면 없음).
+@export var check_window_reach: float = 160.0
+## 창 거리 = max(check_window_reach, 영웅 평타 사거리 + 이 값) — 원거리 영웅은 자기 사거리에서 창을 연다 (영웅별 값 없음).
+@export var check_window_reach_margin: float = 30.0
+## 창 하나가 깎을 수 있는 게이지 몫 상한 (게이지 크기 비율) — 깨려면 두 창이 다 필요. 0 이하면 상한 없음.
+@export var check_window_cap: float = 0.55
+@export var check_window_min_at: float = 0.5
+@export var check_window_gap: float = 0.8
+@export var check_window_fallback_at: float = 2.0
+@export var check_window_time: float = 0.4
+## 낸 때로 판단 (12-10 세종 화살): 잠기지 않은 창 안에서 낸 손 탭·기술이 창이 닫힌 뒤 이 초 안에 닿으면 창 안 맞음으로 친다.
+@export var check_window_grace: float = 0.5
+## 잠금: 셈 동안 창 밖에서 일부러 친 맞음(손 탭 lock_input초 안·기술 진행 중 — 자동 평타는 아님)은 다음 창을 잠근다.
+## 잠긴 창도 열리지만 깎기 0, 흰 신호 대신 먹빛 엇갈린 획·흐린 고리 (check_lock_color, 빨강·금빛 아님).
+@export var check_lock_input: float = 0.5
+@export var check_lock_color: Color = Color(0.22, 0.21, 0.23, 0.9)
+@export var check_window_k_mult: float = 4.0
+## 셈 시작에 영웅 반대쪽으로 뒤로 내닫기 (px, 0이면 끔)·빠르기 (이동 × 배율). 창이 열릴 때 작은 헛몸짓 (px, 빠르기).
+## 셈 시작 밀치기 (사용자 12-10 "확 밀어내고 거리 벌리고"): 붙어 있는 영웅을 충격파로 밀쳐 낸 뒤 뒤로 내닫는다. 붉은 예고, 핀 고정 없음 (비면 끔).
+@export var check_shove_attack: EnemyAttackData
+@export var check_backdash_px: float = 0.0
+@export var check_backdash_speed: float = 3.0
+@export var check_feint_px: float = 0.0
+@export var check_feint_speed: float = 2.5
 ## 체크 밖 무력화 (휘청, 초).
 @export var plain_break_time: float = 1.0
 
 @export_group("막는 상태")
 ## 세운 것이 살아 있는 동안 받는 체력 피해 배율. 1 이상이면 끔.
 @export var guard_mult: float = 0.2
+## 깃발 A (메인 12-13, BossFlag): 군기 알림·막힘 먹 튐·꺾으면 게이지 깎기. 비면 끔.
+@export var flag: BossFlagData
+
+@export_group("끝까지 휘두름 (12-11 '공격하다 마는' 고침)")
+## 참이면 예고를 시작한 공격은 영웅이 끊지 못한다: 예고 중에 깨진 무력화(BossBreak.open)·휘청(BossReel, 받아치기 등)은
+## 그 공격을 친 뒤에 걸린다 (SwingThrough). 단계 전환·광폭 외침은 그대로.
+@export var swing_through: bool = true
+
+@export_group("기세 (12-11 무력화 중심 '가')")
+## 큰 수(BigHit.is_big, 필살 사슬 밖)를 아슬하게 피한 수가 이만큼 차면 '기세를 꺾었다' + 그로기 (BossMomentum). 0이면 끔.
+## 아슬하게 = 친 결과가 회피(EVADED: 칠 때 칼 안에서 내닫기 무적 / 칼 안에서 막 빠져나감)이고 내닫기가 칠 때 앞 read_window초 안에 시작.
+@export var momentum_stacks: int = 3
+
+@export_group("기술 무력화 (메인 12-13, BossSkillBreak)")
+## 기술 타격이 무력화 게이지를 평타 몫의 몇 배로 깎는지 (1·2번·덜 모은 4번 / 3번 반격 / 4번 다 모음) + 깎인 자리 그림. 비면 지금 규칙.
+@export var skill_break: SkillBreakData
+
+@export_group("존재감 (12-11 무력화 중심 '가', BossPresence)")
+## 밀치기·끌기가 영웅에 맞으면: 타격 멈춤(초, 0 = 끔)·화면 흔들림 (Feedback.add_trauma 몫).
+@export var control_hit_stop: float = 0.08
+@export var control_shake: float = 0.45
+## 끌려가는 동안 발자리 먹 끌린 자국: 붓 획 굵기(px)·남는 초·찍는 틈(초)·색. 굵기 0 = 끔.
+@export var drag_ink_width: float = 16.0
+@export var drag_ink_life: float = 0.9
+@export var drag_ink_step: float = 0.04
+@export var drag_ink_color: Color = Color(0.07, 0.06, 0.05, 0.75)
+## 끌린 자국은 발이 이만큼(px)보다 더 움직여야 한 획 더 찍는다 (제자리 점 막기).
+@export var drag_ink_min_move: float = 2.0
+## 큰 수 예고 시작: 카메라 당김(줌 배율, 1 = 끔)·당기는 초·머무는 초·돌아오는 초, 느린 시간 배율·초 (0 = 끔).
+@export var tell_zoom: float = 1.05
+@export var tell_zoom_in: float = 0.12
+@export var tell_zoom_hold: float = 0.15
+@export var tell_zoom_back: float = 0.35
+@export var tell_slow: float = 0.7
+@export var tell_slow_time: float = 0.15
+## 세운 것(군기) 크기 배율 (본디 색 그대로, 판정도 같이)·세울 때 먹 튐 획 수·길이(px)·굵기(px)·남는 초.
+@export var plant_scale: float = 2.0
+@export var plant_splash_strokes: int = 7
+@export var plant_splash_px: float = 70.0
+@export var plant_splash_width: float = 22.0
+@export var plant_splash_life: float = 0.6
+@export var plant_splash_color: Color = Color(0.07, 0.06, 0.05, 0.8)
+## 먹 튐 모양: 획 시작(몸에서 px × 몫)·길이·굵기 아래 몫(0~1, 위는 1)·방향 흔들림(칸 몫).
+@export var plant_splash_start: float = 0.15
+@export var plant_splash_len_min: float = 0.6
+@export var plant_splash_width_min: float = 0.6
+@export var plant_splash_jitter: float = 0.6
+
+@export_group("무리 부르기 (12-11, BossFrameCalls)")
+## 그로기 때·체력 문턱 등장 무리 (비면 없음).
+@export var calls: BossFrameCallsData
+
+@export_group("공정함 (메인 12-13 4기술, BossFairGate)")
+## 밀치기·끌기가 영웅에 걸린 뒤 (끌려가는 시간 +) 이 초 동안은 예고가 control_grace_windup초보다 짧은 공격(읽기 어려운 수)을 시작하지 않는다. 0 = 끔.
+@export var control_grace: float = 0.0
+@export var control_grace_windup: float = 0.8
+## 참이면 큰 수 예고·필살(기 모으기부터 사슬 끝까지) 동안 부르기 줄(CallQueue)이 서지 않고, 다른 적 사격은 쏘지 않고 기다린다 (그 뒤 바로).
+@export var crowd_wait_big: bool = false
+## 위 기다림의 상한 (초): 큰 수·필살 상태가 이보다 오래 이어지면(상태가 안 풀림 등) 부르기 줄·사격을 더 막지 않는다 (검토 12-13).
+@export var crowd_hold_max: float = 8.0
 
 @export_group("광폭")
 ## 체력 비율이 이 값 이하가 되면 한 번.
 @export var frenzy_at: float = 0.5
 ## 무적·부르기 시간 (초).
 @export var frenzy_invuln: float = 7.0
+## 무적 뒤 공격을 더 미루는 초 (−1 = BossFrenzyData.enter_hold). 빠름·아주 빠름 0: 외침 2초 동안만 멈춤 (메인 12-11).
+@export var frenzy_hold_extra: float = -1.0
+## 참이면 돌아온 뒤에도 BossFrenzyData.shove_every초마다 밀고 당기기 (거짓 = 돌아온 뒤 한 번만, 19.2).
+@export var frenzy_shove_repeat: bool = false
 ## 돌아온 뒤 공격 쿨타임 배율·이동 속도 배율.
 @export var frenzy_cooldown_mult: float = 0.85
 @export var frenzy_speed_mult: float = 1.15

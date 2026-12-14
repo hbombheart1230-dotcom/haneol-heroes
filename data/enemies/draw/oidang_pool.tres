@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="BossDrawPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
+[ext_resource type="Resource" path="res://data/enemies/patch/cc_poison_mud.tres" id="pmud"]
+[ext_resource type="Resource" path="res://data/enemies/patch/cc_poison_mud_hell.tres" id="pmud_hell"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://data/enemies/patch/cc_slime.tres" id="10_slime"]
+[ext_resource type="Resource" path="res://data/enemies/patch/cc_mud.tres" id="mud"]
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Resource" path="res://data/combat/slam_shadow.tres" id="sw_shadow"]
+
+[sub_resource type="Resource" id="Mud_level"]
+script = ExtResource("lvl")
+patch_by_level = [null, ExtResource("pmud"), ExtResource("pmud_hell")]
+
+[sub_resource type="Resource" id="Fr_slam_read_follow"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+live_anim = &"l1_attack"
+trigger_range = 420.0
+windup = 0.9
+radius = 100.0
+damage = 12
+cooldown = 1.6
+recovery = 0.9
+bypass_cap = true
+patch = ExtResource("10_slime")
+
+[sub_resource type="Resource" id="Fr_slam_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("Fr_slam_read_follow"), SubResource("Fr_slam_read_follow")])
+follow_by_level_gap = 0.4
+
+[sub_resource type="Resource" id="Fr_tongue_follow"]
+script = ExtResource("2_attack")
+kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
+anim = &"attack"
+live_anim = &"l1_attack"
+trigger_range = 460.0
+windup = 0.9
+length = 500.0
+width = 70.0
+damage = 19
+cooldown = 2.0
+recovery = 1.3
+bypass_cap = true
+pull_distance = 260.0
+pull_time = 0.3
+level_up = SubResource("Mud_level")
+
+[sub_resource type="Resource" id="Fr_burrow"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+live_anim = &"l1_attack"
+trigger_range = 700.0
+windup = 1.6
+radius = 140.0
+damage = 25
+cooldown = 2.4
+recovery = 1.4
+bypass_cap = true
+leap = true
+leap_lock = 0.4
+leap_follow_speed = 360.0
+draw_name = "뛰어 내려찍기"
+
+[sub_resource type="Resource" id="Fr_shock_follow"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack"
+live_anim = &"l1_attack"
+trigger_range = 200.0
+windup = 0.9
+radius = 220.0
+damage = 20
+cooldown = 2.0
+recovery = 1.3
+bypass_cap = true
+draw_name = "배 튕기기"
+
+[sub_resource type="Resource" id="Fr_slam"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+live_anim = &"l1_attack"
+trigger_range = 320.0
+windup = 1.0
+radius = 120.0
+damage = 25
+cooldown = 1.7
+recovery = 1.1
+bypass_cap = true
+drop_weight = ExtResource("sw_shadow")
+level_up = SubResource("Fr_slam_read_level")
+draw_name = "배로 내려찍기"
+
+[resource]
+script = ExtResource("1_pool")
+skills = Array[ExtResource("2_attack")]([SubResource("Fr_burrow"), SubResource("Fr_shock_follow"), SubResource("Fr_slam")])
+draws_by_level = PackedInt32Array(0, 1, 2)
+draws_by_mode = PackedInt32Array(0, 1, 2)
+max_control = 1
+forbidden = PackedStringArray("control+control")
+first_windup_extra = 0.3
+announce = false

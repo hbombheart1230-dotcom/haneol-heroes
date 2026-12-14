@@ -2,8 +2,8 @@ extends SceneTree
 ## 명량 구루시마 그리기 비용 (규칙 12-02: 전후 그리기 호출·도형 수). 한산 무대(명량 자리표시)에 우두머리를 세우고 영웅(무적)이
 ## 300px 둘레를 천천히 돌게 해 기술을 다 쓰게 한 뒤, 10초 동안 프레임마다 잰다.
 ## 전 = 한산 수군 장수 (명량 초안이 복사해 쓰던 것), 후 = 구루시마. 단계: 0 바탕 · 3 셋째 국면 · hell 지옥 단계 + 뽑기 둘.
-## godot --path . --resolution 330x587 -s res://tools/perf/kurushima_cost.gd -- <out(무시)> <hansan|kurushima> <0|3|hell>
-## 결과 줄: KCOST <우두머리> <단계> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n> lingers <n>
+## godot --path . --resolution 330x587 -s res://tools/perf/kurushima_cost.gd -- <out(무시)> <hansan|kurushima> <0|3|hell> [효과 단계 0 지금|1 강하게|2 영웅급]
+## 결과 줄: KCOST <우두머리> <단계> g<효과 단계, 없으면 -> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n> lingers <n>
 
 const PATHS := {"hansan": "res://data/enemies/waegun_commander.tres", "kurushima": "res://data/enemies/myeongnyang_kurushima.tres"}
 
@@ -27,12 +27,14 @@ func _run() -> void:
 	var d := ResourceLoader.load(PATHS[who], "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
 	if stage_mode == "hell":
 		d = BossDraw.apply(d, 7, 2, 2)
+	if a.size() > 3 and d.attack_fx:  # 효과 단계 전후 비교 (EnemyFxSet.grade)
+		d.attack_fx.grade = int(a[3]) as EnemyFxSet.Grade
 	sp.boss_data = d
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	sp.active = true
 	var e := sp.spawn_boss()
 	if stage_mode == "3":
-		e.attack.patterns = d.phases[1].patterns.duplicate()
+		e.attack.patterns = d.phases[d.phases.size() - 1].patterns.duplicate()  # 4기술 (12-13): 단계는 하나
 	elif stage_mode == "hell":
 		var list: Array = d.boss_feel.extra_phase.patterns.duplicate() if d.boss_feel.extra_phase else []
 		list.append_array(BossDraw.picks_of(d))
@@ -58,5 +60,5 @@ func _run() -> void:
 		dm = maxi(dm, r[0])
 		pm = maxi(pm, r[1])
 	var n := maxi(rows.size(), 1)
-	print("KCOST %s %s frames %d draws_avg %.1f draws_max %d prims_avg %.0f prims_max %d lingers %d" % [who, stage_mode, rows.size(), dsum / n, dm, psum / n, pm, lingers])
+	print("KCOST %s %s g%s frames %d draws_avg %.1f draws_max %d prims_avg %.0f prims_max %d lingers %d" % [who, stage_mode, a[3] if a.size() > 3 else "-", rows.size(), dsum / n, dm, psum / n, pm, lingers])
 	quit()

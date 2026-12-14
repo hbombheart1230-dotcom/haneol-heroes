@@ -76,9 +76,10 @@ func draw(c: CanvasItem, size: Vector2) -> void:
 	if a <= 0.0:
 		return
 	var d := WaveBannerData.default()
-	var y := size.y * d.y_ratio
+	var bv := BossClearView.band(c, d.y_ratio)  # 우두머리 싸움: 체력 막대 아래로·옅게
+	var y := size.y * bv.x
 	var band := Rect2(0, y - d.band_height * 0.5, size.x, d.band_height)
-	c.draw_rect(band, Color(UiStyle.LACQUER, 0.8 * a))
+	c.draw_rect(band, Color(UiStyle.LACQUER, 0.8 * a * bv.y))
 	c.draw_line(band.position, Vector2(band.end.x, band.position.y), Color(UiStyle.GOLD, a), 2.0)
 	c.draw_line(Vector2(0, band.end.y), band.end, Color(UiStyle.GOLD, a), 2.0)
 	var ty := y + d.title_size * 0.3 - (14.0 if _note != "" else 0.0)

@@ -25,10 +25,7 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	feel = p_feel if p_feel else CombatFeelData.new()
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
-	var noise := NoiseTexture2D.new()
-	noise.noise = FastNoiseLite.new()
-	noise.seamless = true
-	mat.set_shader_parameter("noise_tex", noise)
+	mat.set_shader_parameter("noise_tex", InkNoise.texture())  # 모두 같은 잡음 하나 (층마다 새로 만들면 첫 공격에 멈칫, 끊김 12-13)
 	mat.set_shader_parameter("edge", feel.decal_edge)
 	mat.set_shader_parameter("dissolve_from", feel.decal_dissolve_from)
 	mat.set_shader_parameter("edge_ink", feel.decal_edge_ink)
@@ -180,9 +177,13 @@ func _shape(it: Dictionary) -> Vector3:
 
 
 func _draw() -> void:
+	var feet := BossClearView.feet(self)  # 우두머리 발밑 고리를 오래 덮지 않게 (BossClearView)
 	for it in _items:
 		var d: SkillVfxData = it["data"]
 		var sh := _shape(it)
+		if not feet.is_empty():
+			sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data()),
+				BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data()))
 		var b := float(it["bright"])
 		var tex := d.decal_at(float(it["t"]))
 		if tex == null:

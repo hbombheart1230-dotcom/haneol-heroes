@@ -195,3 +195,19 @@ func test_drop_outside_keeps_inside_and_last_star() -> void:
 	assert_array(Array(out)).is_equal([Vector2(10, 0), Vector2(-50, 50), Vector2(500, 500)])
 	var none := ConstellationSkill.drop_outside(PackedVector2Array([Vector2(300, 0), Vector2(0, 400)]), 2, lo, hi)
 	assert_array(Array(none)).is_equal([Vector2(100, 0)])
+
+
+## 끌어 고른 조준만 가로로 화면 밖까지 (사용자 12-10 '조준할 때 가로가 답답해'): 가로 끝 = 화면 반폭 × aim_view_wide, 세로 끝은 그대로.
+## 부르기(wide 1)는 예전 화면 상자 그대로 (820px 우두머리 몰림 다시 안 생기게).
+func test_drag_aim_reaches_wider_sideways_only() -> void:
+	var sk := (load(HERO) as HeroData).kit.charge as ConstellationSkill
+	assert_float(sk.aim_view_wide).is_greater(1.0)
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	await get_tree().process_frame
+	var c := CameraView.center(cam)
+	var half := CameraView.half(get_viewport(), cam) - Vector2.ONE * sk.aim_view_margin
+	assert_float(sk.view_reach(cam, c, Vector2.RIGHT)).is_equal_approx(half.x, 0.5)
+	assert_float(sk.view_reach(cam, c, Vector2.RIGHT, sk.aim_view_wide)).is_equal_approx(half.x * sk.aim_view_wide, 0.5)
+	assert_float(sk.view_reach(cam, c, Vector2.UP, sk.aim_view_wide)).is_equal_approx(half.y, 0.5)

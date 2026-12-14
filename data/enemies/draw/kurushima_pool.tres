@@ -1,0 +1,133 @@
+[gd_resource type="Resource" script_class="BossDrawPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="3_mark"]
+[ext_resource type="Resource" path="res://data/vfx/stage/sea_splash.tres" id="4_splash"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon.tres" id="5_cannon_fx"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_hero_cannon.tres" id="6_hero_cannon"]
+
+[sub_resource type="Resource" id="Tide"]
+script = ExtResource("3_mark")
+shape = 1
+place = 1
+count = 1
+band_length = 1500.0
+band_width = 110.0
+vfx = ExtResource("4_splash")
+
+[sub_resource type="Resource" id="K_tide"]
+script = ExtResource("2_atk")
+kind = 0
+anim = &"shout"
+live_anim = &"l_ground"
+trigger_range = 820.0
+windup = 1.1
+radius = 0.0
+damage = 20
+frame_hp_frac = 0.12
+cooldown = 3.0
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("Tide")
+draw_tags = PackedStringArray("lane")
+draw_name = "물살 띠"
+
+[sub_resource type="Resource" id="Tide_turned"]
+script = ExtResource("3_mark")
+shape = 1
+place = 1
+count = 1
+band_length = 1500.0
+band_width = 110.0
+vfx = ExtResource("4_splash")
+linger = 2.0
+owner_reel = 1.2
+
+[sub_resource type="Resource" id="K_cone_after_tide"]
+script = ExtResource("2_atk")
+kind = 3
+move_name = "뱃칼 베기"
+anim = &"attack2"
+live_anim = &"l_slash"
+trigger_range = 220.0
+windup = 0.85
+radius = 240.0
+angle_degrees = 110.0
+damage = 20
+frame_hp_frac = 0.12
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="K_tide3_b"]
+script = ExtResource("2_atk")
+kind = 0
+anim = &"shout"
+live_anim = &"l_ground"
+trigger_range = 820.0
+windup = 0.7
+radius = 0.0
+damage = 20
+frame_hp_frac = 0.12
+cooldown = 3.4
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("Tide_turned")
+draw_tags = PackedStringArray("lane")
+follow_up = SubResource("K_cone_after_tide")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="K_tide3"]
+script = ExtResource("2_atk")
+kind = 0
+anim = &"shout"
+live_anim = &"l_ground"
+trigger_range = 820.0
+windup = 1.1
+radius = 0.0
+damage = 20
+frame_hp_frac = 0.12
+cooldown = 3.0
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("Tide_turned")
+draw_tags = PackedStringArray("lane")
+follow_up = SubResource("K_tide3_b")
+follow_gap = 0.35
+draw_name = "꺾인 물살"
+
+[sub_resource type="Resource" id="Cannon3_marks"]
+script = ExtResource("3_mark")
+count = 3
+spread = 200.0
+radius = 90.0
+top_vfx = ExtResource("5_cannon_fx")
+hero_top_vfx = ExtResource("6_hero_cannon")
+
+[sub_resource type="Resource" id="K_cannon3"]
+script = ExtResource("2_atk")
+kind = 0
+anim = &"shout"
+live_anim = &"l_cast"
+trigger_range = 900.0
+windup = 1.5
+radius = 100.0
+damage = 18
+cooldown = 2.4
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("Cannon3_marks")
+resource_name = "cannon_draw"
+draw_name = "화포 세 발"
+
+[resource]
+script = ExtResource("1_pool")
+skills = Array[ExtResource("2_atk")]([SubResource("K_tide"), SubResource("K_tide3"), SubResource("K_cannon3")])
+draws_by_level = PackedInt32Array(0, 1, 2)
+draws_by_mode = PackedInt32Array(0, 1, 2)
+max_control = 1
+forbidden = PackedStringArray("control+control")
+first_windup_extra = 0.3
+announce = false

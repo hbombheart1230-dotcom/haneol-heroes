@@ -21,14 +21,19 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 			if e.reaction and e.reaction.is_staggered():
 				e._stop_charge()  # 잡몹 돌진은 맞으면 멈춘다 (정예·보스는 그대로 밀고 온다)
 			EnemyHits.on_hit(e, e.heavy_pending)  # 잡몹 예고 끊김 · 강타 멈춤·넘어짐
+			HitCounter.on_hit(e)  # 받아치기 자세 중 맞음 → 반격 (EnemyAttackData.on_hit_counter, 기본 끔)
+			if Brace.elite(e):
+				Brace.on_hit(e)  # 정예: 오래 이어 맞으면 털고 밀쳐내기 (CommanderThreatData.brace)
 		BossPhases.on_damaged(e)  # 보스 단계 (66%·33%)
 		BossCalls.on_damaged(e)  # 체력 40·25·10%에서 그 전장 대형을 부른다
+		BossFrameCalls.on_damaged(e)  # 보스 틀: 체력 70%에 중간 우두머리 + 무리 (물러섰다 다시 뛰어듦)
 		GiantPart.on_damage(e, applied)  # 고정 거대형 부위 파괴 (팔이 나와 있을 때)
 		if BossBreak.applies(e):  # 우두머리: 피해가 무력화 게이지를 깎는다 (4타·기술은 더)
 			BossBreak.on_damage(e, applied, e.heavy_pending or e.hit_power == HitReaction.Power.BIG)
 			BossFrame.on_hit(e)  # 보스 틀 막는 상태면 '막힘'
 		elif e.poise:
 			EnemyHits.on_poise(e, e.poise.on_damage(applied))
+	HeroRally.on_enemy_damaged(e, applied)  # 되찾기: 이 적이 노리던 영웅이 맞은 몫을 쥐고 있으면 돌려준다
 	Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, EnemyHits.number_style(applied, e.heavy_pending),
 		e._bonus if applied > 0 else HitBonus.NONE)
 	update_mult(e)

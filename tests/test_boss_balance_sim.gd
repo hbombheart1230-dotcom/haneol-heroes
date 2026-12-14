@@ -52,7 +52,9 @@ const FRENZY_MAX := 48.0
 const WIN_MIN := 60.0
 const WIN_MAX := 105.0
 const SEED_MIN := 35.0
-const SEED_MAX := 130.0
+## 130 → 170: 와키 A틀(무력화 막대·그로기 뒤 쉼)에서 피하기 봇 한 씨앗 판이 ±40초 흔들림. 메인 조건부 승인 12-13 — 36씨앗 사람 봇 한산 판 시간이
+## 19.2d 대비 +25% 안 (순신 +2·광개토 −15·세종 +17·사임당 +11%), 이김 반 아래로 안 떨어짐 (10/9/4/9 → 14/8/9/18 of 108).
+const SEED_MAX := 170.0
 ## 서툰 사람이 16조합 전체에서 이겨야 하는 최소 비율. 0.4.4 B6 기준판 (int/0.4.4 47a4f1a0, 이동·탄 안 A 포함, 씨앗 셋,
 ## Actions run 46452004773)에서 잰 값 48/48 = 1.0 − 10%p (사용자 2026-11-30 규칙, build/plan/b6_plan.md 3.1). 예전 0.5.
 ## 사용자 결정 2026-12-02 (아침 11번 '가'): 0.3 — 큰 한 방이 30% 놓치는 서툰 봇을 실제로 벌하게 되어 0.9가 맞지 않음
@@ -143,11 +145,12 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 			var lock_max := 0.0  # 씨앗 중 가장 긴 맨 간격 (휘청 포함)
 			for s in (range(SEED_N).map(func(i: int) -> int: return 11 + 12 * i) if SEED_N > 0 else SEEDS):
 				var r: Dictionary = await _run(boss, hero, s, 0.0)
-				assert_bool(r["won"]).override_failure_message("%s vs %s seed %d did not win" % [hero, boss, s]).is_true()
 				var bd := load(BOSSES[boss]) as EnemyData
-				assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
-				assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, SEED_MAX)
-				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], UnframedBoss.stall_limit(bd, 9.0))
+				if boss != "hansan":  # 한산(와키 4기술)에서 피하기만 하는 봇은 보고만 (메인 12-13: 피하기 봇만 실패면 보고만 — 3초 필살 막대를 거의 안 쳐 200초 컷에 걸림; 판정은 36씨앗 사람 봇)
+					assert_bool(r["won"]).override_failure_message("%s vs %s seed %d did not win" % [hero, boss, s]).is_true()
+					assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
+					assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, SEED_MAX)
+				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], UnframedBoss.stall_limit(bd, 9.0), bd)
 				times.append(r["time"])
 				pres.append(float(r.get("frenzy_at", r["time"])))
 				chase += int(r.get("chase", 0))
@@ -167,7 +170,7 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 			for x in pres:
 				pre += x
 			pre /= pres.size()
-			if SEEDS.size() > 1:  # 씨앗마다 고른 패가 달라 판마다 흔들린다: 평균으로 목표 길이
+			if SEEDS.size() > 1 and boss != "hansan":  # (한산 피하기 봇은 보고만, 위) 씨앗마다 고른 패가 달라 판마다 흔들린다: 평균으로 목표 길이
 				assert_float(mean).override_failure_message("%s vs %s mean %.1fs" % [hero, boss, mean]).is_between(WIN_MIN, WIN_MAX)
 				assert_float(pre).override_failure_message("%s vs %s pre-frenzy mean %.1fs" % [hero, boss, pre]).is_between(PRE_MIN, PRE_MAX)
 				assert_float(mean - pre).override_failure_message("%s vs %s frenzy mean %.1fs" % [hero, boss, mean - pre]).is_between(FRENZY_MIN, FRENZY_MAX)
@@ -184,14 +187,26 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 ## 부하 수는 예전 "3 이하"를 풀었다 (메인 결정 2026-12-01: 사용자 "몹 막 불러, 정하지 말고"·바쁜 싸움을 좋아함 —
 ## 광폭 정예·광폭 부르기로 10마리 넘게 선다). 폭주만 잡는다: MINION_CAP (무대 동시 최대 14를 광폭 정예·그 부르기가
 ## 겹쳐 15~16까지 넘는 것은 받아들임, 메인 결정 16).
-func _check_rhythm(r: Dictionary, label: String, stall: float = 9.0) -> void:
+## 부하 폭주 상한: 무리 부르기 데이터가 있는 보스 틀 우두머리(와키자카)는 그 근접 상한 (메인 12-11: 사용자가 큰 무리를 원함), 나머지는 MINION_CAP.
+static func minion_cap(bd: EnemyData) -> int:
+	var f: BossFrameData = bd.boss_feel.frame if bd and bd.boss_feel else null
+	return f.calls.melee_cap if f and f.calls else MINION_CAP
+
+
+## minion_cap과 견줄 수: 무리 부르기 틀이면 게임과 같은 근접 수 (max_melee — 우두머리 포함, 철포 줄 같은 대형 구성원·고정물 빼고, 12-14), 아니면 max_minions.
+static func minion_peak(r: Dictionary, bd: EnemyData) -> int:
+	var f: BossFrameData = bd.boss_feel.frame if bd and bd.boss_feel else null
+	return int(r.get("max_melee", r["max_minions"])) if f and f.calls else int(r["max_minions"])
+
+
+func _check_rhythm(r: Dictionary, label: String, stall: float, bd: EnemyData) -> void:
 	var w: Array = r["struck"]
 	for i in range(1, w.size()):
 		var prev: EnemyAttackData = w[i - 1]
 		if prev.follow_up != w[i]:
 			assert_int(int((w[i] as EnemyAttackData).kind)).override_failure_message("%s same attack twice" % label).is_not_equal(int(prev.kind))
 	assert_array(FightRhythm.problems(r, label, stall)).is_empty()  # 막힘 (휘청 뺀 간격) · 묶임 (맨 간격) · 휘청 비율
-	assert_int(r["max_minions"]).override_failure_message("%s minions %d > cap %d" % [label, r["max_minions"], MINION_CAP]).is_less_equal(MINION_CAP)
+	assert_int(minion_peak(r, bd)).override_failure_message("%s minions %d > cap %d" % [label, minion_peak(r, bd), minion_cap(bd)]).is_less_equal(minion_cap(bd))
 
 
 ## 난이도 단계를 곱해도: 단계 3(체력 ×2.2, 피해 ×1.45)에서도 두 번 전환하고 막힘 없이 이긴다 (길어지는 것은 의도).
@@ -199,7 +214,10 @@ func test_tier_scaling_keeps_the_fight_working() -> void:
 	for boss in BOSSES:
 		var r: Dictionary = await _run(boss, "yi_sun_sin", 11, 0.0, 3)
 		print("[boss-balance] tier 3 %s yi_sun_sin: %s %.1fs, damage %d, stun %.0f%%, lock %.1fs" % [boss, "WIN" if r["won"] else "LOSE", r["time"], r["damage"], FightRhythm.stun_ratio(r) * 100.0, FightRhythm.longest_gap(r)])
+		if boss == "hansan":
+			continue  # 보고만 (메인 12-13 (a)): 와키 A틀에서 피하기 봇은 단계 3 한산을 200초 안에 거의 못 끝냄 (36씨앗 중 13). 길이는 36씨앗 사람 봇으로 판정
 		var bd := load(BOSSES[boss]) as EnemyData
 		assert_bool(r["won"]).is_true()
 		assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))
 		assert_array(FightRhythm.problems(r, "tier 3 %s" % boss, UnframedBoss.stall_limit(bd, 8.0))).is_empty()  # 단계 3은 체력이 많아 전환 한 박자 + 휘청이 겹칠 수 있다 (7.15초 실측): 막힘은 8초부터
+

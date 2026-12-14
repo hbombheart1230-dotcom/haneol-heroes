@@ -41,6 +41,8 @@ extends Resource
 @export var contact_max: float = 0.4
 ## 평타 동작(attack·attack2·attack3) 재생 배율: 칼이 닿는 시각 = 접점 ÷ 이 값 (순신 1.25 → 0.19초가 광개토·사임당과 같은 0.15초).
 @export var swing_speed: float = 1.0
+## 칼이 닿은 뒤 남은 칸 재생 배율의 하한 (SwingFollow.fit이 다음 탭 간격에 맞춰 고르되 이보다 느리게는 안 함): 0 이하면 swing_speed 그대로 (예전).
+@export var follow_speed: float = -1.0
 ## 닿을 때 둔탁한 퍽은 HitImpactData.thud_sfx (이미 남), 거기 더 겹칠 소리 (비우면 없음). 풀릴 때 가르는 쉭 (SoundBank 종류, 비우면 없음)과 음높이.
 @export var bite_sfx: StringName = &""
 @export var release_sfx: StringName = &"slash"

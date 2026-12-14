@@ -27,6 +27,10 @@ var left: float = INF
 var waited: float = 0.0
 var _serial: int = 0
 var _started: bool = false
+## 이번 필살 한 번의 번호 (RUN을 시작할 때의 예고 번호, BossFairGate 상한 시계가 본다).
+func serial() -> int:
+	return _serial
+
 ## 따라붙는 내닫기가 바쁜지 (BossStaging.chase.busy, 없으면 비움).
 var chase_busy: Callable
 ## 사슬을 시작한 뒤 지난 시간 (RUN, max_run 상한).
@@ -112,6 +116,9 @@ func tick(delta: float) -> void:
 				_arm(a)
 		State.RUN:
 			if not _started:
+				if boss.has_meta(Brace.PUNISH):  # 체크 셈 동안 털기 (BossCheckWindows): 필살 시작이 아님
+					_serial = a.windup_serial
+					return
 				if a.windup_serial != _serial:
 					_started = true
 					run_t = 0.0
@@ -166,7 +173,7 @@ func _arm(a: EnemyAttack) -> void:
 		fb.play(&"gugak_kill", 0.0)  # 북 (파일이 있을 때만)
 		fb.add_trauma(fb.feel.poise_trauma * 0.5)
 		if fb.fx and data.label != "":
-			fb.fx.add_label(boss.global_position + Vector2(0, -boss.body_radius * boss.size_mult * 2.4), data.label, Ink.SEAL)
+			fb.fx.add_label(boss.global_position + Vector2(0, -boss.body_radius * EnemySprite.look(boss) * 2.4), data.label, Ink.SEAL)
 
 
 ## 무력화 체크 성공 (BossBreakCheck): 필살을 접고 쓰러짐 창으로.
@@ -179,10 +186,14 @@ func finish_now() -> void:
 func _finish(a: EnemyAttack) -> void:
 	a.remove_meta(LOCK)
 	if in_chain(a.data) and not a.patterns.is_empty():  # 예고가 끊긴 채(휘청·기절) 끝났으면 큰 기술이 평소 공격으로 남지 않게
-		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
+		AttackSwap.restore(a, a.pick_next(INF))
 	state = State.DOWN
-	left = data.down_time
+	var failed := data.fail_recover >= 0.0 and BossPilsalDodge.take_failed(boss)  # 마지막 칼을 못 피함: 휘청 없이 짧게 쉼
+	left = data.fail_recover if failed else data.down_time
 	boss.set_meta(DOWNS, int(boss.get_meta(DOWNS, 0)) + 1)
+	if failed:
+		a.hold(data.fail_recover)
+		return
 	BossReel.reel(boss, data.down_time)  # 단계 전환 무적·광폭 외침 중이면 휘청은 안 걸리지만 창(주변 멈춤)은 그대로
 
 
@@ -190,7 +201,7 @@ func _finish(a: EnemyAttack) -> void:
 func _abort(a: EnemyAttack, restore: bool) -> void:
 	a.remove_meta(LOCK)
 	if restore and a.data == data.attack and not a.patterns.is_empty():
-		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
+		AttackSwap.restore(a, a.pick_next(INF))
 	if clock:
 		clock.pending = true  # 시작 못 한 필살은 다시 건다
 	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)

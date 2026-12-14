@@ -3,7 +3,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/fg_soldier/fg_soldier.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/fg_call_soldier/fg_call_soldier.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/manchuria_drive.tres" id="trait_manchuria_drive"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_guard_break.tres" id="g_growth_guard_break"]
@@ -32,6 +32,7 @@ color = Color(0.75, 0.2, 0.25, 1)
 attack = SubResource("Attack_slam")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.33
+art_scale = 0.866
 sprite_offset = Vector2(0, -62.0)
 rim_color = Color(0.45, 1, 0.92, 0.9)
 rim_width = 3.0

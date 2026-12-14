@@ -12,6 +12,8 @@
   gpt    True면 기존 그림만으로는 약해 GPT 그림을 받으면 바꿀 것 (docs/upgrade_icon_prompts.md)
 """
 
+import math
+
 # 영웅별: 테두리를 빌려 올 기술 아이콘, 바탕으로 흐릴 아이콘, 영웅 카드에서 상반신 자를 범위 (y0, y1 비율)
 HEROES = {
     "yi_sun_sin": {"frame": "haeryong", "bg": "haeil", "bust": (0.04, 0.42), "bust_x": 0.5},
@@ -19,6 +21,14 @@ HEROES = {
     "sejong": {"frame": "jeongeum", "bg": "meteor", "bust": (0.03, 0.38), "bust_x": 0.52},
     "shin_saimdang": {"frame": "plum", "bg": "ink_bleed", "bust": (0.02, 0.36), "bust_x": 0.5},
 }
+
+
+def _c(deg):
+    return math.cos(math.radians(deg))
+
+
+def _sn(deg):
+    return math.sin(math.radians(deg))
 
 
 def _s(base, badge, zoom=1.0, focus=(0.5, 0.5), tone=None, over=(), gpt=False):
@@ -52,6 +62,20 @@ SPEC = {
                                              ("proj_water", 0.7, 0.75, 0.42, -50, 1.0)]),
     ("yi_sun_sin", "major_radial"): _s("icon:counter", "major", 1.2, (0.5, 0.5), "dark",
                                        over=[("proj_water", 0.42, 0.5, 0.5, a, 1.0) for a in range(0, 360, 45)]),
+    # 형 (같은 기술의 두 번째 큰 변형, 2026-12-13): 같은 기술 그림, 다른 모양을 얹는다
+    ("yi_sun_sin", "major_follow"): _s("icon:haeryong", "major", 1.25, (0.5, 0.5), "dark",
+                                       over=[("proj_water", 0.5, 0.3 + 0.2 * i, 0.68 - 0.18 * i, -40, 1.0) for i in range(3)]),
+    ("yi_sun_sin", "major_trail"): _s("icon:pado", "major", 1.25, (0.5, 0.5), "dark",
+                                      over=[("wave_strip", 1.4, 0.5, 0.42, -15, 1.0), ("wave_strip", 1.4, 0.5, 0.66, -15, 1.0)]),
+    ("yi_sun_sin", "major_lance"): _s("icon:haeil", "major", 1.2, (0.5, 0.5), "dark",
+                                      over=[("proj_water", 1.15, 0.5, 0.44, -90, 1.0)]),
+    ("yi_sun_sin", "major_ring"): _s("icon:counter", "major", 1.2, (0.5, 0.5), "dark",
+                                     over=[("brush_ring", 0.95, 0.5, 0.5, 0, 0.95)]),
+    # 간판 (칼 갈래 6장째 '검기 폭풍', 2026-12-14): 은빛으로 낮춘 반격 그림 위로 붓 초승달 칼날 여섯이 한 방향으로 휘몰아친다
+    # (Codex 그림 검토: 물결 칼날 소용돌이는 물결 갈래처럼 읽힘 → 칼 베기 획)
+    ("yi_sun_sin", "sign_storm"): _s("icon:counter", "major", 1.3, (0.5, 0.5), "dark",
+                                     over=[("brush_crescent", 0.72, 0.5 + 0.2 * _c(a), 0.5 + 0.2 * _sn(a), a + 90, 1.0)
+                                           for a in range(30, 390, 120)]),  # Codex 2차: 굵은 셋 (작은 크기에서 어지럽지 않게)
 
     # ── 광개토: 불·벼락, 주황색 ──
     ("gwanggaeto", "quake_wide"): _s("icon:quake", "range", 1.0),

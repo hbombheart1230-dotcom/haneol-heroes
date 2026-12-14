@@ -82,5 +82,38 @@
       "start": 0.5,
       "end": 1.6
     }
+  ],
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Axe Spin Attack",
+      "loop": false,
+      "times": [
+        0.0,
+        0.1,
+        0.3,
+        0.6,
+        0.93,
+        1.2,
+        1.6
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l1_attack2",
+      "src": "Heavy Hammer Swing",
+      "from": "res://assets/models/meshy/jurchen_chieftain/animated_extra1.glb",
+      "loop": false,
+      "times": [
+        0.5,
+        0.8,
+        1.05,
+        1.25,
+        1.57,
+        1.7,
+        1.87
+      ],
+      "strike_i": 4
+    }
   ]
 }

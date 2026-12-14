@@ -4,6 +4,20 @@ extends GdUnitTestSuite
 
 const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+## 고해상 render_scale (크기 기준표 12-13, 네 영웅 평균 키 기준) — 구현 식을 다시 셈하지 않고 고정 값으로.
+const HIRES := {
+	"res://data/enemies/yodong_murongxi.tres": 3.40625,
+	"res://data/enemies/four_garrisons_chief.tres": 3.25,
+	"res://data/enemies/tsushima_pirate_chief.tres": 3.28125,
+	"res://data/enemies/silla_relief_chief.tres": 2.90625,
+	"res://data/enemies/noryang_shimazu.tres": 3.1875,
+	"res://data/enemies/chochungdo2_mantis.tres": 3.5,
+	"res://data/enemies/mukpodo_squirrel.tres": 3.40625,
+	"res://data/enemies/myeongnyang_kurushima.tres": 3.5,
+}
+## 4기술로 줄인 대장의 서로 다른 3D 동작 수 (12-13 북방2: 오시와케 = 베기·돌진·외침·찌르기, 구루시마 = 칼·화포·갈고리, 필살 물때 포격은 화포와 같은 동작).
+const NEED := {"res://data/enemies/silla_relief_chief.tres": 4, "res://data/enemies/myeongnyang_kurushima.tres": 3}
+
 const BOSSES := {
 	"res://data/enemies/yodong_murongxi.tres": "murongxi",
 	"res://data/enemies/four_garrisons_chief.tres": "four_garrisons_chief",
@@ -29,7 +43,7 @@ func test_data_matches_job_with_live_clips() -> void:
 		var d := EnemySprite3D.live_data(e)
 		assert_object(d).override_failure_message(path).is_not_null()
 		assert_bool(d.model_path.begins_with("res://assets/live3d/%s/" % BOSSES[path])).is_true()
-		assert_float(d.render_scale).is_equal(2.0)
+		assert_float(d.render_scale).override_failure_message(path).is_equal(HIRES[path])  # 고해상 (12-13, 기본 지금+고해상): S20 늘림 1.25 이하로 고정 값
 		assert_float(d.turn_speed).is_equal(float(job["live3d_turn"]))
 		assert_float(d.turn_speed).is_less(20.0)  # 나: 몸 돌림에 무게 (1장 기본 20rad/s보다 느리게)
 		for a in job["anims"] + job["live_clips"]:
@@ -40,6 +54,9 @@ func test_data_matches_job_with_live_clips() -> void:
 				assert_array(c["times"]).override_failure_message("%s %s" % [path, a["key"]]).is_equal(a["times"])
 			if a.has("strike_i"):  # JSON 숫자는 float
 				assert_int(int(c["strike_i"])).override_failure_message("%s %s" % [path, a["key"]]).is_equal(int(a["strike_i"]))
+
+
+const FOUR_SKILLS := ["res://data/enemies/chochungdo2_mantis.tres", "res://data/enemies/mukpodo_squirrel.tres"]
 
 
 ## 공격마다 3D 동작이 있고, 되풀이가 아닌 동작은 칸 시각 + 맞닿는 칸이 있어 예고·회복 진행으로 놓인다.
@@ -62,7 +79,9 @@ func test_every_attack_has_its_own_frame_driven_clip() -> void:
 			assert_int(int(c["strike_i"])).is_between(1, times.size() - 1)
 			for i in range(1, times.size()):
 				assert_float(float(times[i])).is_greater_equal(float(times[i - 1]))
-		assert_int(used.size()).override_failure_message(path).is_greater_equal(5)
+		# 대장 기술 4개 (메인 12-13 결정 7): NEED에 적힌 대장(오시와케 4)은 그 수, 틀 붙은 대장과 FOUR_SKILLS는 3가지 이상, 나머지는 그대로 5
+		var need: int = NEED.get(path, 3 if (e.boss_feel.frame or path in FOUR_SKILLS) else 5)
+		assert_int(used.size()).override_failure_message(path).is_greater_equal(need)
 
 
 ## 3D만의 되풀이 동작이 멈춘 시트 동작(되풀이 아님) 위에 있어도 1배로 돈다 (독립 검토: 사마귀 덮치기가 멈춰 있던 것).
@@ -118,9 +137,9 @@ func test_run_rate_follows_velocity() -> void:
 	var e := _enemy(BOSSES.keys()[0], true)
 	var d: Live3DHeroData = EnemySprite3D.rig_of(e).data
 	assert_float(d.run_px_per_sec).is_greater(0.0)
-	e.velocity = Vector2(d.run_px_per_sec * e.size_mult, 0)
+	e.velocity = Vector2(d.run_px_per_sec * EnemySprite.look(e), 0)  # 보폭은 그려진 크기 따라
 	assert_float(EnemySprite3D.run_rate(e, d)).is_equal_approx(1.0, 0.001)
-	e.velocity = Vector2(d.run_px_per_sec * e.size_mult * 0.1, 0)
+	e.velocity = Vector2(d.run_px_per_sec * EnemySprite.look(e) * 0.1, 0)
 	assert_float(EnemySprite3D.run_rate(e, d)).is_equal_approx(0.4, 0.001)
 	var plain := Live3DHeroData.new()
 	assert_float(EnemySprite3D.run_rate(e, plain)).is_equal(e.sprite.speed_scale)
@@ -154,7 +173,7 @@ func test_warm_rig_parks_and_spawn_takes_it() -> void:
 	var warm := holder.get_child(0)
 	var t0 := Time.get_ticks_msec()
 	var steps := 0
-	while not Warm.pooled().has(d.resource_path) and Time.get_ticks_msec() - t0 < 8000:  # 모델 뒤 읽기가 끝나야 시작
+	while not Warm.pooled().has(Warm.key(d)) and Time.get_ticks_msec() - t0 < 8000:  # 모델 뒤 읽기가 끝나야 시작
 		await get_tree().process_frame
 		steps += 1
 	assert_bool(Lib.has_built(d)).is_true()
@@ -168,7 +187,7 @@ func test_warm_rig_parks_and_spawn_takes_it() -> void:
 	assert_object(EnemySprite3D.rig_of(first)).is_same(parked)
 	assert_bool(parked.parked()).is_false()
 	assert_bool(parked.can_process()).is_true()
-	assert_bool(Warm.pooled().has(d.resource_path)).is_false()
+	assert_bool(Warm.pooled().has(Warm.key(d))).is_false()
 	var second := _enemy(path, true)  # 같은 설정 둘째·다시 나옴: 새로 만든다
 	assert_object(EnemySprite3D.rig_of(second)).is_not_null()
 	assert_object(EnemySprite3D.rig_of(second)).is_not_same(parked)

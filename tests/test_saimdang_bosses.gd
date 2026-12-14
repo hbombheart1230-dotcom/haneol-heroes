@@ -23,17 +23,24 @@ func test_both_bosses_follow_the_common_rules() -> void:
 		assert_array(BossRuleCheck.problems(load(path) as EnemyData)).override_failure_message(path).is_empty()
 
 
-func test_mantis_stance_then_grab_then_claw() -> void:
+## 죽림공 기술 4개 (메인 12-13 결정 7): 간판 '대숲 낫질' = 받아치기 자세(피해 0) → 제 둘레 원 베기. 자세 중 이어 치면 낚아채기
+## 자세 중 맞으면만 받아치기 잡기 (공용 on_hit_counter, 12-13 A안). 묶인 채 맞지 않는다.
+func test_mantis_stance_then_reap_or_counter_grab() -> void:
 	var d := load(MANTIS) as EnemyData
-	var stance := _find(d, func(a: EnemyAttackData) -> bool: return a.follow_up != null and "root" in a.follow_up.draw_tags and a.damage == 0)
+	var stance := _find(d, func(a: EnemyAttackData) -> bool: return a.move_rank == EnemyAttackData.MoveRank.SIGNATURE)
 	assert_object(stance).is_not_null()
 	assert_bool(d.patterns.has(stance)).is_true()  # 보통 바탕에
-	assert_float(stance.windup).is_between(0.5, 0.8)
-	var grab := stance.follow_up
+	assert_int(stance.damage).is_equal(0)
+	assert_float(stance.windup).is_between(0.5, 0.9)
+	var reap := stance.follow_up
+	assert_int(reap.kind).is_equal(EnemyAttackData.Kind.CONE)
+	assert_float(reap.angle_degrees).is_equal(360.0)  # 원: 밖으로 피한다
+	var grab := stance.on_hit_counter  # 받아치기 자세 (HitCounter): 자세 중 맞으면만 잡기, 안 치면 아무 일 없음
+	assert_object(grab).is_not_null()
+	assert_int(d.boss_feel.frame.brace.attack.kind).is_not_equal(EnemyAttackData.Kind.THRUST)  # 욕심 벌은 공용 그대로
 	assert_int(grab.kind).is_equal(EnemyAttackData.Kind.THRUST)
-	assert_float(grab.windup).is_greater_equal(0.8)
 	assert_float(grab.root_time).is_between(0.01, 1.0)
-	assert_float(grab.follow_up.windup).is_greater(grab.root_time)  # 묶인 채 맞지 않는다
+	assert_object(grab.follow_up).is_null()  # 묶인 채 맞지 않는다
 	assert_object(_find(d, func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.SHOOT)).is_null()  # 쏘지 않는다
 
 
@@ -87,7 +94,8 @@ func test_squirrel_hides_acorns_that_go_off_late() -> void:
 	var hide := _find(d, func(a: EnemyAttackData) -> bool: return a.marks != null and a.marks.strike_delay > 0.0)
 	assert_object(hide).is_not_null()
 	assert_float(hide.marks.strike_delay).is_between(0.8, 1.5)
-	assert_bool(d.phases[0].patterns.has(hide)).is_true()  # 2국면부터
+	assert_bool(d.patterns.has(hide)).is_true()  # 간판 도토리 벼락 (메인 12-13 결정 7): 처음부터
+	assert_int(hide.move_rank).is_equal(EnemyAttackData.MoveRank.SIGNATURE)
 
 
 func test_mukpodo_lays_no_floor_patches() -> void:

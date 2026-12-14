@@ -1,0 +1,39 @@
+class_name UpgradeFormsData
+extends Resource
+## 형 고르기 · 갈래 잠금 규칙 (사용자 12-13 '추천' 1+2, docs/research/upgrade_cards_12-13.md). 데이터: data/upgrades/forms_rules.tres.
+## 시험판 '시험' 화면 스위치(TestToggles)가 forms_on·lock_on을 끈다. 출시 빌드는 스위치를 읽지 않아 이 파일 값 그대로 (켬).
+
+const PATH := "res://data/upgrades/forms_rules.tres"
+
+@export_group("형 고르기 (1)")
+## 켬: 정예를 잡으면 아직 형을 고르지 않은 기술 하나의 형 둘이 뜨고, 고르면 그 기술의 다른 형은 닫힌다.
+## 끔: 예전처럼 큰 변형 더미에서 셋을 뽑는다 (형끼리도 함께 가질 수 있음).
+@export var forms_on: bool = true
+
+@export_group("갈래 잠금 (2)")
+## 켬: 한 갈래 일반 패가 lock_at장이 되고 다른 갈래보다 많으면 그 갈래로 잠긴다 — 잠긴 갈래 패 뽑기 × lock_weight,
+## 반대 갈래의 갈래 변형은 닫힘, 잠긴 갈래 패는 보통 난이도의 기술당 패 상한(SkillGrowthData.card_gate)을 넘을 수 있다.
+@export var lock_on: bool = true
+@export var lock_at: int = 3
+@export var lock_weight: float = 2.0
+## 잠긴 갈래 패가 난이도 맨 위 단계 문턱(card_capped)에 막히지 않는다.
+@export var lock_lifts_cap: bool = true
+
+static var _cached: UpgradeFormsData
+
+
+static func get_default() -> UpgradeFormsData:
+	if _cached == null:
+		_cached = load(PATH) as UpgradeFormsData if ResourceLoader.exists(PATH) else null
+		if _cached == null:
+			_cached = UpgradeFormsData.new()
+		if OS.is_debug_build():  # 출시 빌드는 환경 변수를 읽지 않는다
+			sim_env(_cached, OS.get_environment("HH_FORMS"))
+	return _cached
+
+
+## 시뮬 짝 비교용 HH_FORMS: off = 둘 다 끔, forms = 형만, lock = 잠금만, 비면 데이터 그대로.
+static func sim_env(d: UpgradeFormsData, env: String) -> void:
+	if env == "off" or env == "forms" or env == "lock":
+		d.forms_on = env == "forms"
+		d.lock_on = env == "lock"

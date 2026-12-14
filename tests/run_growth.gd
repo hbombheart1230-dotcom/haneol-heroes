@@ -78,11 +78,11 @@ func _on_breather(_slow: bool) -> void:
 	progress.pending = maxi(progress.pending - LevelRules.used(gains), 0)
 	while major_pending > 0:
 		major_pending -= 1
-		var majors := build.hero.major_pool.roll(rng, progress.stacks, count) if build.hero.major_pool else []
+		var majors := FormPick.roll(build.hero.major_pool, rng, progress.stacks, count) if build.hero.major_pool else []  # 게임과 같게 (형)
 		if majors.is_empty():
 			major_pending = 0
 			break
-		var m: UpgradeDef = majors[0]
+		var m: UpgradeDef = majors[0]  # 형 순서는 FormPick.roll이 굴린다 (게임·자동 조작과 같게 첫 장)
 		build.apply(m)
 		progress.stacks[m.id] = int(progress.stacks.get(m.id, 0)) + 1
 		picks.append("*" + String(m.id))

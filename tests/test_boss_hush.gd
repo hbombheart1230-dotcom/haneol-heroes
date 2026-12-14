@@ -35,7 +35,9 @@ func after_test() -> void:
 func _boss_with(big: bool) -> Enemy:
 	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
 	b.set_physics_process(false)
-	for p: EnemyAttackData in b.attack.patterns:
+	var list: Array = b.attack.patterns.duplicate()
+	list.append_array(BOSS.boss_feel.draw_pool.skills)  # 와키자카 기술 4개 (12-13): 보통 넷엔 큰 수가 필살뿐 — 뽑기 돌진으로
+	for p: EnemyAttackData in list:
 		if BigHit.is_big(p) == big and p.kind != EnemyAttackData.Kind.SHOOT:
 			b.attack.data = p
 			break
@@ -67,6 +69,9 @@ func test_small_attack_does_not_hold() -> void:
 
 
 func test_held_enemy_does_not_start_but_started_one_keeps_going() -> void:
+	var sp := CommanderSpacing.data().duplicate() as CommanderSpacingData
+	sp.stagger_on = false  # 우두머리 숨죽임만 본다 (정예 둘의 차례 엇갈림은 test_commander_spacing)
+	CommanderSpacing.override = sp
 	var t := _other(ELITE)
 	t.attack.state = EnemyAttack.State.READY
 	assert_bool(t.attack.begin_windup(t.global_position, player)).is_true()  # 먼저 시작한 예고
@@ -85,6 +90,7 @@ func test_held_enemy_does_not_start_but_started_one_keeps_going() -> void:
 	assert_float(u.attack.hold_left).is_less_equal(BossHush.DATA.release_spread)
 	u.attack.tick(BossHush.DATA.release_spread + 0.05, u.global_position, player)
 	assert_int(u.attack.state).is_equal(EnemyAttack.State.WINDUP)  # 흩음이 지나면 시작
+	CommanderSpacing.override = null
 
 
 func test_radius_limits_and_off_switch() -> void:
@@ -153,7 +159,9 @@ func test_boss_defers_big_tell_while_others_tell() -> void:
 	var d := BossHushData.new()  # 안 '가'만 (pre_hush 0)
 	var b: Enemy = sp.spawn_at(UnframedBoss.of(BOSS), Vector2.ZERO)  # 공용 규칙 (보스 틀은 hold_scale로 절반, test_boss_frame_levers)
 	b.set_physics_process(false)
-	for p: EnemyAttackData in b.attack.patterns:
+	var list: Array = b.attack.patterns.duplicate()
+	list.append_array(BOSS.boss_feel.draw_pool.skills)  # 기술 4개 (12-13): 큰 돌진은 뽑기에
+	for p: EnemyAttackData in list:
 		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
 			b.attack.data = p
 			break
@@ -198,7 +206,9 @@ func test_off_screen_tell_does_not_defer() -> void:
 	cam.make_current()
 	var b: Enemy = sp.spawn_at(BOSS, player.global_position + Vector2(0, -200))
 	b.set_physics_process(false)
-	for p: EnemyAttackData in b.attack.patterns:
+	var list: Array = b.attack.patterns.duplicate()
+	list.append_array(BOSS.boss_feel.draw_pool.skills)  # 기술 4개 (12-13): 큰 돌진은 뽑기에
+	for p: EnemyAttackData in list:
 		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
 			b.attack.data = p
 			break
@@ -225,7 +235,9 @@ func test_pre_hush_waits_and_holds_others() -> void:
 	d.pre_hush = 0.5
 	var b: Enemy = sp.spawn_at(UnframedBoss.of(BOSS), Vector2.ZERO)  # 공용 규칙 (보스 틀은 hold_scale로 절반, test_boss_frame_levers)
 	b.set_physics_process(false)
-	for p: EnemyAttackData in b.attack.patterns:
+	var list: Array = b.attack.patterns.duplicate()
+	list.append_array(BOSS.boss_feel.draw_pool.skills)  # 기술 4개 (12-13): 큰 돌진은 뽑기에
+	for p: EnemyAttackData in list:
 		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
 			b.attack.data = p
 			break
@@ -268,7 +280,9 @@ func test_pre_hush_survives_hitstop() -> void:
 	d.pre_hush = 0.5
 	var b: Enemy = sp.spawn_at(UnframedBoss.of(BOSS), Vector2.ZERO)  # 공용 규칙 (보스 틀은 hold_scale로 절반, test_boss_frame_levers)
 	b.set_physics_process(false)
-	for p: EnemyAttackData in b.attack.patterns:
+	var list: Array = b.attack.patterns.duplicate()
+	list.append_array(BOSS.boss_feel.draw_pool.skills)  # 기술 4개 (12-13): 큰 돌진은 뽑기에
+	for p: EnemyAttackData in list:
 		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
 			b.attack.data = p
 			break
@@ -284,7 +298,7 @@ func test_pre_hush_survives_hitstop() -> void:
 
 ## 연속기 사슬 뒤에 큰 한 방이 있으면 첫 단계 예고부터 주변을 멈춘다 (hush_whole_chain), 끄면 첫 단계엔 안 멈춘다.
 func test_chain_with_big_hit_holds_from_first_part() -> void:
-	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	var b: Enemy = sp.spawn_at(load("res://tests/data/waki_19_2e.tres"), Vector2.ZERO)  # 19.2 묶음 (기술 4개 12-13엔 큰 한 방으로 끝나는 사슬이 뽑기에만)
 	b.set_physics_process(false)
 	var all: Array = b.attack.patterns.duplicate()
 	for ph in b.data.phases:
@@ -311,11 +325,8 @@ func test_chain_with_big_hit_holds_from_first_part() -> void:
 func test_chain_gap_hold_is_capped() -> void:
 	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
 	b.set_physics_process(false)
-	var big: EnemyAttackData = null
-	for p: EnemyAttackData in b.attack.patterns:
-		if p and BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
-			big = p
-			break
+	var big: EnemyAttackData = BOSS.boss_feel.draw_pool.skills[1]  # 큰 돌진 (기술 4개 12-13: 뽑기)
+	assert_bool(BigHit.is_big(big)).is_true()
 	b.attack.data = big
 	b.attack.state = EnemyAttack.State.READY
 	b.attack._chained = true  # 앞 단계를 치고 다음(큰 한 방)을 기다리는 중

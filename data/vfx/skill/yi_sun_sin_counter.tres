@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_5.png" id="art_ember_5_6"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_6.png" id="art_ember_6_7"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/yi_sun_sin.tres" id="ramp_yi"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/stack_counter.tres" id="yi_stack"]
 
 [resource]
 script = ExtResource("1_vfx")
@@ -51,3 +52,4 @@ ground_art = ExtResource("art_scorch_1")
 part_art = Array[Texture2D]([ExtResource("art_ember_1_2"), ExtResource("art_ember_2_3"), ExtResource("art_ember_3_4"), ExtResource("art_ember_4_5"), ExtResource("art_ember_5_6"), ExtResource("art_ember_6_7")])
 growth = true
 gold_ring = false
+stack = ExtResource("yi_stack")

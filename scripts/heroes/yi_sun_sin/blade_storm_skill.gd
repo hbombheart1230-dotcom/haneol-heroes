@@ -35,6 +35,10 @@ extends SkillDef
 @export var finish_scale: float = 2.4
 @export var finish_speed: float = 420.0
 @export var finish_life: float = 0.4
+## 마지막 파도가 피해를 주는 시간 (그 뒤 finish_life까지는 옅어지는 그림만, 사용자 12-10 '마지막 파도는 조금 더 길게' — 메인: 판정은 그대로). 0 = 끝까지.
+@export var finish_harm: float = 0.0
+## 성장 단계마다 마지막 파도가 보이는 시간 배율 (피해 시간 finish_harm은 그대로, 뒤 꼬리만 길게). 비면 1.
+@export var finish_tail_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 칼선·끝 그림 (BladeStormFx).
 @export var look: BladeStormLook
 
@@ -160,9 +164,9 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 		YiWaterPath.leave(ctx, center, center + dir * (radius + finish_reach()), radius * 0.5, path_time, path_tex)
 
 
-## 끝 해일이 가는 거리(px).
+## 끝 해일이 피해를 주며 가는 거리(px). 옅어지는 꼬리(finish_harm 뒤)는 넣지 않는다 (물길 피해도 같은 길이).
 func finish_reach() -> float:
-	return finish_speed * finish_life
+	return finish_speed * (minf(finish_life, finish_harm) if finish_harm > 0.0 else finish_life)
 
 
 ## 끝 해일 하나: dmg 0이면 그림만 (부딪힘 없음, 총 피해는 칼에 다 들어 있다).
@@ -173,7 +177,8 @@ func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) ->
 	ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 		pr.direction = dir
 		pr.speed = finish_speed
-		pr.lifetime = finish_life
+		pr.lifetime = finish_life * (GrowthStep.k(finish_tail_by_stage, vfx_level) if finish_harm > 0.0 else 1.0)  # 꼬리는 판정 끈 뒤만
+		pr.harm_time = finish_harm
 		pr.pierce = true
 		pr.damage = dmg
 		pr.knockback = 0.0

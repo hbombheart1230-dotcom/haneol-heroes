@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/archer.tres" id="6_gunner"]
 [ext_resource type="Resource" path="res://data/enemies/feel/manchuria_mid_group_feel.tres" id="feel"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
@@ -44,6 +45,7 @@ seal_label = "늪을 불러라!"
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_north")
 id = &"gu_khitan_shaman"
 display_name = "객귀 거란 무당 · 아쇼"
 max_hp = 400
@@ -61,6 +63,7 @@ stun_scale = 0.5
 aura = SubResource("Aura")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.3008
+art_scale = 0.754
 shot_scale = 1.3
 sprite_tint = Color(1, 1, 1, 1)
 sprite_offset = Vector2(0, -101.46)

@@ -242,7 +242,7 @@ func test_major_pool_targets_and_changes_behaviour_flags() -> void:
 	var b: RunBuild = parts[1]
 	var p: Player = parts[0]
 	assert_object(HERO.major_pool).is_same(MAJOR)
-	assert_int(MAJOR.upgrades.size()).is_equal(4)
+	assert_int(MAJOR.upgrades.size()).is_equal(8)
 	for u in MAJOR.upgrades:
 		assert_int(u.max_stacks).is_equal(1)
 		assert_bool(b.apply(u)).is_true()

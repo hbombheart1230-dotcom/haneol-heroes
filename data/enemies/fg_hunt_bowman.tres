@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="g_lead_shot"]
 [ext_resource type="Resource" path="res://data/enemies/traits/bow_fan.tres" id="g_bow_fan"]
 [ext_resource type="Resource" path="res://data/enemies/traits/hard_kite.tres" id="g_hard_kite"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
@@ -28,6 +29,7 @@ projectile_radius = 14.0
 hit_slow = 0.45
 hit_slow_time = 0.9
 chain_restart = true
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="Shot_2"]
 script = ExtResource("2_attack")
@@ -45,6 +47,7 @@ follow_gap = 0.2
 projectile_speed = 760.0
 projectile_range = 650.0
 projectile_radius = 14.0
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="Shot_1"]
 script = ExtResource("2_attack")
@@ -63,10 +66,12 @@ projectile_speed = 760.0
 projectile_range = 650.0
 projectile_radius = 14.0
 kite_while_aiming = 0.5
+move_tag = &"원1"
 
 [resource]
 script = ExtResource("1_enemy")
-traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot"), ExtResource("g_bow_fan"), ExtResource("g_hard_kite")])
+attack_fx = ExtResource("fx_north")
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot"), ExtResource("g_hard_kite")])
 id = &"fg_hunt_bowman"
 display_name = "여진 사냥 명궁 · 시랑개"
 max_hp = 450

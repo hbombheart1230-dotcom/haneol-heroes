@@ -13,6 +13,9 @@ var _in_burst := 0
 var _since := INF
 var _formed := false  # 지금 도는 일이 대형을 세웠다
 var _rest_formation := false  # 지금 쉬는 까닭이 앞 대형
+var _rest_extra := 0.0  # 지금 도는 일이 끝난 뒤 더 쉴 초 (rest_after)
+## 참이면 지금은 줄을 세우지 않는다 (보스 틀 큰 수·필살 동안, BossFairGate.crowd_held). 비면 없음. 버리지 않고 기다린다.
+var hold: Callable
 
 
 func _init(p_data: CallQueueData = null) -> void:
@@ -23,6 +26,7 @@ func _init(p_data: CallQueueData = null) -> void:
 static func of(sp: EnemySpawner) -> CallQueue:
 	if sp.call_queue == null:
 		sp.call_queue = CallQueue.new()
+		sp.call_queue.hold = BossFairGate.crowd_held.bind(sp)
 	return sp.call_queue
 
 
@@ -43,6 +47,16 @@ func resting_for_formation() -> bool:
 	return _rest_formation and _cool > 0.0
 
 
+## 지금 도는 일이 끝나면 줄을 적어도 seconds초 쉰다 (보스 틀 무리 물결 사이, BossFrameCalls).
+func rest_after(seconds: float) -> void:
+	_rest_extra = maxf(_rest_extra, seconds)
+
+
+## 앞 묶음이 끝난 뒤 지난 초 (없었으면 INF).
+func since() -> float:
+	return _since
+
+
 func pending() -> int:
 	return _jobs.size()
 
@@ -58,6 +72,7 @@ func _flush() -> void:
 	while not _jobs.is_empty() and _can_run():
 		var job: Callable = _jobs[0]
 		_formed = false  # 줄 밖에서 알린 것은 버린다
+		_rest_extra = 0.0
 		if job.is_valid() and not bool(job.call()):
 			return
 		_jobs.pop_front()
@@ -69,7 +84,7 @@ func clear() -> void:
 
 
 func _can_run() -> bool:
-	return _cool <= 0.0
+	return _cool <= 0.0 and not (hold.is_valid() and bool(hold.call()))
 
 
 ## 한 묶음이 끝났다 (섰거나 버림): 이 순간 몫을 하나 쓴다.
@@ -82,3 +97,7 @@ func _count() -> void:
 	if _formed or _in_burst >= maxi(data.burst_max, 1):
 		_cool = data.burst_gap
 		_in_burst = 0
+	if _rest_extra > 0.0:
+		_cool = maxf(_cool, _rest_extra)
+		_in_burst = 0
+		_rest_extra = 0.0

@@ -1,0 +1,228 @@
+[gd_resource type="Resource" script_class="EnemyFxSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waegun_fx.png" id="3_atlas"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki_bright/slash.png" id="t_slash"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki_bright/hook_band.png" id="t_hook"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki_bright/hook_snap.png" id="t_snap"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki_bright/flag_burst.png" id="t_flag"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/flag_ground.png" id="t_ground"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki_bright/gale_ring.png" id="t_ring"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki_bright/gale_crescent.png" id="t_cut"]
+
+[sub_resource type="AtlasTexture" id="A_band"]
+atlas = ExtResource("3_atlas")
+region = Rect2(512, 512, 512, 128)
+
+[sub_resource type="Resource" id="V_aura"]
+script = ExtResource("2_vfx")
+count = 0
+decal = ExtResource("t_ring")
+decal_size = 230.0
+decal_grow = 0.85
+decal_time = 0.18
+decal_fade_in = 0.04
+decal_spin = -2.2
+art_fill = 0.9
+gold_ring = false
+
+[sub_resource type="Resource" id="V_slash"]
+script = ExtResource("2_vfx")
+count = 4
+aim = 0
+speed = Vector2(180, 460)
+damping = 5.0
+spawn_radius = 40.0
+life = Vector2(0.3, 0.55)
+size = Vector2(10, 22)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.2
+color = Color(0.7, 0.6, 1, 1)
+color_end = Color(0.09, 0.09, 0.11, 0)
+decal = ExtResource("t_slash")
+decal_size = 420.0
+decal_grow = 1.12
+decal_time = 0.62
+decal_fade_in = 0.03
+decal_align = true
+decal_layers = 1
+glow = 0.625
+glow_color = Color(0.7, 0.6, 1, 1)
+glow_size = 0.8
+piece_count = 4
+piece_sweep = 0.12
+piece_pop = 0.25
+piece_scatter = 50.0
+flicker = 0.6
+twist = 0.4
+art_fill = 0.62
+ground_time = 1.2
+ground_size = 300.0
+ground_color = Color(1, 1, 1, 0.55)
+ground_art = ExtResource("t_ground")
+gold_ring = false
+
+[sub_resource type="Resource" id="V_band"]
+script = ExtResource("2_vfx")
+count = 0
+strip = SubResource("A_band")
+strip_width = 110.0
+strip_time = 0.48
+strip_reveal = 0.1
+gold_ring = false
+
+[sub_resource type="Resource" id="V_hook"]
+script = ExtResource("2_vfx")
+count = 0
+strip = ExtResource("t_hook")
+strip_width = 150.0
+strip_time = 0.7
+strip_reveal = 0.12
+glow = 1.0
+glow_color = Color(0.7, 0.6, 1, 1)
+gold_ring = false
+
+[sub_resource type="Resource" id="V_snap"]
+script = ExtResource("2_vfx")
+count = 8
+aim = 0
+speed = Vector2(180, 460)
+damping = 5.0
+spawn_radius = 40.0
+life = Vector2(0.3, 0.55)
+size = Vector2(10, 22)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.2
+color = Color(0.7, 0.6, 1, 1)
+color_end = Color(0.09, 0.09, 0.11, 0)
+decal = ExtResource("t_snap")
+decal_size = 380.0
+decal_grow = 1.15
+decal_time = 0.55
+decal_fade_in = 0.04
+decal_layers = 2
+glow = 1.0
+glow_color = Color(0.7, 0.6, 1, 1)
+piece_count = 8
+flicker = 0.6
+twist = 0.6
+art_fill = 0.88
+ground_time = 1.2
+ground_size = 220.0
+ground_color = Color(1, 1, 1, 0.55)
+ground_art = ExtResource("t_ground")
+gold_ring = false
+
+[sub_resource type="Resource" id="V_flag"]
+script = ExtResource("2_vfx")
+count = 4
+aim = 0
+speed = Vector2(180, 460)
+damping = 5.0
+spawn_radius = 40.0
+life = Vector2(0.3, 0.55)
+size = Vector2(10, 22)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.2
+color = Color(0.7, 0.6, 1, 1)
+color_end = Color(0.09, 0.09, 0.11, 0)
+decal = ExtResource("t_flag")
+decal_size = 420.0
+decal_grow = 1.15
+decal_time = 0.85
+decal_fade_in = 0.04
+decal_layers = 2
+glow = 0.625
+glow_color = Color(0.7, 0.6, 1, 1)
+glow_size = 0.85
+piece_count = 6
+piece_pop = 0.3
+piece_scatter = 60.0
+flicker = 0.7
+twist = 0.5
+art_fill = 0.9
+ground_time = 2.0
+ground_size = 380.0
+ground_color = Color(1, 1, 1, 0.7)
+ground_art = ExtResource("t_ground")
+gold_ring = false
+
+[sub_resource type="Resource" id="V_gale_ring"]
+script = ExtResource("2_vfx")
+count = 4
+aim = 0
+speed = Vector2(180, 460)
+damping = 5.0
+spawn_radius = 40.0
+life = Vector2(0.3, 0.55)
+size = Vector2(10, 22)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.2
+color = Color(0.7, 0.6, 1, 1)
+color_end = Color(0.09, 0.09, 0.11, 0)
+decal = ExtResource("t_ring")
+decal_size = 560.0
+decal_grow = 1.12
+decal_time = 0.9
+decal_fade_in = 0.04
+decal_spin = -3.0
+decal_layers = 2
+glow = 0.6
+glow_color = Color(0.7, 0.6, 1, 1)
+glow_size = 0.9
+piece_count = 6
+piece_pop = 0.3
+piece_scatter = 70.0
+flicker = 0.8
+twist = 1.0
+art_fill = 0.95
+ground_time = 1.6
+ground_size = 480.0
+ground_color = Color(1, 1, 1, 0.6)
+ground_art = ExtResource("t_ground")
+gold_ring = false
+
+[sub_resource type="Resource" id="V_gale_cut"]
+script = ExtResource("2_vfx")
+count = 4
+aim = 0
+speed = Vector2(180, 460)
+damping = 5.0
+spawn_radius = 40.0
+life = Vector2(0.3, 0.55)
+size = Vector2(10, 22)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.2
+color = Color(0.7, 0.6, 1, 1)
+color_end = Color(0.09, 0.09, 0.11, 0)
+decal = ExtResource("t_cut")
+decal_size = 900.0
+decal_grow = 1.1
+decal_time = 0.8
+decal_fade_in = 0.03
+decal_align = true
+decal_layers = 2
+glow = 0.75
+glow_color = Color(0.7, 0.6, 1, 1)
+glow_size = 0.8
+piece_count = 6
+piece_sweep = 0.12
+flicker = 0.7
+twist = 0.3
+art_fill = 0.55
+gold_ring = false
+
+[resource]
+script = ExtResource("1_set")
+hit_boost = 1.3
+art_under_bodies = true
+strip_width_k = 1.8
+windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
+strike = Array[ExtResource("2_vfx")]([SubResource("V_flag"), null, SubResource("V_gale_ring"), SubResource("V_slash"), SubResource("V_band"), SubResource("V_hook"), SubResource("V_band")])
+impact = Array[ExtResource("2_vfx")]([null, null, SubResource("V_gale_cut"), null, SubResource("V_snap"), SubResource("V_snap"), SubResource("V_snap")])

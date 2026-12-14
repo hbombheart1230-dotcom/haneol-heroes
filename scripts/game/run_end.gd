@@ -10,7 +10,7 @@ extends RefCounted
 static func record(main: Node, won: bool) -> void:
 	var st: StageTheme = main.run_config.stage if main.run_config else null
 	var hero: HeroData = main.player.hero if main.player else null
-	if st == null or hero == null:
+	if st == null or hero == null or BossRush.on():  # 대장 바로 판 (시험판)은 기록·이김·연패에 넣지 않는다
 		return
 	var level: int = main.progress.level if main.progress else 0
 	var difficulty: int = maxi(int(main.run_config.difficulty_level), 0) if main.run_config else 0

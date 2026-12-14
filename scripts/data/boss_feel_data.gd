@@ -22,11 +22,15 @@ extends Resource
 @export var draw_pool: BossDrawPool
 ## 무리(같은 물결 중간 우두머리 여럿) 가운데 동시에 예고하는 수 최대. 0 = 제한 없음.
 @export var group_windup_cap: int = 0
+## 무리 안 큰 수(EnemyAttackData.group_big 또는 뽑기 기술)는 한 번에 하나 (K3, 12-13). 끄면 예전대로.
+@export var group_big_one: bool = true
 
 ## 큰 박자 (BossBigBeat): every초마다 큰 기술 하나 + 주변 예고 멈춤 + 쓰러짐 창. 비면 없음. 모든 난이도.
 @export var big_beat: BigBeatData
 ## 보스 틀 (BossFrame): 평소 갑옷·필살(체력 줄)·무력화 체크·막는 상태·광폭 한 번. 비면 지금 규칙 그대로.
 @export var frame: BossFrameData
+## 맞서는 장수 (BossDuelData, 와키자카): 영웅만 한 몸·짙은 발밑 고리·연타 뒤 뒤로 빠지기. 비면 거대 우두머리 그대로.
+@export var duel: BossDuelData
 ## 고정 거대형 (FixedGiant): 조류·물때·뱃전 낮아짐. 비면 없음.
 @export var fixed_giant: FixedGiantData
 ## 체력 막대를 이만큼 줄로 나눠 보인다 (BossHpLines: 먹 눈금 + 남은 줄 ×N, 사용자 12-08 레이드). 1 이하면 끔.
@@ -119,3 +123,7 @@ extends Resource
 @export_group("빠질 길 막기 (모든 난이도)")
 ## 줄 공격(돌진·찌르기)에 따로 표시가 없으면 이 표시(보통 FLANKS 띠 둘)를 함께 깐다 (BossMark.marks_for). 비면 없음.
 @export var lane_flanks: BossMarkData
+
+@export_group("제어 한도")
+## 당기기 거리 한도 (제어 규칙, test_boss_normal_skills). 기본 260px, 와키자카만 440 (메인 12-11: 사용자 승인 당기기 ×2).
+@export var pull_limit: float = 260.0

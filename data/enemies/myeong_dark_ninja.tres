@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/myeong_dark_ninja/myeong_dark_ninja.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/weight/light.tres" id="hit_weight"]
-[ext_resource type="Resource" path="res://data/vfx/ninja_smoke.tres" id="4_smoke"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/hansan_scatter.tres" id="trait_hansan_scatter"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_guard_break.tres" id="g_growth_guard_break"]
@@ -40,10 +39,10 @@ leap_shadow_color = Color(0.08, 0.07, 0.1, 0.6)
 leap_behind_px = 95.0
 windup_sfx = &"e_swing"
 strike_sfx = &"e_swing"
-smoke_vfx = ExtResource("4_smoke")
 
 [resource]
 script = ExtResource("1_enemy")
+meet_tip = &"meet_myeong_dark_ninja"
 death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"myeong_dark_ninja"
@@ -60,6 +59,7 @@ color = Color(0.75, 0.2, 0.25, 1)
 attack = SubResource("Attack_step")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.33
+art_scale = 0.931
 sprite_offset = Vector2(0, -62)
 rim_color = Color(1, 0.72, 0.3, 0.9)
 rim_width = 3.0

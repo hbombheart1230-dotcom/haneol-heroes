@@ -92,7 +92,7 @@ func _setup_attack() -> void:
 	if a == null:
 		return
 	a.pick_by_range = feel.pick_by_range
-	if feel.onscreen_margin >= 0.0 or feel.group_windup_cap > 0 or chase:
+	if feel.onscreen_margin >= 0.0 or feel.group_windup_cap > 0 or _big_one() or chase:
 		a.start_check = can_start
 	if a.pick_by_range and not a.patterns.is_empty():
 		a.set_patterns(a.patterns)
@@ -115,7 +115,21 @@ func can_start(pos: Vector2) -> bool:
 				busy += 1
 		if busy >= feel.group_windup_cap:
 			return false
+	if _big_one() and is_group_big(boss.attack.data):
+		for o: Enemy in group():
+			if o.attack and o.attack.state == EnemyAttack.State.WINDUP and is_group_big(o.attack.data):
+				return false  # 무리 큰 수는 한 번에 하나 (K3). data = 고른 다음 공격 (회복 끝에 고름), 예고는 begin에서 곧장 WINDUP이라 같은 틱 뒤 중장도 봄
 	return true
+
+
+## 무리 큰 수 하나 규칙을 쓰나: 중장(대장 아님)만 — 대장 싸움은 그대로.
+func _big_one() -> bool:
+	return feel.group_big_one and boss.data and not boss.data.is_boss
+
+
+## 무리 큰 수: 데이터 표시(group_big) 또는 뽑기 기술 (K3).
+static func is_group_big(d: EnemyAttackData) -> bool:
+	return d != null and (d.group_big or d.draw_name != "")
 
 
 ## 보스가 화면 안(가장자리에서 onscreen_margin 안쪽)인지. 카메라가 없으면(테스트) 늘 true.
@@ -146,7 +160,7 @@ func on_phase(ph: BossPhaseData) -> void:
 
 ## 부하 부르기: 보스 뒤(영웅 반대편) 부채꼴에, 이미 있는 부하·예고와 합쳐 max_minions까지.
 func summon(list: Array) -> void:
-	if not is_instance_valid(boss) or boss.health.is_dead() or BossFrame.of(boss):  # 보스 틀: 부르기는 광폭 때만
+	if not is_instance_valid(boss) or boss.health.is_dead():  # 보스 틀도 단계 부르기 (12-11, 60d6b7fa 되돌림)
 		return
 	var room := feel.max_minions - minion_count()
 	var n := mini(list.size(), maxi(room, 0))
@@ -221,6 +235,7 @@ func play_finale(done: Callable, final: bool = true) -> void:
 			spawner._warnings = maxi(spawner._warnings - 1, 0)
 			c.queue_free()
 		elif c is Enemy and c != boss and not (c as Enemy).health.is_dead() and (final or not ((c as Enemy).data and (c as Enemy).data.is_boss)):
+			c.set_meta(BossFlag.NO_CREDIT, true)  # 정리로 쓰러진 군기는 꺾기 몫 없음
 			(c as Enemy).health.kill()  # 중간 우두머리 연출은 무대 우두머리를 쓰러뜨리지 않는다
 		elif c is EnemyArrow:
 			c.queue_free()
@@ -236,7 +251,7 @@ func play_finale(done: Callable, final: bool = true) -> void:
 
 ## 주기 소환 (BossFeelData.summon_every): 우두머리가 새 공격을 시작할 수 있을 때 외침 한 박자 → 부하.
 func _tick_rhythm(delta: float) -> void:
-	if _summon_left == INF or not is_instance_valid(boss) or boss.health.is_dead() or BossFrame.of(boss):  # 보스 틀: 부르기는 광폭 때만
+	if _summon_left == INF or not is_instance_valid(boss) or boss.health.is_dead():  # 보스 틀도 주기 부르기 (12-11, 60d6b7fa 되돌림)
 		return
 	_summon_left -= delta
 	if _summon_left > 0.0 or (boss.attack and boss.attack.state != EnemyAttack.State.READY) or (chase and chase.busy()) or BossBigBeat.active(boss):

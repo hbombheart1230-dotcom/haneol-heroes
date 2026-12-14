@@ -26,11 +26,18 @@ extends SkillDef
 @export var whirl_damage: int = 7
 @export var whirl_interval: float = 0.3
 @export var whirl_pull: float = 90.0
+## 소용돌이가 생기는 순간 그림 (겹만 있는 SkillVfxData도 됨, 순신 효과 겹). 비면 없음.
+@export var whirl_vfx: SkillVfxData
+## 부채 파도(용·물마루)가 나가는 순간 겹 (겹만 있는 SkillVfxData, 순신 효과 겹). 비면 없음.
+@export var fan_layers: SkillVfxData
 @export_group("갈래 변형 · 마무리 순간이동 벰 (칼 갈래, 카드 개편 4a)")
 ## 0보다 크면 4타 마무리(해룡참) 뒤 counter_follow_delay초에 반격의 순간이동 벰이 이어진다 (피해 = 반격 피해 × 이 비율).
 ## 이름에 ratio = TapCombo.scaled_def가 다시 키우지 않는다. 반격이 부채 벰(cone_deg)이 아니면 없음.
 @export var counter_follow_ratio: float = 0.0
 @export var counter_follow_delay: float = 0.2
+@export_group("갈래 간판 · 검기 폭풍 (칼 갈래 6장, 사용자 12-13 '추천' 2)")
+## 0보다 크면 해룡참마다 반격의 사방 검기(CounterSlashSkill.blades)를 이 수만큼 쏜다 (검기 피해·그림은 반격 데이터).
+@export var finish_blades: int = 0
 ## 이어 베기 사이 최소 간격 (물리 틱): 노도 메아리 같은 다시 쓰기가 한 번 더 내지 않게.
 const FOLLOW_GAP_FRAMES := 45
 
@@ -38,6 +45,7 @@ const FOLLOW_GAP_FRAMES := 45
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	counter_follow(ctx)
+	storm_blades(ctx)
 	if fan:
 		return _cast_fan(ctx, center)
 	var targets := ctx.enemies_in_radius(center, radius)  # 대상은 누르는 순간 정해진다
@@ -54,11 +62,28 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		z.pull = whirl_pull
 		z.color = fx_color
 		ctx.add_to_world(z, center)
+		Feedback.vfx_burst(whirl_vfx, center, Vector2.ZERO, vfx_level, z.radius)
 	for b in range(1, beats):
 		_again(ctx, center, beat_interval * b)
 	return ctx.sweep(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)  # 휘감는 순서대로 한 마리씩 날아간다
 		return ctx.hit(en, damage))
+
+
+## 칼 갈래 간판: 반격의 사방 검기를 finish_blades개 (반격이 다른 기술이면 없음). 반환: 쏜 수 (시험).
+func storm_blades(ctx: SkillContext) -> int:
+	if finish_blades <= 0 or ctx == null or ctx.player == null or ctx.player.hero == null or ctx.player.hero.kit == null:
+		return 0
+	var now := Engine.get_physics_frames()  # 한 마무리에 한 번 (노도 메아리가 해룡참을 다시 써도 두 번 안 나감, 검토 12-13)
+	if ctx.player.has_meta(&"yi_storm_frame") and now - int(ctx.player.get_meta(&"yi_storm_frame")) < FOLLOW_GAP_FRAMES:
+		return 0
+	ctx.player.set_meta(&"yi_storm_frame", now)
+	var caster := ctx.player.get_node_or_null("SkillCaster") as SkillCaster if ctx.player.is_inside_tree() else null
+	var c := caster.def_of(SkillCaster.Slot.COUNTER) as CounterSlashSkill if caster else ctx.player.hero.kit.counter as CounterSlashSkill
+	if c == null:
+		return 0
+	c = SkillGrowthData.get_default().scaled_def(c) as CounterSlashSkill  # 반격 성장(경지·패)도 따른다 (이어 베기와 같게)
+	return c.blades(ctx, finish_blades) if c else 0
 
 
 ## 칼 갈래 변형: delay초 뒤 반격의 순간이동 벰 (반격 기술 데이터 그대로, 피해만 비율). 반환: 예약했는지 (시험).
@@ -118,11 +143,17 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		BodyMotion.lunge(ctx.player, self, dir)
 	var targets := fan_targets(ctx, center, dir)
 	if dragon:
-		InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg)
-	else:
+		InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg, vfx_level)
+		for i in GrowthStep.n(dragon.extra_by_stage, vfx_level, 0):  # 높은 단계: 번갈아 반대로 휘감는 용이 더 붙는다 (12-10)
+			var twin := InkDragonFx.spawn(ctx, dragon, center, dir, (reach + ring_edge_px) * (0.9 - 0.1 * (i / 2)), fan.deg, vfx_level)
+			if twin:
+				twin.side = -twin.side if i % 2 == 0 else twin.side
+				twin.size_k *= pow(dragon.twin_size, 1 + i / 2)
+	if dragon == null or GrowthStep.on(dragon.crests_from_stage, vfx_level):  # 단계가 오르면 용 뒤로 물마루 (12-10)
 		FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level)
-	if fan.burst_vfx and (dragon == null or dragon.keep_burst):
+	if fan.burst_vfx and (dragon == null or dragon.keep_burst or GrowthStep.on(dragon.burst_from_stage, vfx_level)):
 		Feedback.vfx_burst(fan.burst_vfx, center + dir * reach * 0.55, dir, vfx_level, reach * 0.45)
+	Feedback.vfx_burst(fan_layers, center + dir * reach * 0.85, dir, vfx_level, reach * 0.35)  # 부채 끝 쪽 (영웅 몸을 덮지 않게)
 	if element != &"":
 		ElementEvents.emit(element, center + dir * reach * 0.5, reach * 0.5)  # 무대 장치 반응 (들불 끄기)
 	Feedback.impact_haptic()
@@ -136,6 +167,7 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		z.pull = whirl_pull
 		z.color = fx_color
 		ctx.add_to_world(z, center + dir * reach * 0.5)
+		Feedback.vfx_burst(whirl_vfx, center + dir * reach * 0.5, dir, vfx_level, z.radius)
 	for b in range(1, beats):
 		_fan_again(ctx, center, dir, beat_interval * b)
 	var delays := PackedFloat32Array()
@@ -179,7 +211,7 @@ func _fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) 
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
 		if dragon:
-			InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg)
+			InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level)
 		else:
 			FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level)
 		for en in BeatHits.alive(fan_targets(ctx, center, dir)):

@@ -9,15 +9,21 @@ const FLASH_BASE := 2.0
 const TEX_RATIO := &"tex_ratio"
 
 
-## 쉬는 자리 스프라이트 배율: 데이터 배율 × 크기 배율 ÷ 텍스처 배율.
+## 그림 크기 배율 = 몸 크기 배율 × 그림만의 배율 (크기 기준표, Enemy.art_mult). 그림을 따라가는 것(그림자·고리·체력띠·이름·효과)은 이것을,
+## 판정(몸·닿는 거리·밀침)은 size_mult를 쓴다.
+static func look(e: Enemy) -> float:
+	return e.size_mult * e.art_mult
+
+
+## 쉬는 자리 스프라이트 배율: 데이터 배율 × 그림 크기 배율 ÷ 텍스처 배율.
 static func base_scale(e: Enemy) -> float:
-	return e.data.sprite_scale * e.size_mult / float(e.get_meta(TEX_RATIO, 1.0))
+	return e.data.sprite_scale * look(e) / float(e.get_meta(TEX_RATIO, 1.0))
 
 
 static func setup(e: Enemy) -> AnimatedSprite2D:
 	var s := AnimatedSprite2D.new()
 	s.sprite_frames = e.data.sprite_sheet.shared_sprite_frames()
-	s.scale = Vector2.ONE * e.data.sprite_scale * e.size_mult
+	s.scale = Vector2.ONE * e.data.sprite_scale * look(e)
 	s.position = e.data.sprite_offset
 	s.modulate = e.data.sprite_tint
 	s.material = EnemyLook.material_for(e.data, e.affix)  # 군대별 테두리·밝기 (잘 보이게)
@@ -81,26 +87,37 @@ static func update(e: Enemy, busy: bool) -> void:
 		anim = String(a.data.anim)
 	elif busy and sheet.has_anim("attack"):
 		anim = "attack"
-	elif e.velocity.length() > 10.0:
+	elif e.velocity.length() > EnemyMotionData.get_default().idle_below:
 		anim = "run"
 	var face := Vector2.DOWN
 	if busy and a:
 		face = a.aim_dir
 	elif e.has_meta(ShieldBlock.FACE) and ShieldGrunt.active(e):
 		face = e.get_meta(ShieldBlock.FACE)  # 방패병: 그림도 막는 앞면 쪽 (천천히 도는 것이 보여야 돌아가 칠 수 있다)
+	elif GallopRun.active(e):
+		face = GallopRun.face(e)  # 기마: 달리는 쪽을 본다 (영웅을 보며 옆걸음하던 회전목마)
 	elif e.target and is_instance_valid(e.target):
 		face = e.target.global_position - e.global_position
-	var dir := sheet.dir_index(face)
+	face = EnemyMotion.face(e, face, busy)  # 몸 돌림 무게 (8방향 바로 휙 대신, 그림만)
+	var dir := EnemyMotion.dir_of(e, face)
+	var same_anim := anim == e.sprite_anim
 	if anim != e.sprite_anim or dir != e.sprite_dir:  # 이름은 동작·방향이 바뀔 때만 새로 만든다 (걸음마다 글자 만들기, 2026-12-03)
 		e.sprite_anim = anim
 		e.sprite_dir = dir
 		e.sprite_name = StringName("%s_%d" % [anim, dir])
 	if e.sprite.animation != e.sprite_name:
+		var f := e.sprite.frame
+		var fp := e.sprite.frame_progress
 		e.sprite.play(e.sprite_name)
+		if same_anim and sheet.is_loop(anim):
+			e.sprite.set_frame_and_progress(f, fp)  # 방향만 바뀜: 걸음 박자를 이어 간다 (처음 칸으로 튀지 않게)
+		elif not same_anim:
+			EnemyMotion.start_frame(e, anim)  # 무리 박자 흩기
 	e.sprite.speed_scale = 1.0
-	# 걸음 속도를 실제 이동에 맞춘다 (느려지거나 대형으로 천천히 갈 때 발이 미끄러지지 않게). 돌진 공격의 "run"·우두머리는 그대로
-	if anim == "run" and not busy and not e.data.is_boss:
-		e.sprite.speed_scale = walk_rate(e.velocity.length(), e.data.move_speed)
+	# 걸음 속도를 실제 이동에 맞춘다 (느려지거나 대형으로 천천히 갈 때 발이 미끄러지지 않게 + 적마다 구운 걸음 폭 고침, EnemyMotion)
+	if anim == "run" and not busy:  # 돌진 공격의 run은 몸을 트윈이 옮겨 빠르기가 0으로 읽힌다 → 제 빠르기 (독립 검토 12-13)
+		e.sprite.speed_scale = EnemyMotion.run_rate(e, e.velocity.length())
+	EnemyGait.tick(e, EnemyGait.elapsed(e), anim == "run" and not busy and not down)  # 출발 숙임·멈춤 젖힘·디딤 (영웅과 같은 셈)
 	if anim == "fly":  # 날아간 만큼 칸을 고른다
 		var nf := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0
@@ -139,15 +156,15 @@ static func pose_anim(e: Enemy) -> String:
 
 ## 공격 동작의 맞닿는 프레임에서 무기 끝 (월드 좌표). 기록이 없으면 몸 가운데 + 겨눈 방향 × 몸 반경.
 static func weapon_tip(e: Enemy, anim: String, dir: Vector2) -> Vector2:
-	var fallback := dir.normalized() * e.body_radius * e.size_mult
+	var fallback := dir.normalized() * e.body_radius * e.size_mult  # 기록 없을 때는 몸 판정 가장자리 (판정 쪽이라 size_mult 그대로, 크기 기준표 12-13)
 	if e.sprite == null or e.data == null or e.data.sprite_sheet == null:
 		return e.global_position + fallback
 	var sheet := e.data.sprite_sheet
 	var px := sheet.tip(anim, sheet.dir_index(dir), sheet.strike_frame(anim))
 	# 그림 자세(떨림·눌림·젖힘)는 빼고 쉬는 자리에서 (판정은 그대로, pose 머리말): 예고 끝 떨림은 실제 시계라
 	# 같은 씨앗 시뮬에서도 탄이 나가는 자리가 달라졌다.
-	var rest := Vector2.ONE * e.data.sprite_scale * e.size_mult
-	return e.global_position + AttackTiming.tip_offset(px, e.data.sprite_offset * e.size_mult, rest, fallback)
+	var rest := Vector2.ONE * e.data.sprite_scale * look(e)
+	return e.global_position + AttackTiming.tip_offset(px, e.data.sprite_offset * look(e), rest, fallback)
 
 
 ## 맞는 동작을 첫 프레임부터 (개별 멈춤 동안은 이 프레임에 멈춘 채 떤다).
@@ -181,7 +198,12 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var bm := BossMotion.pose(e)  # 우두머리급 예고 웅크림·침 내딛기 (그림만)
 	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2)
 	var size := Vector2.ONE * base_scale(e) * sq
-	var turn: float = (r.tilt() if r else 0.0) + float(bm[2])
+	var gp := GallopRun.pose(e)  # 기마: 뜸 (다리 박자) · 도는 쪽 기울기
+	var rp := EnemyMotion.recover_pose(e)  # 밀린 뒤 다시 서기
+	var gt := EnemyGait.pose(e)  # 달리기 몸무게 — 밀림(gt[2])은 영웅 키 기준 세계 px라 그려진 크기(look)만 곱한다 (TEX_RATIO는 배율만 바꾸고 자리는 세계 px, 3D 대장도 같음)
+	sq *= (rp[0] as Vector2) * (gt[0] as Vector2)
+	size *= (rp[0] as Vector2) * (gt[0] as Vector2)
+	var turn: float = (r.tilt() if r else 0.0) + float(bm[2]) + gp.y + float(rp[1]) + float(gt[1])
 	if r and e.launch and e.launch.active() and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
 		turn += r.launch_spin(e.launch.progress(), e.launch.dir().x)
 	if r and r.is_down() and not e.data.sprite_sheet.has_anim("down"):
@@ -189,10 +211,12 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var roar := FrenzyRoarMotion.offset(e)  # 광폭 포효 몸짓: 젖힘·커짐·떨림 (없으면 [0, 1, 0])
 	turn += float(roar[0])
 	size *= float(roar[1])
-	var off := e.data.sprite_offset * e.size_mult
+	var presence := BossDuelPresence.step(e, e.get_physics_process_delta_time())  # 맞서는 장수: 간판 쓸기 예고·체크 동안 그림만 크게
+	size *= presence
+	var off := e.data.sprite_offset * look(e) * presence
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
-	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + EnemyLeap.lift(e) - FixedGiant.sink(e)
-	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
+	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + EnemyLeap.lift(e) - FixedGiant.sink(e) + gp.x
+	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * look(e) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
 	at += off.rotated(float(roar[0])) - off  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)
 	# 같은 값은 다시 쓰지 않는다 (쓸 때마다 변환·그리기 알림)

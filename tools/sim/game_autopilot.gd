@@ -202,8 +202,9 @@ func _clocks() -> void:
 	EnemyFling.reset()
 	SimDeflect.reset()
 	DeflectOld.apply_if_asked()  # 짝 측정 '전' (HH_AP_DEFLECT_OLD=1, 시험 판만)
-	BladeBite.reset()
-	FinisherBite.reset()
+	CatchupOff.apply_if_asked()  # 짝 측정 '전' (HH_AP_CATCHUP_OFF=1, 화면 밖 따라붙기 끔)
+	GgtTankOff.apply_if_asked()  # 짝 측정 '전' (HH_AP_GGT_OFF=dash_rally_poise_smarts — 광개토 G안 조각 끄기)
+	BladeBite.reset(); FinisherBite.reset()
 	SkillMultiHit.reset()
 	SkillCutin.reset()
 	LookTier.reset()
@@ -289,6 +290,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var tell := TellLog.new()  # HH_AP_TELL=1: 예고 빈도·원거리 박자 [vs-tell] (12-09)
 	tell.start(self)
 	r["_tell"] = tell
+	r["_mv"] = BossMoveTally.new()  # 대장 기술별 셈 [boss-moves] (메인 12-14)
 	var tap := [0.0]
 	_tr.start()
 	var step := func() -> void:
@@ -313,6 +315,9 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	r["level"] = m.progress.level if m.progress else 1
 	if r["result"] == "LOSE":
 		r["died"] = "boss" if r["boss_at"] >= 0.0 else "w%d" % (maxi(m.spawner.waves.index, 0) + 1) if m.spawner.waves else "?"
+	if r["boss_at"] >= 0.0:
+		var hn := hero_path.get_file().get_basename()  # 무력화 줄 + 대장 기술별 셈 줄 (메인 12-14, 셀 것 없으면 한 줄)
+		print(("%s\n%s" % [BossBreakTally.line(hn, r), (r["_mv"] as BossMoveTally).line(hn)]).strip_edges(false, true))
 	tally.write(r)
 	r["_tally"] = tally
 	tell.stop()
@@ -338,6 +343,11 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		r["kills60"] = m.state.kills
 	if m.spawner.boss_spawned_once and r["boss_at"] < 0.0:
 		r["boss_at"] = snappedf(m.state.elapsed, 0.1)
+	for e: Enemy in list:  # 우두머리 묶임·무력화 기록 (핀 고정 점검 12-10, 기술 무력화 12-13)
+		if e.data and e.data.is_boss:
+			BossBreakTally.tick(e, r, dt, bot.player)
+			(r["_mv"] as BossMoveTally).tick(e)
+			break
 	if zh and zh.state != ZoneHop.State.FIGHT:  # 구역 넘기: 난간 자리로 걸어가 그쪽으로 내닫는다 (시뮬엔 없는 단계)
 		if zh.state == ZoneHop.State.AWAIT:  # 물결은 이미 깸 (남은 건 세운 것·깃발뿐일 수 있어 적 수는 안 본다)
 			# 난간 자리가 걸을 곳 밖(경계 너머)일 수 있다 → 넘기 판정 거리(exit_reach)의 80% 안이면 내닫고, 3초 넘게 못 넘었으면 그냥 그쪽으로 내닫는다
@@ -360,12 +370,13 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			boss = e
 	var target: Enemy
 	var charging := false
+	var may := SimHuman.may_hit(boss, EnemyAttack.now_sec()) if boss else true  # 사람 봇 7번 (HH_HUMAN_READ_CHECK): 필살 셈엔 창 안에서만 치고 기술도 아낌
 	if boss:
 		bot.boss = boss
 		var hz := bot._extra_dodge()
 		if not hz:
 			bot._steer(BossSim.Bot.DODGE, list)
-		charging = _skill_tick(bot.caster) or bot.charge.tick(bot, list, miss > 0.0, dt, hz or bot._standing_danger())
+		charging = may and (_skill_tick(bot.caster) or bot.charge.tick(bot, list, miss > 0.0, dt, hz or bot._standing_danger()))
 		target = boss
 	else:
 		var near := bot._nearest(list)
@@ -378,7 +389,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		target = near
 	(r["_tell"] as TellLog).tick(tally.wave, list, bot.player, charging, bot.tap_range)
 	tap[0] -= dt
-	if target and not charging and tap[0] <= 0.0 and bot.player.global_position.distance_to(target.global_position) <= bot.tap_range:
+	if target and not charging and may and tap[0] <= 0.0 and bot.player.global_position.distance_to(target.global_position) <= bot.tap_range:
 		tap[0] = BossSim.TAP_GAP
 		bot.caster.combo_tap()
 

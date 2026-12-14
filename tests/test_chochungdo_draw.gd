@@ -26,7 +26,7 @@ func test_pool_has_four_korean_skills_with_fair_windups() -> void:
 
 func test_frog_boss_uses_the_pool_and_normal_is_unchanged() -> void:
 	var boss := load(FROG) as EnemyData
-	assert_object(boss.boss_feel.draw_pool).is_equal(load(POOL))
+	assert_object(boss.boss_feel.draw_pool).is_equal(load("res://data/enemies/draw/oidang_pool.tres"))  # 기술 4개 (12-13): 오이당 묶음 (옛 묶음은 머구리 장군이 씀)
 	assert_object(BossDraw.apply(boss, 7)).is_same(boss)  # 보통(단계 0) -> 원본 그대로
 	assert_int(BossDraw.picks_of(BossDraw.apply(boss, 7, -1, 1)).size()).is_equal(1)  # 어려움 1
 	assert_int(BossDraw.picks_of(BossDraw.apply(boss, 7, -1, 2)).size()).is_between(2, 3)  # 똑똑함 2: 셋 (금지 짝이면 덜 찰 수 있음)

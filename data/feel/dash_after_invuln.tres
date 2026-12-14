@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="DashAfterInvulnData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dash_after_invuln_data.gd" id="1_da"]
+
+[resource]
+resource_name = "내닫기 끝 무적"
+script = ExtResource("1_da")
+enabled = true
+rim_color = Color(0.1, 0.08, 0.07, 0.75)

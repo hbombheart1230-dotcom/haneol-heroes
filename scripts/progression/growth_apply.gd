@@ -12,6 +12,14 @@ static func apply(build: RunBuild, n: int, g: HeroGrowth = null) -> void:
 		g = HeroGrowth.load_default()
 	HeroGrowth.run_damage_mult = g.damage_mult(n)
 	SkillGrowthData.top_open = g.top_stage_open(n)
+	apply_hero(build, n, g)
+
+
+## 판 밖 성장 중 그 영웅 사본에만 닿는 것 (최대 체력·기술 시작 단계). 판 전체 값(피해 배율·맨 위 단계)은 건드리지 않는다:
+## 같이 싸우는 영웅(AllyHero)도 이 길로 그 영웅 자신이 깬 수만큼 (사용자 12-10 '옛날 판').
+static func apply_hero(build: RunBuild, n: int, g: HeroGrowth = null) -> void:
+	if g == null:
+		g = HeroGrowth.load_default()
 	if build == null or build.hero == null:
 		return
 	var h := build.hero

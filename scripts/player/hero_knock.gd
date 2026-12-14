@@ -26,6 +26,8 @@ var _down_left := 0.0
 var _invuln_left := 0.0
 var _tech_queued := false
 var _teched := false
+## 붙잡힘 남은 초 (grab: 날기 전 그 자리).
+var _hold_left := 0.0
 
 
 ## dir 쪽으로 날리기 시작 (kind = FLY / LAUNCH). 이미 날거나 쓰러져 있으면 새로 처음부터.
@@ -43,8 +45,19 @@ func start(k: int, dir: Vector2, d: HeroKnockData) -> void:
 	_tech_queued = false
 	_teched = false
 	hit_ids.clear()
+	_hold_left = 0.0
 	phase = Phase.FLY
 	starts += 1
+
+
+## 붙잡힘 (와키자카 필살 잡기, BossPilsalDodge): hold초 그 자리 (날기 상태라 걷기·내닫기·기술 없음, 무적) 뒤 dir로 날기 (d 수치).
+func grab(hold: float, dir: Vector2, d: HeroKnockData) -> void:
+	start(HeroKnockData.Knock.FLY, dir, d)
+	_hold_left = maxf(hold, 0.0)
+
+
+func held() -> bool:
+	return phase == Phase.FLY and _hold_left > 0.0
 
 
 func active() -> bool:
@@ -96,6 +109,9 @@ func step(delta: float) -> Vector2:
 			_stand()
 		return Vector2.ZERO
 	if phase != Phase.FLY or delta <= 0.0:
+		return Vector2.ZERO
+	if _hold_left > 0.0:  # 붙잡힘: 아직 날지 않는다
+		_hold_left -= delta
 		return Vector2.ZERO
 	var u0 := clampf(_t / _time, 0.0, 1.0)
 	_t += delta
@@ -153,4 +169,5 @@ func _stand() -> void:
 ## 구역 넘기·판 끝: 바로 끝 (무적도 없음).
 func stop() -> void:
 	phase = Phase.NONE
+	_hold_left = 0.0
 	_invuln_left = 0.0

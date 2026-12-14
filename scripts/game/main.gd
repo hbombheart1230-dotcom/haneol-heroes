@@ -88,6 +88,7 @@ func _ready() -> void:
 	BossShake.reset()  # 떨쳐내기 풀벌레 기록 (시뮬·앞 판 것이 남지 않게, 18.8 Codex)
 	ArrowDeflect.reset()  # 일제 사격 되날림 수·'튕겨내기' 처음 한 번 글을 판마다 (검토: 앱을 켤 때 한 번만 뜨던 것)
 	EnemyAttack.active_windups = 0
+	EnemyAttack.volley_windups = 0
 	add_child(FightClock.new())  # 싸움 시계: 멈춤·백그라운드 동안 안 흐름 (EnemyAttack.now_sec, 18.4 Codex high)
 	for c in get_children():
 		if not (c is CanvasLayer):
@@ -128,6 +129,7 @@ func _notification(what: int) -> void:
 		EnemyLook.clarity = null  # 어두운 전장의 또렷하게 값이 Main 밖(시험)으로 새지 않게
 		EnemyLook.tier_look = null  # 등급 사다리·우두머리 대비색도 (Arena.apply_theme이 전장마다 넣는 전역 값)
 		BossInk.stage_color = Color(0, 0, 0, 0)
+		StageSmarts.current = null  # 전장 똑똑함도 (StageApply가 판마다 넣는 전역 값)
 		TelegraphStyleData.stage_fill_mult = 1.0
 		TelegraphStyleData.stage_line_mult = 1.0
 		LookTier.reset()  # 기술 모습 성장 단계도 (Main 없이 그림 수를 재는 시험이 앞 판 단계를 물려받지 않게)
@@ -151,7 +153,9 @@ func begin_run() -> void:
 	LookTier.refresh(heroes, player.hero if player else null)  # 기술 모습 성장 단계 (첫 깸 수)
 	if hud:
 		hud.look_line = ""
-	FxWarmup.run(self, player.hero if player else null, stage_by_id(run_stage_id()))  # 효과 첫 사용 멈칫을 판 시작 때 미리
+	var summon_warm := HomeSummonRules.warm_roots(heroes, player.hero if player else null, run_stage_id())  # 불려 올 영웅 (첫 부르기 멈칫)
+	FxWarmup.run(self, player.hero if player else null, stage_by_id(run_stage_id()), summon_warm)  # 효과 첫 사용 멈칫을 판 시작 때 미리
+	EnemySprite3D.warm_hero(summon_warm[0] if not summon_warm.is_empty() and not FxWarmup.skip.has("extra") else null)  # 3D 몸도 (warm_rigs가 리그를)
 	SheetPreload.stage(stage_by_id(run_stage_id()))  # 이 전장에서 나올 적 그림만 지금 읽는다 (시트 그림은 처음 쓸 때 읽음, 끊김 12-04)
 	DashLookFx.warm(player.hero if player else null)  # 고른 영웅의 내닫기 잔상 그림 (3D 영웅은 구운 그림을 이것만 쓴다)
 	ShadowMirror.warm(player.hero if player else null, stage_by_id(run_stage_id()))  # 영웅 그림자 사본 (명량 그림자 중간) 구운 동작
@@ -179,6 +183,9 @@ func begin_run() -> void:
 			if tutorial_overlay and coach_screen.is_open():  # 아래 조작 안내 띠가 밝힌 기술 단추 위로 비친다: 닫힐 때까지 감춤
 				tutorial_overlay.modulate.a = 0.0
 				coach_screen.closed.connect(func() -> void: tutorial_overlay.modulate.a = 1.0, CONNECT_ONE_SHOT)
+	if tutorial_director == null and BossRush.begin(self):  # 대장 바로 (시험판): 우두머리 기다림에서, 덤·가르침 패 없이
+		GameSettings.replay_start = false
+		return
 	var st_id: StringName = run_config.stage.id if run_config and run_config.stage else &""
 	lesson_key = DefeatLesson.key(hero_id, st_id, run_config.difficulty_level if run_config else 0)
 	var lesson := DefeatLesson.cards(lesson_key, tutorial_director != null, run_config.lesson_cards if run_config else PackedInt32Array())  # 연패 수만큼 (상한), 첫 물결 전

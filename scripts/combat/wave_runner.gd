@@ -120,6 +120,15 @@ func wave_cap(cap: int) -> int:
 	return cap + add if w.max_alive <= 0 else mini(cap + add, w.max_alive + add + maxi(cap - data.max_alive, 0))
 
 
+## 대장 바로 (시험판, BossRush): 물결을 건너 우두머리 기다림으로.
+func jump_to_boss() -> void:
+	_queue = []
+	_budget = 0
+	index = data.waves.size() - 1
+	phase = Phase.BOSS_WAIT
+	_timer = data.boss_delay
+
+
 func _start(i: int) -> void:
 	spawned_in_wave = 0
 	if i >= data.waves.size():

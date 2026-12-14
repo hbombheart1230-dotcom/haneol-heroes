@@ -167,15 +167,10 @@ func test_keep_floor_rules() -> void:
 	small.radius = 220.0
 	assert_bool(d.keeps_floor(small)).is_false()
 	var boss := (load("res://data/enemies/waegun_commander.tres") as EnemyData)
-	var found := false
-	for p: EnemyAttackData in boss.patterns:
-		if p.resource_scene_unique_id == "Boss_shockwave":
-			found = d.keeps_floor(p)
-	for ph: BossPhaseData in boss.phases:
-		for p: EnemyAttackData in ph.patterns:
-			if p.resource_scene_unique_id == "Boss_shockwave":
-				found = d.keeps_floor(p)
-	assert_bool(found).is_true()
+	assert_bool(d.keeps_floor(boss.boss_feel.big_beat.attack)).is_true()  # ④ 칼바람 쓸기 고리 (기술 4개 12-13: 충격파는 필살로)
+	var shock: EnemyAttackData = boss.boss_feel.draw_pool.skills[1].follow_up  # 뽑기 먼 돌진 뒤 충격파 (250)
+	assert_int(shock.kind).is_equal(EnemyAttackData.Kind.SHOCKWAVE)
+	assert_bool(d.keeps_floor(shock)).is_true()
 
 
 ## ① 가에서 가벼운 잡몹은 앞질러 겨누지 않는다 (어려움 다에서는 그대로).

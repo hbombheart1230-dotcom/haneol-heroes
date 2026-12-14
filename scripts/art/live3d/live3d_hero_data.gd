@@ -55,7 +55,8 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 	d.render_scale = float(job.get("live3d_render_scale", 1.0))  # 우두머리는 2 (한산 대장과 같게, 시험판 4 화질)
 	d.light = job.get("light", {})
 	d.ink = job.get("ink", {}) if job.get("style", "") == "ink" else {}
-	d.rigid = job.get("rigid", {})
+	var rig: Variant = job.get("rigid", {})
+	d.rigid = rig if rig is Dictionary else {}  # 두 손 무기 목록은 pack_model이 묶어 저장 (12-13 묵포도 산적 다람쥐)
 	d.turn_speed = float(job.get("live3d_turn", d.turn_speed))
 	d.run_px_per_sec = float(job.get("live3d_run_px", 0.0))
 	# live_clips: 3D에만 있는 동작 (공격마다 고른 동작, EnemyAttackData.live_anim). 굽기는 anims만 굽는다.

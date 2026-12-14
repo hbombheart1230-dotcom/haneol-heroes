@@ -23,7 +23,9 @@ var conc_max := 0
 var conc_on_max := 0
 var r := {"pre_t": 0.0, "fight": 0.0, "walk": 0.0, "walk_ranged": 0.0, "chase_ranged_only": 0.0,
 	"charges": 0, "charges_ranged": 0, "dashes_ranged": 0, "shots": 0, "deflects": 0, "chain_hops": 0, "bot_tries": 0, "arrow_hits": 0,
-	"ranged_seen": 0, "ranged_dead": 0, "ranged_life": 0.0, "ranged_dist_sum": 0.0, "ranged_dist_n": 0}
+	"ranged_seen": 0, "ranged_dead": 0, "ranged_life": 0.0, "ranged_dist_sum": 0.0, "ranged_dist_n": 0,
+	"off_secs": 0.0, "off_ranged_secs": 0.0, "off_hard_secs": 0.0, "seen": 0, "seen_ranged": 0, "seen_hard": 0}  # 화면 밖 체류 (적·초, 12-10)
+var _seen := {}
 var _was_charging := false
 var _was_dash := false
 var _tree: SceneTree
@@ -113,6 +115,7 @@ func tick(wave: String, list: Array, p: Player, charging: bool, tap: float) -> v
 		if e.data and (e.data.move_speed <= 0.0 and not e.data.is_boss or not e.data.auto_target):
 			continue  # 세운 것·깃발은 쫓을 상대가 아님
 		targets += 1
+		_off(e, dt)
 		var d := e.global_position.distance_to(pp)
 		if is_ranged(e):
 			if not _born.has(e):
@@ -157,6 +160,24 @@ func tick(wave: String, list: Array, p: Player, charging: bool, tap: float) -> v
 			r["dashes_ranged"] += 1
 	_was_charging = charging
 	_was_dash = dash
+
+
+## 화면 밖 체류: 쫓는 적마다 판정 화면(OffscreenCatchup.is_off, 여유 24) 밖이면 dt를 더한다. 처음 본 적 수도 센다.
+func _off(e: Enemy, dt: float) -> void:
+	var hard := e.data != null and (e.data.is_elite or e.data.is_boss or e.data.boss_feel != null or e.data.super_armor)
+	var rn := is_ranged(e)
+	if not _seen.has(e):
+		_seen[e] = true
+		r["seen"] += 1
+		r["seen_ranged"] += int(rn)
+		r["seen_hard"] += int(hard)
+	if not OffscreenCatchup.is_off(e.get_viewport(), e.global_position, 24.0):
+		return
+	r["off_secs"] += dt
+	if rn:
+		r["off_ranged_secs"] += dt
+	if hard:
+		r["off_hard_secs"] += dt
 
 
 func _ranged_deaths(list: Array) -> void:

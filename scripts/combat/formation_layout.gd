@@ -40,6 +40,28 @@ static func offsets(d: FormationData, n: int, facing: Vector2, seed_i: int = 0) 
 	return out
 
 
+## 줄·호의 옆 폭(영웅 쪽에 수직)을 max_w 안에 맞춘다 (12-13 ②, 세로 화면). 깊이(영웅 쪽 성분)는 그대로. max_w <= 0이면 그대로.
+static func fit_side(d: FormationData, o: PackedVector2Array, facing: Vector2, max_w: float) -> PackedVector2Array:
+	if max_w <= 0.0 or o.size() < 2 or not (d.shape == FormationData.Shape.LINE or d.shape == FormationData.Shape.ARC):
+		return o
+	var f := facing.normalized() if facing != Vector2.ZERO else Vector2.DOWN
+	var side := f.orthogonal()
+	var lo := INF
+	var hi := -INF
+	for p in o:
+		lo = minf(lo, p.dot(side))
+		hi = maxf(hi, p.dot(side))
+	if hi - lo <= max_w:
+		return o
+	var k := max_w / (hi - lo)
+	var mid := (hi + lo) * 0.5
+	var out := PackedVector2Array()
+	for p in o:
+		var s := p.dot(side)
+		out.append(p - side * s + side * (mid + (s - mid) * k))
+	return out
+
+
 ## 자리 slot이 몇째 무리인지 (FormationData.fire_groups: 앞 자리부터 count ÷ 무리 수 올림씩). 무리 1이면 늘 0.
 static func group_of(d: FormationData, slot: int) -> int:
 	if d.fire_groups <= 1:

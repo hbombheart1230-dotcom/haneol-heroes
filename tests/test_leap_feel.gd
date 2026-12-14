@@ -18,11 +18,24 @@ func before_test() -> void:
 	player.set_physics_process(false)
 
 
+## 땅굴 솟기 한 수 (옛 개구리 장군 Fr_burrow 값). 오이당은 기술 4개(메인 12-13)로 땅굴을 뺐으니 동작 시험은 제 데이터로.
 func _burrow() -> EnemyAttackData:
-	for a: EnemyAttackData in FROG.patterns:
-		if a.leap:
-			return a
-	return null
+	var a := EnemyAttackData.new()
+	a.kind = EnemyAttackData.Kind.SLAM
+	a.anim = &"attack"
+	a.live_anim = &"l1_attack"
+	a.trigger_range = 700.0
+	a.windup = 1.6
+	a.radius = 140.0
+	a.damage = 25
+	a.cooldown = 2.4
+	a.recovery = 1.4
+	a.bypass_cap = true
+	a.leap = true
+	a.leap_style = EnemyAttackData.LeapStyle.BURROW
+	a.leap_lock = 0.4
+	a.leap_follow_speed = 360.0
+	return a
 
 
 ## 개구리 땅굴을 졸병처럼 (is_boss 끔) 쓰는 적.
@@ -113,20 +126,22 @@ func test_boss_burrow_keeps_tell() -> void:
 	assert_bool(EnemyLeap.tell_hidden(e)).is_false()  # burrow_tell_late_boss 끔: 우두머리는 예전대로
 
 
-func test_trail_marks_and_fades() -> void:
+func test_dig_line_from_entry_and_left_on_ground() -> void:  # 12-09 Codex: 땅굴 = 들어간 자리부터 긴 금 한 줄
 	var e := _digger()
 	player.global_position = Vector2(0, 2000)
+	var start := e.global_position
 	e.attack.begin_windup(e.global_position, player)
 	EnemyActions.on_windup(e)
 	var s := EnemyLeap.of(e)
-	var f := LeapFeelData.default()
-	for i in 6:
-		e.global_position += Vector2(0, f.trail_every_px + 1.0)
-		s._process(0.05)
-	assert_int(s._trail.size()).is_greater_equal(5)
-	assert_int(s._trail.size()).is_less_equal(f.trail_max)
-	s._process(f.trail_life + 0.1)  # 모두 옅어져 사라짐 (마지막 자리만 새로)
-	assert_int(s._trail.size()).is_less_equal(1)
+	assert_vector(s._dig_from).is_equal(start)
+	e.global_position += Vector2(0, 200)
+	var parent := e.get_parent()
+	var before := parent.get_children().filter(func(c: Node) -> bool: return c is CrackMark).size()
+	s._restore()
+	var lines := parent.get_children().filter(func(c: Node) -> bool: return c is CrackMark and (c as CrackMark).line_to != Vector2.ZERO)
+	assert_int(lines.size()).is_greater_equal(1)
+	assert_vector((lines[0] as CrackMark).line_to).is_equal(Vector2(0, 200))
+	assert_int(parent.get_children().filter(func(c: Node) -> bool: return c is CrackMark).size()).is_greater(before)
 
 
 func after_test() -> void:

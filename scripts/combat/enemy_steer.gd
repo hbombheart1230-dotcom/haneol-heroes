@@ -3,6 +3,10 @@ extends RefCounted
 ## 적의 이동 (Enemy에서 나눔): 쫓기·거리 유지·서로 밀어내기, 공격 중 움직임, 장애물 돌아가기. 상태는 Enemy에 그대로.
 
 
+## 거리 유지형의 여유 (preferred_range ± 이만큼은 멈춤, 안쪽이면 물러남). steps_in도 같은 값.
+const RANGE_BAND := 40.0
+
+
 ## 이번 프레임 이동 속도. neighbors는 분리 계산용 주변 적 목록.
 static func chase(e: Enemy, neighbors: Array) -> Vector2:
 	if e.target == null or not is_instance_valid(e.target) or e.health.is_dead():
@@ -10,17 +14,25 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 	var dash := BossChaseDash.velocity_of(e)  # 따라붙는 내닫기 중 (우두머리·중간 우두머리)
 	if dash != Vector2.INF:
 		return dash
+	var step := BossFrameStep.velocity_of(e)  # 보스 틀: 회복 끝에 옆으로 비켜 섬
+	if step != Vector2.INF:
+		return step
 	if e.formation:  # 대형 구성원: 자기 자리로 (줄 유지는 FormationBrain)
 		return e.formation.steer(e)
+	var gallop := GallopRun.velocity_of(e)  # 기마 돌진 지나가기 (둘레 돌기 대신)
+	if gallop != Vector2.INF:
+		return gallop
 	var to_target := e.target.global_position - e.global_position
 	var dir := to_target.normalized() if to_target.length_squared() > 1.0 else Vector2.ZERO
 	var speed_k := 1.0
-	# 거리 유지형(궁수): 너무 가까우면 물러나고, 적당하면 멈춘다.
-	if e.data and e.data.preferred_range > 0.0:
+	var catchup := OffscreenCatchup.mult(e)  # 화면 밖에 오래 있으면 빨리 다가옴 (12-10)
+	# 거리 유지형(궁수): 너무 가까우면 물러나고, 적당하면 멈춘다. 화면 밖이면 화면 안 사격 자리까지 그냥 다가온다.
+	if e.data and e.data.preferred_range > 0.0 and catchup <= 1.0 and not steps_in(e, to_target.length()):
 		var d := to_target.length()
-		if d < e.data.preferred_range - 40.0:
-			dir = -dir
-		elif d <= e.data.preferred_range + 40.0:
+		var keep := e.data.preferred_range + StageSmarts.ranged_keep_add()  # 전장 똑똑함: 활 진형 거리 지키기
+		if d < keep - RANGE_BAND:
+			dir = Vector2.ZERO if OffscreenCatchup.hold_edge(e, -dir) else -dir
+		elif d <= keep + RANGE_BAND:
 			dir = Vector2.ZERO
 	if e.brain:
 		dir = e.brain.steer(dir, to_target.length())
@@ -51,7 +63,20 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		var d := off.length()
 		if d > 0.001 and d < r:
 			push += off / d * (1.0 - d / r)
-	return (dir + push * e.separation_strength).limit_length(1.0) * e.move_speed * e.speed_scale() * speed_k
+	push = push * e.separation_strength + CommanderSpacing.push(e)  # 적장끼리 몸 간격·영웅 둘레 각 (사용자 12-10 몰매)
+	return (dir + push).limit_length(1.0) * e.move_speed * e.speed_scale() * speed_k * catchup
+
+
+## 거리 두는 우두머리가 지금 고른 공격이 그 거리에서 안 닿으면 칠 때만 다가선다 (참이면 거리 유지를 건너뜀).
+## 4군 6진 이만주(preferred_range 340)가 근접 공격(닿는 거리 220)을 고른 채 화면 끝에서 물러나지도 다가서지도 못해
+## 영웅이 220~300에 있으면 18초 안 치던 것 (세종 씨앗 11, fix/sejong-boss-stall-1213). 쉬는 동안은 그대로 거리를 둔다.
+static func steps_in(e: Enemy, dist: float) -> bool:
+	var a := e.attack
+	if e.data == null or not e.data.is_boss or a == null or a.data == null or a.state != EnemyAttack.State.READY:
+		return false
+	if a.cooldown_left() > 0.0 or a.hold_left > 0.0 or (e.brain and e.brain.ready_in > 0.0):
+		return false
+	return a.data.trigger_range < dist and a.data.trigger_range < e.data.preferred_range - RANGE_BAND
 
 
 ## 손 밖에서 드나들기: 쉬는 동안 머물 거리 (영웅 중심에서). 꺼져 있거나 공격이 곧이면 0.
@@ -84,6 +109,9 @@ static func busy(e: Enemy) -> Vector2:
 	if e.brain == null:
 		return Vector2.ZERO
 	var a := e.attack
+	var gallop := GallopRun.busy_velocity(e)  # 기마: 예고 동안 통로로 모아 달림, 돌진 뒤 넘쳐 나감
+	if gallop != Vector2.INF:
+		return gallop
 	if a and a.state == EnemyAttack.State.WINDUP and a.slam_leap and a.windup_left() <= Enemy.AI.slam_leap_time:
 		return slam_leap(e, a)
 	if a and a.state == EnemyAttack.State.WINDUP and a.walkup_px > 0.0:  # 접근 중 공격 준비: 예고 동안 도착 자리로 걷는다

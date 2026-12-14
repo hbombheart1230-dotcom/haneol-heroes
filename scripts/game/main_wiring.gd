@@ -15,6 +15,8 @@ static func connect_run(m: Node) -> void:
 	m.state.ended.connect(Callable(m, &"_on_ended"))
 	FrameLog.attach(m)  # 느린 프레임 기록 (디버그 빌드만)
 	TestToggles.apply()  # 손맛 비교 스위치 고른 값 (시험판만)
+	Bloom.attach(m)  # 빛 번짐 시험 (BloomData, 기본 끔)
+	PhysicsCatchup.apply()  # 밀린 물리 따라잡기 걸음 수 (스위치 뒤, 출시 빌드는 파일 값)
 	HitRecordLog.attach(m)  # 맞은 기록 + 맞은 까닭 표시 (디버그 빌드만)
 	if hud:
 		m.hero_lines = HeroLineView.attach(m)  # 영웅 머리 위 한 줄 대사
@@ -22,6 +24,7 @@ static func connect_run(m: Node) -> void:
 		OffscreenShotCue.attach(hud, player)  # 화면 밖 쏘기 예고 쐐기 (12-07)
 		BehindTell.attach(hud, player)  # 등 뒤 예고 알림: 뒤 반원에서 예고를 시작한 적 쪽으로 금 붓 획 (12-07)
 		SynergyBanner.attach(hud)  # 강화 패 짝이 맞은 순간 위쪽 띠
+		BranchLockBanner.attach(hud)  # 갈래가 잠기는 순간 큰 붓글씨 띠 (12-14)
 		m.coach_screen = CoachScreen.attach(hud, m.get_node_or_null("TouchController") as TouchController)  # 조작 안내 화면 (처음 한 번)
 		FirstTimeTip.attach(hud, func() -> bool: return m.tutorial_director != null and m.tutorial_director.running())  # 처음 한 번 뜨는 안내 띠
 		_connect_tips(m)

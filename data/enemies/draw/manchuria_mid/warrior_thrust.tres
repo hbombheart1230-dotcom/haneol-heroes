@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+
+[resource]
+script = ExtResource("2_attack")
+kind = 6
+anim = &"attack"
+trigger_range = 240.0
+windup = 0.85
+length = 280.0
+width = 70.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+move_name = "창 찌르기"
+draw_name = "창 찌르기"
+draw_tags = PackedStringArray("line")
+move_tag = &"창1"

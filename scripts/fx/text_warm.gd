@@ -25,6 +25,7 @@ static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float
 	if stage:
 		out += ZoneHopCover.warm_texts(stage.zone_hop)  # 구역 넘기 글자 가림 (경복궁)
 	out += BossBanner.warm_texts(bosses(stage), view_w)
+	out += BossMoveName.warm_texts(bosses(stage))  # 대장 기술 이름 붓글씨 (큼·작음)
 	out += FirstTimeTip.warm_texts()
 	var fin := FinaleStamp.DATA
 	out.append([UiStyle.TITLE_FONT, fin.text, fin.font_px, 18])  # 승리 도장 (FinaleStamp._draw)

@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 보스 틀 광폭 (BossFrameData.frenzy_*): 체력 50%에서 한 번, 7초 무적 + 그동안만 부르기, 채우기 없음,
-## 돌아오면 쿨타임 ×0.85·이동 ×1.15·밀고 당기기 한 번. 체력 문턱 대형 부르기(BossCalls) 없음. 틀 없는 우두머리는 그대로.
+## 돌아오면 쿨타임 ×0.85·이동 ×1.15·밀고 당기기 + 정예·중간 우두머리 (12-11 되돌림). 체력 문턱 대형 부르기(BossCalls)도 다시 (12-11). 틀 없는 우두머리는 그대로.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BOSS := preload("res://data/enemies/waegun_commander.tres")
@@ -67,7 +67,9 @@ func test_frenzy_at_half_invuln_no_heal_then_faster() -> void:
 	assert_bool(BossFrenzyRoar.roaring(e)).is_false()
 	assert_int(e.health.current).is_equal(hp)  # 채우기 없음
 	assert_float(e.move_speed).is_equal_approx(speed * FRAME.frenzy_speed_mult, 0.01)
-	assert_int(int(e.get_meta(BossFrenzyRoar.WANT, 0))).is_equal(0)  # 정예 없음
+	var fd := BossFrenzy.data_of(e)
+	assert_int(int(e.get_meta(BossFrenzyRoar.WANT, 0))).is_equal(fd.elite_by_level[clampi(sp.boss_level, 0, fd.elite_by_level.size() - 1)])  # 정예 다시 (12-11)
+	assert_int(int(e.get_meta(BossFrenzyRoar.CALLED, 0))).is_equal(1)  # 외침 끝에 첫 정예
 
 
 func test_shove_once_on_return() -> void:
@@ -79,6 +81,9 @@ func test_shove_once_on_return() -> void:
 	assert_bool(e.has_meta(BossFrenzyShove.META)).is_false()  # 무적 동안은 밀지 않음
 	_roar_through(e, FRAME.frenzy_invuln + 0.2)
 	e.attack.hold_left = 0.0
+	BossFrenzyShove.tick(e, player)
+	assert_bool(e.has_meta(BossFrenzyShove.META)).is_false()  # 붙어 있으면 없음: 4기술 와키자카는 광폭 밀기가 없다 (방패 밀치기는 뽑기, 12-13)
+	player.global_position = Vector2(0, 600)  # 멀리 → 갈고리 당기기 (② = 광폭 끌기)
 	BossFrenzyShove.tick(e, player)
 	assert_bool(e.has_meta(BossFrenzyShove.META)).is_true()  # 돌아와서 한 번
 	var swapped := e.attack.data
@@ -105,15 +110,18 @@ func test_summons_only_during_window() -> void:
 	assert_float(float(e.get_meta(FrenzySummons.TIMER, 0.0))).is_equal(0.0)  # 끝나면 더 부르지 않는다
 
 
-func test_boss_calls_silent_for_framed() -> void:
+## 12-11 사용자 "사이드 몹이 쏟아졌는데 왜 없냐": 틀 우두머리도 체력 문턱 대형 (40·25·10% → 1·1·2줄, 상한 밖).
+func test_boss_calls_back_for_framed() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	sp.set_waves((st.waves as WaveSetData).duplicate() as WaveSetData)
 	var e: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
 	e.set_physics_process(false)
 	e.health.current = roundi(e.health.max * 0.09)
 	BossCalls.on_damaged(e)
-	assert_bool(e.has_meta(&"boss_calls")).is_false()
-	assert_bool(sp.call_queue == null or sp.call_queue.pending() == 0).is_true()
+	assert_int(int(e.get_meta(&"boss_calls", 0))).is_equal(3)
+	var ws := sp.waves.data
+	assert_array(Array(ws.boss_call_count)).is_equal([1, 1, 2])
+	assert_int(ws.call_formation.count).is_equal(10)
 	var u: Enemy = sp.spawn_at(UnframedBoss.of(BOSS), Vector2(300, 0))
 	u.set_physics_process(false)
 	u.health.current = roundi(u.health.max * 0.09)
@@ -123,7 +131,7 @@ func test_boss_calls_silent_for_framed() -> void:
 
 ## 틀 없는 우두머리 하나 (boss_general): 큰 박자는 every초 시계, 무력화는 3초·배율, 광폭은 채우기, 단계 휘청 면역 그대로.
 func test_unframed_boss_unchanged() -> void:
-	var d := load("res://data/enemies/boss_general.tres") as EnemyData
+	var d := load("res://tests/data/galohan_19_2e.tres") as EnemyData  # 옛 갈로한 (틀 없음) — 4기술 갈로한은 틀이 붙음
 	var e := _boss(d)
 	var bb := BossBigBeat.of(e)
 	if bb:
@@ -141,3 +149,33 @@ func test_unframed_boss_unchanged() -> void:
 		assert_bool(BossFrenzy.check(e, f.hp_frac - 0.01)).is_true()
 		if f.heal_frac > 0.0:
 			assert_bool(e.has_meta(BossFrenzyRoar.REFILL)).is_true()
+
+
+## 빠름·아주 빠름 (메인 12-11): 외침 2초 (그동안만 무적·멈춤), 돌아온 뒤 shove_every초마다 밀고 당기기.
+func test_fast_frames_short_roar_then_repeat_shove() -> void:
+	for mode in ["fast", "vfast"]:
+		var d := BossModePick.with_mode(BOSS, load("res://data/enemies/waki/mode_%s.tres" % mode))
+		var f := d.boss_feel.frame
+		assert_float(f.frenzy_invuln).is_equal(2.0)
+		sp.boss_spawned_once = false
+		var e := _boss(d)
+		e.health.current = int(e.health.max * 0.5)
+		BossFrenzy.check(e, 0.5)
+		assert_float(e.attack.hold_left).is_equal_approx(2.0, 0.01)  # 외침 2초만 멈춤 (enter_hold 없음)
+		_roar_through(e, 2.2)
+		assert_bool(BossFrenzyRoar.roaring(e)).is_false()
+		e.attack.hold_left = 0.0
+		player.global_position = Vector2(0, 600)  # 멀리 → 갈고리 (기술 4개 12-13: 광폭 밀기 없음)
+		e.attack.last_kind = -1
+		BossFrenzyShove.tick(e, player)
+		var at := float(e.get_meta(BossFrenzyShove.META))
+		var every := BossFrenzy.data_of(e).shove_every
+		e.attack.state = EnemyAttack.State.READY
+		e.attack.last_kind = -1
+		e.attack.data = d.patterns[0]
+		EnemyAttack.clock = func() -> float: return at + every + 0.1
+		BossFrenzyShove.tick(e, player)
+		assert_float(float(e.get_meta(BossFrenzyShove.META))).is_greater(at)  # 다시 밀거나 당김
+		assert_object(e.attack.data).is_not_same(d.patterns[0])
+		EnemyAttack.clock = Callable()
+		e.free()
