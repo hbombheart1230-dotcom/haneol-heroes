@@ -108,5 +108,26 @@
   "tighten": {
     "arm": 0.14,
     "leg": 0.18
-  }
+  },
+  "live3d_id": "ny_ironclad_elite",
+  "live3d_render_scale": 2.0,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Right_hand_Sword_Slash",
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_elite/animated_extra1.glb",
+      "aim": true,
+      "times": [
+        0.1,
+        0.3,
+        0.45,
+        0.6,
+        0.85,
+        1.25
+      ],
+      "strike_i": 3
+    }
+  ],
+  "live3d_max_tex": 2048
 }

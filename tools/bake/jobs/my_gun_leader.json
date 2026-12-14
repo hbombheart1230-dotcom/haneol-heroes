@@ -109,5 +109,28 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
-  }
+  },
+  "live3d_id": "my_gun_leader",
+  "live3d_render_scale": 2.0,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Side Shot",
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_gunner/animated_extra1.glb",
+      "aim": true,
+      "times": [
+        0.9,
+        1.27,
+        1.65,
+        2.02,
+        2.4,
+        2.55,
+        2.7
+      ],
+      "strike_i": 4
+    }
+  ],
+  "live3d_run_px": 78.1,
+  "live3d_max_tex": 2048
 }

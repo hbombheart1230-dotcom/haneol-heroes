@@ -1,8 +1,24 @@
 extends GdUnitTestSuite
-## 한산 정예 실시간 3D (사용자 12-13 "응"): 이마이(waegun_captain)가 와타나베와 같은 모델로 live3d 길,
+## 정예 실시간 3D (사용자 12-13 "응", 12-14 모든 전장): 이마이(waegun_captain)는 와타나베와 같은 모델, 나머지는 자기 굽기 작업 모델로 live3d 길,
 ## 공격은 3D 휘두름(l1_attack, strike_i), 화면 늘림 1.25 이하의 고해상. 시험 스위치 '정예 그림'이 '지금'이면 끔.
 
-const ELITES := {"res://data/enemies/waegun_captain.tres": 2.78125}  # 적 → 고해상 render_scale (정예 조금 크게 1.07 포함, 12-13)
+## 적 → 고해상 render_scale (정예 조금 크게 1.07 포함, 12-13). 12-13 한산 이마이, 12-14 순신 전장 전부 (한산 손님·명량·노량).
+const ELITES := {
+	"res://data/enemies/waegun_captain.tres": 2.78125,
+	"res://data/enemies/gu_khitan_centurion.tres": 2.65625,
+	"res://data/enemies/elite_warrior_captain.tres": 2.65625,
+	"res://data/enemies/gu_jurchen_bow.tres": 3.09375,
+	"res://data/enemies/my_gun_leader.tres": 1.65625,
+	"res://data/enemies/my_raid_warrior.tres": 1.875,
+	"res://data/enemies/my_ronin_elite.tres": 1.5625,
+	"res://data/enemies/gu_khitan_shaman.tres": 1.84375,
+	"res://data/enemies/ny_drum_signal.tres": 1.84375,
+	"res://data/enemies/ny_fire_warrior.tres": 2.03125,
+	"res://data/enemies/ny_ironclad_elite.tres": 2.5625,
+	"res://data/enemies/ny_twin_blade.tres": 1.6875,
+	"res://data/enemies/fg_horn_driver.tres": 1.625,
+	"res://data/enemies/gu_yan_wall_archer.tres": 2.28125,
+}
 const MID := "res://data/enemies/waegun_elite.tres"
 const BOSS := "res://data/enemies/waegun_commander.tres"
 const GRUNT := "res://data/enemies/waegun_soldier.tres"
@@ -15,7 +31,7 @@ func after_test() -> void:
 	TestToggles.restore_all()
 
 
-func test_hansan_elites_are_live3d_at_hires() -> void:
+func test_elites_are_live3d_at_hires() -> void:
 	for path: String in ELITES:
 		var e: EnemyData = load(path)
 		assert_bool(EliteArt.is_plain_elite(e)).override_failure_message(path).is_true()
@@ -33,7 +49,8 @@ func test_attacks_use_live_swing() -> void:
 		var e: EnemyData = load(path)
 		var c := EnemySprite3D.live_data(e).clip("l1_attack")
 		assert_bool(c.is_empty()).override_failure_message(path).is_false()
-		assert_int(int(c.get("strike_i", -1))).is_equal(4)
+		var s := int(c.get("strike_i", -1))  # 맞닿는 칸: 꼭대기(s-1)가 있고 times 안
+		assert_int(s).override_failure_message(path).is_between(1, (c["times"] as Array).size() - 1)
 		var n := 0
 		for a: EnemyAttackData in (e.patterns if not e.patterns.is_empty() else [e.attack]):
 			if a.kind != EnemyAttackData.Kind.CHARGE:
