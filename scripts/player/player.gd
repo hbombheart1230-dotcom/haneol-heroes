@@ -31,8 +31,8 @@ var contact_src: Enemy = null  # 이번 프레임 가장 아프게 닿은 적 (�
 @export var dash_recharge_time: float = 1.2
 ## 피격 후 무적 시간(초).
 @export var hurt_invuln_time: float = 0.6
-## 적 공격을 대시로 피한(예고 원을 벗어난) 순간부터 무적 시간(초). 파고들어 반격하기 위함.
-@export var evade_invuln_time: float = 1.0
+## 적 공격을 대시로 피한(예고 원을 벗어난) 순간부터 무적 시간(초). 12-14부터 0 (시험판 기본 0을 출시까지 통일).
+@export var evade_invuln_time: float = 0.0
 ## 플레이어가 벗어날 수 없는 영역 (월드 좌표). 크기가 0이면 제한 없음.
 @export var arena_rect: Rect2 = Rect2()
 ## 걸을 수 있는 곳 (StageTheme.walk_area, WalkArea). 비면 arena_rect만.
@@ -69,9 +69,6 @@ var _skill_invuln: float = 0.0
 var brace := HeroBrace.new()
 ## 되찾기 (HeroData.rally, 광개토 G안 12-13): 맞은 몫 일부를 때려서 되찾는다.
 var rally := HeroRally.new()
-## 내닫기 끝 무적 남은·전체 시간 (HeroData.dash_after_invuln, 사용자 12-13 A — 먹빛 테두리 EvadeRim).
-var dash_after_left := 0.0
-var dash_after_total := 0.0
 var _dash_dir: Vector2 = Vector2.ZERO
 ## 대시 끝 미끄러짐: 대시가 끝날 때 속도를 이어받아 이 시간(초) 동안 감속 (대시 사이를 매끄럽게).
 @export var dash_glide_time: float = 0.1
@@ -193,7 +190,7 @@ func is_dashing() -> bool:
 
 ## 대시 중, 피격 직후, 회피 무적 중이면 피해를 받지 않는다.
 func is_invulnerable() -> bool:
-	return is_dashing() or _hurt_cd > 0.0 or _skill_invuln > 0.0 or dash_after_left > 0.0 or knock.invulnerable()
+	return is_dashing() or _hurt_cd > 0.0 or _skill_invuln > 0.0 or knock.invulnerable()
 
 
 ## 추가 무적 부여 (더 긴 쪽 유지).
@@ -252,7 +249,7 @@ func dashed_within(within: float) -> bool:
 func register_evade(big: bool = false, ranged: bool = false) -> void:
 	last_evade_ranged = ranged
 	last_evade_big = last_evade_big or big  # 같은 내닫기에서 화살·작은 공격을 함께 피해도 지우지 않는다 (반격 시간이 끝나면 SkillFlow가 지움, 독립 검토 8cd7cd3f)
-	grant_invulnerability(EvadeInvulnData.time(evade_invuln_time))  # 시험 화면·HH_EVADE_INVULN으로 바뀔 수 있다
+	grant_invulnerability(evade_invuln_time)  # 12-14부터 0 (사용자 '추천', 시험판·출시 같게)
 	evaded.emit()
 
 func _touching_damage() -> int:
@@ -313,7 +310,6 @@ func compute_velocity(delta: float) -> Vector2:
 	look_hold = maxf(look_hold - delta, 0.0)
 	brace.tick(delta)
 	rally.tick(hero.rally if hero else null, delta)
-	dash_after_left = maxf(dash_after_left - delta, 0.0)
 	if knock.active() or knock.invulnerable():
 		var kv := knock.step(delta)  # 날기·쓰러짐 동안은 걷기·내닫기 없음 (일어난 뒤 무적만 흐름)
 		if knock.active():

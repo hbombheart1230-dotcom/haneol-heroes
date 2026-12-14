@@ -62,6 +62,7 @@ uniform float body_sat = 1.0;
 uniform float ink_outline_px = 0.0;
 uniform float ink_outline_alpha = 0.0;
 uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
+#include "res://shaders/enemy_tone.gdshaderinc"
 
 // 표본 자리 p가 화면(0~1) 안이면 알파 a, 밖이면 0. TEXTURE는 함수에 넘기지 않는다 (gl_compatibility).
 float a_in(vec2 p, float a) {
@@ -103,6 +104,9 @@ void fragment() {
 	vec3 body = mix(wash, wash * (tint / max(lum(tint), 0.05)), color_keep);
 	body = clamp(body, 0.0, 1.0);
 	body = mix(src.rgb, body, wash_amount);
+	if (tone_on) {  // 무대 색 맞추기 (EnemyToneData)
+		body = enemy_tone(body, src.rgb, src.a);
+	}
 	vec3 col = mix(body, ink.rgb, max(edge, 0.0));
 	// 바깥 먹선은 마른 붓처럼 끝이 갈라진다
 	float dry = step(0.25, vnoise(cell * 0.35 + 7.0));

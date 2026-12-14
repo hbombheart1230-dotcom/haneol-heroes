@@ -7,7 +7,7 @@ extends Node2D
 
 var player: Player
 var data: HeroKnockData
-## [자리, 각, 나이, 종류(0 자취·1 튐·2 먼지)]
+## [자리, 각, 나이, 종류(0 자취·1 튐·2 먼지), 크기 배율, 위 칸(무대 소품 위)]
 var _marks: Array = []
 var _seen := Vector3i(-1, -1, -1)
 var _last_stamp := Vector2.INF
@@ -15,6 +15,7 @@ var _lift := 0.0  # 지금 PlayerView.position.y에서 빼 둔 몫
 var _rot := 0.0  # 지금 PlayerView.rotation에 둔 몫
 var _rise := 99.0
 var _side := 1.0
+var _top: Node2D
 
 
 func _ready() -> void:
@@ -43,13 +44,17 @@ func _process(delta: float) -> void:
 	if now.x != _seen.x:
 		_on_start(k)
 	if now.y != _seen.y:
-		_add(player.global_position - k.dir() * player.body_radius, k.dir().angle(), 1)  # 튕겨 나오는 쪽 반대 = 벽
+		var wall := player.global_position - k.dir() * player.body_radius  # 튕겨 나오는 쪽 반대 = 벽
+		var edge := k.kind == HeroKnockData.Knock.EDGE
+		_add(wall, k.dir().angle(), 1, data.edge_splat_mult if edge else 1.0, edge)  # 화면 끝·밀치기 꽝: 먹 튐은 소품 위 칸 (몸 아래면 가려짐)
+		if edge:
+			_add(wall, 0.0, 2, data.edge_splat_mult * 0.8)  # 화면 끝 꽝: 먹 튐 아래로 먹물이 번진다 (두 단계)
 	if now.z != _seen.z:
 		_add(player.global_position, 0.0, 2)
 		if k.kind == HeroKnockData.Knock.LAUNCH:
 			Feedback.shake(data.land_shake)
 	_seen = now
-	if k.flying() and k.kind == HeroKnockData.Knock.FLY and (_last_stamp == Vector2.INF or player.global_position.distance_to(_last_stamp) >= data.trail_gap):
+	if k.flying() and (k.kind == HeroKnockData.Knock.FLY or k.kind == HeroKnockData.Knock.EDGE) and (_last_stamp == Vector2.INF or player.global_position.distance_to(_last_stamp) >= data.trail_gap):
 		_last_stamp = player.global_position
 		_add(player.global_position, k.dir().angle(), 0)
 	_tick_pose(k, delta)
@@ -65,7 +70,7 @@ func _on_start(k: HeroKnock) -> void:
 
 ## 몸: 날기 동안 띄움, 쓰러진 동안 날아간 쪽으로 눕고, 일어날 때 rise_time초에 돌아온다.
 func _tick_pose(k: HeroKnock, delta: float) -> void:
-	var lie := deg_to_rad(data.down_deg) * _side
+	var lie := deg_to_rad(data.edge_tilt_deg if k.kind == HeroKnockData.Knock.EDGE else data.down_deg) * _side  # 화면 끝: 눕지 않고 휘청
 	if k.active():
 		var u := k.progress()
 		var rot := lie * smoothstep(0.55, 1.0, u) if k.flying() else lie
@@ -94,9 +99,21 @@ func _pose(lift: float, rot: float) -> void:
 		_rot = rot
 
 
-func _add(at: Vector2, ang: float, kind: int) -> void:
-	_marks.append([at, ang, 0.0, kind])
+func _add(at: Vector2, ang: float, kind: int, scale: float = 1.0, top: bool = false) -> void:
+	_marks.append([at, ang, 0.0, kind, scale, top])
 	queue_redraw()
+	if top:
+		_top_layer().queue_redraw()
+
+
+## 위 칸 (z 위, 판정 없음): 벽 박힘 먹 튐을 무대 소품·영웅 위에 그린다. 처음 쓸 때 만든다.
+func _top_layer() -> Node2D:
+	if _top == null:
+		_top = Node2D.new()
+		_top.z_index = data.top_z
+		_top.draw.connect(func() -> void: _paint(_top, true))
+		add_child(_top)
+	return _top
 
 
 func _age(delta: float) -> void:
@@ -109,6 +126,8 @@ func _age(delta: float) -> void:
 			keep.append(m)
 	_marks = keep
 	queue_redraw()
+	if _top:
+		_top.queue_redraw()
 
 
 func mark_count() -> int:
@@ -116,7 +135,13 @@ func mark_count() -> int:
 
 
 func _draw() -> void:
+	_paint(self, false)
+
+
+func _paint(c: CanvasItem, top: bool) -> void:
 	for m in _marks:
+		if bool(m[5]) != top:
+			continue
 		var kind := int(m[3])
 		var life := data.trail_life if kind == 0 else data.mark_life
 		var a := 1.0 - clampf(float(m[2]) / maxf(life, 0.001), 0.0, 1.0)
@@ -126,8 +151,9 @@ func _draw() -> void:
 		var col := data.ink
 		col.a *= a
 		var w := data.trail_gap * 1.6 if kind == 0 else (data.splat_size if kind == 1 else data.dust_size * (1.0 + 0.4 * (1.0 - a)))
+		w *= float(m[4])
 		var h := data.trail_width if kind == 0 else (w if kind == 1 else w * 0.42)
 		var rot := float(m[1]) if kind != 2 else 0.0
-		draw_set_transform(m[0] as Vector2, rot)
-		draw_texture_rect(tex, Rect2(-w * 0.5, -h * 0.5, w, h), false, col)
-	draw_set_transform(Vector2.ZERO)
+		c.draw_set_transform(m[0] as Vector2, rot)
+		c.draw_texture_rect(tex, Rect2(-w * 0.5, -h * 0.5, w, h), false, col)
+	c.draw_set_transform(Vector2.ZERO)

@@ -26,6 +26,7 @@ var max_melee := 0
 var _saw_boss := false
 var _saw_kills := false
 var moves := BossMoveTally.new()  # 대장 기술별 예고·친 수·연속 (메인 12-14)
+var _hero: Player  # tick_hero가 넘긴 영웅 (기술별 맞힘 land, 12-14)
 
 
 ## 영웅이 지금 적에게 제어당하는 중인지 (버팀 시간만 남은 것은 빼고, 실제로 묶이거나 끌리는 동안).
@@ -36,6 +37,7 @@ static func controlled(p: Player) -> bool:
 
 
 func tick_hero(p: Player, dt: float) -> void:
+	_hero = p
 	if controlled(p):
 		cc_t += dt
 		_cc_run += dt
@@ -49,7 +51,7 @@ func tick_boss(boss: Enemy, dt: float) -> void:
 	if boss == null or not is_instance_valid(boss):
 		return
 	_saw_boss = true
-	moves.tick(boss)
+	moves.tick(boss, _hero)
 	var sp := boss.get_parent() as EnemySpawner
 	if sp:
 		max_melee = maxi(max_melee, melee_now(sp))

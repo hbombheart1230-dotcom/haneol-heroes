@@ -167,6 +167,8 @@ static func on_damage(e: Enemy, f: BossFrameData) -> void:
 ## 무력화가 끝났다 (BossBreak.tick).
 static func end_break(e: Enemy) -> void:
 	var f := of(e)
+	if e.has_meta(GROGGY):
+		BossGroggyBurst.on_groggy_end(e)  # 그로기 끝 밀쳐내기 (화면 끝까지)
 	if e.has_meta(GROGGY) and f and f.groggy_rest_max > 0.0:
 		e.set_meta(REST, EnemyAttack.now_sec())
 		e.set_meta(REST_N, e.attack.strikes if e.attack else 0)
@@ -196,6 +198,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	Brace.restore_if_dropped(e)  # 버티기 털기가 끊겼으면 원래 공격으로
 	BossPilsalDodge.tick(e, f)  # 필살 마지막 칼: 늦은 다시 겨눔·피하기 판정 자리
 	BossFrameStep.tick(e, f)  # 회복 끝에 옆으로 비켜 섬
+	BossGroggyBurst.tick(e, f)  # 그로기 끝 밀쳐내기: 걸 틈이 나면 예고
 	var m := hp_mult(e, f)
 	if not is_equal_approx(m, float(e.get_meta(LAST_MULT, -1.0))):
 		e.set_meta(LAST_MULT, m)

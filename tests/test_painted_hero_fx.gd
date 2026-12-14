@@ -171,11 +171,9 @@ func test_art_colours_and_hollow_centres() -> void:
 				assert_float(img.get_pixel(48, 48).a).override_failure_message("%s/%s" % [b, n]).is_less(0.05)
 
 
-func test_toggles_compare_three_grades() -> void:
-	var tt := load("res://data/feel/test_toggles.tres") as TestTogglesData
+## 파일 값 = 영웅급 (사용자 "전부 영웅급", 12-14 시험 스위치 접음).
+func test_files_are_hero_grade() -> void:
 	for b: String in BOSSES:
-		var hit := tt.items.filter(func(it: Dictionary) -> bool: return it["id"] == StringName(b + "_fx"))
-		assert_int(hit.size()).override_failure_message(b).is_equal(1)
-		assert_array(hit[0]["names"]).contains_exactly(["지금", "강하게", "영웅급"])
-		assert_str(hit[0]["prop"]).is_equal("grade")
-		assert_int(hit[0]["default"]).is_equal(2)
+		var fx := load("res://data/vfx/enemy/%s_fx.tres" % b) as EnemyFxSet
+		assert_object(fx).override_failure_message(b).is_not_null()
+		assert_int(fx.grade).override_failure_message(b).is_equal(EnemyFxSet.Grade.HERO)

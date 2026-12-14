@@ -85,64 +85,22 @@ func test_flag_burst_hollow_centre() -> void:
 	assert_float(img.get_pixel(32, 12).a + img.get_pixel(12, 32).a).is_greater(0.3)
 
 
-## 밝게 (메인 12-13, 사용자 '추천'): 밝은 보라 그림(waki_bright, 흰 심) + 빛 2배 이상. 사용자 12-14 판정 '지금이 낫다, 묵직하고' → 기본은 지금, 밝게는 시험 스위치 선택지로만.
-const BRIGHT := "res://data/vfx/enemy/waki_fx_bright.tres"
-func _vfx(s: EnemyFxSet) -> Array[SkillVfxData]:
-	var out: Array[SkillVfxData] = []
-	for p in s.get_property_list():
-		var v: Variant = s.get(p["name"])
-		if v is SkillVfxData and not out.has(v):
-			out.append(v)
-		elif v is Array:
-			for x: Variant in v:
-				if x is SkillVfxData and not out.has(x):
-					out.append(x)
-	return out
-
-
-func test_bright_set_is_brighter_than_now() -> void:
-	var bright := load(BRIGHT) as EnemyFxSet
-	var now := load(SET) as EnemyFxSet
-	var g_now := 0.0
-	var g_bright := 0.0
-	for v: SkillVfxData in _vfx(now):
-		g_now += v.glow
-	for v: SkillVfxData in _vfx(bright):
-		g_bright += v.glow
-		if v.decal:
-			assert_str(v.decal.resource_path).contains("/waki_bright/")
-		if v.glow > 0.0:
-			var c := v.glow_color
-			assert_float(c.b).override_failure_message("빨강·금색 아님 (보라)").is_greater(c.g)
-			assert_float(c.v).is_greater(Color(0.72, 0.38, 0.95).v)
-	assert_float(g_bright).is_greater_equal(g_now * 2.0)
-
-
-func test_bright_art_has_a_white_core_and_no_red() -> void:
-	for n: String in ["slash", "hook_snap", "gale_ring", "gale_crescent"]:
-		var img := (load("res://assets/vfx/enemy/waki_bright/%s.png" % n) as Texture2D).get_image()
-		img.decompress()
-		var white := 0
-		var red := 0
-		for y in range(0, img.get_height(), 8):
-			for x in range(0, img.get_width(), 8):
-				var c := img.get_pixel(x, y)
-				if c.a < 0.5:
-					continue
-				if c.r > 0.9 and c.g > 0.9 and c.b > 0.9:
-					white += 1
-				if c.r > 0.6 and c.r > c.b * 1.3 and c.g < 0.5:
-					red += 1
-		assert_int(white).override_failure_message(n).is_greater(0)
-		assert_int(red).override_failure_message(n).is_equal(0)
-
-
-func test_toggle_compares_now_and_bright() -> void:
-	var tt := load("res://data/feel/test_toggles.tres") as TestTogglesData
-	var hit := tt.items.filter(func(it: Dictionary) -> bool: return it["id"] == &"waki_fx_look")
-	assert_int(hit.size()).is_equal(1)
-	assert_array(hit[0]["names"]).contains_exactly(["지금", "밝게"])
-	assert_int(hit[0]["default"]).is_equal(0)  # 사용자 12-14: 지금이 기본
-	assert_str((hit[0]["values"][0] as Resource).resource_path).is_equal(SET)
-	assert_str((hit[0]["values"][1] as Resource).resource_path).is_equal(BRIGHT)
-	assert_str((load("res://data/enemies/waegun_commander.tres") as Resource).get("attack_fx").resource_path).is_equal(SET)
+## 단계 (사용자 12-14 '추천' W): 바닥 자국은 그림과 같이 뜨지 않고 그림 60% 지점에, 빛 ≤0.25, 그림 ≤0.7초·한 겹.
+func test_ground_mark_follows_at_sixty_percent() -> void:
+	var fx := load(SET) as EnemyFxSet
+	var staged := 0
+	for v: SkillVfxData in fx.strike + fx.impact:
+		if v == null:
+			continue
+		assert_float(v.glow).is_less_equal(0.25)
+		assert_int(v.decal_layers).is_equal(1)
+		assert_float(v.decal_time).is_less_equal(0.7)
+		if v.has_decal():
+			assert_float(v.ground_time).is_equal(0.0)  # 그림과 같이 뜨는 바닥 자국 없음
+		if v.stack:
+			staged += 1
+			for d in v.stack.delays:
+				assert_float(d).is_greater_equal(v.decal_time * 0.6 - 0.001)
+			for g in v.stack.layers:
+				assert_float(g.ground_color.a).is_less_equal(0.35)
+	assert_int(staged).is_greater(0)

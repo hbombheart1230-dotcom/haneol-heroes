@@ -22,6 +22,8 @@
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_starlit.tres" id="syn_a"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_noon.tres" id="syn_b"]
+[ext_resource type="Resource" path="res://data/upgrades/branch_rules/sejong_echo.tres" id="rule_echo"]
+[ext_resource type="Resource" path="res://data/upgrades/branch_rules/sejong_stars.tres" id="rule_stars"]
 [ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
 [sub_resource type="Resource" id="Mod_jeong_dmg_v0"]
 script = ExtResource("3_mod")
@@ -319,6 +321,7 @@ id = &"star"
 title = "별"
 color = Color(0.98, 0.88, 0.5, 1)
 frame = Color(0.8, 0.85, 0.98, 1)
+rule = ExtResource("rule_stars")
 
 [sub_resource type="Resource" id="Branch_letter"]
 script = ExtResource("5_branch")
@@ -326,6 +329,7 @@ id = &"letter"
 title = "글자"
 color = Color(0.72, 0.92, 0.78, 1)
 frame = Color(0.42, 0.66, 0.5, 1)
+rule = ExtResource("rule_echo")
 
 [resource]
 script = ExtResource("1_pool")

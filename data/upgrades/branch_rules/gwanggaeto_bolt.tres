@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_syn"]
+[ext_resource type="Script" path="res://scripts/run/branch_rule_bolt.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/fx/branch_bolt_look.gd" id="5_look"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_bolt.png" id="3_tex"]
+[ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="9_mod"]
+[ext_resource type="Script" path="res://scripts/run/rule_twist.gd" id="9_tw"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("5_look")
+tex = ExtResource("3_tex")
+color = Color(0.62, 0.56, 0.92, 0.75)
+shade = Color(0.05, 0.04, 0.09, 0.5)
+thick = 12.0
+edge_gap = 26.0
+dashes = 3
+dash_share = 0.7
+life = 0.2
+erode_from = 0.6
+z = 5
+
+[sub_resource type="Resource" id="Mod_0"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"jumps"
+op = 0
+value = 1
+
+[sub_resource type="Resource" id="Twist_0"]
+script = ExtResource("9_tw")
+card = &"trail_power"
+mod = SubResource("Mod_0")
+line = "튀는 수 +1"
+
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"reach"
+op = 0
+value = 60.0
+
+[sub_resource type="Resource" id="Twist_1"]
+script = ExtResource("9_tw")
+card = &"trail_wide"
+mod = SubResource("Mod_1")
+line = "튀는 거리 +60"
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"forks"
+op = 0
+value = 1
+
+[sub_resource type="Resource" id="Twist_2"]
+script = ExtResource("9_tw")
+card = &"bolt_more"
+mod = SubResource("Mod_2")
+line = "두 적에게 동시에 튐"
+
+[sub_resource type="Resource" id="Mod_3"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"shock_root"
+op = 0
+value = 0.3
+
+[sub_resource type="Resource" id="Twist_3"]
+script = ExtResource("9_tw")
+card = &"bolt_power"
+mod = SubResource("Mod_3")
+line = "튄 졸병 0.3초 묶임"
+
+[sub_resource type="Resource" id="Mod_4"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"gap"
+op = 0
+value = -0.1
+
+[sub_resource type="Resource" id="Twist_4"]
+script = ExtResource("9_tw")
+card = &"bolt_fast"
+mod = SubResource("Mod_4")
+line = "빨리 번짐 (0.15 → 0.05초)"
+
+[sub_resource type="Resource" id="Rule"]
+script = ExtResource("2_rule")
+skills = Array[StringName]([&"thunder_trail", &"lightning"])
+jumps = 1
+reach = 140.0
+forks = 1
+frac = 0.5
+gap = 0.15
+shock_root = 0.0
+look = SubResource("Look")
+twists = Array[ExtResource("9_tw")]([SubResource("Twist_0"), SubResource("Twist_1"), SubResource("Twist_2"), SubResource("Twist_3"), SubResource("Twist_4")])
+
+[resource]
+script = ExtResource("1_syn")
+id = &"gw_rule_bolt"
+title = "번개 튐"
+description = "벼락에 맞은 적에서 가장 가까운 적으로 번개가 튄다"
+effect = SubResource("Rule")

@@ -36,6 +36,10 @@ enum Grade { NOW, STRONG, HERO }
 @export var hero_mark: SkillVfxData
 
 
+## 단계 넘김 그림 (BossPhases, 옛 붉은 인장 대신): 그 대장 영웅급 붓 고리 하나 (사용자 12-14). 비면 hero 벌의 것 → 맞닿음 칸.
+@export var phase: SkillVfxData
+
+
 ## 맞는 순간 세기 배율 (단계 '지금'이면 1).
 ## 공격 제 그림(EnemyAttackData.*_vfx) 중 영웅급 단계에서만 쓰는 것 (시마즈 판자·소다 항아리 고리 등). 다른 단계면 벌 칸으로.
 @export var hero_only: Array[SkillVfxData] = []

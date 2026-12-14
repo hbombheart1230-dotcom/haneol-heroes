@@ -28,10 +28,13 @@ var _tech_queued := false
 var _teched := false
 ## 붙잡힘 남은 초 (grab: 날기 전 그 자리).
 var _hold_left := 0.0
+## 벽에 박혔는데 아직 부르는 쪽(HeroKnockRun)이 멈춤·흔들림·소리를 안 냈다 (take_wall).
+var _wall_fresh := false
 
 
-## dir 쪽으로 날리기 시작 (kind = FLY / LAUNCH). 이미 날거나 쓰러져 있으면 새로 처음부터.
-func start(k: int, dir: Vector2, d: HeroKnockData) -> void:
+## dir 쪽으로 날리기 시작 (kind = FLY / LAUNCH / EDGE). 이미 날거나 쓰러져 있으면 새로 처음부터.
+## EDGE는 dist(px, 화면 끝까지 — HeroKnockRun.edge_px)를 간 뒤 그 자리에서 벽 튕김.
+func start(k: int, dir: Vector2, d: HeroKnockData, dist: float = -1.0) -> void:
 	_d = d
 	kind = k
 	_dir = dir.normalized() if dir.length_squared() > 0.0001 else Vector2.DOWN
@@ -39,6 +42,11 @@ func start(k: int, dir: Vector2, d: HeroKnockData) -> void:
 	_dist = d.launch_px if launch else d.fly_px
 	_time = maxf(d.launch_time if launch else d.fly_time, 0.02)
 	_height = d.launch_height if launch else d.fly_lift
+	if k == HeroKnockData.Knock.EDGE:
+		_dist = clampf(dist, d.edge_min_px, d.edge_max_px) if dist >= 0.0 else d.fly_px
+		_time = maxf(d.edge_time, 0.02)
+		_height = d.edge_lift
+	_wall_fresh = false
 	_ease = not launch  # 날아감은 처음 빠르고 끝에서 선다, 뜸은 고르게 흐른다
 	_t = 0.0
 	_bounced = false
@@ -118,22 +126,50 @@ func step(delta: float) -> Vector2:
 	var u1 := clampf(_t / _time, 0.0, 1.0)
 	var v := _dir * _dist * (_s(u1) - _s(u0)) / delta
 	if _t >= _time:
-		_land()
+		if kind == HeroKnockData.Knock.EDGE and not _bounced:
+			wall_hit()  # 화면 끝에 닿았다: 보이지 않는 벽에 박혀 튕김
+		else:
+			_land()
 	return v
 
 
 ## 날아가다 막혔다 (벽·전장 끝): 한 번만 반대로 살짝 튕긴다. 튕겼으면 true (부르는 쪽이 박힘 멈춤·흔들림).
 func wall_hit() -> bool:
-	if phase != Phase.FLY or _bounced or kind != HeroKnockData.Knock.FLY:
+	var edge := kind == HeroKnockData.Knock.EDGE
+	if phase != Phase.FLY or _bounced or (kind != HeroKnockData.Knock.FLY and not edge) or _hold_left > 0.0:
 		return false
 	_bounced = true
 	_dir = -_dir
-	_dist = _d.bounce_px
-	_time = maxf(_d.bounce_time, 0.02)
+	_dist = _d.edge_bounce_px if edge else _d.bounce_px
+	_time = maxf(_d.edge_bounce_time if edge else _d.bounce_time, 0.02)
 	_height = 0.0
 	_t = 0.0
 	walls += 1
+	_wall_fresh = true
 	return true
+
+
+## 밀리다 막혔다 (우두머리 밀치기, HeroKnockRun.push_blocked): 화면 끝 벽 튕김과 같게 into 반대로 되튀고 짧게 휘청.
+func bounce_off(into: Vector2, d: HeroKnockData) -> void:
+	start(HeroKnockData.Knock.EDGE, -into, d, 0.0)
+	_bounced = true
+	_dist = d.edge_bounce_px
+	_time = maxf(d.edge_bounce_time, 0.02)
+	_height = 0.0
+	walls += 1
+	_wall_fresh = true
+
+
+## 벽 박힘을 한 번만 받는다 (부르는 쪽이 멈춤·흔들림·소리를 낼 때). 새로 박혔으면 true.
+func take_wall() -> bool:
+	var w := _wall_fresh
+	_wall_fresh = false
+	return w
+
+
+## 화면 끝 밀침 중 (EDGE, 날기) — 카메라가 따라가지 않고 멈춰 있게 (Feedback).
+func holds_camera() -> bool:
+	return phase == Phase.FLY and kind == HeroKnockData.Knock.EDGE
 
 
 ## 내닫기를 눌렀다: 착지 직후 tech_window 안이면 바로 일어나고 true (그 내닫기를 한다).
@@ -158,7 +194,7 @@ func _land() -> void:
 		_stand()
 		return
 	phase = Phase.DOWN
-	_down_left = _d.down_time
+	_down_left = _d.edge_stagger if kind == HeroKnockData.Knock.EDGE else _d.down_time  # 화면 끝: 짧은 비틀거림
 
 
 func _stand() -> void:
@@ -169,5 +205,6 @@ func _stand() -> void:
 ## 구역 넘기·판 끝: 바로 끝 (무적도 없음).
 func stop() -> void:
 	phase = Phase.NONE
+	_wall_fresh = false
 	_hold_left = 0.0
 	_invuln_left = 0.0

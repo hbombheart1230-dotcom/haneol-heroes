@@ -7,6 +7,7 @@ extends RefCounted
 
 ## {t0: 시작 실제 시각(초), side: 젖히는 쪽(+1 오른쪽으로 눕힘), d: BossFrenzyData}
 const META := &"frenzy_roar_motion"
+const REST := [0.0, 1.0, 0.0]  ## 포효 없음 (읽기 전용)
 
 
 static func now() -> float:
@@ -42,7 +43,7 @@ static func amount(e: Enemy) -> float:
 static func offset(e: Enemy) -> Array:
 	var k := amount(e)
 	if k <= 0.0:
-		return [0.0, 1.0, 0.0]
+		return REST
 	var m: Dictionary = e.get_meta(META)
 	var d: BossFrenzyData = m["d"]
 	var t := now() - float(m["t0"])

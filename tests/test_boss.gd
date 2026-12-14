@@ -90,7 +90,8 @@ func test_dash_out_of_charge_lane_is_immediate_evade() -> void:
 	player.request_dash(Vector2.DOWN)
 	player.global_position = Vector2(0, 200)  # 돌진 경로 밖으로
 	a.tick(DT, Vector2(300, 0), player)
-	assert_float(player.skill_invuln_left()).is_greater(0.0)
+	assert_bool(a._evaded).is_true()  # 빠져나가는 그 틱에 곧바로 피함 처리
+	assert_float(player.skill_invuln_left()).is_equal(player.evade_invuln_time)  # 회피 무적은 12-14부터 0 (시험판·출시 같게)
 	var r := _run(a, Vector2(300, 0), 1.0)
 	assert_array(r).is_equal([EnemyAttack.Result.EVADED])
 

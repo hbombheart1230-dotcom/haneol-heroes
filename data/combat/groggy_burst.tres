@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GroggyBurstData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/groggy_burst_data.gd" id="1_gb"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+
+[sub_resource type="Resource" id="Burst"]
+script = ExtResource("2_atk")
+resource_name = "groggy_burst"
+kind = 2
+anim = &"slam"
+trigger_range = 9999.0
+windup = 0.42
+radius = 340.0
+bypass_cap = true
+damage = 6
+cooldown = 1.2
+recovery = 0.45
+frame_hp_frac = 0.05
+hero_knock = 4
+
+[resource]
+script = ExtResource("1_gb")
+enabled = true
+attack = SubResource("Burst")
+start_window = 1.0

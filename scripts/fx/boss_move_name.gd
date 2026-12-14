@@ -1,9 +1,11 @@
 class_name BossMoveName
 extends RefCounted
 ## 대장 기술 이름을 예고 시작에 대장 옆 붓글씨로 띄운다 (메인 12-13: 필살 크게, 간판 작게, 판마다 처음 몇 번만 크게).
-## FxLayer.add_label을 그대로 쓴다 (먹 글씨 + 종이색 테두리, 떠오르며 흐려짐). 판정·시간은 건드리지 않는다.
+## FxLayer.add_label을 그대로 쓴다 (한지빛 글씨 + 먹 테두리, 떠오르며 흐려짐). 판정·시간은 건드리지 않는다.
 
 const STYLE := preload("res://data/feel/move_name_style.tres")
+## add_label이 글을 올려 놓는 몫 (pos -34, 그릴 때 -30): 글 윗끝 = 자리 - (이 값 + 떠오름 + 글 크기).
+const LABEL_RISE := 64.0
 
 
 ## 글씨 크기 (순수, 시험용). n = 이 판에서 이 이름을 이미 띄운 횟수. 0이면 안 띄움.
@@ -15,18 +17,30 @@ static func size_for(rank: EnemyAttackData.MoveRank, n: int, st: MoveNameStyle =
 	return st.pilsal_size if rank == EnemyAttackData.MoveRank.PILSAL else st.signature_size
 
 
+## 이 판에서 이 이름을 띄운 횟수를 적는 meta 키. 이름에 빈칸·한글이 있어 그대로는 meta 이름이 안 됨 (Godot가 거부 → 셈이 안 늘어 늘 크게 뜨던 것, 12-14) → 이름의 md5.
+static func count_key(move_name: String) -> StringName:
+	return StringName("move_name_n_" + move_name.md5_text())
+
+
+## 이번에 띄울 글씨 크기를 정하고 횟수를 하나 올린다 (0이면 안 띄움, 셈도 그대로).
+static func take_size(o: Object, d: EnemyAttackData) -> int:
+	var key := count_key(d.move_name)
+	var n := int(o.get_meta(key, 0))
+	var fs := size_for(d.move_rank, n)
+	if fs > 0:
+		o.set_meta(key, n + 1)
+	return fs
+
+
 ## 예고 시작 (EnemyAttackFx.windup).
 static func show(e: Enemy, d: EnemyAttackData) -> void:
 	if d == null or d.move_name == "" or e == null:
 		return
 	if is_big_beat(d, e.data):  # 큰 박자 필살 이름은 BossBreakCheck 외침 글자(BigBeat.label)가 띄운다 (boss-big-beat 12-13 (가))
 		return
-	var key := StringName("move_name_n_" + d.move_name)
-	var n := int(e.get_meta(key, 0))
-	var fs := size_for(d.move_rank, n)
+	var fs := take_size(e, d)
 	if fs <= 0:
 		return
-	e.set_meta(key, n + 1)
 	var fb := Feedback.instance
 	if fb == null or fb.fx == null:
 		return
@@ -34,7 +48,18 @@ static func show(e: Enemy, d: EnemyAttackData) -> void:
 	var dur_mult := STYLE.time / maxf(im.number_time * 1.3, 0.01)
 	var k := STYLE.signature_offset_k if d.move_rank == EnemyAttackData.MoveRank.SIGNATURE else STYLE.offset_k
 	var pos := e.global_position + k * e.body_radius * e.size_mult
+	if fb.fx.is_inside_tree():  # 대장이 화면 위쪽이면 이름이 체력 막대 밑·화면 밖으로 → 윗줄(HUD) 아래로 내려 붙인다 (12-14)
+		var xf := fb.fx.get_global_transform_with_canvas()
+		var lift := (LABEL_RISE + im.number_rise + fs) * absf(xf.get_scale().y)
+		var sp := xf * pos
+		sp.y = below_hud(sp.y, fb.fx.get_viewport_rect().size.y, lift)
+		pos = xf.affine_inverse() * sp
 	fb.fx.add_label(pos, d.move_name, STYLE.color, fs, dur_mult)
+
+
+## 화면 y (순수, 시험용): 글 윗끝(y - lift)이 윗줄 HUD(화면 높이 × STYLE.top_frac) 아래에 오도록 내린다. 이미 아래면 그대로.
+static func below_hud(screen_y: float, vp_h: float, lift: float, st: MoveNameStyle = STYLE) -> float:
+	return maxf(screen_y, vp_h * st.top_frac + lift)
 
 
 ## 큰 박자 공격인지 (순수, 시험용): 우두머리 BigBeat.attack이거나, 자원 이름이 beat_* (Beat_* 규칙, 이어치기 포함).

@@ -4,8 +4,7 @@ extends Resource
 ## 서 있는 동안 우두머리를 치면 회색·흰 먹 튐 '막힘', 군기를 꺾으면 우두머리 무력화 게이지를 크게 깎는다. 비면 끔.
 
 @export_group("알림 (BossFlagPrompt)")
-## 끄면 알림 글·소리 없음 (시험 스위치 '깃발 알림', 디버그 빌드만). 막힘·꺾기 몫은 그대로.
-@export var prompt: bool = true
+## 군기를 세우면 알림 글·소리 (12-14 스위치 접음).
 @export var prompt_text: String = "깃발을 꺾어라"
 ## 이 우두머리가 군기를 세운 앞 이 번까지는 크게, 그 뒤로는 작고 짧게.
 @export var prompt_full_times: int = 2

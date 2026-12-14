@@ -23,8 +23,6 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var trio := a[1] if a.size() > 1 else "hansan"
 	var grade := a[2] if a.size() > 2 else "strong"
-	var by_move := not (a.size() > 3 and a[3] == "shape")  # 넷째 인자 shape = 기술별 그림 끔 (모양별, 12-14 move_tag 전후)
-	MoveVfxTable.data().by_move = by_move
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	for p: String in SETS:  # 캐시된 벌 하나를 모든 중장이 같이 쓴다
 		(load(p) as EnemyFxSet).grade = EnemyFxSet.Grade.NOW if grade == "now" else EnemyFxSet.Grade.STRONG
@@ -62,5 +60,5 @@ func _run() -> void:
 		pm = maxi(pm, r[1])
 	var n := maxi(rows.size(), 1)
 	var alive := mids.filter(func(m) -> bool: return is_instance_valid(m) and m.health and not m.health.is_dead()).size()
-	print("MCOST %s %s frames %d draws_avg %.1f draws_max %d prims_avg %.0f prims_max %d alive %d%s" % [trio, grade, rows.size(), dsum / n, dm, psum / n, pm, alive, "" if by_move else " shape"])
+	print("MCOST %s %s frames %d draws_avg %.1f draws_max %d prims_avg %.0f prims_max %d alive %d%s" % [trio, grade, rows.size(), dsum / n, dm, psum / n, pm, alive, ""])
 	quit()

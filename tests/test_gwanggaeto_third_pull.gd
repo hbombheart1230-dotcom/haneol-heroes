@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 광개토 3타 끌어당기기 (사용자 12-08 '오케이', 스위치 없음): 1·2타는 그대로, 3타 내려치기 직전에 둘레 적을 약 50px 당긴 뒤 쾅.
 ## 12-09 약하게 (반지름 150·거리 25·졸병만) → 12-14 '18.9 손맛' 되돌림 (사용자 '쓰는 맛이 확 떨어졌다', 메인): 210·50, 대장급만 빠짐 (정예·중장병은 끌림).
-## 시험 스위치 '광개토 1번·3타' 끔이면 12-09 값 (data/feel/test_toggles.tres).
+## 12-09 값 스위치는 12-14에 접음 (18.9 값이 기본).
 ## 값은 MeleePullData (data/heroes/pull/gwanggaeto_third.tres), 움직임은 EnemyLaunch, 적 배율을 따른다 (우두머리 0.1 = 거의 안 끌림).
 
 const GW := preload("res://data/heroes/gwanggaeto.tres")

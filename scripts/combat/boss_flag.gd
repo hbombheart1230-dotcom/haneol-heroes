@@ -34,7 +34,7 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 		if not fw.has_meta(NO_CREDIT):  # 영웅이 꺾었을 때만 (정리·적 화살은 아님)
 			on_broken(e))
 	var d := data_of(e)
-	if d and d.prompt:
+	if d:
 		BossFlagPrompt.show_for(e, d, n <= d.prompt_full_times)
 
 

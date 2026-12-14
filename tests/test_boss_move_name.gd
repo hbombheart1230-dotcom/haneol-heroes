@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 대장 기술 이름 붓글씨 (BossMoveName): 필살 크게, 간판 작게, 판마다 처음 몇 번만 크게. 먹 글씨 (빨강·금색 없음).
+## 대장 기술 이름 붓글씨 (BossMoveName): 필살 크게, 간판 작게, 판마다 처음 몇 번만 크게. 한지빛 글씨 + 먹 테두리 (빨강·금색 없음).
 
 const RANK := EnemyAttackData.MoveRank
 
@@ -15,11 +15,38 @@ func test_pilsal_big_signature_smaller_then_small() -> void:
 	assert_int(BossMoveName.size_for(RANK.NONE, 0)).is_equal(0)
 
 
+## 빈칸·한글 이름도 셈이 쌓인다 (12-14: 'move_name_n_군기 꽂기'를 Godot가 meta 이름으로 거부해 늘 크게 뜨던 것): 처음 두 번 크게, 셋째부터 작게.
+func test_spaced_name_big_twice_then_small() -> void:
+	var st := BossMoveName.STYLE
+	assert_bool(String(BossMoveName.count_key("군기 꽂기")).is_valid_identifier()).is_true()
+	assert_bool(BossMoveName.count_key("군기 꽂기") != BossMoveName.count_key("불판자 길")).is_true()
+	var o := Node.new()
+	var d := EnemyAttackData.new()
+	d.move_name = "군기 꽂기"
+	d.move_rank = RANK.SIGNATURE
+	var got: Array[int] = []
+	for i in st.big_count + 2:
+		got.append(BossMoveName.take_size(o, d))
+	var want: Array[int] = []
+	for i in st.big_count:
+		want.append(st.signature_size)
+	want.append_array([st.small_size, st.small_size])
+	assert_array(got).is_equal(want)
+	var other := EnemyAttackData.new()
+	other.move_name = "불판자 길"
+	other.move_rank = RANK.SIGNATURE
+	assert_int(BossMoveName.take_size(o, other)).is_equal(st.signature_size)  # 이름마다 따로 센다
+	o.free()
+
+
 func test_style_time_and_ink_colour() -> void:
 	var st := BossMoveName.STYLE
 	assert_float(st.time).is_equal_approx(0.8, 0.001)
 	var c := st.color
-	assert_bool(c.r < 0.3 and c.g < 0.3 and c.b < 0.3).override_failure_message("먹 글씨").is_true()
+	assert_bool(c.is_equal_approx(UiStyle.PAPER)).override_failure_message("한지빛 글씨 (12-14)").is_true()
+	var ol := Feedback.feel_data().impact_data().number_outline_color
+	assert_float(ol.get_luminance()).is_less(0.2)  # 먹 테두리
+	assert_bool(c.r > c.g + 0.3 and c.g < 0.5).override_failure_message("빨강 아님").is_false()
 
 
 ## 판 시작 예열: 한산 우두머리(와키자카)의 간판 '군기 꽂기'를 큰 크기·작은 크기 둘 다 미리 그린다.
@@ -50,3 +77,14 @@ func test_signature_above_head() -> void:
 	assert_float(st.signature_offset_k.x).is_equal(0.0)
 	assert_float(st.signature_offset_k.y).is_less(-2.0)
 	assert_float(st.offset_k.x).is_greater(1.0)
+
+
+## 대장이 화면 위쪽이면 이름을 윗줄 HUD 아래로 내린다 (12-14: 와키·시마즈 간판 이름이 체력 막대 밑에 숨던 것). 아래면 그대로.
+func test_name_kept_below_hud() -> void:
+	var st := BossMoveName.STYLE
+	assert_float(st.top_frac).is_between(0.15, 0.3)
+	var h := 587.0
+	var lift := 100.0
+	assert_float(BossMoveName.below_hud(-40.0, h, lift)).is_equal_approx(h * st.top_frac + lift, 0.01)
+	assert_float(BossMoveName.below_hud(400.0, h, lift)).is_equal(400.0)
+	assert_float(BossMoveName.below_hud(-40.0, h, lift) - lift).is_greater_equal(h * st.top_frac)

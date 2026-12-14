@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/ground.png" id="t_ground"]
+
+[resource]
+script = ExtResource("2_vfx")
+resource_name = "oidang hop thud"
+shape = 3
+count = 6
+aim = 0
+speed = Vector2(120, 280)
+damping = 4.0
+gravity = 500.0
+spawn_radius = 40.0
+life = Vector2(0.25, 0.45)
+size = Vector2(7, 14)
+size_end = 0.4
+spin = 6.0
+color = Color(0.3, 0.32, 0.24, 1)
+color_end = Color(0.1, 0.1, 0.08, 0)
+decal = ExtResource("t_ground")
+decal_size = 210
+decal_grow = 1.08
+decal_time = 0.45
+decal_fade_in = 0.03
+decal_layers = 0
+glow = 0.0

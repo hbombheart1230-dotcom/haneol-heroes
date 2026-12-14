@@ -150,6 +150,15 @@ static func slam_leap(e: Enemy, a: EnemyAttack) -> Vector2:
 	return dir * speed
 
 
+## 뛰기(HOP) 방향: 영웅 쪽 단위 벡터, hop_stop이 있으면 남은 거리 ÷ 한 번 뛰는 거리로 줄인다 (FormationBrain.hop_dir과 같은 약속).
+static func hop_dir(e: Enemy) -> Vector2:
+	var b := e.brain.beh if e.brain else null
+	if b == null or b.hop_stop <= 0.0 or e.target == null or not is_instance_valid(e.target):
+		return dir_to_target(e)
+	var d := e.target.global_position - e.global_position
+	return d.normalized() * clampf((d.length() - b.hop_stop) / maxf(b.hop_distance, 1.0), 0.0, 1.0) if d.length_squared() > 1.0 else Vector2.ZERO
+
+
 static func dir_to_target(e: Enemy) -> Vector2:
 	if e.target == null or not is_instance_valid(e.target):
 		return Vector2.ZERO

@@ -179,15 +179,21 @@ enum LeapStyle { JUMP, BURROW }
 ## 0보다 크면 그림자가 영웅 대신 영웅 등 뒤 이 거리(px) 자리로 간다 (영웅이 보는 쪽 반대, 매 프레임 다시). 사라질 때·나타날 때
 ## smoke_vfx를 터뜨린다. 명량 검은 자객 그림자 걸음: 반지름 0(떨어지는 것 없음) 이 동작 + 이어치기 찌르기 (등 뒤 알림이 그 예고를 알림).
 @export var leap_behind_px: float = 0.0
+## 뛰기(JUMP) 착지 때 이 그림도 터뜨린다 (공용 먼지에 더해, 오이당 진흙 튐 12-14). 비면 공용 먼지만.
+@export var leap_land_vfx: SkillVfxData
+## 0보다 크면 뛰기 그림자가 높이 떠 있을 때 이 몫 크기에서 내려앉을수록 제 크기로 커진다 (오이당 '크게 뛰는 수' 예고 12-14). 0 = 늘 같은 크기.
+@export var leap_shadow_grow: float = 0.0
 ## PULL: 맞은 플레이어를 적 쪽으로 끌어오는 거리(px)와 시간(초).
 @export var pull_distance: float = 0.0
 @export var pull_time: float = 0.25
 ## 맞은 영웅을 이 적에게서 바깥으로 미는 거리(px, 0이면 없음). 시간은 pull_time. 종류와 상관없이 (충격파 밀쳐내기).
 @export var push_distance: float = 0.0
 ## 맞은 영웅을 날리나·띄우나 (HeroKnockData.Knock 번호): 규칙대로(우두머리 큰 한 방, 종류별) / 없음 / 날아감 / 뜸.
-@export_enum("규칙대로", "없음", "날아감", "뜸") var hero_knock: int = 0
+@export_enum("규칙대로", "없음", "날아감", "뜸", "화면 끝") var hero_knock: int = 0
 ## 타격 순간 예고 자리(target_point)에 남는 느리게 장판 (끈끈이 침, GroundPatch). 비면 없음.
 @export var patch: GroundPatchData
+## 0보다 크면 장판을 한 자리 대신 줄(돌진·찌르기) 길이를 따라 이만큼 나눠 깐다 (시마즈 돌진 뒤 불판자 자국, 12-14). 상한은 patch.cap.
+@export var patch_trail: int = 0
 
 @export_group("묶기·여러 자리·세우기 (우두머리 뽑기 기술)")
 ## 맞은 영웅을 이만큼(초) 묶는다: 걷기만 멈추고 내닫기로 풀린다 (CcGuard 버팀: 버팀 중엔 누구의 묶기도 안 걸림). 0이면 없음.
