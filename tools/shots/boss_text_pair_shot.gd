@@ -57,6 +57,11 @@ func _run() -> void:
 	boss.attack.set_patterns(keep)
 	var f := BossFrame.of(boss)
 	var line := f.pilsal_lines[0] if f and f.pilsal_lines.size() > 0 else 0.85
+	var ent := f.calls.entrance_hp if f and f.calls else 0.0
+	if ent > line:  # 실제 판 차례: 등장 부르기 줄을 먼저 넘기고 몇 초 뒤 필살 줄
+		boss.health.current = int(boss.health.max * (ent + 0.01))
+		boss.health.damage(int(boss.health.max * 0.02))
+		await _wait(6.0, player)
 	boss.health.current = int(boss.health.max * (line + 0.01))
 	boss.health.damage(int(boss.health.max * 0.02))
 	var beat := BossBigBeat.of(boss)
