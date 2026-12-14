@@ -90,6 +90,7 @@ func _pair(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var on := root.get_texture().get_image()
+	var draws := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	var texts := _labels()
 	FxLayer.numbers_hidden = true
 	_redraw_fx()
@@ -106,6 +107,7 @@ func _pair(name: String) -> void:
 	on.save_png("%s/%s_on.png" % [out, name])
 	off.save_png("%s/%s_off.png" % [out, name])
 	_measure(name, on, off, texts)
+	print("TEXTDRAW %s draws %d" % [name, draws])
 
 
 func _measure(name: String, on: Image, off: Image, texts: String) -> void:
