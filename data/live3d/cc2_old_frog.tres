@@ -57,6 +57,7 @@ clips = Array[Dictionary]([{
 ortho_size = 2.7
 frame = 224
 render_scale = 2.0
+run_px_per_sec = 89.9
 ink = {
 "grain": 0.0,
 "inner_line": 0.0,

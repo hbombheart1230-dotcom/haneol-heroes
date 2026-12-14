@@ -39,6 +39,6 @@ func chosen() -> Array[StageAccent]:
 func active(stage: int) -> Array[StageAccent]:
 	var out: Array[StageAccent] = []
 	for acc in chosen():
-		if acc and acc.vfx and stage >= acc.from_stage:
+		if acc and acc.vfx and acc.on_at(stage):
 			out.append(acc)
 	return out

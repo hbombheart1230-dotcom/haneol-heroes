@@ -152,7 +152,8 @@ func test_blocked_hit_mark_per_boss_with_gap() -> void:
 	assert_float(float(b.get_meta(BossFlag.BLOCK_AT))).is_greater(t0 - BossArmorFx.GAP)
 
 
-func test_after_groggy_check_cannot_reopen_until_boss_strikes() -> void:
+## 그로기 뒤 쉼 동안엔 필살(셈)을 걸지 않는다 — 셈이 안 깎이는 때라 걸면 못 깨는 셈이 된다 (메인 12-14). 한 번 친 뒤 건다.
+func test_after_groggy_pilsal_waits_until_boss_strikes() -> void:
 	var b := _boss()
 	var bb := BossBigBeat.attach(b, b.data.boss_feel.big_beat)
 	b.attack._since_strike = 1000.0  # 오래 치지 않음 (아래에서 한 번 친다)
@@ -161,17 +162,16 @@ func test_after_groggy_check_cannot_reopen_until_boss_strikes() -> void:
 	assert_bool(BossFrame.resting(b)).is_true()
 	b.health.current = int(b.health.max * 0.69)
 	bb.tick(0.05)
+	assert_bool(BossBreakCheck.checking(b)).is_false()  # 쉼 동안: 필살을 미룸
+	assert_bool(bb.clock.pending).is_true()  # 접지 않고 기다림
+	b.attack.strikes += 1  # 우두머리가 한 번 쳤다
+	now += 0.1
+	bb.tick(0.05)
 	assert_bool(BossBreakCheck.checking(b)).is_true()
 	now += 0.5
 	var r0 := BossBreak.ratio(b)
 	b.health.damage(200)
-	BossBreak.cut_share(b, 0.9)
-	assert_float(BossBreak.ratio(b)).is_equal(r0)  # 셈 동안 맞음·군기 꺾기 모두 안 깎음 (그 필살은 나간다)
-	b.attack.strikes += 1  # 우두머리가 한 번 쳤다
-	now += 0.1
-	assert_bool(BossFrame.resting(b)).is_false()
-	b.health.damage(200)
-	assert_float(BossBreak.ratio(b)).is_less(r0)
+	assert_float(BossBreak.ratio(b)).is_less(r0)  # 보이는 셈은 깎인다
 
 
 func test_rest_ends_after_max_without_strike() -> void:

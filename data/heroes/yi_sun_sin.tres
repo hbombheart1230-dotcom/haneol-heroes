@@ -69,6 +69,7 @@ vfx = ExtResource("acc_ring")
 points = PackedVector2Array(0, 0)
 size_k = 0.3
 delay = 0.55
+to_stage = 1
 
 [sub_resource type="Resource" id="acc_c2"]
 script = ExtResource("acc_script")
@@ -78,6 +79,7 @@ points = PackedVector2Array(0.118, -0.588, 0.118, 0.588)
 size_k = 0.55
 delay = 0.55
 step = 0.08
+to_stage = 2
 
 [sub_resource type="Resource" id="acc_c3"]
 script = ExtResource("acc_script")
@@ -88,6 +90,7 @@ size_k = 0.32
 step = 0.08
 dir_mode = 1
 delay = 0.55
+to_stage = 3
 
 [sub_resource type="Resource" id="Attack_yi"]
 script = ExtResource("2_attack")

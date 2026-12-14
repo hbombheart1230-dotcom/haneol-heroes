@@ -181,3 +181,16 @@ func test_counter_one_sheet_no_blink_streak() -> void:
 	var other := SkillVfxData.new()
 	other.growth = true
 	assert_int(other.layers_for(4)).is_greater(1)  # 기본은 성장 장 수 그대로
+
+
+## 울돌목 나 (사용자 12-14): 성장 얹기는 단계당 한 가지 (다음 단계 그림으로 바뀐다).
+func test_counter_growth_one_accent_per_stage() -> void:
+	var c: CounterSlashSkill = (load(YI) as HeroData).kit.counter
+	for st in 5:
+		var kinds := {}
+		for it in StageLookFx.plan_growth(c.accents, st, Vector2.ZERO, Vector2.RIGHT, 100.0):
+			kinds[it["vfx"]] = true
+		assert_int(kinds.size()).override_failure_message("단계 %d" % st).is_less_equal(1)
+	var a := StageAccent.new()
+	a.from_stage = 2
+	assert_bool(a.on_at(4)).is_true()  # to_stage 기본 = 끝까지 (다른 기술 그대로)
