@@ -10,8 +10,8 @@
 [sub_resource type="Resource" id="Look"]
 script = ExtResource("5_look")
 tex = ExtResource("3_tex")
-color = Color(0.1, 0.08, 0.12, 0.7)
-size = Vector2(14, 18)
+color = Color(0.08, 0.06, 0.1, 0.88)
+size = Vector2(18, 23)
 wobble_from = 0.6
 wobble = 0.35
 

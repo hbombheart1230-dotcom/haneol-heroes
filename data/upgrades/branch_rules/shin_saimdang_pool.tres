@@ -10,10 +10,10 @@
 [sub_resource type="Resource" id="Look"]
 script = ExtResource("5_look")
 tex = ExtResource("3_tex")
-color = Color(0.08, 0.07, 0.1, 0.3)
+color = Color(0.08, 0.07, 0.1, 0.2)
 open_time = 0.2
 erode_from = 0.6
-draw_scale = 1.15
+draw_scale = 0.9
 
 [sub_resource type="Resource" id="Mod_0"]
 script = ExtResource("9_mod")

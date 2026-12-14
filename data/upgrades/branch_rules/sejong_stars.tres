@@ -12,10 +12,10 @@
 script = ExtResource("5_look")
 line_tex = ExtResource("3_line")
 star_tex = ExtResource("4_dot")
-line_color = Color(0.14, 0.18, 0.32, 0.45)
-star_color = Color(0.22, 0.3, 0.55, 0.8)
+line_color = Color(0.14, 0.18, 0.32, 0.38)
+star_color = Color(0.16, 0.22, 0.48, 0.92)
 line_px = 5.0
-star_px = 26.0
+star_px = 32.0
 erode_from = 0.6
 
 [sub_resource type="Resource" id="Mod_0"]
