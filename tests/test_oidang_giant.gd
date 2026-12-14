@@ -28,6 +28,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	EnemyAttack.active_windups = 0
+	BossSim.reset_globals()
 	EnemyAttack.clock = Callable()
 
 
@@ -154,3 +155,37 @@ func test_overlap_turns_on_under_the_giant_only() -> void:
 	player.global_position = r.position + Vector2(-200, r.size.y * 0.5)  # 몸 밖 왼쪽
 	o.tick(0.2, player)
 	assert_bool(o.on).is_false()
+
+
+## 12-14 메인: 거인은 따라붙는 내닫기가 없고 깡충 뛰어(+큰 뜀) 거리를 좁힌다 (test_boss_chase_report에서 빠진 대신).
+## 순신이 1000 떨어져 가만히 있으면 10초 안에 260 안으로 오거나 영웅을 겨눈 예고를 시작하고, 그동안 몸이 영웅 쪽으로 다가왔다.
+func test_giant_closes_distance_by_hopping() -> void:
+	var d := ResourceLoader.load("res://data/enemies/cc_frog.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
+	var sim := BossSim.new(self)
+	sim.use_hero("res://data/heroes/yi_sun_sin.tres", 90.0, 170.0)
+	await sim.setup(d, 11)
+	sim.run(BossSim.Bot.DODGE, 6.0)  # 등장 멈춤이 풀린 뒤
+	sim.player.global_position = sim.boss.global_position + Vector2(0, 1000.0)
+	if sim.boss.attack:
+		sim.boss.attack.cancel()
+	sim.player.set_move_input(Vector2.ZERO)
+	var start := sim.boss.global_position
+	var t := 0.0
+	var reached := -1.0
+	while t < 10.0 and not sim.player.is_dead() and is_instance_valid(sim.boss):
+		sim.run(BossSim.Bot.IDLE, 0.1)
+		t += 0.1
+		var gap := sim.player.global_position.distance_to(sim.boss.global_position)
+		if gap <= 260.0 or (sim.boss.attack != null and sim.boss.attack.state == EnemyAttack.State.WINDUP):
+			reached = t
+			break
+	var moved := sim.boss.global_position.distance_to(start) if is_instance_valid(sim.boss) else 0.0
+	var dashes := 0
+	if is_instance_valid(sim.boss) and sim.boss.has_meta(BossChaseDash.META):
+		dashes = (sim.boss.get_meta(BossChaseDash.META) as BossChaseDash).dashes
+	print("[giant-chase] cc_frog far 1000: engaged %.1fs moved %.0f dashes %d" % [reached, moved, dashes])
+	sim.free_all()
+	assert_float(reached).override_failure_message("giant never closed in").is_greater(0.0)
+	assert_float(reached).is_less_equal(8.0)
+	assert_float(moved).override_failure_message("giant did not hop toward the hero").is_greater(100.0)  # 깡충 한 번 170 (hop_distance)
+	assert_int(dashes).is_equal(0)  # 거인은 따라붙는 내닫기 없음
