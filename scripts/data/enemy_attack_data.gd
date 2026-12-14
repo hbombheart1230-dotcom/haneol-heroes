@@ -86,6 +86,9 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 켜면 이 공격이 맞았을 때는 이어치기를 하지 않는다 (피하거나 빗나갔을 때만 둘째 타가 피한 자리를 다시 겨눔 — 어려움 읽는 수 '이어 치기',
 ## BossLevels가 AttackLevelData.follow_by_level로 켬. 원본 .tres에는 쓰지 않는다).
 @export var follow_if_evaded: bool = false
+## 켜면 이 공격이 맞았을 때만 이어치기를 한다 (피하거나 빗나가면 사슬 끝 — 와키 갈고리 당기기 → 갈고리 끝 베기, 12-14).
+## 빗나간 뒤 때릴 틈은 miss_recovery로 따로 둔다.
+@export var follow_if_hit: bool = false
 ## 우두머리 카운터 신호 (BossCounter): 켜면 예고 시작 때 금빛 창이 열려 그 안에 맞은 반격이 무력화를 크게 깎는다.
 @export var counter_cue: bool = false
 ## 받아치기 자세 (HitCounter, 12-13 공용): 이 공격 예고(자세) 중 영웅에게 맞으면 곧장 이 반격으로 넘어간다 (반격 자기 예고로 다시 시작).
@@ -220,6 +223,9 @@ enum LeapStyle { JUMP, BURROW }
 ## SHOOT: 빗나간 탄이 쏠 때 영웅이 있던 자리에 꽂혀 남는다 (StuckBlade). 이어치기의 marks(Place.STUCK)가 그 자리들에서 터진다.
 ## 명량 쌍칼 무사 '꽂힌 칼 터뜨리기' — 피한 뒤 제자리 반격에 맞서는 적 (myeongnyang_mid_moves.md).
 @export var stick_on_miss: bool = false
+
+## 대장 결정타 (BossCommit, 12-14): 예고 뒤 공격을 빠르고 멀리 + 사슬 끝 둘째 타. 비면 지금 그대로.
+@export var commit: StrikeCommitData
 
 ## 어려움·지옥판 (간판 기술 키우기, BossLevels가 우두머리 데이터 사본에 입힌다). 비면 모든 난이도 같음.
 @export var level_up: AttackLevelData

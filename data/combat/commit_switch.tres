@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="CommitSwitchData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/commit_switch_data.gd" id="1_sw"]
+
+[resource]
+script = ExtResource("1_sw")
+enabled = true

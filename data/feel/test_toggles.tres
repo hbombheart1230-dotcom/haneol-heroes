@@ -60,4 +60,12 @@ items = Array[Dictionary]([{
 "prop": "enabled",
 "res": "res://data/combat/groggy_burst.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"boss_commit",
+"label": "대장 결정타",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/combat/commit_switch.tres",
+"values": [true, false]
 }])
