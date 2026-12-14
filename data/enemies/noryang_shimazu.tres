@@ -61,55 +61,37 @@ recovery = 0.3
 bypass_cap = true
 resource_name = "read_far"
 
-[sub_resource type="Resource" id="S_ch3c"]
+[sub_resource type="Resource" id="S_cross2"]
 script = ExtResource("2_attack")
-kind = 4
-move_name = "어깨 밀어 돌진"
-anim = &"charge"
-live_anim = &"l_charge"
+kind = 3
+anim = &"attack2"
+live_anim = &"l_combo"
+trigger_range = 260.0
+windup = 0.45
+radius = 250.0
+angle_degrees = 150.0
+damage = 16
+cooldown = 3.0
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="S_cross"]
+script = ExtResource("2_attack")
+kind = 6
+move_name = "십자 베기"
+anim = &"attack2"
+live_anim = &"l_slash"
 trigger_range = 300.0
 windup = 0.8
-length = 460.0
-width = 110.0
-miss_overshoot = 80.0
-miss_recovery = 0.8
-damage = 12
-cooldown = 3.4
-recovery = 0.5
-bypass_cap = true
-
-[sub_resource type="Resource" id="S_ch3b"]
-script = ExtResource("2_attack")
-kind = 4
-move_name = "어깨 밀어 돌진"
-anim = &"charge"
-live_anim = &"l_charge"
-trigger_range = 300.0
-windup = 0.8
-length = 460.0
-width = 110.0
-damage = 12
-cooldown = 3.4
-recovery = 0.2
-bypass_cap = true
-follow_up = SubResource("S_ch3c")
-follow_gap = 0.3
-
-[sub_resource type="Resource" id="S_ch3a"]
-script = ExtResource("2_attack")
-kind = 4
-move_name = "어깨 밀어 돌진"
-anim = &"charge"
-live_anim = &"l_charge"
-trigger_range = 300.0
-windup = 0.9
-length = 460.0
-width = 110.0
+length = 340.0
+width = 100.0
 damage = 20
 cooldown = 3.4
 recovery = 0.2
 bypass_cap = true
-follow_up = SubResource("S_ch3b")
+strike_sfx = &"e_swing"
+follow_up = SubResource("S_cross2")
 follow_gap = 0.3
 
 [sub_resource type="Resource" id="S_ch2b"]
@@ -225,7 +207,7 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("S_cut"), SubResource("S_ch3a"), SubResource("S_planks3")])
+patterns = Array[ExtResource("2_attack")]([SubResource("S_cut"), SubResource("S_cross"), SubResource("S_planks3")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_ny_gunner")])
 invuln_time = 1.8
@@ -237,7 +219,7 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("S_cut"), SubResource("S_ch3a"), SubResource("S_planks3")])
+patterns = Array[ExtResource("2_attack")]([SubResource("S_cut"), SubResource("S_cross"), SubResource("S_planks3")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_label = "길이 막혔다!"

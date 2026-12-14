@@ -65,5 +65,5 @@ gold_ring = false
 
 [resource]
 script = ExtResource("1_set")
-strike = Array[ExtResource("2_vfx")]([null, null, null, SubResource("V_cut"), SubResource("V_rush"), null, null])
+strike = Array[ExtResource("2_vfx")]([null, null, null, SubResource("V_cut"), SubResource("V_rush"), null, SubResource("V_cut")])
 impact = Array[ExtResource("2_vfx")]([null, null, null, null, SubResource("V_break"), null, null])

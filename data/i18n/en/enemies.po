@@ -1523,3 +1523,7 @@ msgstr "Sweep and Charge"
 #: data/enemies/four_garrisons_chief.tres (이만주 ② 사냥 덫, 12-14 먼 돌진 대신)
 msgid "사냥 덫"
 msgstr "Hunting Traps"
+
+#: data/enemies/noryang_shimazu.tres (시마즈 3단계 십자 베기, 12-14 3연 돌진 대신)
+msgid "십자 베기"
+msgstr "Cross Cut"
