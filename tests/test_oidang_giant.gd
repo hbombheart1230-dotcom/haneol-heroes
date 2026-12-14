@@ -114,3 +114,43 @@ func test_shadow_grows_as_it_comes_down() -> void:
 	assert_float(high).is_less(0.7)
 	e.attack.tick(e.attack.windup_left() - 0.01, e.global_position, player)  # 거의 내려앉음
 	assert_float(EnemyLeap.grow_k(e)).is_greater(0.95)
+
+
+## 12-14 메인: 큰 적 몸 그림 안에 영웅 발이 들면 먹 테두리 — 빈 가장자리 몫은 덜어 내고 안쪽만.
+func test_overlap_inside_picture_inner_rect() -> void:
+	var d := OverlapRimData.new()
+	var r := Rect2(Vector2(0, 0), Vector2(100, 200))
+	assert_bool(HeroOverlap.inside(Vector2(50, 150), r, d)).is_true()
+	assert_bool(HeroOverlap.inside(Vector2(10, 150), r, d)).is_false()  # 옆 빈 가장자리 (22%)
+	assert_bool(HeroOverlap.inside(Vector2(50, 10), r, d)).is_false()  # 위 빈 가장자리 (12%)
+	assert_bool(HeroOverlap.inside(Vector2(50, 250), r, d)).is_false()
+	assert_bool(HeroOverlap.inside(Vector2(50, 150), Rect2(), d)).is_false()
+	var def := OverlapRimData.get_default()
+	assert_int(def.min_tier).is_equal(3)  # 대장급만
+	assert_float(def.color.a).is_greater(0.0)
+	assert_bool(def.color.r < 0.3 and def.color.g < 0.3 and def.color.b < 0.3).is_true()  # 먹빛 (빨강·금 아님)
+
+
+## 12-14 메인: 초거대(크기 250+)만 맞음 번쩍을 약하게 (몸 전체 흰색 대신 ~40%), 값은 데이터.
+func test_giant_hit_flash_softer() -> void:
+	var rd := HitReactionData.new()
+	var frog := load("res://data/enemies/cc_frog.tres") as EnemyData
+	assert_float(frog.look_size).is_greater_equal(rd.giant_size)
+	assert_float(rd.flash_mult(frog)).is_equal_approx(0.4, 0.001)
+	var plain := EnemyData.new()
+	assert_float(rd.flash_mult(plain)).is_equal(1.0)
+	assert_float(rd.flash_mult(null)).is_equal(1.0)
+
+
+func test_overlap_turns_on_under_the_giant_only() -> void:
+	var e: Enemy = sp.spawn_at(FROG, Vector2(0, 0))
+	e.set_physics_process(false)
+	var r := HeroOverlap.picture_rect(e.sprite)
+	assert_float(r.size.y).is_greater(0.0)
+	var o := HeroOverlap.new()
+	player.global_position = r.get_center() + Vector2(0, r.size.y * 0.25)  # 몸 아래쪽 (배·발 근처)
+	assert_bool(o.tick(0.2, player)).is_true()
+	assert_bool(o.on).is_true()
+	player.global_position = r.position + Vector2(-200, r.size.y * 0.5)  # 몸 밖 왼쪽
+	o.tick(0.2, player)
+	assert_bool(o.on).is_false()

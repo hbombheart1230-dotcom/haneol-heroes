@@ -110,6 +110,8 @@ extends Resource
 ## 그림만의 배율 (그림·발 자리·그림자·고리·체력띠·이름·효과가 따라감). 몸 판정·닿는 거리·빠르기는 그대로. 1 = 그대로.
 ## 시험 스위치 '대장 크기'가 '기준표'(기본, 출시도)일 때만 (CommanderSize.look).
 @export var art_scale: float = 1.0
+## 이 적의 크기 기준표 값 (영웅 = 100, 위 표). 0 = 적지 않음. 초거대(HitReactionData.giant_size 이상)는 맞음 번쩍을 약하게 (12-14).
+@export var look_size: float = 0.0
 ## 고해상 (12-13): 3D 대장 화면(SubViewport) render_scale을 이 값으로 — S20에서 텍셀 하나가 1.25픽셀 넘게 늘지 않게. 0 = 데이터 그대로.
 ## art_scale과 같이 '대장 크기' 기본(지금+고해상)에서만.
 @export var hires_render_scale: float = 0.0

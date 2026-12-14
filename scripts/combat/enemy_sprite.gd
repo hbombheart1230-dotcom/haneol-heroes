@@ -244,6 +244,8 @@ static func flash_color(e: Enemy) -> Color:
 		var fr := BossFrame.of(e)
 		if fr and BossBreak.broken(e):  # 보스 틀 그로기: 번쩍임을 짧고 옅게 (흰 실루엣이 필살처럼 보이지 않게, 메인 12-10 — 맞음 반응은 남김)
 			amount = amount * fr.groggy_flash if f > feel.flash_time * 0.5 else 0.0
+		if r and r.data:
+			amount *= r.data.flash_mult(e.data)  # 초거대: 번쩍 약하게 (12-14)
 		if amount > 0.0:
 			c.a = FLASH_BASE + amount
 			return c
