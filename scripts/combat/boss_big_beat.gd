@@ -164,6 +164,8 @@ func _arm(a: EnemyAttack) -> void:
 		clock.take()
 	BossChaseDash.interrupt(boss)
 	_cue = maxf(data.cue, BossBreakCheck.start(boss, data.label))  # 틀: 무력화 체크 (없으면 0)
+	if not BossBreakCheck.checking(boss):  # 셈 없는 틀 (와키 아주 빠름): 외침 글만 — 이름이 안 뜨던 것 (12-14)
+		BigBeatCueView.shout(boss, data.label)
 	if _cue > 0.0:
 		a.hold(_cue)
 		if data.cue_anim != &"":
