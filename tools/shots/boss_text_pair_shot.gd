@@ -213,7 +213,7 @@ func _wait(seconds: float, player: Player) -> void:
 
 func _hold(player: Player) -> void:
 	if is_instance_valid(boss):
-		player.global_position = player.global_position.lerp(boss.global_position + Vector2(0, 230), 0.1)
+		player.global_position = player.global_position.lerp(boss.global_position + Vector2(0, 130), 0.1)
 	var sc := main.get("seal_choice") as SealChoice
 	if sc and sc.is_open():
 		sc.pick(0)
