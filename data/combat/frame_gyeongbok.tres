@@ -53,9 +53,9 @@ check_time = 3.0
 check_armor = 0.4
 check_k = Dictionary[StringName, float]({
 &"gwanggaeto": 3.5,
-&"sejong": 11.0,
+&"sejong": 13.0,
 &"shin_saimdang": 5.0,
-&"yi_sun_sin": 6.5
+&"yi_sun_sin": 7.5
 })
 check_k_default = 15.0
 groggy_time = 3.2
