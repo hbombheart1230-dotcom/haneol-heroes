@@ -8,6 +8,8 @@ enum Dir { KEEP, OUT }
 
 ## 이 단계부터 나온다 (SkillGrowthData.stage_of: 3 = 1.3배·컷인 단계, 4 = 맨 위).
 @export var from_stage: int = 3
+## 이 단계까지만 나온다 (-1 = 끝까지). 다음 단계 그림으로 바뀌게 (반격 울돌목 '단계당 하나', 사용자 12-14 '나').
+@export var to_stage: int = -1
 ## 얹을 그림 (그림 하나짜리 SkillVfxData, data/vfx/stage_look/). 이 그림에는 stage_look을 달지 않는다.
 @export var vfx: SkillVfxData
 ## 놓을 자리 (기준 반경 배수, y는 아래가 +). 자리마다 하나씩.
@@ -21,3 +23,7 @@ enum Dir { KEEP, OUT }
 @export var dir_mode: Dir = Dir.KEEP
 ## 이 초 안에 다시 터지면 건너뛴다 (낙뢰처럼 본 그림이 한 번에 여러 번 터지는 기술, 0 = 늘).
 @export var min_gap: float = 0.0
+
+
+func on_at(stage: int) -> bool:
+	return stage >= from_stage and (to_stage < 0 or stage <= to_stage)
