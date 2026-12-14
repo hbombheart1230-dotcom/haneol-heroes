@@ -70,7 +70,7 @@ static func on_skill_hit(en: Enemy, _skill: SkillDef, player: Player, d: BossCou
 	en.remove_meta(UNTIL)
 	en.set_meta(HITS, int(en.get_meta(HITS, 0)) + 1)
 	if BossBreak.applies(en):
-		BossBreak.chip(en, d.chip_frac * en.poise.gauge_max * BossBreak.hit_mult(en))
+		BossBreak.chip(en, d.chip_frac * en.poise.gauge_max * BossBreak.hit_mult(en), BossBreak.DATA, false, &"parry")
 	var now := EnemyAttack.now_sec()
 	if not BossBreak.broken(en) and now - float(en.get_meta(LAST_REEL, -INF)) >= d.min_interval:  # 휘청 사슬 막기
 		if BossReel.reel(en, d.reel):
