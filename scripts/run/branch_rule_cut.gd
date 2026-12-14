@@ -11,6 +11,8 @@ const N := &"cut_n"
 const SUM := &"cut_sum"
 const LAST := &"cut_last"
 const BLOCK := &"cut_block"
+## 직접 벤 시각 (hit_gap용) — 옮겨붙은 칼자국은 이걸 안 건드려, 같은 휘두름의 그 적 직접 명중을 막지 않는다.
+const GAP := &"cut_gap"
 
 @export var need: int = 5
 @export var need_min: int = 3
@@ -34,7 +36,7 @@ const BLOCK := &"cut_block"
 ## 터질 때 spread_radius 안 가장 가까운 다른 적에게 칼자국 spread_marks개 (패 '넓은 물결'이 2로). 옮겨붙어 터진 것은 다시 안 옮김.
 @export var spread_marks: int = 0
 @export var spread_radius: float = 120.0
-## 대장에서 터지면 무력화 막대를 필요 수 × break_per_mark (막대 크기 비율)만큼 깎는다 (패 '칼물결'이 켬, BossBreak.chip 규칙대로).
+## 대장에서 터지면 무력화 막대를 필요 수 × break_per_mark × 막대 크기만큼 깎는다 (패 '칼물결'이 켬; BossBreak.chip이 우두머리 막대 배율·창·잠금을 그대로 적용).
 @export var break_per_mark: float = 0.0
 ## 터짐 획 굵기 배율 (패 '날려 보냄'이 키움 — 길이는 그대로, 크기 ≤ 본체 1.1배).
 @export var burst_size: float = 1.0
@@ -96,12 +98,15 @@ func add(fx: Node, en: Enemy, dmg: int, k: int = 1, spread: bool = false) -> int
 	var last := float(en.get_meta(LAST, -1000.0))
 	if last > now:  # 새 판: 시계가 처음부터
 		last = -1000.0
-	if (not spread and now - last < hit_gap) or float(en.get_meta(BLOCK, -1000.0)) > now:
+	var gap := float(en.get_meta(GAP, -1000.0))
+	if (not spread and gap <= now and now - gap < hit_gap) or float(en.get_meta(BLOCK, -1000.0)) > now:
 		return 0
 	var had := count(en)
 	var n := had + k
 	var sum := (int(en.get_meta(SUM, 0)) if had > 0 else 0) + dmg
 	en.set_meta(LAST, now)
+	if not spread:
+		en.set_meta(GAP, now)
 	var need_n := need_of(en)
 	if n < need_n:
 		en.set_meta(N, n)
@@ -138,8 +143,11 @@ func _spread(fx: Node, en: Enemy, sum: int) -> void:
 		if d <= best_d:
 			best = o
 			best_d = d
-	if best:
-		add(fx, best, maxi(sum / maxi(need, 1), 1) * k, k, true)
+	if best == null:
+		return
+	var extra := add(fx, best, maxi(sum / maxi(need_of(best), 1), 1) * k, k, true)
+	if extra > 0 and best.health and best.health.is_alive():  # 옮겨붙어 다 차면 그 터짐 피해도 여기서 (부른 쪽은 처음 적 몫만 넣는다)
+		best.health.damage(extra)
 
 
 ## 옮겨붙은 칼자국을 그리기 시작할 때 (터짐 60% 지점).

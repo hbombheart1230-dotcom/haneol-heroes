@@ -142,6 +142,24 @@ func test_burst_spreads_scars_to_nearest() -> void:
 	assert_int(extra).is_greater(0)
 	assert_int(cut.count(near)).is_equal(2)
 	assert_int(cut.count(far)).is_equal(0)
+	cut.add(null, near, 10)  # 옮겨붙은 직후 같은 순간의 직접 명중도 쌓인다 (옮겨붙음이 간격을 막지 않음)
+	assert_int(cut.count(near)).is_equal(3)
+
+
+func test_spread_that_fills_a_row_deals_its_burst() -> void:
+	var cut := CUT.effect as BranchRuleCut
+	BranchRules.refresh(YI.upgrade_pool, _blade())
+	var en := _enemy()
+	var near := _enemy(Vector2(180, 0))
+	for i in cut.need_of(near) - 2:
+		cut.add(null, near, 10)
+		now += cut.hit_gap + 0.01
+	var before := near.health.current
+	for i in cut.need_of(en):
+		cut.add(null, en, 10)
+		now += cut.hit_gap + 0.01
+	assert_int(cut.count(near)).is_equal(0)  # 옮겨붙은 2개로 다 차서 터짐
+	assert_int(near.health.current).is_less(before)
 
 
 func test_keep_time_and_big_burst() -> void:
