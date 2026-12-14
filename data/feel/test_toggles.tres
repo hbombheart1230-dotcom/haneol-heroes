@@ -1,61 +1,10 @@
 [gd_resource type="Resource" script_class="TestTogglesData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
-[ext_resource type="Resource" path="res://data/enemies/waki/mode_now.tres" id="2_now"]
-[ext_resource type="Resource" path="res://data/enemies/waki/mode_fast.tres" id="3_fast"]
-[ext_resource type="Resource" path="res://data/enemies/waki/mode_vfast.tres" id="4_vfast"]
-[ext_resource type="Resource" path="res://data/heroes/rally/gwanggaeto.tres" id="5_gw_rally"]
-[ext_resource type="Resource" path="res://data/heroes/poise/gwanggaeto.tres" id="6_gw_poise"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/waki_fx.tres" id="7_waki_fx_now"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/waki_fx_bright.tres" id="8_waki_fx"]
 
-[ext_resource type="Resource" path="res://data/heroes/fan/gwanggaeto_quake_fan.tres" id="20_gw_fan"]
-[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_fan_land.tres" id="21_gw_fan_land"]
-[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_ring_land.tres" id="22_gw_quake_land"]
-[ext_resource type="Texture2D" path="res://assets/vfx/royal_shock.png" id="23_gw_crown"]
-[ext_resource type="Texture2D" path="res://assets/vfx/stage34/gw_s4.png" id="24_gw_crack"]
-[ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto_crown.tres" id="25_gw_crown_ramp"]
 [resource]
 script = ExtResource("1_tt")
 items = Array[Dictionary]([{
-"default": 2,
-"id": &"waki_mode",
-"label": "와키자카",
-"prop": "pick",
-"res": "res://data/enemies/waki/waki_modes.tres",
-"values": [ExtResource("2_now"), ExtResource("3_fast"), ExtResource("4_vfast")]
-}, {
-"default": 2,
-"id": &"evade_invuln",
-"label": "회피 무적",
-"prop": "override",
-"res": "res://data/feel/evade_invuln.tres",
-"values": [1.0, 0.4, 0.0]
-}, {
-"default": 0,
-"id": &"commander_size",
-"label": "대장 크기",
-"names": ["지금+고해상", "지금", "1.1배"],
-"prop": "duel_scale",
-"res": "res://data/feel/commander_size.tres",
-"values": [-1.0, 0.0, 0.68]
-}, {
-"default": 0,
-"id": &"waki_fx_look",
-"label": "와키 효과",
-"names": ["지금", "밝게"],
-"prop": "attack_fx",
-"res": "res://data/enemies/waegun_commander.tres",
-"values": [ExtResource("7_waki_fx_now"), ExtResource("8_waki_fx")]
-}, {
-"default": 2,
-"id": &"kurushima_fx",
-"label": "구루시마 효과",
-"names": ["지금", "강하게", "영웅급"],
-"prop": "grade",
-"res": "res://data/vfx/enemy/kurushima_fx.tres",
-"values": [0, 1, 2]
-}, {
 "default": 0,
 "id": &"forms_on",
 "label": "형 고르기",
@@ -81,178 +30,11 @@ items = Array[Dictionary]([{
 "values": [true, false]
 }, {
 "default": 0,
-"id": &"mid_boss_art",
-"label": "중간 우두머리 그림",
-"names": ["3D", "구운 그림"],
-"prop": "live3d",
-"res": "res://data/feel/mid_boss_art.tres",
-"values": [true, false]
-}, {
-"default": 1,
-"id": &"physics_catchup",
-"label": "밀린 물리 따라잡기",
-"prop": "max_steps",
-"res": "res://data/feel/physics_catchup.tres",
-"values": [8, 4, 3]
-}, {
-"default": 0,
-"id": &"gwanggaeto_dash_recharge",
-"label": "광개토 내닫기 충전",
-"names": ["1.1초", "1.4초 예전"],
-"prop": "dash_recharge_time",
-"res": "res://data/heroes/gwanggaeto.tres",
-"values": [1.1, 1.4]
-}, {
-"default": 0,
-"id": &"gwanggaeto_rally",
-"label": "광개토 되찾기",
-"names": ["켬", "끔"],
-"prop": "rally",
-"res": "res://data/heroes/gwanggaeto.tres",
-"values": [ExtResource("5_gw_rally"), null]
-}, {
-"default": 0,
-"id": &"gwanggaeto_poise",
-"label": "광개토 안 밀림",
-"names": ["켬", "끔"],
-"prop": "hurt_poise",
-"res": "res://data/heroes/gwanggaeto.tres",
-"values": [ExtResource("6_gw_poise"), null]
-}, {
-"default": 0,
 "id": &"dash_after_invuln",
 "label": "내닫기 끝 무적",
 "names": ["켬", "끔"],
 "prop": "enabled",
 "res": "res://data/feel/dash_after_invuln.tres",
-"values": [true, false]
-}, {
-"default": 2,
-"id": &"shimazu_fx",
-"label": "시마즈 효과",
-"names": ["지금", "강하게", "영웅급"],
-"prop": "grade",
-"res": "res://data/vfx/enemy/shimazu_fx.tres",
-"values": [0, 1, 2]
-}, {
-"default": 2,
-"id": &"galohan_fx",
-"label": "갈로한 효과",
-"names": ["지금", "강하게", "영웅급"],
-"prop": "grade",
-"res": "res://data/vfx/enemy/galohan_fx.tres",
-"values": [0, 1, 2]
-}, {
-"default": 2,
-"id": &"murongxi_fx",
-"label": "모용희 효과",
-"names": ["지금", "강하게", "영웅급"],
-"prop": "grade",
-"res": "res://data/vfx/enemy/murongxi_fx.tres",
-"values": [0, 1, 2]
-}, {
-"default": 2,
-"id": &"limanju_fx",
-"label": "이만주 효과",
-"names": ["지금", "강하게", "영웅급"],
-"prop": "grade",
-"res": "res://data/vfx/enemy/limanju_fx.tres",
-"values": [0, 1, 2]
-}, {
-"default": 2,
-"id": &"oshiwake_fx",
-"label": "오시와케 효과",
-"names": ["지금", "강하게", "영웅급"],
-"prop": "grade",
-"res": "res://data/vfx/enemy/oshiwake_fx.tres",
-"values": [0, 1, 2]
-}, {
-"default": 2,
-"id": &"galdahap_fx",
-"label": "갈다합 효과",
-"names": ["지금", "강하게", "영웅급"],
-"prop": "grade",
-"res": "res://data/vfx/enemy/galdahap_fx.tres",
-"values": [0, 1, 2]
-}, {
-"default": 2,
-"id": &"oidang_fx",
-"label": "오이당 효과",
-"names": ["지금", "강하게", "영웅급"],
-"prop": "grade",
-"res": "res://data/vfx/enemy/oidang_fx.tres",
-"values": [0, 1, 2]
-}, {
-"default": 2,
-"id": &"jungnim_fx",
-"label": "죽림공 효과",
-"names": ["지금", "강하게", "영웅급"],
-"prop": "grade",
-"res": "res://data/vfx/enemy/jungnim_fx.tres",
-"values": [0, 1, 2]
-}, {
-"default": 2,
-"id": &"mukpo_fx",
-"label": "묵포공 효과",
-"names": ["지금", "강하게", "영웅급"],
-"prop": "grade",
-"res": "res://data/vfx/enemy/mukpo_fx.tres",
-"values": [0, 1, 2]
-}, {
-"default": 2,
-"id": &"soda_fx",
-"label": "소다 효과",
-"names": ["지금", "강하게", "영웅급"],
-"prop": "grade",
-"res": "res://data/vfx/enemy/tsushima_fx.tres",
-"values": [0, 1, 2]
-}, {
-"default": 0,
-"id": &"waki_skill_break",
-"label": "기술 무력화",
-"names": ["켬", "끔"],
-"prop": "enabled",
-"res": "res://data/combat/skill_break.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"waki_check_bar",
-"label": "무력화 셈",
-"names": ["막대", "흰 창"],
-"prop": "check_simple_bar",
-"res": "res://data/combat/boss_frame.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"waki_flag_prompt",
-"label": "깃발 알림",
-"names": ["켬", "끔"],
-"prop": "prompt",
-"res": "res://data/combat/boss_flag.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"elite_art",
-"label": "정예 그림",
-"names": ["3D", "지금"],
-"prop": "live3d",
-"res": "res://data/feel/elite_art.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"fling_ink",
-"label": "날아가는 몸 테두리",
-"names": ["먹빛", "지금"],
-"prop": "kill_ink",
-"res": "res://data/feel/enemy_fling.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"commander_look",
-"label": "정예·중장 크기",
-"names": ["조금 크게", "지금"],
-"prop": "tier_look",
-"res": "res://data/feel/commander_size.tres",
 "values": [true, false]
 }, {
 "default": 0,
@@ -261,14 +43,6 @@ items = Array[Dictionary]([{
 "names": ["새로", "지금"],
 "prop": "on",
 "res": "res://data/ui/branch_show.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"move_fx",
-"label": "중장 기술 그림",
-"names": ["기술별", "모양별"],
-"prop": "by_move",
-"res": "res://data/vfx/moves/move_vfx.tres",
 "values": [true, false]
 }, {
 "default": 1,
@@ -285,99 +59,5 @@ items = Array[Dictionary]([{
 "names": ["켬", "끔"],
 "prop": "enabled",
 "res": "res://data/feel/pilsal_cam.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"bloom",
-"label": "빛 번짐",
-"names": ["끔", "켬"],
-"prop": "enabled",
-"res": "res://data/feel/bloom.tres",
-"values": [false, true]
-}, {
-"default": 0,
-"id": &"ggt189_skills",
-"label": "광개토 1번·3타",
-"names": ["18.9", "지금"],
-"parts": [{
-"prop": "kit:tap:fan",
-"res": "res://data/heroes/gwanggaeto.tres",
-"values": [null, ExtResource("20_gw_fan")]
-}, {
-"prop": "kit:tap:radius",
-"res": "res://data/heroes/gwanggaeto.tres",
-"values": [180.0, 234.0]
-}, {
-"prop": "kit:tap:stun_time",
-"res": "res://data/heroes/gwanggaeto.tres",
-"values": [0.5, 0.35]
-}, {
-"prop": "kit:tap:vfx_impact",
-"res": "res://data/heroes/gwanggaeto.tres",
-"values": [ExtResource("22_gw_quake_land"), ExtResource("21_gw_fan_land")]
-}, {
-"prop": "px",
-"res": "res://data/heroes/pull/gwanggaeto_third.tres",
-"values": [50.0, 25.0]
-}, {
-"prop": "radius",
-"res": "res://data/heroes/pull/gwanggaeto_third.tres",
-"values": [210.0, 150.0]
-}, {
-"prop": "grunts_only",
-"res": "res://data/heroes/pull/gwanggaeto_third.tres",
-"values": [false, true]
-}, {
-"prop": "skip_bosses",
-"res": "res://data/heroes/pull/gwanggaeto_third.tres",
-"values": [true, false]
-}],
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"ggt189_look",
-"label": "광개토 3번 그림",
-"names": ["18.9", "지금"],
-"parts": [{
-"prop": "kit:counter:cutin",
-"res": "res://data/heroes/gwanggaeto.tres",
-"values": [true, false]
-}, {
-"prop": "decal",
-"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
-"values": [ExtResource("23_gw_crown"), ExtResource("24_gw_crack")]
-}, {
-"prop": "decal_spin",
-"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
-"values": [1.0, 0.0]
-}, {
-"prop": "decal_layers",
-"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
-"values": [2, 1]
-}, {
-"prop": "twist",
-"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
-"values": [0.6, 0.0]
-}, {
-"prop": "piece_count",
-"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
-"values": [10, 0]
-}, {
-"prop": "ramp",
-"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
-"values": [ExtResource("25_gw_crown_ramp"), null]
-}, {
-"prop": "glow_color",
-"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
-"values": [Color(0.42, 0.4, 0.95, 1), Color(1, 0.6, 0.2, 1)]
-}, {
-"prop": "color",
-"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
-"values": [Color(0.55, 0.52, 0.95, 1), Color(1, 0.72, 0.15, 1)]
-}, {
-"prop": "bolt_color",
-"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
-"values": [Color(0.5, 0.5, 0.95, 1), Color(1, 0.8, 0.2, 1)]
-}],
 "values": [true, false]
 }])

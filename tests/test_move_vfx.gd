@@ -45,7 +45,6 @@ func _table(tag: StringName, v: SkillVfxData) -> MoveVfxTable:
 func test_table_holds_every_drawer_on_one_atlas() -> void:
 	var t := load(MoveVfxTable.PATH) as MoveVfxTable
 	assert_int(t.moves.size()).is_equal(DRAWERS.size())
-	assert_bool(t.by_move).is_true()  # 기본 기술별
 	var atlas: Texture2D = null
 	for tag in DRAWERS:
 		var v: SkillVfxData = t.moves.get(tag)
@@ -90,15 +89,6 @@ func test_pick_order_own_then_move_then_army() -> void:
 	d.move_tag = &"없는 서랍"
 	assert_object(EnemyAttackFx.pick(d, fx, SLOT.STRIKE)).is_same(army)
 	assert_object(EnemyAttackFx.pick(_attack(KIND.CONE), fx, SLOT.STRIKE)).is_same(army)  # 번호 없음
-
-
-func test_switch_by_shape_falls_back_to_army() -> void:
-	var t := _table(&"칼2", _vfx())
-	var army := _vfx()
-	var fx := EnemyFxSet.new()
-	fx.strike.assign([null, null, null, army, null, null, null])
-	t.by_move = false  # 시험 스위치 '모양별'
-	assert_object(EnemyAttackFx.pick(_attack(KIND.CONE, &"칼2"), fx, SLOT.STRIKE)).is_same(army)
 
 
 func test_move_fills_only_its_main_slot() -> void:
@@ -185,16 +175,6 @@ func test_hansan_trio_tags_match_their_shapes() -> void:
 			assert_object(v.strip if line else v.decal).override_failure_message("%s %s" % [id, d.move_tag]).is_not_null()
 		for tag: StringName in HANSAN[id]:
 			assert_bool(seen.has(tag)).override_failure_message("%s %s" % [id, tag]).is_true()
-
-
-func test_switch_is_in_test_settings() -> void:
-	var found := false
-	for it in (load(TestToggles.PATH) as TestTogglesData).items:
-		if it.get("id") == &"move_fx":
-			found = true
-			assert_str(String(it["res"])).is_equal(MoveVfxTable.PATH)
-			assert_bool(TestToggles._resolve(it["res"], it["prop"]).is_empty()).is_false()
-	assert_bool(found).is_true()
 
 
 func test_every_tagged_commander_move_matches_its_shape() -> void:

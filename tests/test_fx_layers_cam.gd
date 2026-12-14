@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 효과 자연스러움 연구 (12-13): 겹 쌓기(VfxStackData·VfxStack), 필살 확대(PilsalCam·PilsalCamData), 빛 번짐(Bloom·BloomData).
+## 효과 자연스러움 연구 (12-13): 겹 쌓기(VfxStackData·VfxStack), 필살 확대(PilsalCam·PilsalCamData) (빛 번짐은 12-14 뺌).
 ## 겉모습만 — 예고를 가리지 않는 당김, 끄면 예전 그대로, 시험 스위치 기본값 = 파일 값.
 
 const GATE := "res://data/vfx/skill/yi_layers/gate.tres"
@@ -143,23 +143,9 @@ func test_pilsal_cam_off_does_nothing() -> void:
 	assert_float(PilsalCam.play(1.1)).is_equal(0.0)
 
 
-func test_bloom_off_adds_nothing_on_adds_one() -> void:
-	var m: Node = auto_free(Node.new())
-	add_child(m)
-	assert_object(Bloom.attach(m)).is_null()  # 파일 기본 끔
-	var d := (load(Bloom.PATH) as BloomData).duplicate() as BloomData
-	d.enabled = true
-	d.hdr_2d = false  # 시험 나무의 화면은 건드리지 않음
-	var w := Bloom.attach(m, d)
-	assert_object(w).is_not_null()
-	assert_bool(w.environment.glow_enabled).is_true()
-	assert_int(w.environment.background_mode).is_equal(Environment.BG_CANVAS)
-	assert_object(Bloom.attach(m, d)).is_same(w)  # 두 번 붙지 않음
-
-
 func test_toggles_default_matches_files() -> void:
 	var items: Array = (load(TOGGLES) as Resource).get("items")
-	var want := {&"yi_fx": true, &"pilsal_cam": true, &"bloom": false}
+	var want := {&"yi_fx": true, &"pilsal_cam": true}
 	var seen := 0
 	for it: Dictionary in items:
 		if not want.has(it["id"]):
@@ -169,4 +155,4 @@ func test_toggles_default_matches_files() -> void:
 		assert_object(res).is_not_null()
 		assert_bool(bool(it["values"][int(it["default"])])).is_equal(want[it["id"]])
 		assert_bool(bool(res.get(String(it["prop"])))).is_equal(want[it["id"]])
-	assert_int(seen).is_equal(3)
+	assert_int(seen).is_equal(2)

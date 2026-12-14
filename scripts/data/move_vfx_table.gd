@@ -8,8 +8,6 @@ extends Resource
 const PATH := "res://data/vfx/moves/move_vfx.tres"
 
 @export var moves: Dictionary[StringName, SkillVfxData] = {}
-## 시험 스위치 '중장 기술 그림' 기술별(참) / 모양별(거짓 = 표를 안 보고 군대 벌의 꼴 칸, 예전 그대로).
-@export var by_move: bool = true
 
 ## 시험용: 다른 표.
 static var data_override: MoveVfxTable = null
@@ -21,6 +19,6 @@ static func data() -> MoveVfxTable:
 	return load(PATH) as MoveVfxTable if ResourceLoader.exists(PATH) else null
 
 
-## 서랍 번호의 그림 (스위치가 모양별이거나 번호가 없으면 null).
+## 서랍 번호의 그림 (번호가 없으면 null — 군대 벌의 꼴 칸으로). 12-14 '기술별'로 굳힘 (모양별 스위치 뺌).
 func vfx(tag: StringName) -> SkillVfxData:
-	return moves.get(tag) if by_move and tag != &"" else null
+	return moves.get(tag) if tag != &"" else null

@@ -55,8 +55,8 @@ extends Resource
 @export var move_decel_time: float = 0.0
 ## 피격 후 무적 시간(초).
 @export var hurt_invuln_time: float = 0.6
-## 회피 성공(예고 원을 대시로 벗어남) 즉시 무적 시간(초).
-@export var evade_invuln_time: float = 1.0
+## 회피 성공(예고 원을 대시로 벗어남) 즉시 무적 시간(초). 12-14부터 0 (사용자 '추천').
+@export var evade_invuln_time: float = 0.0
 
 @export_group("대시")
 @export var dash_distance: float = 260.0

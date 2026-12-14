@@ -56,7 +56,6 @@ func _boss() -> Enemy:
 func test_file_defaults_are_new_way() -> void:
 	assert_bool(FRAME_FILE.check_simple_bar).is_true()
 	assert_int(FRAME_FILE.check_window_count).is_greater(0)  # 흰 창 값은 남겨 둠 (스위치로 되돌림)
-	assert_bool(FLAG_FILE.prompt).is_true()
 	assert_float(FLAG_FILE.break_cut).is_equal(0.35)
 	assert_str(FLAG_FILE.prompt_text).is_equal("깃발을 꺾어라")
 	for p in ["boss_frame", "boss_frame_fast", "boss_frame_vfast"]:

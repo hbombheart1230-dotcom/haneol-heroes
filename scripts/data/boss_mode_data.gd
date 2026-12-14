@@ -3,7 +3,7 @@ extends Resource
 ## 우두머리 시험 설정 하나 (12-10 와키자카 '지금 / 빠름 / 아주 빠름', BossModePick이 판 시작에 우두머리 데이터 사본에 건다).
 ## 빈 칸(null)·기본 값은 원본 그대로 — '지금'은 모두 비어 19.2 그대로. 이름(resource_name)이 시험 화면에 보인다.
 
-## 시뮬 스위치 HH_WAKI_MODE 값 (now / fast / vfast).
+## 이름 (now / fast / vfast).
 @export var id: StringName = &""
 ## 필살 (큰 박자) 갈아 끼우기.
 @export var big_beat: BigBeatData
