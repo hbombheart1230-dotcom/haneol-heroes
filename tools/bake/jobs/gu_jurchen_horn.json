@@ -82,7 +82,8 @@
       "key": "walk",
       "src": "Walk_Fight_Forward",
       "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
-      "loop": true
+      "loop": true,
+      "aim": true
     },
     {
       "key": "l1_attack",
