@@ -200,6 +200,14 @@ items = Array[Dictionary]([{
 "values": [0, 1, 2]
 }, {
 "default": 0,
+"id": &"boss_commit",
+"label": "대장 결정타",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/combat/commit_switch.tres",
+"values": [true, false]
+}, {
+"default": 0,
 "id": &"waki_skill_break",
 "label": "기술 무력화",
 "names": ["켬", "끔"],

@@ -20,6 +20,8 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		BossBinds.raise_walls(e, d)  # 경복궁 막아 두기: 지나간 길 양옆 목책
 		if r != EnemyAttack.Result.HIT:
 			MidCues.on_charge_missed(e)  # 4군 6진 기마: 되돌아 달리기
+	else:
+		BossCommit.lunge(e)  # 대장 결정타: 칠 때 몸이 영웅 쪽으로 내딛는다 (부채꼴·찌르기만)
 	if d.spawn_on_strike:
 		plant(e, d)
 	if d.curtain_px > 0.0:  # 묵포도도 비 개구리: 먹비 장막

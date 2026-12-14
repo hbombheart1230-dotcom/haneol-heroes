@@ -23,6 +23,58 @@
 [ext_resource type="Resource" path="res://data/combat/boss_frame.tres" id="frame"]
 [ext_resource type="Resource" path="res://data/combat/boss_duel.tres" id="duel"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waki_fx.tres" id="fx_waki"]
+[ext_resource type="Script" path="res://scripts/data/strike_commit_data.gd" id="sc_commit"]
+
+[sub_resource type="Resource" id="Commit_lunge"]
+script = ExtResource("sc_commit")
+extra_count_by_level = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="Commit_slash"]
+script = ExtResource("2_attack")
+resource_name = "commit_slash"
+kind = 3
+anim = &"attack2"
+live_anim = &"l1_attack2"
+trigger_range = 2000.0
+windup = 0.45
+radius = 220.0
+angle_degrees = 100.0
+damage = 10
+cooldown = 1.6
+recovery = 0.6
+frame_hp_frac = 0.07
+bypass_cap = true
+commit = SubResource("Commit_lunge")
+
+[sub_resource type="Resource" id="Commit_dash"]
+script = ExtResource("2_attack")
+resource_name = "commit_dash"
+kind = 4
+anim = &"charge"
+trigger_range = 2000.0
+windup = 0.45
+length = 380.0
+width = 100.0
+damage = 10
+cooldown = 1.6
+recovery = 0.6
+frame_hp_frac = 0.07
+bypass_cap = true
+charge_time = 0.15
+commit = SubResource("Commit_lunge")
+
+[sub_resource type="Resource" id="Commit_combo"]
+script = ExtResource("sc_commit")
+extra_hit = SubResource("Commit_slash")
+extra_count_by_level = PackedInt32Array(0, 1, 2)
+
+[sub_resource type="Resource" id="Commit_hook"]
+script = ExtResource("sc_commit")
+extra_hit = SubResource("Commit_slash")
+
+[sub_resource type="Resource" id="Commit_flag"]
+script = ExtResource("sc_commit")
+extra_hit = SubResource("Commit_dash")
 
 [sub_resource type="Resource" id="Duel_combo3"]
 script = ExtResource("2_attack")
@@ -43,6 +95,7 @@ frame_hp_frac = 0.18
 momentum_big = true
 bypass_cap = true
 chain_repeat = true
+commit = SubResource("Commit_combo")
 
 [sub_resource type="Resource" id="Duel_combo2"]
 script = ExtResource("2_attack")
@@ -61,6 +114,7 @@ recovery = 0.3
 frame_hp_frac = 0.12
 bypass_cap = true
 chain_repeat = true
+commit = SubResource("Commit_combo")
 follow_up = SubResource("Duel_combo3")
 follow_gap = 0.3
 
@@ -81,6 +135,7 @@ recovery = 0.3
 frame_hp_frac = 0.1
 bypass_cap = true
 chain_repeat = true
+commit = SubResource("Commit_combo")
 follow_up = SubResource("Duel_combo2")
 follow_gap = 0.3
 
@@ -102,6 +157,7 @@ bypass_cap = true
 spawn_on_strike = ExtResource("8_flag")
 spawn_cap = 2
 drop_weight = ExtResource("sw_pole")
+commit = SubResource("Commit_flag")
 
 [sub_resource type="Resource" id="Hook_level"]
 script = ExtResource("lvl")
@@ -128,6 +184,7 @@ min_range = 280.0
 pull_distance = 440.0
 pull_time = 0.3
 level_up = SubResource("Hook_level")
+commit = SubResource("Commit_hook")
 
 [sub_resource type="Resource" id="Frenzy_hook"]
 script = ExtResource("2_attack")

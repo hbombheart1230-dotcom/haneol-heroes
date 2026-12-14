@@ -215,6 +215,9 @@ enum LeapStyle { JUMP, BURROW }
 ## 명량 쌍칼 무사 '꽂힌 칼 터뜨리기' — 피한 뒤 제자리 반격에 맞서는 적 (myeongnyang_mid_moves.md).
 @export var stick_on_miss: bool = false
 
+## 대장 결정타 (BossCommit, 12-14): 예고 뒤 공격을 빠르고 멀리 + 사슬 끝 둘째 타. 비면 지금 그대로.
+@export var commit: StrikeCommitData
+
 ## 어려움·지옥판 (간판 기술 키우기, BossLevels가 우두머리 데이터 사본에 입힌다). 비면 모든 난이도 같음.
 @export var level_up: AttackLevelData
 
