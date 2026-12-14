@@ -393,6 +393,7 @@ stun_scale = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("M_spin"), SubResource("M_snow"), SubResource("M_wall")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
+look_size = 160.0
 boss_hp_by_hero = {
 "gwanggaeto": 0.95,
 "sejong": 1.25,
