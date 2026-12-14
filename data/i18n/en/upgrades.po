@@ -685,3 +685,19 @@ msgstr "Dragon Cleave · Blade Storm"
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "해룡참마다\n사방으로 검기 여덟 줄"
 msgstr "Every Dragon Cleave sends\neight sword waves all around"
+
+#: data/upgrades/branch_rules/yi_sun_sin_tide.tres
+msgid "물살"
+msgstr "Undertow"
+
+#: data/upgrades/branch_rules/yi_sun_sin_tide.tres
+msgid "맞은 졸병이 미끄러져 다른 적과 부딪힌다"
+msgstr "Struck foot soldiers slide and crash into other enemies"
+
+#: data/upgrades/branch_rules/yi_sun_sin_cut.tres
+msgid "칼자국"
+msgstr "Sword Scars"
+
+#: data/upgrades/branch_rules/yi_sun_sin_cut.tres
+msgid "같은 적을 벨수록 칼자국이 쌓이고, 다 차면 터진다"
+msgstr "Keep cutting one enemy to stack scars; a full row bursts"

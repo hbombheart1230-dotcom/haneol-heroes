@@ -22,6 +22,9 @@ var jars: PackedVector2Array = PackedVector2Array()
 var respawns: PackedFloat32Array = PackedFloat32Array()
 var potions: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
+## 탕약 등급 뽑기는 따로 (같은 판 씨앗에서 갈라 씀): 놓는 자리 차례를 건드리지 않아 회복 확률만 바뀐다.
+var heal_rng := RandomNumberGenerator.new()
+const HEAL_SEED_SALT := 0x7A6B
 var _t: float = 0.0
 ## 항아리·약사발이 바뀔 때마다 1씩 (그때만 다시 그린다), 약사발이 있을 때만 초당 20번 (흔들림·김·깜빡임).
 ## 2026-12-03 사용자 '끊김 부르는 배경 움직임은 최소로': 예전엔 매 물리 걸음 다시 그렸고 항아리 고리도 반짝였다.
@@ -40,6 +43,7 @@ func setup(d: BreakableData, r: Rect2, seed_value: int = 0) -> void:
 	data = d
 	area = r
 	rng.seed = seed_value
+	heal_rng.seed = seed_value ^ HEAL_SEED_SALT
 	jars = PackedVector2Array()
 	respawns = PackedFloat32Array()
 	potions.clear()
@@ -168,7 +172,7 @@ func break_at(i: int) -> void:
 	var dropped := rng.randf() < data.drop_chance
 	if dropped:
 		var at := walkable(p)  # 탕약은 걸을 수 있는 곳에 (물건이 가장자리 밖에 걸쳐 있어도)
-		potions.append({"pos": at, "age": 0.0})
+		potions.append({"pos": at, "age": 0.0, "tier": data.pick_heal_tier(heal_rng)})
 		if reward_fx:
 			reward_fx.land(at, POTION_COLOR)
 	if fx:
@@ -181,11 +185,12 @@ func break_at(i: int) -> void:
 
 func _drink(i: int) -> void:
 	var p: Vector2 = potions[i].pos
+	var tier: int = potions[i].get("tier", 0)
 	potions.remove_at(i)
 	_version += 1
 	var healed := 0
 	if player and player.health:
-		healed = ceili(player.health.max * data.heal_fraction)
+		healed = ceili(player.health.max * data.heal_fraction_of(tier))
 		player.health.heal(healed)
 	if fx:
 		fx.add_ring(p, 70.0, 0.4, Color(0.45, 0.8, 0.45))
@@ -210,7 +215,7 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			draw_texture_rect(data.texture, StageProps.picture_rect(p, size), false)
 	for pot in potions:
-		_draw_potion(pot.pos, pot.age)
+		_draw_potion(pot.pos, pot.age, data.heal_scale_of(pot.get("tier", 0)))
 
 
 ## 탕약 사발: 흰 사발에 검붉은 약, 김 두 줄, 초록 빛무리. 사라지기 3초 전부터 깜빡인다.
@@ -218,14 +223,15 @@ const POTION_SCALE := 1.5
 const POTION_COLOR := Color(0.45, 0.85, 0.45)
 
 
-func _draw_potion(p: Vector2, age: float) -> void:
+func _draw_potion(p: Vector2, age: float, tier_scale: float = 1.0) -> void:
+	var sc := POTION_SCALE * tier_scale  # 등급 크기 (작은·보통·큰)
 	var left := data.potion_lifetime - age
 	if left < 3.0 and fmod(left, 0.4) < 0.15:
 		return
 	draw_set_transform(p, 0.0, Vector2(1.0, 0.45))
-	InkPaint.wash(self, Vector2(0, 30), 26.0 * POTION_SCALE, Color(0, 0, 0, 0.25))
-	InkPaint.wash(self, Vector2.ZERO, (40.0 + sin(_t * 4.0) * 5.0) * POTION_SCALE, Color(0.55, 0.9, 0.5, 0.4))
-	var base := Transform2D(0.0, Vector2.ONE * POTION_SCALE, 0.0, p + Vector2(0, sin(_t * 3.0 + p.x) * 4.0))
+	InkPaint.wash(self, Vector2(0, 30), 26.0 * sc, Color(0, 0, 0, 0.25))
+	InkPaint.wash(self, Vector2.ZERO, (40.0 + sin(_t * 4.0) * 5.0) * sc, Color(0.55, 0.9, 0.5, 0.4))
+	var base := Transform2D(0.0, Vector2.ONE * sc, 0.0, p + Vector2(0, sin(_t * 3.0 + p.x) * 4.0))
 	draw_set_transform_matrix(base)
 	var bowl := Color(0.95, 0.94, 0.88)
 	Ink.blob(self, Vector2(0, 5), 19.0, Ink.INK, 2.0, 0.05, 0.62)  # 사발 몸: 붓으로 찍은 먹 테 위에 흰 덩어리

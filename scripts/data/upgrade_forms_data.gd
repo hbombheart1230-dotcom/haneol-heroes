@@ -19,6 +19,12 @@ const PATH := "res://data/upgrades/forms_rules.tres"
 ## 잠긴 갈래 패가 난이도 맨 위 단계 문턱(card_capped)에 막히지 않는다.
 @export var lock_lifts_cap: bool = true
 
+@export_group("갈래 규칙 (12-14 '다')")
+## 켬: 갈래 고유 규칙 (BranchDef.rule, BranchRules) — 잠긴 갈래의 규칙이 켜진다 (잠금을 끈 판이면 일반 패 rule_at장 이상인 갈래).
+## 시험 스위치 '갈래 규칙'이 끈다 (손맛 비교). 시뮬 짝: HH_BRANCH_RULES=off.
+@export var rules_on: bool = true
+@export var rule_at: int = 3
+
 static var _cached: UpgradeFormsData
 
 
@@ -29,6 +35,8 @@ static func get_default() -> UpgradeFormsData:
 			_cached = UpgradeFormsData.new()
 		if OS.is_debug_build():  # 출시 빌드는 환경 변수를 읽지 않는다
 			sim_env(_cached, OS.get_environment("HH_FORMS"))
+			if OS.get_environment("HH_BRANCH_RULES") == "off":
+				_cached.rules_on = false
 	return _cached
 
 

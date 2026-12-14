@@ -59,8 +59,11 @@ func _run() -> void:
 		def.set(p[0], type_convert(p[1], typeof(def.get(p[0]))))
 	var st: StageTheme = load("res://data/stages/%s.tres" % STAGES[hero])
 	var d: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
+	var open_top := OS.get_environment("HH_SHOT_OPEN_TOP") == "1"  # 위쪽 비움: 영웅 위에 적 없이 (둘레 그림 위쪽 호가 보이게)
 	for i in 10:  # 둘레 6 + 앞쪽 4
 		var at := player.global_position + (Vector2.from_angle(TAU * i / 6.0) * 140.0 if i < 6 else Vector2((i - 7.5) * 70.0, -260.0))
+		if open_top and at.y < player.global_position.y - 1.0:
+			continue
 		var e := spawner.spawn_at(d, at)
 		if e:
 			e.speed_mult = 0.0
