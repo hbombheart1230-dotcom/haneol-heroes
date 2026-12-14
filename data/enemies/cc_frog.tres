@@ -55,7 +55,7 @@ recovery = 1.0
 bypass_cap = true
 pull_distance = 260.0
 pull_time = 0.3
-min_range = 300.0
+min_range = 220.0
 level_up = SubResource("Mud_level")
 
 [sub_resource type="Resource" id="Fr_cone_b"]
