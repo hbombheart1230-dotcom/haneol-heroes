@@ -3,12 +3,17 @@ extends Node2D
 ## 고정 거대형 뱃전 그림 (FixedGiantData.deck·deck_low·hook, 명량 구루시마 — Codex 원화 12-08): 우두머리 몸 뒤에 기함 뱃전을 깔고,
 ## 뱃전이 낮아지면(FixedGiant.sink_k) 낮아진 뱃전 그림으로 겹쳐 바꾸며 내려앉는다. 갈고리(PULL) 공격 때는 쇠갈고리가 줄 끝으로 날아간다.
 ## 뱃전 둘 (겹칠 때만 둘 다) + 포 (포격 예고 동안만) + 갈고리 (그 공격 동안만).
+## 그리는 층: 무대(Arena)의 바닥 소품 바로 위 (가림 층 앞) — 우두머리 몸 노드에 두면 그보다 앞 순서로 깔리는
+## 우두머리 표시(BossMark 채움)·몸 아래 기술 그림(Feedback.decals)·부하가 뱃전에 덮였다 (12-14 사용자: 갑판 위에서 기술이 안 보임).
+## 무대가 없으면(시험) 예전처럼 우두머리 몸 뒤.
 
 var giant: FixedGiant
 var _high: Sprite2D
 var _low: Sprite2D
 var _hook: Sprite2D
 var _cannons: Array[Sprite2D] = []
+## 무대 바닥 층에 깔렸나 (자리를 우두머리 전장 좌표에서 따라감).
+var on_floor: bool = false
 
 
 static func attach(g: FixedGiant) -> GiantDeck:
@@ -18,7 +23,6 @@ static func attach(g: FixedGiant) -> GiantDeck:
 	var n := GiantDeck.new()
 	n.name = "GiantDeck"
 	n.giant = g
-	n.show_behind_parent = true  # 우두머리 몸 그림 뒤 (바닥 위 — 첫 자식으로 둠)
 	n.position = d.deck_offset
 	n._high = n._sprite(d.deck, d.deck_scale)
 	n._low = n._sprite(d.deck_low if d.deck_low else d.deck, d.deck_scale)
@@ -39,9 +43,26 @@ static func attach(g: FixedGiant) -> GiantDeck:
 		n._hook.visible = false
 		n._hook.top_level = true  # 줄 끝 자리는 전장 좌표로
 		n._hook.z_index = 1
-	g.boss.add_child(n)
-	g.boss.move_child(n, 0)  # 몸 그림(스프라이트)보다 먼저 그린다
+	var arena := floor_of(g)
+	if arena:  # 무대 바닥 층: 지도·소품 위, 무대 장치·표시·기술 그림·적·영웅 아래
+		n.on_floor = true
+		arena.add_child(n)
+		arena.move_child(n, arena.occluders.get_index())
+		g.boss.tree_exiting.connect(n.queue_free)
+		n.global_position = g.boss.global_position + d.deck_offset
+	else:
+		n.show_behind_parent = true  # 우두머리 몸 그림 뒤 (바닥 위 — 첫 자식으로 둠)
+		g.boss.add_child(n)
+		g.boss.move_child(n, 0)  # 몸 그림(스프라이트)보다 먼저 그린다
 	return n
+
+
+## 뱃전을 깔 무대 (생성기와 같은 부모의 Arena, 가림 층이 있을 때만). 없으면 null.
+static func floor_of(g: FixedGiant) -> Arena:
+	var sp := g.spawner as Node
+	var main := sp.get_parent() if sp else null
+	var arena := main.get_node_or_null(^"Arena") as Arena if main else null
+	return arena if arena and is_instance_valid(arena.occluders) else null
 
 
 func _sprite(t: Texture2D, s: float) -> Sprite2D:
@@ -60,9 +81,11 @@ func _process(_delta: float) -> void:
 	if not is_equal_approx(_low.modulate.a, low_a):
 		_low.modulate.a = low_a
 		_high.modulate.a = 1.0 - low_a
-	var y := giant.data.deck_offset.y + giant.data.sink_px * k
-	if not is_equal_approx(position.y, y):
-		position.y = y
+	var at := giant.data.deck_offset + Vector2(0.0, giant.data.sink_px * k)
+	if on_floor:  # 무대 좌표 (무대 노드는 원점이지만 혹시 옮겨도)
+		at += giant.boss.global_position - (get_parent() as Node2D).global_position
+	if not position.is_equal_approx(at):
+		position = at
 	if _hook:
 		_tick_hook()
 	if not _cannons.is_empty():
