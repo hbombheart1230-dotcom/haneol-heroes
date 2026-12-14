@@ -57,9 +57,11 @@ func test_frame_frenzy_and_draws() -> void:
 	# 틀 복사 함정 (rollout 노트): 군기 없음 → 세운 것(판자·목책)이 군기 취급 아님, 필살 띠는 단계 0.66·0.33·등장 0.7·광폭 0.5와 안 겹침
 	assert_float(f.frame.guard_mult).is_greater_equal(1.0)
 	assert_float(f.frame.plant_scale).is_equal(1.0)
+	# 12-14 사용자 "다 옮기고": 필살 줄도 와키 틀과 같이 0.7·0.35 (단계·등장 줄과 겹쳐도 됨 — 와키도 겹침), 광폭 0.5와만 떨어짐
+	assert_float(f.frame.pilsal_lines[0]).is_equal_approx(0.7, 0.001)
+	assert_float(f.frame.pilsal_lines[1]).is_equal_approx(0.35, 0.001)
 	for line in f.frame.pilsal_lines:
-		for other in [0.66, 0.33, 0.7, 0.5, 0.15]:
-			assert_float(absf(line - other)).override_failure_message("필살 띠 %.2f" % line).is_greater(0.04)
+		assert_float(absf(line - 0.5)).is_greater(0.04)
 	# 부르기 (표 2): 70% 용사, 광폭 명궁, 근접 무리에 장사
 	var c := f.frame.calls
 	assert_str(String(c.groggy_melee.id)).is_equal("jurchen_soldier")

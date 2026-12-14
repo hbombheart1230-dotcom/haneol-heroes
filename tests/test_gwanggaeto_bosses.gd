@@ -121,9 +121,11 @@ func test_silla_frame_has_no_flag_traps_and_its_own_calls() -> void:
 	assert_object(fr.flag).is_null()
 	assert_float(fr.guard_mult).is_greater_equal(1.0)  # 방패벽 판자가 군기 취급이 아님
 	assert_float(fr.plant_scale).is_equal(1.0)
+	# 12-14 사용자 "다 옮기고": 필살 줄도 와키 틀과 같이 0.7·0.35 (단계·등장 줄과 겹쳐도 됨 — 와키도 겹침), 광폭 0.5와만 떨어짐
+	assert_float(fr.pilsal_lines[0]).is_equal_approx(0.7, 0.001)
+	assert_float(fr.pilsal_lines[1]).is_equal_approx(0.35, 0.001)
 	for line in fr.pilsal_lines:
-		for other in [0.66, 0.33, 0.7, 0.5, 0.15]:
-			assert_float(absf(line - other)).override_failure_message("필살 띠 %.2f" % line).is_greater(0.04)
+		assert_float(absf(line - 0.5)).is_greater(0.04)
 	var c := fr.calls
 	assert_str(String(c.melee_mix.id)).is_equal("silla_shieldman")
 	assert_str(String(c.groggy_melee.id)).is_equal("silla_wae_soldier")
