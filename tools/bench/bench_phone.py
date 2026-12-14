@@ -137,7 +137,7 @@ def run(a) -> None:
         if not APK.exists():
             raise SystemExit(f"{APK} 없음: 먼저 build")
         print(adb.run("install", "-r", str(APK)).strip())  # uninstall은 하지 않는다
-    cfg = f"stages={a.stages}\ndifficulty={a.difficulty}\nruns={a.runs}\nlimit={a.limit}\ntog={a.tog}\n"
+    cfg = f"stages={a.stages}\ndifficulty={a.difficulty}\nruns={a.runs}\nlimit={a.limit}\ntog={a.tog}\nsplit={int(a.split)}\n"
     adb.run("shell", "am", "force-stop", BENCH_PKG)
     # 측정용 앱 안의 지난 기록을 먼저 지운다 (앱이 켜지다 죽어도 지난 것을 이번 것으로 꺼내지 않게)
     adb.run("shell", f"run-as {BENCH_PKG} sh -c 'rm -rf files/bench && mkdir -p files/bench && cat > files/bench.cfg'",
@@ -273,7 +273,8 @@ def seg_report(log: str) -> str:
 
 
 def report_dir(folder: Path, md: Path) -> None:
-    logs = {p.name: parse_log(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.csv")) if p.name != "heat.csv"}
+    logs = {p.name: parse_log(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.csv"))
+            if p.name != "heat.csv" and not p.name.endswith(("_split.csv", "_drawby.csv"))}
     text = report(logs, read_heat(folder / "heat.csv"))
     lc = folder / "logcat.txt"
     if lc.exists():
@@ -297,6 +298,7 @@ def main() -> None:
     r.add_argument("--limit", type=int, default=420)
     r.add_argument("--every", type=float, default=15.0)
     r.add_argument("--no-install", action="store_true")
+    r.add_argument("--split", action="store_true", help="프레임 시간 나눠 재기 (bench_split_report.py로 표)")
     r.add_argument("--tog", default="", help="시험 스위치 id/차례;… (예: oidang_fx/0)")
     p = sub.add_parser("pull")
     p.add_argument("--package", default=GAME_PKG)
