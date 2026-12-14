@@ -131,3 +131,14 @@ func test_silla_frame_has_no_flag_traps_and_its_own_calls() -> void:
 	assert_int(c.frenzy_mid_slot).is_equal(1)  # elite_group 1째 = 궁대장
 	assert_bool(BigHit.is_big(d.patterns[0])).is_false()  # ① 칼 베기는 작은 수
 	assert_bool(BigHit.is_big(d.patterns[1])).is_true()  # ② 징 울림 물결 (12-14 징 울려 돌진 대신, 첫 고리 피해 20)
+
+
+## 징 울림 물결 (12-14): 첫 물결은 가운데까지 찬 원 (붙어 싸우는 영웅도 맞음 — 속 빈 첫 고리는 시뮬 맞힘 0/56), 이어 먼 빈 고리.
+## 피하는 법 = 첫 물결 밖으로 한 걸음 → 거기 멈춤 (멀리 달아나면 둘째 고리).
+func test_silla_gong_ripple_near_disk_then_far_ring() -> void:
+	var gong: EnemyAttackData = (load(SILLA) as EnemyData).patterns[1]
+	assert_int(int(gong.kind)).is_equal(int(EnemyAttackData.Kind.SHOCKWAVE))
+	assert_float(gong.ring_inner).is_equal(0.0)
+	var far := gong.follow_up
+	assert_int(int(far.kind)).is_equal(int(EnemyAttackData.Kind.SHOCKWAVE))
+	assert_float(far.ring_inner - gong.radius).is_between(60.0, 120.0)  # 두 물결 사이 설 자리
