@@ -6,6 +6,7 @@ extends BranchRule
 ## 맞은 졸병 자리 짧은 줄·반격 둘레 고리·유지 시간. 동작만 — 그림은 look (BranchCrackLook), 그리기·박자는 BranchCrackLayer.
 
 const CAST := &"crack_cast"
+const DROPS := &"crack_drops"
 
 @export var length: float = 120.0
 ## 줄 판정 폭 (px, 몸 반경과 더함).
@@ -40,8 +41,8 @@ func on_hit(ctx: SkillContext, en: Enemy, _dmg: int) -> void:
 	BranchCrackLayer.ensure(ctx.fx)
 	var now := EnemyAttack.now_sec()
 	var from := ctx.player.global_position
-	if float(ctx.get_meta(CAST, -1000.0)) != now:
-		ctx.set_meta(CAST, now)
+	if not ctx.has_meta(CAST):  # 기술 한 번(SkillContext는 시전마다 새로) = 줄 하나 — 여러 박자로 치는 뇌진격·정복자, 남는 장판도 (독립 검토)
+		ctx.set_meta(CAST, true)
 		var r := float(v(&"ring_radius"))
 		if r > 0.0 and ctx.skill.id == ring_skill:
 			_add(from, from, r, now)
@@ -50,18 +51,27 @@ func on_hit(ctx: SkillContext, en: Enemy, _dmg: int) -> void:
 			dir = dir.normalized() if dir.length_squared() > 1.0 else Vector2.UP
 			_add(from + dir * 24.0, from + dir * (24.0 + float(v(&"length"))), 0.0, now)
 	var dl := float(v(&"drop_len"))
-	if dl > 0.0 and not commander(en):
+	var dropped: Dictionary = ctx.get_meta(DROPS, {})
+	if dl > 0.0 and not commander(en) and not dropped.has(en.get_instance_id()):  # 짧은 줄은 시전마다 적 하나에 한 번
+		dropped[en.get_instance_id()] = true
+		ctx.set_meta(DROPS, dropped)
 		var d := en.global_position - from
 		d = d.normalized() if d.length_squared() > 1.0 else Vector2.UP
-		_add(en.global_position - d * dl * 0.5, en.global_position + d * dl * 0.5, 0.0, now)
+		_add(en.global_position - d * dl * 0.5, en.global_position + d * dl * 0.5, 0.0, now, true)
 
 
-func _add(a: Vector2, b: Vector2, ring: float, now: float) -> void:
-	live = live.filter(func(c: Dictionary) -> bool: return float(c["end"]) > now and float(c["end"]) < now + 60.0)
+## 상한이 차면 짧은 줄부터 빼고 (본 줄이 규칙의 몫), 없으면 가장 오래된 것. 끝난 줄은 tick이 (다시 솟음 포함) 치운다.
+func _add(a: Vector2, b: Vector2, ring: float, now: float, drop: bool = false) -> void:
+	live = live.filter(func(c: Dictionary) -> bool: return float(c["born"]) <= now)  # 새 판: 시계가 처음부터 (옛 줄 버림)
 	while live.size() >= maxi(max_live, 1):
-		live.pop_front()
+		var at := 0
+		for i in live.size():
+			if live[i].get("drop", false):
+				at = i
+				break
+		live.remove_at(at)
 	live.append({"rule": self, "a": a, "b": b, "ring": ring, "born": now, "end": now + float(v(&"life")),
-		"left": int(v(&"resurge")), "hit": {}})
+		"left": int(v(&"resurge")), "hit": {}, "drop": drop})
 
 
 ## 박자 (BranchCrackLayer._physics_process): 줄에 닿은 졸병 휘청, 끝난 줄은 다시 솟거나 사라짐.
@@ -87,7 +97,7 @@ static func tick(enemies: Array) -> void:
 		for e in enemies:
 			var en := e as Enemy
 			if en == null or not is_instance_valid(en) or en.health == null or not en.health.is_alive() or commander(en) or boss(en) \
-					or EnemyLeap.is_hidden(en):
+					or EnemyLeap.is_hidden(en) or (en.launch and en.launch.active()):  # 날아가는 졸병은 땅에 안 닿음
 				continue
 			var id := en.get_instance_id()
 			if (c["hit"] as Dictionary).has(id) or not rule.touches(c, en):

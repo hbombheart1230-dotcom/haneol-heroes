@@ -18,6 +18,8 @@ extends BranchRule
 @export var look: BranchBoltLook
 
 const START := &"bolt_start"
+## 튄 번개를 마지막으로 맞은 판 시각 — 여러 사슬이 한 이웃에 한꺼번에 몰리지 않게 (start_gap 안 한 번).
+const ZAP := &"bolt_zap"
 
 ## 기다리는 튐: {rule, from (자리), to (weakref), dmg, left, seen {id: true}, at, player (weakref)}.
 static var pending: Array = []
@@ -97,6 +99,10 @@ func _fire(h: Dictionary, now: float) -> void:
 	var to := (h["to"] as WeakRef).get_ref() as Enemy
 	if to == null or not is_instance_valid(to) or to.health == null or not to.health.is_alive():
 		return
+	var last := float(to.get_meta(ZAP, -1000.0))
+	if last <= now and now - last < start_gap:  # 다른 사슬이 방금 이 적을 쳤다 (독립 검토: 무리에서 한 이웃에 몰림)
+		return
+	to.set_meta(ZAP, now)
 	var p := (h["player"] as WeakRef).get_ref() as Player
 	strokes.append({"rule": self, "a": h["from"], "b": to.global_position, "born": now})
 	var prev := HeroRally.from

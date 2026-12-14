@@ -94,7 +94,10 @@ func test_crack_one_line_per_cast_staggers_trash_once() -> void:
 	var ctx := _ctx(&"quake")
 	crack.on_hit(ctx, a, 10)
 	crack.on_hit(ctx, b, 10)  # 같은 순간 두 적 = 줄 하나
+	now += 0.2
+	crack.on_hit(ctx, a, 10)  # 둘째 박자 (같은 시전) = 그대로 하나
 	assert_int(BranchRuleCrack.live.size()).is_equal(1)
+	now -= 0.2
 	var walker := _enemy(Vector2(0, -60))  # 줄 위 (광개토 위쪽)
 	var off := _enemy(Vector2(200, 0))
 	BranchRuleCrack.tick(_enemies())
@@ -191,3 +194,17 @@ func test_card_line_names_rule() -> void:
 	var u := pool.upgrades.filter(func(x: UpgradeDef) -> bool: return x.id == &"quake_daze")[0] as UpgradeDef
 	BranchRules.refresh(pool, {&"quake_daze": 1})
 	assert_str(UpgradeCardHints.rule_line(u, pool)).is_equal("잠기면 땅 갈라짐 · 휘청 0.4 → 0.7초")
+
+
+func test_drop_lines_once_per_enemy_and_keep_main_line() -> void:
+	var crack := CRACK.effect as BranchRuleCrack
+	BranchRules.refresh(GW.upgrade_pool, _earth({&"quake_finish": 1}))
+	var ctx := _ctx(&"quake")
+	var foes: Array[Enemy] = []
+	for i in 8:
+		foes.append(_enemy(Vector2(-140 + 40 * i, -100)))
+	for en in foes:
+		crack.on_hit(ctx, en, 10)
+	crack.on_hit(ctx, foes[0], 10)  # 같은 적 다시 = 짧은 줄 더 없음
+	assert_int(BranchRuleCrack.live.size()).is_equal(crack.max_live)
+	assert_int(BranchRuleCrack.live.filter(func(c: Dictionary) -> bool: return not c["drop"]).size()).is_equal(1)
