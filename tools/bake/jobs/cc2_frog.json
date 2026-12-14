@@ -75,5 +75,26 @@
       "start": 1.4,
       "end": 2.5
     }
+  ],
+  "live3d_id": "cc2_frog_elite",
+  "live3d_render_scale": 2.0,
+  "live3d_max_tex": 2048,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Thrust_Slash",
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra1.glb",
+      "aim": true,
+      "times": [
+        1.45,
+        1.65,
+        1.8,
+        2.1,
+        2.3,
+        2.6
+      ],
+      "strike_i": 3
+    }
   ]
 }

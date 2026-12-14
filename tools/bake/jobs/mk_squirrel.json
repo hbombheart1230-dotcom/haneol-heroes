@@ -78,5 +78,26 @@
     "contrast": 1.2,
     "roughness": 0.7,
     "specular": 0.2
-  }
+  },
+  "live3d_id": "mk_squirrel_elite",
+  "live3d_render_scale": 2.0,
+  "live3d_max_tex": 2048,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Heavy_Hammer_Swing",
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "aim": true,
+      "times": [
+        0.5,
+        0.83,
+        1.0,
+        1.16,
+        1.47,
+        1.83
+      ],
+      "strike_i": 4
+    }
+  ]
 }

@@ -70,5 +70,27 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
-  }
+  },
+  "live3d_id": "mk_beetle_drummer",
+  "live3d_render_scale": 2.0,
+  "live3d_max_tex": 2048,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Heavy Hammer Swing",
+      "loop": false,
+      "from": "res://assets/models/meshy/cc_beetle/animated.glb",
+      "aim": true,
+      "times": [
+        0.57,
+        0.83,
+        1.07,
+        1.3,
+        1.47,
+        1.6,
+        1.73
+      ],
+      "strike_i": 4
+    }
+  ]
 }

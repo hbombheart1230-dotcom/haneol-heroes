@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 정예 실시간 3D (사용자 12-13 "응", 12-14 모든 전장): 이마이(waegun_captain)는 와타나베와 같은 모델, 나머지는 자기 굽기 작업 모델로 live3d 길,
 ## 공격은 3D 휘두름(l1_attack, strike_i), 화면 늘림 1.25 이하의 고해상. 시험 스위치 '정예 그림'이 '지금'이면 끔.
 
-## 적 → 고해상 render_scale (정예 조금 크게 1.07 포함). 12-13 한산 이마이, 12-14 전장 차례로 (순신 → 광개토 → 세종 → 사임당, sejong).
+## 적 → 고해상 render_scale (정예 조금 크게 1.07 포함). 12-13 한산 이마이, 12-14 전장 차례로 (순신 → 광개토 → 세종 → 사임당, sejong, saimdang).
 const ELITES := {
 	"res://data/enemies/waegun_captain.tres": 2.78125,
 	"res://data/enemies/gu_khitan_centurion.tres": 2.65625,
@@ -27,6 +27,14 @@ const ELITES := {
 	"res://data/enemies/fg_forest_brave.tres": 2.0,
 	"res://data/enemies/fg_hunt_bowman.tres": 1.78125,
 	"res://data/enemies/tsushima_elite_captain.tres": 2.0,
+	"res://data/enemies/cc_mantis_captain.tres": 2.78125,
+	"res://data/enemies/cc2_bamboo_mantis.tres": 2.6875,
+	"res://data/enemies/cc2_frog_elite.tres": 2.34375,
+	"res://data/enemies/cc2_hopper_leader.tres": 2.65625,
+	"res://data/enemies/mk_ink_mantis.tres": 1.875,
+	"res://data/enemies/mk_squirrel_elite.tres": 3.15625,
+	"res://data/enemies/mk_beetle_drummer.tres": 1.75,
+	"res://data/enemies/gu_ink_beast.tres": 3.0,
 }
 const MID := "res://data/enemies/waegun_elite.tres"
 const BOSS := "res://data/enemies/waegun_commander.tres"
@@ -52,8 +60,12 @@ func test_elites_are_live3d_at_hires() -> void:
 		assert_float(stretch).override_failure_message(path).is_between(1.15, 1.25)
 
 
-## 돌진 하나뿐인 정예 (4군 올라쿠: 단계 패턴은 연결 안 됨).
-const CHARGE_ONLY := ["res://data/enemies/fg_forest_brave.tres"]
+## 돌진 하나뿐인 정예 (4군 올라쿠, 묵포도 묵갑, 초충도2 흑산이: 단계 패턴은 연결 안 됨).
+const CHARGE_ONLY := [
+	"res://data/enemies/fg_forest_brave.tres",
+	"res://data/enemies/mk_ink_mantis.tres",
+	"res://data/enemies/gu_ink_beast.tres",
+]
 
 
 ## 공격 (돌진 말고) 모두 3D 휘두름 동작, 그 동작은 맞닿는 칸(strike_i)이 있다.
