@@ -74,4 +74,5 @@ ink = {
 "wash_amount": 0.19,
 "wash_cut": 0.76
 }
+run_px_per_sec = 118.1
 upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")
