@@ -2,7 +2,7 @@ extends SceneTree
 ## 단계 넘김 전후 (사용자 12-14 '빨간 인장 덩어리'): 실제 전장에서 대장을 띄워 첫 단계로 넘기고, 넘긴 뒤 shot_at초에 찍고
 ## 1.2초 동안 그리기 호출·도형 수를 잰다. old = 옛 붉은 인장 (그림 벌을 뗀 사본 → BossPhases가 인장으로), new = 제 붓 그림.
 ## 지옥 방향 틀기 끝(TelegraphPaint.turn_stamp)도 대장 앞에 함께 그린다 (old = 옛 둥근 인장 덩어리를 이 도구 안에서 그대로 재현).
-## godot --path . --resolution 330x587 -s res://tools/shots/phase_brush_shot.gd -- <적 id> <old|new> <출력 png> [shot_at]
+## godot --path . --resolution 330x587 -s res://tools/shots/phase_brush_shot.gd -- <적 id> <old|new> <출력 png> [찍을 시각들, 쉼표 (여럿이면 _0, _1 …)]
 ## 결과 줄: PHASECOST <적 id> <old|new> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n>
 
 const STAGE := {
@@ -41,7 +41,7 @@ func _run() -> void:
 	var id: String = a[0]
 	var old := a[1] == "old"
 	var out: String = a[2]
-	var shot_at := float(a[3]) if a.size() > 3 else 0.2
+	var shots := (a[3] if a.size() > 3 else "0.2").split(",")  # 찍을 시각들 (초, 쉼표)
 	var st: Array = STAGE[id]
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)
@@ -52,13 +52,15 @@ func _run() -> void:
 	var player := main.get_node("Player") as Player
 	player.health.max = 100000
 	player.health.current = 100000
-	sp.boss_data = load("res://data/enemies/%s.tres" % id)
+	var bd := (load("res://data/enemies/%s.tres" % id) as EnemyData).duplicate() as EnemyData
+	bd.intro = null  # 소개 그림이 화면을 덮지 않게
+	sp.boss_data = bd
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	sp.active = true
 	var e := sp.spawn_boss()
 	sp.active = false
-	var home := player.global_position + Vector2(0, -200)
-	for i in 120:
+	var home := player.global_position + Vector2(0, -300)
+	for i in 330:  # 적장 출현 띠가 걷힐 때까지
 		await process_frame
 		if is_instance_valid(e):
 			e.global_position = home
@@ -76,13 +78,13 @@ func _run() -> void:
 			break
 	var mark := TurnMark.new()
 	mark.old = old
-	mark.position = home + Vector2(150, 40)
+	mark.position = home + Vector2(-95, 150)
 	mark.z_index = 50
 	main.add_child(mark)
 	BossPhases.enter(e, ph)
 	var rows: Array = []
 	var t0 := Time.get_ticks_msec()
-	var shot := false
+	var si := 0
 	while Time.get_ticks_msec() - t0 < 1200:
 		await RenderingServer.frame_post_draw
 		if is_instance_valid(e):
@@ -92,9 +94,9 @@ func _run() -> void:
 		player.health.current = 100000
 		rows.append([RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
-		if not shot and Time.get_ticks_msec() - t0 >= shot_at * 1000.0:
-			shot = true
-			root.get_texture().get_image().save_png(out)
+		if si < shots.size() and Time.get_ticks_msec() - t0 >= float(shots[si]) * 1000.0:
+			root.get_texture().get_image().save_png(out if shots.size() == 1 else out.replace(".png", "_%d.png" % si))
+			si += 1
 	var dsum := 0.0
 	var psum := 0.0
 	var dm := 0
