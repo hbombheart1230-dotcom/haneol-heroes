@@ -6,9 +6,8 @@ extends Resource
 ## 시험 스위치 '필살 확대' (test_toggles.tres → enabled) 켬/끔. 대장 12명 일괄이 아니라 큰 박자가 있는 대장의 필살 마지막 칼에만.
 
 @export var enabled: bool = true
-## 당기는 배율 (대장 필살 / 영웅 필살). 1이면 그쪽은 끔.
+## 당기는 배율 (대장 필살). 1이면 끔. 영웅 4번 당김은 뺐다 (사용자 12-14).
 @export_range(1.0, 1.3) var boss_zoom: float = 1.1
-@export_range(1.0, 1.3) var hero_zoom: float = 1.07
 ## 들어가는 시간 · 머무는 시간 · 돌아오는 시간 (실제 초, 합 0.3~0.5).
 @export var zoom_in: float = 0.07
 @export var hold: float = 0.1

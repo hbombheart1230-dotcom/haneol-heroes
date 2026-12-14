@@ -35,12 +35,12 @@ func test_murongxi_hook_pulls_only_far_heroes_then_chops() -> void:
 	assert_object(hook.follow_up).is_not_null()
 
 
-func test_murongxi_majesty_charge_leaves_a_big_opening() -> void:
+## 3국면 위엄 돌진(철기 돌진 620)은 12-14 눈보라 고리 세 겹으로 (test_murongxi_four_skills): 끝 고리 뒤 큰 빈틈은 그대로.
+func test_murongxi_phase3_ring_leaves_a_big_opening() -> void:
 	var d := load(YODONG) as EnemyData
-	var m := _find(d, func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.CHARGE and a.windup >= 1.2)
+	var m := _find(d, func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.SHOCKWAVE and a.follow_up and a.follow_up.follow_up)
 	assert_object(m).is_not_null()
-	assert_float(m.recovery).is_greater_equal(1.5)
-	assert_float(m.miss_recovery).is_greater_equal(1.5)
+	assert_float(m.follow_up.follow_up.recovery).is_greater_equal(1.0)
 	assert_bool(d.phases[1].patterns.has(m)).is_true()  # 3국면부터
 	assert_bool(d.patterns.has(m) or d.phases[0].patterns.has(m)).is_false()
 
@@ -130,4 +130,15 @@ func test_silla_frame_has_no_flag_traps_and_its_own_calls() -> void:
 	assert_float(c.entrance_hp).is_equal(0.0)
 	assert_int(c.frenzy_mid_slot).is_equal(1)  # elite_group 1째 = 궁대장
 	assert_bool(BigHit.is_big(d.patterns[0])).is_false()  # ① 칼 베기는 작은 수
-	assert_bool(BigHit.is_big(d.patterns[1])).is_true()  # ② 징 울려 돌진
+	assert_bool(BigHit.is_big(d.patterns[1])).is_true()  # ② 징 울림 물결 (12-14 징 울려 돌진 대신, 첫 고리 피해 20)
+
+
+## 징 울림 물결 (12-14): 첫 물결은 가운데까지 찬 원 (붙어 싸우는 영웅도 맞음 — 속 빈 첫 고리는 시뮬 맞힘 0/56), 이어 먼 빈 고리.
+## 피하는 법 = 첫 물결 밖으로 한 걸음 → 거기 멈춤 (멀리 달아나면 둘째 고리).
+func test_silla_gong_ripple_near_disk_then_far_ring() -> void:
+	var gong: EnemyAttackData = (load(SILLA) as EnemyData).patterns[1]
+	assert_int(int(gong.kind)).is_equal(int(EnemyAttackData.Kind.SHOCKWAVE))
+	assert_float(gong.ring_inner).is_equal(0.0)
+	var far := gong.follow_up
+	assert_int(int(far.kind)).is_equal(int(EnemyAttackData.Kind.SHOCKWAVE))
+	assert_float(far.ring_inner - gong.radius).is_between(60.0, 120.0)  # 두 물결 사이 설 자리

@@ -21,6 +21,8 @@ var _face := 0.0
 ## 굽는 모델과 흔들기 전 변환 (BakeWobble: 동작 없는 모델).
 var _model: Node3D
 var _model_rest := Transform3D()
+## 굽기용 질주 다리 뼈 (ProcGallop, 다리가 굳은 말 모델).
+var _gallop: Array = []
 
 
 func _initialize() -> void:
@@ -119,6 +121,7 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	if job.has("rigid"):  # 무기를 손뼈에만 묶어 구겨지지 않게
 		for one: Dictionary in (job["rigid"] if job["rigid"] is Array else [job["rigid"]]):  # 두 손 무기면 목록
 			print("rigid weapon verts: ", RigidWeapon.apply(model, one))
+	_gallop = ProcGallop.setup(model, job["gallop"]) if job.has("gallop") else []  # 굳은 말 다리에 질주 뼈 (12-14)
 	_shield = null
 	if job.has("shield"):
 		_shield = ShieldProp.make(job["shield"])
@@ -241,6 +244,8 @@ func _bake(job: Dictionary) -> void:
 					if anim.has("wobble"):  # 클립 자세를 통째로 눕히고 굴리기 (늑대 넘어짐·날아감·죽음, BakeWobble)
 						_model.transform = BakeWobble.transform(_model_rest, anim["wobble"], f, frames)
 				_lock_root(job)
+				if not _gallop.is_empty():
+					ProcGallop.pose(_skel, job["gallop"], _gallop, anim["key"], f, frames)
 				if anim.has("level"):  # 겨누는 것의 끝을 앞쪽 수평으로 (총병)
 					LevelWeapon.apply(_pivot, _skel, anim["level"], Basis(Vector3.UP, _face) * Vector3(0, 0, 1))
 				if _shield:

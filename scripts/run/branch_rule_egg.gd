@@ -1,0 +1,130 @@
+class_name BranchRuleEgg
+extends BranchRule
+## 사임당 벌레 갈래 규칙 · 알 낳기 (사용자 12-14 승인): 풀벌레·매화가 졸병을 쓰러뜨리면 그 자리에 먹 알이 남고, hatch_time초 뒤
+## 작은 풀벌레(per_egg마리)로 깬다. 깬 벌레는 life초·bites번 물고, 한꺼번에 max_alive마리까지 (넘으면 알이 그냥 마름).
+## 소환 무리가 싸울수록 불어난다 (수가 축). 대장 싸움에서는 졸병이 쓰러져야 생기므로 대장을 녹이지 않는다.
+## 깬 벌레는 풀벌레 기술(CritterSkill) 값을 빌린 SummonCritter — critter_skill.gd는 건드리지 않는다 (효과 쪽 파일, 메인 12-14).
+## 자기 무리(GROUP)만: 3초 사는 작은 벌레라 대장 털어 내기·구역 넘기 대상이 아니다 (넘으면 제자리에서 사라짐).
+## 패 꼬임(RuleTwist): 마리(per_egg)·유지(life)·물기(bites)·깨는 시간·매화 맞힘에도 알(plum_every)·최대 마리(max_alive).
+## 동작만 — 알 그림은 look (BranchEggLook), 그리기·박자는 BranchEggLayer.
+
+const GROUP := &"rule_hatchlings"
+const LAID := &"egg_laid"
+
+@export var hatch_time: float = 1.0
+@export var per_egg: int = 1
+@export var life: float = 3.0
+@export var bites: int = 2
+@export var max_alive: int = 3
+## 0이 아니면 매화에 맞은 졸병 plum_every마리마다 하나에 (쓰러뜨리지 않아도) 알.
+@export var plum_every: int = 0
+@export var max_eggs: int = 6
+## 깬 벌레 크기 = 풀벌레 × size_mult (작게: 화면 혼잡 줄이기, 메인 12-14 주의 2).
+@export var size_mult: float = 0.75
+@export var look: BranchEggLook
+
+## 알: {rule, pos, born, at, ctx, tpl}. 난 차례.
+static var eggs: Array = []
+static var _plum_count: int = 0
+
+
+static func clear_live() -> void:
+	eggs.clear()
+	_plum_count = 0
+
+
+func on_hit(ctx: SkillContext, en: Enemy, _dmg: int) -> void:
+	if not mine(ctx) or en == null or not is_instance_valid(en) or en.health == null or commander(en) or boss(en) \
+			or en.has_meta(LAID):
+		return
+	var lay := not en.health.is_alive()
+	if not lay and ctx.skill and ctx.skill.id == &"plum" and int(v(&"plum_every")) > 0:
+		_plum_count += 1
+		lay = _plum_count % int(v(&"plum_every")) == 0
+	if not lay or eggs.size() >= max_eggs:
+		return
+	var tpl := template(ctx)
+	if tpl == null:
+		return
+	en.set_meta(LAID, true)
+	BranchEggLayer.ensure(ctx.fx)
+	var now := EnemyAttack.now_sec()
+	eggs.append({"rule": self, "pos": en.global_position, "born": now, "at": now + maxf(float(v(&"hatch_time")), 0.05),
+		"ctx": hatch_ctx(ctx, tpl), "tpl": tpl})
+
+
+## 깬 벌레의 기술 맥락 = 풀벌레 기술 (매화가 낳은 알도 풀벌레로 문다 — 매화 효과·매화 짝·셋에 하나 셈이 물 때마다 돌지 않게, 독립 검토).
+static func hatch_ctx(ctx: SkillContext, tpl: CritterSkill) -> SkillContext:
+	var c := SkillContext.new()
+	c.player = ctx.player
+	c.world = ctx.world
+	c.fx = ctx.fx
+	c.enemy_source = ctx.enemy_source
+	c.hit_stop_enabled = ctx.hit_stop_enabled
+	c.summon = true
+	c.skill = tpl
+	return c
+
+
+## 풀벌레 기술 값 (지금 시전이 풀벌레면 그것 = 패가 바꾼 값, 아니면 영웅 기술 묶음에서 찾는다).
+static func template(ctx: SkillContext) -> CritterSkill:
+	if ctx.skill is CritterSkill:
+		return ctx.skill
+	var kit: SkillKit = ctx.player.hero.kit if ctx.player and ctx.player.hero else null
+	if kit:
+		for s in [kit.tap, kit.dash, kit.charge, kit.counter]:
+			if s is CritterSkill:
+				return s
+	return null
+
+
+## 박자 (BranchEggLayer._physics_process).
+static func tick(tree: SceneTree) -> void:
+	if eggs.is_empty():
+		return
+	if not UpgradeFormsData.get_default().rules_on:
+		clear_live()
+		return
+	var now := EnemyAttack.now_sec()
+	var due: Array = []
+	for i in range(eggs.size() - 1, -1, -1):
+		var g: Dictionary = eggs[i]
+		if float(g["at"]) <= now or float(g["at"]) > now + 60.0:
+			due.append(g)
+			eggs.remove_at(i)
+	due.reverse()
+	for g in due:
+		(g["rule"] as BranchRuleEgg)._hatch(g, tree)
+
+
+func _hatch(g: Dictionary, tree: SceneTree) -> void:
+	var ctx: SkillContext = g["ctx"]
+	var tpl: CritterSkill = g["tpl"]
+	if ctx == null or ctx.player == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
+		return
+	var alive := tree.get_nodes_in_group(GROUP).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()
+	var n := mini(int(v(&"per_egg")), int(v(&"max_alive")) - alive)
+	for i in n:
+		var c := SummonCritter.new()
+		c.ctx = ctx
+		c.owner_node = ctx.player
+		c.kind = SummonCritter.Kind.GRASSHOPPER
+		c.lifetime = float(v(&"life"))
+		c.bites = int(v(&"bites"))
+		c.damage = tpl.damage
+		c.hit_interval = tpl.hit_interval
+		c.speed = tpl.speed
+		c.color = tpl.fx_color
+		c.art = tpl.grasshopper_art
+		c.art_size = tpl.critter_size * size_mult
+		c.touch_radius = tpl.touch_radius
+		c.bite_scale = tpl.bite_scale
+		c.boss_scale = tpl.boss_bite_scale
+		c.boss_soft = tpl.boss_soft
+		c.boss_bite_slow = tpl.boss_bite_slow
+		c.boss_bite_slow_time = tpl.boss_bite_slow_time
+		c.swat_max = tpl.boss_swat_max
+		c.swat_vfx = tpl.swat_vfx
+		c.flinch = tpl.flinch
+		c.add_to_group(GROUP)  # 풀벌레 무리(CritterSkill.GROUP)엔 안 넣음 — 넣으면 풀벌레 기술의 최대 수 정리가 진짜 풀벌레를 먼저 지운다 (독립 검토)
+		ctx.add_to_world(c, (g["pos"] as Vector2) + Vector2.from_angle(TAU * i / maxi(n, 1)) * 12.0)

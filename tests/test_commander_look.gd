@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 정예·중장 조금 크게 (사용자 12-13 "정예 중장들 조금만 더 키워줘"): 등급 배율(CommanderSize elite_look_mult·mid_look_mult)을
 ## 적 자료 art_scale 위에 곱해 그림만 (정예 105~110 → 115~118, 중장 120 → 130). 몸 판정·닿는 거리·속도는 그대로, 대장·졸병 그대로.
-## 3D는 render_scale도 같은 몫이라 S20 늘림이 그대로. 시험 스위치 '정예·중장 크기'가 '지금'이면 끔.
+## 3D는 render_scale도 같은 몫이라 S20 늘림이 그대로. (12-14 스위치 접음)
 
 const Warm := preload("res://scripts/art/live3d/live3d_warm_rig.gd")
 const ELITE := preload("res://data/enemies/my_ronin_elite.tres")  # 구운 그림 정예
@@ -14,17 +14,8 @@ const HANSAN_3D := ["waegun_captain", "waegun_elite", "waegun_gunner_captain", "
 
 
 func after_test() -> void:
-	HitRecordLog.force = false
-	GameSettings.test_toggles.erase("commander_look")
-	TestToggles.restore_all()
 	CommanderSize._data = null
 	Warm.clear_current()
-
-
-func _set_now(now: bool) -> void:
-	HitRecordLog.force = true
-	GameSettings.test_toggles["commander_look"] = 1 if now else 0
-	TestToggles.apply()
 
 
 func _spawn(d: EnemyData) -> Enemy:
@@ -57,23 +48,15 @@ func test_tier_mults_by_grade() -> void:
 	assert_float(CommanderSize.look(BOSS)).is_equal_approx(BOSS.art_scale, 0.0001)
 
 
-## 그림만 커지고 몸 판정·속도·공격 닿는 거리는 '지금'과 같다.
+## 그림만 커지고 몸 판정·공격 닿는 거리는 자료 그대로.
 func test_art_grows_but_hitbox_stays() -> void:
 	var big := _spawn(ELITE)
-	var art_big := big.art_mult
-	var hit_big := big.body_radius * big.size_mult
-	var speed_big := big.move_speed
+	assert_float(big.art_mult).is_equal_approx(ELITE.art_scale * 1.07, 0.0001)
+	assert_float(big.body_radius).is_equal_approx(ELITE.body_radius, 0.0001)  # 몸 판정은 자료 그대로
 	var reach_big := big.data.patterns.map(func(a: EnemyAttackData) -> float: return a.radius + a.length) if big.data.patterns else []
+	var reach_data := ELITE.patterns.map(func(a: EnemyAttackData) -> float: return a.radius + a.length) if ELITE.patterns else []
+	assert_array(reach_big).is_equal(reach_data)
 	big.free()
-	_set_now(true)
-	var now := _spawn(ELITE)
-	assert_float(art_big).is_equal_approx(now.art_mult * 1.07, 0.0001)
-	assert_float(now.art_mult).is_equal_approx(ELITE.art_scale, 0.0001)
-	assert_float(hit_big).is_equal_approx(now.body_radius * now.size_mult, 0.0001)
-	assert_float(speed_big).is_equal_approx(now.move_speed, 0.0001)
-	var reach_now := now.data.patterns.map(func(a: EnemyAttackData) -> float: return a.radius + a.length) if now.data.patterns else []
-	assert_array(reach_big).is_equal(reach_now)
-	now.free()
 
 
 ## 3D 정예·중장은 render_scale도 같은 몫 (1/32 올림): S20 늘림이 1.25 이하 그대로.
@@ -88,13 +71,3 @@ func test_3d_stays_sharp() -> void:
 	var l := load(EnemySprite3D.data_path(MID_3D.id)) as Live3DHeroData
 	assert_float(EnemySprite3D.live_data(MID_3D).render_scale).is_equal(ceilf(l.render_scale * 1.08 * 32.0 - 0.001) / 32.0)
 	assert_float(EnemySprite3D.live_data(BOSS).render_scale).is_equal(BOSS.hires_render_scale)  # 대장 그대로
-
-
-func test_now_switch_turns_it_off() -> void:
-	_set_now(true)
-	assert_float(CommanderSize.tier(ELITE)).is_equal(1.0)
-	assert_float(CommanderSize.tier(MID_3D)).is_equal(1.0)
-	assert_float(CommanderSize.look(ELITE)).is_equal_approx(ELITE.art_scale, 0.0001)
-	assert_float(EnemySprite3D.live_data(ELITE_3D).render_scale).is_equal(ELITE_3D.hires_render_scale)
-	var l := load(EnemySprite3D.data_path(MID_3D.id)) as Live3DHeroData
-	assert_float(EnemySprite3D.live_data(MID_3D).render_scale).is_equal(l.render_scale)

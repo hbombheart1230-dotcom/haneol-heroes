@@ -85,6 +85,8 @@ func test_sweep_delay_follows_angle_and_direction() -> void:
 func test_haeryong_cuts_in_sweep_order_with_same_damage() -> void:
 	var s: HaeryongSkill = YI.kit.tap.duplicate()
 	s.fan = null
+	s.vfx_impact = s.vfx_impact.duplicate()
+	s.vfx_impact.piece_count = 6  # 부채 없는 휘감기 길은 조각 시간으로 돈다 (게임 해룡참은 부채 길: 12-14 S3로 조각 0)
 	ctx.skill = s
 	var front := _enemy_at(Vector2(100, 0))  # 바라보는 방향 = 붓이 처음 지나는 자리
 	var back := _enemy_at(Vector2(-100, 0))
@@ -281,8 +283,10 @@ func test_everything_draws_in_tree_without_errors() -> void:
 # --- 순신 데이터 ---
 
 func test_yi_skills_are_staged() -> void:
-	assert_int(YI.kit.tap.vfx_impact.piece_count).is_greater(0)  # 해룡참: 휘감기
-	assert_int(YI.kit.counter.vfx_impact.piece_count).is_greater(0)  # 반격: 터지며 펼침
+	# 12-14 '추천' S3·S1: 해룡참·반격 큰 그림은 조각 없이 한 장 (휘감는 때는 부채 물결 시간 fan.wave_time).
+	assert_int(YI.kit.tap.vfx_impact.piece_count).is_equal(0)
+	assert_int(YI.kit.counter.vfx_impact.piece_count).is_equal(0)
+	assert_object(YI.kit.tap.fan).is_not_null()
 	assert_float(YI.kit.tap.vfx_hit.hit_mark_size).is_greater(0.0)  # 맞은 적마다 베인 자국
 	var h: HaeilSkill = WAVE
 	assert_object(h.wave_wake).is_not_null()

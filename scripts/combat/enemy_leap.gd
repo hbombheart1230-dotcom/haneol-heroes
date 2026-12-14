@@ -7,6 +7,7 @@ extends Node2D
 ## 이 노드가 그림자이자 상태다 (적의 자식, 예고 동안만).
 
 const NODE := &"EnemyLeap"
+const PATH := ^"EnemyLeap"  ## of()가 매 걸음 부른다 (NodePath를 새로 만들지 않게)
 ## 숨기지 않는 자식 (예고 고리 테두리).
 const KEEP := [&"TelegraphRim"]
 
@@ -39,7 +40,7 @@ const GROUP := &"leap_group"
 
 
 static func of(e: Enemy) -> EnemyLeap:
-	return e.get_node_or_null(NodePath(String(NODE))) as EnemyLeap if e else null
+	return e.get_node_or_null(PATH) as EnemyLeap if e else null
 
 
 static func is_hidden(e: Enemy) -> bool:
@@ -103,6 +104,14 @@ static func lift(e: Enemy) -> float:
 	return f.jump_height * (1.0 - pow(1.0 - u, 2.0))  # 솟음 (처음 빠름)
 
 
+## 그림자 크기 몫 (leap_shadow_grow): 높이 떠 있으면 작고, 내려앉을수록 제 크기 — '크게 뛰는 수'가 떨어지는 자리를 읽게.
+static func grow_k(e: Enemy) -> float:
+	var g := e.attack.data.leap_shadow_grow if e and e.attack and e.attack.data else 0.0
+	if g <= 0.0:
+		return 1.0
+	return lerpf(1.0, g, clampf(lift(e) / maxf(LeapFeelData.default().jump_height, 1.0), 0.0, 1.0))
+
+
 ## 땅굴이 따라가는 동안 예고 채움·테두리를 숨기나 (EnemyArt.telegraph_part): 흙 둔덕 자취만 보이다 내려치기 burrow_tell_show초 전부터 빨강.
 static func tell_hidden(e: Enemy) -> bool:
 	var s := of(e)
@@ -144,6 +153,9 @@ static func land(e: Enemy) -> void:
 		var f := LeapFeelData.default()
 		if s.style == EnemyAttackData.LeapStyle.JUMP and f.land_vfx:  # 착지 먹 먼지
 			Feedback.vfx_burst(f.land_vfx, e.global_position, Vector2.UP)
+		var d := e.attack.data if e.attack else null
+		if s.style == EnemyAttackData.LeapStyle.JUMP and d and d.leap_land_vfx:  # 제 착지 그림 (오이당 진흙 튐)
+			Feedback.vfx_burst(d.leap_land_vfx, e.global_position, Vector2.UP)
 		s._restore()
 
 
@@ -208,7 +220,7 @@ func _draw() -> void:
 	if _trail_on and _dig_from != Vector2.INF:  # 들어간 자리부터 지금 자리까지 긴 금 한 줄 (12-09 Codex: 작은 표시 말고 길)
 		CrackMark.draw_line_on(self, to_local(_dig_from), Vector2.ZERO, CrackMark.COLOR.a, 0)
 	var k := 0.5 + 0.5 * sin(_t * TAU * 2.2)
-	var r := radius * (0.9 + 0.12 * k)
+	var r := radius * (0.9 + 0.12 * k) * grow_k(enemy)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
 	InkPaint.wash(self, Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

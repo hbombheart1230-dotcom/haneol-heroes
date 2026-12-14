@@ -86,6 +86,9 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 켜면 이 공격이 맞았을 때는 이어치기를 하지 않는다 (피하거나 빗나갔을 때만 둘째 타가 피한 자리를 다시 겨눔 — 어려움 읽는 수 '이어 치기',
 ## BossLevels가 AttackLevelData.follow_by_level로 켬. 원본 .tres에는 쓰지 않는다).
 @export var follow_if_evaded: bool = false
+## 켜면 이 공격이 맞았을 때만 이어치기를 한다 (피하거나 빗나가면 사슬 끝 — 와키 갈고리 당기기 → 갈고리 끝 베기, 12-14).
+## 빗나간 뒤 때릴 틈은 miss_recovery로 따로 둔다.
+@export var follow_if_hit: bool = false
 ## 우두머리 카운터 신호 (BossCounter): 켜면 예고 시작 때 금빛 창이 열려 그 안에 맞은 반격이 무력화를 크게 깎는다.
 @export var counter_cue: bool = false
 ## 받아치기 자세 (HitCounter, 12-13 공용): 이 공격 예고(자세) 중 영웅에게 맞으면 곧장 이 반격으로 넘어간다 (반격 자기 예고로 다시 시작).
@@ -179,15 +182,21 @@ enum LeapStyle { JUMP, BURROW }
 ## 0보다 크면 그림자가 영웅 대신 영웅 등 뒤 이 거리(px) 자리로 간다 (영웅이 보는 쪽 반대, 매 프레임 다시). 사라질 때·나타날 때
 ## smoke_vfx를 터뜨린다. 명량 검은 자객 그림자 걸음: 반지름 0(떨어지는 것 없음) 이 동작 + 이어치기 찌르기 (등 뒤 알림이 그 예고를 알림).
 @export var leap_behind_px: float = 0.0
+## 뛰기(JUMP) 착지 때 이 그림도 터뜨린다 (공용 먼지에 더해, 오이당 진흙 튐 12-14). 비면 공용 먼지만.
+@export var leap_land_vfx: SkillVfxData
+## 0보다 크면 뛰기 그림자가 높이 떠 있을 때 이 몫 크기에서 내려앉을수록 제 크기로 커진다 (오이당 '크게 뛰는 수' 예고 12-14). 0 = 늘 같은 크기.
+@export var leap_shadow_grow: float = 0.0
 ## PULL: 맞은 플레이어를 적 쪽으로 끌어오는 거리(px)와 시간(초).
 @export var pull_distance: float = 0.0
 @export var pull_time: float = 0.25
 ## 맞은 영웅을 이 적에게서 바깥으로 미는 거리(px, 0이면 없음). 시간은 pull_time. 종류와 상관없이 (충격파 밀쳐내기).
 @export var push_distance: float = 0.0
 ## 맞은 영웅을 날리나·띄우나 (HeroKnockData.Knock 번호): 규칙대로(우두머리 큰 한 방, 종류별) / 없음 / 날아감 / 뜸.
-@export_enum("규칙대로", "없음", "날아감", "뜸") var hero_knock: int = 0
+@export_enum("규칙대로", "없음", "날아감", "뜸", "화면 끝") var hero_knock: int = 0
 ## 타격 순간 예고 자리(target_point)에 남는 느리게 장판 (끈끈이 침, GroundPatch). 비면 없음.
 @export var patch: GroundPatchData
+## 0보다 크면 장판을 한 자리 대신 줄(돌진·찌르기) 길이를 따라 이만큼 나눠 깐다 (시마즈 돌진 뒤 불판자 자국, 12-14). 상한은 patch.cap.
+@export var patch_trail: int = 0
 
 @export_group("묶기·여러 자리·세우기 (우두머리 뽑기 기술)")
 ## 맞은 영웅을 이만큼(초) 묶는다: 걷기만 멈추고 내닫기로 풀린다 (CcGuard 버팀: 버팀 중엔 누구의 묶기도 안 걸림). 0이면 없음.
@@ -214,6 +223,9 @@ enum LeapStyle { JUMP, BURROW }
 ## SHOOT: 빗나간 탄이 쏠 때 영웅이 있던 자리에 꽂혀 남는다 (StuckBlade). 이어치기의 marks(Place.STUCK)가 그 자리들에서 터진다.
 ## 명량 쌍칼 무사 '꽂힌 칼 터뜨리기' — 피한 뒤 제자리 반격에 맞서는 적 (myeongnyang_mid_moves.md).
 @export var stick_on_miss: bool = false
+
+## 대장 결정타 (BossCommit, 12-14): 예고 뒤 공격을 빠르고 멀리 + 사슬 끝 둘째 타. 비면 지금 그대로.
+@export var commit: StrikeCommitData
 
 ## 어려움·지옥판 (간판 기술 키우기, BossLevels가 우두머리 데이터 사본에 입힌다). 비면 모든 난이도 같음.
 @export var level_up: AttackLevelData

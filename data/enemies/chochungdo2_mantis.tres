@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="9_mark"]
 [ext_resource type="Resource" path="res://data/combat/boss_frame_chochungdo2_mantis.tres" id="frame"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_fx.tres" id="fx_jungnim"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_reap.tres" id="hv_jungnim_reap"]
@@ -80,6 +81,20 @@ chain_repeat = true
 follow_up = SubResource("T_claw2b")
 follow_gap = 0.3
 
+[sub_resource type="Resource" id="T_scythe_marks"]
+script = ExtResource("9_mark")
+shape = 1
+place = 2
+count = 2
+radius = 80.0
+band_length = 460.0
+band_width = 240.0
+flank_from = 0.2
+flank_to = 1.0
+flank_gap = 0.0
+strike_delay = 0.3
+top_vfx = ExtResource("hv_jungnim_reap")
+
 [sub_resource type="Resource" id="T_pounce"]
 script = ExtResource("2_attack")
 kind = 4
@@ -98,6 +113,7 @@ recovery = 0.3
 bypass_cap = true
 min_range = 280.0
 resource_name = "read_far"
+marks = SubResource("T_scythe_marks")
 
 [sub_resource type="Resource" id="T_reap"]
 script = ExtResource("2_attack")
@@ -121,6 +137,8 @@ strike_sfx = &"e_swing"
 script = ExtResource("2_attack")
 resource_name = "mantis_counter_grab"
 kind = 6
+move_name = "대숲 낫질"
+reuse_after = 21.0
 anim = &"attack2"
 live_anim = &"l_grab"
 trigger_range = 420.0
@@ -145,7 +163,7 @@ windup = 0.8
 radius = 0.0
 damage = 0
 cooldown = 3.0
-reuse_after = 30.0
+reuse_after = 21.0
 recovery = 0.0
 bypass_cap = true
 follow_up = SubResource("T_reap")

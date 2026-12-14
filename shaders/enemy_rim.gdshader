@@ -35,6 +35,7 @@ uniform float body_sat = 1.0;
 uniform float ink_outline_px = 0.0;
 uniform float ink_outline_alpha = 0.0;
 uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
+#include "res://shaders/enemy_tone.gdshaderinc"
 // 피격 번쩍임 (적마다 다름 → 적마다 재질 복제에 EnemySprite가 매 프레임 넣는다). 0이면 원래 색, 1이면 번쩍임 색.
 // 적마다 다른 값은 인스턴스별 shader 변수로 넘기지 않는다: S20(Adreno 650, GLES 3.2)에서 일부 적이 flash_color를
 // 엉뚱하게(순파랑) 읽었다. 재질을 적마다 복제하면 그리기 묶음이 깨진다 (22명에서 호출 +30). 그래서 modulate 알파에 실어 vertex가 푼다.
@@ -124,7 +125,8 @@ void fragment() {
 		+ texture(TEXTURE, q3).a * in_cell(q3, lo, hi) + texture(TEXTURE, q4).a * in_cell(q4, lo, hi);
 	float halo = clamp(far * 0.5, 0.0, 1.0) * (1.0 - tex.a) * (1.0 - outside) * halo_alpha
 		* mix(1.0, 0.55 + 0.45 * sin(TIME * 3.0), halo_pulse);
-	vec3 body = (tex.rgb - 0.5) * body_contrast + 0.5 + body_lift;
+	vec3 body = tone_on ? enemy_tone(tex.rgb, tex.rgb, tex.a) : tex.rgb;  // 무대 색 맞추기 (EnemyToneData)
+	body = (body - 0.5) * body_contrast + 0.5 + body_lift;
 	if (body_sat != 1.0) {  // 우두머리 대비: 채도 (일반 적 1 → 건너뜀, 재질 값 갈래라 모든 화소가 같은 길)
 		body = mix(vec3(dot(body, vec3(0.299, 0.587, 0.114))), body, body_sat);
 	}

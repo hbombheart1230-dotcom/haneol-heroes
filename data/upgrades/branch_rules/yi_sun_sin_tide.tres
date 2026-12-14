@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_syn"]
+[ext_resource type="Script" path="res://scripts/run/branch_rule_tide.gd" id="2_tide"]
+[ext_resource type="Script" path="res://scripts/data/enemy_fling_data.gd" id="3_fling"]
+[ext_resource type="Texture2D" path="res://assets/vfx/dash_spray.png" id="4_spray"]
+[ext_resource type="Texture2D" path="res://assets/vfx/foam.png" id="5_foam"]
+[ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="9_mod"]
+[ext_resource type="Script" path="res://scripts/run/rule_twist.gd" id="9_tw"]
+
+[sub_resource type="Resource" id="Fling_tide"]
+script = ExtResource("3_fling")
+fling_px = 220.0
+fling_time = 0.45
+fling_hold = 0.03
+fling_lift = 0.0
+path_pad = 10.0
+path_damage_mult = 0.5
+path_knock = 200.0
+wall_stun = 0.5
+wall_shake = 0.12
+trail_tex = ExtResource("4_spray")
+trail_gap = 34.0
+trail_width = 24.0
+trail_life = 0.45
+splat_tex = ExtResource("5_foam")
+splat_size = 96.0
+splat_life = 0.5
+ink = Color(0.2, 0.3, 0.5, 0.35)
+
+[sub_resource type="Resource" id="Mod_0"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"dist_mult"
+op = 1
+value = 1.25
+
+[sub_resource type="Resource" id="Twist_0"]
+script = ExtResource("9_tw")
+card = &"pado_long"
+mod = SubResource("Mod_0")
+line = "미끄럼 거리 +25%"
+
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"chain_mult"
+op = 0
+value = 0.5
+
+[sub_resource type="Resource" id="Twist_1"]
+script = ExtResource("9_tw")
+card = &"pado_more"
+mod = SubResource("Mod_1")
+line = "부딪힌 졸병도 짧게 밀림"
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"bump_stun"
+op = 0
+value = 0.4
+
+[sub_resource type="Resource" id="Twist_2"]
+script = ExtResource("9_tw")
+card = &"haeil_fast"
+mod = SubResource("Mod_2")
+line = "부딪힌 졸병 0.4초 비틀"
+
+[sub_resource type="Resource" id="Mod_3"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"max_live"
+op = 0
+value = 2.0
+
+[sub_resource type="Resource" id="Twist_3"]
+script = ExtResource("9_tw")
+card = &"haeil_big"
+mod = SubResource("Mod_3")
+line = "동시 미끄럼 +2"
+
+[sub_resource type="Resource" id="Rule_tide"]
+script = ExtResource("2_tide")
+skills = Array[StringName]([&"pado", &"haeil"])
+fling = SubResource("Fling_tide")
+dist_mult = 1.0
+dist_per_card = 0.15
+dist_max_mult = 1.6
+cooldown = 1.2
+max_live = 4
+min_damage = 1
+twists = Array[ExtResource("9_tw")]([SubResource("Twist_0"), SubResource("Twist_1"), SubResource("Twist_2"), SubResource("Twist_3")])
+
+[resource]
+script = ExtResource("1_syn")
+id = &"yi_rule_tide"
+title = "물살"
+description = "맞은 졸병이 미끄러져 다른 적과 부딪힌다"
+effect = SubResource("Rule_tide")

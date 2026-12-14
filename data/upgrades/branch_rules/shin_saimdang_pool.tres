@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_syn"]
+[ext_resource type="Script" path="res://scripts/run/branch_rule_pool.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/fx/branch_pool_look.gd" id="5_look"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="3_tex"]
+[ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="9_mod"]
+[ext_resource type="Script" path="res://scripts/run/rule_twist.gd" id="9_tw"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("5_look")
+tex = ExtResource("3_tex")
+color = Color(0.08, 0.07, 0.1, 0.2)
+open_time = 0.2
+erode_from = 0.6
+draw_scale = 0.9
+
+[sub_resource type="Resource" id="Mod_0"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"life"
+op = 0
+value = 1.0
+
+[sub_resource type="Resource" id="Twist_0"]
+script = ExtResource("9_tw")
+card = &"ink_long"
+mod = SubResource("Mod_0")
+line = "웅덩이 +1초"
+
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"root"
+op = 0
+value = 0.3
+
+[sub_resource type="Resource" id="Twist_1"]
+script = ExtResource("9_tw")
+card = &"ink_heavy"
+mod = SubResource("Mod_1")
+line = "웅덩이에 처음 든 졸병 0.3초 묶임"
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"radius"
+op = 0
+value = 25.0
+
+[sub_resource type="Resource" id="Twist_2"]
+script = ExtResource("9_tw")
+card = &"ink_dmg"
+mod = SubResource("Mod_2")
+line = "웅덩이 반경 +25"
+
+[sub_resource type="Resource" id="Mod_3"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"canvas_lay"
+op = 0
+value = 1
+
+[sub_resource type="Resource" id="Twist_3"]
+script = ExtResource("9_tw")
+card = &"canvas_wide"
+mod = SubResource("Mod_3")
+line = "화폭에 갇힌 졸병 자리에도 웅덩이"
+
+[sub_resource type="Resource" id="Mod_4"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"max_pools"
+op = 0
+value = 2
+
+[sub_resource type="Resource" id="Twist_4"]
+script = ExtResource("9_tw")
+card = &"canvas_hold"
+mod = SubResource("Mod_4")
+line = "웅덩이 최대 4 → 6개"
+
+[sub_resource type="Resource" id="Mod_5"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"hops"
+op = 0
+value = 1
+
+[sub_resource type="Resource" id="Twist_5"]
+script = ExtResource("9_tw")
+card = &"canvas_dmg"
+mod = SubResource("Mod_5")
+line = "끝난 웅덩이가 가까운 졸병에게 옮겨 번짐"
+
+[sub_resource type="Resource" id="Rule"]
+script = ExtResource("2_rule")
+skills = Array[StringName]([&"ink_bleed", &"canvas"])
+radius = 50.0
+life = 2.0
+slow_factor = 0.5
+slow_time = 0.3
+root = 0.0
+canvas_lay = 0
+max_pools = 4
+hops = 0
+hop_reach = 220.0
+look = SubResource("Look")
+twists = Array[ExtResource("9_tw")]([SubResource("Twist_0"), SubResource("Twist_1"), SubResource("Twist_2"), SubResource("Twist_3"), SubResource("Twist_4"), SubResource("Twist_5")])
+
+[resource]
+script = ExtResource("1_syn")
+id = &"sd_rule_pool"
+title = "먹 옮겨 번짐"
+description = "먹에 쓰러진 졸병 자리에 먹 웅덩이가 번져 든 적을 느리게 한다"
+effect = SubResource("Rule")

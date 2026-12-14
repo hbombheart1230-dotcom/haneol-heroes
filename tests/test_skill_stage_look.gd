@@ -25,8 +25,9 @@ func _accent(from: int, pts: PackedVector2Array, size_k := 0.5, delay := 0.0, st
 
 
 ## 사용자가 고른 안 (2026-12-02, 아침 결정 4번 추천대로): 순신 가, 광개토 가, 세종 가, 사임당 나.
+## 순신은 12-14 '추천' S3 '한 장 연속'으로 끔 (해룡참 얹기 그림 없이, 강화는 크기·밝기로).
 const PICKED := {
-	"yi_sun_sin": SkillStageLook.Pick.A,
+	"yi_sun_sin": SkillStageLook.Pick.OFF,
 	"gwanggaeto": SkillStageLook.Pick.A,
 	"sejong": SkillStageLook.Pick.A,
 	"shin_saimdang": SkillStageLook.Pick.B,

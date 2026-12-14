@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 정예 실시간 3D (사용자 12-13 "응", 12-14 모든 전장): 이마이(waegun_captain)는 와타나베와 같은 모델, 나머지는 자기 굽기 작업 모델로 live3d 길,
-## 공격은 3D 휘두름(l1_attack, strike_i), 화면 늘림 1.25 이하의 고해상. 시험 스위치 '정예 그림'이 '지금'이면 끔.
+## 공격은 3D 휘두름(l1_attack, strike_i), 화면 늘림 1.25 이하의 고해상. (12-14 '정예 그림' 스위치 접음: 늘 3D)
 
 ## 적 → 고해상 render_scale (정예 조금 크게 1.07 포함). 12-13 한산 이마이, 12-14 전장 차례로 (순신 → 광개토 → 세종 → 사임당, sejong, saimdang).
 const ELITES := {
@@ -36,16 +36,7 @@ const ELITES := {
 	"res://data/enemies/mk_beetle_drummer.tres": 1.75,
 	"res://data/enemies/gu_ink_beast.tres": 3.0,
 }
-const MID := "res://data/enemies/waegun_elite.tres"
-const BOSS := "res://data/enemies/waegun_commander.tres"
-const GRUNT := "res://data/enemies/waegun_soldier.tres"
 const S20 := 1.09 * 2.0  # 세계 px → S20 화면 px (크기 기준표와 같은 셈)
-
-
-func after_test() -> void:
-	HitRecordLog.force = false
-	GameSettings.test_toggles.erase("elite_art")
-	TestToggles.restore_all()
 
 
 func test_elites_are_live3d_at_hires() -> void:
@@ -94,21 +85,3 @@ func test_every_clip_file_exists() -> void:
 			assert_str(f).override_failure_message("%s %s" % [path, c["key"]]).is_not_empty()
 			assert_bool(ResourceLoader.exists(f)).override_failure_message(f).is_true()
 
-
-## 스위치 '정예 그림' = 지금이면 정예만 구운 그림, 중간 우두머리·대장은 3D 그대로. 잡몹은 늘 구운 그림.
-func test_switch_turns_only_elites_off() -> void:
-	assert_object(EnemySprite3D.live_data(load(GRUNT))).is_null()
-	HitRecordLog.force = true
-	var it: Dictionary = TestToggles.items().filter(func(x: Dictionary) -> bool: return x["id"] == &"elite_art")[0]
-	assert_str(String(it["label"])).is_equal("정예 그림")
-	assert_str(TestToggles.value_text(it, 0)).is_equal("3D 기본")
-	GameSettings.test_toggles["elite_art"] = 1
-	TestToggles.apply()
-	for path: String in ELITES:
-		assert_object(EnemySprite3D.live_data(load(path))).override_failure_message(path).is_null()
-	assert_object(EnemySprite3D.live_data(load(MID))).is_not_null()
-	assert_object(EnemySprite3D.live_data(load(BOSS))).is_not_null()
-	GameSettings.test_toggles["elite_art"] = 0
-	TestToggles.apply()
-	for path: String in ELITES:
-		assert_object(EnemySprite3D.live_data(load(path))).override_failure_message(path).is_not_null()

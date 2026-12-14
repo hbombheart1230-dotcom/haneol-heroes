@@ -44,14 +44,16 @@ func test_short_lunge_is_gone_from_hansan() -> void:
 		assert_bool(short).override_failure_message("한산에 짧은 돌진이 남음").is_false()
 
 
-func test_manchuria_rides_twice_and_gyeongbok_slides() -> void:
-	var rides := 0
-	for a: EnemyAttackData in _all_attacks(MANCHU):
-		if a.kind == EnemyAttackData.Kind.CHARGE and a.follow_up and a.follow_up.kind == EnemyAttackData.Kind.CHARGE \
-				and a.follow_up.chain_turn_max_deg > 0.0:
-			rides += 1
-			assert_float(a.follow_up.chain_turn_max_deg).is_equal_approx(30.0, 0.01)
-	assert_int(rides).is_greater_equal(1)
+## 만주 갈로한: 12-14 말 돌진 2연(꺾어 다시 달림)을 말 위 활 세 발로 바꿈 (사용자 '앞으로 달리는 기술 많아') — 보통 고정 넷에 이어 달리는 돌진 없음.
+## 꺾어 달리기 엔진(chain_turn_max_deg)은 아래 시험이 따로 본다.
+func test_manchuria_no_chained_ride_and_gyeongbok_slides() -> void:
+	var d := MANCHU as EnemyData
+	var fixed: Array = d.patterns.duplicate()
+	for ph: BossPhaseData in d.phases:
+		fixed.append_array(ph.patterns)
+	for a: EnemyAttackData in fixed:
+		var two := a.kind == EnemyAttackData.Kind.CHARGE and a.follow_up != null and a.follow_up.kind == EnemyAttackData.Kind.CHARGE
+		assert_bool(two).override_failure_message("만주 보통에 2연 돌진").is_false()
 	for a: EnemyAttackData in _all_attacks(GYEONG):
 		if a.kind == EnemyAttackData.Kind.CHARGE:
 			assert_float(a.slide_px).is_greater(0.0)

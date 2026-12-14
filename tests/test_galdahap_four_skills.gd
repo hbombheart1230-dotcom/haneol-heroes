@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
-## 갈다합 기술 4개 (메인 12-13 북방2, 본보기 와키자카): ① 도끼 휘두르기 (부채꼴) · ② 갈고리 창 (직선 당기기) ·
-## ③ 도끼 내려찍기 (원, 간판 작은 이름표) · ④ 활 고리를 조여라 (필살, 고리). 단계 66·33%는 같은 셋 (2단계부터 ③에 1타),
+## 갈다합 기술 4개 (메인 12-13 북방2, 본보기 와키자카): ① 도끼 휘두르기 (부채꼴) · ② 사냥 고리 (간판, 12-14 갈고리 창 대신 —
+## 와키 갈고리와 같은 수였음: 영웅 자리 원 + 둘레 화살 고리, 고리는 늦게) · ③ 도끼 내려찍기 (원) · ④ 활 고리를 조여라 (필살, 고리).
+## 갈고리 창은 어려움+ 버릇 읽기(멀리 서 있기 벌)에만 남음. 단계 66·33%는 같은 셋 (2단계부터 ③에 1타),
 ## 대장별 틀 frame_gyeongbok, 광폭 밀기 없음, 어려움·지옥은 뽑기 셋 (왕복 돌진·먼 돌진·돌진 내려찍기) +1·+2.
 
 const BOSS := "res://data/enemies/jurchen_chieftain.tres"
@@ -16,9 +17,9 @@ func _ids(list: Array) -> Array:
 
 func test_three_skills_plus_pilsal_with_distinct_shapes() -> void:
 	var d := _d()
-	assert_array(_ids(d.patterns)).contains_exactly(["Ju_swing", "Ju_hook", "Ju_slam"])
+	assert_array(_ids(d.patterns)).contains_exactly(["Ju_swing", "Ju_ring", "Ju_slam"])
 	var kinds := d.patterns.map(func(a: EnemyAttackData) -> int: return int(a.kind))
-	assert_array(kinds).contains_exactly([int(EnemyAttackData.Kind.CONE), int(EnemyAttackData.Kind.PULL), int(EnemyAttackData.Kind.SLAM)])
+	assert_array(kinds).contains_exactly([int(EnemyAttackData.Kind.CONE), int(EnemyAttackData.Kind.SLAM), int(EnemyAttackData.Kind.SLAM)])
 	var beat := d.boss_feel.big_beat
 	assert_str(beat.label).is_equal("활 고리를 조여라!")
 	assert_object(beat.attack.marks).is_not_null()  # 영웅 둘레 고리 (BossMark AROUND)
@@ -29,11 +30,18 @@ func test_names_only_signature_is_ranked() -> void:
 	var d := _d()
 	for a: EnemyAttackData in d.patterns:
 		assert_str(a.move_name).override_failure_message(a.resource_scene_unique_id).is_not_empty()
-		var sig := a.resource_scene_unique_id == "Ju_slam"
+		var sig := a.resource_scene_unique_id == "Ju_ring"
 		assert_int(a.move_rank).is_equal(EnemyAttackData.MoveRank.SIGNATURE if sig else EnemyAttackData.MoveRank.NONE)
 	var slam: EnemyAttackData = d.patterns[2]
-	assert_float(slam.reuse_after).is_greater(0.0)  # 간판이 한 판 내내 되풀이되지 않게 (와키 군기 10~14번 교훈)
+	assert_float(slam.reuse_after).is_greater(0.0)  # 큰 수가 한 판 내내 되풀이되지 않게 (와키 군기 10~14번 교훈)
 	assert_bool(slam.counter_cue).is_true()
+	var ring: EnemyAttackData = d.patterns[1]  # 사냥 고리: 가운데 원이 먼저, 둘레 화살은 늦게 (가운데서 내닫아 나가면 고리에 걸림)
+	assert_object(ring.marks).is_not_null()
+	assert_int(int(ring.marks.place)).is_equal(int(BossMarkData.Place.AROUND))
+	assert_float(ring.marks.spread).is_greater(ring.radius + ring.marks.radius)  # 원과 고리 사이 빈 띠 = 안전 자리
+	assert_float(ring.marks.strike_delay).is_greater(0.0)
+	var gap := TAU * ring.marks.spread / ring.marks.count - 2.0 * ring.marks.radius
+	assert_float(gap).is_greater_equal(60.0)  # 화살 사이 틈
 
 
 func test_phases_keep_the_same_three_and_summons() -> void:
@@ -41,7 +49,7 @@ func test_phases_keep_the_same_three_and_summons() -> void:
 	assert_int(d.phases.size()).is_equal(2)
 	for ph: BossPhaseData in d.phases + [d.boss_feel.extra_phase]:
 		var names := ph.patterns.map(func(a: EnemyAttackData) -> String: return a.move_name)
-		assert_array(names).contains_exactly(["도끼 휘두르기", "갈고리 창", "도끼 내려찍기"])
+		assert_array(names).contains_exactly(["도끼 휘두르기", "사냥 고리", "도끼 내려찍기"])
 	for ph: BossPhaseData in d.phases:
 		assert_int(ph.summon.size()).is_greater(0)  # 부하는 계속 몰려옴 (메모리: 우두머리 부하)
 	var slam2: EnemyAttackData = d.phases[0].patterns[2]
@@ -67,11 +75,11 @@ func test_frame_frenzy_and_draws() -> void:
 	assert_float(c.entrance_hp).is_equal(0.7)
 	assert_int(c.entrance_mid_slot).is_equal(0)  # elite_group 0째 = 용사
 	assert_int(c.frenzy_mid_slot).is_equal(1)  # 1째 = 명궁
-	# 큰 한 방은 ③(과 뽑기 돌진)만: ① 휘두르기·② 갈고리는 작은 수
+	# 큰 한 방은 ③(과 뽑기 돌진)만: ① 휘두르기·② 사냥 고리는 작은 수
 	assert_bool(BigHit.is_big(d.patterns[0])).is_false()
 	assert_bool(BigHit.is_big(d.patterns[1])).is_false()
 	assert_bool(BigHit.is_big(d.patterns[2])).is_true()
-	assert_int(f.frame.read_level).is_equal(0)  # 보통은 읽지 않음
+	assert_int(f.frame.read_level).is_equal(1)  # 12-14 사용자 "다 옮기고": 와키 틀 장치 (큰 수·내닫기 읽기)를 11명에게, 군기·막힘만 와키 고유
 	assert_object(f.frenzy_push).is_null()
 	assert_int(f.frenzy_pull.kind).is_equal(EnemyAttackData.Kind.PULL)
 	assert_object(f.smarts_follow).is_null()  # 어려움·지옥 더함은 뽑기뿐 (와키와 같음)

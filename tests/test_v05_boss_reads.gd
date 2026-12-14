@@ -39,6 +39,8 @@ func test_normal_has_no_reads() -> void:
 		for level in [0, 2, 5]:
 			var ids := _ids(e.active_traits(level, 9, 0))
 			assert_bool(ids.has(&"boss_dash_punish") or ids.has(&"boss_habit")).override_failure_message("%s 보통 %d" % [id, level]).is_false()
+		if BossLevels.read_level(e, 0) > 0:  # 와키 틀 옮김 (12-14): read_level 1 = 보통에서도 피한 자리 이어치기
+			continue
 		for a in _all(BossLevels.apply(e, 0)):
 			assert_bool(a.follow_if_evaded).override_failure_message(id).is_false()
 

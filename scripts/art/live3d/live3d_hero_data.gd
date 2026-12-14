@@ -31,6 +31,8 @@ extends Resource
 @export var turn_speed: float = 20.0
 ## 걷기 동작이 1배속일 때 몸이 가는 빠르기 (화면 px/초). 0이 아니면 걷기 재생을 실제 이동에 맞춘다 (발 미끄럼 없게).
 @export var run_px_per_sec: float = 0.0
+## 따로 있는 "walk" 동작이 1배속일 때 빠르기 (px/초). 달리기가 질주뿐인 모델(사마귀): 느리게 갈 때는 걷기를 (12-14, 0 = 없음).
+@export var walk_px_per_sec: float = 0.0
 ## 달리며 공격: 이 뼈들만 공격 동작을 따르고 다리는 달리기 그대로 (빈 배열이면 끔).
 @export var upper_bones: PackedStringArray = PackedStringArray()
 ## 뿌리 뼈 (수평 위치를 쉬는 자세로 고정: 굽기의 lock_root).
@@ -59,6 +61,7 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 	d.rigid = rig if rig is Dictionary else {}  # 두 손 무기 목록은 pack_model이 묶어 저장 (12-13 묵포도 산적 다람쥐)
 	d.turn_speed = float(job.get("live3d_turn", d.turn_speed))
 	d.run_px_per_sec = float(job.get("live3d_run_px", 0.0))
+	d.walk_px_per_sec = float(job.get("live3d_walk_px", 0.0))
 	# live_clips: 3D에만 있는 동작 (공격마다 고른 동작, EnemyAttackData.live_anim). 굽기는 anims만 굽는다.
 	for a in job.get("anims", []) + job.get("live_clips", []):
 		var c := {"key": String(a["key"]), "src": String(a.get("src", "")), "file": String(a.get("from", "")),

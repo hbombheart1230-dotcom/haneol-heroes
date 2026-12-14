@@ -188,6 +188,7 @@ fixed_giant = SubResource("Giant")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
+onscreen_free = PackedStringArray("cannon")
 finale_slow_time = 1.65
 finale_slow_back = 0.75
 finale_zoom_in = 0.35
@@ -256,6 +257,7 @@ stun_scale = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_cannon"), SubResource("K_hook")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2")])
 is_boss = true
+look_size = 259.0
 boss_hp_by_hero = {
 "gwanggaeto": 0.95,
 "sejong": 1.25,

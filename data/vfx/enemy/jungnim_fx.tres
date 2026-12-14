@@ -7,6 +7,7 @@
 
 [resource]
 script = ExtResource("1_set")
+phase = ExtResource("h_reap")
 resource_name = "죽림공 효과"
 hit_boost = 1.3
 art_under_bodies = true

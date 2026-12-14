@@ -143,11 +143,12 @@ func tick(delta: float) -> void:
 				waited = 0.0
 
 
-## 지금 큰 기술을 시작해도 되나 (쉬는 틈·화면 안).
+## 지금 큰 기술을 시작해도 되나 (쉬는 틈·화면 안·그로기 뒤 쉼 아님).
 func _can_start(a: EnemyAttack) -> bool:
 	return can_arm(a, boss.has_meta(BossPhases.PENDING), BossFrenzyRoar.roaring(boss), boss.is_stunned(),
 			chase_busy.is_valid() and bool(chase_busy.call())) \
-		and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position)))  # 화면 밖이면 외치지 않음
+		and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position))) \
+		and not BossFrame.resting(boss)  # 그로기 뒤 쉼 (한 번 치기 전): 셈이 안 깎이니 필살을 미룸 — 보이는 셈은 모두 깰 수 있게 (메인 12-14)
 
 
 func _arm(a: EnemyAttack) -> void:
@@ -164,6 +165,8 @@ func _arm(a: EnemyAttack) -> void:
 		clock.take()
 	BossChaseDash.interrupt(boss)
 	_cue = maxf(data.cue, BossBreakCheck.start(boss, data.label))  # 틀: 무력화 체크 (없으면 0)
+	if not BossBreakCheck.checking(boss):  # 셈 없는 틀 (와키 아주 빠름): 외침 글만 — 이름이 안 뜨던 것 (12-14)
+		BigBeatCueView.shout(boss, data.label)
 	if _cue > 0.0:
 		a.hold(_cue)
 		if data.cue_anim != &"":

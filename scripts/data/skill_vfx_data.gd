@@ -103,6 +103,8 @@ func has_bolt() -> bool:
 @export var max_size_mult: float = 1.4
 ## 켜면 위 단계 값 대신 성장 단계(SkillGrowthData: 기본은 작게, 큰 강화는 크고 화려하게)를 쓴다.
 @export var growth: bool = false
+## 끄면 성장 단계가 그림 장 수를 늘리지 않는다 (크기·밝기만; 반격 울돌목 한 장, 사용자 12-14 '다').
+@export var growth_layers: bool = true
 ## 모습 3·4단계에서 둘레에 얹는 그림 (영웅마다 안 가·나, SkillStageLook.pick으로 고름 — 비우거나 OFF면 지금 그대로).
 @export var stage_look: SkillStageLook
 @export_group("먹 그림자 (밝은 바닥에서 금빛이 묻히지 않게)")
@@ -141,7 +143,9 @@ func count_for(level: int) -> int:
 func layers_for(level: int) -> int:
 	var g := _growth()
 	if g:
-		return decal_layers + g.layers_at(level)
+		return decal_layers + (g.layers_at(level) if growth_layers else 0)
+	if not growth_layers:
+		return decal_layers
 	return decal_layers + (1 if level_of(level) >= flourish_level else 0)
 
 

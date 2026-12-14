@@ -25,6 +25,10 @@ var total := 3.0
 var _t := 0.0
 var _done := 0.0  # 깬 뒤 남은 글 시간
 var _cam_left := false
+## 외침만 (셈 없는 틀, 와키 '아주 빠름' check_time 0): 막대·남은 초 없이 total초 뒤 걷힌다 (12-14: 와키 필살 이름이 화면에 안 떴음).
+var shout_only := false
+## 외침만 보이는 초.
+const SHOUT_TIME := 1.3
 
 
 static func show_for(b: Enemy, seconds: float, text: String) -> void:
@@ -33,6 +37,17 @@ static func show_for(b: Enemy, seconds: float, text: String) -> void:
 	var v := _make(b, seconds, text)  # 남은 옛 연출을 걷은 뒤 흐림
 	_fx_dim(true)
 	v._tw = push(PUSH, 0.35, maxf(seconds - 0.35, 0.0), 0.0, v.cam)
+	var fb := Feedback.instance
+	if fb:
+		fb.play(&"gugak_jing", 0.0)
+
+
+## 셈 없는 필살 (check_time 0): 외침 글만 SHOUT_TIME초 (흐림·당김 없음, 징 소리만).
+static func shout(b: Enemy, text: String) -> void:
+	if GameTime.clock.is_valid() or b == null or not b.is_inside_tree() or text == "":
+		return
+	var v := _make(b, SHOUT_TIME, text)
+	v.shout_only = true
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"gugak_jing", 0.0)
@@ -178,6 +193,9 @@ func _process(delta: float) -> void:
 		_done -= real
 		if _done <= 0.0:
 			_close()
+	elif shout_only:
+		if _t >= total or not is_instance_valid(boss) or boss.health == null or boss.health.is_dead():
+			_close()
 	elif not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() or not BossBreakCheck.checking(boss):
 		_close()  # 체크 끝·우두머리 죽음: 덮개·당김을 곧바로
 	queue_redraw()
@@ -200,8 +218,9 @@ func _draw() -> void:
 		UiStyle.text(self, font, Vector2(0, vp.y * 0.62), Loc.t("기세를 꺾었다!"), DONE_PX, Color(UiStyle.GOLD, a), vp.x, Color(UiStyle.INK, 0.95 * a), 10)
 		return
 	var s := 1.25 - 0.25 * k
+	InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.6 - LINE_PX * 1.3, vp.x * 1.1, LINE_PX * 1.8 + 84 * 1.2), Color(0.02, 0.02, 0.04, 0.6 * k))  # 외침·셈 뒤 먹 번짐 (깃발 알림과 같은 값, 밝은 낮 바탕에서도 읽히게 12-14)
 	UiStyle.text(self, font, Vector2(0, vp.y * 0.6), Loc.t(label), int(LINE_PX * s), Color(UiStyle.PAPER, k), vp.x, Color(UiStyle.INK, 0.95 * k), 10)
-	if not is_instance_valid(boss) or boss.poise == null:
+	if shout_only or not is_instance_valid(boss) or boss.poise == null:
 		return
 	# 무력화 막대 A (메인 12-13): 위쪽 띠에 큰 막대 — 남은 게이지가 맞을 때마다 줄고, 0이 되면 필살 취소 + 그로기.
 	# 쪽빛 (금빛은 무력화 성공 '기세를 꺾었다!'만, 빨강은 적 예고만). 깎인 자리는 작은 막대와 같은 한지빛 획 (BossBreakBar.paint).

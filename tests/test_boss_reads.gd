@@ -10,6 +10,19 @@ const BOSSES := {
 }
 
 
+## 대장 결정타(BossCommit)는 끄고 이 장치만 본다 (결정타는 test_boss_commit).
+var _commit_was: bool
+
+
+func before() -> void:
+	_commit_was = CommitSwitchData.get_default().enabled
+	CommitSwitchData.get_default().enabled = false
+
+
+func after() -> void:
+	CommitSwitchData.get_default().enabled = _commit_was
+
+
 func _d(path: String) -> EnemyData:
 	return ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
 

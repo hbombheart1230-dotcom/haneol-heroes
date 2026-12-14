@@ -12,6 +12,7 @@ const MIN_FOLLOW_GAP := 0.3
 
 
 static func apply(e: EnemyData, level: int) -> EnemyData:
+	e = BossCommit.apply(e, level)  # 대장 결정타 먼저: 둘째 타가 붙은 사슬엔 읽기 이어치기가 붙지 않는다 (BossCommit)
 	var rl := read_level(e, level)
 	var gm := gap_mult(e)
 	if e == null or not ((rl > 0 and _has_level_up(e)) or _has_gate_above(e, level) or gm != 1.0):

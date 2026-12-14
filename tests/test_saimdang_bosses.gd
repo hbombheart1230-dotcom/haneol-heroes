@@ -114,3 +114,18 @@ func test_hell_looks_keep_telegraphs_readable() -> void:
 func test_looks_are_their_own_files() -> void:
 	assert_str((load(MANTIS) as EnemyData).sprite_sheet.resource_path).is_equal("res://assets/sprites/cc2_mantis/cc2_mantis.tres")
 	assert_str((load(SQUIRREL) as EnemyData).sprite_sheet.resource_path).is_equal("res://assets/sprites/mukpodo_squirrel/mukpodo_squirrel.tres")
+
+
+## 12-14 돌진 끝에 남는 것: 죽림공 뛰어 덮치기는 지나가며 양옆 낫질 — 제 띠(낫 그림)가 우두머리 공용 띠보다 먼저, 조금 늦게 닫힌다.
+## 줄 앞쪽 비낀 곳·끝 너머·몸 뚫기 길은 남고, 묶기 없음.
+func test_mantis_pounce_reaps_both_sides() -> void:
+	var d := load(MANTIS) as EnemyData
+	var pounce := _find(d, func(a: EnemyAttackData) -> bool: return a.move_name == "뛰어 덮치기")
+	assert_object(pounce).is_not_null()
+	var m := pounce.marks
+	assert_object(m).is_not_null()
+	assert_int(m.place).is_equal(BossMarkData.Place.FLANKS)
+	assert_object(m.top_vfx).is_not_null()  # 낫 그림
+	assert_float(m.strike_delay).is_between(0.2, 0.45)  # 주 공격을 내닫기로 넘긴 뒤 옆에 내려앉으면 맞음
+	assert_float(m.flank_from).is_greater(0.0)  # 우두머리 옆 비낀 길
+	assert_float(pounce.root_time).is_equal(0.0)

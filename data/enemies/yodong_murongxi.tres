@@ -3,6 +3,7 @@
 
 [ext_resource type="Resource" path="res://data/enemies/intro/yodong_murongxi.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_snow_ring.tres" id="hv_snow_ring"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_soldier.tres" id="5_soldier"]
@@ -57,22 +58,90 @@ strike_sfx = &"e_swing"
 move_name = "칼 휘두르기"
 momentum_big = true
 
-[sub_resource type="Resource" id="M_charge"]
+[sub_resource type="Resource" id="M_snow_c"]
 script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-live_anim = &"l_charge"
-trigger_range = 300.0
-windup = 0.9
-length = 460.0
-width = 110.0
-miss_overshoot = 80.0
-miss_recovery = 0.8
-damage = 20
-cooldown = 2.0
-recovery = 0.3
+kind = 2
+anim = &"shout"
+live_anim = &"l_shout"
+trigger_range = 420.0
+windup = 0.5
+radius = 160.0
+ring_inner = 0.0
+damage = 16
+cooldown = 2.2
+recovery = 1.0
 bypass_cap = true
-move_name = "철기 돌진"
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="M_snow_b3"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"shout"
+live_anim = &"l_shout"
+trigger_range = 420.0
+windup = 0.55
+radius = 300.0
+ring_inner = 120.0
+damage = 16
+cooldown = 2.2
+recovery = 0.2
+bypass_cap = true
+strike_sfx = &"e_heavy"
+follow_up = SubResource("M_snow_c")
+follow_gap = 0.25
+
+[sub_resource type="Resource" id="M_snow3"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"shout"
+live_anim = &"l_ground"
+trigger_range = 420.0
+windup = 1.0
+radius = 440.0
+ring_inner = 260.0
+damage = 18
+cooldown = 3.0
+recovery = 0.2
+bypass_cap = true
+strike_sfx = &"e_heavy"
+follow_up = SubResource("M_snow_b3")
+follow_gap = 0.25
+strike_vfx = ExtResource("hv_snow_ring")
+move_name = "눈보라 고리"
+
+[sub_resource type="Resource" id="M_snow_b"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"shout"
+live_anim = &"l_shout"
+trigger_range = 420.0
+windup = 0.55
+radius = 300.0
+ring_inner = 120.0
+damage = 16
+cooldown = 2.2
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="M_snow"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"shout"
+live_anim = &"l_ground"
+trigger_range = 420.0
+windup = 1.0
+radius = 440.0
+ring_inner = 260.0
+damage = 18
+cooldown = 2.2
+recovery = 0.2
+bypass_cap = true
+strike_sfx = &"e_heavy"
+follow_up = SubResource("M_snow_b")
+follow_gap = 0.25
+strike_vfx = ExtResource("hv_snow_ring")
+move_name = "눈보라 고리"
 
 [sub_resource type="Resource" id="M_hook"]
 script = ExtResource("2_attack")
@@ -94,23 +163,6 @@ follow_up = SubResource("M_chop")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "pull")
 resource_name = "read_far"
-
-[sub_resource type="Resource" id="M_majesty"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-live_anim = &"l_charge"
-trigger_range = 420.0
-windup = 1.3
-length = 620.0
-width = 130.0
-miss_overshoot = 80.0
-miss_recovery = 2.0
-damage = 25
-cooldown = 3.6
-recovery = 1.6
-bypass_cap = true
-move_name = "철기 돌진"
 
 [sub_resource type="Resource" id="M_wall"]
 script = ExtResource("2_attack")
@@ -138,7 +190,7 @@ reuse_after = 40.0
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("M_spin"), SubResource("M_charge"), SubResource("M_wall")])
+patterns = Array[ExtResource("2_attack")]([SubResource("M_spin"), SubResource("M_snow"), SubResource("M_wall")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier")])
 invuln_time = 1.8
 seal_label = "성벽을 무너뜨려라!"
@@ -148,7 +200,7 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("M_spin"), SubResource("M_majesty"), SubResource("M_wall")])
+patterns = Array[ExtResource("2_attack")]([SubResource("M_spin"), SubResource("M_snow3"), SubResource("M_wall")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier")])
 invuln_time = 1.8
@@ -160,7 +212,7 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("M_spin"), SubResource("M_majesty"), SubResource("M_wall")])
+patterns = Array[ExtResource("2_attack")]([SubResource("M_spin"), SubResource("M_snow3"), SubResource("M_wall")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_label = "눈보라 속으로!"
@@ -338,9 +390,10 @@ reach_px = 26.0
 color = Color(0.62, 0.55, 0.3, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("M_spin"), SubResource("M_charge"), SubResource("M_wall")])
+patterns = Array[ExtResource("2_attack")]([SubResource("M_spin"), SubResource("M_snow"), SubResource("M_wall")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
+look_size = 160.0
 boss_hp_by_hero = {
 "gwanggaeto": 0.95,
 "sejong": 1.25,

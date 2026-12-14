@@ -38,6 +38,9 @@ extends Resource
 ## 처음 아주 밝은 구간(CombatFeelData.flash_peak_time)에 흰색을 섞는 비율, 그 뒤 시작 비율 (0으로 줄어듦).
 @export var flash_white: float = 0.85
 @export var flash_white_tail: float = 0.45
+## 초거대 (EnemyData.look_size가 이 값 이상, 12-14): 맞음 번쩍 세기에 giant_flash를 곱한다 (몸이 화면을 하얗게 덮지 않게).
+@export var giant_size: float = 250.0
+@export var giant_flash: float = 0.4
 ## 번쩍임 횟수 (GDQuest juicy-attack: 0.15초에 2번). 2 이상이면 CombatFeelData.flash_time을 켜짐·꺼짐 칸으로
 ## 고르게 나눠 켜진 칸마다 flash_white로 (1이면 예전처럼 한 번 밝았다 줄어듦).
 @export var flash_blinks: int = 2
@@ -109,3 +112,8 @@ func edge_color() -> Color:
 ## 피격 무적 = 영웅 hurt_invuln_time × (min_ratio ~ 1). 최대체력의 full_hp_frac 이상 잃으면 전체 (Brotato식).
 @export var invuln_min_ratio: float = 0.67
 @export var invuln_full_hp_frac: float = 0.15
+
+
+## 이 적의 맞음 번쩍 세기 배율 (초거대만 giant_flash, 그 밖 1).
+func flash_mult(d: EnemyData) -> float:
+	return giant_flash if d != null and d.look_size >= giant_size and giant_size > 0.0 else 1.0

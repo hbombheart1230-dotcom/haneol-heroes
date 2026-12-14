@@ -188,6 +188,7 @@ func test_hero_data_has_counter() -> void:
 # --- 회피 성공 즉시 무적 (파고들어 반격) ---
 
 func test_dash_out_of_circle_grants_invulnerability_immediately() -> void:
+	player.evade_invuln_time = 1.0  # 장치 시험 (12-14부터 영웅 값 0 — 그땐 내닫기 무적만)
 	var a := _attack()
 	a.tick(DT, Vector2(60, 0), player)
 	_run_attack(a, Vector2(60, 0), 0.1)  # 예고 시작 직후 (타격까지 약 0.5초 남음)
@@ -231,6 +232,7 @@ func test_only_one_evade_per_attack() -> void:
 
 
 func test_evade_invulnerability_lasts_about_one_second() -> void:
+	player.evade_invuln_time = 1.0  # 장치 시험 (12-14부터 영웅 값은 0)
 	player.register_evade()
 	assert_float(player.skill_invuln_left()).is_equal(player.evade_invuln_time)
 	for i in int(ceil(player.evade_invuln_time / DT)) + 1:
@@ -240,6 +242,7 @@ func test_evade_invulnerability_lasts_about_one_second() -> void:
 
 func test_invulnerable_inside_next_circle_is_not_another_evade() -> void:
 	# 무적으로 원 안에 서 있으면 피해는 없지만 회피(반격 기회)를 또 주지 않는다 (무한 반복 방지)
+	player.evade_invuln_time = 1.0  # 장치 시험 (12-14부터 영웅 값은 0)
 	player.register_evade()
 	var a := _attack()
 	var evades := [0]

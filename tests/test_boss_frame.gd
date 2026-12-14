@@ -154,7 +154,7 @@ func test_check_fail_pilsal_hits_half_hero_hp() -> void:
 	assert_bool(BossBreakCheck.checking(b)).is_false()
 	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)  # 필살은 그대로
 	var chain := b.data.boss_feel.big_beat.attack
-	assert_int(BossFrame.hit_damage(b, chain, player)).is_equal(roundi(200 * FRAME.pilsal_hit_frac))  # 1장 0.35 (메인 12-10: 순신 80 미만이면 50%→35%)
+	assert_int(BossFrame.hit_damage(b, chain, player)).is_equal(roundi(200 * FRAME.pilsal_hit_frac))  # 한 타가 사슬 전부 → 0.5 (사용자 12-14 다 맞으면 50%)
 	assert_object(chain.follow_up).is_null()  # 칼바람 쓸기 한 번 (4기술, 12-13)
 	var plain: EnemyAttackData = BOSS.patterns[1]  # 끌기: 작은 수 — 필살 밖 작은 수는 데이터 피해
 	assert_int(BossFrame.hit_damage(b, plain, player)).is_equal(plain.damage)
@@ -213,3 +213,23 @@ func test_unframed_flag_does_not_guard() -> void:
 	flag.set_physics_process(false)
 	BossFrame.note_plant(u, flag)
 	assert_float(BossBreak.mult(u)).is_equal(1.0)
+
+
+func test_pilsal_chain_hit_is_fraction_only() -> void:  # 12-14 '다 맞으면 50%': 사슬 타는 몫만, 데이터 피해로 올리지 않음
+	var d := load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData
+	var b := _boss(d)
+	BossBigBeat.attach(b, d.boss_feel.big_beat)
+	player.health.max = 90
+	var claw: EnemyAttackData = d.boss_feel.big_beat.attack.follow_up
+	assert_int(claw.damage).is_greater(roundi(90 * d.boss_feel.frame.pilsal_hit_frac))  # 데이터 18 > 몫 9
+	assert_int(BossFrame.hit_damage(b, claw, player)).is_equal(roundi(90 * d.boss_feel.frame.pilsal_hit_frac))
+
+
+func test_pilsal_chain_hit_follows_chosen_difficulty() -> void:  # 12-14: 보통 50 → 어려움 ×1.3 → 지옥 ×1.6
+	var b := _boss()
+	BossBigBeat.attach(b, b.data.boss_feel.big_beat)
+	var chain := b.data.boss_feel.big_beat.attack
+	for mode in 3:
+		b.difficulty_mode = mode
+		assert_int(BossFrame.hit_damage(b, chain, player)).is_equal(roundi(200 * FRAME.pilsal_hit_frac * FRAME.pilsal_level_mult[mode]))
+	assert_float(BossFrame.level_mult(FRAME, 5)).is_equal(FRAME.pilsal_level_mult[-1])  # 표 밖은 마지막 값
