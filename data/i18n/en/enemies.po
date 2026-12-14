@@ -1527,3 +1527,7 @@ msgstr "Hunting Traps"
 #: data/enemies/noryang_shimazu.tres (시마즈 3단계 십자 베기, 12-14 3연 돌진 대신)
 msgid "십자 베기"
 msgstr "Cross Cut"
+
+#: data/enemies/silla_relief_chief.tres (오시와케 ② 징 울림 물결, 12-14 징 울려 돌진 대신)
+msgid "징 울림 물결"
+msgstr "Gong Ripple"

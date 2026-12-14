@@ -130,4 +130,4 @@ func test_silla_frame_has_no_flag_traps_and_its_own_calls() -> void:
 	assert_float(c.entrance_hp).is_equal(0.0)
 	assert_int(c.frenzy_mid_slot).is_equal(1)  # elite_group 1째 = 궁대장
 	assert_bool(BigHit.is_big(d.patterns[0])).is_false()  # ① 칼 베기는 작은 수
-	assert_bool(BigHit.is_big(d.patterns[1])).is_true()  # ② 징 울려 돌진
+	assert_bool(BigHit.is_big(d.patterns[1])).is_true()  # ② 징 울림 물결 (12-14 징 울려 돌진 대신, 첫 고리 피해 20)
