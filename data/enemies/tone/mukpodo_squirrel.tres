@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyToneData" format=3 uid="uid://2sq0rsnlfmn2g"]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_tone_data.gd" id="1_tone"]
+
+[resource]
+script = ExtResource("1_tone")
+saturation = 0.24
+cloth_color = Color(0.2, 0.19, 0.2, 1)
+cloth_mix = 1.0
+shadow_color = Color(0.08, 0.075, 0.08, 1)
+shadow = 0.68
+highlight = 0.06
+line_px = 2.4
+ink_outline_px = 3.0
+ink_outline_alpha = 0.9
