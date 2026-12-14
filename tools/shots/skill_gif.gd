@@ -8,7 +8,8 @@ extends SceneTree
 ## HH_HAEIL_AB=now-a-b-c = 해일검기 연출 방안 (tools/probe/haeil_cut_options.gd), 같은 방식.
 ## HH_FIN_AB=now-a-b-c = 4타 마무리·반격 손맛 방안을 같은 장면에서 차례로 (tools/probe/finisher_options.gd, <폴더>/<방안>; tap 칸은 넷째 탭 마무리처럼 칼 박힘까지).
 ## HH_REWARD=<패 id> = 그 영웅 갈래 변형 패(BranchDef.reward)나 큰 변형(형 포함)을 켜고 찍음 (예: reward_path, sign_storm). HH_GIF_THEN=dash = 0.35초 뒤 그 칸도 씀 (물길 → 파도격).
-## HH_BRANCH_RULE=tide|cut = 그 갈래 고유 규칙(BranchDef.rule, 12-14 '다')을 켜고 찍음 (물살·칼자국). HH_GIF_ROWS=1 = SPREAD 자리지만 멈추지 않음 (미끄러지게).
+## HH_BRANCH_RULE=<규칙 id 끝> (tide·cut·crack·bolt …) = 그 갈래 고유 규칙(BranchDef.rule, 12-14 '다')을 켜고 찍음 (물살·칼자국). HH_GIF_ROWS=1 = SPREAD 자리지만 멈추지 않음 (미끄러지게).
+## HH_GIF_RECAST=<초> = 같은 칸을 그 초마다 다시 씀. HH_GIF_HP=<n> = 둘레 적 체력 (기본 99999).
 ## HH_GIF_EVADE=right|left|down = 기술을 바로 쓰지 않고 그쪽으로 내닫기만 (내닫기 뒤 자동 둘째 기술이 스스로 나가는지, 사임당 발묵 12-08).
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
@@ -185,7 +186,14 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 	var i := 0
 	var draws := 0.0
 	var peak := 0
+	var live_peak := 0
+	var recast := float(OS.get_environment("HH_GIF_RECAST")) if OS.get_environment("HH_GIF_RECAST") != "" else 0.0
+	var next_cast := recast
 	while t < seconds:
+		if recast > 0.0 and t >= next_cast:  # 같은 칸을 recast초마다 다시 (별 잇기처럼 여러 번 써야 보이는 규칙)
+			caster.reset_cooldown(slot)
+			caster.cast(slot, 1.0)
+			next_cast += recast
 		if then >= 0 and t >= 0.35:
 			caster.reset_cooldown(then)
 			caster.cast(then, 1.0)
@@ -194,6 +202,7 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		draws += dc
 		peak = maxi(peak, dc)
+		live_peak = maxi(live_peak, _rule_live())
 		var img := root.get_texture().get_image()
 		var vk := img.get_width() / 720.0
 		var crop := CROP if OS.get_environment("HH_GIF_WIDE") != "1" else Rect2i(0, 160, 720, 900)  # 넓게: 멀리 떨어지는 그림까지
@@ -205,6 +214,7 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 		t += root.get_process_delta_time()
 	GameTime.set_base(1.0)
 	print("SKILL draws %.1f max %d frames %d" % [draws / maxf(i, 1.0), peak, i])
+	print("RULE live max %d" % live_peak)  # 갈래 규칙이 한꺼번에 남긴 것 (별·금·알·웅덩이·울림·번개 획)
 	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")
 
@@ -235,8 +245,7 @@ func _branch_rule(id: String) -> void:
 		return
 	var pool := player.hero.upgrade_pool
 	for br in pool.branches:
-		var eff := br.rule.effect if br.rule else null
-		if (id == "tide" and eff is BranchRuleTide) or (id == "cut" and eff is BranchRuleCut):
+		if br.rule and String(br.rule.id).ends_with("_rule_" + id):  # 예: tide·cut (순신), crack·bolt (광개토)
 			var stacks := {}  # 그 갈래 일반 패를 다 가진 판 (잠김 + 패 꼬임 모두, 12-14 '추천')
 			for u in pool.upgrades:
 				if u and u.branch == br.id and u != br.reward:
@@ -264,8 +273,9 @@ func _ring(n: int) -> void:
 			e.set_physics_process(false)
 		if e:
 			e.speed_mult = 0.0
-			e.health.max = 99999
-			e.health.current = 99999
+			var hp := int(OS.get_environment("HH_GIF_HP")) if OS.get_environment("HH_GIF_HP") != "" else 99999
+			e.health.max = hp  # HH_GIF_HP = 적 체력 (쓰러뜨려야 보이는 규칙: 알 낳기·먹 웅덩이)
+			e.health.current = hp
 
 
 ## 걷다 모으기·떼기 (사용자 12-09 '이동하다가 딱 박히지 않는다'): 0.5초 오른쪽으로 걷고 누름, 1.4초 모은 뒤 뗌.
@@ -295,3 +305,9 @@ func _plant_probe(hold_stick: bool) -> void:
 				float(marks["press_end"]) - float(marks["press"]), float(marks["release_end"]) - float(marks["release"])])
 			return
 		await physics_frame
+
+
+## 갈래 규칙이 지금 화면에 남긴 것의 수 (별 5개일 때 그리기 수 재기 등, 메인 12-14).
+func _rule_live() -> int:
+	return BranchRuleStars.stars.size() + BranchRuleCrack.live.size() + BranchRuleEgg.eggs.size() + BranchRulePool.pools.size() \
+		+ BranchRuleEcho.rings.size() + BranchRuleBolt.strokes.size() + get_nodes_in_group(BranchRuleEgg.GROUP).size()
