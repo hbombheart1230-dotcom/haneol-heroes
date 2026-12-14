@@ -233,11 +233,16 @@ func _reward(id: StringName) -> void:
 func _branch_rule(id: String) -> void:
 	if id == "" or player.hero.upgrade_pool == null:
 		return
-	for br in player.hero.upgrade_pool.branches:
+	var pool := player.hero.upgrade_pool
+	for br in pool.branches:
 		var eff := br.rule.effect if br.rule else null
 		if (id == "tide" and eff is BranchRuleTide) or (id == "cut" and eff is BranchRuleCut):
-			SynergyState.active.append(br.rule)
-			print("RULE %s on" % id)
+			var stacks := {}  # 그 갈래 일반 패를 다 가진 판 (잠김 + 패 꼬임 모두, 12-14 '추천')
+			for u in pool.upgrades:
+				if u and u.branch == br.id and u != br.reward:
+					stacks[u.id] = 1
+			BranchRules.refresh(pool, stacks)
+			print("RULE %s on, cards %s" % [id, ", ".join(PackedStringArray(stacks.keys()))])
 
 
 ## 영웅 둘레 n마리 (살아 있는 적이 n보다 적으면 채운다, 체력 넉넉히).

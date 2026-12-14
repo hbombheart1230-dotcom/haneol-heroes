@@ -1324,3 +1324,6 @@ msgstr "%s branch reward closed"
 #: data/ui/branch_show.tres
 msgid "%s · %s"
 msgstr "%s: %s"
+
+msgid "잠기면 %s · %s"
+msgstr "When locked, %s: %s"

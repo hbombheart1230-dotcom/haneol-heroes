@@ -701,3 +701,30 @@ msgstr "Sword Scars"
 #: data/upgrades/branch_rules/yi_sun_sin_cut.tres
 msgid "같은 적을 벨수록 칼자국이 쌓이고, 다 차면 터진다"
 msgstr "Keep cutting one enemy to stack scars; a full row bursts"
+
+msgid "미끄럼 거리 +25%"
+msgstr "Slide distance +25%"
+
+msgid "부딪힌 졸병도 짧게 밀림"
+msgstr "Bumped grunts slide a little too"
+
+msgid "부딪힌 졸병 0.4초 비틀"
+msgstr "Bumped grunts stagger 0.4s"
+
+msgid "동시 미끄럼 +2"
+msgstr "+2 slides at once"
+
+msgid "해룡참은 칼자국 2개"
+msgstr "Dragon Cleave leaves 2 scars"
+
+msgid "터지면 옆 적에 칼자국 2개"
+msgstr "A burst leaves 2 scars on the nearest foe"
+
+msgid "터짐 피해 +15%p, 획 굵게"
+msgstr "Burst damage +15 pts, thicker strokes"
+
+msgid "대장에서 터지면 무력화 막대를 깎음"
+msgstr "Bursts on a boss chip its break bar"
+
+msgid "칼자국 유지 +2초"
+msgstr "Scars last 2s longer"
