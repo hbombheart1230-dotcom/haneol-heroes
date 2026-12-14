@@ -81,6 +81,7 @@ P0 제외: 영웅 4인 전체, 스토리 캠페인, 수집, 장비, 성장, 서�
 - 광개토 '둘러싸이면 약함' (알려진 성격, 메인 12-10): 1번 뇌진격이 앞 부채가 된 뒤(12-09 너프) 뒤 무리를 못 친다. 한산 포격선 원정 시험에서 비키다 구석에 몰려 씨앗 셋 중 둘에서 95초쯤 쓰러짐 → 그 시험에서 빼고 자기 전장(만주·요동·신라) 장치 시험으로 바꿈 (`test_hazard_sim`)
 - 19.2 순신 물 그림 (12-10 메인, 19.1은 지금 모양으로 냄): 4번 칼바람 마지막 칼용 엇갈린 X 베기 그림판, 3번 울돌목 끝의 깔끔한 물결 소용돌이 고리. 붓 그림만, 판정(마무리 해일 투사체 그림 크기 = 판정)은 그대로. Codex 3회 'NEEDS WORK': 띠는 머리만 보여 초승달로 안 읽히고, 고리는 물보라처럼 읽힘
 - 머리 위 이름표가 화면 끝에서 잘림 (12-10 메인, 이름 세션 Codex 그림 검토): 적이 화면 가장자리에 서면 `enemy_name_tag.gd`의 360칸 이름표가 화면 밖으로 나간다. 이름 길이와 무관한 예전 동작. 고치려면 이름표 x를 화면 안으로 당기기
+- 엔진 끝날 때 double free (20.2 통합 12-14, 메인: 게임 중에도 날 수 있는 신호, 조사는 나중): `test_enemy_look`·`test_ally_summon_sim`·`test_big_beat_data`·`test_boss_draw_manchuria` 네 묶음을 한 프로세스에서 돌리면 시험은 다 통과하고 'Run dispose test resources' 뒤 `double free or corruption` / `corrupted size vs. prev_size` (종료코드 -6). 혼자·나머지 셋만은 통과. 재현 lane 49287676855 조각 2 (`gh run download 49287676855 -n gdunit-nonsim` → `shard_2/log.txt`), 처음 49283150512 조각 1. `test_ally_summon_sim`은 tiers.json sim 층으로 옮겨 따로 돌린다.
 
 ## 시작하기
 
