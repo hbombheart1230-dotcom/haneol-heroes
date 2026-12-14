@@ -6,7 +6,8 @@ extends SceneTree
 ## godot --path . --resolution 720x1280 -s res://tools/shots/boss_move_gif.gd -- <out 폴더> [무대 id] [영웅 id] [기술 키들 trap+trap3] [기술마다 거리 px, +로 이음]
 
 const KEYS := {"trap": "사냥 덫", "cross": "십자 베기", "snow": "눈보라 고리", "gong": "징 울림 물결", "bow": "말 위 활 세 발",
-	"ring": "사냥 고리", "charge": "먼 돌진", "ride": "말 돌진", "shoulder": "어깨 밀어 돌진", "iron": "철기 돌진", "gongrun": "징 울려 돌진", "hook": "갈고리 창"}
+	"ring": "사냥 고리", "charge": "먼 돌진", "ride": "말 돌진", "shoulder": "어깨 밀어 돌진", "iron": "철기 돌진", "gongrun": "징 울려 돌진", "hook": "갈고리 창",
+	"leap": "사냥 도약", "pounce": "뛰어 덮치기"}
 
 var main: Node
 
