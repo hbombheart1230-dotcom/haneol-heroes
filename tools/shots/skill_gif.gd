@@ -302,4 +302,4 @@ func _plant_probe(hold_stick: bool) -> void:
 ## 갈래 규칙이 지금 화면에 남긴 것의 수 (별 5개일 때 그리기 수 재기 등, 메인 12-14).
 func _rule_live() -> int:
 	return BranchRuleStars.stars.size() + BranchRuleCrack.live.size() + BranchRuleEgg.eggs.size() + BranchRulePool.pools.size() \
-		+ BranchRuleEcho.rings.size() + BranchRuleBolt.strokes.size() + get_tree().get_nodes_in_group(BranchRuleEgg.GROUP).size()
+		+ BranchRuleEcho.rings.size() + BranchRuleBolt.strokes.size() + get_nodes_in_group(BranchRuleEgg.GROUP).size()
