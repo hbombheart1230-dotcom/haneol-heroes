@@ -1,6 +1,6 @@
 class_name MountStride
 extends RefCounted
-## 기마·질주 적의 걸음 재생 맞춤 (12-14 사용자 "기마병들 아직도 그냥 말발굽이랑 이동이 안맞아" = 발이 미끄러진다). 그림만, 이동·판정 그대로.
+## 적의 걸음 재생을 디딘 발에 맞춤 — 기마부터, 이어 디딘 발 보폭을 잰 모든 적 (12-14 사용자 "기마병들 아직도 그냥 말발굽이랑 이동이 안맞아" = 발이 미끄러진다). 그림만, 이동·판정 그대로.
 ## 보폭은 '디딘 발이 몸 뒤로 밀리는 빠르기 × 칸 수'(StrideTable.contact_stride, tools/art/measure_stride.py)로 — 달리기·질주처럼 발이
 ## 뜨는 동작도 맞는다 (예전 합 방식은 한 바퀴에 디딘 한 쌍만 세어 달리기 보폭을 절반 아래로 쟀다).
 ## 돌진(트윈이 몸을 옮겨 velocity가 0)·예고 달림은 몸이 실제 간 거리로 매 갱신 맞춘다 (moved_speed).
@@ -12,6 +12,12 @@ const CHARGE := &"mount_charge"
 
 static func is_mount(e: Enemy) -> bool:
 	return e != null and e.data != null and EnemyMotionData.get_default().mount_ids.has(String(e.data.id))
+
+
+## 디딘 발 보폭으로 맞추는 적: 기마 + 디딘 발 보폭을 잰 시트의 모든 적 (12-14 사용자 "중장·정예들도 미끄러지는 경우가 있으니 전반적으로",
+## 예전 합 방식은 걷기도 0.3~0.7배로 짧게 재서 발이 몸보다 빨랐다).
+static func tracks(e: Enemy) -> bool:
+	return e != null and e.data != null and e.data.sprite_sheet != null and (is_mount(e) or stride_cell(e) > 0.0)
 
 
 ## 이 적의 run 한 바퀴 보폭 (칸 px, 디딘 발 방식). 못 잰 시트(좌우가 안 맞음 — fg_rider처럼 발굽이 거의 안 움직이는 그림)는 0 →
@@ -67,9 +73,9 @@ static func moved_speed(e: Enemy) -> float:
 	return v
 
 
-## 돌진 트윈의 시작 [출발, 끝, 초] (EnemyActions가 _charge_to 직전에). 기마만 적는다.
+## 돌진 트윈의 시작 [출발, 끝, 초] (EnemyActions가 _charge_to 직전에). 맞추는 적(tracks)만 적는다.
 static func note_charge(e: Enemy, end: Vector2, seconds: float) -> void:
-	if is_mount(e):
+	if tracks(e):
 		e.set_meta(CHARGE, [e.global_position, end, maxf(seconds, 0.01)])
 
 

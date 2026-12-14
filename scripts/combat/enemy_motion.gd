@@ -28,7 +28,7 @@ static func run_rate(e: Enemy, speed: float) -> float:
 	if not d.enabled:
 		return base
 	var sheet := e.data.sprite_sheet
-	if MountStride.is_mount(e):  # 기마 (12-14 사용자 '말발굽이랑 이동이 안 맞아'): 디딘 발 빠르기로 잰 보폭에 딱 맞춤
+	if MountStride.tracks(e):  # 기마·디딘 발 보폭을 잰 적 (12-14 '말발굽이랑 이동이 안 맞아', '중장·정예도'): 디딘 발 빠르기로 잰 보폭에 딱 맞춤
 		var m := MountStride.rate(sheet, MountStride.stride_cell(e), e.data.sprite_scale * EnemySprite.look(e), speed)
 		if m > 0.0:
 			return m

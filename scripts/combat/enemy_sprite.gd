@@ -116,8 +116,8 @@ static func update(e: Enemy, busy: bool) -> void:
 	e.sprite.speed_scale = 1.0
 	# 걸음 속도를 실제 이동에 맞춘다 (느려지거나 대형으로 천천히 갈 때 발이 미끄러지지 않게 + 적마다 구운 걸음 폭 고침, EnemyMotion)
 	if anim == "run" and not busy:  # 돌진 공격의 run은 몸을 트윈이 옮겨 빠르기가 0으로 읽힌다 → 제 빠르기 (독립 검토 12-13)
-		e.sprite.speed_scale = EnemyMotion.run_rate(e, MountStride.moved_speed(e) if MountStride.is_mount(e) else e.velocity.length())
-	elif anim == "run" and MountStride.is_mount(e):  # 기마 돌진·예고 달림: 트윈이 옮긴 몸도 실제 간 빠르기로 매 갱신, 서 있으면 달리던 자세로 멈춤 (제자리 뜀 없게)
+		e.sprite.speed_scale = EnemyMotion.run_rate(e, MountStride.moved_speed(e) if MountStride.tracks(e) else e.velocity.length())
+	elif anim == "run" and MountStride.tracks(e):  # 기마·잰 적 돌진·예고 달림: 트윈이 옮긴 몸도 실제 간 빠르기로 매 갱신, 서 있으면 달리던 자세로 멈춤 (제자리 뜀 없게)
 		MountStride.busy_apply(e)
 	EnemyGait.tick(e, EnemyGait.elapsed(e), anim == "run" and not busy and not down)  # 출발 숙임·멈춤 젖힘·디딤 (영웅과 같은 셈)
 	if anim == "fly":  # 날아간 만큼 칸을 고른다

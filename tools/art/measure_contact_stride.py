@@ -5,7 +5,7 @@
 오른쪽(방향 0)·왼쪽(반대 방향) 두 값이 15% 안으로 맞을 때만 믿는다 (아니면 표에 넣지 않고 줄에 '못 믿음').
 python tools/art/measure_contact_stride.py [--write]  → 표 + --write면 data/feel/stride_table.tres의 contact_stride·air_frame 줄만 바꾼다.
 절차 질주 다리(굽기 작업 "gallop")는 한쪽 잰 값이 식 값과 15% 안이면 식 값을 쓴다.
-대상 = EnemyMotionData.mount_ids 적들의 시트 (scripts/data/enemy_motion_data.gd 기본값).
+대상 = 모든 적의 시트 (data/enemies, 실시간 3D 세션 담당 정예만 쓰는 시트 빼고; --mounts면 기마만). 12-14 '중장·정예도 전반적으로'.
 """
 import os
 import re
@@ -98,16 +98,29 @@ def gallop_stride(name):
     return sweep / float(g.get("stance", 0.4)) * float(j["frame"]) / float(j["ortho_size"])
 
 
-def mount_sheets():
+## 실시간 3D로 옮기는 그냥 정예 30종 (elite-3d 세션 12-14, 미끄러짐도 그쪽 담당): 이 적들만 쓰는 시트는 재지 않는다.
+THREE_D = set("""waegun_captain gu_khitan_centurion gu_jurchen_bow my_gun_leader my_raid_warrior my_ronin_elite gu_khitan_shaman
+ny_drum_signal ny_fire_warrior ny_ironclad_elite ny_twin_blade fg_horn_driver gu_yan_wall_archer elite_warrior_captain gu_jurchen_horn
+yodong_elite_captain silla_elite_captain gu_khitan_bow jurchen_elite_captain fg_driver_elite fg_forest_brave fg_hunt_bowman
+tsushima_elite_captain cc_mantis_captain mk_beetle_drummer cc2_bamboo_mantis cc2_frog_elite cc2_hopper_leader gu_ink_beast mk_ink_mantis
+mk_squirrel_elite""".split())
+
+
+def enemy_ids():
+    return sorted(os.path.basename(f)[:-5] for f in os.listdir(ms.res("res://data/enemies")) if f.endswith(".tres"))
+
+
+def mount_sheets(all_enemies=True):
+    """시트 → 쓰는 적 id 목록. all_enemies면 모든 적(3D 세션 담당만 쓰는 시트 빼고), 아니면 기마(mount_ids)만."""
     t = open(ms.res("res://scripts/data/enemy_motion_data.gd"), encoding="utf-8").read()
-    ids = re.findall(r'"([a-z0-9_]+)"', re.search(r"var mount_ids.*", t).group(0))
+    ids = enemy_ids() if all_enemies else re.findall(r'"([a-z0-9_]+)"', re.search(r"var mount_ids.*", t).group(0))
     sheets = {}
     for i in ids:
         e = open(ms.res("res://data/enemies/%s.tres" % i), encoding="utf-8").read()
         m = re.search(r'path="(res://assets/sprites/[^"]+\.tres)" id="([^"]+)"', e)
         if m and ('sprite_sheet = ExtResource("%s")' % m.group(2)) in e:
             sheets.setdefault(m.group(1), []).append(i)
-    return sheets
+    return {k: v for k, v in sheets.items() if not set(v) <= THREE_D}
 
 
 def main():
@@ -115,8 +128,11 @@ def main():
     good = {}
     air = {}
     print("시트\t적\t오른쪽\t왼쪽\t보폭(칸px)\t예전 합 방식\t뜬 칸")
-    for sheet, ids in sorted(mount_sheets().items()):
+    for sheet, ids in sorted(mount_sheets("--mounts" not in sys.argv).items()):
         s = ms.parse_sheet(ms.res(sheet))
+        if s is None or "run" not in s["names"]:
+            print("%s\t%s\trun 없음" % (sheet.split("/")[-1], ",".join(ids)))
+            continue
         r, l = contact(s)
         ok = r > 0 and l > 0 and abs(r - l) <= AGREE * max(r, l)
         val = (r + l) / 2 if ok else 0.0

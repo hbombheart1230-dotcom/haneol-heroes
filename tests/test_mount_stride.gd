@@ -2,18 +2,33 @@ extends GdUnitTestSuite
 ## 기마·질주 적 발 미끄러짐 (12-14 사용자 "기마병들 아직도 그냥 말발굽이랑 이동이 안맞아" = 발이 미끄러진다, MountStride).
 ## 미끄러짐 비율 = 화면 이동 ÷ 발 이동이 걷기·질주(달림·돌기·예고 달림)·돌진(트윈 곡선을 60Hz로 따라감) 모두 0.9~1.1.
 ## 그림 배율(크기 기준표·중장 배율)이 바뀌어도 맞게 세상 배율 여러 개로 본다. 이동 빠르기·판정은 데이터 그대로 읽기만 한다.
-## [mount-slip] 줄 = 전후 표 (예전 = 합 방식 보폭·돌진 1배 재생).
+## 기마 다음 모든 적 (12-14 "중장·정예들도 … 전반적으로"): 디딘 발 보폭을 잰 시트의 적은 모두 같은 띠 (_all).
+## [mount-slip] 줄 = 전후 표 (예전 = 그때 EnemyMotion.run_rate 길: 합 방식 보폭·rate_min~max 또는 몸 크기 길, 돌진 1배 재생).
 
 const LO := 0.9
 const HI := 1.1
 const LOOKS := [0.7, 1.0, 1.3, 1.7]
 const TICK := 1.0 / 60.0
+## 디딘 발 보폭으로 맞추는 적의 최소 수 (12-14: 잰 시트 55장, 적 74종).
+const MIN_TRACKED := 70
 
 
 func _mounts() -> Array[EnemyData]:
 	var out: Array[EnemyData] = []
 	for id in EnemyMotionData.get_default().mount_ids:
 		out.append(load("res://data/enemies/%s.tres" % id) as EnemyData)
+	return out
+
+
+## 디딘 발 보폭이 있는 모든 적 (기마 포함, 실시간 3D 세션 담당 정예만 쓰는 시트는 표에 없어 빠짐).
+func _all() -> Array[EnemyData]:
+	var out: Array[EnemyData] = []
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		if not f.ends_with(".tres"):
+			continue
+		var d := load("res://data/enemies/" + f) as EnemyData
+		if d and d.sprite_sheet and StrideTable.get_default().contact_of(d.sprite_sheet) > 0.0:
+			out.append(d)
 	return out
 
 
@@ -71,10 +86,12 @@ func test_mount_ids_are_real_and_measured() -> void:
 	# 모든 기마 시트에 디딘 발 보폭이 있다 (fg_rider: 굳은 말 다리를 절차 질주 ProcGallop으로 다시 구움, 12-14)
 	for d in _mounts():
 		assert_float(StrideTable.get_default().contact_of(d.sprite_sheet)).override_failure_message(d.id).is_greater(0.0)
+	# 모든 적 쪽: 잰 시트가 줄면(다시 굽기·표 지움) 알 수 있게 (12-14 기준 기마 포함 맞추는 적 수)
+	assert_int(_all().size()).is_greater_equal(MIN_TRACKED)
 
 
 func test_walk_and_gallop_slip_in_band() -> void:
-	for d in _mounts():
+	for d in _all():
 		var stride := StrideTable.get_default().contact_of(d.sprite_sheet)
 		if stride <= 0.0:
 			continue
@@ -87,7 +104,7 @@ func test_walk_and_gallop_slip_in_band() -> void:
 
 
 func test_charge_slip_in_band() -> void:
-	for d in _mounts():
+	for d in _all():
 		var stride := StrideTable.get_default().contact_of(d.sprite_sheet)
 		if stride <= 0.0:
 			continue
@@ -118,23 +135,35 @@ func test_ease_out_speed_integrates_to_distance() -> void:
 
 func test_rate_never_wagon_wheels() -> void:
 	# 한 화면 갱신에 반 바퀴 넘게 칸이 넘어가면 다리가 거꾸로 도는 듯 보인다: 상한이 막는다
-	for d in _mounts():
+	for d in _all():
 		var i := d.sprite_sheet.anim_names.find("run")
 		var r := MountStride.rate(d.sprite_sheet, 84.0, 1.0, 99999.0)
 		if r > 0.0:
 			assert_float(r * d.sprite_sheet.fps[i] / 60.0).is_less_equal(d.sprite_sheet.frame_count("run") * 0.5 + 0.001)
 
 
+## 12-14 전 EnemyMotion.run_rate (박자 흩기 빼고): 잰 합 보폭이 칸 몫 안이면 그 보폭, 아니면 몸 크기 길.
+static func old_rate(d: EnemyData, speed: float, old: float, w: float, loop: float) -> float:
+	var m := EnemyMotionData.get_default()
+	var ri := d.sprite_sheet.anim_names.find("run")
+	var cell := float(d.sprite_sheet.cell_size(ri)) if ri >= 0 else float(d.sprite_sheet.frame_size)
+	if old >= cell * m.stride_min_share and old <= cell * m.stride_max_share:
+		return clampf(speed * loop / maxf(old * w, 1.0), m.rate_min, m.rate_max)
+	var body := float(d.sprite_sheet.frame_size) * w * m.body_fill
+	var ratio := d.move_speed * loop / maxf(body, 1.0)
+	return clampf(EnemySprite.walk_rate(speed, d.move_speed) * EnemyMotion.stride_fix(ratio, m), m.rate_min, m.rate_max)
+
+
 func test_print_before_after_table() -> void:
 	var t := StrideTable.get_default()
-	for d in _mounts():
+	for d in _all():
 		var sheet := d.sprite_sheet
 		var stride := t.contact_of(sheet)
 		var old := t.stride_of(sheet)
 		var w: float = d.sprite_scale * d.art_scale
 		var loop := EnemyMotion.loop_sec(sheet, "run")
 		for s in _move_speeds(d):
-			var before: float = s[1] * loop / maxf(old * w, 1.0)
+			var before := old_rate(d, s[1], old, w, loop)
 			print("[mount-slip] %s\t%s\t%.0f\t보폭 %.1f→%.1f\t예전 %.2f\t지금 %.2f" % [d.id, s[0], s[1], old, stride,
 				MountStride.slip(sheet, stride, w, s[1], before) if stride > 0.0 else -1.0,
 				MountStride.slip(sheet, stride, w, s[1], MountStride.rate(sheet, stride, w, s[1])) if stride > 0.0 else -1.0])
@@ -143,4 +172,23 @@ func test_print_before_after_table() -> void:
 			print("[mount-slip] %s\t돌진 %.0fpx/%.2fs\t평균 %.0f\t예전 %.2f\t지금 %.2f" % [d.id, c[0], c[1], avg,
 				MountStride.slip(sheet, stride, w, avg, 1.0) if stride > 0.0 else -1.0,
 				charge_slip(sheet, stride, w, c[0], c[1]) if stride > 0.0 else -1.0])
+	assert_bool(true).is_true()
+
+
+func test_print_live3d_table() -> void:
+	# 실시간 3D 중장·대장 (data/live3d): run_px_per_sec가 있으면 재생 = 빠르기 ÷ (그 값 × 그림 배율)을 0.4~1.6으로 → 그 안이면 1,
+	# 밖이면 비율 = 날 값 ÷ 자른 값. 없으면 구운 시트 배율(상한 2.6)을 쓴다 ('시트').
+	for f in DirAccess.get_files_at("res://data/live3d"):
+		if not f.ends_with(".tres") or not ResourceLoader.exists("res://data/enemies/" + f):
+			continue
+		var l := load("res://data/live3d/" + f) as Live3DHeroData
+		var d := load("res://data/enemies/" + f) as EnemyData
+		if l == null or d == null:
+			continue
+		for s in _move_speeds(d):
+			if l.run_px_per_sec <= 0.0:
+				print("[mount-slip-3d] %s\t%s\t%.0f\t시트" % [d.id, s[0], s[1]])
+				continue
+			var raw: float = s[1] / (l.run_px_per_sec * CommanderSize.look(d))
+			print("[mount-slip-3d] %s\t%s\t%.0f\t%.2f" % [d.id, s[0], s[1], raw / clampf(raw, 0.4, 1.6)])
 	assert_bool(true).is_true()
