@@ -7,6 +7,25 @@ extends SynergyEffect
 
 ## 이 규칙이 붙는 기술 (SkillDef.id, 예: 물결 = pado·haeil).
 @export var skills: Array[StringName] = []
+## 패가 규칙을 키운다 (사용자 12-14 '추천'): 그 갈래 패를 가졌으면 규칙 값 하나가 바뀐다. 값은 v()로 읽는다.
+@export var twists: Array[RuleTwist] = []
+
+
+## 규칙 값 prop (가진 패의 꼬임을 차례로 적용). 꼬임이 없는 값도 v()로 읽어도 된다.
+func v(prop: StringName) -> Variant:
+	var x: Variant = get(prop)
+	for t in twists:
+		if t and t.mod and t.mod.property == prop and BranchRules.holds(self, t.card):
+			x = t.mod.apply_to(x)
+	return x
+
+
+## 패 card가 이 규칙을 바꾸는 꼬임 (없으면 null) — 패 화면 한 줄.
+func twist_of(card: StringName) -> RuleTwist:
+	for t in twists:
+		if t and t.card == card:
+			return t
+	return null
 
 
 ## 지금 단계 (0부터, BranchRules.refresh가 센다).

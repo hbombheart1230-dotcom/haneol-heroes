@@ -6,6 +6,8 @@ extends RefCounted
 
 ## BranchRule → 단계 (rule_at을 넘은 일반 패 수).
 static var _levels := {}
+## BranchRule → {가진 패 id: true} (켜져 있을 때만, 꼬임용).
+static var _held := {}
 
 
 ## 지금 켜질 갈래들.
@@ -43,6 +45,12 @@ static func refresh(pool: UpgradePool, stacks: Dictionary) -> Array[SynergyDef]:
 		elif not on:
 			SynergyState.active.erase(br.rule)
 		_levels[br.rule.effect] = maxi(BranchReward.count(pool, br, stacks) - at, 0) if on else 0
+		var held := {}
+		if on:
+			for u in pool.upgrades:
+				if u and u.branch == br.id and int(stacks.get(u.id, 0)) > 0:
+					held[u.id] = true
+		_held[br.rule.effect] = held
 	return fresh
 
 
@@ -55,7 +63,13 @@ static func level_of(rule: SynergyEffect) -> int:
 	return int(_levels.get(rule, 0))
 
 
+## 규칙이 켜져 있고 그 갈래 패 card를 가졌나.
+static func holds(rule: SynergyEffect, card: StringName) -> bool:
+	return (_held.get(rule, {}) as Dictionary).has(card)
+
+
 ## 판 시작 (SynergyState.reset): 단계와 판 전체 상태(밀리는 적 수)를 비운다. 적마다 상태는 적 meta라 적과 함께 사라진다.
 static func reset() -> void:
 	_levels.clear()
+	_held.clear()
 	BranchRuleTide.clear_live()
