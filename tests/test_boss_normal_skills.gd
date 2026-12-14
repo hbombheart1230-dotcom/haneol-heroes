@@ -19,7 +19,7 @@ func _find(list: Array, id: String) -> EnemyAttackData:
 	return null
 
 
-## 와키자카는 기술 4개 (메인 12-13): 갈고리 당기기는 모든 단계에 홑공격 그대로 (당겨서 → 3연 베기가 기본 흐름, _combo 없음).
+## 와키자카는 기술 4개 (메인 12-13): 갈고리 당기기는 모든 단계에 같은 수 (_combo 없음). 12-14: 맞으면 갈고리 끝 베기 3타가 이어짐 (새 칸 아님).
 ## 갈로한도 기술 4개 (메인 12-13 결정 7·C): 간판 올가미 낚기(원 + 묶기)가 모든 단계에, 밀쳐내기(0.4.3)는 ① 도끼의 버릇 읽기(어려움+)로.
 const FOUR_SKILLS := ["waegun_commander", "boss_general", "cc_frog", "jurchen_chieftain"]  # 오이당 끈끈이 침·갈다합 갈고리 창은 모든 단계에 홑공격
 
@@ -69,7 +69,12 @@ func test_skill_shapes_follow_the_control_rules() -> void:
 		var a: EnemyAttackData = pair[0]
 		assert_int(a.kind).is_equal(EnemyAttackData.Kind.PULL)
 		assert_float(a.pull_distance).is_between(1.0, _limit(pair[1] as EnemyData))
-		assert_object(a.follow_up).is_null()  # 1단계 홑공격
+		if a == hook:  # 와키 갈고리: 맞았을 때만 갈고리 끝 베기 3타 (메인 12-14), 빗나가면 홑공격과 같은 틈
+			assert_bool(a.follow_if_hit).is_true()
+			assert_str(a.follow_up.move_name).is_equal("갈고리 끝 베기")
+			assert_float(a.miss_recovery).is_greater_equal(1.0)
+		else:
+			assert_object(a.follow_up).is_null()  # 1단계 홑공격
 	# 1장 우두머리 넷 모두 기술 4개 (12-13)라 2단계 _combo 확인할 보스가 없다
 	assert_int(shove.kind).is_equal(EnemyAttackData.Kind.SHOCKWAVE)
 	assert_float(shove.push_distance).is_greater(0.0)

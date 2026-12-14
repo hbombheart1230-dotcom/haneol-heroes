@@ -68,10 +68,6 @@ script = ExtResource("sc_commit")
 extra_hit = SubResource("Commit_slash")
 extra_count_by_level = PackedInt32Array(0, 1, 2)
 
-[sub_resource type="Resource" id="Commit_hook"]
-script = ExtResource("sc_commit")
-extra_hit = SubResource("Commit_slash")
-
 [sub_resource type="Resource" id="Commit_flag"]
 script = ExtResource("sc_commit")
 extra_hit = SubResource("Commit_dash")
@@ -165,6 +161,89 @@ length_by_level = PackedFloat32Array(1, 1.17, 1.33)
 width_by_level = PackedFloat32Array(1, 1.29, 1.57)
 pull_by_level = PackedFloat32Array(1, 1.36, 1.73)
 
+[sub_resource type="Resource" id="Commit_cut_x"]
+script = ExtResource("2_attack")
+resource_name = "hook_cut_x"
+kind = 4
+anim = &"charge"
+trigger_range = 2000.0
+windup = 0.45
+length = 220.0
+width = 110.0
+damage = 10
+cooldown = 1.8
+recovery = 0.6
+frame_hp_frac = 0.07
+bypass_cap = true
+charge_time = 0.15
+commit = SubResource("Commit_lunge")
+
+[sub_resource type="Resource" id="Commit_cut"]
+script = ExtResource("sc_commit")
+extra_hit = SubResource("Commit_cut_x")
+extra_count_by_level = PackedInt32Array(0, 1, 2)
+
+[sub_resource type="Resource" id="Hook_cut3"]
+script = ExtResource("2_attack")
+resource_name = "hook_cut3"
+kind = 4
+move_name = "갈고리 끝 베기"
+anim = &"charge"
+trigger_range = 2000.0
+windup = 0.45
+length = 220.0
+width = 110.0
+damage = 13
+cooldown = 1.8
+recovery = 0.9
+frame_hp_frac = 0.07
+bypass_cap = true
+charge_time = 0.15
+chain_repeat = true
+commit = SubResource("Commit_cut")
+
+[sub_resource type="Resource" id="Hook_cut2"]
+script = ExtResource("2_attack")
+resource_name = "hook_cut2"
+kind = 4
+move_name = "갈고리 끝 베기"
+anim = &"charge"
+trigger_range = 2000.0
+windup = 0.45
+length = 220.0
+width = 110.0
+damage = 12
+cooldown = 1.8
+recovery = 0.3
+frame_hp_frac = 0.07
+bypass_cap = true
+charge_time = 0.15
+chain_repeat = true
+commit = SubResource("Commit_lunge")
+follow_up = SubResource("Hook_cut3")
+follow_gap = 0.3
+
+[sub_resource type="Resource" id="Hook_cut1"]
+script = ExtResource("2_attack")
+resource_name = "hook_cut1"
+kind = 4
+move_name = "갈고리 끝 베기"
+anim = &"charge"
+trigger_range = 2000.0
+windup = 0.45
+length = 220.0
+width = 110.0
+damage = 12
+cooldown = 1.8
+recovery = 0.3
+frame_hp_frac = 0.07
+bypass_cap = true
+charge_time = 0.15
+chain_repeat = true
+commit = SubResource("Commit_lunge")
+follow_up = SubResource("Hook_cut2")
+follow_gap = 0.3
+
 [sub_resource type="Resource" id="Boss_hook"]
 script = ExtResource("2_attack")
 resource_name = "read_pull"
@@ -178,13 +257,17 @@ length = 480.0
 width = 70.0
 damage = 12
 cooldown = 1.8
-recovery = 1.0
+recovery = 0.3
 bypass_cap = true
 min_range = 280.0
 pull_distance = 440.0
 pull_time = 0.3
 level_up = SubResource("Hook_level")
-commit = SubResource("Commit_hook")
+commit = SubResource("Commit_lunge")
+miss_recovery = 1.0
+follow_if_hit = true
+follow_up = SubResource("Hook_cut1")
+follow_gap = 0.3
 
 [sub_resource type="Resource" id="Frenzy_hook"]
 script = ExtResource("2_attack")

@@ -1,7 +1,7 @@
 extends SceneTree
 ## 대장 결정타 전후 gif (12-14): 실제 main에서 무대 우두머리에게 기술 사슬 하나씩(이어치기·둘째 타까지, 난이도 사본 그대로) 쥐여 주고
 ## 예고 시작부터 사슬 끝 회복까지 우두머리 둘레를 잘라 찍는다. 기술 여럿을 한 폴더에 이어서 (f_000.png… + times.txt, capture.yml gif_dir).
-## 영웅은 제자리 (무적·안 날아감), 첫 타 전까지 둘 자리를 붙잡고 그 뒤 우두머리는 풀어 내딛기·돌진이 보이게. 전: HH_COMMIT=0.
+## 영웅은 제자리 (무적·안 날아감, 갈고리 끝 베기만 끌려온 자리에 둠), 첫 타 전까지 둘 자리를 붙잡고 그 뒤 우두머리는 풀어 내딛기·돌진이 보이게. 전: HH_COMMIT=0.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/boss_commit_gif.gd -- <out 폴더> [무대 id] [영웅 id] [기술 키들 combo+hook+flag] [기술마다 거리 px, +로 이음]
 
 const KEYS := {"combo": "3연 베기", "hook": "갈고리 당기기", "flag": "군기 꽂기"}
@@ -69,6 +69,7 @@ func _run() -> void:
 			print("[boss-commit-gif] no attack ", nm)
 			continue
 		var single := _no_knock(atk)
+		var drag := atk.kind == EnemyAttackData.Kind.PULL and atk.follow_if_hit  # 갈고리 끝 베기: 끌려온 자리에서 이어 베기가 보이게 영웅을 놓는다
 		boss.attack.set_patterns([single])
 		boss.attack.hold_left = 0.0
 		boss.attack._cooldown = 0.0
@@ -88,7 +89,8 @@ func _run() -> void:
 		var t1 := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t1 < 6000:
 			await RenderingServer.frame_post_draw
-			player.global_position = spot
+			if not (drag and struck):
+				player.global_position = spot
 			player.health.current = 99999
 			if not struck:
 				boss.global_position = spot + Vector2(0, -dist)
@@ -105,6 +107,7 @@ func _run() -> void:
 				if tail > 0.5:
 					break
 		report.append("%s hits %d moved %.0fpx" % [nm, hits, far])
+		player.global_position = spot
 		for i in 20:  # 기술 사이 잠깐 (빈 칸 없이 쉼 표시)
 			await process_frame
 	for i in shots.size():
@@ -133,7 +136,8 @@ static func _find(d: EnemyData, nm: String) -> EnemyAttackData:
 static func _no_knock(a: EnemyAttackData) -> EnemyAttackData:
 	var c := a.duplicate() as EnemyAttackData
 	c.hero_knock = 1
-	c.pull_distance = 0.0 if c.kind == EnemyAttackData.Kind.PULL else c.pull_distance  # 끌려와도 같은 장면이 되게 영웅은 제자리
+	if c.kind == EnemyAttackData.Kind.PULL and not c.follow_if_hit:
+		c.pull_distance = 0.0  # 끌려와도 같은 장면이 되게 영웅은 제자리 (갈고리 끝 베기는 끌려옴까지 보인다)
 	if a.follow_up:
 		c.follow_up = _no_knock(a.follow_up)
 	return c
