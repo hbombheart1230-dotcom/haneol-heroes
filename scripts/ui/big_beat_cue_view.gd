@@ -200,6 +200,7 @@ func _draw() -> void:
 		UiStyle.text(self, font, Vector2(0, vp.y * 0.62), Loc.t("기세를 꺾었다!"), DONE_PX, Color(UiStyle.GOLD, a), vp.x, Color(UiStyle.INK, 0.95 * a), 10)
 		return
 	var s := 1.25 - 0.25 * k
+	InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.6 - LINE_PX * 1.3, vp.x * 1.1, LINE_PX * 1.8 + 84 * 1.2), Color(0.02, 0.02, 0.04, 0.6 * k))  # 외침·셈 뒤 먹 번짐 (밝은 낮 바탕에서도 읽히게, 깃발 알림과 같은 값)
 	UiStyle.text(self, font, Vector2(0, vp.y * 0.6), Loc.t(label), int(LINE_PX * s), Color(UiStyle.PAPER, k), vp.x, Color(UiStyle.INK, 0.95 * k), 10)
 	if not is_instance_valid(boss) or boss.poise == null:
 		return
