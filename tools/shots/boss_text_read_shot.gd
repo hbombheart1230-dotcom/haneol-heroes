@@ -65,6 +65,15 @@ func _run() -> void:
 	if beat and beat.clock:
 		beat.clock.pending = true
 	follow = false
+	for i in 600:  # 10초: 필살 흐름 탐침
+		await process_frame
+		_hold()
+		var d: EnemyAttackData = boss.attack.data
+		print("P2 f%d hp %.3f beat %s pend %s atk %s st %s chk %s cue %s broken %s dist %.0f" % [i, float(boss.health.current) / boss.health.max, beat.state if beat else -1,
+			beat.clock.pending if beat and beat.clock else false, d.resource_name if d else "-", boss.attack.state, BossBreakCheck.checking(boss),
+			BigBeatCueView.of(boss) != null, BossBreak.broken(boss), player.global_position.distance_to(boss.global_position)])
+		if BigBeatCueView.of(boss) != null and i > 30:
+			break
 	await _until(func() -> bool: return BigBeatCueView.of(boss) != null, 20.0)
 	await _wait(0.6)
 	await _shot(out, "2_pilsal")
