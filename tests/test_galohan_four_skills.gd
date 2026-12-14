@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 갈로한 기술 4개 (메인 12-13 결정 7, B틀): ① 도끼 내려찍기 · ② 말 돌진 · 간판 올가미 낚기 · 필살 말발굽 몰이 + 무력화 막대 (제 틀).
+## 갈로한 기술 4개 (메인 12-13 결정 7, B틀): ① 도끼 내려찍기 · ② 말 돌진 (1단계; 2·3단계는 12-14 말 위 활 세 발) · 간판 올가미 낚기 · 필살 말발굽 몰이 + 무력화 막대 (제 틀).
 ## 틀은 와키자카 값에서 '틀 복사 함정' 넷을 뺀 것 (군기·큰 수 피해·부르기·보통 이어치기·필살 줄).
 
 const BOSS := "res://data/enemies/boss_general.tres"
@@ -23,7 +23,7 @@ func test_four_named_skills_in_every_phase() -> void:
 	assert_array(n.keys()).contains_exactly_in_any_order(["도끼 내려찍기", "말 돌진", "올가미 낚기"])
 	for ph: BossPhaseData in d.phases + [d.boss_feel.extra_phase]:
 		var names: Array = ph.patterns.map(func(a: EnemyAttackData) -> String: return a.move_name)
-		assert_array(names).contains_exactly_in_any_order(["도끼 내려찍기", "말 돌진", "올가미 낚기"])
+		assert_array(names).contains_exactly_in_any_order(["도끼 내려찍기", "말 위 활 세 발", "올가미 낚기"])  # 12-14 '앞으로 달리기 많아': 2연 돌진 대신
 	assert_str(d.boss_feel.big_beat.label).is_equal("말발굽 몰이")
 	assert_int(int((n["올가미 낚기"] as EnemyAttackData).move_rank)).is_equal(int(EnemyAttackData.MoveRank.SIGNATURE))
 
