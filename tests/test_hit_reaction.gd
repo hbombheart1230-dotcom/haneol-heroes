@@ -278,8 +278,9 @@ func test_hit_flash_is_faint_during_windup() -> void:
 	b.target = _target()
 	if b.attack == null:
 		return
-	b.attack.state = EnemyAttack.State.WINDUP
 	b.health.damage(3)
+	b.attack.state = EnemyAttack.State.WINDUP  # 맞아도 예고를 이어 가는 적 (잡몹은 맞으면 예고가 끊겨 번쩍임 그대로)
+	b.attack._timer = 5.0  # 치기 직전 번쩍임 구간 밖 (남은 예고 길게)
 	var faint := EnemySprite.flash_color(b).a - EnemySprite.FLASH_BASE
 	assert_float(full).is_greater(0.0)
 	assert_float(faint).is_less_equal(full * EnemySprite.TELL_HIT_FLASH + 0.001)
