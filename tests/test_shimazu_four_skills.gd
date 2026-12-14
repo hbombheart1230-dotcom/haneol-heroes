@@ -80,7 +80,7 @@ func test_frame_without_waki_traps() -> void:
 	assert_float(f.hp_mult).is_less(1.0)
 	assert_float(f.armor).is_equal_approx(0.25, 0.001)
 	assert_float(f.big_hit_frac).is_equal_approx(0.32, 0.001)  # 12-14 사용자 "다 옮기고": 와키 틀 장치 (큰 수·내닫기 읽기)를 11명에게, 군기·막힘만 와키 고유
-	assert_int(f.read_level).is_equal(1)
+	assert_int(f.read_level).is_equal(0)  # 12-14 메인: 노량만 0 — 사용자 20.1 시마즈 "딱 좋아" 손맛 지킴 (big_hit·필살 줄은 옮김 그대로)
 	# 부르기 (중장 설계 '대장 보완'): 노량 졸병·노량 조총병 줄, heavy 섞음, 광폭 중장 = 등불 무사
 	assert_str(String(f.calls.groggy_melee.id)).is_equal("noryang_ashigaru")
 	assert_str(String(f.calls.groggy_gunners.member.id)).is_equal("noryang_gunner")
