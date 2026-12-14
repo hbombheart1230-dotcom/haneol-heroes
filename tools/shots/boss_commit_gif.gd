@@ -2,7 +2,7 @@ extends SceneTree
 ## 대장 결정타 전후 gif (12-14): 실제 main에서 무대 우두머리에게 기술 사슬 하나씩(이어치기·둘째 타까지, 난이도 사본 그대로) 쥐여 주고
 ## 예고 시작부터 사슬 끝 회복까지 우두머리 둘레를 잘라 찍는다. 기술 여럿을 한 폴더에 이어서 (f_000.png… + times.txt, capture.yml gif_dir).
 ## 영웅은 제자리 (무적·안 날아감), 첫 타 전까지 둘 자리를 붙잡고 그 뒤 우두머리는 풀어 내딛기·돌진이 보이게. 전: HH_COMMIT=0.
-## godot --path . --resolution 720x1280 -s res://tools/shots/boss_commit_gif.gd -- <out 폴더> [무대 id] [영웅 id] [기술 키들 combo+hook+flag] [거리 px]
+## godot --path . --resolution 720x1280 -s res://tools/shots/boss_commit_gif.gd -- <out 폴더> [무대 id] [영웅 id] [기술 키들 combo+hook+flag] [기술마다 거리 px, +로 이음]
 
 const KEYS := {"combo": "3연 베기", "hook": "갈고리 당기기", "flag": "군기 꽂기"}
 
@@ -20,7 +20,8 @@ func _run() -> void:
 	var names := PackedStringArray()
 	for key in (a[3] if a.size() > 3 else "combo+hook+flag").split("+"):  # 입력 검사가 한글을 막아 짧은 키로
 		names.append(String(KEYS.get(key, key)))
-	var dist := float(a[4]) if a.size() > 4 else 260.0
+	var dists := (a[4] if a.size() > 4 else "210+260+300").split("+")  # 기술마다 거리 (3연 베기는 발동 거리 220 안)
+	var dist := float(dists[0])
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.title_seen = true
@@ -60,7 +61,9 @@ func _run() -> void:
 	var lines := PackedStringArray()
 	var t0 := Time.get_ticks_msec()
 	var report := PackedStringArray()
-	for nm in names:
+	for ni in names.size():
+		var nm := names[ni]
+		dist = float(dists[mini(ni, dists.size() - 1)])
 		var atk := _find(boss.data, nm)
 		if atk == null:
 			print("[boss-commit-gif] no attack ", nm)
