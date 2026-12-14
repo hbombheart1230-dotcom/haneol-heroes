@@ -41,6 +41,11 @@ static func adjust(ctx: SkillContext, en: Enemy, dmg: int) -> int:
 	return dmg
 
 
+static func on_hit(ctx: SkillContext, en: Enemy, dmg: int) -> void:
+	for s in active:
+		s.effect.on_hit(ctx, en, dmg)
+
+
 static func on_melee(player: Player, en: Enemy, dmg: int) -> int:
 	for s in active:
 		dmg = s.effect.on_melee(player, en, dmg)

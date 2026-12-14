@@ -27,15 +27,16 @@ static func clear_live() -> void:
 	_ends.clear()
 
 
-func adjust(ctx: SkillContext, en: Enemy, dmg: int) -> int:
-	if mine(ctx):
-		push(ctx, en, dmg)
-	return dmg
+## 피해가 들어간 뒤 (살아남은 적만 — 죽은 몸은 처치 날림 몫). 밀었으면 이 기술의 날림 주사위는 쉰다 (한 기술 한 날림).
+func on_hit(ctx: SkillContext, en: Enemy, dmg: int) -> void:
+	if mine(ctx) and push(ctx, en, dmg):
+		ctx.set_meta(EnemyFling.META_CAST, true)
 
 
+## 탄 피해는 이미 들어갔다 (Projectile → SkillContext.on_projectile_hit).
 func on_projectile_hit(ctx: SkillContext, p: Projectile, en: Enemy) -> void:
-	if mine(ctx) and p:
-		push(ctx, en, p.damage)
+	if mine(ctx) and p and push(ctx, en, p.damage):
+		ctx.set_meta(EnemyFling.META_CAST, true)
 
 
 ## 밀 수 있는 적인지: 살아 있는 졸병, 날아가는 중 아님.
@@ -49,7 +50,7 @@ func can_push(en: Enemy) -> bool:
 
 ## 이번 명중으로 밀었으면 true.
 func push(ctx: SkillContext, en: Enemy, dmg: int) -> bool:
-	if dmg < min_damage or not can_push(en) or en.health.current <= dmg:  # 죽는 타는 처치 날림(EnemyFling.kill) 몫
+	if dmg < min_damage or not can_push(en):  # 피해 뒤에 부르므로 죽은 적은 can_push에서 빠진다 (처치 날림 몫)
 		return false
 	var now := EnemyAttack.now_sec()
 	if float(en.get_meta(KEY, -1000.0)) > now:

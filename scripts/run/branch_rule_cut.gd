@@ -40,6 +40,8 @@ const BLOCK := &"cut_block"
 ## 터짐: 두 획이 차례로 (second_delay초 뒤), 크기 = 몸 반경 × burst_scale, burst_life초 동안 흐려진다.
 @export var burst_scale: float = 3.2
 @export var burst_life: float = 0.32
+## 칼자국 줄을 그리는 적 상한 (붐비는 싸움의 그리기 비용, 넘으면 쌓이기는 하되 안 그림).
+@export var max_drawn: int = 10
 @export var second_delay: float = 0.06
 
 
@@ -69,7 +71,7 @@ func adjust(ctx: SkillContext, en: Enemy, dmg: int) -> int:
 
 
 func on_melee(player: Player, en: Enemy, dmg: int) -> int:
-	if not count_melee or player == null or player.has_meta(&"ally_hero"):
+	if not count_melee or not UpgradeFormsData.get_default().rules_on or player == null or player.has_meta(&"ally_hero"):
 		return dmg
 	return dmg + add(BranchCutLayer.fx_of(player), en, dmg)
 

@@ -14,6 +14,11 @@ func on_projectile_hit(_ctx: SkillContext, _p: Projectile, _en: Enemy) -> void:
 	pass
 
 
+## 기술 명중의 피해가 들어간 뒤 (SkillContext.hit, 날림 주사위보다 먼저). 갈래 규칙 물살이 쓴다 (죽었으면 안 민다).
+func on_hit(_ctx: SkillContext, _en: Enemy, _dmg: int) -> void:
+	pass
+
+
 ## 기본 칼(근접 평타, MeleeStrike)이 적에게 닿기 직전: 넣을 피해를 돌려준다 (그대로면 dmg). 갈래 규칙 칼자국이 쓴다.
 func on_melee(_player: Player, _en: Enemy, dmg: int) -> int:
 	return dmg

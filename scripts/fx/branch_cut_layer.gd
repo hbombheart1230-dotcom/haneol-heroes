@@ -45,6 +45,8 @@ static func note(fx: Node, en: Enemy, rule: BranchRuleCut) -> void:
 	for p in l._tracked:
 		if p[0].get_ref() == en:
 			return
+	if l._tracked.size() >= rule.max_drawn:  # 그리기 상한 (쌓임은 그대로 센다)
+		return
 	l._tracked.append([weakref(en), rule])
 
 
@@ -61,12 +63,16 @@ func live_count() -> int:
 
 
 func _process(delta: float) -> void:
-	_tracked = _tracked.filter(func(p: Array) -> bool:
-		var en := p[0].get_ref() as Enemy
-		return en != null and is_instance_valid(en) and en.health != null and en.health.is_alive() and (p[1] as BranchRuleCut).count(en) > 0)
-	for b in _bursts:
+	for i in range(_tracked.size() - 1, -1, -1):
+		var en := _tracked[i][0].get_ref() as Enemy
+		if en == null or not is_instance_valid(en) or en.health == null or not en.health.is_alive() or (_tracked[i][1] as BranchRuleCut).count(en) <= 0:
+			_tracked.remove_at(i)
+	for i in range(_bursts.size() - 1, -1, -1):
+		var b: Array = _bursts[i]
+		var rule: BranchRuleCut = b[3]
 		b[2] += delta
-	_bursts = _bursts.filter(func(b: Array) -> bool: return float(b[2]) < (b[3] as BranchRuleCut).burst_life + (b[3] as BranchRuleCut).second_delay)
+		if float(b[2]) >= rule.burst_life + rule.second_delay:
+			_bursts.remove_at(i)
 	var busy := not _tracked.is_empty() or not _bursts.is_empty()
 	if busy or _drawn:  # 비면 한 번 지우고 멈춤
 		queue_redraw()

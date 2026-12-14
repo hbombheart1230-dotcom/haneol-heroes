@@ -230,3 +230,28 @@ func test_test_switch_lists_branch_rules() -> void:
 		if it.get("id") == &"branch_rules":
 			found = it.get("prop") == "rules_on"
 	assert_bool(found).is_true()
+
+
+## 독립 검토 12-14: 민 기술은 날림 주사위를 쉰다 (한 명중에 날림 둘 X), 죽는 타는 밀지 않는다.
+func test_tide_one_launch_per_hit_and_not_on_kill() -> void:
+	SynergyState.active.append(TIDE)
+	var en := _enemy()
+	var c := _ctx(&"pado")
+	c.hit(en, 20, true)
+	var trackers := get_children().filter(func(n: Node) -> bool: return n is EnemyFling)
+	assert_int(trackers.size()).is_equal(1)
+	assert_bool(c.has_meta(EnemyFling.META_CAST)).is_true()
+	var dying := _enemy(SOLDIER, Vector2(-120, 0))
+	dying.health.current = 5
+	_ctx(&"pado").hit(dying, 20, false)
+	assert_bool(dying.launch.active()).is_false()
+
+
+func test_switch_off_mid_run_stops_rule_hits() -> void:
+	SynergyState.active.append(CUT)
+	var cut := CUT.effect as BranchRuleCut
+	var en := _enemy()
+	rules.rules_on = false
+	_ctx(&"haeryong").hit(en, 10, false)
+	SynergyState.on_melee(player, en, 7)
+	assert_int(cut.count(en)).is_equal(0)

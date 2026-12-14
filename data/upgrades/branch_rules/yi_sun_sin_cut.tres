@@ -19,6 +19,7 @@ boss_frac = 0.25
 boss_need_add = 2
 boss_gap = 3.0
 burst_shake = 0.12
+max_drawn = 10
 stroke_tex = ExtResource("3_line")
 burst_tex = ExtResource("3_line")
 splat_tex = ExtResource("4_splat")
