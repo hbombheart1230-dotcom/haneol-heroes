@@ -28,6 +28,8 @@ enum Kind {
 @export var blink_return: float = 0.05
 ## 번쩍 옮겨 갈 때 지나간 길 붓 자국 (비면 영웅 회피 자취 그림 DashStyleData.path_strip).
 @export var streak_tex: Texture2D
+## 끄면 지나간 길 붓 자국 없음 (반격 울돌목: 돌진 자취가 본 그림과 겹 종류를 늘림, 사용자 12-14 '가').
+@export var streak_on: bool = true
 @export var streak_width: float = 34.0
 @export var streak_time: float = 0.18
 ## 벰마다 아주 짧은 멈칫 (실제 초, 게임 시간 GameTime.stop — 판정·무적은 게임 시간이라 그대로). 0 = 없음 (사용자 18.2 '순식간').
