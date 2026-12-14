@@ -93,7 +93,7 @@ func test_echo_rings_after_delay_pushes_trash_not_commanders() -> void:
 	assert_bool(hit.launch.active()).is_true()  # 졸병 밀림
 	assert_bool(hit.is_stunned()).is_true()  # 꼬임 멈춤
 	assert_int(elite.health.current).is_less(99999)  # 지휘관 피해만
-	assert_bool(elite.is_stunned()).is_false()
+	assert_bool(elite.launch.active()).is_false()  # 지휘관은 안 밀림 (맞은 경직은 보통 피격)
 	assert_int(far.health.current).is_equal(99999)
 	assert_int(BranchRuleEcho.pending.size()).is_equal(1)  # 꼬임 +1번 = 한 번 더
 	now += float(echo.v(&"delay")) + 0.01
