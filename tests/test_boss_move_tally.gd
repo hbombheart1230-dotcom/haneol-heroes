@@ -233,6 +233,28 @@ func test_land_other_and_foreign() -> void:
 	assert_int(t.moves.size()).is_equal(1)
 
 
+## 표시(BossMark): 우두머리가 깐 표시를 본 쓰기에 묶고, 표시가 터져 지워진 뒤 '표시'로 맞아도 그 쓰기에 하나 (지워진 노드를 들고 있지 않음).
+func test_land_by_mark_after_mark_is_freed() -> void:
+	var b := rig.boss()
+	var p := rig.player
+	var t := BossMoveTally.new()
+	var d := b.attack.data
+	t.tick(b, p)
+	b.attack.data = d
+	b.attack._chain_hit = false
+	b.attack.state = EnemyAttack.State.WINDUP
+	var m := BossMark.new()
+	m.source = b
+	m.set_physics_process(false)
+	b.get_parent().add_child(m)
+	t.tick(b, p)
+	m.free()  # 터진 틱에 지워짐
+	t.tick(b, p)
+	_hurt(p, null, &"mark")
+	t.tick(b, p)
+	assert_int(int(t.moves[BossMoveTally.key_of(d)][4])).is_equal(1)
+
+
 ## 영웅 체력을 깎고 맞은 기록을 남긴다 (PlayerHurt.hit이 HitLog.note를 부르는 것과 같은 칸).
 static func _hurt(p: Player, src: Object, cause: StringName) -> void:
 	p.health.current -= 5

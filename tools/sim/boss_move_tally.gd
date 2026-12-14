@@ -24,7 +24,7 @@ var _use := 0  # 쓰기 번호 (첫 타 예고마다 +1) — 맞힘은 쓰기마
 var _use_key := ""
 var _landed := {}  # 쓰기 번호 → true (이미 land에 셈)
 const MARK_WINDOW := 3.0
-var _marks := {}  # 본 BossMark → true
+var _marks := {}  # 본 BossMark 인스턴스 id → true
 var _mark_use := []  # 마지막으로 표시를 깐 쓰기 [열쇠, 쓰기 번호]
 var _mark_age := 99.0  # 그 뒤 지난 초 (틱 1/60)
 var _shot := []  # 마지막으로 쏜 수 [열쇠, 쓰기 번호]
@@ -97,13 +97,17 @@ func _watch_marks(e: Enemy) -> void:
 	var parent := e.get_parent()
 	if parent == null:
 		return
-	for k: Object in _marks.keys():
-		if not is_instance_valid(k):
-			_marks.erase(k)
+	if _marks.size() > 256:  # 본 표시 id (지워진 것은 가끔 비움 — 지워진 노드를 들고 있지 않게 id만)
+		for id: int in _marks.keys():
+			if not is_instance_id_valid(id):
+				_marks.erase(id)
 	for c in parent.get_children():
 		var m := c as BossMark
-		if m and m.source == e and not _marks.has(m):
-			_marks[m] = true
+		if m == null or m.is_queued_for_deletion() or not is_instance_valid(m.source) or m.source != e:
+			continue
+		var id := m.get_instance_id()
+		if not _marks.has(id):
+			_marks[id] = true
 			_mark_use = [_use_key, _use]
 			_mark_age = 0.0
 
