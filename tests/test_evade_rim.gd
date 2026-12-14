@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 영웅 몸 테두리 (EvadeRim): 회피 성공 무적 금테는 12-14에 뺐다 (회피 무적 0, 사용자 '추천') — 피해도 테두리 없음.
-## 내닫기 끝 무적 테두리·늘 켜진 테두리는 그대로. 튜토리얼 반격 단계 글은 무적 이야기 없이 (12-14).
+## 내닫기 끝 무적 먹빛 테두리도 12-14에 뺐다 (무적 자체를 없앰). 늘 켜진 테두리는 그대로. 튜토리얼 반격 단계 글은 무적 이야기 없이 (12-14).
 
 const YI := preload("res://data/heroes/yi_sun_sin.tres")
 const TUTORIAL := preload("res://data/tutorial/controls.tres")
@@ -37,16 +37,6 @@ func test_no_rim_after_evade() -> void:
 	assert_float(r.strength()).is_equal(0.0)
 	p.register_evade()
 	assert_float(r.strength()).is_equal(0.0)
-
-
-## 내닫기 끝 무적 테두리는 남은 만큼 (먹빛).
-func test_dash_after_rim_fades_with_time_left() -> void:
-	var p := _player()
-	var r := _rim(p)
-	p.dash_after_total = 1.0
-	p.dash_after_left = 0.5
-	assert_float(r.strength()).is_equal_approx(0.5, 0.001)
-	assert_that(r.rim_color(r.strength())).is_equal(DashAfterInvulnData.get_default().rim_color)
 
 
 ## 피격 무적(흰 깜빡임)에는 금빛 테두리가 없다.
@@ -108,7 +98,6 @@ func test_idle_rim_redraws_only_on_frame_change() -> void:
 	if r.sprite.sprite_frames.get_frame_count(r.sprite.animation) > 1:
 		assert_bool(r.needs_redraw()).is_true()  # 칸이 바뀜
 	assert_bool(r.needs_redraw()).is_false()
-	p.dash_after_total = 1.0
-	p.dash_after_left = 0.5
+	p.brace.start(1.0, 1.0)  # 단단해짐 테두리 켜짐
 	assert_bool(r.needs_redraw()).is_true()  # 테두리 켜짐: 매 틀
 	assert_bool(r.needs_redraw()).is_true()

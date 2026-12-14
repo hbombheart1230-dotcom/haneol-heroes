@@ -30,14 +30,6 @@ items = Array[Dictionary]([{
 "values": [true, false]
 }, {
 "default": 0,
-"id": &"dash_after_invuln",
-"label": "내닫기 끝 무적",
-"names": ["켬", "끔"],
-"prop": "enabled",
-"res": "res://data/feel/dash_after_invuln.tres",
-"values": [true, false]
-}, {
-"default": 0,
 "id": &"branch_show",
 "label": "패 화면 갈래 표시",
 "names": ["새로", "지금"],

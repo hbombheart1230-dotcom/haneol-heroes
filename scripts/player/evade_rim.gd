@@ -1,6 +1,7 @@
 class_name EvadeRim
 extends Node2D
-## 영웅 몸 둘레 테두리 (EvadeRimData 색·굵기): 피하는 내닫기 금테, 단단해짐·가 버티기·내닫기 끝 무적 테두리, 늘 켜진 얇은 테두리.
+## 영웅 몸 둘레 테두리 (EvadeRimData 색·굵기): 피하는 내닫기 금테, 단단해짐·가 버티기 테두리, 늘 켜진 얇은 테두리.
+## 내닫기 끝 무적 먹빛 테두리도 12-14에 뺐다 (사용자 '내닫기 후 무적은 다 없애주고').
 ## 영웅 그림(_sprite) 뒤에서 지금 칸을 한 색 실루엣으로 둘레 8방향에 조금씩 밀어 그린다 → 앞의 몸이 가운데를 덮어 테두리만 보인다.
 ## 2D 구운 칸이든 3D 화면 그림이든 같은 _sprite를 읽는다 (몸 재질은 건드리지 않음: 3D 먹 셰이더와 겹치지 않게).
 ## 회피 성공 무적 금테는 12-14에 뺐다 (회피 무적 0이라 안 보이는 그림).
@@ -39,7 +40,7 @@ static func body_tint() -> Color:
 	return _data.body_tint if _data else Color.WHITE
 
 
-## 0~1 진하기: 단단해짐·가 버티기·피하는 내닫기·내닫기 끝 무적 중 가장 진한 것.
+## 0~1 진하기: 단단해짐·가 버티기·피하는 내닫기 중 가장 진한 것 (내닫기 끝 무적 먹빛 테두리는 12-14에 뺌 — 무적 자체를 없앰).
 func strength() -> float:
 	var braced := player.brace.strength() if player else 0.0  # 벽력돌파 단단해짐: 남은 만큼 (치는 내닫기 중에도)
 	if _guard_rim():  # 광개토 가 버티기: 버티는 동안 먹빛 테두리
@@ -48,7 +49,7 @@ func strength() -> float:
 		return braced
 	if DashLook.is_evade(player):  # 피하는 내닫기: 대시 동안 금테
 		return maxf(player.hero.dash_look.evade_rim, braced)
-	return maxf(braced, _after_k())
+	return braced
 
 
 ## 진하기 k로 그릴 때의 색: 단단해짐이 테두리를 그리는 중이고 색이 정해졌으면 그 색
@@ -58,16 +59,7 @@ func rim_color(k: float) -> Color:
 		return player.brace.color
 	if _guard_rim():
 		return player.hero.swing_guard.rim_color
-	if _after_k() >= k and player.skill_invuln_left() <= 0.0:  # 내닫기 끝 무적만: 먹빛 (금테는 스쳐 피함 전용)
-		return DashAfterInvulnData.get_default().rim_color
 	return data.color
-
-
-## 내닫기 끝 무적 진하기 (남은 ÷ 전체, 없으면 0).
-func _after_k() -> float:
-	if player == null or player.dash_after_left <= 0.0 or player.dash_after_total <= 0.0:
-		return 0.0
-	return player.dash_after_left / player.dash_after_total
 
 
 ## 광개토 가 버티기 테두리를 그릴 때 (SwingGuardData.rim_color 알파 > 0이고 버티는 중).
