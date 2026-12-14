@@ -195,8 +195,13 @@ func test_live3d_slip_in_band() -> void:
 			if l.run_px_per_sec <= 0.0:
 				print("[mount-slip-3d] %s\t%s\t%.0f\t시트" % [d.id, s[0], s[1]])
 				continue
-			var raw: float = s[1] / (l.run_px_per_sec * CommanderSize.look(d))
+			# 걷기 동작이 따로 있으면 (사마귀: 달리기가 질주뿐) 두 보정의 기하평균보다 느릴 때 걷기 (EnemySprite3D.move_clip)
+			var walk: bool = l.walk_px_per_sec > 0.0 and not l.clip("walk").is_empty() \
+				and s[1] < sqrt(l.walk_px_per_sec * l.run_px_per_sec) * CommanderSize.look(d)
+			var raw: float = s[1] / ((l.walk_px_per_sec if walk else l.run_px_per_sec) * CommanderSize.look(d))
 			var slip: float = raw / clampf(raw, EnemySprite3D.RUN_RATE_MIN, EnemySprite3D.RUN_RATE_MAX)
-			print("[mount-slip-3d] %s\t%s\t%.0f\t%.2f" % [d.id, s[0], s[1], slip])
+			print("[mount-slip-3d] %s\t%s\t%.0f\t%.2f\t%s %.2f배" % [d.id, s[0], s[1], slip, "walk" if walk else "run", raw])
+			if l.walk_px_per_sec > 0.0 and s[0] == "걷기":  # 걷기 동작을 받은 적: 평소 걸음이 느린 화면(슬로 모션)이 아니게 (12-14)
+				assert_float(raw).override_failure_message("3D %s 걷기 %.2f배" % [d.id, raw]).is_between(0.5, 2.5)
 			if s[1] > EnemyMotionData.get_default().idle_below and not CALIBRATION_DOUBT.has(String(d.id)):
 				assert_float(slip).override_failure_message("3D %s %s: 비율 %.2f" % [d.id, s[0], slip]).is_between(LO, HI)

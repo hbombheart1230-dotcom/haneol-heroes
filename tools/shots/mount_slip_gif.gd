@@ -53,9 +53,16 @@ func _run() -> void:
 	cam.global_position = p0
 	cam.zoom *= ZOOM_K
 	player.global_position = p0 + HERO_AT
+	var k := 1.0  # "k=0.35": 이동 빠르기 배수 (천천히 걷기 찍기용, 찍기 전용)
+	var ids: Array[String] = []
 	for i in range(3, args.size()):
-		var d := load("res://data/enemies/%s.tres" % args[i]) as EnemyData
-		var row := i - 3
+		if args[i].begins_with("k="):
+			k = float(args[i].substr(2))
+		else:
+			ids.append(args[i])
+	for row in ids.size():
+		var d := (load("res://data/enemies/%s.tres" % ids[row]) as EnemyData).duplicate() as EnemyData
+		d.move_speed *= k
 		spawner.spawn_at(d, p0 + Vector2(-520.0 - 60.0 * row, -80.0 * row))
 	Engine.time_scale = SLOW  # 느린 그리기에서도 칸을 촘촘히 (시각은 게임 시각으로 적는다)
 	var t := 0.0
