@@ -1,4 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyFxSet" format=3]
+[ext_resource type="Resource" path="res://data/vfx/enemy/limanju_trap.tres" id="h_trap"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/limanju_spin.tres" id="h_spin"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_hero_fx.tres" id="h_hero"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_leap.tres" id="h_leap"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_hounds.tres" id="h_hounds"]
@@ -112,7 +114,7 @@ hit_boost = 1.3
 art_under_bodies = true
 grade = 2
 hero = ExtResource("h_hero")
-hero_only = Array[ExtResource("2_vfx")]([ExtResource("h_leap"), ExtResource("h_hounds")])
+hero_only = Array[ExtResource("2_vfx")]([ExtResource("h_leap"), ExtResource("h_hounds"), ExtResource("h_trap"), ExtResource("h_spin")])
 windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
 strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubResource("V_slash"), SubResource("V_band"), SubResource("V_band"), SubResource("V_band")])
 impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource("V_impact"), null, SubResource("V_hit"), null, SubResource("V_hit")])

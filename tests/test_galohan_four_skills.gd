@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 갈로한 기술 4개 (메인 12-13 결정 7, B틀): ① 도끼 내려찍기 · ② 말 돌진 · 간판 올가미 낚기 · 필살 말발굽 몰이 + 무력화 막대 (제 틀).
+## 갈로한 기술 4개 (메인 12-13 결정 7, B틀): ① 도끼 내려찍기 · ② 말 돌진 (1단계; 2·3단계는 12-14 말 위 활 세 발) · 간판 올가미 낚기 · 필살 말발굽 몰이 + 무력화 막대 (제 틀).
 ## 틀은 와키자카 값에서 '틀 복사 함정' 넷을 뺀 것 (군기·큰 수 피해·부르기·보통 이어치기·필살 줄).
 
 const BOSS := "res://data/enemies/boss_general.tres"
@@ -23,7 +23,7 @@ func test_four_named_skills_in_every_phase() -> void:
 	assert_array(n.keys()).contains_exactly_in_any_order(["도끼 내려찍기", "말 돌진", "올가미 낚기"])
 	for ph: BossPhaseData in d.phases + [d.boss_feel.extra_phase]:
 		var names: Array = ph.patterns.map(func(a: EnemyAttackData) -> String: return a.move_name)
-		assert_array(names).contains_exactly_in_any_order(["도끼 내려찍기", "말 돌진", "올가미 낚기"])
+		assert_array(names).contains_exactly_in_any_order(["도끼 내려찍기", "말 위 활 세 발", "올가미 낚기"])  # 12-14 '앞으로 달리기 많아': 2연 돌진 대신
 	assert_str(d.boss_feel.big_beat.label).is_equal("말발굽 몰이")
 	assert_int(int((n["올가미 낚기"] as EnemyAttackData).move_rank)).is_equal(int(EnemyAttackData.MoveRank.SIGNATURE))
 
@@ -91,3 +91,17 @@ func test_draw_pool_by_mode() -> void:
 	assert_int(BossDraw.draws_on(pool, 3, 0)).is_equal(0)
 	assert_int(BossDraw.draws_on(pool, 3, 1)).is_equal(1)
 	assert_int(BossDraw.draws_on(pool, 3, 2)).is_equal(2)
+
+
+## 12-14 돌진 끝에 이어지는 것: 말 돌진이 도착하자마자 말에서 내려찍는 도끼 부채 베기 (짧은 예고, 묶기 없음, 내닫기로 피함).
+func test_ride_ends_with_axe_fan() -> void:
+	var ride: EnemyAttackData = _named(_d())["말 돌진"]
+	var axe := ride.follow_up
+	assert_object(axe).is_not_null()
+	assert_int(int(axe.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
+	assert_float(maxf(ride.recovery, ride.follow_gap)).is_between(0.3, 0.7)  # 도착하고 바로 (빗나간 긴 빈틈은 도끼 뒤로)
+	assert_float(ride.miss_recovery).is_equal(0.0)
+	assert_float(axe.windup).is_greater_equal(UnframedBoss.min_windup(_d(), axe))
+	assert_float(axe.root_time).is_equal(0.0)
+	assert_bool(BigHit.is_big(axe)).is_false()  # 이어지는 작은 타
+	assert_float(axe.recovery).is_greater_equal(1.0)  # 빈틈은 도끼 뒤
