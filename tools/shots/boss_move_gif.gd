@@ -92,6 +92,9 @@ func _run() -> void:
 		var hits := 0
 		var last_state := boss.attack.state
 		var tail := 0.0
+		var dc_sum := 0
+		var dc_n := 0
+		var dc_max := 0
 		var t1 := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t1 < 6000:
 			await RenderingServer.frame_post_draw
@@ -105,6 +108,10 @@ func _run() -> void:
 				hits += 1
 			last_state = boss.attack.state
 			far = maxf(far, start.distance_to(boss.global_position))
+			var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+			dc_sum += dc
+			dc_n += 1
+			dc_max = maxi(dc_max, dc)
 			shots.append(_crop(boss, player))
 			lines.append("%d %d" % [Time.get_ticks_msec() - t0, boss.attack.state])
 			if struck and boss.attack.state == EnemyAttack.State.READY and not boss.attack.is_chaining():
@@ -112,7 +119,7 @@ func _run() -> void:
 				tail += 1.0 / 60.0
 				if tail > 0.5:
 					break
-		report.append("%s hits %d moved %.0fpx" % [nm, hits, far])
+		report.append("%s hits %d moved %.0fpx draw %.1f/%d" % [nm, hits, far, float(dc_sum) / maxf(dc_n, 1), dc_max])  # 그리기 호출 평균/최대 (예고~회복)
 		player.global_position = spot
 		for i in 20:  # 기술 사이 잠깐 (빈 칸 없이 쉼 표시)
 			await process_frame
