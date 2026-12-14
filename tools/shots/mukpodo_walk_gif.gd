@@ -8,6 +8,8 @@ extends SceneTree
 const CROP := Vector2i(440, 520)
 const OLD_RUN := "res://assets/live3d/mukpodo_squirrel/anims/walkfightforward.res"
 
+var _keep: Live3DHeroData  # 고친 설정이 캐시에서 풀려 다시 읽히지 않게 붙잡아 둔다
+
 
 func _initialize() -> void:
 	_run()
@@ -20,6 +22,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	if variant == "before":  # 처음 불러온 공유 설정을 고친다 (고해상 사본은 이것을 복제한다)
 		var l := load("res://data/live3d/mukpodo_squirrel.tres") as Live3DHeroData
+		_keep = l
 		l.run_px_per_sec = 43.7
 		for c in l.clips:
 			if c["key"] == "run":
@@ -42,28 +45,39 @@ func _run() -> void:
 	(main.get_node("HUD") as CanvasLayer).visible = false
 	await create_timer(3.0).timeout
 	var data := (load("res://data/enemies/mukpodo_squirrel.tres") as EnemyData).duplicate() as EnemyData
-	data.patterns = []  # 공격 없이 걷기만
-	var boss := spawner.spawn_at(data, player.global_position + Vector2(-60, -900))
+	var boss := spawner.spawn_at(data, player.global_position + Vector2(-60, -680))
 	var cam := Camera2D.new()
 	cam.zoom = (player.get_node("Camera2D") as Camera2D).zoom
 	main.add_child(cam)
 	cam.make_current()
 	cam.global_position = boss.global_position
-	await create_timer(2.5).timeout  # 혼 불 등장 뒤 걷기 시작
+	boss.target = player
+	for i in 150:  # 혼 불 등장 뒤 걷기 시작 (공격은 계속 미룬다: 걷기만)
+		if boss.attack:
+			boss.attack.hold(0.2)
+		cam.global_position = boss.global_position + Vector2(0, -60)
+		await process_frame
+	print("[walk] warm v=%.0f busy=%s rise=%s brain=%s" % [boss.velocity.length(), str(boss.attack.is_busy() if boss.attack else false),
+		str(boss.has_meta(&"spawn_rise")), str(boss.brain != null)])
+	Engine.time_scale = 0.25  # 느린 클라우드 그리기에서도 칸을 촘촘히 (시각은 게임 시각)
 	var shots: Array[Image] = []
 	var lines: PackedStringArray = []
 	var t0 := Time.get_ticks_msec()
 	var rates: Array = []
+	var speeds: Array = []
 	var rig := EnemySprite3D.rig_of(boss)
-	while Time.get_ticks_msec() - t0 < 2000 and is_instance_valid(boss):
+	while Time.get_ticks_msec() - t0 < 6000 and is_instance_valid(boss) and shots.size() < 70:
+		if boss.attack:
+			boss.attack.hold(0.2)
 		cam.global_position = boss.global_position + Vector2(0, -60)
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
 		var c := (img.get_size() / 2 - CROP / 2).clamp(Vector2i.ZERO, img.get_size() - CROP)
 		shots.append(img.get_region(Rect2i(c, CROP)))
-		lines.append("%d" % (Time.get_ticks_msec() - t0))
+		lines.append("%d" % int((Time.get_ticks_msec() - t0) * Engine.time_scale))
 		if rig:
 			rates.append(EnemySprite3D.run_rate(boss, rig.data))
+			speeds.append(boss.velocity.length())
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])
 	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
@@ -72,6 +86,9 @@ func _run() -> void:
 	var avg := 0.0
 	for r: float in rates:
 		avg += r
-	print("[walk] %s frames=%d speed=%.0f run_px=%.1f rate_avg=%.2f" % [variant, shots.size(), boss.velocity.length() if is_instance_valid(boss) else -1.0,
+	var sp := 0.0
+	for v: float in speeds:
+		sp += v
+	print("[walk] %s frames=%d speed_avg=%.0f run_px=%.1f rate_avg=%.2f" % [variant, shots.size(), sp / maxf(speeds.size(), 1),
 		rig.data.run_px_per_sec if rig else -1.0, avg / maxf(rates.size(), 1)])
 	quit()
