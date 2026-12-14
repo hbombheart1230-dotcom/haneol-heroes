@@ -34,7 +34,7 @@ script = ExtResource("1_bf")
 armor = 0.25
 hp_mult = 0.8
 big_hit_frac = 0.32
-read_level = 1
+read_level = 0
 read_window = 1.0
 read_slack = 0.1
 read_min_windup = 0.35
@@ -55,7 +55,7 @@ check_k = Dictionary[StringName, float]({
 &"gwanggaeto": 22.0,
 &"sejong": 20.0,
 &"shin_saimdang": 8.0,
-&"yi_sun_sin": 35.0
+&"yi_sun_sin": 60.0
 })
 check_k_default = 20.0
 groggy_time = 3.2
