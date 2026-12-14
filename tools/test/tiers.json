@@ -32,6 +32,7 @@
   "test_boss_balance_sim",
   "test_boss_sim",
   "test_ally_summon_sim",
+  "test_pilsal_total_sim",
   "test_combo_lock",
   "test_cover_sim",
   "test_critter_swat_sim",
