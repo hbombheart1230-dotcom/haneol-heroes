@@ -224,6 +224,8 @@ static func material_for(d: EnemyData, l: Live3DHeroData, affix: EliteAffixData)
 	m.set_shader_parameter("halo_alpha", d.rim_halo)
 	m.set_shader_parameter("ghost_rim_mix", d.ghost_rim_mix)
 	BossInk.apply(m, d)  # 우두머리 먹 테두리 (구운 그림과 같은 값)
+	if d.tone:  # 무대 색 맞추기 (먹 테두리 덮어쓰기가 남게 BossInk 뒤에)
+		d.tone.apply(m)
 	EnemyLook.apply_flash_style(m)
 	return m
 

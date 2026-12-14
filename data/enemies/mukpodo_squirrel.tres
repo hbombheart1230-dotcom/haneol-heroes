@@ -23,6 +23,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_fx.tres" id="fx_mukpo"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_acorn.tres" id="hv_mukpo_acorn"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_fold.tres" id="hv_mukpo_fold"]
+[ext_resource type="Resource" path="res://data/enemies/tone/mukpodo_squirrel.tres" id="tone_mukpo"]
 
 [sub_resource type="Resource" id="Acorns"]
 script = ExtResource("9_mark")
@@ -341,4 +342,5 @@ tint_mix = 0.0
 color_fix = true
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 0.0
+tone = ExtResource("tone_mukpo")
 death_style = &"paper"

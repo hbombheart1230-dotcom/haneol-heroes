@@ -32,6 +32,7 @@ uniform float halo_alpha = 0.0;
 // 0이면 없음 (일반 적). 망령 빛 테두리는 이 먹 테두리 바깥으로 밀린다.
 // 몸 채도 배율 (BossInk 대비색: 우두머리·중간 우두머리만 1보다 크다).
 uniform float body_sat = 1.0;
+#include "res://shaders/enemy_tone.gdshaderinc"
 uniform float ink_outline_px = 0.0;
 uniform float ink_outline_alpha = 0.0;
 uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
@@ -124,7 +125,8 @@ void fragment() {
 		+ texture(TEXTURE, q3).a * in_cell(q3, lo, hi) + texture(TEXTURE, q4).a * in_cell(q4, lo, hi);
 	float halo = clamp(far * 0.5, 0.0, 1.0) * (1.0 - tex.a) * (1.0 - outside) * halo_alpha
 		* mix(1.0, 0.55 + 0.45 * sin(TIME * 3.0), halo_pulse);
-	vec3 body = (tex.rgb - 0.5) * body_contrast + 0.5 + body_lift;
+	vec3 body = tone_on ? enemy_tone(tex.rgb, tex.rgb, tex.a) : tex.rgb;  // 무대 색 맞추기 (EnemyToneData)
+	body = (body - 0.5) * body_contrast + 0.5 + body_lift;
 	if (body_sat != 1.0) {  // 우두머리 대비: 채도 (일반 적 1 → 건너뜀, 재질 값 갈래라 모든 화소가 같은 길)
 		body = mix(vec3(dot(body, vec3(0.299, 0.587, 0.114))), body, body_sat);
 	}

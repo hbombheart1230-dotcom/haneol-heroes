@@ -62,17 +62,7 @@ uniform float body_sat = 1.0;
 uniform float ink_outline_px = 0.0;
 uniform float ink_outline_alpha = 0.0;
 uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
-// 무대 색 맞추기 (12-14 묵포공: 원래 Meshy 색이 먹 그림 무대와 따로 놀아서). tone_on이 꺼져 있으면 예전 그대로.
-// 채도 배율 → 붉은 천(붉은 정도로 가림)·따뜻한 털 색 바꾸기 → 어두운 곳을 먹(그림자색)으로 → 밝기 더하기. 텍스처 원본은 그대로.
-uniform bool tone_on = false;
-uniform float tone_sat = 1.0;
-uniform vec4 tone_cloth : source_color = vec4(0.2, 0.2, 0.2, 1.0);
-uniform float tone_cloth_mix = 0.0;
-uniform vec4 tone_warm : source_color = vec4(0.2, 0.2, 0.2, 1.0);
-uniform float tone_warm_mix = 0.0;
-uniform vec4 tone_shadow_color : source_color = vec4(0.07, 0.07, 0.09, 1.0);
-uniform float tone_shadow = 0.0;
-uniform float tone_lift = 0.0;
+#include "res://shaders/enemy_tone.gdshaderinc"
 
 // 표본 자리 p가 화면(0~1) 안이면 알파 a, 밖이면 0. TEXTURE는 함수에 넘기지 않는다 (gl_compatibility).
 float a_in(vec2 p, float a) {
@@ -114,15 +104,8 @@ void fragment() {
 	vec3 body = mix(wash, wash * (tint / max(lum(tint), 0.05)), color_keep);
 	body = clamp(body, 0.0, 1.0);
 	body = mix(src.rgb, body, wash_amount);
-	if (tone_on) {  // 무대 색 맞추기 (재질 값 갈래라 모든 화소가 같은 길)
-		float cloth = smoothstep(0.45, 0.6, (src.r - max(src.g, src.b)) / max(src.r, 0.02)) * src.a;
-		float warm = clamp((src.r - src.b) * 2.5, 0.0, 1.0) * (1.0 - cloth);
-		float bl = lum(body);
-		body = mix(vec3(bl), body, tone_sat);
-		body = mix(body, tone_warm.rgb * (bl / max(lum(tone_warm.rgb), 0.05)), warm * tone_warm_mix);
-		body = mix(body, tone_cloth.rgb * (0.55 + bl * 0.9), cloth * tone_cloth_mix);
-		body = mix(body, tone_shadow_color.rgb, tone_shadow * (1.0 - smoothstep(0.18, 0.55, bl)));
-		body = clamp(body + tone_lift, 0.0, 1.0);
+	if (tone_on) {  // 무대 색 맞추기 (EnemyToneData)
+		body = enemy_tone(body, src.rgb, src.a);
 	}
 	vec3 col = mix(body, ink.rgb, max(edge, 0.0));
 	// 바깥 먹선은 마른 붓처럼 끝이 갈라진다

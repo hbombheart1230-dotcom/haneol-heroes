@@ -1,25 +1,12 @@
 extends SceneTree
 ## 묵포공 색 맞추기 비교 (12-14 사용자 "묵포도 대장이 색이 완전 그대로"): 묵포도 마지막 구역 바닥에 묵포공을 세우고
 ## 셰이더 색 조절(enemy_live.gdshader tone_*) 안마다 같은 자리에서 찍는다. 텍스처 원본은 그대로.
-## godot --path . --resolution 720x1280 -s res://tools/shots/mukpodo_tone_shot.gd -- <출력 폴더> [안 이름 하나만] [적 id]
-## 안: now(지금) / ga(먹 단색) / na(먹 + 포도빛) / da(반만 빼기). 그리기 수(평균/최대, 60프레임)도 찍는다.
-## 여럿을 찍으면 몸 둘레를 잘라 나란히 붙인 판(<적 id>_board.png)도 만든다 (왼쪽부터 찍은 차례, 칸 위에 이름).
+## godot --path . --resolution 720x1280 -s res://tools/shots/mukpodo_tone_shot.gd -- <출력 폴더> [all] [적 id]
+## 전(EnemyData.tone 없음) / 후(데이터 그대로)를 같은 자리에 차례로 세워 찍고, 몸 둘레를 잘라 나란히 붙인 판(<적 id>_board.png)을 만든다.
+## 그리기 수(평균/최대, 60프레임)도 찍는다. 처음 세 안(가·나·다) 값은 커밋 10f76b99에 있다.
 
-const GRAPE := Color(0.45, 0.28, 0.52)  # 대장 고유색표 묵포공 '먹 포도빛' #734785
-const NAMES := {"now": "지금", "ga": "가 먹 단색", "na": "나 먹 + 포도빛", "da": "다 반만 빼기 (손질)"}
-const TONE_DEFAULTS := {"tone_on": false, "tone_sat": 1.0, "tone_cloth": Color(0.2, 0.2, 0.2), "tone_cloth_mix": 0.0,
-	"tone_warm": Color(0.2, 0.2, 0.2), "tone_warm_mix": 0.0, "tone_shadow_color": Color(0.07, 0.07, 0.09), "tone_shadow": 0.0,
-	"tone_lift": 0.0}
+const NAMES := {"before": "전", "after": "후"}
 const CROP := Vector2i(420, 600)
-const LOOKS := {
-	"now": {},
-	"ga": {"tone_on": true, "tone_sat": 0.06, "tone_shadow": 0.35, "tone_cloth_mix": 1.0, "tone_cloth": Color(0.16, 0.15, 0.17),
-		"inner_line": 0.35, "tone_lift": 0.03},
-	"na": {"tone_on": true, "tone_sat": 0.12, "tone_shadow": 0.45, "tone_shadow_color": Color(0.17, 0.09, 0.21),
-		"tone_cloth_mix": 1.0, "tone_cloth": GRAPE, "tone_warm_mix": 0.18, "tone_warm": GRAPE, "inner_line": 0.3},
-	"da": {"tone_on": true, "tone_sat": 0.28, "tone_shadow": 0.68, "tone_cloth_mix": 1.0, "tone_cloth": Color(0.24, 0.2, 0.26),
-		"ink_outline_px": 3.0, "ink_outline_alpha": 0.9, "line_px": 2.4},
-}
 
 
 func _initialize() -> void:
@@ -49,21 +36,7 @@ func _run() -> void:
 	(player.get_node("Camera2D") as Camera2D).make_current()
 	(player.get_node("Camera2D") as Camera2D).reset_smoothing()
 	await create_timer(4.0).timeout
-	var data := (load("res://data/enemies/%s.tres" % enemy_id) as EnemyData).duplicate() as EnemyData
-	data.patterns = []  # 공격 예고(빨간 고리)가 그림을 가리지 않게: 서 있기만
-	data.move_speed = 0.0
-	var boss := spawner.spawn_at(data, player.global_position + Vector2(0, -230))
-	await create_timer(4.0).timeout  # 혼 불 등장(흐릿)이 끝난 뒤
-	boss.process_mode = Node.PROCESS_MODE_DISABLED
-	var mat := boss.sprite.material as ShaderMaterial
 	(main.get_node("HUD") as CanvasLayer).visible = false  # 색 비교만: 위 체력 띠가 몸을 가리지 않게
-	var cam := Camera2D.new()  # 구역 넘기 카메라가 엇나가도 묵포공과 영웅이 한 화면에 (같은 확대)
-	cam.zoom = (player.get_node("Camera2D") as Camera2D).zoom
-	main.add_child(cam)
-	cam.global_position = boss.global_position + Vector2(0, 140)
-	cam.make_current()
-	for i in 3:
-		await process_frame
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", 40)
 	label.add_theme_color_override("font_color", Color(0.08, 0.07, 0.08))
@@ -73,23 +46,28 @@ func _run() -> void:
 	layer.layer = 100
 	layer.add_child(label)
 	root.add_child(layer)
-	var at := boss.get_global_transform_with_canvas().origin + Vector2(0, -110)
-	var rect := Rect2i(Vector2i(at) - CROP / 2, CROP).intersection(Rect2i(Vector2i.ZERO, root.get_texture().get_size()))
-	label.position = Vector2(rect.position) + Vector2(14, 8)
+	var spot := player.global_position + Vector2(0, -230)
+	var cam := Camera2D.new()  # 구역 넘기 카메라가 엇나가도 적과 영웅이 한 화면에 (같은 확대)
+	cam.zoom = (player.get_node("Camera2D") as Camera2D).zoom
+	main.add_child(cam)
+	cam.global_position = spot + Vector2(0, 140)
+	cam.make_current()
 	var crops: Array[Image] = []
-	var base := {}  # 셰이더 기본값 (넣지 않은 칸은 get_shader_parameter가 null이라 셰이더 기본을 직접 적는다)
-	for k: String in TONE_DEFAULTS:
-		base[k] = TONE_DEFAULTS[k]
-	for k: String in ["inner_line", "ink_outline_px", "ink_outline_alpha", "line_px"]:
-		base[k] = mat.get_shader_parameter(k)
-	for key: String in LOOKS:
+	var rect := Rect2i()
+	for key: String in NAMES:
 		if only != "" and key != only:
 			continue
-		for k: String in base:  # 앞 안 값을 지우고
-			if base[k] != null:
-				mat.set_shader_parameter(k, base[k])
-		for k: String in LOOKS[key]:
-			mat.set_shader_parameter(k, LOOKS[key][k])
+		var data := (load("res://data/enemies/%s.tres" % enemy_id) as EnemyData).duplicate() as EnemyData
+		data.patterns = []  # 공격 예고(빨간 고리)가 그림을 가리지 않게: 서 있기만
+		data.move_speed = 0.0
+		if key == "before":
+			data.tone = null
+		var boss := spawner.spawn_at(data, spot)
+		await create_timer(4.0).timeout  # 혼 불 등장(흐릿)이 끝난 뒤
+		boss.process_mode = Node.PROCESS_MODE_DISABLED
+		var at := boss.get_global_transform_with_canvas().origin + Vector2(0, -110)
+		rect = Rect2i(Vector2i(at) - CROP / 2, CROP).intersection(Rect2i(Vector2i.ZERO, root.get_texture().get_size()))
+		label.position = Vector2(rect.position) + Vector2(14, 8)
 		label.text = NAMES[key]
 		var dc := []
 		for i in 60:
@@ -102,6 +80,8 @@ func _run() -> void:
 		for v: int in dc:
 			sum += v
 		print("[tone] %s %s draw avg=%.1f max=%d" % [enemy_id, key, sum / dc.size(), dc.max()])
+		boss.queue_free()
+		await create_timer(0.5).timeout
 	if crops.size() > 1:
 		var gap := 8
 		var board := Image.create(rect.size.x * crops.size() + gap * (crops.size() - 1), rect.size.y, false, crops[0].get_format())
