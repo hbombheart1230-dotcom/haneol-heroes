@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_hero_fx.tres" id="h_hero"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/oidang_flood.tres" id="p_phase"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/oidang_phase.tres" id="p_phase"]
 
 [resource]
 script = ExtResource("1_set")

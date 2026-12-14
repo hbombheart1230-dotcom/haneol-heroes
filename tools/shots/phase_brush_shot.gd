@@ -5,8 +5,9 @@ extends SceneTree
 ## godot --path . --resolution 330x587 -s res://tools/shots/phase_brush_shot.gd -- <적 id> <old|new> <출력 png> [찍을 시각들, 쉼표 (여럿이면 _0, _1 …)]
 ## 결과 줄: PHASECOST <적 id> <old|new> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n>
 
+## 구루시마는 명량에서 제 배 위에 있어 화면 밖 → 같은 왜 수군 갑판(한산)에서 찍는다 (그림·시간 비교만).
 const STAGE := {
-	"waegun_commander": [&"hansan_1592", &"yi_sun_sin"], "myeongnyang_kurushima": [&"myeongnyang_1597", &"yi_sun_sin"],
+	"waegun_commander": [&"hansan_1592", &"yi_sun_sin"], "myeongnyang_kurushima": [&"hansan_1592", &"yi_sun_sin"],
 	"noryang_shimazu": [&"noryang_1598", &"yi_sun_sin"], "tsushima_pirate_chief": [&"tsushima_1419", &"sejong"],
 	"boss_general": [&"manchuria_395", &"gwanggaeto"], "yodong_murongxi": [&"yodong_402", &"gwanggaeto"],
 	"four_garrisons_chief": [&"four_garrisons_1443", &"sejong"], "jurchen_chieftain": [&"gyeongbokgung_1433", &"sejong"],
@@ -44,6 +45,7 @@ func _run() -> void:
 	var shots := (a[3] if a.size() > 3 else "0.2").split(",")  # 찍을 시각들 (초, 쉼표)
 	var st: Array = STAGE[id]
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
+	DirAccess.remove_absolute(GameSettings.settings_path)  # 같은 번호로 남은 옛 설정이 전장을 바꿔 치지 않게 (Windows는 프로세스 번호를 다시 씀)
 	seed(5)
 	var main: Node = await ShotStage.open(self, st[0], st[1])
 	for i in 60:
@@ -59,7 +61,10 @@ func _run() -> void:
 	sp.active = true
 	var e := sp.spawn_boss()
 	sp.active = false
-	var home := player.global_position + Vector2(0, -300)
+	for i in 30:
+		await process_frame
+	var home := e.global_position  # 무대가 정한 자리 그대로 (명량은 배 위), 영웅을 그 아래로
+	ShotStage.move_hero(main, home + Vector2(0, 300))
 	for i in 330:  # 적장 출현 띠가 걷힐 때까지
 		await process_frame
 		if is_instance_valid(e):
