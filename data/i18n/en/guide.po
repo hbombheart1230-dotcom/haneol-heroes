@@ -149,12 +149,12 @@ msgid "반격"
 msgstr "Counter"
 
 #: data/tutorial/controls.tres:hint
-msgid "피한 뒤 1초 동안은 맞지 않습니다 (금빛 테두리)\n그 안에 톡 치면 강한 반격이 나갑니다"
-msgstr "For 1s after a dodge you can't be hit (gold rim)\nTap in that window for a strong Counter"
+msgid "예고를 보고 내닫기로 피한 뒤\n곧바로 톡 치면 강한 반격이 나갑니다"
+msgstr "Read the warning and dash out of it\nTap right away for a strong Counter"
 
 #: data/tutorial/controls.tres:button_hint
-msgid "피한 뒤 1초 동안은 맞지 않습니다 (금빛 테두리)\n그 안에 기술 단추를 누르면 반격이 나갑니다"
-msgstr "For 1s after a dodge you can't be hit (gold rim)\nPress the Skill Button then to Counter"
+msgid "예고를 보고 내닫기로 피한 뒤\n곧바로 기술 단추를 누르면 반격이 나갑니다"
+msgstr "Read the warning and dash out of it\nPress the Skill Button right away to Counter"
 
 #: data/tutorial/controls.tres:done_hint
 msgid "번쩍! 이것이 반격입니다\n피한 뒤 바로 톡 치면 나갑니다"
