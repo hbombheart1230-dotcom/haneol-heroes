@@ -58,15 +58,20 @@ static func tick(enemies: Array) -> void:
 		pools.clear()
 		return
 	var now := EnemyAttack.now_sec()
+	var done: Array = []
 	for i in range(pools.size() - 1, -1, -1):
 		var p: Dictionary = pools[i]
 		if float(p["end"]) <= now or float(p["born"]) > now:
 			pools.remove_at(i)
 			if float(p["born"]) <= now and int(p["left"]) > 0:
-				(p["rule"] as BranchRulePool)._hop(p, now, enemies)
+				done.append(p)
+	done.reverse()
+	for p in done:  # 옮겨 번짐은 고리 밖에서 (상한이 줄어 앞을 빼도 차례가 안 꼬이게, 독립 검토)
+		(p["rule"] as BranchRulePool)._hop(p, now, enemies)
 	for e in enemies:
 		var en := e as Enemy
-		if en == null or not is_instance_valid(en) or en.health == null or not en.health.is_alive() or EnemyLeap.is_hidden(en):
+		if en == null or not is_instance_valid(en) or en.health == null or not en.health.is_alive() or EnemyLeap.is_hidden(en) \
+				or (en.data and not en.data.auto_target):
 			continue
 		var inside: BranchRulePool = null
 		for p in pools:
@@ -91,7 +96,7 @@ func _hop(p: Dictionary, now: float, enemies: Array) -> void:
 	for e in enemies:
 		var en := e as Enemy
 		if en == null or not is_instance_valid(en) or en.health == null or not en.health.is_alive() or commander(en) or boss(en) \
-				or EnemyLeap.is_hidden(en):
+				or EnemyLeap.is_hidden(en) or (en.data and not en.data.auto_target):
 			continue
 		var d := en.global_position.distance_to(at)
 		if d > 1.0 and (d < bd or (d == bd and best and en.get_instance_id() < best.get_instance_id())):

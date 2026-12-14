@@ -37,6 +37,10 @@ func on_hit(ctx: SkillContext, en: Enemy, dmg: int) -> void:
 	if last <= now and now - last < float(v(&"enemy_gap")):
 		return
 	en.set_meta(GATE, now)
+	var r := float(v(&"radius"))
+	for h in pending:  # 한 자리엔 울림 하나 (무리에 맞은 적마다 울려 피해·그리기가 겹치던 것, 독립 검토)
+		if float(h["at"]) - now > float(v(&"delay")) - 0.15 and (h["pos"] as Vector2).distance_to(en.global_position) < r * 0.8:
+			return
 	BranchEchoLayer.ensure(ctx.fx)
 	pending.append({"rule": self, "at": now + float(v(&"delay")), "pos": en.global_position, "dmg": maxi(roundi(dmg * frac), 1),
 		"left": int(v(&"echoes")), "player": weakref(ctx.player)})

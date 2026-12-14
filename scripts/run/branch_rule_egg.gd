@@ -4,6 +4,7 @@ extends BranchRule
 ## 작은 풀벌레(per_egg마리)로 깬다. 깬 벌레는 life초·bites번 물고, 한꺼번에 max_alive마리까지 (넘으면 알이 그냥 마름).
 ## 소환 무리가 싸울수록 불어난다 (수가 축). 대장 싸움에서는 졸병이 쓰러져야 생기므로 대장을 녹이지 않는다.
 ## 깬 벌레는 풀벌레 기술(CritterSkill) 값을 빌린 SummonCritter — critter_skill.gd는 건드리지 않는다 (효과 쪽 파일, 메인 12-14).
+## 자기 무리(GROUP)만: 3초 사는 작은 벌레라 대장 털어 내기·구역 넘기 대상이 아니다 (넘으면 제자리에서 사라짐).
 ## 패 꼬임(RuleTwist): 마리(per_egg)·유지(life)·물기(bites)·깨는 시간·매화 맞힘에도 알(plum_every)·최대 마리(max_alive).
 ## 동작만 — 알 그림은 look (BranchEggLook), 그리기·박자는 BranchEggLayer.
 
@@ -49,7 +50,20 @@ func on_hit(ctx: SkillContext, en: Enemy, _dmg: int) -> void:
 	BranchEggLayer.ensure(ctx.fx)
 	var now := EnemyAttack.now_sec()
 	eggs.append({"rule": self, "pos": en.global_position, "born": now, "at": now + maxf(float(v(&"hatch_time")), 0.05),
-		"ctx": ctx, "tpl": tpl})
+		"ctx": hatch_ctx(ctx, tpl), "tpl": tpl})
+
+
+## 깬 벌레의 기술 맥락 = 풀벌레 기술 (매화가 낳은 알도 풀벌레로 문다 — 매화 효과·매화 짝·셋에 하나 셈이 물 때마다 돌지 않게, 독립 검토).
+static func hatch_ctx(ctx: SkillContext, tpl: CritterSkill) -> SkillContext:
+	var c := SkillContext.new()
+	c.player = ctx.player
+	c.world = ctx.world
+	c.fx = ctx.fx
+	c.enemy_source = ctx.enemy_source
+	c.hit_stop_enabled = ctx.hit_stop_enabled
+	c.summon = true
+	c.skill = tpl
+	return c
 
 
 ## 풀벌레 기술 값 (지금 시전이 풀벌레면 그것 = 패가 바꾼 값, 아니면 영웅 기술 묶음에서 찾는다).
@@ -112,6 +126,5 @@ func _hatch(g: Dictionary, tree: SceneTree) -> void:
 		c.swat_max = tpl.boss_swat_max
 		c.swat_vfx = tpl.swat_vfx
 		c.flinch = tpl.flinch
-		c.add_to_group(CritterSkill.GROUP)  # 털어 내기·구역 넘기 등은 풀벌레와 같게
-		c.add_to_group(GROUP)
+		c.add_to_group(GROUP)  # 풀벌레 무리(CritterSkill.GROUP)엔 안 넣음 — 넣으면 풀벌레 기술의 최대 수 정리가 진짜 풀벌레를 먼저 지운다 (독립 검토)
 		ctx.add_to_world(c, (g["pos"] as Vector2) + Vector2.from_angle(TAU * i / maxi(n, 1)) * 12.0)

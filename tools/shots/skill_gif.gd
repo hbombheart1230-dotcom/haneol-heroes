@@ -185,6 +185,7 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 	var i := 0
 	var draws := 0.0
 	var peak := 0
+	var live_peak := 0
 	while t < seconds:
 		if then >= 0 and t >= 0.35:
 			caster.reset_cooldown(then)
@@ -194,6 +195,7 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		draws += dc
 		peak = maxi(peak, dc)
+		live_peak = maxi(live_peak, _rule_live())
 		var img := root.get_texture().get_image()
 		var vk := img.get_width() / 720.0
 		var crop := CROP if OS.get_environment("HH_GIF_WIDE") != "1" else Rect2i(0, 160, 720, 900)  # 넓게: 멀리 떨어지는 그림까지
@@ -205,6 +207,7 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 		t += root.get_process_delta_time()
 	GameTime.set_base(1.0)
 	print("SKILL draws %.1f max %d frames %d" % [draws / maxf(i, 1.0), peak, i])
+	print("RULE live max %d" % live_peak)  # 갈래 규칙이 한꺼번에 남긴 것 (별·금·알·웅덩이·울림·번개 획)
 	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")
 
@@ -294,3 +297,9 @@ func _plant_probe(hold_stick: bool) -> void:
 				float(marks["press_end"]) - float(marks["press"]), float(marks["release_end"]) - float(marks["release"])])
 			return
 		await physics_frame
+
+
+## 갈래 규칙이 지금 화면에 남긴 것의 수 (별 5개일 때 그리기 수 재기 등, 메인 12-14).
+func _rule_live() -> int:
+	return BranchRuleStars.stars.size() + BranchRuleCrack.live.size() + BranchRuleEgg.eggs.size() + BranchRulePool.pools.size() \
+		+ BranchRuleEcho.rings.size() + BranchRuleBolt.strokes.size() + get_tree().get_nodes_in_group(BranchRuleEgg.GROUP).size()

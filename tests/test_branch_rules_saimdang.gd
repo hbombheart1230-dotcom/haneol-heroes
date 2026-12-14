@@ -106,7 +106,7 @@ func test_kill_lays_egg_that_hatches_capped() -> void:
 	var c := hatched[0] as SummonCritter
 	assert_float(c.lifetime).is_equal_approx(egg.life + 1.5, 0.01)
 	assert_int(c.bites).is_equal(egg.bites + 1)
-	assert_bool(c.is_in_group(CritterSkill.GROUP)).is_true()
+	assert_bool(c.is_in_group(CritterSkill.GROUP)).is_false()  # 풀벌레 최대 수 정리에 안 셈
 
 
 func test_egg_not_from_commanders_or_other_skills() -> void:

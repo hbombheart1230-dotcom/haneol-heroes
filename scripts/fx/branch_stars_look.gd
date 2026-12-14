@@ -5,9 +5,9 @@ extends Resource
 
 @export var line_tex: Texture2D
 @export var star_tex: Texture2D
-@export var line_color: Color = Color(0.14, 0.18, 0.32, 0.32)
-@export var star_color: Color = Color(0.2, 0.26, 0.46, 0.6)
-@export var line_px: float = 4.0
-@export var star_px: float = 18.0
+@export var line_color: Color = Color(0.14, 0.18, 0.32, 0.45)
+@export var star_color: Color = Color(0.22, 0.3, 0.55, 0.8)
+@export var line_px: float = 5.0
+@export var star_px: float = 26.0
 ## 별 끝 이 비율부터 작아지며 사라짐.
 @export var erode_from: float = 0.6
