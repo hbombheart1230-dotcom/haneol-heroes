@@ -182,6 +182,8 @@ static func offset(view: PlayerView) -> Vector2:
 
 
 static func _streak(p: Player, from: Vector2, to: Vector2, m: BodyMotionData) -> void:
+	if not m.streak_on:
+		return
 	var tex := m.streak_tex
 	if tex == null and p.hero and p.hero.dash_style:
 		tex = p.hero.dash_style.path_strip  # 회피 자취와 같은 물빛 붓 (새 그림 없음)

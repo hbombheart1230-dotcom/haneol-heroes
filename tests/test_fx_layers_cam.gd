@@ -169,3 +169,15 @@ func test_toggles_default_matches_files() -> void:
 		assert_bool(bool(it["values"][int(it["default"])])).is_equal(want[it["id"]])
 		assert_bool(bool(res.get(String(it["prop"])))).is_equal(want[it["id"]])
 	assert_int(seen).is_equal(2)
+
+
+## 울돌목 가+다 (사용자 12-14): 순간이동 벰은 길 붓 자국 없음, 본 그림은 어느 단계든 한 장.
+func test_counter_one_sheet_no_blink_streak() -> void:
+	var v := load("res://data/vfx/skill/yi_sun_sin_counter.tres") as SkillVfxData
+	for lv in 6:
+		assert_int(v.layers_for(lv)).is_equal(1)
+	assert_bool((load("res://data/heroes/body_motion/yi_sun_sin_blink.tres") as BodyMotionData).streak_on).is_false()
+	assert_bool(BodyMotionData.new().streak_on).is_true()  # 다른 몸 동작은 그대로
+	var other := SkillVfxData.new()
+	other.growth = true
+	assert_int(other.layers_for(4)).is_greater(1)  # 기본은 성장 장 수 그대로
