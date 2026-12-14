@@ -4,9 +4,9 @@ extends Resource
 ## 먹 갈색 마른 붓 금 (채움 없음) — 적 예고(빨강 채움·테)와 모양·색이 다르게. 몸 아래 층.
 
 @export var tex: Texture2D
-@export var color: Color = Color(0.1, 0.075, 0.06, 0.55)
+@export var color: Color = Color(0.1, 0.075, 0.06, 0.75)
 ## 금 굵기 (px)·꺾임 수·꺾임 폭 (px).
-@export var thick: float = 9.0
+@export var thick: float = 13.0
 @export var bends: int = 4
 @export var bend_px: float = 7.0
 ## 나타남 (초): 앞에서 끝으로 금이 달려 나간다.

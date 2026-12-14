@@ -53,11 +53,18 @@ func _draw() -> void:
 		var e := clampf((u - lk.erode_from) / maxf(1.0 - lk.erode_from, 0.001), 0.0, 1.0)
 		var p := to_local(h["a"])
 		var q := to_local(h["b"])
-		var d := q - p
+		var full := p.distance_to(q)
+		var span := full - lk.edge_gap * 2.0  # 두 몸 가장자리 사이만 (몸통 위로 안 지나게, Codex 12-14)
+		if span <= 4.0:
+			continue
+		var dir := (q - p) / full
 		var th := lk.thick * (1.0 - e)
-		draw_set_transform((p + q) * 0.5, d.angle())
-		draw_texture_rect(lk.tex, Rect2(Vector2(-d.length() * 0.5, -th * 0.65), Vector2(d.length(), th * 1.3)), false,
-			Color(lk.shade, lk.shade.a * (1.0 - e * e)))
-		draw_texture_rect(lk.tex, Rect2(Vector2(-d.length() * 0.5, -th * 0.5), Vector2(d.length(), th)), false,
-			Color(lk.color, lk.color.a * (1.0 - e * e)))
+		var n := maxi(lk.dashes, 1)
+		var piece := span / n
+		draw_set_transform(p + dir * lk.edge_gap, dir.angle())
+		for k in n:  # 짧게 끊긴 붓 획 (낙뢰 본 효과와 따로 읽히게)
+			var x := piece * k
+			var seg := piece * lk.dash_share
+			draw_texture_rect(lk.tex, Rect2(Vector2(x, -th * 0.65), Vector2(seg, th * 1.3)), false, Color(lk.shade, lk.shade.a * (1.0 - e * e)))
+			draw_texture_rect(lk.tex, Rect2(Vector2(x, -th * 0.5), Vector2(seg, th)), false, Color(lk.color, lk.color.a * (1.0 - e * e)))
 	draw_set_transform(Vector2.ZERO)

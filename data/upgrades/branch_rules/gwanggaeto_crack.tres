@@ -10,8 +10,8 @@
 [sub_resource type="Resource" id="Look"]
 script = ExtResource("5_look")
 tex = ExtResource("3_tex")
-color = Color(0.1, 0.075, 0.06, 0.55)
-thick = 9.0
+color = Color(0.1, 0.075, 0.06, 0.75)
+thick = 13.0
 bends = 4
 bend_px = 7.0
 open_time = 0.12

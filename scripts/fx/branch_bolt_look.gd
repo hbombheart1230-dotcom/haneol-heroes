@@ -9,3 +9,8 @@ extends Resource
 @export var life: float = 0.2
 @export var erode_from: float = 0.6
 @export var z: int = 5
+## 두 끝에서 이만큼 비움 (적 몸 위를 지나지 않게).
+@export var edge_gap: float = 26.0
+## 끊긴 획 수와 한 획이 차지하는 비율.
+@export var dashes: int = 3
+@export var dash_share: float = 0.7
