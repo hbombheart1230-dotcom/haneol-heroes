@@ -5,13 +5,20 @@ extends RefCounted
 ## 판 밖(고르기 화면·멈춤·판 끝)은 FrameLog와 같이 빼고, 그 다음 프레임 길이에도 넣지 않는다.
 ## 게임 코드는 건드리지 않는다 (BenchLoop만 부른다).
 
+const BenchSplit := preload("res://tools/bench/bench_split.gd")
+
 var tree: SceneTree
+## 프레임 시간 나눠 재기 (bench.cfg split=1일 때만, BenchSplit — 감시 노드·우선순위를 바꿔 조금 무겁다).
+var split: RefCounted
 var _last := 0
+var _t0 := 0
 var _seg := {}  # 열쇠 "w%d b%d" → PackedFloat32Array 대신 Array (값 복사 피함): [frames, sum_ms, slow50, slow33, ms 목록]
 
 
-func _init(t: SceneTree) -> void:
+func _init(t: SceneTree, with_split: bool = false) -> void:
 	tree = t
+	if with_split:
+		split = BenchSplit.new(t)
 	tree.process_frame.connect(_on_frame)
 
 
@@ -21,8 +28,12 @@ func _on_frame() -> void:
 	var playing: bool = m != null and ("state" in m) and m.state != null and m.state.is_playing() \
 		and not bool(m.get("waiting_pick")) and not tree.paused and ("spawner" in m) and m.spawner != null
 	if not playing:
+		if split:
+			split.call("cut", false, 0.0, 0.0, 0, 0, 0, false)
 		_last = 0
 		return
+	if _t0 == 0:
+		_t0 = now
 	if _last > 0:
 		var ms := (now - _last) / 1000.0
 		var sp = m.spawner
@@ -33,11 +44,20 @@ func _on_frame() -> void:
 		s[2] += int(ms > 50.0)
 		s[3] += int(ms > 33.4)
 		(s[4] as Array).append(ms)
+		if split:
+			split.call("cut", true, (now - _t0) / 1e6, ms, sp.alive_count(), 0, 0, key.ends_with("b1"))
+	elif split:
+		split.call("cut", false, 0.0, 0.0, 0, 0, 0, false)
 	_last = now
 
 
-## 판 하나가 끝났을 때 (BenchLoop._run): 구간별 줄을 찍고 비운다.
-func flush(run: int, stage: String) -> void:
+## 판 하나가 끝났을 때 (BenchLoop._run): 구간별 줄을 찍고 비운다. base가 있으면 나눠 잰 것을 base_split.csv·_drawby.csv로.
+func flush(run: int, stage: String, base: String = "") -> void:
+	if split:
+		if base != "":
+			split.call("write", base, "stage=%s run=%d" % [stage, run])
+		split.call("reset")
+	_t0 = 0
 	var keys := _seg.keys()
 	keys.sort()
 	for k in keys:

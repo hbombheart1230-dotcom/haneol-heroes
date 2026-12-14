@@ -20,6 +20,7 @@ func test_file_then_args_override_and_junk_is_ignored() -> void:
 func test_tog_default_empty_and_read_from_file() -> void:
 	assert_str(BenchLoop.parse_cfg("")["tog"]).is_equal("")
 	assert_str(BenchLoop.parse_cfg("tog=oidang_fx/0;move_fx/1\n")["tog"]).is_equal("oidang_fx/0;move_fx/1")
+	assert_str(BenchLoop.parse_cfg("")["split"]).is_equal("0")
 
 
 ## 구간별 줄 (BenchSeg.line): 초·평균·p95·느린 수·분당 — bench_phone.py SEG 정규식이 읽는 모양.

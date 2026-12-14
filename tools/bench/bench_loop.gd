@@ -4,7 +4,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 측정용 앱(com.haneol.heroes.bench, tools/bench/bench_phone.py build)의 main_loop_type으로만 쓴다. 게임에는 들어가지 않는다.
 ## 설정: user://bench.cfg (줄마다 key=value) 또는 PC에서 `-- key=value`:
 ##   stages=hansan_1592,manchuria_395  difficulty=normal|hard|hell  runs=3 (전장 묶음을 몇 번)  limit=420 (판 최대 초)  miss=0.0
-##   tog=oidang_fx/0;move_fx/1 (시험 스위치 id/차례, 저장 안 함 — 비용 나눠 재기)
+##   tog=oidang_fx/0;move_fx/1 (시험 스위치 id/차례, 저장 안 함 — 비용 나눠 재기)  split=1 (프레임 시간 나눠 재기, BenchSplit)
 ## 판마다 FrameLog 파일을 user://bench/NN_<전장>_<난이도>.csv로 옮겨 적고, 끝나면 user://bench/done을 만든다.
 
 const CFG := "user://bench.cfg"
@@ -12,7 +12,7 @@ const BossEntryTrace := preload("res://tools/bench/boss_entry_trace.gd")
 const BenchSeg := preload("res://tools/bench/bench_seg.gd")
 const OUT := "user://bench"
 const DEFAULTS := {"stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo", "difficulty": "normal",
-	"runs": "1", "limit": "420", "miss": "0.0", "tog": ""}
+	"runs": "1", "limit": "420", "miss": "0.0", "tog": "", "split": "0"}
 
 var _cfg: Dictionary = {}
 var _trace: RefCounted  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
@@ -39,7 +39,7 @@ func _initialize() -> void:
 	K = 1  # 실제 속도 (프레임 시간이 뜻이 있게)
 	_limit = float(_cfg["limit"])
 	_trace = BossEntryTrace.new(self)  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
-	_seg = BenchSeg.new(self)
+	_seg = BenchSeg.new(self, _cfg["split"] == "1")
 	_run()
 
 
@@ -70,7 +70,7 @@ func _run() -> void:
 			var r: Dictionary = await _one(st, StageSim.hero_of(st), 11 + 12 * round_i, miss)
 			await _wait(2)  # 끝난 그 프레임(마무리·쓰러짐)까지 FrameLog가 적은 뒤 (process_frame은 노드 _process보다 먼저 온다)
 			var kept := _keep_log(n, started, r)
-			_seg.call("flush", n, stage)
+			_seg.call("flush", n, stage, OUT.path_join("%02d_%s_%s" % [n, stage, _cfg["difficulty"]]))
 			print("[bench] run %d %s → %s" % [n, kept, VsTally.line("game", stage, miss, 11 + 12 * round_i, r)])
 	var done := FileAccess.open(OUT.path_join("done"), FileAccess.WRITE)
 	done.store_string(str(n))
