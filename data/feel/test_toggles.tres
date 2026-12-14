@@ -1,27 +1,10 @@
 [gd_resource type="Resource" script_class="TestTogglesData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
-[ext_resource type="Resource" path="res://data/enemies/waki/mode_now.tres" id="2_now"]
-[ext_resource type="Resource" path="res://data/enemies/waki/mode_fast.tres" id="3_fast"]
-[ext_resource type="Resource" path="res://data/enemies/waki/mode_vfast.tres" id="4_vfast"]
 
 [resource]
 script = ExtResource("1_tt")
 items = Array[Dictionary]([{
-"default": 2,
-"id": &"waki_mode",
-"label": "와키자카",
-"prop": "pick",
-"res": "res://data/enemies/waki/waki_modes.tres",
-"values": [ExtResource("2_now"), ExtResource("3_fast"), ExtResource("4_vfast")]
-}, {
-"default": 2,
-"id": &"evade_invuln",
-"label": "회피 무적",
-"prop": "override",
-"res": "res://data/feel/evade_invuln.tres",
-"values": [1.0, 0.4, 0.0]
-}, {
 "default": 0,
 "id": &"forms_on",
 "label": "형 고르기",
@@ -38,13 +21,6 @@ items = Array[Dictionary]([{
 "res": "res://data/upgrades/forms_rules.tres",
 "values": [true, false]
 }, {
-"default": 1,
-"id": &"physics_catchup",
-"label": "밀린 물리 따라잡기",
-"prop": "max_steps",
-"res": "res://data/feel/physics_catchup.tres",
-"values": [8, 4, 3]
-}, {
 "default": 0,
 "id": &"dash_after_invuln",
 "label": "내닫기 끝 무적",
@@ -59,14 +35,6 @@ items = Array[Dictionary]([{
 "names": ["새로", "지금"],
 "prop": "on",
 "res": "res://data/ui/branch_show.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"move_fx",
-"label": "중장 기술 그림",
-"names": ["기술별", "모양별"],
-"prop": "by_move",
-"res": "res://data/vfx/moves/move_vfx.tres",
 "values": [true, false]
 }, {
 "default": 1,
