@@ -75,6 +75,7 @@ gold_ring = false
 
 [resource]
 script = ExtResource("1_set")
+phase = SubResource("V_burst")
 resource_name = "mukpo 영웅급"
 strike = Array[ExtResource("2_vfx")]([null, null, null, SubResource("V_claw"), null, null, null])
 impact = Array[ExtResource("2_vfx")]([SubResource("V_burst"), null, null, null, null, null, null])
