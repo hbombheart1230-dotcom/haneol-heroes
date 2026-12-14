@@ -9,6 +9,7 @@ extends SceneTree
 ## HH_FIN_AB=now-a-b-c = 4타 마무리·반격 손맛 방안을 같은 장면에서 차례로 (tools/probe/finisher_options.gd, <폴더>/<방안>; tap 칸은 넷째 탭 마무리처럼 칼 박힘까지).
 ## HH_REWARD=<패 id> = 그 영웅 갈래 변형 패(BranchDef.reward)나 큰 변형(형 포함)을 켜고 찍음 (예: reward_path, sign_storm). HH_GIF_THEN=dash = 0.35초 뒤 그 칸도 씀 (물길 → 파도격).
 ## HH_BRANCH_RULE=<규칙 id 끝> (tide·cut·crack·bolt …) = 그 갈래 고유 규칙(BranchDef.rule, 12-14 '다')을 켜고 찍음 (물살·칼자국). HH_GIF_ROWS=1 = SPREAD 자리지만 멈추지 않음 (미끄러지게).
+## HH_GIF_RECAST=<초> = 같은 칸을 그 초마다 다시 씀. HH_GIF_HP=<n> = 둘레 적 체력 (기본 99999).
 ## HH_GIF_EVADE=right|left|down = 기술을 바로 쓰지 않고 그쪽으로 내닫기만 (내닫기 뒤 자동 둘째 기술이 스스로 나가는지, 사임당 발묵 12-08).
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
@@ -186,7 +187,13 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 	var draws := 0.0
 	var peak := 0
 	var live_peak := 0
+	var recast := float(OS.get_environment("HH_GIF_RECAST")) if OS.get_environment("HH_GIF_RECAST") != "" else 0.0
+	var next_cast := recast
 	while t < seconds:
+		if recast > 0.0 and t >= next_cast:  # 같은 칸을 recast초마다 다시 (별 잇기처럼 여러 번 써야 보이는 규칙)
+			caster.reset_cooldown(slot)
+			caster.cast(slot, 1.0)
+			next_cast += recast
 		if then >= 0 and t >= 0.35:
 			caster.reset_cooldown(then)
 			caster.cast(then, 1.0)
@@ -266,8 +273,9 @@ func _ring(n: int) -> void:
 			e.set_physics_process(false)
 		if e:
 			e.speed_mult = 0.0
-			e.health.max = 99999
-			e.health.current = 99999
+			var hp := int(OS.get_environment("HH_GIF_HP")) if OS.get_environment("HH_GIF_HP") != "" else 99999
+			e.health.max = hp  # HH_GIF_HP = 적 체력 (쓰러뜨려야 보이는 규칙: 알 낳기·먹 웅덩이)
+			e.health.current = hp
 
 
 ## 걷다 모으기·떼기 (사용자 12-09 '이동하다가 딱 박히지 않는다'): 0.5초 오른쪽으로 걷고 누름, 1.4초 모은 뒤 뗌.
