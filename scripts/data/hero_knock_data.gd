@@ -9,7 +9,8 @@ extends Resource
 
 const PATH := "res://data/feel/hero_knock.tres"
 
-enum Knock { AUTO, NONE, FLY, LAUNCH }
+## EDGE: 화면 끝까지 밀침 (대장 그로기 끝 기 터뜨림, BossGroggyBurst) — 거리는 지금 카메라 화면 가장자리까지, 끝에서 벽 튕김.
+enum Knock { AUTO, NONE, FLY, LAUNCH, EDGE }
 
 @export_group("어떤 공격이")
 ## 규칙: 이 종류(EnemyAttackData.Kind 번호)의 우두머리 큰 한 방은 날아감 / 뜸. 둘 다 아니면 없음 (큰 한 방 밀림 그대로).
@@ -46,6 +47,31 @@ enum Knock { AUTO, NONE, FLY, LAUNCH }
 @export var launch_time: float = 0.6
 @export var launch_height: float = 120.0
 @export var land_shake: float = 0.35
+
+@export_group("화면 끝 밀침 (EDGE)")
+## 지금 화면(흔들림 뺀 카메라 영역) 가장자리에서 이만큼(px) 안쪽 + 영웅 몸 반지름까지 민다. 위·아래는 HUD 몫(CombatFeelData)을 더 뺀다.
+@export var edge_margin: float = 28.0
+## 밀리는 거리 하한·상한(px) — 화면 끝이 너무 가깝거나(이미 끝) 카메라가 없을 때.
+@export var edge_min_px: float = 140.0
+@export var edge_max_px: float = 900.0
+## 끝까지 가는 시간(초, 처음 빠르고 끝에서 덜 느려짐 — 벽에 '꽝').
+@export var edge_time: float = 0.34
+@export var edge_lift: float = 26.0
+## 화면 끝 벽: 박힘 멈춤(실제 시간 초), 흔들림, 화면을 벽 쪽으로 차는 px, 되튐 거리·시간.
+@export var edge_wall_stop: float = 0.1
+@export var edge_shake: float = 0.7
+@export var edge_kick_px: float = 18.0
+@export var edge_bounce_px: float = 48.0
+@export var edge_bounce_time: float = 0.18
+## 튕긴 뒤 비틀거림(초, 무적·움직임 없음) — 짧게 (꼼짝 못 하게 묶기 금지). 낙법(내닫기)으로 바로 일어남은 그대로.
+@export var edge_stagger: float = 0.3
+## 비틀거림 기울기(도) — 눕지 않고 휘청.
+@export var edge_tilt_deg: float = 24.0
+## 밀리는 동안 카메라 따라가기 빠르기 (느리게 = 화면이 멈춰 있어 끝에 부딪히는 것이 보임). 0이면 평소 규칙.
+@export var edge_follow_speed: float = 0.8
+## 벽 박힘 소리 (차례대로 다 냄), 먹 터짐 크기 배율.
+@export var edge_sfx: Array[StringName] = [&"thud", &"gugak_buk"]
+@export var edge_splat_mult: float = 1.7
 
 @export_group("날아가는 길의 적")
 ## 영웅 몸 둘레 이 거리(px) 안(적 몸 크기 더함)에 닿은 적을 한 번씩 친다: 영웅 평타 피해 × path_damage_mult, 옆으로 path_knock 밀침.

@@ -372,4 +372,12 @@ items = Array[Dictionary]([{
 "values": [Color(0.5, 0.5, 0.95, 1), Color(1, 0.8, 0.2, 1)]
 }],
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"groggy_burst",
+"label": "그로기 밀쳐내기",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/combat/groggy_burst.tres",
+"values": [true, false]
 }])
