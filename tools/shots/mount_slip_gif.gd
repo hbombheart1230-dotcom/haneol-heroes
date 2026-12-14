@@ -5,8 +5,9 @@ extends SceneTree
 ## 출력: f_000.png…, times.txt (tools/shots/frames_to_gif.py).
 
 const SLOW := 0.25
-## 영웅 둘레만 원래 해상도로 (발과 바닥 무늬가 보이게).
-const CROP := Rect2i(40, 300, 640, 680)
+## 화면 가운데 띠만 원래 해상도로 (발과 바닥 무늬가 보이게, gif 폭 360 그대로). 사진기는 고정, 영웅은 띠 오른쪽 밖.
+const CROP := Rect2i(180, 500, 360, 280)
+const HERO_AT := Vector2(330, 0)
 
 
 func _initialize() -> void:
@@ -42,10 +43,15 @@ func _run() -> void:
 	for e in spawner.get_children():
 		if e is Enemy:
 			e.queue_free()
+	var cam := player.get_node("Camera2D") as Camera2D
+	var p0 := player.global_position
+	cam.top_level = true  # 사진기를 제자리에 두고 영웅만 옆으로 (기마가 띠를 가로질러 달려오게)
+	cam.global_position = p0
+	player.global_position = p0 + HERO_AT
 	for i in range(3, args.size()):
 		var d := load("res://data/enemies/%s.tres" % args[i]) as EnemyData
 		var row := i - 3
-		spawner.spawn_at(d, player.global_position + Vector2(-260.0 + 520.0 * (row % 2), -220.0 + 220.0 * row))
+		spawner.spawn_at(d, p0 + Vector2(-700.0 - 60.0 * row, -80.0 + 80.0 * row))
 	Engine.time_scale = SLOW  # 느린 그리기에서도 칸을 촘촘히 (시각은 게임 시각으로 적는다)
 	var t := 0.0
 	var n := 0
