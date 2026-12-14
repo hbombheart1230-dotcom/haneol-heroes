@@ -7,13 +7,16 @@ extends SceneTree
 
 const GRAPE := Color(0.45, 0.28, 0.52)  # 대장 고유색표 묵포공 '먹 포도빛' #734785
 const NAMES := {"now": "지금", "ga": "가 먹 단색", "na": "나 먹 + 포도빛", "da": "다 반만 빼기"}
+const TONE_DEFAULTS := {"tone_on": false, "tone_sat": 1.0, "tone_cloth": Color(0.2, 0.2, 0.2), "tone_cloth_mix": 0.0,
+	"tone_warm": Color(0.2, 0.2, 0.2), "tone_warm_mix": 0.0, "tone_shadow_color": Color(0.07, 0.07, 0.09), "tone_shadow": 0.0,
+	"tone_lift": 0.0}
 const CROP := Vector2i(420, 600)
 const LOOKS := {
 	"now": {},
 	"ga": {"tone_on": true, "tone_sat": 0.06, "tone_shadow": 0.35, "tone_cloth_mix": 1.0, "tone_cloth": Color(0.16, 0.15, 0.17),
 		"inner_line": 0.35, "tone_lift": 0.03},
-	"na": {"tone_on": true, "tone_sat": 0.12, "tone_shadow": 0.35, "tone_shadow_color": Color(0.17, 0.09, 0.21),
-		"tone_cloth_mix": 1.0, "tone_cloth": GRAPE, "tone_warm_mix": 0.3, "tone_warm": GRAPE, "inner_line": 0.3},
+	"na": {"tone_on": true, "tone_sat": 0.12, "tone_shadow": 0.45, "tone_shadow_color": Color(0.17, 0.09, 0.21),
+		"tone_cloth_mix": 1.0, "tone_cloth": GRAPE, "tone_warm_mix": 0.18, "tone_warm": GRAPE, "inner_line": 0.3},
 	"da": {"tone_on": true, "tone_sat": 0.4, "tone_shadow": 0.55, "tone_cloth_mix": 1.0, "tone_cloth": Color(0.24, 0.2, 0.26),
 		"ink_outline_px": 3.0, "ink_outline_alpha": 0.9, "line_px": 2.4},
 }
@@ -53,6 +56,7 @@ func _run() -> void:
 	await create_timer(4.0).timeout  # 혼 불 등장(흐릿)이 끝난 뒤
 	boss.process_mode = Node.PROCESS_MODE_DISABLED
 	var mat := boss.sprite.material as ShaderMaterial
+	(main.get_node("HUD") as CanvasLayer).visible = false  # 색 비교만: 위 체력 띠가 몸을 가리지 않게
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", 40)
 	label.add_theme_color_override("font_color", Color(0.08, 0.07, 0.08))
@@ -66,9 +70,10 @@ func _run() -> void:
 	var rect := Rect2i(Vector2i(at) - CROP / 2, CROP).intersection(Rect2i(Vector2i.ZERO, root.get_texture().get_size()))
 	label.position = Vector2(rect.position) + Vector2(14, 8)
 	var crops: Array[Image] = []
-	var base := {}
-	for k: String in ["tone_on", "tone_sat", "tone_shadow", "tone_shadow_color", "tone_cloth_mix", "tone_cloth", "tone_warm_mix",
-			"tone_warm", "tone_lift", "inner_line", "ink_outline_px", "ink_outline_alpha", "line_px"]:
+	var base := {}  # 셰이더 기본값 (넣지 않은 칸은 get_shader_parameter가 null이라 셰이더 기본을 직접 적는다)
+	for k: String in TONE_DEFAULTS:
+		base[k] = TONE_DEFAULTS[k]
+	for k: String in ["inner_line", "ink_outline_px", "ink_outline_alpha", "line_px"]:
 		base[k] = mat.get_shader_parameter(k)
 	for key: String in LOOKS:
 		if only != "" and key != only:
