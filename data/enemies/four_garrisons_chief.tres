@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="trap_mark"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_trap.tres" id="hv_trap"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/limanju_spin.tres" id="hv_spin"]
 
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_fx.tres" id="fx_limanju"]
 
@@ -116,6 +117,7 @@ move_name = "사냥 덫"
 
 [sub_resource type="Resource" id="F_leap_spin"]
 script = ExtResource("2_attack")
+strike_vfx = ExtResource("hv_spin")
 kind = 2
 anim = &"attack"
 live_anim = &"l_spin"
