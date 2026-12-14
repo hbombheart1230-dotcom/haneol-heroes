@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 const GATE := "res://data/vfx/skill/yi_layers/gate.tres"
 const YI := "res://data/heroes/yi_sun_sin.tres"
-## 순신 기술 넷 + 형 그림의 큰 그림들 (겹이 걸려 있어야 함).
+## 순신 기술 넷 + 형 그림의 큰 그림들.
 const YI_VFX := ["haeryong", "haeryong_fan_burst", "pado", "haeil", "counter", "pado_burst", "pado_pillar", "haeil_break", "storm_spray"]
 const TOGGLES := "res://data/feel/test_toggles.tres"
 
@@ -42,25 +42,39 @@ func test_plan_off_is_empty() -> void:
 	assert_int(s.plan(100.0).size()).is_equal(0)
 
 
-func test_yi_skills_carry_layers_4_to_5_with_gate() -> void:
+## 단계적 겹 (사용자 12-14 '추천'): 1·2·4번은 겹 없이 본 그림 한 장 (S3), 반격만 겹 (S1, 본 그림 60% 뒤).
+## 모두 시간표 상한: 빛 ≤0.15, 그림 ≤0.6초, 띠 ≤0.5초, 바닥 ≤1.0초·알파 ≤0.35·그림 1.1배 안, 조각 없음, 입자 ≤4.
+func test_yi_skills_one_sheet_and_timed() -> void:
 	var gate := load(GATE) as VfxStackGate
 	for n in YI_VFX:
 		var v := load("res://data/vfx/skill/yi_sun_sin_%s.tres" % n) as SkillVfxData
-		assert_object(v.stack).override_failure_message(n).is_not_null()
-		assert_object(v.stack.gate).is_same(gate)
-		assert_int(v.stack.layers.size()).is_between(2, 5)  # 큰 그림(그림·조각·입자·바닥)과 합쳐 4~6겹
-		var last := -1.0
-		for i in v.stack.layers.size():
-			assert_float(v.stack.delays[i]).is_greater_equal(last)  # 차례로 늦게
-			last = v.stack.delays[i]
-		assert_float(last).is_less_equal(0.3)  # 한 순간으로 읽히게
+		assert_float(v.glow).override_failure_message(n).is_less_equal(0.15)
+		assert_int(v.piece_count).override_failure_message(n).is_equal(0)
+		assert_int(v.count).override_failure_message(n).is_less_equal(4)
+		assert_int(v.decal_layers).override_failure_message(n).is_equal(1)
+		if v.has_decal():
+			assert_float(v.decal_time).override_failure_message(n).is_less_equal(0.6)
+		if v.strip:
+			assert_float(v.strip_time).override_failure_message(n).is_less_equal(0.5)
+		if v.ground_time > 0.0:
+			assert_float(v.ground_time).override_failure_message(n).is_less_equal(1.0)
+			assert_float(v.ground_color.a).override_failure_message(n).is_less_equal(0.35)
+			if v.has_decal():
+				assert_float(v.ground_size).override_failure_message(n).is_less_equal(v.decal_size * 1.1 + 0.01)
+		if n == "counter":
+			assert_object(v.stack).is_not_null()
+			assert_object(v.stack.gate).is_same(gate)
+			for d in v.stack.delays:
+				assert_float(d).is_greater_equal(v.decal_time * 0.6 - 0.001)  # 다음 겹은 본 그림 60% 지점부터
+		else:
+			assert_object(v.stack).override_failure_message(n).is_null()
 
 
-func test_yi_whirl_form_has_layers() -> void:
+func test_yi_whirl_form_is_one_sheet() -> void:
 	var tap: Resource = (load(YI) as HeroData).kit.get("tap")
 	var w := tap.get("whirl_vfx") as SkillVfxData
 	assert_object(w).is_not_null()
-	assert_object(w.stack).is_not_null()
+	assert_object(w.stack).is_null()
 
 
 func test_gate_off_is_now_on_is_layers() -> void:
@@ -73,7 +87,7 @@ func test_gate_off_is_now_on_is_layers() -> void:
 
 
 func test_yi_layers_have_no_red_or_gold() -> void:
-	for n in ["bits", "smoke", "ground"]:
+	for n in ["bits"]:
 		var v := load("res://data/vfx/skill/yi_layers/%s.tres" % n) as SkillVfxData
 		var used: Array[Color] = []
 		if v.count > 0:

@@ -83,3 +83,24 @@ func test_flag_burst_hollow_centre() -> void:
 	img.resize(64, 64)
 	assert_float(img.get_pixel(32, 32).a).is_less(0.05)
 	assert_float(img.get_pixel(32, 12).a + img.get_pixel(12, 32).a).is_greater(0.3)
+
+
+## 단계 (사용자 12-14 '추천' W): 바닥 자국은 그림과 같이 뜨지 않고 그림 60% 지점에, 빛 ≤0.25, 그림 ≤0.7초·한 겹.
+func test_ground_mark_follows_at_sixty_percent() -> void:
+	var fx := load(SET) as EnemyFxSet
+	var staged := 0
+	for v: SkillVfxData in fx.strike + fx.impact:
+		if v == null:
+			continue
+		assert_float(v.glow).is_less_equal(0.25)
+		assert_int(v.decal_layers).is_equal(1)
+		assert_float(v.decal_time).is_less_equal(0.7)
+		if v.has_decal():
+			assert_float(v.ground_time).is_equal(0.0)  # 그림과 같이 뜨는 바닥 자국 없음
+		if v.stack:
+			staged += 1
+			for d in v.stack.delays:
+				assert_float(d).is_greater_equal(v.decal_time * 0.6 - 0.001)
+			for g in v.stack.layers:
+				assert_float(g.ground_color.a).is_less_equal(0.35)
+	assert_int(staged).is_greater(0)
