@@ -5,6 +5,8 @@ extends SceneTree
 ## 출력: f_000.png…, times.txt (tools/shots/frames_to_gif.py).
 
 const SLOW := 0.25
+## 영웅 둘레만 원래 해상도로 (발과 바닥 무늬가 보이게).
+const CROP := Rect2i(40, 300, 640, 680)
 
 
 func _initialize() -> void:
@@ -43,7 +45,7 @@ func _run() -> void:
 	for i in range(3, args.size()):
 		var d := load("res://data/enemies/%s.tres" % args[i]) as EnemyData
 		var row := i - 3
-		spawner.spawn_at(d, player.global_position + Vector2(-300.0 + 600.0 * (row % 2), -360.0 + 300.0 * row))
+		spawner.spawn_at(d, player.global_position + Vector2(-260.0 + 520.0 * (row % 2), -220.0 + 220.0 * row))
 	Engine.time_scale = SLOW  # 느린 그리기에서도 칸을 촘촘히 (시각은 게임 시각으로 적는다)
 	var t := 0.0
 	var n := 0
@@ -56,8 +58,7 @@ func _run() -> void:
 			continue
 		next = t + 1.0 / 15.0
 		await RenderingServer.frame_post_draw
-		var img := root.get_texture().get_image()
-		img.resize(img.get_width() / 2, img.get_height() / 2)
+		var img := root.get_texture().get_image().get_region(CROP)
 		img.save_png("%s/f_%03d.png" % [out, n])
 		lines.append("%d" % int(t * 1000.0))
 		n += 1
