@@ -177,8 +177,12 @@ func test_print_before_after_table() -> void:
 	assert_bool(true).is_true()
 
 
-func test_print_live3d_table() -> void:
-	# 실시간 3D 중장·대장 (data/live3d): run_px_per_sec가 있으면 재생 = 빠르기 ÷ (그 값 × 그림 배율)을 0.4~1.6으로 → 그 안이면 1,
+## run_px_per_sec가 이동과 크게 안 맞아 보정을 다시 재야 하는 3D 적 (12-14: 다람쥐 280px/s 걷기에 43.7 → 6.9배 재생이 필요).
+const CALIBRATION_DOUBT := ["mukpodo_squirrel"]
+
+
+func test_live3d_slip_in_band() -> void:
+	# 실시간 3D 중장·대장 (data/live3d): run_px_per_sec가 있으면 재생 = 빠르기 ÷ (그 값 × 그림 배율)을 RUN_RATE_MIN~MAX로 → 그 안이면 1,
 	# 밖이면 비율 = 날 값 ÷ 자른 값. 없으면 구운 시트 배율(상한 2.6)을 쓴다 ('시트').
 	for f in DirAccess.get_files_at("res://data/live3d"):
 		if not f.ends_with(".tres") or not ResourceLoader.exists("res://data/enemies/" + f):
@@ -192,5 +196,7 @@ func test_print_live3d_table() -> void:
 				print("[mount-slip-3d] %s\t%s\t%.0f\t시트" % [d.id, s[0], s[1]])
 				continue
 			var raw: float = s[1] / (l.run_px_per_sec * CommanderSize.look(d))
-			print("[mount-slip-3d] %s\t%s\t%.0f\t%.2f" % [d.id, s[0], s[1], raw / clampf(raw, 0.4, 1.6)])
-	assert_bool(true).is_true()
+			var slip: float = raw / clampf(raw, EnemySprite3D.RUN_RATE_MIN, EnemySprite3D.RUN_RATE_MAX)
+			print("[mount-slip-3d] %s\t%s\t%.0f\t%.2f" % [d.id, s[0], s[1], slip])
+			if s[1] > EnemyMotionData.get_default().idle_below and not CALIBRATION_DOUBT.has(String(d.id)):
+				assert_float(slip).override_failure_message("3D %s %s: 비율 %.2f" % [d.id, s[0], slip]).is_between(LO, HI)
