@@ -36,6 +36,10 @@ clips = Array[Dictionary]([{
 "loop": false,
 "start": 1.0
 }, {
+"file": "res://assets/live3d/gu_khitan_shaman/anims/walkfightforward.res",
+"key": "walk",
+"loop": true
+}, {
 "end": 1.1,
 "file": "res://assets/live3d/gu_khitan_shaman/anims/righthandswordslash.res",
 "key": "l1_attack",

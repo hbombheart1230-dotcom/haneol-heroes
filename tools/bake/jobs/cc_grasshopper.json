@@ -78,6 +78,12 @@
   "live3d_max_tex": 2048,
   "live_clips": [
     {
+      "key": "walk",
+      "src": "Walk_Fight_Forward",
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "loop": true
+    },
+    {
       "key": "l1_attack",
       "src": "Archery Shot",
       "loop": false,
@@ -92,5 +98,7 @@
       ],
       "strike_i": 4
     }
-  ]
+  ],
+  "live3d_run_px": 465.9,
+  "live3d_walk_px": 80.1
 }

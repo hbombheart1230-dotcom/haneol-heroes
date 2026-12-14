@@ -40,6 +40,10 @@ clips = Array[Dictionary]([{
 "loop": false,
 "start": 0.5
 }, {
+"file": "res://assets/live3d/cc_grasshopper/anims/walkfightforward.res",
+"key": "walk",
+"loop": true
+}, {
 "end": 1.63,
 "file": "res://assets/live3d/cc_grasshopper/anims/archeryshot.res",
 "key": "l1_attack",
@@ -57,4 +61,6 @@ ink = {
 "line_px": 1.6,
 "wash_amount": 0.3
 }
+run_px_per_sec = 465.9
+walk_px_per_sec = 80.1
 upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

@@ -34,6 +34,10 @@ clips = Array[Dictionary]([{
 "start": 0.0,
 "times": [0.0, 1.0, 1.7, 2.4, 2.4, 1.7, 1.0, 0.0]
 }, {
+"file": "res://assets/live3d/ny_drum_signal/anims/walkfightforward.res",
+"key": "walk",
+"loop": true
+}, {
 "end": 1.77,
 "file": "res://assets/live3d/ny_drum_signal/anims/heavyhammerswing.res",
 "key": "l1_attack",

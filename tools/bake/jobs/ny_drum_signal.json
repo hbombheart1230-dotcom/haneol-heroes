@@ -94,6 +94,12 @@
   "live3d_render_scale": 2.0,
   "live_clips": [
     {
+      "key": "walk",
+      "src": "Walk_Fight_Forward",
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "loop": true
+    },
+    {
       "key": "l1_attack",
       "src": "Heavy_Hammer_Swing",
       "loop": false,
