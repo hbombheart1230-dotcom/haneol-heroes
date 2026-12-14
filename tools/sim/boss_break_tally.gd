@@ -46,6 +46,8 @@ static func tick(e: Enemy, r: Dictionary, dt: float, p: Player = null) -> void:
 	if e.has_meta(BossSkillBreak.STATS):
 		r["_sb"] = e.get_meta(BossSkillBreak.STATS)
 	_moves(e, r)
+	if r.has("_ck"):  # 셈 깎은 몫 [boss-check] (메인 12-14)
+		(r["_ck"] as BossCheckTally).tick(e, dt, p)
 
 
 ## 고른 수 (대장 4기술 12-13): 바탕 묶음에서 고른 수가 실제로 칠 때마다 (예고가 끊겨 READY로 돌아간 것은 빼고) — 간판(move_rank SIGNATURE) 수, 같은 수 연속, 고른 수 합.
