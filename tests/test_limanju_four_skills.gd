@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 이만주 기술 4개 (메인 12-13 결정 7, B틀): ① 칼 베기 · ② 먼 돌진 · 간판 사냥 도약 · 필살 사냥개 풀기 + 무력화 막대 (제 틀).
+## 이만주 기술 4개 (메인 12-13 결정 7, B틀): ① 칼 베기 · ② 사냥 덫 (12-14 먼 돌진 대신) · 간판 사냥 도약 · 필살 사냥개 풀기 + 무력화 막대 (제 틀).
 ## 고유 = 거리 두고 사냥개로 몰기: 사냥개는 2·3단계 부르기로 계속 (옛 사냥개 부르기 수를 뺀 자리).
 ## 틀은 와키자카 값에서 '틀 복사 함정' 넷을 뺀 것 (군기·큰 수 피해·부르기·보통 이어치기·필살 줄).
 
@@ -21,25 +21,33 @@ func _named(d: EnemyData) -> Dictionary:
 func test_four_named_skills_in_every_phase() -> void:
 	var d := _d()
 	var n := _named(d)
-	assert_array(n.keys()).contains_exactly_in_any_order(["칼 베기", "먼 돌진", "사냥 도약"])
+	assert_array(n.keys()).contains_exactly_in_any_order(["칼 베기", "사냥 덫", "사냥 도약"])
 	for ph: BossPhaseData in d.phases + [d.boss_feel.extra_phase]:
 		var names: Array = ph.patterns.map(func(a: EnemyAttackData) -> String: return a.move_name)
-		assert_array(names).contains_exactly_in_any_order(["칼 베기", "먼 돌진", "사냥 도약"])
+		assert_array(names).contains_exactly_in_any_order(["칼 베기", "사냥 덫", "사냥 도약"])
 	assert_str(d.boss_feel.big_beat.label).is_equal("사냥개 풀기")
 	assert_int(int((n["사냥 도약"] as EnemyAttackData).move_rank)).is_equal(int(EnemyAttackData.MoveRank.SIGNATURE))
 
 
-## 꼴 = 피하는 법: 부채꼴(뒤로) · 직선(옆으로, 멀 때만) · 원(뛰어 덮침, 밖으로) — 고리는 필살 몫.
+## 꼴 = 피하는 법: 부채꼴(뒤로) · 덫 셋(가운데 먼저, 둘레는 늦게 — 빈 곳을 골라 빠짐) · 원(뛰어 덮침, 밖으로) — 고리는 필살 몫.
 func test_shapes_and_rules() -> void:
 	var n := _named(_d())
 	var cut: EnemyAttackData = n["칼 베기"]
-	var far: EnemyAttackData = n["먼 돌진"]
+	var trap: EnemyAttackData = n["사냥 덫"]
 	var leap: EnemyAttackData = n["사냥 도약"]
 	assert_int(int(cut.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
 	assert_bool(cut.counter_cue).is_true()
 	assert_bool(cut.momentum_big).is_true()  # 그로기 경로
-	assert_int(int(far.kind)).is_equal(int(EnemyAttackData.Kind.CHARGE))
-	assert_float(far.min_range).is_greater(0.0)  # 거리 두는 사냥꾼: 붙으면 ①·③
+	assert_int(int(trap.kind)).is_equal(int(EnemyAttackData.Kind.SLAM))  # 12-14 '앞으로 달리기 많아': 몸은 제자리, 영웅 둘레에 덫
+	assert_bool(trap.leap).is_false()
+	assert_object(trap.marks).is_not_null()
+	assert_int(trap.marks.count).is_greater_equal(2)  # 가운데 + 둘레 둘 (3단계 셋)
+	assert_float(trap.marks.strike_delay).is_greater(0.0)  # 둘레 덫이 늦게 닫힘
+	assert_float(trap.windup).is_greater_equal(1.0)
+	var d := _d()
+	for ph: BossPhaseData in d.phases + [d.boss_feel.extra_phase]:
+		for a: EnemyAttackData in ph.patterns:
+			assert_int(int(a.kind)).is_not_equal(int(EnemyAttackData.Kind.CHARGE))  # 보통 기술에 돌진 없음 (버릇 읽기 먼 돌진은 어려움+)
 	assert_bool(leap.leap).is_true()
 	assert_float(leap.radius).is_greater(0.0)
 	assert_float(leap.windup).is_greater_equal(0.8)
