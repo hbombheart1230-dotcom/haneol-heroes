@@ -47,3 +47,14 @@ func test_other_enemy_untouched() -> void:
 	var o := load("res://data/enemies/mk_beast.tres") as EnemyData
 	assert_object(o.tone).is_null()
 	assert_bool(EnemyLook.material_for(o).get_shader_parameter("tone_on") == true).is_false()
+
+
+## 묵포공 걷기 (12-14): 3D 'run'은 옮겨 손질한 Lean_Forward_Sprint와 그 보폭 185.5px/s.
+## 굽기 작업(tools/bake/jobs)의 run은 시트 굽기용(Walk_Fight_Forward) 그대로라, 다시 포장(pack_model sync)하면
+## 이 동작·고개 들기가 사라진다 — 그때 이 시험이 막는다.
+func test_squirrel_run_clip_pinned() -> void:
+	var l := load("res://data/live3d/mukpodo_squirrel.tres") as Live3DHeroData
+	assert_str(String(l.clip("run").get("file", ""))).is_equal("res://assets/live3d/mukpodo_squirrel/anims/leanforwardsprint.res")
+	assert_float(l.run_px_per_sec).is_equal_approx(185.5, 0.01)
+	var move := (load(SQUIRREL) as EnemyData).move_speed
+	assert_float(move / l.run_px_per_sec).is_less(1.6)  # 재생 상한(EnemySprite3D.run_rate) 안: 발이 미끄러지지 않게

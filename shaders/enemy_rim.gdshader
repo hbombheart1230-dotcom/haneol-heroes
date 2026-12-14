@@ -32,10 +32,10 @@ uniform float halo_alpha = 0.0;
 // 0이면 없음 (일반 적). 망령 빛 테두리는 이 먹 테두리 바깥으로 밀린다.
 // 몸 채도 배율 (BossInk 대비색: 우두머리·중간 우두머리만 1보다 크다).
 uniform float body_sat = 1.0;
-#include "res://shaders/enemy_tone.gdshaderinc"
 uniform float ink_outline_px = 0.0;
 uniform float ink_outline_alpha = 0.0;
 uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
+#include "res://shaders/enemy_tone.gdshaderinc"
 // 피격 번쩍임 (적마다 다름 → 적마다 재질 복제에 EnemySprite가 매 프레임 넣는다). 0이면 원래 색, 1이면 번쩍임 색.
 // 적마다 다른 값은 인스턴스별 shader 변수로 넘기지 않는다: S20(Adreno 650, GLES 3.2)에서 일부 적이 flash_color를
 // 엉뚱하게(순파랑) 읽었다. 재질을 적마다 복제하면 그리기 묶음이 깨진다 (22명에서 호출 +30). 그래서 modulate 알파에 실어 vertex가 푼다.
