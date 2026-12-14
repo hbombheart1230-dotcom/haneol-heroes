@@ -140,3 +140,35 @@ func test_draw_pool_by_mode() -> void:
 		assert_int(int(s.kind)).is_not_equal(int(EnemyAttackData.Kind.SHOOT))
 	assert_int(BossDraw.draws_on(pool, 3, 0)).is_equal(0)
 	assert_int(BossDraw.draws_on(pool, 3, 2)).is_equal(2)
+
+
+## 12-14 돌진 끝에 남는 것: 1번·2연 돌진은 지나간 줄에 불판자 자국 (1~1.5초, 느림 없음, 밟으면 작은 피해).
+func test_charges_leave_a_short_burning_trail() -> void:
+	var d := _d()
+	var seen := 0
+	for l: Array in [d.patterns, d.phases[0].patterns]:
+		for head: EnemyAttackData in l:
+			var a := head
+			while a and a.kind == EnemyAttackData.Kind.CHARGE:
+				seen += 1
+				assert_object(a.patch).is_not_null()
+				assert_int(a.patch_trail).is_greater_equal(3)
+				assert_float(a.patch.slow_mult).is_equal(1.0)  # 막기 벽·느림 아님
+				assert_float(a.patch.duration).is_between(1.0, 1.5)
+				assert_float(a.patch.hurt_frac).is_between(0.01, 0.05)
+				assert_int(a.patch.cap).is_greater_equal(a.patch_trail * 2)  # 2연 돌진 자국이 앞 자국을 지우지 않게
+				a = a.follow_up
+	assert_int(seen).is_greater_equal(3)
+
+
+func test_trail_spots_split_the_charge_line() -> void:
+	var d := EnemyAttackData.new()
+	d.length = 400.0
+	d.patch_trail = 4
+	var a := EnemyAttack.new(d)
+	a.aim_origin = Vector2(100, 0)
+	a.aim_dir = Vector2.RIGHT
+	var spots := EnemyActions.patch_spots(a, d, Vector2(-1, -1))
+	assert_array(spots).is_equal([Vector2(150, 0), Vector2(250, 0), Vector2(350, 0), Vector2(450, 0)])
+	d.patch_trail = 0
+	assert_array(EnemyActions.patch_spots(a, d, Vector2(7, 7))).is_equal([Vector2(7, 7)])

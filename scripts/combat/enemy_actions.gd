@@ -34,7 +34,8 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	if BossMark.marks_for(e):  # 함께 터질 표시 (화약 단지·불배·화살 비·빠질 길 막기): 이 공격이 칠 때 같이
 		BossMark.fire(e)
 	if d.patch and e.get_parent():
-		GroundPatch.lay(e.get_parent(), d.patch, BossBinds.patch_point(e, d), MetaRef.valid(e.target) as Player, e)  # 초충도 늪은 입 앞
+		for at: Vector2 in patch_spots(e.attack, d, BossBinds.patch_point(e, d)):  # 초충도 늪은 입 앞, 시마즈 돌진은 지나간 줄
+			GroundPatch.lay(e.get_parent(), d.patch, at, MetaRef.valid(e.target) as Player, e)
 	if r == EnemyAttack.Result.HIT and MetaRef.valid(e.target) is Player:
 		control(e, d, MetaRef.valid(e.target) as Player)
 	BossPilsalDodge.on_strike(e, r)  # 필살: 잡기 → 붙잡아 던지기 (제어 뒤에 덮어씀), 마지막 칼 → 피하기 판정
@@ -208,3 +209,14 @@ static func play_sfx(d: EnemyAttackData, windup: bool, volley: bool = false) -> 
 	var k := sfx_for(d, windup)
 	if k != &"" and Feedback.instance:
 		Feedback.instance.play(k, VolleyFeelData.default().sfx_gap if volley else 0.06)  # 일제 사격은 한 묶음 소리
+
+
+## 장판 자리 (순수): patch_trail > 0이면 예고 줄(aim_origin → aim_dir × length)을 그 수로 나눈 가운데마다, 아니면 한 자리 그대로.
+static func patch_spots(a: EnemyAttack, d: EnemyAttackData, one: Vector2) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if d.patch_trail <= 0 or a.aim_dir.length_squared() < 0.01:
+		out.append(one)
+		return out
+	for i in d.patch_trail:
+		out.append(a.aim_origin + a.aim_dir * d.length * (float(i) + 0.5) / float(d.patch_trail))
+	return out
