@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_fx.tres" id="fx_kurushima"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon.tres" id="fx_k_cannon"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_hero_cannon.tres" id="fx_k_hero_cannon"]
+[ext_resource type="Resource" path="res://data/vfx/stage/sea_splash.tres" id="t_splash"]
 
 [sub_resource type="Resource" id="K_cone_read_follow"]
 script = ExtResource("2_attack")
@@ -115,10 +116,36 @@ pull_distance = 260.0
 pull_time = 0.3
 resource_name = "hook"
 
+[sub_resource type="Resource" id="Tide_normal"]
+script = ExtResource("9_mark")
+shape = 1
+place = 1
+count = 1
+band_length = 1500.0
+band_width = 110.0
+vfx = ExtResource("t_splash")
+
+[sub_resource type="Resource" id="K_tide_normal"]
+script = ExtResource("2_attack")
+kind = 0
+move_name = "물살 띠"
+anim = &"shout"
+live_anim = &"l_ground"
+trigger_range = 820.0
+windup = 1.1
+radius = 0.0
+damage = 20
+frame_hp_frac = 0.12
+cooldown = 3.0
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("Tide_normal")
+resource_name = "tide"
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.5
-patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_cannon"), SubResource("K_hook")])
+patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_cannon"), SubResource("K_hook"), SubResource("K_tide_normal")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_ashigaru"), ExtResource("5_ashigaru")])
 invuln_time = 1.8
 seal_label = "에워싸라!"
@@ -253,7 +280,7 @@ reach_px = 26.0
 color = Color(0.75, 0.25, 0.2, 1)
 knockback_scale = 0.0
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_cannon"), SubResource("K_hook")])
+patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_cannon"), SubResource("K_hook"), SubResource("K_tide_normal")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2")])
 is_boss = true
 boss_hp_by_hero = {
