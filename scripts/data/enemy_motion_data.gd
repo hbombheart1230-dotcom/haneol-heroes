@@ -21,6 +21,13 @@ static var _cache: EnemyMotionData
 ## 이보다 느리면(px/s) 걷기 대신 서기 (아주 느린 밀림에 다리만 바쁘게 도는 것).
 @export var idle_below: float = 14.0
 @export var rate_max: float = 4.0  # 구운 걷기는 5~8fps라 4배도 20~30fps (12-13 보폭 맞춤)
+@export_group("기마·질주 (MountStride, 12-14)")
+## 이 적들은 디딘 발 방식 보폭으로 재생을 딱 맞춘다 (띠·흩기 없이, 돌진·예고 달림은 실제 간 거리로).
+@export var mount_ids: PackedStringArray = PackedStringArray(["fg_rider", "yodong_rider", "gu_yan_rider", "yodong_ring_rider", "manchuria_ring_rider"])
+## 가장 느린 재생 (이보다 느리면 idle_below 아래에서 서기로 바뀌기 전까지 발이 붙게 아주 느리게).
+@export var mount_rate_min: float = 0.03
+## 재생 상한 = 한 화면 갱신에 반 바퀴(수레바퀴 착시 문턱) × 이 몫.
+@export var mount_cap_share: float = 1.0
 @export_group("몸 돌림 무게")
 ## 보는 쪽 돌리는 빠르기 상한 (°/s): 걷는 중 / 공격 겨눔 중 (겨눔은 빨리, 예고 처음에만 돈다).
 @export var turn_rate_deg: float = 420.0
