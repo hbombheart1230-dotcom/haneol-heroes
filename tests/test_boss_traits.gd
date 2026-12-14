@@ -166,10 +166,12 @@ func test_gyeongbok_boss_traits() -> void:
 	assert_float(r.follow_up.radius).is_greater(r.radius)  # 안 고리 → 바깥 고리
 
 
-## 초충도 개구리 장군 (A안): 공통 성질 + 늪 장판 (둘레 안 영웅 느려짐) + 혀 두 번 연달아 끌기 (혀 500).
+## 초충도 개구리 장군 (A안): 공통 성질 + 늪 장판 (둘레 안 영웅 느려짐) + 혀 두 번 연달아 끌기 (혀 620, 12-14 거인 ×1.3).
+## 12-14 움직이는 거인: 쫓아 걷지 않고 뛰어 다가온다 (chase 0, 뜀은 behaviour HOP — test_oidang_giant).
 func test_chochung_boss_traits() -> void:
 	var d := _d("res://data/enemies/cc_frog.tres")
-	assert_float(d.boss_feel.chase_speed).is_greater(0.0)
+	assert_float(d.boss_feel.chase_speed).is_equal(0.0)
+	assert_object(d.boss_feel.fixed_giant).is_not_null()
 	for ph: BossPhaseData in d.phases:
 		assert_float(ph.stagger_gauge_mult).is_greater(1.0)
 	assert_float((d.phases[1] as BossPhaseData).stagger_immune).is_greater(0.0)
@@ -177,6 +179,6 @@ func test_chochung_boss_traits() -> void:
 	assert_float(d.aura.field_slow_mult).is_less(1.0)  # 늪
 	var far: EnemyAttackData = d.patterns.filter(func(a: EnemyAttackData) -> bool: return a.min_range > 0.0)[0]
 	assert_int(int(far.kind)).is_equal(int(EnemyAttackData.Kind.PULL))  # 1단계는 홑 혀 (멀 때만)
-	assert_float(far.length).is_equal(500.0)
-	for ph: BossPhaseData in d.phases:  # 기술 4개 (12-13): 간판 혀 낚아채기 (홑, 500) 모든 단계에
+	assert_float(far.length).is_equal(620.0)
+	for ph: BossPhaseData in d.phases:  # 기술 4개 (12-13): 간판 혀 낚아채기 (홑, 620) 모든 단계에
 		assert_bool(ph.patterns.has(far)).is_true()
