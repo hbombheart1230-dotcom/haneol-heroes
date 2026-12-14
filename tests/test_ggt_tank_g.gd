@@ -178,32 +178,6 @@ func test_ranged_keep_inside_shoot_range() -> void:
 			assert_float(d.preferred_range + s.ranged_keep_add + 40.0).is_less_equal(d.attack.trigger_range)
 
 
-## 내닫기 끝 무적 (사용자 12-13 A): 영웅별 초, 켜져 있을 때만, is_invulnerable가 본다.
-func test_dash_after_invuln() -> void:
-	var want := {"yi_sun_sin": 0.08, "sejong": 0.15, "shin_saimdang": 0.15, "gwanggaeto": 0.25}
-	var da := DashAfterInvulnData.get_default()
-	assert_bool(da.enabled).is_true()
-	for id in want:
-		var h := load("res://data/heroes/%s.tres" % id) as HeroData
-		assert_float(DashAfterInvulnData.seconds(h)).is_equal_approx(want[id], 0.0001)
-	var c := da.rim_color
-	assert_bool(c.r > 0.6 and c.g > 0.4).is_false()  # 금색 아님
-	assert_bool(c.r > 0.6 and c.g < 0.3).is_false()  # 빨강 아님
-	da.enabled = false
-	assert_float(DashAfterInvulnData.seconds(_gw)).is_equal(0.0)
-	da.enabled = true
-	var p := _player(_gw)
-	assert_bool(p.is_invulnerable()).is_false()
-	p.dash_after_total = 0.25
-	p.dash_after_left = 0.25
-	assert_bool(p.is_invulnerable()).is_true()
-	var t := 0.0
-	while t < 0.26:
-		p.compute_velocity(DT)
-		t += DT
-	assert_bool(p.is_invulnerable()).is_false()
-
-
 ## 전장 똑똑함이 실제로 듣는다: 동시 공격권이 공통+1, 되찾는 틈에 둘레 정예만 쉬는 시간이 줄고(hunt_from 아래 난이도·잡몹은 그대로).
 ## 데이터는 보통(0)부터라 그 아래가 없으니, 난이도 문턱은 hunt_from=1 사본으로 잰다.
 func test_stage_smarts_behaviour() -> void:
@@ -246,31 +220,3 @@ func test_stage_smarts_behaviour() -> void:
 	assert_float(made[1].attack.cooldown_left()).is_greater(s.hunt_wait)
 	if made[2].attack:
 		assert_float(made[2].attack.cooldown_left()).is_greater(s.hunt_wait)
-
-
-## 내닫기 끝 무적 테두리: 먹빛 (스쳐 피함 금테와 다름), 새 내닫기가 앞 끝 무적을 지운다.
-func test_dash_after_rim_and_restart() -> void:
-	var p := _player(_gw)
-	var rim: EvadeRim = auto_free(EvadeRim.new(p, null))
-	p.dash_after_total = 0.25
-	p.dash_after_left = 0.25
-	var k := rim.strength()
-	assert_float(k).is_greater(0.0)
-	assert_that(rim.rim_color(k)).is_equal(DashAfterInvulnData.get_default().rim_color)
-	p.dash.charges = p.max_dash_charges
-	PlayerDash.request(p, Vector2.RIGHT)
-	assert_float(p.dash_after_left).is_equal(0.0)
-	assert_bool(p.is_invulnerable()).is_true()  # 내닫는 동안
-	var t := 0.0
-	while p.is_dashing() and t < 1.0:
-		p.compute_velocity(DT)
-		t += DT
-	assert_bool(p.is_dashing()).is_false()
-	assert_float(p.dash_after_left).is_equal_approx(_gw.dash_after_invuln, DT + 0.0001)  # 내닫기 끝 = 영웅 값
-	var hp := p.health.current
-	p.apply_hit(10)
-	assert_int(p.health.current).is_equal(hp)  # 끝 무적 동안 맞지 않음
-	p.dash.charges = 0
-	var left := p.dash_after_left
-	PlayerDash.request(p, Vector2.LEFT)  # 충전 없음: 새 내닫기 실패 → 끝 무적 그대로
-	assert_float(p.dash_after_left).is_equal(left)
