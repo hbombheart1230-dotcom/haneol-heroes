@@ -182,12 +182,12 @@ func test_own_frame_has_no_waki_parts_and_no_raises() -> void:
 	assert_object(FRAME.flag).is_null()
 	assert_float(FRAME.guard_mult).is_equal(1.0)
 	assert_float(FRAME.plant_scale).is_equal(1.0)
-	assert_int(FRAME.read_level).is_equal(0)
+	assert_int(FRAME.read_level).is_equal(1)  # 12-14 사용자 "다 옮기고": 와키 틀 장치 (큰 수·내닫기 읽기)를 11명에게, 군기·막힘만 와키 고유
 	assert_float(FRAME.step_px).is_equal(0.0)
 	assert_float(FRAME.check_backdash_px).is_equal(0.0)  # 못 움직임
 	assert_float(FRAME.armor).is_between(0.9, 1.0)  # 닫힌 뱃전 0.3이 갑옷
 	assert_float(FRAME.hp_mult).is_equal(1.0)  # 체력 올리기 없음
-	assert_float(FRAME.big_hit_frac).is_equal(0.0)  # 큰 수 피해 올리기 없음
+	assert_float(FRAME.big_hit_frac).is_equal_approx(0.32, 0.001)
 	assert_float(FRAME.pilsal_hit_frac).is_less_equal(0.27)  # 예전 물때 포격 (보통 큰 한 방 0.26) 그대로
 	var d := _kuru()
 	assert_int(d.phases.size()).is_equal(1)
