@@ -31,7 +31,7 @@ attack = SubResource("Greed_shrug")
 
 [resource]
 script = ExtResource("1_bf")
-armor = 1.0
+armor = 0.4
 hp_mult = 1.0
 big_hit_frac = 0.0
 read_level = 0
