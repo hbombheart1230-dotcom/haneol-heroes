@@ -65,8 +65,9 @@ func test_normal_hook_hits_into_three_cuts_flag_gets_one_quick_second_hit() -> v
 	for i in range(1, 4):
 		var x: EnemyAttackData = hc[i]
 		assert_str(x.move_name).is_equal("갈고리 끝 베기")
-		assert_int(x.kind).is_equal(EnemyAttackData.Kind.CHARGE)
-		assert_float(x.charge_time).is_less(0.15)  # 짧게 치고 들어감
+		assert_int(x.kind).is_equal(EnemyAttackData.Kind.CONE)  # 베기 (줄 공격이 아니라 빠질 길 막기 띠 없음 — 끌려온 뒤 옆 내닫기가 열려 있게)
+		assert_float(x.commit.lunge_px).is_greater_equal(150.0)  # 짧게 치고 들어감 (칠 때 몸 내딛기)
+		assert_float(x.commit.lunge_time).is_less_equal(0.1)
 		assert_float(x.windup).is_greater_equal(0.45)  # 내닫기로 반응할 길이 (보스 틀 작은 수 바닥)
 		dmg += x.damage
 	var combo := 0
