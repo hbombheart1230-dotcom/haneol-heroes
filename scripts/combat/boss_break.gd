@@ -17,6 +17,9 @@ const LAST := &"boss_break_last"
 const COUNT := &"boss_breaks"
 ## 무력화가 끝난 뒤 깎이지 않는 때가 끝나는 판 시각 (lock_after).
 const LOCK_UNTIL := &"boss_break_lock"
+## 시뮬 탐침 (도구만 건다, 게임은 비어 있음): 게이지에 실제로 더한 몫마다 probe.call(e, 출처, 더한 게이지 비율, 셈 배율 전 비율).
+## 출처: stun·slow (묶임 몫) / basic·heavy·skill·full·counter (피해, BossSkillBreak 종류) / parry (BossCounter) / shake / flag (군기).
+static var probe: Callable
 
 
 ## 이 적에게 무력화 규칙이 걸리나 (우두머리, 게이지가 있음).
@@ -53,12 +56,12 @@ static func ratio(e: Enemy, d: BossBreakData = DATA) -> float:
 
 ## 기절·붙잡기 seconds초가 막혔다: 게이지를 깎는다.
 static func on_stun(e: Enemy, seconds: float, d: BossBreakData = DATA) -> void:
-	chip(e, BossCcCover.fresh(e, BossCcCover.STUN_UNTIL, seconds) * d.stun_per_sec * e.poise.gauge_max * cc_mult(e), d, true)
+	chip(e, BossCcCover.fresh(e, BossCcCover.STUN_UNTIL, seconds) * d.stun_per_sec * e.poise.gauge_max * cc_mult(e), d, true, &"stun")
 
 
 ## 느려짐(factor, seconds)이 막혔다.
 static func on_slow(e: Enemy, factor: float, seconds: float, d: BossBreakData = DATA) -> void:
-	chip(e, BossCcCover.fresh(e, BossCcCover.SLOW_UNTIL, seconds) * clampf(1.0 - factor, 0.0, 1.0) * d.slow_per_sec * e.poise.gauge_max * cc_mult(e), d, true)
+	chip(e, BossCcCover.fresh(e, BossCcCover.SLOW_UNTIL, seconds) * clampf(1.0 - factor, 0.0, 1.0) * d.slow_per_sec * e.poise.gauge_max * cc_mult(e), d, true, &"slow")
 
 
 ## 이 우두머리를 상대하는 영웅의 피해·받아치기 몫 배율 (HeroData.break_hit_mult, 없으면 1).
@@ -82,20 +85,33 @@ static func on_damage(e: Enemy, applied: int, heavy: bool, d: BossBreakData = DA
 		return
 	var hm := d.heavy_mult if heavy else 1.0
 	if f == null:
-		chip(e, float(applied) * d.damage_k * hm * hit_mult(e), d)  # 게이지 크기 = 최대 체력 × boss_stagger_frac 이라 피해와 같은 단위
+		chip(e, float(applied) * d.damage_k * hm * hit_mult(e), d, false, &"heavy" if heavy else &"basic")  # 게이지 크기 = 최대 체력 × boss_stagger_frac 이라 피해와 같은 단위
 		return
 	applied = roundi(applied / maxf(BossFrame.hp_mult(e, f), 0.01))  # 게이지는 갑옷·막는 상태 전 피해로
 	var sb := BossSkillBreak.data_of(e)
 	var kind := BossSkillBreak.pending(e)
 	var amount := float(applied) * d.damage_k * BossSkillBreak.factor(sb, kind, hm) * hit_mult(e)  # 기술 무력화: 기술은 heavy_mult 대신 종류별 배율
 	var before := ratio(e, d)
-	chip(e, amount, d)
+	chip(e, amount, d, false, _src(kind, heavy))
 	BossSkillBreak.note(e, kind, before, sb)  # 시뮬 기록 (실제 깎인 몫) + 깎인 자리 그림
 
 
+## 탐침 출처 이름 (피해 몫): 기술 종류, 없으면 4타·큰 맞음(heavy)과 평타.
+static func _src(kind: BossSkillBreak.Kind, heavy: bool) -> StringName:
+	match kind:
+		BossSkillBreak.Kind.SKILL:
+			return &"skill"
+		BossSkillBreak.Kind.FULL:
+			return &"full"
+		BossSkillBreak.Kind.COUNTER:
+			return &"counter"
+	return &"heavy" if heavy else &"basic"
+
+
 ## 게이지를 amount만큼 깎는다. 다 깎이면 무력화. cc = 묶임 몫 (셈 동안 막대면 check_cc_k, 아니면 check_k).
-static func chip(e: Enemy, amount: float, d: BossBreakData = DATA, cc: bool = false) -> void:
+static func chip(e: Enemy, amount: float, d: BossBreakData = DATA, cc: bool = false, src: StringName = &"") -> void:
 	var chk := BossBreakCheck.checking(e)
+	var raw := amount
 	if chk:
 		var cf := BossFrame.of(e)
 		if not BossCheckWindows.drains(e, cf):  # 창 모드: 셈 동안 흰 창 밖 맞음은 안 깎음
@@ -110,6 +126,8 @@ static func chip(e: Enemy, amount: float, d: BossBreakData = DATA, cc: bool = fa
 		amount /= feel.break_gauge_mult  # 우두머리별 게이지 크기 (모든 몫을 나눔)
 	if chk:
 		amount = BossCheckWindows.take(e, BossFrame.of(e), amount)  # 창 하나가 깎는 몫 상한 (두 창이 있어야 깸)
+	if probe.is_valid():
+		probe.call(e, src, minf(amount, e.poise.gauge_max - e.poise.gauge) / e.poise.gauge_max, raw / e.poise.gauge_max)
 	e.poise.gauge += amount
 	if e.poise.gauge >= e.poise.gauge_max:
 		open(e, d)
@@ -121,6 +139,8 @@ static func cut_share(e: Enemy, frac: float, d: BossBreakData = DATA) -> void:
 		return
 	var before := ratio(e, d)
 	e.set_meta(LAST, EnemyAttack.now_sec())
+	if probe.is_valid():
+		probe.call(e, &"flag", minf(frac, 1.0 - e.poise.gauge / e.poise.gauge_max), frac)
 	e.poise.gauge += frac * e.poise.gauge_max
 	if e.poise.gauge >= e.poise.gauge_max:
 		open(e, d)
