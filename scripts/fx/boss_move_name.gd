@@ -15,18 +15,30 @@ static func size_for(rank: EnemyAttackData.MoveRank, n: int, st: MoveNameStyle =
 	return st.pilsal_size if rank == EnemyAttackData.MoveRank.PILSAL else st.signature_size
 
 
+## 이 판에서 이 이름을 띄운 횟수를 적는 meta 키. 이름에 빈칸·한글이 있어 그대로는 meta 이름이 안 됨 (Godot가 거부 → 셈이 안 늘어 늘 크게 뜨던 것, 12-14) → 이름의 md5.
+static func count_key(move_name: String) -> StringName:
+	return StringName("move_name_n_" + move_name.md5_text())
+
+
+## 이번에 띄울 글씨 크기를 정하고 횟수를 하나 올린다 (0이면 안 띄움, 셈도 그대로).
+static func take_size(o: Object, d: EnemyAttackData) -> int:
+	var key := count_key(d.move_name)
+	var n := int(o.get_meta(key, 0))
+	var fs := size_for(d.move_rank, n)
+	if fs > 0:
+		o.set_meta(key, n + 1)
+	return fs
+
+
 ## 예고 시작 (EnemyAttackFx.windup).
 static func show(e: Enemy, d: EnemyAttackData) -> void:
 	if d == null or d.move_name == "" or e == null:
 		return
 	if is_big_beat(d, e.data):  # 큰 박자 필살 이름은 BossBreakCheck 외침 글자(BigBeat.label)가 띄운다 (boss-big-beat 12-13 (가))
 		return
-	var key := StringName("move_name_n_" + d.move_name)
-	var n := int(e.get_meta(key, 0))
-	var fs := size_for(d.move_rank, n)
+	var fs := take_size(e, d)
 	if fs <= 0:
 		return
-	e.set_meta(key, n + 1)
 	var fb := Feedback.instance
 	if fb == null or fb.fx == null:
 		return

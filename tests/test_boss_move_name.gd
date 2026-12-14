@@ -15,6 +15,30 @@ func test_pilsal_big_signature_smaller_then_small() -> void:
 	assert_int(BossMoveName.size_for(RANK.NONE, 0)).is_equal(0)
 
 
+## 빈칸·한글 이름도 셈이 쌓인다 (12-14: 'move_name_n_군기 꽂기'를 Godot가 meta 이름으로 거부해 늘 크게 뜨던 것): 처음 두 번 크게, 셋째부터 작게.
+func test_spaced_name_big_twice_then_small() -> void:
+	var st := BossMoveName.STYLE
+	assert_bool(String(BossMoveName.count_key("군기 꽂기")).is_valid_identifier()).is_true()
+	assert_bool(BossMoveName.count_key("군기 꽂기") != BossMoveName.count_key("불판자 길")).is_true()
+	var o := Node.new()
+	var d := EnemyAttackData.new()
+	d.move_name = "군기 꽂기"
+	d.move_rank = RANK.SIGNATURE
+	var got: Array[int] = []
+	for i in st.big_count + 2:
+		got.append(BossMoveName.take_size(o, d))
+	var want: Array[int] = []
+	for i in st.big_count:
+		want.append(st.signature_size)
+	want.append_array([st.small_size, st.small_size])
+	assert_array(got).is_equal(want)
+	var other := EnemyAttackData.new()
+	other.move_name = "불판자 길"
+	other.move_rank = RANK.SIGNATURE
+	assert_int(BossMoveName.take_size(o, other)).is_equal(st.signature_size)  # 이름마다 따로 센다
+	o.free()
+
+
 func test_style_time_and_ink_colour() -> void:
 	var st := BossMoveName.STYLE
 	assert_float(st.time).is_equal_approx(0.8, 0.001)
