@@ -290,7 +290,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var tell := TellLog.new()  # HH_AP_TELL=1: 예고 빈도·원거리 박자 [vs-tell] (12-09)
 	tell.start(self)
 	r["_tell"] = tell
-	r["_mv"] = BossMoveTally.new()  # 대장 기술별 셈 [boss-moves] (메인 12-14)
+	r.merge({"_mv": BossMoveTally.new(), "_ck": BossCheckTally.new()})  # 대장 기술별 셈 [boss-moves]·셈 깎은 몫 [boss-check] (메인 12-14)
 	var tap := [0.0]
 	_tr.start()
 	var step := func() -> void:
@@ -317,7 +317,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		r["died"] = "boss" if r["boss_at"] >= 0.0 else "w%d" % (maxi(m.spawner.waves.index, 0) + 1) if m.spawner.waves else "?"
 	if r["boss_at"] >= 0.0:
 		var hn := hero_path.get_file().get_basename()  # 무력화 줄 + 대장 기술별 셈 줄 (메인 12-14, 셀 것 없으면 한 줄)
-		print(("%s\n%s" % [BossBreakTally.line(hn, r), (r["_mv"] as BossMoveTally).line(hn)]).strip_edges(false, true))
+		print(("%s\n%s\n%s" % [BossBreakTally.line(hn, r), (r["_mv"] as BossMoveTally).line(hn), (r["_ck"] as BossCheckTally).lines(hn, s, miss)]).strip_edges(false, true))
 	tally.write(r)
 	r["_tally"] = tally
 	tell.stop()
