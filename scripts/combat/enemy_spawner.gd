@@ -123,6 +123,7 @@ func _ready() -> void:
 	AttackTokens.clear()  # 새 판: 지난 판의 공격권이 남지 않게
 	VolleyBeat.reset()  # 지난 판 일제 사격의 명중 수도
 	StageGuests.reset(self)  # 떠도는 적장은 판마다 새로 굴림
+	EnemySpriteFrame.host = self  # 잡몹 그림은 그리기 프레임당 한 번 (_process에서 비움)
 
 
 func alive_count() -> int:
@@ -330,6 +331,14 @@ func tick(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	tick(delta)
+
+
+func _process(_delta: float) -> void:
+	EnemySpriteFrame.flush()
+
+
+func _exit_tree() -> void:
+	EnemySpriteFrame.release(self)
 
 
 ## 걸을 수 있는 곳(walk_area, 있으면) 또는 전장 사각(arena_rect) 안으로 보정한 자리.

@@ -39,19 +39,24 @@ static func setup(e: Enemy) -> AnimatedSprite2D:
 const SNAP_WINDUP := 0.25  ## 예고가 이만큼(초) 남으면 매 걸음. 난이도의 번쩍임·떨림이 더 일찍이면 그때부터
 
 
-static func tick(e: Enemy, busy: bool) -> void:
+static func tick(e: Enemy, busy: bool, frame: int = Engine.get_physics_frames()) -> void:
 	var now := lively(e)
 	var state := e.attack.state if e.attack else EnemyAttack.State.READY
 	var due := now or e.sprite_lively or state != e.sprite_state  # 반응이 끝난 걸음도 한 번 더 (자세가 남지 않게)
 	e.sprite_lively = now
-	if due or (Engine.get_physics_frames() + e.get_instance_id()) % 2 == 0:
+	if due or (frame + e.get_instance_id()) % 2 == 0:  # frame: 물리 걸음 번호, 그리기 프레임당 한 번이면 그 프레임 번호 (EnemySpriteFrame)
 		e.sprite_state = state
 		update(e, busy)
 
 
+## 몸 자체가 매 걸음 골라야 하는 적: 정예·중간·우두머리·변종·3D 몸 (EnemySpriteFrame도 이들은 걸음마다).
+static func every_step(e: Enemy) -> bool:
+	return e.data.is_elite or e.affix != null or CritterSwat.is_boss_tier(e) or EnemySprite3D.rig_of(e) != null
+
+
 ## 매 걸음 골라야 하는 때: 정예·중간·우두머리·변종·3D 몸, 그리고 잡몹이라도 맞음 반응·날아감·뛰기·정해진 자세·맞기 직전.
 static func lively(e: Enemy) -> bool:
-	if e.data.is_elite or e.affix != null or CritterSwat.is_boss_tier(e) or EnemySprite3D.rig_of(e) != null:
+	if every_step(e):
 		return true
 	if e.flash_left() > 0.0 or (e.launch != null and e.launch.active()) or (e.reaction != null and e.reaction.is_moving()):
 		return true
