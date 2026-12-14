@@ -115,5 +115,7 @@
       ],
       "strike_i": 4
     }
-  ]
+  ],
+  "live3d_run_px": 405.8,
+  "live3d_walk_px": 63.0
 }

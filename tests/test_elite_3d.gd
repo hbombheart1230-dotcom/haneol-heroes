@@ -85,3 +85,19 @@ func test_every_clip_file_exists() -> void:
 			assert_str(f).override_failure_message("%s %s" % [path, c["key"]]).is_not_empty()
 			assert_bool(ResourceLoader.exists(f)).override_failure_message(f).is_true()
 
+
+
+## 질주뿐인 정예에 붙인 걷기 동작 (814bb17 방식, 12-15): 모델 자기 뼈대를 움직이고 (웹 뼈대는 retarget), 걷기·질주 보정이 둘 다 있다.
+func test_walk_clip_drives_own_skeleton() -> void:
+	var n := 0
+	for path: String in ELITES:
+		var d := EnemySprite3D.live_data(load(path))
+		var c := d.clip("walk")
+		if c.is_empty():
+			continue
+		n += 1
+		var a: Animation = load(String(c["file"]))
+		assert_str(String(a.track_get_path(0))).override_failure_message(path).starts_with(d.skeleton_path + ":")
+		assert_float(d.walk_px_per_sec).override_failure_message(path).is_greater(0.0)
+		assert_float(d.run_px_per_sec).override_failure_message(path).is_greater(d.walk_px_per_sec * 3.0)
+	assert_int(n).is_greater_equal(12)

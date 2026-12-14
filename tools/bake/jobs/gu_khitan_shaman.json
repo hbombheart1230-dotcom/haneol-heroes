@@ -102,5 +102,7 @@
       "strike_i": 4
     }
   ],
-  "live3d_max_tex": 2048
+  "live3d_max_tex": 2048,
+  "live3d_run_px": 608.4,
+  "live3d_walk_px": 97.8
 }
