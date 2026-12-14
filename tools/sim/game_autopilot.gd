@@ -346,7 +346,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	for e: Enemy in list:  # 우두머리 묶임·무력화 기록 (핀 고정 점검 12-10, 기술 무력화 12-13)
 		if e.data and e.data.is_boss:
 			BossBreakTally.tick(e, r, dt, bot.player)
-			(r["_mv"] as BossMoveTally).tick(e)
+			(r["_mv"] as BossMoveTally).tick(e, bot.player)
 			break
 	if zh and zh.state != ZoneHop.State.FIGHT:  # 구역 넘기: 난간 자리로 걸어가 그쪽으로 내닫는다 (시뮬엔 없는 단계)
 		if zh.state == ZoneHop.State.AWAIT:  # 물결은 이미 깸 (남은 건 세운 것·깃발뿐일 수 있어 적 수는 안 본다)
