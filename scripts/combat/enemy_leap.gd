@@ -7,6 +7,7 @@ extends Node2D
 ## 이 노드가 그림자이자 상태다 (적의 자식, 예고 동안만).
 
 const NODE := &"EnemyLeap"
+const PATH := ^"EnemyLeap"  ## of()가 매 걸음 부른다 (NodePath를 새로 만들지 않게)
 ## 숨기지 않는 자식 (예고 고리 테두리).
 const KEEP := [&"TelegraphRim"]
 
@@ -39,7 +40,7 @@ const GROUP := &"leap_group"
 
 
 static func of(e: Enemy) -> EnemyLeap:
-	return e.get_node_or_null(NodePath(String(NODE))) as EnemyLeap if e else null
+	return e.get_node_or_null(PATH) as EnemyLeap if e else null
 
 
 static func is_hidden(e: Enemy) -> bool:

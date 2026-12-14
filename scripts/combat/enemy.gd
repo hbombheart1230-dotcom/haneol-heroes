@@ -294,7 +294,10 @@ func _physics_process(delta: float) -> void:
 	var chase := EnemySteer.busy(self) if busy else compute_velocity(EnemySteer.peers(get_tree()))
 	if brain:
 		brain.tick_sweep(delta)
-		var hop := brain.tick_hop(delta, formation.hop_dir(self) if formation else EnemySteer.dir_to_target(self), busy)
+		var hop_to := Vector2.ZERO  # 뛰는 꼴만 방향을 셈 (대형 자리 셈이 무거움, tick_hop은 다른 꼴이면 보지 않음)
+		if brain.style() == EnemyBehaviourData.Style.HOP:
+			hop_to = formation.hop_dir(self) if formation else EnemySteer.dir_to_target(self)
+		var hop := brain.tick_hop(delta, hop_to, busy)
 		if hop != Vector2.ZERO:
 			chase = hop
 		ShieldGrunt.tick(self, delta, EnemyAttack.now_sec())  # 방패병: 천천히 도는 앞면·내닫기 막기 (없으면 아무것도 안 함)

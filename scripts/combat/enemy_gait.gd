@@ -5,6 +5,7 @@ extends RefCounted
 ## 값은 EnemyMotionData.gait·gait_go_ratio (없으면 끔). 걸음 박자 = 지금 run 재생 배율 × 한 바퀴 디딤 수 ÷ 한 바퀴 초 → 구운 발과 맞는다.
 
 const META := &"enemy_gait"
+const REST := [Vector2.ONE, 0.0, Vector2.ZERO]  ## 몸무게 없음 (읽기 전용)
 const LAST := &"enemy_gait_v"
 const FRAME := &"enemy_gait_f"
 
@@ -50,5 +51,5 @@ static func tick(e: Enemy, delta: float, running: bool) -> void:
 static func pose(e: Enemy) -> Array:
 	var b: MoveBody = e.get_meta(META) as MoveBody if e.has_meta(META) else null
 	if b == null:
-		return [Vector2.ONE, 0.0, Vector2.ZERO]
+		return REST
 	return [b.squash(), b.lean(), b.offset()]
