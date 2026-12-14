@@ -135,7 +135,6 @@ func test_pilsal_cam_is_short() -> void:
 	var total := c.zoom_in + c.hold + c.zoom_out
 	assert_float(total).is_between(0.3, 0.5)
 	assert_float(c.boss_zoom).is_between(1.0, 1.2)
-	assert_float(c.hero_zoom).is_between(1.0, 1.2)
 
 
 func test_pilsal_cam_off_does_nothing() -> void:

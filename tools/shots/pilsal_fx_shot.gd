@@ -122,9 +122,9 @@ func _run() -> void:
 		fl.close()
 	var ia := _stats(idle)
 	var ba := _stats(busy)
-	print("PILSALFX %s layers %s cam %s bloom %s idle_avg %.1f idle_max %d busy_avg %.1f busy_max %d busy_frames %d prims_busy_avg %.0f zoom_played %d zoom_skipped %d zoom_max %.3f strike_frame %d hero_calls %d"
+	print("PILSALFX %s layers %s cam %s bloom %s idle_avg %.1f idle_max %d busy_avg %.1f busy_max %d busy_frames %d prims_busy_avg %.0f zoom_played %d zoom_skipped %d zoom_max %.3f strike_frame %d"
 		% [scene, layers, cam, bloom, ia.x, int(ia.y), ba.x, int(ba.y), busy.size(), ba.z, int(c.get_meta(PilsalCam.PLAYED, 0)),
-			int(c.get_meta(PilsalCam.SKIPPED, 0)), zmax, strike, PilsalCam.hero_calls])
+			int(c.get_meta(PilsalCam.SKIPPED, 0)), zmax, strike])
 	quit()
 
 
