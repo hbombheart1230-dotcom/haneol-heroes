@@ -188,7 +188,7 @@ func test_own_frame_has_no_waki_parts_and_no_raises() -> void:
 	assert_float(FRAME.armor).is_between(0.9, 1.0)  # 닫힌 뱃전 0.3이 갑옷
 	assert_float(FRAME.hp_mult).is_equal(1.0)  # 체력 올리기 없음
 	assert_float(FRAME.big_hit_frac).is_equal(0.0)  # 큰 수 피해 올리기 없음
-	assert_float(FRAME.pilsal_hit_frac).is_less_equal(0.27)  # 예전 물때 포격 (보통 큰 한 방 0.26) 그대로
+	assert_float(FRAME.pilsal_hit_frac).is_equal(0.5)  # 물때 포격 한 타가 사슬 전부 — 다 맞으면 50% (사용자 12-14)
 	var d := _kuru()
 	assert_int(d.phases.size()).is_equal(1)
 	assert_float(d.phases[0].hp_frac).is_equal(0.5)  # 필살 줄 0.7·0.35와 안 겹침
