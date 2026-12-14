@@ -15,7 +15,6 @@ static func connect_run(m: Node) -> void:
 	m.state.ended.connect(Callable(m, &"_on_ended"))
 	FrameLog.attach(m)  # 느린 프레임 기록 (디버그 빌드만)
 	TestToggles.apply()  # 손맛 비교 스위치 고른 값 (시험판만)
-	Bloom.attach(m)  # 빛 번짐 시험 (BloomData, 기본 끔)
 	PhysicsCatchup.apply()  # 밀린 물리 따라잡기 걸음 수 (스위치 뒤, 출시 빌드는 파일 값)
 	HitRecordLog.attach(m)  # 맞은 기록 + 맞은 까닭 표시 (디버그 빌드만)
 	if hud:

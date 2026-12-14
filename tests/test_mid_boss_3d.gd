@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 한산 중간 우두머리 실시간 3D (사용자 12-13 "추천": 중간 = 3D, 잡몹·정예 = 다시 굽기): 와타나베·마나베·북잡이가 대장과 같은
-## live3d 길로, 공격은 3D 휘두름(l1_attack, strike_i), 화면 늘림 1.25 이하의 고해상. 시험 스위치 '중간 우두머리 그림'이 구운 그림이면 끔.
+## live3d 길로, 공격은 3D 휘두름(l1_attack, strike_i), 화면 늘림 1.25 이하의 고해상. (12-14 스위치 접음)
 
 ## 적 → 고해상 render_scale (S20 늘림 1.24~1.25, 크기 기준표 120 → 중장 조금 크게 130 = 자료 값 × 1.08, 12-13).
 const MIDS := {
@@ -8,13 +8,6 @@ const MIDS := {
 	"res://data/enemies/waegun_gunner_captain.tres": 3.0625,
 	"res://data/enemies/waegun_drummer.tres": 3.125,
 }
-const BOSS := "res://data/enemies/waegun_commander.tres"
-
-
-func after_test() -> void:
-	HitRecordLog.force = false
-	GameSettings.test_toggles.erase("mid_boss_art")
-	TestToggles.restore_all()
 
 
 func test_hansan_mids_are_live3d_at_hires() -> void:
@@ -57,19 +50,6 @@ func test_drummer_model_carries_drum_and_sticks() -> void:
 	var bones := model.find_children("*", "BoneAttachment3D", true, false).map(func(b: Node) -> String: return String((b as BoneAttachment3D).bone_name))
 	bones.sort()
 	assert_array(bones).is_equal(["Hips", "LeftHand", "RightHand"])
-
-
-## 스위치 '구운 그림': 중간 우두머리는 3D 끔, 대장은 그대로 3D.
-func test_switch_baked_turns_mids_off_only() -> void:
-	HitRecordLog.force = true
-	GameSettings.test_toggles["mid_boss_art"] = 1
-	TestToggles.apply()
-	for path: String in MIDS:
-		assert_object(EnemySprite3D.live_data(load(path))).override_failure_message(path).is_null()
-	assert_object(EnemySprite3D.live_data(load(BOSS))).is_not_null()
-	GameSettings.test_toggles["mid_boss_art"] = 0
-	TestToggles.apply()
-	assert_object(EnemySprite3D.live_data(load(MIDS.keys()[0]))).is_not_null()
 
 
 ## 설정의 모든 동작이 실제 파일을 가리킨다 (빈 file이면 그 동작이 3D로 안 나온다, 클라우드 검토 12-13).

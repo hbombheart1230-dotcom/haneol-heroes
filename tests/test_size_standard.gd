@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 크기 기준표 (사용자 12-13, 네 영웅 평균 키 = 100, 사람 대장 160): 그림만 적 자료 art_scale배 + 3D 대장 고해상 — 그림·발 자리·그림자·체력띠는 따라가고
-## 몸 판정(body_radius × size_mult)·칼 닿는 거리는 그대로. 기본·출시 = 지금+고해상, 시험 스위치 '지금'이면 끔.
+## 몸 판정(body_radius × size_mult)·칼 닿는 거리는 그대로. 기본·출시 = 지금+고해상 (12-14 스위치 접음).
 
 const Warm := preload("res://scripts/art/live3d/live3d_warm_rig.gd")
 const WAKI := preload("res://data/enemies/waegun_commander.tres")
@@ -10,9 +10,6 @@ const HANSAN := ["waegun_soldier", "waegun_gunner", "waegun_heavy", "waegun_capt
 
 
 func after_test() -> void:
-	HitRecordLog.force = false
-	GameSettings.test_toggles.erase("commander_size")
-	TestToggles.restore_all()
 	CommanderSize._data = null
 	Warm.clear_current()  # 시험이 넣은 숨긴 리그 자리도 (중간에 실패해도 남지 않게)
 
@@ -38,7 +35,6 @@ func _spawn(d: EnemyData) -> Enemy:
 
 
 func test_release_default_is_standard_art_only() -> void:
-	assert_float(CommanderSize.art(WAKI)).is_equal(1.0)  # 판정 배율 그대로
 	assert_float(CommanderSize.look(WAKI)).is_between(0.9, 1.0)  # 사람 대장 160 (네 영웅 평균 키 = 100, 메인 12-13): '지금'에 가깝게
 	assert_float(CommanderSize.hires(WAKI)).is_between(2.6, 3.1)  # 대신 고해상 (S20 늘림 1.84 → 1.25 이하)
 	assert_float(CommanderSize.hires(DRUM)).is_equal(0.0)
@@ -60,35 +56,15 @@ func test_art_follows_but_hitbox_stays() -> void:
 	e.free()
 
 
-func test_now_switch_turns_standard_off() -> void:
-	HitRecordLog.force = true
-	GameSettings.test_toggles["commander_size"] = 1  # 지금
-	TestToggles.apply()
-	assert_float(CommanderSize.look(DRUM)).is_equal(1.0)
-	assert_float(EnemySprite3D.live_data(WAKI).render_scale).is_equal(2.0)  # 지금: 고해상도 끔
-	var e := _spawn(DRUM)
-	assert_float(e.art_mult).is_equal(1.0)
-	assert_float(e.sprite.scale.x).is_equal_approx(DRUM.sprite_scale * Enemy.ai_data().mid_boss_size_mult, 0.001)
-	e.free()
-	GameSettings.test_toggles["commander_size"] = 0  # 지금+고해상
-	TestToggles.apply()
-	assert_float(CommanderSize.look(DRUM)).is_equal_approx(DRUM.art_scale * CommanderSize.tier(DRUM), 0.0001)
-
-
-## 예열 리그 열쇠는 화면 배율까지 (고해상 스위치를 바꾸면 다른 열쇠 → 다른 크기 리그를 꺼내지 않는다, 클라우드 검토 12-13).
+## 예열 리그 열쇠는 화면 배율까지 (고해상 사본과 원본은 다른 열쇠 → 다른 크기 리그를 꺼내지 않는다, 클라우드 검토 12-13).
 func test_warm_key_follows_render_scale() -> void:
-	var hi := Warm.key(EnemySprite3D.live_data(WAKI))
-	HitRecordLog.force = true
-	GameSettings.test_toggles["commander_size"] = 1  # 지금 (고해상 끔)
-	TestToggles.apply()
-	var lo_d := EnemySprite3D.live_data(WAKI)
+	var hi_d := EnemySprite3D.live_data(WAKI)
+	var hi := Warm.key(hi_d)
+	var lo_d: Live3DHeroData = load(EnemySprite3D.data_path(WAKI.id))  # 고해상 전 원본 (render_scale 2)
 	var lo := Warm.key(lo_d)
 	assert_str(lo).is_not_equal(hi)
 	assert_float(lo_d.render_scale).is_equal(2.0)  # 원본 그대로
-	GameSettings.test_toggles["commander_size"] = 0  # 지금+고해상으로 되돌림
-	TestToggles.apply()
-	var hi_d := EnemySprite3D.live_data(WAKI)
-	assert_str(Warm.key(hi_d)).is_equal(hi)
+	assert_str(Warm.key(EnemySprite3D.live_data(WAKI))).is_equal(hi)
 	assert_float(lo_d.render_scale).is_equal(2.0)  # 공유 원본은 고치지 않는다 (고해상은 사본)
 	assert_object(hi_d).is_not_same(lo_d)
 	assert_str(EnemySprite3D.source_path(hi_d)).is_equal(lo_d.resource_path)

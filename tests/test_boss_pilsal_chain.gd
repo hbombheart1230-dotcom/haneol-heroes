@@ -1,6 +1,5 @@
 extends GdUnitTestSuite
 ## 필살이 사슬 전체를 실제 틱으로 (test_boss_pilsal_dodge에서 나눔, 12-11): 서 있으면 잡혀 맞고 0.6초만 쉼, 늦게 내닫으면 그로기·휘청.
-## 대장 크기 1배 사본에서도 마지막 칼을 알아보고 피하면 그로기.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 ## 빠름 설정을 건 와키자카 (BossModePick, 12-10 — 원본 파일은 19.2 '지금').
@@ -55,9 +54,6 @@ func after_test() -> void:
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 	HitRecordLog.force = false
-	GameSettings.test_toggles.erase("commander_size")
-	TestToggles.restore_all()
-	CommanderSize._data = null
 
 
 ## 실제 틱으로 사슬 전체 (적 물리 틱 → 예고·친 결과, BossBreak.tick → 틀 틱, 영웅 날기): dodge면 마지막 칼 끝 무렵 내닫는다.
@@ -125,42 +121,3 @@ func test_fail_recover_keeps_longer_hold() -> void:
 	assert_float(bb.left).is_equal_approx(0.6, 0.001)
 	assert_float(b.attack.hold_left).is_equal_approx(2.0, 0.001)
 	assert_float(b._stun_left).is_equal(0.0)
-
-
-## 대장 크기 1배 (CommanderSize.shape 사본): 잡기·빠른 두 타만 그림을 따라 줄고, 마지막 칼(돌진꼴)·시작 거리 그대로,
-## 마지막 칼을 그대로 알아보고(in_chain) 피하면 그로기.
-func test_one_x_chain_keeps_final_and_dodge_groggy() -> void:
-	HitRecordLog.force = true
-	GameSettings.test_toggles["commander_size"] = 2  # 1.1배 (기본은 12-13부터 기준표 = 판정 그대로)
-	TestToggles.apply()
-	var k := CommanderSize.art(BOSS)
-	assert_float(k).is_less(1.0)
-	var d := CommanderSize.shape(BOSS)
-	var src := BOSS.boss_feel.big_beat.attack
-	var x := d.boss_feel.big_beat.attack
-	while src:
-		assert_float(x.trigger_range).is_equal(src.trigger_range)
-		if src.follow_up == null:
-			assert_float(x.length).is_equal(src.length)  # 마지막 칼 (돌진꼴): 데이터 길이 그대로
-		elif src.kind == EnemyAttackData.Kind.CONE:
-			assert_float(x.radius).is_equal_approx(src.radius * k, 0.01)
-		src = src.follow_up
-		x = x.follow_up
-	var b := _run_chain(true, d)
-	assert_int(int(b.get_meta(BossPilsalDodge.OKS, 0))).is_equal(1)
-	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()
-
-
-## 아주 빠름 사본도 1배에서 마지막 칼 길이 = 데이터 길이 (검토 12-11: 마지막 칼은 칼 종류(blade_kinds)가 아님).
-func test_one_x_vfast_final_blade_keeps_length() -> void:
-	HitRecordLog.force = true
-	TestToggles.apply()
-	var vf := BossModePick.with_mode(preload("res://data/enemies/waegun_commander.tres"), preload("res://data/enemies/waki/mode_vfast.tres"))
-	var src := vf.boss_feel.big_beat.attack
-	var x := CommanderSize.shape(vf).boss_feel.big_beat.attack
-	while src.follow_up:
-		src = src.follow_up
-		x = x.follow_up
-	assert_bool(int(src.kind) in (load(CommanderSize.PATH) as CommanderSize).blade_kinds).is_false()
-	assert_float(x.length).is_equal(src.length)
-	assert_float(x.trigger_range).is_equal(src.trigger_range)

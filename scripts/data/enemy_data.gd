@@ -104,14 +104,10 @@ extends Resource
 ## 구워진 8방향 스프라이트 (tools/bake). 비어 있으면 코드 그림.
 @export var sprite_sheet: SpriteSheetSet
 @export var sprite_scale: float = 1.0
-## 대장 크기 (시험 화면, CommanderSize): 0보다 크면 고른 크기(1.1배·1배)를 받는 사람 대장. 값 = 영웅 키 1배가 되는 배율 (와키자카 0.62). 0 = 해당 없음.
-@export var duel_scale: float = 0.0
 ## 크기 기준표 (사용자 12-13, 네 영웅 평균 키(세계 약 164px) = 100, 어느 영웅이 와도 같은 크기: 잡몹 85~90·원거리 80~85·정예·중장병 105~110·중간 우두머리 120·사람 대장 160·짐승 대장 180~200·초거대 250+):
 ## 그림만의 배율 (그림·발 자리·그림자·고리·체력띠·이름·효과가 따라감). 몸 판정·닿는 거리·빠르기는 그대로. 1 = 그대로.
-## 시험 스위치 '대장 크기'가 '기준표'(기본, 출시도)일 때만 (CommanderSize.look).
 @export var art_scale: float = 1.0
 ## 고해상 (12-13): 3D 대장 화면(SubViewport) render_scale을 이 값으로 — S20에서 텍셀 하나가 1.25픽셀 넘게 늘지 않게. 0 = 데이터 그대로.
-## art_scale과 같이 '대장 크기' 기본(지금+고해상)에서만.
 @export var hires_render_scale: float = 0.0
 ## 이 적이 쏘는 탄 그림 배율 (겉모습만: 판정 반지름·속도·피해는 그대로). 잡몹 1, 정예·중간 우두머리 약 1.3, 우두머리 약 1.6 (덩치에 맞게).
 @export var shot_scale: float = 1.0
