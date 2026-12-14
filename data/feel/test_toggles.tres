@@ -111,7 +111,7 @@ items = Array[Dictionary]([{
 "res": "res://data/heroes/gwanggaeto.tres",
 "values": [ExtResource("6_gw_poise"), null]
 }, {
-"default": 0,
+"default": 1,
 "id": &"dash_after_invuln",
 "label": "내닫기 끝 무적",
 "names": ["켬", "끔"],

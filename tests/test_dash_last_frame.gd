@@ -74,7 +74,7 @@ func test_enemy_in_the_last_step_is_struck() -> void:
 
 
 ## 마지막 프레임까지 대시 무적: 닿아 있어도 그 프레임엔 접촉 피해 없음.
-## 그 뒤 내닫기 끝 무적(HeroData.dash_after_invuln, 순신 0.08초, 12-13 사용자 고름) 동안도 없고, 끝나면 받는다.
+## 내닫기 끝 무적은 12-14에 없앰 (사용자 '내닫기 후 무적은 다 없애주고'): 다음 프레임부터 받는다.
 func test_no_contact_damage_on_the_last_dash_frame() -> void:
 	var p := _player()
 	await get_tree().physics_frame
@@ -85,11 +85,6 @@ func test_no_contact_damage_on_the_last_dash_frame() -> void:
 	p._physics_process(DT)
 	assert_bool(p.is_dashing()).is_false()
 	assert_int(p.health.current).is_equal(hp)
-	assert_float(p.dash_after_left).is_greater(0.0)  # 순신 끝 무적이 걸려 있다
-	var guard := 0
-	while p.dash_after_left > 0.0 and guard < 60:
-		assert_int(p.health.current).is_equal(hp)
-		p._physics_process(DT)
-		guard += 1
+	assert_float(p.dash_after_left).is_equal(0.0)  # 끝 무적 없음
 	p._physics_process(DT)
 	assert_int(p.health.current).is_less(hp)

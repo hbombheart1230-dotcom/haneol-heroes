@@ -178,20 +178,20 @@ func test_ranged_keep_inside_shoot_range() -> void:
 			assert_float(d.preferred_range + s.ranged_keep_add + 40.0).is_less_equal(d.attack.trigger_range)
 
 
-## 내닫기 끝 무적 (사용자 12-13 A): 영웅별 초, 켜져 있을 때만, is_invulnerable가 본다.
+## 내닫기 끝 무적: 사용자 12-14 '내닫기 후 무적은 다 없애주고' → 네 영웅 0초, 스위치 기본 끔. 장치(is_invulnerable)는 남아 있다.
 func test_dash_after_invuln() -> void:
-	var want := {"yi_sun_sin": 0.08, "sejong": 0.15, "shin_saimdang": 0.15, "gwanggaeto": 0.25}
 	var da := DashAfterInvulnData.get_default()
-	assert_bool(da.enabled).is_true()
-	for id in want:
+	assert_bool(da.enabled).is_false()
+	for id in ["yi_sun_sin", "sejong", "shin_saimdang", "gwanggaeto"]:
 		var h := load("res://data/heroes/%s.tres" % id) as HeroData
-		assert_float(DashAfterInvulnData.seconds(h)).is_equal_approx(want[id], 0.0001)
+		assert_float(h.dash_after_invuln).is_equal(0.0)
+		assert_float(DashAfterInvulnData.seconds(h)).is_equal(0.0)
+		da.enabled = true
+		assert_float(DashAfterInvulnData.seconds(h)).is_equal(0.0)  # 스위치를 켜도 0초
+		da.enabled = false
 	var c := da.rim_color
 	assert_bool(c.r > 0.6 and c.g > 0.4).is_false()  # 금색 아님
 	assert_bool(c.r > 0.6 and c.g < 0.3).is_false()  # 빨강 아님
-	da.enabled = false
-	assert_float(DashAfterInvulnData.seconds(_gw)).is_equal(0.0)
-	da.enabled = true
 	var p := _player(_gw)
 	assert_bool(p.is_invulnerable()).is_false()
 	p.dash_after_total = 0.25
@@ -249,6 +249,7 @@ func test_stage_smarts_behaviour() -> void:
 
 
 ## 내닫기 끝 무적 테두리: 먹빛 (스쳐 피함 금테와 다름), 새 내닫기가 앞 끝 무적을 지운다.
+## 12-14부터 영웅 값 0: 내닫기가 끝나면 끝 무적·먹빛 테두리 없이 바로 맞는다.
 func test_dash_after_rim_and_restart() -> void:
 	var p := _player(_gw)
 	var rim: EvadeRim = auto_free(EvadeRim.new(p, null))
@@ -266,10 +267,12 @@ func test_dash_after_rim_and_restart() -> void:
 		p.compute_velocity(DT)
 		t += DT
 	assert_bool(p.is_dashing()).is_false()
-	assert_float(p.dash_after_left).is_equal_approx(_gw.dash_after_invuln, DT + 0.0001)  # 내닫기 끝 = 영웅 값
+	assert_float(p.dash_after_left).is_equal(0.0)  # 내닫기 끝 무적 없음 (12-14)
+	assert_float(rim._after_k()).is_equal(0.0)  # 먹빛 테두리 없음
+	assert_float(rim.strength()).is_equal(0.0)
 	var hp := p.health.current
 	p.apply_hit(10)
-	assert_int(p.health.current).is_equal(hp)  # 끝 무적 동안 맞지 않음
+	assert_int(p.health.current).is_less(hp)  # 끝나자마자 맞는다
 	p.dash.charges = 0
 	var left := p.dash_after_left
 	PlayerDash.request(p, Vector2.LEFT)  # 충전 없음: 새 내닫기 실패 → 끝 무적 그대로
