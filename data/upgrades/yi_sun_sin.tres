@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_wet.tres" id="syn_wet"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_surge.tres" id="syn_surge"]
+[ext_resource type="Resource" path="res://data/upgrades/branch_rules/yi_sun_sin_tide.tres" id="rule_tide"]
+[ext_resource type="Resource" path="res://data/upgrades/branch_rules/yi_sun_sin_cut.tres" id="rule_cut"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeryong_wide.png" id="icon_haeryong_wide"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeryong_deep.png" id="icon_haeryong_deep"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeryong_finish.png" id="icon_haeryong_finish"]
@@ -338,6 +340,7 @@ color = Color(0.55, 0.8, 1.0, 1)
 frame = Color(0.3, 0.48, 0.7, 1)
 reward = SubResource("Up_reward_path")
 reward_at = 6
+rule = ExtResource("rule_tide")
 
 [sub_resource type="Resource" id="Branch_blade"]
 script = ExtResource("5_branch")
@@ -347,6 +350,7 @@ color = Color(0.92, 0.86, 0.6, 1)
 frame = Color(0.8, 0.82, 0.86, 1)
 reward = SubResource("Up_sign_storm")
 reward_at = 6
+rule = ExtResource("rule_cut")
 
 [resource]
 script = ExtResource("1_pool")

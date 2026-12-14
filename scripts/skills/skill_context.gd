@@ -99,6 +99,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	HeroRally.from = player  # 되찾기: 영웅이 준 피해만 센다 (안에서 다른 피해가 나도 앞 값으로 되돌림)
 	h.damage(dmg)
 	HeroRally.from = prev_from
+	SynergyState.on_hit(self, en, dmg)  # 갈래 규칙 물살: 피해 뒤 밀기 (날림 주사위 EnemyFling.maybe보다 먼저 — 한 기술 한 날림)
 	if summon:
 		BossFrame.summon_end(en)
 	BossSkillBreak.clear(en)

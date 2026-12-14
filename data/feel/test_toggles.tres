@@ -73,6 +73,14 @@ items = Array[Dictionary]([{
 "values": [true, false]
 }, {
 "default": 0,
+"id": &"branch_rules",
+"label": "갈래 규칙",
+"names": ["켬", "끔"],
+"prop": "rules_on",
+"res": "res://data/upgrades/forms_rules.tres",
+"values": [true, false]
+}, {
+"default": 0,
 "id": &"mid_boss_art",
 "label": "중간 우두머리 그림",
 "names": ["3D", "구운 그림"],
