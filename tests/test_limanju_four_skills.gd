@@ -76,11 +76,12 @@ func test_frame_without_waki_traps() -> void:
 	assert_int(f.calls.entrance_mid_slot).is_equal(0)
 	assert_int(f.calls.melee_cap).is_equal(16)
 	assert_int(f.read_level).is_equal(1)
-	# 12-14 사용자 "다 옮기고": 필살 줄도 와키 틀과 같이 0.7·0.35 (단계·등장 줄과 겹쳐도 됨 — 와키도 겹침), 광폭 줄과만 떨어짐
-	assert_float(f.pilsal_lines[0]).is_equal_approx(0.7, 0.001)
-	assert_float(f.pilsal_lines[1]).is_equal_approx(0.35, 0.001)
+	var marks: Array[float] = [f.frenzy_at, f.calls.entrance_hp]
+	for ph: BossPhaseData in d.phases:
+		marks.append(ph.hp_frac)
 	for line: float in f.pilsal_lines:
-		assert_float(absf(line - f.frenzy_at)).is_greater_equal(0.05)
+		for m: float in marks:
+			assert_float(absf(line - m)).override_failure_message("필살 줄 %.2f ~ %.2f" % [line, m]).is_greater_equal(0.05)
 
 
 ## 어려움 +1 · 지옥 +2 (결정 7 묶음: 쌍칼 회오리 · 회오리 돌진 베기 · 사냥개 부르고 내려찍기), 이름은 데이터에만.
