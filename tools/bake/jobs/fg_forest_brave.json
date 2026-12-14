@@ -77,5 +77,27 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
-  }
+  },
+  "live3d_id": "fg_forest_brave",
+  "live3d_render_scale": 2.0,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Thrust Slash",
+      "loop": false,
+      "from": "res://assets/models/meshy/jurchen_elite/animated.glb",
+      "aim": true,
+      "times": [
+        0.0,
+        0.14,
+        0.28,
+        0.41,
+        0.55,
+        0.78,
+        1.0
+      ],
+      "strike_i": 4
+    }
+  ],
+  "live3d_max_tex": 2048
 }

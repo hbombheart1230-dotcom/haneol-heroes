@@ -124,5 +124,27 @@
         0
       ]
     }
-  ]
+  ],
+  "live3d_id": "tsushima_elite_captain",
+  "live3d_render_scale": 2.0,
+  "live3d_run_px": 78.3,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Heavy_Hammer_Swing",
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "aim": true,
+      "times": [
+        0.5,
+        0.83,
+        1.0,
+        1.16,
+        1.47,
+        1.83
+      ],
+      "strike_i": 4
+    }
+  ],
+  "live3d_max_tex": 2048
 }

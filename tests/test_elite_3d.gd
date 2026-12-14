@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 정예 실시간 3D (사용자 12-13 "응", 12-14 모든 전장): 이마이(waegun_captain)는 와타나베와 같은 모델, 나머지는 자기 굽기 작업 모델로 live3d 길,
 ## 공격은 3D 휘두름(l1_attack, strike_i), 화면 늘림 1.25 이하의 고해상. 시험 스위치 '정예 그림'이 '지금'이면 끔.
 
-## 적 → 고해상 render_scale (정예 조금 크게 1.07 포함). 12-13 한산 이마이, 12-14 전장 차례로 (순신 → 광개토 → 세종 → 사임당).
+## 적 → 고해상 render_scale (정예 조금 크게 1.07 포함). 12-13 한산 이마이, 12-14 전장 차례로 (순신 → 광개토 → 세종 → 사임당, sejong).
 const ELITES := {
 	"res://data/enemies/waegun_captain.tres": 2.78125,
 	"res://data/enemies/gu_khitan_centurion.tres": 2.65625,
@@ -22,6 +22,11 @@ const ELITES := {
 	"res://data/enemies/yodong_elite_captain.tres": 1.90625,
 	"res://data/enemies/silla_elite_captain.tres": 2.03125,
 	"res://data/enemies/gu_khitan_bow.tres": 1.84375,
+	"res://data/enemies/jurchen_elite_captain.tres": 2.8125,
+	"res://data/enemies/fg_driver_elite.tres": 2.28125,
+	"res://data/enemies/fg_forest_brave.tres": 2.0,
+	"res://data/enemies/fg_hunt_bowman.tres": 1.78125,
+	"res://data/enemies/tsushima_elite_captain.tres": 2.0,
 }
 const MID := "res://data/enemies/waegun_elite.tres"
 const BOSS := "res://data/enemies/waegun_commander.tres"
@@ -47,6 +52,10 @@ func test_elites_are_live3d_at_hires() -> void:
 		assert_float(stretch).override_failure_message(path).is_between(1.15, 1.25)
 
 
+## 돌진 하나뿐인 정예 (4군 올라쿠: 단계 패턴은 연결 안 됨).
+const CHARGE_ONLY := ["res://data/enemies/fg_forest_brave.tres"]
+
+
 ## 공격 (돌진 말고) 모두 3D 휘두름 동작, 그 동작은 맞닿는 칸(strike_i)이 있다.
 func test_attacks_use_live_swing() -> void:
 	for path: String in ELITES:
@@ -56,11 +65,13 @@ func test_attacks_use_live_swing() -> void:
 		var s := int(c.get("strike_i", -1))  # 맞닿는 칸: 꼭대기(s-1)가 있고 times 안
 		assert_int(s).override_failure_message(path).is_between(1, (c["times"] as Array).size() - 1)
 		var n := 0
-		for a: EnemyAttackData in (e.patterns if not e.patterns.is_empty() else [e.attack]):
+		var all: Array = e.patterns if not e.patterns.is_empty() else [e.attack]
+		for a: EnemyAttackData in all:
 			if a.kind != EnemyAttackData.Kind.CHARGE:
 				assert_str(String(a.live_anim)).override_failure_message(path).is_equal("l1_attack")
 				n += 1
-		assert_int(n).is_greater(0)
+		if path not in CHARGE_ONLY:  # 돌진만 하는 정예는 휘두름이 없다 (그래도 l1_attack은 있어 둔다)
+			assert_int(n).override_failure_message(path).is_greater(0)
 
 
 ## 설정의 모든 동작이 실제 파일을 가리킨다 (빈 file이면 그 동작이 3D로 안 나온다).
