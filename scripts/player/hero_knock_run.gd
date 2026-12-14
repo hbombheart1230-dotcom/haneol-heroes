@@ -3,6 +3,9 @@ extends RefCounted
 ## 영웅 날아감·뜸을 거는 곳과 매 프레임 판정 (HeroKnock 상태, HeroKnockData 수치): 우두머리 강타가 맞으면 시작,
 ## 날아가다 막히면 벽 박힘 → 튕김, 날아가는 길의 적은 한 번씩 영웅 공격으로 친다.
 
+## 영웅 표시: 지금 밀치기가 막히면 튕긴다 (arm_push → after_move).
+const PUSH_BOUNCE := &"push_wall_bounce"
+
 
 ## 적 e의 공격 d가 영웅 p를 맞혔다 (피해는 이미 들어감, EnemyActions.control). 날리거나 띄웠으면 true (큰 한 방 밀림 대신).
 static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockData = null) -> bool:
@@ -34,6 +37,8 @@ static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockDa
 
 ## 매 물리 프레임 움직인 뒤 (Player._physics_process): moved = 실제로 간 거리, want = 가려던 거리.
 static func after_move(p: Player, moved: Vector2, want: Vector2) -> void:
+	if p.has_meta(PUSH_BOUNCE):
+		push_blocked(p, moved, want)
 	if not p.knock.flying():
 		return
 	var d := HeroKnockData.get_default()
@@ -46,6 +51,37 @@ static func after_move(p: Player, moved: Vector2, want: Vector2) -> void:
 		path_hits(p, p.get_tree().get_nodes_in_group(Enemy.GROUP), d)
 
 
+## 대장 밀치기에 벽 튕김을 건다 (EnemyActions.control 밀치기가 걸린 뒤): 광폭 밀기(BossFrenzyShove가 표시)·버티기 털기·셈 시작 밀치기.
+## 만주 밀어내기(wall_slam_root)는 제 벽꽝이 있어 뺀다. 메인 12-14 결정 — 막혔을 때만, 화면 끝까지 밀지는 않음.
+static func arm_push(e: Enemy, d: EnemyAttackData, p: Player) -> void:
+	if push_bounces(e, d):
+		p.set_meta(PUSH_BOUNCE, true)
+
+
+## 이 밀치기가 벽 튕김을 받나.
+static func push_bounces(e: Enemy, d: EnemyAttackData) -> bool:
+	if d == null or d.push_distance <= 0.0 or d.wall_slam_root > 0.0:
+		return false
+	if d.has_meta(PUSH_BOUNCE):
+		return true
+	var f := BossFrame.of(e)
+	return f != null and ((f.brace != null and d == f.brace.attack) or d == f.check_shove_attack)
+
+
+## 밀리는 동안 매 프레임: 밀리는 쪽으로 가려던 만큼의 wall_block 비율도 못 갔으면 (벽·장애물·전장 끝) 밀림을 끊고 튕긴다.
+static func push_blocked(p: Player, moved: Vector2, want: Vector2) -> void:
+	var pd := p.cc_guard.pull_dir()
+	if pd == Vector2.ZERO or p.knock.active():
+		p.remove_meta(PUSH_BOUNCE)
+		return
+	var d := HeroKnockData.get_default()
+	var along := want.dot(pd)
+	if along > 1.0 and moved.dot(pd) < along * d.wall_block:
+		p.remove_meta(PUSH_BOUNCE)
+		p.cc_guard.stop_pull()
+		p.knock.bounce_off(pd, d)
+
+
 ## 벽 박힘 느낌: 멈춤·흔들림 (화면 끝 밀침이면 더 세게 + 화면을 벽 쪽으로 차고 꽝 소리).
 static func _wall_feel(p: Player, d: HeroKnockData) -> void:
 	var edge := p.knock.kind == HeroKnockData.Knock.EDGE
@@ -56,6 +92,9 @@ static func _wall_feel(p: Player, d: HeroKnockData) -> void:
 	var fb := Feedback.instance
 	if not edge:
 		Feedback.shake(d.wall_shake)
+		if fb:
+			for sfx in d.edge_sfx:
+				fb.play(sfx, 0.0)  # 강타 날아감 전장 끝도 같은 꽝 소리 (메인 12-14)
 		return
 	if fb == null:
 		return

@@ -53,10 +53,10 @@ func _run() -> void:
 		if is_instance_valid(boss):
 			boss.global_position = spot + Vector2(0, -dist)
 		player.global_position = spot
-	boss.attack.cancel()
-	boss.attack.hold_left = 0.0
 	place.call()
 	await process_frame
+	boss.attack.cancel()  # 예고 중이면 무력화가 친 뒤로 밀리므로 (SwingThrough) 같은 프레임에 접고 바로 연다
+	boss.attack.hold_left = 0.0
 	boss.set_meta(BossMomentum.GROGGY_NEXT, true)  # 다음 무력화는 그로기
 	BossBreak.open(boss)
 	var groggy := boss.has_meta(BossFrame.GROGGY)
@@ -72,7 +72,7 @@ func _run() -> void:
 	var far := 0.0
 	var free_ms := -1
 	var started := false
-	while Time.get_ticks_msec() - t0 < 3000:
+	while Time.get_ticks_msec() - t0 < 5000:
 		await RenderingServer.frame_post_draw
 		if not player.knock.active() and player.knock.starts == 0 and boss.attack.state != EnemyAttack.State.RECOVER:
 			place.call()  # 맞기 전까지 그 자리

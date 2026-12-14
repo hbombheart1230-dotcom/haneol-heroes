@@ -149,6 +149,17 @@ func wall_hit() -> bool:
 	return true
 
 
+## 밀리다 막혔다 (우두머리 밀치기, HeroKnockRun.push_blocked): 화면 끝 벽 튕김과 같게 into 반대로 되튀고 짧게 휘청.
+func bounce_off(into: Vector2, d: HeroKnockData) -> void:
+	start(HeroKnockData.Knock.EDGE, -into, d, 0.0)
+	_bounced = true
+	_dist = d.edge_bounce_px
+	_time = maxf(d.edge_bounce_time, 0.02)
+	_height = 0.0
+	walls += 1
+	_wall_fresh = true
+
+
 ## 벽 박힘을 한 번만 받는다 (부르는 쪽이 멈춤·흔들림·소리를 낼 때). 새로 박혔으면 true.
 func take_wall() -> bool:
 	var w := _wall_fresh

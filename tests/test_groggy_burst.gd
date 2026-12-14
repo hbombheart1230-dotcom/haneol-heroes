@@ -172,3 +172,44 @@ func test_ray_to_edge() -> void:
 func test_expired_pure() -> void:
 	assert_bool(BossGroggyBurst.expired(10.0, 10.5, 1.0)).is_false()
 	assert_bool(BossGroggyBurst.expired(10.0, 11.2, 1.0)).is_true()
+
+
+func test_push_bounce_rules() -> void:
+	var b := _boss()
+	var f := BossFrame.of(b)
+	assert_bool(HeroKnockRun.push_bounces(b, f.brace.attack)).is_true()  # 버티기 털기
+	if f.check_shove_attack:
+		assert_bool(HeroKnockRun.push_bounces(b, f.check_shove_attack)).is_true()  # 셈 시작 밀치기
+	var other := EnemyAttackData.new()
+	other.push_distance = 200.0
+	assert_bool(HeroKnockRun.push_bounces(b, other)).is_false()
+	var frenzy := other.duplicate() as EnemyAttackData
+	frenzy.set_meta(HeroKnockRun.PUSH_BOUNCE, true)
+	assert_bool(HeroKnockRun.push_bounces(b, frenzy)).is_true()  # 광폭 밀기 (BossFrenzyShove가 표시)
+	frenzy.wall_slam_root = 0.6
+	assert_bool(HeroKnockRun.push_bounces(b, frenzy)).is_false()  # 만주 벽꽝은 그대로
+
+
+func test_blocked_push_bounces_and_staggers() -> void:
+	var d := HeroKnockData.get_default()
+	var p := player
+	p.cc_guard.pull(Vector2(300, 0), 0.3)
+	p.set_meta(HeroKnockRun.PUSH_BOUNCE, true)
+	HeroKnockRun.after_move(p, Vector2(20, 0), Vector2(20, 0))  # 잘 밀림: 그대로
+	assert_bool(p.knock.active()).is_false()
+	HeroKnockRun.after_move(p, Vector2(2, 0), Vector2(20, 0))  # 막힘
+	assert_bool(p.cc_guard.pulling()).is_false()
+	assert_bool(p.knock.flying()).is_true()
+	assert_float(p.knock.dir().x).is_less(-0.9)  # 벽 반대로 되튐
+	assert_bool(p.has_meta(HeroKnockRun.PUSH_BOUNCE)).is_false()
+	var back := _run(p, d.edge_bounce_time + DT)
+	assert_float(back.x).is_equal_approx(-d.edge_bounce_px, 3.0)
+	_run(p, d.edge_stagger + DT)
+	assert_bool(p.knock.active()).is_false()
+
+
+func test_unflagged_push_never_bounces() -> void:
+	var p := player
+	p.cc_guard.pull(Vector2(300, 0), 0.3)
+	HeroKnockRun.after_move(p, Vector2.ZERO, Vector2(20, 0))
+	assert_bool(p.knock.active()).is_false()
