@@ -17,6 +17,7 @@ var sprite: AnimatedSprite2D
 var data: EvadeRimData
 var _last_k: float = 0.0
 var _sig: Array = [null]
+var _overlap := HeroOverlap.new()  # 큰 적 몸과 겹치면 늘 테두리 자리에 먹 테두리 (OverlapRimData, 12-14)
 
 
 func _init(p: Player = null, s: AnimatedSprite2D = null) -> void:
@@ -67,11 +68,11 @@ func _guard_rim() -> bool:
 	return player != null and player.hero != null and player.hero.swing_guard != null and player.hero.swing_guard.rim_color.a > 0.0 		and player.swing_braced() and not player.is_invulnerable()  # 무적 동안은 회피 금테 그대로 (피해 줄임이 뜻 없음, 검토 12-08)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if sprite != null and not is_instance_valid(sprite):  # 영웅 그림이 지워지면 같이 (다시 만들 때 새 테두리가 붙는다)
 		queue_free()
 		return
-	if needs_redraw():
+	if _overlap.tick(delta, player) or needs_redraw():
 		queue_redraw()
 
 
@@ -86,8 +87,10 @@ func needs_redraw() -> bool:
 	return need
 
 
-## 늘 켜진 테두리 색 (영웅 자료, 알파 0이면 없음).
+## 늘 켜진 테두리 색 (영웅 자료, 알파 0이면 없음). 큰 적 몸과 겹친 동안은 먹 테두리 (OverlapRimData).
 func idle_color() -> Color:
+	if _overlap.on and player and player.hero:
+		return _overlap.data.color
 	return player.hero.idle_rim_color if player and player.hero else Color(0, 0, 0, 0)
 
 
@@ -103,7 +106,8 @@ func _draw() -> void:
 	var at := sprite.position + sprite.offset - (size * 0.5 if sprite.centered else Vector2.ZERO) * sprite.scale
 	if k <= 0.0:  # 테두리가 꺼져 있으면 얇은 늘 테두리 (굵기는 방향마다 BRUSH만큼 덜어 냄)
 		for i in DIRS.size():
-			var w := player.hero.idle_rim_px * (1.0 - player.hero.idle_rim_jitter * BRUSH[i])
+			var px := _overlap.data.width_px if _overlap.on else player.hero.idle_rim_px
+			var w := px * (1.0 - player.hero.idle_rim_jitter * BRUSH[i])
 			draw_set_transform(at + DIRS[i] * w, 0.0, sprite.scale)
 			draw_texture(tex, Vector2.ZERO, idle)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

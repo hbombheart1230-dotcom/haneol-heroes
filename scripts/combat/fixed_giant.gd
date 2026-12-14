@@ -26,6 +26,8 @@ var _last_since: float = -1.0
 var part_dmg: float = 0.0
 var part_broken: bool = false
 var _beat_was_on: bool = false
+## 움직이는 거인: 지난 틱에 깡충 뛰는 중이었나 (내려앉는 순간을 잡는다).
+var _was_hopping: bool = false
 
 
 static func attach(e: Enemy, sp: EnemySpawner, d: FixedGiantData) -> FixedGiant:
@@ -101,6 +103,20 @@ func tick(delta: float) -> void:
 	EnemyDamage.update_mult(boss)
 	GiantPart.tick(self)
 	_repick(a, p, delta)
+	var hop := boss.brain != null and boss.brain.is_hopping()
+	if _was_hopping and not hop:
+		_hop_landed()
+	_was_hopping = hop
+
+
+## 깡충 뛰기 착지 '쿵' (FixedGiantData.hop_land_*, 그림·흔들림·소리만 — 피해 없음).
+func _hop_landed() -> void:
+	if data.hop_land_vfx:
+		Feedback.vfx_burst(data.hop_land_vfx, boss.global_position, Vector2.UP)
+	if data.hop_land_shake > 0.0:
+		Feedback.shake(data.hop_land_shake)
+	if data.hop_land_sfx != &"" and Feedback.instance:
+		Feedback.instance.play(data.hop_land_sfx, 0.1)
 
 
 ## 움직이지 못하니, 끼운 공격이 닿지 않는 채 repick_after초가 지나면 지금 거리로 다시 고른다

@@ -294,7 +294,7 @@ func _physics_process(delta: float) -> void:
 	var chase := EnemySteer.busy(self) if busy else compute_velocity(EnemySteer.peers(get_tree()))
 	if brain:
 		brain.tick_sweep(delta)
-		var hop := brain.tick_hop(delta, formation.hop_dir(self) if formation else EnemySteer.dir_to_target(self), busy)
+		var hop := brain.tick_hop(delta, formation.hop_dir(self) if formation else EnemySteer.hop_dir(self), busy)
 		if hop != Vector2.ZERO:
 			chase = hop
 		ShieldGrunt.tick(self, delta, EnemyAttack.now_sec())  # 방패병: 천천히 도는 앞면·내닫기 막기 (없으면 아무것도 안 함)
