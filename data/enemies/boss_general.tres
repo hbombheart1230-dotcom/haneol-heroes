@@ -2,7 +2,6 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/galohan_fx.tres" id="fx_galohan"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/galohan_lasso.tres" id="hv_galohan_lasso"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/galohan_hoof.tres" id="hv_galohan_hoof"]
-[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="9_mark"]
 
 [ext_resource type="Resource" path="res://data/enemies/intro/boss_general.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
@@ -102,25 +101,19 @@ level_up = SubResource("Ride_level")
 follow_up = SubResource("Gu_ride_axe")
 follow_gap = 0.15
 
-[sub_resource type="Resource" id="Gu_bow2_marks"]
-script = ExtResource("9_mark")
-count = 2
-spread = 130.0
-radius = 70.0
-
 [sub_resource type="Resource" id="Gu_bow2"]
 script = ExtResource("2_attack")
-kind = 0
+kind = 3
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 650.0
 windup = 0.6
-radius = 70.0
+radius = 640.0
+angle_degrees = 28.0
 damage = 12
 cooldown = 2.2
 recovery = 1.0
 bypass_cap = true
-marks = SubResource("Gu_bow2_marks")
 strike_sfx = &"e_bow"
 
 [sub_resource type="Resource" id="Gu_bow"]

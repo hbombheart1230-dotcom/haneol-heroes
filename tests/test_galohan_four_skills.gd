@@ -105,3 +105,21 @@ func test_ride_ends_with_axe_fan() -> void:
 	assert_float(axe.root_time).is_equal(0.0)
 	assert_bool(BigHit.is_big(axe)).is_false()  # 이어지는 작은 타
 	assert_float(axe.recovery).is_greater_equal(1.0)  # 빈틈은 도끼 뒤
+
+
+## 활 사슬 끝은 남은 두 수(도끼 내려찍기·올가미 = 내려찍기 꼴)와 다른 꼴 — 영웅이 가까워 활을 못 쓸 때 고르기가 도끼로 돌아가도
+## 같은 꼴 연속이 아니게 (test_boss_balance_sim 'same attack twice', 12-14 통합 b324b7ac).
+func test_bow_chain_end_differs_from_other_moves() -> void:
+	var d := _d()
+	for ph: BossPhaseData in d.phases:
+		var bow: EnemyAttackData = null
+		for a: EnemyAttackData in ph.patterns:
+			if a.kind == EnemyAttackData.Kind.SHOOT:
+				bow = a
+		assert_object(bow).is_not_null()
+		var tail := bow
+		while tail.follow_up:
+			tail = tail.follow_up
+		for a: EnemyAttackData in ph.patterns:
+			if a != bow:
+				assert_int(int(a.kind)).override_failure_message(a.move_name).is_not_equal(int(tail.kind))
