@@ -62,11 +62,12 @@ func test_dash_breaks_jar_drops_potion_and_drinking_heals() -> void:
 	assert_int(field.jars.size()).is_equal(0)
 	assert_int(field.potions.size()).is_equal(1)
 	player._dash_time_left = 0.0
+	var tier: int = field.potions[0].tier  # 떨어질 때 뽑은 등급 (12-14)
 	player.health.current = 10
 	player.global_position = Vector2(300, 0)
 	field.tick(DT)
 	assert_int(field.potions.size()).is_equal(0)
-	assert_int(player.health.current).is_equal(10 + ceili(player.health.max * data.heal_fraction))
+	assert_int(player.health.current).is_equal(10 + ceili(player.health.max * data.heal_fraction_of(tier)))
 
 
 func test_potion_fades_and_jar_comes_back() -> void:
