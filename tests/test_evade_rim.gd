@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 영웅 몸 테두리 (EvadeRim): 회피 성공 무적 금테는 12-14에 뺐다 (회피 무적 0, 사용자 '추천') — 피해도 테두리 없음.
-## 내닫기 끝 무적 테두리·늘 켜진 테두리는 그대로. 튜토리얼 반격 단계 글 확인.
+## 내닫기 끝 무적 테두리·늘 켜진 테두리는 그대로. 튜토리얼 반격 단계 글은 무적 이야기 없이 (12-14).
 
 const YI := preload("res://data/heroes/yi_sun_sin.tres")
 const TUTORIAL := preload("res://data/tutorial/controls.tres")
@@ -66,12 +66,15 @@ func test_rim_draws_in_tree() -> void:
 	assert_bool(is_instance_valid(r)).is_true()
 
 
-func test_tutorial_counter_says_one_second_invulnerable() -> void:
+func test_tutorial_counter_has_no_invuln_claim() -> void:
 	var found := false
 	for s in TUTORIAL.steps:
 		if s.event == &"skill_counter":
-			assert_str(s.hint).contains("1초 동안은 맞지 않습니다")
-			assert_str(s.button_hint).contains("1초 동안은 맞지 않습니다")
+			for t: String in [s.hint, s.button_hint]:
+				assert_str(t).contains("피한 뒤")
+				assert_str(t).contains("곧바로")
+				assert_str(t).not_contains("맞지 않습니다")
+				assert_str(t).not_contains("금빛 테두리")
 			found = true
 		if s.event == &"skill_dash":
 			assert_str(String(s.hero_hints.get("yi_sun_sin", ""))).contains("뒤로 빠지기")
