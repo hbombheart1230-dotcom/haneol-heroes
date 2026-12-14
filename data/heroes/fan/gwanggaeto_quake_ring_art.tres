@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FanWaveData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fan_wave_data.gd" id="1_fan"]
+[ext_resource type="Texture2D" path="res://assets/vfx/lightning_strip.png" id="2_art"]
+
+[resource]
+resource_name = "둘레 금 가르기 (그림만)"
+script = ExtResource("1_fan")
+deg = 360.0
+reach_mult = 1.0
+wave_time = 0.12
+radial = true
+art = ExtResource("2_art")
+crests = 10
+crest_size = Vector2(0, 62)
+crest_start_scale = 0.6
+start_px = 20.0
+fade_time = 0.7
+tint = Color(1, 0.95, 0.8, 1)
+ink_under = Color(0.06, 0.04, 0.03, 1)
+ink_width = 1.7
+accent_tint = Color(1, 1.25, 1.8, 0.55)
+accent_width = 0.2
