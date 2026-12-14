@@ -34,11 +34,15 @@ const BLOCK := &"cut_block"
 @export var color: Color = Color(0.86, 0.88, 0.94, 0.95)
 @export var shade: Color = Color(0.06, 0.06, 0.09, 0.8)
 ## 칼자국 한 획 크기 (px)·간격·머리 위 높이 (몸 반경 배수).
-@export var stroke_size: Vector2 = Vector2(26, 9)
-@export var stroke_gap: float = 13.0
-@export var row_rise: float = 2.7
+@export var stroke_size: Vector2 = Vector2(22, 8)
+@export var stroke_gap: float = 10.0
+@export var row_rise: float = 3.1
 ## 터짐: 두 획이 차례로 (second_delay초 뒤), 크기 = 몸 반경 × burst_scale, burst_life초 동안 흐려진다.
-@export var burst_scale: float = 3.2
+@export var burst_scale: float = 2.1
+## 터짐 자리 = 몸 가운데에서 몸 반경 × burst_rise 위 (몸·숫자를 덜 가리게, Codex 12-14), 터짐 획 알파 배율, 먹 외곽 배율.
+@export var burst_rise: float = 1.4
+@export var burst_alpha: float = 0.72
+@export var shade_pad: float = 1.03
 @export var burst_life: float = 0.32
 ## 칼자국 줄을 그리는 적 상한 (붐비는 싸움의 그리기 비용, 넘으면 쌓이기는 하되 안 그림).
 @export var max_drawn: int = 10

@@ -55,7 +55,8 @@ static func burst(fx: Node, en: Enemy, rule: BranchRuleCut) -> void:
 	var l := ensure(fx)
 	if l == null or en == null:
 		return
-	l._bursts.append([en.global_position, en.body_radius * en.size_mult * rule.burst_scale, 0.0, rule])
+	var r := en.body_radius * en.size_mult
+	l._bursts.append([en.global_position - Vector2(0, r * rule.burst_rise), r * rule.burst_scale, 0.0, rule])
 
 
 func live_count() -> int:
@@ -92,7 +93,7 @@ func _draw() -> void:
 		for i in need:
 			var at := mid + Vector2((i - (need - 1) * 0.5) * rule.stroke_gap, 0)
 			var on := i < n
-			_stroke(rule.stroke_tex, at, rule.stroke_size * (1.15 if on else 1.0), -0.9, Color(rule.shade, rule.shade.a * (1.0 if on else 0.35)))
+			_stroke(rule.stroke_tex, at, rule.stroke_size * (rule.shade_pad + 0.07 if on else 1.0), -0.9, Color(rule.shade, rule.shade.a * (1.0 if on else 0.35)))
 			if on:
 				_stroke(rule.stroke_tex, at, rule.stroke_size, -0.9, rule.color)
 	for b in _bursts:
@@ -110,10 +111,10 @@ func _draw() -> void:
 			if t < 0.0 or t > rule.burst_life:
 				continue
 			var u := t / rule.burst_life
-			var col := Color(rule.color, rule.color.a * (1.0 - u))
+			var col := Color(rule.color, rule.color.a * rule.burst_alpha * (1.0 - u))
 			var s := Vector2(sz, sz * 0.4) * (0.8 + 0.3 * minf(u * 4.0, 1.0))
 			var ang := -0.7 if k == 0 else 0.7
-			_stroke(rule.burst_tex, at, s * 1.08, ang, Color(rule.shade, rule.shade.a * (1.0 - u)))
+			_stroke(rule.burst_tex, at, s * rule.shade_pad, ang, Color(rule.shade, rule.shade.a * rule.burst_alpha * (1.0 - u)))
 			_stroke(rule.burst_tex, at, s, ang, col)
 	draw_set_transform(Vector2.ZERO)
 
