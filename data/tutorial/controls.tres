@@ -73,10 +73,10 @@ general = true
 [sub_resource type="Resource" id="counter"]
 script = ExtResource("2_step")
 caption = "반격"
-hint = "피한 뒤 1초 동안은 맞지 않습니다 (금빛 테두리)
-그 안에 톡 치면 강한 반격이 나갑니다"
-button_hint = "피한 뒤 1초 동안은 맞지 않습니다 (금빛 테두리)
-그 안에 기술 단추를 누르면 반격이 나갑니다"
+hint = "예고를 보고 내닫기로 피한 뒤
+곧바로 톡 치면 강한 반격이 나갑니다"
+button_hint = "예고를 보고 내닫기로 피한 뒤
+곧바로 기술 단추를 누르면 반격이 나갑니다"
 event = &"skill_counter"
 practice_enemy = ExtResource("3_practice")
 banner_top = true
