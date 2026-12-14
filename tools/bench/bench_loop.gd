@@ -4,16 +4,19 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 측정용 앱(com.haneol.heroes.bench, tools/bench/bench_phone.py build)의 main_loop_type으로만 쓴다. 게임에는 들어가지 않는다.
 ## 설정: user://bench.cfg (줄마다 key=value) 또는 PC에서 `-- key=value`:
 ##   stages=hansan_1592,manchuria_395  difficulty=normal|hard|hell  runs=3 (전장 묶음을 몇 번)  limit=420 (판 최대 초)  miss=0.0
+##   tog=oidang_fx/0;move_fx/1 (시험 스위치 id/차례, 저장 안 함 — 비용 나눠 재기)
 ## 판마다 FrameLog 파일을 user://bench/NN_<전장>_<난이도>.csv로 옮겨 적고, 끝나면 user://bench/done을 만든다.
 
 const CFG := "user://bench.cfg"
 const BossEntryTrace := preload("res://tools/bench/boss_entry_trace.gd")
+const BenchSeg := preload("res://tools/bench/bench_seg.gd")
 const OUT := "user://bench"
 const DEFAULTS := {"stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo", "difficulty": "normal",
-	"runs": "1", "limit": "420", "miss": "0.0"}
+	"runs": "1", "limit": "420", "miss": "0.0", "tog": ""}
 
 var _cfg: Dictionary = {}
 var _trace: RefCounted  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
+var _seg: RefCounted  # 물결·우두머리 구간별 프레임 (초충도 끊김 12-14)
 
 
 static func parse_cfg(text: String, args: PackedStringArray = []) -> Dictionary:
@@ -36,18 +39,24 @@ func _initialize() -> void:
 	K = 1  # 실제 속도 (프레임 시간이 뜻이 있게)
 	_limit = float(_cfg["limit"])
 	_trace = BossEntryTrace.new(self)  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
+	_seg = BenchSeg.new(self)
 	_run()
 
 
 func _run() -> void:
 	await _wait(10)  # 처음에 붙는 장면이 선 뒤
+	for kv in String(_cfg["tog"]).split(";", false):
+		var p := kv.split("/")
+		if p.size() == 2:
+			print("[bench] tog %s=%s %s" % [p[0], p[1], load("res://scripts/game/test_toggles.gd").call("force", StringName(p[0]), int(p[1]))])
 	DirAccess.make_dir_recursive_absolute(OUT)
 	for old in DirAccess.get_files_at(OUT):
 		DirAccess.remove_absolute(OUT.path_join(old))
 	var stages: PackedStringArray = String(_cfg["stages"]).split(",", false)
 	var miss := float(_cfg["miss"])
 	var n := 0
-	print("[bench] start %s" % str(_cfg))
+	FrameLog.force = true  # 출시 엔진에서도 판 기록을 남긴다 (두 판을 같은 방법으로)
+	print("[bench] start %s debug_build=%s" % [str(_cfg), OS.is_debug_build()])
 	for round_i in maxi(int(_cfg["runs"]), 1):
 		for stage in stages:
 			var st := load("res://data/stages/%s.tres" % stage) as StageTheme
@@ -61,6 +70,7 @@ func _run() -> void:
 			var r: Dictionary = await _one(st, StageSim.hero_of(st), 11 + 12 * round_i, miss)
 			await _wait(2)  # 끝난 그 프레임(마무리·쓰러짐)까지 FrameLog가 적은 뒤 (process_frame은 노드 _process보다 먼저 온다)
 			var kept := _keep_log(n, started, r)
+			_seg.call("flush", n, stage)
 			print("[bench] run %d %s → %s" % [n, kept, VsTally.line("game", stage, miss, 11 + 12 * round_i, r)])
 	var done := FileAccess.open(OUT.path_join("done"), FileAccess.WRITE)
 	done.store_string(str(n))

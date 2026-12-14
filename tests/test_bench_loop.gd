@@ -15,3 +15,17 @@ func test_file_then_args_override_and_junk_is_ignored() -> void:
 	assert_str(c["runs"]).is_equal("5")
 	assert_str(c["limit"]).is_equal(BenchLoop.DEFAULTS["limit"])
 	assert_bool(c.has("bogus")).is_false()
+
+
+func test_tog_default_empty_and_read_from_file() -> void:
+	assert_str(BenchLoop.parse_cfg("")["tog"]).is_equal("")
+	assert_str(BenchLoop.parse_cfg("tog=oidang_fx/0;move_fx/1\n")["tog"]).is_equal("oidang_fx/0;move_fx/1")
+
+
+## 구간별 줄 (BenchSeg.line): 초·평균·p95·느린 수·분당 — bench_phone.py SEG 정규식이 읽는 모양.
+func test_seg_line_format() -> void:
+	var seg := load("res://tools/bench/bench_seg.gd")
+	var ms := [10.0, 20.0, 60.0, 40.0]
+	var s := [4, 130.0, 1, 2, ms]
+	assert_str(seg.line(3, "chochungdo", "w6 b1", s)).is_equal(
+		"[benchseg] 3 chochungdo w6 b1 frames 4 sec 0.1 avg 32.5 p95 60.0 slow50 1 slow33 2 per_min50 461.5")
