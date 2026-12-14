@@ -91,3 +91,17 @@ func test_draw_pool_by_mode() -> void:
 	assert_int(BossDraw.draws_on(pool, 3, 0)).is_equal(0)
 	assert_int(BossDraw.draws_on(pool, 3, 1)).is_equal(1)
 	assert_int(BossDraw.draws_on(pool, 3, 2)).is_equal(2)
+
+
+## 12-14 돌진 끝에 이어지는 것: 말 돌진이 도착하자마자 말에서 내려찍는 도끼 부채 베기 (짧은 예고, 묶기 없음, 내닫기로 피함).
+func test_ride_ends_with_axe_fan() -> void:
+	var ride: EnemyAttackData = _named(_d())["말 돌진"]
+	var axe := ride.follow_up
+	assert_object(axe).is_not_null()
+	assert_int(int(axe.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
+	assert_float(maxf(ride.recovery, ride.follow_gap)).is_between(0.3, 0.7)  # 도착하고 바로 (빗나간 긴 빈틈은 도끼 뒤로)
+	assert_float(ride.miss_recovery).is_equal(0.0)
+	assert_float(axe.windup).is_greater_equal(UnframedBoss.min_windup(_d(), axe))
+	assert_float(axe.root_time).is_equal(0.0)
+	assert_bool(BigHit.is_big(axe)).is_false()  # 이어지는 작은 타
+	assert_float(axe.recovery).is_greater_equal(1.0)  # 빈틈은 도끼 뒤
