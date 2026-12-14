@@ -3,6 +3,9 @@ extends RefCounted
 ## 영웅 날아감·뜸을 거는 곳과 매 프레임 판정 (HeroKnock 상태, HeroKnockData 수치): 우두머리 강타가 맞으면 시작,
 ## 날아가다 막히면 벽 박힘 → 튕김, 날아가는 길의 적은 한 번씩 영웅 공격으로 친다.
 
+## 영웅 표시: 지금 밀치기가 막히면 튕긴다 (arm_push → after_move).
+const PUSH_BOUNCE := &"push_wall_bounce"
+
 
 ## 적 e의 공격 d가 영웅 p를 맞혔다 (피해는 이미 들어감, EnemyActions.control). 날리거나 띄웠으면 true (큰 한 방 밀림 대신).
 static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockData = null) -> bool:
@@ -24,7 +27,7 @@ static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockDa
 	p._walk_vel = Vector2.ZERO
 	p._since_dash_end = 99.0
 	p.cc_guard.stop_pull()
-	p.knock.start(k, away, data)
+	p.knock.start(k, away, data, edge_px(p, away, data) if k == HeroKnockData.Knock.EDGE else -1.0)
 	p.knock.hit_ids[e.get_instance_id()] = true  # 친 우두머리는 날아가는 길에서 안 맞는다 (독립 검토)
 	var tree := p.get_tree() if p.is_inside_tree() else null
 	if data.stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, p):
@@ -34,17 +37,104 @@ static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockDa
 
 ## 매 물리 프레임 움직인 뒤 (Player._physics_process): moved = 실제로 간 거리, want = 가려던 거리.
 static func after_move(p: Player, moved: Vector2, want: Vector2) -> void:
+	if p.has_meta(PUSH_BOUNCE):
+		push_blocked(p, moved, want)
 	if not p.knock.flying():
 		return
 	var d := HeroKnockData.get_default()
 	var len := want.length()
-	if len > 1.0 and moved.dot(want / len) < len * d.wall_block and p.knock.wall_hit():
-		var tree := p.get_tree() if p.is_inside_tree() else null
-		if d.wall_stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, p):
-			GameTime.stop(tree, d.wall_stop, d.stop_scale)
-		Feedback.shake(d.wall_shake)
+	if len > 1.0 and moved.dot(want / len) < len * d.wall_block:
+		p.knock.wall_hit()  # 전장 끝·장애물 (화면 끝 밀침은 끝에 닿으면 HeroKnock.step이 스스로)
+	if p.knock.take_wall():
+		_wall_feel(p, d)
 	if p.is_inside_tree():
 		path_hits(p, p.get_tree().get_nodes_in_group(Enemy.GROUP), d)
+
+
+## 대장 밀치기에 벽 튕김을 건다 (EnemyActions.control 밀치기가 걸린 뒤): 광폭 밀기(BossFrenzyShove가 표시)·버티기 털기·셈 시작 밀치기.
+## 만주 밀어내기(wall_slam_root)는 제 벽꽝이 있어 뺀다. 메인 12-14 결정 — 막혔을 때만, 화면 끝까지 밀지는 않음.
+static func arm_push(e: Enemy, d: EnemyAttackData, p: Player) -> void:
+	if push_bounces(e, d):
+		p.set_meta(PUSH_BOUNCE, true)
+
+
+## 이 밀치기가 벽 튕김을 받나.
+static func push_bounces(e: Enemy, d: EnemyAttackData) -> bool:
+	if d == null or d.push_distance <= 0.0 or d.wall_slam_root > 0.0:
+		return false
+	if d.has_meta(PUSH_BOUNCE):
+		return true
+	var f := BossFrame.of(e)
+	return f != null and ((f.brace != null and d == f.brace.attack) or d == f.check_shove_attack)
+
+
+## 밀리는 동안 매 프레임: 밀리는 쪽으로 가려던 만큼의 wall_block 비율도 못 갔으면 (벽·장애물·전장 끝) 밀림을 끊고 튕긴다.
+static func push_blocked(p: Player, moved: Vector2, want: Vector2) -> void:
+	var pd := p.cc_guard.pull_dir()
+	if pd == Vector2.ZERO or p.knock.active():
+		p.remove_meta(PUSH_BOUNCE)
+		return
+	var d := HeroKnockData.get_default()
+	var along := want.dot(pd)
+	if along > 1.0 and moved.dot(pd) < along * d.wall_block:
+		p.remove_meta(PUSH_BOUNCE)
+		p.cc_guard.stop_pull()
+		p.knock.bounce_off(pd, d)
+
+
+## 벽 박힘 느낌: 멈춤·흔들림 (화면 끝 밀침이면 더 세게 + 화면을 벽 쪽으로 차고 꽝 소리).
+static func _wall_feel(p: Player, d: HeroKnockData) -> void:
+	var edge := p.knock.kind == HeroKnockData.Knock.EDGE
+	var stop := d.edge_wall_stop if edge else d.wall_stop
+	var tree := p.get_tree() if p.is_inside_tree() else null
+	if stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, p):
+		GameTime.stop(tree, stop, d.stop_scale)
+	var fb := Feedback.instance
+	if not edge:
+		Feedback.shake(d.wall_shake)
+		if fb:
+			for sfx in d.edge_sfx:
+				fb.play(sfx, 0.0)  # 강타 날아감 전장 끝도 같은 꽝 소리 (메인 12-14)
+		return
+	if fb == null:
+		return
+	var into := -p.knock.dir()  # 튕겨 나오는 쪽의 반대 = 벽
+	Feedback.vfx_burst(d.edge_vfx, p.global_position + into * p.body_radius, -into)  # 먹 터짐 (벽에서 되튀는 쪽으로)
+	fb.add_trauma(d.edge_shake, into)
+	fb.kick(into, d.edge_kick_px)
+	for sfx in d.edge_sfx:
+		fb.play(sfx, 0.0)
+
+
+## 화면 끝까지 거리 (EDGE): 흔들림 뺀 지금 화면에서 가장자리 여백·몸 반지름·HUD 몫을 뺀 안쪽 사각형까지 dir로. 카메라가 없으면 -1.
+static func edge_px(p: Player, dir: Vector2, d: HeroKnockData) -> float:
+	var vp := p.get_viewport() if p.is_inside_tree() else null
+	var r := CameraView.rect(vp)
+	if r.size.x <= 0.0:
+		return -1.0
+	var f := Feedback.feel_data()
+	var top := f.hud_top_px / 1280.0 * r.size.y if f else 0.0  # HUD 몫 (720x1280 기준 화면 px → 지금 화면 비율)
+	var bottom := f.hud_bottom_px / 1280.0 * r.size.y if f else 0.0
+	var pad := d.edge_margin + p.body_radius
+	var inner := Rect2(r.position + Vector2(pad, pad + top), r.size - Vector2(pad * 2.0, pad * 2.0 + top + bottom))
+	return ray_to_edge(p.global_position, dir, inner)
+
+
+## 순수 계산: from에서 dir로 사각형 rect 가장자리까지 거리 (from이 밖이거나 dir이 0이면 0).
+static func ray_to_edge(from: Vector2, dir: Vector2, rect: Rect2) -> float:
+	if dir.length_squared() < 0.0001 or rect.size.x <= 0.0 or rect.size.y <= 0.0 or not rect.has_point(from):
+		return 0.0
+	var n := dir.normalized()
+	var t := INF
+	if n.x > 0.0001:
+		t = minf(t, (rect.end.x - from.x) / n.x)
+	elif n.x < -0.0001:
+		t = minf(t, (rect.position.x - from.x) / n.x)
+	if n.y > 0.0001:
+		t = minf(t, (rect.end.y - from.y) / n.y)
+	elif n.y < -0.0001:
+		t = minf(t, (rect.position.y - from.y) / n.y)
+	return maxf(t, 0.0)
 
 
 ## 날아가는 길에 닿은 적을 한 번씩 친다: 영웅 평타 피해 × path_damage_mult, 날아가는 쪽 옆으로 밀침. 반환: 이번에 친 수.

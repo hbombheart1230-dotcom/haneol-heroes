@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="2_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="3_splat"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_pool.png" id="4_pool"]
+[ext_resource type="Resource" path="res://data/vfx/wall_bounce_ink.tres" id="5_wall"]
 
 [resource]
 script = ExtResource("1_hk")
@@ -43,3 +44,5 @@ splat_size = 120.0
 dust_tex = ExtResource("4_pool")
 dust_size = 110.0
 mark_life = 0.6
+edge_splat_mult = 2.2
+edge_vfx = ExtResource("5_wall")

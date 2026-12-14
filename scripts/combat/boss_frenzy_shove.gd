@@ -65,6 +65,8 @@ static func tick(e: Enemy, target: Node2D) -> void:
 		a.first_use[s.draw_name] = pool.first_windup_extra if pool else 0.3
 	var before := a.data
 	var c := settled(s, d.shove_settle)
+	if c.push_distance > 0.0:
+		c.set_meta(HeroKnockRun.PUSH_BOUNCE, true)  # 광폭 밀기: 막히면 벽 튕김 (메인 12-14)
 	if AttackSwap.to(a, c):  # 같은 종류는 위에서 이미 걸렀다 (문은 하나)
 		e.set_meta(SWAPPED, c)
 		e.set_meta(BEFORE, before)

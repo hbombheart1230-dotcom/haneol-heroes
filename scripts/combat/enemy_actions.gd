@@ -94,6 +94,7 @@ static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 		if p.apply_control(e, -dir * d.push_distance, d.pull_time):
 			BossPresence.on_control(e, d, p)
 			BossBinds.wall_slam(e, d, p)  # 만주 밀어내기: 벽에 꽝 → 묶임
+			HeroKnockRun.arm_push(e, d, p)  # 대장 밀치기: 막히면 벽 튕김 (광폭 밀기·털기·셈 밀치기)
 	elif HeroKnockRun.try_start(e, d, p):  # 우두머리 강타: 날아감·뜸 (HeroKnockData, 큰 한 방 밀림 대신)
 		pass
 	elif d.root_time <= 0.0 and d.kind != EnemyAttackData.Kind.PULL and e.attack.is_big_hit():
