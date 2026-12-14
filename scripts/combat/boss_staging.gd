@@ -106,7 +106,7 @@ func _setup_attack() -> void:
 func can_start(pos: Vector2) -> bool:
 	if chase and chase.busy():  # 따라붙는 예고·내닫기 중엔 치지 않는다
 		return false
-	if feel.onscreen_margin >= 0.0 and not on_screen(pos):
+	if feel.onscreen_margin >= 0.0 and not on_screen(pos) and not offscreen_ok(boss.attack.data):
 		return false
 	if feel.group_windup_cap > 0:
 		var busy := 0
@@ -120,6 +120,11 @@ func can_start(pos: Vector2) -> bool:
 			if o.attack and o.attack.state == EnemyAttack.State.WINDUP and is_group_big(o.attack.data):
 				return false  # 무리 큰 수는 한 번에 하나 (K3). data = 고른 다음 공격 (회복 끝에 고름), 예고는 begin에서 곧장 WINDUP이라 같은 틱 뒤 중장도 봄
 	return true
+
+
+## 화면 밖에서도 시작해도 되는 수인가 (BossFeelData.onscreen_free).
+func offscreen_ok(d: EnemyAttackData) -> bool:
+	return d != null and not feel.onscreen_free.is_empty() and feel.onscreen_free.has(String(d.resource_name))
 
 
 ## 무리 큰 수 하나 규칙을 쓰나: 중장(대장 아님)만 — 대장 싸움은 그대로.
