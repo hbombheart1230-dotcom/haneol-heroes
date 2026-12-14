@@ -818,3 +818,51 @@ msgstr "Thread hits every 0.6s (was 1s)"
 
 msgid "선이 세종까지 이어짐"
 msgstr "The thread reaches Sejong"
+
+msgid "알 낳기"
+msgstr "Brood"
+
+msgid "풀벌레·매화가 쓰러뜨린 졸병 자리에 먹 알이 남아 풀벌레로 깬다"
+msgstr "Grunts felled by critters or plum blossoms leave an ink egg that hatches a critter"
+
+msgid "알에서 2마리"
+msgstr "2 critters per egg"
+
+msgid "깬 벌레 +1.5초"
+msgstr "Hatchlings last 1.5s longer"
+
+msgid "깬 벌레 무는 횟수 +1"
+msgstr "Hatchlings bite once more"
+
+msgid "깨는 시간 1 → 0.4초"
+msgstr "Eggs hatch in 0.4s (was 1s)"
+
+msgid "매화에 맞은 졸병 셋에 하나도 알"
+msgstr "1 in 3 grunts hit by plum blossoms also leaves an egg"
+
+msgid "깬 벌레 최대 3 → 5"
+msgstr "Up to 5 hatchlings (was 3)"
+
+msgid "먹 옮겨 번짐"
+msgstr "Spreading Ink"
+
+msgid "먹에 쓰러진 졸병 자리에 먹 웅덩이가 번져 든 적을 느리게 한다"
+msgstr "Grunts felled by ink leave a spreading pool that slows foes inside"
+
+msgid "웅덩이 +1초"
+msgstr "Pools last 1s longer"
+
+msgid "웅덩이에 처음 든 졸병 0.3초 묶임"
+msgstr "Grunts first stepping into a pool are held 0.3s"
+
+msgid "웅덩이 반경 +25"
+msgstr "Pool radius +25"
+
+msgid "화폭에 갇힌 졸병 자리에도 웅덩이"
+msgstr "Grunts caught in the canvas also leave a pool"
+
+msgid "웅덩이 최대 4 → 6개"
+msgstr "Up to 6 pools (was 4)"
+
+msgid "끝난 웅덩이가 가까운 졸병에게 옮겨 번짐"
+msgstr "An expiring pool spreads to the nearest grunt"

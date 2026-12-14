@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_syn"]
+[ext_resource type="Script" path="res://scripts/run/branch_rule_egg.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/fx/branch_egg_look.gd" id="5_look"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="3_tex"]
+[ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="9_mod"]
+[ext_resource type="Script" path="res://scripts/run/rule_twist.gd" id="9_tw"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("5_look")
+tex = ExtResource("3_tex")
+color = Color(0.1, 0.08, 0.12, 0.7)
+size = Vector2(14, 18)
+wobble_from = 0.6
+wobble = 0.35
+
+[sub_resource type="Resource" id="Mod_0"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"per_egg"
+op = 0
+value = 1
+
+[sub_resource type="Resource" id="Twist_0"]
+script = ExtResource("9_tw")
+card = &"critter_more"
+mod = SubResource("Mod_0")
+line = "알에서 2마리"
+
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"life"
+op = 0
+value = 1.5
+
+[sub_resource type="Resource" id="Twist_1"]
+script = ExtResource("9_tw")
+card = &"critter_dmg"
+mod = SubResource("Mod_1")
+line = "깬 벌레 +1.5초"
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"bites"
+op = 0
+value = 1
+
+[sub_resource type="Resource" id="Twist_2"]
+script = ExtResource("9_tw")
+card = &"critter_long"
+mod = SubResource("Mod_2")
+line = "깬 벌레 무는 횟수 +1"
+
+[sub_resource type="Resource" id="Mod_3"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"hatch_time"
+op = 0
+value = -0.6
+
+[sub_resource type="Resource" id="Twist_3"]
+script = ExtResource("9_tw")
+card = &"critter_quick"
+mod = SubResource("Mod_3")
+line = "깨는 시간 1 → 0.4초"
+
+[sub_resource type="Resource" id="Mod_4"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"plum_every"
+op = 0
+value = 3
+
+[sub_resource type="Resource" id="Twist_4"]
+script = ExtResource("9_tw")
+card = &"plum_heal"
+mod = SubResource("Mod_4")
+line = "매화에 맞은 졸병 셋에 하나도 알"
+
+[sub_resource type="Resource" id="Mod_5"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"max_alive"
+op = 0
+value = 2
+
+[sub_resource type="Resource" id="Twist_5"]
+script = ExtResource("9_tw")
+card = &"plum_dmg"
+mod = SubResource("Mod_5")
+line = "깬 벌레 최대 3 → 5"
+
+[sub_resource type="Resource" id="Rule"]
+script = ExtResource("2_rule")
+skills = Array[StringName]([&"critters", &"plum"])
+hatch_time = 1.0
+per_egg = 1
+life = 3.0
+bites = 2
+max_alive = 3
+plum_every = 0
+max_eggs = 6
+size_mult = 0.75
+look = SubResource("Look")
+twists = Array[ExtResource("9_tw")]([SubResource("Twist_0"), SubResource("Twist_1"), SubResource("Twist_2"), SubResource("Twist_3"), SubResource("Twist_4"), SubResource("Twist_5")])
+
+[resource]
+script = ExtResource("1_syn")
+id = &"sd_rule_egg"
+title = "알 낳기"
+description = "풀벌레·매화가 쓰러뜨린 졸병 자리에 먹 알이 남아 풀벌레로 깬다"
+effect = SubResource("Rule")

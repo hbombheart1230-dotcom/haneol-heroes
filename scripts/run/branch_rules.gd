@@ -77,3 +77,5 @@ static func reset() -> void:
 	BranchRuleBolt.clear_live()
 	BranchRuleEcho.clear_live()
 	BranchRuleStars.clear_live()
+	BranchRuleEgg.clear_live()
+	BranchRulePool.clear_live()
