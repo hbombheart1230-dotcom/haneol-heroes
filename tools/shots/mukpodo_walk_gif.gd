@@ -45,21 +45,21 @@ func _run() -> void:
 	(main.get_node("HUD") as CanvasLayer).visible = false
 	await create_timer(3.0).timeout
 	var data := (load("res://data/enemies/mukpodo_squirrel.tres") as EnemyData).duplicate() as EnemyData
-	var boss := spawner.spawn_at(data, player.global_position + Vector2(-60, -680))
+	var boss := spawner.spawn_at(data, player.global_position + Vector2(-60, -1300))
 	var cam := Camera2D.new()
 	cam.zoom = (player.get_node("Camera2D") as Camera2D).zoom
 	main.add_child(cam)
 	cam.make_current()
 	cam.global_position = boss.global_position
 	boss.target = player
-	for i in 150:  # 혼 불 등장 뒤 걷기 시작 (공격은 계속 미룬다: 걷기만)
+	for i in 600:  # 혼 불 등장이 끝나 걷기 시작할 때까지 (공격은 계속 미룬다: 걷기만)
 		if boss.attack:
 			boss.attack.hold(0.2)
 		cam.global_position = boss.global_position + Vector2(0, -60)
 		await process_frame
-	print("[walk] warm v=%.0f chase=%s dash=%s step=%s k=%.2f move=%.0f dist=%.0f ice=%s" % [boss.velocity.length(), str(EnemySteer.chase(boss, [])),
-		str(BossChaseDash.velocity_of(boss)), str(BossFrameStep.velocity_of(boss)), boss.brain.speed_k if boss.brain else -1.0,
-		boss.data.move_speed, boss.global_position.distance_to(player.global_position), str(boss._ice_chase)])
+		if boss.velocity.length() > 100.0:
+			break
+	print("[walk] start v=%.0f dist=%.0f" % [boss.velocity.length(), boss.global_position.distance_to(player.global_position)])
 	Engine.time_scale = 0.25  # 느린 클라우드 그리기에서도 칸을 촘촘히 (시각은 게임 시각)
 	var shots: Array[Image] = []
 	var lines: PackedStringArray = []
@@ -67,7 +67,7 @@ func _run() -> void:
 	var rates: Array = []
 	var speeds: Array = []
 	var rig := EnemySprite3D.rig_of(boss)
-	while Time.get_ticks_msec() - t0 < 6000 and is_instance_valid(boss) and shots.size() < 70:
+	while Time.get_ticks_msec() - t0 < 6000 and is_instance_valid(boss) and shots.size() < 70 and boss.global_position.distance_to(player.global_position) > 260.0:
 		if boss.attack:
 			boss.attack.hold(0.2)
 		cam.global_position = boss.global_position + Vector2(0, -60)
