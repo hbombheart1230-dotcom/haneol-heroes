@@ -188,6 +188,7 @@ fixed_giant = SubResource("Giant")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
+onscreen_free = PackedStringArray("cannon")
 finale_slow_time = 1.65
 finale_slow_back = 0.75
 finale_zoom_in = 0.35
