@@ -13,7 +13,7 @@ var _cannons: Array[Sprite2D] = []
 
 static func attach(g: FixedGiant) -> GiantDeck:
 	var d := g.data
-	if d.deck == null or g.boss == null:
+	if (d.deck == null and d.deck_low == null) or g.boss == null:
 		return null
 	var n := GiantDeck.new()
 	n.name = "GiantDeck"
@@ -23,6 +23,12 @@ static func attach(g: FixedGiant) -> GiantDeck:
 	n._high = n._sprite(d.deck, d.deck_scale)
 	n._low = n._sprite(d.deck_low if d.deck_low else d.deck, d.deck_scale)
 	n._low.modulate.a = 0.0
+	if d.deck_low_front:  # 움직이는 거인 진흙 (오이당 12-14): 몸 앞, 땅 자리에 그대로 — 몸만 내려앉아 발·배가 진흙에 묻혀 보인다
+		n.remove_child(n._low)
+		g.boss.add_child(n._low)
+		n._low.z_index = 1
+		n._low.position = d.deck_offset
+		n._low.scale = Vector2(d.deck_scale, d.deck_scale * d.deck_low_squash)
 	for at in d.cannon_ports if d.cannon else PackedVector2Array():
 		var c := n._sprite(d.cannon, d.cannon_scale)
 		c.position = at * d.deck_scale

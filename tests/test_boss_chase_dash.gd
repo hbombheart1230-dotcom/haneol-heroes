@@ -50,7 +50,8 @@ func _run(e: Enemy, c: BossChaseDash, ticks: int) -> void:
 
 
 func test_bosses_and_melee_mids_have_it_ranged_and_support_do_not() -> void:
-	for id in ["waegun_commander", "boss_general", "jurchen_chieftain", "cc_frog", "waegun_elite", "elite_warrior", "jurchen_elite", "cc_mantis"]:
+	# 오이당(cc_frog)은 움직이는 거인 (12-14): 따라붙기 대신 크게 뛰기 (test_oidang_giant)
+	for id in ["waegun_commander", "boss_general", "jurchen_chieftain", "waegun_elite", "elite_warrior", "jurchen_elite", "cc_mantis"]:
 		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_object(d.boss_feel.chase_dash).override_failure_message(id).is_not_null()
 	for id in ["waegun_gunner_captain", "waegun_drummer", "khitan_bow_captain", "khitan_shaman", "jurchen_bow_captain", "jurchen_horn",
