@@ -1,0 +1,68 @@
+extends SceneTree
+## 기마 발 미끄러짐 전후 gif 프레임 (12-14 사용자 '기마병들 말발굽이랑 이동이 안맞아'): 실제 main 바닥에서 기마 적들이 영웅(멈춤·무적)에게
+## 달려와 돌진하는 모습을 게임 시각 secs초 찍는다. 새 기능을 부르지 않아 전(test/20.2)·후 가지에서 같은 스크립트로 찍는다.
+## godot --path . --resolution 720x1280 -s res://tools/shots/mount_slip_gif.gd -- <출력 폴더> <전장> <초> <적id> ...
+## 출력: f_000.png…, times.txt (tools/shots/frames_to_gif.py).
+
+const SLOW := 0.25
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var out := args[0]
+	var stage := StringName(args[1])
+	var secs := float(args[2])
+	DirAccess.make_dir_recursive_absolute(out)
+	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
+	ShotStage.skip_menus(stage)
+	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var stages: Array[StageTheme] = []
+	stages.assign(main.get("stages"))
+	if HeroRoute.index_of(stages, stage) < 0:
+		stages.append(load("res://data/stages/%s.tres" % stage) as StageTheme)
+		main.set("stages", stages)
+	root.add_child(main)
+	for i in 10:
+		await process_frame
+	var spawner := main.get_node("EnemySpawner") as EnemySpawner
+	spawner.active = false
+	for e in spawner.get_children():
+		if e is Enemy:
+			e.queue_free()
+	var player := main.get_node("Player") as Player
+	player.grant_invulnerability(999.0)
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	await create_timer(4.5).timeout
+	for e in spawner.get_children():
+		if e is Enemy:
+			e.queue_free()
+	for i in range(3, args.size()):
+		var d := load("res://data/enemies/%s.tres" % args[i]) as EnemyData
+		var row := i - 3
+		spawner.spawn_at(d, player.global_position + Vector2(-300.0 + 600.0 * (row % 2), -360.0 + 300.0 * row))
+	Engine.time_scale = SLOW  # 느린 그리기에서도 칸을 촘촘히 (시각은 게임 시각으로 적는다)
+	var t := 0.0
+	var n := 0
+	var lines := PackedStringArray()
+	var next := 0.0
+	while t < secs and n < 120:
+		await process_frame
+		t += root.get_process_delta_time()
+		if t < next:
+			continue
+		next = t + 1.0 / 15.0
+		await RenderingServer.frame_post_draw
+		var img := root.get_texture().get_image()
+		img.resize(img.get_width() / 2, img.get_height() / 2)
+		img.save_png("%s/f_%03d.png" % [out, n])
+		lines.append("%d" % int(t * 1000.0))
+		n += 1
+	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
+	f.store_string("\n".join(lines))
+	f.close()
+	print("MOUNT-GIF frames=%d secs=%.2f" % [n, t])
+	quit()
