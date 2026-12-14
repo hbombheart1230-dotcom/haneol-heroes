@@ -40,8 +40,8 @@ const GAP := &"cut_gap"
 @export var break_per_mark: float = 0.0
 ## 터짐 획 굵기 배율 (패 '날려 보냄'이 키움 — 길이는 그대로, 크기 ≤ 본체 1.1배).
 @export var burst_size: float = 1.0
-## 터질 때 화면 흔들림.
-@export var burst_shake: float = 0.12
+## 터질 때 화면 흔들림 (기본 0: 흔들림은 4번·반격만, 메인 12-14).
+@export var burst_shake: float = 0.0
 @export var look: BranchCutLook
 
 
