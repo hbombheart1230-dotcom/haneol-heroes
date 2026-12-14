@@ -57,6 +57,13 @@ func _run() -> void:
 	boss.process_mode = Node.PROCESS_MODE_DISABLED
 	var mat := boss.sprite.material as ShaderMaterial
 	(main.get_node("HUD") as CanvasLayer).visible = false  # 색 비교만: 위 체력 띠가 몸을 가리지 않게
+	var cam := Camera2D.new()  # 구역 넘기 카메라가 엇나가도 묵포공과 영웅이 한 화면에 (같은 확대)
+	cam.zoom = (player.get_node("Camera2D") as Camera2D).zoom
+	main.add_child(cam)
+	cam.global_position = boss.global_position + Vector2(0, 140)
+	cam.make_current()
+	for i in 3:
+		await process_frame
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", 40)
 	label.add_theme_color_override("font_color", Color(0.08, 0.07, 0.08))
