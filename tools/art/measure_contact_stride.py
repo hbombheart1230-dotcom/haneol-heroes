@@ -4,6 +4,7 @@
 예전 합 방식(measure_stride.py)은 한 바퀴에 디딘 한 쌍만 세어 달리기·질주(발이 뜨는 동작)를 절반 아래로 쟀다.
 오른쪽(방향 0)·왼쪽(반대 방향) 두 값이 15% 안으로 맞을 때만 믿는다 (아니면 표에 넣지 않고 줄에 '못 믿음').
 python tools/art/measure_contact_stride.py [--write]  → 표 + --write면 data/feel/stride_table.tres의 contact_stride·air_frame 줄만 바꾼다.
+절차 질주 다리(굽기 작업 "gallop")는 한쪽 잰 값이 식 값과 15% 안이면 식 값을 쓴다.
 대상 = EnemyMotionData.mount_ids 적들의 시트 (scripts/data/enemy_motion_data.gd 기본값).
 """
 import os
@@ -79,6 +80,24 @@ def air_frame(s):
     return min(range(n), key=lambda f: tot[f])
 
 
+def gallop_stride(name):
+    """굽기 작업에 "gallop"(ProcGallop 절차 질주 다리)이 있으면 식으로 낸 보폭(칸 px): 뒷다리 디딤 동안 발굽이 뒤로 가는 거리
+    2·L·sin(swing) (L = 피벗 높이 = 발굽까지)을 디딤 몫(stance)으로 나눈 한 바퀴 몸 거리 × 칸 px/m (frame / ortho_size).
+    한쪽만 땅에 닿는 각도(굳은 말 모델 왼쪽 줄)에서 픽셀 방식이 못 믿을 때 쓴다. 없으면 0."""
+    p = os.path.join(ms.res("res://tools/bake/jobs"), name + ".json")
+    if not os.path.exists(p):
+        return 0.0
+    import json
+    import math
+    j = json.load(open(p, encoding="utf-8"))
+    g = j.get("gallop")
+    if not g:
+        return 0.0
+    hind = [L for L in g["legs"] if L["name"].startswith("H")] or g["legs"]
+    sweep = max(2.0 * float(L["pivot"][1]) * math.sin(math.radians(float(L.get("swing", 24.0)))) for L in hind)
+    return sweep / float(g.get("stance", 0.4)) * float(j["frame"]) / float(j["ortho_size"])
+
+
 def mount_sheets():
     t = open(ms.res("res://scripts/data/enemy_motion_data.gd"), encoding="utf-8").read()
     ids = re.findall(r'"([a-z0-9_]+)"', re.search(r"var mount_ids.*", t).group(0))
@@ -101,6 +120,9 @@ def main():
         r, l = contact(s)
         ok = r > 0 and l > 0 and abs(r - l) <= AGREE * max(r, l)
         val = (r + l) / 2 if ok else 0.0
+        gs = gallop_stride(sheet.split("/")[-2])
+        if not ok and gs > 0 and max(r, l) > 0 and abs(max(r, l) - gs) <= AGREE * max(r, l, gs):
+            ok, val = True, gs  # 절차 질주: 식 값 (잰 한쪽과 15% 안이면)
         if ok:
             good[sheet] = val
             air[sheet] = air_frame(s)

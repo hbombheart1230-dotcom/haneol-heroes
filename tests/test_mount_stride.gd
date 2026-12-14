@@ -68,10 +68,9 @@ func test_mount_ids_are_real_and_measured() -> void:
 	for d in _mounts():
 		assert_object(d).is_not_null()
 		assert_object(d.sprite_sheet).is_not_null()
-	# 그림이 발을 디디는 시트는 디딘 발 보폭이 있다 (fg_rider는 발굽이 거의 안 움직이는 그림이라 못 잼 → 예전 방식, 다시 굽기 따로)
-	for id in ["yodong_rider", "gu_yan_rider", "yodong_ring_rider", "manchuria_ring_rider"]:
-		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
-		assert_float(StrideTable.get_default().contact_of(d.sprite_sheet)).is_greater(0.0)
+	# 모든 기마 시트에 디딘 발 보폭이 있다 (fg_rider: 굳은 말 다리를 절차 질주 ProcGallop으로 다시 구움, 12-14)
+	for d in _mounts():
+		assert_float(StrideTable.get_default().contact_of(d.sprite_sheet)).override_failure_message(d.id).is_greater(0.0)
 
 
 func test_walk_and_gallop_slip_in_band() -> void:
