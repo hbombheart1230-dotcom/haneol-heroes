@@ -1,6 +1,7 @@
 class_name PilsalCam
 extends RefCounted
-## 필살 카메라 (PilsalCamData): 대장 필살 마지막 칼이 치는 순간·영웅 4번 다 모아 놓기에 짧게 당겼다 돌아온다.
+## 필살 카메라 (PilsalCamData): 대장 필살 마지막 칼이 치는 순간에 짧게 당겼다 돌아온다.
+## 영웅 4번 다 모아 놓기 당김은 뺐다 (사용자 12-14 "4스킬 줌인은 빼고").
 ## 마무리 확대(ImpactFx)·광폭 멈춤(FrenzyFreeze)과 같은 카메라 표시(base_zoom·zoom_tween)를 쓴다: 그쪽 당김이 돌고 있으면 건너뜀
 ## (이름 붙은 더 큰 순간을 자르지 않게). 겉모습만 — 판정·시간은 그대로 (멈춤은 있는 GameTime.stop).
 
@@ -10,8 +11,6 @@ const PLAYED := &"pilsal_cam_played"
 const SKIPPED := &"pilsal_cam_skipped"
 
 static var _data: PilsalCamData
-## 영웅 필살을 부른 수 (도구·시험용).
-static var hero_calls: int = 0
 
 
 static func data() -> PilsalCamData:
@@ -65,12 +64,6 @@ static func boss_strike(e: Enemy, d: EnemyAttackData) -> void:
 	if fb and fb.is_inside_tree():
 		fb.add_trauma(c.boss_trauma, e.attack.aim_dir)
 		GameTime.stop(fb.get_tree(), c.boss_stop, c.boss_stop_scale)
-
-
-## 영웅 필살: 4번 다 모아 놓는 순간 (SkillFlow.cast_def, 영웅 넷 공통).
-static func hero_release() -> void:
-	hero_calls += 1
-	play(data().hero_zoom)
 
 
 ## 당긴다. 돌려주는 값 = 당긴 배율 (안 당겼으면 0).
