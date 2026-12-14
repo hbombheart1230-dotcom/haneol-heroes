@@ -45,7 +45,7 @@ func _draw() -> void:
 			continue
 		z_index = lk.z
 		var born := float(c["born"])
-		var surge := c.has("surge")
+		var surge: bool = (c as Dictionary).has("surge")
 		var whole := maxf(float(c["end"]) - (float(c["surge"]) if surge else born), 0.01)
 		var u := clampf((now - (float(c["surge"]) if surge else born)) / whole, 0.0, 1.0)
 		var e := clampf((u - lk.erode_from) / maxf(1.0 - lk.erode_from, 0.001), 0.0, 1.0)
