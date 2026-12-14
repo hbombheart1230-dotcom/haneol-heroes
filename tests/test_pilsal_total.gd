@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 대장 필살 '다 맞으면' 합 (사용자 12-14 "대장 필살기는 50%로 하자, 어려움·지옥에 높일 거를 남겨 둬야지"):
-## 가득 찬 체력에서 큰 박자 사슬의 모든 고리를 맞으면 주인 영웅 최대 체력의 약 50%가 빠진다 (보통).
+## 가득 찬 체력에서 큰 박자 사슬의 모든 고리를 맞으면 주인 영웅 최대 체력의 약 50%가 빠진다 (보통; 어려움 65·지옥 80, pilsal_level_mult).
 ## 사슬 한 타 = roundi(최대 체력 × BossFrame.chain_frac) — 데이터 피해로 올리지 않는다 (BossFrame.hit_damage).
 ## 피해 없는 고리(부르기·자세 잡기)도 영웅이 영역 안이면 같은 몫으로 맞는다 → 고리 수 전체로 나눈다.
 ## 와키자카(피하기 시험 틀): 잡기가 맞으면 곧장 마지막 칼 (잡기 + 칼), 잡기를 피하면 빠른 두 타 + 칼 — 큰 쪽이 50%.
@@ -21,8 +21,9 @@ const CASES := [
 	["chochungdo2_garden", "chochungdo2_mantis", "shin_saimdang"],
 	["mukpodo_garden", "mukpodo_squirrel", "shin_saimdang"],
 ]
-const TARGET := 0.5
-const SLACK := 0.02
+## 고른 난이도별 목표 (보통 50·어려움 65·지옥 80, BossFrameData.pilsal_level_mult).
+const TARGETS := [0.5, 0.65, 0.8]
+const SLACK := 0.03  # 타마다 반올림 (사임당 90: 사마귀 5타 지옥 78%, 개구리 어려움 67%)
 
 
 ## 사슬 고리 (큰 박자 공격부터 follow_up).
@@ -36,10 +37,10 @@ static func links(bb: BigBeatData) -> Array[EnemyAttackData]:
 
 
 ## 고리들을 다 맞은 합 (최대 체력 hp 대비 몫).
-static func total(f: BossFrameData, ls: Array, hp: int) -> float:
+static func total(f: BossFrameData, ls: Array, hp: int, mode: int = 0) -> float:
 	var sum := 0
 	for d: EnemyAttackData in ls:
-		sum += roundi(hp * BossFrame.chain_frac(f, d))
+		sum += roundi(hp * BossFrame.chain_frac(f, d) * BossFrame.level_mult(f, mode))
 	return float(sum) / hp
 
 
@@ -70,12 +71,14 @@ func _check(name: String, f: BossFrameData, ls: Array[EnemyAttackData], hero: St
 	var paths := {"all": ls}
 	if f.pilsal_dodge:  # 잡기가 맞으면 곧장 칼 / 잡기를 피하면 나머지
 		paths = {"grab": [ls[0], ls[-1]], "no_grab": ls.slice(1)}
-	var worst := 0.0
-	var parts := PackedStringArray()
-	for k in paths:
-		var t := total(f, paths[k], hp)
-		worst = maxf(worst, t)
-		parts.append("%s %d hits %.0f%%" % [k, (paths[k] as Array).size(), t * 100.0])
-	print("[pilsal-total] %-27s %-13s hp %d frac %.3f | %s" % [name, hero, hp, f.pilsal_hit_frac, " | ".join(parts)])
-	assert_float(worst).override_failure_message("%s pilsal total %.2f" % [name, worst]).is_between(TARGET - SLACK, TARGET + SLACK)
+	for mode in TARGETS.size():
+		var worst := 0.0
+		var parts := PackedStringArray()
+		for k in paths:
+			var t := total(f, paths[k], hp, mode)
+			worst = maxf(worst, t)
+			parts.append("%s %d hits %.0f%%" % [k, (paths[k] as Array).size(), t * 100.0])
+		print("[pilsal-total] %-27s %-13s mode %d hp %d frac %.3f | %s" % [name, hero, mode, hp, f.pilsal_hit_frac, " | ".join(parts)])
+		var want: float = TARGETS[mode]
+		assert_float(worst).override_failure_message("%s mode %d pilsal total %.2f" % [name, mode, worst]).is_between(want - SLACK, want + SLACK)
 

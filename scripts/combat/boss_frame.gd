@@ -104,7 +104,7 @@ static func hit_damage(e: Enemy, d: EnemyAttackData, p: Player) -> int:
 		return 0
 	var b := BossBigBeat.of(e)
 	if b and p and p.health and b.in_chain(d):  # 필살 사슬: 몫만 (데이터 피해로 올리지 않음 — 사슬 합을 몫으로 맞춤, 12-14 '다 맞으면 50%')
-		return roundi(p.health.max * chain_frac(f, d))
+		return roundi(p.health.max * chain_frac(f, d) * level_mult(f, e.difficulty_mode))
 	if d.frame_hp_frac > 0.0 and p and p.health:  # 몫을 따로 정한 수 (몰아치기 다음 타·욕심 벌 털기)
 		return maxi(d.damage, roundi(p.health.max * d.frame_hp_frac * float(d.get_meta(&"band_damage", 1.0))))
 	if f.big_hit_frac > 0.0 and p and p.health and BigHit.is_big(d):  # 큰 수: 영웅 최대 체력 대비 (빠른 작은 수는 데이터 피해)
@@ -115,6 +115,12 @@ static func hit_damage(e: Enemy, d: EnemyAttackData, p: Player) -> int:
 ## 필살 사슬 한 타의 몫 (영웅 최대 체력 대비): 피하기 시험 틀이면 잡기·빠른 타는 제 몫 (frame_hp_frac), 나머지는 pilsal_hit_frac.
 static func chain_frac(f: BossFrameData, d: EnemyAttackData) -> float:
 	return d.frame_hp_frac if f.pilsal_dodge and d.frame_hp_frac > 0.0 else f.pilsal_hit_frac
+
+
+## 고른 난이도의 필살 몫 배율 (표에 없는 단계는 마지막 값, 빈 표면 1).
+static func level_mult(f: BossFrameData, mode: int) -> float:
+	var t := f.pilsal_level_mult
+	return 1.0 if t.is_empty() else t[clampi(mode, 0, t.size() - 1)]
 
 
 ## 체크 동안 게이지 깎기 배율 (상대하는 영웅 id).
