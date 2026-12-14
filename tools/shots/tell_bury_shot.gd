@@ -10,6 +10,8 @@ const WAKI := "res://data/enemies/waegun_commander.tres"
 const SHIMAZU := "res://data/enemies/noryang_shimazu.tres"
 const HEAVY := "res://data/enemies/waegun_heavy.tres"
 const SHOTS := [15, 24, 33, 42]  # 예고 시작 뒤 프레임 (60fps): 0.25·0.40·0.55·0.70초
+## HH_STRIP=1: 기술 쓴 뒤 시간표 (쓴 프레임 9 + 0·50·100·200·300·450·600·800·1000·1200ms)
+const STRIP := [9, 12, 15, 21, 27, 36, 45, 57, 69, 81]
 
 
 func _initialize() -> void:
@@ -35,6 +37,12 @@ func _pick(e: Enemy, name: String, kind: int) -> EnemyAttackData:
 ## d = 라) 예고 테에 종이 테 + 인주 띠 (이미 있는 '기술 위 또렷함' 값을 켬)
 func _variant(tag: String) -> void:
 	if tag == "now":
+		return
+	if tag.begins_with("S") or tag == "W":  # 단계적 5겹 시제품 (StagedFxProto); S2는 예고 쪽 마·라도
+		StagedFxProto.apply(tag)
+		if tag == "S2":
+			_one_variant("d")
+			_one_variant("e")
 		return
 	for ch in tag:  # 여러 글자 = 묶음 (예: bde)
 		_one_variant(ch)
@@ -113,6 +121,11 @@ func _run() -> void:
 		var def := caster.def_of(sl)
 		if def:
 			def.vfx_level = lvl
+	var tag0 := OS.get_cmdline_user_args()[2] if OS.get_cmdline_user_args().size() > 2 else ""
+	var roots: Array = [player.hero]
+	for sl in [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.CHARGE, SkillCaster.Slot.COUNTER]:
+		roots.append(caster.def_of(sl))
+	StagedFxProto.apply_live(tag0, roots)
 	if player.hero.look_growth:
 		var tier := int(OS.get_environment("HH_TIER")) if OS.get_environment("HH_TIER") != "" else 4
 		LookTier.force(player.hero.look_growth.ramp.row, tier, player.hero.look_growth)
@@ -162,7 +175,12 @@ func _run() -> void:
 	var slot := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE,
 		"counter": SkillCaster.Slot.COUNTER}[slot_name] as SkillCaster.Slot
 	var rows: Array = []
-	for f in 61:
+	var strip := OS.get_environment("HH_STRIP") == "1"
+	var shots: Array = STRIP if strip else SHOTS
+	var layer_log := PackedStringArray()
+	var over3 := 0
+	var over2 := 0
+	for f in (82 if strip else 61):
 		if f == 9 and (mode == "both" or mode == "hero"):
 			caster.aim.active = true
 			caster.aim.dir = Vector2(-0.45, -1.0).normalized()
@@ -179,7 +197,14 @@ func _run() -> void:
 				e.attack.hold_left = 9.0
 		rows.append([RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
-		if f in SHOTS:
+		var lc := FxLayerCount.count()
+		if f >= 9:
+			layer_log.append("%d:%d/%d/%d" % [int((f - 9) * 1000 / 60.0), lc.x, lc.y, lc.z])
+			over3 += 1 if lc.x > 3 else 0
+			over2 += 1 if lc.y > 2 else 0
+		if f in shots:
+			if OS.get_environment("HH_LAYSRC") != "":
+				print("[laysrc] %d %s" % [int((f - 9) * 1000 / 60.0), FxLayerCount.sources()])
 			root.get_texture().get_image().save_png("%s/%s_%s_%s_%02d.png" % [out, tag, slot_name, mode, f])
 	var d := 0.0
 	var p := 0.0
@@ -191,5 +216,6 @@ func _run() -> void:
 		dm = maxi(dm, r[0])
 		pm = maxi(pm, r[1])
 	var n := maxi(rows.size(), 1)
+	print("[layers] %s %s %s over3 %d over2 %d | %s" % [tag, slot_name, mode, over3, over2, " ".join(layer_log)])
 	print("[bury] %s %s %s frames %d draws_avg %.1f draws_max %d prims_avg %.0f prims_max %d" % [tag, slot_name, mode, rows.size(), d / n, dm, p / n, pm])
 	quit()

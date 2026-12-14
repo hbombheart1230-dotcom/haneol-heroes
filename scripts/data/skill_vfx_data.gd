@@ -153,7 +153,13 @@ func glow_for(level: int) -> float:
 
 
 ## 밝기 배율 (조각·그림·띠).
+## 연구 시제품 (단계적 5겹 12-14, 기본 -1 = 안 씀): 0 이상이면 이 밝기로 고정 (크림 테두리 연기를 회먹으로).
+var proto_bright: float = -1.0
+
+
 func bright_for(level: int) -> float:
+	if proto_bright >= 0.0:
+		return proto_bright
 	var g := _growth()
 	return g.bright_at(level) if g else 1.0 + level_glow * level_of(level)
 

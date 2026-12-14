@@ -51,6 +51,8 @@ func _run() -> void:
 	if scene == "boss":
 		var d := ResourceLoader.load(BOSS, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
 		d.attack_fx = load("res://data/vfx/enemy/waki_fx.tres")  # 깊이 새로 읽은 데이터도 같은 벌 (겹 스위치가 닿게)
+		if OS.get_environment("HH_STAGED") != "":  # 단계적 5겹 시제품 (StagedFxProto, 12-14): W·S1·S2
+			StagedFxProto.apply(OS.get_environment("HH_STAGED"))
 		sp.boss_data = d
 		sp.waves.phase = WaveRunner.Phase.BOSS
 		sp.active = true
@@ -106,6 +108,9 @@ func _run() -> void:
 			limit = f + 90
 		zmax = maxf(zmax, c.zoom.x / maxf((c.get_meta(&"base_zoom", c.zoom) as Vector2).x, 0.01))
 		frames.append(_calls())
+		if strike >= 0 and f >= strike:  # 친 뒤 겹 수 (FxLayerCount, 12-14)
+			var lc := FxLayerCount.count()
+			print("[wlayers] %d %d %d %d" % [int((f - strike) * 1000 / 60.0), lc.x, lc.y, lc.z])
 		if shots > 0 and f % 2 == 0:  # 치는 순간 앞 0.5초(15장)는 메모리에 굴려 두었다가, 친 뒤로는 바로 남긴다
 			pre.append([f, root.get_texture().get_image()])
 			if strike < 0 and pre.size() > 15:
