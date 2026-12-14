@@ -75,3 +75,5 @@ static func reset() -> void:
 	BranchRuleTide.clear_live()
 	BranchRuleCrack.clear_live()
 	BranchRuleBolt.clear_live()
+	BranchRuleEcho.clear_live()
+	BranchRuleStars.clear_live()

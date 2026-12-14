@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_syn"]
+[ext_resource type="Script" path="res://scripts/run/branch_rule_echo.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/fx/branch_echo_look.gd" id="5_look"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="3_tex"]
+[ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="9_mod"]
+[ext_resource type="Script" path="res://scripts/run/rule_twist.gd" id="9_tw"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("5_look")
+tex = ExtResource("3_tex")
+color = Color(0.16, 0.2, 0.36, 0.45)
+arcs = 3
+arc_share = 0.55
+thick = 10.0
+life = 0.35
+grow_from = 0.5
+erode_from = 0.6
+z = -1
+
+[sub_resource type="Resource" id="Mod_0"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"echoes"
+op = 0
+value = 1
+
+[sub_resource type="Resource" id="Twist_0"]
+script = ExtResource("9_tw")
+card = &"jeong_dmg"
+mod = SubResource("Mod_0")
+line = "되울림 +1번"
+
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"radius"
+op = 0
+value = 30.0
+
+[sub_resource type="Resource" id="Twist_1"]
+script = ExtResource("9_tw")
+card = &"jeong_wide"
+mod = SubResource("Mod_1")
+line = "되울림 반경 +30"
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"delay"
+op = 0
+value = -0.25
+
+[sub_resource type="Resource" id="Twist_2"]
+script = ExtResource("9_tw")
+card = &"jeong_long"
+mod = SubResource("Mod_2")
+line = "되울림 사이 0.6 → 0.35초"
+
+[sub_resource type="Resource" id="Mod_3"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"enemy_gap"
+op = 0
+value = -0.3
+
+[sub_resource type="Resource" id="Twist_3"]
+script = ExtResource("9_tw")
+card = &"jeong_quick"
+mod = SubResource("Mod_3")
+line = "같은 적 다시 울림 0.8 → 0.5초"
+
+[sub_resource type="Resource" id="Mod_4"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"push"
+op = 0
+value = 40.0
+
+[sub_resource type="Resource" id="Twist_4"]
+script = ExtResource("9_tw")
+card = &"sundial_long"
+mod = SubResource("Mod_4")
+line = "미는 거리 +40"
+
+[sub_resource type="Resource" id="Mod_5"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"stop"
+op = 0
+value = 0.3
+
+[sub_resource type="Resource" id="Twist_5"]
+script = ExtResource("9_tw")
+card = &"sundial_dmg"
+mod = SubResource("Mod_5")
+line = "되울림에 맞은 졸병 0.3초 멈춤"
+
+[sub_resource type="Resource" id="Rule"]
+script = ExtResource("2_rule")
+skills = Array[StringName]([&"jeongeum", &"sundial"])
+echoes = 1
+radius = 60.0
+delay = 0.6
+enemy_gap = 0.8
+push = 40.0
+stop = 0.0
+frac = 0.3
+look = SubResource("Look")
+twists = Array[ExtResource("9_tw")]([SubResource("Twist_0"), SubResource("Twist_1"), SubResource("Twist_2"), SubResource("Twist_3"), SubResource("Twist_4"), SubResource("Twist_5")])
+
+[resource]
+script = ExtResource("1_syn")
+id = &"sj_rule_echo"
+title = "되울림"
+description = "글자에 맞은 자리에서 소리가 한 번 더 울려 졸병을 밀어낸다"
+effect = SubResource("Rule")

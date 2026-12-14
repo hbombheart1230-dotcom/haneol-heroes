@@ -773,3 +773,48 @@ msgstr "Struck grunts are held 0.3s"
 
 msgid "빨리 번짐 (0.15 → 0.05초)"
 msgstr "Jumps faster (0.15 → 0.05s)"
+
+msgid "되울림"
+msgstr "Echo"
+
+msgid "글자에 맞은 자리에서 소리가 한 번 더 울려 졸병을 밀어낸다"
+msgstr "Where a glyph strikes, the sound rings again and pushes grunts away"
+
+msgid "되울림 +1번"
+msgstr "+1 echo"
+
+msgid "되울림 반경 +30"
+msgstr "Echo radius +30"
+
+msgid "되울림 사이 0.6 → 0.35초"
+msgstr "Echo delay 0.6 → 0.35s"
+
+msgid "같은 적 다시 울림 0.8 → 0.5초"
+msgstr "Same foe echoes again after 0.5s (was 0.8s)"
+
+msgid "미는 거리 +40"
+msgstr "Push distance +40"
+
+msgid "되울림에 맞은 졸병 0.3초 멈춤"
+msgstr "Echoed grunts freeze 0.3s"
+
+msgid "별 잇기"
+msgstr "Star Thread"
+
+msgid "별이 떨어진 자리끼리 별빛 선으로 이어지고, 선을 지나는 적이 맞는다"
+msgstr "Where stars fall they are threaded with starlight; foes crossing the thread are hit"
+
+msgid "별 유지 +1.5초"
+msgstr "Stars last 1.5s longer"
+
+msgid "별빛 선 폭 +12"
+msgstr "Thread width +12"
+
+msgid "남는 별 3 → 5"
+msgstr "Up to 5 stars (was 3)"
+
+msgid "선 맞음 1 → 0.6초마다"
+msgstr "Thread hits every 0.6s (was 1s)"
+
+msgid "선이 세종까지 이어짐"
+msgstr "The thread reaches Sejong"
