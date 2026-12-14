@@ -138,3 +138,13 @@
 2. APK 의 `assets/.godot/imported/*` 크기를 각 `.import` 의 `path=` 로 원본에 이어 붙여 묶는다 (zip 의 compress_size).
 3. 두 APK 비교는 파일 이름에서 `-<md5>` 를 지우고 같은 이름끼리 뺀다.
 4. 쓰이는지: 원본의 `res://` 경로와 `.import` 의 uid 를 `scripts/ scenes/ data/ assets/` 의 .gd·.tres·.tscn 에서 찾는다 (`tests/test_export_excludes.gd` 가 제외 목록에 대해 같은 일을 한다).
+
+## 2026-12-14 다시 재기 (test/20.2 d6f23dcc, pck 462.6 MiB)
+
+- 20.2 머리에서 내보낸 pck를 원본 경로별로 묶고, project.godot에서 시작해 경로·uid·class_name·바이너리 .scn 의존을 따라가는 도달 검사를 돌렸다.
+  **안 쓰는 것은 거의 없다**: 3D로 바뀐 적도 구운 시트를 계속 쓴다 (시체 그림·동작 길이·3D 끔 시험 스위치·모델 실패 대비, `enemy_sprite_3d.gd`).
+- 뺀 것 (내보내기 제외, 3.0 MiB, 88개): 옛 시트 셋 `shield_wa_56`·`shield_biryeo`·`mk_mantis`, 어느 무대에도 안 나오는 중간 우두머리 다섯
+  (mk_squirrel·cc2_frog·myeong_ronin·noryang_ironclad·fg_driver — 정예판만 씀)의 데이터·소개 .tres·초상, `vfx/scorch.png`·`vfx/fire_counter.png`, 체력 강화 아이콘 4.
+- 함정: `data/feel/stride_table.tres`는 모든 시트 경로를 글자 열쇠로 적어 둬 단순 경로 검색으로는 다 '쓰임'으로 보인다.
+- Play: Godot AAB는 게임 자료를 install-time 애셋 팩(`assetPackInstallTime`)에 넣는다. 한도는 기본 모듈 500MB·애셋 팩 하나 1.5GB·합 4GB
+  (support.google.com/googleplay/android-developer/answer/9859372), 200MB는 모바일 데이터 경고뿐. 자세한 예상·나눌 계획은 메인 노트 apk_size_12-14.md.
