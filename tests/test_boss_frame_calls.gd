@@ -40,7 +40,7 @@ func test_numbers_and_all_frames() -> void:
 	assert_int(CALLS.groggy_gunners.count).is_equal(4)
 	assert_float(CALLS.groggy_gunner_leave).is_equal(0.8)  # 한 번 쏘고 흩어짐
 	assert_float(CALLS.wave_gap).is_equal(3.0)
-	assert_float(CALLS.entrance_hp).is_equal(0.7)
+	assert_float(CALLS.entrance_hp).is_equal(0.8)  # 필살 70%와 떨어지게 (글 읽힘 12-14)
 	assert_int(CALLS.entrance_melee_count).is_equal(12)
 	assert_int(CALLS.entrance_gunners.count).is_equal(5)
 	assert_float(CALLS.fall_back_px).is_equal(270.0)
