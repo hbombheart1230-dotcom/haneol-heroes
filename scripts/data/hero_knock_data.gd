@@ -72,6 +72,8 @@ enum Knock { AUTO, NONE, FLY, LAUNCH, EDGE }
 ## 벽 박힘 소리 (차례대로 다 냄), 먹 터짐 크기 배율.
 @export var edge_sfx: Array[StringName] = [&"thud", &"gugak_buk"]
 @export var edge_splat_mult: float = 1.7
+## 벽 박힘 먹 터짐 (영웅 몸 위 칸, 벽 쪽에서 되튀는 쪽으로 튐 — 땅 자국은 몸 아래라 무대 소품에 가려 덜 보였다). 비면 없음.
+@export var edge_vfx: SkillVfxData
 
 @export_group("날아가는 길의 적")
 ## 영웅 몸 둘레 이 거리(px) 안(적 몸 크기 더함)에 닿은 적을 한 번씩 친다: 영웅 평타 피해 × path_damage_mult, 옆으로 path_knock 밀침.

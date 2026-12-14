@@ -99,6 +99,7 @@ static func _wall_feel(p: Player, d: HeroKnockData) -> void:
 	if fb == null:
 		return
 	var into := -p.knock.dir()  # 튕겨 나오는 쪽의 반대 = 벽
+	Feedback.vfx_burst(d.edge_vfx, p.global_position + into * p.body_radius, -into)  # 먹 터짐 (벽에서 되튀는 쪽으로)
 	fb.add_trauma(d.edge_shake, into)
 	fb.kick(into, d.edge_kick_px)
 	for sfx in d.edge_sfx:
