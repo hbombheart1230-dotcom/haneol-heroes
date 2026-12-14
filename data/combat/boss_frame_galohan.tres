@@ -52,7 +52,7 @@ pilsal_hit_frac = 0.35
 check_time = 3.0
 check_armor = 0.4
 check_k = Dictionary[StringName, float]({
-&"gwanggaeto": 15.0,
+&"gwanggaeto": 9.0,
 &"sejong": 20.0,
 &"shin_saimdang": 8.0,
 &"yi_sun_sin": 35.0
@@ -67,7 +67,7 @@ skill_break = ExtResource("10_sb")
 check_window_count = 2
 check_simple_bar = true
 check_bar_k_mult = 1.0
-check_cc_k = 20.0
+check_cc_k = 4.0
 cc_cover = true
 check_window_reach = 160.0
 check_window_reach_margin = 30.0
