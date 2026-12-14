@@ -46,28 +46,28 @@ step_speed_mult = 1.5
 step_back = 0.4
 step_stuck = 0.2
 hold_scale = 0.5
-pilsal_lines = PackedFloat32Array(0.7, 0.35)
+pilsal_lines = PackedFloat32Array(0.85, 0.42)
 pilsal_repeat = 27.0
-pilsal_hit_frac = 0.26
+pilsal_hit_frac = 0.35
 check_time = 3.0
 check_armor = 0.4
 check_k = Dictionary[StringName, float]({
-&"gwanggaeto": 22.0,
-&"sejong": 20.0,
-&"shin_saimdang": 8.0,
-&"yi_sun_sin": 35.0
+&"gwanggaeto": 14.3,
+&"sejong": 13.0,
+&"shin_saimdang": 5.2,
+&"yi_sun_sin": 22.75
 })
-check_k_default = 20.0
+check_k_default = 13.0
 groggy_time = 3.2
-groggy_mult = 3.0
-groggy_cap = 0.2
+groggy_mult = 1.5
+groggy_cap = 0.12
 momentum_stacks = 3
 calls = ExtResource("9_calls")
 skill_break = ExtResource("10_sb")
 check_window_count = 2
 check_simple_bar = true
 check_bar_k_mult = 1.0
-check_cc_k = 20.0
+check_cc_k = 13.0
 cc_cover = true
 check_window_reach = 160.0
 check_window_reach_margin = 30.0

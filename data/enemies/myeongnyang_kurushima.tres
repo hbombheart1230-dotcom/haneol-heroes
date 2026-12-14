@@ -167,7 +167,8 @@ down_time = 3.0
 [sub_resource type="Resource" id="Giant"]
 script = ExtResource("bb_fixed_giant_data")
 open_after = PackedStringArray("cannon", "cannon_big", "cannon_draw")
-closed_mult = 0.3
+open_time = 2.0
+closed_mult = 0.2
 deck = ExtResource("deck_hi")
 deck_low = ExtResource("deck_lo")
 deck_scale = 0.95
@@ -188,6 +189,7 @@ fixed_giant = SubResource("Giant")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
+onscreen_free = PackedStringArray("cannon")
 finale_slow_time = 1.65
 finale_slow_back = 0.75
 finale_zoom_in = 0.35

@@ -12,6 +12,9 @@ extends Resource
 @export var pick_by_range: bool = true
 ## 보스 공격은 보스가 화면 안(가장자리에서 이 px 안쪽)에 있을 때만 시작한다 (화면 밖 돌진 금지). 음수면 끔.
 @export var onscreen_margin: float = 60.0
+## 화면 밖에서도 시작해도 되는 수 (EnemyAttackData.resource_name): 영웅 자리에 표시가 떨어지는 먼 수만 (구루시마 화포, 12-14).
+## 예고·표시는 영웅 자리라 화면 안에 보인다. 비면 모든 수가 화면 안 문턱을 지킨다.
+@export var onscreen_free: PackedStringArray = PackedStringArray()
 
 @export_group("추격")
 ## 0보다 크면 보스 이동 속도를 이 값으로 (쉬지 않고 쫓아오는 우두머리). 0 = EnemyData.move_speed 그대로.
