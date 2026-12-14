@@ -28,7 +28,8 @@ func test_boss_data_matches_bake_job() -> void:
 		assert_int(d.frame).is_equal(int(job["frame"]))
 		assert_float(d.ortho_size).is_equal(float(job["ortho_size"]))
 		assert_float(d.render_scale).is_equal(e.hires_render_scale if e.hires_render_scale > 0.0 else 2.0)  # 고해상 (12-13, 기본): S20 늘림 1.25 이하
-		assert_float(d.render_scale).is_less_equal(3.5)
+		var giant: bool = e.boss_feel != null and e.boss_feel.fixed_giant != null
+		assert_float(d.render_scale).override_failure_message(path).is_less_equal(5.0 if giant else 3.5)  # 초거대 (250+, 12-14)는 5.0까지
 		assert_int(d.upper_bones.size()).is_greater(0)
 		for a in job["anims"]:
 			var c := d.clip(String(a["key"]))

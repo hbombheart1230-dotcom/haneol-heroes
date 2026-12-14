@@ -7,6 +7,8 @@ extends Node2D
 const META_CAST := &"fling_done"
 
 static var _last := -1000.0
+## 마지막으로 띄운 날림 (blast 직후 부르는 쪽이 on_bump를 단다).
+static var last: EnemyFling
 ## 지금 날아가는 처치 몸 수 (kill_max_live).
 static var kill_live := 0
 ## 날리기 주사위는 따로 (전역 난수를 당기지 않아 시뮬 짝 비교가 덜 흔들리게, 독립 검토).
@@ -17,6 +19,8 @@ var player: Player
 var dmg := 0
 var data: EnemyFlingData
 var _dir := Vector2.ZERO
+## 길에서 다른 적을 친 뒤 (o: Enemy, dir: Vector2) — 갈래 규칙 물살의 연쇄·부딪혀 비틀거림. 비면 없음.
+var on_bump: Callable
 var _prev := Vector2.ZERO
 var _prev_cov := 0.0
 var _hit := {}
@@ -119,6 +123,7 @@ static func _launch(en: Enemy, dir: Vector2, amount: int, p: Player, d: EnemyFli
 	f._dir = dir
 	f._prev = en.global_position
 	f._prev_cov = en.launch.covered()
+	last = f
 	f.dead = en.health != null and en.health.is_dead()
 	if f.dead:
 		kill_live += 1
@@ -226,6 +231,8 @@ func path_hits(enemies: Array) -> int:
 			side = -side
 		o.apply_knockback((side * 0.7 + _dir * 0.5).normalized() * data.path_knock)
 		HitImpact.on_enemy(o, en.global_position, 3, Color(1, 1, 1, 0.9))
+		if on_bump.is_valid():
+			on_bump.call(o, _dir)
 		n += 1
 	return n
 

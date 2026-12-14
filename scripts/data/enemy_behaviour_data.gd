@@ -115,6 +115,9 @@ enum Style { CHASE, HOP, AMBUSH }
 @export var hop_swerve_deg: float = 45.0
 ## 켜면 영웅 쪽이 아니라 옆으로 (뛸 때마다 좌우를 바꿈) 뛴다: 거리를 지키는 쏘는 적 (초충도 방아깨비 명궁 '뛰며 쏘기').
 @export var hop_around: bool = false
+## 0보다 크면 영웅과 이 거리(px)보다 가까이 뛰어들지 않는다 — 한 번 뛰는 길이를 남은 거리만큼 줄이고, 안이면 뛰지 않는다
+## (거인 오이당 12-14: 영웅 머리 위로 뛰어넘던 것). 0 = 예전처럼 늘 hop_distance.
+@export var hop_stop: float = 0.0
 
 @export_group("매복 (AMBUSH)")
 ## 플레이어가 이 거리 안에 오면 모습을 드러낸다. 그 전에는 흐릿하고 느리게.

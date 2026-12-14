@@ -35,7 +35,7 @@ extends Resource
 @export var sprite_offset: Vector2 = Vector2(0, -30)
 ## 기술 모습 성장 (첫 깸마다 한 단계, 결만: 색 띠·먹 꼬리·붓 번짐·소리 겹, LookTier). 비면 없음.
 @export var look_growth: HeroLookGrowth
-## 늘 켜진 얇은 몸 테두리 (EvadeRim이 회피 금테가 꺼져 있을 때 그린다): 붉은 옷 영웅이 붉은 적 예고와 섞이지 않게
+## 늘 켜진 얇은 몸 테두리 (EvadeRim이 다른 테두리가 꺼져 있을 때 그린다): 붉은 옷 영웅이 붉은 적 예고와 섞이지 않게
 ## (사용자 2026-12-05 세종 '가'). 알파 0이면 없음. 굵기(px)는 방향마다 jitter만큼 들쭉날쭉 (마른 붓 결, 0 = 고른 테).
 @export var idle_rim_color: Color = Color(1.0, 0.82, 0.35, 0.0)
 @export var idle_rim_px: float = 1.6
@@ -55,14 +55,12 @@ extends Resource
 @export var move_decel_time: float = 0.0
 ## 피격 후 무적 시간(초).
 @export var hurt_invuln_time: float = 0.6
-## 회피 성공(예고 원을 대시로 벗어남) 즉시 무적 시간(초).
-@export var evade_invuln_time: float = 1.0
+## 회피 성공(예고 원을 대시로 벗어남) 즉시 무적 시간(초). 12-14부터 0 (사용자 '추천').
+@export var evade_invuln_time: float = 0.0
 
 @export_group("대시")
 @export var dash_distance: float = 260.0
 @export var dash_duration: float = 0.12
-## 내닫기가 끝난 뒤 더 무적인 초 (사용자 12-13 A, DashAfterInvulnData가 켬/끔). 스쳐 피하기 무적과 겹치면 긴 쪽.
-@export var dash_after_invuln: float = 0.0
 @export var max_dash_charges: int = 2
 @export var dash_recharge_time: float = 1.2
 ## 0보다 크면 대시 경로 옆의 적을 이 힘으로 밀쳐 낸다 (광개토대왕 돌격). 대시 한 번에 적마다 한 번.

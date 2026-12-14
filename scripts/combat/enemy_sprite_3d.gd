@@ -112,8 +112,8 @@ static func data_path(id: StringName) -> String:
 
 ## 그 적의 3D 설정 (없거나 모델이 없으면 null).
 static func live_data(d: EnemyData) -> Live3DHeroData:
-	if d == null or d.sprite_sheet == null or not ResourceLoader.exists(data_path(d.id)) or not MidBossArt.allows(d) or not EliteArt.allows(d):
-		return null  # 중간 우두머리·정예는 스위치 '중간 우두머리 그림'·'정예 그림'이 3D일 때만 (12-13)
+	if d == null or d.sprite_sheet == null or not ResourceLoader.exists(data_path(d.id)):
+		return null
 	var l := load(data_path(d.id)) as Live3DHeroData
 	if l == null or not ResourceLoader.exists(l.model_path):
 		return null
@@ -224,6 +224,8 @@ static func material_for(d: EnemyData, l: Live3DHeroData, affix: EliteAffixData)
 	m.set_shader_parameter("halo_alpha", d.rim_halo)
 	m.set_shader_parameter("ghost_rim_mix", d.ghost_rim_mix)
 	BossInk.apply(m, d)  # 우두머리 먹 테두리 (구운 그림과 같은 값)
+	if d.tone:  # 무대 색 맞추기 (먹 테두리 덮어쓰기가 남게 BossInk 뒤에)
+		d.tone.apply(m)
 	EnemyLook.apply_flash_style(m)
 	return m
 
@@ -249,8 +251,11 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 		rig.play_body(key, false, maxf(t - float(clip.get("start", 0.0)), 0.0), 0.0)
 	elif key != anim and bool(clip.get("loop", false)):  # 3D만의 되풀이 동작 (덮치기 달리기 등): 시트 칸이 멈춰 있어도 돈다
 		rig.play_body(key, false, -1.0, 1.0)
+	elif key == "run":
+		var k := move_clip(e, l)
+		rig.play_body(k, false, -1.0, run_rate(e, l, l.walk_px_per_sec if k == "walk" else -1.0))
 	else:
-		rig.play_body(key, false, -1.0, run_rate(e, l) if key == "run" else e.sprite.speed_scale)
+		rig.play_body(key, false, -1.0, e.sprite.speed_scale)
 
 
 ## 공격 중이면 그 공격의 3D 동작 (EnemyAttackData.live_anim, 설정에 있을 때만), 아니면 시트 동작 그대로.
@@ -263,11 +268,30 @@ static func live_key(e: Enemy, anim: String, l: Live3DHeroData) -> String:
 	return String(a.data.live_anim) if not l.clip(String(a.data.live_anim)).is_empty() else anim
 
 
+## 3D 걷기 재생 범위 (12-14 발 미끄러짐 표: 0.4~1.6이면 빠른 중장(시마즈 2.5배·사진 대장 1.5배)·느린 사마귀(0.8)가 미끄러졌다).
+## 3D 동작은 칸이 없어 수레바퀴 착시가 없다. 위는 다리가 흐려 보이기 전까지.
+const RUN_RATE_MIN := 0.05
+const RUN_RATE_MAX := 4.5
+
+
 ## 걷기 재생 빠르기를 실제 이동에 맞춘다 (run_px_per_sec가 있을 때만, 우두머리 포함). 없으면 스프라이트 속도 그대로.
-static func run_rate(e: Enemy, l: Live3DHeroData) -> float:
+## 걷기 동작이 따로 있으면 (walk_px_per_sec, 사마귀처럼 달리기가 질주뿐) 느릴 때는 걷기, 빠를 때는 달리기.
+## 두 보정의 기하평균에서 바꾼다: 거기서 두 동작의 재생 배율이 1을 사이에 두고 같은 몫만큼 벗어난다 (12-14).
+static func move_clip(e: Enemy, l: Live3DHeroData) -> String:
+	if l.walk_px_per_sec <= 0.0 or l.run_px_per_sec <= 0.0 or l.clip("walk").is_empty():
+		return "run"
+	return "walk" if e.velocity.length() < sqrt(l.walk_px_per_sec * l.run_px_per_sec) * EnemySprite.look(e) else "run"
+
+
+## px: 이 동작의 1배속 빠르기 (음수 = 달리기 보정 run_px_per_sec).
+static func run_rate(e: Enemy, l: Live3DHeroData, px := -1.0) -> float:
+	if px > 0.0:
+		return clampf(e.velocity.length() / (px * EnemySprite.look(e)), RUN_RATE_MIN, RUN_RATE_MAX)
+	if l.run_px_per_sec <= 0.0 and MountStride.is_mount(e):
+		return e.sprite.speed_scale  # 기마 (갈로한 말 돌진): 3D run은 시트 길이로 맞춰 구운 동작이라 시트 배율이 그대로 맞다 (durations, 12-14)
 	if l.run_px_per_sec <= 0.0:
 		return minf(e.sprite.speed_scale, 2.6)  # 구운 시트 보폭 배율을 3D 동작에 그대로 쓰지 않게 상한 (클립 길이가 다를 수 있음, 독립 검토 12-13)
-	return clampf(e.velocity.length() / (l.run_px_per_sec * EnemySprite.look(e)), 0.4, 1.6)  # 보폭은 그려진 크기 따라 (크기 기준표 12-13, 발 미끄러짐 없게)
+	return clampf(e.velocity.length() / (l.run_px_per_sec * EnemySprite.look(e)), RUN_RATE_MIN, RUN_RATE_MAX)  # 보폭은 그려진 크기 따라 (크기 기준표 12-13, 발 미끄러짐 없게)
 
 
 ## 맞는 동작을 처음부터 (EnemySprite.start_hit 뒤).

@@ -1,13 +1,11 @@
 extends GdUnitTestSuite
-## 밀린 물리 따라잡기 (PhysicsCatchup, 끊김 12-13): 파일 값이 시험 스위치 기본과 같고, 시뮬·시험(headless)과 빨리 돌리는 봇은 엔진 값을 안 건드린다.
+## 밀린 물리 따라잡기 (PhysicsCatchup, 끊김 12-13): 파일 값 4 (12-14 스위치 접음, 출시·시험판 같음), 시뮬·시험(headless)과 빨리 돌리는 봇은 엔진 값을 안 건드린다.
 ## 숫자는 데이터에서 읽는다 (기준 4절).
 
 
-func test_file_value_is_toggle_default() -> void:
+func test_file_value_is_four() -> void:
 	var d := load(PhysicsCatchup.PATH) as PhysicsCatchup
-	var it := _toggle()
-	assert_bool(it.is_empty()).is_false()
-	assert_int(int((it["values"] as Array)[int(it["default"])])).is_equal(d.max_steps)
+	assert_int(d.max_steps).is_equal(4)
 	assert_int(d.max_steps).is_less(int(ProjectSettings.get_setting("physics/common/max_physics_steps_per_frame", 8)))
 
 
@@ -31,15 +29,3 @@ func test_put_sets_engine_value() -> void:
 	assert_bool(PhysicsCatchup.put(null)).is_false()
 	assert_int(Engine.max_physics_steps_per_frame).is_equal(d.max_steps)
 	Engine.max_physics_steps_per_frame = before
-
-
-func test_toggle_values_in_range() -> void:
-	for v in _toggle()["values"] as Array:  # @export_range(1, 8)
-		assert_int(int(v)).is_between(1, 8)
-
-
-func _toggle() -> Dictionary:
-	for it in TestToggles.items():
-		if String(it["id"]) == "physics_catchup":
-			return it
-	return {}

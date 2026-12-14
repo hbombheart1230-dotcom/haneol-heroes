@@ -1,10 +1,9 @@
 extends GdUnitTestSuite
-## 회피 성공 무적 표시 (사용자 승인): 무적 1초 동안 영웅 몸에 옅은 금빛 테두리, 남은 시간이 줄수록 옅어짐, 피격 무적과는 따로.
-## 튜토리얼 반격 단계에 "피한 뒤 1초 동안은 맞지 않습니다".
+## 영웅 몸 테두리 (EvadeRim): 회피 성공 무적 금테는 12-14에 뺐다 (회피 무적 0, 사용자 '추천') — 피해도 테두리 없음.
+## 내닫기 끝 무적 먹빛 테두리도 12-14에 뺐다 (무적 자체를 없앰). 늘 켜진 테두리는 그대로. 튜토리얼 반격 단계 글은 무적 이야기 없이 (12-14).
 
 const YI := preload("res://data/heroes/yi_sun_sin.tres")
 const TUTORIAL := preload("res://data/tutorial/controls.tres")
-const DT := 1.0 / 60.0
 
 
 func _player() -> Player:
@@ -28,20 +27,15 @@ func _rim(p: Player) -> EvadeRim:
 	return r
 
 
-func test_rim_only_after_evade_and_fades() -> void:
+## 회피 금테는 없다: 무적을 쥐여 줘도 (예전 장치 값 1초) 피한 뒤 테두리가 켜지지 않는다.
+func test_no_rim_after_evade() -> void:
 	var p := _player()
+	p.evade_invuln_time = 1.0
 	var r := _rim(p)
 	assert_float(r.strength()).is_equal(0.0)
 	p.grant_invulnerability(1.0)  # 회피가 아닌 무적 (보스 연출 등): 테두리 없음
 	assert_float(r.strength()).is_equal(0.0)
 	p.register_evade()
-	assert_float(r.strength()).is_equal_approx(1.0, 0.01)
-	for i in 30:
-		p.compute_velocity(DT)
-	var half := r.strength()
-	assert_float(half).is_between(0.3, 0.7)  # 남은 시간만큼 옅어짐
-	for i in 40:
-		p.compute_velocity(DT)
 	assert_float(r.strength()).is_equal(0.0)
 
 
@@ -62,12 +56,15 @@ func test_rim_draws_in_tree() -> void:
 	assert_bool(is_instance_valid(r)).is_true()
 
 
-func test_tutorial_counter_says_one_second_invulnerable() -> void:
+func test_tutorial_counter_has_no_invuln_claim() -> void:
 	var found := false
 	for s in TUTORIAL.steps:
 		if s.event == &"skill_counter":
-			assert_str(s.hint).contains("1초 동안은 맞지 않습니다")
-			assert_str(s.button_hint).contains("1초 동안은 맞지 않습니다")
+			for t: String in [s.hint, s.button_hint]:
+				assert_str(t).contains("피한 뒤")
+				assert_str(t).contains("곧바로")
+				assert_str(t).not_contains("맞지 않습니다")
+				assert_str(t).not_contains("금빛 테두리")
 			found = true
 		if s.event == &"skill_dash":
 			assert_str(String(s.hero_hints.get("yi_sun_sin", ""))).contains("뒤로 빠지기")
@@ -89,7 +86,7 @@ func test_idle_rim_only_sejong_and_fainter_than_evade() -> void:
 	assert_float(_rim(p).idle_color().a).is_equal(0.0)  # 순신: 없음
 
 
-## 늘 테두리는 그림 칸이 그대로면 다시 그리지 않는다 (금테가 켜진 동안은 매 틀).
+## 늘 테두리는 그림 칸이 그대로면 다시 그리지 않는다 (테두리가 켜진 동안은 매 틀).
 func test_idle_rim_redraws_only_on_frame_change() -> void:
 	var p := _player()
 	var r := _rim(p)
@@ -101,6 +98,6 @@ func test_idle_rim_redraws_only_on_frame_change() -> void:
 	if r.sprite.sprite_frames.get_frame_count(r.sprite.animation) > 1:
 		assert_bool(r.needs_redraw()).is_true()  # 칸이 바뀜
 	assert_bool(r.needs_redraw()).is_false()
-	p.register_evade()
-	assert_bool(r.needs_redraw()).is_true()  # 금테 켜짐: 매 틀
+	p.brace.start(1.0, 1.0)  # 단단해짐 테두리 켜짐
+	assert_bool(r.needs_redraw()).is_true()  # 테두리 켜짐: 매 틀
 	assert_bool(r.needs_redraw()).is_true()

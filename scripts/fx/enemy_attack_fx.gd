@@ -232,6 +232,43 @@ static func _scale(e: Enemy, fx: EnemyFxSet) -> float:
 	return (fx.size_scale if fx else 1.0) * clampf(_body(e) / REF_BODY, BODY_SCALE_MIN, BODY_SCALE_MAX)
 
 
+## 단계 넘김 (BossPhases): 옛 붉은 인장(boss_phase_seal.png)이 떨어지던 자리에 그 우두머리 제 붓 그림 — 바닥 터짐을 몸 둘레에
+## (사용자 12-14 '빨간 인장 덩어리': 빨강은 예고 전용, 붓 그림만). 그릴 그림이 없으면 false (부르는 쪽이 옛 인장).
+static func phase_burst(e: Enemy) -> bool:
+	var fx := _fx_of(e)
+	var v := phase_vfx(fx)
+	if v == null:
+		return false
+	var p := {"strip": false, "pos": e.global_position, "dir": Vector2.RIGHT, "fit": _body(e) * PHASE_K}
+	play(v, p, _scale(e, fx), fx.art_under_bodies or fx.slam_under_bodies, fx.boost())
+	return true
+
+
+## 단계 넘김 고리의 칠해진 반지름 = 몸 반지름 × 이 배율 (옛 인장 지름 180px 둘레, 몸 밖으로 번지게).
+const PHASE_K := 2.6
+
+
+## 단계 넘김 그림 고르기 (순수, 시험용): 벌의 phase → 영웅급 벌의 phase → 영웅급 충격파·내려찍기 → 뛰어내려 찍기 → 벌 충격파·내려찍기.
+static func phase_vfx(fx: EnemyFxSet) -> SkillVfxData:
+	if fx == null:
+		return null
+	if fx.phase:
+		return fx.phase
+	if fx.grade == EnemyFxSet.Grade.HERO and fx.hero and fx.hero.phase:
+		return fx.hero.phase
+	for k in [K.SHOCKWAVE, K.SLAM]:
+		var h := fx.hero_slot(EnemyFxSet.Slot.IMPACT, k)
+		if h:
+			return h
+	if fx.landing:
+		return fx.landing
+	for k in [K.SHOCKWAVE, K.SLAM]:
+		var v := fx.get_slot(EnemyFxSet.Slot.IMPACT, k)
+		if v:
+			return v
+	return null
+
+
 ## 우두머리 표시(BossMark)가 터질 때 (BossMarkData.top_vfx): 몸 위 층에, 원은 표시 반지름에 맞춰.
 ## source = 표시를 깐 우두머리 (그 벌의 맞는 순간 세기·영웅급 표시 그림).
 static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = null) -> void:

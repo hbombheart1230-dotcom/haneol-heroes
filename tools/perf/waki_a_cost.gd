@@ -2,7 +2,7 @@ extends SceneTree
 ## 와키자카 A (메인 12-13: 무력화 막대·깃발 알림·막힘 먹 튐) 그리기 비용: 같은 장면에서 두 마디를 잰다.
 ##   check: 필살 앞 기 모으기(BossBreakCheck.start)부터 frames 프레임 — 그동안 20프레임마다 맞음 (막대가 깎임).
 ##   flag : 군기를 세운 순간(EnemyActions.plant)부터 frames 프레임 — 그동안 20프레임마다 우두머리를 침 ('막힘').
-## 체크가 있는 '지금' 틀이어야 하니 HH_WAKI_MODE=now로 돌린다. int에도 있는 API만 (전후를 같은 도구로).
+## (12-14부터 와키자카는 늘 '아주 빠름' — HH_WAKI_MODE는 없어졌다.) int에도 있는 API만 (전후를 같은 도구로).
 ## HH_WAKI_MODE=now godot --path . --resolution 720x1280 -s res://tools/perf/waki_a_cost.gd -- [무대] [영웅] [frames] [out 폴더]
 ## 결과 줄: WAKIACOST check|flag frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n>
 

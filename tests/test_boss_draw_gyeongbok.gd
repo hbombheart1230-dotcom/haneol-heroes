@@ -46,6 +46,9 @@ func test_drawn_hook_is_short_and_wide_unlike_the_normal_hook() -> void:
 	for a: EnemyAttackData in boss.patterns:
 		if a.kind == EnemyAttackData.Kind.PULL:
 			normal = a
+	for t: EnemyTraitData in boss.traits:  # 12-14 보통 갈고리 창 → 사냥 고리: 긴 갈고리는 어려움+ 버릇 읽기에만 남음
+		if normal == null and t.habit_far_attack and t.habit_far_attack.kind == EnemyAttackData.Kind.PULL:
+			normal = t.habit_far_attack
 	assert_object(normal).is_not_null()
 	var drawn := load(DIR % "hook_spear") as EnemyAttackData
 	assert_int(drawn.kind).is_equal(EnemyAttackData.Kind.PULL)

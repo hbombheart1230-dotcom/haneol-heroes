@@ -1,14 +1,18 @@
 class_name BossMoveTally
 extends RefCounted
-## 대장 기술별 셈 (메인 12-14): 판 끝에 한 줄 — [boss-moves] <누구> <우두머리> name=<기술> starts=<쓰기 시작> hits=<쓰기 마침> chained=<같은 수 연속> blows=<모든 타> | ...
+## 대장 기술별 셈 (메인 12-14): 판 끝에 한 줄 — [boss-moves] <누구> <우두머리> name=<기술> starts=<쓰기 시작> hits=<쓰기 마침> chained=<같은 수 연속> blows=<모든 타> land=<맞힌 쓰기> | ...
 ## 이어치기(follow_up 사슬, 예: 3연 베기)는 한 번 쓴 것: 첫 타 예고만 starts·hits·chained에 들고, 뒤따르는 타는 blows에만.
 ##   starts  첫 타 예고(WINDUP)를 시작한 횟수 (예고 중 다른 수로 바뀐 것도 새 시작). 이어치기 여부는 예고 시작 때 a.is_chain_hit()로 적어 둔다
 ##   hits    첫 타 예고를 끝까지 마치고 친 횟수 (EnemyAttack.strikes가 는 틱, 친 수 = last_struck) — 끊긴 예고는 안 셈
 ##   chained 친 수(첫 타)가 바로 앞에 쓴 수와 같은 기술이었던 횟수 (우두머리가 같은 수를 두 번 연달아 고름)
 ##   blows   이어치기 타까지 모든 친 횟수
+##   land    영웅에게 피해를 준 쓰기 횟수 (한 번 쓴 수가 여러 번 맞혀도 1, 12-14 기술별 적중률 = land / starts).
+##           tick에 영웅을 넘길 때만 센다. 영웅 체력이 준 틱의 HitLog(까닭·친 적)로 가른다:
+##           attack = 우두머리가 이번 틱에 친 수 · mark = 우두머리가 깐 표시(BossMark.source, 처음 본 때의 쓰기) ·
+##           arrow = 우두머리가 마지막으로 쏜 수 · 그 밖의 우두머리 피해(따라붙는 내닫기 등)는 '_other'.
 ## 읽기만 한다. 우두머리가 바뀌면 셈은 이어 가고 기준만 다시 잡는다. 열쇠: move_name → 데이터 파일 이름 → Kind.
 
-var moves: Dictionary = {}  # 열쇠 → [starts, hits, chained, blows]
+var moves: Dictionary = {}  # 열쇠 → [starts, hits, chained, blows, land]
 var boss_name := ""
 var _e: Enemy
 var _st := EnemyAttack.State.READY
@@ -16,6 +20,15 @@ var _wd: EnemyAttackData
 var _n := 0
 var _last := ""
 var _cur_follow := false  # 지금(마지막) 예고가 이어치기 타인지 — 예고 시작 때 적는다
+var _use := 0  # 쓰기 번호 (첫 타 예고마다 +1) — 맞힘은 쓰기마다 한 번
+var _use_key := ""
+var _landed := {}  # 쓰기 번호 → true (이미 land에 셈)
+const MARK_WINDOW := 3.0
+var _marks := {}  # 본 BossMark 인스턴스 id → true
+var _mark_use := []  # 마지막으로 표시를 깐 쓰기 [열쇠, 쓰기 번호]
+var _mark_age := 99.0  # 그 뒤 지난 초 (틱 1/60)
+var _shot := []  # 마지막으로 쏜 수 [열쇠, 쓰기 번호]
+var _hp := -1
 
 
 static func key_of(d: EnemyAttackData) -> String:
@@ -31,7 +44,7 @@ static func key_of(d: EnemyAttackData) -> String:
 	return kind
 
 
-func tick(e: Enemy) -> void:
+func tick(e: Enemy, p: Player = null) -> void:
 	if e == null or not is_instance_valid(e) or e.attack == null:
 		return
 	var a := e.attack
@@ -54,11 +67,18 @@ func tick(e: Enemy) -> void:
 			if k == _last:
 				row[2] += 1
 			_last = k
+		if (a.last_struck if a.last_struck else a.data).kind == EnemyAttackData.Kind.SHOOT:
+			_shot = [_use_key, _use]
 	if a.state == EnemyAttack.State.WINDUP and (struck or _st != EnemyAttack.State.WINDUP or a.data != _wd):
 		_cur_follow = a.is_chain_hit()
 		if not _cur_follow:
 			var srow := _row(key_of(a.data))
 			srow[0] += 1
+			_use += 1
+			_use_key = key_of(a.data)
+	if p != null and is_instance_valid(p):
+		_watch_marks(e)
+		_check_land(e, p, struck)
 	_n = a.strikes
 	_st = a.state
 	_wd = a.data if a.state == EnemyAttack.State.WINDUP else null
@@ -66,8 +86,64 @@ func tick(e: Enemy) -> void:
 
 func _row(k: String) -> Array:
 	if not moves.has(k):
-		moves[k] = [0, 0, 0, 0]
+		moves[k] = [0, 0, 0, 0, 0]
 	return moves[k]
+
+
+## 우두머리가 깐 표시(형제 노드 BossMark, source = 우두머리)를 처음 본 때의 쓰기에 묶어 둔다.
+## 표시는 터진 틱에 지워져 hit 칸을 못 볼 수 있어, 영웅이 '표시'로 맞은 틱에 가장 최근 표시 쓰기로 센다 (3초 안).
+func _watch_marks(e: Enemy) -> void:
+	_mark_age += 1.0 / 60.0
+	var parent := e.get_parent()
+	if parent == null:
+		return
+	if _marks.size() > 256:  # 본 표시 id (지워진 것은 가끔 비움 — 지워진 노드를 들고 있지 않게 id만)
+		for id: int in _marks.keys():
+			if not is_instance_id_valid(id):
+				_marks.erase(id)
+	for c in parent.get_children():
+		var m := c as BossMark
+		if m == null or m.is_queued_for_deletion() or not is_instance_valid(m.source) or m.source != e:
+			continue
+		var id := m.get_instance_id()
+		if not _marks.has(id):
+			_marks[id] = true
+			_mark_use = [_use_key, _use]
+			_mark_age = 0.0
+
+
+## 영웅 체력이 준 틱: 무엇이 쳤는지 HitLog로 보고 그 쓰기에 land 하나 (쓰기마다 한 번).
+func _check_land(e: Enemy, p: Player, struck: bool) -> void:
+	var hp := p.health.current if p.health else -1
+	var dropped := _hp >= 0 and hp < _hp
+	_hp = hp
+	if not dropped or p.hit_log == null:
+		return
+	var cause := p.hit_log.last
+	if cause == &"mark":
+		if not _mark_use.is_empty() and _mark_age <= MARK_WINDOW:
+			_land(_mark_use)
+		return
+	if p.hit_log.src != e:
+		return
+	if cause == &"attack" and struck:
+		_land([_use_key, _use])
+	elif cause == &"arrow" and not _shot.is_empty():
+		_land(_shot)
+	else:
+		_land(["_other", -1])
+
+
+func _land(by: Array) -> void:
+	var k: String = by[0]
+	var use: int = by[1]
+	if k == "":
+		return
+	if use >= 0:
+		if _landed.has(use):
+			return
+		_landed[use] = true
+	_row(k)[4] += 1
 
 
 func line(who: String) -> String:
@@ -78,5 +154,5 @@ func line(who: String) -> String:
 	keys.sort()
 	for k: String in keys:
 		var r: Array = moves[k]
-		parts.append("name=%s starts=%d hits=%d chained=%d blows=%d" % [k, r[0], r[1], r[2], r[3]])
+		parts.append("name=%s starts=%d hits=%d chained=%d blows=%d land=%d" % [k, r[0], r[1], r[2], r[3], r[4]])
 	return "[boss-moves] %s %s %s" % [who if who != "" else "-", boss_name if boss_name != "" else "-", " | ".join(parts)]

@@ -20,7 +20,17 @@ extends Resource
 @export var sink_px: float = 36.0
 @export var sink_time: float = 0.25
 
+@export_group("움직이는 거인 (오이당 12-14)")
+## 깡충 뛰기(EnemyBehaviourData HOP)가 내려앉을 때마다: 먹 먼지·흔들림(0~1)·소리. 비면/0이면 없음. 피해는 없다.
+@export var hop_land_vfx: SkillVfxData
+@export var hop_land_shake: float = 0.0
+@export var hop_land_sfx: StringName = &""
+
 @export_group("뱃전 그림 (GiantDeck)")
+## 켜면 낮아진 뱃전 그림(deck_low)을 몸 앞에 그리고 땅 자리에 둔다 (움직이는 거인 오이당: 진흙에 박힘). deck은 비어도 된다.
+@export var deck_low_front: bool = false
+## deck_low_front일 때 세로 납작 배율 (땅에 누운 웅덩이).
+@export var deck_low_squash: float = 1.0
 ## 뱃전·낮아진 뱃전 그림 (비면 그림 없음, 기존 우두머리 그림만).
 @export var deck: Texture2D
 @export var deck_low: Texture2D

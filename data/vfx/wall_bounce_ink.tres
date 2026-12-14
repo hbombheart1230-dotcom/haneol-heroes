@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillVfxData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="2_brush"]
+
+[resource]
+resource_name = "wall_bounce_ink"
+script = ExtResource("1_vfx")
+shape = 4
+count = 10
+aim = 1
+spread_deg = 150.0
+speed = Vector2(160, 380)
+damping = 4.5
+spawn_radius = 12.0
+life = Vector2(0.3, 0.55)
+size = Vector2(20, 40)
+size_end = 1.4
+color = Color(0.06, 0.05, 0.06, 0.92)
+color_end = Color(0.12, 0.1, 0.1, 0)
+part_art = Array[Texture2D]([ExtResource("2_brush")])
+part_tint = true
+gold_ring = false
