@@ -71,14 +71,14 @@ func test_frame_without_waki_traps() -> void:
 	assert_float(f.plant_scale).is_equal(1.0)
 	assert_float(f.hp_mult).is_less(1.0)  # 틀 함정 5 (12-14): 와키 체력에 맞춘 1.15를 그대로 두면 판 +60~120% → 대장별로 낮춤, armor는 그대로
 	assert_float(f.armor).is_equal_approx(0.25, 0.001)
-	assert_float(f.big_hit_frac).is_less_equal(0.0)
+	assert_float(f.big_hit_frac).is_equal_approx(0.32, 0.001)  # 12-14 사용자 "다 옮기고": 와키 틀 장치 (큰 수·내닫기 읽기)를 11명에게, 군기·막힘만 와키 고유
 	assert_object(f.calls).is_not_null()  # 제 부르기: 후연 졸병·궁수 줄, 방패병 섞음, 등장(70%) = 기병, 광폭 = 명궁 (중장 설계 '대장 보완')
 	assert_str(f.calls.resource_path).is_equal("res://data/combat/murongxi_calls.tres")
 	assert_str(String(f.calls.groggy_melee.id)).is_equal("yodong_soldier")
 	assert_str(String(f.calls.melee_mix.id)).is_equal("yodong_shieldman")
 	assert_int(f.calls.entrance_mid_slot).is_equal(0)
 	assert_int(f.calls.melee_cap).is_equal(16)
-	assert_int(f.read_level).is_equal(0)
+	assert_int(f.read_level).is_equal(1)
 	var marks: Array[float] = [f.frenzy_at, f.calls.entrance_hp]
 	for ph: BossPhaseData in d.phases:
 		marks.append(ph.hp_frac)

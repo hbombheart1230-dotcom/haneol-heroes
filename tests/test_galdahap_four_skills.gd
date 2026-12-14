@@ -71,7 +71,7 @@ func test_frame_frenzy_and_draws() -> void:
 	assert_bool(BigHit.is_big(d.patterns[0])).is_false()
 	assert_bool(BigHit.is_big(d.patterns[1])).is_false()
 	assert_bool(BigHit.is_big(d.patterns[2])).is_true()
-	assert_int(f.frame.read_level).is_equal(0)  # 보통은 읽지 않음
+	assert_int(f.frame.read_level).is_equal(1)  # 12-14 사용자 "다 옮기고": 와키 틀 장치 (큰 수·내닫기 읽기)를 11명에게, 군기·막힘만 와키 고유
 	assert_object(f.frenzy_push).is_null()
 	assert_int(f.frenzy_pull.kind).is_equal(EnemyAttackData.Kind.PULL)
 	assert_object(f.smarts_follow).is_null()  # 어려움·지옥 더함은 뽑기뿐 (와키와 같음)

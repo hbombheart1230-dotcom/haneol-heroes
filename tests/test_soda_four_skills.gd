@@ -77,8 +77,8 @@ func test_frame_without_waki_traps() -> void:
 	assert_float(f.plant_scale).is_equal(1.0)
 	assert_float(f.hp_mult).is_less(1.0)
 	assert_float(f.armor).is_equal_approx(0.25, 0.001)
-	assert_float(f.big_hit_frac).is_less_equal(0.0)
-	assert_int(f.read_level).is_equal(0)
+	assert_float(f.big_hit_frac).is_equal_approx(0.32, 0.001)  # 12-14 사용자 "다 옮기고": 와키 틀 장치 (큰 수·내닫기 읽기)를 11명에게, 군기·막힘만 와키 고유
+	assert_int(f.read_level).is_equal(1)
 	# 부르기 (중장 설계 '대장 보완'): 왜구·궁수 줄 (총 없음), 왜구 중갑 섞음, 등장 = 쇠뇌수, 광폭 중장 = 모래바람 무사, 낭인 없음
 	assert_str(String(f.calls.groggy_melee.id)).is_equal("tsushima_wako_c")
 	assert_str(String(f.calls.groggy_gunners.member.id)).is_equal("tsushima_archer")
