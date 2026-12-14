@@ -24,7 +24,7 @@ trail_life = 0.45
 splat_tex = ExtResource("5_foam")
 splat_size = 96.0
 splat_life = 0.5
-ink = Color(1, 1, 1, 0.85)
+ink = Color(1, 1, 1, 0.62)
 
 [sub_resource type="Resource" id="Rule_tide"]
 script = ExtResource("2_tide")
