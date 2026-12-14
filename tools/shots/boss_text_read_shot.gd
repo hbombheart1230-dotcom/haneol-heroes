@@ -1,6 +1,6 @@
 extends SceneTree
 ## 대장 글 읽힘 전후 촬영 (12-14): 간판 이름(대장이 화면 위쪽) · 필살 외침 · 셈 — 같은 장면을 가지마다 찍어 나란히 본다.
-## 막힘 피하기: 평타 끔 + 이 영웅 셈 깎기 0 (셈이 안 깨짐), 70% 등장 대열 끔 (부르기 사본 entrance_hp 0), 영웅 무적.
+## 막힘 피하기: 평타 끔 + 이 영웅 셈 깎기 0 (셈이 안 깨짐), 70% 등장 대열 끔 (부르기 사본 entrance_hp 0), 영웅 무적, 필살부터 영웅 제자리.
 ## godot --path . --resolution 330x587 -s res://tools/shots/boss_text_read_shot.gd -- <출력 폴더> [무대 id]
 ## 결과: <출력>/1_sig.png 2_pilsal.png 3_count.png + 줄 READSHOT <순간> draws <n>
 
@@ -8,6 +8,8 @@ var main: Node
 var boss: Enemy
 var player: Player
 var gap := 260.0
+## 거짓이면 영웅을 제자리에 둔다 (필살 동안 따라 움직이면 칼 길에서 벗어남 = 피함 → 그로기로 셈이 저절로 끝나 보임, 12-14 탐침).
+var follow := true
 
 
 func _initialize() -> void:
@@ -62,6 +64,7 @@ func _run() -> void:
 	var beat := BossBigBeat.of(boss)
 	if beat and beat.clock:
 		beat.clock.pending = true
+	follow = false
 	await _until(func() -> bool: return BigBeatCueView.of(boss) != null, 20.0)
 	await _wait(0.6)
 	await _shot(out, "2_pilsal")
@@ -105,7 +108,7 @@ func _wait(seconds: float) -> void:
 
 
 func _hold() -> void:
-	if is_instance_valid(boss):
+	if follow and is_instance_valid(boss):
 		player.global_position = player.global_position.lerp(boss.global_position + Vector2(0, gap), 0.1)
 	if main.is_choosing():
 		main.seal_choice.pick(0)
