@@ -74,3 +74,14 @@ func test_signature_above_head() -> void:
 	assert_float(st.signature_offset_k.x).is_equal(0.0)
 	assert_float(st.signature_offset_k.y).is_less(-2.0)
 	assert_float(st.offset_k.x).is_greater(1.0)
+
+
+## 대장이 화면 위쪽이면 이름을 윗줄 HUD 아래로 내린다 (12-14: 와키·시마즈 간판 이름이 체력 막대 밑에 숨던 것). 아래면 그대로.
+func test_name_kept_below_hud() -> void:
+	var st := BossMoveName.STYLE
+	assert_float(st.top_frac).is_between(0.15, 0.3)
+	var h := 587.0
+	var lift := 100.0
+	assert_float(BossMoveName.below_hud(-40.0, h, lift)).is_equal_approx(h * st.top_frac + lift, 0.01)
+	assert_float(BossMoveName.below_hud(400.0, h, lift)).is_equal(400.0)
+	assert_float(BossMoveName.below_hud(-40.0, h, lift) - lift).is_greater_equal(h * st.top_frac)

@@ -15,5 +15,7 @@ extends Resource
 @export var offset_k: Vector2 = Vector2(1.9, -1.3)
 ## 간판 기술 이름 자리: 대장 머리 위 작게 (군기 꽂기 때 위쪽 큰 '깃발을 꺾어라' 알림과 겹치지 않게, boss-big-beat 12-13).
 @export var signature_offset_k: Vector2 = Vector2(0.0, -2.9)
+## 윗줄 HUD(체력 막대·경지 구슬·시간) 아래 끝 = 화면 높이 × 이 값. 이름 글은 이보다 아래에 (12-14, 330x587 캡처에서 HUD 끝 ≈ 0.19).
+@export var top_frac: float = 0.2
 ## 글씨 색 (먹).
 @export var color: Color = Color(0.09, 0.09, 0.11)
