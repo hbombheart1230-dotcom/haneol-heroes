@@ -1531,3 +1531,7 @@ msgstr "Cross Cut"
 #: data/enemies/silla_relief_chief.tres (오시와케 ② 징 울림 물결, 12-14 징 울려 돌진 대신)
 msgid "징 울림 물결"
 msgstr "Gong Ripple"
+
+#: data/enemies/yodong_murongxi.tres (모용희 ② 눈보라 고리, 12-14 철기 돌진 대신)
+msgid "눈보라 고리"
+msgstr "Blizzard Ring"

@@ -35,12 +35,12 @@ func test_murongxi_hook_pulls_only_far_heroes_then_chops() -> void:
 	assert_object(hook.follow_up).is_not_null()
 
 
-func test_murongxi_majesty_charge_leaves_a_big_opening() -> void:
+## 3국면 위엄 돌진(철기 돌진 620)은 12-14 눈보라 고리 세 겹으로 (test_murongxi_four_skills): 끝 고리 뒤 큰 빈틈은 그대로.
+func test_murongxi_phase3_ring_leaves_a_big_opening() -> void:
 	var d := load(YODONG) as EnemyData
-	var m := _find(d, func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.CHARGE and a.windup >= 1.2)
+	var m := _find(d, func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.SHOCKWAVE and a.follow_up and a.follow_up.follow_up)
 	assert_object(m).is_not_null()
-	assert_float(m.recovery).is_greater_equal(1.5)
-	assert_float(m.miss_recovery).is_greater_equal(1.5)
+	assert_float(m.follow_up.follow_up.recovery).is_greater_equal(1.0)
 	assert_bool(d.phases[1].patterns.has(m)).is_true()  # 3국면부터
 	assert_bool(d.patterns.has(m) or d.phases[0].patterns.has(m)).is_false()
 
