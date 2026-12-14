@@ -16,6 +16,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		var end := e.attack.charge_end() + e.attack.aim_dir * extra
 		var stop := charge_stop(e, end) if e.data and e.data.boss_feel else end
 		e.attack.last_charge_clipped = stop.distance_to(end) > 1.0  # 벽에 막혔으면 이어 달리는 돌진은 꺾임 제한 없이 다시 겨눈다
+		MountStride.note_charge(e, stop, d.charge_time)  # 기마 다리 재생을 돌진 빠르기에 맞추려고 (그림만)
 		e._charge_to(stop, d.charge_time)
 		BossBinds.raise_walls(e, d)  # 경복궁 막아 두기: 지나간 길 양옆 목책
 		if r != EnemyAttack.Result.HIT:

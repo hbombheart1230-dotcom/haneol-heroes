@@ -265,6 +265,8 @@ static func live_key(e: Enemy, anim: String, l: Live3DHeroData) -> String:
 
 ## 걷기 재생 빠르기를 실제 이동에 맞춘다 (run_px_per_sec가 있을 때만, 우두머리 포함). 없으면 스프라이트 속도 그대로.
 static func run_rate(e: Enemy, l: Live3DHeroData) -> float:
+	if l.run_px_per_sec <= 0.0 and MountStride.is_mount(e):
+		return e.sprite.speed_scale  # 기마 (갈로한 말 돌진): 3D run은 시트 길이로 맞춰 구운 동작이라 시트 배율이 그대로 맞다 (durations, 12-14)
 	if l.run_px_per_sec <= 0.0:
 		return minf(e.sprite.speed_scale, 2.6)  # 구운 시트 보폭 배율을 3D 동작에 그대로 쓰지 않게 상한 (클립 길이가 다를 수 있음, 독립 검토 12-13)
 	return clampf(e.velocity.length() / (l.run_px_per_sec * EnemySprite.look(e)), 0.4, 1.6)  # 보폭은 그려진 크기 따라 (크기 기준표 12-13, 발 미끄러짐 없게)

@@ -28,6 +28,10 @@ static func run_rate(e: Enemy, speed: float) -> float:
 	if not d.enabled:
 		return base
 	var sheet := e.data.sprite_sheet
+	if MountStride.is_mount(e):  # 기마 (12-14 사용자 '말발굽이랑 이동이 안 맞아'): 디딘 발 빠르기로 잰 보폭에 딱 맞춤
+		var m := MountStride.rate(sheet, MountStride.stride_cell(e), e.data.sprite_scale * EnemySprite.look(e), speed)
+		if m > 0.0:
+			return m
 	var stride := StrideTable.get_default().stride_of(sheet)
 	var ri := sheet.anim_names.find("run")
 	var cell := float(sheet.cell_size(ri)) if ri >= 0 else float(sheet.frame_size)

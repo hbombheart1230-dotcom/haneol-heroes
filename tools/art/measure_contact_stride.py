@@ -1,0 +1,118 @@
+"""디딘 발 방식 보폭 (12-14 사용자 '기마병들 말발굽이랑 이동이 안맞아' = 발이 미끄러진다).
+구운 run 동작의 땅 줄(모든 칸 가운데 가장 낮은 발 높이) 근처 발 덩어리를 칸마다 찾아, 다음 칸의 가장 가까운 덩어리로 이어
+'디딘 발이 한 칸에 몸 뒤로 밀리는 거리'의 가운데 값 × 칸 수 = 몸이 1배 재생에서 한 바퀴에 가야 발이 붙는 거리(칸 px).
+예전 합 방식(measure_stride.py)은 한 바퀴에 디딘 한 쌍만 세어 달리기·질주(발이 뜨는 동작)를 절반 아래로 쟀다.
+오른쪽(방향 0)·왼쪽(반대 방향) 두 값이 15% 안으로 맞을 때만 믿는다 (아니면 표에 넣지 않고 줄에 '못 믿음').
+python tools/art/measure_contact_stride.py [--write]  → 표 + --write면 data/feel/stride_table.tres의 contact_stride·air_frame 줄만 바꾼다.
+대상 = EnemyMotionData.mount_ids 적들의 시트 (scripts/data/enemy_motion_data.gd 기본값).
+"""
+import os
+import re
+import sys
+
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import measure_stride as ms  # noqa: E402
+
+AGREE = 0.15
+
+
+def lowest(c, thr=96):
+    a = c.getchannel("A").load()
+    w, h = c.size
+    for y in range(h - 1, -1, -1):
+        if any(a[x, y] > thr for x in range(w)):
+            return y
+    return -1
+
+
+def feet_at(c, g, band=4, thr=96):
+    """땅 줄 g에서 band px 안에 닿은 발 덩어리의 가운데 x 목록."""
+    a = c.getchannel("A").load()
+    w, h = c.size
+    cols = [x for x in range(w) if any(a[x, y] > thr for y in range(max(g - band, 0), min(g + 1, h)))]
+    out, run = [], []
+    for x in cols:
+        if run and x - run[-1] > 2:
+            out.append(sum(run) / len(run))
+            run = []
+        run.append(x)
+    if run:
+        out.append(sum(run) / len(run))
+    return out
+
+
+def contact(s):
+    """[오른쪽, 왼쪽] 디딘 발 보폭(칸 px), 디딘 쌍이 없으면 0."""
+    i = s["names"].index("run")
+    img = Image.open(ms.res(s["textures"][i])).convert("RGBA")
+    n = s["counts"][i]
+    cell = ms.cell_size(s, i, img)
+    out = []
+    for d, sign in ((0, -1.0), (s["dirs"] // 2, 1.0)):  # 오른쪽으로 가면 디딘 발은 왼쪽(−)으로 밀린다
+        cells = [ms.cell_image(s, i, d, f, img)[0] for f in range(n)]
+        g = max(lowest(c) for c in cells)
+        fs = [feet_at(c, g) for c in cells]
+        dx = []
+        for f in range(n):
+            nxt = fs[(f + 1) % n]
+            for x in fs[f]:
+                if nxt:
+                    v = (min(nxt, key=lambda y: abs(y - x)) - x) * sign
+                    if 0.0 < v < cell * 0.3:
+                        dx.append(v)
+        dx.sort()
+        out.append(dx[len(dx) // 2] * n if dx else 0.0)
+    return out
+
+
+def air_frame(s):
+    """발이 가장 높이 뜬 칸 (좌우 방향의 '가장 낮은 발' 높이 합이 가장 작은 칸): 너무 빠른 돌진 동안 이 칸으로 뛰어 나간다."""
+    i = s["names"].index("run")
+    img = Image.open(ms.res(s["textures"][i])).convert("RGBA")
+    n = s["counts"][i]
+    tot = [0] * n
+    for d in (0, s["dirs"] // 2):
+        for f in range(n):
+            tot[f] += lowest(ms.cell_image(s, i, d, f, img)[0])
+    return min(range(n), key=lambda f: tot[f])
+
+
+def mount_sheets():
+    t = open(ms.res("res://scripts/data/enemy_motion_data.gd"), encoding="utf-8").read()
+    ids = re.findall(r'"([a-z0-9_]+)"', re.search(r"var mount_ids.*", t).group(0))
+    sheets = {}
+    for i in ids:
+        e = open(ms.res("res://data/enemies/%s.tres" % i), encoding="utf-8").read()
+        m = re.search(r'path="(res://assets/sprites/[^"]+\.tres)" id="([^"]+)"', e)
+        if m and ('sprite_sheet = ExtResource("%s")' % m.group(2)) in e:
+            sheets.setdefault(m.group(1), []).append(i)
+    return sheets
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    good = {}
+    air = {}
+    print("시트\t적\t오른쪽\t왼쪽\t보폭(칸px)\t예전 합 방식\t뜬 칸")
+    for sheet, ids in sorted(mount_sheets().items()):
+        s = ms.parse_sheet(ms.res(sheet))
+        r, l = contact(s)
+        ok = r > 0 and l > 0 and abs(r - l) <= AGREE * max(r, l)
+        val = (r + l) / 2 if ok else 0.0
+        if ok:
+            good[sheet] = val
+            air[sheet] = air_frame(s)
+        print("%s\t%s\t%.1f\t%.1f\t%s\t%.1f\t%s" % (sheet.split("/")[-1], ",".join(ids), r, l, "%.1f" % val if ok else "못 믿음", ms.stride(s)[0], air.get(sheet, "-")))
+    if "--write" in sys.argv:
+        p = ms.res("res://data/feel/stride_table.tres")
+        lines = [x for x in open(p, encoding="utf-8").read().splitlines() if not x.startswith(("contact_stride = ", "air_frame = "))]
+        lines.append("contact_stride = {%s}" % ", ".join('"%s": %.1f' % (k, v) for k, v in sorted(good.items())))
+        lines.append("air_frame = {%s}" % ", ".join('"%s": %d' % (k, v) for k, v in sorted(air.items())))
+        open(p, "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
+        print("wrote contact_stride", len(good), "sheets", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

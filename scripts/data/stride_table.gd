@@ -8,6 +8,11 @@ const PATH := "res://data/feel/stride_table.tres"
 static var _cache: StrideTable
 
 @export var run_stride: Dictionary = {}
+## 디딘 발 방식 보폭 (시트 경로 → 칸 px): 디딘 발이 한 칸에 뒤로 밀리는 거리(가운데 값) × 칸 수. 달리기·질주처럼 발이 뜨는 동작도 맞다.
+## 지금은 기마·질주 적(EnemyMotionData.mount_ids)의 시트만 쓴다 (MountStride, 12-14).
+@export var contact_stride: Dictionary = {}
+## 발이 가장 높이 뜬 run 칸 (시트 경로 → 칸 번호): 다리가 그림으로 따라갈 수 없이 빠른 돌진 동안 이 칸으로 뛰어 나간다 (MountStride).
+@export var air_frame: Dictionary = {}
 
 
 static func get_default() -> StrideTable:
@@ -19,3 +24,13 @@ static func get_default() -> StrideTable:
 ## 이 시트의 run 한 바퀴 보폭(칸 px), 모르면 0.
 func stride_of(sheet: SpriteSheetSet) -> float:
 	return float(run_stride.get(sheet.resource_path, 0.0)) if sheet else 0.0
+
+
+## 이 시트의 디딘 발 방식 보폭(칸 px), 모르면 0.
+func contact_of(sheet: SpriteSheetSet) -> float:
+	return float(contact_stride.get(sheet.resource_path, 0.0)) if sheet else 0.0
+
+
+## 이 시트의 뜬 칸 번호, 모르면 -1.
+func air_of(sheet: SpriteSheetSet) -> int:
+	return int(air_frame.get(sheet.resource_path, -1)) if sheet else -1

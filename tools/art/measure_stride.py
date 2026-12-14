@@ -162,12 +162,15 @@ def main():
     for r in rows:
         print("\t".join(str(x) for x in r[:6]))
     if "--write" in sys.argv:
+        old = open(res("res://data/feel/stride_table.tres"), encoding="utf-8").read()
+        keep = "".join(x + "\n" for x in old.splitlines() if x.startswith(("contact_stride = ", "air_frame = ")))  # measure_contact_stride.py 몫은 그대로
         body = ", ".join('"%s": %.1f' % (k, v[0]) for k, v in sorted(table.items()) if v[0] > 0.0)
         with open(res("res://data/feel/stride_table.tres"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write('[gd_resource type="Resource" script_class="StrideTable" format=3]\n\n'
                      '[ext_resource type="Script" path="res://scripts/data/stride_table.gd" id="1_st"]\n\n'
-                     '[resource]\nscript = ExtResource("1_st")\nrun_stride = {%s}\n' % body)
+                     '[resource]\nscript = ExtResource("1_st")\nrun_stride = {%s}\n' % body + keep)
         print("wrote data/feel/stride_table.tres", len(table), "sheets", file=sys.stderr)
 
 
-main()
+if __name__ == "__main__":
+    main()
