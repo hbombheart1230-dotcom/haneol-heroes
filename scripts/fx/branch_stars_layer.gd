@@ -12,16 +12,8 @@ var _drawn := false
 static func ensure(fx: Node) -> BranchStarsLayer:
 	if is_instance_valid(instance) and instance.is_inside_tree():
 		return instance
-	if fx == null or not is_instance_valid(fx) or fx.get_parent() == null:
-		return null
-	var l := fx.get_parent().get_node_or_null(NodePath(String(NAME))) as BranchStarsLayer
-	if l == null:
-		l = BranchStarsLayer.new()
-		l.name = NAME
-		l.z_index = -1
-		fx.get_parent().add_child(l)
-	instance = l
-	return l
+	instance = BranchGround.attach(fx, NAME, func() -> Node2D: return BranchStarsLayer.new()) as BranchStarsLayer
+	return instance
 
 
 func _physics_process(_delta: float) -> void:
@@ -44,7 +36,6 @@ func _draw() -> void:
 		var lk: BranchStarsLook = (sg[2] as BranchRuleStars).look
 		if lk == null or lk.line_tex == null:
 			continue
-		z_index = lk.z
 		var a := to_local(sg[0])
 		var b := to_local(sg[1])
 		var d := b - a

@@ -15,4 +15,3 @@ extends Resource
 @export var erode_from: float = 0.6
 ## 다시 솟을 때 굵기 배율.
 @export var surge_thick: float = 1.6
-@export var z: int = -1

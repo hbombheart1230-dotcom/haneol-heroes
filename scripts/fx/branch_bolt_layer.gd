@@ -49,7 +49,6 @@ func _draw() -> void:
 		var lk: BranchBoltLook = (h["rule"] as BranchRuleBolt).look
 		if lk == null or lk.tex == null:
 			continue
-		z_index = lk.z
 		var u := clampf((now - float(h["born"])) / maxf(lk.life, 0.001), 0.0, 1.0)
 		var e := clampf((u - lk.erode_from) / maxf(1.0 - lk.erode_from, 0.001), 0.0, 1.0)
 		var p := to_local(h["a"])

@@ -13,4 +13,3 @@ extends Resource
 ## 퍼짐: 반경 × (grow_from → 1).
 @export var grow_from: float = 0.5
 @export var erode_from: float = 0.6
-@export var z: int = -1

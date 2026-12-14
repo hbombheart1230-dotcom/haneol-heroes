@@ -17,7 +17,6 @@ bend_px = 7.0
 open_time = 0.12
 erode_from = 0.6
 surge_thick = 1.6
-z = -1
 
 [sub_resource type="Resource" id="Mod_0"]
 script = ExtResource("9_mod")

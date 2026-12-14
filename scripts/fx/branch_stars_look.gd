@@ -11,4 +11,3 @@ extends Resource
 @export var star_px: float = 18.0
 ## 별 끝 이 비율부터 작아지며 사라짐.
 @export var erode_from: float = 0.6
-@export var z: int = -1

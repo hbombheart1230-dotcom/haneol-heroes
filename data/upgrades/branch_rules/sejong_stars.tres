@@ -17,7 +17,6 @@ star_color = Color(0.2, 0.26, 0.46, 0.6)
 line_px = 4.0
 star_px = 18.0
 erode_from = 0.6
-z = -1
 
 [sub_resource type="Resource" id="Mod_0"]
 script = ExtResource("9_mod")

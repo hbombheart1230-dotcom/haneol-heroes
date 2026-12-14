@@ -1,6 +1,6 @@
 class_name BranchCrackLayer
 extends Node2D
-## 땅 갈라짐 보이기 + 박자 (BranchRuleCrack). 전장(FxLayer 옆)에 하나, 몸 아래 층(look.z), 한 _draw에서 모두 붓 획으로.
+## 땅 갈라짐 보이기 + 박자 (BranchRuleCrack). Arena 안 바닥 바로 위·예고와 몸 아래 (BranchGround)에 하나, 한 _draw에서 모두 붓 획으로.
 ## 시간 순서: 광개토 앞에서 끝으로 금이 달려 나가고(open_time), 남는 동안 그대로, 끝 40%는 굵기부터 마르듯 사라진다.
 ## _physics_process가 BranchRuleCrack.tick을 불러 줄에 닿은 졸병을 휘청하게 한다 (판정은 동작 파일 몫).
 
@@ -13,16 +13,8 @@ var _drawn := false
 static func ensure(fx: Node) -> BranchCrackLayer:
 	if is_instance_valid(instance) and instance.is_inside_tree():
 		return instance
-	if fx == null or not is_instance_valid(fx) or fx.get_parent() == null:
-		return null
-	var l := fx.get_parent().get_node_or_null(NodePath(String(NAME))) as BranchCrackLayer
-	if l == null:
-		l = BranchCrackLayer.new()
-		l.name = NAME
-		l.z_index = -1
-		fx.get_parent().add_child(l)
-	instance = l
-	return l
+	instance = BranchGround.attach(fx, NAME, func() -> Node2D: return BranchCrackLayer.new()) as BranchCrackLayer
+	return instance
 
 
 func _physics_process(_delta: float) -> void:
@@ -43,7 +35,6 @@ func _draw() -> void:
 		var lk := rule.look
 		if lk == null or lk.tex == null:
 			continue
-		z_index = lk.z
 		var born := float(c["born"])
 		var surge: bool = (c as Dictionary).has("surge")
 		var whole := maxf(float(c["end"]) - (float(c["surge"]) if surge else born), 0.01)

@@ -12,16 +12,8 @@ var _drawn := false
 static func ensure(fx: Node) -> BranchEchoLayer:
 	if is_instance_valid(instance) and instance.is_inside_tree():
 		return instance
-	if fx == null or not is_instance_valid(fx) or fx.get_parent() == null:
-		return null
-	var l := fx.get_parent().get_node_or_null(NodePath(String(NAME))) as BranchEchoLayer
-	if l == null:
-		l = BranchEchoLayer.new()
-		l.name = NAME
-		l.z_index = -1
-		fx.get_parent().add_child(l)
-	instance = l
-	return l
+	instance = BranchGround.attach(fx, NAME, func() -> Node2D: return BranchEchoLayer.new()) as BranchEchoLayer
+	return instance
 
 
 func _physics_process(_delta: float) -> void:
@@ -49,7 +41,6 @@ func _draw() -> void:
 		var lk: BranchEchoLook = (h["rule"] as BranchRuleEcho).look
 		if lk == null or lk.tex == null:
 			continue
-		z_index = lk.z
 		var u := clampf((now - float(h["born"])) / maxf(lk.life, 0.001), 0.0, 1.0)
 		var e := clampf((u - lk.erode_from) / maxf(1.0 - lk.erode_from, 0.001), 0.0, 1.0)
 		var r := float(h["r"]) * lerpf(lk.grow_from, 1.0, minf(u * 2.0, 1.0))
