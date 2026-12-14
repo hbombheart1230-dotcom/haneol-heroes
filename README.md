@@ -82,6 +82,7 @@ P0 제외: 영웅 4인 전체, 스토리 캠페인, 수집, 장비, 성장, 서�
 - 19.2 순신 물 그림 (12-10 메인, 19.1은 지금 모양으로 냄): 4번 칼바람 마지막 칼용 엇갈린 X 베기 그림판, 3번 울돌목 끝의 깔끔한 물결 소용돌이 고리. 붓 그림만, 판정(마무리 해일 투사체 그림 크기 = 판정)은 그대로. Codex 3회 'NEEDS WORK': 띠는 머리만 보여 초승달로 안 읽히고, 고리는 물보라처럼 읽힘
 - 머리 위 이름표가 화면 끝에서 잘림 (12-10 메인, 이름 세션 Codex 그림 검토): 적이 화면 가장자리에 서면 `enemy_name_tag.gd`의 360칸 이름표가 화면 밖으로 나간다. 이름 길이와 무관한 예전 동작. 고치려면 이름표 x를 화면 안으로 당기기
 - 엔진 끝날 때 double free (20.2 통합 12-14, 메인: 게임 중에도 날 수 있는 신호, 조사는 나중): `test_enemy_look`·`test_ally_summon_sim`·`test_big_beat_data`·`test_boss_draw_manchuria` 네 묶음을 한 프로세스에서 돌리면 시험은 다 통과하고 'Run dispose test resources' 뒤 `double free or corruption` / `corrupted size vs. prev_size` (종료코드 -6). 혼자·나머지 셋만은 통과. 재현 lane 49287676855 조각 2 (`gh run download 49287676855 -n gdunit-nonsim` → `shard_2/log.txt`), 처음 49283150512 조각 1. `test_ally_summon_sim`은 tiers.json sim 층으로 옮겨 따로 돌린다. 옮긴 뒤에도 전체 비시뮬 49291069479 조각 1(`test_ally_summon_sim` 없음, 184묶음)에서 같은 종료코드 -6 — 네 묶음만의 일이 아니라 큰 프로세스 끝 정리에서 나는 것으로 보임.
+- 같이 싸우기 3D 영웅 잔상 메모리 (20.2 통합 12-15, 메인: 지금은 안 고침): 12-11 순간이동 잔상 예열(`HeroGhostAnims`) 뒤 순신은 잔상 시트를 1장 → 4장 읽는다 (1536x2048 lossy, 메모리에선 RGBA 장당 약 12MiB → 약 +36MiB). 잔상 시트 lossy 1536x2048 → 필요 동작만 잘라 담기 검토.
 
 ## 시작하기
 
