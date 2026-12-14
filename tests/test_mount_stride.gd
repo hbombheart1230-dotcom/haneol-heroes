@@ -98,6 +98,8 @@ func test_walk_and_gallop_slip_in_band() -> void:
 		for look in LOOKS:
 			var w: float = d.sprite_scale * d.art_scale * look
 			for s in _move_speeds(d):
+				if s[1] <= EnemyMotionData.get_default().idle_below:  # 서 있는 적 (구루시마 배): 걸음이 없다
+					continue
 				var r := MountStride.rate(d.sprite_sheet, stride, w, s[1])
 				var slip := MountStride.slip(d.sprite_sheet, stride, w, s[1], r)
 				assert_float(slip).override_failure_message("%s %s %.0fpx/s 배율 %.2f: 비율 %.2f" % [d.id, s[0], s[1], w, slip]).is_between(LO, HI)

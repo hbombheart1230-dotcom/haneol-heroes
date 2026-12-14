@@ -25,7 +25,7 @@ static var _cache: EnemyMotionData
 ## 이 적들은 디딘 발 방식 보폭으로 재생을 딱 맞춘다 (띠·흩기 없이, 돌진·예고 달림은 실제 간 거리로).
 @export var mount_ids: PackedStringArray = PackedStringArray(["fg_rider", "yodong_rider", "gu_yan_rider", "yodong_ring_rider", "manchuria_ring_rider"])
 ## 가장 느린 재생 (이보다 느리면 idle_below 아래에서 서기로 바뀌기 전까지 발이 붙게 아주 느리게).
-@export var mount_rate_min: float = 0.1
+@export var mount_rate_min: float = 0.03
 ## 재생 상한 = 한 화면 갱신에 반 바퀴(수레바퀴 착시 문턱) × 이 몫.
 @export var mount_cap_share: float = 1.0
 @export_group("몸 돌림 무게")
