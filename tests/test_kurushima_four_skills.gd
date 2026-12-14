@@ -188,7 +188,7 @@ func test_own_frame_has_no_waki_parts_and_no_raises() -> void:
 	assert_float(FRAME.armor).is_equal_approx(0.4, 0.001)  # 12-14 메인 "체력 올려": 실제 체력 1000÷0.4 = 2500 (시마즈 7360 — 6기둥·닫힌 뱃전 0.3에 못 때리는 시간이 있어 시마즈 받은 피해에 맞춤)
 	assert_float(FRAME.hp_mult).is_equal(1.0)  # 체력 올리기 없음
 	assert_float(FRAME.big_hit_frac).is_equal_approx(0.32, 0.001)
-	assert_float(FRAME.pilsal_hit_frac).is_equal_approx(0.35, 0.001)  # 시마즈와 같게 (12-14 짧은 싸움)
+	assert_float(FRAME.pilsal_hit_frac).is_equal(0.5)  # 물때 포격 한 타가 사슬 전부 — 다 맞으면 50% (사용자 12-14)
 	assert_float(FRAME.groggy_mult).is_equal_approx(1.5, 0.001)  # 그로기 몰아치기 반 (12-14)
 	assert_float(FRAME.groggy_cap).is_equal_approx(0.12, 0.001)
 	var d := _kuru()

@@ -67,6 +67,8 @@ extends Resource
 @export var pilsal_repeat: float = 27.0
 ## 필살 사슬 한 타 피해 = 영웅 최대 체력 × 이 값.
 @export var pilsal_hit_frac: float = 0.5
+## 고른 난이도(0 보통·1 어려움·2 지옥, Enemy.difficulty_mode)별 필살 사슬 몫 배율 — 보통 '다 맞으면 50%'가 어려움 65·지옥 80 (사용자 12-14).
+@export var pilsal_level_mult: PackedFloat32Array = PackedFloat32Array([1.0, 1.3, 1.6])
 
 @export_group("필살 피하기 (12-10 필살이 시험)")
 ## 필살 마지막 칼을 피하면 그로기 (BossPilsalDodge): 칠 때 − dodge_lookback초의 영웅 자리가 칼 영역 안이었고, 칠 때 내닫기로 피했으면 (EVADED).
