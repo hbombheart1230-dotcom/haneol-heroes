@@ -325,7 +325,6 @@ move_speed = 393.0
 move_accel_time = 0.025
 move_decel_time = 0.08
 hurt_invuln_time = 0.6
-evade_invuln_time = 1.0
 dash_distance = 260.0
 dash_duration = 0.12
 dash_after_invuln = 0.08

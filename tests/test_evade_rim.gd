@@ -15,6 +15,7 @@ func _player() -> Player:
 	p.hero = YI
 	add_child(p)
 	p.set_physics_process(false)
+	p.evade_invuln_time = 1.0  # 테두리 장치 시험 (12-14부터 영웅 값은 0이라 게임에선 안 보임)
 	return p
 
 

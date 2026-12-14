@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 와키자카 시험 설정 (12-10 '지금 / 빠름 / 아주 빠름', BossModePick): 고르기(시험 화면 pick·시뮬 HH_WAKI_MODE)가 데이터를 고르고,
 ## 지금 = 19.2 그대로, 빠름 = 빠른 작은 수 0.45~0.6초·느린 큰 수·쉬는 시간 1.5~2초·쉬는 장치 절반, 둘째 칼은 내닫기 끝 자리에
-## 내닫기 시작 0.35~0.5초 뒤 (무적 끝), 아주 빠름은 한 걸음 더. Play 빌드(디버그 아님)·headless는 시험 화면도 적용도 없음.
+## 내닫기 시작 0.35~0.5초 뒤 (무적 끝), 아주 빠름은 한 걸음 더. 12-14부터 모든 빌드가 아주 빠름 (스위치·HH_WAKI_MODE 뺌).
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BASE := preload("res://data/enemies/waegun_commander.tres")
@@ -41,7 +41,6 @@ func after_test() -> void:
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 	BossModePick.set_override = null
-	(load(EvadeInvulnData.PATH) as EvadeInvulnData).override = 0.0  # 파일 값 (시험판 기본 0)
 	HitRecordLog.force = false
 
 
@@ -60,53 +59,16 @@ func _attacks(d: EnemyData) -> Array[EnemyAttackData]:
 
 
 func test_picker_selects_data() -> void:
-	assert_object(SET.pick).is_same(VFAST)  # 시험판 기본 아주 빠름 (사용자 19.2b 12-11, 출시 빌드는 지금)
-	assert_object(BossModePick.chosen(SET, "")).is_same(VFAST)
-	assert_object(BossModePick.chosen(SET, "now")).is_same(NOW)
-	assert_object(BossModePick.chosen(SET, "vfast")).is_same(VFAST)
-	assert_object(BossModePick.chosen(SET, "zzz")).is_same(VFAST)
-	assert_object(BossModePick.chosen(SET, "fast")).is_same(FAST)
-	var s := SET.duplicate() as BossModeSet
-	s.pick = VFAST
-	BossModePick.set_override = s
-	var was := OS.get_environment("HH_WAKI_MODE")
-	OS.set_environment("HH_WAKI_MODE", "")
-	assert_object(BossModePick.chosen(s)).is_same(NOW)  # 시험·시뮬(headless)은 환경 변수 없으면 기본값 '지금' 고정 (19.2.1, 메인 12-13)
-	assert_object(BossModePick.apply(BASE)).is_same(BASE)
-	OS.set_environment("HH_WAKI_MODE", "vfast")
+	assert_object(SET.pick).is_same(VFAST)  # 아주 빠름으로 통일 (사용자 12-14 '추천', 시험판·출시 같게)
+	assert_object(BossModePick.chosen(SET)).is_same(VFAST)
 	var v := BossModePick.apply(BASE)
-	OS.set_environment("HH_WAKI_MODE", was)
 	assert_object(v.boss_feel.frame).is_same(VFAST.frame)
 	assert_object(v.boss_feel.big_beat).is_same(VFAST.big_beat)
 	assert_object(BASE.boss_feel.frame).is_same(FRAME_NOW)  # 원본은 그대로
 	var other := load("res://data/enemies/boss_general.tres") as EnemyData
-	s.pick = FAST
 	assert_object(BossModePick.apply(other)).is_same(other)  # 다른 우두머리는 그대로
-	var item: Dictionary = TestToggles.data().items.filter(func(it: Dictionary) -> bool: return it["id"] == &"waki_mode")[0]
-	assert_str(String(item["label"])).is_equal("와키자카")
-	assert_array((item["values"] as Array).map(func(r: Resource) -> String: return r.resource_name)).is_equal(["지금", "빠름", "아주 빠름"])
-	assert_int(int(item["default"])).is_equal(2)
-
-
-## 출시 빌드(디버그 아님): HH_WAKI_MODE·넘긴 값·시험 화면 pick과 무관하게 '지금'. 디버그면 fast·vfast가 그대로 고른다.
-func test_release_build_falls_back_to_now() -> void:
-	var was := OS.get_environment("HH_WAKI_MODE")
-	var s := SET.duplicate() as BossModeSet
-	s.pick = VFAST
-	for env in ["fast", "vfast"]:
-		OS.set_environment("HH_WAKI_MODE", env)
-		assert_object(BossModePick.chosen(s, BossModePick.ENV_UNSET, false)).is_same(NOW)
-		assert_object(BossModePick.chosen(s, env, false)).is_same(NOW)
-	assert_object(BossModePick.chosen(s, "", false)).is_same(NOW)
-	OS.set_environment("HH_WAKI_MODE", "fast")
-	assert_object(BossModePick.chosen(s, BossModePick.ENV_UNSET, true)).is_same(FAST)
-	OS.set_environment("HH_WAKI_MODE", "vfast")
-	assert_object(BossModePick.chosen(SET, BossModePick.ENV_UNSET, true)).is_same(VFAST)
-	assert_object(BossModePick.chosen(SET, "fast", true)).is_same(FAST)
-	if was == "":
-		OS.unset_environment("HH_WAKI_MODE")
-	else:
-		OS.set_environment("HH_WAKI_MODE", was)
+	for it in TestToggles.items():
+		assert_str(String(it["id"])).is_not_equal("waki_mode")  # 스위치 없음
 
 
 func test_now_matches_19_2() -> void:
@@ -203,10 +165,8 @@ func test_second_blade_lands_after_iframes_per_hero() -> void:
 		assert_object(second).is_not_null()
 		for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
 			var h := load("res://data/heroes/%s.tres" % id) as HeroData
-			HitRecordLog.force = true  # 시험판에서만 바뀐다
-			for ov in [1.0, 0.4, 0.0]:  # 회피 무적 시험 단추: 영웅 값(1.0) / 0.4 / 0 — 둘째 칼이 저절로 따라간다
-				EvadeInvulnData._data = load(EvadeInvulnData.PATH) as EvadeInvulnData  # 앞 시험이 캐시를 갈았어도 같은 자원을 보게
-				EvadeInvulnData._data.override = ov
+			for ov in [1.0, 0.4, 0.0]:  # 회피 무적 값 (12-14부터 0) — 둘째 칼이 저절로 따라간다
+				player.evade_invuln_time = ov
 				for evade in [false, true]:  # 내닫기 무적만 / 회피 무적도 (그때 지키는 것)
 					var guard := maxf(h.dash_duration, ov if evade else 0.0)  # 지키는 무적 (회피 0이면 내닫기 무적)
 					_second_case(d, f, second, h.dash_duration, evade, maxf(guard + f.read_land_slack, f.read_min_windup))
@@ -231,8 +191,8 @@ func _second_case(d: EnemyData, f: BossFrameData, second: EnemyAttackData, dash:
 	player._dash_time_left = dash
 	player.velocity = Vector2(900, 0)
 	if evade:
-		player.register_evade()  # 회피 무적 (EvadeInvulnData: 시험 단추·HH_EVADE_INVULN)
-		assert_float(player.skill_invuln_left()).is_equal_approx(EvadeInvulnData.time(player.evade_invuln_time), 0.001)
+		player.register_evade()  # 회피 무적 (영웅 값)
+		assert_float(player.skill_invuln_left()).is_equal_approx(player.evade_invuln_time, 0.001)
 	var invuln := BossFrameRead.invuln_left(player)
 	var end := BossFrameRead.dash_end(player)
 	var a := b.attack
@@ -265,18 +225,11 @@ func test_release_hides_picker() -> void:
 	ss.free()
 
 
-func test_evade_invuln_toggle_and_env() -> void:
-	assert_float(EvadeInvulnData.time(1.0, "")).is_equal(1.0)  # 기본 = 영웅 값
-	assert_float(EvadeInvulnData.time(1.0, "0.4")).is_equal_approx(0.4, 0.001)  # 시뮬 HH_EVADE_INVULN
-	assert_float(EvadeInvulnData.time(1.0, "0")).is_equal(0.0)
-	HitRecordLog.force = true
-	var it: Dictionary = TestToggles.items().filter(func(x: Dictionary) -> bool: return x["id"] == &"evade_invuln")[0]
-	for i in 3:
-		GameSettings.test_toggles["evade_invuln"] = i
-		TestToggles.apply()
-		assert_float(EvadeInvulnData.time(1.0, "")).is_equal_approx([1.0, 0.4, 0.0][i], 0.001)
-	assert_str(TestToggles.value_text(it, 2)).is_equal("0 기본")  # 시험판 기본 0 (사용자 19.2b 12-11)
-	TestToggles.restore_all()
-	GameSettings.test_toggles.erase("evade_invuln")
-	HitRecordLog.force = false
-	assert_float(EvadeInvulnData.time(1.0, "")).is_equal(1.0)
+## 사용자 12-14 '추천': 시험판에서 고르던 값(와키 아주 빠름·회피 무적 0)이 출시 빌드에도 그대로 — 스위치·환경 변수가 없다.
+func test_release_matches_test_build() -> void:
+	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		var h := load("res://data/heroes/%s.tres" % id) as HeroData
+		assert_float(h.evade_invuln_time).override_failure_message(id).is_equal(0.0)
+	assert_object(BossModePick.chosen(BossModePick.mode_set())).is_same(VFAST)
+	for it in TestToggles.items():
+		assert_bool(String(it["id"]) in ["waki_mode", "evade_invuln", "physics_catchup", "move_fx"]).is_false()
