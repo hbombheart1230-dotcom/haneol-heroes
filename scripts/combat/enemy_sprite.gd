@@ -5,6 +5,9 @@ extends RefCounted
 
 ## modulate 알파에 번쩍임 양을 싣는 밑값 (셰이더 enemy_rim·enemy_live의 vertex가 1.5 이상이면 번쩍임으로 푼다).
 const FLASH_BASE := 2.0
+## 예고 중인 적은 맞음 번쩍임을 이만큼만, 치기 직전엔 곧 친다는 번쩍임이 맞음 번쩍임을 이긴다 (사용자 12-14 '마':
+## 순신 기술에 맞으며 예고하는 대장이 흰 실루엣이 되어 예고가 묻히던 것). 보이는 것만, 판정·시간 그대로.
+const TELL_HIT_FLASH := 0.3
 ## 그림 텍스처가 구운 칸보다 몇 배 큰가 (3D 화면 render_scale, EnemySprite3D가 넣는다). 없으면 1.
 const TEX_RATIO := &"tex_ratio"
 
@@ -236,6 +239,9 @@ static func flash_color(e: Enemy) -> Color:
 	var feel := Feedback.feel_data()
 	var f := e.flash_left()
 	var c := base
+	var tell_on := e.attack != null and e.attack.state == EnemyAttack.State.WINDUP
+	if tell_on and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_level, Enemy.ai_data().strike_flash_time)):
+		f = 0.0  # 치기 직전: 곧 친다는 번쩍임이 이긴다
 	if f > 0.0 and e.sprite and e.sprite.material:
 		# 셰이더가 번쩍임 색을 섞는다. 양은 modulate 알파에 (FLASH_BASE + 양) — 적마다 다른 값을 재질·instance uniform 없이 넘긴다.
 		# 곱하기 밝기는 어두운 그림을 하얗게 못 만든다
@@ -244,6 +250,8 @@ static func flash_color(e: Enemy) -> Color:
 		var fr := BossFrame.of(e)
 		if fr and BossBreak.broken(e):  # 보스 틀 그로기: 번쩍임을 짧고 옅게 (흰 실루엣이 필살처럼 보이지 않게, 메인 12-10 — 맞음 반응은 남김)
 			amount = amount * fr.groggy_flash if f > feel.flash_time * 0.5 else 0.0
+		if tell_on:
+			amount *= TELL_HIT_FLASH
 		if r and r.data:
 			amount *= r.data.flash_mult(e.data)  # 초거대: 번쩍 약하게 (12-14)
 		if amount > 0.0:

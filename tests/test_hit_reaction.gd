@@ -266,3 +266,20 @@ func test_flash_rides_on_modulate_and_material_stays_shared() -> void:
 	assert_float(b.sprite.modulate.a).is_less_equal(1.0)
 	for sh in ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live.gdshader"]:
 		assert_str((load(sh) as Shader).code).not_contains("instance uniform")
+
+
+## 마 (사용자 12-14): 예고 중인 적은 맞음 번쩍임이 옅다 (흰 실루엣이 예고 자세를 지우지 않게).
+func test_hit_flash_is_faint_during_windup() -> void:
+	var a := _enemy()
+	a.target = _target()
+	a.health.damage(3)
+	var full := EnemySprite.flash_color(a).a - EnemySprite.FLASH_BASE
+	var b := _enemy(SOLDIER, Vector2(-60, 0))
+	b.target = _target()
+	if b.attack == null:
+		return
+	b.attack.state = EnemyAttack.State.WINDUP
+	b.health.damage(3)
+	var faint := EnemySprite.flash_color(b).a - EnemySprite.FLASH_BASE
+	assert_float(full).is_greater(0.0)
+	assert_float(faint).is_less_equal(full * EnemySprite.TELL_HIT_FLASH + 0.001)
