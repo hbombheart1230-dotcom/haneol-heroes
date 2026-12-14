@@ -57,8 +57,9 @@ func _run() -> void:
 			boss.attack.hold(0.2)
 		cam.global_position = boss.global_position + Vector2(0, -60)
 		await process_frame
-	print("[walk] warm v=%.0f busy=%s rise=%s brain=%s" % [boss.velocity.length(), str(boss.attack.is_busy() if boss.attack else false),
-		str(boss.has_meta(&"spawn_rise")), str(boss.brain != null)])
+	print("[walk] warm v=%.0f chase=%s dash=%s step=%s k=%.2f move=%.0f dist=%.0f ice=%s" % [boss.velocity.length(), str(EnemySteer.chase(boss, [])),
+		str(BossChaseDash.velocity_of(boss)), str(BossFrameStep.velocity_of(boss)), boss.brain.speed_k if boss.brain else -1.0,
+		boss.data.move_speed, boss.global_position.distance_to(player.global_position), str(boss._ice_chase)])
 	Engine.time_scale = 0.25  # 느린 클라우드 그리기에서도 칸을 촘촘히 (시각은 게임 시각)
 	var shots: Array[Image] = []
 	var lines: PackedStringArray = []
