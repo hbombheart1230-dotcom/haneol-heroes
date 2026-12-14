@@ -188,6 +188,7 @@ func test_hero_data_has_counter() -> void:
 # --- 회피 성공 즉시 무적 (파고들어 반격) ---
 
 func test_dash_out_of_circle_grants_invulnerability_immediately() -> void:
+	player.evade_invuln_time = 1.0  # 장치 시험 (12-14부터 영웅 값 0 — 그땐 내닫기 무적만)
 	var a := _attack()
 	a.tick(DT, Vector2(60, 0), player)
 	_run_attack(a, Vector2(60, 0), 0.1)  # 예고 시작 직후 (타격까지 약 0.5초 남음)
