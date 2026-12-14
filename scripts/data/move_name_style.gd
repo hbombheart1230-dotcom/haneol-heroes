@@ -1,6 +1,6 @@
 class_name MoveNameStyle
 extends Resource
-## 대장 기술 이름 붓글씨 (BossMoveName) 수치. 먹 글씨 + 종이색 테두리 (빨강·금색 없음, 메인 12-13).
+## 대장 기술 이름 붓글씨 (BossMoveName) 수치. 한지빛 글씨 + 먹 테두리 — 외침과 같음 (빨강·금색 없음; 12-14 메인: 먹 글씨는 청록·보라 바닥에서 안 읽혀 바꿈).
 
 ## 떠 있는 시간(초).
 @export var time: float = 0.8
@@ -17,5 +17,5 @@ extends Resource
 @export var signature_offset_k: Vector2 = Vector2(0.0, -2.9)
 ## 윗줄 HUD(체력 막대·경지 구슬·시간) 아래 끝 = 화면 높이 × 이 값. 이름 글은 이보다 아래에 (12-14, 330x587 캡처에서 HUD 끝 ≈ 0.19).
 @export var top_frac: float = 0.2
-## 글씨 색 (먹).
-@export var color: Color = Color(0.09, 0.09, 0.11)
+## 글씨 색 (한지빛, UiStyle.PAPER와 같음). 테두리는 ImpactFeelData.number_outline_color(먹).
+@export var color: Color = Color(0.95, 0.91, 0.82)

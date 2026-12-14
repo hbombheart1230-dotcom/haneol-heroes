@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 대장 기술 이름 붓글씨 (BossMoveName): 필살 크게, 간판 작게, 판마다 처음 몇 번만 크게. 먹 글씨 (빨강·금색 없음).
+## 대장 기술 이름 붓글씨 (BossMoveName): 필살 크게, 간판 작게, 판마다 처음 몇 번만 크게. 한지빛 글씨 + 먹 테두리 (빨강·금색 없음).
 
 const RANK := EnemyAttackData.MoveRank
 
@@ -43,7 +43,10 @@ func test_style_time_and_ink_colour() -> void:
 	var st := BossMoveName.STYLE
 	assert_float(st.time).is_equal_approx(0.8, 0.001)
 	var c := st.color
-	assert_bool(c.r < 0.3 and c.g < 0.3 and c.b < 0.3).override_failure_message("먹 글씨").is_true()
+	assert_bool(c.is_equal_approx(UiStyle.PAPER)).override_failure_message("한지빛 글씨 (12-14)").is_true()
+	var ol := Feedback.feel_data().impact_data().number_outline_color
+	assert_float(ol.get_luminance()).is_less(0.2)  # 먹 테두리
+	assert_bool(c.r > c.g + 0.3 and c.g < 0.5).override_failure_message("빨강 아님").is_false()
 
 
 ## 판 시작 예열: 한산 우두머리(와키자카)의 간판 '군기 꽂기'를 큰 크기·작은 크기 둘 다 미리 그린다.

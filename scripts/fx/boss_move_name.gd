@@ -1,7 +1,7 @@
 class_name BossMoveName
 extends RefCounted
 ## 대장 기술 이름을 예고 시작에 대장 옆 붓글씨로 띄운다 (메인 12-13: 필살 크게, 간판 작게, 판마다 처음 몇 번만 크게).
-## FxLayer.add_label을 그대로 쓴다 (먹 글씨 + 종이색 테두리, 떠오르며 흐려짐). 판정·시간은 건드리지 않는다.
+## FxLayer.add_label을 그대로 쓴다 (한지빛 글씨 + 먹 테두리, 떠오르며 흐려짐). 판정·시간은 건드리지 않는다.
 
 const STYLE := preload("res://data/feel/move_name_style.tres")
 ## add_label이 글을 올려 놓는 몫 (pos -34, 그릴 때 -30): 글 윗끝 = 자리 - (이 값 + 떠오름 + 글 크기).
