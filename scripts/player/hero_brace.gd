@@ -6,7 +6,7 @@ extends RefCounted
 var left: float = 0.0
 var total: float = 0.0
 var mult: float = 1.0
-## 테두리 색 (알파 0이면 회피 금테 색 EvadeRimData.color 그대로).
+## 테두리 색 (알파 0이면 금테 색 EvadeRimData.color 그대로).
 var color: Color = Color(0, 0, 0, 0)
 
 
