@@ -73,3 +73,5 @@ static func reset() -> void:
 	_levels.clear()
 	_held.clear()
 	BranchRuleTide.clear_live()
+	BranchRuleCrack.clear_live()
+	BranchRuleBolt.clear_live()

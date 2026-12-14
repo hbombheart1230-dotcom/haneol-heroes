@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/gwanggaeto_shock.tres" id="syn_a"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/gwanggaeto_aftershock.tres" id="syn_b"]
+[ext_resource type="Resource" path="res://data/upgrades/branch_rules/gwanggaeto_crack.tres" id="rule_crack"]
+[ext_resource type="Resource" path="res://data/upgrades/branch_rules/gwanggaeto_bolt.tres" id="rule_bolt"]
 [ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
 [sub_resource type="Resource" id="Mod_quake_wide_0"]
 script = ExtResource("3_mod")
@@ -311,6 +313,7 @@ id = &"thunder"
 title = "벼락"
 color = Color(0.78, 0.72, 1.0, 1)
 frame = Color(0.6, 0.52, 0.88, 1)
+rule = ExtResource("rule_bolt")
 
 [sub_resource type="Resource" id="Branch_earth"]
 script = ExtResource("5_branch")
@@ -318,6 +321,7 @@ id = &"earth"
 title = "땅"
 color = Color(0.88, 0.7, 0.42, 1)
 frame = Color(0.58, 0.42, 0.3, 1)
+rule = ExtResource("rule_crack")
 
 [resource]
 script = ExtResource("1_pool")

@@ -8,7 +8,7 @@ extends SceneTree
 ## HH_HAEIL_AB=now-a-b-c = 해일검기 연출 방안 (tools/probe/haeil_cut_options.gd), 같은 방식.
 ## HH_FIN_AB=now-a-b-c = 4타 마무리·반격 손맛 방안을 같은 장면에서 차례로 (tools/probe/finisher_options.gd, <폴더>/<방안>; tap 칸은 넷째 탭 마무리처럼 칼 박힘까지).
 ## HH_REWARD=<패 id> = 그 영웅 갈래 변형 패(BranchDef.reward)나 큰 변형(형 포함)을 켜고 찍음 (예: reward_path, sign_storm). HH_GIF_THEN=dash = 0.35초 뒤 그 칸도 씀 (물길 → 파도격).
-## HH_BRANCH_RULE=tide|cut = 그 갈래 고유 규칙(BranchDef.rule, 12-14 '다')을 켜고 찍음 (물살·칼자국). HH_GIF_ROWS=1 = SPREAD 자리지만 멈추지 않음 (미끄러지게).
+## HH_BRANCH_RULE=<규칙 id 끝> (tide·cut·crack·bolt …) = 그 갈래 고유 규칙(BranchDef.rule, 12-14 '다')을 켜고 찍음 (물살·칼자국). HH_GIF_ROWS=1 = SPREAD 자리지만 멈추지 않음 (미끄러지게).
 ## HH_GIF_EVADE=right|left|down = 기술을 바로 쓰지 않고 그쪽으로 내닫기만 (내닫기 뒤 자동 둘째 기술이 스스로 나가는지, 사임당 발묵 12-08).
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
@@ -235,8 +235,7 @@ func _branch_rule(id: String) -> void:
 		return
 	var pool := player.hero.upgrade_pool
 	for br in pool.branches:
-		var eff := br.rule.effect if br.rule else null
-		if (id == "tide" and eff is BranchRuleTide) or (id == "cut" and eff is BranchRuleCut):
+		if br.rule and String(br.rule.id).ends_with("_rule_" + id):  # 예: tide·cut (순신), crack·bolt (광개토)
 			var stacks := {}  # 그 갈래 일반 패를 다 가진 판 (잠김 + 패 꼬임 모두, 12-14 '추천')
 			for u in pool.upgrades:
 				if u and u.branch == br.id and u != br.reward:

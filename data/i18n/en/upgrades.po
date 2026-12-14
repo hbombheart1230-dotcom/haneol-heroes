@@ -728,3 +728,48 @@ msgstr "Bursts on a boss chip its break bar"
 
 msgid "칼자국 유지 +2초"
 msgstr "Scars last 2s longer"
+
+msgid "땅 갈라짐"
+msgstr "Rift"
+
+msgid "땅 기술이 갈라 놓은 줄을 밟은 졸병이 휘청인다"
+msgstr "Earth skills split the ground; grunts that step on the rift stagger"
+
+msgid "갈라진 줄 길이 +60"
+msgstr "Rift length +60"
+
+msgid "줄이 끝날 때 한 번 더 솟음"
+msgstr "The rift heaves once more as it closes"
+
+msgid "휘청 0.4 → 0.7초"
+msgstr "Stagger 0.4 → 0.7s"
+
+msgid "맞은 졸병 자리에도 짧은 줄"
+msgstr "Short rifts under every grunt hit"
+
+msgid "반격은 둘레 고리로 갈라짐"
+msgstr "Counters split a ring around you"
+
+msgid "줄 유지 +2초"
+msgstr "Rifts last 2s longer"
+
+msgid "번개 튐"
+msgstr "Arc Jump"
+
+msgid "벼락에 맞은 적에서 가장 가까운 적으로 번개가 튄다"
+msgstr "Lightning jumps from a struck foe to the nearest one"
+
+msgid "튀는 수 +1"
+msgstr "+1 jump"
+
+msgid "튀는 거리 +60"
+msgstr "Jump range +60"
+
+msgid "두 적에게 동시에 튐"
+msgstr "Jumps to two foes at once"
+
+msgid "튄 졸병 0.3초 묶임"
+msgstr "Struck grunts are held 0.3s"
+
+msgid "빨리 번짐 (0.15 → 0.05초)"
+msgstr "Jumps faster (0.15 → 0.05s)"

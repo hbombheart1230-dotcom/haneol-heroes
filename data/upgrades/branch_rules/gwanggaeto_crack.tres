@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_syn"]
+[ext_resource type="Script" path="res://scripts/run/branch_rule_crack.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/fx/branch_crack_look.gd" id="5_look"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="3_tex"]
+[ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="9_mod"]
+[ext_resource type="Script" path="res://scripts/run/rule_twist.gd" id="9_tw"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("5_look")
+tex = ExtResource("3_tex")
+color = Color(0.1, 0.075, 0.06, 0.55)
+thick = 9.0
+bends = 4
+bend_px = 7.0
+open_time = 0.12
+erode_from = 0.6
+surge_thick = 1.6
+z = -1
+
+[sub_resource type="Resource" id="Mod_0"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"length"
+op = 0
+value = 60.0
+
+[sub_resource type="Resource" id="Twist_0"]
+script = ExtResource("9_tw")
+card = &"quake_wide"
+mod = SubResource("Mod_0")
+line = "갈라진 줄 길이 +60"
+
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"resurge"
+op = 0
+value = 1
+
+[sub_resource type="Resource" id="Twist_1"]
+script = ExtResource("9_tw")
+card = &"quake_heavy"
+mod = SubResource("Mod_1")
+line = "줄이 끝날 때 한 번 더 솟음"
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"stagger"
+op = 0
+value = 0.3
+
+[sub_resource type="Resource" id="Twist_2"]
+script = ExtResource("9_tw")
+card = &"quake_daze"
+mod = SubResource("Mod_2")
+line = "휘청 0.4 → 0.7초"
+
+[sub_resource type="Resource" id="Mod_3"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"drop_len"
+op = 0
+value = 60.0
+
+[sub_resource type="Resource" id="Twist_3"]
+script = ExtResource("9_tw")
+card = &"quake_finish"
+mod = SubResource("Mod_3")
+line = "맞은 졸병 자리에도 짧은 줄"
+
+[sub_resource type="Resource" id="Mod_4"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"ring_radius"
+op = 0
+value = 90.0
+
+[sub_resource type="Resource" id="Twist_4"]
+script = ExtResource("9_tw")
+card = &"conq_power"
+mod = SubResource("Mod_4")
+line = "반격은 둘레 고리로 갈라짐"
+
+[sub_resource type="Resource" id="Mod_5"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"life"
+op = 0
+value = 2.0
+
+[sub_resource type="Resource" id="Twist_5"]
+script = ExtResource("9_tw")
+card = &"conq_window"
+mod = SubResource("Mod_5")
+line = "줄 유지 +2초"
+
+[sub_resource type="Resource" id="Rule"]
+script = ExtResource("2_rule")
+skills = Array[StringName]([&"quake", &"conqueror"])
+length = 120.0
+width = 26.0
+life = 3.0
+stagger = 0.4
+resurge = 0
+drop_len = 0.0
+ring_radius = 0.0
+max_live = 6
+look = SubResource("Look")
+twists = Array[ExtResource("9_tw")]([SubResource("Twist_0"), SubResource("Twist_1"), SubResource("Twist_2"), SubResource("Twist_3"), SubResource("Twist_4"), SubResource("Twist_5")])
+
+[resource]
+script = ExtResource("1_syn")
+id = &"gw_rule_crack"
+title = "땅 갈라짐"
+description = "땅 기술이 갈라 놓은 줄을 밟은 졸병이 휘청인다"
+effect = SubResource("Rule")
