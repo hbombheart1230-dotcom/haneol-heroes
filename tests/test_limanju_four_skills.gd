@@ -102,3 +102,19 @@ func test_draw_pool_by_mode() -> void:
 	assert_int(BossDraw.draws_on(pool, 3, 0)).is_equal(0)
 	assert_int(BossDraw.draws_on(pool, 3, 1)).is_equal(1)
 	assert_int(BossDraw.draws_on(pool, 3, 2)).is_equal(2)
+
+
+## 12-14 도약 끝에 이어지는 것: 착지하며 둥근 베기 (가운데 빈 곳 없는 원, 짧은 예고, 묶기 없음, 내닫기로 밖으로).
+func test_leap_lands_into_round_cut() -> void:
+	var leap: EnemyAttackData = _named(_d())["사냥 도약"]
+	var spin := leap.follow_up
+	assert_object(spin).is_not_null()
+	assert_int(int(spin.kind)).is_equal(int(EnemyAttackData.Kind.SHOCKWAVE))
+	assert_float(spin.ring_inner).is_equal(0.0)
+	assert_float(spin.radius).is_greater(leap.radius)  # 도약 자리보다 넓게 — 착지 자리 옆에 서 있으면 맞음
+	assert_float(maxf(leap.recovery, leap.follow_gap)).is_between(0.3, 0.7)
+	assert_float(spin.windup).is_greater_equal(UnframedBoss.min_windup(_d(), spin))
+	assert_float(spin.windup).is_less_equal(0.6)
+	assert_float(spin.root_time).is_equal(0.0)
+	assert_bool(BigHit.is_big(spin)).is_false()
+	assert_float(spin.recovery).is_greater_equal(1.0)  # 빈틈은 베기 뒤

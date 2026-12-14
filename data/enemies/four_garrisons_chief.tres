@@ -114,6 +114,20 @@ impact_vfx = ExtResource("hv_trap")
 strike_sfx = &"e_heavy"
 move_name = "사냥 덫"
 
+[sub_resource type="Resource" id="F_leap_spin"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack"
+live_anim = &"l_spin"
+trigger_range = 520.0
+windup = 0.5
+radius = 210.0
+damage = 16
+cooldown = 3.0
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_swing"
+
 [sub_resource type="Resource" id="F_hunt_leap"]
 script = ExtResource("2_attack")
 impact_vfx = ExtResource("hv_limanju_leap")
@@ -126,7 +140,7 @@ windup = 1.0
 radius = 130.0
 damage = 22
 cooldown = 3.0
-recovery = 1.0
+recovery = 0.3
 bypass_cap = true
 leap = true
 leap_lock = 0.6
@@ -135,6 +149,8 @@ strike_sfx = &"e_heavy"
 move_name = "사냥 도약"
 move_rank = 1
 reuse_after = 40.0
+follow_up = SubResource("F_leap_spin")
+follow_gap = 0.15
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
