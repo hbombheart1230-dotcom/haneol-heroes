@@ -43,7 +43,6 @@ script = ExtResource("2_attack")
 drop_weight = ExtResource("sw_weight")
 kind = 0
 move_name = "도끼 내려찍기"
-move_rank = 1
 counter_cue = true
 anim = &"attack"
 live_anim = &"l1_attack"
@@ -61,7 +60,6 @@ script = ExtResource("2_attack")
 drop_weight = ExtResource("sw_weight")
 kind = 0
 move_name = "도끼 내려찍기"
-move_rank = 1
 counter_cue = true
 anim = &"attack"
 live_anim = &"l1_attack"
@@ -96,6 +94,31 @@ min_range = 300.0
 pull_distance = 240.0
 pull_time = 0.3
 
+[sub_resource type="Resource" id="Ju_ring_marks"]
+script = ExtResource("bb_boss_mark_data")
+count = 7
+spread = 240.0
+radius = 70.0
+strike_delay = 0.35
+
+[sub_resource type="Resource" id="Ju_ring"]
+script = ExtResource("2_attack")
+strike_vfx = ExtResource("hv_gal_ring")
+kind = 0
+move_name = "사냥 고리"
+move_rank = 1
+anim = &"attack2"
+live_anim = &"l1_attack2"
+trigger_range = 540.0
+windup = 1.1
+radius = 110.0
+damage = 14
+cooldown = 1.8
+recovery = 0.8
+bypass_cap = true
+marks = SubResource("Ju_ring_marks")
+strike_sfx = &"e_bow"
+
 [sub_resource type="Resource" id="Ju_swing"]
 script = ExtResource("2_attack")
 kind = 3
@@ -115,7 +138,7 @@ strike_sfx = &"e_swing"
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_swing"), SubResource("Ju_hook"), SubResource("Ju_slam2")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_swing"), SubResource("Ju_ring"), SubResource("Ju_slam2")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_archer")])
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -125,7 +148,7 @@ stagger_gauge_mult = 1.5
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_swing"), SubResource("Ju_hook"), SubResource("Ju_slam2")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_swing"), SubResource("Ju_ring"), SubResource("Ju_slam2")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("5_soldier"), ExtResource("6_archer")])
 invuln_time = 1.8
@@ -137,7 +160,7 @@ stagger_immune = 8.0
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_swing"), SubResource("Ju_hook"), SubResource("Ju_slam2")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_swing"), SubResource("Ju_ring"), SubResource("Ju_slam2")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -296,7 +319,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_swing"), SubResource("Ju_hook"), SubResource("Ju_slam")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_swing"), SubResource("Ju_ring"), SubResource("Ju_slam")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 sat_override = 1.5

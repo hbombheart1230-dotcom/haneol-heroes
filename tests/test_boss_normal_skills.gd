@@ -7,7 +7,7 @@ extends GdUnitTestSuite
 const BOSSES := {
 	"waegun_commander": "Boss_hook",
 	"boss_general": "Gu_lasso",
-	"jurchen_chieftain": "Ju_hook",
+	"jurchen_chieftain": "Ju_ring",  # 12-14 갈고리 창 → 사냥 고리 (모든 단계 간판)
 	"cc_frog": "Fr_spit",
 }
 
@@ -21,7 +21,7 @@ func _find(list: Array, id: String) -> EnemyAttackData:
 
 ## 와키자카는 기술 4개 (메인 12-13): 갈고리 당기기는 모든 단계에 홑공격 그대로 (당겨서 → 3연 베기가 기본 흐름, _combo 없음).
 ## 갈로한도 기술 4개 (메인 12-13 결정 7·C): 간판 올가미 낚기(원 + 묶기)가 모든 단계에, 밀쳐내기(0.4.3)는 ① 도끼의 버릇 읽기(어려움+)로.
-const FOUR_SKILLS := ["waegun_commander", "boss_general", "cc_frog", "jurchen_chieftain"]  # 오이당 끈끈이 침·갈다합 갈고리 창은 모든 단계에 홑공격
+const FOUR_SKILLS := ["waegun_commander", "boss_general", "cc_frog", "jurchen_chieftain"]  # 오이당 끈끈이 침·갈다합 사냥 고리는 모든 단계에 홑공격
 
 
 func test_each_boss_has_its_fixed_skill_in_every_phase() -> void:
@@ -60,7 +60,10 @@ func test_skill_shapes_follow_the_control_rules() -> void:
 	var jur := load("res://data/enemies/jurchen_chieftain.tres") as EnemyData
 	var hook := _find(waki.patterns, "Boss_hook")
 	var shove := _habit_near(load("res://data/enemies/boss_general.tres") as EnemyData)  # 갈로한 기술 4개: 밀쳐내기는 버릇 읽기 (어려움+)
-	var spear := _find(jur.patterns, "Ju_hook")
+	var spear: EnemyAttackData = null  # 갈다합 갈고리 창: 12-14부터 보통 고정 넷 밖 (버릇 읽기 멀리 벌, 어려움+)
+	for t: EnemyTraitData in jur.traits:
+		if t.habit_far_attack:
+			spear = t.habit_far_attack
 	var spit := _find((load("res://data/enemies/cc_frog.tres") as EnemyData).patterns, "Fr_spit")
 	assert_float(_limit(jur)).is_equal(260.0)  # 기본 한도 그대로
 	assert_float(_limit(waki)).is_equal(440.0)  # 와키자카만 (메인 12-11)
