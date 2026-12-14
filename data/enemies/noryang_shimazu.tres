@@ -53,7 +53,7 @@ cap = 8
 color = Color(0.42, 0.26, 0.12, 1)
 alpha = 0.4
 fade = 0.4
-hurt_frac = 0.03
+hurt_frac = 0.015
 hurt_every = 0.5
 
 [sub_resource type="Resource" id="S_charge"]
