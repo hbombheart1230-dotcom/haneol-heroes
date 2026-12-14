@@ -167,8 +167,8 @@ down_time = 3.0
 [sub_resource type="Resource" id="Giant"]
 script = ExtResource("bb_fixed_giant_data")
 open_after = PackedStringArray("cannon", "cannon_big", "cannon_draw")
-open_time = 2.0
-closed_mult = 0.2
+open_time = 1.5
+closed_mult = 0.1
 deck = ExtResource("deck_hi")
 deck_low = ExtResource("deck_lo")
 deck_scale = 0.95
