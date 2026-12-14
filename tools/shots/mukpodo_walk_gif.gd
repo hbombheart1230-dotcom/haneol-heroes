@@ -2,11 +2,15 @@ extends SceneTree
 ## 묵포공 걸음 전후 gif (12-14 말발굽 세션: 걷기 보정값 43.7 + 싸우며 걷기 동작이라 280px/s에서 발이 미끄러짐).
 ## 묵포도 마지막 구역에서 묵포공(공격 없음)이 멀리 선 영웅 쪽으로 걸어오는 것을 게임 시각 약 2초, 몸 둘레를 잘라 찍는다.
 ## before = 예전 걷기(walkfightforward.res, 43.7px/s)를 메모리에서 되돌려 찍음, after = 데이터 그대로.
-## godot --path . --resolution 720x1280 -s res://tools/shots/mukpodo_walk_gif.gd -- <출력 폴더> <before|after>
+## godot --path . --resolution 720x1280 -s res://tools/shots/mukpodo_walk_gif.gd -- <출력 폴더> <before|after|sprint>
 ## 출력: f_000.png…, times.txt (tools/shots/frames_to_gif.py, capture.yml gif_dir). 결과 줄에 걷기 재생 배율.
 
 const CROP := Vector2i(440, 520)
-const OLD_RUN := "res://assets/live3d/mukpodo_squirrel/anims/walkfightforward.res"
+## 비교 안: [걷기 동작, 보정값]. after = 데이터 그대로 (Run_02).
+const VARIANTS := {
+	"before": ["res://assets/live3d/mukpodo_squirrel/anims/walkfightforward.res", 43.7],
+	"sprint": ["res://assets/live3d/mukpodo_squirrel/anims/leanforwardsprint.res", 185.5],
+}
 
 var _keep: Live3DHeroData  # 고친 설정이 캐시에서 풀려 다시 읽히지 않게 붙잡아 둔다
 
@@ -20,13 +24,13 @@ func _run() -> void:
 	var out := a[0]
 	var variant := a[1] if a.size() > 1 else "after"
 	DirAccess.make_dir_recursive_absolute(out)
-	if variant == "before":  # 처음 불러온 공유 설정을 고친다 (고해상 사본은 이것을 복제한다)
+	if VARIANTS.has(variant):  # 처음 불러온 공유 설정을 고친다 (고해상 사본은 이것을 복제한다)
 		var l := load("res://data/live3d/mukpodo_squirrel.tres") as Live3DHeroData
 		_keep = l
-		l.run_px_per_sec = 43.7
+		l.run_px_per_sec = VARIANTS[variant][1]
 		for c in l.clips:
 			if c["key"] == "run":
-				c["file"] = OLD_RUN
+				c["file"] = VARIANTS[variant][0]
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	ShotStage.skip_menus(&"mukpodo_garden", &"shin_saimdang")
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
