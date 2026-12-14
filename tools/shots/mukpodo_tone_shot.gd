@@ -6,7 +6,7 @@ extends SceneTree
 ## 여럿을 찍으면 몸 둘레를 잘라 나란히 붙인 판(<적 id>_board.png)도 만든다 (왼쪽부터 찍은 차례, 칸 위에 이름).
 
 const GRAPE := Color(0.45, 0.28, 0.52)  # 대장 고유색표 묵포공 '먹 포도빛' #734785
-const NAMES := {"now": "지금", "ga": "가 먹 단색", "na": "나 먹 + 포도빛", "da": "다 반만 빼기"}
+const NAMES := {"now": "지금", "ga": "가 먹 단색", "na": "나 먹 + 포도빛", "da": "다 반만 빼기 (손질)"}
 const TONE_DEFAULTS := {"tone_on": false, "tone_sat": 1.0, "tone_cloth": Color(0.2, 0.2, 0.2), "tone_cloth_mix": 0.0,
 	"tone_warm": Color(0.2, 0.2, 0.2), "tone_warm_mix": 0.0, "tone_shadow_color": Color(0.07, 0.07, 0.09), "tone_shadow": 0.0,
 	"tone_lift": 0.0}
@@ -17,7 +17,7 @@ const LOOKS := {
 		"inner_line": 0.35, "tone_lift": 0.03},
 	"na": {"tone_on": true, "tone_sat": 0.12, "tone_shadow": 0.45, "tone_shadow_color": Color(0.17, 0.09, 0.21),
 		"tone_cloth_mix": 1.0, "tone_cloth": GRAPE, "tone_warm_mix": 0.18, "tone_warm": GRAPE, "inner_line": 0.3},
-	"da": {"tone_on": true, "tone_sat": 0.4, "tone_shadow": 0.55, "tone_cloth_mix": 1.0, "tone_cloth": Color(0.24, 0.2, 0.26),
+	"da": {"tone_on": true, "tone_sat": 0.28, "tone_shadow": 0.68, "tone_cloth_mix": 1.0, "tone_cloth": Color(0.24, 0.2, 0.26),
 		"ink_outline_px": 3.0, "ink_outline_alpha": 0.9, "line_px": 2.4},
 }
 
