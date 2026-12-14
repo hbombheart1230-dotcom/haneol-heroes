@@ -22,8 +22,11 @@ func test_four_named_skills_in_every_phase() -> void:
 	var n := _named(d)
 	assert_array(n.keys()).contains_exactly_in_any_order(["도끼 내려찍기", "말 돌진", "올가미 낚기"])
 	for ph: BossPhaseData in d.phases + [d.boss_feel.extra_phase]:
-		var names: Array = ph.patterns.map(func(a: EnemyAttackData) -> String: return a.move_name)
-		assert_array(names).contains_exactly_in_any_order(["도끼 내려찍기", "말 위 활 세 발", "올가미 낚기"])  # 12-14 '앞으로 달리기 많아': 2연 돌진 대신
+		var names: Array = []
+		for a: EnemyAttackData in ph.patterns:
+			if not names.has(a.move_name):
+				names.append(a.move_name)
+		assert_array(names).contains_exactly_in_any_order(["도끼 내려찍기", "말 위 활·도끼", "올가미 낚기"])  # 12-14 '앞으로 달리기 많아': 2연 돌진 대신
 	assert_str(d.boss_feel.big_beat.label).is_equal("말발굽 몰이")
 	assert_int(int((n["올가미 낚기"] as EnemyAttackData).move_rank)).is_equal(int(EnemyAttackData.MoveRank.SIGNATURE))
 
@@ -105,3 +108,38 @@ func test_ride_ends_with_axe_fan() -> void:
 	assert_float(axe.root_time).is_equal(0.0)
 	assert_bool(BigHit.is_big(axe)).is_false()  # 이어지는 작은 타
 	assert_float(axe.recovery).is_greater_equal(1.0)  # 빈틈은 도끼 뒤
+
+
+## 활 사슬 끝은 남은 두 수(도끼 내려찍기·올가미 = 내려찍기 꼴)와 다른 꼴 — 영웅이 가까워 활을 못 쓸 때 고르기가 도끼로 돌아가도
+## 같은 꼴 연속이 아니게 (test_boss_balance_sim 'same attack twice', 12-14 통합 b324b7ac).
+func test_bow_chain_end_differs_from_other_moves() -> void:
+	var d := _d()
+	for ph: BossPhaseData in d.phases:
+		var bow: EnemyAttackData = null
+		for a: EnemyAttackData in ph.patterns:
+			if a.kind == EnemyAttackData.Kind.SHOOT:
+				bow = a
+		assert_object(bow).is_not_null()
+		var tail := bow
+		while tail.follow_up:
+			tail = tail.follow_up
+		for a: EnemyAttackData in ph.patterns:
+			if a.move_name != bow.move_name:  # 같은 칸(멀면 활, 가까우면 도끼 부채)은 빼고
+				assert_int(int(a.kind)).override_failure_message(a.move_name).is_not_equal(int(tail.kind))
+
+
+## ② 한 칸 = 거리별 두 모양 (메인 12-14 A): 멀면 말 위 활 (280 밖), 가까우면 도끼 부채 — 가까워 활을 못 쓸 때도
+## 도끼 내려찍기·올가미(둘 다 원) 말고 다른 꼴이 남는다 (balance_sim 사임당 seed 11 '올가미 → 도끼').
+func test_second_slot_has_far_bow_and_near_axe_fan() -> void:
+	var d := _d()
+	for ph: BossPhaseData in d.phases + [d.boss_feel.extra_phase]:
+		var slot: Array = ph.patterns.filter(func(a: EnemyAttackData) -> bool: return a.move_name == "말 위 활·도끼")
+		assert_int(slot.size()).is_equal(2)
+		var near_other := false
+		for a: EnemyAttackData in ph.patterns:
+			if a.min_range < 120.0 and a.kind != EnemyAttackData.Kind.SLAM:
+				near_other = true
+		assert_bool(near_other).is_true()
+		var fan: EnemyAttackData = slot.filter(func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.CONE)[0]
+		assert_float(fan.trigger_range).is_less_equal(320.0)  # 가까울 때만
+		assert_float(fan.recovery).is_greater_equal(0.9)

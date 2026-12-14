@@ -138,7 +138,10 @@ func test_manchuria_boss_traits() -> void:
 	assert_float(d.boss_feel.chase_speed).is_greater(0.0)
 	for ph: BossPhaseData in d.phases:
 		assert_float(ph.stagger_gauge_mult).is_greater(1.0)
-		assert_int(ph.patterns.size()).is_equal(3)
+		var names := {}
+		for a: EnemyAttackData in ph.patterns:
+			names[a.move_name] = true
+		assert_int(names.size()).is_equal(3)  # 이름 붙은 칸 셋 (② '말 위 활·도끼'는 멀면 활·가까우면 도끼 부채 두 모양, 12-14)
 	assert_float((d.phases[1] as BossPhaseData).stagger_immune).is_greater(0.0)
 	assert_int(d.patterns.size()).is_equal(3)
 	assert_bool(d.patterns.all(func(a: EnemyAttackData) -> bool: return a.kind != EnemyAttackData.Kind.SHOOT)).is_true()
