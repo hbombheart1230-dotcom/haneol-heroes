@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/water_stain.png" id="t"]
+
+; 울돌목 바닥 자국 (단계 12-14): 본 그림과 같이 뜨지 않고 본 그림 60% 지점에 (stack_counter).
+[resource]
+script = ExtResource("1_vfx")
+count = 0
+ground_time = 1.0
+ground_size = 380.0
+ground_color = Color(0.08, 0.2, 0.32, 0.35)
+ground_art = ExtResource("t")
+gold_ring = false
