@@ -86,5 +86,27 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
-  }
+  },
+  "live3d_id": "gu_khitan_bow",
+  "live3d_render_scale": 2.0,
+  "live3d_max_tex": 2048,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Archery Shot 1",
+      "loop": false,
+      "from": "res://assets/models/meshy/biryeo_archer/animated_extra1.glb",
+      "aim": true,
+      "times": [
+        0.0,
+        0.24,
+        0.47,
+        0.71,
+        0.95,
+        0.99,
+        1.03
+      ],
+      "strike_i": 4
+    }
+  ]
 }

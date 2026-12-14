@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 정예 실시간 3D (사용자 12-13 "응", 12-14 모든 전장): 이마이(waegun_captain)는 와타나베와 같은 모델, 나머지는 자기 굽기 작업 모델로 live3d 길,
 ## 공격은 3D 휘두름(l1_attack, strike_i), 화면 늘림 1.25 이하의 고해상. 시험 스위치 '정예 그림'이 '지금'이면 끔.
 
-## 적 → 고해상 render_scale (정예 조금 크게 1.07 포함, 12-13). 12-13 한산 이마이, 12-14 순신 전장 전부 (한산 손님·명량·노량).
+## 적 → 고해상 render_scale (정예 조금 크게 1.07 포함). 12-13 한산 이마이, 12-14 전장 차례로 (순신 → 광개토 → 세종 → 사임당).
 const ELITES := {
 	"res://data/enemies/waegun_captain.tres": 2.78125,
 	"res://data/enemies/gu_khitan_centurion.tres": 2.65625,
@@ -18,6 +18,10 @@ const ELITES := {
 	"res://data/enemies/ny_twin_blade.tres": 1.6875,
 	"res://data/enemies/fg_horn_driver.tres": 1.625,
 	"res://data/enemies/gu_yan_wall_archer.tres": 2.28125,
+	"res://data/enemies/gu_jurchen_horn.tres": 1.875,
+	"res://data/enemies/yodong_elite_captain.tres": 1.90625,
+	"res://data/enemies/silla_elite_captain.tres": 2.03125,
+	"res://data/enemies/gu_khitan_bow.tres": 1.84375,
 }
 const MID := "res://data/enemies/waegun_elite.tres"
 const BOSS := "res://data/enemies/waegun_commander.tres"
