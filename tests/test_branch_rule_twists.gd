@@ -81,7 +81,7 @@ func test_every_normal_card_of_both_branches_has_a_twist_line() -> void:
 			if u.branch == br.id and u != br.reward:
 				assert_object(rule.twist_of(u.id)).override_failure_message("%s has no twist" % u.id).is_not_null()
 				assert_str(rule.twist_of(u.id).line).is_not_empty()
-				assert_object(rule.get(rule.twist_of(u.id).mod.property)).is_not_null()
+				assert_bool(rule.get(rule.twist_of(u.id).mod.property) != null).override_failure_message("%s: no rule value" % u.id).is_true()
 
 
 func test_values_change_only_while_rule_on_and_card_held() -> void:
