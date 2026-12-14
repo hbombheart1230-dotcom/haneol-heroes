@@ -40,3 +40,5 @@ ground_size = 340
 ground_color = Color(1, 1, 1, 0.85)
 ground_art = ExtResource("t_gr")
 gold_ring = false
+ink_shadow = Color(0.03, 0.05, 0.04, 0.6)
+ink_shadow_size = 1.08
