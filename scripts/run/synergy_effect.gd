@@ -14,6 +14,11 @@ func on_projectile_hit(_ctx: SkillContext, _p: Projectile, _en: Enemy) -> void:
 	pass
 
 
+## 기본 칼(근접 평타, MeleeStrike)이 적에게 닿기 직전: 넣을 피해를 돌려준다 (그대로면 dmg). 갈래 규칙 칼자국이 쓴다.
+func on_melee(_player: Player, _en: Enemy, dmg: int) -> int:
+	return dmg
+
+
 ## 기술이 나가기 직전 (SkillCaster.cast, ctx.skill은 정해짐). 덧붙는 진행(이어 치기·여진 등)이 있으면 돌려준다.
 func on_cast(_ctx: SkillContext, _charge: float) -> SkillRun:
 	return null

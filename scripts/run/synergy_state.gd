@@ -12,6 +12,7 @@ static var level: int = 0
 static func reset() -> void:
 	active.clear()
 	announce.clear()
+	BranchRules.reset()
 
 
 ## pool의 짝 중 stacks(고른 패)로 맞은 것을 켠다. 새로 켜진 짝을 돌려준다.
@@ -37,6 +38,12 @@ static func is_active(id: StringName) -> bool:
 static func adjust(ctx: SkillContext, en: Enemy, dmg: int) -> int:
 	for s in active:
 		dmg = s.effect.adjust(ctx, en, dmg)
+	return dmg
+
+
+static func on_melee(player: Player, en: Enemy, dmg: int) -> int:
+	for s in active:
+		dmg = s.effect.on_melee(player, en, dmg)
 	return dmg
 
 

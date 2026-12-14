@@ -1,0 +1,66 @@
+class_name BranchRuleTide
+extends BranchRule
+## 물결 갈래 규칙 · 물살 (사용자 12-14 '다'): 물결 기술(파도격·칼바람)에 맞은 졸병이 맞은 방향으로 미끄러지고,
+## 미끄러지는 길의 다른 적을 치며(부딪힘) 전장 끝에 닿으면 박혀 잠깐 비틀거린다. 미끄러짐·부딪힘·벽은 기존 EnemyFling(날림)을
+## 물살 데이터(fling: 뜨지 않음·짧게·흰 거품 자취)로 그대로 쓴다. 지휘관(정예·중장·대장)은 밀리지 않는다 (예고 읽기 보호).
+## 세기: 단계마다 미끄러지는 거리 +dist_per_card (dist_max_mult까지).
+
+const KEY := &"tide_until"
+
+## 미끄러짐 곡선·길의 적·벽·자취 (EnemyFlingData, 비면 졸병 날림 기본값).
+@export var fling: EnemyFlingData
+@export var dist_mult: float = 1.0
+@export var dist_per_card: float = 0.15
+@export var dist_max_mult: float = 1.6
+## 같은 적은 이 시간(판 초) 안에 다시 밀리지 않는다 (칼바람 잔 칼이 계속 밀지 않게).
+@export var cooldown: float = 1.2
+## 한꺼번에 미끄러지는 적 상한 (그리기·길 치기 비용).
+@export var max_live: int = 4
+## 이만큼 미만 피해 명중은 밀지 않는다.
+@export var min_damage: int = 1
+
+## 지금 미끄러지는 적들이 멈출 판 시각.
+static var _ends: Array[float] = []
+
+
+static func clear_live() -> void:
+	_ends.clear()
+
+
+func adjust(ctx: SkillContext, en: Enemy, dmg: int) -> int:
+	if mine(ctx):
+		push(ctx, en, dmg)
+	return dmg
+
+
+func on_projectile_hit(ctx: SkillContext, p: Projectile, en: Enemy) -> void:
+	if mine(ctx) and p:
+		push(ctx, en, p.damage)
+
+
+## 밀 수 있는 적인지: 살아 있는 졸병, 날아가는 중 아님.
+func can_push(en: Enemy) -> bool:
+	if en == null or not is_instance_valid(en) or en.health == null or not en.health.is_alive():
+		return false
+	if boss(en) or commander(en) or en.launch == null or en.launch.active() or EnemyLeap.is_hidden(en):
+		return false
+	return true
+
+
+## 이번 명중으로 밀었으면 true.
+func push(ctx: SkillContext, en: Enemy, dmg: int) -> bool:
+	if dmg < min_damage or not can_push(en) or en.health.current <= dmg:  # 죽는 타는 처치 날림(EnemyFling.kill) 몫
+		return false
+	var now := EnemyAttack.now_sec()
+	if float(en.get_meta(KEY, -1000.0)) > now:
+		return false
+	_ends = _ends.filter(func(t: float) -> bool: return t > now and t < now + 30.0)  # 새 판이면 시계가 처음부터 (옛 끝 시각은 버림)
+	if _ends.size() >= max_live:
+		return false
+	var d := fling if fling else EnemyFlingData.get_default()
+	var m := minf(dist_mult * (1.0 + dist_per_card * level()), dist_max_mult)
+	if not EnemyFling.blast(en, ctx.player.global_position, dmg, ctx.player, m, d):
+		return false
+	en.set_meta(KEY, now + cooldown)
+	_ends.append(now + d.fling_hold + d.fling_time)
+	return true

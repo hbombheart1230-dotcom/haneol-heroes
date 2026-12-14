@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_syn"]
+[ext_resource type="Script" path="res://scripts/run/branch_rule_cut.gd" id="2_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="3_line"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="4_splat"]
+
+[sub_resource type="Resource" id="Rule_cut"]
+script = ExtResource("2_cut")
+skills = Array[StringName]([&"haeryong", &"counter"])
+need = 5
+need_min = 3
+cards_per_step = 2
+keep_time = 4.0
+hit_gap = 0.06
+burst_frac = 0.6
+commander_frac = 0.45
+boss_frac = 0.25
+boss_need_add = 2
+boss_gap = 3.0
+burst_shake = 0.12
+stroke_tex = ExtResource("3_line")
+burst_tex = ExtResource("3_line")
+splat_tex = ExtResource("4_splat")
+
+[resource]
+script = ExtResource("1_syn")
+id = &"yi_rule_cut"
+title = "칼자국"
+description = "같은 적을 벨수록 칼자국이 쌓이고, 다 차면 터진다"
+effect = SubResource("Rule_cut")
