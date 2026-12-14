@@ -191,7 +191,7 @@ func test_own_frame_has_no_waki_parts_and_no_raises() -> void:
 	assert_float(FRAME.pilsal_hit_frac).is_less_equal(0.27)  # 예전 물때 포격 (보통 큰 한 방 0.26) 그대로
 	var d := _kuru()
 	assert_int(d.phases.size()).is_equal(1)
-	assert_float(d.phases[0].hp_frac).is_equal(0.5)  # 필살 줄 0.75·0.39와 안 겹침
+	assert_float(d.phases[0].hp_frac).is_equal(0.5)  # 필살 줄 0.8·0.39와 안 겹침
 	for line in FRAME.pilsal_lines:
 		assert_float(absf(line - d.phases[0].hp_frac)).is_greater(0.1)
 
