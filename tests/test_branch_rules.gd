@@ -244,7 +244,7 @@ func test_tide_one_launch_per_hit_and_not_on_kill() -> void:
 	var dying := _enemy(SOLDIER, Vector2(-120, 0))
 	dying.health.current = 5
 	_ctx(&"pado").hit(dying, 20, false)
-	assert_bool(dying.launch.active()).is_false()
+	assert_bool(dying.has_meta(BranchRuleTide.KEY)).is_false()  # 물살이 안 밂 (죽은 몸 날림은 처치 날림 EnemyFling.kill 몫)
 
 
 func test_switch_off_mid_run_stops_rule_hits() -> void:
