@@ -44,10 +44,12 @@ func _run() -> void:
 			if sig == null and d.move_rank == EnemyAttackData.MoveRank.SIGNATURE:
 				sig = d
 	var keep := boss.attack.patterns.duplicate()
+	boss.phase_invuln = 0.0
 	if sig:
 		boss.attack.set_patterns([sig])
-		await _until(func() -> bool: return boss.attack.state == EnemyAttack.State.WINDUP and boss.attack.data == sig, 10.0, player)
-		await _wait(0.25, player)
+		await _until(func() -> bool: return _has_label(sig.move_name), 20.0, player)
+		print("TEXTPAIR sig ", sig.move_name, " seen ", _has_label(sig.move_name))
+		await _wait(0.15, player)
 		await _pair("1_sig_tell")
 		await _until(func() -> bool: return boss.attack.state != EnemyAttack.State.WINDUP, 4.0, player)
 		await _wait(0.5, player)
@@ -57,7 +59,11 @@ func _run() -> void:
 	var line := f.pilsal_lines[0] if f and f.pilsal_lines.size() > 0 else 0.85
 	boss.health.current = int(boss.health.max * (line + 0.01))
 	boss.health.damage(int(boss.health.max * 0.02))
-	await _until(func() -> bool: return BigBeatCueView.of(boss) != null, 12.0, player)
+	var beat := BossBigBeat.of(boss)
+	if beat and beat.clock:
+		beat.clock.pending = true
+	await _until(func() -> bool: return BigBeatCueView.of(boss) != null, 20.0, player)
+	print("TEXTPAIR pilsal cue ", BigBeatCueView.of(boss) != null)
 	await _wait(0.6, player)
 	await _pair("3_pilsal_shout")
 	await _wait(1.6, player)
@@ -131,6 +137,16 @@ func _measure(name: String, on: Image, off: Image, texts: String) -> void:
 	var tm := tsum / maxf(n, 1)
 	print("TEXTPAIR %s px %d rect %d,%d,%d,%d bg_mean %.3f bg_std %.3f text_mean %.3f contrast %.3f labels %s" % [
 		name, n, r.position.x, r.position.y, r.size.x, r.size.y, mean, sd, tm, absf(tm - mean), texts])
+
+
+func _has_label(t: String) -> bool:
+	var fx = Feedback.instance.fx if Feedback.instance else null
+	if fx == null:
+		return false
+	for f: Dictionary in fx.get("_fx"):
+		if f["kind"] == "number" and String(f["text"]) == Loc.t(t):
+			return true
+	return false
 
 
 func _redraw_fx() -> void:
