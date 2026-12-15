@@ -39,16 +39,38 @@ static func grow(progress: RunProgress, build: RunBuild, row: Dictionary) -> voi
 	while progress.level < level:
 		progress.add_xp(maxi(progress.xp_to_next() - progress.xp, 1), &"rush")
 	progress.pending = 0
+	var left := {}  # 패 → 남은 단계 수
+	var want := {}  # 표의 한 벌 (StringName 열쇠: 끝 잠금 셈)
 	var stacks: Dictionary = row.get("stacks", {})
 	for id in stacks:
 		var u := find(build.hero if build else null, StringName(id))
-		if u == null or FormPick.closed(build.hero.major_pool, u, progress.stacks):  # 형: 같은 기술의 다른 형을 이미 입었으면 뺀다
-			continue
-		for i in int(stacks[id]):
-			if build.card_capped(u, 1):
-				break
-			build.apply(u)
-			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
+		if u != null and int(stacks[id]) > 0:
+			left[u] = int(stacks[id])
+			want[u.id] = int(stacks[id])
+	# 표는 고른 차례가 없다 (이름 차례). 실제 판은 갈래가 잠긴 뒤에야 그 갈래 패가 기술당 상한을 넘는다 (BranchLock.lifts_cap).
+	# 그래서 한 벌 전체가 잠기는 갈래의 패를 먼저 입혀 잠금을 세우고, 나머지를 입힌 뒤, 상한에 막혔던 패를 바퀴마다 다시 본다.
+	var pool: UpgradePool = build.hero.upgrade_pool if build.hero else null
+	var lock := BranchLock.locked(pool, want)
+	var order: Array = left.keys().filter(func(u: UpgradeDef) -> bool: return lock != &"" and u.branch == lock)
+	order.append_array(left.keys().filter(func(u: UpgradeDef) -> bool: return not order.has(u)))
+	var moved := true
+	while moved and not left.is_empty():
+		moved = false
+		for u: UpgradeDef in order:
+			while left.has(u):
+				if FormPick.closed(build.hero.major_pool, u, progress.stacks):  # 형: 같은 기술의 다른 형을 이미 입었으면 뺀다
+					left.erase(u)
+				elif build.card_capped(u, 1):
+					break
+				else:
+					build.apply(u)
+					progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
+					moved = true
+					left[u] = int(left[u]) - 1
+					if int(left[u]) <= 0:
+						left.erase(u)
+	for u: UpgradeDef in left:  # 상한에 막혀 못 입은 패 (표가 실제 판과 어긋남을 보이게)
+		push_warning("BossRush: %s %d단계 못 입음 (기술당 패 상한)" % [u.id, int(left[u])])
 
 
 ## 영웅의 패 더미(보통·큰 변형·갈래 변형)에서 id로 찾는다.
