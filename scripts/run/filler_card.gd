@@ -4,6 +4,8 @@ extends UpgradeDef
 ## 판 안에서 바로 쓰고 끝난다 — 능력치를 올리지 않고 판 밖으로 남는 것도 없다 (mods 비움, 단계 글 없음).
 ## 수치는 data/upgrades/filler_cards.tres. 설명 글의 숫자는 amount()와 같아야 한다 (시험 test_filler_cards).
 
+## 패 띠 낱말·색의 종류 (UpgradeReadoutData.kind_words의 열쇠, 예: recover "회복", block "막기"). 비면 기본 종류.
+@export var kind: StringName = &""
 ## 고르면 최대 체력의 이만큼 채운다 (0 = 없음).
 @export var heal_ratio: float = 0.0
 ## 고르면 다음 숨 고르기까지 막기를 이만큼 더 (PlayerGuard.bonus, 0 = 없음).

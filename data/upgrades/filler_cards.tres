@@ -7,6 +7,7 @@
 
 [sub_resource type="Resource" id="Filler_heal"]
 script = ExtResource("2_card")
+kind = &"recover"
 heal_ratio = 0.3
 id = &"filler_heal"
 title = "약초 꾸러미"
@@ -20,6 +21,7 @@ vfx_level_gain = 0
 
 [sub_resource type="Resource" id="Filler_guard"]
 script = ExtResource("2_card")
+kind = &"block"
 guard_extra = 2
 id = &"filler_guard"
 title = "덧막기"
