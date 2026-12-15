@@ -32,6 +32,12 @@ clips = Array[Dictionary]([{
 "start": 1.98,
 "times": [1.98, 2.454, 2.928, 3.402, 3.876, 4.35]
 }, {
+"file": "res://assets/live3d/biryeo_chieftain/anims/hero_dead.res",
+"from": 1.0,
+"hold": 1.75,
+"key": "groggy",
+"loop": false
+}, {
 "end": 2.5,
 "file": "res://assets/live3d/biryeo_chieftain/anims/hero_dead.res",
 "key": "death",

@@ -77,6 +77,12 @@ clips = Array[Dictionary]([{
 "strike_i": 4,
 "times": [0.1, 0.35, 0.6, 1.0, 1.2, 1.4, 1.7]
 }, {
+"file": "res://assets/live3d/cc2_mantis/anims/hero_dead.res",
+"from": 1.0,
+"hold": 1.75,
+"key": "groggy",
+"loop": false
+}, {
 "end": 2.5,
 "file": "res://assets/live3d/cc2_mantis/anims/hero_dead.res",
 "key": "death",
