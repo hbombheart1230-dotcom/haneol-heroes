@@ -112,26 +112,85 @@ func _body_size() -> Vector2:
 
 func _draw_ships() -> void:
 	var size := _body_size()
-	var a := AllyShowPlan.body_alpha(u, ev.data.warn_time, data.fade_in, data.hold, data.fade_out)
+	var a := AllyShowPlan.ship_alpha(u, ev.data.warn_time, data)
 	var flight := data.fly_time + data.shot_stagger
 	var sides := AllyShowPlan.ship_sides(_spots, _view)
 	for i in _spots.size():
 		var side := sides[i]
-		var at := AllyShowPlan.ship_anchor(_spots[i], _view, side, size, data.body_inset)
-		var bob := sin((u + i) * TAU * data.bob.y) * data.bob.x
+		var anchor := AllyShowPlan.ship_anchor(_spots[i], _view, side, size, data.body_inset)
+		var launches := PackedFloat32Array()
+		for k in _per_spot():
+			launches.append(-flight + _stag[i * _per_spot() + k])
+		_exit_smoke(i, anchor, side, launches, size)
+		var pose := _ship_pose(u, i, anchor, side, launches)
+		var at := Vector2(pose.x, pose.y)
 		if a > 0.0:
-			_shadow(at + Vector2(0, bob + size.y * data.shadow_drop), size.x, a)
-			_stamp(data.body_region, at + Vector2(0, bob), 0.0, size, Color(data.body_color, data.body_color.a * a), side > 0.0)
-		var muzzle := at + Vector2(-side * size.x * data.muzzle_offset.x, size.y * data.muzzle_offset.y)
+			_shadow(at + Vector2(0, size.y * data.shadow_drop), size.x, a)
+			_wake(at, side, size, a * AllyShowPlan.ship_speed(_ship_pose(u - 0.04, i, anchor, side, launches), pose, data))
+			_stamp(data.body_region, at, pose.z, size, Color(data.body_color, data.body_color.a * a), side > 0.0)
 		for k in _per_spot():
 			var j := i * _per_spot() + k
 			var to := _spots[i] + _jit[j] * ev.data.radius
-			var launch := -flight + _stag[j]
+			var launch := launches[k]
+			var muzzle := _muzzle(_ship_pose(launch, i, anchor, side, launches), side, size)  # 쏜 자리에 남는다 (배가 밀려도)
 			_shot(muzzle, to, u, launch)
 			var m := AllyShowPlan.puff(u - launch, data.puff_life * data.muzzle_life, data.puff_grow, data.puff_rise)
 			if m.x > 0.0:
 				_puff(muzzle, data.puff_size * data.muzzle_scale * m.x, m.y, float(j))
+			_flash(muzzle, AllyShowPlan.arc_dir(muzzle, to, 0.0, data.arc_height), u - launch, float(j))
 		_impact(_spots[i], i)
+
+
+## 배 i의 때 t 모습: (x, y) = 몸 가운데, z = 돌림 (반동·빠짐 기울기 + 물결 흔들림).
+func _ship_pose(t: float, i: int, anchor: Vector2, side: float, launches: PackedFloat32Array) -> Vector3:
+	var off := AllyShowPlan.ship_offset(t, ev.data.warn_time, data, data.body_width, launches)
+	var wave := (t + i) * TAU * data.bob.y
+	var at := anchor + Vector2(side * off.x, sin(wave) * data.bob.x)
+	return Vector3(at.x, at.y, side * off.y + cos(wave) * deg_to_rad(data.rock_tilt))  # 뱃머리(가운데 쪽)가 든다
+
+
+func _muzzle(pose: Vector3, side: float, size: Vector2) -> Vector2:
+	var o := Vector2(-side * size.x * data.muzzle_offset.x, size.y * data.muzzle_offset.y)
+	return Vector2(pose.x, pose.y) + o.rotated(pose.z)
+
+
+## 물결(항적): 뱃머리에서 고물 쪽으로 흰 자취 두 줄 + 뱃머리 물보라 (진하기 = 움직이는 빠르기).
+func _wake(at: Vector2, side: float, size: Vector2, alpha: float) -> void:
+	if data.wake_color.a <= 0.0 or alpha <= 0.01:
+		return
+	var bow := at + Vector2(-side * size.x * 0.45, size.y * 0.3)
+	for k in 2:
+		var ln := size.x * data.wake_size.x * (1.0 - 0.25 * k)
+		var c := bow + Vector2(side * ln * 0.5, size.y * 0.08 * k)
+		_stamp(data.trail_region, c, 0.0, Vector2(ln, data.wake_size.y * (1.0 - 0.3 * k)),
+			Color(data.wake_color, data.wake_color.a * alpha * (1.0 - 0.35 * k)), side < 0.0)  # 굵은 끝이 뱃머리
+	_stamp(data.shot_region, bow, 0.0, Vector2.ONE * data.wake_size.y * 2.4, Color(data.wake_color, data.wake_color.a * alpha), false)
+
+
+## 포구 불 (쏜 뒤 age초): 주황 불줄기 + 가운데 먹·테 주황 번쩍임 + 옅은 심 — 붉은색(적 예고)·금색(무력화) 아님.
+func _flash(at: Vector2, dir: Vector2, age: float, seed: float) -> void:
+	if data.flash_color.a <= 0.0 or age < 0.0 or age > data.flash_life:
+		return
+	var t := age / data.flash_life
+	var fade := 1.0 - t
+	var jet := Vector2(data.flash_jet.x * (0.6 + 0.6 * t), data.flash_jet.y * (1.0 - 0.5 * t))
+	_stamp(data.trail_region, at + dir * jet.x * 0.5, dir.angle(), jet, Color(data.flash_color, data.flash_color.a * fade), false)
+	_stamp(data.puff_region, at, seed * GOLDEN, Vector2.ONE * data.flash_size * (0.7 + 0.5 * t),
+		Color(data.flash_color, data.flash_color.a * fade), false)
+	_stamp(data.shot_region, at, 0.0, Vector2.ONE * data.flash_size * 0.45 * (1.0 - 0.5 * t),
+		Color(data.flash_core, data.flash_core.a * fade * fade), false)
+
+
+## 빠져나가는 배가 뒤에 남기는 연기: 빠지는 동안 고르게 exit_smoke번, 그때 배 자리에 남아 퍼지며 바랜다.
+func _exit_smoke(i: int, anchor: Vector2, side: float, launches: PackedFloat32Array, size: Vector2) -> void:
+	for k in data.exit_smoke:
+		var tk := data.exit_start + data.exit_time * (k + 0.5) / data.exit_smoke
+		var pf := AllyShowPlan.puff(u - tk, data.smoke_life, data.puff_grow, data.puff_rise)
+		if pf.x <= 0.0:
+			continue
+		var p := _ship_pose(tk, i, anchor, side, launches)
+		_stamp(data.puff_region, Vector2(p.x, p.y - size.y * 0.1), float(i * 5 + k) * GOLDEN, Vector2.ONE * data.puff_size * pf.x,
+			Color(data.smoke_color, data.smoke_color.a * pf.y), false)
 
 
 ## 날아가는 것 하나: launch(음수)에 떠나 0에 닿는다.

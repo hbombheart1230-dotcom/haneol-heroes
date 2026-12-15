@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="AllyShowData" format=3]
 
 ; 한산 학익진 포격의 모습 (12-13 안 C 1단계): 화면 양옆 가장자리에 판옥선, 포를 쏘면 뱃전 포연 → 먹 포탄이 포물선으로 → 떨어진 자리 포연.
+; 12-15 안 ㄱ+ㄴ+ㄹ: 화면 밖에서 물결을 가르며 들어와(0.5초) → 쏠 때 반동·기울기 + 먹·주황 포구 불 → 친 뒤 연기를 남기며 빠져나감(0.6초).
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
 
@@ -36,5 +37,26 @@ puff_color = Color(0.82, 0.86, 0.94, 0.6)
 trail_color = Color(0.78, 0.85, 1, 0.6)
 body_shadow = Color(0.03, 0.05, 0.1, 0.55)
 shadow_scale = 1.05
-bob = Vector2(4, 0.5)
+bob = Vector2(3, 0.9)
 shadow_drop = 0.15
+enter_time = 0.5
+enter_from = 1.1
+recoil_px = 26.0
+recoil_tilt = 7.0
+recoil_time = 0.4
+exit_start = 0.05
+exit_time = 0.6
+exit_to = 1.3
+exit_tilt = 4.0
+rock_tilt = 2.0
+wake_color = Color(0.9, 0.94, 1, 0.7)
+wake_size = Vector2(0.9, 18)
+wake_speed = 300.0
+flash_color = Color(1, 0.55, 0.16, 0.95)
+flash_core = Color(1, 0.86, 0.58, 0.9)
+flash_size = 80.0
+flash_life = 0.22
+flash_jet = Vector2(100, 32)
+exit_smoke = 4
+smoke_color = Color(0.36, 0.39, 0.48, 0.5)
+smoke_life = 0.6
