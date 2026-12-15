@@ -6,8 +6,8 @@ const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 ## 고해상 render_scale (크기 기준표 12-13, 네 영웅 평균 키 기준) — 구현 식을 다시 셈하지 않고 고정 값으로.
 const HIRES := {
-	"res://data/enemies/yodong_murongxi.tres": 3.65625,
-	"res://data/enemies/four_garrisons_chief.tres": 3.5625,
+	"res://data/enemies/yodong_murongxi.tres": 3.5,
+	"res://data/enemies/four_garrisons_chief.tres": 3.5,
 	"res://data/enemies/tsushima_pirate_chief.tres": 3.28125,
 	"res://data/enemies/silla_relief_chief.tres": 3.25,
 	"res://data/enemies/noryang_shimazu.tres": 3.40625,
