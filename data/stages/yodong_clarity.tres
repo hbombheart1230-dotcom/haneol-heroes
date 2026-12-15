@@ -3,9 +3,10 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_clarity.gd" id="1_clarity"]
 
 ; 요동 (12-09 사용자: 1장보다 칙칙한 적 — 밤 전장이라 적 밝기 중앙 0.26, 1장 띠 0.41~0.57): 몸 밝기 올림 (채도는 적마다 sat_override가 이겨 안 넣음).
+; 12-15 사용자 안 2: 12-10 다시 굽기 뒤에도 남은 밝힘이 까만 바닥 위에서 적을 허옇게 → 0.26→0.10 (color_fix로 실제 +0.05).
 [resource]
 script = ExtResource("1_clarity")
 ghost_scale = 0.6
 halo_scale = 0.3
-lift_add = 0.26
+lift_add = 0.1
 contrast_mult = 1.2
