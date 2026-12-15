@@ -59,6 +59,11 @@ static func block(p: Player) -> bool:
 	return g != null and g.consume()
 
 
+## 지금 막을 수 있는 횟수 (막기 + 덧막기). 막기를 보고 바꾸는 적(GrowthCounters 잔매)은 이것을 본다.
+func remaining() -> int:
+	return left + bonus
+
+
 func cap() -> int:
 	return maxi(player.hero.guard_charges, 0) if player and player.hero else 0
 

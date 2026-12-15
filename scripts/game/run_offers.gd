@@ -95,7 +95,7 @@ static func offer_next(m: Node) -> void:
 		if pool:
 			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool:
 				return UpgradeEffect.useful(build, u) and not build.card_capped(u, 1))  # 상한에 닿은 헛된 패, 한 장만 더해도 난이도 맨 위 단계를 넘기는 패는 빼고
-			choices = FillerCards.top_up(choices, count)  # 패가 모자라거나 바닥나면 기본 보상 패 (12-15 '나')
+			choices = FillerCards.top_up(choices, count, m.rng)  # 패가 모자라거나 바닥나면 기본 보상 패 (12-15 '나')
 		if not choices.is_empty():
 			seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
 			return

@@ -21,7 +21,7 @@ func use(p: Player) -> bool:
 		return false
 	var did := false
 	if heal_ratio > 0.0 and p.health:
-		RunLevels.heal_by(p, maxi(roundi(p.health.max * heal_ratio), 1), true)
+		RunLevels.heal_by(p, maxi(roundi(p.health.max * heal_ratio), 1))  # 가득 찬 채면 숫자 없음
 		did = true
 	if guard_extra > 0:
 		PlayerGuard.add_bonus(p, guard_extra)

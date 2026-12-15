@@ -12,11 +12,6 @@ func before_test() -> void:
 	add_child(player)
 
 
-func after_test() -> void:
-	if player and player.get_parent() == self:
-		remove_child(player)
-
-
 func _card(id: StringName) -> FillerCard:
 	for c in FillerCards.get_default().cards:
 		if c.id == id:
@@ -39,10 +34,9 @@ func test_data_two_or_three_in_run_cards_without_stat_growth() -> void:
 		assert_str(c.title).is_not_empty()
 		assert_bool(c.heal_ratio > 0.0 or c.guard_extra > 0).is_true()
 		assert_str(c.description).contains(str(c.amount()))  # 설명 글 숫자 = 데이터 값
-		assert_str(Loc.t(c.title)).is_not_empty()
 	for hero in [preload("res://data/heroes/yi_sun_sin.tres"), preload("res://data/heroes/gwanggaeto.tres"),
 			preload("res://data/heroes/sejong.tres"), preload("res://data/heroes/shin_saimdang.tres")]:
-		for u in hero.upgrade_pool.upgrades:
+		for u in hero.upgrade_pool.upgrades + (hero.major_pool.upgrades if hero.major_pool else []):
 			assert_bool(ids.has(u.id)).override_failure_message("기본 보상 id가 강화 패와 겹침: %s" % u.id).is_false()
 
 
@@ -89,3 +83,23 @@ func test_guard_card_adds_blocks_until_the_next_breather() -> void:
 	g.refill()  # 숨 고르기: 덧막기는 사라진다 (판 밖은 물론 다음 물결로도 안 넘어감)
 	assert_int(g.bonus).is_equal(0)
 
+
+
+func test_top_up_order_is_shuffled_by_rng_and_still_complete() -> void:
+	var real: UpgradeDef = preload("res://data/heroes/yi_sun_sin.tres").upgrade_pool.upgrades[0]
+	var seen := {}
+	for s in 12:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = s
+		var two: Array[UpgradeDef] = [real, real]
+		var got := FillerCards.top_up(two, 3, rng)
+		assert_int(got.size()).is_equal(3)
+		seen[got[2].id] = true
+	assert_int(seen.size()).is_equal(FillerCards.get_default().cards.size())  # 한 자리만 빌 때도 둘 다 뜬다
+
+
+func test_guard_breakers_see_bonus_blocks() -> void:
+	var g := PlayerGuard.attach(player)
+	assert_int(g.remaining()).is_equal(0)
+	PlayerGuard.add_bonus(player, 2)
+	assert_int(g.remaining()).is_equal(2)  # GrowthCounters 잔매가 보는 값

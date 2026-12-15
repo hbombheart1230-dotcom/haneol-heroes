@@ -49,7 +49,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			var g := p.get_node_or_null("Guard") as PlayerGuard
 			if not e.has_meta(&"base_attack"):  # 원래 공격 (움직임 버릇의 공격일 수도 있다, EnemySetup)
 				e.set_meta(&"base_attack", e.attack.data)
-			var d := want_attack(e.attack, t.jab, e.get_meta(&"base_attack") as EnemyAttackData, g != null and g.left > 0)
+			var d := want_attack(e.attack, t.jab, e.get_meta(&"base_attack") as EnemyAttackData, g != null and g.remaining() > 0)
 			if d:
 				AttackSwap.to(e.attack, d)  # 같은 공격 연속 금지 문 (잔매는 졸병이라 공격 하나 — 문은 지나되 막을 것 없음)
 

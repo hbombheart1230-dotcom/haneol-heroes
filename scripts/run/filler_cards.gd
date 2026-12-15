@@ -18,10 +18,18 @@ static func get_default() -> FillerCards:
 	return _cached
 
 
-## hand가 count장보다 적으면 기본 보상 패로 채운 새 배열 (이미 든 패는 다시 넣지 않음, 순서는 데이터 순).
-static func top_up(hand: Array[UpgradeDef], count: int) -> Array[UpgradeDef]:
+## hand가 count장보다 적으면 기본 보상 패로 채운 새 배열 (이미 든 패는 다시 넣지 않음).
+## rng를 주면 기본 보상 패 순서를 섞는다 (한 자리만 빌 때 늘 같은 패가 뜨지 않게). 없으면 데이터 순.
+static func top_up(hand: Array[UpgradeDef], count: int, rng: RandomNumberGenerator = null) -> Array[UpgradeDef]:
 	var out: Array[UpgradeDef] = hand.duplicate()
-	for c in get_default().cards:
+	var order: Array[FillerCard] = get_default().cards.duplicate()
+	if rng:
+		for i in range(order.size() - 1, 0, -1):
+			var j := rng.randi_range(0, i)
+			var tmp := order[i]
+			order[i] = order[j]
+			order[j] = tmp
+	for c in order:
 		if out.size() >= count:
 			break
 		if c and not out.has(c):
