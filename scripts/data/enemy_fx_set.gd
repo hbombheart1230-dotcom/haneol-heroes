@@ -46,6 +46,13 @@ enum Grade { NOW, STRONG, HERO }
 ## 군대 색 (공용 기술 그림 MoveVfxTable을 물들이는 띠, data/vfx/ramp/army_*.tres: 왜군 보라·북방 청록·초충도 풀빛 — 먹 → 짙은 색 → 색 → 옅은 색 → 흰, 빨강·금 없음).
 ## 비면 기술 그림은 회색 그대로.
 @export var move_ramp: VfxRamp
+## 대장 기술 효과 공통 틀 (BossFxFrame, 사용자 12-15 영웅 3·4단계 급): 걸면 휘두름·맞닿음·표시·단계 넘김 그림을 틀에 맞춘 사본으로.
+## 대장마다 다른 것은 그림과 아래 두 색뿐. 비면 예전 그대로.
+@export var frame: BossFxFrame
+## 틀이 입히는 그림 색 띠 (깊은 색, 흰 없음 — 와키 waki_deep). 비면 그림 색 그대로.
+@export var frame_ramp: VfxRamp
+## 틀이 만드는 바닥 먹 웅덩이 색 (깊은 색 먹, 빨강·금 아님).
+@export var ground_tint: Color = Color(0.1, 0.08, 0.12, 0.7)
 
 
 func own_allowed(v: SkillVfxData) -> bool:

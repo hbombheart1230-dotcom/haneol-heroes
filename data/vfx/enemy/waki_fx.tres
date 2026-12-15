@@ -3,6 +3,7 @@
 ; 와키자카 영웅급 효과 (사용자 12-15 A+B): 몸 위 층, 깊은 보라 띠(waki_deep, 흰 없음) + 먹 그림자(무게), 빛은 아껴서 (0.15).
 ; 기술마다 시간 순서로 세 단계 (순신 단계 효과처럼, 동시에 쌓지 않음): 본 그림 0~0.8초 → 먹 보라 잔향(같은 그림, 군대 색 띠로
 ; 식어 감) 0.5~1.4초 → 바닥 자국(몸 아래) 0.75~1.95초 (뒤로 갈수록 옅게). 겉모습만 — 판정·시간·수치는 waegun_commander.tres 그대로.
+; 12-15 둘째: 공통 틀(boss_fx_frame.tres)을 걸어 입자 9·판정 없는 그림 ≥500·난이도 등급(보통 3단계 급, 어려움·지옥 4단계 급). 제 겹은 그대로.
 
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
@@ -16,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/gale_ring.png" id="t_ring"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/gale_crescent.png" id="t_cut"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/waki_deep.tres" id="ramp_wae"]
+[ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
 
 [sub_resource type="AtlasTexture" id="A_band"]
 atlas = ExtResource("3_atlas")
@@ -338,6 +340,9 @@ stack = SubResource("S_gale_ring")
 
 [resource]
 script = ExtResource("1_set")
+frame = ExtResource("frame")
+frame_ramp = ExtResource("ramp_wae")
+ground_tint = Color(0.16, 0.06, 0.24, 0.75)
 phase = SubResource("V_flag")
 hit_boost = 1.15
 strip_width_k = 1.8
