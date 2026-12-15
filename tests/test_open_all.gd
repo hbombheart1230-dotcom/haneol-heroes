@@ -109,17 +109,17 @@ func test_saved_and_loaded() -> void:
 	assert_bool(GameSettings.test_open_all).is_true()
 
 
-## 시험 화면 둘째 줄: 누르면 켬/끔. 출시 빌드에서는 시험 화면(단추)이 없다 (test_hit_record가 단추를 본다).
+## 시험 화면 첫 줄 (12-15 맞은 까닭 줄을 빼서 둘째 → 첫째): 누르면 켬/끔. 출시 빌드에서는 시험 화면(단추)이 없다 (test_hit_record가 단추를 본다).
 func test_screen_row_toggles() -> void:
 	HitRecordLog.force = true
 	var s: TestSettingsScreen = auto_free(TestSettingsScreen.new())
 	add_child(s)
 	s.size = Vector2(720, 1280)
-	assert_str(s.label_of(1)).contains("모두 열기")
-	assert_str(s.value_of(1)).is_equal("끔")
-	s.press(1)
+	assert_str(s.label_of(0)).contains("모두 열기")
+	assert_str(s.value_of(0)).is_equal("끔")
+	s.press(0)
 	assert_bool(GameSettings.test_open_all).is_true()
-	assert_str(s.value_of(1)).is_equal("켬")
+	assert_str(s.value_of(0)).is_equal("켬")
 	assert_float(s.row_rect(s.row_count() - 1).end.y).is_less_equal(s.close_rect().position.y)
-	s.press(1)
+	s.press(0)
 	assert_bool(GameSettings.test_open_all).is_false()

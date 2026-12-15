@@ -15,7 +15,6 @@ func before_test() -> void:
 	GameSettings.tutorial_done = true
 	GameSettings.hero_picked = true
 	GameSettings.stage_picked = true
-	GameSettings.hit_cue = false
 	GameSettings.save_settings()
 	HitRecordLog.dir = TEST_DIR
 	HitLog.cur = null
