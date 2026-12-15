@@ -75,6 +75,8 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 @export var exit_smoke: int = 0
 @export var smoke_color: Color = Color(0.4, 0.43, 0.52, 0.55)
 @export var smoke_life: float = 0.8
+## 빠질 때 배 뒤 먹 꼬리 (길이 = 몸 폭 비, 두께 px). 길이 0이면 없음.
+@export var exit_tail: Vector2 = Vector2(0.0, 16.0)
 
 @export_group("쏘는 것 (포탄·화살)")
 ## 날아가는 시간(초): 치는 순간에 떨어지게 이만큼 앞서 쏜다.

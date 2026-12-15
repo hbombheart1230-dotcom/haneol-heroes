@@ -36,6 +36,7 @@ func paint(part: int) -> void:
 				show._shadow(at + Vector2(0, size.y * d.shadow_drop), size.x, a)
 				var fwd := clampf((u + show.ev.data.warn_time) / 0.15, 0.0, 1.0) if u < 0.0 else d.wake_back  # 들어올 땐 물살이 차오르고, 빠질 때(뒷걸음)는 옅게
 				_wake(at, side, size, a * fwd * AllyShowPlan.ship_speed(_pose(u - 0.04, i, anchor, side, launches), pose, d))
+				_exit_tail(at, side, size)
 				show._stamp(d.body_region, at, pose.z, size, Color(d.body_color, d.body_color.a * a), side > 0.0)
 		if part == HULL:
 			continue
@@ -95,6 +96,19 @@ func _flash(at: Vector2, dir: Vector2, age: float, seed: float) -> void:
 		Color(d.flash_color, d.flash_color.a * fade), false)
 	show._stamp(d.shot_region, at, 0.0, Vector2.ONE * d.flash_size * 0.45 * (1.0 - 0.5 * t),
 		Color(d.flash_core, d.flash_core.a * fade * fade), false)
+
+
+## 빠져나가는 배 뒤(가운데 쪽)로 길어지는 얇은 먹 꼬리 — 떠나는 방향이 읽히게 (12-15 Codex).
+func _exit_tail(at: Vector2, side: float, size: Vector2) -> void:
+	var d := show.data
+	if d.exit_time <= 0.0 or d.exit_tail.x <= 0.0 or show.u <= d.exit_start:
+		return
+	var t := (show.u - d.exit_start) / d.exit_time
+	var ln := size.x * d.exit_tail.x * minf(t * 1.5, 1.0)
+	var alpha := 1.0 - clampf((t - 0.6) / 0.5, 0.0, 1.0)
+	var bow := at + Vector2(-side * size.x * 0.45, size.y * 0.2)
+	show._stamp(d.trail_region, bow - Vector2(side * ln * 0.5, 0.0), 0.0, Vector2(ln, d.exit_tail.y),
+		Color(d.smoke_color, d.smoke_color.a * 1.6 * alpha), side > 0.0)  # 굵은 끝이 뱃머리
 
 
 ## 빠져나가는 배가 뒤에 남기는 연기: 빠지는 동안 고르게 exit_smoke번, 그때 배 자리에 남아 퍼지며 바랜다.
