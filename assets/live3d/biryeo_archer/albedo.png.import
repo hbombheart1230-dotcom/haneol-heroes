@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2a0rua4un618"
-path="res://.godot/imported/albedo.png-821402b9443d09fcdc0e2bc7d75b07b9.ctex"
+path.s3tc="res://.godot/imported/albedo.png-821402b9443d09fcdc0e2bc7d75b07b9.s3tc.ctex"
+path.etc2="res://.godot/imported/albedo.png-821402b9443d09fcdc0e2bc7d75b07b9.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/live3d/biryeo_archer/albedo.png"
-dest_files=["res://.godot/imported/albedo.png-821402b9443d09fcdc0e2bc7d75b07b9.ctex"]
+dest_files=["res://.godot/imported/albedo.png-821402b9443d09fcdc0e2bc7d75b07b9.s3tc.ctex", "res://.godot/imported/albedo.png-821402b9443d09fcdc0e2bc7d75b07b9.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

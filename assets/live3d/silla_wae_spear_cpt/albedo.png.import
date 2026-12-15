@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b37gu5vswfsqj"
-path="res://.godot/imported/albedo.png-bcdb52e6d5e0ffcccc71ed3b27c99441.ctex"
+path.s3tc="res://.godot/imported/albedo.png-bcdb52e6d5e0ffcccc71ed3b27c99441.s3tc.ctex"
+path.etc2="res://.godot/imported/albedo.png-bcdb52e6d5e0ffcccc71ed3b27c99441.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/live3d/silla_wae_spear_cpt/albedo.png"
-dest_files=["res://.godot/imported/albedo.png-bcdb52e6d5e0ffcccc71ed3b27c99441.ctex"]
+dest_files=["res://.godot/imported/albedo.png-bcdb52e6d5e0ffcccc71ed3b27c99441.s3tc.ctex", "res://.godot/imported/albedo.png-bcdb52e6d5e0ffcccc71ed3b27c99441.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

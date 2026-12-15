@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmmf4m80bymue"
-path="res://.godot/imported/albedo.png-37cd29e0f9dc71270fd5622c34c89f4e.ctex"
+path.s3tc="res://.godot/imported/albedo.png-37cd29e0f9dc71270fd5622c34c89f4e.s3tc.ctex"
+path.etc2="res://.godot/imported/albedo.png-37cd29e0f9dc71270fd5622c34c89f4e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/live3d/tsushima_sand/albedo.png"
-dest_files=["res://.godot/imported/albedo.png-37cd29e0f9dc71270fd5622c34c89f4e.ctex"]
+dest_files=["res://.godot/imported/albedo.png-37cd29e0f9dc71270fd5622c34c89f4e.s3tc.ctex", "res://.godot/imported/albedo.png-37cd29e0f9dc71270fd5622c34c89f4e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

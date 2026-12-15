@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cua2l5ju0v8gn"
-path="res://.godot/imported/albedo.png-96e731a01c7132c7b748004934d69170.ctex"
+path.s3tc="res://.godot/imported/albedo.png-96e731a01c7132c7b748004934d69170.s3tc.ctex"
+path.etc2="res://.godot/imported/albedo.png-96e731a01c7132c7b748004934d69170.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/live3d/myeong_shadow/albedo.png"
-dest_files=["res://.godot/imported/albedo.png-96e731a01c7132c7b748004934d69170.ctex"]
+dest_files=["res://.godot/imported/albedo.png-96e731a01c7132c7b748004934d69170.s3tc.ctex", "res://.godot/imported/albedo.png-96e731a01c7132c7b748004934d69170.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

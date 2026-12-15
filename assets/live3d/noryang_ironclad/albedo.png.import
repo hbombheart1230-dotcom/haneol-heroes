@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2a8cef3l2huk"
-path="res://.godot/imported/albedo.png-607bbcaec928797054cc7ba810299065.ctex"
+path.s3tc="res://.godot/imported/albedo.png-607bbcaec928797054cc7ba810299065.s3tc.ctex"
+path.etc2="res://.godot/imported/albedo.png-607bbcaec928797054cc7ba810299065.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/live3d/noryang_ironclad/albedo.png"
-dest_files=["res://.godot/imported/albedo.png-607bbcaec928797054cc7ba810299065.ctex"]
+dest_files=["res://.godot/imported/albedo.png-607bbcaec928797054cc7ba810299065.s3tc.ctex", "res://.godot/imported/albedo.png-607bbcaec928797054cc7ba810299065.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
