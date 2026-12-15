@@ -60,6 +60,9 @@ func _shot(st: StringName, hero: StringName, variant: String, out: String) -> vo
 		await process_frame
 	(main.get_node("HUD") as CanvasLayer).visible = false
 	var arena := main.get_node_or_null("Arena") as Arena
+	if vs.has("nomat") and arena and arena.map:  # 바닥 보정 재질만 떼기 (빛 웅덩이·영웅 빛은 그대로)
+		arena.map.material = null
+		arena.map.queue_redraw()
 	for v in vs:  # imgN: 바닥 그림 밝기 N% (Image.adjust_bcs, 그림 파일을 바꿨다고 치고)
 		if v.begins_with("img") and arena and arena.map and arena.map.texture:
 			var im := arena.map.texture.get_image()
