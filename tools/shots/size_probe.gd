@@ -5,6 +5,8 @@ extends SceneTree
 ## 나오는 것: [h] 줄 (godot.log), <id>.png (가운데값 자세의 그림, 텍스처 px 그대로 잘라서) + 배율은 [h] 줄에.
 
 const SAMPLES := 7
+## 서기 칸만 모으기 (12-15 다시 재기): 공격 칸이 섞이면 더 찍어 서기 칸만 쓴다 (최대 이만큼).
+const MAX_SAMPLES := 40
 
 
 func _initialize() -> void:
@@ -70,7 +72,10 @@ func _sample(s: AnimatedSprite2D, id: String, out: String) -> Dictionary:
 	var hs: Array = []
 	if s == null:
 		return {"h": 0.0, "max": 0.0, "anim": "-", "scale": 0.0}
-	for k in SAMPLES:
+	var idle: Array = []
+	for k in MAX_SAMPLES:
+		if idle.size() >= SAMPLES:
+			break
 		await RenderingServer.frame_post_draw
 		var tex := s.sprite_frames.get_frame_texture(s.animation, s.frame)
 		var img := tex.get_image() if tex else null
@@ -88,8 +93,13 @@ func _sample(s: AnimatedSprite2D, id: String, out: String) -> Dictionary:
 						bottom = y
 						break
 			var sc := absf(s.global_transform.get_scale().y)
-			hs.append([float(bottom - top + 1) * sc if top >= 0 else 0.0, img, String(s.animation), sc])
+			var row := [float(bottom - top + 1) * sc if top >= 0 else 0.0, img, String(s.animation), sc]
+			hs.append(row)
+			if String(s.animation).begins_with("idle"):
+				idle.append(row)
 		await _wait(0.25)
+	if not idle.is_empty():
+		hs = idle
 	hs.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
 	var mid: Array = hs[hs.size() / 2]
 	var im: Image = mid[1]
