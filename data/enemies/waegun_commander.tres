@@ -64,6 +64,12 @@ bypass_cap = true
 charge_time = 0.15
 commit = SubResource("Commit_lunge")
 
+[sub_resource type="Resource" id="Commit_combo_step"]
+script = ExtResource("sc_commit")
+reach_mult = 1.1
+lunge_px = 0.0
+extra_count_by_level = PackedInt32Array(0)
+
 [sub_resource type="Resource" id="Commit_combo"]
 script = ExtResource("sc_commit")
 reach_mult = 1.1
@@ -88,7 +94,7 @@ windup = 0.6
 radius = 280.0
 angle_degrees = 60.0
 damage = 15
-cooldown = 1.6
+cooldown = 1.8
 recovery = 0.9
 frame_hp_frac = 0.18
 momentum_big = true
@@ -108,14 +114,14 @@ windup = 0.45
 radius = 210.0
 angle_degrees = 120.0
 damage = 12
-cooldown = 1.6
+cooldown = 1.8
 recovery = 0.3
 frame_hp_frac = 0.12
 bypass_cap = true
 chain_repeat = true
-commit = SubResource("Commit_combo")
+commit = SubResource("Commit_combo_step")
 follow_up = SubResource("Duel_combo3")
-follow_gap = 0.3
+follow_gap = 0.4
 
 [sub_resource type="Resource" id="Duel_combo1"]
 script = ExtResource("2_attack")
@@ -129,14 +135,14 @@ windup = 0.45
 radius = 200.0
 angle_degrees = 110.0
 damage = 10
-cooldown = 1.6
+cooldown = 1.8
 recovery = 0.3
 frame_hp_frac = 0.1
 bypass_cap = true
 chain_repeat = true
-commit = SubResource("Commit_combo")
+commit = SubResource("Commit_combo_step")
 follow_up = SubResource("Duel_combo2")
-follow_gap = 0.3
+follow_gap = 0.4
 
 [sub_resource type="Resource" id="Boss_flag"]
 script = ExtResource("2_attack")
@@ -157,6 +163,7 @@ spawn_on_strike = ExtResource("8_flag")
 spawn_cap = 2
 drop_weight = ExtResource("sw_pole")
 commit = SubResource("Commit_flag")
+spawn_toward_px = 90.0
 
 [sub_resource type="Resource" id="Hook_level"]
 script = ExtResource("lvl")
