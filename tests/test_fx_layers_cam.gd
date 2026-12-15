@@ -48,12 +48,12 @@ func test_yi_skills_one_sheet_and_timed() -> void:
 	var gate := load(GATE) as VfxStackGate
 	for n in YI_VFX:
 		var v := load("res://data/vfx/skill/yi_sun_sin_%s.tres" % n) as SkillVfxData
-		assert_float(v.glow).override_failure_message(n).is_less_equal(0.15)
+		assert_float(v.glow).override_failure_message(n).is_less_equal(0.2 if n == "counter" else 0.15)  # 울돌목 A (12-15)
 		assert_int(v.piece_count).override_failure_message(n).is_equal(0)
 		assert_int(v.count).override_failure_message(n).is_less_equal(4)
 		assert_int(v.decal_layers).override_failure_message(n).is_equal(1)
 		if v.has_decal():
-			assert_float(v.decal_time).override_failure_message(n).is_less_equal(0.6)
+			assert_float(v.decal_time).override_failure_message(n).is_less_equal(0.8 if n == "counter" else 0.6)  # 울돌목 B
 		if v.strip:
 			assert_float(v.strip_time).override_failure_message(n).is_less_equal(0.5)
 		if v.ground_time > 0.0:
@@ -171,16 +171,32 @@ func test_toggles_default_matches_files() -> void:
 	assert_int(seen).is_equal(2)
 
 
-## 울돌목 가+다 (사용자 12-14): 순간이동 벰은 길 붓 자국 없음, 본 그림은 어느 단계든 한 장.
-func test_counter_one_sheet_no_blink_streak() -> void:
+## 울돌목 가 (사용자 12-14): 순간이동 벰은 길 붓 자국 없음.
+## 울돌목 A (사용자 12-15 '잘 안 보여'): 본 그림 1/1/2/3장 (2단계부터 둘째 장), 늘어난 장은 빛·금빛 고리 없이 물빛 띠만.
+func test_counter_sheets_grow_no_blink_streak() -> void:
 	var v := load("res://data/vfx/skill/yi_sun_sin_counter.tres") as SkillVfxData
-	for lv in 6:
-		assert_int(v.layers_for(lv)).is_equal(1)
+	var g := SkillGrowthData.get_default()
+	var want := [1, 1, 2, 3]
+	for st in want.size():
+		var lv := _level_at_stage(g, st)
+		assert_int(v.layers_for(lv)).override_failure_message("단계 %d" % st).is_equal(want[st])
+		assert_bool(v.ring_for(lv)).override_failure_message("금빛 고리 %d" % st).is_false()  # 금색은 무력화 전용
+	assert_object(v.ramp).is_not_null()  # 겹 장은 영웅 물빛 띠로 칠함 (기술 color 금색을 타지 않음)
+	var gc := v.glow_color
+	assert_bool(gc.s > 0.3 and (gc.h < 0.17 or gc.h > 0.92)).is_false()
 	assert_bool((load("res://data/heroes/body_motion/yi_sun_sin_blink.tres") as BodyMotionData).streak_on).is_false()
 	assert_bool(BodyMotionData.new().streak_on).is_true()  # 다른 몸 동작은 그대로
 	var other := SkillVfxData.new()
 	other.growth = true
-	assert_int(other.layers_for(4)).is_greater(1)  # 기본은 성장 장 수 그대로
+	other.growth_layers = false
+	assert_int(other.layers_for(4)).is_equal(1)  # 끄면 성장해도 한 장 (스위치 자체는 남김)
+
+
+func _level_at_stage(g: SkillGrowthData, st: int) -> int:
+	for lv in 12:
+		if g.stage_of(lv) == st:
+			return lv
+	return -1
 
 
 ## 울돌목 나 (사용자 12-14): 성장 얹기는 단계당 한 가지 (다음 단계 그림으로 바뀐다).
@@ -191,6 +207,9 @@ func test_counter_growth_one_accent_per_stage() -> void:
 		for it in StageLookFx.plan_growth(c.accents, st, Vector2.ZERO, Vector2.RIGHT, 100.0):
 			kinds[it["vfx"]] = true
 		assert_int(kinds.size()).override_failure_message("단계 %d" % st).is_less_equal(1)
+	var v := load("res://data/vfx/skill/yi_sun_sin_counter.tres") as SkillVfxData
+	for a in c.accents:  # 울돌목 B (12-15): 얹기는 본 그림 끝 전에 나와 이어진다 (끝난 뒤 따로 뜨지 않음)
+		assert_float(a.delay).is_less(v.decal_time)
 	var a := StageAccent.new()
 	a.from_stage = 2
 	assert_bool(a.on_at(4)).is_true()  # to_stage 기본 = 끝까지 (다른 기술 그대로)

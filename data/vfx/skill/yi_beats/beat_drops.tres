@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 순신 짜인 연출 박자 그림 (12-15 시제품): 흩어짐 — 떨어지는 물방울 (입자 몇 알)
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_1.png" id="s1"]
+
+[resource]
+script = ExtResource("1_vfx")
+count = 3
+speed = Vector2(60, 160)
+damping = 2.0
+gravity = 380.0
+spawn_radius = 18.0
+life = Vector2(0.35, 0.55)
+size = Vector2(12, 20)
+size_end = 0.4
+spin = 3.0
+color = Color(0.3, 0.62, 0.78, 0.85)
+color_end = Color(0.06, 0.1, 0.14, 0)
+part_art = Array[Texture2D]([ExtResource("s1")])
+gold_ring = false

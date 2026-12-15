@@ -79,6 +79,17 @@ func add_fall(tex: Texture2D, from: Vector2, to: Vector2, duration: float, size:
 	return rec
 
 
+## 몸 위 짧은 붓 그림 (짜인 연출 '몸 위 0.1초', FxBeat.over_tex): pos 가운데, dir 쪽으로 길이 length · 폭 width.
+## 사는 동안 조금 길어지고 (1 → 1.15) 끝으로 갈수록 빨리 옅어진다. 적 몸 위에 그려지는 유일한 기술 그림 길이라 짧게만.
+func add_brush(tex: Texture2D, pos: Vector2, dir: Vector2, length: float, width: float, duration: float,
+		color: Color, rim: float = 0.0) -> void:
+	if tex == null:
+		return
+	_make_room()
+	_fx.append({"kind": "brush", "tex": tex, "pos": pos, "rot": dir.angle(), "len": length, "w": width, "t": 0.0,
+		"dur": maxf(duration, 0.01), "color": color, "rim": rim})
+
+
 ## add_fall 등이 돌려준 기록을 바로 지운다 (그만둔 유성: 구역을 넘은 뒤 그림만 떨어지지 않게).
 func drop(rec: Dictionary) -> void:
 	for i in range(_fx.size() - 1, -1, -1):
@@ -203,7 +214,7 @@ static func layer_of(kind: String) -> int:
 		return 3
 	if kind == "ring":
 		return 2
-	return 1 if kind == "fall" else 0
+	return 1 if kind == "fall" or kind == "brush" else 0
 
 
 func _draw() -> void:
@@ -280,6 +291,17 @@ func _draw_record(f: Dictionary) -> void:
 				draw_set_transform(p, float(f["rot"]), Vector2.ONE)
 				draw_texture_rect(tex, Rect2(-sz * 0.5, sz), false, f["color"])
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		"brush":  # 몸 위 짧은 붓 그림
+			var bt: Texture2D = f["tex"]
+			var bl := float(f["len"]) * (1.0 + 0.15 * k)
+			var bw := float(f["w"])
+			var ba := c.a * (1.0 - k * k)
+			var rim := float(f.get("rim", 0.0))
+			draw_set_transform(f["pos"], float(f["rot"]), Vector2.ONE)
+			if rim > 0.0:  # 먹 테두리 먼저 (조금 길고 넓게)
+				draw_texture_rect(bt, Rect2(-bl * 0.53, -bw * rim * 0.5, bl * 1.06, bw * rim), false, Color(Ink.INK, ba * 0.9))
+			draw_texture_rect(bt, Rect2(-bl * 0.5, -bw * 0.5, bl, bw), false, Color(c, ba))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		"bolt":  # 꺾인 번개: 넓은 빛 + 흰 심지
 			var pts: PackedVector2Array = f["pts"]
 			var st := Feedback.feel_data()

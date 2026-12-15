@@ -1,0 +1,142 @@
+class_name BossFxFrame
+extends Resource
+## 대장 기술 효과 공통 틀 (사용자 12-15 "적장 스킬 이펙트는 영웅 3단계 급, 어려움·지옥은 4단계 급"):
+## 대장 벌(EnemyFxSet.frame)에 걸면 그 벌의 휘두름·맞닿음 그림을 이 틀로 맞춘 사본을 쓴다 — 대장마다 다른 것은 그림·색(띠·바닥 먹)뿐.
+## 등급: 보통 = 영웅 3단계 급, 어려움·지옥 = 4단계 급 (tier_by_mode). 4단계 급은 영웅 성장 값(skill_growth.tres)의 4단계 ÷ 3단계 비율만큼
+## 크기·빛을 더: 판정 없는 그림과 잔향·바닥 먹은 크기 비율만큼, 판정에 맞춘 본 그림은 판정 그대로 (피할 자리가 거짓말하지 않게).
+## 영웅 입자 배율(count)은 옮기지 않는다 — 적 공격 그림은 입자를 그리지 않음 (붓 그림만, 기본 도형 입자 없음).
+## 3단계 급 기준 (영웅 순신 3단계에서 묵직함 원칙으로 옮김, 숫자는 아래 값):
+##   본 그림 decal_time ≥ main_time · 빛 glow (영웅 0.15 × 1.9 = 0.285를 묵직함으로 아껴 절반쯤)
+##   · 영웅 3단계 겹 +2장 = 같은 순간에 쌓지 않고 시간 순서 두 단계 (잔향 → 바닥 먹, 끝 ≈ ground_at + ground_time)
+##   · 판정 없는 그림 지름 ≥ free_size (영웅 해룡참 380 × 3단계 1.3) · 먹 그림자 (벌이 그린 것, 틀 기본 끔 — 그리기 비용) · 이름난 간판 기술 치는 순간 흔들림 = 영웅 발동 흔들림.
+## 겉모습만: 판정·시간·피해는 그대로. 빨강(예고)·금(무력화)은 벌의 그림·띠에서 막는다 (시험).
+
+const PATH := "res://data/feel/boss_fx_frame.tres"
+const BASE_TIER := 3
+
+## 난이도(보통·어려움·지옥 = SkillGrowthData.mode)마다 영웅 성장 몇 단계 급인지. 난이도 모름(-1, 시험·도구)은 보통.
+@export var tier_by_mode: PackedInt32Array = PackedInt32Array([3, 4, 4])
+@export_group("3단계 급 기준")
+@export var main_time: float = 0.7
+@export var glow: float = 0.15
+## 빛 상한 (4단계 비율을 곱해도 넘지 않음, 묵직함).
+@export var glow_cap: float = 0.25
+@export var free_size: float = 500.0
+@export var ink_shadow: Color = Color(0.05, 0.03, 0.07, 0.4)
+@export var ink_shadow_size: float = 1.1
+@export_group("시간 단계 (벌 그림에 제 겹이 없을 때 만든다)")
+## 잔향: 같은 그림을 벌 띠(frame_ramp)로, 본 그림이 자리 잡은 뒤 작게 다시 — 먹으로 식어 사라짐.
+@export var echo_at: float = 0.4
+@export var echo_time: float = 1.0
+@export var echo_fade: float = 0.15
+@export var echo_k: float = 1.0
+@export var echo_twist: float = 0.6
+## 바닥 먹 웅덩이 (몸 아래 층, 벌 ground_tint 색), 점점 옅게.
+@export var ground_at: float = 0.6
+@export var ground_time: float = 1.3
+@export var ground_k: float = 1.05
+@export_group("치는 순간")
+## 단계마다 간판 기술(move_rank SIGNATURE) 치는 순간 흔들림 — 비면 영웅 cast_shake 그대로.
+@export var strike_shake: PackedFloat32Array = PackedFloat32Array()
+
+static var _cached: BossFxFrame
+static var _made := {}
+
+
+static func data() -> BossFxFrame:
+	if _cached == null:
+		_cached = load(PATH) as BossFxFrame if ResourceLoader.exists(PATH) else BossFxFrame.new()
+	return _cached
+
+
+## 이번 난이도의 등급 (영웅 성장 단계 번호).
+func tier(mode: int = SkillGrowthData.mode) -> int:
+	return tier_by_mode[mode] if mode >= 0 and mode < tier_by_mode.size() else BASE_TIER
+
+
+## 3단계 급 대비 배율 (영웅 성장 값 그대로): {size, glow, shake}.
+func ratio(t: int) -> Dictionary:
+	var g := SkillGrowthData.get_default()
+	return {"size": _r(g.size, t), "glow": _r(g.glow, t),
+		"shake": strike_shake[t] if t < strike_shake.size() else (g.cast_shake[t] if t < g.cast_shake.size() else 0.0)}
+
+
+static func _r(a: PackedFloat32Array, t: int) -> float:
+	if t >= a.size() or BASE_TIER >= a.size() or a[BASE_TIER] <= 0.0:
+		return 1.0
+	return a[t] / a[BASE_TIER]
+
+
+## 판정 없는 그림의 최소 칠해진 반지름 (등급 크기 배율 포함).
+func free_radius(v: SkillVfxData, t: int) -> float:
+	return free_size * float(ratio(t)["size"]) * (v.art_fill if v else 0.88) * 0.5
+
+
+## 틀에 맞춘 사본 (한 번 만들어 둠). ramp = 벌 띠 (비면 그림 색 그대로), tint = 바닥 먹 색.
+func staged(v: SkillVfxData, t: int, ramp: VfxRamp, tint: Color) -> SkillVfxData:
+	if v == null:
+		return null
+	var key := "%d:%d:%d:%s" % [v.get_instance_id(), t, ramp.get_instance_id() if ramp else 0, tint.to_html()]
+	var kept: SkillVfxData = _made.get(key)
+	if kept:
+		return kept
+	var r := ratio(t)
+	var d := v.duplicate() as SkillVfxData
+	d.glow = minf(glow * float(r["glow"]), glow_cap) if v.has_decal() or v.strip else v.glow
+	if d.ramp == null and ramp:
+		d.ramp = ramp
+	if not d.has_ink_shadow() and ink_shadow.a > 0.0:  # 틀 기본은 끔 (그리기 +1/그림): 벌이 그린 먹 그림자만
+		d.ink_shadow = ink_shadow
+		d.ink_shadow_size = ink_shadow_size
+	if v.has_decal():
+		d.decal_time = maxf(v.decal_time, main_time)
+		d.decal_size = v.decal_size * float(r["size"])  # 판정 맞춤 그림은 판정이 정한다 (EnemyAttackFx.play의 fit)
+		d.decal_layers = 1  # 영웅 3단계 겹 +2는 시간 단계로 (같은 순간에 쌓지 않음)
+		if v.stack == null:  # 겹 크기는 본 그림 반지름에 대한 비율 — 등급 배율은 본 반지름(free_radius)에 한 번만
+			d.stack = _stack(d, tint)
+	_made[key] = d
+	return d
+
+
+## 잔향 → 바닥 먹 웅덩이 (본 그림의 사본에서).
+func _stack(main: SkillVfxData, tint: Color) -> VfxStackData:
+	var e := SkillVfxData.new()
+	e.count = 0
+	e.decal = main.decal
+	e.sheet = main.sheet
+	e.decal_size = main.decal_size
+	e.decal_grow = 1.0  # 판정 맞춤(부채꼴 keep_size) 초승달 밖으로 번지지 않게 (검토 12-15)
+	e.decal_time = echo_time
+	e.decal_fade_in = echo_fade
+	e.decal_align = main.decal_align
+	e.decal_angle_deg = main.decal_angle_deg
+	e.decal_upright = main.decal_upright
+	e.decal_spin = main.decal_spin * 0.4
+	e.flicker = 0.8
+	e.twist = echo_twist
+	e.art_fill = main.art_fill
+	e.band_inner_uv = main.band_inner_uv
+	e.ramp = main.ramp
+	e.gold_ring = false
+	var g := SkillVfxData.new()
+	g.count = 0
+	g.gold_ring = false
+	g.ground_time = ground_time
+	g.ground_size = main.decal_size
+	g.ground_color = tint
+	var s := VfxStackData.new()
+	s.layers = [e, g] as Array[SkillVfxData]
+	s.delays = PackedFloat32Array([echo_at, ground_at])
+	s.sizes = PackedFloat32Array([minf(echo_k, 1.0), ground_k])
+	return s
+
+
+## 끝나는 때 (시험용): 본 그림·겹 중 가장 늦게 사라지는 때.
+static func end_time(v: SkillVfxData) -> float:
+	var end := v.decal_time if v.has_decal() else v.strip_time
+	if v.stack:
+		for i in v.stack.layers.size():
+			var g := v.stack.layers[i]
+			var at := v.stack.delays[i] if i < v.stack.delays.size() else 0.0
+			end = maxf(end, at + maxf(g.decal_time if g.has_decal() else 0.0, g.ground_time))
+	return end

@@ -41,6 +41,8 @@ extends SkillDef
 @export var dragon: InkDragonData
 @export var dragon_from_stage: int = -1
 @export var dragon_delay: float = 0.2
+## 짜인 연출 (12-15 안 A + C): 첫 벰에 막은 자리 → 칼끝 물줄기 길을 따라 박자별 작은 그림 + 몸 위 0.1초 먹 획. 비면 없음 (그림만).
+@export var fx_beats: FxBeatSeq
 @export_group("큰 변형 · 사방 검기")
 ## 반격과 함께 사방으로 날리는 관통 검기 수 (0이면 없음).
 @export var radial_blades: int = 0
@@ -134,6 +136,7 @@ func cone_dir(ctx: SkillContext, center: Vector2) -> Vector2:
 ## 부채 한 번: 칼끝 반경 안·부채 안 적을 베고 붓 칼자국 (번갈아 좌우로 비스듬히).
 func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool, k: int, mults: Dictionary) -> int:
 	var n := 0
+	var hit_en: Array = []
 	var half := deg_to_rad(cone_deg) * 0.5
 	for en in ctx.enemies_in_radius(center, radius):
 		if absf(dir.angle_to(en.global_position - center)) > half + 0.15:
@@ -146,6 +149,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 			amount = roundi(dmg * m0 / en._damage_mult)
 		if ctx.hit(en, amount, k == 0 or last):  # 멈춤은 첫 벰·마지막 벰만 (가운데는 흘려 다다닥)
 			n += 1
+			hit_en.append(en)
 	if is_instance_valid(ctx.fx):
 		var side := 0.5 if k % 2 == 0 else -0.5
 		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)
@@ -158,6 +162,10 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		if jet_tex:
 			_jet(center, dir)
 		StageLookFx.play_growth(accents, vfx_level, center, dir, radius)
+		if fx_beats:
+			var reach := radius + ring_edge_px
+			FxBeatPlay.play(fx_beats, vfx_level, center, dir, reach, func(p: float) -> Vector2:
+				return center + dir * lerpf(24.0, reach, p), FxBeatPlay.hits_of(hit_en))
 		if dragon and GrowthStep.on(dragon_from_stage, vfx_level):
 			var lv := vfx_level
 			TickDelay.after(ctx.player, dragon_delay, func() -> void:

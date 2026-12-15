@@ -18,6 +18,8 @@ extends SkillDef
 @export var stamp_vfx: SkillVfxData
 ## 도장이 찍히기 시작하는 성장 단계 (사용자 12-15 '가': 2단계부터, SkillFxGate). 그 전엔 도장도 사방 획도 없이 vfx_impact 그림만.
 @export var stamp_from_stage: int = 0
+## 짜인 연출 (안 D, 12-15 사용자 '정복자의 일격은 아직 심하다'): 쿵-쿵-쾅 박자에 맞춘 작은 그림 + 쾅에 맞은 적마다 몸 위 0.1초. 비면 없음 (그림만).
+@export var fx_beats: FxBeatSeq
 @export_group("가까이 무겁게 (사용자 2026-12-07 ④A+⑤ 광개토 무게 축)")
 ## 가운데 이 반경(px, 단계 배율 안 받음) 안 적은 날림 × core_launch_mult, 마지막 쾅에 그 적이 있으면 멈춤 core_stop초.
 @export var core_radius: float = 0.0
@@ -29,6 +31,8 @@ extends SkillDef
 @export var beat_interval: float = 0.13
 @export var beat_last_weight: float = 2.0
 @export var beat_sfx: StringName = &"thud"
+## 앞 쿵들도 묵직한 맞음 그림 (HitImpact skill_step). 끄면 쿵은 작은 맞음, 쾅만 큰 맞음 (안 D 12-15: 무리에서 적마다 세 번 큰 흰 원이 화면을 덮음). 그림만.
+@export var beat_heavy: bool = true
 @export_group("큰 변형 · 천둥 군림")
 ## 0보다 크면 내리찍은 자리에 이 시간(초) 천둥 지대가 남는다.
 @export var field_time: float = 0.0
@@ -47,7 +51,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		ctx.shake(0.5)
 		_core_stop(ctx, center, targets)
 	else:
-		var rake := BeatHits.start(ctx, center, targets, damage, beats, beat_interval, beat_last_weight, true, beat_sfx,
+		var rake := BeatHits.start(ctx, center, targets, damage, beats, beat_interval, beat_last_weight, beat_heavy, beat_sfx,
 			func(en: Enemy) -> void: ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback))
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
@@ -61,6 +65,11 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			else:
 				rake.schedule_fx(beat_interval * b, func() -> void: _quake(ctx, center, 0.8, 0.3))
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
+	if fx_beats:  # 맞은 적은 마지막 쾅 시각에
+		var ring := (radius + ring_edge_px) * 0.5  # 길 = 판정 반경 절반 둘레 (쿵마다 땅이 둘레로 갈라짐)
+		FxBeatPlay.play(fx_beats, vfx_level, center, Vector2.UP, radius + ring_edge_px,
+			func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * p - PI * 0.5) * ring,
+			FxBeatPlay.hits_of(targets, beat_interval * maxi(beats - 1, 0)))
 	if field_time > 0.0:
 		var z := DamageZone.new()
 		z.ctx = ctx
