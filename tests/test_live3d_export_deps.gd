@@ -34,6 +34,10 @@ func _walk(path: String, seen: Dictionary, excl: PackedStringArray, bad: Array) 
 	for e in excl:
 		if path.trim_prefix("res://").match(e):
 			bad.append(path)
+	# 파일이 있어야 (12-15 뿔나팔: glb 가져오기가 뽑은 그림 jpg를 커밋에서 빠뜨림 → PC엔 있고 lane·폰엔 없음.
+	# lane은 커밋된 파일만 받으니 여기서 없음으로 잡힌다)
+	if not FileAccess.file_exists(path):  # 원본 파일 자체 (.import만 남아도 ResourceLoader.exists는 참이라 그것으론 못 잡음)
+		bad.append(path + " (없음)")
 	for dep in ResourceLoader.get_dependencies(path):
 		var p := dep.get_slice("::", 2) if dep.contains("::") else dep
 		if p.begins_with("uid://"):
