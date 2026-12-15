@@ -49,9 +49,9 @@ func test_values_follow_data_and_current_build() -> void:
 	assert_str("%s → %s" % [deep[0]["from"], deep[0]["to"]]).is_equal("1 → 2")
 
 
-## 4타 마무리 패 (순신·광개토): 숨은 "마무리 피해 %" 대신 맞은 적이 더 멀리 날아간다 (사용자 2026-12-01).
+## 4타 마무리 패 (순신; 광개토는 12-15부터 끌어모음 — 아래 시험): 숨은 "마무리 피해 %" 대신 맞은 적이 더 멀리 날아간다 (사용자 2026-12-01).
 func test_finisher_cards_launch_farther() -> void:
-	for pair in [["yi_sun_sin", &"haeryong_finish", &"launch_px"]]:
+	for pair in [["yi_sun_sin", &"haeryong_finish"]]:
 		var b := _build(pair[0])
 		var u := _up(b, pair[1])
 		assert_object(u).is_not_null()

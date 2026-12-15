@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqf54ane6hnts"
-path="res://.godot/imported/quake_finish.png-cbc7e6621e6abe6a98e95db52c26d8b0.ctex"
+path="res://.godot/imported/quake_finish.png-2d72dd17b58aa3e1b3a94115a45ec2cb.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/concept/upgrade_icons/gwanggaeto/quake_finish.png"
-dest_files=["res://.godot/imported/quake_finish.png-cbc7e6621e6abe6a98e95db52c26d8b0.ctex"]
+dest_files=["res://.godot/imported/quake_finish.png-2d72dd17b58aa3e1b3a94115a45ec2cb.ctex"]
 
 [params]
 

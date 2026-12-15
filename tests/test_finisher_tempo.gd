@@ -8,6 +8,8 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
 const HEROES := ["yi_sun_sin", "gwanggaeto", "shin_saimdang", "sejong"]
 const DT := 1.0 / 60.0
+## 한 바퀴 동작 수 (마무리 포함): 광개토 12-15 3타.
+const HERO_HITS := {"gwanggaeto": 3}
 
 var _t: float = 0.0
 
@@ -120,7 +122,7 @@ func test_yi_cycle_is_as_fast_as_gwanggaeto_and_saimdang() -> void:
 		m[id] = measure(self, id)
 		var r: Dictionary = m[id]
 		print("[finisher-tempo] %-14s n=%d 1→2 %.3f 2→3 %.3f 3타 닿음→4타 %.3f 4타→다음 1타 %.3f 한 바퀴 %.3f (%.2f 타/초)" % [
-			id, r["n"], r["g12"], r["g23"], r["hit3_to_4"], r["4_to_next1"], r["cycle"], 4.0 / r["cycle"]])
+			id, r["n"], r["g12"], r["g23"], r["hit3_to_4"], r["4_to_next1"], r["cycle"], (HERO_HITS[id] if HERO_HITS.has(id) else 4) / r["cycle"]])
 	var yi: Dictionary = m["yi_sun_sin"]
 	for id: String in ["yi_sun_sin", "gwanggaeto", "shin_saimdang"]:
 		assert_int(m[id]["n"]).override_failure_message(id + " 깨끗한 바퀴 없음").is_greater(0)

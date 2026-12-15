@@ -15,7 +15,7 @@ const DROPS := &"crack_drops"
 @export var stagger: float = 0.4
 ## 줄이 끝날 때 다시 솟아 그 위 졸병을 한 번 더 휘청 (횟수, 패 '거듭 울림').
 @export var resurge: int = 0
-## 맞은 졸병 자리마다 짧은 줄 (px, 0 = 없음, 패 '날려 보냄').
+## 맞은 졸병 자리마다 짧은 줄 (px, 0 = 없음, 패 '끌어모음'(quake_finish), 12-15 전 '날려 보냄').
 @export var drop_len: float = 0.0
 ## 반격(ring_skill)은 줄 대신 둘레 고리 (반경 px, 0 = 줄, 패 '거듭 내리찍기').
 @export var ring_radius: float = 0.0
@@ -34,7 +34,7 @@ static func clear_live() -> void:
 	live.clear()
 
 
-## 피해 뒤 (살아 있든 죽었든): 기술 한 번에 한 줄 (같은 순간 여러 적 명중은 하나로) + 날려 보냄이면 맞은 졸병 자리마다 짧은 줄.
+## 피해 뒤 (살아 있든 죽었든): 기술 한 번에 한 줄 (같은 순간 여러 적 명중은 하나로) + quake_finish 패면 맞은 졸병 자리마다 짧은 줄.
 func on_hit(ctx: SkillContext, en: Enemy, _dmg: int) -> void:
 	if not mine(ctx) or en == null or not is_instance_valid(en):
 		return

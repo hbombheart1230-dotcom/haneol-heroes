@@ -112,7 +112,8 @@ func _gather(ctx: SkillContext, center: Vector2, hit: Array[Enemy]) -> void:
 	if pull_px <= 0.0 or gather_px <= 0.0 or fan:
 		return
 	for en in ctx.enemies_in_radius(center, radius + gather_px):
-		if en in hit or en.health == null or en.health.is_dead() or (en.data and not en.data.auto_target):
+		if en in hit or en.is_queued_for_deletion() or en.health == null or en.health.is_dead() or en.launch.active() \
+				or (en.data and not en.data.auto_target):  # 이미 날아가는 적은 그대로 (MeleePull과 같음)
 			continue
 		if not (pull_skip_bosses and CritterSwat.is_boss_tier(en)):
 			ComboSteps.pull_in(en, center, pull_px + gather_px, pull_stop_px, pull_time)
