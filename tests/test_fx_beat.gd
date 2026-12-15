@@ -137,3 +137,16 @@ func test_hits_of_skips_freed_enemy() -> void:
 	var b := Node2D.new()
 	b.free()
 	assert_int(FxBeatPlay.hits_of([a, b], 0.2).size()).is_equal(1)
+## 끌려오는 적 (광개토 뇌진격 당기기): hits_of가 적을 같이 넘기고, plan이 그 적을 터질 때 따라가도록 넘긴다.
+func test_targets_carry_node_to_follow_pulled_enemy() -> void:
+	var en: Node2D = auto_free(Node2D.new())
+	en.position = Vector2(0, 150)
+	var hits := FxBeatPlay.hits_of([en], 0.3)
+	assert_object(hits[0]["node"]).is_same(en)
+	var b := FxBeat.new()
+	b.place = FxBeat.Place.TARGETS
+	b.over_tex = PlaceholderTexture2D.new()
+	b.count_by_stage = PackedInt32Array([1, 1, 1, 1, 1])
+	var p := FxBeatPlay.plan(_seq([b]), 0, Vector2.ZERO, Vector2.UP, 200.0, Callable(), hits)
+	assert_object(p[0]["node"]).is_same(en)
+	assert_float(float(p[0]["delay"])).is_equal_approx(0.3, 0.001)

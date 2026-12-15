@@ -6,7 +6,7 @@ extends RefCounted
 
 
 ## [{vfx, pos, dir, fit, delay, phase, beat}] (시각 순). beat.is_over()면 vfx 대신 몸 위 붓 그림.
-## hits: [{pos: Vector2, t: float}] 맞은 적 자리와 맞는 시각 (TARGETS 박자만 씀).
+## hits: [{pos: Vector2, t: float, node?: Node2D}] 맞은 적 자리와 맞는 시각 (TARGETS 박자만 씀). node가 있으면 터질 때 그 적의 그때 자리 (끌려오는 적).
 static func plan(seq: FxBeatSeq, stage: int, pos: Vector2, dir: Vector2, r: float,
 		path: Callable = Callable(), hits: Array = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -55,7 +55,8 @@ static func _targets(out: Array[Dictionary], b: FxBeat, stage: int, pos: Vector2
 		var at: Vector2 = list[i]["pos"]
 		var d := (at - pos).normalized() if (at - pos).length_squared() > 0.0001 else fwd
 		out.append({"vfx": b.vfx, "pos": at + d * b.offset.x * r, "dir": d, "fit": r * b.size_k,
-			"delay": maxf(b.at + float(list[i].get("t", 0.0)), 0.0), "phase": b.phase, "beat": b})
+			"delay": maxf(b.at + float(list[i].get("t", 0.0)), 0.0), "phase": b.phase, "beat": b,
+			"node": list[i].get("node"), "off": d * b.offset.x * r})
 
 
 ## 시차는 게임 시간 (VfxStack과 같음: 멈춤·느린 시간에 같이 느려짐). 그리기는 VfxStack.one (그림·바닥 자국·입자).
@@ -96,9 +97,16 @@ static func _over_later(b: FxBeat, it: Dictionary, fb: Feedback) -> void:
 		draw.call(fb.fx)
 		return
 	var ref: WeakRef = weakref(fb.fx)
+	var who: WeakRef = weakref(it["node"]) if it.get("node") is Node2D else null
+	var off: Vector2 = it.get("off", Vector2.ZERO)
 	fb.fx.get_tree().create_timer(float(it["delay"]), false, true).timeout.connect(func() -> void:
 		var l := ref.get_ref() as FxLayer
-		if l and l.is_inside_tree():
+		if l == null or not l.is_inside_tree():
+			return
+		var en := who.get_ref() as Node2D if who else null
+		if en and en.is_inside_tree():  # 끌려온 적: 그때 몸 위
+			l.add_brush(b.over_tex, en.global_position + off, to, length, length * b.over_width, b.over_time, b.over_color, b.over_rim)
+		else:
 			draw.call(l))
 
 
@@ -108,5 +116,5 @@ static func hits_of(enemies: Array, t: float = 0.0, delays: PackedFloat32Array =
 	for i in enemies.size():
 		var en := MetaRef.valid(enemies[i]) as Node2D  # 이미 풀린 적은 캐스트 전에 걸러 낸다 (test_freed_cast)
 		if en:
-			out.append({"pos": en.global_position, "t": delays[i] if i < delays.size() else t})
+			out.append({"pos": en.global_position, "t": delays[i] if i < delays.size() else t, "node": en})
 	return out
