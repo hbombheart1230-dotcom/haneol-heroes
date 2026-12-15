@@ -180,3 +180,31 @@ func test_follow_if_hit_skips_chain_on_miss() -> void:
 	EnemyAttackPhase.land(a, null)
 	assert_bool(a._skip_follow).is_false()
 	assert_float(a._cooldown).is_equal(0.3)
+
+
+func test_combo_breath_gap_and_lunge_on_last_hit_only() -> void:
+	# 12-15 사용자 "와키 부채꼴류 공격 텀 짧다" → C안: 예고는 그대로, 타 사이 0.40·수 사이 1.8초, 내딛기는 마지막 타에만
+	var src := _waki()
+	var combo := _chain(BossCommit.apply(src, 0).patterns[0])
+	assert_int(combo.size()).is_equal(3)
+	for i in 2:
+		var x: EnemyAttackData = combo[i]
+		assert_float(x.follow_gap).is_equal_approx(0.4, 0.001)
+		assert_float(x.commit.lunge_px).is_equal(0.0)
+		assert_float(x.radius).is_equal_approx((_chain(src.patterns[0])[i] as EnemyAttackData).radius * 1.1, 0.01)  # 사거리는 그대로 1.1배
+	var last: EnemyAttackData = combo[2]
+	assert_float(last.commit.lunge_px).is_equal_approx(60.0, 0.01)
+	assert_float(last.cooldown).is_equal_approx(1.8, 0.001)
+	assert_float(last.windup).is_equal((_chain(src.patterns[0])[2] as EnemyAttackData).windup)  # 예고 그대로
+
+
+func test_flag_planted_toward_boss_and_no_ink_pool() -> void:
+	var flag := _named(_waki().patterns, "군기 꽂기")
+	assert_float(flag.spawn_toward_px).is_equal_approx(90.0, 0.01)  # 영웅 발밑에서 와키 쪽으로 (영웅 그림에 안 가림)
+	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
+	var v: SkillVfxData = fx.strike[int(flag.kind)]
+	var p := fx.planted(v)
+	assert_object(p.stack).is_null()  # 잔향·바닥 먹 웅덩이 없음
+	assert_float(p.decal_time).is_less_equal(0.35)
+	assert_object(v.stack).is_not_null()  # 원본(단계 넘김 터짐 등)은 그대로
+	assert_object(EnemyFxSet.new().planted(v)).is_same(v)  # 값이 없으면 그대로

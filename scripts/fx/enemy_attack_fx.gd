@@ -204,6 +204,9 @@ static func strike(e: Enemy) -> void:
 	var boost := fx.boost() if fx else 1.0
 	s = framed(s, fx)
 	i = framed(i, fx)
+	if d.spawn_on_strike and fx:  # 세우기 수: 잔향·바닥 먹 없이 짧게 (세운 것이 보이게, EnemyFxSet.plant_decal_time)
+		s = fx.planted(s)
+		i = fx.planted(i)
 	var fr := fx.frame if fx else null
 	var t := fr.tier() if fr else 0
 	if fr and d.move_rank == EnemyAttackData.MoveRank.SIGNATURE:  # 간판 기술 치는 순간 = 영웅 발동 흔들림 (등급별)

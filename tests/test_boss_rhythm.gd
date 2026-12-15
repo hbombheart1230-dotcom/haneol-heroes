@@ -151,8 +151,10 @@ func test_combo_chains_without_range_check_after_follow_gap() -> void:
 	assert_int(a.state).is_equal(EnemyAttack.State.WINDUP)
 	_step(b, opener.windup + opener.recovery + DT * 2)
 	assert_object(a.data).is_same(opener.follow_up)
-	player.global_position = Vector2(0, 2000)  # 멀리 떨어져도 이어치기는 나간다
-	_step(b, opener.follow_gap + DT * 3)
+	# 이어치기 틈이 회복보다 길면(12-15 3연 베기 0.4 > 회복 0.3) 남은 틈 동안은 가까이 둔다: 그사이 멀어지면 우두머리가 먼저 따라붙는다 (BossStaging.can_start의 chase)
+	_step(b, maxf(opener.follow_gap - opener.recovery, 0.0))
+	player.global_position = Vector2(0, 2000)  # 틈이 끝난 뒤 멀리 떨어져도 이어치기는 거리 검사 없이 나간다
+	_step(b, DT * 3)
 	assert_int(a.state).is_equal(EnemyAttack.State.WINDUP)
 
 

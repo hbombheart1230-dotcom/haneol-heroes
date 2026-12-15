@@ -347,5 +347,6 @@ phase = SubResource("V_flag")
 hit_boost = 1.15
 strip_width_k = 1.8
 windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
+plant_decal_time = 0.35
 strike = Array[ExtResource("2_vfx")]([SubResource("V_flag"), null, SubResource("V_gale_ring"), SubResource("V_slash"), SubResource("V_band"), SubResource("V_hook"), SubResource("V_band")])
 impact = Array[ExtResource("2_vfx")]([null, null, null, null, SubResource("V_snap"), SubResource("V_snap"), SubResource("V_snap")])

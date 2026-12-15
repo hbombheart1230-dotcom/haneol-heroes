@@ -55,6 +55,26 @@ enum Grade { NOW, STRONG, HERO }
 @export var ground_tint: Color = Color(0.1, 0.08, 0.12, 0.7)
 
 
+## 세우기 수(깃발 꽂기, EnemyAttackData.spawn_on_strike)의 치는 그림: 0 이상이면 잔향·바닥 먹 겹을 빼고 본 그림을 이 초만
+## (꽂은 군기가 먹 웅덩이에 덮이지 않게 — 와키 12-15). 0보다 작으면 그대로.
+@export var plant_decal_time: float = -1.0
+
+static var _planted := {}
+
+
+## 세우기 수용 사본 (plant_decal_time ≥ 0일 때, 한 번 만들어 둠). 아니면 그대로.
+func planted(v: SkillVfxData) -> SkillVfxData:
+	if v == null or plant_decal_time < 0.0:
+		return v
+	var kept: SkillVfxData = _planted.get(v)
+	if kept == null:
+		kept = v.duplicate() as SkillVfxData
+		kept.stack = null
+		kept.decal_time = minf(v.decal_time, plant_decal_time)
+		_planted[v] = kept
+	return kept
+
+
 func own_allowed(v: SkillVfxData) -> bool:
 	return grade == Grade.HERO or not hero_only.has(v)
 

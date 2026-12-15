@@ -208,6 +208,8 @@ enum LeapStyle { JUMP, BURROW }
 @export var spawn_gap: float = 0.0
 ## 0보다 크면 줄 대신 예고 자리 둘레 반지름 spawn_gap의 호(도)에 놓는다: 영웅 뒤(보스 반대쪽)가 가운데, 보스 쪽이 빈틈 (기마 에워싸기).
 @export var spawn_arc: float = 0.0
+## 세울 자리를 예고 자리에서 이 적(세우는 우두머리) 쪽으로 당기는 거리(px): 영웅 발밑에 꽂혀 영웅 그림에 가리지 않게 (와키 군기 12-15). 0 = 예고 자리 그대로.
+@export var spawn_toward_px: float = 0.0
 ## 처음 한 번 뜨는 안내 신호 (FirstTimeTip): 세우기 기술이 진짜 벽일 때만 (올챙이 떼·기마 에워싸기는 비움).
 @export var tip_event: StringName = &""
 
