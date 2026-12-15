@@ -121,6 +121,7 @@ func test_when_only_shut_cards_remain_they_fill_the_hand() -> void:
 	for u in pool.upgrades:  # 물결·공용 패를 다 채움 (물결 간판 포함) — 칼 패만 남음
 		if u.branch != &"blade":
 			stacks[u.id] = u.max_stacks
+	stacks[wave.reward.id] = wave.reward.max_stacks  # 물결 간판도 이미 가짐 (upgrades 밖, BranchReward.inject가 넣는 패)
 	assert_str(String(BranchLock.locked(pool, stacks))).is_equal("wave")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -144,7 +145,9 @@ func test_short_hand_stays_short_and_lays_out_without_gaps() -> void:
 			left += 1
 		else:
 			stacks[u.id] = u.max_stacks
-	stacks[&"pado_more"] = 3  # 물결로 잠김 (물결 일반 패가 칼보다 많음)
+	for br in pool.branches:
+		if br.id == &"wave":
+			stacks[br.reward.id] = br.reward.max_stacks  # 물결 간판도 이미 가짐 (안 그러면 inject가 한 자리 더함)
 	assert_str(String(BranchLock.locked(pool, stacks))).is_equal("wave")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
@@ -154,6 +157,7 @@ func test_short_hand_stays_short_and_lays_out_without_gaps() -> void:
 		assert_bool(BranchLock.blocks(pool, u, stacks)).is_false()
 	var cards: UpgradeCards = auto_free(UpgradeCards.new())
 	add_child(cards)
+	cards.set_anchors_preset(Control.PRESET_TOP_LEFT)  # _ready의 전체 채움 고정을 풀어 크기를 정한다
 	cards.size = Vector2(1080, 1920)
 	cards.open(hand, false, stacks)
 	var a := cards.card_rect(0)
