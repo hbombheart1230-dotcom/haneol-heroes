@@ -38,7 +38,8 @@ func _lock_stacks(pool: UpgradePool, br: BranchDef) -> Dictionary:
 	return stacks
 
 
-## 잠근 뒤 DRAWS번 뽑기: [반대 갈래 패 수, 반대 갈래 패가 낀 뽑기 수, 빈 뽑기 수].
+## 잠근 뒤 DRAWS번 뽑기: [반대 갈래 패 수, 반대 갈래 패가 낀 뽑기 수, 빈 뽑기 수, 메우기 뽑기 수].
+## 메우기 = 잠긴 갈래·공용 패가 다 차서 닫힌 패만으로 채운 뽑기 (UpgradePool.roll, 고르기를 버리지 않게) — 반대 패 수에 안 셈.
 func _draws(pool: UpgradePool, br: BranchDef, seed_v: int) -> Array[int]:
 	var stacks := _lock_stacks(pool, br)
 	var rng := RandomNumberGenerator.new()
@@ -46,22 +47,27 @@ func _draws(pool: UpgradePool, br: BranchDef, seed_v: int) -> Array[int]:
 	var opp := 0
 	var with_opp := 0
 	var empty := 0
+	var fill := 0
 	for d in DRAWS:
-		assert_str(String(BranchLock.locked(pool, stacks))).is_equal(String(br.id))
+		if d == 0:
+			assert_str(String(BranchLock.locked(pool, stacks))).is_equal(String(br.id))
 		var hand := pool.roll(rng, stacks, 3)
 		if hand.is_empty():
 			empty += 1
 			continue
 		var n := hand.filter(func(u: UpgradeDef) -> bool: return u.branch != &"" and u.branch != br.id).size()
-		opp += n
-		with_opp += 1 if n > 0 else 0
+		if n == hand.size() and rules.lock_shuts_cards:
+			fill += 1  # 닫힌 패만 남았을 때의 메우기
+		else:
+			opp += n
+			with_opp += 1 if n > 0 else 0
 		var pick: UpgradeDef = hand[0]
 		for u in hand:
 			if u.branch == br.id:
 				pick = u
 				break
 		stacks[pick.id] = int(stacks.get(pick.id, 0)) + 1
-	return [opp, with_opp, empty]
+	return [opp, with_opp, empty, fill]
 
 
 func test_locked_branch_shuts_the_other_branch_cards_for_every_hero() -> void:
@@ -75,11 +81,12 @@ func test_locked_branch_shuts_the_other_branch_cards_for_every_hero() -> void:
 				var old := _draws(pool, br, seed_v)
 				rules.lock_shuts_cards = true
 				var now := _draws(pool, br, seed_v)
-				print("[branch-lock] %s %s seed %d: 20.4 반대 패 %d장 (뽑기 %d/%d번) -> 고침 %d장 (뽑기 %d/%d번), 빈 뽑기 %d" % [
-					hero.id, br.id, seed_v, old[0], old[1], DRAWS, now[0], now[1], DRAWS, now[2]])
+				print("[branch-lock] %s %s seed %d: 20.4 반대 패 %d장 (뽑기 %d/%d번) -> 고침 %d장 (뽑기 %d/%d번), 빈 뽑기 %d, 메우기 %d" % [
+					hero.id, br.id, seed_v, old[0], old[1], DRAWS, now[0], now[1], DRAWS, now[2], now[3]])
 				old_total += old[0]
 				assert_int(now[0]).is_equal(0)
 				assert_int(now[1]).is_equal(0)
+				assert_int(now[2]).is_equal(0)  # 고르기를 버리는 빈 뽑기 없음
 	assert_int(old_total).is_greater(0)  # 예전 동작은 반대 패가 떴다 (재현)
 
 
@@ -105,3 +112,20 @@ func test_no_lock_no_block() -> void:
 	var locked := _lock_stacks(pool, wave)
 	for u in pool.upgrades:
 		assert_bool(BranchLock.blocks(pool, u, locked)).is_false()
+
+
+func test_when_only_shut_cards_remain_they_fill_the_hand() -> void:
+	var pool: UpgradePool = HEROES[0].upgrade_pool
+	var wave: BranchDef = pool.branches.filter(func(b: BranchDef) -> bool: return b.id == &"wave")[0]
+	var stacks := {}
+	for u in pool.upgrades:  # 물결·공용 패를 다 채움 (물결 간판 포함) — 칼 패만 남음
+		if u.branch != &"blade":
+			stacks[u.id] = u.max_stacks
+	assert_str(String(BranchLock.locked(pool, stacks))).is_equal("wave")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var hand := pool.roll(rng, stacks, 3)
+	assert_int(hand.size()).is_equal(3)
+	for u in hand:
+		assert_str(String(u.branch)).is_equal("blade")
+	assert_object(wave).is_not_null()

@@ -156,7 +156,7 @@ static func warm_texts(hero: HeroData, card_w: float) -> Array:
 			out.append([UiStyle.BODY_FONT, BranchLockBanner.rule_of(br), d.rule_px, 6])
 		for o in track_branches(hero.upgrade_pool):
 			if o != br:
-				out.append([UiStyle.BODY_FONT, Loc.t(d.lock_sub) % Loc.t(o.title), d.lock_sub_px, 6])
+				out.append([UiStyle.BODY_FONT, Loc.t(d.sub_format()) % Loc.t(o.title), d.lock_sub_px, 6])
 	if hero.major_pool:
 		for u in hero.major_pool.upgrades:
 			out.append([UiStyle.BODY_FONT, "".join(close_lines(u, hero.major_pool, card_w)), d.close_px, 6])

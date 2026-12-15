@@ -1321,6 +1321,10 @@ msgstr "Form"
 msgid "%s 갈래 변형은 닫힘"
 msgstr "%s branch reward closed"
 
+#: scripts/data/branch_show_data.gd
+msgid "%s 갈래 패는 닫힘"
+msgstr "%s branch cards closed"
+
 #: data/ui/branch_show.tres
 msgid "%s · %s"
 msgstr "%s: %s"
