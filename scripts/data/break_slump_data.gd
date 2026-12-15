@@ -15,6 +15,6 @@ extends Resource
 
 @export_group("휘청 글 (금빛 아님: 금색은 그로기 성공 '기세를 꺾었다!' 전용)")
 @export var plain_word: String = "휘청!"
-@export var plain_word_px: int = 44
+@export var plain_word_px: int = 60
 ## 보이는 초 (금빛 1.4초보다 짧게).
 @export var plain_word_time: float = 0.8

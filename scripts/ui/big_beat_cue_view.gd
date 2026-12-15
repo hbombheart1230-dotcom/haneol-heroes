@@ -219,8 +219,8 @@ func _draw() -> void:
 	var vp := get_viewport_rect().size
 	if stagger_word != "":
 		var sa := clampf(_done / 0.3, 0.0, 1.0)
-		InkPaint.wash_rect(self, Rect2(vp.x * 0.2, vp.y * 0.62 - stagger_px * 1.2, vp.x * 0.6, stagger_px * 1.7), Color(0.02, 0.02, 0.04, 0.55 * sa))
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * 0.62), Loc.t(stagger_word), stagger_px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, 0.9 * sa), 8)
+		InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * 0.62 - stagger_px * 1.25, vp.x * 0.7, stagger_px * 1.8), Color(0.02, 0.02, 0.04, 0.8 * sa))
+		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * 0.62), Loc.t(stagger_word), stagger_px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
 		return
 	var k := clampf(_t / 0.25, 0.0, 1.0)
 	var ink := Color(EDGE_INK, EDGE_INK.a * k)
