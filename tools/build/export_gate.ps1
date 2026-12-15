@@ -31,13 +31,30 @@ Start-Sleep -Seconds 2
 $all = @(Get-Content $log -ErrorAction SilentlyContinue) + @(Get-Content "$log.err" -ErrorAction SilentlyContinue)
 $bad = @($all | Select-String -Pattern "SCRIPT ERROR|Parse Error")
 $banner = @($all | Select-String -SimpleMatch "Godot Engine v").Count -gt 0
+# 둘째: pck 안 res://scripts 전부를 캐시 없이 load (첫 화면에서 안 읽히는 판 안 스크립트까지, 메인 12-15)
+$loader = Join-Path $PSScriptRoot "load_all_scripts.gd"
+$llog = Join-Path $Proj "build/gate/gate_load_all.log"
+Push-Location $run
+& $Godot --headless --main-pack $pck --audio-driver Dummy --script $loader *> $llog
+$loadRc = $LASTEXITCODE
+Pop-Location
+$lall = @(Get-Content $llog -ErrorAction SilentlyContinue)
+$lbad = @($lall | Select-String -Pattern "SCRIPT ERROR|Parse Error|\[load-all\] FAIL")
+$lsum = @($lall | Select-String -Pattern "\[load-all\] scripts (\d+) failed (\d+)")
+$lcount = if ($lsum.Count -gt 0) { [int]$lsum[0].Matches[0].Groups[1].Value } else { 0 }
 Remove-Item -Recurse -Force $run -ErrorAction SilentlyContinue
 Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue
 "gate: log lines " + $all.Count + ", SCRIPT ERROR/Parse Error " + $bad.Count + ", alive at ${Seconds}s " + $alive + ", engine banner " + $banner
+"gate: load-all scripts " + $lcount + ", errors " + $lbad.Count + ", exit code " + $loadRc
 if (-not $banner) { throw "gate: no engine banner in log (game did not start)" }
 if (-not $alive) { throw "gate: game exited before ${Seconds}s (exit code $exitCode)" }
 if ($bad.Count -gt 0) {
   $bad | Select-Object -First 8 | ForEach-Object { "  " + $_.Line }
   throw "gate: script errors in exported pck"
+}
+if ($lcount -lt 100) { throw "gate: load-all saw only $lcount scripts (loader did not run?)" }
+if ($loadRc -ne 0 -or $lbad.Count -gt 0) {
+  $lbad | Select-Object -First 8 | ForEach-Object { "  " + $_.Line }
+  throw "gate: scripts failed to load from exported pck"
 }
 "gate: PASS"
