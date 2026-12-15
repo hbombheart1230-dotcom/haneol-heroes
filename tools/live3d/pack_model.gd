@@ -1,6 +1,7 @@
 extends SceneTree
 ## Meshy 원본(.glb, gitignore) → 게임에 넣는 가공 리소스 (커밋 가능, README "외부 자산"):
-##   assets/live3d/<이름>/albedo.png   텍스처: 기본은 원본 크기·무손실 (화질 우선, 2026-11-23 사용자).
+##   assets/live3d/<이름>/albedo.png   텍스처: 원본 크기. 적은 VRAM 압축(휴대폰 ETC2, 12-15 APK −223MiB, 차이 안 보임),
+##                                     영웅은 무손실 (화질 우선, 2026-11-23 사용자). tests/test_live3d_vram_import.gd가 지킨다.
 ##                                     줄이려면 --tex=<px> 또는 굽기 작업의 "live3d_tex" → 그 크기로 줄이고 VRAM 압축
 ##                                     굽기 작업의 "live3d_max_tex" → 그보다 크면 그 크기로만 줄이고 무손실 그대로 (정예 2048, 사용자 12-14)
 ##   assets/live3d/<이름>/material.tres
@@ -67,14 +68,15 @@ func _stage1(job: Dictionary, out: String, tex: int) -> void:
 		rough = float(job["recolor"].get("roughness", 0.55))
 		spec = float(job["recolor"].get("specular", 0.45))
 	img.save_png(ProjectSettings.globalize_path(out + "/albedo.png"))
-	var mode := 2 if tex > 0 else 0  # 0 = 무손실 (원래 화질), 2 = VRAM 압축
+	var hero := ResourceLoader.exists("res://data/heroes/%s.tres" % out.get_file())
+	var mode := 2 if tex > 0 or not hero else 0  # 0 = 무손실 (영웅), 2 = VRAM 압축 (적은 늘, 12-15)
 	_write(out + "/albedo.png.import", "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\n\n[params]\n\n"
 		+ "compress/mode=%d\ncompress/high_quality=false\nmipmaps/generate=true\ndetect_3d/compress_to=0\n" % mode)
 	_write(out + "/material.tres", "[gd_resource type=\"StandardMaterial3D\" format=3]\n\n"
 		+ "[ext_resource type=\"Texture2D\" path=\"%s/albedo.png\" id=\"1\"]\n\n[resource]\n" % out
 		+ "albedo_texture = ExtResource(\"1\")\nroughness = %s\nmetallic_specular = %s\n" % [rough, spec])
 	model.free()
-	print("stage1 ", out, " tex ", img.get_width(), " lossless" if tex <= 0 else " vram")
+	print("stage1 ", out, " tex ", img.get_width(), " vram" if mode == 2 else " lossless")
 
 
 ## 메시·뼈대 장면, 동작, 설정.

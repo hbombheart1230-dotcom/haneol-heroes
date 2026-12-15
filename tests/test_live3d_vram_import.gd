@@ -10,6 +10,8 @@ const NOT_MODELS := ["props"]
 ## 압축하면 차이가 눈에 보여 무손실로 남긴 적 모델 폴더 (비교판 결과).
 const KEEP_LOSSLESS: Array[String] = []
 const MODE_VRAM := 2
+## 영웅 텍스처는 20.7 그대로 (손실 WebP).
+const HERO_MODE := 1
 
 
 func _params(import_path: String) -> Dictionary:
@@ -53,4 +55,4 @@ func test_hero_model_textures_are_untouched() -> void:
 	for h in HEROES:
 		var path := LIVE3D.path_join(h).path_join("albedo.png.import")
 		if FileAccess.file_exists(path):
-			assert_int(_params(path)["mode"]).override_failure_message("%s: 영웅은 이번에 그대로" % h).is_not_equal(MODE_VRAM)
+			assert_int(_params(path)["mode"]).override_failure_message("%s: 영웅은 이번에 그대로 (손실 WebP)" % h).is_equal(HERO_MODE)
