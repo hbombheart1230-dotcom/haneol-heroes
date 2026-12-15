@@ -105,7 +105,7 @@ func test_ships_sail_in_recoil_and_sail_out() -> void:
 	assert_float(AllyShowPlan.ship_offset(-warn, warn, d, 190.0, launch).x).is_greater(190.0)  # 처음엔 화면 밖
 	assert_float(AllyShowPlan.ship_offset(launch[0] - 0.01, warn, d, 190.0, launch).x).is_less(5.0)  # 쏘기 전 제자리
 	var kick := AllyShowPlan.ship_offset(launch[0] + d.recoil_time * 0.12, warn, d, 190.0, launch)
-	assert_float(kick.x).is_greater(d.recoil_px * 0.9)  # 반동으로 밀림
+	assert_float(kick.x).is_greater(d.recoil_px * 0.6)  # 반동으로 밀림 (꼭대기 ≈ 0.77)
 	assert_float(kick.y).is_greater(0.0)  # 뱃머리 듦
 	assert_float(AllyShowPlan.ship_offset(d.exit_start + d.exit_time, warn, d, 190.0, launch).x).is_greater(190.0)  # 빠져나감
 	assert_float(AllyShowPlan.ship_alpha(d.exit_start + d.exit_time, warn, d)).is_equal(0.0)

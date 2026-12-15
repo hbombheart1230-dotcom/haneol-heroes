@@ -50,6 +50,8 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 @export var exit_time: float = 0.0
 @export var exit_to: float = 1.3
 @export var exit_tilt: float = 0.0
+## 배 몸·그림자·물결·빠질 때 연기를 적·영웅 몸 아래 층(무대 z 0)에 그린다 (배가 몸을 가리지 않게). 포탄·포구 불·포연은 위 층 그대로.
+@export var body_under: bool = false
 ## 배: 물결 흔들림 기울기(도, bob과 같은 박자).
 @export var rock_tilt: float = 0.0
 ## 배 물결(항적): 자취 칸 2줄 (길이 = 몸 폭 비, 두께 px), 이 속도(px/초)에서 다 진해진다. 알파 0이면 없음.
