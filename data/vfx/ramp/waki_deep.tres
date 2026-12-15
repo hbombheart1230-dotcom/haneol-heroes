@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="VfxRamp" format=3]
 
-; 와키자카 영웅급 그림 색 (사용자 12-15 A '깊은 보라 + 먹 무게'): 왜군 칸(6)의 짙은 줄 — 색은 army_waegun.tres deep (먹 → 짙은 보라 → 보라 → 흐린 보라, 흰 없음).
+; 와키자카 영웅급 그림 색 (사용자 12-15 '깊은 색 + 먹 무게', 보라 → 먹갈색 녹철 12-15): 왜군 칸(6)의 짙은 줄 — 색은 army_waegun.tres deep (먹 → 짙은 먹갈 → 먹갈 → 흐린 먹갈, 흰 없음).
 
 [ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
 
