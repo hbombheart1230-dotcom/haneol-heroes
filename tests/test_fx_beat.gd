@@ -128,3 +128,11 @@ func test_targets_place_one_per_hit_at_its_time() -> void:
 	assert_vector(p[1]["pos"]).is_equal(Vector2(0, -200))
 	assert_float(float(p[1]["delay"])).is_equal_approx(0.25, 0.001)
 	assert_int(FxBeatPlay.plan(_seq([b]), 0, Vector2.ZERO, Vector2.UP, 200.0).size()).is_equal(0)  # 맞은 적이 없으면 없음
+
+
+## 풀린 적이 섞여도 hits_of가 그 적만 건너뛴다 (담아 둔 값 캐스트 전에 확인).
+func test_hits_of_skips_freed_enemy() -> void:
+	var a: Node2D = auto_free(Node2D.new())
+	var b := Node2D.new()
+	b.free()
+	assert_int(FxBeatPlay.hits_of([a, b], 0.2).size()).is_equal(1)
