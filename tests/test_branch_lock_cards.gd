@@ -39,7 +39,7 @@ func _lock_stacks(pool: UpgradePool, br: BranchDef) -> Dictionary:
 
 
 ## 잠근 뒤 DRAWS번 뽑기: [반대 갈래 패 수, 반대 갈래 패가 낀 뽑기 수, 빈 뽑기 수, 메우기 뽑기 수].
-## 메우기 = 잠긴 갈래·공용 패가 다 차서 닫힌 패만으로 채운 뽑기 (UpgradePool.roll, 고르기를 버리지 않게) — 반대 패 수에 안 셈.
+## 메우기 = 기본 보상 패(FillerCards.top_up, 12-15 '나')가 한 장이라도 낀 뽑기 — 게임 길과 같이 roll 뒤에 채운다.
 func _draws(pool: UpgradePool, br: BranchDef, seed_v: int) -> Array[int]:
 	var stacks := _lock_stacks(pool, br)
 	var rng := RandomNumberGenerator.new()
@@ -51,16 +51,14 @@ func _draws(pool: UpgradePool, br: BranchDef, seed_v: int) -> Array[int]:
 	for d in DRAWS:
 		if d == 0:
 			assert_str(String(BranchLock.locked(pool, stacks))).is_equal(String(br.id))
-		var hand := pool.roll(rng, stacks, 3)
+		var hand := FillerCards.top_up(pool.roll(rng, stacks, 3), 3)
 		if hand.is_empty():
 			empty += 1
 			continue
 		var n := hand.filter(func(u: UpgradeDef) -> bool: return u.branch != &"" and u.branch != br.id).size()
-		if n == hand.size() and rules.lock_shuts_cards:
-			fill += 1  # 닫힌 패만 남았을 때의 메우기
-		else:
-			opp += n
-			with_opp += 1 if n > 0 else 0
+		opp += n
+		with_opp += 1 if n > 0 else 0
+		fill += 1 if hand.any(func(u: UpgradeDef) -> bool: return u is FillerCard) else 0
 		var pick: UpgradeDef = hand[0]
 		for u in hand:
 			if u.branch == br.id:
@@ -114,22 +112,23 @@ func test_no_lock_no_block() -> void:
 		assert_bool(BranchLock.blocks(pool, u, locked)).is_false()
 
 
-func test_when_only_shut_cards_remain_they_fill_the_hand() -> void:
+func test_when_the_pool_runs_dry_filler_cards_fill_not_shut_cards() -> void:
 	var pool: UpgradePool = HEROES[0].upgrade_pool
 	var wave: BranchDef = pool.branches.filter(func(b: BranchDef) -> bool: return b.id == &"wave")[0]
 	var stacks := {}
-	for u in pool.upgrades:  # 물결·공용 패를 다 채움 (물결 간판 포함) — 칼 패만 남음
+	for u in pool.upgrades:  # 물결·공용 패를 다 채움 — 칼 패만 남음 (닫힘)
 		if u.branch != &"blade":
 			stacks[u.id] = u.max_stacks
 	stacks[wave.reward.id] = wave.reward.max_stacks  # 물결 간판도 이미 가짐 (upgrades 밖, BranchReward.inject가 넣는 패)
 	assert_str(String(BranchLock.locked(pool, stacks))).is_equal("wave")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var hand := pool.roll(rng, stacks, 3)
-	assert_int(hand.size()).is_equal(3)
+	var rolled := pool.roll(rng, stacks, 3)
+	assert_int(rolled.size()).is_equal(0)  # 닫힌 칼 패로 채우지 않는다 (12-15 '나')
+	var hand := FillerCards.top_up(rolled, 3)
+	assert_int(hand.size()).is_equal(FillerCards.get_default().cards.size())
 	for u in hand:
-		assert_str(String(u.branch)).is_equal("blade")
-	assert_object(wave).is_not_null()
+		assert_bool(u is FillerCard).is_true()
 
 
 ## 잠긴 갈래·공용 패가 두 장만 남으면: 반대 갈래로 채우지 않고 두 장만 (빈 칸 없이 패 화면이 두 장을 가운데로 늘어놓는다).
@@ -155,6 +154,9 @@ func test_short_hand_stays_short_and_lays_out_without_gaps() -> void:
 	assert_int(hand.size()).is_equal(2)
 	for u in hand:
 		assert_bool(BranchLock.blocks(pool, u, stacks)).is_false()
+	var full := FillerCards.top_up(hand, 3)  # 게임 길: 남은 한 자리는 기본 보상 패
+	assert_int(full.size()).is_equal(3)
+	assert_bool(full[2] is FillerCard).is_true()
 	var cards: UpgradeCards = auto_free(UpgradeCards.new())
 	add_child(cards)
 	cards.set_anchors_preset(Control.PRESET_TOP_LEFT)  # _ready의 전체 채움 고정을 풀어 크기를 정한다
@@ -171,15 +173,15 @@ func test_short_hand_stays_short_and_lays_out_without_gaps() -> void:
 
 
 ## 게임 길 (useful 거름)으로 열린 패가 하나도 안 남으면 닫힌 패로 메운다 — 빈 고르기 없음.
-func test_game_filter_leaving_nothing_falls_back_to_shut_cards() -> void:
+func test_game_filter_leaving_nothing_gives_filler_cards() -> void:
 	var pool: UpgradePool = HEROES[0].upgrade_pool
 	var wave: BranchDef = pool.branches.filter(func(b: BranchDef) -> bool: return b.id == &"wave")[0]
 	var stacks := _lock_stacks(pool, wave)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var hand := pool.roll(rng, stacks, 3, func(u: UpgradeDef) -> bool: return u.branch == &"blade")  # 물결·공용은 다 헛됨
-	assert_int(hand.size()).is_equal(3)
+	var rolled := pool.roll(rng, stacks, 3, func(u: UpgradeDef) -> bool: return u.branch == &"blade")  # 물결·공용은 다 헛됨, 칼은 닫힘
+	assert_int(rolled.size()).is_equal(0)
+	var hand := FillerCards.top_up(rolled, 3)
+	assert_int(hand.size()).is_greater(0)  # 빈 고르기 없음
 	for u in hand:
-		assert_str(String(u.branch)).is_equal("blade")
-	var none := pool.roll(rng, stacks, 3, func(_u: UpgradeDef) -> bool: return false)
-	assert_int(none.size()).is_equal(0)  # 정말 없으면 빈 배열 (RunOffers가 고르기를 접음, 오류 없음)
+		assert_bool(u is FillerCard).is_true()

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FillerCards" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/filler_cards.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/run/filler_card.gd" id="2_card"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/common/filler_heal.png" id="icon_filler_heal"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/common/filler_guard.png" id="icon_filler_guard"]
+
+[sub_resource type="Resource" id="Filler_heal"]
+script = ExtResource("2_card")
+heal_ratio = 0.3
+id = &"filler_heal"
+title = "약초 꾸러미"
+description = "체력을 최대의 30%만큼 채운다
+이 판에서 한 번 쓰고 끝"
+icon = ExtResource("icon_filler_heal")
+color = Color(0.22, 0.42, 0.3, 1)
+max_stacks = 1
+weight = 1.0
+vfx_level_gain = 0
+
+[sub_resource type="Resource" id="Filler_guard"]
+script = ExtResource("2_card")
+guard_extra = 2
+id = &"filler_guard"
+title = "덧막기"
+description = "먹 고리 막기를 2번 더 두른다
+다음 숨 고르기까지"
+icon = ExtResource("icon_filler_guard")
+color = Color(0.2, 0.24, 0.34, 1)
+max_stacks = 1
+weight = 1.0
+vfx_level_gain = 0
+
+[resource]
+script = ExtResource("1_set")
+cards = Array[ExtResource("2_card")]([SubResource("Filler_heal"), SubResource("Filler_guard")])
