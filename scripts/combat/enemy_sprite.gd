@@ -249,14 +249,15 @@ static func flash_color(e: Enemy) -> Color:
 	var tell_on := e.attack != null and e.attack.state == EnemyAttack.State.WINDUP
 	if tell_on and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_level, Enemy.ai_data().strike_flash_time)):
 		f = 0.0  # 치기 직전: 곧 친다는 번쩍임이 이긴다
+	var total := BossFlash.total(e, feel.flash_time)  # 대장급은 BossFlashData.flash_time (실제 시간)
 	if f > 0.0 and e.sprite and e.sprite.material:
 		# 셰이더가 번쩍임 색을 섞는다. 양은 modulate 알파에 (FLASH_BASE + 양) — 적마다 다른 값을 재질·instance uniform 없이 넘긴다.
 		# 곱하기 밝기는 어두운 그림을 하얗게 못 만든다
 		var r := e.reaction
-		var amount := r.flash_amount(f, feel.flash_time, feel.flash_peak_time) if r else 0.0
+		var amount := r.flash_amount(f, total, minf(feel.flash_peak_time, total)) if r else 0.0
 		var fr := BossFrame.of(e)
 		if fr and BossBreak.broken(e):  # 보스 틀 그로기: 번쩍임을 짧고 옅게 (흰 실루엣이 필살처럼 보이지 않게, 메인 12-10 — 맞음 반응은 남김)
-			amount = amount * fr.groggy_flash if f > feel.flash_time * 0.5 else 0.0
+			amount = amount * fr.groggy_flash if f > total * 0.5 else 0.0
 		if tell_on:
 			amount *= TELL_HIT_FLASH
 		if r and r.data:
@@ -265,7 +266,7 @@ static func flash_color(e: Enemy) -> Color:
 			c.a = FLASH_BASE + amount
 			return c
 	elif f > 0.0:
-		var v := 2.6 if f > feel.flash_time - feel.flash_peak_time else 1.8
+		var v := 2.6 if f > total - minf(feel.flash_peak_time, total) else 1.8
 		c = Color(v, v, v)
 	elif e.attack and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_level, Enemy.ai_data().strike_flash_time)):  # 공통 규칙: 맞기 직전 번쩍 (③ 가: 더 일찍)
 		c = base * Enemy.ai_data().strike_flash

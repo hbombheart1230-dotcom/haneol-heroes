@@ -396,4 +396,4 @@ func _draw() -> void:
 
 
 func flash_left() -> float:
-	return _flash
+	return BossFlash.left(self, _flash)  # 대장급은 실제 시각으로 (BossFlash)
