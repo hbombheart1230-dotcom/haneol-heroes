@@ -10,17 +10,18 @@ rows = {
   "seeds": 12,
   "stacks": {
    "blade": 2,
-   "conq_power": 1,
-   "conq_window": 2,
+   "bolt_power": 2,
+   "conq_power": 2,
    "dash_breath": 2,
    "major_aftershock": 1,
    "major_chain": 1,
    "major_field": 1,
    "major_reign": 1,
-   "quake_daze": 2,
+   "quake_daze": 1,
    "quake_finish": 1,
-   "quake_heavy": 1,
    "quake_wide": 3,
+   "trail_power": 1,
+   "trail_wide": 1,
    "vitality": 1
   }
  },
@@ -28,17 +29,19 @@ rows = {
   "level": 15,
   "seeds": 12,
   "stacks": {
-   "blade": 2,
-   "bolt_fast": 3,
-   "conq_window": 2,
-   "dash_breath": 1,
+   "bolt_fast": 2,
+   "bolt_more": 2,
+   "bolt_power": 2,
+   "conq_power": 1,
+   "conq_window": 1,
    "major_aftershock": 1,
    "major_chain": 1,
    "major_field": 1,
    "major_reign": 1,
-   "quake_finish": 2,
-   "quake_heavy": 2,
-   "trail_power": 1
+   "quake_heavy": 1,
+   "quake_wide": 2,
+   "trail_wide": 2,
+   "vitality": 1
   }
  },
  "gwanggaeto/yodong_402": {
@@ -46,16 +49,18 @@ rows = {
   "seeds": 12,
   "stacks": {
    "blade": 2,
-   "bolt_fast": 3,
-   "conq_window": 2,
-   "dash_breath": 1,
+   "bolt_power": 2,
+   "conq_power": 1,
+   "dash_breath": 2,
    "major_aftershock": 1,
    "major_chain": 1,
    "major_field": 1,
    "major_reign": 1,
-   "quake_finish": 2,
-   "quake_heavy": 2,
-   "trail_power": 1
+   "quake_heavy": 1,
+   "quake_wide": 2,
+   "trail_power": 2,
+   "trail_wide": 1,
+   "vitality": 1
   }
  },
  "sejong/four_garrisons_1443": {
@@ -64,33 +69,34 @@ rows = {
   "stacks": {
    "jeong_dmg": 1,
    "jeong_long": 2,
-   "jeong_wide": 2,
+   "jeong_wide": 1,
+   "letters": 1,
+   "letters_splash": 1,
    "major_big_dipper": 1,
    "major_double": 1,
    "major_shower": 1,
    "major_stopped": 1,
    "meteor_dmg": 1,
-   "star_dmg": 1,
    "sundial_dmg": 3,
    "sundial_long": 2,
-   "swift": 2
+   "swift": 2,
+   "vitality": 2
   }
  },
  "sejong/gyeongbokgung_1433": {
   "level": 17,
   "seeds": 12,
   "stacks": {
-   "jeong_dmg": 1,
+   "jeong_dmg": 2,
    "jeong_long": 2,
-   "jeong_quick": 1,
-   "jeong_wide": 1,
-   "letters_splash": 2,
+   "jeong_quick": 3,
    "major_big_dipper": 1,
    "major_double": 1,
    "major_shower": 1,
    "major_stopped": 1,
-   "meteor_dmg": 1,
-   "sundial_dmg": 3,
+   "meteor_dmg": 3,
+   "star_fast": 1,
+   "star_more": 1,
    "sundial_long": 2,
    "swift": 1,
    "vitality": 1
@@ -100,78 +106,78 @@ rows = {
   "level": 16,
   "seeds": 12,
   "stacks": {
-   "jeong_dmg": 1,
-   "jeong_long": 2,
+   "jeong_dmg": 2,
    "jeong_wide": 1,
-   "letters_splash": 2,
+   "letters": 2,
+   "letters_splash": 1,
    "major_big_dipper": 1,
    "major_double": 1,
    "major_shower": 1,
    "major_stopped": 1,
    "meteor_dmg": 1,
-   "sundial_dmg": 3,
-   "sundial_long": 2,
-   "swift": 1,
-   "vitality": 1
+   "meteor_wide": 2,
+   "star_fast": 2,
+   "sundial_dmg": 1,
+   "swift": 2
   }
  },
  "shin_saimdang/chochungdo": {
   "level": 17,
   "seeds": 12,
   "stacks": {
-   "brush": 3,
    "canvas_dmg": 1,
    "canvas_hold": 2,
-   "critter_dmg": 2,
+   "critter_dmg": 1,
    "critter_long": 2,
-   "critter_more": 1,
-   "ink_long": 1,
+   "critter_more": 2,
+   "critter_quick": 1,
+   "ink_dmg": 1,
+   "ink_heavy": 1,
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,
    "major_screen": 1,
-   "plum_dmg": 1,
-   "plum_heal": 2
+   "plum_heal": 2,
+   "vitality": 1
   }
  },
  "shin_saimdang/chochungdo2_garden": {
   "level": 18,
   "seeds": 12,
   "stacks": {
-   "brush": 3,
    "canvas_dmg": 1,
    "canvas_hold": 2,
-   "critter_dmg": 2,
+   "critter_dmg": 1,
    "critter_long": 2,
-   "critter_more": 1,
-   "critter_quick": 1,
-   "ink_long": 1,
+   "critter_more": 2,
+   "ink_dmg": 1,
+   "ink_heavy": 2,
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,
    "major_screen": 1,
-   "plum_dmg": 1,
-   "plum_heal": 2
+   "plum_heal": 2,
+   "vitality": 1
   }
  },
  "shin_saimdang/mukpodo_garden": {
   "level": 18,
   "seeds": 12,
   "stacks": {
-   "brush": 3,
    "canvas_dmg": 1,
    "canvas_hold": 2,
-   "critter_dmg": 2,
+   "critter_dmg": 1,
    "critter_long": 2,
-   "critter_more": 1,
-   "critter_quick": 1,
-   "ink_long": 1,
+   "critter_more": 2,
+   "critter_quick": 2,
+   "ink_dmg": 1,
+   "ink_heavy": 1,
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,
    "major_screen": 1,
-   "plum_dmg": 1,
-   "plum_heal": 2
+   "plum_heal": 2,
+   "vitality": 1
   }
  },
  "yi_sun_sin/hansan_1592": {
@@ -179,55 +185,55 @@ rows = {
   "seeds": 12,
   "stacks": {
    "blade": 1,
+   "counter_power": 2,
    "counter_window": 2,
-   "dash_breath": 3,
-   "haeil_big": 2,
-   "haeil_fast": 1,
-   "haeryong_wide": 1,
+   "haeil_big": 1,
+   "haeil_fast": 2,
+   "haeryong_finish": 1,
+   "haeryong_wide": 2,
    "major_burst": 1,
+   "major_follow": 1,
    "major_lance": 1,
-   "major_radial": 1,
-   "major_whirl": 1,
-   "pado_long": 1,
-   "swift": 2,
-   "vitality": 2
+   "major_ring": 1,
+   "sign_storm": 1,
+   "vitality": 3
   }
  },
  "yi_sun_sin/myeongnyang_1597": {
   "level": 17,
   "seeds": 12,
   "stacks": {
-   "blade": 1,
-   "counter_power": 1,
+   "blade": 3,
+   "counter_power": 2,
    "counter_window": 1,
-   "dash_breath": 3,
+   "dash_breath": 1,
+   "haeil_big": 2,
    "haeil_fast": 3,
-   "haeryong_finish": 1,
-   "haeryong_wide": 1,
+   "major_burst": 1,
+   "major_follow": 1,
    "major_ring": 1,
-   "major_trail": 1,
    "major_triple": 1,
-   "major_whirl": 1,
-   "pado_long": 1,
-   "vitality": 3
+   "pado_more": 1,
+   "vitality": 2
   }
  },
  "yi_sun_sin/noryang_1598": {
   "level": 17,
   "seeds": 12,
   "stacks": {
-   "blade": 1,
-   "counter_power": 1,
+   "blade": 3,
+   "counter_power": 2,
    "counter_window": 1,
-   "dash_breath": 3,
+   "dash_breath": 1,
+   "haeil_big": 2,
    "haeil_fast": 3,
-   "haeryong_wide": 1,
+   "major_burst": 1,
+   "major_follow": 1,
    "major_ring": 1,
-   "major_trail": 1,
    "major_triple": 1,
-   "major_whirl": 1,
-   "pado_long": 1,
-   "vitality": 3
+   "pado_more": 1,
+   "reward_path": 1,
+   "vitality": 2
   }
  }
 }

@@ -7,11 +7,14 @@ func after_test() -> void:
 	HitRecordLog.force = false
 
 
-func test_summarize_average_level_and_nearest_seed_picks() -> void:
+func test_summarize_average_level_and_typical_seed_picks() -> void:
 	var row := BossRushTable.summarize([[6, {&"a": 1}], [8, {&"b": 2}], [9, {&"c": 1}]])
 	assert_int(row["level"]).is_equal(8)  # 23/3 = 7.67 → 8
-	assert_dict(row["stacks"]).is_equal({"b": 2})  # 평균에 가장 가까운 씨앗 (8)
+	assert_dict(row["stacks"]).is_equal({"c": 1})  # 패 거리: a 1.67·b 2.0·c 1.67 → 같으면 경지가 평균에 가까운 9
 	assert_int(row["seeds"]).is_equal(3)
+	# 경지가 다 같으면 가장 흔한 한 벌 (예전: 첫 씨앗). 막기·짝 패가 대부분 씨앗에 있으면 그것을 가진 씨앗.
+	var typical := BossRushTable.summarize([[15, {&"rare": 3}], [15, {&"vitality": 1, &"wide": 2}], [15, {&"vitality": 1, &"wide": 2}], [15, {&"vitality": 2, &"wide": 1}]])
+	assert_dict(typical["stacks"]).is_equal({"vitality": 1, "wide": 2})
 	assert_dict(BossRushTable.summarize([])).is_empty()
 
 
