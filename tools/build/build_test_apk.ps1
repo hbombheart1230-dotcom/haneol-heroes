@@ -28,5 +28,6 @@ try {
   & $signer verify --print-certs $out | Select-String "SHA-256"
   "size MB: " + [math]::Round((Get-Item $out).Length / 1MB, 1)
 } finally { Remove-Item Env:HH_KS_PASS -ErrorAction SilentlyContinue }
+Remove-Item -Force $raw -ErrorAction SilentlyContinue   # 서명 전 -debug.apk는 남기지 않음 (디스크, 메인 12-15). 오래된 APK는 릴리스 올린 뒤 최근 두 판만 남김
 Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue
 # AAB: 시험판은 굽지 않음 (사용자 12-07, 계정 풀린 뒤 한 번만)
