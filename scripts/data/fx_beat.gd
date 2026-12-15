@@ -32,6 +32,20 @@ enum Dir { KEEP, OUT, ALONG }
 @export var size_k: float = 0.2
 ## KEEP = 기술 방향, OUT = 가운데에서 바깥, ALONG = 길 진행 방향.
 @export var dir_mode: Dir = Dir.KEEP
+@export_group("몸 위 (안 C '몸 위 0.1초')")
+## 있으면 vfx 대신 이 그림을 적 몸 위 층(FxLayer)에 아주 짧게 그린다: 본 그림은 몸 밑이라 무리 속에서 묻힘 (12-15 Codex·Gemini).
+## 길이 = 맞출 반경 × 2 × over_len, 폭 = 길이 × over_width. 색은 먹·남색만 (금빛 = 무력화, 붉은빛 = 예고).
+@export var over_tex: Texture2D
+@export var over_time: float = 0.1
+@export var over_len: float = 1.0
+@export var over_width: float = 0.18
+@export var over_color: Color = Color(0.1, 0.16, 0.3, 0.85)
+## 먹 테두리: 같은 그림을 폭 × over_rim으로 먹색 먼저 (붉은 적 몸 위에서 대비, Codex 12-15 2차). 0 = 없음.
+@export var over_rim: float = 0.0
+
+
+func is_over() -> bool:
+	return over_tex != null
 
 
 func on_at(stage: int) -> bool:

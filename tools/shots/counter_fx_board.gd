@@ -4,10 +4,10 @@ extends SceneTree
 ## 쓴 순간부터 TIMES초마다 영웅 둘레를 잘라 찍는다. '전'은 12-14 값(한 장·빛 0.08·0.55초·겹 0.33/0.38·얹기 0.55)을
 ## 메모리에서만 되돌려 같은 장면으로 찍는다 (파일은 그대로).
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/counter_fx_board.gd -- <out 폴더> [적 수=8] [적 거리=170] [안=before+after]
-## 안 long = after + 본 그림 1.07초 (큰 그림 시간 줄임 big_time 0.75를 거쳐 실제 0.8초).
+## 안 AC = after + 짜인 연출 박자 (data fx_beats). 안 long = after + 본 그림 1.07초 (큰 그림 시간 줄임 big_time 0.75를 거쳐 실제 0.8초).
 ## 결과: <out>/<전|후>_<단계>_<n>.png (n = TIMES 차례), 줄: ULFX <전|후> <단계> draws_avg <n> draws_max <n> frames <n>
 
-const TIMES := [0.05, 0.12, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8]
+const TIMES := [0.05, 0.1, 0.2, 0.3, 0.45, 0.65, 0.9, 1.3]  # 12-15 AC: 0.1초 몸 위 획과 1.3초 바닥 자국까지
 const LEVELS := [1, 6]  ## 단계 1·3 (SkillGrowthData.stage_from)
 const CROP := 760  ## 쓴 자리 둘레 자르는 한 변 (px, 720 너비 기준). 순간이동으로 카메라가 따라가도 세계 자리 기준으로 자른다.
 const COST_S := 1.3
@@ -60,7 +60,8 @@ func _save_now() -> void:
 	var d := _def()
 	var v := d.vfx_impact
 	_now = {"growth_layers": v.growth_layers, "glow": v.glow, "decal_time": v.decal_time,
-		"delays": v.stack.delays.duplicate(), "acc": d.accents.map(func(x: StageAccent) -> float: return x.delay)}
+		"delays": v.stack.delays.duplicate(), "acc": d.accents.map(func(x: StageAccent) -> float: return x.delay),
+		"beats": d.fx_beats}
 
 
 func _apply(tag: String) -> void:
@@ -73,6 +74,7 @@ func _apply(tag: String) -> void:
 	v.stack.delays = PackedFloat32Array([0.33, 0.38]) if old else _now["delays"]
 	for i in d.accents.size():
 		d.accents[i].delay = 0.55 if old else float(_now["acc"][i])
+	d.fx_beats = _now["beats"] if tag == "AC" else null  # AC = 짜인 연출 (안 A + C 몸 위 0.1초), 나머지는 박자 없이
 
 
 func _case(tag: String, level: int, out: String, count: int, dist: float) -> void:
