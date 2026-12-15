@@ -74,7 +74,7 @@ func test_every_framed_art_meets_tier_three() -> void:
 			assert_float(BossFxFrame.end_time(d)).override_failure_message(tag).is_between(1.4, 2.0)
 
 
-## 4단계 급: 빛·겹 크기가 비율만큼 (상한 안), 판정 없는 그림 최소 크기도.
+## 4단계 급: 빛이 비율만큼 (상한 안), 판정 없는 그림 최소 크기도. 겹 크기는 본 반지름 비율이라 그대로 (등급 배율 한 번만, 판정 밖으로 안 번짐).
 func test_tier_four_is_bigger_and_capped() -> void:
 	var f := _frame()
 	var fx := _fxset("kurushima_fx")
@@ -85,7 +85,8 @@ func test_tier_four_is_bigger_and_capped() -> void:
 		var b := f.staged(v, 4, fx.frame_ramp, fx.ground_tint)
 		assert_float(b.glow).is_greater(a.glow)
 		assert_float(b.glow).is_less_equal(f.glow_cap)
-		assert_float(b.stack.sizes[0]).is_greater(a.stack.sizes[0])
+		assert_float(b.stack.sizes[0]).is_equal_approx(a.stack.sizes[0], 0.0001)
+		assert_float(b.stack.sizes[0]).is_less_equal(1.0)  # 잔향이 판정 맞춤 초승달 밖으로 안 감
 		assert_float(f.free_radius(b, 4)).is_greater(f.free_radius(a, 3))
 		assert_object(f.staged(v, 4, fx.frame_ramp, fx.ground_tint)).is_same(b)  # 한 번 만들어 둠
 

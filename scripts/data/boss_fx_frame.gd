@@ -26,15 +26,15 @@ const BASE_TIER := 3
 @export var ink_shadow_size: float = 1.1
 @export_group("시간 단계 (벌 그림에 제 겹이 없을 때 만든다)")
 ## 잔향: 같은 그림을 벌 띠(frame_ramp)로, 본 그림이 자리 잡은 뒤 작게 다시 — 먹으로 식어 사라짐.
-@export var echo_at: float = 0.5
-@export var echo_time: float = 0.9
+@export var echo_at: float = 0.4
+@export var echo_time: float = 1.0
 @export var echo_fade: float = 0.15
-@export var echo_k: float = 0.95
+@export var echo_k: float = 1.0
 @export var echo_twist: float = 0.6
 ## 바닥 먹 웅덩이 (몸 아래 층, 벌 ground_tint 색), 점점 옅게.
-@export var ground_at: float = 0.75
-@export var ground_time: float = 1.2
-@export var ground_k: float = 0.9
+@export var ground_at: float = 0.6
+@export var ground_time: float = 1.3
+@export var ground_k: float = 1.05
 @export_group("치는 순간")
 ## 단계마다 간판 기술(move_rank SIGNATURE) 치는 순간 흔들림 — 비면 영웅 cast_shake 그대로.
 @export var strike_shake: PackedFloat32Array = PackedFloat32Array()
@@ -92,27 +92,20 @@ func staged(v: SkillVfxData, t: int, ramp: VfxRamp, tint: Color) -> SkillVfxData
 		d.decal_time = maxf(v.decal_time, main_time)
 		d.decal_size = v.decal_size * float(r["size"])  # 판정 맞춤 그림은 판정이 정한다 (EnemyAttackFx.play의 fit)
 		d.decal_layers = 1  # 영웅 3단계 겹 +2는 시간 단계로 (같은 순간에 쌓지 않음)
-		var k := float(r["size"])
-		if v.stack == null:
-			d.stack = _stack(d, tint, k)
-		elif not is_equal_approx(k, 1.0):  # 벌이 만든 겹(와키): 4단계 급이면 겹 크기도 비율만큼
-			d.stack = v.stack.duplicate() as VfxStackData
-			var sz := PackedFloat32Array()
-			for i in v.stack.layers.size():
-				sz.append((v.stack.sizes[i] if i < v.stack.sizes.size() else 1.0) * k)
-			d.stack.sizes = sz
+		if v.stack == null:  # 겹 크기는 본 그림 반지름에 대한 비율 — 등급 배율은 본 반지름(free_radius)에 한 번만
+			d.stack = _stack(d, tint)
 	_made[key] = d
 	return d
 
 
 ## 잔향 → 바닥 먹 웅덩이 (본 그림의 사본에서).
-func _stack(main: SkillVfxData, tint: Color, k: float) -> VfxStackData:
+func _stack(main: SkillVfxData, tint: Color) -> VfxStackData:
 	var e := SkillVfxData.new()
 	e.count = 0
 	e.decal = main.decal
 	e.sheet = main.sheet
 	e.decal_size = main.decal_size
-	e.decal_grow = 1.08
+	e.decal_grow = 1.0  # 판정 맞춤(부채꼴 keep_size) 초승달 밖으로 번지지 않게 (검토 12-15)
 	e.decal_time = echo_time
 	e.decal_fade_in = echo_fade
 	e.decal_align = main.decal_align
@@ -134,7 +127,7 @@ func _stack(main: SkillVfxData, tint: Color, k: float) -> VfxStackData:
 	var s := VfxStackData.new()
 	s.layers = [e, g] as Array[SkillVfxData]
 	s.delays = PackedFloat32Array([echo_at, ground_at])
-	s.sizes = PackedFloat32Array([echo_k * k, ground_k * k])
+	s.sizes = PackedFloat32Array([minf(echo_k, 1.0), ground_k])
 	return s
 
 

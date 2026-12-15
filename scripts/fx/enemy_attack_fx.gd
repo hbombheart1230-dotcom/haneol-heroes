@@ -84,8 +84,8 @@ static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, tar
 		if kind == K.CONE:  # 부채꼴 베기: 초승달이 겨눈 쪽에 (판정 부채꼴에 맞춤 — 세기는 겹·빛만, 크기는 그대로: keep_size)
 			return {"strip": false, "pos": origin + aim * d.radius * FAN_CENTER_K, "dir": aim,
 				"fit": d.radius * FAN_SIZE_K * 0.5, "keep_size": true}
-		if kind == K.SHOOT:  # 쏘기: 총구 앞 자취 (부르는 쪽이 무기 끝을 origin으로 준다)
-			return {"strip": false, "pos": origin, "dir": aim, "fit": 0.0}
+		if kind == K.SHOOT:  # 쏘기: 총구 앞 자취 (부르는 쪽이 무기 끝을 origin으로 준다, 대장 틀 최소 크기 없음)
+			return {"strip": false, "pos": origin, "dir": aim, "fit": 0.0, "muzzle": true}
 		return {"strip": false, "pos": target if kind == K.SLAM else origin, "dir": aim, "fit": d.radius * scale}
 	# 맞닿음: 내려찍기는 예고 자리, 충격파는 몸, 직선은 끝, 부채꼴은 겨눈 끝, 쏘기는 없음 (탄이 맞는 곳은 탄의 몫)
 	if (kind == K.SLAM or kind == K.SHOCKWAVE) and d.radius <= 0.0:  # 판정 없는 내려찍기 (함께 터질 표시만): 터짐 없음
@@ -115,7 +115,7 @@ static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = 
 		return
 	var fit := float(p["fit"])
 	if fit <= 0.0 and v.fit_to_hit:
-		fit = maxf(v.decal_size * scale * v.art_fill * 0.5, min_r)  # min_r: 대장 틀의 판정 없는 그림 최소 (BossFxFrame.free_size)
+		fit = maxf(v.decal_size * scale * v.art_fill * 0.5, 0.0 if p.get("muzzle", false) else min_r)  # min_r: 대장 틀의 판정 없는 그림 최소 (BossFxFrame.free_size)
 	# 판정에 맞춘 초승달(keep_size)은 크기 그대로 — 크게 하면 판정 밖 영웅을 덮는다 (Codex 12-13 대마도 두목). 겹·빛은 올림.
 	var keep := bool(p.get("keep_size", false)) and fit > 0.0
 	dec.burst(boosted(v, k, keep), p["pos"], p["dir"], 0, fit * (1.0 if keep else k))  # fit 0이면 데이터 크기 (boosted가 × k)
