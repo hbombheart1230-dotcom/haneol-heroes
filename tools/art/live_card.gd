@@ -78,6 +78,7 @@ func _shoot(e: Enemy, png: String, id: String) -> void:
 	spr.centered = false
 	var m := (e.sprite.material as ShaderMaterial).duplicate() as ShaderMaterial
 	m.set_shader_parameter("texel_scale", float(_px) / float(l.frame))
+	m.set_shader_parameter("halo_alpha", 0.0)  # 판의 흐린 빛무리는 카드에서 큰 얼룩이 된다: 먹선·붓 테두리만 남긴다
 	spr.material = m
 	host.add_child(spr)
 	root.add_child(host)
