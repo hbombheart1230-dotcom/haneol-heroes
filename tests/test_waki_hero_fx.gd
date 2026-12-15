@@ -37,7 +37,7 @@ func test_waki_has_hero_set_on_top() -> void:
 	var fx := load(SET) as EnemyFxSet
 	assert_object(e.attack_fx).is_same(fx)
 	assert_bool(fx.art_under_bodies).is_false()
-	assert_float(fx.hit_boost).is_equal_approx(1.3, 0.001)
+	assert_float(fx.hit_boost).is_equal_approx(1.15, 0.001)
 
 
 ## 영웅 기술 그림 수준: 크게(400px 넘게), 오래(0.6초 넘게), 겹(맞는 순간 세기가 한 겹 더), 조각 — 영웅 둘레는 덜 빽빽하게 (Codex 12-13 규칙 5).
@@ -87,7 +87,7 @@ func test_flag_burst_hollow_centre() -> void:
 
 
 ## 단계 (사용자 12-15 B, 순신 단계 효과처럼): 본 그림 → 잔향·둘째 그림 → 바닥 자국이 시간 순서로 (0초에 같이 뜨지 않음),
-## 마지막 단계가 1.2~1.8초에 끝남. 묵직함 > 밝음: 빛 ≤0.25, 한 겹, 먹 그림자, 깊은 보라 (빨강·금 아님).
+## 마지막 단계(옅어지는 바닥 자국)가 1.4~2.0초에 끝남 — 1.5초까지 보임 (Codex 12-15). 묵직함 > 밝음: 빛 ≤0.25, 한 겹, 먹 그림자, 깊은 보라 (빨강·금 아님).
 func test_skills_are_staged_over_time() -> void:
 	var fx := load(SET) as EnemyFxSet
 	var staged := 0
@@ -115,6 +115,6 @@ func test_skills_are_staged_over_time() -> void:
 			end = maxf(end, d + maxf(g.decal_time if g.has_decal() else 0.0, g.ground_time))
 			assert_float(g.glow).is_less_equal(0.25)
 			if g.ground_time > 0.0:
-				assert_float(g.ground_color.a).is_less_equal(0.6)
-		assert_float(end).is_between(1.2, 1.8)
+				assert_float(g.ground_color.a).is_less_equal(0.75)
+		assert_float(end).is_between(1.4, 2.0)
 	assert_int(staged).is_greater_equal(4)
