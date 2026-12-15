@@ -18,6 +18,15 @@ extends Resource
 ## 금 밑 먹 (radial만): 알파가 0보다 크면 같은 그림을 이 색·ink_width배 굵기로 먼저 깔아 모래 바닥에서도 금이 읽힌다.
 @export var ink_under: Color = Color(0, 0, 0, 0)
 @export var ink_width: float = 1.7
+## 들쭉날쭉 금 (radial만, 사용자 12-15 '원으로 느리게 빽빽해서 멋없어' → A+B: 고리 대신 땅이 쩍 갈라진 굵은 금 몇 줄).
+## crack_max > 0이면 갈래 수를 이만큼으로 묶는다 (기술 모습 단계 +도 이 안에서). 0 = 예전 (crests + 단계).
+@export var crack_max: int = 0
+## 갈래 자리 흔들기 (0~0.5, 고른 칸 너비 대비): 0보다 크면 판마다 전체를 아무 각도로 돌리고 갈래마다 이만큼 어긋나게 둔다.
+@export var crack_jitter: float = 0.0
+## 갈래 길이 (닿는 끝 대비) 가장 짧은 몫: 갈래마다 이 몫 ~ 1 사이 (1 = 모두 끝까지). 가장 긴 하나는 늘 끝까지.
+@export var crack_len_min: float = 1.0
+## 갈래 굵기 흔들기: 갈래마다 1 ± 이 값. 갈래 반은 그림을 위아래로 뒤집는다 (같은 그림이라 그리기 묶음 그대로).
+@export var crack_width_spread: float = 0.0
 @export_group("그림 (붓 파도 마루)")
 ## 파도 마루 그림 (오른쪽 = 나아가는 쪽).
 @export var art: Texture2D
