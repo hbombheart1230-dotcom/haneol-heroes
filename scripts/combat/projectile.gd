@@ -136,7 +136,7 @@ func _on_area_entered(area: Area2D) -> void:
 		if en and en.data and en.data.blocks_basic_shots:
 			ignore_collisions = true
 			set_deferred("monitoring", false)
-			en._flash = 0.08
+			BossFlash.hit(en, 0.08)
 			if Feedback.instance:
 				Feedback.instance.play(&"mat_blunt", 0.05, 1.3)
 			queue_free()
