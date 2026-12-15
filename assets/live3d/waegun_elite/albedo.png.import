@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvo4fm6eaocql"
-path="res://.godot/imported/albedo.png-dd90f11d9484ae93d55f930ea0880a4b.ctex"
+path.bptc="res://.godot/imported/albedo.png-dd90f11d9484ae93d55f930ea0880a4b.bptc.ctex"
+path.astc="res://.godot/imported/albedo.png-dd90f11d9484ae93d55f930ea0880a4b.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/live3d/waegun_elite/albedo.png"
-dest_files=["res://.godot/imported/albedo.png-dd90f11d9484ae93d55f930ea0880a4b.ctex"]
+dest_files=["res://.godot/imported/albedo.png-dd90f11d9484ae93d55f930ea0880a4b.bptc.ctex", "res://.godot/imported/albedo.png-dd90f11d9484ae93d55f930ea0880a4b.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

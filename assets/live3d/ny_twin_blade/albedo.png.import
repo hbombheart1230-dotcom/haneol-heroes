@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7lub8fvqynuy"
-path="res://.godot/imported/albedo.png-5d47fc6856a7f98142067f913f8e6d35.ctex"
+path.bptc="res://.godot/imported/albedo.png-5d47fc6856a7f98142067f913f8e6d35.bptc.ctex"
+path.astc="res://.godot/imported/albedo.png-5d47fc6856a7f98142067f913f8e6d35.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/live3d/ny_twin_blade/albedo.png"
-dest_files=["res://.godot/imported/albedo.png-5d47fc6856a7f98142067f913f8e6d35.ctex"]
+dest_files=["res://.godot/imported/albedo.png-5d47fc6856a7f98142067f913f8e6d35.bptc.ctex", "res://.godot/imported/albedo.png-5d47fc6856a7f98142067f913f8e6d35.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

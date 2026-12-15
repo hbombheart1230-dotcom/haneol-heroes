@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://n1r43v7vldvd"
-path="res://.godot/imported/albedo.png-54f996589da22680ed93dce6e779564a.ctex"
+path.bptc="res://.godot/imported/albedo.png-54f996589da22680ed93dce6e779564a.bptc.ctex"
+path.astc="res://.godot/imported/albedo.png-54f996589da22680ed93dce6e779564a.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/live3d/cc_grasshopper/albedo.png"
-dest_files=["res://.godot/imported/albedo.png-54f996589da22680ed93dce6e779564a.ctex"]
+dest_files=["res://.godot/imported/albedo.png-54f996589da22680ed93dce6e779564a.bptc.ctex", "res://.godot/imported/albedo.png-54f996589da22680ed93dce6e779564a.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
