@@ -32,8 +32,10 @@ func test_conqueror_189_crown_and_stamp() -> void:
 	var v := c.vfx_impact
 	assert_str(v.decal.resource_path).is_equal("res://assets/vfx/royal_shock.png")
 	assert_float(v.decal_spin).is_equal(1.0)
-	assert_int(v.decal_layers).is_equal(2)
-	assert_int(v.piece_count).is_equal(10)
+	assert_int(v.decal_layers).is_equal(1)  # 안 D 12-15 '아직 심하다': 겹 2→1, 조각 10→6, 0·1단계는 얇은 먹 고리 (본 그림 2단계부터)
+	assert_int(v.piece_count).is_equal(6)
+	assert_int(v.decal_from_stage).is_equal(2)
+	assert_int(v.bolt_from_stage).is_equal(3)
 	assert_str(v.ramp.resource_path).is_equal(CROWN_RAMP)
 	assert_float(c.radius).is_equal(250.0)  # 판정 그대로
 	assert_int(c.damage).is_equal(70)

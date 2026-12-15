@@ -35,4 +35,4 @@ func test_yi_counter_devices_keep_the_old_reach() -> void:
 	var c := h.kit.counter as CounterSlashSkill
 	assert_float(c.impact_ahead).is_equal_approx(0.62, 0.001)
 	assert_float(c.impact_fit).is_equal_approx(0.4, 0.001)
-	assert_float(c.vfx_ahead).is_equal_approx(0.78, 0.001)
+	assert_float(c.vfx_ahead).is_equal_approx(0.68, 0.001)  # 그림만 적 자리 쪽으로 (안 D 12-15, Gemini "3단계 소용돌이가 적과 어긋남"); 장치는 impact_ahead 그대로
