@@ -32,8 +32,10 @@ func test_each_hero_has_its_own_shape() -> void:
 
 func test_colours_match_the_hero() -> void:
 	var yi := _trail("yi_sun_sin").stroke_color
-	# 푸른 물빛
-	assert_bool(yi.b > yi.r and yi.b > 0.8).is_true()
+	# 짙은 쪽빛 물빛 (12-15 쨍함 낮춤): 파랑이 빨강보다, 색상 180~205° (광개토 번개 215~220°와 떨어짐), 쨍하지 않게
+	assert_bool(yi.b > yi.r + 0.15 and yi.b >= yi.g).is_true()
+	assert_float(yi.h * 360.0).is_between(180.0, 205.0)
+	assert_float(yi.s).is_less(0.5)
 	for id in ["gwanggaeto", "sejong"]:
 		var c := _trail(id).stroke_color
 		# 금빛

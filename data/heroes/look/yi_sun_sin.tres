@@ -7,13 +7,13 @@
 [resource]
 script = ExtResource("1_look")
 ramp = ExtResource("2_ramp")
-tail_color = Color(0.03, 0.1, 0.18, 1)
-bleed_color = Color(0.04, 0.1, 0.16, 1)
+tail_color = Color(0.108, 0.147, 0.162, 1)
+bleed_color = Color(0.101, 0.133, 0.144, 1)
 sfx_layer = &"gugak_jing"
 sfx_pitch = 1.15
 sig_count = 16
 sig_star = false
-sig_color = Color(0.0921, 0.944, 0.993, 1)
+sig_color = Color(0.456, 0.689, 0.715, 1)
 sig_size = 0.16
 rim_size = 1.24
 rim_alpha = 0.95

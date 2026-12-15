@@ -16,6 +16,6 @@ decal_align = true
 decal_angle_deg = 0.0
 flicker = 0.3
 glow = 0.8
-glow_color = Color(0.85, 0.97, 1, 1)
+glow_color = Color(0.655, 0.749, 0.78, 1)
 art_fill = 0.9
 gold_ring = false

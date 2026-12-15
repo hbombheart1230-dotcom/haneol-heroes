@@ -13,8 +13,8 @@ speed = Vector2(160, 320)
 gravity = 200.0
 life = Vector2(0.25, 0.4)
 size = Vector2(14, 26)
-color = Color(0.109, 0.871, 0.917, 1)
-color_end = Color(0.2, 0.5, 0.9, 0)
+color = Color(0.428, 0.636, 0.66, 1)
+color_end = Color(0.446, 0.591, 0.648, 0)
 
 [sub_resource type="Resource" id="Trail"]
 script = ExtResource("2_vfx")
@@ -26,8 +26,8 @@ speed = Vector2(60, 140)
 gravity = 160.0
 life = Vector2(0.25, 0.4)
 size = Vector2(10, 18)
-color = Color(0.0308, 0.932, 0.982, 1)
-color_end = Color(0.3, 0.6, 0.95, 0)
+color = Color(0.433, 0.679, 0.707, 1)
+color_end = Color(0.497, 0.633, 0.684, 0)
 
 [sub_resource type="Resource" id="End"]
 script = ExtResource("2_vfx")
@@ -36,8 +36,8 @@ count = 4
 speed = Vector2(80, 200)
 life = Vector2(0.3, 0.5)
 size = Vector2(18, 30)
-color = Color(0.104, 0.895, 0.942, 0.9)
-color_end = Color(0.2, 0.5, 0.9, 0)
+color = Color(0.437, 0.654, 0.678, 0.9)
+color_end = Color(0.446, 0.591, 0.648, 0)
 
 [resource]
 script = ExtResource("1_style")
@@ -45,9 +45,9 @@ start_vfx = SubResource("Start")
 trail_vfx = SubResource("Trail")
 end_vfx = SubResource("End")
 trail_interval = 0.03
-body_tint = Color(0.0308, 0.932, 0.982, 1)
+body_tint = Color(0.433, 0.679, 0.707, 1)
 body_alpha = 0.85
-trail_color = Color(0.25, 0.6, 0.95, 1)
+trail_color = Color(0.482, 0.632, 0.684, 1)
 end_radius = 100.0
 end_push = 180.0
 end_cooldown = 0.8
