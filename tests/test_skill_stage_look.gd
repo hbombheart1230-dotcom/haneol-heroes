@@ -44,6 +44,10 @@ func test_every_hero_uses_the_user_pick_and_is_wired_to_its_skill_art() -> void:
 		assert_str(v.stage_look.resource_path).is_equal(look.resource_path)
 
 
+## 그림 판 대신 글자 조각만 흩는 얹기 (세종 정음진 12-15 '가+나': 앙부일구 판이 해시계와 헷갈려 뺌).
+const GLYPH_ONLY := ["res://data/vfx/stage_look/sj_glyph_spark.tres"]
+
+
 func test_both_options_have_stage_3_and_4_art_from_existing_pictures() -> void:
 	for hero in HEROES:
 		var look := _look(hero)
@@ -52,10 +56,15 @@ func test_both_options_have_stage_3_and_4_art_from_existing_pictures() -> void:
 			for acc: StageAccent in opt:
 				stages[acc.from_stage] = true
 				assert_object(acc.vfx).override_failure_message(hero).is_not_null()
-				assert_bool(acc.vfx.has_decal()).override_failure_message("%s accent has no picture" % hero).is_true()
 				assert_object(acc.vfx.stage_look).override_failure_message("%s accent must not stack looks" % hero).is_null()
-				assert_int(acc.vfx.count).override_failure_message("%s accent adds no particles" % hero).is_equal(0)
 				assert_bool(acc.points.size() > 0).is_true()
+				if GLYPH_ONLY.has(acc.vfx.resource_path):  # 판 없이 글자 조각만 (작은 수)
+					assert_bool(acc.vfx.has_decal()).override_failure_message("%s glyph accent has a plate" % hero).is_false()
+					assert_int(acc.vfx.shape).is_equal(SkillVfxData.Shape.GLYPH)
+					assert_int(acc.vfx.count).is_between(1, 10)
+					continue
+				assert_bool(acc.vfx.has_decal()).override_failure_message("%s accent has no picture" % hero).is_true()
+				assert_int(acc.vfx.count).override_failure_message("%s accent adds no particles" % hero).is_equal(0)
 				assert_str(acc.vfx.decal.resource_path).starts_with("res://assets/vfx/")
 				var g := acc.vfx.glow_color
 				assert_bool(g.r - maxf(g.g, g.b) < 0.2).override_failure_message("%s glow must not be red" % hero).is_true()

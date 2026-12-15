@@ -26,6 +26,9 @@ var glyph_radius: float = 30.0
 var art: Texture2D
 var art_scale: float = 2.4
 var art_alpha: float = 0.55
+## 글자 색과 그림 없을 때 붓 고리 색 (기본 금빛; 세종 정음진은 청록·흰빛, 메인 12-15 '가+나': 금은 무력화·해시계 몫).
+var glyph_color: Color = UiStyle.GOLD
+var ring_color: Color = Color(UiStyle.GOLD, 0.25)
 ## 붓으로 써지듯 등장: 글자마다 이 간격(초)으로 차례로, 한 글자가 써지는 시간(초). 고리 그림은 draw_in초에 펼쳐진다.
 var glyph_stagger: float = 0.07
 var glyph_write: float = 0.16
@@ -131,7 +134,7 @@ func _draw() -> void:
 		draw_texture_rect(art, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(1, 1, 1, art_alpha * fade * grow))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
-		InkPaint.ring(self, Vector2.ZERO, radius, Color(UiStyle.GOLD, 0.25 * fade))  # 그림 없을 때도 붓 고리
+		InkPaint.ring(self, Vector2.ZERO, radius, Color(ring_color, ring_color.a * fade))  # 그림 없을 때는 얇은 붓 고리만 (원판 없음)
 	var n := maxi(glyphs.length(), 1)
 	var blot := Feedback.feel_data().splat_art
 	for i in n:
@@ -146,5 +149,5 @@ func _draw() -> void:
 		# 써지며 줄어드는 크기는 늘려 그린다 (글꼴은 GLYPH_PX 하나: 프레임마다 새 크기 글자 그림을 만들지 않게, FxWarmup)
 		draw_set_transform(p, 0.0, Vector2.ONE * lerpf(1.7, 1.0, 1.0 - pow(1.0 - w, 3.0)) * glyph_scale)
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-GLYPH_PX * 0.48, GLYPH_PX * 0.35), glyphs[i], GLYPH_PX,
-			Color(UiStyle.GOLD, fade * minf(w * 1.6, 1.0)), GLYPH_PX * 0.96, Color(0, 0, 0, 0.7 * fade * w), 5)
+			Color(glyph_color, glyph_color.a * fade * minf(w * 1.6, 1.0)), GLYPH_PX * 0.96, Color(0, 0, 0, 0.7 * fade * w), 5)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

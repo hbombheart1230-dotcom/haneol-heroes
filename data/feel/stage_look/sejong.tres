@@ -2,25 +2,26 @@
 
 [ext_resource type="Script" path="res://scripts/data/skill_stage_look.gd" id="1_look"]
 [ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="2_acc"]
-[ext_resource type="Resource" path="res://data/vfx/stage_look/sj_sundial.tres" id="v_sj_sundial"]
-[ext_resource type="Resource" path="res://data/vfx/stage_look/sj_star_fall.tres" id="v_sj_star_fall"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sj_glyph_spark.tres" id="v_sj_glyph_spark"]
 [ext_resource type="Resource" path="res://data/vfx/stage_look/sj_constellation.tres" id="v_sj_constellation"]
 [ext_resource type="Resource" path="res://data/vfx/stage_look/sj_glyph_ring.tres" id="v_sj_glyph_ring"]
 
+; 정음진 3·4단계 (메인 12-15 '가+나'): 앙부일구 판(sj_s3)·해시계 별 판(sj_s4) 대신 청록·흰 자모가 흩어진다 — 둥근 판은 해시계만.
 [sub_resource type="Resource" id="a1"]
 script = ExtResource("2_acc")
 from_stage = 3
-vfx = ExtResource("v_sj_sundial")
-points = PackedVector2Array(0, 0.05)
-size_k = 1.25
+vfx = ExtResource("v_sj_glyph_spark")
+points = PackedVector2Array(0, 0)
+size_k = 1.0
 
 [sub_resource type="Resource" id="a2"]
 script = ExtResource("2_acc")
 from_stage = 4
-vfx = ExtResource("v_sj_star_fall")
-points = PackedVector2Array(0, 0)
-size_k = 1.6
+vfx = ExtResource("v_sj_glyph_spark")
+points = PackedVector2Array(0.8, 0, -0.8, 0, 0, 0.8, 0, -0.8)
+size_k = 0.6
 delay = 0.15
+step = 0.06
 
 [sub_resource type="Resource" id="b1"]
 script = ExtResource("2_acc")

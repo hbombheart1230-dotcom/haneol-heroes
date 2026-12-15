@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+
+[resource]
+script = ExtResource("1_vfx")
+shape = 5
+glyphs = "ㄱㄴㄷㅁㅅㅇㅈㅎ"
+count = 8
+speed = Vector2(90, 200)
+damping = 2.5
+spawn_radius = 30.0
+life = Vector2(0.5, 0.8)
+size = Vector2(34, 48)
+size_end = 0.5
+color = Color(0.8, 1, 0.95, 1)
+color_end = Color(0.36, 0.86, 0.8, 0)
+gold_ring = false
