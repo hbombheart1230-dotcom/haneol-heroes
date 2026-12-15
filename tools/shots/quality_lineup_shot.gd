@@ -1,8 +1,8 @@
 extends SceneTree
 ## 적 품질 비교판 (12-15 '2·3장 적 품질 들쑥날쑥' 분석): 한 전장 바닥에 영웅 + 적을 세 줄로 세워 찍고 (세로 330x587 등),
 ## 적마다 따로 그려 화면 키(영웅=100)·늘림·몸 밝기/채도·세부 밀도·셰이더 값을 잰다. 분석용, 게임 코드는 바꾸지 않는다.
-## godot --path . --resolution 330x587 -s res://tools/shots/quality_lineup_shot.gd -- <출력 폴더> <이름> <전장> <영웅> <줄1 id+id..> <줄2> <줄3>
-## 줄3의 맨 앞에 영웅이 선다. 나오는 것: <이름>.png, [q] 줄 (godot.log), <이름>_<id>.png (따로 그린 것).
+## godot --path . --resolution 330x587 -s res://tools/shots/quality_lineup_shot.gd -- <출력 폴더> <이름> <전장> <영웅> <대장> <중장 id+id..> <정예> <졸병>
+## 졸병 줄의 맨 앞에 영웅이 선다. 나오는 것: <이름>.png, [q] 줄 (godot.log), <이름>_<id>.png (따로 그린 것).
 
 const KEYS := ["line_px", "inner_line", "wash_amount", "grain", "tone", "sat_boost", "mid_lift", "line_alpha",
 	"rim_width", "rim_halo", "body_lift", "body_contrast", "tint_mix", "ink_px", "ink_alpha", "halo"]
@@ -41,15 +41,17 @@ func _run() -> void:
 		cam.set_process(false)
 	var zoom := cam.zoom.x if cam else 1.0
 	var half := Vector2(360.0, 640.0) / zoom
-	var row_y := [-0.42, 0.02, 0.52]
+	var row_y := [0.40, 0.61, 0.80, 0.97]  # 발 높이 (화면 위에서 아래로 몫)
 	var enemies: Array[Enemy] = []
-	for line in 3:
+	for c in main.find_children("*", "CanvasLayer", true, false):
+		(c as CanvasLayer).visible = false
+	for line in 4:
 		var ids: Array = Array(a[4 + line].split("+", false)) if a.size() > 4 + line else []
-		if line == 2:
+		if line == 3:
 			ids.push_front("@hero")
 		for i in ids.size():
 			var x := (float(i) + 0.5) / float(ids.size()) * 2.0 - 1.0
-			var pos := center + Vector2(x * half.x * 0.86, row_y[line] * half.y + half.y * 0.22)
+			var pos := center + Vector2(x * half.x * 0.84, (row_y[line] * 2.0 - 1.0) * half.y)
 			if ids[i] == "@hero":
 				player.global_position = pos
 				continue
@@ -60,6 +62,10 @@ func _run() -> void:
 			var e := spawner.spawn_at(load(path) as EnemyData, pos)
 			if e:
 				enemies.append(e)
+	await _wait(0.25)
+	for e in enemies:
+		if is_instance_valid(e):
+			e.process_mode = Node.PROCESS_MODE_DISABLED
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	if cam:
 		cam.global_position = center
