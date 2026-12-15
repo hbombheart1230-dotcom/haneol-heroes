@@ -29,6 +29,8 @@ extends SkillDef
 ## 끌려온 적 몸 끝이 영웅 가운데에서 이만큼(px) 앞에서 선다 (몸 겹침 없이, 다음 2타 칼 거리 안).
 @export var pull_stop_px: float = 40.0
 @export var pull_time: float = 0.18
+## 맞는 원 바깥 이만큼(px) 안의 적도 피해 없이 끌어모은다 (패 '끌어모음', 원일 때만). 바깥 적은 pull_px + gather_px까지 끌린다.
+@export var gather_px: float = 0.0
 ## 켜면 우두머리급(대장·중간 우두머리, CritterSwat.is_boss_tier)은 안 끌린다 (3타 끌기 skip_bosses와 같은 규칙).
 @export var pull_skip_bosses: bool = true
 @export_group("박자 (BeatHits, 쿵-쾅)")
@@ -84,6 +86,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		for b in range(1, beats):
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
+	_gather(ctx, center, targets)
 	if fan:
 		FanWaveFx.spawn(ctx, fan, center, dir, reach() + ring_edge_px, vfx_level)
 		ctx.impact(center + dir * reach() * 0.5, dir, reach() * 0.75, reach() * 0.5)  # 쿵 소리·떨림은 부채 가운데, 무대 장치는 부채 귀퉁이까지 (0.74×)
@@ -102,6 +105,17 @@ func _move(en: Enemy, center: Vector2) -> void:
 			ComboSteps.pull_in(en, center, pull_px, pull_stop_px, pull_time)
 	else:
 		ComboSteps.push_out(en, center, launch_px, knockback)
+
+
+## 끌어모음: 맞는 원 바깥 gather_px 안의 산 적 (맞은 적 빼고)을 피해 없이 당긴다.
+func _gather(ctx: SkillContext, center: Vector2, hit: Array[Enemy]) -> void:
+	if pull_px <= 0.0 or gather_px <= 0.0 or fan:
+		return
+	for en in ctx.enemies_in_radius(center, radius + gather_px):
+		if en in hit or en.health == null or en.health.is_dead() or (en.data and not en.data.auto_target):
+			continue
+		if not (pull_skip_bosses and CritterSwat.is_boss_tier(en)):
+			ComboSteps.pull_in(en, center, pull_px + gather_px, pull_stop_px, pull_time)
 
 
 ## 앞 금 가르기 쪽 (해룡참 부채와 같은 규칙, SkillAim.cone_dir). 원이면 0.

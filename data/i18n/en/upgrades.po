@@ -29,12 +29,12 @@ msgid "기절 +0.3초"
 msgstr "Stun +0.3s"
 
 #: data/upgrades/gwanggaeto.tres:title
-msgid "뇌진격 · 끌어당김"
-msgstr "Thunderquake · Drag In"
+msgid "뇌진격 · 끌어모음"
+msgstr "Thunderquake · Gather In"
 
 #: data/upgrades/gwanggaeto.tres:description
-msgid "맞은 적을 더 멀리서 끌어당긴다"
-msgstr "Pulls in enemies from farther away"
+msgid "더 넓은 곳의 적까지 끌어모은다"
+msgstr "Gathers enemies from a wider area"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "맞은 적이 더 멀리 날아간다"
