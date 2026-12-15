@@ -51,9 +51,18 @@ func test_boss_flash_counts_real_time() -> void:
 	assert_float(BossFlash.left(e, e._flash)).is_equal_approx(0.06, 0.001)
 	assert_float(BossFlash.total(e, 0.15)).is_equal_approx(0.06, 0.0001)
 	_now += 30
-	assert_float(BossFlash.left(e, 99.0)).is_equal_approx(0.03, 0.001)  # 게임 시간(_flash)이 멈춰 있어도 줄어든다
+	assert_float(BossFlash.left(e, 99.0)).is_equal_approx(0.03, 0.001)  # 게임 시간(_flash)이 남아 있어도 실제 시각으로 줄어든다
 	_now += 40
 	assert_float(BossFlash.left(e, 99.0)).is_equal(0.0)
+
+
+func test_clearing_game_flash_ends_boss_flash() -> void:
+	# 광폭 멈춤(FrenzyFreeze)·칼바람이 e._flash = 0으로 번쩍을 지우면 대장급도 그 자리에서 끝난다
+	var e := _enemy(true)
+	BossFlash.hit(e, 0.15)
+	assert_float(BossFlash.left(e, e._flash)).is_greater(0.0)
+	e._flash = 0.0
+	assert_float(BossFlash.left(e, e._flash)).is_equal(0.0)
 
 
 func test_boss_relock_after_flash() -> void:

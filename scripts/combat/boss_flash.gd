@@ -29,8 +29,9 @@ static func hit(e: Node, secs: float) -> void:
 
 
 ## 남은 번쩍 (초). 대장급은 실제 시각으로, 그 밖은 game_left (e._flash) 그대로.
+## e._flash를 0으로 지우면 대장급도 바로 끝난다 (광폭 멈춤 FrenzyFreeze·칼바람 BladeStormFx가 번쩍을 지우는 길 그대로).
 static func left(e: Node, game_left: float) -> float:
-	if not e.has_meta(END_MS):
+	if not e.has_meta(END_MS) or game_left <= 0.0:
 		return game_left
 	return maxf(float(int(e.get_meta(END_MS)) - GameTime.now_ms()) / 1000.0, 0.0)
 
