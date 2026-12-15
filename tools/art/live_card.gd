@@ -1,14 +1,16 @@
 extends SceneTree
 ## 소개 카드 원화 다시 찍기 (12-15 메인 "카드를 지금 3D 모습에서 새로"): 실제 전장에 적을 세워 게임과 같은 실시간 3D 리그·
 ## 같은 그림 재료(먹선·붓 테두리·우두머리 먹·무대 색, EnemySprite3D.material_for)로 서기 자세를 크게 한 장 찍는다.
-## 리그 화면만 크게 (카메라 폭 그대로) 하고 texel_scale을 같은 몫으로 올려 선·테두리 굵기는 게임과 같은 비율.
+## 리그 화면만 크게 (카메라 폭 그대로) 하고 texel_scale을 올려 선·테두리 굵기를 맞춘다 (--rim 몫, 기본 게임의 0.4).
 ## 자르기·아래 먹 번짐은 tools/art/live_card_cut.py (portrait_cutout.cutout)가 한다.
-##   godot --path . -s res://tools/art/live_card.gd -- <출력 폴더> <전장> <영웅> <id+id+...> [--px=2048] [--yaw=0.45]
+##   godot --path . -s res://tools/art/live_card.gd -- <출력 폴더> <전장> <영웅> <id+id+...> [--px=2048] [--yaw=0.45] [--rim=0.4]
 ## 나오는 것: <출력 폴더>/<id>.png (투명 바탕 온몸), [card] 줄.
 
 var _px := 2048
 ## 정면에서 돌린 몫 (화면 방향 x, 3/4 얼굴). 옛 카드(portrait_render YAW 0.45 라디안)와 비슷하게.
 var _yaw := 0.45
+## --rim=<몫>: 선·테두리 굵기를 게임 비율의 이만큼 (카드는 인물이 화면 가득이라 게임 굵기면 테두리가 큰 띠가 된다).
+var _rim := 0.4
 
 
 func _initialize() -> void:
@@ -23,6 +25,8 @@ func _run() -> void:
 			_px = int(s.substr(5))
 		elif s.begins_with("--yaw="):
 			_yaw = float(s.substr(6))
+		elif s.begins_with("--rim="):
+			_rim = float(s.substr(6))
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/live_card_%s.cfg" % a[1]
 	DirAccess.remove_absolute(GameSettings.settings_path)
@@ -77,7 +81,7 @@ func _shoot(e: Enemy, png: String, id: String) -> void:
 	spr.texture = rig.texture()
 	spr.centered = false
 	var m := (e.sprite.material as ShaderMaterial).duplicate() as ShaderMaterial
-	m.set_shader_parameter("texel_scale", float(_px) / float(l.frame))
+	m.set_shader_parameter("texel_scale", float(_px) / float(l.frame) * _rim)
 	m.set_shader_parameter("halo_alpha", 0.0)  # 판의 흐린 빛무리는 카드에서 큰 얼룩이 된다: 먹선·붓 테두리만 남긴다
 	spr.material = m
 	host.add_child(spr)
