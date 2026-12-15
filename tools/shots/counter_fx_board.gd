@@ -8,7 +8,7 @@ extends SceneTree
 
 const TIMES := [0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 1.0, 1.2]
 const LEVELS := [1, 3, 6]  ## 단계 1·2·3 (SkillGrowthData.stage_from)
-const CROP := 600  ## 영웅 둘레 자르는 한 변 (px, 720 너비 기준)
+const CROP := 760  ## 쓴 자리 둘레 자르는 한 변 (px, 720 너비 기준). 순간이동으로 카메라가 따라가도 세계 자리 기준으로 자른다.
 const COST_S := 1.3
 
 var main: Node
@@ -88,7 +88,7 @@ func _case(tag: String, level: int, out: String) -> void:
 	caster.aim.active = true
 	caster.aim.dir = Vector2.UP
 	caster.reset_cooldown(SkillCaster.Slot.COUNTER)
-	var at := player.get_global_transform_with_canvas().origin
+	var world_at := player.global_position + Vector2.UP * 100.0  # 소용돌이가 앞(위)에 터진다
 	caster.cast(SkillCaster.Slot.COUNTER, 1.0)
 	var shot := 0
 	var draws := 0.0
@@ -105,6 +105,7 @@ func _case(tag: String, level: int, out: String) -> void:
 		if shot < TIMES.size() and f >= int(round(float(TIMES[shot]) * 60.0)):
 			var img := root.get_texture().get_image()
 			var k := img.get_width() / root.get_visible_rect().size.x
+			var at := root.get_canvas_transform() * world_at
 			var r := Rect2i(Vector2i((at - Vector2.ONE * CROP * 0.5) * k), Vector2i.ONE * int(CROP * k))
 			r = r.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 			img.get_region(r).save_png("%s/%s_%d_%d.png" % [out, tag, LEVELS.find(level) + 1, shot])
