@@ -29,6 +29,9 @@ var _cam_left := false
 var shout_only := false
 ## 외침만 보이는 초.
 const SHOUT_TIME := 1.3
+## 셈 밖 휘청 글 (12-15 연구): 금빛 '기세를 꺾었다!' 자리에 한지빛 작은 글만 (가장자리 먹·당김 없음). 비면 보통 연출.
+var stagger_word := ""
+var stagger_px := 44
 
 
 static func show_for(b: Enemy, seconds: float, text: String) -> void:
@@ -59,6 +62,17 @@ static func dodge_success(b: Enemy) -> void:
 		return
 	_make(b, 0.0, "")
 	succeed(b)
+
+
+## 셈 밖에서 깼다 (휘청, 그로기 아님): 금빛 자리에 한지빛 작은 글 secs초 — 금빛은 그로기 성공 전용으로 남긴다 (12-15 연구).
+static func stagger(b: Enemy, text: String, secs: float, px: int) -> void:
+	if GameTime.clock.is_valid() or b == null or not b.is_inside_tree() or text == "":
+		return
+	var v := _make(b, 0.0, "")
+	v.stagger_word = text
+	v.stagger_px = px
+	v._done = secs
+	v._cam_left = true  # 당김 없음
 
 
 ## 연출 층을 만들어 우두머리에 건다 (남은 옛 연출은 먼저 걷는다).
@@ -203,6 +217,11 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var vp := get_viewport_rect().size
+	if stagger_word != "":
+		var sa := clampf(_done / 0.3, 0.0, 1.0)
+		InkPaint.wash_rect(self, Rect2(vp.x * 0.2, vp.y * 0.62 - stagger_px * 1.2, vp.x * 0.6, stagger_px * 1.7), Color(0.02, 0.02, 0.04, 0.55 * sa))
+		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * 0.62), Loc.t(stagger_word), stagger_px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, 0.9 * sa), 8)
+		return
 	var k := clampf(_t / 0.25, 0.0, 1.0)
 	var ink := Color(EDGE_INK, EDGE_INK.a * k)
 	var ew := vp.x * 0.16

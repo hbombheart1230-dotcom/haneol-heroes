@@ -259,6 +259,11 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 	if rig == null:
 		return
 	var l: Live3DHeroData = rig.data
+	var slump := BreakSlump.time(e, l.clip(BreakSlump.KEY))  # 무력화: 주저앉음·버팀·일어남 (12-15 연구 안 A)
+	if slump >= 0.0:
+		rig.set_facing(face, e.get_physics_process_delta_time())
+		rig.play_body(BreakSlump.KEY, false, slump, 0.0)
+		return
 	var key := live_key(e, anim, l)
 	var clip := l.clip(key)
 	rig.set_facing(face, e.get_physics_process_delta_time())
