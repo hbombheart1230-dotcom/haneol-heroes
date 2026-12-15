@@ -181,7 +181,8 @@ class MapLayer extends Node2D:
 	var rect: Rect2
 
 	func grade(value: float, sat: float, look: StageLook = null) -> void:
-		if look == null and is_equal_approx(value, 1.0) and is_equal_approx(sat, 1.0):
+		var plain := not look.grades_floor() if look else is_equal_approx(value, 1.0) and is_equal_approx(sat, 1.0)
+		if plain:  # 그대로 그리는 바닥은 재질 없이 (값이 모두 1인 재질도 바닥을 어둡게 그린다 — 요동 12-15, README 백로그)
 			material = null
 			return
 		var m := ShaderMaterial.new()
