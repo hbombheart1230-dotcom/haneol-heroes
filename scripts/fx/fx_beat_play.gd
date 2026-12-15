@@ -106,7 +106,7 @@ static func _over_later(b: FxBeat, it: Dictionary, fb: Feedback) -> void:
 static func hits_of(enemies: Array, t: float = 0.0, delays: PackedFloat32Array = PackedFloat32Array()) -> Array:
 	var out := []
 	for i in enemies.size():
-		var en := enemies[i] as Node2D
-		if is_instance_valid(en):
+		var en := MetaRef.valid(enemies[i]) as Node2D  # 이미 풀린 적은 캐스트 전에 걸러 낸다 (test_freed_cast)
+		if en:
 			out.append({"pos": en.global_position, "t": delays[i] if i < delays.size() else t})
 	return out
