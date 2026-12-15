@@ -3,7 +3,10 @@ extends Node
 ##   1) 동작 묶음 (Live3DLibrary.step): 동작 하나씩 프레임마다 — 한꺼번에면 PC 50~68ms
 ##   2) 자기 3D 세계·화면(SubViewport) 첫 그리기, 동작 트리 첫 갱신: 보이지 않는 리그를 FRAMES프레임 그린다
 ##   3) 그 리그를 지우지 않고 숨겨(park: 그리기·동작 트리·처리 끔) 설정마다 하나 둔다 → 등장 때 take로 그대로 씀.
-##      S20: 1)·2)만으로는 첫 등장 72ms가 남음 (리그 만들기 자체, 12-08). 같은 설정이 둘째로 나오면 예전처럼 새로 만든다.
+##      S20: 1)·2)만으로는 첫 등장 72ms가 남음 (리그 만들기 자체, 12-08).
+##   4) 설정마다 jobs의 셋째 값(없으면 1)만큼 만든다 (일반 정예 2: 같은 정예가 둘 함께 나와도).
+##   5) 쓰러진 적의 리그는 지우지 않고 다시 숨겨 둔다 (give_back, 설정마다 KEEP까지): 같은 정예가 물결 내내 거듭 나와도
+##      판 중간에 새로 만들지 않는다 (S20 12-15: 노량·명량 3D 정예 등장 프레임 170~315ms, 4군 0).
 ## 모델 뒤 읽기(ZonePreload)가 끝난 뒤에만 시작한다 (기다리느라 프레임을 막지 않는다). 주 스레드만 쓴다
 ## (일꾼 스레드는 기다리지 않은 일 때문에 종료 때 엔진이 멈춤). 3D를 끈 엔진에서는 만들지 않는다 (EnemySprite3D가 경로로).
 
@@ -12,12 +15,14 @@ const RIG_SCRIPT := "res://scripts/art/live3d/live3d_rig.gd"
 const FRAMES := 3
 ## 프레임마다 만들 동작 수.
 const CLIPS_PER_FRAME := 1
+## 설정마다 숨겨 둘 리그 최대 수 (쓰러진 적에게서 돌려받는 것 포함).
+const KEEP := 3
 ## 이만큼 기다려도 모델을 못 읽으면 그 모델은 그만 (첫 등장 때 하던 대로 둔다).
 const GIVE_UP_SEC := 30.0
 
-## [[Live3DHeroData, durations], ...] — 모델마다 하나.
+## [[Live3DHeroData, durations, (만들 수)], ...] — 설정마다 하나.
 var jobs: Array = []
-## 숨겨 둔 리그: key(설정 경로 + 화면 배율) → 리그 (이 노드의 자식). 판마다 새 예열 노드가 이전 것을 지운다.
+## 숨겨 둔 리그: key(설정 경로 + 화면 배율) → [리그, ...] (이 노드의 자식). 판마다 새 예열 노드가 이전 것을 지운다.
 static var _pool: Dictionary = {}
 static var _current: Node = null
 var _model: Node3D = null
@@ -37,13 +42,44 @@ func _ready() -> void:
 
 ## 그 설정의 숨긴 리그를 꺼내 숨김을 푼다 (없으면 null → 부르는 쪽이 새로 만든다). 부모에서 떼어 준다.
 static func take(d: Live3DHeroData) -> Node:
-	var r: Node = _pool.get(key(d))
-	_pool.erase(key(d))
-	if r == null or not is_instance_valid(r) or r.is_queued_for_deletion():
-		return null
-	r.get_parent().remove_child(r)
-	r.unpark()
-	return r
+	var list: Array = _pool.get(key(d), [])
+	while not list.is_empty():
+		var r = list.pop_back()
+		if not is_instance_valid(r) or r.is_queued_for_deletion():
+			continue
+		r.get_parent().remove_child(r)
+		r.unpark()
+		return r
+	return null
+
+
+## 쓰러져 지워지는 적에게서 뗀 리그를 받는다 (EnemySprite3D, 부모에서 뗀 채로): 이번 판 예열 노드가 살아 있고
+## 그 설정 몫이 KEEP 아래면 처음대로 돌려 숨겨 두고, 아니면 바로 지운다 (트리 밖이라 free). 둘 곳에 두었으면 true.
+static func give_back(r: Node) -> bool:
+	var home := _current
+	if home == null or not is_instance_valid(home) or not home.is_inside_tree() or home.is_queued_for_deletion() \
+			or r.data == null or count(r.data) >= KEEP:
+		r.free()
+		return false
+	r.reset_for_reuse()
+	home.add_child(r)
+	_list(key(r.data)).append(r)
+	return true
+
+
+## 그 설정의 숨긴 리그 수 (시험용).
+static func count(d: Live3DHeroData) -> int:
+	return count_key(key(d))
+
+
+static func count_key(k: String) -> int:
+	return (_pool.get(k, []) as Array).filter(func(r) -> bool: return is_instance_valid(r)).size()
+
+
+static func _list(k: String) -> Array:
+	if not _pool.has(k):
+		_pool[k] = []
+	return _pool[k]
 
 
 ## 지난 판의 예열 노드(숨긴 리그 포함)를 지운다 (3D 우두머리가 없는 판·3D 끔에서도 남지 않게).
@@ -59,8 +95,9 @@ static func key(d: Live3DHeroData) -> String:
 	return "%s@%s" % [String(d.get_meta(&"live3d_src", d.resource_path)), d.render_scale]  # 고해상 사본은 원본 경로 (EnemySprite3D.SRC)
 
 
+## 숨긴 리그가 하나라도 있는 열쇠들 (시험용).
 static func pooled() -> Array:
-	return _pool.keys()
+	return _pool.keys().filter(func(k: String) -> bool: return count_key(k) > 0)
 
 
 func _process(delta: float) -> void:
@@ -69,9 +106,10 @@ func _process(delta: float) -> void:
 		if _left <= 0:
 			var d0: Live3DHeroData = jobs[0][0]
 			_rig.park()
-			_pool[key(d0)] = _rig
+			_list(key(d0)).append(_rig)
 			_rig = null
-			jobs.pop_front()
+			if count(d0) >= mini(int(jobs[0][2]) if jobs[0].size() > 2 else 1, KEEP):
+				jobs.pop_front()  # 아니면 같은 설정을 하나 더 (동작 묶음은 만들어 두어 바로 리그로)
 		return
 	if jobs.is_empty():
 		set_process(false)  # 숨긴 리그를 쥔 채 판 내내 남는다 (처리 0)
@@ -103,8 +141,8 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	for k in _pool.keys():  # 이 노드가 쥔 숨긴 리그는 함께 지워진다
-		var r: Node = _pool[k]
-		if not is_instance_valid(r) or r.get_parent() == self:
+		(_pool[k] as Array).assign((_pool[k] as Array).filter(func(r) -> bool: return is_instance_valid(r) and r.get_parent() != self))
+		if (_pool[k] as Array).is_empty():
 			_pool.erase(k)
 	if _current == self:
 		_current = null

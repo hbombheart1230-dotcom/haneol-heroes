@@ -10,6 +10,8 @@ extends EnemySprite
 const RIG_SCRIPT := "res://scripts/art/live3d/live3d_rig.gd"
 const SHADER := "res://shaders/enemy_live.gdshader"
 const META := &"live3d_rig"
+## 리그 돌려주기를 이은 적 (한 번만).
+const RELEASE := &"live3d_release"
 ## 고해상 사본의 원래 설정 경로 (동작 묶음·예열 리그 열쇠는 원래 경로로).
 const SRC := &"live3d_src"
 ## 영웅 3D 그림의 공용 계산 (시트 길이, 한 칸 SpriteFrames). class_name이 없어 경로로.
@@ -28,7 +30,7 @@ static var _pre := ZonePreload.new()
 static var _pre_hero := ZonePreload.new()
 ## 3D 설정(.tres)과 3D 적 셰이더도 판 내내 쥔다: 캐시는 약한 참조라 놓으면 우두머리가 나오는 순간 다시 디스크에서 읽는다.
 static var _keep: Array = []
-## 이 판 3D 적 [설정, durations] (warm이 모으고 warm_rigs가 쓴다).
+## 이 판 3D 적 [설정, durations, 미리 만들 리그 수] (warm이 모으고 warm_rigs가 쓴다).
 static var _jobs: Array = []
 ## 고해상 사본: "원래 경로@배율" → 사본 (판을 넘어 같은 것을 쓴다).
 static var _hires: Dictionary = {}
@@ -45,7 +47,7 @@ static func warm(list: Array) -> void:
 			var l := live_data(d as EnemyData)
 			if l:
 				_keep.append(l)  # 같은 모델을 쓰는 적도 설정은 따로
-				jobs.append([l, durations((d as EnemyData).sprite_sheet, l)])
+				jobs.append([l, durations((d as EnemyData).sprite_sheet, l), warm_count(d as EnemyData)])
 				for c in l.clips:  # 동작 파일(.res 등)도: 동작 묶음을 처음 만들 때(첫 3D 적) 읽던 것 (독립 검토 fee5b417)
 					var f := String((c as Dictionary).get("file", ""))
 					if f != "" and ResourceLoader.exists(f):
@@ -93,12 +95,19 @@ static func warm_rigs(parent: Node) -> void:
 		return
 	var seen := {}
 	var node: Node = (load(WARM_RIG) as GDScript).new()
-	for j in _jobs:  # 설정마다 하나 (동작 묶음은 설정마다 따로라 같은 모델을 써도 각각)
+	for j in _jobs:  # 설정마다 하나 (동작 묶음은 설정마다 따로라 같은 모델을 써도 각각). 같은 설정이 거듭 오면 많은 수로
 		var path: String = source_path(j[0] as Live3DHeroData) + "@%s" % (j[0] as Live3DHeroData).render_scale
 		if not seen.has(path):
-			seen[path] = true
-			node.jobs.append(j)
+			seen[path] = j.duplicate()
+			node.jobs.append(seen[path])
+		elif (j as Array).size() > 2:
+			seen[path][2] = maxi(int(seen[path][2]) if (seen[path] as Array).size() > 2 else 1, int(j[2]))
 	parent.add_child(node)
+
+
+## 판 시작에 미리 만들 리그 수: 일반 정예는 2 (같은 정예가 한 물결에 거듭 나와 둘이 함께 서기도 한다, S20 12-15), 나머지 1.
+static func warm_count(d: EnemyData) -> int:
+	return 2 if EliteArt.is_plain_elite(d) else 1
 
 
 ## 미리 읽어 쥔 모델 경로들 (시험용).
@@ -175,6 +184,20 @@ static func _wire(e: Enemy, d: Live3DHeroData, rig: Node) -> void:
 	e.set_meta(EnemySprite.TEX_RATIO, d.render_scale)  # 화면이 render_scale배 크니 스프라이트는 그만큼 작게 (EnemySprite.base_scale)
 	e.sprite.scale = Vector2.ONE * EnemySprite.base_scale(e)
 	e.set_meta(META, rig)
+	if not e.has_meta(RELEASE):
+		e.set_meta(RELEASE, true)
+		e.tree_exiting.connect(_release.bind(e), CONNECT_ONE_SHOT)
+
+
+## 쓰러져 지워지는 적의 리그는 지우지 않고 예열 노드에 돌려준다 (다음 같은 적이 바로 꺼내 쓴다, 12-15 S20 등장 멈칫).
+## 지워질 때만 (queue_free): 판째로 내릴 때(부모가 지움)는 적과 함께 지워진다.
+static func _release(e: Enemy) -> void:
+	var rig := rig_of(e)
+	if rig == null or not is_instance_valid(rig) or rig.get_parent() != e or not e.is_queued_for_deletion():
+		return
+	e.remove_meta(META)
+	e.remove_child(rig)
+	load(WARM_RIG).call("give_back", rig)
 
 
 static func rig_of(e: Enemy) -> Node:

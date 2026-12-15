@@ -125,6 +125,17 @@ func unpark() -> void:
 	play_body("idle", true, 0.0, 1.0)
 
 
+## 쓰러진 적의 리그를 다시 쓰려고 숨긴다 (Live3DWarmRig.give_back, S20 12-15 같은 정예 거듭 등장 멈칫):
+## 쓰러진 몸을 넓힌 화면·윗몸 겹치기를 처음대로 돌리고 park. 자세·방향은 꺼낼 때 unpark가 처음으로.
+func reset_for_reuse() -> void:
+	if not is_equal_approx(_cam.size, data.ortho_size):
+		widen(1.0)
+	_upper = ""
+	_upper_w = 0.0
+	tree.set("parameters/layer/blend_amount", 0.0)
+	park()
+
+
 func parked() -> bool:
 	return process_mode == Node.PROCESS_MODE_DISABLED and viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED
 
