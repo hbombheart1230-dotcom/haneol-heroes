@@ -3,9 +3,7 @@ extends RefCounted
 ## 한산 학익진 판옥선 그리기 (AllyShow의 배 몫, 12-15 안 ㄱ+ㄴ+ㄹ — ally_show.gd 400줄 규칙으로 나눔):
 ## 화면 밖에서 물결을 가르며 들어와 서고(ㄱ), 쏠 때 반동으로 밀리며 뱃머리를 들고 먹·주황 포구 불(ㄴ), 친 뒤 연기를 남기며 빠져나간다(ㄹ).
 ## 판정·피해·박자는 건드리지 않는다 — AllyShow의 시간 u·자리·흩음을 읽기만 하고 AllyShow._stamp로 그린다.
-## HULL = 몸 층(적·영웅 몸 아래: 배 몸·그림자·물결·빠질 때 연기), FIRE = 위 층(포탄·포구 불·포연·떨어진 자리 연기), ALL = 둘 다 한 층에.
-
-enum { ALL, HULL, FIRE }
+## AllyShow.Part — HULL = 몸 층(적·영웅 몸 아래: 배 몸·그림자·물결·빠질 때 연기), FIRE = 위 층(포탄·포구 불·포연·떨어진 자리 연기), ALL = 둘 다 한 층에.
 
 var show: AllyShow
 
@@ -28,7 +26,7 @@ func paint(part: int) -> void:
 		var launches := PackedFloat32Array()
 		for k in per:
 			launches.append(-flight + show._stag[i * per + k])
-		if part != FIRE:
+		if part != AllyShow.Part.FIRE:
 			_exit_smoke(i, anchor, side, launches, size)
 			var pose := _pose(u, i, anchor, side, launches)
 			var at := Vector2(pose.x, pose.y)
@@ -38,7 +36,7 @@ func paint(part: int) -> void:
 				_wake(at, side, size, a * fwd * AllyShowPlan.ship_speed(_pose(u - 0.04, i, anchor, side, launches), pose, d))
 				_exit_tail(at, side, size)
 				show._stamp(d.body_region, at, pose.z, size, Color(d.body_color, d.body_color.a * a), side > 0.0)
-		if part == HULL:
+		if part == AllyShow.Part.HULL:
 			continue
 		for k in per:
 			var j := i * per + k

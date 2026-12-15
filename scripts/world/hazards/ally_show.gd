@@ -6,6 +6,11 @@ extends Node2D
 
 ## 연기 방향·돌림 흩기 (황금각, 겹치지 않게 고르게 — 조정값 아님).
 const GOLDEN := 2.39996
+## 배 그리기 몫 (AllyShipPainter.paint의 part): 둘 다 / 몸 층 / 위 층.
+enum Part { ALL, HULL, FIRE }
+## 배 그리기 스크립트는 이름(class_name)으로 가리키지 않고 실행 때 불러온다 — 그쪽이 AllyShow를 타입으로 쓰니
+## 서로 가리키면 순환 타입 참조가 되어 내보낸 빌드에서 스크립트가 깨진다 (20.2 boss_break 사고, 12-15 Codex build205).
+const SHIP_PAINTER := "res://scripts/world/hazards/ally_ship_painter.gd"
 
 var data: AllyShowData
 var ev: BattleEvent
@@ -25,8 +30,8 @@ var draws: int = 0
 var stamps: int = 0
 var _after: float = 0.0
 var _rng := RandomNumberGenerator.new()
-## 배 그리기 (AllyShipPainter), 몸 층 (body_under: 적·영웅 몸 아래 z 0 층 — 배가 몸을 가리지 않게, 12-15).
-var _ships: AllyShipPainter
+## 배 그리기 (ally_ship_painter.gd, 느슨한 타입), 몸 층 (body_under: 적·영웅 몸 아래 z 0 층 — 배가 몸을 가리지 않게, 12-15).
+var _ships: RefCounted
 var _hull: Node2D
 ## 지금 그리는 캔버스 (_stamp가 그릴 곳: 이 노드 또는 몸 층).
 var _cv: CanvasItem = self
@@ -41,7 +46,7 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 	z_as_relative = false
 	z_index = Enemy.ai_data().telegraph_rim_z - 3  # 적 몸·영웅 효과 위, 적 빨강 예고 테(22)·접점 섬광(20) 아래 — 빨강 예고가 늘 읽히게
 	if d.kind == AllyShowData.Kind.SHIPS:
-		_ships = AllyShipPainter.new(self)
+		_ships = load(SHIP_PAINTER).new(self)
 	if d.body_under:  # 무대(Arena) 안 사건 자리 그대로 z 0: 바닥 위, 적·영웅 몸 아래 (나무 순서)
 		_hull = Node2D.new()
 		_hull.name = "Hull"
@@ -106,7 +111,7 @@ func _draw() -> void:
 		return
 	match data.kind:
 		AllyShowData.Kind.SHIPS:
-			_ships.paint(AllyShipPainter.FIRE if _hull else AllyShipPainter.ALL)
+			_ships.call(&"paint", Part.FIRE if _hull else Part.ALL)
 		AllyShowData.Kind.RIDERS:
 			_draw_riders()
 		AllyShowData.Kind.ROCKETS:
@@ -119,7 +124,7 @@ func _draw_hull() -> void:
 	if not active() or _spots.is_empty() or data.atlas == null or _ships == null:
 		return
 	_cv = _hull
-	_ships.paint(AllyShipPainter.HULL)
+	_ships.call(&"paint", Part.HULL)
 	_cv = self
 
 
