@@ -70,14 +70,14 @@ static func text_for(br: BranchDef) -> String:
 	return Loc.t(BranchShowData.get_default().lock_text) % Loc.t(br.title)
 
 
-## 아랫줄 "<다른 갈래> 갈래 변형은 닫힘" (다른 갈래가 없으면 빈 글).
+## 아랫줄 "<다른 갈래> 갈래 패는 닫힘" (잠금이 변형만 닫으면 "갈래 변형은 닫힘") (다른 갈래가 없으면 빈 글).
 func sub_of(br: BranchDef) -> String:
 	var names := PackedStringArray()
 	if pending_pool:
 		for o in pending_pool.branches:
 			if o and o != br:
 				names.append(Loc.t(o.title))
-	return Loc.t(BranchShowData.get_default().lock_sub) % ", ".join(names) if not names.is_empty() else ""
+	return Loc.t(BranchShowData.get_default().sub_format()) % ", ".join(names) if not names.is_empty() else ""
 
 
 ## 셋째 줄 "물살 · 맞은 졸병이 …" (그 갈래 규칙이 있고 규칙이 켜진 판만, 없으면 빈 글).

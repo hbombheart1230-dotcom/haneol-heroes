@@ -9,5 +9,6 @@ lock_on = true
 lock_at = 3
 lock_weight = 2.0
 lock_lifts_cap = true
+lock_shuts_cards = true
 rules_on = true
 rule_at = 3
