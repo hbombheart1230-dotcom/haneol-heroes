@@ -43,8 +43,8 @@ func _spawn(d: EnemyData) -> Enemy:
 
 
 func test_release_default_is_standard_art_only() -> void:
-	assert_float(CommanderSize.look(WAKI)).is_between(0.9, 1.0)  # 사람 대장 160 (네 영웅 평균 키 = 100, 메인 12-13): '지금'에 가깝게
-	assert_float(CommanderSize.hires(WAKI)).is_between(2.6, 3.1)  # 대신 고해상 (S20 늘림 1.84 → 1.25 이하)
+	assert_float(CommanderSize.look(WAKI)).is_between(1.1, 1.15)  # 키 표 (사용자 12-15): 몸(깃대 뺌) 165 = 사람 대장 155~168 안
+	assert_float(CommanderSize.hires(WAKI)).is_between(3.2, 3.5)  # 키운 만큼 고해상도 같은 비율 (S20 늘림 1.25 이하 그대로)
 	assert_float(CommanderSize.hires(DRUM)).is_equal(0.0)
 	assert_float(EnemySprite3D.live_data(WAKI).render_scale).is_equal(WAKI.hires_render_scale)
 	for id in HANSAN:

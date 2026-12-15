@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 중장 전부 실시간 3D (사용자 12-13 "중간 = 3D", 12-15 메인: 한산 셋만 되어 있던 것을 나머지 전장까지).
 ## 정예와 같은 길: 굽기 작업 live3d_id + pack_model, 같은 모델이면 설정 사본. 공격(돌진 말고)은 3D 휘두름 l1_attack,
-## 화면 늘림은 정예와 같은 1.15~1.25 (적 자료 hires_render_scale, 중장 조금 크게 1.08은 CommanderSize가 곱함).
+## 화면 늘림은 정예와 같은 1.15~1.25 (적 자료 hires_render_scale에 중장 몸 배율 1.3까지, 중장 조금 크게 1.08은 CommanderSize가 곱함).
 
 const S20 := 1.09 * 2.0  # 세계 px → S20 화면 px (크기 기준표와 같은 셈)
 ## 12-15에 3D로 바꾼 중장 33 (1장 손님 포함).
@@ -23,7 +23,11 @@ func test_mids_are_live3d_at_hires() -> void:
 		var d := EnemySprite3D.live_data(e)
 		assert_object(d).override_failure_message(id).is_not_null()
 		assert_bool(ResourceLoader.exists(d.model_path)).override_failure_message(id).is_true()
-		var stretch := e.sprite_scale * CommanderSize.look(e) * S20 / d.render_scale
+		# 중장 몸 배율(mid_boss_size_mult 1.3)도 그림을 키우니 늘림에 넣는다 (12-15 메인: 빠뜨려 1.56~1.61로 흐렸음).
+		# 고해상 상한(hires_cap 3.5)에 닿은 큰 중장(다라치)은 상한 그대로.
+		var stretch := e.sprite_scale * Enemy.ai_data().mid_boss_size_mult * CommanderSize.look(e) * S20 / d.render_scale
+		if is_equal_approx(d.render_scale, CommanderSize._data.hires_cap):
+			continue
 		assert_float(stretch).override_failure_message("%s 늘림 %.2f" % [id, stretch]).is_between(1.15, 1.25)
 
 

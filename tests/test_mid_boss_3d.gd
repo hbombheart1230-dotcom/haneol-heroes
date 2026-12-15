@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 ## 적 → 고해상 render_scale (S20 늘림 1.24~1.25, 크기 기준표 120 → 중장 조금 크게 130 = 자료 값 × 1.08, 12-13).
 const MIDS := {
-	"res://data/enemies/waegun_elite.tres": 3.09375,
+	"res://data/enemies/waegun_elite.tres": 3.375,
 	"res://data/enemies/waegun_gunner_captain.tres": 3.0625,
 	"res://data/enemies/waegun_drummer.tres": 3.125,
 }
