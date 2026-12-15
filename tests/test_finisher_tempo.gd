@@ -82,23 +82,23 @@ static func measure(suite: Node, id: String, seconds: float = 24.0) -> Dictionar
 		tick += 1
 	var rows: Array = []
 	var marks := ev.filter(func(x: Array) -> bool: return x[1] != "h")
-	var k := hero.kit.combo_hits  # 마무리 앞 타 수 (광개토 12-15: 2 = 2·3타)
+	var nh := hero.kit.combo_hits  # 마무리 앞 타 수 (광개토 12-15: 2 = 2·3타)
 	var want: Array = []  # 깨끗한 한 바퀴: 쓰는 동작 k개 · 마무리 · 다음 첫 동작 (근접은 chain_first_step부터)
 	var first := hero.attack.chain_first_step if hero.attack.use_melee else 1
-	for i in k:
+	for i in nh:
 		want.append("s%d" % (first + i))
 	want.append_array(["f4", "s%d" % first])
-	for j in marks.size() - k - 1:
-		var w := marks.slice(j, j + k + 2)
+	for j in marks.size() - nh - 1:
+		var w := marks.slice(j, j + nh + 2)
 		var kinds := w.map(func(x: Array) -> String: return "%s%d" % [x[1], x[2]])
 		if kinds != want:
 			continue
-		var hit3: float = w[k][0]  # 마무리 앞 마지막 타가 닿은 때
+		var hit3: float = w[nh][0]  # 마무리 앞 마지막 타가 닿은 때
 		for x in ev:
-			if x[1] == "h" and x[0] >= w[k - 1][0] and x[0] <= w[k][0]:
+			if x[1] == "h" and x[0] >= w[nh - 1][0] and x[0] <= w[nh][0]:
 				hit3 = x[0]
 				break
-		rows.append([w[1][0] - w[0][0], w[2][0] - w[1][0] if k >= 3 else 0.0, w[k][0] - hit3, w[k + 1][0] - w[k][0], w[k + 1][0] - w[0][0]])
+		rows.append([w[1][0] - w[0][0], w[2][0] - w[1][0] if nh >= 3 else 0.0, w[nh][0] - hit3, w[nh + 1][0] - w[nh][0], w[nh + 1][0] - w[0][0]])
 	enemies.clear()  # 남은 기술 판정이 지운 몹을 보지 않게
 	c.enemy_source = func() -> Array: return []
 	for n in suite.get_children():
