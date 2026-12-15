@@ -5,7 +5,7 @@ extends SceneTree
 ## 그리기 수: 쓰기 전 1초 평균(base)과 고리가 도는 3.5초 평균·최대를 DRAWS 줄로 낸다.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/jeongeum_board.gd -- <출력 png>
 
-const CROP := Rect2i(0, 200, 720, 880)
+const CROP_PX := 440  # 고리 가운데로 자르는 네모 (720 기준 px)
 const LEVELS := [0, 6]
 const SHOT_AT := [0.6, 2.0]
 const LIFE := 3.5
@@ -51,8 +51,7 @@ func _run() -> void:
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
 	player = main.get_node("Player") as Player
 	caster = player.get_node("SkillCaster") as SkillCaster
-	if spawner.waves:
-		spawner.waves.phase = WaveRunner.Phase.BOSS
+	spawner.process_mode = Node.PROCESS_MODE_DISABLED  # 새 적·우두머리 예고 없이 (붉은 예고선이 고리를 가림)
 	player.grant_invulnerability(9999.0)
 	var st: StageTheme = load("res://data/stages/gyeongbokgung_1433.tres")
 	var d: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
@@ -63,6 +62,7 @@ func _run() -> void:
 			e.speed_mult = 0.0
 			e.health.max = 9999999
 			e.health.current = 9999999
+			e.process_mode = Node.PROCESS_MODE_DISABLED  # 서 있기만 (공격 예고 없이)
 	for i in 15:
 		await physics_frame
 	var shots: Array[Image] = []
@@ -94,7 +94,13 @@ func _run() -> void:
 				await RenderingServer.frame_post_draw
 				var img := root.get_texture().get_image()
 				var vk := img.get_width() / 720.0
-				shots.append(img.get_region(Rect2i(Vector2i(Vector2(CROP.position) * vk), Vector2i(Vector2(CROP.size) * vk))))
+				var at := img.get_size() / 2.0
+				var rings := get_nodes_in_group(OrbitGlyphs.GROUP)
+				if not rings.is_empty():
+					at = root.get_canvas_transform() * (rings[0] as Node2D).global_position * (img.get_width() / root.get_visible_rect().size.x)
+				var side := int(CROP_PX * vk)
+				var o := Vector2i(clampi(int(at.x) - side / 2, 0, img.get_width() - side), clampi(int(at.y) - side / 2, 0, img.get_height() - side))
+				shots.append(img.get_region(Rect2i(o, Vector2i(side, side))))
 				print("SHOT lv %d t %.1f" % [lv, SHOT_AT[next]])
 				next += 1
 		print("DRAWS lv %d base %.1f ring_mean %.1f ring_peak %d (+%.1f)" % [lv, base, sum / maxi(n, 1), peak, sum / maxi(n, 1) - base])
