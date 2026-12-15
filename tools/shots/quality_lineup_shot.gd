@@ -45,7 +45,7 @@ func _run() -> void:
 		cam.set_process(false)
 		cam.global_position = cam_keep
 	var zoom := cam.zoom.x if cam else 1.0
-	var row_y := [0.40, 0.61, 0.80, 0.97]  # 발 높이 (화면 위에서 아래로 몫)
+	var row_y := [0.34, 0.555, 0.745, 0.915]  # 발 높이 (화면 위에서 아래로 몫)
 	var enemies: Array[Enemy] = []
 	for c in main.find_children("*", "CanvasLayer", true, false):
 		(c as CanvasLayer).visible = false
@@ -63,10 +63,12 @@ func _run() -> void:
 			if not ResourceLoader.exists(path):
 				print("[q] %s missing" % ids[i])
 				continue
-			var e := spawner.spawn_at(load(path) as EnemyData, pos)
+			var d := (load(path) as EnemyData).duplicate() as EnemyData
+			d.move_speed = 0.0  # 제자리 (영웅은 멀리 있어 공격도 안 닿는다)
+			var e := spawner.spawn_at(d, pos)
 			if e:
 				enemies.append(e)
-	await _wait(0.25)
+	await _wait(2.0)  # 나타나기(흐려짐) 끝날 때까지
 	for e in enemies:
 		if is_instance_valid(e):
 			e.process_mode = Node.PROCESS_MODE_DISABLED
