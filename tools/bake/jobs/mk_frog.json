@@ -76,19 +76,6 @@
       "end": 2.5
     }
   ],
-  "recolor": {
-    "stops": [
-      "#0c0c0c",
-      "#3a3a3a",
-      "#7a7a7a",
-      "#d8d4cc"
-    ],
-    "mix": 1.0,
-    "gain": 1.2,
-    "contrast": 1.2,
-    "roughness": 0.7,
-    "specular": 0.2
-  },
   "live3d_id": "mk_frog",
   "live3d_render_scale": 2.0,
   "live_clips": [
