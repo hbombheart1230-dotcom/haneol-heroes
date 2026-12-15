@@ -223,3 +223,16 @@ func test_signature_only_at_tier_four() -> void:
 		LookDecor.signature(p2, ds, Vector2.ZERO, 200.0)
 	assert_int(p2.glint_count()).is_equal(12)
 	assert_int(p2.sig_count()).is_equal(mini(gs.sig_count * 3, VfxPieces.SIG_CAP))
+
+
+## 군대 색 띠(대장·정예 그림)는 영웅 성장을 따르지 않는다: 와키 waki_deep은 row 0(순신)이어도 순신 4단계 금빛 테·겹이 붙지 않음 (검토 12-15).
+func test_army_ramps_ignore_hero_growth() -> void:
+	var yi := _hero("yi_sun_sin")
+	LookTier.force(0, LookTier.MAX, yi.look_growth)
+	for p in ["res://data/vfx/ramp/waki_deep.tres", "res://data/vfx/ramp/army_waegun.tres"]:
+		var r := load(p) as VfxRamp
+		assert_int(LookTier.tier_for(r)).override_failure_message(p).is_equal(0)
+		assert_object(LookTier.growth_for(r)).override_failure_message(p).is_null()
+		LookTier.fresh_pieces_until(r, 5.0)
+		assert_bool(LookTier.pieces_fresh(r)).override_failure_message(p).is_false()
+	assert_object(LookTier.growth_for(yi.look_growth.ramp)).is_not_null()  # 순신 제 띠는 그대로

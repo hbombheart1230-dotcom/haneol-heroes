@@ -36,6 +36,9 @@ const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres", "res://data/v
 @export var shape_glow_color: Color = Color(0.55, 0.95, 1.0)
 ## 안 '다': 띠 그림이 나오는 순간 흰 번쩍 세기 (수명 앞 18%, 0 = 끔). 셰이더 값은 하나라 모든 띠 중 가장 큰 값을 쓴다.
 @export_range(0.0, 1.0) var flash: float = 0.0
+## 군대 칸(slot ≥ ARMY_SLOT)의 짙은 줄을 쓰는 띠: 색은 그 칸 군대 띠(ALL의 army_*.tres)의 deep — 이 자원의 gradient는 안 씀.
+## 대장 영웅급 그림을 흰 쪽 없이 깊은 색 + 먹으로 (와키자카 waki_deep.tres, 사용자 12-15 '밝음보다 묵직함').
+@export var army_deep: bool = false
 
 static var _atlas: ImageTexture
 ## 영웅 줄(row)마다 짙은 띠를 쓸지 (LookTier.refresh가 정한다, 1 = 물듦 이상).
@@ -84,8 +87,8 @@ static func pack(bright: float, flicker: float, twist: float, life: float, ramp:
 
 ## 이 띠가 지금 쓰는 한 장 띠 그림의 줄 (영웅 row×2, 물듦 이상이면 +1).
 static func atlas_row(ramp: VfxRamp) -> int:
-	if ramp.slot >= ARMY_SLOT:  # 군대 색: 성장 단계 없음 (짙은 띠 안 씀)
-		return _slot_of(ramp) * 2
+	if ramp.slot >= ARMY_SLOT:  # 군대 색: 성장 단계 없음 (짙은 줄은 army_deep 띠만, 대장 영웅급 그림)
+		return _slot_of(ramp) * 2 + (1 if ramp.army_deep else 0)
 	var r := clampi(ramp.row, 0, HEROES - 1)
 	return _slot_of(ramp) * 2 + (1 if deep_rows[r] > 0 else 0)
 
