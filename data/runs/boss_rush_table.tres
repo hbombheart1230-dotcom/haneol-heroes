@@ -5,82 +5,23 @@
 [resource]
 script = ExtResource("1_rush")
 rows = {
- "yi_sun_sin/hansan_1592": {
-  "level": 16,
-  "seeds": 12,
-  "stacks": {
-   "counter_window": 1,
-   "dash_breath": 2,
-   "haeil_big": 1,
-   "haeil_fast": 1,
-   "haeryong_deep": 1,
-   "haeryong_finish": 2,
-   "major_burst": 1,
-   "major_radial": 1,
-   "major_triple": 1,
-   "major_whirl": 1,
-   "pado_long": 1,
-   "pado_more": 2,
-   "sign_storm": 1,
-   "reward_path": 1,
-   "swift": 2
-  }
- },
- "yi_sun_sin/myeongnyang_1597": {
-  "level": 17,
-  "seeds": 12,
-  "stacks": {
-   "counter_power": 1,
-   "dash_breath": 3,
-   "haeil_fast": 1,
-   "haeryong_deep": 1,
-   "haeryong_wide": 2,
-   "major_burst": 1,
-   "major_radial": 1,
-   "major_triple": 1,
-   "major_whirl": 1,
-   "pado_long": 2,
-   "sign_storm": 1,
-   "reward_path": 1,
-   "swift": 1
-  }
- },
- "yi_sun_sin/noryang_1598": {
-  "level": 17,
-  "seeds": 12,
-  "stacks": {
-   "counter_power": 1,
-   "dash_breath": 3,
-   "haeil_fast": 1,
-   "haeryong_deep": 1,
-   "haeryong_wide": 2,
-   "major_burst": 1,
-   "major_radial": 1,
-   "major_triple": 1,
-   "major_whirl": 1,
-   "pado_long": 2,
-   "sign_storm": 1,
-   "reward_path": 1,
-   "swift": 1
-  }
- },
  "gwanggaeto/manchuria_395": {
-  "level": 18,
+  "level": 17,
   "seeds": 12,
   "stacks": {
-   "blade": 3,
-   "bolt_fast": 3,
-   "bolt_power": 1,
+   "blade": 2,
+   "conq_power": 1,
    "conq_window": 2,
-   "dash_breath": 1,
+   "dash_breath": 2,
    "major_aftershock": 1,
    "major_chain": 1,
    "major_field": 1,
    "major_reign": 1,
-   "quake_finish": 2,
+   "quake_daze": 2,
+   "quake_finish": 1,
    "quake_heavy": 1,
-   "trail_power": 1,
-   "trail_wide": 2
+   "quake_wide": 3,
+   "vitality": 1
   }
  },
  "gwanggaeto/silla_relief_400": {
@@ -96,9 +37,8 @@ rows = {
    "major_field": 1,
    "major_reign": 1,
    "quake_finish": 2,
-   "quake_heavy": 1,
-   "trail_power": 1,
-   "trail_wide": 1
+   "quake_heavy": 2,
+   "trail_power": 1
   }
  },
  "gwanggaeto/yodong_402": {
@@ -114,77 +54,78 @@ rows = {
    "major_field": 1,
    "major_reign": 1,
    "quake_finish": 2,
-   "quake_heavy": 1,
-   "trail_power": 1,
-   "trail_wide": 1
+   "quake_heavy": 2,
+   "trail_power": 1
   }
  },
  "sejong/four_garrisons_1443": {
   "level": 17,
   "seeds": 12,
   "stacks": {
-   "jeong_long": 1,
+   "jeong_dmg": 1,
+   "jeong_long": 2,
    "jeong_wide": 2,
    "major_big_dipper": 1,
    "major_double": 1,
    "major_shower": 1,
    "major_stopped": 1,
    "meteor_dmg": 1,
-   "meteor_wide": 2,
-   "star_fast": 3,
+   "star_dmg": 1,
    "sundial_dmg": 3,
-   "swift": 2,
-   "vitality": 2
+   "sundial_long": 2,
+   "swift": 2
   }
  },
  "sejong/gyeongbokgung_1433": {
   "level": 17,
   "seeds": 12,
   "stacks": {
-   "jeong_wide": 2,
+   "jeong_dmg": 1,
+   "jeong_long": 2,
+   "jeong_quick": 1,
+   "jeong_wide": 1,
+   "letters_splash": 2,
    "major_big_dipper": 1,
    "major_double": 1,
    "major_shower": 1,
    "major_stopped": 1,
    "meteor_dmg": 1,
-   "star_fast": 3,
-   "star_more": 1,
-   "sundial_dmg": 2,
-   "sundial_long": 1,
-   "swift": 3,
-   "vitality": 2
+   "sundial_dmg": 3,
+   "sundial_long": 2,
+   "swift": 1,
+   "vitality": 1
   }
  },
  "sejong/tsushima_1419": {
   "level": 16,
   "seeds": 12,
   "stacks": {
-   "jeong_quick": 2,
+   "jeong_dmg": 1,
+   "jeong_long": 2,
    "jeong_wide": 1,
-   "letters": 1,
+   "letters_splash": 2,
    "major_big_dipper": 1,
    "major_double": 1,
    "major_shower": 1,
    "major_stopped": 1,
    "meteor_dmg": 1,
-   "meteor_wide": 1,
-   "star_fast": 3,
-   "sundial_dmg": 2,
-   "sundial_long": 1,
-   "swift": 3
+   "sundial_dmg": 3,
+   "sundial_long": 2,
+   "swift": 1,
+   "vitality": 1
   }
  },
  "shin_saimdang/chochungdo": {
-  "level": 18,
+  "level": 17,
   "seeds": 12,
   "stacks": {
    "brush": 3,
+   "canvas_dmg": 1,
    "canvas_hold": 2,
-   "canvas_wide": 1,
+   "critter_dmg": 2,
+   "critter_long": 2,
    "critter_more": 1,
-   "critter_quick": 2,
-   "ink_heavy": 1,
-   "ink_long": 2,
+   "ink_long": 1,
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,
@@ -198,12 +139,13 @@ rows = {
   "seeds": 12,
   "stacks": {
    "brush": 3,
+   "canvas_dmg": 1,
    "canvas_hold": 2,
-   "canvas_wide": 1,
+   "critter_dmg": 2,
+   "critter_long": 2,
    "critter_more": 1,
-   "critter_quick": 2,
-   "ink_heavy": 1,
-   "ink_long": 2,
+   "critter_quick": 1,
+   "ink_long": 1,
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,
@@ -217,18 +159,75 @@ rows = {
   "seeds": 12,
   "stacks": {
    "brush": 3,
+   "canvas_dmg": 1,
    "canvas_hold": 2,
-   "canvas_wide": 1,
+   "critter_dmg": 2,
+   "critter_long": 2,
    "critter_more": 1,
-   "critter_quick": 2,
-   "ink_heavy": 1,
-   "ink_long": 2,
+   "critter_quick": 1,
+   "ink_long": 1,
    "major_butterflies": 1,
    "major_cloud": 1,
    "major_petals": 1,
    "major_screen": 1,
    "plum_dmg": 1,
    "plum_heal": 2
+  }
+ },
+ "yi_sun_sin/hansan_1592": {
+  "level": 16,
+  "seeds": 12,
+  "stacks": {
+   "blade": 1,
+   "counter_window": 2,
+   "dash_breath": 3,
+   "haeil_big": 2,
+   "haeil_fast": 1,
+   "haeryong_wide": 1,
+   "major_burst": 1,
+   "major_lance": 1,
+   "major_radial": 1,
+   "major_whirl": 1,
+   "pado_long": 1,
+   "swift": 2,
+   "vitality": 2
+  }
+ },
+ "yi_sun_sin/myeongnyang_1597": {
+  "level": 17,
+  "seeds": 12,
+  "stacks": {
+   "blade": 1,
+   "counter_power": 1,
+   "counter_window": 1,
+   "dash_breath": 3,
+   "haeil_fast": 3,
+   "haeryong_finish": 1,
+   "haeryong_wide": 1,
+   "major_ring": 1,
+   "major_trail": 1,
+   "major_triple": 1,
+   "major_whirl": 1,
+   "pado_long": 1,
+   "vitality": 3
+  }
+ },
+ "yi_sun_sin/noryang_1598": {
+  "level": 17,
+  "seeds": 12,
+  "stacks": {
+   "blade": 1,
+   "counter_power": 1,
+   "counter_window": 1,
+   "dash_breath": 3,
+   "haeil_fast": 3,
+   "haeryong_wide": 1,
+   "major_ring": 1,
+   "major_trail": 1,
+   "major_triple": 1,
+   "major_whirl": 1,
+   "pado_long": 1,
+   "vitality": 3
   }
  }
 }
