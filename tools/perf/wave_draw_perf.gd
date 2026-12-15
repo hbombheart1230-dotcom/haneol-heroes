@@ -45,6 +45,8 @@ func _run() -> void:
 			tap = 0.2
 			caster.combo_tap()
 		_hop_if_waiting()
+		if a.has("--ally"):
+			_keep_ally()
 		_walk()
 		if w.phase == WaveRunner.Phase.RUN:
 			_add("w%d" % (w.index + 1), (Time.get_ticks_msec() - t0) / 1000.0)
@@ -102,3 +104,13 @@ func _hop_if_waiting() -> void:
 	player.request_dash((rail - player.global_position).normalized() if rail != Vector2.INF else z.plan.zone().exit_dir)
 	_hop_wait = 0.0
 
+
+
+## --ally: 같이 싸우는 주인 영웅이 없으면 충전을 채워 다시 부른다 (늘 같이 싸움, 최악).
+func _keep_ally() -> void:
+	for c in main.hud.get_children():
+		if c is HomeSummonButton:
+			var b := c as HomeSummonButton
+			if b.rules.home and (b.ally == null or not is_instance_valid(b.ally) or not b.ally.active()):
+				b.rules.charges = maxi(b.rules.charges, 1)
+				b.summon()
