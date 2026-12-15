@@ -83,7 +83,7 @@
       "frames": 8,
       "fps": 8.0,
       "loop": false,
-      "from": "res://assets/live3d/waegun_elite/anims/web_swordshout.res",
+      "from": "res://assets/live3d/my_raid_warrior/anims/web_swordshout.res",
       "start": 0.6,
       "end": 2.4,
       "strike": 1.8,

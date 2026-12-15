@@ -87,6 +87,37 @@ func test_every_clip_file_exists() -> void:
 
 
 
+## 모든 3D 설정의 모든 동작이 그 모델 자기 뼈대를 움직인다 (12-15 S20: 명량 정예 my_raid_warrior의 외침이
+## waegun_elite 뼈대(Armature)용 동작을 그대로 빌려 웹 뼈대(SmartRigArmature) 몸이 굳고 섞기 경고가 쏟아졌다).
+## 뼈대 트랙이 하나라도 있어야 하고, 다른 뼈대 경로를 가리키는 트랙은 없어야 한다.
+func test_every_clip_drives_own_skeleton() -> void:
+	var n := 0
+	for f in DirAccess.get_files_at("res://data/live3d"):
+		if not f.ends_with(".tres"):
+			continue
+		var d := load("res://data/live3d/" + f) as Live3DHeroData
+		if d == null or d.skeleton_path == "":
+			continue
+		for c: Dictionary in d.clips:
+			var file := String(c.get("file", ""))
+			if file == "" or not ResourceLoader.exists(file):
+				continue
+			n += 1
+			var a: Animation = load(file)
+			var own := 0
+			var other: Array = []
+			for i in a.get_track_count():
+				var node := String(a.track_get_path(i)).get_slice(":", 0)
+				if node == d.skeleton_path:
+					own += 1
+				elif node.ends_with("Skeleton3D"):
+					other.append(node)
+			var what := "%s %s %s" % [f, c["key"], file]
+			assert_int(own).override_failure_message("자기 뼈대 트랙 없음: " + what).is_greater(0)
+			assert_array(other).override_failure_message("다른 뼈대 트랙: " + what).is_empty()
+	assert_int(n).is_greater(200)
+
+
 ## 질주뿐인 정예에 붙인 걷기 동작 (814bb17 방식, 12-15): 모델 자기 뼈대를 움직이고 (웹 뼈대는 retarget), 걷기·질주 보정이 둘 다 있다.
 func test_walk_clip_drives_own_skeleton() -> void:
 	var n := 0
