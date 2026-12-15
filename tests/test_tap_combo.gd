@@ -68,13 +68,14 @@ func _tap() -> void:
 
 func test_combo_logic() -> void:
 	var c := TapCombo.new()
+	var d := BasicAttackData.new()  # chain_len 3, 첫 동작 1
 	assert_int(c.decide(3, true, true)).is_equal(TapCombo.Action.HIT)
-	assert_int(c.on_hit(3, 3)).is_equal(1)
-	assert_int(c.on_hit(3, 3)).is_equal(2)
-	assert_int(c.on_hit(3, 3)).is_equal(3)
+	assert_int(c.on_hit(3, d)).is_equal(1)
+	assert_int(c.on_hit(3, d)).is_equal(2)
+	assert_int(c.on_hit(3, d)).is_equal(3)
 	assert_int(c.decide(3, true, true)).is_equal(TapCombo.Action.FINISH)
 	assert_int(c.decide(3, true, false)).is_equal(TapCombo.Action.HIT)  # 마무리 쿨타임 중: 평타
-	assert_int(c.on_hit(3, 3)).is_equal(1)  # 동작은 다시 1타
+	assert_int(c.on_hit(3, d)).is_equal(1)  # 동작은 다시 1타
 	assert_int(c.streak).is_equal(1)  # 연타 수도 다시 1 (마무리가 아무 때나 나오지 않게)
 	assert_int(c.decide(3, false, false)).is_equal(TapCombo.Action.BUFFERED)
 	c.tick(2.0, 1.2)
@@ -246,3 +247,21 @@ func test_scaling_keeps_a_switched_off_damage_off() -> void:
 	assert_int(small.burst_damage).is_equal(0)
 	assert_int(small.damage).is_equal(1)  # 켜진 피해는 최소 1
 
+
+
+## 광개토 3타 (사용자 12-15 "1타 2타 중 뺄 거 골라 줘" → 1타 뺌): 2타·3타(강타) 뒤 셋째 탭이 1번 기술, 다른 영웅은 4타 그대로.
+func test_gwanggaeto_combo_skips_first_step() -> void:
+	var gw := load("res://data/heroes/gwanggaeto.tres") as HeroData
+	assert_int(gw.kit.combo_hits).is_equal(2)
+	var c := TapCombo.new()
+	assert_int(c.on_hit(gw.kit.combo_hits, gw.attack)).is_equal(2)
+	assert_int(c.on_hit(gw.kit.combo_hits, gw.attack)).is_equal(3)  # 강타 (chain_len)
+	assert_int(c.decide(gw.kit.combo_hits, true, true)).is_equal(TapCombo.Action.FINISH)
+	c.on_finish()
+	assert_int(c.on_hit(gw.kit.combo_hits, gw.attack)).is_equal(2)  # 마무리 뒤 다시 2타부터
+	assert_int(AutoAttack.next_chain_step(3, 0.1, gw.attack)).is_equal(2)  # 자동 평타도 2·3 순환
+	assert_int(AutoAttack.next_chain_step(2, 9.0, gw.attack)).is_equal(2)  # 끊기면 첫 동작 = 2타
+	for id in ["yi_sun_sin", "sejong", "shin_saimdang"]:
+		var h := load("res://data/heroes/%s.tres" % id) as HeroData
+		assert_int(h.kit.combo_hits).override_failure_message(id).is_equal(3)
+		assert_int(h.attack.chain_first_step).override_failure_message(id).is_equal(1)

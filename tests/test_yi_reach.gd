@@ -29,7 +29,7 @@ func _row(id: String) -> Dictionary:
 			ct = sheet.strike_frame(anim) / sheet.fps[sheet.anim_names.find(anim)]
 		out["contact"].append(snappedf(ct, 0.001))
 		out["stop"].append(h.blade_bite.stop_for(s) if h.blade_bite else Feedback.feel_data().impact_data().hero_hitstop(1, heavy))
-		out["gap"].append(snappedf(d.melee_interval * ComboSteps.at(d.step_gap_mults, s % d.chain_len + 1, 1.0), 0.01))
+		out["gap"].append(snappedf(d.melee_interval * ComboSteps.at(d.step_gap_mults, ComboSteps.next_step(s, d), 1.0), 0.01))
 	return out
 
 

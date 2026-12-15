@@ -28,6 +28,9 @@ extends Resource
 ## 평타 연계 (B4): chain_window초 안에 이어진 근접 chain_len번째가 강타 (0이면 끔).
 ## 강타: 피해·넉백 배율, 잡몹 넘어짐. 시트에 attack2·attack3가 있으면 그 동작으로.
 @export var chain_len: int = 3
+## 연계 첫 동작 번호 (1 = 1·2·3타). 2면 1타를 건너뛰고 2·3타만 돈다 (광개토 12-15 '3타': 기술이 3번째 탭).
+## 타별 배열·그림·강타 번호(chain_len)는 실제 동작 번호 그대로 읽는다.
+@export var chain_first_step: int = 1
 @export var chain_window: float = 1.2
 @export var heavy_damage_mult: float = 1.6
 @export var heavy_knockback_mult: float = 2.0

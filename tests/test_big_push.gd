@@ -52,7 +52,7 @@ func test_hero_push_table() -> void:
 	assert_float((yi.kit.tap as HaeryongSkill).launch_px).is_between(100.0, 130.0)
 	assert_float((yi.kit.counter as CounterSlashSkill).launch_px).is_between(100.0, 130.0)
 	var gw: HeroData = load("res://data/heroes/gwanggaeto.tres")
-	assert_float((gw.kit.tap as QuakeSkill).launch_px).is_between(100.0, 130.0)
+	assert_float((gw.kit.tap as QuakeSkill).pull_px).is_between(100.0, 130.0)  # 12-15: 밀지 않고 당김
 	var sj: HeroData = load("res://data/heroes/sejong.tres")
 	assert_float((sj.kit.tap as JeongeumSkill).launch_px).is_equal(0.0)  # 2026-12-06 안 가: 밀지 않아 적이 글자 띠 안에 머묾
 	var sa: HeroData = load("res://data/heroes/shin_saimdang.tres")
@@ -119,3 +119,32 @@ func test_dash_clears_swing_slow() -> void:
 	p.slow_for(0.2, 0.35)
 	assert_bool(p.request_dash(Vector2.RIGHT)).is_true()
 	assert_float(p._swing_left).is_equal(0.0)
+
+
+## 광개토 1번 기술 (사용자 12-15 '밀지 않고 당기는 걸로'): 맞은 적은 영웅 쪽으로, 몸 끝이 pull_stop_px 앞에서 서고
+## (겹침 없음, 다음 2타 칼 거리 안), 정예는 덜, 우두머리급은 안 끌린다.
+func test_gwanggaeto_quake_pulls_in() -> void:
+	var q := (load("res://data/heroes/gwanggaeto.tres") as HeroData).kit.tap as QuakeSkill
+	var gw := (load("res://data/heroes/gwanggaeto.tres") as HeroData).attack
+	var a: Enemy = ENEMY_SCENE.instantiate()
+	a.data = SOLDIER
+	add_child(auto_free(a))
+	a.global_position = Vector2(170, 0)
+	q._move(a, Vector2.ZERO)
+	assert_bool(a.launch.active()).is_true()
+	assert_float(a.launch._dir.x).is_less(-0.9)  # 안으로
+	var edge := 170.0 - a.launch._dist - a.body_radius * a.size_mult
+	assert_float(edge).is_greater_equal(q.pull_stop_px - 0.5)  # 몸에 겹치지 않음
+	assert_float(170.0 - a.launch._dist).is_less(gw.melee_range * ComboSteps.at(gw.step_range_mults, gw.chain_first_step, 1.0))
+	var near: Enemy = ENEMY_SCENE.instantiate()
+	near.data = SOLDIER
+	add_child(auto_free(near))
+	near.global_position = Vector2(0, 50)
+	q._move(near, Vector2.ZERO)
+	assert_bool(near.launch.active()).is_false()  # 이미 붙어 있으면 그대로
+	var el: Enemy = ENEMY_SCENE.instantiate()
+	el.data = ELITE
+	add_child(auto_free(el))
+	el.global_position = Vector2(-170, 0)
+	q._move(el, Vector2.ZERO)
+	assert_float(el.launch._dist).is_less(a.launch._dist)  # 정예는 덜

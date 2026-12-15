@@ -81,7 +81,7 @@ SPEC = {
     ("gwanggaeto", "quake_wide"): _s("icon:quake", "range", 1.0),
     ("gwanggaeto", "quake_heavy"): _s("icon:quake", "damage", 1.8, (0.5, 0.35), "warm"),
     ("gwanggaeto", "quake_daze"): _s("icon:quake", "stun", 1.6, (0.5, 0.75), "bright"),
-    ("gwanggaeto", "quake_finish"): _s("icon:quake", "finisher", 1.5, (0.3, 0.6), "warm"),
+    ("gwanggaeto", "quake_finish"): _s("icon:quake", "gather", 1.5, (0.3, 0.6), "warm"),  # 12-15 끌어모음: 가운데로 모이는 화살 표지 (그림은 GPT_DIR, 가운데로 빨려 드는 바위·먹 줄기)
     ("gwanggaeto", "trail_power"): _s("icon:thunder_trail", "damage", 1.0),
     ("gwanggaeto", "trail_wide"): _s("icon:thunder_trail", "width", 1.6, (0.4, 0.5), "bright"),
     ("gwanggaeto", "bolt_more"): _s("icon:lightning", "count", 1.0),

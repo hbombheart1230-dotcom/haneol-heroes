@@ -15,6 +15,7 @@ COLORS = {
     "cooldown": ((24, 70, 130), (210, 236, 255)),
     "range": ((28, 100, 52), (220, 255, 220)),
     "width": ((28, 100, 52), (220, 255, 220)),
+    "gather": ((28, 100, 52), (220, 255, 220)),
     "count": ((140, 96, 14), (255, 240, 190)),
     "duration": ((84, 40, 120), (240, 220, 255)),
     "stun": ((120, 96, 10), (255, 245, 150)),
@@ -64,6 +65,12 @@ def _arrow(d, c, s, ox, oy, ang, r0, r1):
 def _sym_range(d, c, s, ox, oy):  # 네 방향으로 퍼지는 화살
     for k in range(4):
         _arrow(d, c, s, ox, oy, math.radians(45 + 90 * k), 0.12, 0.5)
+
+
+def _sym_gather(d, c, s, ox, oy):  # 네 귀퉁이에서 가운데로 모이는 화살 (광개토 끌어모음 12-15)
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        _arrow(d, c, s, ox + math.cos(a) * 0.78 * s, oy + math.sin(a) * 0.78 * s, a + math.pi, 0.0, 0.36)
 
 
 def _sym_width(d, c, s, ox, oy):  # 좌우로 벌어지는 화살
