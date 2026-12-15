@@ -49,7 +49,7 @@ clips = Array[Dictionary]([{
 }, {
 "file": "res://assets/live3d/murongxi/anims/dead.res",
 "from": 1.0,
-"hold": 1.7,
+"hold": 1.95,
 "key": "groggy",
 "loop": false
 }, {
