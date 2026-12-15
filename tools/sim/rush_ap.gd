@@ -57,6 +57,8 @@ static func snapshot(m: Node) -> Dictionary:
 		if br and br.rule and br.rule.effect:
 			lv[String(br.id)] = BranchRules.level_of(br.rule.effect)
 	d["rule_levels"] = lv
+	if BossRush.on() and BossRush.table() and b.hero:  # 대장 바로: 표 줄 (입힌 것과 견줌)
+		d["row"] = BossRush.table().row(b.hero.id, m.run_config.stage.id if m.run_config and m.run_config.stage else &"")
 	var kit := {}
 	for slot in [&"tap", &"dash", &"charge", &"counter"]:
 		var sk := b.hero.kit.get(slot) as SkillDef if b.hero.kit else null
