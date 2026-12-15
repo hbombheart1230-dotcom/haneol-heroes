@@ -1,7 +1,7 @@
 extends SceneTree
 ## 짜인 연출 안 D 비교판 (12-15, 해룡참·울돌목·정복자의 일격): 무리 장면에서 '지금' vs 'D'를 같은 장면으로 찍는다.
 ## 지금 = 데이터에서 D가 바꾼 값만 메모리에서 되돌린 것 (박자 끔, 용머리 테두리 끔, 울돌목 맞음 표시·소용돌이 자리, 정복자 본 그림 값).
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/fx_d_board.gd -- <out> <haeryong|uldolmok|conqueror|pado|kalbaram> [적 수=8] [적 거리=170] [안=now+D] [vfx_level=1+6] [찍는 시각 ms=50+100+…]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/fx_d_board.gd -- <out> <haeryong|uldolmok|conqueror|pado|kalbaram|quake|trail|bolt> [적 수=8] [적 거리=170] [안=now+D] [vfx_level=1+6] [찍는 시각 ms=50+100+…]
 ## 결과: <out>/<안>_<단계 차례>_<n>.png (n = TIMES 차례), <안>_<단계 차례>_base.png (쓰기 직전, 화면 변화 비교용),
 ## 줄: DFX <안> <단계 차례> draws_avg <n> draws_max <n> frames <n>
 
@@ -14,6 +14,9 @@ const SKILLS := {
 	"conqueror": {"hero": &"gwanggaeto", "stage": &"manchuria_395", "slot": SkillCaster.Slot.COUNTER, "ahead": 0.0, "front": false},
 	"pado": {"hero": &"yi_sun_sin", "stage": &"hansan_1592", "slot": SkillCaster.Slot.DASH, "ahead": 150.0, "front": true, "line": true},
 	"kalbaram": {"hero": &"yi_sun_sin", "stage": &"hansan_1592", "slot": SkillCaster.Slot.CHARGE, "ahead": 120.0, "front": true},
+	"quake": {"hero": &"gwanggaeto", "stage": &"manchuria_395", "slot": SkillCaster.Slot.TAP, "ahead": 60.0, "front": true},
+	"trail": {"hero": &"gwanggaeto", "stage": &"manchuria_395", "slot": SkillCaster.Slot.DASH, "ahead": 150.0, "front": true, "line": true},
+	"bolt": {"hero": &"gwanggaeto", "stage": &"manchuria_395", "slot": SkillCaster.Slot.CHARGE, "ahead": 0.0, "front": false},
 }
 
 var main: Node

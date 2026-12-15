@@ -60,6 +60,12 @@ func _strike_now(ctx: SkillContext) -> SkillRun:
 	var center := ctx.player.global_position
 	var dir := aim_dir(ctx, center)
 	var hits := strike(ctx, center, damage, dir)
+	if fx_beats:  # 짜인 연출 (첫 내리찍기만, 여진 없이): 부채면 금 가르기 쪽 길, 원이면 둘레; 맞은 적은 마지막 박자 시각에 몸 위 호
+		var r := reach() if fan else radius
+		var fwd := dir if fan else Vector2.UP
+		play_beats(center, fwd, r, (func(p: float) -> Vector2: return center + fwd * lerpf(24.0, r, p)) if fan else
+			(func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * p - PI * 0.5) * r * 0.6),
+			FxBeatPlay.hits_of(targets_at(ctx, center, dir), beat_interval * maxf(beats - 1, 0)))
 	if aftershock_delay > 0.0:
 		var run := AftershockRun.new(self, ctx, center, dir)
 		run.hits = hits

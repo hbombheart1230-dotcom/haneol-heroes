@@ -8,6 +8,7 @@ const HAERYONG_D := "res://data/vfx/skill/yi_beats/haeryong_beats_d.tres"
 const CONQUEROR_D := "res://data/vfx/skill/gw_beats/conqueror_beats_d.tres"
 const PADO_D := "res://data/vfx/skill/yi_beats/pado_beats_d.tres"
 const KALBARAM_D := "res://data/vfx/skill/yi_beats/kalbaram_beats_d.tres"
+const GW_SKILL_D := "res://data/vfx/skill/gw_beats/gw_skill_beats_d.tres"
 
 
 func _beat(n: Array, from_stage := 0) -> FxBeat:
@@ -62,7 +63,7 @@ func test_size_is_radius_multiple_not_stage() -> void:
 ## 보라는 와키·적장 색 (사용자 12-15 "정복자는 보라색을 좀 빼자").
 func test_haeryong_beats_grow_by_count_and_cover_phases() -> void:
 	_check_seq(load(HAERYONG) as FxBeatSeq, HAERYONG, true)
-	for path in [ULDOLMOK, HAERYONG_D, CONQUEROR_D, PADO_D, KALBARAM_D]:  # 안 D: 단계마다 줄지 않고, 끝 단계가 첫 단계보다 많다
+	for path in [ULDOLMOK, HAERYONG_D, CONQUEROR_D, PADO_D, KALBARAM_D, GW_SKILL_D]:  # 안 D: 단계마다 줄지 않고, 끝 단계가 첫 단계보다 많다
 		_check_seq(load(path) as FxBeatSeq, path, false)
 
 

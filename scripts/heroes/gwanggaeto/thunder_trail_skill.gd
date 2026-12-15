@@ -183,6 +183,10 @@ class TrailRun extends SkillRun:
 			if left > 0.0:
 				return finished
 		var targets := BeatHits.alive(ctx.enemies_near_segment(a, b, skill.width * 0.5))
+		var pa0 := a
+		var pb0 := b
+		skill.play_beats(a, b - a, a.distance_to(b), func(p: float) -> Vector2: return pa0.lerp(pb0, p),  # 짜인 연출: 번개 길 따라, 쾅에 맞은 적마다 몸 위 호
+			FxBeatPlay.hits_of(targets, skill.beat_interval * maxf(skill.beats - 1, 0)))
 		if skill.beats <= 1:
 			for en in targets:
 				if ctx.hit(en, skill.damage):  # 실제로 맞은 적만 센다 (죽어서 지워지기 전인 적 제외)
