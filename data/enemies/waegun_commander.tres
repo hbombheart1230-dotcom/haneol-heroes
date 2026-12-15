@@ -66,6 +66,7 @@ commit = SubResource("Commit_lunge")
 
 [sub_resource type="Resource" id="Commit_combo"]
 script = ExtResource("sc_commit")
+reach_mult = 1.1
 extra_hit = SubResource("Commit_slash")
 extra_count_by_level = PackedInt32Array(0, 1, 2)
 
@@ -165,7 +166,7 @@ pull_by_level = PackedFloat32Array(1, 1.36, 1.73)
 
 [sub_resource type="Resource" id="Commit_cut_step"]
 script = ExtResource("sc_commit")
-lunge_px = 180.0
+lunge_px = 100.0
 lunge_time = 0.1
 extra_count_by_level = PackedInt32Array(0)
 
@@ -188,7 +189,7 @@ commit = SubResource("Commit_cut_step")
 
 [sub_resource type="Resource" id="Commit_cut"]
 script = ExtResource("sc_commit")
-lunge_px = 180.0
+lunge_px = 100.0
 lunge_time = 0.1
 extra_hit = SubResource("Commit_cut_x")
 extra_count_by_level = PackedInt32Array(0, 1, 2)
