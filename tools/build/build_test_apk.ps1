@@ -1,4 +1,4 @@
-# 시험 APK 만들기 (S20·사용자용): 내보내기 관문 → 캐시 지우고 디버그 내보내기 → 업로드 키 서명 → 캐시 지움.
+﻿# 시험 APK 만들기 (S20·사용자용): 내보내기 관문 → 캐시 지우고 디버그 내보내기 → 업로드 키 서명 → 캐시 지움.
 # 쓰기: & tools/build/build_test_apk.ps1 -Version 20.3
 # 관문(export_gate.ps1)이 실패하면 APK를 만들지 않는다 (메인 12-15, 20.2 boss_break Parse Error).
 param([Parameter(Mandatory = $true)][string]$Version, [string]$Proj = (Get-Location).Path)
