@@ -16,6 +16,8 @@ static func data() -> UpgradeReadoutData:
 
 ## 패의 종류 (첫 번째로 바꾸는 속성으로).
 static func kind(u: UpgradeDef) -> StringName:
+	if u is FillerCard and (u as FillerCard).kind != &"":
+		return (u as FillerCard).kind  # 기본 보상 패: 데이터가 정한 종류 (회복·막기, 12-15)
 	if u == null or u.mods.is_empty():
 		return data().default_kind
 	return data().kind_of(u.mods[0].property)

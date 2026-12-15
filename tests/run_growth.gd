@@ -89,10 +89,13 @@ func _on_breather(_slow: bool) -> void:
 	for g in gains:
 		var pool := build.hero.upgrade_pool
 		var choices: Array[UpgradeDef] = pool.roll(rng, progress.stacks, count, func(x: UpgradeDef) -> bool: return UpgradeEffect.useful(build, x) and not build.card_capped(x, 1)) if pool else []  # main과 같게 (난이도 맨 위 단계 넘는 패 빼기)
+		choices = FillerCards.top_up(choices, count, rng) if pool else choices  # main과 같게 (모자라면 기본 보상 패, 12-15 '나')
 		if choices.is_empty():
 			break
 		var u: UpgradeDef = choices[0]
 		build.apply(u)
+		if u is FillerCard:
+			(u as FillerCard).use(build.player)  # main과 같게 (판 안에서 바로)
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 		for i in mini(g, u.max_stacks - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계 (main과 같은 식)
 			if build.card_capped(u, 1):  # 난이도 맨 위 단계 문턱 앞에서 멈춤 (main과 같게)

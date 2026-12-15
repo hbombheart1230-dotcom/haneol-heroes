@@ -66,7 +66,7 @@ func test_normal_hook_hits_into_three_cuts_flag_dash_from_hard() -> void:
 		var x: EnemyAttackData = hc[i]
 		assert_str(x.move_name).is_equal("갈고리 끝 베기")
 		assert_int(x.kind).is_equal(EnemyAttackData.Kind.CONE)  # 베기 (줄 공격이 아니라 빠질 길 막기 띠 없음 — 끌려온 뒤 옆 내닫기가 열려 있게)
-		assert_float(x.commit.lunge_px).is_greater_equal(150.0)  # 짧게 치고 들어감 (칠 때 몸 내딛기)
+		assert_float(x.commit.lunge_px).is_equal_approx(100.0, 0.01)  # 짧게 치고 들어감 (12-15 반쯤 되돌림 180 → 100)
 		assert_float(x.commit.lunge_time).is_less_equal(0.1)
 		assert_float(x.windup).is_greater_equal(0.45)  # 내닫기로 반응할 길이 (보스 틀 작은 수 바닥)
 		dmg += x.damage
@@ -100,7 +100,7 @@ func test_combo_reach_up_extra_only_from_hard() -> void:
 		var want: int = [3, 4, 5][lv]
 		assert_int(combo.size()).override_failure_message("lv %d" % lv).is_equal(want)
 		var s0: EnemyAttackData = src.patterns[0]
-		assert_float((combo[0] as EnemyAttackData).radius).is_equal_approx(s0.radius * 1.2, 0.01)
+		assert_float((combo[0] as EnemyAttackData).radius).is_equal_approx(s0.radius * 1.1, 0.01)  # 12-15 반쯤 되돌림 1.2 → 1.1
 		assert_float((combo[0] as EnemyAttackData).windup).is_equal(s0.windup)
 	var hell := _chain(BossCommit.apply(src, 2).patterns[0])
 	assert_float((hell[3] as EnemyAttackData).windup).is_equal_approx(0.35, 0.001)
@@ -151,10 +151,10 @@ func test_levels_keep_commit_chain_and_skip_read_follow() -> void:
 
 func test_swing_mult_reads_commit() -> void:
 	var d := _waki()
-	assert_float(BossCommit.swing_mult(d.patterns[0])).is_equal_approx(1.8, 0.001)
+	assert_float(BossCommit.swing_mult(d.patterns[0])).is_equal_approx(1.35, 0.001)  # 12-15 반쯤 되돌림 1.8 → 1.35
 	var times := [0.0, 0.1, 0.2, 0.33, 0.53, 0.9]
 	var slow := LiveAttackMotion.windup_index(times, 4, 0.9, 0.6, 1.0, 1.0)
-	var fast := LiveAttackMotion.windup_index(times, 4, 0.9, 0.6, 1.0, 1.8)
+	var fast := LiveAttackMotion.windup_index(times, 4, 0.9, 0.6, 1.0, 1.35)
 	assert_float(fast).is_less(slow)  # 끝 무렵에도 아직 꼭대기 근처: 더 짧고 빠른 휘두름
 
 

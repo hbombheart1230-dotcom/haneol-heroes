@@ -226,3 +226,40 @@ func _check_edge_layer(st: StageTheme) -> void:
 	arena.apply_theme(st)
 	assert_object(arena.edge.texture).is_same(st.look.overlay_texture)
 	assert_vector(arena.edge.rect.size).is_equal(arena.map.rect.size)
+
+
+## 요동 안 2 (12-15): 값이 모두 중립인 look은 바닥 재질 없이 그림 그대로 그리고, 영웅 발밑 빛은 남긴다.
+func test_neutral_look_draws_floor_plain_but_keeps_hero_light() -> void:
+	var arena: Arena = auto_free(Arena.new())
+	add_child(arena)
+	var st := HANSAN.duplicate() as StageTheme
+	var l := StageLook.new()
+	l.hero_light_color = Color(1, 0.9, 0.6, 0.3)
+	assert_bool(l.grades_floor()).is_false()
+	st.look = l
+	arena.apply_theme(st)
+	assert_object(arena.map.material).is_null()
+	var hero: Node2D = auto_free(Node2D.new())
+	add_child(hero)
+	arena.lights.follow(hero)
+	await get_tree().process_frame
+	assert_bool(arena.lights.hero_glow.visible).is_true()
+	l.tint_mix = 0.1  # 한 값이라도 바꾸면 다시 재질
+	arena.map.grade(1.0, 1.0, l)
+	assert_object(arena.map.material).is_not_null()
+
+
+## 다른 전장 화면은 그대로: 중립 look은 요동 얼음 하나뿐 (나머지는 예전처럼 floor_grade 재질).
+func test_only_yodong_ice_look_is_neutral() -> void:
+	var neutral: Array[String] = []
+	for f in DirAccess.get_files_at("res://data/stages/looks"):
+		if not f.ends_with(".tres"):
+			continue
+		var l := load("res://data/stages/looks/" + f) as StageLook
+		if l and not l.grades_floor():
+			neutral.append(f)
+	assert_array(neutral).is_equal(["yodong_ice.tres"])
+	var ice := load("res://data/stages/looks/yodong_ice.tres") as StageLook
+	assert_float(ice.hero_light_color.a).is_greater(0.0)
+	var c := load("res://data/stages/yodong_clarity.tres") as EnemyClarity
+	assert_float(c.lift_add).is_equal_approx(0.1, 0.001)
