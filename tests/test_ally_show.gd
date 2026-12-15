@@ -97,6 +97,25 @@ func test_puff_fades_and_alpha_envelope() -> void:
 	assert_float(AllyShowPlan.body_alpha(1.1, 1.3, 0.3, 0.3, 0.7)).is_equal(0.0)  # 친 뒤 바램
 
 
+## 12-15 안 ㄱ+ㄴ+ㄹ: 배는 화면 밖에서 들어와 쏘기 전에 서고, 쏠 때 바깥으로 밀리며 뱃머리를 들고, 친 뒤 바깥으로 빠져 사라진다.
+func test_ships_sail_in_recoil_and_sail_out() -> void:
+	var d := _event("hansan_allied_barrage").show
+	var warn := 1.3
+	var launch := PackedFloat32Array([-(d.fly_time + d.shot_stagger)])
+	assert_float(AllyShowPlan.ship_offset(-warn, warn, d, 190.0, launch).x).is_greater(190.0)  # 처음엔 화면 밖
+	assert_float(AllyShowPlan.ship_offset(launch[0] - 0.01, warn, d, 190.0, launch).x).is_less(5.0)  # 쏘기 전 제자리
+	var kick := AllyShowPlan.ship_offset(launch[0] + d.recoil_time * d.recoil_peak, warn, d, 190.0, launch)
+	assert_float(kick.x).is_greater(d.recoil_px * 0.9)  # 반동으로 밀림 (꼭대기 = 1)
+	assert_float(kick.y).is_greater(0.0)  # 뱃머리 듦
+	assert_float(AllyShowPlan.ship_offset(d.exit_start + d.exit_time, warn, d, 190.0, launch).x).is_greater(190.0)  # 빠져나감
+	assert_float(AllyShowPlan.ship_alpha(d.exit_start + d.exit_time, warn, d)).is_equal(0.0)
+	assert_float(AllyShowPlan.ship_alpha(-0.5, warn, d)).is_equal(1.0)
+	assert_float(AllyShowPlan.recoil_kick(-0.01, 0.4)).is_equal(0.0)
+	assert_float(AllyShowPlan.recoil_kick(0.4, 0.4)).is_equal(0.0)
+	assert_float(d.flash_color.r).is_greater(d.flash_color.g + 0.3)  # 주황 (금색 아님: 초록이 낮다)
+	assert_float(d.flash_color.g).is_greater(0.4)  # 붉은색 아님
+
+
 func test_show_follows_the_event_and_rests_at_zero() -> void:
 	for n: String in ALLY_EVENTS:
 		var hz := _host()

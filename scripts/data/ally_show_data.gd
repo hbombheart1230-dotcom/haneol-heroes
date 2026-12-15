@@ -37,6 +37,47 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 ## 배: 포구 자리 (몸 크기 비, 뱃머리 쪽 +x·위 -y).
 @export var muzzle_offset: Vector2 = Vector2(0.42, -0.05)
 
+@export_group("배 움직임 (들어옴·반동·빠져나감, 12-15)")
+## 배: 예고 시작부터 화면 밖(몸 폭 × enter_from)에서 물결을 가르며 제자리까지 들어오는 시간(초). 0이면 예전처럼 제자리에서 바래 나타남.
+@export var enter_time: float = 0.0
+@export var enter_from: float = 1.1
+## 들어옴·빠짐 가감속 지수 (들어옴: 1 - (1-t)^n, 빠짐: t^n — 클수록 들어올 땐 앞에서, 빠질 땐 끝에서 빠르다).
+@export_range(0.5, 6.0) var enter_ease: float = 2.0
+@export_range(0.5, 6.0) var exit_ease: float = 1.6
+## 배: 쏠 때 반동 — 바깥으로 밀리는 거리(px), 뱃머리가 드는 기울기(도), 되돌아오는 시간(초).
+@export var recoil_px: float = 0.0
+@export var recoil_tilt: float = 0.0
+@export var recoil_time: float = 0.35
+## 반동 꼭대기 때 (recoil_time 비).
+@export_range(0.01, 0.9) var recoil_peak: float = 0.12
+## 배: 친 뒤 exit_start초에 빠져나가기 시작해 exit_time초에 몸 폭 × exit_to만큼 바깥으로 (0이면 예전처럼 바램). 빠질 때 기울기(도).
+@export var exit_start: float = 0.0
+@export var exit_time: float = 0.0
+@export var exit_to: float = 1.3
+@export var exit_tilt: float = 0.0
+## 배 몸·그림자·물결·빠질 때 연기를 적·영웅 몸 아래 층(무대 z 0)에 그린다 (배가 몸을 가리지 않게). 포탄·포구 불·포연은 위 층 그대로.
+@export var body_under: bool = false
+## 배: 물결 흔들림 기울기(도, bob과 같은 박자).
+@export var rock_tilt: float = 0.0
+## 배 물결(항적): 자취 칸 2줄 (길이 = 몸 폭 비, 두께 px), 이 속도(px/초)에서 다 진해진다. 알파 0이면 없음.
+@export var wake_color: Color = Color(0.9, 0.94, 1.0, 0.0)
+@export var wake_size: Vector2 = Vector2(0.9, 18.0)
+@export var wake_speed: float = 300.0
+## 빠질 때(뒷걸음) 물결 진하기 배율.
+@export var wake_back: float = 0.35
+## 포구 불: 연기 칸(가운데 먹)을 주황으로 물들인 번쩍임 + 자취 칸 불줄기(길이·두께 px) + 흰 덩이 심. 수명(초), 크기(px). 알파 0이면 없음.
+@export var flash_color: Color = Color(1.0, 0.56, 0.18, 0.0)
+@export var flash_core: Color = Color(1.0, 0.84, 0.55, 1.0)
+@export var flash_size: float = 80.0
+@export_range(0.02, 1.0) var flash_life: float = 0.2
+@export var flash_jet: Vector2 = Vector2(90.0, 30.0)
+## 빠져나갈 때 뒤에 남기는 연기 수·색·수명(초).
+@export var exit_smoke: int = 0
+@export var smoke_color: Color = Color(0.4, 0.43, 0.52, 0.55)
+@export var smoke_life: float = 0.8
+## 빠질 때 배 뒤 먹 꼬리 (길이 = 몸 폭 비, 두께 px). 길이 0이면 없음.
+@export var exit_tail: Vector2 = Vector2(0.0, 16.0)
+
 @export_group("쏘는 것 (포탄·화살)")
 ## 날아가는 시간(초): 치는 순간에 떨어지게 이만큼 앞서 쏜다.
 @export var fly_time: float = 0.6
