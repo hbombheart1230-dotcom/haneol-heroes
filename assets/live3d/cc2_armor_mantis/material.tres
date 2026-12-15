@@ -4,5 +4,5 @@
 
 [resource]
 albedo_texture = ExtResource("1")
-roughness = 0.45
-metallic_specular = 0.55
+roughness = 0.5527864098548889
+metallic_specular = 0.5
