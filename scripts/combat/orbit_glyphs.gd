@@ -137,14 +137,20 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
 		InkPaint.ring(self, Vector2.ZERO, radius, Color(ring_color, ring_color.a * fade))  # 그림 없을 때는 얇은 붓 고리만 (원판 없음)
-	var n := maxi(glyphs.length(), 1)
+	var n := glyphs.length()
+	if n == 0:
+		return
 	var blot := Feedback.feel_data().splat_art
+	var done: Array[int] = []
 	for i in n:
 		var w := write_progress(_age, i, glyph_stagger, glyph_write)
 		if w <= 0.0:
 			continue
-		var p := Vector2.from_angle(_age * spin_speed + TAU * i / n) * radius
-		if blot and w < 1.0:  # 붓이 찍히는 먹 자국 (써지는 동안만)
+		if w >= 1.0:
+			done.append(i)
+			continue
+		var p := _glyph_at(i, n)
+		if blot:  # 붓이 찍히는 먹 자국 (써지는 동안만)
 			var bs := 70.0 * (0.5 + w) * glyph_scale
 			draw_texture_rect(blot, Rect2(p - Vector2.ONE * bs * 0.5, Vector2.ONE * bs), false,
 				Color(0.08, 0.06, 0.04, 0.7 * (1.0 - w)))
@@ -153,3 +159,24 @@ func _draw() -> void:
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-GLYPH_BOX * 0.5, GLYPH_PX * 0.35), glyphs[i], GLYPH_PX,
 			Color(glyph_color, glyph_color.a * fade * minf(w * 1.6, 1.0)), GLYPH_BOX, Color(0, 0, 0, 0.7 * fade * w), 5)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_written(done, n, fade)
+
+
+## 다 써진 글자: 변환 하나 안에서 외곽선을 모두, 그다음 글자를 모두 (글자마다 변환·외곽선이 끼면 그리기가 글자마다 갈린다, 12-15 재기).
+func _draw_written(done: Array[int], n: int, fade: float) -> void:
+	if done.is_empty():
+		return
+	var k := maxf(glyph_scale, 0.01)
+	var off := Vector2(-GLYPH_BOX * 0.5, GLYPH_PX * 0.35)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * k)
+	for i in done:
+		draw_string_outline(UiStyle.TITLE_FONT, _glyph_at(i, n) / k + off, glyphs[i], HORIZONTAL_ALIGNMENT_CENTER, GLYPH_BOX,
+			GLYPH_PX, 5, Color(0, 0, 0, 0.7 * fade * glyph_color.a))
+	var col := Color(glyph_color, glyph_color.a * fade)
+	for i in done:
+		draw_string(UiStyle.TITLE_FONT, _glyph_at(i, n) / k + off, glyphs[i], HORIZONTAL_ALIGNMENT_CENTER, GLYPH_BOX, GLYPH_PX, col)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _glyph_at(i: int, n: int) -> Vector2:
+	return Vector2.from_angle(_age * spin_speed + TAU * i / n) * radius
