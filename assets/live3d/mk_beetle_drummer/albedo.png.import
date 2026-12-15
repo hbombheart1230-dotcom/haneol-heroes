@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dt7rki3w2e7eo"
-path.bptc="res://.godot/imported/albedo.png-bfc48573c864fd83b35e62ded29e3c38.bptc.ctex"
-path.astc="res://.godot/imported/albedo.png-bfc48573c864fd83b35e62ded29e3c38.astc.ctex"
+path.s3tc="res://.godot/imported/albedo.png-bfc48573c864fd83b35e62ded29e3c38.s3tc.ctex"
+path.etc2="res://.godot/imported/albedo.png-bfc48573c864fd83b35e62ded29e3c38.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,12 +13,12 @@ metadata={
 [deps]
 
 source_file="res://assets/live3d/mk_beetle_drummer/albedo.png"
-dest_files=["res://.godot/imported/albedo.png-bfc48573c864fd83b35e62ded29e3c38.bptc.ctex", "res://.godot/imported/albedo.png-bfc48573c864fd83b35e62ded29e3c38.astc.ctex"]
+dest_files=["res://.godot/imported/albedo.png-bfc48573c864fd83b35e62ded29e3c38.s3tc.ctex", "res://.godot/imported/albedo.png-bfc48573c864fd83b35e62ded29e3c38.etc2.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=true
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

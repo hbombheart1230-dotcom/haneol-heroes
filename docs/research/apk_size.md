@@ -148,3 +148,20 @@
 - 함정: `data/feel/stride_table.tres`는 모든 시트 경로를 글자 열쇠로 적어 둬 단순 경로 검색으로는 다 '쓰임'으로 보인다.
 - Play: Godot AAB는 게임 자료를 install-time 애셋 팩(`assetPackInstallTime`)에 넣는다. 한도는 기본 모듈 500MB·애셋 팩 하나 1.5GB·합 4GB
   (support.google.com/googleplay/android-developer/answer/9859372), 200MB는 모바일 데이터 경고뿐. 자세한 예상·나눌 계획은 메인 노트 apk_size_12-14.md.
+
+## 2026-12-15 3D 적 텍스처 VRAM 압축 (사용자 "당연한 거 아냐? ASTC")
+
+- 대상: `assets/live3d/<적>/albedo.png` 67장 (대장·정예·중장·잡몹 3D 모델). 영웅 4명과 `props`(무기)는 그대로.
+  `compress/mode=2`(VRAM), 밉맵 켬. 프로젝트 설정 `import_etc2_astc=true` 이미 켜짐.
+- 20.7(16e54e23) Android pck를 deflate로 잰 크기 (APK는 assets를 deflate로 담는다, 20.6 APK에서 확인):
+  | | pck | deflate(APK 몫) | 3D 텍스처 71장 deflate |
+  |---|---|---|---|
+  | 전 (무손실 63·손실 WebP 8) | 956.3 MiB | 947.1 | 357.9 |
+  | ASTC 4x4 (`high_quality=true`) | 928.8 | 891.9 (−55) | 302.8 |
+  | **ETC2 (`high_quality=false`, 채택)** | 766.1 | **724.1 (−223)** | 135.0 |
+- ASTC 4x4는 픽셀당 8비트라 무손실 파일과 크기가 거의 같다. 이미 손실 WebP였던 대장 4개는 오히려 3.6 MiB씩 커진다.
+  알베도에 알파가 없어 ETC2는 RGB 4비트.
+- 비디오 메모리: 2048 무손실 = RGBA8+밉맵 약 21 MiB → ETC2 약 2.7 MiB (ASTC 5.3 MiB).
+- 근접 비교 (`tools/live3d/vram_closeup.gd`, 대장 와키자카·신라 구원, 정예 이마이·다카하시, 중장 까망이·사스, 1배·2배):
+  같은 pck를 두 번 찍은 잡음 PSNR 40~65 dB, ASTC 39.7~52.8, ETC2 37.4~43.9 → 눈으로 차이 없음. 무손실로 남긴 모델 없음.
+- 지킴이: `tests/test_live3d_vram_import.gd` (적 = VRAM·ETC2·밉맵, 영웅 그대로, 예외는 KEEP_LOSSLESS).
