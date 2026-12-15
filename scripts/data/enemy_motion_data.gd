@@ -51,8 +51,8 @@ static var _cache: EnemyMotionData
 @export var gait: MoveBodyData
 ## 이 빠르기 몫(move_speed 대비) 넘게 가면 '가는 중' — 넘어설 때 출발 숙임, 떨어질 때 멈춤 젖힘.
 @export var gait_go_ratio: float = 0.3
-## 그림 갱신이 건너뛴 물리 걸음을 한 번에 따라잡는 상한 (잡몹은 두 걸음에 한 번 갱신).
-@export var gait_max_catchup: int = 4
+## 그림 갱신이 건너뛴 물리 걸음을 한 번에 따라잡는 상한 (잡몹은 두 그리기 프레임에 한 번 갱신, 물리 따라잡기 상한 4걸음 × 2).
+@export var gait_max_catchup: int = 8
 
 
 static func get_default() -> EnemyMotionData:

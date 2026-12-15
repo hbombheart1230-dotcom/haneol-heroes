@@ -57,7 +57,7 @@ static func shake_px(e: Enemy) -> float:
 	if e._shake_left <= 0.0:
 		return 0.0
 	var px := HitReaction.shake_px(Feedback.feel_data().hit_shake_px, e._shake_left, e._shake_total)
-	return px if Engine.get_physics_frames() % 2 == 0 else -px
+	return px if Engine.get_process_frames() % 2 == 0 else -px  # 그리기 프레임마다 좌우 (한 프레임에 물리 걸음이 여럿이어도 떨림이 보이게)
 
 
 ## 기절·넘어짐: 쫓지도 치지도 않고 넉백·크게 날리기만 받는다 (기절시키는 큰 기술도 바로 날아간다).

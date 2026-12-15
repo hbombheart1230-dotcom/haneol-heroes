@@ -317,7 +317,7 @@ func _physics_process(delta: float) -> void:
 	_ice_chase = chase
 	velocity = chase + knockback + launch.tick(delta)
 	if sprite:
-		EnemySprite.tick(self, busy)
+		EnemySpriteFrame.step(self, busy)  # 잡몹은 그리기 프레임당 한 번
 	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * (react.knock_damping_mult if react else 1.0) * IceSlide.knock_damping(ice) * delta + 1.0)
 	move_and_slide()
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
