@@ -25,7 +25,7 @@ func _run() -> void:
 	var mode := int(a[3]) if a.size() > 3 else 0
 	DirAccess.make_dir_recursive_absolute(out)
 	SkillGrowthData.mode = mode
-	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
+	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]  # 처음 보는 이름: 같은 번호로 남은 옛 설정이 무대·영웅을 덮지 않게 (12-15)
 	seed(5)
 	var main: Node = await ShotStage.open(self, stage, &"yi_sun_sin")
 	for i in 240:
