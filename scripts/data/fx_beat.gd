@@ -1,0 +1,44 @@
+class_name FxBeat
+extends Resource
+## 짜인 연출의 한 박자 (순신 12-15 '그림 한 덩이' → 예비·충격·잇기·흩어짐): 작은 붓 그림 하나를 정한 시각·자리에 여러 번 터뜨린다.
+## 자리는 기술이 준 길(path, 0~1) 위 또는 가운데 둘레. 성장 단계는 그림을 키우지 않고 수(count_by_stage)·새 박자(from_stage)로 는다.
+## 그리기는 본 그림과 같은 길(Feedback.vfx_burst → VfxDecals): 새 셰이더·새 노드 없음. 겉모습만, 판정·수치 그대로.
+
+enum Phase { PREP, IMPACT, FOLLOW, FADE }
+enum Place { CENTER, PATH }
+enum Dir { KEEP, OUT, ALONG }
+
+## 어느 마디인지 (시험·판 표시용; 시각은 at이 정한다).
+@export var phase: Phase = Phase.IMPACT
+@export var vfx: SkillVfxData
+## 이 단계부터 / 이 단계까지 (-1 = 끝까지).
+@export var from_stage: int = 0
+@export var to_stage: int = -1
+## 단계(0~4)마다 몇 번 터뜨리나. 비면 1.
+@export var count_by_stage: PackedInt32Array = PackedInt32Array()
+## 첫 번째가 본 그림 뒤 몇 초에, 다음은 every초씩 늦게.
+@export var at: float = 0.0
+@export var every: float = 0.0
+## PATH: 길의 span.x → span.y 구간에 고르게 (길이 없으면 CENTER). CENTER: 가운데 + offset.
+@export var place: Place = Place.CENTER
+@export var span: Vector2 = Vector2(0.0, 1.0)
+## PATH에서 길 위 자리 p에 p × path_time초를 더한다 (용 머리가 지나갈 때 그 자리에서 터짐). 0 = 시각은 at·every만.
+@export var path_time: float = 0.0
+## 놓는 자리 보탬 (기준 반경 배수, x = 앞, y = 왼쪽).
+@export var offset: Vector2 = Vector2.ZERO
+## 자리마다 흩뜨림 (기준 반경 배수, 결정적: 차례로 번갈아).
+@export var scatter: float = 0.0
+## 그림을 맞출 반경 = 기준 반경 × size_k.
+@export var size_k: float = 0.2
+## KEEP = 기술 방향, OUT = 가운데에서 바깥, ALONG = 길 진행 방향.
+@export var dir_mode: Dir = Dir.KEEP
+
+
+func on_at(stage: int) -> bool:
+	return stage >= from_stage and (to_stage < 0 or stage <= to_stage)
+
+
+func count_at(stage: int) -> int:
+	if count_by_stage.is_empty():
+		return 1
+	return count_by_stage[clampi(stage, 0, count_by_stage.size() - 1)]

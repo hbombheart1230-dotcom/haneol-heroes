@@ -16,6 +16,8 @@ extends SkillDef
 @export var fan: FanWaveData
 ## 먹 용 (사용자 12-08): 있으면 부채 파도 그림 대신 칼끝에서 솟아 부채를 휘감고 지나가는 바다 용, 그 각도 순서로 벤다. 판정·피해 그대로.
 @export var dragon: InkDragonData
+## 짜인 연출 (12-15 시제품): 용 머리 길을 따라 작은 붓 그림이 예비·충격·잇기·흩어짐 순서로 (FxBeatSeq). 비면 없음. 그림만.
+@export var fx_beats: FxBeatSeq
 @export_group("겹물결 (판 안 패)")
 ## 베기 횟수. 2 이상이면 beat_interval초마다 같은 자리를 다시 한 바퀴 벤다 (한 번에 피해 damage 그대로, 고리도 다시).
 @export var beats: int = 1
@@ -143,7 +145,9 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		BodyMotion.lunge(ctx.player, self, dir)
 	var targets := fan_targets(ctx, center, dir)
 	if dragon:
-		InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg, vfx_level)
+		var head := InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg, vfx_level)
+		if fx_beats and head:
+			FxBeatPlay.play(fx_beats, vfx_level, center, dir, reach + ring_edge_px, func(p: float) -> Vector2: return center + head.point(p))  # 용 머리 길 (center 기준 → 세계)
 		for i in GrowthStep.n(dragon.extra_by_stage, vfx_level, 0):  # 높은 단계: 번갈아 반대로 휘감는 용이 더 붙는다 (12-10)
 			var twin := InkDragonFx.spawn(ctx, dragon, center, dir, (reach + ring_edge_px) * (0.9 - 0.1 * (i / 2)), fan.deg, vfx_level)
 			if twin:
