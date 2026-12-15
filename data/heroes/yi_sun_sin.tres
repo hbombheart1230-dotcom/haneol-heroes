@@ -31,7 +31,8 @@
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_lunge.tres" id="bm_lunge"]
 [ext_resource type="Resource" path="res://data/heroes/fan/yi_sun_sin_haeryong_fan.tres" id="fan_haeryong"]
 [ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin.tres" id="ink_dragon"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/haeryong_beats.tres" id="haeryong_beats"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/haeryong_beats_d.tres" id="haeryong_beats"]
+[ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_hit_counter.tres" id="vfx_hit_counter"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/uldolmok_beats.tres" id="uldolmok_beats"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_blink.tres" id="bm_blink"]
 [ext_resource type="Resource" path="res://data/heroes/dash/yi_sun_sin.tres" id="dash_style"]
@@ -268,10 +269,10 @@ cuts = 3
 cut_gap = 0.08
 impact_ahead = 0.62
 impact_fit = 0.4
-vfx_ahead = 0.78
+vfx_ahead = 0.68
 vfx_fit = 0.36
 vfx_cast = ExtResource("vfx_cast")
-vfx_hit = ExtResource("vfx_hit")
+vfx_hit = ExtResource("vfx_hit_counter")
 vfx_impact = ExtResource("vs_counter")
 blade_art = ExtResource("art_tidal_crest_1")
 sfx_layers = Array[StringName]([&"gugak_buk", &"gugak_big"])

@@ -13,3 +13,5 @@ burst_from_stage = 2
 extra_by_stage = PackedInt32Array(0, 0, 0, 1, 2)
 head_tex = ExtResource("2_head")
 body_tex = ExtResource("3_body")
+head_rim = Color(0.04, 0.07, 0.15, 0.85)
+head_rim_size = 1.12

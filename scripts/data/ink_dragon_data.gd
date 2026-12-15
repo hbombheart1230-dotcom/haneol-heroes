@@ -15,6 +15,9 @@ extends Resource
 @export var body_width: float = 104.0
 @export var body_len: float = 0.6
 @export var tint: Color = Color(0.8, 0.92, 0.96, 0.97)
+## 머리 먹 테두리 (안 D, 12-15 Gemini '짙은 먹 명암을 용머리 테두리에'): a > 0이면 머리를 head_rim_size배로 이 색으로 먼저 (그리기 +1).
+@export var head_rim: Color = Color(0, 0, 0, 0)
+@export var head_rim_size: float = 1.12
 ## 부채 파도의 물보라(FanWaveData.burst_vfx)도 낼지. 끄면 용만 (흰 물보라가 용을 가리지 않게, 그리기도 덜).
 @export var keep_burst: bool = false
 ## 성장 단계(0~4)마다 머리·몸 크기 배율 (사용자 12-10 '단계 발전이 안 보여, 초반에도'). 비면 1.

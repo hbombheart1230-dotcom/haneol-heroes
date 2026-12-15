@@ -115,5 +115,9 @@ func _draw() -> void:
 		var tan := (point(h + 0.01) - point(h - 0.01)).normalized()
 		draw_set_transform(at, tan.angle() - data.head_angle * side, Vector2(1.0, side))
 		var s := data.head_size * size_k * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
+		if data.head_rim.a > 0.0:  # 먹 테두리 먼저
+			var o := s * data.head_rim_size
+			draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,
+				Color(data.head_rim, data.head_rim.a * _alpha()))
 		draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -5,7 +5,7 @@ extends Resource
 ## 그리기는 본 그림과 같은 길(Feedback.vfx_burst → VfxDecals): 새 셰이더·새 노드 없음. 겉모습만, 판정·수치 그대로.
 
 enum Phase { PREP, IMPACT, FOLLOW, FADE }
-enum Place { CENTER, PATH }
+enum Place { CENTER, PATH, TARGETS }
 enum Dir { KEEP, OUT, ALONG }
 
 ## 어느 마디인지 (시험·판 표시용; 시각은 at이 정한다).
@@ -20,6 +20,7 @@ enum Dir { KEEP, OUT, ALONG }
 @export var at: float = 0.0
 @export var every: float = 0.0
 ## PATH: 길의 span.x → span.y 구간에 고르게 (길이 없으면 CENTER). CENTER: 가운데 + offset.
+## TARGETS: 기술이 준 맞은 적 자리마다 하나 (그 적이 맞는 시각 + at, 수 = count_at 상한, 비면 6). 방향은 가운데 → 적.
 @export var place: Place = Place.CENTER
 @export var span: Vector2 = Vector2(0.0, 1.0)
 ## PATH에서 길 위 자리 p에 p × path_time초를 더한다 (용 머리가 지나갈 때 그 자리에서 터짐). 0 = 시각은 at·every만.
@@ -42,6 +43,8 @@ enum Dir { KEEP, OUT, ALONG }
 @export var over_color: Color = Color(0.1, 0.16, 0.3, 0.85)
 ## 먹 테두리: 같은 그림을 폭 × over_rim으로 먹색 먼저 (붉은 적 몸 위에서 대비, Codex 12-15 2차). 0 = 없음.
 @export var over_rim: float = 0.0
+## 0보다 크면 몸 위 그림 길이를 이 px로 고정 (적 몸 너비 기준: 몸 밖으로 10~20% 튀어나오게, Codex 12-15 3차). 0 = 반경 배수.
+@export var over_px: float = 0.0
 
 
 func is_over() -> bool:

@@ -180,7 +180,7 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 	if skill == null or skill.vfx_impact == null:
 		return
 	var v := skill.vfx_impact
-	if v.has_bolt() and fx:
+	if v.has_bolt() and fx and GrowthStep.on(v.bolt_from_stage, skill.vfx_level):
 		var bs := LookDecor.bolt_style(v)  # 기술 모습 성장: 색·먹 그림자
 		fx.add_bolt(pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time, bs[0], v.bolt_segments,
 			v.bolt_jitter, SkillCtxFx.bolt_alpha(self, v), bs[1], bs[2])

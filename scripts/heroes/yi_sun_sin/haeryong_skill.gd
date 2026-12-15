@@ -144,10 +144,9 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	if BodyMotion.owns(ctx.player, self):  # 집 소환·다른 영웅 몸으로 쓸 때는 몸을 내딛지 않는다 (HomeSummonCast)
 		BodyMotion.lunge(ctx.player, self, dir)
 	var targets := fan_targets(ctx, center, dir)
+	var head: InkDragonFx = null
 	if dragon:
-		var head := InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg, vfx_level)
-		if fx_beats and head:
-			FxBeatPlay.play(fx_beats, vfx_level, center, dir, reach + ring_edge_px, func(p: float) -> Vector2: return center + head.point(p))  # 용 머리 길 (center 기준 → 세계)
+		head = InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg, vfx_level)
 		for i in GrowthStep.n(dragon.extra_by_stage, vfx_level, 0):  # 높은 단계: 번갈아 반대로 휘감는 용이 더 붙는다 (12-10)
 			var twin := InkDragonFx.spawn(ctx, dragon, center, dir, (reach + ring_edge_px) * (0.9 - 0.1 * (i / 2)), fan.deg, vfx_level)
 			if twin:
@@ -182,6 +181,9 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 			delays.append(InkDragonFx.pass_time(dragon, dir, half, dir.angle_to(en.global_position - center)))
 		else:
 			delays.append(wave_delay(dist))
+	if fx_beats:  # 짜인 연출: 용 머리 길 (center 기준 → 세계) + 맞는 적마다 그 시각에 (몸 위 호)
+		var path := (func(p: float) -> Vector2: return center + head.point(p)) if head else Callable()
+		FxBeatPlay.play(fx_beats, vfx_level, center, dir, reach + ring_edge_px, path, FxBeatPlay.hits_of(targets, 0.0, delays))
 	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)
 		return ctx.hit(en, damage), dragon.sweep_time if dragon else fan.wave_time, delays)
