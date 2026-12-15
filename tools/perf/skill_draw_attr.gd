@@ -24,11 +24,15 @@ func _run() -> void:
 	var slots := (a[2] if a.size() > 2 else "CHARGE,COUNTER,DASH,TAP").split(",")
 	for hero in heroes:
 		GameSettings.settings_path = OS.get_user_data_dir() + "/attr_settings_%d.cfg" % OS.get_process_id()
-		GameSettings.hero_stages = {}
 		ShotStage.skip_menus(STAGES[hero], StringName(hero))
+		GameSettings.save_settings()
 		var main: Node = await ShotStage.open(self, STAGES[hero], StringName(hero))
-		await _wait(1.0)
+		await _frames(200)
 		var player := main.get_node("Player") as Player
+		if player.hero.id != StringName(hero):  # 시작 흐름이 저장된 영웅 적용을 막는다 — 직접 바꾼다
+			player.change_hero(main.hero_by_id(StringName(hero)))
+			await _wait(0.5)
+		print("[drawattr] hero 요청=%s 실제=%s settings.hero_id=%s playable=%s" % [hero, player.hero.id, GameSettings.hero_id, main.heroes.map(func(h): return "%s:%s" % [h.id, h.playable])])
 		player.grant_invulnerability(99999.0)
 		var caster := player.get_node("SkillCaster") as SkillCaster
 		var spawner := main.get_node("EnemySpawner") as EnemySpawner
@@ -59,6 +63,11 @@ func _run() -> void:
 				for cc in c.get_children():
 					if cc.get_child_count() > 8:
 						line += await _probe(cc, "sub:" + c.name + "/" + cc.name, full)
+			var fxl := main.get_node_or_null("FxLayer")
+			if fxl:
+				for c in fxl.get_children():  # 효과 층 바로 아래: 하나씩, 그리고 그 아래를 종류·이름 묶음으로
+					line += await _probe(c, "fx:" + c.name + "(" + str(c.get_child_count()) + ")", full)
+					line += await _probe_groups(c, full)
 			for cls in CLASSES:
 				line += await _probe_class(main, cls, full)
 			paused = false
@@ -84,6 +93,37 @@ func _probe(node: Node, label: String, full: int) -> String:
 	ci.visible = was
 	var gain := full - d
 	return "" if gain < 4 else " %s=%d" % [label, gain]
+
+
+func _group_key(n: Node) -> String:
+	var sc: Script = n.get_script()
+	var tag: String = String(sc.get_global_name()) if sc else ""
+	return tag if tag != "" else n.get_class()
+
+
+func _probe_groups(parent: Node, full: int) -> String:
+	var groups := {}
+	for n in parent.get_children():
+		if n is CanvasItem and (n as CanvasItem).visible:
+			var k := _group_key(n)
+			if not groups.has(k):
+				groups[k] = []
+			groups[k].append(n)
+	var out := ""
+	for k in groups:
+		var arr: Array = groups[k]
+		if arr.size() < 3:
+			continue
+		for n in arr:
+			(n as CanvasItem).visible = false
+		await _frames(2)
+		var d := _draws()
+		for n in arr:
+			(n as CanvasItem).visible = true
+		var gain := full - d
+		if gain >= 4:
+			out += " grp:%s/%s(%d)=%d" % [parent.name, k, arr.size(), gain]
+	return out
 
 
 func _probe_class(main: Node, cls: String, full: int) -> String:
