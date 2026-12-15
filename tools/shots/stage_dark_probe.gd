@@ -29,7 +29,7 @@ func _run() -> void:
 func _shot(st: StringName, hero: StringName, variant: String, out: String) -> void:
 	var tag := "%s_%s" % [st, variant.replace(".", "_")]
 	var theme := load("res://data/stages/%s.tres" % st) as StageTheme
-	var keep := {"clar": theme.enemy_clarity, "look": theme.look, "vig": theme.vignette,
+	var keep := {"clar": theme.enemy_clarity, "look": theme.look, "vig": theme.vignette, "fv": theme.floor_value,
 		"wash": theme.zones[0].wash if theme.zones.size() > 0 else Color(0, 0, 0, 0)}
 	var vs := variant.split(".")
 	if vs.has("noclar"):
@@ -59,6 +59,11 @@ func _shot(st: StringName, hero: StringName, variant: String, out: String) -> vo
 	while Time.get_ticks_msec() - t0 < 5000:
 		await process_frame
 	(main.get_node("HUD") as CanvasLayer).visible = false
+	var arena := main.get_node_or_null("Arena") as Arena
+	if arena and arena.map:
+		var mm := arena.map.material as ShaderMaterial
+		print("MAP %s mat %s mod %s self %s" % [tag, [mm.get_shader_parameter("value_mult"), mm.get_shader_parameter("contrast"),
+			mm.get_shader_parameter("tint_mix")] if mm else "none", arena.map.modulate, arena.map.self_modulate])
 	_clear(spawner)
 	for i in 20:
 		await process_frame
@@ -91,6 +96,7 @@ func _shot(st: StringName, hero: StringName, variant: String, out: String) -> vo
 	theme.enemy_clarity = keep["clar"]
 	theme.look = keep["look"]
 	theme.vignette = keep["vig"]
+	theme.floor_value = keep["fv"]
 	if theme.zones.size() > 0:
 		theme.zones[0].wash = keep["wash"]
 
@@ -101,7 +107,7 @@ func _tweak(theme: StageTheme, vs: PackedStringArray) -> void:
 	var lk: StageLook = theme.look.duplicate() if theme.look else null
 	var cl: EnemyClarity = theme.enemy_clarity.duplicate() if theme.enemy_clarity else null
 	for v in vs:
-		var m := RegEx.create_from_string("^(lv|lc|lp|lt|pool|vig|lift|wash)(\\d+)$").search(v)
+		var m := RegEx.create_from_string("^(lv|lc|lp|lt|ls|fv|pool|vig|lift|wash)(\\d+)$").search(v)
 		if m == null:
 			continue
 		var f := float(m.get_string(2)) / 100.0
@@ -110,6 +116,8 @@ func _tweak(theme: StageTheme, vs: PackedStringArray) -> void:
 			"lc": lk.contrast = f
 			"lp": lk.pivot = f
 			"lt": lk.tint_mix = f
+			"ls": lk.saturation = f
+			"fv": theme.floor_value = f
 			"pool": lk.pools_per_mpx = f
 			"vig": theme.vignette = f
 			"lift": cl.lift_add = f
