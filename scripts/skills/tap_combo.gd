@@ -32,12 +32,12 @@ func decide(hits_needed: int, can_hit: bool, finisher_ready: bool) -> Action:
 	return Action.HIT if can_hit else Action.BUFFERED
 
 
-## 손으로 한 타 냈다. 반환: 이번 타의 연계 동작 번호 (1·2·3).
+## 손으로 한 타 냈다. 반환: 이번 타의 연계 동작 번호 (1·2·3, d.chain_first_step부터).
 ## 이미 다 찼는데 마무리 대신 친 타(마무리 쿨타임 중)는 1타부터 다시 센다 — 쿨타임이 풀린 뒤 1타 하나 뒤
 ## 탭이 마무리로 새던 경로 (사용자 판 07f0d8f "4타가 아무 때나").
-func on_hit(hits_needed: int, chain_len: int) -> int:
+func on_hit(hits_needed: int, d: BasicAttackData) -> int:
 	streak = 1 if streak >= maxi(hits_needed, 1) else streak + 1
-	step = step % maxi(chain_len, 1) + 1
+	step = ComboSteps.next_step(step, d)
 	_since = 0.0
 	_buffer = 0.0
 	return step

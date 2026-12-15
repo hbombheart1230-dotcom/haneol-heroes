@@ -4,6 +4,12 @@ extends RefCounted
 ## 배열은 1타부터 차례로, 모자라면 마지막 값, 비었으면 기본값.
 
 
+## 다음 연계 동작 번호: chain_first_step부터 chain_len까지 돌고, 처음(0)이거나 끝이면 첫 동작으로.
+static func next_step(step: int, d: BasicAttackData) -> int:
+	var first := clampi(d.chain_first_step, 1, maxi(d.chain_len, 1))
+	return first if step < first or step >= d.chain_len else step + 1
+
+
 static func at(arr: PackedFloat32Array, step: int, fallback: float) -> float:
 	if arr.is_empty():
 		return fallback

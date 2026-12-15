@@ -238,11 +238,11 @@ func _melee(from: Vector2, toward: Vector2, enemy_list: Array, step: int = -1) -
 	_strike(from, enemy_list)
 
 
-## 다음 연계 번호: window초 안에 이어지면 하나 더, 마지막 다음이나 끊기면 1 (chain_len 0 = 늘 1).
+## 다음 연계 번호: window초 안에 이어지면 하나 더, 마지막 다음이나 끊기면 첫 동작 (chain_first_step, chain_len 0 = 늘 1).
 static func next_chain_step(step: int, since: float, d: BasicAttackData) -> int:
-	if d.chain_len <= 0 or since > d.chain_window or step >= d.chain_len:
+	if d.chain_len <= 0:
 		return 1
-	return step + 1
+	return ComboSteps.next_step(0 if since > d.chain_window else step, d)
 
 
 ## 이번 근접이 연계 마지막 강타인지.

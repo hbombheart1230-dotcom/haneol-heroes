@@ -32,7 +32,7 @@ static func tap(c: SkillCaster) -> SkillCaster.Slot:
 			c.combo_count.emit(c.kit.combo_hits + 1)  # 마무리 = 4타
 			return SkillCaster.Slot.TAP
 		TapCombo.Action.HIT:
-			atk.manual_strike(c.combo.on_hit(c.kit.combo_hits, atk.stats().chain_len), c.kit.ranged_taps)
+			atk.manual_strike(c.combo.on_hit(c.kit.combo_hits, atk.stats()), c.kit.ranged_taps)
 			_arm(c)  # 4타 자동: 손으로 찬 3타도 마무리를 기다린다
 		TapCombo.Action.BUFFERED:  # 마무리 동작 중이면 풀릴 때까지 한 번 기억 (자동 평타가 먼저 먹지 않게)
 			var keep := c.kit.tap_buffer + (atk.busy_left() if atk else 0.0)
@@ -68,7 +68,7 @@ static func gap(c: SkillCaster) -> float:
 	if atk == null or c.kit == null:
 		return 0.0
 	var d := atk.stats()
-	var next := c.combo.step % maxi(d.chain_len, 1) + 1  # 다음 타 번호의 박자 (빠름·빠름·묵직)
+	var next := ComboSteps.next_step(c.combo.step, d)  # 다음 타 번호의 박자 (빠름·빠름·묵직)
 	return (d.ranged_interval if c.kit.ranged_taps else d.melee_interval) * ComboSteps.at(d.step_gap_mults, next, c.kit.tap_min_gap_mult)
 
 
