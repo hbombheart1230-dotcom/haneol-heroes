@@ -40,6 +40,7 @@ func _shot(st: StringName, hero: StringName, variant: String, out: String) -> vo
 		theme.vignette = 0.0
 	if vs.has("nowash") and theme.zones.size() > 0:
 		theme.zones[0].wash = Color(0, 0, 0, 0)
+	_tweak(theme, vs)
 	EnemyLook._cache.clear()
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_%d.cfg" % OS.get_process_id()
 	ShotStage.skip_menus(st, hero)
@@ -92,6 +93,31 @@ func _shot(st: StringName, hero: StringName, variant: String, out: String) -> vo
 	theme.vignette = keep["vig"]
 	if theme.zones.size() > 0:
 		theme.zones[0].wash = keep["wash"]
+
+
+## 숫자 판 (100분율): lvN value_mult · lcN contrast · lpN pivot · ltN tint_mix · poolN pools_per_mpx
+## · vigN vignette · liftN enemy_clarity.lift_add · washN 구역 물들임 알파.
+func _tweak(theme: StageTheme, vs: PackedStringArray) -> void:
+	var lk: StageLook = theme.look.duplicate() if theme.look else null
+	var cl: EnemyClarity = theme.enemy_clarity.duplicate() if theme.enemy_clarity else null
+	for v in vs:
+		var m := RegEx.create_from_string("^(lv|lc|lp|lt|pool|vig|lift|wash)(\\d+)$").search(v)
+		if m == null:
+			continue
+		var f := float(m.get_string(2)) / 100.0
+		match m.get_string(1):
+			"lv": lk.value_mult = f
+			"lc": lk.contrast = f
+			"lp": lk.pivot = f
+			"lt": lk.tint_mix = f
+			"pool": lk.pools_per_mpx = f
+			"vig": theme.vignette = f
+			"lift": cl.lift_add = f
+			"wash": theme.zones[0].wash.a = f
+	if lk:
+		theme.look = lk
+	if cl and theme.enemy_clarity:
+		theme.enemy_clarity = cl
 
 
 ## 1물결 적 종류 (없으면 spawn_table).
@@ -147,8 +173,9 @@ func _enemy(tag: String, e: Enemy, img: Image, bg: Image) -> void:
 	if e.sprite == null:
 		return
 	var tex := e.sprite.sprite_frames.get_frame_texture(e.sprite.animation, e.sprite.frame)
-	var half := (tex.get_size() * e.sprite.global_scale) * 0.5 if tex else Vector2(80, 120)
-	var c := root.get_canvas_transform() * e.sprite.global_position
+	var k := root.get_final_transform().get_scale().x  # 330x587 창 = 720x1280 바탕을 줄여 그림
+	var half := (tex.get_size() * e.sprite.global_scale) * 0.5 * k if tex else Vector2(80, 120) * k
+	var c := root.get_final_transform() * (root.get_canvas_transform() * e.sprite.global_position)
 	var full := Rect2i(Vector2i.ZERO, img.get_size())
 	var r := Rect2i(Vector2i(c - half), Vector2i(half * 2.0)).intersection(full)
 	var ls := PackedFloat32Array()
