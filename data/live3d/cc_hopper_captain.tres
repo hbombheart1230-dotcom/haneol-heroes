@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="Live3DHeroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_vpexq"]
+
+[resource]
+script = ExtResource("1_vpexq")
+model_path = "res://assets/live3d/cc_grasshopper/model.scn"
+clips = Array[Dictionary]([{
+"file": "res://assets/live3d/cc_grasshopper/anims/idle.res",
+"key": "idle",
+"loop": true
+}, {
+"file": "res://assets/live3d/cc_grasshopper/anims/run2.res",
+"key": "run",
+"loop": true
+}, {
+"file": "res://assets/live3d/cc_grasshopper/anims/archeryshot.res",
+"key": "attack",
+"loop": false
+}, {
+"file": "res://assets/live3d/cc_grasshopper/anims/hitreaction.res",
+"key": "hit",
+"loop": false
+}, {
+"end": 6.3,
+"file": "res://assets/live3d/cc_grasshopper/anims/rightwardspin.res",
+"key": "down",
+"loop": false,
+"start": 0.55
+}, {
+"end": 0.45,
+"file": "res://assets/live3d/cc_grasshopper/anims/behitflyup.res",
+"key": "fly",
+"loop": false,
+"start": 0.05
+}, {
+"end": 1.6,
+"file": "res://assets/live3d/cc_grasshopper/anims/dyingbackwards.res",
+"key": "death",
+"loop": false,
+"start": 0.5
+}, {
+"end": 1.63,
+"file": "res://assets/live3d/cc_grasshopper/anims/archeryshot.res",
+"key": "l1_attack",
+"loop": false,
+"start": 0.37,
+"strike_i": 4,
+"times": [0.37, 0.63, 0.87, 1.03, 1.17, 1.4, 1.63]
+}])
+ortho_size = 2.2
+frame = 160
+render_scale = 2.0
+ink = {
+"grain": 0.0,
+"inner_line": 0.0,
+"line_px": 1.6,
+"wash_amount": 0.3
+}
+run_px_per_sec = 465.9
+upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

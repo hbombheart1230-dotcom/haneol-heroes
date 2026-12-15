@@ -25,3 +25,4 @@ bypass_cap = true
 marks = SubResource("M")
 draw_name = "잎 쓸기"
 draw_tags = PackedStringArray("lane")
+live_anim = &"l1_attack"

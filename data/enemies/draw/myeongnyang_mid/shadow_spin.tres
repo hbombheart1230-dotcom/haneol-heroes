@@ -18,3 +18,4 @@ move_name = "쌍칼 한 바퀴 베기"
 draw_name = "쌍칼 한 바퀴 베기"
 draw_tags = PackedStringArray("spin")
 move_tag = &"칼3"
+live_anim = &"l1_attack"

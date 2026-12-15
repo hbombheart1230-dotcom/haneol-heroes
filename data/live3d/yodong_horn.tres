@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="Live3DHeroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_5hbay"]
+
+[resource]
+script = ExtResource("1_5hbay")
+model_path = "res://assets/live3d/yodong_horn/model.scn"
+clips = Array[Dictionary]([{
+"end": 1.6,
+"file": "res://assets/live3d/yodong_horn/anims/idle.res",
+"key": "idle",
+"loop": true,
+"start": 0.0
+}, {
+"file": "res://assets/live3d/yodong_horn/anims/walkfightforward.res",
+"key": "run",
+"loop": true
+}, {
+"file": "res://assets/live3d/yodong_horn/anims/heavyhammerswing.res",
+"key": "attack",
+"loop": false
+}, {
+"end": 0.6,
+"file": "res://assets/live3d/yodong_horn/anims/hitreaction.res",
+"key": "hit",
+"loop": false,
+"start": 0.15,
+"times": [0.15, 0.35, 0.6]
+}, {
+"end": 2.97,
+"file": "res://assets/live3d/yodong_horn/anims/dead.res",
+"key": "down",
+"loop": false,
+"start": 0.31,
+"times": [0.31, 1.56, 1.72, 1.87, 1.95, 2.03, 2.34, 2.97]
+}, {
+"end": 2.0,
+"file": "res://assets/live3d/yodong_horn/anims/dead.res",
+"key": "fly",
+"loop": false,
+"start": 1.5
+}, {
+"end": 2.5,
+"file": "res://assets/live3d/yodong_horn/anims/dead.res",
+"key": "death",
+"loop": false,
+"start": 1.4
+}, {
+"end": 1.77,
+"file": "res://assets/live3d/yodong_horn/anims/heavyhammerswing.res",
+"key": "l1_attack",
+"loop": false,
+"start": 0.6,
+"strike_i": 4,
+"times": [0.6, 0.87, 1.1, 1.37, 1.53, 1.67, 1.77]
+}])
+ortho_size = 2.2
+frame = 160
+render_scale = 2.0
+ink = {
+"grain": 0.05,
+"ink": [0.086, 0.075, 0.102, 1.0],
+"inner_line": 0.076,
+"line_alpha": 0.85,
+"line_px": 1.6,
+"line_uniform": 1.0,
+"mid_lift": 0.09,
+"sat_boost": 0.17,
+"shadow_hue": 0.35,
+"tone": 0.6,
+"wash_amount": 0.38,
+"wash_cut": 0.76
+}
+upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

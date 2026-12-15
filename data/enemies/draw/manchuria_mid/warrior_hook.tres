@@ -19,3 +19,4 @@ move_name = "쇠갈고리 창"
 draw_name = "쇠갈고리 창"
 draw_tags = PackedStringArray("control", "pull")
 move_tag = &"창2"
+live_anim = &"l1_attack"

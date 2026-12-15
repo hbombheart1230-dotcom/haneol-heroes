@@ -16,3 +16,4 @@ bypass_cap = true
 draw_name = "갑판 내리찍기"
 draw_tags = PackedStringArray("heavy")
 move_tag = &"칼1"
+live_anim = &"l1_attack"

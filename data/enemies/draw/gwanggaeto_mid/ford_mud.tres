@@ -26,3 +26,4 @@ patch = SubResource("P")
 move_name = "여울 진흙"
 draw_name = "여울 진흙"
 draw_tags = PackedStringArray("field")
+live_anim = &"l1_attack"

@@ -26,3 +26,4 @@ marks = SubResource("M")
 move_name = "불화살 한 줄"
 draw_name = "불화살 한 줄"
 draw_tags = PackedStringArray("lane")
+live_anim = &"l1_attack"

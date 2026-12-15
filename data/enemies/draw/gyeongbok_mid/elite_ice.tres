@@ -29,3 +29,4 @@ move_name = "문 앞 얼음 땅"
 draw_name = "문 앞 얼음 땅"
 draw_tags = PackedStringArray("field")
 move_tag = &"지3"
+live_anim = &"l1_attack"

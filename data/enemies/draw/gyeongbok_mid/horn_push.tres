@@ -19,3 +19,4 @@ move_name = "나팔 밀쳐내기"
 draw_name = "나팔 밀쳐내기"
 draw_tags = PackedStringArray("control", "push")
 move_tag = &"지2"
+live_anim = &"l1_attack"

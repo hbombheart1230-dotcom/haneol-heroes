@@ -4,7 +4,15 @@ extends GdUnitTestSuite
 
 const Warm := preload("res://scripts/art/live3d/live3d_warm_rig.gd")
 const WAKI := preload("res://data/enemies/waegun_commander.tres")
-const DRUM := preload("res://data/enemies/cc_beetle_drummer.tres")  # 구운 그림 중간 우두머리 예 (한산 북잡이는 12-13부터 3D)
+## 구운 그림 중간 우두머리 예: 12-15부터 중장은 모두 3D라 구르미 사본에 3D 설정 이름이 없는 id·고해상 0을 준다.
+static var DRUM: EnemyData = _baked_mid()
+
+
+static func _baked_mid() -> EnemyData:
+	var d := (load("res://data/enemies/cc_beetle_drummer.tres") as EnemyData).duplicate() as EnemyData
+	d.id = &"test_baked_mid"
+	d.hires_render_scale = 0.0
+	return d
 const HANSAN := ["waegun_soldier", "waegun_gunner", "waegun_heavy", "waegun_captain", "waegun_drummer", "waegun_gunner_captain",
 	"waegun_elite", "waegun_commander"]
 
