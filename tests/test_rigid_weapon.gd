@@ -112,7 +112,8 @@ func test_empty_handed_elites_bake_with_a_weapon_prop_on_the_hand() -> void:
 		assert_int(props.size()).override_failure_message(id).is_equal(want[id])
 		for p: Dictionary in props:
 			assert_str(String(p["shape"])).is_equal("glb")
-			assert_str(String(p["path"])).starts_with("res://assets/models/meshy/props_weapons/")
+			assert_str(String(p["path"])).starts_with("res://assets/live3d/props/")  # 내보내는 폴더 (12-15: assets/models/*는 APK에 없음)
+			assert_bool(ResourceLoader.exists(String(p["path"]))).is_true()
 			assert_bool(String(p["bone"]) in ["RightHand", "LeftHand"]).is_true()
 
 

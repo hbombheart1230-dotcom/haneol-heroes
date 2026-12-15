@@ -41,6 +41,7 @@ damage = 20
 cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
+live_anim = &"l1_attack"
 
 [sub_resource type="Resource" id="El_ride2"]
 script = ExtResource("2_attack")
@@ -89,6 +90,7 @@ recovery = 0.35
 bypass_cap = true
 follow_up = SubResource("El_charge_follow")
 follow_gap = 0.35
+live_anim = &"l1_attack"
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")
@@ -151,6 +153,7 @@ stun_scale = 0.5
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.5568
 art_scale = 0.901
+hires_render_scale = 2.46875
 shot_scale = 1.3
 sprite_tint = Color(1, 1, 1, 1)
 sprite_offset = Vector2(0, -53.76)

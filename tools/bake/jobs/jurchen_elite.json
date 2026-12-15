@@ -63,5 +63,33 @@
         2.4
       ]
     }
-  ]
+  ],
+  "live3d_id": "jurchen_elite_captain",
+  "live3d_render_scale": 2.0,
+  "live_clips": [
+    {
+      "key": "walk",
+      "src": "Walk_Fight_Forward",
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "loop": true
+    },
+    {
+      "key": "l1_attack",
+      "src": "Thrust Slash",
+      "loop": false,
+      "times": [
+        0.0,
+        0.14,
+        0.28,
+        0.41,
+        0.55,
+        0.78,
+        1.0
+      ],
+      "strike_i": 4
+    }
+  ],
+  "live3d_max_tex": 2048,
+  "live3d_run_px": 496.5,
+  "live3d_walk_px": 81.2
 }

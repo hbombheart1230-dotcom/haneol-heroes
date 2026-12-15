@@ -72,5 +72,33 @@
       "start": 0.5,
       "end": 1.6
     }
-  ]
+  ],
+  "live3d_id": "cc2_hopper_leader",
+  "live3d_render_scale": 2.0,
+  "live3d_max_tex": 2048,
+  "live_clips": [
+    {
+      "key": "walk",
+      "src": "Walk_Fight_Forward",
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "loop": true
+    },
+    {
+      "key": "l1_attack",
+      "src": "Archery Shot",
+      "loop": false,
+      "times": [
+        0.37,
+        0.63,
+        0.87,
+        1.03,
+        1.17,
+        1.4,
+        1.63
+      ],
+      "strike_i": 4
+    }
+  ],
+  "live3d_run_px": 465.9,
+  "live3d_walk_px": 80.1
 }
