@@ -30,8 +30,9 @@ static func on_cast(tree: SceneTree, d: SkillDef, hero: HeroData) -> void:
 	if d == null:
 		return
 	SkillGrowthData.get_default().on_cast(d)
-	SkillCutin.play(tree, d, hero)  # SkillDef.cutin인 기술만 (지금은 없음)
-	play_all(d.sfx_layers)
+	if SkillFxGate.cutin(d):  # SkillDef.cutin인 기술이 cutin_from_stage에 닿았을 때만
+		SkillCutin.play(tree, d, hero)
+	play_all(SkillFxGate.cast_layers(d))
 
 
 static func play_all(kinds: Array[StringName]) -> void:

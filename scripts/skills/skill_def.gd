@@ -77,6 +77,13 @@ extends Resource
 @export var sfx_layers: Array[StringName] = []
 ## 내리꽂히는 순간(SkillContext.impact) 울리는 소리.
 @export var impact_sfx: StringName = &""
+## 큰 연출이 열리는 성장 단계 (0 = 처음부터, 사용자 12-15 '가', SkillFxGate). 판정·수치와 무관.
+## 컷인은 cutin_from_stage부터, sfx_layers 칸마다 sfx_layer_stages 같은 칸부터 (모자라면 0),
+## impact_sfx는 impact_sfx_from_stage부터 (그 전엔 impact_sfx_early, 비면 없음).
+@export var cutin_from_stage: int = 0
+@export var sfx_layer_stages: PackedInt32Array = PackedInt32Array()
+@export var impact_sfx_from_stage: int = 0
+@export var impact_sfx_early: StringName = &""
 ## 이 기술이 적을 맞힐 때마다 더 겹치는 소리 (영웅 공통 재질음 위에).
 @export var hit_layer_sfx: StringName = &""
 ## 계속 치는 기술(도는 글자·장판)의 발동 첫 닿음에 한 번 끊어 치는 명중 진동 (세종 정음진 4타; 사임당은 물 때마다 impact 진동이 따로 있어 끔).

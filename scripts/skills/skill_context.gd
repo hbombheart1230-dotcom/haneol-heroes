@@ -191,7 +191,7 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 		radius if fit_radius >= 0.0 else 0.0)
 	SkillCtxFx.edge_marks(self, v, pos, fit_radius if fit_radius >= 0.0 else radius)
 	Feedback.impact_haptic()
-	SkillStageFx.play(skill.impact_sfx, 0.06)
+	SkillStageFx.play(SkillFxGate.impact_sound(skill), 0.06)
 
 
 ## 지연 기술의 예고 (vfx_impact.gather_*): 떨어질·펼쳐질 자리로 기운이 모인다.
