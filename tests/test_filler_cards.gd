@@ -103,3 +103,14 @@ func test_guard_breakers_see_bonus_blocks() -> void:
 	assert_int(g.remaining()).is_equal(0)
 	PlayerGuard.add_bonus(player, 2)
 	assert_int(g.remaining()).is_equal(2)  # GrowthCounters 잔매가 보는 값
+
+
+func test_band_word_fits_the_card_not_the_default() -> void:
+	var d := UpgradeReadout.data()
+	for c in FillerCards.get_default().cards:
+		var k := UpgradeReadout.kind(c)
+		assert_str(String(k)).is_not_equal(String(d.default_kind))  # '세게'가 아님
+		assert_str(d.word(k)).is_not_empty()
+		assert_str(Loc.t(d.word(k))).is_not_empty()
+	assert_str(d.word(UpgradeReadout.kind(_card(&"filler_heal")))).is_equal("회복")
+	assert_str(d.word(UpgradeReadout.kind(_card(&"filler_guard")))).is_equal("막기")
