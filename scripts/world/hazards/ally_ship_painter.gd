@@ -34,7 +34,8 @@ func paint(part: int) -> void:
 			var at := Vector2(pose.x, pose.y)
 			if a > 0.0:
 				show._shadow(at + Vector2(0, size.y * d.shadow_drop), size.x, a)
-				_wake(at, side, size, a * AllyShowPlan.ship_speed(_pose(u - 0.04, i, anchor, side, launches), pose, d))
+				var fwd := 1.0 if u < 0.0 else d.wake_back  # 빠질 때(뒷걸음)는 옅게
+				_wake(at, side, size, a * fwd * AllyShowPlan.ship_speed(_pose(u - 0.04, i, anchor, side, launches), pose, d))
 				show._stamp(d.body_region, at, pose.z, size, Color(d.body_color, d.body_color.a * a), side > 0.0)
 		if part == HULL:
 			continue
@@ -77,7 +78,8 @@ func _wake(at: Vector2, side: float, size: Vector2, alpha: float) -> void:
 		var c := bow + Vector2(side * ln * 0.5, size.y * 0.08 * k)
 		show._stamp(d.trail_region, c, 0.0, Vector2(ln, d.wake_size.y * (1.0 - 0.3 * k)),
 			Color(d.wake_color, d.wake_color.a * alpha * (1.0 - 0.35 * k)), side < 0.0)  # 굵은 끝이 뱃머리
-	show._stamp(d.shot_region, bow, 0.0, Vector2.ONE * d.wake_size.y * 2.4, Color(d.wake_color, d.wake_color.a * alpha), false)
+	show._stamp(d.trail_region, bow + Vector2(side * d.wake_size.y, -size.y * 0.04), 0.0, Vector2(d.wake_size.y * 3.2, d.wake_size.y * 1.3),
+		Color(d.wake_color, d.wake_color.a * alpha), side < 0.0)  # 뱃머리 물보라: 둥근 덩이 아니라 길쭉한 붓 물살
 
 
 ## 포구 불 (쏜 뒤 age초): 주황 불줄기 + 가운데 먹·테 주황 번쩍임 + 옅은 심 — 붉은색(적 예고)·금색(무력화) 아님.
@@ -104,5 +106,5 @@ func _exit_smoke(i: int, anchor: Vector2, side: float, launches: PackedFloat32Ar
 		if pf.x <= 0.0:
 			continue
 		var p := _pose(tk, i, anchor, side, launches)
-		show._stamp(d.puff_region, Vector2(p.x, p.y - size.y * 0.1), float(i * 5 + k) * AllyShow.GOLDEN,
-			Vector2.ONE * d.puff_size * pf.x, Color(d.smoke_color, d.smoke_color.a * pf.y), false)
+		show._stamp(d.puff_region, Vector2(p.x, p.y - size.y * 0.1), float(i * 5 + k) * 0.3,
+			Vector2(1.5, 0.75) * d.puff_size * pf.x, Color(d.smoke_color, d.smoke_color.a * pf.y), false)  # 빠지는 쪽으로 길게 끌린 연기

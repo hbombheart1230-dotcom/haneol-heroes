@@ -41,6 +41,9 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 ## 배: 예고 시작부터 화면 밖(몸 폭 × enter_from)에서 물결을 가르며 제자리까지 들어오는 시간(초). 0이면 예전처럼 제자리에서 바래 나타남.
 @export var enter_time: float = 0.0
 @export var enter_from: float = 1.1
+## 들어옴·빠짐 가감속 지수 (들어옴: 1 - (1-t)^n, 빠짐: t^n — 클수록 들어올 땐 앞에서, 빠질 땐 끝에서 빠르다).
+@export var enter_ease: float = 2.0
+@export var exit_ease: float = 1.6
 ## 배: 쏠 때 반동 — 바깥으로 밀리는 거리(px), 뱃머리가 드는 기울기(도), 되돌아오는 시간(초).
 @export var recoil_px: float = 0.0
 @export var recoil_tilt: float = 0.0
@@ -58,6 +61,8 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 @export var wake_color: Color = Color(0.9, 0.94, 1.0, 0.0)
 @export var wake_size: Vector2 = Vector2(0.9, 18.0)
 @export var wake_speed: float = 300.0
+## 빠질 때(뒷걸음) 물결 진하기 배율.
+@export var wake_back: float = 0.35
 ## 포구 불: 연기 칸(가운데 먹)을 주황으로 물들인 번쩍임 + 자취 칸 불줄기(길이·두께 px) + 흰 덩이 심. 수명(초), 크기(px). 알파 0이면 없음.
 @export var flash_color: Color = Color(1.0, 0.56, 0.18, 0.0)
 @export var flash_core: Color = Color(1.0, 0.84, 0.55, 1.0)
