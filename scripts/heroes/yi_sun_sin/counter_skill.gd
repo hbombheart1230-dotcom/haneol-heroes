@@ -41,8 +41,6 @@ extends SkillDef
 @export var dragon: InkDragonData
 @export var dragon_from_stage: int = -1
 @export var dragon_delay: float = 0.2
-## 짜인 연출 (12-15 안 A + C): 첫 벰에 막은 자리 → 칼끝 물줄기 길을 따라 박자별 작은 그림 + 몸 위 0.1초 먹 획. 비면 없음 (그림만).
-@export var fx_beats: FxBeatSeq
 @export_group("큰 변형 · 사방 검기")
 ## 반격과 함께 사방으로 날리는 관통 검기 수 (0이면 없음).
 @export var radial_blades: int = 0

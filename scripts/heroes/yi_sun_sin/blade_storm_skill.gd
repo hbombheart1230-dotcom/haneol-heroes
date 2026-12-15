@@ -57,6 +57,10 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	ctx.player.stand_left = maxf(ctx.player.stand_left, total + invuln_tail)
 	ctx.player.facing = dir
 	BladeStormFx.body(ctx, self, dir, total)
+	if fx_beats:  # 짜인 연출: 칼끝 길 (영웅 → 부채 끝), 부채 안 적은 마지막 큰 칼 시각에 몸 위 호
+		var cone := ctx.enemies_in_radius(center, radius * 1.1).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position))
+		play_beats(center, dir, radius, func(p: float) -> Vector2: return center + dir * lerpf(30.0, radius, p),
+			FxBeatPlay.hits_of(cone, total))
 	var run := StormRun.new()
 	run.player = ctx.player
 	run.hits = _cut(ctx, center, dir, 0, n, gap, small)

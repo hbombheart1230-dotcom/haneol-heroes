@@ -32,6 +32,8 @@
 [ext_resource type="Resource" path="res://data/heroes/fan/yi_sun_sin_haeryong_fan.tres" id="fan_haeryong"]
 [ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin.tres" id="ink_dragon"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/haeryong_beats_d.tres" id="haeryong_beats"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/pado_beats_d.tres" id="pado_beats"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/kalbaram_beats_d.tres" id="kalbaram_beats"]
 [ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_hit_counter.tres" id="vfx_hit_counter"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/uldolmok_beats.tres" id="uldolmok_beats"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_blink.tres" id="bm_blink"]
@@ -171,6 +173,7 @@ fx_beats = ExtResource("haeryong_beats")
 
 [sub_resource type="Resource" id="Skill_pado"]
 script = ExtResource("5_pado")
+fx_beats = ExtResource("pado_beats")
 counter_tags = PackedStringArray("line")
 growth = true
 top_plus_props = PackedStringArray("hit_count")
@@ -219,6 +222,7 @@ growth_damage = PackedFloat32Array(1, 1.1, 1.2, 1.4, 1.55)
 
 [sub_resource type="Resource" id="Skill_haeil"]
 script = ExtResource("6_storm")
+fx_beats = ExtResource("kalbaram_beats")
 counter_tags = PackedStringArray("big")
 growth = true
 top_plus_props = PackedStringArray("extra_waves")

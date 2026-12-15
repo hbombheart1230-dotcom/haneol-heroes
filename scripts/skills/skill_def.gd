@@ -62,6 +62,9 @@ extends Resource
 @export var vfx_impact: SkillVfxData
 ## 강화 단계 (이번 판 성장으로 오른다: 보통 +1, 큰 변형 +UpgradeDef.vfx_level_gain). 클수록 이펙트가 크고 화려하다.
 @export var vfx_level: int = 0
+## 짜인 연출 (안 D 12-15, 영웅·기술 공통 틀): 박자별 작은 붓 그림 + 맞은 적마다 몸 위 0.1초 먹 호 + 바닥 잔상 (FxBeatSeq).
+## 비면 없음 (그림만, 판정 그대로). 기술은 play_beats 한 줄로 튼다.
+@export var fx_beats: FxBeatSeq
 ## 켜면 강화 단계(SkillGrowthData)에 따라 판정·그림이 같이 커진다 (기본은 작게, 큰 강화/만렙은 크고 화려하게).
 @export var growth: bool = false
 ## 4단계 '하나 더' (사용자 2026-12-07, 3→4단계 크기 ×1.12만으로는 안 느껴짐): 맨 위 단계면 이 칸들에 top_plus를 더한다
@@ -134,3 +137,10 @@ func aim_width(_c: float) -> float:
 ## power = 끈 세기 0~1 (ChargeAim.power, 거리를 고르는 기술만 씀: 세종 성좌진).
 func draw_aim(_canvas: CanvasItem, _c: float, _dir: Vector2, _d: ChargeMarkerData, _power: float = 1.0) -> bool:
 	return false
+
+
+## 짜인 연출을 튼다 (fx_beats 비면 아무것도 안 함). pos·dir = 기준 자리·방향, r = 판정 반경(박자 크기 기준),
+## path = 0~1 → 자리 (기술의 길: 용 머리·물길·칼끝), hits = FxBeatPlay.hits_of(맞는 적, 맞는 시각).
+func play_beats(pos: Vector2, dir: Vector2, r: float, path: Callable = Callable(), hits: Array = []) -> void:
+	if fx_beats:
+		FxBeatPlay.play(fx_beats, vfx_level, pos, dir, r, path, hits)

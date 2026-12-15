@@ -1,17 +1,19 @@
 extends SceneTree
 ## 짜인 연출 안 D 비교판 (12-15, 해룡참·울돌목·정복자의 일격): 무리 장면에서 '지금' vs 'D'를 같은 장면으로 찍는다.
 ## 지금 = 데이터에서 D가 바꾼 값만 메모리에서 되돌린 것 (박자 끔, 용머리 테두리 끔, 울돌목 맞음 표시·소용돌이 자리, 정복자 본 그림 값).
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/fx_d_board.gd -- <out> <haeryong|uldolmok|conqueror> [적 수=8] [적 거리=170] [안=now+D] [vfx_level=1+6]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/fx_d_board.gd -- <out> <haeryong|uldolmok|conqueror|pado|kalbaram> [적 수=8] [적 거리=170] [안=now+D] [vfx_level=1+6] [찍는 시각 ms=50+100+…]
 ## 결과: <out>/<안>_<단계 차례>_<n>.png (n = TIMES 차례), <안>_<단계 차례>_base.png (쓰기 직전, 화면 변화 비교용),
 ## 줄: DFX <안> <단계 차례> draws_avg <n> draws_max <n> frames <n>
 
-const TIMES := [0.05, 0.1, 0.2, 0.3, 0.45, 0.65, 0.9, 1.3]
+var TIMES := [0.05, 0.1, 0.2, 0.3, 0.45, 0.65, 0.9, 1.3]  ## 7번째 인자로 바꿈 (ms, +로: 칼바람처럼 늦게 끝나는 기술)
 const CROP := 760
 const COST_S := 1.3
 const SKILLS := {
 	"haeryong": {"hero": &"yi_sun_sin", "stage": &"hansan_1592", "slot": SkillCaster.Slot.TAP, "ahead": 120.0, "front": true},
 	"uldolmok": {"hero": &"yi_sun_sin", "stage": &"hansan_1592", "slot": SkillCaster.Slot.COUNTER, "ahead": 100.0, "front": false},
 	"conqueror": {"hero": &"gwanggaeto", "stage": &"manchuria_395", "slot": SkillCaster.Slot.COUNTER, "ahead": 0.0, "front": false},
+	"pado": {"hero": &"yi_sun_sin", "stage": &"hansan_1592", "slot": SkillCaster.Slot.DASH, "ahead": 150.0, "front": true, "line": true},
+	"kalbaram": {"hero": &"yi_sun_sin", "stage": &"hansan_1592", "slot": SkillCaster.Slot.CHARGE, "ahead": 120.0, "front": true},
 }
 
 var main: Node
@@ -50,6 +52,8 @@ func _run() -> void:
 	_save_d()
 	var n := int(a[2]) if a.size() > 2 else 8
 	var dist := float(a[3]) if a.size() > 3 else 170.0
+	if a.size() > 6:
+		TIMES = Array(a[6].split("+")).map(func(x: String) -> float: return float(x) / 1000.0)
 	var levels: Array = []
 	for s in (a[5] if a.size() > 5 else "1+6").split("+"):
 		levels.append(int(s))
@@ -130,10 +134,10 @@ func _case(tag: String, level: int, idx: int, out: String, count: int, dist: flo
 	var mx := 0
 	var n := 0
 	var f := 0
-	while f < int(COST_S * 60.0) or shot < TIMES.size():
+	while f < int(maxf(COST_S, TIMES[-1]) * 60.0) or shot < TIMES.size():
 		await RenderingServer.frame_post_draw
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
-		if f < int(COST_S * 60.0):
+		if f < int(maxf(COST_S, TIMES[-1]) * 60.0):
 			draws += dc
 			mx = maxi(mx, dc)
 			n += 1
@@ -153,14 +157,17 @@ func _crop(world_at: Vector2) -> Image:
 	return img.get_region(r.intersection(Rect2i(Vector2i.ZERO, img.get_size())))
 
 
-## 적 n명 (멈춤, 안 죽음): 해룡참은 앞 반원, 나머지는 둘레.
+## 적 n명 (멈춤, 안 죽음): 해룡참·칼바람은 앞 반원, 파도격은 물길 위 (line, 좌우 번갈아), 나머지는 둘레.
 func _ring(n: int, dist: float) -> void:
 	var st: StageTheme = load("res://data/stages/%s.tres" % SKILLS[skill]["stage"])
 	var d: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
 	for i in n:
 		var ang := -PI * 0.5 + lerpf(-1.1, 1.1, 0.5 if n <= 1 else float(i) / float(n - 1)) if SKILLS[skill]["front"] \
 			else TAU * i / n - PI * 0.5
-		var e := spawner.spawn_at(d, player.global_position + Vector2.from_angle(ang) * dist)
+		var off := Vector2.from_angle(ang) * dist
+		if SKILLS[skill].get("line", false):
+			off = Vector2((28.0 if i % 2 == 0 else -28.0), -lerpf(60.0, 300.0, float(i) / maxf(n - 1, 1)))
+		var e := spawner.spawn_at(d, player.global_position + off)
 		if e:
 			e.speed_mult = 0.0
 			e.health.max = 99999

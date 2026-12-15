@@ -6,6 +6,8 @@ const ULDOLMOK := "res://data/vfx/skill/yi_beats/uldolmok_beats.tres"
 const HAERYONG := "res://data/vfx/skill/yi_beats/haeryong_beats.tres"
 const HAERYONG_D := "res://data/vfx/skill/yi_beats/haeryong_beats_d.tres"
 const CONQUEROR_D := "res://data/vfx/skill/gw_beats/conqueror_beats_d.tres"
+const PADO_D := "res://data/vfx/skill/yi_beats/pado_beats_d.tres"
+const KALBARAM_D := "res://data/vfx/skill/yi_beats/kalbaram_beats_d.tres"
 
 
 func _beat(n: Array, from_stage := 0) -> FxBeat:
@@ -56,10 +58,11 @@ func test_size_is_radius_multiple_not_stage() -> void:
 	assert_float(float(hi[0]["fit"])).is_equal(float(lo[0]["fit"]))  # 단계가 그림을 키우지 않는다
 
 
-## 해룡참·울돌목 박자: 단계마다 요소 수가 늘고(크기 대신), 네 마디가 다 있고, 금·빨강 색을 쓰지 않는다 (몸 위 먹 획 색 포함).
+## 해룡참·울돌목 박자: 단계마다 요소 수가 늘고(크기 대신), 네 마디가 다 있고, 금·빨강·보라 색을 쓰지 않는다 (몸 위 먹 획 색 포함).
+## 보라는 와키·적장 색 (사용자 12-15 "정복자는 보라색을 좀 빼자").
 func test_haeryong_beats_grow_by_count_and_cover_phases() -> void:
 	_check_seq(load(HAERYONG) as FxBeatSeq, HAERYONG, true)
-	for path in [ULDOLMOK, HAERYONG_D, CONQUEROR_D]:  # 안 D: 단계마다 줄지 않고, 끝 단계가 첫 단계보다 많다
+	for path in [ULDOLMOK, HAERYONG_D, CONQUEROR_D, PADO_D, KALBARAM_D]:  # 안 D: 단계마다 줄지 않고, 끝 단계가 첫 단계보다 많다
 		_check_seq(load(path) as FxBeatSeq, path, false)
 
 
@@ -90,6 +93,7 @@ func _check_seq(s: FxBeatSeq, name: String, strict: bool) -> void:
 		for c in used:
 			if c.a > 0.0 and c.s > 0.3:
 				assert_bool(c.h < 0.17 or c.h > 0.92).override_failure_message("%s 빨강·금 %s" % [name, c]).is_false()
+				assert_bool(c.h > 0.69 and c.h < 0.89).override_failure_message("%s 보라 %s" % [name, c]).is_false()
 	assert_int(phases.size()).is_greater_equal(4 if strict else 3)  # 안 D: 잇기는 본 그림(용·물줄기)이 맡을 수 있다
 
 

@@ -18,8 +18,6 @@ extends SkillDef
 @export var stamp_vfx: SkillVfxData
 ## 도장이 찍히기 시작하는 성장 단계 (사용자 12-15 '가': 2단계부터, SkillFxGate). 그 전엔 도장도 사방 획도 없이 vfx_impact 그림만.
 @export var stamp_from_stage: int = 0
-## 짜인 연출 (안 D, 12-15 사용자 '정복자의 일격은 아직 심하다'): 쿵-쿵-쾅 박자에 맞춘 작은 그림 + 쾅에 맞은 적마다 몸 위 0.1초. 비면 없음 (그림만).
-@export var fx_beats: FxBeatSeq
 @export_group("가까이 무겁게 (사용자 2026-12-07 ④A+⑤ 광개토 무게 축)")
 ## 가운데 이 반경(px, 단계 배율 안 받음) 안 적은 날림 × core_launch_mult, 마지막 쾅에 그 적이 있으면 멈춤 core_stop초.
 @export var core_radius: float = 0.0
