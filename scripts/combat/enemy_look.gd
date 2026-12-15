@@ -34,6 +34,8 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 		key += "~%d" % c.get_instance_id()  # 어두운 전장의 또렷하게 값도 전장마다
 	if tier_look:
 		key += "^%d" % tier_look.get_instance_id()
+	if EnemyLookUnify.preset():
+		key += "#%d" % EnemyLookUnify.preset().get_instance_id()
 	if not _cache.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = SHADER
@@ -61,6 +63,7 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 			apply_color_fix(m, d, affix.rim_color if affix else d.rim_color)
 		if tier_look:
 			tier_look.apply(m, d, affix)
+		EnemyLookUnify.apply(m, d, false)  # 보기값 한 벌 (켜져 있을 때만, 붓 테·먹 테두리)
 		apply_flash_style(m)
 		_cache[key] = m
 	return _cache[key]

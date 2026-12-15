@@ -128,7 +128,7 @@ static func live_data(d: EnemyData) -> Live3DHeroData:
 		return null
 	var hr := CommanderSize.hires(d, l.render_scale)  # 정예·중장 조금 크게면 같은 몫 더 선명하게
 	if hr <= 0.0 or is_equal_approx(hr, l.render_scale):
-		return l
+		return EnemyLookUnify.live(l)  # 보기값 한 벌이 켜져 있으면 빛·수묵 덮어쓴 사본 (꺼져 있으면 그대로)
 	# 고해상 (12-13): 캐시된 공유 설정은 고치지 않고 배율마다 사본 하나 (붙은 리그·다른 적과 값이 어긋나지 않게, 클라우드 검토)
 	var k := "%s@%s" % [l.resource_path, hr]
 	if not _hires.has(k):
@@ -136,7 +136,7 @@ static func live_data(d: EnemyData) -> Live3DHeroData:
 		c.render_scale = hr
 		c.set_meta(SRC, l.resource_path)
 		_hires[k] = c
-	return _hires[k]
+	return EnemyLookUnify.live(_hires[k])
 
 
 ## 원래 설정 경로 (고해상 사본이면 원본 경로).
@@ -249,6 +249,7 @@ static func material_for(d: EnemyData, l: Live3DHeroData, affix: EliteAffixData)
 	BossInk.apply(m, d)  # 우두머리 먹 테두리 (구운 그림과 같은 값)
 	if d.tone:  # 무대 색 맞추기 (먹 테두리 덮어쓰기가 남게 BossInk 뒤에)
 		d.tone.apply(m)
+	EnemyLookUnify.apply(m, d, true)  # 보기값 한 벌 (켜져 있을 때만)
 	EnemyLook.apply_flash_style(m)
 	return m
 

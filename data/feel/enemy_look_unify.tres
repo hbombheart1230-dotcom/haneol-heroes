@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="EnemyLookUnifyConfig" format=3]
+
+; 적 보기값 한 벌 (12-15 시제품, 사용자가 판을 보고 고른 뒤 active를 정한다). -1 = 끔 (지금 그대로).
+; 0 원화 쪽: 정예 밝은 빛에 가깝게 + 담채 적게, 대장 먹선 조금. 1 가운데: 대장 쪽 먹·담채를 더 남김.
+
+[ext_resource type="Script" path="res://scripts/data/enemy_look_unify_config.gd" id="1_cfg"]
+[ext_resource type="Script" path="res://scripts/data/enemy_look_unify_data.gd" id="2_data"]
+
+[sub_resource type="Resource" id="u1"]
+script = ExtResource("2_data")
+label = "U1 원화 쪽"
+light_key = 1.6
+light_ambient = 1.0
+ink = {"grain": 0.0, "inner_line": 0.05, "wash_amount": 0.25}
+line_world = 1.8
+rim_world = 6.0
+halo_alpha = 0.5
+outline_world = PackedFloat32Array(1.8, 2.4, 2.8, -1)
+outline_alpha = 0.85
+live_body_lift = 0.02
+live_body_contrast = 1.12
+
+[sub_resource type="Resource" id="u2"]
+script = ExtResource("2_data")
+label = "U2 가운데"
+light_key = 1.4
+light_ambient = 0.8
+ink = {"grain": 0.03, "inner_line": 0.08, "wash_amount": 0.38}
+line_world = 1.8
+rim_world = 6.5
+halo_alpha = 0.55
+outline_world = PackedFloat32Array(1.8, 2.4, 2.8, -1)
+outline_alpha = 0.9
+live_body_lift = 0.0
+live_body_contrast = 1.18
+
+[resource]
+script = ExtResource("1_cfg")
+presets = Array[ExtResource("2_data")]([SubResource("u1"), SubResource("u2")])
+active = -1
