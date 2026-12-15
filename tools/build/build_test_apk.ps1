@@ -16,7 +16,7 @@ $raw = "build/android/haneol-heroes-$Version-test$Version-debug.apk"
 $out = "build/android/haneol-heroes-$Version-test$Version.apk"
 Remove-Item -Force $raw, $out -ErrorAction SilentlyContinue
 & $godot --headless --path . --export-debug "Android" $raw 2>&1 | Select-Object -Last 5
-if (-not (Test-Path $raw)) { throw "export failed" }
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path $raw)) { throw "export failed (exit code $LASTEXITCODE)" }
 $k = @{}
 foreach ($line in Get-Content (Join-Path $env:USERPROFILE ".haneol-keys\upload-key.txt")) {
   $i = $line.IndexOf("="); if ($i -gt 0) { $k[$line.Substring(0, $i).Trim()] = $line.Substring($i + 1).Trim() }

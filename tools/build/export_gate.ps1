@@ -13,21 +13,29 @@ New-Item -ItemType Directory -Force build/gate | Out-Null
 $pck = Join-Path $Proj "build/gate/gate.pck"
 Remove-Item -Force $pck -ErrorAction SilentlyContinue
 & $Godot --headless --path . --export-pack "Android" $pck 2>&1 | Select-Object -Last 3
-if (-not (Test-Path $pck)) { throw "gate: pck export failed" }
+$exportRc = $LASTEXITCODE
+if ($exportRc -ne 0) { throw "gate: pck export exit code $exportRc" }
+if (-not (Test-Path $pck) -or (Get-Item $pck).Length -lt 1MB) { throw "gate: pck export failed (missing or too small)" }
 # 프로젝트 밖 빈 폴더에서 돌린다 (편집기 .godot 캐시를 못 보게)
 $run = Join-Path $env:TEMP ("hh_gate_" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force $run | Out-Null
 $log = Join-Path $Proj "build/gate/gate_run.log"
 $p = Start-Process -FilePath $Godot -ArgumentList @("--main-pack", "`"$pck`"", "--audio-driver", "Dummy") `
   -WorkingDirectory $run -RedirectStandardOutput $log -RedirectStandardError "$log.err" -PassThru -WindowStyle Hidden
+if ($null -eq $p) { throw "gate: game process did not start" }
 Start-Sleep -Seconds $Seconds
-if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+# 30초 뒤에도 살아 있어야 한다 (곧바로 꺼지면 시작 실패로 본다)
+$alive = -not $p.HasExited
+if ($alive) { Stop-Process -Id $p.Id -Force } else { $exitCode = $p.ExitCode }
 Start-Sleep -Seconds 2
 $all = @(Get-Content $log -ErrorAction SilentlyContinue) + @(Get-Content "$log.err" -ErrorAction SilentlyContinue)
 $bad = @($all | Select-String -Pattern "SCRIPT ERROR|Parse Error")
+$banner = @($all | Select-String -SimpleMatch "Godot Engine v").Count -gt 0
 Remove-Item -Recurse -Force $run -ErrorAction SilentlyContinue
 Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue
-"gate: log lines " + $all.Count + ", SCRIPT ERROR/Parse Error " + $bad.Count
+"gate: log lines " + $all.Count + ", SCRIPT ERROR/Parse Error " + $bad.Count + ", alive at ${Seconds}s " + $alive + ", engine banner " + $banner
+if (-not $banner) { throw "gate: no engine banner in log (game did not start)" }
+if (-not $alive) { throw "gate: game exited before ${Seconds}s (exit code $exitCode)" }
 if ($bad.Count -gt 0) {
   $bad | Select-Object -First 8 | ForEach-Object { "  " + $_.Line }
   throw "gate: script errors in exported pck"
