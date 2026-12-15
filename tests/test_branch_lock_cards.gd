@@ -129,3 +129,53 @@ func test_when_only_shut_cards_remain_they_fill_the_hand() -> void:
 	for u in hand:
 		assert_str(String(u.branch)).is_equal("blade")
 	assert_object(wave).is_not_null()
+
+
+## 잠긴 갈래·공용 패가 두 장만 남으면: 반대 갈래로 채우지 않고 두 장만 (빈 칸 없이 패 화면이 두 장을 가운데로 늘어놓는다).
+func test_short_hand_stays_short_and_lays_out_without_gaps() -> void:
+	var pool: UpgradePool = HEROES[0].upgrade_pool
+	var stacks := {}
+	var left := 0
+	for u in pool.upgrades:  # 칼 패는 0, 물결·공용은 두 장만 남기고 다 채움
+		if u.branch == &"blade":
+			continue
+		if left < 2 and u.max_stacks > 1 and u.branch == &"":
+			stacks[u.id] = u.max_stacks - 1
+			left += 1
+		else:
+			stacks[u.id] = u.max_stacks
+	stacks[&"pado_more"] = 3  # 물결로 잠김 (물결 일반 패가 칼보다 많음)
+	assert_str(String(BranchLock.locked(pool, stacks))).is_equal("wave")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var hand := pool.roll(rng, stacks, 3)
+	assert_int(hand.size()).is_equal(2)
+	for u in hand:
+		assert_bool(BranchLock.blocks(pool, u, stacks)).is_false()
+	var cards: UpgradeCards = auto_free(UpgradeCards.new())
+	add_child(cards)
+	cards.size = Vector2(1080, 1920)
+	cards.open(hand, false, stacks)
+	var a := cards.card_rect(0)
+	var b := cards.card_rect(1)
+	assert_bool(Rect2(Vector2.ZERO, cards.size).encloses(a) and Rect2(Vector2.ZERO, cards.size).encloses(b)).is_true()
+	assert_float(b.position.x).is_greater(a.end.x)  # 겹치지 않음
+	assert_float(absf((a.position.x - 0.0) - (cards.size.x - b.end.x))).is_less(1.0)  # 가운데
+	assert_int(cards.card_at(a.get_center())).is_equal(0)
+	assert_int(cards.card_at(b.get_center())).is_equal(1)
+	remove_child(cards)
+
+
+## 게임 길 (useful 거름)으로 열린 패가 하나도 안 남으면 닫힌 패로 메운다 — 빈 고르기 없음.
+func test_game_filter_leaving_nothing_falls_back_to_shut_cards() -> void:
+	var pool: UpgradePool = HEROES[0].upgrade_pool
+	var wave: BranchDef = pool.branches.filter(func(b: BranchDef) -> bool: return b.id == &"wave")[0]
+	var stacks := _lock_stacks(pool, wave)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var hand := pool.roll(rng, stacks, 3, func(u: UpgradeDef) -> bool: return u.branch == &"blade")  # 물결·공용은 다 헛됨
+	assert_int(hand.size()).is_equal(3)
+	for u in hand:
+		assert_str(String(u.branch)).is_equal("blade")
+	var none := pool.roll(rng, stacks, 3, func(_u: UpgradeDef) -> bool: return false)
+	assert_int(none.size()).is_equal(0)  # 정말 없으면 빈 배열 (RunOffers가 고르기를 접음, 오류 없음)
