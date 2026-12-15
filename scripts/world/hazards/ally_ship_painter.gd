@@ -86,7 +86,7 @@ func _wake(at: Vector2, side: float, size: Vector2, alpha: float) -> void:
 ## 포구 불 (쏜 뒤 age초): 주황 불줄기 + 가운데 먹·테 주황 번쩍임 + 옅은 심 — 붉은색(적 예고)·금색(무력화) 아님.
 func _flash(at: Vector2, dir: Vector2, age: float, seed: float) -> void:
 	var d := show.data
-	if d.flash_color.a <= 0.0 or age < 0.0 or age > d.flash_life:
+	if d.flash_color.a <= 0.0 or d.flash_life <= 0.0 or age < 0.0 or age > d.flash_life:
 		return
 	var t := age / d.flash_life
 	var fade := 1.0 - t

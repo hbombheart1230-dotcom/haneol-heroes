@@ -42,8 +42,8 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 @export var enter_time: float = 0.0
 @export var enter_from: float = 1.1
 ## 들어옴·빠짐 가감속 지수 (들어옴: 1 - (1-t)^n, 빠짐: t^n — 클수록 들어올 땐 앞에서, 빠질 땐 끝에서 빠르다).
-@export var enter_ease: float = 2.0
-@export var exit_ease: float = 1.6
+@export_range(0.5, 6.0) var enter_ease: float = 2.0
+@export_range(0.5, 6.0) var exit_ease: float = 1.6
 ## 배: 쏠 때 반동 — 바깥으로 밀리는 거리(px), 뱃머리가 드는 기울기(도), 되돌아오는 시간(초).
 @export var recoil_px: float = 0.0
 @export var recoil_tilt: float = 0.0
@@ -69,7 +69,7 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 @export var flash_color: Color = Color(1.0, 0.56, 0.18, 0.0)
 @export var flash_core: Color = Color(1.0, 0.84, 0.55, 1.0)
 @export var flash_size: float = 80.0
-@export var flash_life: float = 0.2
+@export_range(0.02, 1.0) var flash_life: float = 0.2
 @export var flash_jet: Vector2 = Vector2(90.0, 30.0)
 ## 빠져나갈 때 뒤에 남기는 연기 수·색·수명(초).
 @export var exit_smoke: int = 0

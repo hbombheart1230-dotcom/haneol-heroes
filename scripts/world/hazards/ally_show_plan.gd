@@ -102,14 +102,14 @@ static func ship_offset(u: float, warn: float, d: AllyShowData, width: float, la
 	var tilt := 0.0
 	if d.enter_time > 0.0:
 		var t := clampf((u + warn) / d.enter_time, 0.0, 1.0)
-		out += d.enter_from * width * pow(1.0 - t, d.enter_ease)  # 들어와 물결을 가르며 감속해 선다 (지수 클수록 앞에서 빠름)
+		out += d.enter_from * width * pow(1.0 - t, maxf(d.enter_ease, 0.5))  # 들어와 물결을 가르며 감속해 선다 (지수 클수록 앞에서 빠름)
 	for l in launches:
 		var k := recoil_kick(u - l, d.recoil_time, d.recoil_peak)
 		out += d.recoil_px * k
 		tilt += deg_to_rad(d.recoil_tilt) * k
 	if d.exit_time > 0.0 and u > d.exit_start:
 		var t := (u - d.exit_start) / d.exit_time
-		out += d.exit_to * width * pow(t, d.exit_ease)  # 천천히 떠나 점점 빨라진다
+		out += d.exit_to * width * pow(t, maxf(d.exit_ease, 0.5))  # 천천히 떠나 점점 빨라진다
 		tilt += deg_to_rad(d.exit_tilt) * minf(t, 1.0)
 	return Vector2(out, tilt)
 
