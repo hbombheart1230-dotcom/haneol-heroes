@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 const Warm := preload("res://scripts/art/live3d/live3d_warm_rig.gd")
 const ELITE := preload("res://data/enemies/my_ronin_elite.tres")  # 구운 그림 정예
 const ELITE_3D := preload("res://data/enemies/waegun_captain.tres")
-const MID_3D := preload("res://data/enemies/fg_clan_chief.tres")  # 자료에 고해상 값이 없는 3D 중장 (설정 값 × 배율)
+const MID_3D := preload("res://data/enemies/fg_clan_chief.tres")  # 3D 중장 (시험에서 고해상 값을 뺀 사본으로 설정 값 × 배율을 본다)
 const BOSS := preload("res://data/enemies/waegun_commander.tres")
 const GRUNT := preload("res://data/enemies/waegun_soldier.tres")
 const S20 := 1.09 * 2.0
@@ -69,5 +69,7 @@ func test_3d_stays_sharp() -> void:
 		assert_float(stretch).override_failure_message(id).is_less_equal(1.25)
 		assert_float(d.render_scale).override_failure_message(id).is_greater(e.hires_render_scale)
 	var l := load(EnemySprite3D.data_path(MID_3D.id)) as Live3DHeroData
-	assert_float(EnemySprite3D.live_data(MID_3D).render_scale).is_equal(ceilf(l.render_scale * 1.08 * 32.0 - 0.001) / 32.0)
+	var bare := MID_3D.duplicate() as EnemyData  # 키 표(12-15) 뒤로 모든 3D 중장에 고해상 값이 있어 사본으로 "값 없음" 길을 본다
+	bare.hires_render_scale = 0.0
+	assert_float(EnemySprite3D.live_data(bare).render_scale).is_equal(ceilf(l.render_scale * 1.08 * 32.0 - 0.001) / 32.0)
 	assert_float(EnemySprite3D.live_data(BOSS).render_scale).is_equal(BOSS.hires_render_scale)  # 대장 그대로

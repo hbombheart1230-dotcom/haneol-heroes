@@ -71,7 +71,7 @@ func test_commander_renders_at_render_scale_but_same_on_screen_size() -> void:
 	var rig := EnemySprite3D.rig_of(boss)
 	var d := EnemySprite3D.live_data(boss.data)
 	assert_float((load(COMMANDER) as EnemyData).hires_render_scale).is_equal(3.34375)  # 자료에 고해상 값이 있다 (크기 기준표 12-13, 키 표 12-15로 ×1.2)
-	assert_float(d.render_scale).is_equal(2.78125)  # 기본 지금+고해상: 2 → 2.78125 (S20 늘림 1.84 → 1.24)
+	assert_float(d.render_scale).is_equal(3.34375)  # 기본 지금+고해상: 2 → 2.78125 (S20 늘림 1.84 → 1.24), 키 표 12-15로 ×1.2
 	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale))
 	var off := _enemy(COMMANDER, false)
 	assert_float(boss.sprite.scale.x * rig.viewport.size.x).is_equal_approx(off.sprite.scale.x * d.frame, 0.01)  # 화면 크기 같음
