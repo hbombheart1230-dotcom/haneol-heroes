@@ -49,7 +49,7 @@ func test_unframed_boss_without_commit_unchanged() -> void:
 	assert_object(BossCommit.apply(other, 2)).is_same(other)
 
 
-func test_normal_hook_hits_into_three_cuts_flag_gets_one_quick_second_hit() -> void:
+func test_normal_hook_hits_into_three_cuts_flag_dash_from_hard() -> void:
 	var src := _waki()
 	var c := BossCommit.apply(src, 0)
 	assert_object(c).is_not_same(src)
@@ -77,12 +77,16 @@ func test_normal_hook_hits_into_three_cuts_flag_gets_one_quick_second_hit() -> v
 	# 끌려온 뒤 바로 맞지 않게: 첫 돌진 예고는 끌림이 끝난 뒤 시작
 	assert_float(maxf(hook.recovery, hook.follow_gap)).is_greater_equal(hook.pull_time)
 	assert_float(hook.miss_recovery).is_equal(1.0)  # 빗나가면 원래 때릴 틈
-	var flag := _named(c.patterns, "군기 꽂기")
+	assert_float(hook.follow_gap).is_equal_approx(0.6, 0.001)  # 12-15 "예고 보고도 못 피해": 끌린 뒤·베기 사이 틈 0.6초
+	assert_float(hc[1].follow_gap).is_equal_approx(0.6, 0.001)
+	assert_float(hc[2].follow_gap).is_equal_approx(0.6, 0.001)
+	assert_int(_chain(_named(c.patterns, "군기 꽂기")).size()).is_equal(1)  # 12-15: 보통은 깃발 뒤 돌진 없음
+	var flag := _named(BossCommit.apply(src, 1).patterns, "군기 꽂기")  # 어려움부터 돌진 베기
 	var fx: EnemyAttackData = _chain(flag)[1]
 	assert_int(fx.kind).is_equal(EnemyAttackData.Kind.CHARGE)  # 깃발은 멀리서: 빠른 돌진 베기
 	assert_float(fx.charge_time).is_less(0.15)
-	assert_float(fx.windup).is_equal_approx(0.45, 0.001)
-	assert_float(flag.follow_gap).is_equal_approx(0.35, 0.001)
+	assert_float(fx.windup).is_equal_approx(0.4, 0.001)  # 어려움 둘째 타 예고
+	assert_float(flag.follow_gap).is_equal_approx(0.3, 0.001)  # 어려움 틈
 	assert_float(fx.recovery).is_equal(_named(src.patterns, "군기 꽂기").recovery)  # 때릴 틈(원래 회복)은 둘째 타 뒤로
 	assert_int(fx.move_rank).is_equal(EnemyAttackData.MoveRank.NONE)
 	assert_object(_named(src.patterns, "군기 꽂기").follow_up).is_null()  # 원본은 그대로

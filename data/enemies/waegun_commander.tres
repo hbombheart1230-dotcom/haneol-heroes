@@ -72,6 +72,7 @@ extra_count_by_level = PackedInt32Array(0, 1, 2)
 [sub_resource type="Resource" id="Commit_flag"]
 script = ExtResource("sc_commit")
 extra_hit = SubResource("Commit_dash")
+extra_count_by_level = PackedInt32Array(0, 1, 2)
 
 [sub_resource type="Resource" id="Duel_combo3"]
 script = ExtResource("2_attack")
@@ -230,7 +231,7 @@ bypass_cap = true
 chain_repeat = true
 commit = SubResource("Commit_cut_step")
 follow_up = SubResource("Hook_cut3")
-follow_gap = 0.3
+follow_gap = 0.6
 
 [sub_resource type="Resource" id="Hook_cut1"]
 script = ExtResource("2_attack")
@@ -251,7 +252,7 @@ bypass_cap = true
 chain_repeat = true
 commit = SubResource("Commit_cut_step")
 follow_up = SubResource("Hook_cut2")
-follow_gap = 0.3
+follow_gap = 0.6
 
 [sub_resource type="Resource" id="Boss_hook"]
 script = ExtResource("2_attack")
@@ -276,7 +277,7 @@ commit = SubResource("Commit_lunge")
 miss_recovery = 1.0
 follow_if_hit = true
 follow_up = SubResource("Hook_cut1")
-follow_gap = 0.3
+follow_gap = 0.6
 
 [sub_resource type="Resource" id="Frenzy_hook"]
 script = ExtResource("2_attack")
