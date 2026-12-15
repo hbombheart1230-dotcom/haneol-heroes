@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="VfxStackData" format=3]
 
-; 울돌목 겹 (단계 12-14, 사용자 '추천' S1): 본 그림(0.55초)이 60% 지났을 때부터 바닥 자국 → 어두운 붓 조각.
-; 본 그림과 같이 뜨던 바닥 자국·입자를 뒤로 미뤄 한 순간 겹 종류를 줄임. 성장 얹기 그림은 0.55초 뒤 (yi_sun_sin.tres acc_c*).
+; 울돌목 겹 (단계 12-14, 12-15 A+B): 본 그림(0.8초)이 60% 지났을 때부터 바닥 자국 → 어두운 붓 조각. 본 그림 끝과 겹치며 이어짐.
+; 본 그림과 같이 뜨던 바닥 자국·입자를 뒤로 미뤄 한 순간 겹 종류를 줄임. 성장 얹기 그림은 0.4초 뒤 (yi_sun_sin.tres acc_c*).
 
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="1_stack"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
@@ -13,5 +13,5 @@
 script = ExtResource("1_stack")
 gate = ExtResource("g")
 layers = Array[ExtResource("2_vfx")]([ExtResource("l_ground"), ExtResource("l_bits")])
-delays = PackedFloat32Array(0.33, 0.38)
+delays = PackedFloat32Array(0.48, 0.52)
 sizes = PackedFloat32Array(1, 1)

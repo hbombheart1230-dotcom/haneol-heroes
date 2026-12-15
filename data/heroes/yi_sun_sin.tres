@@ -68,7 +68,7 @@ from_stage = 1
 vfx = ExtResource("acc_ring")
 points = PackedVector2Array(0, 0)
 size_k = 0.3
-delay = 0.55
+delay = 0.4
 to_stage = 1
 
 [sub_resource type="Resource" id="acc_c2"]
@@ -77,7 +77,7 @@ from_stage = 2
 vfx = ExtResource("acc_pillar")
 points = PackedVector2Array(0.118, -0.588, 0.118, 0.588)
 size_k = 0.55
-delay = 0.55
+delay = 0.4
 step = 0.08
 to_stage = 2
 
@@ -89,7 +89,7 @@ points = PackedVector2Array(0.382, -0.463, 0.532, -0.277)
 size_k = 0.32
 step = 0.08
 dir_mode = 1
-delay = 0.55
+delay = 0.4
 to_stage = 3
 
 [sub_resource type="Resource" id="Attack_yi"]
