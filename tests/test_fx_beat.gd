@@ -66,7 +66,12 @@ func test_haeryong_beats_grow_by_count_and_cover_phases() -> void:
 		phases[b.phase] = true
 		var v := b.vfx
 		assert_bool(v.gold_ring).is_false()
-		for c: Color in [v.glow_color, v.color]:
-			if c.a > 0.0 and c.s > 0.3 and (v.glow > 0.0 or v.count > 0):
+		var used: Array[Color] = []  # 실제로 쓰이는 색만 (빛이 있으면 빛 색, 입자가 있으면 입자 색)
+		if v.glow > 0.0:
+			used.append(v.glow_color)
+		if v.count > 0:
+			used.append(v.color)
+		for c in used:
+			if c.a > 0.0 and c.s > 0.3:
 				assert_bool(c.h < 0.17 or c.h > 0.92).override_failure_message("빨강·금 %s" % c).is_false()
 	assert_int(phases.size()).is_equal(4)

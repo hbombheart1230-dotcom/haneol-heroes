@@ -1,7 +1,7 @@
 extends SceneTree
 ## 기술 짧은 녹화 프레임 (12-15 Gemini 영상 분석용): 한산 무대, 영웅 앞 반원에 적 count명(멈춤)을 세우고
 ## 기술 칸 하나를 성장 단계 level로 0.4초에 한 번, 2.2초에 한 번 써서 seconds초 동안 프레임마다 화면 전체를 png로 남긴다.
-## godot --path . --resolution 540x960 --fixed-fps 30 -s res://tools/shots/skill_clip.gd -- <tap|dash|counter|charge> <vfx_level> <out 폴더> [초=4] [적 수=6]
+## godot --path . --resolution 540x960 --fixed-fps 30 -s res://tools/shots/skill_clip.gd -- <tap|dash|counter|charge> <vfx_level> <out 폴더> [초=4] [적 수=6] [now = 해룡참 짜인 연출 끔 / A = 안 A]
 ## 결과: <out>/f_000.png … (30fps), ffmpeg로 mp4.
 
 const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE,
@@ -54,6 +54,17 @@ func _run() -> void:
 	for i in 30:
 		await process_frame
 	caster.def_of(slot).vfx_level = level
+	if a.size() > 5 and a[5] == "now" and caster.def_of(slot) is HaeryongSkill:  # 짜인 연출 끈 20.5 그대로
+		(caster.def_of(slot) as HaeryongSkill).fx_beats = null
+	if a.size() > 5 and a[5] == "A" and caster.def_of(slot) is HaeryongSkill:  # 안 A: 용 크기 거의 고정, 커지는 얹기 끔 (beats_fx_board와 같음)
+		var h := caster.def_of(slot) as HaeryongSkill
+		h.dragon.size_by_stage = PackedFloat32Array([1.55, 1.6, 1.6, 1.65, 1.7])
+		h.dragon.crests_from_stage = -1
+		h.dragon.burst_from_stage = -1
+		h.dragon.extra_by_stage = PackedInt32Array([0, 0, 0, 0, 0])
+		var look := h.vfx_impact.stage_look
+		if look and not look.a.is_empty():
+			look.a[0].from_stage = 9
 	var frames := int(seconds * 30.0)
 	var next := 0
 	for f in frames:
