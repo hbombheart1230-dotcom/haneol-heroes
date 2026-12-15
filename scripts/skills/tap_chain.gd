@@ -29,7 +29,7 @@ static func tap(c: SkillCaster) -> SkillCaster.Slot:
 			c.finisher_bite = null
 			if atk:  # 마무리 동작이 끝날 때까지 다음 1타(손·자동)가 끼어들지 않게
 				atk.busy_for(recover(c))
-			c.combo_count.emit(c.kit.combo_hits + 1)  # 마무리 = 4타
+			c.combo_count.emit(c.kit.combo_hits + 1)  # 마무리 = combo_hits + 1타 (광개토 3타)
 			return SkillCaster.Slot.TAP
 		TapCombo.Action.HIT:
 			atk.manual_strike(c.combo.on_hit(c.kit.combo_hits, atk.stats()), c.kit.ranged_taps)
