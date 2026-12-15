@@ -47,6 +47,12 @@ clips = Array[Dictionary]([{
 "key": "shout",
 "loop": false
 }, {
+"file": "res://assets/live3d/silla_great_chief/anims/dead.res",
+"from": 1.2,
+"hold": 1.9,
+"key": "groggy",
+"loop": false
+}, {
 "end": 2.5,
 "file": "res://assets/live3d/silla_great_chief/anims/dead.res",
 "key": "death",

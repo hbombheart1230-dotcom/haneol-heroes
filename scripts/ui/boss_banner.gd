@@ -10,6 +10,8 @@ extends Control
 @export var pulse_time: float = 3.0
 @export var pulses: int = 3
 @export var mood_fade: float = 0.4
+## 대장이 무력화되면 붉음이 이 초 안에 빠지고 깜박임 시계도 멈춘다 (12-16: 빨강은 예고 전용 — 금빛 '기세를 꺾었다!'·한지빛 '휘청!' 순간에 겹치지 않게).
+@export var break_fade: float = 0.08
 ## 가장자리 어둠 진하기와 색, 무대 색조.
 @export var vignette_alpha: float = 0.8
 @export var vignette_color: Color = Color(0.28, 0.02, 0.02)
@@ -128,12 +130,13 @@ func step(delta: float) -> void:
 	_t += delta
 	_collect = maxf(_collect - delta, 0.0)
 	var carded := (card != null and card.showing()) or mood_hold  # 소개 카드·등장 대사 컷인 동안 붉은 분위기 멈춤
-	if not carded:
+	var broken := boss_alive() and BossBreak.broken(boss)  # 무력화 동안도 멈춤 (break_fade)
+	if not carded and not broken:
 		_pulse_t += delta
-	if not carded and _pulse_t < pulse_time and boss_alive() and not defeated:  # 0 → 1 → 0을 pulses번 (깜박임)
+	if not carded and not broken and _pulse_t < pulse_time and boss_alive() and not defeated:  # 0 → 1 → 0을 pulses번 (깜박임)
 		mood = 0.5 - 0.5 * cos(TAU * pulses * _pulse_t / maxf(pulse_time, 0.01))
 	else:
-		mood = move_toward(mood, 0.0, delta / maxf(mood_fade, 0.01))
+		mood = move_toward(mood, 0.0, delta / maxf(break_fade if broken else mood_fade, 0.01))
 	if mood > 0.0 or _tint:
 		_apply_tint()
 

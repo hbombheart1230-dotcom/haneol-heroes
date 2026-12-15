@@ -48,6 +48,12 @@ clips = Array[Dictionary]([{
 "start": 0.2,
 "times": [0.2, 0.6, 1.0, 1.3, 1.47, 1.65, 1.85, 2.2]
 }, {
+"file": "res://assets/live3d/waegun_commander/anims/web_dead.res",
+"from": 1.0,
+"hold": 1.7,
+"key": "groggy",
+"loop": false
+}, {
 "end": 2.4,
 "file": "res://assets/live3d/waegun_commander/anims/web_dead.res",
 "key": "death",
