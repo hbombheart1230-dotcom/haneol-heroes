@@ -60,6 +60,14 @@ func _shot(st: StringName, hero: StringName, variant: String, out: String) -> vo
 		await process_frame
 	(main.get_node("HUD") as CanvasLayer).visible = false
 	var arena := main.get_node_or_null("Arena") as Arena
+	for v in vs:  # imgN: 바닥 그림 밝기 N% (Image.adjust_bcs, 그림 파일을 바꿨다고 치고)
+		if v.begins_with("img") and arena and arena.map and arena.map.texture:
+			var im := arena.map.texture.get_image()
+			if im.is_compressed():
+				im.decompress()
+			im.adjust_bcs(float(v.substr(3)) / 100.0, 1.0, 1.0)
+			arena.map.texture = ImageTexture.create_from_image(im)
+			arena.map.queue_redraw()
 	if arena and arena.map:
 		var mm := arena.map.material as ShaderMaterial
 		print("MAP %s mat %s mod %s self %s" % [tag, [mm.get_shader_parameter("value_mult"), mm.get_shader_parameter("contrast"),
