@@ -4,20 +4,20 @@
 
 [sub_resource type="Gradient" id="g"]
 offsets = PackedFloat32Array(0, 0.3, 0.6, 0.85, 1)
-colors = PackedColorArray(0.02, 0.02, 0.06, 1, 0.1, 0.07, 0.3, 1, 0.26, 0.24, 0.66, 1, 0.5, 0.54, 0.88, 1, 0.8, 0.84, 0.97, 1)
+colors = PackedColorArray(0.02, 0.03, 0.06, 1, 0.05, 0.12, 0.3, 1, 0.16, 0.36, 0.74, 1, 0.42, 0.62, 0.9, 1, 0.72, 0.82, 0.94, 1)
 
 [sub_resource type="Gradient" id="deep"]
 offsets = PackedFloat32Array(0, 0.3, 0.6, 0.85, 1)
-colors = PackedColorArray(0.02, 0.01, 0.06, 1, 0.12, 0.06, 0.34, 1, 0.24, 0.2, 0.7, 1, 0.46, 0.5, 0.9, 1, 0.76, 0.8, 0.97, 1)
+colors = PackedColorArray(0.02, 0.02, 0.06, 1, 0.04, 0.1, 0.32, 1, 0.14, 0.32, 0.76, 1, 0.38, 0.58, 0.9, 1, 0.68, 0.78, 0.92, 1)
 
 [resource]
 script = ExtResource("1_ramp")
 gradient = SubResource("g")
 ; 광개토 3번 왕관 고리 띠 (사용자 12-14 '18.9 손맛', 메인): 금색은 무력화 전용이라 금 없이 4번 낙뢰 쪽 쪽빛·보라 계열에서 묵직하게 —
-; 먹 → 짙은 쪽빛 → 보랏빛 파랑 → 쇠빛 파랑, 가장 밝은 끝도 L* 85 안팎 (밝은 흰 덩어리 아님).
+; 12-15 사용자 '정복자는 보라색을 좀 빼자, 와키나 적장이랑 헷갈린다': 보라 빼고 4번 낙뢰의 번개 푸른빛 (색상 215° 안팎) — 먹 → 짙은 쪽빛 → 번개 파랑 → 쇠빛 하늘, 밝은 끝 낮춤 (Codex '쾅 중심 백광').
 deep = SubResource("deep")
 row = 1
 slot = 5
-shape_glow = 0.6
-flash = 0.4
-shape_glow_color = Color(0.45, 0.45, 0.95, 1)
+shape_glow = 0.35
+flash = 0.2
+shape_glow_color = Color(0.35, 0.6, 0.95, 1)
