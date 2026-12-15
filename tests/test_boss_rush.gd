@@ -72,3 +72,24 @@ func test_release_hides_button_and_rush() -> void:
 	StageSelectRush.press()
 	assert_bool(BossRush.armed).is_false()
 	assert_str(StageSelectRush.label()).is_equal("대장 바로: 끔")
+
+
+## 표의 차례(이름 차례)와 상관없이 실제 판에서 입을 수 있던 패는 다 입는다 (12-15: 형·잠긴 갈래 패가 빠져 대장 바로가 약했다).
+func test_grow_applies_every_table_card_in_any_order() -> void:
+	var p: Player = auto_free(Player.new())
+	p.hero = load("res://data/heroes/yi_sun_sin.tres")
+	add_child(p)
+	var build := RunBuild.new()
+	build.begin(p, null, null)
+	var progress := RunProgress.new(load("res://data/runs/default_run.tres") as RunConfig)
+	SkillGrowthData.mode = 0  # 보통 (기술당 3장 상한)
+	# 이름 차례로는 칼 패가 먼저 와 물결 패(pado_more)가 잠금 전에 상한에 막힌다. 물결 패가 더 많아 물결로 잠긴다.
+	var row := {"level": 12, "stacks": {"counter_window": 1, "haeryong_deep": 1, "haeryong_finish": 1, "major_burst": 1, "major_radial": 1,
+		"major_triple": 1, "major_whirl": 1, "pado_long": 1, "pado_more": 2, "haeil_big": 1, "haeil_fast": 1, "reward_path": 1}}
+	BossRush.grow(progress, build, row)
+	SkillGrowthData.mode = -1
+	print("[rush-grow] ", progress.stacks)
+	for id: String in row["stacks"]:
+		assert_int(int(progress.stacks.get(StringName(id), 0))).override_failure_message(id).is_equal(int(row["stacks"][id]))
+	assert_str(String(BranchLock.locked(build.hero.upgrade_pool, progress.stacks))).is_equal("wave")
+	assert_bool(SynergyState.active.has(build.hero.upgrade_pool.branches[0].rule) or SynergyState.active.has(build.hero.upgrade_pool.branches[1].rule)).is_true()

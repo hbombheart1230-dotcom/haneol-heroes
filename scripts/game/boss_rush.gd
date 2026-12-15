@@ -39,16 +39,29 @@ static func grow(progress: RunProgress, build: RunBuild, row: Dictionary) -> voi
 	while progress.level < level:
 		progress.add_xp(maxi(progress.xp_to_next() - progress.xp, 1), &"rush")
 	progress.pending = 0
+	var left := {}  # 패 → 남은 단계 수
 	var stacks: Dictionary = row.get("stacks", {})
 	for id in stacks:
 		var u := find(build.hero if build else null, StringName(id))
-		if u == null or FormPick.closed(build.hero.major_pool, u, progress.stacks):  # 형: 같은 기술의 다른 형을 이미 입었으면 뺀다
-			continue
-		for i in int(stacks[id]):
+		if u != null and int(stacks[id]) > 0:
+			left[u] = int(stacks[id])
+	# 표는 고른 차례가 없다 (이름 차례). 실제 판은 갈래가 잠긴 뒤에야 그 갈래 패가 기술당 상한을 넘으므로 (BranchLock.lifts_cap),
+	# 한 바퀴에 한 단계씩 입히고 상한에 막힌 패는 다음 바퀴에 다시 본다 (잠금이 선 뒤 들어간다). 더 들어가는 것이 없으면 끝.
+	var moved := true
+	while moved and not left.is_empty():
+		moved = false
+		for u: UpgradeDef in left.keys():
+			if FormPick.closed(build.hero.major_pool, u, progress.stacks):  # 형: 같은 기술의 다른 형을 이미 입었으면 뺀다
+				left.erase(u)
+				continue
 			if build.card_capped(u, 1):
-				break
+				continue
 			build.apply(u)
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
+			moved = true
+			left[u] = int(left[u]) - 1
+			if int(left[u]) <= 0:
+				left.erase(u)
 
 
 ## 영웅의 패 더미(보통·큰 변형·갈래 변형)에서 id로 찾는다.
