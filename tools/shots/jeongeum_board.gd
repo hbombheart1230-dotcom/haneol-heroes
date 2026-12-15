@@ -5,7 +5,7 @@ extends SceneTree
 ## 그리기 수: 쓰기 전 1초 평균(base)과 고리가 도는 3.5초 평균·최대를 DRAWS 줄로 낸다.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/jeongeum_board.gd -- <출력 png>
 
-const CROP_PX := 440  # 고리 가운데로 자르는 네모 (720 기준 px)
+const CROP_PX := 600  # 고리 가운데로 자르는 네모 (720 기준 px)
 const LEVELS := [0, 6]
 const SHOT_AT := [0.6, 2.0]
 const LIFE := 3.5
@@ -51,7 +51,10 @@ func _run() -> void:
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
 	player = main.get_node("Player") as Player
 	caster = player.get_node("SkillCaster") as SkillCaster
-	spawner.process_mode = Node.PROCESS_MODE_DISABLED  # 새 적·우두머리 예고 없이 (붉은 예고선이 고리를 가림)
+	spawner.active = false  # 새 적 없이
+	var aa := player.get_node_or_null("AutoAttack")
+	if aa:
+		aa.process_mode = Node.PROCESS_MODE_DISABLED  # 붉은 평타 획이 고리를 가리지 않게
 	player.grant_invulnerability(9999.0)
 	var st: StageTheme = load("res://data/stages/gyeongbokgung_1433.tres")
 	var d: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
