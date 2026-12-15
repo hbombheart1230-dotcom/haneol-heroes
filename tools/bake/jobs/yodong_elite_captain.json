@@ -95,7 +95,7 @@
   "prop": [
     {
       "shape": "glb",
-      "path": "res://assets/models/meshy/props_weapons/spear_r.scn",
+      "path": "res://assets/live3d/props/spear_r.scn",
       "bone": "RightHand",
       "pos": [
         0,

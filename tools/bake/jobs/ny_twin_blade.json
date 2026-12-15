@@ -121,7 +121,7 @@
   "prop": [
     {
       "shape": "glb",
-      "path": "res://assets/models/meshy/props_weapons/katana_r.scn",
+      "path": "res://assets/live3d/props/katana_r.scn",
       "bone": "RightHand",
       "pos": [
         0,
@@ -136,7 +136,7 @@
     },
     {
       "shape": "glb",
-      "path": "res://assets/models/meshy/props_weapons/katana_l.scn",
+      "path": "res://assets/live3d/props/katana_l.scn",
       "bone": "LeftHand",
       "pos": [
         0,
