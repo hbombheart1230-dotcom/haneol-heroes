@@ -48,6 +48,8 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 @export var recoil_px: float = 0.0
 @export var recoil_tilt: float = 0.0
 @export var recoil_time: float = 0.35
+## 반동 꼭대기 때 (recoil_time 비).
+@export_range(0.01, 0.9) var recoil_peak: float = 0.12
 ## 배: 친 뒤 exit_start초에 빠져나가기 시작해 exit_time초에 몸 폭 × exit_to만큼 바깥으로 (0이면 예전처럼 바램). 빠질 때 기울기(도).
 @export var exit_start: float = 0.0
 @export var exit_time: float = 0.0

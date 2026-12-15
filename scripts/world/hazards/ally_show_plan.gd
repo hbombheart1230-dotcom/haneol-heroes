@@ -104,7 +104,7 @@ static func ship_offset(u: float, warn: float, d: AllyShowData, width: float, la
 		var t := clampf((u + warn) / d.enter_time, 0.0, 1.0)
 		out += d.enter_from * width * pow(1.0 - t, d.enter_ease)  # 들어와 물결을 가르며 감속해 선다 (지수 클수록 앞에서 빠름)
 	for l in launches:
-		var k := recoil_kick(u - l, d.recoil_time)
+		var k := recoil_kick(u - l, d.recoil_time, d.recoil_peak)
 		out += d.recoil_px * k
 		tilt += deg_to_rad(d.recoil_tilt) * k
 	if d.exit_time > 0.0 and u > d.exit_start:
@@ -114,12 +114,18 @@ static func ship_offset(u: float, warn: float, d: AllyShowData, width: float, la
 	return Vector2(out, tilt)
 
 
-## 반동 모양 0 → 1 → 0: 쏜 뒤 앞 12%에 확 밀리고 나머지 동안 천천히 돌아온다 (age = 쏜 뒤 초).
-static func recoil_kick(age: float, time: float) -> float:
+## 반동 모양 0 → 1 → 0: 쏜 뒤 peak 비율까지 밀려(감속) 꼭대기 1, 나머지 동안 천천히 돌아온다 (age = 쏜 뒤 초).
+## 꼭대기를 포구 불이 바랜 뒤로 두어 밀림·기울기가 불에 묻히지 않게 (12-15 Codex).
+static func recoil_kick(age: float, time: float, peak: float = 0.12) -> float:
 	if time <= 0.0 or age < 0.0 or age >= time:
 		return 0.0
 	var x := age / time
-	return minf(x / 0.12, 1.0) * (1.0 - x) * (1.0 - x)
+	var p := clampf(peak, 0.01, 0.9)
+	if x < p:
+		var r := x / p
+		return 1.0 - (1.0 - r) * (1.0 - r)
+	var back := (x - p) / (1.0 - p)
+	return (1.0 - back) * (1.0 - back)
 
 
 ## 움직이는 배의 보이는 정도: 들어오는 배는 화면 밖에서 시작하니 짧게(0.12초) 차오르고, 빠지는 배는 끝 30% 동안 바랜다.

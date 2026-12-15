@@ -34,7 +34,7 @@ func paint(part: int) -> void:
 			var at := Vector2(pose.x, pose.y)
 			if a > 0.0:
 				show._shadow(at + Vector2(0, size.y * d.shadow_drop), size.x, a)
-				var fwd := 1.0 if u < 0.0 else d.wake_back  # 빠질 때(뒷걸음)는 옅게
+				var fwd := clampf((u + show.ev.data.warn_time) / 0.15, 0.0, 1.0) if u < 0.0 else d.wake_back  # 들어올 땐 물살이 차오르고, 빠질 때(뒷걸음)는 옅게
 				_wake(at, side, size, a * fwd * AllyShowPlan.ship_speed(_pose(u - 0.04, i, anchor, side, launches), pose, d))
 				show._stamp(d.body_region, at, pose.z, size, Color(d.body_color, d.body_color.a * a), side > 0.0)
 		if part == HULL:
