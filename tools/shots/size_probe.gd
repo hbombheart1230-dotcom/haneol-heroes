@@ -95,7 +95,7 @@ func _sample(s: AnimatedSprite2D, id: String, out: String) -> Dictionary:
 			var sc := absf(s.global_transform.get_scale().y)
 			var row := [float(bottom - top + 1) * sc if top >= 0 else 0.0, img, String(s.animation), sc]
 			hs.append(row)
-			if String(s.animation).begins_with("idle"):
+			if String(s.animation) == "idle_2":  # 앞을 보는 서기 칸 (idle_1·3은 다른 방향)
 				idle.append(row)
 		await _wait(0.25)
 	if not idle.is_empty():
