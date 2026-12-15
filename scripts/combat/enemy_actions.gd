@@ -128,7 +128,8 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 			n += 1
 	var side := e.attack.aim_dir.orthogonal()
 	var count := maxi(d.spawn_count, 1)
-	var base := e.attack.target_point.move_toward(e.global_position, d.spawn_toward_px)  # 영웅 발밑에서 세우는 쪽으로 (spawn_toward_px)
+	var room := maxf(e.attack.target_point.distance_to(e.global_position) - (e.data.body_radius if e.data else 0.0) * 2.0, 0.0)  # 우두머리 발밑까지는 안 감 (독립 검토)
+	var base := e.attack.target_point.move_toward(e.global_position, minf(d.spawn_toward_px, room))  # 영웅 발밑에서 세우는 쪽으로 (spawn_toward_px)
 	for i in count:  # 여럿이면 예고 자리에서 보스→영웅 방향에 가로로 나란히, 사이 빈틈 spawn_gap (방패벽)
 		if n >= d.spawn_cap:
 			break

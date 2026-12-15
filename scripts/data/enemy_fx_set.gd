@@ -59,7 +59,7 @@ enum Grade { NOW, STRONG, HERO }
 ## (꽂은 군기가 먹 웅덩이에 덮이지 않게 — 와키 12-15). 0보다 작으면 그대로.
 @export var plant_decal_time: float = -1.0
 
-static var _planted := {}
+var _planted := {}  # 벌마다 (plant_decal_time이 다른 벌이 같은 그림을 써도 섞이지 않게)
 
 
 ## 세우기 수용 사본 (plant_decal_time ≥ 0일 때, 한 번 만들어 둠). 아니면 그대로.
