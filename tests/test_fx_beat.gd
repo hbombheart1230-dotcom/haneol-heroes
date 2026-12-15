@@ -8,6 +8,7 @@ const HAERYONG_D := "res://data/vfx/skill/yi_beats/haeryong_beats_d.tres"
 const CONQUEROR_D := "res://data/vfx/skill/gw_beats/conqueror_beats_d.tres"
 const PADO_D := "res://data/vfx/skill/yi_beats/pado_beats_d.tres"
 const KALBARAM_D := "res://data/vfx/skill/yi_beats/kalbaram_beats_d.tres"
+const GW_SKILL_D := "res://data/vfx/skill/gw_beats/gw_skill_beats_d.tres"
 
 
 func _beat(n: Array, from_stage := 0) -> FxBeat:
@@ -62,7 +63,7 @@ func test_size_is_radius_multiple_not_stage() -> void:
 ## 보라는 와키·적장 색 (사용자 12-15 "정복자는 보라색을 좀 빼자").
 func test_haeryong_beats_grow_by_count_and_cover_phases() -> void:
 	_check_seq(load(HAERYONG) as FxBeatSeq, HAERYONG, true)
-	for path in [ULDOLMOK, HAERYONG_D, CONQUEROR_D, PADO_D, KALBARAM_D]:  # 안 D: 단계마다 줄지 않고, 끝 단계가 첫 단계보다 많다
+	for path in [ULDOLMOK, HAERYONG_D, CONQUEROR_D, PADO_D, KALBARAM_D, GW_SKILL_D]:  # 안 D: 단계마다 줄지 않고, 끝 단계가 첫 단계보다 많다
 		_check_seq(load(path) as FxBeatSeq, path, false)
 
 
@@ -136,3 +137,16 @@ func test_hits_of_skips_freed_enemy() -> void:
 	var b := Node2D.new()
 	b.free()
 	assert_int(FxBeatPlay.hits_of([a, b], 0.2).size()).is_equal(1)
+## 끌려오는 적 (광개토 뇌진격 당기기): hits_of가 적을 같이 넘기고, plan이 그 적을 터질 때 따라가도록 넘긴다.
+func test_targets_carry_node_to_follow_pulled_enemy() -> void:
+	var en: Node2D = auto_free(Node2D.new())
+	en.position = Vector2(0, 150)
+	var hits := FxBeatPlay.hits_of([en], 0.3)
+	assert_object(hits[0]["node"]).is_same(en)
+	var b := FxBeat.new()
+	b.place = FxBeat.Place.TARGETS
+	b.over_tex = PlaceholderTexture2D.new()
+	b.count_by_stage = PackedInt32Array([1, 1, 1, 1, 1])
+	var p := FxBeatPlay.plan(_seq([b]), 0, Vector2.ZERO, Vector2.UP, 200.0, Callable(), hits)
+	assert_object(p[0]["node"]).is_same(en)
+	assert_float(float(p[0]["delay"])).is_equal_approx(0.3, 0.001)

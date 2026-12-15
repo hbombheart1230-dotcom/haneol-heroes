@@ -79,6 +79,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		return x.global_position.distance_squared_to(center) < y.global_position.distance_squared_to(center))
 	var hits := 0
 	var struck := {}
+	var beat_hits: Array = []  # 짜인 연출: 벼락 맞는 적·시각 (몸 위 호)
 	var rake := WaveRake.standalone(ctx, center, crackle_interval)
 	rake.sfx = &"mat_lightning"
 	var t := 0.0
@@ -100,6 +101,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			continue
 		var tg: Enemy = spots[i] if spread_bolts else targets[i]
 		hits += _bolt(ctx, rake, tg.global_position, damage, t + (last_gap if big else 0.0), big)
+		beat_hits.append({"pos": tg.global_position, "t": t + (last_gap if big else 0.0)})
 		if big:
 			_linger(ctx, tg.global_position, t + last_gap)
 		struck[tg.get_instance_id()] = true
@@ -120,6 +122,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		t += bolt_beat
 	if hits > 0:
 		ctx.shake(0.3)
+	play_beats(center, ctx.player.facing, r, func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * p - PI * 0.5) * r * 0.5,
+		beat_hits)
 	return SkillRun.instant(hits)
 
 

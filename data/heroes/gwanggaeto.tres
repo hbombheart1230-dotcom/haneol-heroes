@@ -32,6 +32,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_conqueror.tres" id="vs_conqueror"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_conqueror_stamp.tres" id="vs_conq_stamp"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gw_beats/conqueror_beats_d.tres" id="conq_beats"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gw_beats/gw_skill_beats_d.tres" id="gw_skill_beats"]
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_hit_conq.tres" id="vfx_hit_conq"]
 [ext_resource type="Resource" path="res://data/heroes/dash/gwanggaeto.tres" id="dash_style"]
 [ext_resource type="Texture2D" path="res://assets/vfx/proj_spear.png" id="proj_art"]
@@ -108,6 +109,7 @@ melee_hit_sfx = &"w_spear"
 heavy_hit_sfx = &"w_heavy"
 [sub_resource type="Resource" id="Skill_quake"]
 script = ExtResource("4_quake")
+fx_beats = ExtResource("gw_skill_beats")
 growth = true
 top_plus_props = PackedStringArray("beats")
 launch_px = 110.0
@@ -137,6 +139,7 @@ pull_px = 110.0
 
 [sub_resource type="Resource" id="Skill_trail"]
 script = ExtResource("5_trail")
+fx_beats = ExtResource("gw_skill_beats")
 counter_tags = PackedStringArray("line", "linger", "gather")
 growth = true
 top_plus_props = PackedStringArray("beats")
@@ -187,6 +190,7 @@ cast_lead = 0.06
 
 [sub_resource type="Resource" id="Skill_bolt"]
 script = ExtResource("6_bolt")
+fx_beats = ExtResource("gw_skill_beats")
 counter_tags = PackedStringArray("auto", "big")
 growth = true
 top_plus_props = PackedStringArray("max_bolts")
