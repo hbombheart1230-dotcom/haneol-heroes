@@ -18,6 +18,8 @@ const PATH := "res://data/upgrades/forms_rules.tres"
 @export var lock_weight: float = 2.0
 ## 잠긴 갈래 패가 난이도 맨 위 단계 문턱(card_capped)에 막히지 않는다.
 @export var lock_lifts_cap: bool = true
+## 켬: 잠기면 반대 갈래 일반 패도 더는 뜨지 않는다 (사용자 12-15 버그 보고 "반대 테크 막는 거"). 끔 = 20.4까지 (반대 갈래는 변형만 닫힘).
+@export var lock_shuts_cards: bool = true
 
 @export_group("갈래 규칙 (12-14 '다')")
 ## 켬: 갈래 고유 규칙 (BranchDef.rule, BranchRules) — 잠긴 갈래의 규칙이 켜진다 (잠금을 끈 판이면 일반 패 rule_at장 이상인 갈래).
