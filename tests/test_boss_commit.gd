@@ -211,9 +211,10 @@ func test_flag_planted_toward_boss_and_no_ink_pool() -> void:
 
 
 func test_planted_flag_drawn_like_boss_banner() -> void:
-	# 12-15 F1: 흰 사각 + 원 문양(기본 도형) → 와키 깃발 같은 보라 붓 깃폭 + 한지빛 문장, 1.6배. 빨강 없음 (예고 전용)
+	# 12-15 F1: 흰 사각 + 원 문양(기본 도형) → 우두머리 깃발 같은 붓 깃폭 + 한지빛 문장, 1.6배. 깃폭은 먹갈색 (12-15 '적장 보라 바꿔'), 빨강·보라 없음
 	var fa: FlagArtData = (load("res://data/enemies/waegun_flag.tres") as EnemyData).aura.flag_art
 	assert_object(fa).is_not_null()
 	assert_float(fa.scale).is_equal_approx(1.6, 0.001)
-	assert_bool(fa.cloth.b > fa.cloth.r).is_true()  # 보라 (빨강 아님)
+	assert_float(fa.cloth.h * 360.0).is_between(20.0, 40.0)  # 먹갈색 (빨강·보라 아님, 12-15)
+	assert_float(fa.cloth.s).is_less_equal(0.5)
 	assert_float(fa.edge.get_luminance()).is_less(0.15)  # 먹 테두리
