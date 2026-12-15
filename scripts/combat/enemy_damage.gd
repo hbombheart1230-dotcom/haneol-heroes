@@ -8,7 +8,7 @@ extends RefCounted
 
 static func on_damaged(e: Enemy, applied: int) -> void:
 	var feel := Feedback.feel_data()
-	e._flash = feel.flash_time
+	BossFlash.hit(e, feel.flash_time)  # 대장급은 짧게·실제 시간·끝난 뒤 쉼 (BossFlashData)
 	e._last_damage = applied
 	if e.target and is_instance_valid(e.target):
 		var d := e.global_position - e.target.global_position
