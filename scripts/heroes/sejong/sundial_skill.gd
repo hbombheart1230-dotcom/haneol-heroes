@@ -54,6 +54,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	# 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
 	var run := ctx.sweep(center, targets, _striker(ctx, targets), sweeps)
 	SundialFx.start(ctx, self, center, targets, run)
+	if fx_beats:  # 짜인 연출: 바늘 도는 둘레, 맞은 적은 바늘이 지나는 시각(첫 바퀴)에 몸 위 호
+		play_beats(center, Vector2.UP, radius, func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * p - PI * 0.5) * radius * 0.75,
+			FxBeatPlay.hits_of(targets, 0.0, run.delays()))
 	return run
 
 

@@ -55,6 +55,11 @@ func _init(p_strike: Callable, center: Vector2, targets: Array[Enemy], start_ang
 	tick(0.0)  # 시작 방향의 적은 누르는 순간 바로
 
 
+## 적마다 맞는 시각 (첫 바퀴, 초): 짜인 연출이 그 시각에 맞춰 그린다.
+func delays() -> PackedFloat32Array:
+	return _delays
+
+
 func pending() -> int:
 	var n := 0
 	for d in _done:

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 세종 안 D (12-15): 예비 — 가운데 짧은 먹 번짐 (바닥 먹만, 띠 없음 — 세종 띠는 금이라 무력화 금과 겹침; 띠 없는 붓 그림은 희게 나와 바닥 먹으로)
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="t"]
+
+[resource]
+script = ExtResource("1_vfx")
+count = 0
+ground_time = 0.18
+ground_size = 70.0
+ground_color = Color(0.05, 0.05, 0.07, 0.4)
+ground_art = ExtResource("t")
+gold_ring = false
+growth = false

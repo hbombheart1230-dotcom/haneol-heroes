@@ -150,3 +150,25 @@ func test_targets_carry_node_to_follow_pulled_enemy() -> void:
 	var p := FxBeatPlay.plan(_seq([b]), 0, Vector2.ZERO, Vector2.UP, 200.0, Callable(), hits)
 	assert_object(p[0]["node"]).is_same(en)
 	assert_float(float(p[0]["delay"])).is_equal_approx(0.3, 0.001)
+
+
+## 꺾은 선 위 연출 (세종 성좌진): 길은 점을 차례로 잇고, 끝은 마지막 점.
+func test_chain_path_walks_points_in_order() -> void:
+	var pts := PackedVector2Array([Vector2.ZERO, Vector2(100, 0), Vector2(100, 100)])
+	assert_vector(ChainBeats.at(pts, 0.0)).is_equal(Vector2.ZERO)
+	assert_vector(ChainBeats.at(pts, 0.25)).is_equal(Vector2(50, 0))
+	assert_vector(ChainBeats.at(pts, 0.75)).is_equal(Vector2(100, 50))
+	assert_vector(ChainBeats.at(pts, 1.0)).is_equal(Vector2(100, 100))
+
+
+## 세종 세 기술(유성·성좌진·해시계)은 같은 짜인 연출 한 장, 정음진은 아직 없음 (사용자 가/나 결정 뒤). 금·보라 호 없음.
+func test_sejong_beats_wired_without_gold_or_purple() -> void:
+	var h: HeroData = load("res://data/heroes/sejong.tres")
+	for s in [h.kit.dash, h.kit.charge, h.kit.counter]:
+		assert_object(s.fx_beats).is_not_null()
+	assert_object(h.kit.tap.fx_beats).is_null()
+	for b in h.kit.dash.fx_beats.beats:
+		if b.is_over():
+			var c: Color = b.over_color
+			assert_bool(c.h > 0.69 and c.h < 0.89).is_false()  # 보라 아님
+			assert_float(c.s).is_less(0.2)  # 금빛 아님 (은빛: 채도 낮음)

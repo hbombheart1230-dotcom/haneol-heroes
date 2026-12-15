@@ -101,6 +101,9 @@ class StarRun extends SkillRun:
 			return finished
 		if not _main_done:
 			_main_done = true
+			if skill.fx_beats:  # 짜인 연출 (본 별만): 떨어진 자리 둘레, 맞은 적은 여진까지 다 맞는 시각에 몸 위 호
+				skill.play_beats(at, Vector2.DOWN, skill.radius, func(p: float) -> Vector2: return at + Vector2.from_angle(TAU * p) * skill.radius * 0.7,
+					FxBeatPlay.hits_of(ctx.enemies_in_radius(at, skill.radius), skill.beat_interval * maxf(skill.beats - 1, 0)))
 			hits += skill.strike(ctx, at, skill.damage, skill.radius)
 		while _next_extra < extra and left <= -skill.extra_stagger * (_next_extra + 1) + 0.0001:
 			hits += skill.strike(ctx, _extra_at(_next_extra), roundi(skill.damage * 0.5), skill.radius * 0.6)

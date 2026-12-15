@@ -185,6 +185,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var core := not view_drop_outside or shown[shown.size() - 1] == last
 	var run := StarChainRun.new(self, ctx, shown, _is_full(charge) and core, charge)
 	run.near = core and near_core_scale > 0.0 and charge_scaling != null and charge_scaling.stage_of(charge) == charge_scaling.stages - 1
+	if fx_beats:  # 짜인 연출: 별자리 선을 따라, 선에 닿은 적은 그 선의 별이 박히는 시각에 몸 위 호
+		ChainBeats.play(self, ctx, shown, line_width, star_step)
 	run.tick(0.0)  # 첫 별은 누르는 순간
 	return run
 
