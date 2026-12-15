@@ -3,11 +3,12 @@ extends SceneTree
 ## 한산 무대, 영웅 둘레에 적 8(멈춤)을 세우고 반격을 단계 1·2·3(vfx_level 1·3·6)으로 한 번씩 써서
 ## 쓴 순간부터 TIMES초마다 영웅 둘레를 잘라 찍는다. '전'은 12-14 값(한 장·빛 0.08·0.55초·겹 0.33/0.38·얹기 0.55)을
 ## 메모리에서만 되돌려 같은 장면으로 찍는다 (파일은 그대로).
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/counter_fx_board.gd -- <out 폴더>
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/counter_fx_board.gd -- <out 폴더> [적 수=8] [적 거리=170] [안=before,after]
+## 안 long = after + 본 그림 1.07초 (큰 그림 시간 줄임 big_time 0.75를 거쳐 실제 0.8초).
 ## 결과: <out>/<전|후>_<단계>_<n>.png (n = TIMES 차례), 줄: ULFX <전|후> <단계> draws_avg <n> draws_max <n> frames <n>
 
-const TIMES := [0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 1.0, 1.2]
-const LEVELS := [1, 3, 6]  ## 단계 1·2·3 (SkillGrowthData.stage_from)
+const TIMES := [0.05, 0.12, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8]
+const LEVELS := [1, 6]  ## 단계 1·3 (SkillGrowthData.stage_from)
 const CROP := 760  ## 쓴 자리 둘레 자르는 한 변 (px, 720 너비 기준). 순간이동으로 카메라가 따라가도 세계 자리 기준으로 자른다.
 const COST_S := 1.3
 
@@ -42,10 +43,12 @@ func _run() -> void:
 	if aa:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED  # 평타 그림이 섞이지 않게
 	_save_now()
-	for tag in ["before", "after"]:
+	var n := int(a[1]) if a.size() > 1 else 8
+	var dist := float(a[2]) if a.size() > 2 else 170.0
+	for tag in (a[3] if a.size() > 3 else "before,after").split(","):
 		_apply(tag)
 		for lv in LEVELS:
-			await _case(tag, lv, out)
+			await _case(tag, lv, out, n, dist)
 	quit()
 
 
@@ -66,20 +69,20 @@ func _apply(tag: String) -> void:
 	var old := tag == "before"
 	v.growth_layers = false if old else bool(_now["growth_layers"])
 	v.glow = 0.08 if old else float(_now["glow"])
-	v.decal_time = 0.55 if old else float(_now["decal_time"])
+	v.decal_time = 0.55 if old else (1.07 if tag == "long" else float(_now["decal_time"]))
 	v.stack.delays = PackedFloat32Array([0.33, 0.38]) if old else _now["delays"]
 	for i in d.accents.size():
 		d.accents[i].delay = 0.55 if old else float(_now["acc"][i])
 
 
-func _case(tag: String, level: int, out: String) -> void:
+func _case(tag: String, level: int, out: String, count: int, dist: float) -> void:
 	for c in spawner.get_children():
 		if c is Enemy:
 			c.queue_free()
 	await process_frame
 	seed(7)
 	VfxRng.seed_for_test(7)
-	_ring(8)
+	_ring(count, dist)
 	for i in 90:  # 앞 기술의 남은 효과가 사라지게
 		await process_frame
 	var def := _def()
@@ -114,11 +117,11 @@ func _case(tag: String, level: int, out: String) -> void:
 	print("ULFX %s %d draws_avg %.1f draws_max %d frames %d" % [tag, LEVELS.find(level) + 1, draws / maxf(n, 1.0), mx, n])
 
 
-func _ring(n: int) -> void:
+func _ring(n: int, dist: float) -> void:
 	var st: StageTheme = load("res://data/stages/hansan_1592.tres")
 	var d: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
 	for i in n:
-		var e := spawner.spawn_at(d, player.global_position + Vector2.from_angle(TAU * i / n) * 170.0)
+		var e := spawner.spawn_at(d, player.global_position + Vector2.from_angle(TAU * i / n - PI * 0.5) * dist)
 		if e:
 			e.speed_mult = 0.0
 			e.health.max = 99999
