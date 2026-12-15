@@ -5,6 +5,8 @@ extends Node2D
 
 ## 글자 글꼴 크기(px). 써지는 동안 크게 찍히는 것은 늘려 그린다.
 const GLYPH_PX := 46
+## 글자 하나를 가운데 맞춰 그리는 칸 폭(px). 글자보다 좁으면 글자가 통째로 잘려 안 그려진다 (예전 0.96칸, 12-15).
+const GLYPH_BOX := GLYPH_PX * 2
 ## 겹침 상한을 셀 때 쓰는 무리 (JeongeumSkill.max_rings).
 const GROUP := &"hero_glyph_rings"
 
@@ -148,6 +150,6 @@ func _draw() -> void:
 				Color(0.08, 0.06, 0.04, 0.7 * (1.0 - w)))
 		# 써지며 줄어드는 크기는 늘려 그린다 (글꼴은 GLYPH_PX 하나: 프레임마다 새 크기 글자 그림을 만들지 않게, FxWarmup)
 		draw_set_transform(p, 0.0, Vector2.ONE * lerpf(1.7, 1.0, 1.0 - pow(1.0 - w, 3.0)) * glyph_scale)
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-GLYPH_PX * 0.48, GLYPH_PX * 0.35), glyphs[i], GLYPH_PX,
-			Color(glyph_color, glyph_color.a * fade * minf(w * 1.6, 1.0)), GLYPH_PX * 0.96, Color(0, 0, 0, 0.7 * fade * w), 5)
+		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-GLYPH_BOX * 0.5, GLYPH_PX * 0.35), glyphs[i], GLYPH_PX,
+			Color(glyph_color, glyph_color.a * fade * minf(w * 1.6, 1.0)), GLYPH_BOX, Color(0, 0, 0, 0.7 * fade * w), 5)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

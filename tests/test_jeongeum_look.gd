@@ -60,3 +60,12 @@ func test_other_glyph_rings_keep_gold_by_default() -> void:
 	var o := OrbitGlyphs.new()
 	assert_object(o.glyph_color).is_equal(UiStyle.GOLD)
 	o.free()
+
+
+## 글자 칸이 글자보다 좁으면 글자가 통째로 잘려 안 그려진다 (예전 0.96칸: 그동안 보이던 자모는 밑 그림 glyphs.png였다).
+func test_every_ring_glyph_fits_its_box() -> void:
+	var s := _tap()
+	var chars := s.glyphs + s.top_plus_text + "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"
+	for ch in chars:
+		var wide := UiStyle.TITLE_FONT.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, OrbitGlyphs.GLYPH_PX).x
+		assert_float(wide).override_failure_message("%s %.1f" % [ch, wide]).is_less(float(OrbitGlyphs.GLYPH_BOX))
