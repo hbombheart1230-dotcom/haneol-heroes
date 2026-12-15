@@ -31,11 +31,12 @@ func _attack(id: String) -> EnemyAttackData:
 	return null
 
 
-func test_waki_has_hero_set_under_bodies() -> void:
+## 사용자 12-15 A: 몸 위 층에 (순신 기술 그림처럼 또렷이) — 몸을 덮지 않는 것은 시간 단계·가운데 빈 그림·우두머리 몸 비움 몫.
+func test_waki_has_hero_set_on_top() -> void:
 	var e := load(WAKI) as EnemyData
 	var fx := load(SET) as EnemyFxSet
 	assert_object(e.attack_fx).is_same(fx)
-	assert_bool(fx.art_under_bodies).is_true()
+	assert_bool(fx.art_under_bodies).is_false()
 	assert_float(fx.hit_boost).is_equal_approx(1.3, 0.001)
 
 
@@ -85,22 +86,35 @@ func test_flag_burst_hollow_centre() -> void:
 	assert_float(img.get_pixel(32, 12).a + img.get_pixel(12, 32).a).is_greater(0.3)
 
 
-## 단계 (사용자 12-14 '추천' W): 바닥 자국은 그림과 같이 뜨지 않고 그림 60% 지점에, 빛 ≤0.25, 그림 ≤0.7초·한 겹.
-func test_ground_mark_follows_at_sixty_percent() -> void:
+## 단계 (사용자 12-15 B, 순신 단계 효과처럼): 본 그림 → 잔향·둘째 그림 → 바닥 자국이 시간 순서로 (0초에 같이 뜨지 않음),
+## 마지막 단계가 1.2~1.8초에 끝남. 묵직함 > 밝음: 빛 ≤0.25, 한 겹, 먹 그림자, 깊은 보라 (빨강·금 아님).
+func test_skills_are_staged_over_time() -> void:
 	var fx := load(SET) as EnemyFxSet
 	var staged := 0
 	for v: SkillVfxData in fx.strike + fx.impact:
-		if v == null:
+		if v == null or not v.has_decal():
 			continue
 		assert_float(v.glow).is_less_equal(0.25)
 		assert_int(v.decal_layers).is_equal(1)
-		assert_float(v.decal_time).is_less_equal(0.7)
-		if v.has_decal():
-			assert_float(v.ground_time).is_equal(0.0)  # 그림과 같이 뜨는 바닥 자국 없음
-		if v.stack:
-			staged += 1
-			for d in v.stack.delays:
-				assert_float(d).is_greater_equal(v.decal_time * 0.6 - 0.001)
-			for g in v.stack.layers:
-				assert_float(g.ground_color.a).is_less_equal(0.35)
-	assert_int(staged).is_greater(0)
+		assert_float(v.decal_time).is_between(0.7, 0.9)
+		assert_float(v.ground_time).is_equal(0.0)  # 그림과 같이 뜨는 바닥 자국 없음
+		assert_bool(v.has_ink_shadow()).is_true()  # 먹 무게
+		assert_float(v.color.b).is_greater(v.color.r)  # 보라 (빨강 쪽 아님)
+		assert_float(v.color.r).is_less(0.6)
+		if v.stack == null:
+			continue
+		staged += 1
+		var last := 0.0
+		var end := v.decal_time
+		for i in v.stack.layers.size():
+			var d := v.stack.delays[i]
+			var g := v.stack.layers[i]
+			assert_float(d).is_greater_equal(v.decal_time * 0.4)  # 본 그림이 자리 잡은 뒤
+			assert_float(d).is_greater(last)  # 차례로
+			last = d
+			end = maxf(end, d + maxf(g.decal_time if g.has_decal() else 0.0, g.ground_time))
+			assert_float(g.glow).is_less_equal(0.25)
+			if g.ground_time > 0.0:
+				assert_float(g.ground_color.a).is_less_equal(0.6)
+		assert_float(end).is_between(1.2, 1.8)
+	assert_int(staged).is_greater_equal(4)
