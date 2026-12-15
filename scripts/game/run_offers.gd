@@ -95,6 +95,7 @@ static func offer_next(m: Node) -> void:
 		if pool:
 			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool:
 				return UpgradeEffect.useful(build, u) and not build.card_capped(u, 1))  # 상한에 닿은 헛된 패, 한 장만 더해도 난이도 맨 위 단계를 넘기는 패는 빼고
+			choices = FillerCards.top_up(choices, count)  # 패가 모자라거나 바닥나면 기본 보상 패 (12-15 '나')
 		if not choices.is_empty():
 			seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
 			return
@@ -153,6 +154,8 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 	Feedback.ui()
 	var lock0 := BranchLock.locked(build.hero.upgrade_pool, progress.stacks) if build.hero else &""  # 잠기는 순간 (12-14)
 	build.apply(u)
+	if u is FillerCard:
+		(u as FillerCard).use(m.player)  # 기본 보상: 판 안에서 바로 (체력·덧막기)
 	if major:
 		m.major_pending = maxi(m.major_pending - 1, 0)
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1

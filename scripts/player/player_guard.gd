@@ -19,6 +19,8 @@ const BREAK_GROW := 1.8
 var player: Player
 ## 지금 남은 막기, 마지막으로 본 최대 (패로 늘면 그만큼 바로 채운다).
 var left: int = 0
+## 덧막기 (기본 보상 패 FillerCard.guard_extra, 12-15): 최대를 넘는 막기. 먼저 쓰이고, 다음 숨 고르기(refill)에 사라진다.
+var bonus: int = 0
 var _cap: int = 0
 var _break_t: float = -1.0
 var _t: float = 0.0
@@ -40,6 +42,17 @@ static func attach(p: Player) -> PlayerGuard:
 	return g
 
 
+## 덧막기 n번 (다음 숨 고르기까지). 막기가 없는 영웅이면 붙인다.
+static func add_bonus(p: Player, n: int) -> void:
+	if p == null or n <= 0:
+		return
+	var g := p.get_node_or_null(NODE_NAME) as PlayerGuard
+	if g == null:
+		g = attach(p)
+	g.bonus += n
+	g.queue_redraw()
+
+
 ## 영웅이 맞으려는 순간 (Player._take_hit): 막기가 남았으면 하나 쓰고 true (피해 없음).
 static func block(p: Player) -> bool:
 	var g := p.get_node_or_null(NODE_NAME) as PlayerGuard if p else null
@@ -53,14 +66,18 @@ func cap() -> int:
 func refill() -> void:
 	_cap = cap()
 	left = _cap
+	bonus = 0
 	queue_redraw()
 
 
 func consume() -> bool:
 	_sync()
-	if left <= 0:
+	if bonus > 0:
+		bonus -= 1
+	elif left > 0:
+		left -= 1
+	else:
 		return false
-	left -= 1
 	_break_t = 0.0
 	player.grant_invulnerability(Feedback.feel_data().guard_invuln_time)
 	if Feedback.instance:
@@ -87,7 +104,7 @@ func _process(delta: float) -> void:
 		if _break_t > BREAK_TIME:
 			_break_t = -1.0
 			queue_redraw()  # 마지막 옅은 고리를 지운다
-	if left > 0 or _break_t >= 0.0:
+	if left + bonus > 0 or _break_t >= 0.0:
 		queue_redraw()
 
 
@@ -96,12 +113,12 @@ func _draw() -> void:
 		return
 	var r := player.body_radius * RING_K
 	var foot := Vector2(0, player.body_radius * 0.5)
-	for i in left:
+	for i in left + bonus:
 		var rr := r + i * RING_GAP + sin(_t * 3.0 + i) * 1.5
 		# 붓 고리 그림 (선 고리 없음): ink_ring은 거친 원상(띠가 반지름의 약 16%, 2026-12-03)이라 한 겹씩으로 예전 굵기
 		InkPaint.ring(self, foot, rr + WIDTH * 0.5 + 3.0, GLOW)
 		InkPaint.ring(self, foot, rr + WIDTH * 0.5, COLOR)
 	if _break_t >= 0.0:
 		var k := _break_t / BREAK_TIME
-		var br := r + left * RING_GAP
+		var br := r + (left + bonus) * RING_GAP
 		InkPaint.ring(self, foot, br * (1.0 + (BREAK_GROW - 1.0) * k), Color(COLOR, COLOR.a * (1.0 - k)))  # 깨져 퍼지는 붓 고리

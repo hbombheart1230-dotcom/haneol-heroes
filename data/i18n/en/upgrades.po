@@ -866,3 +866,19 @@ msgstr "Up to 6 pools (was 4)"
 
 msgid "끝난 웅덩이가 가까운 졸병에게 옮겨 번짐"
 msgstr "An expiring pool spreads to the nearest grunt"
+
+#: data/upgrades/filler_cards.tres:title
+msgid "약초 꾸러미"
+msgstr "Herb Pouch"
+
+#: data/upgrades/filler_cards.tres:description
+msgid "체력을 최대의 30%만큼 채운다\n이 판에서 한 번 쓰고 끝"
+msgstr "Restore 30% of max HP\nOne use, this run only"
+
+#: data/upgrades/filler_cards.tres:title
+msgid "덧막기"
+msgstr "Extra Block"
+
+#: data/upgrades/filler_cards.tres:description
+msgid "먹 고리 막기를 2번 더 두른다\n다음 숨 고르기까지"
+msgstr "2 more ink-ring blocks\nUntil the next Breather"

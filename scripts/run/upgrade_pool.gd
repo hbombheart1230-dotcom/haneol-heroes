@@ -23,15 +23,9 @@ func branch_of(u: UpgradeDef) -> BranchDef:
 ## useful(u) -> bool을 주면 false인 패(상한에 닿아 헛된 패, UpgradeEffect.useful)는 뺀다.
 func roll(rng: RandomNumberGenerator, stacks: Dictionary, count: int, useful: Callable = Callable()) -> Array[UpgradeDef]:
 	var pool: Array[UpgradeDef] = []
-	var shut: Array[UpgradeDef] = []  # 다른 갈래로 잠겨 빠진 패 (BranchLock.blocks, 12-15)
-	for u in upgrades:
-		if u and u.weight > 0.0 and int(stacks.get(u.id, 0)) < u.max_stacks 				and (not useful.is_valid() or useful.call(u)):
-			if BranchLock.blocks(self, u, stacks):
-				shut.append(u)
-			else:
-				pool.append(u)
-	if pool.is_empty():  # 잠긴 갈래·공용 패가 다 찼을 때만: 고르기를 버리지 않게 닫힌 패로 채운다
-		pool = shut
+	for u in upgrades:  # 다른 갈래로 잠겼으면 그 갈래 패는 빠진다 (BranchLock.blocks, 12-15). 모자라면 RunOffers가 기본 보상 패로 채운다
+		if u and u.weight > 0.0 and int(stacks.get(u.id, 0)) < u.max_stacks 				and not BranchLock.blocks(self, u, stacks) and (not useful.is_valid() or useful.call(u)):
+			pool.append(u)
 	var picked: Array[UpgradeDef] = []
 	while picked.size() < count and not pool.is_empty():
 		var total := 0.0
