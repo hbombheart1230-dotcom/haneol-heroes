@@ -13,6 +13,7 @@ func before_test() -> void:
 	GameSettings.tutorial_done = true
 	GameSettings.hero_picked = true
 	GameSettings.stage_picked = true
+	GameSettings.test_open_all = false
 	GameSettings.save_settings()
 	HitRecordLog.dir = TEST_DIR
 	HitLog.cur = null
@@ -80,7 +81,7 @@ func test_hidden_under_hero_or_front_enemy() -> void:
 	assert_bool(HitRecord.hidden(e, p, [e, front])).is_true()
 
 
-## 실제 판: 맞으면 한 줄(칸 수 = 머리 줄), 친 적 이름이 남고, 판이 끝나면 파일이 남는다. 표시는 꺼져 있으면 안 뜬다.
+## 실제 판: 맞으면 한 줄(칸 수 = 머리 줄), 친 적 이름이 남고, 판이 끝나면 파일이 남는다. 화면 표시(HitCue)는 붙지 않는다 (12-15 뺌).
 func test_real_run_writes_lines_and_no_hit_cue() -> void:
 	HitRecordLog.force = true
 	var main: Node = load("res://scenes/main.tscn").instantiate()

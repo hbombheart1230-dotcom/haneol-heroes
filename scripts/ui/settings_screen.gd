@@ -147,7 +147,7 @@ func share_rect() -> Rect2:
 	return Rect2(p.end.x - 12.0 - SIDE_W, p.end.y - 56.0, SIDE_W, 46.0)
 
 
-## "만든 이들" 왼쪽 작은 "시험" 단추 (시험판만): 맞은 까닭 표시·손맛 비교 스위치 화면 (TestSettingsScreen — 줄 12개가 꽉 차 따로).
+## "만든 이들" 왼쪽 작은 "시험" 단추 (시험판만): 모두 열기·손맛 비교 스위치 화면 (TestSettingsScreen — 줄 12개가 꽉 차 따로).
 func test_rect() -> Rect2:
 	var p := panel_rect()
 	return Rect2(p.position.x + 12.0, p.end.y - 56.0, SIDE_W, 46.0)
