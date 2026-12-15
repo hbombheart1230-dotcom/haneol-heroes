@@ -49,9 +49,9 @@ func test_values_follow_data_and_current_build() -> void:
 	assert_str("%s → %s" % [deep[0]["from"], deep[0]["to"]]).is_equal("1 → 2")
 
 
-## 4타 마무리 패 (순신·광개토): 숨은 "마무리 피해 %" 대신 맞은 적이 더 멀리 날아간다 (사용자 2026-12-01).
+## 4타 마무리 패 (순신; 광개토는 12-15부터 끌어모음 — 아래 시험): 숨은 "마무리 피해 %" 대신 맞은 적이 더 멀리 날아간다 (사용자 2026-12-01).
 func test_finisher_cards_launch_farther() -> void:
-	for pair in [["yi_sun_sin", &"haeryong_finish"], ["gwanggaeto", &"quake_finish"]]:
+	for pair in [["yi_sun_sin", &"haeryong_finish"]]:
 		var b := _build(pair[0])
 		var u := _up(b, pair[1])
 		assert_object(u).is_not_null()
@@ -112,3 +112,16 @@ func test_battle_text_hidden_while_cards_open() -> void:
 	assert_bool(combo.visible).is_true()
 	assert_bool(main.hero_lines.visible).is_true()
 	assert_bool(FxLayer.numbers_hidden).is_false()
+
+
+## 광개토 '끌어모음' (메인 12-15 (나)): 장마다 맞는 원 바깥 끌어모으는 폭이 늘고, 피해 배율은 그대로.
+func test_gwanggaeto_gather_card_widens_pull() -> void:
+	var b := _build("gwanggaeto")
+	var u := _up(b, &"quake_finish")
+	var tap := b.hero.kit.tap as QuakeSkill
+	assert_float(tap.gather_px).is_equal(0.0)
+	var mult := b.hero.kit.combo_finisher_mult
+	b.apply(u)
+	assert_float(tap.gather_px).is_equal_approx(60.0, 0.01)
+	assert_float(b.hero.kit.combo_finisher_mult).is_equal_approx(mult, 0.0001)
+	assert_bool(UpgradeEffect.useful(_build("gwanggaeto"), u)).is_true()

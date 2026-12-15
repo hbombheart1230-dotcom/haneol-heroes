@@ -21,14 +21,14 @@ func test_swing_fills_the_tap_gap_without_freezing() -> void:
 		var b := h.blade_bite
 		var sheet := h.sprite_sheet
 		var a := h.attack
-		for k in 3:
+		for k in range(a.chain_first_step - 1, 3):  # 이 영웅이 쓰는 동작만 (광개토 12-15: 2·3타)
 			var anim: String = ["attack", "attack2", "attack3"][k]
 			var i := sheet.anim_names.find(anim)
 			var fps := sheet.fps[i]
 			var hit := float(sheet.strike_frame(anim)) / fps
 			var rest := float(sheet.frame_count(anim)) / fps - hit
 			var at := hit / b.swing_speed
-			var next := (k + 1) % maxi(a.chain_len, 1) + 1
+			var next := ComboSteps.next_step(k + 1, a)
 			var gap := a.melee_interval * ComboSteps.at(a.step_gap_mults, next, h.kit.tap_min_gap_mult)
 			var secs := SwingFollow.seconds(at, rest, SwingFollow.fit(at, rest, b.swing_speed, gap, b.follow_speed))
 			assert_float(gap - secs).override_failure_message("%s %s gap %.3f swing %.3f" % [id, anim, gap, secs]).is_less_equal(0.05)

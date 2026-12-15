@@ -8,6 +8,8 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
 const HEROES := ["yi_sun_sin", "gwanggaeto", "shin_saimdang", "sejong"]
 const DT := 1.0 / 60.0
+## 한 바퀴 동작 수 (마무리 포함): 광개토 12-15 3타.
+const HERO_HITS := {"gwanggaeto": 3}
 
 var _t: float = 0.0
 
@@ -82,17 +84,23 @@ static func measure(suite: Node, id: String, seconds: float = 24.0) -> Dictionar
 		tick += 1
 	var rows: Array = []
 	var marks := ev.filter(func(x: Array) -> bool: return x[1] != "h")
-	for j in marks.size() - 4:
-		var w := marks.slice(j, j + 5)
+	var nh := hero.kit.combo_hits  # 마무리 앞 타 수 (광개토 12-15: 2 = 2·3타)
+	var want: Array = []  # 깨끗한 한 바퀴: 쓰는 동작 k개 · 마무리 · 다음 첫 동작 (근접은 chain_first_step부터)
+	var first := hero.attack.chain_first_step if hero.attack.use_melee else 1
+	for i in nh:
+		want.append("s%d" % (first + i))
+	want.append_array(["f4", "s%d" % first])
+	for j in marks.size() - nh - 1:
+		var w := marks.slice(j, j + nh + 2)
 		var kinds := w.map(func(x: Array) -> String: return "%s%d" % [x[1], x[2]])
-		if kinds != ["s1", "s2", "s3", "f4", "s1"]:
+		if kinds != want:
 			continue
-		var hit3: float = w[3][0]
+		var hit3: float = w[nh][0]  # 마무리 앞 마지막 타가 닿은 때
 		for x in ev:
-			if x[1] == "h" and x[0] >= w[2][0] and x[0] <= w[3][0]:
+			if x[1] == "h" and x[0] >= w[nh - 1][0] and x[0] <= w[nh][0]:
 				hit3 = x[0]
 				break
-		rows.append([w[1][0] - w[0][0], w[2][0] - w[1][0], w[3][0] - hit3, w[4][0] - w[3][0], w[4][0] - w[0][0]])
+		rows.append([w[1][0] - w[0][0], w[2][0] - w[1][0] if nh >= 3 else 0.0, w[nh][0] - hit3, w[nh + 1][0] - w[nh][0], w[nh + 1][0] - w[0][0]])
 	enemies.clear()  # 남은 기술 판정이 지운 몹을 보지 않게
 	c.enemy_source = func() -> Array: return []
 	for n in suite.get_children():
@@ -114,9 +122,10 @@ func test_yi_cycle_is_as_fast_as_gwanggaeto_and_saimdang() -> void:
 		m[id] = measure(self, id)
 		var r: Dictionary = m[id]
 		print("[finisher-tempo] %-14s n=%d 1→2 %.3f 2→3 %.3f 3타 닿음→4타 %.3f 4타→다음 1타 %.3f 한 바퀴 %.3f (%.2f 타/초)" % [
-			id, r["n"], r["g12"], r["g23"], r["hit3_to_4"], r["4_to_next1"], r["cycle"], 4.0 / r["cycle"]])
+			id, r["n"], r["g12"], r["g23"], r["hit3_to_4"], r["4_to_next1"], r["cycle"], (HERO_HITS[id] if HERO_HITS.has(id) else 4) / r["cycle"]])
 	var yi: Dictionary = m["yi_sun_sin"]
-	assert_int(yi["n"]).is_greater(0)
+	for id: String in ["yi_sun_sin", "gwanggaeto", "shin_saimdang"]:
+		assert_int(m[id]["n"]).override_failure_message(id + " 깨끗한 바퀴 없음").is_greater(0)
 	for id: String in ["gwanggaeto", "shin_saimdang"]:
 		assert_float(yi["cycle"]).override_failure_message("순신 %.3f vs %s %.3f" % [yi["cycle"], id, m[id]["cycle"]]).is_less_equal(m[id]["cycle"] + 0.001)
 	assert_float(yi["4_to_next1"]).is_less_equal(m["shin_saimdang"]["4_to_next1"] + 0.001)

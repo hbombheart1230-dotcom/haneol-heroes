@@ -104,6 +104,8 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 	var size := float(pl["size"])
 	var bright := d.bright_for(level)
 	ground.mark(d, pos, level, float(pl["ground_k"]))
+	if not GrowthStep.on(d.decal_from_stage, level):
+		return  # 낮은 단계: 바닥 자국만 (본 그림은 짜인 연출 박자가 대신)
 	if d.has_ink_shadow():  # 그림 밑 먹 그림자 (같은 모양, 조금 크게; 조각 그림이면 다 모인 모양 한 장)
 		ink_shadow.add(d.decal_at(0.0), pos, base_rot, size * d.ink_shadow_size, d.ink_shadow,
 			d.decal_time * float(pl["time"]), float(pl["grow"]))

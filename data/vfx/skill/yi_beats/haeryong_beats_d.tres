@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FxBeatSeq" format=3]
+
+; 해룡참 안 D (12-15 Codex+Gemini 합친 안): '지금'의 용 성장(크기·물마루·터짐·쌍용)은 그대로 두고 그 위에
+; 예비(칼끝 물방울 모임) → 충격(맞는 적마다 그 시각에 몸 위 0.1초 먹 호, 몸 밖으로 ~15%) → 흩어짐(물방울 · 1.3초 바닥 먹·물 자국).
+; 용머리 먹 테두리는 InkDragonData.head_rim.
+
+[ext_resource type="Script" path="res://scripts/data/fx_beat_seq.gd" id="1_seq"]
+[ext_resource type="Script" path="res://scripts/data/fx_beat.gd" id="2_beat"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_gather.tres" id="v_gather"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_drops.tres" id="v_drops"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_stain.tres" id="v_stain"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_ink_ground.tres" id="v_ink"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="t_arc"]
+
+[sub_resource type="Resource" id="b_gather"]
+script = ExtResource("2_beat")
+phase = 0
+vfx = ExtResource("v_gather")
+count_by_stage = PackedInt32Array(1, 1, 2, 2, 2)
+every = 0.03
+offset = Vector2(0.22, 0)
+scatter = 0.12
+size_k = 0.1
+
+[sub_resource type="Resource" id="b_arc"]
+script = ExtResource("2_beat")
+phase = 1
+count_by_stage = PackedInt32Array(3, 4, 5, 6, 6)
+place = 2
+over_tex = ExtResource("t_arc")
+over_time = 0.1
+over_width = 0.5
+over_color = Color(0.2, 0.34, 0.66, 1)
+over_rim = 1.3
+over_px = 84.0
+
+[sub_resource type="Resource" id="b_drops"]
+script = ExtResource("2_beat")
+phase = 3
+vfx = ExtResource("v_drops")
+count_by_stage = PackedInt32Array(2, 2, 3, 3, 4)
+at = 0.22
+place = 1
+span = Vector2(0.3, 1.0)
+path_time = 0.3
+scatter = 0.06
+size_k = 0.1
+
+[sub_resource type="Resource" id="b_stain"]
+script = ExtResource("2_beat")
+phase = 3
+vfx = ExtResource("v_stain")
+at = 0.3
+place = 1
+span = Vector2(0.9, 0.9)
+size_k = 0.35
+
+[sub_resource type="Resource" id="b_ink"]
+script = ExtResource("2_beat")
+phase = 3
+vfx = ExtResource("v_ink")
+count_by_stage = PackedInt32Array(1, 1, 2, 2, 3)
+at = 0.2
+place = 1
+span = Vector2(0.45, 0.85)
+path_time = 0.34
+scatter = 0.1
+size_k = 0.22
+
+[resource]
+script = ExtResource("1_seq")
+beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_arc"), SubResource("b_drops"), SubResource("b_stain"), SubResource("b_ink")])

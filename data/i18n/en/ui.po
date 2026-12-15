@@ -269,6 +269,10 @@ msgid "날리는 거리"
 msgstr "Knockback"
 
 #: data/ui/upgrade_readout.tres:
+msgid "끌어모으는 폭"
+msgstr "Gather width"
+
+#: data/ui/upgrade_readout.tres:
 msgid "칼날"
 msgstr "Blades"
 

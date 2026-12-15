@@ -112,11 +112,16 @@ func test_v3_rhythm_keeps_damage_and_order() -> void:
 	assert_int(gw.attack.melee_damage).is_equal(21)
 	assert_int(sj.attack.ranged_damage).is_equal(12)
 	assert_int(sa.attack.melee_damage).is_equal(11)
-	var per_sec := func(interval: float, m: PackedFloat32Array) -> float: return 3.0 / (interval * (m[0] + m[1] + m[2]))
-	var y: float = per_sec.call(yi.attack.melee_interval, yi.attack.step_gap_mults)
-	var g: float = per_sec.call(gw.attack.melee_interval, gw.attack.step_gap_mults)
-	var s: float = per_sec.call(sj.attack.ranged_interval, sj.attack.step_gap_mults)
-	var a: float = per_sec.call(sa.attack.melee_interval, sa.attack.step_gap_mults)
+	var per_sec := func(interval: float, d: BasicAttackData) -> float:  # 쓰는 동작만 (광개토 12-15: 2·3타)
+		var m := d.step_gap_mults.slice(d.chain_first_step - 1)
+		var sum := 0.0
+		for v in m:
+			sum += v
+		return m.size() / (interval * sum)
+	var y: float = per_sec.call(yi.attack.melee_interval, yi.attack)
+	var g: float = per_sec.call(gw.attack.melee_interval, gw.attack)
+	var s: float = per_sec.call(sj.attack.ranged_interval, sj.attack)
+	var a: float = per_sec.call(sa.attack.melee_interval, sa.attack)
 	assert_float(y).is_greater(s)
 	assert_float(s).is_greater_equal(a - 0.5)
 	assert_float(a).is_greater(g)

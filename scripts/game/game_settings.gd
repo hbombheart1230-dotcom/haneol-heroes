@@ -29,8 +29,6 @@ static var difficulty_id: StringName = &"normal"
 static var show_stats: bool = false
 ## 적 머리 위 체력 막대.
 static var enemy_hp_bars: bool = true
-## 맞은 까닭 표시 (시험판만, 설정 아래 작은 단추, 저장, 처음엔 끔): 맞은 순간 친 쪽으로 붓 화살표 + 꼬리표 (HitCue).
-static var hit_cue: bool = false
 ## 손맛 비교 스위치 고른 차례 (시험판만, id → 차례, TestToggles).
 static var test_toggles: Dictionary = {}
 ## 시험판 '모두 열기' (OpenAll): 영웅·전장·난이도를 기록과 상관없이 열어 보인다. 출시 빌드는 이 값을 무시한다.
@@ -192,7 +190,6 @@ static func load_settings(path: String = "") -> void:
 	show_stats = bool(cfg.get_value("display", "dev_stats", false))
 	enemy_hp_bars = bool(cfg.get_value("display", "enemy_hp_bars", enemy_hp_bars))
 	combo_text = bool(cfg.get_value("display", "combo_text", combo_text))
-	hit_cue = bool(cfg.get_value("dev", "hit_cue", false))
 	var tt: Variant = cfg.get_value("dev", "test_toggles", {})
 	test_toggles = tt if tt is Dictionary else {}
 	test_open_all = bool(cfg.get_value("dev", "test_open_all", false))
@@ -268,7 +265,6 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("display", "dev_stats", show_stats)
 	cfg.set_value("display", "enemy_hp_bars", enemy_hp_bars)
 	cfg.set_value("display", "combo_text", combo_text)
-	cfg.set_value("dev", "hit_cue", hit_cue)
 	cfg.set_value("dev", "test_toggles", test_toggles)
 	cfg.set_value("dev", "test_open_all", test_open_all)
 	cfg.set_value("game", "tutorial_enabled", tutorial_enabled)

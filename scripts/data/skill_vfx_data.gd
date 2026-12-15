@@ -49,6 +49,8 @@ enum Aim { RADIAL, FORWARD, UP }
 @export var bolt_time: float = 0.22
 @export var bolt_height: float = 420.0
 @export var bolt_color: Color = Color(1.0, 0.95, 0.6)
+## 이 성장 단계부터만 번개 줄기 (안 D 12-15: 낮은 단계 정복자의 일격이 '심하다' → 하늘 번개는 3단계부터). 0 = 늘.
+@export var bolt_from_stage: int = 0
 
 
 func has_bolt() -> bool:
@@ -71,6 +73,8 @@ func has_bolt() -> bool:
 @export var decal_upright: bool = false
 ## 같은 그림을 이만큼 더 겹친다 (돌려서, 조금 작게). 강화 단계가 오르면 늘어난다.
 @export var decal_layers: int = 1
+## 이 성장 단계부터만 본 그림(조각·겹·먹 그림자)을 그린다. 그 전엔 바닥 자국만 (안 D 12-15 정복자: 낮은 단계는 짜인 연출의 얇은 먹 고리로). 0 = 늘.
+@export var decal_from_stage: int = 0
 ## 더하기 빛 (어두운 바닥에서 빛나게): 세기와 색, 그림 대비 크기.
 @export var glow: float = 0.0
 @export var glow_color: Color = Color(1, 0.9, 0.6)

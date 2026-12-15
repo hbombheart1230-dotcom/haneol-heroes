@@ -22,6 +22,17 @@ extends SkillDef
 @export var ring_crack: FanWaveData
 ## 화면 흔들림 배율 (박자마다 흔들림 × 이것). 사용자 12-13 '4타 범위·이펙트 키워': 범위 ×1.3과 같은 비율.
 @export var shake_mult: float = 1.0
+@export_group("끌어당기기 (사용자 12-15 '밀지 않고 당기는 걸로')")
+## 0보다 크면 밀기·날리기 대신 맞은 적을 영웅 쪽으로 이만큼(px)까지 끌어당긴다 (EnemyLaunch, 적 배율 그대로 —
+## 갑옷·우두머리는 덜 끌리거나 안 끌림). 0이면 예전처럼 launch_px·knockback으로 바깥으로.
+@export var pull_px: float = 0.0
+## 끌려온 적 몸 끝이 영웅 가운데에서 이만큼(px) 앞에서 선다 (몸 겹침 없이, 다음 2타 칼 거리 안).
+@export var pull_stop_px: float = 40.0
+@export var pull_time: float = 0.18
+## 맞는 원 바깥 이만큼(px) 안의 적도 피해 없이 끌어모은다 (패 '끌어모음', 원일 때만). 바깥 적은 pull_px + gather_px까지 끌린다.
+@export var gather_px: float = 0.0
+## 켜면 우두머리급(대장·중간 우두머리, CritterSwat.is_boss_tier)은 안 끌린다 (3타 끌기 skip_bosses와 같은 규칙).
+@export var pull_skip_bosses: bool = true
 @export_group("박자 (BeatHits, 쿵-쾅)")
 ## 적마다 타수 (1이면 예전처럼 한 번에), 타 사이(초), 마지막 타 비중.
 @export var beats: int = 2
@@ -64,17 +75,18 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 	var targets := BeatHits.alive(targets_at(ctx, center, dir))
 	if beats <= 1:
 		for en in targets:
-			ComboSteps.push_out(en, center, launch_px, knockback)
+			_move(en, center)
 			if ctx.hit(en, dmg):
 				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 	else:
 		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, true, beat_sfx,
-			func(en: Enemy) -> void: ComboSteps.push_out(en, center, launch_px, knockback))
+			func(en: Enemy) -> void: _move(en, center))
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 		for b in range(1, beats):
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
+	_gather(ctx, center, targets)
 	if fan:
 		FanWaveFx.spawn(ctx, fan, center, dir, reach() + ring_edge_px, vfx_level)
 		ctx.impact(center + dir * reach() * 0.5, dir, reach() * 0.75, reach() * 0.5)  # 쿵 소리·떨림은 부채 가운데, 무대 장치는 부채 귀퉁이까지 (0.74×)
@@ -84,6 +96,27 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
+
+
+## 맞은 적 움직이기: pull_px가 있으면 끌어당기기, 없으면 바깥으로 밀기·날리기.
+func _move(en: Enemy, center: Vector2) -> void:
+	if pull_px > 0.0:
+		if not (pull_skip_bosses and CritterSwat.is_boss_tier(en)):
+			ComboSteps.pull_in(en, center, pull_px, pull_stop_px, pull_time)
+	else:
+		ComboSteps.push_out(en, center, launch_px, knockback)
+
+
+## 끌어모음: 맞는 원 바깥 gather_px 안의 산 적 (맞은 적 빼고)을 피해 없이 당긴다.
+func _gather(ctx: SkillContext, center: Vector2, hit: Array[Enemy]) -> void:
+	if pull_px <= 0.0 or gather_px <= 0.0 or fan:
+		return
+	for en in ctx.enemies_in_radius(center, radius + gather_px):
+		if en in hit or en.is_queued_for_deletion() or en.health == null or en.health.is_dead() or en.launch.active() \
+				or (en.data and not en.data.auto_target):  # 이미 날아가는 적은 그대로 (MeleePull과 같음)
+			continue
+		if not (pull_skip_bosses and CritterSwat.is_boss_tier(en)):
+			ComboSteps.pull_in(en, center, pull_px + gather_px, pull_stop_px, pull_time)
 
 
 ## 앞 금 가르기 쪽 (해룡참 부채와 같은 규칙, SkillAim.cone_dir). 원이면 0.

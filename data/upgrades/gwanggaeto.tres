@@ -85,15 +85,15 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_daze_0")])
 [sub_resource type="Resource" id="Mod_quake_finish_v0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"launch_px"
-op = 1
-value = 1.4
+property = &"gather_px"
+op = 0
+value = 60.0
 
 [sub_resource type="Resource" id="Up_quake_finish"]
 script = ExtResource("2_up")
 id = &"quake_finish"
-title = "뇌진격 · 날려 보냄"
-description = "맞은 적이 더 멀리 날아간다"
+title = "뇌진격 · 끌어모음"
+description = "더 넓은 곳의 적까지 끌어모은다"
 icon = ExtResource("icon_quake_finish")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 3
