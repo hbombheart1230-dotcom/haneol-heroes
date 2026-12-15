@@ -10,6 +10,8 @@ extends Resource
 @export var field_slow_mult: float = 1.0
 ## 장판 그림 (먹물 둥근 얼룩) 진하기. 화면을 가리지 않게 옅게.
 @export var field_alpha: float = 0.22
+## 서 있는 깃발이면 그 붓 그림 (FlagArt). 비면 예전 한지빛 노보리.
+@export var flag_art: FlagArtData
 @export_group("되밀려 오기 (PushReturn)")
 ## 켜면 둘레 안 졸병이 영웅에게 크게 밀렸다가 멈추면 그때 영웅 자리로 제 공격을 한 번 건다 (명량 삿갓 낭인 "물살 타라" —
 ## 밀침에 맞서는 적, myeongnyang_mid_moves.md). 정예·우두머리는 안 한다.
