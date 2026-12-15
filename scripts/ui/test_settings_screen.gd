@@ -1,6 +1,6 @@
 class_name TestSettingsScreen
 extends Control
-## 시험판 설정 (18.1, 설정 화면 아래 '시험' 단추로 연다 — 디버그 빌드만): 맞은 까닭 표시 켬/끔(HitCue) + 모두 열기(OpenAll) +
+## 시험판 설정 (18.1, 설정 화면 아래 '시험' 단추로 연다 — 디버그 빌드만): 모두 열기(OpenAll) (맞은 까닭 표시 HitCue는 12-15에 뺌) +
 ## 손맛 비교 스위치(TestToggles, data/feel/test_toggles.tres 후보마다 한 줄, 누르면 다음 값). 고른 값은 다음 판 시작에 적용·저장.
 ## 설정 화면의 자식이라 열려 있는 동안 설정 화면은 입력을 받지 않는다 (CreditsScreen과 같은 틀).
 
@@ -41,8 +41,8 @@ func _vp() -> Vector2:
 	return size if size.x > 0.0 else get_viewport_rect().size
 
 
-## 줄 수: 맞은 까닭 1 + 모두 열기 1 + 후보.
-const FIXED := 2
+## 줄 수: 모두 열기 1 + 후보.
+const FIXED := 1
 
 
 func row_count() -> int:
@@ -71,22 +71,19 @@ func close_rect() -> Rect2:
 
 func label_of(i: int) -> String:
 	if i < FIXED:
-		return ["맞은 까닭 보기", "모두 열기 (영웅·전장·난이도)"][i]
+		return "모두 열기 (영웅·전장·난이도)"
 	return String(TestToggles.items()[i - FIXED].get("label", ""))
 
 
 func value_of(i: int) -> String:
 	if i < FIXED:
-		return "켬" if [GameSettings.hit_cue, GameSettings.test_open_all][i] else "끔"
+		return "켬" if GameSettings.test_open_all else "끔"
 	var it: Dictionary = TestToggles.items()[i - FIXED]
 	return TestToggles.value_text(it, TestToggles.chosen(it))
 
 
 func press(i: int) -> void:
 	if i == 0:
-		GameSettings.hit_cue = not GameSettings.hit_cue
-		GameSettings.save_settings()
-	elif i == 1:
 		GameSettings.test_open_all = not GameSettings.test_open_all  # 기록은 그대로, 열림 판정만 (OpenAll)
 		GameSettings.save_settings()
 	else:
