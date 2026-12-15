@@ -19,6 +19,7 @@ import sys
 
 STATE = re.compile(r"\[rush-state\] (\w+) seed (\d+): (\{.*\})")
 GAME = re.compile(r"\[vs-game\] (\w+)/(\w+) miss (\d+)% seed (\d+): (\w+) total [\d.]+, boss_at ([-\d.]+)")
+START = re.compile(r"\[vs-game\] start stage \S+ hero \S+ .*difficulty (\w+) learned (\w+)")
 TABLE = os.path.join(os.path.dirname(__file__), "..", "..", "data", "runs", "boss_rush_table.tres")
 
 
@@ -35,16 +36,23 @@ def collect(paths):
     got = {}
     for f in paths:
         pending = None
+        ok = True  # 보통·배우는 봇 판만 (다른 조건 줄이 섞이지 않게)
         for line in open(f, encoding="utf-8", errors="replace"):
+            s = START.search(line)
+            if s:
+                ok = s.group(1) == "normal" and s.group(2) == "true"
+                if not ok:
+                    print("skip %s: difficulty %s learned %s" % (f, s.group(1), s.group(2)))
+                continue
             m = STATE.search(line)
             if m:
                 pending = (m.group(1), int(m.group(2)), json.loads(m.group(3)))
                 continue
             g = GAME.search(line)
-            if not g:
+            if not g or "[vs-det-check]" in line:
                 continue
             stage, hero, miss, seed, boss_at = g.group(1), g.group(2), int(g.group(3)), int(g.group(4)), float(g.group(6))
-            if pending and pending[0] == "real" and pending[1] == seed and boss_at >= 0.0:
+            if ok and pending and pending[0] == "real" and pending[1] == seed and boss_at >= 0.0:
                 st = pending[2]
                 got.setdefault((hero, stage), {})[(miss, seed)] = (int(st["level"]), {k: int(v) for k, v in st["stacks"].items()})
             pending = None
