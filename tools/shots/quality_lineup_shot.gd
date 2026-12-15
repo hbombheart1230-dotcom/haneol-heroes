@@ -35,12 +35,16 @@ func _run() -> void:
 	player.grant_invulnerability(999.0)
 	await _wait(4.5)
 	var cam := player.get_viewport().get_camera_2d()
-	var center := cam.global_position if cam else player.global_position
+	var inv := player.get_viewport().get_canvas_transform().affine_inverse()  # 화면 → 세계 (카메라 고정 뒤 그대로)
+	var vr := player.get_viewport().get_visible_rect().size
+	var hero_pos := Vector2.ZERO
+	var cam_keep := cam.global_position if cam else Vector2.ZERO
+	player.global_position += Vector2(0, 2400)  # 세우는 동안 적이 영웅을 노리지 않게
 	if cam:
 		cam.set_physics_process(false)
 		cam.set_process(false)
+		cam.global_position = cam_keep
 	var zoom := cam.zoom.x if cam else 1.0
-	var half := Vector2(360.0, 640.0) / zoom
 	var row_y := [0.40, 0.61, 0.80, 0.97]  # 발 높이 (화면 위에서 아래로 몫)
 	var enemies: Array[Enemy] = []
 	for c in main.find_children("*", "CanvasLayer", true, false):
@@ -51,9 +55,9 @@ func _run() -> void:
 			ids.push_front("@hero")
 		for i in ids.size():
 			var x := (float(i) + 0.5) / float(ids.size()) * 2.0 - 1.0
-			var pos := center + Vector2(x * half.x * 0.84, (row_y[line] * 2.0 - 1.0) * half.y)
+			var pos: Vector2 = inv * Vector2((x * 0.84 + 1.0) * 0.5 * vr.x, row_y[line] * vr.y)
 			if ids[i] == "@hero":
-				player.global_position = pos
+				hero_pos = pos
 				continue
 			var path := "res://data/enemies/%s.tres" % ids[i]
 			if not ResourceLoader.exists(path):
@@ -66,9 +70,11 @@ func _run() -> void:
 	for e in enemies:
 		if is_instance_valid(e):
 			e.process_mode = Node.PROCESS_MODE_DISABLED
-	player.process_mode = Node.PROCESS_MODE_DISABLED
+	player.global_position = hero_pos
 	if cam:
-		cam.global_position = center
+		cam.global_position = cam_keep
+	await _wait(0.3)
+	player.process_mode = Node.PROCESS_MODE_DISABLED
 	await _wait(1.2)
 	for e in enemies:
 		if is_instance_valid(e):
