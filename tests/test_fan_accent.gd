@@ -6,6 +6,10 @@ const RING := preload("res://data/heroes/fan/gwanggaeto_quake_ring_art.tres")
 const FAN := preload("res://data/heroes/fan/gwanggaeto_quake_fan.tres")
 
 
+func after_test() -> void:
+	VfxRng.reset()  # 고정한 그림 난수를 다음 스위트에 남기지 않는다
+
+
 ## 흔들기 없는 부채 금은 예전 그대로: 고른 칸, 가운데가 가장 길고 바깥 0.85배, 뒤집기 없음.
 func test_fan_layout_unchanged() -> void:
 	assert_float(FAN.crack_jitter).is_equal(0.0)
