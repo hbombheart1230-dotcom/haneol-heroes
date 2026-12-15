@@ -27,3 +27,4 @@ move_name = "얼어붙은 돌"
 draw_name = "얼어붙은 돌"
 draw_tags = PackedStringArray("field")
 move_tag = &"지3"
+live_anim = &"l1_attack"

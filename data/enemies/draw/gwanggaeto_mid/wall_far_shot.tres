@@ -20,3 +20,4 @@ projectile_radius = 14.0
 draw_name = "물러나 쏘기"
 draw_tags = PackedStringArray("ranged")
 move_tag = &"원1"
+live_anim = &"l1_attack"

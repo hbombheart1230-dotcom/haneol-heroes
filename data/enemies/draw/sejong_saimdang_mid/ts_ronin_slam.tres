@@ -19,3 +19,4 @@ move_name = "녹슨 칼 내려찍기"
 draw_name = "녹슨 칼 내려찍기"
 draw_tags = PackedStringArray("heavy")
 move_tag = &"칼1"
+live_anim = &"l1_attack"

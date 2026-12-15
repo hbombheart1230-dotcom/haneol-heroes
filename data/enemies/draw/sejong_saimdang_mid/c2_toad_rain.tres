@@ -27,3 +27,4 @@ move_name = "침 비"
 draw_name = "침 비"
 draw_tags = PackedStringArray("multi")
 move_tag = &"원2"
+live_anim = &"l1_attack"

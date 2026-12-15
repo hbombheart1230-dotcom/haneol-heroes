@@ -27,3 +27,4 @@ move_name = "쇠똥 장판"
 draw_name = "쇠똥 장판"
 draw_tags = PackedStringArray("field")
 move_tag = &"지3"
+live_anim = &"l1_attack"

@@ -29,3 +29,4 @@ move_name = "등불 기름 장판"
 draw_name = "등불 기름 장판"
 draw_tags = PackedStringArray("field")
 move_tag = &"지3"
+live_anim = &"l1_attack"

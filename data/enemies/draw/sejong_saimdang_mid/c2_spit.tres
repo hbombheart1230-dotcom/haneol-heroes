@@ -26,3 +26,4 @@ patch = SubResource("P")
 move_name = "침 장판"
 draw_name = "침 장판"
 draw_tags = PackedStringArray("field")
+live_anim = &"l1_attack"

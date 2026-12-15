@@ -22,3 +22,4 @@ spawn_arc = 140.0
 move_name = "표식 부르기"
 draw_name = "표식 부르기"
 draw_tags = PackedStringArray("summon")
+live_anim = &"l1_attack"

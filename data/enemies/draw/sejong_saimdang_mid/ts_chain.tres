@@ -18,3 +18,4 @@ bypass_cap = true
 draw_name = "쇠사슬 올가미"
 draw_tags = PackedStringArray("control", "root")
 move_tag = &"창2"
+live_anim = &"l1_attack"

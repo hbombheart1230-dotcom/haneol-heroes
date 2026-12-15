@@ -17,3 +17,4 @@ bypass_cap = true
 draw_name = "먹 휘두르기"
 draw_tags = PackedStringArray("spin")
 move_tag = &"칼3"
+live_anim = &"l1_attack"

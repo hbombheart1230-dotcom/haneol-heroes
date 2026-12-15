@@ -27,3 +27,4 @@ move_name = "돌 던지기"
 draw_name = "돌 던지기"
 draw_tags = PackedStringArray("multi")
 move_tag = &"칼1"
+live_anim = &"l1_attack"

@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="Live3DHeroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_qvie6"]
+
+[resource]
+script = ExtResource("1_qvie6")
+model_path = "res://assets/live3d/mk_beast/model.scn"
+clips = Array[Dictionary]([{
+"end": 1.6,
+"file": "res://assets/live3d/mk_beast/anims/idle.res",
+"key": "idle",
+"loop": true,
+"start": 0.0
+}, {
+"file": "res://assets/live3d/mk_beast/anims/walkfightforward.res",
+"key": "run",
+"loop": true
+}, {
+"end": 2.6,
+"file": "res://assets/live3d/mk_beast/anims/thrustslash.res",
+"key": "attack",
+"loop": false,
+"start": 1.45,
+"times": [1.45, 1.65, 1.8, 2.1, 2.3, 2.6]
+}, {
+"end": 0.6,
+"file": "res://assets/live3d/mk_beast/anims/hitreaction.res",
+"key": "hit",
+"loop": false,
+"start": 0.15,
+"times": [0.15, 0.35, 0.6]
+}, {
+"end": 2.5,
+"file": "res://assets/live3d/mk_beast/anims/dead.res",
+"key": "death",
+"loop": false,
+"start": 1.4
+}, {
+"end": 2.6,
+"file": "res://assets/live3d/mk_beast/anims/thrustslash.res",
+"key": "l1_attack",
+"loop": false,
+"start": 1.45,
+"strike_i": 3,
+"times": [1.45, 1.65, 1.8, 2.1, 2.3, 2.6]
+}])
+ortho_size = 4.2
+frame = 160
+render_scale = 2.0
+ink = {
+"grain": 0.0,
+"ink": [0.086, 0.075, 0.102, 1.0],
+"inner_line": 0.0,
+"line_alpha": 0.85,
+"line_px": 1.6,
+"line_uniform": 1.0,
+"mid_lift": 0.09,
+"sat_boost": 0.17,
+"shadow_hue": 0.35,
+"tone": 0.6,
+"wash_amount": 0.228,
+"wash_cut": 0.76
+}
+upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

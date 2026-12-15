@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="Live3DHeroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_nfuxb"]
+
+[resource]
+script = ExtResource("1_nfuxb")
+model_path = "res://assets/live3d/fg_rider/model.scn"
+clips = Array[Dictionary]([{
+"end": 1.6,
+"file": "res://assets/live3d/fg_rider/anims/idle.res",
+"key": "idle",
+"loop": true,
+"start": 0.0
+}, {
+"file": "res://assets/live3d/fg_rider/anims/walkfightforward.res",
+"key": "run",
+"loop": true
+}, {
+"end": 2.6,
+"file": "res://assets/live3d/fg_rider/anims/thrustslash.res",
+"key": "attack",
+"loop": false,
+"start": 1.45,
+"times": [1.45, 1.65, 1.8, 2.1, 2.3, 2.6]
+}, {
+"end": 0.6,
+"file": "res://assets/live3d/fg_rider/anims/hitreaction.res",
+"key": "hit",
+"loop": false,
+"start": 0.15,
+"times": [0.15, 0.35, 0.6]
+}, {
+"file": "res://assets/live3d/fg_rider/anims/idle.res",
+"key": "shout",
+"loop": false
+}, {
+"end": 2.97,
+"file": "res://assets/live3d/fg_rider/anims/dead.res",
+"key": "down",
+"loop": false,
+"start": 0.31,
+"times": [0.31, 1.56, 1.72, 1.87, 1.95, 2.03, 2.34, 2.97]
+}, {
+"end": 2.5,
+"file": "res://assets/live3d/fg_rider/anims/dead.res",
+"key": "death",
+"loop": false,
+"start": 1.4
+}, {
+"end": 2.6,
+"file": "res://assets/live3d/fg_rider/anims/thrustslash.res",
+"key": "l1_attack",
+"loop": false,
+"start": 1.45,
+"strike_i": 3,
+"times": [1.45, 1.65, 1.8, 2.1, 2.3, 2.6]
+}])
+ortho_size = 3.0
+frame = 160
+render_scale = 2.0
+ink = {
+"grain": 0.05,
+"inner_line": 0.1,
+"line_px": 1.6,
+"wash_amount": 0.5
+}
+upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

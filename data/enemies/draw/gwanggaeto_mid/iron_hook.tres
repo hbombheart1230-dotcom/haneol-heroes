@@ -18,3 +18,4 @@ bypass_cap = true
 draw_name = "쇠갈고리 당기기"
 draw_tags = PackedStringArray("control", "pull")
 move_tag = &"창2"
+live_anim = &"l1_attack"
