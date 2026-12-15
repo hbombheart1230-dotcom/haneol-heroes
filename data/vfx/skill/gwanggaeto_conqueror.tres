@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto_crown.tres" id="ramp_crown"]
 
 ; 안 D (12-15 사용자 20.6 "정복자의 일격은 아직 심하다"): 빛 0.5→0.2, 겹 2→1, 하늘 번개 3단계부터, 조각 10→6, 바닥 2.2→1.4초·옅게, 깜빡임 0.6→0.3, 본 그림이 판정 밖으로 35% 커지던 것 1.1배로·0.55→0.42초, 0·1단계는 본 그림(보랏빛 소용돌이 조각) 대신 얇은 먹 고리 (Codex D 1차 "보랏빛 덩어리가 0단계부터 덮음").
+; 12-15 보라 → 낙뢰 번개 푸른빛 (와키·적장과 헷갈림), 조각 번쩍 1.0→0.4 (Codex 조각 불투명).
 ; 줄인 몫은 짜인 연출 박자(gw_beats/conqueror_beats_d.tres)가 쿵-쿵-쾅으로 채운다.
 
 [resource]
@@ -22,7 +23,7 @@ size = Vector2(14.4, 24)
 size_end = 0.3
 align_to_velocity = true
 stretch = 2.8
-color = Color(0.55, 0.52, 0.95, 1)
+color = Color(0.4, 0.62, 0.98, 1)
 color_end = Color(0.3, 0.18, 0.05, 0)
 accent_every = 5
 bolt_segments = 7
@@ -30,7 +31,7 @@ bolt_jitter = 28.0
 bolt_width = 14.0
 bolt_time = 0.22
 bolt_height = 420.0
-bolt_color = Color(0.5, 0.5, 0.95, 1)
+bolt_color = Color(0.55, 0.75, 1, 1)
 bolt_from_stage = 3
 decal = ExtResource("2_tex")
 decal_size = 480.0
@@ -40,14 +41,14 @@ decal_spin = 1.0
 decal_layers = 1
 decal_from_stage = 2
 glow = 0.2
-glow_color = Color(0.42, 0.4, 0.95, 1)
+glow_color = Color(0.3, 0.55, 0.95, 1)
 piece_count = 6
 piece_sweep = 0.12
 piece_spin_in = 0.6
 piece_pop = 0.0
 piece_push = 0.0
 piece_scatter = 70.0
-piece_flash = 1.0
+piece_flash = 0.4
 ground_time = 1.4
 ground_size = 440.0
 ground_color = Color(0.1, 0.08, 0.06, 0.45)
@@ -58,6 +59,6 @@ fit_exact = true
 edge_mark_vfx = ExtResource("edge_hit")
 growth = true
 gold_ring = false
-ink_shadow = Color(0.07, 0.05, 0.1, 0.5)
+ink_shadow = Color(0.04, 0.06, 0.1, 0.5)
 ink_shadow_width = 1.8
 ink_shadow_size = 1.12
