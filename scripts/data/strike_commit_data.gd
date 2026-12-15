@@ -10,11 +10,11 @@ extends Resource
 ## 닿는 거리 배율: 부채꼴·찌르기 반지름, 돌진·끌기 길이 (예고 그림도 같은 크기라 보이는 그대로 맞는다). trigger_range는 그대로.
 @export var reach_mult: float = 1.2
 ## 칠 때 몸이 영웅 쪽으로 실제로 내딛는 거리(px, 부채꼴·찌르기만): 영웅 몸 앞에서 멈춘다 (벽·장애물 앞도). 0 = 제자리.
-@export var lunge_px: float = 110.0
+@export var lunge_px: float = 60.0  # 12-15 반쯤 되돌림 (110 → 60, "예고 보고도 못 피한다")
 ## 그 내딛기에 걸리는 초.
 @export var lunge_time: float = 0.08
 ## 3D 휘두름(꼭대기 → 맞닿음) 빠르기 배율: 예고 끝(피해 순간)은 그대로, 꼭대기에서 더 버티다 더 빨리 내려친다.
-@export var swing_speed: float = 1.8
+@export var swing_speed: float = 1.35  # 12-15 반쯤 되돌림 (1.8 → 1.35)
 ## 돌진에 걸리는 시간·끌어오는 시간 배율 (작을수록 빠름).
 @export var charge_time_mult: float = 0.6
 @export var pull_time_mult: float = 0.6
