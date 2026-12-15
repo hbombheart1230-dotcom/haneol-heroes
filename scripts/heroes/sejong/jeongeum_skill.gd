@@ -9,8 +9,11 @@ extends SkillDef
 @export var hit_interval: float = 0.5
 ## 0보다 크면 펼쳐지는 순간 고리 안 적을 이만큼(px) 바깥으로 날린다 (큰 기술 = 크게 날림, EnemyLaunch).
 @export var launch_px: float = 0.0
-## 고리 밑에 깔리는 정음 자모 그림 (함께 돈다).
+## 고리 밑에 깔리는 정음 자모 그림 (함께 돈다). 비우면 원판 없이 ring_color 얇은 붓 고리만 (세종 12-15 '나').
 @export var ring_art: Texture2D
+## 글자 색과 얇은 고리 색 (세종 12-15 '가': 청록·흰빛 — 둥근 금빛 판은 해시계 몫).
+@export var glyph_color: Color = UiStyle.GOLD
+@export var ring_color: Color = Color(UiStyle.GOLD, 0.25)
 ## 펼치는 순간 고리 안에 적이 있으면 짧은 멈춤(초, 0이면 없음; 세종 0.04 — 사용자 "펼칠 때 한 방" 2026-11-26).
 @export var open_stop: float = 0.0
 @export_group("적 위로 (사용자 2026-12-04 숏폼 A)")
@@ -75,6 +78,8 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 	o.hit_interval = hit_interval
 	o.spin_speed = spin
 	o.art = ring_art
+	o.glyph_color = glyph_color
+	o.ring_color = ring_color
 	o.over_z = over_z
 	o.glyph_scale = glyph_scale
 	o.write_sfx = write_sfx if spin > 0.0 else &""  # 바깥 고리는 소리 없이 (두 번 울리지 않게)

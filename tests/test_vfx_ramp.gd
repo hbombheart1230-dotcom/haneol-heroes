@@ -99,7 +99,7 @@ func test_ramped_art_packs_ramp_flag() -> void:
 
 ## 띠 없이 그려진 색 그대로 쓰는 그림: 광개토 3번 갈라짐·도장은 금·먹색만 (12-09 사용자 승인 "2·3번 보라·금 둥근 원" →
 ## 2번 보랏빛 줄과 색으로도 갈리게). 기술 모습 성장 꾸밈(물듦·먹 꼬리·4단계 표지)도 이 둘에는 안 붙는다.
-const OWN_COLOUR := ["gwanggaeto_conqueror_stamp.tres"]  # 3번 왕관 고리는 12-14 쪽빛 띠 (gwanggaeto_crown, 금 없이)
+const OWN_COLOUR := ["gwanggaeto_conqueror_stamp.tres", "sj_glyph_spark.tres"]  # 3번 왕관 고리는 12-14 쪽빛 띠 (gwanggaeto_crown, 금 없이); 세종 정음진 청록 글자 조각 (12-15)
 
 
 func test_each_hero_art_uses_its_own_ramp() -> void:  # 사용자 결정 2026-12-02: 광개토·세종 띠 켬 (안 다)
