@@ -121,4 +121,4 @@ func _exit_smoke(i: int, anchor: Vector2, side: float, launches: PackedFloat32Ar
 			continue
 		var p := _pose(tk, i, anchor, side, launches)
 		show._stamp(d.puff_region, Vector2(p.x, p.y - size.y * 0.1), float(i * 5 + k) * 0.3,
-			Vector2(1.5, 0.75) * d.puff_size * pf.x, Color(d.smoke_color, d.smoke_color.a * pf.y), false)  # 빠지는 쪽으로 길게 끌린 연기
+			Vector2(1.3, 0.65) * d.puff_size * pf.x, Color(d.smoke_color, d.smoke_color.a * pf.y), false)  # 빠지는 쪽으로 길게 끌린 연기
