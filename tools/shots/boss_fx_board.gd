@@ -1,15 +1,15 @@
 extends SceneTree
-## 와키자카 기술 효과 시간 흐름 판 + 그리기 비용 (사용자 12-15 "순신에 비해 와키 효과가 떨어지고 지속시간도 짧다"):
-## 한산 무대에 와키자카를 세우고 영웅(무적, 멈춤)을 앞에 둔 채 기술 넷(3연 베기 · 갈고리 당기기 · 군기 꽂기 · 칼바람 쓸기)을
-## 한 번씩 시켜, 친 순간부터 TIMES초마다 한 장씩 찍고 친 뒤 1.8초 동안 프레임마다 그리기 호출·도형 수를 잰다.
-## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/waki_fx_board.gd -- <out 폴더> [fx 경로]
-## 결과: <out>/<기술>_<n>.png (n = TIMES 차례), 줄: WAKIFX <기술> draws_avg <n> draws_max <n> prims_avg <n> + WAKIFX idle ...
-## fx 경로를 주면 그 벌(EnemyFxSet)을 와키자카에 걸어 찍는다 (전후 비교: 옛 벌을 임시 경로에 두고).
+## 대장 기술 효과 시간 흐름 판 + 그리기 비용 (12-15 와키 → 대장 효과 틀 BossFxFrame): 그 무대에 대장을 세우고 영웅(무적, 멈춤)을
+## 앞에 둔 채 이름난 기술(+큰 박자)을 한 번씩 시켜, 친 순간부터 TIMES초마다 한 장씩 찍고 친 뒤 1.8초 동안 그리기 호출·도형 수를 잰다.
+## 난이도 mode (0 보통 · 1 어려움 · 2 지옥): 효과 등급(SkillGrowthData.mode → BossFxFrame.tier)과, 어려움·지옥이면 그 판의 뽑기 기술.
+## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/boss_fx_board.gd -- <out> <무대 id> <대장 .tres> [mode] [fx 경로]
+## 결과: <out>/m<n>.png (n = 기술 차례·TIMES 차례: m<기술>_<칸>), moves.txt (기술 이름), 줄: BOSSFX <기술> draws_avg <n> draws_max <n> ...
+## fx 경로를 주면 그 벌(EnemyFxSet)을 걸어 찍는다 (전후 비교: 옛 벌을 임시 경로에 두고).
 
-const BOSS := "res://data/enemies/waegun_commander.tres"
 const TIMES := [0.05, 0.3, 0.6, 0.9, 1.2, 1.5]
 const COST_FRAMES := 108
-## 영웅 자리 (우두머리 기준): 3연 베기·군기 꽂기·갈고리가 모두 닿는 앞.
+const MAX_MOVES := 5
+## 영웅 자리 (우두머리 기준): 대부분 기술이 닿는 앞.
 const SPOT := Vector2(0, 200)
 
 
@@ -19,11 +19,15 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
-	var out: String = a[0] if a.size() > 0 else "user://waki_board"
+	var out: String = a[0]
+	var stage := StringName(a[1])
+	var boss_path: String = a[2]
+	var mode := int(a[3]) if a.size() > 3 else 0
 	DirAccess.make_dir_recursive_absolute(out)
+	SkillGrowthData.mode = mode
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)
-	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
+	var main: Node = await ShotStage.open(self, stage, &"yi_sun_sin")
 	for i in 240:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
@@ -32,9 +36,11 @@ func _run() -> void:
 	for c in sp.get_children():
 		if c is Enemy:
 			c.free()
-	var d := load(BOSS) as EnemyData
-	if a.size() > 1:
-		d.attack_fx = load(a[1]) as EnemyFxSet
+	var d := load(boss_path) as EnemyData
+	if a.size() > 4:
+		d.attack_fx = load(a[4]) as EnemyFxSet
+	if mode > 0:  # 그 난이도 판의 뽑기 기술·간판 기술 단계 (stage_apply와 같은 길)
+		d = BossLevels.apply(BossDraw.apply(d, 7, -1, mode, mode), mode)
 	sp.boss_data = d
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	sp.active = true
@@ -57,10 +63,16 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		idle.append(_calls())
 	_print("idle", idle)
-	var moves := [["combo", _find(e, "Duel_combo1", EnemyAttackData.Kind.CONE)], ["hook", _find(e, "Boss_hook", EnemyAttackData.Kind.PULL)],
-		["flag", _find(e, "Boss_flag", EnemyAttackData.Kind.SLAM)],
-		["beat", d.boss_feel.big_beat.attack if d.boss_feel and d.boss_feel.big_beat else null]]
+	var moves := _moves(e, d)
+	var names := PackedStringArray()
 	for m in moves:
+		names.append(m[0])
+	var fl := FileAccess.open(out.path_join("moves.txt"), FileAccess.WRITE)
+	fl.store_string("\n".join(names))
+	fl.close()
+	var mi := -1
+	for m in moves:
+		mi += 1
 		if m[1] == null:
 			print("SKIP ", m[0])
 			continue
@@ -84,7 +96,7 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			rows.append(_calls())
 			if shot < TIMES.size() and f >= int(round(float(TIMES[shot]) * 60.0)):
-				root.get_texture().get_image().save_png("%s/%s_%d.png" % [out, m[0], shot])
+				root.get_texture().get_image().save_png("%s/m%d_%d.png" % [out, mi, shot])
 				shot += 1
 		_print(m[0], rows)
 		e.attack.hold(9999.0)
@@ -95,14 +107,21 @@ func _run() -> void:
 	quit()
 
 
-func _find(e: Enemy, id: String, k: int) -> EnemyAttackData:
+## 이름난 기술 (같은 이름은 한 번) + 큰 박자 — 앞에서 MAX_MOVES개.
+func _moves(e: Enemy, d: EnemyData) -> Array:
+	var out: Array = []
+	var seen := {}
 	for p: EnemyAttackData in e.attack.patterns:
-		if p and p.resource_path.ends_with("::" + id):
-			return p
-	for p: EnemyAttackData in e.attack.patterns:
-		if p and p.kind == k:
-			return p
-	return null
+		if p == null:
+			continue
+		var n := p.move_name if p.move_name != "" else String(p.resource_name)
+		if n == "" or seen.has(n):
+			continue
+		seen[n] = true
+		out.append([n, p])
+	if d.boss_feel and d.boss_feel.big_beat and d.boss_feel.big_beat.attack:
+		out.append([d.boss_feel.big_beat.label if d.boss_feel.big_beat.label != "" else "큰 박자", d.boss_feel.big_beat.attack])
+	return out.slice(0, MAX_MOVES)
 
 
 func _calls() -> Vector2:
@@ -119,4 +138,4 @@ func _print(tag: String, rows: Array) -> void:
 		m = maxf(m, r.x)
 		p += r.y
 	var n := maxf(rows.size(), 1.0)
-	print("WAKIFX %s draws_avg %.1f draws_max %d prims_avg %.0f frames %d" % [tag, s / n, int(m), p / n, rows.size()])
+	print("BOSSFX %s draws_avg %.1f draws_max %d prims_avg %.0f frames %d" % [tag, s / n, int(m), p / n, rows.size()])

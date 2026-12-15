@@ -11,6 +11,8 @@ const BOSSES := {
 	"four_garrisons_chief": "limanju",
 	"silla_relief_chief": "oshiwake",
 }
+## 기본과 다른 세기: 시마즈는 12-15 몸 위로 올리며 몸 가림을 줄여 1.15 (와키와 같음, BossFxFrame).
+const BOOST := {"noryang_shimazu": 1.15}
 const KIND := EnemyAttackData.Kind
 const SLOT := EnemyFxSet.Slot
 
@@ -24,7 +26,8 @@ func test_each_boss_uses_own_set_strong_by_default() -> void:
 		var boss := load("res://data/enemies/%s.tres" % id) as EnemyData
 		var fx := _fx_set(BOSSES[id])
 		assert_object(boss.attack_fx).override_failure_message(id).is_same(fx)
-		assert_float(fx.hit_boost).override_failure_message(id).is_equal_approx(1.3, 0.001)
+		var want: float = BOOST.get(id, 1.3)
+		assert_float(fx.hit_boost).override_failure_message(id).is_equal_approx(want, 0.001)
 
 
 func test_each_set_draws_from_own_atlas_without_red_or_gold() -> void:
