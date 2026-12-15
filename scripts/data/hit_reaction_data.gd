@@ -114,6 +114,9 @@ func edge_color() -> Color:
 @export var invuln_full_hp_frac: float = 0.15
 
 
-## 이 적의 맞음 번쩍 세기 배율 (초거대만 giant_flash, 그 밖 1).
-func flash_mult(d: EnemyData) -> float:
-	return giant_flash if d != null and d.look_size >= giant_size and giant_size > 0.0 else 1.0
+## 이 적의 맞음 번쩍 세기 배율 (초거대만 giant_flash, 그 밖 1). d = EnemyData.
+## 타입을 EnemyData로 적지 않는다: CombatFeelData → HitReactionData → EnemyData → … → BossBreak → Feedback.feel(CombatFeelData)
+## 순환이 생겨, 내보낸 빌드에서만 boss_break.gd가 "Could not resolve external class member feel"로 깨지고 적 스크립트 20여 개가 같이 죽었다 (20.2, 12-15).
+func flash_mult(d: Resource) -> float:
+	var size: float = float(d.get(&"look_size")) if d != null else 0.0
+	return giant_flash if size >= giant_size and giant_size > 0.0 else 1.0
