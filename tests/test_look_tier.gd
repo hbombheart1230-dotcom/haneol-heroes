@@ -201,7 +201,7 @@ func test_signature_only_at_tier_four() -> void:
 			assert_bool(g.sig_color.r < g.sig_color.b + 0.08).override_failure_message(id).is_true()
 		else:
 			assert_bool(g.sig_color.r > g.sig_color.b + 0.3 or g.sig_color.b > g.sig_color.r).override_failure_message(id).is_true()  # 금빛 또는 물빛 (붉은 인주 아님)
-			assert_float(g.sig_color.g).override_failure_message(id).is_greater(0.75)
+			assert_float(g.sig_color.get_luminance()).override_failure_message(id).is_greater(0.55)  # 밝은 표지 (순신 12-15 쪽빛으로 낮춤 뒤에도 바탕 위에 보이게)
 	assert_bool(_hero("shin_saimdang").look_growth.sig_ink).is_true()  # 사임당만 먹 표지 (사용자 12-06)
 	var p3: VfxPieces = auto_free(VfxPieces.new())
 	var gi := _hero("shin_saimdang").look_growth
