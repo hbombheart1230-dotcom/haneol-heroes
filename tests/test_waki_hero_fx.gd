@@ -87,7 +87,7 @@ func test_flag_burst_hollow_centre() -> void:
 
 
 ## 단계 (사용자 12-15 B, 순신 단계 효과처럼): 본 그림 → 잔향·둘째 그림 → 바닥 자국이 시간 순서로 (0초에 같이 뜨지 않음),
-## 마지막 단계(옅어지는 바닥 자국)가 1.4~2.0초에 끝남 — 1.5초까지 보임 (Codex 12-15). 묵직함 > 밝음: 빛 ≤0.25, 한 겹, 먹 그림자, 깊은 보라 (빨강·금 아님).
+## 마지막 단계(옅어지는 바닥 자국)가 1.4~2.0초에 끝남 — 1.5초까지 보임 (Codex 12-15). 묵직함 > 밝음: 빛 ≤0.25, 한 겹, 먹 그림자, 녹슨 철 먹갈색 (빨강·금·보라 아님).
 func test_skills_are_staged_over_time() -> void:
 	var fx := load(SET) as EnemyFxSet
 	var staged := 0
@@ -99,7 +99,8 @@ func test_skills_are_staged_over_time() -> void:
 		assert_float(v.decal_time).is_between(0.7, 0.9)
 		assert_float(v.ground_time).is_equal(0.0)  # 그림과 같이 뜨는 바닥 자국 없음
 		assert_bool(v.has_ink_shadow()).is_true()  # 먹 무게
-		assert_float(v.color.b).is_greater(v.color.r)  # 보라 (빨강 쪽 아님)
+		assert_float(v.color.h * 360.0).is_between(20.0, 40.0)  # 녹슨 철 먹갈색 (12-15 사용자 '적장 보라 바꿔': 보라는 사임당 몫, 빨강·금 아님)
+		assert_float(v.color.s).is_less_equal(0.5)
 		assert_float(v.color.r).is_less(0.6)
 		if v.stack == null:
 			continue

@@ -149,7 +149,7 @@ func test_art_colours_and_hollow_centres() -> void:
 			var bad := 0
 			var in_band := 0
 			var tinted := 0
-			var want: Vector2 = {"oidang": Vector2(85, 170), "jungnim": Vector2(85, 170), "mukpo": Vector2(255, 320)}[b]
+			var want: Vector2 = {"oidang": Vector2(85, 170), "jungnim": Vector2(85, 170), "mukpo": Vector2(15, 40)}[b]
 			for y in img.get_height():
 				for x in img.get_width():
 					var c := img.get_pixel(x, y)
@@ -163,7 +163,7 @@ func test_art_colours_and_hollow_centres() -> void:
 						tinted += 1
 						in_band += 1 if c.h * 360.0 >= want.x and c.h * 360.0 <= want.y else 0
 			assert_int(bad).override_failure_message("%s/%s" % [b, n]).is_equal(0)
-			# 대장 고유색 (boss_colors_12-13): 연못 연두·대나무 초록은 노랑(60°) 쪽이 아니라 푸른 초록 쪽, 먹 포도빛은 자주.
+			# 대장 고유색 (boss_colors_12-13): 연못 연두·대나무 초록은 노랑(60°) 쪽이 아니라 푸른 초록 쪽, 묵포공은 먹 밤빛 (12-15 사용자 '적장 보라 바꿔': 보라는 사임당 몫).
 			# 색 화소가 있어야 하고 (먹만은 아님), 그 대부분이 제 색 띠 안 (평균이 아니라 비율: 0°/360° 둘레에서 안 틀어짐)
 			assert_int(tinted).override_failure_message("%s/%s" % [b, n]).is_greater(0)
 			assert_float(float(in_band) / tinted).override_failure_message("%s/%s" % [b, n]).is_greater_equal(0.8)

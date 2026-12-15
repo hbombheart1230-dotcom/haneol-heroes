@@ -6,6 +6,8 @@
 
 [sub_resource type="Resource" id="FlagArt"]
 script = ExtResource("3_flag_art")
+cloth = Color(0.34, 0.25, 0.18, 1)
+edge = Color(0.06, 0.04, 0.03, 0.9)
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
