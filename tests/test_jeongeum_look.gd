@@ -39,6 +39,8 @@ func test_cast_burst_has_no_plate_and_no_gold() -> void:
 	assert_bool(v.has_decal()).override_failure_message("펼칠 때 자모 원판").is_false()
 	assert_bool(_teal(v.color)).override_failure_message(str(v.color)).is_true()
 	assert_bool(_teal(v.glow_color)).override_failure_message(str(v.glow_color)).is_true()
+	var hit := _tap().vfx_impact
+	assert_bool(_teal(hit.color)).override_failure_message("맞을 때 불꽃 " + str(hit.color)).is_true()
 
 
 func test_stage_3_and_4_add_no_round_plate() -> void:
