@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_k6t00")
 model_path = "res://assets/live3d/yi_sun_sin/model.scn"
+sheets_frozen = true
 clips = Array[Dictionary]([{
 "file": "res://assets/live3d/yi_sun_sin/anims/idle.res",
 "key": "idle",

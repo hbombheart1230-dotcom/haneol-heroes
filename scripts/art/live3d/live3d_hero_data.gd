@@ -35,6 +35,9 @@ extends Resource
 @export var walk_px_per_sec: float = 0.0
 ## 달리며 공격: 이 뼈들만 공격 동작을 따르고 다리는 달리기 그대로 (빈 배열이면 끔).
 @export var upper_bones: PackedStringArray = PackedStringArray()
+## 2D 예비 시트를 얼림 (12-16 사용자): 3D로 그리는 영웅은 3D 동작이 바뀌어도 시트를 다시 굽지 않는다.
+## 켜면 3D 동작 구간이 굽기 작업과 달라도 된다 (시험은 맞닿는 칸·피해 시각만 본다). 출시 전 3D를 끄면 한 번에 다시 굽기.
+@export var sheets_frozen: bool = false
 ## 뿌리 뼈 (수평 위치를 쉬는 자세로 고정: 굽기의 lock_root).
 @export var root_bone: String = "Hips"
 ## 뼈대 노드 경로 (동작 트랙 앞부분).
