@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 연타 마무리와 쿨타임 (사용자 2026-11-24 "해보자"): 순신·광개토는 1·2·3 뒤 넷째 탭이 늘 마무리 — 기술 단추 쿨타임을
+## 연타 마무리와 쿨타임 (사용자 2026-11-24 "해보자"): 순신·광개토는 마지막 평타 뒤 탭이 늘 마무리 (광개토는 12-15부터 2·3타 뒤 셋째 탭, kit.combo_hits) — 기술 단추 쿨타임을
 ## 쓰지도 기다리지도 않는다. 세종·사임당은 예전대로 (쿨타임 중이면 넷째 탭은 평타). 1·2타 뒤에는 어느 영웅도 마무리가 없다.
 ## 준비 표시 조건(TapChain.finisher_armed) = 실제로 마무리가 나가는 조건.
 
@@ -88,7 +88,7 @@ func test_free_heroes_always_finish_on_the_fourth_tap() -> void:
 		_setup(id)
 		assert_bool(caster.kit.combo_finisher_free).override_failure_message(id).is_true()
 		caster._cd[SkillCaster.Slot.TAP] = 3.9  # 기술 단추로 막 썼다
-		assert_int(_taps(2)).override_failure_message(id).is_equal(0)  # 1·2타 뒤엔 없음
+		assert_int(_taps(caster.kit.combo_hits - 1)).override_failure_message(id).is_equal(0)  # 마지막 평타 앞엔 없음 (광개토 combo_hits 2 = 셋째 탭 마무리, 12-15 fff64c76)
 		assert_bool(TapChain.finisher_armed(caster)).is_false()
 		_taps(1)
 		assert_bool(TapChain.finisher_armed(caster)).override_failure_message(id).is_true()  # 준비 표시 조건
@@ -136,7 +136,7 @@ func test_ready_cue_follows_the_real_finisher_condition() -> void:
 	for id: String in FREE + KEPT:
 		_setup(id)
 		var cue := caster.finisher_cue
-		_taps(2)
+		_taps(caster.kit.combo_hits - 1)  # 광개토는 combo_hits 2 (12-15)
 		caster._physics_process(DT)
 		assert_bool(cue.shown).override_failure_message(id + " 2타").is_false()
 		_taps(1)
