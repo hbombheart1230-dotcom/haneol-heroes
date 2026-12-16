@@ -78,13 +78,17 @@ func _draw() -> void:
 	if a > 0.0:
 		_vignette(view, a)
 	var u := show.u
-	if u >= 0.0 and u <= m.wave_time:  # 정점 물결: 가운데에서 좌우로 화면 끝까지 번지며 바랜다
-		var t := u / m.wave_time
-		var reach := view.size.x * 0.75 * (1.0 - pow(1.0 - t, 3.0))
-		var col := Color(m.wave_color, m.wave_color.a * (1.0 - t * t))
+	for row in maxi(m.wave_rows, 1):  # 정점 물결: 가운데에서 좌우로 화면 끝 너머까지 번지며 바랜다 (줄마다 조금 늦게)
+		var off := float(row - (maxi(m.wave_rows, 1) - 1) * 0.5)
+		var t := (u - absf(off) * 0.08) / m.wave_time
+		if t < 0.0 or t > 1.0:
+			continue
+		var reach := view.size.x * 1.15 * (1.0 - pow(1.0 - t, 3.0))
+		var col := Color(m.wave_color, m.wave_color.a * (1.0 - t * t) * (1.0 - 0.25 * absf(off)))
 		var h := m.wave_height * (1.0 + 0.4 * t)
+		var at := _center + Vector2(0.0, off * m.wave_height * 0.85)
 		for side in [-1.0, 1.0]:
-			_band(_center + Vector2(side * reach * 0.5, 0.0), Vector2(reach, h), col, side < 0.0)
+			_band(at + Vector2(side * reach * 0.5, 0.0), Vector2(reach, h), col, side < 0.0)
 		show.stamps += 2
 	if m.ring_tex and u >= 0.0 and u <= m.ring_time:
 		var t := u / m.ring_time
@@ -96,7 +100,10 @@ func _draw() -> void:
 
 func _band(at: Vector2, size: Vector2, col: Color, flip: bool) -> void:
 	draw_set_transform(at, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
-	draw_texture_rect_region(show.data.atlas, Rect2(-size * 0.5, size), show.data.trail_region, col)
+	if m.wave_tex:
+		draw_texture_rect(m.wave_tex, Rect2(-size * 0.5, size), false, col)
+	else:
+		draw_texture_rect_region(show.data.atlas, Rect2(-size * 0.5, size), show.data.trail_region, col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

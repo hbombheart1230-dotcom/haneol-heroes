@@ -18,6 +18,9 @@ extends Resource
 @export var wave_color: Color = Color(0.16, 0.22, 0.4, 0.55)
 @export var wave_time: float = 0.55
 @export var wave_height: float = 150.0
+## 물결 붓 그림 (비면 아틀라스 trail 칸). 줄 수: 가운데 줄 위아래로 wave_rows줄이 조금씩 늦게 번진다.
+@export var wave_tex: Texture2D
+@export var wave_rows: int = 1
 ## 붓 고리: 장면 자리에서 화면 폭 ring_reach배까지 퍼진다.
 @export var ring_tex: Texture2D
 @export var ring_color: Color = Color(0.2, 0.28, 0.5, 0.6)
