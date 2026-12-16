@@ -1,0 +1,222 @@
+"""효과 균형 판 수치·판 그림 (fx_balance_shot.gd 결과 폴더 → CSV + 영웅 판 + 대장 판 + 우리말 요약).
+python tools/shots/fx_balance_metrics.py <out> [이름표 예: pre-brush]
+칸마다 같은 장면 기술 없이 찍은 base와 낸 cast_m을 같은 차례 프레임끼리 빼서(채널 최대 차 > DIFF_T) 효과 픽셀을 가른다.
+수치: 덮음 % (화면 대비 효과 픽셀, 정점), 대비 (효과 픽셀 밝기 − 바닥 밝기 평균, 0~100), 검정 % (효과 픽셀 중 밝기 < DARK),
+길이 ms (덮음 > 정점의 ON_SHARE 첫 장 ~ 끝 장), 호출 + (정점 그리기 호출 − 기술 없을 때 가운데 값), 조각 (살아 있는 효과 조각 최대 — 효과 층 count + 입자 노드).
+세 순간: 시작(처음 켜진 장)·정점(덮음 최대)·뒤(정점 + AFTER 장, 끝을 넘지 않음). 판 그림은 정점 (영웅은 몸 보인 cast_v).
+"""
+import csv
+import statistics as stats
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+DIFF_T = 24
+DARK = 0.15
+ON_PCT = 0.5
+ON_SHARE = 0.2
+AFTER = 10
+FONT = "C:/Windows/Fonts/malgun.ttf"
+SLOT_NAME = {"tap": "1번", "dash": "2번", "counter": "3번", "charge": "4번"}
+HERO_NAME = {"yi_sun_sin": "순신", "gwanggaeto": "광개토", "sejong": "세종", "shin_saimdang": "사임당"}
+COLS = ["cell", "kind", "who", "slot", "skill", "stage", "cover_pct", "contrast", "dark_pct", "duration_ms",
+        "draws_plus", "particles", "start_i", "peak_i", "after_i", "frames"]
+
+
+def font(n):
+    return ImageFont.truetype(FONT, n)
+
+
+def load_pass(d: Path):
+    rows = [l.split() for l in (d / "times.txt").read_text().splitlines() if l.strip()]
+    return rows, [d / f"f_{i:03d}.png" for i in range(len(rows))]
+
+
+def lum(a):
+    return (0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]) / 255.0
+
+
+def measure(cell_dir: Path):
+    brows, bfiles = load_pass(cell_dir / "base")
+    crows, cfiles = load_pass(cell_dir / "cast_m")
+    n = min(len(bfiles), len(cfiles))
+    covs, contr, dark = [], [], []
+    for i in range(n):
+        b = np.asarray(Image.open(bfiles[i]).convert("RGB"), dtype=np.int16)
+        c = np.asarray(Image.open(cfiles[i]).convert("RGB"), dtype=np.int16)
+        m = np.abs(c - b).max(axis=2) > DIFF_T
+        k = int(m.sum())
+        covs.append(100.0 * k / m.size)
+        if k:
+            lc, lb = lum(c)[m], lum(b)[m]
+            contr.append(100.0 * float(np.abs(lc - lb).mean()))
+            dark.append(100.0 * float((lc < DARK).mean()))
+        else:
+            contr.append(0.0)
+            dark.append(0.0)
+    top = max(covs) if covs else 0.0
+    on = [i for i, v in enumerate(covs) if v > max(ON_PCT, ON_SHARE * top)]  # 길이: 정점의 ON_SHARE 넘게 켜진 동안 (옅게 남는 자국 빼고)
+    peak = int(np.argmax(covs)) if covs else 0
+    start = on[0] if on else 0
+    last = on[-1] if on else 0
+    after = min(peak + AFTER, max(last, peak))
+    ms = [int(r[0]) for r in crows[:n]]
+    dur = (ms[last] - ms[start] + 50) if on else 0
+    base_draw = stats.median([int(r[1]) for r in brows[:n]]) if brows else 0
+    draws = max(int(r[1]) for r in crows[:n]) - base_draw if crows else 0
+    parts = max(int(r[2]) for r in crows[:n]) if crows else 0
+    return {"cover_pct": round(covs[peak], 2) if covs else 0, "contrast": round(contr[peak], 1) if contr else 0,
+            "dark_pct": round(dark[peak], 1) if dark else 0, "duration_ms": dur, "draws_plus": int(draws),
+            "particles": parts, "start_i": start, "peak_i": peak, "after_i": after, "frames": n}
+
+
+def frame(cell_dir: Path, kind: str, i: int) -> Image.Image:
+    p = cell_dir / ("cast_v" if kind == "hero" and (cell_dir / "cast_v").exists() else "cast_m") / f"f_{i:03d}.png"
+    return Image.open(p).convert("RGB")
+
+
+def caption(r) -> list:
+    return [f"덮음 {r['cover_pct']:.1f}%  대비 {r['contrast']:.0f}  검정 {r['dark_pct']:.0f}%",
+            f"{r['duration_ms']}ms  호출 +{r['draws_plus']}  조각 {r['particles']}"]
+
+
+def hero_board(out: Path, hero: str, rows: list, tag: str, dest: Path):
+    tw, th, cap = 220, 391, 48
+    slots = ["tap", "dash", "counter", "charge"]
+    W, H = 70 + 4 * (tw + 6), 50 + 4 * (th + cap + 6)
+    img = Image.new("RGB", (W, H), (24, 22, 20))
+    d = ImageDraw.Draw(img)
+    d.text((10, 8), f"{HERO_NAME.get(hero, hero)} 효과 단계 판 ({tag}) — 정점 순간, 같은 바닥·적 여섯", font=font(22), fill="white")
+    by = {(r["slot"], r["stage"]): r for r in rows}
+    for si, s in enumerate(slots):
+        y = 50 + si * (th + cap + 6)
+        name = next((r["skill"] for r in rows if r["slot"] == s), s)
+        d.text((6, y + th // 2 - 20), SLOT_NAME[s], font=font(20), fill="white")
+        d.text((6, y + th // 2 + 6), name[:4], font=font(14), fill=(220, 220, 220))
+        for st in range(1, 5):
+            r = by.get((s, str(st)))
+            x = 70 + (st - 1) * (tw + 6)
+            if si == 0:
+                d.text((x + tw // 2 - 20, 30), f"{st}단계", font=font(16), fill="white")
+            if not r:
+                continue
+            img.paste(frame(out / r["cell"], "hero", r["peak_i"]).resize((tw, th)), (x, y))
+            for k, t in enumerate(caption(r)):
+                d.text((x + 2, y + th + 2 + k * 22), t, font=font(14), fill=(235, 235, 235))
+    img.save(dest)
+
+
+def boss_board(out: Path, rows: list, hero_med: dict, tag: str, dest: Path):
+    tw, th, cap = 96, 171, 22
+    bosses = sorted({r["who"] for r in rows if r["kind"] == "boss"})
+    W = 150 + 10 * (tw + 4) + 30 + 230
+    H = 60 + len(bosses) * (th + cap + 10)
+    img = Image.new("RGB", (W, H), (24, 22, 20))
+    d = ImageDraw.Draw(img)
+    d.text((10, 8), f"대장 효과 판 ({tag}) — 왼쪽 다섯 = 보통(3등급), 오른쪽 다섯 = 어려움(4등급), 끝 = 영웅 같은 등급 가운데 값",
+           font=font(18), fill="white")
+    for bi, b in enumerate(bosses):
+        y = 60 + bi * (th + cap + 10)
+        d.text((6, y + th // 2 - 10), b[:18], font=font(14), fill="white")
+        for gi, g in enumerate(("3", "4")):
+            mine = sorted([r for r in rows if r["who"] == b and r["stage"] == g], key=lambda r: r["slot"])
+            for mi, r in enumerate(mine[:5]):
+                x = 150 + (gi * 5 + mi) * (tw + 4) + (30 if gi else 0)
+                img.paste(frame(out / r["cell"], "boss", r["peak_i"]).resize((tw, th)), (x, y))
+                low = r["cover_pct"] < 0.8 * hero_med[g]["cover_pct"]
+                d.text((x + 2, y + th + 2), f"{r['cover_pct']:.1f}%", font=font(13), fill=(255, 140, 120) if low else (235, 235, 235))
+        x = 150 + 10 * (tw + 4) + 40
+        for gi, g in enumerate(("3", "4")):
+            h = hero_med[g]
+            d.text((x, y + 20 + gi * 60), f"영웅 {g}단계: 덮음 {h['cover_pct']:.1f}%", font=font(14), fill="white")
+            d.text((x, y + 40 + gi * 60), f"대비 {h['contrast']:.0f} · {h['duration_ms']:.0f}ms", font=font(14), fill=(220, 220, 220))
+    img.save(dest)
+
+
+def moments(out: Path, r, dest: Path):
+    ims = [frame(out / r["cell"], r["kind"], i).resize((180, 320)) for i in (r["start_i"], r["peak_i"], r["after_i"])]
+    s = Image.new("RGB", (3 * 184, 320), (0, 0, 0))
+    for k, im in enumerate(ims):
+        s.paste(im, (k * 184, 0))
+    s.save(dest)
+
+
+def median_of(rows, key):
+    v = [r[key] for r in rows]
+    return stats.median(v) if v else 0.0
+
+
+def summary(rows, hero_med, tag) -> str:
+    L = [f"# 효과 균형 판 요약 ({tag})", "", "기준: 같은 바닥(만주)·같은 적 여섯·폰 세로 카메라, 칸마다 기술 없는 판과 뺌. 덮음 = 정점 화면 대비 효과 픽셀.", ""]
+    heroes = [r for r in rows if r["kind"] == "hero"]
+    L.append("## 단계가 안 자라는 기술 (다음 단계 덮음·대비 둘 다 5% 미만 늘거나 줄어듦)")
+    found = False
+    for h in sorted({r["who"] for r in heroes}):
+        for s in ("tap", "dash", "counter", "charge"):
+            seq = sorted([r for r in heroes if r["who"] == h and r["slot"] == s], key=lambda r: r["stage"])
+            for a, b in zip(seq, seq[1:]):
+                if b["cover_pct"] < a["cover_pct"] * 1.05 and b["contrast"] < a["contrast"] * 1.05:
+                    found = True
+                    L.append(f"- {HERO_NAME.get(h, h)} {SLOT_NAME[s]} {b['skill']}: {a['stage']}→{b['stage']}단계 덮음 {a['cover_pct']:.1f}→{b['cover_pct']:.1f}%, 대비 {a['contrast']:.0f}→{b['contrast']:.0f}")
+    if not found:
+        L.append("- 없음")
+    L += ["", "## 다른 영웅보다 크게 위·아래 (같은 단계 네 기술 덮음 가운데 값이 네 영웅 가운데 값의 1.5배 초과 또는 0.67배 미만)"]
+    found = False
+    for st in "1234":
+        per = {h: median_of([r for r in heroes if r["who"] == h and r["stage"] == st], "cover_pct") for h in {r["who"] for r in heroes}}
+        if len(per) < 2:
+            continue
+        mid = stats.median(per.values())
+        for h, v in sorted(per.items()):
+            if mid > 0 and (v > 1.5 * mid or v < 0.67 * mid):
+                found = True
+                L.append(f"- {st}단계 {HERO_NAME.get(h, h)}: {v:.1f}% (네 영웅 가운데 {mid:.1f}%)")
+    if not found:
+        L.append("- 없음")
+    L += ["", "## 영웅 기준 밑 대장 기술 (덮음이 같은 등급 영웅 가운데 값의 0.8배 미만)"]
+    found = False
+    for r in sorted([r for r in rows if r["kind"] == "boss"], key=lambda r: (r["who"], r["stage"], r["slot"])):
+        bar = hero_med.get(r["stage"], {}).get("cover_pct", 0)
+        if bar and r["cover_pct"] < 0.8 * bar:
+            found = True
+            L.append(f"- {r['who']} {r['stage']}등급 {r['skill']}: {r['cover_pct']:.1f}% (영웅 {bar:.1f}%)")
+    if not found:
+        L.append("- 없음")
+    return "\n".join(L) + "\n"
+
+
+def main():
+    out = Path(sys.argv[1])
+    tag = sys.argv[2] if len(sys.argv) > 2 else ""
+    rows = []
+    for t in sorted(out.glob("cells_*.tsv")):
+        for line in t.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            cell, kind, who, slot, skill, stage = line.split("\t")
+            r = {"cell": cell, "kind": kind, "who": who, "slot": slot, "skill": skill, "stage": stage}
+            r.update(measure(out / cell))
+            rows.append(r)
+            print(cell, r["cover_pct"], r["contrast"], r["duration_ms"])
+    with open(out / "fx_balance.csv", "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=COLS)
+        w.writeheader()
+        w.writerows(rows)
+    hero_med = {}
+    for g in "1234":
+        hs = [r for r in rows if r["kind"] == "hero" and r["stage"] == g]
+        hero_med[g] = {k: median_of(hs, k) for k in ("cover_pct", "contrast", "duration_ms")}
+    (out / "moments").mkdir(exist_ok=True)
+    for r in rows:
+        moments(out, r, out / "moments" / f"{r['cell']}.png")
+    for h in sorted({r["who"] for r in rows if r["kind"] == "hero"}):
+        hero_board(out, h, [r for r in rows if r["who"] == h], tag, out / f"board_{h}.png")
+    if any(r["kind"] == "boss" for r in rows):
+        boss_board(out, rows, hero_med, tag, out / "board_bosses.png")
+    (out / "summary.md").write_text(summary(rows, hero_med, tag), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
