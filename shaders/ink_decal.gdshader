@@ -38,6 +38,12 @@ uniform float reveal_soft = 0.22;
 uniform float reveal_jitter = 0.35;
 uniform float reveal_front_ink = 0.35;
 uniform float reveal_life = 0.85;  // 칠하는 동안 색 계산에 쓰는 수명 (1이면 띠 그림 '나오는 번쩍'이 가득 하얗게 뜬다)
+// 그리는 차례 (사임당 12-16, StrokeReveal paint): 0 = 모두 함께 (순신·광개토). 0보다 크면 픽셀마다 늦게 — 그려질 색의 밝기로
+// 짙은 먹 선(가지·윤곽) 먼저, 색(꽃잎·날개) 다음, 밝은 빛 마지막. reveal_paper_first면 한지 바탕 먼저 → 먹 선 → 색 (두루마리).
+// reveal_radial = false면 가운데에서 번지는 앞머리 없이 차례만 (조각·두루마리는 펼침이 자리를 맡는다).
+uniform float reveal_paint = 0.0;
+uniform bool reveal_radial = true;
+uniform bool reveal_paper_first = false;
 
 varying vec4 vcol;
 
@@ -102,10 +108,27 @@ void fragment() {
 	}
 	if (reveal_mode) {
 		float rn = texture(noise_tex, UV * noise_uv * 1.3 + vec2(0.31, 0.17)).r;
-		float front = vcol.a * (1.45 + reveal_soft) - (rn - 0.5) * reveal_jitter;
-		float r = length(UV - vec2(0.5)) * 2.0;
-		alpha *= 1.0 - smoothstep(front - reveal_soft, front, r);
-		col = mix(col, ink.rgb, reveal_front_ink * (1.0 - smoothstep(0.0, reveal_soft * 1.5, front - r)) * (1.0 - vcol.a));
+		float pr = vcol.a;
+		if (reveal_paint > 0.0) {
+			float rank = smoothstep(0.08, 0.75, dot(col, vec3(0.299, 0.587, 0.114)));  // 짙은 먹 → 색 → 밝은 빛
+			if (reveal_paper_first) {  // 한지 → 먹 선 → 색 (그림 원래 색으로)
+				float mx = max(t.r, max(t.g, t.b));
+				float sat = (mx - min(t.r, min(t.g, t.b))) / max(mx, 0.001);
+				float dark = 1.0 - smoothstep(0.18, 0.5, dot(t.rgb, vec3(0.299, 0.587, 0.114)));
+				rank = max(smoothstep(0.14, 0.4, sat) * smoothstep(0.12, 0.3, mx), dark * 0.45);
+			}
+			pr = clamp((vcol.a - rank * reveal_paint) / max(1.0 - reveal_paint, 0.001), 0.0, 1.0);
+		}
+		if (reveal_radial) {
+			float front = pr * (1.45 + reveal_soft) - (rn - 0.5) * reveal_jitter;
+			float r = length(UV - vec2(0.5)) * 2.0;
+			alpha *= 1.0 - smoothstep(front - reveal_soft, front, r);
+			col = mix(col, ink.rgb, reveal_front_ink * (1.0 - smoothstep(0.0, reveal_soft * 1.5, front - r)) * (1.0 - pr));
+		} else {  // 차례만: 붓이 닿는 자리마다 잡음 결로 (젖은 먹 앞머리 조금)
+			float th = rn * 0.8;
+			alpha *= smoothstep(th, th + 0.2, pr);
+			col = mix(col, ink.rgb, reveal_front_ink * (1.0 - smoothstep(th + 0.2, th + 0.45, pr)) * step(0.001, pr));
+		}
 	}
 	COLOR = vec4(col, alpha);
 }

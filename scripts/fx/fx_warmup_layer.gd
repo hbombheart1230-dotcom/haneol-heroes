@@ -46,6 +46,10 @@ func _ready() -> void:
 			var burst := InkBurstParticles.make(ie, swing, Vector2.RIGHT, Color(1, 1, 1, 1))
 			burst.amount = 1
 			add_child(burst)
+	if ie.petal_tex:  # 꽃잎 튀김 (사임당 12-16): 같은 공정 재질, 그림 첫 사용만
+		var petal := InkBurstParticles.make(ie, false, Vector2.RIGHT, Color(1, 1, 1, 1), ie.petal_tex)
+		petal.amount = 1
+		add_child(petal)
 	for mat in materials():
 		var n := Node2D.new()
 		n.material = mat

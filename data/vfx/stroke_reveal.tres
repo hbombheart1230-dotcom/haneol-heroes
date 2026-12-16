@@ -4,8 +4,17 @@
 
 [resource]
 script = ExtResource("1_sr")
-heroes = PackedStringArray("yi_sun_sin", "gwanggaeto")
+heroes = PackedStringArray("yi_sun_sin", "gwanggaeto", "shin_saimdang")
 draw_on = 0.08
+paint = {
+"shin_saimdang": {
+"critter_rank": 0.55,
+"draw_on": 0.24,
+"pieces_on": 0.34,
+"rank": 0.6,
+"scroll_on": 0.6
+}
+}
 erode_share = 0.45
 erode_gain = 2.0
 soft = 0.12

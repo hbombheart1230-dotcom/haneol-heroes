@@ -14,6 +14,8 @@ static var _data: ImpactExtrasData
 static var _win_at: int = -100000
 static var _win_n: int = 0
 static var _shock_at: int = -100000
+## 꽃잎·먹 번갈이 차례.
+static var _petal_turn: bool = false
 
 
 static func data() -> ImpactExtrasData:
@@ -46,10 +48,15 @@ static func on_hit(ctx: SkillContext, en: Node2D) -> void:
 		_win_n = 0
 	var dir := (en.global_position - ctx.player.global_position).normalized()
 	var world := ctx.world if ctx.world else ctx.player.get_parent()
+	var h: Dictionary = d.heroes.get(String(ctx.player.hero.id), {})
 	if _win_n < d.hit_max_per_window and d.part_tex:
 		_win_n += 1
-		_add(world, InkBurstParticles.make(d, false, dir, col), en.global_position)
-	if now - _shock_at >= int(d.shock_gap * 1000.0):
+		_petal_turn = not _petal_turn
+		if _petal_turn and h.has("petal_color") and d.petal_tex:  # 꽃잎은 두 번에 한 번 (먹 튀김과 번갈아, 아껴서)
+			_add(world, InkBurstParticles.make(d, false, dir, h["petal_color"], d.petal_tex), en.global_position)
+		else:
+			_add(world, InkBurstParticles.make(d, false, dir, col), en.global_position)
+	if bool(h.get("shock", true)) and now - _shock_at >= int(d.shock_gap * 1000.0):
 		_shock_at = now
 		_add(world, ShockwaveFx.make(d), en.global_position)
 

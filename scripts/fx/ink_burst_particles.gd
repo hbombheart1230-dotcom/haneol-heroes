@@ -6,13 +6,14 @@ extends GPUParticles2D
 static var _mats := {}
 
 
-static func make(d: ImpactExtrasData, swing: bool, dir: Vector2, color: Color) -> InkBurstParticles:
+## tex: 그림 (없으면 d.part_tex 먹 튀김; 사임당 꽃잎은 d.petal_tex). 같은 공정 재질을 나눠 쓴다.
+static func make(d: ImpactExtrasData, swing: bool, dir: Vector2, color: Color, tex: Texture2D = null) -> InkBurstParticles:
 	var p := InkBurstParticles.new()
 	p.one_shot = true
 	p.explosiveness = 0.9 if not swing else 0.6
 	p.amount = d.swing_amount if swing else d.hit_amount
 	p.lifetime = d.swing_life if swing else d.hit_life
-	p.texture = d.part_tex
+	p.texture = tex if tex else d.part_tex
 	p.process_material = _mat(d, swing)
 	p.rotation = dir.angle()
 	p.modulate = color  # 영웅마다 먹 색 (재질은 흰색 그대로 나눠 쓴다)
