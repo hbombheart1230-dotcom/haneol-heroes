@@ -100,7 +100,7 @@ func test_layer_draws_then_frees_itself() -> void:
 			layer = c
 	assert_object(layer).is_not_null()
 	var bursts := layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()
-	assert_int(bursts).is_equal(2)  # 먹 튀김 입자 두 갈래 (휘두를 때·맞을 때, 12-16)
+	assert_int(bursts).is_equal(2)  # 먹 튀김 입자 두 갈래 (휘두를 때·맞을 때, 12-16); 꽃잎은 사임당 판만 (아래)
 	assert_int(layer.get_child_count() - bursts).is_equal(FxWarmupLayer.materials().size())
 	assert_float(layer.modulate.a).is_less(0.05)
 	for i in layer.frames + 2:
@@ -115,6 +115,15 @@ func test_sejong_warms_its_dots_and_flecks() -> void:
 	FxWarmup.run(holder, _hero("sejong"), null)
 	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is FxWarmupLayer)[0]
 	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()).is_equal(4)
+
+
+## 사임당: 꽃잎 튀김 그림도 데운다 (12-16 붓 연출) — 두 갈래 + 꽃잎.
+func test_saimdang_warms_its_petal() -> void:
+	var holder: Node2D = auto_free(Node2D.new())
+	add_child(holder)
+	FxWarmup.run(holder, _hero("shin_saimdang"), null)
+	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is FxWarmupLayer)[0]
+	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()).is_equal(3)
 
 
 ## 꺼 두면 아무것도 하지 않는다 (측정 도구의 전/후 비교).

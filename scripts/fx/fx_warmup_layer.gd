@@ -53,6 +53,8 @@ func _ready() -> void:
 			add_child(InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, float(h.get("dot_k", 1.0)), 1))
 			if h.has("fleck_color") and ie.fleck_tex:
 				add_child(InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, 1.0, 1, ie.fleck_tex))
+		if h is Dictionary and h.has("petal_color") and ie.petal_tex:  # 꽃잎 튀김 (사임당 12-16): 그림 첫 사용만, 이 판 영웅이 쓸 때
+			add_child(InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, 1.0, 1, ie.petal_tex))
 	for mat in materials():
 		var n := Node2D.new()
 		n.material = mat

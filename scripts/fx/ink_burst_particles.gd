@@ -6,7 +6,8 @@ extends GPUParticles2D
 static var _mats := {}
 
 
-## size_k: 크기 배율 (세종 작은 먹 방울), amount: 수 (−1이면 데이터), tex: 그림 (없으면 먹 튀김; 별 부스러기는 fleck 크기).
+## size_k: 크기 배율 (세종 작은 먹 방울), amount: 수 (−1이면 데이터), tex: 그림 (없으면 d.part_tex 먹 튀김;
+## 세종 별 부스러기 d.fleck_tex는 fleck 크기, 사임당 꽃잎 d.petal_tex는 먹 튀김 크기). 같은 공정 재질을 나눠 쓴다.
 static func make(d: ImpactExtrasData, swing: bool, dir: Vector2, color: Color, size_k: float = 1.0, amount: int = -1,
 		tex: Texture2D = null) -> InkBurstParticles:
 	var p := InkBurstParticles.new()
@@ -15,7 +16,7 @@ static func make(d: ImpactExtrasData, swing: bool, dir: Vector2, color: Color, s
 	p.amount = amount if amount > 0 else (d.swing_amount if swing else d.hit_amount)
 	p.lifetime = d.swing_life if swing else d.hit_life
 	p.texture = tex if tex else d.part_tex
-	p.process_material = _mat(d, swing, size_k, tex != null)
+	p.process_material = _mat(d, swing, size_k, tex != null and tex == d.fleck_tex)
 	p.rotation = dir.angle()
 	p.modulate = color  # 영웅마다 먹 색 (재질은 흰색 그대로 나눠 쓴다)
 	p.local_coords = false

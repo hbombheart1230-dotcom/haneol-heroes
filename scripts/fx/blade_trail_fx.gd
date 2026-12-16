@@ -63,7 +63,14 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	var caster := pl.get_node_or_null("SkillCaster") if pl else null
 	if caster:
 		caster.skill_cast.connect(fx._on_cast)
+	var aa := pl.get_node_or_null("AutoAttack") if pl else null  # "BASIC": 평타 휘두를 때도 (사임당 붓끝, 12-16)
+	if aa and fx._slots.has("BASIC") and aa.has_signal(&"melee_windup"):
+		aa.connect(&"melee_windup", fx._on_basic)
 	return fx
+
+
+func _on_basic(_dir: Vector2) -> void:
+	_left = maxf(_left, float(_slots.get("BASIC", 0.0)))
 
 
 func _on_cast(slot: int, _hits: int) -> void:

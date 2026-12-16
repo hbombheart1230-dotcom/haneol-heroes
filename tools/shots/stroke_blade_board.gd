@@ -1,13 +1,15 @@
 extends SceneTree
 ## 붓 획 그어짐(가)·칼끝 먹 띠(나)·먹 튀김+일렁임(라) 전/후 비교 (12-16): 영웅 둘레 앞쪽에 멈춘 적, 기술 하나를 쓰고
 ## 쓴 순간부터 STEP 프레임마다 영웅 둘레를 잘라 찍는다 (움짤용). 전/후는 따로 실행 (나는 판 시작에 붙으므로).
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/stroke_blade_board.gd -- <out> <hero> <TAP|DASH|CHARGE|COUNTER> <now|after|A|B|D 조합> [vfx_level=6] [적 수=4] [거리=200]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/stroke_blade_board.gd -- <out> <hero> <TAP|DASH|CHARGE|COUNTER|BASIC> <now|after|A|B|D 조합> [vfx_level=6] [적 수=4] [거리=200]
 ## 결과: <out>/<hero>_<slot>_<안>_<nnn>.png, 줄: SBDRAW <hero> <slot> <안> draws_avg <n> draws_max <n> frames <n> trail_pts_max <n>
 
 ## 영웅마다 무대, 기술마다 잘라 볼 앞쪽 거리·찍는 초.
-const STAGES := {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395", "sejong": &"gyeongbokgung_1433"}
+const STAGES := {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395", "sejong": &"gyeongbokgung_1433",
+	"shin_saimdang": &"chochungdo"}
 const SKILLS := {"TAP": {"ahead": 120.0, "secs": 0.9}, "DASH": {"ahead": 120.0, "secs": 0.9},
-	"CHARGE": {"ahead": 60.0, "secs": 1.6}, "COUNTER": {"ahead": 100.0, "secs": 1.2}}
+	"CHARGE": {"ahead": 60.0, "secs": 1.6}, "COUNTER": {"ahead": 100.0, "secs": 1.2},
+	"BASIC": {"ahead": 100.0, "secs": 1.4}}  # 기술 없이 평타만 (사임당 붓끝 띠, 12-16)
 ## 세종 (12-16 붓 연출): 기술마다 찍는 초. 정음진은 스물여덟 자(갈래 간판)를 켜고 고리를 1.5초로 줄여 끝마무리까지 담는다.
 const SEJONG := {"TAP": {"ahead": 200.0, "secs": 2.8}, "DASH": {"ahead": 200.0, "secs": 1.4},
 	"CHARGE": {"ahead": 200.0, "secs": 2.2}, "COUNTER": {"ahead": 120.0, "secs": 1.8}}
@@ -54,7 +56,7 @@ func _run() -> void:
 		spawner.waves.phase = WaveRunner.Phase.BOSS
 	spawner.active = false
 	var aa := player.get_node_or_null("AutoAttack")
-	if aa:
+	if aa and skill != "BASIC":
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
 	var st: StageTheme = load("res://data/stages/%s.tres" % STAGES.get(String(hero), &"hansan_1592"))
 	var ed: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
@@ -79,11 +81,15 @@ func _run() -> void:
 		if tag.contains("T"):  # 20.9 모습: 12-15 청록 (d69d6036·3e9a3217·3b4c86b9 값 그대로, 모양은 같다)
 			_teal(def as JeongeumSkill)
 	player.facing = Vector2.UP
-	caster.aim.active = true
-	caster.aim.dir = Vector2.UP
-	caster.reset_cooldown(slot)
 	var world_at := player.global_position + Vector2.UP * float(cfg["ahead"])
-	caster.cast(slot, 1.0)
+	if skill != "BASIC":
+		var slot: SkillCaster.Slot = SkillCaster.Slot[skill]
+		var def := caster.def_of(slot)
+		def.vfx_level = level
+		caster.aim.active = true
+		caster.aim.dir = Vector2.UP
+		caster.reset_cooldown(slot)
+		caster.cast(slot, 1.0)
 	var trail := player.find_child("BladeTrailFx", true, false)
 	var frames := int(float(cfg["secs"]) * 60.0)
 	var draws := 0.0

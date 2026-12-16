@@ -1,8 +1,9 @@
 extends SceneTree
 ## 칼끝 찾기 (BladeTrailData.heroes 의 tip): 영웅 모델마다 손뼈에 60% 넘게 묶인 꼭짓점을 스킨 묶음 자세로 뼈 좌표에 옮겨 가장 먼 것.
-## godot --headless --path . -s res://tools/shots/blade_tip_probe.gd
+## godot --headless --path . -s res://tools/shots/blade_tip_probe.gd [-- 영웅 id …] (없으면 순신·광개토; 사임당 붓 12-16)
 func _initialize() -> void:
-	for id in ["yi_sun_sin", "gwanggaeto"]:
+	var ids: Array = OS.get_cmdline_user_args() if not OS.get_cmdline_user_args().is_empty() else ["yi_sun_sin", "gwanggaeto"]
+	for id in ids:
 		var d: Resource = load("res://data/live3d/%s.tres" % id)
 		var m: Node3D = (load(d.model_path) as PackedScene).instantiate()
 		root.add_child(m)

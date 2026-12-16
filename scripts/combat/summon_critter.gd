@@ -62,6 +62,8 @@ var trail_color: Color = Color(0.12, 0.09, 0.14, 0.45)
 var bite_vfx: SkillVfxData
 ## 0보다 크면 이 시간(초) 동안 그림이 위에서 아래로 붓질하듯 그려져 나온다 (풀벌레 A '그려지며 태어남').
 var reveal_time: float = 0.0
+## 칠하는 동안만 있는 그림 노드 (화가 차례, 재질이 노드마다라 다 그려지면 지운다 — 그 뒤로는 묶여 그려진다).
+var _paint: Node2D
 var _trail := PackedVector2Array()
 var _trail_t: float = 0.0
 ## 배율을 곱하고 남은 소수 (다음 물기에 넘김): 5 × 0.5 = 2.5를 반올림하면 늘 3(×0.6)이라, 2·3을 번갈아 평균이 정확히 배율이 되게.
@@ -125,6 +127,34 @@ func is_last_bite() -> bool:
 
 func _ready() -> void:
 	_wobble = randf() * TAU
+	if reveal_time > 0.0 and art and StrokeReveal.critter_rank() > 0.0:  # 화가 차례 (사임당 12-16): 먹 윤곽 → 색, 위에서 아래로
+		_paint = Node2D.new()
+		_paint.material = StrokeReveal.critter_material()
+		_paint.draw.connect(_draw_paint.bind(_paint))  # 지우는 틀에도 한 번 더 그릴 수 있어 노드를 묶어 둔다
+		add_child(_paint)
+
+
+func _tick_paint() -> void:
+	if not is_instance_valid(_paint):
+		return
+	if _age >= reveal_time:
+		_paint.queue_free()
+		_paint = null
+		return
+	(_paint.material as ShaderMaterial).set_shader_parameter("reveal", StrokeReveal.progress(_age, reveal_time))
+	_paint.queue_redraw()
+
+
+func _draw_paint(node: Node2D) -> void:
+	if not is_instance_valid(node) or art == null:
+		return
+	var a := clampf((lifetime - _age) / 0.5, 0.0, 1.0)
+	var flap := sin(_age * 22.0)
+	var sq := Vector2(0.55 + 0.45 * absf(flap), 1.0) if kind == Kind.BUTTERFLY else Vector2(1.0, 0.85 + 0.15 * absf(flap))
+	var h := art_size * art.get_height() / maxf(art.get_width(), 1.0)
+	node.draw_set_transform(Vector2.ZERO, 0.0, sq)
+	node.draw_texture_rect(art, Rect2(-art_size * 0.5, -h * 0.5, art_size, h), false, Color(1, 1, 1, a))
+	node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## 다음 목표 (가장 가까운 산 적). 없으면 null.
@@ -186,6 +216,7 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
+	_tick_paint()
 	_cd = maxf(_cd - delta, 0.0)
 	var t := pick_target()
 	var goal := t.global_position if t else (owner_node.global_position + Vector2(0, -60) if owner_node else global_position)
@@ -282,7 +313,10 @@ func _draw() -> void:
 			var k := clampf(_age / reveal_time, 0.0, 1.0)
 			var src := Rect2(0.0, 0.0, art.get_width(), art.get_height() * k)
 			draw_set_transform(Vector2.ZERO, 0.0, sq)
-			draw_texture_rect_region(art, Rect2(-art_size * 0.5, -h * 0.5, art_size, h * k), src, Color(1, 1, 1, a))
+			if is_instance_valid(_paint):  # 칠함 노드가 그림을 (먹 윤곽 → 색): 여기는 붓 끝 획만
+				k = StrokeReveal.progress(_age, reveal_time)
+			else:
+				draw_texture_rect_region(art, Rect2(-art_size * 0.5, -h * 0.5, art_size, h * k), src, Color(1, 1, 1, a))
 			var stroke := Feedback.feel_data().stroke_art
 			if stroke:
 				draw_texture_rect(stroke, Rect2(-art_size * 0.6, -h * 0.5 + h * k - 6.0, art_size * 1.2, 12.0), false, Color(0.1, 0.08, 0.12, 0.7))

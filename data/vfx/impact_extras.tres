@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/impact_extras_data.gd" id="1_ie"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="3_dot"]
 [ext_resource type="Texture2D" path="res://assets/vfx/star_fleck.png" id="4_fleck"]
+[ext_resource type="Texture2D" path="res://assets/vfx/plum_petal.png" id="4_petal"]
 
 [resource]
 script = ExtResource("1_ie")
@@ -19,12 +20,18 @@ heroes = {
 "gwanggaeto": {
 "color": Color(0.08, 0.08, 0.09, 0.95)
 },
+"shin_saimdang": {
+"color": Color(0.09, 0.06, 0.12, 0.9),
+"petal_color": Color(0.82, 0.68, 0.96, 0.95),
+"shock": false
+},
 "yi_sun_sin": {
 "color": Color(0.1, 0.16, 0.24, 0.95)
 }
 }
 part_tex = ExtResource("3_dot")
 fleck_tex = ExtResource("4_fleck")
+petal_tex = ExtResource("4_petal")
 hit_amount = 18
 hit_spread_deg = 80.0
 hit_life = 0.4
