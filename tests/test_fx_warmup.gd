@@ -99,7 +99,9 @@ func test_layer_draws_then_frees_itself() -> void:
 		if c is FxWarmupLayer:
 			layer = c
 	assert_object(layer).is_not_null()
-	assert_int(layer.get_child_count()).is_equal(FxWarmupLayer.materials().size())
+	var bursts := layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()
+	assert_int(bursts).is_equal(2)  # 먹 튀김 입자 두 갈래 (휘두를 때·맞을 때, 12-16)
+	assert_int(layer.get_child_count() - bursts).is_equal(FxWarmupLayer.materials().size())
 	assert_float(layer.modulate.a).is_less(0.05)
 	for i in layer.frames + 2:
 		layer._process(0.016)

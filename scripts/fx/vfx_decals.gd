@@ -19,6 +19,8 @@ var pieces: VfxPieces
 var ground: VfxGround
 ## 그림·띠 밑 먹 그림자 (SkillVfxData.ink_shadow, 부모 뒤).
 var ink_shadow: VfxInkShadow
+## 붓 획 그어짐 칠함 층 (StrokeReveal): 그어짐 영웅의 그림 조각이 나온 뒤 draw_on 동안만 여기서 그려진다.
+var _stroke: Node2D
 
 
 func _init(p_feel: CombatFeelData = null) -> void:
@@ -50,6 +52,10 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	pieces.ink_node().draw.connect(_draw_rings)
 	ground = VfxGround.new()
 	add_child(ground)
+	_stroke = Node2D.new()
+	_stroke.material = StrokeReveal.decal_material(mat)
+	_stroke.draw.connect(_draw_stroke)
+	add_child(_stroke)
 
 
 func count() -> int:
@@ -143,6 +149,7 @@ func _process(delta: float) -> void:
 	step(delta)
 	queue_redraw()
 	_glow.queue_redraw()
+	_stroke.queue_redraw()
 
 
 func step(delta: float) -> void:
@@ -174,7 +181,7 @@ func _shape(it: Dictionary) -> Vector3:
 	var d: SkillVfxData = it["data"]
 	var k := float(it["t"]) / float(it["life"])
 	var s := float(it["size"]) * lerpf(1.0, float(it.get("grow", d.decal_grow)), 1.0 - pow(1.0 - k, 2.0))
-	var appear := minf(float(it["t"]) / maxf(d.decal_fade_in, 0.001), 1.0)
+	var appear := 1.0 if StrokeReveal.owns(d) else minf(float(it["t"]) / maxf(d.decal_fade_in, 0.001), 1.0)  # 그어짐: 커지며 나타나지 않고 칠해진다
 	return Vector3(k, s * lerpf(0.6, 1.0, appear), (1.0 - k) * appear)
 
 
@@ -186,6 +193,8 @@ func _draw() -> void:
 		if not feet.is_empty():
 			sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data()),
 				BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data()))
+		if StrokeReveal.wants(d, float(it["t"])):
+			continue  # 칠함 층에서 (_draw_stroke)
 		var b := float(it["bright"])
 		var tex := d.decal_at(float(it["t"]))
 		if tex == null:
@@ -195,6 +204,25 @@ func _draw() -> void:
 	for s in _strips:
 		_draw_strip(s)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+
+## 칠함 층: 나온 지 draw_on이 안 된 그어짐 그림 조각 (꼭짓점 알파 = 칠함 진행, ink_decal reveal_mode).
+func _draw_stroke() -> void:
+	var on := StrokeReveal.data().draw_on
+	for it in _items:
+		var d: SkillVfxData = it["data"]
+		var t := float(it["t"])
+		if not StrokeReveal.wants(d, t):
+			continue
+		var tex := d.decal_at(t)
+		if tex == null:
+			continue
+		var sh := _shape(it)
+		_stroke.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
+		_stroke.draw_texture_rect(tex, Rect2(Vector2.ONE * -sh.y * 0.5, Vector2.ONE * sh.y), false,
+			d.ink_color(float(it["bright"]), StrokeReveal.progress(t, on)))
+	_stroke.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## 금빛 고리는 색을 입히는 층(VfxPieces 먹 층)에 그린다 (움직이는 그림 셰이더는 밝기만 쓰므로).

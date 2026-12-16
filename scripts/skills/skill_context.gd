@@ -120,6 +120,8 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		if not _thud_done:  # 퍽 소리·진동은 발동 한 번에 한 번 (기술 소리 층과 겹쳐 한꺼번에 울리지 않게)
 			_thud_done = true
 			HitImpact.on_swing(HitImpact.data().skill_step)
+	if stop and player:
+		ImpactExtras.on_hit(self, en)  # 먹 튀김·일렁임 (heroes 영웅만, 12-16 '라')
 	if fx:
 		fx.add_spark(en.global_position, spark_color())  # 흰 불꽃 대신 영웅색 (밝은 바닥에서 묻히지 않게)
 	if skill and skill.vfx_hit and player:

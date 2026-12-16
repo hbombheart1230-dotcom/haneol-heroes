@@ -50,6 +50,11 @@ func _frames_for(h: HeroData) -> SpriteFrames:
 
 
 func _attach_live(h: HeroData) -> void:
+	var old := get_node_or_null(^"BladeTrailFx")
+	if old:  # 영웅이 바뀌면 옛 리그를 보던 칼끝 띠도 뗀다
+		old.free()
+	StrokeReveal.register(h)  # 붓 획 그어짐 (heroes 영웅의 그림 조각, 12-16 '가')
+	ImpactExtras.attach(player)  # 기술 쓸 때 앞쪽 먹 물보라 (12-16 '라')
 	if rig:
 		rig.queue_free()
 		rig = null
@@ -73,6 +78,7 @@ func _attach_live(h: HeroData) -> void:
 	for key in d.ink:
 		mat.set_shader_parameter(key, d.ink[key])
 	_sprite.material = mat
+	BladeTrailFx.attach(self, rig, _sprite, h.id)  # 칼끝 먹 띠 (heroes 영웅만, 12-16 '나')
 
 
 ## 동작 키 → 구운 시트의 한 번 길이(초). 같은 길이로 잘라야 피해·멈춤 시점이 그대로다.
