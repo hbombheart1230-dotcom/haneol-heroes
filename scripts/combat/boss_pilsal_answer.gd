@@ -58,10 +58,28 @@ static func start(e: Enemy, label: String) -> float:
 static func spots(d: PilsalAnswerData, e: Enemy, sp: EnemySpawner) -> PackedVector2Array:
 	if d.kind == PilsalAnswerData.Kind.FAR:
 		var out := PackedVector2Array()
+		var view := view_rect()
 		for p in BossFlagFar.points(BossFlagFar.center_of(sp, e), e.global_position, d.far_px, d.count):
-			out.append(sp.safe_point(p, p, 40.0, 160.0))
+			out.append(clamp_into(sp.safe_point(p, p, 40.0, 160.0), view))  # 멀리 두되 화면 안 (12-17 영상: 280px 북수가 세로 화면 밖)
 		return out
 	return ring(e.global_position, e.body_radius * EnemySprite.look(e) * d.ring_mult + d.ring_px, d.count)
+
+
+## 지금 보이는 전장 사각 (가장자리·위 HUD·아래 단추 띠를 뺀 안쪽). 카메라가 없으면 빈 사각.
+static func view_rect() -> Rect2:
+	var cam: Camera2D = Feedback.instance.camera if Feedback.instance else null
+	if cam == null or not cam.is_inside_tree():
+		return Rect2()
+	var size := cam.get_viewport_rect().size / cam.zoom
+	var r := Rect2(cam.get_screen_center_position() - size * 0.5, size)
+	return Rect2(r.position + Vector2(54, size.y * 0.2), r.size - Vector2(108, size.y * 0.36))
+
+
+## 순수: p를 사각 안으로 (빈 사각이면 그대로).
+static func clamp_into(p: Vector2, r: Rect2) -> Vector2:
+	if not r.has_area():
+		return p
+	return p.clamp(r.position, r.end)
 
 
 ## 순수: center 둘레 r에 n개, 위(머리 쪽)부터 고르게.

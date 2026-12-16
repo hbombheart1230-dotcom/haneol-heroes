@@ -4,7 +4,7 @@ extends RefCounted
 ## 맞으면 흰빛으로 번쩍 (flash). 도형 없이 그림만.
 
 const TEX := preload("res://assets/vfx/pilsal_ice_seal.png")
-const SIZE := 2.9  # 몸 반지름 배
+const SIZE := 4.0  # 몸 반지름 배 (12-17 영상: 2.9는 거대 모용희 곁에서 작음)
 const PULSE := 0.08
 
 

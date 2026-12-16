@@ -7,7 +7,7 @@
 script = ExtResource("1_enemy")
 id = &"pilsal_ice_seal"
 display_name = "얼음 도장"
-max_hp = 35
+max_hp = 30
 xp = 0
 move_speed = 0.0
 contact_damage = 0

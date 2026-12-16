@@ -141,7 +141,7 @@ static func _find(d: EnemyData, nm: String) -> EnemyAttackData:
 
 
 func _answer(player: Player, e: Enemy, do_it: bool) -> void:
-	await _frames(90, func() -> void:
+	await _frames(330, func() -> void:  # 우두머리 등장 글이 걷힐 때까지
 		player.global_position = Vector2(0, 160)
 		e.global_position = Vector2(0, -60))
 	var bb := BossBigBeat.of(e)

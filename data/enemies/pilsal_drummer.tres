@@ -9,7 +9,7 @@
 script = ExtResource("1_enemy")
 id = &"pilsal_drummer"
 display_name = "북 신호수"
-max_hp = 60
+max_hp = 50
 xp = 0
 move_speed = 0.0
 contact_damage = 0

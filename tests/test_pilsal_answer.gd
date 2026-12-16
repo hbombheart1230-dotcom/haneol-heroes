@@ -10,6 +10,12 @@ func test_ring_spreads_from_the_top() -> void:
 		assert_float(pts[i].length()).is_equal_approx(100.0, 0.01)
 
 
+func test_clamp_into_view() -> void:
+	var r := Rect2(Vector2(-100, -200), Vector2(200, 400))
+	assert_vector(BossPilsalAnswer.clamp_into(Vector2(300, 0), r)).is_equal(Vector2(100, 0))
+	assert_vector(BossPilsalAnswer.clamp_into(Vector2(300, 0), Rect2())).is_equal(Vector2(300, 0))
+
+
 func test_answer_frames_turn_off_the_gauge_and_must_hit() -> void:
 	for p: String in ["res://data/combat/boss_frame_murongxi_seal.tres", "res://data/combat/boss_frame_shimazu_drum.tres"]:
 		var f := load(p) as BossFrameData
