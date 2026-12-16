@@ -28,7 +28,7 @@ var glyph_radius: float = 30.0
 var art: Texture2D
 var art_scale: float = 2.4
 var art_alpha: float = 0.55
-## 글자 색과 그림 없을 때 붓 고리 색 (기본 금빛; 세종 정음진은 청록·흰빛, 메인 12-15 '가+나': 금은 무력화·해시계 몫).
+## 글자 색과 그림 없을 때 붓 고리 색 (기본 금빛; 세종 정음진도 금빛 — 사용자 12-16 예외, 12-15 청록 되돌림).
 var glyph_color: Color = UiStyle.GOLD
 var ring_color: Color = Color(UiStyle.GOLD, 0.25)
 ## 붓으로 써지듯 등장: 글자마다 이 간격(초)으로 차례로, 한 글자가 써지는 시간(초). 고리 그림은 draw_in초에 펼쳐진다.
@@ -43,6 +43,8 @@ var glyph_scale: float = 1.0
 var write_sfx: StringName = &""
 var write_pitch_step: float = 0.06
 var _written: int = 0
+## 있으면 글자를 바른 획순 먹 방울로 써 간다 (세종 붓 연출 12-16, GlyphWriter와 같은 그림 — 글꼴 대신, 한 묶음).
+var stroke_write: GlyphWriteData
 
 ## 따라가는 적(가운데)도 hit_interval마다 친다. 두 겹 고리의 바깥 고리는 끈다 (피해가 두 배가 되지 않게).
 var hit_core: bool = true
@@ -142,6 +144,9 @@ func _draw() -> void:
 	var n := glyphs.length()
 	if n == 0:
 		return
+	if stroke_write and stroke_write.dot_tex and StrokeReveal.enabled:
+		_draw_strokes(n, fade)
+		return
 	var blot := Feedback.feel_data().splat_art
 	var done: Array[int] = []
 	for i in n:
@@ -178,6 +183,21 @@ func _draw_written(done: Array[int], n: int, fade: float) -> void:
 	for i in done:
 		draw_string(UiStyle.TITLE_FONT, _glyph_at(i, n) / k + off, glyphs[i], HORIZONTAL_ALIGNMENT_CENTER, GLYPH_BOX, GLYPH_PX, col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 붓 획 글자: 먹 밑칠을 모두, 그다음 글자를 모두 (변환 없이 한 그림 — 한 묶음). 써지는 동안 먹빛 → 다 써지면 글자 색.
+func _draw_strokes(n: int, fade: float) -> void:
+	var d := stroke_write
+	var px := GLYPH_PX * glyph_scale
+	for pass_under in [true, false]:
+		for i in n:
+			var w := write_progress(_age, i, glyph_stagger, glyph_write)
+			if w <= 0.0:
+				continue
+			var col := Color(d.ink, d.ink.a * fade) if pass_under else Color(d.ink).lerp(Color(glyph_color, glyph_color.a), w * w)
+			if not pass_under:
+				col.a *= fade
+			GlyphWriter.draw_letter(self, glyphs[i], _glyph_at(i, n), px, w, col, d, pass_under)
 
 
 func _glyph_at(i: int, n: int) -> Vector2:

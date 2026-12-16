@@ -4,8 +4,15 @@ extends Resource
 ## heroes에 든 영웅의 기술만 (영웅이 늘면 이름과 색만 더한다).
 
 ## 영웅 id → {"color": 먹 튀김 색}. 순신 쪽빛 먹, 광개토 짙은 먹 (파랑·보라 없음).
+## 덧붙임 (세종 12-16, 없으면 순신·광개토처럼): "swing": false = 쓸 때 물보라 없음, "shock": false = 맞을 때 일렁임 없음
+## (해시계 박동만 SundialSkill.pulse_ripple), "dot_k": 먹 튀김 크기 배율, "dot_n": 수, "fleck_color": 있으면 별 부스러기도,
+## "projectile": true = 날아가는 탄(글자)이 맞혀도.
 @export var heroes: Dictionary = {}
 @export var part_tex: Texture2D
+## 별 부스러기 그림 (세종: 먹 방울 곁에 작은 별빛).
+@export var fleck_tex: Texture2D
+@export var fleck_amount: int = 5
+@export var fleck_size: Vector2 = Vector2(0.025, 0.05)
 @export_group("맞을 때 먹 튀김")
 @export var hit_amount: int = 18
 ## 튀는 폭(도): 기술이 나간 쪽으로 (사방으로 터지면 둥근 폭발로 읽힘, Codex 12-16).

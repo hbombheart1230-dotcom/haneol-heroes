@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="GlyphWriteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/glyph_write_data.gd" id="1_gw"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="2_dot"]
+
+[resource]
+script = ExtResource("1_gw")
+dot_tex = ExtResource("2_dot")

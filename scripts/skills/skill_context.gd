@@ -157,6 +157,7 @@ func on_projectile_hit(p: Projectile, hb: HurtBox2D) -> void:
 	if en == null or not is_instance_valid(en) or player == null:
 		return
 	SynergyState.on_projectile_hit(self, p, en)
+	ImpactExtras.on_projectile_hit(self, en)  # 날아가는 글자 맞힘 (세종 "projectile" 영웅만, 12-16)
 	if rout:
 		rout.note(self, en)
 	var from := en.global_position - p.direction * 200.0

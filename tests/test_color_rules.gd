@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 ## 기술 그림 색, 반격 글자·큰 피해 숫자·마무리 연타 글자)에 순적색(r≥0.6, g≤0.35, b≤0.3)이 다시 들어오면 잡는다.
 ## 적 예고 테두리는 기술 효과 위 층 (B, TelegraphRim).
 ## 예외 (사용자 12-16): 광개토 정복자 '王' 도장 그림(gw_seal.png, gwanggaeto_conqueror_stamp.tres)은 금테·붉은 속 그대로.
+## 예외 (사용자 12-16 "정음진 색상은 이전이 나아"): 세종 정음진 글자·고리·맞음 불꽃·맞은 표시·3·4단계 자모는 12-15 전 금빛으로
+## (금은 무력화 몫이라는 규칙의 사용자 지정 예외, 정복자 도장처럼). 모양(얇은 고리·원판 없음)은 12-15 그대로 — test_jeongeum_look.
 ## 이 검사는 색 값(Color)만 보고 그림 픽셀은 보지 않으니, 그 도장 그림은 여기서 걸리지 않는다 (test_gw_line_stamp가 경로를 지킨다).
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
@@ -47,6 +49,15 @@ func test_hero_side_has_no_seal_red() -> void:
 		if is_seal_red(c[1]):
 			bad.append(c[0])
 	assert_array(bad).is_empty()
+
+
+## 정음진 금빛은 사용자 예외 (12-16): 정음진 밖의 세종 붓 연출 새 색(먹 튀김·별 부스러기·붓 글씨 먹)은 금빛이 아니다.
+func test_jeongeum_gold_is_the_only_new_gold() -> void:
+	var j := (load("res://data/heroes/sejong.tres") as HeroData).kit.tap as JeongeumSkill
+	assert_object(j.glyph_color).is_equal(UiStyle.GOLD)  # 예외: 사용자 지정
+	var h: Dictionary = ImpactExtras.data().heroes["sejong"]
+	for c: Color in [h["color"], h["fleck_color"], j.stroke_write.ink]:
+		assert_bool(c.r > c.b + 0.25 and c.r > 0.5).override_failure_message(str(c)).is_false()
 
 
 ## 적 예고 색은 그대로 인주 빨강 (규칙의 반대쪽).

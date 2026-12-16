@@ -2,10 +2,20 @@
 
 [ext_resource type="Script" path="res://scripts/data/impact_extras_data.gd" id="1_ie"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="3_dot"]
+[ext_resource type="Texture2D" path="res://assets/vfx/star_fleck.png" id="4_fleck"]
 
 [resource]
 script = ExtResource("1_ie")
 heroes = {
+"sejong": {
+"color": Color(0.06, 0.09, 0.1, 0.9),
+"dot_k": 0.5,
+"dot_n": 10,
+"fleck_color": Color(0.86, 1, 0.96, 0.95),
+"projectile": true,
+"shock": false,
+"swing": false
+},
 "gwanggaeto": {
 "color": Color(0.08, 0.08, 0.09, 0.95)
 },
@@ -14,6 +24,7 @@ heroes = {
 }
 }
 part_tex = ExtResource("3_dot")
+fleck_tex = ExtResource("4_fleck")
 hit_amount = 18
 hit_spread_deg = 80.0
 hit_life = 0.4
