@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/vfx/ally/look/hansan.tres" id="3_look"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="9_moment"]
 
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_side.tres" id="9_beats"]
 [resource]
 script = ExtResource("1_s")
 kind = 0
@@ -74,3 +75,4 @@ tip_lands = true
 extra_spots = 5
 extra_spread = Vector2(420, 380)
 moment = ExtResource("9_moment")
+act = ExtResource("9_beats")

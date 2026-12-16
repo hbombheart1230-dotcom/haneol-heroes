@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="AllyShowData" load_steps=3 format=3]
+
+; 만주 역사 장면 삼족오 (12-16 "그림 휙 지나가는건 안된다"): 해가 뜨고 → 삼족오가 낮게 내리꽂아 그림자 밑 적이 넘어지고 →
+; 큰 날갯짓에 깃털이 터지며 돌풍이 적을 밀어내고 → 검은 깃털이 내려앉아 먹 자국으로 남는다. 그림: Codex image_gen (README 외부 자산).
+[ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_act_data.gd" id="3_act"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/samjogo.png" id="4_crow"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/ink_feather.png" id="5_feather"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="6_sun"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="7_ring"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="8_mark"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_crow.tres" id="9_moment"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="10_wind"]
+
+[sub_resource type="Resource" id="Act_crow"]
+script = ExtResource("3_act")
+main_tex = ExtResource("4_crow")
+piece_tex = ExtResource("5_feather")
+glow_tex = ExtResource("6_sun")
+ring_tex = ExtResource("7_ring")
+mark_tex = ExtResource("8_mark")
+main_size = Vector2(580, 290)
+ink_color = Color(0.06, 0.06, 0.08, 0.97)
+pale_color = Color(1, 0.99, 0.94, 0.88)
+shadow_color = Color(0.01, 0.01, 0.03, 0.66)
+first_u = -1.35
+first_time = 0.75
+after_time = 3.2
+omen_freeze = 1.1
+first_knock = true
+first_push = 170.0
+gust_push = 430.0
+gust_reach = 560.0
+gust_time = 0.45
+piece_count = 22
+piece_size = Vector2(84, 58)
+mark_size = Vector2(140, 105)
+mark_color = Color(0.03, 0.03, 0.05, 0.72)
+sweep_tex = ExtResource("10_wind")
+
+[resource]
+script = ExtResource("1_s")
+atlas = ExtResource("2_a")
+kind = 4
+moment = ExtResource("9_moment")
+act = SubResource("Act_crow")

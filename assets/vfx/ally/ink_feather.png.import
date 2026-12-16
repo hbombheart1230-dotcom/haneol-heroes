@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c11ync8ffpuk0"
-path="res://.godot/imported/horse_rider_run.png-2e8f72b5dd532e37a7abc6d66bbfe3e4.ctex"
+uid="uid://dy85fi8dpqq01"
+path="res://.godot/imported/ink_feather.png-e7ff88f0feeb34c75b07a43faf83659c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/ally/horse_rider_run.png"
-dest_files=["res://.godot/imported/horse_rider_run.png-2e8f72b5dd532e37a7abc6d66bbfe3e4.ctex"]
+source_file="res://assets/vfx/ally/ink_feather.png"
+dest_files=["res://.godot/imported/ink_feather.png-e7ff88f0feeb34c75b07a43faf83659c.ctex"]
 
 [params]
 

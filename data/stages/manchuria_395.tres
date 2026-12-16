@@ -49,7 +49,7 @@
 [ext_resource type="Resource" path="res://data/stages/occluders/manchuria_395.tres" id="occ"]
 [ext_resource type="Resource" path="res://data/stages/edges/manchuria_395.tres" id="bank"]
 [ext_resource type="Resource" path="res://data/stages/smarts/goguryeo.tres" id="smarts"]
-[ext_resource type="Resource" path="res://data/stages/setpieces/manchuria_gaema.tres" id="sp_setpiece"]
+[ext_resource type="Resource" path="res://data/stages/setpieces/manchuria_samjogo.tres" id="sp_setpiece"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")

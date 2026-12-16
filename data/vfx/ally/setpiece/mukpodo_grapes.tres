@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_paper.tres" id="9_moment"]
 
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_charm.tres" id="9_beats"]
 [resource]
 script = ExtResource("1_s")
 atlas = ExtResource("2_a")
@@ -33,3 +34,4 @@ puff_color = Color(0.1, 0.1, 0.13, 0.6)
 extra_spots = 8
 extra_spread = Vector2(440, 260)
 moment = ExtResource("9_moment")
+act = ExtResource("9_beats")

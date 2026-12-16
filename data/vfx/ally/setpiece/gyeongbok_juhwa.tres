@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/vfx/ally/look/gyeongbok.tres" id="3_look"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="9_moment"]
 
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_top.tres" id="9_beats"]
 [resource]
 script = ExtResource("1_s")
 kind = 2
@@ -36,3 +37,4 @@ extra_spots = 8
 extra_spread = Vector2(440, 280)
 moment = ExtResource("9_moment")
 launch_gap = 90.0
+act = ExtResource("9_beats")

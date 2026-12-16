@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SetPieceActData" format=3]
+
+; 역사 장면 공통 박자 (12-16 '판이 움직이게'): 배·용처럼 옆에서 들어오는 장면 — 조짐 멈칫 → 왼쪽→오른쪽 먹 바람이 판을 쓸며 적마다 휘청 → 자리마다 차례로 밖으로 (졸개 넘어짐).
+[ext_resource type="Script" path="res://scripts/data/set_piece_act_data.gd" id="1_a"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="2_sweep"]
+
+[resource]
+script = ExtResource("1_a")
+ink_color = Color(0.05, 0.06, 0.12, 0.6)
+pale_color = Color(0.95, 0.94, 0.88, 0.75)
+first_u = -0.85
+first_time = 0.6
+omen_freeze = 0.8
+first_knock = true
+first_push = 150.0
+gust_push = 220.0
+gust_reach = 420.0
+gust_time = 0.4
+sweep_dir = Vector2(1, 0)
+sweep_tex = ExtResource("2_sweep")

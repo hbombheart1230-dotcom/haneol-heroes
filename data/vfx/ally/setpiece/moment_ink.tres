@@ -11,7 +11,7 @@
 script = ExtResource("1_m")
 ring_tex = ExtResource("2_ring")
 splat_tex = ExtResource("3_splat")
-splat_life = 1.7
+splat_life = 3.0
 vignette_color = Color(0.03, 0.04, 0.08, 0.72)
 vignette_width = 0.3
 wave_color = Color(0.13, 0.18, 0.34, 0.8)

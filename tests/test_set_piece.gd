@@ -10,7 +10,7 @@ const SET_PIECES := {
 	"yodong_402": "yodong_sukgun", "gyeongbokgung_1433": "gyeongbok_juhwa", "tsushima_1419": "tsushima_gihae",
 	"four_garrisons_1443": "four_garrisons_pajeo", "chochungdo": "chochungdo_butterflies",
 	"chochungdo2_garden": "ojuk_dream_dragon", "mukpodo_garden": "mukpodo_ripe_grapes",
-	"manchuria_395": "manchuria_gaema", "silla_relief_400": "silla_relief_cavalry",
+	"manchuria_395": "manchuria_samjogo", "silla_relief_400": "silla_relief_host",
 }
 
 var _now := 100.0
@@ -104,16 +104,6 @@ func test_stages_have_one_set_piece_and_no_recurring_ally_event() -> void:
 					.override_failure_message("%s: 되풀이 아군 사건 %s" % [stage, d.resource_path]).is_false()
 				pieces += 1 if d.is_set_piece() else 0
 			assert_int(pieces).override_failure_message(stage).is_equal(1)
-
-
-func test_cavalry_flipbook_cells_fit_sheet() -> void:
-	var sh := load("res://data/vfx/ally/setpiece/goguryeo_cavalry.tres") as AllyShowData
-	assert_object(sh.body_sheet).is_not_null()
-	assert_int(sh.kind).is_equal(AllyShowData.Kind.RIDERS)
-	var rows := ceili(float(sh.body_frames) / sh.body_cols)
-	var need := sh.body_region.position + sh.body_region.size * Vector2(sh.body_cols, rows)
-	assert_float(need.x).is_less_equal(sh.body_sheet.get_width())
-	assert_float(need.y).is_less_equal(sh.body_sheet.get_height())
 
 
 func test_share_boss_zero_commander_half() -> void:
