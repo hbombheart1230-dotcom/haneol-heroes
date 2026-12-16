@@ -35,6 +35,10 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 			on_broken(e))
 	var d := data_of(e)
 	if d:
+		var f := BossFrame.of(e)
+		if f.flag_all_break and f.flag_all_break_hint != "":  # 다 꺾으면 기꺾 (12-17 '나'): 알림 글도 그 뜻으로
+			d = d.duplicate() as BossFlagData
+			d.prompt_text = f.flag_all_break_hint
 		BossFlagPrompt.show_for(e, d, n <= d.prompt_full_times)
 
 
@@ -46,6 +50,9 @@ static func on_broken(e: Enemy) -> void:
 	var d := data_of(e)
 	if d:
 		BossBreak.cut_share(e, d.break_cut)
+	var f := BossFrame.of(e)
+	if f and f.flag_all_break and not BossFrame.guarded(e):  # 마지막 군기가 쓰러짐 → 기세를 꺾었다 + 그로기 (필살 중이면 접힘)
+		BossPilsalAnswer.break_now(e)
 
 
 ## 막는 상태에서 맞음 (BossFrame.on_hit, BossArmorFx '막힘' 글과 같은 틈): 회색·흰 먹 획이 몸에서 튄다. 난수 없음 (시뮬 씨앗 그대로).

@@ -50,3 +50,25 @@ func test_answer_modes_pick_the_answer_frames() -> void:
 	c = BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData)
 	assert_int(c.boss_feel.frame.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.FAR)
 	OS.set_environment("HH_BOSS_MODE", "")
+
+
+## 12-17 사용자 '나': 우두머리에게 먹히는 답 = 기꺾+그로기, 영웅만 살리는 답 = '막아냈다'.
+func test_reward_follows_the_story() -> void:
+	assert_int(PilsalAnswerData.new().reward).is_equal(PilsalAnswerData.Reward.BREAK)
+	for p in ["res://data/combat/pilsal_answer/murongxi_seals.tres", "res://data/combat/pilsal_answer/shimazu_drummers.tres"]:
+		assert_int((load(p) as PilsalAnswerData).reward).override_failure_message(p).is_equal(PilsalAnswerData.Reward.BREAK)
+	assert_int(BossPilsalDodge.groggy_after_dodge(3, 0.05, 0.12)).is_equal(-2)  # 와키 피하기 = 막아냄
+	assert_bool((load("res://data/combat/boss_frame_vfast.tres") as BossFrameData).flag_all_break).is_false()  # 기본 지금
+
+
+func test_waki_switch_turns_on_banners_and_block() -> void:
+	for it in TestToggles.items():
+		if String(it.get("id", "")) != "waki_flags":
+			continue
+		var got := {}
+		for part: Dictionary in it["parts"]:
+			got[String(part["prop"])] = part["values"]
+		assert_array(got["flag_all_break"]).is_equal([false, true])
+		assert_array(got["pilsal_groggy_need"]).is_equal([0, 3])
+		return
+	fail("waki_flags 스위치 없음")

@@ -53,7 +53,7 @@ func test_groggy_after_dodge_by_choice() -> void:
 
 
 func test_switches_are_listed_and_default_to_now() -> void:
-	var want := {"boss_press_yodong_murongxi": 3, "boss_press_tsushima_pirate_chief": 2, "waki_flags": 2, "waki_dodge_groggy": 3, "boss_answer_noryang_shimazu": 2}
+	var want := {"boss_press_yodong_murongxi": 3, "boss_press_tsushima_pirate_chief": 2, "waki_flags": 2, "boss_answer_noryang_shimazu": 2}
 	var seen := 0
 	for it in TestToggles.items():
 		var id := String(it.get("id", ""))
@@ -61,7 +61,7 @@ func test_switches_are_listed_and_default_to_now() -> void:
 			seen += 1
 			assert_int((it["names"] as Array).size()).override_failure_message(id).is_equal(int(want[id]))
 			assert_int(int(it.get("default", -1))).override_failure_message(id).is_equal(0)
-	assert_int(seen).is_equal(5)
+	assert_int(seen).is_equal(4)
 	var f := load("res://data/combat/boss_frame_vfast.tres") as BossFrameData
 	assert_float(f.flag_far_px).is_equal(0.0)  # 파일 값 = 지금
 	assert_int(f.pilsal_groggy_need).is_equal(0)

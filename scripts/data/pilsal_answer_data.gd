@@ -5,6 +5,8 @@ extends Resource
 ## 다 깨면 필살 접힘 + 그로기, 시간이 지나면 남은 물체가 걷히고 마지막 칼은 피할 수 없다 (BossPilsalAnswer).
 
 enum Kind { NONE, SEALS, FAR }
+## BREAK 우두머리에게 먹히는 답 → 금빛 '기세를 꺾었다' + 그로기 · BLOCK 영웅만 살리는 답 (숨기) → 먹빛 '막아냈다', 필살 접힘, 그로기 없음 (12-17 '나').
+enum Reward { BREAK, BLOCK }
 
 ## SEALS 몸 둘레 약점 도장 (모용희 얼음 燕) · FAR 멀리 있는 것 (시마즈 북 신호수).
 @export var kind: Kind = Kind.NONE
@@ -20,3 +22,4 @@ enum Kind { NONE, SEALS, FAR }
 ## 처음 hint_times번 크게 붓 글 (판마다).
 @export var hint: String = ""
 @export var hint_times: int = 2
+@export var reward: Reward = Reward.BREAK

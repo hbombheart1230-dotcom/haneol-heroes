@@ -194,6 +194,10 @@ static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) ->
 			if Feedback.instance:
 				Feedback.instance.play(&"gugak_buk", 0.0, 1.25)  # 창 열림 북 한 번 (귀로 박자)
 			return
+		-2:  # 막아냄 (12-17 사용자 '나'): 피하기는 영웅만 살린다 — 먹빛 '막아냈다', 그로기 없음
+			e.set_meta(SURVIVES, int(e.get_meta(SURVIVES, 0)) + 1)
+			BigBeatCueView.blocked(e)
+			return
 		-1:  # 나: 일찍 피함 — 살기만
 			e.set_meta(SURVIVES, int(e.get_meta(SURVIVES, 0)) + 1)
 			BigBeatCueView.stagger(e, "일렀다", 0.6, 28)
@@ -211,8 +215,11 @@ static func open_groggy(e: Enemy) -> void:
 	BigBeatCueView.dodge_success(e)
 
 
-## 순수: 피한 뒤 무엇을 하나 — 0 곧장 그로기, 1 받아치기 창 열기 (가), -1 살기만 (나: 칠 때 just초보다 일찍 내닫기 시작).
+## 순수: 피한 뒤 무엇을 하나 — 0 곧장 그로기, 1 받아치기 창 열기 (가), -1 살기만 (나: 칠 때 just초보다 일찍 내닫기 시작),
+## -2 막아냄 (need 3: '막아냈다'만).
 static func groggy_after_dodge(need: int, dash_age: float, just: float) -> int:
+	if need == 3:
+		return -2
 	if need == 1:
 		return 1
 	if need == 2 and dash_age > just:

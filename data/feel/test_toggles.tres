@@ -110,8 +110,8 @@ items = Array[Dictionary]([{
 }, {
 "default": 0,
 "id": &"waki_flags",
-"label": "와키 군기 (멀리 셋)",
-"names": ["지금", "멀리 셋"],
+"label": "와키 필살 (군기)",
+"names": ["지금", "군기 셋 기꺾 · 피하면 막아냄"],
 "parts": [{
 "prop": "flag_far_px",
 "res": "res://data/combat/boss_frame_vfast.tres",
@@ -120,16 +120,16 @@ items = Array[Dictionary]([{
 "prop": "flag_hp_mult",
 "res": "res://data/combat/boss_frame_vfast.tres",
 "values": [1.0, 3.0]
-}],
-"values": [0, 1]
 }, {
-"default": 0,
-"id": &"waki_dodge_groggy",
-"label": "와키 필살 피한 뒤",
-"names": ["지금 (피하기만)", "가 받아치기", "나 딱 맞춰"],
+"prop": "flag_all_break",
+"res": "res://data/combat/boss_frame_vfast.tres",
+"values": [false, true]
+}, {
 "prop": "pilsal_groggy_need",
 "res": "res://data/combat/boss_frame_vfast.tres",
-"values": [0, 1, 2]
+"values": [0, 3]
+}],
+"values": [0, 1]
 }, {
 "default": 0,
 "id": &"boss_answer_noryang_shimazu",

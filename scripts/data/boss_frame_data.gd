@@ -86,6 +86,7 @@ extends Resource
 ## 피해서 그로기가 열리는 조건 (12-17 사용자 "기세를 꺾었다가 피하면? 너무 쉽지 않나?", 시험판 스위치):
 ##   0 피하기만 (지금) · 1 가: 피한 뒤 pilsal_answer_time초 안에 우두머리를 쳐야 (평타·기술·3번 반격 — 피하기는 살기만)
 ##   2 나: 딱 맞춰 피하기 — 칼이 닿기 pilsal_just_time초 안에 내닫기를 시작했을 때만 (일찍 피하면 살기만).
+##   3 막아냄 (12-17 사용자 '나': 피하기는 영웅만 살리는 답 → 먹빛 '막아냈다', 그로기 없음. 기꺾은 군기 셋 — flag_all_break).
 @export var pilsal_groggy_need: int = 0
 ## 우두머리마다 제 필살 답 (12-17, BossPilsalAnswer): 비면 지금 규칙 (셈 또는 피하기).
 @export var pilsal_answer: PilsalAnswerData
@@ -161,6 +162,10 @@ extends Resource
 @export var flag_far_px: float = 0.0
 @export var flag_count: int = 3
 @export var flag_hp_mult: float = 1.0
+## 멀리 꽂은 군기를 다 꺾으면 '기세를 꺾었다' + 그로기 (12-17 사용자 '나': 군기가 쓰러지니 기세가 꺾임, BossFlag.on_broken). 거짓이면 끔.
+@export var flag_all_break: bool = false
+## flag_all_break일 때 군기 알림 붓 글 (깃발 A의 prompt_text 대신).
+@export var flag_all_break_hint: String = "군기를 모두 꺾어라"
 
 @export_group("끝까지 휘두름 (12-11 '공격하다 마는' 고침)")
 ## 참이면 예고를 시작한 공격은 영웅이 끊지 못한다: 예고 중에 깨진 무력화(BossBreak.open)·휘청(BossReel, 받아치기 등)은

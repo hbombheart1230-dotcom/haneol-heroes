@@ -1,6 +1,7 @@
 class_name BossPilsalAnswer
 extends RefCounted
 ## 필살 답 (12-17 사용자: "대장마다 제 답, 화면에 보이는 것" + "필살기가 발동되면 무조건 맞는다"): PilsalAnswerData.
+## 보상은 이야기에 맞게 (12-17 '나'): 우두머리에게 먹히는 답 = 금빛 '기세를 꺾었다' + 그로기, 영웅만 살리는 답(피하기·숨기) = 먹빛 '막아냈다'.
 ## 필살이 걸리면 (BossBigBeat._arm → start) 답 물체를 세우고 우두머리는 time초 기를 모은다. 물체를 다 깨면 필살 접힘 + 그로기.
 ## 시간이 지나면 물체가 걷히고, 마지막 칼(BossPilsalDodge.last)은 피할 수 없다 — 내닫기·무적을 무시하고 어디서든 맞는다 (EnemyAttackHit.strike).
 ## 셈(check_time) 실패도 틀의 pilsal_must_hit이면 같은 규칙. 겉모습(어둠·답만 밝게)은 waki-fx가 GROUP·UNTIL·MUST_HIT을 보고 얹는다.
@@ -107,15 +108,29 @@ static func tick(e: Enemy) -> void:
 		e.remove_meta(UNTIL)
 		e.set_meta(OK, int(e.get_meta(OK, 0)) + 1)
 		_clear(e)
-		BossPilsalDodge.open_groggy(e)  # 그로기 + 금빛 '기세를 꺾었다!'
-		var b := BossBigBeat.of(e)
-		if b and b.state == BossBigBeat.State.RUN:
-			b.finish_now()
+		var d := data_of(e)
+		if d and d.reward == PilsalAnswerData.Reward.BLOCK:  # 영웅만 살리는 답 (숨기 등): 먹빛 '막아냈다', 그로기 없음
+			BigBeatCueView.blocked(e)
+			_end_chain(e)
+		else:
+			break_now(e)
 	elif EnemyAttack.now_sec() >= float(e.get_meta(UNTIL)):
 		e.remove_meta(UNTIL)
 		e.set_meta(FAIL, int(e.get_meta(FAIL, 0)) + 1)
 		_clear(e)
 		fail(e)
+
+
+## 우두머리에게 먹힌 답 (12-17 사용자 '나'): 금빛 '기세를 꺾었다' + 그로기, 필살 중이면 접힘. 와키 군기 셋도 (BossFlag.on_broken).
+static func break_now(e: Enemy) -> void:
+	BossPilsalDodge.open_groggy(e)
+	_end_chain(e)
+
+
+static func _end_chain(e: Enemy) -> void:
+	var b := BossBigBeat.of(e)
+	if b and b.state == BossBigBeat.State.RUN:
+		b.finish_now()
 
 
 ## 답 실패 (답 창 끝 · 셈 실패): 마지막 칼이 반드시 맞는다 (틀이 허락할 때). 화면 어둠은 필살 하늘.
