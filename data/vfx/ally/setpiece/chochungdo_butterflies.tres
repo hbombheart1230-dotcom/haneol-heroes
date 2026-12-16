@@ -1,30 +1,35 @@
 [gd_resource type="Resource" script_class="AllyShowData" format=3]
 
-; 초충도 수박밭 장면 (12-16, 그림 속 장면): 초충도의 나비 떼가 그림 밖으로 날아와 졸개를 홀림 — 나비 칸 날갯짓.
+; 초충도 수박밭 장면 (12-16, 그림 속 장면): 초충도의 큰 호랑나비 떼가 그림 밖으로 날아와 판을 크게 쓸며 졸개를 홀림.
+; 나비 그림 = 사임당 풀벌레 기술 나비(작은 보라)와 다른 한지 흰 호랑나비 (12-16 메인 안 1). 색 바꾸기는 아래 shot_tex 줄 그림만:
+;   butterfly_white.png (안 1, 지금) / butterfly_jade.png (안 2 옥빛) / butterfly_ochre.png (안 3 옅은 황토)
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_paper.tres" id="9_moment"]
 
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/butterfly_white.png" id="10_bf"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_charm.tres" id="9_beats"]
 [resource]
 script = ExtResource("1_s")
 atlas = ExtResource("2_a")
 kind = 2
 shot_region = Rect2(400, 690, 256, 256)
+shot_tex = ExtResource("10_bf")
 puff_region = Rect2(768, 352, 256, 256)
 trail_region = Rect2(0, 544, 512, 64)
-fly_time = 0.95
-shots_per_spot = 8
-shot_scatter = 0.8
+fly_time = 1.35
+shots_per_spot = 3
+shot_scatter = 1.2
 shot_stagger = 0.5
-shot_size = Vector2(100, 100)
-arc_height = 170.0
+shot_size = Vector2(160, 104)
+arc_height = 280.0
 launch_margin = 60.0
-launch_gap = 70.0
+launch_gap = 130.0
 launch_pull = 0.3
 trail_length = 0.0
 launch_top = true
 shot_upright = true
-shot_flap = 3.0
+shot_flap = 1.1
 puff_count = 2
 puff_size = 90.0
 puff_life = 0.9
@@ -32,6 +37,7 @@ puff_grow = 1.6
 puff_spread = 0.5
 shot_color = Color(1, 1, 1, 0.95)
 puff_color = Color(0.95, 0.9, 0.95, 0.45)
-extra_spots = 7
-extra_spread = Vector2(330, 280)
+extra_spots = 4
+extra_spread = Vector2(420, 300)
 moment = ExtResource("9_moment")
+act = ExtResource("9_beats")

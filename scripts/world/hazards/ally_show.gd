@@ -203,9 +203,20 @@ func _shot(from: Vector2, to: Vector2, now: float, launch: float) -> void:
 		_stamp(data.trail_region, tail, dir.angle(), Vector2(data.trail_length, data.trail_width), data.trail_color, false)
 	if data.shot_upright:  # 나비·포도송이: 바로 서서, 날갯짓이면 폭을 접었다 편다
 		var flap := absf(cos((now - launch) * TAU * data.shot_flap)) * 0.75 + 0.25 if data.shot_flap > 0.0 else 1.0
-		_stamp(data.shot_region, at, 0.0, Vector2(data.shot_size.x * flap, data.shot_size.y), data.shot_color, to.x < from.x)
+		_shot_stamp(at, 0.0, Vector2(data.shot_size.x * flap, data.shot_size.y), to.x < from.x)
 		return
-	_stamp(data.shot_region, at, dir.angle(), data.shot_size, data.shot_color, false)
+	_shot_stamp(at, dir.angle(), data.shot_size, false)
+
+
+## 날아가는 것 한 칸: 따로 그림(shot_tex)이 있으면 그것, 없으면 아틀라스 칸.
+func _shot_stamp(at: Vector2, ang: float, size: Vector2, flip: bool) -> void:
+	if data.shot_tex == null:
+		_stamp(data.shot_region, at, ang, size, data.shot_color, flip)
+		return
+	_cv.draw_set_transform(at, ang, Vector2(-1.0 if flip else 1.0, 1.0))
+	_cv.draw_texture_rect(data.shot_tex, Rect2(-size * 0.5, size), false, data.shot_color)
+	stamps += 1
+	_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## 떨어진 자리 i: 연기 puff_count개 (나이 = u).

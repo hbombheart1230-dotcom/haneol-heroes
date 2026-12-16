@@ -20,6 +20,8 @@ enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON, CROW, HOST }
 @export var atlas: Texture2D
 @export var body_region: Rect2 = Rect2(0, 0, 512, 352)
 @export var shot_region: Rect2 = Rect2(512, 544, 128, 128)
+## 날아가는 것의 따로 그림 (있으면 아틀라스 칸 대신 — 초충도 장면 나비 12-16: 기술 나비와 다른 그림, 색 안은 그림 한 줄로 바꿈).
+@export var shot_tex: Texture2D
 @export var puff_region: Rect2 = Rect2(768, 352, 256, 256)
 @export var trail_region: Rect2 = Rect2(0, 544, 512, 64)
 
