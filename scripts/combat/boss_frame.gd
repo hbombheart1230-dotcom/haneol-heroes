@@ -153,7 +153,7 @@ static func open_break(e: Enemy, f: BossFrameData) -> float:
 		e.set_meta(HP0, e.health.current)
 		return f.groggy_time
 	e.remove_meta(GROGGY)
-	return f.plain_break_time
+	return ReelLook.plain_time(f)  # 휘청 길이 (12-16 연구: 새 모습이면 ReelLookData.plain_time)
 
 
 ## 받은 피해 뒤 (BossBreak.on_damage): 그로기가 최대 체력의 groggy_cap만큼 깎였으면 일찍 끝낸다.

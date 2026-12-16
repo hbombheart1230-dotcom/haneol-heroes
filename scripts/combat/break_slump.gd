@@ -13,7 +13,7 @@ const KEY := "groggy"
 static func opened(e: Enemy, secs: float, groggy: bool, d: BreakSlumpData = DATA) -> void:
 	e.set_meta(FROM, EnemyAttack.now_sec())
 	e.set_meta(SECS, maxf(secs, 0.01))
-	if groggy or GameTime.clock.is_valid() or d.plain_word == "":
+	if groggy or ReelLook.opened(e, secs) or GameTime.clock.is_valid() or d.plain_word == "":  # 새 휘청 모습이면 옛 글 대신 (ReelLook)
 		return
 	BigBeatCueView.stagger(e, d.plain_word, d.plain_word_time, d.plain_word_px)  # '기세를 꺾었다!' 자리, 한지빛 작게
 
@@ -29,7 +29,7 @@ static func time(e: Enemy, clip: Dictionary, d: BreakSlumpData = DATA) -> float:
 
 ## 순수 셈: 지난 t초, 전체 secs초, 쓰러짐 동작의 선 자세 시각 from → 주저앉은 시각 hold, 그로기인지.
 static func pose_at(t: float, secs: float, from: float, hold: float, groggy: bool, d: BreakSlumpData = DATA) -> float:
-	var depth := 1.0 if groggy else d.plain_depth
+	var depth := 1.0 if groggy else ReelLook.depth(d.plain_depth)
 	var fall := minf(d.fall_time, secs * 0.4)
 	var rise := minf(d.rise_time, secs * 0.4)
 	var k := depth

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ReelLookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/reel_look_data.gd" id="1_rl"]
+[ext_resource type="Texture2D" path="res://assets/vfx/reel_word.png" id="2_word"]
+
+[resource]
+script = ExtResource("1_rl")
+word = ExtResource("2_word")

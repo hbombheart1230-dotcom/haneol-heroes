@@ -14,7 +14,7 @@ static func draw(e: Enemy, slowed: bool, stunned: bool, slow_amount: float = 0.5
 		InkPaint.wash(e, Vector2.ZERO, m, Color(ai.slow_color, ai.slow_wash_alpha * clampf(slow_amount, 0.0, 1.0)))
 		e.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		_floor_arc(e, foot, m, clampf(slow_left, 0.0, 1.0), Color(ai.slow_color, ai.slow_ring_alpha), ai.slow_ring_width)
-	if stunned:  # 기절: 머리 위 번개 고리
+	if stunned and not ReelLook.draw_ring(e):  # 기절: 머리 위 번개 고리 (대장 휘청 새 모습이면 발밑 금빛 고리가 대신)
 		var top := Vector2(0, -r * 2.2)
 		var spin := Time.get_ticks_msec() * 0.008
 		InkPaint.arc(e, top, r * 0.6, spin, spin + PI * 1.3, 7.0, Color(1.0, 0.9, 0.3, 0.95), 12)

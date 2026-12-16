@@ -43,9 +43,10 @@ func test_plain_pose_is_shallow() -> void:
 	var deepest := 1.0
 	for i in 21:
 		deepest = maxf(deepest, BreakSlump.pose_at(i * 0.05, 1.0, 1.0, 1.7, false))
-	assert_float(deepest).is_less_equal(1.0 + 0.7 * d.plain_depth + 0.001)
+	var depth := ReelLook.depth(d.plain_depth)  # 휘청 새 모습이면 그 깊이 (12-16 메인 요청 시안, 스위치 '휘청 모습')
+	assert_float(deepest).is_less_equal(1.0 + 0.7 * depth + 0.001)
 	assert_float(deepest).is_greater(1.05)
-	assert_float(d.plain_depth).is_less(1.0)
+	assert_float(depth).is_less(1.0)
 
 
 ## 휘청 글: 있고, 금빛 '기세를 꺾었다!'(DONE_PX, 1.4초)보다 작고 짧다.

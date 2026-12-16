@@ -73,7 +73,7 @@ func test_abort_mid_check_ends_check_quietly() -> void:
 	BossBreak.chip(b, b.poise.gauge_max * 2.0)  # 그 뒤 무력화는 휘청 (공짜 그로기 없음)
 	assert_bool(BossBreak.broken(b)).is_true()
 	assert_bool(b.has_meta(BossFrame.GROGGY)).is_false()
-	assert_float(b._stun_left).is_equal_approx(FRAME.plain_break_time, 0.01)
+	assert_float(b._stun_left).is_equal_approx(ReelLook.plain_time(FRAME), 0.01)  # 휘청 길이 (12-16 메인 요청 시안)
 	now += FRAME.check_time + 0.1
 	BossBreak.tick(b, 0.016)  # 시간이 지나도 실패 처리 없음 (UNTIL이 없다)
 	assert_bool(b.has_meta(BossBreakCheck.UNTIL)).is_false()

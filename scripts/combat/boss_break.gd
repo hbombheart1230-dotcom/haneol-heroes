@@ -153,8 +153,9 @@ static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 	if f and e.has_meta(BossFrame.GROGGY):
 		BossFrameCalls.on_groggy(e)  # 그로기: 외침 + 무리가 몰려와 막음
 	var fb := Feedback.instance
-	if fb and fb.feel.impact_data().stagger_gugak != &"":
-		fb.play(fb.feel.impact_data().stagger_gugak, 0.0)
+	var gong := ReelLook.sound(e)  # 휘청 새 모습: 국악 대신 짧은 징
+	if fb and (gong != &"" or fb.feel.impact_data().stagger_gugak != &""):
+		fb.play(gong if gong != &"" else fb.feel.impact_data().stagger_gugak, 0.0)
 	Feedback.poise_broken(e.global_position, true)
 	if f:
 		BossBreakCheck.on_break(e)  # 체크 안이면 필살 취소

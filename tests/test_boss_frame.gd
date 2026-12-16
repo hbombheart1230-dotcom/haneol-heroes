@@ -168,9 +168,9 @@ func test_plain_break_is_short_stagger() -> void:
 	var b := _boss()
 	BossBreak.chip(b, b.poise.gauge_max * 2.0)
 	assert_bool(BossBreak.broken(b)).is_true()
-	assert_float(b._stun_left).is_equal_approx(FRAME.plain_break_time, 0.01)
+	assert_float(b._stun_left).is_equal_approx(ReelLook.plain_time(FRAME), 0.01)  # 휘청 길이 (12-16 메인 요청 시안: 새 모습이면 ReelLookData.plain_time)
 	assert_float(BossBreak.mult(b)).is_equal(1.0)
-	now += FRAME.plain_break_time + 0.05
+	now += ReelLook.plain_time(FRAME) + 0.05
 	BossBreak.tick(b, 0.016)
 	assert_bool(BossBreak.broken(b)).is_false()
 	assert_bool(b.has_meta(BossBreak.LOCK_UNTIL)).is_false()  # 잠금 없음
