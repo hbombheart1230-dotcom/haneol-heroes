@@ -28,7 +28,7 @@ func test_conqueror_189_crown_and_stamp() -> void:
 	assert_bool(c.cutin).is_true()
 	assert_bool(c.range_rings).is_false()
 	assert_object(c.stamp_vfx).is_not_null()  # '王' 도장은 남김
-	assert_str(c.stamp_vfx.decal.resource_path).is_equal("res://assets/vfx/gw_seal.png")
+	assert_str(c.stamp_vfx.decal.resource_path).is_equal("res://assets/vfx/gw_seal_ink.png")
 	var v := c.vfx_impact
 	assert_str(v.decal.resource_path).is_equal("res://assets/vfx/royal_shock.png")
 	assert_float(v.decal_spin).is_equal(1.0)

@@ -4,17 +4,18 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/lightning_strip.png" id="2_art"]
 
 [resource]
+; 12-16 가 (사용자 승인): 땅에서 차례로 — 금이 영웅 발(6px)에서 바깥으로 0.16초에 갈라져 나감 (0.1초 한꺼번에 → 보이게), 뒤에 바닥 먹 그을음 (quake_ring_land ground 1.2초)
 resource_name = "둘레 들쭉날쭉 금 (그림만, 12-15 A+B)"
 script = ExtResource("1_fan")
 deg = 360.0
 reach_mult = 1.0
-wave_time = 0.1
+wave_time = 0.16
 radial = true
 art = ExtResource("2_art")
 crests = 5
 crest_size = Vector2(0, 56)
 crest_start_scale = 0.6
-start_px = 20.0
+start_px = 6.0
 fade_time = 0.3
 tint = Color(1, 0.95, 0.8, 1)
 ink_under = Color(0.06, 0.04, 0.03, 1)
@@ -23,5 +24,5 @@ crack_max = 6
 crack_jitter = 0.35
 crack_len_min = 0.72
 crack_width_spread = 0.25
-accent_tint = Color(1, 1.25, 1.8, 0.55)
+accent_tint = Color(1.45, 1.4, 1.25, 0.55)
 accent_width = 0.2

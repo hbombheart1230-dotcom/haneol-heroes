@@ -4,18 +4,19 @@
 
 [sub_resource type="Gradient" id="g"]
 offsets = PackedFloat32Array(0, 0.3, 0.6, 0.85, 1)
-colors = PackedColorArray(0.03, 0.03, 0.07, 1, 0.12, 0.1, 0.32, 1, 0.36, 0.4, 0.88, 1, 0.92, 0.84, 0.55, 1, 0.99, 0.97, 0.9, 1)
+colors = PackedColorArray(0.03, 0.03, 0.03, 1, 0.15, 0.12, 0.09, 1, 0.95, 0.58, 0.15, 1, 1, 0.94, 0.45, 1, 1, 0.99, 0.9, 1)
 
 [sub_resource type="Gradient" id="deep"]
 offsets = PackedFloat32Array(0, 0.3, 0.6, 0.85, 1)
-colors = PackedColorArray(0.03, 0.02, 0.08, 1, 0.16, 0.08, 0.4, 1, 0.3, 0.3, 0.92, 1, 0.98, 0.76, 0.3, 1, 0.97, 0.86, 0.52, 1)
+colors = PackedColorArray(0.03, 0.02, 0.02, 1, 0.18, 0.12, 0.07, 1, 1, 0.55, 0.12, 1, 1, 0.92, 0.38, 1, 1, 0.97, 0.82, 1)
 
 [resource]
 script = ExtResource("1_ramp")
+; 12-16 사용자: 광개토는 파랑·보라·쪽빛 없이 번개 노랑이 앞, 깊이는 주황 (붉은 주황 아님 — 빨강 = 예고), 노랑은 무력화 금(42°)에서 떨어진 54° 안팎·밝은 끝 노란 흰빛.
 gradient = SubResource("g")
 ; 기술 모습 성장 1단계 물듦부터 (2026-12-06): 가운데를 깊게, 밝은 끝 L* 88 안팎 (흰 덩어리·붉은 띠 아님)
 deep = SubResource("deep")
 row = 1
 shape_glow = 0.7
 flash = 0.55
-shape_glow_color = Color(0.75, 0.8, 1.0, 1)
+shape_glow_color = Color(1, 0.95, 0.6, 1)
