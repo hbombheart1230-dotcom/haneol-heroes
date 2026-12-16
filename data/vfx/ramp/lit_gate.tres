@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="VfxStackGate" format=3]
+
+; 대장 효과 빛 테 먹 (12-16 대비 연구 안 A): 켜면 군대 짙은 줄(army_deep 대장 그림)의 밝은 끝을 무대 띠 밝은 색으로 (VfxRamp.deep_lit).
+; 시험 스위치 '대장 효과 빛 테' 지금(끔)/빛 테(켬). 기본 켬.
+
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_gate.gd" id="1_gate"]
+
+[resource]
+script = ExtResource("1_gate")
+on = true

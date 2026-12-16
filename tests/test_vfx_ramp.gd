@@ -125,7 +125,7 @@ func test_ramp_rows_in_range_and_no_red_hue_in_any_ramp() -> void:
 	for p in VfxRamp.ALL:
 		var r := load(p) as VfxRamp
 		assert_int(r.row).override_failure_message(p).is_between(0, VfxRamp.HEROES - 1)
-		for c in r.gradient.colors + (r.deep.colors if r.deep else PackedColorArray()):  # 빨강·주황(색상 0~25°·335°~, 채도 있음)만 막음 — 금·청동(40° 안팎)은 괜찮다
+		for c in r.gradient.colors + (r.deep.colors if r.deep else PackedColorArray()) + (r.deep_lit.colors if r.deep_lit else PackedColorArray()):  # 빨강·주황(색상 0~25°·335°~, 채도 있음)만 막음 — 금·청동(40° 안팎)은 괜찮다
 			var red := c.s > 0.35 and c.v > 0.25 and (c.h < 25.0 / 360.0 or c.h > 335.0 / 360.0)
 			assert_bool(red).override_failure_message("%s %s h=%.0f" % [p, c, c.h * 360.0]).is_false()
 
@@ -144,3 +144,22 @@ func test_gold_slot_follows_gwanggaeto_tier() -> void:
 	assert_object(bolt.ramp).is_same(base)
 	assert_object(trail.ramp).is_same(gold)
 	assert_int(trail.accent_every).is_greater(0)
+
+
+## 빛 테 먹 (12-16 대장 효과 대비 안 A): 군대 짙은 줄은 스위치가 켜지면 밝은 끝(빛 테)으로, 끄면 예전 짙은 줄 그대로.
+func test_lit_gate_swaps_army_deep_row_to_light_edge() -> void:
+	var gate := load(VfxRamp.LIT_GATE) as VfxStackGate
+	var was := gate.on
+	var row := VfxRamp.ARMY_SLOT * 2 + 1  # 왜군 칸 짙은 줄
+	for p in ["res://data/vfx/ramp/army_waegun.tres", "res://data/vfx/ramp/army_north.tres", "res://data/vfx/ramp/army_garden.tres"]:
+		var r := load(p) as VfxRamp
+		assert_object(r.deep_lit).override_failure_message(p).is_not_null()
+		assert_float(r.deep_lit.sample(1.0).v).override_failure_message(p).is_greater(0.85)  # 밝은 끝
+		assert_float(r.deep_lit.sample(0.0).v).override_failure_message(p).is_less(0.1)  # 몸은 먹 그대로
+	gate.on = true
+	var lit_top := VfxRamp.atlas().get_image().get_pixel(VfxRamp.ATLAS_W - 1, row)
+	gate.on = false
+	var old_top := VfxRamp.atlas().get_image().get_pixel(VfxRamp.ATLAS_W - 1, row)
+	gate.on = was
+	VfxRamp.atlas()
+	assert_float(lit_top.v).is_greater(old_top.v + 0.2)
