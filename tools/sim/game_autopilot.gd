@@ -317,7 +317,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		r["died"] = "boss" if r["boss_at"] >= 0.0 else "w%d" % (maxi(m.spawner.waves.index, 0) + 1) if m.spawner.waves else "?"
 	if r["boss_at"] >= 0.0:
 		var hn := hero_path.get_file().get_basename()  # 무력화 줄 + 대장 기술별 셈 줄 (메인 12-14, 셀 것 없으면 한 줄)
-		print(("%s\n%s" % [BossBreakTally.line(hn, r), (r["_mv"] as BossMoveTally).line(hn)]).strip_edges(false, true))
+		print(("%s\n%s" % [BossBreakTally.line(hn, r), (r["_mv"] as BossMoveTally).line(hn, p)]).strip_edges(false, true))
 	tally.write(r)
 	r["_tally"] = tally
 	tell.stop(); reach.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s)

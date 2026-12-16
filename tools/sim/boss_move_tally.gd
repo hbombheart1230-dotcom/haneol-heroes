@@ -29,6 +29,8 @@ var _mark_use := []  # 마지막으로 표시를 깐 쓰기 [열쇠, 쓰기 번�
 var _mark_age := 99.0  # 그 뒤 지난 초 (틱 1/60)
 var _shot := []  # 마지막으로 쏜 수 [열쇠, 쓰기 번호]
 var _hp := -1
+## 영웅을 쓰러뜨린 한 방 (12-16 한산 점검): 우두머리 수 열쇠 / _other:<까닭> / add:<친 적>:<까닭>. 우두머리 판에서만.
+var killer := ""
 
 
 static func key_of(d: EnemyAttackData) -> String:
@@ -120,6 +122,8 @@ func _check_land(e: Enemy, p: Player, struck: bool) -> void:
 	if not dropped or p.hit_log == null:
 		return
 	var cause := p.hit_log.last
+	if hp <= 0 and killer == "":
+		killer = _killer_of(e, p, cause, struck)
 	if cause == &"mark":
 		if not _mark_use.is_empty() and _mark_age <= MARK_WINDOW:
 			_land(_mark_use)
@@ -134,6 +138,27 @@ func _check_land(e: Enemy, p: Player, struck: bool) -> void:
 		_land(["_other", -1])
 
 
+func _killer_of(e: Enemy, p: Player, cause: StringName, struck: bool) -> String:
+	if cause == &"mark" and not _mark_use.is_empty() and _mark_age <= MARK_WINDOW:
+		return String(_mark_use[0])
+	var src := p.hit_log.src
+	if src == e:
+		if cause == &"attack" and struck:
+			return _use_key
+		if cause == &"arrow" and not _shot.is_empty():
+			return String(_shot[0])
+		return "_other:%s" % cause
+	var en := src as Enemy
+	return "add:%s:%s" % [String(en.data.id) if en and is_instance_valid(en) and en.data else "-", cause]
+
+
+func _dead_after_tick(p: Player) -> String:
+	var cause := p.hit_log.final_cause
+	if p.hit_log.src == _e and cause == &"attack" and _e.attack:
+		return key_of(_e.attack.last_struck if _e.attack.last_struck else _e.attack.data)
+	return _killer_of(_e, p, cause, false)
+
+
 func _land(by: Array) -> void:
 	var k: String = by[0]
 	var use: int = by[1]
@@ -146,13 +171,15 @@ func _land(by: Array) -> void:
 	_row(k)[4] += 1
 
 
-func line(who: String) -> String:
+func line(who: String, p: Player = null) -> String:
 	if moves.is_empty():
 		return ""
+	if killer == "" and p != null and is_instance_valid(p) and p.is_dead() and p.hit_log and is_instance_valid(_e):
+		killer = _dead_after_tick(p)  # 쓰러진 틱은 시뮬 틱(물리 앞)이 못 봄 — 끝에서 HitLog로
 	var parts: Array[String] = []
 	var keys := moves.keys()
 	keys.sort()
 	for k: String in keys:
 		var r: Array = moves[k]
 		parts.append("name=%s starts=%d hits=%d chained=%d blows=%d land=%d" % [k, r[0], r[1], r[2], r[3], r[4]])
-	return "[boss-moves] %s %s %s" % [who if who != "" else "-", boss_name if boss_name != "" else "-", " | ".join(parts)]
+	return "[boss-moves] %s %s %s%s" % [who if who != "" else "-", boss_name if boss_name != "" else "-", " | ".join(parts), " killer=%s" % killer if killer != "" else ""]
