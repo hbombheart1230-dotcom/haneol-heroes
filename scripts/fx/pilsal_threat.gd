@@ -1,0 +1,144 @@
+class_name PilsalThreat
+extends Node2D
+## 대장 필살 마지막 칼 위협 (PilsalThreatData, 12-17 밤 연구): 예고 동안 모음(방울·좁혀 드는 고리·빨라지는 북) → 정적 → 터짐 '쿵'.
+## BossPilsalDodge.on_windup이 start(e, 예고 초)를 부른다. 예고가 끊기면(무력화·답 성공·죽음·다른 공격) 소리 없이 빨리 걷힌다.
+## 겉모습·소리만 (판정·시간은 그대로). 그림: 같은 그림 두 장(방울 묶음·고리) → 그리기 +2. 시뮬에서는 만들지 않는다.
+
+const META := &"pilsal_threat"
+
+static var _data: PilsalThreatData
+
+var boss: Enemy
+var d: PilsalThreatData
+var total := 1.8
+var age := 0.0
+var serial := -1
+var _next_roll := 0.0
+var _hushed := false
+var _boomed := false
+var _gone := -1.0  # 끊긴 뒤 걷히는 나이 (−1 = 안 끊김)
+var _sky: BossPilsalSky
+var _sky_data: BossPilsalLookData
+
+
+static func data() -> PilsalThreatData:
+	if _data == null:
+		_data = load(PilsalThreatData.PATH) as PilsalThreatData if ResourceLoader.exists(PilsalThreatData.PATH) else null
+		if _data == null:
+			_data = PilsalThreatData.new()
+			_data.enabled = false
+	return _data
+
+
+static func start(e: Enemy, windup: float) -> void:
+	var dd := data()
+	if not dd.enabled or GameTime.clock.is_valid() or e == null or not e.is_inside_tree() or e.attack == null or windup <= dd.hush:
+		return
+	var old: Variant = e.get_meta(META, null)
+	if is_instance_valid(old):
+		(old as PilsalThreat).queue_free()
+	var t := PilsalThreat.new()
+	t.boss = e
+	t.d = dd
+	t.total = windup
+	t.serial = e.attack.windup_serial
+	t.z_index = 30
+	t.process_mode = Node.PROCESS_MODE_ALWAYS
+	e.get_parent().add_child(t)
+	e.set_meta(META, t)
+
+
+func _ready() -> void:
+	_sky = BossPilsalSky.of(boss)
+	if _sky and _sky.data:  # 마지막 칼 동안만 더 어둡게 (사본, 원래 자원은 그대로)
+		_sky_data = _sky.data
+		var dark := _sky_data.duplicate() as BossPilsalLookData
+		dark.sky_max = maxf(d.sky_max, _sky_data.sky_max)
+		_sky.data = dark
+
+
+## 아직 그 마지막 칼 예고 중인가 (끊기면 거둔다).
+func _live() -> bool:
+	if not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() or boss.attack == null:
+		return false
+	return boss.attack.windup_serial == serial and boss.attack.state == EnemyAttack.State.WINDUP
+
+
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	var dt := delta / maxf(Engine.time_scale, 0.001)  # 실제 초 (타격 멈춤에 늘지 않게)
+	age += dt
+	if _gone < 0.0 and not _boomed and not _live():
+		if age >= total - 0.12:  # 예고를 다 채우고 친 것 = 터짐
+			_boom()
+		else:
+			_gone = age
+	if _gone >= 0.0 or _boomed:
+		if age - maxf(_gone, total) > 0.25:
+			queue_free()
+		queue_redraw()
+		return
+	var hush_at := total - d.hush
+	var fb := Feedback.instance
+	if age < hush_at and age >= _next_roll and fb and d.roll != &"":
+		var k := age / maxf(hush_at, 0.01)
+		fb.play(d.roll, 0.0, lerpf(d.roll_pitch.x, d.roll_pitch.y, k))
+		_next_roll = age + lerpf(d.roll_gap.x, d.roll_gap.y, k * k)
+	if age >= hush_at and not _hushed:
+		_hushed = true
+		if fb:
+			fb.duck_music(d.hush_db, 0.04, d.hush + 0.15, d.hush_out)
+	queue_redraw()
+
+
+func _boom() -> void:
+	_boomed = true
+	var fb := Feedback.instance
+	if fb and d.boom != &"":
+		fb.play(d.boom, 0.0, d.boom_pitch)
+
+
+func _exit_tree() -> void:
+	if _sky and is_instance_valid(_sky) and _sky_data:
+		_sky.data = _sky_data
+	if is_instance_valid(boss) and boss.get_meta(META, null) == self:
+		boss.remove_meta(META)
+
+
+## 모음 정도 0~1 (정적부터는 1에서 멈춤), 끊기면 빨리 0으로.
+func build() -> float:
+	var hush_at := total - d.hush
+	var k := pow(clampf(age / maxf(hush_at, 0.01), 0.0, 1.0), d.build_pow)
+	if _gone >= 0.0:
+		k *= clampf(1.0 - (age - _gone) / 0.2, 0.0, 1.0)
+	elif _boomed:
+		k *= clampf(1.0 - (age - total) / 0.12, 0.0, 1.0)
+	return k
+
+
+func _draw() -> void:
+	if not is_instance_valid(boss):
+		return
+	global_position = boss.global_position
+	var k := build()
+	if k <= 0.0:
+		return
+	var r := boss.body_radius * EnemySprite.look(boss)
+	var t := minf(age, total - d.hush)  # 정적: 움직임이 멈춘다
+	if d.ring_art:
+		var rr := r * lerpf(d.ring_from, d.ring_to, k)
+		draw_texture_rect(d.ring_art, Rect2(Vector2(-rr, -rr * 0.6), Vector2(rr * 2.0, rr * 1.2)), false, Color(d.color, d.ring_alpha * k))
+	if d.mote_art:  # 붓 줄기: 머리(굵은 쪽)가 대장 쪽, 꼬리가 바깥으로 — 빨려 드는 기운
+		var core := Vector2(0, -r * 0.6)
+		for i in d.motes:
+			var ph := fposmod(t / d.mote_life + float(i) / d.motes, 1.0)  # 0 = 멀리, 1 = 몸에 닿음
+			var ang := TAU * float(i) / d.motes + float(i) * 1.7
+			var dist := r * lerpf(d.mote_from, 0.6, ph * ph)
+			var dir := Vector2(cos(ang), sin(ang) * 0.7)
+			var p := core + dir * dist
+			var ln := r * d.mote_size * lerpf(1.0, 0.5, ph)
+			var th := r * d.mote_thick * lerpf(1.0, 0.6, ph)
+			draw_set_transform(p, (-dir).angle(), Vector2.ONE)
+			draw_texture_rect(d.mote_art, Rect2(Vector2(-ln, -th * 0.5), Vector2(ln, th)), false, Color(d.color, k * sin(ph * PI) * 0.95))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -66,6 +66,14 @@ items = Array[Dictionary]([{
 "values": [true, false]
 }, {
 "default": 0,
+"id": &"pilsal_threat",
+"label": "필살 위협",
+"names": ["새로", "지금"],
+"prop": "enabled",
+"res": "res://data/feel/pilsal_threat.tres",
+"values": [true, false]
+}, {
+"default": 0,
 "id": &"boss_commit",
 "label": "대장 결정타",
 "names": ["켬", "끔"],
