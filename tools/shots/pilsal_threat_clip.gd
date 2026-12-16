@@ -26,6 +26,7 @@ func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	seed(5)
 	PilsalThreat.data().enabled = mode == "new"
+	TelegraphStyleData.default().ring_brush = mode == "new"  # 예고 고리 붓결도 같이 (지금 = 20.10 매끈한 타원)
 	var main: Node = await ShotStage.open(self, stage, &"yi_sun_sin")
 	for i in 240:
 		await process_frame

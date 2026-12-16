@@ -18,13 +18,13 @@ static func ring(c: CanvasItem, center: Vector2, inner: float, outer: float, k: 
 		return
 	var s := TelegraphStyleData.default()
 	if fill:
-		_fill(c, center, inner, outer, s, k)
+		_fill(c, center, inner, outer, s, k, seed)
 	if rim:
 		_rim(c, center, inner, outer, s, flash, seed)
 
 
 ## 채움 한 묶음: 한지 밑칠 고리(inner~outer) 위에 먹 고리(inner~inner+(outer−inner)×번짐). 안쪽에서 바깥으로 번진다.
-static func _fill(c: CanvasItem, center: Vector2, inner: float, outer: float, s: TelegraphStyleData, k: float) -> void:
+static func _fill(c: CanvasItem, center: Vector2, inner: float, outer: float, s: TelegraphStyleData, k: float, seed: float) -> void:
 	var n := maxi(32, int(TAU * outer * 0.8 / s.seg_px))
 	var mid := lerpf(inner, outer, clampf(TelegraphPaint._bleed(s, k), 0.0, 1.0))
 	var paper := Color(Ink.PAPER, s.paper_under_alpha)
@@ -33,9 +33,10 @@ static func _fill(c: CanvasItem, center: Vector2, inner: float, outer: float, s:
 	var cols := PackedColorArray()
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
-	_annulus(pts, cols, uvs, idx, inner, outer, outer, n, paper)
+	var w := Vector2(s.ring_wobble, s.ring_feather) if s.ring_brush else Vector2.ZERO
+	_annulus(pts, cols, uvs, idx, inner, outer, outer, n, paper, w, seed)
 	if mid > inner + 0.5:
-		_annulus(pts, cols, uvs, idx, inner, mid, outer, n, ink)
+		_annulus(pts, cols, uvs, idx, inner, mid, outer, n, ink, w, seed + 5.0)
 	c.draw_set_transform(center, 0.0, Vector2.ONE)
 	RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
 		PackedFloat32Array(), InkPaint.WASH_RECT.get_rid())
@@ -43,21 +44,30 @@ static func _fill(c: CanvasItem, center: Vector2, inner: float, outer: float, s:
 
 
 ## 고리 한 겹 (r0~r1, 바닥 원근 납작) 삼각형을 묶음에 보탠다. 그림 좌표는 바깥 원(box) 상자를 번짐 결 가운데에 맞춤.
+## w = (반지름 출렁임 비율, 번짐 폭 px): 바깥·안 가장자리를 붓 번짐처럼 들쭉날쭉하게, 끝은 투명으로 번져 사라진다 (같은 한 묶음).
+## 마디마다 점 4개 (바깥 번짐 끝 · 바깥 · 안 · 안 번짐 끝), w가 0이면 예전 매끈한 타원과 같은 모양.
 static func _annulus(pts: PackedVector2Array, cols: PackedColorArray, uvs: PackedVector2Array, idx: PackedInt32Array,
-		r0: float, r1: float, box: float, n: int, col: Color) -> void:
+		r0: float, r1: float, box: float, n: int, col: Color, w := Vector2.ZERO, seed := 0.0) -> void:
 	var base := pts.size()
 	var g := TelegraphPaint.GRAIN_UV
+	var clear := Color(col, 0.0)
+	var band := r1 - r0
 	for i in n + 1:
 		var t := TAU * i / n
 		var u := Vector2(cos(t), sin(t) * SQUASH)
-		for r in [r1, r0]:
-			var p: Vector2 = u * r
+		var j := i % n  # 이음매가 맞게 처음과 끝 같은 값
+		var ro := r1 * (1.0 + w.x * (TelegraphPaint._wave(j, seed, 0.9) - 0.5) * 2.0 * absf(sin(float(j) * 0.37 + seed)))
+		var ri := maxf(r0 * (1.0 - w.x * (TelegraphPaint._wave(j, seed + 9.0, 1.3) - 0.5) * 2.0), 0.0)
+		var f := minf(w.y, band * 0.4) if band > 0.0 else 0.0
+		for e in [[ro + f, clear], [ro - f * 0.5, col], [ri + f * 0.5, col], [maxf(ri - f, 0.0), clear]]:
+			var p: Vector2 = u * float(e[0])
 			pts.append(p)
-			cols.append(col)
+			cols.append(e[1])
 			uvs.append(g.position + (p / Vector2(box, box * SQUASH) * 0.5 + Vector2(0.5, 0.5)) * g.size)
 		if i > 0:
-			var q := base + (i - 1) * 2  # 앞 마디 바깥·안 = q, q+1 / 이 마디 = q+2, q+3
-			idx.append_array(PackedInt32Array([q, q + 2, q + 3, q, q + 3, q + 1]))
+			var q := base + (i - 1) * 4  # 앞 마디 점 q..q+3 / 이 마디 q+4..q+7
+			for m in 3:
+				idx.append_array(PackedInt32Array([q + m, q + 4 + m, q + 5 + m, q + m, q + 5 + m, q + 1 + m]))
 
 
 ## 테 한 묶음: 바깥·안쪽 붓 테 (TelegraphPaint 붓 테와 같은 획·겹). 안쪽 테는 맞는 자리가 바깥이라 테 모양 그대로 (속심 = 판정 경계).

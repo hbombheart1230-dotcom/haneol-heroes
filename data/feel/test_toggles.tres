@@ -74,6 +74,14 @@ items = Array[Dictionary]([{
 "values": [true, false]
 }, {
 "default": 0,
+"id": &"ring_brush",
+"label": "예고 고리 붓결",
+"names": ["새로", "지금"],
+"prop": "ring_brush",
+"res": "res://data/ui/telegraph_style.tres",
+"values": [true, false]
+}, {
+"default": 0,
 "id": &"boss_commit",
 "label": "대장 결정타",
 "names": ["켬", "끔"],
