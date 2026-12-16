@@ -168,3 +168,8 @@ enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON, CROW, HOST }
 
 ## 판이 움직이는 장면 (kind CROW·HOST, 12-16): 박자·반응·그림 (SetPieceActData).
 @export var act: SetPieceActData
+## 소리·진동 박자 (12-16 "소리도 없고 썰렁하네"): 조짐·휙·쏟아지는 꽂힘·여운, 정점·물결 진동. 없으면 사건 소리만.
+@export var sound: SetPieceSoundData
+## 화살 비 물결 (12-16 "순식간이고", 신기전·화살 장면): 켜면 화살마다 닿는 때가 공통 박자의 쓸기 앞(act)을 따라
+## 화면을 가로질러 퍼진다 (act.first_u ~ first_u + first_time). 끄면 예전대로 모두 치는 순간(0)에 닿음. 피해는 그대로 0에.
+@export var rain_waves: bool = false

@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="7_haze"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_host.tres" id="9_moment"]
 
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/host.tres" id="9_sound"]
 [sub_resource type="Resource" id="Act_host"]
 script = ExtResource("3_act")
 main_tex = ExtResource("4_banners")
@@ -44,3 +45,4 @@ atlas = ExtResource("2_a")
 kind = 5
 moment = ExtResource("9_moment")
 act = SubResource("Act_host")
+sound = ExtResource("9_sound")
