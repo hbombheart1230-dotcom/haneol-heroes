@@ -102,7 +102,7 @@ static var stage_line_mult: float = 1.0
 ## 판정 경계는 그대로 (출렁임은 채움 그림만, 붓 테가 경계). 메인 12-17 '매끈한 타원 = 기본 도형'.
 ## 끄면 예전 매끈한 타원 (시험 스위치 '예고 고리 붓결').
 @export var ring_brush: bool = true
-@export_range(0.0, 0.3) var ring_wobble: float = 0.12
+@export_range(0.0, 0.3) var ring_wobble: float = 0.16
 @export var ring_feather: float = 30.0
 
 @export_group("치기 직전 (먹 선 짙어짐)")

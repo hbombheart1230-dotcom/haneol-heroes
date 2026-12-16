@@ -56,8 +56,8 @@ static func _annulus(pts: PackedVector2Array, cols: PackedColorArray, uvs: Packe
 		var t := TAU * i / n
 		var u := Vector2(cos(t), sin(t) * SQUASH)
 		var j := i % n  # 이음매가 맞게 처음과 끝 같은 값
-		var ro := r1 * (1.0 + w.x * (TelegraphPaint._wave(j, seed, 0.9) - 0.5) * 2.0 * absf(sin(float(j) * 0.37 + seed)))
-		var ri := maxf(r0 * (1.0 - w.x * (TelegraphPaint._wave(j, seed + 9.0, 1.3) - 0.5) * 2.0), 0.0)
+		var ro := r1 * (1.0 - w.x * (0.55 * TelegraphPaint._wave(j, seed, 0.7) + 0.45 * TelegraphPaint._hash(j, seed)))  # 판정 밖으로 안 나가게 안쪽으로만 찢김
+		var ri := maxf(r0 * (1.0 - w.x * 0.5 * (TelegraphPaint._wave(j, seed + 9.0, 1.3) - 0.5) * 2.0), 0.0)  # 대장 가까운 안쪽은 덜 찢김 (Codex 12-17: 영웅 테와 다투지 않게)
 		var f := minf(w.y, band * 0.4) if band > 0.0 else 0.0
 		for e in [[ro + f, clear], [ro - f * 0.5, col], [ri + f * 0.5, col], [maxf(ri - f, 0.0), clear]]:
 			var p: Vector2 = u * float(e[0])
