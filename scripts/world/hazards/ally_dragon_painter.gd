@@ -28,7 +28,7 @@ func paint() -> void:
 	var d := show.data
 	if d.dragon_body == null or show.u == INF:
 		return
-	var length := show.ev.data.length
+	var length := show.ev.data.length * d.dragon_reach  # 그림 길이 (판정 줄보다 길게 — 경기장보다 큰 용, 12-16)
 	var h := head_p(show.u, d.dragon_time)
 	if h <= 0.0:
 		return
