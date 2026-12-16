@@ -2,10 +2,10 @@ class_name ReachTally
 extends RefCounted
 ## 영웅이 친 적이 화면 안이었나 (자동 조작 전용, 읽기만 — 세종 '먼 데서 안전하게 깎기' 재기, 메인 12-16).
 ##   HH_AP_REACH=1 이면 판마다 [vs-reach] 한 줄 (JSON): 적이 피해를 받은 횟수·피해 합, 그중 화면(CameraView.settled_rect: 따라가기 다 된 화면) 밖,
-##   영웅과의 거리 칸 (<300·300~450·450~600·600+), 보이는 반폭·반높이.
+##   화면 밖이면 얼마나 밖 (<60·60~150·150+), 영웅과의 거리 칸 (<300·300~450·450~600·600+), 보이는 반폭·반높이.
 
 var on := OS.get_environment("HH_AP_REACH") == "1"
-var r := {"hits": 0, "dmg": 0, "off_hits": 0, "off_dmg": 0, "d300": 0, "d450": 0, "d600": 0, "dfar": 0, "half": ""}
+var r := {"hits": 0, "dmg": 0, "off_hits": 0, "off_dmg": 0, "o60": 0, "o150": 0, "ofar": 0, "d300": 0, "d450": 0, "d600": 0, "dfar": 0, "half": ""}
 var _tree: SceneTree
 var _player: Node2D
 
@@ -58,6 +58,8 @@ func _on_damaged(_ent: Node, _t: int, _amount: int, _inc: int, _mult: float, app
 	if not view.has_point(pos):
 		r["off_hits"] += 1
 		r["off_dmg"] += applied
+		var out := maxf(maxf(view.position.x - pos.x, pos.x - view.end.x), maxf(view.position.y - pos.y, pos.y - view.end.y))
+		r["o60" if out < 60.0 else ("o150" if out < 150.0 else "ofar")] += 1  # 화면 밖으로 얼마나 (번짐 130 안팎)
 	r["d300" if d < 300.0 else ("d450" if d < 450.0 else ("d600" if d < 600.0 else "dfar"))] += 1
 
 
