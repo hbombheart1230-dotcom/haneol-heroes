@@ -209,6 +209,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 ## 맞음 (EnemyDamage): 버티기 연타, 막는 상태면 '막힘' (BossArmorFx, 틈마다 한 번).
 static func on_hit(e: Enemy) -> void:
 	var f := of(e)
+	BossPilsalDodge.on_hit(e)  # 필살 피한 뒤 받아치기 창 (12-17 시험 '가')
 	if f and BossBreakCheck.checking(e):
 		BossCheckWindows.on_hit(e, f)  # 창 모드 ('지금' 틀): 창 밖 맞음은 곧장 털기
 	elif f:

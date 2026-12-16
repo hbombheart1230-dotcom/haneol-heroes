@@ -6,14 +6,17 @@ extends GPUParticles2D
 static var _mats := {}
 
 
-static func make(d: ImpactExtrasData, swing: bool, dir: Vector2, color: Color) -> InkBurstParticles:
+## size_k: 크기 배율 (세종 작은 먹 방울), amount: 수 (−1이면 데이터), tex: 그림 (없으면 d.part_tex 먹 튀김;
+## 세종 별 부스러기 d.fleck_tex는 fleck 크기, 사임당 꽃잎 d.petal_tex는 먹 튀김 크기). 같은 공정 재질을 나눠 쓴다.
+static func make(d: ImpactExtrasData, swing: bool, dir: Vector2, color: Color, size_k: float = 1.0, amount: int = -1,
+		tex: Texture2D = null) -> InkBurstParticles:
 	var p := InkBurstParticles.new()
 	p.one_shot = true
 	p.explosiveness = 0.9 if not swing else 0.6
-	p.amount = d.swing_amount if swing else d.hit_amount
+	p.amount = amount if amount > 0 else (d.swing_amount if swing else d.hit_amount)
 	p.lifetime = d.swing_life if swing else d.hit_life
-	p.texture = d.part_tex
-	p.process_material = _mat(d, swing)
+	p.texture = tex if tex else d.part_tex
+	p.process_material = _mat(d, swing, size_k, tex != null and tex == d.fleck_tex)
 	p.rotation = dir.angle()
 	p.modulate = color  # 영웅마다 먹 색 (재질은 흰색 그대로 나눠 쓴다)
 	p.local_coords = false
@@ -22,8 +25,8 @@ static func make(d: ImpactExtrasData, swing: bool, dir: Vector2, color: Color) -
 	return p
 
 
-static func _mat(d: ImpactExtrasData, swing: bool) -> ParticleProcessMaterial:
-	var key := "swing" if swing else "hit"
+static func _mat(d: ImpactExtrasData, swing: bool, size_k: float = 1.0, fleck: bool = false) -> ParticleProcessMaterial:
+	var key := ("swing" if swing else ("fleck" if fleck else "hit")) + ("" if is_equal_approx(size_k, 1.0) else "_%.2f" % size_k)
 	if _mats.has(key):
 		return _mats[key]
 	var m := ParticleProcessMaterial.new()
@@ -36,8 +39,9 @@ static func _mat(d: ImpactExtrasData, swing: bool) -> ParticleProcessMaterial:
 	m.gravity = Vector3.ZERO
 	m.damping_min = d.part_damping
 	m.damping_max = d.part_damping
-	m.scale_min = d.hit_size.x
-	m.scale_max = d.hit_size.y
+	var sz := d.fleck_size if fleck else d.hit_size
+	m.scale_min = sz.x * size_k
+	m.scale_max = sz.y * size_k
 	m.angle_min = -180.0
 	m.angle_max = 180.0
 	var fade := Gradient.new()  # 먹 방울이 마르며 옅어진다

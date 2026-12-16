@@ -61,6 +61,14 @@ func test_warm_texts_cover_stage_boss_names() -> void:
 	assert_bool(sizes.has(BossMoveName.STYLE.small_size)).is_true()
 
 
+## 등급 없는 이름(와키자카 '갈고리 당기기' 등)은 화면에 안 뜨니 예열에도 없다 — 크기 0 글 예열이 엔진 오류 줄을 냈다 (12-17).
+func test_warm_texts_have_no_zero_size() -> void:
+	for id in ["hansan_1592", "chochungdo", "gyeongbokgung_1433", "manchuria_395", "myeongnyang_1597", "yodong_402"]:
+		var stage := load("res://data/stages/%s.tres" % id) as StageTheme
+		for t in BossMoveName.warm_texts(TextWarm.bosses(stage)):
+			assert_int(int(t[2])).override_failure_message("%s %s" % [id, t[1]]).is_greater(0)
+
+
 ## 큰 박자 필살은 옆 이름을 띄우지 않는다 (BossBreakCheck 외침 글자 몫, boss-big-beat 12-13 (가)): beat_* 이름이거나 BigBeat.attack.
 func test_big_beat_skipped() -> void:
 	var d := EnemyAttackData.new()

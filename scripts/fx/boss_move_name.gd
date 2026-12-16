@@ -88,7 +88,8 @@ static func warm_texts(bosses: Array) -> Array:
 		if not (v is Resource) or v is Texture or v is PackedScene or v is Script or v is Mesh or v is AudioStream or seen.has(v):
 			continue
 		seen[v] = true
-		if v is EnemyAttackData and (v as EnemyAttackData).move_name != "" and not is_big_beat(v):
+		if v is EnemyAttackData and (v as EnemyAttackData).move_name != "" and not is_big_beat(v) \
+				and (v as EnemyAttackData).move_rank != EnemyAttackData.MoveRank.NONE:  # 등급 없음 = 화면에 안 뜸 (크기 0, 12-17)
 			var d := v as EnemyAttackData
 			for n in [0, STYLE.big_count]:
 				out.append([UiStyle.TITLE_FONT, Loc.t(d.move_name), size_for(d.move_rank, n), im.number_outline])

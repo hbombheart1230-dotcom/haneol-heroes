@@ -262,7 +262,7 @@ static func flash_color(e: Enemy) -> Color:
 		if tell_on:
 			amount *= TELL_HIT_FLASH
 		if r and r.data:
-			amount *= r.data.flash_mult(e.data)  # 초거대: 번쩍 약하게 (12-14)
+			amount *= r.data.giant_flash if GiantForm.grown(e) else r.data.flash_mult(e.data)  # 초거대: 번쩍 약하게 (12-14)
 		if amount > 0.0:
 			c.a = FLASH_BASE + amount
 			return c

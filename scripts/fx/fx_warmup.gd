@@ -38,6 +38,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 	if not skip.has("draw"):
 		var layer := FxWarmupLayer.new()
 		layer.textures = found["textures"]
+		layer.hero_id = String(hero.id) if hero else ""
 		layer.words = found["words"]
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
 		parent.add_child(layer)

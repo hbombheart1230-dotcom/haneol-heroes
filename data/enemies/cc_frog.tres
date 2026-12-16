@@ -30,9 +30,11 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_flood.tres" id="hv_oidang_flood"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_land_mud.tres" id="land_mud"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_hop_thud.tres" id="hop_thud"]
+[ext_resource type="Resource" path="res://data/enemies/patch/oidang_puddle.tres" id="puddle"]
 [ext_resource type="Resource" path="res://data/enemies/behaviour/oidang_giant_hop.tres" id="giant_hop"]
 [ext_resource type="Script" path="res://scripts/data/fixed_giant_data.gd" id="giant_script"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/ground.png" id="mud_ring"]
+[ext_resource type="Resource" path="res://data/enemies/giant_stomp_opening.tres" id="stomp_open"]
 
 [sub_resource type="Resource" id="Mud_level"]
 script = ExtResource("lvl")
@@ -148,10 +150,30 @@ leap_follow_speed = 340.0
 leap_land_vfx = ExtResource("land_mud")
 leap_shadow_grow = 0.45
 
+[sub_resource type="Resource" id="Fr_stomp"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack2"
+live_anim = &"l1_attack2"
+trigger_range = 240.0
+windup = 0.9
+radius = 250.0
+damage = 16
+cooldown = 2.4
+recovery = 0.9
+bypass_cap = true
+push_distance = 170.0
+patch = ExtResource("puddle")
+reuse_after = 6.0
+strike_sfx = &"e_heavy"
+strike_at_self = true
+resource_name = "giant_stomp"
+opening = ExtResource("stomp_open")
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_cone"), SubResource("Fr_spit"), SubResource("Fr_tongue_far"), SubResource("Fr_big_leap")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_cone"), SubResource("Fr_spit"), SubResource("Fr_tongue_far"), SubResource("Fr_big_leap"), SubResource("Fr_stomp")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_mouse"), ExtResource("6_hopper")])
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -161,7 +183,7 @@ stagger_gauge_mult = 1.5
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_cone"), SubResource("Fr_spit"), SubResource("Fr_tongue_far"), SubResource("Fr_big_leap")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_cone"), SubResource("Fr_spit"), SubResource("Fr_tongue_far"), SubResource("Fr_big_leap"), SubResource("Fr_stomp")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_mouse"), ExtResource("5_mouse"), ExtResource("6_hopper")])
 invuln_time = 1.8
@@ -211,7 +233,7 @@ follow_gap = 0.3
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_hell_cone"), SubResource("Fr_spit"), SubResource("Fr_tongue_far"), SubResource("Fr_big_leap")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_hell_cone"), SubResource("Fr_spit"), SubResource("Fr_tongue_far"), SubResource("Fr_big_leap"), SubResource("Fr_stomp")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -325,6 +347,7 @@ repick_after = 0.0
 hop_land_vfx = ExtResource("hop_thud")
 hop_land_shake = 0.12
 hop_land_sfx = &"e_heavy"
+hop_land_patch = ExtResource("puddle")
 deck_low = ExtResource("mud_ring")
 deck_low_front = true
 deck_low_squash = 0.38
@@ -408,7 +431,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_cone"), SubResource("Fr_spit"), SubResource("Fr_tongue_far"), SubResource("Fr_big_leap")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_cone"), SubResource("Fr_spit"), SubResource("Fr_tongue_far"), SubResource("Fr_big_leap"), SubResource("Fr_stomp")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 behaviour = ExtResource("giant_hop")

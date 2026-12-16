@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://data/vfx/stage_look/sj_constellation.tres" id="v_sj_constellation"]
 [ext_resource type="Resource" path="res://data/vfx/stage_look/sj_glyph_ring.tres" id="v_sj_glyph_ring"]
 
-; 정음진 3·4단계 (메인 12-15 '가+나'): 앙부일구 판(sj_s3)·해시계 별 판(sj_s4) 대신 청록·흰 자모가 흩어진다 — 둥근 판은 해시계만.
+; 정음진 3·4단계 (메인 12-15 '가+나'): 앙부일구 판(sj_s3)·해시계 별 판(sj_s4) 대신 자모가 흩어진다 — 둥근 판은 해시계만. 색은 금빛 (사용자 12-16 "정음진 색상은 이전이 나아", 금 = 무력화 규칙의 사용자 예외).
 [sub_resource type="Resource" id="a1"]
 script = ExtResource("2_acc")
 from_stage = 3

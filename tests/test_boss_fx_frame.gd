@@ -205,6 +205,7 @@ func test_pilsal_drum_on_new_or_fading_sky_only() -> void:
 ## 검토 12-16: 결과 화면으로 멈추면 하늘을 모두 걷는다 (멈춤 동안 하늘을 그대로 두므로).
 func test_pilsal_sky_clear_all_frees_skies() -> void:
 	var sky := BossPilsalSky.new()
+	sky.data = BossPilsalLookData.data()  # 실제처럼 자료를 단다 (없으면 _process가 Nil에서 sky_max를 읽던 것, 12-17)
 	add_child(sky)
 	sky.add_to_group(BossPilsalSky.GROUP)
 	BossPilsalSky.clear_all(get_tree())

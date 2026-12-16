@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SetPieceSoundData" format=3]
+
+; 역사 장면 소리·진동 박자 (12-16 "소리도 없고 썰렁하네 순식간이고"): 대마도 기해 배. 장면 시간 u (치는 순간 0, 예고 중 음수).
+; 저장소 효과음 묶음(sfx_bank) 이름만 — 새 소리 없음. 조짐 → 휙(올라가는 높이) → 쏟아지는 꽂힘 여러 겹 → 정점 → 여운.
+[ext_resource type="Script" path="res://scripts/data/set_piece_sound_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+cue_u = PackedFloat32Array(-1.5, -1.2, -0.95, -0.7, -0.3, 0, 0, 0.06, 0.3)
+cue_kind = Array[StringName]([&"gugak_buk", &"gugak_buk", &"gugak_jing", &"e_gun_windup", &"evade", &"e_gun", &"e_heavy", &"tell_shockwave", &"gugak_jing"])
+cue_pitch = PackedFloat32Array(0.75, 0.8, 0.7, 0.7, 0.5, 0.6, 0.65, 0.55, 0.55)
+patter_kind = Array[StringName]([&"mat_fire", &"e_gun", &"thud", &"mat_fire"])
+patter_count = 14
+patter_from = -0.2
+patter_to = 0.8
+patter_pitch = Vector2(0.75, 1.05)
+haptic_u = PackedFloat32Array(0.3, 0.6)

@@ -54,6 +54,9 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	add_child(ground)
 	_stroke = Node2D.new()
 	_stroke.material = StrokeReveal.decal_material(mat)
+	var paint := StrokeReveal.decal_material(mat)  # 두루마리 그림 칠함: 펼침이 자리를 맡으니 가운데 앞머리 없이 차례만
+	paint.set_shader_parameter("reveal_radial", false)
+	pieces.set_paint_material(paint)
 	_stroke.draw.connect(_draw_stroke)
 	add_child(_stroke)
 
@@ -181,8 +184,10 @@ func _shape(it: Dictionary) -> Vector3:
 	var d: SkillVfxData = it["data"]
 	var k := float(it["t"]) / float(it["life"])
 	var s := float(it["size"]) * lerpf(1.0, float(it.get("grow", d.decal_grow)), 1.0 - pow(1.0 - k, 2.0))
-	var appear := 1.0 if StrokeReveal.owns(d) else minf(float(it["t"]) / maxf(d.decal_fade_in, 0.001), 1.0)  # 그어짐: 커지며 나타나지 않고 칠해진다
-	return Vector3(k, s * lerpf(0.6, 1.0, appear), (1.0 - k) * appear)
+	var owned := StrokeReveal.owns(d)
+	var appear := 1.0 if owned else minf(float(it["t"]) / maxf(d.decal_fade_in, 0.001), 1.0)  # 그어짐: 커지며 나타나지 않고 칠해진다
+	var shown := StrokeReveal.progress(float(it["t"]), StrokeReveal.draw_on_of(d)) if owned else appear  # 빛 번짐은 칠한 만큼 (첫 틀에 가득 뜨지 않게, 사임당 12-16)
+	return Vector3(k, s * lerpf(0.6, 1.0, appear), (1.0 - k) * shown)
 
 
 func _draw() -> void:
@@ -209,7 +214,7 @@ func _draw() -> void:
 
 ## 칠함 층: 나온 지 draw_on이 안 된 그어짐 그림 조각 (꼭짓점 알파 = 칠함 진행, ink_decal reveal_mode).
 func _draw_stroke() -> void:
-	var on := StrokeReveal.data().draw_on
+	StrokeReveal.sync_paint(_stroke.material as ShaderMaterial)  # 화가 차례 (사임당: 가지 먼저 꽃 나중)
 	for it in _items:
 		var d: SkillVfxData = it["data"]
 		var t := float(it["t"])
@@ -221,7 +226,7 @@ func _draw_stroke() -> void:
 		var sh := _shape(it)
 		_stroke.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
 		_stroke.draw_texture_rect(tex, Rect2(Vector2.ONE * -sh.y * 0.5, Vector2.ONE * sh.y), false,
-			d.ink_color(float(it["bright"]), StrokeReveal.progress(t, on)))
+			d.ink_color(float(it["bright"]), StrokeReveal.progress(t, StrokeReveal.draw_on_of(d))))
 	_stroke.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

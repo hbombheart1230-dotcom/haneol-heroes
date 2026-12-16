@@ -53,10 +53,18 @@ func test_reveals_then_dries_over_life() -> void:
 
 func test_blade_colours_are_not_red_or_gold() -> void:
 	var d := load(BladeTrailFx.PATH) as BladeTrailData
-	assert_bool(d.color.b > d.color.r).is_true()  # 쪽빛 (빨강·금빛이 아님)
+	assert_bool(d.color.b > d.color.r).is_true()  # 기본은 쪽빛
 	for h: Dictionary in d.heroes.values():
-		var c: Color = h.get("color", d.color)
-		assert_bool(c.r <= c.b + 0.02 and c.v < 0.6).is_true()  # 먹·쪽빛
+		for c: Color in [h.get("color", d.color), h.get("edge", Color.BLACK)]:
+			var hue := c.h * 360.0
+			var red := c.s > 0.4 and (hue < 20.0 or hue > 330.0)
+			var gold := c.s > 0.4 and c.v > 0.3 and hue > 36.0 and hue < 48.0  # 무력화 금빛 (test_gw_line_stamp와 같은 띠)
+			assert_bool(red or gold).override_failure_message("%s h=%.0f" % [c, hue]).is_false()
+	var gw: Dictionary = d.heroes["gwanggaeto"]  # 번개 노랑 속·주황 가장자리·먹 테두리, 파랑·보라 없음 (메인 12-16)
+	assert_float((gw["color"] as Color).h * 360.0).is_between(50.0, 62.0)
+	assert_float((gw["edge"] as Color).h * 360.0).is_between(22.0, 34.0)
+	assert_float(float(gw["rim_ink"])).is_greater(0.5)
+	assert_float(float(gw["blade_share"])).is_greater_equal(0.25)
 	assert_bool((d.heroes["yi_sun_sin"] as Dictionary).has("tip")).is_true()
 
 

@@ -1,6 +1,10 @@
 [gd_resource type="Resource" script_class="TestTogglesData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_now.tres" id="bp_yodong_murongxi_now"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_press.tres" id="bp_yodong_murongxi_press"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_now.tres" id="bp_tsushima_pirate_chief_now"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_press.tres" id="bp_tsushima_pirate_chief_press"]
 
 [resource]
 script = ExtResource("1_tt")
@@ -62,6 +66,22 @@ items = Array[Dictionary]([{
 "values": [true, false]
 }, {
 "default": 0,
+"id": &"pilsal_threat",
+"label": "필살 위협",
+"names": ["새로", "지금"],
+"prop": "enabled",
+"res": "res://data/feel/pilsal_threat.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"ring_brush",
+"label": "예고 고리 붓결",
+"names": ["새로", "지금"],
+"prop": "ring_brush",
+"res": "res://data/ui/telegraph_style.tres",
+"values": [true, false]
+}, {
+"default": 0,
 "id": &"boss_commit",
 "label": "대장 결정타",
 "names": ["켬", "끔"],
@@ -84,4 +104,43 @@ items = Array[Dictionary]([{
 "prop": "enabled",
 "res": "res://data/combat/air_juggle.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"boss_press_yodong_murongxi",
+"label": "모용희 압박 (와키식)",
+"names": ["지금", "와키식"],
+"prop": "pick",
+"res": "res://data/enemies/boss_modes/yodong_murongxi.tres",
+"values": [ExtResource("bp_yodong_murongxi_now"), ExtResource("bp_yodong_murongxi_press")]
+}, {
+"default": 0,
+"id": &"boss_press_tsushima_pirate_chief",
+"label": "소다 압박 (와키식)",
+"names": ["지금", "와키식"],
+"prop": "pick",
+"res": "res://data/enemies/boss_modes/tsushima_pirate_chief.tres",
+"values": [ExtResource("bp_tsushima_pirate_chief_now"), ExtResource("bp_tsushima_pirate_chief_press")]
+}, {
+"default": 0,
+"id": &"waki_flags",
+"label": "와키 군기 (멀리 셋)",
+"names": ["지금", "멀리 셋"],
+"parts": [{
+"prop": "flag_far_px",
+"res": "res://data/combat/boss_frame_vfast.tres",
+"values": [0.0, 380.0]
+}, {
+"prop": "flag_hp_mult",
+"res": "res://data/combat/boss_frame_vfast.tres",
+"values": [1.0, 3.0]
+}],
+"values": [0, 1]
+}, {
+"default": 0,
+"id": &"waki_dodge_groggy",
+"label": "와키 필살 피한 뒤",
+"names": ["지금 (피하기만)", "가 받아치기", "나 딱 맞춰"],
+"prop": "pilsal_groggy_need",
+"res": "res://data/combat/boss_frame_vfast.tres",
+"values": [0, 1, 2]
 }])

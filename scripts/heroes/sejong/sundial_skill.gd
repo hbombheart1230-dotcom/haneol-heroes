@@ -36,6 +36,8 @@ extends SkillDef
 @export var edge_thick: float = 70.0
 @export var release_sfx: StringName = &""
 @export var release_pitch: float = 1.6
+## 켜면 해시계가 박히는 박동에 둥근 화면 일렁임 한 번 (반경 = radius, ImpactExtras.ripple, 세종 붓 연출 12-16).
+@export var pulse_ripple: bool = false
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -49,6 +51,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			en.stun(freeze_time)
 		targets.append(en)
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
+	if pulse_ripple:
+		ImpactExtras.ripple(ctx, center, radius)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.6, fx_color)
 	# 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)

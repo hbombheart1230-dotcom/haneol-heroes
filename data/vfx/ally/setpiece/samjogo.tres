@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_crow.tres" id="9_moment"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="10_wind"]
 
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/samjogo.tres" id="9_sound"]
 [sub_resource type="Resource" id="Act_crow"]
 script = ExtResource("3_act")
 main_tex = ExtResource("4_crow")
@@ -45,3 +46,4 @@ atlas = ExtResource("2_a")
 kind = 4
 moment = ExtResource("9_moment")
 act = SubResource("Act_crow")
+sound = ExtResource("9_sound")
