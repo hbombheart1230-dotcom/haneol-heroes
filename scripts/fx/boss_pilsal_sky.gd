@@ -36,20 +36,31 @@ static func rise(e: Enemy) -> void:
 
 
 static func _make(e: Enemy, d: BossPilsalLookData) -> BossPilsalSky:
-	var parent := e.get_parent()
-	var arena := parent.get_node_or_null("Arena") if parent else null
-	if parent == null:
+	var arena := arena_for(e)
+	if arena == null:  # 바닥 층이 없으면 하늘도 없다 (적 위에 덮이지 않게)
 		return null
 	var s := BossPilsalSky.new()
 	s.boss = e
 	s.data = d
 	s.process_mode = Node.PROCESS_MODE_ALWAYS
-	(arena if arena else parent).add_child(s)
-	var low := arena.get_node_or_null("LowHpVignette") if arena else null
+	arena.add_child(s)
+	var low := arena.get_node_or_null("LowHpVignette")
 	if low:  # 낮은 체력 먹빛 바로 뒤 = 무대 위험 예고보다 아래 (광개토 하늘과 같은 자리)
 		arena.move_child(s, low.get_index() + 1)
 	e.set_meta(META, s)
 	return s
+
+
+## 하늘을 다는 바닥 층: 적의 부모(EnemySpawner)와 형제인 Arena (main 아래). 적·영웅·예고는 모두 그 뒤에 그려져 하늘 위에 남는다.
+## 검토 12-16: 예전엔 적의 부모 아래에서 찾아 늘 못 찾고 EnemySpawner 끝에 붙어 대장·졸병까지 어둡게 덮었다.
+static func arena_for(e: Node) -> Node:
+	var n := e.get_parent() if e else null
+	while n:
+		var a := n.get_node_or_null("Arena")
+		if a:
+			return a
+		n = n.get_parent()
+	return null
 
 
 ## 지금 차오를 때인가 (순수 판단, 시험용): 큰 박자가 RUN이거나 붙잡는 시간이 남음.

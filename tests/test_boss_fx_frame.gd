@@ -177,3 +177,19 @@ func test_pilsal_sky_drum_and_shake() -> void:
 	assert_bool(BossPilsalSky.wants(true, 0.0)).is_true()
 	assert_bool(BossPilsalSky.wants(false, 0.5)).is_true()
 	assert_bool(BossPilsalSky.wants(false, 0.0)).is_false()
+
+
+## 검토 12-16: 하늘은 적의 부모(EnemySpawner)가 아니라 형제 Arena(바닥 층)에 — 적이 하늘 위에 그려지게.
+func test_pilsal_sky_goes_on_arena_not_spawner() -> void:
+	var main := auto_free(Node2D.new()) as Node2D
+	var arena := Node2D.new()
+	arena.name = "Arena"
+	main.add_child(arena)
+	var spawner := Node2D.new()
+	spawner.name = "EnemySpawner"
+	main.add_child(spawner)
+	var e := Node2D.new()
+	spawner.add_child(e)
+	assert_object(BossPilsalSky.arena_for(e)).is_same(arena)
+	var lone := auto_free(Node2D.new()) as Node2D
+	assert_object(BossPilsalSky.arena_for(lone)).is_null()  # 바닥 층이 없으면 달지 않는다
