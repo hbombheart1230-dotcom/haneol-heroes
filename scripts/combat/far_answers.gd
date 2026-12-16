@@ -27,7 +27,7 @@ static func on_damaged(e: Enemy) -> void:
 	if e.data == null or e.target == null or not is_instance_valid(e.target) or e.health.is_dead():
 		return
 	var t := _far_trait(e)
-	if t == null or e.global_position.distance_to(e.target.global_position) < t.far_px or active(e, t):
+	if t == null or e.global_position.distance_to(e.target.global_position) < t.far_px or not ready(e, t):
 		return
 	_start(e, t)
 	if t.kind == EnemyTraitData.Kind.FAR_DUCK:  # 곁의 같은 성질도 함께 흩어진다
@@ -35,7 +35,7 @@ static func on_damaged(e: Enemy) -> void:
 			var o := n as Enemy
 			if o and o != e and o.data and not o.health.is_dead() and o.global_position.distance_to(e.global_position) < t.duck_radius:
 				var ot := _far_trait(o)
-				if ot and ot.kind == EnemyTraitData.Kind.FAR_DUCK and not active(o, ot):
+				if ot and ot.kind == EnemyTraitData.Kind.FAR_DUCK and ready(o, ot):
 					_start(o, ot)
 
 
@@ -51,6 +51,11 @@ static func _start(e: Enemy, t: EnemyTraitData) -> void:
 				var tw := e.sprite.create_tween()
 				tw.tween_property(e.sprite, "scale", Vector2(base.x * 1.08, base.y * 0.8), 0.08)
 				tw.tween_property(e.sprite, "scale", base, 0.25).set_delay(0.2)
+
+
+## 다시 답할 수 있나 (답 + 쉬는 시간이 지났나).
+static func ready(e: Enemy, t: EnemyTraitData) -> bool:
+	return not e.has_meta(AT) or _now() - float(e.get_meta(AT)) >= t.answer_time + t.answer_cooldown
 
 
 static func active(e: Enemy, t: EnemyTraitData) -> bool:

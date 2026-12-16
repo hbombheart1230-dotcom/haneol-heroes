@@ -166,6 +166,8 @@ enum Kind {
 @export var far_px: float = 380.0
 ## 답하는 시간(초). 그동안 다시 맞아도 늘리지 않는다.
 @export var answer_time: float = 1.2
+## 답이 끝난 뒤 이 초 동안은 다시 답하지 않는다 (먼 데서 계속 맞아도 늘 흩어지거나 늘 내닫지 않고 한 박자씩, 자기 공격도 하게).
+@export var answer_cooldown: float = 3.0
 ## 내닫기: 빠르기 배율 (Enemy.boost).
 @export var rush_mult: float = 1.8
 ## 방패: 다가오는 빠르기 배율 (1 = 걷던 대로).

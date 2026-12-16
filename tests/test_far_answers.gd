@@ -83,6 +83,15 @@ func test_duck_spreads_neighbours_sideways() -> void:
 	assert_float(absf(v.normalized().dot(Vector2.DOWN))).is_less(0.5)  # 옆으로
 
 
+func test_answer_rests_after_it_ends() -> void:
+	var e := _spawn("jurchen_soldier", Vector2(0, -500), "sejong_far_rush")
+	var t := _trait(e)
+	e.set_meta(FarAnswers.AT, EnemyAttack.now_sec() - t.answer_time - 0.1)  # 막 끝남
+	assert_bool(FarAnswers.ready(e, t)).is_false()
+	e.set_meta(FarAnswers.AT, EnemyAttack.now_sec() - t.answer_time - t.answer_cooldown - 0.1)
+	assert_bool(FarAnswers.ready(e, t)).is_true()
+
+
 func test_answer_does_not_restart_while_active() -> void:
 	var e := _spawn("jurchen_soldier", Vector2(0, -500), "sejong_far_rush")
 	e.health.damage(1)
