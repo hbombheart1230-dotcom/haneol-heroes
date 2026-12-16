@@ -11,8 +11,8 @@ extends Resource
 @export var part_tex: Texture2D
 ## 별 부스러기 그림 (세종: 먹 방울 곁에 작은 별빛).
 @export var fleck_tex: Texture2D
-@export var fleck_amount: int = 5
-@export var fleck_size: Vector2 = Vector2(0.025, 0.05)
+@export var fleck_amount: int = 6
+@export var fleck_size: Vector2 = Vector2(0.08, 0.14)
 @export_group("맞을 때 먹 튀김")
 @export var hit_amount: int = 18
 ## 튀는 폭(도): 기술이 나간 쪽으로 (사방으로 터지면 둥근 폭발로 읽힘, Codex 12-16).

@@ -46,6 +46,10 @@ func _run() -> void:
 	player = main.get_node("Player") as Player
 	caster = player.get_node("SkillCaster") as SkillCaster
 	player.grant_invulnerability(9999.0)
+	if player.hero == null or player.hero.id != hero:  # 같은 user:// 설정을 다른 세션의 판이 동시에 쓰면 다른 영웅이 뜬다 (12-16) — 다시 돌릴 것
+		print("SBWRONG want %s got %s" % [hero, player.hero.id if player.hero else &"-"])
+		quit(3)
+		return
 	if spawner.waves:
 		spawner.waves.phase = WaveRunner.Phase.BOSS
 	spawner.active = false

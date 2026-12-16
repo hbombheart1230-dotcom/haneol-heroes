@@ -8,13 +8,13 @@ extends Resource
 @export_group("붓 획")
 ## 점 사이 (글자 칸 몫), 획 굵기 (칸 몫), 획 첫머리 눌림·획 끝 굵기 배율.
 @export var spacing: float = 0.05
-@export var thick: float = 0.11
+@export var thick: float = 0.12
 @export var press: float = 1.3
 @export var taper: float = 0.6
 ## 먹 밑칠: 점마다 이 배율로 크게, under_step개마다 하나 (글자 둘레 먹 테두리, 밝은 바닥에서 읽히게).
-@export var under_k: float = 1.5
+@export var under_k: float = 1.45
 @export var under_step: int = 2
-@export var ink: Color = Color(0.05, 0.06, 0.08, 0.6)
+@export var ink: Color = Color(0.05, 0.06, 0.08, 0.65)
 @export_group("써지기 · 빛남 (스물여덟 자)")
 ## 글자 하나가 써지는 시간(초), 글자 사이 시작 간격(초), 다 써진 뒤 빛나는 시간(초) — 그 뒤 날아간다.
 @export var write_time: float = 0.14
@@ -26,7 +26,7 @@ extends Resource
 ## 써지는 자리: 고리 가운데에서 두 겹 반지름(px) — 짝수 글자 안쪽, 홀수 바깥쪽. 겨눈 적 무리를 둘러싸고 (덮지 않게) 겹치지 않게.
 @export var radii: Vector2 = Vector2(150, 196)
 ## 써지는 글자 크기 = 글자 탄 크기(burst_px) × 이 값.
-@export var size_k: float = 0.8
+@export var size_k: float = 0.9
 ## 날아가는 끝 이 초 동안 옅어진다.
 @export var fade_out: float = 0.15
 
