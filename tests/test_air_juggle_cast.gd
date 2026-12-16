@@ -7,8 +7,12 @@ const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const DT := 1.0 / 60.0
 
 
+var last_list: Array = []
+
+
 func after_test() -> void:
 	AirJuggle.data().enabled = true
+	AirJuggle.data().spread_px = 50.0
 	BossSim.reset_globals()
 
 
@@ -47,6 +51,7 @@ func _cast(slot: SkillCaster.Slot, paths: Array, frames: int) -> Array:
 	add_child(auto_free(caster))
 	caster.set_physics_process(false)
 	caster.cast(slot, 1.0, 1.0)
+	last_list = list
 	var peaks := []
 	for e in list:
 		peaks.append(0.0)
@@ -79,3 +84,44 @@ func test_switch_off_no_launch() -> void:
 	AirJuggle.data().enabled = false
 	var peaks := await _cast(SkillCaster.Slot.TAP, ["res://data/enemies/waegun_soldier.tres"], 90)
 	assert_float(peaks[0]).is_equal(0.0)
+
+
+## 띄울 때 벌리기 (12-16 main): 끌려 한 점에 모인 잡몹 셋이 띄워지며 바깥 부채로 갈라진다 — 벌리기 끈 것보다 서로 멀다.
+func test_quake_spreads_lifted_trash() -> void:
+	var soldiers := ["res://data/enemies/waegun_soldier.tres", "res://data/enemies/waegun_soldier.tres", "res://data/enemies/waegun_soldier.tres"]
+	AirJuggle.data().spread_px = 0.0
+	await _cast(SkillCaster.Slot.TAP, soldiers, 60)
+	var tight := _min_gap(last_list)
+	AirJuggle.data().spread_px = 50.0
+	await _cast(SkillCaster.Slot.TAP, soldiers, 60)
+	assert_float(_min_gap(last_list)).is_greater(tight + 15.0)
+
+
+func test_spread_dirs_fan_no_elite() -> void:
+	var list: Array = []
+	for i in 5:
+		var d := (load("res://data/enemies/waegun_elite.tres" if i == 4 else "res://data/enemies/waegun_soldier.tres") as EnemyData).duplicate() as EnemyData
+		var e: Enemy = ENEMY_SCENE.instantiate()
+		e.data = d
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		e.global_position = Vector2(60, 2 * i)  # 오른쪽 한 점 근처
+		list.append(e)
+	var dirs := AirJuggle.spread_dirs(list, Vector2.ZERO)
+	assert_int(dirs.size()).is_equal(4)  # 정예 빼고
+	assert_bool(dirs.has((list[4] as Enemy).get_instance_id())).is_false()
+	var angles: Array = []
+	for v: Vector2 in dirs.values():
+		assert_float(absf(v.angle())).is_less_equal(PI * 0.5 + 0.01)  # 영웅 쪽으로는 안 밂
+		angles.append(v.angle())
+	angles.sort()
+	for k in angles.size() - 1:
+		assert_float(angles[k + 1] - angles[k]).is_equal_approx(deg_to_rad(45.0), 0.01)
+
+
+func _min_gap(list: Array) -> float:
+	var best := INF
+	for i in list.size():
+		for j in range(i + 1, list.size()):
+			best = minf(best, (list[i] as Enemy).global_position.distance_to((list[j] as Enemy).global_position))
+	return best

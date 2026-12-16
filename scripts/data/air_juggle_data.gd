@@ -26,6 +26,10 @@ const PATH := "res://data/combat/air_juggle.tres"
 @export var heavy_below: float = 0.5
 @export var heavy_mult: float = 0.5
 @export var still_k: float = 0.05
+## 띄울 때 벌리기 (뇌진격, 12-16 main): 끌려 한 점에 모인 잡몹이 공중에서 겹쳐 하나로 보여서, 띄우는 순간 가운데에서
+## 바깥으로 spread_px씩 — 모인 쪽 평균 각을 가운데로 spread_step_deg 간격 부채 (최대 ±90°: 영웅 쪽으로는 안 밂).
+@export var spread_px: float = 50.0
+@export var spread_step_deg: float = 45.0
 @export_group("내리꽂기 그림 (AirSlamFx)")
 ## 3타 내리꽂기: 맞은 높이 → 발 세로 먹 자취, 땅에 닿으면 발밑 먹 먼지 (영웅 날아감과 같은 붓 그림), 흔들림.
 @export var slam_streak_tex: Texture2D

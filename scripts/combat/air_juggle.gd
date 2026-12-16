@@ -60,6 +60,39 @@ static func launch(en: Enemy, px: float) -> bool:
 	return ok
 
 
+## 띄우며 벌릴 방향 (뇌진격): 띄울 수 있는 잡몹을 가운데 둘레 각으로 줄 세워, 평균 각을 가운데로 고른 간격 부채.
+## 반환: 인스턴스 id → 바깥 방향 (못 뜨는 적은 없음). 같은 판·같은 자리면 늘 같은 결과 (난수 없음).
+static func spread_dirs(targets: Array, center: Vector2) -> Dictionary:
+	var d := data()
+	var out := {}
+	var list: Array = []
+	var sum := Vector2.ZERO
+	for t in targets:
+		var en := t as Enemy
+		if en == null or lift_scale(en) <= 0.0:
+			continue
+		var off := en.global_position - center
+		var dir := off.normalized() if off.length_squared() > 0.01 else Vector2.RIGHT
+		sum += dir
+		list.append([dir.angle(), en])
+	if list.is_empty() or d.spread_px <= 0.0:
+		return out
+	var mean := sum.angle() if sum.length_squared() > 0.0001 else 0.0
+	list.sort_custom(func(a: Array, b: Array) -> bool: return angle_difference(mean, a[0]) < angle_difference(mean, b[0]))
+	var n := list.size()
+	var step := minf(deg_to_rad(d.spread_step_deg), PI / maxf(n - 1, 1))  # 다 합쳐 ±90° 안
+	for i in n:
+		out[(list[i][1] as Enemy).get_instance_id()] = Vector2.from_angle(mean + (i - (n - 1) * 0.5) * step)
+	return out
+
+
+## 띄운 몸을 dir 쪽으로 spread_px만큼 (넉백 — 끌어당김 위에 더해진다, 무거운 잡몹은 반).
+static func spread(en: Enemy, dir: Vector2) -> void:
+	if dir == Vector2.ZERO or not flying(en):
+		return
+	en.knockback += dir * data().spread_px * en.knockback_damping * lift_scale(en)  # 감쇠 knockback_damping → 간 거리 ≈ v / damping
+
+
 ## 공중에서 맞음: 다시 띄우기 (상한 안). 다시 띄웠으면 true.
 static func relift(en: Enemy) -> bool:
 	var d := data()
