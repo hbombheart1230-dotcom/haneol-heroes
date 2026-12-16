@@ -86,7 +86,8 @@ func test_original_colours_only_exceptions_tinted() -> void:
 		if d == null:
 			continue
 		var id := f.get_basename()
-		assert_float(d.ink_px_override * _px160(d)).override_failure_message(id).is_less_equal(2.0)  # 굵은 테 금지 (12-03), 160px 칸 기준 화면 두께
+		if not d.is_boss and d.boss_feel == null:  # 졸병·정예만 (우두머리·대장은 굵은 먹 테가 의도 — boss_ink)
+			assert_float(d.ink_px_override * _px160(d)).override_failure_message(id).is_less_equal(2.0)  # 굵은 테 금지 (12-03), 160px 칸 기준 화면 두께
 		if id in COLOUR_EXCEPTIONS:
 			continue
 		assert_float(d.tint_mix).override_failure_message("%s 군대색 섞기" % id).is_equal(0.0)
