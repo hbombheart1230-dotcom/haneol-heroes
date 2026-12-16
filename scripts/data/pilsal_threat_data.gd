@@ -46,8 +46,6 @@ const PATH := "res://data/feel/pilsal_threat.tres"
 ## 답 못 한 마지막 칼: 바닥 영역 예고를 감춘다 (피할 모양이 거짓말하지 않게) · 하늘을 이만큼까지 더 어둡게.
 @export var must_hide_tell: bool = true
 @export var must_sky_max: float = 0.85
-## 그동안 영웅 '마무리' 발밑 고리(FinisherCue) 진하기 배율 (치고 나면 바로 돌아옴).
-@export_range(0.0, 1.0) var must_cue_alpha: float = 0.3
 ## 정적부터 영웅 몸에 그어진 먹 베임 (먹색, 빨강 아님) · 길이(px) · 진하기 · 영웅 발에서 올림(px).
 @export var doom_color: Color = Color(0.05, 0.04, 0.06, 1.0)
 @export var doom_size: float = 180.0

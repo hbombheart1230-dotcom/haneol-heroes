@@ -11,8 +11,6 @@ const ANSWER_GROUP := &"pilsal_answer"
 const MUST_STRIKE := &"pilsal_must_strike"
 
 static var _data: PilsalThreatData
-## 반드시 맞는 칼이 걸려 있는 동안 (실제 ms, 매 프레임 늘림): 영웅 '마무리' 발밑 고리를 옅게 (cue_alpha).
-static var _must_until_ms := 0
 
 var boss: Enemy
 var d: PilsalThreatData
@@ -35,11 +33,6 @@ static func data() -> PilsalThreatData:
 			_data = PilsalThreatData.new()
 			_data.enabled = false
 	return _data
-
-
-## 영웅 쪽 발밑 고리(FinisherCue)에 곱할 진하기: 반드시 맞는 칼 동안 must_cue_alpha, 아니면 1 ('원 밖으로' 처럼 보이지 않게, 메인 12-17).
-static func cue_alpha() -> float:
-	return data().must_cue_alpha if Time.get_ticks_msec() < _must_until_ms and data().enabled else 1.0
 
 
 ## 이 예고는 바닥 영역을 그리지 않는다: '반드시 맞는' 마지막 칼 (판정은 그대로 반드시 맞음, 겉모습만). EnemyArt.telegraph_part가 본다.
@@ -100,8 +93,6 @@ func _process(delta: float) -> void:
 		_must = true
 		if _sky and _sky.data != _sky_data:
 			_sky.data.sky_max = maxf(_sky.data.sky_max, d.must_sky_max)
-	if _must:
-		_must_until_ms = Time.get_ticks_msec() + 100  # 칼이 치면(끊기면) 0.1초 안에 돌아온다
 	var hush_at := total - d.hush
 	var fb := Feedback.instance
 	if age < hush_at and age >= _next_roll and fb and d.roll != &"":

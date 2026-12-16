@@ -38,7 +38,7 @@ func draw(c: SkillCaster) -> void:
 	if c.player and c.player.hero and data.hero_tint > 0.0:
 		col = col.lerp(c.player.hero.body_color, data.hero_tint)
 	var k := 1.0
-	var a := data.alpha * PilsalThreat.cue_alpha()  # 반드시 맞는 필살 칼 동안 옅게 (피할 원처럼 보이지 않게)
+	var a := data.alpha
 	if shown:
 		var pop := clampf(_age / maxf(data.pop_time, 0.001), 0.0, 1.0)
 		k = lerpf(data.pop_scale, 1.0, 1.0 - pow(1.0 - pop, 2.0))
