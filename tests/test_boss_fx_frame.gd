@@ -193,3 +193,10 @@ func test_pilsal_sky_goes_on_arena_not_spawner() -> void:
 	assert_object(BossPilsalSky.arena_for(e)).is_same(arena)
 	var lone := auto_free(Node2D.new()) as Node2D
 	assert_object(BossPilsalSky.arena_for(lone)).is_null()  # 바닥 층이 없으면 달지 않는다
+
+
+## 검토 12-16: 걷히는 중 시작한 필살에도 북 — 새 하늘이거나 옅어지던 하늘일 때만, 차오르는 중 거듭 부름은 다시 치지 않음.
+func test_pilsal_drum_on_new_or_fading_sky_only() -> void:
+	assert_bool(BossPilsalSky.drums_on_rise(false, false)).is_true()
+	assert_bool(BossPilsalSky.drums_on_rise(true, true)).is_true()
+	assert_bool(BossPilsalSky.drums_on_rise(true, false)).is_false()

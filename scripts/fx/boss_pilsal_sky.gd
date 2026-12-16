@@ -10,6 +10,7 @@ var boss: Enemy
 var data: BossPilsalLookData
 var sky_a := 0.0
 var _hold := 0.0
+var _fading := false  # 옅어지는 중 (그 사이 새 필살이 오르면 북을 다시 친다)
 
 
 static func of(e: Enemy) -> BossPilsalSky:
@@ -25,14 +26,23 @@ static func rise(e: Enemy) -> void:
 	if not d.enabled or d.sky_art == null or GameTime.clock.is_valid() or e == null or not e.is_inside_tree():
 		return
 	var s := of(e)
+	var had := s != null
 	if s == null:
 		s = _make(e, d)
 		if s == null:
 			return
+	if drums_on_rise(had, s._fading):
 		var fb := Feedback.instance
 		if fb and d.drum != &"":
 			fb.play(d.drum, 0.0)
+	s._fading = false
 	s._hold = maxf(s._hold, d.hold)
+
+
+## 북을 칠 때인가 (순수 판단, 시험용): 새 하늘이거나, 옅어지던 하늘에 새 필살이 오를 때 (검토 12-16: 걷히는 중 시작한 필살에 북이 빠지던 것).
+## 같은 필살 사슬 안의 거듭 부름(외침·예고)은 차오르는 중이라 다시 치지 않는다.
+static func drums_on_rise(had_sky: bool, fading: bool) -> bool:
+	return not had_sky or fading
 
 
 static func _make(e: Enemy, d: BossPilsalLookData) -> BossPilsalSky:
@@ -69,14 +79,17 @@ static func wants(running: bool, hold_left: float) -> bool:
 
 
 func _process(delta: float) -> void:
+	if get_tree().paused:  # 멈춤(메뉴·패 고르기) 동안은 그대로 둔다 — 걷혔다가 돌아오지 않던 것 (검토 12-16)
+		return
 	var dt := delta / maxf(Engine.time_scale, 0.001)
 	var alive := is_instance_valid(boss) and boss.health != null and not boss.health.is_dead()
 	var b := BossBigBeat.of(boss) if alive else null
 	_hold = maxf(_hold - dt, 0.0)
-	var up := alive and not get_tree().paused and wants(b != null and b.state == BossBigBeat.State.RUN, _hold)
+	var up := alive and wants(b != null and b.state == BossBigBeat.State.RUN, _hold)
 	if up:
 		sky_a = minf(sky_a + data.sky_max * dt / maxf(data.rise_time, 0.001), data.sky_max)
-	else:
+	_fading = not up
+	if not up:
 		sky_a = maxf(sky_a - data.sky_max * dt / maxf(data.fade_time, 0.001), 0.0)
 		if sky_a <= 0.0:
 			queue_free()
