@@ -24,7 +24,8 @@ func branch_of(u: UpgradeDef) -> BranchDef:
 func roll(rng: RandomNumberGenerator, stacks: Dictionary, count: int, useful: Callable = Callable()) -> Array[UpgradeDef]:
 	var pool: Array[UpgradeDef] = []
 	for u in upgrades:  # 다른 갈래로 잠겼으면 그 갈래 패는 빠진다 (BranchLock.blocks, 12-15). 모자라면 RunOffers가 기본 보상 패로 채운다
-		if u and u.weight > 0.0 and int(stacks.get(u.id, 0)) < u.max_stacks 				and not BranchLock.blocks(self, u, stacks) and (not useful.is_valid() or useful.call(u)):
+		if u and u.weight > 0.0 and int(stacks.get(u.id, 0)) < BranchLock.top(self, u, stacks) \
+				and not BranchLock.blocks(self, u, stacks) and (not useful.is_valid() or useful.call(u)):
 			pool.append(u)
 	var picked: Array[UpgradeDef] = []
 	while picked.size() < count and not pool.is_empty():

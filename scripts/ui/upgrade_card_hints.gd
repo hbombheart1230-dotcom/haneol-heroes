@@ -105,7 +105,7 @@ static func branch_line(u: UpgradeDef, pool: UpgradePool, stacks: Dictionary, st
 		return Loc.t("%s 갈래 변형 닫힘") % name
 	if int(stacks.get(br.reward.id, 0)) >= br.reward.max_stacks:
 		return Loc.t("%s 갈래로 잠김") % name if BranchLock.locked(pool, stacks) == br.id else ""
-	var c := BranchReward.count(pool, br, stacks) + mini(maxi(steps, 1), u.max_stacks - int(stacks.get(u.id, 0)))
+	var c := BranchReward.count(pool, br, stacks) + mini(maxi(steps, 1), BranchLock.top(pool, u, stacks) - int(stacks.get(u.id, 0)))
 	if c >= br.reward_at:
 		return Loc.t("다음 고르기에 %s 갈래 변형") % name
 	return Loc.t("%s %d/%d · %d장이면 갈래 변형") % [name, c, br.reward_at, br.reward_at]

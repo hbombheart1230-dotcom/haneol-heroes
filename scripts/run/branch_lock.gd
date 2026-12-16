@@ -47,6 +47,15 @@ static func weight(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> floa
 	return UpgradeFormsData.get_default().lock_weight if locked(pool, stacks) == u.branch else 1.0
 
 
+## 이 패의 이번 판 최대 단계: 잠긴 갈래 일반 패(여러 단계 패)면 UpgradeFormsData.lock_extra_stacks만큼 더 (12-16 '가').
+static func top(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> int:
+	if u == null:
+		return 0
+	if u.max_stacks <= 1 or u.branch == &"" or locked(pool, stacks) != u.branch:
+		return u.max_stacks
+	return u.max_stacks + maxi(UpgradeFormsData.get_default().lock_extra_stacks, 0)
+
+
 ## 이 패가 기술당 패 상한을 넘어도 되나 (잠긴 갈래 패 + lock_lifts_cap).
 static func lifts_cap(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> bool:
 	return u != null and u.branch != &"" and UpgradeFormsData.get_default().lock_lifts_cap and locked(pool, stacks) == u.branch

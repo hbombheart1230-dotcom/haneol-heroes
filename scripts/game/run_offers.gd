@@ -80,7 +80,7 @@ static func offer_next(m: Node) -> void:
 	if one and m.break_picks <= 0:
 		return
 	if m.major_pending > 0:
-		var majors := FormPick.roll(build.hero.major_pool, m.rng, progress.stacks, count) if build.hero.major_pool else []  # 형: 한 기술의 형 둘
+		var majors := FormPick.roll(build.hero.major_pool, m.rng, progress.stacks, count, build.hero.upgrade_pool) if build.hero.major_pool else []  # 형: 한 기술의 형 둘
 		if not majors.is_empty():
 			seal.open(majors, player.global_position, true, progress.stacks)
 			return
@@ -165,7 +165,7 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 			progress.record_choice(u)  # 옛 방식 (레벨 규칙 없음): 레벨업 대기 하나를 쓴다
 		else:
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1  # 카드는 숨 고르기 계획 때 이미 썼다
-		for i in mini(gain, u.max_stacks - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계
+		for i in mini(gain, BranchLock.top(build.hero.upgrade_pool, u, progress.stacks) - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계
 			if build.card_capped(u, 1):  # 합친 고르기도 난이도 맨 위 단계 문턱 앞에서 멈춘다 (보통 3단계까지)
 				break
 			build.apply(u)

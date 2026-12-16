@@ -78,7 +78,7 @@ func _on_breather(_slow: bool) -> void:
 	progress.pending = maxi(progress.pending - LevelRules.used(gains), 0)
 	while major_pending > 0:
 		major_pending -= 1
-		var majors := FormPick.roll(build.hero.major_pool, rng, progress.stacks, count) if build.hero.major_pool else []  # 게임과 같게 (형)
+		var majors := FormPick.roll(build.hero.major_pool, rng, progress.stacks, count, build.hero.upgrade_pool) if build.hero.major_pool else []  # 게임과 같게 (형)
 		if majors.is_empty():
 			major_pending = 0
 			break
@@ -97,7 +97,7 @@ func _on_breather(_slow: bool) -> void:
 		if u is FillerCard:
 			(u as FillerCard).use(build.player)  # main과 같게 (판 안에서 바로)
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
-		for i in mini(g, u.max_stacks - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계 (main과 같은 식)
+		for i in mini(g, BranchLock.top(build.hero.upgrade_pool, u, progress.stacks) - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계 (main과 같은 식)
 			if build.card_capped(u, 1):  # 난이도 맨 위 단계 문턱 앞에서 멈춤 (main과 같게)
 				break
 			build.apply(u)

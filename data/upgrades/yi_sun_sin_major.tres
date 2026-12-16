@@ -32,6 +32,7 @@ color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_whirl_0")])
+branch = &"blade"
 
 [sub_resource type="Resource" id="Mod_major_burst_0"]
 script = ExtResource("3_mod")
@@ -52,6 +53,7 @@ color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_burst_0")])
+branch = &"wave"
 
 [sub_resource type="Resource" id="Mod_major_triple_0"]
 script = ExtResource("3_mod")
@@ -72,6 +74,7 @@ color = Color(0.3, 0.6, 1, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_triple_0")])
+branch = &"wave"
 
 [sub_resource type="Resource" id="Mod_major_radial_0"]
 script = ExtResource("3_mod")
@@ -93,6 +96,7 @@ color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_radial_0")])
+branch = &"blade"
 
 [sub_resource type="Resource" id="Mod_major_follow_0"]
 script = ExtResource("3_mod")
@@ -114,6 +118,7 @@ color = Color(0.92, 0.86, 0.6, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_0")])
+branch = &"blade"
 
 [sub_resource type="Resource" id="Mod_major_trail_0"]
 script = ExtResource("3_mod")
@@ -135,6 +140,7 @@ color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_0")])
+branch = &"wave"
 
 [sub_resource type="Resource" id="Mod_major_lance_0"]
 script = ExtResource("3_mod")
@@ -163,6 +169,7 @@ color = Color(0.3, 0.6, 1, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_lance_0"), SubResource("Mod_major_lance_1")])
+branch = &"wave"
 
 [sub_resource type="Resource" id="Mod_major_ring_0"]
 script = ExtResource("3_mod")
@@ -191,6 +198,7 @@ color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_ring_0"), SubResource("Mod_major_ring_1")])
+branch = &"blade"
 
 [resource]
 script = ExtResource("1_pool")
