@@ -32,6 +32,7 @@ func _run() -> void:
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(999.0)
 	player.set_physics_process(false)
+	player.visible = false  # 영웅이 적 칸에 겹치지 않게
 	var aa := player.get_node_or_null("AutoAttack")
 	if aa:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED  # 평타가 졸병을 찍기 전에 쓰러뜨리지 않게
@@ -49,7 +50,7 @@ func _run() -> void:
 		d.move_speed = 0.0
 		player.global_position = base
 		var e := spawner.spawn_at(d, base + Vector2(0, -UP))
-		await _wait(1.8)
+		await _wait(0.7)  # 나타나기만 끝내고 바로 멈춘다 (뛰어오르기·돌진 전에)
 		if not is_instance_valid(e):
 			print("[ba] ", id, " 사라짐")
 			continue
