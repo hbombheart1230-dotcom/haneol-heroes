@@ -1339,3 +1339,19 @@ msgstr "%s: %s"
 
 msgid "잠기면 %s · %s"
 msgstr "When locked, %s: %s"
+
+#: scripts/ui/settings_screen.gd
+msgid "내닫기 감도"
+msgstr "Dash Sensitivity"
+
+#: scripts/ui/settings_screen.gd
+msgid "기 모으기 시작"
+msgstr "Charge Start"
+
+#: data/input/sensitivity.tres
+msgid "둔감"
+msgstr "Low"
+
+#: data/input/sensitivity.tres
+msgid "민감"
+msgstr "High"

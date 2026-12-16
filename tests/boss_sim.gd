@@ -121,7 +121,7 @@ static func reset_globals() -> void:
 	EnemyFling.reset()  # 졸병 날리기 주사위·간격 (앞 판의 난수 흐름·시각이 넘어오지 않게, 통합 18.7)
 	BossShake.reset(); EnemySpriteFrame.reset()  # 그리기 프레임 줄 (앞 판의 적·연결이 남지 않게)
 	SynergyState.level = 0  # 짝패 난이도 (setup이 level로 다시 넣는다)
-	SkillGrowthData.mode = -1  # 기술 맨 위 단계 난이도 상한 (setup이 level로 다시 넣는다)
+	SkillGrowthData.mode = -1; InputSensitivity.pin_normal()  # 기술 맨 위 단계 난이도 상한 (setup이 level로 다시 넣는다); 내닫기 감도·기 모으기 시작은 봇·시뮬 늘 보통
 
 
 ## 물리 프레임 하나를 기다린 뒤 (await 필요) 그 프레임 안에서 판을 꾸린다. 이어서 run을 await 없이 부른다.

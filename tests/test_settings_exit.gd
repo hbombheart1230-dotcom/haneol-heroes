@@ -58,7 +58,9 @@ func test_exit_asks_first_and_cancel_keeps_settings_open() -> void:
 	assert_bool(screen.is_confirming()).is_true()
 	assert_array(got).is_empty()
 	var story := GameSettings.story_enabled
-	_tap(screen.row_rect(SettingsScreen.ROWS.find(&"story")).get_center())  # 확인 중엔 줄을 바꾸지 않는다
+	var at := screen.toggle_rect(SettingsScreen.ROWS.find(&"story")).get_center()  # 확인 상자 안에 든 그 줄 켬·끔 (줄 14개로 줄 가운데는 상자 밖일 수 있다)
+	assert_bool(screen.confirm_rect().has_point(at)).is_true()
+	_tap(at)  # 확인 중엔 줄을 바꾸지 않는다
 	assert_bool(GameSettings.story_enabled).is_equal(story)
 	assert_bool(screen.is_confirming()).is_true()
 	_tap(screen.confirm_no_rect().get_center())
