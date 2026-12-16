@@ -1,7 +1,7 @@
 extends SceneTree
-## 안 가(붓 획 그어짐)·나(칼끝 먹 띠) 비교 (시험 12-16): 한산, 순신 둘레 적(멈춤), 기술 하나를 쓰고
+## 안 가(붓 획 그어짐, A)·나(칼끝 먹 띠, B)·다(넘김 그림, C)·라(입자·일렁임, D) 비교 (시험 12-16): 한산, 순신 둘레 적(멈춤), 기술 하나를 쓰고
 ## 쓴 순간부터 STEP 프레임마다 영웅 둘레를 잘라 찍는다 (움짤용). 안마다 따로 실행 (나는 판 시작에 붙으므로).
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/stroke_blade_board.gd -- <out> <haeryong|kalbaram> <now|A|B|AB> [vfx_level=6] [적 수=4, 앞 부채] [거리=200]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/stroke_blade_board.gd -- <out> <haeryong|kalbaram> <now|A|B|C|D|ABCD…(글자 조합)> [vfx_level=6] [적 수=4, 앞 부채] [거리=200]
 ## 결과: <out>/<기술>_<안>_<nnn>.png, 줄: SBDRAW <기술> <안> draws_avg <n> draws_max <n> frames <n> trail_pts_max <n>
 
 const SKILLS := {
@@ -31,6 +31,10 @@ func _run() -> void:
 	StrokeReveal.data().on = tag.contains("A")
 	var bt := BladeTrailFx.load_data()
 	bt.on = tag.contains("B")
+	var ie := ImpactExtras.data()
+	ie.flip_on = tag.contains("C")
+	ie.part_on = tag.contains("D")
+	ie.shock_on = tag.contains("D")
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	SkillGrowthData.top_open = true

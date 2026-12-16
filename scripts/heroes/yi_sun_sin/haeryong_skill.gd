@@ -182,8 +182,10 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	if fx_beats:  # 짜인 연출: 용 머리 길 (center 기준 → 세계) + 맞는 적마다 그 시각에 (몸 위 호)
 		var path := (func(p: float) -> Vector2: return center + head.point(p)) if head else Callable()
 		FxBeatPlay.play(fx_beats, vfx_level, center, dir, reach + ring_edge_px, path, FxBeatPlay.hits_of(targets, 0.0, delays))
+	ImpactExtras.on_swing(ctx, center, dir)  # 시험 안 라 (끄면 그대로)
 	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)
+		ImpactExtras.on_hit(ctx, en.global_position, dir)  # 시험 안 다·라
 		return ctx.hit(en, damage), dragon.sweep_time if dragon else fan.wave_time, delays)
 
 
