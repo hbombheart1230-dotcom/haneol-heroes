@@ -13,12 +13,13 @@ const EXTRA := [
 	{"key": "mx_hammer", "file": A + "murongxi/anims/heavyhammerswing.res", "start": 0.5, "end": 1.75},
 	{"key": "mx_slash", "file": A + "murongxi/anims/chargedslash.res", "start": 0.7, "end": 1.5},
 	{"key": "mx_slam", "file": A + "murongxi/anims/chargedgroundslam.res", "start": 1.3, "end": 2.05},
+	{"key": "mx_upcut", "file": A + "murongxi/anims/chargedupwardslash.res", "start": 0.4, "end": 0.8},
 	{"key": "lunge", "file": A + "gwanggaeto/anims/leanforwardsprint.res", "start": 0.0, "end": 0.3},
 ]
 const ROWS := [
 	["지금", ["attack2", "attack3", "jump_leap", "attack3"]],
-	["가 (광개토 자기 동작)", ["tc_cleave", "tc_turn", "lunge", "mx_slam"]],
-	["나 (무거운 내리치기)", ["tc_cleave", "mx_hammer", "lunge", "mx_slam"]],
+	["가 (띄우기 목표, 있는 동작)", ["mx_upcut", "mx_hammer", "lunge", "mx_slam"]],
+	["나 (광개토 자기 동작 위주)", ["tc_cleave", "tc_turn", "lunge", "mx_slam"]],
 ]
 
 
