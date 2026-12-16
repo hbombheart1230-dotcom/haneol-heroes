@@ -28,7 +28,7 @@ static func _mat(d: ImpactExtrasData, swing: bool) -> ParticleProcessMaterial:
 	var m := ParticleProcessMaterial.new()
 	m.particle_flag_disable_z = true
 	m.direction = Vector3(1, 0, 0)
-	m.spread = d.swing_spread_deg if swing else 180.0
+	m.spread = d.swing_spread_deg if swing else d.hit_spread_deg
 	var sp := d.swing_speed if swing else d.hit_speed
 	m.initial_velocity_min = sp.x
 	m.initial_velocity_max = sp.y
