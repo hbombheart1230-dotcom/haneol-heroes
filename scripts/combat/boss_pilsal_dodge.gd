@@ -66,6 +66,7 @@ static func on_windup(e: Enemy) -> void:
 	if f.pilsal_final_windup > 0.0:
 		a._timer = f.pilsal_final_windup
 		a._windup_total = f.pilsal_final_windup
+	PilsalThreat.start(e, a._windup_total)  # 겉모습·소리만: 모음 → 정적 → 쿵 (12-17 밤 연구, 스위치 '필살 위협')
 	e.remove_meta(SNAP)
 	e.remove_meta(REAIMED)
 	e.remove_meta(DASH_AT)

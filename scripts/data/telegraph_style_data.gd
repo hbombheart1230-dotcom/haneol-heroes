@@ -98,6 +98,12 @@ static var stage_line_mult: float = 1.0
 ## 주인 테 바깥 가는 먹 선 (밝은 바닥·기술 효과 위에서도 테가 뜨게, Codex 12-10 '테가 너무 옅다').
 @export var owner_edge_width: float = 3.0
 @export_range(0.0, 1.0) var owner_rim_alpha: float = 1.0
+## 속 빈 고리 채움(TelegraphRing)의 가장자리: 반지름 출렁임 (반지름 비율, 0이면 매끈한 타원 = 20.9) · 번져 사라지는 폭(px, 0이면 날카로운 끝).
+## 판정 경계는 그대로 (출렁임은 채움 그림만, 붓 테가 경계). 메인 12-17 '매끈한 타원 = 기본 도형'.
+## 끄면 예전 매끈한 타원 (시험 스위치 '예고 고리 붓결').
+@export var ring_brush: bool = true
+@export_range(0.0, 0.3) var ring_wobble: float = 0.16
+@export var ring_feather: float = 30.0
 
 @export_group("치기 직전 (먹 선 짙어짐)")
 ## 붓 획 굵기 배율, 진하기.

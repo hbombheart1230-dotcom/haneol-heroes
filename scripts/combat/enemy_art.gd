@@ -119,6 +119,8 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 	var a := e.attack
 	if a == null or a.state != EnemyAttack.State.WINDUP or EnemyLeap.tell_hidden(e):  # 땅굴이 따라가는 동안은 자취만 (LeapFeelData)
 		return
+	if PilsalThreat.hides_tell(a):  # 답 못 한 '반드시 맞는' 마지막 칼: 피할 영역 대신 어둠·정적 (PilsalThreat, 메인 12-17)
+		return
 	var ts_k := BossHell.turn_stamp_scale(e) if part & RIM != 0 else 0.0
 	if ts_k > 0.0:  # 지옥 방향 틀기: 몸 앞 새 방향에 짧은 도장 — 바닥 예고가 아니라 '돌아섰다' 몸짓 신호라 바닥 없는 판에도 (메인 12-05 '나')
 		var tip := e.to_local(e.global_position + a.aim_dir * BossHell.turn_stamp_ahead(e))

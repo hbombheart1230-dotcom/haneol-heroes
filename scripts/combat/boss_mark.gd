@@ -26,6 +26,9 @@ var _seed: float = 0.0
 var _fire_left: float = -1.0
 ## 테 층 (TelegraphTop, 영웅 기술 효과 위). 채움은 이 노드(바닥)에.
 var _top: Node2D
+## 주인 공격이 답 못 한 '반드시 맞는' 마지막 칼이라 감춘 표시 (PilsalThreat.hides_tell): 그림도 피해도 없음 — 주 공격이 반드시 맞으니
+## 보이지 않는 띠가 따로 깎지 않게 (메인 12-17 '피할 모양이 거짓말하지 않게'). 그 공격 meta는 칠 때 지워져 예고 중 붙잡아 둔다.
+var _must_hidden: bool = false
 
 
 ## 공격 예고 시작 때 (EnemyActions.on_windup): 그 공격의 marks대로 표시들을 놓는다. 남은 예고 시간에 함께 터진다.
@@ -204,6 +207,8 @@ func _physics_process(delta: float) -> void:
 		struck = true
 		queue_free()
 		return
+	if PilsalThreat.hides_tell(source.attack):  # 물리 틱에서 붙잡는다 (그리기가 없는 시뮬에서도 같게)
+		_must_hidden = true
 	_check_escape()
 	TelegraphTop.redraw(self, _top)
 
@@ -230,7 +235,7 @@ func _strike() -> void:
 		CritterSwat.swat(source, contains)
 	if data.patch and get_parent():  # 떨어진 자리 장판 (초충도 침 덩이). 주인 = 이 표시 (우두머리 장판 상한 cap을 서로 빼앗지 않게)
 		GroundPatch.lay(get_parent(), data.patch, global_position, player, self)
-	if _evaded or player == null or not is_instance_valid(player) or player.is_dead():
+	if _must_hidden or _evaded or player == null or not is_instance_valid(player) or player.is_dead():
 		return
 	if not contains(player.global_position):
 		return
@@ -253,6 +258,8 @@ func _draw() -> void:
 ## 채움(바닥, 이 노드)과 테(_top, 기술 효과 위)를 따로 그린다.
 func _paint(c: CanvasItem, fill: bool, rim: bool) -> void:
 	if data == null or struck or (_fire_left < 0.0 and not owner_ok()):
+		return
+	if _must_hidden:
 		return
 	var k := 1.0 if _fire_left >= 0.0 else source.attack.windup_ratio()
 	var flash := _fire_left >= 0.0 or source.attack.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(source)  # 지옥 방향 틀기: 줄과 함께 번쩍

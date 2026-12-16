@@ -29,6 +29,8 @@ static func spawn(e: Enemy) -> SlamWeight:
 	var d := e.attack.data if e and e.attack else null
 	if d == null or d.drop_weight == null or d.kind != EnemyAttackData.Kind.SLAM or d.radius <= 0.0:
 		return null
+	if PilsalThreat.hides_tell(e.attack):  # 반드시 맞는 칼: 떨어질 자리 그림자도 감춤 (피할 자리처럼 보이지 않게)
+		return null
 	var sp := e.get_parent()
 	if sp == null:
 		return null

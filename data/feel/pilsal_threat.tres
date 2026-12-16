@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PilsalThreatData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/pilsal_threat_data.gd" id="1_pt"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="2_mote"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="3_ring"]
+
+[resource]
+script = ExtResource("1_pt")
+mote_art = ExtResource("2_mote")
+ring_art = ExtResource("3_ring")
