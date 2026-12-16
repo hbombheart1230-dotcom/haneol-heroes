@@ -17,6 +17,21 @@ const PATH := "res://data/audio/big_moments.tres"
 ## 평타 진동 A/B (연구 12-17 8번): 0 가 지금 그대로 · 1 나 3타(기술 명중)만 · 2 다 1·2타는 6ms·0.2로 약하게.
 @export_enum("가 지금", "나 3타만", "다 1·2타 약하게") var basic_hit_mode: int = 0
 
+@export_group("싸움이 바뀌는 것 (12-seed 짝)")
+## 대장·정예가 큰 타(3타·기술)를 맞으면 멈춤 동안 몸 그림만 ±px에서 0으로 떨기 (연구 12-17 4번, 그림만).
+@export var stop_shake_px: float = 4.0
+@export var stop_shake_ms: int = 160
+## 멈춤 묶기(0.25초 안 0.2초 미만 버림) 대신 버리지 않음 (연구: 16~26%가 사라짐).
+@export var keep_merged_stops: bool = true
+## 순신 칼바람 놓기에 충전 공통 연출(ChargeRelease: 다 모으면 멈춤·소리·진동, 대형 무너짐 준비) — 예전엔 안 불림.
+@export var kalbaram_release: bool = true
+## 마무리 첫 닿음이 끊어 치기가 아니어도(광개토 뇌진격 긁기) 칼 박힘 멈춤·진동 한 번.
+@export var soft_finisher_bite: bool = true
+
+
+func flag(name: StringName) -> bool:
+	return on and bool(get(name))
+
 static var _cached: BigMomentData
 
 

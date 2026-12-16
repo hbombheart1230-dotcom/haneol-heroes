@@ -57,6 +57,7 @@ static var _music_tween: Tween
 func _ready() -> void:
 	GameTime.merge_gap_ms = int(feel.stop_merge_gap * 1000.0) if feel else 0  # 멈춤 한 박자로 묶기 (0 = 끔)
 	GameTime.merge_keep_s = feel.stop_merge_keep if feel else 0.2
+	GameTime.keep_merged = BigMomentData.get_default().flag(&"keep_merged_stops")  # 큰 순간 시험판: 멈춤 안 버림
 	instance = self
 	if feel == null:
 		feel = CombatFeelData.new()
