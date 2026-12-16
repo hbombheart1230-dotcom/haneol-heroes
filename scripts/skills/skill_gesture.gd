@@ -73,12 +73,13 @@ func up(c: SkillCaster, index: int, time: float) -> SkillCaster.Slot:
 	return c.on_release(index, time)
 
 
-## 이번 제스처 누름의 모으기 시작 시간: 직전 탭이 gesture_mash_window 안이면 더 길게 (연타 중 보호).
+## 이번 제스처 누름의 모으기 시작 시간: 직전 탭이 gesture_mash_window 안이면 더 길게 (연타 중 보호). 설정 단계만큼 더하거나 뺀다.
 func threshold(c: SkillCaster, time: float) -> float:
-	var t := c.kit.gesture_hold_threshold
+	var off := InputSensitivity.hold_offset()  # 설정 "기 모으기 시작" (영웅 값에 더한다, 보통 0)
+	var t := c.kit.gesture_hold_threshold + off
 	if time - last_tap <= c.kit.gesture_mash_window:
-		t = maxf(t, c.kit.gesture_mash_hold_threshold)
-	return t
+		t = maxf(t, c.kit.gesture_mash_hold_threshold + off)
+	return maxf(t, 0.05)
 
 
 ## 제스처 모으기가 아직 gesture_min_stage 마디 전인지 (그때 떼면 아무것도 안 나감). 마디 정보가 없는 기술은 예전대로.

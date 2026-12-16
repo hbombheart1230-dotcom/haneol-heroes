@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="InputSensitivityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/input_sensitivity_data.gd" id="1_sense"]
+
+[resource]
+script = ExtResource("1_sense")
+labels = PackedStringArray("둔감", "보통", "민감")
+normal_step = 1
+flick_scale = PackedFloat32Array(1.25, 1, 0.8)
+hold_offset = PackedFloat32Array(0.1, 0, -0.1)
