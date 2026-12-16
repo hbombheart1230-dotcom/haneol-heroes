@@ -49,6 +49,9 @@ func _run() -> void:
 	e.global_position = home
 	ShotStage.move_hero(main, home + Vector2(0, gap))
 	var spot := home + Vector2(0, gap)
+	var cam := player.get_node_or_null("Camera2D") as Camera2D
+	if cam:  # 영웅과 거인 사이를 화면 가운데로 (영웅을 따라가면 거인 머리가 위 체력띠 밑으로 잘림 — 찍기만)
+		cam.offset = Vector2(0, -gap * 0.5 - 60.0)
 	if frenzy:
 		var f := BossFrame.of(e)
 		var at := f.frenzy_at if f else 0.5
