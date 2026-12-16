@@ -109,8 +109,12 @@ func tick(delta: float) -> void:
 	_was_hopping = hop
 
 
-## 깡충 뛰기 착지 '쿵' (FixedGiantData.hop_land_*, 그림·흔들림·소리만 — 피해 없음).
+## 깡충 뛰기 착지 '쿵' (FixedGiantData.hop_land_*, 그림·흔들림·소리 — 피해 없음) + 발밑 장판 (hop_land_patch, 시뮬에서도).
 func _hop_landed() -> void:
+	if data.hop_land_patch and boss.get_parent():
+		GroundPatch.lay(boss.get_parent(), data.hop_land_patch, boss.global_position, MetaRef.valid(spawner.target if spawner else null) as Player, self)  # 주인 = 거인 자료 (침·혀 장판 상한과 따로)
+	if GameTime.clock.is_valid():
+		return
 	if data.hop_land_vfx:
 		Feedback.vfx_burst(data.hop_land_vfx, boss.global_position, Vector2.UP)
 	if data.hop_land_shake > 0.0:
