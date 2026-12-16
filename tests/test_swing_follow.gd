@@ -35,12 +35,14 @@ func test_swing_fills_the_tap_gap_without_freezing() -> void:
 			assert_float(secs).override_failure_message("%s %s" % [id, anim]).is_less(gap + 0.25)  # 너무 늘이지 않음
 
 
-func test_gwanggaeto_leap_shows_takeoff_and_air() -> void:
+## 12-16 사용자 동작 안 가 ('덩실덩실' → 땅에 붙은 무게): 뇌진격은 뛰지 않고 몸 숙여 내닫아 두 손 땅 찍기.
+## 예전 12-10 '박차기·공중 칸' 시험을 대신한다. 착지 = 피해 시각(leap_up)은 그대로.
+func test_gwanggaeto_quake_stays_grounded() -> void:
 	var m := load("res://data/heroes/body_motion/gwanggaeto_leap.tres") as BodyMotionData
-	assert_int(m.leap_from_frame).is_greater_equal(0)
-	assert_int(m.leap_peak_frame).is_greater(m.leap_from_frame)
+	assert_int(m.kind).is_equal(BodyMotionData.Kind.LEAP)  # 착지에 판정 (QuakeSkill.land_delay)
+	assert_float(m.leap_px).is_equal(0.0)
+	assert_bool(&"jump_leap" in m.anims).is_false()
 	assert_float(m.leap_up).is_equal_approx(0.12, 0.001)  # 착지 = 피해 시각 (QuakeSkill.land_delay): 그대로
-	assert_float(m.leap_rise_share).is_between(0.3, 0.9)
 
 
 func test_lift_always_returns_to_ground() -> void:  # 부드러운 뜸이 물리가 쉬는 틈에도 몫을 버리지 않는다 (그림이 몸 위에 남던 것)
