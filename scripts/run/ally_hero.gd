@@ -31,6 +31,8 @@ var _exit_t := -1.0
 var _exit_dir := Vector2.ZERO
 ## 시뮬레이션(tests/ally_boss_sim.gd): 부품의 물리 틱을 끄고 step()으로 손으로 굴린다 (BossSim과 같은 판 시각).
 var manual := false
+## 나타남·물러감 모습 시험 (12-16, AllyHeroLook — data.ally_look이 켜졌을 때만, 끄면 null이라 예전 그대로).
+var _look: AllyHeroLook
 
 
 ## 주인 영웅을 main 옆에 세운다. main.player·FxLayer·투사체 장면을 빌린다. 만들었으면 그 노드.
@@ -55,6 +57,9 @@ static func spawn_into(world: Node, me: Player, p_rules: HomeSummonRules, p_manu
 	a._build(world, me)
 	if not p_manual:
 		a._follow_zones(world)
+		if AllyLook.on(a.data.ally_look):
+			a._look = AllyHeroLook.new(a, a.data.ally_look)
+			a._look.on_spawn()
 	if p_manual:
 		for n: Node in [a, a.body, a.attack, a.caster]:
 			n.set_physics_process(false)
@@ -276,6 +281,8 @@ func _leave() -> void:
 		var away := body.global_position - _me.global_position
 		_exit_dir = away.normalized() if away.length() > 1.0 else Vector2.LEFT
 		body.set_move_input(Vector2.ZERO)
+		if _look:
+			_look.on_exit(_exit_dir)
 		return
 	_leaving = true
 	if is_instance_valid(body):
@@ -289,7 +296,10 @@ func _exiting(delta: float) -> void:
 	_exit_t += delta
 	var k := clampf(_exit_t / maxf(data.ally_exit_time, 0.01), 0.0, 1.0)
 	body.global_position += _exit_dir * data.ally_exit_px * delta / maxf(data.ally_exit_time, 0.01)
-	body.modulate.a = 1.0 - k
+	if _look:  # 시험: 같은 길을 달리는 동작으로 (흐려짐 대신 마름, AllyHeroLook)
+		_look.running(_exit_dir)
+	else:
+		body.modulate.a = 1.0 - k
 	if k >= 1.0:
 		_exit_t = -1.0
 		_leaving = false
@@ -311,12 +321,16 @@ func _ink(at: Vector2) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _look:
+		_look.tick(_age, clampf(_exit_t / maxf(data.ally_exit_time, 0.01), 0.0, 1.0) if _exit_t >= 0.0 else -1.0)
 	queue_redraw()
 
 
 func _draw() -> void:
 	if not active():
 		return
+	if _look:
+		_look.draw()
 	var p := label_pos() - global_position
 	var a := clampf(minf(_age, _left) / 0.3, 0.0, 1.0)  # 나타날 때·물러갈 때 흐려짐
 	UiStyle.text(self, UiStyle.TITLE_FONT, p + Vector2(-90, 0), Loc.t(hero.display_name), data.ally_name_px,

@@ -9,6 +9,8 @@ extends Resource
 enum Kind { SHIPS, RIDERS, ROCKETS }
 
 @export var kind: Kind = Kind.SHIPS
+## 모습 시험 (12-16 안 가·나·다·라, AllyLookData — 끄면 예전 그대로). 비면 없음.
+@export var look: AllyLookData
 ## 붓 그림 아틀라스 한 장 (assets/vfx/ally/ally_fx.png) — 아래 칸들은 이 그림 안의 자리.
 @export var atlas: Texture2D
 @export var body_region: Rect2 = Rect2(0, 0, 512, 352)
