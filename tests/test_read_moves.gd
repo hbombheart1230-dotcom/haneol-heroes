@@ -103,14 +103,15 @@ func test_levels_hard_reads_hell_together() -> void:
 func test_stage_traits_point_at_their_own_grunts() -> void:
 	for sid: String in STAGES:
 		var st := load("res://data/stages/%s.tres" % sid) as StageTheme
-		var ids := st.grunt_traits.map(func(t: EnemyTraitData) -> String: return String(t.id))
+		var ids := st.grunt_traits.map(func(t: EnemyTraitData) -> String: return String(t.id)).filter(func(i: String) -> bool: return not i.begins_with("sejong_far"))  # 세종 먼 데 답은 test_far_answers
 		assert_array(ids).override_failure_message(sid).is_equal([STAGES[sid][0]])
 		var text := FileAccess.get_file_as_string("res://data/stages/%s.tres" % sid)
 		assert_bool(text.contains("res://data/enemies/%s.tres" % STAGES[sid][1])).override_failure_message(sid).is_true()  # 그 전장에 나오는 적
-		assert_int(ReadMoves.for_id(st.grunt_traits, StringName(STAGES[sid][1])).size()).is_equal(1)
+		assert_int(ReadMoves.for_id(st.grunt_traits, StringName(STAGES[sid][1])).filter(func(t: EnemyTraitData) -> bool: return not String(t.id).begins_with("sejong_far")).size()).is_equal(1)
 		assert_int(ReadMoves.for_id(st.grunt_traits, &"waegun_heavy").size()).is_equal(0)
 	for sid in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:  # 1장은 그대로
-		assert_array((load("res://data/stages/%s.tres" % sid) as StageTheme).grunt_traits).override_failure_message(sid).is_empty()
+		var own := (load("res://data/stages/%s.tres" % sid) as StageTheme).grunt_traits.filter(func(t: EnemyTraitData) -> bool: return not String(t.id).begins_with("sejong_far"))
+		assert_array(own).override_failure_message(sid).is_empty()
 
 
 func test_spawner_hands_stage_traits_to_its_grunts_only() -> void:
