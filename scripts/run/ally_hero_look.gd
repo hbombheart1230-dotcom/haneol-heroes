@@ -60,7 +60,8 @@ func draw() -> void:
 
 func _apply(reveal: float, erode: float) -> void:
 	var view := ally.body.get_node_or_null("PlayerView") if is_instance_valid(ally.body) else null
-	var spr := view.get("_sprite") as CanvasItem if view else null
+	var raw: Variant = view.get("_sprite") if view else null
+	var spr := raw as CanvasItem if is_instance_valid(raw) else null
 	var m := spr.material as ShaderMaterial if spr else null
 	if m == null:
 		return
