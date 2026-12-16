@@ -79,6 +79,7 @@ const COLOUR_EXCEPTIONS := ["cc2_mantis", "mukpodo_squirrel"]
 
 
 func test_original_colours_only_exceptions_tinted() -> void:
+	var n := 0
 	for f in DirAccess.get_files_at("res://data/enemies"):
 		if not f.ends_with(".tres"):
 			continue
@@ -92,6 +93,7 @@ func test_original_colours_only_exceptions_tinted() -> void:
 			continue
 		assert_float(d.tint_mix).override_failure_message("%s 군대색 섞기" % id).is_equal(0.0)
 		assert_bool(d.sprite_tint.is_equal_approx(Color.WHITE)).override_failure_message("%s sprite_tint" % id).is_true()
+	assert_int(n).is_greater_equal(100)  # 적 자료를 실제로 다 읽었는지
 	assert_float(BossInk.data().outline(1).x).is_less_equal(2.0)  # 중간 우두머리 공용 먹도 2px 이하
 
 
