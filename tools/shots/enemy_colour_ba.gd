@@ -58,6 +58,7 @@ func _run() -> void:
 		if rig:
 			rig.process_mode = Node.PROCESS_MODE_ALWAYS
 			rig.play_body("idle", true, 0.0, 0.0)
+		_hide_ui(root)
 		for i in 4:
 			await RenderingServer.frame_post_draw
 		if not is_instance_valid(e):
@@ -73,6 +74,14 @@ func _run() -> void:
 		await _wait(0.3)
 	print("BA DONE")
 	quit()
+
+
+## 화면 글·막대(HUD, 체력 막대, 이름표 층)를 숨긴다 — 적과 바닥만.
+func _hide_ui(n: Node) -> void:
+	for c in n.get_children():
+		if c is CanvasLayer:
+			(c as CanvasLayer).visible = false
+		_hide_ui(c)
 
 
 func _wait(sec: float) -> void:
