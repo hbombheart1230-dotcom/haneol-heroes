@@ -10,6 +10,7 @@ func before_test() -> void:
 	GameSettings.settings_path = GameSettings.test_path()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameSettings.settings_path))
 	InputSensitivity.pin_normal()
+	InputSensitivity.unpin()  # 이 묶음은 설정 값이 판정에 먹는지 본다
 
 
 func after_test() -> void:
@@ -138,6 +139,18 @@ func test_sims_are_pinned_to_normal() -> void:
 	BossSim.reset_globals()
 	assert_int(GameSettings.dash_sense).is_equal(1)
 	assert_int(GameSettings.charge_start).is_equal(1)
+	assert_float(InputSensitivity.flick_scale()).is_equal(1.0)
+	assert_float(InputSensitivity.hold_offset()).is_equal(0.0)
+
+
+## 고정 중엔 설정 파일을 다시 읽어 단계가 바뀌어도 판정은 보통 (시험 훅이 묶음마다 켠다).
+func test_pin_survives_settings_reload() -> void:
+	GameSettings.dash_sense = 0
+	GameSettings.charge_start = 2
+	assert_int(GameSettings.save_settings()).is_equal(OK)
+	InputSensitivity.pin_normal()
+	GameSettings.load_settings()
+	assert_int(GameSettings.dash_sense).is_equal(0)  # 저장 값은 그대로 읽힌다
 	assert_float(InputSensitivity.flick_scale()).is_equal(1.0)
 	assert_float(InputSensitivity.hold_offset()).is_equal(0.0)
 

@@ -358,9 +358,9 @@ func _draw() -> void:
 			var on := bool(value_of(row)) or is_cycle(row)  # 언어·감도는 켬/끔이 아니라 어느 값이든 밝게
 			var t := toggle_rect(i)
 			var word: String = cycle_word(row) if is_cycle(row) else ("켬" if on else "끔")
-			UiStyle.panel(self, t, UiStyle.LACQUER_RED if on else UiStyle.LACQUER, UiStyle.GOLD if on else UiStyle.GOLD_DIM)
+			UiStyle.panel(self, t, UiStyle.HANJI_ON if on else UiStyle.LACQUER, UiStyle.CELADON if on else UiStyle.GOLD_DIM)  # 켬: 한지·청자 (빨강은 적 예고 몫)
 			UiStyle.text(self, UiStyle.BODY_FONT, t.position + Vector2(0, 41), word, 32,
-				UiStyle.GOLD if on else Color(UiStyle.PAPER, 0.6), t.size.x)
+				UiStyle.INK if on else Color(UiStyle.PAPER, 0.6), t.size.x, Color(UiStyle.PAPER, 0.5), 3)
 	UiStyle.button(self, replay_rect(), "다시 보기", UiStyle.fit_px(UiStyle.BODY_FONT, "다시 보기", 26, replay_rect().size.x - 16.0))
 	UiStyle.button(self, close_rect(), "닫기", 40)
 	UiStyle.button(self, exit_rect(), EXIT_TEXT.get(exit_mode, EXIT_TEXT[&"title"])[0], 40)  # 확인 중이어도 나가기 글 그대로
