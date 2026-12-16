@@ -9,6 +9,8 @@
 
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/butterfly_jade.png" id="10_bf"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_charm.tres" id="9_beats"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/chochungdo.tres" id="9_sound"]
+
 [resource]
 script = ExtResource("1_s")
 atlas = ExtResource("2_a")
@@ -41,3 +43,4 @@ extra_spots = 4
 extra_spread = Vector2(420, 300)
 moment = ExtResource("9_moment")
 act = ExtResource("9_beats")
+sound = ExtResource("9_sound")
