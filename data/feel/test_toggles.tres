@@ -68,4 +68,20 @@ items = Array[Dictionary]([{
 "prop": "enabled",
 "res": "res://data/combat/commit_switch.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"stroke_reveal",
+"label": "붓 획 그어짐 (가)",
+"names": ["끔", "켬"],
+"prop": "on",
+"res": "res://data/vfx/stroke_reveal.tres",
+"values": [false, true]
+}, {
+"default": 0,
+"id": &"blade_trail",
+"label": "칼끝 먹 띠 (나)",
+"names": ["끔", "켬"],
+"prop": "on",
+"res": "res://data/vfx/blade_trail.tres",
+"values": [false, true]
 }])

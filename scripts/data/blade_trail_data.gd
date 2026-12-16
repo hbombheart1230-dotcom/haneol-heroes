@@ -1,0 +1,21 @@
+class_name BladeTrailData
+extends Resource
+## 칼끝 먹 띠 수치 (BladeTrailFx, 시험 12-16 안 나). on은 시험 스위치 (data/feel/test_toggles.tres) — 기본 끔.
+## 실시간 3D 영웅의 손뼈 + 칼끝 몫(뼈 좌표)을 매 프레임 화면으로 옮겨, 실제 휘두른 호를 따라 가늘어지는 붓 띠를 그린다.
+
+@export var on: bool = false
+## 영웅 id → {"bone": 손뼈 이름, "tip": 뼈 좌표 칼끝 (Vector3), "slots": {SkillCaster.Slot 이름: 쓴 뒤 띠를 그리는 초}}.
+## 칼끝은 스킨 묶음 자세에서 그 뼈에 묶인 꼭짓점 중 가장 먼 것 (tools/shots/blade_tip_probe 방식, 순신 오른손 칼 1.3m).
+@export var heroes: Dictionary = {}
+## 점 하나가 남는 시간(초) — 띠 길이. 점 사이 최소 거리(px).
+@export var life: float = 0.22
+@export var min_step: float = 6.0
+## 띠 폭 = 칼끝에서 손 쪽으로 칼 길이의 이 몫 (새 점일수록 넓고, 오래된 점은 칼끝 한 줄로 좁아진다).
+@export var blade_share: float = 0.35
+## 색 (순신 쪽빛 '나': swing_color 계열 짙은 쪽빛), 빨강·금빛 없음.
+@export var color: Color = Color(0.28, 0.42, 0.52, 0.95)
+## 붓 가장자리 (ink_vfx): 갉기 세기, 가장자리 먹 물들임.
+@export var roughness: float = 0.45
+@export var edge_ink: float = 0.65
+## 붓 띠 그림 (왼쪽 굵은 털 → 오른쪽 붓끝).
+@export var tex: Texture2D
