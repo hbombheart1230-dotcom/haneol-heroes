@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/data/big_moment_data.gd" id="1_bm"]
 
 [resource]
+on = false
 script = ExtResource("1_bm")
 moments = {
 &"big_beat": {
