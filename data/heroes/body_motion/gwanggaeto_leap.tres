@@ -10,4 +10,7 @@ kind = 3
 anims = Array[StringName]([&"dash", &"cast_tap"])
 leap_px = 0.0
 leap_up = 0.12
+; 12-16 Codex 예비동작: 착지 전 leap_up초 동안 내닫기 동작의 가장 숙인 칸(1→2)에 머물러 윗몸을 한 박자 낮춘 뒤 땅 찍기 (착지 시각 그대로).
+leap_from_frame = 1
+leap_peak_frame = 2
 swing_sec = 0.3

@@ -43,6 +43,8 @@ func test_gwanggaeto_quake_stays_grounded() -> void:
 	assert_float(m.leap_px).is_equal(0.0)
 	assert_bool(&"jump_leap" in m.anims).is_false()
 	assert_float(m.leap_up).is_equal_approx(0.12, 0.001)  # 착지 = 피해 시각 (QuakeSkill.land_delay): 그대로
+	assert_int(m.leap_peak_frame).is_greater(m.leap_from_frame)  # 예비동작 (Codex 12-16): 숙인 칸에 머묾
+	assert_int(m.leap_from_frame).is_greater_equal(0)
 
 
 func test_lift_always_returns_to_ground() -> void:  # 부드러운 뜸이 물리가 쉬는 틈에도 몫을 버리지 않는다 (그림이 몸 위에 남던 것)
