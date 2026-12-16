@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BladeTrailData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/blade_trail_data.gd" id="1_bt"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_bt")
+on = false
+heroes = {
+"yi_sun_sin": {
+"slots": {
+"CHARGE": 0.7,
+"TAP": 0.55
+},
+"bone": "RightHand",
+"tip": Vector3(-30.68, 128.73, 7.69)
+}
+}
+life = 0.22
+min_step = 6.0
+blade_share = 0.35
+color = Color(0.28, 0.42, 0.52, 0.95)
+edge_ink = 0.65
+roughness = 0.45
+tex = ExtResource("2_tex")

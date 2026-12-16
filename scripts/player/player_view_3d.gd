@@ -73,6 +73,7 @@ func _attach_live(h: HeroData) -> void:
 	for key in d.ink:
 		mat.set_shader_parameter(key, d.ink[key])
 	_sprite.material = mat
+	BladeTrailFx.attach(self, rig, _sprite, h.id)  # 시험 안 나: 칼끝 먹 띠 (끄면 붙지 않음)
 
 
 ## 동작 키 → 구운 시트의 한 번 길이(초). 같은 길이로 잘라야 피해·멈춤 시점이 그대로다.

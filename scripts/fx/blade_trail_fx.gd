@@ -1,0 +1,134 @@
+class_name BladeTrailFx
+extends Node2D
+## 칼끝 먹 띠 (시험 12-16 안 나, data/vfx/blade_trail.tres): 실시간 3D 영웅의 손뼈 + 칼끝 몫을 매 프레임
+## 3D 화면(SubViewport) → 몸 그림(AnimatedSprite2D) → 세계 자리로 옮겨, 실제 휘두른 호를 따라 가늘어지는 붓 띠를 그린다.
+## 칼날 쪽(칼끝 ~ 칼 길이 blade_share 안쪽)을 띠로 쓸어 칼이 지나간 면이 보인다. 그리기 호출 1 (삼각형 띠 한 장).
+## 영웅 그림 바로 뒤에 그리는 자식 (같은 y 정렬): 영웅 앞(아래쪽)에 선 적은 띠를 덮고, 뒤의 적 위로는 칼 반경 안만 — 적을 덮지 않는다.
+## 점은 세계 자리로 모으고 그릴 때 이 노드 자리로 옮긴다. 끄면(on = false) 붙지 않는다.
+
+const PATH := "res://data/vfx/blade_trail.tres"
+const INK_SHADER := preload("res://shaders/ink_vfx.gdshader")
+
+var data: BladeTrailData
+var rig: Node
+var sprite: AnimatedSprite2D
+var _bone: int = -1
+var _skel: Skeleton3D
+var _tip := Vector3.ZERO
+## 슬롯 이름 → 쓴 뒤 띠를 그리는 시간(초) (SkillCaster.skill_cast로 켠다).
+var _slots: Dictionary = {}
+var _left: float = 0.0
+## {tip: Vector2, base: Vector2, t: float}
+var _pts: Array[Dictionary] = []
+var _clock: float = 0.0
+
+
+static func load_data() -> BladeTrailData:
+	return load(PATH) as BladeTrailData if ResourceLoader.exists(PATH) else null
+
+
+## 켜져 있고 이 영웅 칼끝이 적혀 있으면 view 밑에 붙인다.
+static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id: StringName) -> BladeTrailFx:
+	var d := load_data()
+	if d == null or not d.on or p_rig == null or not d.heroes.has(String(hero_id)):
+		return null
+	var fx := BladeTrailFx.new()
+	fx.data = d
+	fx.rig = p_rig
+	fx.sprite = p_sprite
+	var h: Dictionary = d.heroes[String(hero_id)]
+	fx._tip = h.get("tip", Vector3.ZERO)
+	fx._slots = h.get("slots", {})
+	fx.set_meta(&"bone_name", String(h.get("bone", "RightHand")))
+	fx.name = "BladeTrailFx"
+	view.add_child(fx)
+	var caster := (view.get("player") as Node).get_node_or_null("SkillCaster") if view.get("player") else null
+	if caster:
+		caster.skill_cast.connect(fx._on_cast)
+	return fx
+
+
+func _on_cast(slot: int, _hits: int) -> void:
+	var key: String = SkillCaster.Slot.keys()[slot]
+	if _slots.has(key):
+		_left = float(_slots[key])
+
+
+func _ready() -> void:
+	var m := ShaderMaterial.new()
+	m.shader = INK_SHADER
+	m.set_shader_parameter("noise_tex", InkNoise.texture())
+	m.set_shader_parameter("roughness", data.roughness)
+	m.set_shader_parameter("edge_ink", data.edge_ink)
+	material = m
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	while not _pts.is_empty() and _clock - float(_pts[0]["t"]) > data.life:
+		_pts.pop_front()
+	if _left > 0.0:
+		_left -= delta
+		_sample()
+	queue_redraw()
+
+
+func _sample() -> void:
+	if _skel == null:
+		var found: Array = (rig.get("pivot") as Node).find_children("*", "Skeleton3D", true, false)
+		if found.is_empty():
+			return
+		_skel = found[0]
+		_bone = _skel.find_bone(String(get_meta(&"bone_name")))
+	if _bone < 0:
+		return
+	var hand := _skel.global_transform * _skel.get_bone_global_pose(_bone)
+	var tip := _to_world(hand * _tip)
+	var base := _to_world(hand * (_tip * (1.0 - data.blade_share)))
+	if not _pts.is_empty() and (_pts[-1]["tip"] as Vector2).distance_to(tip) < data.min_step:
+		return
+	_pts.append({"tip": tip, "base": base, "t": _clock})
+
+
+## 3D 세계 → 3D 화면 픽셀 → 몸 그림 안 자리 → 2D 세계.
+func _to_world(p: Vector3) -> Vector2:
+	var px: Vector2 = rig.call("screen_px", p)
+	var vs := Vector2((rig.get("viewport") as SubViewport).size)
+	var local := px - vs * 0.5 + sprite.offset
+	if sprite.flip_h:
+		local.x = -local.x
+	return sprite.global_transform * local
+
+
+func _draw() -> void:
+	var n := _pts.size()
+	if n < 2 or data.tex == null:
+		return
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for i in n:
+		var p: Dictionary = _pts[n - 1 - i]  # 0 = 새것 (칼끝, 굵은 털 쪽)
+		var age := clampf((_clock - float(p["t"])) / maxf(data.life, 0.001), 0.0, 1.0)
+		var tip: Vector2 = p["tip"]
+		var base: Vector2 = p["base"]
+		var w := 1.0 - age  # 끝으로 갈수록 칼끝 쪽으로 좁아진다
+		pts.append(to_local(tip))
+		pts.append(to_local(tip.lerp(base, w)))
+		var u := float(i) / float(n - 1)
+		uvs.append(Vector2(u, 0.0))
+		uvs.append(Vector2(u, 1.0))
+		var c := Color(data.color, data.color.a * (1.0 - age * age))
+		cols.append(c)
+		cols.append(c)
+		if i > 0:
+			var k := i * 2
+			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
+		PackedFloat32Array(), data.tex.get_rid())
+
+
+## 시험용: 지금 띠 점 수.
+func point_count() -> int:
+	return _pts.size()

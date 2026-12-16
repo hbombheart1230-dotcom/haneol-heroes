@@ -26,6 +26,7 @@ static func spawn(ctx: SkillContext, d: FanWaveData, center: Vector2, p_dir: Vec
 		fx.cracks = crack_layout(d, fx.count)
 	fx.z_index = 5  # 기술 그림 층 (FxLayer와 같음): 4타 동안 영웅(hero_over_fx)은 그 위
 	ctx.add_to_world(fx, center)
+	StrokeReveal.attach(fx)  # 시험 안 가 (끄면 그대로)
 	return fx
 
 
@@ -34,6 +35,7 @@ func _process(delta: float) -> void:
 	if _t >= data.wave_time + data.fade_time:
 		queue_free()
 		return
+	StrokeReveal.update(self, _t, data.wave_time + data.fade_time)
 	queue_redraw()
 
 

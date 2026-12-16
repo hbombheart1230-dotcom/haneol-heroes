@@ -70,6 +70,11 @@ func texture() -> Texture2D:
 	return viewport.get_texture()
 
 
+## 3D 세계 자리 → 이 화면(SubViewport) 픽셀 (BladeTrailFx).
+func screen_px(p: Vector3) -> Vector2:
+	return _cam.unproject_position(p)
+
+
 func _add_camera(world: Node3D, d: Live3DHeroData) -> void:
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
