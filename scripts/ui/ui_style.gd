@@ -10,7 +10,6 @@ const BODY_FONT := TITLE_FONT
 ## 출처 표시는 "만든 이들" 화면 (CreditsScreen, data/credits/credits.tres).
 
 const LACQUER := Color(0.08, 0.06, 0.06, 0.92)
-const LACQUER_RED := Color(0.32, 0.07, 0.06, 0.95)
 const GOLD := Color(0.86, 0.68, 0.32)
 const GOLD_DIM := Color(0.62, 0.48, 0.24)
 const PAPER := Color(0.95, 0.91, 0.82)
@@ -18,6 +17,10 @@ const INK := Color(0.09, 0.09, 0.11)
 ## 켬·고른 값 (설정 줄): 한지 바탕 + 청자빛 테두리, 먹 글씨 — 빨강은 적 예고 몫이라 켬에 안 쓴다 (12-16).
 const HANJI_ON := Color(0.88, 0.83, 0.70, 0.95)
 const CELADON := Color(0.36, 0.58, 0.52)
+## 묻는 상자 바탕 (나가기 확인 등): 먹빛, 청자 테두리와 함께.
+const INK_PANEL := Color(0.07, 0.08, 0.09, 0.97)
+## 글·그림이 많은 큰 칸(영웅·전장·원정·난이도·이니셜)을 누르는 동안: 청자 빛이 밴 먹 바탕 (글이 그대로 읽히게 한지 대신).
+const PRESS_INK := Color(0.11, 0.19, 0.18, 0.95)
 ## 전투 화면의 도장 바탕·맞음 번쩍: 먹빛 (붉은 인주 SEAL은 적 위험·전투 밖 낙관만, 2026-12-03).
 const SEAL_INK := Color(0.14, 0.11, 0.09)
 const SEAL := Color(0.75, 0.14, 0.1)
@@ -37,11 +40,30 @@ static func panel(c: CanvasItem, r: Rect2, fill: Color = LACQUER, border: Color 
 		c.draw_circle(corner + Vector2(sx * 10, sy * 10), 2.5, border)
 
 
-## 금박 단추. pressed면 안쪽이 붉게 차오른다. 단추 글자는 훈민정음풍 본문 글꼴 (사용자 결정, 제목만 붓글씨).
+## 금박 단추. pressed면 한지·청자 켬 모양 (빨강은 적 예고 몫, 12-16). 단추 글자는 훈민정음풍 본문 글꼴 (사용자 결정, 제목만 붓글씨).
 static func button(c: CanvasItem, r: Rect2, label: String, px: int = 38, pressed: bool = false) -> void:
-	panel(c, r, LACQUER_RED if pressed else LACQUER, GOLD)
+	state_panel(c, r, pressed, GOLD)
 	var size := int(px * 0.85)
-	text(c, BODY_FONT, r.position + Vector2(0, r.size.y * 0.5 + size * 0.36), label, size, GOLD, r.size.x)
+	state_text(c, r.position + Vector2(0, r.size.y * 0.5 + size * 0.36), label, size, pressed, GOLD, r.size.x)
+
+
+## 켬·고름·누름 판: 켜지면 한지 바탕 + 청자 테두리, 아니면 옻칠 + off_border. 모든 메뉴가 같은 말씨로 (빨강·금 없음).
+static func state_panel(c: CanvasItem, r: Rect2, on: bool, off_border: Color = GOLD_DIM) -> void:
+	panel(c, r, HANJI_ON if on else LACQUER, CELADON if on else off_border)
+
+
+## 큰 칸 누름: 누르는 동안 청자 먹 바탕 + 청자 테두리, 아니면 옻칠 + off_border (빨강·금 없음).
+static func press_panel(c: CanvasItem, r: Rect2, pressed: bool, off_border: Color = GOLD_DIM) -> void:
+	panel(c, r, PRESS_INK if pressed else LACQUER, CELADON if pressed else off_border)
+
+
+## 그 판 위 글: 켜지면 먹 글씨(밝은 얇은 테), 아니면 off 색.
+static func state_text(c: CanvasItem, pos: Vector2, s: String, px: int, on: bool, off: Color, width: float = -1.0,
+		font: Font = BODY_FONT) -> void:
+	if on:
+		text(c, font, pos, s, px, INK, width, Color(PAPER, 0.5), 3)
+	else:
+		text(c, font, pos, s, px, off, width)
 
 
 ## 테두리 있는 글자 (가운데 정렬 기본). width < 0이면 왼쪽 정렬.

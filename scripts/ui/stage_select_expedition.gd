@@ -8,8 +8,7 @@ static func draw(s: StageSelect) -> void:
 		return
 	var r := s.expedition_rect()
 	var open := s.progress.expedition_open(s.hero) and not s.others.is_empty()
-	UiStyle.panel(s, r, UiStyle.LACQUER_RED if s.press_what() == -2 else UiStyle.LACQUER,
-		UiStyle.GOLD if open else UiStyle.GOLD_DIM)
+	UiStyle.press_panel(s, r, s.press_what() == -2, UiStyle.GOLD if open else UiStyle.GOLD_DIM)
 	UiStyle.text(s, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 38), "원정", 34,
 		UiStyle.GOLD if open else UiStyle.GOLD_DIM, r.size.x)
 	var sub := Loc.t("다른 영웅의 전장으로" if open else s.locked_line())  # 여러 줄 그리기는 UiStyle을 안 거친다

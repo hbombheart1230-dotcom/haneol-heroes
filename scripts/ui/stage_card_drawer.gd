@@ -19,7 +19,7 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 	if glow >= 0.0:
 		for k in 3:
 			c.draw_rect(r.grow(4.0 + k * 4.0), Color(UiStyle.GOLD, (0.35 - k * 0.1) * (0.4 + 0.6 * glow)), false, 4.0)
-	UiStyle.panel(c, r, UiStyle.LACQUER_RED if pressed and lit else UiStyle.LACQUER, UiStyle.GOLD if lit else UiStyle.GOLD_DIM)
+	UiStyle.press_panel(c, r, pressed and lit, UiStyle.GOLD if lit else UiStyle.GOLD_DIM)
 	var art := Rect2(r.position + Vector2(14, 14), Vector2(r.size.y - 28, r.size.y - 28))
 	if st and st.card_art:
 		var tex := st.card_art
