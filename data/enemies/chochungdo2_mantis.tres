@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Resource" path="res://data/enemies/intro/chochungdo2_mantis.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
@@ -218,6 +219,7 @@ cooldown = 2.0
 recovery = 0.6
 bypass_cap = true
 resource_name = "beat_claw4"
+frame_hp_frac = 0.34
 
 [sub_resource type="Resource" id="Beat_claw3"]
 script = ExtResource("2_attack")
@@ -234,6 +236,7 @@ bypass_cap = true
 follow_up = SubResource("Beat_claw4")
 follow_gap = 0.3
 resource_name = "beat_claw3"
+frame_hp_frac = 0.07
 
 [sub_resource type="Resource" id="Beat_claw2"]
 script = ExtResource("2_attack")
@@ -250,6 +253,7 @@ bypass_cap = true
 follow_up = SubResource("Beat_claw3")
 follow_gap = 0.3
 resource_name = "beat_claw2"
+frame_hp_frac = 0.05
 
 [sub_resource type="Resource" id="Beat_claw1"]
 script = ExtResource("2_attack")
@@ -266,6 +270,7 @@ bypass_cap = true
 follow_up = SubResource("Beat_claw2")
 follow_gap = 0.3
 resource_name = "beat_claw1"
+frame_hp_frac = 0.04
 
 [sub_resource type="Resource" id="Beat_stance"]
 script = ExtResource("2_attack")
@@ -287,6 +292,7 @@ script = ExtResource("bb_big_beat_data")
 attack = SubResource("Beat_stance")
 label = "당랑거철"
 down_time = 2.5
+fold_head = true
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
@@ -391,3 +397,5 @@ color_fix = true
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 0.0
 death_style = &"paper"
+voice = ExtResource("vo_voice")
+look_size = 190.0

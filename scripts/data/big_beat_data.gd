@@ -24,3 +24,11 @@ extends Resource
 ## 시작한 사슬이 이만큼(초) 넘게 안 끝나면 (다음 단계가 화면 밖 등으로 못 시작) 접는다 — 주변 멈춤이 끝없이 이어지지 않게.
 @export var max_run: float = 14.0
 @export var retry: float = 3.0
+## 사슬 첫 칸이 피해 없는 부르기·자세(0 피해)면 켠다 (메인 12-16 필살 고조): 그 칸은 외침 박자 끝(첫 진짜 타 예고 시작)에
+## 세우기·터짐 그림만 하고, 사슬은 follow_up부터 — 첫 타가 진짜 공격.
+@export var fold_head: bool = false
+
+
+## 사슬에서 실제로 끼워 넣는 첫 공격 (fold_head면 첫 칸 다음).
+func start_attack() -> EnemyAttackData:
+	return attack.follow_up if fold_head and attack and attack.follow_up else attack

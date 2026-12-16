@@ -169,7 +169,8 @@ func test_second_blade_lands_after_iframes_per_hero() -> void:
 				player.evade_invuln_time = ov
 				for evade in [false, true]:  # 내닫기 무적만 / 회피 무적도 (그때 지키는 것)
 					var guard := maxf(h.dash_duration, ov if evade else 0.0)  # 지키는 무적 (회피 0이면 내닫기 무적)
-					_second_case(d, f, second, h.dash_duration, evade, maxf(guard + f.read_land_slack, f.read_min_windup))
+					var lo := maxf(f.read_min_windup, f.chain_min_tell) if second.frame_hp_frac > 0.0 else f.read_min_windup  # 메인 승인 12-16: 몫 피해 타는 착지 맞춤도 chain_min_tell 바닥
+					_second_case(d, f, second, h.dash_duration, evade, maxf(guard + f.read_land_slack, lo))
 
 
 ## 영웅이 막 내닫음 (dash초 무적, evade면 회피 무적도): 둘째 칼은 land초(시험이 따로 셈한 착지 시각)에, 곧 무적이 끝난 뒤 slack초에 내닫기 끝 자리에 떨어지고,

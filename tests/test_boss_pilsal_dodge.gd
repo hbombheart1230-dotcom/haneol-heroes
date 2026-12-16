@@ -232,7 +232,7 @@ func test_dodge_off_frame_unchanged() -> void:
 	_armed(b)
 	var c := _chain()
 	assert_bool(BossPilsalDodge.final(b, c[3])).is_false()
-	assert_int(BossFrame.hit_damage(b, c[1], player)).is_equal(roundi(200 * FRAME.pilsal_hit_frac))
+	assert_int(BossFrame.hit_damage(b, c[1], player)).is_equal(roundi(200 * c[1].frame_hp_frac))  # 메인 승인 12-16 필살 고조: 피하기 꺼진 틀도 타마다 제 몫
 	b.attack.state = EnemyAttack.State.RECOVER
 	BossPilsalDodge.on_strike(b, EnemyAttack.Result.HIT)
 	assert_bool(player.knock.active()).is_false()

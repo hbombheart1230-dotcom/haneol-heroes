@@ -3,6 +3,7 @@
 ; 대마도 우두머리 소다 사에몬타로 (早田左衛門太郎, 실록 좌위문태랑 — 1419 대마도 실권을 쥔 왜구 우두머리, 사용자 12-09 실명; 설계 build 노트 sejong_bosses_12-04.md 2장).
 ; 얼굴 = 니로 숲 매복. 제어 = 쇠사슬 묶기 → 큰 칼 내려찍기. 1419년이라 조총 없음 (활·화약 단지·칼). 나뭇잎 그림자 때문에 장판 없음.
 ; 그림은 색인 232 굽기 전까지 한산 장수 그림 (assets/sprites/tsushima_chief).
+[ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Resource" path="res://data/enemies/intro/tsushima_pirate_chief.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
@@ -216,6 +217,7 @@ bypass_cap = true
 marks = SubResource("Beat_jars_marks")
 strike_sfx = &"e_heavy"
 resource_name = "beat_jars"
+frame_hp_frac = 0.35
 
 [sub_resource type="Resource" id="Beat_smoke_leap"]
 script = ExtResource("2_attack")
@@ -238,6 +240,7 @@ leap_follow_speed = 320.0
 follow_up = SubResource("Beat_jars")
 follow_gap = 0.4
 resource_name = "beat_smoke_leap"
+frame_hp_frac = 0.15
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")
@@ -346,3 +349,4 @@ body_contrast = 1.2
 color_fix = true
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 0.0
+voice = ExtResource("vo_voice")

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Resource" path="res://data/enemies/intro/noryang_shimazu.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
@@ -263,6 +264,7 @@ cooldown = 2.0
 recovery = 0.6
 bypass_cap = true
 resource_name = "beat_break2"
+frame_hp_frac = 0.35
 
 [sub_resource type="Resource" id="Beat_break_marks"]
 script = ExtResource("9_mark")
@@ -289,6 +291,7 @@ marks = SubResource("Beat_break_marks")
 follow_up = SubResource("Beat_break2")
 follow_gap = 0.35
 resource_name = "beat_break1"
+frame_hp_frac = 0.15
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")
@@ -400,3 +403,4 @@ halo_override = 0.0
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 0.0
 look_size = 168.0
+voice = ExtResource("vo_voice")

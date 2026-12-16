@@ -224,6 +224,7 @@ cooldown = 2.0
 recovery = 0.6
 bypass_cap = true
 resource_name = "beat_ride1"
+frame_hp_frac = 0.5
 
 [sub_resource type="Resource" id="Beat_hoof"]
 script = ExtResource("2_attack")
@@ -252,6 +253,7 @@ script = ExtResource("bb_big_beat_data")
 attack = SubResource("Beat_hoof")
 label = "말발굽 몰이"
 down_time = 2.0
+fold_head = true
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
@@ -355,3 +357,4 @@ body_lift = 0.0
 body_contrast = 1.35
 ghost_color = Color(0.85, 0.7, 0.45, 0.5)
 ghost_fire_scale = 0.0
+look_size = 160.0

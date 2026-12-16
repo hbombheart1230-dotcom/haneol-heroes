@@ -26,10 +26,10 @@ const TARGETS := [0.5, 0.65, 0.8]
 const SLACK := 0.03  # 타마다 반올림 (사임당 90: 사마귀 5타 지옥 78%, 개구리 어려움 67%)
 
 
-## 사슬 고리 (큰 박자 공격부터 follow_up).
+## 사슬 고리 (실제로 끼우는 첫 공격부터 follow_up — 메인 승인 12-16: 접은 첫 칸(fold_head 부르기·자세)은 외침 박자로, 고리가 아님).
 static func links(bb: BigBeatData) -> Array[EnemyAttackData]:
 	var out: Array[EnemyAttackData] = []
-	var x := bb.attack
+	var x := bb.start_attack()
 	while x and out.size() < 8:
 		out.append(x)
 		x = x.follow_up

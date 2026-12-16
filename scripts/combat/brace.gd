@@ -136,7 +136,7 @@ static func _relock(e: Enemy) -> void:
 		return
 	var d := e.get_meta(PUNISH) as EnemyAttackData
 	var b := BossBigBeat.of(e)
-	if b and b.state == BossBigBeat.State.RUN and d == b.data.attack:
+	if b and b.state == BossBigBeat.State.RUN and d == b.data.start_attack():
 		AttackSwap.relock(e.attack, d)
 
 

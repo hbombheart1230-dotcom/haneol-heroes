@@ -235,6 +235,7 @@ bypass_cap = true
 pull_distance = 260.0
 pull_time = 0.3
 resource_name = "beat_tongue2"
+frame_hp_frac = 0.34
 
 [sub_resource type="Resource" id="Beat_tongue1"]
 script = ExtResource("2_attack")
@@ -254,6 +255,7 @@ pull_time = 0.3
 follow_up = SubResource("Beat_tongue2")
 follow_gap = 0.5
 resource_name = "beat_tongue1"
+frame_hp_frac = 0.07
 
 [sub_resource type="Resource" id="Beat_flood_marks"]
 script = ExtResource("mk_script")
@@ -279,6 +281,7 @@ marks = SubResource("Beat_flood_marks")
 follow_up = SubResource("Beat_tongue1")
 follow_gap = 0.5
 resource_name = "beat_flood"
+frame_hp_frac = 0.05
 
 [sub_resource type="Resource" id="Beat_leap"]
 script = ExtResource("2_attack")
@@ -301,6 +304,8 @@ resource_name = "beat_leap"
 
 leap_land_vfx = ExtResource("land_mud")
 leap_shadow_grow = 0.45
+frame_hp_frac = 0.04
+
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")
 attack = SubResource("Beat_leap")

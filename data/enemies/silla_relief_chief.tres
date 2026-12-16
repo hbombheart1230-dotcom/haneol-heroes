@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Resource" path="res://data/enemies/intro/silla_relief_chief.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_ripple.tres" id="hv_ripple"]
@@ -192,6 +193,7 @@ bypass_cap = true
 marks = SubResource("Beat_arrows2_marks")
 strike_sfx = &"e_bow"
 resource_name = "beat_gong_arrows2"
+frame_hp_frac = 0.35
 
 [sub_resource type="Resource" id="Beat_arrows1_marks"]
 script = ExtResource("9_mark")
@@ -217,6 +219,7 @@ strike_sfx = &"e_bow"
 follow_up = SubResource("Beat_arrows2")
 follow_gap = 0.4
 resource_name = "beat_gong_arrows1"
+frame_hp_frac = 0.15
 
 [sub_resource type="Resource" id="Beat_gong_walls"]
 script = ExtResource("2_attack")
@@ -246,6 +249,7 @@ script = ExtResource("bb_big_beat_data")
 attack = SubResource("Beat_gong_walls")
 label = "징을 울려라!"
 down_time = 2.0
+fold_head = true
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
@@ -365,3 +369,4 @@ color_fix = true
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 0.0
 look_size = 155.0
+voice = ExtResource("vo_voice")

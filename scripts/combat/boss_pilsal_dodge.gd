@@ -36,6 +36,14 @@ static func final(e: Enemy, d: EnemyAttackData) -> bool:
 	return b != null and b.in_chain(d)
 
 
+## d가 틀 걸린 우두머리 필살 사슬의 마지막 칼인가 (피하기 시험이 꺼진 틀도 — 긴 예고·늦은 다시 겨눔, 메인 12-16 필살 고조).
+static func last(e: Enemy, d: EnemyAttackData) -> bool:
+	if d == null or d.follow_up != null or BossFrame.of(e) == null:
+		return false
+	var b := BossBigBeat.of(e)
+	return b != null and b.in_chain(d)
+
+
 ## 피하기로 무력화를 여는 중인가 (BossFrame.open_break).
 static func opening(e: Enemy) -> bool:
 	return e != null and e.has_meta(OPEN)
@@ -44,9 +52,9 @@ static func opening(e: Enemy) -> bool:
 ## 예고 시작 (EnemyActions.on_windup): 마지막 칼이면 예고 길이를 손잡이로, 지난 다시 겨눔·자리 기록을 비운다.
 static func on_windup(e: Enemy) -> void:
 	var a := e.attack
-	if a == null or not final(e, a.data):
+	if a == null or not last(e, a.data):
 		return
-	var f := frame(e)
+	var f := BossFrame.of(e)
 	if f.pilsal_final_windup > 0.0:
 		a._timer = f.pilsal_final_windup
 		a._windup_total = f.pilsal_final_windup
@@ -57,7 +65,7 @@ static func on_windup(e: Enemy) -> void:
 ## 매 물리 틱 (BossFrame.tick): 마지막 칼 예고 끝 무렵 늦은 다시 겨눔, 칠 때 − lookback초 영웅 자리 기록.
 static func tick(e: Enemy, f: BossFrameData) -> void:
 	var a := e.attack
-	if not f.pilsal_dodge or a == null or a.state != EnemyAttack.State.WINDUP or not final(e, a.data):
+	if a == null or a.state != EnemyAttack.State.WINDUP or not last(e, a.data):
 		return
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or p.is_dead():
@@ -66,8 +74,9 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	if f.pilsal_reaim_at > 0.0 and left <= f.pilsal_reaim_at and int(e.get_meta(REAIMED, -1)) != a.windup_serial:
 		e.set_meta(REAIMED, a.windup_serial)
 		BossFrameRead.reaim(e, p)
-		e.set_meta(SNAP, p.global_position)  # 다시 겨눈 때 자리 (측정 12-10: 칠 때 − 0.25초로 보면 다시 겨눔 뒤 곧장 피한 내닫기를 못 셈)
-	elif f.pilsal_reaim_at <= 0.0 and left <= f.pilsal_dodge_lookback and not e.has_meta(SNAP):
+		if f.pilsal_dodge:
+			e.set_meta(SNAP, p.global_position)  # 다시 겨눈 때 자리 (측정 12-10: 칠 때 − 0.25초로 보면 다시 겨눔 뒤 곧장 피한 내닫기를 못 셈)
+	elif f.pilsal_dodge and f.pilsal_reaim_at <= 0.0 and left <= f.pilsal_dodge_lookback and not e.has_meta(SNAP):
 		e.set_meta(SNAP, p.global_position)  # 다시 겨눔이 꺼졌으면 예전처럼
 
 

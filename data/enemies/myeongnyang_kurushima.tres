@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Resource" path="res://data/enemies/intro/myeongnyang_kurushima.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
@@ -157,6 +158,7 @@ recovery = 0.5
 bypass_cap = true
 marks = SubResource("Beat_tide_marks")
 resource_name = "cannon_big"
+frame_hp_frac = 0.5
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")
@@ -282,3 +284,4 @@ halo_override = 0.0
 sat_override = 1.25
 ghost_color = Color(0.78, 0.48, 0.7, 0)
 ghost_fire_scale = 1.6
+voice = ExtResource("vo_voice")
