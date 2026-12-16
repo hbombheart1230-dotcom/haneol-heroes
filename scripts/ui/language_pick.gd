@@ -90,7 +90,6 @@ func _draw() -> void:
 		var code := CHOICES[i]
 		var on := code == choice
 		var r := choice_rect(i)
-		UiStyle.panel(self, r, UiStyle.LACQUER_RED if on else UiStyle.LACQUER, UiStyle.GOLD if on else UiStyle.GOLD_DIM)
-		UiStyle.text(self, UiStyle.BODY_FONT, r.position + Vector2(0, 62), NAMES[code], 44,
-			UiStyle.GOLD if on else Color(UiStyle.PAPER, 0.6), r.size.x)
+		UiStyle.state_panel(self, r, on)  # 고른 말: 한지·청자 (빨강은 적 예고 몫)
+		UiStyle.state_text(self, r.position + Vector2(0, 62), NAMES[code], 44, on, Color(UiStyle.PAPER, 0.6), r.size.x)
 	UiStyle.button(self, ok_rect(), OK_TEXT, 40)

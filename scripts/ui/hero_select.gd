@@ -190,7 +190,7 @@ func _draw_card(i: int) -> void:
 	var pressed := _press_slot == i
 	var open := usable(h)
 	var lit := _lit(h)  # 0 = 먹 실루엣, 1 = 제 색 (열림 연출 중이면 그 사이)
-	UiStyle.panel(self, r, UiStyle.LACQUER_RED if pressed else UiStyle.LACQUER, UiStyle.GOLD if open else UiStyle.GOLD_DIM)
+	UiStyle.press_panel(self, r, pressed, UiStyle.GOLD if open else UiStyle.GOLD_DIM)
 	draw_rect(Rect2(r.position + Vector2(8, 8), Vector2(r.size.x - 16, 6)), h.body_color)
 	var pp := pick_progress()
 	var chosen := pp >= 0.0 and i == _pick_slot
