@@ -7,10 +7,12 @@
 script = ExtResource("1_bt")
 heroes = {
 "gwanggaeto": {
-"blade_share": 0.12,
+"blade_share": 0.3,
 "bone": "RightHand",
-"color": Color(0.1, 0.1, 0.11, 0.7),
-"life": 0.16,
+"color": Color(1, 0.95, 0.58, 0.92),
+"edge": Color(0.95, 0.52, 0.12, 1),
+"life": 0.22,
+"rim_ink": 0.85,
 "slots": {
 "CHARGE": 0.6,
 "COUNTER": 0.55,

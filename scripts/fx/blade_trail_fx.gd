@@ -28,6 +28,8 @@ var _clock: float = 0.0
 var color := Color.WHITE
 ## 띠 가장자리 먹 색 (heroes[id].edge, 없으면 셰이더 기본 먹): 순신은 파도 색띠의 짙은 쪽.
 var edge := Color(0.09, 0.09, 0.11, 1.0)
+## 가는 바깥 먹 테두리 세기 (heroes[id].rim_ink, 0 = 없음): 광개토 노랑 속·주황 가장자리 바깥.
+var rim_ink: float = 0.0
 ## 띠 폭 몫·점 수명 (영웅마다 heroes[id].blade_share·life, 없으면 data 값): 긴 창은 좁게.
 var share: float = 0.35
 var life: float = 0.22
@@ -51,6 +53,7 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	fx._slots = h.get("slots", {})
 	fx.color = h.get("color", d.color)
 	fx.edge = h.get("edge", fx.edge)
+	fx.rim_ink = float(h.get("rim_ink", 0.0))
 	fx.share = float(h.get("blade_share", d.blade_share))
 	fx.life = float(h.get("life", d.life))
 	fx.set_meta(&"bone_name", String(h.get("bone", "RightHand")))
@@ -76,6 +79,7 @@ func _ready() -> void:
 	m.set_shader_parameter("roughness", data.roughness)
 	m.set_shader_parameter("edge_ink", data.edge_ink)
 	m.set_shader_parameter("ink", edge)
+	m.set_shader_parameter("rim_ink", rim_ink)
 	material = m
 
 
