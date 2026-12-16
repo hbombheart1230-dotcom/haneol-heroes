@@ -18,7 +18,7 @@ static func on_strike(e: Enemy, d: EnemyAttackData) -> void:
 	EnemyDamage.update_mult(e)  # 배율은 바뀔 때만 새로 건다
 	var fb := Feedback.instance
 	if fb and fb.fx and d.opening.label != "" and not GameTime.clock.is_valid():
-		fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 0.9), d.opening.label, Ink.PAPER)  # 가슴께 밝은 종이색 (머리 위는 거인이면 화면 위 체력띠에 걸리고, 먹색은 검은 몸에 묻힘)
+		fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 0.9), d.opening.label, Ink.PAPER, d.opening.label_size, d.opening.label_dur_mult)  # 가슴께 밝은 종이색 (머리 위는 거인이면 화면 위 체력띠에 걸리고, 먹색은 검은 몸에 묻힘)
 
 
 static func tick(e: Enemy, delta: float) -> void:
