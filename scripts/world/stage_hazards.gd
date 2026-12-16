@@ -49,6 +49,8 @@ func _apply_tempo(n: Node) -> void:
 func event_free(asker: Node) -> bool:
 	if EnemyAttack.now_sec() < _quiet_until or SetPieceHush.holding():  # 역사 장면 동안 다른 사건도 쉰다
 		return false
+	if is_inside_tree() and PilsalThreat.holds_events(get_tree()):  # 반드시 맞는 필살 칼 동안 새 예고 미룸 (스위치 '필살 위협')
+		return false
 	for c in get_children():
 		var k: Variant = c.get(&"clock")
 		if c != asker and k is HazardClock and (k as HazardClock).warning():

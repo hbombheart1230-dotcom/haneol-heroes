@@ -9,6 +9,8 @@ const META := &"pilsal_threat"
 const ANSWER_GROUP := &"pilsal_answer"
 ## 답 못 한 마지막 칼 (boss-rush-match BossPilsalAnswer.ATTACK_MUST, EnemyAttack meta): 반드시 맞는다 → 피할 영역 예고를 감추고 어둠·정적만 (메인 12-17).
 const MUST_STRIKE := &"pilsal_must_strike"
+## 답 실패부터 마지막 칼이 칠 때까지 우두머리 meta (boss-rush-match BossPilsalAnswer.MUST_HIT).
+const MUST_HIT := &"pilsal_must_hit"
 
 static var _data: PilsalThreatData
 
@@ -33,6 +35,17 @@ static func data() -> PilsalThreatData:
 			_data = PilsalThreatData.new()
 			_data.enabled = false
 	return _data
+
+
+## 반드시 맞는 칼이 걸린 우두머리가 있나: 그동안 전장 사건(불화살 비 등)은 새 예고를 미룬다 — 이미 시작한 예고는 끝까지
+## (StageHazards.event_free, 메인 12-17 '나': 피할 신호가 섞이지 않게 앞뒤를 비운다). 노드 없이 meta만 봐서 시뮬에서도 같다.
+static func holds_events(tree: SceneTree) -> bool:
+	if not data().enabled or not data().must_hold_events or tree == null:
+		return false
+	for b in tree.get_nodes_in_group(Enemy.BOSS_GROUP):
+		if b is Enemy and is_instance_valid(b) and (b.has_meta(MUST_HIT) or ((b as Enemy).attack and (b as Enemy).attack.has_meta(MUST_STRIKE))):
+			return true
+	return false
 
 
 ## 이 예고는 바닥 영역을 그리지 않는다: '반드시 맞는' 마지막 칼 (판정은 그대로 반드시 맞음, 겉모습만). EnemyArt.telegraph_part가 본다.
