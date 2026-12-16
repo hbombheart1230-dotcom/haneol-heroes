@@ -1,0 +1,86 @@
+class_name BossPilsalSky
+extends Node2D
+## 대장 필살 동안 어두워지는 하늘 (BossPilsalLookData, 12-16). 우두머리마다 하나 (우두머리 메타), 바닥 바로 위 층.
+## rise: 외침(BigBeatCueView)·필살 예고(EnemyAttackFx.windup)가 부른다 — 처음 부를 때 큰 북 한 겹.
+## 큰 박자가 RUN인 동안 차오르고, 아니면(사슬 끝·접힘·죽음) 옅어져 사라진다. 시간은 실제 초. 시뮬에서는 만들지 않는다.
+
+const META := &"boss_pilsal_sky"
+
+var boss: Enemy
+var data: BossPilsalLookData
+var sky_a := 0.0
+var _hold := 0.0
+
+
+static func of(e: Enemy) -> BossPilsalSky:
+	if e == null or not is_instance_valid(e) or not e.has_meta(META):
+		return null
+	var v: Variant = e.get_meta(META)
+	return v as BossPilsalSky if is_instance_valid(v) else null
+
+
+## 필살 시작 (외침·예고). 이미 있으면 붙잡는 시간만 늘린다.
+static func rise(e: Enemy) -> void:
+	var d := BossPilsalLookData.data()
+	if not d.enabled or d.sky_art == null or GameTime.clock.is_valid() or e == null or not e.is_inside_tree():
+		return
+	var s := of(e)
+	if s == null:
+		s = _make(e, d)
+		if s == null:
+			return
+		var fb := Feedback.instance
+		if fb and d.drum != &"":
+			fb.play(d.drum, 0.0)
+	s._hold = maxf(s._hold, d.hold_without_beat)
+
+
+static func _make(e: Enemy, d: BossPilsalLookData) -> BossPilsalSky:
+	var parent := e.get_parent()
+	var arena := parent.get_node_or_null("Arena") if parent else null
+	if parent == null:
+		return null
+	var s := BossPilsalSky.new()
+	s.boss = e
+	s.data = d
+	s.process_mode = Node.PROCESS_MODE_ALWAYS
+	(arena if arena else parent).add_child(s)
+	var low := arena.get_node_or_null("LowHpVignette") if arena else null
+	if low:  # 낮은 체력 먹빛 바로 뒤 = 무대 위험 예고보다 아래 (광개토 하늘과 같은 자리)
+		arena.move_child(s, low.get_index() + 1)
+	e.set_meta(META, s)
+	return s
+
+
+## 지금 차오를 때인가 (순수 판단, 시험용): 큰 박자가 RUN이거나 붙잡는 시간이 남음.
+static func wants(running: bool, hold_left: float) -> bool:
+	return running or hold_left > 0.0
+
+
+func _process(delta: float) -> void:
+	var dt := delta / maxf(Engine.time_scale, 0.001)
+	var alive := is_instance_valid(boss) and boss.health != null and not boss.health.is_dead()
+	var b := BossBigBeat.of(boss) if alive else null
+	_hold = maxf(_hold - dt, 0.0)
+	var up := alive and not get_tree().paused and wants(b != null and b.state == BossBigBeat.State.RUN, _hold if b == null else 0.0)
+	if up:
+		sky_a = minf(sky_a + data.sky_max * dt / maxf(data.rise_time, 0.001), data.sky_max)
+	else:
+		sky_a = maxf(sky_a - data.sky_max * dt / maxf(data.fade_time, 0.001), 0.0)
+		if sky_a <= 0.0:
+			queue_free()
+			return
+	queue_redraw()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(boss) and boss.has_meta(META) and boss.get_meta(META) == self:
+		boss.remove_meta(META)
+
+
+func _draw() -> void:
+	if sky_a <= 0.0:
+		return
+	draw_set_transform_matrix(global_transform.affine_inverse() * get_viewport().get_canvas_transform().affine_inverse())
+	var vp := get_viewport_rect().size
+	draw_texture_rect(data.sky_art, Rect2(-vp * 0.15, vp * 1.3), false, Color(data.sky_color, sky_a))

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="VfxRamp" format=3]
+
+; 북방 대장 영웅급 그림 색 (12-16 대장 틀, 와키 waki_deep와 같은 방법): 북방 칸(7)의 짙은 줄 — army_north.tres deep (먹 → 먹청록, 흰 없음). 갈로한·갈다합·모용희·이만주.
+
+[ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
+
+[resource]
+script = ExtResource("1_ramp")
+slot = 7
+army_deep = true

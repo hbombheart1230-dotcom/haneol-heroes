@@ -1,6 +1,9 @@
 [gd_resource type="Resource" script_class="PilsalCamData" format=3]
 
+; 12-16 필살 한 단계 위: 마지막 칼 흔들림 0.25 → 0.35 (영웅 4번 마지막 흔들림 광개토 last_shake·사임당 final_shake 0.35와 같은 add_trauma 단위).
+
 [ext_resource type="Script" path="res://scripts/data/pilsal_cam_data.gd" id="1_cam"]
 
 [resource]
 script = ExtResource("1_cam")
+boss_trauma = 0.35
