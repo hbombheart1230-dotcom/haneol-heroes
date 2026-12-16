@@ -55,6 +55,7 @@ static func strike_all(ctx: SkillContext, damage: int, flash_tex: Texture2D) -> 
 func _ready() -> void:
 	add_to_group(GROUP)
 	z_as_relative = false
+	StrokeReveal.attach(self)  # 붓 획 그어짐 (12-16 '가'): 물길이 그어지고 끝에 말라 갉아진다
 
 
 func _physics_process(delta: float) -> void:
@@ -62,6 +63,7 @@ func _physics_process(delta: float) -> void:
 	if _age >= life:
 		queue_free()
 		return
+	StrokeReveal.update(self, _age, life)
 	queue_redraw()
 
 

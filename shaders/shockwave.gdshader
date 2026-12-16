@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// 맞는 순간 화면 일렁임 (시험 12-16 안 라, ShockwaveFx): 사각 가운데에서 퍼지는 고리 자리의 화면 그림을 바깥으로 살짝 민다.
+// 맞는 순간 화면 일렁임 (12-16 사용자 고름 '라', ShockwaveFx): 사각 가운데에서 퍼지는 고리 자리의 화면 그림을 바깥으로 살짝 민다.
 // 색은 더하지 않는다 (덮지 않고 비틀기만). progress 0→1, 고리가 퍼지며 약해진다.
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;

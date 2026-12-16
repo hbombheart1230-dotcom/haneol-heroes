@@ -1,13 +1,13 @@
 extends SceneTree
-## 안 가(붓 획 그어짐, A)·나(칼끝 먹 띠, B)·다(넘김 그림, C)·라(입자·일렁임, D) 비교 (시험 12-16): 한산, 순신 둘레 적(멈춤), 기술 하나를 쓰고
-## 쓴 순간부터 STEP 프레임마다 영웅 둘레를 잘라 찍는다 (움짤용). 안마다 따로 실행 (나는 판 시작에 붙으므로).
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/stroke_blade_board.gd -- <out> <haeryong|kalbaram> <now|A|B|C|D|ABCD…(글자 조합)> [vfx_level=6] [적 수=4, 앞 부채] [거리=200]
-## 결과: <out>/<기술>_<안>_<nnn>.png, 줄: SBDRAW <기술> <안> draws_avg <n> draws_max <n> frames <n> trail_pts_max <n>
+## 붓 획 그어짐(가)·칼끝 먹 띠(나)·먹 튀김+일렁임(라) 전/후 비교 (12-16): 영웅 둘레 앞쪽에 멈춘 적, 기술 하나를 쓰고
+## 쓴 순간부터 STEP 프레임마다 영웅 둘레를 잘라 찍는다 (움짤용). 전/후는 따로 실행 (나는 판 시작에 붙으므로).
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/stroke_blade_board.gd -- <out> <hero> <TAP|DASH|CHARGE|COUNTER> <now|after|A|B|D 조합> [vfx_level=6] [적 수=4] [거리=200]
+## 결과: <out>/<hero>_<slot>_<안>_<nnn>.png, 줄: SBDRAW <hero> <slot> <안> draws_avg <n> draws_max <n> frames <n> trail_pts_max <n>
 
-const SKILLS := {
-	"haeryong": {"slot": SkillCaster.Slot.TAP, "ahead": 120.0, "secs": 0.9},
-	"kalbaram": {"slot": SkillCaster.Slot.CHARGE, "ahead": 60.0, "secs": 1.6},
-}
+## 영웅마다 무대, 기술마다 잘라 볼 앞쪽 거리·찍는 초.
+const STAGES := {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395"}
+const SKILLS := {"TAP": {"ahead": 120.0, "secs": 0.9}, "DASH": {"ahead": 120.0, "secs": 0.9},
+	"CHARGE": {"ahead": 60.0, "secs": 1.6}, "COUNTER": {"ahead": 100.0, "secs": 1.2}}
 const STEP := 2
 const CROP := 760
 
@@ -23,22 +23,20 @@ func _initialize() -> void:
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
-	var skill: String = a[1]
-	var tag: String = a[2]
-	var level := int(a[3]) if a.size() > 3 else 6
-	var n := int(a[4]) if a.size() > 4 else 4
-	var dist := float(a[5]) if a.size() > 5 else 200.0
-	StrokeReveal.data().on = tag.contains("A")
-	var bt := BladeTrailFx.load_data()
-	bt.on = tag.contains("B")
-	var ie := ImpactExtras.data()
-	ie.flip_on = tag.contains("C")
-	ie.part_on = tag.contains("D")
-	ie.shock_on = tag.contains("D")
+	var hero := StringName(a[1])
+	var skill: String = a[2]
+	var tag: String = a[3]
+	var level := int(a[4]) if a.size() > 4 else 6
+	var n := int(a[5]) if a.size() > 5 else 4
+	var dist := float(a[6]) if a.size() > 6 else 200.0
+	var all := tag == "after"
+	StrokeReveal.enabled = all or tag.contains("A")
+	BladeTrailFx.enabled = all or tag.contains("B")
+	ImpactExtras.enabled = all or tag.contains("D")
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	SkillGrowthData.top_open = true
-	main = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
+	main = await ShotStage.open(self, STAGES.get(String(hero), &"hansan_1592"), hero)
 	for i in 200:
 		await process_frame
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
@@ -51,7 +49,7 @@ func _run() -> void:
 	var aa := player.get_node_or_null("AutoAttack")
 	if aa:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
-	var st: StageTheme = load("res://data/stages/hansan_1592.tres")
+	var st: StageTheme = load("res://data/stages/%s.tres" % STAGES.get(String(hero), &"hansan_1592"))
 	var ed: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
 	seed(7)
 	VfxRng.seed_for_test(7)
@@ -65,7 +63,7 @@ func _run() -> void:
 	for i in 60:
 		await process_frame
 	var cfg: Dictionary = SKILLS[skill]
-	var slot: SkillCaster.Slot = cfg["slot"]
+	var slot: SkillCaster.Slot = SkillCaster.Slot[skill]
 	var def := caster.def_of(slot)
 	def.vfx_level = level
 	player.facing = Vector2.UP
@@ -92,6 +90,6 @@ func _run() -> void:
 			var at := root.get_canvas_transform() * world_at
 			var r := Rect2i(Vector2i((at - Vector2.ONE * CROP * 0.5) * k), Vector2i.ONE * int(CROP * k))
 			r = r.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
-			img.get_region(r).save_png("%s/%s_%s_%03d.png" % [out, skill, tag, f])
-	print("SBDRAW %s %s draws_avg %.1f draws_max %d frames %d trail_pts_max %d" % [skill, tag, draws / frames, mx, frames, pts])
+			img.get_region(r).save_png("%s/%s_%s_%s_%03d.png" % [out, hero, skill, tag, f])
+	print("SBDRAW %s %s %s draws_avg %.1f draws_max %d frames %d trail_pts_max %d" % [hero, skill, tag, draws / frames, mx, frames, pts])
 	quit()

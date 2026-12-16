@@ -8,6 +8,8 @@ const INK_DECAL := preload("res://shaders/ink_decal.gdshader")
 const INK_VFX := preload("res://shaders/ink_vfx.gdshader")
 const ENEMY_RIM := preload("res://shaders/enemy_rim.gdshader")
 const ENEMY_LIVE := preload("res://shaders/enemy_live.gdshader")  # 3D 우두머리 (등장 순간 첫 컴파일 방지)
+const INK_STROKE := preload("res://shaders/ink_stroke.gdshader")  # 붓 획 그어짐 (StrokeReveal, 12-16)
+const SHOCKWAVE := preload("res://shaders/shockwave.gdshader")  # 맞는 순간 일렁임 (화면 읽기, 12-16)
 ## 거의 안 보이는 불투명도 (0이면 그리기에서 빠질 수 있다).
 const ALPHA := 0.012
 
@@ -38,6 +40,12 @@ func _ready() -> void:
 	_full = frames
 	frames = maxi(frames, _chunks.size() + 1)
 	_left = frames
+	var ie := ImpactExtras.data()  # 먹 튀김 입자: 입자 처리 셰이더 컴파일·첫 내뿜기 (12-16 '라')
+	if ie.part_tex:
+		for swing in [false, true]:
+			var burst := InkBurstParticles.make(ie, swing, Vector2.RIGHT, Color(1, 1, 1, 1))
+			burst.amount = 1
+			add_child(burst)
 	for mat in materials():
 		var n := Node2D.new()
 		n.material = mat
@@ -50,10 +58,14 @@ static func materials() -> Array:
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	var out: Array = [null, add]
-	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE]:
+	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, INK_STROKE, SHOCKWAVE]:
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		out.append(m)
+	var reveal := ShaderMaterial.new()  # 그림 조각 칠함 층 (reveal_mode 갈래)
+	reveal.shader = INK_DECAL
+	reveal.set_shader_parameter("reveal_mode", true)
+	out.append(reveal)
 	return out
 
 

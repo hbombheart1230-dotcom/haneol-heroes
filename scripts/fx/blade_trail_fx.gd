@@ -1,13 +1,16 @@
 class_name BladeTrailFx
 extends Node2D
-## 칼끝 먹 띠 (시험 12-16 안 나, data/vfx/blade_trail.tres): 실시간 3D 영웅의 손뼈 + 칼끝 몫을 매 프레임
+## 칼끝 먹 띠 (12-16 사용자 고름 '나', data/vfx/blade_trail.tres): 실시간 3D 영웅의 손뼈 + 칼끝 몫을 매 프레임
 ## 3D 화면(SubViewport) → 몸 그림(AnimatedSprite2D) → 세계 자리로 옮겨, 실제 휘두른 호를 따라 가늘어지는 붓 띠를 그린다.
 ## 칼날 쪽(칼끝 ~ 칼 길이 blade_share 안쪽)을 띠로 쓸어 칼이 지나간 면이 보인다. 그리기 호출 1 (삼각형 띠 한 장).
 ## 영웅 그림 바로 뒤에 그리는 자식 (같은 y 정렬): 영웅 앞(아래쪽)에 선 적은 띠를 덮고, 뒤의 적 위로는 칼 반경 안만 — 적을 덮지 않는다.
-## 점은 세계 자리로 모으고 그릴 때 이 노드 자리로 옮긴다. 끄면(on = false) 붙지 않는다.
+## 점은 세계 자리로 모으고 그릴 때 이 노드 자리로 옮긴다. heroes에 없는 영웅에는 붙지 않는다 (영웅이 늘면 칼끝만 적는다).
 
 const PATH := "res://data/vfx/blade_trail.tres"
 const INK_SHADER := preload("res://shaders/ink_vfx.gdshader")
+
+## 측정 도구가 끌 수 있다 (전/후 비교).
+static var enabled: bool = true
 
 var data: BladeTrailData
 var rig: Node
@@ -21,6 +24,8 @@ var _left: float = 0.0
 ## {tip: Vector2, base: Vector2, t: float}
 var _pts: Array[Dictionary] = []
 var _clock: float = 0.0
+## 띠 색 (영웅마다 heroes[id].color, 없으면 data.color).
+var color := Color.WHITE
 
 
 static func load_data() -> BladeTrailData:
@@ -30,7 +35,7 @@ static func load_data() -> BladeTrailData:
 ## 켜져 있고 이 영웅 칼끝이 적혀 있으면 view 밑에 붙인다.
 static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id: StringName) -> BladeTrailFx:
 	var d := load_data()
-	if d == null or not d.on or p_rig == null or not d.heroes.has(String(hero_id)):
+	if not enabled or d == null or p_rig == null or not d.heroes.has(String(hero_id)):
 		return null
 	var fx := BladeTrailFx.new()
 	fx.data = d
@@ -39,6 +44,7 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	var h: Dictionary = d.heroes[String(hero_id)]
 	fx._tip = h.get("tip", Vector3.ZERO)
 	fx._slots = h.get("slots", {})
+	fx.color = h.get("color", d.color)
 	fx.set_meta(&"bone_name", String(h.get("bone", "RightHand")))
 	fx.name = "BladeTrailFx"
 	view.add_child(fx)
@@ -119,7 +125,7 @@ func _draw() -> void:
 		var u := float(i) / float(n - 1)
 		uvs.append(Vector2(u, 0.0))
 		uvs.append(Vector2(u, 1.0))
-		var c := Color(data.color, data.color.a * (1.0 - age * age))
+		var c := Color(color, color.a * (1.0 - age * age))
 		cols.append(c)
 		cols.append(c)
 		if i > 0:

@@ -1,12 +1,12 @@
 class_name InkBurstParticles
 extends GPUParticles2D
-## 먹 부스러기·물보라 (시험 12-16 안 라): 한 번 터지고 사라지는 GPUParticles2D. 붓 튀김 그림, 순신 쪽빛 먹, 위에서 본 바닥이라 중력 없이 감속.
+## 먹 부스러기·물보라 (12-16 사용자 고름 '라'): 한 번 터지고 사라지는 GPUParticles2D. 붓 튀김 그림, 순신 쪽빛 먹, 위에서 본 바닥이라 중력 없이 감속.
 ## 층은 ImpactExtras가 정한다 (적 아래). 공정 재질은 종류마다 하나만 만들어 나눠 쓴다 (셰이더 한 번만).
 
 static var _mats := {}
 
 
-static func make(d: ImpactExtrasData, swing: bool, dir: Vector2) -> InkBurstParticles:
+static func make(d: ImpactExtrasData, swing: bool, dir: Vector2, color: Color) -> InkBurstParticles:
 	var p := InkBurstParticles.new()
 	p.one_shot = true
 	p.explosiveness = 0.9 if not swing else 0.6
@@ -15,6 +15,7 @@ static func make(d: ImpactExtrasData, swing: bool, dir: Vector2) -> InkBurstPart
 	p.texture = d.part_tex
 	p.process_material = _mat(d, swing)
 	p.rotation = dir.angle()
+	p.modulate = color  # 영웅마다 먹 색 (재질은 흰색 그대로 나눠 쓴다)
 	p.local_coords = false
 	p.emitting = true
 	p.finished.connect(p.queue_free)
@@ -39,7 +40,6 @@ static func _mat(d: ImpactExtrasData, swing: bool) -> ParticleProcessMaterial:
 	m.scale_max = d.hit_size.y
 	m.angle_min = -180.0
 	m.angle_max = 180.0
-	m.color = d.part_color
 	var fade := Gradient.new()  # 먹 방울이 마르며 옅어진다
 	fade.set_color(0, Color(1, 1, 1, 1))
 	fade.set_color(1, Color(1, 1, 1, 0))

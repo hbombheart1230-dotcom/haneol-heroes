@@ -1,8 +1,10 @@
 class_name StrokeRevealData
 extends Resource
-## 붓 획 그어짐 수치 (StrokeReveal, 시험 12-16 안 가). on은 시험 스위치 (data/feel/test_toggles.tres) — 기본 끔.
+## 붓 획 그어짐 수치 (StrokeReveal, 12-16 사용자 고름 '가'): 기술 그림이 한 번에 커지며 나타나는 대신 붓으로 그어지고, 끝에 마르며 갉아진다.
+## heroes에 든 영웅의 기술 그림만 (영웅이 늘면 이름만 더한다).
 
-@export var on: bool = false
+## 그어짐을 쓰는 영웅 id.
+@export var heroes: PackedStringArray = PackedStringArray(["yi_sun_sin", "gwanggaeto"])
 ## 획이 끝까지 칠해지는 시간(초).
 @export var draw_on: float = 0.08
 ## 수명 끝 몇 몫 동안 마르며 갉아지는지 (그 전은 그대로 머묾).
@@ -13,8 +15,13 @@ extends Resource
 @export var soft: float = 0.12
 @export var jitter: float = 0.18
 @export var front_ink: float = 0.45
-## 젖은 앞머리·마른 가장자리 먹빛 (순신 쪽빛 '나'에 맞춘 짙은 먹).
+## 젖은 앞머리·마른 가장자리 먹빛 (짙은 먹, 빨강·금빛 없음).
 @export var ink: Color = Color(0.06, 0.08, 0.11, 1.0)
 @export var noise_uv: float = 2.3
 ## 용 몸 띠: 꼬리가 먼저 마르는 몫.
 @export var dragon_tail_dry: float = 0.5
+@export_group("그림 조각 (VfxDecals)")
+## 둥근 그림 조각: 가운데에서 바깥으로 그어지는 앞머리 부드러움·흔들림 (그림 반지름 몫), 젖은 앞머리 먹 몫.
+@export var decal_soft: float = 0.22
+@export var decal_jitter: float = 0.35
+@export var decal_front_ink: float = 0.35

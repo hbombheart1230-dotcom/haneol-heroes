@@ -1,6 +1,6 @@
 class_name ShockwaveFx
 extends Node2D
-## 맞는 순간 화면 일렁임 (시험 12-16 안 라): 적 자리 둘레 사각 하나에서 화면 그림을 고리 모양으로 살짝 밀어낸다 (shock_time ≤ 0.15초).
+## 맞는 순간 화면 일렁임 (12-16 사용자 고름 '라'): 적 자리 둘레 사각 하나에서 화면 그림을 고리 모양으로 살짝 밀어낸다 (shock_time ≤ 0.15초).
 ## 덮지 않고 비튼다 (색을 더하지 않음). 화면 그림 읽기라 이 사각에 그리기 1 + 화면 복사 1.
 
 const SHADER := preload("res://shaders/shockwave.gdshader")

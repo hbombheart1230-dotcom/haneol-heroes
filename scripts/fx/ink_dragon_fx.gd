@@ -29,7 +29,7 @@ static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: V
 	fx.side = sweep_side(fx.dir, fx.half)
 	fx.z_index = 5  # 기술 그림 층 (FanWaveFx와 같음)
 	ctx.add_to_world(fx, center)
-	StrokeReveal.attach(fx, Vector2.RIGHT, StrokeReveal.data().dragon_tail_dry)  # 시험 안 가: 몸 띠 꼬리부터 마름
+	StrokeReveal.attach(fx, Vector2.RIGHT, StrokeReveal.data().dragon_tail_dry)  # 붓 획 그어짐 (12-16 '가'): 몸 띠 꼬리부터 마름
 	return fx
 
 
