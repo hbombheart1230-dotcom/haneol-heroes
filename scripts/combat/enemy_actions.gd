@@ -127,17 +127,24 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 		if c is Enemy and (c as Enemy).data == d.spawn_on_strike and not (c as Enemy).health.is_dead():
 			n += 1
 	var side := e.attack.aim_dir.orthogonal()
-	var count := maxi(d.spawn_count, 1)
+	var far := BossFlagFar.frame_for(e, d)  # 군기 멀리 여럿 (12-17 시험): 영웅 발밑 대신 전장 둘레
+	var count := maxi(far.flag_count if far else d.spawn_count, 1)
+	var cap := count if far else d.spawn_cap
+	var far_at := BossFlagFar.points(BossFlagFar.center_of(sp, e), e.global_position, far.flag_far_px, count) if far else PackedVector2Array()
 	var room := maxf(e.attack.target_point.distance_to(e.global_position) - (e.data.body_radius if e.data else 0.0) * 2.0, 0.0)  # 우두머리 발밑까지는 안 감 (독립 검토)
 	var base := e.attack.target_point.move_toward(e.global_position, minf(d.spawn_toward_px, room))  # 영웅 발밑에서 세우는 쪽으로 (spawn_toward_px)
 	for i in count:  # 여럿이면 예고 자리에서 보스→영웅 방향에 가로로 나란히, 사이 빈틈 spawn_gap (방패벽)
-		if n >= d.spawn_cap:
+		if n >= cap:
 			break
 		var at := base + side * (float(i) - (count - 1) * 0.5) * d.spawn_gap
 		if d.spawn_arc > 0.0:  # 영웅 뒤를 감싸는 호 (보스 쪽은 빈틈)
 			var t := float(i) / maxi(count - 1, 1) - 0.5
 			at = base + Vector2.from_angle(e.attack.aim_dir.angle() + deg_to_rad(d.spawn_arc) * t) * d.spawn_gap
-		var w := sp.spawn_at(sp.band_scaler.call(d.spawn_on_strike, false) if sp.band_scaler.is_valid() else d.spawn_on_strike,sp.safe_point(at, e.global_position, 60.0, 200.0) if count == 1 else at)
+		if far:
+			at = sp.safe_point(far_at[i], far_at[i], 40.0, 160.0)
+		var w := sp.spawn_at(sp.band_scaler.call(d.spawn_on_strike, false) if sp.band_scaler.is_valid() else d.spawn_on_strike,sp.safe_point(at, e.global_position, 60.0, 200.0) if count == 1 and not far else at)
+		if w and far:
+			BossFlagFar.sturdy(w, far.flag_hp_mult)
 		if w:
 			ShieldBlock.planted(w, e, e.attack.aim_dir)  # 세운 방패: 앞면을 영웅 쪽으로 고정 (hold_facing만)
 			BossFrame.note_plant(e, w)  # 보스 틀: 세운 것이 살아 있는 동안 막는 상태

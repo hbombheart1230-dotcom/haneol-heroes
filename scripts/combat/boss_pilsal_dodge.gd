@@ -21,6 +21,14 @@ const OKS := &"pilsal_dodge_ok"
 const FAILS := &"pilsal_dodge_fail"
 const LAST_OK := &"pilsal_last_ok"
 const GRABS := &"pilsal_grabs"
+## 그로기 조건 (BossFrameData.pilsal_groggy_need, 12-17 시험): 마지막 칼 예고 중 영웅이 내닫기를 시작한 때 (now_sec) · 직전 틱 내닫는 중이었나.
+const DASH_AT := &"pilsal_dash_at"
+const WAS_DASH := &"pilsal_was_dash"
+## 가: 피한 뒤 이 때(now_sec)까지 우두머리를 치면 그로기. 기록: 받아침 수·딱 맞춤 수·살기만 수.
+const ANSWER_BY := &"pilsal_answer_by"
+const ANSWERS := &"pilsal_answers"
+const JUSTS := &"pilsal_justs"
+const SURVIVES := &"pilsal_survives"
 
 
 static func frame(e: Enemy) -> BossFrameData:
@@ -60,6 +68,8 @@ static func on_windup(e: Enemy) -> void:
 		a._windup_total = f.pilsal_final_windup
 	e.remove_meta(SNAP)
 	e.remove_meta(REAIMED)
+	e.remove_meta(DASH_AT)
+	e.remove_meta(WAS_DASH)
 
 
 ## 매 물리 틱 (BossFrame.tick): 마지막 칼 예고 끝 무렵 늦은 다시 겨눔, 칠 때 − lookback초 영웅 자리 기록.
@@ -71,6 +81,10 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	if p == null or p.is_dead():
 		return
 	var left := a._timer
+	var dashing := p.is_dashing()
+	if dashing and not bool(e.get_meta(WAS_DASH, false)):
+		e.set_meta(DASH_AT, EnemyAttack.now_sec())  # 내닫기 시작 (딱 맞춰 피하기 '나')
+	e.set_meta(WAS_DASH, dashing)
 	if f.pilsal_reaim_at > 0.0 and left <= f.pilsal_reaim_at and int(e.get_meta(REAIMED, -1)) != a.windup_serial:
 		e.set_meta(REAIMED, a.windup_serial)
 		BossFrameRead.reaim(e, p)
@@ -170,10 +184,50 @@ static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) ->
 		print("[vs-dodge] %s %s %s in %s" % ["ok" if ok else "fail", String(p.hero.id) if p and p.hero else "?", EnemyAttack.Result.keys()[r], snap != null and a.contains(snap as Vector2)])
 	if not ok:
 		return
+	var f := frame(e)
+	var dash_age := EnemyAttack.now_sec() - float(e.get_meta(DASH_AT, -INF))
+	match groggy_after_dodge(f.pilsal_groggy_need if f else 0, dash_age, f.pilsal_just_time if f else 0.0):
+		1:  # 가: 받아치기 창
+			e.set_meta(ANSWER_BY, EnemyAttack.now_sec() + f.pilsal_answer_time)
+			BigBeatCueView.stagger(e, "지금 쳐라", f.pilsal_answer_time, 34)
+			return
+		-1:  # 나: 일찍 피함 — 살기만
+			e.set_meta(SURVIVES, int(e.get_meta(SURVIVES, 0)) + 1)
+			BigBeatCueView.stagger(e, "일렀다", 0.6, 28)
+			return
+	if f and f.pilsal_groggy_need == 2:
+		e.set_meta(JUSTS, int(e.get_meta(JUSTS, 0)) + 1)
+	open_groggy(e)
+
+
+## 그로기를 연다 (금빛 '기세를 꺾었다').
+static func open_groggy(e: Enemy) -> void:
 	e.set_meta(OPEN, true)
 	BossBreak.open(e)  # 그로기 (BossFrame.open_break가 OPEN을 본다)
 	e.remove_meta(OPEN)
 	BigBeatCueView.dodge_success(e)
+
+
+## 순수: 피한 뒤 무엇을 하나 — 0 곧장 그로기, 1 받아치기 창 열기 (가), -1 살기만 (나: 칠 때 just초보다 일찍 내닫기 시작).
+static func groggy_after_dodge(need: int, dash_age: float, just: float) -> int:
+	if need == 1:
+		return 1
+	if need == 2 and dash_age > just:
+		return -1
+	return 0
+
+
+## 맞음 (BossFrame.on_hit): 가 — 받아치기 창 안에 우두머리를 쳤으면 그로기. 창이 지났으면 지운다.
+static func on_hit(e: Enemy) -> void:
+	if not e.has_meta(ANSWER_BY):
+		return
+	var by := float(e.get_meta(ANSWER_BY))
+	e.remove_meta(ANSWER_BY)
+	if EnemyAttack.now_sec() > by:
+		e.set_meta(SURVIVES, int(e.get_meta(SURVIVES, 0)) + 1)
+		return
+	e.set_meta(ANSWERS, int(e.get_meta(ANSWERS, 0)) + 1)
+	open_groggy(e)
 
 
 ## 방금 마지막 칼을 못 피했나 (판정이 없었으면 거짓). 한 번 읽으면 지운다.
