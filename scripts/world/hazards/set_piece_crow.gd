@@ -10,6 +10,8 @@ const GOLDEN := 2.39996
 const BURST := 0.45
 const BEAT := 0.35
 const SWOOP_SFX := &"evade"
+## 큰 타 뒤 솟아 떠나기 (시작 u, 걸리는 초): 영웅 위에 오래 머물지 않게.
+const LIFT := Vector2(0.15, 0.55)
 
 var show: Node2D
 var a: SetPieceActData
@@ -49,7 +51,7 @@ func begin() -> void:
 	var f0 := a.first_u
 	var f1 := a.first_u + a.first_time
 	_keys = [Vector2(_view.position.x - 320.0, top - 260.0), _c + Vector2(-210, 30), _c + Vector2(230, -20),
-		_c + Vector2(240, -320), Vector2(_c.x, maxf(_c.y - 90.0, top + _view.size.y * 0.26))]  # 큰 타 자리: 위 알림판에 가리지 않게
+		_c + Vector2(240, -320), Vector2(_c.x, maxf(_c.y - 130.0, top + _view.size.y * 0.24))]  # 큰 타 자리: 위 알림판에 가리지 않게
 	_key_u = PackedFloat32Array([f0, f0 + a.first_time * 0.5, f1, f1 + (0.0 - f1) * 0.55, 0.0])
 	_alt = PackedFloat32Array([1.0, 0.12, 0.15, 0.7, 0.4])
 	_feathers.clear()
@@ -86,14 +88,14 @@ func tick(_delta: float) -> void:
 	if u >= 0.0 and u <= a.gust_time:  # 큰 타: 돌풍 고리 앞이 지나간 적을 밖으로
 		var r := a.gust_reach * (1.0 - pow(1.0 - u / a.gust_time, 2.0))
 		SetPieceReact.ring_pass(_list, _hit_gust, _c, r,
-			func(en: Enemy, k: float) -> void: SetPieceReact.knock(en, k, _c, a.gust_push, false))
+			func(en: Enemy, k: float) -> void: SetPieceReact.knock(en, k, _c, a.gust_push, a.first_knock))
 	_ground.queue_redraw()
 
 
 ## 날아가는 자리 (Catmull-Rom, 열쇠 u 사이).
 func _pos(u: float) -> Vector2:
 	if u >= 0.0:  # 친 뒤: 제자리 날갯짓, 그다음 위로 솟아 사라진다
-		var t := clampf((u - 0.3) / 0.8, 0.0, 1.0)
+		var t := clampf((u - LIFT.x) / LIFT.y, 0.0, 1.0)
 		return _keys[4].lerp(Vector2(_keys[4].x + 60.0, _view.position.y - 420.0), t * t)
 	var i := 0
 	while i < _key_u.size() - 2 and u > _key_u[i + 1]:
@@ -107,7 +109,7 @@ func _pos(u: float) -> Vector2:
 
 func _alt_at(u: float) -> float:
 	if u >= 0.0:
-		return lerpf(_alt[4], 1.6, clampf((u - 0.3) / 0.8, 0.0, 1.0))
+		return lerpf(_alt[4], 1.6, clampf((u - LIFT.x) / LIFT.y, 0.0, 1.0))
 	var i := 0
 	while i < _key_u.size() - 2 and u > _key_u[i + 1]:
 		i += 1
@@ -135,9 +137,9 @@ func paint() -> void:
 		return
 	var view: Rect2 = show.ev.host.view_rect() if show.ev.host else _view
 	_paint_sun(u, view)
-	if u >= a.first_u and u <= 1.15:
+	if u >= a.first_u and u <= LIFT.x + LIFT.y:
 		var alt := _alt_at(u)
-		var fade := 1.0 - smoothstep(0.75, 1.15, u)
+		var fade := 1.0 - smoothstep(LIFT.x + LIFT.y * 0.5, LIFT.x + LIFT.y, u)
 		_tex(show, a.main_tex, _pos(u), _heading(u), a.main_size * _scale(alt) * Vector2(_flap(u), 1.0), Color(a.ink_color, a.ink_color.a * fade))
 	_paint_feathers(u, false)
 
@@ -178,7 +180,7 @@ func _paint_feathers(u: float, on_ground: bool) -> void:
 			if t < 1.0:
 				continue
 			var age := (t - 1.0) * float(f[2])
-			var fade := 1.0 - smoothstep(a.after_time * 0.5, a.after_time, u)
+			var fade := 1.0 - smoothstep(a.after_time * 0.7, a.after_time, u)
 			var grow := clampf(age / 0.15, 0.0, 1.0)
 			_tex(_ground, a.mark_tex, land, float(f[4]), a.mark_size * (0.6 + 0.4 * grow), Color(a.mark_color, a.mark_color.a * fade * grow))
 			continue
@@ -203,9 +205,9 @@ func _paint_ground() -> void:
 		var t := clampf(u / (a.gust_time * 1.4), 0.0, 1.0)
 		var r := a.gust_reach * (1.0 - pow(1.0 - t, 2.0))
 		_tex(_ground, a.ring_tex, _c, u * 2.0, Vector2.ONE * r * 2.0, Color(a.ink_color, 0.75 * (1.0 - t)))
-	if u >= a.first_u and u <= 1.15:
+	if u >= a.first_u and u <= LIFT.x + LIFT.y:
 		var alt := _alt_at(u)
-		var al := clampf(1.2 - alt, 0.2, 1.0) * (1.0 - smoothstep(0.6, 1.1, u))
+		var al := clampf(1.2 - alt, 0.2, 1.0) * (1.0 - smoothstep(LIFT.x, LIFT.x + LIFT.y, u))
 		_tex(_ground, a.main_tex, _shadow_at(_pos(u), alt), _heading(u), a.main_size * _scale(alt) * Vector2(_flap(u), 1.0) * 1.1,
 			Color(a.shadow_color, a.shadow_color.a * al))
 	_paint_feathers(u, true)

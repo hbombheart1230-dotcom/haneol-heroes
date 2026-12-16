@@ -29,13 +29,13 @@ after_time = 3.2
 omen_freeze = 1.1
 first_knock = true
 first_push = 170.0
-gust_push = 280.0
+gust_push = 340.0
 gust_reach = 560.0
 gust_time = 0.45
 piece_count = 22
 piece_size = Vector2(84, 58)
-mark_size = Vector2(80, 60)
-mark_color = Color(0.03, 0.03, 0.05, 0.6)
+mark_size = Vector2(140, 105)
+mark_color = Color(0.03, 0.03, 0.05, 0.72)
 
 [resource]
 script = ExtResource("1_s")
