@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
 [ext_resource type="Resource" path="res://data/vfx/ally/look/hansan.tres" id="3_look"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="9_moment"]
 
 [resource]
 script = ExtResource("1_s")
@@ -14,17 +15,17 @@ body_region = Rect2(0, 0, 512, 352)
 shot_region = Rect2(0, 352, 768, 192)
 puff_region = Rect2(768, 352, 256, 256)
 trail_region = Rect2(0, 544, 512, 64)
-body_width = 190.0
-body_count = 3
+body_width = 250.0
+body_count = 8
 body_inset = -60.0
 muzzle_offset = Vector2(0.24, -0.05)
 fade_in = 0.35
 fade_out = 0.7
 fly_time = 0.6
-shots_per_spot = 2
-shot_scatter = 0.45
+shots_per_spot = 4
+shot_scatter = 0.9
 shot_stagger = 0.2
-shot_size = Vector2(120, 30)
+shot_size = Vector2(150, 38)
 arc_height = 110.0
 trail_length = 0.0
 trail_width = 14.0
@@ -70,3 +71,6 @@ smoke_life = 0.35
 exit_tail = Vector2(1.3, 16)
 stuck_time = 0.8
 tip_lands = true
+extra_spots = 5
+extra_spread = Vector2(420, 380)
+moment = ExtResource("9_moment")
