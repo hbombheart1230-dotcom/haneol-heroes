@@ -1,7 +1,7 @@
 extends SceneTree
 ## 거인 셋 전후 gif 낱장 (12-16 '초대형' — 소다·모용희·오이당): 실제 전장·영웅으로 우두머리를 세우고, 영웅(무적)을 정한 자리에 둔 채
 ## 실제 시간 10장/초로 찍는다. 같은 도구를 전(test/20.10 + 이 도구) · 후 가지에서 돌려 나란히 본다.
-## godot --path . --resolution 720x1280 -s res://tools/shots/giant_gif.gd -- <출력 폴더> <우두머리 id> <전장> <영웅> [초=9] [거리=230] [frenzy]
+## godot --path . --resolution 720x1280 -s res://tools/shots/giant_gif.gd -- <출력 폴더> <우두머리 id> <전장> <영웅> [초=9] [거리=230] [frenzy|-] [카메라 더 올림=60]
 ## frenzy: 찍기 시작 때 체력을 광폭 문턱(보스 틀 frenzy_at) 바로 아래로 (모용희 변신). 영웅은 우두머리 아래 거리 px에 붙여 둔다
 ##   (가까우면 발 구르기·쓸기, 오이당은 거리를 두면 깡충 다가오며 물웅덩이).
 ## 결과: f_000.png… (360x640) + times.txt (ms) + states.txt (우두머리 공격 상태·이름) — frames_to_gif.py / capture.yml gif_dir.
@@ -51,7 +51,7 @@ func _run() -> void:
 	var spot := home + Vector2(0, gap)
 	var cam := player.get_node_or_null("Camera2D") as Camera2D
 	if cam:  # 영웅과 거인 사이를 화면 가운데로 (영웅을 따라가면 거인 머리가 위 체력띠 밑으로 잘림 — 찍기만)
-		cam.offset = Vector2(0, -gap * 0.5 - 60.0)
+		cam.offset = Vector2(0, -gap * 0.5 - (float(a[7]) if a.size() > 7 else 60.0))  # 8번째 인자 = 더 올림 px (변신해 커지는 거인)
 	if frenzy:
 		var f := BossFrame.of(e)
 		var at := f.frenzy_at if f else 0.5
