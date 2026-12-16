@@ -15,6 +15,8 @@ extends Resource
 @export var skills_at_target: bool = false
 ## 떨어지는 자리의 사거리 상한(px, 영웅에서): 더 먼 적은 이 거리에서 자른다.
 @export var target_range: float = 520.0
+## 기술 겨눔(SkillAim)·탭 마무리 거리도 화면 + 이 여백(px) 안 적만 (AimView). -1 = 끔 (세종 12-16).
+@export var target_on_screen_margin: float = -1.0
 ## 겨눌 적을 찾는 거리(px)와, 적이 없을 때 바라보는 방향으로 떨어지는 기본 거리(px).
 @export var target_search: float = 760.0
 @export var target_default: float = 240.0

@@ -24,13 +24,14 @@ static func target(ctx: SkillContext, prefer_attacker: bool = false) -> Enemy:
 	var best_d2 := search * search
 	var busy: Enemy = null
 	var busy_d2 := search * search
+	var view := AimView.rect(ctx.player, k.target_on_screen_margin if k else -1.0)  # 화면 안만 (세종 12-16)
 	for n in ctx.enemies():
 		var en := n as Enemy
 		if en == null or not is_instance_valid(en) or en.is_queued_for_deletion():
 			continue
 		if en.health and not en.health.is_alive():
 			continue
-		if AuraTricks.hides(en, from):  # 모래바람에 가린 먼 적 (대마도)
+		if AuraTricks.hides(en, from) or not AimView.allows(view, en.global_position):  # 모래바람에 가린 먼 적 (대마도)·화면 밖
 			continue
 		var d2 := from.distance_squared_to(en.global_position)
 		if d2 < best_d2:

@@ -27,6 +27,9 @@ enum Kind {
 	FEINT_LATE = 22,  ## 반 박자 늦춤 (우두머리, 지옥): feint_kinds 꼴 공격 feint_every번에 한 번, 고리가 다 찬 채 feint_hold초 머문다 (BossHell).
 	FEINT_TURN = 23,  ## 방향 틀기 (우두머리, 지옥): 줄 공격 예고가 turn_at만큼 찼을 때 영웅 쪽으로 한 번, 최대 turn_max_deg도 꺾는다 (BossHell).
 	ESCORT_PIN = 24,  ## 호위 합 (우두머리, 지옥): 부하가 영웅 뒤에서 퇴로를 막으면 쉬는 시간을 pin_wait초로 줄여 바로 친다 (BossHell).
+	FAR_RUSH = 26,  ## 먼 데서 맞으면 내닫기 (졸병, 세종 전장): 영웅이 far_px보다 멀 때 맞으면 answer_time초 곧장·빠르게 (FarAnswers).
+	FAR_SHIELD = 27,  ## 먼 데서 맞으면 방패 앞세우기 (방패·정예, 세종 전장): 곧장 다가오며 앞에서 오는 평타 글자를 막는다 (FarAnswers).
+	FAR_DUCK = 28,  ## 먼 데서 맞으면 몸 낮춰 흩어지기 (쏘는 졸병, 세종 전장): 곁의 같은 성질과 함께 옆으로 갈라진다 (FarAnswers).
 	LOW_HP_PRESS = 25,  ## 약점 노리기 (우두머리, 지옥): 영웅 체력이 low_hp_frac 아래면 쉬는 틈·버릇 읽기 쿨을 줄여 몰아붙인다 (BossHell).
 }
 
@@ -158,3 +161,20 @@ enum Kind {
 @export var low_hp_frac: float = 0.35
 @export var low_rest_mult: float = 0.8
 @export var low_read_mult: float = 0.5
+@export_group("먼 데서 맞음 (FarAnswers, 세종 전장)")
+## 영웅이 이 거리(px)보다 멀 때 맞으면 답한다 (세로 화면 반폭 330).
+@export var far_px: float = 380.0
+## 답하는 시간(초). 그동안 다시 맞아도 늘리지 않는다.
+@export var answer_time: float = 1.2
+## 내닫기: 빠르기 배율 (Enemy.boost).
+@export var rush_mult: float = 1.8
+## 방패: 다가오는 빠르기 배율 (1 = 걷던 대로).
+@export var shield_speed_mult: float = 1.0
+## 방패: 앞 막는 각 (도).
+@export var shield_front_deg: float = 120.0
+## 흩어짐: 옆걸음 빠르기 배율.
+@export var duck_mult: float = 1.3
+## 흩어짐: 옆걸음에 섞는 앞으로 (0 = 옆으로만, 음수 = 물러나며).
+@export var duck_forward: float = 0.2
+## 흩어짐: 이 거리(px) 안 같은 성질 적도 함께.
+@export var duck_radius: float = 220.0
