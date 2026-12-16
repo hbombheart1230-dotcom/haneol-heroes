@@ -17,7 +17,8 @@ var keep := {}
 
 func before_test() -> void:
 	rules = UpgradeFormsData.get_default()
-	keep = {"lock_on": rules.lock_on, "lock_at": rules.lock_at, "lock_shuts_cards": rules.lock_shuts_cards}
+	keep = {"lock_on": rules.lock_on, "lock_at": rules.lock_at, "lock_shuts_cards": rules.lock_shuts_cards,
+		"lock_extra_stacks": rules.lock_extra_stacks}
 	rules.lock_on = true
 
 
@@ -36,6 +37,11 @@ func _lock_stacks(pool: UpgradePool, br: BranchDef) -> Dictionary:
 		stacks[u.id] = int(stacks.get(u.id, 0)) + 1
 		i += 1
 	return stacks
+
+
+## 다 찬 단계: 갈래 일반 패는 잠기면 한 단계 더 (lock_extra_stacks, 12-16 '가')까지 채운다.
+func _full(u: UpgradeDef) -> int:
+	return u.max_stacks + (rules.lock_extra_stacks if u.branch != &"" and u.max_stacks > 1 else 0)
 
 
 ## 잠근 뒤 DRAWS번 뽑기: [반대 갈래 패 수, 반대 갈래 패가 낀 뽑기 수, 빈 뽑기 수, 메우기 뽑기 수].
@@ -118,7 +124,7 @@ func test_when_the_pool_runs_dry_filler_cards_fill_not_shut_cards() -> void:
 	var stacks := {}
 	for u in pool.upgrades:  # 물결·공용 패를 다 채움 — 칼 패만 남음 (닫힘)
 		if u.branch != &"blade":
-			stacks[u.id] = u.max_stacks
+			stacks[u.id] = _full(u)
 	stacks[wave.reward.id] = wave.reward.max_stacks  # 물결 간판도 이미 가짐 (upgrades 밖, BranchReward.inject가 넣는 패)
 	assert_str(String(BranchLock.locked(pool, stacks))).is_equal("wave")
 	var rng := RandomNumberGenerator.new()
@@ -143,7 +149,7 @@ func test_short_hand_stays_short_and_lays_out_without_gaps() -> void:
 			stacks[u.id] = u.max_stacks - 1
 			left += 1
 		else:
-			stacks[u.id] = u.max_stacks
+			stacks[u.id] = _full(u)
 	for br in pool.branches:
 		if br.id == &"wave":
 			stacks[br.reward.id] = br.reward.max_stacks  # 물결 간판도 이미 가짐 (안 그러면 inject가 한 자리 더함)

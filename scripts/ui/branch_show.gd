@@ -19,8 +19,8 @@ static func on() -> bool:
 static func edge(pool: UpgradePool, u: UpgradeDef, major: bool, tier_col: Color) -> Color:
 	if not on() or u == null:
 		return tier_col
-	if major and u.form_of != &"":
-		return BranchShowData.get_default().form_frame
+	if major:  # 큰 변형도 갈래를 갖지만 (잠금용, 12-16) 테두리는 예전대로 형 색·등급 색
+		return BranchShowData.get_default().form_frame if u.form_of != &"" else tier_col
 	var br := pool.branch_of(u) if pool else null
 	if br == null:
 		return tier_col

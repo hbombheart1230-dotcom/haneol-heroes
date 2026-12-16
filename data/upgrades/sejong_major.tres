@@ -26,6 +26,7 @@ color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_double_0")])
+branch = &"letter"
 
 [sub_resource type="Resource" id="Mod_major_shower_0"]
 script = ExtResource("3_mod")
@@ -45,6 +46,7 @@ color = Color(0.3, 0.45, 0.8, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_shower_0")])
+branch = &"star"
 
 [sub_resource type="Resource" id="Mod_major_big_dipper_0"]
 script = ExtResource("3_mod")
@@ -64,6 +66,7 @@ color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_big_dipper_0")])
+branch = &"star"
 
 [sub_resource type="Resource" id="Mod_major_stopped_0"]
 script = ExtResource("3_mod")
@@ -83,6 +86,7 @@ color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_stopped_0")])
+branch = &"letter"
 
 [resource]
 script = ExtResource("1_pool")
