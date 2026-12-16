@@ -2,7 +2,7 @@ class_name BossPilsalSky
 extends Node2D
 ## 대장 필살 동안 어두워지는 하늘 (BossPilsalLookData, 12-16). 우두머리마다 하나 (우두머리 메타), 바닥 바로 위 층.
 ## rise: 외침(BigBeatCueView)·필살 예고(EnemyAttackFx.windup)가 부른다 — 처음 부를 때 큰 북 한 겹.
-## 큰 박자가 RUN인 동안 차오르고, 아니면(사슬 끝·접힘·죽음) 옅어져 사라진다. 시간은 실제 초. 시뮬에서는 만들지 않는다.
+## 큰 박자가 RUN인 동안과 마지막 필살 예고 뒤 hold초 동안 차오르고 (마지막 칼까지 어둡게), 아니면(사슬 끝·접힘·죽음) 옅어져 사라진다. 시간은 실제 초. 시뮬에서는 만들지 않는다.
 
 const META := &"boss_pilsal_sky"
 
@@ -32,7 +32,7 @@ static func rise(e: Enemy) -> void:
 		var fb := Feedback.instance
 		if fb and d.drum != &"":
 			fb.play(d.drum, 0.0)
-	s._hold = maxf(s._hold, d.hold_without_beat)
+	s._hold = maxf(s._hold, d.hold)
 
 
 static func _make(e: Enemy, d: BossPilsalLookData) -> BossPilsalSky:
@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 	var alive := is_instance_valid(boss) and boss.health != null and not boss.health.is_dead()
 	var b := BossBigBeat.of(boss) if alive else null
 	_hold = maxf(_hold - dt, 0.0)
-	var up := alive and not get_tree().paused and wants(b != null and b.state == BossBigBeat.State.RUN, _hold if b == null else 0.0)
+	var up := alive and not get_tree().paused and wants(b != null and b.state == BossBigBeat.State.RUN, _hold)
 	if up:
 		sky_a = minf(sky_a + data.sky_max * dt / maxf(data.rise_time, 0.001), data.sky_max)
 	else:

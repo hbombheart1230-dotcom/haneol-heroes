@@ -17,8 +17,8 @@ const PATH := "res://data/feel/boss_pilsal_look.tres"
 @export var rise_time: float = 0.8
 ## 옅어지는 실제 초.
 @export var fade_time: float = 0.7
-## 큰 박자 없이 필살 칸만 있는 공격(move_rank PILSAL)이 예고를 시작했을 때 붙잡는 초.
-@export var hold_without_beat: float = 1.6
+## 필살 예고(외침·예고 시작)마다 붙잡는 초: 큰 박자가 RUN이 아니어도(필살 칸만 있는 공격) 마지막 칼까지 어둡게.
+@export var hold: float = 1.6
 ## 외침에 얹는 큰 북 (Feedback 소리 이름, 기존 북·징 위에 한 겹).
 @export var drum: StringName = &"gugak_big"
 

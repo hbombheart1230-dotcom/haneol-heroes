@@ -12,5 +12,5 @@ sky_color = Color(0.03, 0.03, 0.04, 1)
 sky_max = 0.38
 rise_time = 0.8
 fade_time = 0.7
-hold_without_beat = 1.6
+hold = 1.6
 drum = &"gugak_big"
