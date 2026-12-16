@@ -179,6 +179,16 @@ func test_live3d_heroes_freeze_their_sheets() -> void:
 	assert_bool(Live3DHeroData.new().sheets_frozen).is_false()  # 기본은 굽기와 같게 (적·새 영웅)
 
 
+## 얼린 영웅의 3D만 바꾼 동작을 pack_model --stage=sync(·stage 2)가 굽기 작업 값으로 몰래 되돌리지 않는다.
+func test_pack_model_refuses_frozen_heroes() -> void:
+	var pack: GDScript = load("res://tools/live3d/pack_model.gd")
+	for id in [&"yi_sun_sin", &"gwanggaeto", &"shin_saimdang", &"sejong"]:
+		var why: String = pack.frozen_refusal(View3D.data_path(id))
+		assert_str(why).override_failure_message(id).contains("sheets_frozen")
+	assert_str(pack.frozen_refusal("res://data/live3d/waegun_elite.tres")).is_empty()  # 적은 굽기와 같게 맞춘다
+	assert_str(pack.frozen_refusal("res://data/live3d/no_such_hero.tres")).is_empty()  # 새로 만들 때
+
+
 ## 3D 설정이 있는 영웅은 3D, 없는 영웅은 구운 그림, 설정을 끄면 예전 PlayerView 그대로.
 func test_ready_heroes_get_3d_others_keep_sprites() -> void:
 	assert_bool(_view(&"yi_sun_sin", true).get("rig") != null).is_true()
