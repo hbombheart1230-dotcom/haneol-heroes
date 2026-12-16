@@ -159,8 +159,7 @@ func test_archer_plants_shields_between() -> void:
 
 
 ## 요동 뿔나팔수: 기절한 아군 둘이면 외침 → 칠 때 남은 기절 절반. 하나면 안 분다.
-## 임시 건너뜀 (통합 12-16, 메인 승인): 이 시험 뒤 같은 프로세스에서 Godot 세그폴트 — elite-3d 고침 오면 되살림 (노트 mid_moves_crash_1216.md).
-func test_horn_wakes_stunned(do_skip := true, skip_reason := "임시: 뒤 시험에서 세그폴트, elite-3d 고침 대기 (12-16)") -> void:
+func test_horn_wakes_stunned() -> void:
 	var horn := _spawn("yodong_horn", Vector2.ZERO)
 	var a := _spawn("waegun_soldier", Vector2(100, 0))
 	var b := _spawn("waegun_soldier", Vector2(-100, 0))
