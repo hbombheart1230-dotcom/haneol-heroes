@@ -10,12 +10,12 @@ extends RefCounted
 
 
 ## 예고 진행 r(0~1, 실제 칠 때까지) → 칸 번호(소수). windup_secs = 그 예고 길이(초).
-static func windup_index(times: Array, s: int, r: float, windup_secs: float, k: float) -> float:
+static func windup_index(times: Array, s: int, r: float, windup_secs: float, k: float, swing_mult: float = 1.0) -> float:
 	if times.size() < 2 or s <= 0:
 		return 0.0
 	s = mini(s, times.size() - 1)
 	r = clampf(r, 0.0, 1.0)
-	var swing := clampf(float(times[s]) - float(times[s - 1]), 0.0, windup_secs * 0.5)
+	var swing := clampf((float(times[s]) - float(times[s - 1])) / maxf(swing_mult, 0.1), 0.0, windup_secs * 0.5)  # 대장 결정타: 휘두름 빠르게
 	var snap := 1.0 - swing / maxf(windup_secs, 0.001)
 	if r >= snap:
 		return (s - 1) + (r - snap) / maxf(1.0 - snap, 0.001)
@@ -50,7 +50,7 @@ static func clip_time(e: Enemy, clip: Dictionary) -> float:
 	var k := BossMotion.weight(e)
 	if a.state == EnemyAttack.State.RECOVER:
 		return time_at(times, recover_index(times, s, a.recover_ratio(), k))
-	return time_at(times, windup_index(times, s, a.strike_progress(), strike_total(a), k))
+	return time_at(times, windup_index(times, s, a.strike_progress(), strike_total(a), k, BossCommit.swing_mult(a.data)))
 
 
 ## 실제로 칠 때까지의 전체 초 = EnemyAttack.strike_progress의 분모 (예고 + 늦게 치기 한 박자, 이어치기·사격은 박자 없음).

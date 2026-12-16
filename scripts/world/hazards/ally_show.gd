@@ -6,6 +6,11 @@ extends Node2D
 
 ## 연기 방향·돌림 흩기 (황금각, 겹치지 않게 고르게 — 조정값 아님).
 const GOLDEN := 2.39996
+## 배 그리기 몫 (AllyShipPainter.paint의 part): 둘 다 / 몸 층 / 위 층.
+enum Part { ALL, HULL, FIRE }
+## 배 그리기 스크립트는 이름(class_name)으로 가리키지 않고 실행 때 불러온다 — 그쪽이 AllyShow를 타입으로 쓰니
+## 서로 가리키면 순환 타입 참조가 되어 내보낸 빌드에서 스크립트가 깨진다 (20.2 boss_break 사고, 12-15 Codex build205).
+const SHIP_PAINTER := "res://scripts/world/hazards/ally_ship_painter.gd"
 
 var data: AllyShowData
 var ev: BattleEvent
@@ -21,10 +26,15 @@ var _stag := PackedFloat32Array()
 var _seen_strikes: int = 0
 ## 다 그린 _draw 수 (시험: 그림 코드가 끝까지 도는지).
 var draws: int = 0
-## 그린 칸 수 (마지막 _draw, 시험).
+## 그린 칸 수 (마지막 다시 그리기, 이 노드 + 몸 층, 시험).
 var stamps: int = 0
 var _after: float = 0.0
 var _rng := RandomNumberGenerator.new()
+## 배 그리기 (ally_ship_painter.gd, 느슨한 타입), 몸 층 (body_under: 적·영웅 몸 아래 z 0 층 — 배가 몸을 가리지 않게, 12-15).
+var _ships: RefCounted
+var _hull: Node2D
+## 지금 그리는 캔버스 (_stamp가 그릴 곳: 이 노드 또는 몸 층).
+var _cv: CanvasItem = self
 
 
 func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
@@ -35,6 +45,15 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 	_after = AllyShowPlan.after_window(d, _half_run())
 	z_as_relative = false
 	z_index = Enemy.ai_data().telegraph_rim_z - 3  # 적 몸·영웅 효과 위, 적 빨강 예고 테(22)·접점 섬광(20) 아래 — 빨강 예고가 늘 읽히게
+	if d.kind == AllyShowData.Kind.SHIPS:
+		_ships = load(SHIP_PAINTER).new(self)
+	if d.body_under:  # 무대(Arena) 안 사건 자리 그대로 z 0: 바닥 위, 적·영웅 몸 아래 (나무 순서)
+		_hull = Node2D.new()
+		_hull.name = "Hull"
+		_hull.z_as_relative = false
+		_hull.z_index = 0
+		_hull.draw.connect(_draw_hull)
+		add_child(_hull)
 
 
 ## 지금 무엇이든 그리는 중인가 (시험·그리기 비용 도구).
@@ -61,7 +80,10 @@ func _physics_process(delta: float) -> void:
 		if u > _after:
 			u = INF
 	if active() or was:
+		stamps = 0  # 이 틱에 그릴 칸 (이 노드 + 몸 층)
 		queue_redraw()
+		if _hull:
+			_hull.queue_redraw()
 
 
 ## 예고 시작 (BattleEvent.begin_warn이 자리를 고른 바로 뒤 부른다): 자리·방향·화면을 붙잡고 흩음을 굴린다.
@@ -85,17 +107,25 @@ func begin() -> void:
 
 
 func _draw() -> void:
-	stamps = 0
 	if not active() or _spots.is_empty() or data.atlas == null:
 		return
 	match data.kind:
 		AllyShowData.Kind.SHIPS:
-			_draw_ships()
+			_ships.call(&"paint", Part.FIRE if _hull else Part.ALL)
 		AllyShowData.Kind.RIDERS:
 			_draw_riders()
 		AllyShowData.Kind.ROCKETS:
 			_draw_rockets()
 	draws += 1
+
+
+## 몸 층 그리기 (배 몸·그림자·물결·빠질 때 연기).
+func _draw_hull() -> void:
+	if not active() or _spots.is_empty() or data.atlas == null or _ships == null:
+		return
+	_cv = _hull
+	_ships.call(&"paint", Part.HULL)
+	_cv = self
 
 
 func _per_spot() -> int:
@@ -108,30 +138,6 @@ func _half_run() -> float:
 
 func _body_size() -> Vector2:
 	return Vector2(data.body_width, data.body_width * data.body_region.size.y / maxf(data.body_region.size.x, 1.0))
-
-
-func _draw_ships() -> void:
-	var size := _body_size()
-	var a := AllyShowPlan.body_alpha(u, ev.data.warn_time, data.fade_in, data.hold, data.fade_out)
-	var flight := data.fly_time + data.shot_stagger
-	var sides := AllyShowPlan.ship_sides(_spots, _view)
-	for i in _spots.size():
-		var side := sides[i]
-		var at := AllyShowPlan.ship_anchor(_spots[i], _view, side, size, data.body_inset)
-		var bob := sin((u + i) * TAU * data.bob.y) * data.bob.x
-		if a > 0.0:
-			_shadow(at + Vector2(0, bob + size.y * data.shadow_drop), size.x, a)
-			_stamp(data.body_region, at + Vector2(0, bob), 0.0, size, Color(data.body_color, data.body_color.a * a), side > 0.0)
-		var muzzle := at + Vector2(-side * size.x * data.muzzle_offset.x, size.y * data.muzzle_offset.y)
-		for k in _per_spot():
-			var j := i * _per_spot() + k
-			var to := _spots[i] + _jit[j] * ev.data.radius
-			var launch := -flight + _stag[j]
-			_shot(muzzle, to, u, launch)
-			var m := AllyShowPlan.puff(u - launch, data.puff_life * data.muzzle_life, data.puff_grow, data.puff_rise)
-			if m.x > 0.0:
-				_puff(muzzle, data.puff_size * data.muzzle_scale * m.x, m.y, float(j))
-		_impact(_spots[i], i)
 
 
 ## 날아가는 것 하나: launch(음수)에 떠나 0에 닿는다.
@@ -227,7 +233,7 @@ func _puff(at: Vector2, size: float, alpha: float, seed: float) -> void:
 
 ## 아틀라스 칸 하나를 at 가운데에 ang만큼 돌려 size로 그린다 (flip = 좌우 뒤집기).
 func _stamp(region: Rect2, at: Vector2, ang: float, size: Vector2, col: Color, flip: bool) -> void:
-	draw_set_transform(at, ang, Vector2(-1.0 if flip else 1.0, 1.0))
-	draw_texture_rect_region(data.atlas, Rect2(-size * 0.5, size), region, col)
+	_cv.draw_set_transform(at, ang, Vector2(-1.0 if flip else 1.0, 1.0))
+	_cv.draw_texture_rect_region(data.atlas, Rect2(-size * 0.5, size), region, col)
 	stamps += 1
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

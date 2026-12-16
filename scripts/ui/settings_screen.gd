@@ -10,14 +10,16 @@ signal closed
 signal opened
 signal exit_confirmed(mode: StringName)
 
-const ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"story", &"skill_button", &"enemy_hp", &"combo_text", &"stats", &"tutorial", &"tips", &"language"]
+const ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"story", &"skill_button", &"dash_sense", &"charge_start", &"enemy_hp", &"combo_text", &"stats", &"tutorial", &"tips", &"language"]
 const LABELS := {&"sfx": "효과음", &"music": "음악", &"vocals": "노랫소리", &"haptics": "타격 진동", &"story": "이야기",
-	&"skill_button": "기술 단추", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"tutorial": "조작 안내", &"tips": "처음 만나면 알림", &"language": "언어"}
-const ROW_STEP := 72.0  # 줄 12개가 720×1280 안에 (76이면 넘침)
+	&"skill_button": "기술 단추", &"dash_sense": "내닫기 감도", &"charge_start": "기 모으기 시작", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"tutorial": "조작 안내", &"tips": "처음 만나면 알림", &"language": "언어"}
+const ROW_STEP := 68.0  # 줄 14개가 720×1280 안에 (72면 넘침)
 const SIDE_W := 126.0  # "만든 이들" 양옆 작은 단추 (기록 보내기·시험) 폭
 const CREDITS_MIN_W := 180.0  # "만든 이들" 글자가 들어가는 가장 좁은 폭
 ## 켬/끔 대신 여러 값을 도는 줄과 그 글자.
 const CYCLES := {&"language": ["한국어", "English"]}
+## 둔감·보통·민감 세 단계를 도는 줄 (글·값은 InputSensitivity, 사용자 12-16).
+const SENSE_ROWS: Array[StringName] = [&"dash_sense", &"charge_start"]
 const SLIDERS: Array[StringName] = [&"sfx", &"music"]
 ## 나가기 방식별 [단추 글, 확인 물음 두 줄].
 const EXIT_TEXT := {&"title": ["전장 나가기", "이 전장을 그만두고", "전장 목록으로 돌아갈까요?"],
@@ -126,7 +128,7 @@ func slider_rect(i: int) -> Rect2:
 
 func toggle_rect(i: int) -> Rect2:
 	var r := row_rect(i)
-	return Rect2(r.end.x - 170.0, r.position.y + 8.0, 170.0, 62.0)
+	return Rect2(r.end.x - 170.0, r.position.y + 5.0, 170.0, 58.0)
 
 
 func close_rect() -> Rect2:
@@ -147,7 +149,7 @@ func share_rect() -> Rect2:
 	return Rect2(p.end.x - 12.0 - SIDE_W, p.end.y - 56.0, SIDE_W, 46.0)
 
 
-## "만든 이들" 왼쪽 작은 "시험" 단추 (시험판만): 맞은 까닭 표시·손맛 비교 스위치 화면 (TestSettingsScreen — 줄 12개가 꽉 차 따로).
+## "만든 이들" 왼쪽 작은 "시험" 단추 (시험판만): 모두 열기·손맛 비교 스위치 화면 (TestSettingsScreen — 줄 12개가 꽉 차 따로).
 func test_rect() -> Rect2:
 	var p := panel_rect()
 	return Rect2(p.position.x + 12.0, p.end.y - 56.0, SIDE_W, 46.0)
@@ -200,6 +202,8 @@ func value_of(row: StringName) -> Variant:
 		&"haptics": return GameSettings.haptics_enabled
 		&"story": return GameSettings.story_enabled
 		&"skill_button": return GameSettings.skill_button_enabled
+		&"dash_sense": return GameSettings.dash_sense
+		&"charge_start": return GameSettings.charge_start
 		&"enemy_hp": return GameSettings.enemy_hp_bars
 		&"combo_text": return GameSettings.combo_text
 		&"stats": return GameSettings.show_stats
@@ -219,6 +223,8 @@ func set_value(row: StringName, v: Variant) -> void:
 			Haptics.pulse(60, 0.7)  # 켜면 바로 한 번 떨려서 알려 준다
 		&"story": GameSettings.story_enabled = bool(v)
 		&"skill_button": GameSettings.skill_button_enabled = bool(v)
+		&"dash_sense": GameSettings.dash_sense = posmod(int(v), InputSensitivity.steps())  # 다음 누름부터 (TouchController)
+		&"charge_start": GameSettings.charge_start = posmod(int(v), InputSensitivity.steps())  # 다음 누름부터 (SkillGesture)
 		&"enemy_hp": GameSettings.enemy_hp_bars = bool(v)
 		&"combo_text": GameSettings.combo_text = bool(v)
 		&"stats": GameSettings.show_stats = bool(v)
@@ -234,6 +240,15 @@ func set_value(row: StringName, v: Variant) -> void:
 	GameSettings.save_settings()
 	changed.emit()
 	queue_redraw()
+
+
+## 켬/끔 대신 여러 값을 도는 줄 (언어, 둔감·보통·민감).
+func is_cycle(row: StringName) -> bool:
+	return CYCLES.has(row) or SENSE_ROWS.has(row)
+
+
+func cycle_word(row: StringName) -> String:
+	return InputSensitivity.label(int(value_of(row))) if SENSE_ROWS.has(row) else CYCLES[row][int(value_of(row))]
 
 
 ## 누름 처리 (테스트에서 직접 부른다).
@@ -292,7 +307,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 		return
 	for i in ROWS.size():
 		if not SLIDERS.has(ROWS[i]) and row_rect(i).has_point(pos):
-			set_value(ROWS[i], int(value_of(ROWS[i])) + 1 if CYCLES.has(ROWS[i]) else not bool(value_of(ROWS[i])))
+			set_value(ROWS[i], int(value_of(ROWS[i])) + 1 if is_cycle(ROWS[i]) else not bool(value_of(ROWS[i])))
 
 
 func handle_drag(index: int, pos: Vector2) -> void:
@@ -340,12 +355,12 @@ func _draw() -> void:
 		if SLIDERS.has(row):
 			_draw_slider(slider_rect(i), float(value_of(row)))
 		else:
-			var on := bool(value_of(row)) or row == &"language"  # 언어는 켬/끔이 아니라 둘 다 밝게
+			var on := bool(value_of(row)) or is_cycle(row)  # 언어·감도는 켬/끔이 아니라 어느 값이든 밝게
 			var t := toggle_rect(i)
-			var word: String = CYCLES[row][int(value_of(row))] if CYCLES.has(row) else ("켬" if on else "끔")
-			UiStyle.panel(self, t, UiStyle.LACQUER_RED if on else UiStyle.LACQUER, UiStyle.GOLD if on else UiStyle.GOLD_DIM)
-			UiStyle.text(self, UiStyle.BODY_FONT, t.position + Vector2(0, 44), word, 32,
-				UiStyle.GOLD if on else Color(UiStyle.PAPER, 0.6), t.size.x)
+			var word: String = cycle_word(row) if is_cycle(row) else ("켬" if on else "끔")
+			UiStyle.panel(self, t, UiStyle.HANJI_ON if on else UiStyle.LACQUER, UiStyle.CELADON if on else UiStyle.GOLD_DIM)  # 켬: 한지·청자 (빨강은 적 예고 몫)
+			UiStyle.text(self, UiStyle.BODY_FONT, t.position + Vector2(0, 41), word, 32,
+				UiStyle.INK if on else Color(UiStyle.PAPER, 0.6), t.size.x, Color(UiStyle.PAPER, 0.5), 3)
 	UiStyle.button(self, replay_rect(), "다시 보기", UiStyle.fit_px(UiStyle.BODY_FONT, "다시 보기", 26, replay_rect().size.x - 16.0))
 	UiStyle.button(self, close_rect(), "닫기", 40)
 	UiStyle.button(self, exit_rect(), EXIT_TEXT.get(exit_mode, EXIT_TEXT[&"title"])[0], 40)  # 확인 중이어도 나가기 글 그대로

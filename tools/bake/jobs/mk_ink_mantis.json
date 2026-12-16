@@ -83,5 +83,36 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
-  }
+  },
+  "live3d_id": "mk_ink_mantis",
+  "live3d_render_scale": 2.0,
+  "live3d_max_tex": 2048,
+  "live_clips": [
+    {
+      "key": "walk",
+      "src": "Walk_Fight_Forward",
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "loop": true,
+      "aim": true
+    },
+    {
+      "key": "l1_attack",
+      "src": "Thrust Slash",
+      "loop": false,
+      "from": "res://assets/models/meshy/cc_mantis/animated.glb",
+      "aim": true,
+      "times": [
+        0.1,
+        0.25,
+        0.43,
+        0.6,
+        0.73,
+        0.87,
+        1.1
+      ],
+      "strike_i": 4
+    }
+  ],
+  "live3d_run_px": 489.4,
+  "live3d_walk_px": 81.2
 }

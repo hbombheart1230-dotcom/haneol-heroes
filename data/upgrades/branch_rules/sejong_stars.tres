@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_syn"]
+[ext_resource type="Script" path="res://scripts/run/branch_rule_stars.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/fx/branch_stars_look.gd" id="5_look"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="3_line"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="4_dot"]
+[ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="9_mod"]
+[ext_resource type="Script" path="res://scripts/run/rule_twist.gd" id="9_tw"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("5_look")
+line_tex = ExtResource("3_line")
+star_tex = ExtResource("4_dot")
+line_color = Color(0.42, 0.55, 0.8, 0.62)
+star_color = Color(0.16, 0.22, 0.48, 0.92)
+line_px = 8.0
+star_px = 32.0
+erode_from = 0.6
+
+[sub_resource type="Resource" id="Mod_0"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"life"
+op = 0
+value = 1.5
+
+[sub_resource type="Resource" id="Twist_0"]
+script = ExtResource("9_tw")
+card = &"meteor_dmg"
+mod = SubResource("Mod_0")
+line = "별 유지 +1.5초"
+
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"width"
+op = 0
+value = 12.0
+
+[sub_resource type="Resource" id="Twist_1"]
+script = ExtResource("9_tw")
+card = &"meteor_wide"
+mod = SubResource("Mod_1")
+line = "별빛 선 폭 +12"
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"max_stars"
+op = 0
+value = 2
+
+[sub_resource type="Resource" id="Twist_2"]
+script = ExtResource("9_tw")
+card = &"star_more"
+mod = SubResource("Mod_2")
+line = "남는 별 3 → 5"
+
+[sub_resource type="Resource" id="Mod_3"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"tick_gap"
+op = 0
+value = -0.4
+
+[sub_resource type="Resource" id="Twist_3"]
+script = ExtResource("9_tw")
+card = &"star_dmg"
+mod = SubResource("Mod_3")
+line = "선 맞음 1 → 0.6초마다"
+
+[sub_resource type="Resource" id="Mod_4"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"link_self"
+op = 0
+value = 1
+
+[sub_resource type="Resource" id="Twist_4"]
+script = ExtResource("9_tw")
+card = &"star_fast"
+mod = SubResource("Mod_4")
+line = "선이 세종까지 이어짐"
+
+[sub_resource type="Resource" id="Rule"]
+script = ExtResource("2_rule")
+skills = Array[StringName]([&"meteor", &"constellation"])
+life = 3.0
+width = 14.0
+max_stars = 3
+tick_gap = 1.0
+line_damage = 6
+link_self = 0
+look = SubResource("Look")
+twists = Array[ExtResource("9_tw")]([SubResource("Twist_0"), SubResource("Twist_1"), SubResource("Twist_2"), SubResource("Twist_3"), SubResource("Twist_4")])
+
+[resource]
+script = ExtResource("1_syn")
+id = &"sj_rule_stars"
+title = "별 잇기"
+description = "별이 떨어진 자리끼리 별빛 선으로 이어지고, 선을 지나는 적이 맞는다"
+effect = SubResource("Rule")

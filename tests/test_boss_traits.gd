@@ -132,20 +132,27 @@ func test_mid_group_caps_windups_and_only_last_plays_finale() -> void:
 
 
 ## 만주 거란 부족장 갈로한 (12-13 기술 4개, 메인 결정 7): 공통 성질 (추격·단계별 비틀림 게이지·3단계 면역) + 도끼 내려찍기 · 말 돌진
-## (2·3단계 꺾어 두 번, 벽에 꽝 묶임) · 올가미 낚기 (원 + 묶기) · 필살 말발굽 몰이 (기마 에워싸기 → 돌진). 화살은 거란 궁수 몫.
+## (1단계 한 번; 2·3단계는 12-14 말 위 활 세 발 두 번 — 멀 때만) · 올가미 낚기 (원 + 묶기) · 필살 말발굽 몰이 (기마 에워싸기 → 돌진).
 func test_manchuria_boss_traits() -> void:
 	var d := _d("res://data/enemies/boss_general.tres")
 	assert_float(d.boss_feel.chase_speed).is_greater(0.0)
 	for ph: BossPhaseData in d.phases:
 		assert_float(ph.stagger_gauge_mult).is_greater(1.0)
-		assert_int(ph.patterns.size()).is_equal(3)
+		var names := {}
+		for a: EnemyAttackData in ph.patterns:
+			names[a.move_name] = true
+		assert_int(names.size()).is_equal(3)  # 이름 붙은 칸 셋 (② '말 위 활·도끼'는 멀면 활·가까우면 도끼 부채 두 모양, 12-14)
 	assert_float((d.phases[1] as BossPhaseData).stagger_immune).is_greater(0.0)
 	assert_int(d.patterns.size()).is_equal(3)
 	assert_bool(d.patterns.all(func(a: EnemyAttackData) -> bool: return a.kind != EnemyAttackData.Kind.SHOOT)).is_true()
-	var ride: EnemyAttackData = (d.phases[0] as BossPhaseData).patterns.filter(func(a: EnemyAttackData) -> bool:
-		return a.kind == EnemyAttackData.Kind.CHARGE)[0]
-	assert_object(ride.follow_up).is_not_null()
-	assert_float(ride.follow_up.wall_slam_root).is_greater(0.0)
+	assert_int(d.patterns.filter(func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.CHARGE).size()).is_equal(1)  # 1단계 말 돌진 하나 = 정체성
+	var bow: EnemyAttackData = (d.phases[0] as BossPhaseData).patterns.filter(func(a: EnemyAttackData) -> bool:
+		return a.kind == EnemyAttackData.Kind.SHOOT)[0]
+	assert_int(bow.shot_count).is_equal(3)
+	assert_float(bow.min_range).is_greater_equal(280.0)  # 붙으면 안 쏨 (원거리 규칙)
+	assert_object(bow.follow_up).is_not_null()
+	for ph: BossPhaseData in d.phases:
+		assert_bool(ph.patterns.any(func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.CHARGE)).is_false()
 
 
 ## 경복궁 여진 추장 옛 묶음 (A안) — 시험용 옛 사본 tests/data/galdahap_19_2e.tres (갈다합은 4기술, 12-13 북방2): 공통 성질 + 갔다 오는 돌진 (450, 멀 때만 쓰는 것도) + 두 겹 고리 충격파.
@@ -166,10 +173,12 @@ func test_gyeongbok_boss_traits() -> void:
 	assert_float(r.follow_up.radius).is_greater(r.radius)  # 안 고리 → 바깥 고리
 
 
-## 초충도 개구리 장군 (A안): 공통 성질 + 늪 장판 (둘레 안 영웅 느려짐) + 혀 두 번 연달아 끌기 (혀 500).
+## 초충도 개구리 장군 (A안): 공통 성질 + 늪 장판 (둘레 안 영웅 느려짐) + 혀 두 번 연달아 끌기 (혀 620, 12-14 거인 ×1.3).
+## 12-14 움직이는 거인: 쫓아 걷지 않고 뛰어 다가온다 (chase 0, 뜀은 behaviour HOP — test_oidang_giant).
 func test_chochung_boss_traits() -> void:
 	var d := _d("res://data/enemies/cc_frog.tres")
-	assert_float(d.boss_feel.chase_speed).is_greater(0.0)
+	assert_float(d.boss_feel.chase_speed).is_equal(0.0)
+	assert_object(d.boss_feel.fixed_giant).is_not_null()
 	for ph: BossPhaseData in d.phases:
 		assert_float(ph.stagger_gauge_mult).is_greater(1.0)
 	assert_float((d.phases[1] as BossPhaseData).stagger_immune).is_greater(0.0)
@@ -177,6 +186,6 @@ func test_chochung_boss_traits() -> void:
 	assert_float(d.aura.field_slow_mult).is_less(1.0)  # 늪
 	var far: EnemyAttackData = d.patterns.filter(func(a: EnemyAttackData) -> bool: return a.min_range > 0.0)[0]
 	assert_int(int(far.kind)).is_equal(int(EnemyAttackData.Kind.PULL))  # 1단계는 홑 혀 (멀 때만)
-	assert_float(far.length).is_equal(500.0)
-	for ph: BossPhaseData in d.phases:  # 기술 4개 (12-13): 간판 혀 낚아채기 (홑, 500) 모든 단계에
+	assert_float(far.length).is_equal(620.0)
+	for ph: BossPhaseData in d.phases:  # 기술 4개 (12-13): 간판 혀 낚아채기 (홑, 620) 모든 단계에
 		assert_bool(ph.patterns.has(far)).is_true()

@@ -32,6 +32,12 @@ clips = Array[Dictionary]([{
 "start": 0.0,
 "times": [0.0, 0.44, 0.88, 1.32, 1.76, 2.2]
 }, {
+"file": "res://assets/live3d/cc_frog/anims/hero_dead.res",
+"from": 1.0,
+"hold": 1.75,
+"key": "groggy",
+"loop": false
+}, {
 "end": 2.5,
 "file": "res://assets/live3d/cc_frog/anims/hero_dead.res",
 "key": "death",
@@ -57,6 +63,7 @@ clips = Array[Dictionary]([{
 ortho_size = 2.7
 frame = 224
 render_scale = 2.0
+run_px_per_sec = 89.9
 ink = {
 "grain": 0.0,
 "inner_line": 0.0,

@@ -213,7 +213,12 @@ func _pool() -> UpgradePool:
 
 ## 이번에 고르면 실제로 오르는 단계 수.
 func steps_of(u: UpgradeDef) -> int:
-	return maxi(mini(gain, u.max_stacks - int(stacks.get(u.id, 0))), 1)
+	return maxi(mini(gain, _top(u) - int(stacks.get(u.id, 0))), 1)
+
+
+## 이 패의 이번 판 최대 단계 (잠긴 갈래면 한 단계 더, BranchLock.top). 큰 변형은 그대로.
+func _top(u: UpgradeDef) -> int:
+	return u.max_stacks if major else BranchLock.top(_pool(), u, stacks)
 
 
 ## 띠 낱말과 색.
@@ -314,5 +319,5 @@ func level_text(u: UpgradeDef) -> String:
 	if u.max_stacks <= 1:
 		return ""
 	var have := int(stacks.get(u.id, 0))
-	var to := mini(have + gain, u.max_stacks)
+	var to := mini(have + gain, _top(u))
 	return Loc.t("%d단계 → %d단계") % [have, to] if have > 0 else (Loc.t("새 강화") if to <= 1 else Loc.t("새 강화 → %d단계") % to)

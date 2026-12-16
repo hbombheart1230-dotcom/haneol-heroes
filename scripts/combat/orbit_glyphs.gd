@@ -5,6 +5,8 @@ extends Node2D
 
 ## 글자 글꼴 크기(px). 써지는 동안 크게 찍히는 것은 늘려 그린다.
 const GLYPH_PX := 46
+## 글자 하나를 가운데 맞춰 그리는 칸 폭(px). 글자보다 좁으면 글자가 통째로 잘려 안 그려진다 (예전 0.96칸, 12-15).
+const GLYPH_BOX := GLYPH_PX * 2
 ## 겹침 상한을 셀 때 쓰는 무리 (JeongeumSkill.max_rings).
 const GROUP := &"hero_glyph_rings"
 
@@ -26,6 +28,9 @@ var glyph_radius: float = 30.0
 var art: Texture2D
 var art_scale: float = 2.4
 var art_alpha: float = 0.55
+## 글자 색과 그림 없을 때 붓 고리 색 (기본 금빛; 세종 정음진은 청록·흰빛, 메인 12-15 '가+나': 금은 무력화·해시계 몫).
+var glyph_color: Color = UiStyle.GOLD
+var ring_color: Color = Color(UiStyle.GOLD, 0.25)
 ## 붓으로 써지듯 등장: 글자마다 이 간격(초)으로 차례로, 한 글자가 써지는 시간(초). 고리 그림은 draw_in초에 펼쳐진다.
 var glyph_stagger: float = 0.07
 var glyph_write: float = 0.16
@@ -43,6 +48,8 @@ var _written: int = 0
 var hit_core: bool = true
 
 var hits: int = 0
+## 고리가 끝나는 순간 한 번 부른다 (끝난 자리, Vector2) — 세종 글자 갈래 간판 '스물여덟 자'. 비면 없음.
+var finale: Callable = Callable()
 var _age: float = 0.0
 var _last_hit: Dictionary = {}
 
@@ -108,7 +115,7 @@ func _physics_process(delta: float) -> void:
 				if _hit(core, now):  # 글자와 같은 연속 타격감 (마지막은 크게)
 					hits += 1
 	if _age >= duration:
-		queue_free()
+		end_now()
 	queue_redraw()
 
 
@@ -131,20 +138,56 @@ func _draw() -> void:
 		draw_texture_rect(art, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(1, 1, 1, art_alpha * fade * grow))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
-		InkPaint.ring(self, Vector2.ZERO, radius, Color(UiStyle.GOLD, 0.25 * fade))  # 그림 없을 때도 붓 고리
-	var n := maxi(glyphs.length(), 1)
+		InkPaint.ring(self, Vector2.ZERO, radius, Color(ring_color, ring_color.a * fade))  # 그림 없을 때는 얇은 붓 고리만 (원판 없음)
+	var n := glyphs.length()
+	if n == 0:
+		return
 	var blot := Feedback.feel_data().splat_art
+	var done: Array[int] = []
 	for i in n:
 		var w := write_progress(_age, i, glyph_stagger, glyph_write)
 		if w <= 0.0:
 			continue
-		var p := Vector2.from_angle(_age * spin_speed + TAU * i / n) * radius
-		if blot and w < 1.0:  # 붓이 찍히는 먹 자국 (써지는 동안만)
+		if w >= 1.0:
+			done.append(i)
+			continue
+		var p := _glyph_at(i, n)
+		if blot:  # 붓이 찍히는 먹 자국 (써지는 동안만)
 			var bs := 70.0 * (0.5 + w) * glyph_scale
 			draw_texture_rect(blot, Rect2(p - Vector2.ONE * bs * 0.5, Vector2.ONE * bs), false,
 				Color(0.08, 0.06, 0.04, 0.7 * (1.0 - w)))
 		# 써지며 줄어드는 크기는 늘려 그린다 (글꼴은 GLYPH_PX 하나: 프레임마다 새 크기 글자 그림을 만들지 않게, FxWarmup)
 		draw_set_transform(p, 0.0, Vector2.ONE * lerpf(1.7, 1.0, 1.0 - pow(1.0 - w, 3.0)) * glyph_scale)
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-GLYPH_PX * 0.48, GLYPH_PX * 0.35), glyphs[i], GLYPH_PX,
-			Color(UiStyle.GOLD, fade * minf(w * 1.6, 1.0)), GLYPH_PX * 0.96, Color(0, 0, 0, 0.7 * fade * w), 5)
+		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-GLYPH_BOX * 0.5, GLYPH_PX * 0.35), glyphs[i], GLYPH_PX,
+			Color(glyph_color, glyph_color.a * fade * minf(w * 1.6, 1.0)), GLYPH_BOX, Color(0, 0, 0, 0.7 * fade * w), 5)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_written(done, n, fade)
+
+
+## 다 써진 글자: 변환 하나 안에서 외곽선을 모두, 그다음 글자를 모두 (글자마다 변환·외곽선이 끼면 그리기가 글자마다 갈린다, 12-15 재기).
+func _draw_written(done: Array[int], n: int, fade: float) -> void:
+	if done.is_empty():
+		return
+	var k := maxf(glyph_scale, 0.01)
+	var off := Vector2(-GLYPH_BOX * 0.5, GLYPH_PX * 0.35)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * k)
+	for i in done:
+		draw_string_outline(UiStyle.TITLE_FONT, _glyph_at(i, n) / k + off, glyphs[i], HORIZONTAL_ALIGNMENT_CENTER, GLYPH_BOX,
+			GLYPH_PX, 5, Color(0, 0, 0, 0.7 * fade * glyph_color.a))
+	var col := Color(glyph_color, glyph_color.a * fade)
+	for i in done:
+		draw_string(UiStyle.TITLE_FONT, _glyph_at(i, n) / k + off, glyphs[i], HORIZONTAL_ALIGNMENT_CENTER, GLYPH_BOX, GLYPH_PX, col)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _glyph_at(i: int, n: int) -> Vector2:
+	return Vector2.from_angle(_age * spin_speed + TAU * i / n) * radius
+
+
+## 고리를 지금 끝낸다: 끝마무리(finale)가 있으면 이 자리에서 한 번 부르고 지운다 (다 돈 때·겹침 상한으로 지울 때 같은 길).
+func end_now() -> void:
+	if finale.is_valid():
+		var f := finale
+		finale = Callable()
+		f.call(global_position)
+	queue_free()

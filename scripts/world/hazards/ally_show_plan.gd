@@ -88,7 +88,57 @@ static func after_window(d: AllyShowData, half_run: float) -> float:
 	var w := maxf(d.puff_life, d.stuck_time)
 	match d.kind:
 		AllyShowData.Kind.SHIPS:
-			w = maxf(w, d.hold + d.fade_out)
+			w = maxf(w, d.hold + d.fade_out) if d.exit_time <= 0.0 else maxf(w, d.exit_start + d.exit_time + d.smoke_life)
 		AllyShowData.Kind.RIDERS:
 			w = d.sweep_time * 0.5 + sweep_tail(d, half_run) + d.puff_life
 	return w + 0.05
+
+
+## 배가 제자리에서 바깥(화면 밖 쪽)으로 비킨 거리(px, x)와 뱃머리가 든 기울기(라디안, y) (12-15 안 ㄱ·ㄴ·ㄹ):
+## 예고 시작에 화면 밖에서 들어와 감속해 서고(enter), 쏠 때마다 반동으로 밀렸다 돌아오고(recoil), 친 뒤 가속해 빠져나간다(exit).
+## launches = 쏘는 때들(u, 음수). 판정·박자와 무관 — 그리는 자리만.
+static func ship_offset(u: float, warn: float, d: AllyShowData, width: float, launches: PackedFloat32Array) -> Vector2:
+	var out := 0.0
+	var tilt := 0.0
+	if d.enter_time > 0.0:
+		var t := clampf((u + warn) / d.enter_time, 0.0, 1.0)
+		out += d.enter_from * width * pow(1.0 - t, maxf(d.enter_ease, 0.5))  # 들어와 물결을 가르며 감속해 선다 (지수 클수록 앞에서 빠름)
+	for l in launches:
+		var k := recoil_kick(u - l, d.recoil_time, d.recoil_peak)
+		out += d.recoil_px * k
+		tilt += deg_to_rad(d.recoil_tilt) * k
+	if d.exit_time > 0.0 and u > d.exit_start:
+		var t := (u - d.exit_start) / d.exit_time
+		out += d.exit_to * width * pow(t, maxf(d.exit_ease, 0.5))  # 천천히 떠나 점점 빨라진다
+		tilt += deg_to_rad(d.exit_tilt) * minf(t, 1.0)
+	return Vector2(out, tilt)
+
+
+## 반동 모양 0 → 1 → 0: 쏜 뒤 peak 비율까지 밀려(감속) 꼭대기 1, 나머지 동안 천천히 돌아온다 (age = 쏜 뒤 초).
+## 꼭대기를 포구 불이 바랜 뒤로 두어 밀림·기울기가 불에 묻히지 않게 (12-15 Codex).
+static func recoil_kick(age: float, time: float, peak: float = 0.12) -> float:
+	if time <= 0.0 or age < 0.0 or age >= time:
+		return 0.0
+	var x := age / time
+	var p := clampf(peak, 0.01, 0.9)
+	if x < p:
+		var r := x / p
+		return 1.0 - (1.0 - r) * (1.0 - r)
+	var back := (x - p) / (1.0 - p)
+	return (1.0 - back) * (1.0 - back)
+
+
+## 움직이는 배의 보이는 정도: 들어오는 배는 화면 밖에서 시작하니 짧게(0.12초) 차오르고, 빠지는 배는 끝 30% 동안 바랜다.
+## 들어옴·빠짐 시간이 0이면 예전 body_alpha 그대로.
+static func ship_alpha(u: float, warn: float, d: AllyShowData) -> float:
+	var a := body_alpha(u, warn, d.fade_in, d.hold, d.fade_out)
+	if d.enter_time > 0.0 and u < 0.0:
+		a = clampf((u + warn) / 0.12, 0.0, 1.0)
+	if d.exit_time > 0.0 and u >= 0.0:
+		a = clampf(1.0 - (u - d.exit_start - d.exit_time * 0.7) / (d.exit_time * 0.3), 0.0, 1.0)
+	return a
+
+
+## 배 물결 진하기 0~1: 두 모습(0.04초 앞, 지금) 사이 움직인 빠르기 / wake_speed.
+static func ship_speed(before: Vector3, now: Vector3, d: AllyShowData) -> float:
+	return clampf(Vector2(now.x - before.x, now.y - before.y).length() / 0.04 / maxf(d.wake_speed, 1.0), 0.0, 1.0)

@@ -2,7 +2,7 @@ extends SceneTree
 ## 기술 하나가 잡몹 무리에 들어가는 연속 장면 띠 (전·후 비교용: 예전 코드에서도 돈다). 실제 main 장면, 영웅 둘레·앞에 잡몹 n마리.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/burst_strip.gd -- <영웅 id> <칸 tap|dash|charge|counter> <충전 0~1> <출력 png> [속성=값 ...]
 ## 예: yi_sun_sin counter 0 out.png radial_blades=8  /  gwanggaeto charge 1 out.png chain_count=2
-## 광개토 18.9 손맛 전후: hh_env HH_AP_GGT_OFF=skills_look (GgtTankOff) = 지금 값, 없으면 18.9 값.
+## 광개토 G안 조각 끄기: hh_env HH_AP_GGT_OFF (GgtTankOff, 18.9 skills·look 전후는 12-14에 뺌).
 
 const TIMES := [0.05, 0.12, 0.2, 0.28, 0.38, 0.5, 0.64, 0.8]
 const CROP := Rect2i(0, 200, 720, 880)
@@ -38,7 +38,7 @@ func _run() -> void:
 	GameSettings.tutorial_enabled = false
 	GameSettings.story_enabled = false
 	GameSettings.enemy_hp_bars = false
-	GgtTankOff.apply_if_asked()  # 광개토 전후 그림: HH_AP_GGT_OFF=skills_look면 지금(20.1) 값 (시험 스위치 끔 차례)
+	GgtTankOff.apply_if_asked()  # 광개토 G안 조각 끄기 (HH_AP_GGT_OFF)
 	GameSettings.save_settings()
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
@@ -59,8 +59,11 @@ func _run() -> void:
 		def.set(p[0], type_convert(p[1], typeof(def.get(p[0]))))
 	var st: StageTheme = load("res://data/stages/%s.tres" % STAGES[hero])
 	var d: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
+	var open_top := OS.get_environment("HH_SHOT_OPEN_TOP") == "1"  # 위쪽 비움: 영웅 위에 적 없이 (둘레 그림 위쪽 호가 보이게)
 	for i in 10:  # 둘레 6 + 앞쪽 4
 		var at := player.global_position + (Vector2.from_angle(TAU * i / 6.0) * 140.0 if i < 6 else Vector2((i - 7.5) * 70.0, -260.0))
+		if open_top and at.y < player.global_position.y - 1.0:
+			continue
 		var e := spawner.spawn_at(d, at)
 		if e:
 			e.speed_mult = 0.0

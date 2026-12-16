@@ -57,6 +57,9 @@ var max_event_gap: float = 0.05
 var flick_cooldown: float = 0.12
 ## 플릭 직후 앵커를 손가락 위치로 재설정해 대시 후 이동이 튀지 않게 한다.
 var reanchor_after_flick: bool = true
+## 설정 "내닫기 감도" (InputSensitivity.flick_scale, TouchController가 누를 때마다 넣는다): 모든 튕김 거리·속도 기준과
+## 조준 중 바깥 거리에 함께 곱한다 (이동 중·조준 기준이 멈춤 기준보다 엄격한 비율은 그대로). 1 = 보통.
+var flick_scale: float = 1.0
 
 var _move_index: int = -1
 var _anchor: Vector2 = Vector2.ZERO
@@ -227,6 +230,8 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	elif chained:
 		need_dist = chain_min_distance
 		need_speed = chain_min_speed
+	need_dist *= flick_scale
+	need_speed *= flick_scale
 	var check := {"dist": dist, "speed": speed, "need": need_speed, "prev": prev_speed, "result": ""}
 	var reason := ""
 	if dist < need_dist:
@@ -235,7 +240,7 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 		reason = "속도 부족"
 	elif not easy and flick_burst_ratio > 0.0 and speed < prev_speed * flick_burst_ratio:
 		reason = "급가속 부족"
-	elif aiming and _current.distance_to(held) - (base[1] as Vector2).distance_to(held) < charge_min_outward:
+	elif aiming and _current.distance_to(held) - (base[1] as Vector2).distance_to(held) < charge_min_outward * flick_scale:
 		reason = "조준 돌리기"
 	if reason != "":
 		if dist >= need_dist * 0.5 or (releasing and dist >= 20.0):

@@ -30,6 +30,8 @@ var basic := false
 ## 비어 있지 않으면 이 글자를 붓글씨로 그린다 (세종 문자탄).
 @export var glyph: String = ""
 @export var glyph_px: int = 40
+## 글자 색 (기본 문자탄 금빛, 정음진 스물여덟 자는 청록·흰빛).
+@export var glyph_color: Color = UiStyle.GOLD
 ## 영웅별 탄 그림 (오른쪽 = 진행 방향)과 길이·두께(px). 비면 먹 획.
 @export var art: Texture2D
 @export var art_size: Vector2 = Vector2(96, 36)
@@ -136,7 +138,7 @@ func _on_area_entered(area: Area2D) -> void:
 		if en and en.data and en.data.blocks_basic_shots:
 			ignore_collisions = true
 			set_deferred("monitoring", false)
-			en._flash = 0.08
+			BossFlash.hit(en, 0.08)
 			if Feedback.instance:
 				Feedback.instance.play(&"mat_blunt", 0.05, 1.3)
 			queue_free()
@@ -280,7 +282,7 @@ func _draw() -> void:
 	if glyph != "":
 		draw_set_transform(Vector2.ZERO, -rotation, Vector2.ONE)  # 글자는 똑바로
 		var g := float(glyph_px)
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-g * 0.5, g * 0.35), glyph, glyph_px, UiStyle.GOLD, g,
+		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-g * 0.5, g * 0.35), glyph, glyph_px, glyph_color, g,
 			Color(0, 0, 0, 0.7), maxi(roundi(g / 8.0), 3))
 		return
 	if wave_style:

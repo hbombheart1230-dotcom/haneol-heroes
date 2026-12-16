@@ -84,8 +84,8 @@ static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, tar
 		if kind == K.CONE:  # 부채꼴 베기: 초승달이 겨눈 쪽에 (판정 부채꼴에 맞춤 — 세기는 겹·빛만, 크기는 그대로: keep_size)
 			return {"strip": false, "pos": origin + aim * d.radius * FAN_CENTER_K, "dir": aim,
 				"fit": d.radius * FAN_SIZE_K * 0.5, "keep_size": true}
-		if kind == K.SHOOT:  # 쏘기: 총구 앞 자취 (부르는 쪽이 무기 끝을 origin으로 준다)
-			return {"strip": false, "pos": origin, "dir": aim, "fit": 0.0}
+		if kind == K.SHOOT:  # 쏘기: 총구 앞 자취 (부르는 쪽이 무기 끝을 origin으로 준다, 대장 틀 최소 크기 없음)
+			return {"strip": false, "pos": origin, "dir": aim, "fit": 0.0, "muzzle": true}
 		return {"strip": false, "pos": target if kind == K.SLAM else origin, "dir": aim, "fit": d.radius * scale}
 	# 맞닿음: 내려찍기는 예고 자리, 충격파는 몸, 직선은 끝, 부채꼴은 겨눈 끝, 쏘기는 없음 (탄이 맞는 곳은 탄의 몫)
 	if (kind == K.SLAM or kind == K.SHOCKWAVE) and d.radius <= 0.0:  # 판정 없는 내려찍기 (함께 터질 표시만): 터짐 없음
@@ -104,7 +104,8 @@ static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, tar
 
 ## 그림 하나를 계획대로 (fit이 0이면 데이터 크기 × 벌 배율). on_floor = 몸 아래 바닥 층(영웅 기술 그림 층)에.
 ## boost = 맞는 순간 세기 (EnemyFxSet.boost(): 단계 지금이면 1): 1보다 크면 크기 × boost, 한 겹 더, 빛 × boost (boosted).
-static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = false, boost: float = 1.0) -> void:
+static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = false, boost: float = 1.0,
+		min_r: float = 0.0) -> void:
 	var dec := floor_layer() if on_floor else layer()
 	if v == null or p.is_empty() or dec == null:
 		return
@@ -114,7 +115,7 @@ static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = 
 		return
 	var fit := float(p["fit"])
 	if fit <= 0.0 and v.fit_to_hit:
-		fit = v.decal_size * scale * v.art_fill * 0.5
+		fit = maxf(v.decal_size * scale * v.art_fill * 0.5, 0.0 if p.get("muzzle", false) else min_r)  # min_r: 대장 틀의 판정 없는 그림 최소 (BossFxFrame.free_size)
 	# 판정에 맞춘 초승달(keep_size)은 크기 그대로 — 크게 하면 판정 밖 영웅을 덮는다 (Codex 12-13 대마도 두목). 겹·빛은 올림.
 	var keep := bool(p.get("keep_size", false)) and fit > 0.0
 	dec.burst(boosted(v, k, keep), p["pos"], p["dir"], 0, fit * (1.0 if keep else k))  # fit 0이면 데이터 크기 (boosted가 × k)
@@ -201,13 +202,22 @@ static func strike(e: Enemy) -> void:
 		origin = EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
 	var sc := _scale(e, fx)
 	var boost := fx.boost() if fx else 1.0
+	s = framed(s, fx)
+	i = framed(i, fx)
+	if d.spawn_on_strike and fx:  # 세우기 수: 잔향·바닥 먹 없이 짧게 (세운 것이 보이게, EnemyFxSet.plant_decal_time)
+		s = fx.planted(s)
+		i = fx.planted(i)
+	var fr := fx.frame if fx else null
+	var t := fr.tier() if fr else 0
+	if fr and d.move_rank == EnemyAttackData.MoveRank.SIGNATURE:  # 간판 기술 치는 순간 = 영웅 발동 흔들림 (등급별)
+		Feedback.shake(float(fr.ratio(t)["shake"]))
 	var art_under := fx != null and fx.art_under_bodies
 	var sp := plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	if art_under:  # 몸 아래 큰 그림: 영웅 몸이 늘 위라 판정 맞춤 크기 묶음(keep_size)을 푼다 (영웅 기술 그림처럼)
 		sp.erase("keep_size")
 	if fx and sp.has("w"):  # 띠 폭 배율 (쇠사슬처럼 굵은 그림)
 		sp["w"] = float(sp["w"]) * fx.strip_width_k
-	play(s, sp, sc, art_under, boost)
+	play(s, sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
 	if own and fx and fx.landing and d.impact_vfx == null and move_pick(d, fx, EnemyFxSet.Slot.IMPACT) == null:
@@ -215,7 +225,7 @@ static func strike(e: Enemy) -> void:
 	if own and not ip.is_empty():  # 몸 아래라 몸보다 넓게 (덩치 큰 머구리 장군은 판정 반지름보다 몸이 큼)
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
-	play(i, ip, sc, under, boost)
+	play(i, ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)
 
 
 ## 뛰어내려 제 몸이 예고 자리에 떨어지는 내려찍기 (맞닿음 터짐을 몸 아래 바닥에).
@@ -232,14 +242,58 @@ static func _scale(e: Enemy, fx: EnemyFxSet) -> float:
 	return (fx.size_scale if fx else 1.0) * clampf(_body(e) / REF_BODY, BODY_SCALE_MIN, BODY_SCALE_MAX)
 
 
+## 단계 넘김 (BossPhases): 옛 붉은 인장(boss_phase_seal.png)이 떨어지던 자리에 그 우두머리 제 붓 그림 — 바닥 터짐을 몸 둘레에
+## (사용자 12-14 '빨간 인장 덩어리': 빨강은 예고 전용, 붓 그림만). 그릴 그림이 없으면 false (부르는 쪽이 옛 인장).
+static func phase_burst(e: Enemy) -> bool:
+	var fx := _fx_of(e)
+	var v := framed(phase_vfx(fx), fx)
+	if v == null:
+		return false
+	var p := {"strip": false, "pos": e.global_position, "dir": Vector2.RIGHT, "fit": _body(e) * PHASE_K}
+	play(v, p, _scale(e, fx), fx.art_under_bodies or fx.slam_under_bodies, fx.boost())
+	return true
+
+
+## 단계 넘김 고리의 칠해진 반지름 = 몸 반지름 × 이 배율 (옛 인장 지름 180px 둘레, 몸 밖으로 번지게).
+const PHASE_K := 2.6
+
+
+## 단계 넘김 그림 고르기 (순수, 시험용): 벌의 phase → 영웅급 벌의 phase → 영웅급 충격파·내려찍기 → 뛰어내려 찍기 → 벌 충격파·내려찍기.
+static func phase_vfx(fx: EnemyFxSet) -> SkillVfxData:
+	if fx == null:
+		return null
+	if fx.phase:
+		return fx.phase
+	if fx.grade == EnemyFxSet.Grade.HERO and fx.hero and fx.hero.phase:
+		return fx.hero.phase
+	for k in [K.SHOCKWAVE, K.SLAM]:
+		var h := fx.hero_slot(EnemyFxSet.Slot.IMPACT, k)
+		if h:
+			return h
+	if fx.landing:
+		return fx.landing
+	for k in [K.SHOCKWAVE, K.SLAM]:
+		var v := fx.get_slot(EnemyFxSet.Slot.IMPACT, k)
+		if v:
+			return v
+	return null
+
+
 ## 우두머리 표시(BossMark)가 터질 때 (BossMarkData.top_vfx): 몸 위 층에, 원은 표시 반지름에 맞춰.
 ## source = 표시를 깐 우두머리 (그 벌의 맞는 순간 세기·영웅급 표시 그림).
 static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = null) -> void:
 	if m == null:
 		return
 	var fx := _fx_of(source) if is_instance_valid(source) else null
-	var v := fx.mark_vfx(m.top_vfx, m.hero_top_vfx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
+	var v := framed(fx.mark_vfx(m.top_vfx, m.hero_top_vfx), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
 	if v == null:
 		return
 	var fit := m.radius if m.shape == BossMarkData.Shape.CIRCLE else 0.0
 	play(v, {"strip": false, "pos": pos, "dir": dir, "fit": fit}, 1.0, false, fx.boost() if fx else 1.0)
+
+
+## 대장 틀(EnemyFxSet.frame)에 맞춘 사본 — 이번 난이도 등급 (보통 3단계 급, 어려움·지옥 4단계 급). 틀 없으면 그대로.
+static func framed(v: SkillVfxData, fx: EnemyFxSet) -> SkillVfxData:
+	if v == null or fx == null or fx.frame == null:
+		return v
+	return fx.frame.staged(v, fx.frame.tier(), fx.frame_ramp, fx.ground_tint)

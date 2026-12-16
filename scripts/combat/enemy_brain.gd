@@ -123,7 +123,7 @@ func tick_hop(delta: float, dir: Vector2, busy: bool) -> Vector2:
 		_hop_left = maxf(_hop_left - delta, 0.0)
 		return _hop_vel
 	_hop_cd -= delta
-	if _hop_cd <= 0.0 and not busy:
+	if _hop_cd <= 0.0 and not busy and (beh.hop_stop <= 0.0 or dir.length_squared() > 0.0025):  # hop_stop 안이면 제자리 (거인 오이당)
 		_hop_cd = beh.hop_interval
 		_hop_left = beh.hop_time
 		var swerve := deg_to_rad(randf_range(-beh.hop_swerve_deg, beh.hop_swerve_deg))

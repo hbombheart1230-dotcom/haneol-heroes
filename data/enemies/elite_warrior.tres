@@ -65,6 +65,7 @@ bypass_cap = true
 move_name = "창 휘두르기"
 draw_tags = PackedStringArray("combo")
 move_tag = &"칼3"
+live_anim = &"l1_attack"
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")
@@ -133,7 +134,8 @@ is_elite = true
 display_name = "거란 백인장 · 사발로"
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.5568
-art_scale = 0.733
+art_scale = 0.768
+hires_render_scale = 2.75
 shot_scale = 1.3
 sprite_tint = Color(1, 1, 1, 1)
 sprite_offset = Vector2(0, -53.76)
@@ -149,3 +151,4 @@ ghost_fire_scale = 1.6
 fire_color = Color(1, 0.6, 0.15, 0.6)
 reach_px = 30.0
 sat_override = 1.625
+look_size = 130.0

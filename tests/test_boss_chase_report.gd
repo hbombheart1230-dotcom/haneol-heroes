@@ -5,7 +5,8 @@ extends GdUnitTestSuite
 ##   물러남: 500에서 영웅이 계속 뒤로 걸을 때 5초 뒤 거리 (예전엔 영영 못 따라옴).
 ## 전 = 내닫기 끔 + 이전 걷기 속도 (ChaseSwitch.set_old), 후 = 지금 데이터. 결과는 [boss-chase] 줄.
 
-const IDS := ["waegun_commander", "boss_general", "jurchen_chieftain", "cc_frog",
+## cc_frog(오이당)는 12-14부터 움직이는 거인: 따라붙는 내닫기 대신 깡충 뛰어 거리를 좁힌다 → test_oidang_giant (거인 뜀으로 좁히기).
+const IDS := ["waegun_commander", "boss_general", "jurchen_chieftain",
 	"waegun_elite", "elite_warrior", "jurchen_elite", "cc_mantis"]
 const YI := "res://data/heroes/yi_sun_sin.tres"
 const FAR := 1000.0

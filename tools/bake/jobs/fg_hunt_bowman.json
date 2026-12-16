@@ -97,5 +97,27 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
-  }
+  },
+  "live3d_id": "fg_hunt_bowman",
+  "live3d_render_scale": 2.0,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Archery_Shot_1",
+      "loop": false,
+      "from": "res://assets/models/meshy/jurchen_archer/jurchen_archer_v2_web_meshyrig.glb",
+      "aim": true,
+      "times": [
+        0.0,
+        0.27,
+        0.45,
+        0.64,
+        0.82,
+        1.0
+      ],
+      "strike_i": 5
+    }
+  ],
+  "live3d_max_tex": 2048,
+  "live3d_run_px": 137.0
 }

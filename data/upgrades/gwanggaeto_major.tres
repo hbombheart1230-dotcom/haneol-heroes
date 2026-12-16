@@ -27,6 +27,7 @@ color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_aftershock_0")])
+branch = &"earth"
 
 [sub_resource type="Resource" id="Mod_major_field_0"]
 script = ExtResource("3_mod")
@@ -47,6 +48,7 @@ color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_field_0")])
+branch = &"thunder"
 
 [sub_resource type="Resource" id="Mod_major_chain_0"]
 script = ExtResource("3_mod")
@@ -67,6 +69,7 @@ color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_chain_0")])
+branch = &"thunder"
 
 [sub_resource type="Resource" id="Mod_major_reign_0"]
 script = ExtResource("3_mod")
@@ -87,6 +90,7 @@ color = Color(0.8, 0.3, 0.2, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_reign_0")])
+branch = &"earth"
 
 [resource]
 script = ExtResource("1_pool")

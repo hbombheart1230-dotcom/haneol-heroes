@@ -26,3 +26,4 @@ patch = SubResource("P")
 draw_name = "눈 덮인 땅"
 draw_tags = PackedStringArray("field")
 move_tag = &"지3"
+live_anim = &"l1_attack"

@@ -9,6 +9,8 @@ var caster: SkillCaster
 var attack: AutoAttack
 ## 이번 판에 적용한 패 (UpgradeDef.id → 횟수): 패 짝(SynergyState)을 센다.
 var picked: Dictionary = {}
+## 고른 영웅의 판인지 (같이 싸우는 영웅이면 거짓 — 판 상태를 건드리지 않음).
+var own: bool = true
 
 
 ## 영웅 데이터를 복사해 플레이어·기술·기본 공격이 사본을 쓰게 연결한다.
@@ -18,6 +20,7 @@ func begin(p_player: Player, p_caster: SkillCaster, p_attack: AutoAttack, own_ru
 	player = p_player
 	caster = p_caster
 	attack = p_attack
+	own = own_run
 	picked.clear()
 	if own_run:
 		SynergyState.reset()
@@ -76,6 +79,8 @@ func apply(u: UpgradeDef) -> bool:
 		player.refresh_stats(old_max_hp)
 	picked[u.id] = int(picked.get(u.id, 0)) + 1
 	SynergyState.refresh(hero.upgrade_pool, picked)
+	if own:
+		BranchRules.refresh(hero.upgrade_pool, picked)  # 갈래 고유 규칙 (잠긴 갈래, 12-14 '다')
 	if caster:
 		caster.apply_kit(hero.kit)  # 입력 판정 시간(충전 등)은 캐시되므로 다시 읽힌다
 	return ok

@@ -26,3 +26,4 @@ marks = SubResource("Jars")
 draw_name = "화약 단지"
 draw_tags = PackedStringArray("multi")
 move_tag = &"원2"
+live_anim = &"l1_attack"

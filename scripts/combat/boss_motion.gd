@@ -5,6 +5,9 @@ extends RefCounted
 
 
 ## 이 적에 쓸 세기 (0 = 안 씀): 우두머리 1, 중간 우두머리 mid_mult, 정예 elite_mult, 졸병 grunt_mult (12-09: 적장 먼저, 졸병은 최소).
+const REST := [Vector2.ONE, Vector2.ZERO, 0.0]  ## 아무 자세 없음 (읽기 전용, 매 걸음 새 배열을 만들지 않게)
+
+
 static func weight(e: Enemy) -> float:
 	if e == null or e.data == null:
 		return 0.0
@@ -62,7 +65,7 @@ static func pose(e: Enemy) -> Array:
 	var k := weight(e)
 	var a := e.attack if e else null
 	if k <= 0.0 or a == null or a.data == null:
-		return [Vector2.ONE, Vector2.ZERO, 0.0]
+		return REST
 	var d := BossMotionData.get_default()
 	var dir := a.aim_dir.normalized() if a.aim_dir.length_squared() > 0.0001 else Vector2.DOWN
 	var size := e.size_mult
@@ -81,4 +84,4 @@ static func pose(e: Enemy) -> Array:
 		var s := d.stretch * k * clampf(1.0 - since / maxf(d.stretch_time, 0.001), 0.0, 1.0)
 		var sq := Vector2(1.0 - s * 0.5, 1.0 + s)
 		return [sq, dir * d.lunge_px * size * kind_k * l, 0.0]
-	return [Vector2.ONE, Vector2.ZERO, 0.0]
+	return REST

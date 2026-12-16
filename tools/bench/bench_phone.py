@@ -48,8 +48,23 @@ def patch_presets(text: str) -> str:
     return head + sep + tail
 
 
+def release_engine(text: str, template: str) -> str:
+    """출시 엔진(android_release.apk)을 디버그 내보내기 자리에: 속도는 출시 빌드, 앱은 debuggable이라 run-as로 기록을 꺼낸다."""
+    head, sep, tail = text.partition("[preset.1]")
+    head, n = re.subn(r'custom_template/debug="[^"]*"', 'custom_template/debug="%s"' % template, head)
+    if n != 1:
+        raise SystemExit("custom_template/debug 줄이 없음")
+    return head + sep + tail
+
+
 def build(a) -> None:
-    files = {ROOT / "project.godot": patch_project, ROOT / "export_presets.cfg": patch_presets}
+    presets = patch_presets
+    if a.release_template:
+        t = Path(a.release_template).resolve()
+        if not t.is_file():
+            raise SystemExit(f"{t} 없음")
+        presets = lambda text: release_engine(patch_presets(text), t.as_posix())
+    files = {ROOT / "project.godot": patch_project, ROOT / "export_presets.cfg": presets}
     # 지난 build가 중간에 죽어 바꾼 채 남은 것을 '원본'으로 삼지 않게
     if subprocess.run(["git", "-C", str(ROOT), "diff", "--quiet", "HEAD", "--", *map(str, files)]).returncode != 0:
         raise SystemExit("project.godot·export_presets.cfg에 바꾼 것이 있음: git diff로 확인하고 되돌린 뒤 다시")
@@ -122,7 +137,7 @@ def run(a) -> None:
         if not APK.exists():
             raise SystemExit(f"{APK} 없음: 먼저 build")
         print(adb.run("install", "-r", str(APK)).strip())  # uninstall은 하지 않는다
-    cfg = f"stages={a.stages}\ndifficulty={a.difficulty}\nruns={a.runs}\nlimit={a.limit}\n"
+    cfg = f"stages={a.stages}\ndifficulty={a.difficulty}\nruns={a.runs}\nlimit={a.limit}\ntog={a.tog}\nsplit={int(a.split)}\n"
     adb.run("shell", "am", "force-stop", BENCH_PKG)
     # 측정용 앱 안의 지난 기록을 먼저 지운다 (앱이 켜지다 죽어도 지난 것을 이번 것으로 꺼내지 않게)
     adb.run("shell", f"run-as {BENCH_PKG} sh -c 'rm -rf files/bench && mkdir -p files/bench && cat > files/bench.cfg'",
@@ -242,9 +257,28 @@ def report(logs: dict, heat: list) -> str:
     return "\n".join(md) + "\n"
 
 
+SEG = re.compile(r"\[benchseg\] (\d+) (\S+) (w\d+ b\d) frames (\d+) sec ([\d.]+) avg ([\d.]+) p95 ([\d.]+) slow50 (\d+) slow33 (\d+)")
+
+
+def seg_report(log: str) -> str:
+    """BenchSeg 줄 (물결·우두머리 구간별): 구간 길이가 달라도 견주게 분당 느린 수."""
+    rows = [m.groups() for m in SEG.finditer(log)]
+    if not rows:
+        return ""
+    out = ["", "## 구간별 (BenchSeg)", "", "| 판 | 전장 | 구간 | 초 | 평균 ms | p95 ms | 50ms+ | 분당 50ms+ | 33ms+ |", "|---|---|---|---|---|---|---|---|---|"]
+    for run, stage, key, n, sec, avg, p95, s50, s33 in rows:
+        per = int(s50) * 60.0 / float(sec) if float(sec) > 0 else 0.0
+        out.append(f"| {run} | {stage} | {key} | {sec} | {avg} | {p95} | {s50} | {per:.1f} | {s33} |")
+    return "\n".join(out) + "\n"
+
+
 def report_dir(folder: Path, md: Path) -> None:
-    logs = {p.name: parse_log(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.csv")) if p.name != "heat.csv"}
+    logs = {p.name: parse_log(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.csv"))
+            if p.name != "heat.csv" and not p.name.endswith(("_split.csv", "_drawby.csv"))}
     text = report(logs, read_heat(folder / "heat.csv"))
+    lc = folder / "logcat.txt"
+    if lc.exists():
+        text += seg_report(lc.read_text(encoding="utf-8", errors="replace"))
     md.parent.mkdir(parents=True, exist_ok=True)
     md.write_text(text, encoding="utf-8")
     print(text)
@@ -256,6 +290,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
     b.add_argument("--godot", required=True)
+    b.add_argument("--release-template", help="출시 엔진으로 잴 때: android_release.apk 자리")
     r = sub.add_parser("run")
     r.add_argument("--stages", default="hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo")
     r.add_argument("--difficulty", default="normal", choices=["normal", "hard", "hell"])
@@ -263,6 +298,8 @@ def main() -> None:
     r.add_argument("--limit", type=int, default=420)
     r.add_argument("--every", type=float, default=15.0)
     r.add_argument("--no-install", action="store_true")
+    r.add_argument("--split", action="store_true", help="프레임 시간 나눠 재기 (bench_split_report.py로 표)")
+    r.add_argument("--tog", default="", help="시험 스위치 id/차례;… (예: oidang_fx/0)")
     p = sub.add_parser("pull")
     p.add_argument("--package", default=GAME_PKG)
     p.add_argument("--dir", default="files/framelog")

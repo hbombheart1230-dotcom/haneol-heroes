@@ -89,5 +89,36 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
-  }
+  },
+  "live3d_id": "ny_drum_signal",
+  "live3d_render_scale": 2.0,
+  "live_clips": [
+    {
+      "key": "walk",
+      "src": "Walk_Fight_Forward",
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "loop": true,
+      "aim": true
+    },
+    {
+      "key": "l1_attack",
+      "src": "Heavy_Hammer_Swing",
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_drum_soldier/soldier_web_meshyrig.glb",
+      "aim": true,
+      "times": [
+        0.63,
+        0.9,
+        1.13,
+        1.37,
+        1.53,
+        1.67,
+        1.77
+      ],
+      "strike_i": 4
+    }
+  ],
+  "live3d_max_tex": 2048,
+  "live3d_run_px": 574.1,
+  "live3d_walk_px": 73.4
 }

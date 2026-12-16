@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 순신 짜인 연출 박자 그림 (12-15 시제품): 잇기: 용 머리 뒤 물살 꼬리 (길 따라)
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_4.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/yi_sun_sin.tres" id="ramp_yi"]
+
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_yi")
+count = 0
+decal = ExtResource("2_tex")
+decal_size = 90.0
+decal_time = 0.34
+decal_grow = 1.25
+decal_fade_in = 0.04
+decal_align = true
+glow = 0.0
+glow_color = Color(0.576, 0.693, 0.72, 1)
+art_fill = 0.9
+fit_exact = true
+gold_ring = false
+growth = false

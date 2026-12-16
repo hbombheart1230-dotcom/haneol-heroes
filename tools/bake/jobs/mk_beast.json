@@ -89,19 +89,6 @@
       "end": 2.5
     }
   ],
-  "recolor": {
-    "stops": [
-      "#0c0c0c",
-      "#3a3a3a",
-      "#7a7a7a",
-      "#d8d4cc"
-    ],
-    "mix": 1.0,
-    "gain": 1.2,
-    "contrast": 1.2,
-    "roughness": 0.7,
-    "specular": 0.2
-  },
   "prop": [
     {
       "shape": "glow",
@@ -125,5 +112,26 @@
       "radius": 5,
       "color": "#ffc83a"
     }
-  ]
+  ],
+  "live3d_id": "mk_beast",
+  "live3d_render_scale": 2.0,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Thrust_Slash",
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra1.glb",
+      "aim": true,
+      "times": [
+        1.45,
+        1.65,
+        1.8,
+        2.1,
+        2.3,
+        2.6
+      ],
+      "strike_i": 3
+    }
+  ],
+  "live3d_max_tex": 2048
 }

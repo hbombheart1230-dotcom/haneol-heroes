@@ -103,6 +103,10 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 		a._timer = a.data.miss_recovery
 	a._recover_total = a._timer
 	a._skip_follow = a.data.follow_if_evaded and r == EnemyAttack.Result.HIT  # 피한 자리 이어 치기는 맞았으면 없음 (어려움 읽는 수)
+	if a.data.follow_if_hit and (r != EnemyAttack.Result.HIT or not BossCommit.on()):  # 맞았을 때만 잇는 수 (갈고리 끝 베기), 결정타 끔 = 홑공격
+		a._skip_follow = true
+		a._timer = maxf(a._timer, a.data.miss_recovery)  # 이어치지 않으면 원래 때릴 틈
+		a._recover_total = a._timer
 	a._cooldown = a.data.follow_gap if a.data.follow_up and not a._skip_follow else a.data.cooldown
 	a._since_strike = 0.0
 	a.strikes += 1  # 친 횟수는 BossFrame 쉼이 본다

@@ -76,5 +76,26 @@
       "start": 0.5,
       "end": 1.6
     }
-  ]
+  ],
+  "live3d_id": "khitan_bow_captain",
+  "live3d_render_scale": 2.0,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Archery Shot 1",
+      "loop": false,
+      "from": "res://assets/models/meshy/biryeo_archer/animated_extra1.glb",
+      "times": [
+        0.0,
+        0.24,
+        0.47,
+        0.71,
+        0.95,
+        0.99,
+        1.03
+      ],
+      "strike_i": 4
+    }
+  ],
+  "live3d_max_tex": 2048
 }

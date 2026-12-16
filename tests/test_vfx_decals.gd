@@ -105,7 +105,7 @@ func test_every_skill_has_a_painted_effect() -> void:
 			var d: SkillDef = h.kit.get(slot)
 			if d == null:
 				continue
-			var painted := (d.vfx_impact and (d.vfx_impact.decal or d.vfx_impact.strip)) 				or (d.vfx_cast and d.vfx_cast.decal) or (d is HaeilSkill and (d as HaeilSkill).wave_art != null) or (d is BladeStormSkill and (d as BladeStormSkill).look != null and (d as BladeStormSkill).look.final_tex != null) or (d is QuakeSkill and (d as QuakeSkill).fan != null and (d as QuakeSkill).fan.art != null)  # 광개토 앞 금 가르기 (12-09)
+			var painted := (d.vfx_impact and (d.vfx_impact.decal or d.vfx_impact.strip)) 				or (d.vfx_cast and d.vfx_cast.decal) or (d is JeongeumSkill and (d as JeongeumSkill).glyphs != "") or (d is HaeilSkill and (d as HaeilSkill).wave_art != null) or (d is BladeStormSkill and (d as BladeStormSkill).look != null and (d as BladeStormSkill).look.final_tex != null) or (d is QuakeSkill and (((d as QuakeSkill).fan != null and (d as QuakeSkill).fan.art != null) or ((d as QuakeSkill).ring_crack != null and (d as QuakeSkill).ring_crack.art != null)))  # 광개토 금 가르기 (12-09 부채, 12-14 둘레)
 			assert_bool(painted).override_failure_message("%s %s" % [id, slot]).is_true()
 
 
@@ -152,7 +152,7 @@ func test_line_skills_use_strips_not_circles() -> void:
 	assert_object(yi.kit.charge.look.streak_tex).is_not_null()  # 칼바람 칼줄 붓 그림 (12-08)
 	assert_object(yi.kit.charge.finish_wave).is_not_null()  # 끝 해일 물결 그림
 	var sj: HeroData = load("res://data/heroes/sejong.tres")
-	assert_object(sj.kit.tap.ring_art).is_not_null()  # 정음진 고리 그림
+	assert_bool((sj.kit.tap as JeongeumSkill).glyphs.length() > 0).is_true()  # 정음진 몸은 도는 글자 (12-15 '나': 자모 원판 뺌)
 	assert_object(sj.kit.dash.fall_art).is_not_null()  # 유성이 떨어진다
 	assert_object(sa.kit.tap.vfx_impact.decal).is_not_null()  # 초충: 문 자리 꽃잎
 

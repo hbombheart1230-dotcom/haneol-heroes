@@ -4,6 +4,7 @@ extends RefCounted
 ##   기술 단계 문턱: 이 패로 3·4단계가 열리면 "기술 3단계 · 1.3배", 한 장 모자라면 "1장 더면 기술 3단계 · …"
 ##   짝 첫 반쪽: 짝의 한쪽인데 아직 상대가 없으면 "짝 반쪽 · <짝 이름>" (짝이 맞는 패는 지금처럼 패 아래 "짝: …")
 ##   큰 변형 숫자: 설명 글만 있던 큰 변형에 한 줄 (UpgradeReadoutData.major_labels, 예: "소용돌이 2초")
+##   갈래 규칙 꼬임: 이 패가 갈래 규칙을 바꾸면 "잠기면 칼자국 · 해룡참은 칼자국 2개" (켜진 뒤엔 "칼자국 · …", RuleTwist)
 ##   갈래 몇 장째: 갈래 변형(BranchDef.reward)이 있는 갈래만 "물결 2/3 · 3장이면 갈래 변형" (BranchReward)
 
 
@@ -21,6 +22,9 @@ static func lines(u: UpgradeDef, build: RunBuild, stacks: Dictionary, steps: int
 	var br := branch_line(u, build.hero.upgrade_pool, stacks, applied_steps(u, build, steps))
 	if br != "":
 		out.append(br)
+	var rl := rule_line(u, build.hero.upgrade_pool)
+	if rl != "":
+		out.append(rl)
 	var g := growth_line(u, build, steps)
 	if g != "":
 		out.append(g)
@@ -101,10 +105,24 @@ static func branch_line(u: UpgradeDef, pool: UpgradePool, stacks: Dictionary, st
 		return Loc.t("%s 갈래 변형 닫힘") % name
 	if int(stacks.get(br.reward.id, 0)) >= br.reward.max_stacks:
 		return Loc.t("%s 갈래로 잠김") % name if BranchLock.locked(pool, stacks) == br.id else ""
-	var c := BranchReward.count(pool, br, stacks) + mini(maxi(steps, 1), u.max_stacks - int(stacks.get(u.id, 0)))
+	var c := BranchReward.count(pool, br, stacks) + mini(maxi(steps, 1), BranchLock.top(pool, u, stacks) - int(stacks.get(u.id, 0)))
 	if c >= br.reward_at:
 		return Loc.t("다음 고르기에 %s 갈래 변형") % name
 	return Loc.t("%s %d/%d · %d장이면 갈래 변형") % [name, c, br.reward_at, br.reward_at]
+
+
+## 갈래 규칙 꼬임 (RuleTwist.line): 규칙이 켜져 있으면 "<규칙> · <줄>", 아직이면 "잠기면 <규칙> · <줄>". 규칙 끔이면 빈 줄.
+static func rule_line(u: UpgradeDef, pool: UpgradePool) -> String:
+	if u == null or pool == null or not UpgradeFormsData.get_default().rules_on:
+		return ""
+	var br := pool.branch_of(u)
+	if br == null or br.rule == null or not (br.rule.effect is BranchRule):
+		return ""
+	var t := (br.rule.effect as BranchRule).twist_of(u.id)
+	if t == null or t.line == "":
+		return ""
+	var pair := [Loc.t(br.rule.title), Loc.t(t.line)]
+	return Loc.t("%s · %s") % pair if BranchRules.is_on(br) else Loc.t("잠기면 %s · %s") % pair
 
 
 ## 짝의 한쪽인데 상대 패를 아직 하나도 못 가졌을 때 (짝이 맞는 패·이미 맞은 짝은 아님).

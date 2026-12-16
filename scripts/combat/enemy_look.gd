@@ -55,6 +55,8 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 		if body:  # BossInk가 채도를 넣은 뒤에 (일반 적은 1로 되돌린다), 둘 중 큰 쪽
 			m.set_shader_parameter("body_sat", maxf(float(m.get_shader_parameter("body_sat")), body.saturation))
 		_override(m, d)
+		if d.tone:  # 무대 색 맞추기 (덮어쓰기 뒤에)
+			d.tone.apply(m)
 		if d.color_fix:
 			apply_color_fix(m, d, affix.rim_color if affix else d.rim_color)
 		if tier_look:

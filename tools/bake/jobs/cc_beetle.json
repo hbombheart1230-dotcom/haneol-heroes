@@ -72,5 +72,25 @@
       "start": 0.5,
       "end": 1.6
     }
-  ]
+  ],
+  "live3d_id": "cc_beetle_drummer",
+  "live3d_render_scale": 2.0,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Heavy Hammer Swing",
+      "loop": false,
+      "times": [
+        0.57,
+        0.83,
+        1.07,
+        1.3,
+        1.47,
+        1.6,
+        1.73
+      ],
+      "strike_i": 4
+    }
+  ],
+  "live3d_max_tex": 2048
 }

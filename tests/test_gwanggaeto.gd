@@ -7,6 +7,7 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const HEAVY := preload("res://data/enemies/heavy.tres")  # 기술 한 방에 죽지 않게 체력 큰 적
 const BOSS := preload("res://data/enemies/boss_general.tres")
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
 const DT := 1.0 / 60.0
 
 var player: Player
@@ -140,6 +141,23 @@ func test_quake_hits_and_stuns_and_aftershock() -> void:
 	assert_bool(run.finished).is_true()
 	_rake_out()
 	assert_int(near.health.current).is_less(after_first)
+
+
+## 12-15: 뇌진격은 맞은 적을 당기고, '끌어모음' 폭 안 바깥 적은 피해 없이 끌어온다 (폭 0이면 그대로).
+func test_quake_pulls_hit_and_gathers_outer() -> void:
+	var s: QuakeSkill = GW.kit.tap.duplicate()
+	s.body_motion = null
+	var near := _enemy_at(Vector2(150, 0))  # 체력 큰 적 (한 방에 안 죽게, 밀림 0.3배)
+	var outer := _enemy_at(Vector2(-(s.radius + 50.0), 0), SOLDIER)
+	s.cast(ctx, 0.0)
+	_rake_out()
+	assert_float(near.launch._dir.x).is_less(-0.9)  # 맞은 적은 영웅 쪽으로
+	assert_bool(outer.launch.active()).is_false()  # 폭 0: 바깥 적은 그대로
+	s.gather_px = 60.0
+	s.cast(ctx, 0.0)
+	assert_bool(outer.launch.active()).is_true()
+	assert_float(outer.launch._dir.x).is_greater(0.9)  # 영웅 쪽으로
+	assert_int(outer.health.current).is_equal(outer.health.max)  # 끌어모음은 피해 없음
 
 
 func test_thunder_trail_strikes_dash_path_after_delay() -> void:

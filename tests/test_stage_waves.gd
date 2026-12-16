@@ -145,8 +145,10 @@ static func trash_kill(hero: HeroData, hp: int) -> Array:
 	var hits := ceili(float(hp) / maxf(hit, 1))
 	var interval := a.ranged_interval if hero.kit and hero.kit.ranged_taps else a.melee_interval
 	var t := 0.0
+	var step := ComboSteps.next_step(0, a)  # 첫 타 (광개토 12-15: 2타부터)
 	for k in range(2, hits + 1):
-		t += interval * ComboSteps.at(a.step_gap_mults, k, hero.kit.tap_min_gap_mult if hero.kit else 1.0)
+		step = ComboSteps.next_step(step, a)
+		t += interval * ComboSteps.at(a.step_gap_mults, step, hero.kit.tap_min_gap_mult if hero.kit else 1.0)
 	return [hits, t]
 
 

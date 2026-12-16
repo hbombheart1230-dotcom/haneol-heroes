@@ -47,6 +47,12 @@ clips = Array[Dictionary]([{
 "key": "shout",
 "loop": false
 }, {
+"file": "res://assets/live3d/myeong_kurushima/anims/dead.res",
+"from": 1.0,
+"hold": 1.7,
+"key": "groggy",
+"loop": false
+}, {
 "end": 2.5,
 "file": "res://assets/live3d/myeong_kurushima/anims/dead.res",
 "key": "death",
@@ -112,6 +118,7 @@ clips = Array[Dictionary]([{
 ortho_size = 2.6
 frame = 224
 render_scale = 2.0
+run_px_per_sec = 107.6
 ink = {
 "grain": 0.05,
 "inner_line": 0.1,

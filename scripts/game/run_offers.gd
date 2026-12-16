@@ -80,7 +80,7 @@ static func offer_next(m: Node) -> void:
 	if one and m.break_picks <= 0:
 		return
 	if m.major_pending > 0:
-		var majors := FormPick.roll(build.hero.major_pool, m.rng, progress.stacks, count) if build.hero.major_pool else []  # 형: 한 기술의 형 둘
+		var majors := FormPick.roll(build.hero.major_pool, m.rng, progress.stacks, count, build.hero.upgrade_pool) if build.hero.major_pool else []  # 형: 한 기술의 형 둘
 		if not majors.is_empty():
 			seal.open(majors, player.global_position, true, progress.stacks)
 			return
@@ -95,6 +95,7 @@ static func offer_next(m: Node) -> void:
 		if pool:
 			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool:
 				return UpgradeEffect.useful(build, u) and not build.card_capped(u, 1))  # 상한에 닿은 헛된 패, 한 장만 더해도 난이도 맨 위 단계를 넘기는 패는 빼고
+			choices = FillerCards.top_up(choices, count, m.rng)  # 패가 모자라거나 바닥나면 기본 보상 패 (12-15 '나')
 		if not choices.is_empty():
 			seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
 			return
@@ -153,16 +154,19 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 	Feedback.ui()
 	var lock0 := BranchLock.locked(build.hero.upgrade_pool, progress.stacks) if build.hero else &""  # 잠기는 순간 (12-14)
 	build.apply(u)
+	if u is FillerCard:
+		(u as FillerCard).use(m.player)  # 기본 보상: 판 안에서 바로 (체력·덧막기)
 	if major:
 		m.major_pending = maxi(m.major_pending - 1, 0)
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 	else:
 		var gain := pick_gain(m, false)
+		var top := BranchLock.top(build.hero.upgrade_pool, u, progress.stacks)  # 고르기 전 값 (이 고르기로 잠겨도 패 글이 말한 단계까지만, 독립 검토)
 		if m.levels.gains.is_empty():
 			progress.record_choice(u)  # 옛 방식 (레벨 규칙 없음): 레벨업 대기 하나를 쓴다
 		else:
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1  # 카드는 숨 고르기 계획 때 이미 썼다
-		for i in mini(gain, u.max_stacks - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계
+		for i in mini(gain, top - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계
 			if build.card_capped(u, 1):  # 합친 고르기도 난이도 맨 위 단계 문턱 앞에서 멈춘다 (보통 3단계까지)
 				break
 			build.apply(u)

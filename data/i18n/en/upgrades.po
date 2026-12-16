@@ -29,10 +29,14 @@ msgid "기절 +0.3초"
 msgstr "Stun +0.3s"
 
 #: data/upgrades/gwanggaeto.tres:title
-msgid "뇌진격 · 날려 보냄"
-msgstr "Thunderquake · Blast Away"
+msgid "뇌진격 · 끌어모음"
+msgstr "Thunderquake · Gather In"
 
-#: data/upgrades/gwanggaeto.tres:description data/upgrades/yi_sun_sin.tres:description
+#: data/upgrades/gwanggaeto.tres:description
+msgid "더 넓은 곳의 적까지 끌어모은다"
+msgstr "Gathers enemies from a wider area"
+
+#: data/upgrades/yi_sun_sin.tres:description
 msgid "맞은 적이 더 멀리 날아간다"
 msgstr "Enemies hit are knocked farther"
 
@@ -685,3 +689,248 @@ msgstr "Dragon Cleave · Blade Storm"
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "해룡참마다\n사방으로 검기 여덟 줄"
 msgstr "Every Dragon Cleave sends\neight sword waves all around"
+
+#: data/upgrades/branch_rules/yi_sun_sin_tide.tres
+msgid "물살"
+msgstr "Undertow"
+
+#: data/upgrades/branch_rules/yi_sun_sin_tide.tres
+msgid "맞은 졸병이 미끄러져 다른 적과 부딪힌다"
+msgstr "Struck foot soldiers slide and crash into other enemies"
+
+#: data/upgrades/branch_rules/yi_sun_sin_cut.tres
+msgid "칼자국"
+msgstr "Sword Scars"
+
+#: data/upgrades/branch_rules/yi_sun_sin_cut.tres
+msgid "같은 적을 벨수록 칼자국이 쌓이고, 다 차면 터진다"
+msgstr "Keep cutting one enemy to stack scars; a full row bursts"
+
+msgid "미끄럼 거리 +25%"
+msgstr "Slide distance +25%"
+
+msgid "부딪힌 졸병도 짧게 밀림"
+msgstr "Bumped grunts slide a little too"
+
+msgid "부딪힌 졸병 0.4초 비틀"
+msgstr "Bumped grunts stagger 0.4s"
+
+msgid "동시 미끄럼 +2"
+msgstr "+2 slides at once"
+
+msgid "해룡참은 칼자국 2개"
+msgstr "Dragon Cleave leaves 2 scars"
+
+msgid "터지면 옆 적에 칼자국 2개"
+msgstr "A burst leaves 2 scars on the nearest foe"
+
+msgid "터짐 피해 +15%p, 획 굵게"
+msgstr "Burst damage +15 pts, thicker strokes"
+
+msgid "대장에서 터지면 무력화 막대를 깎음"
+msgstr "Bursts on a boss chip its break bar"
+
+msgid "칼자국 유지 +2초"
+msgstr "Scars last 2s longer"
+
+msgid "땅 갈라짐"
+msgstr "Rift"
+
+msgid "땅 기술이 갈라 놓은 줄을 밟은 졸병이 휘청인다"
+msgstr "Earth skills split the ground; grunts that step on the rift stagger"
+
+msgid "갈라진 줄 길이 +60"
+msgstr "Rift length +60"
+
+msgid "줄이 끝날 때 한 번 더 솟음"
+msgstr "The rift heaves once more as it closes"
+
+msgid "휘청 0.4 → 0.7초"
+msgstr "Stagger 0.4 → 0.7s"
+
+msgid "맞은 졸병 자리에도 짧은 줄"
+msgstr "Short rifts under every grunt hit"
+
+msgid "반격은 둘레 고리로 갈라짐"
+msgstr "Counters split a ring around you"
+
+msgid "줄 유지 +2초"
+msgstr "Rifts last 2s longer"
+
+msgid "번개 튐"
+msgstr "Arc Jump"
+
+msgid "벼락에 맞은 적에서 가장 가까운 적으로 번개가 튄다"
+msgstr "Lightning jumps from a struck foe to the nearest one"
+
+msgid "튀는 수 +1"
+msgstr "+1 jump"
+
+msgid "튀는 거리 +60"
+msgstr "Jump range +60"
+
+msgid "두 적에게 동시에 튐"
+msgstr "Jumps to two foes at once"
+
+msgid "튄 졸병 0.3초 묶임"
+msgstr "Struck grunts are held 0.3s"
+
+msgid "빨리 번짐 (0.15 → 0.05초)"
+msgstr "Jumps faster (0.15 → 0.05s)"
+
+msgid "되울림"
+msgstr "Echo"
+
+msgid "글자에 맞은 자리에서 소리가 한 번 더 울려 졸병을 밀어낸다"
+msgstr "Where a glyph strikes, the sound rings again and pushes grunts away"
+
+msgid "되울림 +1번"
+msgstr "+1 echo"
+
+msgid "되울림 반경 +30"
+msgstr "Echo radius +30"
+
+msgid "되울림 사이 0.6 → 0.35초"
+msgstr "Echo delay 0.6 → 0.35s"
+
+msgid "같은 적 다시 울림 0.8 → 0.5초"
+msgstr "Same foe echoes again after 0.5s (was 0.8s)"
+
+msgid "미는 거리 +40"
+msgstr "Push distance +40"
+
+msgid "되울림에 맞은 졸병 0.3초 멈춤"
+msgstr "Echoed grunts freeze 0.3s"
+
+msgid "별 잇기"
+msgstr "Star Thread"
+
+msgid "별이 떨어진 자리끼리 별빛 선으로 이어지고, 선을 지나는 적이 맞는다"
+msgstr "Where stars fall they are threaded with starlight; foes crossing the thread are hit"
+
+msgid "별 유지 +1.5초"
+msgstr "Stars last 1.5s longer"
+
+msgid "별빛 선 폭 +12"
+msgstr "Thread width +12"
+
+msgid "남는 별 3 → 5"
+msgstr "Up to 5 stars (was 3)"
+
+msgid "선 맞음 1 → 0.6초마다"
+msgstr "Thread hits every 0.6s (was 1s)"
+
+msgid "선이 세종까지 이어짐"
+msgstr "The thread reaches Sejong"
+
+msgid "알 낳기"
+msgstr "Brood"
+
+msgid "풀벌레·매화가 쓰러뜨린 졸병 자리에 먹 알이 남아 풀벌레로 깬다"
+msgstr "Grunts felled by critters or plum blossoms leave an ink egg that hatches a critter"
+
+msgid "알에서 2마리"
+msgstr "2 critters per egg"
+
+msgid "깬 벌레 +1.5초"
+msgstr "Hatchlings last 1.5s longer"
+
+msgid "깬 벌레 무는 횟수 +1"
+msgstr "Hatchlings bite once more"
+
+msgid "깨는 시간 1 → 0.4초"
+msgstr "Eggs hatch in 0.4s (was 1s)"
+
+msgid "매화에 맞은 졸병 셋에 하나도 알"
+msgstr "1 in 3 grunts hit by plum blossoms also leaves an egg"
+
+msgid "깬 벌레 최대 3 → 5"
+msgstr "Up to 5 hatchlings (was 3)"
+
+msgid "먹 옮겨 번짐"
+msgstr "Spreading Ink"
+
+msgid "먹에 쓰러진 졸병 자리에 먹 웅덩이가 번져 든 적을 느리게 한다"
+msgstr "Grunts felled by ink leave a spreading pool that slows foes inside"
+
+msgid "웅덩이 +1초"
+msgstr "Pools last 1s longer"
+
+msgid "웅덩이에 처음 든 졸병 0.3초 묶임"
+msgstr "Grunts first stepping into a pool are held 0.3s"
+
+msgid "웅덩이 반경 +25"
+msgstr "Pool radius +25"
+
+msgid "화폭에 갇힌 졸병 자리에도 웅덩이"
+msgstr "Grunts caught in the canvas also leave a pool"
+
+msgid "웅덩이 최대 4 → 6개"
+msgstr "Up to 6 pools (was 4)"
+
+msgid "끝난 웅덩이가 가까운 졸병에게 옮겨 번짐"
+msgstr "An expiring pool spreads to the nearest grunt"
+
+#: data/upgrades/filler_cards.tres:title
+msgid "약초 꾸러미"
+msgstr "Herb Pouch"
+
+#: data/upgrades/filler_cards.tres:description
+msgid "체력을 최대의 30%만큼 채운다\n이 판에서 한 번 쓰고 끝"
+msgstr "Restore 30% of max HP\nOne use, this run only"
+
+#: data/upgrades/filler_cards.tres:title
+msgid "덧막기"
+msgstr "Extra Block"
+
+#: data/upgrades/filler_cards.tres:description
+msgid "먹 고리 막기를 2번 더 두른다\n다음 숨 고르기까지"
+msgstr "2 more ink-ring blocks\nUntil the next Breather"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "벽력돌파 · 벼락 길"
+msgstr "Bolt Rush · Lightning Road"
+
+#: data/upgrades/gwanggaeto.tres:description
+msgid "내리친 길 위에\n벼락 다섯 줄기가 차례로 떨어진다"
+msgstr "Five bolts strike one by one\nalong the path you charged"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "뇌진격 · 땅 가르기"
+msgstr "Thunderquake · Earth Split"
+
+#: data/upgrades/gwanggaeto.tres:description
+msgid "내리칠 때마다 땅이 네 갈래로\n멀리 갈라지며 줄 위 적을 친다"
+msgstr "Each slam splits the ground four ways,\nhitting enemies along the cracks"
+
+#: data/upgrades/sejong.tres:title
+msgid "유성 · 떠도는 별"
+msgstr "Meteor · Wandering Stars"
+
+#: data/upgrades/sejong.tres:description
+msgid "유성이 떨어지면 작은 별 셋이\n4초간 둘레를 돌며 적을 친다"
+msgstr "When the meteor lands, three small stars\ncircle you for 4 seconds, striking enemies"
+
+#: data/upgrades/sejong.tres:title
+msgid "정음진 · 스물여덟 자"
+msgstr "Hangul Circle · Twenty-Eight Letters"
+
+#: data/upgrades/sejong.tres:description
+msgid "글자 고리가 끝날 때\n스물여덟 자가 사방으로 날아간다"
+msgstr "When the letter ring ends,\ntwenty-eight letters fly out all around"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "발묵 · 먹 튀김"
+msgstr "Ink Bloom · Ink Spatter"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "번진 먹에서 방울 넷이 튀어\n떨어진 자리마다 먹이 번진다"
+msgstr "Four drops fly from the spreading ink,\nblooming wherever they land"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "매화 · 꽃벌"
+msgstr "Plum · Blossom Bees"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "매화가 필 때마다\n벌 넷이 날아올라 적을 문다"
+msgstr "Every time the plum blooms,\nfour bees fly up and sting enemies"

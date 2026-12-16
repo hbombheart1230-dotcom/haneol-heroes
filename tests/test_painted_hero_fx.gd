@@ -149,7 +149,7 @@ func test_art_colours_and_hollow_centres() -> void:
 			var bad := 0
 			var in_band := 0
 			var tinted := 0
-			var want: Vector2 = {"oidang": Vector2(85, 170), "jungnim": Vector2(85, 170), "mukpo": Vector2(255, 320)}[b]
+			var want: Vector2 = {"oidang": Vector2(85, 170), "jungnim": Vector2(85, 170), "mukpo": Vector2(15, 40)}[b]
 			for y in img.get_height():
 				for x in img.get_width():
 					var c := img.get_pixel(x, y)
@@ -163,7 +163,7 @@ func test_art_colours_and_hollow_centres() -> void:
 						tinted += 1
 						in_band += 1 if c.h * 360.0 >= want.x and c.h * 360.0 <= want.y else 0
 			assert_int(bad).override_failure_message("%s/%s" % [b, n]).is_equal(0)
-			# 대장 고유색 (boss_colors_12-13): 연못 연두·대나무 초록은 노랑(60°) 쪽이 아니라 푸른 초록 쪽, 먹 포도빛은 자주.
+			# 대장 고유색 (boss_colors_12-13): 연못 연두·대나무 초록은 노랑(60°) 쪽이 아니라 푸른 초록 쪽, 묵포공은 먹 밤빛 (12-15 사용자 '적장 보라 바꿔': 보라는 사임당 몫).
 			# 색 화소가 있어야 하고 (먹만은 아님), 그 대부분이 제 색 띠 안 (평균이 아니라 비율: 0°/360° 둘레에서 안 틀어짐)
 			assert_int(tinted).override_failure_message("%s/%s" % [b, n]).is_greater(0)
 			assert_float(float(in_band) / tinted).override_failure_message("%s/%s" % [b, n]).is_greater_equal(0.8)
@@ -171,11 +171,9 @@ func test_art_colours_and_hollow_centres() -> void:
 				assert_float(img.get_pixel(48, 48).a).override_failure_message("%s/%s" % [b, n]).is_less(0.05)
 
 
-func test_toggles_compare_three_grades() -> void:
-	var tt := load("res://data/feel/test_toggles.tres") as TestTogglesData
+## 파일 값 = 영웅급 (사용자 "전부 영웅급", 12-14 시험 스위치 접음).
+func test_files_are_hero_grade() -> void:
 	for b: String in BOSSES:
-		var hit := tt.items.filter(func(it: Dictionary) -> bool: return it["id"] == StringName(b + "_fx"))
-		assert_int(hit.size()).override_failure_message(b).is_equal(1)
-		assert_array(hit[0]["names"]).contains_exactly(["지금", "강하게", "영웅급"])
-		assert_str(hit[0]["prop"]).is_equal("grade")
-		assert_int(hit[0]["default"]).is_equal(2)
+		var fx := load("res://data/vfx/enemy/%s_fx.tres" % b) as EnemyFxSet
+		assert_object(fx).override_failure_message(b).is_not_null()
+		assert_int(fx.grade).override_failure_message(b).is_equal(EnemyFxSet.Grade.HERO)

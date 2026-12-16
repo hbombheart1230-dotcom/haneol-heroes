@@ -15,6 +15,9 @@ const SECTION := "controls"
 
 ## 스킬 버튼 표시·사용. 기본은 끔 (한 손 제스처가 기본 조작).
 static var skill_button_enabled: bool = false
+## 내닫기 감도·기 모으기 시작 단계 (0 둔감, 1 보통, 2 민감 — 값은 InputSensitivity, 저장, 처음엔 보통).
+static var dash_sense: int = 1
+static var charge_start: int = 1
 ## 설정 화면: 효과음·음악 크기 (0~1), 타격 진동, 이야기 보기.
 static var sfx_volume: float = 0.8
 static var music_volume: float = 0.8
@@ -29,8 +32,6 @@ static var difficulty_id: StringName = &"normal"
 static var show_stats: bool = false
 ## 적 머리 위 체력 막대.
 static var enemy_hp_bars: bool = true
-## 맞은 까닭 표시 (시험판만, 설정 아래 작은 단추, 저장, 처음엔 끔): 맞은 순간 친 쪽으로 붓 화살표 + 꼬리표 (HitCue).
-static var hit_cue: bool = false
 ## 손맛 비교 스위치 고른 차례 (시험판만, id → 차례, TestToggles).
 static var test_toggles: Dictionary = {}
 ## 시험판 '모두 열기' (OpenAll): 영웅·전장·난이도를 기록과 상관없이 열어 보인다. 출시 빌드는 이 값을 무시한다.
@@ -183,6 +184,8 @@ static func load_settings(path: String = "") -> void:
 		return
 	SaveMigration.migrate(cfg)  # 옛 저장(버전 칸 없음 = 0)을 지금 모양으로 (저장 때 버전이 파일에 적힌다)
 	skill_button_enabled = bool(cfg.get_value(SECTION, "skill_button_enabled", skill_button_enabled))
+	dash_sense = int(cfg.get_value(SECTION, "dash_sense", 1))
+	charge_start = int(cfg.get_value(SECTION, "charge_start", 1))
 	sfx_volume = clampf(float(cfg.get_value("sound", "sfx_volume", sfx_volume)), 0.0, 1.0)
 	music_volume = clampf(float(cfg.get_value("sound", "music_volume", music_volume)), 0.0, 1.0)
 	haptics_enabled = bool(cfg.get_value("sound", "haptics", haptics_enabled))
@@ -192,7 +195,6 @@ static func load_settings(path: String = "") -> void:
 	show_stats = bool(cfg.get_value("display", "dev_stats", false))
 	enemy_hp_bars = bool(cfg.get_value("display", "enemy_hp_bars", enemy_hp_bars))
 	combo_text = bool(cfg.get_value("display", "combo_text", combo_text))
-	hit_cue = bool(cfg.get_value("dev", "hit_cue", false))
 	var tt: Variant = cfg.get_value("dev", "test_toggles", {})
 	test_toggles = tt if tt is Dictionary else {}
 	test_open_all = bool(cfg.get_value("dev", "test_open_all", false))
@@ -257,6 +259,8 @@ static func save_settings(path: String = "") -> Error:
 	cfg.load(path)  # 다른 항목 보존 (없으면 무시)
 	SaveMigration.migrate(cfg, true)  # 버전 칸·쓴 판을 적는다 (더 새 저장이면 버전은 그대로 둠)
 	cfg.set_value(SECTION, "skill_button_enabled", skill_button_enabled)
+	cfg.set_value(SECTION, "dash_sense", dash_sense)
+	cfg.set_value(SECTION, "charge_start", charge_start)
 	cfg.set_value("sound", "sfx_volume", sfx_volume)
 	cfg.set_value("sound", "music_volume", music_volume)
 	cfg.set_value("sound", "haptics", haptics_enabled)
@@ -268,7 +272,6 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("display", "dev_stats", show_stats)
 	cfg.set_value("display", "enemy_hp_bars", enemy_hp_bars)
 	cfg.set_value("display", "combo_text", combo_text)
-	cfg.set_value("dev", "hit_cue", hit_cue)
 	cfg.set_value("dev", "test_toggles", test_toggles)
 	cfg.set_value("dev", "test_open_all", test_open_all)
 	cfg.set_value("game", "tutorial_enabled", tutorial_enabled)

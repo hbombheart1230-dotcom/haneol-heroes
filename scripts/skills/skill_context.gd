@@ -99,6 +99,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	HeroRally.from = player  # 되찾기: 영웅이 준 피해만 센다 (안에서 다른 피해가 나도 앞 값으로 되돌림)
 	h.damage(dmg)
 	HeroRally.from = prev_from
+	SynergyState.on_hit(self, en, dmg)  # 갈래 규칙 물살: 피해 뒤 밀기 (날림 주사위 EnemyFling.maybe보다 먼저 — 한 기술 한 날림)
 	if summon:
 		BossFrame.summon_end(en)
 	BossSkillBreak.clear(en)
@@ -179,7 +180,7 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 	if skill == null or skill.vfx_impact == null:
 		return
 	var v := skill.vfx_impact
-	if v.has_bolt() and fx:
+	if v.has_bolt() and fx and GrowthStep.on(v.bolt_from_stage, skill.vfx_level):
 		var bs := LookDecor.bolt_style(v)  # 기술 모습 성장: 색·먹 그림자
 		fx.add_bolt(pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time, bs[0], v.bolt_segments,
 			v.bolt_jitter, SkillCtxFx.bolt_alpha(self, v), bs[1], bs[2])
@@ -190,7 +191,7 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 		radius if fit_radius >= 0.0 else 0.0)
 	SkillCtxFx.edge_marks(self, v, pos, fit_radius if fit_radius >= 0.0 else radius)
 	Feedback.impact_haptic()
-	SkillStageFx.play(skill.impact_sfx, 0.06)
+	SkillStageFx.play(SkillFxGate.impact_sound(skill), 0.06)
 
 
 ## 지연 기술의 예고 (vfx_impact.gather_*): 떨어질·펼쳐질 자리로 기운이 모인다.

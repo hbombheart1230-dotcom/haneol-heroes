@@ -15,13 +15,23 @@ const HEROES := {
 	"yi_sun_sin": [0.55, 12, [0.25, 0.25, 0.25], 1.35],
 	# 2026-12-04 v3 (사용자 "딜은 그대로 두고 범위·시간·속도로", 영웅마다 자기 축): 광개토 평타 간격 0.76→0.70 (+8%),
 	# 사임당 3타 뒤 1타 앞 배율 0.909→0.7 (+11%, 간격 0.66 그대로 — 0.60이면 한 타 동작 0.364초에 잘림) — 한 타 피해 그대로.
-	"gwanggaeto": [0.8, 22, [0.414, 0.461, 0.645], 1.10],
+	# 12-15 광개토 3타 (1타 뺌, chain_first_step 2): 도는 동작은 2·3타뿐 → 간격 (2→3, 3→2). 3타 강타가 두 타에 한 번이라
+	# 자동 평타 초당 피해가 오른다 (예전 대비 1.18배, 메인 승인 상한 1.20) — 위력은 1번 기술 피해로 맞춘다.
+	"gwanggaeto": [0.8, 22, [0.461, 0.645], 1.20],
 	"shin_saimdang": [0.6, 10, [0.40, 0.42, 0.462], 1.20],
 }
 
 
-func _gaps(interval: float, mults: Array) -> Array:  # [1→2, 2→3, 3→1]
+func _gaps(interval: float, mults: Array) -> Array:  # [1→2, 2→3, 3→1] (예전 1·2·3 바퀴)
 	return [interval * mults[1], interval * mults[2], interval * mults[0]]
+
+
+## 이 영웅이 실제로 도는 바퀴의 간격 (chain_first_step부터, 마지막 타 → 첫 타 포함).
+func _cycle_gaps(d: BasicAttackData) -> Array:
+	var out := []
+	for s in range(d.chain_first_step, d.chain_len + 1):
+		out.append(d.melee_interval * ComboSteps.at(d.step_gap_mults, ComboSteps.next_step(s, d), 1.0))
+	return out
 
 
 func _sum(a: Array) -> float:
@@ -36,17 +46,19 @@ func test_melee_gaps_match_plan_and_dps_holds() -> void:
 		var h: HeroData = load("res://data/heroes/%s.tres" % id)
 		var d := h.attack
 		var plan: Array = HEROES[id]
-		var gaps := _gaps(d.melee_interval, Array(d.step_gap_mults))
-		for i in 3:
+		var gaps := _cycle_gaps(d)
+		assert_int(gaps.size()).override_failure_message(id).is_equal(plan[2].size())
+		for i in gaps.size():
 			assert_float(gaps[i]).override_failure_message("%s gap %d" % [id, i]).is_equal_approx(plan[2][i], 0.01)
-		var hits := 2.0 + d.heavy_damage_mult
-		var old_tap: float = plan[1] * hits / _sum(_gaps(plan[0], OLD_MULTS))
+		var old_hits := 2.0 + d.heavy_damage_mult
+		var hits := gaps.size() - 1.0 + d.heavy_damage_mult
+		var old_tap: float = plan[1] * old_hits / _sum(_gaps(plan[0], OLD_MULTS))
 		var new_tap := d.melee_damage * hits / _sum(gaps)
-		var old_auto: float = plan[1] * hits / (plan[0] * 3.0)
-		var new_auto := d.melee_damage * hits / (d.melee_interval * 3.0)
+		var old_auto: float = plan[1] * old_hits / (plan[0] * 3.0)
+		var new_auto := d.melee_damage * hits / (d.melee_interval * gaps.size())
 		assert_float(new_tap / old_tap).override_failure_message("%s tap dps %.3f" % [id, new_tap / old_tap]).is_between(0.95, plan[3])
 		assert_float(new_auto / old_auto).override_failure_message(id + " auto dps").is_between(0.95, plan[3])  # 승인된 영웅별 상한 (순신 쾌검 +30%)
-		assert_float(_sum(gaps)).override_failure_message(id + " tap still faster than auto").is_less(d.melee_interval * 3.0)
+		assert_float(_sum(gaps)).override_failure_message(id + " tap still faster than auto").is_less(d.melee_interval * gaps.size())
 		# 한 타 동작이 간격 안에서 끝까지 보인다 (실제 재생 길이 = 시트 attack 길이 ÷ 휘두르기 배율 ≤ 가장 짧은 간격)
 		var sheet := h.sprite_sheet
 		var i := sheet.anim_names.find("attack")

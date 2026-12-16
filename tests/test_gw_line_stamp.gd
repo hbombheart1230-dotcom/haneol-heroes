@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 ## 광개토 2번·3번 그림 (사용자 18.9 "색 모양 거의 비슷해 보라색 금색 둥근원형" → 12-09 줄·도장 → 12-14 '18.9 손맛' 되돌림, 메인):
-## 2번 벽력돌파 = 착지 먹 고리 110 + 모이는 입자 10 + 끝 벼락 420 (12-09의 길 붓 번개 한 줄은 그대로),
+## 2번 벽력돌파 = 20.0 그림 그대로 (사용자 12-14 아침 '이미지는 지금 게 맘에 든다' → 먹 고리 0 · 모이는 입자 0 · 끝 벼락 220, 길 붓 번개 한 줄),
 ## 3번 정복자의 일격 = 컷인 + 도는 왕관 고리 (조각 10) — 금색은 무력화 전용이라 왕관 고리는 쪽빛 띠 (금 없음), '王' 도장은 그대로.
-## 판정은 그대로. 시험 스위치 '광개토 2·3번 그림' 끔이면 12-09 그림 (data/feel/test_toggles.tres).
+## 판정은 그대로. 12-09 그림은 12-14에 스위치와 함께 뺌 (18.9 그림이 기본).
 
 const HERO := "res://data/heroes/gwanggaeto.tres"
 const CROWN_RAMP := "res://data/vfx/ramp/gwanggaeto_crown.tres"
@@ -12,13 +12,13 @@ func _kit() -> SkillKit:
 	return (ResourceLoader.load(HERO, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData).kit
 
 
-func test_thunder_trail_189_look() -> void:
+func test_thunder_trail_20_look() -> void:
 	var t := _kit().dash as ThunderTrailSkill
-	assert_float(t.land_ring).is_equal(110.0)
+	assert_float(t.land_ring).is_equal(0.0)
 	assert_object(t.line_tex).is_not_null()
 	assert_bool(t.range_rings).is_false()
-	assert_int(t.vfx_impact.gather_count).is_equal(10)
-	assert_float(t.vfx_impact.bolt_height).is_equal(420.0)
+	assert_int(t.vfx_impact.gather_count).is_equal(0)
+	assert_float(t.vfx_impact.bolt_height).is_equal(220.0)
 	assert_float(t.width).is_equal(110.0)  # 판정 그대로
 	assert_int(t.damage).is_equal(35)
 
@@ -32,8 +32,10 @@ func test_conqueror_189_crown_and_stamp() -> void:
 	var v := c.vfx_impact
 	assert_str(v.decal.resource_path).is_equal("res://assets/vfx/royal_shock.png")
 	assert_float(v.decal_spin).is_equal(1.0)
-	assert_int(v.decal_layers).is_equal(2)
-	assert_int(v.piece_count).is_equal(10)
+	assert_int(v.decal_layers).is_equal(1)  # 안 D 12-15 '아직 심하다': 겹 2→1, 조각 10→6, 0·1단계는 얇은 먹 고리 (본 그림 2단계부터)
+	assert_int(v.piece_count).is_equal(6)
+	assert_int(v.decal_from_stage).is_equal(2)
+	assert_int(v.bolt_from_stage).is_equal(3)
 	assert_str(v.ramp.resource_path).is_equal(CROWN_RAMP)
 	assert_float(c.radius).is_equal(250.0)  # 판정 그대로
 	assert_int(c.damage).is_equal(70)

@@ -8,7 +8,7 @@ extends RefCounted
 
 static func on_damaged(e: Enemy, applied: int) -> void:
 	var feel := Feedback.feel_data()
-	e._flash = feel.flash_time
+	BossFlash.hit(e, feel.flash_time)  # 대장급은 짧게·실제 시간·끝난 뒤 쉼 (BossFlashData)
 	e._last_damage = applied
 	if e.target and is_instance_valid(e.target):
 		var d := e.global_position - e.target.global_position
@@ -44,9 +44,10 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 static func update_mult(e: Enemy) -> void:
 	if e.brain == null:
 		return
-	var facing := ShieldBlock.facing(e, e.attack.aim_dir if e.attack and e.attack.is_busy() else EnemySteer.dir_to_target(e))  # 세운 방패는 고정 앞면
+	var to_p := EnemySteer.dir_to_target(e)
+	var facing := ShieldBlock.facing(e, e.attack.aim_dir if e.attack and e.attack.is_busy() else to_p)  # 세운 방패는 고정 앞면
 	e._bonus = EnemyHits.bonus_flags(e)
-	var m := e.brain.damage_mult(e.attack, facing, EnemySteer.dir_to_target(e), e.affix.damage_taken_mult if e.affix else 1.0) \
+	var m := e.brain.damage_mult(e.attack, facing, to_p, e.affix.damage_taken_mult if e.affix else 1.0) \
 		* HitBonus.mult(e._bonus, EnemyHits.impact()) * HeroGrowth.run_damage_mult * (0.0 if e.phase_invuln > 0.0 else 1.0) * FixedGiant.mult(e) * BossBreak.mult(e)  # 영웅 성장 피해 배율 · 고정 거대형 뱃전
 	if is_equal_approx(m, e._damage_mult):
 		return

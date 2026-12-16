@@ -151,5 +151,25 @@
       "end": 1.6,
       "aim": true
     }
-  ]
+  ],
+  "live3d_id": "gu_jurchen_bow",
+  "live3d_render_scale": 2.0,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Archery_Shot_1",
+      "loop": false,
+      "times": [
+        0.0,
+        0.27,
+        0.45,
+        0.64,
+        0.82,
+        1.0
+      ],
+      "strike_i": 5
+    }
+  ],
+  "live3d_run_px": 100.7,
+  "live3d_max_tex": 2048
 }

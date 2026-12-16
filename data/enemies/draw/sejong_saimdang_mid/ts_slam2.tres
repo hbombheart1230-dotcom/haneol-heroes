@@ -13,6 +13,7 @@ damage = 20
 cooldown = 3.4
 recovery = 0.9
 bypass_cap = true
+live_anim = &"l1_attack"
 
 [resource]
 script = ExtResource("1_atk")
@@ -30,3 +31,4 @@ follow_gap = 0.35
 draw_name = "두 번 내려찍기"
 draw_tags = PackedStringArray("combo")
 move_tag = &"칼1"
+live_anim = &"l1_attack"

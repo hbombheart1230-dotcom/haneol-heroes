@@ -138,3 +138,30 @@
 2. APK 의 `assets/.godot/imported/*` 크기를 각 `.import` 의 `path=` 로 원본에 이어 붙여 묶는다 (zip 의 compress_size).
 3. 두 APK 비교는 파일 이름에서 `-<md5>` 를 지우고 같은 이름끼리 뺀다.
 4. 쓰이는지: 원본의 `res://` 경로와 `.import` 의 uid 를 `scripts/ scenes/ data/ assets/` 의 .gd·.tres·.tscn 에서 찾는다 (`tests/test_export_excludes.gd` 가 제외 목록에 대해 같은 일을 한다).
+
+## 2026-12-14 다시 재기 (test/20.2 d6f23dcc, pck 462.6 MiB)
+
+- 20.2 머리에서 내보낸 pck를 원본 경로별로 묶고, project.godot에서 시작해 경로·uid·class_name·바이너리 .scn 의존을 따라가는 도달 검사를 돌렸다.
+  **안 쓰는 것은 거의 없다**: 3D로 바뀐 적도 구운 시트를 계속 쓴다 (시체 그림·동작 길이·3D 끔 시험 스위치·모델 실패 대비, `enemy_sprite_3d.gd`).
+- 뺀 것 (내보내기 제외, 3.0 MiB, 88개): 옛 시트 셋 `shield_wa_56`·`shield_biryeo`·`mk_mantis`, 어느 무대에도 안 나오는 중간 우두머리 다섯
+  (mk_squirrel·cc2_frog·myeong_ronin·noryang_ironclad·fg_driver — 정예판만 씀)의 데이터·소개 .tres·초상, `vfx/scorch.png`·`vfx/fire_counter.png`, 체력 강화 아이콘 4.
+- 함정: `data/feel/stride_table.tres`는 모든 시트 경로를 글자 열쇠로 적어 둬 단순 경로 검색으로는 다 '쓰임'으로 보인다.
+- Play: Godot AAB는 게임 자료를 install-time 애셋 팩(`assetPackInstallTime`)에 넣는다. 한도는 기본 모듈 500MB·애셋 팩 하나 1.5GB·합 4GB
+  (support.google.com/googleplay/android-developer/answer/9859372), 200MB는 모바일 데이터 경고뿐. 자세한 예상·나눌 계획은 메인 노트 apk_size_12-14.md.
+
+## 2026-12-15 3D 적 텍스처 VRAM 압축 (사용자 "당연한 거 아냐? ASTC")
+
+- 대상: `assets/live3d/<적>/albedo.png` 67장 (대장·정예·중장·잡몹 3D 모델). 영웅 4명과 `props`(무기)는 그대로.
+  `compress/mode=2`(VRAM), 밉맵 켬. 프로젝트 설정 `import_etc2_astc=true` 이미 켜짐.
+- 20.7(16e54e23) Android pck를 deflate로 잰 크기 (APK는 assets를 deflate로 담는다, 20.6 APK에서 확인):
+  | | pck | deflate(APK 몫) | 3D 텍스처 71장 deflate |
+  |---|---|---|---|
+  | 전 (무손실 63·손실 WebP 8) | 956.3 MiB | 947.1 | 357.9 |
+  | ASTC 4x4 (`high_quality=true`) | 928.8 | 891.9 (−55) | 302.8 |
+  | **ETC2 (`high_quality=false`, 채택)** | 766.1 | **724.1 (−223)** | 135.0 |
+- ASTC 4x4는 픽셀당 8비트라 무손실 파일과 크기가 거의 같다. 이미 손실 WebP였던 대장 4개는 오히려 3.6 MiB씩 커진다.
+  알베도에 알파가 없어 ETC2는 RGB 4비트.
+- 비디오 메모리: 2048 무손실 = RGBA8+밉맵 약 21 MiB → ETC2 약 2.7 MiB (ASTC 5.3 MiB).
+- 근접 비교 (`tools/live3d/vram_closeup.gd`, 대장 와키자카·신라 구원, 정예 이마이·다카하시, 중장 까망이·사스, 1배·2배):
+  같은 pck를 두 번 찍은 잡음 PSNR 40~65 dB, ASTC 39.7~52.8, ETC2 37.4~43.9 → 눈으로 차이 없음. 무손실로 남긴 모델 없음.
+- 지킴이: `tests/test_live3d_vram_import.gd` (적 = VRAM·ETC2·밉맵, 영웅 그대로, 예외는 KEEP_LOSSLESS).

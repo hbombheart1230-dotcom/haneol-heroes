@@ -17,10 +17,14 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/plum_dmg.png" id="icon_plum_dmg"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/guard.png" id="icon_vitality"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/brush.png" id="icon_brush"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/ink_splash.png" id="icon_ink_splash"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/flower_bees.png" id="icon_flower_bees"]
 
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/shin_saimdang_inked.tres" id="syn_a"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/shin_saimdang_ink_trap.tres" id="syn_b"]
+[ext_resource type="Resource" path="res://data/upgrades/branch_rules/shin_saimdang_egg.tres" id="rule_egg"]
+[ext_resource type="Resource" path="res://data/upgrades/branch_rules/shin_saimdang_pool.tres" id="rule_pool"]
 [ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
 [sub_resource type="Resource" id="Mod_critter_more_0"]
 script = ExtResource("3_mod")
@@ -317,12 +321,57 @@ max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_brush_v0"), SubResource("Mod_brush_v1")])
 
+[sub_resource type="Resource" id="Mod_ink_splash_0"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"splash_drops"
+op = 0
+value = 4.0
+
+[sub_resource type="Resource" id="Up_ink_splash"]
+script = ExtResource("2_up")
+vfx_level_gain = 3
+id = &"ink_splash"
+title = "발묵 · 먹 튀김"
+description = "번진 먹에서 방울 넷이 튀어
+떨어진 자리마다 먹이 번진다"
+icon = ExtResource("icon_ink_splash")
+color = Color(0.78, 0.8, 0.86, 1)
+max_stacks = 1
+weight = 1.0
+branch = &"ink"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_splash_0")])
+
+[sub_resource type="Resource" id="Mod_flower_bees_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"flower_bees"
+op = 0
+value = 4.0
+
+[sub_resource type="Resource" id="Up_flower_bees"]
+script = ExtResource("2_up")
+vfx_level_gain = 3
+id = &"flower_bees"
+title = "매화 · 꽃벌"
+description = "매화가 필 때마다
+벌 넷이 날아올라 적을 문다"
+icon = ExtResource("icon_flower_bees")
+color = Color(0.62, 0.88, 0.48, 1)
+max_stacks = 1
+weight = 1.0
+branch = &"critter"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_flower_bees_0")])
+
 [sub_resource type="Resource" id="Branch_ink"]
 script = ExtResource("5_branch")
 id = &"ink"
 title = "먹"
 color = Color(0.78, 0.8, 0.86, 1)
 frame = Color(0.5, 0.52, 0.6, 1)
+reward = SubResource("Up_ink_splash")
+reward_at = 6
+rule = ExtResource("rule_pool")
 
 [sub_resource type="Resource" id="Branch_critter"]
 script = ExtResource("5_branch")
@@ -330,6 +379,9 @@ id = &"critter"
 title = "벌레"
 color = Color(0.62, 0.88, 0.48, 1)
 frame = Color(0.48, 0.7, 0.36, 1)
+reward = SubResource("Up_flower_bees")
+reward_at = 6
+rule = ExtResource("rule_egg")
 
 [resource]
 script = ExtResource("1_pool")

@@ -9,8 +9,11 @@ extends SkillDef
 @export var hit_interval: float = 0.5
 ## 0보다 크면 펼쳐지는 순간 고리 안 적을 이만큼(px) 바깥으로 날린다 (큰 기술 = 크게 날림, EnemyLaunch).
 @export var launch_px: float = 0.0
-## 고리 밑에 깔리는 정음 자모 그림 (함께 돈다).
+## 고리 밑에 깔리는 정음 자모 그림 (함께 돈다). 비우면 원판 없이 ring_color 얇은 붓 고리만 (세종 12-15 '나').
 @export var ring_art: Texture2D
+## 글자 색과 얇은 고리 색 (세종 12-15 '가': 청록·흰빛 — 둥근 금빛 판은 해시계 몫).
+@export var glyph_color: Color = UiStyle.GOLD
+@export var ring_color: Color = Color(UiStyle.GOLD, 0.25)
 ## 펼치는 순간 고리 안에 적이 있으면 짧은 멈춤(초, 0이면 없음; 세종 0.04 — 사용자 "펼칠 때 한 방" 2026-11-26).
 @export var open_stop: float = 0.0
 @export_group("적 위로 (사용자 2026-12-04 숏폼 A)")
@@ -30,6 +33,14 @@ extends SkillDef
 @export_group("큰 변형 · 두 겹 고리")
 ## 0보다 크면 이 반경으로 바깥 고리가 하나 더 (반대로 돈다).
 @export var outer_radius: float = 0.0
+@export_group("갈래 간판 · 스물여덟 자 (글자 갈래 6장, 메인 12-16)")
+## 0보다 크면 안 고리가 끝날 때 그 자리에서 훈민정음 글자 이 수만큼이 사방으로 날아가 닿는 적을 꿰뚫어 친다.
+@export var burst_glyphs: int = 0
+@export var burst_letters: String = "ㄱㅋㆁㄷㅌㄴㅂㅍㅁㅈㅊㅅㆆㅎㅇㄹㅿㆍㅡㅣㅗㅏㅜㅓㅛㅑㅠㅕ"
+@export var burst_speed: float = 560.0
+@export var burst_life: float = 0.7
+@export var burst_damage: int = 12
+@export var burst_px: int = 56
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -46,7 +57,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 				ComboSteps.push_out(en, center, launch_px, 0.0)
 	if max_rings > 0:
 		_trim(ctx, max_rings - (2 if outer_radius > 0.0 else 1))
-	_ring(ctx, radius, 3.2, center, follow)
+	var inner := _ring(ctx, radius, 3.2, center, follow)
+	if burst_glyphs > 0:
+		inner.finale = func(at: Vector2) -> void: burst(ctx, at)
 	if outer_radius > 0.0:  # 바깥 고리는 가운데 적을 따로 치지 않는다 (두 겹이어도 가운데 적은 한 번씩)
 		_ring(ctx, outer_radius, -2.4, center, follow).hit_core = false
 	if ctx.fx and range_rings:
@@ -75,6 +88,8 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 	o.hit_interval = hit_interval
 	o.spin_speed = spin
 	o.art = ring_art
+	o.glyph_color = glyph_color
+	o.ring_color = ring_color
 	o.over_z = over_z
 	o.glyph_scale = glyph_scale
 	o.write_sfx = write_sfx if spin > 0.0 else &""  # 바깥 고리는 소리 없이 (두 번 울리지 않게)
@@ -85,6 +100,29 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 	o.add_to_group(OrbitGlyphs.GROUP)
 	ctx.add_to_world(o, at)
 	return o
+
+
+## 글자 갈래 간판: at에서 글자 burst_glyphs개가 사방으로 (꿰뚫음). 반환: 쏜 수 (시험).
+func burst(ctx: SkillContext, at: Vector2) -> int:
+	if burst_glyphs <= 0 or ctx == null or ctx.player == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
+		return 0
+	var n := 0
+	for i in burst_glyphs:
+		var dir := Vector2.from_angle(TAU * i / float(burst_glyphs))
+		var ch := burst_letters[i % burst_letters.length()] if burst_letters != "" else "ㄱ"
+		var p := ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
+			pr.direction = dir
+			pr.speed = burst_speed
+			pr.lifetime = burst_life
+			pr.pierce = true
+			pr.damage = burst_damage
+			pr.glyph = ch
+			pr.glyph_px = burst_px
+			pr.glyph_color = glyph_color)
+		if p:
+			p.global_position = at
+			n += 1
+	return n
 
 
 ## 이 영웅의 글자 고리를 keep개만 남기고 오래된 것부터 지운다 (4타마다 고리가 겹쳐 쌓이지 않게).
@@ -98,4 +136,4 @@ func _trim(ctx: SkillContext, keep: int) -> void:
 			mine.append(o)
 	mine.sort_custom(func(x: OrbitGlyphs, y: OrbitGlyphs) -> bool: return x.age() > y.age())
 	for i in maxi(mine.size() - maxi(keep, 0), 0):
-		mine[i].queue_free()
+		mine[i].end_now()  # 끝마무리(스물여덟 자)는 지워질 때도 (독립 검토 12-16: 잇단 정음진이 고리를 늘 지워 안 나왔다)

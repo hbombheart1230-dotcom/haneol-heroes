@@ -6,11 +6,11 @@ const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 ## 고해상 render_scale (크기 기준표 12-13, 네 영웅 평균 키 기준) — 구현 식을 다시 셈하지 않고 고정 값으로.
 const HIRES := {
-	"res://data/enemies/yodong_murongxi.tres": 3.40625,
-	"res://data/enemies/four_garrisons_chief.tres": 3.25,
+	"res://data/enemies/yodong_murongxi.tres": 3.5,
+	"res://data/enemies/four_garrisons_chief.tres": 3.5,
 	"res://data/enemies/tsushima_pirate_chief.tres": 3.28125,
-	"res://data/enemies/silla_relief_chief.tres": 2.90625,
-	"res://data/enemies/noryang_shimazu.tres": 3.1875,
+	"res://data/enemies/silla_relief_chief.tres": 3.25,
+	"res://data/enemies/noryang_shimazu.tres": 3.40625,
 	"res://data/enemies/chochungdo2_mantis.tres": 3.5,
 	"res://data/enemies/mukpodo_squirrel.tres": 3.40625,
 	"res://data/enemies/myeongnyang_kurushima.tres": 3.5,
@@ -132,7 +132,7 @@ func test_live_key_only_while_attacking() -> void:
 	assert_str(EnemySprite3D.live_key(e, String(atk.anim), d)).is_equal(String(atk.anim))
 
 
-## 나: 걷기 재생 빠르기는 실제 이동 ÷ 1배속 빠르기 (0.4~1.6배로 묶음). 설정이 없으면 스프라이트 속도.
+## 나: 걷기 재생 빠르기는 실제 이동 ÷ 1배속 빠르기 (EnemySprite3D.RUN_RATE_MIN~MAX로 묶음). 설정이 없으면 스프라이트 속도.
 func test_run_rate_follows_velocity() -> void:
 	var e := _enemy(BOSSES.keys()[0], true)
 	var d: Live3DHeroData = EnemySprite3D.rig_of(e).data
@@ -140,10 +140,23 @@ func test_run_rate_follows_velocity() -> void:
 	e.velocity = Vector2(d.run_px_per_sec * EnemySprite.look(e), 0)  # 보폭은 그려진 크기 따라
 	assert_float(EnemySprite3D.run_rate(e, d)).is_equal_approx(1.0, 0.001)
 	e.velocity = Vector2(d.run_px_per_sec * EnemySprite.look(e) * 0.1, 0)
-	assert_float(EnemySprite3D.run_rate(e, d)).is_equal_approx(0.4, 0.001)
+	assert_float(EnemySprite3D.run_rate(e, d)).is_equal_approx(0.1, 0.001)  # 0.1배 이동 = 0.1배 재생 (범위 0.05~4.5, 기마 질주 12-14, 메인 OK)
 	var plain := Live3DHeroData.new()
 	assert_float(EnemySprite3D.run_rate(e, plain)).is_equal(e.sprite.speed_scale)
 
+
+## 사마귀 (달리기가 질주뿐): 따로 받은 걷기 동작 → 느릴 때 걷기(발 맞춘 배율), 빠를 때 달리기 (12-14, 슬로 모션 질주 대신).
+func test_mantis_walks_slow_runs_fast() -> void:
+	var e := _enemy("res://data/enemies/chochungdo2_mantis.tres", true)
+	var d: Live3DHeroData = EnemySprite3D.rig_of(e).data
+	var look := EnemySprite.look(e)
+	e.velocity = Vector2(d.walk_px_per_sec * look, 0)
+	assert_str(EnemySprite3D.move_clip(e, d)).is_equal("walk")
+	assert_float(EnemySprite3D.run_rate(e, d, d.walk_px_per_sec)).is_equal_approx(1.0, 0.001)
+	e.velocity = Vector2(d.run_px_per_sec * look, 0)
+	assert_str(EnemySprite3D.move_clip(e, d)).is_equal("run")
+	var plain := _enemy(BOSSES.keys()[0], true)
+	assert_str(EnemySprite3D.move_clip(plain, EnemySprite3D.rig_of(plain).data)).is_equal("run")
 
 ## 켜면 3D, 끄면 구운 그림 그대로 (3D 동작 필드는 구운 그림에 영향 없음).
 func test_boss_gets_3d_when_on_and_sprite_when_off() -> void:

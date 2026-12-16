@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## 맞은 기록 (18.1, HitRecord·HitRecordLog·HitCue): 친 적을 남기고, 꼬리표는 우리말, 칸 수가 맞고, 판이 끝나면 파일이 남고,
-## 화면 표시는 설정으로만 켜지며 꺼져 있으면 아무것도 그리지 않는다. 시험판(디버그 빌드)만 — headless는 force 없으면 꺼짐.
+## 맞은 기록 (18.1, HitRecord·HitRecordLog): 친 적을 남기고, 꼬리표는 우리말, 칸 수가 맞고, 판이 끝나면 파일이 남는다.
+## 맞은 순간 화면 표시(HitCue)는 12-15에 뺐다 (사용자) — 화면에 붙는 것이 없어야 한다. 시험판(디버그 빌드)만 — headless는 force 없으면 꺼짐.
 
 const TEST_DIR := "user://hitlog_test"
 
@@ -13,7 +13,7 @@ func before_test() -> void:
 	GameSettings.tutorial_done = true
 	GameSettings.hero_picked = true
 	GameSettings.stage_picked = true
-	GameSettings.hit_cue = false
+	GameSettings.test_open_all = false
 	GameSettings.save_settings()
 	HitRecordLog.dir = TEST_DIR
 	HitLog.cur = null
@@ -25,7 +25,7 @@ func after_test() -> void:
 	HitRecordLog.force = false
 	HitRecordLog.dir = HitRecordLog.DIR
 	HitLog.cur = null
-	GameSettings.hit_cue = false
+	GameSettings.test_open_all = false
 	GameSettings.lesson_heroes = PackedStringArray()
 	get_tree().paused = false
 	GameTime.reset()
@@ -81,8 +81,8 @@ func test_hidden_under_hero_or_front_enemy() -> void:
 	assert_bool(HitRecord.hidden(e, p, [e, front])).is_true()
 
 
-## 실제 판: 맞으면 한 줄(칸 수 = 머리 줄), 친 적 이름이 남고, 판이 끝나면 파일이 남는다. 표시는 꺼져 있으면 안 뜬다.
-func test_real_run_writes_lines_and_cue_follows_setting() -> void:
+## 실제 판: 맞으면 한 줄(칸 수 = 머리 줄), 친 적 이름이 남고, 판이 끝나면 파일이 남는다. 화면 표시(HitCue)는 붙지 않는다 (12-15 뺌).
+func test_real_run_writes_lines_and_no_hit_cue() -> void:
 	HitRecordLog.force = true
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	get_tree().root.add_child(main)
@@ -94,8 +94,7 @@ func test_real_run_writes_lines_and_cue_follows_setting() -> void:
 	for i in 5:
 		await get_tree().physics_frame
 	var p: Player = main.player
-	var cue := main.hud.get_node_or_null("HitCue") as HitCue
-	assert_object(cue).is_not_null()
+	assert_object(main.hud.get_node_or_null("HitCue")).is_null()  # 맞은 까닭 표시는 뺐다 (12-15)
 	var e: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
 	e.data = load("res://data/enemies/archer.tres")
 	main.add_child(e)
@@ -110,24 +109,6 @@ func test_real_run_writes_lines_and_cue_follows_setting() -> void:
 	assert_str(cols[HitRecord.COLUMNS.find("enemy")]).is_equal(String(e.data.id))
 	assert_str(cols[HitRecord.COLUMNS.find("cause")]).is_equal("arrow")
 	assert_str(cols[HitRecord.COLUMNS.find("rank")]).is_equal("grunt")
-	assert_bool(cue.shown.is_empty()).is_true()  # 설정이 꺼져 있으면 표시 없음
-	GameSettings.hit_cue = true
-	p._hurt_cd = 0.0
-	p.grant_invulnerability(0.0)
-	for i in 30:
-		await get_tree().physics_frame  # 맞은 뒤 무적이 풀리게
-	HitLog.cur = e
-	var hit := p.apply_hit(3, &"arrow")
-	HitLog.cur = null
-	await get_tree().process_frame
-	assert_bool(hit).is_true()
-	if hit:
-		assert_int(cue.shown.size()).is_equal(1)
-		assert_str(String(cue.shown[0]["tag"])).starts_with("화살")
-		assert_float((cue.shown[0]["dir"] as Vector2).x).is_greater(0.5)  # 친 적 쪽 (오른쪽)
-		await get_tree().create_timer(HitCue.LIFE + 0.2).timeout
-		await get_tree().process_frame
-		assert_bool(cue.shown.is_empty()).is_true()  # LIFE초 뒤 사라짐
 	main.state.player_died()
 	await get_tree().process_frame
 	assert_str(log.path).is_not_empty()
@@ -138,7 +119,7 @@ func test_real_run_writes_lines_and_cue_follows_setting() -> void:
 	await get_tree().process_frame
 
 
-## 설정 아래 '시험' 단추: 시험판에서만 눌리고, 다른 단추와 겹치지 않고 판 안에 있다. 시험 화면 첫 줄이 맞은 까닭.
+## 설정 아래 '시험' 단추: 시험판에서만 눌리고, 다른 단추와 겹치지 않고 판 안에 있다. 시험 화면 첫 줄은 모두 열기 (맞은 까닭 줄은 12-15에 뺌).
 func test_settings_button_toggles_only_in_test_build() -> void:
 	var s: SettingsScreen = auto_free(SettingsScreen.new())
 	add_child(s)
@@ -165,7 +146,7 @@ func test_settings_button_toggles_only_in_test_build() -> void:
 	var row := s.tests.row_rect(0).get_center()
 	s.tests.handle_touch(0, row, true)
 	s.tests.handle_touch(0, row, false)
-	assert_bool(GameSettings.hit_cue).is_true()
+	assert_bool(GameSettings.test_open_all).is_true()
 	s.tests.handle_touch(0, s.tests.close_rect().get_center(), true)
 	s.tests.handle_touch(0, s.tests.close_rect().get_center(), false)
 	assert_bool(s.tests.is_open()).is_false()

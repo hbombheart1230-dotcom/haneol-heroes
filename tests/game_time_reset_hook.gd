@@ -45,3 +45,4 @@ static func reset() -> void:
 	GameTime.clock = Callable()
 	GameTime.reset_all()
 	Engine.time_scale = 1.0
+	InputSensitivity.pin_normal()  # 내닫기 감도·기 모으기 시작: PC의 settings.cfg가 시험을 흔들지 않게 (판정은 보통 고정)

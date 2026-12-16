@@ -36,12 +36,43 @@ enum Grade { NOW, STRONG, HERO }
 @export var hero_mark: SkillVfxData
 
 
+## 단계 넘김 그림 (BossPhases, 옛 붉은 인장 대신): 그 대장 영웅급 붓 고리 하나 (사용자 12-14). 비면 hero 벌의 것 → 맞닿음 칸.
+@export var phase: SkillVfxData
+
+
 ## 맞는 순간 세기 배율 (단계 '지금'이면 1).
 ## 공격 제 그림(EnemyAttackData.*_vfx) 중 영웅급 단계에서만 쓰는 것 (시마즈 판자·소다 항아리 고리 등). 다른 단계면 벌 칸으로.
 @export var hero_only: Array[SkillVfxData] = []
 ## 군대 색 (공용 기술 그림 MoveVfxTable을 물들이는 띠, data/vfx/ramp/army_*.tres: 왜군 보라·북방 청록·초충도 풀빛 — 먹 → 짙은 색 → 색 → 옅은 색 → 흰, 빨강·금 없음).
 ## 비면 기술 그림은 회색 그대로.
 @export var move_ramp: VfxRamp
+## 대장 기술 효과 공통 틀 (BossFxFrame, 사용자 12-15 영웅 3·4단계 급): 걸면 휘두름·맞닿음·표시·단계 넘김 그림을 틀에 맞춘 사본으로.
+## 대장마다 다른 것은 그림과 아래 두 색뿐. 비면 예전 그대로.
+@export var frame: BossFxFrame
+## 틀이 입히는 그림 색 띠 (깊은 색, 흰 없음 — 와키 waki_deep). 비면 그림 색 그대로.
+@export var frame_ramp: VfxRamp
+## 틀이 만드는 바닥 먹 웅덩이 색 (깊은 색 먹, 빨강·금 아님).
+@export var ground_tint: Color = Color(0.1, 0.08, 0.12, 0.7)
+
+
+## 세우기 수(깃발 꽂기, EnemyAttackData.spawn_on_strike)의 치는 그림: 0 이상이면 잔향·바닥 먹 겹을 빼고 본 그림을 이 초만
+## (꽂은 군기가 먹 웅덩이에 덮이지 않게 — 와키 12-15). 0보다 작으면 그대로.
+@export var plant_decal_time: float = -1.0
+
+var _planted := {}  # 벌마다 (plant_decal_time이 다른 벌이 같은 그림을 써도 섞이지 않게)
+
+
+## 세우기 수용 사본 (plant_decal_time ≥ 0일 때, 한 번 만들어 둠). 아니면 그대로.
+func planted(v: SkillVfxData) -> SkillVfxData:
+	if v == null or plant_decal_time < 0.0:
+		return v
+	var kept: SkillVfxData = _planted.get(v)
+	if kept == null:
+		kept = v.duplicate() as SkillVfxData
+		kept.stack = null
+		kept.decal_time = minf(v.decal_time, plant_decal_time)
+		_planted[v] = kept
+	return kept
 
 
 func own_allowed(v: SkillVfxData) -> bool:

@@ -14,3 +14,6 @@ extends Resource
 ## 그 패의 branch도 이 갈래 id로 둔다 (띠에 갈래 이름).
 @export var reward: UpgradeDef
 @export var reward_at: int = 3
+## 갈래 고유 규칙 (사용자 12-14 '다', BranchRules): 이 갈래로 잠기면 켜지는 '싸우는 법' 하나 (effect = BranchRule, 예: 물살·칼자국).
+## title·description은 잠김 띠 아랫줄에 쓴다. 비면 없음.
+@export var rule: SynergyDef

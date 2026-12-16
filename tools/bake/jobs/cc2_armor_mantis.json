@@ -88,5 +88,25 @@
     "contrast": 1.3,
     "roughness": 0.45,
     "specular": 0.55
-  }
+  },
+  "live3d_id": "cc2_mantis",
+  "live3d_render_scale": 2.0,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Thrust Slash",
+      "loop": false,
+      "times": [
+        0.1,
+        0.25,
+        0.43,
+        0.6,
+        0.73,
+        0.87,
+        1.1
+      ],
+      "strike_i": 4
+    }
+  ],
+  "live3d_max_tex": 2048
 }

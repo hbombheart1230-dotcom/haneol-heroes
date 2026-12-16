@@ -5,7 +5,7 @@ extends Node
 ## user://hitlog/run_<날짜시각>.csv로 쓴다 (최근 KEEP개). 개인정보는 없다. 읽기만 한다 (게임 동작 같음).
 ## 디버그 빌드에서만 켜진다 (FrameLog와 같은 조건: Play 출시 빌드·headless 시험은 꺼짐, force로 강제).
 ## 폰에서 꺼내기: adb exec-out run-as com.haneol.heroes ls files/hitlog  →  adb exec-out run-as com.haneol.heroes cat files/hitlog/<파일> > <파일>
-## 설정 '기록 보내기'(FrameLogShare)에도 함께 묶인다. 맞은 순간 화면 표시는 HitCue (설정 '맞은 까닭', 기본 꺼짐).
+## 설정 '기록 보내기'(FrameLogShare)에도 함께 묶인다. 맞은 순간 화면 표시(HitCue)는 12-15에 뺐다 (사용자 "맞은 거 표시하는 것도 이제 빼자").
 
 signal recorded(h: Dictionary)
 
@@ -54,8 +54,6 @@ func _ready() -> void:
 	_main.state.ended.connect(_on_ended)
 	if _main.settings:  # 설정을 열면 지금 판까지 파일에 담아 둔다 ("기록 보내기")
 		_main.settings.opened.connect(write)
-	if _main.hud:
-		HitCue.attach(self, _main.hud, p)
 
 
 func _process(delta: float) -> void:

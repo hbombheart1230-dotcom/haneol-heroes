@@ -113,10 +113,11 @@ func test_pado_aggregate_hits_count_every_strike_in_range() -> void:
 	assert_array(casts).is_equal([[SkillCaster.Slot.DASH, 3]])
 
 
-## 순신 물 효과 = 청록 (사용자 12-08 색감 '나': 진하게, sRGB 청록 최대 채도 C* 42~46). 진한 파랑 끝색(tap.color)은 그대로.
+## 순신 물 효과 = 짙은 먹물빛 쪽빛 (사용자 12-15 '순신도 너무 쨍한 파랑' → 메인 추천: 채도 ×0.4·밝기 ×0.72, 색상 186~200°).
+## 단추 색(color)은 UI라 그대로.
 func test_skill_fx_colors_match_pre_refactor() -> void:
-	assert_object(HERO.kit.tap.fx_color).is_equal(Color(0.0146, 0.825, 0.869))
-	assert_object(HERO.kit.dash.fx_color).is_equal(Color(0.0921, 0.944, 0.993))
+	assert_object(HERO.kit.tap.fx_color).is_equal(Color(0.38, 0.601, 0.626))
+	assert_object(HERO.kit.dash.fx_color).is_equal(Color(0.456, 0.689, 0.715))
 	assert_object(HERO.kit.tap.color).is_equal(Color(0.2, 0.5, 0.9))
 	assert_object(HERO.kit.dash.color).is_equal(Color(0.0573, 0.884, 0.931))
 

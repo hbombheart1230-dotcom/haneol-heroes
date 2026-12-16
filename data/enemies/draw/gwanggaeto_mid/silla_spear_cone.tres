@@ -35,3 +35,4 @@ move_name = "창 베고 들이치기"
 draw_name = "창 베고 들이치기"
 draw_tags = PackedStringArray("combo")
 move_tag = &"칼2"
+live_anim = &"l1_attack"

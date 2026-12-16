@@ -166,7 +166,7 @@ func test_stop_fits_inside_tap_gap() -> void:
 	var d := YI.attack
 	for step in [1, 2, 3]:
 		a.chain_step = step
-		var next: int = step % d.chain_len + 1
+		var next := ComboSteps.next_step(step, d)
 		var gap := d.melee_interval * ComboSteps.at(d.step_gap_mults, next, YI.kit.tap_min_gap_mult)
 		var busy := a.melee_delay() + a.step_pause() + YI.blade_bite.stop_for(step)
 		assert_float(busy).is_less(gap)

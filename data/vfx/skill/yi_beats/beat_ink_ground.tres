@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 짜인 연출 안 D (12-15 Gemini '바닥 먹 잔상이 없다'): 흩어짐 — 맞은 자리 바닥 먹 번짐 1.3초 (몸 아래, 옅게)
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="t"]
+
+[resource]
+script = ExtResource("1_vfx")
+count = 0
+ground_time = 1.3
+ground_size = 150.0
+ground_color = Color(0.068, 0.083, 0.09, 0.32)
+ground_art = ExtResource("t")
+gold_ring = false

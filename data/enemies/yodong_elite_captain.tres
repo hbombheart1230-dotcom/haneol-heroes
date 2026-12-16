@@ -20,6 +20,7 @@ recovery = 0.6
 length = 240.0
 width = 70.0
 move_tag = &"창1"
+live_anim = &"l1_attack"
 
 [resource]
 script = ExtResource("1_enemy")
@@ -41,6 +42,7 @@ traits = Array[ExtResource("g_trait_script")]([ExtResource("g_block_path")])
 display_name = "후연 정예병 · 가두발"
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.0197
+hires_render_scale = 1.78125
 shot_scale = 1.3
 sprite_tint = Color(1, 1, 1, 1)
 sprite_offset = Vector2(0.0, -68.6309)

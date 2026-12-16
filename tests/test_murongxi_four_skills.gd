@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 모용희 기술 4개 (메인 12-13 결정 7, B틀): ① 칼 휘두르기 · ② 철기 돌진 · 간판 방패 성벽 · 필살 천왕 눈보라 + 무력화 막대 (제 틀).
+## 모용희 기술 4개 (메인 12-13 결정 7, B틀): ① 칼 휘두르기 · ② 눈보라 고리 (12-14 철기 돌진 대신) · 간판 방패 성벽 · 필살 천왕 눈보라 + 무력화 막대 (제 틀).
 ## 고유 = 얼음 바닥 (눈보라 끝 얼음 판). 50% 얼음 거인은 하지 않음 (메인 결정 E, 나중 boss-big-beat).
 ## 틀은 와키자카 값에서 '틀 복사 함정' 넷을 뺀 것 (군기·큰 수 피해·부르기·보통 이어치기·필살 줄).
 
@@ -21,25 +21,41 @@ func _named(d: EnemyData) -> Dictionary:
 func test_four_named_skills_in_every_phase() -> void:
 	var d := _d()
 	var n := _named(d)
-	assert_array(n.keys()).contains_exactly_in_any_order(["칼 휘두르기", "철기 돌진", "방패 성벽"])
+	assert_array(n.keys()).contains_exactly_in_any_order(["칼 휘두르기", "눈보라 고리", "방패 성벽"])
 	for ph: BossPhaseData in d.phases + [d.boss_feel.extra_phase]:
 		var names: Array = ph.patterns.map(func(a: EnemyAttackData) -> String: return a.move_name)
-		assert_array(names).contains_exactly_in_any_order(["칼 휘두르기", "철기 돌진", "방패 성벽"])
+		assert_array(names).contains_exactly_in_any_order(["칼 휘두르기", "눈보라 고리", "방패 성벽"])
 	assert_str(d.boss_feel.big_beat.label).is_equal("천왕 눈보라")
 	assert_int(int((n["방패 성벽"] as EnemyAttackData).move_rank)).is_equal(int(EnemyAttackData.MoveRank.SIGNATURE))
 
 
-## 꼴 = 피하는 법: 부채꼴(뒤로·옆으로) · 직선(옆으로) · 벽(돌아서) · 고리(빈 칸) — 겹치는 꼴 없음.
+## 꼴 = 피하는 법: 부채꼴(뒤로·옆으로) · 좁혀오는 빈 고리(가운데로 들거나 밖으로) · 벽(돌아서) — 겹치는 꼴 없음.
 func test_shapes_and_rules() -> void:
 	var n := _named(_d())
 	var spin: EnemyAttackData = n["칼 휘두르기"]
-	var ride: EnemyAttackData = n["철기 돌진"]
+	var ring: EnemyAttackData = n["눈보라 고리"]
 	var wall: EnemyAttackData = n["방패 성벽"]
 	assert_int(int(spin.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
 	assert_float(spin.angle_degrees).is_less(360.0)  # 360 회전은 뽑기 '칼 회오리'로
 	assert_bool(spin.counter_cue).is_true()
 	assert_bool(spin.momentum_big).is_true()  # 그로기 경로
-	assert_int(int(ride.kind)).is_equal(int(EnemyAttackData.Kind.CHARGE))
+	assert_int(int(ring.kind)).is_equal(int(EnemyAttackData.Kind.SHOCKWAVE))  # 12-14 '앞으로 달리기 많아': 제자리 고리
+	assert_float(ring.ring_inner).is_greater(0.0)
+	assert_object(ring.follow_up).is_not_null()
+	assert_float(ring.follow_up.radius).is_less(ring.radius)  # 좁혀옴: 다음 고리가 안쪽
+	assert_float(ring.follow_up.ring_inner).is_less(ring.ring_inner)
+	var d := _d()
+	var ring3: EnemyAttackData = d.phases[1].patterns.filter(func(a: EnemyAttackData) -> bool: return a.move_name == "눈보라 고리")[0]
+	var links := 0
+	var a := ring3
+	while a:
+		assert_int(int(a.kind)).is_equal(int(EnemyAttackData.Kind.SHOCKWAVE))
+		links += 1
+		a = a.follow_up
+	assert_int(links).is_equal(3)  # 3단계·지옥은 세 겹 (끝은 가운데까지)
+	for ph: BossPhaseData in d.phases + [d.boss_feel.extra_phase]:
+		for x: EnemyAttackData in ph.patterns:
+			assert_int(int(x.kind)).is_not_equal(int(EnemyAttackData.Kind.CHARGE))
 	assert_object(wall.spawn_on_strike).is_not_null()  # 목책 물체 (결정 D, 새 그림 없음)
 	assert_int(wall.spawn_count).is_greater_equal(3)
 	assert_float(wall.windup).is_greater_equal(0.8)
@@ -71,14 +87,14 @@ func test_frame_without_waki_traps() -> void:
 	assert_float(f.plant_scale).is_equal(1.0)
 	assert_float(f.hp_mult).is_less(1.0)  # 틀 함정 5 (12-14): 와키 체력에 맞춘 1.15를 그대로 두면 판 +60~120% → 대장별로 낮춤, armor는 그대로
 	assert_float(f.armor).is_equal_approx(0.25, 0.001)
-	assert_float(f.big_hit_frac).is_less_equal(0.0)
+	assert_float(f.big_hit_frac).is_equal_approx(0.32, 0.001)  # 12-14 사용자 "다 옮기고": 와키 틀 장치 (큰 수·내닫기 읽기)를 11명에게, 군기·막힘만 와키 고유
 	assert_object(f.calls).is_not_null()  # 제 부르기: 후연 졸병·궁수 줄, 방패병 섞음, 등장(70%) = 기병, 광폭 = 명궁 (중장 설계 '대장 보완')
 	assert_str(f.calls.resource_path).is_equal("res://data/combat/murongxi_calls.tres")
 	assert_str(String(f.calls.groggy_melee.id)).is_equal("yodong_soldier")
 	assert_str(String(f.calls.melee_mix.id)).is_equal("yodong_shieldman")
 	assert_int(f.calls.entrance_mid_slot).is_equal(0)
 	assert_int(f.calls.melee_cap).is_equal(16)
-	assert_int(f.read_level).is_equal(0)
+	assert_int(f.read_level).is_equal(1)
 	var marks: Array[float] = [f.frenzy_at, f.calls.entrance_hp]
 	for ph: BossPhaseData in d.phases:
 		marks.append(ph.hp_frac)

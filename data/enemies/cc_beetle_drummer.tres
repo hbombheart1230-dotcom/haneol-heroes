@@ -33,6 +33,7 @@ pull_time = 0.3
 move_name = "몸 밀치기"
 draw_tags = PackedStringArray("push")
 move_tag = &"지2"
+live_anim = &"l1_attack"
 
 [sub_resource type="Resource" id="Phase_drum_1"]
 script = ExtResource("4_phase")
@@ -77,6 +78,7 @@ aura = SubResource("Aura")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 2.016
 art_scale = 0.585
+hires_render_scale = 2.6875
 shot_scale = 1.3
 sprite_tint = Color(0.8, 1, 0.75, 1)
 sprite_offset = Vector2(0, -88.48)

@@ -81,7 +81,7 @@ SPEC = {
     ("gwanggaeto", "quake_wide"): _s("icon:quake", "range", 1.0),
     ("gwanggaeto", "quake_heavy"): _s("icon:quake", "damage", 1.8, (0.5, 0.35), "warm"),
     ("gwanggaeto", "quake_daze"): _s("icon:quake", "stun", 1.6, (0.5, 0.75), "bright"),
-    ("gwanggaeto", "quake_finish"): _s("icon:quake", "finisher", 1.5, (0.3, 0.6), "warm"),
+    ("gwanggaeto", "quake_finish"): _s("icon:quake", "gather", 1.5, (0.3, 0.6), "warm"),  # 12-15 끌어모음: 가운데로 모이는 화살 표지 (그림은 GPT_DIR, 가운데로 빨려 드는 바위·먹 줄기)
     ("gwanggaeto", "trail_power"): _s("icon:thunder_trail", "damage", 1.0),
     ("gwanggaeto", "trail_wide"): _s("icon:thunder_trail", "width", 1.6, (0.4, 0.5), "bright"),
     ("gwanggaeto", "bolt_more"): _s("icon:lightning", "count", 1.0),
@@ -160,4 +160,11 @@ SPEC = {
                                           over=[("scroll_unfold", 0.85, 0.5, 0.5, 0, 1.0)]),
     ("shin_saimdang", "major_petals"): _s("icon:plum", "major", 1.2, (0.5, 0.5), "dark",
                                           over=[("plum", 0.95, 0.5, 0.5, 0, 1.0)]),
+    # 갈래 간판 6장 (메인 12-16, 순신 '검기 폭풍'과 같은 6장째): 그림은 Codex image_gen (GPT_DIR, 부탁 글 build/reward_icons/prompts)
+    ("gwanggaeto", "path_bolts"): _s("icon:thunder_trail", "major", 1.0),
+    ("gwanggaeto", "earth_split"): _s("icon:quake", "major", 1.0),
+    ("sejong", "orbit_stars"): _s("icon:meteor", "major", 1.0),
+    ("sejong", "glyph_burst"): _s("icon:jeongeum", "major", 1.0),
+    ("shin_saimdang", "ink_splash"): _s("icon:ink_bleed", "major", 1.0),
+    ("shin_saimdang", "flower_bees"): _s("icon:plum", "major", 1.0),
 }

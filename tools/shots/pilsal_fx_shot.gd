@@ -1,5 +1,5 @@
 extends SceneTree
-## 효과 자연스러움 연구 (12-13) 촬영 + 그리기 비용: 겹 쌓기·필살 확대·빛 번짐 켬/끔을 같은 장면에서.
+## 효과 자연스러움 연구 (12-13) 촬영 + 그리기 비용: 겹 쌓기·필살 확대 켬/끔을 같은 장면에서 (빛 번짐은 12-14 뺌 — <빛> 인자는 자리만, off만 뜻이 있음).
 ## boss = 한산 와키자카 필살(큰 박자)을 곧바로 걸어 마지막 칼이 치는 순간 앞 0.5초 ~ 뒤 2.5초 (확대·빛만 — 와키 그림은 그대로),
 ## tap·dash·charge·counter = 한산 순신 기술 하나 (SkillCaster.cast, 4번은 다 모아 1.0 = 영웅 필살 확대), whirl = 해룡참 · 소용돌이 형.
 ##   기술 장면은 앞에 왜군 8명을 얼려 세우고, 놓은 순간 앞 0.3초 ~ 뒤 1.5초.
@@ -33,14 +33,6 @@ func _run() -> void:
 	(load(GATE) as VfxStackGate).on = layers != "now"
 	PilsalCam.data().enabled = cam == "on"
 	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
-	if bloom != "off":
-		var bd := (load(Bloom.PATH) as BloomData).duplicate() as BloomData
-		bd.enabled = true
-		bd.hdr_2d = bloom == "hdr"
-		if bloom == "ldr":
-			bd.environment = bd.environment.duplicate()
-			bd.environment.glow_hdr_threshold = 0.85
-		Bloom.attach(main, bd)
 	for i in 120:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
@@ -130,9 +122,9 @@ func _run() -> void:
 		fl.close()
 	var ia := _stats(idle)
 	var ba := _stats(busy)
-	print("PILSALFX %s layers %s cam %s bloom %s idle_avg %.1f idle_max %d busy_avg %.1f busy_max %d busy_frames %d prims_busy_avg %.0f zoom_played %d zoom_skipped %d zoom_max %.3f strike_frame %d hero_calls %d"
+	print("PILSALFX %s layers %s cam %s bloom %s idle_avg %.1f idle_max %d busy_avg %.1f busy_max %d busy_frames %d prims_busy_avg %.0f zoom_played %d zoom_skipped %d zoom_max %.3f strike_frame %d"
 		% [scene, layers, cam, bloom, ia.x, int(ia.y), ba.x, int(ba.y), busy.size(), ba.z, int(c.get_meta(PilsalCam.PLAYED, 0)),
-			int(c.get_meta(PilsalCam.SKIPPED, 0)), zmax, strike, PilsalCam.hero_calls])
+			int(c.get_meta(PilsalCam.SKIPPED, 0)), zmax, strike])
 	quit()
 
 

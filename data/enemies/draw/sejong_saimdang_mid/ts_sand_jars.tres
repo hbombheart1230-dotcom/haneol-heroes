@@ -27,3 +27,4 @@ move_name = "모래 단지 던지기"
 draw_name = "모래 단지 던지기"
 draw_tags = PackedStringArray("multi")
 move_tag = &"원2"
+live_anim = &"l1_attack"

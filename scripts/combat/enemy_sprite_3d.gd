@@ -10,6 +10,8 @@ extends EnemySprite
 const RIG_SCRIPT := "res://scripts/art/live3d/live3d_rig.gd"
 const SHADER := "res://shaders/enemy_live.gdshader"
 const META := &"live3d_rig"
+## 리그 돌려주기를 이은 적 (한 번만).
+const RELEASE := &"live3d_release"
 ## 고해상 사본의 원래 설정 경로 (동작 묶음·예열 리그 열쇠는 원래 경로로).
 const SRC := &"live3d_src"
 ## 영웅 3D 그림의 공용 계산 (시트 길이, 한 칸 SpriteFrames). class_name이 없어 경로로.
@@ -28,7 +30,7 @@ static var _pre := ZonePreload.new()
 static var _pre_hero := ZonePreload.new()
 ## 3D 설정(.tres)과 3D 적 셰이더도 판 내내 쥔다: 캐시는 약한 참조라 놓으면 우두머리가 나오는 순간 다시 디스크에서 읽는다.
 static var _keep: Array = []
-## 이 판 3D 적 [설정, durations] (warm이 모으고 warm_rigs가 쓴다).
+## 이 판 3D 적 [설정, durations, 미리 만들 리그 수] (warm이 모으고 warm_rigs가 쓴다).
 static var _jobs: Array = []
 ## 고해상 사본: "원래 경로@배율" → 사본 (판을 넘어 같은 것을 쓴다).
 static var _hires: Dictionary = {}
@@ -45,7 +47,7 @@ static func warm(list: Array) -> void:
 			var l := live_data(d as EnemyData)
 			if l:
 				_keep.append(l)  # 같은 모델을 쓰는 적도 설정은 따로
-				jobs.append([l, durations((d as EnemyData).sprite_sheet, l)])
+				jobs.append([l, durations((d as EnemyData).sprite_sheet, l), warm_count(d as EnemyData)])
 				for c in l.clips:  # 동작 파일(.res 등)도: 동작 묶음을 처음 만들 때(첫 3D 적) 읽던 것 (독립 검토 fee5b417)
 					var f := String((c as Dictionary).get("file", ""))
 					if f != "" and ResourceLoader.exists(f):
@@ -93,12 +95,19 @@ static func warm_rigs(parent: Node) -> void:
 		return
 	var seen := {}
 	var node: Node = (load(WARM_RIG) as GDScript).new()
-	for j in _jobs:  # 설정마다 하나 (동작 묶음은 설정마다 따로라 같은 모델을 써도 각각)
+	for j in _jobs:  # 설정마다 하나 (동작 묶음은 설정마다 따로라 같은 모델을 써도 각각). 같은 설정이 거듭 오면 많은 수로
 		var path: String = source_path(j[0] as Live3DHeroData) + "@%s" % (j[0] as Live3DHeroData).render_scale
 		if not seen.has(path):
-			seen[path] = true
-			node.jobs.append(j)
+			seen[path] = j.duplicate()
+			node.jobs.append(seen[path])
+		elif (j as Array).size() > 2:
+			seen[path][2] = maxi(int(seen[path][2]) if (seen[path] as Array).size() > 2 else 1, int(j[2]))
 	parent.add_child(node)
+
+
+## 판 시작에 미리 만들 리그 수: 일반 정예는 2 (같은 정예가 한 물결에 거듭 나와 둘이 함께 서기도 한다, S20 12-15), 나머지 1.
+static func warm_count(d: EnemyData) -> int:
+	return 2 if EliteArt.is_plain_elite(d) else 1
 
 
 ## 미리 읽어 쥔 모델 경로들 (시험용).
@@ -112,8 +121,8 @@ static func data_path(id: StringName) -> String:
 
 ## 그 적의 3D 설정 (없거나 모델이 없으면 null).
 static func live_data(d: EnemyData) -> Live3DHeroData:
-	if d == null or d.sprite_sheet == null or not ResourceLoader.exists(data_path(d.id)) or not MidBossArt.allows(d) or not EliteArt.allows(d):
-		return null  # 중간 우두머리·정예는 스위치 '중간 우두머리 그림'·'정예 그림'이 3D일 때만 (12-13)
+	if d == null or d.sprite_sheet == null or not ResourceLoader.exists(data_path(d.id)):
+		return null
 	var l := load(data_path(d.id)) as Live3DHeroData
 	if l == null or not ResourceLoader.exists(l.model_path):
 		return null
@@ -175,6 +184,20 @@ static func _wire(e: Enemy, d: Live3DHeroData, rig: Node) -> void:
 	e.set_meta(EnemySprite.TEX_RATIO, d.render_scale)  # 화면이 render_scale배 크니 스프라이트는 그만큼 작게 (EnemySprite.base_scale)
 	e.sprite.scale = Vector2.ONE * EnemySprite.base_scale(e)
 	e.set_meta(META, rig)
+	if not e.has_meta(RELEASE):
+		e.set_meta(RELEASE, true)
+		e.tree_exiting.connect(_release.bind(e), CONNECT_ONE_SHOT)
+
+
+## 쓰러져 지워지는 적의 리그는 지우지 않고 예열 노드에 돌려준다 (다음 같은 적이 바로 꺼내 쓴다, 12-15 S20 등장 멈칫).
+## 지워질 때만 (queue_free): 판째로 내릴 때(부모가 지움)는 적과 함께 지워진다.
+static func _release(e: Enemy) -> void:
+	var rig := rig_of(e)
+	if rig == null or not is_instance_valid(rig) or rig.get_parent() != e or not e.is_queued_for_deletion():
+		return
+	e.remove_meta(META)
+	e.remove_child(rig)
+	load(WARM_RIG).call("give_back", rig)
 
 
 static func rig_of(e: Enemy) -> Node:
@@ -224,6 +247,8 @@ static func material_for(d: EnemyData, l: Live3DHeroData, affix: EliteAffixData)
 	m.set_shader_parameter("halo_alpha", d.rim_halo)
 	m.set_shader_parameter("ghost_rim_mix", d.ghost_rim_mix)
 	BossInk.apply(m, d)  # 우두머리 먹 테두리 (구운 그림과 같은 값)
+	if d.tone:  # 무대 색 맞추기 (먹 테두리 덮어쓰기가 남게 BossInk 뒤에)
+		d.tone.apply(m)
 	EnemyLook.apply_flash_style(m)
 	return m
 
@@ -234,6 +259,11 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 	if rig == null:
 		return
 	var l: Live3DHeroData = rig.data
+	var slump := BreakSlump.time(e, l.clip(BreakSlump.KEY))  # 무력화: 주저앉음·버팀·일어남 (12-15 연구 안 A)
+	if slump >= 0.0:
+		rig.set_facing(face, e.get_physics_process_delta_time())
+		rig.play_body(BreakSlump.KEY, false, slump, 0.0)
+		return
 	var key := live_key(e, anim, l)
 	var clip := l.clip(key)
 	rig.set_facing(face, e.get_physics_process_delta_time())
@@ -249,8 +279,11 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 		rig.play_body(key, false, maxf(t - float(clip.get("start", 0.0)), 0.0), 0.0)
 	elif key != anim and bool(clip.get("loop", false)):  # 3D만의 되풀이 동작 (덮치기 달리기 등): 시트 칸이 멈춰 있어도 돈다
 		rig.play_body(key, false, -1.0, 1.0)
+	elif key == "run":
+		var k := move_clip(e, l)
+		rig.play_body(k, false, -1.0, run_rate(e, l, l.walk_px_per_sec if k == "walk" else -1.0))
 	else:
-		rig.play_body(key, false, -1.0, run_rate(e, l) if key == "run" else e.sprite.speed_scale)
+		rig.play_body(key, false, -1.0, e.sprite.speed_scale)
 
 
 ## 공격 중이면 그 공격의 3D 동작 (EnemyAttackData.live_anim, 설정에 있을 때만), 아니면 시트 동작 그대로.
@@ -263,11 +296,30 @@ static func live_key(e: Enemy, anim: String, l: Live3DHeroData) -> String:
 	return String(a.data.live_anim) if not l.clip(String(a.data.live_anim)).is_empty() else anim
 
 
+## 3D 걷기 재생 범위 (12-14 발 미끄러짐 표: 0.4~1.6이면 빠른 중장(시마즈 2.5배·사진 대장 1.5배)·느린 사마귀(0.8)가 미끄러졌다).
+## 3D 동작은 칸이 없어 수레바퀴 착시가 없다. 위는 다리가 흐려 보이기 전까지.
+const RUN_RATE_MIN := 0.05
+const RUN_RATE_MAX := 4.5
+
+
 ## 걷기 재생 빠르기를 실제 이동에 맞춘다 (run_px_per_sec가 있을 때만, 우두머리 포함). 없으면 스프라이트 속도 그대로.
-static func run_rate(e: Enemy, l: Live3DHeroData) -> float:
+## 걷기 동작이 따로 있으면 (walk_px_per_sec, 사마귀처럼 달리기가 질주뿐) 느릴 때는 걷기, 빠를 때는 달리기.
+## 두 보정의 기하평균에서 바꾼다: 거기서 두 동작의 재생 배율이 1을 사이에 두고 같은 몫만큼 벗어난다 (12-14).
+static func move_clip(e: Enemy, l: Live3DHeroData) -> String:
+	if l.walk_px_per_sec <= 0.0 or l.run_px_per_sec <= 0.0 or l.clip("walk").is_empty():
+		return "run"
+	return "walk" if e.velocity.length() < sqrt(l.walk_px_per_sec * l.run_px_per_sec) * EnemySprite.look(e) else "run"
+
+
+## px: 이 동작의 1배속 빠르기 (음수 = 달리기 보정 run_px_per_sec).
+static func run_rate(e: Enemy, l: Live3DHeroData, px := -1.0) -> float:
+	if px > 0.0:
+		return clampf(e.velocity.length() / (px * EnemySprite.look(e)), RUN_RATE_MIN, RUN_RATE_MAX)
+	if l.run_px_per_sec <= 0.0 and MountStride.is_mount(e):
+		return e.sprite.speed_scale  # 기마 (갈로한 말 돌진): 3D run은 시트 길이로 맞춰 구운 동작이라 시트 배율이 그대로 맞다 (durations, 12-14)
 	if l.run_px_per_sec <= 0.0:
 		return minf(e.sprite.speed_scale, 2.6)  # 구운 시트 보폭 배율을 3D 동작에 그대로 쓰지 않게 상한 (클립 길이가 다를 수 있음, 독립 검토 12-13)
-	return clampf(e.velocity.length() / (l.run_px_per_sec * EnemySprite.look(e)), 0.4, 1.6)  # 보폭은 그려진 크기 따라 (크기 기준표 12-13, 발 미끄러짐 없게)
+	return clampf(e.velocity.length() / (l.run_px_per_sec * EnemySprite.look(e)), RUN_RATE_MIN, RUN_RATE_MAX)  # 보폭은 그려진 크기 따라 (크기 기준표 12-13, 발 미끄러짐 없게)
 
 
 ## 맞는 동작을 처음부터 (EnemySprite.start_hit 뒤).

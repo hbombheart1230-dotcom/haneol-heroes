@@ -117,7 +117,8 @@ func _check_rhythm_data(boss: EnemyData) -> void:
 			assert_int(int(a.follow_up.kind)).is_not_equal(int(a.kind))  # 이어치기도 같은 종류 연속 아님
 	var framed := boss.boss_feel != null and boss.boss_feel.frame != null
 	for a: EnemyAttackData in boss.patterns:
-		if not framed or not (a.resource_name.begins_with("duel_") or a.chain_repeat):  # 맞서는 장수 내닫기 연타·기술 4개의 2연 수(오이당 후려치기, 12-13)는 1단계에도
+		var charge_end := framed and a.kind == EnemyAttackData.Kind.CHARGE  # 돌진 끝 이어치기 (메인 12-14 '피해도 끝에서 무언가'): 갈로한 말 돌진 → 도끼 부채
+		if not framed or not (a.resource_name.begins_with("duel_") or a.chain_repeat or charge_end or a.follow_if_hit):  # 맞서는 장수 내닫기 연타·기술 4개의 2연 수(오이당 후려치기, 12-13)·맞았을 때만 잇는 수(와키 갈고리 끝 베기 12-14)는 1단계에도
 			assert_object(a.follow_up).is_null()  # 1단계는 홑공격만
 	assert_int(boss.phases.size()).is_equal(1 if boss.id == &"waegun_commander" else 2)  # 3단계 (66%·33%), 와키자카 보스 틀은 2단계 (50%) — 갈로한·오이당·갈다합은 틀이어도 3단계 그대로 (12-13 기술 4개)
 	var combos := 0
@@ -150,8 +151,12 @@ func test_combo_chains_without_range_check_after_follow_gap() -> void:
 	assert_int(a.state).is_equal(EnemyAttack.State.WINDUP)
 	_step(b, opener.windup + opener.recovery + DT * 2)
 	assert_object(a.data).is_same(opener.follow_up)
-	player.global_position = Vector2(0, 2000)  # 멀리 떨어져도 이어치기는 나간다
-	_step(b, opener.follow_gap + DT * 3)
+	# 이어치기 틈이 회복보다 길면(12-15 3연 베기 0.4 > 회복 0.3) 남은 틈 동안은 가까이 둔다: 그사이 멀어지면 우두머리가 먼저 따라붙는다 (BossStaging.can_start의 chase)
+	assert_int(a.state).is_equal(EnemyAttack.State.READY)
+	_step(b, maxf(a._cooldown - DT, 0.0))
+	assert_int(a.state).is_equal(EnemyAttack.State.READY)  # 아직 안 침: 거리 검사를 정말 건너뛰는지 아래에서 본다
+	player.global_position = Vector2(0, 2000)  # 틈이 끝난 뒤 멀리 떨어져도 이어치기는 거리 검사 없이 나간다
+	_step(b, DT * 3)
 	assert_int(a.state).is_equal(EnemyAttack.State.WINDUP)
 
 

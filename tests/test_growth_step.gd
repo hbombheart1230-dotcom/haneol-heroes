@@ -35,6 +35,7 @@ func test_reads_stage_cell_and_defaults() -> void:
 
 
 ## 단계마다 무언가 하나는 더 붙는다: (켜진 요소 수, 개수 합)이 단계마다 늘어난다.
+## 칼바람은 빠진다 (사용자 12-14 '추천' S3: 잔상·얹기 그림 없이 한 장, 강화는 크기·밝기로만 — 아래 따로).
 func test_every_stage_adds_an_element() -> void:
 	var hero: HeroData = load("res://data/heroes/yi_sun_sin.tres")
 	var dragon: InkDragonData = load("res://data/heroes/ink_dragon/yi_sun_sin.tres")
@@ -46,9 +47,18 @@ func test_every_stage_adds_an_element() -> void:
 			+ GrowthStep.n(dragon.extra_by_stage, lv, 0)
 		var storm_skill: BladeStormSkill = hero.kit.charge
 		var storm := int(GrowthStep.on(look.ghost_from_stage, lv)) + int(GrowthStep.on(look.final_x_from_stage, lv)) 			+ _accents_on(look.accents, lv) + _accents_on(look.final_accents, lv) + int(GrowthStep.k(storm_skill.finish_tail_by_stage, lv) > 1.0)
-		var jet := _accents_on(counter.accents, lv) + int(GrowthStep.on(counter.dragon_from_stage, lv))
-		var now := [tap, storm, jet]
-		for i in 3:
+		# 반격은 단계당 하나 (사용자 12-14 '나'): 켜진 얹기 ≤1, 대신 단계마다 새 그림 (가장 늦게 나오는 것의 단계가 오름).
+		var shown := _accents_on(counter.accents, lv) + int(GrowthStep.on(counter.dragon_from_stage, lv))
+		assert_int(shown).override_failure_message("반격 얹기 %d" % lv).is_less_equal(1)
+		var jet := 0
+		for a in counter.accents:
+			if a.on_at(GrowthStep.stage(lv)):
+				jet = maxi(jet, a.from_stage)
+		if GrowthStep.on(counter.dragon_from_stage, lv):
+			jet = maxi(jet, counter.dragon_from_stage)
+		var now := [tap, 0, jet]  # 칼바람 자리는 비움 (S3)
+		assert_int(storm).override_failure_message("칼바람 얹기 %d" % lv).is_less_equal(int(GrowthStep.on(look.final_x_from_stage, lv)) + 1)
+		for i in [0, 2]:
 			assert_int(now[i]).override_failure_message("skill %d level %d: %s -> %s" % [i, lv, prev, now]).is_greater(prev[i])
 		prev = now
 
@@ -101,5 +111,5 @@ func test_growth_accents_sit_in_aim_frame() -> void:
 func _accents_on(list: Array[StageAccent], lv: int) -> int:
 	var n := 0
 	for a in list:
-		n += int(GrowthStep.stage(lv) >= a.from_stage)
+		n += int(a.on_at(GrowthStep.stage(lv)))
 	return n

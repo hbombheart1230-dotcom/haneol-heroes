@@ -4,6 +4,12 @@ extends RefCounted
 ## 배열은 1타부터 차례로, 모자라면 마지막 값, 비었으면 기본값.
 
 
+## 다음 연계 동작 번호: chain_first_step부터 chain_len까지 돌고, 처음(0)이거나 끝이면 첫 동작으로.
+static func next_step(step: int, d: BasicAttackData) -> int:
+	var first := clampi(d.chain_first_step, 1, maxi(d.chain_len, 1))
+	return first if step < first or step >= d.chain_len else step + 1
+
+
 static func at(arr: PackedFloat32Array, step: int, fallback: float) -> float:
 	if arr.is_empty():
 		return fallback
@@ -93,6 +99,23 @@ static func launch(en: Enemy, dir: Vector2, px: float, lift_px: float = 0.0) -> 
 	var f := Feedback.feel_data()
 	var k := (en.data.knockback_scale if en.data else 1.0) * (en.poise.knockback_mult() if en.poise else 1.0)
 	en.launch.start(dir, px * k, f.big_push_hold, f.big_push_time, f.big_push_hold_share, lift_px * minf(k, 1.0))
+
+
+## 끌어당기기: center 쪽으로 최대 px, 적 몸 끝이 center에서 stop_px 앞에서 선다 (겹침 없음). 적 배율(knockback_scale ×
+## 갑옷 poise)을 따른다 — 우두머리·갑옷 정예는 덜·안 끌림 (MeleePull과 같은 규칙). 반환: 끈 거리(px, 배율 뒤).
+static func pull_in(en: Enemy, center: Vector2, px: float, stop_px: float, time: float) -> float:
+	if en == null or not is_instance_valid(en) or en.health == null or en.health.is_dead():
+		return 0.0
+	var off := center - en.global_position
+	var dist := off.length()
+	var want := minf(px, dist - en.body_radius * en.size_mult - stop_px)
+	if dist < 0.01 or want <= 1.0:
+		return 0.0
+	var k := (en.data.knockback_scale if en.data else 1.0) * (en.poise.knockback_mult() if en.poise else 1.0)
+	if want * k <= 1.0:
+		return 0.0
+	en.launch.start(off / dist, want * k, 0.0, time, 0.0)
+	return want * k
 
 
 ## 큰 기술의 바깥 밀림: launch_px가 있으면 크게 날리기, 없으면 knockback 넉백 (center에서 바깥으로).

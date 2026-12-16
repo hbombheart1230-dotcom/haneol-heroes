@@ -51,6 +51,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/plum.png" id="t_plum_field"]
 [ext_resource type="Resource" path="res://data/heroes/look/shin_saimdang.tres" id="look_growth"]
 [ext_resource type="Resource" path="res://data/heroes/bite/shin_saimdang.tres" id="blade_bite"]
+[ext_resource type="Texture2D" path="res://assets/vfx/bee.png" id="t_flower_bee"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 swing_move_mult = 0.55
@@ -224,6 +225,7 @@ final_sfx = Array[StringName]([&"gugak_buk", &"gugak_jing"])
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("s3")
+bee_art = ExtResource("t_flower_bee")
 counter_tags = PackedStringArray("linger", "big")
 growth = true
 top_plus_props = PackedStringArray("beats")
@@ -244,6 +246,7 @@ vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 vfx_impact = ExtResource("vs_plum")
 sfx_layers = Array[StringName]([&"gugak_gaya", &"gugak_kill"])
+sfx_layer_stages = PackedInt32Array(0, 3)
 cast_anim = &"cast_counter"
 hero_over_fx = true
 cast_lead = 0.06
@@ -296,10 +299,8 @@ run_anim_scale = 1.05
 move_accel_time = 0.03
 move_decel_time = 0.09
 hurt_invuln_time = 0.6
-evade_invuln_time = 1.0
 dash_distance = 240.0
 dash_duration = 0.12
-dash_after_invuln = 0.15
 max_dash_charges = 3
 dash_recharge_time = 1.2
 shadow_scale = 1.1

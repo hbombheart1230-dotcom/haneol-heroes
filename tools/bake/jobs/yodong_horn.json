@@ -109,7 +109,7 @@
   "prop": [
     {
       "shape": "glb",
-      "path": "res://assets/models/meshy/props_horn/horn.glb",
+      "path": "res://assets/live3d/props/horn.glb",
       "bone": "LeftHand",
       "pos": [
         0,
@@ -123,5 +123,27 @@
       ],
       "scale": 0.3
     }
-  ]
+  ],
+  "live3d_id": "yodong_horn",
+  "live3d_render_scale": 2.0,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Heavy_Hammer_Swing",
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "aim": true,
+      "times": [
+        0.6,
+        0.87,
+        1.1,
+        1.37,
+        1.53,
+        1.67,
+        1.77
+      ],
+      "strike_i": 4
+    }
+  ],
+  "live3d_max_tex": 2048
 }

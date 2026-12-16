@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 순신 짜인 연출 박자 그림 (12-15 시제품): 흩어짐 — 길 끝 바닥 물 자국 (몸 아래, 옅게)
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/water_stain.png" id="t"]
+
+[resource]
+script = ExtResource("1_vfx")
+count = 0
+ground_time = 0.9
+ground_size = 160.0
+ground_color = Color(0.202, 0.266, 0.288, 0.3)
+ground_art = ExtResource("t")
+gold_ring = false

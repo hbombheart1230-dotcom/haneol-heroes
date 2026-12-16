@@ -121,6 +121,10 @@ msgid "낫게"
 msgstr "Heal"
 
 #: data/ui/upgrade_readout.tres:
+msgid "회복"
+msgstr "Recover"
+
+#: data/ui/upgrade_readout.tres:
 msgid "오래"
 msgstr "Longer"
 
@@ -263,6 +267,10 @@ msgstr "Hits"
 #: data/ui/upgrade_readout.tres:
 msgid "날리는 거리"
 msgstr "Knockback"
+
+#: data/ui/upgrade_readout.tres:
+msgid "끌어모으는 폭"
+msgstr "Gather width"
 
 #: data/ui/upgrade_readout.tres:
 msgid "칼날"
@@ -1320,3 +1328,30 @@ msgstr "Form"
 #: data/ui/branch_show.tres
 msgid "%s 갈래 변형은 닫힘"
 msgstr "%s branch reward closed"
+
+#: scripts/data/branch_show_data.gd
+msgid "%s 갈래 패는 닫힘"
+msgstr "%s branch cards closed"
+
+#: data/ui/branch_show.tres
+msgid "%s · %s"
+msgstr "%s: %s"
+
+msgid "잠기면 %s · %s"
+msgstr "When locked, %s: %s"
+
+#: scripts/ui/settings_screen.gd
+msgid "내닫기 감도"
+msgstr "Dash Sensitivity"
+
+#: scripts/ui/settings_screen.gd
+msgid "기 모으기 시작"
+msgstr "Charge Start"
+
+#: data/input/sensitivity.tres
+msgid "둔감"
+msgstr "Low"
+
+#: data/input/sensitivity.tres
+msgid "민감"
+msgstr "High"

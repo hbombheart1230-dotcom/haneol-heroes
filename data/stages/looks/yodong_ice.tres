@@ -3,16 +3,18 @@
 [ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
 
 ; 0.5 가독성 처방 (2026-12-01, 안): 바닥 채도·밝기를 낮추고 차가운 쪽으로 기울여 붉은 예고·흰 적이 또렷하게. 화면에서 보고 다듬을 것.
+; 12-15 사용자 안 2 ("요동 1장 배경이 너무 어두워, 적들은 허옇고"): 얼음 그림이 이미 어두워 보정이 바닥을 0.04까지 눌렀다 → 바닥 보정 뺌
+; (값 전부 중립 = 재질 없이 그림 그대로, 바닥 0.25). 영웅 발밑 빛만 남긴다.
 
 [resource]
 script = ExtResource("1_look")
-value_mult = 0.74
-saturation = 0.9
-contrast = 1.45
+value_mult = 1.0
+saturation = 1.0
+contrast = 1.0
 pivot = 0.35
 shadow_tint = Color(0.03, 0.06, 0.17, 1)
 light_tint = Color(0.8, 0.9, 1, 1)
-tint_mix = 0.4
+tint_mix = 0.0
 tint_split = 0.3
 hero_light_color = Color(1, 0.9, 0.6, 0.3)
 hero_light_radius = 130.0

@@ -5,6 +5,9 @@ extends RefCounted
 
 ## modulate 알파에 번쩍임 양을 싣는 밑값 (셰이더 enemy_rim·enemy_live의 vertex가 1.5 이상이면 번쩍임으로 푼다).
 const FLASH_BASE := 2.0
+## 예고 중인 적은 맞음 번쩍임을 이만큼만, 치기 직전엔 곧 친다는 번쩍임이 맞음 번쩍임을 이긴다 (사용자 12-14 '마':
+## 순신 기술에 맞으며 예고하는 대장이 흰 실루엣이 되어 예고가 묻히던 것). 보이는 것만, 판정·시간 그대로.
+const TELL_HIT_FLASH := 0.3
 ## 그림 텍스처가 구운 칸보다 몇 배 큰가 (3D 화면 render_scale, EnemySprite3D가 넣는다). 없으면 1.
 const TEX_RATIO := &"tex_ratio"
 
@@ -39,19 +42,24 @@ static func setup(e: Enemy) -> AnimatedSprite2D:
 const SNAP_WINDUP := 0.25  ## 예고가 이만큼(초) 남으면 매 걸음. 난이도의 번쩍임·떨림이 더 일찍이면 그때부터
 
 
-static func tick(e: Enemy, busy: bool) -> void:
+static func tick(e: Enemy, busy: bool, frame: int = Engine.get_physics_frames()) -> void:
 	var now := lively(e)
 	var state := e.attack.state if e.attack else EnemyAttack.State.READY
 	var due := now or e.sprite_lively or state != e.sprite_state  # 반응이 끝난 걸음도 한 번 더 (자세가 남지 않게)
 	e.sprite_lively = now
-	if due or (Engine.get_physics_frames() + e.get_instance_id()) % 2 == 0:
+	if due or (frame + e.get_instance_id()) % 2 == 0:  # frame: 물리 걸음 번호, 그리기 프레임당 한 번이면 그 프레임 번호 (EnemySpriteFrame)
 		e.sprite_state = state
 		update(e, busy)
 
 
+## 몸 자체가 매 걸음 골라야 하는 적: 정예·중간·우두머리·변종·3D 몸 (EnemySpriteFrame도 이들은 걸음마다).
+static func every_step(e: Enemy) -> bool:
+	return e.data.is_elite or e.affix != null or CritterSwat.is_boss_tier(e) or EnemySprite3D.rig_of(e) != null
+
+
 ## 매 걸음 골라야 하는 때: 정예·중간·우두머리·변종·3D 몸, 그리고 잡몹이라도 맞음 반응·날아감·뛰기·정해진 자세·맞기 직전.
 static func lively(e: Enemy) -> bool:
-	if e.data.is_elite or e.affix != null or CritterSwat.is_boss_tier(e) or EnemySprite3D.rig_of(e) != null:
+	if every_step(e):
 		return true
 	if e.flash_left() > 0.0 or (e.launch != null and e.launch.active()) or (e.reaction != null and e.reaction.is_moving()):
 		return true
@@ -116,7 +124,9 @@ static func update(e: Enemy, busy: bool) -> void:
 	e.sprite.speed_scale = 1.0
 	# 걸음 속도를 실제 이동에 맞춘다 (느려지거나 대형으로 천천히 갈 때 발이 미끄러지지 않게 + 적마다 구운 걸음 폭 고침, EnemyMotion)
 	if anim == "run" and not busy:  # 돌진 공격의 run은 몸을 트윈이 옮겨 빠르기가 0으로 읽힌다 → 제 빠르기 (독립 검토 12-13)
-		e.sprite.speed_scale = EnemyMotion.run_rate(e, e.velocity.length())
+		e.sprite.speed_scale = EnemyMotion.run_rate(e, MountStride.moved_speed(e) if MountStride.tracks(e) else e.velocity.length())
+	elif anim == "run" and MountStride.tracks(e):  # 기마·잰 적 돌진·예고 달림: 트윈이 옮긴 몸도 실제 간 빠르기로 매 갱신, 서 있으면 달리던 자세로 멈춤 (제자리 뜀 없게)
+		MountStride.busy_apply(e)
 	EnemyGait.tick(e, EnemyGait.elapsed(e), anim == "run" and not busy and not down)  # 출발 숙임·멈춤 젖힘·디딤 (영웅과 같은 셈)
 	if anim == "fly":  # 날아간 만큼 칸을 고른다
 		var nf := sheet.frame_count(anim)
@@ -236,19 +246,27 @@ static func flash_color(e: Enemy) -> Color:
 	var feel := Feedback.feel_data()
 	var f := e.flash_left()
 	var c := base
+	var tell_on := e.attack != null and e.attack.state == EnemyAttack.State.WINDUP
+	if tell_on and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_level, Enemy.ai_data().strike_flash_time)):
+		f = 0.0  # 치기 직전: 곧 친다는 번쩍임이 이긴다
+	var total := BossFlash.total(e, feel.flash_time)  # 대장급은 BossFlashData.flash_time (실제 시간)
 	if f > 0.0 and e.sprite and e.sprite.material:
 		# 셰이더가 번쩍임 색을 섞는다. 양은 modulate 알파에 (FLASH_BASE + 양) — 적마다 다른 값을 재질·instance uniform 없이 넘긴다.
 		# 곱하기 밝기는 어두운 그림을 하얗게 못 만든다
 		var r := e.reaction
-		var amount := r.flash_amount(f, feel.flash_time, feel.flash_peak_time) if r else 0.0
+		var amount := r.flash_amount(f, total, minf(feel.flash_peak_time, total)) if r else 0.0
 		var fr := BossFrame.of(e)
 		if fr and BossBreak.broken(e):  # 보스 틀 그로기: 번쩍임을 짧고 옅게 (흰 실루엣이 필살처럼 보이지 않게, 메인 12-10 — 맞음 반응은 남김)
-			amount = amount * fr.groggy_flash if f > feel.flash_time * 0.5 else 0.0
+			amount = amount * fr.groggy_flash if f > total * 0.5 else 0.0
+		if tell_on:
+			amount *= TELL_HIT_FLASH
+		if r and r.data:
+			amount *= r.data.flash_mult(e.data)  # 초거대: 번쩍 약하게 (12-14)
 		if amount > 0.0:
 			c.a = FLASH_BASE + amount
 			return c
 	elif f > 0.0:
-		var v := 2.6 if f > feel.flash_time - feel.flash_peak_time else 1.8
+		var v := 2.6 if f > total - minf(feel.flash_peak_time, total) else 1.8
 		c = Color(v, v, v)
 	elif e.attack and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_level, Enemy.ai_data().strike_flash_time)):  # 공통 규칙: 맞기 직전 번쩍 (③ 가: 더 일찍)
 		c = base * Enemy.ai_data().strike_flash

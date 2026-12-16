@@ -17,8 +17,22 @@ extends SkillDef
 ## 앞 금 가르기 (사용자 12-09 '1번·3번 둘 다 제자리 원 + 날리기'): 있으면 원 대신 겨눈 쪽(SkillAim.cone_dir) 부채만 친다 —
 ## 닿는 끝 radius × fan.reach_mult (성장 배율 그대로), 뒤는 못 맞힘. 그림은 FanWaveFx 금(radial). 비면 예전 원.
 @export var fan: FanWaveData
+## 원일 때(fan 없음) 둘레로 갈라지는 금 그림 (사용자 12-14 '그림은 지금 게 좋다': 20.0 부채 금의 색·붓을 360°로 편 것, deg 360).
+## 그림만 — 판정은 radius 원, 금 끝 = radius + ring_edge_px. 비면 금 없이 vfx_impact만.
+@export var ring_crack: FanWaveData
 ## 화면 흔들림 배율 (박자마다 흔들림 × 이것). 사용자 12-13 '4타 범위·이펙트 키워': 범위 ×1.3과 같은 비율.
 @export var shake_mult: float = 1.0
+@export_group("끌어당기기 (사용자 12-15 '밀지 않고 당기는 걸로')")
+## 0보다 크면 밀기·날리기 대신 맞은 적을 영웅 쪽으로 이만큼(px)까지 끌어당긴다 (EnemyLaunch, 적 배율 그대로 —
+## 갑옷·우두머리는 덜 끌리거나 안 끌림). 0이면 예전처럼 launch_px·knockback으로 바깥으로.
+@export var pull_px: float = 0.0
+## 끌려온 적 몸 끝이 영웅 가운데에서 이만큼(px) 앞에서 선다 (몸 겹침 없이, 다음 2타 칼 거리 안).
+@export var pull_stop_px: float = 40.0
+@export var pull_time: float = 0.18
+## 맞는 원 바깥 이만큼(px) 안의 적도 피해 없이 끌어모은다 (패 '끌어모음', 원일 때만). 바깥 적은 pull_px + gather_px까지 끌린다.
+@export var gather_px: float = 0.0
+## 켜면 우두머리급(대장·중간 우두머리, CritterSwat.is_boss_tier)은 안 끌린다 (3타 끌기 skip_bosses와 같은 규칙).
+@export var pull_skip_bosses: bool = true
 @export_group("박자 (BeatHits, 쿵-쾅)")
 ## 적마다 타수 (1이면 예전처럼 한 번에), 타 사이(초), 마지막 타 비중.
 @export var beats: int = 2
@@ -30,6 +44,14 @@ extends SkillDef
 @export var aftershock_delay: float = 0.0
 @export var aftershock_ratio: float = 0.7
 
+@export_group("갈래 간판 · 땅 가르기 (땅 갈래 6장, 메인 12-16)")
+## 0보다 크면 내리칠 때마다 땅이 이 수만큼 갈래로 split_len까지 갈라져, 갈라진 줄 위 적(맞는 원 안 적 빼고)을 split_ratio배 피해로 친다.
+## 갈래는 바라보는 쪽에서 고르게 (4 = 앞 양옆 대각·뒤 양옆 대각). 그림은 split_art (FanWaveFx 둘레 금, 흔들기 없음 = 판정 줄과 같은 자리).
+@export var split_lines: int = 0
+@export var split_len: float = 320.0
+@export var split_width: float = 44.0
+@export var split_ratio: float = 0.6
+@export var split_art: FanWaveData
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if land_delay() > 0.0 and BodyMotion.owns(ctx.player, self):  # 집 소환으로 빌려 쓰면 뛰지 않으니 누르는 순간
@@ -46,6 +68,14 @@ func _strike_now(ctx: SkillContext) -> SkillRun:
 	var center := ctx.player.global_position
 	var dir := aim_dir(ctx, center)
 	var hits := strike(ctx, center, damage, dir)
+	if fx_beats:  # 짜인 연출 (첫 내리찍기만): 부채면 금 가르기 쪽 길, 원이면 바깥 → 안 소용돌이 (끌어당김 '안으로 모임');
+		# 맞은 적은 마지막 박자 + 끌려와 닿는 시각에 그 적의 그때 자리 몸 위 호 (FxBeatPlay가 적을 따라감)
+		var r := reach() if fan else radius
+		var fwd := dir if fan else Vector2.UP
+		var land := beat_interval * maxf(beats - 1, 0) + (pull_time if pull_px > 0.0 else 0.0)
+		play_beats(center, fwd, r, (func(p: float) -> Vector2: return center + fwd * lerpf(24.0, r, p)) if fan else
+			(func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * 0.6 * p - PI * 0.5) * r * lerpf(1.0, 0.35, p)),
+			FxBeatPlay.hits_of(targets_at(ctx, center, dir), land))
 	if aftershock_delay > 0.0:
 		var run := AftershockRun.new(self, ctx, center, dir)
 		run.hits = hits
@@ -61,24 +91,74 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 	var targets := BeatHits.alive(targets_at(ctx, center, dir))
 	if beats <= 1:
 		for en in targets:
-			ComboSteps.push_out(en, center, launch_px, knockback)
+			_move(en, center)
 			if ctx.hit(en, dmg):
 				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 	else:
 		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, true, beat_sfx,
-			func(en: Enemy) -> void: ComboSteps.push_out(en, center, launch_px, knockback))
+			func(en: Enemy) -> void: _move(en, center))
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 		for b in range(1, beats):
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
+	_gather(ctx, center, targets)
+	split(ctx, center, targets, dir, float(dmg) / maxf(damage, 1.0))  # 여진이면 여진 배율·처음 방향 그대로 (독립 검토 12-16)
 	if fan:
 		FanWaveFx.spawn(ctx, fan, center, dir, reach() + ring_edge_px, vfx_level)
 		ctx.impact(center + dir * reach() * 0.5, dir, reach() * 0.75, reach() * 0.5)  # 쿵 소리·떨림은 부채 가운데, 무대 장치는 부채 귀퉁이까지 (0.74×)
 	else:
+		if ring_crack:
+			FanWaveFx.spawn(ctx, ring_crack, center, Vector2.RIGHT, radius + ring_edge_px, vfx_level)
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
+
+
+## 땅 갈래 간판: 갈라진 줄 split_lines개 (바라보는 쪽 기준 고르게), 줄 위 적(이미 맞은 적 빼고)을 한 번씩. 반환: 맞힌 수 (시험).
+func split(ctx: SkillContext, center: Vector2, hit: Array[Enemy], dir: Vector2 = Vector2.ZERO, scale: float = 1.0) -> int:
+	if split_lines <= 0 or ctx == null or ctx.player == null:
+		return 0
+	var face := dir.normalized() if dir.length_squared() > 0.0001 else ctx.player.facing
+	if face.length_squared() < 0.0001:
+		face = Vector2.RIGHT
+	var done := {}
+	for en in hit:
+		done[en.get_instance_id()] = true
+	var n := 0
+	var dmg := maxi(roundi(damage * split_ratio * scale), 1)
+	for i in split_lines:
+		var d := face.rotated(lerpf(-PI, PI, (i + 0.5) / split_lines))  # FanWaveFx.crack_layout (deg 360, 흔들기 없음)과 같은 각
+		for en in ctx.enemies_near_segment(center, center + d * split_len, split_width * 0.5):
+			if done.has(en.get_instance_id()) or not en.health.is_alive():
+				continue
+			done[en.get_instance_id()] = true
+			if ctx.hit(en, dmg):
+				n += 1
+	if split_art:
+		FanWaveFx.spawn(ctx, split_art, center, face, split_len, 0)
+	return n
+
+
+## 맞은 적 움직이기: pull_px가 있으면 끌어당기기, 없으면 바깥으로 밀기·날리기.
+func _move(en: Enemy, center: Vector2) -> void:
+	if pull_px > 0.0:
+		if not (pull_skip_bosses and CritterSwat.is_boss_tier(en)):
+			ComboSteps.pull_in(en, center, pull_px, pull_stop_px, pull_time)
+	else:
+		ComboSteps.push_out(en, center, launch_px, knockback)
+
+
+## 끌어모음: 맞는 원 바깥 gather_px 안의 산 적 (맞은 적 빼고)을 피해 없이 당긴다.
+func _gather(ctx: SkillContext, center: Vector2, hit: Array[Enemy]) -> void:
+	if pull_px <= 0.0 or gather_px <= 0.0 or fan:
+		return
+	for en in ctx.enemies_in_radius(center, radius + gather_px):
+		if en in hit or en.is_queued_for_deletion() or en.health == null or en.health.is_dead() or en.launch.active() \
+				or (en.data and not en.data.auto_target):  # 이미 날아가는 적은 그대로 (MeleePull과 같음)
+			continue
+		if not (pull_skip_bosses and CritterSwat.is_boss_tier(en)):
+			ComboSteps.pull_in(en, center, pull_px + gather_px, pull_stop_px, pull_time)
 
 
 ## 앞 금 가르기 쪽 (해룡참 부채와 같은 규칙, SkillAim.cone_dir). 원이면 0.

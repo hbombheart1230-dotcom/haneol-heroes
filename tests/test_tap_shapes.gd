@@ -233,7 +233,7 @@ func test_gw_aftershock_keeps_first_direction() -> void:
 
 ## 4타 넓힘 (사용자 12-13 '광개토 4타 스킬 범위랑 이펙트 좀 키워'): 부채 때 범위 ×1.3 (180 → 234), 금 굵기·흔들림도 같은 비율.
 ## 12-14 18.9 원으로 되돌리며 반경은 만주 짝 측정으로 180 (234는 12판 짝 +15.6, 180은 −0.8 — 띠 안). 흔들림 ×1.3은 남김.
-## 234·부채는 시험 스위치 '광개토 1번·3타' 끔 차례 (data/feel/test_toggles.tres). 피해는 그대로 (성장 규칙: 범위·속도·수만).
+## 234·부채는 예전 20.1 값 (스위치는 12-14 접음, 부채 자원은 시험이 꽂아 씀). 피해는 그대로 (성장 규칙: 범위·속도·수만).
 func test_gw_quake_big_scales_range_and_fx_together() -> void:
 	var q := GW.kit.tap as QuakeSkill
 	assert_float(q.radius).is_equal(180.0)
@@ -243,7 +243,8 @@ func test_gw_quake_big_scales_range_and_fx_together() -> void:
 
 
 ## 18.9 손맛 (사용자 12-14 '스킬 범위 바꾸면서 쓰는 맛이 확 떨어졌다', 메인): 1번은 다시 제자리 원 — 뒤 적도 맞고, 일반 적 기절 0.5,
-## 대장 기절 배율은 그대로 (boss_stun_mult). 그림은 18.9 착지 판 (quake_landing).
+## 대장 기절 배율은 그대로 (boss_stun_mult). 그림은 20.0 금 가르기의 색·붓을 원으로 편 것 (사용자 12-14 아침 '이미지는 지금 게 맘에 든다'):
+## ring_crack = 부채 금과 같은 그림·색, 360°, 금 끝 = 판정 원 (radius + ring_edge_px), 착지 입자는 20.0 부채 입자를 사방으로.
 func test_gw_quake_189_circle() -> void:
 	player.hero = GW
 	var q := (GW.kit.tap as QuakeSkill).duplicate() as QuakeSkill
@@ -251,12 +252,22 @@ func test_gw_quake_189_circle() -> void:
 	assert_object(q.fan).is_null()
 	assert_float(q.stun_time).is_equal_approx(0.5, 0.001)
 	assert_float(q.boss_stun_mult).is_equal_approx(0.4, 0.001)
-	assert_str(q.vfx_impact.resource_path).is_equal("res://data/vfx/skill/gwanggaeto_quake_landing.tres")
+	assert_str(q.vfx_impact.resource_path).is_equal("res://data/vfx/skill/gwanggaeto_quake_ring_land.tres")
+	assert_int(q.vfx_impact.aim).is_equal(SkillVfxData.Aim.RADIAL)
+	assert_object(q.ring_crack).is_not_null()
+	assert_float(q.ring_crack.deg).is_equal(360.0)
+	assert_float(q.ring_crack.reach_mult).is_equal(1.0)
+	assert_object(q.ring_crack.art).is_same(GW_FAN.art)
+	assert_bool(q.ring_crack.tint == GW_FAN.tint and q.ring_crack.ink_under == GW_FAN.ink_under).is_true()
+	assert_bool(q.ring_crack.radial).is_true()
 	assert_float(q.reach()).is_equal(q.radius)
 	var back := _enemy(Vector2(-q.radius * 0.9, 0))
 	var side := _enemy(Vector2(0, q.radius * 0.9))
 	var out := _enemy(Vector2(q.radius * 1.3, 0))
 	q.cast(ctx, 0.0)
+	var fx: Array = get_children().filter(func(c: Node) -> bool: return c is FanWaveFx)
+	assert_int(fx.size()).is_equal(1)  # 둘레 금 그림 하나, 금 끝 = 판정 원 끝 + 적 몸
+	assert_float((fx[0] as FanWaveFx).reach).is_equal_approx(q.radius + q.ring_edge_px, 0.01)
 	await _frames(ceili((q.beat_interval * q.beats + 0.1) * Engine.physics_ticks_per_second))
 	assert_int(_lost(back)).is_greater(0)
 	assert_int(_lost(side)).is_greater(0)

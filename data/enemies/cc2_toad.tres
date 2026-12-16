@@ -34,6 +34,7 @@ recovery = 0.7
 bypass_cap = true
 move_name = "배 울림"
 move_tag = &"지2"
+live_anim = &"l1_attack"
 
 [sub_resource type="Resource" id="Phase_drum_1"]
 script = ExtResource("4_phase")
@@ -81,7 +82,8 @@ boss_hp_by_hero = {
 aura = SubResource("Aura")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 2.52
-art_scale = 0.543
+art_scale = 0.579
+hires_render_scale = 3.34375
 shot_scale = 1.3
 sprite_tint = Color(0.8, 1, 0.75, 1)
 sprite_offset = Vector2(0, -88.48)
@@ -96,3 +98,4 @@ tint_mix = 0.32
 color_fix = true
 death_style = &"paper"
 sat_override = 1.4
+look_size = 134.0

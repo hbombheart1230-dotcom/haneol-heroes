@@ -97,5 +97,5 @@ static func enter(e: Enemy, ph: BossPhaseData) -> void:
 		fb.add_trauma(fb.feel.poise_trauma)
 		if fb.fx and ph.seal_label != "":
 			fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * 2.0), ph.seal_label, Ink.SEAL)
-			if ph.seal_art:
+			if ph.seal_art and not EnemyAttackFx.phase_burst(e):  # 인장 자리엔 제 붓 그림 (붉은 인장은 그림 벌 없는 적만)
 				fb.fx.add_fall(ph.seal_art, e.global_position + Vector2(0, -260), e.global_position, 0.3, 180.0, 90.0)  # 낙인은 똑바로 선 채 떨어진다

@@ -12,3 +12,4 @@ blink_px = 120.0
 blink_return = 0.05
 blink_hold = 0.05
 blink_ghost = true
+streak_on = false

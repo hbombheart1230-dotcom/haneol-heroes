@@ -26,7 +26,13 @@ const PATH := "res://data/ui/branch_show.tres"
 @export var lock_text: String = "%s 갈래로 잠김!"
 ## 아랫줄: 무엇이 닫히는지 ("%s"에 다른 갈래 이름 — BranchLock: 다른 갈래 변형은 더 안 나온다). 다른 갈래가 없으면 안 씀.
 @export var lock_sub: String = "%s 갈래 변형은 닫힘"
+## 반대 갈래 일반 패까지 닫힐 때 (UpgradeFormsData.lock_shuts_cards, 12-15).
+@export var lock_sub_cards: String = "%s 갈래 패는 닫힘"
 @export var lock_sub_px: int = 34
+## 셋째 줄: 켜진 갈래 규칙 (BranchDef.rule, 12-14 '다') — "%s · %s"에 규칙 이름·설명. 줄이 있으면 띠가 그만큼 높고 rule_show_add초 더 보인다.
+@export var rule_line: String = "%s · %s"
+@export var rule_px: int = 32
+@export var rule_show_add: float = 0.8
 @export var lock_px: int = 64
 @export var lock_y_ratio: float = 0.3
 @export var lock_band_h: float = 150.0
@@ -43,6 +49,11 @@ const PATH := "res://data/ui/branch_show.tres"
 @export var close_px: int = 30
 
 static var _cached: BranchShowData
+
+
+## 잠김 띠 아랫줄 틀: 반대 갈래 패까지 닫히면 lock_sub_cards, 아니면 lock_sub (변형만).
+func sub_format() -> String:
+	return lock_sub_cards if UpgradeFormsData.get_default().lock_shuts_cards else lock_sub
 
 
 static func get_default() -> BranchShowData:

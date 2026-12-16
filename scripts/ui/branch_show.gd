@@ -19,8 +19,8 @@ static func on() -> bool:
 static func edge(pool: UpgradePool, u: UpgradeDef, major: bool, tier_col: Color) -> Color:
 	if not on() or u == null:
 		return tier_col
-	if major and u.form_of != &"":
-		return BranchShowData.get_default().form_frame
+	if major:  # 큰 변형도 갈래를 갖지만 (잠금용, 12-16) 테두리는 예전대로 형 색·등급 색
+		return BranchShowData.get_default().form_frame if u.form_of != &"" else tier_col
 	var br := pool.branch_of(u) if pool else null
 	if br == null:
 		return tier_col
@@ -152,9 +152,11 @@ static func warm_texts(hero: HeroData, card_w: float) -> Array:
 	out.append([UiStyle.TITLE_FONT, d.form_word, d.stamp_px, 3])
 	for br in track_branches(hero.upgrade_pool):  # 잠김 띠는 판 중에 뜬다 — 글자도 미리
 		out.append([UiStyle.TITLE_FONT, BranchLockBanner.text_for(br), d.lock_px, 8])
+		if BranchLockBanner.rule_of(br) != "":
+			out.append([UiStyle.BODY_FONT, BranchLockBanner.rule_of(br), d.rule_px, 6])
 		for o in track_branches(hero.upgrade_pool):
 			if o != br:
-				out.append([UiStyle.BODY_FONT, Loc.t(d.lock_sub) % Loc.t(o.title), d.lock_sub_px, 6])
+				out.append([UiStyle.BODY_FONT, Loc.t(d.sub_format()) % Loc.t(o.title), d.lock_sub_px, 6])
 	if hero.major_pool:
 		for u in hero.major_pool.upgrades:
 			out.append([UiStyle.BODY_FONT, "".join(close_lines(u, hero.major_pool, card_w)), d.close_px, 6])

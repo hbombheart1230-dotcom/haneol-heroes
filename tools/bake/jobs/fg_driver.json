@@ -130,5 +130,28 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
-  }
+  },
+  "live3d_id": "fg_driver_elite",
+  "live3d_render_scale": 2.0,
+  "live3d_max_tex": 2048,
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Heavy_Hammer_Swing",
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "aim": true,
+      "times": [
+        0.6,
+        0.87,
+        1.1,
+        1.37,
+        1.53,
+        1.67,
+        1.77
+      ],
+      "strike_i": 4
+    }
+  ],
+  "live3d_run_px": 118.1
 }

@@ -64,17 +64,26 @@ static func force(row: int, tier: int, growth: HeroLookGrowth) -> void:
 	VfxRamp.deep_rows[row] = 1 if tier > 0 else 0
 
 
+## 띠의 영웅 줄 (군대 색 띠 — 대장·정예 그림 — 은 영웅 성장을 따르지 않음: -1). 와키 waki_deep은 row가 비어 0(순신)이라
+## 막지 않으면 순신 성장 겹(금빛 테 포함)이 와키 그림에 붙는다 (검토 12-15).
+static func _hero_row(ramp: VfxRamp) -> int:
+	return -1 if ramp == null or ramp.slot >= VfxRamp.ARMY_SLOT else clampi(ramp.row, 0, 3)
+
+
 static func tier_for(ramp: VfxRamp) -> int:
-	return _tier[clampi(ramp.row, 0, 3)] if ramp else 0
+	var r := _hero_row(ramp)
+	return _tier[r] if r >= 0 else 0
 
 
 static func growth_for(ramp: VfxRamp) -> HeroLookGrowth:
-	return _growth[clampi(ramp.row, 0, 3)] if ramp else null
+	var r := _hero_row(ramp)
+	return _growth[r] if r >= 0 else null
 
 
 ## 이 띠의 판 첫 기술이면 true (한 번만).
 static func take_fresh(ramp: VfxRamp) -> bool:
-	if ramp == null or _fresh_row != clampi(ramp.row, 0, 3):
+	var r := _hero_row(ramp)
+	if r < 0 or _fresh_row != r:
 		return false
 	_fresh_row = -1
 	return true
@@ -82,11 +91,14 @@ static func take_fresh(ramp: VfxRamp) -> bool:
 
 ## 조각 그림이 첫 기술이면: sec초 동안 그 줄 조각에 금빛 테 (LookDecor.piece).
 static func fresh_pieces_until(ramp: VfxRamp, sec: float) -> void:
-	_fresh_pieces_ms[clampi(ramp.row, 0, 3)] = Time.get_ticks_msec() + int(sec * 1000.0)
+	var r := _hero_row(ramp)
+	if r >= 0:
+		_fresh_pieces_ms[r] = Time.get_ticks_msec() + int(sec * 1000.0)
 
 
 static func pieces_fresh(ramp: VfxRamp) -> bool:
-	return ramp != null and Time.get_ticks_msec() < _fresh_pieces_ms[clampi(ramp.row, 0, 3)]
+	var r := _hero_row(ramp)
+	return r >= 0 and Time.get_ticks_msec() < _fresh_pieces_ms[r]
 
 
 ## 기술을 쓸 때 소리 겹 (4단계): 영웅 자료의 sfx_layer.

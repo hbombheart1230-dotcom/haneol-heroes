@@ -119,41 +119,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		n = mini(n, max_alive)
 		_trim(ctx, max_alive - n)
 	for i in n:
-		var c := SummonCritter.new()
-		c.ctx = ctx
-		c.owner_node = ctx.player
-		c.kind = SummonCritter.Kind.GRASSHOPPER if i % 2 == 1 and i < count else SummonCritter.Kind.BUTTERFLY
-		c.lifetime = life
-		c.bites = extra_bites if extra_bites > 0 and i >= count else bites
-		c.flinch = flinch
-		c.spread = spread_targets
-		c.boss_scale = boss_bite_scale
-		c.bite_scale = bite_scale
-		c.swat_max = boss_swat_max
-		c.shake_max = boss_shake_max
-		c.shake_margin = boss_shake_margin
-		c.shake_every = boss_shake_every
-		c.swat_vfx = swat_vfx
-		c.damage = damage
-		c.hit_interval = hit_interval
-		c.speed = speed
-		c.color = fx_color
-		c.art = grasshopper_art if c.kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art
-		c.art_size = critter_size
-		c.bite_radius = bite_radius
-		c.touch_radius = touch_radius
-		c.trail_slow_radius = trail_slow_radius
-		c.trail_slow = trail_slow
-		c.trail_slow_time = trail_slow_time
-		c.trail_fly_min = trail_fly_min
-		c.boss_bite_slow = boss_bite_slow
-		c.boss_bite_slow_time = boss_bite_slow_time
-		c.boss_soft = boss_soft
-		c.reveal_time = reveal_time
-		c.trail_points = trail_points
-		c.trail_width = trail_width
-		c.trail_color = trail_color
-		c.bite_vfx = bite_vfx
+		var kind := SummonCritter.Kind.GRASSHOPPER if i % 2 == 1 and i < count else SummonCritter.Kind.BUTTERFLY
+		var c := make_critter(ctx, kind, grasshopper_art if kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art, life,
+			extra_bites if extra_bites > 0 and i >= count else bites)
 		c.add_to_group(GROUP)
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * i / n) * 40.0)
 	if ctx.fx:
@@ -162,6 +130,46 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		CritterSwarm.spawn(ctx.player.get_parent(), ctx.player.global_position, butterfly_art, swarm_extra, swarm_time,
 			swarm_radius, critter_size * 0.85, swarm_petal_vfx, swarm_max_alive)
 	return SkillRun.instant(0)
+
+
+## 풀벌레 하나 (설정만, 무대에 붙이지 않음). 매화 벌레 갈래 간판 '꽃벌'도 부른다 (PlumBlossomSkill.bees).
+func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D, life: float, p_bites: int) -> SummonCritter:
+	var c := SummonCritter.new()
+	c.ctx = ctx
+	c.owner_node = ctx.player
+	c.kind = kind
+	c.lifetime = life
+	c.bites = p_bites
+	c.flinch = flinch
+	c.spread = spread_targets
+	c.boss_scale = boss_bite_scale
+	c.bite_scale = bite_scale
+	c.swat_max = boss_swat_max
+	c.shake_max = boss_shake_max
+	c.shake_margin = boss_shake_margin
+	c.shake_every = boss_shake_every
+	c.swat_vfx = swat_vfx
+	c.damage = damage
+	c.hit_interval = hit_interval
+	c.speed = speed
+	c.color = fx_color
+	c.art = p_art
+	c.art_size = critter_size
+	c.bite_radius = bite_radius
+	c.touch_radius = touch_radius
+	c.trail_slow_radius = trail_slow_radius
+	c.trail_slow = trail_slow
+	c.trail_slow_time = trail_slow_time
+	c.trail_fly_min = trail_fly_min
+	c.boss_bite_slow = boss_bite_slow
+	c.boss_bite_slow_time = boss_bite_slow_time
+	c.boss_soft = boss_soft
+	c.reveal_time = reveal_time
+	c.trail_points = trail_points
+	c.trail_width = trail_width
+	c.trail_color = trail_color
+	c.bite_vfx = bite_vfx
+	return c
 
 
 ## 남아 있는 이 영웅의 풀벌레를 keep마리만 남기고 오래된 것부터 지운다.

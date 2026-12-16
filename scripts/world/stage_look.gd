@@ -51,3 +51,10 @@ extends Resource
 ## 알파 0이면 없음.
 @export var hero_light_color: Color = Color(1.0, 0.85, 0.6, 0.0)
 @export var hero_light_radius: float = 120.0
+
+
+## 바닥 색을 바꾸는 값이 하나라도 있으면 true (명도·채도·대비 1, 물들이기 0, 결 없음이면 바닥 그림 그대로 → 재질 없이).
+## 영웅 발밑 빛·빛 웅덩이만 쓰는 look이 된다.
+func grades_floor() -> bool:
+	return not (is_equal_approx(value_mult, 1.0) and is_equal_approx(saturation, 1.0) and is_equal_approx(contrast, 1.0)
+		and tint_mix <= 0.0 and (detail_texture == null or detail_strength <= 0.0))
