@@ -58,3 +58,15 @@ func test_blade_colours_are_not_red_or_gold() -> void:
 		var c: Color = h.get("color", d.color)
 		assert_bool(c.r <= c.b + 0.02 and c.v < 0.6).is_true()  # 먹·쪽빛
 	assert_bool((d.heroes["yi_sun_sin"] as Dictionary).has("tip")).is_true()
+
+
+func test_yi_trail_matches_wave_ramp() -> void:
+	# 사용자 12-16 '색만 조금 파도들이랑 맞춰줘': 몸 = 파도 색띠(깊은 물듦) 가운데, 가장자리 = 짙은 쪽. 빛나지 않는 먹.
+	var h: Dictionary = (load(BladeTrailFx.PATH) as BladeTrailData).heroes["yi_sun_sin"]
+	var g: Gradient = (load("res://data/vfx/ramp/yi_sun_sin.tres") as VfxRamp).deep
+	var body: Color = h["color"]
+	var edge: Color = h["edge"]
+	assert_float(absf(body.h - g.sample(0.45).h)).is_less(0.03)
+	assert_bool(body.v > g.sample(0.3).v and body.v < g.sample(0.6).v).is_true()
+	assert_float(absf(edge.h - g.sample(0.15).h)).is_less(0.03)
+	assert_bool(edge.v < g.sample(0.3).v).is_true()
