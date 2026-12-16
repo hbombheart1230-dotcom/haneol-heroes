@@ -84,10 +84,20 @@ func _bound_in_packed(job_name: String, model_dir: String, at := -1) -> int:
 	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % job_name))
 	var rig: Dictionary = job["rigid"] if at < 0 else job["rigid"][at]
 	var boxes: Array = rig["boxes"]
-	var model: Node = auto_free((load("res://assets/live3d/%s/model.scn" % model_dir) as PackedScene).instantiate())
-	var mi := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var bone := RigidWeapon.bind_index(mi.skin, null, String(rig["bone"]))
-	var arr := (mi.mesh as ArrayMesh).surface_get_arrays(0)
+	# 장면을 만들지 않고 저장된 첫 스킨 메시만 읽는다 (나팔수 모델은 만들고 지우면 뿔 소품 노드 하나가 고아로 남는다 — 예전 모델도 같음, 12-16)
+	var st := (load("res://assets/live3d/%s/model.scn" % model_dir) as PackedScene).get_state()
+	var mesh: ArrayMesh = null
+	var skin: Skin = null
+	for ni in st.get_node_count():
+		if st.get_node_type(ni) != &"MeshInstance3D":
+			continue
+		for pi in st.get_node_property_count(ni):
+			match st.get_node_property_name(ni, pi):
+				&"mesh": mesh = st.get_node_property_value(ni, pi)
+				&"skin": skin = st.get_node_property_value(ni, pi)
+		break
+	var bone := RigidWeapon.bind_index(skin, null, String(rig["bone"]))
+	var arr := mesh.surface_get_arrays(0)
 	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
@@ -151,7 +161,13 @@ func test_grow_takes_the_connected_blade_but_not_the_body() -> void:
 
 
 ## 12-16 휜 창 (실시간 3D): 요동 나팔수 창·신라 무당 지팡이·여진 족장 철퇴가 손뼈에 (자루 아래가 다리·발끝에 묶여 휘던 것).
-func test_live3d_poles_are_bound_to_the_hand() -> void:
+func test_horn_spear_is_bound_to_the_hand() -> void:
 	assert_int(_bound_in_packed("yodong_horn", "yodong_horn")).is_greater(9000)
+
+
+func test_shaman_staff_is_bound_to_the_hand() -> void:
 	assert_int(_bound_in_packed("silla_shaman", "silla_shaman")).is_greater(850)
+
+
+func test_chieftain_mace_is_bound_to_the_hand() -> void:
 	assert_int(_bound_in_packed("jurchen_chieftain", "jurchen_chieftain")).is_greater(950)
