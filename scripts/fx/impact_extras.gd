@@ -70,7 +70,6 @@ static func on_hit(ctx: SkillContext, en: Node2D) -> void:
 		_win_n = 0
 	var dir := (en.global_position - ctx.player.global_position).normalized()
 	var world := ctx.world if ctx.world else ctx.player.get_parent()
-	var h: Dictionary = d.heroes.get(String(ctx.player.hero.id), {})
 	if _win_n < d.hit_max_per_window and d.part_tex:
 		_win_n += 1
 		_petal_turn = not _petal_turn

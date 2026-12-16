@@ -71,21 +71,18 @@ func _run() -> void:
 			e.process_mode = Node.PROCESS_MODE_DISABLED
 	for i in 60:
 		await process_frame
-	var cfg: Dictionary = SEJONG[skill] if hero == &"sejong" else SKILLS[skill]
-	var slot: SkillCaster.Slot = SkillCaster.Slot[skill]
-	var def := caster.def_of(slot)
-	def.vfx_level = level
-	if def is JeongeumSkill:
-		(def as JeongeumSkill).burst_glyphs = 28
-		(def as JeongeumSkill).duration = 1.5
-		if tag.contains("T"):  # 20.9 모습: 12-15 청록 (d69d6036·3e9a3217·3b4c86b9 값 그대로, 모양은 같다)
-			_teal(def as JeongeumSkill)
+	var cfg: Dictionary = SEJONG[skill] if hero == &"sejong" and SEJONG.has(skill) else SKILLS[skill]
 	player.facing = Vector2.UP
 	var world_at := player.global_position + Vector2.UP * float(cfg["ahead"])
-	if skill != "BASIC":
+	if skill != "BASIC":  # BASIC = 기술 없이 평타만 (사임당)
 		var slot: SkillCaster.Slot = SkillCaster.Slot[skill]
 		var def := caster.def_of(slot)
 		def.vfx_level = level
+		if def is JeongeumSkill:
+			(def as JeongeumSkill).burst_glyphs = 28
+			(def as JeongeumSkill).duration = 1.5
+			if tag.contains("T"):  # 20.9 모습: 12-15 청록 (d69d6036·3e9a3217·3b4c86b9 값 그대로, 모양은 같다)
+				_teal(def as JeongeumSkill)
 		caster.aim.active = true
 		caster.aim.dir = Vector2.UP
 		caster.reset_cooldown(slot)
