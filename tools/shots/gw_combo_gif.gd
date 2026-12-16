@@ -2,7 +2,8 @@ extends SceneTree
 ## 광개토 평타·뇌진격 몸 동작 미리보기 (동작 안 가 12-16, air_juggle_gif.gd에서 띄우기 빼고): 만주 장면에서
 ## 2타 → 3타 → 마무리 뇌진격 → 2타를 잰 박자(2→3 0.53, 3→마무리 0.67, 마무리→2 0.55)로 하는 동안 프레임을 <출력 폴더>/f_000.png…와 times.txt로.
 ## 왜군 졸병 다섯 + 정예 하나 (움직이지 않음). GIF는 tools/shots/frames_to_gif.py. 표시: s = 탭, h = 적이 피해를 입음.
-## godot --path . --resolution 720x1280 -s res://tools/shots/gw_combo_gif.gd -- <출력 폴더> [slow=0.25]
+## godot --path . --resolution 720x1280 -s res://tools/shots/gw_combo_gif.gd -- <출력 폴더> [slow=0.25] [2d]
+## 2d: 3D를 끄고 구운 시트로 그린다 (3D 없는 기기의 예비 그림 확인).
 
 const CROP := Vector2i(720, 720)
 ## 동작 시각 (게임 초): 2타 → 3타 → 마무리 뇌진격 → 2타.
@@ -21,6 +22,8 @@ func _run() -> void:
 	var out: String = a[0]
 	var slow := float(a[1]) if a.size() > 1 else 0.25
 	DirAccess.make_dir_recursive_absolute(out)
+	if a.size() > 2 and a[2] == "2d":
+		ProjectSettings.set_setting("hh/art/live3d", false)
 	GameSettings.settings_path = "user://gw_combo_gif_none.cfg"  # 내 저장(마지막 영웅)이 고른 영웅을 덮어쓰지 않게 — 없는 파일
 	var main: Node = await ShotStage.open(self, &"manchuria_395", &"gwanggaeto")
 	await _wait(3.2)
