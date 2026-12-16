@@ -8,6 +8,8 @@ const DT := 1.0 / 60.0
 
 
 var last_list: Array = []
+## 띄운 순간 받은 가장 큰 넉백 (적 인스턴스 id → 벡터), _cast가 프레임마다 적는다.
+var kicks := {}
 
 
 func after_test() -> void:
@@ -64,6 +66,8 @@ func _cast(slot: SkillCaster.Slot, paths: Array, frames: int) -> Array:
 			var e: Enemy = list[k]
 			e._physics_process(DT)
 			peaks[k] = maxf(peaks[k], AirJuggle.height(e))
+			if AirJuggle.flying(e) and e.knockback.length() > (kicks.get(e.get_instance_id(), Vector2.ZERO) as Vector2).length():
+				kicks[e.get_instance_id()] = e.knockback
 	return peaks
 
 
@@ -86,15 +90,21 @@ func test_switch_off_no_launch() -> void:
 	assert_float(peaks[0]).is_equal(0.0)
 
 
-## 띄울 때 벌리기 (12-16 main): 끌려 한 점에 모인 잡몹 셋이 띄워지며 바깥 부채로 갈라진다 — 벌리기 끈 것보다 서로 멀다.
+## 띄울 때 벌리기 (12-16 main): 끌려 모인 잡몹 둘이 띄워지는 순간 서로 다른 바깥 쪽으로 약 spread_px만큼 (넉백) —
+## 손으로 굴린 물리의 자리는 기계마다 달라 (CI 56 vs 로컬) 거리 대신 받은 넉백의 크기·방향을 본다.
 func test_quake_spreads_lifted_trash() -> void:
-	var soldiers := ["res://data/enemies/waegun_soldier.tres", "res://data/enemies/waegun_soldier.tres", "res://data/enemies/waegun_soldier.tres"]
-	AirJuggle.data().spread_px = 0.0
+	var soldiers := ["res://data/enemies/waegun_soldier.tres", "res://data/enemies/waegun_soldier.tres"]  # 셋째 자리는 뇌진격 반경 밖
+	kicks.clear()
 	await _cast(SkillCaster.Slot.TAP, soldiers, 60)
-	var tight := _min_gap(last_list)
-	AirJuggle.data().spread_px = 50.0
-	await _cast(SkillCaster.Slot.TAP, soldiers, 60)
-	assert_float(_min_gap(last_list)).is_greater(tight + 15.0)
+	assert_int(kicks.size()).is_equal(2)
+	var want := AirJuggle.data().spread_px * (last_list[0] as Enemy).knockback_damping
+	var angles: Array = []
+	for v: Vector2 in kicks.values():
+		assert_float(v.length()).is_greater(want * 0.8)
+		angles.append(v.angle())
+	angles.sort()
+	for k in angles.size() - 1:
+		assert_float(angles[k + 1] - angles[k]).is_greater(deg_to_rad(30.0))
 
 
 func test_spread_dirs_fan_no_elite() -> void:
@@ -118,10 +128,3 @@ func test_spread_dirs_fan_no_elite() -> void:
 	for k in angles.size() - 1:
 		assert_float(angles[k + 1] - angles[k]).is_equal_approx(deg_to_rad(45.0), 0.01)
 
-
-func _min_gap(list: Array) -> float:
-	var best := INF
-	for i in list.size():
-		for j in range(i + 1, list.size()):
-			best = minf(best, (list[i] as Enemy).global_position.distance_to((list[j] as Enemy).global_position))
-	return best
