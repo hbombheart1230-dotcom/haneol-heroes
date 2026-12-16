@@ -183,6 +183,8 @@ static func windup(e: Enemy) -> void:
 		BossPilsalSky.rise(e)  # 외침 없이 시작한 필살도 하늘 (12-16)
 	var fx := _fx_of(e)
 	var v := pick(d, fx, EnemyFxSet.Slot.WINDUP)
+	if v and d.kind == EnemyAttackData.Kind.SLAM and PilsalThreat.hides_tell(e.attack):
+		v = null  # 답 못 한 '반드시 맞는' 칼: 영웅 발밑 '여기 떨어진다' 고리도 감춤 (boss-rush-match 12-17 규칙 ①)
 	if v:
 		var sc := _scale(e, fx)
 		play(v, plan(EnemyFxSet.Slot.WINDUP, d, e.global_position, e.attack.target_point, e.attack.aim_dir, sc, _body(e)), sc)
