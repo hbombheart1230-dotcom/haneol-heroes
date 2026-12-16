@@ -200,3 +200,12 @@ func test_pilsal_drum_on_new_or_fading_sky_only() -> void:
 	assert_bool(BossPilsalSky.drums_on_rise(false, false)).is_true()
 	assert_bool(BossPilsalSky.drums_on_rise(true, true)).is_true()
 	assert_bool(BossPilsalSky.drums_on_rise(true, false)).is_false()
+
+
+## 검토 12-16: 결과 화면으로 멈추면 하늘을 모두 걷는다 (멈춤 동안 하늘을 그대로 두므로).
+func test_pilsal_sky_clear_all_frees_skies() -> void:
+	var sky := BossPilsalSky.new()
+	add_child(sky)
+	sky.add_to_group(BossPilsalSky.GROUP)
+	BossPilsalSky.clear_all(get_tree())
+	assert_bool(sky.is_queued_for_deletion()).is_true()

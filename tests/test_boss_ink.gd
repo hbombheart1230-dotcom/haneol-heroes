@@ -160,7 +160,7 @@ func test_no_stage_contrast_is_vivid_purple() -> void:
 		if st == null or st.boss_contrast_color.a <= 0.0:
 			continue
 		var c := st.boss_contrast_color
-		var purple := c.h > 0.69 and c.h < 0.9 and c.s > 0.35 and c.v > 0.3
+		var purple := c.h > 0.66 and c.h < 0.9 and c.s > 0.35 and c.v > 0.3
 		assert_bool(purple).override_failure_message("%s 보라 대비색 %s" % [f, c]).is_false()
 
 

@@ -5,6 +5,7 @@ extends Node2D
 ## 큰 박자가 RUN인 동안과 마지막 필살 예고 뒤 hold초 동안 차오르고 (마지막 칼까지 어둡게), 아니면(사슬 끝·접힘·죽음) 옅어져 사라진다. 시간은 실제 초. 시뮬에서는 만들지 않는다.
 
 const META := &"boss_pilsal_sky"
+const GROUP := &"boss_pilsal_sky"
 
 var boss: Enemy
 var data: BossPilsalLookData
@@ -53,6 +54,7 @@ static func _make(e: Enemy, d: BossPilsalLookData) -> BossPilsalSky:
 	s.boss = e
 	s.data = d
 	s.process_mode = Node.PROCESS_MODE_ALWAYS
+	s.add_to_group(GROUP)
 	arena.add_child(s)
 	var low := arena.get_node_or_null("LowHpVignette")
 	if low:  # 낮은 체력 먹빛 바로 뒤 = 무대 위험 예고보다 아래 (광개토 하늘과 같은 자리)
@@ -71,6 +73,14 @@ static func arena_for(e: Node) -> Node:
 			return a
 		n = n.get_parent()
 	return null
+
+
+## 결과 화면으로 멈출 때 (Main._freeze_result): 남은 하늘을 모두 걷는다 — 멈춤 동안은 하늘을 그대로 두므로 (검토 12-16).
+static func clear_all(tree: SceneTree) -> void:
+	if tree == null:
+		return
+	for n in tree.get_nodes_in_group(GROUP):
+		n.queue_free()
 
 
 ## 지금 차오를 때인가 (순수 판단, 시험용): 큰 박자가 RUN이거나 붙잡는 시간이 남음.
