@@ -26,6 +26,7 @@ func _run() -> void:
 	SkillGrowthData.top_open = true
 	var hero := StringName(a[6]) if a.size() > 6 else &"yi_sun_sin"
 	stage_id = &"manchuria_395" if hero == &"gwanggaeto" else &"hansan_1592"
+	seed(7)  # 판 고르기(구역·땅·동료 등장)도 같은 씨앗으로 — 전후 비교 사진이 같은 장면이 되게 (12-16)
 	var main: Node = await ShotStage.open(self, stage_id, hero)
 	for i in 240:
 		await process_frame
@@ -82,3 +83,4 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/f_%03d.png" % [out, f])
 	quit()
+
