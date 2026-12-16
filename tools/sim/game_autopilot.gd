@@ -240,7 +240,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		guard += 1
 		await physics_frame
 	await _ticks(3)
-	var m: Node = current_scene
+	var m: Node = current_scene; SimCamera.steady(m)  # 카메라 따라가기를 물리 틱(1/60초)에 — 헤드리스 그리기 프레임이 길어(0.3~0.5초) 부드럽게 따라가기가 ±1000px 출렁였다 (12-16)
 	var r := {"result": "?", "total": 0.0, "boss_at": -1.0, "boss": 0.0, "potions": 0, "hops": 0, "died": ""}
 	if m == null or m.player == null or m.state == null:
 		r["result"] = "NOSTART"
