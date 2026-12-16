@@ -110,7 +110,7 @@ func _boss(out: String, boss_path: String, mode: int) -> void:
 	print("FXBAL boss spawned %s" % e)
 	if e == null:  # 못 내면 곧장 끝낸다 (기다리다 시간 끝에 잘리지 않게)
 		push_error("FXBAL boss spawn failed: %s" % boss_path)
-		get_tree().quit(3)
+		quit(3)
 		return
 	e.attack.hold(99999.0)
 	await rig.wait_frames(150)
