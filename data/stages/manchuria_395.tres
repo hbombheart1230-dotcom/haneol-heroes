@@ -49,7 +49,6 @@
 [ext_resource type="Resource" path="res://data/stages/occluders/manchuria_395.tres" id="occ"]
 [ext_resource type="Resource" path="res://data/stages/edges/manchuria_395.tres" id="bank"]
 [ext_resource type="Resource" path="res://data/stages/smarts/goguryeo.tres" id="smarts"]
-[ext_resource type="Resource" path="res://data/stages/setpieces/manchuria_gaema.tres" id="sp_setpiece"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -137,7 +136,7 @@ exits = PackedVector2Array(-6, -1330)
 
 [sub_resource type="Resource" id="Zone_palisade"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("h_fire_palisade"), ExtResource("ev_manchuria_blizzard"), ExtResource("sp_setpiece")])
+hazards = Array[ExtResource("h_script")]([ExtResource("h_fire_palisade"), ExtResource("ev_manchuria_blizzard")])
 title = "목책 방어선"
 waves = 2
 walk_area = PackedVector2Array(-446, -1141, 508, -1141, 591, -840, 664, -518, 654, -135, 654, 156, 737, 488, 571, 737, 508, 985, 425, 1400, -591, 1400, -632, 903, -466, 840, -466, 612, -653, 280, -736, 11, -736, -384, -508, -487, -498, -819)
@@ -151,7 +150,7 @@ wash = Color(0.6, 0.68, 0.76, 0.17)
 
 [sub_resource type="Resource" id="Zone_camp"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("h_fire_camp"), ExtResource("ev_manchuria_blizzard"), ExtResource("sp_setpiece")])
+hazards = Array[ExtResource("h_script")]([ExtResource("h_fire_camp"), ExtResource("ev_manchuria_blizzard")])
 title = "적 본진"
 waves = 2
 walk_area = PackedVector2Array(-384, -1047, 384, -1047, 467, -819, 508, -757, 508, -218, 757, -114, 799, 280, 654, 301, 654, 571, 674, 799, 260, 861, 218, 1442, -301, 1442, -342, 861, -549, 799, -549, -10, -736, -135, -778, -259, -674, -404, -674, -632, -570, -736, -446, -881)
@@ -165,7 +164,7 @@ wash = Color(0.28, 0.1, 0.42, 0.2)
 
 [resource]
 script = ExtResource("1_theme")
-hazards = Array[ExtResource("h_script")]([ExtResource("h_fire"), ExtResource("ev_manchuria_blizzard"), ExtResource("sp_setpiece")])
+hazards = Array[ExtResource("h_script")]([ExtResource("h_fire"), ExtResource("ev_manchuria_blizzard")])
 id = &"manchuria_395"
 year_label = "395년"
 title = "만주 벌판"

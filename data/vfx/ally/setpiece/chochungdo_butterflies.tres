@@ -3,7 +3,6 @@
 ; 초충도 수박밭 장면 (12-16, 그림 속 장면): 초충도의 나비 떼가 그림 밖으로 날아와 졸개를 홀림 — 나비 칸 날갯짓.
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_paper.tres" id="9_moment"]
 
 [resource]
 script = ExtResource("1_s")
@@ -13,10 +12,10 @@ shot_region = Rect2(400, 690, 256, 256)
 puff_region = Rect2(768, 352, 256, 256)
 trail_region = Rect2(0, 544, 512, 64)
 fly_time = 0.95
-shots_per_spot = 8
+shots_per_spot = 4
 shot_scatter = 0.8
-shot_stagger = 0.5
-shot_size = Vector2(100, 100)
+shot_stagger = 0.35
+shot_size = Vector2(70, 70)
 arc_height = 170.0
 launch_margin = 60.0
 launch_gap = 70.0
@@ -32,6 +31,3 @@ puff_grow = 1.6
 puff_spread = 0.5
 shot_color = Color(1, 1, 1, 0.95)
 puff_color = Color(0.95, 0.9, 0.95, 0.45)
-extra_spots = 7
-extra_spread = Vector2(330, 280)
-moment = ExtResource("9_moment")

@@ -144,15 +144,3 @@ static func ship_alpha(u: float, warn: float, d: AllyShowData) -> float:
 ## 배 물결 진하기 0~1: 두 모습(0.04초 앞, 지금) 사이 움직인 빠르기 / wake_speed.
 static func ship_speed(before: Vector3, now: Vector3, d: AllyShowData) -> float:
 	return clampf(Vector2(now.x - before.x, now.y - before.y).length() / 0.04 / maxf(d.wake_speed, 1.0), 0.0, 1.0)
-
-
-## 그림만 더하는 자리 (12-16 "크게크게"): 진짜 자리 뒤에 진짜 자리 둘레 ±extra_spread의 extra_spots개 (화면 안쪽으로 당김).
-static func with_extras(real: PackedVector2Array, d: AllyShowData, view: Rect2, rng: RandomNumberGenerator) -> PackedVector2Array:
-	var out := real.duplicate()
-	if real.is_empty():
-		return out
-	var inner := view.grow(-60.0)
-	for k in d.extra_spots:
-		var p := real[k % real.size()] + Vector2(rng.randf_range(-1.0, 1.0) * d.extra_spread.x, rng.randf_range(-1.0, 1.0) * d.extra_spread.y)
-		out.append(Vector2(clampf(p.x, inner.position.x, inner.end.x), clampf(p.y, inner.position.y, inner.end.y)))
-	return out

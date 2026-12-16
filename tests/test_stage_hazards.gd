@@ -108,7 +108,7 @@ func test_each_stage_has_its_own_hazard() -> void:  # 한산 포격선 · 경복
 	assert_int(gb.hazards.size()).is_equal(3)  # 엄폐 + 여진 불화살 + 주화 역사 장면 (12-16)
 	assert_object(gb.hazards[0] as CoverData).is_not_null()
 	var mc: StageTheme = load("res://data/stages/manchuria_395.tres")
-	assert_int(mc.hazards.size()).is_equal(3)  # 들불 + 눈보라 (12-08) + 개마무사 역사 장면 (12-16)
+	assert_int(mc.hazards.size()).is_equal(2)  # 들불 + 눈보라 (12-08)
 	assert_object(mc.hazards[0] as FireData).is_not_null()
 	var cc: StageTheme = load("res://data/stages/chochungdo.tres")
 	assert_int(cc.hazards.size()).is_equal(3)  # 풀숲 + 대숲 쓰러짐 + 나비 역사 장면 (12-16)

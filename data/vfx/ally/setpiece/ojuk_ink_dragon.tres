@@ -5,7 +5,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="3_body"]
 [ext_resource type="Texture2D" path="res://assets/vfx/sea_dragon_head.png" id="4_head"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_paper.tres" id="9_moment"]
 
 [resource]
 script = ExtResource("1_s")
@@ -13,13 +12,11 @@ atlas = ExtResource("2_a")
 kind = 3
 dragon_body = ExtResource("3_body")
 dragon_head = ExtResource("4_head")
-dragon_width = 260.0
-dragon_head_size = Vector2(420, 330)
+dragon_width = 96.0
+dragon_head_size = Vector2(160, 125)
 dragon_len = 0.6
-dragon_time = 1.3
-dragon_wave = 110.0
+dragon_time = 0.9
+dragon_wave = 36.0
 dragon_waves = 1.6
 dragon_color = Color(0.11, 0.12, 0.15, 0.92)
 puff_life = 0.0
-moment = ExtResource("9_moment")
-dragon_reach = 1.9
