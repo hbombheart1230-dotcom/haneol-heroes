@@ -10,6 +10,7 @@ extends GdUnitTestSuite
 
 ## 배열·사전에서 꺼낸 노드를 `as`로 바꾸지만 바로 앞에서 유효를 확인했거나 방금 모은 목록인 곳: [파일, 줄에 든 글, 곳 수]
 const CHECKED := [
+	["scripts/combat/air_juggle.gd", "(list[i][1] as Enemy)", 1],  # spread_dirs: 같은 함수에서 방금 모은 목록 (부르는 곳 quake_skill.strike가 BeatHits.alive로 거름)
 	["scripts/combat/orbit_glyphs.gd", "follow as Enemy if follow and is_instance_valid(follow)", 1],
 	["scripts/art/live3d/live3d_library.gd", "[0] as Skeleton3D", 1],
 	["scripts/combat/formation_brain.gd", "(left[i] as Enemy)", 1],
