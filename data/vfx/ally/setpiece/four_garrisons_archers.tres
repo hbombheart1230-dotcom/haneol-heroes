@@ -3,7 +3,7 @@
 ; 4군 역사 장면 (12-16): 이천의 파저강 정벌 — 숲 가장자리(영웅 뒤)에서 조선 궁수 일제 사격 (말 없이).
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="9_moment"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_rain.tres" id="9_moment"]
 
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_rain.tres" id="9_beats"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/four_rain.tres" id="9_sound"]
