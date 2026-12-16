@@ -31,6 +31,10 @@ func _run() -> void:
 	spawner.active = false
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(999.0)
+	player.set_physics_process(false)
+	var aa := player.get_node_or_null("AutoAttack")
+	if aa:
+		aa.process_mode = Node.PROCESS_MODE_DISABLED  # 평타가 졸병을 찍기 전에 쓰러뜨리지 않게
 	await _wait(2.0)
 	for c in spawner.get_children():
 		if c is Enemy:
@@ -56,6 +60,9 @@ func _run() -> void:
 			rig.play_body("idle", true, 0.0, 0.0)
 		for i in 4:
 			await RenderingServer.frame_post_draw
+		if not is_instance_valid(e):
+			print("[ba] ", id, " 사라짐")
+			continue
 		var img := root.get_texture().get_image()
 		var sp: Vector2 = root.get_canvas_transform() * e.global_position
 		var c := Vector2i(sp + Vector2(0, -CROP * 0.3))
