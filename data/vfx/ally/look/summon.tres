@@ -4,7 +4,7 @@
 ; 나 달리는 발치 먼지, 라 나타날 때 발밑 먼지 + 붓 고리 0.15초. 판정·피해·박자 그대로 (무적, 물러가는 시간 그대로).
 [ext_resource type="Script" path="res://scripts/data/ally_look_data.gd" id="1_l"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="2_p"]
-[ext_resource type="Texture2D" path="res://assets/vfx/ink_ring.png" id="3_r"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="3_r"]
 
 [resource]
 script = ExtResource("1_l")
@@ -23,5 +23,5 @@ part_gravity = -50.0
 part_spread = 80.0
 ring_tex = ExtResource("3_r")
 ring_life = 0.15
-ring_size = Vector2(70, 220)
-ring_color = Color(0.9, 0.94, 1, 0.45)
+ring_size = Vector2(60, 170)
+ring_color = Color(0.9, 0.93, 1, 0.35)

@@ -140,6 +140,8 @@ func rocket_trail(from: Vector2, to: Vector2, launch: float, flight: float) -> v
 	for i in look.trail_steps + 1:
 		var p := p_now * (1.0 - float(i) / look.trail_steps)
 		var age := u - (launch + p * flight)  # 이 점을 촉이 지난 뒤 흐른 초
-		pts.append(AllyShowPlan.arc_point(from, to, p, d.arc_height))
+		var at := AllyShowPlan.arc_point(from, to, p, d.arc_height)
+		var side := AllyShowPlan.arc_dir(from, to, p, d.arc_height).orthogonal()
+		pts.append(at + side * sin(age * 9.0 + float(i) * 0.8 + launch * 13.0) * look.curl * clampf(age / maxf(look.trail_time, 0.01), 0.0, 1.0))
 		al.append(clampf(1.0 - age / maxf(look.trail_time, 0.01), 0.0, 1.0))
 	show.stamps += AllyLook.ribbon(show, d.atlas, d.trail_region, pts, look.trail_width, look.trail_color, look.trail_end, al)

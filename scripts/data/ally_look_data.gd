@@ -31,6 +31,8 @@ extends Resource
 @export var trail_color: Color = Color(0.92, 0.96, 1.0, 0.6)
 ## 자취 뒤쪽 색 (불꼬리: 앞 불빛 → 뒤 먹 연기). 알파 0이면 trail_color 하나.
 @export var trail_end: Color = Color(0, 0, 0, 0)
+## 연기 말림: 지난 지 오래된 마디일수록 옆으로 흔들리는 폭(px) — 곧은 줄이 아니라 흩어지는 연기 (0이면 곧게).
+@export var curl: float = 0.0
 ## 자취를 몸 가운데에서 비킨 자리 (몸 크기 비: 배는 물에 닿는 뱃전, 말은 발굽 높이).
 @export var trail_anchor: Vector2 = Vector2(0.0, 0.3)
 
