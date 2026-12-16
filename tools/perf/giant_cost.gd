@@ -41,8 +41,8 @@ func _run() -> void:
 		if i == 200 and frenzy and is_instance_valid(e):
 			var f := BossFrame.of(e)
 			var at := f.frenzy_at if f else 0.5
-			e.health.current = int(e.health.max * (at + 0.03))
-			e.health.damage(int(e.health.max * 0.05))
+			e.health.current = int(e.health.max * (at - 0.02))  # 방패벽이 맞기를 먹어 문턱을 늦게 넘던 일 — 바로 넘김
+			BossPhases.on_damaged(e)
 		if i < 240:
 			continue
 		rows.append([RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),

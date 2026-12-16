@@ -55,8 +55,8 @@ func _run() -> void:
 	if frenzy:
 		var f := BossFrame.of(e)
 		var at := f.frenzy_at if f else 0.5
-		e.health.current = int(e.health.max * (at + 0.03))
-		e.health.damage(int(e.health.max * 0.05))
+		e.health.current = int(e.health.max * (at - 0.02))  # 방패벽 등이 맞기를 먹어 문턱을 늦게 넘던 일 (12초에야 변신) — 바로 넘김
+		BossPhases.on_damaged(e)
 	e.attack.hold_left = 0.0
 	var lines := PackedStringArray()
 	var states := PackedStringArray()
