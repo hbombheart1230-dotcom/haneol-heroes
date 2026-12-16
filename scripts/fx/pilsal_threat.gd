@@ -5,6 +5,8 @@ extends Node2D
 ## 겉모습·소리만 (판정·시간은 그대로). 그림: 같은 그림 두 장(방울 묶음·고리) → 그리기 +2. 시뮬에서는 만들지 않는다.
 
 const META := &"pilsal_threat"
+## 답 물체 (boss-rush-match 12-17: BossPilsalAnswer.GROUP, 답 창 동안 들어 있음). 비어 있으면 영웅이 답 (와키 마지막 칼 피하기).
+const ANSWER_GROUP := &"pilsal_answer"
 
 static var _data: PilsalThreatData
 
@@ -126,6 +128,7 @@ func _draw() -> void:
 		return
 	var r := boss.body_radius * EnemySprite.look(boss)
 	var t := minf(age, total - d.hush)  # 정적: 움직임이 멈춘다
+	_draw_answers(k, t)
 	var rr := r * lerpf(d.ring_from, d.ring_to, k)  # 좁혀 드는 고리: 끊긴 거친 붓 호 몇 개 (완전한 원 아님, Codex 12-17 FIX)
 	var spin := t * d.ring_spin
 	var gap := TAU / maxf(float(d.ring_arcs), 1.0)
@@ -146,4 +149,25 @@ func _draw() -> void:
 			var th := r * d.mote_thick * lerpf(1.0, 0.6, ph)
 			draw_set_transform(p, (-dir).angle(), Vector2.ONE)
 			draw_texture_rect(d.mote_art, Rect2(Vector2(-ln, -th * 0.5), Vector2(ln, th)), false, Color(d.color, k * sin(ph * PI) * 0.95))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 답만 밝게: 어둠 속에서 답 물체(없으면 영웅) 둘레에 한지빛 붓 테두리가 숨 쉬듯 (가리지 않게 둘레만).
+func _draw_answers(k: float, t: float) -> void:
+	if d.answer_alpha <= 0.0:
+		return
+	var targets: Array[Node2D] = []
+	for n in get_tree().get_nodes_in_group(ANSWER_GROUP):
+		if n is Node2D and (n as Node2D).is_visible_in_tree():
+			targets.append(n)
+	if targets.is_empty() and is_instance_valid(boss.target):
+		targets.append(boss.target)
+	var pulse := 0.75 + 0.25 * sin(TAU * d.answer_hz * t)
+	var col := Color(d.answer_color, d.answer_alpha * maxf(k, 0.35) * pulse)
+	for n in targets:
+		var p := to_local(n.global_position)
+		draw_set_transform(p, 0.0, Vector2(1.0, 0.6))
+		for i in 3:
+			var a0 := -t * 0.6 + TAU * float(i) / 3.0
+			InkPaint.arc(self, Vector2.ZERO, d.answer_radius, a0, a0 + TAU / 3.0 * 0.72, d.answer_width, col, 10)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

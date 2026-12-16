@@ -42,6 +42,14 @@ const PATH := "res://data/feel/pilsal_threat.tres"
 ## 정적 직전에 그림이 가장 짙은 몫 (0~1 시간 대비 곡선 지수).
 @export var build_pow: float = 1.6
 
+@export_group("답만 밝게")
+## 답 물체(그룹 pilsal_answer, 없으면 영웅) 둘레 붓 테두리: 색(밝은 한지, 금·빨강 아님) · 알파 · 반지름(px) · 굵기 · 숨 빠르기(Hz). 알파 0이면 끔.
+@export var answer_color: Color = Color(1.0, 0.97, 0.9, 1.0)
+@export var answer_alpha: float = 0.9
+@export var answer_radius: float = 58.0
+@export var answer_width: float = 10.0
+@export var answer_hz: float = 2.2
+
 @export_group("소리")
 ## 모음 동안 북 (이름 · 처음·끝 간격 초 · 처음·끝 높이).
 @export var roll: StringName = &"gugak_buk"
