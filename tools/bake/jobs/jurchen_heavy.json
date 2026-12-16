@@ -1,6 +1,7 @@
 {
   "name": "jurchen_heavy",
   "model": "res://assets/models/meshy/jurchen_heavy/animated.glb",
+  "rigid": {"bone":"RightHand","boxes":[[-0.4,0.0,0.31,-0.4,1.88,0.32,0.055],[-0.8,1.25,0.2,-0.2,1.92,0.5]],"grow":0.06},
   "ortho_size": 2.4,
   "frame": 160,
   "style": "ink",

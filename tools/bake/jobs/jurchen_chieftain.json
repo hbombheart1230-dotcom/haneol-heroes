@@ -1,6 +1,7 @@
 {
   "name": "jurchen_chieftain",
   "model": "res://assets/models/meshy/jurchen_chieftain/animated.glb",
+  "rigid": {"bone":"RightHand","boxes":[[-0.51,1.0,0.36,-0.55,1.45,0.4,0.055],[-0.55,1.45,0.4,-0.6,1.95,0.42,0.17]],"grow":0.06},
   "ortho_size": 2.6,
   "frame": 224,
   "live3d_render_scale": 2.0,

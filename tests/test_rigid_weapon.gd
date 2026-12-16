@@ -136,3 +136,22 @@ func test_mukpodo_bandit_binds_both_daggers() -> void:
 	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/mukpodo_squirrel.json"))
 	assert_array((job["rigid"] as Array).map(func(r: Dictionary) -> String: return String(r["bone"]))).is_equal(["LeftHand", "RightHand"])
 	assert_bool(job.has("recolor")).is_false()  # 원래 텍스처 색 그대로
+
+
+## grow (12-16): 캡슐 밖으로 삐져나온 칼날도 삼각형으로 이어져 있으면 부푼 모양 안에서 함께 묶는다. 안 이어진 것·먼 것은 그대로.
+func test_grow_takes_the_connected_blade_but_not_the_body() -> void:
+	# 0-1-2 칼날 띠 (2는 캡슐 밖 0.05), 3은 같은 자리 솔기, 4-5는 떨어진 몸 (이어지지 않음), 6은 이어졌지만 너무 멀다.
+	var verts := PackedVector3Array([Vector3(0, 0, 0), Vector3(0, 1, 0), Vector3(0.05, 0.5, 0), Vector3(0.05, 0.5, 0),
+		Vector3(0.04, 0.2, 0), Vector3(0.04, 0.3, 0), Vector3(0.5, 0.5, 0)])
+	var idx := PackedInt32Array([0, 1, 2, 4, 5, 4, 1, 2, 6])
+	var cap := [[0, 0, 0, 0, 1, 0, 0.01]]
+	var sel := RigidWeapon.select(verts, idx, cap, 0.06)
+	assert_array(Array(sel)).is_equal([1, 1, 1, 1, 0, 0, 0])
+	assert_array(Array(RigidWeapon.select(verts, idx, cap, 0.0))).is_equal([1, 1, 0, 0, 0, 0, 0])
+
+
+## 12-16 휜 창 (실시간 3D): 요동 나팔수 창·신라 무당 지팡이·여진 족장 철퇴가 손뼈에 (자루 아래가 다리·발끝에 묶여 휘던 것).
+func test_live3d_poles_are_bound_to_the_hand() -> void:
+	assert_int(_bound_in_packed("yodong_horn", "yodong_horn")).is_greater(9000)
+	assert_int(_bound_in_packed("silla_shaman", "silla_shaman")).is_greater(850)
+	assert_int(_bound_in_packed("jurchen_chieftain", "jurchen_chieftain")).is_greater(950)

@@ -1,6 +1,7 @@
 {
   "name": "yodong_horn",
   "model": "res://assets/models/meshy/yodong_horn/web.glb",
+  "rigid": {"bone":"RightHand","boxes":[[-0.282,-0.01,0.14,-0.292,1.72,0.193,0.035]]},
   "ortho_size": 2.2,
   "frame": 160,
   "style": "ink",
