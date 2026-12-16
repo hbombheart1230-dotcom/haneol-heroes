@@ -886,3 +886,51 @@ msgstr "Extra Block"
 #: data/upgrades/filler_cards.tres:description
 msgid "먹 고리 막기를 2번 더 두른다\n다음 숨 고르기까지"
 msgstr "2 more ink-ring blocks\nUntil the next Breather"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "벽력돌파 · 벼락 길"
+msgstr "Bolt Rush · Lightning Road"
+
+#: data/upgrades/gwanggaeto.tres:description
+msgid "내리친 길 위에\n벼락 다섯 줄기가 차례로 떨어진다"
+msgstr "Five bolts strike one by one\nalong the path you charged"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "뇌진격 · 땅 가르기"
+msgstr "Thunderquake · Earth Split"
+
+#: data/upgrades/gwanggaeto.tres:description
+msgid "내리칠 때마다 땅이 네 갈래로\n멀리 갈라지며 줄 위 적을 친다"
+msgstr "Each slam splits the ground four ways,\nhitting enemies along the cracks"
+
+#: data/upgrades/sejong.tres:title
+msgid "유성 · 떠도는 별"
+msgstr "Meteor · Wandering Stars"
+
+#: data/upgrades/sejong.tres:description
+msgid "유성이 떨어지면 작은 별 셋이\n4초간 둘레를 돌며 적을 친다"
+msgstr "When the meteor lands, three small stars\ncircle you for 4 seconds, striking enemies"
+
+#: data/upgrades/sejong.tres:title
+msgid "정음진 · 스물여덟 자"
+msgstr "Hangul Circle · Twenty-Eight Letters"
+
+#: data/upgrades/sejong.tres:description
+msgid "글자 고리가 끝날 때\n스물여덟 자가 사방으로 날아간다"
+msgstr "When the letter ring ends,\ntwenty-eight letters fly out all around"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "발묵 · 먹 튀김"
+msgstr "Ink Bloom · Ink Spatter"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "번진 먹에서 방울 넷이 튀어\n떨어진 자리마다 먹이 번진다"
+msgstr "Four drops fly from the spreading ink,\nblooming wherever they land"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "매화 · 꽃벌"
+msgstr "Plum · Blossom Bees"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "매화가 필 때마다\n벌 넷이 날아올라 적을 문다"
+msgstr "Every time the plum blooms,\nfour bees fly up and sting enemies"

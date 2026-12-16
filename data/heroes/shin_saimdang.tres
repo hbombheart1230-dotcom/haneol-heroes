@@ -51,6 +51,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/plum.png" id="t_plum_field"]
 [ext_resource type="Resource" path="res://data/heroes/look/shin_saimdang.tres" id="look_growth"]
 [ext_resource type="Resource" path="res://data/heroes/bite/shin_saimdang.tres" id="blade_bite"]
+[ext_resource type="Texture2D" path="res://assets/vfx/bee.png" id="t_flower_bee"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 swing_move_mult = 0.55
@@ -224,6 +225,7 @@ final_sfx = Array[StringName]([&"gugak_buk", &"gugak_jing"])
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("s3")
+bee_art = ExtResource("t_flower_bee")
 counter_tags = PackedStringArray("linger", "big")
 growth = true
 top_plus_props = PackedStringArray("beats")

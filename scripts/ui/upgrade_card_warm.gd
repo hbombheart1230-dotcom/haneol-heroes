@@ -34,6 +34,13 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 				_card(c, u, major, {u.id: have} if have > 0 else {}, sets)
 			_card(c, u, major, held, sets)
 			_name_bands(c, u, sets)
+		for br in pool.branches:  # 한 갈래로 잠긴 판 ("○○ 갈래 변형 닫힘"·"갈래로 잠김" 줄, 12-16 간판이 4영웅 모두에)
+			var lock := {}
+			for u in pool.upgrades:
+				if u.branch == br.id:
+					lock[u.id] = u.max_stacks
+			for u in pool.upgrades:
+				_card(c, u, major, lock, sets)
 		var r := c.card_rect(0)
 		for s in pool.synergies:  # 패 아래 "짝: …"
 			var line := Loc.t("짝: ") + Loc.t(s.title)

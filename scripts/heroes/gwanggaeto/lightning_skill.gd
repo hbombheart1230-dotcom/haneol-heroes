@@ -158,7 +158,8 @@ static func bolt_spots(targets: Array[Enemy], n: int, center: Vector2, r: float)
 
 
 ## 벼락 하나 (delay초 뒤): 줄기·불똥은 떨어질 때, 반경 안 적은 지지직 여러 번. 반환: 맞을 적 수.
-func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: float, big: bool = false) -> int:
+## struck: 비지 않은 사전을 주면 이미 든 적은 건너뛰고 맞은 적을 넣는다 (벼락 길: 한 적은 한 줄기만, 독립 검토 12-16).
+func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: float, big: bool = false, struck = null) -> int:
 	var n := 0
 	var sr := splash_radius * (last_radius_mult if big else 1.0)
 	var draw := func() -> void:
@@ -176,10 +177,28 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 		if ctx.fx and range_rings:
 			ctx.fx.add_ring(at, sr, 0.3, Color(1, 1, 1))
 	for en in ctx.enemies_in_radius(at, sr):
+		if struck is Dictionary:
+			if struck.has(en.get_instance_id()):
+				continue
+			struck[en.get_instance_id()] = true
 		rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, Callable())
 		n += 1
 	rake.schedule_fx(delay, draw)  # 그림·쾅은 적과 따로 (먼저 맞은 벼락에 그 적이 지워져도 큰 벼락 쾅이 사라지지 않게, 검토 12-08)
 	return n
+
+
+## 벼락 갈래 간판 (벽력돌파 · 벼락 길, ThunderTrailSkill.path_strike): 길 a→b를 n칸으로 나눈 가운데마다 벼락 하나씩 beat초 간격.
+## 낙뢰 피해·번짐·그림 그대로 (큰 벼락·사슬 없음). 한 적은 한 줄기만 맞는다 (줄기 번짐이 겹쳐 4~5번 쌓이지 않게). 반환: 맞을 적 수.
+func bolts_along(ctx: SkillContext, a: Vector2, b: Vector2, n: int, beat: float) -> int:
+	if n <= 0 or ctx == null or ctx.player == null:
+		return 0
+	var rake := WaveRake.standalone(ctx, a.lerp(b, 0.5), crackle_interval)
+	rake.sfx = &"mat_lightning"
+	var hits := 0
+	var struck := {}
+	for i in n:
+		hits += _bolt(ctx, rake, a.lerp(b, (i + 0.5) / n), damage, beat * i, false, struck)
+	return hits
 
 
 ## 끝 큰 벼락의 무게: 멈칫 + 땅울림 그림·소리 (데이터가 비면 없음).

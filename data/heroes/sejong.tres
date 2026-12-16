@@ -49,6 +49,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/sundial_hand.png" id="t_sundial_hand"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_edge.png" id="t_ink_edge"]
 [ext_resource type="Resource" path="res://data/heroes/look/sejong.tres" id="look_growth"]
+[ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="t_orbit_star"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 throw_backstep = 18.0
@@ -129,6 +130,7 @@ cast_lead = -1.0
 
 [sub_resource type="Resource" id="Skill_dash"]
 script = ExtResource("s1")
+orbit_art = ExtResource("t_orbit_star")
 counter_tags = PackedStringArray("auto")
 growth = true
 top_plus_props = PackedStringArray("extra_stars")

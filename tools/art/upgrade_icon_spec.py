@@ -160,4 +160,11 @@ SPEC = {
                                           over=[("scroll_unfold", 0.85, 0.5, 0.5, 0, 1.0)]),
     ("shin_saimdang", "major_petals"): _s("icon:plum", "major", 1.2, (0.5, 0.5), "dark",
                                           over=[("plum", 0.95, 0.5, 0.5, 0, 1.0)]),
+    # 갈래 간판 6장 (메인 12-16, 순신 '검기 폭풍'과 같은 6장째): 그림은 Codex image_gen (GPT_DIR, 부탁 글 build/reward_icons/prompts)
+    ("gwanggaeto", "path_bolts"): _s("icon:thunder_trail", "major", 1.0),
+    ("gwanggaeto", "earth_split"): _s("icon:quake", "major", 1.0),
+    ("sejong", "orbit_stars"): _s("icon:meteor", "major", 1.0),
+    ("sejong", "glyph_burst"): _s("icon:jeongeum", "major", 1.0),
+    ("shin_saimdang", "ink_splash"): _s("icon:ink_bleed", "major", 1.0),
+    ("shin_saimdang", "flower_bees"): _s("icon:plum", "major", 1.0),
 }

@@ -66,6 +66,10 @@ extends SkillDef
 @export var dash_ink_jitter: float = 24.0
 @export var dash_ink_shake: float = 0.0
 @export var dash_ink_sfx: StringName = &""
+@export_group("갈래 간판 · 벼락 길 (벼락 갈래 6장, 메인 12-16)")
+## 0보다 크면 천둥이 칠 때 길 위에 낙뢰(차지 기술 LightningSkill)의 벼락을 이 수만큼 차례로 떨군다 (피해·그림은 낙뢰 데이터).
+@export var path_bolts: int = 0
+@export var path_bolt_beat: float = 0.08
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -132,6 +136,14 @@ func gather(ctx: SkillContext, a: Vector2, b: Vector2, out: Array = []) -> int:
 
 
 ## 굵은 벼락 (마지막 쾅, 또는 한 번에 칠 때).
+## 벼락 갈래 간판: 길 a→b 위에 낙뢰 벼락 path_bolts개 (낙뢰가 다른 기술이면 없음). 반환: 맞을 적 수 (시험).
+func path_strike(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
+	if path_bolts <= 0 or ctx == null or ctx.player == null or ctx.player.hero == null or ctx.player.hero.kit == null:
+		return 0
+	var l := ctx.player.hero.kit.charge as LightningSkill
+	return l.bolts_along(ctx, a, b, path_bolts, path_bolt_beat) if l else 0
+
+
 func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
 	ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 길을 따라 번개 줄기 (폭 = 판정 폭 + 적 몸 둘)
 	if line_tex:
@@ -203,6 +215,7 @@ class TrailRun extends SkillRun:
 			var pa := a
 			var pb := b
 			rake.schedule_fx(skill.beat_interval * (skill.beats - 1), func() -> void: s.thunder(c, pa, pb))  # 쾅
+		hits += skill.path_strike(ctx, a, b)
 		if skill.field_time > 0.0:
 			var z := DamageZone.new()
 			z.ctx = ctx

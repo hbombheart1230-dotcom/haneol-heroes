@@ -26,6 +26,15 @@ extends SkillDef
 ## 작은 별끼리 떨어지는 시차(초)와 떨어지는 그림 크기 배율 (강화 패 점검 #229 "유성우: 떨어지는 그림 없음").
 @export var extra_stagger: float = 0.07
 @export var extra_fall_scale: float = 0.55
+@export_group("갈래 간판 · 떠도는 별 (별 갈래 6장, 메인 12-16)")
+## 0보다 크면 본 별이 떨어질 때 작은 별 이 수만큼이 orbit_time초 영웅 둘레(orbit_radius)를 돌며 닿는 적을 친다 (OrbitStars).
+@export var orbit_stars: int = 0
+@export var orbit_time: float = 4.0
+@export var orbit_radius: float = 120.0
+@export var orbit_damage: int = 10
+@export var orbit_interval: float = 0.5
+@export var orbit_art: Texture2D
+@export var orbit_px: float = 56.0
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -61,6 +70,19 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 			ctx.fx.add_ring(at, r, 0.35, Color(1, 1, 1))
 	ctx.shake(0.2)
 	return n
+
+
+## 별 갈래 간판: 영웅 둘레를 도는 작은 별 (이미 돌고 있으면 새로 바꾼다 — 겹쳐 쌓이지 않게). 반환: 만든 고리 (시험).
+func orbit(ctx: SkillContext) -> OrbitStars:
+	if orbit_stars <= 0 or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return null
+	for n in ctx.player.get_tree().get_nodes_in_group(&"hero_orbit_stars"):
+		if n is OrbitStars and (n as OrbitStars).owner_node == ctx.player:
+			n.queue_free()
+	var o := OrbitStars.make(ctx, orbit_stars, orbit_radius, orbit_time, orbit_damage, orbit_interval, orbit_art, orbit_px)
+	o.add_to_group(&"hero_orbit_stars")
+	ctx.add_to_world(o, ctx.player.global_position)
+	return o
 
 
 ## 여진: 떨어진 자리에서 작은 고리 + 살짝 흔들림.
@@ -102,6 +124,7 @@ class StarRun extends SkillRun:
 		if not _main_done:
 			_main_done = true
 			hits += skill.strike(ctx, at, skill.damage, skill.radius)
+			skill.orbit(ctx)
 		while _next_extra < extra and left <= -skill.extra_stagger * (_next_extra + 1) + 0.0001:
 			hits += skill.strike(ctx, _extra_at(_next_extra), roundi(skill.damage * 0.5), skill.radius * 0.6)
 			_next_extra += 1

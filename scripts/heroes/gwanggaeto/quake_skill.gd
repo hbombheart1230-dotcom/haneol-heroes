@@ -44,6 +44,14 @@ extends SkillDef
 @export var aftershock_delay: float = 0.0
 @export var aftershock_ratio: float = 0.7
 
+@export_group("갈래 간판 · 땅 가르기 (땅 갈래 6장, 메인 12-16)")
+## 0보다 크면 내리칠 때마다 땅이 이 수만큼 갈래로 split_len까지 갈라져, 갈라진 줄 위 적(맞는 원 안 적 빼고)을 split_ratio배 피해로 친다.
+## 갈래는 바라보는 쪽에서 고르게 (4 = 앞 양옆 대각·뒤 양옆 대각). 그림은 split_art (FanWaveFx 둘레 금, 흔들기 없음 = 판정 줄과 같은 자리).
+@export var split_lines: int = 0
+@export var split_len: float = 320.0
+@export var split_width: float = 44.0
+@export var split_ratio: float = 0.6
+@export var split_art: FanWaveData
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if land_delay() > 0.0 and BodyMotion.owns(ctx.player, self):  # 집 소환으로 빌려 쓰면 뛰지 않으니 누르는 순간
@@ -95,6 +103,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	_gather(ctx, center, targets)
+	split(ctx, center, targets, dir, float(dmg) / maxf(damage, 1.0))  # 여진이면 여진 배율·처음 방향 그대로 (독립 검토 12-16)
 	if fan:
 		FanWaveFx.spawn(ctx, fan, center, dir, reach() + ring_edge_px, vfx_level)
 		ctx.impact(center + dir * reach() * 0.5, dir, reach() * 0.75, reach() * 0.5)  # 쿵 소리·떨림은 부채 가운데, 무대 장치는 부채 귀퉁이까지 (0.74×)
@@ -104,6 +113,31 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
+
+
+## 땅 갈래 간판: 갈라진 줄 split_lines개 (바라보는 쪽 기준 고르게), 줄 위 적(이미 맞은 적 빼고)을 한 번씩. 반환: 맞힌 수 (시험).
+func split(ctx: SkillContext, center: Vector2, hit: Array[Enemy], dir: Vector2 = Vector2.ZERO, scale: float = 1.0) -> int:
+	if split_lines <= 0 or ctx == null or ctx.player == null:
+		return 0
+	var face := dir.normalized() if dir.length_squared() > 0.0001 else ctx.player.facing
+	if face.length_squared() < 0.0001:
+		face = Vector2.RIGHT
+	var done := {}
+	for en in hit:
+		done[en.get_instance_id()] = true
+	var n := 0
+	var dmg := maxi(roundi(damage * split_ratio * scale), 1)
+	for i in split_lines:
+		var d := face.rotated(lerpf(-PI, PI, (i + 0.5) / split_lines))  # FanWaveFx.crack_layout (deg 360, 흔들기 없음)과 같은 각
+		for en in ctx.enemies_near_segment(center, center + d * split_len, split_width * 0.5):
+			if done.has(en.get_instance_id()) or not en.health.is_alive():
+				continue
+			done[en.get_instance_id()] = true
+			if ctx.hit(en, dmg):
+				n += 1
+	if split_art:
+		FanWaveFx.spawn(ctx, split_art, center, face, split_len, 0)
+	return n
 
 
 ## 맞은 적 움직이기: pull_px가 있으면 끌어당기기, 없으면 바깥으로 밀기·날리기.
