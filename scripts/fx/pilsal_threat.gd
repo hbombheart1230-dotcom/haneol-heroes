@@ -197,5 +197,5 @@ func _draw_doom() -> void:
 	var p := to_local((boss.target as Node2D).global_position) + Vector2(0, -d.doom_lift)
 	draw_set_transform(p, -0.6, Vector2.ONE)
 	var w := d.doom_size
-	draw_texture_rect(d.mote_art, Rect2(-w * 0.5, -w * 0.09, w, w * 0.18), false, Color(d.doom_color, d.doom_alpha * a))
+	draw_texture_rect(d.mote_art, Rect2(-w * 0.5, -w * 0.14, w, w * 0.28), false, Color(d.doom_color, d.doom_alpha * a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
