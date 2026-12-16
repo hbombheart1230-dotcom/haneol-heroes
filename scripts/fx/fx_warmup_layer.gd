@@ -117,6 +117,8 @@ func _draw_set(n: Node2D) -> void:
 func _draw_text_chunk(n: Node2D) -> void:
 	if n.material == null and _chunk_i < _chunks.size():
 		for t: Array in _chunks[_chunk_i]:
+			if int(t[2]) <= 0:  # 크기 0 글은 그리지 않는다 (글꼴 엔진 오류 줄, 12-17)
+				continue
 			UiStyle.text(n, t[0], Vector2(-40, 0), t[1], t[2], Color.WHITE, -1.0, Color.BLACK, t[3])
 		_chunk_i += 1
 

@@ -126,6 +126,13 @@ func test_saimdang_warms_its_petal() -> void:
 	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()).is_equal(3)
 
 
+## 판 시작 글 예열 목록에 크기 0 글이 없다 (있으면 그릴 때 글꼴 엔진 오류 줄 → 내보내기 관문 SCRIPT ERROR 0 깨짐, 12-17).
+func test_warm_texts_all_have_size() -> void:
+	for pair in [["yi_sun_sin", "hansan_1592"], ["shin_saimdang", "chochungdo"], ["sejong", "gyeongbokgung_1433"], ["gwanggaeto", "manchuria_395"]]:
+		for t: Array in FxWarmup.warm_texts(_hero(pair[0]), _stage(pair[1]), 330.0):
+			assert_int(int(t[2])).override_failure_message("%s %s" % [pair[1], t[1]]).is_greater(0)
+
+
 ## 꺼 두면 아무것도 하지 않는다 (측정 도구의 전/후 비교).
 func test_disabled_does_nothing() -> void:
 	FxWarmup.enabled = false
