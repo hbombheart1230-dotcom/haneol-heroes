@@ -32,6 +32,7 @@
 [ext_resource type="Script" path="res://scripts/data/giant_form_data.gd" id="gf_script"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_giant_omen.tres" id="gf_omen"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_storm.tres" id="gf_grow"]
+[ext_resource type="Resource" path="res://data/enemies/giant_stomp_opening.tres" id="stomp_open"]
 
 [sub_resource type="Resource" id="M_chop"]
 script = ExtResource("2_attack")
@@ -312,7 +313,7 @@ kind = 2
 anim = &"attack"
 live_anim = &"l_ground"
 trigger_range = 250.0
-windup = 1.0
+windup = 0.9
 radius = 260.0
 damage = 18
 cooldown = 2.4
@@ -324,6 +325,7 @@ reuse_after = 6.0
 strike_sfx = &"e_heavy"
 strike_at_self = true
 resource_name = "giant_stomp"
+opening = ExtResource("stomp_open")
 
 [sub_resource type="Resource" id="Giant_form"]
 script = ExtResource("gf_script")
