@@ -54,7 +54,7 @@ func test_acts_are_crow_and_host_with_their_art() -> void:
 
 
 ## 초충도 나비는 사용자 나비 색 고르기 뒤에 박자를 붙인다 (12-16 메인).
-const WAITS := ["chochungdo_butterflies"]
+const WAITS: Array[String] = []
 
 
 func _all() -> PackedStringArray:
