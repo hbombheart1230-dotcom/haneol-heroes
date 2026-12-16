@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="AllyLookData" format=3]
+
+; 한산 판옥선 모습 시험 (12-16): 가 돛부터 아래로 칠해져 들어오고 빠질 때 말라 갉아짐, 나 지나간 물길 띠, 다 노 젓기, 라 떨어진 자리 물보라 + 붓 고리 0.14초.
+[ext_resource type="Script" path="res://scripts/data/ally_look_data.gd" id="1_l"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="2_p"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="3_r"]
+
+[resource]
+script = ExtResource("1_l")
+on = false
+part_tex = ExtResource("2_p")
+ring_tex = ExtResource("3_r")
+reveal_time = 0.55
+reveal_axis = Vector2(0, 1)
+dry_time = 0.5
+trail_time = 0.5
+trail_steps = 10
+trail_width = Vector2(44, 4)
+trail_color = Color(0.94, 0.97, 1, 0.55)
+trail_anchor = Vector2(0, 0.32)
+band = Vector2(0.69, 1)
+band_shear = 0.55
+band_hz = 1.6
+part_amount = 14
+part_life = 0.6
+part_speed = Vector2(120, 340)
+part_size = Vector2(18, 40)
+part_color = Color(0.88, 0.93, 1, 0.75)
+part_gravity = 520.0
+part_spread = 60.0
+ring_life = 0.14
+ring_size = Vector2(50, 150)
+ring_color = Color(0.9, 0.94, 1, 0.35)
+reveal_delay = 0.25

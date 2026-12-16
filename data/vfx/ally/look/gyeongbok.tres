@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AllyLookData" format=3]
+
+; 경복궁 신기전 모습 시험 (12-16): 나 포물선을 따라 남는 연기 길 (촉 쪽 작은 불빛 → 먹 연기, 0.55초에 흩어짐), 가 꽂힌 화살이 말라 갉아짐, 라 꽂힌 자리 흙연기 + 붓 고리 0.12초.
+[ext_resource type="Script" path="res://scripts/data/ally_look_data.gd" id="1_l"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="2_p"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="3_r"]
+
+[resource]
+script = ExtResource("1_l")
+on = false
+part_tex = ExtResource("2_p")
+ring_tex = ExtResource("3_r")
+trail_time = 0.8
+trail_steps = 12
+trail_width = Vector2(8, 44)
+trail_color = Color(1, 0.82, 0.58, 0.85)
+trail_end = Color(0.5, 0.55, 0.66, 0.6)
+part_amount = 12
+part_life = 0.8
+part_speed = Vector2(50, 180)
+part_size = Vector2(26, 64)
+part_color = Color(0.72, 0.76, 0.84, 0.6)
+part_gravity = -60.0
+part_spread = 80.0
+ring_life = 0.12
+ring_size = Vector2(50, 140)
+ring_color = Color(0.9, 0.93, 1, 0.35)
+curl = 22.0

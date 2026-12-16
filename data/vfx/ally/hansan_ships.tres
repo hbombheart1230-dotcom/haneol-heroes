@@ -4,11 +4,13 @@
 ; 12-15 안 ㄱ+ㄴ+ㄹ: 화면 밖에서 물결을 가르며 들어와(0.55초) → 쏠 때 반동·기울기 + 먹·주황 포구 불 → 친 뒤 연기를 남기며 빠져나감(0.75초).
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
+[ext_resource type="Resource" path="res://data/vfx/ally/look/hansan.tres" id="3_look"]
 
 [resource]
 script = ExtResource("1_s")
 kind = 0
 atlas = ExtResource("2_a")
+look = ExtResource("3_look")
 body_region = Rect2(0, 0, 512, 352)
 shot_region = Rect2(512, 544, 128, 128)
 puff_region = Rect2(768, 352, 256, 256)
