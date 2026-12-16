@@ -7,7 +7,7 @@
 
 [resource]
 script = ExtResource("1_l")
-on = false
+on = true
 part_tex = ExtResource("2_p")
 ring_tex = ExtResource("3_r")
 trail_time = 0.8

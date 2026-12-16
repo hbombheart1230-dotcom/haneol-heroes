@@ -1,15 +1,17 @@
 extends GdUnitTestSuite
-## 아군 지원 모습 시험 (12-16 안 가·나·다·라, AllyLookData): 기본은 꺼져 있어 예전 그대로, 켜면 그림만 바뀐다.
+## 아군 지원 모습 (12-16 안 가·나·다·라, AllyLookData): 켜면 그림만 바뀐다. 역사 장면(12-16 안 가)이 쓰는 한산·경복궁 모습은 켜 두고,
+## 기병(말 리그 정하기 전)·불려 온 영웅(그대로 두기로)은 꺼 둔다.
 
 const LOOKS := ["hansan", "silla", "gyeongbok", "summon"]
+const ON_BY_DEFAULT := ["hansan", "gyeongbok"]
 const SHOWS := ["hansan_ships", "silla_riders", "gyeongbok_singijeon"]
 
 
-func test_all_looks_default_off_and_wired() -> void:
+func test_looks_default_and_wired() -> void:
 	for n in LOOKS:
 		var l := load("res://data/vfx/ally/look/%s.tres" % n) as AllyLookData
 		assert_object(l).is_not_null()
-		assert_bool(l.on).is_false()
+		assert_bool(l.on).override_failure_message(n).is_equal(n in ON_BY_DEFAULT)
 		assert_float(l.ring_life).is_less_equal(0.15)  # 충격은 0.15초 이하
 	for s in SHOWS:
 		assert_object((load("res://data/vfx/ally/%s.tres" % s) as AllyShowData).look).is_not_null()
@@ -36,7 +38,7 @@ func test_reveal_and_dry_curves() -> void:
 
 
 func test_off_show_has_no_look_painter() -> void:
-	var d := (load("res://data/vfx/ally/hansan_ships.tres") as AllyShowData)
+	var d := (load("res://data/vfx/ally/silla_riders.tres") as AllyShowData)
 	var show := AllyShow.new(d, null)
 	assert_object(show._lp).is_null()
 	assert_object(show.material).is_null()

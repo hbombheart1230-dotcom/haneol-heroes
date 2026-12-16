@@ -23,6 +23,8 @@ var _linger: float = 0.0
 var rim := Node2D.new()
 ## 아군 모습 (data.show가 있을 때만).
 var show_node: AllyShow
+## 판마다 한 번 역사 장면의 때 (data.trigger가 CLOCK이 아닐 때만, 12-16 안 가).
+var set_piece: SetPieceTrigger
 
 
 func _init(d: BattleEventData) -> void:
@@ -38,6 +40,8 @@ func _init(d: BattleEventData) -> void:
 		show_node = AllyShow.new(d.show, self)  # 아군 모습 (배·기병·신기전) — 읽기만 한다
 		add_child(show_node)
 	add_to_group(StepGuard.GROUP)
+	if d.is_set_piece():
+		set_piece = SetPieceTrigger.new(d)
 
 
 ## 연타 전진이 예고 중인 자리 안으로 들어가지 않게 (StepGuard). 영웅을 치는 사건만.
@@ -66,6 +70,12 @@ func _physics_process(delta: float) -> void:
 	if host == null:
 		return
 	var free := host.running() and host.event_free(self) and host.wave_at_least(data.from_wave)
+	if set_piece:  # 역사 장면: 박자 없이 때가 오면 한 번 (예고는 시계가 세어 끝에 친다)
+		free = false
+		if set_piece.step(delta, host):
+			begin_warn()
+			clock.warn = maxf(data.warn_time, 0.0001)
+			SetPieceHush.begin(data.warn_time + data.hush_time)
 	match clock.step(delta, free, host.boss()):
 		HazardClock.Event.WARN:
 			begin_warn()
@@ -120,13 +130,18 @@ func strike() -> void:
 			var c := _spot_of(en.global_position, en.body_radius * en.size_mult)
 			if c == Vector2.INF:
 				continue
+			var k := SetPieceTrigger.share(data, en)  # 역사 장면: 우두머리 0, 지휘관 절반 (되풀이 사건은 1)
+			if k <= 0.0:
+				continue
 			if data.enemy_damage > 0 or data.enemy_push != 0.0:  # 피해·밀림이 없는 사건(소용돌이·눈보라)은 맞음으로 안 센다
 				last_enemy_hits += 1
 				enemy_hits_total += 1
 			if data.enemy_damage > 0:
-				en.health.damage(data.enemy_damage)
+				en.health.damage(maxi(roundi(data.enemy_damage * k), 1))
 			if data.enemy_push != 0.0:
-				en.apply_knockback(EventPlan.push_dir(data, c, angle, en.global_position) * data.enemy_push)
+				en.apply_knockback(EventPlan.push_dir(data, c, angle, en.global_position) * data.enemy_push * k)
+			if data.enemy_hold > 0.0 and en.attack:
+				en.attack.hold(data.enemy_hold * k)
 	var p := host.player
 	if data.hits_hero() and p and is_instance_valid(p):
 		var c := _spot_of(p.global_position, p.body_radius)

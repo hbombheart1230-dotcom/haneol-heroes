@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BattleEventData" format=3]
+
+; 한산 1592 역사 장면 (12-16 안 가): 학익진 — 물러나는 척하다 학 날개로 둘러싸 일제 포격. 마지막 물결 시작 뒤 한 번, 졸개 무리 넷.
+[ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
+[ext_resource type="Resource" path="res://data/vfx/stage/cannon_splinter.tres" id="2_hit"]
+[ext_resource type="Resource" path="res://data/vfx/ally/hansan_ships.tres" id="3_show"]
+
+[resource]
+script = ExtResource("1_ev")
+trigger = 2
+trigger_delay = 1.5
+hush_time = 2.0
+commander_scale = 0.5
+warn_time = 1.3
+hero_damage = 0
+side = 0
+hits = 0
+shape = 0
+aim = 1
+from_wave = -1
+rest_after = 4.0
+warn_sfx = &"gugak_buk"
+fill_alpha = Vector2(0.06, 0.2)
+warn_color = Color(0.3, 0.46, 0.78, 1)
+rim_alpha = 0.0
+enemy_damage = 90
+count = 4
+spread = 220.0
+radius = 115.0
+enemy_push = 220.0
+shake = 0.45
+strike_sfx = &"e_gun"
+strike_pitch = 0.55
+strike_vfx = ExtResource("2_hit")
+show = ExtResource("3_show")

@@ -19,7 +19,18 @@ enum Aim { HERO, CROWD, VIEW }
 @export var shape: Shape = Shape.CIRCLE
 @export var aim: Aim = Aim.HERO
 
+## 언제 오는가: CLOCK = 박자대로 되풀이 (예전 사건), 나머지 = 판마다 한 번 역사 장면 (12-16 안 가, SetPieceTrigger):
+## 우두머리 등장 뒤 / 마지막 물결 시작 뒤 / 우두머리 첫 무력화. 장면은 우두머리 피해·밀림 0, 지휘관(중장) commander_scale배.
+enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
+
 @export_group("언제")
+@export var trigger: Trigger = Trigger.CLOCK
+## 조건이 선 뒤 이만큼(초) 지나서 (등장 소개·물결 첫 무리가 다 나온 뒤).
+@export var trigger_delay: float = 1.0
+## 장면 동안(예고 시작부터 이 초) 적은 새 예고를 시작하지 않고 다른 전장 사건도 쉰다 (SetPieceHush).
+@export var hush_time: float = 2.5
+## 장면이 지휘관(중장)에게 주는 피해·밀림 배율 (우두머리는 늘 0).
+@export var commander_scale: float = 0.5
 ## 이 물결(0부터) 이상에서만 박자가 흐른다 (-1 = 물결 상관없음). 우두머리전 박자는 boss_period_mult.
 @export var from_wave: int = 1
 ## 친 뒤 모든 전장 사건이 쉬는 틈(초): 사건이 겹쳐 쏟아지지 않게.
@@ -45,6 +56,8 @@ enum Aim { HERO, CROWD, VIEW }
 @export_group("맞을 때")
 ## 밀어내는 거리(px): 적은 넉백 세기, 영웅은 큰 한 방 밀림 (가운데에서 바깥으로, 음수면 가운데로 끌림).
 @export var enemy_push: float = 160.0
+## 맞은 적이 새 공격을 시작하지 않는 시간(초, 멈칫 — 나비 떼·먹 웅덩이, 12-16). 0이면 없음. 역사 장면은 적장 절반·우두머리 0.
+@export var enemy_hold: float = 0.0
 @export var hero_push: float = 0.0
 @export var hero_push_time: float = 0.3
 @export var shake: float = 0.35
@@ -96,3 +109,8 @@ func hits_enemies() -> bool:
 
 func hits_hero() -> bool:
 	return hits != Hits.ENEMIES
+
+
+## 판마다 한 번 오는 역사 장면인가 (박자 없음).
+func is_set_piece() -> bool:
+	return trigger != Trigger.CLOCK

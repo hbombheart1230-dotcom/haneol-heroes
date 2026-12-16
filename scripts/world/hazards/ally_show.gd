@@ -11,6 +11,7 @@ enum Part { ALL, HULL, FIRE }
 ## 배 그리기 스크립트는 이름(class_name)으로 가리키지 않고 실행 때 불러온다 — 그쪽이 AllyShow를 타입으로 쓰니
 ## 서로 가리키면 순환 타입 참조가 되어 내보낸 빌드에서 스크립트가 깨진다 (20.2 boss_break 사고, 12-15 Codex build205).
 const SHIP_PAINTER := "res://scripts/world/hazards/ally_ship_painter.gd"
+const DRAGON_PAINTER := "res://scripts/world/hazards/ally_dragon_painter.gd"
 
 var data: AllyShowData
 var ev: BattleEvent
@@ -49,6 +50,8 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 	z_index = Enemy.ai_data().telegraph_rim_z - 3  # 적 몸·영웅 효과 위, 적 빨강 예고 테(22)·접점 섬광(20) 아래 — 빨강 예고가 늘 읽히게
 	if d.kind == AllyShowData.Kind.SHIPS:
 		_ships = load(SHIP_PAINTER).new(self)
+	elif d.kind == AllyShowData.Kind.DRAGON:
+		_ships = load(DRAGON_PAINTER).new(self)
 	if d.body_under:  # 무대(Arena) 안 사건 자리 그대로 z 0: 바닥 위, 적·영웅 몸 아래 (나무 순서)
 		_hull = Node2D.new()
 		_hull.name = "Hull"
@@ -127,6 +130,8 @@ func _draw() -> void:
 			_draw_riders()
 		AllyShowData.Kind.ROCKETS:
 			_draw_rockets()
+		AllyShowData.Kind.DRAGON:
+			_ships.call(&"paint")
 	if _lp:
 		_lp.draw_rings()
 	draws += 1
@@ -163,6 +168,10 @@ func _shot(from: Vector2, to: Vector2, now: float, launch: float) -> void:
 	if data.trail_length > 0.0:
 		var tail := at - dir * data.trail_length * 0.5
 		_stamp(data.trail_region, tail, dir.angle(), Vector2(data.trail_length, data.trail_width), data.trail_color, false)
+	if data.shot_upright:  # 나비·포도송이: 바로 서서, 날갯짓이면 폭을 접었다 편다
+		var flap := absf(cos((now - launch) * TAU * data.shot_flap)) * 0.75 + 0.25 if data.shot_flap > 0.0 else 1.0
+		_stamp(data.shot_region, at, 0.0, Vector2(data.shot_size.x * flap, data.shot_size.y), data.shot_color, to.x < from.x)
+		return
 	_stamp(data.shot_region, at, dir.angle(), data.shot_size, data.shot_color, false)
 
 
@@ -219,7 +228,7 @@ func _draw_rider_line(c: Vector2, dir: float) -> void:
 
 func _draw_rockets() -> void:
 	var flight := data.fly_time + data.shot_stagger
-	var base_y := _view.end.y + data.launch_margin
+	var base_y := _view.position.y - data.launch_margin if data.launch_top else _view.end.y + data.launch_margin
 	for i in _spots.size():
 		for k in _per_spot():
 			var j := i * _per_spot() + k

@@ -191,7 +191,8 @@ func test_each_kind_draws_through_the_timeline() -> void:
 		# 가장 바쁜 때 그린 칸: 배 = 자리마다 배+그림자+포탄, 기병 = 무리마다 몸+그림자, 신기전 = 자리 × 발 수
 		var want := {AllyShowData.Kind.SHIPS: ev.spots.size() * 3, AllyShowData.Kind.RIDERS: d.show.body_count * 2,
 			AllyShowData.Kind.ROCKETS: ev.spots.size() * d.show.shots_per_spot}
-		assert_int(most).override_failure_message("%s stamps %d" % [n, most]).is_between(want[d.show.kind], want[d.show.kind] * 4 + 20)
+		var extra := 180 if AllyLook.on(d.show.look) else 20  # 새 모습(띠·자취)은 마디마다 한 칸
+		assert_int(most).override_failure_message("%s stamps %d" % [n, most]).is_between(want[d.show.kind], want[d.show.kind] * 4 + extra)
 		ev.clock.warn = -1.0
 		ev.strike()
 		for i in 4:

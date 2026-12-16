@@ -6,7 +6,7 @@ extends Resource
 ## 화살(신기전): 화면 아래(영웅 뒤 아군 진)에서 불꼬리 화살 다발이 날아가 자리에 꽂힌다.
 ## 그림은 한 장의 아틀라스(atlas)에서 칸만 골라 그린다 — 한 노드·한 텍스처라 그리기가 묶인다. 사건이 쉬는 동안엔 아무것도 안 그린다.
 
-enum Kind { SHIPS, RIDERS, ROCKETS }
+enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON }
 
 @export var kind: Kind = Kind.SHIPS
 ## 모습 시험 (12-16 안 가·나·다·라, AllyLookData — 끄면 예전 그대로). 비면 없음.
@@ -105,6 +105,25 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 @export_range(0.05, 1.0) var stuck_part: float = 0.45
 ## 그림 끝(화살촉)이 자리에 닿게 (화살·신기전). 거짓이면 그림 가운데가 닿는다 (포탄).
 @export var tip_lands: bool = false
+
+## 쏘는 것이 화면 위에서 떨어진다 (성벽 궁수·나비·포도송이, 12-16 역사 장면). 거짓이면 화면 아래(영웅 뒤 아군 진)에서.
+@export var launch_top: bool = false
+## 쏘는 것을 날아가는 쪽으로 돌리지 않고 바로 세운다 (나비·포도송이). shot_flap > 0이면 그 빠르기(Hz)로 폭을 접었다 편다 (날갯짓).
+@export var shot_upright: bool = false
+@export var shot_flap: float = 0.0
+
+@export_group("먹 용 (DRAGON, 12-16 오죽헌 몽룡실)")
+## 사건 줄(LINE)을 따라 한쪽 끝에서 솟아 다른 끝으로 쓸고 가는 용: 몸 띠 그림·머리 그림, 몸 굵기(px)·머리 크기.
+@export var dragon_body: Texture2D
+@export var dragon_head: Texture2D
+@export var dragon_width: float = 90.0
+@export var dragon_head_size: Vector2 = Vector2(150, 117)
+## 몸 길이 (줄 길이 비), 머리가 줄 끝에서 끝까지 가는 시간(초, 친 순간 = 줄 가운데), 굽이 폭(px)·굽이 수.
+@export var dragon_len: float = 0.55
+@export var dragon_time: float = 0.9
+@export var dragon_wave: float = 34.0
+@export var dragon_waves: float = 1.6
+@export var dragon_color: Color = Color(0.12, 0.13, 0.16, 0.92)
 
 @export_group("연기·먼지")
 ## 떨어진 자리마다 연기 수, 크기(px), 남는 시간(초), 퍼지는 배율.

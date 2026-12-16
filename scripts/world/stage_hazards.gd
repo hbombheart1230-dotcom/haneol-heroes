@@ -24,6 +24,7 @@ var _quiet_until: float = -1000.0
 
 func setup(list: Array[StageHazardData]) -> void:
 	_quiet_until = -1000.0
+	SetPieceHush.reset()
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
@@ -46,7 +47,7 @@ func _apply_tempo(n: Node) -> void:
 ## 전장 사건(BattleEvent)이 새 예고를 시작해도 되는가: 다른 장치·사건이 예고 중이 아니고 (위험 예고 동시 2종 이하 —
 ## 적 자기 예고 + 장치 하나), 마지막 사건 뒤 쉬는 틈이 지났고, 우두머리 큰 한 방(큰 박자 포함) 중이 아닐 때.
 func event_free(asker: Node) -> bool:
-	if EnemyAttack.now_sec() < _quiet_until:
+	if EnemyAttack.now_sec() < _quiet_until or SetPieceHush.holding():  # 역사 장면 동안 다른 사건도 쉰다
 		return false
 	for c in get_children():
 		var k: Variant = c.get(&"clock")

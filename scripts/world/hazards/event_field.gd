@@ -28,7 +28,8 @@ static func apply(d: BattleEventData, spots: PackedVector2Array, angle: float, h
 			if en == null or not is_instance_valid(en) or en.health == null or not en.health.is_alive() or (en.data and en.data.is_boss) \
 					or EnemyLeap.is_hidden(en) or SpawnEntry.rising(en):
 				continue
-			var k := (en.data.knockback_scale if en.data else 1.0) * (en.poise.knockback_mult() if en.poise else 1.0)
+			var k := (en.data.knockback_scale if en.data else 1.0) * (en.poise.knockback_mult() if en.poise else 1.0) \
+				* SetPieceTrigger.share(d, en)  # 역사 장면: 적장 절반
 			if k <= 0.01:
 				continue  # 깃발·목책·방패처럼 서 있는 것 (독립 검토: 명량 구루시마 깃발이 끌리던 것)
 			var c := _spot(d, spots, angle, en.global_position, en.body_radius * en.size_mult)

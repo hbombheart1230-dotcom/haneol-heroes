@@ -70,30 +70,6 @@ items = Array[Dictionary]([{
 "values": [true, false]
 }, {
 "default": 0,
-"id": &"ally_look_hansan",
-"label": "한산 판옥선 모습 (시험)",
-"names": ["지금", "새 모습"],
-"prop": "on",
-"res": "res://data/vfx/ally/look/hansan.tres",
-"values": [false, true]
-}, {
-"default": 0,
-"id": &"ally_look_silla",
-"label": "신라 기병 모습 (시험)",
-"names": ["지금", "새 모습"],
-"prop": "on",
-"res": "res://data/vfx/ally/look/silla.tres",
-"values": [false, true]
-}, {
-"default": 0,
-"id": &"ally_look_gyeongbok",
-"label": "신기전 모습 (시험)",
-"names": ["지금", "새 모습"],
-"prop": "on",
-"res": "res://data/vfx/ally/look/gyeongbok.tres",
-"values": [false, true]
-}, {
-"default": 0,
 "id": &"ally_look_summon",
 "label": "불려 온 영웅 나타남 (시험)",
 "names": ["지금", "새 모습"],
