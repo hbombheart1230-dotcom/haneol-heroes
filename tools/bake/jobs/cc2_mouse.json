@@ -86,18 +86,5 @@
       "end": 1.6
     }
   ],
-  "recolor": {
-    "stops": [
-      "#18121e",
-      "#4a3a58",
-      "#86749a",
-      "#c8bcd2"
-    ],
-    "mix": 0.8,
-    "gain": 0.95,
-    "contrast": 1.15,
-    "roughness": 0.6,
-    "specular": 0.3
-  },
   "_note": "초충도 2 들쥐: 초충도 수박 들쥐를 가지밭 보랏빛 회색으로 (2026-12-07 2장 차별화 ① 가, 같은 뼈대·동작·틀 크기, tools/bake/recolor.gdshader)"
 }

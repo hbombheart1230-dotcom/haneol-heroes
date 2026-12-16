@@ -64,18 +64,5 @@
       "end": 2.6
     }
   ],
-  "recolor": {
-    "stops": [
-      "#15161a",
-      "#3d4b5e",
-      "#7d6c55",
-      "#cdbd9f"
-    ],
-    "mix": 0.9,
-    "gain": 1.4,
-    "contrast": 1.15,
-    "roughness": 0.6,
-    "specular": 0.3
-  },
   "_note": "대마도 왜구 무사: 한산 왜군 무사를 같은 왜구 색으로 (2026-12-07 2장 차별화 ① 가, 같은 뼈대·동작·틀 크기, tools/bake/recolor.gdshader)"
 }
