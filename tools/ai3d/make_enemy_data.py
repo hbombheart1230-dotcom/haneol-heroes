@@ -29,7 +29,7 @@ ENEMIES = [
     ("cc_mouse", "soldier", "수박 들쥐", None, 1.0),
     ("cc_grasshopper", "archer", "방아깨비 궁수", None, 1.0),
     ("cc_beetle", "heavy", "맨드라미 쇠똥벌레", None, 1.0),
-    ("cc_mantis", "elite", "버마재비 검객 · 쌍낫", "Color(1, 0.95, 0.8, 1)", 1.0),
+    ("cc_mantis", "elite", "버마재비 검객 · 쌍낫", None, 1.0)  # 원래 색 (12-16): sprite_tint 없음,
     ("cc_frog", "boss", "청머구리 장수 · 오이당", None, 1.2),
 ]
 
@@ -37,8 +37,7 @@ ENEMIES = [
 ## 군대별 가독성 (EnemyData "가독성" 묶음 + 죽는 모양). 칙칙한 회색 망령이 무대 바닥에 묻히지 않게 (사용자 피드백).
 ## 값: (테두리 색, 몸 밝기 더하기, 대비, 군대 색, 섞는 비율, 죽는 모양)
 ARMY_LOOK = {
-    # 왜군·여진·비려는 굽기에서 군대 색으로 다시 칠했다 (tools/bake/recolor.gdshader, 작업의 "recolor")
-    # → 덧칠(tint_mix)·밝힘(body_lift)은 끄고 테두리만 남긴다.
+    # 원래 색 (사용자 12-16): 다시 칠하기·덧칠(tint_mix)·밝힘(body_lift) 없이 테두리만 남긴다.
     "waegun": ("Color(1, 0.72, 0.3, 0.9)", 0.0, 1.05, "Color(1, 1, 1, 1)", 0.0, "smoke"),
     "jurchen": ("Color(0.45, 1, 0.92, 0.9)", 0.0, 1.05, "Color(1, 1, 1, 1)", 0.0, "smoke"),
     "biryeo": ("Color(0.12, 0.07, 0.04, 0.9)", 0.0, 1.05, "Color(1, 1, 1, 1)", 0.0, "smoke"),

@@ -86,18 +86,5 @@
       "end": 1.6
     }
   ],
-  "recolor": {
-    "stops": [
-      "#160d1c",
-      "#4b2a5e",
-      "#8a5aa0",
-      "#dac2e6"
-    ],
-    "mix": 0.9,
-    "gain": 1.4,
-    "contrast": 1.15,
-    "roughness": 0.6,
-    "specular": 0.3
-  },
   "_note": "초충도 2 쇠똥벌레: 가지색 등딱지로 (2026-12-07 2장 차별화 ① 가, 같은 뼈대·동작·틀 크기, tools/bake/recolor.gdshader)"
 }
