@@ -100,12 +100,14 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	h.damage(dmg)
 	HeroRally.from = prev_from
 	SynergyState.on_hit(self, en, dmg)  # 갈래 규칙 물살: 피해 뒤 밀기 (날림 주사위 EnemyFling.maybe보다 먼저 — 한 기술 한 날림)
+	if skill:
+		AirJuggle.on_skill_hit(skill, en)  # 띄워서 패기: 공중 붙잡기(air_hold)·살짝 뜸(air_pop_px)
 	if summon:
 		BossFrame.summon_end(en)
 	BossSkillBreak.clear(en)
 	en.hit_power = HitReaction.Power.LIGHT
 	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
-	if stop and player:  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData)
+	if stop and player and not AirJuggle.flying(en):  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData) — 띄워진 몸은 그대로
 		EnemyFling.maybe(self, en, dmg, player)
 	BossCounter.on_skill_hit(en, skill, player)  # 금빛 창 안의 반격 → 무력화 크게
 	if rout:

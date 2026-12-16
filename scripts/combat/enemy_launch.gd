@@ -13,12 +13,18 @@ var _t: float = -1.0
 var _hold_share: float = 0.04
 ## 날아가는 동안 떠오르는 높이(px, 그림만: 0이면 바닥을 미끄러짐). 광개토 끌어모으기 "끌리는 적이 잠깐 뜸" (사용자 2026-11-30).
 var _lift: float = 0.0
+## 떨어지는 남은 높이 (px): 뜬 채로 새로 날리거나(높이 없는 기술) 기절해 높이를 버리면 그 높이에서 중력으로 떨어진다
+## (전에는 그 자리에서 바닥으로 뚝 — 띄워서 패기 분석 12-16). 날아가기와 상관없이 tick마다 떨어진다.
+var _carry: float = 0.0
+var _carry_t: float = 0.0
+const CARRY_GRAVITY := 1800.0
 
 
 ## dir 쪽으로 dist px (hold_share = 멈춤 동안 갈 비율). 이미 날아가는 중이면 새 것으로 처음부터 다시.
 func start(dir: Vector2, dist: float, hold: float = 0.05, time: float = 0.3, hold_share: float = 0.04, lift_px: float = 0.0) -> void:
 	if dist <= 0.0 or dir.length_squared() < 0.0001:
 		return
+	_hand_off()
 	_lift = maxf(lift_px, 0.0)
 	_dir = dir.normalized()
 	_dist = dist
@@ -41,21 +47,38 @@ func dir() -> Vector2:
 	return _dir
 
 
-## 뜸을 그만둔다 (기절하면 내려앉는다, Codex b61bcce3). 미끄러짐은 그대로.
-func drop_lift() -> void:
+## 뜸을 그만둔다 (기절하면 내려앉는다, Codex b61bcce3): 지금 높이에서 떨어진다. instant면 바로 바닥 (죽은 몸 — 물리가 멈춘다).
+## 미끄러짐은 그대로.
+func drop_lift(instant: bool = false) -> void:
+	if instant:
+		_carry = 0.0
+	else:
+		_hand_off()
 	_lift = 0.0
 
 
-## 지금 떠오른 높이(px): 날아가는 동안 포물선 (가운데서 lift_px).
+## 지금 떠오른 높이(px): 날아가는 동안 포물선 (가운데서 lift_px)과 떨어지는 남은 높이 중 큰 것.
 func lift() -> float:
+	var fall := maxf(_carry - 0.5 * CARRY_GRAVITY * _carry_t * _carry_t, 0.0) if _carry > 0.0 else 0.0
 	if _t < 0.0 or _lift <= 0.0:
-		return 0.0
+		return fall
 	var k := progress()
-	return 4.0 * _lift * k * (1.0 - k)
+	return maxf(4.0 * _lift * k * (1.0 - k), fall)
+
+
+## 지금 높이를 떨어지는 높이로 넘긴다 (새 포물선은 0부터라 그 사이를 이 높이가 메운다).
+func _hand_off() -> void:
+	var now := lift()
+	_carry = now
+	_carry_t = 0.0
 
 
 ## 이번 프레임 속도 (px/s). 곡선: 남은 거리가 (1-u)^3 로 줄어든다 (처음 빠르고 끝에서 부드럽게 선다).
 func tick(delta: float) -> Vector2:
+	if _carry > 0.0:
+		_carry_t += delta
+		if _carry - 0.5 * CARRY_GRAVITY * _carry_t * _carry_t <= 0.0:
+			_carry = 0.0
 	if _t < 0.0:
 		return Vector2.ZERO
 	var before := _covered(_t)
@@ -73,6 +96,7 @@ func covered() -> float:
 
 ## 그만 날아간다 (벽에 박힘 등).
 func stop() -> void:
+	_hand_off()
 	_t = -1.0
 	_lift = 0.0
 

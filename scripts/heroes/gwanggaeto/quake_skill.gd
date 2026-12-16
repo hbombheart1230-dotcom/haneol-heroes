@@ -147,6 +147,7 @@ func _move(en: Enemy, center: Vector2) -> void:
 			ComboSteps.pull_in(en, center, pull_px, pull_stop_px, pull_time)
 	else:
 		ComboSteps.push_out(en, center, launch_px, knockback)
+	AirJuggle.launch(en, air_launch_px)  # 띄워서 패기: 끌려 모인 잡몹이 땅 충격에 튀어오름 (기절 대신 공중)
 
 
 ## 끌어모음: 맞는 원 바깥 gather_px 안의 산 적 (맞은 적 빼고)을 피해 없이 당긴다.

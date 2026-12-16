@@ -36,6 +36,9 @@ extends Resource
 @export var heavy_knockback_mult: float = 2.0
 ## 0보다 크면 3타 강타는 넉백 대신 이만큼(px) 크게 날린다 (사임당 중거리 3타 원 붓질). 0이면 넉백·넘어짐.
 @export var heavy_launch_px: float = 0.0
+## 띄워서 패기 (AirJuggle, 12-16 광개토): 강타 아닌 타가 공중 잡몹을 다시 띄움, 강타가 공중 잡몹을 바닥으로 내리꽂음.
+@export var air_relift: bool = false
+@export var air_slam: bool = false
 ## 0보다 크면 3타 강타가 맞힌 순간 영웅 자리에 먹 웅덩이 (반경 heavy_pool_radius, 이 초 동안 느려짐 heavy_pool_slow배, 피해 없음).
 ## 사용자 2026-12-04 v3 사임당 '시간·영역 — 그려 두면 알아서 쓸린다'. 피해 숫자는 그대로.
 @export var heavy_pool_time: float = 0.0
