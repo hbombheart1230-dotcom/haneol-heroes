@@ -44,10 +44,11 @@ $lall = @(Get-Content $llog -ErrorAction SilentlyContinue)
 $lbad = @($lall | Select-String -Pattern "SCRIPT ERROR|Parse Error|\[load-all\] FAIL")
 $lsum = @($lall | Select-String -Pattern "\[load-all\] scripts (\d+) failed (\d+)")
 $lcount = if ($lsum.Count -gt 0) { [int]$lsum[0].Matches[0].Groups[1].Value } else { 0 }
+# 사건: hansan_allied_barrage는 역사 장면(34a69a6f)으로 한산에서 빠짐 → hansan_teppo_barrage (12-16)
 # 셋째: 판 탐침 — 한산·순신 판에 실제로 들어가 사건을 억지로 일으켜 치는지·스크립트 오류 0인지 (stage_probe.gd, 12-15)
 $probe = Join-Path $PSScriptRoot "stage_probe.gd"
 $plog = Join-Path $Proj "build/gate/gate_stage_probe.log"
-$pp = Start-Process -FilePath $Godot -ArgumentList @("--headless", "--main-pack", "`"$pck`"", "--audio-driver", "Dummy", "--script", "`"$probe`"") `
+$pp = Start-Process -FilePath $Godot -ArgumentList @("--headless", "--main-pack", "`"$pck`"", "--audio-driver", "Dummy", "--script", "`"$probe`"", "--", "hansan_1592", "yi_sun_sin", "35", "hansan_teppo_barrage", "5") `
   -WorkingDirectory $run -RedirectStandardOutput $plog -RedirectStandardError "$plog.err" -PassThru -WindowStyle Hidden
 if ($null -eq $pp) { throw "gate: stage probe did not start" }
 $null = $pp.Handle   # Start-Process: 핸들을 잡아 두지 않으면 ExitCode가 빈 값으로 온다
