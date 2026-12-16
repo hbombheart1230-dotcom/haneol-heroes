@@ -23,3 +23,16 @@ static func rect(vp: Viewport) -> Rect2:
 		return Rect2()
 	var h := half(vp, cam)
 	return Rect2(center(cam) - h, h * 2.0)
+
+
+## 따라가기가 다 따라왔을 때의 보이는 월드 영역: 카메라 목표 자리(부드럽게 따라가기·흔들림 전)를 끝 막힘 안으로.
+## 폰에서는 rect와 거의 같고, 빨리 돌리는 시뮬(시간 배율·고정 틱)에서 부드럽게 따라가기가 출렁여도 흔들리지 않는다 (세종 겨누기 12-16).
+static func settled_rect(vp: Viewport) -> Rect2:
+	var cam := vp.get_camera_2d() if vp else null
+	if cam == null:
+		return Rect2()
+	var h := half(vp, cam)
+	var c := cam.get_target_position()
+	c.x = clampf(c.x, cam.limit_left + h.x, cam.limit_right - h.x) if cam.limit_right - cam.limit_left > h.x * 2.0 else (cam.limit_left + cam.limit_right) * 0.5
+	c.y = clampf(c.y, cam.limit_top + h.y, cam.limit_bottom - h.y) if cam.limit_bottom - cam.limit_top > h.y * 2.0 else (cam.limit_top + cam.limit_bottom) * 0.5
+	return Rect2(c - h, h * 2.0)
