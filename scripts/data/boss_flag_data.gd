@@ -43,9 +43,11 @@ extends Resource
 @export var block_read: bool = false
 ## '막힘' 글자를 몸 가장자리에서 옆으로 더 띄우는 거리 (px).
 @export var block_side_px: float = 26.0
-@export var tether_width: float = 7.0
-@export var tether_life: float = 0.4
-@export var tether_color: Color = Color(0.95, 0.91, 0.82, 0.6)
+## 글자 옆 거리: 몸 반지름 × 이 배수 (그림이 반지름보다 넓어 1.0이면 몸에 걸림, 12-17 Codex)
+@export var block_side_k: float = 1.7
+@export var tether_width: float = 16.0
+@export var tether_life: float = 0.6
+@export var tether_color: Color = Color(1.0, 0.96, 0.86, 1.0)
 ## 막힐 때 깃발 번쩍 (초, 0이면 없음).
 @export var flag_pulse: float = 0.08
 

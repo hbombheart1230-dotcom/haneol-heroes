@@ -41,7 +41,7 @@ static func _readable(fb: Feedback, e: Enemy, d: BossFlagData) -> void:
 	var r := e.body_radius * EnemySprite.look(e)
 	var side := 1.0 if _n % 2 == 0 else -1.0
 	var chest := e.global_position + Vector2(0, -r * 0.6)
-	fb.fx.add_label(chest + Vector2(side * (r * 0.8 + d.block_side_px), 0), Loc.t("막힘"), BLOCK_COLOR, -1, 0.7)
+	fb.fx.add_label(e.global_position + Vector2(side * (r * d.block_side_k + d.block_side_px), -r * 1.1), Loc.t("막힘"), BLOCK_COLOR, -1, 0.7)
 	for w: WeakRef in e.get_meta(BossFrame.PLANTS, []):
 		var f := w.get_ref() as Enemy
 		if f == null or not is_instance_valid(f) or f.health == null or f.health.is_dead():
