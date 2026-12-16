@@ -188,13 +188,14 @@ func _draw_answers(k: float, t: float) -> void:
 
 ## 반드시 맞는 칼: 정적이 시작되면 영웅 몸에 먹 베임 자국이 이미 그어져 있다 ('피할 공격이 아니라 정해진 타격', Codex 12-17). 붓 획 그림 한 장.
 func _draw_doom() -> void:
-	if not _must or d.mote_art == null or not is_instance_valid(boss.target):
+	var tgt := MetaRef.valid(boss.target) as Node2D
+	if not _must or d.mote_art == null or tgt == null:
 		return
 	var since := age - (total - d.hush)
 	if since < 0.0 or _gone >= 0.0:
 		return
 	var a := clampf(since / 0.06, 0.0, 1.0) * (clampf(1.0 - (age - total) / 0.15, 0.0, 1.0) if _boomed else 1.0)
-	var p := to_local((boss.target as Node2D).global_position) + Vector2(0, -d.doom_lift)
+	var p := to_local(tgt.global_position) + Vector2(0, -d.doom_lift)
 	draw_set_transform(p, -0.6, Vector2.ONE)
 	var w := d.doom_size
 	draw_texture_rect(d.mote_art, Rect2(-w * 0.5, -w * 0.14, w, w * 0.28), false, Color(d.doom_color, d.doom_alpha * a))
