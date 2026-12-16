@@ -98,8 +98,11 @@ func _boss(out: String, boss_path: String, mode: int) -> void:
 	SkillGrowthData.mode = mode
 	_mute_auto()
 	var d := load(boss_path) as EnemyData
+	var tier := TierLookData.tier(d)  # 0 졸병·1 정예·2 중장·3 대장 (게임 기준)
 	if mode > 0:  # 그 난이도 판의 뽑기 기술·간판 기술 단계 (stage_apply와 같은 길, boss_fx_board)
-		d = BossLevels.apply(BossDraw.apply(d, 7, -1, mode, mode), mode)
+		d = BossDraw.apply(d, 7, -1, mode, mode)
+		if d.is_boss:
+			d = BossLevels.apply(d, mode)
 	var sp := rig.spawner
 	sp.boss_data = d
 	sp.waves.phase = WaveRunner.Phase.BOSS
@@ -120,9 +123,11 @@ func _boss(out: String, boss_path: String, mode: int) -> void:
 		if c is Enemy and c != e:
 			c.free()
 	var id := boss_path.get_file().get_basename()
-	var grade := 3 + mode
+	var grade := tier + mode  # 목표 영웅 단계: 정예 1·중장 2·대장 3, 어려움 +1 (사용자 12-17)
+	var kind: String = ["mob", "elite", "mid", "boss"][clampi(tier, 0, 3)]
 	var moves := _moves(e)
-	moves.append(["필살", null])
+	if BossBigBeat.of(e) or (e.data.boss_feel and e.data.boss_feel.big_beat and e.data.boss_feel.big_beat.attack):
+		moves.append(["필살", null])  # 필살이 있는 적만
 	for mi in moves.size():
 		var m: Array = moves[mi]
 		var cell := "%s_g%d_m%d" % [id, grade, mi]
@@ -141,7 +146,7 @@ func _boss(out: String, boss_path: String, mode: int) -> void:
 						_pilsal(e))
 			e.attack.hold(99999.0)
 			await rig.settle(2.0)
-		cells.append("\t".join([cell, "boss", id, "m%d" % mi, m[0], str(grade)]))
+		cells.append("\t".join([cell, kind, id, "m%d" % mi, m[0], str(grade)]))
 		print("FXBAL %s %s" % [cell, m[0]])
 
 
@@ -182,11 +187,14 @@ func _pilsal(e: Enemy) -> void:
 func _moves(e: Enemy) -> Array:
 	var out: Array = []
 	var seen := {}
-	for p: EnemyAttackData in e.attack.patterns:
+	var pats: Array = e.attack.patterns if not e.attack.patterns.is_empty() else [e.data.attack]  # 정예: 패턴 없이 기술 하나
+	for p: EnemyAttackData in pats:
 		if p == null:
 			continue
 		var n := p.move_name if p.move_name != "" else String(p.resource_name)
-		if n == "" or seen.has(n):
+		if n == "":
+			n = "기본 공격"
+		if seen.has(n):
 			continue
 		seen[n] = true
 		out.append([n, p])

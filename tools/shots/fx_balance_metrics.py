@@ -6,6 +6,7 @@ python tools/shots/fx_balance_metrics.py <out> [이름표 예: pre-brush]
 세 순간: 시작(처음 켜진 장)·정점(덮음 최대)·뒤(정점 + AFTER 장, 끝을 넘지 않음). 판 그림은 정점 (영웅은 몸 보인 cast_v).
 """
 import csv
+import re
 import statistics as stats
 import sys
 from pathlib import Path
@@ -114,30 +115,56 @@ def hero_board(out: Path, hero: str, rows: list, tag: str, dest: Path):
     img.save(dest)
 
 
-def boss_board(out: Path, rows: list, hero_med: dict, tag: str, dest: Path):
+KIND_NAME = {"elite": "정예", "mid": "중장", "boss": "대장"}
+KIND_BASE = {"elite": 1, "mid": 2, "boss": 3}  # 보통 목표 단계 (어려움 +1, 사용자 12-17)
+UNDER, OVER = 0.8, 1.5  # 같은 단계 영웅 가운데 값 대비 밑·위
+
+
+def enemy_name(who: str) -> str:
+    p = Path(__file__).resolve().parents[2] / "data" / "enemies" / f"{who}.tres"
+    m = re.search(r'^display_name = "([^"]+)"', p.read_text(encoding="utf-8"), re.M) if p.exists() else None
+    return m.group(1) if m else who
+
+
+def judge(r, hero_med) -> str:
+    bar = hero_med.get(r["stage"], {}).get("cover_pct", 0)
+    if not bar:
+        return ""
+    return "밑" if r["cover_pct"] < UNDER * bar else ("위" if r["cover_pct"] > OVER * bar else "")
+
+
+def enemy_board(out: Path, rows: list, hero_med: dict, tag: str, dest: Path, kinds: tuple):
     tw, th, cap = 96, 171, 22
-    bosses = sorted({r["who"] for r in rows if r["kind"] == "boss"})
-    W = 150 + 10 * (tw + 4) + 30 + 230
-    H = 60 + len(bosses) * (th + cap + 10)
+    whos = sorted({(KIND_BASE[r["kind"]], r["who"]) for r in rows if r["kind"] in kinds})
+    W = 190 + 10 * (tw + 4) + 30 + 230
+    H = 84 + len(whos) * (th + cap + 10)
     img = Image.new("RGB", (W, H), (24, 22, 20))
     d = ImageDraw.Draw(img)
-    d.text((10, 8), f"대장 효과 판 ({tag}) — 왼쪽 다섯 = 보통(3등급), 오른쪽 다섯 = 어려움(4등급), 끝 = 영웅 같은 등급 가운데 값",
-           font=font(18), fill="white")
-    for bi, b in enumerate(bosses):
-        y = 60 + bi * (th + cap + 10)
-        d.text((6, y + th // 2 - 10), b[:18], font=font(14), fill="white")
-        for gi, g in enumerate(("3", "4")):
-            mine = sorted([r for r in rows if r["who"] == b and r["stage"] == g], key=lambda r: r["slot"])
+    names = "·".join(KIND_NAME[k] for k in kinds)
+    d.text((10, 8), f"{names} 효과 판 ({tag}) — 왼쪽 = 보통, 오른쪽 = 어려움 (목표 = 정예 1·중장 2·대장 3단계, 어려움 +1)", font=font(18), fill="white")
+    d.text((10, 34), f"덮음 글자색: 주황 = 같은 단계 영웅 가운데 값의 {UNDER}배 밑, 하늘 = {OVER}배 위, 흰 = 맞음", font=font(15), fill=(220, 220, 220))
+    for bi, (base, w) in enumerate(whos):
+        y = 84 + bi * (th + cap + 10)
+        kind = next(r["kind"] for r in rows if r["who"] == w)
+        d.text((6, y + th // 2 - 30), KIND_NAME[kind], font=font(15), fill=(240, 220, 160))
+        nm = enemy_name(w)
+        for k, part in enumerate([nm[i:i + 8] for i in range(0, len(nm), 8)][:3]):
+            d.text((6, y + th // 2 - 8 + k * 18), part, font=font(14), fill="white")
+        for gi in (0, 1):
+            g = str(base + gi)
+            mine = sorted([r for r in rows if r["who"] == w and r["stage"] == g], key=lambda r: r["slot"])
             for mi, r in enumerate(mine[:5]):
-                x = 150 + (gi * 5 + mi) * (tw + 4) + (30 if gi else 0)
+                x = 190 + (gi * 5 + mi) * (tw + 4) + (30 if gi else 0)
                 img.paste(frame(out / r["cell"], "boss", r["peak_i"]).resize((tw, th)), (x, y))
-                low = r["cover_pct"] < 0.8 * hero_med[g]["cover_pct"]
-                d.text((x + 2, y + th + 2), f"{r['cover_pct']:.1f}%", font=font(13), fill=(255, 140, 120) if low else (235, 235, 235))
-        x = 150 + 10 * (tw + 4) + 40
-        for gi, g in enumerate(("3", "4")):
-            h = hero_med[g]
-            d.text((x, y + 20 + gi * 60), f"영웅 {g}단계: 덮음 {h['cover_pct']:.1f}%", font=font(14), fill="white")
-            d.text((x, y + 40 + gi * 60), f"대비 {h['contrast']:.0f} · {h['duration_ms']:.0f}ms", font=font(14), fill=(220, 220, 220))
+                j = judge(r, hero_med)
+                col = (255, 170, 80) if j == "밑" else ((130, 200, 255) if j == "위" else (235, 235, 235))
+                d.text((x + 2, y + th + 2), f"{r['cover_pct']:.1f}%", font=font(13), fill=col)
+        x = 190 + 10 * (tw + 4) + 40
+        for gi in (0, 1):
+            g = str(base + gi)
+            h = hero_med.get(g, {"cover_pct": 0, "contrast": 0, "duration_ms": 0})
+            d.text((x, y + 20 + gi * 60), f"{'보통' if gi == 0 else '어려움'} 목표 {g}단계", font=font(14), fill=(240, 220, 160))
+            d.text((x, y + 40 + gi * 60), f"영웅 덮음 {h['cover_pct']:.1f}% · 대비 {h['contrast']:.0f}", font=font(14), fill="white")
     img.save(dest)
 
 
@@ -184,15 +211,28 @@ def summary(rows, hero_med, tag) -> str:
                 L.append(f"- {st}단계 {HERO_NAME.get(h, h)}: {v:.1f}% (네 영웅 가운데 {mid:.1f}%)")
     if not found:
         L.append("- 없음")
-    L += ["", "## 영웅 기준 밑 대장 기술 (덮음이 같은 등급 영웅 가운데 값의 0.8배 미만)"]
-    found = False
-    for r in sorted([r for r in rows if r["kind"] == "boss"], key=lambda r: (r["who"], r["stage"], r["slot"])):
-        bar = hero_med.get(r["stage"], {}).get("cover_pct", 0)
-        if bar and r["cover_pct"] < 0.8 * bar:
-            found = True
-            L.append(f"- {r['who']} {r['stage']}등급 {r['skill']}: {r['cover_pct']:.1f}% (영웅 {bar:.1f}%)")
-    if not found:
-        L.append("- 없음")
+    L += ["", f"## 적 등급별 목표 단계 비교 (덮음 가운데 값 / 같은 단계 영웅 가운데 값, {UNDER}배 밑 = 밑, {OVER}배 위 = 위)"]
+    L.append("| 등급 | 난이도 | 목표 단계 | 적 덮음 가운데 | 영웅 가운데 | 배율 | 판정 |")
+    L.append("|---|---|---|---|---|---|---|")
+    for k in ("elite", "mid", "boss"):
+        for gi, dn in ((0, "보통"), (1, "어려움")):
+            g = str(KIND_BASE[k] + gi)
+            es = [r for r in rows if r["kind"] == k and r["stage"] == g]
+            if not es:
+                continue
+            em, hm = median_of(es, "cover_pct"), hero_med.get(g, {}).get("cover_pct", 0)
+            ratio = em / hm if hm else 0
+            v = "밑" if ratio < UNDER else ("위" if ratio > OVER else "맞음")
+            L.append(f"| {KIND_NAME[k]} | {dn} | {g} | {em:.1f}% | {hm:.1f}% | {ratio:.2f} | {v} |")
+    for k in ("elite", "mid", "boss"):
+        for j in ("밑", "위"):
+            hit = [r for r in rows if r["kind"] == k and judge(r, hero_med) == j]
+            if not hit:
+                continue
+            L += ["", f"### {KIND_NAME[k]} 기술 — 목표 {j}"]
+            for r in sorted(hit, key=lambda r: (r["who"], r["stage"], r["slot"])):
+                bar = hero_med[r["stage"]]["cover_pct"]
+                L.append(f"- {enemy_name(r['who'])} {r['stage']}단계 목표 {r['skill']}: {r['cover_pct']:.1f}% (영웅 {bar:.1f}%)")
     return "\n".join(L) + "\n"
 
 
@@ -223,7 +263,9 @@ def main():
     for h in sorted({r["who"] for r in rows if r["kind"] == "hero"}):
         hero_board(out, h, [r for r in rows if r["who"] == h], tag, out / f"board_{h}.png")
     if any(r["kind"] == "boss" for r in rows):
-        boss_board(out, rows, hero_med, tag, out / "board_bosses.png")
+        enemy_board(out, rows, hero_med, tag, out / "board_bosses.png", ("boss",))
+    if any(r["kind"] in ("elite", "mid") for r in rows):
+        enemy_board(out, rows, hero_med, tag, out / "board_commanders.png", ("elite", "mid"))
     (out / "summary.md").write_text(summary(rows, hero_med, tag), encoding="utf-8")
 
 
