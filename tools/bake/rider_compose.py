@@ -1,7 +1,7 @@
 """기병 역사 장면 플립북 (12-16, 만주·신라): 구운 말 달리기 띠(horse_strip.gd) + 기수 윗몸 그림 한 장 → 쪽빛 먹 플립북 한 줄.
 
 말: Quaternius LowPoly Animated Animals Horse (CC0) Run을 옆에서 구운 칸들 — 오른쪽을 보게 뒤집고, 밝기를 쪽빛 먹 두 색 사이로
-옮기고 종이 결 잡티 + 먹 테두리. 기수: 흰 바탕 먹 그림 한 장 (이미지 생성) — 흰 바탕을 투명으로 (어두운 만큼 진하게),
+옮기고 종이 결 잡티 + 먹 테두리. 기수: 흰 바탕 먹 그림 한 장 (Codex image_gen, build/rider_fx/) — 흰 바탕을 투명으로 (어두운 만큼 진하게),
 같은 쪽빛으로 물들이고 허리(belt_y)에서 잘라 말 등 위에 얹는다. 말 등 자리는 칸마다 몸통 가운데 줄의 맨 윗 점을 따라가
 기수가 말과 함께 오르내린다.
 
@@ -15,12 +15,13 @@ from PIL import Image, ImageFilter
 DARK = np.array([0.09, 0.12, 0.23])
 LIGHT = np.array([0.36, 0.46, 0.68])  # 말은 짙게, 기수는 밝게 (Codex 12-16)
 RIDER_LIGHT = np.array([0.80, 0.87, 0.98])  # 기수는 말보다 밝게 — 말 덩어리와 갈라져 읽히게 (Codex 12-16)
-CELL = (352, 320)          # 출력 칸 (너비, 높이): 깃털·창끝이 들어가게
+CELL = (480, 320)          # 출력 칸 (너비, 높이): 깃털·긴 창끝이 들어가게 (Codex 기수 12-16)
 HORSE_AT = (24, 40)        # 말 칸(256)을 출력 칸 안 어디에
-RIDER_H = 136              # 기수 윗몸(투구 깃털 끝 → 허리) 높이(px)
-BELT_Y = 0.70              # 기수 그림에서 허리 높이 (그림 높이 비)
-SADDLE_X = 0.47            # 말 몸 너비 중 안장 자리 (꼬리 쪽 0 → 머리 쪽 1)
-SINK = 0.36                # 기수 허리를 말 등선보다 얼마나 내리나 (기수 높이 비) — 엉덩이·다리가 말 몸에 묻히게
+RIDER_H = 108              # 기수 윗몸(투구 깃털 끝 → 허리) 높이(px)
+BELT_Y = 1.0               # 기수 그림에서 허리 높이 (그림 높이 비) — Codex 그림은 엉덩이에서 끝남
+HIP_X = 0.33               # 기수 그림에서 엉덩이 가운데 가로 자리 (그림 폭 비, 긴 창이 무게 중심을 끌지 않게 고정)
+SADDLE_X = 0.40            # 말 몸 너비 중 안장 자리 (꼬리 쪽 0 → 머리 쪽 1)
+SINK = 0.30                # 기수 허리를 말 등선보다 얼마나 내리나 (기수 높이 비) — 엉덩이·다리가 말 몸에 묻히게
 
 
 def ink_horse(cell):
@@ -45,7 +46,6 @@ def ink_rider(img):
     a = np.asarray(img.convert("RGB")).astype(float) / 255.0
     lum = a[..., 0] * 0.3 + a[..., 1] * 0.59 + a[..., 2] * 0.11
     h, w = lum.shape
-    lum[: int(h * 0.03), int(w * 0.84):] = 1.0  # 잡힌 화면 단추 자리 (오른쪽 위 모서리) 지움
     alpha = np.clip((0.93 - lum) / 0.55, 0.0, 1.0)  # 흰 종이 → 투명, 먹 → 진함
     tone = np.clip(lum / 0.9, 0.0, 1.0)
     rgb = DARK + (RIDER_LIGHT - DARK) * tone[..., None]
@@ -98,11 +98,7 @@ def main():
     cw = src.width // n
     rider = ink_rider(Image.open(rider_png))
     sheet = Image.new("RGBA", (CELL[0] * cols, CELL[1] * rows), (0, 0, 0, 0))
-    # 기수 그림에서 허리 가운데 x (불투명 아래 줄들의 무게 중심)
-    ra = np.asarray(rider)[..., 3].astype(float)
-    low = ra[int(ra.shape[0] * 0.8):]
-    xs = np.arange(ra.shape[1])
-    hip_x = int((low.sum(axis=0) * xs).sum() / max(low.sum(), 1.0))
+    hip_x = int(rider.width * HIP_X)
     for i in range(n):
         horse = ink_horse(src.crop((i * cw, 0, (i + 1) * cw, src.height)).transpose(Image.FLIP_LEFT_RIGHT))
         cell = Image.new("RGBA", CELL, (0, 0, 0, 0))
