@@ -264,6 +264,7 @@ cooldown = 2.0
 recovery = 0.6
 bypass_cap = true
 resource_name = "beat_break2"
+frame_hp_frac = 0.35
 
 [sub_resource type="Resource" id="Beat_break_marks"]
 script = ExtResource("9_mark")
@@ -290,6 +291,7 @@ marks = SubResource("Beat_break_marks")
 follow_up = SubResource("Beat_break2")
 follow_gap = 0.35
 resource_name = "beat_break1"
+frame_hp_frac = 0.15
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")

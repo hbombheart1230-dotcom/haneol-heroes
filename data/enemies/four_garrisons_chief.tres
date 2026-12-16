@@ -205,6 +205,7 @@ leap_lock = 0.6
 leap_follow_speed = 340.0
 strike_sfx = &"e_heavy"
 resource_name = "beat_hunt_leap"
+frame_hp_frac = 0.5
 
 [sub_resource type="Resource" id="Beat_hounds"]
 script = ExtResource("2_attack")
@@ -233,6 +234,7 @@ script = ExtResource("bb_big_beat_data")
 attack = SubResource("Beat_hounds")
 label = "사냥개 풀기"
 down_time = 2.5
+fold_head = true
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")

@@ -198,6 +198,7 @@ recovery = 0.5
 bypass_cap = true
 marks = SubResource("Beat_acorn_marks")
 resource_name = "beat_acorn2"
+frame_hp_frac = 0.34
 
 [sub_resource type="Resource" id="Beat_acorn1"]
 script = ExtResource("2_attack")
@@ -214,6 +215,7 @@ marks = SubResource("Beat_acorn_marks")
 follow_up = SubResource("Beat_acorn2")
 follow_gap = 0.5
 resource_name = "beat_acorn1"
+frame_hp_frac = 0.1
 
 [sub_resource type="Resource" id="Beat_hide"]
 script = ExtResource("2_attack")
@@ -233,6 +235,7 @@ leap_follow_speed = 300.0
 follow_up = SubResource("Beat_acorn1")
 follow_gap = 0.4
 resource_name = "beat_hide"
+frame_hp_frac = 0.06
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")

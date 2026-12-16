@@ -158,6 +158,7 @@ recovery = 0.5
 bypass_cap = true
 marks = SubResource("Beat_tide_marks")
 resource_name = "cannon_big"
+frame_hp_frac = 0.5
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")

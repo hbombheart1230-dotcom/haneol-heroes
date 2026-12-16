@@ -219,6 +219,7 @@ cooldown = 2.0
 recovery = 0.6
 bypass_cap = true
 resource_name = "beat_claw4"
+frame_hp_frac = 0.34
 
 [sub_resource type="Resource" id="Beat_claw3"]
 script = ExtResource("2_attack")
@@ -235,6 +236,7 @@ bypass_cap = true
 follow_up = SubResource("Beat_claw4")
 follow_gap = 0.3
 resource_name = "beat_claw3"
+frame_hp_frac = 0.07
 
 [sub_resource type="Resource" id="Beat_claw2"]
 script = ExtResource("2_attack")
@@ -251,6 +253,7 @@ bypass_cap = true
 follow_up = SubResource("Beat_claw3")
 follow_gap = 0.3
 resource_name = "beat_claw2"
+frame_hp_frac = 0.05
 
 [sub_resource type="Resource" id="Beat_claw1"]
 script = ExtResource("2_attack")
@@ -267,6 +270,7 @@ bypass_cap = true
 follow_up = SubResource("Beat_claw2")
 follow_gap = 0.3
 resource_name = "beat_claw1"
+frame_hp_frac = 0.04
 
 [sub_resource type="Resource" id="Beat_stance"]
 script = ExtResource("2_attack")
@@ -288,6 +292,7 @@ script = ExtResource("bb_big_beat_data")
 attack = SubResource("Beat_stance")
 label = "당랑거철"
 down_time = 2.5
+fold_head = true
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")

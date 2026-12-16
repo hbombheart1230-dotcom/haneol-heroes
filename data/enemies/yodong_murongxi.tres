@@ -244,6 +244,7 @@ recovery = 0.5
 bypass_cap = true
 marks = SubResource("Beat_snow3_marks")
 resource_name = "beat_snow3"
+frame_hp_frac = 0.34
 
 [sub_resource type="Resource" id="Beat_snow2_marks"]
 script = ExtResource("9_mark")
@@ -267,6 +268,7 @@ marks = SubResource("Beat_snow2_marks")
 follow_up = SubResource("Beat_snow3")
 follow_gap = 0.5
 resource_name = "beat_snow2"
+frame_hp_frac = 0.1
 
 [sub_resource type="Resource" id="Beat_snow1_marks"]
 script = ExtResource("9_mark")
@@ -290,6 +292,7 @@ marks = SubResource("Beat_snow1_marks")
 follow_up = SubResource("Beat_snow2")
 follow_gap = 0.5
 resource_name = "beat_snow1"
+frame_hp_frac = 0.06
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")

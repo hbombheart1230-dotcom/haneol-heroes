@@ -217,6 +217,7 @@ bypass_cap = true
 marks = SubResource("Beat_jars_marks")
 strike_sfx = &"e_heavy"
 resource_name = "beat_jars"
+frame_hp_frac = 0.35
 
 [sub_resource type="Resource" id="Beat_smoke_leap"]
 script = ExtResource("2_attack")
@@ -239,6 +240,7 @@ leap_follow_speed = 320.0
 follow_up = SubResource("Beat_jars")
 follow_gap = 0.4
 resource_name = "beat_smoke_leap"
+frame_hp_frac = 0.15
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")
