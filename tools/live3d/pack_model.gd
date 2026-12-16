@@ -115,6 +115,8 @@ func _stage2(job: Dictionary, out: String, n: String) -> void:
 	if job.has("prop"):  # 굽기와 같은 뼈 소품 (북잡이 북·북채, 12-13): 모델 메시 정리 뒤에 붙여 소품 재질은 그대로
 		BoneProp.apply(model, job["prop"])
 	for node in model.find_children("*", "", true, false):
+		if node.owner != null and node.owner != model and not node.owner.scene_file_path.is_empty():
+			continue  # 소품 장면(horn.glb 등) 안 노드는 그 장면 것: 가져오면 인스턴스 + 같은 노드가 두 번 저장돼 만들 때마다 Mesh 하나가 고아로 샜다 (12-16 세그폴트)
 		node.owner = model
 	var ps := PackedScene.new()
 	ps.pack(model)
