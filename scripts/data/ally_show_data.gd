@@ -6,7 +6,7 @@ extends Resource
 ## 화살(신기전): 화면 아래(영웅 뒤 아군 진)에서 불꼬리 화살 다발이 날아가 자리에 꽂힌다.
 ## 그림은 한 장의 아틀라스(atlas)에서 칸만 골라 그린다 — 한 노드·한 텍스처라 그리기가 묶인다. 사건이 쉬는 동안엔 아무것도 안 그린다.
 
-enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON }
+enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON, CROW, HOST }
 
 @export var kind: Kind = Kind.SHIPS
 ## 모습 시험 (12-16 안 가·나·다·라, AllyLookData — 끄면 예전 그대로). 비면 없음.
@@ -30,12 +30,6 @@ enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON }
 ## 배: 화면 가장자리에서 안쪽으로 들어온 거리(px, 음수면 반쯤 밖). 기병: 무리끼리 줄 방향 간격(px).
 @export var body_inset: float = 30.0
 @export var body_gap: float = 150.0
-## 기병 플립북 (12-16 역사 장면): 있으면 몸은 아틀라스 대신 이 그림의 격자 칸들을 body_fps로 넘긴다.
-## body_region은 그 그림의 첫 칸, 칸은 body_cols개씩 가로로 늘어선다 (구운 말 달리기 + 기수, tools/bake/rider_compose.py).
-@export var body_sheet: Texture2D
-@export var body_frames: int = 1
-@export var body_cols: int = 1
-@export var body_fps: float = 14.0
 ## 예고 시작부터 몸이 드러나는 시간, 친 뒤 그대로 있는 시간, 사라지는 시간(초).
 @export var fade_in: float = 0.35
 @export var hold: float = 0.3
@@ -169,3 +163,6 @@ enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON }
 ## 그림자 높이 (폭 비), 몸 아래로 내린 거리 (몸 높이 비).
 @export var shadow_height: float = 0.45
 @export var shadow_drop: float = 0.18
+
+## 판이 움직이는 장면 (kind CROW·HOST, 12-16): 박자·반응·그림 (SetPieceActData).
+@export var act: SetPieceActData

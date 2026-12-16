@@ -78,7 +78,7 @@ func _draw() -> void:
 	if a > 0.0:
 		_vignette(view, a)
 	var u := show.u
-	for row in maxi(m.wave_rows, 1):  # 정점 물결: 가운데에서 좌우로 화면 끝 너머까지 번지며 바랜다 (줄마다 조금 늦게)
+	for row in m.wave_rows:  # 정점 물결 (0줄이면 물결 없음 — 장면이 제 물결을 그릴 때): 가운데에서 좌우로 화면 끝 너머까지 번지며 바랜다 (줄마다 조금 늦게)
 		var off := float(row - (maxi(m.wave_rows, 1) - 1) * 0.5)
 		var t := (u - absf(off) * 0.08) / m.wave_time
 		if t < 0.0 or t > 1.0:

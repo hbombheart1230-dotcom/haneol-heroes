@@ -54,7 +54,7 @@ func _run() -> void:
 		show = null
 	var d := load(ENEMY % foe) as EnemyData
 	var at := player.global_position
-	var crowd := at + Vector2(0, -240)
+	var crowd := at + Vector2(0, -170 if mode == "live" else -240)  # live: 무리를 화면 가운데 쪽에 (반응이 위 알림판에 안 가리게)
 	for q in [Vector2(0, 0), Vector2(-90, 30), Vector2(90, 20), Vector2(-40, -80), Vector2(60, -70), Vector2(-150, -40),
 			Vector2(150, -30), Vector2(-260, 10), Vector2(250, 40), Vector2(-200, -120), Vector2(200, -110), Vector2(10, 90)]:
 		var e := sp.spawn_at(d, crowd + q)
@@ -67,6 +67,10 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		idle.append(_calls())
 	ev.set_piece = null  # 역사 장면: 도구가 직접 예고를 연다 — 판의 한 번 방아쇠가 다시 열어 자리를 옮기지 않게
+	if mode == "live":  # 판이 움직이는 장면: 장면이 열리는 순간부터 적이 살아 움직인다 (멈칫·넘어짐·밀림이 보이게), 영웅은 멈춤 (치지 않게)
+		player.process_mode = Node.PROCESS_MODE_DISABLED
+		for e in sp.get_tree().get_nodes_in_group(Enemy.GROUP):
+			(e as Node).set_physics_process(true)
 	ev.set_physics_process(true)
 	ev.begin_warn()
 	ev.clock.warn = ev.data.warn_time

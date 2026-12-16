@@ -12,6 +12,9 @@ enum Part { ALL, HULL, FIRE }
 ## 서로 가리키면 순환 타입 참조가 되어 내보낸 빌드에서 스크립트가 깨진다 (20.2 boss_break 사고, 12-15 Codex build205).
 const SHIP_PAINTER := "res://scripts/world/hazards/ally_ship_painter.gd"
 const DRAGON_PAINTER := "res://scripts/world/hazards/ally_dragon_painter.gd"
+## 판이 움직이는 장면 (12-16): 삼족오 / 고구려 원군 — paint·tick·begin을 가진다.
+const ACT_PAINTERS := {AllyShowData.Kind.CROW: "res://scripts/world/hazards/set_piece_crow.gd",
+	AllyShowData.Kind.HOST: "res://scripts/world/hazards/set_piece_host.gd"}
 
 var data: AllyShowData
 var ev: BattleEvent
@@ -40,8 +43,6 @@ var _cv: CanvasItem = self
 var _lp: AllyLookPaint
 ## 역사 장면의 순간 겹 (data.moment가 있을 때만).
 var _moment: SetPieceMoment
-## 이번 그리기에서 뒤로 미룬 플립북 몸 [자리, 돌림, 크기, 뒤집기, 칸].
-var _sheet_queue: Array = []
 
 
 func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
@@ -56,6 +57,9 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 		_ships = load(SHIP_PAINTER).new(self)
 	elif d.kind == AllyShowData.Kind.DRAGON:
 		_ships = load(DRAGON_PAINTER).new(self)
+	elif ACT_PAINTERS.has(d.kind) and d.act:
+		_ships = load(ACT_PAINTERS[d.kind]).new(self)
+		_after = maxf(_after, d.act.after_time)
 	if d.body_under:  # 무대(Arena) 안 사건 자리 그대로 z 0: 바닥 위, 적·영웅 몸 아래 (나무 순서)
 		_hull = Node2D.new()
 		_hull.name = "Hull"
@@ -101,6 +105,8 @@ func _physics_process(delta: float) -> void:
 			u = INF
 	if _lp:
 		_lp.tick()
+	if _ships and active() and ACT_PAINTERS.has(data.kind):
+		_ships.call(&"tick", delta)
 	if active() or was:
 		stamps = 0  # 이 틱에 그릴 칸 (이 노드 + 몸 층)
 		queue_redraw()
@@ -117,6 +123,8 @@ func begin() -> void:
 		_moment.begin(ev.spots)
 	_seen_strikes = ev.strikes
 	u = -ev.data.warn_time  # 앞 모습(연기 등)이 남아 있어도 끊고 새 예고부터
+	if _ships and ACT_PAINTERS.has(data.kind):
+		_ships.call(&"begin")
 	var n := _spots.size() * _per_spot()
 	_jit.resize(n)
 	_stag.resize(n)
@@ -142,6 +150,9 @@ func _draw() -> void:
 			_draw_rockets()
 		AllyShowData.Kind.DRAGON:
 			_ships.call(&"paint")
+		AllyShowData.Kind.CROW, AllyShowData.Kind.HOST:
+			if _ships:
+				_ships.call(&"paint")
 	if _lp:
 		_lp.draw_rings()
 	draws += 1
@@ -196,11 +207,8 @@ func _impact(spot: Vector2, i: int) -> void:
 
 
 func _draw_riders() -> void:
-	_sheet_queue.clear()
 	for i in _spots.size():  # 줄마다 무리 하나
 		_draw_rider_line(_spots[i], _dirs[i] if i < _dirs.size() else 1.0)
-	for q in _sheet_queue:  # 플립북 몸은 그림자·먼지(아틀라스)를 다 그린 뒤 한 번에 — 그림이 번갈아 묶음이 깨지지 않게
-		_sheet_cell(q[0], q[1], q[2], q[3], q[4])
 
 
 func _draw_rider_line(c: Vector2, dir: float) -> void:
@@ -232,9 +240,6 @@ func _draw_rider_line(c: Vector2, dir: float) -> void:
 		var back := float(k) * data.body_gap * 0.5
 		var bob := absf(sin((u + k * data.bob_phase) * TAU * data.bob.y)) * data.bob.x
 		var p := c + along * (head - back) + across * lane + Vector2.UP * bob
-		if data.body_sheet:  # 구운 달리기 플립북: 걸음·오르내림은 그림 안에 있다
-			_sheet_body(c + along * (head - back) + across * lane, rot, size, flip, k)
-			continue
 		if _lp:
 			_lp.rider_body(c + along * (head - back) + across * lane, rot, size, flip, k)
 			continue
@@ -263,22 +268,6 @@ func _draw_rockets() -> void:
 				_stamp(head, to - dir * w * 0.5, dir.angle(), Vector2(w, data.shot_size.y),
 					Color(data.shot_color, data.shot_color.a * (1.0 - u / data.stuck_time)), false)
 		_impact(_spots[i], i)
-
-
-func _sheet_body(p: Vector2, rot: float, size: Vector2, flip: bool, k: int) -> void:
-	var f := posmod(int(floor((u + k * data.bob_phase) * data.body_fps)), maxi(data.body_frames, 1))
-	var cols := maxi(data.body_cols, 1)
-	var r := data.body_region
-	var cell := Rect2(r.position + Vector2(f % cols, f / cols) * r.size, r.size)
-	_shadow(p + Vector2(0, size.y * data.shadow_drop), size.x, 1.0)
-	_sheet_queue.append([p, rot, size, flip, cell])
-
-
-func _sheet_cell(p: Vector2, rot: float, size: Vector2, flip: bool, cell: Rect2) -> void:
-	_cv.draw_set_transform(p, rot, Vector2(-1.0 if flip else 1.0, 1.0))
-	_cv.draw_texture_rect_region(data.body_sheet, Rect2(-size * 0.5, size), cell, data.body_color)
-	_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	stamps += 1
 
 
 func _shadow(at: Vector2, width: float, alpha: float) -> void:
