@@ -118,19 +118,20 @@ func test_overlay_knows_the_hero() -> void:
 	_cleanup(main)
 
 
-func test_counter_banner_does_not_cover_the_counter_prompt() -> void:
+func test_counter_banner_stays_off_the_fight_and_the_counter_face() -> void:
 	var p := TutorialProgress.new(DATA)
 	var o: TutorialOverlay = auto_free(TutorialOverlay.new())
 	o.size = Vector2(720, 1280)
 	add_child(o)
 	o.open(p)
 	TutorialDriver.skip_to(p, &"skill_counter")
-	var prompt_y := 1280.0 * 0.72  # SkillButtonDrawer 반격 신호 (아이콘 위 ~140px ~ 막대 아래 ~30px)
+	# 반격 신호는 12-16부터 오른쪽 아래 기술 자리 (SkillButtonDrawer._draw_counter_face) — 안내 띠는 위로 올려 싸움 가운데·그 자리를 비운다
 	var b := o.banner_rect()
-	assert_bool(b.end.y < prompt_y - 160.0).is_true()
+	assert_bool(b.intersects(SkillButtonDrawer.status_rect(o.size))).is_false()
+	assert_bool(b.end.y < 1280.0 * 0.72 - 160.0).is_true()
 	assert_bool(b.position.y > o.skip_rect().end.y).is_true()
 	TutorialDriver.skip_to(p, &"upgrade")
-	assert_float(o.banner_rect().position.y).is_greater(prompt_y - 200.0)  # 다른 단계는 아래쪽 그대로
+	assert_float(o.banner_rect().position.y).is_greater(1280.0 * 0.72 - 200.0)  # 다른 단계는 아래쪽 그대로
 
 
 func test_finished_is_sent_once_when_the_last_step_is_skipped_inside_advanced() -> void:

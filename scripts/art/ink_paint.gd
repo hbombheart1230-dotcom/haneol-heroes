@@ -80,6 +80,18 @@ static func arc(c: CanvasItem, center: Vector2, radius: float, a0: float, a1: fl
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## 먹 방울을 겹쳐 찍은 호 (반격 남은 시간 등 UI 고리): 둥근 방울이라 돌림 없이 찍어 한 번에 묶여 그려지고 이음매가 없다.
+## 시작 굵기 thick에서 끝으로 갈수록 가늘다. spacing = 방울 사이 / 굵기.
+static func dot_arc(c: CanvasItem, center: Vector2, radius: float, a0: float, a1: float, thick: float, color: Color,
+		spacing: float = 0.4) -> void:
+	var n := maxi(2, ceili(absf(a1 - a0) * radius / maxf(thick * spacing, 1.0)))
+	for i in n + 1:
+		var t := float(i) / n
+		var th := thick * (1.0 - 0.4 * t)
+		var p := center + Vector2.from_angle(lerpf(a0, a1, t)) * radius
+		c.draw_texture_rect(DOT, Rect2(p - Vector2(th, th) * 0.5, Vector2(th, th)), false, color)
+
+
 ## 붓 그림 한 장을 a→b로 늘여 (두께 thick). 기본 도형(곧은 선·네모) 대신 (2026-11-20 규칙, 12-02 훑기).
 ## over: 양 끝으로 더 늘이는 몫 (꺾은 길 이음매가 끊겨 보이지 않게).
 static func along(c: CanvasItem, tex: Texture2D, a: Vector2, b: Vector2, thick: float, color: Color, over: float = 0.0) -> void:
