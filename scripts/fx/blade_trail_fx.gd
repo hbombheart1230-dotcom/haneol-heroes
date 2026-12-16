@@ -53,7 +53,8 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	fx.set_meta(&"bone_name", String(h.get("bone", "RightHand")))
 	fx.name = "BladeTrailFx"
 	view.add_child(fx)
-	var caster := (view.get("player") as Node).get_node_or_null("SkillCaster") if view.get("player") else null
+	var pl := MetaRef.valid(view.get("player")) as Node  # 풀린 객체 as 금지 (출시 엔진 SIGSEGV)
+	var caster := pl.get_node_or_null("SkillCaster") if pl else null
 	if caster:
 		caster.skill_cast.connect(fx._on_cast)
 	return fx
@@ -85,8 +86,13 @@ func _process(delta: float) -> void:
 
 
 func _sample() -> void:
-	if _skel == null:
-		var found: Array = (rig.get("pivot") as Node).find_children("*", "Skeleton3D", true, false)
+	if not is_instance_valid(rig) or not is_instance_valid(sprite):
+		return
+	if not is_instance_valid(_skel):
+		var pivot := MetaRef.valid(rig.get("pivot")) as Node
+		if pivot == null:
+			return
+		var found: Array = pivot.find_children("*", "Skeleton3D", true, false)
 		if found.is_empty():
 			return
 		_skel = found[0]
@@ -104,7 +110,8 @@ func _sample() -> void:
 ## 3D 세계 → 3D 화면 픽셀 → 몸 그림 안 자리 → 2D 세계.
 func _to_world(p: Vector3) -> Vector2:
 	var px: Vector2 = rig.call("screen_px", p)
-	var vs := Vector2((rig.get("viewport") as SubViewport).size)
+	var vp := MetaRef.valid(rig.get("viewport")) as SubViewport
+	var vs := Vector2(vp.size) if vp else Vector2.ZERO
 	var local := px - vs * 0.5 + sprite.offset
 	if sprite.flip_h:
 		local.x = -local.x
