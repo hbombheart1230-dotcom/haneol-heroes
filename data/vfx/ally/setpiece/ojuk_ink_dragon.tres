@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/sea_dragon_head.png" id="4_head"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_paper.tres" id="9_moment"]
 
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_side.tres" id="9_beats"]
 [resource]
 script = ExtResource("1_s")
 atlas = ExtResource("2_a")
@@ -23,3 +24,4 @@ dragon_color = Color(0.11, 0.12, 0.15, 0.92)
 puff_life = 0.0
 moment = ExtResource("9_moment")
 dragon_reach = 1.9
+act = ExtResource("9_beats")

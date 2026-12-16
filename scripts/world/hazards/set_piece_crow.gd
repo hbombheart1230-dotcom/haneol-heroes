@@ -83,7 +83,7 @@ func tick(_delta: float) -> void:
 		var p := _pos(u)
 		var sc := _scale(_alt_at(u))
 		var sh := _shadow_at(p, _alt_at(u))
-		SetPieceReact.ring_pass(_list, _hit_first, sh, a.main_size.x * 0.3 * sc,
+		SetPieceReact.ring_pass(_list, _hit_first, sh, a.main_size.x * 0.38 * sc,
 			func(en: Enemy, k: float) -> void: SetPieceReact.knock(en, k, sh, a.first_push, a.first_knock))
 	if u >= 0.0 and u <= a.gust_time:  # 큰 타: 돌풍 고리 앞이 지나간 적을 밖으로
 		var r := a.gust_reach * (1.0 - pow(1.0 - u / a.gust_time, 2.0))
@@ -205,10 +205,16 @@ func _paint_ground() -> void:
 		var t := clampf(u / (a.gust_time * 1.4), 0.0, 1.0)
 		var r := a.gust_reach * (1.0 - pow(1.0 - t, 2.0))
 		_tex(_ground, a.ring_tex, _c, u * 2.0, Vector2.ONE * r * 2.0, Color(a.ink_color, 0.75 * (1.0 - t)))
+	if a.sweep_tex and u >= 0.0 and u <= a.gust_time * 1.3:  # 돌풍 바람 줄: 고리 앞을 따라 밖으로 뻗는 먹 획
+		var t := clampf(u / (a.gust_time * 1.3), 0.0, 1.0)
+		var r := a.gust_reach * (1.0 - pow(1.0 - t, 2.0))
+		for i in 16:
+			var dir := Vector2.from_angle(float(i) * TAU / 16.0 + 0.2)
+			_tex(_ground, a.sweep_tex, _c + dir * r, dir.angle(), Vector2(220.0, 34.0) * (0.7 + 0.3 * t), Color(a.ink_color, 0.7 * (1.0 - t)))
 	if u >= a.first_u and u <= LIFT.x + LIFT.y:
 		var alt := _alt_at(u)
 		var al := clampf(1.2 - alt, 0.2, 1.0) * (1.0 - smoothstep(LIFT.x, LIFT.x + LIFT.y, u))
-		_tex(_ground, a.main_tex, _shadow_at(_pos(u), alt), _heading(u), a.main_size * _scale(alt) * Vector2(_flap(u), 1.0) * 1.1,
+		_tex(_ground, a.main_tex, _shadow_at(_pos(u), alt), _heading(u), a.main_size * _scale(alt) * Vector2(_flap(u), 1.0) * 1.4,
 			Color(a.shadow_color, a.shadow_color.a * al))
 	_paint_feathers(u, true)
 	_ground.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

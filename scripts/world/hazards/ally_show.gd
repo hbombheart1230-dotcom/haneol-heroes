@@ -15,6 +15,8 @@ const DRAGON_PAINTER := "res://scripts/world/hazards/ally_dragon_painter.gd"
 ## 판이 움직이는 장면 (12-16): 삼족오 / 고구려 원군 — paint·tick·begin을 가진다.
 const ACT_PAINTERS := {AllyShowData.Kind.CROW: "res://scripts/world/hazards/set_piece_crow.gd",
 	AllyShowData.Kind.HOST: "res://scripts/world/hazards/set_piece_host.gd"}
+## 다른 장면 (배·화살·용·나비 …)에 act가 있으면: 그림은 그대로, 판을 움직이는 공통 박자 (set_piece_beats.gd).
+const BEATS := "res://scripts/world/hazards/set_piece_beats.gd"
 
 var data: AllyShowData
 var ev: BattleEvent
@@ -43,6 +45,8 @@ var _cv: CanvasItem = self
 var _lp: AllyLookPaint
 ## 역사 장면의 순간 겹 (data.moment가 있을 때만).
 var _moment: SetPieceMoment
+## 공통 박자 (data.act가 있고 CROW·HOST가 아닐 때만).
+var _beats: Node2D
 
 
 func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
@@ -73,6 +77,10 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 		_moment = SetPieceMoment.new(self, d.moment)
 		add_child(_moment)
 		_after = maxf(_after, d.moment.after_time())
+	if d.act and not ACT_PAINTERS.has(d.kind):
+		_beats = load(BEATS).new(self, d.act)
+		add_child(_beats)
+		_after = maxf(_after, d.act.first_time + d.act.gust_time)
 
 
 func _ready() -> void:
@@ -107,6 +115,8 @@ func _physics_process(delta: float) -> void:
 		_lp.tick()
 	if _ships and active() and ACT_PAINTERS.has(data.kind):
 		_ships.call(&"tick", delta)
+	if _beats and active():
+		_beats.call(&"tick", delta)
 	if active() or was:
 		stamps = 0  # 이 틱에 그릴 칸 (이 노드 + 몸 층)
 		queue_redraw()
@@ -125,6 +135,8 @@ func begin() -> void:
 	u = -ev.data.warn_time  # 앞 모습(연기 등)이 남아 있어도 끊고 새 예고부터
 	if _ships and ACT_PAINTERS.has(data.kind):
 		_ships.call(&"begin")
+	if _beats:
+		_beats.call(&"begin")
 	var n := _spots.size() * _per_spot()
 	_jit.resize(n)
 	_stag.resize(n)

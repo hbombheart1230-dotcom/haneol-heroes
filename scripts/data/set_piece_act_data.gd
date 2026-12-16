@@ -35,6 +35,11 @@ extends Resource
 @export var gust_reach: float = 560.0
 @export var gust_time: float = 0.45
 
+@export_group("쓸기 (다른 장면의 공통 박자)")
+## 첫 타 바람이 판을 쓰는 쪽 (그림이 들어오는 쪽에서: (1, 0) = 왼쪽→오른쪽, (0, 1) = 위→아래), 바람 붓 그림.
+@export var sweep_dir: Vector2 = Vector2(0, 1)
+@export var sweep_tex: Texture2D
+
 @export_group("조각")
 ## 깃털·화살 수, 크기(px).
 @export var piece_count: int = 18

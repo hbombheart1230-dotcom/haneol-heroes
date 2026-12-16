@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="7_ring"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="8_mark"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_crow.tres" id="9_moment"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="10_wind"]
 
 [sub_resource type="Resource" id="Act_crow"]
 script = ExtResource("3_act")
@@ -22,20 +23,21 @@ mark_tex = ExtResource("8_mark")
 main_size = Vector2(580, 290)
 ink_color = Color(0.06, 0.06, 0.08, 0.97)
 pale_color = Color(1, 0.99, 0.94, 0.88)
-shadow_color = Color(0.02, 0.02, 0.04, 0.45)
+shadow_color = Color(0.01, 0.01, 0.03, 0.66)
 first_u = -1.35
 first_time = 0.75
 after_time = 3.2
 omen_freeze = 1.1
 first_knock = true
 first_push = 170.0
-gust_push = 340.0
+gust_push = 430.0
 gust_reach = 560.0
 gust_time = 0.45
 piece_count = 22
 piece_size = Vector2(84, 58)
 mark_size = Vector2(140, 105)
 mark_color = Color(0.03, 0.03, 0.05, 0.72)
+sweep_tex = ExtResource("10_wind")
 
 [resource]
 script = ExtResource("1_s")

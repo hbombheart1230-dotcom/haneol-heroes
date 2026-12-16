@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## 판이 움직이는 역사 장면 (12-16 "그림 휙 지나가는건 안된다" — 만주 삼족오·신라 고구려 원군, SetPieceActData·SetPieceReact):
 ## 조짐에 적이 멈칫하고, 큰 타 뒤엔 적마다 밀려 있고, 우두머리는 건드리지 않으며, 그림은 끝까지 그리다 쉰다.
+## 열두 장면 모두 (다른 열 장면은 그림은 그대로 + 공통 박자 set_piece_beats.gd).
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const HERO := preload("res://data/heroes/gwanggaeto.tres")
@@ -52,10 +53,30 @@ func test_acts_are_crow_and_host_with_their_art() -> void:
 		assert_float(d.warn_time + d.show.act.after_time).override_failure_message(n).is_between(4.0, 6.0)
 
 
+## 초충도 나비는 사용자 나비 색 고르기 뒤에 박자를 붙인다 (12-16 메인).
+const WAITS := ["chochungdo_butterflies"]
+
+
+func _all() -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in DirAccess.get_files_at("res://data/stages/setpieces"):
+		if f.ends_with(".tres") and not WAITS.has(f.get_basename()):
+			out.append(f.get_basename())
+	return out
+
+
+func test_every_set_piece_moves_the_field() -> void:
+	assert_int(_all().size()).is_equal(12 - WAITS.size())
+	for n: String in _all():
+		var d := load("res://data/stages/setpieces/%s.tres" % n) as BattleEventData
+		assert_object(d.show.act).override_failure_message("%s: 박자 없음 (그림만 지나감)" % n).is_not_null()
+		assert_float(d.enemy_push).override_failure_message("%s: 밀림은 박자가 (한 순간 동시 밀림 없음)" % n).is_equal(0.0)
+
+
 func test_enemies_freeze_then_get_pushed_and_bosses_are_left_alone() -> void:
 	var boss_data := SOLDIER.duplicate() as EnemyData
 	boss_data.is_boss = true
-	for n: String in ACTS:
+	for n: String in _all():
 		var hz := _host()
 		var d := load("res://data/stages/setpieces/%s.tres" % n) as BattleEventData
 		hz.setup([d] as Array[StageHazardData])
