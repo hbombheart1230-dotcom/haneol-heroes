@@ -192,6 +192,7 @@ func test_death_drops_the_lift() -> void:
 
 
 ## 끌려 뜬 적이 기절하면 내려앉는다 (Codex b61bcce3: 기절 중에도 떠 있던 것).
+## 12-16 띄워서 패기: 그 자리에서 뚝(0)이 아니라 그 높이에서 떨어져 곧 땅 (높이가 다시 오르지 않음).
 func test_stun_drops_the_lift() -> void:
 	var s: ThunderTrailSkill = GW.kit.dash.duplicate()
 	var e := _enemy_at(Vector2(150, 200))
@@ -200,6 +201,13 @@ func test_stun_drops_the_lift() -> void:
 	for i in 10:
 		e._physics_process(DT)
 	assert_float(e.launch.lift()).is_greater(0.0)
+	var before := e.launch.lift()
 	e.stun(1.0)
 	EnemySprite.pose(e, 0.0)
+	assert_float(e.launch.lift()).is_less_equal(before + 0.01)
+	var last := e.launch.lift()
+	for i in 21:  # 0.35초 안에 땅
+		e._physics_process(DT)
+		assert_float(e.launch.lift()).is_less_equal(last + 0.01)
+		last = e.launch.lift()
 	assert_float(e.launch.lift()).is_equal(0.0)

@@ -142,7 +142,7 @@ func stun(seconds: float) -> void:
 
 
 func is_stunned() -> bool:
-	return _stun_left > 0.0
+	return _stun_left > 0.0 or AirJuggle.flying(self)  # 띄워진 몸도 묶인 것 (북 일제·돌격·박자가 공중 몸에 예고를 걸지 않게)
 
 
 ## 느리게 (EnemyStatus.slow): factor(0~1)배 속도로 seconds초.
@@ -264,7 +264,7 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()  # 깨진 갑옷이 다시 차는 막대 (그 밖엔 맞을 때만 다시 그린다)
 	if data and data.aura:
 		EnemyAura.tick(self)  # 깃발·북잡이: 둘레 아군 빠르게, 먹물 장판
-	if _stun_left > 0.0 or (reaction and reaction.is_down()):  # 기절·넘어짐 (B8)
+	if AirJuggle.tick(self, delta) or _stun_left > 0.0 or (reaction and reaction.is_down()):  # 띄워진 공중(AirJuggle, 먼저 굴림)·기절·넘어짐 (B8)
 		_stun_left = maxf(_stun_left - delta, 0.0)
 		EnemyHalt.drift(self, delta)
 		_ice_chase = Vector2.ZERO  # 깨어나면 멈춘 데서 (얼음)
@@ -377,7 +377,7 @@ func _on_died(_entity: Node) -> void:
 	remove_from_group(BOSS_GROUP)
 	ReviveSwirl.on_died(self)  # 신라 무당 둘레면 넋 소용돌이
 	AuraTricks.on_owner_died(self)  # 몰이꾼이면 흩어 둔 간격 되돌림
-	launch.drop_lift()  # 끌려 뜬 채 죽으면 내려앉는다 (쓰러지는 몸이 허공에 남지 않게, Codex e4ada372)
+	launch.drop_lift(true); AirJuggle.on_died(self)  # 끌려·띄워져 뜬 채 죽으면 바로 내려앉는다 (죽은 몸은 물리가 멈춰 떨어지지 못함, Codex e4ada372)
 	var posed := EnemyRetreat.begin(self) or EnemyFling.kill(self) or EnemyDeathPose.begin(self)  # 살아남은 장수는 물러나 흩어짐, 죽는 동작이 있으면 쓰러졌다 사라진다
 	Feedback.enemy_died(self, _last_hit_dir, _last_damage, posed)
 	killed.emit(self)

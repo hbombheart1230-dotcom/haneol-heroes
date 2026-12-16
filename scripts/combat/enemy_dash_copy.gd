@@ -52,7 +52,7 @@ func on_hero_dash(dir: Vector2) -> void:
 
 
 func _blocked() -> bool:
-	return enemy.health == null or enemy.health.is_dead() or EnemyLeap.is_hidden(enemy) or enemy._stun_left > 0.0 \
+	return enemy.health == null or enemy.health.is_dead() or EnemyLeap.is_hidden(enemy) or enemy.is_stunned() \
 		or enemy.is_frozen() or (enemy.attack != null and enemy.attack.state == EnemyAttack.State.WINDUP) \
 		or (enemy.launch != null and enemy.launch.lift() > 0.0)
 

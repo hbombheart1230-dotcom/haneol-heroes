@@ -31,6 +31,7 @@ static func strike(a: AutoAttack, from: Vector2, enemy_list: Array) -> void:
 			en.hit_power = HitReaction.Power.LIGHT
 			en.hit_crowd = 1
 			ComboSteps.push(en, from, kb, heavy, d)  # 피격 반응: 툭 밀려남 (타별 배율), 3타 크게 날리기 (있으면)
+			AirJuggle.on_melee(en, d, heavy)  # 띄워서 패기: 2타 다시 띄움·3타 내리꽂기 (평타 데이터에 있을 때만)
 			HitImpact.on_enemy(en, from, a.chain_step, d.swing_color)  # 닿는 자리 섬광·튐 줄기 (한 타 충격)
 			if heavy:
 				HardHit.on_hit(a.player, en, from)  # 단단한 적에 3타: 묵직함 (영웅 데이터, 피해 그대로)

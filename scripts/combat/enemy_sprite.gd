@@ -61,7 +61,8 @@ static func every_step(e: Enemy) -> bool:
 static func lively(e: Enemy) -> bool:
 	if every_step(e):
 		return true
-	if e.flash_left() > 0.0 or (e.launch != null and e.launch.active()) or (e.reaction != null and e.reaction.is_moving()):
+	if e.flash_left() > 0.0 or (e.launch != null and (e.launch.active() or e.launch.lift() > 0.0)) or AirJuggle.height(e) > 0.0 \
+			or (e.reaction != null and e.reaction.is_moving()):  # 뜬 몸(띄우기·살짝 뜸·떨어지는 중)도 매 걸음
 		return true
 	if e.attack != null and e.attack.state == EnemyAttack.State.WINDUP:
 		var tell := TellShowData.get_default().flash_time_for(e.difficulty_level, Enemy.ai_data().strike_flash_time)
@@ -87,7 +88,7 @@ static func update(e: Enemy, busy: bool) -> void:
 		busy = false
 	elif down:  # 넘어짐 (B8): 넘어짐 동작이 있으면 그것, 없으면 맞는 동작 마지막 칸을 눕힌다 (pose)
 		anim = "down" if sheet.has_anim("down") else ("hit" if sheet.has_anim("hit") else "idle")
-	elif e.launch and e.launch.active() and sheet.has_anim("fly"):  # 크게 날아가는 동안 (가벼운 적, HitWeightData)
+	elif ((e.launch and e.launch.active()) or AirJuggle.flying(e)) and sheet.has_anim("fly"):  # 크게 날아가는·띄워진 동안 (가벼운 적, HitWeightData)
 		anim = "fly"
 	elif e.reaction and e.reaction.shows_hit_anim() and sheet.has_anim("hit") 			and not (busy and e.reaction.tier != HitReaction.Tier.TRASH):  # 정예·우두머리는 공격 중이면 공격 자세 (맞음은 번쩍임·흔들림만)
 		anim = "hit"
@@ -131,7 +132,7 @@ static func update(e: Enemy, busy: bool) -> void:
 	if anim == "fly":  # 날아간 만큼 칸을 고른다
 		var nf := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0
-		e.sprite.frame = mini(int(e.launch.progress() * nf), nf - 1)
+		e.sprite.frame = mini(int(_fly_progress(e) * nf), nf - 1)
 	elif down:
 		var n := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0
@@ -214,8 +215,8 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	sq *= (rp[0] as Vector2) * (gt[0] as Vector2)
 	size *= (rp[0] as Vector2) * (gt[0] as Vector2)
 	var turn: float = (r.tilt() if r else 0.0) + float(bm[2]) + gp.y + float(rp[1]) + float(gt[1])
-	if r and e.launch and e.launch.active() and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
-		turn += r.launch_spin(e.launch.progress(), e.launch.dir().x)
+	if r and ((e.launch and e.launch.active()) or AirJuggle.flying(e)) and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
+		turn += r.launch_spin(_fly_progress(e), e.launch.dir().x if e.launch.active() else e.last_hit_dir().x)
 	if r and r.is_down() and not e.data.sprite_sheet.has_anim("down"):
 		turn = r.down_tilt(Feedback.feel_data().impact_data().down_tilt_deg)
 	var roar := FrenzyRoarMotion.offset(e)  # 광폭 포효 몸짓: 젖힘·커짐·떨림 (없으면 [0, 1, 0])
@@ -225,7 +226,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	size *= presence
 	var off := e.data.sprite_offset * look(e) * presence
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
-	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + EnemyLeap.lift(e) - FixedGiant.sink(e) + gp.x
+	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + AirJuggle.height(e) + EnemyLeap.lift(e) - FixedGiant.sink(e) + gp.x
 	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * look(e) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
 	at += off.rotated(float(roar[0])) - off  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)
@@ -273,3 +274,9 @@ static func flash_color(e: Enemy) -> Color:
 	c *= BossCounter.glow(e)  # 카운터 신호 금빛 번쩍 (창 동안)
 	c.a = e.brain.alpha() if e.brain else 1.0
 	return c
+
+
+## 나는 동작 칸·돌기 진행 (0~1): 띄워진 공중이면 그 진행, 아니면 크게 날아간 진행.
+static func _fly_progress(e: Enemy) -> float:
+	var a := AirJuggle.of(e)
+	return a.progress() if a and a.active() and a.disabled else e.launch.progress()

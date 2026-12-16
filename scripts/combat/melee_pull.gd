@@ -38,6 +38,6 @@ static func on_windup(atk: AutoAttack, from: Vector2, dir: Vector2, enemy_list: 
 		var k := (en.data.knockback_scale) * (en.poise.knockback_mult() if en.poise else 1.0)
 		if want * k <= 1.0:
 			continue
-		en.launch.start(off / dist, want * k, 0.0, t, 0.0, p.lift_px * minf(k, 1.0))
+		en.launch.start(off / dist, want * k, 0.0, t, 0.0, p.lift_px * AirJuggle.lift_scale(en))  # 높이는 잡몹만
 		n += 1
 	return n

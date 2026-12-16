@@ -76,4 +76,12 @@ items = Array[Dictionary]([{
 "prop": "on",
 "res": "res://data/vfx/ally/look/summon.tres",
 "values": [false, true]
+}, {
+"default": 0,
+"id": &"air_juggle",
+"label": "띄워서 패기",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/combat/air_juggle.tres",
+"values": [true, false]
 }])
