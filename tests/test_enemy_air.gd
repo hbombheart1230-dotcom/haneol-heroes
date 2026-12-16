@@ -102,6 +102,21 @@ func test_launch_while_airborne_never_lowers() -> void:
 	assert_float(a.vy).is_greater_equal(v)
 
 
+## 띄워진 몸을 또 띄우면 (뇌진격 여진·두 번째 뇌진격) 다시 띄우기 상한을 쓴다 — 상한 없이 계속 뜨지 않게.
+func test_launch_on_airborne_counts_against_cap() -> void:
+	var a := EnemyAir.new()
+	var g := EnemyAir.gravity_for(70.0, 0.6)
+	a.launch(70.0, g, 2, true)
+	assert_bool(a.launch(70.0, g, 2, true)).is_true()
+	assert_bool(a.relift(40.0)).is_true()
+	assert_bool(a.launch(70.0, g, 2, true)).is_false()
+	assert_int(a.lifts).is_equal(2)
+	while a.active():
+		a.tick(DT, 99.0, 1.0)
+	assert_bool(a.launch(70.0, g, 2, true)).is_true()  # 내려앉은 뒤는 처음부터
+	assert_int(a.lifts).is_equal(0)
+
+
 ## 진행은 0에서 1로 늘어난다 (나는 동작 칸).
 func test_progress_rises() -> void:
 	var a := EnemyAir.new()

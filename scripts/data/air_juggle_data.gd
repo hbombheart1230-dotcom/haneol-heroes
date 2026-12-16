@@ -10,12 +10,12 @@ const PATH := "res://data/combat/air_juggle.tres"
 ## 처음 띄우기: 높이 ref_px를 float_time초 동안 뜨게 하는 중력 (더 높이 띄우면 그만큼 오래).
 @export var ref_px: float = 70.0
 @export var float_time: float = 0.6
-## 공중에서 맞으면 이만큼(px) 더 오르게.
-@export var relift_px: float = 40.0
+## 공중에서 맞으면 이만큼(px) 더 오르게. 12-16 실제 장면: 2타→3타가 닿는 사이 0.61초 — 40이면 3타 전에 내려앉아 60.
+@export var relift_px: float = 60.0
 ## 다시 띄우기 상한, 난이도 차례 (보통·어려움·지옥): 어려움부터 잡몹이 공중에서 몸을 튼다 (낙법).
 @export var cap_by_mode: PackedInt32Array = PackedInt32Array([3, 2, 1])
-## 마지막으로 띄운 뒤 이만큼(초) 안 맞으면 중력 drop_mult배로 떨어진다.
-@export var drop_after: float = 0.35
+## 마지막으로 띄운 뒤 이만큼(초) 안 맞으면 중력 drop_mult배로 떨어진다 (2타→3타 0.61초보다 조금 짧게, 0.35면 3타가 못 닿음).
+@export var drop_after: float = 0.55
 @export var drop_mult: float = 3.0
 ## 강타 내리꽂기 속도 (px/s, 아래로).
 @export var slam_speed: float = 900.0
@@ -26,6 +26,18 @@ const PATH := "res://data/combat/air_juggle.tres"
 @export var heavy_below: float = 0.5
 @export var heavy_mult: float = 0.5
 @export var still_k: float = 0.05
+@export_group("내리꽂기 그림 (AirSlamFx)")
+## 3타 내리꽂기: 맞은 높이 → 발 세로 먹 자취, 땅에 닿으면 발밑 먹 먼지 (영웅 날아감과 같은 붓 그림), 흔들림.
+@export var slam_streak_tex: Texture2D
+@export var slam_streak_width: float = 26.0
+@export var slam_dust_tex: Texture2D
+@export var slam_dust_size: float = 90.0
+@export var slam_life: float = 0.35
+@export var slam_ink: Color = Color(0.07, 0.06, 0.06, 0.75)
+@export var slam_shake: float = 0.2
+## 그림 칸 (z): 3타 부채·불꽃 위 — 땅 칸(-1)이면 3타 자기 그림에 묻힌다 (12-16 캡처).
+@export var slam_z: int = 3
+@export_group("")
 
 static var _cached: AirJuggleData
 

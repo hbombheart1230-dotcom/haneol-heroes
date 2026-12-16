@@ -59,7 +59,7 @@ func drop_lift(instant: bool = false) -> void:
 
 ## 지금 떠오른 높이(px): 날아가는 동안 포물선 (가운데서 lift_px)과 떨어지는 남은 높이 중 큰 것.
 func lift() -> float:
-	var fall := maxf(_carry - 0.5 * CARRY_GRAVITY * _carry_t * _carry_t, 0.0) if _carry > 0.0 else 0.0
+	var fall := _fall()
 	if _t < 0.0 or _lift <= 0.0:
 		return fall
 	var k := progress()
@@ -67,10 +67,19 @@ func lift() -> float:
 
 
 ## 지금 높이를 떨어지는 높이로 넘긴다 (새 포물선은 0부터라 그 사이를 이 높이가 메운다).
+## 포물선이 떨어지는 높이보다 높을 때만 — 이미 떨어지는 중이면 그대로 둔다 (기절 동안 그림이 프레임마다 drop_lift를
+## 불러 떨어지는 시계가 늘 0으로 돌아가 공중에 걸려 있던 것, 12-16 lane).
 func _hand_off() -> void:
+	var fall := _fall()
 	var now := lift()
+	if now <= fall + 0.001:
+		return
 	_carry = now
 	_carry_t = 0.0
+
+
+func _fall() -> float:
+	return maxf(_carry - 0.5 * CARRY_GRAVITY * _carry_t * _carry_t, 0.0) if _carry > 0.0 else 0.0
 
 
 ## 이번 프레임 속도 (px/s). 곡선: 남은 거리가 (1-u)^3 로 줄어든다 (처음 빠르고 끝에서 부드럽게 선다).

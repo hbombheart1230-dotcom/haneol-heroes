@@ -51,7 +51,8 @@ static func launch(en: Enemy, px: float) -> bool:
 	var s := lift_scale(en)
 	if s <= 0.0:
 		return false
-	_air_of(en).launch(px * s, d.gravity(), d.cap_for(en.difficulty_mode), true)
+	if not _air_of(en).launch(px * s, d.gravity(), d.cap_for(en.difficulty_mode), true):
+		return false
 	en._stun_left = 0.0  # 공중이 기절을 대신한다 (내려앉으면 착지 묶임)
 	if en.attack:
 		en.attack.cancel()  # 뜬 몸은 치지 못한다: 공격 예고 끊김
@@ -72,7 +73,11 @@ static func slam(en: Enemy) -> bool:
 	var a := of(en)
 	if not data().enabled or a == null or not a.disabled:
 		return false
-	return a.slam(data().slam_speed)
+	var h := a.h
+	if not a.slam(data().slam_speed):
+		return false
+	AirSlamFx.on_slam(en, h)  # 맞은 높이 → 발 세로 먹 자취
+	return true
 
 
 ## 그림만 살짝 뜸 (싸움 그대로). 이미 떠 있으면 그대로.
@@ -96,6 +101,8 @@ static func tick(en: Enemy, delta: float) -> bool:
 	var d := data()
 	if a.tick(delta, d.drop_after, d.drop_mult):
 		var held := a.disabled
+		if a.slammed:
+			AirSlamFx.on_land(en)  # 내리꽂힌 몸이 땅에: 발밑 먹 먼지·흔들림
 		a.clear()
 		if held and en.difficulty_mode < d.tech_mode and d.land_stun > 0.0:
 			en._stun_left = maxf(en._stun_left, d.land_stun)  # 내려앉은 뒤 잠깐 무방비

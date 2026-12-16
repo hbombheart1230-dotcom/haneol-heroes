@@ -192,3 +192,26 @@ func test_death_clears_air() -> void:
 	_step(e, 10)
 	AirJuggle.on_died(e)
 	assert_float(AirJuggle.height(e)).is_equal(0.0)
+
+
+## 내리꽂기 그림 (AirSlamFx): 3타가 칠 때 맞은 높이의 세로 자취, 땅에 닿을 때 발밑 먼지 — 붓 그림, 잠깐 뒤 사라짐.
+func test_slam_streak_then_dust() -> void:
+	var gw := load("res://data/heroes/gwanggaeto.tres") as HeroData
+	var e := _enemy()
+	AirJuggle.launch(e, 70.0)
+	_step(e, 18)
+	var before := get_children().filter(func(n: Node) -> bool: return n is AirSlamFx).size()
+	AirJuggle.on_melee(e, gw.attack, true)
+	var fx := get_children().filter(func(n: Node) -> bool: return n is AirSlamFx)
+	assert_int(fx.size()).is_equal(before + 1)
+	assert_float(float((fx[-1] as AirSlamFx)._marks[0][1])).is_greater(40.0)  # 맞은 높이에서 시작
+	_step(e, 12)
+	fx = get_children().filter(func(n: Node) -> bool: return n is AirSlamFx)
+	assert_int(fx.size()).is_equal(before + 2)  # 땅에 닿음: 먼지
+	assert_float(float((fx[-1] as AirSlamFx)._marks[0][1])).is_equal(0.0)
+	assert_object(AirJuggle.data().slam_streak_tex).is_not_null()
+	assert_object(AirJuggle.data().slam_dust_tex).is_not_null()
+	for n: AirSlamFx in fx:
+		n._process(AirJuggle.data().slam_life + 0.01)
+	await get_tree().process_frame
+	assert_int(get_children().filter(func(n: Node) -> bool: return n is AirSlamFx and not n.is_queued_for_deletion()).size()).is_equal(0)

@@ -24,11 +24,18 @@ static func gravity_for(ref_px: float, float_time: float) -> float:
 	return 8.0 * maxf(ref_px, 1.0) / maxf(float_time * float_time, 0.0001)
 
 
-## 땅에서 (또는 지금 높이에서) px만큼 더 올라가게 띄운다. 공중이면 더 높은 쪽 속도를 쓴다 (낮아지지 않게).
-## 처음 띄우기라 다시 띄운 수는 0으로.
-func launch(px: float, gravity: float, cap_n: int, disable: bool) -> void:
+## 땅에서 px만큼 올라가게 띄운다 (다시 띄운 수 0). 이미 띄워진 몸이면 다시 띄우기 한 번으로 친다 (상한 안에서만).
+## 그림만 뜬 몸(disabled 아님)을 띄우면 처음 띄우기. 띄웠으면 true.
+func launch(px: float, gravity: float, cap_n: int, disable: bool) -> bool:
 	if px <= 0.0:
-		return
+		return false
+	if active() and disabled:  # 이미 띄워진 몸: 다시 띄우기와 같은 상한 (여진·두 번째 뇌진격이 상한 없이 띄우지 않게)
+		if slammed or lifts >= cap:
+			return false
+		vy = maxf(vy, sqrt(2.0 * g * px))
+		lifts += 1
+		_since_hit = 0.0
+		return true
 	g = maxf(gravity, 1.0)
 	vy = maxf(vy if active() else 0.0, sqrt(2.0 * g * px))
 	if not active():
@@ -39,6 +46,7 @@ func launch(px: float, gravity: float, cap_n: int, disable: bool) -> void:
 	disabled = disable or disabled
 	_since_hit = 0.0
 	h = maxf(h, 0.001)
+	return true
 
 
 ## 공중에서 맞음: px만큼 더 오르게 (상한 안에서만). 다시 띄웠으면 true.
