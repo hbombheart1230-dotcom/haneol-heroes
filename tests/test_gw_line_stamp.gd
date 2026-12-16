@@ -46,9 +46,11 @@ func test_crown_ring_has_no_gold() -> void:
 	var r := load(CROWN_RAMP) as VfxRamp
 	var v := (_kit().counter as ConquerorSkill).vfx_impact
 	var cols: Array = Array(r.gradient.colors) + Array(r.deep.colors) + [r.shape_glow_color, v.glow_color, v.color, v.bolt_color]  # 3번 빛·입자·번개도 (검토 12-14)
-	for c: Color in cols:
-		var gold := c.s > 0.25 and c.v > 0.3 and c.h > 35.0 / 360.0 and c.h < 65.0 / 360.0
+	for c: Color in cols:  # 사용자 12-16: 광개토는 번개 노랑(52°~) + 주황, 파랑·보라 없음 — 무력화 금(42° 안팎)만 피한다
+		var gold := c.s > 0.4 and c.v > 0.3 and c.h > 36.0 / 360.0 and c.h < 48.0 / 360.0
 		assert_bool(gold).override_failure_message("%s h=%.0f" % [c, c.h * 360.0]).is_false()
+		var blue := c.s > 0.15 and c.v > 0.12 and c.h > 180.0 / 360.0 and c.h < 300.0 / 360.0
+		assert_bool(blue).override_failure_message("blue %s h=%.0f" % [c, c.h * 360.0]).is_false()
 	assert_float(r.gradient.sample(1.0).v).is_less(0.99)
 	VfxRamp.deep_rows = PackedInt32Array([0, 0, 0, 0])
 	assert_int(VfxRamp.atlas_row(r)).is_equal(10)  # 덧띠 칸 5 (기본 줄)
