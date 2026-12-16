@@ -38,6 +38,11 @@ extends SkillDef
 @export var pillar_vfx: SkillVfxData
 @export var pillar_shake: float = 0.0
 @export var pillar_sfx: StringName = &""
+@export_group("밀려가는 물마루 (연구 12-17 '가')")
+## 있고 crest_time > 0이면 물마루 그림(PadoCrest)이 물길을 따라 crest_time초 동안 밀려간다. 높이 = 띠 폭 × crest_k.
+@export var crest_tex: Texture2D
+@export var crest_time: float = 0.0
+@export var crest_k: float = 1.1
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -49,6 +54,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
 	if ctx.fx and (vfx_impact == null or vfx_impact.strip == null):
 		ctx.fx.add_slash(a, b, width * 0.5, 0.3, fx_color)
+	if crest_tex and crest_time > 0.0:
+		PadoCrest.spawn(ctx, crest_tex, a, b, (width + 2.0 * strip_edge_px) * crest_k * (1.0 + 0.08 * vfx_level), crest_time, 0.14)
 	var run := PadoRun.new(self, ctx, a, b)
 	if fx_beats:  # 짜인 연출: 물길 따라, 띠 위 적은 마지막 타 시각에 몸 위 호
 		play_beats(a, dir, length, func(p: float) -> Vector2: return a.lerp(b, p),
