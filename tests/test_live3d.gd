@@ -117,6 +117,21 @@ func _check_packed(id: StringName) -> void:
 
 
 ## 동작 구간의 정본은 굽기 작업 JSON: 3D 설정이 같은 start·end·loop를 쓴다 (다시 자르면 pack_model --stage=sync).
+## 3D 동작만 일부러 바꾼 키 (구운 시트는 그대로 — 3D를 끈 기기용 예비 그림, 맞닿는 칸·피해 시각은 시트가 정한다).
+## 광개토 12-16 사용자 동작 안 가: 2타 올려베기·3타 내리치기·뇌진격 땅 찍기 = 모용희 동작을 광개토 뼈대로 옮김 (시트 다시 굽기는 따로).
+const LIVE_ONLY := {"gwanggaeto": ["attack2", "attack3", "cast_tap"]}
+
+
+func test_live_only_keys_keep_sheet_timing_frames() -> void:  # 바꾼 3D 동작도 구운 시트 칸 수만큼 칸 시각표 (맞닿는 칸 = 피해 시각)
+	var d: Live3DHeroData = load(View3D.data_path(&"gwanggaeto"))
+	var sheet := (load("res://data/heroes/gwanggaeto.tres") as HeroData).sprite_sheet
+	for k: String in LIVE_ONLY["gwanggaeto"]:
+		var c := d.clip(k)
+		assert_bool(c.is_empty()).is_false()
+		assert_int((c.get("times", []) as Array).size()).override_failure_message(k).is_equal(sheet.frame_count(k))
+		assert_bool(String(c["file"]).begins_with("res://assets/live3d/gwanggaeto/")).is_true()  # 광개토 뼈대로 옮긴 것
+
+
 func test_clip_windows_match_bake_jobs() -> void:
 	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang", "sejong"]:
 		var d: Live3DHeroData = load(View3D.data_path(StringName(id)))
@@ -128,6 +143,8 @@ func test_clip_windows_match_bake_jobs() -> void:
 		for k in extra:
 			assert_bool(d.clip(k).is_empty()).override_failure_message("%s %s missing" % [id, k]).is_false()
 		for c in want.clips:
+			if String(c["key"]) in LIVE_ONLY.get(id, []):
+				continue
 			var got := d.clip(String(c["key"]))
 			assert_bool(got.is_empty()).override_failure_message("%s %s missing" % [id, c["key"]]).is_false()
 			for k in ["start", "end"]:
