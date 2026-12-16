@@ -182,6 +182,19 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 	return n
 
 
+## 벼락 갈래 간판 (벽력돌파 · 벼락 길, ThunderTrailSkill.path_strike): 길 a→b를 n칸으로 나눈 가운데마다 벼락 하나씩 beat초 간격.
+## 낙뢰 피해·번짐·그림 그대로 (큰 벼락·사슬 없음). 반환: 맞을 적 수.
+func bolts_along(ctx: SkillContext, a: Vector2, b: Vector2, n: int, beat: float) -> int:
+	if n <= 0 or ctx == null or ctx.player == null:
+		return 0
+	var rake := WaveRake.standalone(ctx, a.lerp(b, 0.5), crackle_interval)
+	rake.sfx = &"mat_lightning"
+	var hits := 0
+	for i in n:
+		hits += _bolt(ctx, rake, a.lerp(b, (i + 0.5) / n), damage, beat * i)
+	return hits
+
+
 ## 끝 큰 벼락의 무게: 멈칫 + 땅울림 그림·소리 (데이터가 비면 없음).
 func _weight(ctx: SkillContext, at: Vector2, sr: float) -> void:
 	if last_stop > 0.0 and ctx.hit_stop_enabled and is_instance_valid(ctx.player) and ctx.player.is_inside_tree():

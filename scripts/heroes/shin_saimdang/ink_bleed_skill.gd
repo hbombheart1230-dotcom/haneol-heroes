@@ -32,6 +32,13 @@ extends SkillDef
 @export var end_bloom_vfx: SkillVfxData
 @export var end_bloom_shake: float = 0.0
 @export var end_bloom_sfx: StringName = &""
+@export_group("갈래 간판 · 먹 튀김 (먹 갈래 6장, 메인 12-16)")
+## 0보다 크면 길 끝에서 먹 방울 이 수만큼이 사방 splash_px 거리로 튀어, 떨어진 자리마다 작은 번짐 (웅덩이 반경 × splash_scale,
+## 피해·느려짐·시간은 발묵 그대로). 방울 그림은 bloom_vfx (없으면 웅덩이만).
+@export var splash_drops: int = 0
+@export var splash_px: float = 200.0
+@export var splash_scale: float = 0.7
+@export var splash_delay: float = 0.15
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -63,6 +70,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			z.on_end = _finale.bind(ctx, fin)
 		ctx.add_to_world(z, a.lerp(b, float(i) / steps))
 	blooms(ctx, a, b)
+	splash(ctx, a, b)
 	if burst_damage > 0:
 		return BurstRun.new(self, ctx, a, b)
 	return SkillRun.instant(0)
@@ -95,6 +103,34 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 		if finale_sfx != &"" and Feedback.instance:
 			Feedback.instance.play(finale_sfx, 0.0)
 	return n
+
+
+## 먹 갈래 간판: 길 끝 b에서 방울 splash_drops개가 사방으로 튀어 splash_delay초 뒤 작은 번짐 (길 방향부터 고르게). 반환: 예약한 수 (시험).
+func splash(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
+	if splash_drops <= 0 or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return 0
+	var host: Node = ctx.player.get_parent()
+	var face := (b - a).normalized() if a.distance_squared_to(b) > 1.0 else Vector2.RIGHT
+	var lv := vfx_level
+	for i in splash_drops:
+		var at := b + face.rotated(TAU * i / float(splash_drops)) * splash_px
+		if ctx.fx:
+			ctx.fx.add_slash(b, at, 10.0, splash_delay, Color(fx_color, 0.6))  # 튀어 나가는 먹 줄기
+		TickDelay.after(host, splash_delay, func() -> void:
+			if not is_instance_valid(ctx.player):
+				return
+			var z := DamageZone.new()
+			z.ctx = ctx
+			z.radius = width * grow_from * splash_scale
+			z.duration = duration
+			z.interval = interval
+			z.damage = damage
+			z.slow_factor = slow_factor
+			z.color = fx_color
+			ctx.add_to_world(z, at)
+			if bloom_vfx:
+				Feedback.vfx_burst(bloom_vfx, at, at - b, lv))
+	return splash_drops
 
 
 ## 길 a→b를 따라 먹 꽃이 차례로 번진다 (꼬리에서 머리로), 끝에서 크게. 반환: 예약한 그림 수 (시험).

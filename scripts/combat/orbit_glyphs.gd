@@ -48,6 +48,8 @@ var _written: int = 0
 var hit_core: bool = true
 
 var hits: int = 0
+## 고리가 끝나는 순간 한 번 부른다 (끝난 자리, Vector2) — 세종 글자 갈래 간판 '스물여덟 자'. 비면 없음.
+var finale: Callable = Callable()
 var _age: float = 0.0
 var _last_hit: Dictionary = {}
 
@@ -113,6 +115,9 @@ func _physics_process(delta: float) -> void:
 				if _hit(core, now):  # 글자와 같은 연속 타격감 (마지막은 크게)
 					hits += 1
 	if _age >= duration:
+		if finale.is_valid():
+			finale.call(global_position)
+			finale = Callable()
 		queue_free()
 	queue_redraw()
 

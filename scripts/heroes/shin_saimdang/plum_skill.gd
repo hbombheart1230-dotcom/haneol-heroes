@@ -55,6 +55,13 @@ func _may_heal(p: Player) -> bool:
 			return false
 	return true
 
+@export_group("갈래 간판 · 꽃벌 (벌레 갈래 6장, 메인 12-16)")
+## 0보다 크면 매화가 필 때마다 벌 이 수만큼이 꽃에서 날아올라 가까운 적을 문다 (풀벌레 기술 CritterSkill의 물기·피해 그대로,
+## 그림 bee_art, 수명 bee_life초, 물기 bee_bites번). 풀벌레 무리 수에는 넣지 않는다 (풀벌레를 밀어내지 않게).
+@export var flower_bees: int = 0
+@export var bee_bites: int = 3
+@export var bee_life: float = 4.0
+@export var bee_art: Texture2D
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
@@ -84,6 +91,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		z.color = fx_color
 		ctx.add_to_world(z, center)
 	_field(ctx, center)
+	bees(ctx, center)
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
@@ -109,3 +117,16 @@ func _field(ctx: SkillContext, center: Vector2) -> DamageZone:
 	z.art = field_art
 	ctx.add_to_world(z, center)
 	return z
+
+
+## 벌레 갈래 간판: 꽃 둘레에서 벌 flower_bees마리 (풀벌레가 다른 기술이면 없음). 반환: 날린 수 (시험).
+func bees(ctx: SkillContext, center: Vector2) -> int:
+	if flower_bees <= 0 or ctx == null or ctx.player == null or ctx.player.hero == null or ctx.player.hero.kit == null:
+		return 0
+	var c := ctx.player.hero.kit.tap as CritterSkill
+	if c == null:
+		return 0
+	for i in flower_bees:
+		var b := c.make_critter(ctx, SummonCritter.Kind.BUTTERFLY, bee_art if bee_art else c.butterfly_art, bee_life, bee_bites)
+		ctx.add_to_world(b, center + Vector2.from_angle(TAU * i / float(flower_bees)) * 50.0)
+	return flower_bees
