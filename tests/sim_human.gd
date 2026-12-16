@@ -55,6 +55,7 @@ static func reset() -> void:
 	_judge.clear()
 	_seen_dir.clear()
 	_turn.clear()
+	SimHabits.reset()
 
 
 static func forget(a: EnemyAttack) -> void:
@@ -160,6 +161,8 @@ static func edge(a: EnemyAttack, c: Vector2, u: Vector2) -> float:
 
 ## 7번: 지금 쳐도 되나 (손 탭·모으기). 읽기 모드에서 틀 우두머리 셈 동안엔 잠기지 않은 창이 열리고 반응 지연이 지난 뒤만.
 static func may_hit(boss: Enemy, now: float) -> bool:
+	if SimHabits.backing(now):  # 버릇 1: 물러서는 동안 안 침
+		return false
 	if not reading(boss):
 		return true
 	if not BossCheckWindows.live(boss):

@@ -6,6 +6,8 @@ extends RefCounted
 static func dodge(sim: BossSim, list: Array) -> bool:
 	if sim.player.is_dashing():
 		return false
+	if SimHabits.walking(sim):  # 사람 봇 버릇 2: 걸어서 피하는 중
+		return true
 	if SimDeflect.tick(sim):  # 가끔 화살 쪽으로 내닫아 튕김 (HH_BOT_DEFLECT, 기본 꺼짐)
 		return true
 	var p := sim.player.global_position
@@ -33,9 +35,10 @@ static func dodge(sim: BossSim, list: Array) -> bool:
 			dir = SimHuman.aim(dir)  # 한 방향 + 오차 (24방향 훑기 없음)
 		elif LEARNED and not a.is_shoot():
 			dir = clear_dir(a, marks, p, dir, sim.player.dash_distance)
-		sim.player.request_dash(dir)
+		if not SimHabits.walk_out(sim, a, p, dir):  # 버릇 2: 걸어서 나갈 수 있으면 안 내닫음
+			sim.player.request_dash(dir)
 		return true
-	return false
+	return SimHabits.back_off(sim)  # 버릇 1: 긴 연타 뒤 물러서기 (피할 것 없을 때만)
 
 
 ## 배운 봇 (기본, 메인 결정 2026-12-02 — HH_LEARNED=0이면 예전 봇): 함께 깔린 표시(BossMark)도 보고, 내닫기 끝이 예고·표시 모두 밖인 방향을 고른다
