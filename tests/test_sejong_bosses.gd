@@ -84,10 +84,12 @@ func test_pirate_powder_jar_only_far_then_melee() -> void:
 
 
 ## 1419년: 조총(소리 e_gun)도 장판도 없다 (나뭇잎 그림자 가독성).
+## 예외 하나: 12-16 사용자 '초대형은 적용시켜' 소다 불타는 배 거인의 불 갑판(soda_burning_deck)만 (giants f6d78614, 20.10 전체 시험에서 맞춤).
 func test_pirate_has_no_guns_and_no_ground_patches() -> void:
 	for a in BossRuleCheck.all_attacks(load(TSUSHIMA) as EnemyData):
 		assert_str(String(a.strike_sfx)).is_not_equal("e_gun")
-		assert_object(a.patch).is_null()
+		if a.patch:
+			assert_str(a.patch.resource_path).is_equal("res://data/enemies/patch/soda_burning_deck.tres")
 
 
 func test_pirate_hell_is_the_storm() -> void:
