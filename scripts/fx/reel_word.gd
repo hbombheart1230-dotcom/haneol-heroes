@@ -49,7 +49,17 @@ func _process(delta: float) -> void:
 
 func _place() -> void:
 	var r := boss.body_radius * EnemySprite.look(boss)
-	global_position = boss.global_position + Vector2(r * d.word_offset.x, r * d.word_offset.y)
+	var want := boss.global_position + Vector2(r * d.word_offset.x, r * d.word_offset.y)
+	var xf := get_viewport().get_canvas_transform() if get_viewport() else Transform2D.IDENTITY
+	var vp := get_viewport_rect().size if get_viewport() else Vector2.ZERO
+	if vp == Vector2.ZERO:
+		global_position = want
+		return
+	var s := xf * want  # 화면 안·위 HUD 띠 아래로 (대장이 화면 위에 있으면 글이 체력 막대를 덮지 않게)
+	var half := Vector2(d.word_height * 0.9, d.word_height * 0.5) * xf.get_scale()
+	s.x = clampf(s.x, half.x + 8.0, vp.x - half.x - 8.0)
+	s.y = maxf(s.y, vp.y * d.word_top + half.y)
+	global_position = xf.affine_inverse() * s
 
 
 func _draw() -> void:

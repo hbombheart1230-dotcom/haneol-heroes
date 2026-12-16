@@ -19,8 +19,10 @@ extends Resource
 ## 글 높이 (화면 px, 대장 크기와 상관없이 읽히게).
 @export var word_height: float = 120.0
 ## 대장 머리 기준 자리 (몸 반지름 배수): 오른쪽 위.
-@export var word_offset: Vector2 = Vector2(0.9, -3.5)
+@export var word_offset: Vector2 = Vector2(1.25, -3.9)
 ## 그어지는 초 · 마르며 사라지는 초 (휘청 끝에 맞춤).
+## 글이 내려가지 않는 화면 위 띠 (화면 높이 비율, 대장 체력 막대·기세 칸 아래).
+@export var word_top: float = 0.14
 @export var write_time: float = 0.35
 @export var dry_time: float = 0.45
 ## 글 색 (한지빛, 금·빨강 아님) · 먹 그림자 색 · 그림자 어긋남 (px).
@@ -33,6 +35,9 @@ extends Resource
 ## 고리 크기 (몸 반지름 × 그림 크기 배수) · 붓 굵기.
 @export var ring_scale: float = 1.9
 @export var ring_width: float = 9.0
+## 고리 밑 빈 길 (먹, 다 줄어든 자리) · 줄어드는 끝 금빛 방울 크기 (붓 굵기 배수).
+@export var track_color: Color = Color(0.03, 0.03, 0.05, 0.55)
+@export var head_scale: float = 1.8
 ## 깨진 순간 고리 밑 먹 번짐 (짙기, 처음 이 초 동안 옅어짐).
 @export var ring_wash_alpha: float = 0.45
 @export var ring_wash_time: float = 0.5

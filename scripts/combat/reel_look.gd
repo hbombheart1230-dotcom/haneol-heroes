@@ -71,5 +71,8 @@ static func draw_ring(e: Enemy) -> bool:
 		e.draw_set_transform(foot, 0.0, Vector2(1.0, 0.6))
 		InkPaint.wash(e, Vector2.ZERO, r * (1.1 + 0.3 * age / d.ring_wash_time), Color(0.02, 0.02, 0.04, d.ring_wash_alpha * (1.0 - age / d.ring_wash_time)))
 		e.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	EnemyStatusArt._floor_arc(e, foot, r, 1.0, Color(d.track_color, d.track_color.a), d.ring_width * 0.8)  # 빈 길 (먹): 남은 시간 칸으로 읽히게 (Codex 12-16 FIX)
 	EnemyStatusArt._floor_arc(e, foot, r, k, d.ring_color, d.ring_width)
+	var a := -PI * 0.5 + TAU * k  # 줄어드는 끝: 금빛 붓 방울 (어디로 줄어드는지)
+	InkPaint.wash(e, foot + Vector2(cos(a) * r, sin(a) * r * 0.6), d.ring_width * d.head_scale, d.ring_color)
 	return true
