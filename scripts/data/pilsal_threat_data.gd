@@ -42,6 +42,11 @@ const PATH := "res://data/feel/pilsal_threat.tres"
 ## 정적 직전에 그림이 가장 짙은 몫 (0~1 시간 대비 곡선 지수).
 @export var build_pow: float = 1.6
 
+@export_group("반드시 맞는 칼")
+## 답 못 한 마지막 칼: 바닥 영역 예고를 감춘다 (피할 모양이 거짓말하지 않게) · 하늘을 이만큼까지 더 어둡게.
+@export var must_hide_tell: bool = true
+@export var must_sky_max: float = 0.85
+
 @export_group("답만 밝게")
 ## 답 물체(그룹 pilsal_answer, 없으면 영웅) 둘레 붓 테두리: 색(밝은 한지, 금·빨강 아님) · 알파 · 반지름(px) · 굵기 · 숨 빠르기(Hz). 알파 0이면 끔.
 @export var answer_color: Color = Color(1.0, 0.97, 0.9, 1.0)
