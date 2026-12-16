@@ -18,10 +18,11 @@ DARK = 0.15
 ON_PCT = 0.5
 ON_SHARE = 0.2
 AFTER = 10
+EDGE_WARN = 30.0
 FONT = "C:/Windows/Fonts/malgun.ttf"
 SLOT_NAME = {"tap": "1번", "dash": "2번", "counter": "3번", "charge": "4번"}
 HERO_NAME = {"yi_sun_sin": "순신", "gwanggaeto": "광개토", "sejong": "세종", "shin_saimdang": "사임당"}
-COLS = ["cell", "kind", "who", "slot", "skill", "stage", "cover_pct", "contrast", "dark_pct", "duration_ms",
+COLS = ["cell", "kind", "who", "slot", "skill", "stage", "cover_pct", "edge_pct", "contrast", "dark_pct", "duration_ms",
         "draws_plus", "particles", "start_i", "peak_i", "after_i", "frames"]
 
 
@@ -42,13 +43,16 @@ def measure(cell_dir: Path):
     brows, bfiles = load_pass(cell_dir / "base")
     crows, cfiles = load_pass(cell_dir / "cast_m")
     n = min(len(bfiles), len(cfiles))
-    covs, contr, dark = [], [], []
+    covs, contr, dark, edge = [], [], [], []
     for i in range(n):
         b = np.asarray(Image.open(bfiles[i]).convert("RGB"), dtype=np.int16)
         c = np.asarray(Image.open(cfiles[i]).convert("RGB"), dtype=np.int16)
         m = np.abs(c - b).max(axis=2) > DIFF_T
         k = int(m.sum())
         covs.append(100.0 * k / m.size)
+        bw = max(2, int(0.06 * min(m.shape)))  # 화면 가장자리 띠 (6%): 테두리·화면 물듦이면 여기도 켜진다
+        band = np.concatenate([m[:bw].ravel(), m[-bw:].ravel(), m[:, :bw].ravel(), m[:, -bw:].ravel()])
+        edge.append(100.0 * float(band.mean()))
         if k:
             lc, lb = lum(c)[m], lum(b)[m]
             contr.append(100.0 * float(np.abs(lc - lb).mean()))
@@ -67,7 +71,7 @@ def measure(cell_dir: Path):
     base_draw = stats.median([int(r[1]) for r in brows[:n]]) if brows else 0
     draws = max(int(r[1]) for r in crows[:n]) - base_draw if crows else 0
     parts = max(int(r[2]) for r in crows[:n]) if crows else 0
-    return {"cover_pct": round(covs[peak], 2) if covs else 0, "contrast": round(contr[peak], 1) if contr else 0,
+    return {"cover_pct": round(covs[peak], 2) if covs else 0, "edge_pct": round(edge[peak], 1) if edge else 0, "contrast": round(contr[peak], 1) if contr else 0,
             "dark_pct": round(dark[peak], 1) if dark else 0, "duration_ms": dur, "draws_plus": int(draws),
             "particles": parts, "start_i": start, "peak_i": peak, "after_i": after, "frames": n}
 
@@ -94,7 +98,9 @@ def hero_board(out: Path, hero: str, rows: list, tag: str, dest: Path):
         y = 50 + si * (th + cap + 6)
         name = next((r["skill"] for r in rows if r["slot"] == s), s)
         d.text((6, y + th // 2 - 20), SLOT_NAME[s], font=font(20), fill="white")
-        d.text((6, y + th // 2 + 6), name[:4], font=font(14), fill=(220, 220, 220))
+        flat = name.replace(" ", "")
+        for k, part in enumerate([flat[i:i + 3] for i in range(0, len(flat), 3)][:4]):  # 이름 전부, 세 글자씩 줄바꿈
+            d.text((6, y + th // 2 + 6 + k * 18), part, font=font(14), fill=(220, 220, 220))
         for st in range(1, 5):
             r = by.get((s, str(st)))
             x = 70 + (st - 1) * (tw + 6)
@@ -162,6 +168,9 @@ def summary(rows, hero_med, tag) -> str:
                     L.append(f"- {HERO_NAME.get(h, h)} {SLOT_NAME[s]} {b['skill']}: {a['stage']}→{b['stage']}단계 덮음 {a['cover_pct']:.1f}→{b['cover_pct']:.1f}%, 대비 {a['contrast']:.0f}→{b['contrast']:.0f}")
     if not found:
         L.append("- 없음")
+    L += ["", f"## 덮음 수치 주의 (정점에 화면 가장자리 띠가 {EDGE_WARN:.0f}% 넘게 켜짐 — 화면 테두리·물듦을 효과로 셈, 덮음이 실제보다 큼)"]
+    warn = [r for r in rows if r["edge_pct"] > EDGE_WARN]
+    L += [f"- {HERO_NAME.get(r['who'], r['who'])} {r['stage']}{'단계' if r['kind'] == 'hero' else '등급'} {r['skill']}: 덮음 {r['cover_pct']:.1f}%, 가장자리 {r['edge_pct']:.0f}%" for r in warn] or ["- 없음"]
     L += ["", "## 다른 영웅보다 크게 위·아래 (같은 단계 네 기술 덮음 가운데 값이 네 영웅 가운데 값의 1.5배 초과 또는 0.67배 미만)"]
     found = False
     for st in "1234":

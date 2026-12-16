@@ -104,9 +104,17 @@ func _boss(out: String, boss_path: String, mode: int) -> void:
 	sp.boss_data = d
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	sp.active = true
+	print("FXBAL boss pre once=%s scene=%s target=%s" % [sp.boss_spawned_once, sp.enemy_scene != null, sp.target])
+	sp.boss_spawned_once = false  # 판이 제 대장을 이미 냈어도 재는 대장을 낸다
 	var e := sp.spawn_boss()
+	print("FXBAL boss spawned %s" % e)
+	if e == null:  # 못 내면 곧장 끝낸다 (기다리다 시간 끝에 잘리지 않게)
+		push_error("FXBAL boss spawn failed: %s" % boss_path)
+		get_tree().quit(3)
+		return
 	e.attack.hold(99999.0)
 	await rig.wait_frames(150)
+	print("FXBAL boss settled")
 	sp.active = false
 	for c in sp.get_children():
 		if c is Enemy and c != e:
