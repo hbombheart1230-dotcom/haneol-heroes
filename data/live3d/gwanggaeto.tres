@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1_cld5m")
+; 12-16 사용자 동작 안 가 (춤 → 땅에 붙은 왕의 칼질): 2타 올려베기·3타 머리 위 내리치기·뇌진격 땅 찍기 = 모용희 동작을 광개토 뼈대로 옮김 (tools/live3d/retarget_res.gd).
+; times: 구운 칸마다 원본 시각, 맞닿는 칸 3 = 칼이 닿는 순간 (2타 0.6 올려 벰, 3타 1.5 내리침, 뇌진격 1.78 땅). 2타 끝 0.72 → 3타 처음 0.65 = 이음새 가장 작은 자리.
 model_path = "res://assets/live3d/gwanggaeto/model.scn"
 clips = Array[Dictionary]([{
 "file": "res://assets/live3d/gwanggaeto/anims/idle.res",
@@ -32,17 +34,19 @@ clips = Array[Dictionary]([{
 "key": "death",
 "loop": false
 }, {
-"end": 1.55,
-"file": "res://assets/live3d/gwanggaeto/anims/doublebladespin.res",
+"end": 0.72,
+"file": "res://assets/live3d/gwanggaeto/anims/chargedupwardslash.res",
 "key": "attack2",
 "loop": false,
-"start": 0.75
+"start": 0.25,
+"times": [0.25, 0.38, 0.5, 0.6, 0.67, 0.72]
 }, {
-"end": 4.9,
-"file": "res://assets/live3d/gwanggaeto/anims/doublebladespin.res",
+"end": 1.8,
+"file": "res://assets/live3d/gwanggaeto/anims/heavyhammerswing.res",
 "key": "attack3",
 "loop": false,
-"start": 3.85
+"start": 0.65,
+"times": [0.65, 0.95, 1.2, 1.5, 1.65, 1.8]
 }, {
 "end": 3.8,
 "file": "res://assets/live3d/gwanggaeto/anims/overshoulderthrow.res",
@@ -50,11 +54,12 @@ clips = Array[Dictionary]([{
 "loop": false,
 "start": 2.6
 }, {
-"end": 2.4,
-"file": "res://assets/live3d/gwanggaeto/anims/thrustslash.res",
+"end": 2.8,
+"file": "res://assets/live3d/gwanggaeto/anims/chargedgroundslam.res",
 "key": "cast_tap",
 "loop": false,
-"start": 1.5
+"start": 1.3,
+"times": [1.3, 1.5, 1.65, 1.78, 2.1, 2.5, 2.8]
 }, {
 "end": 1.65,
 "file": "res://assets/live3d/gwanggaeto/anims/thrustslash.res",
