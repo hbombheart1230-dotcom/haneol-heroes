@@ -34,7 +34,7 @@ extends SkillDef
 @export var end_bloom_sfx: StringName = &""
 @export_group("갈래 간판 · 먹 튀김 (먹 갈래 6장, 메인 12-16)")
 ## 0보다 크면 길 끝에서 먹 방울 이 수만큼이 사방 splash_px 거리로 튀어, 떨어진 자리마다 작은 번짐 (웅덩이 반경 × splash_scale,
-## 피해·느려짐·시간은 발묵 그대로). 방울 그림은 bloom_vfx (없으면 웅덩이만).
+## 피해·느려짐(오름 포함)·시간은 발묵 그대로, 넓어지기는 없음). 방울 그림은 bloom_vfx (없으면 웅덩이만).
 @export var splash_drops: int = 0
 @export var splash_px: float = 200.0
 @export var splash_scale: float = 0.7
@@ -125,7 +125,9 @@ func splash(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 			z.duration = duration
 			z.interval = interval
 			z.damage = damage
-			z.slow_factor = slow_factor
+			z.slow_factor = slow_start if slow_start >= 0.0 else slow_factor  # 큰 웅덩이와 같은 느려짐 오름 (독립 검토 12-16)
+			if slow_start >= 0.0:
+				z.slow_end = slow_factor
 			z.color = fx_color
 			ctx.add_to_world(z, at)
 			if bloom_vfx:

@@ -128,5 +128,7 @@ func bees(ctx: SkillContext, center: Vector2) -> int:
 		return 0
 	for i in flower_bees:
 		var b := c.make_critter(ctx, SummonCritter.Kind.BUTTERFLY, bee_art if bee_art else c.butterfly_art, bee_life, bee_bites)
+		b.trail_points = 0  # 먹 꼬리·물 때 먹 꽃 없음: 벌 넷이 그리기 호출을 덜 쓰게 (그림이 달라 묶이지 않는다, 12-16 잼)
+		b.bite_vfx = null
 		ctx.add_to_world(b, center + Vector2.from_angle(TAU * i / float(flower_bees)) * 50.0)
 	return flower_bees

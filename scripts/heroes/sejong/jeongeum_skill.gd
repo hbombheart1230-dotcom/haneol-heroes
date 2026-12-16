@@ -136,4 +136,4 @@ func _trim(ctx: SkillContext, keep: int) -> void:
 			mine.append(o)
 	mine.sort_custom(func(x: OrbitGlyphs, y: OrbitGlyphs) -> bool: return x.age() > y.age())
 	for i in maxi(mine.size() - maxi(keep, 0), 0):
-		mine[i].queue_free()
+		mine[i].end_now()  # 끝마무리(스물여덟 자)는 지워질 때도 (독립 검토 12-16: 잇단 정음진이 고리를 늘 지워 안 나왔다)

@@ -85,11 +85,12 @@ func test_reward_comes_at_six_branch_cards() -> void:
 func test_path_bolts_strike_along_the_dash_path() -> void:
 	var c := _ctx(GW)
 	var trail: ThunderTrailSkill = player.hero.kit.dash
-	var e := _enemy_at(Vector2(300, 0))
+	_enemy_at(Vector2(60, 0))
+	_enemy_at(Vector2(140, 0))  # 둘 다 줄기 네댓 개의 번짐 안
 	assert_int(trail.path_strike(c, Vector2.ZERO, Vector2(600, 0))).is_equal(0)
 	trail.path_bolts = 5
-	assert_int(trail.path_strike(c, Vector2.ZERO, Vector2(600, 0))).is_greater(0)  # 길 가운데 적은 벼락 번짐 안
-	assert_bool(e != null).is_true()
+	# 줄기 번짐이 겹쳐도 한 적은 한 줄기만 (독립 검토 12-16: 가운데 적이 4~5번 맞았다)
+	assert_int(trail.path_strike(c, Vector2.ZERO, Vector2(200, 0))).is_equal(2)
 
 
 func test_earth_split_hits_enemies_on_the_cracks_outside_the_ring() -> void:
@@ -154,3 +155,16 @@ func test_flower_bees_fly_from_the_plum() -> void:
 	assert_int(bees.size()).is_equal(4)
 	for b: SummonCritter in bees:
 		assert_bool(b.is_in_group(CritterSkill.GROUP)).is_false()  # 풀벌레 무리 수에 안 넣음
+
+
+## 겹침 상한으로 고리가 일찍 지워져도 스물여덟 자는 나간다 (독립 검토 12-16: 잇단 정음진이 고리를 늘 지워 안 나왔다).
+func test_glyph_burst_fires_when_ring_is_trimmed() -> void:
+	var c := _ctx(SJ)
+	var j: JeongeumSkill = player.hero.kit.tap
+	j.burst_glyphs = 28
+	j.max_rings = 1
+	j.outer_radius = 0.0
+	j.cast(c, 0.0)
+	assert_int(get_children().filter(func(n: Node) -> bool: return n is Projectile).size()).is_equal(0)
+	j.cast(c, 0.0)  # 앞 고리를 지운다 → 그 자리에서 글자가 나간다
+	assert_int(get_children().filter(func(n: Node) -> bool: return n is Projectile).size()).is_equal(28)

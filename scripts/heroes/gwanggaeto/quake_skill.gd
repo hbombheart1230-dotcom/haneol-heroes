@@ -103,7 +103,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	_gather(ctx, center, targets)
-	split(ctx, center, targets)
+	split(ctx, center, targets, dir, float(dmg) / maxf(damage, 1.0))  # 여진이면 여진 배율·처음 방향 그대로 (독립 검토 12-16)
 	if fan:
 		FanWaveFx.spawn(ctx, fan, center, dir, reach() + ring_edge_px, vfx_level)
 		ctx.impact(center + dir * reach() * 0.5, dir, reach() * 0.75, reach() * 0.5)  # 쿵 소리·떨림은 부채 가운데, 무대 장치는 부채 귀퉁이까지 (0.74×)
@@ -116,15 +116,17 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 
 
 ## 땅 갈래 간판: 갈라진 줄 split_lines개 (바라보는 쪽 기준 고르게), 줄 위 적(이미 맞은 적 빼고)을 한 번씩. 반환: 맞힌 수 (시험).
-func split(ctx: SkillContext, center: Vector2, hit: Array[Enemy]) -> int:
+func split(ctx: SkillContext, center: Vector2, hit: Array[Enemy], dir: Vector2 = Vector2.ZERO, scale: float = 1.0) -> int:
 	if split_lines <= 0 or ctx == null or ctx.player == null:
 		return 0
-	var face := ctx.player.facing if ctx.player.facing.length_squared() > 0.0001 else Vector2.RIGHT
+	var face := dir.normalized() if dir.length_squared() > 0.0001 else ctx.player.facing
+	if face.length_squared() < 0.0001:
+		face = Vector2.RIGHT
 	var done := {}
 	for en in hit:
 		done[en.get_instance_id()] = true
 	var n := 0
-	var dmg := maxi(roundi(damage * split_ratio), 1)
+	var dmg := maxi(roundi(damage * split_ratio * scale), 1)
 	for i in split_lines:
 		var d := face.rotated(lerpf(-PI, PI, (i + 0.5) / split_lines))  # FanWaveFx.crack_layout (deg 360, 흔들기 없음)과 같은 각
 		for en in ctx.enemies_near_segment(center, center + d * split_len, split_width * 0.5):
