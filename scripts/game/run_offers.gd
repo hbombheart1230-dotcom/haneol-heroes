@@ -161,11 +161,12 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 	else:
 		var gain := pick_gain(m, false)
+		var top := BranchLock.top(build.hero.upgrade_pool, u, progress.stacks)  # 고르기 전 값 (이 고르기로 잠겨도 패 글이 말한 단계까지만, 독립 검토)
 		if m.levels.gains.is_empty():
 			progress.record_choice(u)  # 옛 방식 (레벨 규칙 없음): 레벨업 대기 하나를 쓴다
 		else:
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1  # 카드는 숨 고르기 계획 때 이미 썼다
-		for i in mini(gain, BranchLock.top(build.hero.upgrade_pool, u, progress.stacks) - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계
+		for i in mini(gain, top - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계
 			if build.card_capped(u, 1):  # 합친 고르기도 난이도 맨 위 단계 문턱 앞에서 멈춘다 (보통 3단계까지)
 				break
 			build.apply(u)

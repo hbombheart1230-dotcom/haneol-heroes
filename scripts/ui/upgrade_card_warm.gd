@@ -30,7 +30,7 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 		for u in pool.upgrades:
 			held[u.id] = maxi(u.max_stacks - 1, 0)
 		for u in pool.upgrades:
-			for have in maxi(u.max_stacks, 1):  # 단계 글·미리 보기는 가진 단계 수마다 다르다
+			for have in maxi(_top(u, major), 1):  # 단계 글·미리 보기는 가진 단계 수마다 다르다
 				_card(c, u, major, {u.id: have} if have > 0 else {}, sets)
 			_card(c, u, major, held, sets)
 			_name_bands(c, u, sets)
@@ -82,8 +82,8 @@ static func _card(c: UpgradeCards, u: UpgradeDef, major: bool, stacks: Dictionar
 ## 띠 폭에 맞춘 크기도 달라진다 — 글만 만들어 크기를 잰다 (배치 없이).
 static func _name_bands(c: UpgradeCards, u: UpgradeDef, sets: Dictionary) -> void:
 	var w := c.card_rect(0).size.x
-	var top := maxi(u.max_stacks, 2)
-	for have in maxi(u.max_stacks, 1):
+	var top := maxi(_top(u, false), 2)
+	for have in maxi(_top(u, false), 1):
 		c.stacks = {u.id: have} if have > 0 else {}
 		for gain in range(1, top + 1):
 			c.gain = gain
@@ -92,6 +92,13 @@ static func _name_bands(c: UpgradeCards, u: UpgradeDef, sets: Dictionary) -> voi
 				var nb := CardTier.name_band_text(w, t, lv)
 				_add(sets, UiStyle.BODY_FONT, nb[0], nb[1], 0)
 	c.gain = 1
+	if _top(u, false) > u.max_stacks:  # 잠긴 갈래의 덧 단계 글 (level_text는 잠긴 판에서만 그 단계까지 센다 — 같은 꼴로 만든다)
+		for have in _top(u, false):
+			for to in range(have + 1, _top(u, false) + 1):
+				var lv := Loc.t("%d단계 → %d단계") % [have, to] if have > 0 else (Loc.t("새 강화") if to <= 1 else Loc.t("새 강화 → %d단계") % to)
+				for t in CardTier.Tier.values():
+					var nb := CardTier.name_band_text(w, t, lv)
+					_add(sets, UiStyle.BODY_FONT, nb[0], nb[1], 0)
 
 
 static func _add(sets: Dictionary, font: Font, text: String, px: int, outline: int) -> void:
@@ -100,3 +107,10 @@ static func _add(sets: Dictionary, font: Font, text: String, px: int, outline: i
 	for ch in Loc.t(text):
 		if ch != " " and ch != "\n":
 			chars[ch] = true
+
+
+## 잠긴 갈래면 한 단계 더 (BranchLock.top, lock_extra_stacks) — 그 단계 글도 미리 만든다.
+static func _top(u: UpgradeDef, major: bool) -> int:
+	if major or u.max_stacks <= 1 or u.branch == &"":
+		return u.max_stacks
+	return u.max_stacks + maxi(UpgradeFormsData.get_default().lock_extra_stacks, 0)
