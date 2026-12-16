@@ -54,7 +54,9 @@ func test_opening_raises_damage_then_closes() -> void:
 	var e: Enemy = sp.spawn_at(d, Vector2.ZERO)
 	e.set_physics_process(false)
 	e.target = player
+	EnemyDamage.update_mult(e)  # 보스 틀 체력 배율 등 지금 값부터
 	var before := e.damage_mult()
+	assert_float(before).is_greater(0.0)
 	GiantOpening.on_strike(e, d.patterns[0] as EnemyAttackData)  # 빈틈 없는 공격: 그대로
 	assert_bool(GiantOpening.open(e)).is_false()
 	GiantOpening.on_strike(e, _stomp(d))
