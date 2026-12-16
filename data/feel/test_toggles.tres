@@ -18,14 +18,6 @@ items = Array[Dictionary]([{
 "values": [false, true]
 }, {
 "default": 0,
-"id": &"air_juggle",
-"label": "띄워서 패기",
-"names": ["켬", "끔"],
-"prop": "enabled",
-"res": "res://data/combat/air_juggle.tres",
-"values": [true, false]
-}, {
-"default": 0,
 "id": &"boss_press_yodong_murongxi",
 "label": "모용희 압박 (와키식)",
 "names": ["지금", "와키식"],

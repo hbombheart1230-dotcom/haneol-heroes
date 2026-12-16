@@ -223,12 +223,13 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var roar := FrenzyRoarMotion.offset(e)  # 광폭 포효 몸짓: 젖힘·커짐·떨림 (없으면 [0, 1, 0])
 	turn += float(roar[0])
 	size *= float(roar[1])
+	size *= AirLook.body_scale(e)  # 띄워진 몸: 높이 따라 살짝 크게 (20.9 '위로 띄워야지')
 	var presence := BossDuelPresence.step(e, e.get_physics_process_delta_time())  # 맞서는 장수: 간판 쓸기 예고·체크 동안 그림만 크게
 	size *= presence
 	var off := e.data.sprite_offset * look(e) * presence
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
-	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + AirJuggle.height(e) + EnemyLeap.lift(e) - FixedGiant.sink(e) + gp.x
-	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * look(e) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
+	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + AirLook.height(e) + EnemyLeap.lift(e) - FixedGiant.sink(e) + gp.x
+	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * look(e) + Vector2(shake_px + windup_shake(e) + float(roar[2]) + AirLook.side_px(e), -lift)
 	at += off.rotated(float(roar[0])) - off  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)
 	# 같은 값은 다시 쓰지 않는다 (쓸 때마다 변환·그리기 알림)

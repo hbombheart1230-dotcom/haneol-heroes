@@ -90,6 +90,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		dir = aim_dir(ctx, center)
 	var targets := BeatHits.alive(targets_at(ctx, center, dir))
 	var spread := AirJuggle.spread_dirs(targets, center) if air_launch_px > 0.0 else {}  # 띄울 때 벌리기 (겹쳐 하나로 안 보이게)
+	if air_launch_px > 0.0:
+		AirLook.fan(targets)  # 그림만: 함께 뜬 몸을 좌우 분수로 (위로 읽기)
 	if beats <= 1:
 		for en in targets:
 			_move(en, center, spread)

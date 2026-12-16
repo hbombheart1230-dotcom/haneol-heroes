@@ -30,6 +30,24 @@ const PATH := "res://data/combat/air_juggle.tres"
 ## 바깥으로 spread_px씩 — 모인 쪽 평균 각을 가운데로 spread_step_deg 간격 부채 (최대 ±90°: 영웅 쪽으로는 안 밂).
 @export var spread_px: float = 50.0
 @export var spread_step_deg: float = 45.0
+@export_group("위로 읽기 (AirLook, 20.9 '위로 띄워야지')")
+## 켜면: 그린 높이 = 물리 × up_mult (up_max_px 쪽으로 눌림), 그림자 작고 옅게, 몸 살짝 크게, 띄울 때 흙기둥. 체공 시간은 그대로.
+@export var up_look: bool = true
+@export var up_mult: float = 2.4
+@export var up_max_px: float = 300.0
+## 가장 높을 때 발밑 그림자 크기·진하기 배율.
+@export var up_shadow_scale: float = 0.45
+@export var up_shadow_alpha: float = 0.35
+## 가장 높을 때 몸 크기 더하기 (0.12 = 12%).
+@export var up_body_scale: float = 0.12
+## 뇌진격으로 함께 뜬 무리: 가장 높을 때 양 끝 몸의 좌우 비킴 (px)·가운데 몸 높이 더하기 (0.15 = 15%) — 분수 모양.
+@export var up_side_px: float = 80.0
+@export var up_stagger: float = 0.15
+## 띄울 때 발밑에서 솟는 흙기둥 (slam_streak_tex 붓 획, slam_dust_color) 너비·오르는 시간.
+@export var up_column_width: float = 40.0
+## 흙기둥 색: 먹 (밝은 흙빛은 누런 땅에 묻혔다, 12-16 캡처). 내리꽂기 먹 자취와 달리 아래→위로 자라고 옅다.
+@export var up_column_color: Color = Color(0.1, 0.08, 0.07, 0.55)
+@export var up_column_rise: float = 0.18
 @export_group("내리꽂기 그림 (AirSlamFx)")
 ## 3타 내리꽂기: 맞은 높이 → 발 세로 먹 자취, 땅에 닿으면 발밑 먹 먼지 (영웅 날아감과 같은 붓 그림), 흔들림.
 @export var slam_streak_tex: Texture2D
@@ -55,6 +73,8 @@ static func get_default() -> AirJuggleData:
 			_cached = AirJuggleData.new()
 		if OS.is_debug_build() and OS.get_environment("HH_AP_AIR_JUGGLE") == "0":
 			_cached.enabled = false  # 짝 측정 '전' (시뮬만, 시험 스위치 '끔' 차례와 같음)
+		if OS.is_debug_build() and OS.get_environment("HH_AP_AIR_UP") == "0":
+			_cached.up_look = false  # 20.9 모습 (나란히 비교 GIF·짝 측정)
 	return _cached
 
 

@@ -21,8 +21,9 @@ static func draw(e: Enemy) -> void:
 	var big := clampf((rr - 18.0) / maxf(feel.enemy_shadow_big_radius - 18.0, 1.0), 0.0, 1.0)
 	var boss := e.data != null and e.data.is_boss  # 우두머리는 더 크고 진하게
 	if not EnemyClones.is_decoy(e):  # 분신 가짜는 발밑 그림자 없음 (진짜를 가려낼 단서)
-		Ink.weight_shadow(e, Vector2(0, r * 0.7), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0),
-			minf(lerpf(feel.enemy_shadow_alpha, feel.enemy_shadow_alpha_big, big) * (feel.boss_shadow_alpha if boss else 1.0), 0.9))
+		var air := AirLook.shadow(e)  # 띄워진 몸: 그림자는 땅에 남아 작고 옅게
+		Ink.weight_shadow(e, Vector2(0, r * 0.7), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0) * air.x,
+			minf(lerpf(feel.enemy_shadow_alpha, feel.enemy_shadow_alpha_big, big) * (feel.boss_shadow_alpha if boss else 1.0), 0.9) * air.y)
 	if e.sprite:
 		return  # 몸은 구워진 스프라이트가 그린다
 	var body := Color(1, 1, 1) if e.flash_left() > 0.0 else Ink.INK
