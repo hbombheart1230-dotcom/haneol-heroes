@@ -81,6 +81,7 @@ func _on_down(index: int, pos: Vector2, time: float) -> bool:
 		skill_caster.on_press(index, time)
 		return true
 	touch_input.flick_scale = InputSensitivity.flick_scale()  # 설정 "내닫기 감도" (판 중에 바꿔도 다음 누름부터)
+	touch_input.move_flick_scale = InputSensitivity.move_flick_scale()
 	if not touch_input.touch_down(index, pos, time):
 		return false
 	if gestures_enabled and skill_caster:

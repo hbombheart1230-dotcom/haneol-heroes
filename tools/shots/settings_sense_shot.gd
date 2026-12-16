@@ -1,5 +1,5 @@
 extends SceneTree
-## 설정 화면 사진 (내닫기 감도·기 모으기 시작 줄, 12-16): 720×1280 보통, 1080×2400 폰(720×1600)에 둔감·민감, 영어.
+## 설정 화면 사진 (내닫기 감도·기 모으기 시작 줄, 12-16): 720×1280 아주 민감 두 줄, 1080×2400 폰(720×1600)에 둔감·아주 민감, 영어 아주 민감·민감.
 ## godot --path . -s res://tools/shots/settings_sense_shot.gd -- <출력 폴더>
 
 
@@ -10,9 +10,9 @@ func _initialize() -> void:
 func _run() -> void:
 	var out: String = OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else "user://"
 	GameSettings.settings_path = GameSettings.test_path()
-	await _shot(out.path_join("settings_1280.png"), Vector2i(720, 1280), Vector2i(720, 1280), 1, 1, false)
-	await _shot(out.path_join("settings_2400.png"), Vector2i(1080, 2400), Vector2i(720, 1600), 0, 2, false)
-	await _shot(out.path_join("settings_en.png"), Vector2i(720, 1280), Vector2i(720, 1280), 2, 0, true)
+	await _shot(out.path_join("settings_1280.png"), Vector2i(720, 1280), Vector2i(720, 1280), 3, 3, false)
+	await _shot(out.path_join("settings_2400.png"), Vector2i(1080, 2400), Vector2i(720, 1600), 0, 3, false)
+	await _shot(out.path_join("settings_en.png"), Vector2i(720, 1280), Vector2i(720, 1280), 3, 2, true)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameSettings.settings_path))
 	print("settings shots saved to ", out)
 	quit()

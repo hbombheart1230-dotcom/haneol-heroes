@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 설정 "내닫기 감도"·"기 모으기 시작" (사용자 12-16): 둔감·보통·민감 세 단계.
+## 설정 "내닫기 감도"·"기 모으기 시작" (사용자 12-16): 둔감·보통·민감·아주 민감 네 단계 (아주 민감은 20.8 뒤).
 ## 보통 = 지금까지의 값, 값은 data/input/sensitivity.tres, 저장·읽기, 설정 화면에서 돌기, 튕김 기준·모으기 시작에 바로 먹음, 시뮬은 늘 보통.
 
 var _old_path := ""
@@ -19,19 +19,24 @@ func after_test() -> void:
 	InputSensitivity.pin_normal()
 
 
-func test_data_matches_the_three_steps() -> void:
+func test_data_matches_the_four_steps() -> void:
 	var d := InputSensitivity.DATA
-	assert_int(InputSensitivity.steps()).is_equal(3)
+	assert_int(InputSensitivity.steps()).is_equal(4)
 	assert_int(InputSensitivity.normal()).is_equal(1)
 	assert_str(InputSensitivity.label(0)).is_equal("둔감")
 	assert_str(InputSensitivity.label(1)).is_equal("보통")
 	assert_str(InputSensitivity.label(2)).is_equal("민감")
+	assert_str(InputSensitivity.label(3)).is_equal("아주 민감")
 	assert_float(d.flick_scale[0]).is_equal_approx(1.25, 0.001)
 	assert_float(d.flick_scale[1]).is_equal_approx(1.0, 0.001)
 	assert_float(d.flick_scale[2]).is_equal_approx(0.8, 0.001)
+	assert_float(d.flick_scale[3]).is_equal_approx(0.65, 0.001)
+	for i in 4:
+		assert_float(d.move_scale[i]).is_equal_approx([1.25, 1.0, 0.8, 0.8][i], 0.001)
 	assert_float(d.hold_offset[0]).is_equal_approx(0.10, 0.001)
 	assert_float(d.hold_offset[1]).is_equal_approx(0.0, 0.001)
 	assert_float(d.hold_offset[2]).is_equal_approx(-0.10, 0.001)
+	assert_float(d.hold_offset[3]).is_equal_approx(-0.17, 0.001)
 
 
 ## 처음 값은 보통 = 예전과 같은 판정 (곱 1, 더함 0).
@@ -64,7 +69,7 @@ func test_save_and_load() -> void:
 	assert_int(GameSettings.charge_start).is_equal(2)
 
 
-## 설정 화면: 누를 때마다 보통 → 민감 → 둔감 → 보통, 바로 저장.
+## 설정 화면: 누를 때마다 보통 → 민감 → 아주 민감 → 둔감 → 보통, 바로 저장.
 func test_settings_rows_cycle_and_save() -> void:
 	var screen: SettingsScreen = auto_free(SettingsScreen.new())
 	add_child(screen)
@@ -73,11 +78,11 @@ func test_settings_rows_cycle_and_save() -> void:
 	for row: StringName in [&"dash_sense", &"charge_start"]:
 		var at := screen.row_rect(SettingsScreen.ROWS.find(row)).get_center()
 		var seen: Array[String] = []
-		for i in 3:
+		for i in 4:
 			screen.handle_touch(0, at, true)
 			screen.handle_touch(0, at, false)
 			seen.append(screen.cycle_word(row))
-		assert_array(seen).is_equal(["민감", "둔감", "보통"])
+		assert_array(seen).is_equal(["민감", "아주 민감", "둔감", "보통"])
 	GameSettings.dash_sense = 2
 	GameSettings.charge_start = 0
 	GameSettings.load_settings()  # 화면이 누를 때마다 저장했다: 마지막 보통
@@ -106,6 +111,12 @@ func test_dash_sense_reaches_touch_input_live() -> void:
 	GameSettings.dash_sense = 2
 	ctrl.handle_event(_touch(0, Vector2(300, 600), true), 1.0)
 	assert_float(ctrl.touch_input.flick_scale).is_equal_approx(0.8, 0.001)
+	assert_float(ctrl.touch_input.move_flick_scale).is_equal_approx(0.8, 0.001)
+	ctrl.handle_event(_touch(0, Vector2(300, 600), false), 1.2)
+	GameSettings.dash_sense = 3
+	ctrl.handle_event(_touch(0, Vector2(300, 600), true), 2.0)
+	assert_float(ctrl.touch_input.flick_scale).is_equal_approx(0.65, 0.001)
+	assert_float(ctrl.touch_input.move_flick_scale).is_equal_approx(0.8, 0.001)
 
 
 ## 멈춰 있다 튕김 (기준 70px·700px/s): 80px은 보통에서 내닫기, 둔감(87.5px)에선 아님. 62px은 보통에선 아님, 민감(56px)에선 내닫기.
@@ -121,7 +132,7 @@ func test_charge_start_offsets_kit_values() -> void:
 	var c: SkillCaster = auto_free(SkillCaster.new())
 	c.kit = SkillKit.new()
 	var g := SkillGesture.new()
-	var want := {0: [0.45, 0.65], 1: [0.35, 0.55], 2: [0.25, 0.45]}
+	var want := {0: [0.45, 0.65], 1: [0.35, 0.55], 2: [0.25, 0.45], 3: [0.18, 0.38]}
 	for step: int in want:
 		GameSettings.charge_start = step
 		g.last_tap = -INF
@@ -140,6 +151,7 @@ func test_sims_are_pinned_to_normal() -> void:
 	assert_int(GameSettings.dash_sense).is_equal(1)
 	assert_int(GameSettings.charge_start).is_equal(1)
 	assert_float(InputSensitivity.flick_scale()).is_equal(1.0)
+	assert_float(InputSensitivity.move_flick_scale()).is_equal(1.0)
 	assert_float(InputSensitivity.hold_offset()).is_equal(0.0)
 
 
@@ -153,6 +165,57 @@ func test_pin_survives_settings_reload() -> void:
 	assert_int(GameSettings.dash_sense).is_equal(0)  # 저장 값은 그대로 읽힌다
 	assert_float(InputSensitivity.flick_scale()).is_equal(1.0)
 	assert_float(InputSensitivity.hold_offset()).is_equal(0.0)
+
+
+## 아주 민감 (멈춤 ×0.65, 그 밖 ×0.8): 멈췄다 짧게 튕기기(100ms에 50px)는 대시, 민감에서는 아님.
+## 걷다가 빨라지기(400 → 1150px/s)는 민감과 같이 대시 아님 (모든 기준을 ×0.65로 낮추면 대시가 된다).
+func test_very_high_lowers_rest_only() -> void:
+	assert_bool(_rest_flick(50.0, 0.65)).is_true()
+	assert_bool(_rest_flick(50.0, 0.8)).is_false()
+	assert_bool(_walk_then_speed_up(0.65, 0.8)).is_false()
+	assert_bool(_walk_then_speed_up(0.8, 0.8)).is_false()
+	assert_bool(_walk_then_speed_up(0.65, 0.65)).is_true()  # 이동 중 기준까지 낮추면 새는 것 (그래서 따로 둔다)
+
+
+## 아주 민감에서도 걷다 꺾기·빠르게 걷기·손 떼기는 대시가 아니다 (test_touch_move_flick의 걷기 경우를 같은 값으로).
+func test_very_high_walking_does_not_dash() -> void:
+	for leg: Array in [[Vector2.RIGHT, 1000.0, Vector2.RIGHT], [Vector2.DOWN, 1600.0, Vector2.DOWN], [Vector2.RIGHT, 1500.0, Vector2.UP], [Vector2.RIGHT, 700.0, Vector2.LEFT]]:
+		var input := _very_high()
+		input.touch_down(0, Vector2(360, 640), 0.0)
+		var t := 0.0
+		var pos := Vector2(360, 640)
+		var flicks := 0
+		for i in 50:
+			t += 1.0 / 60.0
+			pos += (leg[0] if i < 30 else leg[2]) * float(leg[1]) / 60.0
+			if input.touch_move(0, pos, t) != Vector2.ZERO and t > 0.25:
+				flicks += 1
+		if input.touch_up(0, pos + leg[2] * 16.0, t + 1.0 / 60.0) != Vector2.ZERO:
+			flicks += 1
+		assert_int(flicks).override_failure_message("걷기 %s" % [leg]).is_equal(0)
+
+
+func _very_high() -> TouchMoveInput:
+	var input := TouchMoveInput.new()
+	input.flick_scale = InputSensitivity.DATA.flick_scale[3]
+	input.move_flick_scale = InputSensitivity.DATA.move_scale[3]
+	return input
+
+
+## 0.5초 동안 400px/s로 걷다가 1150px/s로 빨라진다 (60Hz). 대시가 나오면 true.
+func _walk_then_speed_up(rest: float, move: float) -> bool:
+	var input := TouchMoveInput.new()
+	input.flick_scale = rest
+	input.move_flick_scale = move
+	input.touch_down(0, Vector2(100, 640), 0.0)
+	var t := 0.0
+	var pos := Vector2(100, 640)
+	var dashed := false
+	for i in 42:
+		t += 1.0 / 60.0
+		pos += Vector2.RIGHT * (400.0 if i < 30 else 1150.0) / 60.0
+		dashed = input.touch_move(0, pos, t) != Vector2.ZERO or dashed
+	return dashed
 
 
 func _rest_flick(dist: float, scale: float) -> bool:
