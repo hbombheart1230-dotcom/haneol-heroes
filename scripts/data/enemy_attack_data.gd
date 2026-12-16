@@ -234,3 +234,6 @@ enum LeapStyle { JUMP, BURROW }
 
 ## 포탄 포물선 그림 (내려치기 예고 끝에 쏜 자리에서 원 가운데로 포탄이 날아옴, ShotLobData·ShotTrailLayer). 비면 없음. 그림만.
 @export var lob: ShotLobData
+
+## 친 뒤 빈틈 (거인 발 구르기, 12-17 조사 §6 — GiantOpening): time초 받는 피해 × mult. 비면 없음.
+@export var opening: StompOpeningData

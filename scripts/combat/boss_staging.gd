@@ -197,6 +197,7 @@ func _physics_process(delta: float) -> void:
 		FrenzySummons.tick(boss, spawner, delta)  # 광폭 중 무작위 무리·대형 (BossFrenzyData.summon_every)
 		BossFrenzyRoar.tick(boss, delta)  # 광폭 채우기 외침·정예 부르기
 		GiantForm.tick(boss, delta)  # 거인 변신 (광폭 외침과 같이: 조짐 → 변신 → 충격파)
+		GiantOpening.tick(boss, delta)  # 발 구르기 뒤 빈틈 줄이기
 		FrenzyCry.tick(boss, delta)  # 광폭 중 공격 사이 가끔 외침 (소리만, 게임 장면에서만)
 	if is_instance_valid(boss):
 		BossBreak.tick(boss, delta)  # 무력화 게이지 다시 차기·끝

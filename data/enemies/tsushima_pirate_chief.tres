@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://data/enemies/tsushima_wako_c.tres" id="5_wako_c"]
 [ext_resource type="Resource" path="res://data/enemies/tsushima_wako_heavy.tres" id="5_wako_heavy"]
 [ext_resource type="Resource" path="res://data/enemies/patch/soda_burning_deck.tres" id="deck_fire"]
+[ext_resource type="Resource" path="res://data/enemies/giant_stomp_opening.tres" id="stomp_open"]
 
 [sub_resource type="Resource" id="T_sweep"]
 script = ExtResource("2_attack")
@@ -171,7 +172,7 @@ kind = 2
 anim = &"attack"
 live_anim = &"l_chop"
 trigger_range = 230.0
-windup = 1.0
+windup = 0.9
 radius = 240.0
 damage = 16
 cooldown = 2.4
@@ -183,6 +184,7 @@ reuse_after = 6.0
 strike_sfx = &"e_heavy"
 strike_at_self = true
 resource_name = "giant_stomp"
+opening = ExtResource("stomp_open")
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")

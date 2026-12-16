@@ -34,6 +34,7 @@
 [ext_resource type="Resource" path="res://data/enemies/behaviour/oidang_giant_hop.tres" id="giant_hop"]
 [ext_resource type="Script" path="res://scripts/data/fixed_giant_data.gd" id="giant_script"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/ground.png" id="mud_ring"]
+[ext_resource type="Resource" path="res://data/enemies/giant_stomp_opening.tres" id="stomp_open"]
 
 [sub_resource type="Resource" id="Mud_level"]
 script = ExtResource("lvl")
@@ -155,7 +156,7 @@ kind = 2
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 240.0
-windup = 1.0
+windup = 0.9
 radius = 250.0
 damage = 16
 cooldown = 2.4
@@ -167,6 +168,7 @@ reuse_after = 6.0
 strike_sfx = &"e_heavy"
 strike_at_self = true
 resource_name = "giant_stomp"
+opening = ExtResource("stomp_open")
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
