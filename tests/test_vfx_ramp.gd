@@ -151,7 +151,7 @@ func test_lit_gate_swaps_army_deep_row_to_light_edge() -> void:
 	var gate := load(VfxRamp.LIT_GATE) as VfxStackGate
 	var was := gate.on
 	var row := VfxRamp.ARMY_SLOT * 2 + 1  # 왜군 칸 짙은 줄
-	for p in ["res://data/vfx/ramp/army_waegun.tres", "res://data/vfx/ramp/army_north.tres", "res://data/vfx/ramp/army_garden.tres"]:
+	for p in ["res://data/vfx/ramp/army_waegun.tres", "res://data/vfx/ramp/army_north.tres"]:  # 초충도(밝은 종이 바닥)는 먹 그대로가 더 잘 보여 빼둠
 		var r := load(p) as VfxRamp
 		assert_object(r.deep_lit).override_failure_message(p).is_not_null()
 		assert_float(r.deep_lit.sample(1.0).v).override_failure_message(p).is_greater(0.85)  # 밝은 끝
@@ -163,3 +163,19 @@ func test_lit_gate_swaps_army_deep_row_to_light_edge() -> void:
 	gate.on = was
 	VfxRamp.atlas()
 	assert_float(lit_top.v).is_greater(old_top.v + 0.2)
+
+
+func test_lit_gate_raises_underglow_on_dark_ground_ramps() -> void:
+	var gate := load(VfxRamp.LIT_GATE) as VfxStackGate
+	var was := gate.on
+	var r := load("res://data/vfx/ramp/waki_deep.tres") as VfxRamp
+	gate.on = true
+	var lit := VfxRamp.glow_of(r, 0.15)
+	var lit_c := VfxRamp.glow_color_of(r, Color.BLACK)
+	gate.on = false
+	var old := VfxRamp.glow_of(r, 0.15)
+	gate.on = was
+	assert_float(lit).is_equal(r.lit_glow)  # 밑빛 세짐 (밑빛 → 먹 몸 → 한지 테)
+	assert_float(lit_c.v).is_greater(0.5)
+	assert_float(old).is_equal(0.15)  # 끄면 그림 값 그대로
+	assert_float(VfxRamp.glow_of(load("res://data/vfx/ramp/garden_deep.tres"), 0.0)).is_equal(0.0)  # 밝은 바닥 띠는 그대로

@@ -125,7 +125,7 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 		_items.append({"data": d, "pos": pos, "rot": base_rot + feel.decal_layer_turn * i,
 			"spin": d.decal_spin * (1.0 if i % 2 == 0 else -1.0), "size": size * pow(feel.decal_layer_shrink, i),
 			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": pl["grow"],
-			"glow_k": pl["glow_k"], "glow": d.glow_for(level) * float(pl["light"]) if i == 0 else 0.0,
+			"glow_k": pl["glow_k"], "glow": VfxRamp.glow_of(d.ramp, d.glow_for(level)) * float(pl["light"]) if i == 0 else 0.0,
 			"shape": float(pl["light"]) if i == 0 else 0.0})  # 안 다 모양 빛: 첫 겹에만, 화면 덮기 빛 상한(light) 따라
 	if d.ring_for(level):
 		if pl.get("exact", false):  # 판정 끝에 고정한 그림: 금빛 고리도 칠해진 둘레 그대로 (커지지도 눌리지도 않음)
@@ -295,5 +295,5 @@ func _draw_glow() -> void:
 		var s := sh.y * float(it.get("glow_k", d.glow_size))
 		_glow.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
 		_glow.draw_texture_rect(dot, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false,
-			Color(d.glow_color, g * sh.z))
+			Color(VfxRamp.glow_color_of(d.ramp, d.glow_color), g * sh.z))
 	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
