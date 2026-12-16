@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
 
-; 시마즈 필살 답 3 '먼 것 깨기' (12-17): 전장 둘레 280px에 북 신호수 둘 (첫째는 시마즈 반대쪽), 6.5초 안에 둘 다.
+; 시마즈 필살 답 3 '먼 것 깨기' (12-17): 전장 둘레 280px에 북 신호수 둘 (첫째는 시마즈 반대쪽), 6.5초 안에 둘 다. 붓 글은 '북 신호수를 베어라' (Codex: '북수를 쳐라'는 북을 치라는 뜻과 헷갈림).
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Resource" path="res://data/enemies/pilsal_drummer.tres" id="2_drum"]
 
@@ -11,4 +11,4 @@ target = ExtResource("2_drum")
 count = 2
 far_px = 280.0
 time = 6.5
-hint = "북수를 쳐라"
+hint = "북 신호수를 베어라"
