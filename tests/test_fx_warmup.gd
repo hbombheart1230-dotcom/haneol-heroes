@@ -108,6 +108,15 @@ func test_layer_draws_then_frees_itself() -> void:
 	assert_bool(layer.is_queued_for_deletion()).is_true()
 
 
+## 세종: 작은 먹 방울·별 부스러기 재질도 데운다 (12-16 붓 연출).
+func test_sejong_warms_its_dots_and_flecks() -> void:
+	var holder: Node2D = auto_free(Node2D.new())
+	add_child(holder)
+	FxWarmup.run(holder, _hero("sejong"), null)
+	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is FxWarmupLayer)[0]
+	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()).is_equal(4)
+
+
 ## 꺼 두면 아무것도 하지 않는다 (측정 도구의 전/후 비교).
 func test_disabled_does_nothing() -> void:
 	FxWarmup.enabled = false
