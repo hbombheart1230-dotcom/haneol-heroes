@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BossModeData" format=3]
+
+; 소다 대장 압박 시험 (12-17): 와키식 — 두 속도(빠른 작은 수 + 느린 큰 수, 가끔 늦게 침), 쉬는 틈 1.4~1.8 s, 걷기 ×1.25, 필살 셈 막대 대신 마지막 칼 피하기.
+[ext_resource type="Script" path="res://scripts/data/boss_mode_data.gd" id="1_mode"]
+[ext_resource type="Resource" path="res://data/combat/boss_frame_soda_press.tres" id="4_frame"]
+[resource]
+script = ExtResource("1_mode")
+resource_name = "와키식"
+id = &"press"
+frame = ExtResource("4_frame")
+speed_mult = 1.25
+tempo_on = true
+small_under = 0.7
+small_windup = Vector2(0.45, 0.55)
+small_frac = 0.12
+big_windup_min = 0.8
+big_late_hold = 0.25
+big_late_every = 3
+big_windup = Vector2(0.75, 0.9)
+gap = Vector2(1.4, 1.8)
+recovery_mult = 0.75

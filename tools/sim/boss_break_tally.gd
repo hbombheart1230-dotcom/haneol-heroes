@@ -11,6 +11,7 @@ extends RefCounted
 
 ## 물리 틱 하나 (우두머리 e, 틱 길이 dt): r에 쌓는다.
 static func tick(e: Enemy, r: Dictionary, dt: float, p: Player = null) -> void:
+	BossPressureTally.tick(e, r, dt, p)  # 압박 셈 [vs-press] (12-16 샌드백 연구)
 	if p and p.health:
 		var hp := p.health.current
 		var last := int(r.get("_hp", hp))
@@ -81,4 +82,4 @@ static func line(hero: String, r: Dictionary) -> String:
 		gmin, gsum / gaps.size() if not gaps.is_empty() else -1.0, int(sb[0]), float(sb[1]), int(sb[2]), float(sb[3]),
 		int(r.get("check_ok", 0)), int(r.get("check_fail", 0)), String(r.get("flags", "0/0")), int(r.get("hurt", 0)), int(r.get("maxhp", 0)),
 		int(r.get("d_groggy", 0)) / bm, int(r.get("d_check", 0)) / bm, int(r.get("d_other", 0)) / bm, float(r.get("gt", 0.0)),
-		float(r.get("dist_sum", 0.0)) / maxf(float(r.get("dist_t", 0.0)), 0.01), int(r.get("sig", 0)), int(r.get("rep", 0)), int(r.get("tops", 0))]
+		float(r.get("dist_sum", 0.0)) / maxf(float(r.get("dist_t", 0.0)), 0.01), int(r.get("sig", 0)), int(r.get("rep", 0)), int(r.get("tops", 0))] + "\n" + BossPressureTally.line(hero, r)

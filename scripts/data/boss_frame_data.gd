@@ -83,6 +83,12 @@ extends Resource
 @export var pilsal_grab_hold: float = 0.8
 @export var pilsal_throw_px: float = 200.0
 @export var pilsal_throw_time: float = 0.3
+## 피해서 그로기가 열리는 조건 (12-17 사용자 "기세를 꺾었다가 피하면? 너무 쉽지 않나?", 시험판 스위치):
+##   0 피하기만 (지금) · 1 가: 피한 뒤 pilsal_answer_time초 안에 우두머리를 쳐야 (평타·기술·3번 반격 — 피하기는 살기만)
+##   2 나: 딱 맞춰 피하기 — 칼이 닿기 pilsal_just_time초 안에 내닫기를 시작했을 때만 (일찍 피하면 살기만).
+@export var pilsal_groggy_need: int = 0
+@export var pilsal_answer_time: float = 0.6
+@export var pilsal_just_time: float = 0.12  # 지금 피하기 창은 다시 겨눔(0.25초 남음) 뒤 아무 때나 — 나는 그 반
 
 @export_group("무력화 체크")
 ## 필살 앞 기 모으기 (초).
@@ -145,6 +151,12 @@ extends Resource
 @export var guard_mult: float = 0.2
 ## 깃발 A (메인 12-13, BossFlag): 군기 알림·막힘 먹 튐·꺾으면 게이지 깎기. 비면 끔.
 @export var flag: BossFlagData
+## 군기 멀리 여럿 (12-17 사용자 "깃발은 그냥 녹아버려 … 멀리 여러개 둬서 골치아프게", 시험판 스위치, BossFlagFar):
+## far_px > 0이면 군기 꽂기가 영웅 발밑 대신 전장 가운데 둘레 far_px에 flag_count개를 고르게 (우두머리 반대쪽부터) 꽂고,
+## 군기 체력 × flag_hp_mult. 살아 있는 군기가 하나라도 있으면 막는 상태 (note_plant 그대로). 0이면 끔 (지금).
+@export var flag_far_px: float = 0.0
+@export var flag_count: int = 3
+@export var flag_hp_mult: float = 1.0
 
 @export_group("끝까지 휘두름 (12-11 '공격하다 마는' 고침)")
 ## 참이면 예고를 시작한 공격은 영웅이 끊지 못한다: 예고 중에 깨진 무력화(BossBreak.open)·휘청(BossReel, 받아치기 등)은

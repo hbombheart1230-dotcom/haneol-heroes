@@ -6,3 +6,6 @@ extends Resource
 @export var boss_id: StringName = &""
 @export var modes: Array[BossModeData] = []
 @export var pick: BossModeData
+## 시험판 스위치 이름 (TestToggles 후보 id, 12-17 대장 압박 시험): 있으면 시험판에서 그 스위치 차례의 modes[차례]를 건다
+## (판 시작 순서상 StageApply가 TestToggles.apply보다 먼저라, 스위치 값을 여기서 직접 읽는다). Play 빌드·시뮬은 pick.
+@export var toggle_id: StringName = &""
