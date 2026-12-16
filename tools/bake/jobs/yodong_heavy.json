@@ -56,18 +56,5 @@
       "end": 2.6
     }
   ],
-  "recolor": {
-    "stops": [
-      "#0f1317",
-      "#394656",
-      "#7a8792",
-      "#cfd5da"
-    ],
-    "mix": 0.9,
-    "gain": 1.4,
-    "contrast": 1.15,
-    "roughness": 0.6,
-    "specular": 0.3
-  },
   "_note": "요동 후연 중장: 거란 중장을 같은 후연 색으로 (2026-12-07 2장 차별화 ① 가, 같은 뼈대·동작·틀 크기, tools/bake/recolor.gdshader)"
 }

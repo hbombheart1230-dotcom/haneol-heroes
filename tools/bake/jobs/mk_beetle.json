@@ -86,18 +86,5 @@
       "end": 1.6
     }
   ],
-  "recolor": {
-    "stops": [
-      "#0a0a0a",
-      "#353535",
-      "#7e7e7e",
-      "#dedad0"
-    ],
-    "mix": 1.0,
-    "gain": 1.25,
-    "contrast": 1.15,
-    "roughness": 0.65,
-    "specular": 0.25
-  },
   "_note": "묵포도 쇠똥벌레: 먹색 (2026-12-07 3장 차별화 ① 가, 같은 뼈대·동작, recolor.gdshader)"
 }
