@@ -24,35 +24,41 @@ static func status_rect(vp: Vector2) -> Rect2:
 
 static func draw(canvas: CanvasItem, controller: TouchController, font: Font) -> void:
 	var sc := controller.skill_caster
-	_draw_counter_prompt(canvas, controller, sc, font)
 	if controller.skill_button_enabled:
 		_draw_button(canvas, controller, sc, font)
 	else:
 		_draw_status(canvas, controller, sc, font)
 
 
-## 회피 성공 후 반격 가능 시간: 화면 가장자리 강조 + "반격!" + 남은 시간 막대.
-static func _draw_counter_prompt(canvas: CanvasItem, controller: TouchController, sc: SkillCaster, font: Font) -> void:
-	var left := sc.counter_time_left()
-	if left <= 0.0 or sc.kit == null or sc.kit.counter == null:
-		return
-	var size := controller.viewport_size()
-	var k := clampf(left / maxf(sc.kit.counter_window, 0.001), 0.0, 1.0)
-	var c: Color = sc.kit.counter.color
-	var w := 18.0
-	for r in [Rect2(0, 0, size.x, w), Rect2(0, size.y - w, size.x, w), Rect2(0, 0, w, size.y), Rect2(size.x - w, 0, w, size.y)]:
-		canvas.draw_rect(r, Color(c, 0.35 + 0.3 * k))
-	var y := size.y * 0.72
-	if sc.kit.counter.icon:  # 반격 아이콘이 깜빡이며 커진다
-		var s := 64.0 + 16.0 * absf(sin(left * 12.0))
-		canvas.draw_texture_rect(sc.kit.counter.icon, Rect2(Vector2(size.x * 0.5 - s * 0.5, y - 60.0 - s), Vector2(s, s)), false)
-	var shout := Loc.t(sc.kit.counter.display_name) + "!"
-	var px := UiStyle.fit_px(font, shout, 44, size.x * 0.26)  # 영어: 오른쪽 기술 단추와 겹치지 않게
-	canvas.draw_string_outline(font, Vector2(0, y), shout, HORIZONTAL_ALIGNMENT_CENTER, size.x, px, 8, Color(Ink.INK, 0.9))
-	canvas.draw_string(font, Vector2(0, y), shout, HORIZONTAL_ALIGNMENT_CENTER, size.x, px, Color(c, 0.95))
-	var bar := Rect2(size.x * 0.3, y + 16, size.x * 0.4, 10)
-	canvas.draw_rect(bar, Color(0, 0, 0, 0.5))
-	canvas.draw_rect(Rect2(bar.position, Vector2(bar.size.x * k, bar.size.y)), Color(c, 0.9))
+## 피한 뒤 반격 시간 신호는 오른쪽 아래 기술 단추(손 모드는 '톡' 자리)에만 (_draw_counter_face). 사용자 12-16 '추천' 가:
+## 화면 가운데 아이콘·외침·막대는 싸움을 가려서 뺐고, 가장자리 띠도 뺐다 (먹 번짐 안은 피함 번쩍임에 묻혀 안 보이고 그리기 +15).
+
+
+## 반격 시간이 열려 있으면 남은 비율 (0~1), 아니면 0 (누르면 실제로 반격이 나갈 때만).
+static func counter_ratio(sc: SkillCaster) -> float:
+	if sc.kit == null or sc.kit.counter == null or not sc.is_counter_open():
+		return 0.0
+	return clampf(sc.counter_time_left() / maxf(sc.kit.counter_window, 0.001), 0.0, 1.0)
+
+
+## 반격 얼굴: 한지빛 번짐 위에 반격 아이콘이 숨 쉬고, 둘레 붓 호가 남은 시간만큼 (위에서 시계 방향으로 줄어든다).
+static func _draw_counter_face(canvas: CanvasItem, sc: SkillCaster, center: Vector2, r: float, k: float) -> void:
+	var d := CounterPromptData.get_data()
+	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU * d.pulse_hz)
+	var rr := r * (1.0 + d.pulse_amp * pulse)
+	InkPaint.wash(canvas, center, rr * d.halo_scale, Color(d.halo_color, d.halo_color.a * (0.6 + 0.4 * pulse)))
+	var def := sc.kit.counter
+	_draw_face(canvas, def, def.color, center, rr, true, 0.0)
+	var ring := r * d.ring_scale
+	InkPaint.ring(canvas, center, ring + d.ring_thick * 0.5, d.ring_back)  # 밑칠: 붓 고리 한 장 (그리기 1번)
+	var col := d.ring_color
+	if k < d.low_k:  # 끝 무렵: 호가 빠르게 깜빡인다 (곧 닫힘)
+		col.a *= 1.0 - d.low_dim * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU * d.low_pulse_hz))
+	InkPaint.dot_arc(canvas, center, ring, -PI / 2, -PI / 2 + TAU * maxf(k, 0.02), d.ring_thick, col, d.ring_spacing)
+	var since := (1.0 - k) * sc.kit.counter_window
+	if since < d.burst_time:  # 열린 순간: 한지빛 붓 고리가 단추에서 밖으로 퍼지며 사라진다 (가운데는 비운 채로 눈길을 끈다)
+		var u := since / maxf(d.burst_time, 0.001)
+		InkPaint.ring(canvas, center, (ring + d.ring_thick) * (1.0 + d.burst_grow * u), Color(d.burst_color, d.burst_color.a * (1.0 - u)))
 
 
 static func _draw_button(canvas: CanvasItem, controller: TouchController, sc: SkillCaster, font: Font) -> void:
@@ -63,7 +69,11 @@ static func _draw_button(canvas: CanvasItem, controller: TouchController, sc: Sk
 	var base: Color = def.color if def else Color(0.3, 0.3, 0.3)
 	var can_use := sc.is_ready(slot)
 	canvas.draw_circle(center, r, Color(0, 0, 0, 0.35))
-	_draw_face(canvas, def, base, center, r * 0.86, can_use, sc.cooldown_ratio(slot))
+	var k := counter_ratio(sc)
+	if k > 0.0 and slot == SkillCaster.Slot.COUNTER:
+		_draw_counter_face(canvas, sc, center, r * 0.86, k)
+	else:
+		_draw_face(canvas, def, base, center, r * 0.86, can_use, sc.cooldown_ratio(slot))
 	if sc.input.state == SkillInput.State.CHARGING:
 		var c := sc.input.charge_ratio(Time.get_ticks_usec() / 1_000_000.0)
 		canvas.draw_arc(center, r * 0.95, -PI / 2, -PI / 2 + TAU * maxf(c, 0.02), 40, Color(1, 1, 1, 0.95), 8.0)
@@ -85,9 +95,16 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 		if def == null:
 			continue
 		var c := Vector2(size.x - STATUS_RIGHT - (slots.size() - 1 - i) * STATUS_GAP, size.y - STATUS_BOTTOM)
-		_draw_face(canvas, def, def.color, c, r, sc.is_ready(slot), sc.cooldown_ratio(slot))
-		canvas.draw_string(font, c + Vector2(-40, -r - 8), Loc.t(def.display_name), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, def.display_name, 16, 74.0), Color(1, 1, 1, 0.85))
-		canvas.draw_string(font, c + Vector2(-40, r + 18), Loc.t(hints[i]), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, hints[i], 14, 74.0), Color(1, 1, 1, 0.6))
+		var edge := r
+		if slot == SkillCaster.Slot.TAP and counter_ratio(sc) > 0.0:  # 반격 시간: 톡 자리가 반격으로 (톡 치면 나간다)
+			var cp := CounterPromptData.get_data()
+			def = sc.kit.counter
+			_draw_counter_face(canvas, sc, c, r * cp.hand_face_scale, counter_ratio(sc))
+			edge = r * cp.hand_face_scale * cp.ring_scale  # 이름·손짓 글자는 붓 호 밖으로
+		else:
+			_draw_face(canvas, def, def.color, c, r, sc.is_ready(slot), sc.cooldown_ratio(slot))
+		canvas.draw_string(font, c + Vector2(-40, -edge - 8), Loc.t(def.display_name), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, def.display_name, 16, 74.0), Color(1, 1, 1, 0.85))
+		canvas.draw_string(font, c + Vector2(-40, edge + 18), Loc.t(hints[i]), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, hints[i], 14, 74.0), Color(1, 1, 1, 0.6))
 
 
 ## 기술 얼굴: 아이콘이 있으면 아이콘(쿨타임은 위에서부터 어둡게 덮음), 없으면 색 원 + 부채꼴.

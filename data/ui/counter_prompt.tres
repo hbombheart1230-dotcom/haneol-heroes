@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CounterPromptData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/counter_prompt_data.gd" id="1_cp"]
+
+[resource]
+script = ExtResource("1_cp")
+pulse_hz = 2.2
+pulse_amp = 0.1
+hand_face_scale = 1.1
+halo_color = Color(0.94, 0.95, 0.96, 0.32)
+halo_scale = 1.75
+ring_scale = 1.45
+ring_thick = 15.0
+ring_color = Color(0.93, 0.95, 0.97, 0.95)
+ring_back = Color(0.05, 0.05, 0.07, 0.5)
+ring_spacing = 0.35
+low_k = 0.3
+low_pulse_hz = 6.0
+low_dim = 0.35
+burst_time = 0.3
+burst_grow = 0.9
+burst_color = Color(0.95, 0.96, 0.97, 0.9)
