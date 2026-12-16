@@ -2,6 +2,8 @@ extends GdUnitTestSuite
 ## 색 규칙 A (사용자 2026-11-24): 붉은 인주(Ink.SEAL 계열)는 적의 위험 전용. 영웅 쪽 데이터(기술 단추·효과 색, 검기,
 ## 기술 그림 색, 반격 글자·큰 피해 숫자·마무리 연타 글자)에 순적색(r≥0.6, g≤0.35, b≤0.3)이 다시 들어오면 잡는다.
 ## 적 예고 테두리는 기술 효과 위 층 (B, TelegraphRim).
+## 예외 (사용자 12-16): 광개토 정복자 '王' 도장 그림(gw_seal.png, gwanggaeto_conqueror_stamp.tres)은 금테·붉은 속 그대로.
+## 이 검사는 색 값(Color)만 보고 그림 픽셀은 보지 않으니, 그 도장 그림은 여기서 걸리지 않는다 (test_gw_line_stamp가 경로를 지킨다).
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
