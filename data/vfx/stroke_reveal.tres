@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_sr")
-heroes = PackedStringArray("yi_sun_sin", "gwanggaeto")
+heroes = PackedStringArray("yi_sun_sin", "gwanggaeto", "sejong")
 draw_on = 0.08
 erode_share = 0.45
 erode_gain = 2.0

@@ -132,7 +132,7 @@ func test_glyph_burst_fires_twenty_eight_letters() -> void:
 	var letters := {}
 	for p: Projectile in shots:
 		letters[p.glyph] = true
-		assert_bool(p.glyph_color != UiStyle.GOLD).is_true()  # 금빛 아님 (정음진 청록·흰빛)
+		assert_object(p.glyph_color).is_equal(UiStyle.GOLD)  # 정음진 금빛 (사용자 12-16 예외 "이전이 나아")
 	assert_int(letters.size()).is_equal(28)  # 스물여덟 자가 다 다르다
 	assert_int(j.burst_letters.length()).is_equal(28)
 

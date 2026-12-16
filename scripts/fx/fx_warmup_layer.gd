@@ -14,6 +14,8 @@ const SHOCKWAVE := preload("res://shaders/shockwave.gdshader")  # 맞는 순간 
 const ALPHA := 0.012
 
 var textures: Array = []
+## 이 판 영웅 (영웅별 먹 방울·별 부스러기 입자만 데운다, 세종 12-16).
+var hero_id: String = ""
 ## 기술 이름 (컷인 글씨).
 var words: PackedStringArray = PackedStringArray()
 ## 미리 그릴 글자 [글꼴, 글, px, 테두리 px] (글꼴은 크기·테두리마다 글자판을 따로 만든다: 싸우는 중 처음 그리면 폰이 멈칫).
@@ -46,6 +48,11 @@ func _ready() -> void:
 			var burst := InkBurstParticles.make(ie, swing, Vector2.RIGHT, Color(1, 1, 1, 1))
 			burst.amount = 1
 			add_child(burst)
+		var h: Variant = ie.heroes.get(hero_id)  # 이 판 영웅의 크기 먹 방울·별 부스러기 (세종 12-16): 재질이 따로라 따로 데운다
+		if h is Dictionary and (h.has("dot_k") or h.has("fleck_color")):
+			add_child(InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, float(h.get("dot_k", 1.0)), 1))
+			if h.has("fleck_color") and ie.fleck_tex:
+				add_child(InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, 1.0, 1, ie.fleck_tex))
 	for mat in materials():
 		var n := Node2D.new()
 		n.material = mat

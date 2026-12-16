@@ -5,9 +5,12 @@ extends SceneTree
 ## 결과: <out>/<hero>_<slot>_<안>_<nnn>.png, 줄: SBDRAW <hero> <slot> <안> draws_avg <n> draws_max <n> frames <n> trail_pts_max <n>
 
 ## 영웅마다 무대, 기술마다 잘라 볼 앞쪽 거리·찍는 초.
-const STAGES := {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395"}
+const STAGES := {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395", "sejong": &"gyeongbokgung_1433"}
 const SKILLS := {"TAP": {"ahead": 120.0, "secs": 0.9}, "DASH": {"ahead": 120.0, "secs": 0.9},
 	"CHARGE": {"ahead": 60.0, "secs": 1.6}, "COUNTER": {"ahead": 100.0, "secs": 1.2}}
+## 세종 (12-16 붓 연출): 기술마다 찍는 초. 정음진은 스물여덟 자(갈래 간판)를 켜고 고리를 1.5초로 줄여 끝마무리까지 담는다.
+const SEJONG := {"TAP": {"ahead": 200.0, "secs": 2.8}, "DASH": {"ahead": 200.0, "secs": 1.4},
+	"CHARGE": {"ahead": 200.0, "secs": 2.2}, "COUNTER": {"ahead": 120.0, "secs": 1.8}}
 const STEP := 2
 const CROP := 760
 
@@ -43,6 +46,10 @@ func _run() -> void:
 	player = main.get_node("Player") as Player
 	caster = player.get_node("SkillCaster") as SkillCaster
 	player.grant_invulnerability(9999.0)
+	if player.hero == null or player.hero.id != hero:  # 같은 user:// 설정을 다른 세션의 판이 동시에 쓰면 다른 영웅이 뜬다 (12-16) — 다시 돌릴 것
+		print("SBWRONG want %s got %s" % [hero, player.hero.id if player.hero else &"-"])
+		quit(3)
+		return
 	if spawner.waves:
 		spawner.waves.phase = WaveRunner.Phase.BOSS
 	spawner.active = false
@@ -62,10 +69,15 @@ func _run() -> void:
 			e.process_mode = Node.PROCESS_MODE_DISABLED
 	for i in 60:
 		await process_frame
-	var cfg: Dictionary = SKILLS[skill]
+	var cfg: Dictionary = SEJONG[skill] if hero == &"sejong" else SKILLS[skill]
 	var slot: SkillCaster.Slot = SkillCaster.Slot[skill]
 	var def := caster.def_of(slot)
 	def.vfx_level = level
+	if def is JeongeumSkill:
+		(def as JeongeumSkill).burst_glyphs = 28
+		(def as JeongeumSkill).duration = 1.5
+		if tag.contains("T"):  # 20.9 모습: 12-15 청록 (d69d6036·3e9a3217·3b4c86b9 값 그대로, 모양은 같다)
+			_teal(def as JeongeumSkill)
 	player.facing = Vector2.UP
 	caster.aim.active = true
 	caster.aim.dir = Vector2.UP
@@ -93,3 +105,17 @@ func _run() -> void:
 			img.get_region(r).save_png("%s/%s_%s_%s_%03d.png" % [out, hero, skill, tag, f])
 	print("SBDRAW %s %s %s draws_avg %.1f draws_max %d frames %d trail_pts_max %d" % [hero, skill, tag, draws / frames, mx, frames, pts])
 	quit()
+
+
+## 정음진 12-15 청록 값 (전/후 판 '전'용, 사용자 12-16 금빛으로 되돌림).
+func _teal(j: JeongeumSkill) -> void:
+	j.glyph_color = Color(0.8, 1, 0.95, 1)
+	j.ring_color = Color(0.36, 0.86, 0.8, 0.4)
+	for v: SkillVfxData in [j.vfx_cast, j.vfx_impact, j.vfx_hit]:
+		if v:
+			v.color = Color(0.45, 0.95, 0.88, 1)
+			v.color_end = Color(0.9, 1, 1, 0)
+	if j.vfx_cast:
+		j.vfx_cast.glow_color = Color(0.55, 1, 0.92, 1)
+	if j.vfx_hit:
+		j.vfx_hit.hit_mark_color = Color(0.6, 1, 0.94, 0.95)
