@@ -56,6 +56,7 @@ static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
 		for k in d.roar_sfx:  # 큰 포효: 있는 소리를 낮게 겹친다 (사용자 시험판 11 "소리로도 알려 줘")
 			fb.play(k, 0.0, d.roar_pitch, d.roar_pitch * 0.8)
 		fb.duck_music(d.music_duck_db, d.music_duck_in, d.music_duck_hold, d.music_duck_out)
+		BigMoment.fire(&"frenzy")  # 큰 순간 시험판: 얼리는 순간 진동 (예전 없음)
 		fb.add_trauma(fb.feel.poise_trauma)
 		if fb.fx and d.label != "" and d.roar_banner_time <= 0.0:  # 화면 띠(roar_banner_time)가 있으면 BossBarDrawer가 쓴다
 			fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * e.size_mult * 2.6), d.label, Ink.GOLD, d.roar_label_size, 2.0)

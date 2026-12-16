@@ -188,6 +188,7 @@ func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null, configure: Call
 				MidBossTraits.after_spawn(m, traits)
 			BossStaging.attach(self, m)
 			elite_spawned.emit(m)
+			_elite_moment(m)
 		return m
 	var affixes := Enemy.ai_data().elite_affixes
 	var af: EliteAffixData = affixes[rng.randi() % affixes.size()] if not affixes.is_empty() else null
@@ -202,6 +203,7 @@ func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null, configure: Call
 		if not traits.is_empty():
 			MidBossTraits.after_spawn(e, traits)
 		elite_spawned.emit(e)
+		_elite_moment(e)
 	return e
 
 
@@ -346,3 +348,9 @@ func bounded(p: Vector2) -> Vector2:
 	if walk_area.size() >= 3:  # 무대의 걸을 수 있는 곳이 사각 경계를 대신한다
 		return WalkArea.clamp_point(walk_area, p)
 	return p.clamp(arena_rect.position, arena_rect.end) if arena_rect.has_area() else p
+
+
+## 정예 등장 (큰 순간 시험판, 예전엔 그림만): 중장·대장은 깃발·카드가 따로 있어 정예 등급만.
+func _elite_moment(m: Enemy) -> void:
+	if m and m.data and TierLookData.tier(m.data) == 1:
+		BigMoment.fire(&"elite")

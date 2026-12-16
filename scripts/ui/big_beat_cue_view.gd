@@ -124,7 +124,8 @@ static func fail(b: Enemy) -> void:
 	push(1.0, 0.25, 0.0, 0.0)
 	var fb := Feedback.instance
 	if fb:
-		fb.play(&"gugak_buk", 0.0)
+		if not BigMoment.fire(&"pilsal_fail"):
+			fb.play(&"gugak_buk", 0.0)
 		fb.add_trauma(fb.feel.poise_trauma * 2.0)
 
 

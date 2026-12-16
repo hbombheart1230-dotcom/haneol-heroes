@@ -30,21 +30,21 @@ static func setup(f: Feedback) -> void:
 
 
 ## pitch = 음높이 배율 (연타 1 → 2 → 3타로 올라가는 퍽 소리 등).
-static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, min_pitch: float) -> void:
+static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, min_pitch: float) -> AudioStreamPlayer:
 	var bank := f.bank
 	if not f.sfx_enabled or not (f._sounds.has(kind) or (bank and bank.has(kind))):
-		return
+		return null
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(f._last_played.get(kind, -INF)) < min_gap:
-		return
+		return null
 	if bank and not f._voices.admit(kind, bank.prio(kind), Engine.get_process_frames(), bank.frame_max_same,
 			bank.frame_max_total, bank.frame_keep_prio):
-		return  # 이 프레임에 이미 많이 시작함: 건너뜀
+		return null  # 이 프레임에 이미 많이 시작함: 건너뜀
 	for k in f._players.size():  # 미리 만든 배열을 채워 쓴다 (소리마다 새 배열을 만들지 않게)
 		f._playing[k] = f._players[k].playing
 	var i := f._voices.pick(kind, bank.prio(kind) if bank else 1, bank.max_of(kind) if bank else 0, now, f._playing)
 	if i < 0:
-		return  # 더 중요한 소리로 꽉 참
+		return null  # 더 중요한 소리로 꽉 참
 	if bank:
 		f._voices.note(kind, bank.prio(kind), bank.frame_keep_prio)
 	f._last_played[kind] = now
@@ -59,6 +59,7 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 		p.pitch_scale = 1.0
 	p.pitch_scale = maxf(p.pitch_scale * pitch, min_pitch)  # min_pitch: 무작위 폭으로 이 밑으로 내려가지 않게 (낮은 음 끊김)
 	p.play()
+	return p
 
 
 ## 명중 소리 겹 (S1·S2): 공통 몸통 + 영웅 재질 (HeroData.hit_sfx) + 큰 타격 확인음·국악 양념.
