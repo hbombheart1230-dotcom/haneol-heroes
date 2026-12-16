@@ -13,10 +13,11 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 DARK = np.array([0.09, 0.12, 0.23])
-LIGHT = np.array([0.50, 0.58, 0.76])
+LIGHT = np.array([0.36, 0.46, 0.68])  # 말은 짙게, 기수는 밝게 (Codex 12-16)
+RIDER_LIGHT = np.array([0.80, 0.87, 0.98])  # 기수는 말보다 밝게 — 말 덩어리와 갈라져 읽히게 (Codex 12-16)
 CELL = (352, 320)          # 출력 칸 (너비, 높이): 깃털·창끝이 들어가게
-HORSE_AT = (24, 64)        # 말 칸(256)을 출력 칸 안 어디에
-RIDER_H = 118              # 기수 윗몸(투구 깃털 끝 → 허리) 높이(px)
+HORSE_AT = (24, 40)        # 말 칸(256)을 출력 칸 안 어디에
+RIDER_H = 136              # 기수 윗몸(투구 깃털 끝 → 허리) 높이(px)
 BELT_Y = 0.70              # 기수 그림에서 허리 높이 (그림 높이 비)
 SADDLE_X = 0.47            # 말 몸 너비 중 안장 자리 (꼬리 쪽 0 → 머리 쪽 1)
 SINK = 0.36                # 기수 허리를 말 등선보다 얼마나 내리나 (기수 높이 비) — 엉덩이·다리가 말 몸에 묻히게
@@ -47,7 +48,7 @@ def ink_rider(img):
     lum[: int(h * 0.03), int(w * 0.84):] = 1.0  # 잡힌 화면 단추 자리 (오른쪽 위 모서리) 지움
     alpha = np.clip((0.93 - lum) / 0.55, 0.0, 1.0)  # 흰 종이 → 투명, 먹 → 진함
     tone = np.clip(lum / 0.9, 0.0, 1.0)
-    rgb = DARK + (LIGHT - DARK) * tone[..., None]
+    rgb = DARK + (RIDER_LIGHT - DARK) * tone[..., None]
     out = np.zeros((h, w, 4))
     out[..., :3] = rgb
     out[..., 3] = alpha
@@ -61,7 +62,21 @@ def ink_rider(img):
     out[..., 3] *= fade[:, None]
     im = Image.fromarray((out * 255).astype("uint8"))
     k = RIDER_H / im.height
-    return im.resize((max(int(im.width * k), 1), RIDER_H), Image.LANCZOS)
+    im = im.resize((max(int(im.width * k), 1), RIDER_H), Image.LANCZOS)
+    # 먹 테두리: 불투명 자리를 넓혀 짙은 먹을 뒤에 깐다 — 말 몸 위에서 기수 윤곽이 갈라져 보이게
+    a = np.asarray(im).astype(float) / 255.0
+    mask = Image.fromarray(((a[..., 3] > 0.12) * 255).astype("uint8")).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
+    solid = np.asarray(mask).astype(float) / 255.0  # 기수 안쪽 (속이 비치지 않게 밝은 먹으로 메움)
+    edge = np.asarray(mask.filter(ImageFilter.MaxFilter(5))).astype(float) / 255.0
+    back = np.zeros_like(a)
+    back[..., :3] = np.where(solid[..., None] > 0.5, RIDER_LIGHT * 0.82, DARK * 0.7)
+    back[..., 3] = np.maximum(solid, edge * 0.9)
+    base = Image.fromarray((back * 255).astype("uint8"))
+    base.alpha_composite(im)
+    b = np.asarray(base).astype(float)
+    n = max(int(b.shape[0] * 0.14), 1)
+    b[-n:, :, 3] *= np.linspace(1.0, 0.0, n)[:, None]  # 허리 아래는 말 몸 속으로 흐리게 (곧은 자른 자국 없이)
+    return Image.fromarray(b.astype("uint8"))
 
 
 def saddle(horse):
