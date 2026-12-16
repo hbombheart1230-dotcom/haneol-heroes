@@ -126,9 +126,14 @@ func _draw() -> void:
 		return
 	var r := boss.body_radius * EnemySprite.look(boss)
 	var t := minf(age, total - d.hush)  # 정적: 움직임이 멈춘다
-	if d.ring_art:
-		var rr := r * lerpf(d.ring_from, d.ring_to, k)
-		draw_texture_rect(d.ring_art, Rect2(Vector2(-rr, -rr * 0.6), Vector2(rr * 2.0, rr * 1.2)), false, Color(d.color, d.ring_alpha * k))
+	var rr := r * lerpf(d.ring_from, d.ring_to, k)  # 좁혀 드는 고리: 끊긴 거친 붓 호 몇 개 (완전한 원 아님, Codex 12-17 FIX)
+	var spin := t * d.ring_spin
+	var gap := TAU / maxf(float(d.ring_arcs), 1.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.6))
+	for i in d.ring_arcs:
+		var a0 := spin + gap * float(i) + 0.35 * sin(float(i) * 2.3)
+		InkPaint.arc(self, Vector2.ZERO, rr, a0, a0 + gap * d.ring_fill, d.ring_width * lerpf(0.6, 1.0, k), Color(d.ring_color, d.ring_alpha * k), 10)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if d.mote_art:  # 붓 줄기: 머리(굵은 쪽)가 대장 쪽, 꼬리가 바깥으로 — 빨려 드는 기운
 		var core := Vector2(0, -r * 0.6)
 		for i in d.motes:

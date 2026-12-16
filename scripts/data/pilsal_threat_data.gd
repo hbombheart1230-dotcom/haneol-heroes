@@ -20,7 +20,7 @@ const PATH := "res://data/feel/pilsal_threat.tres"
 @export var mote_art: Texture2D
 @export var ring_art: Texture2D
 ## 한지빛 (금·빨강·보라 아님: 어둠 위에서 읽히게).
-@export var color: Color = Color(0.93, 0.89, 0.8, 1.0)
+@export var color: Color = Color(0.84, 0.8, 0.72, 1.0)
 ## 방울 수 (한 번에 보이는) · 크기 (몸 반지름 배수) · 시작 거리 (몸 반지름 배수).
 @export var motes: int = 12
 ## 줄기 길이 · 굵기 (몸 반지름 배수): 붓 획이 대장 쪽으로 빨려 든다 (둥근 점 아님).
@@ -33,6 +33,12 @@ const PATH := "res://data/feel/pilsal_threat.tres"
 @export var ring_from: float = 3.2
 @export var ring_to: float = 1.1
 @export var ring_alpha: float = 0.85
+## 고리 붓 호: 개수 · 한 칸에서 칠하는 몫 (나머지는 틈) · 굵기 · 도는 빠르기 (라디안/초) · 색 (탁한 한지, 금 아님).
+@export var ring_arcs: int = 4
+@export var ring_fill: float = 0.62
+@export var ring_width: float = 14.0
+@export var ring_spin: float = 0.9
+@export var ring_color: Color = Color(0.8, 0.76, 0.68, 1.0)
 ## 정적 직전에 그림이 가장 짙은 몫 (0~1 시간 대비 곡선 지수).
 @export var build_pow: float = 1.6
 
