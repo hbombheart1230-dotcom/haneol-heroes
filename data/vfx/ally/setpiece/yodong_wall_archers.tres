@@ -3,7 +3,7 @@
 ; 요동 역사 장면 (12-16): 402 숙군성 — 고구려군이 성을 치자 모용귀가 성을 버리고 달아남. 성벽(화면 위)에서 고구려 궁수 화살 비.
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="9_moment"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_rain.tres" id="9_moment"]
 
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_rain.tres" id="9_beats"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/yodong_rain.tres" id="9_sound"]
