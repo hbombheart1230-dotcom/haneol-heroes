@@ -49,6 +49,7 @@ static func decal_material(base: ShaderMaterial) -> ShaderMaterial:
 	m.set_shader_parameter("reveal_soft", d.decal_soft)
 	m.set_shader_parameter("reveal_jitter", d.decal_jitter)
 	m.set_shader_parameter("reveal_front_ink", d.decal_front_ink)
+	m.set_shader_parameter("reveal_life", d.decal_life)
 	return m
 
 

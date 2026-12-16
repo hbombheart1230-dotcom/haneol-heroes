@@ -17,3 +17,4 @@ dragon_tail_dry = 0.5
 decal_soft = 0.22
 decal_jitter = 0.35
 decal_front_ink = 0.35
+decal_life = 0.85

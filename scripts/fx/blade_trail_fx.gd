@@ -26,6 +26,9 @@ var _pts: Array[Dictionary] = []
 var _clock: float = 0.0
 ## 띠 색 (영웅마다 heroes[id].color, 없으면 data.color).
 var color := Color.WHITE
+## 띠 폭 몫·점 수명 (영웅마다 heroes[id].blade_share·life, 없으면 data 값): 긴 창은 좁게.
+var share: float = 0.35
+var life: float = 0.22
 
 
 static func load_data() -> BladeTrailData:
@@ -45,6 +48,8 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	fx._tip = h.get("tip", Vector3.ZERO)
 	fx._slots = h.get("slots", {})
 	fx.color = h.get("color", d.color)
+	fx.share = float(h.get("blade_share", d.blade_share))
+	fx.life = float(h.get("life", d.life))
 	fx.set_meta(&"bone_name", String(h.get("bone", "RightHand")))
 	fx.name = "BladeTrailFx"
 	view.add_child(fx)
@@ -71,7 +76,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	while not _pts.is_empty() and _clock - float(_pts[0]["t"]) > data.life:
+	while not _pts.is_empty() and _clock - float(_pts[0]["t"]) > life:
 		_pts.pop_front()
 	if _left > 0.0:
 		_left -= delta
@@ -90,7 +95,7 @@ func _sample() -> void:
 		return
 	var hand := _skel.global_transform * _skel.get_bone_global_pose(_bone)
 	var tip := _to_world(hand * _tip)
-	var base := _to_world(hand * (_tip * (1.0 - data.blade_share)))
+	var base := _to_world(hand * (_tip * (1.0 - share)))
 	if not _pts.is_empty() and (_pts[-1]["tip"] as Vector2).distance_to(tip) < data.min_step:
 		return
 	_pts.append({"tip": tip, "base": base, "t": _clock})
@@ -116,7 +121,7 @@ func _draw() -> void:
 	var idx := PackedInt32Array()
 	for i in n:
 		var p: Dictionary = _pts[n - 1 - i]  # 0 = 새것 (칼끝, 굵은 털 쪽)
-		var age := clampf((_clock - float(p["t"])) / maxf(data.life, 0.001), 0.0, 1.0)
+		var age := clampf((_clock - float(p["t"])) / maxf(life, 0.001), 0.0, 1.0)
 		var tip: Vector2 = p["tip"]
 		var base: Vector2 = p["base"]
 		var w := 1.0 - age  # 끝으로 갈수록 칼끝 쪽으로 좁아진다

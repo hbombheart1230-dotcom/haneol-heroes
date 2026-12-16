@@ -76,28 +76,4 @@ items = Array[Dictionary]([{
 "prop": "on",
 "res": "res://data/vfx/ally/look/summon.tres",
 "values": [false, true]
-}, {
-"default": 0,
-"id": &"impact_flip",
-"label": "붓 물보라 넘김 그림 (다)",
-"names": ["끔", "켬"],
-"prop": "flip_on",
-"res": "res://data/vfx/impact_extras.tres",
-"values": [false, true]
-}, {
-"default": 0,
-"id": &"impact_particles",
-"label": "먹 튀김 입자 (라)",
-"names": ["끔", "켬"],
-"prop": "part_on",
-"res": "res://data/vfx/impact_extras.tres",
-"values": [false, true]
-}, {
-"default": 0,
-"id": &"impact_shock",
-"label": "맞는 순간 일렁임 (라)",
-"names": ["끔", "켬"],
-"prop": "shock_on",
-"res": "res://data/vfx/impact_extras.tres",
-"values": [false, true]
 }])

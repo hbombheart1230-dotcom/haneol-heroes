@@ -25,3 +25,5 @@ extends Resource
 @export var decal_soft: float = 0.22
 @export var decal_jitter: float = 0.35
 @export var decal_front_ink: float = 0.35
+## 칠하는 동안 색 계산에 쓰는 수명 (1이면 띠 그림의 '나오는 번쩍'이 칠하는 내내 하얗게 — 광개토 낙뢰가 희게 떴다, Codex 12-16).
+@export var decal_life: float = 0.85

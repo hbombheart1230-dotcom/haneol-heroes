@@ -37,6 +37,7 @@ uniform bool reveal_mode = false;
 uniform float reveal_soft = 0.22;
 uniform float reveal_jitter = 0.35;
 uniform float reveal_front_ink = 0.35;
+uniform float reveal_life = 0.85;  // 칠하는 동안 색 계산에 쓰는 수명 (1이면 띠 그림 '나오는 번쩍'이 가득 하얗게 뜬다)
 
 varying vec4 vcol;
 
@@ -45,7 +46,7 @@ void vertex() {
 }
 
 void fragment() {
-	float va = reveal_mode ? 1.0 : vcol.a;  // 수명 (칠함 층은 가득)
+	float va = reveal_mode ? reveal_life : vcol.a;  // 수명 (칠함 층은 거의 가득)
 	vec2 uv = UV;
 	bool ramped = !tinted && vcol.g >= 0.5;
 	float row = tinted ? 0.0 : floor(vcol.b * 18.0 + 0.001);  // VfxRamp.ROWS (띠 칸 아홉 × 기본·짙은 띠)
