@@ -1,0 +1,22 @@
+class_name PilsalAnswerData
+extends Resource
+## 우두머리마다 제 필살 답 (12-17 사용자 결정: 화면에 보이는 것을 하면 필살이 접히고 그로기, 못 하면 '무조건 맞는다').
+## BossFrameData.pilsal_answer에 건다. 필살이 걸리면 (BossBigBeat._arm) 우두머리가 time초 기를 모으는 동안 답 물체를 세우고,
+## 다 깨면 필살 접힘 + 그로기, 시간이 지나면 남은 물체가 걷히고 마지막 칼은 피할 수 없다 (BossPilsalAnswer).
+
+enum Kind { NONE, SEALS, FAR }
+
+## SEALS 몸 둘레 약점 도장 (모용희 얼음 燕) · FAR 멀리 있는 것 (시마즈 북 신호수).
+@export var kind: Kind = Kind.NONE
+## 세울 답 물체 (서 있기만 하는 적 자료).
+@export var target: EnemyData
+@export var count: int = 3
+## SEALS: 몸 그림 반지름 × ring_mult + ring_px 둘레. FAR: 전장 가운데 둘레 far_px (첫째는 우두머리 반대쪽, BossFlagFar.points).
+@export var ring_mult: float = 1.15
+@export var ring_px: float = 46.0
+@export var far_px: float = 330.0
+## 답 창 (초) — 우두머리가 기를 모으며 서 있는 동안.
+@export var time: float = 4.0
+## 처음 hint_times번 크게 붓 글 (판마다).
+@export var hint: String = ""
+@export var hint_times: int = 2

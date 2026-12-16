@@ -12,7 +12,7 @@ func test_press_sets_exist_and_default_to_now() -> void:
 		var s := BossModePick.set_for(id)
 		assert_object(s).override_failure_message(String(id)).is_not_null()
 		assert_str(String(s.pick.id)).is_equal("now")
-		assert_int(s.modes.size()).is_equal(2)
+		assert_int(s.modes.size()).is_greater_equal(2)
 	assert_str(String(BossModePick.set_for(&"waegun_commander").boss_id)).is_equal("waegun_commander")
 	assert_object(BossModePick.set_for(&"cc_frog")).is_null()
 
@@ -53,7 +53,7 @@ func test_groggy_after_dodge_by_choice() -> void:
 
 
 func test_switches_are_listed_and_default_to_now() -> void:
-	var want := {"boss_press_yodong_murongxi": 2, "boss_press_tsushima_pirate_chief": 2, "waki_flags": 2, "waki_dodge_groggy": 3}
+	var want := {"boss_press_yodong_murongxi": 3, "boss_press_tsushima_pirate_chief": 2, "waki_flags": 2, "waki_dodge_groggy": 3, "boss_answer_noryang_shimazu": 2}
 	var seen := 0
 	for it in TestToggles.items():
 		var id := String(it.get("id", ""))
@@ -61,7 +61,7 @@ func test_switches_are_listed_and_default_to_now() -> void:
 			seen += 1
 			assert_int((it["names"] as Array).size()).override_failure_message(id).is_equal(int(want[id]))
 			assert_int(int(it.get("default", -1))).override_failure_message(id).is_equal(0)
-	assert_int(seen).is_equal(4)
+	assert_int(seen).is_equal(5)
 	var f := load("res://data/combat/boss_frame_vfast.tres") as BossFrameData
 	assert_float(f.flag_far_px).is_equal(0.0)  # 파일 값 = 지금
 	assert_int(f.pilsal_groggy_need).is_equal(0)

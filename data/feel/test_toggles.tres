@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_now.tres" id="bp_yodong_murongxi_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_press.tres" id="bp_yodong_murongxi_press"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_seal.tres" id="bp_yodong_murongxi_seal"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_now.tres" id="ba_shimazu_now"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_drum.tres" id="ba_shimazu_drum"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_now.tres" id="bp_tsushima_pirate_chief_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_press.tres" id="bp_tsushima_pirate_chief_press"]
 
@@ -91,11 +94,11 @@ items = Array[Dictionary]([{
 }, {
 "default": 0,
 "id": &"boss_press_yodong_murongxi",
-"label": "모용희 압박 (와키식)",
-"names": ["지금", "와키식"],
+"label": "모용희 필살",
+"names": ["지금", "와키식", "도장"],
 "prop": "pick",
 "res": "res://data/enemies/boss_modes/yodong_murongxi.tres",
-"values": [ExtResource("bp_yodong_murongxi_now"), ExtResource("bp_yodong_murongxi_press")]
+"values": [ExtResource("bp_yodong_murongxi_now"), ExtResource("bp_yodong_murongxi_press"), ExtResource("bp_yodong_murongxi_seal")]
 }, {
 "default": 0,
 "id": &"boss_press_tsushima_pirate_chief",
@@ -127,4 +130,12 @@ items = Array[Dictionary]([{
 "prop": "pilsal_groggy_need",
 "res": "res://data/combat/boss_frame_vfast.tres",
 "values": [0, 1, 2]
+}, {
+"default": 0,
+"id": &"boss_answer_noryang_shimazu",
+"label": "시마즈 필살",
+"names": ["지금", "북수"],
+"prop": "pick",
+"res": "res://data/enemies/boss_modes/noryang_shimazu.tres",
+"values": [ExtResource("ba_shimazu_now"), ExtResource("ba_shimazu_drum")]
 }])

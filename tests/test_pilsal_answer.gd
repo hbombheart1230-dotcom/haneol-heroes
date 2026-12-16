@@ -1,0 +1,46 @@
+extends GdUnitTestSuite
+## 필살 답 (12-17 사용자: 대장마다 제 답 + "필살기가 발동되면 무조건 맞는다"): 자료·자리·반드시 맞는 표시.
+
+
+func test_ring_spreads_from_the_top() -> void:
+	var pts := BossPilsalAnswer.ring(Vector2.ZERO, 100.0, 3)
+	assert_int(pts.size()).is_equal(3)
+	assert_vector(pts[0]).is_equal_approx(Vector2(0, -100), Vector2(0.01, 0.01))
+	for i in 3:
+		assert_float(pts[i].length()).is_equal_approx(100.0, 0.01)
+
+
+func test_answer_frames_turn_off_the_gauge_and_must_hit() -> void:
+	for p: String in ["res://data/combat/boss_frame_murongxi_seal.tres", "res://data/combat/boss_frame_shimazu_drum.tres"]:
+		var f := load(p) as BossFrameData
+		assert_float(f.check_time).override_failure_message(p).is_equal(0.0)  # 연타로 안 접힘
+		assert_bool(f.pilsal_must_hit).is_true()
+		assert_object(f.pilsal_answer).is_not_null()
+		assert_object(f.pilsal_answer.target).is_not_null()
+		assert_str(f.pilsal_answer.hint).is_not_empty()
+		assert_float(f.pilsal_answer.target.move_speed).is_equal(0.0)  # 서 있기만
+
+
+func test_default_frames_are_unchanged() -> void:
+	for p: String in ["res://data/combat/boss_frame_murongxi.tres", "res://data/combat/boss_frame_shimazu.tres", "res://data/combat/boss_frame_vfast.tres"]:
+		var f := load(p) as BossFrameData
+		assert_object(f.pilsal_answer).override_failure_message(p).is_null()
+		assert_bool(f.pilsal_must_hit).is_false()
+
+
+func test_forced_strike_only_when_marked() -> void:
+	var a := EnemyAttack.new(EnemyAttackData.new())
+	assert_object(BossPilsalAnswer.forced(a, null)).is_null()  # 표시 없으면 평소 판정
+	a.set_meta(BossPilsalAnswer.ATTACK_MUST, true)
+	assert_int(int(BossPilsalAnswer.forced(a, null))).is_equal(EnemyAttack.Result.MISSED)  # 영웅 없음
+	assert_bool(a.has_meta(BossPilsalAnswer.ATTACK_MUST)).is_false()  # 한 번 쓰면 지움
+
+
+func test_answer_modes_pick_the_answer_frames() -> void:
+	OS.set_environment("HH_BOSS_MODE", "seal")
+	var c := BossModePick.apply(load("res://data/enemies/yodong_murongxi.tres") as EnemyData)
+	assert_object(c.boss_feel.frame.pilsal_answer).is_not_null()
+	OS.set_environment("HH_BOSS_MODE", "drum")
+	c = BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData)
+	assert_int(c.boss_feel.frame.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.FAR)
+	OS.set_environment("HH_BOSS_MODE", "")
