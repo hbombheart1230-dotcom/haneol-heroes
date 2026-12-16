@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_bf")
-min_tier = 3
+min_tier = 0
 flash_time = 0.06
 relock_time = 0.3

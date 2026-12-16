@@ -49,6 +49,9 @@ extends Resource
 ## 4 = 한지색 실루엣 + 먹 테두리 한 칸 (기본: 사용자 선택, 네 무대 바닥에서 확인). 1·2·4는 flash_frame_time초 동안만 꽉 차게.
 @export_enum("white", "red", "ink_seal", "white_seal", "hanji_ink") var hit_flash_style: int = 4
 @export var flash_frame_time: float = 0.035
+## 실루엣 번쩍(1·2·4)의 꽉 참 정도 (12-16 '회색 X' — 한지 실루엣이 적 몸을 덮어 몸이 안 보였다, 겹친 무리는 한 장의 찢긴 한지처럼).
+## 1 = 예전 (몸 전체를 한지색으로), 0.5 = 몸 그림이 비친다 (먹 테두리는 그대로). 시험 스위치 '맞음 번쩍 옅게'.
+@export_range(0.0, 1.0) var silhouette_mix: float = 1.0
 @export var red_silhouette: Color = Color(0.86, 0.08, 0.05)
 @export var ink_silhouette: Color = Color(0.07, 0.05, 0.05)
 @export var seal_rim: Color = Color(0.82, 0.16, 0.1, 1.0)

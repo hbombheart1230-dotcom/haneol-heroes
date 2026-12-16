@@ -138,6 +138,7 @@ func test_flag_expiry_or_cleanup_does_not_cut() -> void:
 
 
 func test_blocked_hit_mark_per_boss_with_gap() -> void:
+	frame.flag.block_read = false  # 스위치 '지금': 몸 위 회색 획 (새로는 BossArmorFx 줄·깃발). 틀의 깃발은 사본
 	var b := _boss()
 	var b2 := _boss()
 	BossFlag.on_blocked_hit(b)
@@ -150,6 +151,17 @@ func test_blocked_hit_mark_per_boss_with_gap() -> void:
 	b.set_meta(BossFlag.BLOCK_AT, t0 - BossArmorFx.GAP - 0.01)  # 틈 지남
 	BossFlag.on_blocked_hit(b)
 	assert_float(float(b.get_meta(BossFlag.BLOCK_AT))).is_greater(t0 - BossArmorFx.GAP)
+
+
+## 12-16 '회색 X' 막힘 읽기 (스위치 새로, 기본): 몸 위 회색 획 없음, 막힘 데이터가 켜져 있다.
+func test_block_read_default_skips_body_strokes() -> void:
+	var fd := load(BossArmorFx.FLAG_PATH) as BossFlagData
+	assert_bool(fd.block_read).is_true()
+	assert_object(BossArmorFx.read_data()).is_same(fd)
+	assert_bool(frame.flag.block_read).is_true()  # 틀 사본도 파일 값
+	var b := _boss()
+	BossFlag.on_blocked_hit(b)
+	assert_bool(b.has_meta(BossFlag.BLOCK_AT)).is_false()
 
 
 ## 그로기 뒤 쉼 동안엔 필살(셈)을 걸지 않는다 — 셈이 안 깎이는 때라 걸면 못 깨는 셈이 된다 (메인 12-14). 한 번 친 뒤 건다.

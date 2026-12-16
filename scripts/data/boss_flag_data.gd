@@ -37,6 +37,18 @@ extends Resource
 @export var block_stroke_life: float = 0.35
 @export var block_color: Color = Color(0.7, 0.69, 0.66, 0.85)
 
+@export_group("막힘 읽기 (12-16 '회색 X', 시험 스위치 '막힘 표시')")
+## 켜면: 몸 위 불똥·회색 획 대신 — 몸 옆에 '막힘' 붓 글자, 우두머리 가슴에서 살아 있는 깃발까지 한지빛 먹 줄,
+## 깃발이 한 번 번쩍 (깃발이 서 있어서 막힌다). 몸은 덮지 않는다. 끄면 예전 (불똥 + 회색 획).
+@export var block_read: bool = false
+## '막힘' 글자를 몸 가장자리에서 옆으로 더 띄우는 거리 (px).
+@export var block_side_px: float = 26.0
+@export var tether_width: float = 7.0
+@export var tether_life: float = 0.4
+@export var tether_color: Color = Color(0.95, 0.91, 0.82, 0.6)
+## 막힐 때 깃발 번쩍 (초, 0이면 없음).
+@export var flag_pulse: float = 0.08
+
 @export_group("꺾기 (BossFlag.on_broken)")
 ## 영웅이 군기를 꺾으면 우두머리 무력화 게이지를 이 몫(게이지 크기 비율)만큼 깎는다 (체크·영웅 배율 없이 그대로).
 @export var break_cut: float = 0.35

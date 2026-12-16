@@ -31,18 +31,31 @@ func _enemy(boss: bool, elite: bool = false) -> FakeEnemy:
 
 func test_data_values() -> void:
 	var bf := BossFlashData.get_default()
-	assert_int(bf.min_tier).is_equal(3)
+	assert_int(bf.min_tier).is_equal(0)  # 12-16 시험 스위치 '맞음 번쩍·막힘 표시' 새로(기본): 모든 적이 실제 시각 짧은 번쩍 (지금 = 3)
 	assert_float(bf.flash_time).is_equal_approx(0.06, 0.0001)
 	assert_float(bf.relock_time).is_equal_approx(0.3, 0.0001)
 
 
 func test_grunt_and_elite_unchanged() -> void:
+	var bf := BossFlashData.get_default()
+	var was := bf.min_tier
+	bf.min_tier = 3  # 스위치 '지금': 대장급만
 	for e in [_enemy(false), _enemy(false, true)]:
 		BossFlash.hit(e, 0.15)
 		assert_float(e._flash).is_equal(0.15)
 		assert_bool(e.has_meta(BossFlash.END_MS)).is_false()
 		assert_float(BossFlash.left(e, e._flash)).is_equal(0.15)  # 게임 시간 값 그대로
 		assert_float(BossFlash.total(e, 0.15)).is_equal(0.15)
+	bf.min_tier = was
+
+
+## 12-16 '회색 X' (스위치 새로): 잡몹도 실제 시각 0.06초 — 멈춤(×0.05)이 한지 실루엣을 늘리지 않는다.
+func test_grunt_real_time_flash_when_switch_new() -> void:
+	var e := _enemy(false)
+	BossFlash.hit(e, 0.15)
+	assert_float(BossFlash.left(e, e._flash)).is_equal_approx(0.06, 0.001)
+	_now += 70
+	assert_float(BossFlash.left(e, 99.0)).is_equal(0.0)
 
 
 func test_boss_flash_counts_real_time() -> void:

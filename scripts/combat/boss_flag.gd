@@ -51,7 +51,7 @@ static func on_broken(e: Enemy) -> void:
 ## 막는 상태에서 맞음 (BossFrame.on_hit, BossArmorFx '막힘' 글과 같은 틈): 회색·흰 먹 획이 몸에서 튄다. 난수 없음 (시뮬 씨앗 그대로).
 static func on_blocked_hit(e: Enemy) -> void:
 	var d := data_of(e)
-	if d == null or d.block_strokes <= 0 or GameTime.clock.is_valid():
+	if d == null or d.block_strokes <= 0 or d.block_read or GameTime.clock.is_valid():  # 막힘 읽기: BossArmorFx가 줄·깃발로
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(e.get_meta(BLOCK_AT, -INF)) < BossArmorFx.GAP:

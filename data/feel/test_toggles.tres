@@ -84,4 +84,23 @@ items = Array[Dictionary]([{
 "prop": "enabled",
 "res": "res://data/combat/air_juggle.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"guard_read",
+"label": "맞음 번쩍·막힘 표시",
+"names": ["새로", "지금"],
+"parts": [{
+"prop": "min_tier",
+"res": "res://data/feel/boss_flash.tres",
+"values": [0, 3]
+}, {
+"prop": "reaction:silhouette_mix",
+"res": "res://data/feel/combat_feel.tres",
+"values": [0.5, 1.0]
+}, {
+"prop": "block_read",
+"res": "res://data/combat/boss_flag.tres",
+"values": [true, false]
+}],
+"values": [true, false]
 }])

@@ -147,7 +147,7 @@ func test_white_flash_goes_through_shader() -> void:
 	e.health.damage(3)
 	e._physics_process(DT)
 	assert_object(e.sprite.material).is_not_null()
-	assert_float(float(_param(e, &"flash"))).is_greater(0.5)
+	assert_float(float(_param(e, &"flash"))).is_greater_equal(minf(Feedback.feel_data().reaction_data().silhouette_mix, 0.5))  # 실루엣 꽉 참 = silhouette_mix (12-16 기본 0.5)
 	assert_float(e.sprite.modulate.r).is_less_equal(1.0)
 	for i in 12:
 		e._physics_process(DT)
@@ -236,7 +236,7 @@ func test_default_hanji_silhouette_on_enemy() -> void:
 	e._physics_process(DT)
 	var rd := Feedback.feel_data().reaction_data()
 	assert_int(rd.hit_flash_style).is_equal(4)
-	assert_float(float(_param(e, &"flash"))).is_equal(1.0)
+	assert_float(float(_param(e, &"flash"))).is_equal_approx(rd.silhouette_mix, 0.0001)  # 12-16: 몸 그림이 비치게 (기본 0.5)
 	assert_bool(Color(_param(e, &"flash_color")).is_equal_approx(rd.hanji_silhouette)).is_true()
 	assert_bool(Color(_param(e, &"flash_rim")).is_equal_approx(rd.ink_rim)).is_true()
 	for i in 12:
@@ -261,7 +261,7 @@ func test_flash_rides_on_modulate_and_material_stays_shared() -> void:
 	a._physics_process(DT)
 	b._physics_process(DT)
 	assert_object(a.sprite.material).is_same(b.sprite.material)
-	assert_float(float(_param(a, &"flash"))).is_equal(1.0)
+	assert_float(float(_param(a, &"flash"))).is_equal_approx(Feedback.feel_data().reaction_data().silhouette_mix, 0.0001)
 	assert_float(float(_param(b, &"flash"))).is_equal(0.0)
 	assert_float(b.sprite.modulate.a).is_less_equal(1.0)
 	for sh in ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live.gdshader"]:
