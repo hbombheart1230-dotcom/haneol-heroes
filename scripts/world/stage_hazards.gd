@@ -49,7 +49,7 @@ func _apply_tempo(n: Node) -> void:
 func event_free(asker: Node) -> bool:
 	if EnemyAttack.now_sec() < _quiet_until or SetPieceHush.holding():  # 역사 장면 동안 다른 사건도 쉰다
 		return false
-	if is_inside_tree() and PilsalThreat.holds_events(get_tree()):  # 반드시 맞는 필살 칼 동안 새 예고 미룸 (스위치 '필살 위협')
+	if must_hold():
 		return false
 	for c in get_children():
 		var k: Variant = c.get(&"clock")
@@ -58,6 +58,11 @@ func event_free(asker: Node) -> bool:
 		if c != asker and c.has_method(&"lingering") and c.call(&"lingering"):
 			return false  # 남은 소용돌이·눈보라도 보이는 위험 하나
 	return not big_tell_now()
+
+
+## 반드시 맞는 필살 칼 동안: 전장 사건·불씨 등 새 예고를 미룬다 (이미 시작한 예고는 끝까지, 스위치 '필살 위협', 메인 12-17).
+func must_hold() -> bool:
+	return is_inside_tree() and PilsalThreat.holds_events(get_tree())
 
 
 ## 우두머리가 큰 한 방을 겨누는 중인가 (BossHush.big_tell: 큰 박자 외침부터 쓰러짐 창 끝까지 포함).

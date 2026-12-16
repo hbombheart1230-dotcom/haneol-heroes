@@ -92,7 +92,7 @@ func _douse(pos: Vector2, r: float) -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	if host:
-		match clock.step(delta, host.running(), host.boss()):
+		match clock.step(delta, host.running() and not host.must_hold(), host.boss()):  # 반드시 맞는 필살 칼 동안 새 불씨 미룸
 			HazardClock.Event.WARN:
 				ember = _pick_ember()
 			HazardClock.Event.STRIKE:
