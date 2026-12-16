@@ -46,6 +46,11 @@ const PATH := "res://data/feel/pilsal_threat.tres"
 ## 답 못 한 마지막 칼: 바닥 영역 예고를 감춘다 (피할 모양이 거짓말하지 않게) · 하늘을 이만큼까지 더 어둡게.
 @export var must_hide_tell: bool = true
 @export var must_sky_max: float = 0.85
+## 정적부터 영웅 몸에 그어진 먹 베임 (먹색, 빨강 아님) · 길이(px) · 진하기 · 영웅 발에서 올림(px).
+@export var doom_color: Color = Color(0.05, 0.04, 0.06, 1.0)
+@export var doom_size: float = 150.0
+@export var doom_alpha: float = 0.9
+@export var doom_lift: float = 40.0
 
 @export_group("답만 밝게")
 ## 답 물체(그룹 pilsal_answer, 없으면 영웅) 둘레 붓 테두리: 색(밝은 한지, 금·빨강 아님) · 알파 · 반지름(px) · 굵기 · 숨 빠르기(Hz). 알파 0이면 끔.
