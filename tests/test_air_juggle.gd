@@ -190,7 +190,8 @@ func test_switch_off() -> void:
 	var found := false
 	for it: Dictionary in (load("res://data/feel/test_toggles.tres") as TestTogglesData).items:
 		if it["id"] == &"air_juggle":
-			found = it["res"] == AirJuggleData.PATH and it["values"] == [true, false] and int(it["default"]) == 0
+			var cell: Dictionary = (it["parts"] as Array)[0]  # 위로 / 20.9 / 끔 (12-16 위로 읽기): 첫 칸 enabled
+			found = cell["res"] == AirJuggleData.PATH and cell["prop"] == "enabled" and cell["values"] == [true, true, false] and int(it["default"]) == 0
 	assert_bool(found).is_true()
 
 
