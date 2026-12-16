@@ -7,6 +7,7 @@ extends RefCounted
 ## "cut": {"boxes": [...], "point": [x, y, z]} — 손에 묶은 뒤 그 상자 안 정점을 한 점으로 모은다 (모델이 칼끝을 바닥에 꺾어 눕혀 만든 경우).
 ## 숫자 7개 [x0, y0, z0, x1, y1, z1, r]는 캡슐(두 점을 잇는 선에서 r 안): 비스듬한 창 자루만 골라 묶는다
 ## (상자는 자루 옆의 소매·발까지 잡아 손에 붙여 버렸다 — 왜군 병사 창이 꺾이고 떨어지던 원인, 2026-11-23).
+## "grow": g — 안쪽에서 삼각형으로 이어진 꼭짓점을 g만큼 부풀린 모양 안에서 더 묶는다 (넓은 칼날이 반만 묶여 찢어지지 않게).
 
 
 ## 상자 안이면 true.
@@ -39,15 +40,85 @@ static func bind_index(skin: Skin, skel: Skeleton3D, bone: String) -> int:
 	return -1
 
 
+## 상자·캡슐을 g만큼 부풀린 사본.
+static func inflate(boxes: Array, g: float) -> Array:
+	var out := []
+	for b in boxes:
+		if b.size() >= 7:
+			out.append([b[0], b[1], b[2], b[3], b[4], b[5], float(b[6]) + g])
+		else:
+			out.append([float(b[0]) - g, float(b[1]) - g, float(b[2]) - g, float(b[3]) + g, float(b[4]) + g, float(b[5]) + g])
+	return out
+
+
+## 묶을 꼭짓점 표시. grow > 0이면 안쪽 꼭짓점에서 삼각형으로 이어진 꼭짓점을 grow만큼 부풀린 모양 안에서 넓혀 간다
+## (같은 자리 꼭짓점 = UV 솔기도 함께): 넓은 칼날·굽은 칼이 캡슐 밖으로 삐져나와 반만 손에 묶여 찢어지던 것 (12-16).
+static func select(verts: PackedVector3Array, indices: PackedInt32Array, boxes: Array, grow: float) -> PackedByteArray:
+	var sel := PackedByteArray()
+	sel.resize(verts.size())
+	for i in verts.size():
+		sel[i] = 1 if inside(verts[i], boxes) else 0
+	if grow <= 0.0 or indices.is_empty():
+		return sel
+	var outer := inflate(boxes, grow)
+	var ok := PackedByteArray()
+	ok.resize(verts.size())
+	var same := {}  # 자리 → 꼭짓점들
+	for i in verts.size():
+		ok[i] = 1 if inside(verts[i], outer) else 0
+		if ok[i]:
+			var k := verts[i].snappedf(0.0001)
+			if not same.has(k):
+				same[k] = PackedInt32Array()
+			same[k].append(i)
+	var near := {}  # 부푼 모양 안 꼭짓점 → 이웃 (모양 안 삼각형만)
+	for t in range(0, indices.size() - 2, 3):
+		var tri := [indices[t], indices[t + 1], indices[t + 2]]
+		for v: int in tri:
+			if ok[v]:
+				if not near.has(v):
+					near[v] = PackedInt32Array()
+				for w: int in tri:
+					if w != v and ok[w]:
+						near[v].append(w)
+	var queue := PackedInt32Array()
+	for i in verts.size():
+		if sel[i] and ok[i]:
+			queue.append(i)
+	var head := 0
+	while head < queue.size():
+		var v := queue[head]
+		head += 1
+		var nb: PackedInt32Array = near.get(v, PackedInt32Array())
+		for w in nb:
+			if sel[w]:
+				continue
+			for u: int in same[verts[w].snappedf(0.0001)]:
+				if not sel[u]:
+					sel[u] = 1
+					queue.append(u)
+	# 같은 자리 꼭짓점 (솔기): 처음 안쪽 것도 짝을 맞춘다
+	for k in same:
+		var g: PackedInt32Array = same[k]
+		var any := false
+		for u in g:
+			any = any or sel[u] == 1
+		if any:
+			for u in g:
+				sel[u] = 1
+	return sel
+
+
 ## 한 표면의 뼈·가중치 배열을 고친다. 고친 꼭짓점 수를 돌려준다.
 static func rebind(verts: PackedVector3Array, bones: PackedInt32Array, weights: PackedFloat32Array,
-		boxes: Array, bind: int) -> int:
+		boxes: Array, bind: int, indices := PackedInt32Array(), grow := 0.0) -> int:
 	if verts.is_empty() or bind < 0:
 		return 0
 	var per := bones.size() / verts.size()
+	var sel := select(verts, indices, boxes, grow)
 	var n := 0
 	for i in verts.size():
-		if not inside(verts[i], boxes):
+		if not sel[i]:
 			continue
 		n += 1
 		for j in per:
@@ -92,7 +163,8 @@ static func apply(model: Node, cfg: Dictionary) -> int:
 				total += hide_verts(hv, boxes, Vector3(hp[0], hp[1], hp[2]))
 				arr[Mesh.ARRAY_VERTEX] = hv
 			else:
-				total += rebind(arr[Mesh.ARRAY_VERTEX], bones, weights, boxes, bind)
+				var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+				total += rebind(arr[Mesh.ARRAY_VERTEX], bones, weights, boxes, bind, idx, float(cfg.get("grow", 0.0)))
 				if cfg.has("cut"):  # 바닥에 꺾여 누운 칼끝을 한 점으로 모아 끝을 뾰족하게 (이만주, 2026-12-13)
 					var cv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 					var cp: Array = cfg["cut"].get("point", [0, 0, 0])

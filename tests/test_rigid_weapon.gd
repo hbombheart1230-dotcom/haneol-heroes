@@ -73,14 +73,31 @@ func test_kurushima_blade_is_bound_to_the_hilt_bone() -> void:
 	assert_int(_bound_in_packed("myeong_kurushima", "myeong_kurushima")).is_greater(55)
 
 
-## 굽기 설정의 rigid 캡슐 안 정점이 모두 그 뼈 100%인지 보고 그 수를 돌려준다.
-func _bound_in_packed(job_name: String, model_dir: String) -> int:
+## 12-16 사용자 "4군6진 기마병 창이 휜다": 다라치 활이 손뼈와 말 엉덩이 상자(Hips, 키 1.0 아래)에 반씩 묶여 Z로 꺾임
+## → rigid 목록 둘째(손)가 활대·주먹을 다시 손뼈에. 하한 = 12-16 가공 때 손에 묶인 정점(활 678 중 캡슐 안)보다 조금 낮게.
+func test_four_garrisons_rider_bow_is_bound_to_the_hand() -> void:
+	assert_int(_bound_in_packed("fg_rider", "fg_rider", 1)).is_greater(600)
+
+
+## 굽기 설정의 rigid 캡슐 안 정점이 모두 그 뼈 100%인지 보고 그 수를 돌려준다 (rigid가 목록이면 at번째).
+func _bound_in_packed(job_name: String, model_dir: String, at := -1) -> int:
 	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % job_name))
-	var boxes: Array = job["rigid"]["boxes"]
-	var model: Node = auto_free((load("res://assets/live3d/%s/model.scn" % model_dir) as PackedScene).instantiate())
-	var mi := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var bone := RigidWeapon.bind_index(mi.skin, null, String(job["rigid"]["bone"]))
-	var arr := (mi.mesh as ArrayMesh).surface_get_arrays(0)
+	var rig: Dictionary = job["rigid"] if at < 0 else job["rigid"][at]
+	var boxes: Array = rig["boxes"]
+	# 장면을 만들지 않고 저장된 첫 스킨 메시만 읽는다 (나팔수 모델은 만들고 지우면 뿔 소품 노드 하나가 고아로 남는다 — 예전 모델도 같음, 12-16)
+	var st := (load("res://assets/live3d/%s/model.scn" % model_dir) as PackedScene).get_state()
+	var mesh: ArrayMesh = null
+	var skin: Skin = null
+	for ni in st.get_node_count():
+		if st.get_node_type(ni) != &"MeshInstance3D":
+			continue
+		for pi in st.get_node_property_count(ni):
+			match st.get_node_property_name(ni, pi):
+				&"mesh": mesh = st.get_node_property_value(ni, pi)
+				&"skin": skin = st.get_node_property_value(ni, pi)
+		break
+	var bone := RigidWeapon.bind_index(skin, null, String(rig["bone"]))
+	var arr := mesh.surface_get_arrays(0)
 	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
@@ -129,3 +146,28 @@ func test_mukpodo_bandit_binds_both_daggers() -> void:
 	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/mukpodo_squirrel.json"))
 	assert_array((job["rigid"] as Array).map(func(r: Dictionary) -> String: return String(r["bone"]))).is_equal(["LeftHand", "RightHand"])
 	assert_bool(job.has("recolor")).is_false()  # 원래 텍스처 색 그대로
+
+
+## grow (12-16): 캡슐 밖으로 삐져나온 칼날도 삼각형으로 이어져 있으면 부푼 모양 안에서 함께 묶는다. 안 이어진 것·먼 것은 그대로.
+func test_grow_takes_the_connected_blade_but_not_the_body() -> void:
+	# 0-1-2 칼날 띠 (2는 캡슐 밖 0.05), 3은 같은 자리 솔기, 4-5는 떨어진 몸 (이어지지 않음), 6은 이어졌지만 너무 멀다.
+	var verts := PackedVector3Array([Vector3(0, 0, 0), Vector3(0, 1, 0), Vector3(0.05, 0.5, 0), Vector3(0.05, 0.5, 0),
+		Vector3(0.04, 0.2, 0), Vector3(0.04, 0.3, 0), Vector3(0.5, 0.5, 0)])
+	var idx := PackedInt32Array([0, 1, 2, 4, 5, 4, 1, 2, 6])
+	var cap := [[0, 0, 0, 0, 1, 0, 0.01]]
+	var sel := RigidWeapon.select(verts, idx, cap, 0.06)
+	assert_array(Array(sel)).is_equal([1, 1, 1, 1, 0, 0, 0])
+	assert_array(Array(RigidWeapon.select(verts, idx, cap, 0.0))).is_equal([1, 1, 0, 0, 0, 0, 0])
+
+
+## 12-16 휜 창 (실시간 3D): 요동 나팔수 창·신라 무당 지팡이·여진 족장 철퇴가 손뼈에 (자루 아래가 다리·발끝에 묶여 휘던 것).
+func test_horn_spear_is_bound_to_the_hand() -> void:
+	assert_int(_bound_in_packed("yodong_horn", "yodong_horn")).is_greater(9000)
+
+
+func test_shaman_staff_is_bound_to_the_hand() -> void:
+	assert_int(_bound_in_packed("silla_shaman", "silla_shaman")).is_greater(850)
+
+
+func test_chieftain_mace_is_bound_to_the_hand() -> void:
+	assert_int(_bound_in_packed("jurchen_chieftain", "jurchen_chieftain")).is_greater(950)

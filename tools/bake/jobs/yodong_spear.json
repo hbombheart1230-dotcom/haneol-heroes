@@ -1,6 +1,20 @@
 {
   "name": "yodong_spear",
   "model": "res://assets/models/meshy/yodong_spear/web.glb",
+  "rigid": {
+    "bone": "RightHand",
+    "boxes": [
+      [
+        -0.35,
+        0.0,
+        0.17,
+        -0.36,
+        1.54,
+        0.16,
+        0.045
+      ]
+    ]
+  },
   "ortho_size": 2.2,
   "frame": 160,
   "style": "ink",
