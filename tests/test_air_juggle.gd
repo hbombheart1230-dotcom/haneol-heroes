@@ -93,16 +93,25 @@ func test_hard_and_hell_air_tech() -> void:
 	assert_float(h._stun_left).is_equal(0.0)
 
 
-## 공중에서 기절이 걸려도 높이는 그대로 굴러간다 (뇌진격 기절이 띄운 몸을 내려놓던 충돌).
-func test_stun_keeps_air_height() -> void:
-	var e := _enemy()
-	AirJuggle.launch(e, 70.0)
-	_step(e, 10)
-	var h := AirJuggle.height(e)
-	e.stun(1.0)
-	EnemySprite.pose(e, 0.0)
-	e._physics_process(DT)
-	assert_float(AirJuggle.height(e)).is_greater(h * 0.8)
+## 기술 기절(뇌진격·정복자는 시전 때 기절) 뒤 띄우면 공중이 기절을 대신한다: 밖에서 보면 묶인 몸 (북 일제·돌격·박자가
+## 예고를 걸지 않음), 내려앉은 뒤 남는 것은 착지 묶임뿐 (어려움은 없음). 상한에 걸린 또 띄우기도 같은 기절을 지운다 (독립 검토 12-16).
+func test_skill_stun_replaced_by_air() -> void:
+	for mode in [0, 1]:
+		var e := _enemy(SOLDIER, mode)
+		e.stun(0.5)
+		AirJuggle.launch(e, 70.0)
+		assert_float(e._stun_left).is_equal(0.0)
+		assert_bool(e.is_stunned()).is_true()  # 공중 = 묶임
+		while AirJuggle.flying(e):
+			e._physics_process(DT)
+		assert_float(e._stun_left).is_less_equal(AirJuggle.data().land_stun if mode == 0 else 0.0)
+	var h := _enemy(SOLDIER, 1)
+	AirJuggle.launch(h, 70.0)
+	while AirJuggle.relift(h):
+		pass
+	h.stun(0.5)
+	assert_bool(AirJuggle.launch(h, 70.0)).is_false()  # 상한
+	assert_float(h._stun_left).is_equal(0.0)
 
 
 ## 끌려 뜬 몸을 높이 없는 기술이 다시 날려도 그 자리에서 바닥으로 뚝 떨어지지 않고 떨어져 내려온다. 기절도 같음. 죽으면 바로.
@@ -194,7 +203,7 @@ func test_death_clears_air() -> void:
 	assert_float(AirJuggle.height(e)).is_equal(0.0)
 
 
-## 내리꽂기 그림 (AirSlamFx): 3타가 칠 때 맞은 높이의 세로 자취, 땅에 닿을 때 발밑 먼지 — 붓 그림, 잠깐 뒤 사라짐.
+## 내리꽂기 그림 (AirSlamFx): 3타가 칠 때는 높이만 적고, 땅에 닿을 때 그 높이의 세로 자취 + 발밑 흙먼지 — 붓 그림, 잠깐 뒤 사라짐.
 func test_slam_streak_then_dust() -> void:
 	var gw := load("res://data/heroes/gwanggaeto.tres") as HeroData
 	var e := _enemy()
@@ -202,13 +211,15 @@ func test_slam_streak_then_dust() -> void:
 	_step(e, 18)
 	var before := get_children().filter(func(n: Node) -> bool: return n is AirSlamFx).size()
 	AirJuggle.on_melee(e, gw.attack, true)
-	var fx := get_children().filter(func(n: Node) -> bool: return n is AirSlamFx)
-	assert_int(fx.size()).is_equal(before + 1)
-	assert_float(float((fx[-1] as AirSlamFx)._marks[0][1])).is_greater(40.0)  # 맞은 높이에서 시작
+	assert_float(float(e.get_meta(AirSlamFx.META, 0.0))).is_greater(40.0)  # 맞은 높이
 	_step(e, 12)
-	fx = get_children().filter(func(n: Node) -> bool: return n is AirSlamFx)
-	assert_int(fx.size()).is_equal(before + 2)  # 땅에 닿음: 먼지
-	assert_float(float((fx[-1] as AirSlamFx)._marks[0][1])).is_equal(0.0)
+	var fx := get_children().filter(func(n: Node) -> bool: return n is AirSlamFx)
+	assert_int(fx.size()).is_equal(before + 1)  # 땅에 닿음: 자취 + 먼지 한 노드
+	var marks: Array = (fx[-1] as AirSlamFx)._marks
+	assert_int(marks.size()).is_equal(2)
+	assert_float(float(marks[0][1])).is_greater(40.0)
+	assert_float(float(marks[1][1])).is_equal(0.0)
+	assert_bool(e.has_meta(AirSlamFx.META)).is_false()
 	assert_object(AirJuggle.data().slam_streak_tex).is_not_null()
 	assert_object(AirJuggle.data().slam_dust_tex).is_not_null()
 	for n: AirSlamFx in fx:

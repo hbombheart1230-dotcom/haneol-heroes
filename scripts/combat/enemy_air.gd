@@ -49,6 +49,11 @@ func launch(px: float, gravity: float, cap_n: int, disable: bool) -> bool:
 	return true
 
 
+## 쫓지도 치지도 못하는 공중 (띄우기, 그림만 뜸은 아님).
+func flying_held() -> bool:
+	return active() and disabled
+
+
 ## 공중에서 맞음: px만큼 더 오르게 (상한 안에서만). 다시 띄웠으면 true.
 func relift(px: float) -> bool:
 	if not active() or slammed or lifts >= cap or px <= 0.0:

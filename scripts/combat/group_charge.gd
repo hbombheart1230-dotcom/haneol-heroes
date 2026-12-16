@@ -84,7 +84,7 @@ func charge_now(hero: Player) -> void:
 	var turn := float(posmod(enemy._seed_id(), 628)) * 0.01  # 고리 돌림은 무리에 하나 (졸병마다 따로 돌리면 고리 칸이 겹침, 통합 18.8)
 	for e in group:
 		var a := e.attack
-		if a == null or a.state != EnemyAttack.State.READY or EnemyLeap.is_hidden(e) or e._stun_left > 0.0 or e.is_frozen() \
+		if a == null or a.state != EnemyAttack.State.READY or EnemyLeap.is_hidden(e) or e.is_stunned() or e.is_frozen() \
 				or (e.reaction and e.reaction.is_down()) or e.has_node(String(Back.NODE)):  # 넘어진 졸병·다른 고참이 이미 바꾼 졸병은 빼고 (독립 검토)
 			continue
 		var d := data.charge.duplicate() as EnemyAttackData

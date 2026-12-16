@@ -34,6 +34,8 @@ const PATH := "res://data/combat/air_juggle.tres"
 @export var slam_dust_size: float = 90.0
 @export var slam_life: float = 0.35
 @export var slam_ink: Color = Color(0.07, 0.06, 0.06, 0.75)
+## 발밑 흙먼지 색 (밝은 흙빛 — 먹색이면 3타 부채·적 몸에 묻힘, 12-16 Codex).
+@export var slam_dust_color: Color = Color(0.93, 0.86, 0.7, 0.9)
 @export var slam_shake: float = 0.2
 ## 그림 칸 (z): 3타 부채·불꽃 위 — 땅 칸(-1)이면 3타 자기 그림에 묻힌다 (12-16 캡처).
 @export var slam_z: int = 3

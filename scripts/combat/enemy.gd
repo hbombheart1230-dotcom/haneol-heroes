@@ -142,7 +142,7 @@ func stun(seconds: float) -> void:
 
 
 func is_stunned() -> bool:
-	return _stun_left > 0.0
+	return _stun_left > 0.0 or AirJuggle.flying(self)  # 띄워진 몸도 묶인 것 (북 일제·돌격·박자가 공중 몸에 예고를 걸지 않게)
 
 
 ## 느리게 (EnemyStatus.slow): factor(0~1)배 속도로 seconds초.

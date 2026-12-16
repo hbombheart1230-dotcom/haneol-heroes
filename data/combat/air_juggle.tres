@@ -22,4 +22,5 @@ still_k = 0.05
 slam_streak_tex = ExtResource("2_stroke")
 slam_dust_tex = ExtResource("3_pool")
 slam_streak_width = 34.0
-slam_dust_size = 120.0
+slam_dust_size = 150.0
+slam_life = 0.45

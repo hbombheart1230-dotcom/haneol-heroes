@@ -51,12 +51,13 @@ static func launch(en: Enemy, px: float) -> bool:
 	var s := lift_scale(en)
 	if s <= 0.0:
 		return false
-	if not _air_of(en).launch(px * s, d.gravity(), d.cap_for(en.difficulty_mode), true):
-		return false
-	en._stun_left = 0.0  # 공중이 기절을 대신한다 (내려앉으면 착지 묶임)
-	if en.attack:
-		en.attack.cancel()  # 뜬 몸은 치지 못한다: 공격 예고 끊김
-	return true
+	var a := _air_of(en)
+	var ok := a.launch(px * s, d.gravity(), d.cap_for(en.difficulty_mode), true)
+	if ok or a.flying_held():  # 상한에 걸려 안 올라도 이미 띄워진 몸이면 같은 기술의 기절을 지운다 (독립 검토 12-16)
+		en._stun_left = 0.0  # 공중이 기절을 대신한다 (내려앉으면 착지 묶임)
+		if en.attack:
+			en.attack.cancel()  # 뜬 몸은 치지 못한다: 공격 예고 끊김
+	return ok
 
 
 ## 공중에서 맞음: 다시 띄우기 (상한 안). 다시 띄웠으면 true.
