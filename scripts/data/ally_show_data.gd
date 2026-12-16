@@ -11,6 +11,11 @@ enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON }
 @export var kind: Kind = Kind.SHIPS
 ## 모습 시험 (12-16 안 가·나·다·라, AllyLookData — 끄면 예전 그대로). 비면 없음.
 @export var look: AllyLookData
+## 역사 장면의 순간 겹 (가장자리 어둠·정점 물결·바닥 먹 자국, 12-16 "크게크게"). 비면 없음.
+@export var moment: SetPieceMomentData
+## 그림만 더하는 자리 (배·화살 무리·기병 줄을 늘림): 진짜 자리 둘레 ±extra_spread에 extra_spots개. 판정은 진짜 자리만.
+@export var extra_spots: int = 0
+@export var extra_spread: Vector2 = Vector2(260, 220)
 ## 붓 그림 아틀라스 한 장 (assets/vfx/ally/ally_fx.png) — 아래 칸들은 이 그림 안의 자리.
 @export var atlas: Texture2D
 @export var body_region: Rect2 = Rect2(0, 0, 512, 352)
@@ -126,6 +131,8 @@ enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON }
 @export var dragon_head_size: Vector2 = Vector2(150, 117)
 ## 몸 길이 (줄 길이 비), 머리가 줄 끝에서 끝까지 가는 시간(초, 친 순간 = 줄 가운데), 굽이 폭(px)·굽이 수.
 @export var dragon_len: float = 0.55
+## 용 그림이 지나는 길 길이 = 사건 줄 길이 × dragon_reach (그림만, 판정은 줄 그대로).
+@export var dragon_reach: float = 1.0
 @export var dragon_time: float = 0.9
 @export var dragon_wave: float = 34.0
 @export var dragon_waves: float = 1.6

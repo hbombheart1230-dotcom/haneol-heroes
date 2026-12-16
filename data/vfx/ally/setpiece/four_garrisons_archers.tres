@@ -3,6 +3,7 @@
 ; 4군 역사 장면 (12-16): 이천의 파저강 정벌 — 숲 가장자리(영웅 뒤)에서 조선 궁수 일제 사격 (말 없이).
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="9_moment"]
 
 [resource]
 script = ExtResource("1_s")
@@ -13,10 +14,10 @@ shot_region = Rect2(0, 690, 384, 96)
 puff_region = Rect2(768, 352, 256, 256)
 trail_region = Rect2(0, 544, 512, 64)
 fly_time = 0.6
-shots_per_spot = 3
+shots_per_spot = 6
 shot_scatter = 0.45
-shot_stagger = 0.3
-shot_size = Vector2(110, 28)
+shot_stagger = 0.4
+shot_size = Vector2(150, 38)
 arc_height = 60.0
 launch_margin = 60.0
 launch_gap = 50.0
@@ -29,3 +30,6 @@ puff_life = 0.6
 puff_grow = 1.4
 shot_color = Color(0.1, 0.11, 0.14, 1)
 puff_color = Color(0.62, 0.58, 0.5, 0.5)
+extra_spots = 4
+extra_spread = Vector2(260, 200)
+moment = ExtResource("9_moment")

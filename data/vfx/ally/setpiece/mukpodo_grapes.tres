@@ -3,6 +3,7 @@
 ; 묵포도 장면 (12-16, 그림 속 장면): 묵포도도의 익은 송이가 떨어져 터지며 먹이 튐 — 송이 칸.
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_paper.tres" id="9_moment"]
 
 [resource]
 script = ExtResource("1_s")
@@ -12,10 +13,10 @@ shot_region = Rect2(680, 690, 287, 330)
 puff_region = Rect2(768, 352, 256, 256)
 trail_region = Rect2(0, 544, 512, 64)
 fly_time = 0.55
-shots_per_spot = 1
-shot_scatter = 0.0
+shots_per_spot = 2
+shot_scatter = 0.6
 shot_stagger = 0.25
-shot_size = Vector2(140, 161)
+shot_size = Vector2(190, 218)
 arc_height = 30.0
 launch_margin = 80.0
 launch_pull = 0.95
@@ -23,9 +24,12 @@ trail_length = 0.0
 launch_top = true
 shot_upright = true
 puff_count = 2
-puff_size = 85.0
+puff_size = 120.0
 puff_life = 1.0
 puff_grow = 1.8
 puff_spread = 0.45
 shot_color = Color(1, 1, 1, 1)
 puff_color = Color(0.1, 0.1, 0.13, 0.6)
+extra_spots = 3
+extra_spread = Vector2(240, 200)
+moment = ExtResource("9_moment")
