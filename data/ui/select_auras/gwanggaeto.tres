@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_a")
 kind = 1
-color = Color(0.75, 0.55, 1, 1)
+color = Color(1, 0.97, 0.86, 1)
 color2 = Color(1, 0.95, 0.7, 1)
 count = 3
 speed = 1.0

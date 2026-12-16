@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="VfxStackData" format=3]
+
+; 광개토 뇌진격·벽력돌파 겹 (12-16 가): 금·번개 띠가 다 펴진 뒤(0.15초) 바닥 먹 그을음 1.2초.
+
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="1_stack"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gw_layers/scorch.tres" id="l_scorch"]
+
+[resource]
+script = ExtResource("1_stack")
+layers = Array[ExtResource("2_vfx")]([ExtResource("l_scorch")])
+delays = PackedFloat32Array(0.15)
+sizes = PackedFloat32Array(1)

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+
+; 광개토 바닥 먹 그을음 (12-16 가, 사용자 승인): 뇌진격 자리·벽력돌파 끝자리에 1.2초 남는 먹 자국 (공용 먹 웅덩이 그림을 먹색으로). 그림만.
+[resource]
+script = ExtResource("1_vfx")
+count = 0
+ground_time = 1.2
+ground_size = 300.0
+ground_color = Color(0.05, 0.04, 0.03, 0.6)
+gold_ring = false

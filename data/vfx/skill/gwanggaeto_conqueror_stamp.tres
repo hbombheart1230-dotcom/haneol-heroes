@@ -1,7 +1,8 @@
 [gd_resource type="Resource" script_class="SkillVfxData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/gw_seal.png" id="2_seal"]
+[ext_resource type="Texture2D" path="res://assets/vfx/gw_seal_ink.png" id="2_seal"]
+; 12-16 사용자 색: 금테·붉은 속 도장 → 먹 검정 몸 + 흰 테·흰 王 (gw_seal_ink, tools/vfx/ramp_recolor.py 0.22 0.45 1.2; 금 = 무력화, 빨강 = 예고 전용)
 
 [resource]
 script = ExtResource("1_vfx")

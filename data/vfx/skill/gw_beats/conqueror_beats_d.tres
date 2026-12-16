@@ -52,7 +52,7 @@ place = 2
 over_tex = ExtResource("t_arc")
 over_time = 0.1
 over_width = 0.5
-over_color = Color(0.24, 0.44, 0.86, 1)
+over_color = Color(0.86, 0.834, 0.74, 1)
 over_rim = 1.3
 over_px = 84.0
 
