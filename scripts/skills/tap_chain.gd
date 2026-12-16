@@ -168,13 +168,14 @@ static func foe_in_reach(c: SkillCaster) -> Enemy:
 	if def and "radius" in def and float(def.get("radius")) > 0.0 and not c.kit.ranged_taps:
 		reach = minf(reach, float(def.get("radius")))
 	var at := c.player.global_position
+	var view := AimView.rect(c.player, c.kit.target_on_screen_margin)  # 화면 안만 (세종 12-16)
 	var best: Enemy = null
 	var best_d := INF
 	for e in c.enemy_source.call():
 		var en := e as Enemy
 		if en == null or not is_instance_valid(en) or en.health == null or en.health.is_dead():
 			continue
-		if en.data and not en.data.auto_target:
+		if (en.data and not en.data.auto_target) or not AimView.allows(view, en.global_position):
 			continue
 		var dist := en.global_position.distance_to(at) - en.body_radius * en.size_mult
 		if dist <= reach and dist < best_d:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"sejong_far_shield"
+for_ids = PackedStringArray("jurchen_elite", "tsushima_wako_heavy", "fg_shieldman")
+kind = 27
+label = "먼 데서 맞으면 방패 앞세우기"
+normal_from_wave = 1

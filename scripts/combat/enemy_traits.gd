@@ -77,6 +77,8 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 				out = ReadMoves.avoid(e, out, t)
 			EnemyTraitData.Kind.BLOCK_PATH:
 				out = ReadMoves.block_path(e, out, t)
+			EnemyTraitData.Kind.FAR_RUSH, EnemyTraitData.Kind.FAR_SHIELD, EnemyTraitData.Kind.FAR_DUCK:
+				out = FarAnswers.steer(e, out, t)  # 먼 데서 맞음에 답 (세종 전장 12-16)
 			EnemyTraitData.Kind.SURROUND:
 				out = SmartMoves.surround(e, out, t)
 			EnemyTraitData.Kind.SHIELD_FRONT:

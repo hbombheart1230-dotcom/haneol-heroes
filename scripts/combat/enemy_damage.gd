@@ -24,6 +24,7 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 			HitCounter.on_hit(e)  # 받아치기 자세 중 맞음 → 반격 (EnemyAttackData.on_hit_counter, 기본 끔)
 			if Brace.elite(e):
 				Brace.on_hit(e)  # 정예: 오래 이어 맞으면 털고 밀쳐내기 (CommanderThreatData.brace)
+		FarAnswers.on_damaged(e)  # 먼 데서 맞음에 답 (성질 있을 때만, 세종 전장 12-16)
 		BossPhases.on_damaged(e)  # 보스 단계 (66%·33%)
 		BossCalls.on_damaged(e)  # 체력 40·25·10%에서 그 전장 대형을 부른다
 		BossFrameCalls.on_damaged(e)  # 보스 틀: 체력 70%에 중간 우두머리 + 무리 (물러섰다 다시 뛰어듦)
