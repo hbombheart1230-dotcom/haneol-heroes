@@ -2,12 +2,12 @@
 
 ; 초충도 수박밭 장면 (12-16, 그림 속 장면): 초충도의 큰 호랑나비 떼가 그림 밖으로 날아와 판을 크게 쓸며 졸개를 홀림.
 ; 나비 그림 = 사임당 풀벌레 기술 나비(작은 보라)와 다른 한지 흰 호랑나비 (12-16 메인 안 1). 색 바꾸기는 아래 shot_tex 줄 그림만:
-;   butterfly_white.png (안 1, 지금) / butterfly_jade.png (안 2 옥빛) / butterfly_ochre.png (안 3 옅은 황토)
+;   butterfly_white.png (안 1) / butterfly_jade.png (안 2 옥빛, 지금 — 사용자 12-16) / butterfly_ochre.png (안 3 옅은 황토)
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_paper.tres" id="9_moment"]
 
-[ext_resource type="Texture2D" path="res://assets/vfx/ally/butterfly_white.png" id="10_bf"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/butterfly_jade.png" id="10_bf"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_charm.tres" id="9_beats"]
 [resource]
 script = ExtResource("1_s")
