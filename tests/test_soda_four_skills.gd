@@ -14,6 +14,8 @@ func _d() -> EnemyData:
 func _named(list: Array) -> Dictionary:
 	var out := {}
 	for a: EnemyAttackData in list:
+		if a.resource_name.begins_with("giant_"):
+			continue  # 거인 발 구르기 (12-16, 이름 없는 거인 수 — 기술 넷 밖, test_giant_threats)
 		out[a.move_name] = a
 	return out
 
