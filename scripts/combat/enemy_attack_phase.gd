@@ -18,7 +18,7 @@ static func may_start(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool
 
 ## 겨눔(예고) 시작. 준비(READY)일 때만 (대형 FormationBrain은 거리·쿨다운·동시 상한을 보지 않고 모두 같은 순간 부른다).
 static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
-	if a.state != EnemyAttack.State.READY or player == null or TellUnderUi.banner_holding() or not EnemyLeap.can_start(a.data):  # 첫 띠 동안은 대형·맞서기 겨눔도 시작 않음 (12-07), 뛰기·땅굴은 동시 2개까지 (모든 시작 길)
+	if a.state != EnemyAttack.State.READY or player == null or TellUnderUi.banner_holding() or SetPieceHush.holding() or not EnemyLeap.can_start(a.data):  # 첫 띠 동안은 대형·맞서기 겨눔도 시작 않음 (12-07), 뛰기·땅굴은 동시 2개까지 (모든 시작 길)
 		return false
 	if a.is_shoot() and a.shot_gate.is_valid() and not bool(a.shot_gate.call(self_pos)):  # 대형 일제 사격·북 사격도 여기를 지난다
 		return false

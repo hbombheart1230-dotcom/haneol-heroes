@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="AllyLookData" format=3]
+
+; 신라 원군 기병 모습 시험 (12-16): 가 말머리부터 칠해지고 빠질 때 마름, 나 지나간 흙길 띠, 다 흔들 목마 걸음 + 다리 띠 엇갈려 휨, 라 발굽 흙먼지 (충격 없음).
+[ext_resource type="Script" path="res://scripts/data/ally_look_data.gd" id="1_l"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="2_p"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="3_r"]
+
+[resource]
+script = ExtResource("1_l")
+on = false
+part_tex = ExtResource("2_p")
+ring_tex = ExtResource("3_r")
+reveal_time = 0.3
+reveal_axis = Vector2(-1, 0)
+dry_time = 0.4
+trail_time = 0.5
+trail_steps = 8
+trail_width = Vector2(60, 20)
+trail_color = Color(0.32, 0.29, 0.26, 0.55)
+trail_end = Color(0.6, 0.57, 0.52, 0.02)
+trail_anchor = Vector2(0, 0.42)
+band = Vector2(0.58, 1)
+band_shear = 0.3
+band_hz = 2.6
+rock_deg = 5.0
+rock_bob = 6.0
+part_amount = 22
+part_life = 0.8
+part_speed = Vector2(30, 160)
+part_size = Vector2(30, 72)
+part_color = Color(0.8, 0.76, 0.68, 0.38)
+part_gravity = -40.0
+part_spread = 90.0
+ring_life = 0.0

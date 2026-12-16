@@ -2,11 +2,14 @@ extends SceneTree
 ## 아군 사건 모습 (12-13 안 C 1단계) 촬영 + 그리기 비용: 진짜 전장(main 장면)에 적 무리를 세우고 그 아군 사건 하나만 곧바로 예고시켜
 ## 예고 → 치는 순간 → 남은 모습까지 프레임마다 그리기 호출을 잰다. on = 모습 켬, off = 모습 뺌 (전: 번짐·테만, 같은 장면).
 ## godot --path . --resolution 360x640 -s res://tools/shots/ally_show_shot.gd -- <출력 폴더> <stage> <hero> <사건 tres 이름> <on|off> [frames(0=안 찍음)]
+## mode: on = 지금 모습, off = 모습 뺌, proto = 지금 모습 + 시험(12-16 AllyLookData).
 ## 결과 줄: ALLYSHOW <사건> <on|off> idle_avg <n> idle_max <n> busy_avg <n> busy_max <n> busy_frames <n> prims_busy_avg <n> after_idle_max <n>
 ## frames > 0이면 <출력 폴더>/<사건>_<mode>/f_###.png + times.txt 를 2프레임마다 남긴다 (capture.yml gif_dir={OUT}/<사건>_<mode>).
 ## 인자 7번째 = 세울 적 (data/enemies 이름). 로컬은 --fixed-fps 60을 붙인다.
 
 const ENEMY := "res://data/enemies/%s.tres"
+## proto = 모습 시험(12-16 안 가·나·다·라, AllyLookData) 켬. 사건 → 시험 자료.
+const LOOK := {"hansan_allied_barrage": "hansan", "silla_cavalry": "silla", "gyeongbok_singijeon": "gyeongbok"}
 
 
 func _initialize() -> void:
@@ -22,6 +25,8 @@ func _run() -> void:
 	var mode: String = a[4] if a.size() > 4 else "on"
 	var shots := int(a[5]) if a.size() > 5 else 0
 	var foe: String = a[6] if a.size() > 6 else "silla_wae_soldier"
+	if LOOK.has(ev_name):  # 장면을 열기 전에 (AllyShow가 만들 때 읽는다)
+		(load("res://data/vfx/ally/look/%s.tres" % LOOK[ev_name]) as AllyLookData).on = mode == "proto"
 	Engine.max_physics_steps_per_frame = 1  # 그리기가 느린 러너(소프트웨어 GL)에서도 한 프레임 = 물리 한 걸음 (사건 시간이 안 뭉개지게)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)

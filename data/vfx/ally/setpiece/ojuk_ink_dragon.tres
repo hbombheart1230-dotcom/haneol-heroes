@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AllyShowData" format=3]
+
+; 오죽 숲길 장면 (12-16): 오죽헌 몽룡실 — 사임당이 꿈에 본 검은 용이 대숲 길 하나를 쓸고 지나감 (해룡참 용 그림을 먹빛으로).
+[ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
+[ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="3_body"]
+[ext_resource type="Texture2D" path="res://assets/vfx/sea_dragon_head.png" id="4_head"]
+
+[resource]
+script = ExtResource("1_s")
+atlas = ExtResource("2_a")
+kind = 3
+dragon_body = ExtResource("3_body")
+dragon_head = ExtResource("4_head")
+dragon_width = 96.0
+dragon_head_size = Vector2(160, 125)
+dragon_len = 0.6
+dragon_time = 0.9
+dragon_wave = 36.0
+dragon_waves = 1.6
+dragon_color = Color(0.11, 0.12, 0.15, 0.92)
+puff_life = 0.0

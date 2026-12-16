@@ -11,6 +11,7 @@ enum Part { ALL, HULL, FIRE }
 ## 배 그리기 스크립트는 이름(class_name)으로 가리키지 않고 실행 때 불러온다 — 그쪽이 AllyShow를 타입으로 쓰니
 ## 서로 가리키면 순환 타입 참조가 되어 내보낸 빌드에서 스크립트가 깨진다 (20.2 boss_break 사고, 12-15 Codex build205).
 const SHIP_PAINTER := "res://scripts/world/hazards/ally_ship_painter.gd"
+const DRAGON_PAINTER := "res://scripts/world/hazards/ally_dragon_painter.gd"
 
 var data: AllyShowData
 var ev: BattleEvent
@@ -35,6 +36,8 @@ var _ships: RefCounted
 var _hull: Node2D
 ## 지금 그리는 캔버스 (_stamp가 그릴 곳: 이 노드 또는 몸 층).
 var _cv: CanvasItem = self
+## 모습 시험 (12-16 안 가·나·다·라, AllyLookPaint — data.look이 켜졌을 때만, 끄면 null이라 예전 그대로).
+var _lp: AllyLookPaint
 
 
 func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
@@ -47,6 +50,8 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 	z_index = Enemy.ai_data().telegraph_rim_z - 3  # 적 몸·영웅 효과 위, 적 빨강 예고 테(22)·접점 섬광(20) 아래 — 빨강 예고가 늘 읽히게
 	if d.kind == AllyShowData.Kind.SHIPS:
 		_ships = load(SHIP_PAINTER).new(self)
+	elif d.kind == AllyShowData.Kind.DRAGON:
+		_ships = load(DRAGON_PAINTER).new(self)
 	if d.body_under:  # 무대(Arena) 안 사건 자리 그대로 z 0: 바닥 위, 적·영웅 몸 아래 (나무 순서)
 		_hull = Node2D.new()
 		_hull.name = "Hull"
@@ -54,6 +59,13 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 		_hull.z_index = 0
 		_hull.draw.connect(_draw_hull)
 		add_child(_hull)
+	if AllyLook.on(d.look):
+		_lp = AllyLookPaint.new(self)
+
+
+func _ready() -> void:
+	if _lp:
+		_lp.warm()
 
 
 ## 지금 무엇이든 그리는 중인가 (시험·그리기 비용 도구).
@@ -79,6 +91,8 @@ func _physics_process(delta: float) -> void:
 		u += delta
 		if u > _after:
 			u = INF
+	if _lp:
+		_lp.tick()
 	if active() or was:
 		stamps = 0  # 이 틱에 그릴 칸 (이 노드 + 몸 층)
 		queue_redraw()
@@ -116,6 +130,10 @@ func _draw() -> void:
 			_draw_riders()
 		AllyShowData.Kind.ROCKETS:
 			_draw_rockets()
+		AllyShowData.Kind.DRAGON:
+			_ships.call(&"paint")
+	if _lp:
+		_lp.draw_rings()
 	draws += 1
 
 
@@ -150,6 +168,10 @@ func _shot(from: Vector2, to: Vector2, now: float, launch: float) -> void:
 	if data.trail_length > 0.0:
 		var tail := at - dir * data.trail_length * 0.5
 		_stamp(data.trail_region, tail, dir.angle(), Vector2(data.trail_length, data.trail_width), data.trail_color, false)
+	if data.shot_upright:  # 나비·포도송이: 바로 서서, 날갯짓이면 폭을 접었다 편다
+		var flap := absf(cos((now - launch) * TAU * data.shot_flap)) * 0.75 + 0.25 if data.shot_flap > 0.0 else 1.0
+		_stamp(data.shot_region, at, 0.0, Vector2(data.shot_size.x * flap, data.shot_size.y), data.shot_color, to.x < from.x)
+		return
 	_stamp(data.shot_region, at, dir.angle(), data.shot_size, data.shot_color, false)
 
 
@@ -188,6 +210,8 @@ func _draw_rider_line(c: Vector2, dir: float) -> void:
 	if not AllyShowPlan.sweeping(u, data.sweep_time, AllyShowPlan.sweep_tail(data, half_run)):
 		return
 	var head := AllyShowPlan.sweep_offset(u, half_run, data.sweep_time)
+	if _lp:
+		_lp.rider_trail(c, along, across, half_run)
 	var flip := along.x < 0.0
 	var rot := along.angle() + (PI if flip else 0.0)
 	for k in data.body_count:
@@ -195,19 +219,24 @@ func _draw_rider_line(c: Vector2, dir: float) -> void:
 		var back := float(k) * data.body_gap * 0.5
 		var bob := absf(sin((u + k * data.bob_phase) * TAU * data.bob.y)) * data.bob.x
 		var p := c + along * (head - back) + across * lane + Vector2.UP * bob
+		if _lp:
+			_lp.rider_body(c + along * (head - back) + across * lane, rot, size, flip, k)
+			continue
 		_shadow(p + Vector2(0, size.y * data.shadow_drop), size.x, 1.0)
 		_stamp(data.body_region, p, rot, size, data.body_color, flip)
 
 
 func _draw_rockets() -> void:
 	var flight := data.fly_time + data.shot_stagger
-	var base_y := _view.end.y + data.launch_margin
+	var base_y := _view.position.y - data.launch_margin if data.launch_top else _view.end.y + data.launch_margin
 	for i in _spots.size():
 		for k in _per_spot():
 			var j := i * _per_spot() + k
 			var to := _spots[i] + _jit[j] * ev.data.radius
 			var from := Vector2(lerpf(_view.get_center().x, to.x, data.launch_pull) + (float(k) - (_per_spot() - 1) * 0.5) * data.launch_gap, base_y)
 			var launch := -flight + _stag[j]
+			if _lp:
+				_lp.rocket_trail(from, to, launch, -launch)  # 촉이 launch에 떠나 0에 닿는다 (_shot과 같게)
 			_shot(from, to, u, launch)
 			if data.stuck_time > 0.0 and u >= 0.0 and u <= data.stuck_time:  # 꽂힌 화살: 그림 앞쪽만, 촉이 날던 화살과 같은 자리(to)
 				var dir := AllyShowPlan.arc_dir(from, to, 1.0, data.arc_height)
@@ -233,6 +262,10 @@ func _puff(at: Vector2, size: float, alpha: float, seed: float) -> void:
 
 ## 아틀라스 칸 하나를 at 가운데에 ang만큼 돌려 size로 그린다 (flip = 좌우 뒤집기).
 func _stamp(region: Rect2, at: Vector2, ang: float, size: Vector2, col: Color, flip: bool) -> void:
+	if _lp:  # 시험: 사각 도형으로 (자취·휜 몸과 한 묶음)
+		AllyLook.quad(_cv, data.atlas, region, at, ang, size, col, flip)
+		stamps += 1
+		return
 	_cv.draw_set_transform(at, ang, Vector2(-1.0 if flip else 1.0, 1.0))
 	_cv.draw_texture_rect_region(data.atlas, Rect2(-size * 0.5, size), region, col)
 	stamps += 1

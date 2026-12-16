@@ -91,6 +91,8 @@ static func after_window(d: AllyShowData, half_run: float) -> float:
 			w = maxf(w, d.hold + d.fade_out) if d.exit_time <= 0.0 else maxf(w, d.exit_start + d.exit_time + d.smoke_life)
 		AllyShowData.Kind.RIDERS:
 			w = d.sweep_time * 0.5 + sweep_tail(d, half_run) + d.puff_life
+		AllyShowData.Kind.DRAGON:
+			w = maxf(w, (0.5 + d.dragon_len) * d.dragon_time)  # 꼬리가 줄 끝을 지날 때까지
 	return w + 0.05
 
 

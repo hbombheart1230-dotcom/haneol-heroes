@@ -58,6 +58,7 @@
 [ext_resource type="Texture2D" path="res://assets/props/four_garrisons/scaffold.png" id="lp_scaffold"]
 [ext_resource type="Texture2D" path="res://assets/props/four_garrisons/hide_rack.png" id="lp_hide_rack"]
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
+[ext_resource type="Resource" path="res://data/stages/setpieces/four_garrisons_pajeo.tres" id="sp_setpiece"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier")])
@@ -150,7 +151,7 @@ exits = PackedVector2Array(17, -1422)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_four_avalanche"), ExtResource("ev_four_hwacha")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_four_avalanche"), ExtResource("ev_four_hwacha"), ExtResource("sp_setpiece")])
 title = "진성 공사장"
 waves = 2
 walk_area = PackedVector2Array(-94, -1246, 193, -1246, 369, -1003, 590, -805, 744, -430, 810, -33, 833, 363, 766, 716, 634, 1003, 369, 1289, -204, 1289, -557, 1003, -711, 694, -733, 275, -755, -166, -689, -518, -557, -783, -336, -959, -160, -1114)
@@ -163,7 +164,7 @@ look = ExtResource("look_seki")
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_four_avalanche"), ExtResource("ev_four_hwacha")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_four_avalanche"), ExtResource("ev_four_hwacha"), ExtResource("sp_setpiece")])
 title = "여진 마을"
 waves = 2
 walk_area = PackedVector2Array(-182, -1003, 237, -1003, 281, -1114, 546, -915, 634, -695, 722, -298, 766, 143, 700, 584, 546, 870, 281, 1069, 105, 1355, -248, 1355, -336, 1091, -557, 892, -711, 540, -755, 143, -689, -254, -513, -607, -380, -871)
@@ -178,7 +179,7 @@ look = ExtResource("look_atak")
 script = ExtResource("1_theme")
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_four_avalanche"), ExtResource("ev_four_hwacha")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_four_avalanche"), ExtResource("ev_four_hwacha"), ExtResource("sp_setpiece")])
 id = &"four_garrisons_1443"
 enemy_clarity = ExtResource("clarity")
 year_label = "1443년"
