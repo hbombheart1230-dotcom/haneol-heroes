@@ -16,6 +16,9 @@ const BASE_TIER := 3
 
 ## 난이도(보통·어려움·지옥 = SkillGrowthData.mode)마다 영웅 성장 몇 단계 급인지. 난이도 모름(-1, 시험·도구)은 보통.
 @export var tier_by_mode: PackedInt32Array = PackedInt32Array([3, 4, 4])
+## 필살(move_rank PILSAL 또는 큰 박자 사슬 안 공격, EnemyAttackFx.is_pilsal)은 난이도와 상관없이 이 등급 이상 (12-16 '필살 한 단계 위':
+## 보통에서도 영웅 4단계 급, 어려움·지옥은 그대로 4).
+@export var pilsal_tier: int = 4
 @export_group("3단계 급 기준")
 @export var main_time: float = 0.7
 @export var glow: float = 0.15
@@ -49,9 +52,10 @@ static func data() -> BossFxFrame:
 	return _cached
 
 
-## 이번 난이도의 등급 (영웅 성장 단계 번호).
-func tier(mode: int = SkillGrowthData.mode) -> int:
-	return tier_by_mode[mode] if mode >= 0 and mode < tier_by_mode.size() else BASE_TIER
+## 이번 난이도의 등급 (영웅 성장 단계 번호). pilsal = 필살 공격이면 pilsal_tier 이상.
+func tier(mode: int = SkillGrowthData.mode, pilsal: bool = false) -> int:
+	var t := tier_by_mode[mode] if mode >= 0 and mode < tier_by_mode.size() else BASE_TIER
+	return maxi(t, pilsal_tier) if pilsal else t
 
 
 ## 3단계 급 대비 배율 (영웅 성장 값 그대로): {size, glow, shake}.

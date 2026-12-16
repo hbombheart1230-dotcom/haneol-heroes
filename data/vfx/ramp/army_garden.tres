@@ -1,12 +1,19 @@
 [gd_resource type="Resource" script_class="VfxRamp" format=3]
 
+; 짙은 줄 deep (12-16 대장 틀): 초충도·묵포도 대장 영웅급 그림 — 먹 → 짙은 먹풀빛 → 풀빛 → 흐린 풀빛, 흰 없음 (army_deep 띠 garden_deep.tres만 씀)
+
 [ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
 
 [sub_resource type="Gradient" id="g"]
 offsets = PackedFloat32Array(0, 0.35, 0.62, 0.85, 1)
 colors = PackedColorArray(0.03, 0.04, 0.02, 1, 0.15, 0.3, 0.08, 1, 0.45, 0.75, 0.25, 1, 0.8, 0.94, 0.6, 1, 0.98, 1, 0.92, 1)
 
+[sub_resource type="Gradient" id="deep"]
+offsets = PackedFloat32Array(0, 0.3, 0.6, 0.85, 1)
+colors = PackedColorArray(0.03, 0.04, 0.02, 1, 0.09, 0.17, 0.05, 1, 0.22, 0.36, 0.12, 1, 0.38, 0.5, 0.25, 1, 0.52, 0.6, 0.4, 1)
+
 [resource]
 script = ExtResource("1_ramp")
 gradient = SubResource("g")
+deep = SubResource("deep")
 slot = 8

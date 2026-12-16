@@ -39,6 +39,7 @@ static func show_for(b: Enemy, seconds: float, text: String) -> void:
 		return
 	var v := _make(b, seconds, text)  # 남은 옛 연출을 걷은 뒤 흐림
 	_fx_dim(true)
+	BossPilsalSky.rise(b)  # 필살 하늘·큰 북 (12-16)
 	v._tw = push(PUSH, 0.35, maxf(seconds - 0.35, 0.0), 0.0, v.cam)
 	var fb := Feedback.instance
 	if fb:
@@ -51,6 +52,7 @@ static func shout(b: Enemy, text: String) -> void:
 		return
 	var v := _make(b, SHOUT_TIME, text)
 	v.shout_only = true
+	BossPilsalSky.rise(b)
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"gugak_jing", 0.0)

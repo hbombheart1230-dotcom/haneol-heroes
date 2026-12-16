@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="VfxRamp" format=3]
+
+; 초충도·묵포도 대장 영웅급 그림 색 (12-16 대장 틀): 풀빛 칸(8)의 짙은 줄 — army_garden.tres deep (먹 → 먹풀빛, 흰 없음). 오이당·죽림공·묵포공.
+
+[ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
+
+[resource]
+script = ExtResource("1_ramp")
+slot = 8
+army_deep = true
