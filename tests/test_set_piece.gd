@@ -10,9 +10,8 @@ const SET_PIECES := {
 	"yodong_402": "yodong_sukgun", "gyeongbokgung_1433": "gyeongbok_juhwa", "tsushima_1419": "tsushima_gihae",
 	"four_garrisons_1443": "four_garrisons_pajeo", "chochungdo": "chochungdo_butterflies",
 	"chochungdo2_garden": "ojuk_dream_dragon", "mukpodo_garden": "mukpodo_ripe_grapes",
+	"manchuria_395": "manchuria_gaema", "silla_relief_400": "silla_relief_cavalry",
 }
-## 말 리그가 정해지면 장면이 붙는 판 (기병 — 마지막에).
-const RIDER_STAGES := ["manchuria_395", "silla_relief_400"]
 
 var _now := 100.0
 
@@ -94,7 +93,7 @@ func test_set_piece_data() -> void:
 
 
 func test_stages_have_one_set_piece_and_no_recurring_ally_event() -> void:
-	for stage: String in SET_PIECES.keys() + RIDER_STAGES:
+	for stage: String in SET_PIECES.keys():
 		for list: Array in _lists(stage):
 			var pieces := 0
 			for h in list:
@@ -104,7 +103,17 @@ func test_stages_have_one_set_piece_and_no_recurring_ally_event() -> void:
 				assert_bool(d.side == BattleEventData.Camp.ALLY and not d.is_set_piece()) \
 					.override_failure_message("%s: 되풀이 아군 사건 %s" % [stage, d.resource_path]).is_false()
 				pieces += 1 if d.is_set_piece() else 0
-			assert_int(pieces).override_failure_message(stage).is_equal(0 if stage in RIDER_STAGES else 1)
+			assert_int(pieces).override_failure_message(stage).is_equal(1)
+
+
+func test_cavalry_flipbook_cells_fit_sheet() -> void:
+	var sh := load("res://data/vfx/ally/setpiece/goguryeo_cavalry.tres") as AllyShowData
+	assert_object(sh.body_sheet).is_not_null()
+	assert_int(sh.kind).is_equal(AllyShowData.Kind.RIDERS)
+	var rows := ceili(float(sh.body_frames) / sh.body_cols)
+	var need := sh.body_region.position + sh.body_region.size * Vector2(sh.body_cols, rows)
+	assert_float(need.x).is_less_equal(sh.body_sheet.get_width())
+	assert_float(need.y).is_less_equal(sh.body_sheet.get_height())
 
 
 func test_share_boss_zero_commander_half() -> void:

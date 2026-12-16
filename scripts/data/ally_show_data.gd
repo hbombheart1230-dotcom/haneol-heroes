@@ -25,6 +25,12 @@ enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON }
 ## 배: 화면 가장자리에서 안쪽으로 들어온 거리(px, 음수면 반쯤 밖). 기병: 무리끼리 줄 방향 간격(px).
 @export var body_inset: float = 30.0
 @export var body_gap: float = 150.0
+## 기병 플립북 (12-16 역사 장면): 있으면 몸은 아틀라스 대신 이 그림의 격자 칸들을 body_fps로 넘긴다.
+## body_region은 그 그림의 첫 칸, 칸은 body_cols개씩 가로로 늘어선다 (구운 말 달리기 + 기수, tools/bake/rider_compose.py).
+@export var body_sheet: Texture2D
+@export var body_frames: int = 1
+@export var body_cols: int = 1
+@export var body_fps: float = 14.0
 ## 예고 시작부터 몸이 드러나는 시간, 친 뒤 그대로 있는 시간, 사라지는 시간(초).
 @export var fade_in: float = 0.35
 @export var hold: float = 0.3

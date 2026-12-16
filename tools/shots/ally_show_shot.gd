@@ -66,6 +66,7 @@ func _run() -> void:
 	for i in 60:
 		await RenderingServer.frame_post_draw
 		idle.append(_calls())
+	ev.set_piece = null  # 역사 장면: 도구가 직접 예고를 연다 — 판의 한 번 방아쇠가 다시 열어 자리를 옮기지 않게
 	ev.set_physics_process(true)
 	ev.begin_warn()
 	ev.clock.warn = ev.data.warn_time

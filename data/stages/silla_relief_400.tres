@@ -57,6 +57,7 @@
 [ext_resource type="Texture2D" path="res://assets/props/silla/cairn.png" id="lp_cairn"]
 [ext_resource type="Texture2D" path="res://assets/props/silla/wattle_fence.png" id="lp_wattle_fence"]
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
+[ext_resource type="Resource" path="res://data/stages/setpieces/silla_relief_cavalry.tres" id="sp_setpiece"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_veteran"), ExtResource("e_chaser"), ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_veteran"), ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser")])
@@ -149,7 +150,7 @@ exits = PackedVector2Array(17, -1532)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_silla_gong_charge")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_silla_gong_charge"), ExtResource("sp_setpiece")])
 title = "강가"
 look = ExtResource("look_river")
 waves = 2
@@ -162,7 +163,7 @@ exits = PackedVector2Array(105, -1687)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_silla_gong_charge")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_silla_gong_charge"), ExtResource("sp_setpiece")])
 title = "종발성 언덕"
 look = ExtResource("look_hill")
 waves = 2
@@ -177,7 +178,7 @@ boss_at = Vector2(39, -1312)
 script = ExtResource("1_theme")
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_silla_gong_charge")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_silla_gong_charge"), ExtResource("sp_setpiece")])
 id = &"silla_relief_400"
 year_label = "400년"
 title = "신라 구원"

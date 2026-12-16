@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AllyShowData" format=3]
+
+; 고구려 개마무사 돌격 (12-16 역사 장면, 만주 395·신라 구원 400 함께 씀): 기병 셋이 줄을 따라 화면을 한 번 가로지른다.
+; 몸 = Quaternius Horse Run을 옆에서 구운 8칸 + 기수 윗몸 붓 그림 (tools/bake/horse_strip.gd → rider_compose.py), 쪽빛 먹.
+[ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/cavalry_look.tres" id="3_look"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/horse_rider_run.png" id="4_run"]
+
+[resource]
+script = ExtResource("1_s")
+kind = 1
+atlas = ExtResource("2_a")
+look = ExtResource("3_look")
+body_region = Rect2(0, 0, 352, 320)
+shot_region = Rect2(512, 544, 128, 128)
+puff_region = Rect2(768, 352, 256, 256)
+trail_region = Rect2(0, 544, 512, 64)
+body_width = 300.0
+body_count = 3
+body_gap = 260.0
+body_sheet = ExtResource("4_run")
+body_frames = 8
+body_cols = 4
+body_fps = 14.0
+sweep_time = 1.6
+bob = Vector2(0, 3.5)
+trail_width = 22.0
+puff_count = 0
+puff_size = 95.0
+puff_life = 0.8
+puff_grow = 1.6
+dust_step = 110.0
+body_color = Color(1, 1, 1, 1)
+puff_color = Color(0.8, 0.79, 0.76, 0.65)
+trail_color = Color(0.3, 0.33, 0.42, 0.55)
+body_shadow = Color(0.08, 0.06, 0.04, 0.4)
+shadow_scale = 0.7
+shadow_drop = 0.33

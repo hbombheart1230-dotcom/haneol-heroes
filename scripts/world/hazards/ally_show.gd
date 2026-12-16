@@ -219,6 +219,9 @@ func _draw_rider_line(c: Vector2, dir: float) -> void:
 		var back := float(k) * data.body_gap * 0.5
 		var bob := absf(sin((u + k * data.bob_phase) * TAU * data.bob.y)) * data.bob.x
 		var p := c + along * (head - back) + across * lane + Vector2.UP * bob
+		if data.body_sheet:  # 구운 달리기 플립북: 걸음·오르내림은 그림 안에 있다
+			_sheet_body(c + along * (head - back) + across * lane, rot, size, flip, k)
+			continue
 		if _lp:
 			_lp.rider_body(c + along * (head - back) + across * lane, rot, size, flip, k)
 			continue
@@ -247,6 +250,18 @@ func _draw_rockets() -> void:
 				_stamp(head, to - dir * w * 0.5, dir.angle(), Vector2(w, data.shot_size.y),
 					Color(data.shot_color, data.shot_color.a * (1.0 - u / data.stuck_time)), false)
 		_impact(_spots[i], i)
+
+
+func _sheet_body(p: Vector2, rot: float, size: Vector2, flip: bool, k: int) -> void:
+	var f := posmod(int(floor((u + k * data.bob_phase) * data.body_fps)), maxi(data.body_frames, 1))
+	var cols := maxi(data.body_cols, 1)
+	var r := data.body_region
+	var cell := Rect2(r.position + Vector2(f % cols, f / cols) * r.size, r.size)
+	_shadow(p + Vector2(0, size.y * data.shadow_drop), size.x, 1.0)
+	_cv.draw_set_transform(p, rot, Vector2(-1.0 if flip else 1.0, 1.0))
+	_cv.draw_texture_rect_region(data.body_sheet, Rect2(-size * 0.5, size), cell, data.body_color)
+	_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	stamps += 1
 
 
 func _shadow(at: Vector2, width: float, alpha: float) -> void:
