@@ -88,7 +88,7 @@ extends Resource
 ##   2 나: 딱 맞춰 피하기 — 칼이 닿기 pilsal_just_time초 안에 내닫기를 시작했을 때만 (일찍 피하면 살기만).
 @export var pilsal_groggy_need: int = 0
 @export var pilsal_answer_time: float = 0.6
-@export var pilsal_just_time: float = 0.22
+@export var pilsal_just_time: float = 0.12  # 지금 피하기 창은 다시 겨눔(0.25초 남음) 뒤 아무 때나 — 나는 그 반
 
 @export_group("무력화 체크")
 ## 필살 앞 기 모으기 (초).

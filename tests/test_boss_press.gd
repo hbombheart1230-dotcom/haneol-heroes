@@ -48,8 +48,8 @@ func test_far_flags_spread_around_and_start_away_from_the_boss() -> void:
 func test_groggy_after_dodge_by_choice() -> void:
 	assert_int(BossPilsalDodge.groggy_after_dodge(0, 0.5, 0.22)).is_equal(0)  # 지금: 피하면 곧장
 	assert_int(BossPilsalDodge.groggy_after_dodge(1, 0.05, 0.22)).is_equal(1)  # 가: 받아치기 창
-	assert_int(BossPilsalDodge.groggy_after_dodge(2, 0.1, 0.22)).is_equal(0)  # 나: 딱 맞춤
-	assert_int(BossPilsalDodge.groggy_after_dodge(2, 0.5, 0.22)).is_equal(-1)  # 나: 일찍 — 살기만
+	assert_int(BossPilsalDodge.groggy_after_dodge(2, 0.08, 0.12)).is_equal(0)  # 나: 딱 맞춤
+	assert_int(BossPilsalDodge.groggy_after_dodge(2, 0.2, 0.12)).is_equal(-1)  # 나: 일찍 — 살기만
 
 
 func test_switches_are_listed_and_default_to_now() -> void:
