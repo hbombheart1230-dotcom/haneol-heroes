@@ -89,6 +89,9 @@ static func wants(running: bool, hold_left: float) -> bool:
 
 
 func _process(delta: float) -> void:
+	if data == null:  # _make 없이 만든 것 (시험 등): 그릴 자료가 없으니 걷는다 (12-17)
+		queue_free()
+		return
 	if get_tree().paused:  # 멈춤(메뉴·패 고르기) 동안은 그대로 둔다 — 걷혔다가 돌아오지 않던 것 (검토 12-16)
 		return
 	var dt := delta / maxf(Engine.time_scale, 0.001)
