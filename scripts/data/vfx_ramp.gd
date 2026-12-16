@@ -42,9 +42,14 @@ const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres", "res://data/v
 ## 빛 테 먹 (12-16 대장 효과 대비 연구 안 A): 짙은 줄의 밝은 끝을 무대 띠의 밝은 색으로 — 몸은 먹 그대로, 획 가장자리만 밝게.
 ## LIT_GATE.on일 때만 deep 대신 쓴다 (시험 스위치 '대장 효과 빛 테'). 그리기 호출 그대로 (띠 그림 한 장의 같은 줄).
 @export var deep_lit: Gradient
+## 빛 테 먹 밑빛 (연구 12-17 안 7: 밑빛 → 먹 몸 → 한지 테 세 겹): 스위치가 켜지면 그림 밑 더하기 붓 번짐(빛 층)을 이 색·세기로.
+## 그림에 빛(glow)이 없던 대장도 빛 층이 생긴다 (그리기 +1 묶음). 0이면 그림 값 그대로.
+@export var lit_glow: float = 0.0
+@export var lit_glow_color: Color = Color(0.8, 0.74, 0.62)
 
 static var _atlas: ImageTexture
 static var _atlas_lit := false
+static var _gate: VfxStackGate
 const LIT_GATE := "res://data/vfx/ramp/lit_gate.tres"
 ## 영웅 줄(row)마다 짙은 띠를 쓸지 (LookTier.refresh가 정한다, 1 = 물듦 이상).
 static var deep_rows: PackedInt32Array = PackedInt32Array([0, 0, 0, 0])
@@ -76,8 +81,21 @@ static func atlas() -> ImageTexture:
 
 ## 빛 테 먹 스위치 (VfxStackGate.on, 판 시작에 시험 스위치가 바꾼다 → 띠 그림을 다시 만든다).
 static func lit_on() -> bool:
-	var g := load(LIT_GATE) as VfxStackGate if ResourceLoader.exists(LIT_GATE) else null
-	return g != null and g.on
+	if _gate == null:
+		_gate = load(LIT_GATE) as VfxStackGate if ResourceLoader.exists(LIT_GATE) else VfxStackGate.new()
+		if not ResourceLoader.exists(LIT_GATE):
+			_gate.on = false
+	return _gate.on
+
+
+## 그림 밑빛 세기: 빛 테 켬 + 이 띠에 lit_glow가 있으면 그 값과 그림 값 중 큰 쪽.
+static func glow_of(r: VfxRamp, base: float) -> float:
+	return maxf(base, r.lit_glow) if r and r.lit_glow > 0.0 and lit_on() else base
+
+
+## 그림 밑빛 색: 빛 테 켬 + lit_glow가 있으면 띠 색, 아니면 그림 색.
+static func glow_color_of(r: VfxRamp, base: Color) -> Color:
+	return r.lit_glow_color if r and r.lit_glow > 0.0 and lit_on() else base
 
 
 ## 띠 그림이 나올 때 번쩍 세기 (셰이더 ramp_flash): 모든 띠 중 가장 큰 값.
