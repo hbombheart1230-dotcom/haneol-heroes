@@ -18,8 +18,9 @@ const MARK := Color(0.96, 0.92, 0.82, 0.95)  # 칠 곳 고리: 한지빛 (빨강
 const MARK_R := 46.0
 const HOOK_PX := 96.0
 const SNAP_T := 0.9
+const LEFT_T := 1.8  # 못 끊고 끝남: 갈고리는 빈 갑판에 박힌 채 남았다 걷힘 (12-17 Codex v4 '피할 때 갈고리가 사라져 흐름이 끊김')
 
-enum Phase { FLY, BITE, SNAP }
+enum Phase { FLY, BITE, SNAP, LEFT }
 
 var boss: WeakRef
 var aim := Vector2.ZERO
@@ -63,7 +64,10 @@ func snap(at: Vector2) -> void:
 
 ## 답 창 끝·접힘: 끊기는 중이 아니면 바로 걷는다.
 func release() -> void:
-	if phase != Phase.SNAP:
+	if phase == Phase.BITE:
+		phase = Phase.LEFT
+		_t = 0.0
+	elif phase == Phase.FLY:
 		queue_free()
 
 
@@ -72,7 +76,7 @@ func _process(delta: float) -> void:
 	var e := boss.get_ref() as Enemy if boss else null
 	if e and is_instance_valid(e):
 		_from = PilsalHookAnswer.mouth(e)
-	if phase == Phase.SNAP and _t >= SNAP_T:
+	if (phase == Phase.SNAP and _t >= SNAP_T) or (phase == Phase.LEFT and _t >= LEFT_T):
 		queue_free()
 	queue_redraw()
 
@@ -123,6 +127,17 @@ func _hook(at: Vector2, dir: Vector2, alpha: float) -> void:
 
 
 func _draw() -> void:
+	if phase == Phase.LEFT:  # 박힌 갈고리 + 자국만, 사슬은 0.3초에 늘어져 걷힘
+		var k := clampf(_t / LEFT_T, 0.0, 1.0)
+		var fade := 1.0 - ease(k, 2.5)
+		draw_set_transform(aim + Vector2(0, 8), 0.0, Vector2(1.0, 0.45))
+		InkPaint.wash(self, Vector2.ZERO, HOOK_PX * 0.75, Color(SHADOW, 0.6 * fade))
+		var cf := 1.0 - clampf(_t / 0.3, 0.0, 1.0)
+		if cf > 0.0:
+			_chain(_from, aim, cf)
+		_hook(aim, aim - _from, fade)
+		draw_set_transform(Vector2.ZERO)
+		return
 	if phase != Phase.SNAP:
 		var tip := _tip()
 		if phase == Phase.BITE:  # 박힌 자리 먹 자국 (납작한 번짐)

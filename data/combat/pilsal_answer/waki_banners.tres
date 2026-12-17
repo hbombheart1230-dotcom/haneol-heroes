@@ -10,4 +10,5 @@ script = ExtResource("1_pa")
 kind = 5
 time = 20.0
 time_by_level = PackedFloat32Array(20, 16, 13)
+fight_while_open = true
 hint = "깃발을 꺾어라"

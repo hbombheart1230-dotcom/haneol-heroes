@@ -9,7 +9,7 @@ extends RefCounted
 ## 무력화 체크(BossBreakCheck, check_time초)를 한다 — 그 안에 깨면 finish_now로 곧장 쓰러짐 창.
 ## RUN·DOWN 동안 active() — BossHush가 다른 적의 새 예고를 멈추고, BossCalls가 부르기 차례를 미룬다 ('하나만' 규칙: 동시 위험 예고 2종 이하).
 
-enum State { WAIT, RUN, DOWN }
+enum State { WAIT, RUN, DOWN, FIGHT }
 
 const META := &"boss_big_beat"
 ## 바꿔 끼운 큰 기술을 다른 바꿔 끼우기(버릇 읽기·광폭 밀고 당기기 등)가 덮지 못하게 EnemyAttack에 거는 표시 (AttackSwap.to가 본다).
@@ -39,6 +39,7 @@ var run_t: float = 0.0
 var _cue: float = 0.0
 ## 필살 시계 (틀이 걸린 우두머리만, 없으면 every초 시계).
 var clock: BossPilsalClock
+var _fight_until: float = 0.0
 
 
 static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
@@ -136,6 +137,13 @@ func tick(delta: float) -> void:
 				_finish(a)
 			elif run_t > data.max_run and a.state == EnemyAttack.State.READY:  # 다음 단계를 못 시작한 채 너무 오래
 				_finish(a)
+		State.FIGHT:
+			if EnemyAttack.now_sec() < _fight_until:
+				return
+			if EnemyAttack.now_sec() > _fight_until + 6.0:  # 계속 못 돌아옴 (기절 등): 접고 반드시 맞는 타는 늦게라도
+				_abort(a, false)
+			elif a.state == EnemyAttack.State.READY and not a.is_chaining() and not boss.is_stunned():
+				_resume(a)
 		State.DOWN:
 			left -= delta
 			if left <= 0.0:
@@ -171,7 +179,10 @@ func _arm(a: EnemyAttack) -> void:
 	_cue = maxf(_cue, BossPilsalAnswer.start(boss, data.label))  # 틀: 우두머리마다 제 답 (12-17, 없으면 0)
 	if not BossBreakCheck.checking(boss) and not BossPilsalAnswer.answering(boss):  # 셈 없는 틀 (와키 아주 빠름): 외침 글만 — 이름이 안 뜨던 것 (12-14)
 		BigBeatCueView.shout(boss, data.label)
-	if _cue > 0.0:
+	var ad := BossPilsalAnswer.data_of(boss)
+	if ad and ad.fight_while_open and BossPilsalAnswer.answering(boss) and _cue > ad.fight_tail + 0.5:
+		_fight(a, ad)  # 창 동안 평소 공격, 끝 무렵에 필살 첫 칸
+	elif _cue > 0.0:
 		a.hold(_cue)
 		if data.cue_anim != &"":
 			EnemySprite.show_pose(boss, data.cue_anim, _cue)
@@ -182,6 +193,32 @@ func _arm(a: EnemyAttack) -> void:
 		fb.add_trauma(fb.feel.poise_trauma * 0.5)
 		if fb.fx and data.label != "":
 			fb.fx.add_label(boss.global_position + Vector2(0, -boss.body_radius * EnemySprite.look(boss) * 2.4), data.label, Ink.SEAL)
+
+
+## 답 창 동안 싸우기 (PilsalAnswerData.fight_while_open): 끼운 필살 첫 칸을 평소 고르기로 되돌리고, 창 끝 fight_tail초 전까지 FIGHT.
+func _fight(a: EnemyAttack, ad: PilsalAnswerData) -> void:
+	a.remove_meta(LOCK)
+	if not a.patterns.is_empty():
+		AttackSwap.restore(a, a.pick_next(INF))
+	_fight_until = EnemyAttack.now_sec() + _cue - ad.fight_tail
+	_cue = ad.fight_tail
+	state = State.FIGHT
+
+
+## FIGHT 끝: 필살 첫 칸을 다시 끼우고 남은 fight_tail초 기를 모은다 (RUN과 같은 흐름).
+func _resume(a: EnemyAttack) -> void:
+	var first := data.start_attack()
+	a.set_meta(LOCK, first)
+	if not AttackSwap.to(a, first):
+		a.remove_meta(LOCK)
+		return  # 바로 전과 같은 종류: 다음 틀에 다시
+	state = State.RUN
+	_serial = a.windup_serial
+	_started = false
+	waited = 0.0
+	a.hold(_cue)
+	if data.cue_anim != &"":
+		EnemySprite.show_pose(boss, data.cue_anim, _cue)
 
 
 ## 무력화 체크 성공 (BossBreakCheck): 필살을 접고 쓰러짐 창으로.
