@@ -52,6 +52,8 @@ func _run() -> void:
 	sp.active = true
 	for c in sp.breather.get_connections():  # 강화 고르기 화면이 뜨지 않게 (영상만)
 		sp.breather.disconnect(c["callable"])
+	if OS.has_environment("HH_PRESS_LEVEL"):  # 고른 난이도 (0 보통·1 어려움·2 지옥): 답 물체 규칙 (소다 화약통 불·두 타)
+		sp.difficulty_mode = int(OS.get_environment("HH_PRESS_LEVEL"))
 	var e := sp.spawn_boss()
 	if mode != "answer":  # 답 영상은 실제 체력 (피할 수 없는 일격이 얼마나 깎는지 보이게)
 		player.health.max = 99999
@@ -226,7 +228,7 @@ func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, das
 			var hs := []
 			for w: Variant in e.get_meta(BossPilsalAnswer.TARGETS, []):
 				hs.append("%d@%s" % [(w as Enemy).health.current, (w as Enemy).global_position.round()] if is_instance_valid(w) else "x")
-			print("[press-dbg] t %.2f p %s %s" % [t, player.global_position.round(), " ".join(hs)])
+			print("[press-dbg] t %.2f p %s boss %s %s" % [t, player.global_position.round(), e.global_position.round(), " ".join(hs)])
 		if do_it and BossPilsalAnswer.answering(e) and e.has_meta(BossPilsalAnswer.SHOTS_LEFT):  # 되받기: 다가오는 불화살에 내닫는다
 			for n in get_nodes_in_group(BossPilsalAnswer.GROUP):
 				if n is EnemyArrow and (n as EnemyArrow).global_position.distance_to(player.global_position) < 110.0:

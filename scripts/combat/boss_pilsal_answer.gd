@@ -79,6 +79,7 @@ static func start(e: Enemy, label: String) -> float:
 		if w:
 			w.add_to_group(GROUP)
 			list.append(w)
+			PilsalTargetRules.attach(w, d, e.difficulty_mode)  # 타 수·번지는 불·터짐 (소다 화약통 12-17)
 	if list.is_empty():
 		return 0.0
 	return _open(e, d, label, list)
@@ -139,7 +140,8 @@ static func spots(d: PilsalAnswerData, e: Enemy, sp: EnemySpawner) -> PackedVect
 	if d.kind == PilsalAnswerData.Kind.FAR:
 		var out := PackedVector2Array()
 		var view := view_rect()
-		for p in BossFlagFar.points(BossFlagFar.center_of(sp, e), e.global_position, d.far_px, d.count):
+		var mid := BossFlagFar.fight_center(e) if d.far_from_hero else BossFlagFar.center_of(sp, e)
+		for p in BossFlagFar.points(mid, e.global_position, d.far_px, d.count):
 			out.append(clamp_into(sp.safe_point(p, p, 40.0, 160.0), view))  # 멀리 두되 화면 안 (12-17 영상: 280px 북수가 세로 화면 밖)
 		return out
 	return ring(e.global_position, e.body_radius * EnemySprite.look(e) * d.ring_mult + d.ring_px, d.count)
@@ -147,11 +149,12 @@ static func spots(d: PilsalAnswerData, e: Enemy, sp: EnemySpawner) -> PackedVect
 
 ## 지금 보이는 전장 사각 (가장자리·위 HUD·아래 단추 띠를 뺀 안쪽). 카메라가 없으면 빈 사각.
 static func view_rect() -> Rect2:
-	var cam: Camera2D = Feedback.instance.camera if Feedback.instance else null
-	if cam == null or not cam.is_inside_tree():
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
 		return Rect2()
-	var size := cam.get_viewport_rect().size / cam.zoom
-	var r := Rect2(cam.get_screen_center_position() - size * 0.5, size)
+	var vp := tree.root.get_viewport()  # 캔버스 변환으로 (카메라를 Feedback이 못 쥔 판에서도, 12-18 와키 안내와 같은 탈)
+	var r := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
+	var size := r.size
 	return Rect2(r.position + Vector2(54, size.y * 0.2), r.size - Vector2(108, size.y * 0.36))
 
 
@@ -190,6 +193,7 @@ static func tick(e: Enemy) -> void:
 		return
 	_shoot_due(e)
 	PilsalHookAnswer.tick(e)
+	PilsalTargetRules.tick(e, data_of(e), e.get_meta(TARGETS, []))
 	if left(e) == 0:
 		e.remove_meta(UNTIL)
 		e.set_meta(OK, int(e.get_meta(OK, 0)) + 1)

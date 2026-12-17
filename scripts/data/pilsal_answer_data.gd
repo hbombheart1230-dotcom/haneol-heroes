@@ -34,6 +34,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS }
 @export var ring_mult: float = 1.15
 @export var ring_px: float = 46.0
 @export var far_px: float = 330.0
+## FAR: 전장 가운데 대신 영웅에서 재어 우두머리 반대쪽 (소다 화약통 12-18 영상: 우두머리가 가운데라 통이 그 등 뒤에 묻힘).
+@export var far_from_hero: bool = false
 ## 답 창 (초) — 우두머리가 기를 모으며 서 있는 동안.
 @export var time: float = 4.0
 ## 난이도 단계별 답 창 (0 보통·1 어려움·2 지옥). 비었거나 모자라면 time (12-17 와키: 20·16·13).
@@ -57,5 +59,20 @@ func time_for(level: int) -> float:
 ## 남은 답 물체 수 글 (위 띠, %d = 남은 수, 빈 글 = 안 씀). 안내 글과 한 줄로 (12-18 Codex '남은 군기 수').
 @export var count_text: String = ""
 ## 처음 hint_times번 크게 붓 글 (판마다).
+@export_group("답 물체 규칙 (PilsalTargetRules)")
+## 난이도 단계별로 답 물체를 깨는 데 드는 타 수 (0 보통·1 어려움·2 지옥, 0 = 체력대로). 소다 화약통 지옥 2 (12-17 메인 '두 번').
+@export var hits_by_level: PackedInt32Array = PackedInt32Array()
+## 이 난이도 단계부터 답 물체 둘레에 불이 번진다 (3 = 없음, 소다 어려움 1): fire_px까지 fire_grow초에 커지고,
+## 그 안의 영웅은 fire_tick초마다 fire_damage — 늦게 갈수록 아프다. 물체가 터지면 꺼진다.
+@export var fire_from_level: int = 3
+@export var fire_px: float = 150.0
+@export var fire_grow: float = 4.0
+@export var fire_damage: int = 6
+@export var fire_tick: float = 0.5
+## 깨질 때 터짐 그림 (Codex image_gen, 빈 칸 = 없음) · 크기(px) · 시간(초).
+@export var blast_art: Texture2D
+@export var blast_px: float = 300.0
+@export var blast_time: float = 0.55
+@export_group("")
 @export var hint: String = ""
 @export var hint_times: int = 2

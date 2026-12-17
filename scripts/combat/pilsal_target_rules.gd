@@ -1,0 +1,72 @@
+class_name PilsalTargetRules
+extends RefCounted
+## 필살 답 물체에 붙는 규칙 (12-17 소다 화약통): 난이도별 타 수 (지옥 두 번), 어려움부터 둘레에 번지는 불, 깨질 때 터짐 그림.
+## BossPilsalAnswer.start가 답 물체를 세운 뒤 attach, 우두머리 틀마다 tick (영웅 불 피해). 규칙이 없는 답이면 아무것도 안 한다.
+
+const HITS := &"pilsal_rule_hits"  # 남은 타 수 (답 물체 meta)
+const FIRE := &"pilsal_rule_fire"  # 불 시작 시각 (답 물체 meta)
+const NEXT_BURN := &"pilsal_rule_next_burn"  # 영웅 다음 불 피해 시각 (우두머리 meta)
+
+
+static func attach(w: Enemy, d: PilsalAnswerData, level: int) -> void:
+	var hits := hits_for(d, level)
+	if hits > 1:  # 한 타로는 안 깨지게 체력을 넉넉히, 타 수로 센다
+		w.health.max = 1000000
+		w.health.current = w.health.max
+		w.set_meta(HITS, hits)
+		w.health.damaged.connect(_on_hit.bind(weakref(w)))
+	if level >= d.fire_from_level:
+		w.set_meta(FIRE, EnemyAttack.now_sec())
+		PilsalFireRing.make(w, d)
+	if d.blast_art:
+		w.health.died.connect(_on_died.bind(weakref(w), d))
+
+
+## 순수 (시험): 난이도 단계의 타 수 (0 = 체력대로).
+static func hits_for(d: PilsalAnswerData, level: int) -> int:
+	if d.hits_by_level.is_empty():
+		return 0
+	return d.hits_by_level[clampi(level, 0, d.hits_by_level.size() - 1)]
+
+
+## 순수 (시험): 불이 붙은 뒤 t초의 불 반지름.
+static func fire_radius(d: PilsalAnswerData, t: float) -> float:
+	return d.fire_px * clampf(t / maxf(d.fire_grow, 0.01), 0.0, 1.0)
+
+
+## 맞을 때마다 한 타: 체력은 그대로 두고 (기다란 막대 대신) 타 수를 센다, 다 차면 깨짐.
+static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: float, _applied: int, ref: WeakRef) -> void:
+	var w := ref.get_ref() as Enemy
+	if w == null or not is_instance_valid(w) or w.health.is_dead():
+		return
+	var n := int(w.get_meta(HITS, 1)) - 1
+	w.set_meta(HITS, n)
+	if n <= 0:
+		w.health.kill()
+	else:
+		w.health.current = w.health.max  # 남은 타가 있으면 체력으로는 안 깨진다
+
+
+static func _on_died(_entity: Node, ref: WeakRef, d: PilsalAnswerData) -> void:
+	var w := ref.get_ref() as Enemy
+	if w and is_instance_valid(w) and w.get_parent():
+		PilsalKegBlast.play(w.get_parent(), w.global_position, d)
+
+
+## 우두머리 틀마다 (BossPilsalAnswer.tick): 불 안의 영웅은 fire_tick초마다 fire_damage.
+static func tick(e: Enemy, d: PilsalAnswerData, targets: Array) -> void:
+	var p := MetaRef.valid(e.target) as Player
+	if d == null or p == null or p.is_dead():
+		return
+	var now := EnemyAttack.now_sec()
+	if now < float(e.get_meta(NEXT_BURN, 0.0)):
+		return
+	for w: Variant in targets:
+		if not is_instance_valid(w) or (w as Enemy).health.is_dead() or not (w as Enemy).has_meta(FIRE):
+			continue
+		var we := w as Enemy
+		var r := fire_radius(d, now - float(we.get_meta(FIRE)))
+		if r > 0.0 and p.global_position.distance_to(we.global_position) < r:
+			p._take_hit(d.fire_damage, &"pilsal_fire")
+			e.set_meta(NEXT_BURN, now + d.fire_tick)
+			return
