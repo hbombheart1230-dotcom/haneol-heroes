@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
 [ext_resource type="Resource" path="res://data/vfx/ally/look/hansan.tres" id="3_look"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="9_moment"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_myeongnyang_anwi.tres" id="9_moment"]
 
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_side.tres" id="9_beats"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/myeongnyang.tres" id="9_sound"]

@@ -11,6 +11,8 @@ var _center := Vector2.ZERO
 var _splats: Array[Vector4] = []  # (x, y, 돌림, 크기)
 var _peaked := false
 var _rng := RandomNumberGenerator.new()
+var _light: Node2D
+var _spots := PackedVector2Array()
 
 
 func _init(owner_show: AllyShow, data: SetPieceMomentData) -> void:
@@ -26,11 +28,20 @@ func _init(owner_show: AllyShow, data: SetPieceMomentData) -> void:
 	_ground.z_index = 0
 	_ground.draw.connect(_draw_ground)
 	add_child(_ground)
+	if m.light_art:  # 정점 빛 (더하기 섞기)
+		_light = Node2D.new()
+		_light.name = "Light"
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_light.material = mat
+		_light.draw.connect(_draw_light)
+		add_child(_light)
 
 
 ## 예고 시작 (AllyShow.begin 뒤): 장면 가운데·먹 자국 자리를 정한다.
 func begin(real_spots: PackedVector2Array) -> void:
 	_peaked = false
+	_spots = real_spots
 	_center = Vector2.ZERO
 	for s in real_spots:
 		_center += s
@@ -58,6 +69,8 @@ func _physics_process(_delta: float) -> void:
 			Feedback.instance.add_trauma(m.peak_shake, Vector2.UP)
 	queue_redraw()
 	_ground.queue_redraw()
+	if _light:
+		_light.queue_redraw()
 
 
 ## 가장자리 어둠의 세기 (0~vignette_peak): 예고 동안 차오르고, 정점에 한 번 더, 친 뒤 바랜다.
@@ -124,7 +137,7 @@ func _vignette(view: Rect2, a: float) -> void:
 
 ## 뒤끝: 바닥에 남는 먹 자국 (몸 아래 z 0) — 정점부터 차례로 찍히고, 남았다가 바랜다.
 func _draw_ground() -> void:
-	if not show.active() or m.splat_tex == null or show.u < 0.0:
+	if not show.active() or (m.splat_tex == null and m.splat_arts.is_empty()) or show.u < 0.0:
 		return
 	var n := _splats.size()
 	for k in n:
@@ -135,8 +148,29 @@ func _draw_ground() -> void:
 		var grow := clampf(age / 0.12, 0.0, 1.0)
 		var fade := 1.0 - smoothstep(m.splat_life * 0.55, m.splat_life, age)
 		var s := _splats[k]
-		var sz := Vector2(s.w, s.w * 0.62) * (0.6 + 0.4 * grow)
-		_ground.draw_set_transform(Vector2(s.x, s.y), s.z, Vector2.ONE)
-		_ground.draw_texture_rect(m.splat_tex, Rect2(-sz * 0.5, sz), false, Color(m.splat_color, m.splat_color.a * fade * grow))
+		var sz := Vector2(s.w, s.w * m.splat_squash) * (0.6 + 0.4 * grow)
+		var tex := m.splat_arts[k % m.splat_arts.size()] if not m.splat_arts.is_empty() else m.splat_tex
+		var rise := m.splat_rise * age / maxf(m.splat_life, 0.01)
+		_ground.draw_set_transform(Vector2(s.x, s.y - rise), s.z, Vector2.ONE)
+		_ground.draw_texture_rect(tex, Rect2(-sz * 0.5, sz), false, Color(m.splat_color, m.splat_color.a * fade * grow))
 		show.stamps += 1
 	_ground.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 정점 빛: 친 순간부터 light_time 동안 크게 번졌다 바랜다 (장면 가운데 또는 자리마다).
+func _draw_light() -> void:
+	var u := show.u
+	if not show.active() or u < 0.0 or u > m.light_time:
+		return
+	var t := u / m.light_time
+	var a := (1.0 - t) * (1.0 - t)
+	var sz := m.light_size * (0.7 + 0.5 * (1.0 - pow(1.0 - t, 2.0)))
+	var col := Color(m.light_color, m.light_color.a * a)
+	var at_list: PackedVector2Array = _spots if m.light_on_spots and not _spots.is_empty() else PackedVector2Array([_center])
+	for p in at_list:
+		var at := p + m.light_offset
+		_light.draw_texture_rect(m.light_art, Rect2(at - sz * 0.5, sz), false, col)
+		if m.light_core_art:
+			var cs := sz * 0.45 * (1.0 - 0.4 * t)
+			_light.draw_texture_rect(m.light_core_art, Rect2(at - cs * 0.5, cs), false, Color(1, 1, 1, a))
+		show.stamps += 2

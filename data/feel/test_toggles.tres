@@ -157,4 +157,20 @@ items = Array[Dictionary]([{
 "prop": "fresh",
 "res": "res://data/feel/boss_fx_frame.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"enemy_fx",
+"label": "적군 효과",
+"names": ["새로", "지금"],
+"prop": "on",
+"res": "res://data/feel/troop_hit.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"ally_fx",
+"label": "아군 효과",
+"names": ["새로", "지금"],
+"prop": "on",
+"res": "res://data/feel/ally_fx.tres",
+"values": [true, false]
 }])

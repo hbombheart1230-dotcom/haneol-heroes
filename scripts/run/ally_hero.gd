@@ -112,7 +112,7 @@ func _build(main: Node, me: Player) -> void:
 	if not manual:  # 시뮬은 성장 0 기준 그대로 (GrowthApply 머리말, 검토 12-10)
 		GrowthApply.apply_hero(build, HeroGrowth.points(GameSettings.hero_cleared, hero.id))  # 그 영웅 자신이 깬 만큼
 	body.grant_invulnerability(data.ally_time + 1.0)
-	_ink(body.global_position)
+	_ink(body.global_position, true)
 
 
 ## 배 건너뛰기 (한산 ZoneHop.entered, 우두머리 세션 feat/hansan-ships): 화면이 먹으로 가려진 사이 영웅은 새 배로 옮겨진다.
@@ -315,7 +315,9 @@ func _ink_then_free() -> void:
 	queue_free()
 
 
-func _ink(at: Vector2) -> void:
+func _ink(at: Vector2, arriving: bool = false) -> void:
+	if AllyArrivalFx.play(at, hero, arriving):  # 영웅 색 붓 고리 + 빛 (시험 스위치 '아군 효과' 새로)
+		return
 	if Feedback.instance and Feedback.instance.kill_fx:
 		Feedback.instance.kill_fx.death_burst(at, data.ally_ink_style, true)  # 먹 번짐 (나타남·물러감)
 

@@ -5,7 +5,7 @@
 ;   butterfly_white.png (안 1) / butterfly_jade.png (안 2 옥빛, 지금 — 사용자 12-16) / butterfly_ochre.png (안 3 옅은 황토)
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_paper.tres" id="9_moment"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_chochungdo_butterflies.tres" id="9_moment"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/butterfly_jade.png" id="10_bf"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_charm.tres" id="9_beats"]

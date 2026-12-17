@@ -15,6 +15,10 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_6.png" id="a6"]
 [ext_resource type="Texture2D" path="res://assets/vfx/water_stain.png" id="stain"]
 [ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="star"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="splat"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="dot"]
+[ext_resource type="Texture2D" path="res://assets/vfx/dash_spark.png" id="spark"]
+[ext_resource type="Texture2D" path="res://assets/vfx/plum_petal.png" id="petal"]
 
 [resource]
 script = ExtResource("1_death")
@@ -22,3 +26,13 @@ water_parts = Array[Texture2D]([ExtResource("w1"), ExtResource("w2"), ExtResourc
 water_stain = ExtResource("stain")
 ash_parts = Array[Texture2D]([ExtResource("a1"), ExtResource("a2"), ExtResource("a3"), ExtResource("a4"), ExtResource("a5"), ExtResource("a6")])
 star_art = ExtResource("star")
+crack_art = ExtResource("splat")
+crack_color = Color(0.2, 0.13, 0.07, 0.72)
+crack_time = 2.6
+glyph_color = Color(0.97, 0.94, 0.88, 1)
+ash_color = Color(0.55, 0.44, 0.3, 1)
+flash_art = ExtResource("dot")
+flash_core_art = ExtResource("star")
+flash_color = Color(0.88, 0.9, 0.92, 1)
+spark_art = ExtResource("spark")
+petal_art = ExtResource("petal")

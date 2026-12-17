@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SetPieceMomentData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_moment_data.gd" id="1_m"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="2_ring"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="3_splat"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="4_wave"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="n0"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_1.png" id="n1"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_3.png" id="n2"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_5.png" id="n3"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="n4"]
+
+; 대마도 기해: 배 대열 포연 — 끝 자국 물덩이, 정점 포구 빛 (자리마다) (12-17 효과 뿌리 3부: 장면마다 제 끝 자국·정점 빛). legacy = 예전 공용 순간 겹 ('아군 효과' 지금).
+[resource]
+script = ExtResource("1_m")
+ring_tex = ExtResource("2_ring")
+splat_tex = ExtResource("3_splat")
+splat_life = 3.0
+vignette_color = Color(0.03, 0.04, 0.08, 0.72)
+vignette_width = 0.3
+wave_color = Color(0.13, 0.18, 0.34, 0.8)
+wave_height = 170.0
+ring_color = Color(0.2, 0.28, 0.5, 0.78)
+wave_tex = ExtResource("4_wave")
+wave_rows = 3
+wave_time = 0.7
+splat_count = 28
+splat_size = Vector2(90, 220)
+splat_arts = Array[Texture2D]([ExtResource("n1"), ExtResource("n2"), ExtResource("n3")])
+splat_color = Color(1, 1, 1, 0.7)
+light_art = ExtResource("n4")
+light_color = Color(0.95, 0.92, 0.86, 0.7)
+light_size = Vector2(150, 150)
+light_on_spots = true
+legacy = ExtResource("n0")

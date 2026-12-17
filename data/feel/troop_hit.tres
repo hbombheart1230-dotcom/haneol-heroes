@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TroopHitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/troop_hit_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="t_dot"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="t_arc"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="t_splat"]
+[ext_resource type="Texture2D" path="res://assets/vfx/dash_spark.png" id="t_spark"]
+
+[resource]
+script = ExtResource("1_s")
+flash_art = ExtResource("t_dot")
+arc_art = ExtResource("t_arc")
+splat_art = ExtResource("t_splat")
+spark_art = ExtResource("t_spark")
