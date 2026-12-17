@@ -58,6 +58,15 @@ on:
         description: "영상 검토 (clip_review.py): check_paths = 영상마다 장면 그림 폴더, 다섯 물음 + check_note의 첫 판 물음 (12-17)"
         type: boolean
         default: false
+      check_gemini:
+        description: "Gemini 영상 검토 (gemini_review.py): check_paths = mp4들, 다섯 물음 + check_note 첫 판 물음. 이해·검토만 (그림 만들기 금지)"
+        type: boolean
+        default: false
+      check_gemini_model:
+        description: "Gemini 모델 (pro = 꼼꼼, flash = 싸게)"
+        type: choice
+        options: [gemini-2.5-pro, gemini-2.5-flash]
+        default: gemini-2.5-pro
       check_note:
         description: "검사에 줄 한 줄 설명 (예: 기술 효과 전후)"
         required: false
@@ -243,6 +252,8 @@ jobs:
       COMPARE_IN: ${{ inputs.check_compare }}
       DRY_IN: ${{ inputs.check_dry }}
       REVIEW_IN: ${{ inputs.check_review }}
+      GEMINI_IN: ${{ inputs.check_gemini }}
+      GMODEL_IN: ${{ inputs.check_gemini_model }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -277,12 +288,15 @@ jobs:
           if git fetch -q origin ops/api-ledger; then git checkout -q -b ops/api-ledger FETCH_HEAD
           else git checkout -q --orphan ops/api-ledger; echo "date_utc,run_id,usd,images,who" > ledger.csv; fi
           month=$(date -u +%Y-%m)
-          spent=$(awk -F, -v m="$month" 'index($1,m)==1 && index($5,"review")!=1 && index($5,"cloud-worker")!=1 && index($5,"translate")!=1 {s+=$3} END{printf "%.6f", s}' ledger.csv)
+          spent=$(awk -F, -v m="$month" 'index($1,m)==1 && index($5,"review")!=1 && index($5,"cloud-worker")!=1 && index($5,"translate")!=1 && index($5,"gemini")!=1 {s+=$3} END{printf "%.6f", s}' ledger.csv)
+          gem=$(awk -F, -v m="$month" 'index($1,m)==1 && index($5,"gemini")==1 {s+=$3} END{printf "%.6f", s}' ledger.csv)
+          echo "GEMINI_MONTH=$gem" >> "$GITHUB_ENV"; echo "이번 달 Gemini 영상 검토 누계 \$$gem"
           echo "SPENT_MONTH=$spent" >> "$GITHUB_ENV"; echo "이번 달 그림 검사 누계 \$$spent (review: 줄 제외)"
       - name: 그림 검사
         shell: bash
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           mkdir -p check_out
           targets=()
@@ -293,7 +307,10 @@ jobs:
             targets=(_shots); fi
           extra=(); if [ "$COMPARE_IN" = "true" ]; then extra+=(--compare); fi
           if [ "$DRY_IN" = "true" ]; then extra+=(--dry-run); fi
-          if [ "$REVIEW_IN" = "true" ]; then
+          if [ "$GEMINI_IN" = "true" ]; then
+            gopt=(--model "$GMODEL_IN"); if [ "$DRY_IN" = "true" ]; then gopt+=(--dry-run); fi
+            python3 tools/ci/gemini_review.py "${targets[@]}" --out check_out --spent-month "$GEMINI_MONTH" --note "$NOTE_IN" "${gopt[@]}"
+          elif [ "$REVIEW_IN" = "true" ]; then
             ropt=(); if [ "$DRY_IN" = "true" ]; then ropt+=(--dry-run); fi
             python3 tools/ci/clip_review.py "${targets[@]}" --out check_out --spent-month "$SPENT_MONTH" --note "$NOTE_IN" "${ropt[@]}"
           else
@@ -309,7 +326,8 @@ jobs:
           [ "$n" = "0" ] && exit 0
           cd _ledger
           git config user.name "image-check"; git config user.email "image-check@users.noreply.github.com"
-          line="$(date -u +%Y-%m-%dT%H:%M:%SZ),${GITHUB_RUN_ID},${usd},${n},${GITHUB_ACTOR}"
+          who="${GITHUB_ACTOR}"; if [ "$GEMINI_IN" = "true" ]; then who="gemini:${GITHUB_ACTOR}"; fi  # Gemini는 다른 계정 — 그림 검사 달 누계에서 뺌
+          line="$(date -u +%Y-%m-%dT%H:%M:%SZ),${GITHUB_RUN_ID},${usd},${n},${who}"
           for t in 1 2 3 4 5; do
             if git fetch -q origin ops/api-ledger; then git reset -q --hard FETCH_HEAD; fi
             echo "$line" >> ledger.csv
