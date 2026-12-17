@@ -11,6 +11,9 @@ const PATH := "res://data/feel/guard_icon.tres"
 @export var size_px: float = 54.0
 ## 그림 머리 위로 띄우는 거리 (px).
 @export var gap_px: float = 6.0
+## 화면 위 칸(HUD) 피하기: 방패 위 끝이 화면 높이의 이 몫보다 위로 가면 내리고, 방패 크기 × hud_side_k만큼 옆으로 비킨다.
+@export var hud_frac: float = 0.13
+@export var hud_side_k: float = 1.1
 ## 그림 칸 높이 중 머리까지 쓰는 몫 (구운 칸 위쪽 빈 둘레를 깎음).
 @export var head_trim: float = 0.9
 @export var alpha: float = 0.95

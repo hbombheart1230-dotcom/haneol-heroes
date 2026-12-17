@@ -11,6 +11,7 @@ var _e: Enemy
 var _a := 0.0
 var _pulse := 0.0
 var _ms := -1
+var _off := Vector2.ZERO  # 적 기준 방패 자리 (화면 위 칸 피하기까지 적용한 것)
 
 
 ## 적이 생길 때 (EnemySprite.setup): 받을 수 있는 적에게만 하나 붙인다.
@@ -90,9 +91,42 @@ static func head_y(e: Enemy, d: GuardIconData) -> float:
 	return top - d.gap_px - d.size_px * 0.5
 
 
-## 방패 자리 (화면 좌표) — 군기 줄 끝.
+## 방패 자리 (화면 좌표) — 군기 줄 끝·막힌 숫자 자리.
 static func global_at(e: Enemy) -> Vector2:
+	var g := of(e)
+	if g and g._off != Vector2.ZERO:
+		return e.global_position + g._off
 	return e.global_position + Vector2(0, head_y(e, GuardIconData.get_default()))
+
+
+## 화면 위 칸(HUD) 피하기: 방패 위 끝이 화면 높이 × hud_frac보다 위면 그만큼 내리고 머리를 안 덮게 옆으로 비킨다 (12-17 Codex '대장 방패가 HUD에 붙음').
+static func hud_nudge(off: Vector2, screen_top: float, view_h: float, zoom: float, d: GuardIconData) -> Vector2:
+	var limit := view_h * d.hud_frac
+	if screen_top >= limit or zoom <= 0.0:
+		return off
+	return off + Vector2(d.size_px * d.hud_side_k, (limit - screen_top) / zoom)
+
+
+## 막힌 타 피해 숫자 (12-17 메인 '파란 숫자가 몸에 쌓임'): 막는 동안엔 몸 대신 방패 옆 한 숫자에 쌓는다 (FxLayer.stack_key).
+## 숫자를 띄울 자리를 돌려주고, 쌓을 열쇠를 건다 — 띄운 뒤 number_end로 꼭 푼다.
+static func number_begin(e: Enemy) -> Vector2:
+	if not shows(e) or not guarding(e):
+		return Vector2.INF  # 몸 자리 그대로
+	FxLayer.stack_key = _key(e)
+	var im := Feedback.feel_data().impact_data()
+	return global_at(e) + Vector2(GuardIconData.get_default().size_px * 0.9, im.number_rise + 30.0)  # 숫자는 떠오르며 그려짐 → 다 떠오르면 방패 옆 높이 (HUD 밑으로 안 숨게)
+
+
+static func number_end(e: Enemy, at: Vector2) -> void:
+	if FxLayer.stack_key == 0 or at == Vector2.INF:
+		FxLayer.stack_key = 0
+		return
+	FxLayer.tag_last_number(_key(e), at)  # 첫 숫자에 열쇠를 붙여 다음 막힌 타가 여기 쌓임
+	FxLayer.stack_key = 0
+
+
+static func _key(e: Enemy) -> int:
+	return e.get_instance_id() ^ 0x6A9D  # 물결 쌓기(WaveRake, 적 id)와 다른 열쇠
 
 
 func _process(_delta: float) -> void:
@@ -110,9 +144,14 @@ func _process(_delta: float) -> void:
 	visible = _a > 0.01
 	if not visible:
 		return
+	var inv := Vector2.ONE / _e.global_scale.abs().max(Vector2(0.01, 0.01))
+	var off := Vector2(0, head_y(_e, d))
+	var ct := get_viewport().get_canvas_transform() if get_viewport() else Transform2D.IDENTITY
+	var zoom := ct.get_scale().y
+	_off = hud_nudge(off, (ct * (_e.global_position + off)).y - d.size_px * 0.5 * zoom, get_viewport().get_visible_rect().size.y if get_viewport() else 0.0, zoom, d)
 	var k := sin(PI * (1.0 - _pulse / maxf(d.pulse_time, 0.01))) if _pulse > 0.0 else 0.0
 	var s := d.size_px / maxf(float(texture.get_width()), 1.0) * (1.0 + (d.pulse_scale - 1.0) * k)
-	scale = Vector2(s, s) / _e.global_scale.abs().max(Vector2(0.01, 0.01))
-	position = Vector2(0, head_y(_e, d)) / _e.global_scale.abs().max(Vector2(0.01, 0.01))
+	scale = Vector2(s, s) * inv
+	position = _off * inv
 	var b := 1.0 + (d.pulse_bright - 1.0) * k
 	modulate = Color(b, b, b, d.alpha * _a)

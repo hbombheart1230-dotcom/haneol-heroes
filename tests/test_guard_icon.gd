@@ -52,3 +52,20 @@ func test_icon_sits_above_body_without_sprite() -> void:
 	var d := GuardIconData.get_default()
 	var boss := _enemy(true, false, 0.0)
 	assert_float(GuardIcon.head_y(boss, d)).is_less(-boss.body_radius * 3.0)
+
+
+func test_hud_nudge_moves_down_and_aside_only_near_top() -> void:
+	var d := GuardIconData.get_default()
+	var off := Vector2(0, -200)
+	assert_vector(GuardIcon.hud_nudge(off, 400.0, 1280.0, 1.0, d)).is_equal(off)  # 아래면 그대로
+	var n := GuardIcon.hud_nudge(off, 50.0, 1280.0, 1.0, d)
+	assert_float(n.y).is_equal_approx(-200.0 + 1280.0 * d.hud_frac - 50.0, 0.01)
+	assert_float(n.x).is_equal_approx(d.size_px * d.hud_side_k, 0.01)
+
+
+func test_number_goes_to_body_when_not_guarding() -> void:
+	var plain := _enemy(false, false, 0.0)
+	assert_vector(GuardIcon.number_begin(plain)).is_equal(Vector2.INF)
+	assert_int(FxLayer.stack_key).is_equal(0)
+	GuardIcon.number_end(plain, Vector2.INF)
+	assert_int(FxLayer.stack_key).is_equal(0)
