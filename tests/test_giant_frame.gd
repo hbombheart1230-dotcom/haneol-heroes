@@ -11,7 +11,7 @@ func test_defaults_and_giant_list() -> void:
 	assert_bool(d.enabled).is_true()
 	assert_float(d.zoom_out).is_between(0.15, 0.2)
 	assert_float(d.ease_time).is_equal_approx(0.6, 0.001)
-	for id: StringName in [&"tsushima_pirate_chief", &"cc_frog", &"myeongnyang_kurushima"]:
+	for id: StringName in [&"tsushima_pirate_chief", &"cc_frog", &"myeongnyang_kurushima", &"chochungdo2_mantis", &"mukpodo_squirrel"]:
 		assert_bool(d.ids.has(id)).override_failure_message(String(id)).is_true()
 		assert_bool(ResourceLoader.exists("res://data/enemies/%s.tres" % id)).is_true()
 	assert_bool(d.ids.has(&"yodong_murongxi")).is_false()  # 모용희는 변신(GiantForm) 뒤부터

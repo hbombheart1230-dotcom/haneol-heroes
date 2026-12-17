@@ -8,8 +8,9 @@ const PATH := "res://data/feel/giant_frame.tres"
 
 ## 켬/끔 (시험판 스위치 '거인 화면').
 @export var enabled: bool = true
-## 늘 거인인 우두머리 id (보이는 몸 ÷ 영웅 ≥ 2.3, 내보낸 20.10 pck 실측 tools/shots/giant_probe.gd).
-@export var ids: Array[StringName] = [&"tsushima_pirate_chief", &"cc_frog", &"myeongnyang_kurushima"]
+## 늘 거인인 우두머리 id (보이는 몸 ÷ 영웅 ≥ 2.3, 내보낸 20.10 pck 실측 tools/shots/giant_probe.gd 12-17):
+## 소다 3.6(크기 고친 뒤) · 오이당 3.7 · 사마귀 2.5 · 다람쥐 2.45 · 구루시마 2.3. 그 밖 대장 1.2~2.0, 모용희 1.35 → 변신 뒤 3.8.
+@export var ids: Array[StringName] = [&"tsushima_pirate_chief", &"cc_frog", &"myeongnyang_kurushima", &"chochungdo2_mantis", &"mukpodo_squirrel"]
 ## 보이는 넓이를 이만큼 더 (0.18 = 18% 물림: zoom ÷ 1.18).
 @export var zoom_out: float = 0.18
 ## 카메라를 영웅 → 거인 쪽으로 사이 거리의 이만큼 (0.5면 가운데).
