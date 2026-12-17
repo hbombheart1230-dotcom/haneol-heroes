@@ -96,12 +96,15 @@ func test_fan_height_only() -> void:
 	assert_bool(l.has_meta(AirLook.SIDE)).is_false()
 
 
-## 곧장 위: 뜨는 순간 남은 넉백·끌림을 지우고, 공중에서 맞은 넉백에도 땅 자리는 그대로.
-func test_air_body_ignores_knockback() -> void:
+## 곧장 위: 뜨는 순간 남은 넉백을 지우고, 공중에서 맞은 넉백·바깥 날려 뜸에도 땅 자리 그대로. 영웅 쪽 끌림은 남는다.
+func test_air_body_never_moves_away() -> void:
+	var hero := Node2D.new()
+	add_child(auto_free(hero))
+	hero.global_position = Vector2(-200, 0)
 	var e := _enemy()
-	e.set_physics_process(false)
+	e.target = hero
 	e.knockback = Vector2(400, 0)
-	e.launch.start(Vector2.RIGHT, 120.0, 0.0, 0.3)
+	e.launch.start(Vector2.RIGHT, 120.0, 0.0, 0.3)  # 바깥 (영웅 반대)
 	AirJuggle.launch(e, 70.0)
 	assert_vector(e.knockback).is_equal(Vector2.ZERO)
 	var p0 := e.global_position
@@ -109,6 +112,13 @@ func test_air_body_ignores_knockback() -> void:
 		e.apply_knockback(Vector2(300, 0))
 		e._physics_process(DT)
 	assert_float(e.global_position.distance_to(p0)).is_less(1.0)
+	var f := _enemy(Vector2(0, 200))
+	f.target = hero
+	AirJuggle.launch(f, 70.0)
+	f.launch.start(Vector2.LEFT, 60.0, 0.0, 0.2)  # 영웅 쪽 끌림
+	for i in 20:
+		f._physics_process(DT)
+	assert_float(f.global_position.x).is_less(-40.0)
 
 
 ## 처음 뜰 때만 흙기둥 (공중 다시 띄움엔 없음).

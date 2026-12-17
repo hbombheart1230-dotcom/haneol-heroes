@@ -56,10 +56,8 @@ static func launch(en: Enemy, px: float) -> bool:
 	var ok := a.launch(px * s, d.gravity(), d.cap_for(en.difficulty_mode), true)
 	if ok and fresh and AirLook.on():
 		AirSlamFx.on_launch(en, AirLook.lift(px * s))  # 땅에서 처음 뜸: 발밑 흙기둥 (위로 읽기)
-	if ok and fresh and d.air_drift <= 0.0:  # 곧장 위 (12-17): 땅에서 뜨는 순간 남은 넉백·끌림을 지운다 (공중에서 미끄러지지 않게)
+	if ok and fresh and d.air_drift <= 0.0:  # 곧장 위 (12-17): 땅에서 뜨는 순간 남은 넉백을 지운다 (영웅 쪽 끌림은 air_velocity가 둔다)
 		en.knockback = Vector2.ZERO
-		if en.launch:
-			en.launch.stop()
 	if ok or a.flying_held():  # 상한에 걸려 안 올라도 이미 띄워진 몸이면 같은 기술의 기절을 지운다 (독립 검토 12-16)
 		en._stun_left = 0.0  # 공중이 기절을 대신한다 (내려앉으면 착지 묶임)
 		if en.attack:
@@ -67,9 +65,15 @@ static func launch(en: Enemy, px: float) -> bool:
 	return ok
 
 
-## 뜬 몸의 옆 움직임 배율 (EnemyHalt.drift): 띄워 묶인 동안 air_drift (0 = 곧장 위), 그 밖 1.
-static func drift_mult(en: Enemy) -> float:
-	return data().air_drift if flying(en) else 1.0
+## 뜬 몸의 땅 위 속도 (EnemyHalt.drift): 띄워 묶인 동안 넉백·영웅에게서 멀어지는 날려 뜸은 air_drift배 (0 = 곧장 위),
+## 영웅 쪽 끌림(뇌진격이 모아 띄움, ComboSteps.pull_in)은 그대로 — 바깥으로는 안 날아가고 영웅 곁에서 솟는다. 그 밖 그대로.
+static func air_velocity(en: Enemy, knock: Vector2, carried: Vector2) -> Vector2:
+	if not flying(en):
+		return knock + carried
+	var k := data().air_drift
+	var hero := MetaRef.valid(en.target) as Node2D
+	var inward := hero != null and carried.dot(hero.global_position - en.global_position) > 0.0
+	return knock * k + (carried if inward else carried * k)
 
 
 ## 공중에서 맞음: 다시 띄우기 (상한 안). 다시 띄웠으면 true.

@@ -26,8 +26,9 @@ const PATH := "res://data/combat/air_juggle.tres"
 @export var heavy_below: float = 0.5
 @export var heavy_mult: float = 0.5
 @export var still_k: float = 0.05
-## 뜬 몸이 옆으로 가는 몫 (넉백·끌림·날려 뜸, EnemyHalt.drift): 0 = 곧장 위 (12-17 사용자 '띄우기는 또 애들 날아가 버린다
-## 위로 뜨는게 아냐' — 20.10은 공중에서도 끌림·벌리기 넉백·맞은 넉백을 받아 옆으로 날아갔다). 띄우는 순간 남은 넉백·끌림도 지운다.
+## 뜬 몸이 바깥으로 가는 몫 (넉백·영웅에게서 멀어지는 날려 뜸, AirJuggle.air_velocity): 0 = 곧장 위 (12-17 사용자 '띄우기는 또
+## 애들 날아가 버린다 위로 뜨는게 아냐' — 20.10은 공중에서도 벌리기 넉백·맞은 넉백을 받아 날아갔다). 영웅 쪽 끌림은 그대로 둔다
+## (뇌진격이 모아 띄움 — 영웅 곁에서 솟게). 띄우는 순간 남은 넉백도 지운다.
 @export var air_drift: float = 0.0
 @export_group("위로 읽기 (AirLook, 20.9 '위로 띄워야지', 12-17 기본)")
 ## 그린 높이 = 물리 × up_mult (up_max_px 쪽으로 눌림), 그림자 작고 옅게, 몸 살짝 크게, 띄울 때 흙기둥. 체공 시간은 그대로.

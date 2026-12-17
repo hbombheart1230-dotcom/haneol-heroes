@@ -16,6 +16,7 @@ class AirTraceNode:
 	var rise := 0.0
 	var drift := 0.0
 	var hero0 := 0.0
+	var away := 0.0  # 뜬 동안 영웅에게서 멀어진 가장 큰 거리 (띄운 순간 거리 대비)
 	var src := {}
 
 	func _physics_process(delta: float) -> void:
@@ -32,6 +33,7 @@ class AirTraceNode:
 			t = 0.0
 			rise = 0.0
 			drift = 0.0
+			away = 0.0
 			src = {}
 			var hero := e.target as Node2D
 			hero0 = e.global_position.distance_to(hero.global_position) if is_instance_valid(hero) else -1.0
@@ -44,10 +46,13 @@ class AirTraceNode:
 			src["launch"] = true
 		rise = maxf(rise, up)
 		drift = maxf(drift, (e.global_position - p0).length() + absf(side))
+		var h := e.target as Node2D
+		if is_instance_valid(h) and hero0 >= 0.0:
+			away = maxf(away, e.global_position.distance_to(h.global_position) - hero0)
 		if up <= 0.5 or e.health.is_dead():
 			on = false
-			print("[air-trace] tier=%d id=%s src=%s rise=%.0f drift=%.0f hero0=%.0f t=%.2f dead=%s" % [TierLookData.tier(e.data), e.data.id,
-				"+".join(src.keys()), rise, drift, hero0, t, e.health.is_dead()])
+			print("[air-trace] tier=%d id=%s src=%s rise=%.0f drift=%.0f away=%.0f hero0=%.0f t=%.2f dead=%s" % [TierLookData.tier(e.data), e.data.id,
+				"+".join(src.keys()), rise, drift, away, hero0, t, e.health.is_dead()])
 
 
 func _on_node_added(n: Node) -> void:

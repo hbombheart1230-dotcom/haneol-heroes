@@ -8,7 +8,7 @@ const DT := 1.0 / 60.0
 
 
 var last_list: Array = []
-## 뜬 동안 땅 자리가 처음 뜬 자리에서 간 가장 먼 거리 (적 인스턴스 id → px), _cast가 프레임마다 적는다.
+## 뜬 동안 영웅에게서 멀어진 가장 큰 거리 (뜬 순간 거리 대비, 적 인스턴스 id → px), _cast가 프레임마다 적는다.
 var travel := {}
 var _starts := {}
 
@@ -68,9 +68,10 @@ func _cast(slot: SkillCaster.Slot, paths: Array, frames: int) -> Array:
 			peaks[k] = maxf(peaks[k], AirJuggle.height(e))
 			if AirJuggle.flying(e):
 				var id := e.get_instance_id()
+				var d := e.global_position.distance_to((e.target as Node2D).global_position)
 				if not _starts.has(id):
-					_starts[id] = e.global_position
-				travel[id] = maxf(float(travel.get(id, 0.0)), e.global_position.distance_to(_starts[id]))
+					_starts[id] = d
+				travel[id] = maxf(float(travel.get(id, 0.0)), d - float(_starts[id]))
 	return peaks
 
 
@@ -94,7 +95,7 @@ func test_switch_off_no_launch() -> void:
 
 
 ## 곧장 위 (12-17 사용자 '띄우기는 또 애들 날아가 버린다 위로 뜨는게 아냐'): 끌려 오던 잡몹 둘이 뇌진격 마지막 박에 뜨면
-## 공중에서는 옆으로 가지 않는다 (끌림·넉백 멈춤, AirJuggleData.air_drift 0). 20.10은 벌리기 넉백·끌림으로 수십 px 날아갔다.
+## 공중에서 영웅에게서 멀어지지 않는다 (넉백·벌리기 없음, AirJuggleData.air_drift 0 — 영웅 쪽 끌림만 남음). 20.10은 벌리기 넉백으로 바깥 50px.
 func test_quake_lifts_straight_up() -> void:
 	var soldiers := ["res://data/enemies/waegun_soldier.tres", "res://data/enemies/waegun_soldier.tres"]  # 셋째 자리는 뇌진격 반경 밖
 	travel.clear()
