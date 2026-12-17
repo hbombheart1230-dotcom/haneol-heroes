@@ -1,0 +1,92 @@
+class_name FlipbookData
+extends Resource
+## 여러 장 효과 (12-17 메인 '가+나 섞기', 사용자 "그림 덩어리" 답): 한 아틀라스에 칸을 줄지어 넣고 차례로 넘긴다.
+## 칸 = tools/vfx/flipbook_sheet.py가 Codex image_gen 시트를 잘라 같은 크기·같은 기준점으로 맞춘 것 (README 외부 자산).
+## 재생은 FlipbookFx (게임 시간, 멈춤·느린 시간에 같이 느려짐). 붓 셰이더(flipbook_ink)는 칸 안 UV로 칠함·마름을 얹는다.
+
+@export var atlas: Texture2D
+@export var hframes: int = 4
+@export var vframes: int = 2
+## 쓰는 칸 수 (0 = hframes × vframes 전부).
+@export var frames: int = 0
+## 칸마다 초 (짧은 기술 효과는 18~24).
+@export var fps: float = 20.0
+## 칸마다 머무는 배수 (비면 1): 정점 칸을 길게 (예: [1,1,1,2.5,1,1]).
+@export var holds: PackedFloat32Array = PackedFloat32Array()
+@export var loop: bool = false
+## 반복이면 몇 초 뒤 끝 (0 = 부른 쪽이 끈다).
+@export var life: float = 0.0
+## 이 칸이 보이기 시작할 때 hit 신호 (타격 순간; 흔들림·소리를 붙일 자리).
+@export var hit_frames: PackedInt32Array = PackedInt32Array()
+@export_group("놓기")
+## 칸의 기준점 (0~1, 칸 안): 이 점이 부른 자리에 놓인다 (예: 용 목 뿌리 (0.18, 0.5)).
+@export var pivot: Vector2 = Vector2(0.5, 0.5)
+## 칸 긴 변을 이 px로 (fit을 주면 fit × fit_k).
+@export var size_px: float = 256.0
+@export var fit_k: float = 1.0
+## 칸 그림의 '앞'이 오른쪽(+x)이면 참: 부른 방향으로 돌린다. 거짓이면 돌리지 않음 (물기둥 등 위로 솟는 것).
+@export var rotate_with_dir: bool = true
+## 돌릴 때 왼쪽을 보면 위아래를 뒤집는다 (용 머리가 뒤집혀 보이지 않게).
+@export var flip_when_left: bool = true
+@export var modulate: Color = Color.WHITE
+@export var z_index: int = 2
+@export_group("붓 (flipbook_ink)")
+## 붓 칠함: 처음 이 초 동안 칸 안에서 축을 따라 칠해진다 (0 = 칠함 없음).
+@export var reveal_time: float = 0.0
+@export var reveal_axis: Vector2 = Vector2(1, 0)
+## 마름: 전체 길이의 이 몫부터 끝까지 마른 붓처럼 갉아진다 (1 = 마름 없음).
+@export var erode_from: float = 1.0
+## 붓 셰이더를 아예 안 씀 (그리기 묶음이 더 잘 묶인다).
+@export var plain: bool = false
+
+
+func count() -> int:
+	var n := maxi(hframes, 1) * maxi(vframes, 1)
+	return mini(frames, n) if frames > 0 else n
+
+
+func hold(i: int) -> float:
+	return holds[i] if i < holds.size() and holds[i] > 0.0 else 1.0
+
+
+## 한 바퀴 길이 (초).
+func length() -> float:
+	var s := 0.0
+	for i in count():
+		s += hold(i)
+	return s / maxf(fps, 0.001)
+
+
+## t초에 보이는 칸 (순수 계산). 반복 아니면 끝을 지나면 -1.
+func frame_at(t: float) -> int:
+	var n := count()
+	var span := length()
+	if n == 0 or span <= 0.0:
+		return -1
+	if t < 0.0:
+		return 0
+	if t >= span:
+		if not loop:
+			return -1
+		t = fmod(t, span)
+	var acc := 0.0
+	for i in n:
+		acc += hold(i) / fps
+		if t < acc:
+			return i
+	return n - 1
+
+
+## i번 칸이 시작하는 시각 (초).
+func frame_start(i: int) -> float:
+	var s := 0.0
+	for k in clampi(i, 0, count()):
+		s += hold(k)
+	return s / maxf(fps, 0.001)
+
+
+## 칸 i의 아틀라스 UV 사각 (x, y, w, h — 0~1).
+func cell_uv(i: int) -> Rect2:
+	var h := maxi(hframes, 1)
+	var v := maxi(vframes, 1)
+	return Rect2(float(i % h) / h, float(i / h) / v, 1.0 / h, 1.0 / v)

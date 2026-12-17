@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FlipbookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flipbook_data.gd" id="1_fb"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/kur_bite.png" id="2_atlas"]
+
+[resource]
+resource_name = "구루시마 갈고리 박힘 (6칸)"
+script = ExtResource("1_fb")
+atlas = ExtResource("2_atlas")
+hframes = 3
+vframes = 2
+fps = 18.0
+holds = PackedFloat32Array(1, 1, 2, 2, 2, 4)
+hit_frames = PackedInt32Array(2)
+pivot = Vector2(0.5, 0.55)
+size_px = 260.0
+rotate_with_dir = false
+z_index = 0
+erode_from = 0.75

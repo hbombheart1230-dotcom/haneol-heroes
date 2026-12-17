@@ -30,6 +30,8 @@ extends SkillDef
 @export var whirl_vfx: SkillVfxData
 ## 부채 파도(용·물마루)가 나가는 순간 겹 (겹만 있는 SkillVfxData, 순신 효과 겹). 비면 없음.
 @export var fan_layers: SkillVfxData
+## 여러 장 효과 (12-17 플립북, 스위치 '여러 장 효과'): 부채 파도 순간 칼끝에서 물 용 머리가 칸을 넘기며 솟는다. 비면 없음.
+@export var flip_cue: FlipbookCue
 @export_group("갈래 변형 · 마무리 순간이동 벰 (칼 갈래, 카드 개편 4a)")
 ## 0보다 크면 4타 마무리(해룡참) 뒤 counter_follow_delay초에 반격의 순간이동 벰이 이어진다 (피해 = 반격 피해 × 이 비율).
 ## 이름에 ratio = TapCombo.scaled_def가 다시 키우지 않는다. 반격이 부채 벰(cone_deg)이 아니면 없음.
@@ -182,6 +184,7 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	if fx_beats:  # 짜인 연출: 용 머리 길 (center 기준 → 세계) + 맞는 적마다 그 시각에 (몸 위 호)
 		var path := (func(p: float) -> Vector2: return center + head.point(p)) if head else Callable()
 		FxBeatPlay.play(fx_beats, vfx_level, center, dir, reach + ring_edge_px, path, FxBeatPlay.hits_of(targets, 0.0, delays))
+	FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, dir, reach + ring_edge_px)
 	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)
 		return ctx.hit(en, damage), dragon.sweep_time if dragon else fan.wave_time, delays)

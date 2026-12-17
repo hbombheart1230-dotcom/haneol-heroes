@@ -1,0 +1,14 @@
+class_name FlipbookCue
+extends Resource
+## 기술 한 순간에 여러 장 효과를 건다: 언제(delay)·어디(앞·옆 몫 × 반지름)·얼마나 크게(fit 몫).
+## FlipbookFx.cue가 부른다. 스위치 '여러 장 효과'(FlipbookSwitch)가 '지금'이면 아무것도 안 한다.
+
+@export var flipbook: FlipbookData
+## 기술 시작 뒤 몇 초에 (정점 칸이 정점 박자에 오게: 정점 시각 − flipbook.frame_start(정점 칸)).
+@export var delay: float = 0.0
+## 자리: 부른 자리 + (앞 × x + 옆 × y) × 반지름.
+@export var offset: Vector2 = Vector2.ZERO
+## 칸 긴 변 = 반지름 × 이 값 (0이면 flipbook.size_px).
+@export var fit_k: float = 0.0
+## 이 단계부터 (GrowthStep 단계, 0 = 처음부터).
+@export var from_stage: int = 0

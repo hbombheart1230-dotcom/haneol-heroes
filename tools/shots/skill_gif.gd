@@ -12,6 +12,7 @@ extends SceneTree
 ## HH_GIF_RECAST=<초> = 같은 칸을 그 초마다 다시 씀. HH_GIF_HP=<n> = 둘레 적 체력 (기본 99999).
 ## HH_GIF_EVADE=right|left|down = 기술을 바로 쓰지 않고 그쪽으로 내닫기만 (내닫기 뒤 자동 둘째 기술이 스스로 나가는지, 사임당 발묵 12-08).
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
+## HH_FLIPBOOK=0 = 여러 장 효과 끔 ('지금').
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
 
 const CROP := Rect2i(60, 300, 600, 640)
@@ -38,6 +39,8 @@ func _run() -> void:
 	var seconds := float(args[3])
 	var out := args[4]
 	var scale := float(args[5]) if args.size() > 5 else 0.25
+	if OS.get_environment("HH_FLIPBOOK") == "0":  # 여러 장 효과 '지금' (스위치는 영상에서 꺼져 있어 자원에 바로)
+		(load(FlipbookSwitch.PATH) as FlipbookSwitch).on = false
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
 	GameSettings.title_seen = true
