@@ -17,7 +17,7 @@ static func start(e: Enemy) -> bool:
 	PilsalRange.lock_now(e)
 	var f := BossFrame.of(e)
 	var ref: WeakRef = weakref(e)
-	e.get_tree().create_timer((f.pilsal_range_lock if f else 0.8) + 0.05, false).timeout.connect(func() -> void: _land(ref, dmg))
+	TickDelay.after(e, (f.pilsal_range_lock if f else 0.8) + 0.05, func() -> void: _land(ref, dmg))  # 판 시계 (TickDelay — 시뮬·멈춤 따름)
 	return true
 
 

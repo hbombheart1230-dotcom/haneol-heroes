@@ -99,7 +99,7 @@ func test_shots_fast_and_to_edge_by_default() -> void:
 		var found: Array[EnemyAttackData] = []
 		_attacks_in(load(f), found, {})  # attack·patterns·행동 덮어쓰기·우두머리 단계·follow_up 이음까지
 		for a in found:
-			if a.kind == EnemyAttackData.Kind.SHOOT:
+			if a.kind == EnemyAttackData.Kind.SHOOT and not a.resource_path.contains("/pilsal_answer/"):  # 필살 답 탄 (12-17 오시와케 신호 불화살): 내닫기로 되받아치게 일부러 느림
 				shots += 1
 				var throw := a.projectile_range <= THROW_RANGE  # 짧게 던지는 것 (대마도 그물): 느리게 날아 보이는 맛 (적 다양화 12-08)
 				assert_float(a.projectile_speed).override_failure_message("%s %s" % [f, a.resource_path]).is_between(400.0 if throw else 650.0, 900.0)

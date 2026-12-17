@@ -14,6 +14,7 @@ const ALLOWED := {
 	"res://scripts/combat/boss_staging.gd": "처치 연출 끝 (연출, 시뮬은 판이 끝남)",
 	"res://scripts/combat/enemy_art.gd": "그림 흔들림",
 	"res://scripts/combat/enemy_sprite.gd": "그림",
+	"res://scripts/art/pilsal_seal_art.gd": "모용희 얼음 도장 숨쉬기 그림 (12-17, 판 결과에 안 닿음)",
 	"res://scripts/combat/enemy_status_art.gd": "그림",
 	"res://scripts/combat/fight_clock.gd": "시계 자체 (판이 없을 때·판이 붙는 순간만 실제 시각)",
 	"res://scripts/data/voice_data.gd": "소리",
