@@ -9,11 +9,15 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_hero_fx.tres" id="h_hero"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_ring.tres" id="h_ring"]
 
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ground.png" id="fresh_mark"]
 [resource]
 script = ExtResource("1_set")
 frame = ExtResource("frame")
 frame_ramp = ExtResource("frame_ramp")
 ground_tint = Color(0.04, 0.1, 0.12, 0.85)
+light = 0.2
+core_color = Color(1.0, 0.96, 0.9, 1)
+mark_art = ExtResource("fresh_mark")
 phase = ExtResource("h_ring")
 hit_boost = 1.3
 art_under_bodies = true

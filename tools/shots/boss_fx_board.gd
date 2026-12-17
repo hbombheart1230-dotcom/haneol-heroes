@@ -5,9 +5,12 @@ extends SceneTree
 ## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/boss_fx_board.gd -- <out> <무대 id> <대장 .tres> [mode] [fx 경로]
 ## 결과: <out>/m<n>.png (n = 기술 차례·TIMES 차례: m<기술>_<칸>), moves.txt (기술 이름), 줄: BOSSFX <기술> draws_avg <n> draws_max <n> ...
 ## fx 경로를 주면 그 벌(EnemyFxSet)을 걸어 찍는다 (전후 비교: 옛 벌을 임시 경로에 두고).
+## 환경: HH_BOSS_FX_FRESH=0/1 = 대장 효과 지금/새로 (BossFxFrame.fresh), HH_BOARD_SPOT = 영웅 거리(px, 거인은 몸 밖으로),
+## HH_BOARD_LATE=1 = 찍는 때를 늦게까지 (0.05·0.3·0.6·1.0·1.5·2.1초 — 뒤 고리·자국이 늦게 오는 기술).
 
 const TIMES := [0.05, 0.3, 0.6, 0.9, 1.2, 1.5]
-const COST_FRAMES := 108
+const COST_FRAMES := 132
+var times: Array = TIMES
 const MAX_MOVES := 5
 ## 영웅 자리 (우두머리 기준): 대부분 기술이 닿는 앞.
 const SPOT := Vector2(0, 200)
@@ -25,6 +28,14 @@ func _run() -> void:
 	var mode := int(a[3]) if a.size() > 3 else 0
 	DirAccess.make_dir_recursive_absolute(out)
 	SkillGrowthData.mode = mode
+	var fresh := OS.get_environment("HH_BOSS_FX_FRESH")
+	if fresh != "":
+		BossFxFrame.data().fresh = fresh == "1"
+	var spot := SPOT
+	if OS.get_environment("HH_BOARD_SPOT") != "":
+		spot = Vector2(0, float(OS.get_environment("HH_BOARD_SPOT")))
+	if OS.get_environment("HH_BOARD_LATE") == "1":
+		times = [0.05, 0.3, 0.6, 1.0, 1.5, 2.1]
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]  # 처음 보는 이름: 같은 번호로 남은 옛 설정이 무대·영웅을 덮지 않게 (12-15)
 	seed(5)
 	var main: Node = await ShotStage.open(self, stage, &"yi_sun_sin")
@@ -56,7 +67,7 @@ func _run() -> void:
 	var aa := player.get_node_or_null("AutoAttack")
 	if aa:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED  # 영웅 평타 그림이 섞이지 않게 (와키 그림만)
-	var at: Vector2 = e.global_position + SPOT
+	var at: Vector2 = e.global_position + spot
 	var idle: Array = []
 	for i in 60:
 		player.global_position = at
@@ -95,7 +106,7 @@ func _run() -> void:
 			player.global_position = at
 			await RenderingServer.frame_post_draw
 			rows.append(_calls())
-			if shot < TIMES.size() and f >= int(round(float(TIMES[shot]) * 60.0)):
+			if shot < times.size() and f >= int(round(float(times[shot]) * 60.0)):
 				root.get_texture().get_image().save_png("%s/m%d_%d.png" % [out, mi, shot])
 				shot += 1
 		_print(m[0], rows)
@@ -103,7 +114,7 @@ func _run() -> void:
 		for i in 90:
 			player.global_position = at
 			await process_frame
-		e.global_position = at - SPOT  # 갈고리·돌진으로 밀린 자리 되돌림
+		e.global_position = at - spot  # 갈고리·돌진으로 밀린 자리 되돌림
 	quit()
 
 

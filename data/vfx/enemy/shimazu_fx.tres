@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/shimazu_post.tres" id="7_post"]
 
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
+[ext_resource type="Texture2D" path="res://assets/vfx/scorch.png" id="fresh_mark"]
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
 region = Rect2(0, 0, 512, 512)
@@ -111,6 +112,10 @@ ground_art = SubResource("A_mark")
 script = ExtResource("1_set")
 frame = ExtResource("frame")
 ground_tint = Color(0.1, 0.16, 0.32, 0.9)
+light = 1.0
+core_color = Color(1.0, 0.88, 0.7, 1)
+mark_art = ExtResource("fresh_mark")
+link_color = Color(1.0, 0.75, 0.45, 0.95)
 hit_boost = 1.15
 grade = 2
 hero_only = Array[ExtResource("2_vfx")]([ExtResource("5_planks"), ExtResource("6_siege")])

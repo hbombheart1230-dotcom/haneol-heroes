@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/slash.png" id="t_slash"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/cannon_ground.png" id="t_ground"]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon_blast.tres" id="sw_blast"]
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("t_sea")
 region = Rect2(0, 0, 512, 512)
@@ -125,4 +126,7 @@ gold_ring = false
 script = ExtResource("1_set")
 windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
 strike = Array[ExtResource("2_vfx")]([null, null, null, SubResource("V_slash"), null, SubResource("V_hook"), null])
+fresh_swap = {
+SubResource("V_scorch"): ExtResource("sw_blast")
+}
 impact = Array[ExtResource("2_vfx")]([SubResource("V_scorch"), null, null, SubResource("V_cut"), null, SubResource("V_bite"), null])
