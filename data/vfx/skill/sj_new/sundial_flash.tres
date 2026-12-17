@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/sundial_plate.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/sejong.tres" id="ramp_sj"]
+
+; 12-17 효과 손질 '새로' (세종 효과): 해시계 4단계 바늘이 한 바퀴 돈 끝에 판 전체 번쩍 (판 그림 한 장 + 큰 가산 빛, 0.3초).
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_sj")
+count = 0
+decal = ExtResource("2_tex")
+decal_size = 400.0
+decal_time = 0.3
+decal_grow = 1.06
+decal_fade_in = 0.02
+glow = 0.9
+glow_color = Color(1, 0.95, 0.75, 1)
+glow_size = 1.0
+art_fill = 0.92
+gold_ring = false

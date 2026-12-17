@@ -47,6 +47,19 @@ var _written: int = 0
 var stroke_write: GlyphWriteData
 var _ink: Array[GlyphInk] = []
 
+## 보이기만 하는 고리 (12-17 '새로' 단계 고리 2·3겹): 맞히지 않는다. 가운데 고리(echo_of)가 끝나면 같이 지운다.
+var show_only: bool = false
+## 같이 지울 보이기만 하는 고리들.
+var echoes: Array[OrbitGlyphs] = []
+## 금빛 번짐 (알파 0이면 없음, GlyphBloom): 색, 크기(글자 px 배율), 잔잔한 세기, 번쩍 시간, 차례 불빛 빠르기·세기.
+var bloom: Color = Color(1, 0.8, 0.35, 0.0)
+var bloom_k: float = 1.7
+var bloom_rest: float = 0.45
+var bloom_flash: float = 0.25
+var bloom_chase: float = 6.0
+var bloom_boost: float = 0.6
+var _bloom: GlyphBloom
+
 ## 따라가는 적(가운데)도 hit_interval마다 친다. 두 겹 고리의 바깥 고리는 끈다 (피해가 두 배가 되지 않게).
 var hit_core: bool = true
 
@@ -89,6 +102,15 @@ func _ready() -> void:
 	if over_z >= 0:
 		z_as_relative = false
 		z_index = over_z
+	if bloom.a > 0.0:  # 글자 조각(GlyphInk)보다 먼저 붙여 그 밑에
+		_bloom = GlyphBloom.new()
+		_bloom.color = bloom
+		_bloom.size_px = GLYPH_PX * glyph_scale * bloom_k
+		_bloom.rest = bloom_rest
+		_bloom.flash_time = bloom_flash
+		_bloom.chase_speed = bloom_chase
+		_bloom.chase_boost = bloom_boost
+		add_child(_bloom)
 
 
 func _physics_process(delta: float) -> void:
@@ -98,7 +120,7 @@ func _physics_process(delta: float) -> void:
 	_write_sounds()
 	if follow and is_instance_valid(follow):
 		global_position = follow.global_position
-	if ctx:
+	if ctx and not show_only:
 		var now := _age
 		for p in glyph_positions():
 			for en in ctx.enemies_in_radius(p, glyph_radius):
@@ -121,7 +143,25 @@ func _physics_process(delta: float) -> void:
 		end_now()
 	if _strokes_on():
 		_draw_strokes(glyphs.length(), clampf((duration - _age) / 0.4, 0.0, 1.0))
+	_show_bloom()
 	queue_redraw()
+
+
+## 금빛 번짐 세기 (글자마다): 써진 몫 × 잔잔함 + 다 써진 순간 번쩍 + 차례 불빛. 반환: 그린 글자 수 (시험).
+func _show_bloom() -> int:
+	if _bloom == null:
+		return 0
+	var n := glyphs.length()
+	var fade := clampf((duration - _age) / 0.4, 0.0, 1.0)
+	var pts := PackedVector2Array()
+	var al := PackedFloat32Array()
+	for i in n:
+		var w := write_progress(_age, i, glyph_stagger, glyph_write)
+		pts.append(_glyph_at(i, n))
+		al.append(GlyphBloom.strength(w, _age - glyph_stagger * i - glyph_write, i, n, _age * bloom_chase,
+			bloom_rest, bloom_flash, bloom_boost) * fade)
+	_bloom.show_letters(pts, al)
+	return n
 
 
 func _strokes_on() -> bool:
@@ -214,6 +254,10 @@ func _glyph_at(i: int, n: int) -> Vector2:
 
 ## 고리를 지금 끝낸다: 끝마무리(finale)가 있으면 이 자리에서 한 번 부르고 지운다 (다 돈 때·겹침 상한으로 지울 때 같은 길).
 func end_now() -> void:
+	for e in echoes:
+		if is_instance_valid(e):
+			e.queue_free()
+	echoes.clear()
 	if finale.is_valid():
 		var f := finale
 		finale = Callable()
