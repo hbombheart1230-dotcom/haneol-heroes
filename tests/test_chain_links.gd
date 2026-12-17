@@ -49,3 +49,23 @@ func test_switch_entry() -> void:
 		if StringName(it.get("id", &"")) == &"kur_chain_links":
 			found = it.get("label") == "사슬 그림" and it.get("res") == "res://data/fx/kur_chain_links.tres"
 	assert_bool(found).is_true()
+
+
+func test_jitter_fixed_per_link_and_hit_shakes() -> void:
+	assert_float(ChainLinks._noise(3, 1)).is_equal(ChainLinks._noise(3, 1))
+	assert_float(absf(ChainLinks._noise(3, 1))).is_less_equal(1.0)
+	assert_bool(ChainLinks._noise(3, 1) != ChainLinks._noise(4, 1)).is_true()
+	var d: ChainLinksData = load("res://data/fx/kur_chain_links.tres")
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var c := ChainLinks.make(host, d, Color.BLACK, Vector2(0, 18))
+	c.begin_fly(Vector2.ZERO, Vector2(0, 300))
+	for i in 30:
+		c.tick(1.0 / 60.0, Vector2.ZERO, Vector2(0, 300), 1.0)
+	c.begin_bite(Vector2(0, 300))
+	for i in 40:
+		c.tick(1.0 / 60.0, Vector2.ZERO, Vector2(0, 300), 1.0)
+	var before := c.a.points[5]
+	c.hit(c.a.points[5])
+	c.tick(1.0 / 60.0, Vector2.ZERO, Vector2(0, 300), 1.0)
+	assert_float(absf(c.a.points[5].x - before.x)).is_greater(1.0)  # 맞은 자리 줄이 옆으로 출렁

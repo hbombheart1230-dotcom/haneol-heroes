@@ -36,6 +36,7 @@ var _from := Vector2.ZERO
 var _sea := Vector2.ZERO
 var _target: WeakRef
 var _links: ChainLinks
+var _target_hp := -1
 
 
 static func make(e: Enemy, at: Vector2, fly: float) -> PilsalChainView:
@@ -51,7 +52,7 @@ static func make(e: Enemy, at: Vector2, fly: float) -> PilsalChainView:
 	e.get_parent().add_child(v)
 	v.global_position = Vector2.ZERO
 	if LINKS.enabled and LINKS.atlas:
-		v._links = ChainLinks.make(v, LINKS, SHADOW, SHADOW_DROP)
+		v._links = ChainLinks.make(v, LINKS, Color(SHADOW, LINKS.shadow_alpha), Vector2(0, LINKS.shadow_drop))
 		v._links.begin_fly(v._from, at)
 	return v
 
@@ -96,6 +97,12 @@ func _process(delta: float) -> void:
 	if (phase == Phase.SNAP and _t >= SNAP_T) or (phase == Phase.LEFT and _t >= LEFT_T):
 		queue_free()
 		return
+	if _links and phase == Phase.BITE:  # 칠 자리(답 물체)가 맞으면 그 둘레 고리가 흔들림
+		var te := _target.get_ref() as Enemy if _target else null
+		if te and is_instance_valid(te) and te.health:
+			if _target_hp >= 0 and te.health.current < _target_hp:
+				_links.hit(te.global_position)
+			_target_hp = te.health.current
 	if _links:
 		var fade := 1.0
 		if phase == Phase.SNAP:

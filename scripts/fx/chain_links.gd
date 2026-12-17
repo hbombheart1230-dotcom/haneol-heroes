@@ -18,6 +18,8 @@ var _aim := Vector2.ZERO
 var _full := 0.0
 var _mm := MultiMesh.new()
 var _centres := PackedVector2Array()
+var _hit_at := Vector2.ZERO
+var _hit_left := 0.0
 var _kinds := PackedByteArray()  # 고리마다 0 = 납작, 1 = 옆면 (셰이더 INSTANCE_CUSTOM.x와 같음)
 
 
@@ -103,8 +105,22 @@ func begin_left() -> void:
 	a.pin_tail = true
 
 
+## 칠 자리가 맞음: 둘레 고리를 흔들고 가까운 줄 점을 옆으로 민다 (관성으로 출렁).
+func hit(at: Vector2) -> void:
+	_hit_at = at
+	_hit_left = d.hit_t
+	var n := a.points.size()
+	if n < 3:
+		return
+	var perp := (a.points[n - 1] - a.points[0]).orthogonal().normalized()
+	for i in range(1, n - 1):
+		if a.points[i].distance_to(at) < d.hit_radius * 1.5:
+			a.push(i, perp * d.hit_push * (1.0 if i % 2 == 0 else -1.0))
+
+
 func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 	_t += delta
+	_hit_left = maxf(_hit_left - delta, 0.0)
 	var straight := from.distance_to(tip)
 	match mode:
 		Mode.FLY:
@@ -150,8 +166,11 @@ func _place(r: VerletRope, n: int, alpha: float) -> int:
 		while s <= walked + seg and n < d.max_links:
 			var t := (s - walked) / maxf(seg, 0.001)
 			var at := pts[i].lerp(pts[i + 1], t)
-			var ang := (pts[i + 1] - pts[i]).angle() - PI * 0.5
-			_mm.set_instance_transform_2d(n, Transform2D(ang, Vector2.ONE * d.link_px, 0.0, at))
+			var ang := (pts[i + 1] - pts[i]).angle() - PI * 0.5 + deg_to_rad(d.jitter_deg) * _noise(k, 1)
+			var size := d.link_px * (1.0 + d.jitter_size * _noise(k, 2))
+			if _hit_left > 0.0 and at.distance_to(_hit_at) < d.hit_radius:
+				ang += deg_to_rad(d.hit_deg) * (_hit_left / d.hit_t) * sin(_hit_left * 60.0 + k)
+			_mm.set_instance_transform_2d(n, Transform2D(ang, Vector2.ONE * size, 0.0, at))
 			_mm.set_instance_custom_data(n, Color(float(k % 2), 0, 0, 0))
 			_mm.set_instance_color(n, Color(1, 1, 1, alpha))
 			_centres.append(at)
@@ -161,6 +180,11 @@ func _place(r: VerletRope, n: int, alpha: float) -> int:
 			s += step
 		walked += seg
 	return n
+
+
+## 고리 번호별 고정 값 -1~1 (매 틀 같음: 떨리지 않는 손그림 차이).
+static func _noise(k: int, salt: int) -> float:
+	return fposmod(sin(float(k) * 12.9898 + float(salt) * 78.233) * 43758.5453, 1.0) * 2.0 - 1.0
 
 
 ## 이번 틀 고리 가운데 (부모 좌표 = 세계, PilsalChainView는 원점에 있다). 우두머리 쪽부터.

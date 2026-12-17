@@ -9,6 +9,17 @@ extends Resource
 @export var link_px: float = 40.0
 @export var pitch: float = 0.62
 @export var max_links: int = 64
+## 고리마다 조금씩 다르게 (12-17 Codex v5 '간격·각도가 균일해 절차적'): 회전 ±도, 크기 ±비율 (고리 번호로 정해짐, 깜박이지 않음).
+@export var jitter_deg: float = 7.0
+@export var jitter_size: float = 0.07
+## 땅 그림자 진하기·내림 (Claude v5 셋 모두 '그림자가 약해 떠 보임').
+@export var shadow_alpha: float = 0.72
+@export var shadow_drop: float = 18.0
+## 칠 자리 고리가 맞을 때 흔들림 (Codex v5 '여기를 친다'): 반경 안 고리를 회전·밀기, hit_t초에 잦아듦.
+@export var hit_radius: float = 60.0
+@export var hit_deg: float = 22.0
+@export var hit_push: float = 9.0
+@export var hit_t: float = 0.3
 @export_group("줄")
 @export var points: int = 14
 @export var gravity: float = 900.0  # 화면 아래로 처짐 (px/s²)
