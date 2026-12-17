@@ -54,7 +54,7 @@ def key() -> str:
 
 def req(method: str, url: str, body: bytes = b"", headers=None, want_headers=False):
     h = {"x-goog-api-key": key(), **(headers or {})}
-    r = urllib.request.urlopen(urllib.request.Request(url, data=body if method != "GET" else None, method=method, headers=h), timeout=180)
+    r = urllib.request.urlopen(urllib.request.Request(url, data=body if method != "GET" else None, method=method, headers=h), timeout=330)
     data = r.read()
     return (r.headers, data) if want_headers else data
 
@@ -148,6 +148,8 @@ def main() -> int:
     pin, pout = PRICE[a.model]
     results, spent, skipped = [], 0.0, []
     for i, p in enumerate(files):
+        if i > 0 and not a.dry_run:
+            time.sleep(40)  # 무료 등급 분당 한도 (영상 토큰이 커서 몰아 보내면 429, 12-17)
         if i >= MAX_CLIPS:
             skipped.append((p.name, f"한 번에 {MAX_CLIPS}개까지"))
             continue
