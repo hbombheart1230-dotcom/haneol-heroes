@@ -20,8 +20,8 @@ static func draw(e: Enemy, r: float) -> void:
 	e.draw_texture_rect(TEX, Rect2(Vector2(-side * 0.5, -side * 0.6), Vector2(side, side)), false, c)
 	if int(e.get_meta(PilsalTargetRules.HITS, 0)) == 1:  # 지옥 첫 타 뒤: 금 간 붓 획 + 심지에 붙은 불 (반 남음, Codex v2)
 		var glow := Color(1.0, 0.68, 0.22, 0.75 + 0.2 * sin(t * 14.0))  # 금 사이로 새는 불빛 (금 아래 깔림)
-		var crack := PackedVector2Array([Vector2(-0.22, -0.45), Vector2(-0.02, -0.18), Vector2(-0.02, -0.18), Vector2(-0.1, 0.02),
-			Vector2(-0.1, 0.02), Vector2(0.14, 0.24), Vector2(-0.02, -0.18), Vector2(0.2, -0.26), Vector2(-0.1, 0.02), Vector2(-0.3, 0.1)])  # 세 갈래 (Codex '2~3갈래')
+		var crack := PackedVector2Array([Vector2(-0.24, -0.45), Vector2(-0.12, -0.2), Vector2(-0.12, -0.2), Vector2(-0.2, 0.0),
+			Vector2(-0.2, 0.0), Vector2(-0.08, 0.22), Vector2(-0.12, -0.2), Vector2(-0.02, -0.3), Vector2(-0.2, 0.0), Vector2(-0.32, 0.08)])  # 세 갈래, 왼쪽 반 (오른쪽은 남은 타 획)
 		for i in range(0, crack.size(), 2):
 			Ink.stroke(e, crack[i] * side, crack[i + 1] * side, side * 0.12, glow)
 		for i in range(0, crack.size(), 2):
@@ -29,6 +29,7 @@ static func draw(e: Enemy, r: float) -> void:
 		var spark := 1.0 + 0.3 * sin(t * 22.0)
 		InkPaint.stamp(e, InkPaint.DOT, Vector2(side * 0.08, -side * 0.6), 0.0, Vector2.ONE * side * 0.32 * spark, Color(1.0, 0.62, 0.18, 0.85))
 		InkPaint.stamp(e, InkPaint.DOT, Vector2(side * 0.08, -side * 0.6), 0.0, Vector2.ONE * side * 0.16 * spark, Color(1.0, 0.9, 0.55, 0.95))
+	_tally(e, side)
 	e.draw_set_transform(Vector2.ZERO)
 	_pips(e, r, t)
 
@@ -41,7 +42,23 @@ static func _pips(e: Enemy, r: float, t: float) -> void:
 	var left := int(e.get_meta(PilsalTargetRules.HITS, n))
 	var y := -r * 0.6 - MARK.answer_near_lift - 10.0 * sin(t * TAU * 1.4)  # 화살 높이, 화살 오른쪽 (위는 위 띠에 가림, 12-18 영상)
 	for i in n:
-		var at := Vector2(MARK.answer_near_arrow * 0.8 + i * 34.0, y)
-		InkPaint.stamp(e, InkPaint.DOT, at, 0.0, Vector2.ONE * 34.0, Color(0.05, 0.03, 0.02, 0.8))
+		var at := Vector2(MARK.answer_near_arrow * 0.85 + i * 46.0, y)
+		InkPaint.stamp(e, InkPaint.DOT, at, 0.0, Vector2.ONE * 46.0, Color(0.05, 0.03, 0.02, 0.8))
 		if i < left:
-			InkPaint.stamp(e, InkPaint.DOT, at, 0.0, Vector2.ONE * 22.0, MARK.answer_color)
+			InkPaint.stamp(e, InkPaint.DOT, at, 0.0, Vector2.ONE * 30.0, MARK.answer_color)
+
+
+## 타가 둘 이상인 통 (지옥): 통 몸 오른쪽에 남은 타 수만큼 세로 붓 빗금 — 남은 것은 한지빛, 친 것은 먹빛으로 꺼짐
+## (12-18 메인: 화살 곁 점과 같은 규칙, 숫자 대신 획). 통 그림 좌표 (draw_set_transform 안).
+static func _tally(e: Enemy, side: float) -> void:
+	var n := int(e.get_meta(PilsalTargetRules.HITS_MAX, 0))
+	if n < 2:
+		return
+	var left := int(e.get_meta(PilsalTargetRules.HITS, n))
+	for i in n:
+		var x := (0.08 + i * 0.17) * side
+		var a := Vector2(x + side * 0.04, -side * 0.4)
+		var b := Vector2(x - side * 0.04, side * 0.3)  # 통 키 거의 전부 (Codex '작아 묻힘')
+		Ink.stroke(e, a, b, side * 0.17, Color(0.05, 0.03, 0.02, 0.92))  # 먹 바탕 (밝은 획이 통 나무 위에서 떠 보이게)
+		if i < left:
+			Ink.stroke(e, a, b, side * 0.11, MARK.answer_color)
