@@ -42,6 +42,7 @@ static func attach(sp: EnemySpawner, e: Enemy) -> BossStaging:
 	if s.big_beat and s.chase:
 		s.big_beat.chase_busy = s.chase.busy
 	s.giant = FixedGiant.attach(e, sp, s.feel.fixed_giant)
+	GiantFrame.attach(e)  # 거인 화면 맞추기 (카메라만, 12-17)
 	s._setup_attack()
 	if s.feel.summon_every > 0.0:
 		s._summon_left = s.feel.summon_first if s.feel.summon_first >= 0.0 else s.feel.summon_every

@@ -90,4 +90,12 @@ items = Array[Dictionary]([{
 "prop": "button",
 "res": "res://data/combat/ally_call.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"giant_frame",
+"label": "거인 화면",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/feel/giant_frame.tres",
+"values": [true, false]
 }])
