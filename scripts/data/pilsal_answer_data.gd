@@ -25,6 +25,9 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS }
 @export var hook_at: float = 1.0
 @export var hook_flight: float = 0.55
 @export var land_px: float = 260.0
+## 갈고리 떨어지는 쪽: 우두머리→영웅 방향(영웅 뒤)에서 돌린 각(도). 0 = 바로 뒤, 90 = 바로 옆.
+## 세로 화면은 옆 260px이면 화면 밖 → 구루시마 30 (옆 130·뒤 225, 화면 안이고 평타는 안 닿음, 12-17 v3).
+@export var land_angle: float = 90.0
 @export var chain_frac: float = 0.25
 @export var count: int = 3
 ## SEALS: 몸 그림 반지름 × ring_mult + ring_px 둘레. FAR: 전장 가운데 둘레 far_px (첫째는 우두머리 반대쪽, BossFlagFar.points).

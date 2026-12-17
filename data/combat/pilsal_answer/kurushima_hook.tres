@@ -15,5 +15,6 @@ time = 4.8
 hook_at = 1.0
 hook_flight = 0.55
 land_px = 260.0
-chain_frac = 0.25
+land_angle = 30.0
+chain_frac = 0.05
 hint = "사슬을 끊어라"

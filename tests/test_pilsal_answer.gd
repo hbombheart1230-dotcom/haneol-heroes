@@ -86,7 +86,12 @@ func test_oshiwake_reflect_frame() -> void:
 
 ## 12-17 구루시마 사슬 끊기: 갈고리는 영웅 옆 260px (곁이면 자동 평타로 끊김), 사슬 칠 자리는 갈고리 쪽.
 func test_kurushima_chain() -> void:
-	assert_vector(PilsalHookAnswer.land_point(Vector2(0, -100), Vector2(0, 300), 260.0, 1.0)).is_equal(Vector2(260, 300))
+	assert_vector(PilsalHookAnswer.land_point(Vector2(0, -100), Vector2(0, 300), 260.0, 1.0)).is_equal_approx(Vector2(260, 300), Vector2(0.01, 0.01))
+	# 세로 화면 (12-17 v3): 30도 = 옆 130·뒤 225 — 화면 안, 영웅에서 여전히 260
+	var back := PilsalHookAnswer.land_point(Vector2(0, -100), Vector2(0, 300), 260.0, 1.0, 30.0)
+	assert_float(back.distance_to(Vector2(0, 300))).is_equal_approx(260.0, 0.01)
+	assert_float(absf(back.x)).is_less(140.0)
+	assert_float(back.y).is_greater(300.0)
 	assert_vector(PilsalHookAnswer.strike_point(Vector2(0, -100), Vector2(0, 300), 0.25)).is_equal(Vector2(0, 200))
 	var f := load("res://data/combat/boss_frame_kurushima_hook.tres") as BossFrameData
 	assert_float(f.check_time).is_equal(0.0)
