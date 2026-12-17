@@ -4,9 +4,10 @@ extends Node2D
 ## 세로 먹 자취 한 획 + 발밑 흙먼지 한 장 + 짧은 흔들림. 그림만 — 판정·이동은 AirJuggle/EnemyAir.
 ## 12-16 Codex 그림 검토: 내리꽂기가 앞으로 치는 호처럼만 보여 아래로 꽂힌 것이 안 읽힘 → 붓 그림 둘 (기본 도형 없음).
 ## 그리기: 적 하나 내리꽂기마다 이 노드 하나, 획 1 + 먼지 1 (slam_life초 동안만).
+## 띄울 때 (AirLook, 20.9 '위로 띄워야지'): 발에서 위로 자라는 밝은 흙기둥 한 획 + 발밑 흙먼지 한 장 — 내리꽂기(먹, 위→아래)와 반대.
 
 const META := &"air_slam_h"
-## [자리(발), 높이(px, 0 = 먼지), 나이]
+## [자리(발), 높이(px, 0 = 먼지), 나이, 솟음(참 = 띄움 흙기둥)] — 곧장 위·아래 (12-17, 좌우 비킴 없음)
 var _marks: Array = []
 var data: AirJuggleData
 
@@ -26,9 +27,18 @@ static func on_land(en: Enemy) -> AirSlamFx:
 	var fx := _of(en)
 	if fx:
 		if h > 0.0:
-			fx._marks.append([en.global_position, h, 0.0])
-		fx._marks.append([en.global_position, 0.0, 0.0])
+			fx._marks.append([en.global_position, h, 0.0, false])
+		fx._marks.append([en.global_position, 0.0, 0.0, false])
 		Feedback.shake(fx.data.slam_shake)
+	return fx
+
+
+## 땅에서 처음 띄움: 발에서 peak(그린 높이)까지 up_column_rise초 동안 자라는 흙기둥 + 발밑 흙먼지 (흔들림 없음 — 뇌진격 자기 흔들림).
+static func on_launch(en: Enemy, peak: float) -> AirSlamFx:
+	var fx := _of(en)
+	if fx:
+		fx._marks.append([en.global_position, peak, 0.0, true])
+		fx._marks.append([en.global_position, 0.0, 0.0, false])
 	return fx
 
 
@@ -67,9 +77,18 @@ func _draw() -> void:
 		col.a *= 1.0 - clampf(float(m[2]) / maxf(data.slam_life, 0.001), 0.0, 1.0)
 		var at: Vector2 = m[0]
 		var h: float = m[1]
-		if h > 0.0 and data.slam_streak_tex:  # 세로 자취: 맞은 높이 → 발
-			draw_set_transform(at + Vector2(0.0, -h * 0.5), PI * 0.5)
-			draw_texture_rect(data.slam_streak_tex, Rect2(-h * 0.5, -data.slam_streak_width * 0.5, h, data.slam_streak_width), false, col)
+		if bool(m[3]) and data.slam_streak_tex:  # 띄움 흙기둥: 발에서 위로 자란다 (밝은 흙빛)
+			var grow := clampf(float(m[2]) / maxf(data.up_column_rise, 0.001), 0.0, 1.0)
+			var len := h * (1.0 - (1.0 - grow) * (1.0 - grow))
+			var uc := data.up_column_color
+			uc.a *= 1.0 - clampf(float(m[2]) / maxf(data.slam_life, 0.001), 0.0, 1.0)
+			draw_set_transform(at + Vector2(0.0, -len * 0.5), PI * 0.5)
+			draw_texture_rect(data.slam_streak_tex, Rect2(-len * 0.5, -data.up_column_width * 0.5, len, data.up_column_width), false, uc)
+		elif h > 0.0 and data.slam_streak_tex:  # 자취: 맞은 높이 → 발 (곧장 아래)
+			var top := Vector2(0.0, -h)
+			var n := top.length()
+			draw_set_transform(at + top * 0.5, top.angle())
+			draw_texture_rect(data.slam_streak_tex, Rect2(-n * 0.5, -data.slam_streak_width * 0.5, n, data.slam_streak_width), false, col)
 		elif h <= 0.0 and data.slam_dust_tex:  # 발밑 흙먼지 (밝은 흙빛: 어두운 부채·적 몸 위에서 읽힘, 나이 따라 퍼짐)
 			var dc := data.slam_dust_color
 			dc.a *= 1.0 - clampf(float(m[2]) / maxf(data.slam_life, 0.001), 0.0, 1.0)

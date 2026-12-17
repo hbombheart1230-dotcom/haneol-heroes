@@ -27,14 +27,6 @@ items = Array[Dictionary]([{
 "res": "res://data/vfx/ally/look/summon.tres",
 "values": [false, true]
 }, {
-"default": 0,
-"id": &"air_juggle",
-"label": "띄워서 패기",
-"names": ["켬", "끔"],
-"prop": "enabled",
-"res": "res://data/combat/air_juggle.tres",
-"values": [true, false]
-}, {
 "default": 2,
 "id": &"boss_speed",
 "label": "대장 빠르기 (모든 대장)",

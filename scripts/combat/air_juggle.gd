@@ -52,7 +52,14 @@ static func launch(en: Enemy, px: float) -> bool:
 	if s <= 0.0:
 		return false
 	var a := _air_of(en)
+	var fresh := not a.active()
 	var ok := a.launch(px * s, d.gravity(), d.cap_for(en.difficulty_mode), true)
+	if ok and fresh and AirLook.on():
+		AirSlamFx.on_launch(en, AirLook.lift(px * s))  # 땅에서 처음 뜸: 발밑 흙기둥 (위로 읽기)
+	if ok and fresh and d.air_drift <= 0.0:  # 곧장 위 (12-17): 땅에서 뜨는 순간 남은 넉백을 지운다 (영웅 쪽 끌림은 air_velocity가 둔다)
+		en.knockback = Vector2.ZERO
+		if en.launch and en.launch.active():
+			en.set_meta(AirLook.GATE, d.pulled_lift)  # 끌려 오는 중: 땅 가까이 끌려 와서 끝나면 솟음
 	if ok or a.flying_held():  # 상한에 걸려 안 올라도 이미 띄워진 몸이면 같은 기술의 기절을 지운다 (독립 검토 12-16)
 		en._stun_left = 0.0  # 공중이 기절을 대신한다 (내려앉으면 착지 묶임)
 		if en.attack:
@@ -60,37 +67,15 @@ static func launch(en: Enemy, px: float) -> bool:
 	return ok
 
 
-## 띄우며 벌릴 방향 (뇌진격): 띄울 수 있는 잡몹을 가운데 둘레 각으로 줄 세워, 평균 각을 가운데로 고른 간격 부채.
-## 반환: 인스턴스 id → 바깥 방향 (못 뜨는 적은 없음). 같은 판·같은 자리면 늘 같은 결과 (난수 없음).
-static func spread_dirs(targets: Array, center: Vector2) -> Dictionary:
-	var d := data()
-	var out := {}
-	var list: Array = []
-	var sum := Vector2.ZERO
-	for t in targets:
-		var en := t as Enemy
-		if en == null or lift_scale(en) <= 0.0:
-			continue
-		var off := en.global_position - center
-		var dir := off.normalized() if off.length_squared() > 0.01 else Vector2.RIGHT
-		sum += dir
-		list.append([dir.angle(), en])
-	if list.is_empty() or d.spread_px <= 0.0:
-		return out
-	var mean := sum.angle() if sum.length_squared() > 0.0001 else 0.0
-	list.sort_custom(func(a: Array, b: Array) -> bool: return angle_difference(mean, a[0]) < angle_difference(mean, b[0]))
-	var n := list.size()
-	var step := minf(deg_to_rad(d.spread_step_deg), PI / maxf(n - 1, 1))  # 다 합쳐 ±90° 안
-	for i in n:
-		out[(list[i][1] as Enemy).get_instance_id()] = Vector2.from_angle(mean + (i - (n - 1) * 0.5) * step)
-	return out
-
-
-## 띄운 몸을 dir 쪽으로 spread_px만큼 (넉백 — 끌어당김 위에 더해진다, 무거운 잡몹은 반).
-static func spread(en: Enemy, dir: Vector2) -> void:
-	if dir == Vector2.ZERO or not flying(en):
-		return
-	en.knockback += dir * data().spread_px * en.knockback_damping * lift_scale(en)  # 감쇠 knockback_damping → 간 거리 ≈ v / damping
+## 뜬 몸의 땅 위 속도 (EnemyHalt.drift): 띄워 묶인 동안 넉백·영웅에게서 멀어지는 날려 뜸은 air_drift배 (0 = 곧장 위),
+## 영웅 쪽 끌림(뇌진격이 모아 띄움, ComboSteps.pull_in)은 그대로 — 바깥으로는 안 날아가고 영웅 곁에서 솟는다. 그 밖 그대로.
+static func air_velocity(en: Enemy, knock: Vector2, carried: Vector2) -> Vector2:
+	if not flying(en):
+		return knock + carried
+	var k := data().air_drift
+	var hero := MetaRef.valid(en.target) as Node2D
+	var inward := hero != null and carried.dot(hero.global_position - en.global_position) > 0.0
+	return knock * k + (carried if inward else carried * k)
 
 
 ## 공중에서 맞음: 다시 띄우기 (상한 안). 다시 띄웠으면 true.
@@ -107,10 +92,10 @@ static func slam(en: Enemy) -> bool:
 	var a := of(en)
 	if not data().enabled or a == null or not a.disabled:
 		return false
-	var h := a.h
+	var h := AirLook.height(en)
 	if not a.slam(data().slam_speed):
 		return false
-	AirSlamFx.on_slam(en, h)  # 맞은 높이 → 발 세로 먹 자취
+	AirSlamFx.on_slam(en, h)  # 맞은 (그린) 높이 → 발 세로 먹 자취
 	return true
 
 
@@ -133,11 +118,13 @@ static func tick(en: Enemy, delta: float) -> bool:
 	if a == null or not a.active():
 		return false
 	var d := data()
+	AirLook.gate_tick(en, delta)
 	if a.tick(delta, d.drop_after, d.drop_mult):
 		var held := a.disabled
 		if a.slammed:
 			AirSlamFx.on_land(en)  # 내리꽂힌 몸이 땅에: 발밑 먹 먼지·흔들림
 		a.clear()
+		AirLook.land(en)
 		if held and en.difficulty_mode < d.tech_mode and d.land_stun > 0.0:
 			en._stun_left = maxf(en._stun_left, d.land_stun)  # 내려앉은 뒤 잠깐 무방비
 		return held
@@ -175,5 +162,6 @@ static func flying(en: Enemy) -> bool:
 ## 죽으면 공중 몸을 내려놓는다 (쓰러지는 몸이 허공에 남지 않게 — 죽은 몸은 물리가 멈춘다).
 static func on_died(en: Enemy) -> void:
 	var a := of(en)
+	AirLook.land(en)
 	if a:
 		a.clear()

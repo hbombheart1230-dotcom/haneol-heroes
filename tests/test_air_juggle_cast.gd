@@ -8,13 +8,13 @@ const DT := 1.0 / 60.0
 
 
 var last_list: Array = []
-## 띄운 순간 받은 가장 큰 넉백 (적 인스턴스 id → 벡터), _cast가 프레임마다 적는다.
-var kicks := {}
+## 뜬 동안 영웅에게서 멀어진 가장 큰 거리 (뜬 순간 거리 대비, 적 인스턴스 id → px), _cast가 프레임마다 적는다.
+var travel := {}
+var _starts := {}
 
 
 func after_test() -> void:
 	AirJuggle.data().enabled = true
-	AirJuggle.data().spread_px = 50.0
 	BossSim.reset_globals()
 
 
@@ -66,8 +66,12 @@ func _cast(slot: SkillCaster.Slot, paths: Array, frames: int) -> Array:
 			var e: Enemy = list[k]
 			e._physics_process(DT)
 			peaks[k] = maxf(peaks[k], AirJuggle.height(e))
-			if AirJuggle.flying(e) and e.knockback.length() > (kicks.get(e.get_instance_id(), Vector2.ZERO) as Vector2).length():
-				kicks[e.get_instance_id()] = e.knockback
+			if AirJuggle.flying(e):
+				var id := e.get_instance_id()
+				var d := e.global_position.distance_to((e.target as Node2D).global_position)
+				if not _starts.has(id):
+					_starts[id] = d
+				travel[id] = maxf(float(travel.get(id, 0.0)), d - float(_starts[id]))
 	return peaks
 
 
@@ -90,41 +94,13 @@ func test_switch_off_no_launch() -> void:
 	assert_float(peaks[0]).is_equal(0.0)
 
 
-## 띄울 때 벌리기 (12-16 main): 끌려 모인 잡몹 둘이 띄워지는 순간 서로 다른 바깥 쪽으로 약 spread_px만큼 (넉백) —
-## 손으로 굴린 물리의 자리는 기계마다 달라 (CI 56 vs 로컬) 거리 대신 받은 넉백의 크기·방향을 본다.
-func test_quake_spreads_lifted_trash() -> void:
+## 곧장 위 (12-17 사용자 '띄우기는 또 애들 날아가 버린다 위로 뜨는게 아냐'): 끌려 오던 잡몹 둘이 뇌진격 마지막 박에 뜨면
+## 공중에서 영웅에게서 멀어지지 않는다 (넉백·벌리기 없음, AirJuggleData.air_drift 0 — 영웅 쪽 끌림만 남음). 20.10은 벌리기 넉백으로 바깥 50px.
+func test_quake_lifts_straight_up() -> void:
 	var soldiers := ["res://data/enemies/waegun_soldier.tres", "res://data/enemies/waegun_soldier.tres"]  # 셋째 자리는 뇌진격 반경 밖
-	kicks.clear()
-	await _cast(SkillCaster.Slot.TAP, soldiers, 60)
-	assert_int(kicks.size()).is_equal(2)
-	var want := AirJuggle.data().spread_px * (last_list[0] as Enemy).knockback_damping
-	var angles: Array = []
-	for v: Vector2 in kicks.values():
-		assert_float(v.length()).is_greater(want * 0.8)
-		angles.append(v.angle())
-	angles.sort()
-	for k in angles.size() - 1:
-		assert_float(angles[k + 1] - angles[k]).is_greater(deg_to_rad(30.0))
-
-
-func test_spread_dirs_fan_no_elite() -> void:
-	var list: Array = []
-	for i in 5:
-		var d := (load("res://data/enemies/waegun_elite.tres" if i == 4 else "res://data/enemies/waegun_soldier.tres") as EnemyData).duplicate() as EnemyData
-		var e: Enemy = ENEMY_SCENE.instantiate()
-		e.data = d
-		add_child(auto_free(e))
-		e.set_physics_process(false)
-		e.global_position = Vector2(60, 2 * i)  # 오른쪽 한 점 근처
-		list.append(e)
-	var dirs := AirJuggle.spread_dirs(list, Vector2.ZERO)
-	assert_int(dirs.size()).is_equal(4)  # 정예 빼고
-	assert_bool(dirs.has((list[4] as Enemy).get_instance_id())).is_false()
-	var angles: Array = []
-	for v: Vector2 in dirs.values():
-		assert_float(absf(v.angle())).is_less_equal(PI * 0.5 + 0.01)  # 영웅 쪽으로는 안 밂
-		angles.append(v.angle())
-	angles.sort()
-	for k in angles.size() - 1:
-		assert_float(angles[k + 1] - angles[k]).is_equal_approx(deg_to_rad(45.0), 0.01)
-
+	travel.clear()
+	_starts.clear()
+	await _cast(SkillCaster.Slot.TAP, soldiers, 90)
+	assert_int(travel.size()).is_equal(2)
+	for v: float in travel.values():
+		assert_float(v).is_less(4.0)
