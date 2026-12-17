@@ -1,6 +1,6 @@
 extends SceneTree
 ## 영웅 가림 처리 비교 (HeroOcclusion, 12-17): 우두머리를 세우고 영웅이 그 뒤(위쪽)를 왼쪽→오른쪽으로 지나간 뒤 앞으로 나온다.
-## 걸음마다 방법(지금·가·나)을 바꿔 가며 같은 장면을 그려 <out>/m<방법>/f_000.png…·times.txt·still.png로 남긴다
+## 걸음마다 방법(지금·가림만·흐린 몸·붓 윤곽·둘레 흐림)을 바꿔 가며 같은 장면을 그려 <out>/m<방법>/f_000.png…·times.txt·still.png로 남긴다
 ## (판마다 구역·빛·소품이 달라 따로 찍으면 비교가 흔들린다). 끝에 같은 자리에서 방법별 그리기 수 한 줄 [occl-bench].
 ## godot --path . --fixed-fps 30 --resolution 720x1280 -s res://tools/shots/occlusion_shot.gd -- <out> <stage> <hero> <boss id> [behind_y]
 ## 예: ... -- out/kur myeongnyang_1597 yi_sun_sin myeongnyang_kurushima -100
@@ -9,7 +9,7 @@ const STEPS := 60
 const WALK := 44  # 이만큼 뒤를 가로지르고 나머지에 앞으로 나온다
 const SPAN := 210.0
 const FRONT_Y := 150.0
-const MODES := [0, 1, 2]
+const MODES := [0, 3, 1, 4, 2]  # 지금·가림만·흐린 몸·붓 윤곽·둘레 흐림 (OcclusionData.Mode)
 
 
 func _initialize() -> void:
@@ -83,31 +83,39 @@ func _run() -> void:
 	quit()
 
 
-## 같은 자리(뒤 한가운데)에서 방법만 바꿔 그리기 수를 잰다.
+## 같은 자리(뒤 한가운데)에서 방법만 바꿔 그리기 수를 잰다. 프레임마다 방법을 돌아가며 바꿔 (우두머리 효과가 시간에 따라
+## 늘고 줄어도 모든 방법이 같은 몫을 받게) 방법별로 평균.
 func _bench(p: Player, spot: Vector2, boss: String, hero: StringName) -> void:
 	var d := OcclusionData.get_default()
-	var outs: PackedStringArray = []
+	var sums := {}
 	for m in MODES:
-		d.mode = m
-		var sum := 0
-		for i in 40:
+		sums[m] = 0
+	var rounds := 40
+	for r in rounds + 3:
+		for m in MODES:
+			d.mode = m
 			p.global_position = spot
 			await RenderingServer.frame_post_draw
-			if i >= 10:
-				sum += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
-		outs.append("%d:%.1f" % [m, sum / 30.0])
+			if r >= 3:
+				sums[m] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	var outs: PackedStringArray = []
+	for m in MODES:
+		outs.append("%d:%.1f" % [m, sums[m] / float(rounds)])
 	d.mode = 0
-	print("[occl-bench] %s %s same scene draws (mode:avg) %s" % [boss, hero, " ".join(outs)])
+	print("[occl-bench] %s %s same scene draws, round-robin (mode:avg) %s" % [boss, hero, " ".join(outs)])
 
 
 ## 우두머리 발 둘레를 자른다 (카메라는 영웅을 따라가므로 프레임마다 화면 자리를 다시 셈).
 func _crop(main: Node, at: Vector2) -> Image:
 	var img := root.get_texture().get_image()
 	var xf := main.get_viewport().get_canvas_transform()
-	var k := img.get_height() / main.get_viewport().get_visible_rect().size.y
+	var k := img.get_height() / main.get_viewport().get_visible_rect().size.y  # 창 픽셀 / 화면 단위
 	var c := (xf * (at + Vector2(0, -110))) * k
-	var half := Vector2i(int(300 * k), int(330 * k))
-	var r := Rect2i(Vector2i(c) - half, half * 2).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
-	var o := img.get_region(r)
-	o.convert(Image.FORMAT_RGBA8)
+	var half := Vector2i(img.get_width() / 2, int(img.get_width() * 0.6))  # 화면 폭 그대로, 우두머리 가운데
+	var want := Rect2i(Vector2i(c) - half, half * 2)
+	var r := want.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	var o := Image.create(half.x * 2, half.y * 2, false, Image.FORMAT_RGBA8)  # 늘 같은 크기 (화면 밖은 검정)
+	o.fill(Color(0.04, 0.04, 0.05))
+	img.convert(Image.FORMAT_RGBA8)
+	o.blit_rect(img, r, r.position - want.position)
 	return o

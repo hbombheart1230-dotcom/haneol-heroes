@@ -3,9 +3,9 @@ extends Node
 ## 영웅 가림 처리 (사용자 12-17 '영웅이 뒤로 들어가면 흐려지던 투명해지던 해야지'): 그리기 순서는 장면 나무 순서라
 ## 영웅(Player)이 늘 모든 적 위에 그려졌다 (y 정렬 없음). 큰 적(OcclusionData.min_look_size 이상·우두머리급)의 발이 영웅 발보다
 ## 화면 아래이고 그림이 겹치면 그 적 그림(스프라이트)만 z를 올려 영웅을 덮게 하고, 영웅이 어디 있는지는 고른 방법으로 보인다:
-##   가 = 적 스프라이트 아이로 영웅 실루엣 사본(hero_xray 셰이더)을 두고 적 칸 알파를 가면 삼아 가린 곳에만 비춤.
-##   나 = 그 적 재질만 복제해 영웅 둘레 타원을 붓결로 옅게 (occlusion_hole.gdshaderinc).
-## mode 0이면 아무것도 바꾸지 않는다 (지금 그대로). 값은 OcclusionData, 스위치 '가림 처리'(data/feel/test_toggles.tres).
+##   흐린 몸(FILL)·붓 윤곽(OUTLINE) = 적 스프라이트 아이로 영웅 실루엣 사본(hero_xray 셰이더)을 두고 적 칸 알파를 가면 삼아 가린 곳에만 비춤.
+##   둘레 흐림(HOLE) = 그 적 재질만 복제해 영웅 둘레 타원을 붓결로 옅게 (occlusion_hole.gdshaderinc).
+##   가림만(COVER) = 덮기만, 표시 없음. mode 0(NOW)이면 아무것도 바꾸지 않는다 (지금 그대로). 값은 OcclusionData, 스위치 '가림 처리'(data/feel/test_toggles.tres).
 
 const XRAY_SHADER := preload("res://shaders/hero_xray.gdshader")
 const GHOST := &"occl_ghost"
@@ -78,12 +78,15 @@ static func _rect(s: AnimatedSprite2D) -> Rect2:
 func _cover(e: Enemy, mode: int, hero: AnimatedSprite2D) -> void:
 	if e.sprite.z_index != data.front_z:
 		e.sprite.z_index = data.front_z
-	if mode == 1:
-		_show_ghost(e, hero)
+	if mode == OcclusionData.Mode.FILL or mode == OcclusionData.Mode.OUTLINE:
+		_show_ghost(e, hero, mode)
 		_set_hole(e, false)
-	else:
+	elif mode == OcclusionData.Mode.HOLE:
 		_hide_ghost(e)
 		_set_hole(e, true)
+	else:  # 가림만: 표시 없음
+		_hide_ghost(e)
+		_set_hole(e, false)
 
 
 func _release(e: Enemy) -> void:
@@ -95,7 +98,7 @@ func _release(e: Enemy) -> void:
 
 
 ## 가: 적 스프라이트 아이로 영웅 그림 사본을 두고, 셰이더가 적 지금 칸의 알파를 읽어 적 몸 안에만 그린다 (그리기 +1, 백버퍼 없음).
-func _show_ghost(e: Enemy, hero: AnimatedSprite2D) -> void:
+func _show_ghost(e: Enemy, hero: AnimatedSprite2D, mode: int) -> void:
 	var g := e.sprite.get_meta(GHOST, null) as Sprite2D if e.sprite.has_meta(GHOST) else null
 	if g == null or not is_instance_valid(g):
 		g = Sprite2D.new()
@@ -110,7 +113,11 @@ func _show_ghost(e: Enemy, hero: AnimatedSprite2D) -> void:
 	g.flip_v = hero.flip_v
 	g.global_transform = hero.global_transform
 	g.visible = true
-	_set_mask(g.material as ShaderMaterial, e.sprite, g)
+	var m := g.material as ShaderMaterial
+	var outline := mode == OcclusionData.Mode.OUTLINE  # 붓 윤곽만: 채움 없이 테두리 띠
+	m.set_shader_parameter("body_alpha", 0.0 if outline else data.xray_alpha)
+	m.set_shader_parameter("edge_px", data.outline_px if outline else data.xray_edge_px)
+	_set_mask(m, e.sprite, g)
 
 
 ## 적 칸 가면 값: 사본 로컬 → 적 로컬 변환, 적 로컬 칸 사각형, 아틀라스 안 UV 사각형.

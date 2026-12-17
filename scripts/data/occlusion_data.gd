@@ -5,12 +5,15 @@ extends Resource
 ## 그때 영웅이 어디 있는지 보이게 하는 방법 둘 (스위치 '가림 처리'):
 ##   1 가 = 가린 부분에만 영웅 실루엣(옅은 영웅 색 + 한지색 붓 윤곽)을 적 몸 위로 비춘다 (적은 불투명 그대로).
 ##   2 나 = 영웅 둘레 타원만 적 몸을 붓결 가장자리로 옅게 (적 몸 국소 비침 — 메모 '적은 불투명'과 부딪힘, 보고서에 적음).
-## 0 = 끔: 지금 그대로 (영웅이 늘 모든 적 위에 그려진다).
+## 0 = 끔: 지금 그대로 (영웅이 늘 모든 적 위에 그려진다). 12-18: 3 가림만(표시 없음)·4 붓 윤곽만 더함.
 
 const PATH := "res://data/feel/occlusion.tres"
 
-## 0 끔 · 1 가(실루엣 비침) · 2 나(둘레 옅게).
-@export_range(0, 2) var mode: int = 0
+## 방법 (사용자 12-18 '안 보이게 하는 게 현실적': 뒤면 실제로 가리고, 위치를 잃지 않을 최소 표시를 비교).
+## 숫자는 처음 시안 순서를 지킨다 (1·2가 먼저 나와 있었다).
+enum Mode { NOW = 0, FILL = 1, HOLE = 2, COVER = 3, OUTLINE = 4 }
+## NOW 지금(영웅이 늘 위) · COVER 가림만(표시 없음) · FILL 흐린 몸 · OUTLINE 붓 윤곽만 · HOLE 우두머리 둘레 흐림.
+@export_enum("지금:0", "흐린 몸:1", "둘레 흐림:2", "가림만:3", "붓 윤곽:4") var mode: int = Mode.NOW
 ## 이 크기(크기 기준표, 영웅 = 100) 이상이거나 우두머리급이면 가림 대상. 정예·중장 105~110.
 @export var min_look_size: float = 105.0
 ## 적 발이 영웅 발보다 이만큼(세계 px) 더 아래여야 앞으로 친다 (나란히 설 때 깜박임 막기).
@@ -26,6 +29,9 @@ const PATH := "res://data/feel/occlusion.tres"
 ## 붓 윤곽 (텍스처 px 두께)과 색: 적 몸(대개 어둡다) 위라 밝은 한지색.
 @export var xray_edge_px: float = 3.0
 @export var xray_edge: Color = Color(0.95, 0.92, 0.84, 0.95)
+
+## 붓 윤곽만(OUTLINE)일 때 윤곽 두께 (텍스처 px). 색은 xray_edge.
+@export var outline_px: float = 4.5
 
 @export_group("나: 둘레 옅게")
 ## 옅게 하는 타원 반지름 (세계 px, 가로·세로). 영웅 키 약 164.

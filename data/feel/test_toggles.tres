@@ -177,8 +177,8 @@ items = Array[Dictionary]([{
 "default": 0,
 "id": &"hero_occlusion",
 "label": "가림 처리",
-"names": ["지금", "가: 윤곽 비침", "나: 둘레 옅게"],
+"names": ["지금", "가림만", "흐린 몸", "붓 윤곽", "둘레 흐림"],
 "prop": "mode",
 "res": "res://data/feel/occlusion.tres",
-"values": [0, 1, 2]
+"values": [0, 3, 1, 4, 2]
 }])

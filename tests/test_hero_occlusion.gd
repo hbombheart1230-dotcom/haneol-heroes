@@ -104,3 +104,24 @@ func test_hole_uses_own_material_and_restores() -> void:
 	await _frames(3)
 	assert_int(o.covering.size()).is_equal(0)
 	assert_object(e.sprite.material).is_same(base)
+
+
+## 12-18 가림만(COVER) = 덮기만·표시 없음, 붓 윤곽(OUTLINE) = 사본은 있되 채움 0.
+func test_cover_only_and_outline() -> void:
+	var o: HeroOcclusion = await _open()
+	var p: Player = main.player
+	p.set_physics_process(false)
+	var e := _boss(p.global_position + Vector2(0, 40))
+	await _frames(3)
+	var base := e.sprite.material
+	data.mode = OcclusionData.Mode.COVER
+	await _frames(3)
+	assert_int(o.covering.size()).is_equal(1)
+	assert_int(e.sprite.z_index).is_equal(data.front_z)
+	assert_bool(e.sprite.has_meta(HeroOcclusion.GHOST)).is_false()
+	assert_object(e.sprite.material).is_same(base)
+	data.mode = OcclusionData.Mode.OUTLINE
+	await _frames(3)
+	var g := e.sprite.get_meta(HeroOcclusion.GHOST) as Sprite2D
+	assert_bool(g.visible).is_true()
+	assert_float(float((g.material as ShaderMaterial).get_shader_parameter("body_alpha"))).is_equal(0.0)
