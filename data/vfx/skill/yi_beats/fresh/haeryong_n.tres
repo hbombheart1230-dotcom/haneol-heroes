@@ -17,6 +17,8 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_gather.tres" id="n_gather"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_pulse.tres" id="n_pulse"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_apex.tres" id="n_apex"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_spray.tres" id="n_spray"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/yi_haeryong_apex_beat_cue.tres" id="apex_flip"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_foam.tres" id="n_foam"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_crest.tres" id="n_crest"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_wave.tres" id="n_wave"]
@@ -161,6 +163,25 @@ scatter = 0.25
 size_k = 0.16
 dir_mode = 1
 
+[sub_resource type="Resource" id="n8"]
+script = ExtResource("2_beat")
+phase = 1
+vfx = ExtResource("n_spray")
+at = 0.36
+place = 1
+span = Vector2(1.0, 1.0)
+size_k = 0.3
+dir_mode = 2
+
+[sub_resource type="Resource" id="n9"]
+script = ExtResource("2_beat")
+phase = 1
+flip = ExtResource("apex_flip")
+at = 0.25
+place = 1
+span = Vector2(1.0, 1.0)
+dir_mode = 2
+
 [resource]
 script = ExtResource("1_seq")
-beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_arc"), SubResource("b_drops"), SubResource("b_stain"), SubResource("b_ink"), SubResource("n1"), SubResource("n2"), SubResource("n3"), SubResource("n4"), SubResource("n5"), SubResource("n6"), SubResource("n7")])
+beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_arc"), SubResource("b_drops"), SubResource("b_stain"), SubResource("b_ink"), SubResource("n1"), SubResource("n2"), SubResource("n3"), SubResource("n4"), SubResource("n5"), SubResource("n6"), SubResource("n7"), SubResource("n8"), SubResource("n9")])

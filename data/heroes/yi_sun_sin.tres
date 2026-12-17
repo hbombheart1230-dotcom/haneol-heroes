@@ -32,7 +32,6 @@
 [ext_resource type="Resource" path="res://data/heroes/fan/yi_sun_sin_haeryong_fan.tres" id="fan_haeryong"]
 [ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin.tres" id="ink_dragon"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/haeryong_beats_d.tres" id="haeryong_beats"]
-[ext_resource type="Resource" path="res://data/vfx/flipbook/haeryong_cue.tres" id="haeryong_flip"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/pado_beats_d.tres" id="pado_beats"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/kalbaram_beats_d.tres" id="kalbaram_beats"]
 [ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_hit_counter.tres" id="vfx_hit_counter"]
@@ -171,7 +170,6 @@ dragon = ExtResource("ink_dragon")
 whirl_vfx = ExtResource("yi_whirl")
 fan_layers = ExtResource("yi_fan_layers")
 fx_beats = ExtResource("haeryong_beats")
-flip_cue = ExtResource("haeryong_flip")
 
 [sub_resource type="Resource" id="Skill_pado"]
 script = ExtResource("5_pado")

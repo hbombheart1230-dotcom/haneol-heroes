@@ -18,3 +18,4 @@ fit_k = 1.0
 rotate_with_dir = false
 z_index = 1
 erode_from = 0.75
+boil_px = 1.2

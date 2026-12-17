@@ -20,4 +20,8 @@ z_index = 4
 modulate = Color(1, 1, 1, 0.85)
 reveal_time = 0.0
 erode_from = 0.75
-
+boil_px = 1.5
+overshoot = 0.15
+pop_time = 0.12
+glow = 0.3
+glow_time = 0.2
