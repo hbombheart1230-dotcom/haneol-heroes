@@ -65,8 +65,8 @@ on:
       check_gemini_model:
         description: "Gemini 모델 (pro = 꼼꼼, flash = 싸게)"
         type: choice
-        options: [gemini-2.5-pro, gemini-2.5-flash]
-        default: gemini-2.5-pro
+        options: [gemini-pro-latest, gemini-flash-latest]
+        default: gemini-pro-latest
       check_note:
         description: "검사에 줄 한 줄 설명 (예: 기술 효과 전후)"
         required: false

@@ -1,5 +1,5 @@
 """영상(mp4)을 Gemini가 통째로 보고 평가한다 (Codex·Claude 옆 세 번째 검토자, 12-17 메인). capture.yml check_gemini가 부른다.
-python tools/ci/gemini_review.py <mp4 ...> --out <폴더> --spent-month <Gemini 달 누계 USD> [--note 설명] [--model gemini-2.5-pro|gemini-2.5-flash] [--dry-run]
+python tools/ci/gemini_review.py <mp4 ...> --out <폴더> --spent-month <Gemini 달 누계 USD> [--note 설명] [--model gemini-pro-latest|gemini-flash-latest] [--dry-run]
 
 이해·검토 전용 — 게임 그림을 만드는 데 쓰지 않는다 (게임 그림은 Codex image_gen만).
 Files API로 올리고(처리 끝날 때까지 기다림) generateContent에 다섯 물음 + note의 첫 판 물음, 한국어 답, 끝나면 파일을 지운다.
@@ -18,9 +18,9 @@ import urllib.request
 from pathlib import Path
 
 API = "https://generativelanguage.googleapis.com"
-PRICE = {  # USD / 1M 토큰 (2026-12, 200k 이하 프롬프트). 출력은 생각 토큰 포함
-    "gemini-2.5-pro": (1.25, 10.0),
-    "gemini-2.5-flash": (0.30, 2.50),
+PRICE = {  # USD / 1M 토큰. 2.5는 새 키에 막힘 (12-17 404) → -latest 별칭. 값은 일부러 높게 잡은 어림 (장부가 적게 세지 않게)
+    "gemini-pro-latest": (4.0, 18.0),
+    "gemini-flash-latest": (0.6, 4.0),
 }
 MAX_OUT = 6000
 VIDEO_TOK_PER_SEC = 300  # 기본 해상도 영상 ~263/초 + 소리 32/초, 넉넉히
@@ -118,7 +118,7 @@ def main() -> int:
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--out", required=True)
     ap.add_argument("--spent-month", type=float, required=True)
-    ap.add_argument("--model", default="gemini-2.5-pro", choices=list(PRICE))
+    ap.add_argument("--model", default="gemini-pro-latest", choices=list(PRICE))
     ap.add_argument("--max-clip-usd", type=float, default=0.20)
     ap.add_argument("--max-run-usd", type=float, default=0.6)
     ap.add_argument("--max-month-usd", type=float, default=10.0)
