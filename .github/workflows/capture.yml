@@ -63,10 +63,10 @@ on:
         type: boolean
         default: false
       check_gemini_model:
-        description: "Gemini 모델 (pro = 꼼꼼, flash = 싸게)"
+        description: "Gemini 모델 (무료 등급: flash 기본, pro는 중요한 영상만 — 하루 요청 한도 작음)"
         type: choice
-        options: [gemini-pro-latest, gemini-flash-latest]
-        default: gemini-pro-latest
+        options: [gemini-flash-latest, gemini-pro-latest]
+        default: gemini-flash-latest
       check_note:
         description: "검사에 줄 한 줄 설명 (예: 기술 효과 전후)"
         required: false

@@ -100,10 +100,15 @@ def prompt(name: str, note: str) -> str:
 
 
 def ask(model: str, f: dict, name: str, note: str) -> dict:
-    for i in range(4):  # 503 몰림·500: 잠깐 쉬고 다시 (오류 응답은 값을 받지 않음)
+    tried_429 = False
+    for i in range(4):  # 503 몰림·500: 잠깐 쉬고 다시. 429(무료 한도): 한 번만 60초 쉬고 다시, 또 걸리면 보고 (메인 12-17 "돌리지 마라")
         try:
             return _ask(model, f, name, note)
         except urllib.error.HTTPError as e:
+            if e.code == 429 and not tried_429:
+                tried_429 = True
+                time.sleep(60)
+                continue
             if e.code not in (500, 503) or i == 3:
                 raise
             time.sleep(20 * (i + 1))
@@ -129,8 +134,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--spent-month", type=float, required=True)
-    ap.add_argument("--model", default="gemini-pro-latest", choices=list(PRICE))
+    ap.add_argument("--spent-month", type=float, default=0.0)
+    ap.add_argument("--model", default="gemini-flash-latest", choices=list(PRICE))
     ap.add_argument("--max-clip-usd", type=float, default=0.20)
     ap.add_argument("--max-run-usd", type=float, default=0.6)
     ap.add_argument("--max-month-usd", type=float, default=10.0)
@@ -188,7 +193,7 @@ def main() -> int:
                     pass
     (out / "gemini_review.json").write_text(json.dumps(
         {"model": a.model, "usd": round(spent, 5), "results": results, "skipped": skipped}, ensure_ascii=False, indent=1), encoding="utf-8")
-    md = [f"### 영상 검토 Gemini ({a.model}) — 이번 run ${spent:.4f}, Gemini 이번 달 누계 ${a.spent_month + spent:.2f} / ${a.max_month_usd}"]
+    md = [f"### 영상 검토 Gemini ({a.model}) — 무료 등급 (어림 ${spent:.4f}, 장부 $0)"]
     for r in results:
         if "error" in r or r.get("dry_run"):
             md.append(f"- **{r['clip']}** {'— 연습 최악 $' + str(r.get('worst_usd')) if r.get('dry_run') else '⚠ 확인 못 함 ' + str(r.get('error')) + ' ' + str(r.get('status')) + ' ' + str(r.get('step', '')) + ' ' + str(r.get('body', '')).replace(chr(10), ' ')}")
@@ -204,7 +209,8 @@ def main() -> int:
         md.append("- 검토할 mp4 없음")
     (out / "image_check.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     billed = len([r for r in results if not r.get("dry_run")]) if spent > 0 else 0
-    (out / "cost.txt").write_text(f"{spent:.6f} {billed}\n", encoding="utf-8")
+    # 무료 등급 키 (메인 12-17): 돈이 안 나감 → 장부에는 0. 위 어림·상한은 유료로 바뀔 때를 위한 안전망으로 둔다.
+    (out / "cost.txt").write_text(f"0.000000 {billed}\n", encoding="utf-8")
     print("\n".join(md))
     return 0
 
