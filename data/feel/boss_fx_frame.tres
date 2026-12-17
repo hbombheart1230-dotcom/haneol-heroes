@@ -4,6 +4,9 @@
 ; 3단계 급 기준: 본 그림 ≥0.7초, 빛 0.15 (영웅 0.285를 묵직함으로 아껴서, 상한 0.25), 판정 없는 그림 지름 ≥500 (영웅 380 × 1.3),
 ; 영웅 겹 +2 = 시간 단계 둘 (0.4초 잔향 → 0.6초 바닥 먹, 끝 ≈1.9초 — 12-15 Codex: 대장 발밑 잔향은 몸 비침(BossClearView)에 옅어지니 꼬리는 바닥 먹이 진다), 먹 그림자는 벌이 그린 것만 (틀이 더하면 그리기 +3~4, 12-15 시마즈 측정), 간판 기술 흔들림 = 영웅 발동 흔들림 (0.16).
 
+; 새로 (메인 12-17 '대장 효과', 빛 허용): 시험 스위치 '대장 효과' 새로(기본)/지금. 벌의 바닥 밝기 light로 빛/먹 — 어두운 바닥(요동·노량·명량·대숲)은 그림 제 색(띠 없이) + 큰 밝은 심,
+; 밝은 바닥은 먹 그대로 + 작은 밝은 심. 빛 상한 0.25 → 0.35 (어두운 바닥 어려움·지옥 0.6). 바닥 먹 웅덩이 대신 예고 자리 자국(벌 mark_art) 2.2초.
+
 [ext_resource type="Script" path="res://scripts/data/boss_fx_frame.gd" id="1_frame"]
 
 [resource]
@@ -23,3 +26,14 @@ echo_twist = 0.6
 ground_at = 0.6
 ground_time = 1.3
 ground_k = 1.05
+fresh = true
+fresh_glow_cap = 0.35
+fresh_glow_cap_dark = 0.6
+core_time = 0.22
+core_glow_ink = 0.5
+core_glow_light = 2.4
+core_size_ink = 0.55
+core_size_light = 1.3
+mark_time = 2.2
+mark_k = 1.15
+mark_alpha = 1.0

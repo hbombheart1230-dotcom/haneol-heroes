@@ -230,6 +230,39 @@ static func strike(e: Enemy) -> void:
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
 	play(i, ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)
+	if fr and not d.spawn_on_strike:
+		mark_telegraph(fr.mark_vfx(fx), d, origin, e.attack.target_point, e.attack.aim_dir)
+
+
+## 예고 자리 자국 (대장 효과 새로 12-17): 빨강 예고가 꺼진 그 자리에 바닥 자국 (몸 아래 바닥 층) — 빈 땅이 남지 않게.
+## 내려찍기 = 예고 자리, 충격파 = 몸, 부채꼴 = 부채꼴 가운데, 직선 = 길 따라 몇 장 (≤ MARK_LINE_MAX).
+const MARK_LINE_MAX := 4
+
+
+static func mark_telegraph(m: SkillVfxData, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2) -> void:
+	var dec := floor_layer()
+	if m == null or dec == null or dec.ground == null:
+		return
+	for s in mark_spots(d, origin, target, aim):
+		dec.ground.mark(m, s["pos"], 0, float(s["r"]) * 2.0 * BossFxFrame.data().mark_k / m.ground_size)
+
+
+## 자국 자리 (순수, 시험용): [{pos, r}].
+static func mark_spots(d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2) -> Array:
+	match int(d.kind):
+		K.SLAM:
+			return [{"pos": target, "r": d.radius}] if d.radius > 0.0 else []
+		K.SHOCKWAVE:
+			return [{"pos": origin, "r": d.radius}] if d.radius > 0.0 else []
+		K.CONE:
+			return [{"pos": origin + aim * d.radius * 0.5, "r": d.radius * 0.6}]
+		K.CHARGE, K.THRUST:
+			var n := clampi(int(d.length / maxf(d.width * 2.0, 1.0)), 1, MARK_LINE_MAX)
+			var out: Array = []
+			for i in n:
+				out.append({"pos": origin + aim * d.length * (float(i) + 0.5) / float(n), "r": maxf(d.width, 40.0)})
+			return out
+	return []
 
 
 ## 뛰어내려 제 몸이 예고 자리에 떨어지는 내려찍기 (맞닿음 터짐을 몸 아래 바닥에).
@@ -303,7 +336,7 @@ static func framed(v: SkillVfxData, fx: EnemyFxSet, t: int = -1, fr: BossFxFrame
 		fr = fx.frame
 	if v == null or fx == null or fr == null:
 		return v
-	return fr.staged(v, t if t >= 0 else fr.tier(), fx.frame_ramp, fx.ground_tint)
+	return fr.staged_for(v, t if t >= 0 else fr.tier(), fx)
 
 
 ## 필살인가 (12-16): 필살 칸(move_rank PILSAL)이거나 우두머리 큰 박자 사슬 안의 공격.
