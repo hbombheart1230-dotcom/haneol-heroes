@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="SkillStageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_stage_look.gd" id="1_look"]
+[ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="2_acc"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/gw_crown_ring.tres" id="v_crown"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gw_new/conq_flash.tres" id="v_flash"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gw_new/conq_floor.tres" id="v_floor"]
+
+; 12-17 효과 손질 '새로' (광개토 효과): 정복자 4단계 새 모양 — 정점 흰 번쩍 → 왕관 충격파 2겹(0·0.12초) → 도장 밑 바닥 불빛 1.2초.
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_flash")
+points = PackedVector2Array(0, 0)
+size_k = 0.35
+min_gap = 0.15
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_crown")
+points = PackedVector2Array(0, 0)
+size_k = 0.9
+delay = 0.02
+min_gap = 0.15
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_crown")
+points = PackedVector2Array(0, 0)
+size_k = 1.35
+delay = 0.14
+min_gap = 0.0
+
+[sub_resource type="Resource" id="a4"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_floor")
+points = PackedVector2Array(0, 0)
+size_k = 0.7
+delay = 0.05
+min_gap = 0.15
+
+[resource]
+script = ExtResource("1_look")
+pick = 1
+base_radius = 250.0
+a = Array[ExtResource("2_acc")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4")])

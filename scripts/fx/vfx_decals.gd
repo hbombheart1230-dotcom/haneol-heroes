@@ -14,6 +14,8 @@ var _rings: Array[Dictionary] = []
 ## 직선 기술 띠 {tex, a, b, w, t, life, reveal, bright}
 var _strips: Array[Dictionary] = []
 var _glow: Node2D
+## 띠 위 더하기 빛 (StripLightData 흰 심): 부모(띠) 다음에 그려진다.
+var _glow_top: Node2D
 ## 조각 등장·바늘·눈금·베인 자국·모이는 기운 (같은 수묵 셰이더), 바닥 자국 (적 아래).
 var pieces: VfxPieces
 var ground: VfxGround
@@ -21,6 +23,7 @@ var ground: VfxGround
 var ink_shadow: VfxInkShadow
 ## 붓 획 그어짐 칠함 층 (StrokeReveal): 그어짐 영웅의 그림 조각이 나온 뒤 draw_on 동안만 여기서 그려진다.
 var _stroke: Node2D
+var _glow_top_drawn: bool = false
 
 
 func _init(p_feel: CombatFeelData = null) -> void:
@@ -44,6 +47,10 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	_glow.material = add
 	_glow.draw.connect(_draw_glow)
 	add_child(_glow)
+	_glow_top = Node2D.new()
+	_glow_top.material = add
+	_glow_top.draw.connect(_draw_glow_top)
+	add_child(_glow_top)
 	pieces = VfxPieces.new()
 	var tinted := mat.duplicate() as ShaderMaterial  # 베인 자국·바늘: 색을 입히는 붓 그림 (움직임 없음)
 	tinted.set_shader_parameter("tinted", true)
@@ -88,8 +95,14 @@ func strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, re
 ## 기술 데이터의 띠 설정으로 펼친다.
 func strip_for(d: SkillVfxData, a: Vector2, b: Vector2, level: int = 0, width: float = -1.0) -> void:
 	if d and (d.strip or d.strip_sheet):
+		if width > 0.0 and d.strip_light:
+			width *= d.strip_light.band_k(level)  # 단계마다 띠 폭 (그림만)
+		var n := _strips.size()
 		strip(d.strip_at(0.0), a, b, width if width > 0.0 else d.strip_width, d.strip_time, d.strip_reveal,
 			1.0 if width > 0.0 else d.size_mult(level), d.bright_for(level), d)
+		if _strips.size() > n or (n > 0 and _strips[-1]["data"] == d):
+			_strips[-1]["level"] = level  # 띠 빛의 단계 값 (StripLight)
+		StripLight.scorch(ink_shadow, d, d.strip_at(0.0), a, b, width if width > 0.0 else d.strip_width * d.size_mult(level))
 		if d.has_ink_shadow():  # 띠 밑 먹 그림자 (같은 모양)
 			var w := (width if width > 0.0 else d.strip_width * d.size_mult(level)) * d.ink_shadow_size
 			ink_shadow.add_strip(d.strip_at(0.0), a, b, w, d.ink_shadow, d.strip_time)
@@ -152,6 +165,9 @@ func _process(delta: float) -> void:
 	step(delta)
 	queue_redraw()
 	_glow.queue_redraw()
+	if not _strips.is_empty() or _glow_top_drawn:
+		_glow_top.queue_redraw()  # 띠가 있을 때만 (없으면 마지막 한 번 지우기)
+		_glow_top_drawn = not _strips.is_empty()
 	_stroke.queue_redraw()
 
 
@@ -276,6 +292,9 @@ func _draw_strip(s: Dictionary) -> void:
 
 
 func _draw_glow() -> void:
+	var dot0 := VfxTextures.brush_glow()
+	for s in _strips:  # 띠 양옆 빛 번짐 (StripLightData, 띠 밑)
+		StripLight.draw_bleed(_glow, s, dot0)
 	for it in _items:  # 안 다: 그림 모양대로 번지는 빛 (먼저 한꺼번에 — 같은 그림끼리 묶이게, 둥근 빛과 번갈지 않게)
 		var d: SkillVfxData = it["data"]
 		var sk := float(it.get("shape", 0.0))
@@ -290,7 +309,7 @@ func _draw_glow() -> void:
 		_glow.draw_texture_rect(tex, Rect2(-Vector2.ONE * gs * 0.5, Vector2.ONE * gs), false,
 			Color(d.ramp.shape_glow_color, minf(d.ramp.shape_glow * sk * sh.z, 1.0)))
 	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	var dot := VfxTextures.brush_glow()  # 매끈한 원 대신 붓 번짐 (그림과 같이 돈다)
+	var dot := dot0  # 매끈한 원 대신 붓 번짐 (그림과 같이 돈다)
 	for it in _items:
 		var g := float(it["glow"])
 		if g <= 0.0:
@@ -302,3 +321,9 @@ func _draw_glow() -> void:
 		_glow.draw_texture_rect(dot, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false,
 			Color(d.glow_color, g * sh.z))
 	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 띠 위 흰 심 (StripLightData).
+func _draw_glow_top() -> void:
+	for s in _strips:
+		StripLight.draw_core(_glow_top, s)

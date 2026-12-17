@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_pool.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto_gold.tres" id="ramp_gw"]
+
+; 12-17 효과 손질 '새로' (광개토 효과): 정복자 4단계 도장 밑 바닥 불빛 — 금 웅덩이가 1.2초 남아 식고, 주황~금 빛 번짐 (빨강은 적 예고라 안 씀).
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_gw")
+count = 0
+decal = ExtResource("2_tex")
+decal_size = 260.0
+decal_time = 1.2
+decal_grow = 1.05
+decal_fade_in = 0.05
+glow = 0.5
+glow_color = Color(1, 0.62, 0.2, 1)
+glow_size = 1.25
+art_fill = 0.9
+gold_ring = false
