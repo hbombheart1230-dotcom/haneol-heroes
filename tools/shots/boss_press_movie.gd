@@ -213,7 +213,7 @@ func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, das
 				player.set_meta(&"press_out", out)
 				player.request_dash(out)
 			player.global_position += (player.get_meta(&"press_out", Vector2.ZERO) as Vector2) * float(player.hero.move_speed) / 60.0 if not player.is_dashing() else Vector2.ZERO
-		elif not do_it and not walk_away and not (dash_out and e.has_meta(PilsalRange.LOCKED)):  # 안 함: 그 자리에 서 있다 (밀려 화면 밖으로 가지 않게)
+		elif not do_it and not walk_away and not dashed:  # 안 함: 그 자리에 서 있다 (밀려 화면 밖으로 가지 않게)
 			player.global_position = Vector2(0, 160)
 		if bb and bb.state == BossBigBeat.State.WAIT and e.attack:  # 영상만: 같은 종류 연속 막기가 필살 시작을 계속 미루지 않게 (구루시마)
 			e.attack.last_kind = -1
