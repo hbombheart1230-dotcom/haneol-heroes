@@ -73,6 +73,8 @@ func time_for(level: int) -> float:
 @export var blast_art: Texture2D
 @export var blast_px: float = 300.0
 @export var blast_time: float = 0.55
+## 답 물체 z (0 = 평소 층). 소다 화약통 6: 먹 연기 층(FxLayer 5) 위, 맞음 섬광 아래.
+@export var target_z: int = 0
 @export_group("")
 @export var hint: String = ""
 @export var hint_times: int = 2

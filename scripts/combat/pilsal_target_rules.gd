@@ -9,6 +9,9 @@ const NEXT_BURN := &"pilsal_rule_next_burn"  # 영웅 다음 불 피해 시각 (
 
 
 static func attach(w: Enemy, d: PilsalAnswerData, level: int) -> void:
+	if d.target_z > 0:  # 우두머리·먹 연기 위에 (Codex v2 '통이 보스·연기에 묻힘')
+		w.z_as_relative = false
+		w.z_index = d.target_z
 	var hits := hits_for(d, level)
 	if hits > 1:  # 한 타로는 안 깨지게 체력을 넉넉히, 타 수로 센다
 		w.health.max = 1000000
