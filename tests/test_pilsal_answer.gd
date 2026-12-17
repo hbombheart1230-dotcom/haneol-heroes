@@ -120,3 +120,5 @@ func test_waki_window_by_level() -> void:
 	assert_float(d.time_for(1)).is_equal(16.0)
 	assert_float(d.time_for(2)).is_equal(13.0)
 	assert_float(PilsalAnswerData.new().time_for(2)).is_equal(4.0)
+	assert_bool(d.fight_while_open).is_true()  # 긴 창 동안 와키가 싸운다 (12-17 시뮬 20초 멈춤)
+	assert_bool(PilsalAnswerData.new().fight_while_open).is_false()

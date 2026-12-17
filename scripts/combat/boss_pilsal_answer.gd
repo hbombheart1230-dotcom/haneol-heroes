@@ -219,7 +219,7 @@ static func break_now(e: Enemy) -> void:
 
 static func _end_chain(e: Enemy) -> void:
 	var b := BossBigBeat.of(e)
-	if b and b.state == BossBigBeat.State.RUN:
+	if b and (b.state == BossBigBeat.State.RUN or b.state == BossBigBeat.State.FIGHT):  # 와키 창 동안 싸움 (12-17)
 		b.finish_now()
 
 

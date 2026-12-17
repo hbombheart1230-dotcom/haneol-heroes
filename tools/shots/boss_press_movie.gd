@@ -199,7 +199,8 @@ func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, das
 		forced = forced or e.has_meta(BossPilsalAnswer.MUST_HIT)
 		if BossBigBeat.active(e):
 			player.set_meta(&"press_started", true)
-		if not player.has_meta(&"press_started"):  # 필살 전 평소 타는 채움 (와키는 군기 뒤 필살까지 오래 기다림)
+		var fighting := BossPilsalAnswer.answering(e) and not e.has_meta(PilsalRange.LOCKED) and not e.has_meta(BossPilsalAnswer.MUST_HIT)
+		if not player.has_meta(&"press_started") or fighting:  # 필살 전·답 창 동안 평소 타는 채움 (와키는 창 동안도 싸움 12-17) — 필살 마지막 타만 보이게
 			player.health.current = player.health.max
 			lowest = player.health.max
 		if walk_away and BossPilsalAnswer.answering(e):  # 멀리 걸어 나감 (아래로, 화면 안에서)

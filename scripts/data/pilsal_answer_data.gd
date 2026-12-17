@@ -48,6 +48,10 @@ func time_for(level: int) -> float:
 @export var big_frenzy_level: int = 1
 ## 작은 필살의 모으기 (초, 마지막 칼 예고 앞).
 @export var small_time: float = 1.6
+## 답 창 동안 우두머리가 평소처럼 싸운다 (12-17 메인: 와키 20초 창에 대장이 안 쳐 시뮬 20초 멈춤·긴장 빠짐).
+## 창 끝 fight_tail초 전에 필살 첫 칸으로 바꿔 기를 모은다 (BossBigBeat FIGHT). 짧은 창(작은 필살)은 그대로.
+@export var fight_while_open: bool = false
+@export var fight_tail: float = 1.6
 ## 처음 hint_times번 크게 붓 글 (판마다).
 @export var hint: String = ""
 @export var hint_times: int = 2
