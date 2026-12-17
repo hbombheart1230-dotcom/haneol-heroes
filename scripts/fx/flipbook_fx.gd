@@ -25,9 +25,14 @@ static func spawn(d: FlipbookData, parent: Node, pos: Vector2, dir: Vector2 = Ve
 	return fx
 
 
+## 이 단계에서 cue가 나오나 (스위치 새로·그림 있음·단계).
+static func cue_on(c: FlipbookCue, stage: int) -> bool:
+	return c != null and c.flipbook != null and c.flipbook.atlas != null and stage >= c.from_stage and FlipbookSwitch.is_on()
+
+
 ## 기술 한 순간 (FlipbookCue): 스위치 '여러 장 효과'가 새로일 때만. 늦게 터지는 것도 게임 시간 (FxBeatPlay와 같음).
 static func cue(c: FlipbookCue, stage: int, pos: Vector2, dir: Vector2, r: float) -> void:
-	if c == null or c.flipbook == null or stage < c.from_stage or not FlipbookSwitch.is_on():
+	if not cue_on(c, stage):
 		return
 	var fb := Feedback.instance
 	if fb == null or fb.decals == null or not fb.decals.is_inside_tree():

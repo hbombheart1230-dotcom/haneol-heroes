@@ -7,6 +7,6 @@
 resource_name = "해룡참 정점 여러 장"
 script = ExtResource("1_cue")
 flipbook = ExtResource("2_fb")
-delay = 0.2
-offset = Vector2(0.05, 0)
-fit_k = 1.0
+delay = 0.05
+offset = Vector2(0.15, 0)
+fit_k = 1.7

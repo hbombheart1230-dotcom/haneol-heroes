@@ -30,7 +30,8 @@ func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)
 	if OS.get_environment("HH_FLIPBOOK") == "0":  # 여러 장 효과 '지금' (스위치는 영상에서 꺼져 있어 자원에 바로)
-		(load(FlipbookSwitch.PATH) as FlipbookSwitch).on = false
+		FlipbookSwitch._d = load(FlipbookSwitch.PATH) as FlipbookSwitch  # 붙잡아 둠 (안 쥐면 풀려 다음 load가 파일 값)
+		FlipbookSwitch._d.on = false
 	var f := load("res://data/combat/boss_frame_vfast.tres") as BossFrameData
 	var stage := &"hansan_1592"
 	var hero := &"yi_sun_sin"

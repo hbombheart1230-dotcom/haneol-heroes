@@ -126,3 +126,14 @@ func test_toggle_listed() -> void:
 func test_cue_on_from_first_stage() -> void:
 	assert_int(FlipbookCue.new().from_stage).is_equal(0)  # 성장 단계는 0부터 (해룡참 처음 단계에도 나온다)
 	assert_int((load(HAERYONG_CUE) as FlipbookCue).from_stage).is_equal(0)
+
+
+func test_cue_off_when_switch_now() -> void:
+	var c := load(HAERYONG_CUE) as FlipbookCue
+	var keep := FlipbookSwitch._d
+	FlipbookSwitch._d = FlipbookSwitch.new()
+	assert_bool(FlipbookFx.cue_on(c, 0)).is_true()
+	FlipbookSwitch._d.on = false
+	assert_bool(FlipbookFx.cue_on(c, 0)).is_false()  # 지금: 예전 휘감는 용 그대로
+	assert_bool(FlipbookFx.cue_on(null, 4)).is_false()
+	FlipbookSwitch._d = keep

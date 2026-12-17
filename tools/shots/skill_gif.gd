@@ -40,7 +40,8 @@ func _run() -> void:
 	var out := args[4]
 	var scale := float(args[5]) if args.size() > 5 else 0.25
 	if OS.get_environment("HH_FLIPBOOK") == "0":  # 여러 장 효과 '지금' (스위치는 영상에서 꺼져 있어 자원에 바로)
-		(load(FlipbookSwitch.PATH) as FlipbookSwitch).on = false
+		FlipbookSwitch._d = load(FlipbookSwitch.PATH) as FlipbookSwitch  # 붙잡아 둠 (안 쥐면 풀려 다음 load가 파일 값)
+		FlipbookSwitch._d.on = false
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
 	GameSettings.title_seen = true
