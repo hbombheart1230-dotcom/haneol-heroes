@@ -17,6 +17,9 @@ extends Resource
 ## 고리마다 조금씩 다르게 (12-17 Codex v5 '간격·각도가 균일해 절차적'): 회전 ±도, 크기 ±비율 (고리 번호로 정해짐, 깜박이지 않음).
 @export var jitter_deg: float = 7.0
 @export var jitter_size: float = 0.07
+## 고리 여러 장일 때 (12-18 메인: 그림이 이미 8장이라 흔들기는 작게, Codex v7 '흔들리는 그림 같음').
+@export var many_jitter_deg: float = 3.0
+@export var many_jitter_size: float = 0.03
 ## 땅 그림자 진하기·내림 (Claude v5 셋 모두 '그림자가 약해 떠 보임').
 @export var shadow_alpha: float = 0.72
 @export var shadow_drop: float = 18.0

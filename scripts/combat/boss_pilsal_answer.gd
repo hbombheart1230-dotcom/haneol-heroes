@@ -16,6 +16,7 @@ const MUST_HIT := &"pilsal_must_hit"
 const ATTACK_MUST := &"pilsal_must_strike"
 const TARGETS := &"pilsal_answer_targets"
 const HINTS := &"pilsal_answer_hints"
+const HINT_NOW := &"pilsal_answer_hint_now"  # 이번 창에 안내 글을 보이는 중 (남은 수 글을 다시 쓸 때 같이)
 ## REFLECT: 답 탄 표시 (EnemyArrow·ArrowDeflect meta) · 우두머리 meta 남은 발 수·다음 발 시각·되받은 탄이 맞음.
 const SHOT := &"pilsal_answer_shot"
 const SHOTS_LEFT := &"pilsal_answer_shots_left"
@@ -66,7 +67,10 @@ static func start(e: Enemy, label: String) -> float:
 		return _open(e, d, label, list)
 	if d.kind == PilsalAnswerData.Kind.BANNERS:  # 와키: 꽂혀 있는 군기가 답 물체 (없으면 필살이 시작되지 않음 — BossFlag.pilsal_blocked)
 		list = BossFlag.live(e)
-		return _open(e, d, label, list) if not list.is_empty() else 0.0
+		if list.is_empty():
+			return 0.0
+		BossFlagGuide.ensure(e)  # 답 창 동안 곁에 꽂힌 군기에도 칠 곳 고리 (12-18)
+		return _open(e, d, label, list)
 	if PilsalHookAnswer.is_hook(d):  # hook_at초에 갈고리, 비켜서면 사슬이 답 물체 (PilsalHookAnswer)
 		PilsalHookAnswer.start(e, d)
 		return _open(e, d, label, list)
@@ -102,10 +106,32 @@ static func _open(e: Enemy, d: PilsalAnswerData, label: String, list: Array[Enem
 	PilsalRange.start(e)  # 실제 범위 예고 (영웅을 따라다님)
 	BigBeatCueView.shout(e, label)
 	var n := int(e.get_meta(HINTS, 0))
+	e.remove_meta(HINT_NOW)
 	if d.hint != "" and n < d.hint_times:
 		e.set_meta(HINTS, n + 1)
-		BigBeatCueView.stagger(e, d.hint, win, 60, 0.2)  # 처음 몇 번만 붓 글 — 답 창 내내, 위 띠 (12-17 검토: 1초 만에 사라지고 영웅을 가림)
+		e.set_meta(HINT_NOW, true)
+	_top_text(e, d, list.size(), win)
 	return win
+
+
+## 위 띠 글: 안내(처음 몇 번) + 남은 답 물체 수 (count_text). 답 창 내내 (12-17 검토: 1초 만에 사라지고 영웅을 가림).
+static func _top_text(e: Enemy, d: PilsalAnswerData, n: int, secs: float) -> void:
+	var parts: PackedStringArray = []
+	if e.has_meta(HINT_NOW):
+		parts.append(d.hint)
+	if d.count_text != "" and n > 0:
+		parts.append(d.count_text % n)
+	if not parts.is_empty() and secs > 0.0:
+		BigBeatCueView.stagger(e, "  ·  ".join(parts), secs, 60, 0.2)
+
+
+## 답 물체 하나가 꺾였다 (BossFlag.on_broken 등, 다음 틀에): 남은 수 글을 새로 쓴다.
+static func recount(e: Enemy) -> void:
+	if e == null or not is_instance_valid(e) or not answering(e):
+		return
+	var d := data_of(e)
+	if d and d.count_text != "":
+		_top_text(e, d, left(e), float(e.get_meta(UNTIL, 0.0)) - EnemyAttack.now_sec())
 
 
 ## 답 물체 자리.

@@ -11,4 +11,6 @@ kind = 5
 time = 20.0
 time_by_level = PackedFloat32Array(20, 16, 13)
 fight_while_open = true
+fight_gap_mult = 1.6
+count_text = "남은 군기 %d"
 hint = "깃발을 꺾어라"

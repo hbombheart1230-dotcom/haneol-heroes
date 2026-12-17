@@ -40,6 +40,7 @@ var _cue: float = 0.0
 ## 필살 시계 (틀이 걸린 우두머리만, 없으면 every초 시계).
 var clock: BossPilsalClock
 var _fight_until: float = 0.0
+var _gap_serial := -1
 
 
 static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
@@ -139,6 +140,7 @@ func tick(delta: float) -> void:
 				_finish(a)
 		State.FIGHT:
 			if EnemyAttack.now_sec() < _fight_until:
+				_stretch_gap(a)
 				return
 			if EnemyAttack.now_sec() > _fight_until + 6.0:  # 계속 못 돌아옴 (기절 등): 접고 반드시 맞는 타는 늦게라도
 				_abort(a, false)
@@ -203,6 +205,16 @@ func _fight(a: EnemyAttack, ad: PilsalAnswerData) -> void:
 	_fight_until = EnemyAttack.now_sec() + _cue - ad.fight_tail
 	_cue = ad.fight_tail
 	state = State.FIGHT
+
+
+## 창 동안 싸움: 공격 하나 끝날 때마다 다음 공격까지 쉼을 fight_gap_mult배 (한 공격에 한 번).
+func _stretch_gap(a: EnemyAttack) -> void:
+	var ad := BossPilsalAnswer.data_of(boss)
+	if ad == null or ad.fight_gap_mult <= 1.0 or a.state == EnemyAttack.State.READY or a.windup_serial == _gap_serial:
+		return
+	if a.state == EnemyAttack.State.RECOVER and a._cooldown > 0.0:
+		a._cooldown *= ad.fight_gap_mult
+		_gap_serial = a.windup_serial
 
 
 ## FIGHT 끝: 필살 첫 칸을 다시 끼우고 남은 fight_tail초 기를 모은다 (RUN과 같은 흐름).

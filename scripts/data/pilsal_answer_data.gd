@@ -52,6 +52,10 @@ func time_for(level: int) -> float:
 ## 창 끝 fight_tail초 전에 필살 첫 칸으로 바꿔 기를 모은다 (BossBigBeat FIGHT). 짧은 창(작은 필살)은 그대로.
 @export var fight_while_open: bool = false
 @export var fight_tail: float = 1.6
+## 창 동안 공격 사이 쉼 배수 (12-18 메인: Codex '와키가 싸우는 게 군기 답을 가림' → 덜 자주, 긴장은 남김).
+@export var fight_gap_mult: float = 1.0
+## 남은 답 물체 수 글 (위 띠, %d = 남은 수, 빈 글 = 안 씀). 안내 글과 한 줄로 (12-18 Codex '남은 군기 수').
+@export var count_text: String = ""
 ## 처음 hint_times번 크게 붓 글 (판마다).
 @export var hint: String = ""
 @export var hint_times: int = 2

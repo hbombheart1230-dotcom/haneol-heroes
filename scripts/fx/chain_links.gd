@@ -166,8 +166,10 @@ func _place(r: VerletRope, n: int, alpha: float) -> int:
 		while s <= walked + seg and n < d.max_links:
 			var t := (s - walked) / maxf(seg, 0.001)
 			var at := pts[i].lerp(pts[i + 1], t)
-			var ang := (pts[i + 1] - pts[i]).angle() - PI * 0.5 + deg_to_rad(d.jitter_deg) * _noise(k, 1)
-			var size := d.link_px * (1.0 + d.jitter_size * _noise(k, 2))
+			var jd := d.many_jitter_deg if d.many else d.jitter_deg
+			var js := d.many_jitter_size if d.many else d.jitter_size
+			var ang := (pts[i + 1] - pts[i]).angle() - PI * 0.5 + deg_to_rad(jd) * _noise(k, 1)
+			var size := d.link_px * (1.0 + js * _noise(k, 2))
 			if _hit_left > 0.0 and at.distance_to(_hit_at) < d.hit_radius:
 				ang += deg_to_rad(d.hit_deg) * (_hit_left / d.hit_t) * sin(_hit_left * 60.0 + k)
 			_mm.set_instance_transform_2d(n, Transform2D(ang, Vector2.ONE * size, 0.0, at))
