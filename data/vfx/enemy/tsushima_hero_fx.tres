@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/tsushima_hero/sweep.png" id="t_sweep"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/tsushima_hero/snare.png" id="t_snare"]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_sweep_mark.tres" id="sw_sweep"]
 [sub_resource type="Resource" id="V_sweep"]
 script = ExtResource("2_vfx")
 count = 4
@@ -49,6 +50,9 @@ gold_ring = false
 
 [resource]
 script = ExtResource("1_set")
+fresh_swap = {
+SubResource("V_sweep"): ExtResource("sw_sweep")
+}
 resource_name = "soda 영웅급"
 strike = Array[ExtResource("2_vfx")]([null, null, null, SubResource("V_sweep"), null, null, SubResource("V_snare")])
 impact = Array[ExtResource("2_vfx")]([null, null, null, null, null, null, null])
