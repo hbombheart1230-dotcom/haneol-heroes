@@ -77,7 +77,7 @@ def measure(cell_dir: Path):
             "particles": parts, "start_i": start, "peak_i": peak, "after_i": after, "frames": n}
 
 
-def frame(cell_dir: Path, kind: str, i: int) -> Image.Image:
+def frame(cell_dir: Path, kind: str, i: int) -> Image.Image:  # 판 그림: 몸 보이는 cast_v (재기는 cast_m)
     p = cell_dir / ("cast_v" if kind == "hero" and (cell_dir / "cast_v").exists() else "cast_m") / f"f_{i:03d}.png"
     return Image.open(p).convert("RGB")
 
@@ -155,7 +155,7 @@ def enemy_board(out: Path, rows: list, hero_med: dict, tag: str, dest: Path, kin
             mine = sorted([r for r in rows if r["who"] == w and r["stage"] == g], key=lambda r: r["slot"])
             for mi, r in enumerate(mine[:5]):
                 x = 230 + (gi * 5 + mi) * (tw + 4) + (30 if gi else 0)
-                img.paste(frame(out / r["cell"], "boss", r["peak_i"]).resize((tw, th)), (x, y))
+                img.paste(frame(out / r["cell"], "hero", r["peak_i"]).resize((tw, th)), (x, y))
                 j = judge(r, hero_med)
                 col = (255, 170, 80) if j == "밑" else ((130, 200, 255) if j == "위" else (235, 235, 235))
                 d.text((x + 2, y + th + 2), r["skill"][:8], font=font(17), fill=(235, 235, 235))
