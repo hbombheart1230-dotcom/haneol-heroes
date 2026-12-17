@@ -147,3 +147,19 @@ func test_away_from_hero_keeps_gap() -> void:
 	var dd := load("res://data/combat/pilsal_answer/shimazu_drummers.tres") as PilsalAnswerData
 	assert_bool(dd.mark_targets).is_true()
 	assert_str(dd.count_text % 1).is_equal("남은 1")
+
+
+## 12-18 노량 영상: 무대 장치(아군 사건·불·통)가 필살 답 물체를 건드리지 않는다 (StageHazards.enemies에서 빠짐).
+func test_stage_hazards_skip_answer_targets() -> void:
+	var h := auto_free(StageHazards.new()) as StageHazards
+	add_child(h)
+	var a := auto_free(Node2D.new()) as Node2D
+	var b := auto_free(Node2D.new()) as Node2D
+	a.add_to_group(Enemy.GROUP)
+	b.add_to_group(Enemy.GROUP)
+	b.add_to_group(BossPilsalAnswer.GROUP)
+	add_child(a)
+	add_child(b)
+	var got := h.enemies()
+	assert_bool(got.has(a)).is_true()
+	assert_bool(got.has(b)).is_false()
