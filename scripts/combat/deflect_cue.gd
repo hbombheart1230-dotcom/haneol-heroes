@@ -21,7 +21,7 @@ static func on_deflect(d: ArrowDeflectData, ctx: SkillContext, at: Vector2, dir:
 	var p := _player(ctx)
 	if d.cue_stop > 0.0 and p and ctx.hit_stop_enabled:  # 멈춤 끈 쪽 (시뮬·도우미 영웅)은 멈추지 않음 (검토)
 		GameTime.stop(p.get_tree(), d.cue_stop, d.stop_scale, 0.0, true)
-	if d.flash_len > 0.0 and ctx and ctx.fx:  # 금빛 번쩍: 엇갈린 붓 획 둘 (돌아서는 탄 자리)
+	if d.flash_len > 0.0 and ctx and ctx.fx:  # 쇠빛 흰 번쩍: 엇갈린 붓 획 둘 (12-17 금빛에서) (돌아서는 탄 자리)
 		var u := dir.normalized() * d.flash_len * 0.5
 		ctx.fx.add_slash(at - u, at + u, d.flash_width, d.flash_time, d.color)
 		ctx.fx.add_slash(at - u.orthogonal(), at + u.orthogonal(), d.flash_width * 0.7, d.flash_time, d.color)
