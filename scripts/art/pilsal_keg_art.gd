@@ -19,8 +19,12 @@ static func draw(e: Enemy, r: float) -> void:
 	e.draw_set_transform(Vector2(0, -r * 0.6), tilt, Vector2.ONE)
 	e.draw_texture_rect(TEX, Rect2(Vector2(-side * 0.5, -side * 0.6), Vector2(side, side)), false, c)
 	if int(e.get_meta(PilsalTargetRules.HITS, 0)) == 1:  # 지옥 첫 타 뒤: 금 간 붓 획 + 심지에 붙은 불 (반 남음, Codex v2)
-		Ink.stroke(e, Vector2(-side * 0.18, -side * 0.42), Vector2(side * 0.05, -side * 0.05), side * 0.05, Color(0.05, 0.03, 0.02, 0.9))
-		Ink.stroke(e, Vector2(side * 0.05, -side * 0.05), Vector2(side * 0.2, side * 0.2), side * 0.04, Color(0.05, 0.03, 0.02, 0.9))
+		var glow := Color(1.0, 0.68, 0.22, 0.75 + 0.2 * sin(t * 14.0))  # 금 사이로 새는 불빛 (금 아래 깔림)
+		var crack: Array[Vector2] = [Vector2(-0.22, -0.45), Vector2(-0.02, -0.18), Vector2(-0.1, 0.02), Vector2(0.14, 0.24)]
+		for i in crack.size() - 1:
+			Ink.stroke(e, crack[i] * side, crack[i + 1] * side, side * 0.11, glow)
+		for i in crack.size() - 1:
+			Ink.stroke(e, crack[i] * side, crack[i + 1] * side, side * 0.055, Color(0.05, 0.03, 0.02, 0.95))
 		var spark := 1.0 + 0.3 * sin(t * 22.0)
 		InkPaint.stamp(e, InkPaint.DOT, Vector2(side * 0.08, -side * 0.6), 0.0, Vector2.ONE * side * 0.32 * spark, Color(1.0, 0.62, 0.18, 0.85))
 		InkPaint.stamp(e, InkPaint.DOT, Vector2(side * 0.08, -side * 0.6), 0.0, Vector2.ONE * side * 0.16 * spark, Color(1.0, 0.9, 0.55, 0.95))
