@@ -235,6 +235,6 @@ func test_release_matches_test_build() -> void:
 	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
 		var h := load("res://data/heroes/%s.tres" % id) as HeroData
 		assert_float(h.evade_invuln_time).override_failure_message(id).is_equal(0.0)
-	assert_object(BossModePick.chosen(BossModePick.mode_set())).is_same(VFAST)
+	assert_str(String(BossModePick.chosen(BossModePick.mode_set()).id)).is_equal("normal")  # 기대 바꿈 (메인 12-17 승인): 시험판·출시 같은 기본 normal
 	for it in TestToggles.items():
 		assert_bool(String(it["id"]) in ["waki_mode", "evade_invuln", "physics_catchup", "move_fx"]).is_false()
