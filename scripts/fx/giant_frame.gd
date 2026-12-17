@@ -69,15 +69,18 @@ static func pull_for(from: Vector2, to: Vector2, k0: float, d: GiantFrameData) -
 func _process(delta: float) -> void:
 	if not is_instance_valid(cam) or not is_instance_valid(player):
 		return
-	var live := is_instance_valid(boss) and boss.health != null and not boss.health.is_dead()
-	var dist := boss.global_position.distance_to(player.global_position) if is_instance_valid(boss) else INF
-	k = step(k, want(is_giant(boss, data), live, dist, data), delta, data)
+	var has_boss := is_instance_valid(boss)  # 풀린 우두머리를 형 있는 인자로 넘기지 않게 (출시 엔진 SIGSEGV, test_freed_cast)
+	if not has_boss:
+		boss = null
+	var live := has_boss and boss.health != null and not boss.health.is_dead()
+	var dist := boss.global_position.distance_to(player.global_position) if has_boss else INF
+	k = step(k, want(has_boss and is_giant(boss, data), live, dist, data), delta, data)
 	var z := zoom_for(_rest, k, data)
 	cam.set_meta(&"base_zoom", z)
 	var tw: Tween = cam.get_meta(&"zoom_tween") if cam.has_meta(&"zoom_tween") else null
 	if tw == null or not tw.is_valid() or not tw.is_running():
 		cam.zoom = z
-	cam.position = pull_for(player.global_position, boss.global_position, k, data) if is_instance_valid(boss) else cam.position * (1.0 - k)
+	cam.position = pull_for(player.global_position, boss.global_position, k, data) if has_boss else cam.position * (1.0 - k)
 	if not live and k < 0.01:
 		cam.position = Vector2.ZERO
 		cam.set_meta(&"base_zoom", _rest)
