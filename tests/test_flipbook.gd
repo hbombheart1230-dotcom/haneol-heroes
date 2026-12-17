@@ -164,6 +164,15 @@ func test_kurushima_bite_two_layers() -> void:
 	assert_array(zs).is_equal([0, 2])  # 먼지→바닥 갈라짐 · 튀는 조각 (깊이)
 
 
+func test_kurushima_snap_one_draw_on_chain_dir() -> void:
+	var c := load("res://data/vfx/flipbook/kur_snap_cue.tres") as FlipbookCue
+	assert_object(c.flipbook.atlas).is_not_null()
+	assert_int(c.also.size()).is_equal(0)  # 끊김은 그리기 1
+	assert_int(c.from_stage).is_equal(0)
+	assert_bool(c.flipbook.rotate_with_dir).is_true()  # 사슬 방향으로 갈라짐
+	assert_array(Array(c.flipbook.hit_frames)).is_equal([1])
+
+
 func test_overshoot_curve() -> void:
 	var d := _fb()
 	assert_float(d.pop_k(0.05)).is_equal(1.0)  # 끔
