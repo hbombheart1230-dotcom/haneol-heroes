@@ -15,7 +15,7 @@ const BASE_MAT := &"occl_base_mat"
 var player: Player
 var data: OcclusionData
 ## 지금 영웅을 덮고 있는 적들 (다음 프레임에 풀어 줄 것).
-var covering: Array[Enemy] = []
+var covering: Array = []  # 형 없음: 다음 프레임 전에 적이 풀릴 수 있다 (꺼낼 때 MetaRef.valid)
 
 
 static func attach(m: Node, p: Player) -> HeroOcclusion:
@@ -47,8 +47,9 @@ func _process(_delta: float) -> void:
 				continue
 			if e.global_position.y > feet + data.front_margin and _rect(e.sprite).intersects(hr):
 				now.append(e)
-	for e in covering:
-		if is_instance_valid(e) and not now.has(e):
+	for v in covering:
+		var e := MetaRef.valid(v) as Enemy
+		if e and not now.has(e):
 			_release(e)
 	for e in now:
 		_cover(e, mode, hero)
@@ -62,7 +63,7 @@ func _big(e: Enemy) -> bool:
 
 func _hero_sprite() -> AnimatedSprite2D:
 	var v := player.get_node_or_null("PlayerView") if player else null
-	return v.get("_sprite") as AnimatedSprite2D if v else null
+	return MetaRef.valid(v.get("_sprite")) as AnimatedSprite2D if v else null  # 담아 둔 노드: 풀렸으면 null
 
 
 ## 스프라이트 지금 칸의 세계 사각형 (대략: 칸 전체, 투명 여백 포함).
@@ -99,8 +100,8 @@ func _release(e: Enemy) -> void:
 
 ## 가: 적 스프라이트 아이로 영웅 그림 사본을 두고, 셰이더가 적 지금 칸의 알파를 읽어 적 몸 안에만 그린다 (그리기 +1, 백버퍼 없음).
 func _show_ghost(e: Enemy, hero: AnimatedSprite2D, mode: int) -> void:
-	var g := e.sprite.get_meta(GHOST, null) as Sprite2D if e.sprite.has_meta(GHOST) else null
-	if g == null or not is_instance_valid(g):
+	var g := MetaRef.live(e.sprite, GHOST) as Sprite2D
+	if g == null:
 		g = Sprite2D.new()
 		g.name = "OcclGhost"
 		g.material = _xray()
@@ -144,8 +145,8 @@ static func _set_mask(m: ShaderMaterial, s: AnimatedSprite2D, g: Sprite2D) -> vo
 
 
 func _hide_ghost(e: Enemy) -> void:
-	var g := e.sprite.get_meta(GHOST, null) as Sprite2D if e.sprite.has_meta(GHOST) else null
-	if g and is_instance_valid(g) and g.visible:
+	var g := MetaRef.live(e.sprite, GHOST) as Sprite2D
+	if g and g.visible:
 		g.visible = false
 
 

@@ -32,11 +32,11 @@ func _fake() -> TestTogglesData:
 	return d
 
 
-## 데이터의 모든 후보: 길이가 자원 속성에 닿고, 값 2~3개, 기본 차례가 그 안, 이름은 우리말.
+## 데이터의 모든 후보: 길이가 자원 속성에 닿고, 값 2~5개, 기본 차례가 그 안, 이름은 우리말.
 func test_every_candidate_resolves() -> void:
 	for it in TestToggles.items():  # 18.3부터 비어 있어도 됨
 		var n := (it["values"] as Array).size()
-		assert_int(n).is_between(2, 3)
+		assert_int(n).is_between(2, 5)  # 12-18 메인 승인: '가림 처리' 다섯 칸 (사용자가 폰에서 고름)
 		assert_int(int(it["default"])).is_between(0, n - 1)
 		for cell: Dictionary in (it["parts"] if it.has("parts") else [it]):  # 묶음 후보는 칸마다
 			var tp := TestToggles._resolve(String(cell["res"]), String(cell["prop"]))
