@@ -66,6 +66,8 @@ func test_blade_colours_are_not_red_or_gold() -> void:
 	assert_float(float(gw["rim_ink"])).is_greater(0.5)
 	assert_float(float(gw["blade_share"])).is_greater_equal(0.25)
 	assert_bool((d.heroes["yi_sun_sin"] as Dictionary).has("tip")).is_true()
+	# 순신 띠는 사임당 붓끝만큼 가늘게 (사용자 12-17, 화면 폭 45 → 15.6px 사임당과 같게: 몫 0.35 → 0.12)
+	assert_float(float((d.heroes["yi_sun_sin"] as Dictionary).get("blade_share", 1.0))).is_less_equal(0.13)
 
 
 func test_yi_trail_matches_wave_ramp() -> void:

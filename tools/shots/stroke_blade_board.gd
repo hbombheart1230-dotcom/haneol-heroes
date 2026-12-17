@@ -2,7 +2,7 @@ extends SceneTree
 ## 붓 획 그어짐(가)·칼끝 먹 띠(나)·먹 튀김+일렁임(라) 전/후 비교 (12-16): 영웅 둘레 앞쪽에 멈춘 적, 기술 하나를 쓰고
 ## 쓴 순간부터 STEP 프레임마다 영웅 둘레를 잘라 찍는다 (움짤용). 전/후는 따로 실행 (나는 판 시작에 붙으므로).
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/stroke_blade_board.gd -- <out> <hero> <TAP|DASH|CHARGE|COUNTER|BASIC> <now|after|A|B|D 조합> [vfx_level=6] [적 수=4] [거리=200]
-## 결과: <out>/<hero>_<slot>_<안>_<nnn>.png, 줄: SBDRAW <hero> <slot> <안> draws_avg <n> draws_max <n> frames <n> trail_pts_max <n>
+## 결과: <out>/<hero>_<slot>_<안>_<nnn>.png, 줄: SBDRAW <hero> <slot> <안> draws_avg <n> draws_max <n> frames <n> trail_pts_max <n> width_max_px <띠 폭 최대, 세계 px>
 
 ## 영웅마다 무대, 기술마다 잘라 볼 앞쪽 거리·찍는 초.
 const STAGES := {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395", "sejong": &"gyeongbokgung_1433",
@@ -92,6 +92,7 @@ func _run() -> void:
 	var draws := 0.0
 	var mx := 0
 	var pts := 0
+	var wmax := 0.0
 	for f in frames:
 		await RenderingServer.frame_post_draw
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
@@ -99,6 +100,8 @@ func _run() -> void:
 		mx = maxi(mx, dc)
 		if trail:
 			pts = maxi(pts, trail.call("point_count"))
+			for p in trail.get("_pts"):
+				wmax = maxf(wmax, (p["tip"] as Vector2).distance_to(p["base"]))
 		if f % STEP == 0:
 			var img := root.get_texture().get_image()
 			var k := img.get_width() / root.get_visible_rect().size.x
@@ -106,7 +109,7 @@ func _run() -> void:
 			var r := Rect2i(Vector2i((at - Vector2.ONE * CROP * 0.5) * k), Vector2i.ONE * int(CROP * k))
 			r = r.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 			img.get_region(r).save_png("%s/%s_%s_%s_%03d.png" % [out, hero, skill, tag, f])
-	print("SBDRAW %s %s %s draws_avg %.1f draws_max %d frames %d trail_pts_max %d" % [hero, skill, tag, draws / frames, mx, frames, pts])
+	print("SBDRAW %s %s %s draws_avg %.1f draws_max %d frames %d trail_pts_max %d width_max_px %.1f" % [hero, skill, tag, draws / frames, mx, frames, pts, wmax])
 	quit()
 
 
