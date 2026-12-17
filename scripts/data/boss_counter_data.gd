@@ -12,11 +12,11 @@ extends Resource
 @export var chip_frac: float = 0.6
 ## 반격이 맞으면 휘청 (초, 공격 취소).
 @export var reel: float = 1.0
-## 금빛 고리 (붓 고리 그림)와 몸 번쩍 색.
-@export var color: Color = Color(1.0, 0.82, 0.3)
+## 고리 (붓 고리 그림)와 몸 번쩍 색. 12-17 메인 '금=기꺾만' (Codex·Claude·Gemini 검토가 우두머리 금빛 후광 지적) → 금빛에서 쇠빛 흰색.
+@export var color: Color = Color(0.9, 0.95, 1.0)
 @export var ring_radius: float = 150.0
 ## 몸을 이 배율로 밝힌다 (금빛 번쩍, EnemySprite.flash_color).
-@export var body_glow: Color = Color(1.7, 1.4, 0.6)
+@export var body_glow: Color = Color(1.5, 1.6, 1.8)
 ## 창이 열리는 순간 '지금 받아쳐라' 흰 먹 신호 (메인 12-10, 금빛·빨강 아님): 몸에 붙은 짧은 흰 붓 고리 + 칼 쪽 흰 붓 획 번쩍.
 ## 고리 반지름 = 몸 반지름 × size_mult × cue_ring_k. 0초면 끔. 시뮬에선 안 그림.
 @export var cue_color: Color = Color(1.0, 1.0, 1.0, 0.95)

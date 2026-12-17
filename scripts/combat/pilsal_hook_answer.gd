@@ -32,9 +32,9 @@ static func start(e: Enemy, d: PilsalAnswerData) -> void:
 
 
 ## 순수: 갈고리 떨어질 자리 — 영웅에게서 우두머리→영웅 줄의 옆으로 px (side = 1 오른쪽 · -1 왼쪽).
-static func land_point(boss: Vector2, hero: Vector2, px: float, side: float) -> Vector2:
+static func land_point(boss: Vector2, hero: Vector2, px: float, side: float, angle_deg: float = 90.0) -> Vector2:
 	var dir := (hero - boss).normalized() if hero.distance_squared_to(boss) > 1.0 else Vector2.DOWN
-	return hero + dir.orthogonal() * px * side
+	return hero + dir.rotated(-deg_to_rad(angle_deg) * signf(side)) * px
 
 
 ## 순수: 사슬 끊을 자리 — 갈고리에서 우두머리 쪽으로 frac (영웅 가까이, 거인 몸 밖).
@@ -62,7 +62,7 @@ static func tick(e: Enemy) -> void:
 	var now := EnemyAttack.now_sec()
 	if not e.has_meta(AIM) and now >= float(e.get_meta(HOOK_AT, INF)):  # 던짐
 		var n := int(e.get_meta(BossPilsalAnswer.OK, 0)) + int(e.get_meta(BossPilsalAnswer.FAIL, 0))
-		var aim := land_point(mouth(e), p.global_position, d.land_px, 1.0 if n % 2 == 0 else -1.0)
+		var aim := land_point(mouth(e), p.global_position, d.land_px, 1.0 if n % 2 == 0 else -1.0, d.land_angle)
 		aim = BossPilsalAnswer.clamp_into(aim, BossPilsalAnswer.view_rect())  # 화면 안 갑판
 		e.set_meta(AIM, aim)
 		e.set_meta(LAND_AT, now + d.hook_flight)
