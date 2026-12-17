@@ -98,4 +98,12 @@ items = Array[Dictionary]([{
 "prop": "pick",
 "res": "res://data/enemies/boss_modes/myeongnyang_kurushima.tres",
 "values": [ExtResource("ba_kur_now"), ExtResource("ba_kur_hook")]
+}, {
+"default": 0,
+"id": &"giant_frame",
+"label": "거인 화면",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/feel/giant_frame.tres",
+"values": [true, false]
 }])

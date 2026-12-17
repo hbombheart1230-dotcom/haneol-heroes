@@ -1,7 +1,7 @@
 extends SceneTree
 ## 거인 실제 크기 재기 (메인 12-17 '소다 초대형 안 들어갔다'): 판의 우두머리를 진짜 생성 길로 세우고 보이는 몸 높이(텍스처 알파 영역 × 배율)를
 ## 영웅과 비교해 찍는다 ([giant-probe] BODY … ratio). 내보낸 pck에도 그대로: godot --main-pack <sparsepck> -s <이 파일 절대 경로> -- …
-## godot --path . --resolution 720x1280 -s res://tools/shots/giant_probe.gd -- <out 폴더> <전장> <영웅> [frenzy]
+## godot --path . --resolution 720x1280 -s res://tools/shots/giant_probe.gd -- <out 폴더> <전장> <영웅> [frenzy] [noframe]
 
 func _initialize() -> void:
 	_run()
@@ -12,7 +12,9 @@ func _run() -> void:
 	var out: String = a[0]
 	var stage := StringName(a[1])
 	var hero := StringName(a[2])
-	var frenzy := a.size() > 3 and a[3] == "frenzy"
+	var frenzy := a.has("frenzy")
+	var noframe := a.has("noframe")  # 거인 화면 맞추기 끔 (전후 비교)
+	var tag := "_noframe" if noframe else ""
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_giant_%d.cfg" % OS.get_process_id()
 	GameSettings.title_seen = true
 	GameSettings.intro_seen = true
@@ -25,6 +27,8 @@ func _run() -> void:
 	GameSettings.hero_picked = true
 	GameSettings.opening_seen = true
 	GameSettings.story_enabled = false
+	GameSettings.test_toggles["giant_frame"] = 1 if noframe else 0  # 시험판 스위치가 자료를 다시 쓸 때도 같게
+	GiantFrameData.get_default().enabled = not noframe
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 60:
@@ -49,7 +53,7 @@ func _run() -> void:
 		player.global_position = e.global_position + Vector2(0, 260)
 		await process_frame
 	await _report("spawn", e, player)
-	await _shot(out + "/%s_spawn.png" % stage)
+	await _shot(out + "/%s_spawn%s.png" % [stage, tag])
 	if frenzy:
 		var h := e.get_node("Health")
 		e.attack.hold_left = 0.0
@@ -65,7 +69,7 @@ func _run() -> void:
 		print("[giant-probe] gf t %s stage %s staging %s" % [gf.t if gf else -1.0, gf.stage if gf else -1, root.find_children("*", "BossStaging", true, false).size()])
 		print("[giant-probe] pending %s state %s chain %s form %s grown %s hp %.0f/%.0f" % [e.has_meta(BossFrenzy.PENDING), e.attack.state, e.attack.is_chaining(), GiantForm.on(e), GiantForm.grown(e), h.current, h.max])
 		await _report("frenzy", e, player)
-		await _shot(out + "/%s_frenzy.png" % stage)
+		await _shot(out + "/%s_frenzy%s.png" % [stage, tag])
 	quit()
 
 
