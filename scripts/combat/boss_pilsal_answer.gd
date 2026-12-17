@@ -97,14 +97,15 @@ static func big_for(nth: int, frenzy: bool, level: int, d: PilsalAnswerData, fre
 
 static func _open(e: Enemy, d: PilsalAnswerData, label: String, list: Array[Enemy]) -> float:
 	e.set_meta(TARGETS, list)
-	e.set_meta(UNTIL, EnemyAttack.now_sec() + d.time)
+	var win := d.time_for(e.difficulty_level)
+	e.set_meta(UNTIL, EnemyAttack.now_sec() + win)
 	PilsalRange.start(e)  # 실제 범위 예고 (영웅을 따라다님)
 	BigBeatCueView.shout(e, label)
 	var n := int(e.get_meta(HINTS, 0))
 	if d.hint != "" and n < d.hint_times:
 		e.set_meta(HINTS, n + 1)
-		BigBeatCueView.stagger(e, d.hint, minf(d.time, 2.4), 60)  # 처음 몇 번만 크게 붓 글
-	return d.time
+		BigBeatCueView.stagger(e, d.hint, win, 60, 0.2)  # 처음 몇 번만 붓 글 — 답 창 내내, 위 띠 (12-17 검토: 1초 만에 사라지고 영웅을 가림)
+	return win
 
 
 ## 답 물체 자리.

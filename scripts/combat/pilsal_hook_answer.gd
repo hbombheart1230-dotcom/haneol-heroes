@@ -83,7 +83,7 @@ static func tick(e: Enemy) -> void:
 			var list: Array[Enemy] = [w]
 			e.set_meta(BossPilsalAnswer.TARGETS, list)
 		if v:
-			v.bite()
+			v.bite(w)
 		if Feedback.instance:
 			Feedback.instance.play(&"mat_blade", 0.0, 0.7)  # 쇠 갈고리가 갑판에 박힘
 

@@ -6,7 +6,7 @@ extends Node2D
 
 const COLOR := Color(0.78, 0.14, 0.1, 0.55)
 const LOCKED := Color(0.86, 0.12, 0.08, 0.9)
-const WASH := Color(0.55, 0.06, 0.04, 0.16)
+const WASH := Color(0.55, 0.06, 0.04, 0.08)  # 속은 옅게, 테는 진하게 (12-17 검토: 영웅·사슬이 묻힘)
 const LONG := 2400.0  # 띠 길이 (화면 밖까지)
 
 var boss: WeakRef

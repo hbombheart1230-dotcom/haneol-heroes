@@ -33,7 +33,7 @@ static func play(e: Enemy) -> void:
 	v.along = dir.orthogonal() if v.kind == PilsalRange.Kind.SWEEP else dir
 	v.exit = f.pilsal_range_exit
 	v.light = f.pilsal_blow_light
-	v.z_index = 3
+	v.z_index = -1  # 몸 아래 (12-17 검토: 물보라가 영웅을 덮어 맞는 순간이 안 보임)
 	e.get_parent().add_child(v)
 	v.global_position = Vector2.ZERO
 	if Feedback.instance:

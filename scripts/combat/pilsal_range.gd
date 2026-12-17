@@ -97,6 +97,7 @@ static func tick(e: Enemy) -> void:
 			v.lock()
 		if Feedback.instance:
 			Feedback.instance.play(&"gugak_buk", 0.0, 1.1)  # 굳음: 북 한 번 (지금 내달아라)
+		BigBeatCueView.stagger(e, "내달려라", 0.8, 84, 0.2)  # 12-17 검토 둘 다: 굳을 때 무엇을 할지 글로 (빨강 아님)
 
 
 ## 지금 굳힌다 (PilsalLateBlow: 접히는 필살의 늦은 타).
@@ -116,7 +117,7 @@ static func _countdown(e: Enemy) -> void:
 	var left := float(e.get_meta(BLOW_AT)) - EnemyAttack.now_sec()
 	if left <= 3.0 - float(n):
 		e.set_meta(COUNTED, n + 1)
-		BigBeatCueView.stagger(e, ["삼", "이", "일"][n], 0.85, 120)
+		BigBeatCueView.stagger(e, ["삼", "이", "일"][n], 0.85, 110, 0.2)  # 위 띠 (영웅을 가리지 않게)
 		if Feedback.instance:
 			Feedback.instance.play(&"gugak_buk", 0.0, 0.9 + 0.1 * float(n))
 

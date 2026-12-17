@@ -33,6 +33,12 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS }
 @export var far_px: float = 330.0
 ## 답 창 (초) — 우두머리가 기를 모으며 서 있는 동안.
 @export var time: float = 4.0
+## 난이도 단계별 답 창 (0 보통·1 어려움·2 지옥). 비었거나 모자라면 time (12-17 와키: 20·16·13).
+@export var time_by_level: PackedFloat32Array = PackedFloat32Array()
+
+
+func time_for(level: int) -> float:
+	return time_by_level[clampi(level, 0, time_by_level.size() - 1)] if time_by_level.size() > 0 else time
 ## 큰·작은 필살 (12-17 사용자 "응"): 큰 필살 = 답 물체가 있는 것, 작은 필살 = 같은 동작에 범위 예고 + '삼·이·일'만 (내닫기로 나가면 피했다).
 ## 큰 것: 첫 필살 (big_first) + 광폭(BossFrenzy) 뒤 첫 필살 (난이도 단계 ≥ big_frenzy_level, 0 보통·1 어려움·2 지옥, 3이면 없음).
 @export var big_first: bool = true

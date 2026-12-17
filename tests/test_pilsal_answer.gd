@@ -106,3 +106,12 @@ func test_big_and_small_pilsal() -> void:
 	assert_bool(BossPilsalAnswer.big_for(3, true, 0, d, false)).is_false()  # 보통 광폭 = 작은 것
 	assert_bool(BossPilsalAnswer.big_for(3, true, 1, d, false)).is_true()  # 어려움 광폭 첫 것 = 큰 것
 	assert_bool(BossPilsalAnswer.big_for(4, true, 2, d, true)).is_false()  # 광폭 큰 것은 한 번
+
+
+## 12-17 와키 가안: 군기 답 창 보통 20·어려움 16·지옥 13 (560px·체력 ×1 — 걸어서 셋 ~20초).
+func test_waki_window_by_level() -> void:
+	var d: PilsalAnswerData = load("res://data/combat/pilsal_answer/waki_banners.tres")
+	assert_float(d.time_for(0)).is_equal(20.0)
+	assert_float(d.time_for(1)).is_equal(16.0)
+	assert_float(d.time_for(2)).is_equal(13.0)
+	assert_float(PilsalAnswerData.new().time_for(2)).is_equal(4.0)
