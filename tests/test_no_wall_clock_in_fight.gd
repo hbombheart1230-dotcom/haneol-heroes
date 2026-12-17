@@ -12,6 +12,7 @@ const ALLOWED := {
 	"res://scripts/combat/boss_flag.gd": "막는 상태 맞음 먹 획 간격 (그림만, 시뮬 시계가 있으면 안 탐)",
 	"res://scripts/combat/boss_calls.gd": "대형 부르기 다시 시도 (#9, 드묾 — 알고 둠)",
 	"res://scripts/combat/boss_staging.gd": "처치 연출 끝 (연출, 시뮬은 판이 끝남)",
+	"res://scripts/combat/stop_shake.gd": "큰 순간 멈춤 떨림 — 몸 그림 offset만 (판정·자리 그대로), 시뮬 시계가 있으면 안 탐 (12-17)",
 	"res://scripts/combat/enemy_art.gd": "그림 흔들림",
 	"res://scripts/combat/enemy_sprite.gd": "그림",
 	"res://scripts/combat/enemy_status_art.gd": "그림",
