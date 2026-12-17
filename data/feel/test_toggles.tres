@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_seal.tres" id="bp_yodong_murongxi_seal"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_now.tres" id="ba_shimazu_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_drum.tres" id="ba_shimazu_drum"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/silla_relief_chief_now.tres" id="ba_osh_now"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/silla_relief_chief_reflect.tres" id="ba_osh_reflect"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_now.tres" id="bp_tsushima_pirate_chief_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_press.tres" id="bp_tsushima_pirate_chief_press"]
 
@@ -138,4 +140,12 @@ items = Array[Dictionary]([{
 "prop": "pick",
 "res": "res://data/enemies/boss_modes/noryang_shimazu.tres",
 "values": [ExtResource("ba_shimazu_now"), ExtResource("ba_shimazu_drum")]
+}, {
+"default": 0,
+"id": &"boss_answer_silla_relief_chief",
+"label": "오시와케 필살",
+"names": ["지금", "되받기"],
+"prop": "pick",
+"res": "res://data/enemies/boss_modes/silla_relief_chief.tres",
+"values": [ExtResource("ba_osh_now"), ExtResource("ba_osh_reflect")]
 }])

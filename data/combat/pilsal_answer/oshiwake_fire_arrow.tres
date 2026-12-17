@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
+
+; 오시와케 필살 답 6 '되받아치기' (12-17 사용자 승인: 셈 대신 되받기, 셈은 갈로한·갈다합만): 활 부대 총대장의 신호 불화살.
+; 기 모으는 동안 크고 느린 불화살을 영웅에게 쏜다 (0.7초에 첫 발, 1.7초마다, 셋까지). 내달아 몸으로 받으면 있는 튕겨내기(ArrowDeflect)로
+; 오시와케에게 되날아가 맞으면 기세를 꺾었다 + 그로기. 못 하면 마지막 화살 비는 반드시 맞는다.
+[ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+
+[sub_resource type="Resource" id="Shot"]
+script = ExtResource("2_atk")
+resource_name = "pilsal_signal_arrow"
+kind = 1
+damage = 4
+projectile_speed = 300.0
+projectile_range = 900.0
+projectile_radius = 22.0
+strike_sfx = &"e_bow"
+
+[resource]
+script = ExtResource("1_pa")
+kind = 3
+shot = SubResource("Shot")
+count = 3
+shot_first = 0.7
+shot_every = 1.7
+shot_scale = 2.2
+time = 5.5
+hint = "불화살을 내달아 되받아쳐라"

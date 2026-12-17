@@ -16,6 +16,11 @@ const MUST_HIT := &"pilsal_must_hit"
 const ATTACK_MUST := &"pilsal_must_strike"
 const TARGETS := &"pilsal_answer_targets"
 const HINTS := &"pilsal_answer_hints"
+## REFLECT: 답 탄 표시 (EnemyArrow·ArrowDeflect meta) · 우두머리 meta 남은 발 수·다음 발 시각·되받은 탄이 맞음.
+const SHOT := &"pilsal_answer_shot"
+const SHOTS_LEFT := &"pilsal_answer_shots_left"
+const NEXT_SHOT := &"pilsal_answer_next_shot"
+const REFLECTED := &"pilsal_answer_reflected"
 ## 기록 (시험·시뮬): 답함 / 못 함.
 const OK := &"pilsal_answer_ok"
 const FAIL := &"pilsal_answer_fail"
@@ -24,7 +29,9 @@ const FAIL := &"pilsal_answer_fail"
 static func data_of(e: Enemy) -> PilsalAnswerData:
 	var f := BossFrame.of(e)
 	var d := f.pilsal_answer if f else null
-	return d if d and d.kind != PilsalAnswerData.Kind.NONE and d.target else null
+	if d == null or d.kind == PilsalAnswerData.Kind.NONE:
+		return null
+	return d if (d.shot if d.kind == PilsalAnswerData.Kind.REFLECT else d.target) else null
 
 
 static func answering(e: Enemy) -> bool:
@@ -38,6 +45,11 @@ static func start(e: Enemy, label: String) -> float:
 	if d == null or sp == null:
 		return 0.0
 	var list: Array[Enemy] = []
+	if d.kind == PilsalAnswerData.Kind.REFLECT:  # 세울 것 없음: 탄을 쏜다 (tick)
+		e.set_meta(SHOTS_LEFT, d.count)
+		e.set_meta(NEXT_SHOT, EnemyAttack.now_sec() + d.shot_first)
+		e.remove_meta(REFLECTED)
+		return _open(e, d, label, list)
 	for at in spots(d, e, sp):
 		var w := sp.spawn_at(d.target, at)
 		if w:
@@ -45,6 +57,10 @@ static func start(e: Enemy, label: String) -> float:
 			list.append(w)
 	if list.is_empty():
 		return 0.0
+	return _open(e, d, label, list)
+
+
+static func _open(e: Enemy, d: PilsalAnswerData, label: String, list: Array[Enemy]) -> float:
 	e.set_meta(TARGETS, list)
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + d.time)
 	BigBeatCueView.shout(e, label)
@@ -91,8 +107,10 @@ static func ring(center: Vector2, r: float, n: int) -> PackedVector2Array:
 	return out
 
 
-## 남은 답 물체 수.
+## 남은 답 물체 수 (REFLECT: 되받아 맞혔으면 0, 아니면 1).
 static func left(e: Enemy) -> int:
+	if e.has_meta(SHOTS_LEFT):
+		return 0 if e.has_meta(REFLECTED) else 1
 	var n := 0
 	for w: Variant in e.get_meta(TARGETS, []):
 		if is_instance_valid(w) and not (w as Enemy).health.is_dead():
@@ -104,6 +122,7 @@ static func left(e: Enemy) -> int:
 static func tick(e: Enemy) -> void:
 	if not answering(e):
 		return
+	_shoot_due(e)
 	if left(e) == 0:
 		e.remove_meta(UNTIL)
 		e.set_meta(OK, int(e.get_meta(OK, 0)) + 1)
@@ -119,6 +138,37 @@ static func tick(e: Enemy) -> void:
 		e.set_meta(FAIL, int(e.get_meta(FAIL, 0)) + 1)
 		_clear(e)
 		fail(e)
+
+
+## REFLECT: 때가 된 답 탄을 영웅에게 쏜다 (느리고 큰 신호 불화살).
+static func _shoot_due(e: Enemy) -> void:
+	var n := int(e.get_meta(SHOTS_LEFT, 0))
+	if n <= 0 or EnemyAttack.now_sec() < float(e.get_meta(NEXT_SHOT, INF)):
+		return
+	var d := data_of(e)
+	var p := MetaRef.valid(e.target) as Player
+	if d == null or p == null or e.get_parent() == null:
+		return
+	e.set_meta(SHOTS_LEFT, n - 1)
+	e.set_meta(NEXT_SHOT, EnemyAttack.now_sec() + d.shot_every)
+	var a := EnemyArrow.new()
+	var from := e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 0.5)
+	a.direction = (p.global_position - from).normalized()
+	a.setup(p, from, d.shot)
+	a.shooter = e
+	a.volley_key = "pilsal_answer_%d_%d" % [e.get_instance_id(), n]  # 발마다 따로 (되받기 상한에 안 걸리게)
+	a.visual_scale = d.shot_scale
+	a.set_meta(SHOT, true)
+	a.add_to_group(GROUP)
+	e.get_parent().add_child(a)
+	if Feedback.instance:
+		Feedback.instance.play(d.shot.strike_sfx if d.shot.strike_sfx != &"" else &"e_bow", 0.0, 0.8)
+
+
+## 되받은 답 탄이 우두머리를 맞혔다 (ArrowDeflect._hit).
+static func reflected(e: Enemy) -> void:
+	if answering(e):
+		e.set_meta(REFLECTED, true)
 
 
 ## 우두머리에게 먹힌 답 (12-17 사용자 '나'): 금빛 '기세를 꺾었다' + 그로기, 필살 중이면 접힘. 와키 군기 셋도 (BossFlag.on_broken).
@@ -165,12 +215,15 @@ static func clear(e: Enemy) -> void:
 		return
 	e.remove_meta(UNTIL)
 	e.remove_meta(MUST_HIT)
+	e.remove_meta(SHOTS_LEFT)
+	e.remove_meta(REFLECTED)
 	if e.attack:
 		e.attack.remove_meta(ATTACK_MUST)
 	_clear(e)
 
 
 static func _clear(e: Enemy) -> void:
+	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
 	for w: Variant in e.get_meta(TARGETS, []):
 		if is_instance_valid(w):
 			(w as Node).remove_from_group(GROUP)

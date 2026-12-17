@@ -251,7 +251,8 @@ func _draw() -> void:
 	var font := UiStyle.TITLE_FONT
 	if _done > 0.0:
 		var a := clampf(_done / 0.4, 0.0, 1.0)
-		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.62 - DONE_PX * 1.3, vp.x * 1.1, DONE_PX * 1.9), Color(0.02, 0.02, 0.04, 0.7 * a))  # 글 뒤 먹 번짐 (Codex 12-10 "타격 연출에 묻힘")
+		var wash := Color(UiStyle.PAPER, 0.78 * a) if done_block else Color(0.02, 0.02, 0.04, 0.7 * a)  # 막아냄: 한지빛 바탕 위 먹 글 (먹 바탕이면 안 읽힘)
+		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.62 - DONE_PX * 1.3, vp.x * 1.1, DONE_PX * 1.9), wash)  # 글 뒤 번짐 (Codex 12-10 "타격 연출에 묻힘")
 		if done_block:  # 먹빛 글 + 한지빛 테 (금빛은 기꺾 전용)
 			UiStyle.text(self, font, Vector2(0, vp.y * 0.62), Loc.t("막아냈다"), DONE_PX, Color(UiStyle.INK, a), vp.x, Color(UiStyle.PAPER, 0.9 * a), 10)
 		else:

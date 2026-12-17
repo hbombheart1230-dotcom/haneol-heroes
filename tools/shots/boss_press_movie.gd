@@ -203,7 +203,11 @@ func _answer(player: Player, e: Enemy, do_it: bool) -> void:
 			for w: Variant in e.get_meta(BossPilsalAnswer.TARGETS, []):
 				hs.append("%d@%s" % [(w as Enemy).health.current, (w as Enemy).global_position.round()] if is_instance_valid(w) else "x")
 			print("[press-dbg] t %.2f p %s %s" % [t, player.global_position.round(), " ".join(hs)])
-		if do_it and BossPilsalAnswer.answering(e):
+		if do_it and BossPilsalAnswer.answering(e) and e.has_meta(BossPilsalAnswer.SHOTS_LEFT):  # 되받기: 다가오는 불화살에 내닫는다
+			for n in get_nodes_in_group(BossPilsalAnswer.GROUP):
+				if n is EnemyArrow and (n as EnemyArrow).global_position.distance_to(player.global_position) < 110.0:
+					player.request_dash(((n as EnemyArrow).global_position - player.global_position).normalized())
+		elif do_it and BossPilsalAnswer.answering(e):
 			for w: Variant in e.get_meta(BossPilsalAnswer.TARGETS, []):  # 남은 첫 답 물체 곁으로 (손 입력 대신)
 				if is_instance_valid(w) and not (w as Enemy).health.is_dead():
 					player.global_position = player.global_position.move_toward((w as Enemy).global_position + Vector2(0, 50), 4.0)

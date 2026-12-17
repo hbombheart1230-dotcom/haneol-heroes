@@ -72,3 +72,16 @@ func test_waki_switch_turns_on_banners_and_block() -> void:
 		assert_array(got["pilsal_groggy_need"]).is_equal([0, 3])
 		return
 	fail("waki_flags 스위치 없음")
+
+
+## 12-17 오시와케 되받기: 셈 끔 + 반드시 맞음 + 불화살 답, 쏘는 탄은 느리고 크게.
+func test_oshiwake_reflect_frame() -> void:
+	var f := load("res://data/combat/frame_silla_reflect.tres") as BossFrameData
+	assert_float(f.check_time).is_equal(0.0)
+	assert_bool(f.pilsal_must_hit).is_true()
+	var d := f.pilsal_answer
+	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.REFLECT)
+	assert_int(d.shot.kind).is_equal(EnemyAttackData.Kind.SHOOT)
+	assert_float(d.shot.projectile_speed).is_less(400.0)
+	assert_float(d.shot_first + d.shot_every * (d.count - 1)).is_less(d.time)  # 마지막 발도 창 안에
+	assert_float((load("res://data/combat/frame_silla.tres") as BossFrameData).check_time).is_equal(3.0)  # 기본 틀은 그대로
