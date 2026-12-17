@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HeroHitFlashData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hero_hit_flash_data.gd" id="1_hf"]
+
+[resource]
+script = ExtResource("1_hf")
+on = true
+white_time = 0.06
+ink_time = 0.09
+fade_time = 0.1
+ink_amount = 0.85

@@ -347,8 +347,9 @@ func hurt_tint(tint: Color) -> Color:
 		return tint
 	var d := Feedback.feel_data().reaction_data()
 	var t := player.hurt_elapsed()
-	var c := d.hero_flash_color if t < d.hero_flash_time else tint
-	if t >= d.hero_flash_time and int(t * d.blink_hz) % 2 == 1:
+	var drives := HeroHitFlash.drives(_sprite)  # 3D 영웅은 셰이더가 번쩍 (HeroHitFlash): 곱셈 번쩍·번쩍 구간 깜빡임을 쉰다
+	var c := d.hero_flash_color if t < d.hero_flash_time and not drives else tint
+	if t >= d.hero_flash_time and int(t * d.blink_hz) % 2 == 1 and not (drives and HeroHitFlash.in_window(t)):
 		c.a = tint.a * d.blink_alpha
 	return c
 
