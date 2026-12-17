@@ -98,6 +98,9 @@ func _run() -> void:
 			limit = f + 90
 		zmax = maxf(zmax, c.zoom.x / maxf((c.get_meta(&"base_zoom", c.zoom) as Vector2).x, 0.01))
 		frames.append(_calls())
+		if strike >= 0 and f >= strike:  # 친 뒤 겹 수 (FxLayerCount, 12-14 연구 도구)
+			var lc := FxLayerCount.count()
+			print("[wlayers] %d %d %d %d" % [int((f - strike) * 1000 / 60.0), lc.x, lc.y, lc.z])
 		if shots > 0 and f % 2 == 0:  # 치는 순간 앞 0.5초(15장)는 메모리에 굴려 두었다가, 친 뒤로는 바로 남긴다
 			pre.append([f, root.get_texture().get_image()])
 			if strike < 0 and pre.size() > 15:
