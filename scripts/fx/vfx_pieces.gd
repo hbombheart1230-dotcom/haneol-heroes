@@ -132,11 +132,10 @@ func pieces(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, size: float
 	_sets.append({"data": d, "pos": pos, "rot": rot, "start": start, "size": size, "grow": pl.get("grow", d.decal_grow),
 		"glow_k": pl.get("glow_k", d.glow_size), "flash_k": pl.get("flash_k", stage.flash_scale * 1.3),
 		"flash": d.piece_flash * light, "core": pl.get("core", 1.0), "band_k": pl.get("band_k", 1.0),
-		"t": 0.0, "life": life, "bright": d.bright_for(level), "glow": d.glow_for(level) * light,
-		"share": GrowthStep.k(d.piece_share_by_stage, level)})
+		"t": 0.0, "life": life, "bright": d.bright_for(level), "glow": d.glow_for(level) * light})
 	_cap(_sets, stage.max_piece_sets)
 	_last_size[d] = size
-	if d.sweep_hand and GrowthStep.on(d.hand_from_stage, level):
+	if d.sweep_hand:
 		_hands.append({"data": d, "pos": pos, "start": start, "r": size * d.hand_length,
 			"t": 0.0, "sweep": maxf(d.piece_sweep, 0.01), "life": d.piece_sweep + stage.hand_linger})
 		_cap(_hands, stage.max_hands)
@@ -144,7 +143,7 @@ func pieces(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, size: float
 
 ## 눈금 하나 번쩍 (해시계 바늘이 지날 때, SweepRun.on_tick). i번째 / n개, 시작 방향 start.
 func tick_glint(d: SkillVfxData, center: Vector2, start: float, i: int, level: int) -> void:
-	if d == null or d.tick_count <= 0 or not GrowthStep.on(d.tick_from_stage, level):
+	if d == null or d.tick_count <= 0:
 		return
 	var a := start + d.piece_dir * TAU * float(i) / float(d.tick_count)
 	var r := float(_last_size.get(d, d.decal_size * d.size_mult(level))) * d.tick_ring  # 실제로 그린 판 크기 (화면 상한 반영)

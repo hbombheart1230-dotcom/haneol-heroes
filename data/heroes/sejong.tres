@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
-[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_light.tres" id="sj_link_light"]
 [ext_resource type="Script" path="res://scripts/data/constellation_hold_look.gd" id="hold_look_s"]
 [ext_resource type="Resource" path="res://data/voice/sejong.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
@@ -32,7 +31,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_rain_hit.tres" id="vs_rain_hit"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_constellation.tres" id="vs_constellation"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_shower.tres" id="vs_star_shower"]
-[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/sundial_new.tres" id="vs_sundial"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_sundial.tres" id="vs_sundial"]
 [ext_resource type="Resource" path="res://data/heroes/dash/sejong.tres" id="dash_style"]
 [ext_resource type="Texture2D" path="res://assets/vfx/meteor.png" id="fall_art"]
 [ext_resource type="Texture2D" path="res://assets/vfx/star_fall.png" id="star_fall"]
@@ -121,9 +120,7 @@ vfx_hit = ExtResource("vfx_hit_jg")
 vfx_impact = ExtResource("vfx_impact")
 over_z = 5
 stroke_write = ExtResource("glyph_write")
-glyph_scale = 1.75
-bloom = Color(1, 0.8, 0.35, 0.85)
-echo_rings_by_stage = PackedInt32Array(0, 0, 1, 2, 2)
+glyph_scale = 1.3
 write_sfx = &"mat_glyph"
 sfx_layers = Array[StringName]([&"gugak_pyeon"])
 first_tick_buzz = true
@@ -180,7 +177,6 @@ fx_color = Color(0.999, 0.909, 0.512, 1)
 vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 vfx_impact = ExtResource("vs_constellation")
-link_light = ExtResource("sj_link_light")
 star_burst_vfx = ExtResource("vs_star_shower")
 shower = true
 splash_radius = 110.0

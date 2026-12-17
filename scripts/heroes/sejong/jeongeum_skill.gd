@@ -44,20 +44,6 @@ extends SkillDef
 ## 있으면 스물여덟 자가 고리 자리에서 바른 획순으로 붓으로 써지고 옅게 빛난 뒤 날아간다 (GlyphWriter, 세종 붓 연출 12-16).
 ## 글자 그림은 GlyphWriter 한 노드가 한 묶음으로 (탄은 숨기고 판정만). 비우면 예전처럼 바로 날아가는 글꼴 글자.
 @export var stroke_write: GlyphWriteData
-@export_group("효과 손질 12-17 '새로' (세종 효과)")
-## 글자 금빛 번짐 (알파 0이면 없음, GlyphBloom): 다 써지는 순간 번쩍 → 잔잔한 빛, 차례 불빛이 고리를 돈다. 그림만.
-@export var bloom: Color = Color(1, 0.8, 0.35, 0.0)
-@export var bloom_k: float = 1.7
-@export var bloom_rest: float = 0.45
-@export var bloom_chase: float = 6.0
-@export var bloom_boost: float = 0.6
-## 단계마다 보이기만 하는 고리 수 (0~4 단계, 판정·피해 없음): 고리 수 1/2/3 = [0, 0, 1, 2, 2]. 비면 없음.
-@export var echo_rings_by_stage: PackedInt32Array = PackedInt32Array()
-## 겹 고리마다 글자 (모자라면 마지막), 반경 배율 차이, 글자 크기 배율, 써지기 시작 늦춤(초, 겹마다).
-@export var echo_glyphs: PackedStringArray = PackedStringArray(["ㅏㅓㅗㅜㅡㅣ", "ㅋㅌㅍㅎㅊㅈ"])
-@export var echo_step: float = 0.42
-@export var echo_scale: float = 0.85
-@export var echo_delay: float = 0.18
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -79,7 +65,6 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		inner.finale = func(at: Vector2) -> void: burst(ctx, at)
 	if outer_radius > 0.0:  # 바깥 고리는 가운데 적을 따로 치지 않는다 (두 겹이어도 가운데 적은 한 번씩)
 		_ring(ctx, outer_radius, -2.4, center, follow).hit_core = false
-	echo_rings(ctx, inner, center, follow)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.3, fx_color)
 	# 펼치는 순간 고리 안 적 수를 맞은 수로 알린다 (예전 0 → 4타가 헛친 흔들림 0.12·국악 강조음 없음).
@@ -116,44 +101,9 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 	o.boss_soft = boss_soft
 	o.stroke_write = stroke_write
 	o.owner_node = ctx.player
-	o.bloom = bloom
-	o.bloom_k = bloom_k
-	o.bloom_rest = bloom_rest
-	o.bloom_chase = bloom_chase
-	o.bloom_boost = bloom_boost
 	o.add_to_group(OrbitGlyphs.GROUP)
 	ctx.add_to_world(o, at)
 	return o
-
-
-## 단계 겹 고리 (보이기만, echo_rings_by_stage): 가운데 고리 바깥으로 번갈아 반대로 돌고, 가운데 고리가 끝나면 같이 지워진다.
-## 겹침 상한(GROUP)에 들지 않는다. 반환: 만든 수 (시험).
-func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node2D) -> int:
-	var n := GrowthStep.n(echo_rings_by_stage, vfx_level, 0)
-	for k in n:
-		var o := OrbitGlyphs.new()
-		o.ctx = ctx
-		o.show_only = true
-		o.follow = follow
-		o.glyphs = echo_glyphs[mini(k, echo_glyphs.size() - 1)] if not echo_glyphs.is_empty() else glyphs
-		o.radius = radius * (1.0 + echo_step * (k + 1))
-		o.duration = duration
-		o.spin_speed = -3.2 * 0.75 if k % 2 == 0 else 3.2 * 0.6
-		o.glyph_color = glyph_color
-		o.ring_color = Color(ring_color, ring_color.a * 0.6)
-		o.over_z = over_z
-		o.glyph_scale = glyph_scale * echo_scale
-		o.stroke_write = stroke_write
-		o.owner_node = ctx.player
-		o.bloom = Color(bloom, bloom.a * 0.7)
-		o.bloom_k = bloom_k
-		o.bloom_rest = bloom_rest
-		o.bloom_chase = -bloom_chase if k % 2 == 0 else bloom_chase
-		o.bloom_boost = bloom_boost
-		o.set("_age", -echo_delay * (k + 1))  # 가운데 고리 뒤에 차례로 써진다
-		ctx.add_to_world(o, at)
-		inner.echoes.append(o)
-	return n
 
 
 ## 글자 갈래 간판: at에서 글자 burst_glyphs개가 사방으로 (꿰뚫음). 반환: 쏜 수 (시험).

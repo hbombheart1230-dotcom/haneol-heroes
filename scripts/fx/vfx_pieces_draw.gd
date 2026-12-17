@@ -62,10 +62,7 @@ func draw_set(v: VfxPieces, st: Dictionary, canvas: CanvasItem = null, paint_k: 
 	var steps := _pts.size() - 2
 	var wedge := TAU / float(n)
 	var ci := canvas.get_canvas_item() if canvas else v.get_canvas_item()
-	var share := float(st.get("share", 1.0))
 	for i in n:
-		if i >= ceili(n * share):
-			continue  # 단계 모양: 낮은 단계는 앞쪽 조각만 이어서 (해시계 반쪽 판, piece_share_by_stage)
 		var p := VfxPieces.piece_progress(t, i, n, d.piece_sweep, settle)
 		if p <= 0.0:
 			continue
