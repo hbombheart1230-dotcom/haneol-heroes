@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/scorch.png" id="fresh_mark"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/waki_gale_cue.tres" id="flip_gale"]
 [sub_resource type="AtlasTexture" id="A_band"]
 atlas = ExtResource("3_atlas")
 region = Rect2(512, 512, 512, 128)
@@ -339,6 +340,32 @@ ink_shadow_size = 1.1
 gold_ring = false
 stack = SubResource("S_gale_ring")
 
+[sub_resource type="Resource" id="S_gale_flip"]
+script = ExtResource("3_stack")
+layers = Array[ExtResource("2_vfx")]([SubResource("G_gale_ring")])
+delays = PackedFloat32Array(0.5)
+sizes = PackedFloat32Array(0.7)
+
+[sub_resource type="Resource" id="V_gale_flip"]
+script = ExtResource("2_vfx")
+count = 4
+aim = 0
+speed = Vector2(180, 460)
+damping = 5.0
+spawn_radius = 40.0
+life = Vector2(0.3, 0.55)
+size = Vector2(10, 22)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.2
+color = Color(0.46, 0.36, 0.27, 1)
+color_end = Color(0.06, 0.05, 0.04, 0)
+glow = 0.15
+glow_color = Color(0.38, 0.29, 0.21, 1)
+gold_ring = false
+flip_cue = ExtResource("flip_gale")
+stack = SubResource("S_gale_flip")
+
 [resource]
 script = ExtResource("1_set")
 frame = ExtResource("frame")
@@ -355,4 +382,7 @@ strip_width_k = 1.8
 windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
 plant_decal_time = 0.35
 strike = Array[ExtResource("2_vfx")]([SubResource("V_flag"), null, SubResource("V_gale_ring"), SubResource("V_slash"), SubResource("V_band"), SubResource("V_hook"), SubResource("V_band")])
+flip_swap = {
+SubResource("V_gale_ring"): SubResource("V_gale_flip")
+}
 impact = Array[ExtResource("2_vfx")]([null, null, null, null, SubResource("V_snap"), SubResource("V_snap"), SubResource("V_snap")])

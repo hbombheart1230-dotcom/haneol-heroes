@@ -40,6 +40,12 @@ extends Resource
 @export var erode_from: float = 1.0
 ## 붓 셰이더를 아예 안 씀 (그리기 묶음이 더 잘 묶인다).
 @export var plain: bool = false
+@export_group("흐름 섞기 (방법 3)")
+## 칸 i → i+1 흐름 그림 (tools/vfx/flipbook_flow.py, 같은 칸 배치, RG = 칸 UV 움직임). 있으면 칸 사이를 흐름으로 밀며 섞는다
+## (6칸이 끊기지 않고 흐름). plain이면 안 씀.
+@export var flow: Texture2D
+## 흐름 그림 1 = 칸 UV 이만큼 (굽기 도구 출력 flow_scale).
+@export var flow_scale: float = 0.0
 @export_group("손맛 층 (조사 12-17: 끊어 치기·끓음·그라디언트 사라짐·오버슈트·빛)")
 ## 셰이더 움직임(끓음)을 끊는 박자 (12 = on twos, 0 = 끊지 않음).
 @export var step_fps: float = 12.0
@@ -115,7 +121,7 @@ func cell_uv(i: int) -> Rect2:
 
 ## 붓 셰이더가 필요한가 (하나라도 켜짐).
 func wants_shader() -> bool:
-	return not plain and (reveal_time > 0.0 or erode_from < 1.0 or boil_px > 0.0 or glow > 0.0)
+	return not plain and (reveal_time > 0.0 or erode_from < 1.0 or boil_px > 0.0 or glow > 0.0 or flow != null)
 
 
 ## 오버슈트 크기 배율 (나이 t초): 0.85에서 1 + overshoot까지 솟았다가 pop_time에 1.

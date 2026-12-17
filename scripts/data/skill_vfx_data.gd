@@ -270,6 +270,8 @@ enum PieceMode { RADIAL, SCROLL }
 @export var sheet_count: int = 0
 @export var sheet_fps: float = 16.0
 @export var sheet_loop: bool = false
+## 여러 장 효과 (FlipbookCue, 스위치 '여러 장 효과' 새로일 때만): 그림 자리에서 칸 넘기는 그림을 함께 건다 (EnemyAttackFx.play).
+@export var flip_cue: FlipbookCue
 
 
 @export_group("연출 · 부품 그림 (층별 슬롯, B안)")
