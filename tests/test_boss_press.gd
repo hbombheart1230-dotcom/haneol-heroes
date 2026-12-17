@@ -65,3 +65,14 @@ func test_switches_are_listed_and_default_to_now() -> void:
 	var f := load("res://data/combat/boss_frame_vfast.tres") as BossFrameData
 	assert_float(f.flag_far_px).is_equal(0.0)  # 파일 값 = 지금
 	assert_int(f.pilsal_groggy_need).is_equal(0)
+
+
+## 12-17 '안 보임': 화면 밖 군기 화살표는 화면 가장자리, 군기 쪽에.
+func test_flag_guide_edge_point() -> void:
+	var r := Rect2(-100, -200, 200, 400)
+	assert_vector(BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(500, 0))).is_equal(Vector2(100, 0))
+	assert_vector(BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(0, -900))).is_equal(Vector2(0, -200))
+	assert_vector(BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(50, 50))).is_equal(Vector2(50, 50))  # 안이면 그 자리
+	var c := BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(400, 400))
+	assert_float(c.x).is_equal_approx(100.0, 0.01)
+	assert_float(c.y).is_equal_approx(100.0, 0.01)

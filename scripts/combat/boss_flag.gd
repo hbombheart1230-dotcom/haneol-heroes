@@ -30,6 +30,8 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 		return
 	var n := int(e.get_meta(PLANTED, 0)) + 1
 	e.set_meta(PLANTED, n)
+	if BossFrame.of(e).flag_far_px > 0.0:
+		BossFlagGuide.track(e, w)  # 멀리 군기: 와키까지 줄 + 화면 밖이면 가장자리 붓 화살표
 	w.killed.connect(func(fw: Enemy) -> void:
 		if not fw.has_meta(NO_CREDIT):  # 영웅이 꺾었을 때만 (정리·적 화살은 아님)
 			on_broken(e))

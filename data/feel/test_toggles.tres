@@ -115,7 +115,7 @@ items = Array[Dictionary]([{
 "parts": [{
 "prop": "flag_far_px",
 "res": "res://data/combat/boss_frame_vfast.tres",
-"values": [0.0, 380.0]
+"values": [0.0, 560.0]
 }, {
 "prop": "flag_hp_mult",
 "res": "res://data/combat/boss_frame_vfast.tres",

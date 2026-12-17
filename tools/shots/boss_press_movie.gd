@@ -44,6 +44,12 @@ func _run() -> void:
 	else:
 		f.pilsal_groggy_need = int(a[1]) if a.size() > 1 else 0
 	main = await ShotStage.open(self, stage, hero)
+	if mode == "flags" or (mode == "natural" and f.flag_far_px > 0.0):  # 시험판 스위치 길 그대로 (판 시작 TestToggles.apply가 앞 값을 덮어도)
+		var all := f.flag_all_break
+		TestToggles.force(&"waki_flags", 1)
+		f.flag_all_break = all
+		if mode == "natural":
+			f.flag_far_px = float(a[1])
 	await _frames(120)
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
