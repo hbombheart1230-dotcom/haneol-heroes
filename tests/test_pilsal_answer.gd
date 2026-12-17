@@ -125,3 +125,13 @@ func test_waki_window_by_level() -> void:
 	assert_float(d.fight_gap_mult).is_equal(1.6)  # 창 동안 덜 자주 (12-18 Codex '싸움이 답을 가림')
 	assert_str(d.count_text % 2).is_equal("남은 군기 2")
 	assert_float(PilsalAnswerData.new().fight_gap_mult).is_equal(1.0)
+
+
+## 20.12 레인: 꺾인 군기의 지연 recount 사이에 우두머리가 풀려도 오류 없이 건너뜀 (약한 참조).
+func test_recount_ref_skips_freed_boss() -> void:
+	var e := Enemy.new()
+	var ref: WeakRef = weakref(e)
+	e.free()
+	BossPilsalAnswer.recount_ref(ref)
+	BossPilsalAnswer.recount_ref(null)
+	assert_object(ref.get_ref()).is_null()
