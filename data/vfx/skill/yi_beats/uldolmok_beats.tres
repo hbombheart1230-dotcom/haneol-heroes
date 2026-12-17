@@ -8,6 +8,8 @@
 
 [ext_resource type="Script" path="res://scripts/data/fx_beat_seq.gd" id="1_seq"]
 [ext_resource type="Script" path="res://scripts/data/fx_beat.gd" id="2_beat"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/uldolmok_n.tres" id="fresh_seq"]
+[ext_resource type="Resource" path="res://data/feel/yi_fx_gate.tres" id="yi_gate"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_gather.tres" id="v_gather"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_hit.tres" id="v_hit"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_trail.tres" id="v_trail"]
@@ -134,3 +136,5 @@ size_k = 0.24
 [resource]
 script = ExtResource("1_seq")
 beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_arc"), SubResource("b_hit"), SubResource("b_line"), SubResource("b_trail"), SubResource("b_foam"), SubResource("b_crest"), SubResource("b_drops"), SubResource("b_stain"), SubResource("b_ink")])
+fresh_seq = ExtResource("fresh_seq")
+gate = ExtResource("yi_gate")

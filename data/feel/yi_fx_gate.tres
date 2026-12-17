@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="FxLookGate" format=3]
+
+; 순신 효과 스위치 (12-17 메인·사용자 순신 네 기술 다시 짓기): 새로 = 박자표(예비→발원→조이는 박자×0.75→정점→1.2초 자국)·손그림, 지금 = 예전
+[ext_resource type="Script" path="res://scripts/data/fx_look_gate.gd" id="1_g"]
+
+[resource]
+script = ExtResource("1_g")

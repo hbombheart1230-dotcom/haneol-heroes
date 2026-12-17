@@ -10,6 +10,7 @@ extends RefCounted
 static func plan(seq: FxBeatSeq, stage: int, pos: Vector2, dir: Vector2, r: float,
 		path: Callable = Callable(), hits: Array = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	seq = seq.live() if seq else null
 	if seq == null or not seq.enabled:
 		return out
 	var fwd := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.RIGHT
@@ -40,7 +41,7 @@ static func plan(seq: FxBeatSeq, stage: int, pos: Vector2, dir: Vector2, r: floa
 				FxBeat.Dir.ALONG:
 					d = along
 			out.append({"vfx": b.vfx, "pos": at, "dir": d, "fit": r * b.size_k,
-				"delay": maxf(b.at + b.every * i + (b.path_time * p if b.place == FxBeat.Place.PATH else 0.0), 0.0), "phase": b.phase, "beat": b})
+				"delay": maxf(b.at + b.gap_at(i) + (b.path_time * p if b.place == FxBeat.Place.PATH else 0.0), 0.0), "phase": b.phase, "beat": b})
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["delay"]) < float(y["delay"]))
 	return out
 

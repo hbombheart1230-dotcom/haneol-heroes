@@ -157,4 +157,12 @@ items = Array[Dictionary]([{
 "prop": "fresh",
 "res": "res://data/feel/boss_fx_frame.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"yi_fx_fresh",
+"label": "순신 효과",
+"names": ["새로", "지금"],
+"prop": "fresh",
+"res": "res://data/feel/yi_fx_gate.tres",
+"values": [true, false]
 }])
