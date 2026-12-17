@@ -1,28 +1,26 @@
 class_name BladeCrestFx
 extends Node2D
-## 칼끝 붓 띠 위 흰 물마루 (12-17 사용자 '순신 칼끝 붓자국에 흰색 섞어서 파도물결 느낌'): BladeTrailFx 자식.
-## 띠의 바깥(칼끝) 가장자리에 흰 물마루 띠를 얹고, 띠 꼬리에서 빠지는 점마다 흰 물보라 조각이 바깥으로 튀어 부서진다.
-## 남색 띠가 주인공, 흰색은 테두리·거품 몫만. 먹 셰이더 없이 그린다 (흰 물마루가 먹 가장자리로 탁해지지 않게).
-## 그리기 호출: 물마루 1 + 물보라 1. 스위치 gate.fresh가 꺼지면 아무것도 안 그린다 (지금 판).
+## 칼끝 붓 띠 위 물보라·빛 (12-17 사용자 '순신 칼끝 붓자국에 흰색 섞어서 파도물결 느낌'): BladeTrailFx 자식.
+## 흰 물마루는 띠 셰이더(ink_stroke crest_w) 가장자리 그라디언트가 맡고, 여기는 띠 꼬리에서 빠지는 점마다 바깥으로 튀어
+## 부서지는 흰 물보라 조각 + 띠 바깥 가장자리 가는 가산 빛 한 겹. 남색 띠가 주인공, 흰색은 가장자리·거품 몫만.
+## 그리기 호출: 물보라 1 + 빛 1. 스위치 gate.fresh가 꺼지면 아무것도 안 그린다 (지금 판).
 
 var trail: BladeTrailFx
 var gate: FxLookGate
-var crest_tex: Texture2D
 var spray_tex: Texture2D
-## 물마루 띠 폭(px, 새 점일수록 넓음)·색. 물보라 조각 크기(px)·몇 점마다 하나·바깥으로 튀는 속도(px/s)·수명(초).
-var crest_px: float = 9.0
+## 빛 한 겹 그림·폭(px)·색 (가산).
+var glint_tex: Texture2D
+var glint_px: float = 0.0
+var glint_color := Color(0.55, 0.75, 1.0, 0.6)
+var _glint: Node2D
+## 물보라 색. 물보라 조각 크기(px)·몇 점마다 하나·바깥으로 튀는 속도(px/s)·수명(초).
 var crest_color := Color(1, 1, 1, 0.92)
 var spray_px: float = 14.0
 var spray_every: int = 2
 var spray_speed: float = 70.0
 var spray_life: float = 0.34
-## 물마루 그림 한 벌이 덮는 띠 길이(px): 띠를 따라 되풀이 (물마루 굽이가 짧은 띠에서도 살아 있게).
-var crest_tile_px: float = 150.0
 ## 물보라 조각이 쓰는 그림 칸 (UV, 물마루 그림 오른쪽 부서지는 물방울 몫).
 var spray_uv := Rect2(0, 0, 1, 1)
-## 물마루를 끊어진 거품 덩어리로 (Codex 12-17 '흰 외곽선이 이어져 칼자국처럼 읽힘'): 덩어리 하나 길이(px)·비는 몫(0~1).
-var clump_px: float = 46.0
-var clump_gap: float = 0.4
 ## {pos: Vector2, vel: Vector2, t: float, rot: float} (세계 자리)
 var _spray: Array[Dictionary] = []
 var _dropped: int = 0
@@ -53,14 +51,21 @@ func _process(delta: float) -> void:
 
 
 func _ready() -> void:
-	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_glint = Node2D.new()
+	_glint.name = "Glint"
+	var m := CanvasItemMaterial.new()
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glint.material = m
+	_glint.draw.connect(_draw_glint)
+	add_child(_glint)
 
 
 func _draw() -> void:
 	if not on() or trail == null:
 		return
-	_draw_crest()
 	_draw_spray()
+	if _glint:
+		_glint.queue_redraw()
 
 
 ## 띠 점을 둥글게 (Chaikin 두 번, 새 판만): 몇 안 되는 표본 점이 각진 꺾임으로 보이던 것 (Codex 12-17 '번개처럼').
@@ -86,40 +91,36 @@ static func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 		"t": lerpf(float(a["t"]), float(b["t"]), k)}
 
 
-func _draw_crest() -> void:
+## 빛 한 겹 (가산): 띠 바깥 가장자리를 따라 가는 밝은 선 — 물마루 윗선에 빛이 맺힌다 (fx_methods_research '가산 하이라이트 층').
+## 흰 물마루 자체는 띠 셰이더 가장자리 그라디언트 (ink_stroke crest_w). glint_px 0 = 없음.
+func _draw_glint() -> void:
 	var pts_in := smooth(trail._pts)
 	var n := pts_in.size()
-	if n < 2 or crest_tex == null:
+	if n < 2 or glint_tex == null or glint_px <= 0.0:
 		return
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	var run := 0.0
-	var last := Vector2.ZERO
 	for i in n:
-		var p: Dictionary = pts_in[n - 1 - i]  # 0 = 새것 (물마루 굵은 쪽)
+		var p: Dictionary = pts_in[n - 1 - i]  # 0 = 새것
 		var age := clampf((trail._clock - float(p["t"])) / maxf(trail.life, 0.001), 0.0, 1.0)
 		var tip: Vector2 = p["tip"]
 		var out := (tip - (p["base"] as Vector2)).normalized()
-		var w := crest_px * (1.0 - 0.6 * age)
-		pts.append(to_local(tip + out * w * 0.55))  # 물마루 윗선 = 띠 바깥 너머
-		pts.append(to_local(tip - out * w * 0.45))  # 밑은 띠 가장자리 안으로 살짝 (흰 → 옅은 남색으로 이어짐)
-		if i > 0:
-			run += last.distance_to(tip)
-		last = tip
-		var u := run / maxf(crest_tile_px, 1.0)
+		var w := glint_px * (1.0 - age)
+		pts.append(_glint.to_local(tip + out * w * 0.3))
+		pts.append(_glint.to_local(tip - out * w * 0.7))
+		var u := float(i) / float(n - 1)
 		uvs.append(Vector2(u, 0.0))
 		uvs.append(Vector2(u, 1.0))
-		var lump := 0.5 + 0.5 * sin(run / maxf(clump_px, 1.0) * TAU)  # 덩어리 사이는 비운다
-		var c := Color(crest_color, crest_color.a * (1.0 - age * age) * smoothstep(clump_gap, clump_gap + 0.25, lump))
+		var c := Color(glint_color, glint_color.a * (1.0 - age) * (1.0 - age))
 		cols.append(c)
 		cols.append(c)
 		if i > 0:
 			var k := i * 2
 			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
-		PackedFloat32Array(), crest_tex.get_rid())
+	RenderingServer.canvas_item_add_triangle_array(_glint.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
+		PackedFloat32Array(), glint_tex.get_rid())
 
 
 func _draw_spray() -> void:

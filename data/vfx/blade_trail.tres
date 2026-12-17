@@ -44,16 +44,24 @@ heroes = {
 "fresh": {
 "basic": 0.35,
 "crest_color": Color(1, 1, 1, 0.92),
-"crest_px": 11.0,
-"crest_tex": "res://assets/vfx/yi/blade_crest.png",
-"crest_tile_px": 140.0,
 "gate": "res://data/feel/yi_fx_gate.tres",
+"glint_color": Color(0.55, 0.75, 1, 0.55),
+"glint_px": 5.0,
 "inner": Color(0.05, 0.1, 0.24, 0.97),
 "outer": Color(0.34, 0.52, 0.72, 0.95),
+"overshoot": 0.25,
 "spray_every": 1,
 "spray_px": 26.0,
 "spray_tex": "res://assets/vfx/yi/blade_crest.png",
-"spray_uv": Rect2(0.62, 0, 0.3, 1)
+"spray_uv": Rect2(0.62, 0, 0.3, 1),
+"stroke": {
+"boil": 0.025,
+"crest_break": 0.5,
+"crest_color": Color(1, 1, 1, 0.95),
+"crest_w": 0.4,
+"dissolve": 1.0,
+"step_fps": 12.0
+}
 },
 "slots": {
 "CHARGE": 0.7,

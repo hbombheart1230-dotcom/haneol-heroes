@@ -97,9 +97,11 @@ func test_blade_crest_follows_gate() -> void:
 	BladeTrailFx.enabled = true
 	var fx := BladeTrailFx.new()
 	fx.color = d.heroes["yi_sun_sin"]["color"]
+	fx.data = d
 	fx._fresh(f)
 	assert_object(fx.crest).is_not_null()
-	assert_object(fx.crest.crest_tex).is_not_null()
+	assert_object(fx.crest.spray_tex).is_not_null()
+	assert_float(float((f["stroke"] as Dictionary)["crest_w"])).is_greater(0.0)  # 흰 물마루 = 띠 셰이더 가장자리
 	var gate := load(GATE) as FxLookGate
 	var g := gate.fresh
 	gate.fresh = true

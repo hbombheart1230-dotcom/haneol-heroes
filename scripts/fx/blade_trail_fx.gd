@@ -8,6 +8,8 @@ extends Node2D
 
 const PATH := "res://data/vfx/blade_trail.tres"
 const INK_SHADER := preload("res://shaders/ink_vfx.gdshader")
+## 새 판 띠 재질: 붓 획 셰이더 (흰 물마루 가장자리 그라디언트·끊어 치기·선 떨림·마르며 사라짐, 12-17).
+const STROKE_SHADER := preload("res://shaders/ink_stroke.gdshader")
 
 ## 측정 도구가 끌 수 있다 (전/후 비교).
 static var enabled: bool = true
@@ -38,6 +40,12 @@ var fresh_gate: FxLookGate
 var inner := Color.WHITE
 var outer := Color.WHITE
 var crest: BladeCrestFx
+## 새 판 재질·셰이더 값 (heroes[id].fresh.stroke: 셰이더 uniform 이름 → 값). 지금 판 재질은 _ink_mat.
+var _stroke_mat: ShaderMaterial
+var _ink_mat: ShaderMaterial
+var _stroke: Dictionary = {}
+## 새 판 폭 넘침: 새 점이 이만큼 더 넓게 나왔다가 돌아온다 (0 = 없음, 오버슈트).
+var overshoot: float = 0.0
 ## 새 판에서만 평타 휘두를 때 띠를 그리는 초 (heroes[id].fresh.basic, 0 = 없음).
 var fresh_basic: float = 0.0
 
@@ -83,19 +91,21 @@ func _fresh(f: Dictionary) -> void:
 		return
 	fresh_gate = load(String(f.get("gate", ""))) as FxLookGate if ResourceLoader.exists(String(f.get("gate", ""))) else null
 	fresh_basic = float(f.get("basic", 0.0))
+	overshoot = float(f.get("overshoot", 0.0))
+	_stroke = f.get("stroke", {})
 	inner = f.get("inner", color)
 	outer = f.get("outer", color)
 	var c := BladeCrestFx.new()
 	c.name = "BladeCrestFx"
 	c.trail = self
 	c.gate = fresh_gate
-	c.crest_tex = load(String(f["crest_tex"])) as Texture2D if f.has("crest_tex") else null
 	c.spray_tex = load(String(f["spray_tex"])) as Texture2D if f.has("spray_tex") else null
-	c.crest_px = float(f.get("crest_px", c.crest_px))
+	c.glint_tex = data.tex if data else null
+	c.glint_px = float(f.get("glint_px", 0.0))
+	c.glint_color = f.get("glint_color", c.glint_color)
 	c.crest_color = f.get("crest_color", c.crest_color)
 	c.spray_px = float(f.get("spray_px", c.spray_px))
 	c.spray_every = int(f.get("spray_every", c.spray_every))
-	c.crest_tile_px = float(f.get("crest_tile_px", c.crest_tile_px))
 	c.spray_uv = f.get("spray_uv", c.spray_uv)
 	crest = c
 	add_child(c)
@@ -126,11 +136,21 @@ func _ready() -> void:
 	m.set_shader_parameter("edge_ink", data.edge_ink)
 	m.set_shader_parameter("ink", edge)
 	m.set_shader_parameter("rim_ink", rim_ink)
+	_ink_mat = m
 	material = m
+	if not _stroke.is_empty():
+		_stroke_mat = ShaderMaterial.new()
+		_stroke_mat.shader = STROKE_SHADER
+		_stroke_mat.set_shader_parameter("noise_tex", InkNoise.texture())
+		_stroke_mat.set_shader_parameter("ink", edge)
+		for k: String in _stroke:
+			_stroke_mat.set_shader_parameter(k, _stroke[k])
 
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _stroke_mat:
+		material = _stroke_mat if fresh_on() else _ink_mat
 	while not _pts.is_empty() and _clock - float(_pts[0]["t"]) > life:
 		var gone: Dictionary = _pts.pop_front()
 		if crest:
@@ -191,6 +211,8 @@ func _draw() -> void:
 		var tip: Vector2 = p["tip"]
 		var base: Vector2 = p["base"]
 		var w := 1.0 - age  # 끝으로 갈수록 칼끝 쪽으로 좁아진다
+		if two and overshoot > 0.0:  # 새로 나온 몫은 넘쳤다가 돌아온다
+			w *= 1.0 + overshoot * sin(clampf(age / 0.3, 0.0, 1.0) * PI)
 		pts.append(to_local(tip))
 		pts.append(to_local(tip.lerp(base, w)))
 		var u := float(i) / float(n - 1)
