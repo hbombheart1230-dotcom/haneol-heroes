@@ -25,6 +25,8 @@ var rim := Node2D.new()
 var show_node: AllyShow
 ## 판마다 한 번 역사 장면의 때 (data.trigger가 CLOCK이 아닐 때만, 12-16 안 가).
 var set_piece: SetPieceTrigger
+## 판마다 한 번 역사 장면 사건 (AllyCallButton이 찾는다).
+const SET_PIECE_GROUP := &"set_piece_events"
 
 
 func _init(d: BattleEventData) -> void:
@@ -42,6 +44,7 @@ func _init(d: BattleEventData) -> void:
 	add_to_group(StepGuard.GROUP)
 	if d.is_set_piece():
 		set_piece = SetPieceTrigger.new(d)
+		add_to_group(SET_PIECE_GROUP)  # 아군 장면 부르기 단추가 찾는다 (AllyCallButton)
 
 
 ## 연타 전진이 예고 중인 자리 안으로 들어가지 않게 (StepGuard). 영웅을 치는 사건만.

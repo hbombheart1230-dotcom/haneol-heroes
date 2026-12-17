@@ -1,0 +1,156 @@
+extends GdUnitTestSuite
+## 아군 장면 부르기 단추 (사용자 20.10 "아군 효과는 함께 싸우기 처럼 버튼으로 하자", 12-17): 충전·횟수 (AllyCallRules),
+## 단추 모드면 장면이 저절로 오지 않고 부를 때 한 번 (SetPieceTrigger.ask), 자리가 함께 싸우기·기술 단추와 겹치지 않음.
+
+const YI := preload("res://data/heroes/yi_sun_sin.tres")
+const SET_PIECES := ["hansan_crane_wing", "myeongnyang_anwi", "noryang_joint_fire", "yodong_sukgun", "gyeongbok_juhwa",
+	"tsushima_gihae", "four_garrisons_pajeo", "chochungdo_butterflies", "ojuk_dream_dragon", "mukpodo_ripe_grapes",
+	"manchuria_samjogo", "silla_relief_host"]
+
+var _now := 100.0
+var _live0 := 0
+
+
+func before_test() -> void:
+	_now = 100.0
+	EnemyAttack.clock = func() -> float: return _now
+	EnemyAttack.active_windups = 0
+	SetPieceHush.reset()
+	_live0 = AllyCallButton.live
+
+
+func after_test() -> void:
+	EnemyAttack.clock = Callable()
+	SetPieceHush.reset()
+	AllyCallButton.live = _live0
+	AllyCallData.get_default().button = true
+	for n in get_children():
+		if n is StageHazards:
+			n.free()
+
+
+func _data(charge: float, uses: int) -> AllyCallData:
+	var d := AllyCallData.new()
+	d.charge_time = charge
+	d.uses = uses
+	d.recharge_time = 30.0
+	return d
+
+
+func test_charges_with_fight_time_and_keeps_until_used() -> void:
+	var r := AllyCallRules.new(_data(120.0, 1))
+	assert_bool(r.use()).is_false()
+	for i in 119:
+		assert_bool(r.tick(1.0)).is_false()
+	assert_float(r.fill()).is_equal_approx(119.0 / 120.0, 0.001)
+	assert_bool(r.tick(1.0)).is_true()  # 막 찼다: 한 번만 알린다
+	for i in 300:  # 물결이 지나도 남는다
+		assert_bool(r.tick(1.0)).is_false()
+	assert_bool(r.ready()).is_true()
+	assert_bool(r.use()).is_true()
+	assert_int(r.left()).is_equal(0)
+	assert_bool(r.tick(500.0)).is_false()
+	assert_bool(r.use()).is_false()
+
+
+func test_more_uses_recharge() -> void:
+	var r := AllyCallRules.new(_data(10.0, 2))
+	r.tick(10.0)
+	assert_bool(r.use()).is_true()
+	assert_bool(r.ready()).is_false()
+	r.tick(29.0)
+	assert_bool(r.ready()).is_false()
+	r.tick(1.0)
+	assert_bool(r.use()).is_true()
+	assert_int(r.left()).is_equal(0)
+
+
+func test_default_values() -> void:
+	var d := load(AllyCallData.PATH) as AllyCallData
+	assert_bool(d.button).is_true()
+	assert_float(d.charge_time).is_equal(120.0)
+	assert_int(d.uses).is_equal(1)
+
+
+func _host(last_wave: bool) -> StageHazards:
+	var hz := StageHazards.new()
+	add_child(hz)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	h.max = 100
+	h.current = 100
+	p.add_child(h)
+	add_child(p)
+	p.hero = YI
+	p.set_physics_process(false)
+	hz.player = p
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	var ws := WaveSetData.new()
+	ws.waves = [WaveData.new(), WaveData.new()] as Array[WaveData]
+	sp.waves = WaveRunner.new(ws)
+	sp.waves.index = 1 if last_wave else 0
+	sp.waves.phase = WaveRunner.Phase.RUN
+	hz.spawner = sp
+	return hz
+
+
+func _run(ev: BattleEvent, steps: int) -> void:
+	for i in steps:
+		ev._physics_process(0.1)
+		_now += 0.1
+
+
+func test_button_mode_waits_for_the_press() -> void:
+	AllyCallButton.live = 1
+	var hz := _host(true)
+	hz.setup([load("res://data/stages/setpieces/hansan_crane_wing.tres")] as Array[StageHazardData])
+	var ev := hz.get_child(0) as BattleEvent
+	assert_bool(ev.is_in_group(BattleEvent.SET_PIECE_GROUP)).is_true()
+	_run(ev, 200)  # 마지막 물결이어도 저절로 오지 않는다
+	assert_int(ev.strikes).is_equal(0)
+	ev.set_piece.ask()
+	_run(ev, 60)
+	assert_int(ev.strikes).is_equal(1)
+	_run(ev, 300)  # 한 번만
+	assert_int(ev.strikes).is_equal(1)
+
+
+func test_auto_mode_and_no_button_keep_old_rule() -> void:
+	for mode in [0, 1]:
+		AllyCallButton.live = 1 if mode == 0 else 0
+		AllyCallData.get_default().button = mode == 1
+		var hz := _host(true)
+		hz.setup([load("res://data/stages/setpieces/hansan_crane_wing.tres")] as Array[StageHazardData])
+		var ev := hz.get_child(0) as BattleEvent
+		SetPieceTrigger._done.clear()
+		_run(ev, 60)
+		assert_int(ev.strikes).override_failure_message("mode %d" % mode).is_equal(1)
+		hz.free()
+
+
+func test_every_set_piece_has_a_button_face() -> void:
+	for n: String in SET_PIECES:
+		var d := load("res://data/stages/setpieces/%s.tres" % n) as BattleEventData
+		assert_object(d.call_icon).override_failure_message(n).is_not_null()
+		assert_str(d.call_name).override_failure_message(n).is_not_empty()
+
+
+## 오른쪽 아래 줄: 기술 표시 원 셋 (오른쪽 끝에서 60·144·228, 아래 끝에서 74, 반지름 32), 함께 싸우기 (329, 91, 반지름 42 + 테 7).
+## 16:9 · Fold 7 겉 화면(아주 긴 세로) · 안 화면(거의 정사각) 모두에서 겹치지 않고 화면 안.
+func test_button_sits_left_of_summon_without_overlap() -> void:
+	var d := load(AllyCallData.PATH) as AllyCallData
+	var hs := HomeSummonData.get_default()
+	var rr := d.radius + HomeSummonData.RIM
+	for vp: Vector2 in [Vector2(720, 1280), Vector2(720, 1730), Vector2(1170, 1280)]:
+		for big in [false, true]:
+			var c := d.center(vp, big)
+			var sc := hs.button_center(vp, big)
+			assert_float(c.distance_to(sc)).override_failure_message("summon %s %s" % [vp, big]).is_greater_equal(rr + hs.button_radius + HomeSummonData.RIM + 12.0)
+			assert_float(c.x - rr).is_greater(0.0)
+			if big:
+				assert_float(c.distance_to(vp - Vector2(170, 300))).is_greater(110.0 + rr + 12.0)  # 큰 기술 단추
+			else:
+				for x in [60.0, 144.0, 228.0]:
+					assert_float(c.distance_to(vp - Vector2(x, 74))).is_greater(32.0 + rr + 12.0)
+			assert_float(c.y).is_equal_approx(sc.y, 0.01)  # 아래 끝 맞춤

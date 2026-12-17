@@ -20,6 +20,7 @@ static func connect_run(m: Node) -> void:
 	if hud:
 		m.hero_lines = HeroLineView.attach(m)  # 영웅 머리 위 한 줄 대사
 		hud.summon_button = HomeSummonButton.attach(m)  # 원정 전장: 주인 영웅 부르기 단추
+		AllyCallButton.attach(m)  # 아군 장면 부르기 단추 (12-17, 판에 역사 장면이 있을 때만 보임)
 		OffscreenShotCue.attach(hud, player)  # 화면 밖 쏘기 예고 쐐기 (12-07)
 		BehindTell.attach(hud, player)  # 등 뒤 예고 알림: 뒤 반원에서 예고를 시작한 적 쪽으로 금 붓 획 (12-07)
 		SynergyBanner.attach(hud)  # 강화 패 짝이 맞은 순간 위쪽 띠

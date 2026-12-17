@@ -143,4 +143,12 @@ items = Array[Dictionary]([{
 "prop": "pilsal_groggy_need",
 "res": "res://data/combat/boss_frame_vfast.tres",
 "values": [0, 1, 2]
+}, {
+"default": 0,
+"id": &"ally_call",
+"label": "아군 장면",
+"names": ["단추", "자동"],
+"prop": "button",
+"res": "res://data/combat/ally_call.tres",
+"values": [true, false]
 }])
