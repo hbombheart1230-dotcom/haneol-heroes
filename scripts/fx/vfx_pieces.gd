@@ -36,6 +36,8 @@ var decor: Node2D
 var _paint: Node2D
 ## 두루마리 칠함 층 (한지 먼저: reveal_paper_first).
 var _paint_scroll: Node2D
+## 부모 VfxDecals의 붓 고리가 먹 노드(_ink)에 그려지는 중 (부모가 매 틱 먼저 넣는다).
+var rings_busy: bool = false
 
 
 func _init(p_stage: SkillStageFeel = null) -> void:
@@ -187,12 +189,13 @@ func gather(d: SkillVfxData, pos: Vector2, level: int) -> void:
 
 func _process(delta: float) -> void:
 	step(delta)
-	queue_redraw()
-	_glow.queue_redraw()
-	_ink.queue_redraw()
-	_paint.queue_redraw()
-	_paint_scroll.queue_redraw()
-	_sig_ink.queue_redraw()
+	var sets := not _sets.is_empty()
+	VfxDecals.redraw_if(self, sets)
+	VfxDecals.redraw_if(_glow, sets or not (_glints.is_empty() and _sigs.is_empty() and _gather.is_empty()))
+	VfxDecals.redraw_if(_ink, rings_busy or not (_hands.is_empty() and _marks.is_empty()))
+	VfxDecals.redraw_if(_paint, sets)
+	VfxDecals.redraw_if(_paint_scroll, sets)
+	VfxDecals.redraw_if(_sig_ink, not _sigs.is_empty())
 
 
 func step(delta: float) -> void:

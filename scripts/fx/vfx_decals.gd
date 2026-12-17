@@ -150,9 +150,22 @@ static func fit_size(d: SkillVfxData, level: int, fit_radius: float) -> float:
 
 func _process(delta: float) -> void:
 	step(delta)
-	queue_redraw()
-	_glow.queue_redraw()
-	_stroke.queue_redraw()
+	var busy := not _items.is_empty()
+	redraw_if(self, busy or not _strips.is_empty())
+	redraw_if(_glow, busy)
+	redraw_if(_stroke, busy)
+	pieces.rings_busy = not _rings.is_empty()  # 붓 고리는 조각 층의 먹 노드에 그린다 (자식 VfxPieces가 다음에 돈다)
+
+
+## 그릴 것이 있을 때, 또는 방금 다 사라져 한 번 지울 때만 다시 그린다 (빈 층은 _draw를 부르지 않는다, 끊김 12-18).
+## 다시 그리지 않은 층은 마지막 그림을 그대로 둔다 — 비었던 층이면 빈 그대로.
+static func redraw_if(n: CanvasItem, busy: bool) -> void:
+	if busy:
+		n.queue_redraw()
+		n.set_meta(&"_redraw_busy", true)
+	elif n.has_meta(&"_redraw_busy"):
+		n.queue_redraw()
+		n.remove_meta(&"_redraw_busy")
 
 
 func step(delta: float) -> void:
