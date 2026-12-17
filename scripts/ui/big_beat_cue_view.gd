@@ -46,6 +46,7 @@ static func show_for(b: Enemy, seconds: float, text: String) -> void:
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"gugak_jing", 0.0)
+		fb.play(&"riser", 0.0)  # 바람 오르는 소리 (소리 묶음 '새로'만 — 지금 묶음엔 없어서 조용)
 
 
 ## 셈 없는 필살 (check_time 0): 외침 글만 SHOUT_TIME초 (흐림·당김 없음, 징 소리만).

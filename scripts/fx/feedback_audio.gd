@@ -52,13 +52,17 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 	if bank and bank.has(kind):
 		p.stream = bank.pick(kind, f._rng)
 		p.volume_db = f.sfx_volume_db + bank.db(kind)
-		p.pitch_scale = f._rng.randf_range(bank.pitch_range.x, bank.pitch_range.y)
+		p.pitch_scale = bank.pitch_of(kind, f._rng)
 	else:
 		p.stream = f._sounds[kind]
 		p.volume_db = f.sfx_volume_db
 		p.pitch_scale = 1.0
 	p.pitch_scale = maxf(p.pitch_scale * pitch, min_pitch)  # min_pitch: 무작위 폭으로 이 밑으로 내려가지 않게 (낮은 음 끊김)
 	p.play()
+	if bank:
+		for l: Array in bank.layers_of(kind):  # 소리 묶음 '새로': 겹 (북 처치 밑 서브 쿵 등) — 겹의 겹은 없음
+			if StringName(l[0]) != kind:
+				play(f, StringName(l[0]), 0.0, pitch * float(l[1]), 0.0)
 	return p
 
 

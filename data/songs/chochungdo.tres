@@ -19,3 +19,5 @@ instrumental_stage = ExtResource("vo_stage")
 instrumental_boss = ExtResource("vo_boss")
 stage_takes = Array[AudioStream]([ExtResource("full_chochungdo_a")])
 boss_takes = Array[AudioStream]([ExtResource("full_chochungdo_boss_a")])
+gugak_semis = -1
+gugak_boss_semis = 2

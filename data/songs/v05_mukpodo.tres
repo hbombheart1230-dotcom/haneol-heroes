@@ -17,3 +17,5 @@ bar_beats = 4
 boss_bpm = 152.0
 stage_takes = Array[AudioStream]([ExtResource("full_mukpodo")])
 boss_takes = Array[AudioStream]([ExtResource("full_mukpodo_boss")])
+gugak_semis = 0
+gugak_boss_semis = 2

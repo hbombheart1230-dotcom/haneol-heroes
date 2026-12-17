@@ -175,6 +175,8 @@ static func tick(e: Enemy, delta: float, d: BossBreakData = DATA) -> void:
 	if e.has_meta(UNTIL) and now >= float(e.get_meta(UNTIL)):
 		e.remove_meta(UNTIL)
 		BigMoment.fire(&"groggy_end")  # 일어섬 (예전엔 아무 알림 없음)
+		if Feedback.instance:
+			Feedback.instance.play(&"armor_rise", 0.0)  # 갑옷 털고 일어섬 (소리 묶음 '새로'만)
 		if f:
 			BossFrame.end_break(e)  # 틀: 잠금 없음
 		elif d.lock_after > 0.0:
