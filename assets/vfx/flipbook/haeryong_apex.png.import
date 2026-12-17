@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0pck3fjol023"
-path="res://.godot/imported/haeryong_head.png-6199baa26df31cfc6479de8d9567f049.ctex"
+uid="uid://crdhft7fv2bi6"
+path="res://.godot/imported/haeryong_apex.png-fefe4bf1a3502c144e0c92d61740f87b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/flipbook/haeryong_head.png"
-dest_files=["res://.godot/imported/haeryong_head.png-6199baa26df31cfc6479de8d9567f049.ctex"]
+source_file="res://assets/vfx/flipbook/haeryong_apex.png"
+dest_files=["res://.godot/imported/haeryong_apex.png-fefe4bf1a3502c144e0c92d61740f87b.ctex"]
 
 [params]
 

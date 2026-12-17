@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 여러 장 효과 (FlipbookData · FlipbookFx · FlipbookCue · 스위치, 12-17): 칸 시각·머묾·반복·칸 UV·타격 칸 신호·놓기.
 
-const HAERYONG := "res://data/vfx/flipbook/haeryong_head.tres"
+const HAERYONG := "res://data/vfx/flipbook/haeryong_apex.tres"
 const HAERYONG_CUE := "res://data/vfx/flipbook/haeryong_cue.tres"
 const SWITCH := "res://data/vfx/flipbook/flipbook_switch.tres"
 
@@ -154,11 +154,54 @@ func test_first_offsets_cells() -> void:
 	fx.free()
 
 
-func test_kurushima_bite_three_layers() -> void:
+func test_kurushima_bite_two_layers() -> void:
 	var c := load("res://data/vfx/flipbook/kur_bite_cue.tres") as FlipbookCue
-	assert_int(c.also.size()).is_equal(2)
+	assert_int(c.also.size()).is_equal(1)  # 그리기 2 상한 (boss-press 사슬 2장 + 플립북 1~2, 12-17)
 	var zs := [c.flipbook.z_index]
 	for m in c.also:
 		zs.append(m.flipbook.z_index)
 	zs.sort()
-	assert_array(zs).is_equal([-1, 0, 2])  # 바닥 갈라짐 · 먼지 · 튀는 조각 (깊이)
+	assert_array(zs).is_equal([0, 2])  # 먼지→바닥 갈라짐 · 튀는 조각 (깊이)
+
+
+func test_kurushima_snap_one_draw_on_chain_dir() -> void:
+	var c := load("res://data/vfx/flipbook/kur_snap_cue.tres") as FlipbookCue
+	assert_object(c.flipbook.atlas).is_not_null()
+	assert_int(c.also.size()).is_equal(0)  # 끊김은 그리기 1
+	assert_int(c.from_stage).is_equal(0)
+	assert_bool(c.flipbook.rotate_with_dir).is_true()  # 사슬 방향으로 갈라짐
+	assert_array(Array(c.flipbook.hit_frames)).is_equal([1])
+
+
+func test_overshoot_curve() -> void:
+	var d := _fb()
+	assert_float(d.pop_k(0.05)).is_equal(1.0)  # 끔
+	d.overshoot = 0.2
+	d.pop_time = 0.1
+	assert_float(d.pop_k(0.0)).is_equal_approx(0.85, 0.001)
+	assert_float(d.pop_k(0.05)).is_equal_approx(1.2, 0.001)  # 꼭대기에서 넘침
+	assert_float(d.pop_k(0.2)).is_equal(1.0)
+
+
+func test_glow_pulses_at_hit_frame() -> void:
+	var d := _fb()
+	d.hit_frames = PackedInt32Array([2])
+	d.glow = 0.8
+	d.glow_time = 0.2
+	assert_float(d.glow_at(0.1)).is_equal(0.0)  # 타격 칸 전
+	assert_float(d.glow_at(0.2)).is_equal_approx(0.8, 0.001)
+	assert_float(d.glow_at(0.3)).is_equal_approx(0.4, 0.001)
+	assert_float(d.glow_at(0.5)).is_equal(0.0)
+
+
+func test_layers_turn_shader_on() -> void:
+	var d := _fb()
+	assert_bool(d.wants_shader()).is_false()
+	d.boil_px = 1.5
+	assert_bool(d.wants_shader()).is_true()
+	var fx := FlipbookFx.new()
+	fx.setup(d, Vector2.RIGHT, 0.0)
+	assert_float(float((fx.material as ShaderMaterial).get_shader_parameter("boil_px"))).is_equal(1.5)
+	fx.free()
+	d.plain = true
+	assert_bool(d.wants_shader()).is_false()
