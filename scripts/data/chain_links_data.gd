@@ -5,6 +5,11 @@ extends Resource
 
 @export var enabled: bool = true
 @export var atlas: Texture2D
+## 고리 여러 장 (12-17 사용자 "그림 5 6가지 안써?"): 아틀라스 4×2 칸 중 짝수 고리는 face_cells, 홀수 고리는 side_cells에서
+## 고리 번호로 골라 (깜박이지 않음). 거짓이면 v6 두 장 (칸 0·1). 스위치 '사슬 그림' 셋째 값.
+@export var many: bool = false
+@export var face_cells: PackedInt32Array = PackedInt32Array([0, 2, 4, 5, 6, 7])
+@export var side_cells: PackedInt32Array = PackedInt32Array([1, 3])
 ## 고리 한 개 그림 크기(px, 사슬 방향 길이)와 고리 사이 간격 (그림 크기에 곱함, 이웃 고리가 겹쳐 물리게 1보다 작게).
 @export var link_px: float = 40.0
 @export var pitch: float = 0.62

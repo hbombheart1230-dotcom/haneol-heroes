@@ -20,7 +20,7 @@ var _mm := MultiMesh.new()
 var _centres := PackedVector2Array()
 var _hit_at := Vector2.ZERO
 var _hit_left := 0.0
-var _kinds := PackedByteArray()  # 고리마다 0 = 납작, 1 = 옆면 (셰이더 INSTANCE_CUSTOM.x와 같음)
+var _kinds := PackedByteArray()  # 고리마다 아틀라스 칸 번호 (셰이더 INSTANCE_CUSTOM.x와 같음, v6 = 0 납작·1 옆면)
 
 
 static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vector2) -> ChainLinks:
@@ -171,15 +171,26 @@ func _place(r: VerletRope, n: int, alpha: float) -> int:
 			if _hit_left > 0.0 and at.distance_to(_hit_at) < d.hit_radius:
 				ang += deg_to_rad(d.hit_deg) * (_hit_left / d.hit_t) * sin(_hit_left * 60.0 + k)
 			_mm.set_instance_transform_2d(n, Transform2D(ang, Vector2.ONE * size, 0.0, at))
-			_mm.set_instance_custom_data(n, Color(float(k % 2), 0, 0, 0))
+			var cell := _cell(k)
+			_mm.set_instance_custom_data(n, Color(float(cell), 0, 0, 0))
 			_mm.set_instance_color(n, Color(1, 1, 1, alpha))
 			_centres.append(at)
-			_kinds.append(k % 2)
+			_kinds.append(cell)
 			n += 1
 			k += 1
 			s += step
 		walked += seg
 	return n
+
+
+## 고리 k의 아틀라스 칸: 짝수 = 납작 계열, 홀수 = 옆면 계열. 여러 장이면 번호로 고정해 고른다.
+func _cell(k: int) -> int:
+	if not d.many:
+		return k % 2
+	var pool := d.face_cells if k % 2 == 0 else d.side_cells
+	if pool.is_empty():
+		return k % 2
+	return pool[int(floor((_noise(k, 3) * 0.5 + 0.5) * pool.size())) % pool.size()]
 
 
 ## 고리 번호별 고정 값 -1~1 (매 틀 같음: 떨리지 않는 손그림 차이).

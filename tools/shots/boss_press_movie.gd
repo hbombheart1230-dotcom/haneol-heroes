@@ -189,6 +189,8 @@ func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, das
 	player.health.current = player.health.max  # 등장 동안 졸개에게 깎인 것 채움 (일격 몫이 보이게)
 	if OS.has_environment("HH_CHAIN_OLD"):
 		TestToggles.force(&"kur_chain_links", 1)
+	if OS.has_environment("HH_CHAIN_MANY"):  # 고리 여러 장 (12-17)
+		TestToggles.force(&"kur_chain_links", 2)
 	var t := 0.0
 	var hp0 := player.health.current
 	var lowest := hp0
@@ -235,7 +237,7 @@ func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, das
 					player.global_position = player.global_position.move_toward((w as Enemy).global_position + Vector2(0, 50), float(player.hero.move_speed) / 60.0)
 					break
 		if OS.has_environment("HH_PRESS_DRAWS") and int(t * 60) % 15 == 0:  # 그리기 호출 (사슬 그림 고리/지금 비교, 12-02 규칙)
-			print("[press-draws] t %.2f draws %d chain %s links %s" % [t, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), not get_root().find_children("*", "PilsalChainView", true, false).is_empty(), ChainLinksData and (load("res://data/fx/kur_chain_links.tres") as ChainLinksData).enabled])
+			print("[press-draws] t %.2f draws %d chain %s links %s many %s" % [t, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), not get_root().find_children("*", "PilsalChainView", true, false).is_empty(), ChainLinksData and (load("res://data/fx/kur_chain_links.tres") as ChainLinksData).enabled, (load("res://data/fx/kur_chain_links.tres") as ChainLinksData).many])
 		if OS.has_environment("HH_PRESS_DEBUG") and int(t * 60) % 60 == 0:
 			print("[press-dbg] t %.0f bb %s ans %s must %s banners %d targets %d" % [t, bb.state if bb else -1, BossPilsalAnswer.answering(e), e.has_meta(BossPilsalAnswer.MUST_HIT), BossFlag.live(e).size(), BossPilsalAnswer.left(e) if BossPilsalAnswer.answering(e) else -1])
 		if end_at < 0.0 and bb and bb.state == BossBigBeat.State.DOWN:
