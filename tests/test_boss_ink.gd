@@ -164,6 +164,19 @@ func test_no_stage_contrast_is_vivid_purple() -> void:
 		assert_bool(purple).override_failure_message("%s 보라 대비색 %s" % [f, c]).is_false()
 
 
+## 대비색은 금빛이 아니다 (12-17 메인 '금=기꺾만': 우두머리 몸 둘레 금빛 후광을 세 검토가 모두 지적). 받아치기 창·광폭 터짐도 금빛 아님.
+func test_no_gold_glow_on_bosses() -> void:
+	var gold := func(c: Color) -> bool: return c.h > 0.08 and c.h < 0.17 and c.s > 0.35 and c.v > 0.6
+	for f in DirAccess.get_files_at("res://data/stages"):
+		if not f.ends_with(".tres"):
+			continue
+		var st := load("res://data/stages/" + f) as StageTheme
+		if st and st.boss_contrast_color.a > 0.0:
+			assert_bool(gold.call(st.boss_contrast_color)).override_failure_message("%s 금빛 대비색" % f).is_false()
+	assert_bool(gold.call(BossCounter.DATA.color)).is_false()
+	assert_bool(gold.call(BossFrenzyData.new().burst_gold)).is_false()
+
+
 ## 우두머리 테두리빛은 대비색 쪽으로 많이, 중간 우두머리는 덜, 일반 적은 그대로 (채도 1). 대비색이 없으면 아무것도 안 바뀐다.
 func test_contrast_pulls_boss_rim_more_than_mid_and_leaves_trash() -> void:
 	var col := Color(0.36, 0.26, 0.8, 1)

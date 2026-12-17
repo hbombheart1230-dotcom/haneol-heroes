@@ -130,26 +130,12 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 		BossFrameStep.dash(e, BossFrameStep.step_dir(p.global_position - e.global_position, side, 0.3) * f.check_feint_px, f.check_feint_speed)
 	var fb := Feedback.instance
 	if fb and fb.fx:
-		if locked:
-			lock_mark(e, fb.fx, p, f)  # 잠긴 창: 먹빛 엇갈린 획·흐린 고리
-		else:
+		if not locked:  # 잠긴 창은 표시 없음 (사용자 20.11 "회색 X … 그냥 꺼버려", 12-17 — 먹빛 고리·엇갈린 획 뺌)
 			BossCounter.cue_flash(e, fb.fx, p, BossCounter.DATA)  # 흰 먹 신호 (금빛 아님)
 	var caster := p.get_node_or_null("SkillCaster") as SkillCaster if p and not locked else null
 	if caster:
 		caster.open_counter(f.check_window_time)
 
-
-## 잠긴 창 표시 (시뮬에선 안 그림): 흰 신호와 같은 자리에 먹빛 흐린 고리 + 엇갈린 두 획.
-static func lock_mark(e: Enemy, fx: FxLayer, _p: Player, f: BossFrameData) -> void:
-	if GameTime.clock.is_valid():
-		return
-	var d := BossCounter.DATA
-	var br := e.body_radius * e.size_mult
-	fx.add_ring(e.global_position, br * d.cue_ring_k, d.cue_time, f.check_lock_color)
-	var c := e.global_position + Vector2(0, (e.data.sprite_offset.y if e.data else -24.0) * e.size_mult * 0.6)
-	var h := br * 0.9
-	fx.add_slash(c + Vector2(-h, -h), c + Vector2(h, h), d.cue_glint_width, d.cue_time, f.check_lock_color)
-	fx.add_slash(c + Vector2(h, -h), c + Vector2(-h, h), d.cue_glint_width, d.cue_time, f.check_lock_color)
 
 
 static func window_open(e: Enemy) -> bool:

@@ -149,6 +149,7 @@ func _can_start(a: EnemyAttack) -> bool:
 	return can_arm(a, boss.has_meta(BossPhases.PENDING), BossFrenzyRoar.roaring(boss), boss.is_stunned(),
 			chase_busy.is_valid() and bool(chase_busy.call())) \
 		and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position))) \
+		and not BossFlag.pilsal_blocked(boss) \
 		and not BossFrame.resting(boss)  # 그로기 뒤 쉼 (한 번 치기 전): 셈이 안 깎이니 필살을 미룸 — 보이는 셈은 모두 깰 수 있게 (메인 12-14)
 
 
@@ -212,6 +213,7 @@ func _abort(a: EnemyAttack, restore: bool) -> void:
 		AttackSwap.restore(a, a.pick_next(INF))
 	if clock:
 		clock.pending = true  # 시작 못 한 필살은 다시 건다
+	PilsalLateBlow.start(boss)  # 걸린 반드시 맞는 타는 굳힌 범위에 그래도 떨어진다 (걸어 도망 막음)
 	BossPilsalAnswer.clear(boss)
 	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)
 	_skip()

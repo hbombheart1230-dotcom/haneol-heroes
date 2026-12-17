@@ -86,12 +86,20 @@ extends Resource
 ## 피해서 그로기가 열리는 조건 (12-17 사용자 "기세를 꺾었다가 피하면? 너무 쉽지 않나?", 시험판 스위치):
 ##   0 피하기만 (지금) · 1 가: 피한 뒤 pilsal_answer_time초 안에 우두머리를 쳐야 (평타·기술·3번 반격 — 피하기는 살기만)
 ##   2 나: 딱 맞춰 피하기 — 칼이 닿기 pilsal_just_time초 안에 내닫기를 시작했을 때만 (일찍 피하면 살기만).
-##   3 막아냄 (12-17 사용자 '나': 피하기는 영웅만 살리는 답 → 먹빛 '막아냈다', 그로기 없음. 기꺾은 군기 셋 — flag_all_break).
 @export var pilsal_groggy_need: int = 0
 ## 우두머리마다 제 필살 답 (12-17, BossPilsalAnswer): 비면 지금 규칙 (셈 또는 피하기).
 @export var pilsal_answer: PilsalAnswerData
 ## 답(셈 포함)을 못 하면 마지막 칼이 반드시 맞는다 (12-17 사용자 "필살기가 발동되면 무조건 맞는다"). 답 자료가 있으면 늘 켜짐.
 @export var pilsal_must_hit: bool = false
+## 반드시 맞는 타의 범위 (PilsalRange, 12-17 사용자 "범위 밖으로 내닫기로 뛰쳐나가면 살려는 드릴게"): 0 없음 (어디서든 맞음) ·
+## 1 원 · 2 돌진 띠 · 3 쓸기 띠. 굳을 때 영웅에서 가장 가까운 끝까지 exit px, 치기 lock초 전에 굳음.
+@export var pilsal_range_kind: int = 0
+@export var pilsal_range_exit: float = 280.0
+@export var pilsal_range_lock: float = 0.8
+## 마지막 타 겉 (PilsalBlowFx): 대장마다 제 그림 한 장 (오른쪽이 앞). 비면 없음.
+@export var pilsal_blow_art: Texture2D
+## 마지막 타 빛 색 (더하기, 투명이면 빛 없음). 빨강·금·보라 금지 (색 규칙).
+@export var pilsal_blow_light: Color = Color(0, 0, 0, 0)
 @export var pilsal_answer_time: float = 0.6
 @export var pilsal_just_time: float = 0.12  # 지금 피하기 창은 다시 겨눔(0.25초 남음) 뒤 아무 때나 — 나는 그 반
 
@@ -137,9 +145,8 @@ extends Resource
 ## 낸 때로 판단 (12-10 세종 화살): 잠기지 않은 창 안에서 낸 손 탭·기술이 창이 닫힌 뒤 이 초 안에 닿으면 창 안 맞음으로 친다.
 @export var check_window_grace: float = 0.5
 ## 잠금: 셈 동안 창 밖에서 일부러 친 맞음(손 탭 lock_input초 안·기술 진행 중 — 자동 평타는 아님)은 다음 창을 잠근다.
-## 잠긴 창도 열리지만 깎기 0, 흰 신호 대신 먹빛 엇갈린 획·흐린 고리 (check_lock_color, 빨강·금빛 아님).
+## 잠긴 창도 열리지만 깎기 0, 표시 없음 (먹빛 X는 12-17 사용자 요청으로 뺌).
 @export var check_lock_input: float = 0.5
-@export var check_lock_color: Color = Color(0.22, 0.21, 0.23, 0.9)
 @export var check_window_k_mult: float = 4.0
 ## 셈 시작에 영웅 반대쪽으로 뒤로 내닫기 (px, 0이면 끔)·빠르기 (이동 × 배율). 창이 열릴 때 작은 헛몸짓 (px, 빠르기).
 ## 셈 시작 밀치기 (사용자 12-10 "확 밀어내고 거리 벌리고"): 붙어 있는 영웅을 충격파로 밀쳐 낸 뒤 뒤로 내닫는다. 붉은 예고, 핀 고정 없음 (비면 끔).
@@ -162,10 +169,12 @@ extends Resource
 @export var flag_far_px: float = 0.0
 @export var flag_count: int = 3
 @export var flag_hp_mult: float = 1.0
-## 멀리 꽂은 군기를 다 꺾으면 '기세를 꺾었다' + 그로기 (12-17 사용자 '나': 군기가 쓰러지니 기세가 꺾임, BossFlag.on_broken). 거짓이면 끔.
-@export var flag_all_break: bool = false
-## flag_all_break일 때 군기 알림 붓 글 (깃발 A의 prompt_text 대신).
-@export var flag_all_break_hint: String = "군기를 모두 꺾어라"
+## 군기가 필살의 힘 (12-17 사용자 '오키', 와키): 살아 있는 군기가 없으면 필살을 시작하지 못한다 (다시 꽂을 때까지).
+## 필살을 모으는 동안 남은 군기를 다 꺾으면 기세를 꺾었다 + 그로기 (답 PilsalAnswerData.Kind.BANNERS), 못 하면 반드시 맞음.
+## 모으기 전에 다 꺾으면 그로기 없이 필살만 막힘. 거짓이면 끔.
+@export var flag_powers_pilsal: bool = false
+## flag_powers_pilsal일 때 군기 알림 붓 글 (깃발 A의 prompt_text 대신, 처음 몇 번 크게).
+@export var flag_hint: String = "깃발을 꺾어라"
 
 @export_group("끝까지 휘두름 (12-11 '공격하다 마는' 고침)")
 ## 참이면 예고를 시작한 공격은 영웅이 끊지 못한다: 예고 중에 깨진 무력화(BossBreak.open)·휘청(BossReel, 받아치기 등)은

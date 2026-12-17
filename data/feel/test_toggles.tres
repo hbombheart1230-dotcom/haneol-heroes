@@ -165,4 +165,12 @@ items = Array[Dictionary]([{
 "prop": "fresh",
 "res": "res://data/feel/yi_fx_gate.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"fx_flipbook",
+"label": "여러 장 효과",
+"names": ["새로", "지금"],
+"prop": "on",
+"res": "res://data/vfx/flipbook/flipbook_switch.tres",
+"values": [true, false]
 }])

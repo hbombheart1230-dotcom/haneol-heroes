@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BossFrameData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="BossFrameData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://data/combat/waki_calls.tres" id="9_calls"]
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
 [ext_resource type="Resource" path="res://data/combat/boss_flag.tres" id="11_flag"]
+[ext_resource type="Resource" path="res://data/combat/pilsal_answer/waki_banners.tres" id="pa_waki"]
+[ext_resource type="Texture2D" path="res://assets/vfx/waki_charge.png" id="blow_art"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -75,8 +77,7 @@ calls = ExtResource("9_calls")
 skill_break = ExtResource("10_sb")
 flag = ExtResource("11_flag")
 flag_far_px = 560.0
-flag_all_break = true
-pilsal_groggy_need = 3
+flag_powers_pilsal = true
 check_simple_bar = true
 check_bar_k_mult = 1.0
 check_cc_k = 20.0
@@ -92,3 +93,8 @@ frenzy_speed_mult = 1.15
 control_grace = 0.6
 control_grace_windup = 0.8
 crowd_wait_big = true
+pilsal_must_hit = true
+pilsal_range_kind = 2
+pilsal_answer = ExtResource("pa_waki")
+pilsal_blow_art = ExtResource("blow_art")
+pilsal_blow_light = Color(0.85, 0.9, 1, 0.8)
