@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="SkillVfxData" format=3]
 
-; 오시와케 징 울림 물결 (대장 효과 새로 12-17, 메인 '징인데 징 없음'): 징 소리가 퍼지는 울림 고리 세 겹 그림(gong_ring.png, Codex image_gen)을
-; 옅은 놋쇠 흰 빛(금 아님 — 금은 무력화 몫)과 함께, 0.12·0.24초에 같은 그림이 작게·크게 한 번씩 더 퍼진다. 바닥은 예고 자리 자국(틀).
-; band_inner_uv 0.18 = 그림의 빈 가운데 — 몸이 그 안이면 BossClearView가 흐리게 하지 않는다 (몸 둘레 고리는 몸을 덮지 않음).
+; 오시와케 징 울림 물결 (대장 효과 새로 12-17, 메인 '징인데 징 없음'): 두 줄 울림 고리 그림(gong_ring.png, Codex image_gen 2판 — Codex 1차 '장식 덜고 동심원 하나에')을
+; 옅은 놋쇠 흰 빛(금 아님 — 금은 무력화 몫)과 함께, 0.15초에 한 번 더 크게 퍼진다. 바닥은 예고 자리 자국(틀).
+; band_inner_uv 0.36 = 그림의 빈 가운데 — 몸이 그 안이면 BossClearView가 흐리게 하지 않는다 (몸 둘레 고리는 몸을 덮지 않음).
 ; fit_exact: 화면 상한(초반 0.36폭)에 줄지 않고 판정 원(반경 230) 그대로 — 고리 끝 = 맞는 끝.
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
@@ -21,14 +21,14 @@ glow = 0.3
 glow_color = Color(0.96, 0.9, 0.74, 1)
 glow_size = 1.05
 art_fill = 0.97
-band_inner_uv = 0.18
+band_inner_uv = 0.36
 gold_ring = false
 
 [sub_resource type="Resource" id="S"]
 script = ExtResource("2_stack")
-layers = Array[ExtResource("1_vfx")]([SubResource("R2"), SubResource("R2")])
-delays = PackedFloat32Array(0.12, 0.24)
-sizes = PackedFloat32Array(0.8, 1.15)
+layers = Array[ExtResource("1_vfx")]([SubResource("R2")])
+delays = PackedFloat32Array(0.15)
+sizes = PackedFloat32Array(1.12)
 
 [resource]
 script = ExtResource("1_vfx")
@@ -43,7 +43,7 @@ glow = 0.35
 glow_color = Color(0.96, 0.9, 0.74, 1)
 glow_size = 1.05
 art_fill = 0.97
-band_inner_uv = 0.18
+band_inner_uv = 0.36
 fit_exact = true
 gold_ring = false
 stack = SubResource("S")

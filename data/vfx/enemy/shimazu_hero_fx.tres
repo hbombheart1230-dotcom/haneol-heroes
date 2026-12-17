@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/cut.png" id="t_cut"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/shimazu_phase.tres" id="p_phase"]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/shimazu_slash.tres" id="sw_slash"]
 [sub_resource type="Resource" id="V_rush"]
 script = ExtResource("2_vfx")
 count = 0
@@ -66,6 +67,9 @@ gold_ring = false
 
 [resource]
 script = ExtResource("1_set")
+fresh_swap = {
+SubResource("V_cut"): ExtResource("sw_slash")
+}
 phase = ExtResource("p_phase")
 strike = Array[ExtResource("2_vfx")]([null, null, null, SubResource("V_cut"), SubResource("V_rush"), null, SubResource("V_cut")])
 impact = Array[ExtResource("2_vfx")]([null, null, null, null, SubResource("V_break"), null, null])

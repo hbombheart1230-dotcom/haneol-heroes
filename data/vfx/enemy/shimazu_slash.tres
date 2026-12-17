@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 시마즈 칼 베기 (대장 효과 새로 12-17, Codex 1차 '베기의 방향성이 약하다'): 앞에서 세로로 가로지르는 굵은 붓 베기 한 획(slash.png, Codex image_gen) —
+; 앞 가장자리에 강철 흰 날빛(금·빨강 아님). 그림은 오른쪽(= 겨눈 쪽) 반에 세워 그려 대장 몸을 덮지 않는다. 흩어지는 먹 조각은 예전 V_cut과 같게.
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/slash.png" id="t_slash"]
+
+[resource]
+script = ExtResource("1_vfx")
+resource_name = "shimazu slash"
+count = 4
+aim = 0
+speed = Vector2(160, 420)
+damping = 5.0
+spawn_radius = 40.0
+life = Vector2(0.35, 0.6)
+size = Vector2(12, 24)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.0
+color = Color(0.85, 0.9, 1, 1)
+color_end = Color(0.06, 0.06, 0.08, 0)
+decal = ExtResource("t_slash")
+decal_size = 520.0
+decal_grow = 1.08
+decal_time = 0.5
+decal_fade_in = 0.02
+decal_align = true
+decal_layers = 1
+glow = 0.5
+glow_color = Color(0.85, 0.9, 1, 1)
+glow_size = 0.8
+art_fill = 0.9
+gold_ring = false
