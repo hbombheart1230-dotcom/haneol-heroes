@@ -17,6 +17,8 @@ static func connect_run(m: Node) -> void:
 	TestToggles.apply()  # 손맛 비교 스위치 고른 값 (시험판만)
 	PhysicsCatchup.apply()  # 밀린 물리 따라잡기 걸음 수 (파일 값 4)
 	HitRecordLog.attach(m)  # 맞은 기록 + 맞은 까닭 표시 (디버그 빌드만)
+	if player:
+		HeroOcclusion.attach(m, player)  # 큰 적 뒤로 들어간 영웅: 적이 덮고 영웅 자리를 보인다 (스위치 '가림 처리', 12-17)
 	if hud:
 		m.hero_lines = HeroLineView.attach(m)  # 영웅 머리 위 한 줄 대사
 		hud.summon_button = HomeSummonButton.attach(m)  # 원정 전장: 주인 영웅 부르기 단추

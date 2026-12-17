@@ -345,4 +345,12 @@ items = Array[Dictionary]([{
 "values": [ExtResource("sj_constellation_rays"), ExtResource("sj_constellation_now")]
 }],
 "values": [0, 1]
+}, {
+"default": 0,
+"id": &"hero_occlusion",
+"label": "가림 처리",
+"names": ["지금", "가림만", "흐린 몸", "붓 윤곽", "둘레 흐림"],
+"prop": "mode",
+"res": "res://data/feel/occlusion.tres",
+"values": [0, 3, 1, 4, 2]
 }])
