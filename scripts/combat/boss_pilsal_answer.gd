@@ -69,7 +69,7 @@ static func start(e: Enemy, label: String) -> float:
 		list = BossFlag.live(e)
 		if list.is_empty():
 			return 0.0
-		BossFlagGuide.ensure(e)  # 답 창 동안 곁에 꽂힌 군기에도 칠 곳 고리 (12-18)
+		AnswerMark.ensure(e)  # 공용 답 표식: 산 군기 모두 (12-18 메인)
 		return _open(e, d, label, list)
 	if PilsalHookAnswer.is_hook(d):  # hook_at초에 갈고리, 비켜서면 사슬이 답 물체 (PilsalHookAnswer)
 		PilsalHookAnswer.start(e, d)
@@ -86,7 +86,7 @@ static func start(e: Enemy, label: String) -> float:
 	if list.is_empty():
 		return 0.0
 	if d.mark_targets:
-		BossFlagGuide.ensure(e)  # 답 물체마다 칠 곳 표식 (시마즈 북 신호수 12-18)
+		AnswerMark.ensure(e)  # 공용 답 표식: 답 물체마다 (시마즈 북수·소다 화약통 12-18 메인)
 	return _open(e, d, label, list)
 
 

@@ -50,27 +50,6 @@ static func pointer(c: CanvasItem, d: BossFlagData, at: Vector2, ang: float, pul
 			InkPaint.along(c, InkPaint.TAIL, tip - dir * 70.0 + off, tip - dir * 30.0 + off, 6.0, Color(col, col.a * 0.6 * pulse))
 
 
-## 필살 답 창: 군기 둘레 숨쉬는 한지빛 붓 고리 (먹 그림자 위).
-static func answer_mark(c: CanvasItem, d: BossFlagData, at: Vector2, t: float, pulse: float, near: bool = false) -> void:
-	var r := d.answer_ring * (0.9 + 0.15 * pulse) * (d.answer_near_mult if near else 1.0)
-	if near:  # 위에서 가리키는 붓 화살촉 (아래로, 출렁)
-		var top := at + Vector2(0, -d.answer_near_lift - 10.0 * sin(t * TAU * 1.4))
-		var sz := Vector2(d.answer_near_arrow, d.answer_near_arrow * 0.8)
-		InkPaint.stamp(c, InkPaint.DOT, top, 0.0, Vector2.ONE * d.answer_near_arrow * 1.25, Color(d.guide_shadow, 0.75))
-		InkPaint.stamp(c, InkPaint.ARROW_HEAD, top, PI * 0.5, sz * 1.2, d.guide_shadow)
-		InkPaint.stamp(c, InkPaint.ARROW_HEAD, top, PI * 0.5, sz, d.answer_color)
-	InkPaint.stamp(c, InkPaint.BRUSH_RING, at, t * 0.6, Vector2.ONE * r * 2.3, d.guide_shadow)
-	InkPaint.stamp(c, InkPaint.BRUSH_RING, at, t * 0.6, Vector2.ONE * r * 2.0, Color(d.answer_color, d.answer_color.a * pulse))
-
-
-## 필살 답 창: 화면 가장자리 굵은 한지빛 붓 화살촉 (먹 바탕).
-static func answer_arrow(c: CanvasItem, d: BossFlagData, at: Vector2, ang: float, pulse: float) -> void:
-	var sz := Vector2(d.answer_arrow, d.answer_arrow * 0.8) * (0.94 + 0.06 * pulse)
-	InkPaint.stamp(c, InkPaint.DOT, at, 0.0, Vector2.ONE * d.answer_arrow * 1.25, Color(d.guide_shadow, 0.75))  # 먹 방울 바탕 (밝은·어두운 판 모두)
-	InkPaint.stamp(c, InkPaint.ARROW_HEAD, at, ang, sz * 1.2, d.guide_shadow)
-	InkPaint.stamp(c, InkPaint.ARROW_HEAD, at, ang, sz, d.answer_color)  # 두 획 화살 — 가늘어 52px는 안 보였음 (12-18 영상)
-
-
 ## 군기 밑 땅 먹 번짐.
 static func ground(c: CanvasItem, d: BossFlagData, at: Vector2, pulse: float) -> void:
 	var col := d.guide_wind if d.guide_style == 2 else d.guide_ink
