@@ -18,7 +18,7 @@ extends Resource
 @export var stroke: Texture2D
 @export var length: float = 90.0
 @export var width: float = 22.0
-@export var color: Color = Color(0.9, 0.95, 1.0, 1.0)  # 쇠빛 흰색 (12-17 메인: 금=무력화·기꺾만)
+@export var color: Color = Color(1.0, 0.82, 0.35, 1.0)
 @export var shadow: Color = Color(0.07, 0.05, 0.1, 0.55)
 @export var shadow_width: float = 1.7
 ## 튕겨 나갈 때·맞을 때 소리, 맞은 자리 그림.
@@ -74,4 +74,4 @@ extends Resource
 @export var edge_len: float = 160.0
 @export var edge_width: float = 26.0
 @export var edge_margin: float = 40.0
-@export var edge_color: Color = Color(0.9, 0.95, 1.0, 0.95)
+@export var edge_color: Color = Color(1.0, 0.82, 0.35, 0.95)

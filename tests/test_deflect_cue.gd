@@ -16,9 +16,8 @@ func test_values_are_data_and_not_red() -> void:
 	assert_str(d.first_label).is_equal("받아치기!")
 	assert_int(d.label_times).is_equal(3)  # 판마다 처음 세 번 (12-09 '티 확 나게')
 	assert_float(d.edge_time).is_greater(0.0)
-	for c in [d.edge_color, d.color]:  # 빨강은 적 예고에만, 금빛은 무력화·기꺾만 (12-17): 쇠빛 흰색
+	for c in [d.edge_color, d.color]:  # 빨강은 적 예고에만: 금빛 (초록이 넉넉)
 		assert_float((c as Color).g).is_greater(0.6)
-		assert_bool((c as Color).b >= (c as Color).r).override_failure_message("금빛 아님").is_true()
 
 
 ## 가장자리 자리: 화면 안이면 없음, 밖이면 그 방향 가장자리 안쪽 margin.

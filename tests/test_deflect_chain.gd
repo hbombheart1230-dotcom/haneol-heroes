@@ -83,7 +83,7 @@ func test_data_is_on() -> void:
 	assert_bool(d.chain_melee).is_true()
 	assert_float(d.elite_mult).is_equal(1.0)
 	assert_float(d.dash_catch_px).is_greater(0.0)
-	assert_float(d.color.r - maxf(d.color.g, d.color.b)).is_less(0.3)  # 쇠빛 흰색, 빨강 아님
+	assert_float(d.color.r - maxf(d.color.g, d.color.b)).is_less(0.3)  # 금빛, 빨강 아님
 
 
 func test_damage_on_kills_grunt_not_elite() -> void:
