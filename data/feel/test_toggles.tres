@@ -125,4 +125,20 @@ items = Array[Dictionary]([{
 "prop": "on",
 "res": "res://data/feel/hero_hit_flash.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"big_moments",
+"label": "큰 순간 소리·진동",
+"names": ["켬", "지금"],
+"prop": "on",
+"res": "res://data/audio/big_moments.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"basic_hit_haptic",
+"label": "평타 진동",
+"names": ["가 지금", "나 3타만", "다 1·2타 약하게"],
+"prop": "basic_hit_mode",
+"res": "res://data/audio/big_moments.tres",
+"values": [0, 1, 2]
 }])

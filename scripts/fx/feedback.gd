@@ -57,6 +57,7 @@ static var _music_tween: Tween
 func _ready() -> void:
 	GameTime.merge_gap_ms = int(feel.stop_merge_gap * 1000.0) if feel else 0  # 멈춤 한 박자로 묶기 (0 = 끔)
 	GameTime.merge_keep_s = feel.stop_merge_keep if feel else 0.2
+	GameTime.keep_merged = BigMomentData.get_default().flag(&"keep_merged_stops")  # 큰 순간 시험판: 멈춤 안 버림
 	instance = self
 	if feel == null:
 		feel = CombatFeelData.new()
@@ -136,6 +137,13 @@ func kick(dir: Vector2, px: float) -> void:
 ## 효과음 (FeedbackAudio.play). pitch = 음높이 배율 (연타 1 → 2 → 3타로 올라가는 퍽 소리 등).
 func play(kind: StringName, min_gap: float = 0.04, pitch: float = 1.0, min_pitch: float = 0.0) -> void:
 	FeedbackAudio.play(self, kind, min_gap, pitch, min_pitch)
+
+
+## 큰 순간 소리 (BigMoment): 소리 묶음 dB에 db_add를 더해 (평소 칼 소리 위로).
+func play_db(kind: StringName, db_add: float, pitch: float = 1.0) -> void:
+	var p := FeedbackAudio.play(self, kind, 0.0, pitch, 0.0)
+	if p:
+		p.volume_db += db_add
 
 
 ## 무대 음악 (FeedbackAudio.play_music: 같은 곡이면 이어서, fade > 0이면 겹쳐 바꾸기). null이면 멈춘다.

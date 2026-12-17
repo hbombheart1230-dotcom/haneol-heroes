@@ -32,7 +32,10 @@ static func cue(fb: Feedback, id: StringName, legacy_ms: int = 0, legacy_amp: fl
 		return false
 	var p := chosen(id)
 	if p == null:
-		return legacy_ms > 0 and fb.haptic(legacy_ms, legacy_amp)
+		if legacy_ms <= 0:  # 예전에 진동이 없던 상황 (내닫기·반격·처치): 큰 순간 시험판이면 그 한 번짜리
+			var bm := BigMoment.pulse(id)
+			return bm.x > 0.0 and fb.haptic(int(bm.x), bm.y)
+		return fb.haptic(legacy_ms, legacy_amp)
 	return play(fb, p)
 
 

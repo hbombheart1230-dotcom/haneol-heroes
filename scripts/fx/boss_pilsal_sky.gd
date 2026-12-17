@@ -34,7 +34,7 @@ static func rise(e: Enemy) -> void:
 			return
 	if drums_on_rise(had, s._fading):
 		var fb := Feedback.instance
-		if fb and d.drum != &"":
+		if fb and d.drum != &"" and not BigMoment.fire(&"pilsal_arm"):
 			fb.play(d.drum, 0.0)
 	s._fading = false
 	s._hold = maxf(s._hold, d.hold)

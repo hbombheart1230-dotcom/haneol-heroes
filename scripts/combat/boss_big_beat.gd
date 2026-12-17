@@ -176,7 +176,8 @@ func _arm(a: EnemyAttack) -> void:
 			EnemySprite.show_pose(boss, data.cue_anim, _cue)
 	var fb := Feedback.instance
 	if fb:
-		fb.play(&"gugak_kill", 0.0)  # 북 (파일이 있을 때만)
+		if not BigMoment.fire(&"big_beat"):
+			fb.play(&"gugak_kill", 0.0)  # 북 (파일이 있을 때만)
 		fb.add_trauma(fb.feel.poise_trauma * 0.5)
 		if fb.fx and data.label != "":
 			fb.fx.add_label(boss.global_position + Vector2(0, -boss.body_radius * EnemySprite.look(boss) * 2.4), data.label, Ink.SEAL)

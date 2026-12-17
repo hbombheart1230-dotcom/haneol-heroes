@@ -65,6 +65,8 @@ func test_steps_time_from_gaps() -> void:
 
 func test_choice_zero_keeps_old_behaviour() -> void:
 	assert_int(HapticPlayer.CHOICE).is_equal(0)  # 무늬는 고정 (사용자가 가·나를 고르지 않음)
+	var bm := BigMomentData.get_default()
+	bm.on = false  # 큰 순간 시험판 끔 = 예전 그대로 (켬은 아래 시험)
 	for id in CUES:
 		assert_object(HapticPlayer.chosen(id)).is_null()
 	var fb := _feedback()
@@ -73,6 +75,13 @@ func test_choice_zero_keeps_old_behaviour() -> void:
 	assert_array(Haptics.last).is_empty()
 	assert_bool(HapticPlayer.cue(fb, &"hurt", 40, 0.6)).is_true()  # 예전 한 번짜리
 	assert_array(Haptics.last).is_equal([40, 0.6])
+	bm.on = true
+
+
+func test_big_moments_on_gives_dash_and_counter_a_pulse() -> void:
+	var fb := _feedback()
+	assert_bool(HapticPlayer.cue(fb, &"counter")).is_true()  # 예전엔 없던 반격 진동 (큰 순간 시험판)
+	assert_array(Haptics.last).is_equal([45, 1.0])
 
 
 func test_book_still_picks_a_and_b() -> void:
