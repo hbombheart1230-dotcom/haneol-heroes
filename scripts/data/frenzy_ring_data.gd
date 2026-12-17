@@ -22,8 +22,8 @@ extends Resource
 @export var hero_damage: int = 5
 @export var grace: float = 0.6
 @export var color: Color = Color(0.04, 0.04, 0.07, 0.85)
-## 먹 고리 밖 옅은 테 (한지빛, 어두운 바닥에서 띠가 보이게): 색·크기 (먹 고리 반지름 몫).
-@export var edge_color: Color = Color(0.95, 0.92, 0.84, 0.6)
+## 먹 고리 밖 옅은 테 (한지빛): 색·크기 (먹 고리 반지름 몫). 알파 0 = 없음 — 기본 없음 (Codex 12-17 2회 '회색 번짐', 먹 고리만으로 바닥에서 읽힘).
+@export var edge_color: Color = Color(0.95, 0.92, 0.84, 0.0)
 @export var edge_scale: float = 1.16
 ## 닿을 때 먹 튐 (크기 px, 보이는 초, 먹색).
 @export var splash_size: float = 110.0

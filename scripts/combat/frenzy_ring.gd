@@ -71,7 +71,8 @@ func _spawn() -> void:
 	var fb := Feedback.instance
 	if fb and fb.fx and not GameTime.clock.is_valid():  # 그림: FxLayer 붓 고리 (예전 그대로) + 그 밑 옅은 한지빛 테 (어두운 바닥에서 띠가 보이게)
 		fb.fx.add_ring(boss.global_position, r, data.life, data.color)
-		fb.fx.add_ring(boss.global_position, r * data.edge_scale, data.life, data.edge_color, false, true)
+		if data.edge_color.a > 0.0:
+			fb.fx.add_ring(boss.global_position, r * data.edge_scale, data.life, data.edge_color, false, true)
 
 
 ## 고리의 지금 바깥 반지름 (FxLayer 'ring'과 같은 퍼짐, 순수 계산).
