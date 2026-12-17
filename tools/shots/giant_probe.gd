@@ -1,7 +1,7 @@
 extends SceneTree
 ## 거인 실제 크기 재기 (메인 12-17 '소다 초대형 안 들어갔다'): 판의 우두머리를 진짜 생성 길로 세우고 보이는 몸 높이(텍스처 알파 영역 × 배율)를
 ## 영웅과 비교해 찍는다 ([giant-probe] BODY … ratio). 내보낸 pck에도 그대로: godot --main-pack <sparsepck> -s <이 파일 절대 경로> -- …
-## godot --path . --resolution 720x1280 -s res://tools/shots/giant_probe.gd -- <out 폴더> <전장> <영웅> [frenzy] [noframe]
+## godot --path . --resolution 720x1280 -s res://tools/shots/giant_probe.gd -- <out 폴더> <전장> <영웅> [frenzy] [noframe] [at=<y>]
 
 func _initialize() -> void:
 	_run()
@@ -15,6 +15,11 @@ func _run() -> void:
 	var frenzy := a.has("frenzy")
 	var noframe := a.has("noframe")  # 거인 화면 맞추기 끔 (전후 비교)
 	var tag := "_noframe" if noframe else ""
+	var at_y := INF  # at=<y>: 우두머리를 그 y로 옮겨 찍기 (거인 자리 후보)
+	for x: String in a:
+		if x.begins_with("at="):
+			at_y = float(x.substr(3))
+			tag += "_at%d" % int(at_y)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_giant_%d.cfg" % OS.get_process_id()
 	GameSettings.title_seen = true
 	GameSettings.intro_seen = true
@@ -33,6 +38,11 @@ func _run() -> void:
 	root.add_child(main)
 	for i in 60:
 		await process_frame
+	for c in main.get_children():  # 우두머리 구역으로 (대장 바로와 같은 길) — 진짜 우두머리 자리에 선다
+		if c is ZoneHop:
+			(c as ZoneHop).jump_last()
+	for i in 30:
+		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	sp.active = false
 	var player := main.get_node("Player") as Player
@@ -46,6 +56,8 @@ func _run() -> void:
 	sp.active = false
 	if not frenzy:
 		e.attack.hold(9999.0)
+	if at_y != INF:
+		e.global_position.y = at_y
 	for i in 200:
 		await process_frame
 	player.set_physics_process(false)
