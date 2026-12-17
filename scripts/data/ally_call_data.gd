@@ -14,9 +14,11 @@ const PATH := "res://data/combat/ally_call.tres"
 ## 쓴 뒤 다시 차는 시간 (uses > 1일 때만).
 @export var recharge_time: float = 90.0
 @export_group("단추")
-## 가운데 = 화면 오른쪽 아래 끝 - from_corner: 함께 싸우기 단추(329, 91, 반지름 42 + 테 7) 바로 왼쪽, 테 사이 20px (329 + 49 + 20 + 49), 아래 끝 맞춤.
+## 가운데 = 화면 오른쪽 아래 끝 - from_corner: 함께 싸우기 단추(329, 91, 반지름 42 + 테 7) 바로 위, 테 사이 20px (91 + 49 + 20 + 49).
+## 사용자 20.11 순신 "아군 지원 버튼 … 내닫기랑 겹쳐" (12-17): 예전 자리(447, 91 = 왼쪽 옆)는 순신 내닫기 칸 넷(왼쪽 아래 48 + 56×3,
+## 반지름 20 + 걸음 고리)에 12px 겹쳤다. 누르는 단추는 오른쪽 아래 무리 안 (한 손 규칙) — 기술 표시 줄 이름 글자 위 30px.
 ## 함께 싸우기가 없는 판도 같은 자리 (손이 외우게).
-@export var from_corner: Vector2 = Vector2(447, 91)
+@export var from_corner: Vector2 = Vector2(329, 209)
 ## 큰 기술 단추를 켰을 때 (함께 싸우기 170, 91의 왼쪽, 사이 20px).
 @export var from_corner_big: Vector2 = Vector2(288, 91)
 @export var radius: float = 42.0
