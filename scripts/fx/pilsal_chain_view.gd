@@ -20,6 +20,8 @@ const HOOK_PX := 96.0
 const SNAP_T := 0.9
 ## 여러 장 효과 (12-17 플립북, 스위치 '여러 장 효과'): 갈고리가 갑판을 무는 순간 갈라짐·먼지·나무 조각이 칸을 넘기며 튄다 (갈고리 밑).
 const BITE_CUE := preload("res://data/vfx/flipbook/kur_bite_cue.tres")
+## 끊는 순간 (같은 스위치): 불꽃 별 · 고리가 갈라져 양쪽으로 튐 (사슬 방향으로 돌림).
+const SNAP_CUE := preload("res://data/vfx/flipbook/kur_snap_cue.tres")
 
 enum Phase { FLY, BITE, SNAP }
 
@@ -60,6 +62,7 @@ func snap(at: Vector2) -> void:
 	phase = Phase.SNAP
 	cut = at
 	_t = 0.0
+	FlipbookFx.cue(SNAP_CUE, 0, at, aim - _from, 1.0)
 	var e := boss.get_ref() as Enemy if boss else null
 	_sea = (e.global_position + Vector2(0, e.body_radius * EnemySprite.look(e) * 0.25)) if e else _from
 
