@@ -30,5 +30,5 @@ splat_arts = Array[Texture2D]([ExtResource("n1"), ExtResource("n2"), ExtResource
 splat_color = Color(0.85, 0.92, 1, 0.7)
 light_art = ExtResource("n4")
 light_color = Color(0.75, 0.85, 1, 0.6)
-light_size = Vector2(520, 360)
+light_size = Vector2(390, 270)
 legacy = ExtResource("n0")

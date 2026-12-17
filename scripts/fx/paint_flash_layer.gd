@@ -51,6 +51,15 @@ func _init(cap: int = CAP) -> void:
 	_floor.draw.connect(_draw_layer.bind(_floor, Layer.FLOOR))
 
 
+## 바닥 층은 다른 부모(Feedback.decals) 밑이라 층과 함께 지운다 (안 붙었으면 바로, 붙었으면 다음 틀에).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_floor):
+		if _floor.is_inside_tree():
+			_floor.queue_free()
+		else:
+			_floor.free()
+
+
 ## 전투 화면의 층 하나 (Feedback.fx 아래 처음 쓸 때 만든다). 바닥 층은 Feedback.decals(몸 아래 기술 그림 층) 밑에.
 static func shared() -> PaintFlashLayer:
 	var f := Feedback.instance

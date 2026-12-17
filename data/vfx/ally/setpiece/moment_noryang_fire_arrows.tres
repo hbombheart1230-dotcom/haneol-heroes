@@ -35,6 +35,6 @@ splat_size = Vector2(60, 120)
 splat_squash = 1.0
 light_art = ExtResource("n7")
 light_color = Color(1, 0.55, 0.2, 0.9)
-light_size = Vector2(260, 260)
+light_size = Vector2(195, 195)
 light_on_spots = true
 legacy = ExtResource("n0")

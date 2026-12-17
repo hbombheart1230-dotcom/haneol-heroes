@@ -21,6 +21,10 @@ const PATH := "res://data/feel/troop_hit.tres"
 @export var flash_k: float = 2.2
 @export var flash_time: float = 0.08
 @export var flash_color: Color = Color(0.86, 0.92, 1.0, 0.6)
+## 먹 심: 빛 아래 짧은 먹 튐 — 밝은 바닥(파란 갑판·한지)에서도 친 자리가 보이게 (Codex 12-17 2차: 찬 빛만이면 놓침).
+@export var ink_k: float = 1.3
+@export var ink_time: float = 0.22
+@export var ink_color: Color = Color(0.05, 0.04, 0.07, 0.75)
 @export var arc_k: float = 3.4
 @export var arc_time: float = 0.3
 ## 옅은 붓 호 (먹 호는 몸 위에 겹치면 검은 얼룩으로 보였다 — 12-17 낱장, 정예·기병): 밝은 바닥·어두운 바닥 모두 읽힘.

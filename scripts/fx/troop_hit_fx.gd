@@ -64,6 +64,7 @@ static func play(l: PaintFlashLayer, e: Enemy) -> void:
 	var at := contact(int(a.kind), origin, e.attack.target_point, aim, reach, r) + lift
 	if a.kind == EnemyAttackData.Kind.SHOOT:  # 수리검 등: 손끝 번쩍만
 		at = EnemySprite.weapon_tip(e, String(a.anim), aim)
+	l.put(L.TOP, d.splat_art, at, Vector2.ZERO, Vector2.ONE * r * d.ink_k, VfxRng.f() * TAU, 0.5, d.ink_time, d.ink_color)
 	l.put(L.ADD, d.flash_art, at, Vector2.ZERO, Vector2.ONE * r * d.flash_k, 0.0, 0.3, d.flash_time, d.flash_color)
 	if a.kind != EnemyAttackData.Kind.SHOOT:
 		l.put(L.TOP, d.arc_art, at + aim * r * 0.4, Vector2.ZERO, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), 0.35,

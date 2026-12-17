@@ -64,7 +64,7 @@ func test_grunt_gets_flash_arc_and_ground_mark() -> void:
 	var l := _layer()
 	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.THRUST))
 	assert_int(l.live_on(L.ADD)).is_equal(1)  # 찬 빛 번짐 (별 심 없음)
-	assert_int(l.live_on(L.TOP)).is_equal(1)
+	assert_int(l.live_on(L.TOP)).is_equal(2)  # 먹 심 + 붓 호
 	assert_int(l.live_on(L.FLOOR)).is_equal(1)  # 짧은 바닥 자국 (몸 → 바닥 이음)
 
 
