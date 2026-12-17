@@ -148,7 +148,7 @@ func test_gold_slot_follows_gwanggaeto_tier() -> void:
 
 ## 빛 테 먹 (12-16 대장 효과 대비 안 A): 군대 짙은 줄은 스위치가 켜지면 밝은 끝(빛 테)으로, 끄면 예전 짙은 줄 그대로.
 func test_lit_gate_swaps_army_deep_row_to_light_edge() -> void:
-	var gate := load(VfxRamp.LIT_GATE) as VfxStackGate
+	var gate := load(VfxRamp.LIT_GATE) as LitEdgeGate
 	var was := gate.on
 	var row := VfxRamp.ARMY_SLOT * 2 + 1  # 왜군 칸 짙은 줄
 	for p in ["res://data/vfx/ramp/army_waegun.tres", "res://data/vfx/ramp/army_north.tres"]:  # 초충도(밝은 종이 바닥)는 먹 그대로가 더 잘 보여 빼둠
@@ -166,7 +166,7 @@ func test_lit_gate_swaps_army_deep_row_to_light_edge() -> void:
 
 
 func test_lit_gate_raises_underglow_on_dark_ground_ramps() -> void:
-	var gate := load(VfxRamp.LIT_GATE) as VfxStackGate
+	var gate := load(VfxRamp.LIT_GATE) as LitEdgeGate
 	var was := gate.on
 	var r := load("res://data/vfx/ramp/waki_deep.tres") as VfxRamp
 	gate.on = true

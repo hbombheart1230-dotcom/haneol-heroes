@@ -49,7 +49,7 @@ const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres", "res://data/v
 
 static var _atlas: ImageTexture
 static var _atlas_lit := false
-static var _gate: VfxStackGate
+static var _gate: LitEdgeGate
 const LIT_GATE := "res://data/vfx/ramp/lit_gate.tres"
 ## 영웅 줄(row)마다 짙은 띠를 쓸지 (LookTier.refresh가 정한다, 1 = 물듦 이상).
 static var deep_rows: PackedInt32Array = PackedInt32Array([0, 0, 0, 0])
@@ -79,10 +79,10 @@ static func atlas() -> ImageTexture:
 	return _atlas
 
 
-## 빛 테 먹 스위치 (VfxStackGate.on, 판 시작에 시험 스위치가 바꾼다 → 띠 그림을 다시 만든다).
+## 빛 테 먹 스위치 (LitEdgeGate.on, 판 시작에 시험 스위치가 바꾼다 → 띠 그림을 다시 만든다).
 static func lit_on() -> bool:
 	if _gate == null:
-		_gate = load(LIT_GATE) as VfxStackGate if ResourceLoader.exists(LIT_GATE) else VfxStackGate.new()
+		_gate = load(LIT_GATE) as LitEdgeGate if ResourceLoader.exists(LIT_GATE) else LitEdgeGate.new()
 		if not ResourceLoader.exists(LIT_GATE):
 			_gate.on = false
 	return _gate.on
