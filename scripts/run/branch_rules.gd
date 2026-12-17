@@ -2,7 +2,7 @@ class_name BranchRules
 extends RefCounted
 ## 갈래 고유 규칙 켜고 끄기 (사용자 12-14 '다'). RunBuild.apply가 패를 적용할 때마다 다시 센다. 순수 계산 + SynergyState.active 손질.
 ## 켜짐: 갈래 잠금이 켜져 있으면 잠긴 갈래의 규칙만 (잠금이 풀리면 꺼짐). 잠금을 끈 판이면 일반 패 UpgradeFormsData.rule_at장 이상인 갈래.
-## 규칙 끔(UpgradeFormsData.rules_on, 시험 스위치 '갈래 규칙')이면 아무것도 안 켠다.
+## 규칙 끔(UpgradeFormsData.rules_on, 시뮬 짝·시험만)이면 아무것도 안 켠다.
 
 ## BranchRule → 단계 (rule_at을 넘은 일반 패 수).
 static var _levels := {}

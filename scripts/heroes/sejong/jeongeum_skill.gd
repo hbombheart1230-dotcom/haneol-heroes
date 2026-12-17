@@ -11,7 +11,7 @@ extends SkillDef
 @export var launch_px: float = 0.0
 ## 고리 밑에 깔리는 정음 자모 그림 (함께 돈다). 비우면 원판 없이 ring_color 얇은 붓 고리만 (세종 12-15 '나').
 @export var ring_art: Texture2D
-## 글자 색과 얇은 고리 색 (세종 12-15 '가': 청록·흰빛 — 둥근 금빛 판은 해시계 몫).
+## 글자 색과 얇은 고리 색 (기본 금빛; 세종 정음진도 금빛 — 사용자 12-16 "정음진 색상은 이전이 나아", 금 = 무력화 규칙의 사용자 예외. 12-15 청록은 되돌림).
 @export var glyph_color: Color = UiStyle.GOLD
 @export var ring_color: Color = Color(UiStyle.GOLD, 0.25)
 ## 펼치는 순간 고리 안에 적이 있으면 짧은 멈춤(초, 0이면 없음; 세종 0.04 — 사용자 "펼칠 때 한 방" 2026-11-26).
@@ -41,6 +41,9 @@ extends SkillDef
 @export var burst_life: float = 0.7
 @export var burst_damage: int = 12
 @export var burst_px: int = 56
+## 있으면 스물여덟 자가 고리 자리에서 바른 획순으로 붓으로 써지고 옅게 빛난 뒤 날아간다 (GlyphWriter, 세종 붓 연출 12-16).
+## 글자 그림은 GlyphWriter 한 노드가 한 묶음으로 (탄은 숨기고 판정만). 비우면 예전처럼 바로 날아가는 글꼴 글자.
+@export var stroke_write: GlyphWriteData
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -96,6 +99,7 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 	o.write_pitch_step = write_pitch_step
 	o.glyph_radius = glyph_hit_radius
 	o.boss_soft = boss_soft
+	o.stroke_write = stroke_write
 	o.owner_node = ctx.player
 	o.add_to_group(OrbitGlyphs.GROUP)
 	ctx.add_to_world(o, at)
@@ -106,22 +110,48 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 func burst(ctx: SkillContext, at: Vector2) -> int:
 	if burst_glyphs <= 0 or ctx == null or ctx.player == null or not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 		return 0
+	var w := stroke_write if stroke_write and StrokeReveal.enabled else null
+	var writer: GlyphWriter = null
+	var hold := 0.0
+	if w:
+		writer = GlyphWriter.new()
+		writer.data = w
+		writer.color = glyph_color
+		writer.px = burst_px * w.size_k
+		writer.fly_life = burst_life
+		hold = w.launch_at(burst_glyphs)
 	var n := 0
 	for i in burst_glyphs:
 		var dir := Vector2.from_angle(TAU * i / float(burst_glyphs))
 		var ch := burst_letters[i % burst_letters.length()] if burst_letters != "" else "ㄱ"
+		var from := at + (dir * (w.radii.x if i % 2 == 0 else w.radii.y) if w else Vector2.ZERO)
 		var p := ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 			pr.direction = dir
-			pr.speed = burst_speed
-			pr.lifetime = burst_life
+			pr.speed = 0.0 if w else burst_speed  # 써지는 동안 제자리 (판정 끔), 다 써지면 GlyphWriter가 놓아 준다
+			pr.lifetime = burst_life + hold
 			pr.pierce = true
 			pr.damage = burst_damage
 			pr.glyph = ch
 			pr.glyph_px = burst_px
 			pr.glyph_color = glyph_color)
 		if p:
-			p.global_position = at
+			p.global_position = from
 			n += 1
+			if writer:
+				p.monitoring = false  # 다음 물리 틱 전이라 써지는 동안 아무도 안 맞는다
+				p.visible = false  # 그림은 GlyphWriter가
+				writer.letters.append({"ch": ch, "at": from - at, "shot": weakref(p)})
+	if writer:
+		var spd := burst_speed
+		writer.on_launch = func() -> void:
+			for l: Dictionary in writer.letters:
+				var pr := MetaRef.valid((l["shot"] as WeakRef).get_ref()) as Projectile
+				if pr:
+					pr.speed = spd
+					pr.set_deferred("monitoring", true)
+		ctx.add_to_world(writer, at)
+		writer.z_as_relative = false
+		writer.z_index = over_z if over_z >= 0 else 5  # 글자 고리와 같은 층 (적 위)
 	return n
 
 

@@ -2,13 +2,8 @@ class_name BranchShowData
 extends Resource
 ## 패 화면 갈래 표시 (사용자 12-14 '추천' 가·나, 20.0에서 형·갈래 잠금이 눈에 안 띔). 데이터: data/ui/branch_show.tres.
 ## 갈래마다 테두리 색·이름은 영웅 데이터(BranchDef.title·frame)에 — 여기는 모든 영웅이 같이 쓰는 모양과 글.
-## 시험판 '시험' 화면 스위치(TestToggles '패 화면 갈래 표시')가 on을 끈다(지금 = 예전 화면). 출시 빌드는 이 파일 값 그대로 (새로).
 
 const PATH := "res://data/ui/branch_show.tres"
-
-## 켬(새로): 갈래 테두리 색, 패 화면 위 갈래 칸, 잠기는 순간 큰 붓글씨, 형 패 테두리·'형' 도장·큰 닫힘 줄.
-## 끔(지금): 예전 화면 그대로 (등급 테두리, 닫힘 줄은 미리 보기 줄 안, 잠김은 갈래 패 미리 보기 줄에만).
-@export var on: bool = true
 
 @export_group("갈래 칸 (패 화면 위)")
 ## 글자 크기, 칸 점 반지름 (화면 px, 720 폭 기준), 칸 사이. 칸 수는 BranchDef.reward_at (마지막 칸이 간판).

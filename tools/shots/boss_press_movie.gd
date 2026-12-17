@@ -36,20 +36,14 @@ func _run() -> void:
 		hero = StringName(a[2])
 		OS.set_environment("HH_BOSS_MODE", a[3])
 	elif mode == "natural":
-		f.flag_far_px = float(a[1]) if a.size() > 1 else 0.0
+		f.flag_far_px = float(a[1]) if a.size() > 1 else 560.0
 	elif mode == "flags":
-		f.flag_far_px = 380.0
-		f.flag_all_break = a.size() > 1 and a[1] == "after"
-		f.flag_hp_mult = 1.0 if f.flag_all_break else 3.0  # 스위치 값과 같게 (다 꺾기 = 기꺾이면 ×1)
+		f.flag_far_px = 560.0
+		f.flag_all_break = not (a.size() > 1 and a[1] == "before")  # before = 20.10 (다 꺾어도 기꺾 없음, 체력 ×3)
+		f.flag_hp_mult = 1.0 if f.flag_all_break else 3.0
 	else:
 		f.pilsal_groggy_need = int(a[1]) if a.size() > 1 else 0
 	main = await ShotStage.open(self, stage, hero)
-	if mode == "flags" or (mode == "natural" and f.flag_far_px > 0.0):  # 시험판 스위치 길 그대로 (판 시작 TestToggles.apply가 앞 값을 덮어도)
-		var all := f.flag_all_break
-		TestToggles.force(&"waki_flags", 1)
-		f.flag_all_break = all
-		if mode == "natural":
-			f.flag_far_px = float(a[1])
 	await _frames(120)
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player

@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## 세종 정음진 모습 (메인 12-15 '가+나'): 해시계와 헷갈리지 않게 청록·흰 글자, 어두운 원판 없이 얇은 고리.
+## 세종 정음진 모습 (메인 12-15 '가+나'): 어두운 원판 없이 얇은 고리 (모양). 색은 사용자 12-16 "정음진 색상은 이전이 나아" →
+## 12-15 전 금빛으로 되돌림 (금 = 무력화 몫 규칙의 사용자 예외, test_color_rules). 12-15 청록은 d69d6036·3e9a3217·3b4c86b9.
 ## 둥근 금빛 판(앙부일구 sj_s3·해시계 별 판 sj_s4)은 해시계(반격)만. 판정·수치는 그대로.
 
 const HERO := "res://data/heroes/sejong.tres"
@@ -11,11 +12,11 @@ func _tap() -> JeongeumSkill:
 	return (load(HERO) as HeroData).kit.tap as JeongeumSkill
 
 
-static func _teal(c: Color) -> bool:  # 청록·흰빛: 파랑·초록이 빨강보다 밝다 (금빛은 빨강이 가장 밝다)
-	return c.g >= c.r and c.b >= c.r
+static func _teal(c: Color) -> bool:  # 이름은 그대로, 뜻은 금빛 (사용자 12-16): 빨강이 가장 밝고 파랑이 가장 어둡다
+	return c.r >= c.g and c.g >= c.b and c.r > 0.75
 
 
-func test_ring_has_no_dark_plate_and_teal_white_glyphs() -> void:
+func test_ring_has_no_dark_plate_and_gold_glyphs() -> void:
 	var s := _tap()
 	assert_object(s).is_not_null()
 	assert_object(s.ring_art).override_failure_message("어두운 자모 원판이 남음").is_null()

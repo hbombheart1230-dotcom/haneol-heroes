@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SetPieceActData" format=3]
+
+; 화살 비 물결 박자 (12-16 "순식간이고" — 요동·4군 궁수): 위→아래 먹 바람 앞이 1.35초에 걸쳐 판을 쓸고, 화살은 앞이 지날 때 물결로 꽂힌다 (AllyShowData.rain_waves). 마지막 물결 = 치는 순간 앞.
+[ext_resource type="Script" path="res://scripts/data/set_piece_act_data.gd" id="1_a"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="2_sweep"]
+
+[resource]
+script = ExtResource("1_a")
+ink_color = Color(0.05, 0.06, 0.12, 0.6)
+pale_color = Color(0.95, 0.94, 0.88, 0.75)
+first_u = -1.45
+first_time = 1.35
+omen_freeze = 0.8
+first_knock = true
+first_push = 150.0
+gust_push = 220.0
+gust_reach = 420.0
+gust_time = 0.4
+sweep_dir = Vector2(0, 1)
+sweep_tex = ExtResource("2_sweep")

@@ -11,8 +11,10 @@ const PATH := "res://data/vfx/stroke_reveal.tres"
 ## 측정 도구가 끌 수 있다 (전/후 비교, tools/shots/stroke_blade_board.gd).
 static var enabled: bool = true
 static var _data: StrokeRevealData
-## 그어짐을 쓰는 그림 조각 (SkillVfxData 인스턴스 id → true).
+## 그어짐을 쓰는 그림 조각 (SkillVfxData 인스턴스 id → 영웅 id).
 static var _vfx: Dictionary = {}
+## 이번 판 영웅의 화가 차례 (StrokeRevealData.paint[영웅], 없으면 빈 사전 = 예전 그대로). register가 판마다 다시 정한다.
+static var _paint: Dictionary = {}
 
 
 static func data() -> StrokeRevealData:
@@ -25,10 +27,38 @@ static func data() -> StrokeRevealData:
 
 ## heroes 영웅이면 그 영웅 자원 그래프의 그림 조각 설정을 모은다 (판 시작 한 번, FxWarmup.collect — 순수 계산).
 static func register(hero: HeroData) -> void:
+	_paint = {}
 	if hero == null or not data().heroes.has(String(hero.id)):
 		return
+	var id := String(hero.id)
+	var p: Variant = data().paint.get(id)
+	_paint = p if p is Dictionary else {}
 	for v in FxWarmup.collect([hero])["vfx"]:
-		_vfx[(v as Resource).get_instance_id()] = true
+		_vfx[(v as Resource).get_instance_id()] = id
+
+
+## 이 그림 조각을 칠하는 시간 (영웅 차례가 있으면 그 값).
+static func draw_on_of(d: SkillVfxData) -> float:
+	var p: Variant = data().paint.get(_vfx.get(d.get_instance_id(), "")) if d else null
+	return float((p as Dictionary).get("draw_on", data().draw_on)) if p is Dictionary else data().draw_on
+
+
+## 이번 판 차례 세기 (셰이더 reveal_paint / paint). 0 = 모두 함께.
+static func paint_rank() -> float:
+	return float(_paint.get("rank", 0.0)) if enabled else 0.0
+
+
+## 조각 묶음을 칠하는 시간 (VfxPieces: 두루마리는 scroll_on, 부채꼴 조각은 pieces_on; 0 = 예전 그대로).
+static func pieces_on(d: SkillVfxData) -> float:
+	if not owns(d):
+		return 0.0
+	var key := "scroll_on" if d.piece_mode == SkillVfxData.PieceMode.SCROLL else "pieces_on"
+	return float(_paint.get(key, 0.0))
+
+
+## 풀벌레 그려지기 차례 세기 (0 = 예전 위에서 아래로 자르기).
+static func critter_rank() -> float:
+	return float(_paint.get("critter_rank", 0.0)) if enabled else 0.0
 
 
 ## 그어짐을 쓰는 그림 조각인가 (커지며 나타나기 대신 칠해진다).
@@ -38,7 +68,7 @@ static func owns(d: SkillVfxData) -> bool:
 
 ## 이 그림 조각을 칠함 층에서 그리는가 (나온 지 t초).
 static func wants(d: SkillVfxData, t: float) -> bool:
-	return t < data().draw_on and owns(d)
+	return owns(d) and t < draw_on_of(d)
 
 
 ## 칠함 층 재질 (그림 조각 재질을 복사해 reveal_mode를 켠다).
@@ -50,6 +80,30 @@ static func decal_material(base: ShaderMaterial) -> ShaderMaterial:
 	m.set_shader_parameter("reveal_jitter", d.decal_jitter)
 	m.set_shader_parameter("reveal_front_ink", d.decal_front_ink)
 	m.set_shader_parameter("reveal_life", d.decal_life)
+	m.set_shader_parameter("reveal_paint", paint_rank())
+	return m
+
+
+## 칠함 재질의 차례 세기를 이번 판 영웅에 맞춘다 (판마다 영웅이 바뀌어도 재질 하나, 값이 같으면 그대로).
+static func sync_paint(m: ShaderMaterial) -> void:
+	if m and float(m.get_shader_parameter("reveal_paint")) != paint_rank():
+		m.set_shader_parameter("reveal_paint", paint_rank())
+
+
+## 풀벌레 칠함 재질 (위에서 아래로, 먹 윤곽 먼저 색 나중): 그려지는 동안만 그림 노드에 (SummonCritter).
+static func critter_material() -> ShaderMaterial:
+	var d := data()
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	m.set_shader_parameter("noise_tex", InkNoise.texture())
+	m.set_shader_parameter("axis", Vector2.DOWN)
+	m.set_shader_parameter("soft", d.soft)
+	m.set_shader_parameter("jitter", d.jitter)
+	m.set_shader_parameter("front_ink", d.front_ink)
+	m.set_shader_parameter("ink", d.ink)
+	m.set_shader_parameter("noise_uv", d.noise_uv)
+	m.set_shader_parameter("paint", critter_rank())
+	m.set_shader_parameter("reveal", 0.0)
 	return m
 
 

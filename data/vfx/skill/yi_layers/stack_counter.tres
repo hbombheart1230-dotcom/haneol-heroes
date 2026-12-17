@@ -5,13 +5,11 @@
 
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="1_stack"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/gate.tres" id="g"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/bits.tres" id="l_bits"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/counter_ground.tres" id="l_ground"]
 
 [resource]
 script = ExtResource("1_stack")
-gate = ExtResource("g")
 layers = Array[ExtResource("2_vfx")]([ExtResource("l_ground"), ExtResource("l_bits")])
 delays = PackedFloat32Array(0.48, 0.52)
 sizes = PackedFloat32Array(1, 1)

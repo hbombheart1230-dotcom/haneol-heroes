@@ -14,6 +14,8 @@ const SHOCKWAVE := preload("res://shaders/shockwave.gdshader")  # 맞는 순간 
 const ALPHA := 0.012
 
 var textures: Array = []
+## 이 판 영웅 (영웅별 먹 방울·별 부스러기 입자만 데운다, 세종 12-16).
+var hero_id: String = ""
 ## 기술 이름 (컷인 글씨).
 var words: PackedStringArray = PackedStringArray()
 ## 미리 그릴 글자 [글꼴, 글, px, 테두리 px] (글꼴은 크기·테두리마다 글자판을 따로 만든다: 싸우는 중 처음 그리면 폰이 멈칫).
@@ -46,6 +48,13 @@ func _ready() -> void:
 			var burst := InkBurstParticles.make(ie, swing, Vector2.RIGHT, Color(1, 1, 1, 1))
 			burst.amount = 1
 			add_child(burst)
+		var h: Variant = ie.heroes.get(hero_id)  # 이 판 영웅의 크기 먹 방울·별 부스러기 (세종 12-16): 재질이 따로라 따로 데운다
+		if h is Dictionary and (h.has("dot_k") or h.has("fleck_color")):
+			add_child(InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, float(h.get("dot_k", 1.0)), 1))
+			if h.has("fleck_color") and ie.fleck_tex:
+				add_child(InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, 1.0, 1, ie.fleck_tex))
+		if h is Dictionary and h.has("petal_color") and ie.petal_tex:  # 꽃잎 튀김 (사임당 12-16): 그림 첫 사용만, 이 판 영웅이 쓸 때
+			add_child(InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, 1.0, 1, ie.petal_tex))
 	for mat in materials():
 		var n := Node2D.new()
 		n.material = mat
@@ -108,6 +117,8 @@ func _draw_set(n: Node2D) -> void:
 func _draw_text_chunk(n: Node2D) -> void:
 	if n.material == null and _chunk_i < _chunks.size():
 		for t: Array in _chunks[_chunk_i]:
+			if int(t[2]) <= 0:  # 크기 0 글은 그리지 않는다 (글꼴 엔진 오류 줄, 12-17)
+				continue
 			UiStyle.text(n, t[0], Vector2(-40, 0), t[1], t[2], Color.WHITE, -1.0, Color.BLACK, t[3])
 		_chunk_i += 1
 

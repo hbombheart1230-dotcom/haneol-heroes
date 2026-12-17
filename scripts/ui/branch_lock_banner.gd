@@ -2,7 +2,7 @@ class_name BranchLockBanner
 extends Control
 ## 갈래가 잠기는 순간 크게 붓글씨 띠 "물결 갈래로 잠김!" (사용자 12-14 '추천' 가 — 전에는 간판을 받은 뒤 패 미리 보기 줄에만).
 ## 패를 고른 그 순간(RunOffers.on_upgrade_chosen이 note) 차례에 넣고, 패 화면이 닫혀 판이 다시 돌 때 띄운다.
-## 글·크기·시간은 BranchShowData, 색은 그 갈래 테두리 색 (BranchDef.frame). 입력을 막지 않는다. 시험 스위치 '지금'이면 안 띄움.
+## 글·크기·시간은 BranchShowData, 색은 그 갈래 테두리 색 (BranchDef.frame). 입력을 막지 않는다.
 
 ## 띄울 갈래 (판마다 attach에서 비운다).
 static var pending: Array[BranchDef] = []
@@ -24,7 +24,7 @@ static func attach(hud: Control) -> BranchLockBanner:
 
 ## 패 하나를 고르기 전·후 잠긴 갈래 id: 새로 잠겼으면 띄울 차례에 넣는다. 넣었으면 true.
 static func note(pool: UpgradePool, before: StringName, after: StringName) -> bool:
-	if pool == null or after == &"" or after == before or not BranchShow.on():
+	if pool == null or after == &"" or after == before:
 		return false
 	for br in pool.branches:
 		if br and br.id == after:

@@ -47,6 +47,8 @@ var _lp: AllyLookPaint
 var _moment: SetPieceMoment
 ## 공통 박자 (data.act가 있고 CROW·HOST가 아닐 때만).
 var _beats: Node2D
+## 소리·진동 박자 (data.sound가 있을 때만).
+var _sound: SetPieceSound
 
 
 func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
@@ -77,6 +79,8 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 		_moment = SetPieceMoment.new(self, d.moment)
 		add_child(_moment)
 		_after = maxf(_after, d.moment.after_time())
+	if d.sound:
+		_sound = SetPieceSound.new(d.sound)
 	if d.act and not ACT_PAINTERS.has(d.kind):
 		_beats = load(BEATS).new(self, d.act)
 		add_child(_beats)
@@ -111,6 +115,8 @@ func _physics_process(delta: float) -> void:
 		u += delta
 		if u > _after:
 			u = INF
+	if _sound:
+		_sound.tick(u, Feedback.instance)
 	if _lp:
 		_lp.tick()
 	if _ships and active() and ACT_PAINTERS.has(data.kind):
@@ -137,6 +143,10 @@ func begin() -> void:
 		_ships.call(&"begin")
 	if _beats:
 		_beats.call(&"begin")
+	if _sound:
+		var srng := RandomNumberGenerator.new()
+		srng.seed = 9_241  # 사건 rng·그림 rng 순서를 건드리지 않게 따로
+		_sound.begin(u, srng)
 	var n := _spots.size() * _per_spot()
 	_jit.resize(n)
 	_stag.resize(n)
@@ -279,18 +289,31 @@ func _draw_rockets() -> void:
 			var to := _spots[i] + _jit[j] * ev.data.radius
 			var from := Vector2(lerpf(_view.get_center().x, to.x, data.launch_pull) + (float(k) - (_per_spot() - 1) * 0.5) * data.launch_gap, base_y)
 			var launch := -flight + _stag[j]
+			var land := land_u(to)  # 화살 비 물결이면 쓸기 앞이 지날 때 닿음 (아니면 0)
 			if _lp:
-				_lp.rocket_trail(from, to, launch, -launch)  # 촉이 launch에 떠나 0에 닿는다 (_shot과 같게)
-			_shot(from, to, u, launch)
-			if data.stuck_time > 0.0 and u >= 0.0 and u <= data.stuck_time:  # 꽂힌 화살: 그림 앞쪽만, 촉이 날던 화살과 같은 자리(to)
+				_lp.rocket_trail(from, to, launch + land, -launch)  # 촉이 launch에 떠나 land에 닿는다 (_shot과 같게)
+			_shot(from, to, u - land, launch)
+			var su := u - land
+			if data.stuck_time > 0.0 and su >= 0.0 and su <= data.stuck_time:  # 꽂힌 화살: 그림 앞쪽만, 촉이 날던 화살과 같은 자리(to)
 				var dir := AllyShowPlan.arc_dir(from, to, 1.0, data.arc_height)
 				var r := data.shot_region
 				var part := data.stuck_part
 				var head := Rect2(r.position + Vector2(r.size.x * (1.0 - part), 0), Vector2(r.size.x * part, r.size.y))
 				var w := data.shot_size.x * part
 				_stamp(head, to - dir * w * 0.5, dir.angle(), Vector2(w, data.shot_size.y),
-					Color(data.shot_color, data.shot_color.a * (1.0 - u / data.stuck_time)), false)
+					Color(data.shot_color, data.shot_color.a * (1.0 - su / data.stuck_time)), false)
 		_impact(_spots[i], i)
+
+
+## 이 자리에 화살이 닿는 장면 시간: 화살 비 물결이면 공통 박자 쓸기 앞(set_piece_beats.front)이 지나는 때, 아니면 0.
+func land_u(to: Vector2) -> float:
+	if not data.rain_waves or data.act == null:
+		return 0.0
+	var a := data.act
+	var d := a.sweep_dir.normalized()
+	var half := absf(d.x) * _view.size.x * 0.5 + absf(d.y) * _view.size.y * 0.5 + 80.0
+	var w := clampf(((to - _view.get_center()).dot(d) + half) / (2.0 * half), 0.0, 1.0)
+	return minf(a.first_u + a.first_time * w, 0.0)
 
 
 func _shadow(at: Vector2, width: float, alpha: float) -> void:

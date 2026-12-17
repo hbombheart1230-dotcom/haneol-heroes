@@ -15,7 +15,7 @@ const COUNT := &"groggy_bursts"
 static func on_groggy_end(e: Enemy, d: GroggyBurstData = null) -> void:
 	if d == null:
 		d = GroggyBurstData.get_default()
-	if d.enabled and d.attack and e and e.attack:
+	if d.attack and e and e.attack:
 		e.set_meta(PENDING, EnemyAttack.now_sec())
 
 
@@ -25,7 +25,7 @@ static func tick(e: Enemy, f: BossFrameData, d: GroggyBurstData = null) -> void:
 		return
 	if d == null:
 		d = GroggyBurstData.get_default()
-	if not d.enabled or d.attack == null or expired(float(e.get_meta(PENDING)), EnemyAttack.now_sec(), d.start_window):
+	if d.attack == null or expired(float(e.get_meta(PENDING)), EnemyAttack.now_sec(), d.start_window):
 		e.remove_meta(PENDING)
 		return
 	if e.health == null or e.health.is_dead() or BossBreak.broken(e):

@@ -7,6 +7,11 @@ extends Resource
 @export var heroes: PackedStringArray = PackedStringArray(["yi_sun_sin", "gwanggaeto"])
 ## 획이 끝까지 칠해지는 시간(초).
 @export var draw_on: float = 0.08
+## 화가 차례 (사임당 12-16): 영웅 id → {"draw_on": 그림 조각 칠하는 시간(초, 없으면 draw_on), "rank": 차례 세기 0~0.9
+## (한지 → 먹 선 → 색: 매화는 가지 먼저 꽃 나중), "scroll_on": 두루마리 그림을 칠하는 시간(초, 0 = 예전 펼침만),
+## "pieces_on": 부채꼴 조각 그림(매화·풀벌레 고리)을 칠하는 시간(초, 0 = 예전 그대로),
+## "critter_rank": 풀벌레 그려지기 차례 세기 (0 = 예전 위에서 아래로 자르기)}. 없는 영웅은 예전 그대로 (모두 함께).
+@export var paint: Dictionary = {}
 ## 수명 끝 몇 몫 동안 마르며 갉아지는지 (그 전은 그대로 머묾).
 @export var erode_share: float = 0.45
 ## 마름 세기 (셰이더 erode_gain): 그림이 대부분 불투명이라 1보다 커야 갉아짐이 보인다.

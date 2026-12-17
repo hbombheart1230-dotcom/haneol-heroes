@@ -7,10 +7,12 @@
 script = ExtResource("1_bt")
 heroes = {
 "gwanggaeto": {
-"blade_share": 0.12,
+"blade_share": 0.55,
 "bone": "RightHand",
-"color": Color(0.1, 0.1, 0.11, 0.7),
-"life": 0.16,
+"color": Color(1, 0.95, 0.58, 0.92),
+"edge": Color(0.95, 0.52, 0.12, 1),
+"life": 0.22,
+"rim_ink": 0.85,
 "slots": {
 "CHARGE": 0.6,
 "COUNTER": 0.55,
@@ -19,9 +21,26 @@ heroes = {
 },
 "tip": Vector3(-97.1, 29, 23.6)
 },
-"yi_sun_sin": {
+"shin_saimdang": {
+"blade_share": 0.16,
 "bone": "RightHand",
-"color": Color(0.28, 0.42, 0.52, 0.95),
+"color": Color(0.17, 0.1, 0.24, 0.8),
+"edge": Color(0.06, 0.04, 0.08, 1),
+"life": 0.15,
+"slots": {
+"BASIC": 0.3,
+"CHARGE": 0.6,
+"COUNTER": 0.5,
+"DASH": 0.4,
+"TAP": 0.45
+},
+"tip": Vector3(-75.45, 59.63, -37.28)
+},
+"yi_sun_sin": {
+"blade_share": 0.12,
+"bone": "RightHand",
+"color": Color(0.28, 0.415, 0.46, 0.95),
+"edge": Color(0.11, 0.16, 0.18, 1),
 "slots": {
 "CHARGE": 0.7,
 "COUNTER": 0.55,

@@ -25,6 +25,8 @@ extends Resource
 @export var hop_land_vfx: SkillVfxData
 @export var hop_land_shake: float = 0.0
 @export var hop_land_sfx: StringName = &""
+## 깡충 착지마다 발밑에 까는 장판 (12-16 거인 위협: 오이당 물웅덩이 — 밟으면 느려짐). 비면 없음. 상한은 patch.cap (오래된 것부터 지움).
+@export var hop_land_patch: GroundPatchData
 
 @export_group("뱃전 그림 (GiantDeck)")
 ## 켜면 낮아진 뱃전 그림(deck_low)을 몸 앞에 그리고 땅 자리에 둔다 (움직이는 거인 오이당: 진흙에 박힘). deck은 비어도 된다.

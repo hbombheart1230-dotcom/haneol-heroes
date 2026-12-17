@@ -66,6 +66,7 @@ static func on_windup(e: Enemy) -> void:
 	if f.pilsal_final_windup > 0.0:
 		a._timer = f.pilsal_final_windup
 		a._windup_total = f.pilsal_final_windup
+	PilsalThreat.start(e, a._windup_total)  # 겉모습·소리만: 모음 → 정적 → 쿵 (12-17 밤 연구)
 	if f.pilsal_dodge and f.pilsal_groggy_need == 3:  # 피하기가 답인 마지막 칼 (와키, 12-17): 매번 '칼끝을 피하라' — 3연 베기와 헷갈리지 않게 이 칼에만
 		BigBeatCueView.stagger(e, "칼끝을 피하라", maxf(a._timer, 0.6), 52)
 	e.remove_meta(SNAP)

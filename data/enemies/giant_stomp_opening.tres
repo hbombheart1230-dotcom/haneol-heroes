@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StompOpeningData" load_steps=2 format=3]
+
+; 거인 발 구르기 뒤 빈틈 (12-17 다른 게임 조사 §6·10가지 중 9): 내려찍은 뒤 1.5초 받는 피해 1.5배 — 소다·모용희(변신 뒤)·오이당 공용.
+[ext_resource type="Script" path="res://scripts/data/stomp_opening_data.gd" id="1_open"]
+
+[resource]
+script = ExtResource("1_open")
+time = 1.5
+mult = 1.5
+label = "빈틈"

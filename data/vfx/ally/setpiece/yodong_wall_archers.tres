@@ -3,9 +3,11 @@
 ; 요동 역사 장면 (12-16): 402 숙군성 — 고구려군이 성을 치자 모용귀가 성을 버리고 달아남. 성벽(화면 위)에서 고구려 궁수 화살 비.
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="9_moment"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_rain.tres" id="9_moment"]
 
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_top.tres" id="9_beats"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_rain.tres" id="9_beats"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/yodong_rain.tres" id="9_sound"]
+
 [resource]
 script = ExtResource("1_s")
 atlas = ExtResource("2_a")
@@ -23,7 +25,7 @@ arc_height = 60.0
 launch_margin = 60.0
 launch_gap = 90.0
 trail_length = 0.0
-stuck_time = 1.0
+stuck_time = 2.2
 tip_lands = true
 puff_count = 1
 puff_size = 80.0
@@ -36,3 +38,5 @@ extra_spots = 8
 extra_spread = Vector2(440, 280)
 moment = ExtResource("9_moment")
 act = ExtResource("9_beats")
+sound = ExtResource("9_sound")
+rain_waves = true

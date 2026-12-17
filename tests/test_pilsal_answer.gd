@@ -58,20 +58,6 @@ func test_reward_follows_the_story() -> void:
 	for p in ["res://data/combat/pilsal_answer/murongxi_seals.tres", "res://data/combat/pilsal_answer/shimazu_drummers.tres"]:
 		assert_int((load(p) as PilsalAnswerData).reward).override_failure_message(p).is_equal(PilsalAnswerData.Reward.BREAK)
 	assert_int(BossPilsalDodge.groggy_after_dodge(3, 0.05, 0.12)).is_equal(-2)  # 와키 피하기 = 막아냄
-	assert_bool((load("res://data/combat/boss_frame_vfast.tres") as BossFrameData).flag_all_break).is_false()  # 기본 지금
-
-
-func test_waki_switch_turns_on_banners_and_block() -> void:
-	for it in TestToggles.items():
-		if String(it.get("id", "")) != "waki_flags":
-			continue
-		var got := {}
-		for part: Dictionary in it["parts"]:
-			got[String(part["prop"])] = part["values"]
-		assert_array(got["flag_all_break"]).is_equal([false, true])
-		assert_array(got["pilsal_groggy_need"]).is_equal([0, 3])
-		return
-	fail("waki_flags 스위치 없음")
 
 
 ## 12-17 오시와케 되받기: 셈 끔 + 반드시 맞음 + 불화살 답, 쏘는 탄은 느리고 크게.

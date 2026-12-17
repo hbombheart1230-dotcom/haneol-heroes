@@ -1,4 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
+
+; 12-16 얼음 거인 (사용자 '초대형은 적용시켜'): 광폭(50%) 외침과 같이 조짐 → 변신(160 → 250, 몸 판정 ×1.4) → 충격파 (GiantForm).
+; 그 뒤 공격 넓이 ×1.3·예고 +0.1, 이름 없는 발 구르기(붙으면 맞음 + 얼음 판). 3D 해상도는 커진 뒤 크기에 맞춰 처음부터 5.0.
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_wall.tres" id="hv_murongxi_wall"]
 
@@ -26,6 +29,10 @@
 [ext_resource type="Resource" path="res://data/enemies/patch/yodong_ice.tres" id="bb_yodong_ice"]
 
 [ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_fx.tres" id="fx_murongxi"]
+[ext_resource type="Script" path="res://scripts/data/giant_form_data.gd" id="gf_script"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_giant_omen.tres" id="gf_omen"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_storm.tres" id="gf_grow"]
+[ext_resource type="Resource" path="res://data/enemies/giant_stomp_opening.tres" id="stomp_open"]
 
 [sub_resource type="Resource" id="M_chop"]
 script = ExtResource("2_attack")
@@ -300,6 +307,50 @@ attack = SubResource("Beat_snow1")
 label = "천왕 눈보라"
 down_time = 2.0
 
+[sub_resource type="Resource" id="Giant_stomp"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack"
+live_anim = &"l_ground"
+trigger_range = 250.0
+windup = 0.9
+radius = 260.0
+damage = 18
+cooldown = 2.4
+recovery = 0.9
+bypass_cap = true
+push_distance = 180.0
+patch = ExtResource("bb_yodong_ice")
+reuse_after = 6.0
+strike_sfx = &"e_heavy"
+strike_at_self = true
+resource_name = "giant_stomp"
+opening = ExtResource("stomp_open")
+
+[sub_resource type="Resource" id="Giant_form"]
+script = ExtResource("gf_script")
+look_mult = 1.5625
+body_mult = 1.4
+reach_mult = 1.3
+windup_add = 0.1
+stomp = SubResource("Giant_stomp")
+omen_delay = 0.4
+omen_time = 1.4
+grow_time = 1.0
+omen_shake = 0.12
+shock_shake = 0.55
+omen_vfx = ExtResource("gf_omen")
+grow_vfx = ExtResource("gf_grow")
+shock_vfx = ExtResource("hv_snow_ring")
+label = "얼음 거인"
+shock_radius = 260.0
+shock_push = 200.0
+shock_grunt_push = 420.0
+crack_scale = 3.2
+patch = ExtResource("bb_yodong_ice")
+patch_count = 4
+patch_spread = 320.0
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
 break_gauge_mult = 1.3
@@ -322,6 +373,7 @@ chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 frame = ExtResource("frame")
 extra_phase = SubResource("Phase_hell")
+giant_form = SubResource("Giant_form")
 
 [sub_resource type="Resource" id="M_shove"]
 script = ExtResource("2_attack")
@@ -408,7 +460,7 @@ boss_hp_by_hero = {
 boss_feel = SubResource("Boss_feel")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.35
-hires_render_scale = 3.5
+hires_render_scale = 5.0
 art_scale = 0.957
 shot_scale = 1.6
 sprite_offset = Vector2(0, -65)

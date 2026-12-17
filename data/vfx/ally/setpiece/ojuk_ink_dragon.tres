@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_paper.tres" id="9_moment"]
 
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_side.tres" id="9_beats"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/ojuk.tres" id="9_sound"]
+
 [resource]
 script = ExtResource("1_s")
 atlas = ExtResource("2_a")
@@ -25,3 +27,4 @@ puff_life = 0.0
 moment = ExtResource("9_moment")
 dragon_reach = 1.9
 act = ExtResource("9_beats")
+sound = ExtResource("9_sound")

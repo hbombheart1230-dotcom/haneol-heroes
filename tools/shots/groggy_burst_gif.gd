@@ -2,7 +2,6 @@ extends SceneTree
 ## 그로기 끝 밀쳐내기 gif (사용자 12-14): 실제 main에서 그 무대 우두머리를 그로기에 빠뜨리고 (기세를 꺾은 길, BossMomentum.GROGGY_NEXT)
 ## 그로기 끝을 hold초 뒤로 당긴 다음, 붙어 선 영웅이 터뜨림 예고 → 화면 끝까지 밀림 → 벽 튕김 → 휘청 → 다시 움직임까지 프레임을 찍는다
 ## (f_000.png… + times.txt, capture.yml gif_dir). 카메라는 게임 그대로. 결과 줄에 프레임마다 그리기 호출 평균·최대, 밀린 거리.
-## HH_AP_GROGGY_BURST=0이면 밀쳐내기 끔 (전 그리기 수 비교용, 같은 장면).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/groggy_burst_gif.gd -- <out 폴더> [무대 id] [영웅 id] [거리 px] [hold 초]
 
 var main: Node

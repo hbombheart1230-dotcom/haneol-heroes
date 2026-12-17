@@ -14,10 +14,7 @@ static func lines(u: UpgradeDef, build: RunBuild, stacks: Dictionary, steps: int
 	if u == null or build == null or build.hero == null:
 		return out
 	if major:
-		out.append_array(major_numbers(u))
-		var f := form_line(u, build.hero.major_pool)
-		if f != "" and not BranchShow.on():  # 새 갈래 표시면 패 아래 큰 글 (BranchShow.draw_close_line)
-			out.append(f)
+		out.append_array(major_numbers(u))  # 형 닫힘 줄은 패 아래 큰 글 (BranchShow.draw_close_line)
 		return out
 	var br := branch_line(u, build.hero.upgrade_pool, stacks, applied_steps(u, build, steps))
 	if br != "":
