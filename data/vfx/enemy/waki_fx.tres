@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://data/vfx/ramp/waki_deep.tres" id="ramp_wae"]
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
 
+[ext_resource type="Texture2D" path="res://assets/vfx/scorch.png" id="fresh_mark"]
 [sub_resource type="AtlasTexture" id="A_band"]
 atlas = ExtResource("3_atlas")
 region = Rect2(512, 512, 512, 128)
@@ -343,6 +344,10 @@ script = ExtResource("1_set")
 frame = ExtResource("frame")
 frame_ramp = ExtResource("ramp_wae")
 ground_tint = Color(0.13, 0.11, 0.09, 0.78)
+light = 0.5
+core_color = Color(1.0, 0.74, 0.45, 1)
+mark_art = ExtResource("fresh_mark")
+lit_ramp = ExtResource("ramp_wae")
 phase = SubResource("V_flag")
 hit_boost = 1.15
 strip_width_k = 1.8

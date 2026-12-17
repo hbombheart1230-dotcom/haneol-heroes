@@ -47,6 +47,22 @@ const BASE_TIER := 3
 @export_group("치는 순간")
 ## 단계마다 간판 기술(move_rank SIGNATURE) 치는 순간 흔들림 — 비면 영웅 cast_shake 그대로.
 @export var strike_shake: PackedFloat32Array = PackedFloat32Array()
+@export_group("새로 (대장 효과 12-17, 빛 허용)")
+## 시험 스위치 '대장 효과': false = 지금, true = 새로 (밝은 심 + 바닥 밝기별 빛/먹 + 빛 상한 올림 + 예고 자리 자국).
+@export var fresh: bool = false  # 대장 틀(boss_fx_frame.tres)만 켬 — 정예·중장 등급 틀은 그대로
+## 빛 상한 (새로): 보통, 어두운 바닥(EnemyFxSet.light ≥ 0.5)의 4단계 급(어려움·지옥).
+@export var fresh_glow_cap: float = 0.35
+@export var fresh_glow_cap_dark: float = 0.6
+## 밝은 심: 치는 순간 본 그림 밑 짧은 더하기 번쩍 (벌 core_color). 세기·크기(그림 대비)는 바닥 밝기 light로 먹(0)~빛(1) 사이.
+@export var core_time: float = 0.22
+@export var core_glow_ink: float = 0.5
+@export var core_glow_light: float = 2.4
+@export var core_size_ink: float = 0.55
+@export var core_size_light: float = 1.3
+## 예고 자리 자국 (벌 mark_art): 빨강 예고가 꺼진 자리에 바로 깔리는 바닥 그림 — 시간, 예고 크기 대비, 진하기.
+@export var mark_time: float = 2.2
+@export var mark_k: float = 1.15
+@export var mark_alpha: float = 1.0
 
 static var _cached: BossFxFrame
 static var _tiers := {}
@@ -101,20 +117,39 @@ func free_radius(v: SkillVfxData, t: int) -> float:
 	return free_size * float(ratio(t)["size"]) * (v.art_fill if v else 0.88) * 0.5
 
 
-## 틀에 맞춘 사본 (한 번 만들어 둠). ramp = 벌 띠 (비면 그림 색 그대로), tint = 바닥 먹 색.
-func staged(v: SkillVfxData, t: int, ramp: VfxRamp, tint: Color) -> SkillVfxData:
+## 벌 하나에 맞춘 사본: 새로면 벌의 바닥 밝기(light)로 띠·빛·밝은 심을 고르고, 지금이면 staged 그대로.
+func staged_for(v: SkillVfxData, t: int, fx: EnemyFxSet) -> SkillVfxData:
+	if not fresh or fx == null:
+		return staged(v, t, fx.frame_ramp if fx else null, fx.ground_tint if fx else Color(0, 0, 0, 0))
+	var ramp := fx.frame_ramp if fx.light < 0.5 else fx.lit_ramp  # 어두운 바닥: 그림 제 색(빈 lit_ramp) 또는 밝은 띠
+	return staged(v, t, ramp, fx.ground_tint, fx)
+
+
+## 이번 바닥의 빛 상한 (새로): 어두운 바닥 4단계 급이면 더 높게.
+func cap_for(t: int, fx: EnemyFxSet) -> float:
+	if not fresh or fx == null:
+		return glow_cap
+	return fresh_glow_cap_dark if fx.light >= 0.5 and t > BASE_TIER else fresh_glow_cap
+
+
+## 틀에 맞춘 사본 (한 번 만들어 둠). ramp = 벌 띠 (비면 그림 색 그대로), tint = 바닥 먹 색. fx = 새로 (밝은 심·빛 상한).
+func staged(v: SkillVfxData, t: int, ramp: VfxRamp, tint: Color, fx: EnemyFxSet = null) -> SkillVfxData:
 	if v == null:
 		return null
-	var key := "%d:%d:%d:%d:%s" % [get_instance_id(), v.get_instance_id(), t, ramp.get_instance_id() if ramp else 0, tint.to_html()]
+	var key := "%d:%d:%d:%d:%s:%d" % [get_instance_id(), v.get_instance_id(), t, ramp.get_instance_id() if ramp else 0,
+		tint.to_html(), fx.get_instance_id() if fx else 0]
 	var kept: SkillVfxData = _made.get(key)
 	if kept:
 		return kept
 	var r := ratio(t)
 	var d := v.duplicate() as SkillVfxData
-	d.glow = minf(glow * float(r["glow"]), glow_cap) if v.has_decal() or v.strip else v.glow
+	d.glow = minf(glow * float(r["glow"]), cap_for(t, fx)) if v.has_decal() or v.strip else v.glow
 	if glow_tint.a > 0.0 and is_gold(v.glow_color):  # 금빛 빛만 (보라·불 주황 등 그림 제 빛 색은 그대로)
 		d.glow_color = glow_tint
-	if d.ramp == null and ramp:
+	if fx:  # 새로: 빛 색 = 벌 밝은 심 색 (먹 바닥은 그림 값 그대로)
+		d.glow = maxf(d.glow, v.glow) if fx.light >= 0.5 else d.glow
+		d.glow_color = fx.core_color
+	if d.ramp == null and ramp:  # 새로 어두운 바닥: ramp = lit_ramp (비면 그림 제 색)
 		d.ramp = ramp
 	if not d.has_ink_shadow() and ink_shadow.a > 0.0:  # 틀 기본은 끔 (그리기 +1/그림): 벌이 그린 먹 그림자만
 		d.ink_shadow = ink_shadow
@@ -124,13 +159,13 @@ func staged(v: SkillVfxData, t: int, ramp: VfxRamp, tint: Color) -> SkillVfxData
 		d.decal_size = v.decal_size * float(r["size"])  # 판정 맞춤 그림은 판정이 정한다 (EnemyAttackFx.play의 fit)
 		d.decal_layers = 1  # 영웅 3단계 겹 +2는 시간 단계로 (같은 순간에 쌓지 않음)
 		if v.stack == null:  # 겹 크기는 본 그림 반지름에 대한 비율 — 등급 배율은 본 반지름(free_radius)에 한 번만
-			d.stack = _stack(d, tint)
+			d.stack = _stack(d, tint, fx)
 	_made[key] = d
 	return d
 
 
-## 잔향 → 바닥 먹 웅덩이 (본 그림의 사본에서).
-func _stack(main: SkillVfxData, tint: Color) -> VfxStackData:
+## 잔향 → 바닥 먹 웅덩이 (본 그림의 사본에서). 새로(fx): 밝은 심 → 잔향 (바닥은 예고 자리 자국이 대신, EnemyAttackFx.mark_telegraph).
+func _stack(main: SkillVfxData, tint: Color, fx: EnemyFxSet = null) -> VfxStackData:
 	var e := SkillVfxData.new()
 	e.count = 0
 	e.decal = main.decal
@@ -156,10 +191,57 @@ func _stack(main: SkillVfxData, tint: Color) -> VfxStackData:
 	g.ground_size = main.decal_size
 	g.ground_color = tint
 	var s := VfxStackData.new()
+	if fx:
+		s.layers = [core(main, fx), e] as Array[SkillVfxData]
+		s.delays = PackedFloat32Array([0.0, echo_at])
+		s.sizes = PackedFloat32Array([1.0, minf(echo_k, 1.0)])
+		return s
 	s.layers = [e, g] as Array[SkillVfxData]
 	s.delays = PackedFloat32Array([echo_at, ground_at])
 	s.sizes = PackedFloat32Array([minf(echo_k, 1.0), ground_k])
 	return s
+
+
+## 밝은 심 (새로): 본 그림 모양 그대로 아주 짧게 + 큰 더하기 번쩍 (벌 core_color). 바닥 밝기 light로 먹(작게)~빛(크게).
+func core(main: SkillVfxData, fx: EnemyFxSet) -> SkillVfxData:
+	var c := SkillVfxData.new()
+	c.count = 0
+	c.gold_ring = false
+	c.decal = main.decal
+	c.sheet = main.sheet
+	c.decal_size = main.decal_size
+	c.decal_grow = 1.0
+	c.decal_time = core_time
+	c.decal_fade_in = 0.02
+	c.decal_align = main.decal_align
+	c.decal_angle_deg = main.decal_angle_deg
+	c.decal_upright = main.decal_upright
+	c.art_fill = main.art_fill
+	c.ramp = main.ramp
+	c.glow = lerpf(core_glow_ink, core_glow_light, fx.light)
+	c.glow_size = lerpf(core_size_ink, core_size_light, fx.light)
+	c.glow_color = fx.core_color
+	return c
+
+
+## 예고 자리 자국 그림 (벌 mark_art, 새로만): 바닥 층 VfxGround에 깔 바닥 자국 자료 (벌마다 한 번).
+var _marks := {}
+
+
+func mark_vfx(fx: EnemyFxSet) -> SkillVfxData:
+	if not fresh or fx == null or fx.mark_art == null:
+		return null
+	var m: SkillVfxData = _marks.get(fx)
+	if m == null:
+		m = SkillVfxData.new()
+		m.count = 0
+		m.gold_ring = false
+		m.ground_art = fx.mark_art
+		m.ground_time = mark_time
+		m.ground_size = 100.0
+		m.ground_color = Color(1, 1, 1, mark_alpha)
+		_marks[fx] = m
+	return m
 
 
 ## 끝나는 때 (시험용): 본 그림·겹 중 가장 늦게 사라지는 때.

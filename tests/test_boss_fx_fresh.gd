@@ -1,0 +1,131 @@
+extends GdUnitTestSuite
+## 대장 효과 새로 (메인 12-17, 빛 허용): 밝은 심 · 바닥 밝기별 빛/먹 · 빛 상한 · 예고 자리 자국. 스위치 '대장 효과' 지금이면 예전 그대로.
+
+const SETS := ["waki_fx", "kurushima_fx", "shimazu_fx", "tsushima_fx", "galohan_fx", "galdahap_fx", "murongxi_fx",
+	"limanju_fx", "oshiwake_fx", "oidang_fx", "jungnim_fx", "mukpo_fx"]
+const K := EnemyAttackData.Kind
+
+var _was := true
+
+
+func before_test() -> void:
+	_was = BossFxFrame.data().fresh
+
+
+func after_test() -> void:
+	BossFxFrame.data().fresh = _was
+	SkillGrowthData.mode = -1
+
+
+func _fx(n: String) -> EnemyFxSet:
+	return load("res://data/vfx/enemy/%s.tres" % n) as EnemyFxSet
+
+
+func _art(fx: EnemyFxSet) -> SkillVfxData:
+	for src: EnemyFxSet in [fx.hero, fx]:
+		if src == null:
+			continue
+		for v: SkillVfxData in src.strike + src.impact:
+			if v and v.has_decal() and v.stack == null:
+				return v
+	return null
+
+
+## 열두 대장 모두 진영빛(빨강·금·보라 아님)과 자국 그림이 있다.
+func test_every_boss_has_core_colour_and_mark() -> void:
+	for n in SETS:
+		var fx := _fx(n)
+		assert_object(fx.mark_art).override_failure_message(n).is_not_null()
+		var c := fx.core_color
+		assert_bool(c.r > 0.75 and c.g > 0.7 and c.b > 0.4).override_failure_message(n + " 밝은 심은 밝은 색").is_true()
+		assert_bool(c.r - c.b > 0.5 and c.g < 0.6).override_failure_message(n + " 빨강 아님").is_false()
+
+
+## 새로: 본 그림 겹 = 밝은 심(0초) → 잔향. 밝은 심 빛은 바닥이 어두울수록 크다. 지금: 잔향 → 바닥 먹 (예전 그대로).
+func test_fresh_core_then_echo_and_now_keeps_old() -> void:
+	var f := BossFxFrame.data()
+	var dark := _fx("murongxi_fx")
+	var bright := _fx("mukpo_fx")
+	f.fresh = true
+	var vd := EnemyAttackFx.framed(_art(dark), dark, 3)
+	var vb := EnemyAttackFx.framed(_art(bright), bright, 3)
+	assert_float(vd.stack.delays[0]).is_equal(0.0)
+	assert_float(vd.stack.layers[0].decal_time).is_equal_approx(f.core_time, 0.001)
+	assert_float(vd.stack.layers[0].glow).is_greater(vb.stack.layers[0].glow)
+	assert_object(vd.stack.layers[0].glow_color).is_equal(dark.core_color)
+	f.fresh = false
+	var old := EnemyAttackFx.framed(_art(dark), dark, 3)
+	assert_int(old.stack.layers.size()).is_equal(2)
+	assert_float(old.stack.layers[1].ground_time).is_equal_approx(f.ground_time, 0.001)
+	assert_object(f.mark_vfx(dark)).is_null()
+	assert_float(old.glow).is_less_equal(f.glow_cap)
+
+
+## 빛 상한: 새로 0.35, 어두운 바닥 4단계 급 0.6, 지금 0.25. 어두운 바닥 새로는 frame_ramp 대신 lit_ramp(비면 그림 제 색).
+func test_glow_cap_and_ramp_by_ground() -> void:
+	var f := BossFxFrame.data()
+	var dark := _fx("murongxi_fx")
+	var bright := _fx("galohan_fx")
+	f.fresh = true
+	assert_float(f.cap_for(3, bright)).is_equal_approx(f.fresh_glow_cap, 0.001)
+	assert_float(f.cap_for(4, dark)).is_equal_approx(f.fresh_glow_cap_dark, 0.001)
+	assert_float(f.cap_for(4, bright)).is_equal_approx(f.fresh_glow_cap, 0.001)
+	var v := _art(dark)
+	assert_object(EnemyAttackFx.framed(v, dark, 3).ramp).is_same(v.ramp)  # 모용희: 띠 없이 얼음 제 색
+	var vb := _art(bright)
+	assert_object(EnemyAttackFx.framed(vb, bright, 3).ramp).is_same(vb.ramp if vb.ramp else bright.frame_ramp)
+	var w := _fx("waki_fx")
+	var plain := SkillVfxData.new()
+	plain.decal = dark.mark_art
+	assert_object(EnemyAttackFx.framed(plain, w, 3).ramp).is_same(w.lit_ramp)  # 와키: 보라 그림 제 색 대신 lit_ramp (보라 = 사임당 몫)
+	f.fresh = false
+	assert_float(f.cap_for(4, dark)).is_equal_approx(f.glow_cap, 0.001)
+
+
+## 예고 자리 자국: 내려찍기 = 예고 자리, 충격파 = 몸, 부채꼴 = 부채꼴 가운데, 직선 = 길 따라 (≤4장).
+func test_mark_spots_follow_the_telegraph() -> void:
+	var d := EnemyAttackData.new()
+	d.kind = K.SLAM
+	d.radius = 150.0
+	var o := Vector2(0, 0)
+	var t := Vector2(0, 300)
+	assert_object(EnemyAttackFx.mark_spots(d, o, t, Vector2.DOWN)[0]["pos"]).is_equal(t)
+	d.kind = K.SHOCKWAVE
+	assert_object(EnemyAttackFx.mark_spots(d, o, t, Vector2.DOWN)[0]["pos"]).is_equal(o)
+	d.kind = K.CONE
+	d.radius = 200.0
+	assert_object(EnemyAttackFx.mark_spots(d, o, t, Vector2.DOWN)[0]["pos"]).is_equal(Vector2(0, 100))
+	d.kind = K.CHARGE
+	d.length = 900.0
+	d.width = 60.0
+	var line := EnemyAttackFx.mark_spots(d, o, t, Vector2.RIGHT)
+	assert_int(line.size()).is_equal(EnemyAttackFx.MARK_LINE_MAX)
+	assert_float(float(line[-1]["pos"].x)).is_less(900.0)
+	d.kind = K.SLAM
+	d.radius = 0.0
+	assert_array(EnemyAttackFx.mark_spots(d, o, t, Vector2.DOWN)).is_empty()
+
+
+## 자국 자료: 벌 그림을 제 색 그대로, 틀 시간·진하기.
+func test_mark_vfx_from_set() -> void:
+	var f := BossFxFrame.data()
+	f.fresh = true
+	var fx := _fx("murongxi_fx")
+	var m := f.mark_vfx(fx)
+	assert_object(m.ground_art).is_same(fx.mark_art)
+	assert_float(m.ground_time).is_equal_approx(f.mark_time, 0.001)
+	assert_float(m.ground_color.a).is_equal_approx(f.mark_alpha, 0.001)
+	assert_object(f.mark_vfx(fx)).is_same(m)
+
+
+## 스위치 '대장 효과': 새로(기본)/지금 = 틀 fresh.
+func test_switch_flips_fresh() -> void:
+	var t := load("res://data/feel/test_toggles.tres") as TestTogglesData
+	var found := false
+	for it in t.items:
+		if String(it.get("id", "")) == "boss_fx_fresh":
+			found = true
+			assert_str(String(it["prop"])).is_equal("fresh")
+			assert_array(it["values"]).is_equal([true, false])
+			assert_int(int(it["default"])).is_equal(0)
+	assert_bool(found).is_true()

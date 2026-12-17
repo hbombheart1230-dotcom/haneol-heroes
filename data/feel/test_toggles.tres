@@ -98,4 +98,12 @@ items = Array[Dictionary]([{
 "prop": "on",
 "res": "res://data/vfx/ramp/lit_gate.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"boss_fx_fresh",
+"label": "대장 효과",
+"names": ["새로", "지금"],
+"prop": "fresh",
+"res": "res://data/feel/boss_fx_frame.tres",
+"values": [true, false]
 }])
