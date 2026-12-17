@@ -20,6 +20,8 @@ extends SkillDef
 ## 원일 때(fan 없음) 둘레로 갈라지는 금 그림 (사용자 12-14 '그림은 지금 게 좋다': 20.0 부채 금의 색·붓을 360°로 편 것, deg 360).
 ## 그림만 — 판정은 radius 원, 금 끝 = radius + ring_edge_px. 비면 금 없이 vfx_impact만.
 @export var ring_crack: FanWaveData
+## 여러 장 효과 (12-17, 스위치 '여러 장 효과' 새로): 착지 충격파가 칸을 넘기며 퍼진다 (원일 때). 비면 없음.
+@export var flip_cue: FlipbookCue
 ## 화면 흔들림 배율 (박자마다 흔들림 × 이것). 사용자 12-13 '4타 범위·이펙트 키워': 범위 ×1.3과 같은 비율.
 @export var shake_mult: float = 1.0
 @export_group("끌어당기기 (사용자 12-15 '밀지 않고 당기는 걸로')")
@@ -112,6 +114,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 	else:
 		if ring_crack:
 			FanWaveFx.spawn(ctx, ring_crack, center, Vector2.RIGHT, radius + ring_edge_px, vfx_level)
+		FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, Vector2.RIGHT, radius + ring_edge_px)
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()

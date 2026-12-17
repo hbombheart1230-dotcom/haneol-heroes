@@ -1,0 +1,84 @@
+extends GdUnitTestSuite
+## 여러 장 효과 방법 2·3 (12-17): 장 사이 섞기 몫(FlipbookData.mix_at)·타격 칸 시각(hit_time)·성좌진 코드 빛살(StarRayFx)·광개토 걸이.
+
+const SEAL := "res://data/vfx/flipbook/gw_conq_seal.tres"
+const WAVE := "res://data/vfx/flipbook/gw_quake_wave.tres"
+const GW := "res://data/heroes/gwanggaeto.tres"
+
+
+func _fb(blend: float) -> FlipbookData:
+	var d := FlipbookData.new()
+	d.hframes = 3
+	d.vframes = 2
+	d.fps = 10.0
+	d.blend = blend
+	return d
+
+
+func test_mix_off_is_zero() -> void:
+	var d := _fb(0.0)
+	assert_float(d.mix_at(0.09, 0)).is_equal(0.0)
+
+
+func test_mix_ramps_in_last_part_of_frame() -> void:
+	var d := _fb(0.5)  # 칸 0.1초, 끝 절반 동안 다음 칸으로
+	assert_float(d.mix_at(0.02, 0)).is_equal(0.0)
+	assert_float(d.mix_at(0.075, 0)).is_equal_approx(0.5, 0.001)
+	assert_float(d.mix_at(0.0999, 0)).is_greater(0.95)
+
+
+func test_mix_never_on_last_frame() -> void:
+	var d := _fb(1.0)
+	assert_float(d.mix_at(0.58, 5)).is_equal(0.0)
+
+
+func test_hit_time_is_hit_frame_start() -> void:
+	var d := _fb(0.0)
+	d.holds = PackedFloat32Array([1, 2, 1])
+	d.hit_frames = PackedInt32Array([2])
+	assert_float(d.hit_time()).is_equal_approx(0.3, 0.0001)
+	d.hit_frames = PackedInt32Array()
+	assert_float(d.hit_time()).is_equal(0.0)
+
+
+func test_new_sheets_load_and_line_up() -> void:
+	for p in [SEAL, WAVE]:
+		var d := load(p) as FlipbookData
+		assert_object(d.atlas).is_not_null()
+		assert_int(d.count()).is_equal(6)
+		assert_bool(d.rotate_with_dir).is_false()  # 위에서 본 바닥: 돌리지 않음
+	assert_float((load(WAVE) as FlipbookData).blend).is_greater(0.0)  # 방법 3: 퍼지는 고리는 장 사이 섞기
+	assert_float((load(SEAL) as FlipbookData).hit_time()).is_greater(0.0)  # 떨어지는 칸 뒤에 박힘
+
+
+func test_gwanggaeto_skills_carry_cues() -> void:
+	var h := load(GW) as HeroData
+	assert_object(h.kit.tap.get("flip_cue")).is_not_null()
+	assert_object(h.kit.counter.get("flip_cue")).is_not_null()
+
+
+func test_star_rays_grow_break_and_clear() -> void:
+	var fx := StarRayFx.new()
+	VfxRng.seed_for_test(7)
+	fx.add(Vector2(100, 100), 120.0)
+	assert_int(fx.ray_count()).is_equal(fx.data.rays)
+	assert_int(fx.spark_count()).is_equal(fx.data.sparks)
+	fx.step(0.05)
+	assert_int(fx.ray_count()).is_equal(fx.data.rays)
+	fx.step(fx.data.grow + fx.data.break_time)
+	assert_int(fx.ray_count()).is_equal(0)
+	fx.step(fx.data.spark_life.y)
+	assert_int(fx.spark_count()).is_equal(0)
+	fx.free()
+	VfxRng.reset()
+
+
+func test_star_rays_differ_per_star() -> void:
+	var fx := StarRayFx.new()
+	VfxRng.seed_for_test(3)
+	fx.add(Vector2.ZERO, 100.0)
+	fx.add(Vector2.ZERO, 100.0)
+	var n := fx.data.rays
+	assert_float(fx._rays[0][2]).is_not_equal(fx._rays[n][2])  # 별마다 각이 달라 복사본처럼 안 보임
+	fx.free()
+	VfxRng.reset()

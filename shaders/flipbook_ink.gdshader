@@ -14,10 +14,27 @@ uniform float jitter = 0.18;
 uniform float front_ink = 0.45;
 uniform float noise_uv = 2.3;
 uniform float erode_gain = 2.0;
+// 장 사이 섞기 (방법 3 가벼운 판, 12-17): 다음 칸 UV 사각·섞는 몫·바깥으로 미는 몫 (방사 흐름). mix_k 0이면 예전 그대로.
+uniform vec4 next_cell = vec4(0.0, 0.0, 1.0, 1.0);
+uniform float mix_k = 0.0;
+uniform float flow_push = 0.0;
+
+vec4 cell_tex(sampler2D t, vec4 r, vec2 l) {
+	vec2 cl = clamp(l, vec2(0.0), vec2(1.0));
+	float inside = step(abs(l.x - cl.x) + abs(l.y - cl.y), 0.0001);
+	return texture(t, r.xy + cl * r.zw) * inside;
+}
 
 void fragment() {
 	vec4 c = COLOR;
 	vec2 luv = (UV - cell.xy) / max(cell.zw, vec2(0.0001));
+	if (mix_k > 0.0) {  // 지금 칸은 조금 커지며(바깥으로 흘러) 다음 칸은 조금 작은 데서 다가오며 겹친다
+		vec2 d = luv - vec2(0.5);
+		vec4 a = cell_tex(TEXTURE, cell, vec2(0.5) + d / (1.0 + flow_push * mix_k));
+		vec4 b = cell_tex(TEXTURE, next_cell, vec2(0.5) + d * (1.0 + flow_push * (1.0 - mix_k)));
+		vec4 m = mix(a, b, mix_k);
+		c = m;  // 칸 그림 그대로 (FlipbookFx 노드 modulate는 셰이더 밖에서 곱해짐)
+	}
 	float n = texture(noise_tex, luv * noise_uv).r;
 	float u = clamp(dot(luv - vec2(0.5), normalize(axis)) + 0.5, 0.0, 1.0);
 	float front = reveal * (1.0 + soft) + (n - 0.5) * jitter;

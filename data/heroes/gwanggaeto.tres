@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
 [ext_resource type="Resource" path="res://data/voice/gwanggaeto.tres" id="vo_voice"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/gw_conq_seal_cue.tres" id="flip_conq"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/gw_quake_wave_cue.tres" id="flip_quake"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/gwanggaeto.tres" id="charge_steps"]
 [ext_resource type="Texture2D" path="res://assets/ui/heroes/gwanggaeto.png" id="card_art"]
@@ -139,6 +141,7 @@ hero_over_fx = true
 cast_lead = 0.1
 shake_mult = 1.3
 ring_crack = ExtResource("quake_ring_art")
+flip_cue = ExtResource("flip_quake")
 pull_px = 110.0
 air_launch_px = 70.0
 
@@ -263,6 +266,7 @@ core_launch_mult = 1.3
 core_stop = 0.13
 stamp_vfx = ExtResource("vs_conq_stamp")
 stamp_from_stage = 2
+flip_cue = ExtResource("flip_conq")
 fx_beats = ExtResource("conq_beats")
 beat_heavy = false
 vfx_cast = ExtResource("vfx_cast")

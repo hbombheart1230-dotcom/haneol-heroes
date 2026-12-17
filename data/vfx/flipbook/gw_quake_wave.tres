@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FlipbookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flipbook_data.gd" id="1_fb"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/gw_quake_wave.png" id="2_atlas"]
+
+[resource]
+resource_name = "뇌진격 착지 충격파 (6칸 + 장 사이 섞기, 방법 1+3)"
+script = ExtResource("1_fb")
+atlas = ExtResource("2_atlas")
+hframes = 3
+vframes = 2
+fps = 20.0
+holds = PackedFloat32Array(1, 1, 2, 1.5, 1.5, 2.5)
+hit_frames = PackedInt32Array(0)
+size_px = 400.0
+rotate_with_dir = false
+flip_when_left = false
+z_index = 1
+erode_from = 0.7
+blend = 0.6
+flow_push = 0.22
