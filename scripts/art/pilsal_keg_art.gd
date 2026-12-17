@@ -6,6 +6,7 @@ extends RefCounted
 const TEX := preload("res://assets/vfx/soda_keg.png")
 const SIZE := 5.2  # 몸 반지름 배 (12-18 영상: 4.2는 작아 위 띠에 묻힘)
 const PULSE := 0.04
+const MARK := preload("res://data/combat/boss_flag.tres")  # 답 표식 = 와키 군기와 같은 한지빛 고리 + 위 화살 (12-18 Codex '칠 대상임이 약함')
 
 
 static func draw(e: Enemy, r: float) -> void:
@@ -17,3 +18,4 @@ static func draw(e: Enemy, r: float) -> void:
 	e.draw_set_transform(Vector2(0, -r * 0.6), tilt, Vector2.ONE)
 	e.draw_texture_rect(TEX, Rect2(Vector2(-side * 0.5, -side * 0.6), Vector2(side, side)), false, c)
 	e.draw_set_transform(Vector2.ZERO)
+	BossFlagGuideLook.answer_mark(e, MARK, Vector2(0, -r * 0.6), t, 0.75 + 0.25 * sin(t * TAU * MARK.guide_pulse), true)
