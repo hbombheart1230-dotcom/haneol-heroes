@@ -7,6 +7,7 @@ extends Node2D
 ## 12-17 읽기 고침 (Codex·Claude 영상 검토: 갈고리가 잔해로 보이고 칠 곳이 안 보임): 굵은 사슬 + 땅 그림자, 갈고리 박힌 자리 먹 자국,
 ## 칠 곳(답 물체 자리)에 숨쉬는 한지빛 붓 고리, 칠 곳이 화면 밖이면 가장자리 붓 화살촉. 물 때 그리기 +4장 (그림자·자국·고리 둘).
 
+const LINKS := preload("res://data/fx/kur_chain_links.tres")  # 고리 이음 (12-17 사용자 '가', 스위치 '사슬 그림')
 const CHAIN := preload("res://assets/vfx/kur_chain.png")
 const HOOK := preload("res://assets/vfx/kur_hook.png")
 const SNAP := preload("res://assets/vfx/kur_snap.png")
@@ -22,6 +23,9 @@ const LEFT_T := 1.8  # 못 끊고 끝남: 갈고리는 빈 갑판에 박힌 채 
 
 enum Phase { FLY, BITE, SNAP, LEFT }
 
+## 단계가 바뀔 때 (BITE·SNAP·LEFT): at = 박힌 자리·끊긴 자리. 덧그림(fx-flipbook 흙 튐 등)이 여기 붙는다.
+signal phase_changed(phase: int, at: Vector2)
+
 var boss: WeakRef
 var aim := Vector2.ZERO
 var flight := 0.5
@@ -31,6 +35,8 @@ var _t := 0.0
 var _from := Vector2.ZERO
 var _sea := Vector2.ZERO
 var _target: WeakRef
+var _links: ChainLinks
+var _target_hp := -1
 
 
 static func make(e: Enemy, at: Vector2, fly: float) -> PilsalChainView:
@@ -45,6 +51,9 @@ static func make(e: Enemy, at: Vector2, fly: float) -> PilsalChainView:
 	v._from = PilsalHookAnswer.mouth(e)
 	e.get_parent().add_child(v)
 	v.global_position = Vector2.ZERO
+	if LINKS.enabled and LINKS.atlas:
+		v._links = ChainLinks.make(v, LINKS, Color(SHADOW, LINKS.shadow_alpha), Vector2(0, LINKS.shadow_drop))
+		v._links.begin_fly(v._from, at)
 	return v
 
 
@@ -52,6 +61,9 @@ func bite(target: Node2D = null) -> void:
 	phase = Phase.BITE
 	_t = 0.0
 	_target = weakref(target) if target else null
+	if _links:
+		_links.begin_bite(aim)
+	phase_changed.emit(phase, aim)
 
 
 func snap(at: Vector2) -> void:
@@ -60,6 +72,9 @@ func snap(at: Vector2) -> void:
 	_t = 0.0
 	var e := boss.get_ref() as Enemy if boss else null
 	_sea = (e.global_position + Vector2(0, e.body_radius * EnemySprite.look(e) * 0.25)) if e else _from
+	if _links:
+		_links.begin_snap(_from, at)
+	phase_changed.emit(phase, at)
 
 
 ## 답 창 끝·접힘: 끊기는 중이 아니면 바로 걷는다.
@@ -67,6 +82,9 @@ func release() -> void:
 	if phase == Phase.BITE:
 		phase = Phase.LEFT
 		_t = 0.0
+		if _links:
+			_links.begin_left()
+		phase_changed.emit(phase, aim)
 	elif phase == Phase.FLY:
 		queue_free()
 
@@ -78,7 +96,32 @@ func _process(delta: float) -> void:
 		_from = PilsalHookAnswer.mouth(e)
 	if (phase == Phase.SNAP and _t >= SNAP_T) or (phase == Phase.LEFT and _t >= LEFT_T):
 		queue_free()
+		return
+	if _links and phase == Phase.BITE:  # 칠 자리(답 물체)가 맞으면 그 둘레 고리가 흔들림
+		var te := _target.get_ref() as Enemy if _target else null
+		if te and is_instance_valid(te) and te.health:
+			if _target_hp >= 0 and te.health.current < _target_hp:
+				_links.hit(te.global_position)
+			_target_hp = te.health.current
+	if _links:
+		var fade := 1.0
+		if phase == Phase.SNAP:
+			fade = 1.0 - clampf(_t / SNAP_T, 0.0, 1.0)
+		elif phase == Phase.LEFT:
+			fade = 1.0 - ease(clampf(_t / LEFT_T, 0.0, 1.0), 2.5)
+		_links.tick(delta, _from, _tip(), fade)
 	queue_redraw()
+
+
+## 이번 틀 사슬 고리 가운데 (세계 좌표, 우두머리 쪽부터). 옛 그림이면 곧은 선 위 점들.
+func link_points() -> PackedVector2Array:
+	if _links:
+		return _links.centres()
+	var out := PackedVector2Array()
+	var tip := _tip()
+	for i in 13:
+		out.append(_from.lerp(tip, i / 12.0))
+	return out
 
 
 func _tip() -> Vector2:
@@ -91,6 +134,8 @@ func _tip() -> Vector2:
 
 
 func _chain(a: Vector2, b: Vector2, alpha: float, tint: Color = Color.WHITE) -> void:
+	if _links:  # 고리 이음이 그린다 (ChainLinks, MultiMesh)
+		return
 	var len := a.distance_to(b)
 	if len < 2.0:
 		return
@@ -145,7 +190,8 @@ func _draw() -> void:
 			InkPaint.wash(self, Vector2.ZERO, HOOK_PX * 0.75, Color(SHADOW, 0.6))
 		_chain(_from + SHADOW_DROP, tip + SHADOW_DROP, 1.0, SHADOW)  # 땅 그림자 (사슬이 갑판 위에 떠 있게)
 		_chain(_from, tip, 1.0)
-		_hook(tip, tip - _from, 1.0)
+		var pts := link_points()
+		_hook(tip, (tip - pts[pts.size() - 2]) if _links and pts.size() >= 2 else tip - _from, 1.0)  # 고리 이음: 마지막 고리 방향
 		draw_set_transform(Vector2.ZERO)
 		_mark()
 		return

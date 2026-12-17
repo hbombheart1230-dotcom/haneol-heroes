@@ -1,0 +1,207 @@
+class_name ChainLinks
+extends Node2D
+## 고리 이음 사슬 몸 (12-17 사용자 '가'): 베를레 줄(VerletRope) 위에 납작·옆면 고리를 번갈아 놓아 MultiMesh 한 번에 그린다.
+## 그리기 2회 (그림자 + 고리, 둘이 같은 MultiMesh). 날아감 = 출렁이며 펴짐, 박힘 = 팽팽 + 짧은 떨림, 끌림 = 고리마다 늦게 따라옴 (관성),
+## 끊김 = 우두머리 쪽 반이 튕겨 감기고 갈고리 쪽 반은 늘어져 떨어짐, 못 끊음 = 우두머리가 놓아 갈고리 쪽으로 늘어짐.
+## 상태 신호는 PilsalChainView가 begin_* 로 준다 (사슬 몸만 여기, 흙 튐 같은 덧그림은 fx-flipbook 쪽).
+
+enum Mode { FLY, BITE, SNAP, LEFT }
+
+const SHADER := preload("res://shaders/link_atlas.gdshader")
+
+var d: ChainLinksData
+var mode := Mode.FLY
+var a := VerletRope.new()  # 우두머리 쪽 (머리 = 뱃전)
+var b: VerletRope  # 끊긴 갈고리 쪽
+var _t := 0.0
+var _aim := Vector2.ZERO
+var _full := 0.0
+var _mm := MultiMesh.new()
+var _centres := PackedVector2Array()
+var _hit_at := Vector2.ZERO
+var _hit_left := 0.0
+var _kinds := PackedByteArray()  # 고리마다 아틀라스 칸 번호 (셰이더 INSTANCE_CUSTOM.x와 같음, v6 = 0 납작·1 옆면)
+
+
+static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vector2) -> ChainLinks:
+	var c := ChainLinks.new()
+	c.d = data
+	c.show_behind_parent = true
+	c._mm.transform_format = MultiMesh.TRANSFORM_2D
+	c._mm.use_colors = true
+	c._mm.use_custom_data = true
+	c._mm.mesh = _quad()
+	c._mm.instance_count = data.max_links
+	c._mm.visible_instance_count = 0
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER
+	for i in 2:  # 그림자 먼저 (뒤), 그다음 고리
+		var mi := MultiMeshInstance2D.new()
+		mi.multimesh = c._mm
+		mi.texture = data.atlas
+		mi.material = mat
+		if i == 0:
+			mi.position = drop
+			mi.modulate = shadow
+		c.add_child(mi)
+	parent.add_child(c)
+	return c
+
+
+static func _quad() -> ArrayMesh:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = PackedVector2Array([Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)])
+	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+
+func _setup(r: VerletRope) -> void:
+	r.gravity = Vector2(0, d.gravity)
+	r.damping = d.damping
+	r.iterations = d.iterations
+
+
+## 던짐: 뱃전에 뭉친 줄이 출렁이며 갈고리를 따라 펴진다.
+func begin_fly(from: Vector2, aim: Vector2) -> void:
+	mode = Mode.FLY
+	_aim = aim
+	_setup(a)
+	a.reset(from, from.lerp(aim, 0.08), d.points)
+	a.pin_tail = true
+	var perp := (aim - from).orthogonal().normalized()
+	for i in d.points:
+		a.push(i, perp * sin(TAU * float(i) / (d.points - 1)) * d.throw_wave)
+
+
+func begin_bite(aim: Vector2) -> void:
+	mode = Mode.BITE
+	_aim = aim
+	_t = 0.0
+
+
+## 끊김: 우두머리 쪽은 끝이 풀려 튕겨 감기고, 갈고리 쪽은 새 줄로 (끝이 풀려 늘어짐).
+func begin_snap(from: Vector2, cut: Vector2) -> void:
+	mode = Mode.SNAP
+	_t = 0.0
+	_full = from.distance_to(cut)
+	a.reset(from, cut, d.points)
+	a.pin_tail = false
+	a.push(d.points - 1, (from - cut).normalized() * d.recoil)
+	b = VerletRope.new()
+	_setup(b)
+	b.reset(_aim, cut, maxi(4, d.points / 2))
+	b.pin_tail = false
+
+
+## 못 끊고 끝: 우두머리가 놓아 갈고리 쪽으로 늘어진다.
+func begin_left() -> void:
+	mode = Mode.LEFT
+	_t = 0.0
+	a.pin_head = false
+	a.pin_tail = true
+
+
+## 칠 자리가 맞음: 둘레 고리를 흔들고 가까운 줄 점을 옆으로 민다 (관성으로 출렁).
+func hit(at: Vector2) -> void:
+	_hit_at = at
+	_hit_left = d.hit_t
+	var n := a.points.size()
+	if n < 3:
+		return
+	var perp := (a.points[n - 1] - a.points[0]).orthogonal().normalized()
+	for i in range(1, n - 1):
+		if a.points[i].distance_to(at) < d.hit_radius * 1.5:
+			a.push(i, perp * d.hit_push * (1.0 if i % 2 == 0 else -1.0))
+
+
+func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
+	_t += delta
+	_hit_left = maxf(_hit_left - delta, 0.0)
+	var straight := from.distance_to(tip)
+	match mode:
+		Mode.FLY:
+			a.set_length(straight * d.slack_fly)
+		Mode.BITE:
+			a.set_length(straight * (0.99 if _t < d.bite_taut_t else d.slack_bite))
+		Mode.SNAP:
+			a.set_length(_full * lerpf(1.0, d.reel_to, clampf(_t / 0.35, 0.0, 1.0)))
+	a.step(delta, from, tip if mode != Mode.LEFT else _aim)
+	if b:
+		b.step(delta, _aim, _aim)
+	_fill(alpha)
+
+
+func _shake(i: int, n: int) -> Vector2:
+	if mode != Mode.BITE or _t > d.bite_shake_t or n < 3:
+		return Vector2.ZERO
+	var dir := (a.points[n - 1] - a.points[0]).orthogonal().normalized()
+	var k := 1.0 - _t / d.bite_shake_t
+	return dir * d.bite_shake * k * sin(PI * float(i) / (n - 1)) * sin(_t * TAU * d.bite_shake_hz)
+
+
+func _fill(alpha: float) -> void:
+	_centres.clear()
+	_kinds.clear()
+	var n := 0
+	for r: VerletRope in ([a, b] if b else [a]):
+		n = _place(r, n, alpha)
+	_mm.visible_instance_count = n
+
+
+## 줄을 따라 고리를 pitch 간격으로 (짝수 = 납작, 홀수 = 옆면).
+func _place(r: VerletRope, n: int, alpha: float) -> int:
+	var pts := r.points.duplicate()
+	for i in pts.size():
+		pts[i] += _shake(i, pts.size())
+	var step := d.link_px * d.pitch
+	var s := step * 0.5
+	var walked := 0.0
+	var k := 0
+	for i in pts.size() - 1:
+		var seg := pts[i].distance_to(pts[i + 1])
+		while s <= walked + seg and n < d.max_links:
+			var t := (s - walked) / maxf(seg, 0.001)
+			var at := pts[i].lerp(pts[i + 1], t)
+			var ang := (pts[i + 1] - pts[i]).angle() - PI * 0.5 + deg_to_rad(d.jitter_deg) * _noise(k, 1)
+			var size := d.link_px * (1.0 + d.jitter_size * _noise(k, 2))
+			if _hit_left > 0.0 and at.distance_to(_hit_at) < d.hit_radius:
+				ang += deg_to_rad(d.hit_deg) * (_hit_left / d.hit_t) * sin(_hit_left * 60.0 + k)
+			_mm.set_instance_transform_2d(n, Transform2D(ang, Vector2.ONE * size, 0.0, at))
+			var cell := _cell(k)
+			_mm.set_instance_custom_data(n, Color(float(cell), 0, 0, 0))
+			_mm.set_instance_color(n, Color(1, 1, 1, alpha))
+			_centres.append(at)
+			_kinds.append(cell)
+			n += 1
+			k += 1
+			s += step
+		walked += seg
+	return n
+
+
+## 고리 k의 아틀라스 칸: 짝수 = 납작 계열, 홀수 = 옆면 계열. 여러 장이면 번호로 고정해 고른다.
+func _cell(k: int) -> int:
+	if not d.many:
+		return k % 2
+	var pool := d.face_cells if k % 2 == 0 else d.side_cells
+	if pool.is_empty():
+		return k % 2
+	return pool[int(floor((_noise(k, 3) * 0.5 + 0.5) * pool.size())) % pool.size()]
+
+
+## 고리 번호별 고정 값 -1~1 (매 틀 같음: 떨리지 않는 손그림 차이).
+static func _noise(k: int, salt: int) -> float:
+	return fposmod(sin(float(k) * 12.9898 + float(salt) * 78.233) * 43758.5453, 1.0) * 2.0 - 1.0
+
+
+## 이번 틀 고리 가운데 (부모 좌표 = 세계, PilsalChainView는 원점에 있다). 우두머리 쪽부터.
+func centres() -> PackedVector2Array:
+	return _centres
+
+
+func kinds() -> PackedByteArray:
+	return _kinds

@@ -173,4 +173,19 @@ items = Array[Dictionary]([{
 "prop": "on",
 "res": "res://data/feel/ally_fx.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"kur_chain_links",
+"label": "사슬 그림",
+"names": ["고리", "지금", "고리 여러 장"],
+"parts": [{
+"prop": "enabled",
+"res": "res://data/fx/kur_chain_links.tres",
+"values": [true, false, true]
+}, {
+"prop": "many",
+"res": "res://data/fx/kur_chain_links.tres",
+"values": [false, false, true]
+}],
+"values": [0, 1, 2]
 }])

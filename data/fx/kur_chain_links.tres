@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ChainLinksData" format=3]
+
+; 구루시마 쇠사슬 고리 이음 (12-17 사용자 '가'). 고리 그림 = Codex image_gen 두 장 (납작·옆면) → 아틀라스 (자르고 붙이기만).
+[ext_resource type="Script" path="res://scripts/data/chain_links_data.gd" id="1_cl"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kur_link_atlas.png" id="2_at"]
+
+[resource]
+script = ExtResource("1_cl")
+atlas = ExtResource("2_at")
