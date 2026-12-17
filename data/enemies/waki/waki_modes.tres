@@ -1,13 +1,16 @@
 [gd_resource type="Resource" script_class="BossModeSet" format=3]
 
+; 12-17: 기본 = normal (아주 빠름 틀, 빠르기 뺌) — 빠르기는 '대장 빠르기' 스위치 (BossSpeed, 기본 보통). 12-14~20.10은 vfast.
+
 [ext_resource type="Script" path="res://scripts/data/boss_mode_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/boss_mode_data.gd" id="5_md"]
 [ext_resource type="Resource" path="res://data/enemies/waki/mode_now.tres" id="2_now"]
 [ext_resource type="Resource" path="res://data/enemies/waki/mode_fast.tres" id="3_fast"]
 [ext_resource type="Resource" path="res://data/enemies/waki/mode_vfast.tres" id="4_vfast"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_normal.tres" id="6_normal"]
 
 [resource]
 script = ExtResource("1_set")
 boss_id = &"waegun_commander"
-modes = Array[ExtResource("5_md")]([ExtResource("2_now"), ExtResource("3_fast"), ExtResource("4_vfast")])
-pick = ExtResource("4_vfast")
+modes = Array[ExtResource("5_md")]([ExtResource("2_now"), ExtResource("3_fast"), ExtResource("4_vfast"), ExtResource("6_normal")])
+pick = ExtResource("6_normal")
