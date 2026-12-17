@@ -2,7 +2,7 @@ class_name PilsalBlowFx
 extends Node2D
 ## 필살 마지막 타 겉 (12-17 사용자 "필살기인 만큼 시각적으로 멋있게"): 대장마다 제 그림 한 장 (BossFrameData.pilsal_blow_art, Codex image_gen)을
 ## 굳은 범위 (PilsalRange) 위에 앞에서부터 펼쳐 쓸고 무겁게 걷는다. 빛보다 먹 무게 — 바탕 먹 번짐 한 겹 + 그림 한 장 (그리기 2장, 0.7초).
-## 원 범위면 그림을 둘레로 돌려 두 번 (그리기 3장).
+## 원 범위면 둥근 그림 한 장을 범위 가운데에 0.6→1.05배로 터뜨린다 (그리기 2장) — 걸어 나가도 거기 떨어져 맞는 것이 보이게.
 ## 빛 (12-17 사용자 "먹의 무게는 한계가 있어 … 빛도 써야 돼"): 더하기 섞기 자식 한 겹이 같은 그림을 대장 빛 색(pilsal_blow_light)으로
 ## 한 번 더 + 앞머리 밝은 속 번쩍 (그리기 +2장). 빨강(예고)·금(기꺾)·보라 아님.
 
@@ -70,7 +70,11 @@ func _draw_light() -> void:
 	var w := h * float(tex.get_width()) / float(tex.get_height())
 	var tw := float(tex.get_width())
 	if kind == PilsalRange.Kind.CIRCLE:
-		InkPaint.wash(_glow, center, exit * (0.5 + 0.6 * k), c)
+		var r := exit * (0.6 + 0.45 * k)
+		_glow.draw_set_transform(center, along.angle(), Vector2.ONE)
+		_glow.draw_texture_rect(tex, Rect2(-r, -r, r * 2.0, r * 2.0), false, c)
+		_glow.draw_set_transform(Vector2.ZERO)
+		InkPaint.wash(_glow, center, exit * 0.4, Color(1.0, 1.0, 1.0, 0.7 * flash))  # 가운데 속 번쩍
 		return
 	_glow.draw_set_transform(center, along.angle(), Vector2.ONE)
 	_glow.draw_texture_rect_region(tex, Rect2(w * 0.5 - w * k, -h * 0.5, w * k, h), Rect2(tw * (1.0 - k), 0.0, tw * k, float(tex.get_height())), c)
@@ -85,8 +89,10 @@ func _draw() -> void:
 	var w := h * float(tex.get_width()) / float(tex.get_height())
 	if kind == PilsalRange.Kind.CIRCLE:
 		InkPaint.wash(self, center, exit * 1.1, Color(INK, INK.a * fade))
-		for s in [0.0, PI]:
-			_sheet(center, along.angle() + s + _t * 1.5, exit * 2.0, exit * 0.9, k, fade)
+		var r := exit * (0.6 + 0.45 * k)
+		draw_set_transform(center, along.angle(), Vector2.ONE)
+		draw_texture_rect(tex, Rect2(-r, -r, r * 2.0, r * 2.0), false, Color(1, 1, 1, fade))
+		draw_set_transform(Vector2.ZERO)
 		return
 	draw_set_transform(center, along.angle(), Vector2.ONE)
 	InkPaint.wash_rect(self, Rect2(-w * 0.5, -h * 0.5, w, h), Color(INK, INK.a * fade))

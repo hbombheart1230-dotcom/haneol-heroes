@@ -266,7 +266,8 @@ static func clear(e: Enemy) -> void:
 		return
 	e.remove_meta(UNTIL)
 	e.remove_meta(MUST_HIT)
-	PilsalRange.clear(e)
+	if not e.has_meta(PilsalLateBlow.LATE):  # 늦은 타가 굳힌 범위를 쓰는 중
+		PilsalRange.clear(e)
 	e.remove_meta(SHOTS_LEFT)
 	e.remove_meta(REFLECTED)
 	if e.attack:

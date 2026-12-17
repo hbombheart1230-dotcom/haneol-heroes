@@ -88,6 +88,8 @@ static func tick(e: Enemy) -> void:
 	if p:
 		e.set_meta(CENTER, p.global_position)
 		e.set_meta(DIR, _dir(e, p))
+	if kind_of(e) == Kind.CIRCLE and e.attack and e.attack.has_meta(BossPilsalAnswer.ATTACK_MUST):
+		e.attack.aim_origin = e.get_meta(CENTER)  # 원 필살: 마지막 타의 제 예고·물보라가 범위와 같은 자리에 (걸어 나가도 거기 떨어져 맞는 것이 보임)
 	if e.has_meta(LOCK_AT) and EnemyAttack.now_sec() >= float(e.get_meta(LOCK_AT)):
 		e.set_meta(LOCKED, true)
 		var v := MetaRef.live(e, VIEW) as PilsalRangeView
@@ -95,6 +97,13 @@ static func tick(e: Enemy) -> void:
 			v.lock()
 		if Feedback.instance:
 			Feedback.instance.play(&"gugak_buk", 0.0, 1.1)  # 굳음: 북 한 번 (지금 내달아라)
+
+
+## 지금 굳힌다 (PilsalLateBlow: 접히는 필살의 늦은 타).
+static func lock_now(e: Enemy) -> void:
+	if active(e) and not e.has_meta(LOCKED):
+		e.set_meta(LOCK_AT, EnemyAttack.now_sec())
+		tick(e)
 
 
 ## 작은 필살: 치기 3·2·1초 전에 큰 붓 글 '삼'·'이'·'일'.
