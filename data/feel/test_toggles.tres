@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_drum.tres" id="ba_shimazu_drum"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/silla_relief_chief_now.tres" id="ba_osh_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/silla_relief_chief_reflect.tres" id="ba_osh_reflect"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/myeongnyang_kurushima_now.tres" id="ba_kur_now"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/myeongnyang_kurushima_hook.tres" id="ba_kur_hook"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_now.tres" id="bp_tsushima_pirate_chief_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_press.tres" id="bp_tsushima_pirate_chief_press"]
 
@@ -148,4 +150,12 @@ items = Array[Dictionary]([{
 "prop": "pick",
 "res": "res://data/enemies/boss_modes/silla_relief_chief.tres",
 "values": [ExtResource("ba_osh_now"), ExtResource("ba_osh_reflect")]
+}, {
+"default": 0,
+"id": &"boss_answer_myeongnyang_kurushima",
+"label": "구루시마 필살",
+"names": ["지금", "갈고리"],
+"prop": "pick",
+"res": "res://data/enemies/boss_modes/myeongnyang_kurushima.tres",
+"values": [ExtResource("ba_kur_now"), ExtResource("ba_kur_hook")]
 }])

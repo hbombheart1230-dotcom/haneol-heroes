@@ -208,6 +208,11 @@ func _answer(player: Player, e: Enemy, do_it: bool) -> void:
 			for n in get_nodes_in_group(BossPilsalAnswer.GROUP):
 				if n is EnemyArrow and (n as EnemyArrow).global_position.distance_to(player.global_position) < 110.0:
 					player.request_dash(((n as EnemyArrow).global_position - player.global_position).normalized())
+		elif do_it and BossPilsalAnswer.answering(e) and e.has_meta(PilsalHookAnswer.WHIRLS):  # 갈고리: 소용돌이 뒤로 (우두머리 → 소용돌이 → 영웅)
+			var wl: Array = e.get_meta(PilsalHookAnswer.WHIRLS)
+			if not wl.is_empty() and is_instance_valid(wl[0]):
+				var wp: Vector2 = (wl[0] as Node2D).global_position
+				player.global_position = player.global_position.move_toward(wp + (wp - e.global_position).normalized() * 120.0, 4.0)
 		elif do_it and BossPilsalAnswer.answering(e):
 			for w: Variant in e.get_meta(BossPilsalAnswer.TARGETS, []):  # 남은 첫 답 물체 곁으로 (손 입력 대신)
 				if is_instance_valid(w) and not (w as Enemy).health.is_dead():

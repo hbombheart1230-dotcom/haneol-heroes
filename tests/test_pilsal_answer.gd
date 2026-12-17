@@ -85,3 +85,16 @@ func test_oshiwake_reflect_frame() -> void:
 	assert_float(d.shot.projectile_speed).is_less(400.0)
 	assert_float(d.shot_first + d.shot_every * (d.count - 1)).is_less(d.time)  # 마지막 발도 창 안에
 	assert_float((load("res://data/combat/frame_silla.tres") as BossFrameData).check_time).is_equal(3.0)  # 기본 틀은 그대로
+
+
+## 12-17 구루시마 갈고리: 소용돌이는 영웅 양옆, 갈고리 줄이 소용돌이를 지나야 걸림.
+func test_kurushima_hook() -> void:
+	var sp := PilsalHookAnswer.spots(Vector2(0, -300), Vector2.ZERO, 190.0, 2)
+	assert_vector(sp[0]).is_equal(Vector2(190, 0))
+	assert_vector(sp[1]).is_equal(Vector2(-190, 0))
+	assert_bool(PilsalHookAnswer.crosses(Vector2(0, -300), Vector2.ZERO, Vector2(-190, 0), 95.0)).is_false()  # 곁에 서 있으면 안 걸림
+	assert_bool(PilsalHookAnswer.crosses(Vector2(0, -300), Vector2(-260, 120), Vector2(-190, 0), 95.0)).is_true()  # 소용돌이 뒤로 가면 걸림
+	var f := load("res://data/combat/boss_frame_kurushima_hook.tres") as BossFrameData
+	assert_float(f.check_time).is_equal(0.0)
+	assert_bool(f.pilsal_must_hit).is_true()
+	assert_float(f.pilsal_answer.hook_at).is_less(f.pilsal_answer.time)

@@ -31,6 +31,8 @@ static func data_of(e: Enemy) -> PilsalAnswerData:
 	var d := f.pilsal_answer if f else null
 	if d == null or d.kind == PilsalAnswerData.Kind.NONE:
 		return null
+	if d.kind == PilsalAnswerData.Kind.HOOK:
+		return d
 	return d if (d.shot if d.kind == PilsalAnswerData.Kind.REFLECT else d.target) else null
 
 
@@ -49,6 +51,9 @@ static func start(e: Enemy, label: String) -> float:
 		e.set_meta(SHOTS_LEFT, d.count)
 		e.set_meta(NEXT_SHOT, EnemyAttack.now_sec() + d.shot_first)
 		e.remove_meta(REFLECTED)
+		return _open(e, d, label, list)
+	if PilsalHookAnswer.is_hook(d):  # 소용돌이를 세우고 hook_at초에 갈고리 (PilsalHookAnswer)
+		PilsalHookAnswer.start(e, d)
 		return _open(e, d, label, list)
 	for at in spots(d, e, sp):
 		var w := sp.spawn_at(d.target, at)
@@ -111,6 +116,8 @@ static func ring(center: Vector2, r: float, n: int) -> PackedVector2Array:
 static func left(e: Enemy) -> int:
 	if e.has_meta(SHOTS_LEFT):
 		return 0 if e.has_meta(REFLECTED) else 1
+	if e.has_meta(PilsalHookAnswer.WHIRLS):
+		return PilsalHookAnswer.left(e)
 	var n := 0
 	for w: Variant in e.get_meta(TARGETS, []):
 		if is_instance_valid(w) and not (w as Enemy).health.is_dead():
@@ -123,6 +130,7 @@ static func tick(e: Enemy) -> void:
 	if not answering(e):
 		return
 	_shoot_due(e)
+	PilsalHookAnswer.tick(e)
 	if left(e) == 0:
 		e.remove_meta(UNTIL)
 		e.set_meta(OK, int(e.get_meta(OK, 0)) + 1)
@@ -224,6 +232,7 @@ static func clear(e: Enemy) -> void:
 
 static func _clear(e: Enemy) -> void:
 	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
+	PilsalHookAnswer.clear(e)  # HOOK: 소용돌이 걷음
 	for w: Variant in e.get_meta(TARGETS, []):
 		if is_instance_valid(w):
 			(w as Node).remove_from_group(GROUP)

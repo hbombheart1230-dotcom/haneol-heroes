@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
+
+; 구루시마 필살 답 2 '물살 쓰기' → (a) 갈고리 걸기 (12-17 메인 고름: 고정 거인이라 물살로 끌어들일 수 없음).
+; 기 모으는 동안 영웅 양옆 190px에 울돌목 소용돌이 둘, 3.4초에 뱃전 갈고리를 영웅에게 던진다. 갈고리 줄이 소용돌이를 지나면
+; 물살에 걸려 배가 기운다 → 기세를 꺾었다 + 그로기. 못 걸리면 마지막 타는 반드시 맞는다.
+[ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
+
+[resource]
+script = ExtResource("1_pa")
+kind = 4
+count = 2
+time = 3.8
+hook_at = 3.4
+whirl_radius = 95.0
+whirl_px = 190.0
+hint = "소용돌이를 사이에 두라"
