@@ -83,9 +83,9 @@ void fragment() {
 	float line_a = outer * mix(0.55, 1.0, dry);
 	vec3 out_col = mix(ink.rgb, col, src.a / max(src.a + line_a, 0.001));
 	out_col = mix(out_col, vec3(1.0, 0.98, 0.94), hit_white);
-	out_col = mix(out_col, ink.rgb, hit_ink * src.a);
-	float ink_rim = hit_ink * clamp(reach, 0.0, 1.0);
-	float a_out = clamp(src.a + line_a + ink_rim * 0.6, 0.0, 1.0);
+	out_col = mix(out_col, ink.rgb, hit_ink * src.a);  // 먹 실루엣: 몸은 먹, 바깥 윤곽 띠는 한지빛 (어두운 바닥에서도 모양이 읽히게)
+	out_col = mix(out_col, vec3(1.0, 0.98, 0.94), hit_ink * (1.0 - src.a));
+	float a_out = clamp(src.a + line_a * (1.0 + hit_ink * 0.8), 0.0, 1.0);
 	COLOR = vec4(out_col, a_out) * v_mod;
 	if (reveal < 0.999 || erode > 0.001) {
 		float rn = vnoise(cell * 0.06);
