@@ -36,7 +36,6 @@ uniform float ink_outline_px = 0.0;
 uniform float ink_outline_alpha = 0.0;
 uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
 #include "res://shaders/enemy_tone.gdshaderinc"
-#include "res://shaders/occlusion_hole.gdshaderinc"
 // 피격 번쩍임 (적마다 다름 → 적마다 재질 복제에 EnemySprite가 매 프레임 넣는다). 0이면 원래 색, 1이면 번쩍임 색.
 // 적마다 다른 값은 인스턴스별 shader 변수로 넘기지 않는다: S20(Adreno 650, GLES 3.2)에서 일부 적이 flash_color를
 // 엉뚱하게(순파랑) 읽었다. 재질을 적마다 복제하면 그리기 묶음이 깨진다 (22명에서 호출 +30). 그래서 modulate 알파에 실어 vertex가 푼다.
@@ -62,7 +61,6 @@ varying vec2 cell_v;
 
 void vertex() {
 	cell_v = VERTEX;
-	hole_v = VERTEX;
 	node_color = COLOR;
 	float fl = step(1.5, COLOR.a);  // 번쩍임은 modulate 알파에 실어 온다 (2 + 양, EnemySprite.FLASH_BASE). 그 동안 알파는 1.
 	flash_v = fl * clamp(COLOR.a - 2.0, 0.0, 1.0);
@@ -163,5 +161,4 @@ void fragment() {
 	// 몸 위에 테두리를 깔고 (몸이 있는 곳은 몸이 이긴다)
 	COLOR = mix(rim, col, a);
 	COLOR.a = max(col.a, rim.a);
-	COLOR.a *= hole_keep(hole_v);  // 영웅 가림 '나' (기본 꺼짐)
 }

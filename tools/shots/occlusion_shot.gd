@@ -1,6 +1,6 @@
 extends SceneTree
 ## 영웅 가림 처리 비교 (HeroOcclusion, 12-17): 우두머리를 세우고 영웅이 그 뒤(위쪽)를 왼쪽→오른쪽으로 지나간 뒤 앞으로 나온다.
-## 걸음마다 방법(지금·가림만·흐린 몸·붓 윤곽·둘레 흐림)을 바꿔 가며 같은 장면을 그려 <out>/m<방법>/f_000.png…·times.txt·still.png로 남긴다
+## 걸음마다 전(끔)·후(부분 붓획)·참고(온 윤곽)를 바꿔 가며 같은 장면을 그려 <out>/m<방법>/f_000.png…·times.txt·still.png로 남긴다
 ## (판마다 구역·빛·소품이 달라 따로 찍으면 비교가 흔들린다). 끝에 같은 자리에서 방법별 그리기 수 한 줄 [occl-bench].
 ## godot --path . --fixed-fps 30 --resolution 720x1280 -s res://tools/shots/occlusion_shot.gd -- <out> <stage> <hero> <boss id> [behind_y]
 ## 예: ... -- out/kur myeongnyang_1597 yi_sun_sin myeongnyang_kurushima -100
@@ -9,7 +9,7 @@ const STEPS := 60
 const WALK := 44  # 이만큼 뒤를 가로지르고 나머지에 앞으로 나온다
 const SPAN := 210.0
 const FRONT_Y := 150.0
-const MODES := [0, 3, 1, 4, 2]  # 지금·가림만·흐린 몸·붓 윤곽·둘레 흐림 (OcclusionData.Mode)
+const MODES := [0, 1, 2]  # 0 = 전(OcclusionData.on 끔: 영웅이 늘 위), 1 = 후(머리·무기·앞쪽 끊긴 붓획), 2 = 참고: 온 윤곽(12-18 고른 그림)
 
 
 func _initialize() -> void:
@@ -65,7 +65,7 @@ func _run() -> void:
 			off = Vector2(SPAN, lerpf(behind, FRONT_Y, (f - WALK) / float(STEPS - WALK - 1)))
 			p.facing = Vector2.DOWN
 		for m in MODES:
-			d.mode = m
+			_set_mode(d, m)
 			p.global_position = at + off
 			await RenderingServer.frame_post_draw
 			var img := _crop(main, at)
@@ -93,7 +93,7 @@ func _bench(p: Player, spot: Vector2, boss: String, hero: StringName) -> void:
 	var rounds := 40
 	for r in rounds + 3:
 		for m in MODES:
-			d.mode = m
+			_set_mode(d, m)
 			p.global_position = spot
 			await RenderingServer.frame_post_draw
 			if r >= 3:
@@ -101,8 +101,20 @@ func _bench(p: Player, spot: Vector2, boss: String, hero: StringName) -> void:
 	var outs: PackedStringArray = []
 	for m in MODES:
 		outs.append("%d:%.1f" % [m, sums[m] / float(rounds)])
-	d.mode = 0
+	_set_mode(d, 1)
 	print("[occl-bench] %s %s same scene draws, round-robin (mode:avg) %s" % [boss, hero, " ".join(outs)])
+
+
+## 0 끔 · 1 지금 값 · 2 온 윤곽 (머리 구간을 몸 전체로, 끊김 없음).
+var _keep := {}
+
+
+func _set_mode(d: OcclusionData, m: int) -> void:
+	if _keep.is_empty():
+		_keep = {"head_from": d.head_from, "dash_on": d.dash_on}
+	d.on = m != 0
+	d.head_from = -1.0 if m == 2 else float(_keep["head_from"])
+	d.dash_on = 1.2 if m == 2 else float(_keep["dash_on"])
 
 
 ## 우두머리 발 둘레를 자른다 (카메라는 영웅을 따라가므로 프레임마다 화면 자리를 다시 셈).
