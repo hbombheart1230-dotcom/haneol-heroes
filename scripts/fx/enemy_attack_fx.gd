@@ -235,8 +235,9 @@ static func strike(e: Enemy) -> void:
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
 	play(i, ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)
+	BossElementFx.impact(fx, int(d.kind), ip)  # 대장 원소 겹 (스위치 '대장 원소', 12-17)
 	if fr and not d.spawn_on_strike:
-		mark_telegraph(fr.mark_vfx(fx), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
+		mark_telegraph(BossElementFx.mark(fx, fr.mark_vfx(fx)), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
 
 
 ## 예고 자리 자국 (대장 효과 새로 12-17): 빨강 예고가 꺼진 그 자리에 바닥 자국 (몸 아래 바닥 층) — 빈 땅이 남지 않게.

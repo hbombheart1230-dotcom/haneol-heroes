@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FlipbookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flipbook_data.gd" id="1_fb"]
+[ext_resource type="Texture2D" path="res://assets/vfx/element/snow_burst.png" id="2_atlas"]
+
+[resource]
+resource_name = "여진 눈: 도끼 내려찍기 눈 터짐 (6칸, 방법 1)"
+script = ExtResource("1_fb")
+atlas = ExtResource("2_atlas")
+hframes = 3
+vframes = 2
+fps = 12.0
+holds = PackedFloat32Array(1, 1, 3, 3, 3, 4)
+hit_frames = PackedInt32Array(2)
+pivot = Vector2(0.5, 0.56)
+size_px = 300.0
+rotate_with_dir = false
+z_index = 5
+reveal_time = 0.06
+erode_from = 0.6

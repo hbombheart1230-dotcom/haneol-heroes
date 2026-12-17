@@ -69,6 +69,8 @@ enum Grade { NOW, STRONG, HERO }
 @export var link_art: Array[Texture2D] = []
 ## 이름에 맞는 그림으로 바꿔 끼우기 (새로만): {지금 그림 → 새 그림} — 오시와케 징 울림 = 땅 그림 → 징 울림 고리 등.
 @export var fresh_swap: Dictionary = {}
+## 대장 원소 (사용자 12-17, 스위치 '대장 원소'): 세력별 자연 원소 겹 + 원소 자국. 비면 없음.
+@export var element: BossElementData
 
 
 func swapped(v: SkillVfxData) -> SkillVfxData:

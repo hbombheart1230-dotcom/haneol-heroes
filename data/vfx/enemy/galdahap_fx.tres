@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_ring.tres" id="h_ring"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ground.png" id="fresh_mark"]
+[ext_resource type="Resource" path="res://data/vfx/element/jurchen_snow.tres" id="element"]
 [resource]
 script = ExtResource("1_set")
 frame = ExtResource("frame")
@@ -23,4 +24,5 @@ hit_boost = 1.3
 art_under_bodies = true
 grade = 2
 hero = ExtResource("h_hero")
+element = ExtResource("element")
 hero_only = Array[ExtResource("2_vfx")]([ExtResource("h_ring")])

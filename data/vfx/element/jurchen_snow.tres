@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossElementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_element_data.gd" id="1_el"]
+[ext_resource type="Script" path="res://scripts/data/flipbook_cue.gd" id="2_cue"]
+[ext_resource type="Script" path="res://scripts/data/element_props_data.gd" id="3_p"]
+[ext_resource type="Resource" path="res://data/vfx/element/snow_burst_cue.tres" id="4_burst"]
+[ext_resource type="Resource" path="res://data/vfx/element/snow_props.tres" id="5_props"]
+[ext_resource type="Texture2D" path="res://assets/vfx/element/snow_mark.png" id="6_mark"]
+
+[resource]
+resource_name = "여진 = 눈 (갈다합, 사용자 12-17)"
+script = ExtResource("1_el")
+element_name = "눈"
+cues = Array[ExtResource("2_cue")]([ExtResource("4_burst")])
+props = Array[ExtResource("3_p")]([ExtResource("5_props")])
+mark_art = ExtResource("6_mark")

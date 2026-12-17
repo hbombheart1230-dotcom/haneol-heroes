@@ -3,11 +3,12 @@ extends SceneTree
 ## (이어치기까지, 난이도 사본 그대로) 쥐여 주고 예고 시작부터 사슬 끝 회복까지 우두머리와 영웅 사이를 잘라 찍는다 (고리·덫이 영웅 둘레라).
 ## 기술 여럿을 한 폴더에 이어서 (f_000.png… + times.txt, capture.yml gif_dir). 키 뒤 3 = 3단계 데이터 (예: snow3).
 ## 영웅은 제자리 (무적·안 날아감, 갈고리 끝 베기만 끌려온 자리에 둠), 첫 타 전까지 둘 자리를 붙잡고 그 뒤 우두머리는 풀어 내딛기·돌진이 보이게. 전: HH_COMMIT=0.
+## HH_BOSS_ELEMENT = 대장 원소 0 연속 그림 · 1 코드 소품 · 2 지금.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/boss_move_gif.gd -- <out 폴더> [무대 id] [영웅 id] [기술 키들 trap+trap3] [기술마다 거리 px, +로 이음]
 
 const KEYS := {"trap": "사냥 덫", "cross": "십자 베기", "snow": "눈보라 고리", "gong": "징 울림 물결", "bow": "말 위 활 세 발",
 	"ring": "사냥 고리", "charge": "먼 돌진", "ride": "말 돌진", "shoulder": "어깨 밀어 돌진", "iron": "철기 돌진", "gongrun": "징 울려 돌진", "hook": "갈고리 창",
-	"leap": "사냥 도약", "pounce": "뛰어 덮치기"}
+	"leap": "사냥 도약", "pounce": "뛰어 덮치기", "axe": "도끼 내려찍기"}
 
 var main: Node
 
@@ -19,6 +20,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
+	if OS.get_environment("HH_BOSS_ELEMENT") != "":  # 대장 원소 0 연속 그림 · 1 코드 소품 · 2 지금 (12-17)
+		BossElementSwitch.data().mode = int(OS.get_environment("HH_BOSS_ELEMENT")) as BossElementSwitch.Mode
 	var stage := StringName(a[1] if a.size() > 1 else "hansan_1592")
 	var names := PackedStringArray()
 	var late := PackedInt32Array()  # 1 = 3단계 데이터에서 찾기

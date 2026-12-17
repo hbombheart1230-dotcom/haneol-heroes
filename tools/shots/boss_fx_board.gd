@@ -23,6 +23,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
+	if OS.get_environment("HH_BOSS_ELEMENT") != "":  # 대장 원소 0 연속 그림 · 1 코드 소품 · 2 지금 (12-17)
+		BossElementSwitch.data().mode = int(OS.get_environment("HH_BOSS_ELEMENT")) as BossElementSwitch.Mode
 	var stage := StringName(a[1])
 	var boss_path: String = a[2]
 	var mode := int(a[3]) if a.size() > 3 else 0

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ElementPropsData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/element_props_data.gd" id="1_p"]
+[ext_resource type="Texture2D" path="res://assets/vfx/element/snow_clumps.png" id="2_art"]
+
+[resource]
+resource_name = "여진 눈: 내려찍기 눈 덩이 + 눈가루 (방법 2)"
+script = ExtResource("1_p")
+art = ExtResource("2_art")
+hframes = 4
+vframes = 1
+count = 22
+size_px = Vector2(60, 130)
+speed = Vector2(320, 640)
+spread_deg = 75.0
+gravity = 1100.0
+life = 1.0
+spin = 160.0
+powder_count = 50
+powder_size_px = Vector2(16, 34)
+powder_speed = Vector2(60, 260)
+powder_gravity = 90.0
+powder_life = 1.6
+ring_k = 0.35

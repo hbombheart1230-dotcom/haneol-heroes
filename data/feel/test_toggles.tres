@@ -181,4 +181,12 @@ items = Array[Dictionary]([{
 "prop": "on",
 "res": "res://data/vfx/flipbook/flipbook_switch.tres",
 "values": [true, false]
+}, {
+"default": 1,
+"id": &"boss_element",
+"label": "대장 원소",
+"names": ["연속 그림", "코드 소품", "지금"],
+"prop": "mode",
+"res": "res://data/vfx/element/element_switch.tres",
+"values": [0, 1, 2]
 }])
