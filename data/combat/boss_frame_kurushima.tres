@@ -84,7 +84,6 @@ check_backdash_speed = 3.0
 check_feint_px = 0.0
 check_feint_speed = 2.5
 check_lock_input = 0.5
-check_lock_color = Color(0.22, 0.21, 0.23, 0.9)
 plain_break_time = 1.0
 guard_mult = 1.0
 frenzy_at = 0.5

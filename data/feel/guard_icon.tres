@@ -6,3 +6,5 @@
 [resource]
 script = ExtResource("1_gi")
 texture = ExtResource("2_tex")
+size_px = 38.0
+gap_px = 4.0
