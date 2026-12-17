@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
 [ext_resource type="Resource" path="res://data/vfx/ally/ally_spark.tres" id="2_hit"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/gyeongbok_juhwa.tres" id="3_show"]
+[ext_resource type="Texture2D" path="res://assets/ui/ally_call/gyeongbok_juhwa.png" id="call_icon"]
 
 [resource]
 script = ExtResource("1_ev")
@@ -32,3 +33,5 @@ strike_sfx = &"mat_fire"
 strike_pitch = 0.9
 strike_vfx = ExtResource("2_hit")
 show = ExtResource("3_show")
+call_icon = ExtResource("call_icon")
+call_name = "주화 일제 발사"

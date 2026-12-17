@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
 [ext_resource type="Resource" path="res://data/vfx/stage/cannon_splinter.tres" id="2_hit"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/myeongnyang_anwi.tres" id="3_show"]
+[ext_resource type="Texture2D" path="res://assets/ui/ally_call/myeongnyang_anwi.png" id="call_icon"]
 
 [resource]
 script = ExtResource("1_ev")
@@ -34,3 +35,5 @@ strike_sfx = &"e_gun"
 strike_pitch = 0.6
 strike_vfx = ExtResource("2_hit")
 show = ExtResource("3_show")
+call_icon = ExtResource("call_icon")
+call_name = "안위의 배"
