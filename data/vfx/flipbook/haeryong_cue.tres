@@ -8,5 +8,5 @@ resource_name = "해룡참 정점 여러 장 (정점 칸 = 0.36초, yi-fx-compos
 script = ExtResource("1_cue")
 flipbook = ExtResource("2_fb")
 delay = 0.25
-offset = Vector2(0.55, 0)
+offset = Vector2(0, 0)
 fit_k = 0.95

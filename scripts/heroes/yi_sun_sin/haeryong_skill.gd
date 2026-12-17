@@ -184,7 +184,8 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	if fx_beats:  # 짜인 연출: 용 머리 길 (center 기준 → 세계) + 맞는 적마다 그 시각에 (몸 위 호)
 		var path := (func(p: float) -> Vector2: return center + head.point(p)) if head else Callable()
 		FxBeatPlay.play(fx_beats, vfx_level, center, dir, reach + ring_edge_px, path, FxBeatPlay.hits_of(targets, 0.0, delays))
-	FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, dir, reach + ring_edge_px)  # 정점 여러 장 (스위치 '여러 장 효과')
+	var apex := center + head.point(1.0) if head else center + dir * (reach + ring_edge_px) * 0.55  # 용 머리 길 끝 = yi-fx-compose n_apex 자리 (그 박자는 새로면 건너뜀)
+	FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), apex, dir, reach + ring_edge_px)  # 정점 여러 장 (스위치 '여러 장 효과')
 	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)
 		return ctx.hit(en, damage), dragon.sweep_time if dragon else fan.wave_time, delays)
