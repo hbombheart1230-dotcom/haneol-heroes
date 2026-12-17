@@ -134,37 +134,42 @@ def judge(r, hero_med) -> str:
 
 
 def enemy_board(out: Path, rows: list, hero_med: dict, tag: str, dest: Path, kinds: tuple):
-    tw, th, cap = 96, 171, 22
+    tw, th, cap = 160, 284, 44
     whos = sorted({(KIND_BASE[r["kind"]], r["who"]) for r in rows if r["kind"] in kinds})
-    W = 190 + 10 * (tw + 4) + 30 + 230
+    W = 230 + 10 * (tw + 4) + 30 + 260
     H = 84 + len(whos) * (th + cap + 10)
     img = Image.new("RGB", (W, H), (24, 22, 20))
     d = ImageDraw.Draw(img)
     names = "·".join(KIND_NAME[k] for k in kinds)
-    d.text((10, 8), f"{names} 효과 판 ({tag}) — 왼쪽 = 보통, 오른쪽 = 어려움 (목표 = 정예 1·중장 2·대장 3단계, 어려움 +1)", font=font(18), fill="white")
-    d.text((10, 34), f"덮음 글자색: 주황 = 같은 단계 영웅 가운데 값의 {UNDER}배 밑, 하늘 = {OVER}배 위, 흰 = 맞음", font=font(15), fill=(220, 220, 220))
+    d.text((10, 8), f"{names} 효과 판 ({tag}) — 왼쪽 = 보통, 오른쪽 = 어려움 (목표 = 정예 1·중장 2·대장 3단계, 어려움 +1)", font=font(24), fill="white")
+    d.text((10, 42), f"덮음 글자색: 주황 = 같은 단계 영웅 가운데 값의 {UNDER}배 밑, 하늘 = {OVER}배 위, 흰 = 맞음", font=font(20), fill=(220, 220, 220))
     for bi, (base, w) in enumerate(whos):
         y = 84 + bi * (th + cap + 10)
         kind = next(r["kind"] for r in rows if r["who"] == w)
-        d.text((6, y + th // 2 - 30), KIND_NAME[kind], font=font(15), fill=(240, 220, 160))
+        d.text((6, y + th // 2 - 36), KIND_NAME[kind], font=font(19), fill=(240, 220, 160))
         nm = enemy_name(w)
-        for k, part in enumerate([nm[i:i + 8] for i in range(0, len(nm), 8)][:3]):
-            d.text((6, y + th // 2 - 8 + k * 18), part, font=font(14), fill="white")
+        for k, part in enumerate([nm[i:i + 9] for i in range(0, len(nm), 9)][:3]):
+            d.text((6, y + th // 2 - 8 + k * 24), part, font=font(19), fill="white")
         for gi in (0, 1):
             g = str(base + gi)
             mine = sorted([r for r in rows if r["who"] == w and r["stage"] == g], key=lambda r: r["slot"])
             for mi, r in enumerate(mine[:5]):
-                x = 190 + (gi * 5 + mi) * (tw + 4) + (30 if gi else 0)
+                x = 230 + (gi * 5 + mi) * (tw + 4) + (30 if gi else 0)
                 img.paste(frame(out / r["cell"], "boss", r["peak_i"]).resize((tw, th)), (x, y))
                 j = judge(r, hero_med)
                 col = (255, 170, 80) if j == "밑" else ((130, 200, 255) if j == "위" else (235, 235, 235))
-                d.text((x + 2, y + th + 2), f"{r['skill'][:5]} {r['cover_pct']:.1f}%", font=font(12), fill=col)
-        x = 190 + 10 * (tw + 4) + 40
+                d.text((x + 2, y + th + 2), r["skill"][:8], font=font(17), fill=(235, 235, 235))
+                d.text((x + 2, y + th + 22), f"덮음 {r['cover_pct']:.1f}%", font=font(17), fill=col)
+        x = 230 + 10 * (tw + 4) + 40
         for gi in (0, 1):
             g = str(base + gi)
             h = hero_med.get(g, {"cover_pct": 0, "contrast": 0, "duration_ms": 0})
-            d.text((x, y + 20 + gi * 60), f"{'보통' if gi == 0 else '어려움'} 목표 {g}단계", font=font(14), fill=(240, 220, 160))
-            d.text((x, y + 40 + gi * 60), f"영웅 덮음 {h['cover_pct']:.1f}% · 대비 {h['contrast']:.0f}", font=font(14), fill="white")
+            d.text((x, y + 30 + gi * 90), f"{'보통' if gi == 0 else '어려움'} 목표 {g}단계", font=font(19), fill=(240, 220, 160))
+            d.text((x, y + 56 + gi * 90), f"영웅 덮음 {h['cover_pct']:.1f}%", font=font(19), fill="white")
+    half = 84 + 6 * (th + cap + 10)  # 여섯 줄씩 반으로 (한 장이면 글자가 작아 못 읽음, Codex 12-17)
+    img.crop((0, 0, W, min(half, H))).save(dest.with_name(dest.stem + "_1.png"))
+    if H > half:
+        img.crop((0, half, W, H)).save(dest.with_name(dest.stem + "_2.png"))
     img.save(dest)
 
 
