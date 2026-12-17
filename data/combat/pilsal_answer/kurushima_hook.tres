@@ -13,4 +13,4 @@ time = 3.8
 hook_at = 3.4
 whirl_radius = 85.0
 whirl_px = 260.0
-hint = "소용돌이를 사이에 두라"
+hint = "소용돌이 뒤로 비켜서라"

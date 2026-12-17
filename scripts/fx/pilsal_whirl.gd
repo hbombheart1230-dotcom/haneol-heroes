@@ -15,7 +15,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var r := radius * (1.15 if caught else 1.0)
+	var r := radius * (1.5 if caught else 1.0)  # Codex 12-17: 걸리는 순간을 크게
 	InkPaint.stamp(self, InkPaint.BRUSH_RING, Vector2.ZERO, -_t * 2.4, Vector2.ONE * r * 2.3, Color(0.03, 0.05, 0.08, 0.45))
 	InkPaint.stamp(self, InkPaint.BRUSH_RING, Vector2.ZERO, -_t * 2.4, Vector2.ONE * r * 2.0, color)
 	InkPaint.stamp(self, InkPaint.BRUSH_RING, Vector2.ZERO, _t * 3.4, Vector2.ONE * r * 1.25, Color(color, color.a * 0.8))
