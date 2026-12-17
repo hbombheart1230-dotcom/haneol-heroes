@@ -19,9 +19,7 @@ static func impact(fx: EnemyFxSet, kind: int, ip: Dictionary) -> void:
 	var dir: Vector2 = ip.get("dir", Vector2.RIGHT)
 	var r := maxf(float(ip.get("fit", 0.0)), 60.0)
 	if BossElementSwitch.now() == BossElementSwitch.Mode.FLIPBOOK:
-		var c := fx.element.cue_for(kind)
-		if c:
-			_cue(c, parent, pos, dir, r)
+		FlipbookFx.cue(fx.element.cue_for(kind), 0, pos, dir, r)  # 연속 그림 플레이어 (fx-flipbook 545eb963 HOWTO)
 	else:
 		ElementPropsFx.spawn(fx.element.props_for(kind), parent, pos, r)
 
@@ -39,15 +37,6 @@ static func mark(fx: EnemyFxSet, m: SkillVfxData) -> SkillVfxData:
 		e.ground_art = fx.element.mark_art
 		_marks[m] = e
 	return e
-
-
-static func _cue(c: FlipbookCue, parent: Node, pos: Vector2, dir: Vector2, r: float) -> void:
-	for more in c.also:
-		if more != c:
-			_cue(more, parent, pos, dir, r)
-	var fwd := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.RIGHT
-	var at := pos + (fwd * c.offset.x + fwd.orthogonal() * c.offset.y) * r
-	FlipbookFx.spawn(c.flipbook, parent, at, fwd, r * c.fit_k if c.fit_k > 0.0 else 0.0)
 
 
 static func _parent() -> Node:
