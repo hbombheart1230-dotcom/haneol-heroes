@@ -8,7 +8,8 @@ const COLOR := Color(0.78, 0.14, 0.1, 0.72)
 const LOCKED := Color(0.86, 0.12, 0.08, 0.9)
 const WASH := Color(0.55, 0.06, 0.04, 0.08)  # 속은 옅게, 테는 진하게 (12-17 검토: 영웅·사슬이 묻힘)
 const LONG := 2400.0
-const ARROW_T := 0.9
+const ARROW_T := 1.4  # 0.9는 짧아 못 봄 (Codex v4)
+const FLASH_T := 0.35  # 굳는 순간 테 한 번 한지빛 번쩍
 const ARROW_COL := Color(0.97, 0.94, 0.86)  # 띠 길이 (화면 밖까지)
 
 var boss: WeakRef
@@ -62,6 +63,8 @@ func _draw() -> void:
 		PilsalRange.Kind.CIRCLE:
 			InkPaint.wash(self, c, exit, wash)
 			_rim(c, exit, col)
+			if _lock_t >= 0.0 and _lock_t < FLASH_T:  # 굳음: 테 위로 넓은 한지빛 획이 한 번 번쩍 (빨강 테는 그대로)
+				_rim(c, exit, Color(ARROW_COL, 0.9 * (1.0 - _lock_t / FLASH_T)), 2.2)
 			for i in 4:
 				_out_arrow(c, Vector2.from_angle(TAU * i / 4.0 + PI * 0.25), exit)
 		PilsalRange.Kind.CHARGE:
@@ -80,13 +83,15 @@ func _band(c: Vector2, along: Vector2, out: Vector2, exit: float, col: Color, wa
 		var o: Vector2 = c + out * exit * s
 		InkPaint.along(self, InkPaint.STROKE, o - along * LONG * 0.5, o + along * LONG * 0.5, w * 1.9, Color(0.02, 0.01, 0.02, 0.55 * col.a))
 		InkPaint.along(self, InkPaint.STROKE, o - along * LONG * 0.5, o + along * LONG * 0.5, w, col)
+		if _lock_t >= 0.0 and _lock_t < FLASH_T:  # 굳음: 테 한 번 한지빛 번쩍
+			InkPaint.along(self, InkPaint.STROKE, o - along * LONG * 0.5, o + along * LONG * 0.5, w * 2.2, Color(ARROW_COL, 0.9 * (1.0 - _lock_t / FLASH_T)))
 		_out_arrow(c, out * s, exit)
 
 
 ## 원 테: 짧은 붓 획을 둘레에 이어 또렷한 선 (먹 그림자 위). 붓 고리 한 장은 테가 넓게 번져 속까지 붉게 보였음 (12-17 v3).
 ## 같은 붓 그림이라 한 번에 그려진다 (그리기 +1 그림자 +1).
-func _rim(c: Vector2, r: float, col: Color) -> void:
-	var w := 16.0 if _lock_t >= 0.0 else 11.0
+func _rim(c: Vector2, r: float, col: Color, wk: float = 1.0) -> void:
+	var w := (16.0 if _lock_t >= 0.0 else 11.0) * wk
 	var n := 28
 	for k in [0, 1]:
 		var ink := Color(0.02, 0.01, 0.02, 0.55 * col.a) if k == 0 else col
