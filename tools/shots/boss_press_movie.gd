@@ -195,6 +195,8 @@ func _answer(player: Player, e: Enemy, do_it: bool) -> void:
 		t += 1.0 / 60.0
 		lowest = mini(lowest, player.health.current)
 		forced = forced or e.has_meta(BossPilsalAnswer.MUST_HIT)
+		if not do_it:  # 안 함: 그 자리에 서 있다 (밀려 화면 밖으로 가지 않게)
+			player.global_position = Vector2(0, 160)
 		if bb and bb.state == BossBigBeat.State.WAIT and e.attack:  # 영상만: 같은 종류 연속 막기가 필살 시작을 계속 미루지 않게 (구루시마)
 			e.attack.last_kind = -1
 		if OS.has_environment("HH_PRESS_DEBUG") and int(t * 60) % 20 == 0 and BossPilsalAnswer.answering(e):
