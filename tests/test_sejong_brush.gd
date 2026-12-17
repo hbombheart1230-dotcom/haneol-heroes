@@ -172,3 +172,18 @@ func test_sundial_pulse_ripples_once() -> void:
 
 func test_sejong_skill_art_is_stroke_revealed() -> void:
 	assert_bool(StrokeReveal.data().heroes.has("sejong")).is_true()
+
+
+## 12-17 S20: 글자 조각은 써진 방울 수가 바뀔 때만 다시 그린다 (다 써진 뒤·움직일 때는 그대로 — 스물여덟 자 GDScript 시간).
+func test_glyph_ink_redraws_only_while_writing() -> void:
+	var d: GlyphWriteData = load("res://data/vfx/glyph_write.tres")
+	var g: GlyphInk = auto_free(GlyphInk.new())
+	g.ch = "ㅎ"
+	g.data = d
+	assert_bool(g.set_shown(0.5)).is_true()
+	assert_bool(g.set_shown(0.5)).is_false()
+	assert_bool(g.set_shown(1.0)).is_true()
+	assert_bool(g.set_shown(1.0)).is_false()
+	g.show_at(Vector2(30, 40), 1.0, Color(1, 0.8, 0.2, 0.5))  # 옮김·색은 다시 그리지 않음
+	assert_bool(g.set_shown(1.0)).is_false()
+	assert_vector(g.position).is_equal(Vector2(30, 40))
