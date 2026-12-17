@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="BossFrameData" format=3]
+
+; 모용희 필살 답 시험 틀 (12-17 사용자: 대장마다 제 답 + "필살기가 발동되면 무조건 맞는다"): 원래 틀 그대로에
+; 셈 막대 끔(check_time 0 — 연타로 안 접힘), 답 murongxi_seals, 못 하면 마지막 칼은 반드시 맞음. 졸개·소환 그대로.
+
+[ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
+[ext_resource type="Resource" path="res://data/combat/murongxi_calls.tres" id="9_calls"]
+[ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
+[ext_resource type="Resource" path="res://data/combat/pilsal_answer/murongxi_seals.tres" id="pa_answer"]
+
+[sub_resource type="Resource" id="Greed_shrug"]
+script = ExtResource("2_atk")
+resource_name = "greed_shrug"
+kind = 2
+anim = &"slam"
+trigger_range = 150.0
+windup = 0.55
+radius = 150.0
+bypass_cap = true
+damage = 15
+cooldown = 1.6
+recovery = 0.6
+frame_hp_frac = 0.11
+pull_time = 0.25
+push_distance = 360.0
+
+[sub_resource type="Resource" id="Brace_boss"]
+script = ExtResource("3_brace")
+streak_time = 1.2
+streak_gap = 0.75
+cooldown = 4.0
+attack = SubResource("Greed_shrug")
+
+[resource]
+script = ExtResource("1_bf")
+armor = 0.25
+hp_mult = 0.58
+big_hit_frac = 0.32
+read_level = 1
+read_window = 1.0
+read_slack = 0.1
+read_min_windup = 0.4
+brace = SubResource("Brace_boss")
+gap_mult = 0.85
+chain_min_tell = 0.45
+step_px = 180.0
+step_speed_mult = 1.5
+step_back = 0.4
+step_stuck = 0.2
+hold_scale = 0.5
+pilsal_lines = PackedFloat32Array(0.8, 0.39)
+pilsal_repeat = 27.0
+pilsal_hit_frac = 0.34
+pilsal_final_windup = 1.8
+check_time = 0.0
+check_armor = 0.4
+check_k = Dictionary[StringName, float]({
+&"gwanggaeto": 18.0,
+&"sejong": 20.0,
+&"shin_saimdang": 8.0,
+&"yi_sun_sin": 35.0
+})
+check_k_default = 20.0
+groggy_time = 3.2
+groggy_mult = 3.0
+groggy_cap = 0.3
+momentum_stacks = 3
+calls = ExtResource("9_calls")
+skill_break = ExtResource("10_sb")
+check_window_count = 2
+check_simple_bar = true
+check_bar_k_mult = 1.0
+check_cc_k = 20.0
+cc_cover = true
+check_window_reach = 160.0
+check_window_reach_margin = 30.0
+check_window_cap = 1.0
+check_window_min_at = 0.5
+check_window_gap = 0.8
+check_window_fallback_at = 2.0
+check_window_time = 0.8
+check_window_grace = 0.5
+check_window_k_mult = 4.0
+check_backdash_px = 270.0
+check_backdash_speed = 3.0
+check_feint_px = 60.0
+check_feint_speed = 2.5
+check_lock_input = 0.5
+plain_break_time = 1.0
+guard_mult = 1.0
+plant_scale = 1.0
+frenzy_at = 0.5
+frenzy_invuln = 7.0
+frenzy_cooldown_mult = 0.85
+frenzy_speed_mult = 1.15
+control_grace = 0.6
+control_grace_windup = 0.8
+crowd_wait_big = true
+pilsal_must_hit = true
+pilsal_range_kind = 1
+pilsal_answer = ExtResource("pa_answer")

@@ -57,10 +57,13 @@ func test_icon_sits_above_body_without_sprite() -> void:
 func test_hud_nudge_moves_down_and_aside_only_near_top() -> void:
 	var d := GuardIconData.get_default()
 	var off := Vector2(0, -200)
-	assert_vector(GuardIcon.hud_nudge(off, 400.0, 1280.0, 1.0, d)).is_equal(off)  # 아래면 그대로
-	var n := GuardIcon.hud_nudge(off, 50.0, 1280.0, 1.0, d)
-	assert_float(n.y).is_equal_approx(-200.0 + 1280.0 * d.hud_frac - 50.0, 0.01)
-	assert_float(n.x).is_equal_approx(d.size_px * d.hud_side_k, 0.01)
+	var top := -200.0 + d.size_px * 0.5 + d.gap_px
+	assert_vector(GuardIcon.hud_nudge(off, top, 60.0, 400.0, 1280.0, 1.0, d)).is_equal(off)  # 아래면 그대로
+	var n := GuardIcon.hud_nudge(off, top, 60.0, 150.0, 1280.0, 1.0, d)  # 위 칸에 걸림 → 머리 옆, 머리 높이
+	assert_float(n.x).is_equal_approx(60.0 + d.size_px * 0.6, 0.01)
+	assert_float(n.y).is_equal_approx(top + d.size_px * 0.5, 0.01)
+	var hi := GuardIcon.hud_nudge(off, top, 60.0, -100.0, 1280.0, 1.0, d)  # 머리 옆도 걸리면 그만큼 더 내림
+	assert_float(hi.y - (off.y + (1280.0 * d.hud_frac + 100.0))).is_greater_equal(-0.01)
 
 
 func test_number_goes_to_body_when_not_guarding() -> void:

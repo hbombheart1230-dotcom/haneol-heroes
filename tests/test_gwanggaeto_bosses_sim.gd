@@ -33,7 +33,7 @@ func _run(boss: String, hero: String, s: int, miss: float) -> Dictionary:
 		sim.call(&"on_stage", STAGE, grown[0])
 	await sim.setup(BAL.boss_for(BOSSES[boss], grown[0]), s)
 	sim.miss_rate = miss
-	var r := sim.run(BossSim.Bot.DODGE, 200.0)
+	var r := sim.run(BossSim.Bot.DODGE, 240.0)  # 대장 속도 기본 '아주 빠르게' (사용자 20.10)에 맞춰 200→240 (메인 승인 12-17); 이기기 단언은 그대로
 	sim.free_all()
 	return r
 

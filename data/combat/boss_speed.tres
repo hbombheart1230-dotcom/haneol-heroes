@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BossSpeedSet" format=3]
+
+; 대장 빠르기 묶음 (BossSpeed, 12-17): 단계 = 와키 설정의 빠르기 숫자 (지금 / 빠름 / 아주 빠름), 모든 대장에.
+; 기본 = 아주 빠름 (메인 12-17: 사용자는 모든 대장이 와키 수준이길 기대). 시험판 스위치 "boss_speed" 차례 = levels 차례.
+[ext_resource type="Script" path="res://scripts/data/boss_speed_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/boss_mode_data.gd" id="2_md"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_now.tres" id="3_n"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_fast.tres" id="4_f"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_vfast.tres" id="5_v"]
+
+[resource]
+script = ExtResource("1_set")
+levels = Array[ExtResource("2_md")]([ExtResource("3_n"), ExtResource("4_f"), ExtResource("5_v")])
+pick = ExtResource("5_v")
+toggle_id = &"boss_speed"

@@ -12,7 +12,7 @@ func test_press_sets_exist_and_default_to_now() -> void:
 		var s := BossModePick.set_for(id)
 		assert_object(s).override_failure_message(String(id)).is_not_null()
 		assert_str(String(s.pick.id)).is_equal("now")
-		assert_int(s.modes.size()).is_equal(2)
+		assert_int(s.modes.size()).is_greater_equal(2)
 	assert_str(String(BossModePick.set_for(&"waegun_commander").boss_id)).is_equal("waegun_commander")
 	assert_object(BossModePick.set_for(&"cc_frog")).is_null()
 
@@ -53,7 +53,7 @@ func test_groggy_after_dodge_by_choice() -> void:
 
 
 func test_switches_are_listed_and_default_to_now() -> void:
-	var want := {"boss_press_yodong_murongxi": 2, "boss_press_tsushima_pirate_chief": 2, "waki_flags": 2, "waki_dodge_groggy": 3}
+	var want := {"boss_press_yodong_murongxi": 3, "boss_press_tsushima_pirate_chief": 2, "boss_answer_noryang_shimazu": 2, "boss_answer_silla_relief_chief": 2, "boss_answer_myeongnyang_kurushima": 2}
 	var seen := 0
 	for it in TestToggles.items():
 		var id := String(it.get("id", ""))
@@ -61,7 +61,26 @@ func test_switches_are_listed_and_default_to_now() -> void:
 			seen += 1
 			assert_int((it["names"] as Array).size()).override_failure_message(id).is_equal(int(want[id]))
 			assert_int(int(it.get("default", -1))).override_failure_message(id).is_equal(0)
-	assert_int(seen).is_equal(4)
+	assert_int(seen).is_equal(5)
 	var f := load("res://data/combat/boss_frame_vfast.tres") as BossFrameData
-	assert_float(f.flag_far_px).is_equal(0.0)  # 파일 값 = 지금
+	assert_float(f.flag_far_px).is_greater_equal(380.0)  # 12-17 결정 (스위치 없이 기본): 멀리 군기 · 체력 ×1
+	assert_float(f.flag_hp_mult).is_less_equal(1.0)  # 12-17 '오키': 보통 넉넉히 (필살 모으는 동안 셋을 다 꺾을 수 있게)
+	assert_bool(f.flag_powers_pilsal).is_true()  # 12-17 '오키': 군기 = 필살의 힘, 마지막 칼 반드시 맞음 (돌진 띠 밖으로 내닫기만 살 길)
 	assert_int(f.pilsal_groggy_need).is_equal(0)
+	assert_bool(f.pilsal_must_hit).is_true()
+	assert_int(f.pilsal_range_kind).is_equal(PilsalRange.Kind.CHARGE)
+	assert_int(f.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.BANNERS)
+	assert_int((f.flag as BossFlagData).guide_style).is_equal(2)  # 12-17 사용자 고름: 바람 자국
+	for it in TestToggles.items():
+		assert_str(String(it.get("id", ""))).is_not_equal("waki_flags")
+
+
+## 12-17 '안 보임': 화면 밖 군기 화살표는 화면 가장자리, 군기 쪽에.
+func test_flag_guide_edge_point() -> void:
+	var r := Rect2(-100, -200, 200, 400)
+	assert_vector(BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(500, 0))).is_equal(Vector2(100, 0))
+	assert_vector(BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(0, -900))).is_equal(Vector2(0, -200))
+	assert_vector(BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(50, 50))).is_equal(Vector2(50, 50))  # 안이면 그 자리
+	var c := BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(400, 400))
+	assert_float(c.x).is_equal_approx(100.0, 0.01)
+	assert_float(c.y).is_equal_approx(100.0, 0.01)

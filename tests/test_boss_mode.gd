@@ -59,11 +59,15 @@ func _attacks(d: EnemyData) -> Array[EnemyAttackData]:
 
 
 func test_picker_selects_data() -> void:
-	assert_object(SET.pick).is_same(VFAST)  # 아주 빠름으로 통일 (사용자 12-14 '추천', 시험판·출시 같게)
-	assert_object(BossModePick.chosen(SET)).is_same(VFAST)
+	# 기대 바꿈 (메인 12-17 승인, 사용자 '아주 빠르게야?'): 기본 = normal — 아주 빠름의 틀·필살은 그대로, 빠르기는 '대장 빠르기' 스위치(BossSpeed)로.
+	assert_str(String(SET.pick.id)).is_equal("normal")
+	assert_object(BossModePick.chosen(SET)).is_same(SET.pick)
+	assert_float(SET.pick.speed_mult).is_equal(1.0)
+	assert_bool(SET.pick.tempo_on).is_false()
 	var v := BossModePick.apply(BASE)
 	assert_object(v.boss_feel.frame).is_same(VFAST.frame)
-	assert_object(v.boss_feel.big_beat).is_same(VFAST.big_beat)
+	assert_object(v.boss_feel.big_beat).is_same(SET.pick.big_beat)  # normal은 아주 빠름 필살의 같은 내용 사본 (sub_resource라 파일마다 따로)
+	assert_str(var_to_str(SET.pick.big_beat)).is_equal(var_to_str(VFAST.big_beat))
 	assert_object(BASE.boss_feel.frame).is_same(FRAME_NOW)  # 원본은 그대로
 	var other := load("res://data/enemies/boss_general.tres") as EnemyData
 	assert_object(BossModePick.apply(other)).is_same(other)  # 다른 우두머리는 그대로
@@ -220,7 +224,7 @@ func _second_case(d: EnemyData, f: BossFrameData, second: EnemyAttackData, dash:
 func test_release_hides_picker() -> void:
 	assert_bool(TestToggles.enabled()).is_false()  # headless = Play 빌드처럼: 시험 화면 단추 없음
 	TestToggles.apply()
-	assert_object(SET.pick).is_same(VFAST)
+	assert_str(String(SET.pick.id)).is_equal("normal")  # 기대 바꿈 (메인 12-17 승인): 기본 normal
 	var ss := SettingsScreen.new()
 	assert_bool(TestToggles.enabled() and ss != null).is_false()
 	ss.free()
@@ -231,6 +235,6 @@ func test_release_matches_test_build() -> void:
 	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
 		var h := load("res://data/heroes/%s.tres" % id) as HeroData
 		assert_float(h.evade_invuln_time).override_failure_message(id).is_equal(0.0)
-	assert_object(BossModePick.chosen(BossModePick.mode_set())).is_same(VFAST)
+	assert_str(String(BossModePick.chosen(BossModePick.mode_set()).id)).is_equal("normal")  # 기대 바꿈 (메인 12-17 승인): 시험판·출시 같은 기본 normal
 	for it in TestToggles.items():
 		assert_bool(String(it["id"]) in ["waki_mode", "evade_invuln", "physics_catchup", "move_fx"]).is_false()

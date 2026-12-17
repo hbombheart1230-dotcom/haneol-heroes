@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossModeSet" format=3]
+
+; 구루시마 필살 답 시험 묶음 (12-17, BossModePick.set_for): 시험판 스위치 "boss_answer_myeongnyang_kurushima" 차례 = modes 차례 (지금 / 갈고리). Play 빌드·시뮬 = pick (지금).
+[ext_resource type="Script" path="res://scripts/data/boss_mode_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/boss_mode_data.gd" id="5_md"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/myeongnyang_kurushima_now.tres" id="2_now"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/myeongnyang_kurushima_hook.tres" id="3_hook"]
+
+[resource]
+script = ExtResource("1_set")
+boss_id = &"myeongnyang_kurushima"
+modes = Array[ExtResource("5_md")]([ExtResource("2_now"), ExtResource("3_hook")])
+pick = ExtResource("2_now")
+toggle_id = &"boss_answer_myeongnyang_kurushima"

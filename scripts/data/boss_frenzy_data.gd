@@ -153,7 +153,7 @@ extends Resource
 ## 외침 때 기운에서 바깥으로 튀는 붓 획 수·색 (BossFrenzyAura, 먹·금 — 붉은색은 예고 전용). 0이면 없음.
 @export var burst_strokes: int = 0
 @export var burst_color: Color = Color(0.08, 0.06, 0.05, 0.85)
-@export var burst_gold: Color = Color(1.0, 0.82, 0.35, 0.8)
+@export var burst_gold: Color = Color(0.9, 0.95, 1.0, 0.8)  # 이름만 금 — 12-17 '금=기꺾만'으로 쇠빛 흰색
 
 
 ## 고른 난이도의 광폭 쿨타임 바닥: 보통 gap_min_normal · 지옥 gap_min_hell (음수면 gap_min).

@@ -14,3 +14,5 @@ bar_beats = 4
 boss_bpm = 123.0
 stage_takes = Array[AudioStream]([ExtResource("full_tsushima_a")])
 boss_takes = Array[AudioStream]([ExtResource("full_tsushima_boss_a")])
+gugak_semis = -2
+gugak_boss_semis = -1

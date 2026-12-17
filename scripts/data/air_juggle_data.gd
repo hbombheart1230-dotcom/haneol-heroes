@@ -1,7 +1,7 @@
 class_name AirJuggleData
 extends Resource
 ## 띄워서 패기 (사용자 12-16 광개토 안 B): 잡몹만 띄우고, 공중에서 맞으면 다시 띄우고, 강타가 내리꽂는다.
-## 시험 스위치 '띄워서 패기' (data/feel/test_toggles.tres)가 enabled를 켜고 끈다. 끄면 띄우기·다시 띄우기·내리꽂기·살짝 뜸이 모두 없다.
+## enabled: 데이터로만 끄는 칸 (화면 시험 스위치 없음, 12-17 '위로'가 기본) — 시뮬 짝 측정 HH_AP_AIR_JUGGLE=0도 이것.
 ## 어떤 기술이 띄우는지는 영웅 데이터 칸 (기술 air_launch_px·air_hold·air_pop_px, 평타 air_relift·air_slam).
 
 const PATH := "res://data/combat/air_juggle.tres"
@@ -26,10 +26,30 @@ const PATH := "res://data/combat/air_juggle.tres"
 @export var heavy_below: float = 0.5
 @export var heavy_mult: float = 0.5
 @export var still_k: float = 0.05
-## 띄울 때 벌리기 (뇌진격, 12-16 main): 끌려 한 점에 모인 잡몹이 공중에서 겹쳐 하나로 보여서, 띄우는 순간 가운데에서
-## 바깥으로 spread_px씩 — 모인 쪽 평균 각을 가운데로 spread_step_deg 간격 부채 (최대 ±90°: 영웅 쪽으로는 안 밂).
-@export var spread_px: float = 50.0
-@export var spread_step_deg: float = 45.0
+## 뜬 몸이 바깥으로 가는 몫 (넉백·영웅에게서 멀어지는 날려 뜸, AirJuggle.air_velocity): 0 = 곧장 위 (12-17 사용자 '띄우기는 또
+## 애들 날아가 버린다 위로 뜨는게 아냐' — 20.10은 공중에서도 벌리기 넉백·맞은 넉백을 받아 날아갔다). 영웅 쪽 끌림은 그대로 둔다
+## (뇌진격이 모아 띄움 — 영웅 곁에서 솟게). 띄우는 순간 남은 넉백도 지운다.
+@export var air_drift: float = 0.0
+## 끌려 오는 동안 그린 높이 몫 (뇌진격: 끌림 0.18초와 띄움이 같은 박) — 땅 가까이 끌려 와서, 끌림이 끝나면 gate_rise초에
+## 제 높이로 솟는다 (그림만, 체공·박자 그대로). 영웅 쪽으로 미끄러지며 솟던 사선이 '모였다가 곧장 위'로 읽히게 (12-17).
+@export var pulled_lift: float = 0.2
+@export var gate_rise: float = 0.1
+@export_group("위로 읽기 (AirLook, 20.9 '위로 띄워야지', 12-17 기본)")
+## 그린 높이 = 물리 × up_mult (up_max_px 쪽으로 눌림), 그림자 작고 옅게, 몸 살짝 크게, 띄울 때 흙기둥. 체공 시간은 그대로.
+@export var up_mult: float = 2.4
+@export var up_max_px: float = 300.0
+## 가장 높을 때 발밑 그림자 크기·진하기 배율.
+@export var up_shadow_scale: float = 0.45
+@export var up_shadow_alpha: float = 0.35
+## 가장 높을 때 몸 크기 더하기 (0.12 = 12%).
+@export var up_body_scale: float = 0.12
+## 뇌진격으로 함께 뜬 무리: 높이만 엇갈리게 (가운데 몸 + up_stagger, 0.15 = 15%) — 좌우로는 안 비킨다 (12-17 '곧장 위').
+@export var up_stagger: float = 0.15
+## 띄울 때 발밑에서 솟는 흙기둥 (slam_streak_tex 붓 획, slam_dust_color) 너비·오르는 시간.
+@export var up_column_width: float = 40.0
+## 흙기둥 색: 먹 (밝은 흙빛은 누런 땅에 묻혔다, 12-16 캡처). 내리꽂기 먹 자취와 달리 아래→위로 자라고 옅다.
+@export var up_column_color: Color = Color(0.1, 0.08, 0.07, 0.55)
+@export var up_column_rise: float = 0.18
 @export_group("내리꽂기 그림 (AirSlamFx)")
 ## 3타 내리꽂기: 맞은 높이 → 발 세로 먹 자취, 땅에 닿으면 발밑 먹 먼지 (영웅 날아감과 같은 붓 그림), 흔들림.
 @export var slam_streak_tex: Texture2D

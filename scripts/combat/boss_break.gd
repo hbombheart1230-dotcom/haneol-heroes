@@ -153,7 +153,9 @@ static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 	if f and e.has_meta(BossFrame.GROGGY):
 		BossFrameCalls.on_groggy(e)  # 그로기: 외침 + 무리가 몰려와 막음
 	var fb := Feedback.instance
-	if fb and fb.feel.impact_data().stagger_gugak != &"":
+	if BigMoment.fire(&"groggy"):
+		pass
+	elif fb and fb.feel.impact_data().stagger_gugak != &"":
 		fb.play(fb.feel.impact_data().stagger_gugak, 0.0)
 	Feedback.poise_broken(e.global_position, true)
 	if f:
@@ -172,6 +174,9 @@ static func tick(e: Enemy, delta: float, d: BossBreakData = DATA) -> void:
 	var now := EnemyAttack.now_sec()
 	if e.has_meta(UNTIL) and now >= float(e.get_meta(UNTIL)):
 		e.remove_meta(UNTIL)
+		BigMoment.fire(&"groggy_end")  # 일어섬 (예전엔 아무 알림 없음)
+		if Feedback.instance:
+			Feedback.instance.play(&"armor_rise", 0.0)  # 갑옷 털고 일어섬 (소리 묶음 '새로'만)
 		if f:
 			BossFrame.end_break(e)  # 틀: 잠금 없음
 		elif d.lock_after > 0.0:

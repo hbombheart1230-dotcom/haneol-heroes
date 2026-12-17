@@ -21,6 +21,7 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
 	var slow := float(a[1]) if a.size() > 1 else 0.25
+	var full := a.size() > 2 and a[2] == "full"  # 화면 전체 (폰 세로 720x1280 그대로)
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = "user://air_juggle_gif_none.cfg"  # 내 저장(마지막 영웅)이 고른 영웅을 덮어쓰지 않게 — 없는 파일
 	var main: Node = await ShotStage.open(self, &"manchuria_395", &"gwanggaeto")
@@ -29,11 +30,11 @@ func _run() -> void:
 	if hud:
 		hud.visible = false
 	var player := main.get_node("Player") as Player
-	print("AIRGIF hero=%s" % player.hero.id)
+	print("AIRGIF hero=%s view=%s" % [player.hero.id, player.get_node("PlayerView").get_script().resource_path if player.has_node("PlayerView") else "?"])
 	var caster := player.get_node("SkillCaster") as SkillCaster
 	var atk := player.get_node("AutoAttack") as AutoAttack
 	atk.hold_auto(999.0)
-	var spot := ShotStage.brazier_spot(main) + Vector2(-80, 160)
+	var spot := player.global_position if full else ShotStage.brazier_spot(main) + Vector2(-80, 160)  # 전체 화면: 판 시작점 (카메라가 경기장 끝에 걸려 영웅이 화면 위에 붙지 않게)
 	ShotStage.move_hero(main, spot)
 	player.grant_invulnerability(999.0)
 	player.facing = Vector2.RIGHT
@@ -75,7 +76,7 @@ func _run() -> void:
 			last_hurt = hurt[0]
 		var img := root.get_texture().get_image()
 		var center := Vector2i(player.get_global_transform_with_canvas().origin + Vector2(60, -130))  # 영웅 오른쪽 위: 뜬 적 머리 위 여백
-		var r := Rect2i(center - CROP / 2, CROP).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+		var r := Rect2i(Vector2i.ZERO, img.get_size()) if full else Rect2i(center - CROP / 2, CROP).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 		shots.append(img.get_region(r))
 		lines.append("%d %s" % [int(clock[0] * 1000.0), tag])
 		var hs := PackedStringArray()

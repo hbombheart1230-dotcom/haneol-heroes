@@ -71,6 +71,7 @@ static func on_windup(e: Enemy) -> void:
 	e.remove_meta(REAIMED)
 	e.remove_meta(DASH_AT)
 	e.remove_meta(WAS_DASH)
+	BossPilsalAnswer.on_final_windup(e)  # 답을 못 했으면 이 칼은 반드시 맞는다 (12-17)
 
 
 ## 매 물리 틱 (BossFrame.tick): 마지막 칼 예고 끝 무렵 늦은 다시 겨눔, 칠 때 − lookback초 영웅 자리 기록.
@@ -183,7 +184,7 @@ static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) ->
 	e.set_meta(LAST_OK, ok)  # 사슬 끝(BossBigBeat._finish)이 휘청을 걸지 본다
 	if GameTime.clock.is_valid():  # 시뮬 기록 (피하기 비율 맞추기)
 		print("[vs-dodge] %s %s %s in %s" % ["ok" if ok else "fail", String(p.hero.id) if p and p.hero else "?", EnemyAttack.Result.keys()[r], snap != null and a.contains(snap as Vector2)])
-	if not ok:
+	if not ok or e.has_meta(BossPilsalAnswer.MUST_HIT):  # 답 못 한 필살을 범위 밖으로 피함 = 살기만 (12-17, '피했다'는 PilsalRange)
 		return
 	var f := frame(e)
 	var dash_age := EnemyAttack.now_sec() - float(e.get_meta(DASH_AT, -INF))

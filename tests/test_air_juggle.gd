@@ -179,7 +179,7 @@ func test_hero_data_wiring() -> void:
 				assert_float(s.air_pop_px).is_equal(0.0)
 
 
-## 시험 스위치 '띄워서 패기' 끔: 띄우기·다시 띄우기·내리꽂기·살짝 뜸 모두 없음.
+## 데이터 enabled 끔 (시뮬 짝 측정 HH_AP_AIR_JUGGLE=0): 띄우기·다시 띄우기·내리꽂기·살짝 뜸 모두 없음.
 func test_switch_off() -> void:
 	var e := _enemy()
 	AirJuggle.data().enabled = false
@@ -187,11 +187,7 @@ func test_switch_off() -> void:
 	assert_bool(AirJuggle.pop(e, 35.0)).is_false()
 	assert_bool(AirJuggle.relift(e)).is_false()
 	assert_float(AirJuggle.height(e)).is_equal(0.0)
-	var found := false
-	for it: Dictionary in (load("res://data/feel/test_toggles.tres") as TestTogglesData).items:
-		if it["id"] == &"air_juggle":
-			found = it["res"] == AirJuggleData.PATH and it["values"] == [true, false] and int(it["default"]) == 0
-	assert_bool(found).is_true()
+
 
 
 ## 죽으면 공중 몸을 바로 내려놓는다 (죽은 몸은 물리가 멈춘다).

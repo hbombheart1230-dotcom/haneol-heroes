@@ -92,8 +92,9 @@ static func enter(e: Enemy, ph: BossPhaseData) -> void:
 		sp.breather.emit(false)  # 쌓인 강화를 연다
 	var fb := Feedback.instance
 	if fb:
-		fb.play(&"gugak_kill", 0.0)  # 북·징 (파일이 있을 때만)
-		fb.play(&"confirm_big", 0.0)
+		if not BigMoment.fire(&"phase"):  # 큰 순간 시험판: 낮은 북 + 징 + 진동 + 음악 낮춤
+			fb.play(&"gugak_kill", 0.0)  # 북·징 (파일이 있을 때만)
+			fb.play(&"confirm_big", 0.0)
 		fb.add_trauma(fb.feel.poise_trauma)
 		if fb.fx and ph.seal_label != "":
 			fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * 2.0), ph.seal_label, Ink.SEAL)

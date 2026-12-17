@@ -7,6 +7,8 @@ static var base: float = 1.0
 ## 지금 걸린 멈춤이 끝나는 실제 시각(ms). 겹친 멈춤은 가장 긴 것이 끝날 때까지 이어진다
 ## (짧은 처치 멈춤이 정예·보스 슬로모션을 일찍 풀지 않게, Codex c6580b8 지적).
 static var _stop_until_ms: int = 0
+## 묶기 끔 (BigMomentData.keep_merged_stops, Feedback이 판 시작에 둔다).
+static var keep_merged := false
 static var _tree: SceneTree
 ## 지금 걸린 멈춤의 배율 (base × 이 값).
 static var _stop_scale: float = 1.0
@@ -50,6 +52,7 @@ static func set_base(scale: float) -> void:
 ## 게임의 판 시작(main._ready)은 reset만 부른다 — Feedback(main의 자식)이 먼저 _ready에서 넣은 묶기 설정을 지우지 않게.
 static func reset_all() -> void:
 	merge_gap_ms = 0
+	keep_merged = false
 	merge_keep_s = 0.2
 	tracing = false
 	trace.clear()
@@ -80,7 +83,7 @@ static func stop(tree: SceneTree, duration: float, scale: float = 0.05, ramp: fl
 		ease_in: float = 0.0) -> void:
 	if tree == null or duration <= 0.0:
 		return
-	var merged := merge_gap_ms > 0 and not important and not is_stopped() and duration < merge_keep_s and now_ms() - _last_end_ms < merge_gap_ms
+	var merged := merge_gap_ms > 0 and not keep_merged and not important and not is_stopped() and duration < merge_keep_s and now_ms() - _last_end_ms < merge_gap_ms
 	if tracing:
 		var st := get_stack()
 		trace.append([now_ms(), duration, scale, String(st[1]["source"]).get_file() + ":" + str(st[1]["line"]) if st.size() > 1 else "?", merged])

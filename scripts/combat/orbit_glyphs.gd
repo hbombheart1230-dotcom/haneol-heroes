@@ -45,6 +45,7 @@ var write_pitch_step: float = 0.06
 var _written: int = 0
 ## 있으면 글자를 바른 획순 먹 방울로 써 간다 (세종 붓 연출 12-16, GlyphWriter와 같은 그림 — 글꼴 대신, 한 묶음).
 var stroke_write: GlyphWriteData
+var _ink: Array[GlyphInk] = []
 
 ## 따라가는 적(가운데)도 hit_interval마다 친다. 두 겹 고리의 바깥 고리는 끈다 (피해가 두 배가 되지 않게).
 var hit_core: bool = true
@@ -118,7 +119,13 @@ func _physics_process(delta: float) -> void:
 					hits += 1
 	if _age >= duration:
 		end_now()
+	if _strokes_on():
+		_draw_strokes(glyphs.length(), clampf((duration - _age) / 0.4, 0.0, 1.0))
 	queue_redraw()
+
+
+func _strokes_on() -> bool:
+	return stroke_write != null and stroke_write.dot_tex != null and StrokeReveal.enabled and glyphs.length() > 0
 
 
 ## 글자가 써지기 시작할 때마다 '탁' (write_sfx). 반환: 지금까지 낸 수 (시험).
@@ -144,8 +151,7 @@ func _draw() -> void:
 	var n := glyphs.length()
 	if n == 0:
 		return
-	if stroke_write and stroke_write.dot_tex and StrokeReveal.enabled:
-		_draw_strokes(n, fade)
+	if _strokes_on():  # 붓 글자는 조각(GlyphInk)이 그린다 (_physics_process에서 옮김)
 		return
 	var blot := Feedback.feel_data().splat_art
 	var done: Array[int] = []
@@ -188,21 +194,18 @@ func _draw_written(done: Array[int], n: int, fade: float) -> void:
 ## 붓 획 글자: 먹 밑칠을 모두, 그다음 글자를 모두 (변환 없이 한 그림 — 한 묶음). 써지는 동안 먹빛 → 다 써지면 글자 색.
 func _draw_strokes(n: int, fade: float) -> void:
 	var d := stroke_write
-	var px := GLYPH_PX * glyph_scale
-	if d.wash.a > 0.0:  # 한지 물칠 먼저 (어두운 바닥에서 읽히게, 20.10 사용자)
-		for i in n:
-			var w := write_progress(_age, i, glyph_stagger, glyph_write)
-			if w > 0.0:
-				GlyphWriter.draw_wash(self, glyphs[i], _glyph_at(i, n), px, w, Color(d.wash, d.wash.a * fade), d)
-	for pass_under in [true, false]:
-		for i in n:
-			var w := write_progress(_age, i, glyph_stagger, glyph_write)
-			if w <= 0.0:
-				continue
-			var col := Color(d.ink, d.ink.a * fade) if pass_under else Color(d.ink).lerp(Color(glyph_color, glyph_color.a), w * w)
-			if not pass_under:
-				col.a *= fade
-			GlyphWriter.draw_letter(self, glyphs[i], _glyph_at(i, n), px, w, col, d, pass_under)
+	if _ink.is_empty():  # 글자 조각: 한지 물칠 → 먹 밑칠 → 글자 (방울은 써지는 동안만 다시 그린다, 12-17 S20)
+		for k in [GlyphInk.Kind.WASH, GlyphInk.Kind.UNDER, GlyphInk.Kind.CORE]:
+			for i in n:
+				_ink.append(GlyphInk.make(self, glyphs[i], GLYPH_PX * glyph_scale, d, k))
+	for i in n:
+		var w := write_progress(_age, i, glyph_stagger, glyph_write)
+		var at := _glyph_at(i, n)
+		var col := Color(d.ink).lerp(Color(glyph_color, glyph_color.a), w * w)
+		col.a *= fade
+		_ink[i].show_at(at, w, Color(d.wash, d.wash.a * fade))
+		_ink[n + i].show_at(at, w, Color(d.ink, d.ink.a * fade))
+		_ink[2 * n + i].show_at(at, w, col)
 
 
 func _glyph_at(i: int, n: int) -> Vector2:

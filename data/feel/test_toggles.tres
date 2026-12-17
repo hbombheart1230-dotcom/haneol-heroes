@@ -1,8 +1,18 @@
 [gd_resource type="Resource" script_class="TestTogglesData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_now.tres" id="bs_normal"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_fast.tres" id="bs_fast"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_vfast.tres" id="bs_vfast"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_now.tres" id="bp_yodong_murongxi_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_press.tres" id="bp_yodong_murongxi_press"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_seal.tres" id="bp_yodong_murongxi_seal"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_now.tres" id="ba_shimazu_now"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_drum.tres" id="ba_shimazu_drum"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/silla_relief_chief_now.tres" id="ba_osh_now"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/silla_relief_chief_reflect.tres" id="ba_osh_reflect"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/myeongnyang_kurushima_now.tres" id="ba_kur_now"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/myeongnyang_kurushima_hook.tres" id="ba_kur_hook"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_now.tres" id="bp_tsushima_pirate_chief_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_press.tres" id="bp_tsushima_pirate_chief_press"]
 
@@ -17,21 +27,21 @@ items = Array[Dictionary]([{
 "res": "res://data/vfx/ally/look/summon.tres",
 "values": [false, true]
 }, {
-"default": 0,
-"id": &"air_juggle",
-"label": "띄워서 패기",
-"names": ["켬", "끔"],
-"prop": "enabled",
-"res": "res://data/combat/air_juggle.tres",
-"values": [true, false]
+"default": 2,
+"id": &"boss_speed",
+"label": "대장 빠르기 (모든 대장)",
+"names": ["보통", "빠르게", "아주 빠르게"],
+"prop": "pick",
+"res": "res://data/combat/boss_speed.tres",
+"values": [ExtResource("bs_normal"), ExtResource("bs_fast"), ExtResource("bs_vfast")]
 }, {
 "default": 0,
 "id": &"boss_press_yodong_murongxi",
-"label": "모용희 압박 (와키식)",
-"names": ["지금", "와키식"],
+"label": "모용희 필살",
+"names": ["지금", "와키식", "도장"],
 "prop": "pick",
 "res": "res://data/enemies/boss_modes/yodong_murongxi.tres",
-"values": [ExtResource("bp_yodong_murongxi_now"), ExtResource("bp_yodong_murongxi_press")]
+"values": [ExtResource("bp_yodong_murongxi_now"), ExtResource("bp_yodong_murongxi_press"), ExtResource("bp_yodong_murongxi_seal")]
 }, {
 "default": 0,
 "id": &"boss_press_tsushima_pirate_chief",
@@ -42,27 +52,12 @@ items = Array[Dictionary]([{
 "values": [ExtResource("bp_tsushima_pirate_chief_now"), ExtResource("bp_tsushima_pirate_chief_press")]
 }, {
 "default": 0,
-"id": &"waki_flags",
-"label": "와키 군기 (멀리 셋)",
-"names": ["지금", "멀리 셋"],
-"parts": [{
-"prop": "flag_far_px",
-"res": "res://data/combat/boss_frame_vfast.tres",
-"values": [0.0, 380.0]
-}, {
-"prop": "flag_hp_mult",
-"res": "res://data/combat/boss_frame_vfast.tres",
-"values": [1.0, 3.0]
-}],
-"values": [0, 1]
-}, {
-"default": 0,
-"id": &"waki_dodge_groggy",
-"label": "와키 필살 피한 뒤",
-"names": ["지금 (피하기만)", "가 받아치기", "나 딱 맞춰"],
-"prop": "pilsal_groggy_need",
-"res": "res://data/combat/boss_frame_vfast.tres",
-"values": [0, 1, 2]
+"id": &"boss_answer_noryang_shimazu",
+"label": "시마즈 필살",
+"names": ["지금", "북수"],
+"prop": "pick",
+"res": "res://data/enemies/boss_modes/noryang_shimazu.tres",
+"values": [ExtResource("ba_shimazu_now"), ExtResource("ba_shimazu_drum")]
 }, {
 "default": 0,
 "id": &"guard_icon",
@@ -92,6 +87,62 @@ items = Array[Dictionary]([{
 "values": [true, false]
 }, {
 "default": 0,
+"id": &"boss_answer_silla_relief_chief",
+"label": "오시와케 필살",
+"names": ["지금", "되받기"],
+"prop": "pick",
+"res": "res://data/enemies/boss_modes/silla_relief_chief.tres",
+"values": [ExtResource("ba_osh_now"), ExtResource("ba_osh_reflect")]
+}, {
+"default": 0,
+"id": &"boss_answer_myeongnyang_kurushima",
+"label": "구루시마 필살",
+"names": ["지금", "갈고리"],
+"prop": "pick",
+"res": "res://data/enemies/boss_modes/myeongnyang_kurushima.tres",
+"values": [ExtResource("ba_kur_now"), ExtResource("ba_kur_hook")]
+}, {
+"default": 0,
+"id": &"giant_frame",
+"label": "거인 화면",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/feel/giant_frame.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"hero_hit",
+"label": "영웅 맞음",
+"names": ["새로", "지금"],
+"prop": "on",
+"res": "res://data/feel/hero_hit_flash.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"big_moments",
+"label": "큰 순간 소리·진동",
+"names": ["켬", "지금"],
+"prop": "on",
+"res": "res://data/audio/big_moments.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"basic_hit_haptic",
+"label": "평타 진동",
+"names": ["가 지금", "나 3타만", "다 1·2타 약하게"],
+"prop": "basic_hit_mode",
+"res": "res://data/audio/big_moments.tres",
+"values": [0, 1, 2]
+}, {
+"default": 0,
+"id": &"sound_rich",
+"label": "소리 묶음",
+"names": ["새로", "지금"],
+"prop": "rich_on",
+"res": "res://data/audio/sfx_bank.tres",
+"values": [true, false]
+}, {
+"default": 0,
 "id": &"boss_fx_lit",
 "label": "대장 효과 빛 테",
 "names": ["빛 테", "지금"],
@@ -105,5 +156,13 @@ items = Array[Dictionary]([{
 "names": ["새로", "지금"],
 "prop": "fresh",
 "res": "res://data/feel/boss_fx_frame.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"fx_flipbook",
+"label": "여러 장 효과",
+"names": ["새로", "지금"],
+"prop": "on",
+"res": "res://data/vfx/flipbook/flipbook_switch.tres",
 "values": [true, false]
 }])

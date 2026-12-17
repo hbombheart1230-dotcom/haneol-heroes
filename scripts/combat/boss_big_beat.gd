@@ -149,6 +149,7 @@ func _can_start(a: EnemyAttack) -> bool:
 	return can_arm(a, boss.has_meta(BossPhases.PENDING), BossFrenzyRoar.roaring(boss), boss.is_stunned(),
 			chase_busy.is_valid() and bool(chase_busy.call())) \
 		and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position))) \
+		and not BossFlag.pilsal_blocked(boss) \
 		and not BossFrame.resting(boss)  # 그로기 뒤 쉼 (한 번 치기 전): 셈이 안 깎이니 필살을 미룸 — 보이는 셈은 모두 깰 수 있게 (메인 12-14)
 
 
@@ -167,7 +168,8 @@ func _arm(a: EnemyAttack) -> void:
 		clock.take()
 	BossChaseDash.interrupt(boss)
 	_cue = maxf(data.cue, BossBreakCheck.start(boss, data.label))  # 틀: 무력화 체크 (없으면 0)
-	if not BossBreakCheck.checking(boss):  # 셈 없는 틀 (와키 아주 빠름): 외침 글만 — 이름이 안 뜨던 것 (12-14)
+	_cue = maxf(_cue, BossPilsalAnswer.start(boss, data.label))  # 틀: 우두머리마다 제 답 (12-17, 없으면 0)
+	if not BossBreakCheck.checking(boss) and not BossPilsalAnswer.answering(boss):  # 셈 없는 틀 (와키 아주 빠름): 외침 글만 — 이름이 안 뜨던 것 (12-14)
 		BigBeatCueView.shout(boss, data.label)
 	if _cue > 0.0:
 		a.hold(_cue)
@@ -175,7 +177,8 @@ func _arm(a: EnemyAttack) -> void:
 			EnemySprite.show_pose(boss, data.cue_anim, _cue)
 	var fb := Feedback.instance
 	if fb:
-		fb.play(&"gugak_kill", 0.0)  # 북 (파일이 있을 때만)
+		if not BigMoment.fire(&"big_beat"):
+			fb.play(&"gugak_kill", 0.0)  # 북 (파일이 있을 때만)
 		fb.add_trauma(fb.feel.poise_trauma * 0.5)
 		if fb.fx and data.label != "":
 			fb.fx.add_label(boss.global_position + Vector2(0, -boss.body_radius * EnemySprite.look(boss) * 2.4), data.label, Ink.SEAL)
@@ -190,6 +193,7 @@ func finish_now() -> void:
 ## 사슬 끝: 쓰러짐 창.
 func _finish(a: EnemyAttack) -> void:
 	a.remove_meta(LOCK)
+	BossPilsalAnswer.clear(boss)
 	if in_chain(a.data) and not a.patterns.is_empty():  # 예고가 끊긴 채(휘청·기절) 끝났으면 큰 기술이 평소 공격으로 남지 않게
 		AttackSwap.restore(a, a.pick_next(INF))
 	state = State.DOWN
@@ -209,6 +213,8 @@ func _abort(a: EnemyAttack, restore: bool) -> void:
 		AttackSwap.restore(a, a.pick_next(INF))
 	if clock:
 		clock.pending = true  # 시작 못 한 필살은 다시 건다
+	PilsalLateBlow.start(boss)  # 걸린 반드시 맞는 타는 굳힌 범위에 그래도 떨어진다 (걸어 도망 막음)
+	BossPilsalAnswer.clear(boss)
 	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)
 	_skip()
 

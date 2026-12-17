@@ -1,0 +1,34 @@
+{
+ "_doc": "소리 묶음 '새로' (12-17 사용자 '소리도 좀 풍부하게'): 종류 → 변형 [팩 번호/파일, 몇 번째 소리(0부터), 길이 초, 재생 속도]. 팩 번호는 build/sfx_src_1217/x/<번호> (README 외부 자산 표). 크기는 그 종류의 지금 소리 평균 RMS에 맞춘다 (rms_of; 없으면 rms_db).",
+ "kinds": {
+  "hit": {"items": [["16/qubodupImpactMeat01.ogg", 0, 0.2, 1.0], ["16/qubodupImpactMeat02.ogg", 0, 0.2, 1.0], ["08/wet_towel_on_floor-01.flac", 0, 0.2, 1.1], ["08/wet_towel_on_floor-03.flac", 0, 0.2, 1.1], ["02/bfh1_hit_02.ogg", 0, 0.2, 1.0], ["02/bfh1_hit_05.ogg", 0, 0.2, 1.0]]},
+  "thud": {"items": [["08/wet_towel_on_floor-05.flac", 0, 0.25, 0.85], ["08/wet_towel_on_floor-07.flac", 0, 0.25, 0.85], ["16/qubodupImpactStone.ogg", 0, 0.25, 0.9]], "rms_of": "mat_blunt"},
+  "slash": {"items": [["05/swish-1.wav", 0, 0.35, 1.0], ["05/swish-3.wav", 0, 0.35, 1.0], ["05/swish-5.wav", 0, 0.35, 1.0], ["05/swish-7.wav", 0, 0.35, 1.0], ["05/swish-9.wav", 0, 0.35, 1.0]]},
+  "dash": {"items": [["05/swish-2.wav", 0, 0.22, 1.1], ["05/swish-4.wav", 0, 0.22, 1.1], ["06/06_whoosh2_0.wav", 0, 0.3, 1.25]]},
+  "evade": {"items": [["05/swish-6.wav", 0, 0.2, 1.2], ["05/swish-11.wav", 0, 0.2, 1.2]]},
+  "mat_blade": {"items": [["19/Dagger Katana Blade on Blade.wav", 0, 0.18, 1.0], ["19/Sabre Katana Blade on Blade.wav", 1, 0.18, 1.0], ["20/Seax Katana Blade on Blade.wav", 0, 0.18, 1.0], ["09/crack11.mp3.flac", 0, 0.15, 1.2]]},
+  "mat_water": {"items": [["04/splash_02.ogg", 0, 0.22, 1.0], ["04/splash_05.ogg", 0, 0.22, 1.0], ["04/splash_08.ogg", 0, 0.22, 1.0], ["04/splash_11.ogg", 0, 0.22, 1.0]]},
+  "mat_blunt": {"items": [["07/impactwood02.mp3.flac", 0, 0.22, 0.9], ["07/impactwood06.mp3.flac", 0, 0.22, 0.9], ["07/impactwood11.mp3.flac", 0, 0.22, 0.9], ["16/qubodupImpactWood.ogg", 0, 0.22, 0.9]]},
+  "mat_ink": {"items": [["04/slime_03.ogg", 0, 0.2, 1.0], ["04/slime_07.ogg", 0, 0.2, 1.0], ["04/slime_12.ogg", 0, 0.2, 1.0]]},
+  "mat_brush": {"items": [["11/step_cloth1.ogg", 0, 0.2, 1.1], ["11/step_cloth3.ogg", 0, 0.2, 1.1]]},
+  "counter": {"items": [["19/Sabre Katana Blade on Blade.wav", 0, 0.8, 1.0], ["20/Spear Katana Blade on Blade.wav", 0, 0.8, 1.0]]},
+  "hurt": {"items": [["16/qubodupImpactMeat02.ogg", 0, 0.3, 0.85], ["08/wet_towel_on_floor-09.flac", 0, 0.3, 0.9]]},
+  "e_heavy": {"items": [["14/kick3.ogg", 0, 0.4, 0.8], ["16/qubodupImpactStone.ogg", 0, 0.45, 0.75]]},
+  "e_swing": {"items": [["05/swish-8.wav", 0, 0.25, 0.85], ["05/swish-12.wav", 0, 0.25, 0.85]]},
+  "w_sword": {"items": [["20/Seax Dagger Blade on Blade.wav", 0, 0.2, 1.1], ["19/Dagger Spear Blade on Blade.wav", 0, 0.2, 1.1]]},
+  "w_spear": {"items": [["19/Axe Spear Haft on Haft.wav", 0, 0.18, 1.0], ["20/Spear Spear Haft on Haft.wav", 0, 0.18, 1.0]]},
+  "ui": {"items": [["15/click2.wav", 0, 0.2, 1.0], ["15/click4.wav", 0, 0.2, 1.0], ["15/switch3.wav", 0, 0.2, 1.0]]},
+  "body_fall": {"items": [["08/wet_towel_on_floor-02.flac", 0, 0.4, 0.8], ["08/wet_towel_on_floor-06.flac", 0, 0.4, 0.8], ["02/bfh1_falling_02.ogg", 0, 0.4, 0.85]], "rms_db": -22.0},
+  "armor_rise": {"items": [["11/step_metal.ogg", 0, 0.5, 0.9], ["10/metal_interaction1.wav", 0, 0.5, 0.9], ["11/step_metal (3).ogg", 0, 0.5, 0.9]], "rms_db": -20.0},
+  "boom_low": {"items": [["12/12_nenadsimic__muffled_distant_explosion.ogg", 0, 0.9, 0.8], ["14/kick5.ogg", 0, 0.6, 0.6]], "rms_db": -16.0},
+  "rumble": {"items": [["13/13_rumble.wav", 0, 1.4, 1.0]], "rms_db": -20.0, "skip": 1.0}
+ },
+ "synth": {
+  "boom_sub": [48.0, 42.0, 54.0],
+  "riser": [1.2, 1.0],
+  "gugak_jing": [196.0, 196.6, 195.4],
+  "gugak_buk": [72.0, 64.0, 68.0, 76.0],
+  "gugak_pyeon": [784.0, 880.0, 587.3, 987.8, 1174.7],
+  "gugak_bang": [2350.0, 2640.0, 2490.0]
+ }
+}

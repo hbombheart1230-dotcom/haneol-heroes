@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BossModeData" format=3]
+
+; 모용희 필살 답 시험 (12-17): 얼음 燕 도장 셋을 깨면 필살 접힘 + 그로기, 못 깨면 피할 수 없는 일격. 걸음·박자는 지금 그대로.
+[ext_resource type="Script" path="res://scripts/data/boss_mode_data.gd" id="1_mode"]
+[ext_resource type="Resource" path="res://data/combat/boss_frame_murongxi_seal.tres" id="4_frame"]
+
+[resource]
+script = ExtResource("1_mode")
+resource_name = "도장"
+id = &"seal"
+frame = ExtResource("4_frame")

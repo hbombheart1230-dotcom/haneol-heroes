@@ -38,7 +38,7 @@ func test_feedback_plays_bank_sound_and_music() -> void:
 	fb.bank = BANK
 	add_child(fb)
 	fb.play(&"slash", 0.0)
-	assert_bool(BANK.sounds[&"slash"].has(fb._players[0].stream)).is_true()
+	assert_bool(BANK.variants(&"slash").has(fb._players[0].stream)).is_true()  # 소리 묶음 '새로'면 더한 변형도
 	fb.play_music(STAGE.music)
 	await get_tree().process_frame
 	assert_bool(fb.music_playing()).is_true()
@@ -51,7 +51,7 @@ func test_feedback_plays_bank_sound_and_music() -> void:
 	assert_object(Feedback._music).is_same(player_before)
 	assert_bool(Feedback._music.get_parent() == get_tree().root).is_true()
 	fb.play(&"ui", 0.0)
-	assert_object(fb._players[1].stream).is_same(BANK.sounds[&"ui"][0])
+	assert_bool(BANK.variants(&"ui").has(fb._players[1].stream)).is_true()
 
 
 func test_stage_music_falls_back_and_switches_with_fade() -> void:
