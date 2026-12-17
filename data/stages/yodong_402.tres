@@ -55,6 +55,7 @@
 [ext_resource type="Texture2D" path="res://assets/props/yodong/horse_trough.png" id="lp_horse_trough"]
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [ext_resource type="Resource" path="res://data/stages/smarts/goguryeo.tres" id="smarts"]
+[ext_resource type="Resource" path="res://data/stages/setpieces/yodong_sukgun.tres" id="sp_setpiece"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear")])
@@ -140,7 +141,7 @@ exits = PackedVector2Array(-27, -1554)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("hz_rock"), ExtResource("hz_volley")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("hz_rock"), ExtResource("hz_volley"), ExtResource("sp_setpiece")])
 title = "성벽 아래"
 waves = 2
 walk_area = PackedVector2Array(-292, -1047, 281, -1047, 590, -1003, 766, -871, 810, -607, 921, -298, 943, 33, 965, 363, 899, 694, 722, 915, 414, 1201, -27, 1289, -468, 1245, -689, 1091, -799, 804, -843, 363, -843, -77, -733, -430, -579, -695, -468, -915)
@@ -153,7 +154,7 @@ exits = PackedVector2Array(-1, -1091)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("hz_rock"), ExtResource("hz_volley")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("hz_rock"), ExtResource("hz_volley"), ExtResource("sp_setpiece")])
 title = "성벽 위"
 waves = 2
 walk_area = PackedVector2Array(-182, -1091, 193, -1091, 215, -915, 590, -893, 744, -695, 833, -298, 899, 143, 921, 584, 810, 848, 414, 1025, 347, 1223, 347, 1466, -358, 1466, -358, 1223, -402, 1025, -711, 870, -821, 584, -843, 143, -799, -298, -711, -695, -579, -893, -204, -915)
@@ -168,7 +169,7 @@ boss_at = Vector2(6, -1202)
 script = ExtResource("1_theme")
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_rock"), ExtResource("hz_volley")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_rock"), ExtResource("hz_volley"), ExtResource("sp_setpiece")])
 id = &"yodong_402"
 enemy_clarity = ExtResource("clarity")
 year_label = "405년"

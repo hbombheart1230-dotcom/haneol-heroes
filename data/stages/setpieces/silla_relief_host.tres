@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BattleEventData" format=3]
+
+; 신라 구원 400 역사 장면 (12-16 "판이 움직이게"): 광개토왕릉비 경자년 — 고구려 보기병 5만이 신라를 구원, 왜군이 물러남. 우두머리 등장 뒤 한 번. 우두머리 0, 적장 절반.
+[ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
+[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_hit"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/goguryeo_host.tres" id="3_show"]
+
+[resource]
+script = ExtResource("1_ev")
+trigger = 1
+trigger_delay = 2.0
+hush_time = 2.0
+commander_scale = 0.5
+warn_time = 2.2
+enemy_damage = 60
+hero_damage = 0
+side = 0
+hits = 0
+shape = 0
+aim = 1
+from_wave = -1
+rest_after = 4.0
+count = 1
+radius = 230.0
+angle_deg = 0.0
+angle_jitter_deg = 0.0
+enemy_push = 0.0
+shake = 0.4
+strike_vfx = ExtResource("2_hit")
+warn_sfx = &""
+strike_sfx = &"e_heavy"
+strike_pitch = 0.8
+fill_alpha = Vector2(0, 0)
+warn_color = Color(0.3, 0.46, 0.78, 1)
+rim_alpha = 0.0
+show = ExtResource("3_show")

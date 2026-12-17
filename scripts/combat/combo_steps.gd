@@ -98,7 +98,7 @@ static func launch(en: Enemy, dir: Vector2, px: float, lift_px: float = 0.0) -> 
 		return
 	var f := Feedback.feel_data()
 	var k := (en.data.knockback_scale if en.data else 1.0) * (en.poise.knockback_mult() if en.poise else 1.0)
-	en.launch.start(dir, px * k, f.big_push_hold, f.big_push_time, f.big_push_hold_share, lift_px * minf(k, 1.0))
+	en.launch.start(dir, px * k, f.big_push_hold, f.big_push_time, f.big_push_hold_share, lift_px * AirJuggle.lift_scale(en))  # 높이는 잡몹만 (정예가 40%로 뜨던 것)
 
 
 ## 끌어당기기: center 쪽으로 최대 px, 적 몸 끝이 center에서 stop_px 앞에서 선다 (겹침 없음). 적 배율(knockback_scale ×

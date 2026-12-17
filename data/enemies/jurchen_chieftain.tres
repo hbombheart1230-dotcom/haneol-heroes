@@ -183,6 +183,7 @@ recovery = 0.6
 bypass_cap = true
 strike_sfx = &"e_bow"
 resource_name = "beat_ring3"
+frame_hp_frac = 0.34
 
 [sub_resource type="Resource" id="Beat_ring2_marks"]
 script = ExtResource("bb_boss_mark_data")
@@ -208,6 +209,7 @@ strike_sfx = &"e_bow"
 follow_up = SubResource("Beat_ring3")
 follow_gap = 0.4
 resource_name = "beat_ring2"
+frame_hp_frac = 0.1
 
 [sub_resource type="Resource" id="Beat_ring1_marks"]
 script = ExtResource("bb_boss_mark_data")
@@ -233,6 +235,7 @@ strike_sfx = &"e_bow"
 follow_up = SubResource("Beat_ring2")
 follow_gap = 0.4
 resource_name = "beat_ring1"
+frame_hp_frac = 0.06
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")
@@ -341,8 +344,6 @@ rim_color = Color(0.7, 0.74, 0.78, 0.9)
 rim_width = 5.0
 body_lift = 0.0
 body_contrast = 1.35
-army_tint = Color(1, 1, 1, 1)
-tint_mix = 0.0
 ghost_color = Color(0.58, 0.78, 0.85, 0.5)
 ghost_fire_scale = 0.0
 look_size = 165.0

@@ -122,18 +122,5 @@
       "end": 1.6
     }
   ],
-  "recolor": {
-    "stops": [
-      "#14161c",
-      "#3a4a63",
-      "#7a6a52",
-      "#cbbb9c"
-    ],
-    "mix": 0.9,
-    "gain": 1.4,
-    "contrast": 1.15,
-    "roughness": 0.6,
-    "specular": 0.3
-  },
   "_note": "대마도 왜구 졸병: 한산 왜군 졸병 모델을 바랜 쪽빛·누더기 갈색으로 (2026-12-07 2장 차별화 ① 가, 같은 뼈대·동작·틀 크기, tools/bake/recolor.gdshader)"
 }

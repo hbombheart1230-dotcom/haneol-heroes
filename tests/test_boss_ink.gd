@@ -151,6 +151,19 @@ func test_every_stage_has_a_non_red_contrast_far_from_its_floor() -> void:
 		assert_float(dist).override_failure_message("%s %s vs floor %s" % [id, c, f]).is_greater(0.4)
 
 
+## 대비색은 선명한 보라가 아니다 (12-15 기술 색 주인: 보라는 사임당만, 대장은 선명한 보라를 피한다 — 12-16 초충도·묵포도 보라 기운 고침).
+func test_no_stage_contrast_is_vivid_purple() -> void:
+	for f in DirAccess.get_files_at("res://data/stages"):
+		if not f.ends_with(".tres"):
+			continue
+		var st := load("res://data/stages/" + f) as StageTheme
+		if st == null or st.boss_contrast_color.a <= 0.0:
+			continue
+		var c := st.boss_contrast_color
+		var purple := c.h > 0.66 and c.h < 0.9 and c.s > 0.35 and c.v > 0.3
+		assert_bool(purple).override_failure_message("%s 보라 대비색 %s" % [f, c]).is_false()
+
+
 ## 우두머리 테두리빛은 대비색 쪽으로 많이, 중간 우두머리는 덜, 일반 적은 그대로 (채도 1). 대비색이 없으면 아무것도 안 바뀐다.
 func test_contrast_pulls_boss_rim_more_than_mid_and_leaves_trash() -> void:
 	var col := Color(0.36, 0.26, 0.8, 1)

@@ -21,9 +21,14 @@ static func label(step: int) -> String:
 	return DATA.labels[_clamp(step)]
 
 
-## 튕김 거리·속도 기준에 곱할 값 (보통 1).
+## 멈췄다 튕기기 거리·속도 기준에 곱할 값 (보통 1).
 static func flick_scale() -> float:
 	return DATA.flick_scale[normal() if pinned else _clamp(GameSettings.dash_sense)]
+
+
+## 이동 중·꺾어 잇기·다시 잡기·조준 기준에 곱할 값 (보통 1).
+static func move_flick_scale() -> float:
+	return DATA.move_scale[normal() if pinned else _clamp(GameSettings.dash_sense)]
 
 
 ## 손짓 모으기 시작 시간에 더할 초 (보통 0).

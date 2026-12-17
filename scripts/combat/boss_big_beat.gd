@@ -122,7 +122,8 @@ func tick(delta: float) -> void:
 				if a.windup_serial != _serial:
 					_started = true
 					run_t = 0.0
-				elif a.data != data.attack or a.state != EnemyAttack.State.READY:  # 단계 넘김·광폭이 공격 목록을 갈아 끼움 / 끊김
+					_plant_head()
+				elif a.data != data.start_attack() or a.state != EnemyAttack.State.READY:  # 단계 넘김·광폭이 공격 목록을 갈아 끼움 / 끊김
 					_abort(a, false)
 					return
 				else:
@@ -152,8 +153,9 @@ func _can_start(a: EnemyAttack) -> bool:
 
 
 func _arm(a: EnemyAttack) -> void:
-	a.set_meta(LOCK, data.attack)
-	if not AttackSwap.to(a, data.attack):  # 바로 전과 같은 종류: 다음 공격 뒤에 다시
+	var first := data.start_attack()
+	a.set_meta(LOCK, first)
+	if not AttackSwap.to(a, first):  # 바로 전과 같은 종류: 다음 공격 뒤에 다시
 		a.remove_meta(LOCK)
 		return
 	state = State.RUN
@@ -203,12 +205,23 @@ func _finish(a: EnemyAttack) -> void:
 ## 시작 전에 접는다. restore면 끼워 둔 큰 기술을 평소 고르기로 되돌린다.
 func _abort(a: EnemyAttack, restore: bool) -> void:
 	a.remove_meta(LOCK)
-	if restore and a.data == data.attack and not a.patterns.is_empty():
+	if restore and a.data == data.start_attack() and not a.patterns.is_empty():
 		AttackSwap.restore(a, a.pick_next(INF))
 	if clock:
 		clock.pending = true  # 시작 못 한 필살은 다시 건다
 	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)
 	_skip()
+
+
+## 접은 첫 칸 (fold_head): 첫 진짜 타 예고가 열린 때, 그 자리(영웅 쪽)에 첫 칸의 세우기·터짐 그림.
+func _plant_head() -> void:
+	var h := data.attack
+	if not data.fold_head or h == null or h == data.start_attack() or boss.attack == null:
+		return
+	if h.spawn_on_strike:
+		EnemyActions.plant(boss, h)
+	if h.strike_vfx:
+		Feedback.vfx_burst(h.strike_vfx, boss.attack.target_point, boss.attack.aim_dir, 1)
 
 
 func _skip() -> void:

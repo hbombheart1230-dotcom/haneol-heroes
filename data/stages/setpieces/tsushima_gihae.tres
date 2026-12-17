@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BattleEventData" format=3]
+
+; 대마도 1419 역사 장면 (12-16 안 가): 기해동정 — 이종무 함대가 왜선을 불사름. 우두머리 첫 무력화 틈에 불화살, 우두머리 0.
+[ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
+[ext_resource type="Resource" path="res://data/vfx/ally/ally_spark.tres" id="2_hit"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/tsushima_fleet.tres" id="3_show"]
+
+[resource]
+script = ExtResource("1_ev")
+trigger = 3
+trigger_delay = 0.3
+hush_time = 2.0
+commander_scale = 0.5
+warn_time = 1.5
+hero_damage = 0
+side = 0
+hits = 0
+shape = 0
+aim = 1
+from_wave = -1
+rest_after = 4.0
+warn_sfx = &""
+fill_alpha = Vector2(0.06, 0.2)
+warn_color = Color(0.3, 0.46, 0.78, 1)
+rim_alpha = 0.0
+enemy_damage = 70
+count = 3
+spread = 190.0
+radius = 100.0
+enemy_push = 0.0
+boss_clear = 140.0
+strike_sfx = &"mat_fire"
+strike_pitch = 0.85
+strike_vfx = ExtResource("2_hit")
+show = ExtResource("3_show")

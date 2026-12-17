@@ -240,7 +240,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		guard += 1
 		await physics_frame
 	await _ticks(3)
-	var m: Node = current_scene
+	var m: Node = current_scene; SimCamera.steady(m)  # 카메라 따라가기를 물리 틱(1/60초)에 — 헤드리스 그리기 프레임이 길어(0.3~0.5초) 부드럽게 따라가기가 ±1000px 출렁였다 (12-16)
 	var r := {"result": "?", "total": 0.0, "boss_at": -1.0, "boss": 0.0, "potions": 0, "hops": 0, "died": ""}
 	if m == null or m.player == null or m.state == null:
 		r["result"] = "NOSTART"
@@ -288,7 +288,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		zh.hopped.connect(func(_i: int) -> void: r["hops"] += 1)
 	var tally := VsTally.new()
 	var tell := TellLog.new()  # HH_AP_TELL=1: 예고 빈도·원거리 박자 [vs-tell] (12-09)
-	tell.start(self)
+	tell.start(self); var reach := ReachTally.begin(self, p)  # HH_AP_REACH=1: 친 적이 화면 안이었나 [vs-reach] (세종 12-16)
 	r["_tell"] = tell
 	r["_mv"] = BossMoveTally.new()  # 대장 기술별 셈 [boss-moves] (메인 12-14)
 	var tap := [0.0]
@@ -317,10 +317,10 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		r["died"] = "boss" if r["boss_at"] >= 0.0 else "w%d" % (maxi(m.spawner.waves.index, 0) + 1) if m.spawner.waves else "?"
 	if r["boss_at"] >= 0.0:
 		var hn := hero_path.get_file().get_basename()  # 무력화 줄 + 대장 기술별 셈 줄 (메인 12-14, 셀 것 없으면 한 줄)
-		print(("%s\n%s" % [BossBreakTally.line(hn, r), (r["_mv"] as BossMoveTally).line(hn)]).strip_edges(false, true))
+		print(("%s\n%s" % [BossBreakTally.line(hn, r), (r["_mv"] as BossMoveTally).line(hn, p)]).strip_edges(false, true))
 	tally.write(r)
 	r["_tally"] = tally
-	tell.stop()
+	tell.stop(); reach.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s)
 	if tell.on:
 		print(tell.line("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s, float(r["total"])))
 	GameTime.set_base(1.0)

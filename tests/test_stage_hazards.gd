@@ -93,9 +93,10 @@ func test_in_lane_counts_the_body_edge_and_lane_ends() -> void:
 
 func test_each_stage_has_its_own_hazard() -> void:  # 한산 포격선 · 경복궁 엄폐 · 만주 들불 · 초충도 풀숲
 	var hansan: StageTheme = load("res://data/stages/hansan_1592.tres")
-	assert_int(hansan.hazards.size()).is_equal(3)  # 포격선 + 전장 사건 둘 (아군 학익진 포격 · 적 철포선 포격, 12-08)
-	assert_int((hansan.hazards[1] as BattleEventData).side).is_equal(BattleEventData.Camp.ALLY)
-	assert_int((hansan.hazards[2] as BattleEventData).side).is_equal(BattleEventData.Camp.ENEMY)
+	assert_int(hansan.hazards.size()).is_equal(3)  # 포격선 + 적 철포선 포격 + 학익진 역사 장면 (판마다 한 번, 12-16 — 되풀이 아군 포격은 뺌)
+	assert_int((hansan.hazards[1] as BattleEventData).side).is_equal(BattleEventData.Camp.ENEMY)
+	assert_int((hansan.hazards[2] as BattleEventData).side).is_equal(BattleEventData.Camp.ALLY)
+	assert_bool((hansan.hazards[2] as BattleEventData).is_set_piece()).is_true()
 	var lane := hansan.hazards[0] as LaneStrikeData
 	assert_object(lane).is_not_null()
 	assert_float(lane.period).is_equal(12.0)
@@ -104,13 +105,13 @@ func test_each_stage_has_its_own_hazard() -> void:  # 한산 포격선 · 경복
 	assert_int(lane.hero_damage).is_equal(10)
 	assert_int(lane.rows.size()).is_equal(5)
 	var gb: StageTheme = load("res://data/stages/gyeongbokgung_1433.tres")
-	assert_int(gb.hazards.size()).is_equal(3)  # 엄폐 + 신기전·여진 불화살 (12-08)
+	assert_int(gb.hazards.size()).is_equal(3)  # 엄폐 + 여진 불화살 + 주화 역사 장면 (12-16)
 	assert_object(gb.hazards[0] as CoverData).is_not_null()
 	var mc: StageTheme = load("res://data/stages/manchuria_395.tres")
-	assert_int(mc.hazards.size()).is_equal(2)  # 들불 + 눈보라 (12-08)
+	assert_int(mc.hazards.size()).is_equal(3)  # 들불 + 눈보라 (12-08) + 개마무사 역사 장면 (12-16)
 	assert_object(mc.hazards[0] as FireData).is_not_null()
 	var cc: StageTheme = load("res://data/stages/chochungdo.tres")
-	assert_int(cc.hazards.size()).is_equal(2)  # 풀숲 + 대숲 쓰러짐 (12-08)
+	assert_int(cc.hazards.size()).is_equal(3)  # 풀숲 + 대숲 쓰러짐 + 나비 역사 장면 (12-16)
 	assert_object(cc.hazards[0] as GrassData).is_not_null()
 
 

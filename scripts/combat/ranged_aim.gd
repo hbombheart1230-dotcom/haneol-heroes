@@ -22,8 +22,8 @@ static func score(to: Vector2, ref: Vector2, penalty: float) -> float:
 	return d * (1.0 + penalty * (1.0 - c) * 0.5)
 
 
-## max_range(실제 거리) 안에서 점수가 가장 낮은 적. alive_only면 막 죽어 아직 지워지기 전인 적은 뺀다. 없으면 null.
-static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, penalty: float, alive_only: bool = false) -> Node2D:
+## max_range(실제 거리) 안에서 점수가 가장 낮은 적. alive_only면 막 죽어 아직 지워지기 전인 적은 뺀다. view가 있으면 그 안만 (AimView). 없으면 null.
+static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, penalty: float, alive_only: bool = false, view := Rect2()) -> Node2D:
 	var best: Node2D = null
 	var best_s := INF
 	var r2 := max_range * max_range
@@ -38,7 +38,7 @@ static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, pe
 			if h and not h.is_alive():
 				continue
 		var to := node.global_position - from
-		if to.length_squared() > r2 or AuraTricks.hides(node, from):  # 모래바람에 가린 먼 적
+		if to.length_squared() > r2 or AuraTricks.hides(node, from) or not AimView.allows(view, node.global_position):  # 모래바람에 가린 먼 적·화면 밖 (view)
 			continue
 		var s := score(to, ref, penalty)
 		if s <= best_s:  # 같으면 뒤의 것 (Targeting.nearest와 같게: 벌점 0이면 예전과 똑같은 적)
@@ -52,9 +52,10 @@ static func target(a: AutoAttack, nodes: Array, far_range: float = 0.0) -> Node2
 	var d := a.stats()
 	var from := a.player.global_position
 	var ref := ref_dir(a.player)
-	var n := pick(nodes, from, d.ranged_range, ref, d.aim_back_penalty)
+	var view := AimView.rect(a.player, d.aim_on_screen_margin)
+	var n := pick(nodes, from, d.ranged_range, ref, d.aim_back_penalty, false, view)
 	if n == null and far_range > d.ranged_range:
-		n = pick(nodes, from, far_range, ref, d.aim_back_penalty)
+		n = pick(nodes, from, far_range, ref, d.aim_back_penalty, false, view)
 	return n
 
 

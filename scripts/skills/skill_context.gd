@@ -100,12 +100,14 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	h.damage(dmg)
 	HeroRally.from = prev_from
 	SynergyState.on_hit(self, en, dmg)  # 갈래 규칙 물살: 피해 뒤 밀기 (날림 주사위 EnemyFling.maybe보다 먼저 — 한 기술 한 날림)
+	if skill:
+		AirJuggle.on_skill_hit(skill, en)  # 띄워서 패기: 공중 붙잡기(air_hold)·살짝 뜸(air_pop_px)
 	if summon:
 		BossFrame.summon_end(en)
 	BossSkillBreak.clear(en)
 	en.hit_power = HitReaction.Power.LIGHT
 	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
-	if stop and player:  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData)
+	if stop and player and not AirJuggle.flying(en):  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData) — 띄워진 몸은 그대로
 		EnemyFling.maybe(self, en, dmg, player)
 	BossCounter.on_skill_hit(en, skill, player)  # 금빛 창 안의 반격 → 무력화 크게
 	if rout:
@@ -120,6 +122,8 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		if not _thud_done:  # 퍽 소리·진동은 발동 한 번에 한 번 (기술 소리 층과 겹쳐 한꺼번에 울리지 않게)
 			_thud_done = true
 			HitImpact.on_swing(HitImpact.data().skill_step)
+	if stop and player:
+		ImpactExtras.on_hit(self, en)  # 먹 튀김·일렁임 (heroes 영웅만, 12-16 '라')
 	if fx:
 		fx.add_spark(en.global_position, spark_color())  # 흰 불꽃 대신 영웅색 (밝은 바닥에서 묻히지 않게)
 	if skill and skill.vfx_hit and player:
@@ -153,6 +157,7 @@ func on_projectile_hit(p: Projectile, hb: HurtBox2D) -> void:
 	if en == null or not is_instance_valid(en) or player == null:
 		return
 	SynergyState.on_projectile_hit(self, p, en)
+	ImpactExtras.on_projectile_hit(self, en)  # 날아가는 글자 맞힘 (세종 "projectile" 영웅만, 12-16)
 	if rout:
 		rout.note(self, en)
 	var from := en.global_position - p.direction * 200.0

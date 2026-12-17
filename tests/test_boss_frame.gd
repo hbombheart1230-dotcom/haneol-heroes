@@ -221,8 +221,10 @@ func test_pilsal_chain_hit_is_fraction_only() -> void:  # 12-14 '다 맞으면 5
 	BossBigBeat.attach(b, d.boss_feel.big_beat)
 	player.health.max = 90
 	var claw: EnemyAttackData = d.boss_feel.big_beat.attack.follow_up
-	assert_int(claw.damage).is_greater(roundi(90 * d.boss_feel.frame.pilsal_hit_frac))  # 데이터 18 > 몫 9
-	assert_int(BossFrame.hit_damage(b, claw, player)).is_equal(roundi(90 * d.boss_feel.frame.pilsal_hit_frac))
+	var frac := BossFrame.chain_frac(d.boss_feel.frame, claw)  # 메인 승인 12-16 필살 고조: 타마다 제 몫 (첫 발톱 0.04)
+	assert_float(frac).is_equal_approx(claw.frame_hp_frac, 0.0001)
+	assert_int(claw.damage).is_greater(roundi(90 * frac))  # 데이터 18 > 몫 4
+	assert_int(BossFrame.hit_damage(b, claw, player)).is_equal(roundi(90 * frac))
 
 
 func test_pilsal_chain_hit_follows_chosen_difficulty() -> void:  # 12-14: 보통 50 → 어려움 ×1.3 → 지옥 ×1.6

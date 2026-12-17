@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossPilsalLookData" format=3]
+
+; 대장 필살 하늘·북 (12-16 '필살 한 단계 위'): 광개토 기 모으기 하늘(ink_wash_rect, 0.45)을 먹빛으로 조금 옅게 0.38. 북 = 큰 북 한 겹.
+
+[ext_resource type="Script" path="res://scripts/data/boss_pilsal_look_data.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash_rect.png" id="2_sky"]
+
+[resource]
+script = ExtResource("1_look")
+sky_art = ExtResource("2_sky")
+sky_color = Color(0.03, 0.03, 0.04, 1)
+sky_max = 0.38
+rise_time = 0.8
+fade_time = 0.7
+hold = 1.6
+drum = &"gugak_big"

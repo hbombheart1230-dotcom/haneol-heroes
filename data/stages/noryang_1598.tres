@@ -55,6 +55,7 @@
 [ext_resource type="Resource" path="res://data/enemies/myeong_ashigaru.tres" id="e_myeong_ashigaru"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_dark_ninja.tres" id="e_myeong_dark_ninja"]
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
+[ext_resource type="Resource" path="res://data/stages/setpieces/noryang_joint_fire.tres" id="sp_setpiece"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_assassin"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_assassin")])
@@ -147,7 +148,7 @@ exits = PackedVector2Array(17, -1180)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_noryang_fire_arrows")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_noryang_fire_arrows"), ExtResource("sp_setpiece")])
 title = "갯벌"
 waves = 2
 wash = Color(0.2, 0.34, 0.62, 0.12)
@@ -161,7 +162,7 @@ exits = PackedVector2Array(17, -1554)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_noryang_fire_arrows")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_noryang_fire_arrows"), ExtResource("sp_setpiece")])
 title = "좌초 대장선"
 waves = 2
 wash = Color(0.22, 0.32, 0.6, 0.14)
@@ -177,7 +178,7 @@ boss_at = Vector2(78, -1114)
 script = ExtResource("1_theme")
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_noryang_fire_arrows")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_noryang_fire_arrows"), ExtResource("sp_setpiece")])
 id = &"noryang_1598"
 enemy_clarity = ExtResource("clarity")
 year_label = "1598년"

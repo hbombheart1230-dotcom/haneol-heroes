@@ -44,5 +44,5 @@ func test_ring_is_few_jagged_cracks() -> void:
 
 
 func test_ring_is_quick() -> void:
-	assert_float(RING.wave_time).is_less_equal(0.1)
+	assert_float(RING.wave_time).is_less_equal(0.16)  # 12-16 가 (사용자 승인): 발에서 바깥으로 갈라지는 게 보이게 0.1 → 0.16, 끝까지 합은 그대로
 	assert_float(RING.wave_time + RING.fade_time).is_less_equal(0.45)

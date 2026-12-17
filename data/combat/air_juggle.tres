@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AirJuggleData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/air_juggle_data.gd" id="1_aj"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="2_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_pool.png" id="3_pool"]
+
+[resource]
+script = ExtResource("1_aj")
+enabled = true
+ref_px = 70.0
+float_time = 0.6
+relift_px = 60.0
+cap_by_mode = PackedInt32Array(3, 2, 1)
+drop_after = 0.55
+drop_mult = 3.0
+slam_speed = 900.0
+land_stun = 0.25
+tech_mode = 1
+heavy_below = 0.5
+heavy_mult = 0.5
+still_k = 0.05
+slam_streak_tex = ExtResource("2_stroke")
+slam_dust_tex = ExtResource("3_pool")
+slam_streak_width = 34.0
+slam_dust_size = 150.0
+slam_life = 0.45

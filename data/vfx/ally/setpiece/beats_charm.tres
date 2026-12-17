@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SetPieceActData" format=3]
+
+; 역사 장면 공통 박자 (12-16 '판이 움직이게'): 나비·포도처럼 홀리는 장면 — 조짐 멈칫 → 위→아래 바람에 적마다 휘청 → 자리마다 차례로 살짝 밀림 (넘어지지 않음, 홀림은 붙잡기가).
+[ext_resource type="Script" path="res://scripts/data/set_piece_act_data.gd" id="1_a"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="2_sweep"]
+
+[resource]
+script = ExtResource("1_a")
+ink_color = Color(0.05, 0.06, 0.12, 0.6)
+pale_color = Color(0.95, 0.94, 0.88, 0.75)
+first_u = -0.85
+first_time = 0.6
+omen_freeze = 0.8
+first_knock = false
+first_push = 150.0
+gust_push = 120.0
+gust_reach = 420.0
+gust_time = 0.4
+sweep_dir = Vector2(0, 1)
+sweep_tex = ExtResource("2_sweep")

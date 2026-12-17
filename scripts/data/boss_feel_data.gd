@@ -122,6 +122,8 @@ extends Resource
 ## 광폭 밀고 당기기 (BossFrenzyShove, BossFrenzyData.shove_every): 붙은 영웅을 밀어내는 기술·멀리 있는 영웅을 끌어오는 기술. 비면 그쪽은 안 함.
 @export var frenzy_push: EnemyAttackData
 @export var frenzy_pull: EnemyAttackData
+## 거인 변신 (GiantForm, 12-16 요동 모용희 50% 얼음 거인): 광폭 외침과 같이 조짐 → 변신 → 충격파, 그 뒤 공격은 거인 넓이. 비면 없음.
+@export var giant_form: GiantFormData
 
 @export_group("빠질 길 막기 (모든 난이도)")
 ## 줄 공격(돌진·찌르기)에 따로 표시가 없으면 이 표시(보통 FLANKS 띠 둘)를 함께 깐다 (BossMark.marks_for). 비면 없음.

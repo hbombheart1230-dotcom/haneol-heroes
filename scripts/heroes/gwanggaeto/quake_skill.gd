@@ -89,14 +89,15 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 	if fan and dir.length_squared() < 0.0001:
 		dir = aim_dir(ctx, center)
 	var targets := BeatHits.alive(targets_at(ctx, center, dir))
+	var spread := AirJuggle.spread_dirs(targets, center) if air_launch_px > 0.0 else {}  # 띄울 때 벌리기 (겹쳐 하나로 안 보이게)
 	if beats <= 1:
 		for en in targets:
-			_move(en, center)
+			_move(en, center, spread)
 			if ctx.hit(en, dmg):
 				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 	else:
 		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, true, beat_sfx,
-			func(en: Enemy) -> void: _move(en, center))
+			func(en: Enemy) -> void: _move(en, center, spread))
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 		for b in range(1, beats):
@@ -141,12 +142,14 @@ func split(ctx: SkillContext, center: Vector2, hit: Array[Enemy], dir: Vector2 =
 
 
 ## 맞은 적 움직이기: pull_px가 있으면 끌어당기기, 없으면 바깥으로 밀기·날리기.
-func _move(en: Enemy, center: Vector2) -> void:
+func _move(en: Enemy, center: Vector2, spread: Dictionary = {}) -> void:
 	if pull_px > 0.0:
 		if not (pull_skip_bosses and CritterSwat.is_boss_tier(en)):
 			ComboSteps.pull_in(en, center, pull_px, pull_stop_px, pull_time)
 	else:
 		ComboSteps.push_out(en, center, launch_px, knockback)
+	if AirJuggle.launch(en, air_launch_px):  # 띄워서 패기: 끌려 모인 잡몹이 땅 충격에 튀어오름 (기절 대신 공중)
+		AirJuggle.spread(en, spread.get(en.get_instance_id(), Vector2.ZERO))
 
 
 ## 끌어모음: 맞는 원 바깥 gather_px 안의 산 적 (맞은 적 빼고)을 피해 없이 당긴다.

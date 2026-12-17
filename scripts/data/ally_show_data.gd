@@ -6,13 +6,22 @@ extends Resource
 ## 화살(신기전): 화면 아래(영웅 뒤 아군 진)에서 불꼬리 화살 다발이 날아가 자리에 꽂힌다.
 ## 그림은 한 장의 아틀라스(atlas)에서 칸만 골라 그린다 — 한 노드·한 텍스처라 그리기가 묶인다. 사건이 쉬는 동안엔 아무것도 안 그린다.
 
-enum Kind { SHIPS, RIDERS, ROCKETS }
+enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON, CROW, HOST }
 
 @export var kind: Kind = Kind.SHIPS
+## 모습 시험 (12-16 안 가·나·다·라, AllyLookData — 끄면 예전 그대로). 비면 없음.
+@export var look: AllyLookData
+## 역사 장면의 순간 겹 (가장자리 어둠·정점 물결·바닥 먹 자국, 12-16 "크게크게"). 비면 없음.
+@export var moment: SetPieceMomentData
+## 그림만 더하는 자리 (배·화살 무리·기병 줄을 늘림): 진짜 자리 둘레 ±extra_spread에 extra_spots개. 판정은 진짜 자리만.
+@export var extra_spots: int = 0
+@export var extra_spread: Vector2 = Vector2(260, 220)
 ## 붓 그림 아틀라스 한 장 (assets/vfx/ally/ally_fx.png) — 아래 칸들은 이 그림 안의 자리.
 @export var atlas: Texture2D
 @export var body_region: Rect2 = Rect2(0, 0, 512, 352)
 @export var shot_region: Rect2 = Rect2(512, 544, 128, 128)
+## 날아가는 것의 따로 그림 (있으면 아틀라스 칸 대신 — 초충도 장면 나비 12-16: 기술 나비와 다른 그림, 색 안은 그림 한 줄로 바꿈).
+@export var shot_tex: Texture2D
 @export var puff_region: Rect2 = Rect2(768, 352, 256, 256)
 @export var trail_region: Rect2 = Rect2(0, 544, 512, 64)
 
@@ -104,6 +113,27 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 ## 그림 끝(화살촉)이 자리에 닿게 (화살·신기전). 거짓이면 그림 가운데가 닿는다 (포탄).
 @export var tip_lands: bool = false
 
+## 쏘는 것이 화면 위에서 떨어진다 (성벽 궁수·나비·포도송이, 12-16 역사 장면). 거짓이면 화면 아래(영웅 뒤 아군 진)에서.
+@export var launch_top: bool = false
+## 쏘는 것을 날아가는 쪽으로 돌리지 않고 바로 세운다 (나비·포도송이). shot_flap > 0이면 그 빠르기(Hz)로 폭을 접었다 편다 (날갯짓).
+@export var shot_upright: bool = false
+@export var shot_flap: float = 0.0
+
+@export_group("먹 용 (DRAGON, 12-16 오죽헌 몽룡실)")
+## 사건 줄(LINE)을 따라 한쪽 끝에서 솟아 다른 끝으로 쓸고 가는 용: 몸 띠 그림·머리 그림, 몸 굵기(px)·머리 크기.
+@export var dragon_body: Texture2D
+@export var dragon_head: Texture2D
+@export var dragon_width: float = 90.0
+@export var dragon_head_size: Vector2 = Vector2(150, 117)
+## 몸 길이 (줄 길이 비), 머리가 줄 끝에서 끝까지 가는 시간(초, 친 순간 = 줄 가운데), 굽이 폭(px)·굽이 수.
+@export var dragon_len: float = 0.55
+## 용 그림이 지나는 길 길이 = 사건 줄 길이 × dragon_reach (그림만, 판정은 줄 그대로).
+@export var dragon_reach: float = 1.0
+@export var dragon_time: float = 0.9
+@export var dragon_wave: float = 34.0
+@export var dragon_waves: float = 1.6
+@export var dragon_color: Color = Color(0.12, 0.13, 0.16, 0.92)
+
 @export_group("연기·먼지")
 ## 떨어진 자리마다 연기 수, 크기(px), 남는 시간(초), 퍼지는 배율.
 @export var puff_count: int = 2
@@ -135,3 +165,11 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 ## 그림자 높이 (폭 비), 몸 아래로 내린 거리 (몸 높이 비).
 @export var shadow_height: float = 0.45
 @export var shadow_drop: float = 0.18
+
+## 판이 움직이는 장면 (kind CROW·HOST, 12-16): 박자·반응·그림 (SetPieceActData).
+@export var act: SetPieceActData
+## 소리·진동 박자 (12-16 "소리도 없고 썰렁하네"): 조짐·휙·쏟아지는 꽂힘·여운, 정점·물결 진동. 없으면 사건 소리만.
+@export var sound: SetPieceSoundData
+## 화살 비 물결 (12-16 "순식간이고", 신기전·화살 장면): 켜면 화살마다 닿는 때가 공통 박자의 쓸기 앞(act)을 따라
+## 화면을 가로질러 퍼진다 (act.first_u ~ first_u + first_time). 끄면 예전대로 모두 치는 순간(0)에 닿음. 피해는 그대로 0에.
+@export var rain_waves: bool = false

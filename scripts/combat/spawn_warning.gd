@@ -37,4 +37,9 @@ func _draw() -> void:
 		draw_texture_rect(tex, Rect2(-size * 0.5, -size * 0.5, size, size), false, col)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
-		draw_arc(Vector2.ZERO, size * 0.4, 0.0, TAU, 24, col, 4.0)
+		# 그림이 없을 때만 (지금 자료엔 늘 있음): 기본 원 대신 끊긴 붓 호 셋 (메인 12-17 '기본 도형 없음')
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))
+		for i in 3:
+			var a0 := _seed + k * 0.6 + TAU * float(i) / 3.0
+			InkPaint.arc(self, Vector2.ZERO, size * 0.4, a0, a0 + TAU / 3.0 * 0.75, 6.0, col, 8)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

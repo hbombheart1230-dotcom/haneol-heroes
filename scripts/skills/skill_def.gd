@@ -91,6 +91,14 @@ extends Resource
 @export var hit_layer_sfx: StringName = &""
 ## 계속 치는 기술(도는 글자·장판)의 발동 첫 닿음에 한 번 끊어 치는 명중 진동 (세종 정음진 4타; 사임당은 물 때마다 impact 진동이 따로 있어 끔).
 @export var first_tick_buzz: bool = false
+@export_group("띄워서 패기 (AirJuggle, 12-16)")
+## 이만큼(px) 잡몹을 띄운다 (광개토 뇌진격 마지막 박·정복자의 일격). 0이면 안 띄움. 기술이 정한 때에 부른다.
+@export var air_launch_px: float = 0.0
+## 맞힌 공중 잡몹을 다시 띄운다 (광개토 낙뢰·벽력돌파: 떠 있게 붙잡음).
+@export var air_hold: bool = false
+## 맞힌 잡몹이 그림만 살짝 뜬다 (px, 순신 칼바람). 싸움은 그대로.
+@export var air_pop_px: float = 0.0
+@export_group("")
 
 
 ## 발동. charge는 0~1 (충전 기술에만 의미).

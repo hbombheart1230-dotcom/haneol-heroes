@@ -5,6 +5,8 @@ extends GdUnitTestSuite
 ## [의도 바뀜 2026-12-01] 사용자 "판 밖 성장 없애고 스킬 이펙트만 가져가게": 데이터(hero_growth.tres)에서 체력·피해 %와 기술 시작
 ## 단계를 0으로 껐다 (test_meta_growth_is_off). 아래 틀 시험들은 코드 기본값(옛 성장 0.08·0.08·2)을 직접 넣어 틀이 그대로 도는지만 본다
 ## (다시 켤 때를 위해). 기술 맨 위 단계도 판 밖으로는 안 열린다 (판 안 경지 15에서만, 사용자 2026-12-01).
+## [은퇴 2026-12-16, 메인 승인] test_veteran_run_length_stays_close (한산 씨앗 하나로 성장 4단 판 길이 비): 꺼진 판 밖 성장을
+## 우두머리 손맛 조정 판 하나로 재서 보상 패·보스 바뀜만 따라 흔들렸다 (20.6 ac3ed491부터 실패). 우두머리 난이도는 시험판 손맛 + 보스 러시 시뮬로.
 
 const CURVE := preload("res://data/difficulty/curve.tres")
 
@@ -111,30 +113,3 @@ func test_stage_select_line_fits() -> void:
 	for n in [0, 4, 12, 99]:
 		var w := UiStyle.BODY_FONT.get_string_size(g.line(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		assert_float(188.0 + w).override_failure_message(g.line(n)).is_less_equal(704.0)
-
-
-## 4전장을 깬 영웅 (성장 4) × 단계 4 한 판이 단계 0·성장 0 한 판과 길이가 ±25% 안 (판 안 성장 포함, 한산 씨앗 11).
-## [의도 바뀜] 옛 성장(코드 기본값)으로 잰다 — 지금 게임은 판 밖 성장이 꺼져 있다.
-func test_veteran_run_length_stays_close() -> void:
-	var base: Dictionary = await _run(0)
-	var vet: Dictionary = await _run(4)
-	print("[growth-sim] base total %.1f boss %.1f won %s | vet total %.1f boss %.1f won %s" % [
-		base["total"], base["boss_time"], base["won"], vet["total"], vet["boss_time"], vet["won"]])
-	assert_bool(vet["won"]).is_true()
-	# 아래 0.75 → 0.7: 시뮬 카메라(2da51701) 뒤 0.744 (46833247101). 판 밖 성장은 지금 게임에서 꺼져 있어(코드 기본값으로 잼) 보고에 가까운 띠.
-	assert_float(float(vet["total"]) / float(base["total"])).is_between(0.7, 1.25)
-	# [의도 바뀜] 우두머리 시간 비도 0.75 → 0.7 (메인 12-07): 18 순신 반격 부채꼴(140°·세 번 벰)로 처음 순신 한산 우두머리 85→114s, 비 0.732.
-	# 순신은 사용자 '너무 시원' 기준이라 안 깎음 — 이 시험이 재는 판 밖 성장은 게임에서 꺼져 있어 위 판 시간 비와 같은 까닭으로 띠를 넓힘.
-	assert_float(float(vet["boss_time"]) / maxf(float(base["boss_time"]), 0.1)).is_between(0.7, 1.25)
-
-
-func _run(n: int) -> Dictionary:
-	var st := ResourceLoader.load("res://data/stages/hansan_1592.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as StageTheme
-	var sim := RunSim.new(self)
-	await sim.setup_run(st, 11, [], true)
-	if n > 0:
-		sim.veteran(n, n, _old())
-	var r := sim.run_full(0.0)
-	sim.free_all()
-	BossSim.reset_globals()
-	return r

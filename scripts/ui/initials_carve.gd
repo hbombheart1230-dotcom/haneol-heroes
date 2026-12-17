@@ -165,8 +165,7 @@ func _tile(i: int, k: float) -> void:
 			TILE.x + 40)
 		return
 	var sel := i == selected
-	UiStyle.panel(self, t, UiStyle.LACQUER_RED if sel and _touch >= 0 and not _on_button else UiStyle.LACQUER,
-		UiStyle.GOLD if sel else UiStyle.GOLD_DIM)
+	UiStyle.press_panel(self, t, sel and _touch >= 0 and not _on_button, UiStyle.GOLD if sel else UiStyle.GOLD_DIM)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(t.position.x, t.position.y + 88), ch, 72, UiStyle.PAPER if sel else Color(UiStyle.PAPER, 0.7),
 		t.size.x)
 	if sel:  # 위아래 붓 꺾쇠: 밀어 바꾼다

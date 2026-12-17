@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/gw_seal.png" id="2_seal"]
+; 색 규칙 예외 (사용자 12-16, 20.9를 해 보고 "옥쇄 색깔 이전으로 돌려주고"): 이 도장 하나만 20.8 금테·붉은 속 (gw_seal).
+; 금 = 무력화, 빨강 = 예고 전용 규칙과 광개토 노랑·주황 규칙의 예외는 이 도장 그림뿐. 소용돌이·나머지 광개토는 노랑·주황 그대로.
+; 먹 검정 판(gw_seal_ink, 12-16 오전)은 assets/vfx에 남겨 둠. 밑 먹 그림자는 중성 먹 그대로 (12-16 먹 테).
 
 [resource]
 script = ExtResource("1_vfx")
@@ -16,6 +19,6 @@ decal_time = 0.9
 decal_fade_in = 0.03
 decal_spin = 0.0
 decal_layers = 1
-ink_shadow = Color(0.07, 0.05, 0.03, 0.55)
-ink_shadow_width = 1.8
-ink_shadow_size = 1.08
+ink_shadow = Color(0.06, 0.05, 0.04, 0.85)
+ink_shadow_width = 1.35
+ink_shadow_size = 1.05

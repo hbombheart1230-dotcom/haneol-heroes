@@ -39,7 +39,8 @@ func _init(arc_steps: int) -> void:
 	_bcols.resize(2 * n - 1)
 
 
-func draw_set(v: VfxPieces, st: Dictionary) -> void:
+## paint_k ≥ 0: 조각·두루마리 그림을 칠하는 중 (StrokeReveal 화가 차례, 사임당) — canvas(칠함 층)에 꼭짓점 알파 = 칠함 진행으로.
+func draw_set(v: VfxPieces, st: Dictionary, canvas: CanvasItem = null, paint_k: float = -1.0) -> void:
 	var d: SkillVfxData = st["data"]
 	var t := float(st["t"])
 	var k := t / float(st["life"])
@@ -56,10 +57,11 @@ func draw_set(v: VfxPieces, st: Dictionary) -> void:
 	if tex == null:
 		return
 	if d.piece_mode == SkillVfxData.PieceMode.SCROLL:
-		_draw_scroll(v, st, d, tex, t, k, size)
+		_draw_scroll(canvas if canvas else v, st, d, tex, t, k, size, settle, paint_k)
 		return
 	var steps := _pts.size() - 2
 	var wedge := TAU / float(n)
+	var ci := canvas.get_canvas_item() if canvas else v.get_canvas_item()
 	for i in n:
 		var p := VfxPieces.piece_progress(t, i, n, d.piece_sweep, settle)
 		if p <= 0.0:
@@ -69,7 +71,7 @@ func draw_set(v: VfxPieces, st: Dictionary) -> void:
 		var mid := Vector2.from_angle(a0 + d.piece_dir * wedge * 0.5)
 		var shift := mid * (d.piece_push * (1.0 - ease) + scatter)
 		var grow := 1.0 + d.piece_pop * (1.0 - ease)
-		var col := d.ink_color(b, (1.0 - k) * minf(p * 2.0, 1.0))
+		var col := d.ink_color(b, (1.0 - k) * minf(p * 2.0, 1.0) if paint_k < 0.0 else paint_k)  # 칠하는 중: 알파 = 칠함 진행
 		_pts[0] = center + shift
 		_uvs[0] = Vector2(0.5, 0.5)
 		_cols[0] = Color(col.r, col.g, col.b, col.a * float(st["core"]))  # 가운데 수명을 줄이면 가운데부터 번져 비워짐
@@ -87,14 +89,14 @@ func draw_set(v: VfxPieces, st: Dictionary) -> void:
 		# 기술 모습 성장 꾸밈: 같은 그림·uv라 고리 그림의 빈 가운데는 꾸밈도 비어 있다 (덩어리 없음)
 		LookDecor.piece(d, _fan, _pts, _cols, _uvs, center + shift, mid.rotated(d.piece_dir * PI * 0.5))
 		if d.band_inner_uv > 0.0 and (bk < 0.999 or d.band_hollow):  # 키운 그림의 띠를 예전 두께로 (안쪽 테를 바깥 테 쪽으로 당긴다), 또는 가운데 비움
-			_draw_band(v, center + shift, radius * grow, (radius - d.band_inner_uv * size) * bk * grow, d.band_inner_uv, rot, tex)
+			_draw_band(ci, center + shift, radius * grow, (radius - d.band_inner_uv * size) * bk * grow, d.band_inner_uv, rot, tex)
 			continue
-		RenderingServer.canvas_item_add_triangle_array(v.get_canvas_item(), _fan, _pts, _cols, _uvs, _none_i, _none_f, tex.get_rid())
+		RenderingServer.canvas_item_add_triangle_array(ci, _fan, _pts, _cols, _uvs, _none_i, _none_f, tex.get_rid())
 	LookDecor.flush(v.decor.get_canvas_item(), tex)  # 기술 모습 성장 조각 꾸밈: 이 묶음 한 번에
 
 
 ## 띠 두께 고정 조각 (BandFan): 바깥 테는 _pts 그대로, 안쪽 테는 thick(px) 안쪽에 uv 띠 안쪽 끝.
-func _draw_band(v: VfxPieces, c: Vector2, rim_r: float, thick: float, band_uv: float, rot: float, tex: Texture2D) -> void:
+func _draw_band(ci: RID, c: Vector2, rim_r: float, thick: float, band_uv: float, rot: float, tex: Texture2D) -> void:
 	var m := _pts.size() - 1
 	_bpts[0] = _pts[0]
 	_buvs[0] = _uvs[0]
@@ -108,11 +110,12 @@ func _draw_band(v: VfxPieces, c: Vector2, rim_r: float, thick: float, band_uv: f
 		_bpts[m + j + 1] = inn[0]
 		_buvs[m + j + 1] = inn[1]
 		_bcols[m + j + 1] = _cols[j + 1]
-	RenderingServer.canvas_item_add_triangle_array(v.get_canvas_item(), _band, _bpts, _bcols, _buvs, _none_i, _none_f, tex.get_rid())
+	RenderingServer.canvas_item_add_triangle_array(ci, _band, _bpts, _bcols, _buvs, _none_i, _none_f, tex.get_rid())
 
 
 ## 두루마리 펼침: 세로 띠가 가운데부터 양옆으로 차례로 펼쳐진다 (바깥 가장자리는 투명 → 먹으로 갉힘).
-func _draw_scroll(v: VfxPieces, st: Dictionary, d: SkillVfxData, tex: Texture2D, t: float, k: float, size: float) -> void:
+func _draw_scroll(v: CanvasItem, st: Dictionary, d: SkillVfxData, tex: Texture2D, t: float, k: float, size: float,
+		settle: float, paint_k: float = -1.0) -> void:
 	var n := maxi(d.piece_count, 2)
 	var center: Vector2 = st["pos"]
 	var b := minf(float(st["bright"]), 1.0)  # 강화 밝기로 한지가 하얗게 바래지 않게 (그려진 한지색 그대로)
@@ -121,7 +124,7 @@ func _draw_scroll(v: VfxPieces, st: Dictionary, d: SkillVfxData, tex: Texture2D,
 	var scatter := d.piece_scatter * maxf((k - 0.55) / 0.45, 0.0)
 	for i in n:
 		var rank := int(round(absf(i - half)))
-		var p := VfxPieces.piece_progress(t, rank, int(ceil(half)) + 1, d.piece_sweep, v.stage.piece_settle)
+		var p := VfxPieces.piece_progress(t, rank, int(ceil(half)) + 1, d.piece_sweep, settle)
 		if p <= 0.0:
 			continue
 		var ease := 1.0 - pow(1.0 - p, 3.0)
@@ -135,6 +138,9 @@ func _draw_scroll(v: VfxPieces, st: Dictionary, d: SkillVfxData, tex: Texture2D,
 		var hh := size * 0.5 * aspect * (1.0 + d.piece_pop * (1.0 - ease) * 0.3)
 		var col := d.ink_color(b, (1.0 - k) * minf(p * 2.0, 1.0))  # 가운데 비우기(core) 없음: 두루마리는 가운데가 그림이라 비우면 네모 두 장으로 갈라짐
 		var outer := Color(col.r, col.g, col.b, col.a * (0.1 + 0.6 * ease))  # 펼쳐지는 끝은 먹으로 갉힘
+		if paint_k >= 0.0:  # 칠하는 중: 알파 = 칠함 진행 (셰이더가 한지 → 먹 선 → 색 차례로)
+			col = d.ink_color(b, paint_k)
+			outer = col
 		_qpts[0] = center + lift + Vector2(x0, -hh)
 		_qpts[1] = center + lift + Vector2(x0 + w + 1.0, -hh)
 		_qpts[2] = center + lift + Vector2(x0 + w + 1.0, hh)

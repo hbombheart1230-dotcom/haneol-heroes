@@ -16,6 +16,7 @@ extends SceneTree
 ## 굽기 작업의 동작 구간(start·end·loop·times)만 바꿨으면 (예: 평타 다시 자르기) 모델 없이 설정만 맞춘다:
 ##   godot --headless --path . -s res://tools/live3d/pack_model.gd -- yi_sun_sin --stage=sync
 ## (구간의 정본은 굽기 작업 JSON. tests/test_live3d.gd가 둘이 다르면 실패한다.)
+## 단 sheets_frozen 영웅(3D 영웅 넷)은 3D 설정이 정본: sync는 거절, stage 2는 모델·동작 파일만 새로 하고 설정은 그대로.
 
 const Lib := preload("res://scripts/art/live3d/live3d_library.gd")
 const Retarget := preload("res://tools/live3d/retarget_clip.gd")
@@ -115,12 +116,18 @@ func _stage2(job: Dictionary, out: String, n: String) -> void:
 	if job.has("prop"):  # 굽기와 같은 뼈 소품 (북잡이 북·북채, 12-13): 모델 메시 정리 뒤에 붙여 소품 재질은 그대로
 		BoneProp.apply(model, job["prop"])
 	for node in model.find_children("*", "", true, false):
+		if node.owner != null and node.owner != model and not node.owner.scene_file_path.is_empty():
+			continue  # 소품 장면(horn.glb 등) 안 노드는 그 장면 것: 가져오면 인스턴스 + 같은 노드가 두 번 저장돼 만들 때마다 Mesh 하나가 고아로 샜다 (12-16 세그폴트)
 		node.owner = model
 	var ps := PackedScene.new()
 	ps.pack(model)
 	print("scene ", ResourceSaver.save(ps, out + "/model.scn", ResourceSaver.FLAG_COMPRESS))
 	model.free()
 	d.model_path = out + "/model.scn"
+	var why := frozen_refusal(data_path(job, n))
+	if not why.is_empty():  # 모델·동작 파일은 새로, 3D 설정(동작 구간)은 손대지 않는다
+		push_error(why)
+		return
 	print("data ", ResourceSaver.save(d, data_path(job, n)), " clips ", d.clips.size())
 
 
@@ -130,9 +137,24 @@ static func data_path(job: Dictionary, n: String) -> String:
 	return "res://data/live3d/%s.tres" % String(job.get("live3d_id", n))
 
 
+## 시트를 얼린 3D 영웅 (Live3DHeroData.sheets_frozen, 12-16 사용자): 3D 동작 구간이 정본이라 굽기 작업으로
+## 되돌리지 않는다 → 거절 까닭 (""이면 해도 된다). 정말 맞추려면 그 .tres의 sheets_frozen을 먼저 끈다.
+static func frozen_refusal(path: String) -> String:
+	if not ResourceLoader.exists(path):
+		return ""
+	var d := load(path) as Live3DHeroData
+	if d == null or not d.sheets_frozen:
+		return ""
+	return "%s: sheets_frozen = true — 3D 동작 구간이 정본이라 굽기 작업으로 덮어쓰지 않음 (3D 설정은 손으로 고치거나, 맞추려면 sheets_frozen을 먼저 끈다)" % path
+
+
 ## 설정의 동작 구간을 굽기 작업과 같게 (동작 파일·모델은 그대로: 자르기는 게임이 한다).
 func _sync(job: Dictionary, n: String) -> void:
 	var path := data_path(job, n)
+	var why := frozen_refusal(path)
+	if not why.is_empty():
+		push_error(why)
+		return
 	var d: Live3DHeroData = load(path)
 	var fresh := Live3DHeroData.from_job(job)
 	for c in d.clips:

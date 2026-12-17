@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SetPieceSoundData" format=3]
+
+; 역사 장면 소리·진동 박자 (12-16 "소리도 없고 썰렁하네 순식간이고"): 신라 고구려 원군. 장면 시간 u (치는 순간 0, 예고 중 음수).
+; 저장소 효과음 묶음(sfx_bank) 이름만 — 새 소리 없음. 조짐 → 휙(올라가는 높이) → 쏟아지는 꽂힘 여러 겹 → 정점 → 여운.
+[ext_resource type="Script" path="res://scripts/data/set_piece_sound_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+cue_u = PackedFloat32Array(-0.3, -0.15, 0, 0.02, 0.45)
+cue_kind = Array[StringName]([&"evade", &"evade", &"e_heavy", &"tell_shockwave", &"gugak_jing"])
+cue_pitch = PackedFloat32Array(0.55, 0.7, 0.65, 0.55, 0.6)
+patter_kind = Array[StringName]([&"thud", &"hit", &"e_bow", &"thud"])
+patter_count = 18
+patter_from = 0
+patter_to = 0.6
+patter_pitch = Vector2(0.85, 1.15)
+haptic_u = PackedFloat32Array(0.2, 0.45)

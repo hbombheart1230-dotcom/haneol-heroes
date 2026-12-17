@@ -1355,3 +1355,7 @@ msgstr "Low"
 #: data/input/sensitivity.tres
 msgid "민감"
 msgstr "High"
+
+#: data/input/sensitivity.tres
+msgid "아주 민감"
+msgstr "Very High"

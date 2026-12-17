@@ -3,13 +3,14 @@
 [ext_resource type="Script" path="res://scripts/data/body_motion_data.gd" id="1_bm"]
 
 [resource]
-resource_name = "뛰어올라 내리찍기"
+resource_name = "낮게 내닫아 땅 찍기"
 script = ExtResource("1_bm")
 kind = 3
-anims = Array[StringName]([&"jump_leap", &"attack3"])
-leap_px = 64.0
+; 12-16 사용자 동작 안 가: 뜀 없음 (덩실덩실 → 땅에 붙은 무게). 몸 숙여 내닫기(dash) leap_up초 → 착지 = 피해 시각 그대로 두 손 땅 찍기(cast_tap).
+anims = Array[StringName]([&"dash", &"cast_tap"])
+leap_px = 0.0
 leap_up = 0.12
-leap_from_frame = 5
-leap_peak_frame = 8
-leap_rise_share = 0.65
+; 12-16 Codex 예비동작: 착지 전 leap_up초 동안 내닫기 동작의 가장 숙인 칸(1→2)에 머물러 윗몸을 한 박자 낮춘 뒤 땅 찍기 (착지 시각 그대로).
+leap_from_frame = 1
+leap_peak_frame = 2
 swing_sec = 0.3

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"sejong_far_duck"
+for_ids = PackedStringArray("jurchen_archer", "tsushima_archer", "fg_hunt_archer")
+kind = 28
+label = "먼 데서 맞으면 몸 낮춰 흩어지기"
+normal_from_wave = 1

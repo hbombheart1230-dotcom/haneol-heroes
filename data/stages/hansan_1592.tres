@@ -8,7 +8,6 @@
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Resource" path="res://data/stages/hazards/hansan_cannon.tres" id="h_cannon"]
 ; 전장 사건 (12-08): 아군 학익진 포격(금) · 적 왜 철포선 포격(빨강)
-[ext_resource type="Resource" path="res://data/stages/hazards/hansan_allied_barrage.tres" id="h_allied"]
 [ext_resource type="Resource" path="res://data/stages/hazards/hansan_teppo_barrage.tres" id="h_teppo"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/hansan_a.ogg" id="2_music"]
@@ -48,6 +47,7 @@
 [ext_resource type="Resource" path="res://data/vfx/step/hansan_step_fx.tres" id="step_fx"]
 [ext_resource type="Resource" path="res://data/stages/occluders/hansan_1592.tres" id="occ"]
 [ext_resource type="Resource" path="res://data/stages/edges/hansan_1592.tres" id="bank"]
+[ext_resource type="Resource" path="res://data/stages/setpieces/hansan_crane_wing.tres" id="sp_setpiece"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -156,7 +156,7 @@ look = ExtResource("look_atak")
 
 [resource]
 script = ExtResource("1_theme")
-hazards = Array[ExtResource("h_script")]([ExtResource("h_cannon"), ExtResource("h_allied"), ExtResource("h_teppo")])
+hazards = Array[ExtResource("h_script")]([ExtResource("h_cannon"), ExtResource("h_teppo"), ExtResource("sp_setpiece")])
 id = &"hansan_1592"
 year_label = "1592년"
 title = "한산도"

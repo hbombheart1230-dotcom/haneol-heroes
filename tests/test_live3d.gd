@@ -82,7 +82,8 @@ func test_from_job_copies_clips_and_ink() -> void:
 func test_saved_data_matches_bake_job() -> void:
 	var d: Live3DHeroData = load(View3D.data_path(&"yi_sun_sin"))
 	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/yi_sun_sin.json"))
-	assert_int(d.clips.size()).is_equal((job["anims"] as Array).size() + _extra_keys("yi_sun_sin").size())
+	if not d.sheets_frozen:  # 얼린 시트면 3D만의 동작이 늘 수 있다 (구운 동작이 다 있는지는 test_clip_windows_match_bake_jobs)
+		assert_int(d.clips.size()).is_equal((job["anims"] as Array).size() + _extra_keys("yi_sun_sin").size())
 	assert_bool(d.upper_bones.has("RightArm")).is_true()
 	assert_bool(d.upper_bones.has("Hips")).is_false()  # 다리·뿌리는 달리기 그대로
 	assert_bool(d.clips.all(func(c: Dictionary) -> bool: return not c.has("src"))).is_true()
@@ -117,6 +118,19 @@ func _check_packed(id: StringName) -> void:
 
 
 ## 동작 구간의 정본은 굽기 작업 JSON: 3D 설정이 같은 start·end·loop를 쓴다 (다시 자르면 pack_model --stage=sync).
+## 광개토 12-16 사용자 동작 안 가 (모용희 동작을 광개토 뼈대로 옮김): 3D와 다시 구운 시트가 같은 칸 시각표,
+## 맞닿는 칸은 예전과 같은 3 (피해 시각 그대로).
+func test_gwanggaeto_new_moves_keep_strike_frames() -> void:
+	var d: Live3DHeroData = load(View3D.data_path(&"gwanggaeto"))
+	var sheet := (load("res://data/heroes/gwanggaeto.tres") as HeroData).sprite_sheet
+	for k: String in ["attack2", "attack3", "cast_tap"]:
+		assert_int(sheet.strike_frame(k)).override_failure_message(k).is_equal(3)
+		var c := d.clip(k)
+		assert_bool(c.is_empty()).is_false()
+		assert_int((c.get("times", []) as Array).size()).override_failure_message(k).is_equal(sheet.frame_count(k))
+		assert_bool(String(c["file"]).begins_with("res://assets/live3d/gwanggaeto/")).is_true()  # 광개토 뼈대로 옮긴 것
+
+
 func test_clip_windows_match_bake_jobs() -> void:
 	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang", "sejong"]:
 		var d: Live3DHeroData = load(View3D.data_path(StringName(id)))
@@ -124,16 +138,55 @@ func test_clip_windows_match_bake_jobs() -> void:
 		var want := Live3DHeroData.from_job(job)
 		var extra := _extra_keys(id)  # 따로 구운 동작 (뛰어넘기): 3D 구간은 판 중 쓰는 몫만 (굽기보다 좁다)
 		extra.append_array(_borrowed_keys(d, id))  # 다른 영웅 뼈대의 동작을 빌려 3D로만 (구운 그림 없음, 예: 뒤로 뛰어 빠지기)
-		assert_int(d.clips.size()).is_equal(want.clips.size() + extra.size())
 		for k in extra:
 			assert_bool(d.clip(k).is_empty()).override_failure_message("%s %s missing" % [id, k]).is_false()
+		if d.sheets_frozen:  # 시트를 얼린 3D 영웅: 3D만 바꾼 동작은 굽기와 달라도 된다 → 맞닿는 칸만 본다
+			_check_contact_frames(d, id, want)
+			continue
+		assert_int(d.clips.size()).is_equal(want.clips.size() + extra.size())
 		for c in want.clips:
 			var got := d.clip(String(c["key"]))
 			assert_bool(got.is_empty()).override_failure_message("%s %s missing" % [id, c["key"]]).is_false()
 			for k in ["start", "end"]:
-				assert_float(float(got.get(k, -1.0))).override_failure_message("%s %s %s" % [id, c["key"], k]) 					.is_equal(float(c.get(k, -1.0)))
+				assert_float(float(got.get(k, -1.0))).override_failure_message("%s %s %s" % [id, c["key"], k]) \
+					.is_equal(float(c.get(k, -1.0)))
 			assert_bool(bool(got.get("loop", false))).is_equal(bool(c.get("loop", false)))
 			assert_array(got.get("times", [])).is_equal(c.get("times", []))
+
+
+## 3D 쪽 맞닿는 칸·피해 시각: 구운 동작마다 3D 구간이 있고, 칸 시각표가 있으면 시트 칸 수와 같아
+## 시트의 맞닿는 칸(피해 시각 = 칸 ÷ fps)이 3D에서도 같은 칸 → 같은 시각에 닿는다. 시간이 거꾸로 가지 않는다.
+func _check_contact_frames(d: Live3DHeroData, id: String, want: Live3DHeroData) -> void:
+	var sheet := (load("res://data/heroes/%s.tres" % id) as HeroData).sprite_sheet
+	for c in want.clips:
+		var k := String(c["key"])
+		var got := d.clip(k)
+		assert_bool(got.is_empty()).override_failure_message("%s %s missing" % [id, k]).is_false()
+		var times: Array = got.get("times", [])
+		if times.is_empty() or not sheet.anim_names.has(k):
+			continue
+		assert_int(times.size()).override_failure_message("%s %s times" % [id, k]).is_equal(sheet.frame_count(k))
+		assert_int(sheet.strike_frame(k)).override_failure_message("%s %s strike" % [id, k]).is_less(times.size())
+		for i in range(1, times.size()):
+			assert_float(float(times[i])).override_failure_message("%s %s t%d" % [id, k, i]) \
+				.is_greater_equal(float(times[i - 1]))
+
+
+## 얼린 시트: 4 영웅 모두 3D로 그린다 (12-16 사용자). 3D를 끄기로 하면 README 보류 항목대로 한 번에 다시 굽고 끈다.
+func test_live3d_heroes_freeze_their_sheets() -> void:
+	for id in [&"yi_sun_sin", &"gwanggaeto", &"shin_saimdang", &"sejong"]:
+		assert_bool((load(View3D.data_path(id)) as Live3DHeroData).sheets_frozen).override_failure_message(id).is_true()
+	assert_bool(Live3DHeroData.new().sheets_frozen).is_false()  # 기본은 굽기와 같게 (적·새 영웅)
+
+
+## 얼린 영웅의 3D만 바꾼 동작을 pack_model --stage=sync(·stage 2)가 굽기 작업 값으로 몰래 되돌리지 않는다.
+func test_pack_model_refuses_frozen_heroes() -> void:
+	var pack: GDScript = load("res://tools/live3d/pack_model.gd")
+	for id in [&"yi_sun_sin", &"gwanggaeto", &"shin_saimdang", &"sejong"]:
+		var why: String = pack.frozen_refusal(View3D.data_path(id))
+		assert_str(why).override_failure_message(id).contains("sheets_frozen")
+	assert_str(pack.frozen_refusal("res://data/live3d/waegun_elite.tres")).is_empty()  # 적은 굽기와 같게 맞춘다
+	assert_str(pack.frozen_refusal("res://data/live3d/no_such_hero.tres")).is_empty()  # 새로 만들 때
 
 
 ## 3D 설정이 있는 영웅은 3D, 없는 영웅은 구운 그림, 설정을 끄면 예전 PlayerView 그대로.

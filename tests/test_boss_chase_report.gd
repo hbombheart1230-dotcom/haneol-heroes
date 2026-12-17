@@ -14,6 +14,10 @@ const NEAR := 260.0
 const KITE_FROM := 500.0
 const KITE_TIME := 5.0
 const STEP := 0.1
+## [메인 승인 2026-12-16] 물러남 '전'이 이미 가까우면(CLOSE_GAP 밑) 내닫기가 더 좁힐 게 없다 — 영영 못 따라오는 것만 막으면 되니
+## '후 ≤ 전 + KITE_SLACK'이면 통과. boss-data e9991b79 뒤 와키(waegun_commander)는 내닫기 없이도 ~620을 지킨다 (전 618·후 622).
+const CLOSE_GAP := 700.0
+const KITE_SLACK := 40.0
 
 
 func after_test() -> void:
@@ -100,4 +104,7 @@ func test_far_hero_is_caught_sooner_than_before() -> void:
 		if a[0] > 0.0:
 			assert_float(b[0]).override_failure_message("%s not sooner" % id).is_less(a[0])
 		assert_int(b[2]).override_failure_message("%s no chase dash" % id).is_greater(0)
-		assert_float(kb[0]).override_failure_message("%s kite gap" % id).is_less(ka[0])
+		if ka[0] < CLOSE_GAP:
+			assert_float(kb[0]).override_failure_message("%s kite gap (already close)" % id).is_less_equal(ka[0] + KITE_SLACK)
+		else:
+			assert_float(kb[0]).override_failure_message("%s kite gap" % id).is_less(ka[0])

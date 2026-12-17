@@ -35,7 +35,11 @@ func paint(part: int) -> void:
 				var fwd := clampf((u + show.ev.data.warn_time) / 0.15, 0.0, 1.0) if u < 0.0 else d.wake_back  # 들어올 땐 물살이 차오르고, 빠질 때(뒷걸음)는 옅게
 				_wake(at, side, size, a * fwd * AllyShowPlan.ship_speed(_pose(u - 0.04, i, anchor, side, launches), pose, d))
 				_exit_tail(at, side, size)
-				show._stamp(d.body_region, at, pose.z, size, Color(d.body_color, d.body_color.a * a), side > 0.0)
+				if show._lp:  # 모습 시험 (12-16 안 나·다): 지나간 물길 띠 + 노 젓기
+					_wake_trail(i, anchor, side, launches, size, a)
+					_rowing(at, pose.z, size, Color(d.body_color, d.body_color.a * a), side > 0.0, i)
+				else:
+					show._stamp(d.body_region, at, pose.z, size, Color(d.body_color, d.body_color.a * a), side > 0.0)
 		if part == AllyShow.Part.HULL:
 			continue
 		for k in per:
@@ -120,3 +124,27 @@ func _exit_smoke(i: int, anchor: Vector2, side: float, launches: PackedFloat32Ar
 		var p := _pose(tk, i, anchor, side, launches)
 		show._stamp(d.puff_region, Vector2(p.x, p.y - size.y * 0.1), float(i * 5 + k) * 0.3,
 			Vector2(1.3, 0.65) * d.puff_size * pf.x, Color(d.smoke_color, d.smoke_color.a * pf.y), false)  # 빠지는 쪽으로 길게 끌린 연기
+
+
+## 시험 안 나: 배가 실제로 지나간 물길 (지난 look.trail_time초의 물 닿는 자리를 시간에 거슬러 짚음) — 반동·들어옴·빠짐 모두 따라간다.
+func _wake_trail(i: int, anchor: Vector2, side: float, launches: PackedFloat32Array, size: Vector2, a: float) -> void:
+	var look := show.data.look
+	var pts := PackedVector2Array()
+	var al := PackedFloat32Array()
+	for k in look.trail_steps + 1:
+		var t := show.u - look.trail_time * float(k) / look.trail_steps
+		var p := _pose(t, i, anchor, side, launches)
+		pts.append(Vector2(p.x, p.y) + Vector2(0, size.y * look.trail_anchor.y))
+		al.append(a * (1.0 - float(k) / look.trail_steps))
+	show.stamps += AllyLook.ribbon(show._cv, show.data.atlas, show.data.trail_region, pts, look.trail_width, look.trail_color,
+		look.trail_end if look.trail_end.a > 0.0 else look.trail_color, al)
+
+
+## 시험 안 다: 노 젓기 — 몸 칸 아래 띠 중 노가 있는 쪽(그림 왼쪽 58%)만 앞뒤로 휜다 (띠 위·뱃머리는 그대로, 이음매 없음).
+func _rowing(at: Vector2, ang: float, size: Vector2, col: Color, flip: bool, i: int) -> void:
+	var look := show.data.look
+	var amp := look.band_shear * size.y * (look.band.y - look.band.x)
+	var ph := (show.u + i * 0.37) * TAU * look.band_hz
+	var sway := func(x: float, depth: float) -> float:
+		return amp * depth * sin(ph) * (1.0 - smoothstep(0.5, 0.62, x))
+	show.stamps += AllyLook.warp_stamp(show._cv, show.data.atlas, show.data.body_region, at, ang, size, col, flip, look.band, sway)

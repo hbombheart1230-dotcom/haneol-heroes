@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="BladeTrailData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/blade_trail_data.gd" id="1_bt"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_bt")
+heroes = {
+"gwanggaeto": {
+"blade_share": 0.55,
+"bone": "RightHand",
+"color": Color(1, 0.95, 0.58, 0.92),
+"edge": Color(0.95, 0.52, 0.12, 1),
+"life": 0.22,
+"rim_ink": 0.85,
+"slots": {
+"CHARGE": 0.6,
+"COUNTER": 0.55,
+"DASH": 0.4,
+"TAP": 0.5
+},
+"tip": Vector3(-97.1, 29, 23.6)
+},
+"shin_saimdang": {
+"blade_share": 0.16,
+"bone": "RightHand",
+"color": Color(0.17, 0.1, 0.24, 0.8),
+"edge": Color(0.06, 0.04, 0.08, 1),
+"life": 0.15,
+"slots": {
+"BASIC": 0.3,
+"CHARGE": 0.6,
+"COUNTER": 0.5,
+"DASH": 0.4,
+"TAP": 0.45
+},
+"tip": Vector3(-75.45, 59.63, -37.28)
+},
+"yi_sun_sin": {
+"bone": "RightHand",
+"color": Color(0.28, 0.415, 0.46, 0.95),
+"edge": Color(0.11, 0.16, 0.18, 1),
+"slots": {
+"CHARGE": 0.7,
+"COUNTER": 0.55,
+"DASH": 0.45,
+"TAP": 0.55
+},
+"tip": Vector3(-30.68, 128.73, 7.69)
+}
+}
+life = 0.22
+min_step = 6.0
+blade_share = 0.35
+color = Color(0.28, 0.42, 0.52, 0.95)
+edge_ink = 0.65
+roughness = 0.45
+tex = ExtResource("2_tex")

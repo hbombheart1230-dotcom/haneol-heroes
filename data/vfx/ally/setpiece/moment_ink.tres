@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SetPieceMomentData" format=3]
+
+; 역사 장면의 순간 겹 (12-16 "크게크게"): 쪽빛 먹 — 가장자리 어둠 차오름 → 정점 물결·붓 고리·큰 북 → 바닥 먹 자국.
+[ext_resource type="Script" path="res://scripts/data/set_piece_moment_data.gd" id="1_m"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="2_ring"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="3_splat"]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="4_wave"]
+
+[resource]
+script = ExtResource("1_m")
+ring_tex = ExtResource("2_ring")
+splat_tex = ExtResource("3_splat")
+splat_life = 3.0
+vignette_color = Color(0.03, 0.04, 0.08, 0.72)
+vignette_width = 0.3
+wave_color = Color(0.13, 0.18, 0.34, 0.8)
+wave_height = 170.0
+ring_color = Color(0.2, 0.28, 0.5, 0.78)
+wave_tex = ExtResource("4_wave")
+wave_rows = 3
+wave_time = 0.7
+splat_count = 28
+splat_size = Vector2(90, 220)
+splat_color = Color(0.05, 0.06, 0.11, 0.6)

@@ -338,6 +338,7 @@ damage = 15
 cooldown = 2.0
 recovery = 0.6
 bypass_cap = true
+frame_hp_frac = 0.5
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")
@@ -449,8 +450,6 @@ rim_color = Color(1, 0.72, 0.3, 0.9)
 rim_width = 5.0
 body_lift = 0.03
 body_contrast = 1.05
-army_tint = Color(1, 1, 1, 1)
-tint_mix = 0.0
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 0.0
 look_size = 165.0

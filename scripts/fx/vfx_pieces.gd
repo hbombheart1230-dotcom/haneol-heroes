@@ -33,6 +33,9 @@ var _ink: Node2D
 var _drawer: VfxPiecesDraw
 ## 기술 모습 성장 조각 꾸밈 (LookDecor.piece: 먹 번짐·꼬리·금선): 조각 뒤, 셰이더 없는 단색. 꾸밈이 없으면 비어 있다.
 var decor: Node2D
+var _paint: Node2D
+## 두루마리 칠함 층 (한지 먼저: reveal_paper_first).
+var _paint_scroll: Node2D
 
 
 func _init(p_stage: SkillStageFeel = null) -> void:
@@ -54,6 +57,20 @@ func _init(p_stage: SkillStageFeel = null) -> void:
 	decor = Node2D.new()
 	decor.show_behind_parent = true
 	add_child(decor)
+	_paint = Node2D.new()  # 조각 그림 칠함 층 (StrokeReveal 화가 차례, 사임당 12-16): 재질은 VfxDecals가 (set_paint_material)
+	_paint.draw.connect(_draw_paint.bind(false))
+	add_child(_paint)
+	_paint_scroll = Node2D.new()
+	_paint_scroll.draw.connect(_draw_paint.bind(true))
+	add_child(_paint_scroll)
+
+
+## 칠함 재질 (조각은 짙은 먹 → 색 → 빛, 두루마리는 한지 → 먹 선 → 색).
+func set_paint_material(m: ShaderMaterial) -> void:
+	_paint.material = m
+	var sm := m.duplicate() as ShaderMaterial
+	sm.set_shader_parameter("reveal_paper_first", true)
+	_paint_scroll.material = sm
 
 
 func set_ink_material(m: Material) -> void:
@@ -173,6 +190,8 @@ func _process(delta: float) -> void:
 	queue_redraw()
 	_glow.queue_redraw()
 	_ink.queue_redraw()
+	_paint.queue_redraw()
+	_paint_scroll.queue_redraw()
 	_sig_ink.queue_redraw()
 
 
@@ -206,7 +225,22 @@ static func piece_progress(t: float, i: int, n: int, sweep: float, settle: float
 func _draw() -> void:
 	RenderingServer.canvas_item_clear(decor.get_canvas_item())  # 조각 꾸밈은 조각과 같은 틀에 다시 채운다
 	for st in _sets:
-		_drawer.draw_set(self, st)  # 조각·띠·두루마리 (VfxPiecesDraw)
+		if not _painting(st):
+			_drawer.draw_set(self, st)  # 조각·띠·두루마리 (VfxPiecesDraw)
+
+
+## 칠하는 중인 조각 묶음 (나온 지 StrokeReveal.pieces_on초 안, 칠함 재질이 있을 때 — 사임당 매화·풀벌레 고리·두루마리).
+func _painting(st: Dictionary) -> bool:
+	return _paint.material != null and float(st["t"]) < StrokeReveal.pieces_on(st["data"])
+
+
+func _draw_paint(scroll: bool) -> void:
+	var layer := _paint_scroll if scroll else _paint
+	StrokeReveal.sync_paint(layer.material as ShaderMaterial)
+	for st in _sets:
+		var d: SkillVfxData = st["data"]
+		if _painting(st) and (d.piece_mode == SkillVfxData.PieceMode.SCROLL) == scroll:
+			_drawer.draw_set(self, st, layer, StrokeReveal.progress(float(st["t"]), StrokeReveal.pieces_on(d)))
 
 
 ## 4단계 먹 표지: 붓 먹 점이 번지며 옅어짐 (빛 층과 같은 크기 흐름).

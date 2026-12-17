@@ -112,9 +112,10 @@ static func hit_damage(e: Enemy, d: EnemyAttackData, p: Player) -> int:
 	return d.damage
 
 
-## 필살 사슬 한 타의 몫 (영웅 최대 체력 대비): 피하기 시험 틀이면 잡기·빠른 타는 제 몫 (frame_hp_frac), 나머지는 pilsal_hit_frac.
+## 필살 사슬 한 타의 몫 (영웅 최대 체력 대비): 타마다 제 몫(frame_hp_frac)이 있으면 그것, 없으면 pilsal_hit_frac
+## (메인 12-16 필살 고조: 앞 타 작게·마지막 타 크게 — 피하기 시험 틀만이던 것을 모든 틀로).
 static func chain_frac(f: BossFrameData, d: EnemyAttackData) -> float:
-	return d.frame_hp_frac if f.pilsal_dodge and d.frame_hp_frac > 0.0 else f.pilsal_hit_frac
+	return d.frame_hp_frac if d.frame_hp_frac > 0.0 else f.pilsal_hit_frac
 
 
 ## 고른 난이도의 필살 몫 배율 (표에 없는 단계는 마지막 값, 빈 표면 1).
@@ -208,6 +209,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 ## 맞음 (EnemyDamage): 버티기 연타, 막는 상태면 '막힘' (BossArmorFx, 틈마다 한 번).
 static func on_hit(e: Enemy) -> void:
 	var f := of(e)
+	BossPilsalDodge.on_hit(e)  # 필살 피한 뒤 받아치기 창 (12-17 시험 '가')
 	if f and BossBreakCheck.checking(e):
 		BossCheckWindows.on_hit(e, f)  # 창 모드 ('지금' 틀): 창 밖 맞음은 곧장 털기
 	elif f:

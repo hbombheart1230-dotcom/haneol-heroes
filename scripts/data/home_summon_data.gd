@@ -46,6 +46,8 @@ const PATH := "res://data/summon/home_summon.tres"
 @export var ally_exit: StringName = &"ink"
 @export var ally_exit_time: float = 0.35
 @export var ally_exit_px: float = 260.0
+## 모습 시험 (12-16 안 가·나·라, AllyLookData — 끄면 예전 그대로): 붓으로 칠해지며 나타나고, 물러갈 땐 실제로 달려 나가며 말라 갉아짐 + 발 먼지·붓 고리.
+@export var ally_look: AllyLookData
 @export_group("단추")
 ## 단추 자리 (사용자 2026-11-26 정정 "오른쪽 아래, 기술 단추 아래에 맞춰서"): 가운데 = 화면 오른쪽 아래 끝 - button_from_corner.
 ## 기술 표시 줄 (SkillButtonDrawer._draw_status: 가운데 y = 아래 끝 - 74, 반지름 32, 오른쪽 끝에서 60·144·228, 간격 84)에 맞춤:

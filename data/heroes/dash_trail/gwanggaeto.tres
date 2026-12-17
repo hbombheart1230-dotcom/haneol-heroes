@@ -7,7 +7,7 @@
 script = ExtResource("1_trail")
 style = 2
 ink_color = Color(0.1, 0.06, 0.02, 0.5)
-stroke_color = Color(1, 0.86, 0.36, 1)
+stroke_color = Color(1, 0.936, 0.36, 1)
 bolt_segments = 9
 bolt_jitter = 30.0
 flavor_vfx = ExtResource("2_flavor")

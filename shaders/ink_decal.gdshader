@@ -32,6 +32,18 @@ uniform float rim_dark = 0.6;   // 그림 바깥쪽일수록 rim_tint로 (바깥
 uniform vec4 rim_tint : source_color = vec4(0.05, 0.16, 0.26, 1.0);  // 가장자리가 물드는 색 (순신 시험: 깊은 바다)
 uniform float flow_cut = 0.85;   // 반투명 가장자리를 흐르는 잡음으로 갉아냄 (일렁이는 가장자리)
 uniform vec2 flow_speed = vec2(0.18, -0.13);
+// 붓 획 그어짐 (StrokeReveal, 칠함 층만): 꼭짓점 알파 = 칠함 진행(0→1) — 그 동안 수명은 가득. 가운데에서 바깥으로 젖은 먹 앞머리가 번져 나간다.
+uniform bool reveal_mode = false;
+uniform float reveal_soft = 0.22;
+uniform float reveal_jitter = 0.35;
+uniform float reveal_front_ink = 0.35;
+uniform float reveal_life = 0.85;  // 칠하는 동안 색 계산에 쓰는 수명 (1이면 띠 그림 '나오는 번쩍'이 가득 하얗게 뜬다)
+// 그리는 차례 (사임당 12-16, StrokeReveal paint): 0 = 모두 함께 (순신·광개토). 0보다 크면 픽셀마다 늦게 — 그려질 색의 밝기로
+// 짙은 먹 선(가지·윤곽) 먼저, 색(꽃잎·날개) 다음, 밝은 빛 마지막. reveal_paper_first면 한지 바탕 먼저 → 먹 선 → 색 (두루마리).
+// reveal_radial = false면 가운데에서 번지는 앞머리 없이 차례만 (조각·두루마리는 펼침이 자리를 맡는다).
+uniform float reveal_paint = 0.0;
+uniform bool reveal_radial = true;
+uniform bool reveal_paper_first = false;
 
 varying vec4 vcol;
 
@@ -40,6 +52,7 @@ void vertex() {
 }
 
 void fragment() {
+	float va = reveal_mode ? reveal_life : vcol.a;  // 수명 (칠함 층은 거의 가득)
 	vec2 uv = UV;
 	bool ramped = !tinted && vcol.g >= 0.5;
 	float row = tinted ? 0.0 : floor(vcol.b * 18.0 + 0.001);  // VfxRamp.ROWS (띠 칸 아홉 × 기본·짙은 띠)
@@ -50,7 +63,7 @@ void fragment() {
 		// 감김: 가운데일수록 많이 돌아 (수명이 줄수록 더) 소용돌이처럼 흘러 들어간다.
 		vec2 c = uv - vec2(0.5);
 		float r = length(c);
-		float a = twist * (1.0 - clamp(vcol.a, 0.0, 1.0)) * (1.0 - smoothstep(0.0, 0.55, r));
+		float a = twist * (1.0 - clamp(va, 0.0, 1.0)) * (1.0 - smoothstep(0.0, 0.55, r));
 		float s = sin(a);
 		float co = cos(a);
 		uv = vec2(c.x * co - c.y * s, c.x * s + c.y * co) + vec2(0.5);
@@ -63,14 +76,14 @@ void fragment() {
 	}
 	vec4 t = texture(TEXTURE, uv);
 	float n = texture(noise_tex, UV * noise_uv).r;
-	float life = clamp(vcol.a / max(dissolve_from, 0.001), 0.0, 1.0) * (1.0 + edge);
+	float life = clamp(va / max(dissolve_from, 0.001), 0.0, 1.0) * (1.0 + edge);
 	float keep = smoothstep(n, n + 0.04, life);
 	float burn = 1.0 - smoothstep(n + 0.04, n + edge, life);
 	vec3 tint = tinted ? vcol.rgb : vec3(vcol.r);
 	vec3 col = mix(t.rgb * tint, ink.rgb, burn * edge_ink);
 	float alpha = t.a * keep;
 	if (army) {  // 회색 붓 그림을 군대 색 띠로 (밝기 → 띠 색, 수명이 줄면 어두운 쪽), 사라지는 가장자리는 먹색
-		float x = clamp(dot(t.rgb, vec3(0.299, 0.587, 0.114)) - ramp_cool * (1.0 - clamp(vcol.a, 0.0, 1.0)), 0.01, 0.99);
+		float x = clamp(dot(t.rgb, vec3(0.299, 0.587, 0.114)) - ramp_cool * (1.0 - clamp(va, 0.0, 1.0)), 0.01, 0.99);
 		vec3 rc = texture(ramp_tex, vec2(x, (row + 0.5) / 18.0)).rgb * vec3(vcol.r);
 		col = mix(rc, ink.rgb, burn * edge_ink);
 	} else if ((layered || ramped) && !tinted) {
@@ -80,7 +93,7 @@ void fragment() {
 			+ texture(TEXTURE, uv + vec2(0.0, o)).a + texture(TEXTURE, uv - vec2(0.0, o)).a) * 0.25;
 		inner = smoothstep(0.35, 0.95, inner * t.a);
 		float lum = dot(t.rgb, vec3(0.299, 0.587, 0.114));
-		float life_a = clamp(vcol.a, 0.0, 1.0);
+		float life_a = clamp(va, 0.0, 1.0);
 		if (ramped) {  // 그라데이션 맵: 밝기로 띠 색을 찾고, 수명이 줄수록 어두운 쪽으로 (식는 빛)
 			float x = clamp(lum - ramp_cool * (1.0 - life_a), 0.01, 0.99);
 			vec3 rc = texture(ramp_tex, vec2(x, (row + 0.5) / 18.0)).rgb * vec3(vcol.r);
@@ -92,6 +105,30 @@ void fragment() {
 		col = mix(col, col * rim_tint.rgb * 2.2, rim_dark * (1.0 - inner));
 		float f = texture(noise_tex, UV * 2.1 + TIME * flow_speed).r * texture(noise_tex, UV * 4.2 - TIME * flow_speed * 1.7).r * 2.0;
 		alpha *= mix(smoothstep(f * flow_cut, f * flow_cut + 0.22, t.a), 1.0, inner);
+	}
+	if (reveal_mode) {
+		float rn = texture(noise_tex, UV * noise_uv * 1.3 + vec2(0.31, 0.17)).r;
+		float pr = vcol.a;
+		if (reveal_paint > 0.0) {
+			float rank = smoothstep(0.08, 0.75, dot(col, vec3(0.299, 0.587, 0.114)));  // 짙은 먹 → 색 → 밝은 빛
+			if (reveal_paper_first) {  // 한지 → 먹 선 → 색 (그림 원래 색으로)
+				float mx = max(t.r, max(t.g, t.b));
+				float sat = (mx - min(t.r, min(t.g, t.b))) / max(mx, 0.001);
+				float dark = 1.0 - smoothstep(0.18, 0.5, dot(t.rgb, vec3(0.299, 0.587, 0.114)));
+				rank = max(smoothstep(0.14, 0.4, sat) * smoothstep(0.12, 0.3, mx), dark * 0.45);
+			}
+			pr = clamp((vcol.a - rank * reveal_paint) / max(1.0 - reveal_paint, 0.001), 0.0, 1.0);
+		}
+		if (reveal_radial) {
+			float front = pr * (1.45 + reveal_soft) - (rn - 0.5) * reveal_jitter;
+			float r = length(UV - vec2(0.5)) * 2.0;
+			alpha *= 1.0 - smoothstep(front - reveal_soft, front, r);
+			col = mix(col, ink.rgb, reveal_front_ink * (1.0 - smoothstep(0.0, reveal_soft * 1.5, front - r)) * (1.0 - pr));
+		} else {  // 차례만: 붓이 닿는 자리마다 잡음 결로 (젖은 먹 앞머리 조금)
+			float th = rn * 0.8;
+			alpha *= smoothstep(th, th + 0.2, pr);
+			col = mix(col, ink.rgb, reveal_front_ink * (1.0 - smoothstep(th + 0.2, th + 0.45, pr)) * step(0.001, pr));
+		}
 	}
 	COLOR = vec4(col, alpha);
 }

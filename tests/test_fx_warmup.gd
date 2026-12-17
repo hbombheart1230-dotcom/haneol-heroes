@@ -99,11 +99,38 @@ func test_layer_draws_then_frees_itself() -> void:
 		if c is FxWarmupLayer:
 			layer = c
 	assert_object(layer).is_not_null()
-	assert_int(layer.get_child_count()).is_equal(FxWarmupLayer.materials().size())
+	var bursts := layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()
+	assert_int(bursts).is_equal(2)  # 먹 튀김 입자 두 갈래 (휘두를 때·맞을 때, 12-16); 꽃잎은 사임당 판만 (아래)
+	assert_int(layer.get_child_count() - bursts).is_equal(FxWarmupLayer.materials().size())
 	assert_float(layer.modulate.a).is_less(0.05)
 	for i in layer.frames + 2:
 		layer._process(0.016)
 	assert_bool(layer.is_queued_for_deletion()).is_true()
+
+
+## 세종: 작은 먹 방울·별 부스러기 재질도 데운다 (12-16 붓 연출).
+func test_sejong_warms_its_dots_and_flecks() -> void:
+	var holder: Node2D = auto_free(Node2D.new())
+	add_child(holder)
+	FxWarmup.run(holder, _hero("sejong"), null)
+	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is FxWarmupLayer)[0]
+	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()).is_equal(4)
+
+
+## 사임당: 꽃잎 튀김 그림도 데운다 (12-16 붓 연출) — 두 갈래 + 꽃잎.
+func test_saimdang_warms_its_petal() -> void:
+	var holder: Node2D = auto_free(Node2D.new())
+	add_child(holder)
+	FxWarmup.run(holder, _hero("shin_saimdang"), null)
+	var layer: FxWarmupLayer = holder.get_children().filter(func(c: Node) -> bool: return c is FxWarmupLayer)[0]
+	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()).is_equal(3)
+
+
+## 판 시작 글 예열 목록에 크기 0 글이 없다 (있으면 그릴 때 글꼴 엔진 오류 줄 → 내보내기 관문 SCRIPT ERROR 0 깨짐, 12-17).
+func test_warm_texts_all_have_size() -> void:
+	for pair in [["yi_sun_sin", "hansan_1592"], ["shin_saimdang", "chochungdo"], ["sejong", "gyeongbokgung_1433"], ["gwanggaeto", "manchuria_395"]]:
+		for t: Array in FxWarmup.warm_texts(_hero(pair[0]), _stage(pair[1]), 330.0):
+			assert_int(int(t[2])).override_failure_message("%s %s" % [pair[1], t[1]]).is_greater(0)
 
 
 ## 꺼 두면 아무것도 하지 않는다 (측정 도구의 전/후 비교).

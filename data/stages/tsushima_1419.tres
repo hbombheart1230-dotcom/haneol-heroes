@@ -58,6 +58,10 @@
 [ext_resource type="Texture2D" path="res://assets/props/tsushima/firewood.png" id="lp_firewood"]
 [ext_resource type="Texture2D" path="res://assets/props/tsushima/fish_rack.png" id="lp_fish_rack"]
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
+[ext_resource type="Resource" path="res://data/stages/setpieces/tsushima_gihae.tres" id="sp_setpiece"]
+[ext_resource type="Resource" path="res://data/enemies/traits/sejong_far_rush.tres" id="far_0"]
+[ext_resource type="Resource" path="res://data/enemies/traits/sejong_far_shield.tres" id="far_1"]
+[ext_resource type="Resource" path="res://data/enemies/traits/sejong_far_duck.tres" id="far_2"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b")])
@@ -150,7 +154,7 @@ exits = PackedVector2Array(83, -1621)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("hz_keg"), ExtResource("ev_tsushima_wako_cannon")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("hz_keg"), ExtResource("ev_tsushima_wako_cannon"), ExtResource("sp_setpiece")])
 title = "불타는 어촌"
 look = ExtResource("look_village")
 waves = 2
@@ -163,7 +167,7 @@ exits = PackedVector2Array(105, -1422)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("hz_keg"), ExtResource("ev_tsushima_wako_cannon")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("hz_keg"), ExtResource("ev_tsushima_wako_cannon"), ExtResource("sp_setpiece")])
 title = "니로 숲"
 look = ExtResource("look_forest")
 waves = 2
@@ -176,9 +180,10 @@ boss_at = Vector2(61, -1367)
 
 [resource]
 script = ExtResource("1_theme")
+grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gt_1"), ExtResource("far_0"), ExtResource("far_1"), ExtResource("far_2")])
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_keg"), ExtResource("ev_tsushima_wako_cannon")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_keg"), ExtResource("ev_tsushima_wako_cannon"), ExtResource("sp_setpiece")])
 id = &"tsushima_1419"
 telegraph_fill_mult = 1.3
 year_label = "1419년"
@@ -194,7 +199,6 @@ spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_wako_c"), ExtResourc
 spawn_weights = PackedFloat32Array(6, 2, 1)
 unlock_times = PackedFloat32Array(0, 10, 20)
 elite = ExtResource("e_tsushima_ronin")
-grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gt_1")])
 boss = ExtResource("e_boss_new")
 card_art = ExtResource("card")
 look = ExtResource("look_cove")

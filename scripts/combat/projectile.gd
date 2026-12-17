@@ -135,12 +135,14 @@ func _physics_process(delta: float) -> void:
 func _on_area_entered(area: Area2D) -> void:
 	if basic and not ignore_collisions and area is HurtBox2D:
 		var en := area.get_parent() as Enemy
-		if en and en.data and en.data.blocks_basic_shots:
+		if en and en.data and (en.data.blocks_basic_shots or FarAnswers.shield_blocks(en, direction)):  # 목책·방패 답 (세종 전장)
 			ignore_collisions = true
 			set_deferred("monitoring", false)
 			BossFlash.hit(en, 0.08)
 			if Feedback.instance:
 				Feedback.instance.play(&"mat_blunt", 0.05, 1.3)
+				if not en.data.blocks_basic_shots:  # 방패 답: '막힘' 글자 (정면 방패와 같은 표시)
+					ImpactFx.hit_label(Feedback.instance, en.global_position, HitBonus.GUARD)
 			queue_free()
 			return
 	var en2 := MetaRef.valid(area.get_parent()) as Enemy if area is HurtBox2D and (has_meta(BossSkillBreak.KIND) or has_meta(BossFrame.SUMMON)) else null

@@ -36,6 +36,9 @@ extends Resource
 @export var heavy_knockback_mult: float = 2.0
 ## 0보다 크면 3타 강타는 넉백 대신 이만큼(px) 크게 날린다 (사임당 중거리 3타 원 붓질). 0이면 넉백·넘어짐.
 @export var heavy_launch_px: float = 0.0
+## 띄워서 패기 (AirJuggle, 12-16 광개토): 강타 아닌 타가 공중 잡몹을 다시 띄움, 강타가 공중 잡몹을 바닥으로 내리꽂음.
+@export var air_relift: bool = false
+@export var air_slam: bool = false
 ## 0보다 크면 3타 강타가 맞힌 순간 영웅 자리에 먹 웅덩이 (반경 heavy_pool_radius, 이 초 동안 느려짐 heavy_pool_slow배, 피해 없음).
 ## 사용자 2026-12-04 v3 사임당 '시간·영역 — 그려 두면 알아서 쓸린다'. 피해 숫자는 그대로.
 @export var heavy_pool_time: float = 0.0
@@ -92,6 +95,8 @@ extends Resource
 ## 손 평타(탭)가 사거리 안에 적이 없을 때 겨눌 먼 적까지(px, 0이면 끔 = 바라보는 쪽으로 헛쏨). 원거리 영웅이 물러나며
 ## 탭하면 걷던 쪽(적 반대)으로 쏘던 것 (시험판 5, 세종). 화면 안 적 쪽으로 쏜다 — 닿지 않아도 방향은 적 쪽.
 @export var manual_aim_far: float = 0.0
+## 화면 안 적만 겨눔 (AimView): 보이는 화면 + 이 여백(px) 밖 적은 평타가 고르지 않는다. -1 = 끔 (세종 12-16).
+@export var aim_on_screen_margin: float = -1.0
 ## 앞쪽 우선 겨누기 (시험판 6 세종 "뒤로 쏘기", 사용자 안 2): 거리에 각도 벌점을 곱해 가장 낮은 적을 겨눈다.
 ## 점수 = 거리 × (1 + 이 값 × (1 − cos θ) / 2), θ = 걷는 쪽(서 있으면 몸 방향)과 적 사이 각. 바로 뒤 적은 거리 × (1 + 이 값).
 ## 0이면 끔 = 예전처럼 가장 가까운 적 (다른 영웅 그대로). 사거리 판정은 실제 거리.

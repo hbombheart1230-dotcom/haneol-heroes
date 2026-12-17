@@ -48,9 +48,9 @@ func test_armies_get_distinct_rims() -> void:
 	for i in rims.size():
 		for k in range(i + 1, rims.size()):
 			assert_bool(rims[i].is_equal_approx(rims[k])).is_false()
-	# 역할 색 (사용자 12-07 '적이 흐리멍텅', 안 A): 옅게만 물들이고(0.35 이하) 몸은 밝히지 않는다 (망령 먹빛 그대로)
+	# 원래 색 (사용자 12-16 '원래 색이 훨씬 낫다'): 군대색을 섞지 않는다 — 군대는 테두리 색으로만 가른다
 	for e in [w, j, b, c]:
-		assert_float(e.tint_mix).is_between(0.01, 0.35)
+		assert_float(e.tint_mix).is_equal(0.0)
 		assert_float(e.rim_width).is_greater(0.0)
 	for e in [w, j, b]:
 		assert_float(e.body_lift).is_equal(0.0)
@@ -73,24 +73,28 @@ func test_rim_stays_inside_its_sheet_cell() -> void:
 	assert_float(float(m.get_shader_parameter("cell_px"))).is_equal(float(d.sprite_sheet.frame_size))
 
 
-## 역할 색 지킴이 (안 A, 12-07): 물들이는 적은 빨강 쪽 색(예고 전용)을 쓰지 않고 옅게만(0.35 이하) — 먹빛 그대로.
-func test_role_tints_stay_off_red_and_dark() -> void:
+## 원래 색 지킴이 (사용자 12-16 '원래 색으로 전부', 12-09 '원래 그림 색 그대로, 굽기 빛만'): 군대색 섞기·sprite_tint 색 보정은
+## 승인된 예외 둘(철갑동 cc2_mantis — 쌍낫과 같은 모델이라 갑옷색, 묵포공 mukpodo_squirrel)만. 먹 테 굵기 지킴은 모든 적.
+const COLOUR_EXCEPTIONS := ["cc2_mantis", "mukpodo_squirrel"]
+
+
+func test_original_colours_only_exceptions_tinted() -> void:
 	var n := 0
 	for f in DirAccess.get_files_at("res://data/enemies"):
 		if not f.ends_with(".tres"):
 			continue
 		var d := load("res://data/enemies/" + f) as EnemyData
-		if d == null or d.tint_mix <= 0.0:
+		if d == null:
 			continue
+		var id := f.get_basename()
 		n += 1
-		var h := d.army_tint.h * 360.0
-		assert_bool(h > 30.0 and h < 330.0).override_failure_message("%s 빨강 쪽 색 %.0f°" % [d.id, h]).is_true()
-		assert_float(d.tint_mix).override_failure_message(String(d.id)).is_less_equal(0.35)
-		assert_float(d.ink_px_override * _px160(d)).override_failure_message(String(d.id)).is_less_equal(2.0)  # 굵은 테 금지 (12-03), 160px 칸 기준 화면 두께
-		# 셰이더는 body·tint·1.25를 섞는다 → 물들이는 색의 밝기×1.25가 1 이하여야 몸이 밝아지지 않는다 (먹빛)
-		var tl := d.army_tint.r * 0.299 + d.army_tint.g * 0.587 + d.army_tint.b * 0.114
-		assert_float(tl * 1.25).override_failure_message("%s 밝힘" % d.id).is_less_equal(1.005)
-	assert_int(n).is_greater_equal(28)
+		if not d.is_boss and d.boss_feel == null:  # 졸병·정예만 (우두머리·대장은 굵은 먹 테가 의도 — boss_ink)
+			assert_float(d.ink_px_override * _px160(d)).override_failure_message(id).is_less_equal(2.0)  # 굵은 테 금지 (12-03), 160px 칸 기준 화면 두께
+		if id in COLOUR_EXCEPTIONS:
+			continue
+		assert_float(d.tint_mix).override_failure_message("%s 군대색 섞기" % id).is_equal(0.0)
+		assert_bool(d.sprite_tint.is_equal_approx(Color.WHITE)).override_failure_message("%s sprite_tint" % id).is_true()
+	assert_int(n).is_greater_equal(100)  # 적 자료를 실제로 다 읽었는지
 	assert_float(BossInk.data().outline(1).x).is_less_equal(2.0)  # 중간 우두머리 공용 먹도 2px 이하
 
 

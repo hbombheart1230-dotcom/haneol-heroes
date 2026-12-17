@@ -229,6 +229,7 @@ top_plus_props = PackedStringArray("extra_waves")
 top_plus = 2
 id = &"haeil"
 display_name = "칼바람"
+air_pop_px = 35.0
 element = &"water"
 icon = ExtResource("i_haeil")
 cooldown = 5.0

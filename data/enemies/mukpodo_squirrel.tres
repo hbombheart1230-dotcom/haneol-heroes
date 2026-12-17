@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Resource" path="res://data/enemies/intro/mukpodo_squirrel.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
@@ -197,6 +198,7 @@ recovery = 0.5
 bypass_cap = true
 marks = SubResource("Beat_acorn_marks")
 resource_name = "beat_acorn2"
+frame_hp_frac = 0.34
 
 [sub_resource type="Resource" id="Beat_acorn1"]
 script = ExtResource("2_attack")
@@ -213,6 +215,7 @@ marks = SubResource("Beat_acorn_marks")
 follow_up = SubResource("Beat_acorn2")
 follow_gap = 0.5
 resource_name = "beat_acorn1"
+frame_hp_frac = 0.1
 
 [sub_resource type="Resource" id="Beat_hide"]
 script = ExtResource("2_attack")
@@ -232,6 +235,7 @@ leap_follow_speed = 300.0
 follow_up = SubResource("Beat_acorn1")
 follow_gap = 0.4
 resource_name = "beat_hide"
+frame_hp_frac = 0.06
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")
@@ -344,3 +348,5 @@ ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 0.0
 tone = ExtResource("tone_mukpo")
 death_style = &"paper"
+voice = ExtResource("vo_voice")
+look_size = 190.0

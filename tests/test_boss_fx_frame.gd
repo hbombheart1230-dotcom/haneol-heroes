@@ -4,7 +4,8 @@ extends GdUnitTestSuite
 
 const FRAME := "res://data/feel/boss_fx_frame.tres"
 ## 틀을 건 대장 벌 (묶음마다 늘린다).
-const SETS := ["waki_fx", "kurushima_fx", "shimazu_fx"]
+const SETS := ["waki_fx", "kurushima_fx", "shimazu_fx",
+	"tsushima_fx", "galohan_fx", "galdahap_fx", "murongxi_fx", "limanju_fx", "oshiwake_fx", "oidang_fx", "jungnim_fx", "mukpo_fx"]  # 12-16 아홉 더
 const SLOT := EnemyFxSet.Slot
 
 
@@ -55,7 +56,8 @@ func test_every_framed_art_meets_tier_three() -> void:
 	for n in SETS:
 		var fx := _fxset(n)
 		assert_object(fx.frame).override_failure_message(n).is_same(f)
-		assert_bool(fx.art_under_bodies).override_failure_message(n).is_false()  # 몸 위 (와키 안 A)
+		if n in ["waki_fx", "kurushima_fx", "shimazu_fx"]:  # 몸 위 (와키 안 A). 12-16 아홉은 제 큰 그림을 몸 아래로 둔 채 (적을 덮지 않게)
+			assert_bool(fx.art_under_bodies).override_failure_message(n).is_false()
 		for v in _arts(fx):
 			var d := f.staged(v, 3, fx.frame_ramp, fx.ground_tint)
 			var tag := "%s %s" % [n, v.resource_path]
@@ -112,3 +114,99 @@ func test_ground_tint_is_deep_not_red_or_gold() -> void:
 		var red := c.s > 0.35 and (c.h < 25.0 / 360.0 or c.h > 335.0 / 360.0)
 		var gold := c.h > 35.0 / 360.0 and c.h < 60.0 / 360.0 and c.s > 0.4
 		assert_bool(red or gold).override_failure_message(n).is_false()
+
+
+## 12-16: 대장 열둘 모두 틀을 걸고, 깊은 색 띠는 흰 없이 (와키와 같은 army_deep 짙은 줄).
+func test_all_twelve_bosses_framed_with_deep_band() -> void:
+	assert_int(SETS.size()).is_equal(12)
+	for n in SETS:
+		var fx := _fxset(n)
+		assert_object(fx.frame).override_failure_message(n).is_not_null()
+		if n in ["kurushima_fx", "shimazu_fx"]:  # 제 그림 색 띠를 따로 둔 둘
+			continue
+		assert_object(fx.frame_ramp).override_failure_message(n).is_not_null()
+		assert_bool(fx.frame_ramp.army_deep).override_failure_message(n).is_true()
+
+
+## 짙은 줄: 밝은 끝도 흰이 아니고, 빨강·금·짙은 보라가 없다 (사용자 12-14·12-15 색 규칙).
+func test_deep_rows_heavy_not_bright() -> void:
+	for p in ["res://data/vfx/ramp/army_waegun.tres", "res://data/vfx/ramp/army_north.tres", "res://data/vfx/ramp/army_garden.tres"]:
+		var g := (load(p) as VfxRamp).deep
+		assert_object(g).override_failure_message(p).is_not_null()
+		for c: Color in g.colors:
+			assert_float(c.v).override_failure_message(p).is_less(0.75)
+			var red := c.s > 0.5 and c.v > 0.3 and (c.h < 25.0 / 360.0 or c.h > 335.0 / 360.0)  # 짙은 먹갈(와키)은 빨강 아님
+			var gold := c.h > 35.0 / 360.0 and c.h < 60.0 / 360.0 and c.s > 0.4
+			var purple := c.h > 260.0 / 360.0 and c.h < 330.0 / 360.0 and c.s > 0.3
+			assert_bool(red or gold or purple).override_failure_message(p).is_false()
+
+
+## 필살은 보통에서도 4단계 급, 어려움·지옥은 그대로 4 (12-16).
+func test_pilsal_tier_is_four_on_every_mode() -> void:
+	var f := _frame()
+	for m in [-1, 0, 1, 2]:
+		assert_int(f.tier(m, true)).is_equal(4)
+	assert_int(f.tier(0, false)).is_equal(3)
+	var fx := _fxset("galohan_fx")
+	var v := fx.get_slot(SLOT.IMPACT, EnemyAttackData.Kind.SLAM)
+	if v == null:
+		v = _arts(fx)[0]
+	SkillGrowthData.mode = 0
+	var normal := EnemyAttackFx.framed(v, fx)
+	var pilsal := EnemyAttackFx.framed(v, fx, f.tier(0, true))
+	assert_object(pilsal).is_not_same(normal)
+	assert_float(pilsal.glow).is_greater_equal(normal.glow)
+
+
+## 필살 칸이나 큰 박자 사슬 안 공격만 필살.
+func test_is_pilsal_rank_or_chain() -> void:
+	var d := EnemyAttackData.new()
+	assert_bool(EnemyAttackFx.is_pilsal(null, d)).is_false()
+	d.move_rank = EnemyAttackData.MoveRank.PILSAL
+	assert_bool(EnemyAttackFx.is_pilsal(null, d)).is_true()
+
+
+## 필살 하늘·북·마지막 칼 흔들림 (12-16): 하늘 0.3~0.45 먹빛, 흔들림 = 영웅 4번 마지막 0.35.
+func test_pilsal_sky_drum_and_shake() -> void:
+	var l := BossPilsalLookData.data()
+	assert_object(l.sky_art).is_not_null()
+	assert_float(l.sky_max).is_between(0.3, 0.45)
+	assert_float(l.sky_color.v).is_less(0.1)
+	assert_str(String(l.drum)).is_not_empty()
+	assert_float(PilsalCam.data().boss_trauma).is_equal_approx(0.35, 0.001)
+	assert_bool(BossPilsalSky.wants(true, 0.0)).is_true()
+	assert_bool(BossPilsalSky.wants(false, 0.5)).is_true()
+	assert_bool(BossPilsalSky.wants(false, 0.0)).is_false()
+
+
+## 검토 12-16: 하늘은 적의 부모(EnemySpawner)가 아니라 형제 Arena(바닥 층)에 — 적이 하늘 위에 그려지게.
+func test_pilsal_sky_goes_on_arena_not_spawner() -> void:
+	var main := auto_free(Node2D.new()) as Node2D
+	var arena := Node2D.new()
+	arena.name = "Arena"
+	main.add_child(arena)
+	var spawner := Node2D.new()
+	spawner.name = "EnemySpawner"
+	main.add_child(spawner)
+	var e := Node2D.new()
+	spawner.add_child(e)
+	assert_object(BossPilsalSky.arena_for(e)).is_same(arena)
+	var lone := auto_free(Node2D.new()) as Node2D
+	assert_object(BossPilsalSky.arena_for(lone)).is_null()  # 바닥 층이 없으면 달지 않는다
+
+
+## 검토 12-16: 걷히는 중 시작한 필살에도 북 — 새 하늘이거나 옅어지던 하늘일 때만, 차오르는 중 거듭 부름은 다시 치지 않음.
+func test_pilsal_drum_on_new_or_fading_sky_only() -> void:
+	assert_bool(BossPilsalSky.drums_on_rise(false, false)).is_true()
+	assert_bool(BossPilsalSky.drums_on_rise(true, true)).is_true()
+	assert_bool(BossPilsalSky.drums_on_rise(true, false)).is_false()
+
+
+## 검토 12-16: 결과 화면으로 멈추면 하늘을 모두 걷는다 (멈춤 동안 하늘을 그대로 두므로).
+func test_pilsal_sky_clear_all_frees_skies() -> void:
+	var sky := BossPilsalSky.new()
+	sky.data = BossPilsalLookData.data()  # 실제처럼 자료를 단다 (없으면 _process가 Nil에서 sky_max를 읽던 것, 12-17)
+	add_child(sky)
+	sky.add_to_group(BossPilsalSky.GROUP)
+	BossPilsalSky.clear_all(get_tree())
+	assert_bool(sky.is_queued_for_deletion()).is_true()

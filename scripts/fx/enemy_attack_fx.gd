@@ -179,8 +179,12 @@ static func _fx_of(e: Enemy) -> EnemyFxSet:
 static func windup(e: Enemy) -> void:
 	var d := e.attack.data
 	BossMoveName.show(e, d)  # 대장 기술 이름 붓글씨 (이름 있는 기술만)
+	if is_pilsal(e, d):
+		BossPilsalSky.rise(e)  # 외침 없이 시작한 필살도 하늘 (12-16)
 	var fx := _fx_of(e)
 	var v := pick(d, fx, EnemyFxSet.Slot.WINDUP)
+	if v and PilsalThreat.hides_tell(e.attack):
+		v = null  # 답 못 한 '반드시 맞는' 칼: 예고 꾸밈 고리도 감춤 — 어둠이 대신 (boss-rush-match 12-17 규칙 ①, 종류 가리지 않음)
 	if v:
 		var sc := _scale(e, fx)
 		play(v, plan(EnemyFxSet.Slot.WINDUP, d, e.global_position, e.attack.target_point, e.attack.aim_dir, sc, _body(e)), sc)
@@ -202,13 +206,13 @@ static func strike(e: Enemy) -> void:
 		origin = EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
 	var sc := _scale(e, fx)
 	var boost := fx.boost() if fx else 1.0
-	s = framed(s, fx)
-	i = framed(i, fx)
+	var fr := fx.frame if fx else null
+	var t := fr.tier(SkillGrowthData.mode, is_pilsal(e, d)) if fr else 0  # 필살은 보통에서도 4단계 급 (12-16)
+	s = framed(s, fx, t)
+	i = framed(i, fx, t)
 	if d.spawn_on_strike and fx:  # 세우기 수: 잔향·바닥 먹 없이 짧게 (세운 것이 보이게, EnemyFxSet.plant_decal_time)
 		s = fx.planted(s)
 		i = fx.planted(i)
-	var fr := fx.frame if fx else null
-	var t := fr.tier() if fr else 0
 	if fr and d.move_rank == EnemyAttackData.MoveRank.SIGNATURE:  # 간판 기술 치는 순간 = 영웅 발동 흔들림 (등급별)
 		Feedback.shake(float(fr.ratio(t)["shake"]))
 	var art_under := fx != null and fx.art_under_bodies
@@ -293,7 +297,18 @@ static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = nu
 
 
 ## 대장 틀(EnemyFxSet.frame)에 맞춘 사본 — 이번 난이도 등급 (보통 3단계 급, 어려움·지옥 4단계 급). 틀 없으면 그대로.
-static func framed(v: SkillVfxData, fx: EnemyFxSet) -> SkillVfxData:
+## t ≥ 0이면 그 등급 (필살 4단계 급).
+static func framed(v: SkillVfxData, fx: EnemyFxSet, t: int = -1) -> SkillVfxData:
 	if v == null or fx == null or fx.frame == null:
 		return v
-	return fx.frame.staged(v, fx.frame.tier(), fx.frame_ramp, fx.ground_tint)
+	return fx.frame.staged(v, t if t >= 0 else fx.frame.tier(), fx.frame_ramp, fx.ground_tint)
+
+
+## 필살인가 (12-16): 필살 칸(move_rank PILSAL)이거나 우두머리 큰 박자 사슬 안의 공격.
+static func is_pilsal(e: Enemy, d: EnemyAttackData) -> bool:
+	if d == null:
+		return false
+	if d.move_rank == EnemyAttackData.MoveRank.PILSAL:
+		return true
+	var b := BossBigBeat.of(e)
+	return b != null and b.in_chain(d)
