@@ -154,3 +154,28 @@ func test_button_sits_left_of_summon_without_overlap() -> void:
 				for x in [60.0, 144.0, 228.0]:
 					assert_float(c.distance_to(vp - Vector2(x, 74))).is_greater(32.0 + rr + 12.0)
 			assert_float(c.y).is_equal_approx(sc.y, 0.01)  # 아래 끝 맞춤
+
+
+## 끊김 12-18: 단추 그림은 바뀔 때만 다시 그린다 — 숨은 단추는 한 번 지운 뒤 안 그리고, 번쩍이 끝난 틀에 한 번 더 그린다.
+func test_button_redraws_only_on_change() -> void:
+	var b: AllyCallButton = auto_free(AllyCallButton.new())
+	add_child(b)
+	var draws := [0]
+	b.draw.connect(func() -> void: draws[0] += 1)
+	b._process(0.016)  # 첫 틀: 모습이 정해짐 → 한 번
+	await await_idle_frame()
+	var first: int = draws[0]
+	for i in 4:
+		b._process(0.016)
+		await await_idle_frame()
+	assert_int(draws[0]).is_equal(first)  # 그대로면 안 그림
+	b._flash = 0.03
+	b._process(0.016)  # 번쩍 도는 중 → 그림
+	await await_idle_frame()
+	b._process(0.016)  # 번쩍 끝 (0) → 한 번 더
+	await await_idle_frame()
+	var after: int = draws[0]
+	assert_int(after).is_greater(first)
+	b._process(0.016)
+	await await_idle_frame()
+	assert_int(draws[0]).is_equal(after)

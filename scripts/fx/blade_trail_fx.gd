@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 	if _left > 0.0:
 		_left -= delta
 		_sample()
-	queue_redraw()
+	VfxDecals.redraw_if(self, _pts.size() >= 2)  # 띠가 없으면 다시 그리지 않는다 (끊김 12-18)
 
 
 func _sample() -> void:

@@ -16,6 +16,9 @@ var data: AllyCallData
 var rules: AllyCallRules
 var _ev: BattleEvent
 var _press_index := -1
+## 마지막으로 그린 모습 (_look_key).
+var _last_key: Array = []
+var _was_anim := false
 var _press_pos := Vector2.ZERO
 var _press_time := 0.0
 var _flash := 0.0
@@ -169,7 +172,23 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	_flash = maxf(_flash - delta, 0.0)
 	_hint_left = maxf(_hint_left - delta, 0.0)
-	queue_redraw()
+	var key := _look_key()
+	var anim := _flash > 0.0 or _hint_left > 0.0
+	if key != _last_key or anim or _was_anim:  # 그림이 바뀔 때만 다시 그린다 (끊김 12-18), 번쩍·안내가 끝난 틀에 한 번 더
+		_last_key = key
+		queue_redraw()
+	_was_anim = anim
+
+
+## 그림을 정하는 것들 (차오름은 1/1000 바퀴 단위 — 고리에서 반 화소 안). 번쩍·안내 글이 도는 동안은 매 틀 그린다.
+func _look_key() -> Array:
+	var on := shown()
+	if not on:
+		return [false]
+	var sb: Variant = main.hud.summon_button if main and main.hud else null
+	var hs := sb as HomeSummonButton if is_instance_valid(sb) else null
+	var lifted := hs != null and hs.shown() and (hs._hint_left > 0.0 or hs._line_left > 0.0)
+	return [true, rules.ready(), roundi(rules.fill() * 1000.0), _press_index, size, event(), GameSettings.skill_button_enabled, lifted]
 
 
 func _draw() -> void:
