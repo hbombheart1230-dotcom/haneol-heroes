@@ -1,7 +1,7 @@
 class_name PilsalThreatData
 extends Resource
 ## 대장 필살 마지막 칼 '위협' 시간표 (12-17 밤 연구, 메인: 모으기·어둠·소리 오름·피할 수 없는 순간; 조사 game_research_12-17 1절·10가지 1·3).
-## 겉모습·소리만: 판정·시간·피해·답은 그대로 (규칙은 boss-rush-match). 시험 스위치 '필살 위협' (test_toggles.tres → enabled) 새로/지금.
+## 겉모습·소리만: 판정·시간·피해·답은 그대로 (규칙은 boss-rush-match).
 ## 마지막 칼 예고(BossPilsalDodge.on_windup, 1.6~2.0초) 동안:
 ##   모음 (0 → 끝 − hush): 한지빛 기운 방울이 대장에게 빨려 들고, 붓 고리가 좁혀 든다. 북이 점점 빨리·높게 (바람 오름 대신 우리 소리).
 ##   정적 (끝 − hush → 끝): 방울·고리 멈춤, 북 그침, 음악 크게 낮춤 (있는 Feedback.duck_music) — 앞뒤를 비운다.
@@ -9,8 +9,6 @@ extends Resource
 ## 하늘(BossPilsalSky)은 마지막 칼 동안만 sky_max를 이 값까지 더 어둡게 (그 노드의 data를 사본으로 바꿈, 파일은 안 건드림).
 
 const PATH := "res://data/feel/pilsal_threat.tres"
-
-@export var enabled: bool = true
 
 @export_group("하늘")
 ## 마지막 칼 예고 동안 하늘 가장 어두울 때 (지금 BossPilsalLookData.sky_max 0.38).

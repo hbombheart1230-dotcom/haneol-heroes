@@ -1,8 +1,7 @@
 class_name BranchShow
 extends RefCounted
 ## 패 화면 갈래 표시 (사용자 12-14 '추천' 가·나): UpgradeCards가 부른다. 모든 영웅 공용 — 갈래 이름·테두리 색은
-## 영웅 데이터(BranchDef.title·frame), 모양·글은 BranchShowData. on이 꺼지면(시험 스위치 '지금') 아무것도 안 그리고
-## 테두리는 예전 등급 색 그대로. 붓 그림만 (InkPaint 방울·고리·번짐), 빨강·금은 쓰지 않는다.
+## 영웅 데이터(BranchDef.title·frame), 모양·글은 BranchShowData. 붓 그림만 (InkPaint 방울·고리·번짐), 빨강·금은 쓰지 않는다.
 ##   가) 갈래 테두리 색 · 패 화면 위 갈래 칸 "물결 ●●●○○◎ / 칼 ●○○○○◎" (마지막 칸 = 간판) · 잠김 표시
 ##   나) 형 패 테두리 · '형' 도장 · 패 아래 큰 "고르면 ○○ 닫힘"
 
@@ -11,13 +10,9 @@ extends RefCounted
 const LAST_ROOM := 1.2
 
 
-static func on() -> bool:
-	return BranchShowData.get_default().on
-
-
 ## 패 테두리 색: 형 패는 형 색, 갈래 패는 그 갈래 색, 나머지는 등급 색(tier_col) 그대로.
 static func edge(pool: UpgradePool, u: UpgradeDef, major: bool, tier_col: Color) -> Color:
-	if not on() or u == null:
+	if u == null:
 		return tier_col
 	if major:  # 큰 변형도 갈래를 갖지만 (잠금용, 12-16) 테두리는 예전대로 형 색·등급 색
 		return BranchShowData.get_default().form_frame if u.form_of != &"" else tier_col
@@ -30,7 +25,7 @@ static func edge(pool: UpgradePool, u: UpgradeDef, major: bool, tier_col: Color)
 ## 갈래 칸을 그릴 갈래들 (갈래가 둘 이상인 영웅만).
 static func track_branches(pool: UpgradePool) -> Array[BranchDef]:
 	var out: Array[BranchDef] = []
-	if pool == null or not on():
+	if pool == null:
 		return out
 	for br in pool.branches:
 		if br:
@@ -105,9 +100,9 @@ static func draw_track(c: CanvasItem, pool: UpgradePool, stacks: Dictionary, wid
 	return true
 
 
-## 형 패의 '형' 도장 (패 오른쪽 위, 띠 아래 그림 옆). 형 패가 아니거나 꺼짐이면 그리지 않는다.
+## 형 패의 '형' 도장 (패 오른쪽 위, 띠 아래 그림 옆). 형 패가 아니면 그리지 않는다.
 static func draw_form_stamp(c: CanvasItem, r: Rect2, band_h: float, u: UpgradeDef, major: bool, k: float) -> void:
-	if not on() or not major or u == null or u.form_of == &"":
+	if not major or u == null or u.form_of == &"":
 		return
 	var d := BranchShowData.get_default()
 	var ctr := Vector2(r.end.x - d.stamp_r - 8.0, r.position.y + band_h * 0.5 + 6.0)  # 띠 오른쪽 끝 (그림을 가리지 않게)
@@ -119,8 +114,6 @@ static func draw_form_stamp(c: CanvasItem, r: Rect2, band_h: float, u: UpgradeDe
 
 ## 형 패 아래 "고르면 ○○ 닫힘" (패 바로 아래, 화면 안). 패 폭을 넘으면 글씨를 줄이지 않고 두 줄로. 글이 없으면 안 그림.
 static func draw_close_line(c: CanvasItem, r: Rect2, vp_h: float, u: UpgradeDef, pool: UpgradePool, k: float) -> void:
-	if not on():
-		return
 	var d := BranchShowData.get_default()
 	var lines := close_lines(u, pool, r.size.x)
 	var y := minf(r.end.y + 12.0, vp_h - 8.0 - lines.size() * (d.close_px + 6.0) + 6.0)  # 줄을 겹치지 않게 시작을 올린다
@@ -142,7 +135,7 @@ static func close_lines(u: UpgradeDef, pool: UpgradePool, width: float) -> Packe
 ## 글자 예열 (UpgradeCardWarm): [글꼴, 글, px, 테두리] — 갈래 칸·'형' 도장·닫힘 줄 (card_w = 패 폭).
 static func warm_texts(hero: HeroData, card_w: float) -> Array:
 	var out: Array = []
-	if hero == null or not on():
+	if hero == null:
 		return out
 	var d := BranchShowData.get_default()
 	var track := "/" + Loc.t(d.locked_word)

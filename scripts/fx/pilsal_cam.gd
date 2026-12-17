@@ -57,8 +57,6 @@ static func boss_strike(e: Enemy, d: EnemyAttackData) -> void:
 	if b == null or d == null or d.follow_up != null or not b.in_chain(d):
 		return
 	var c := data()
-	if not c.enabled:
-		return
 	play(c.boss_zoom)  # 예고를 가리면 당김만 건너뜀 — 흔들림·멈춤은 늘 같게 (검토 12-14)
 	var fb := Feedback.instance
 	if fb and fb.is_inside_tree():
@@ -70,7 +68,7 @@ static func boss_strike(e: Enemy, d: EnemyAttackData) -> void:
 static func play(want: float) -> float:
 	var c := data()
 	var fb := Feedback.instance
-	if not c.enabled or want <= 1.0 or fb == null or fb.camera == null or not fb.is_inside_tree():
+	if want <= 1.0 or fb == null or fb.camera == null or not fb.is_inside_tree():
 		return 0.0
 	var cam := fb.camera
 	var old: Tween = cam.get_meta(&"zoom_tween") if cam.has_meta(&"zoom_tween") else null

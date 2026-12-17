@@ -1,7 +1,7 @@
 class_name CommitSwitchData
 extends Resource
-## 대장 결정타 켬/끔 (시험 스위치 '대장 결정타', 사용자 손맛 비교용 — 확정 뒤 정리). 끄면 EnemyAttackData.commit을 모두 무시 (20.2 그대로).
-## 시뮬은 HH_COMMIT=0으로 끈다 (디버그 빌드만).
+## 대장 결정타 켬/끔. 게임은 늘 켬 (12-17 사용자 확정). 끄면 EnemyAttackData.commit을 모두 무시 (20.2 그대로) —
+## 다른 장치만 보는 시험과 시뮬(HH_COMMIT=0, 디버그 빌드만)이 쓴다.
 
 const PATH := "res://data/combat/commit_switch.tres"
 

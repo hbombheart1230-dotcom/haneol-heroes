@@ -20,6 +20,5 @@ hero_knock = 4
 
 [resource]
 script = ExtResource("1_gb")
-enabled = true
 attack = SubResource("Burst")
 start_window = 1.0

@@ -1,15 +1,14 @@
 extends SceneTree
-## 효과 자연스러움 연구 (12-13) 촬영 + 그리기 비용: 겹 쌓기·필살 확대 켬/끔을 같은 장면에서 (빛 번짐은 12-14 뺌 — <빛> 인자는 자리만, off만 뜻이 있음).
+## 효과 자연스러움 연구 (12-13) 촬영 + 그리기 비용: 겹 쌓기·필살 확대 (늘 켬, 12-17 확정; 빛 번짐은 12-14 뺌 — <빛> 인자는 자리만, off만 뜻이 있음).
 ## boss = 한산 와키자카 필살(큰 박자)을 곧바로 걸어 마지막 칼이 치는 순간 앞 0.5초 ~ 뒤 2.5초 (확대·빛만 — 와키 그림은 그대로),
 ## tap·dash·charge·counter = 한산 순신 기술 하나 (SkillCaster.cast, 4번은 다 모아 1.0 = 영웅 필살 확대), whirl = 해룡참 · 소용돌이 형.
 ##   기술 장면은 앞에 왜군 8명을 얼려 세우고, 놓은 순간 앞 0.3초 ~ 뒤 1.5초.
-## godot --path . --resolution 330x587 -s res://tools/shots/pilsal_fx_shot.gd -- <출력 폴더> <장면> <순신 효과 layers|now> <확대 on|off> <빛 off|hdr|ldr> [frames(0=안 찍음)]
-## 결과 줄: PILSALFX <장면> layers <on|off> cam <on|off> bloom <..> idle_avg <n> idle_max <n> busy_avg <n> busy_max <n> busy_frames <n>
+## godot --path . --resolution 330x587 -s res://tools/shots/pilsal_fx_shot.gd -- <출력 폴더> <장면> <빛 off|hdr|ldr> [frames(0=안 찍음)]
+## 결과 줄: PILSALFX <장면> bloom <..> idle_avg <n> idle_max <n> busy_avg <n> busy_max <n> busy_frames <n>
 ##   prims_busy_avg <n> zoom_played <n> zoom_skipped <n> zoom_max <n> strike_frame <n>
-## frames > 0이면 <출력 폴더>/<장면>_<겹>_<확대>_<빛>/f_###.png + times.txt 를 2프레임마다. 로컬은 --fixed-fps 60을 붙인다.
+## frames > 0이면 <출력 폴더>/<장면>_<빛>/f_###.png + times.txt 를 2프레임마다. 로컬은 --fixed-fps 60을 붙인다.
 
 const BOSS := "res://data/enemies/waegun_commander.tres"
-const GATE := "res://data/vfx/skill/yi_layers/gate.tres"
 const SOLDIER := "res://data/enemies/waegun_soldier.tres"
 const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE,
 	"counter": SkillCaster.Slot.COUNTER, "whirl": SkillCaster.Slot.TAP}
@@ -23,15 +22,11 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
 	var scene: String = a[1] if a.size() > 1 else "boss"
-	var layers: String = a[2] if a.size() > 2 else "layers"
-	var cam: String = a[3] if a.size() > 3 else "on"
-	var bloom: String = a[4] if a.size() > 4 else "off"
-	var shots := int(a[5]) if a.size() > 5 else 0
+	var bloom: String = a[2] if a.size() > 2 else "off"
+	var shots := int(a[3]) if a.size() > 3 else 0
 	Engine.max_physics_steps_per_frame = 1  # 느린 러너에서도 한 프레임 = 물리 한 걸음
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)
-	(load(GATE) as VfxStackGate).on = layers != "now"
-	PilsalCam.data().enabled = cam == "on"
 	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
 	for i in 120:
 		await process_frame
@@ -42,7 +37,7 @@ func _run() -> void:
 	var beat: BossBigBeat = null
 	if scene == "boss":
 		var d := ResourceLoader.load(BOSS, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
-		d.attack_fx = load("res://data/vfx/enemy/waki_fx.tres")  # 깊이 새로 읽은 데이터도 같은 벌 (겹 스위치가 닿게)
+		d.attack_fx = load("res://data/vfx/enemy/waki_fx.tres")  # 깊이 새로 읽은 데이터도 같은 벌 (겹이 닿게)
 		sp.boss_data = d
 		sp.waves.phase = WaveRunner.Phase.BOSS
 		sp.active = true
@@ -68,7 +63,7 @@ func _run() -> void:
 		if boss and is_instance_valid(boss):
 			player.global_position = boss.global_position + Vector2(0, 300)
 	var c := Feedback.instance.camera
-	var dir := out.path_join("%s_%s_%s_%s" % [scene, layers, cam, bloom])
+	var dir := out.path_join("%s_%s" % [scene, bloom])
 	if shots > 0:
 		DirAccess.make_dir_recursive_absolute(dir)
 	if beat and beat.clock:
@@ -122,8 +117,8 @@ func _run() -> void:
 		fl.close()
 	var ia := _stats(idle)
 	var ba := _stats(busy)
-	print("PILSALFX %s layers %s cam %s bloom %s idle_avg %.1f idle_max %d busy_avg %.1f busy_max %d busy_frames %d prims_busy_avg %.0f zoom_played %d zoom_skipped %d zoom_max %.3f strike_frame %d"
-		% [scene, layers, cam, bloom, ia.x, int(ia.y), ba.x, int(ba.y), busy.size(), ba.z, int(c.get_meta(PilsalCam.PLAYED, 0)),
+	print("PILSALFX %s bloom %s idle_avg %.1f idle_max %d busy_avg %.1f busy_max %d busy_frames %d prims_busy_avg %.0f zoom_played %d zoom_skipped %d zoom_max %.3f strike_frame %d"
+		% [scene, bloom, ia.x, int(ia.y), ba.x, int(ba.y), busy.size(), ba.z, int(c.get_meta(PilsalCam.PLAYED, 0)),
 			int(c.get_meta(PilsalCam.SKIPPED, 0)), zmax, strike])
 	quit()
 
