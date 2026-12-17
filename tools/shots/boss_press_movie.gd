@@ -2,7 +2,7 @@ extends SceneTree
 ## 대장 압박 시험 영상 (소리 포함, 12-17 사용자 "와키 깃발은 그냥 녹아버려 … 피하면? 너무 쉽지 않나?"): 실제 main, 한산 와키자카.
 ## 시험판 스위치 값을 틀에 바로 넣고 (TestToggles는 headless·영상에서 꺼져 있다) 프레임 수로 굴린다 (--write-movie 고정 프레임).
 ##   flags [before|after] — 군기 멀리 셋 (far 380, 체력 ×3): 군기 꽂기 한 번, 영웅은 가운데, 카메라 조금 멀리.
-##                      before·after면 영웅이 군기마다 붙어 평타로 다 꺾는다 (after = flag_all_break: 다 꺾으면 기꺾, 12-17 '나').
+##                      before·after면 영웅이 군기마다 붙어 평타로 다 꺾는다 (12-17 '오키': 미리 다 꺾으면 필살 막힘).
 ##   answer <stage> <hero> <mode> <do> — 필살 답 (12-17): HH_BOSS_MODE=<mode>(seal·drum)로 그 무대 우두머리, do=1이면 영웅이 답 물체마다 붙어 평타, 0이면 서 있다가 피할 수 없는 일격.
 ##   dodge <need> <left> <hit>  — 필살: 영웅은 잡기에 맞고 던져진 뒤, 마지막 칼 예고가 left초 남았을 때 옆으로 내닫는다.
 ##                       need 0 지금 / 1 가 받아치기 / 2 나 딱 맞춰. hit=1이면 피한 뒤 우두머리 곁으로 붙어 평타 (받아치기).
@@ -41,8 +41,7 @@ func _run() -> void:
 			(f.flag as BossFlagData).guide_style = int(a[3])
 	elif mode == "flags":
 		f.flag_far_px = 560.0
-		f.flag_all_break = not (a.size() > 1 and a[1] == "before")  # before = 20.10 (다 꺾어도 기꺾 없음, 체력 ×3)
-		f.flag_hp_mult = 1.0 if f.flag_all_break else 3.0
+		f.flag_hp_mult = 1.0
 	else:
 		f.pilsal_groggy_need = int(a[1]) if a.size() > 1 else 0
 	main = await ShotStage.open(self, stage, hero)
@@ -58,7 +57,7 @@ func _run() -> void:
 		player.health.max = 99999
 		player.health.current = 99999
 	if mode == "answer":
-		await _answer(player, e, a.size() > 4 and a[4] == "1")
+		await _answer(player, e, a.size() > 4 and a[4] == "1", a.size() > 4 and a[4] == "2", a.size() > 4 and a[4] == "3")
 	elif mode == "natural":
 		await _natural(sp, player, e, float(a[2]) if a.size() > 2 else 120.0)
 	elif mode == "flags":
@@ -118,7 +117,7 @@ func _break_flags(sp: EnemySpawner, player: Player, e: Enemy) -> void:
 			end_at = t
 		if end_at > 0.0 and t - end_at > 3.0:
 			break
-	print("[press-movie] flags broken %d all_break %s groggy %s" % [int(e.get_meta(BossFlag.BROKEN, 0)), BossFrame.of(e).flag_all_break, groggy])
+	print("[press-movie] flags broken %d powers %s groggy %s" % [int(e.get_meta(BossFlag.BROKEN, 0)), BossFrame.of(e).flag_powers_pilsal, groggy])
 
 
 func _dodge(player: Player, e: Enemy, left: float, hit: bool) -> void:
@@ -175,7 +174,10 @@ static func _find(d: EnemyData, nm: String) -> EnemyAttackData:
 	return null
 
 
-func _answer(player: Player, e: Enemy, do_it: bool) -> void:
+## walk_away (do=2): 답 대신 멀리 걸어 나간다 — 그래도 마지막 타는 반드시 맞아야 한다 (12-17).
+## dash_out (do=3): 답은 안 하고, 범위가 굳으면 바깥쪽으로 내닫는다 → '피했다' (12-17 범위 규칙).
+func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, dash_out: bool = false) -> void:
+	var dashed := false
 	await _frames(330, func() -> void:  # 우두머리 등장 글이 걷힐 때까지
 		player.global_position = Vector2(0, 160)
 		e.global_position = Vector2(0, -60))
@@ -190,12 +192,28 @@ func _answer(player: Player, e: Enemy, do_it: bool) -> void:
 	var lowest := hp0
 	var forced := false
 	var end_at := -1.0
-	while t < 16.0:
+	while t < (48.0 if BossFrame.of(e) and BossFrame.of(e).flag_powers_pilsal else 16.0):  # 와키: 군기 꽂힌 뒤 필살
 		await process_frame
 		t += 1.0 / 60.0
 		lowest = mini(lowest, player.health.current)
 		forced = forced or e.has_meta(BossPilsalAnswer.MUST_HIT)
-		if not do_it:  # 안 함: 그 자리에 서 있다 (밀려 화면 밖으로 가지 않게)
+		if BossBigBeat.active(e):
+			player.set_meta(&"press_started", true)
+		if not player.has_meta(&"press_started"):  # 필살 전 평소 타는 채움 (와키는 군기 뒤 필살까지 오래 기다림)
+			player.health.current = player.health.max
+			lowest = player.health.max
+		if walk_away and BossPilsalAnswer.answering(e):  # 멀리 걸어 나감 (아래로, 화면 안에서)
+			player.global_position = player.global_position.move_toward(Vector2(0, 560), 3.0)
+		elif dash_out and e.has_meta(PilsalRange.LOCKED):
+			if not dashed:  # 굳는 북 뒤 0.25초 반응하고 한 번 내닫기 + 같은 쪽으로 걷기
+				dashed = true
+				await _frames(15)
+				var dir: Vector2 = e.get_meta(PilsalRange.DIR, Vector2.DOWN)
+				var out := dir if PilsalRange.kind_of(e) == PilsalRange.Kind.SWEEP else dir.orthogonal()
+				player.set_meta(&"press_out", out)
+				player.request_dash(out)
+			player.global_position += (player.get_meta(&"press_out", Vector2.ZERO) as Vector2) * float(player.hero.move_speed) / 60.0 if not player.is_dashing() else Vector2.ZERO
+		elif not do_it and not walk_away and not (dash_out and e.has_meta(PilsalRange.LOCKED)):  # 안 함: 그 자리에 서 있다 (밀려 화면 밖으로 가지 않게)
 			player.global_position = Vector2(0, 160)
 		if bb and bb.state == BossBigBeat.State.WAIT and e.attack:  # 영상만: 같은 종류 연속 막기가 필살 시작을 계속 미루지 않게 (구루시마)
 			e.attack.last_kind = -1
@@ -208,21 +226,19 @@ func _answer(player: Player, e: Enemy, do_it: bool) -> void:
 			for n in get_nodes_in_group(BossPilsalAnswer.GROUP):
 				if n is EnemyArrow and (n as EnemyArrow).global_position.distance_to(player.global_position) < 110.0:
 					player.request_dash(((n as EnemyArrow).global_position - player.global_position).normalized())
-		elif do_it and BossPilsalAnswer.answering(e) and e.has_meta(PilsalHookAnswer.WHIRLS):  # 갈고리: 소용돌이 뒤로 (우두머리 → 소용돌이 → 영웅)
-			var wl: Array = e.get_meta(PilsalHookAnswer.WHIRLS)
-			if not wl.is_empty() and is_instance_valid(wl[0]):
-				var wp: Vector2 = (wl[0] as Node2D).global_position
-				player.global_position = player.global_position.move_toward(wp + (wp - e.global_position).normalized() * 120.0, 4.0)
 		elif do_it and BossPilsalAnswer.answering(e):
 			for w: Variant in e.get_meta(BossPilsalAnswer.TARGETS, []):  # 남은 첫 답 물체 곁으로 (손 입력 대신)
 				if is_instance_valid(w) and not (w as Enemy).health.is_dead():
-					player.global_position = player.global_position.move_toward((w as Enemy).global_position + Vector2(0, 50), 4.0)
+					player.global_position = player.global_position.move_toward((w as Enemy).global_position + Vector2(0, 50), float(player.hero.move_speed) / 60.0)
 					break
+		if OS.has_environment("HH_PRESS_DEBUG") and int(t * 60) % 60 == 0:
+			print("[press-dbg] t %.0f bb %s ans %s must %s banners %d targets %d" % [t, bb.state if bb else -1, BossPilsalAnswer.answering(e), e.has_meta(BossPilsalAnswer.MUST_HIT), BossFlag.live(e).size(), BossPilsalAnswer.left(e) if BossPilsalAnswer.answering(e) else -1])
 		if end_at < 0.0 and bb and bb.state == BossBigBeat.State.DOWN:
 			end_at = t
 		if end_at > 0.0 and t - end_at > 3.0:
 			break
 	print("[press-movie] boss %s" % e.data.id)
+	print("[press-movie] range dodged %d" % int(e.get_meta(PilsalRange.DODGED, 0)))
 	print("[press-movie] answer do %s ok %d fail %d forced %s hp %d -> lowest %d (max %d) groggy %s" % [do_it,
 		int(e.get_meta(BossPilsalAnswer.OK, 0)), int(e.get_meta(BossPilsalAnswer.FAIL, 0)), forced, hp0, lowest, player.health.max, BossBreak.broken(e)])
 

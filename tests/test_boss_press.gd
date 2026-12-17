@@ -63,10 +63,13 @@ func test_switches_are_listed_and_default_to_now() -> void:
 			assert_int(int(it.get("default", -1))).override_failure_message(id).is_equal(0)
 	assert_int(seen).is_equal(5)
 	var f := load("res://data/combat/boss_frame_vfast.tres") as BossFrameData
-	assert_float(f.flag_far_px).is_greater_equal(380.0)  # 12-17 결정 (스위치 없이 기본): 멀리 군기 · 체력 ×1 · 다 꺾으면 기꺾 · 피하기 막아냄
-	assert_float(f.flag_hp_mult).is_equal(1.0)
-	assert_bool(f.flag_all_break).is_true()
-	assert_int(f.pilsal_groggy_need).is_equal(3)
+	assert_float(f.flag_far_px).is_greater_equal(380.0)  # 12-17 결정 (스위치 없이 기본): 멀리 군기 · 체력 ×1
+	assert_float(f.flag_hp_mult).is_less_equal(1.0)  # 12-17 '오키': 보통 넉넉히 (필살 모으는 동안 셋을 다 꺾을 수 있게)
+	assert_bool(f.flag_powers_pilsal).is_true()  # 12-17 '오키': 군기 = 필살의 힘, 마지막 칼 반드시 맞음 (돌진 띠 밖으로 내닫기만 살 길)
+	assert_int(f.pilsal_groggy_need).is_equal(0)
+	assert_bool(f.pilsal_must_hit).is_true()
+	assert_int(f.pilsal_range_kind).is_equal(PilsalRange.Kind.CHARGE)
+	assert_int(f.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.BANNERS)
 	assert_int((f.flag as BossFlagData).guide_style).is_equal(2)  # 12-17 사용자 고름: 바람 자국
 	for it in TestToggles.items():
 		assert_str(String(it.get("id", ""))).is_not_equal("waki_flags")

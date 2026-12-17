@@ -149,6 +149,7 @@ func _can_start(a: EnemyAttack) -> bool:
 	return can_arm(a, boss.has_meta(BossPhases.PENDING), BossFrenzyRoar.roaring(boss), boss.is_stunned(),
 			chase_busy.is_valid() and bool(chase_busy.call())) \
 		and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position))) \
+		and not BossFlag.pilsal_blocked(boss) \
 		and not BossFrame.resting(boss)  # 그로기 뒤 쉼 (한 번 치기 전): 셈이 안 깎이니 필살을 미룸 — 보이는 셈은 모두 깰 수 있게 (메인 12-14)
 
 

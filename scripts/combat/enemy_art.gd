@@ -35,6 +35,8 @@ static func draw(e: Enemy) -> void:
 		FlagArt.draw(e, r)
 		return
 	match id:
+		&"pilsal_chain":  # 구루시마 필살 답 사슬: 그림은 PilsalChainView (여기선 아무것도 안 그림)
+			pass
 		&"pilsal_ice_seal":  # 모용희 필살 답: 얼음 燕 도장 (PilsalSealArt, Codex image_gen 그림)
 			PilsalSealArt.draw(e, r)
 		&"gyeongbok_palisade":  # 목책: 그림은 PalisadeArt (종이 테 + 붓 말뚝 셋·가로대 둘, 솟고 가라앉음, 그리기 호출 하나).

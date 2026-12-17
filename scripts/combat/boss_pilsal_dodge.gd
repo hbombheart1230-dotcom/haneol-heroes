@@ -67,8 +67,6 @@ static func on_windup(e: Enemy) -> void:
 		a._timer = f.pilsal_final_windup
 		a._windup_total = f.pilsal_final_windup
 	PilsalThreat.start(e, a._windup_total)  # 겉모습·소리만: 모음 → 정적 → 쿵 (12-17 밤 연구)
-	if f.pilsal_dodge and f.pilsal_groggy_need == 3:  # 피하기가 답인 마지막 칼 (와키, 12-17): 매번 '칼끝을 피하라' — 3연 베기와 헷갈리지 않게 이 칼에만
-		BigBeatCueView.stagger(e, "칼끝을 피하라", maxf(a._timer, 0.6), 52)
 	e.remove_meta(SNAP)
 	e.remove_meta(REAIMED)
 	e.remove_meta(DASH_AT)
@@ -186,7 +184,7 @@ static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) ->
 	e.set_meta(LAST_OK, ok)  # 사슬 끝(BossBigBeat._finish)이 휘청을 걸지 본다
 	if GameTime.clock.is_valid():  # 시뮬 기록 (피하기 비율 맞추기)
 		print("[vs-dodge] %s %s %s in %s" % ["ok" if ok else "fail", String(p.hero.id) if p and p.hero else "?", EnemyAttack.Result.keys()[r], snap != null and a.contains(snap as Vector2)])
-	if not ok:
+	if not ok or e.has_meta(BossPilsalAnswer.MUST_HIT):  # 답 못 한 필살을 범위 밖으로 피함 = 살기만 (12-17, '피했다'는 PilsalRange)
 		return
 	var f := frame(e)
 	var dash_age := EnemyAttack.now_sec() - float(e.get_meta(DASH_AT, -INF))
@@ -196,10 +194,6 @@ static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) ->
 			BigBeatCueView.stagger(e, "지금 쳐라!", f.pilsal_answer_time, 56)  # 창 길이만큼만 크게 (Codex 12-17 '0.6초 제한이 안 읽힘')
 			if Feedback.instance:
 				Feedback.instance.play(&"gugak_buk", 0.0, 1.25)  # 창 열림 북 한 번 (귀로 박자)
-			return
-		-2:  # 막아냄 (12-17 사용자 '나'): 피하기는 영웅만 살린다 — 먹빛 '막아냈다', 그로기 없음
-			e.set_meta(SURVIVES, int(e.get_meta(SURVIVES, 0)) + 1)
-			BigBeatCueView.blocked(e)
 			return
 		-1:  # 나: 일찍 피함 — 살기만
 			e.set_meta(SURVIVES, int(e.get_meta(SURVIVES, 0)) + 1)
@@ -218,11 +212,8 @@ static func open_groggy(e: Enemy) -> void:
 	BigBeatCueView.dodge_success(e)
 
 
-## 순수: 피한 뒤 무엇을 하나 — 0 곧장 그로기, 1 받아치기 창 열기 (가), -1 살기만 (나: 칠 때 just초보다 일찍 내닫기 시작),
-## -2 막아냄 (need 3: '막아냈다'만).
+## 순수: 피한 뒤 무엇을 하나 — 0 곧장 그로기, 1 받아치기 창 열기 (가), -1 살기만 (나: 칠 때 just초보다 일찍 내닫기 시작).
 static func groggy_after_dodge(need: int, dash_age: float, just: float) -> int:
-	if need == 3:
-		return -2
 	if need == 1:
 		return 1
 	if need == 2 and dash_age > just:

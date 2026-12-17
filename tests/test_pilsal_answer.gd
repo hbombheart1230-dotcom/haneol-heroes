@@ -28,7 +28,7 @@ func test_answer_frames_turn_off_the_gauge_and_must_hit() -> void:
 
 
 func test_default_frames_are_unchanged() -> void:
-	for p: String in ["res://data/combat/boss_frame_murongxi.tres", "res://data/combat/boss_frame_shimazu.tres", "res://data/combat/boss_frame_vfast.tres"]:
+	for p: String in ["res://data/combat/boss_frame_murongxi.tres", "res://data/combat/boss_frame_shimazu.tres"]:  # 와키(vfast)는 12-17 '오키'로 군기 답이 기본
 		var f := load(p) as BossFrameData
 		assert_object(f.pilsal_answer).override_failure_message(p).is_null()
 		assert_bool(f.pilsal_must_hit).is_false()
@@ -52,12 +52,23 @@ func test_answer_modes_pick_the_answer_frames() -> void:
 	OS.set_environment("HH_BOSS_MODE", "")
 
 
-## 12-17 사용자 '나': 우두머리에게 먹히는 답 = 기꺾+그로기, 영웅만 살리는 답 = '막아냈다'.
-func test_reward_follows_the_story() -> void:
-	assert_int(PilsalAnswerData.new().reward).is_equal(PilsalAnswerData.Reward.BREAK)
-	for p in ["res://data/combat/pilsal_answer/murongxi_seals.tres", "res://data/combat/pilsal_answer/shimazu_drummers.tres"]:
-		assert_int((load(p) as PilsalAnswerData).reward).override_failure_message(p).is_equal(PilsalAnswerData.Reward.BREAK)
-	assert_int(BossPilsalDodge.groggy_after_dodge(3, 0.05, 0.12)).is_equal(-2)  # 와키 피하기 = 막아냄
+## 12-17 범위 밖으로 내닫기 (사용자 "뛰쳐나가면 살려는 드릴게"): 원·돌진 띠·쓸기 띠, 가장 가까운 끝 280.
+func test_pilsal_range_shapes() -> void:
+	var c := Vector2(100, 100)
+	var dn := Vector2.DOWN
+	assert_bool(PilsalRange.inside(PilsalRange.Kind.CIRCLE, c, dn, 280.0, c + Vector2(270, 0))).is_true()
+	assert_bool(PilsalRange.inside(PilsalRange.Kind.CIRCLE, c, dn, 280.0, c + Vector2(0, 290))).is_false()
+	assert_bool(PilsalRange.inside(PilsalRange.Kind.CHARGE, c, dn, 280.0, c + Vector2(0, 900))).is_true()  # 돌진 줄 따라 멀리 가도 안
+	assert_bool(PilsalRange.inside(PilsalRange.Kind.CHARGE, c, dn, 280.0, c + Vector2(300, 0))).is_false()  # 옆으로 나가면 밖
+	assert_bool(PilsalRange.inside(PilsalRange.Kind.SWEEP, c, dn, 280.0, c + Vector2(900, 0))).is_true()
+	assert_bool(PilsalRange.inside(PilsalRange.Kind.SWEEP, c, dn, 280.0, c + Vector2(0, -300))).is_false()
+	# 넷 다: 굳은 뒤 0.8초, 반응 0.25초 — 걸어서는 280 못 감, 내닫기 한 번이면 감
+	for h: String in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:
+		var hd: Resource = load("res://data/heroes/%s.tres" % h)
+		var walk: float = hd.move_speed * (0.8 - 0.25)
+		var dash: float = hd.dash_distance + hd.move_speed * (0.8 - 0.25 - hd.dash_duration)
+		assert_float(walk).override_failure_message(h).is_less(280.0)
+		assert_float(dash).override_failure_message(h).is_greater(280.0)
 
 
 ## 12-17 오시와케 되받기: 셈 끔 + 반드시 맞음 + 불화살 답, 쏘는 탄은 느리고 크게.
@@ -73,15 +84,25 @@ func test_oshiwake_reflect_frame() -> void:
 	assert_float((load("res://data/combat/frame_silla.tres") as BossFrameData).check_time).is_equal(3.0)  # 기본 틀은 그대로
 
 
-## 12-17 구루시마 갈고리: 소용돌이는 영웅 양옆, 갈고리 줄이 소용돌이를 지나야 걸림.
-func test_kurushima_hook() -> void:
-	var sp := PilsalHookAnswer.spots(Vector2(0, -300), Vector2.ZERO, 190.0, 2)
-	assert_vector(sp[0]).is_equal(Vector2(190, 0))
-	assert_vector(sp[1]).is_equal(Vector2(-190, 0))
-	assert_bool(PilsalHookAnswer.crosses(Vector2(0, -300), Vector2.ZERO, Vector2(-190, 0), 95.0)).is_false()  # 곁에 서 있으면 안 걸림
-	assert_bool(PilsalHookAnswer.crosses(Vector2(0, -300), Vector2(-260, 120), Vector2(-190, 0), 95.0)).is_true()  # 소용돌이 뒤로 가면 걸림
-	assert_bool(PilsalHookAnswer.crosses(Vector2(0, -60), Vector2(240, 160), Vector2(260, 160), 85.0)).is_false()  # 곁으로 조금 밀린 것은 안 걸림 (12-17 영상)
+## 12-17 구루시마 사슬 끊기: 갈고리는 영웅 옆 260px (곁이면 자동 평타로 끊김), 사슬 칠 자리는 갈고리 쪽.
+func test_kurushima_chain() -> void:
+	assert_vector(PilsalHookAnswer.land_point(Vector2(0, -100), Vector2(0, 300), 260.0, 1.0)).is_equal(Vector2(260, 300))
+	assert_vector(PilsalHookAnswer.strike_point(Vector2(0, -100), Vector2(0, 300), 0.25)).is_equal(Vector2(0, 200))
 	var f := load("res://data/combat/boss_frame_kurushima_hook.tres") as BossFrameData
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
-	assert_float(f.pilsal_answer.hook_at).is_less(f.pilsal_answer.time)
+	var d := f.pilsal_answer
+	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.HOOK)
+	assert_object(d.target).is_not_null()
+	assert_float(d.hook_at + d.hook_flight).is_less(d.time - 2.0)  # 떨어진 뒤 끊을 시간 2초 넘게
+	assert_int((load("res://data/combat/boss_frame_kurushima_hook.tres") as BossFrameData).pilsal_range_kind).is_equal(PilsalRange.Kind.SWEEP)
+
+
+## 12-17 큰·작은 필살: 보통은 첫 것만 큰 것, 어려움·지옥은 광폭 뒤 첫 것도 (한 번).
+func test_big_and_small_pilsal() -> void:
+	var d := PilsalAnswerData.new()
+	assert_bool(BossPilsalAnswer.big_for(1, false, 0, d, false)).is_true()
+	assert_bool(BossPilsalAnswer.big_for(2, false, 0, d, false)).is_false()
+	assert_bool(BossPilsalAnswer.big_for(3, true, 0, d, false)).is_false()  # 보통 광폭 = 작은 것
+	assert_bool(BossPilsalAnswer.big_for(3, true, 1, d, false)).is_true()  # 어려움 광폭 첫 것 = 큰 것
+	assert_bool(BossPilsalAnswer.big_for(4, true, 2, d, true)).is_false()  # 광폭 큰 것은 한 번
