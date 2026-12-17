@@ -188,13 +188,14 @@ func skill_trauma_for(slot: SkillCaster.Slot, hits: int) -> float:
 
 ## dir: 맞은 방향 (공격자 → 적). 먹물이 그쪽으로 튄다. style: 피해 숫자 모양 (EnemyHits.number_style),
 ## bonus: 반격·뒤치기 글자 (HitBonus 깃발).
-static func enemy_hit(pos: Vector2, amount: int, dir: Vector2 = Vector2.ZERO, style: int = -1, bonus: int = 0) -> void:
+## number_at: 피해 숫자만 다른 자리에 (막는 적은 머리 위 방패 옆, GuardIcon.number_begin). 먹 튐·글자는 pos.
+static func enemy_hit(pos: Vector2, amount: int, dir: Vector2 = Vector2.ZERO, style: int = -1, bonus: int = 0, number_at: Vector2 = Vector2.INF) -> void:
 	if amount > 0:
 		hit_serial += 1
 	if instance == null:
 		return
 	if instance.fx:
-		instance.fx.add_number(pos, amount, style if style >= 0 else int(amount >= instance.feel.big_hit_damage))
+		instance.fx.add_number(pos if number_at == Vector2.INF else number_at, amount, style if style >= 0 else int(amount >= instance.feel.big_hit_damage))
 		ImpactFx.hit_label(instance, pos, bonus)
 	if instance.kill_fx:
 		instance.kill_fx.drops(pos, dir, instance.feel.drops_for(amount))

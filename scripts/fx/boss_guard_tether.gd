@@ -22,4 +22,9 @@ static func tick(e: Enemy) -> void:
 	for w: WeakRef in e.get_meta(BossFrame.PLANTS):
 		var p := w.get_ref() as Enemy
 		if p and is_instance_valid(p) and p.health and not p.health.is_dead():
-			fb.fx.add_slash(p.global_position, e.global_position, WIDTH, EVERY * 1.4, INK)
+			if GuardIcon.shows(e):  # 머리 위 방패 (12-17): 군기 → 방패 가는 한지빛 줄, 몸은 안 지나감
+				var d := GuardIconData.get_default()
+				if d.tether_width > 0.0:
+					fb.fx.add_slash(p.global_position, GuardIcon.global_at(e), d.tether_width, EVERY * 1.4, d.tether_color)
+			else:
+				fb.fx.add_slash(p.global_position, e.global_position, WIDTH, EVERY * 1.4, INK)

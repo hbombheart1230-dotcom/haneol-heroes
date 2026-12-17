@@ -63,4 +63,23 @@ items = Array[Dictionary]([{
 "prop": "pilsal_groggy_need",
 "res": "res://data/combat/boss_frame_vfast.tres",
 "values": [0, 1, 2]
+}, {
+"default": 0,
+"id": &"guard_icon",
+"label": "막힘 표시",
+"names": ["방패 + 번쩍 없음", "방패 + 번쩍 옅게", "지금"],
+"parts": [{
+"prop": "on",
+"res": "res://data/feel/guard_icon.tres",
+"values": [true, true, false]
+}, {
+"prop": "min_tier",
+"res": "res://data/feel/boss_flash.tres",
+"values": [0, 0, 3]
+}, {
+"prop": "reaction:silhouette_mix",
+"res": "res://data/feel/combat_feel.tres",
+"values": [0.0, 0.5, 1.0]
+}],
+"values": [0, 1, 2]
 }])

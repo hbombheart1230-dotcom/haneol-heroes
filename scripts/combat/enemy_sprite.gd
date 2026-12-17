@@ -32,6 +32,7 @@ static func setup(e: Enemy) -> AnimatedSprite2D:
 	s.material = EnemyLook.material_for(e.data, e.affix)  # 군대별 테두리·밝기 (잘 보이게)
 	e.add_child(s)
 	e.sprite = s
+	GuardIcon.attach(e)  # 머리 위 막힘 방패 (우두머리·정예 이상 막는 적만, 12-17)
 	EnemySprite3D.attach(e)  # 3D가 준비된 적(보스부터)은 3D 화면 한 칸으로 (끄면·없으면 구운 그림 그대로)
 	return s
 

@@ -55,6 +55,7 @@ paper_edge_width = 1.5
 
 [sub_resource type="Resource" id="Reaction"]
 script = ExtResource("3_react")
+silhouette_mix = 0.0
 hit_anim_time = 0.25
 elite_flinch_hp_frac = 0.0625
 stagger_time = 0.15
