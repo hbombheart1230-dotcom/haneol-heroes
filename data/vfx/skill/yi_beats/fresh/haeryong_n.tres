@@ -102,6 +102,7 @@ dir_mode = 2
 [sub_resource type="Resource" id="n3"]
 script = ExtResource("2_beat")
 phase = 1
+skip_if_flipbook = true
 vfx = ExtResource("n_apex")
 to_stage = 2
 at = 0.36
@@ -113,6 +114,7 @@ dir_mode = 2
 [sub_resource type="Resource" id="n4"]
 script = ExtResource("2_beat")
 phase = 1
+skip_if_flipbook = true
 vfx = ExtResource("n_apex")
 from_stage = 3
 at = 0.36

@@ -128,3 +128,20 @@ func test_yi_flips_follow_switch() -> void:
 			assert_object(c.flipbook.atlas).is_not_null()
 			assert_float(c.flipbook.fps).is_equal(12.0)
 			assert_bool(FlipbookFx.cue_on(c, 0) == FlipbookSwitch.is_on()).is_true()
+
+
+## 해룡참 정점 물 터짐: '여러 장 효과' 새로면 박자 한 점(n_apex)이 비켜 여러 장 그림이 맡는다.
+func test_haeryong_apex_yields_to_flipbook() -> void:
+	var seq := load("res://data/vfx/skill/yi_beats/haeryong_beats_d.tres") as FxBeatSeq
+	var gate := load("res://data/feel/yi_fx_gate.tres") as FxLookGate
+	var sw := load("res://data/vfx/flipbook/flipbook_switch.tres")
+	var g := gate.fresh
+	var on: bool = sw.on
+	gate.fresh = true
+	sw.on = true
+	var with_fb := FxBeatPlay.plan(seq, 1, Vector2.ZERO, Vector2.RIGHT, 300.0).size()
+	sw.on = false
+	var without := FxBeatPlay.plan(seq, 1, Vector2.ZERO, Vector2.RIGHT, 300.0).size()
+	assert_int(with_fb).is_less(without)
+	sw.on = on
+	gate.fresh = g

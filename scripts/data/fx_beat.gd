@@ -10,6 +10,8 @@ enum Dir { KEEP, OUT, ALONG }
 
 ## 어느 마디인지 (시험·판 표시용; 시각은 at이 정한다).
 @export var phase: Phase = Phase.IMPACT
+## 스위치 '여러 장 효과'가 새로면 이 박자를 건너뜀 (그 순간을 여러 장 그림이 대신 맡을 때: 해룡참 정점 물 터짐, 12-17).
+@export var skip_if_flipbook: bool = false
 @export var vfx: SkillVfxData
 ## 이 단계부터 / 이 단계까지 (-1 = 끝까지).
 @export var from_stage: int = 0

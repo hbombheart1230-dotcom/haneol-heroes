@@ -18,6 +18,8 @@ static func plan(seq: FxBeatSeq, stage: int, pos: Vector2, dir: Vector2, r: floa
 	for b in seq.beats:
 		if b == null or (b.vfx == null and not b.is_over()) or not b.on_at(stage):
 			continue
+		if b.skip_if_flipbook and FlipbookSwitch.is_on():
+			continue
 		if b.place == FxBeat.Place.TARGETS:
 			_targets(out, b, stage, pos, fwd, r, hits)
 			continue
