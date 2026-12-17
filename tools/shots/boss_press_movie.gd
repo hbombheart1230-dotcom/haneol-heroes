@@ -37,6 +37,8 @@ func _run() -> void:
 		OS.set_environment("HH_BOSS_MODE", a[3])
 	elif mode == "natural":
 		f.flag_far_px = float(a[1]) if a.size() > 1 else 560.0
+		if a.size() > 3:  # 군기 안내 겉 안 (0 지금 · 1 먹실 · 2 바람)
+			(f.flag as BossFlagData).guide_style = int(a[3])
 	elif mode == "flags":
 		f.flag_far_px = 560.0
 		f.flag_all_break = not (a.size() > 1 and a[1] == "before")  # before = 20.10 (다 꺾어도 기꺾 없음, 체력 ×3)
@@ -193,6 +195,8 @@ func _answer(player: Player, e: Enemy, do_it: bool) -> void:
 		t += 1.0 / 60.0
 		lowest = mini(lowest, player.health.current)
 		forced = forced or e.has_meta(BossPilsalAnswer.MUST_HIT)
+		if bb and bb.state == BossBigBeat.State.WAIT and e.attack:  # 영상만: 같은 종류 연속 막기가 필살 시작을 계속 미루지 않게 (구루시마)
+			e.attack.last_kind = -1
 		if OS.has_environment("HH_PRESS_DEBUG") and int(t * 60) % 20 == 0 and BossPilsalAnswer.answering(e):
 			var hs := []
 			for w: Variant in e.get_meta(BossPilsalAnswer.TARGETS, []):
