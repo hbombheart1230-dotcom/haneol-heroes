@@ -55,6 +55,15 @@ const SEED_MIN := 35.0
 ## 130 → 170: 와키 A틀(무력화 막대·그로기 뒤 쉼)에서 피하기 봇 한 씨앗 판이 ±40초 흔들림. 메인 조건부 승인 12-13 — 36씨앗 사람 봇 한산 판 시간이
 ## 19.2d 대비 +25% 안 (순신 +2·광개토 −15·세종 +17·사임당 +11%), 이김 반 아래로 안 떨어짐 (10/9/4/9 → 14/8/9/18 of 108).
 const SEED_MAX := 170.0
+## [시험 기준 변경, 메인 결정 12-17 (a)] 사임당×만주만 한 판 상한 240초: 대장 속도 '아주 빠르게'(사용자 20.10) 뒤 씨앗 11이 이기지만 218.9초 —
+## 시간 한도 200→240으로 이미 승인한 바로 그 판 (a8b8d032). 다른 짝은 그대로 SEED_MAX.
+const SEED_MAX_LONG := {"manchuria:shin_saimdang": 240.0}
+
+
+static func seed_max(boss: String, hero: String) -> float:
+	return float(SEED_MAX_LONG.get("%s:%s" % [boss, hero], SEED_MAX))
+
+
 ## 서툰 사람이 16조합 전체에서 이겨야 하는 최소 비율. 0.4.4 B6 기준판 (int/0.4.4 47a4f1a0, 이동·탄 안 A 포함, 씨앗 셋,
 ## Actions run 46452004773)에서 잰 값 48/48 = 1.0 − 10%p (사용자 2026-11-30 규칙, build/plan/b6_plan.md 3.1). 예전 0.5.
 ## 사용자 결정 2026-12-02 (아침 11번 '가'): 0.3 — 큰 한 방이 30% 놓치는 서툰 봇을 실제로 벌하게 되어 0.9가 맞지 않음
@@ -149,7 +158,7 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 				if boss != "hansan":  # 한산(와키 4기술)에서 피하기만 하는 봇은 보고만 (메인 12-13: 피하기 봇만 실패면 보고만 — 3초 필살 막대를 거의 안 쳐 200초 컷에 걸림; 판정은 36씨앗 사람 봇)
 					assert_bool(r["won"]).override_failure_message("%s vs %s seed %d did not win" % [hero, boss, s]).is_true()
 					assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
-					assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, SEED_MAX)
+					assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, seed_max(boss, hero))
 				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], UnframedBoss.stall_limit(bd, 9.0), bd)
 				times.append(r["time"])
 				pres.append(float(r.get("frenzy_at", r["time"])))
