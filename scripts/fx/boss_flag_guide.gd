@@ -74,10 +74,15 @@ func _draw() -> void:
 	var pulse := 0.75 + 0.25 * sin(_t * TAU * d.guide_pulse)
 	for f in _live():
 		_dash(f.global_position, boss.global_position)
+		if d.guide_ring > 0.0:  # 줄 끝 = 군기: 숨쉬는 붓 고리 (Codex 12-17)
+			var rr := d.guide_ring * (0.9 + 0.15 * pulse)
+			InkPaint.stamp(self, InkPaint.BRUSH_RING, f.global_position - global_position, _t * 0.6, Vector2.ONE * rr * 2.3, d.guide_shadow)
+			InkPaint.stamp(self, InkPaint.BRUSH_RING, f.global_position - global_position, _t * 0.6, Vector2.ONE * rr * 2.0, Color(d.guide_color, d.guide_color.a * pulse))
 		if view.has_area() and not view.has_point(f.global_position):
 			var at := edge_point(view, view.get_center(), f.global_position)
 			var ang := (f.global_position - view.get_center()).angle()
 			var sz := Vector2(d.guide_arrow, d.guide_arrow * 0.8)
+			InkPaint.stamp(self, InkPaint.DOT, at - global_position, 0.0, sz * 1.5, d.guide_shadow)  # 먹 방울 바탕 (밝은 판에서도 읽히게)
 			InkPaint.stamp(self, InkPaint.ARROW_HEAD, at - global_position, ang, sz * 1.25, d.guide_shadow)
 			InkPaint.stamp(self, InkPaint.ARROW_HEAD, at - global_position, ang, sz, Color(d.guide_color, d.guide_color.a * pulse))
 

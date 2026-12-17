@@ -188,6 +188,7 @@ func _answer(player: Player, e: Enemy, do_it: bool) -> void:
 		bb.left = 0.0  # 첫 필살 기다림 없이 (영상만)
 		if bb.clock:
 			bb.clock.pending = true
+	player.health.current = player.health.max  # 등장 동안 졸개에게 깎인 것 채움 (일격 몫이 보이게)
 	var t := 0.0
 	var hp0 := player.health.current
 	var lowest := hp0

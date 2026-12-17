@@ -23,6 +23,6 @@ shot = SubResource("Shot")
 count = 3
 shot_first = 0.7
 shot_every = 1.7
-shot_scale = 2.2
+shot_scale = 3.0
 time = 5.5
 hint = "불화살을 내달아 되받아쳐라"
