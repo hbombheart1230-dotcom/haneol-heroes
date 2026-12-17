@@ -25,6 +25,11 @@ const LANDING_K := 1.7
 
 ## 공격 하나의 칸 그림 (제 칸 → 군대 벌).
 static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
+	var v := _pick(d, fx, slot)
+	return fx.swapped(v) if fx else v  # 대장 효과 새로: 이름에 맞는 그림으로 바꿔 낌 (EnemyFxSet.fresh_swap)
+
+
+static func _pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
 	if d == null:
 		return null
 	var own: SkillVfxData = d.windup_vfx if slot == EnemyFxSet.Slot.WINDUP else (
@@ -231,7 +236,7 @@ static func strike(e: Enemy) -> void:
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
 	play(i, ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)
 	if fr and not d.spawn_on_strike:
-		mark_telegraph(fr.mark_vfx(fx), d, origin, e.attack.target_point, e.attack.aim_dir)
+		mark_telegraph(fr.mark_vfx(fx), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
 
 
 ## 예고 자리 자국 (대장 효과 새로 12-17): 빨강 예고가 꺼진 그 자리에 바닥 자국 (몸 아래 바닥 층) — 빈 땅이 남지 않게.
@@ -239,12 +244,19 @@ static func strike(e: Enemy) -> void:
 const MARK_LINE_MAX := 4
 
 
-static func mark_telegraph(m: SkillVfxData, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2) -> void:
+## link = 몸↔바닥 잇는 붓 조각 (자국 처음·끝 자리에서만, 조각 수 상한).
+static func mark_telegraph(m: SkillVfxData, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2,
+		link: SkillVfxData = null) -> void:
 	var dec := floor_layer()
 	if m == null or dec == null or dec.ground == null:
 		return
-	for s in mark_spots(d, origin, target, aim):
+	var spots := mark_spots(d, origin, target, aim)
+	var fb := Feedback.instance
+	for i in spots.size():
+		var s: Dictionary = spots[i]
 		dec.ground.mark(m, s["pos"], 0, float(s["r"]) * 2.0 * BossFxFrame.data().mark_k / m.ground_size)
+		if link and fb and fb.skill_vfx and (i == 0 or i == spots.size() - 1):
+			fb.skill_vfx.burst(link, s["pos"], Vector2.UP)
 
 
 ## 자국 자리 (순수, 시험용): [{pos, r}].
@@ -276,7 +288,8 @@ static func _body(e: Enemy) -> float:
 
 ## 그림 배율 = 벌 배율 × 덩치 (몸 반지름 / REF_BODY, 상·하한).
 static func _scale(e: Enemy, fx: EnemyFxSet) -> float:
-	return (fx.size_scale if fx else 1.0) * clampf(_body(e) / REF_BODY, BODY_SCALE_MIN, BODY_SCALE_MAX)
+	var top := fx.frame.fresh_body_max if fx and fx.frame and fx.frame.fresh else BODY_SCALE_MAX  # 새로: 거인은 몸만큼
+	return (fx.size_scale if fx else 1.0) * clampf(_body(e) / REF_BODY, BODY_SCALE_MIN, top)
 
 
 ## 단계 넘김 (BossPhases): 옛 붉은 인장(boss_phase_seal.png)이 떨어지던 자리에 그 우두머리 제 붓 그림 — 바닥 터짐을 몸 둘레에
@@ -322,7 +335,7 @@ static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = nu
 	if m == null:
 		return
 	var fx := _fx_of(source) if is_instance_valid(source) else null
-	var v := framed(fx.mark_vfx(m.top_vfx, m.hero_top_vfx), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
+	var v := framed(fx.swapped(fx.mark_vfx(m.top_vfx, m.hero_top_vfx)), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
 	if v == null:
 		return
 	var fit := m.radius if m.shape == BossMarkData.Shape.CIRCLE else 0.0
