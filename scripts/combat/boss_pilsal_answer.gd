@@ -127,6 +127,13 @@ static func _top_text(e: Enemy, d: PilsalAnswerData, n: int, secs: float) -> voi
 
 
 ## 답 물체 하나가 꺾였다 (BossFlag.on_broken 등, 다음 틀에): 남은 수 글을 새로 쓴다.
+## 지연 호출용: 약한 참조로 받아 풀린 우두머리는 건너뜀 (BossFlag.on_broken).
+static func recount_ref(ref: WeakRef) -> void:
+	var e: Enemy = ref.get_ref() as Enemy if ref else null
+	if e:
+		recount(e)
+
+
 static func recount(e: Enemy) -> void:
 	if e == null or not is_instance_valid(e) or not answering(e):
 		return
