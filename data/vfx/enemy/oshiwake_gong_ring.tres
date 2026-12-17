@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 오시와케 징 울림 물결 (대장 효과 새로 12-17, 메인 '징인데 징 없음'): 징 소리가 퍼지는 울림 고리 세 겹 — 붓 고리(ink_ring)를
+; 옅은 놋쇠 흰 빛(금 아님 — 금은 무력화 몫)으로, 0·0.12·0.24초에 차례로 커지며. 바닥은 예고 자리 자국(틀).
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="2_stack"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_ring.png" id="t_ring"]
+
+[sub_resource type="Resource" id="R2"]
+script = ExtResource("1_vfx")
+count = 0
+decal = ExtResource("t_ring")
+decal_size = 460.0
+decal_grow = 1.35
+decal_time = 0.55
+decal_fade_in = 0.03
+glow = 0.3
+glow_color = Color(0.96, 0.9, 0.74, 1)
+glow_size = 1.05
+art_fill = 0.92
+gold_ring = false
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_stack")
+layers = Array[ExtResource("1_vfx")]([SubResource("R2"), SubResource("R2")])
+delays = PackedFloat32Array(0.12, 0.24)
+sizes = PackedFloat32Array(0.8, 1.15)
+
+[resource]
+script = ExtResource("1_vfx")
+resource_name = "oshiwake gong ring"
+count = 0
+decal = ExtResource("t_ring")
+decal_size = 460.0
+decal_grow = 1.3
+decal_time = 0.7
+decal_fade_in = 0.03
+glow = 0.35
+glow_color = Color(0.96, 0.9, 0.74, 1)
+glow_size = 1.05
+art_fill = 0.92
+gold_ring = false
+stack = SubResource("S")

@@ -129,3 +129,38 @@ func test_switch_flips_fresh() -> void:
 			assert_array(it["values"]).is_equal([true, false])
 			assert_int(int(it["default"])).is_equal(0)
 	assert_bool(found).is_true()
+
+
+## 몸↔바닥 잇는 겹 (메인 12-17 5점 잣대 ③): 자국에서 위로 튀었다 떨어지는 붓 조각 — 어두운 바닥은 밝은 진영빛, 밝은 바닥은 먹.
+func test_link_debris_rises_and_falls() -> void:
+	var f := BossFxFrame.data()
+	f.fresh = true
+	var dark := _fx("murongxi_fx")
+	var l := f.link_vfx(dark)
+	assert_int(l.count).is_greater(0)
+	assert_int(l.aim).is_equal(SkillVfxData.Aim.UP)
+	assert_float(l.gravity).is_greater(0.0)
+	assert_bool(l.part_art.is_empty()).is_false()
+	assert_float(l.color.v).is_greater(0.8)
+	assert_float(f.link_vfx(_fx("mukpo_fx")).color.v).is_less(0.3)
+	f.fresh = false
+	assert_object(f.link_vfx(dark)).is_null()
+
+
+## 이름에 맞는 그림 바꿔 끼우기 (새로만): 오시와케 징 울림 = 땅 그림 → 징 울림 고리, 모용희 뒤 눈보라 고리 = 눈보라 그림.
+func test_fresh_swap_name_matching_art() -> void:
+	var f := BossFxFrame.data()
+	var osh := _fx("oshiwake_fx")
+	var ripple := load("res://data/vfx/enemy/oshiwake_ripple.tres") as SkillVfxData
+	f.fresh = true
+	assert_str(osh.swapped(ripple).resource_name).is_equal("oshiwake gong ring")
+	var d := EnemyAttackData.new()
+	d.kind = K.SHOCKWAVE
+	d.strike_vfx = ripple
+	assert_object(EnemyAttackFx.pick(d, osh, EnemyFxSet.Slot.STRIKE)).is_not_same(ripple)
+	var mur := _fx("murongxi_fx")
+	var follow := EnemyAttackData.new()
+	follow.kind = K.SHOCKWAVE
+	assert_str(EnemyAttackFx.pick(follow, mur, EnemyFxSet.Slot.IMPACT).resource_name).is_equal("murongxi snow ring")
+	f.fresh = false
+	assert_object(osh.swapped(ripple)).is_same(ripple)

@@ -63,6 +63,17 @@ const BASE_TIER := 3
 @export var mark_time: float = 2.2
 @export var mark_k: float = 1.15
 @export var mark_alpha: float = 1.0
+## 몸↔바닥 잇는 겹 (메인 12-17 5점 잣대 ③ 입체: 좋은 칸 = 바닥 자국 + 몸에서 바닥으로 이어지는 겹): 자국 자리에서 붓 조각
+## (돌·얼음·진흙·물보라 — 벌 link_art, 비면 공용 물보라 조각)이 몸 높이까지 튀어 올랐다 떨어진다. 자국 하나당 수, 속도, 무게, 수명, 크기.
+## 덩치 배율 상한 (새로, 판정에 안 맞추는 그림): 거인(소다·모용희·오이당)은 몸만큼 크게 (지금 1.6).
+@export var fresh_body_max: float = 2.4
+@export var link_count: int = 7
+@export var link_speed: Vector2 = Vector2(260, 520)
+@export var link_spread: float = 80.0
+@export var link_gravity: float = 1100.0
+@export var link_life: Vector2 = Vector2(0.45, 0.75)
+@export var link_size: Vector2 = Vector2(22, 40)
+@export var link_art: Array[Texture2D] = []
 
 static var _cached: BossFxFrame
 static var _tiers := {}
@@ -242,6 +253,37 @@ func mark_vfx(fx: EnemyFxSet) -> SkillVfxData:
 		m.ground_color = Color(1, 1, 1, mark_alpha)
 		_marks[fx] = m
 	return m
+
+
+## 몸↔바닥 잇는 겹 자료 (새로만, 벌마다 한 번): 자국 자리에서 위로 튀었다 떨어지는 붓 조각, 벌 link_color로 물들임.
+var _links := {}
+
+
+func link_vfx(fx: EnemyFxSet) -> SkillVfxData:
+	if not fresh or fx == null or fx.mark_art == null or link_count <= 0:
+		return null
+	var l: SkillVfxData = _links.get(fx)
+	if l == null:
+		l = SkillVfxData.new()
+		l.shape = SkillVfxData.Shape.SPLAT
+		l.count = link_count
+		l.aim = SkillVfxData.Aim.UP
+		l.spread_deg = link_spread
+		l.speed = link_speed
+		l.damping = 0.6
+		l.gravity = link_gravity
+		l.spawn_radius = 30.0
+		l.life = link_life
+		l.size = link_size
+		l.size_end = 0.7
+		l.spin = 6.0
+		l.color = fx.link_color
+		l.color_end = Color(fx.link_color, 0.0)
+		l.part_art = fx.link_art if not fx.link_art.is_empty() else link_art
+		l.part_tint = true
+		l.gold_ring = false
+		_links[fx] = l
+	return l
 
 
 ## 끝나는 때 (시험용): 본 그림·겹 중 가장 늦게 사라지는 때.

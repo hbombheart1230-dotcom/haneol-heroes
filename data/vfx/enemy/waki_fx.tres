@@ -347,6 +347,7 @@ ground_tint = Color(0.13, 0.11, 0.09, 0.78)
 light = 0.5
 core_color = Color(1.0, 0.74, 0.45, 1)
 mark_art = ExtResource("fresh_mark")
+link_color = Color(1.0, 0.7, 0.42, 0.9)
 lit_ramp = ExtResource("ramp_wae")
 phase = SubResource("V_flag")
 hit_boost = 1.15
