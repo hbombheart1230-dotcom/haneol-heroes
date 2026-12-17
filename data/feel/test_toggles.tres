@@ -71,4 +71,12 @@ items = Array[Dictionary]([{
 "prop": "pick",
 "res": "res://data/enemies/boss_modes/myeongnyang_kurushima.tres",
 "values": [ExtResource("ba_kur_now"), ExtResource("ba_kur_hook")]
+}, {
+"default": 0,
+"id": &"kur_chain_links",
+"label": "사슬 그림",
+"names": ["고리", "지금"],
+"prop": "enabled",
+"res": "res://data/fx/kur_chain_links.tres",
+"values": [true, false]
 }])
