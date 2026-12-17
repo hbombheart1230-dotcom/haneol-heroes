@@ -155,7 +155,19 @@ def main() -> int:
             code = getattr(e, "code", None)
             if code not in (400, 401, 403, 404, 413, 429):
                 spent += worst if f else 0.0  # 올린 뒤 끊김: 적게 세지 않게 최악으로
-            results.append({"clip": p.name, "error": type(e).__name__, "status": code})
+            body = ""
+            try:
+                body = e.read().decode("utf-8", "replace")[:300] if hasattr(e, "read") else str(e)[:300]
+            except Exception:
+                pass
+            results.append({"clip": p.name, "error": type(e).__name__, "status": code, "body": body, "step": "ask" if f else "upload"})
+            if code == 404 and f:  # 모델 이름이 없음: 쓸 수 있는 모델을 적어 둔다
+                try:
+                    names = [m["name"] for m in json.loads(req("GET", f"{API}/v1beta/models?pageSize=200")).get("models", [])
+                             if "generateContent" in m.get("supportedGenerationMethods", [])]
+                    results[-1]["models"] = [n for n in names if "gemini" in n][:40]
+                except Exception:
+                    pass
         finally:
             if f:
                 try:
@@ -167,7 +179,9 @@ def main() -> int:
     md = [f"### 영상 검토 Gemini ({a.model}) — 이번 run ${spent:.4f}, Gemini 이번 달 누계 ${a.spent_month + spent:.2f} / ${a.max_month_usd}"]
     for r in results:
         if "error" in r or r.get("dry_run"):
-            md.append(f"- **{r['clip']}** {'— 연습 최악 $' + str(r.get('worst_usd')) if r.get('dry_run') else '⚠ 확인 못 함 ' + str(r.get('error')) + ' ' + str(r.get('status'))}")
+            md.append(f"- **{r['clip']}** {'— 연습 최악 $' + str(r.get('worst_usd')) if r.get('dry_run') else '⚠ 확인 못 함 ' + str(r.get('error')) + ' ' + str(r.get('status')) + ' ' + str(r.get('step', '')) + ' ' + str(r.get('body', '')).replace(chr(10), ' ')}")
+            if r.get("models"):
+                md.append("  - 쓸 수 있는 모델: " + ", ".join(r["models"]))
             continue
         md.append(f"- **{r['clip']}** {r.get('summary', '')}")
         md.append(f"  - 처음 하는 사람: {r.get('first_timer', '')}")
