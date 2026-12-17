@@ -43,8 +43,11 @@ static func spots(boss: Vector2, hero: Vector2, px: float, n: int) -> PackedVect
 	return out
 
 
-## 순수: 갈고리 줄 a→b가 소용돌이(c, r)를 지나나.
+## 순수: 갈고리 줄 a→b가 소용돌이(c, r)를 지나나 — 소용돌이가 영웅보다 r 이상 앞(우두머리 쪽)에 있어야 (곁으로 조금 밀린 것은 아님, 12-17 영상).
 static func crosses(a: Vector2, b: Vector2, c: Vector2, r: float) -> bool:
+	var len := a.distance_to(b)
+	if len < 1.0 or (c - a).dot((b - a) / len) > len - r:
+		return false
 	return Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) <= r
 
 
@@ -74,7 +77,10 @@ static func tick(e: Enemy) -> void:
 		if hit:
 			Feedback.instance.play(&"mat_water", 0.0, 0.8)  # 물살에 걸림
 			Feedback.instance.play(&"e_heavy", 0.0, 0.7)
-	if hit:
+	if hit:  # 줄이 소용돌이에 감김 (Codex 12-17: 걸린 인과가 보이게) — 소용돌이 둘레 짧은 먹 획 셋
+		for i in 3:
+			var ang := TAU * float(i) / 3.0
+			Feedback.vfx_stroke(to + Vector2.from_angle(ang) * hit.radius * 0.6, to + Vector2.from_angle(ang + 1.6) * hit.radius * 0.6, 10.0, 0.6, Color(0.1, 0.08, 0.06, 0.9))
 		hit.caught = true
 		e.set_meta(CAUGHT, true)
 		if Feedback.instance:

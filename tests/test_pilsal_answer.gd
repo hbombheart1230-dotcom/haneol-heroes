@@ -80,6 +80,7 @@ func test_kurushima_hook() -> void:
 	assert_vector(sp[1]).is_equal(Vector2(-190, 0))
 	assert_bool(PilsalHookAnswer.crosses(Vector2(0, -300), Vector2.ZERO, Vector2(-190, 0), 95.0)).is_false()  # 곁에 서 있으면 안 걸림
 	assert_bool(PilsalHookAnswer.crosses(Vector2(0, -300), Vector2(-260, 120), Vector2(-190, 0), 95.0)).is_true()  # 소용돌이 뒤로 가면 걸림
+	assert_bool(PilsalHookAnswer.crosses(Vector2(0, -60), Vector2(240, 160), Vector2(260, 160), 85.0)).is_false()  # 곁으로 조금 밀린 것은 안 걸림 (12-17 영상)
 	var f := load("res://data/combat/boss_frame_kurushima_hook.tres") as BossFrameData
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
