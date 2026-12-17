@@ -52,6 +52,7 @@ static func on_broken(e: Enemy) -> void:
 	var d := data_of(e)
 	if d:
 		BossBreak.cut_share(e, d.break_cut)
+	BossPilsalAnswer.recount.call_deferred(e)  # 남은 군기 수 글 (12-18), 꺾인 군기가 빠진 뒤
 	# 군기가 필살의 힘 (flag_powers_pilsal): 모으는 중에 다 꺾으면 답 (BossPilsalAnswer.tick → 기꺾), 그 밖엔 필살만 막힘 (pilsal_blocked).
 
 

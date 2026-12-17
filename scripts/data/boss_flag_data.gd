@@ -21,6 +21,11 @@ extends Resource
 @export var guide_ink: Color = Color(0.11, 0.1, 0.12, 0.62)
 @export var guide_wind: Color = Color(0.3, 0.33, 0.4, 0.55)
 @export var guide_wash: float = 70.0
+## 필살 답 창 동안만 (12-18 메인·Codex '군기가 싸움에 묻힘'): 군기마다 숨쉬는 한지빛 붓 고리 + 화면 밖이면 굵은 한지빛 붓 화살촉.
+## 구루시마 '칠 곳' 고리와 같은 말 (빨강 = 예고, 금 = 기꺾이 아님). 0 = 안 그림.
+@export var answer_ring: float = 58.0
+@export var answer_color: Color = Color(0.96, 0.92, 0.82, 0.95)
+@export var answer_arrow: float = 52.0
 ## 군기 둘레 숨쉬는 붓 고리 반지름(px) (Codex 12-17 '줄 끝이 약함'). 0이면 끔.
 @export var guide_ring: float = 62.0
 

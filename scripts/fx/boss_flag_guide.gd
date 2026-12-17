@@ -72,12 +72,18 @@ func _draw() -> void:
 		var size := cam.get_viewport_rect().size / cam.zoom
 		view = Rect2(cam.get_screen_center_position() - size * 0.5, size).grow(-d.guide_inset)
 	var pulse := 0.75 + 0.25 * sin(_t * TAU * d.guide_pulse)
+	var answer := d.answer_ring > 0.0 and BossPilsalAnswer.answering(boss)
 	for f in _live():
+		if answer:  # 필살 답 창: 칠 곳 고리 + 화면 밖 화살 (12-18)
+			BossFlagGuideLook.answer_mark(self, d, f.global_position - global_position, _t, pulse)
+			if view.has_area() and not view.has_point(f.global_position):
+				var ae := edge_point(view, view.get_center(), f.global_position) - global_position
+				BossFlagGuideLook.answer_arrow(self, d, ae, (f.global_position - view.get_center()).angle(), pulse)
 		var fp := f.global_position - global_position
 		if d.guide_style > 0:  # 고를 두 안 (BossFlagGuideLook)
 			BossFlagGuideLook.ground(self, d, fp, pulse)
 			BossFlagGuideLook.tether(self, d, fp, boss.global_position - global_position, _t)
-			if view.has_area() and not view.has_point(f.global_position):
+			if not answer and view.has_area() and not view.has_point(f.global_position):  # 답 창엔 한지빛 화살 하나만
 				var at2 := edge_point(view, view.get_center(), f.global_position) - global_position
 				BossFlagGuideLook.pointer(self, d, at2, (f.global_position - view.get_center()).angle(), pulse)
 			continue

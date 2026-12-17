@@ -50,6 +50,20 @@ static func pointer(c: CanvasItem, d: BossFlagData, at: Vector2, ang: float, pul
 			InkPaint.along(c, InkPaint.TAIL, tip - dir * 70.0 + off, tip - dir * 30.0 + off, 6.0, Color(col, col.a * 0.6 * pulse))
 
 
+## 필살 답 창: 군기 둘레 숨쉬는 한지빛 붓 고리 (먹 그림자 위).
+static func answer_mark(c: CanvasItem, d: BossFlagData, at: Vector2, t: float, pulse: float) -> void:
+	var r := d.answer_ring * (0.9 + 0.15 * pulse)
+	InkPaint.stamp(c, InkPaint.BRUSH_RING, at, t * 0.6, Vector2.ONE * r * 2.3, d.guide_shadow)
+	InkPaint.stamp(c, InkPaint.BRUSH_RING, at, t * 0.6, Vector2.ONE * r * 2.0, Color(d.answer_color, d.answer_color.a * pulse))
+
+
+## 필살 답 창: 화면 가장자리 굵은 한지빛 붓 화살촉 (먹 바탕).
+static func answer_arrow(c: CanvasItem, d: BossFlagData, at: Vector2, ang: float, pulse: float) -> void:
+	var sz := Vector2(d.answer_arrow, d.answer_arrow * 0.8)
+	InkPaint.stamp(c, InkPaint.ARROW_HEAD, at, ang, sz * 1.25, d.guide_shadow)
+	InkPaint.stamp(c, InkPaint.ARROW_HEAD, at, ang, sz, Color(d.answer_color, d.answer_color.a * pulse))
+
+
 ## 군기 밑 땅 먹 번짐.
 static func ground(c: CanvasItem, d: BossFlagData, at: Vector2, pulse: float) -> void:
 	var col := d.guide_wind if d.guide_style == 2 else d.guide_ink
