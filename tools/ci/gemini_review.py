@@ -54,7 +54,7 @@ def key() -> str:
 
 def req(method: str, url: str, body: bytes = b"", headers=None, want_headers=False):
     h = {"x-goog-api-key": key(), **(headers or {})}
-    r = urllib.request.urlopen(urllib.request.Request(url, data=body if method != "GET" else None, method=method, headers=h), timeout=300)
+    r = urllib.request.urlopen(urllib.request.Request(url, data=body if method != "GET" else None, method=method, headers=h), timeout=180)
     data = r.read()
     return (r.headers, data) if want_headers else data
 
@@ -111,7 +111,7 @@ def ask(model: str, f: dict, name: str, note: str) -> dict:
                 continue
             if e.code not in (500, 503) or i == 3:
                 raise
-            time.sleep(20 * (i + 1))
+            time.sleep(15 * (i + 1))
     raise RuntimeError("unreachable")
 
 
@@ -168,6 +168,7 @@ def main() -> int:
             spent += cost(a.model, r.get("usageMetadata", {}))
             text = r["candidates"][0]["content"]["parts"][0]["text"]
             results.append({"clip": p.name, **json.loads(text)})
+            print(f"[gemini] {p.name} 끝", flush=True)
         except Exception as e:
             code = getattr(e, "code", None)
             if code is None:  # HTTP 오류 응답은 값을 받지 않음; 끊김(코드 없음)만 최악으로
@@ -178,6 +179,7 @@ def main() -> int:
             except Exception:
                 pass
             results.append({"clip": p.name, "error": type(e).__name__, "status": code, "body": body, "step": "ask" if f else "upload"})
+            print(f"[gemini] {p.name} 실패 {code}", flush=True)
             if code == 404 and f:  # 모델 이름이 없음: 쓸 수 있는 모델을 적어 둔다
                 try:
                     names = [m["name"] for m in json.loads(req("GET", f"{API}/v1beta/models?pageSize=200")).get("models", [])

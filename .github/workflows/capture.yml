@@ -243,7 +243,7 @@ jobs:
       always() && github.event_name == 'workflow_dispatch' &&
       ((inputs.check && needs.capture.result == 'success') || inputs.check_paths != '')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40  # Gemini 영상: 몰림 503 다시 시도 + 올림 처리 (15분에 잘림 12-17)
     permissions:
       contents: write  # 장부 가지(ops/api-ledger)에 한 줄 더하기
     env:
