@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossModeSet" format=3]
+
+; 시마즈 필살 답 시험 묶음 (12-17, BossModePick.set_for): 시험판 스위치 "boss_answer_noryang_shimazu" 차례 = modes 차례 (지금 / 북수). Play 빌드·시뮬 = pick (지금).
+[ext_resource type="Script" path="res://scripts/data/boss_mode_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/boss_mode_data.gd" id="5_md"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_now.tres" id="2_now"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_drum.tres" id="3_drum"]
+
+[resource]
+script = ExtResource("1_set")
+boss_id = &"noryang_shimazu"
+modes = Array[ExtResource("5_md")]([ExtResource("2_now"), ExtResource("3_drum")])
+pick = ExtResource("2_now")
+toggle_id = &"boss_answer_noryang_shimazu"

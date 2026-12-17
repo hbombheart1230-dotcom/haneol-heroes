@@ -31,6 +31,8 @@ var shout_only := false
 const SHOUT_TIME := 1.3
 ## 셈 밖 휘청 글 (12-15 연구): 금빛 '기세를 꺾었다!' 자리에 한지빛 작은 글만 (가장자리 먹·당김 없음). 비면 보통 연출.
 var stagger_word := ""
+## 깬 뒤 글이 먹빛 '막아냈다' (영웅만 살린 답, 12-17 '나') — 금빛은 기꺾 전용.
+var done_block := false
 var stagger_px := 44
 
 
@@ -64,6 +66,20 @@ static func dodge_success(b: Enemy) -> void:
 		return
 	_make(b, 0.0, "")
 	succeed(b)
+
+
+## 영웅만 살린 답 (필살 피함·숨기, 12-17 사용자 '나'): 먹빛 '막아냈다' — 당김·큰 북 없이, 그로기 아님.
+static func blocked(b: Enemy) -> void:
+	if GameTime.clock.is_valid() or b == null or not b.is_inside_tree():
+		return
+	var v := _make(b, 0.0, "")
+	v.done_block = true
+	v._done = 1.1
+	v._cam_left = true
+	_fx_dim(false)
+	var fb := Feedback.instance
+	if fb:
+		fb.play(&"gugak_buk", 0.0, 0.8)  # 낮은 북 한 번 (기꺾의 큰 북과 구별)
 
 
 ## 셈 밖에서 깼다 (휘청, 그로기 아님): 금빛 자리에 한지빛 작은 글 secs초 — 금빛은 그로기 성공 전용으로 남긴다 (12-15 연구).
@@ -235,8 +251,12 @@ func _draw() -> void:
 	var font := UiStyle.TITLE_FONT
 	if _done > 0.0:
 		var a := clampf(_done / 0.4, 0.0, 1.0)
-		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.62 - DONE_PX * 1.3, vp.x * 1.1, DONE_PX * 1.9), Color(0.02, 0.02, 0.04, 0.7 * a))  # 글 뒤 먹 번짐 (Codex 12-10 "타격 연출에 묻힘")
-		UiStyle.text(self, font, Vector2(0, vp.y * 0.62), Loc.t("기세를 꺾었다!"), DONE_PX, Color(UiStyle.GOLD, a), vp.x, Color(UiStyle.INK, 0.95 * a), 10)
+		var wash := Color(UiStyle.PAPER, 0.78 * a) if done_block else Color(0.02, 0.02, 0.04, 0.7 * a)  # 막아냄: 한지빛 바탕 위 먹 글 (먹 바탕이면 안 읽힘)
+		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.62 - DONE_PX * 1.3, vp.x * 1.1, DONE_PX * 1.9), wash)  # 글 뒤 번짐 (Codex 12-10 "타격 연출에 묻힘")
+		if done_block:  # 먹빛 글 + 한지빛 테 (금빛은 기꺾 전용)
+			UiStyle.text(self, font, Vector2(0, vp.y * 0.62), Loc.t("막아냈다"), DONE_PX, Color(UiStyle.INK, a), vp.x, Color(UiStyle.PAPER, 0.9 * a), 10)
+		else:
+			UiStyle.text(self, font, Vector2(0, vp.y * 0.62), Loc.t("기세를 꺾었다!"), DONE_PX, Color(UiStyle.GOLD, a), vp.x, Color(UiStyle.INK, 0.95 * a), 10)
 		return
 	var s := 1.25 - 0.25 * k
 	InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.6 - LINE_PX * 1.3, vp.x * 1.1, LINE_PX * 1.8 + 84 * 1.2), Color(0.02, 0.02, 0.04, 0.6 * k))  # 외침·셈 뒤 먹 번짐 (깃발 알림과 같은 값, 밝은 낮 바탕에서도 읽히게 12-14)

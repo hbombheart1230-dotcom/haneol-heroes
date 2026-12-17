@@ -67,10 +67,13 @@ static func on_windup(e: Enemy) -> void:
 		a._timer = f.pilsal_final_windup
 		a._windup_total = f.pilsal_final_windup
 	PilsalThreat.start(e, a._windup_total)  # 겉모습·소리만: 모음 → 정적 → 쿵 (12-17 밤 연구)
+	if f.pilsal_dodge and f.pilsal_groggy_need == 3:  # 피하기가 답인 마지막 칼 (와키, 12-17): 매번 '칼끝을 피하라' — 3연 베기와 헷갈리지 않게 이 칼에만
+		BigBeatCueView.stagger(e, "칼끝을 피하라", maxf(a._timer, 0.6), 52)
 	e.remove_meta(SNAP)
 	e.remove_meta(REAIMED)
 	e.remove_meta(DASH_AT)
 	e.remove_meta(WAS_DASH)
+	BossPilsalAnswer.on_final_windup(e)  # 답을 못 했으면 이 칼은 반드시 맞는다 (12-17)
 
 
 ## 매 물리 틱 (BossFrame.tick): 마지막 칼 예고 끝 무렵 늦은 다시 겨눔, 칠 때 − lookback초 영웅 자리 기록.
@@ -194,6 +197,10 @@ static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) ->
 			if Feedback.instance:
 				Feedback.instance.play(&"gugak_buk", 0.0, 1.25)  # 창 열림 북 한 번 (귀로 박자)
 			return
+		-2:  # 막아냄 (12-17 사용자 '나'): 피하기는 영웅만 살린다 — 먹빛 '막아냈다', 그로기 없음
+			e.set_meta(SURVIVES, int(e.get_meta(SURVIVES, 0)) + 1)
+			BigBeatCueView.blocked(e)
+			return
 		-1:  # 나: 일찍 피함 — 살기만
 			e.set_meta(SURVIVES, int(e.get_meta(SURVIVES, 0)) + 1)
 			BigBeatCueView.stagger(e, "일렀다", 0.6, 28)
@@ -211,8 +218,11 @@ static func open_groggy(e: Enemy) -> void:
 	BigBeatCueView.dodge_success(e)
 
 
-## 순수: 피한 뒤 무엇을 하나 — 0 곧장 그로기, 1 받아치기 창 열기 (가), -1 살기만 (나: 칠 때 just초보다 일찍 내닫기 시작).
+## 순수: 피한 뒤 무엇을 하나 — 0 곧장 그로기, 1 받아치기 창 열기 (가), -1 살기만 (나: 칠 때 just초보다 일찍 내닫기 시작),
+## -2 막아냄 (need 3: '막아냈다'만).
 static func groggy_after_dodge(need: int, dash_age: float, just: float) -> int:
+	if need == 3:
+		return -2
 	if need == 1:
 		return 1
 	if need == 2 and dash_age > just:

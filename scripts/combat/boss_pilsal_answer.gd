@@ -1,0 +1,241 @@
+class_name BossPilsalAnswer
+extends RefCounted
+## 필살 답 (12-17 사용자: "대장마다 제 답, 화면에 보이는 것" + "필살기가 발동되면 무조건 맞는다"): PilsalAnswerData.
+## 보상은 이야기에 맞게 (12-17 '나'): 우두머리에게 먹히는 답 = 금빛 '기세를 꺾었다' + 그로기, 영웅만 살리는 답(피하기·숨기) = 먹빛 '막아냈다'.
+## 필살이 걸리면 (BossBigBeat._arm → start) 답 물체를 세우고 우두머리는 time초 기를 모은다. 물체를 다 깨면 필살 접힘 + 그로기.
+## 시간이 지나면 물체가 걷히고, 마지막 칼(BossPilsalDodge.last)은 피할 수 없다 — 내닫기·무적을 무시하고 어디서든 맞는다 (EnemyAttackHit.strike).
+## 셈(check_time) 실패도 틀의 pilsal_must_hit이면 같은 규칙. 겉모습(어둠·답만 밝게)은 waki-fx가 GROUP·UNTIL·MUST_HIT을 보고 얹는다.
+
+## 답 물체 그룹 (답 창 동안만).
+const GROUP := &"pilsal_answer"
+## 우두머리 meta: 답 창 끝 (EnemyAttack.now_sec()).
+const UNTIL := &"pilsal_answer_until"
+## 우두머리 meta: 답을 못 해 마지막 칼이 반드시 맞는 동안 (실패 → 마지막 칼 친 뒤 BossBigBeat._finish까지).
+const MUST_HIT := &"pilsal_must_hit"
+## EnemyAttack meta: 이번 타는 반드시 맞는다 (마지막 칼 예고 때 MUST_HIT에서 옮김, 치면 지움).
+const ATTACK_MUST := &"pilsal_must_strike"
+const TARGETS := &"pilsal_answer_targets"
+const HINTS := &"pilsal_answer_hints"
+## REFLECT: 답 탄 표시 (EnemyArrow·ArrowDeflect meta) · 우두머리 meta 남은 발 수·다음 발 시각·되받은 탄이 맞음.
+const SHOT := &"pilsal_answer_shot"
+const SHOTS_LEFT := &"pilsal_answer_shots_left"
+const NEXT_SHOT := &"pilsal_answer_next_shot"
+const REFLECTED := &"pilsal_answer_reflected"
+## 기록 (시험·시뮬): 답함 / 못 함.
+const OK := &"pilsal_answer_ok"
+const FAIL := &"pilsal_answer_fail"
+
+
+static func data_of(e: Enemy) -> PilsalAnswerData:
+	var f := BossFrame.of(e)
+	var d := f.pilsal_answer if f else null
+	if d == null or d.kind == PilsalAnswerData.Kind.NONE:
+		return null
+	if d.kind == PilsalAnswerData.Kind.HOOK:
+		return d
+	return d if (d.shot if d.kind == PilsalAnswerData.Kind.REFLECT else d.target) else null
+
+
+static func answering(e: Enemy) -> bool:
+	return e != null and is_instance_valid(e) and e.has_meta(UNTIL)
+
+
+## 필살이 걸렸다 (BossBigBeat._arm): 답 물체를 세우고 창 길이(초)를 돌려준다. 답이 없는 틀이면 0.
+static func start(e: Enemy, label: String) -> float:
+	var d := data_of(e)
+	var sp := e.get_parent() as EnemySpawner if e else null
+	if d == null or sp == null:
+		return 0.0
+	var list: Array[Enemy] = []
+	if d.kind == PilsalAnswerData.Kind.REFLECT:  # 세울 것 없음: 탄을 쏜다 (tick)
+		e.set_meta(SHOTS_LEFT, d.count)
+		e.set_meta(NEXT_SHOT, EnemyAttack.now_sec() + d.shot_first)
+		e.remove_meta(REFLECTED)
+		return _open(e, d, label, list)
+	if PilsalHookAnswer.is_hook(d):  # 소용돌이를 세우고 hook_at초에 갈고리 (PilsalHookAnswer)
+		PilsalHookAnswer.start(e, d)
+		return _open(e, d, label, list)
+	for at in spots(d, e, sp):
+		var w := sp.spawn_at(d.target, at)
+		if w:
+			w.add_to_group(GROUP)
+			list.append(w)
+	if list.is_empty():
+		return 0.0
+	return _open(e, d, label, list)
+
+
+static func _open(e: Enemy, d: PilsalAnswerData, label: String, list: Array[Enemy]) -> float:
+	e.set_meta(TARGETS, list)
+	e.set_meta(UNTIL, EnemyAttack.now_sec() + d.time)
+	BigBeatCueView.shout(e, label)
+	var n := int(e.get_meta(HINTS, 0))
+	if d.hint != "" and n < d.hint_times:
+		e.set_meta(HINTS, n + 1)
+		BigBeatCueView.stagger(e, d.hint, minf(d.time, 2.4), 60)  # 처음 몇 번만 크게 붓 글
+	return d.time
+
+
+## 답 물체 자리.
+static func spots(d: PilsalAnswerData, e: Enemy, sp: EnemySpawner) -> PackedVector2Array:
+	if d.kind == PilsalAnswerData.Kind.FAR:
+		var out := PackedVector2Array()
+		var view := view_rect()
+		for p in BossFlagFar.points(BossFlagFar.center_of(sp, e), e.global_position, d.far_px, d.count):
+			out.append(clamp_into(sp.safe_point(p, p, 40.0, 160.0), view))  # 멀리 두되 화면 안 (12-17 영상: 280px 북수가 세로 화면 밖)
+		return out
+	return ring(e.global_position, e.body_radius * EnemySprite.look(e) * d.ring_mult + d.ring_px, d.count)
+
+
+## 지금 보이는 전장 사각 (가장자리·위 HUD·아래 단추 띠를 뺀 안쪽). 카메라가 없으면 빈 사각.
+static func view_rect() -> Rect2:
+	var cam: Camera2D = Feedback.instance.camera if Feedback.instance else null
+	if cam == null or not cam.is_inside_tree():
+		return Rect2()
+	var size := cam.get_viewport_rect().size / cam.zoom
+	var r := Rect2(cam.get_screen_center_position() - size * 0.5, size)
+	return Rect2(r.position + Vector2(54, size.y * 0.2), r.size - Vector2(108, size.y * 0.36))
+
+
+## 순수: p를 사각 안으로 (빈 사각이면 그대로).
+static func clamp_into(p: Vector2, r: Rect2) -> Vector2:
+	if not r.has_area():
+		return p
+	return p.clamp(r.position, r.end)
+
+
+## 순수: center 둘레 r에 n개, 위(머리 쪽)부터 고르게.
+static func ring(center: Vector2, r: float, n: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in maxi(n, 1):
+		out.append(center + Vector2.from_angle(-PI * 0.5 + TAU * float(i) / float(maxi(n, 1))) * r)
+	return out
+
+
+## 남은 답 물체 수 (REFLECT: 되받아 맞혔으면 0, 아니면 1).
+static func left(e: Enemy) -> int:
+	if e.has_meta(SHOTS_LEFT):
+		return 0 if e.has_meta(REFLECTED) else 1
+	if e.has_meta(PilsalHookAnswer.WHIRLS):
+		return PilsalHookAnswer.left(e)
+	var n := 0
+	for w: Variant in e.get_meta(TARGETS, []):
+		if is_instance_valid(w) and not (w as Enemy).health.is_dead():
+			n += 1
+	return n
+
+
+## 매 틱 (BossFrame.tick): 다 깼으면 성공, 시간이 다 됐으면 실패.
+static func tick(e: Enemy) -> void:
+	if not answering(e):
+		return
+	_shoot_due(e)
+	PilsalHookAnswer.tick(e)
+	if left(e) == 0:
+		e.remove_meta(UNTIL)
+		e.set_meta(OK, int(e.get_meta(OK, 0)) + 1)
+		_clear(e)
+		var d := data_of(e)
+		if d and d.reward == PilsalAnswerData.Reward.BLOCK:  # 영웅만 살리는 답 (숨기 등): 먹빛 '막아냈다', 그로기 없음
+			BigBeatCueView.blocked(e)
+			_end_chain(e)
+		else:
+			break_now(e)
+	elif EnemyAttack.now_sec() >= float(e.get_meta(UNTIL)):
+		e.remove_meta(UNTIL)
+		e.set_meta(FAIL, int(e.get_meta(FAIL, 0)) + 1)
+		_clear(e)
+		fail(e)
+
+
+## REFLECT: 때가 된 답 탄을 영웅에게 쏜다 (느리고 큰 신호 불화살).
+static func _shoot_due(e: Enemy) -> void:
+	var n := int(e.get_meta(SHOTS_LEFT, 0))
+	if n <= 0 or EnemyAttack.now_sec() < float(e.get_meta(NEXT_SHOT, INF)):
+		return
+	var d := data_of(e)
+	var p := MetaRef.valid(e.target) as Player
+	if d == null or p == null or e.get_parent() == null:
+		return
+	e.set_meta(SHOTS_LEFT, n - 1)
+	e.set_meta(NEXT_SHOT, EnemyAttack.now_sec() + d.shot_every)
+	var a := EnemyArrow.new()
+	var from := e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 0.5)
+	a.direction = (p.global_position - from).normalized()
+	a.setup(p, from, d.shot)
+	a.shooter = e
+	a.volley_key = "pilsal_answer_%d_%d" % [e.get_instance_id(), n]  # 발마다 따로 (되받기 상한에 안 걸리게)
+	a.visual_scale = d.shot_scale
+	a.set_meta(SHOT, true)
+	a.add_to_group(GROUP)
+	e.get_parent().add_child(a)
+	if Feedback.instance:
+		Feedback.instance.play(d.shot.strike_sfx if d.shot.strike_sfx != &"" else &"e_bow", 0.0, 0.8)
+
+
+## 되받은 답 탄이 우두머리를 맞혔다 (ArrowDeflect._hit).
+static func reflected(e: Enemy) -> void:
+	if answering(e):
+		e.set_meta(REFLECTED, true)
+
+
+## 우두머리에게 먹힌 답 (12-17 사용자 '나'): 금빛 '기세를 꺾었다' + 그로기, 필살 중이면 접힘. 와키 군기 셋도 (BossFlag.on_broken).
+static func break_now(e: Enemy) -> void:
+	BossPilsalDodge.open_groggy(e)
+	_end_chain(e)
+
+
+static func _end_chain(e: Enemy) -> void:
+	var b := BossBigBeat.of(e)
+	if b and b.state == BossBigBeat.State.RUN:
+		b.finish_now()
+
+
+## 답 실패 (답 창 끝 · 셈 실패): 마지막 칼이 반드시 맞는다 (틀이 허락할 때). 화면 어둠은 필살 하늘.
+static func fail(e: Enemy) -> void:
+	var f := BossFrame.of(e)
+	if f == null or not (f.pilsal_must_hit or data_of(e) != null):
+		return
+	e.set_meta(MUST_HIT, true)
+	BossPilsalSky.rise(e)
+	BigBeatCueView.fail(e)
+
+
+## 마지막 칼 예고 (BossPilsalDodge.on_windup): 실패했으면 이 타는 반드시 맞는다.
+static func on_final_windup(e: Enemy) -> void:
+	if e.has_meta(MUST_HIT) and e.attack:
+		e.attack.set_meta(ATTACK_MUST, true)
+
+
+## 타격 (EnemyAttackHit.strike): 반드시 맞는 타면 내닫기·무적·영역 밖을 무시하고 맞힌다. 아니면 null (평소 판정).
+static func forced(a: EnemyAttack, player: Player) -> Variant:
+	if not a.has_meta(ATTACK_MUST):
+		return null
+	a.remove_meta(ATTACK_MUST)
+	if player == null or player.is_dead():
+		return EnemyAttack.Result.MISSED
+	return EnemyAttack.Result.HIT if player._take_hit(a.damage_for(player), &"pilsal") else EnemyAttack.Result.MISSED
+
+
+## 사슬 끝·접힘 (BossBigBeat._finish·_abort): 모두 지운다.
+static func clear(e: Enemy) -> void:
+	if e == null or not is_instance_valid(e):
+		return
+	e.remove_meta(UNTIL)
+	e.remove_meta(MUST_HIT)
+	e.remove_meta(SHOTS_LEFT)
+	e.remove_meta(REFLECTED)
+	if e.attack:
+		e.attack.remove_meta(ATTACK_MUST)
+	_clear(e)
+
+
+static func _clear(e: Enemy) -> void:
+	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
+	PilsalHookAnswer.clear(e)  # HOOK: 소용돌이 걷음
+	for w: Variant in e.get_meta(TARGETS, []):
+		if is_instance_valid(w):
+			(w as Node).remove_from_group(GROUP)
+			if not (w as Enemy).health.is_dead():
+				(w as Node).queue_free()
+	e.remove_meta(TARGETS)
