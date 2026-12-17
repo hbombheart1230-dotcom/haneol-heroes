@@ -66,6 +66,8 @@ static func play(seq: FxBeatSeq, level: int, pos: Vector2, dir: Vector2, r: floa
 	var fb := Feedback.instance
 	if fb == null or fb.decals == null or not fb.decals.is_inside_tree():
 		return
+	for c in (seq.flips if seq else []):  # 여러 장 효과 (스위치·단계는 FlipbookFx.cue가 본다)
+		FlipbookFx.cue(c, GrowthStep.stage(level), pos, dir, r)
 	var ref: WeakRef = weakref(fb.decals)
 	for it in plan(seq, GrowthStep.stage(level), pos, dir, r, path, hits):
 		var b: FxBeat = it["beat"]

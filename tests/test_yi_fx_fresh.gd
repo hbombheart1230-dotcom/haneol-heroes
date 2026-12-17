@@ -117,3 +117,14 @@ func test_blade_crest_follows_gate() -> void:
 	gate.fresh = g
 	BladeTrailFx.enabled = was
 	fx.free()
+
+
+## 여러 장 효과 (12-17): 파도격·울돌목·칼바람 원본 묶음이 칸 넘기기 순간을 들고, 스위치 '지금'이면 아무것도 안 건다.
+func test_yi_flips_follow_switch() -> void:
+	for n: String in ["pado_beats_d", "uldolmok_beats", "kalbaram_beats_d"]:
+		var seq := load("res://data/vfx/skill/yi_beats/%s.tres" % n) as FxBeatSeq
+		assert_bool(seq.flips.is_empty()).is_false()
+		for c: FlipbookCue in seq.flips:
+			assert_object(c.flipbook.atlas).is_not_null()
+			assert_float(c.flipbook.fps).is_equal(12.0)
+			assert_bool(FlipbookFx.cue_on(c, 0) == FlipbookSwitch.is_on()).is_true()

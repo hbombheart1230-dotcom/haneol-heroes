@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FlipbookCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flipbook_cue.gd" id="1_cue"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/yi_water_pillar.tres" id="2_fb"]
+
+[resource]
+resource_name = "파도격 끝 물기둥"
+script = ExtResource("1_cue")
+flipbook = ExtResource("2_fb")
+delay = 0.03
+offset = Vector2(0.42, 0)
+fit_k = 0.45
+from_stage = 0
