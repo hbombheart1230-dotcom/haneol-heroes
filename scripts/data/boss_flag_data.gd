@@ -16,7 +16,7 @@ extends Resource
 @export var guide_pulse: float = 1.6
 ## 겉 (12-17 사용자 "너무 뜬다 색이나 디자인이" → 고를 두 안): 0 지금 (한지빛 끊긴 줄·화살촉·고리) · 1 마른 붓 먹실 (가늘고 끊기며
 ## 군기에서 와키 쪽으로 옅어짐, 가장자리 붓 꺾쇠, 군기 밑 먹 번짐) · 2 바람 자국 (군기에서 와키 쪽으로 흐르는 먹 바람 획, 같은 꺾쇠에 바람 꼬리).
-@export var guide_style: int = 0
+@export var guide_style: int = 2  # 12-17 사용자 고름: 2 바람 자국 (스위치 없음)
 ## 1·2의 먹빛 (빨강·금·보라 아님) · 군기 밑 번짐 반지름(px).
 @export var guide_ink: Color = Color(0.11, 0.1, 0.12, 0.62)
 @export var guide_wind: Color = Color(0.3, 0.33, 0.4, 0.55)

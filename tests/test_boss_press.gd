@@ -67,6 +67,7 @@ func test_switches_are_listed_and_default_to_now() -> void:
 	assert_float(f.flag_hp_mult).is_equal(1.0)
 	assert_bool(f.flag_all_break).is_true()
 	assert_int(f.pilsal_groggy_need).is_equal(3)
+	assert_int((f.flag as BossFlagData).guide_style).is_equal(2)  # 12-17 사용자 고름: 바람 자국
 	for it in TestToggles.items():
 		assert_str(String(it.get("id", ""))).is_not_equal("waki_flags")
 
