@@ -75,10 +75,11 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 		add_child(_hull)
 	if AllyLook.on(d.look):
 		_lp = AllyLookPaint.new(self)
-	if d.moment:
-		_moment = SetPieceMoment.new(self, d.moment)
+	var mo := SetPieceMomentData.pick(d.moment)  # 시험 스위치 '아군 효과'
+	if mo:
+		_moment = SetPieceMoment.new(self, mo)
 		add_child(_moment)
-		_after = maxf(_after, d.moment.after_time())
+		_after = maxf(_after, mo.after_time())
 	if d.sound:
 		_sound = SetPieceSound.new(d.sound)
 	if d.act and not ACT_PAINTERS.has(d.kind):

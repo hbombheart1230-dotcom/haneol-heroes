@@ -3,7 +3,7 @@
 ; 묵포도 장면 (12-16, 그림 속 장면): 묵포도도의 익은 송이가 떨어져 터지며 먹이 튐 — 송이 칸.
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_paper.tres" id="9_moment"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_mukpodo_grapes.tres" id="9_moment"]
 
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_charm.tres" id="9_beats"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/mukpodo.tres" id="9_sound"]

@@ -18,6 +18,8 @@ func _run() -> void:
 	var hero := StringName(a[2] if a.size() > 2 else "yi_sun_sin")
 	var home := StringName(a[3] if a.size() > 3 else "gwanggaeto")
 	var mode: String = a[4] if a.size() > 4 else "on"
+	if mode == "old":  # 시험 스위치 '아군 효과' 지금 (12-17 영웅 색 붓 고리·빛 전: 금빛 고리 + 연기 덩어리)
+		AllyFxData.get_default().on = false
 	(load("res://data/vfx/ally/look/summon.tres") as AllyLookData).on = mode == "proto"
 	Engine.max_physics_steps_per_frame = 1
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()

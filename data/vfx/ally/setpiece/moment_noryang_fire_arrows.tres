@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="SetPieceMomentData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_moment_data.gd" id="1_m"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="2_ring"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="3_splat"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="4_wave"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="n0"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_1.png" id="n1"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_2.png" id="n2"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_3.png" id="n3"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_4.png" id="n4"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_5.png" id="n5"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_6.png" id="n6"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="n7"]
+[ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="n8"]
+
+; 노량 명 화공: 불화살 — 끝 자국 오르는 불씨, 정점 불빛 (어두운 바다라 더하기 빛) (12-17 효과 뿌리 3부: 장면마다 제 끝 자국·정점 빛). legacy = 예전 공용 순간 겹 ('아군 효과' 지금).
+[resource]
+script = ExtResource("1_m")
+ring_tex = ExtResource("2_ring")
+splat_tex = ExtResource("3_splat")
+splat_life = 3.0
+vignette_color = Color(0.03, 0.04, 0.08, 0.72)
+vignette_width = 0.3
+wave_color = Color(0.13, 0.18, 0.34, 0.8)
+wave_height = 170.0
+ring_color = Color(0.2, 0.28, 0.5, 0.78)
+wave_tex = ExtResource("4_wave")
+wave_rows = 3
+wave_time = 0.7
+splat_arts = Array[Texture2D]([ExtResource("n1"), ExtResource("n2"), ExtResource("n3"), ExtResource("n4"), ExtResource("n5"), ExtResource("n6")])
+splat_color = Color(1, 1, 1, 0.9)
+splat_rise = 60.0
+splat_count = 20
+splat_size = Vector2(60, 120)
+splat_squash = 1.0
+light_art = ExtResource("n7")
+light_core_art = ExtResource("n8")
+light_color = Color(1, 0.55, 0.2, 0.9)
+light_size = Vector2(260, 260)
+light_on_spots = true
+legacy = ExtResource("n0")

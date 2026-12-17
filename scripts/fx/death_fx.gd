@@ -34,6 +34,9 @@ var _m_rot := PackedFloat32Array()
 var _m_color := PackedColorArray()
 var _m_tex: Array[Texture2D] = []
 var _m_next: int = 0
+## 더하기 빛 층 (번쩍 덩이·심, 불똥).
+var _light: Node2D
+var _light_batches: Dictionary = {}  # Texture2D → InkBatch
 
 
 func _init(p_data: DeathStyleData = null) -> void:
@@ -65,6 +68,12 @@ func _init(p_data: DeathStyleData = null) -> void:
 	_m_tex.resize(m)
 	for i in m:
 		_m_t[i] = -1.0
+	_light = Node2D.new()  # 번쩍·불똥은 더하기 빛 (보통 섞기면 흰 종이 조각처럼 보였다, 12-17)
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_light.material = mat
+	_light.draw.connect(_draw_light)
+	add_child(_light)
 
 
 func bit_count() -> int:
@@ -99,6 +108,14 @@ func burst(pos: Vector2, element: StringName, big: bool) -> void:
 		&"thunder":
 			_bit(Bit.FLASH, pos + Vector2(0, -30), Vector2.ZERO, d.flash_time, d.flash_radius * k, 0.0, d.flash_color, null, "")
 			_mark(pos, d.crack_art, d.crack_size * k, 0.1, 0.0, d.crack_time * tk, d.crack_color)
+			if d.spark_art and d.spark_bits > 0:
+				for i in d.count(d.spark_bits, big):
+					var turn := VfxRng.range_f(-PI * 0.95, -PI * 0.05)
+					_bit(Bit.TEX, pos + Vector2(0, -30), Vector2.from_angle(turn) * VfxRng.range_f(260.0, 420.0) * k,
+						VfxRng.range_f(0.22, 0.32) * tk, VfxRng.range_f(54.0, 80.0) * k, 0.0, d.spark_color, d.spark_art, "")
+					var sp := posmod(_b_next - 1, _b_t.size())
+					_b_rot[sp] = turn  # 튀는 쪽으로 누운 획 (돌지 않음)
+					_b_spin[sp] = 0.0
 			for i in d.count(d.ash_bits, big):
 				var v := Vector2(VfxRng.range_f(-70.0, 70.0), VfxRng.range_f(-150.0, -40.0)) * k
 				_bit(Bit.TEX, pos + Vector2(VfxRng.range_f(-18.0, 18.0), VfxRng.range_f(-50.0, -10.0)), v,
@@ -118,7 +135,7 @@ func burst(pos: Vector2, element: StringName, big: bool) -> void:
 				_bit(Bit.TEX, pos + Vector2(0, -36), v, VfxRng.range_f(0.4, 0.6) * tk, VfxRng.range_f(28.0, 42.0) * k,
 					0.0, Color.WHITE, d.star_art, "")
 		&"ink":
-			var petal := VfxTextures.get_texture(SkillVfxData.Shape.PETAL)
+			var petal := d.petal_art if d.petal_art else VfxTextures.get_texture(SkillVfxData.Shape.PETAL)
 			for i in d.count(d.petal_bits, big):
 				var v := Vector2.from_angle(TAU * (i + VfxRng.f() * 0.6) / d.count(d.petal_bits, big)) * VfxRng.range_f(180.0, 300.0) * k 					+ Vector2(0, -120.0)  # 사방으로 흩날린 뒤 천천히 떨어진다
 				_bit(Bit.TEX, pos + Vector2(VfxRng.range_f(-12.0, 12.0), VfxRng.range_f(-44.0, -20.0)), v,
@@ -181,6 +198,7 @@ func _process(delta: float) -> void:
 	_shown = _alive()
 	if _shown or was:
 		queue_redraw()
+		_light.queue_redraw()
 
 
 var _shown := false
@@ -272,19 +290,17 @@ func _draw() -> void:
 		match _b_kind[i]:
 			Bit.TEX:
 				var tex := _b_tex[i]
+				if _lit() and tex == data.spark_art:
+					continue  # 불똥은 빛 층
 				var h := s * tex.get_height() / maxf(tex.get_width(), 1.0)
 				_quad(tex, _b_pos[i], Vector2(s, h) * 0.5, _b_rot[i], Vector2.ONE * (1.0 - 0.3 * k), c)
 			Bit.GLYPH:
 				glyphs.append(i)
 			Bit.BLOB:
 				_plain.blob(_b_pos[i], s * 0.35 * (1.0 - 0.4 * k), c, float(i), 0.18)  # 붓 먹 덩어리 (원 대신)
-			Bit.FLASH:  # 부드러운 빛 덩이 (평평한 원판이 아니게) + 가는 흰 심
-				var r := s * (0.8 + 0.7 * k)
-				_quad(VfxTextures.get_texture(SkillVfxData.Shape.DOT), _b_pos[i], Vector2(r, r), 0.0, Vector2(1.0, 1.25),
-					Color(c, 0.85 * c.a))
-				var rs := s * 0.9 * (1.0 - 0.5 * k)
-				_quad(VfxTextures.get_texture(SkillVfxData.Shape.STAR), _b_pos[i], Vector2(rs, rs), _b_rot[i], Vector2.ONE,
-					Color(1, 1, 1, c.a))
+			Bit.FLASH:
+				if not _lit():  # 예전: 보통 섞기 (그림이 없을 때)
+					_flash_quads(i, k, c, s)
 	_plain.flush(self)
 	_flush_textures()
 	for i in glyphs:  # 글자 조각 (글꼴)
@@ -297,6 +313,52 @@ func _draw() -> void:
 		SteppedText.text(self, UiStyle.TITLE_FONT, _b_pos[i] + Vector2(-s * 0.5, s * 0.35), _b_glyph[i], int(s), c, s,
 			Color(0, 0, 0, 0.6 * c.a), _glyph_outline(SteppedText.base_px(int(s))))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 그림을 건 번쩍은 더하기 빛 층에서 (그림이 없는 예전 모습은 보통 층 그대로 — 시험·앞뒤 비교).
+func _lit() -> bool:
+	return data.flash_art != null
+
+
+## 부드러운 빛 덩이 (평평한 원판이 아니게) + 가는 흰 심.
+func _flash_quads(i: int, k: float, c: Color, s: float, lit: bool = false) -> void:
+	var r := s * (0.8 + 0.7 * k)
+	var glow := data.flash_art if data.flash_art else VfxTextures.get_texture(SkillVfxData.Shape.DOT)
+	var core := data.flash_core_art if data.flash_core_art else VfxTextures.get_texture(SkillVfxData.Shape.STAR)
+	var rs := s * 0.9 * (1.0 - 0.5 * k)
+	if not lit:
+		_quad(glow, _b_pos[i], Vector2(r, r), 0.0, Vector2(1.0, 1.25), Color(c, 0.85 * c.a))
+		_quad(core, _b_pos[i], Vector2(rs, rs), _b_rot[i], Vector2.ONE, Color(1, 1, 1, c.a))
+		return
+	_quad_into(_light_batches, glow, _b_pos[i], Vector2(r, r), 0.0, Vector2(1.0, 1.25), Color(c, 0.5 * c.a))
+	_quad_into(_light_batches, core, _b_pos[i], Vector2(rs, rs), _b_rot[i], Vector2.ONE, Color(1, 1, 1, c.a))
+
+
+## 빛 층 그리기: 번쩍과 불똥.
+func _draw_light() -> void:
+	if not _lit():
+		return
+	for i in _b_t.size():
+		if _b_t[i] < 0.0:
+			continue
+		var k := _b_t[i] / _b_life[i]
+		var c := _b_color[i]
+		c.a *= 1.0 - k * k
+		if _b_kind[i] == Bit.FLASH:
+			_flash_quads(i, k, c, _b_size[i], true)
+		elif _b_kind[i] == Bit.TEX and _b_tex[i] == data.spark_art:
+			var tex := _b_tex[i]
+			var h := _b_size[i] * tex.get_height() / maxf(tex.get_width(), 1.0)
+			_quad_into(_light_batches, tex, _b_pos[i], Vector2(_b_size[i], h) * 0.5, _b_rot[i], Vector2.ONE, c)
+	for tex: Texture2D in _light_batches.keys():
+		(_light_batches[tex] as InkBatch).flush(_light, tex)
+
+
+func _quad_into(into: Dictionary, tex: Texture2D, at: Vector2, half: Vector2, rot: float, scale: Vector2, c: Color) -> void:
+	var keep := _tex_batches
+	_tex_batches = into
+	_quad(tex, at, half, rot, scale, c)
+	_tex_batches = keep
 
 
 ## 글자 조각 테두리 굵기 (그리는 글꼴 크기 기준).

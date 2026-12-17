@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SetPieceMomentData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_moment_data.gd" id="1_m"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="2_ring"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="3_splat"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="4_wave"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="n0"]
+[ext_resource type="Texture2D" path="res://assets/vfx/explosion.png" id="n1"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="n2"]
+[ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="n3"]
+
+; 경복궁 주화: 로켓 — 끝 자국 터진 불꽃, 정점 불빛 (자리마다) (12-17 효과 뿌리 3부: 장면마다 제 끝 자국·정점 빛). legacy = 예전 공용 순간 겹 ('아군 효과' 지금).
+[resource]
+script = ExtResource("1_m")
+ring_tex = ExtResource("2_ring")
+splat_tex = ExtResource("3_splat")
+splat_life = 3.0
+vignette_color = Color(0.03, 0.04, 0.08, 0.72)
+vignette_width = 0.3
+wave_color = Color(0.13, 0.18, 0.34, 0.8)
+wave_height = 170.0
+ring_color = Color(0.2, 0.28, 0.5, 0.78)
+wave_tex = ExtResource("4_wave")
+wave_rows = 3
+wave_time = 0.7
+splat_arts = Array[Texture2D]([ExtResource("n1")])
+splat_color = Color(1, 1, 1, 0.8)
+splat_count = 10
+splat_size = Vector2(80, 150)
+splat_squash = 0.8
+light_art = ExtResource("n2")
+light_core_art = ExtResource("n3")
+light_color = Color(1, 0.8, 0.55, 0.9)
+light_size = Vector2(240, 240)
+light_on_spots = true
+legacy = ExtResource("n0")

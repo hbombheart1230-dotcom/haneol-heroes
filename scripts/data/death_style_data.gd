@@ -36,8 +36,16 @@ const PATH := "res://data/feel/death_styles.tres"
 
 @export_group("번개·땅 (광개토)")
 @export var ash_parts: Array[Texture2D] = []
-## 비면 먹 붓 얼룩(Ink.splash)을 그을린 색으로 (불 고리 그림은 금 간 자국으로 안 읽혀서 비워 둠).
+## 그을린 자국 붓 그림 (brush_splat). 비면 코드로 그린 먹 얼룩(Ink.splash: 다각형 + 원 방울) — 12-02 '기본 도형 금지'에 어긋나
+## 회색 다각·원 덩어리로 보였다 (효과 뿌리 3부 12-17). 지금은 그림을 건다.
 @export var crack_art: Texture2D
+## 번쩍 빛 덩이·심 붓 그림 (brush_dot·star_burst). 비면 코드로 만든 부드러운 점·네 갈래 별 (VfxTextures.get_texture).
+@export var flash_art: Texture2D
+@export var flash_core_art: Texture2D
+## 번개 불똥 (dash_spark): 처치 자리에서 사방으로 튀는 밝은 획 (더하기 빛 없이 밝은 색). 0이면 없음.
+@export var spark_art: Texture2D
+@export var spark_bits: int = 3
+@export var spark_color: Color = Color(1.25, 1.2, 1.05, 1.0)
 @export var flash_color: Color = Color(1.0, 0.97, 0.8, 1.0)
 @export var ash_color: Color = Color(0.32, 0.29, 0.26, 1.0)
 @export var crack_color: Color = Color(0.16, 0.12, 0.08, 0.55)
@@ -59,6 +67,8 @@ const PATH := "res://data/feel/death_styles.tres"
 
 @export_group("먹·꽃 (사임당)")
 @export var petal_color: Color = Color(0.95, 0.62, 0.75, 1.0)
+## 꽃잎 붓 그림 (plum_petal). 비면 코드로 만든 꽃잎 모양 (VfxTextures PETAL — 납작한 분홍 덩어리로 보임, 12-17).
+@export var petal_art: Texture2D
 @export var petal_bits: int = 8
 @export var ink_drops: int = 6
 

@@ -1,7 +1,8 @@
 extends SceneTree
 ## 영웅 하나가 적을 처치한 장면을 시간 순서대로 찍는다 (줄: 전 = 군대별 연기·종이, 후 작은 처치(평타), 후 큰 처치(강타·기술)).
 ## 칸: 0.05 · 0.15 · 0.3 · 0.6 · 1.0초. 칸마다 한 장씩 찍어 이어 붙인다.
-## godot --path . --resolution 720x1280 -s res://tools/shots/death_shot.gd -- <영웅 id> <출력 png>
+## godot --path . --resolution 720x1280 -s res://tools/shots/death_shot.gd -- <영웅 id> <출력 png> [old]
+## old = 12-17 붓 그림 고침 전 (그을린 자국·번쩍·불똥·꽃잎 그림을 비워 코드 도형으로).
 
 const STAGE := {"yi_sun_sin": "hansan_1592", "gwanggaeto": "manchuria_395", "sejong": "gyeongbokgung_1433",
 	"shin_saimdang": "chochungdo"}
@@ -23,6 +24,14 @@ func _run() -> void:
 	var feel: CombatFeelData = load("res://data/feel/combat_feel.tres")
 	var foe: EnemyData = load("res://data/enemies/waegun_soldier.tres")
 	var ds := DeathStyleData.get_default()
+	if args.size() > 2 and args[2] == "old":
+		ds.crack_art = null
+		ds.flash_art = null
+		ds.flash_core_art = null
+		ds.spark_art = null
+		ds.petal_art = null
+		ds.crack_color = Color(0.16, 0.12, 0.08, 0.55)
+		ds.ash_color = Color(0.32, 0.29, 0.26, 1.0)
 	var el := ds.element_of(hero.id)
 	var shots: Array[Image] = []
 	for row in 3:
