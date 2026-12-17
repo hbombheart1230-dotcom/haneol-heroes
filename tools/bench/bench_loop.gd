@@ -11,8 +11,11 @@ const CFG := "user://bench.cfg"
 const BossEntryTrace := preload("res://tools/bench/boss_entry_trace.gd")
 const BenchSeg := preload("res://tools/bench/bench_seg.gd")
 const OUT := "user://bench"
+## off= 이름 → 정적 enabled를 가진 스크립트 (측정용 앱만).
+const OFF := {"stroke": "res://scripts/fx/stroke_reveal.gd", "impact": "res://scripts/fx/impact_extras.gd",
+	"trail": "res://scripts/fx/blade_trail_fx.gd", "warmup": "res://scripts/fx/fx_warmup.gd"}
 const DEFAULTS := {"stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo", "difficulty": "normal",
-	"runs": "1", "limit": "420", "miss": "0.0", "tog": "", "split": "0"}
+	"runs": "1", "limit": "420", "miss": "0.0", "tog": "", "split": "0", "off": ""}
 
 var _cfg: Dictionary = {}
 var _trace: RefCounted  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
@@ -49,6 +52,11 @@ func _run() -> void:
 		var p := kv.split("/")
 		if p.size() == 2:
 			print("[bench] tog %s=%s %s" % [p[0], p[1], load("res://scripts/game/test_toggles.gd").call("force", StringName(p[0]), int(p[1]))])
+	for k in String(_cfg["off"]).split(",", false):  # 스위치 없는 새 효과 끄기 (끊김 원인 나눠 재기 12-17): 정적 켬 값만
+		var path: String = OFF.get(k, "")
+		if path != "":
+			(load(path) as Script).set(&"enabled", false)
+			print("[bench] off %s" % k)
 	DirAccess.make_dir_recursive_absolute(OUT)
 	for old in DirAccess.get_files_at(OUT):
 		DirAccess.remove_absolute(OUT.path_join(old))
