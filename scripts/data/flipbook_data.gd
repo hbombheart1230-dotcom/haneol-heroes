@@ -40,6 +40,12 @@ extends Resource
 @export var erode_from: float = 1.0
 ## 붓 셰이더를 아예 안 씀 (그리기 묶음이 더 잘 묶인다).
 @export var plain: bool = false
+@export_group("흐름 섞기 (방법 3)")
+## 칸 i → i+1 흐름 그림 (tools/vfx/flipbook_flow.py, 같은 칸 배치, RG = 칸 UV 움직임). 있으면 칸 사이를 흐름으로 밀며 섞는다
+## (6칸이 끊기지 않고 흐름). plain이면 안 씀.
+@export var flow: Texture2D
+## 흐름 그림 1 = 칸 UV 이만큼 (굽기 도구 출력 flow_scale).
+@export var flow_scale: float = 0.0
 
 
 func count() -> int:

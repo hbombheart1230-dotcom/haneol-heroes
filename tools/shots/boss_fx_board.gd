@@ -7,6 +7,8 @@ extends SceneTree
 ## fx 경로를 주면 그 벌(EnemyFxSet)을 걸어 찍는다 (전후 비교: 옛 벌을 임시 경로에 두고).
 ## 환경: HH_BOSS_FX_FRESH=0/1 = 대장 효과 지금/새로 (BossFxFrame.fresh), HH_BOARD_SPOT = 영웅 거리(px, 거인은 몸 밖으로),
 ## HH_BOARD_LATE=1 = 찍는 때를 늦게까지 (0.05·0.3·0.6·1.0·1.5·2.1초 — 뒤 고리·자국이 늦게 오는 기술).
+## HH_FLIPBOOK=0 = 여러 장 효과 '지금', HH_FLOW=0 = 흐름 섞기 끔. HH_BOARD_ONLY=<기술 이름> = 그 기술만. HH_BOARD_CLIP=1 = 예고부터 2칸마다 한 장
+## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상).
 
 const TIMES := [0.05, 0.3, 0.6, 0.9, 1.2, 1.5]
 const COST_FRAMES := 132
@@ -31,6 +33,13 @@ func _run() -> void:
 	var fresh := OS.get_environment("HH_BOSS_FX_FRESH")
 	if fresh != "":
 		BossFxFrame.data().fresh = fresh == "1"
+	if OS.get_environment("HH_FLIPBOOK") == "0":  # 여러 장 효과 '지금' (skill_gif와 같은 길: 붙잡아 둠)
+		FlipbookSwitch._d = load(FlipbookSwitch.PATH) as FlipbookSwitch
+		FlipbookSwitch._d.on = false
+	if OS.get_environment("HH_FLOW") == "0":  # 흐름 섞기 끔 (방법 1만, 칸 넘김 비교)
+		(load("res://data/vfx/flipbook/waki_gale.tres") as FlipbookData).flow = null
+	var clip := OS.get_environment("HH_BOARD_CLIP") == "1"
+	var only := OS.get_environment("HH_BOARD_ONLY")
 	var spot := SPOT
 	if OS.get_environment("HH_BOARD_SPOT") != "":
 		spot = Vector2(0, float(OS.get_environment("HH_BOARD_SPOT")))
@@ -84,12 +93,16 @@ func _run() -> void:
 	var mi := -1
 	for m in moves:
 		mi += 1
-		if m[1] == null:
+		if m[1] == null or (only != "" and m[0] != only):
 			print("SKIP ", m[0])
 			continue
 		for i in 60:
 			player.global_position = at
 			await process_frame
+		var cdir := out.path_join("clip%d" % mi)
+		var cn := [0]
+		if clip:
+			DirAccess.make_dir_recursive_absolute(cdir)
 		AttackSwap.to(e.attack, m[1])
 		e.attack.hold_left = 0.0
 		e.attack.state = EnemyAttack.State.READY
@@ -99,13 +112,15 @@ func _run() -> void:
 		while e.attack.state == EnemyAttack.State.WINDUP and cap > 0:
 			cap -= 1
 			player.global_position = at
-			await process_frame
+			await (RenderingServer.frame_post_draw if clip else process_frame)
+			_clip(clip, cdir, cn)
 		var rows: Array = []
 		var shot := 0
 		for f in COST_FRAMES:
 			player.global_position = at
 			await RenderingServer.frame_post_draw
 			rows.append(_calls())
+			_clip(clip, cdir, cn)
 			if shot < times.size() and f >= int(round(float(times[shot]) * 60.0)):
 				root.get_texture().get_image().save_png("%s/m%d_%d.png" % [out, mi, shot])
 				shot += 1
@@ -116,6 +131,14 @@ func _run() -> void:
 			await process_frame
 		e.global_position = at - spot  # 갈고리·돌진으로 밀린 자리 되돌림
 	quit()
+
+
+## 영상 한 장 (2칸마다).
+func _clip(on: bool, dir: String, n: Array) -> void:
+	if on:
+		if int(n[0]) % 2 == 0:
+			root.get_texture().get_image().save_png("%s/f%04d.png" % [dir, int(n[0]) / 2])
+		n[0] = int(n[0]) + 1
 
 
 ## 이름난 기술 (같은 이름은 한 번) + 큰 박자 — 앞에서 MAX_MOVES개.

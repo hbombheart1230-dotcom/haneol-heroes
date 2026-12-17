@@ -14,10 +14,23 @@ uniform float jitter = 0.18;
 uniform float front_ink = 0.45;
 uniform float noise_uv = 2.3;
 uniform float erode_gain = 2.0;
+// 흐름 섞기 (FlipbookData.flow, 방법 3): 지금 칸을 흐름 쪽으로 blend만큼, 다음 칸을 거꾸로 (1 − blend)만큼 밀어 섞는다.
+uniform bool use_flow = false;
+uniform sampler2D flow_tex : filter_linear, repeat_disable;
+uniform vec4 next_cell = vec4(0.0, 0.0, 1.0, 1.0);
+uniform float blend = 0.0;
+uniform float flow_scale = 0.0;
 
 void fragment() {
 	vec4 c = COLOR;
 	vec2 luv = (UV - cell.xy) / max(cell.zw, vec2(0.0001));
+	if (use_flow) {
+		vec2 f = (texture(flow_tex, UV).rg - vec2(0.5)) * 2.0 * flow_scale;
+		vec4 a = texture(TEXTURE, cell.xy + clamp(luv - f * blend, 0.0, 1.0) * cell.zw);
+		vec4 b = texture(TEXTURE, next_cell.xy + clamp(luv + f * (1.0 - blend), 0.0, 1.0) * next_cell.zw);
+		vec4 m = mix(a, b, blend);
+		c = m;  // modulate는 흰색 기준 (FlipbookData.modulate 쓰는 효과는 흐름 없이)
+	}
 	float n = texture(noise_tex, luv * noise_uv).r;
 	float u = clamp(dot(luv - vec2(0.5), normalize(axis)) + 0.5, 0.0, 1.0);
 	float front = reveal * (1.0 + soft) + (n - 0.5) * jitter;

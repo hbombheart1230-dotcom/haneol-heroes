@@ -72,11 +72,15 @@ func setup(d: FlipbookData, dir: Vector2, fit: float) -> void:
 	modulate = d.modulate
 	z_index = d.z_index
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	if not d.plain and (d.reveal_time > 0.0 or d.erode_from < 1.0):
+	if not d.plain and (d.reveal_time > 0.0 or d.erode_from < 1.0 or d.flow != null):
 		_mat = ShaderMaterial.new()
 		_mat.shader = SHADER
 		_mat.set_shader_parameter("noise_tex", InkNoise.texture())
 		_mat.set_shader_parameter("axis", d.reveal_axis)
+		if d.flow:  # 흐름 섞기 (방법 3)
+			_mat.set_shader_parameter("use_flow", true)
+			_mat.set_shader_parameter("flow_tex", d.flow)
+			_mat.set_shader_parameter("flow_scale", d.flow_scale)
 		material = _mat
 	_show(0)
 	_ink()
@@ -92,6 +96,7 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	_show(f)
+	_flow(f)
 	_ink()
 
 
@@ -107,6 +112,18 @@ func _show(f: int) -> void:
 	if _mat:
 		var r := data.cell_uv(data.cell(f))
 		_mat.set_shader_parameter("cell", Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
+
+
+## 칸 사이 흐름 섞기: 이 칸 안에서 지난 몫 (마지막 칸은 0).
+func _flow(f: int) -> void:
+	if _mat == null or data.flow == null:
+		return
+	var last := f + 1 >= data.count()
+	var start := data.frame_start(f)
+	var k := 0.0 if last else clampf((fmod(_t, data.length()) if data.loop else _t) - start, 0.0, 9.0) / maxf(data.hold(f) / maxf(data.fps, 0.001), 0.001)
+	var r := data.cell_uv(data.cell(mini(f + 1, data.count() - 1)))
+	_mat.set_shader_parameter("next_cell", Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
+	_mat.set_shader_parameter("blend", clampf(k, 0.0, 1.0))
 
 
 func _ink() -> void:

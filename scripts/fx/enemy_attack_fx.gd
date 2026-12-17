@@ -26,7 +26,7 @@ const LANDING_K := 1.7
 ## 공격 하나의 칸 그림 (제 칸 → 군대 벌).
 static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
 	var v := _pick(d, fx, slot)
-	return fx.swapped(v) if fx else v  # 대장 효과 새로: 이름에 맞는 그림으로 바꿔 낌 (EnemyFxSet.fresh_swap)
+	return fx.swapped(fx.flipped(v)) if fx else v  # 여러 장 효과 사본 → 새로 바꿔 끼우기  # 대장 효과 새로: 이름에 맞는 그림으로 바꿔 낌 (EnemyFxSet.fresh_swap)
 
 
 static func _pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
@@ -124,6 +124,8 @@ static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = 
 	# 판정에 맞춘 초승달(keep_size)은 크기 그대로 — 크게 하면 판정 밖 영웅을 덮는다 (Codex 12-13 대마도 두목). 겹·빛은 올림.
 	var keep := bool(p.get("keep_size", false)) and fit > 0.0
 	dec.burst(boosted(v, k, keep), p["pos"], p["dir"], 0, fit * (1.0 if keep else k))  # fit 0이면 데이터 크기 (boosted가 × k)
+	if v.flip_cue:  # 여러 장 효과: 같은 자리·방향, 반지름 = 판정 맞춤 fit (스위치 '지금'이면 FlipbookFx.cue가 안 함)
+		FlipbookFx.cue(v.flip_cue, 0, p["pos"], p["dir"], fit * (1.0 if keep else k) if fit > 0.0 else v.decal_size * k * 0.5)
 	if v.stack:  # 뒤따르는 붓 그림 겹 (번쩍임·불똥·연기·바닥 자국, 시차, VfxStackData)
 		var r := fit * (1.0 if keep else k) if fit > 0.0 else v.decal_size * k * v.art_fill * 0.5
 		VfxStack.play(v.stack, dec, p["pos"], p["dir"], r)

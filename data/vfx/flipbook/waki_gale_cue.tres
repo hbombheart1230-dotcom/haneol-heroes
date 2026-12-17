@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FlipbookCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flipbook_cue.gd" id="1_cue"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/waki_gale.tres" id="2_fb"]
+
+[resource]
+resource_name = "와키 칼바람 쓸기 여러 장 (판정 고리에 맞춤: 바깥 지름 ≈ 판정 지름: fit = 판정 반지름 × 몸 배율 × 세기라 1.4)"
+script = ExtResource("1_cue")
+flipbook = ExtResource("2_fb")
+fit_k = 1.4
