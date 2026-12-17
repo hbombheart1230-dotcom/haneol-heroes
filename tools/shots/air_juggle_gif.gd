@@ -8,8 +8,11 @@ extends SceneTree
 const CROP := Vector2i(720, 720)
 ## 동작 시각 (게임 초): 마무리 뇌진격(끌어 모아 띄움) → 2타(공중 다시 띄움) → 3타(내리꽂기). 재본 박자 0.37·0.53 근처.
 ## 자동 평타가 탭을 먹지 않게 자동은 멈추고 동작을 바로 부른다 (TapChain과 같은 cast·manual_strike).
-const TAPS := [0.2, 0.57, 1.1]
-const SECONDS := 2.2
+var TAPS := [0.2, 0.57, 1.1]
+var SECONDS := 2.2
+## HH_SHOT_BEAT=1: 실제 박자 (12-17 띄우기 박자): 뇌진격 → 1타 → 2타 → 3타, 평타 간격 0.645초 (0.7 × 0.921).
+## HH_AIR_BEAT=0|1: 시험 스위치 '띄우기 박자' 지금/가.
+var _steps := [2, 3]
 
 
 func _initialize() -> void:
@@ -23,6 +26,13 @@ func _run() -> void:
 	var slow := float(a[1]) if a.size() > 1 else 0.25
 	var full := a.size() > 2 and a[2] == "full"  # 화면 전체 (폰 세로 720x1280 그대로)
 	DirAccess.make_dir_recursive_absolute(out)
+	if OS.get_environment("HH_SHOT_BEAT") == "1":
+		TAPS = [0.2, 0.55, 1.195, 1.84]
+		SECONDS = 2.9
+		_steps = [1, 2, 3]
+	if OS.get_environment("HH_AIR_BEAT") != "":
+		TestToggles.force(&"air_beat", int(OS.get_environment("HH_AIR_BEAT")))
+	print("AIRGIF air float=%.2f drop_after=%.2f" % [AirJuggle.data().float_time, AirJuggle.data().drop_after])
 	GameSettings.settings_path = "user://air_juggle_gif_none.cfg"  # 내 저장(마지막 영웅)이 고른 영웅을 덮어쓰지 않게 — 없는 파일
 	var main: Node = await ShotStage.open(self, &"manchuria_395", &"gwanggaeto")
 	await _wait(3.2)
@@ -97,11 +107,10 @@ func _run() -> void:
 
 
 func _move(caster: SkillCaster, atk: AutoAttack, i: int) -> void:
-	match i:
-		0:
-			caster.cast(SkillCaster.Slot.TAP, 0.0, caster.kit.combo_finisher_mult, caster.kit.tap.cooldown)
-		1: atk.manual_strike(2, false)
-		2: atk.manual_strike(3, false)
+	if i == 0:
+		caster.cast(SkillCaster.Slot.TAP, 0.0, caster.kit.combo_finisher_mult, caster.kit.tap.cooldown)
+	else:
+		atk.manual_strike(int(_steps[i - 1]), false)
 
 
 func _wait(sec: float) -> void:
