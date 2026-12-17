@@ -27,6 +27,9 @@ const BASE_TIER := 3
 @export var glow: float = 0.15
 ## 빛 상한 (4단계 비율을 곱해도 넘지 않음, 묵직함).
 @export var glow_cap: float = 0.25
+## 틀이 입히는 빛 색 (알파 0 = 그림 색 그대로). 그림 기본 빛 색(SkillVfxData 1,0.9,0.6)은 금빛이라 — 금 = 무력화 전용 (12-17 메인:
+## 시마즈·소다·오시와케 금 테) — 틀이 빛을 올릴 때 금빛 빛만 흰·차가운 빛으로 바꾼다. 빛 테 띠(VfxRamp.lit_glow_color)가 있으면 그것이 이긴다.
+@export var glow_tint: Color = Color(0, 0, 0, 0)
 @export var free_size: float = 500.0
 @export var ink_shadow: Color = Color(0.05, 0.03, 0.07, 0.4)
 @export var ink_shadow_size: float = 1.1
@@ -54,6 +57,11 @@ static func data() -> BossFxFrame:
 	if _cached == null:
 		_cached = load(PATH) as BossFxFrame if ResourceLoader.exists(PATH) else BossFxFrame.new()
 	return _cached
+
+
+## 금빛 (무력화 색 띠 안팎, 채도 있는 25~55°): 틀이 빛을 올릴 때 바꿀 색.
+static func is_gold(c: Color) -> bool:
+	return c.s > 0.12 and c.v > 0.45 and c.h * 360.0 > 25.0 and c.h * 360.0 < 55.0
 
 
 ## 이 적의 틀: 벌에 걸린 틀(대장) → 등급 틀(정예·중장) → 없음 (졸병, 틀 없는 대장은 예전 그대로).
@@ -104,6 +112,8 @@ func staged(v: SkillVfxData, t: int, ramp: VfxRamp, tint: Color) -> SkillVfxData
 	var r := ratio(t)
 	var d := v.duplicate() as SkillVfxData
 	d.glow = minf(glow * float(r["glow"]), glow_cap) if v.has_decal() or v.strip else v.glow
+	if glow_tint.a > 0.0 and is_gold(v.glow_color):  # 금빛 빛만 (보라·불 주황 등 그림 제 빛 색은 그대로)
+		d.glow_color = glow_tint
 	if d.ramp == null and ramp:
 		d.ramp = ramp
 	if not d.has_ink_shadow() and ink_shadow.a > 0.0:  # 틀 기본은 끔 (그리기 +1/그림): 벌이 그린 먹 그림자만

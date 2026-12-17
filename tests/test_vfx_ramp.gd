@@ -179,3 +179,16 @@ func test_lit_gate_raises_underglow_on_dark_ground_ramps() -> void:
 	assert_float(lit_c.v).is_greater(0.5)
 	assert_float(old).is_equal(0.15)  # 끄면 그림 값 그대로
 	assert_float(VfxRamp.glow_of(load("res://data/vfx/ramp/garden_deep.tres"), 0.0)).is_equal(0.0)  # 밝은 바닥 띠는 그대로
+
+
+## 빛 테·밑빛은 금빛이 아니다 (12-17 메인: 시마즈·소다·오시와케에 금 테 — 금 = 무력화 전용): 밝은 끝·밑빛은 흰·차가운 빛.
+func test_lit_edge_and_underglow_are_not_gold() -> void:
+	for p in ["res://data/vfx/ramp/army_waegun.tres", "res://data/vfx/ramp/army_north.tres",
+			"res://data/vfx/ramp/waki_deep.tres", "res://data/vfx/ramp/north_deep.tres"]:
+		var r := load(p) as VfxRamp
+		var cols := PackedColorArray([r.lit_glow_color]) if r.lit_glow > 0.0 else PackedColorArray()
+		if r.deep_lit:
+			cols.append_array(r.deep_lit.colors)
+		for c in cols:
+			var warm_gold := c.v > 0.45 and c.s > 0.12 and c.h * 360.0 > 25.0 and c.h * 360.0 < 55.0
+			assert_bool(warm_gold).override_failure_message("%s %s h=%.0f s=%.2f" % [p, c, c.h * 360.0, c.s]).is_false()

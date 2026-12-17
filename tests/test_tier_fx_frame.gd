@@ -73,3 +73,18 @@ func test_frames_keep_colour_rules() -> void:
 		assert_object(f).is_not_null()
 		assert_float(f.glow).is_greater(BossFxFrame.data().glow)  # 빛도 쓴다 (사용자 12-17 '먹의 무게는 한계', 어두운 바닥)
 		assert_int(f.pilsal_tier).is_equal(0)
+
+
+## 틀이 올린 빛은 금빛이 아니다 (12-17 메인 금 테 지적): 대장·정예·중장 틀 모두 흰·차가운 빛.
+func test_frame_glow_is_not_gold() -> void:
+	var elite := _enemy("res://data/enemies/waegun_captain.tres")
+	var fx := elite.attack_fx
+	for p in ["res://data/feel/boss_fx_frame.tres", "res://data/feel/elite_fx_frame.tres", "res://data/feel/mid_fx_frame.tres"]:
+		var f := load(p) as BossFxFrame
+		assert_float(f.glow_tint.a).is_greater(0.0)
+		for a in fx.impact + fx.strike:
+			if a == null or not (a.has_decal() or a.strip):
+				continue
+			var c := f.staged(a, f.tier(0), null, fx.ground_tint).glow_color
+			var gold := c.s > 0.12 and c.h * 360.0 > 25.0 and c.h * 360.0 < 55.0
+			assert_bool(gold).override_failure_message("%s %s" % [p, c]).is_false()
