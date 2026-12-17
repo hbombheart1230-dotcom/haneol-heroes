@@ -1,5 +1,6 @@
 class_name EnemyAttackPhase
 extends RefCounted
+static var _seen := {}
 ## EnemyAttack의 단계 넘김 (순수 로직, enemy_attack.gd 400줄이라 나눔 — 동작 같음):
 ## 스스로 예고를 시작해도 되나(대기 문), 예고 시작(겨눔·앞질러 조준·걸어 들어가기), 예고 틱, 예고 끝 타격 → 경직.
 
@@ -47,6 +48,10 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 		if a.on_first_use.is_valid():
 			a.on_first_use.call(a.data)
 	a._windup_total = a._timer
+	var _k := "%s|%s" % [a.data.resource_path.get_file(), a.data.move_name]
+	if not EnemyAttackPhase._seen.has(_k):
+		EnemyAttackPhase._seen[_k] = true
+		print("[diag-w] ", _k, " windup=", a.data.windup, " timer=", a._timer, " lvl=", a.tell_level)
 	a.escape_blocked = Callable()  # 새 예고: 함께 깔릴 표시가 다시 넣는다
 	_aim(a, self_pos, player, w, turn_from)
 	a._evaded = false
