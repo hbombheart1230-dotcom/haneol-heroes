@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossSpeedSet" format=3]
+
+; 대장 빠르기 묶음 (BossSpeed, 12-17): 시험판 스위치 "boss_speed" 차례 = levels 차례 (보통 / 빠르게 / 아주 빠르게). Play 빌드·시뮬 기본 = pick (보통).
+[ext_resource type="Script" path="res://scripts/data/boss_speed_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/boss_speed_data.gd" id="2_sd"]
+[ext_resource type="Resource" path="res://data/combat/boss_speed/normal.tres" id="3_n"]
+[ext_resource type="Resource" path="res://data/combat/boss_speed/fast.tres" id="4_f"]
+[ext_resource type="Resource" path="res://data/combat/boss_speed/vfast.tres" id="5_v"]
+
+[resource]
+script = ExtResource("1_set")
+levels = Array[ExtResource("2_sd")]([ExtResource("3_n"), ExtResource("4_f"), ExtResource("5_v")])
+pick = ExtResource("3_n")
+toggle_id = &"boss_speed"

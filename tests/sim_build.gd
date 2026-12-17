@@ -68,6 +68,7 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 		boss_data = BossModePick.apply(boss_data)  # 와키자카 시험 설정 (HH_WAKI_MODE=now|fast|vfast, 게임 StageApply와 같게)
 		boss_data = BossDraw.apply(boss_data, sd, -1, s.smarts(), s.level)  # 보통은 그대로 (뽑기 0)
 		boss_data = BossLevels.apply(boss_data, maxi(s.level, 0))  # 간판 기술 난이도판 (게임 StageApply와 같게)
+		boss_data = BossSpeed.apply(boss_data)  # 대장 빠르기 (HH_BOSS_SPEED=normal|fast|vfast, 게임 StageApply와 같게)
 		boss_data = with_frenzy(boss_data, OS.get_environment("HH_FRENZY"))
 		if OS.get_environment("HH_FLANKS") == "0" and boss_data.boss_feel and boss_data.boss_feel.lane_flanks:  # 빠질 길 막기 끄고 견주기
 			boss_data = boss_data.duplicate() as EnemyData

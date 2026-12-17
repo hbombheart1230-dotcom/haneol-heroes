@@ -1,6 +1,9 @@
 [gd_resource type="Resource" script_class="TestTogglesData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
+[ext_resource type="Resource" path="res://data/combat/boss_speed/normal.tres" id="bs_normal"]
+[ext_resource type="Resource" path="res://data/combat/boss_speed/fast.tres" id="bs_fast"]
+[ext_resource type="Resource" path="res://data/combat/boss_speed/vfast.tres" id="bs_vfast"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_now.tres" id="bp_yodong_murongxi_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_press.tres" id="bp_yodong_murongxi_press"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_now.tres" id="bp_tsushima_pirate_chief_now"]
@@ -104,6 +107,14 @@ items = Array[Dictionary]([{
 "prop": "enabled",
 "res": "res://data/combat/air_juggle.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"boss_speed",
+"label": "대장 빠르기 (모든 대장)",
+"names": ["보통", "빠르게", "아주 빠르게"],
+"prop": "pick",
+"res": "res://data/combat/boss_speed.tres",
+"values": [ExtResource("bs_normal"), ExtResource("bs_fast"), ExtResource("bs_vfast")]
 }, {
 "default": 0,
 "id": &"boss_press_yodong_murongxi",
