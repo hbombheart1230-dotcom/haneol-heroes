@@ -10,6 +10,7 @@
 ; 12-15 보라 → 낙뢰 번개 푸른빛 (와키·적장과 헷갈림), 조각 번쩍 1.0→0.4 (Codex 조각 불투명).
 ; 줄인 몫은 짜인 연출 박자(gw_beats/conqueror_beats_d.tres)가 쿵-쿵-쾅으로 채운다.
 
+; 12-17 금빛 규칙(메인: 금 = 무력화, 예외 옥쇄·정음진): 금(38~49°) 색 → 흰빛. 54° 노랑(사용자 12-16 영웅색)은 그대로.
 [resource]
 script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_crown")
@@ -43,7 +44,7 @@ decal_spin = 1.0
 decal_layers = 1
 decal_from_stage = 2
 glow = 0.2
-glow_color = Color(0.95, 0.921, 0.817, 1)
+glow_color = Color(1, 0.98, 0.94, 1)
 piece_count = 6
 piece_sweep = 0.12
 piece_spin_in = 0.6

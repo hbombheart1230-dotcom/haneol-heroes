@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+
+; 12-17 금빛 규칙(메인: 성좌진 별폭발 금빛 빼기): 흰빛 사본 — 램프 없이 흰 그림·흰 빛.
+[resource]
+script = ExtResource("1_vfx")
+shape = 1
+count = 14
+aim = 0
+speed = Vector2(120, 300)
+damping = 3.5
+spawn_radius = 36.0
+life = Vector2(0.3, 0.55)
+size = Vector2(14.0, 28.0)
+size_end = 0.2
+spin = 4.0
+color = Color(1, 0.98, 0.94, 1)
+color_end = Color(0.92, 0.9016, 0.8648, 0)
+glow = 0.5
+glow_color = Color(1, 0.98, 0.94, 1)
+ground_time = 0.4
+ground_size = 120.0
+ground_color = Color(0.1, 0.08, 0.06, 0.1)
+growth = true
+gold_ring = false
