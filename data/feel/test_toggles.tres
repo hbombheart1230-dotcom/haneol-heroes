@@ -119,7 +119,7 @@ items = Array[Dictionary]([{
 }, {
 "prop": "flag_hp_mult",
 "res": "res://data/combat/boss_frame_vfast.tres",
-"values": [1.0, 3.0]
+"values": [1.0, 1.0]
 }, {
 "prop": "flag_all_break",
 "res": "res://data/combat/boss_frame_vfast.tres",
