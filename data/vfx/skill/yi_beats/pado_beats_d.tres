@@ -6,7 +6,11 @@
 ; 단계 성장 = 수 (몸 위 호 2→6, 거품 0→2, 바닥 먹 1→2). 3단계 그리기 +8 안 (거품·바닥 먹 3단계 1).
 
 [ext_resource type="Script" path="res://scripts/data/fx_beat_seq.gd" id="1_seq"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/yi_pado_pillar_cue.tres" id="flip_0"]
+[ext_resource type="Script" path="res://scripts/data/flipbook_cue.gd" id="flip_cue_s"]
 [ext_resource type="Script" path="res://scripts/data/fx_beat.gd" id="2_beat"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/pado_n.tres" id="fresh_seq"]
+[ext_resource type="Resource" path="res://data/feel/yi_fx_gate.tres" id="yi_gate"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_gather.tres" id="v_gather"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_drops.tres" id="v_drops"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_foam.tres" id="v_foam"]
@@ -82,3 +86,6 @@ size_k = 0.2
 [resource]
 script = ExtResource("1_seq")
 beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_arc"), SubResource("b_foam"), SubResource("b_drops"), SubResource("b_stain"), SubResource("b_ink")])
+fresh_seq = ExtResource("fresh_seq")
+gate = ExtResource("yi_gate")
+flips = Array[ExtResource("flip_cue_s")]([ExtResource("flip_0")])

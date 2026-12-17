@@ -8,6 +8,8 @@ extends Node2D
 
 const PATH := "res://data/vfx/blade_trail.tres"
 const INK_SHADER := preload("res://shaders/ink_vfx.gdshader")
+## 새 판 띠 재질: 붓 획 셰이더 (흰 물마루 가장자리 그라디언트·끊어 치기·선 떨림·마르며 사라짐, 12-17).
+const STROKE_SHADER := preload("res://shaders/ink_stroke.gdshader")
 
 ## 측정 도구가 끌 수 있다 (전/후 비교).
 static var enabled: bool = true
@@ -33,6 +35,19 @@ var rim_ink: float = 0.0
 ## 띠 폭 몫·점 수명 (영웅마다 heroes[id].blade_share·life, 없으면 data 값): 긴 창은 좁게.
 var share: float = 0.35
 var life: float = 0.22
+## 새 판 (heroes[id].fresh, 12-17 순신 '파도물결'): 띠 안쪽(손 쪽) → 바깥(칼끝) 색 사이와 흰 물마루·물보라 자식. gate가 끄면 지금 판.
+var fresh_gate: FxLookGate
+var inner := Color.WHITE
+var outer := Color.WHITE
+var crest: BladeCrestFx
+## 새 판 재질·셰이더 값 (heroes[id].fresh.stroke: 셰이더 uniform 이름 → 값). 지금 판 재질은 _ink_mat.
+var _stroke_mat: ShaderMaterial
+var _ink_mat: ShaderMaterial
+var _stroke: Dictionary = {}
+## 새 판 폭 넘침: 새 점이 이만큼 더 넓게 나왔다가 돌아온다 (0 = 없음, 오버슈트).
+var overshoot: float = 0.0
+## 새 판에서만 평타 휘두를 때 띠를 그리는 초 (heroes[id].fresh.basic, 0 = 없음).
+var fresh_basic: float = 0.0
 
 
 static func load_data() -> BladeTrailData:
@@ -57,6 +72,7 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	fx.share = float(h.get("blade_share", d.blade_share))
 	fx.life = float(h.get("life", d.life))
 	fx.set_meta(&"bone_name", String(h.get("bone", "RightHand")))
+	fx._fresh(h.get("fresh", {}))
 	fx.name = "BladeTrailFx"
 	view.add_child(fx)
 	var pl := MetaRef.valid(view.get("player")) as Node  # 풀린 객체 as 금지 (출시 엔진 SIGSEGV)
@@ -64,13 +80,46 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	if caster:
 		caster.skill_cast.connect(fx._on_cast)
 	var aa := pl.get_node_or_null("AutoAttack") if pl else null  # "BASIC": 평타 휘두를 때도 (사임당 붓끝, 12-16)
-	if aa and fx._slots.has("BASIC") and aa.has_signal(&"melee_windup"):
+	if aa and (fx._slots.has("BASIC") or fx.fresh_basic > 0.0) and aa.has_signal(&"melee_windup"):
 		aa.connect(&"melee_windup", fx._on_basic)
 	return fx
 
 
+## 새 판 설정 (비면 없음): 띠 색 사이 + 흰 물마루 자식.
+func _fresh(f: Dictionary) -> void:
+	if f.is_empty():
+		return
+	fresh_gate = load(String(f.get("gate", ""))) as FxLookGate if ResourceLoader.exists(String(f.get("gate", ""))) else null
+	fresh_basic = float(f.get("basic", 0.0))
+	overshoot = float(f.get("overshoot", 0.0))
+	_stroke = f.get("stroke", {})
+	inner = f.get("inner", color)
+	outer = f.get("outer", color)
+	var c := BladeCrestFx.new()
+	c.name = "BladeCrestFx"
+	c.trail = self
+	c.gate = fresh_gate
+	c.spray_tex = load(String(f["spray_tex"])) as Texture2D if f.has("spray_tex") else null
+	c.glint_tex = data.tex if data else null
+	c.glint_px = float(f.get("glint_px", 0.0))
+	c.glint_color = f.get("glint_color", c.glint_color)
+	c.crest_color = f.get("crest_color", c.crest_color)
+	c.spray_px = float(f.get("spray_px", c.spray_px))
+	c.spray_every = int(f.get("spray_every", c.spray_every))
+	c.spray_uv = f.get("spray_uv", c.spray_uv)
+	crest = c
+	add_child(c)
+
+
+func fresh_on() -> bool:
+	return crest != null and (fresh_gate == null or fresh_gate.fresh)
+
+
 func _on_basic(_dir: Vector2) -> void:
-	_left = maxf(_left, float(_slots.get("BASIC", 0.0)))
+	var secs := float(_slots.get("BASIC", 0.0))
+	if fresh_on():  # 새 판: 평타 휘두름에도 물마루 띠 (12-17 '기본 탭부터')
+		secs = maxf(secs, fresh_basic)
+	_left = maxf(_left, secs)
 
 
 func _on_cast(slot: int, _hits: int) -> void:
@@ -87,13 +136,25 @@ func _ready() -> void:
 	m.set_shader_parameter("edge_ink", data.edge_ink)
 	m.set_shader_parameter("ink", edge)
 	m.set_shader_parameter("rim_ink", rim_ink)
+	_ink_mat = m
 	material = m
+	if not _stroke.is_empty():
+		_stroke_mat = ShaderMaterial.new()
+		_stroke_mat.shader = STROKE_SHADER
+		_stroke_mat.set_shader_parameter("noise_tex", InkNoise.texture())
+		_stroke_mat.set_shader_parameter("ink", edge)
+		for k: String in _stroke:
+			_stroke_mat.set_shader_parameter(k, _stroke[k])
 
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _stroke_mat:
+		material = _stroke_mat if fresh_on() else _ink_mat
 	while not _pts.is_empty() and _clock - float(_pts[0]["t"]) > life:
-		_pts.pop_front()
+		var gone: Dictionary = _pts.pop_front()
+		if crest:
+			crest.drop(gone)
 	if _left > 0.0:
 		_left -= delta
 		_sample()
@@ -141,20 +202,26 @@ func _draw() -> void:
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
+	var two := fresh_on()  # 새 판: 칼끝(바깥) 옅은 남색, 손 쪽(안) 진한 남색 — 파도 단면, 꺾임은 둥글게
+	var src := BladeCrestFx.smooth(_pts) if two else _pts
+	n = src.size()
 	for i in n:
-		var p: Dictionary = _pts[n - 1 - i]  # 0 = 새것 (칼끝, 굵은 털 쪽)
+		var p: Dictionary = src[n - 1 - i]  # 0 = 새것 (칼끝, 굵은 털 쪽)
 		var age := clampf((_clock - float(p["t"])) / maxf(life, 0.001), 0.0, 1.0)
 		var tip: Vector2 = p["tip"]
 		var base: Vector2 = p["base"]
 		var w := 1.0 - age  # 끝으로 갈수록 칼끝 쪽으로 좁아진다
+		if two and overshoot > 0.0:  # 새로 나온 몫은 넘쳤다가 돌아온다
+			w *= 1.0 + overshoot * sin(clampf(age / 0.3, 0.0, 1.0) * PI)
 		pts.append(to_local(tip))
 		pts.append(to_local(tip.lerp(base, w)))
 		var u := float(i) / float(n - 1)
 		uvs.append(Vector2(u, 0.0))
 		uvs.append(Vector2(u, 1.0))
-		var c := Color(color, color.a * (1.0 - age * age))
-		cols.append(c)
-		cols.append(c)
+		var fade := 1.0 - age * age
+		var c := Color(color, color.a * fade)
+		cols.append(Color(outer, outer.a * fade) if two else c)
+		cols.append(Color(inner, inner.a * fade) if two else c)
 		if i > 0:
 			var k := i * 2
 			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])

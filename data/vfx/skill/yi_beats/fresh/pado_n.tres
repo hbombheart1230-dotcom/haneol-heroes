@@ -1,0 +1,209 @@
+[gd_resource type="Resource" script_class="FxBeatSeq" format=3]
+
+; 순신 효과 새로 (12-17 메인·사용자 순신 네 기술 다시 짓기): 예비(물길 시작 빛 모임) → 물길 따라 조이는 박자(×0.75) → 물길 끝 정점(큰 파도 부서짐) → 1.3초 자국(지금 판). 3단계 = 물마루 줄, 4단계 = 두 번째 정점 + 거품 관.
+; 아래 앞쪽은 지금 판(pado_beats_d)의 박자 그대로, 뒤쪽 n_* 박자가 새로.
+
+; 파도격 안 D (12-15 사용자 승인 뒤 넓힘): '지금'의 물결 띠·물기둥은 그대로, 그 위에
+; 예비(물길 시작 물방울 모임) → 충격(마지막 타에 띠 위 적마다 몸 위 0.1초 먹 호) → 잇기(물길 따라 거품, 2단계부터) → 흩어짐(물방울 · 물길 끝 물 자국 · 1.3초 바닥 먹).
+; 몸 위 호는 더 짙고 테두리 두껍게 (Codex 12-15: 흰 충격과 겹칠 때도 읽히게).
+; 단계 성장 = 수 (몸 위 호 2→6, 거품 0→2, 바닥 먹 1→2). 3단계 그리기 +8 안 (거품·바닥 먹 3단계 1).
+
+[ext_resource type="Script" path="res://scripts/data/fx_beat_seq.gd" id="1_seq"]
+[ext_resource type="Script" path="res://scripts/data/fx_beat.gd" id="2_beat"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_gather.tres" id="v_gather"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_drops.tres" id="v_drops"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_foam.tres" id="v_foam"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_stain.tres" id="v_stain"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_ink_ground.tres" id="v_ink"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="t_arc"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_gather.tres" id="n_gather"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_pulse.tres" id="n_pulse"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_apex.tres" id="n_apex"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_foam.tres" id="n_foam"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_crest.tres" id="n_crest"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_wave.tres" id="n_wave"]
+
+[sub_resource type="Resource" id="b_gather"]
+script = ExtResource("2_beat")
+phase = 0
+vfx = ExtResource("v_gather")
+count_by_stage = PackedInt32Array(1, 1, 1, 2, 2)
+every = 0.03
+offset = Vector2(0.08, 0)
+scatter = 0.06
+size_k = 0.12
+
+[sub_resource type="Resource" id="b_arc"]
+script = ExtResource("2_beat")
+phase = 1
+count_by_stage = PackedInt32Array(2, 3, 4, 5, 6)
+place = 2
+over_tex = ExtResource("t_arc")
+over_time = 0.1
+over_width = 0.56
+over_color = Color(0.274, 0.351, 0.389, 1)
+over_rim = 1.5
+over_px = 84.0
+
+[sub_resource type="Resource" id="b_foam"]
+script = ExtResource("2_beat")
+phase = 2
+vfx = ExtResource("v_foam")
+count_by_stage = PackedInt32Array(0, 0, 1, 1, 2)
+at = 0.08
+place = 1
+span = Vector2(0.3, 0.9)
+path_time = 0.1
+scatter = 0.06
+size_k = 0.12
+
+[sub_resource type="Resource" id="b_drops"]
+script = ExtResource("2_beat")
+phase = 3
+vfx = ExtResource("v_drops")
+count_by_stage = PackedInt32Array(1, 2, 2, 3, 3)
+at = 0.16
+place = 1
+span = Vector2(0.75, 1.0)
+scatter = 0.06
+size_k = 0.1
+
+[sub_resource type="Resource" id="b_stain"]
+script = ExtResource("2_beat")
+phase = 3
+vfx = ExtResource("v_stain")
+at = 0.22
+place = 1
+span = Vector2(1.0, 1.0)
+size_k = 0.3
+
+[sub_resource type="Resource" id="b_ink"]
+script = ExtResource("2_beat")
+phase = 3
+vfx = ExtResource("v_ink")
+count_by_stage = PackedInt32Array(1, 1, 1, 1, 2)
+at = 0.18
+place = 1
+span = Vector2(0.35, 0.95)
+scatter = 0.08
+size_k = 0.2
+
+[sub_resource type="Resource" id="n1"]
+script = ExtResource("2_beat")
+phase = 0
+vfx = ExtResource("n_gather")
+count_by_stage = PackedInt32Array(1, 1, 2, 2, 3)
+every = 0.04
+offset = Vector2(0.06, 0)
+scatter = 0.05
+size_k = 0.08
+
+[sub_resource type="Resource" id="n2"]
+script = ExtResource("2_beat")
+phase = 2
+vfx = ExtResource("n_pulse")
+count_by_stage = PackedInt32Array(0, 2, 3, 4, 5)
+at = 0.04
+every = 0.09
+every_mul = 0.75
+place = 1
+span = Vector2(0.2, 0.85)
+size_k = 0.08
+dir_mode = 2
+
+[sub_resource type="Resource" id="n3"]
+script = ExtResource("2_beat")
+phase = 1
+vfx = ExtResource("n_apex")
+to_stage = 2
+at = 0.28
+place = 1
+span = Vector2(1.0, 1.0)
+size_k = 0.2
+dir_mode = 2
+
+[sub_resource type="Resource" id="n4"]
+script = ExtResource("2_beat")
+phase = 1
+vfx = ExtResource("n_apex")
+from_stage = 3
+at = 0.28
+place = 1
+span = Vector2(1.0, 1.0)
+size_k = 0.27
+dir_mode = 2
+
+[sub_resource type="Resource" id="n5"]
+script = ExtResource("2_beat")
+phase = 2
+vfx = ExtResource("n_crest")
+from_stage = 3
+count_by_stage = PackedInt32Array(0, 0, 0, 2, 3)
+at = 0.06
+place = 1
+span = Vector2(0.35, 0.85)
+path_time = 0.18
+size_k = 0.14
+dir_mode = 2
+
+[sub_resource type="Resource" id="n6"]
+script = ExtResource("2_beat")
+phase = 1
+vfx = ExtResource("n_apex")
+from_stage = 4
+at = 0.2
+place = 1
+span = Vector2(0.6, 0.6)
+size_k = 0.2
+dir_mode = 2
+
+[sub_resource type="Resource" id="n7"]
+script = ExtResource("2_beat")
+phase = 3
+vfx = ExtResource("n_foam")
+from_stage = 4
+count_by_stage = PackedInt32Array(0, 0, 0, 0, 4)
+at = 0.3
+every = 0.03
+place = 1
+span = Vector2(1.0, 1.0)
+scatter = 0.12
+size_k = 0.1
+dir_mode = 1
+
+[sub_resource type="Resource" id="w1"]
+script = ExtResource("2_beat")
+phase = 1
+vfx = ExtResource("n_wave")
+to_stage = 2
+at = 0.2
+place = 1
+span = Vector2(0.95, 0.95)
+size_k = 0.26
+dir_mode = 2
+
+[sub_resource type="Resource" id="w2"]
+script = ExtResource("2_beat")
+phase = 1
+vfx = ExtResource("n_wave")
+from_stage = 3
+at = 0.2
+place = 1
+span = Vector2(0.95, 0.95)
+size_k = 0.34
+dir_mode = 2
+
+[sub_resource type="Resource" id="w3"]
+script = ExtResource("2_beat")
+phase = 1
+vfx = ExtResource("n_wave")
+from_stage = 4
+at = 0.12
+place = 1
+span = Vector2(0.6, 0.6)
+size_k = 0.24
+dir_mode = 2
+
+[resource]
+script = ExtResource("1_seq")
+beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_arc"), SubResource("b_foam"), SubResource("b_drops"), SubResource("b_stain"), SubResource("b_ink"), SubResource("n1"), SubResource("n2"), SubResource("n3"), SubResource("n4"), SubResource("n5"), SubResource("n6"), SubResource("n7"), SubResource("w1"), SubResource("w2"), SubResource("w3")])

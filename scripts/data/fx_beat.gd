@@ -10,6 +10,11 @@ enum Dir { KEEP, OUT, ALONG }
 
 ## 어느 마디인지 (시험·판 표시용; 시각은 at이 정한다).
 @export var phase: Phase = Phase.IMPACT
+## 스위치 '여러 장 효과'가 새로면 이 박자를 건너뜀 (그 순간을 여러 장 그림이 대신 맡을 때: 해룡참 정점 물 터짐, 12-17).
+@export var skip_if_flipbook: bool = false
+## 이 박자 자리·시각에 여러 장 그림을 건다 (스위치 '여러 장 효과' 새로일 때만; cue의 offset·delay는 박자 자리·시각 위에 더해짐).
+## 박자가 길(PATH) 위면 길 끝 등 움직이는 그림과 맞는 자리에 터진다 (해룡참 정점 = 용 머리 끝, 12-17). vfx 없이 이것만 있어도 된다.
+@export var flip: FlipbookCue
 @export var vfx: SkillVfxData
 ## 이 단계부터 / 이 단계까지 (-1 = 끝까지).
 @export var from_stage: int = 0
@@ -19,6 +24,8 @@ enum Dir { KEEP, OUT, ALONG }
 ## 첫 번째가 본 그림 뒤 몇 초에, 다음은 every초씩 늦게.
 @export var at: float = 0.0
 @export var every: float = 0.0
+## 간격 배율: 1이 아니면 i번째 간격 = every × every_mul^(i-1) (0.75 = 사임당식 조이는 박자, 점점 빨라짐).
+@export var every_mul: float = 1.0
 ## PATH: 길의 span.x → span.y 구간에 고르게 (길이 없으면 CENTER). CENTER: 가운데 + offset.
 ## TARGETS: 기술이 준 맞은 적 자리마다 하나 (그 적이 맞는 시각 + at, 수 = count_at 상한, 비면 6). 방향은 가운데 → 적.
 @export var place: Place = Place.CENTER
@@ -59,3 +66,12 @@ func count_at(stage: int) -> int:
 	if count_by_stage.is_empty():
 		return 1
 	return count_by_stage[clampi(stage, 0, count_by_stage.size() - 1)]
+
+
+## i번째(0부터)가 첫 번째 뒤 몇 초에 (every_mul로 간격이 줄거나 는다).
+func gap_at(i: int) -> float:
+	if i <= 0:
+		return 0.0
+	if is_equal_approx(every_mul, 1.0):
+		return every * i
+	return every * (1.0 - pow(every_mul, i)) / (1.0 - every_mul)

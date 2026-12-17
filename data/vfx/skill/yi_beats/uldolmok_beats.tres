@@ -7,7 +7,12 @@
 ; 그리기 예산: 3단계 무리 +8 안 (A+C +16에서 물마루 선·물보라·거품 수를 줄임). 길 = 막은 자리 → 칼끝 280px, 소용돌이 ≈ 길 0.6.
 
 [ext_resource type="Script" path="res://scripts/data/fx_beat_seq.gd" id="1_seq"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/yi_uldolmok_burst_cue.tres" id="flip_0"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/yi_uldolmok_whirl_cue.tres" id="flip_1"]
+[ext_resource type="Script" path="res://scripts/data/flipbook_cue.gd" id="flip_cue_s"]
 [ext_resource type="Script" path="res://scripts/data/fx_beat.gd" id="2_beat"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/uldolmok_n.tres" id="fresh_seq"]
+[ext_resource type="Resource" path="res://data/feel/yi_fx_gate.tres" id="yi_gate"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_gather.tres" id="v_gather"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_hit.tres" id="v_hit"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/beat_trail.tres" id="v_trail"]
@@ -134,3 +139,6 @@ size_k = 0.24
 [resource]
 script = ExtResource("1_seq")
 beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_arc"), SubResource("b_hit"), SubResource("b_line"), SubResource("b_trail"), SubResource("b_foam"), SubResource("b_crest"), SubResource("b_drops"), SubResource("b_stain"), SubResource("b_ink")])
+fresh_seq = ExtResource("fresh_seq")
+gate = ExtResource("yi_gate")
+flips = Array[ExtResource("flip_cue_s")]([ExtResource("flip_1"), ExtResource("flip_0")])

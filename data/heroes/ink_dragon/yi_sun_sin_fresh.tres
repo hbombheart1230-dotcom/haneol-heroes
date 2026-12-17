@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="InkDragonData" format=3]
+
+; 순신 효과 새로 (12-17): 손그림 해룡 (Codex image_gen) — 짙은 쪽빛 먹 몸 + 흰 심·물거품 갈기. 길·박자·성장 수는 지금 판과 같다 (판정 그대로).
+[ext_resource type="Script" path="res://scripts/data/ink_dragon_data.gd" id="1_dr"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/haeryong_head_ink.png" id="2_head"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/haeryong_body_ink.png" id="3_body"]
+
+[resource]
+resource_name = "해룡참 먹 용 (새로)"
+script = ExtResource("1_dr")
+size_by_stage = PackedFloat32Array(1.55, 1.65, 1.8, 1.95, 2.1)
+crests_from_stage = 1
+burst_from_stage = 2
+extra_by_stage = PackedInt32Array(0, 0, 0, 1, 2)
+head_tex = ExtResource("2_head")
+head_size = Vector2(176, 98)
+head_neck = 0.45
+head_angle = 0.1
+body_tex = ExtResource("3_body")
+body_width = 74.0
+tint = Color(1, 1, 1, 0.97)
+head_rim = Color(0.03, 0.05, 0.12, 0.55)
+head_rim_size = 1.08

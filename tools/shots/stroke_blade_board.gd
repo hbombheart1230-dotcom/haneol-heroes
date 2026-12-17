@@ -22,7 +22,13 @@ var player: Player
 var caster: SkillCaster
 
 
+var yi_gate: FxLookGate
+
+
 func _initialize() -> void:
+	if OS.has_environment("HH_YI_FRESH"):  # 스위치 '순신 효과' (12-17 칼끝 물마루 전/후): 1 = 새로, 0 = 지금
+		yi_gate = load("res://data/feel/yi_fx_gate.tres") as FxLookGate  # 붙잡아 둔다 (안 붙잡으면 풀렸다가 다시 읽혀 기본값)
+		yi_gate.fresh = OS.get_environment("HH_YI_FRESH") == "1"
 	_run()
 
 
@@ -94,6 +100,10 @@ func _run() -> void:
 		caster.reset_cooldown(slot)
 		caster.cast(slot, 1.0)
 	var trail := player.find_child("BladeTrailFx", true, false)
+	if OS.get_environment("HH_YI_CREST") == "0" and trail is BladeTrailFx and (trail as BladeTrailFx).crest:
+		var bt := trail as BladeTrailFx  # 칼끝 물마루만 끈 판 (나머지 '순신 효과 새로' 그대로 — 물마루 전/후만 비교, 12-17)
+		bt.crest.queue_free()
+		bt.crest = null
 	var frames := int(float(cfg["secs"]) * 60.0)
 	var draws := 0.0
 	var mx := 0

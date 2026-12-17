@@ -18,6 +18,7 @@ var _t: float = 0.0
 
 
 static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: Vector2, p_reach: float, deg: float, level: int = 0) -> InkDragonFx:
+	d = d.live() if d else null  # 순신 효과 새로: 손그림 판 (길·박자 같음)
 	if d == null or d.body_tex == null or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return null
 	var fx := InkDragonFx.new()

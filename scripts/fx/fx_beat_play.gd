@@ -10,12 +10,15 @@ extends RefCounted
 static func plan(seq: FxBeatSeq, stage: int, pos: Vector2, dir: Vector2, r: float,
 		path: Callable = Callable(), hits: Array = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	seq = seq.live() if seq else null
 	if seq == null or not seq.enabled:
 		return out
 	var fwd := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.RIGHT
 	var side := fwd.orthogonal()
 	for b in seq.beats:
-		if b == null or (b.vfx == null and not b.is_over()) or not b.on_at(stage):
+		if b == null or (b.vfx == null and b.flip == null and not b.is_over()) or not b.on_at(stage):
+			continue
+		if b.skip_if_flipbook and FlipbookSwitch.is_on():
 			continue
 		if b.place == FxBeat.Place.TARGETS:
 			_targets(out, b, stage, pos, fwd, r, hits)
@@ -40,7 +43,7 @@ static func plan(seq: FxBeatSeq, stage: int, pos: Vector2, dir: Vector2, r: floa
 				FxBeat.Dir.ALONG:
 					d = along
 			out.append({"vfx": b.vfx, "pos": at, "dir": d, "fit": r * b.size_k,
-				"delay": maxf(b.at + b.every * i + (b.path_time * p if b.place == FxBeat.Place.PATH else 0.0), 0.0), "phase": b.phase, "beat": b})
+				"delay": maxf(b.at + b.gap_at(i) + (b.path_time * p if b.place == FxBeat.Place.PATH else 0.0), 0.0), "phase": b.phase, "beat": b})
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["delay"]) < float(y["delay"]))
 	return out
 
@@ -65,9 +68,15 @@ static func play(seq: FxBeatSeq, level: int, pos: Vector2, dir: Vector2, r: floa
 	var fb := Feedback.instance
 	if fb == null or fb.decals == null or not fb.decals.is_inside_tree():
 		return
+	for c in (seq.flips if seq else []):  # 여러 장 효과 (스위치·단계는 FlipbookFx.cue가 본다)
+		FlipbookFx.cue(c, GrowthStep.stage(level), pos, dir, r)
 	var ref: WeakRef = weakref(fb.decals)
 	for it in plan(seq, GrowthStep.stage(level), pos, dir, r, path, hits):
 		var b: FxBeat = it["beat"]
+		if b.flip:  # 여러 장 그림 (박자 자리·시각에)
+			_flip_later(b.flip, GrowthStep.stage(level), it, r, fb)
+			if b.vfx == null:
+				continue
 		if b.is_over():
 			_over_later(b, it, fb)
 			continue
@@ -82,6 +91,17 @@ static func play(seq: FxBeatSeq, level: int, pos: Vector2, dir: Vector2, r: floa
 			var d := ref.get_ref() as VfxDecals
 			if d and d.is_inside_tree():
 				VfxStack.one(v, d, at, to, fit))
+
+
+## 여러 장 그림을 박자 자리·시각에 (게임 시간).
+static func _flip_later(c: FlipbookCue, stage: int, it: Dictionary, r: float, fb: Feedback) -> void:
+	var at: Vector2 = it["pos"]
+	var to: Vector2 = it["dir"]
+	if float(it["delay"]) <= 0.0:
+		FlipbookFx.cue(c, stage, at, to, r)
+		return
+	fb.decals.get_tree().create_timer(float(it["delay"]), false, true).timeout.connect(func() -> void:
+		FlipbookFx.cue(c, stage, at, to, r))
 
 
 ## 몸 위 붓 그림 (FxLayer, 적 몸 위): 늦게 터지는 것도 게임 시간.
