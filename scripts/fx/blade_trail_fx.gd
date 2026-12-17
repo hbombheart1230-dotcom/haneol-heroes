@@ -182,9 +182,11 @@ func _draw() -> void:
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	var two := fresh_on()  # 새 판: 칼끝(바깥) 옅은 남색, 손 쪽(안) 진한 남색 — 파도 단면
+	var two := fresh_on()  # 새 판: 칼끝(바깥) 옅은 남색, 손 쪽(안) 진한 남색 — 파도 단면, 꺾임은 둥글게
+	var src := BladeCrestFx.smooth(_pts) if two else _pts
+	n = src.size()
 	for i in n:
-		var p: Dictionary = _pts[n - 1 - i]  # 0 = 새것 (칼끝, 굵은 털 쪽)
+		var p: Dictionary = src[n - 1 - i]  # 0 = 새것 (칼끝, 굵은 털 쪽)
 		var age := clampf((_clock - float(p["t"])) / maxf(life, 0.001), 0.0, 1.0)
 		var tip: Vector2 = p["tip"]
 		var base: Vector2 = p["base"]

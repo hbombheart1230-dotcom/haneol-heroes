@@ -20,6 +20,9 @@ var spray_life: float = 0.34
 var crest_tile_px: float = 150.0
 ## 물보라 조각이 쓰는 그림 칸 (UV, 물마루 그림 오른쪽 부서지는 물방울 몫).
 var spray_uv := Rect2(0, 0, 1, 1)
+## 물마루를 끊어진 거품 덩어리로 (Codex 12-17 '흰 외곽선이 이어져 칼자국처럼 읽힘'): 덩어리 하나 길이(px)·비는 몫(0~1).
+var clump_px: float = 46.0
+var clump_gap: float = 0.4
 ## {pos: Vector2, vel: Vector2, t: float, rot: float} (세계 자리)
 var _spray: Array[Dictionary] = []
 var _dropped: int = 0
@@ -60,8 +63,31 @@ func _draw() -> void:
 	_draw_spray()
 
 
+## 띠 점을 둥글게 (Chaikin 두 번, 새 판만): 몇 안 되는 표본 점이 각진 꺾임으로 보이던 것 (Codex 12-17 '번개처럼').
+## 점마다 tip·base·t를 같은 비율로 섞는다. 0 = 새것이 아니라 표본 차례 그대로 (오래된 → 새것).
+static func smooth(pts: Array[Dictionary], rounds: int = 2) -> Array[Dictionary]:
+	var cur := pts
+	for _r in rounds:
+		if cur.size() < 3:
+			return cur
+		var nxt: Array[Dictionary] = [cur[0]]
+		for i in cur.size() - 1:
+			var a: Dictionary = cur[i]
+			var b: Dictionary = cur[i + 1]
+			nxt.append(_mix(a, b, 0.25))
+			nxt.append(_mix(a, b, 0.75))
+		nxt.append(cur[-1])
+		cur = nxt
+	return cur
+
+
+static func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
+	return {"tip": (a["tip"] as Vector2).lerp(b["tip"], k), "base": (a["base"] as Vector2).lerp(b["base"], k),
+		"t": lerpf(float(a["t"]), float(b["t"]), k)}
+
+
 func _draw_crest() -> void:
-	var pts_in := trail._pts
+	var pts_in := smooth(trail._pts)
 	var n := pts_in.size()
 	if n < 2 or crest_tex == null:
 		return
@@ -85,7 +111,8 @@ func _draw_crest() -> void:
 		var u := run / maxf(crest_tile_px, 1.0)
 		uvs.append(Vector2(u, 0.0))
 		uvs.append(Vector2(u, 1.0))
-		var c := Color(crest_color, crest_color.a * (1.0 - age * age))
+		var lump := 0.5 + 0.5 * sin(run / maxf(clump_px, 1.0) * TAU)  # 덩어리 사이는 비운다
+		var c := Color(crest_color, crest_color.a * (1.0 - age * age) * smoothstep(clump_gap, clump_gap + 0.25, lump))
 		cols.append(c)
 		cols.append(c)
 		if i > 0:

@@ -44,7 +44,7 @@ heroes = {
 "fresh": {
 "basic": 0.35,
 "crest_color": Color(1, 1, 1, 0.92),
-"crest_px": 16.0,
+"crest_px": 11.0,
 "crest_tex": "res://assets/vfx/yi/blade_crest.png",
 "crest_tile_px": 140.0,
 "gate": "res://data/feel/yi_fx_gate.tres",
