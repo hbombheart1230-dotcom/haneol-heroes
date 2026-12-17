@@ -37,6 +37,8 @@ func _run() -> void:
 		OS.set_environment("HH_BOSS_MODE", a[3])
 	elif mode == "natural":
 		f.flag_far_px = float(a[1]) if a.size() > 1 else 560.0
+		if a.size() > 3:  # 군기 안내 겉 안 (0 지금 · 1 먹실 · 2 바람)
+			(f.flag as BossFlagData).guide_style = int(a[3])
 	elif mode == "flags":
 		f.flag_far_px = 560.0
 		f.flag_all_break = not (a.size() > 1 and a[1] == "before")  # before = 20.10 (다 꺾어도 기꺾 없음, 체력 ×3)

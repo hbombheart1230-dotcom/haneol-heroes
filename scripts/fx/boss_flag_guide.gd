@@ -73,6 +73,14 @@ func _draw() -> void:
 		view = Rect2(cam.get_screen_center_position() - size * 0.5, size).grow(-d.guide_inset)
 	var pulse := 0.75 + 0.25 * sin(_t * TAU * d.guide_pulse)
 	for f in _live():
+		var fp := f.global_position - global_position
+		if d.guide_style > 0:  # 고를 두 안 (BossFlagGuideLook)
+			BossFlagGuideLook.ground(self, d, fp, pulse)
+			BossFlagGuideLook.tether(self, d, fp, boss.global_position - global_position, _t)
+			if view.has_area() and not view.has_point(f.global_position):
+				var at2 := edge_point(view, view.get_center(), f.global_position) - global_position
+				BossFlagGuideLook.pointer(self, d, at2, (f.global_position - view.get_center()).angle(), pulse)
+			continue
 		_dash(f.global_position, boss.global_position)
 		if d.guide_ring > 0.0:  # 줄 끝 = 군기: 숨쉬는 붓 고리 (Codex 12-17)
 			var rr := d.guide_ring * (0.9 + 0.15 * pulse)
