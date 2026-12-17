@@ -36,6 +36,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS }
 @export var far_px: float = 330.0
 ## FAR: 전장 가운데 대신 영웅에서 재어 우두머리 반대쪽 (소다 화약통 12-18 영상: 우두머리가 가운데라 통이 그 등 뒤에 묻힘).
 @export var far_from_hero: bool = false
+## FAR: 답 물체가 영웅에서 이만큼은 떨어지게 (화면 안 넣기 뒤, 0 = 끔). 서 있기만 해도 기본 공격에 베이지 않게.
+@export var hero_gap: float = 200.0
 ## 답 창 (초) — 우두머리가 기를 모으며 서 있는 동안.
 @export var time: float = 4.0
 ## 난이도 단계별 답 창 (0 보통·1 어려움·2 지옥). 비었거나 모자라면 time (12-17 와키: 20·16·13).
@@ -75,6 +77,8 @@ func time_for(level: int) -> float:
 @export var blast_time: float = 0.55
 ## 답 물체 z (0 = 평소 층). 소다 화약통 6: 먹 연기 층(FxLayer 5) 위, 맞음 섬광 아래.
 @export var target_z: int = 0
+## 답 창 동안 답 물체마다 와키 군기와 같은 표식 (한지빛 고리 + 가까운 것 위 화살 + 화면 밖 가장자리 화살, BossFlagGuide). 제 그림이 표식을 그리는 것(소다 화약통)은 끔.
+@export var mark_targets: bool = false
 @export_group("")
 @export var hint: String = ""
 @export var hint_times: int = 2

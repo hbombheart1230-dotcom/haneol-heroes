@@ -12,3 +12,5 @@ count = 2
 far_px = 280.0
 time = 6.5
 hint = "북 신호수를 베어라"
+mark_targets = true
+count_text = "남은 %d"

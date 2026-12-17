@@ -88,7 +88,7 @@ func _draw() -> void:
 	var answer := d.answer_ring > 0.0 and BossPilsalAnswer.answering(boss)
 	var near := _nearest() if answer else null
 	if answer:  # 답 창: 곁에 꽂힌 것까지 산 군기 모두 (BossFlag.live)
-		for f in BossFlag.live(boss):
+		for f in _answer_live():
 			if f.health and not f.health.is_dead():
 				BossFlagGuideLook.answer_mark(self, d, f.global_position - global_position, _t, pulse, f == near)
 				if view.has_area() and not view.has_point(f.global_position):
@@ -118,12 +118,23 @@ func _draw() -> void:
 
 
 ## 영웅에게 가장 가까운 산 군기.
+## 답 창에 표식을 받을 것: 산 군기 + (답 데이터 mark_targets면) 답 물체 (시마즈 북 신호수 12-18).
+func _answer_live() -> Array[Enemy]:
+	var out := BossFlag.live(boss)
+	var pd := BossPilsalAnswer.data_of(boss)
+	if pd and pd.mark_targets:
+		for w: Variant in boss.get_meta(BossPilsalAnswer.TARGETS, []):
+			if is_instance_valid(w) and not out.has(w):
+				out.append(w as Enemy)
+	return out
+
+
 func _nearest() -> Enemy:
 	var p := MetaRef.valid(boss.target) as Node2D  # 우두머리가 노리는 영웅
 	if p == null:
 		return null
 	var best: Enemy = null
-	for f in BossFlag.live(boss):
+	for f in _answer_live():
 		if f.health == null or f.health.is_dead():
 			continue
 		if best == null or f.global_position.distance_squared_to(p.global_position) < best.global_position.distance_squared_to(p.global_position):
