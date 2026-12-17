@@ -80,3 +80,38 @@ func test_fresh_dragon_keeps_timing() -> void:
 	gate.fresh = false
 	assert_object(d.live()).is_same(d)
 	gate.fresh = was
+
+
+## 칼끝 붓 띠 물마루 (12-17 사용자 '흰색 섞어서 파도물결'): 새로 = 흰 물마루 자식 + 안쪽 진한 남색 → 바깥 옅은 남색, 지금 = 없음.
+func test_blade_crest_follows_gate() -> void:
+	var d := load(BladeTrailFx.PATH) as BladeTrailData
+	var f: Dictionary = d.heroes["yi_sun_sin"]["fresh"]
+	var inner: Color = f["inner"]
+	var outer: Color = f["outer"]
+	assert_float(inner.v).is_less(outer.v)  # 안 = 진한 남색, 바깥 = 옅은 남색
+	for c in [inner, outer]:
+		assert_bool(c.h * 360.0 > 190.0 and c.h * 360.0 < 235.0).override_failure_message("남색 아님 %s" % c).is_true()
+	var crest: Color = f["crest_color"]
+	assert_float(crest.s).is_less(0.1)  # 흰색은 물마루·물보라 몫만
+	var was := BladeTrailFx.enabled
+	BladeTrailFx.enabled = true
+	var fx := BladeTrailFx.new()
+	fx.color = d.heroes["yi_sun_sin"]["color"]
+	fx._fresh(f)
+	assert_object(fx.crest).is_not_null()
+	assert_object(fx.crest.crest_tex).is_not_null()
+	var gate := load(GATE) as FxLookGate
+	var g := gate.fresh
+	gate.fresh = true
+	assert_bool(fx.fresh_on()).is_true()
+	fx._clock = 1.0
+	fx.crest.spray_every = 1
+	fx.crest.drop({"tip": Vector2(10, 0), "base": Vector2.ZERO, "t": 0.9})
+	assert_int(fx.crest.spray_count()).is_equal(1)
+	gate.fresh = false
+	assert_bool(fx.fresh_on()).is_false()
+	fx.crest.drop({"tip": Vector2(10, 0), "base": Vector2.ZERO, "t": 0.9})
+	assert_int(fx.crest.spray_count()).is_equal(1)
+	gate.fresh = g
+	BladeTrailFx.enabled = was
+	fx.free()
