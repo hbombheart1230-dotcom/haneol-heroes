@@ -49,6 +49,9 @@ ground_color = Color(0.3, 0.2, 0.04, 0.4)
 flicker = 0.25
 art_fill = 0.92
 fit_exact = true
+; 12-17 Codex(판 가운데가 적 가림): 판 가운데를 비워 테·눈금 띠만 (band_hollow, 뇌진격 착지처럼) — 판 안 적 몸이 보이게.
+band_inner_uv = 0.2
+band_hollow = true
 tick_sfx = &"gugak_pyeon"
 growth = true
 gold_ring = false
