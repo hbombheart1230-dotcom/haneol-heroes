@@ -12,6 +12,9 @@ extends Resource
 ## 겉모습만: 판정·시간·피해는 그대로. 빨강(예고)·금(무력화)은 벌의 그림·띠에서 막는다 (시험).
 
 const PATH := "res://data/feel/boss_fx_frame.tres"
+## 정예·중장 틀 (메인 12-17 효과 균형 판: 정예 0.36·중장 0.71배로 목표 밑, 보통·어려움 같음): 등급(TierLookData.tier)으로 고른다.
+## 정예 = 영웅 1단계(보통)·2단계(어려움), 중장 = 2·3단계. 군대 벌(waegun_fx 등)은 졸병과 같이 쓰므로 벌이 아니라 등급에 건다.
+const TIER_PATHS := {1: "res://data/feel/elite_fx_frame.tres", 2: "res://data/feel/mid_fx_frame.tres"}
 const BASE_TIER := 3
 
 ## 난이도(보통·어려움·지옥 = SkillGrowthData.mode)마다 영웅 성장 몇 단계 급인지. 난이도 모름(-1, 시험·도구)은 보통.
@@ -43,6 +46,7 @@ const BASE_TIER := 3
 @export var strike_shake: PackedFloat32Array = PackedFloat32Array()
 
 static var _cached: BossFxFrame
+static var _tiers := {}
 static var _made := {}
 
 
@@ -50,6 +54,19 @@ static func data() -> BossFxFrame:
 	if _cached == null:
 		_cached = load(PATH) as BossFxFrame if ResourceLoader.exists(PATH) else BossFxFrame.new()
 	return _cached
+
+
+## 이 적의 틀: 벌에 걸린 틀(대장) → 등급 틀(정예·중장) → 없음 (졸병, 틀 없는 대장은 예전 그대로).
+static func of(d: EnemyData, fx: EnemyFxSet) -> BossFxFrame:
+	if fx and fx.frame:
+		return fx.frame
+	var t := TierLookData.tier(d)
+	if not TIER_PATHS.has(t):
+		return null
+	if not _tiers.has(t):
+		var path: String = TIER_PATHS[t]
+		_tiers[t] = load(path) as BossFxFrame if ResourceLoader.exists(path) else null
+	return _tiers[t]
 
 
 ## 이번 난이도의 등급 (영웅 성장 단계 번호). pilsal = 필살 공격이면 pilsal_tier 이상.
@@ -80,7 +97,7 @@ func free_radius(v: SkillVfxData, t: int) -> float:
 func staged(v: SkillVfxData, t: int, ramp: VfxRamp, tint: Color) -> SkillVfxData:
 	if v == null:
 		return null
-	var key := "%d:%d:%d:%s" % [v.get_instance_id(), t, ramp.get_instance_id() if ramp else 0, tint.to_html()]
+	var key := "%d:%d:%d:%d:%s" % [get_instance_id(), v.get_instance_id(), t, ramp.get_instance_id() if ramp else 0, tint.to_html()]
 	var kept: SkillVfxData = _made.get(key)
 	if kept:
 		return kept
