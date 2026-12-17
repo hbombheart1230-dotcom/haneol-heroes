@@ -213,7 +213,7 @@ static func strike(e: Enemy) -> void:
 		origin = EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
 	var sc := _scale(e, fx)
 	var boost := fx.boost() if fx else 1.0
-	var fr := BossFxFrame.of(e.data, fx)  # 대장 벌 틀 → 정예·중장 등급 틀 (12-17)
+	var fr := frame_of(e.data, fx)  # 대장 벌 틀 → 정예·중장 등급 틀 (12-17)
 	var t := fr.tier(SkillGrowthData.mode, is_pilsal(e, d)) if fr else 0  # 필살은 보통에서도 4단계 급 (12-16)
 	s = framed(s, fx, t, fr)
 	i = framed(i, fx, t, fr)
@@ -345,7 +345,7 @@ static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = nu
 
 
 ## 대장 틀(EnemyFxSet.frame)에 맞춘 사본 — 이번 난이도 등급 (보통 3단계 급, 어려움·지옥 4단계 급). 틀 없으면 그대로.
-## t ≥ 0이면 그 등급 (필살 4단계 급). fr = 쓸 틀 (비면 벌 틀 — 정예·중장 등급 틀은 BossFxFrame.of로 받아 넘긴다).
+## t ≥ 0이면 그 등급 (필살 4단계 급). fr = 쓸 틀 (비면 벌 틀 — 정예·중장 등급 틀은 frame_of로 받아 넘긴다).
 static func framed(v: SkillVfxData, fx: EnemyFxSet, t: int = -1, fr: BossFxFrame = null) -> SkillVfxData:
 	if fr == null and fx:
 		fr = fx.frame
@@ -362,3 +362,10 @@ static func is_pilsal(e: Enemy, d: EnemyAttackData) -> bool:
 		return true
 	var b := BossBigBeat.of(e)
 	return b != null and b.in_chain(d)
+
+
+## 이 적의 틀: 벌에 걸린 틀(대장) → 등급 틀(정예·중장) → 없음 (졸병, 틀 없는 대장은 예전 그대로). BossFxFrame.of였던 것 (12-18 순환 끊기).
+static func frame_of(d: EnemyData, fx: EnemyFxSet) -> BossFxFrame:
+	if fx and fx.frame:
+		return fx.frame
+	return BossFxFrame.tier_frame(TierLookData.tier(d))

@@ -91,11 +91,9 @@ static func is_gold(c: Color) -> bool:
 	return c.s > 0.12 and c.v > 0.45 and c.h * 360.0 > 25.0 and c.h * 360.0 < 55.0
 
 
-## 이 적의 틀: 벌에 걸린 틀(대장) → 등급 틀(정예·중장) → 없음 (졸병, 틀 없는 대장은 예전 그대로).
-static func of(d: EnemyData, fx: EnemyFxSet) -> BossFxFrame:
-	if fx and fx.frame:
-		return fx.frame
-	var t := TierLookData.tier(d)
+## 등급 틀 (정예·중장, 12-17): 등급 번호 → 틀 (없으면 null). 벌 틀이 먼저인 고르기는 EnemyAttackFx.frame_of.
+## 전역 클래스 순환 막기 (12-18, 20.2·20.11 폰 내보내기 깨짐): 이 파일은 EnemyFxSet·EnemyData·TierLookData를 형으로 부르지 않는다 — fx는 형 없이 받아 필드만 읽는다.
+static func tier_frame(t: int) -> BossFxFrame:
 	if not TIER_PATHS.has(t):
 		return null
 	if not _tiers.has(t):
@@ -129,22 +127,22 @@ func free_radius(v: SkillVfxData, t: int) -> float:
 
 
 ## 벌 하나에 맞춘 사본: 새로면 벌의 바닥 밝기(light)로 띠·빛·밝은 심을 고르고, 지금이면 staged 그대로.
-func staged_for(v: SkillVfxData, t: int, fx: EnemyFxSet) -> SkillVfxData:
+func staged_for(v: SkillVfxData, t: int, fx) -> SkillVfxData:
 	if not fresh or fx == null:
 		return staged(v, t, fx.frame_ramp if fx else null, fx.ground_tint if fx else Color(0, 0, 0, 0))
-	var ramp := fx.frame_ramp if fx.light < 0.5 else fx.lit_ramp  # 어두운 바닥: 그림 제 색(빈 lit_ramp) 또는 밝은 띠
+	var ramp: VfxRamp = fx.frame_ramp if fx.light < 0.5 else fx.lit_ramp  # 어두운 바닥: 그림 제 색(빈 lit_ramp) 또는 밝은 띠
 	return staged(v, t, ramp, fx.ground_tint, fx)
 
 
 ## 이번 바닥의 빛 상한 (새로): 어두운 바닥 4단계 급이면 더 높게.
-func cap_for(t: int, fx: EnemyFxSet) -> float:
+func cap_for(t: int, fx) -> float:
 	if not fresh or fx == null:
 		return glow_cap
 	return fresh_glow_cap_dark if fx.light >= 0.5 and t > BASE_TIER else fresh_glow_cap
 
 
 ## 틀에 맞춘 사본 (한 번 만들어 둠). ramp = 벌 띠 (비면 그림 색 그대로), tint = 바닥 먹 색. fx = 새로 (밝은 심·빛 상한).
-func staged(v: SkillVfxData, t: int, ramp: VfxRamp, tint: Color, fx: EnemyFxSet = null) -> SkillVfxData:
+func staged(v: SkillVfxData, t: int, ramp: VfxRamp, tint: Color, fx = null) -> SkillVfxData:
 	if v == null:
 		return null
 	var key := "%d:%d:%d:%d:%s:%d" % [get_instance_id(), v.get_instance_id(), t, ramp.get_instance_id() if ramp else 0,
@@ -176,7 +174,7 @@ func staged(v: SkillVfxData, t: int, ramp: VfxRamp, tint: Color, fx: EnemyFxSet 
 
 
 ## 잔향 → 바닥 먹 웅덩이 (본 그림의 사본에서). 새로(fx): 밝은 심 → 잔향 (바닥은 예고 자리 자국이 대신, EnemyAttackFx.mark_telegraph).
-func _stack(main: SkillVfxData, tint: Color, fx: EnemyFxSet = null) -> VfxStackData:
+func _stack(main: SkillVfxData, tint: Color, fx = null) -> VfxStackData:
 	var e := SkillVfxData.new()
 	e.count = 0
 	e.decal = main.decal
@@ -216,7 +214,7 @@ func _stack(main: SkillVfxData, tint: Color, fx: EnemyFxSet = null) -> VfxStackD
 
 
 ## 밝은 심 (새로): 본 그림 모양 그대로 아주 짧게 + 큰 더하기 번쩍 (벌 core_color). 바닥 밝기 light로 먹(작게)~빛(크게).
-func core(main: SkillVfxData, fx: EnemyFxSet) -> SkillVfxData:
+func core(main: SkillVfxData, fx) -> SkillVfxData:
 	var c := SkillVfxData.new()
 	c.count = 0
 	c.gold_ring = false
@@ -244,7 +242,7 @@ func core(main: SkillVfxData, fx: EnemyFxSet) -> SkillVfxData:
 var _marks := {}
 
 
-func mark_vfx(fx: EnemyFxSet) -> SkillVfxData:
+func mark_vfx(fx) -> SkillVfxData:
 	if not fresh or fx == null or fx.mark_art == null:
 		return null
 	var m: SkillVfxData = _marks.get(fx)
@@ -264,7 +262,7 @@ func mark_vfx(fx: EnemyFxSet) -> SkillVfxData:
 var _links := {}
 
 
-func link_vfx(fx: EnemyFxSet) -> SkillVfxData:
+func link_vfx(fx) -> SkillVfxData:
 	if not fresh or fx == null or fx.mark_art == null or link_count <= 0:
 		return null
 	var l: SkillVfxData = _links.get(fx)

@@ -16,8 +16,8 @@ func test_elite_and_mid_get_tier_frames() -> void:
 	var mid := _enemy("res://data/enemies/waegun_gunner_captain.tres")
 	assert_int(TierLookData.tier(elite)).is_equal(1)
 	assert_int(TierLookData.tier(mid)).is_equal(2)
-	var fe := BossFxFrame.of(elite, elite.attack_fx)
-	var fm := BossFxFrame.of(mid, mid.attack_fx)
+	var fe := EnemyAttackFx.frame_of(elite, elite.attack_fx)
+	var fm := EnemyAttackFx.frame_of(mid, mid.attack_fx)
 	assert_object(fe).is_not_null()
 	assert_object(fm).is_not_null()
 	for m in [0, 1, 2]:
@@ -31,7 +31,7 @@ func test_grunt_has_no_frame_even_on_shared_army_set() -> void:
 	var grunt := EnemyData.new()
 	grunt.attack_fx = elite.attack_fx
 	assert_int(TierLookData.tier(grunt)).is_equal(0)
-	assert_object(BossFxFrame.of(grunt, grunt.attack_fx)).is_null()
+	assert_object(EnemyAttackFx.frame_of(grunt, grunt.attack_fx)).is_null()
 	assert_object(elite.attack_fx.frame).is_null()  # 군대 벌 자체에는 틀을 걸지 않는다
 
 
@@ -39,7 +39,7 @@ func test_boss_set_frame_wins() -> void:
 	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
 	var boss := EnemyData.new()
 	boss.is_boss = true
-	assert_object(BossFxFrame.of(boss, fx)).is_same(fx.frame)
+	assert_object(EnemyAttackFx.frame_of(boss, fx)).is_same(fx.frame)
 
 
 ## 등급이 낮을수록 작고 옅다 (정예 1 < 중장 2 < 대장 3), 같은 그림에서 틀마다 사본이 섞이지 않는다.
@@ -53,8 +53,8 @@ func test_tier_frames_scale_below_boss() -> void:
 			v = a
 			break
 	assert_object(v).is_not_null()
-	var fe := BossFxFrame.of(elite, fx)
-	var fm := BossFxFrame.of(mid, mid.attack_fx)
+	var fe := EnemyAttackFx.frame_of(elite, fx)
+	var fm := EnemyAttackFx.frame_of(mid, mid.attack_fx)
 	var boss := BossFxFrame.data()
 	assert_float(fe.free_radius(v, fe.tier(0))).is_less(fm.free_radius(v, fm.tier(0)))
 	assert_float(fm.free_radius(v, fm.tier(0))).is_less(boss.free_radius(v, boss.tier(0)))
