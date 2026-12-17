@@ -2,15 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/data/skill_stage_look.gd" id="1_look"]
 [ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="2_acc"]
-[ext_resource type="Resource" path="res://data/vfx/stage_look/gw_crown_ring.tres" id="v_crown"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gw_new/crown_ring_white.tres" id="v_crown"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gw_new/conq_flash.tres" id="v_flash"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gw_new/conq_wave_outer.tres" id="v_wave"]
 
 ; (바닥 불빛 a4는 흰 얼룩으로 보여 뺌; 모두 0.15초 늦춤: 발동 순간이 아니라 도장이 찍히는 순간에)
 ; 12-17 효과 손질 '새로' (광개토 효과): 정복자 4단계 새 모양 — 정점 흰 번쩍 → 금 왕관 고리(0.9) + 크고 흰 충격파(1.7, 0.12초) → 도장 밑 바닥 불빛 1.2초.
-[ext_resource type="Resource" path="res://data/vfx/stage_look/gw_side_bolt.tres" id="v_bolt"]
 [ext_resource type="Resource" path="res://data/vfx/stage_look/gw_crack.tres" id="v_crack"]
-; 12-17 합침: yi 효과 균형 판(gw_conqueror)의 옆 번개·큰 땅 갈라짐을 더함 (왕관 고리는 겹쳐 이쪽 것), 도장 박자로 0.15초 늦춤.
+; 12-17 합침: yi 효과 균형 판(gw_conqueror)의 큰 땅 갈라짐을 더함 (옆 번개는 적을 가려 뺌, 왕관 고리는 흰빛 사본 — Codex 12-17) (왕관 고리는 겹쳐 이쪽 것), 도장 박자로 0.15초 늦춤.
 [sub_resource type="Resource" id="a1"]
 script = ExtResource("2_acc")
 from_stage = 4
@@ -38,16 +37,6 @@ size_k = 1.7
 delay = 0.27
 min_gap = 0.0
 
-[sub_resource type="Resource" id="y4b"]
-script = ExtResource("2_acc")
-from_stage = 4
-vfx = ExtResource("v_bolt")
-points = PackedVector2Array(-1.0, 0, 1.0, 0)
-size_k = 0.7
-delay = 0.25
-step = 0.06
-min_gap = 0.15
-
 [sub_resource type="Resource" id="y4c"]
 script = ExtResource("2_acc")
 from_stage = 4
@@ -61,4 +50,4 @@ min_gap = 0.15
 script = ExtResource("1_look")
 pick = 1
 base_radius = 250.0
-a = Array[ExtResource("2_acc")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("y4c"), SubResource("y4b")])
+a = Array[ExtResource("2_acc")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("y4c")])

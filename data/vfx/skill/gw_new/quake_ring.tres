@@ -2,12 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="2_tex"]
-[ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto_gold.tres" id="ramp_gw"]
 
 ; 12-17 효과 손질 '새로' (광개토 효과): 뇌진격 흰 공 둘레 빛 고리 — 붓 고리가 퍼지며 밝은 금빛 번짐 (1단계부터, 단계마다 커짐).
+; 12-17 금빛 규칙(메인: 금 = 무력화, 예외는 정복자 옥쇄·세종 정음진만): 흰빛 사본 — 램프 없이 흰 그림, 빛도 흰빛.
 [resource]
 script = ExtResource("1_vfx")
-ramp = ExtResource("ramp_gw")
 count = 0
 decal = ExtResource("2_tex")
 decal_size = 200.0
@@ -15,7 +14,7 @@ decal_time = 0.38
 decal_grow = 1.6
 decal_fade_in = 0.03
 glow = 0.55
-glow_color = Color(1, 0.9, 0.6, 1)
+glow_color = Color(1, 0.98, 0.94, 1)
 glow_size = 1.1
 art_fill = 0.9
 gold_ring = false
