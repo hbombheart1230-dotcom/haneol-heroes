@@ -33,6 +33,8 @@
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_press.tres" id="bp_tsushima_pirate_chief_press"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_rays.tres" id="sj_constellation_rays"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_constellation.tres" id="sj_constellation_now"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/gw_conq_seal_split_cue.tres" id="gw_seal_split"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/gw_conq_seal_cue.tres" id="gw_seal_first"]
 
 [resource]
 script = ExtResource("1_tt")
@@ -286,4 +288,12 @@ items = Array[Dictionary]([{
 "values": [ExtResource("sj_constellation_rays"), ExtResource("sj_constellation_now")]
 }],
 "values": [0, 1]
+}, {
+"default": 0,
+"id": &"gw_seal",
+"label": "정복자 옥쇄",
+"names": ["지금", "시안", "첫판"],
+"prop": "kit:counter:flip_cue",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [null, ExtResource("gw_seal_split"), ExtResource("gw_seal_first")]
 }])

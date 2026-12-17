@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FlipbookCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flipbook_cue.gd" id="1_cue"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/gw_conq_seal_drop.tres" id="2_fb"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/gw_conq_seal_mark.tres" id="3_mark"]
+
+[sub_resource type="Resource" id="Cue_mark"]
+script = ExtResource("1_cue")
+flipbook = ExtResource("3_mark")
+delay = 0.194
+fit_k = 1.0
+
+[resource]
+resource_name = "정복자 옥쇄 시안 (12-18 사용자 '옥새 너무 가려'): 위 짧은 떨어짐·박힘 + 적 밑 자국"
+script = ExtResource("1_cue")
+flipbook = ExtResource("2_fb")
+fit_k = 1.0
+also = Array[ExtResource("1_cue")]([SubResource("Cue_mark")])
