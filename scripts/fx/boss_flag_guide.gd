@@ -78,6 +78,7 @@ func _process(delta: float) -> void:
 			boss.remove_meta(META)
 		queue_free()
 		return
+	z_index = d.answer_z if BossPilsalAnswer.answering(boss) and d.answer_z > 0 else ShotTrailData.default().shot_z - 2  # 답 창엔 맞음 섬광(20) 위 (12-18 Codex)
 	queue_redraw()
 
 

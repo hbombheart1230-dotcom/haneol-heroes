@@ -30,6 +30,8 @@ extends Resource
 @export var answer_near_mult: float = 1.35
 @export var answer_near_arrow: float = 84.0
 @export var answer_near_lift: float = 120.0
+## 답 창 동안 안내 층 z (맞음 섬광 20 위, Codex v8 '고리·화살이 보스 효과에 덮임'). 0 = 평소 층 그대로.
+@export var answer_z: int = 22
 ## 군기 둘레 숨쉬는 붓 고리 반지름(px) (Codex 12-17 '줄 끝이 약함'). 0이면 끔.
 @export var guide_ring: float = 62.0
 
