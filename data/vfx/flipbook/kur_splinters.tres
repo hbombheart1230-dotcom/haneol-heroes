@@ -16,3 +16,4 @@ size_px = 380.0
 rotate_with_dir = false
 z_index = 2
 erode_from = 0.55
+boil_px = 1.0

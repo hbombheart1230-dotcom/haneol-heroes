@@ -1,6 +1,8 @@
 """여러 장 효과 시트 자르기·맞추기 (12-17, FlipbookData용).
 
-Codex image_gen 시트(한 장에 cols x rows 칸) → 같은 크기 칸 아틀라스 + 기준점.
+칸 출처 셋 다 받는다 → 같은 크기 칸 아틀라스 + 기준점:
+- Codex image_gen 시트 (한 장에 cols x rows 칸): sheet = PNG 파일.
+- 영상에서 뽑은 칸 · 3D를 구운 칸 (낱장 PNG들): sheet = 폴더 (이름 차례로) 또는 "폴더/*.png" 같은 글롭, --every N으로 N장마다 하나.
 - 배경: 투명이면 그대로, 아니면 --key 색(기본 #00FF00)을 알파로 뺀다. 알파 --cut 밑(옅은 안개)은 0으로.
 - 칸 고르기: --pick 0,1,2,3,5 (어긋난 칸 빼기·차례 바꾸기).
 - 맞추기(--align): 칸마다 기준점을 찾아 모든 칸에서 같은 자리(--pivot)에 놓는다.
@@ -11,7 +13,9 @@ Codex image_gen 시트(한 장에 cols x rows 칸) → 같은 크기 칸 아틀�
 쓰임: python tools/vfx/flipbook_sheet.py sheet.png --cols 3 --rows 2 --cell 256 --align left --pivot 0.12,0.6 --out assets/vfx/flipbook/x.png
 """
 import argparse
+import glob
 import json
+import os
 
 import numpy as np
 from PIL import Image
@@ -55,10 +59,12 @@ def main():
     p.add_argument("--cols", type=int, default=3)
     p.add_argument("--rows", type=int, default=2)
     p.add_argument("--pick", default="")
+    p.add_argument("--every", type=int, default=1, help="낱장 폴더에서 N장마다 하나 (영상 칸)")
     p.add_argument("--cell", type=int, default=256, help="출력 칸 한 변 px")
     p.add_argument("--align", default="centroid")
     p.add_argument("--pivot", default="0.5,0.5", help="출력 칸 안 기준점 (0~1)")
     p.add_argument("--cut", type=int, default=14, help="이 알파 밑은 0 (옅은 안개)")
+    p.add_argument("--alpha-gamma", type=float, default=1.0, help="알파 ** 이 값 (2 = 반투명 번짐 띠를 부드럽게 걷음, 진한 획은 그대로)")
     p.add_argument("--key", default="00FF00")
     p.add_argument("--margin", type=float, default=0.03)
     p.add_argument("--out-cols", type=int, default=0)
@@ -66,12 +72,31 @@ def main():
     p.add_argument("--preview", default="")
     o = p.parse_args()
 
-    src = np.array(Image.open(o.sheet).convert("RGBA"))
-    src = key_out(src, [int(o.key[i:i + 2], 16) for i in (0, 2, 4)], 60)
-    src[..., 3] = np.where(src[..., 3] < o.cut, 0, src[..., 3])
-    H, W = src.shape[:2]
-    ch, cw = H // o.rows, W // o.cols
-    cells = [src[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw] for r in range(o.rows) for c in range(o.cols)]
+    key = [int(o.key[i:i + 2], 16) for i in (0, 2, 4)]
+
+    def clean(a):
+        a = key_out(a, key, 60)
+        if o.alpha_gamma != 1.0:
+            a[..., 3] = (255.0 * (a[..., 3] / 255.0) ** o.alpha_gamma).astype(np.uint8)
+        a[..., 3] = np.where(a[..., 3] < o.cut, 0, a[..., 3])
+        return a
+
+    files = sorted(glob.glob(os.path.join(o.sheet, "*.png"))) if os.path.isdir(o.sheet) else \
+        (sorted(glob.glob(o.sheet)) if any(ch_ in o.sheet for ch_ in "*?") else [])
+    if files:  # 낱장 (영상 칸·3D 구운 칸): 가장 큰 크기 칸에 가운데 맞춰 넣는다
+        ims = [np.array(Image.open(f).convert("RGBA")) for f in files[::max(o.every, 1)]]
+        ch, cw = max(a.shape[0] for a in ims), max(a.shape[1] for a in ims)
+        cells = []
+        for a in ims:
+            pad = np.zeros((ch, cw, 4), np.uint8)
+            y, x = (ch - a.shape[0]) // 2, (cw - a.shape[1]) // 2
+            pad[y:y + a.shape[0], x:x + a.shape[1]] = clean(a)
+            cells.append(pad)
+    else:
+        src = clean(np.array(Image.open(o.sheet).convert("RGBA")))
+        H, W = src.shape[:2]
+        ch, cw = H // o.rows, W // o.cols
+        cells = [src[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw] for r in range(o.rows) for c in range(o.cols)]
     picks = [int(s) for s in o.pick.split(",")] if o.pick else list(range(len(cells)))
     cells = [cells[i] for i in picks]
     anchors = [anchor(c[..., 3].astype(float), o.align) for c in cells]

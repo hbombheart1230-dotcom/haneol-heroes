@@ -40,6 +40,20 @@ extends Resource
 @export var erode_from: float = 1.0
 ## 붓 셰이더를 아예 안 씀 (그리기 묶음이 더 잘 묶인다).
 @export var plain: bool = false
+@export_group("손맛 층 (조사 12-17: 끊어 치기·끓음·그라디언트 사라짐·오버슈트·빛)")
+## 셰이더 움직임(끓음)을 끊는 박자 (12 = on twos, 0 = 끊지 않음).
+@export var step_fps: float = 12.0
+## 끓는 선 떨림 (칸 px, 0 = 끔).
+@export var boil_px: float = 0.0
+## 마를 때 갉아지는 가장자리 폭 (알파 몫, 0 = 끔) · 그 색 그라디언트 (비면 먹 한 색).
+@export var burn_width: float = 0.0
+@export var burn_ramp: Texture2D
+## 오버슈트: 나올 때 크기가 1 + overshoot까지 넘쳤다가 pop_time초에 1로 (0 = 끔).
+@export var overshoot: float = 0.0
+@export var pop_time: float = 0.12
+## 빛 한 층: 타격 칸(hit_frames 첫째)에서 밝은 곳에 이만큼 빛을 더하고 glow_time초에 빠진다 (0 = 끔).
+@export var glow: float = 0.0
+@export var glow_time: float = 0.18
 
 
 func count() -> int:
@@ -97,3 +111,24 @@ func cell_uv(i: int) -> Rect2:
 	var h := maxi(hframes, 1)
 	var v := maxi(vframes, 1)
 	return Rect2(float(i % h) / h, float(i / h) / v, 1.0 / h, 1.0 / v)
+
+
+## 붓 셰이더가 필요한가 (하나라도 켜짐).
+func wants_shader() -> bool:
+	return not plain and (reveal_time > 0.0 or erode_from < 1.0 or boil_px > 0.0 or glow > 0.0)
+
+
+## 오버슈트 크기 배율 (나이 t초): 0.85에서 1 + overshoot까지 솟았다가 pop_time에 1.
+func pop_k(t: float) -> float:
+	if overshoot <= 0.0 or pop_time <= 0.0 or t >= pop_time:
+		return 1.0
+	var k := t / pop_time
+	return lerpf(0.85, 1.0 + overshoot, ease(minf(k * 2.0, 1.0), 0.4)) if k < 0.5 else lerpf(1.0 + overshoot, 1.0, ease((k - 0.5) * 2.0, 2.0))
+
+
+## 빛 한 층 세기 (나이 t초): 첫 타격 칸이 보이는 순간 glow, glow_time에 0.
+func glow_at(t: float) -> float:
+	if glow <= 0.0 or hit_frames.is_empty():
+		return 0.0
+	var d := t - frame_start(hit_frames[0])
+	return glow * (1.0 - clampf(d / maxf(glow_time, 0.001), 0.0, 1.0)) if d >= 0.0 else 0.0
