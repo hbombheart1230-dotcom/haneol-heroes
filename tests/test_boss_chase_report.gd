@@ -18,6 +18,10 @@ const STEP := 0.1
 ## '후 ≤ 전 + KITE_SLACK'이면 통과. boss-data e9991b79 뒤 와키(waegun_commander)는 내닫기 없이도 ~620을 지킨다 (전 618·후 622).
 const CLOSE_GAP := 700.0
 const KITE_SLACK := 40.0
+## [시험 기준 변경, 메인 지시 12-17 (통합 경유) '대장 속도 뒤 기대가 맞는지 고쳐 주세요'] 대장 속도 기본 '아주 빠르게'(사용자 20.10) 뒤
+## 대장(와키·대장군·갈다합)은 물러나는 영웅에게 멈춰 서서 공격하느라 5초 뒤 640~745에 머문다 (전 628~707, 후 639~744, 실측 a8b8d032).
+## 막으려던 것은 '영영 못 따라옴'(내닫기 없던 정예 1620~1645) — 후가 KEEP_GAP(800, 그 절반) 안이면 따라붙은 것으로 본다.
+const KEEP_GAP := 800.0
 
 
 func after_test() -> void:
@@ -104,6 +108,8 @@ func test_far_hero_is_caught_sooner_than_before() -> void:
 		if a[0] > 0.0:
 			assert_float(b[0]).override_failure_message("%s not sooner" % id).is_less(a[0])
 		assert_int(b[2]).override_failure_message("%s no chase dash" % id).is_greater(0)
+		if kb[0] <= KEEP_GAP:
+			continue  # 공격 거리에서 버팀 (위 KEEP_GAP)
 		if ka[0] < CLOSE_GAP:
 			assert_float(kb[0]).override_failure_message("%s kite gap (already close)" % id).is_less_equal(ka[0] + KITE_SLACK)
 		else:
