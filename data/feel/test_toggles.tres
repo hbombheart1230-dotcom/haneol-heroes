@@ -117,4 +117,12 @@ items = Array[Dictionary]([{
 "prop": "enabled",
 "res": "res://data/feel/giant_frame.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"hero_hit",
+"label": "영웅 맞음",
+"names": ["새로", "지금"],
+"prop": "on",
+"res": "res://data/feel/hero_hit_flash.tres",
+"values": [true, false]
 }])
