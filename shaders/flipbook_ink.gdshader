@@ -36,6 +36,16 @@ uniform sampler2D flow_tex : filter_linear, repeat_disable;
 uniform vec4 next_cell = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float blend = 0.0;
 uniform float flow_scale = 0.0;
+// 장 사이 섞기 (방법 3 가벼운 판, 12-17): 다음 칸 UV 사각·섞는 몫·바깥으로 미는 몫 (방사 흐름). mix_k 0이면 예전 그대로.
+uniform float mix_k = 0.0;
+uniform float flow_push = 0.0;
+
+vec4 cell_tex(sampler2D t, vec4 r, vec2 l) {
+	vec2 cl = clamp(l, vec2(0.0), vec2(1.0));
+	float inside = step(abs(l.x - cl.x) + abs(l.y - cl.y), 0.0001);
+	return texture(t, r.xy + cl * r.zw) * inside;
+}
+
 // 갉아지는 가장자리 폭 (0 = 끔) · 그라디언트 맵 (왼쪽 = 가장자리 바로, 오른쪽 = 안쪽; 비면 ink 한 색).
 uniform float burn_width = 0.0;
 uniform bool use_ramp = false;
@@ -68,6 +78,11 @@ void fragment() {
 		vec4 a = texture(TEXTURE, cell.xy + clamp(lw - f * blend, 0.0, 1.0) * cell.zw);
 		vec4 b = texture(TEXTURE, next_cell.xy + clamp(lw + f * (1.0 - blend), 0.0, 1.0) * next_cell.zw);
 		c = mix(a, b, blend) * vcol;
+	} else if (mix_k > 0.0) {  // 장 사이 섞기 (방법 3 가벼운 판): 지금 칸은 조금 커지며(바깥으로 흘러) 다음 칸은 조금 작은 데서 다가오며 겹친다
+		vec2 d = luv - vec2(0.5);
+		vec4 a = cell_tex(TEXTURE, cell, vec2(0.5) + d / (1.0 + flow_push * mix_k));
+		vec4 b = cell_tex(TEXTURE, next_cell, vec2(0.5) + d * (1.0 + flow_push * (1.0 - mix_k)));
+		c = mix(a, b, mix_k) * vcol;
 	}
 	float n = texture(noise_tex, luv * noise_uv).r;
 	float u = clamp(dot(luv - vec2(0.5), normalize(axis)) + 0.5, 0.0, 1.0);

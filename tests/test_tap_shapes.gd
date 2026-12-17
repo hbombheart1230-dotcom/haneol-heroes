@@ -105,7 +105,10 @@ func test_yi_fan_wave_reaches_near_first() -> void:
 func test_yi_fan_draws_wave_and_lunges_toward_target() -> void:
 	var s := YI.kit.tap as HaeryongSkill
 	_enemy(Vector2(0, 120))
+	var was := FlipbookSwitch.is_on()
+	FlipbookSwitch._d.on = false  # 한 장 먹 용 길 ('여러 장 효과' 지금) — 새로면 칸 넘기는 용이 대신 (test_flipbook)
 	s.cast(ctx, 0.0)
+	FlipbookSwitch._d.on = was
 	if s.dragon:  # 먹 용 (12-08): 부채 파도 마루 대신 용 하나
 		var dr: Array = get_children().filter(func(c: Node) -> bool: return c is InkDragonFx)
 		assert_int(dr.size()).is_equal(1)
@@ -252,7 +255,8 @@ func test_gw_quake_189_circle() -> void:
 	assert_object(q.fan).is_null()
 	assert_float(q.stun_time).is_equal_approx(0.5, 0.001)
 	assert_float(q.boss_stun_mult).is_equal_approx(0.4, 0.001)
-	assert_str(q.vfx_impact.resource_path).is_equal("res://data/vfx/skill/gwanggaeto_quake_ring_land.tres")
+	# 기본 = '광개토 효과' 새로 (12-17, 시험 기준 변경: 같은 원 그림 사본 + 단계 모양 stage_look) — 지금 = gwanggaeto_quake_ring_land
+	assert_str(q.vfx_impact.resource_path).is_equal("res://data/vfx/skill/gw_new/quake_land_new.tres")
 	assert_int(q.vfx_impact.aim).is_equal(SkillVfxData.Aim.RADIAL)
 	assert_object(q.ring_crack).is_not_null()
 	assert_float(q.ring_crack.deg).is_equal(360.0)

@@ -60,6 +60,11 @@ extends Resource
 ## 빛 한 층: 타격 칸(hit_frames 첫째)에서 밝은 곳에 이만큼 빛을 더하고 glow_time초에 빠진다 (0 = 끔).
 @export var glow: float = 0.0
 @export var glow_time: float = 0.18
+@export_group("장 사이 섞기 (방법 3 가벼운 판, 12-17)")
+## 0보다 크면 칸 끝 이 몫 동안 다음 칸으로 섞어 넘어간다 (1 = 칸 내내 섞음). 0 = 칸이 툭 바뀜.
+@export_range(0.0, 1.0) var blend: float = 0.0
+## 섞는 동안 가운데에서 바깥으로 미는 몫 (퍼지는 터짐·충격파: 흐름 지도 대신 방사 흐름). 0 = 그냥 겹쳐 섞기.
+@export var flow_push: float = 0.0
 
 
 func count() -> int:
@@ -104,6 +109,23 @@ func frame_at(t: float) -> int:
 	return n - 1
 
 
+## t초에 칸 i에서 다음 칸으로 섞는 몫 (0~1, 순수 계산). 마지막 칸·섞기 끔이면 0.
+func mix_at(t: float, i: int) -> float:
+	if blend <= 0.0 or i < 0 or (i >= count() - 1 and not loop):
+		return 0.0
+	var span := length()
+	if loop and span > 0.0 and t >= span:
+		t = fmod(t, span)
+	var d := hold(i) / maxf(fps, 0.001)
+	var into := clampf((t - frame_start(i)) / maxf(d, 0.0001), 0.0, 1.0)
+	return clampf((into - (1.0 - blend)) / blend, 0.0, 1.0)
+
+
+## 첫 타격 칸이 시작하는 시각 (초, 타격 칸 없으면 0): 박히는 칸을 기술 박자에 맞출 때 그만큼 일찍 건다.
+func hit_time() -> float:
+	return frame_start(hit_frames[0]) if not hit_frames.is_empty() else 0.0
+
+
 ## i번 칸이 시작하는 시각 (초).
 func frame_start(i: int) -> float:
 	var s := 0.0
@@ -121,7 +143,7 @@ func cell_uv(i: int) -> Rect2:
 
 ## 붓 셰이더가 필요한가 (하나라도 켜짐).
 func wants_shader() -> bool:
-	return not plain and (reveal_time > 0.0 or erode_from < 1.0 or boil_px > 0.0 or glow > 0.0 or flow != null)
+	return not plain and (reveal_time > 0.0 or erode_from < 1.0 or boil_px > 0.0 or glow > 0.0 or flow != null or blend > 0.0)
 
 
 ## 오버슈트 크기 배율 (나이 t초): 0.85에서 1 + overshoot까지 솟았다가 pop_time에 1.

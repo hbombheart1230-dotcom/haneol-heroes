@@ -90,6 +90,8 @@ func has_bolt() -> bool:
 @export var strip_width: float = 110.0
 @export var strip_time: float = 0.5
 @export var strip_reveal: float = 0.15
+## 띠 빛: 흰 심·양옆 빛 번짐·그을린 길·길 위 벼락 (12-17 효과 손질, StripLightData). 비면 없음.
+@export var strip_light: StripLightData
 
 @export_group("강화 단계")
 ## 기술 강화 단계(SkillDef.vfx_level)마다: 크기, 입자 수, 빛 세기가 늘어난다.
@@ -204,6 +206,10 @@ enum PieceMode { RADIAL, SCROLL }
 @export_group("연출 · 바늘과 눈금 (해시계)")
 ## true면 조각과 함께 그림자 바늘이 한 바퀴 돈다 (붓 획 그림).
 @export var sweep_hand: bool = false
+## 단계 모양 (12-17 '새로', 해시계: 반쪽 판 → 바늘 → 눈금 번쩍): 단계마다 보일 조각 몫 (비면 다), 바늘·눈금 번쩍이 나오는 단계.
+@export var piece_share_by_stage: PackedFloat32Array = PackedFloat32Array()
+@export var hand_from_stage: int = 0
+@export var tick_from_stage: int = 0
 @export var hand_color: Color = Color(0.1, 0.08, 0.06, 0.85)
 @export var hand_width: float = 34.0
 ## 바늘 길이 (그림 지름 대비, 축에서 끝까지). 그림 바늘(hand_art)은 이 길이의 15%만큼 축 뒤로 나온다.

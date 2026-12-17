@@ -38,6 +38,7 @@ split_scale = 0.7
 
 [resource]
 script = ExtResource("1_ai")
+tell_near_fill_alpha = 0.4
 max_melee_tokens = 4
 engage_radius = 280.0
 hold_radius = 200.0

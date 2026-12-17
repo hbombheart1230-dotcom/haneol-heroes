@@ -33,12 +33,13 @@ static func cue_on(c: FlipbookCue, stage: int) -> bool:
 
 
 ## 기술 한 순간 (FlipbookCue): 스위치 '여러 장 효과'가 새로일 때만. 늦게 터지는 것도 게임 시간 (FxBeatPlay와 같음).
-static func cue(c: FlipbookCue, stage: int, pos: Vector2, dir: Vector2, r: float) -> void:
+## extra: 부른 쪽이 더하는 늦춤 (박히는 칸을 뒤 박자에 맞출 때, 음수면 그만큼 일찍 = 바로).
+static func cue(c: FlipbookCue, stage: int, pos: Vector2, dir: Vector2, r: float, extra: float = 0.0) -> void:
 	if not cue_on(c, stage):
 		return
 	for more in c.also:  # 겹 (바닥 자국·먼지·튀는 조각을 따로: 깊이)
 		if more != c:
-			cue(more, stage, pos, dir, r)
+			cue(more, stage, pos, dir, r, extra)
 	var fb := Feedback.instance
 	if fb == null or fb.decals == null or not fb.decals.is_inside_tree():
 		return
@@ -46,11 +47,12 @@ static func cue(c: FlipbookCue, stage: int, pos: Vector2, dir: Vector2, r: float
 	var fwd := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.RIGHT
 	var at := pos + (fwd * c.offset.x + fwd.orthogonal() * c.offset.y) * r
 	var fit := r * c.fit_k if c.fit_k > 0.0 else 0.0
-	if c.delay <= 0.0:
+	var delay := c.delay + extra
+	if delay <= 0.0:
 		spawn(c.flipbook, parent, at, fwd, fit)
 		return
 	var ref: WeakRef = weakref(parent)
-	parent.get_tree().create_timer(c.delay, false, true).timeout.connect(func() -> void:
+	parent.get_tree().create_timer(delay, false, true).timeout.connect(func() -> void:
 		var p := ref.get_ref() as Node
 		if p and p.is_inside_tree():
 			spawn(c.flipbook, p, at, fwd, fit))
@@ -111,6 +113,12 @@ func _process(delta: float) -> void:
 		scale = _base * data.pop_k(_t)
 	_flow(f)
 	_ink()
+	if _mat and data.blend > 0.0:  # 장 사이 섞기 (방법 3 가벼운 판)
+		var nf := data.cell((f + 1) % data.count())
+		var r := data.cell_uv(nf)
+		_mat.set_shader_parameter("next_cell", Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
+		_mat.set_shader_parameter("mix_k", data.mix_at(_t, f))
+		_mat.set_shader_parameter("flow_push", data.flow_push)
 
 
 func _show(f: int) -> void:

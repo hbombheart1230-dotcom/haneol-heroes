@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/stage34/gw_s4.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto.tres" id="ramp_gw"]
+
+; 12-17 효과 손질 '새로' (광개토 효과): 뇌진격 2단계부터 땅 갈라짐 (낙뢰 4단계 갈라진 땅 그림), 틈 안쪽 주황 빛 (가산 번짐).
+; 12-17 시끄러움: 갈라짐 빛 0.55 → 0.35 (색은 그대로, 사용자 12-17 금 허용).
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_gw")
+count = 0
+decal = ExtResource("2_tex")
+decal_size = 220.0
+decal_time = 1.0
+decal_grow = 1.15
+decal_fade_in = 0.05
+glow = 0.35
+glow_color = Color(1, 0.55, 0.15, 1)
+glow_size = 0.75
+flicker = 0.2
+art_fill = 0.9
+gold_ring = false

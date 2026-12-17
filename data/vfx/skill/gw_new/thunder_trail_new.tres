@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="SkillVfxData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gw_layers/stack_scorch.tres" id="gw_scorch"]
+[ext_resource type="Texture2D" path="res://assets/vfx/lightning_strip.png" id="3_strip"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto_gold.tres" id="ramp_gw"]
+[ext_resource type="Script" path="res://scripts/data/strip_light_data.gd" id="sl_script"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_strip.png" id="scorch_tex"]
+
+[sub_resource type="Resource" id="light"]
+script = ExtResource("sl_script")
+core = Color(1, 1, 0.94, 0.75)
+core_k = 0.42
+core_fade = 1.6
+core_by_stage = PackedFloat32Array(0.6, 0.8, 1, 1.1, 1.2)
+bleed = Color(1, 0.96, 0.82, 0.6)
+bleed_k = 2.6
+bleed_by_stage = PackedFloat32Array(0.6, 0.8, 1, 1.15, 1.3)
+scorch = Color(0.06, 0.04, 0.02, 0.72)
+scorch_tex = ExtResource("scorch_tex")
+scorch_k = 1.2
+scorch_time = 1.3
+band_by_stage = PackedFloat32Array(1, 1.08, 1.16, 1.24, 1.32)
+bolts_by_stage = PackedInt32Array(0, 1, 2, 3, 4)
+bolt_beat = 0.05
+bolt_k = 0.7
+end_bolt_from_stage = 3
+end_k = 1.8
+
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_gw")
+shape = 3
+count = 7
+aim = 0
+speed = Vector2(260, 560)
+damping = 6.0
+spawn_radius = 48.0
+life = Vector2(0.25, 0.45)
+size = Vector2(14.4, 24)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.8
+color = Color(1, 0.93, 0.3, 1)
+color_end = Color(0.5, 0.26, 0.06, 0)
+accent_every = 4
+accent_color = Color(1, 0.98, 0.88, 1)
+bolt_segments = 7
+bolt_jitter = 28.0
+bolt_width = 14.0
+bolt_time = 0.22
+bolt_height = 220.0
+bolt_color = Color(1, 0.932, 0.32, 1)
+strip = ExtResource("3_strip")
+strip_width = 150.0
+strip_time = 0.6
+strip_reveal = 0.2
+; 12-17 효과 손질 '새로' (광개토 효과): 띠 빛 — 흰 심·양옆 빛 번짐·그을린 길·단계마다 길 위 벼락 0~4 + 3단계부터 끝 큰 벼락 (StripLightData)
+strip_light = SubResource("light")
+gather_time = 0.3
+gather_count = 0
+gather_radius = 200.0
+gather_color = Color(1, 0.95, 0.6, 0.9)
+flicker = 0.8
+growth = true
+; 12-16 가 (사용자 승인): 땅에서 차례로 — 번개 띠가 돌격 길 따라 0.2초에 드러남 (0.08 → 보이게, 남는 시간 0.4 → 0.6), 끝자리 바닥 먹 그을음 1.2초 (겹 gw_layers/stack_scorch)
+stack = ExtResource("gw_scorch")
+gold_ring = false
+ink_shadow = Color(0.06, 0.05, 0.04, 0.85)
+ink_shadow_width = 1.35
+ink_shadow_size = 1.05
