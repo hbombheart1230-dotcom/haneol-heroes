@@ -27,6 +27,7 @@ func _run() -> void:
 	GameSettings.hero_picked = true
 	GameSettings.opening_seen = true
 	GameSettings.story_enabled = false
+	GameSettings.test_toggles["giant_frame"] = 1 if noframe else 0  # 시험판 스위치가 자료를 다시 쓸 때도 같게
 	GiantFrameData.get_default().enabled = not noframe
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
