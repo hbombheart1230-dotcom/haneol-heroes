@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="light"]
 script = ExtResource("sl_script")
-core = Color(1, 1, 0.94, 0.85)
+core = Color(1, 1, 0.94, 0.75)
 core_k = 0.42
 core_fade = 1.6
 core_by_stage = PackedFloat32Array(0.6, 0.8, 1, 1.1, 1.2)

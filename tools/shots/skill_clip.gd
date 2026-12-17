@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --path . --resolution 540x960 --fixed-fps 30 -s res://tools/shots/skill_clip.gd -- <tap|dash|counter|charge> <vfx_level> <out 폴더> [초=4] [적 수=6] [now = 짜인 연출 끔 / A = 해룡참 안 A / 그 밖 = 데이터 그대로 (D)] [영웅=yi_sun_sin|gwanggaeto]
 ## 결과: <out>/f_000.png … (30fps), ffmpeg로 mp4.
 ## 무대: 광개토 = 만주, 세종 = 경복궁, 그 밖 = 한산 (HH_CLIP_STAGE=<무대 id>로 바꿈). HH_TOGGLES=id=차례,id=차례 = 시험 스위치 고름
-## (TestToggles.force, 예: gw_fx=1 → '광개토 효과' 지금). HH_CLIP_LIVE=1 = 적이 움직이고 침 (가까운 예고 찍기). HH_CLIP_COST=1 = 끝에 그리기 호출·처리 시간. HH_CLIP_DASH=<px> = dash 칸은 쓰기 직전 영웅을 그만큼 앞(위)으로
+## (TestToggles.force, 예: gw_fx=1 → '광개토 효과' 지금). HH_CLIP_LIVE=1 = 적이 움직이고 침 (가까운 예고 찍기). HH_CLIP_COST=1 = 끝에 그리기 호출·처리 시간. HH_CLIP_MODE=1 = 어려움 (보통은 모습 3단계가 끝, 4단계 보려면 1). HH_CLIP_DASH=<px> = dash 칸은 쓰기 직전 영웅을 그만큼 앞(위)으로
 ## 옮기고 내닫기 시작을 옛 자리로 (적 반원을 가로지른 내닫기 길, 벽력돌파처럼 지나온 길 기술). 한 번에 하나씩 돌린다 (여럿을 같이 돌리면 영웅·무대가 섞여 찍힘, 바닥 색으로 확인).
 
 var stage_id: StringName = &"hansan_1592"
@@ -40,6 +40,8 @@ func _run() -> void:
 	for i in 240:
 		await process_frame
 	SkillGrowthData.top_open = true  # 판 시작(GrowthApply)이 닫아 L9가 3단계로 찍혔다 (12-17) — 4단계 열고 찍는다
+	if OS.get_environment("HH_CLIP_MODE") != "":  # 난이도 (0 보통 = 모습 3단계까지, 1 어려움·2 지옥 = 4단계, max_stage_by_mode)
+		SkillGrowthData.mode = int(OS.get_environment("HH_CLIP_MODE"))
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
 	var caster := player.get_node("SkillCaster") as SkillCaster
