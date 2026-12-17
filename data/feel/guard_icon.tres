@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="GuardIconData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/guard_icon_data.gd" id="1_gi"]
+[ext_resource type="Texture2D" path="res://assets/ui/guard/guard_shield.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_gi")
+texture = ExtResource("2_tex")

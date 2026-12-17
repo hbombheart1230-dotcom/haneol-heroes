@@ -214,7 +214,7 @@ static func on_hit(e: Enemy) -> void:
 		BossCheckWindows.on_hit(e, f)  # 창 모드 ('지금' 틀): 창 밖 맞음은 곧장 털기
 	elif f:
 		Brace.on_hit(e)  # 버티기 (BossFrameData.brace): 쉬지 않고 때리면 털어 냄
-	if f and not BossBreak.broken(e) and guard(e, f) < 1.0:
+	if f and not BossBreak.broken(e) and guard(e, f) < 1.0 and not GuardIcon.shows(e):  # 머리 위 방패면 몸 위 글자·획 없음 (12-17)
 		BossArmorFx.on_blocked_hit(e)
 		BossFlag.on_blocked_hit(e)  # 깃발 A: 회색·흰 먹 튐
 

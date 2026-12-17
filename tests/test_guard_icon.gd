@@ -1,0 +1,54 @@
+extends GdUnitTestSuite
+## 머리 위 막힘 방패 (GuardIcon, 12-17): 받을 적 고르기·막힘 글자 빼기·뛰기·자리.
+
+
+func _enemy(boss: bool, elite: bool, front: float) -> Enemy:
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = EnemyData.new()
+	e.data.is_boss = boss
+	e.data.is_elite = elite
+	e.data.behaviour = EnemyBehaviourData.new()
+	e.data.behaviour.front_guard_deg = front
+	e.body_radius = 30.0
+	return e
+
+
+func test_data_default_on_with_texture() -> void:
+	var d := GuardIconData.get_default()
+	assert_bool(d.on).is_true()
+	assert_object(d.texture).is_not_null()
+	assert_bool(GuardIconData.enabled()).is_true()
+
+
+func test_eligible_bosses_and_guarding_commanders_only() -> void:
+	assert_bool(GuardIcon.eligible(_enemy(true, false, 0.0))).is_true()
+	assert_bool(GuardIcon.eligible(_enemy(false, true, 120.0))).is_true()
+	assert_bool(GuardIcon.eligible(_enemy(false, true, 0.0))).is_false()  # 막기 없는 정예
+	assert_bool(GuardIcon.eligible(_enemy(false, false, 120.0))).is_false()  # 졸병 (세운 나무 방패 등)
+	var heavy := _enemy(false, false, 120.0)
+	heavy.data.super_armor = true
+	assert_bool(GuardIcon.eligible(heavy)).is_true()  # 중장
+
+
+func test_attach_adds_one_icon_and_drops_guard_label() -> void:
+	var e := _enemy(true, false, 0.0)
+	GuardIcon.attach(e)
+	assert_bool(GuardIcon.shows(e)).is_true()
+	assert_int(GuardIcon.label_bonus(e, HitBonus.GUARD | HitBonus.BACK)).is_equal(HitBonus.BACK)
+	var plain := _enemy(false, false, 0.0)
+	assert_int(GuardIcon.label_bonus(plain, HitBonus.GUARD)).is_equal(HitBonus.GUARD)
+
+
+func test_pulse_sets_timer_and_shows() -> void:
+	var e := _enemy(true, false, 0.0)
+	GuardIcon.attach(e)
+	GuardIcon.pulse(e)
+	var g := GuardIcon.of(e)
+	assert_float(g._pulse).is_equal(GuardIconData.get_default().pulse_time)
+	assert_float(g._a).is_greater_equal(0.6)
+
+
+func test_icon_sits_above_body_without_sprite() -> void:
+	var d := GuardIconData.get_default()
+	var boss := _enemy(true, false, 0.0)
+	assert_float(GuardIcon.head_y(boss, d)).is_less(-boss.body_radius * 3.0)

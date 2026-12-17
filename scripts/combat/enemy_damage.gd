@@ -34,9 +34,11 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 			BossFrame.on_hit(e)  # 보스 틀 막는 상태면 '막힘'
 		elif e.poise:
 			EnemyHits.on_poise(e, e.poise.on_damage(applied))
+	if GuardIcon.shows(e) and not e.health.is_dead() and GuardIcon.guarding(e):
+		GuardIcon.pulse(e)  # 머리 위 방패가 뛴다 (막힌 타, 12-17)
 	HeroRally.on_enemy_damaged(e, applied)  # 되찾기: 이 적이 노리던 영웅이 맞은 몫을 쥐고 있으면 돌려준다
 	Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, EnemyHits.number_style(applied, e.heavy_pending),
-		e._bonus if applied > 0 else HitBonus.NONE)
+		GuardIcon.label_bonus(e, e._bonus) if applied > 0 else HitBonus.NONE)  # 방패가 있으면 '막힘' 글자 없이
 	update_mult(e)
 	e.queue_redraw()
 

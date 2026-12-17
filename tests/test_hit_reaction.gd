@@ -147,7 +147,7 @@ func test_white_flash_goes_through_shader() -> void:
 	e.health.damage(3)
 	e._physics_process(DT)
 	assert_object(e.sprite.material).is_not_null()
-	assert_float(float(_param(e, &"flash"))).is_greater(0.5)
+	assert_float(float(_param(e, &"flash"))).is_greater_equal(minf(Feedback.feel_data().reaction_data().silhouette_mix, 0.5))  # 실루엣 꽉 참 = silhouette_mix (12-16 기본 0.5)
 	assert_float(e.sprite.modulate.r).is_less_equal(1.0)
 	for i in 12:
 		e._physics_process(DT)
@@ -236,7 +236,7 @@ func test_default_hanji_silhouette_on_enemy() -> void:
 	e._physics_process(DT)
 	var rd := Feedback.feel_data().reaction_data()
 	assert_int(rd.hit_flash_style).is_equal(4)
-	assert_float(float(_param(e, &"flash"))).is_equal(1.0)
+	assert_float(float(_param(e, &"flash"))).is_equal_approx(rd.silhouette_mix, 0.0001)  # 12-16: 몸 그림이 비치게 (기본 0.5)
 	assert_bool(Color(_param(e, &"flash_color")).is_equal_approx(rd.hanji_silhouette)).is_true()
 	assert_bool(Color(_param(e, &"flash_rim")).is_equal_approx(rd.ink_rim)).is_true()
 	for i in 12:
@@ -261,7 +261,7 @@ func test_flash_rides_on_modulate_and_material_stays_shared() -> void:
 	a._physics_process(DT)
 	b._physics_process(DT)
 	assert_object(a.sprite.material).is_same(b.sprite.material)
-	assert_float(float(_param(a, &"flash"))).is_equal(1.0)
+	assert_float(float(_param(a, &"flash"))).is_equal_approx(Feedback.feel_data().reaction_data().silhouette_mix, 0.0001)
 	assert_float(float(_param(b, &"flash"))).is_equal(0.0)
 	assert_float(b.sprite.modulate.a).is_less_equal(1.0)
 	for sh in ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live.gdshader"]:
@@ -270,6 +270,9 @@ func test_flash_rides_on_modulate_and_material_stays_shared() -> void:
 
 ## 마 (사용자 12-14): 예고 중인 적은 맞음 번쩍임이 옅다 (흰 실루엣이 예고 자세를 지우지 않게).
 func test_hit_flash_is_faint_during_windup() -> void:
+	var rd := Feedback.feel_data().reaction_data()
+	var was := rd.silhouette_mix
+	rd.silhouette_mix = 1.0  # 번쩍 있는 설정에서 예고 중 옅어짐을 본다 (기본은 12-17부터 번쩍 없음)
 	var a := _enemy()
 	a.target = _target()
 	a.health.damage(3)
@@ -277,6 +280,7 @@ func test_hit_flash_is_faint_during_windup() -> void:
 	var b := _enemy(SOLDIER, Vector2(-60, 0))
 	b.target = _target()
 	if b.attack == null:
+		rd.silhouette_mix = was
 		return
 	b.health.damage(3)
 	b.attack.state = EnemyAttack.State.WINDUP  # 맞아도 예고를 이어 가는 적 (잡몹은 맞으면 예고가 끊겨 번쩍임 그대로)
@@ -284,3 +288,4 @@ func test_hit_flash_is_faint_during_windup() -> void:
 	var faint := EnemySprite.flash_color(b).a - EnemySprite.FLASH_BASE
 	assert_float(full).is_greater(0.0)
 	assert_float(faint).is_less_equal(full * EnemySprite.TELL_HIT_FLASH + 0.001)
+	rd.silhouette_mix = was
