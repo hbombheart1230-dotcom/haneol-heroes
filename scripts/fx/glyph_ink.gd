@@ -52,8 +52,8 @@ func _draw() -> void:
 	if data == null or data.dot_tex == null:
 		return
 	if kind == Kind.GLOW:
-		GlyphWriter.draw_glow(self, ch, Vector2.ZERO, px, Color.WHITE, data)
+		GlyphDots.glow(self, ch, Vector2.ZERO, px, Color.WHITE, data)
 	elif kind == Kind.WASH:
-		GlyphWriter.draw_wash(self, ch, Vector2.ZERO, px, _shown, Color.WHITE, data)
+		GlyphDots.wash(self, ch, Vector2.ZERO, px, _shown, Color.WHITE, data)
 	else:
-		GlyphWriter.draw_letter(self, ch, Vector2.ZERO, px, _shown, Color.WHITE, data, kind == Kind.UNDER)
+		GlyphDots.letter(self, ch, Vector2.ZERO, px, _shown, Color.WHITE, data, kind == Kind.UNDER)
