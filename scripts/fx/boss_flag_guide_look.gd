@@ -39,7 +39,7 @@ static func pointer(c: CanvasItem, d: BossFlagData, at: Vector2, ang: float, pul
 	var col := d.guide_wind if d.guide_style == 2 else d.guide_ink
 	var dir := Vector2.from_angle(ang)
 	var tip := at + dir * 10.0
-	var arm := 30.0 * (0.92 + 0.08 * pulse)
+	var arm := d.guide_arrow * 0.4 * (0.92 + 0.08 * pulse)  # Codex 12-17 "꺾쇠가 작아 방향이 약함" 30→40px
 	for sgn in [1.0, -1.0]:
 		var back := tip - dir.rotated(sgn * 0.55) * arm
 		InkPaint.along(c, InkPaint.STROKE, back, tip, 11.0, Color(UiStyle.PAPER, 0.3 * pulse))  # 얇은 한지 테
