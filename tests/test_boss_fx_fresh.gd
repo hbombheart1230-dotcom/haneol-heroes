@@ -162,5 +162,22 @@ func test_fresh_swap_name_matching_art() -> void:
 	var follow := EnemyAttackData.new()
 	follow.kind = K.SHOCKWAVE
 	assert_str(EnemyAttackFx.pick(follow, mur, EnemyFxSet.Slot.IMPACT).resource_name).is_equal("murongxi snow ring")
+	# 구루시마 화포: 영웅급 벌(hero)의 제 그림(V_scorch)도 바뀐다 — 포탄 구덩이 터짐
+	var kur := _fx("kurushima_fx")
+	var scorch: SkillVfxData = kur.hero.fresh_swap.keys()[0]
+	assert_str(kur.swapped(scorch).resource_name).is_equal("kurushima cannon blast")
 	f.fresh = false
 	assert_object(osh.swapped(ripple)).is_same(ripple)
+	assert_object(kur.swapped(scorch)).is_same(scorch)
+
+
+func test_hollow_ring_keeps_body_inside_clear() -> void:
+	var ink := BossInk.data()
+	var body := PackedVector3Array([Vector3(0, 0, 40)])
+	var t := ink.body_clear_time + ink.body_clear_fade + 0.1
+	assert_float(BossClearView.body_alpha(Vector2.ZERO, 460.0, t, body, ink)).is_less(1.0)
+	assert_float(BossClearView.body_alpha(Vector2.ZERO, 460.0, t, body, ink, 0.18)).is_equal(1.0)  # 몸이 빈 가운데 안
+	var feet := PackedVector3Array([Vector3(0, 0, 60)])
+	var tf := ink.foot_clear_time + ink.foot_clear_fade + 0.1
+	assert_float(BossClearView.decal_alpha(Vector2.ZERO, 460.0, tf, feet, ink, 0.18)).is_equal(1.0)
+	assert_float(BossClearView.decal_alpha(Vector2.ZERO, 460.0, tf, feet, ink)).is_less(1.0)

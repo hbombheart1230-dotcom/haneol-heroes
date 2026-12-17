@@ -58,7 +58,7 @@ const BASE_TIER := 3
 @export var core_size_light: float = 1.3
 ## 예고 자리 자국 (벌 mark_art): 빨강 예고가 꺼진 자리에 바로 깔리는 바닥 그림 — 시간, 예고 크기 대비, 진하기.
 @export var mark_time: float = 2.2
-@export var mark_k: float = 1.15
+@export var mark_k: float = 0.85
 @export var mark_alpha: float = 1.0
 ## 몸↔바닥 잇는 겹 (메인 12-17 5점 잣대 ③ 입체: 좋은 칸 = 바닥 자국 + 몸에서 바닥으로 이어지는 겹): 자국 자리에서 붓 조각
 ## (돌·얼음·진흙·물보라 — 벌 link_art, 비면 공용 물보라 조각)이 몸 높이까지 튀어 올랐다 떨어진다. 자국 하나당 수, 속도, 무게, 수명, 크기.
@@ -183,6 +183,8 @@ func _stack(main: SkillVfxData, tint: Color, fx: EnemyFxSet = null) -> VfxStackD
 	e.twist = echo_twist
 	e.art_fill = main.art_fill
 	e.band_inner_uv = main.band_inner_uv
+	e.fit_to_hit = main.fit_to_hit
+	e.fit_exact = main.fit_exact
 	e.ramp = main.ramp
 	e.gold_ring = false
 	var g := SkillVfxData.new()
@@ -218,6 +220,9 @@ func core(main: SkillVfxData, fx: EnemyFxSet) -> SkillVfxData:
 	c.decal_angle_deg = main.decal_angle_deg
 	c.decal_upright = main.decal_upright
 	c.art_fill = main.art_fill
+	c.band_inner_uv = main.band_inner_uv
+	c.fit_to_hit = main.fit_to_hit
+	c.fit_exact = main.fit_exact  # 판정 원 그대로인 그림은 심도 같은 크기 (징 울림 고리)
 	c.ramp = main.ramp
 	c.glow = lerpf(core_glow_ink, core_glow_light, fx.light)
 	c.glow_size = lerpf(core_size_ink, core_size_light, fx.light)
