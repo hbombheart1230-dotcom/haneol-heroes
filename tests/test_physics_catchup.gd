@@ -29,3 +29,14 @@ func test_put_sets_engine_value() -> void:
 	assert_bool(PhysicsCatchup.put(null)).is_false()
 	assert_int(Engine.max_physics_steps_per_frame).is_equal(d.max_steps)
 	Engine.max_physics_steps_per_frame = before
+
+
+## 12-18 시험 스위치 '따라잡기 상한': 3을 고르면 파일 자원이 3, 기본(지금)이면 4로 돌아온다.
+func test_toggle_switches_cap() -> void:
+	var d := load(PhysicsCatchup.PATH) as PhysicsCatchup
+	assert_bool(TestToggles.force(&"physics_catchup", 1)).is_true()
+	assert_int(d.max_steps).is_equal(3)
+	TestToggles.force(&"physics_catchup", 0)
+	assert_int(d.max_steps).is_equal(4)
+	TestToggles.restore_all()
+	GameSettings.test_toggles.erase("physics_catchup")

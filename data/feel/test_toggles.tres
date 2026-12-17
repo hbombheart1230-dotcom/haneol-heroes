@@ -141,4 +141,12 @@ items = Array[Dictionary]([{
 "prop": "rich_on",
 "res": "res://data/audio/sfx_bank.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"physics_catchup",
+"label": "따라잡기 상한",
+"names": ["4 (지금)", "3"],
+"prop": "max_steps",
+"res": "res://data/feel/physics_catchup.tres",
+"values": [4, 3]
 }])
