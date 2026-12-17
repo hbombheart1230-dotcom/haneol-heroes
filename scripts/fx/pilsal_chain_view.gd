@@ -18,6 +18,8 @@ const MARK := Color(0.96, 0.92, 0.82, 0.95)  # 칠 곳 고리: 한지빛 (빨강
 const MARK_R := 46.0
 const HOOK_PX := 96.0
 const SNAP_T := 0.9
+## 여러 장 효과 (12-17 플립북, 스위치 '여러 장 효과'): 갈고리가 갑판을 무는 순간 갈라짐·먼지·나무 조각이 칸을 넘기며 튄다 (갈고리 밑).
+const BITE_CUE := preload("res://data/vfx/flipbook/kur_bite_cue.tres")
 
 enum Phase { FLY, BITE, SNAP }
 
@@ -50,6 +52,7 @@ static func make(e: Enemy, at: Vector2, fly: float) -> PilsalChainView:
 func bite(target: Node2D = null) -> void:
 	phase = Phase.BITE
 	_t = 0.0
+	FlipbookFx.cue(BITE_CUE, 0, aim, Vector2.RIGHT, 1.0)
 	_target = weakref(target) if target else null
 
 
