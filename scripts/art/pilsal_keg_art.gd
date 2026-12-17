@@ -20,12 +20,28 @@ static func draw(e: Enemy, r: float) -> void:
 	e.draw_texture_rect(TEX, Rect2(Vector2(-side * 0.5, -side * 0.6), Vector2(side, side)), false, c)
 	if int(e.get_meta(PilsalTargetRules.HITS, 0)) == 1:  # 지옥 첫 타 뒤: 금 간 붓 획 + 심지에 붙은 불 (반 남음, Codex v2)
 		var glow := Color(1.0, 0.68, 0.22, 0.75 + 0.2 * sin(t * 14.0))  # 금 사이로 새는 불빛 (금 아래 깔림)
-		var crack: Array[Vector2] = [Vector2(-0.22, -0.45), Vector2(-0.02, -0.18), Vector2(-0.1, 0.02), Vector2(0.14, 0.24)]
-		for i in crack.size() - 1:
-			Ink.stroke(e, crack[i] * side, crack[i + 1] * side, side * 0.11, glow)
-		for i in crack.size() - 1:
-			Ink.stroke(e, crack[i] * side, crack[i + 1] * side, side * 0.055, Color(0.05, 0.03, 0.02, 0.95))
+		var crack := PackedVector2Array([Vector2(-0.22, -0.45), Vector2(-0.02, -0.18), Vector2(-0.02, -0.18), Vector2(-0.1, 0.02),
+			Vector2(-0.1, 0.02), Vector2(0.14, 0.24), Vector2(-0.02, -0.18), Vector2(0.2, -0.26), Vector2(-0.1, 0.02), Vector2(-0.3, 0.1)])  # 세 갈래 (Codex '2~3갈래')
+		for i in range(0, crack.size(), 2):
+			Ink.stroke(e, crack[i] * side, crack[i + 1] * side, side * 0.12, glow)
+		for i in range(0, crack.size(), 2):
+			Ink.stroke(e, crack[i] * side, crack[i + 1] * side, side * 0.06, Color(0.05, 0.03, 0.02, 0.95))
 		var spark := 1.0 + 0.3 * sin(t * 22.0)
 		InkPaint.stamp(e, InkPaint.DOT, Vector2(side * 0.08, -side * 0.6), 0.0, Vector2.ONE * side * 0.32 * spark, Color(1.0, 0.62, 0.18, 0.85))
 		InkPaint.stamp(e, InkPaint.DOT, Vector2(side * 0.08, -side * 0.6), 0.0, Vector2.ONE * side * 0.16 * spark, Color(1.0, 0.9, 0.55, 0.95))
 	e.draw_set_transform(Vector2.ZERO)
+	_pips(e, r, t)
+
+
+## 타가 둘 이상인 통 (지옥): 화살 곁에 남은 타 점 — 남은 것은 한지빛, 친 것은 먹빛 빈 점 (Codex 12-18 '반 남음이 안 읽힘').
+static func _pips(e: Enemy, r: float, t: float) -> void:
+	var n := int(e.get_meta(PilsalTargetRules.HITS_MAX, 0))
+	if n < 2:
+		return
+	var left := int(e.get_meta(PilsalTargetRules.HITS, n))
+	var y := -r * 0.6 - MARK.answer_near_lift - 10.0 * sin(t * TAU * 1.4)  # 화살 높이, 화살 오른쪽 (위는 위 띠에 가림, 12-18 영상)
+	for i in n:
+		var at := Vector2(MARK.answer_near_arrow * 0.8 + i * 34.0, y)
+		InkPaint.stamp(e, InkPaint.DOT, at, 0.0, Vector2.ONE * 34.0, Color(0.05, 0.03, 0.02, 0.8))
+		if i < left:
+			InkPaint.stamp(e, InkPaint.DOT, at, 0.0, Vector2.ONE * 22.0, MARK.answer_color)
