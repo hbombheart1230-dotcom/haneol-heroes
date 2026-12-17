@@ -5,16 +5,16 @@ extends RefCounted
 ## 아니라 뒤(북쪽)에 서 있는 것처럼 읽히고, 땅 그림자는 무더기·영웅 밑에 묻혀 제 크기 그대로였다.
 ## 그래서: (1) 그린 높이 = 물리 높이 × up_mult, up_max_px로 부드럽게 눌러 꼭대기에서 머무는 듯 (tanh),
 ## (2) 발밑 그림자는 제자리에서 높이 따라 작고 옅게, (3) 몸이 높이 따라 살짝 커짐 (화면 쪽으로), (4) 띄우는 순간 발밑 흙기둥
-## (AirSlamFx.on_launch), (5) 뇌진격으로 함께 뜬 몸은 땅 x 차례대로 좌우 부채 + 가운데가 조금 더 높게 (분수) — 벌리기 부채가
-## 화면 위아래로 놓이면 높이와 섞여 한 기둥처럼 보여서 (12-16 캡처). 순신 칼바람 살짝 뜸(pop, 묶지 않음)은 건드리지 않는다.
-## 데이터 AirJuggleData up_* 칸, 스위치 '띄워서 패기'. 모두 그림 자리만 — 적 자리·판정은 땅 그대로.
+## (AirSlamFx.on_launch), (5) 뇌진격으로 함께 뜬 몸은 높이만 엇갈리게 (가운데가 조금 더 높게) — 좌우 부채는 12-17에 뺐다
+## (사용자 '날아가 버린다 위로 뜨는게 아냐': 곧장 위). 순신 칼바람 살짝 뜸(pop, 묶지 않음)은 건드리지 않는다.
+## 데이터 AirJuggleData up_* 칸 (기본, 스위치 없음). 모두 그림 자리만 — 적 자리·판정은 땅 그대로.
 
 const SIDE := &"air_side"
 
 
 static func on() -> bool:
 	var d := AirJuggleData.get_default()
-	return d.enabled and d.up_look
+	return d.enabled
 
 
 ## 그린 높이 (px): 띄워 묶인 몸은 키워 그리고, 살짝 뜸은 그대로.
@@ -27,7 +27,7 @@ static func height(e: Enemy) -> float:
 	return lift(a.h) * (1.0 + AirJuggleData.get_default().up_stagger * (1.0 - absf(_side(e))) if on() and e.has_meta(SIDE) else 1.0)
 
 
-## 함께 띄운 무리 (뇌진격): 땅 x 차례로 -1~1 자리 (그림 좌우 부채). 못 뜨는 적은 빼고, 하나면 가운데 0.
+## 함께 띄운 무리 (뇌진격): 땅 x 차례로 -1~1 자리 (높이 엇갈림만 — 가운데가 높다). 못 뜨는 적은 빼고, 하나면 가운데 0.
 static func fan(targets: Array) -> void:
 	if not on():
 		return
@@ -40,11 +40,6 @@ static func fan(targets: Array) -> void:
 	var n := list.size()
 	for i in n:
 		(list[i] as Enemy).set_meta(SIDE, 0.0 if n < 2 else (i - (n - 1) * 0.5) / ((n - 1) * 0.5))
-
-
-## 그림 좌우 비킴 (px): 부채 자리 × up_side_px × 높이 몫.
-static func side_px(e: Enemy) -> float:
-	return _side(e) * AirJuggleData.get_default().up_side_px * rise(e) if e.has_meta(SIDE) else 0.0
 
 
 ## 내려앉음·죽음: 부채 자리 지움 (다음 띄우기가 다른 기술이면 가운데).

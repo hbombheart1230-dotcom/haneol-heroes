@@ -7,33 +7,28 @@ extends Node2D
 ## 띄울 때 (AirLook, 20.9 '위로 띄워야지'): 발에서 위로 자라는 밝은 흙기둥 한 획 + 발밑 흙먼지 한 장 — 내리꽂기(먹, 위→아래)와 반대.
 
 const META := &"air_slam_h"
-const META_SIDE := &"air_slam_side"
-## [자리(발), 높이(px, 0 = 먼지), 나이, 솟음(참 = 띄움 흙기둥), 꼭대기 좌우 비킴(px)]
+## [자리(발), 높이(px, 0 = 먼지), 나이, 솟음(참 = 띄움 흙기둥)] — 곧장 위·아래 (12-17, 좌우 비킴 없음)
 var _marks: Array = []
 var data: AirJuggleData
 
 
 ## 3타가 공중 적을 내리꽂음: 맞은 높이만 적어 둔다 (그 뒤 3타 칼 박힘 멈춤 동안 그리면 부채 그림에 묻혀 사라짐, 12-16 Codex).
-static func on_slam(en: Enemy, h: float, side: float = 0.0) -> void:
+static func on_slam(en: Enemy, h: float) -> void:
 	if en and is_instance_valid(en):
 		en.set_meta(META, h)
-		en.set_meta(META_SIDE, side)
 
 
 ## 내리꽂힌 몸이 땅에 닿음: 맞은 높이 → 발 세로 먹 자취 + 발밑 흙먼지 + 흔들림 (같은 순간에 함께).
 static func on_land(en: Enemy) -> AirSlamFx:
 	var h := 0.0
-	var side := 0.0
 	if en and is_instance_valid(en) and en.has_meta(META):
 		h = float(en.get_meta(META))
-		side = float(en.get_meta(META_SIDE, 0.0))
 		en.remove_meta(META)
-		en.remove_meta(META_SIDE)
 	var fx := _of(en)
 	if fx:
 		if h > 0.0:
-			fx._marks.append([en.global_position, h, 0.0, false, side])
-		fx._marks.append([en.global_position, 0.0, 0.0, false, 0.0])
+			fx._marks.append([en.global_position, h, 0.0, false])
+		fx._marks.append([en.global_position, 0.0, 0.0, false])
 		Feedback.shake(fx.data.slam_shake)
 	return fx
 
@@ -42,8 +37,8 @@ static func on_land(en: Enemy) -> AirSlamFx:
 static func on_launch(en: Enemy, peak: float) -> AirSlamFx:
 	var fx := _of(en)
 	if fx:
-		fx._marks.append([en.global_position, peak, 0.0, true, 0.0])
-		fx._marks.append([en.global_position, 0.0, 0.0, false, 0.0])
+		fx._marks.append([en.global_position, peak, 0.0, true])
+		fx._marks.append([en.global_position, 0.0, 0.0, false])
 	return fx
 
 
@@ -89,8 +84,8 @@ func _draw() -> void:
 			uc.a *= 1.0 - clampf(float(m[2]) / maxf(data.slam_life, 0.001), 0.0, 1.0)
 			draw_set_transform(at + Vector2(0.0, -len * 0.5), PI * 0.5)
 			draw_texture_rect(data.slam_streak_tex, Rect2(-len * 0.5, -data.up_column_width * 0.5, len, data.up_column_width), false, uc)
-		elif h > 0.0 and data.slam_streak_tex:  # 자취: 맞은 자리 (높이·좌우 비킴) → 발
-			var top := Vector2(float(m[4]), -h)
+		elif h > 0.0 and data.slam_streak_tex:  # 자취: 맞은 높이 → 발 (곧장 아래)
+			var top := Vector2(0.0, -h)
 			var n := top.length()
 			draw_set_transform(at + top * 0.5, top.angle())
 			draw_texture_rect(data.slam_streak_tex, Rect2(-n * 0.5, -data.slam_streak_width * 0.5, n, data.slam_streak_width), false, col)

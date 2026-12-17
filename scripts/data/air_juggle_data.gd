@@ -1,7 +1,7 @@
 class_name AirJuggleData
 extends Resource
 ## 띄워서 패기 (사용자 12-16 광개토 안 B): 잡몹만 띄우고, 공중에서 맞으면 다시 띄우고, 강타가 내리꽂는다.
-## 시험 스위치 '띄워서 패기' (data/feel/test_toggles.tres)가 enabled를 켜고 끈다. 끄면 띄우기·다시 띄우기·내리꽂기·살짝 뜸이 모두 없다.
+## enabled: 데이터로만 끄는 칸 (화면 시험 스위치 없음, 12-17 '위로'가 기본) — 시뮬 짝 측정 HH_AP_AIR_JUGGLE=0도 이것.
 ## 어떤 기술이 띄우는지는 영웅 데이터 칸 (기술 air_launch_px·air_hold·air_pop_px, 평타 air_relift·air_slam).
 
 const PATH := "res://data/combat/air_juggle.tres"
@@ -26,13 +26,11 @@ const PATH := "res://data/combat/air_juggle.tres"
 @export var heavy_below: float = 0.5
 @export var heavy_mult: float = 0.5
 @export var still_k: float = 0.05
-## 띄울 때 벌리기 (뇌진격, 12-16 main): 끌려 한 점에 모인 잡몹이 공중에서 겹쳐 하나로 보여서, 띄우는 순간 가운데에서
-## 바깥으로 spread_px씩 — 모인 쪽 평균 각을 가운데로 spread_step_deg 간격 부채 (최대 ±90°: 영웅 쪽으로는 안 밂).
-@export var spread_px: float = 50.0
-@export var spread_step_deg: float = 45.0
-@export_group("위로 읽기 (AirLook, 20.9 '위로 띄워야지')")
-## 켜면: 그린 높이 = 물리 × up_mult (up_max_px 쪽으로 눌림), 그림자 작고 옅게, 몸 살짝 크게, 띄울 때 흙기둥. 체공 시간은 그대로.
-@export var up_look: bool = true
+## 뜬 몸이 옆으로 가는 몫 (넉백·끌림·날려 뜸, EnemyHalt.drift): 0 = 곧장 위 (12-17 사용자 '띄우기는 또 애들 날아가 버린다
+## 위로 뜨는게 아냐' — 20.10은 공중에서도 끌림·벌리기 넉백·맞은 넉백을 받아 옆으로 날아갔다). 띄우는 순간 남은 넉백·끌림도 지운다.
+@export var air_drift: float = 0.0
+@export_group("위로 읽기 (AirLook, 20.9 '위로 띄워야지', 12-17 기본)")
+## 그린 높이 = 물리 × up_mult (up_max_px 쪽으로 눌림), 그림자 작고 옅게, 몸 살짝 크게, 띄울 때 흙기둥. 체공 시간은 그대로.
 @export var up_mult: float = 2.4
 @export var up_max_px: float = 300.0
 ## 가장 높을 때 발밑 그림자 크기·진하기 배율.
@@ -40,8 +38,7 @@ const PATH := "res://data/combat/air_juggle.tres"
 @export var up_shadow_alpha: float = 0.35
 ## 가장 높을 때 몸 크기 더하기 (0.12 = 12%).
 @export var up_body_scale: float = 0.12
-## 뇌진격으로 함께 뜬 무리: 가장 높을 때 양 끝 몸의 좌우 비킴 (px)·가운데 몸 높이 더하기 (0.15 = 15%) — 분수 모양.
-@export var up_side_px: float = 80.0
+## 뇌진격으로 함께 뜬 무리: 높이만 엇갈리게 (가운데 몸 + up_stagger, 0.15 = 15%) — 좌우로는 안 비킨다 (12-17 '곧장 위').
 @export var up_stagger: float = 0.15
 ## 띄울 때 발밑에서 솟는 흙기둥 (slam_streak_tex 붓 획, slam_dust_color) 너비·오르는 시간.
 @export var up_column_width: float = 40.0
@@ -73,8 +70,6 @@ static func get_default() -> AirJuggleData:
 			_cached = AirJuggleData.new()
 		if OS.is_debug_build() and OS.get_environment("HH_AP_AIR_JUGGLE") == "0":
 			_cached.enabled = false  # 짝 측정 '전' (시뮬만, 시험 스위치 '끔' 차례와 같음)
-		if OS.is_debug_build() and OS.get_environment("HH_AP_AIR_UP") == "0":
-			_cached.up_look = false  # 20.9 모습 (나란히 비교 GIF·짝 측정)
 	return _cached
 
 

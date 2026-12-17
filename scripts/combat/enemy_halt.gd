@@ -63,7 +63,7 @@ static func shake_px(e: Enemy) -> float:
 ## 기절·넘어짐: 쫓지도 치지도 않고 넉백·크게 날리기만 받는다 (기절시키는 큰 기술도 바로 날아간다).
 static func drift(e: Enemy, delta: float) -> void:
 	e._update_damage_mult()
-	e.velocity = e.knockback + e.launch.tick(delta)
+	e.velocity = (e.knockback + e.launch.tick(delta)) * AirJuggle.drift_mult(e)  # 띄워 묶인 몸은 곧장 위 (12-17, AirJuggleData.air_drift)
 	e.knockback = e.knockback.move_toward(Vector2.ZERO, e.knockback.length() * e.knockback_damping * delta + 1.0)
 	e.move_and_slide()
 	WalkArea.keep_enemy(e)  # 밀려나도 걸을 수 있는 곳 안
