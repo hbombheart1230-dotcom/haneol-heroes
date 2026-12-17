@@ -220,6 +220,7 @@ func _answer(player: Player, e: Enemy, do_it: bool) -> void:
 			end_at = t
 		if end_at > 0.0 and t - end_at > 3.0:
 			break
+	print("[press-movie] boss %s" % e.data.id)
 	print("[press-movie] answer do %s ok %d fail %d forced %s hp %d -> lowest %d (max %d) groggy %s" % [do_it,
 		int(e.get_meta(BossPilsalAnswer.OK, 0)), int(e.get_meta(BossPilsalAnswer.FAIL, 0)), forced, hp0, lowest, player.health.max, BossBreak.broken(e)])
 
