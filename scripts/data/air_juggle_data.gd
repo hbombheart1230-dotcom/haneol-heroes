@@ -9,14 +9,15 @@ const PATH := "res://data/combat/air_juggle.tres"
 @export var enabled: bool = true
 ## 처음 띄우기: 높이 ref_px를 float_time초 동안 뜨게 하는 중력 (더 높이 띄우면 그만큼 오래).
 @export var ref_px: float = 70.0
-@export var float_time: float = 0.6
+@export var float_time: float = 0.8  # 12-17 가: 0.6이면 광개토 다음 타(0.645초) 앞에 저절로 내려앉음 (자동 봇 실측: 내려앉고 0.12~0.15초 뒤 다음 타)
 ## 공중에서 맞으면 이만큼(px) 더 오르게. 12-16 실제 장면: 2타→3타가 닿는 사이 0.61초 — 40이면 3타 전에 내려앉아 60.
 @export var relift_px: float = 60.0
 ## 다시 띄우기 상한, 난이도 차례 (보통·어려움·지옥): 어려움부터 잡몹이 공중에서 몸을 튼다 (낙법).
 @export var cap_by_mode: PackedInt32Array = PackedInt32Array([3, 2, 1])
-## 마지막으로 띄운 뒤 이만큼(초) 안 맞으면 중력 drop_mult배로 떨어진다 (2타→3타 0.61초보다 조금 짧게, 0.35면 3타가 못 닿음).
-@export var drop_after: float = 0.55
-@export var drop_mult: float = 3.0
+## 마지막으로 띄운 뒤 이만큼(초) 안 맞으면 중력 drop_mult배로 떨어진다. 광개토 타 간격(평타 0.645초·뇌진격 뒤 첫 타)보다 길게:
+## 박자대로 치는 동안은 떠 있고, 멈추면 툭 (12-17 사용자 '박자가 안 맞아, 너무 빨리 후닥 떨어짐' → 가: 0.55·3배 → 0.75·1.5배).
+@export var drop_after: float = 0.75
+@export var drop_mult: float = 1.5
 ## 강타 내리꽂기 속도 (px/s, 아래로).
 @export var slam_speed: float = 900.0
 ## 바닥에 닿은 뒤 묶이는 시간 (초). tech_mode 난이도부터는 몸을 틀어 서서 내려온다 (0).

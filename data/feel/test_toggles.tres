@@ -150,6 +150,25 @@ items = Array[Dictionary]([{
 "res": "res://data/vfx/ramp/lit_gate.tres",
 "values": [true, false]
 }, {
+"default": 1,
+"id": &"air_beat",
+"label": "띄우기 박자",
+"names": ["지금", "가"],
+"parts": [{
+"prop": "float_time",
+"res": "res://data/combat/air_juggle.tres",
+"values": [0.6, 0.8]
+}, {
+"prop": "drop_after",
+"res": "res://data/combat/air_juggle.tres",
+"values": [0.55, 0.75]
+}, {
+"prop": "drop_mult",
+"res": "res://data/combat/air_juggle.tres",
+"values": [3.0, 1.5]
+}],
+"values": [0, 1]
+}, {
 "default": 0,
 "id": &"boss_fx_fresh",
 "label": "대장 효과",
