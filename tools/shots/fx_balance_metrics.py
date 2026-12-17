@@ -158,7 +158,7 @@ def enemy_board(out: Path, rows: list, hero_med: dict, tag: str, dest: Path, kin
                 img.paste(frame(out / r["cell"], "boss", r["peak_i"]).resize((tw, th)), (x, y))
                 j = judge(r, hero_med)
                 col = (255, 170, 80) if j == "밑" else ((130, 200, 255) if j == "위" else (235, 235, 235))
-                d.text((x + 2, y + th + 2), f"{r['cover_pct']:.1f}%", font=font(13), fill=col)
+                d.text((x + 2, y + th + 2), f"{r['skill'][:5]} {r['cover_pct']:.1f}%", font=font(12), fill=col)
         x = 190 + 10 * (tw + 4) + 40
         for gi in (0, 1):
             g = str(base + gi)
@@ -196,7 +196,7 @@ def summary(rows, hero_med, tag) -> str:
     if not found:
         L.append("- 없음")
     L += ["", f"## 덮음 수치 주의 (정점에 화면 가장자리 띠가 {EDGE_WARN:.0f}% 넘게 켜짐 — 화면 테두리·물듦을 효과로 셈, 덮음이 실제보다 큼)"]
-    warn = [r for r in rows if r["edge_pct"] > EDGE_WARN]
+    warn = [r for r in rows if r["edge_pct"] > EDGE_WARN and r["skill"] != "필살"]
     L += [f"- {HERO_NAME.get(r['who'], r['who'])} {r['stage']}{'단계' if r['kind'] == 'hero' else '등급'} {r['skill']}: 덮음 {r['cover_pct']:.1f}%, 가장자리 {r['edge_pct']:.0f}%" for r in warn] or ["- 없음"]
     L += ["", "## 다른 영웅보다 크게 위·아래 (같은 단계 네 기술 덮음 가운데 값이 네 영웅 가운데 값의 1.5배 초과 또는 0.67배 미만)"]
     found = False
@@ -211,13 +211,16 @@ def summary(rows, hero_med, tag) -> str:
                 L.append(f"- {st}단계 {HERO_NAME.get(h, h)}: {v:.1f}% (네 영웅 가운데 {mid:.1f}%)")
     if not found:
         L.append("- 없음")
+    L += ["", "## 대장 필살 (화면 전체 막·어둠이라 덮음 비교에서 뺌 — 덮음 90% 넘으면 화면 전체)"]
+    pil = [r for r in rows if r["skill"] == "필살"]
+    L += [f"- {enemy_name(r['who'])} {r['stage']}단계 목표: 덮음 {r['cover_pct']:.1f}%, 대비 {r['contrast']:.0f}, {r['duration_ms']}ms" for r in sorted(pil, key=lambda r: (r["who"], r["stage"]))] or ["- 없음"]
     L += ["", f"## 적 등급별 목표 단계 비교 (덮음 가운데 값 / 같은 단계 영웅 가운데 값, {UNDER}배 밑 = 밑, {OVER}배 위 = 위)"]
     L.append("| 등급 | 난이도 | 목표 단계 | 적 덮음 가운데 | 영웅 가운데 | 배율 | 판정 |")
     L.append("|---|---|---|---|---|---|---|")
     for k in ("elite", "mid", "boss"):
         for gi, dn in ((0, "보통"), (1, "어려움")):
             g = str(KIND_BASE[k] + gi)
-            es = [r for r in rows if r["kind"] == k and r["stage"] == g]
+            es = [r for r in rows if r["kind"] == k and r["stage"] == g and r["skill"] != "필살"]  # 필살은 화면 막이라 따로
             if not es:
                 continue
             em, hm = median_of(es, "cover_pct"), hero_med.get(g, {}).get("cover_pct", 0)
@@ -226,7 +229,7 @@ def summary(rows, hero_med, tag) -> str:
             L.append(f"| {KIND_NAME[k]} | {dn} | {g} | {em:.1f}% | {hm:.1f}% | {ratio:.2f} | {v} |")
     for k in ("elite", "mid", "boss"):
         for j in ("밑", "위"):
-            hit = [r for r in rows if r["kind"] == k and judge(r, hero_med) == j]
+            hit = [r for r in rows if r["kind"] == k and r["skill"] != "필살" and judge(r, hero_med) == j]
             if not hit:
                 continue
             L += ["", f"### {KIND_NAME[k]} 기술 — 목표 {j}"]
@@ -240,7 +243,14 @@ def main():
     out = Path(sys.argv[1])
     tag = sys.argv[2] if len(sys.argv) > 2 else ""
     rows = []
-    for t in sorted(out.glob("cells_*.tsv")):
+    if "--from-csv" in sys.argv:  # 잰 값으로 판·요약만 다시 (moments 그대로)
+        with open(out / "fx_balance.csv", encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                for k, v in r.items():
+                    if k not in ("cell", "kind", "who", "slot", "skill", "stage"):
+                        r[k] = float(v) if "." in v else int(v)
+                rows.append(r)
+    for t in [] if rows else sorted(out.glob("cells_*.tsv")):
         for line in t.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
@@ -249,7 +259,7 @@ def main():
             r.update(measure(out / cell))
             rows.append(r)
             print(cell, r["cover_pct"], r["contrast"], r["duration_ms"])
-    with open(out / "fx_balance.csv", "w", newline="", encoding="utf-8-sig") as f:
+    with open(out / ("fx_balance_tmp.csv" if "--from-csv" in sys.argv else "fx_balance.csv"), "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=COLS)
         w.writeheader()
         w.writerows(rows)
@@ -258,7 +268,7 @@ def main():
         hs = [r for r in rows if r["kind"] == "hero" and r["stage"] == g]
         hero_med[g] = {k: median_of(hs, k) for k in ("cover_pct", "contrast", "duration_ms")}
     (out / "moments").mkdir(exist_ok=True)
-    for r in rows:
+    for r in [] if "--from-csv" in sys.argv else rows:
         moments(out, r, out / "moments" / f"{r['cell']}.png")
     for h in sorted({r["who"] for r in rows if r["kind"] == "hero"}):
         hero_board(out, h, [r for r in rows if r["who"] == h], tag, out / f"board_{h}.png")
