@@ -10,6 +10,7 @@ const SOLDIER := "res://data/enemies/waegun_soldier.tres"
 
 func before_test() -> void:
 	AirJuggle.data().enabled = true
+	GameTime.reset()  # 남은 멈춤이 Engine.time_scale을 낮추면 move_and_slide 거리가 준다 (20.11 전체 실행: 끌림 -60 → -20)
 
 
 func after_test() -> void:
@@ -116,6 +117,7 @@ func test_air_body_never_moves_away() -> void:
 	f.target = hero
 	AirJuggle.launch(f, 70.0)
 	f.launch.start(Vector2.LEFT, 60.0, 0.0, 0.2)  # 영웅 쪽 끌림
+	GameTime.reset()  # 실행 중에 늦게 걸린 멈춤도 지운다 (거리 시험)
 	for i in 20:
 		f._physics_process(DT)
 	assert_float(f.global_position.x).is_less(-40.0)
@@ -132,6 +134,7 @@ func test_pulled_body_drawn_low_then_rises() -> void:
 	AirJuggle.launch(e, 70.0)
 	var free := _enemy(Vector2(0, 300))
 	AirJuggle.launch(free, 70.0)
+	GameTime.reset()  # 실행 중에 늦게 걸린 멈춤도 지운다 (거리 시험)
 	for i in 6:  # 0.1초: 아직 끌려 오는 중
 		e._physics_process(DT)
 		free._physics_process(DT)
