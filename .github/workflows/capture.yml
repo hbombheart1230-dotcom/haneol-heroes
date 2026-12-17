@@ -54,6 +54,10 @@ on:
         description: "전후 비교 그림이면 true (차이가 안 보이면 걸림)"
         type: boolean
         default: false
+      check_review:
+        description: "영상 검토 (clip_review.py): check_paths = 영상마다 장면 그림 폴더, 다섯 물음 + check_note의 첫 판 물음 (12-17)"
+        type: boolean
+        default: false
       check_note:
         description: "검사에 줄 한 줄 설명 (예: 기술 효과 전후)"
         required: false
@@ -238,6 +242,7 @@ jobs:
       NOTE_IN: ${{ inputs.check_note }}
       COMPARE_IN: ${{ inputs.check_compare }}
       DRY_IN: ${{ inputs.check_dry }}
+      REVIEW_IN: ${{ inputs.check_review }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -288,7 +293,12 @@ jobs:
             targets=(_shots); fi
           extra=(); if [ "$COMPARE_IN" = "true" ]; then extra+=(--compare); fi
           if [ "$DRY_IN" = "true" ]; then extra+=(--dry-run); fi
-          python3 tools/ci/image_check.py "${targets[@]}" --out check_out --spent-month "$SPENT_MONTH" --note "$NOTE_IN" "${extra[@]}"
+          if [ "$REVIEW_IN" = "true" ]; then
+            ropt=(); if [ "$DRY_IN" = "true" ]; then ropt+=(--dry-run); fi
+            python3 tools/ci/clip_review.py "${targets[@]}" --out check_out --spent-month "$SPENT_MONTH" --note "$NOTE_IN" "${ropt[@]}"
+          else
+            python3 tools/ci/image_check.py "${targets[@]}" --out check_out --spent-month "$SPENT_MONTH" --note "$NOTE_IN" "${extra[@]}"
+          fi
           cat check_out/image_check.md >> "$GITHUB_STEP_SUMMARY"
       - name: 장부에 적기
         if: always()
