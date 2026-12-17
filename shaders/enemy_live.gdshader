@@ -25,11 +25,13 @@ float vnoise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 
+#include "res://shaders/occlusion_hole.gdshaderinc"
 varying vec4 v_mod;
 varying float flash_v;  // vertex()에서 쓰기 전에 선언 (뒤에 두면 'Unknown identifier' 컴파일 실패)
 
 void vertex() {
 	v_mod = COLOR;
+	hole_v = VERTEX;
 	float fl = step(1.5, COLOR.a);  // 번쩍임은 modulate 알파에 실어 온다 (2 + 양, EnemySprite.FLASH_BASE). 그 동안 알파는 1.
 	flash_v = fl * clamp(COLOR.a - 2.0, 0.0, 1.0);
 	v_mod = vec4(COLOR.rgb, mix(COLOR.a, 1.0, fl));
@@ -170,4 +172,5 @@ void fragment() {
 	rim = vec4(mix(rim.rgb, ink_rgb, ib / max(max(rim.a, ib), 1e-4)), max(rim.a, ib));
 	COLOR = mix(rim, rcol, ra);
 	COLOR.a = max(rcol.a, rim.a);
+	COLOR.a *= hole_keep(hole_v);  // 영웅 가림 '나' (기본 꺼짐)
 }

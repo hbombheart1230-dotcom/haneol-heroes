@@ -173,4 +173,12 @@ items = Array[Dictionary]([{
 "prop": "on",
 "res": "res://data/feel/ally_fx.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"hero_occlusion",
+"label": "가림 처리",
+"names": ["지금", "가: 윤곽 비침", "나: 둘레 옅게"],
+"prop": "mode",
+"res": "res://data/feel/occlusion.tres",
+"values": [0, 1, 2]
 }])
