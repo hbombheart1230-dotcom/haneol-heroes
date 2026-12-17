@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="FrenzyRingData" format=3]
+
+; 광폭 외침 먹 고리 피해 (12-17 사용자): 고리 띠에 닿으면 5 (영웅 최대 100), 고리 하나에 한 번·0.6초 틈. 첫 값 — 시험판에서 느낌으로.
+[ext_resource type="Script" path="res://scripts/data/frenzy_ring_data.gd" id="1_fr"]
+
+[resource]
+script = ExtResource("1_fr")

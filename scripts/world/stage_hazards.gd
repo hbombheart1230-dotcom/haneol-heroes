@@ -4,6 +4,8 @@ extends Node2D
 ## 장치 노드는 host(이 노드)에게 영웅·적·박자가 흐르는지를 묻는다. 장치가 없는 무대는 자식이 없어 아무것도 안 한다.
 
 var player: Player
+## 무대 장치 무리 (FrenzyRing 등이 찾아 붙는다).
+const GROUP := &"stage_hazards"
 var spawner: EnemySpawner
 ## 박자가 흐를 수 있는 판 상태인가 (Main이 넣는다: 판 진행 중, 강화 고르기·길잡이 아님). 비면 늘 참 (도구·시험).
 var running_check: Callable
@@ -123,3 +125,7 @@ func view_rect() -> Rect2:
 		ProjectSettings.get_setting("display/window/size/viewport_height", 1280))
 	var c := player.global_position if player and is_instance_valid(player) else Vector2.ZERO
 	return Rect2(c - size * 0.5, size)
+
+
+func _enter_tree() -> void:
+	add_to_group(GROUP)

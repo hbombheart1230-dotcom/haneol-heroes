@@ -79,6 +79,7 @@ static func tick(e: Enemy, delta: float) -> void:
 		var rf: Dictionary = e.get_meta(REFILL)
 		rf["age"] = float(rf["age"]) + delta
 	if e.has_meta(ROAR):
+		FrenzyRing.ensure(e)  # 외침 먹 고리: 그림·닿으면 피해 (사용자 12-17)
 		var r: Dictionary = e.get_meta(ROAR)
 		var step := minf(delta, float(r["left"]))
 		r["acc"] = float(r["acc"]) + float(r["per_s"]) * step
