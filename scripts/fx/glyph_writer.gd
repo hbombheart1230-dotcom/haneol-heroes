@@ -56,7 +56,11 @@ func _draw() -> void:
 		shown.append(written(i))
 	var core := Color(data.ink).lerp(color, glow)
 	core.a *= fade
-	for i in letters.size():  # 먹 밑칠 먼저 (모든 글자)
+	if data.wash.a > 0.0:  # 한지 물칠 맨 먼저 (어두운 바닥에서 읽히게)
+		for i in letters.size():
+			if spots[i] != Vector2.INF:
+				draw_wash(self, letters[i]["ch"], spots[i], px, shown[i], Color(data.wash, data.wash.a * fade), data)
+	for i in letters.size():  # 먹 밑칠 (모든 글자)
 		if spots[i] != Vector2.INF:
 			draw_letter(self, letters[i]["ch"], spots[i], px, shown[i], Color(data.ink, data.ink.a * fade), data, true)
 	if glow > 0.0:  # 빛남: 글자 색 번짐 (옅게)
@@ -93,3 +97,18 @@ static func draw_glow(c: CanvasItem, ch: String, at: Vector2, size_px: float, co
 	for j in range(0, pts.size(), 4):
 		var v := pts[j]
 		c.draw_texture_rect(d.dot_tex, Rect2(at + Vector2(v.x, v.y) * size_px - Vector2(s, s) * 0.5, Vector2(s, s)), false, col)
+
+
+## 한지 물칠: 획순 앞쪽 몫만, 크고 옅은 한지빛 방울 띄엄띄엄 (같은 먹 방울 그림 — 그리기 한 묶음 그대로).
+static func draw_wash(c: CanvasItem, ch: String, at: Vector2, size_px: float, shown: float, col: Color, d: GlyphWriteData) -> int:
+	if shown <= 0.0 or col.a <= 0.0:
+		return 0
+	var pts := JamoStrokes.dots(ch, d.spacing, d.press, d.taper)
+	var n := ceili(pts.size() * shown)
+	var s := d.thick * size_px * d.wash_k
+	var drawn := 0
+	for j in range(0, n, maxi(d.wash_step, 1)):
+		var v := pts[j]
+		c.draw_texture_rect(d.dot_tex, Rect2(at + Vector2(v.x, v.y) * size_px - Vector2(s, s) * 0.5, Vector2(s, s)), false, col)
+		drawn += 1
+	return drawn
