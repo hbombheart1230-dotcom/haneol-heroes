@@ -240,7 +240,13 @@ func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, das
 		elif do_it and BossPilsalAnswer.answering(e):
 			for w: Variant in e.get_meta(BossPilsalAnswer.TARGETS, []):  # 남은 첫 답 물체 곁으로 (손 입력 대신)
 				if is_instance_valid(w) and not (w as Enemy).health.is_dead():
-					player.global_position = player.global_position.move_toward((w as Enemy).global_position + Vector2(0, 50), float(player.hero.move_speed) / 60.0)
+					var goal := (w as Enemy).global_position + Vector2(0, 50)
+					if OS.has_environment("HH_PRESS_HIT_GAP") and int((w as Enemy).get_meta(PilsalTargetRules.HITS, 0)) == 1:  # 두 타 사이를 벌려 금 간 표시가 보이게 (지옥 화약통)
+						if not player.has_meta(&"press_gap"):
+							player.set_meta(&"press_gap", t + float(OS.get_environment("HH_PRESS_HIT_GAP")))
+						if t < float(player.get_meta(&"press_gap")):
+							goal = (w as Enemy).global_position + Vector2(0, 190)
+					player.global_position = player.global_position.move_toward(goal, float(player.hero.move_speed) / 60.0)
 					break
 		if OS.has_environment("HH_PRESS_DRAWS") and int(t * 60) % 15 == 0:  # 그리기 호출 (사슬 그림 고리/지금 비교, 12-02 규칙)
 			print("[press-draws] t %.2f draws %d chain %s links %s many %s" % [t, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), not get_root().find_children("*", "PilsalChainView", true, false).is_empty(), ChainLinksData and (load("res://data/fx/kur_chain_links.tres") as ChainLinksData).enabled, (load("res://data/fx/kur_chain_links.tres") as ChainLinksData).many])

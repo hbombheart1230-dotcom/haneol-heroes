@@ -7,6 +7,7 @@ extends Node2D
 ## 12-17 읽기 고침 (Codex·Claude 영상 검토: 갈고리가 잔해로 보이고 칠 곳이 안 보임): 굵은 사슬 + 땅 그림자, 갈고리 박힌 자리 먹 자국,
 ## 칠 곳(답 물체 자리)에 숨쉬는 한지빛 붓 고리, 칠 곳이 화면 밖이면 가장자리 붓 화살촉. 물 때 그리기 +4장 (그림자·자국·고리 둘).
 
+const EDGE_PX := 110.0  # 화면 밖 사슬 끝 화살 (46은 두 획이 가늘어 안 보임, 와키 12-18과 같은 크기)
 const LINKS := preload("res://data/fx/kur_chain_links.tres")  # 고리 이음 (12-17 사용자 '가', 스위치 '사슬 그림')
 const CHAIN := preload("res://assets/vfx/kur_chain.png")
 const HOOK := preload("res://assets/vfx/kur_hook.png")
@@ -159,17 +160,15 @@ func _mark() -> void:
 	var pulse := 0.8 + 0.2 * sin(_t * TAU * 1.6)
 	InkPaint.stamp(self, InkPaint.BRUSH_RING, at, _t * 0.6, Vector2.ONE * MARK_R * 2.3 * pulse, SHADOW)
 	InkPaint.stamp(self, InkPaint.BRUSH_RING, at, _t * 0.6, Vector2.ONE * MARK_R * 2.0 * pulse, MARK)
-	var cam: Camera2D = Feedback.instance.camera if Feedback.instance else null
-	if cam == null or not cam.is_inside_tree():
-		return
-	var size := cam.get_viewport_rect().size / cam.zoom
-	var view := Rect2(cam.get_screen_center_position() - size * 0.5, size).grow(-36.0)
-	if view.has_point(w.global_position):
+	var vp := get_viewport()  # 화면 사각은 캔버스 변환으로 (카메라를 Feedback이 못 쥔 판에서도, 12-18 와키 안내와 같은 탈)
+	var view := (vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()).grow(-56.0)
+	if not view.has_area() or view.has_point(w.global_position):
 		return
 	var edge := BossFlagGuide.edge_point(view, view.get_center(), w.global_position) - global_position
 	var ang := (w.global_position - view.get_center()).angle()
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, edge, ang, Vector2(46, 37) * 1.25, SHADOW)
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, edge, ang, Vector2(46, 37), MARK)
+	InkPaint.stamp(self, InkPaint.DOT, edge, 0.0, Vector2.ONE * EDGE_PX * 1.25, Color(SHADOW, 0.75))  # 먹 방울 바탕 (와키 화살과 같은 꼴)
+	InkPaint.stamp(self, InkPaint.ARROW_HEAD, edge, ang, Vector2(EDGE_PX, EDGE_PX * 0.8) * 1.2, SHADOW)
+	InkPaint.stamp(self, InkPaint.ARROW_HEAD, edge, ang, Vector2(EDGE_PX, EDGE_PX * 0.8), MARK)
 
 
 func _hook(at: Vector2, dir: Vector2, alpha: float) -> void:

@@ -4,6 +4,7 @@ extends RefCounted
 ## BossPilsalAnswer.start가 답 물체를 세운 뒤 attach, 우두머리 틀마다 tick (영웅 불 피해). 규칙이 없는 답이면 아무것도 안 한다.
 
 const HITS := &"pilsal_rule_hits"  # 남은 타 수 (답 물체 meta)
+const HITS_MAX := &"pilsal_rule_hits_max"  # 처음 타 수 (남은 타 점 그림)
 const FIRE := &"pilsal_rule_fire"  # 불 시작 시각 (답 물체 meta)
 const NEXT_BURN := &"pilsal_rule_next_burn"  # 영웅 다음 불 피해 시각 (우두머리 meta)
 
@@ -17,6 +18,7 @@ static func attach(w: Enemy, d: PilsalAnswerData, level: int) -> void:
 		w.health.max = 1000000
 		w.health.current = w.health.max
 		w.set_meta(HITS, hits)
+		w.set_meta(HITS_MAX, hits)
 		w.health.damaged.connect(_on_hit.bind(weakref(w)))
 	if level >= d.fire_from_level:
 		w.set_meta(FIRE, EnemyAttack.now_sec())
