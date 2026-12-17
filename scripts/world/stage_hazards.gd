@@ -112,8 +112,11 @@ func boss() -> bool:
 	return is_inside_tree() and not get_tree().get_nodes_in_group(Enemy.BOSS_GROUP).is_empty()
 
 
+## 무대 장치가 건드릴 적: 필살 답 물체(북 신호수·화약통·도장…)는 뺀다 — 아군 사건·불·통이 답을 대신 풀지 않게 (12-18 노량 영상: 아군 사건이 북수를 베어 답이 풀림).
 func enemies() -> Array:
-	return get_tree().get_nodes_in_group(Enemy.GROUP) if is_inside_tree() else []
+	if not is_inside_tree():
+		return []
+	return get_tree().get_nodes_in_group(Enemy.GROUP).filter(func(n: Node) -> bool: return not n.is_in_group(BossPilsalAnswer.GROUP))
 
 
 ## 지금 화면에 보이는 월드 영역. 카메라가 없으면 (시뮬·시험) 영웅을 가운데 둔 기준 화면 크기.

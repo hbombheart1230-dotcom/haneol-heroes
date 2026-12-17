@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="AnswerMarkData" format=3]
+
+; 필살 답 공용 표식 (12-18 메인): 와키 군기·소다 화약통·시마즈 북수, 앞으로 모든 대장 답. 그림은 AnswerMark.
+[ext_resource type="Script" path="res://scripts/data/answer_mark_data.gd" id="1_am"]
+
+[resource]
+script = ExtResource("1_am")

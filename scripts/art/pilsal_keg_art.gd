@@ -6,7 +6,7 @@ extends RefCounted
 const TEX := preload("res://assets/vfx/soda_keg.png")
 const SIZE := 5.2  # 몸 반지름 배 (12-18 영상: 4.2는 작아 위 띠에 묻힘)
 const PULSE := 0.04
-const MARK := preload("res://data/combat/boss_flag.tres")  # 답 표식 = 와키 군기와 같은 한지빛 고리 + 위 화살 (12-18 Codex '칠 대상임이 약함')
+const MARK := preload("res://data/combat/answer_mark.tres")  # 고리·화살·몸 테는 공용 AnswerMark가 그림 (12-18 메인), 여기선 남은 타 점 자리·색만
 
 
 static func draw(e: Enemy, r: float) -> void:
@@ -15,7 +15,6 @@ static func draw(e: Enemy, r: float) -> void:
 	var side := r * SIZE * k
 	var c := Color(1.6, 1.6, 1.6) if e.flash_left() > 0.0 else Color.WHITE
 	var tilt := 0.12 * sin(t * 30.0) if e.flash_left() > 0.0 else 0.0
-	BossFlagGuideLook.answer_mark(e, MARK, Vector2(0, -r * 0.6), t, 0.75 + 0.25 * sin(t * TAU * MARK.guide_pulse), true)  # 고리는 통 뒤 (먼저 그림)
 	e.draw_set_transform(Vector2(0, -r * 0.6), tilt, Vector2.ONE)
 	e.draw_texture_rect(TEX, Rect2(Vector2(-side * 0.5, -side * 0.6), Vector2(side, side)), false, c)
 	if int(e.get_meta(PilsalTargetRules.HITS, 0)) == 1:  # 지옥 첫 타 뒤: 먹빛 금만 (금빛·심지 불은 '곧 터짐'으로 읽혀 뺌, 12-18 메인 — 불은 터지는 순간 그림에만)
@@ -29,17 +28,17 @@ static func draw(e: Enemy, r: float) -> void:
 
 
 ## 타가 둘 이상인 통 (지옥): 화살 곁에 남은 타 점 — 남은 것은 한지빛, 친 것은 먹빛 빈 점 (Codex 12-18 '반 남음이 안 읽힘').
-static func _pips(e: Enemy, r: float, t: float) -> void:
+static func _pips(e: Enemy, _r: float, t: float) -> void:
 	var n := int(e.get_meta(PilsalTargetRules.HITS_MAX, 0))
 	if n < 2:
 		return
 	var left := int(e.get_meta(PilsalTargetRules.HITS, n))
-	var y := -r * 0.6 - MARK.answer_near_lift - 10.0 * sin(t * TAU * 1.4)  # 화살 높이, 화살 오른쪽 (위는 위 띠에 가림, 12-18 영상)
+	var y := -MARK.near_lift - 10.0 * sin(t * TAU * 1.4)  # 화살 높이, 화살 오른쪽 (위는 위 띠에 가림, 12-18 영상)
 	for i in n:
-		var at := Vector2(MARK.answer_near_arrow * 0.85 + i * 46.0, y)
+		var at := Vector2(MARK.near_arrow * 0.85 + i * 46.0, y)
 		InkPaint.stamp(e, InkPaint.DOT, at, 0.0, Vector2.ONE * 46.0, Color(0.05, 0.03, 0.02, 0.8))
 		if i < left:
-			InkPaint.stamp(e, InkPaint.DOT, at, 0.0, Vector2.ONE * 30.0, MARK.answer_color)
+			InkPaint.stamp(e, InkPaint.DOT, at, 0.0, Vector2.ONE * 30.0, MARK.color)
 
 
 ## 타가 둘 이상인 통 (지옥): 통 몸 오른쪽에 남은 타 수만큼 세로 붓 빗금 — 남은 것은 한지빛, 친 것은 먹빛으로 꺼짐
@@ -57,4 +56,4 @@ static func _tally(e: Enemy, side: float) -> void:
 		var b := Vector2(x - side * 0.04, side * 0.3 * w)
 		Ink.stroke(e, a, b, side * 0.17 * (w if not spent else 0.7), Color(0.05, 0.03, 0.02, 0.92))  # 먹 바탕 (친 것은 이것만 = 꺼진 획)
 		if not spent:
-			Ink.stroke(e, a, b, side * 0.11 * w, MARK.answer_color)
+			Ink.stroke(e, a, b, side * 0.11 * w, MARK.color)

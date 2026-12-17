@@ -72,28 +72,18 @@ func _live() -> Array[Enemy]:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() \
-			or (_live().is_empty() and not BossPilsalAnswer.answering(boss)):
+	if not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() or _live().is_empty():
 		if is_instance_valid(boss):
 			boss.remove_meta(META)
 		queue_free()
 		return
-	z_index = d.answer_z if BossPilsalAnswer.answering(boss) and d.answer_z > 0 else ShotTrailData.default().shot_z - 2  # 답 창엔 맞음 섬광(20) 위 (12-18 Codex)
 	queue_redraw()
 
 
 func _draw() -> void:
 	var view := screen_rect().grow(-d.guide_inset)
 	var pulse := 0.75 + 0.25 * sin(_t * TAU * d.guide_pulse)
-	var answer := d.answer_ring > 0.0 and BossPilsalAnswer.answering(boss)
-	var near := _nearest() if answer else null
-	if answer:  # 답 창: 곁에 꽂힌 것까지 산 군기 모두 (BossFlag.live)
-		for f in BossFlag.live(boss):
-			if f.health and not f.health.is_dead():
-				BossFlagGuideLook.answer_mark(self, d, f.global_position - global_position, _t, pulse, f == near)
-				if view.has_area() and not view.has_point(f.global_position):
-					var ae := edge_point(view, view.get_center(), f.global_position) - global_position
-					BossFlagGuideLook.answer_arrow(self, d, ae, (f.global_position - view.get_center()).angle(), pulse)
+	var answer := BossPilsalAnswer.answering(boss)  # 답 창 표식은 공용 AnswerMark (12-18 메인)
 	for f in _live():
 		var fp := f.global_position - global_position
 		if d.guide_style > 0:  # 고를 두 안 (BossFlagGuideLook)
@@ -108,27 +98,13 @@ func _draw() -> void:
 			var rr := d.guide_ring * (0.9 + 0.15 * pulse)
 			InkPaint.stamp(self, InkPaint.BRUSH_RING, f.global_position - global_position, _t * 0.6, Vector2.ONE * rr * 2.3, d.guide_shadow)
 			InkPaint.stamp(self, InkPaint.BRUSH_RING, f.global_position - global_position, _t * 0.6, Vector2.ONE * rr * 2.0, Color(d.guide_color, d.guide_color.a * pulse))
-		if view.has_area() and not view.has_point(f.global_position):
+		if not answer and view.has_area() and not view.has_point(f.global_position):  # 답 창엔 AnswerMark 화살만
 			var at := edge_point(view, view.get_center(), f.global_position)
 			var ang := (f.global_position - view.get_center()).angle()
 			var sz := Vector2(d.guide_arrow, d.guide_arrow * 0.8)
 			InkPaint.stamp(self, InkPaint.DOT, at - global_position, 0.0, sz * 1.5, d.guide_shadow)  # 먹 방울 바탕 (밝은 판에서도 읽히게)
 			InkPaint.stamp(self, InkPaint.ARROW_HEAD, at - global_position, ang, sz * 1.25, d.guide_shadow)
 			InkPaint.stamp(self, InkPaint.ARROW_HEAD, at - global_position, ang, sz, Color(d.guide_color, d.guide_color.a * pulse))
-
-
-## 영웅에게 가장 가까운 산 군기.
-func _nearest() -> Enemy:
-	var p := MetaRef.valid(boss.target) as Node2D  # 우두머리가 노리는 영웅
-	if p == null:
-		return null
-	var best: Enemy = null
-	for f in BossFlag.live(boss):
-		if f.health == null or f.health.is_dead():
-			continue
-		if best == null or f.global_position.distance_squared_to(p.global_position) < best.global_position.distance_squared_to(p.global_position):
-			best = f
-	return best
 
 
 ## 끊긴 붓 줄 (그림자 위 한지빛).

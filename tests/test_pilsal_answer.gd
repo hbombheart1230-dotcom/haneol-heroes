@@ -125,3 +125,41 @@ func test_waki_window_by_level() -> void:
 	assert_float(d.fight_gap_mult).is_equal(1.6)  # 창 동안 덜 자주 (12-18 Codex '싸움이 답을 가림')
 	assert_str(d.count_text % 2).is_equal("남은 군기 2")
 	assert_float(PilsalAnswerData.new().fight_gap_mult).is_equal(1.0)
+
+
+## 20.12 레인: 꺾인 군기의 지연 recount 사이에 우두머리가 풀려도 오류 없이 건너뜀 (약한 참조).
+func test_recount_ref_skips_freed_boss() -> void:
+	var e := Enemy.new()
+	var ref: WeakRef = weakref(e)
+	e.free()
+	BossPilsalAnswer.recount_ref(ref)
+	BossPilsalAnswer.recount_ref(null)
+	assert_object(ref.get_ref()).is_null()
+
+
+## 12-18: 화면 안에 넣은 먼 답 물체가 영웅 곁이면 gap까지 밀어낸다 (서 있기만 해도 베이지 않게).
+func test_away_from_hero_keeps_gap() -> void:
+	var r := Rect2(-200, -300, 400, 600)
+	var q := BossPilsalAnswer.away_from(Vector2(-110, 189), Vector2(-75, 214), 200.0, r)
+	assert_float(q.distance_to(Vector2(-75, 214))).is_greater_equal(160.0)
+	assert_bool(r.grow(1.0).has_point(q)).is_true()
+	assert_vector(BossPilsalAnswer.away_from(Vector2(0, -250), Vector2(0, 200), 200.0, r)).is_equal(Vector2(0, -250))
+	var dd := load("res://data/combat/pilsal_answer/shimazu_drummers.tres") as PilsalAnswerData
+	assert_bool(dd.mark_targets).is_true()
+	assert_str(dd.count_text % 1).is_equal("남은 1")
+
+
+## 12-18 노량 영상: 무대 장치(아군 사건·불·통)가 필살 답 물체를 건드리지 않는다 (StageHazards.enemies에서 빠짐).
+func test_stage_hazards_skip_answer_targets() -> void:
+	var h := auto_free(StageHazards.new()) as StageHazards
+	add_child(h)
+	var a := auto_free(Node2D.new()) as Node2D
+	var b := auto_free(Node2D.new()) as Node2D
+	a.add_to_group(Enemy.GROUP)
+	b.add_to_group(Enemy.GROUP)
+	b.add_to_group(BossPilsalAnswer.GROUP)
+	add_child(a)
+	add_child(b)
+	var got := h.enemies()
+	assert_bool(got.has(a)).is_true()
+	assert_bool(got.has(b)).is_false()

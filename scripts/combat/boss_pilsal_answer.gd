@@ -69,7 +69,7 @@ static func start(e: Enemy, label: String) -> float:
 		list = BossFlag.live(e)
 		if list.is_empty():
 			return 0.0
-		BossFlagGuide.ensure(e)  # 답 창 동안 곁에 꽂힌 군기에도 칠 곳 고리 (12-18)
+		AnswerMark.ensure(e)  # 공용 답 표식: 산 군기 모두 (12-18 메인)
 		return _open(e, d, label, list)
 	if PilsalHookAnswer.is_hook(d):  # hook_at초에 갈고리, 비켜서면 사슬이 답 물체 (PilsalHookAnswer)
 		PilsalHookAnswer.start(e, d)
@@ -80,8 +80,13 @@ static func start(e: Enemy, label: String) -> float:
 			w.add_to_group(GROUP)
 			list.append(w)
 			PilsalTargetRules.attach(w, d, e.difficulty_mode)  # 타 수·번지는 불·터짐 (소다 화약통 12-17)
+			if d.count_text != "":  # 쓰러질 때마다 남은 수 글 (시마즈 북수 12-18)
+				var ref: WeakRef = weakref(e)
+				w.health.died.connect(func(_n: Node) -> void: recount_ref.call_deferred(ref))
 	if list.is_empty():
 		return 0.0
+	if d.mark_targets:
+		AnswerMark.ensure(e)  # 공용 답 표식: 답 물체마다 (시마즈 북수·소다 화약통 12-18 메인)
 	return _open(e, d, label, list)
 
 
@@ -127,6 +132,13 @@ static func _top_text(e: Enemy, d: PilsalAnswerData, n: int, secs: float) -> voi
 
 
 ## 답 물체 하나가 꺾였다 (BossFlag.on_broken 등, 다음 틀에): 남은 수 글을 새로 쓴다.
+## 지연 호출용: 약한 참조로 받아 풀린 우두머리는 건너뜀 (BossFlag.on_broken).
+static func recount_ref(ref: WeakRef) -> void:
+	var e: Enemy = ref.get_ref() as Enemy if ref else null
+	if e:
+		recount(e)
+
+
 static func recount(e: Enemy) -> void:
 	if e == null or not is_instance_valid(e) or not answering(e):
 		return
@@ -142,7 +154,7 @@ static func spots(d: PilsalAnswerData, e: Enemy, sp: EnemySpawner) -> PackedVect
 		var view := view_rect()
 		var mid := BossFlagFar.fight_center(e) if d.far_from_hero else BossFlagFar.center_of(sp, e)
 		for p in BossFlagFar.points(mid, e.global_position, d.far_px, d.count):
-			out.append(clamp_into(sp.safe_point(p, p, 40.0, 160.0), view))  # 멀리 두되 화면 안 (12-17 영상: 280px 북수가 세로 화면 밖)
+			out.append(away_from(clamp_into(sp.safe_point(p, p, 40.0, 160.0), view), BossFlagFar.fight_center(e), d.hero_gap, view))  # 멀리 두되 화면 안 (12-17 영상: 280px 북수가 세로 화면 밖)
 		return out
 	return ring(e.global_position, e.body_radius * EnemySprite.look(e) * d.ring_mult + d.ring_px, d.count)
 
@@ -156,6 +168,18 @@ static func view_rect() -> Rect2:
 	var r := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
 	var size := r.size
 	return Rect2(r.position + Vector2(54, size.y * 0.2), r.size - Vector2(108, size.y * 0.36))
+
+
+## 순수: p가 영웅에게 gap보다 가까우면 영웅에서 멀어지는 쪽으로 gap까지 밀고 다시 사각 안으로 (12-18: 화면 안에 넣다가 북수가 영웅 곁에 붙어 서 있기만 해도 베어짐).
+static func away_from(p: Vector2, hero: Vector2, gap: float, r: Rect2) -> Vector2:
+	var dv := p - hero
+	if gap <= 0.0 or dv.length() >= gap:
+		return p
+	var dir := dv.normalized() if dv.length() > 1.0 else Vector2.UP
+	var q := clamp_into(hero + dir * gap, r)
+	if q.distance_to(hero) < gap * 0.8:  # 가장자리에 막히면 반대쪽으로
+		q = clamp_into(hero - dir * gap, r)
+	return q
 
 
 ## 순수: p를 사각 안으로 (빈 사각이면 그대로).
