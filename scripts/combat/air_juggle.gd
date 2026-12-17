@@ -58,6 +58,8 @@ static func launch(en: Enemy, px: float) -> bool:
 		AirSlamFx.on_launch(en, AirLook.lift(px * s))  # 땅에서 처음 뜸: 발밑 흙기둥 (위로 읽기)
 	if ok and fresh and d.air_drift <= 0.0:  # 곧장 위 (12-17): 땅에서 뜨는 순간 남은 넉백을 지운다 (영웅 쪽 끌림은 air_velocity가 둔다)
 		en.knockback = Vector2.ZERO
+		if en.launch and en.launch.active():
+			en.set_meta(AirLook.GATE, d.pulled_lift)  # 끌려 오는 중: 땅 가까이 끌려 와서 끝나면 솟음
 	if ok or a.flying_held():  # 상한에 걸려 안 올라도 이미 띄워진 몸이면 같은 기술의 기절을 지운다 (독립 검토 12-16)
 		en._stun_left = 0.0  # 공중이 기절을 대신한다 (내려앉으면 착지 묶임)
 		if en.attack:
@@ -116,6 +118,7 @@ static func tick(en: Enemy, delta: float) -> bool:
 	if a == null or not a.active():
 		return false
 	var d := data()
+	AirLook.gate_tick(en, delta)
 	if a.tick(delta, d.drop_after, d.drop_mult):
 		var held := a.disabled
 		if a.slammed:

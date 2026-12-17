@@ -10,6 +10,7 @@ extends RefCounted
 ## 데이터 AirJuggleData up_* 칸 (기본, 스위치 없음). 모두 그림 자리만 — 적 자리·판정은 땅 그대로.
 
 const SIDE := &"air_side"
+const GATE := &"air_gate"  # 그린 높이 몫 0~1 (끌려 오는 동안 낮게, AirJuggleData.pulled_lift)
 
 
 static func on() -> bool:
@@ -24,7 +25,24 @@ static func height(e: Enemy) -> float:
 		return 0.0
 	if not a.disabled:
 		return a.h
-	return lift(a.h) * (1.0 + AirJuggleData.get_default().up_stagger * (1.0 - absf(_side(e))) if on() and e.has_meta(SIDE) else 1.0)
+	return lift(a.h) * gate(e) * (1.0 + AirJuggleData.get_default().up_stagger * (1.0 - absf(_side(e))) if on() and e.has_meta(SIDE) else 1.0)
+
+
+## 그린 높이 몫: 끌려 오는 동안 pulled_lift, 끌림이 끝나면 gate_rise초에 1로 (AirJuggle.tick이 물리 걸음마다).
+static func gate(e: Enemy) -> float:
+	return float(e.get_meta(GATE, 1.0))
+
+
+static func gate_tick(e: Enemy, delta: float) -> void:
+	if not e.has_meta(GATE):  # 끌려 오며 뜬 몸만 (AirJuggle.launch가 걸어 둠)
+		return
+	if e.launch != null and e.launch.active() and AirJuggle.flying(e):
+		return  # 아직 끌려 오는 중: 낮게
+	var g := move_toward(gate(e), 1.0, delta / maxf(AirJuggleData.get_default().gate_rise, 0.001))
+	if g >= 1.0:
+		e.remove_meta(GATE)
+	else:
+		e.set_meta(GATE, g)
 
 
 ## 함께 띄운 무리 (뇌진격): 땅 x 차례로 -1~1 자리 (높이 엇갈림만 — 가운데가 높다). 못 뜨는 적은 빼고, 하나면 가운데 0.
@@ -46,6 +64,8 @@ static func fan(targets: Array) -> void:
 static func land(e: Enemy) -> void:
 	if e and e.has_meta(SIDE):
 		e.remove_meta(SIDE)
+	if e and e.has_meta(GATE):
+		e.remove_meta(GATE)
 
 
 static func _side(e: Enemy) -> float:

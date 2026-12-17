@@ -30,6 +30,10 @@ const PATH := "res://data/combat/air_juggle.tres"
 ## 애들 날아가 버린다 위로 뜨는게 아냐' — 20.10은 공중에서도 벌리기 넉백·맞은 넉백을 받아 날아갔다). 영웅 쪽 끌림은 그대로 둔다
 ## (뇌진격이 모아 띄움 — 영웅 곁에서 솟게). 띄우는 순간 남은 넉백도 지운다.
 @export var air_drift: float = 0.0
+## 끌려 오는 동안 그린 높이 몫 (뇌진격: 끌림 0.18초와 띄움이 같은 박) — 땅 가까이 끌려 와서, 끌림이 끝나면 gate_rise초에
+## 제 높이로 솟는다 (그림만, 체공·박자 그대로). 영웅 쪽으로 미끄러지며 솟던 사선이 '모였다가 곧장 위'로 읽히게 (12-17).
+@export var pulled_lift: float = 0.2
+@export var gate_rise: float = 0.1
 @export_group("위로 읽기 (AirLook, 20.9 '위로 띄워야지', 12-17 기본)")
 ## 그린 높이 = 물리 × up_mult (up_max_px 쪽으로 눌림), 그림자 작고 옅게, 몸 살짝 크게, 띄울 때 흙기둥. 체공 시간은 그대로.
 @export var up_mult: float = 2.4

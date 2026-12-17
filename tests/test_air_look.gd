@@ -121,6 +121,28 @@ func test_air_body_never_moves_away() -> void:
 	assert_float(f.global_position.x).is_less(-40.0)
 
 
+## 끌려 오며 뜬 몸 (뇌진격): 끌림 동안 낮게 그리고, 끌림이 끝나면 gate_rise초 안에 제 높이로 (모였다가 곧장 위).
+func test_pulled_body_drawn_low_then_rises() -> void:
+	var hero := Node2D.new()
+	add_child(auto_free(hero))
+	hero.global_position = Vector2(-300, 0)
+	var e := _enemy()
+	e.target = hero
+	e.launch.start(Vector2.LEFT, 100.0, 0.0, 0.18)  # 영웅 쪽 끌림
+	AirJuggle.launch(e, 70.0)
+	var free := _enemy(Vector2(0, 300))
+	AirJuggle.launch(free, 70.0)
+	for i in 6:  # 0.1초: 아직 끌려 오는 중
+		e._physics_process(DT)
+		free._physics_process(DT)
+	assert_float(AirLook.height(e)).is_less(AirLook.height(free) * 0.3)
+	for i in 12:  # 끌림 끝 + gate_rise
+		e._physics_process(DT)
+		free._physics_process(DT)
+	assert_float(AirLook.height(e)).is_equal_approx(AirLook.height(free), 1.0)
+	assert_float(e.global_position.x).is_less(-80.0)  # 끌림은 다 왔다
+
+
 ## 처음 뜰 때만 흙기둥 (공중 다시 띄움엔 없음).
 func test_launch_column_only_from_ground() -> void:
 	for c in get_children():  # 앞 시험이 남긴 그림 (제 _process에서 지워짐) 은 세지 않게
