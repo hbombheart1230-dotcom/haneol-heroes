@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FlipbookCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flipbook_cue.gd" id="1_cue"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/kur_crack.tres" id="2_fb"]
+
+[resource]
+resource_name = "구루시마 박힘 바닥 갈라짐 겹"
+script = ExtResource("1_cue")
+flipbook = ExtResource("2_fb")
+delay = 0.12

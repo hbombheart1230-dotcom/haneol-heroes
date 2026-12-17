@@ -258,4 +258,11 @@ items = Array[Dictionary]([{
 "values": [0.4, 0.75]
 }],
 "values": [0, 1]
+}, {
+"id": &"fx_flipbook",
+"label": "여러 장 효과",
+"names": ["새로", "지금"],
+"prop": "on",
+"res": "res://data/vfx/flipbook/flipbook_switch.tres",
+"values": [true, false]
 }])

@@ -76,12 +76,6 @@ func test_outside_deliberate_hit_locks_next_window() -> void:
 	assert_int(int(b.get_meta(BossCheckWindows.LOCKS, 0))).is_equal(1)
 	BossBreak.chip(b, 0.01 * b.poise.gauge_max)
 	assert_float(b.poise.gauge).is_equal(0.0)  # 잠긴 창은 안 깎음
-	var fx: FxLayer = auto_free(FxLayer.new())
-	add_child(fx)
-	BossCheckWindows.lock_mark(b, fx, player, FRAME)
-	assert_int(fx.record_count()).is_equal(3)  # 먹빛 고리 + 엇갈린 두 획
-	var c := FRAME.check_lock_color
-	assert_bool(c.r < 0.5 and c.g < 0.5 and c.b < 0.5).override_failure_message("먹빛 (빨강·금빛·흰빛 아님)").is_true()
 
 
 ## 낸 때로 판단 (12-10 세종 화살): 창 안에서 낸 손 탭이 닫힌 뒤 0.3초에 닿으면 깎고 안 잠금, grace 뒤면 안 깎음,

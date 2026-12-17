@@ -38,9 +38,9 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 	var d := data_of(e)
 	if d:
 		var f := BossFrame.of(e)
-		if f.flag_all_break and f.flag_all_break_hint != "":  # 다 꺾으면 기꺾 (12-17 '나'): 알림 글도 그 뜻으로
+		if f.flag_powers_pilsal and f.flag_hint != "":  # 군기 = 필살의 힘 (12-17): 알림 글도 그 뜻으로
 			d = d.duplicate() as BossFlagData
-			d.prompt_text = f.flag_all_break_hint
+			d.prompt_text = f.flag_hint
 		BossFlagPrompt.show_for(e, d, n <= d.prompt_full_times)
 
 
@@ -52,9 +52,24 @@ static func on_broken(e: Enemy) -> void:
 	var d := data_of(e)
 	if d:
 		BossBreak.cut_share(e, d.break_cut)
+	# 군기가 필살의 힘 (flag_powers_pilsal): 모으는 중에 다 꺾으면 답 (BossPilsalAnswer.tick → 기꺾), 그 밖엔 필살만 막힘 (pilsal_blocked).
+
+
+## 군기가 필살의 힘인데 살아 있는 군기가 없다 → 필살을 시작하지 못한다 (BossBigBeat._can_start, 다시 꽂을 때까지).
+static func pilsal_blocked(e: Enemy) -> bool:
 	var f := BossFrame.of(e)
-	if f and f.flag_all_break and not BossFrame.guarded(e):  # 마지막 군기가 쓰러짐 → 기세를 꺾었다 + 그로기 (필살 중이면 접힘)
-		BossPilsalAnswer.break_now(e)
+	return f != null and f.flag_powers_pilsal and not BossFrame.guarded(e)
+
+
+## 살아 있는 군기 (답 물체 — BossPilsalAnswer.start, Kind.BANNERS).
+static func live(e: Enemy) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	BossFrame.guarded(e)  # 죽은 것 걸러냄
+	for w: WeakRef in e.get_meta(BossFrame.PLANTS, []):
+		var p := w.get_ref() as Enemy
+		if p and is_instance_valid(p):
+			out.append(p)
+	return out
 
 
 ## 막는 상태에서 맞음 (BossFrame.on_hit, BossArmorFx '막힘' 글과 같은 틈): 회색·흰 먹 획이 몸에서 튄다. 난수 없음 (시뮬 씨앗 그대로).

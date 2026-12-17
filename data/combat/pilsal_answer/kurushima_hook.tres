@@ -1,16 +1,20 @@
 [gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
 
-; 구루시마 필살 답 2 '물살 쓰기' → (a) 갈고리 걸기 (12-17 메인 고름: 고정 거인이라 물살로 끌어들일 수 없음).
-; 기 모으는 동안 영웅 양옆 260px에 울돌목 소용돌이 둘, 3.4초에 뱃전 갈고리를 영웅에게 던진다. 갈고리 줄이 소용돌이를 지나면
-; 물살에 걸려 배가 기운다 → 기세를 꺾었다 + 그로기. 못 걸리면 마지막 타는 반드시 맞는다.
+; 구루시마 필살 답 '사슬 끊기' (12-17 사용자: 피하기만 했는데 기꺾? → 우두머리에게 해야 기꺾, 그림은 제 것만).
+; 기 모으는 1초에 뱃전 갈고리를 영웅 곁 갑판에 던짐 (0.55초 날아감, 영웅 옆 260px — 걸어가 쳐야) → 사슬이 팽팽.
+; 사슬을 쳐서 끊으면 배가 기울어 기세를 꺾었다 + 그로기. 못 끊으면 어디로 가도 마지막 타가 온 갑판을 덮어 반드시 맞는다 (피하기 답 없음).
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
+[ext_resource type="Resource" path="res://data/enemies/pilsal_chain.tres" id="2_chain"]
 
 [resource]
 script = ExtResource("1_pa")
 kind = 4
-count = 2
-time = 3.8
-hook_at = 3.4
-whirl_radius = 85.0
-whirl_px = 260.0
-hint = "소용돌이 뒤로 비켜서라"
+target = ExtResource("2_chain")
+count = 1
+time = 4.8
+hook_at = 1.0
+hook_flight = 0.55
+land_px = 260.0
+land_angle = 30.0
+chain_frac = 0.05
+hint = "사슬을 끊어라"

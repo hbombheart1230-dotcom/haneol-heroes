@@ -1,96 +1,113 @@
 class_name PilsalHookAnswer
 extends RefCounted
-## 필살 답 HOOK (구루시마 '갈고리 걸기', 12-17 메인 고름 (a)): 기 모으는 동안 영웅 곁에 울돌목 소용돌이가 일고,
-## hook_at초에 구루시마가 영웅에게 뱃전 갈고리를 던진다. 갈고리 줄(우두머리 → 영웅)이 소용돌이를 지나면 갈고리가 물살에 걸려
-## 배가 기운다 → 기세를 꺾었다 + 그로기 (BossPilsalAnswer.tick). 못 걸리면 갈고리는 영웅에게 닿고 (피해 없음) 창이 끝나 마지막 타는 반드시 맞는다.
-## 고정 거인이라 우두머리가 물살로 들어오지 않아도 된다 (영웅이 자리를 잡는 답).
+## 필살 답 HOOK (구루시마 '사슬 끊기', 12-17 사용자: "피하기만 했는데 기꺾?" → 영웅이 우두머리에게 무언가를 해야 기꺾).
+## 기 모으는 동안 hook_at초에 구루시마가 뱃전 갈고리를 영웅 옆 land_px 갑판에 던진다 (hook_flight초 날아감) — 갈고리가 갑판을 물고 사슬이 팽팽.
+## 영웅 바로 곁이면 자동 평타로 저절로 끊겨 답이 안 됨 (12-17 영상) → 옆으로 떨어뜨려 걸어가 쳐야 한다.
+## 사슬(답 물체, PilsalAnswerData.target)을 쳐 끊으면 배가 기울어 기세를 꺾었다 + 그로기 (BossPilsalAnswer.tick: 남은 답 0).
+## 끊지 못하면 어디로 비켜 가도 마지막 타는 온 갑판을 덮어 반드시 맞는다 (12-17 사용자: 걸어 나가 피하는 답은 없음 — 피하기 예외는 와키 하나).
+## 그림은 구루시마 것만 (PilsalChainView: Codex image_gen 쇠사슬·갈고리·끊김·물보라), 영웅·다른 효과를 빌려 쓰지 않는다.
 
-const WHIRLS := &"pilsal_hook_whirls"
+const STATE := &"pilsal_hook_state"  # 0 아직 안 던짐·날아감 · 1 갑판을 물음 (사슬)
 const HOOK_AT := &"pilsal_hook_at"
-const CAUGHT := &"pilsal_hook_caught"
+const LAND_AT := &"pilsal_hook_land_at"
+const AIM := &"pilsal_hook_aim"
+const VIEW := &"pilsal_hook_view"
+const BITTEN := 1
 
 
 static func is_hook(d: PilsalAnswerData) -> bool:
 	return d != null and d.kind == PilsalAnswerData.Kind.HOOK
 
 
-## 답 창 열림: 소용돌이를 영웅 양옆(우두머리 → 영웅 줄에 가로로 whirl_px)에 세운다.
+static func on(e: Enemy) -> bool:
+	return e.has_meta(STATE)
+
+
+## 답 창 열림 (BossPilsalAnswer.start).
 static func start(e: Enemy, d: PilsalAnswerData) -> void:
-	var p := MetaRef.valid(e.target) as Player
-	if p == null or e.get_parent() == null:
-		return
-	var list: Array = []
-	for at in spots(e.global_position, p.global_position, d.whirl_px, d.count):
-		var w := PilsalWhirl.new()
-		w.radius = d.whirl_radius
-		w.add_to_group(BossPilsalAnswer.GROUP)
-		e.get_parent().add_child(w)
-		e.get_parent().move_child(w, 0)  # 바닥 (몸 아래)
-		w.global_position = (e.get_parent() as EnemySpawner).bounded(at) if e.get_parent() is EnemySpawner else at
-		list.append(w)
-	e.set_meta(WHIRLS, list)
+	e.set_meta(STATE, 0)
 	e.set_meta(HOOK_AT, EnemyAttack.now_sec() + d.hook_at)
-	e.remove_meta(CAUGHT)
+	e.remove_meta(AIM)
+	e.remove_meta(LAND_AT)
 
 
-## 순수: 영웅 곁 소용돌이 자리 — 우두머리 → 영웅 줄에 가로로 px (둘이면 양옆, 하나면 한쪽).
-static func spots(boss: Vector2, hero: Vector2, px: float, n: int) -> PackedVector2Array:
+## 순수: 갈고리 떨어질 자리 — 영웅에게서 우두머리→영웅 줄의 옆으로 px (side = 1 오른쪽 · -1 왼쪽).
+static func land_point(boss: Vector2, hero: Vector2, px: float, side: float, angle_deg: float = 90.0) -> Vector2:
 	var dir := (hero - boss).normalized() if hero.distance_squared_to(boss) > 1.0 else Vector2.DOWN
-	var side := dir.orthogonal()
-	var out := PackedVector2Array()
-	for i in maxi(n, 1):
-		out.append(hero + side * px * (1.0 if i % 2 == 0 else -1.0))
-	return out
+	return hero + dir.rotated(-deg_to_rad(angle_deg) * signf(side)) * px
 
 
-## 순수: 갈고리 줄 a→b가 소용돌이(c, r)를 지나나 — 소용돌이가 영웅보다 r 이상 앞(우두머리 쪽)에 있어야 (곁으로 조금 밀린 것은 아님, 12-17 영상).
-static func crosses(a: Vector2, b: Vector2, c: Vector2, r: float) -> bool:
-	var len := a.distance_to(b)
-	if len < 1.0 or (c - a).dot((b - a) / len) > len - r:
-		return false
-	return Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) <= r
+## 순수: 사슬 끊을 자리 — 갈고리에서 우두머리 쪽으로 frac (영웅 가까이, 거인 몸 밖).
+static func strike_point(boss: Vector2, aim: Vector2, frac: float) -> Vector2:
+	return aim.lerp(boss, frac)
 
 
-## 남은 답 수: 걸렸으면 0.
-static func left(e: Enemy) -> int:
-	return 0 if e.has_meta(CAUGHT) else 1
+## 남은 답: 사슬이 서 있으면 산 사슬 수, 아니면 1 (아직 안 물었음).
+static func left(e: Enemy, alive: int) -> int:
+	return alive if int(e.get_meta(STATE, 0)) == BITTEN else 1
 
 
-## 매 틱: 때가 되면 갈고리를 던진다.
+static func mouth(e: Enemy) -> Vector2:
+	return e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 0.35)
+
+
+## 매 틱 (BossPilsalAnswer.tick).
 static func tick(e: Enemy) -> void:
-	if not e.has_meta(HOOK_AT) or EnemyAttack.now_sec() < float(e.get_meta(HOOK_AT)):
+	if not on(e):
 		return
-	e.remove_meta(HOOK_AT)
+	var d := BossPilsalAnswer.data_of(e)
 	var p := MetaRef.valid(e.target) as Player
-	if p == null:
+	if d == null or p == null:
 		return
-	var from := e.global_position
-	var hit: PilsalWhirl = null
-	for w: Variant in e.get_meta(WHIRLS, []):
-		if is_instance_valid(w) and crosses(from, p.global_position, (w as PilsalWhirl).global_position, (w as PilsalWhirl).radius):
-			hit = w
-			break
-	var to := hit.global_position if hit else p.global_position
-	Feedback.vfx_stroke(from, to, 14.0, 0.7, Color(0.1, 0.08, 0.06, 0.95))  # 갈고리 줄 (먹)
-	if Feedback.instance:
-		Feedback.instance.play(&"tell_pull", 0.0, 0.9)  # 갈고리 던짐
-		if hit:
-			Feedback.instance.play(&"mat_water", 0.0, 0.8)  # 물살에 걸림
-			Feedback.instance.play(&"e_heavy", 0.0, 0.7)
-	if hit:  # 줄이 소용돌이에 감김 (Codex 12-17: 걸린 인과가 보이게) — 소용돌이 둘레 짧은 먹 획 셋
-		for i in 3:
-			var ang := TAU * float(i) / 3.0
-			Feedback.vfx_stroke(to + Vector2.from_angle(ang) * hit.radius * 0.6, to + Vector2.from_angle(ang + 1.6) * hit.radius * 0.6, 10.0, 0.6, Color(0.1, 0.08, 0.06, 0.9))
-		hit.caught = true
-		e.set_meta(CAUGHT, true)
+	var now := EnemyAttack.now_sec()
+	if not e.has_meta(AIM) and now >= float(e.get_meta(HOOK_AT, INF)):  # 던짐
+		var n := int(e.get_meta(BossPilsalAnswer.OK, 0)) + int(e.get_meta(BossPilsalAnswer.FAIL, 0))
+		var aim := land_point(mouth(e), p.global_position, d.land_px, 1.0 if n % 2 == 0 else -1.0, d.land_angle)
+		aim = BossPilsalAnswer.clamp_into(aim, BossPilsalAnswer.view_rect())  # 화면 안 갑판
+		e.set_meta(AIM, aim)
+		e.set_meta(LAND_AT, now + d.hook_flight)
+		var v := PilsalChainView.make(e, aim, d.hook_flight)
+		if v:
+			e.set_meta(VIEW, v)
 		if Feedback.instance:
-			Feedback.instance.add_trauma(Feedback.instance.feel.poise_trauma)
+			Feedback.instance.play(&"tell_pull", 0.0, 0.85)
+	elif e.has_meta(LAND_AT) and now >= float(e.get_meta(LAND_AT)):  # 떨어짐
+		e.remove_meta(LAND_AT)
+		var aim: Vector2 = e.get_meta(AIM)
+		var v := _view(e)
+		e.set_meta(STATE, BITTEN)
+		var sp := e.get_parent() as EnemySpawner
+		var w := sp.spawn_at(d.target, strike_point(mouth(e), aim, d.chain_frac)) if sp and d.target else null
+		if w:
+			w.add_to_group(BossPilsalAnswer.GROUP)
+			var list: Array[Enemy] = [w]
+			e.set_meta(BossPilsalAnswer.TARGETS, list)
+		if v:
+			v.bite(w)
+		if Feedback.instance:
+			Feedback.instance.play(&"mat_blade", 0.0, 0.7)  # 쇠 갈고리가 갑판에 박힘
+
+
+## 사슬이 끊겼다 (BossPilsalAnswer.tick 성공 직전): 끊김·물보라 그림.
+static func snapped(e: Enemy) -> void:
+	var v := _view(e)
+	var at := e.get_meta(AIM, e.global_position) as Vector2
+	if v:
+		v.snap(strike_point(mouth(e), at, BossPilsalAnswer.data_of(e).chain_frac if BossPilsalAnswer.data_of(e) else 0.3))
+		e.remove_meta(VIEW)  # 그림은 제 손으로 걷힌다
+	if Feedback.instance:
+		Feedback.instance.play(&"e_heavy", 0.0, 0.7)
+		Feedback.instance.play(&"mat_water", 0.0, 0.8)
+		Feedback.instance.add_trauma(Feedback.instance.feel.poise_trauma)
+
+
+static func _view(e: Enemy) -> PilsalChainView:
+	return MetaRef.live(e, VIEW) as PilsalChainView
 
 
 static func clear(e: Enemy) -> void:
-	for w: Variant in e.get_meta(WHIRLS, []):
-		if is_instance_valid(w):
-			(w as Node).queue_free()
-	e.remove_meta(WHIRLS)
-	e.remove_meta(HOOK_AT)
-	e.remove_meta(CAUGHT)
+	var v := _view(e)
+	if v:
+		v.release()
+	for k in [STATE, HOOK_AT, LAND_AT, AIM, VIEW]:
+		e.remove_meta(k)
