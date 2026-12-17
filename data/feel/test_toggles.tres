@@ -141,4 +141,12 @@ items = Array[Dictionary]([{
 "prop": "rich_on",
 "res": "res://data/audio/sfx_bank.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"boss_fx_lit",
+"label": "대장 효과 빛 테",
+"names": ["빛 테", "지금"],
+"prop": "on",
+"res": "res://data/vfx/ramp/lit_gate.tres",
+"values": [true, false]
 }])

@@ -206,10 +206,10 @@ static func strike(e: Enemy) -> void:
 		origin = EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
 	var sc := _scale(e, fx)
 	var boost := fx.boost() if fx else 1.0
-	var fr := fx.frame if fx else null
+	var fr := BossFxFrame.of(e.data, fx)  # 대장 벌 틀 → 정예·중장 등급 틀 (12-17)
 	var t := fr.tier(SkillGrowthData.mode, is_pilsal(e, d)) if fr else 0  # 필살은 보통에서도 4단계 급 (12-16)
-	s = framed(s, fx, t)
-	i = framed(i, fx, t)
+	s = framed(s, fx, t, fr)
+	i = framed(i, fx, t, fr)
 	if d.spawn_on_strike and fx:  # 세우기 수: 잔향·바닥 먹 없이 짧게 (세운 것이 보이게, EnemyFxSet.plant_decal_time)
 		s = fx.planted(s)
 		i = fx.planted(i)
@@ -297,11 +297,13 @@ static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = nu
 
 
 ## 대장 틀(EnemyFxSet.frame)에 맞춘 사본 — 이번 난이도 등급 (보통 3단계 급, 어려움·지옥 4단계 급). 틀 없으면 그대로.
-## t ≥ 0이면 그 등급 (필살 4단계 급).
-static func framed(v: SkillVfxData, fx: EnemyFxSet, t: int = -1) -> SkillVfxData:
-	if v == null or fx == null or fx.frame == null:
+## t ≥ 0이면 그 등급 (필살 4단계 급). fr = 쓸 틀 (비면 벌 틀 — 정예·중장 등급 틀은 BossFxFrame.of로 받아 넘긴다).
+static func framed(v: SkillVfxData, fx: EnemyFxSet, t: int = -1, fr: BossFxFrame = null) -> SkillVfxData:
+	if fr == null and fx:
+		fr = fx.frame
+	if v == null or fx == null or fr == null:
 		return v
-	return fx.frame.staged(v, t if t >= 0 else fx.frame.tier(), fx.frame_ramp, fx.ground_tint)
+	return fr.staged(v, t if t >= 0 else fr.tier(), fx.frame_ramp, fx.ground_tint)
 
 
 ## 필살인가 (12-16): 필살 칸(move_rank PILSAL)이거나 우두머리 큰 박자 사슬 안의 공격.

@@ -34,6 +34,9 @@ extends SkillDef
 @export var edge_time: float = 0.0
 @export var edge_color: Color = Color(0.06, 0.05, 0.08, 0.7)
 @export var edge_thick: float = 70.0
+## 단계(SkillGrowthData.stage_of)마다 가장자리 먹 두께 배율 — 비면 늘 1 (메인 12-17 효과 균형 판: 1단계부터 화면 테가 가득해
+## 단계가 자라도 판이 커지는 것이 묻혔다 → 낮은 단계는 얇게, 4단계가 지금 두께).
+@export var edge_by_stage: PackedFloat32Array = PackedFloat32Array()
 @export var release_sfx: StringName = &""
 @export var release_pitch: float = 1.6
 ## 켜면 해시계가 박히는 박동에 둥근 화면 일렁임 한 번 (반경 = radius, ImpactExtras.ripple, 세종 붓 연출 12-16).
@@ -95,3 +98,9 @@ func warm_texts(im: ImpactFeelData) -> Array:
 	if zodiac == "":
 		return []
 	return [[UiStyle.TITLE_FONT, zodiac, zodiac_size if zodiac_size > 0 else im.label_size, im.number_outline]]
+
+
+## 이번 단계의 가장자리 먹 두께 (화면 px).
+func edge_px() -> float:
+	var st := SkillGrowthData.get_default().stage_of(vfx_level)
+	return edge_thick * (edge_by_stage[st] if st < edge_by_stage.size() else 1.0)

@@ -9,6 +9,8 @@
 ; 12-15 보라 → 낙뢰 번개 푸른빛 (와키·적장과 헷갈림), 조각 번쩍 1.0→0.4 (Codex 조각 불투명).
 ; 줄인 몫은 짜인 연출 박자(gw_beats/conqueror_beats_d.tres)가 쿵-쿵-쾅으로 채운다.
 
+[ext_resource type="Resource" path="res://data/feel/stage_look/gw_conqueror.tres" id="stage_look"]
+
 [resource]
 script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_crown")
@@ -63,3 +65,4 @@ gold_ring = false
 ink_shadow = Color(0.06, 0.05, 0.04, 0.85)
 ink_shadow_width = 1.35
 ink_shadow_size = 1.05
+stage_look = ExtResource("stage_look")
