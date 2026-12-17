@@ -2,11 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/data/flipbook_cue.gd" id="1_cue"]
 [ext_resource type="Resource" path="res://data/vfx/flipbook/kur_bite.tres" id="2_fb"]
-[ext_resource type="Resource" path="res://data/vfx/flipbook/kur_crack_cue.tres" id="3_crack"]
 [ext_resource type="Resource" path="res://data/vfx/flipbook/kur_splinters_cue.tres" id="4_spl"]
 
 [resource]
-resource_name = "구루시마 갈고리 박힘 여러 장 (먼지 · 바닥 갈라짐 · 튀는 조각 세 겹)"
+resource_name = "구루시마 갈고리 박힘 여러 장 (먼지→갈라짐 · 튀는 조각 두 겹, 그리기 2: boss-press 사슬 2 + 2 상한 12-17)"
 script = ExtResource("1_cue")
 flipbook = ExtResource("2_fb")
-also = Array[ExtResource("1_cue")]([ExtResource("3_crack"), ExtResource("4_spl")])
+also = Array[ExtResource("1_cue")]([ExtResource("4_spl")])
