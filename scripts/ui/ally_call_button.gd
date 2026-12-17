@@ -191,7 +191,11 @@ func _draw() -> void:
 		var txt := Loc.t(data.ready_text) % Loc.t(nm) if nm != "" else Loc.t("아군 부르기")
 		var w := UiStyle.BODY_FONT.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, data.font_px).x
 		var x := clampf(c.x - w * 0.5, 16.0, maxf((size.x if size.x > 0.0 else get_viewport_rect().size.x) - w - 16.0, 16.0))
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(x, c.y - r - rim - 14.0), txt, data.font_px, Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.8 * a), 5)
+		var lift := 0.0
+		var hs := main.hud.summon_button as HomeSummonButton if main and main.hud else null
+		if hs and hs.shown() and (hs._hint_left > 0.0 or hs._line_left > 0.0):  # 함께 싸우기 안내·대사와 같은 높이면 한 줄 위로
+			lift = data.font_px + 14.0
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(x, c.y - r - rim - 14.0 - lift), txt, data.font_px, Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.8 * a), 5)
 
 
 func _draw_face(c: Vector2, r: float, ok: bool) -> void:

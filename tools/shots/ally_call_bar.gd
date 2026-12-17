@@ -59,6 +59,8 @@ func _shots(size: Vector2i, stage: StringName, hero: StringName) -> Array:
 		for i in 12:
 			await process_frame
 		if k >= 1.0:
+			if main.hud.summon_button:  # 두 안내 줄이 같이 뜰 때 겹치지 않는지
+				main.hud.summon_button._say_hint(main.hud.summon_button.data.hint_text)
 			for i in 40:  # 번쩍임이 지나고 '눌러 부르기' 줄이 떠 있을 때
 				await process_frame
 		await RenderingServer.frame_post_draw
