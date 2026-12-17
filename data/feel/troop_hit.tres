@@ -4,7 +4,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="t_dot"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="t_arc"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="t_splat"]
-[ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="t_star"]
 [ext_resource type="Texture2D" path="res://assets/vfx/dash_spark.png" id="t_spark"]
 
 [resource]
@@ -12,5 +11,4 @@ script = ExtResource("1_s")
 flash_art = ExtResource("t_dot")
 arc_art = ExtResource("t_arc")
 splat_art = ExtResource("t_splat")
-star_art = ExtResource("t_star")
 spark_art = ExtResource("t_spark")

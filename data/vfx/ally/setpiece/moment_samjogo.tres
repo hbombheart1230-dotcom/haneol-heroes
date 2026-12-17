@@ -4,7 +4,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="4_wave"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_crow.tres" id="n0"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="n1"]
-[ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="n2"]
 
 ; 만주 삼족오: 자국은 깃털(장면 몫), 정점 해 빛 번짐 (12-17 효과 뿌리 3부: 장면마다 제 끝 자국·정점 빛). legacy = 예전 공용 순간 겹 ('아군 효과' 지금).
 [resource]
@@ -23,8 +22,7 @@ peak_sfx = &"gugak_big"
 peak_pitch = 0.7
 splat_count = 0
 light_art = ExtResource("n1")
-light_core_art = ExtResource("n2")
-light_color = Color(1, 0.85, 0.55, 0.75)
+light_color = Color(1, 0.93, 0.8, 0.7)
 light_size = Vector2(700, 700)
 light_offset = Vector2(0, -120)
 legacy = ExtResource("n0")

@@ -7,7 +7,6 @@
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="n0"]
 [ext_resource type="Texture2D" path="res://assets/vfx/explosion.png" id="n1"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="n2"]
-[ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="n3"]
 
 ; 경복궁 주화: 로켓 — 끝 자국 터진 불꽃, 정점 불빛 (자리마다) (12-17 효과 뿌리 3부: 장면마다 제 끝 자국·정점 빛). legacy = 예전 공용 순간 겹 ('아군 효과' 지금).
 [resource]
@@ -29,7 +28,6 @@ splat_count = 10
 splat_size = Vector2(80, 150)
 splat_squash = 0.8
 light_art = ExtResource("n2")
-light_core_art = ExtResource("n3")
 light_color = Color(1, 0.8, 0.55, 0.9)
 light_size = Vector2(240, 240)
 light_on_spots = true

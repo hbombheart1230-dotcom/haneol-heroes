@@ -27,7 +27,7 @@ func _layer() -> PaintFlashLayer:
 func test_data_default_on_with_painted_art() -> void:
 	var d := TroopHitData.get_default()
 	assert_bool(d.on).is_true()
-	for t in [d.flash_art, d.arc_art, d.splat_art, d.star_art, d.spark_art]:
+	for t in [d.flash_art, d.arc_art, d.splat_art, d.spark_art]:
 		assert_object(t).is_not_null()
 	assert_bool(TroopHitData.enabled()).is_true()
 
@@ -63,7 +63,7 @@ func test_contact_stays_inside_reach() -> void:
 func test_grunt_gets_flash_arc_and_ground_mark() -> void:
 	var l := _layer()
 	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.THRUST))
-	assert_int(l.live_on(L.ADD)).is_equal(2)  # 빛 번짐 + 반짝 심
+	assert_int(l.live_on(L.ADD)).is_equal(1)  # 찬 빛 번짐 (별 심 없음)
 	assert_int(l.live_on(L.TOP)).is_equal(1)
 	assert_int(l.live_on(L.FLOOR)).is_equal(1)  # 짧은 바닥 자국 (몸 → 바닥 이음)
 
@@ -71,7 +71,7 @@ func test_grunt_gets_flash_arc_and_ground_mark() -> void:
 func test_heavy_sparks_and_commander_mark() -> void:
 	var l := _layer()
 	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.CONE, func(e: Enemy) -> void: e.data.super_armor = true))
-	assert_int(l.live_on(L.ADD)).is_equal(2 + TroopHitData.get_default().sparks)
+	assert_int(l.live_on(L.ADD)).is_equal(1 + TroopHitData.get_default().sparks)
 	var l2 := _layer()
 	TroopHitFx.play(l2, _enemy(EnemyAttackData.Kind.CONE, func(e: Enemy) -> void: e.data.is_elite = true))
 	assert_int(l2.live_on(L.FLOOR)).is_equal(1)  # 정예: 바닥 자국
@@ -80,9 +80,9 @@ func test_heavy_sparks_and_commander_mark() -> void:
 func test_gunner_muzzle_and_smoke_no_arc() -> void:
 	var l := _layer()
 	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.SHOOT, func(e: Enemy) -> void: e.attack.data.shot_look = ShotLookData.new()))
-	assert_int(l.live_on(L.ADD)).is_equal(1)
+	assert_int(l.live_on(L.ADD)).is_equal(2)  # 총구 번짐 + 불 혀
 	assert_int(l.live_on(L.TOP)).is_equal(1)
-	assert_int(l.live_count()).is_equal(2)
+	assert_int(l.live_count()).is_equal(3)
 
 
 func test_layer_caps_and_expires() -> void:

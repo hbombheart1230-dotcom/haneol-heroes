@@ -12,7 +12,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_5.png" id="n5"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_6.png" id="n6"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="n7"]
-[ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="n8"]
 
 ; 노량 명 화공: 불화살 — 끝 자국 오르는 불씨, 정점 불빛 (어두운 바다라 더하기 빛) (12-17 효과 뿌리 3부: 장면마다 제 끝 자국·정점 빛). legacy = 예전 공용 순간 겹 ('아군 효과' 지금).
 [resource]
@@ -35,7 +34,6 @@ splat_count = 20
 splat_size = Vector2(60, 120)
 splat_squash = 1.0
 light_art = ExtResource("n7")
-light_core_art = ExtResource("n8")
 light_color = Color(1, 0.55, 0.2, 0.9)
 light_size = Vector2(260, 260)
 light_on_spots = true

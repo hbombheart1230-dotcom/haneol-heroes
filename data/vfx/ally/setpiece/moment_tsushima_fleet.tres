@@ -9,7 +9,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_3.png" id="n2"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_5.png" id="n3"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="n4"]
-[ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="n5"]
 
 ; 대마도 기해: 배 대열 포연 — 끝 자국 물덩이, 정점 포구 빛 (자리마다) (12-17 효과 뿌리 3부: 장면마다 제 끝 자국·정점 빛). legacy = 예전 공용 순간 겹 ('아군 효과' 지금).
 [resource]
@@ -30,8 +29,7 @@ splat_size = Vector2(90, 220)
 splat_arts = Array[Texture2D]([ExtResource("n1"), ExtResource("n2"), ExtResource("n3")])
 splat_color = Color(1, 1, 1, 0.7)
 light_art = ExtResource("n4")
-light_core_art = ExtResource("n5")
-light_color = Color(0.95, 0.85, 0.65, 0.7)
+light_color = Color(0.95, 0.92, 0.86, 0.7)
 light_size = Vector2(200, 200)
 light_on_spots = true
 legacy = ExtResource("n0")

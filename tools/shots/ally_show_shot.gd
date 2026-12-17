@@ -23,6 +23,7 @@ func _run() -> void:
 	var hero := StringName(a[2] if a.size() > 2 else "yi_sun_sin")
 	var ev_name: String = a[3] if a.size() > 3 else "hansan_allied_barrage"
 	var mode: String = a[4] if a.size() > 4 else "on"
+	var tag := mode  # 폴더 이름 (_old 그대로: 지금/새로 낱장이 서로 덮지 않게)
 	if mode.ends_with("_old"):  # 시험 스위치 '아군 효과' 지금 (12-17 장면별 끝 자국·정점 빛, 부름 빛 고리 전)
 		AllyFxData.get_default().on = false
 		mode = mode.trim_suffix("_old")
@@ -86,7 +87,7 @@ func _run() -> void:
 	ev.begin_warn()
 	ev.clock.warn = ev.data.warn_time
 	print("[ally-show] view %s spots %s hero %s" % [ev.host.view_rect(), ev.spots, player.global_position])
-	var dir := out.path_join("%s_%s" % [ev_name, mode])
+	var dir := out.path_join("%s_%s" % [ev_name, tag])
 	if shots > 0:
 		DirAccess.make_dir_recursive_absolute(dir)
 	var busy: Array = []

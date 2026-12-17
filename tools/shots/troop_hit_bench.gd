@@ -61,7 +61,7 @@ func _micro() -> void:
 	var l := PaintFlashLayer.new()
 	root.add_child(l)
 	var d := TroopHitData.get_default()
-	var texs := [d.flash_art, d.arc_art, d.splat_art, d.star_art, d.spark_art]
+	var texs := [d.flash_art, d.arc_art, d.splat_art, d.spark_art]
 	for i in PaintFlashLayer.CAP:
 		l.put((i % 3) as PaintFlashLayer.Layer, texs[i % texs.size()], Vector2(i, i), Vector2.ONE, Vector2(40, 40), 0.3, 0.3, 999.0, Color.WHITE)
 	var t0 := Time.get_ticks_usec()

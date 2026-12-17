@@ -1,15 +1,15 @@
 class_name AllyArrivalFx
 extends RefCounted
-## 집 영웅 부름 나타남·물러감 (AllyFxData, 12-17): 부른 영웅 색 붓 고리 + (나타남만) 빛 기둥·번쩍 심 + 붓 연기.
+## 집 영웅 부름 나타남·물러감 (AllyFxData, 12-17): 부른 영웅 색 붓 고리 + (나타남만) 짧은 찬 빛 기둥 + 붓 연기.
 ## 짧은 붓 조각 층(PaintFlashLayer)에 그린다 — 코드 도형 없음, 금빛 없음 (금은 '무력화' 몫).
 
 const L := PaintFlashLayer.Layer
 
 
-## 고리 색: 영웅 휘두름 색 (순신 쪽빛·광개토 주황·세종 주황·사임당 보라 — 영웅이 제 색을 가짐), 알파는 자료.
+## 고리 색: 영웅 휘두름 색을 먹 쪽으로 눌러 씀 (ring_ink) — 광개토·세종 주황이 밝으면 금빛(무력화 몫)으로 읽혔다 (Codex 12-17).
 static func ring_color(hero: HeroData, d: AllyFxData) -> Color:
 	var c: Color = hero.attack.swing_color if hero and hero.attack else Color(0.9, 0.94, 1.0)
-	return Color(c, d.ring_alpha)
+	return Color(c.darkened(d.ring_ink), d.ring_alpha)
 
 
 static func play(at: Vector2, hero: HeroData, arriving: bool) -> bool:
@@ -31,7 +31,6 @@ static func put(l: PaintFlashLayer, at: Vector2, hero: HeroData, arriving: bool)
 	if arriving:
 		l.put(L.ADD, d.glow_art, at + Vector2(0, -d.pillar_size.y * 0.4), Vector2.ZERO, d.pillar_size, 0.0, 0.15,
 			d.pillar_time, d.pillar_color)
-		l.put(L.ADD, d.core_art, at, Vector2.ZERO, Vector2.ONE * d.core_size, 0.0, 0.5, d.core_time, d.core_color)
 	for i in d.smoke_count:
 		var a := TAU * (float(i) + VfxRng.f() * 0.5) / maxf(d.smoke_count, 1)
 		var off := Vector2.from_angle(a) * Vector2(40.0, 18.0) * k

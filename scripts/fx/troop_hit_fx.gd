@@ -54,7 +54,9 @@ static func play(l: PaintFlashLayer, e: Enemy) -> void:
 	var lift := Vector2(0, -r * 0.8)  # 몸 가운데 높이 (발 자리 아님)
 	if is_gun(a):
 		var tip := EnemySprite.weapon_tip(e, String(a.anim), aim)
-		l.put(L.ADD, d.star_art, tip, Vector2.ZERO, Vector2.ONE * r * d.muzzle_k, aim.angle(), 0.4, d.muzzle_time, d.muzzle_color)
+		l.put(L.ADD, d.flash_art, tip, Vector2.ZERO, Vector2.ONE * r * d.muzzle_k * 0.6, 0.0, 0.4, d.muzzle_time, d.muzzle_color)
+		l.put(L.ADD, d.spark_art, tip + aim * r * 0.5, Vector2.ZERO, Vector2(1.0, 0.35) * r * d.muzzle_k, aim.angle(), 0.3,
+			d.muzzle_time, d.muzzle_color)  # 총구 불 혀 (그린 불똥 줄, 겨눈 쪽)
 		l.put(L.TOP, d.splat_art, tip, Vector2(0, -d.smoke_rise) + aim * 30.0, Vector2.ONE * r * d.smoke_k,
 			VfxRng.f() * TAU, 0.9, d.smoke_time, d.smoke_color)
 		return
@@ -63,8 +65,6 @@ static func play(l: PaintFlashLayer, e: Enemy) -> void:
 	if a.kind == EnemyAttackData.Kind.SHOOT:  # 수리검 등: 손끝 번쩍만
 		at = EnemySprite.weapon_tip(e, String(a.anim), aim)
 	l.put(L.ADD, d.flash_art, at, Vector2.ZERO, Vector2.ONE * r * d.flash_k, 0.0, 0.3, d.flash_time, d.flash_color)
-	l.put(L.ADD, d.star_art, at, Vector2.ZERO, Vector2.ONE * r * d.flash_core_k, VfxRng.f() * 0.6, 0.2, d.flash_time * 1.3,
-		d.flash_core_color)
 	if a.kind != EnemyAttackData.Kind.SHOOT:
 		l.put(L.TOP, d.arc_art, at + aim * r * 0.4, Vector2.ZERO, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), 0.35,
 			d.arc_time, d.arc_color)

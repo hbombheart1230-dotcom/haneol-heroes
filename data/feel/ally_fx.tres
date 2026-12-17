@@ -3,12 +3,10 @@
 [ext_resource type="Script" path="res://scripts/data/ally_fx_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_ring.png" id="t_ring"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="t_dot"]
-[ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="t_star"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="t_splat"]
 
 [resource]
 script = ExtResource("1_s")
 ring_art = ExtResource("t_ring")
 glow_art = ExtResource("t_dot")
-core_art = ExtResource("t_star")
 smoke_art = ExtResource("t_splat")

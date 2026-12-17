@@ -12,23 +12,20 @@ const PATH := "res://data/feel/ally_fx.tres"
 @export_group("그림")
 @export var ring_art: Texture2D
 @export var glow_art: Texture2D
-@export var core_art: Texture2D
 @export var smoke_art: Texture2D
 
 @export_group("나타남")
 ## 빛 기둥 (너비·높이 px), 수명, 색 (더하기 빛 — 흰빛, 영웅 색은 고리가).
 @export var pillar_size: Vector2 = Vector2(110, 300)
-@export var pillar_time: float = 0.3
-@export var pillar_color: Color = Color(0.95, 0.92, 0.85, 0.85)
-## 발밑 번쩍 심 (px), 수명.
-@export var core_size: float = 150.0
-@export var core_time: float = 0.16
-@export var core_color: Color = Color(1.1, 1.05, 0.95, 1.0)
+@export var pillar_time: float = 0.2
+@export var pillar_color: Color = Color(0.8, 0.88, 1.0, 0.45)
 ## 영웅 색 붓 고리: 처음 → 끝 지름(px), 납작함, 수명, 진하기.
 @export var ring_size: Vector2 = Vector2(90, 260)
 @export var ring_squash: float = 0.55
 @export var ring_time: float = 0.45
 @export var ring_alpha: float = 0.9
+## 고리 색을 먹 쪽으로 누르는 정도 (0 = 영웅 색 그대로).
+@export var ring_ink: float = 0.4
 ## 붓 연기 (수, 크기 px, 수명, 오름 px/초, 색).
 @export var smoke_count: int = 4
 @export var smoke_size: float = 90.0

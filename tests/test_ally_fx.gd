@@ -10,7 +10,7 @@ const SCENES := ["hansan_crane_wing", "myeongnyang_anwi", "tsushima_fleet", "nor
 func test_data_default_on_with_painted_art() -> void:
 	var d := AllyFxData.get_default()
 	assert_bool(d.on).is_true()
-	for t in [d.ring_art, d.glow_art, d.core_art, d.smoke_art]:
+	for t in [d.ring_art, d.glow_art, d.smoke_art]:
 		assert_object(t).is_not_null()
 
 
@@ -20,7 +20,7 @@ func test_arrival_has_ring_light_and_smoke_exit_no_light() -> void:
 	var l: PaintFlashLayer = auto_free(PaintFlashLayer.new())
 	AllyArrivalFx.put(l, Vector2.ZERO, hero, true)
 	assert_int(l.live_on(L.FLOOR)).is_equal(1)
-	assert_int(l.live_on(L.ADD)).is_equal(2)  # 빛 기둥 + 번쩍 심
+	assert_int(l.live_on(L.ADD)).is_equal(1)  # 찬 빛 기둥 (별 심 없음)
 	assert_int(l.live_on(L.TOP)).is_equal(d.smoke_count)
 	var l2: PaintFlashLayer = auto_free(PaintFlashLayer.new())
 	AllyArrivalFx.put(l2, Vector2.ZERO, hero, false)
@@ -32,7 +32,7 @@ func test_ring_uses_hero_colour_not_gold() -> void:
 	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
 		var hero := load("res://data/heroes/%s.tres" % id) as HeroData
 		var c := AllyArrivalFx.ring_color(hero, d)
-		assert_float(c.r).is_equal_approx(hero.attack.swing_color.r, 0.001)
+		assert_float(c.r).is_equal_approx(hero.attack.swing_color.darkened(d.ring_ink).r, 0.001)
 		assert_float(c.a).is_equal_approx(d.ring_alpha, 0.001)
 		assert_bool(c.is_equal_approx(Color(UiStyle.GOLD, c.a))).is_false()
 

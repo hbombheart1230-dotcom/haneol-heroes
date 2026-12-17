@@ -57,6 +57,7 @@ const PATH := "res://data/feel/death_styles.tres"
 
 @export_group("글자·빛 (세종)")
 @export var star_art: Texture2D
+## 기본 자료(death_styles.tres)는 한지 흰빛 — 금빛 글자는 '무력화'(금 몫)와 겹쳐 읽혔다 (Codex 12-17).
 @export var glyph_color: Color = Color(1.0, 0.82, 0.35, 1.0)
 @export var glyphs: String = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"
 @export var glyph_bits: int = 6

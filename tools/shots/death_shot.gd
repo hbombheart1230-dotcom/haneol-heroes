@@ -32,6 +32,9 @@ func _run() -> void:
 		ds.petal_art = null
 		ds.crack_color = Color(0.16, 0.12, 0.08, 0.55)
 		ds.ash_color = Color(0.32, 0.29, 0.26, 1.0)
+		ds.crack_time = 1.5
+		ds.glyph_color = Color(1.0, 0.82, 0.35, 1.0)
+		ds.flash_color = Color(1.0, 0.97, 0.8, 1.0)
 	var el := ds.element_of(hero.id)
 	var shots: Array[Image] = []
 	for row in 3:
