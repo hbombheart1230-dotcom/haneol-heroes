@@ -2,11 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/sejong.tres" id="ramp_sj"]
 
 ; 12-17 효과 손질 '새로' (세종 효과): 성좌진이 다 이어지는 순간 별마다 번쩍 (작은 금 점 + 큰 가산 빛, 0.35초).
-; 12-17 금빛 규칙(메인: 금 = 무력화, 예외는 정복자 옥쇄·세종 정음진만): 흰빛 사본 — 램프 없이 흰 그림, 빛도 흰빛.
 [resource]
 script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_sj")
 count = 0
 decal = ExtResource("2_tex")
 decal_size = 70.0
@@ -14,7 +15,7 @@ decal_time = 0.35
 decal_grow = 1.3
 decal_fade_in = 0.0
 glow = 0.9
-glow_color = Color(1, 0.98, 0.94, 1)
+glow_color = Color(1, 0.95, 0.75, 1)
 glow_size = 3.2
 art_fill = 0.9
 gold_ring = false

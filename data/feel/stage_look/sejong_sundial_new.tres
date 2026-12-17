@@ -5,9 +5,9 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/sundial_flash.tres" id="v_flash"]
 
 ; 12-17 효과 손질 '새로' (세종 효과): 해시계 4단계 — 바늘이 다 돈 때(0.9초) 판 전체 번쩍 (바깥 고리 a1은 흰 얼룩으로 보여 뺌, 12-17 검토).
-[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_white.tres" id="v_const"]
-[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/glyph_ring_white.tres" id="v_gring"]
-; 12-17 합침: yi 효과 균형 판(sejong_sundial)의 2단계 별자리·3단계 글자 고리·(흰빛 사본) — 4단계 별똥은 판 밖에 붙인 듯 보이고 적을 가려 뺌 (Codex 12-17).
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sj_constellation.tres" id="v_const"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sj_glyph_ring.tres" id="v_gring"]
+; 12-17 합침: yi 효과 균형 판(sejong_sundial)의 2단계 별자리·3단계 글자 고리·— 4단계 별똥은 판 밖에 붙인 듯 보이고 적을 가려 뺌 (Codex 12-17).
 [sub_resource type="Resource" id="a2"]
 script = ExtResource("2_acc")
 from_stage = 4

@@ -5,7 +5,7 @@
 [ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto.tres" id="ramp_gw"]
 
 ; 12-17 효과 손질 '새로' (광개토 효과): 뇌진격 2단계부터 땅 갈라짐 (낙뢰 4단계 갈라진 땅 그림), 틈 안쪽 주황 빛 (가산 번짐).
-; 12-17 금빛 규칙: 갈라짐 빛 주황 → 흰빛, 0.55 → 0.35.
+; 12-17 시끄러움: 갈라짐 빛 0.55 → 0.35 (색은 그대로, 사용자 12-17 금 허용).
 [resource]
 script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_gw")
@@ -16,7 +16,7 @@ decal_time = 1.0
 decal_grow = 1.15
 decal_fade_in = 0.05
 glow = 0.35
-glow_color = Color(1, 0.98, 0.94, 1)
+glow_color = Color(1, 0.55, 0.15, 1)
 glow_size = 0.75
 flicker = 0.2
 art_fill = 0.9

@@ -6,14 +6,6 @@
 [ext_resource type="Resource" path="res://data/feel/stage_look/sejong_sundial.tres" id="yi_sj_sundial"]
 [ext_resource type="Resource" path="res://data/feel/stage_look/sejong.tres" id="sj_look_new"]
 [ext_resource type="Resource" path="res://data/feel/stage_look/sejong_now.tres" id="sj_look_now"]
-[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_burst_white.tres" id="w_constellation_burst_white"]
-[ext_resource type="Resource" path="res://data/vfx/skill/sejong_constellation.tres" id="o_constellation_burst_white"]
-[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/star_shower_white.tres" id="w_star_shower_white"]
-[ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_shower.tres" id="o_star_shower_white"]
-[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/rain_land_white.tres" id="w_rain_land_white"]
-[ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_rain_land.tres" id="o_rain_land_white"]
-[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/rain_hit_white.tres" id="w_rain_hit_white"]
-[ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_rain_hit.tres" id="o_rain_hit_white"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_light.tres" id="sj_link_new"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/sundial_new.tres" id="sj_sundial_new"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_sundial.tres" id="sj_sundial_now"]
@@ -243,38 +235,6 @@ items = Array[Dictionary]([{
 "prop": "stage_look",
 "res": "res://data/vfx/skill/sejong_jeongeum.tres",
 "values": [ExtResource("sj_look_new"), ExtResource("sj_look_now")]
-}, {
-"prop": "kit:charge:vfx_impact",
-"res": "res://data/heroes/sejong.tres",
-"values": [ExtResource("w_constellation_burst_white"), ExtResource("o_constellation_burst_white")]
-}, {
-"prop": "kit:charge:star_burst_vfx",
-"res": "res://data/heroes/sejong.tres",
-"values": [ExtResource("w_star_shower_white"), ExtResource("o_star_shower_white")]
-}, {
-"prop": "kit:charge:shower_vfx",
-"res": "res://data/heroes/sejong.tres",
-"values": [ExtResource("w_star_shower_white"), ExtResource("o_star_shower_white")]
-}, {
-"prop": "kit:charge:rain_land_vfx",
-"res": "res://data/heroes/sejong.tres",
-"values": [ExtResource("w_rain_land_white"), ExtResource("o_rain_land_white")]
-}, {
-"prop": "kit:charge:rain_hit_vfx",
-"res": "res://data/heroes/sejong.tres",
-"values": [ExtResource("w_rain_hit_white"), ExtResource("o_rain_hit_white")]
-}, {
-"prop": "kit:charge:shower_ring_color",
-"res": "res://data/heroes/sejong.tres",
-"values": [Color(1, 0.97, 0.9, 0.9), Color(1, 0.88, 0.5, 0.9)]
-}, {
-"prop": "kit:charge:rain_color",
-"res": "res://data/heroes/sejong.tres",
-"values": [Color(1, 0.98, 0.94, 1), Color(0.991, 0.909, 0.511, 1)]
-}, {
-"prop": "kit:charge:fx_color",
-"res": "res://data/heroes/sejong.tres",
-"values": [Color(1, 0.98, 0.94, 1), Color(0.999, 0.909, 0.512, 1)]
 }],
 "values": [0, 1]
 }, {

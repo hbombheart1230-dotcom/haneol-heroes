@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/sundial_plate.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/sejong.tres" id="ramp_sj"]
 
 ; 12-17 효과 손질 '새로' (세종 효과): 해시계 4단계 바늘이 한 바퀴 돈 끝에 판 전체 번쩍 (판 그림 한 장 + 큰 가산 빛, 0.3초).
-; 12-17 금빛 규칙(메인: 금 = 무력화, 예외는 정복자 옥쇄·세종 정음진만): 흰빛 사본 — 램프 없이 흰 그림, 빛도 흰빛.
+; 12-17 가림: 판 번쩍 빛 0.9 → 0.45 (색은 그대로, 사용자 12-17 금 허용).
 [resource]
 script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_sj")
 count = 0
 decal = ExtResource("2_tex")
 decal_size = 400.0
@@ -14,7 +16,7 @@ decal_time = 0.3
 decal_grow = 1.06
 decal_fade_in = 0.02
 glow = 0.45
-glow_color = Color(1, 0.98, 0.94, 1)
+glow_color = Color(1, 0.95, 0.75, 1)
 glow_size = 1.0
 art_fill = 0.92
 gold_ring = false
