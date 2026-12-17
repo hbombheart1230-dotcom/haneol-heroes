@@ -71,7 +71,9 @@ func _check_stomp(s: EnemyAttackData, d: EnemyData, body_mult: float = 1.0) -> v
 func test_soda_is_a_giant_from_the_start() -> void:
 	var d := _d(SODA)
 	assert_float(d.look_size).is_greater_equal(250.0)
-	assert_float(d.art_scale).is_equal_approx(0.865 * 255.0 / 160.0, 0.01)  # 그림만 ×1.59 (사람 대장 160 → 255)
+	# 그림만: 소다 모델은 같은 3D 틀에서 몸이 작게 그려져, 보이는 몸이 영웅의 3.5배가 되는 2.18 (20.10 pck 실측 12-17 — 1.38은 2.2배로 보통 대장과 같았다)
+	assert_float(d.art_scale).is_equal_approx(2.18, 0.01)
+	assert_float(d.sprite_scale * d.art_scale * 1.6 / d.hires_render_scale).is_less_equal(1.0)  # 3D 화면을 늘리지 않음
 	assert_float(d.hires_render_scale).is_equal_approx(5.0, 0.001)  # 늘림 ≈1 (오이당과 같은 상한)
 	assert_float(d.body_radius).is_equal(72.0)
 	for l: Array in _lists(d):
