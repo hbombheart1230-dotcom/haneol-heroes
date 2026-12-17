@@ -46,7 +46,8 @@ func _cue_attack(d: EnemyData) -> EnemyAttackData:
 func test_every_boss_has_one_or_two_cues_and_window_rules() -> void:
 	assert_float(BossCounter.DATA.window).is_between(0.4, 0.6)
 	var c := BossCounter.DATA.color
-	assert_bool(c.r > 0.9 and c.g > 0.6 and c.b < 0.5).override_failure_message("금빛 (빨강 아님)").is_true()
+	assert_bool(c.r > 0.6 and c.g < 0.5 and c.b < 0.5).override_failure_message("빨강 아님").is_false()
+	assert_bool(c.b >= c.r).override_failure_message("쇠빛 흰색 (금=기꺾만, 12-17)").is_true()
 	var n := 0
 	for f in DirAccess.get_files_at(DIR):
 		var d := load(DIR + f) as EnemyData if f.ends_with(".tres") else null
