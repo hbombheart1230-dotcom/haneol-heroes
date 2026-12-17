@@ -115,6 +115,27 @@ func test_writer_draws_one_texture_no_transform() -> void:
 	assert_int(got[1]).is_equal(0)
 
 
+## 정음진 읽힘 (사용자 20.10 "세종 정음진 좀 안보여"): 글자 밑 옅은 한지 물칠 (밝고 색 적게 — 금빛 아님), 획 조금 굵게, 같은 그림 한 장.
+func test_letters_have_pale_hanji_wash_under_them() -> void:
+	var d: GlyphWriteData = load("res://data/vfx/glyph_write.tres")
+	assert_float(d.wash.a).is_greater(0.3)
+	assert_float(d.wash.get_luminance()).is_greater(0.8)
+	assert_float(d.wash.s).is_less(0.3)
+	assert_float(d.wash_k).is_greater(d.under_k)  # 먹 밑칠보다 넓게
+	assert_float(d.thick).is_greater(0.12)
+	var n: Node2D = auto_free(Node2D.new())
+	var got := []
+	n.draw.connect(func() -> void:
+		got.append(GlyphWriter.draw_wash(n, "ㅂ", Vector2.ZERO, 56.0, 1.0, d.wash, d))
+		got.append(GlyphWriter.draw_wash(n, "ㅂ", Vector2.ZERO, 56.0, 0.0, d.wash, d)))
+	add_child(n)
+	n.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(got[0]).is_greater(0)
+	assert_int(got[1]).is_equal(0)
+
+
 func test_ring_glyphs_use_brush_strokes() -> void:
 	var c := _ctx()
 	var j := player.hero.kit.tap as JeongeumSkill

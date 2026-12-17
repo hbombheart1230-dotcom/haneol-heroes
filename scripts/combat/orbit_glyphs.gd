@@ -189,6 +189,11 @@ func _draw_written(done: Array[int], n: int, fade: float) -> void:
 func _draw_strokes(n: int, fade: float) -> void:
 	var d := stroke_write
 	var px := GLYPH_PX * glyph_scale
+	if d.wash.a > 0.0:  # 한지 물칠 먼저 (어두운 바닥에서 읽히게, 20.10 사용자)
+		for i in n:
+			var w := write_progress(_age, i, glyph_stagger, glyph_write)
+			if w > 0.0:
+				GlyphWriter.draw_wash(self, glyphs[i], _glyph_at(i, n), px, w, Color(d.wash, d.wash.a * fade), d)
 	for pass_under in [true, false]:
 		for i in n:
 			var w := write_progress(_age, i, glyph_stagger, glyph_write)
