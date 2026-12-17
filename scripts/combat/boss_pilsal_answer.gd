@@ -67,7 +67,10 @@ static func start(e: Enemy, label: String) -> float:
 		return _open(e, d, label, list)
 	if d.kind == PilsalAnswerData.Kind.BANNERS:  # 와키: 꽂혀 있는 군기가 답 물체 (없으면 필살이 시작되지 않음 — BossFlag.pilsal_blocked)
 		list = BossFlag.live(e)
-		return _open(e, d, label, list) if not list.is_empty() else 0.0
+		if list.is_empty():
+			return 0.0
+		BossFlagGuide.ensure(e)  # 답 창 동안 곁에 꽂힌 군기에도 칠 곳 고리 (12-18)
+		return _open(e, d, label, list)
 	if PilsalHookAnswer.is_hook(d):  # hook_at초에 갈고리, 비켜서면 사슬이 답 물체 (PilsalHookAnswer)
 		PilsalHookAnswer.start(e, d)
 		return _open(e, d, label, list)
