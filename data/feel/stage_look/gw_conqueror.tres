@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SkillStageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_stage_look.gd" id="1_look"]
+[ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="2_acc"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/gw_crown_ring.tres" id="v_crown"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/gw_side_bolt.tres" id="v_bolt"]
+
+; 정복자의 일격 4단계 왕관 고리·옆 번개 (메인 12-17 효과 균형 판: 3→4단계 덮음 28.4→28.4%로 그대로). 그림만, 판정 그대로.
+[sub_resource type="Resource" id="s4a"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_crown")
+points = PackedVector2Array(0, 0.15)
+size_k = 1.25
+delay = 0.05
+min_gap = 0.15
+
+[sub_resource type="Resource" id="s4b"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_bolt")
+points = PackedVector2Array(-1.0, 0, 1.0, 0)
+size_k = 0.7
+delay = 0.1
+step = 0.06
+min_gap = 0.15
+
+[resource]
+script = ExtResource("1_look")
+pick = 1
+base_radius = 200.0
+a = Array[ExtResource("2_acc")]([SubResource("s4a"), SubResource("s4b")])

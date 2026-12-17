@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/sundial_hand.png" id="3_hand"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/sejong.tres" id="ramp_sj"]
 
+[ext_resource type="Resource" path="res://data/feel/stage_look/sejong_sundial.tres" id="stage_look"]
+
 [resource]
 script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_sj")
@@ -51,3 +53,4 @@ fit_exact = true
 tick_sfx = &"gugak_pyeon"
 growth = true
 gold_ring = false
+stage_look = ExtResource("stage_look")

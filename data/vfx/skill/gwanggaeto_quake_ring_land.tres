@@ -4,6 +4,8 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/gw_layers/stack_scorch.tres" id="gw_scorch"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto_gold.tres" id="ramp_gw"]
 
+[ext_resource type="Resource" path="res://data/feel/stage_look/gw_quake.tres" id="stage_look"]
+
 [resource]
 script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_gw")
@@ -28,3 +30,4 @@ growth = true
 ; 12-16 가 (사용자 승인): 땅에서 차례로 — 뇌진격 자리 바닥 먹 그을음 1.2초 (겹 gw_layers/stack_scorch, 판정 없음)
 stack = ExtResource("gw_scorch")
 gold_ring = false
+stage_look = ExtResource("stage_look")

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillStageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_stage_look.gd" id="1_look"]
+[ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="2_acc"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/gw_crack.tres" id="v_crack"]
+
+; 뇌진격 2단계부터 땅 갈라짐 (메인 12-17 효과 균형 판: 1→2단계 덮음 11.9→12.2%로 그대로). 그림만, 판정 그대로.
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2_acc")
+from_stage = 2
+vfx = ExtResource("v_crack")
+points = PackedVector2Array(0, 0)
+size_k = 0.9
+delay = 0.04
+min_gap = 0.15
+
+[resource]
+script = ExtResource("1_look")
+pick = 1
+base_radius = 120.0
+a = Array[ExtResource("2_acc")]([SubResource("s2")])
