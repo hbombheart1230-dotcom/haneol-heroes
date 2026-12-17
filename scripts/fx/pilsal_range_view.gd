@@ -4,7 +4,7 @@ extends Node2D
 ## 빨강은 예고라 됨. 굳기 전엔 옅게 숨 쉬고 영웅을 따라가며, 굳으면 진하게 한 번 번쩍한 뒤 진한 채로 남는다.
 ## 필살 어둠 동안에도 이것만은 보인다 (다른 예고는 숨김). 그리기 2~3장.
 
-const COLOR := Color(0.78, 0.14, 0.1, 0.55)
+const COLOR := Color(0.78, 0.14, 0.1, 0.72)
 const LOCKED := Color(0.86, 0.12, 0.08, 0.9)
 const WASH := Color(0.55, 0.06, 0.04, 0.08)  # 속은 옅게, 테는 진하게 (12-17 검토: 영웅·사슬이 묻힘)
 const LONG := 2400.0  # 띠 길이 (화면 밖까지)
@@ -59,7 +59,7 @@ func _draw() -> void:
 	match PilsalRange.kind_of(e):
 		PilsalRange.Kind.CIRCLE:
 			InkPaint.wash(self, c, exit, wash)
-			InkPaint.stamp(self, InkPaint.BRUSH_RING, c, _t * 0.3, Vector2.ONE * exit * 2.1, col)
+			_rim(c, exit, col)
 		PilsalRange.Kind.CHARGE:
 			_band(c, dir, dir.orthogonal(), exit, col, wash)
 		PilsalRange.Kind.SWEEP:
@@ -75,3 +75,17 @@ func _band(c: Vector2, along: Vector2, out: Vector2, exit: float, col: Color, wa
 	for s in [1.0, -1.0]:
 		var o: Vector2 = c + out * exit * s
 		InkPaint.along(self, InkPaint.STROKE, o - along * LONG * 0.5, o + along * LONG * 0.5, w, col)
+
+
+## 원 테: 짧은 붓 획을 둘레에 이어 또렷한 선 (먹 그림자 위). 붓 고리 한 장은 테가 넓게 번져 속까지 붉게 보였음 (12-17 v3).
+## 같은 붓 그림이라 한 번에 그려진다 (그리기 +1 그림자 +1).
+func _rim(c: Vector2, r: float, col: Color) -> void:
+	var w := 16.0 if _lock_t >= 0.0 else 11.0
+	var n := 28
+	for k in [0, 1]:
+		var ink := Color(0.02, 0.01, 0.02, 0.55 * col.a) if k == 0 else col
+		var ww := w * 1.9 if k == 0 else w
+		for i in n:
+			var a0 := TAU * float(i) / n + _t * 0.15
+			var a1 := a0 + TAU / n * 1.08  # 조금 겹쳐 이음매 없이
+			InkPaint.along(self, InkPaint.STROKE, c + Vector2.from_angle(a0) * r, c + Vector2.from_angle(a1) * r, ww, ink)
