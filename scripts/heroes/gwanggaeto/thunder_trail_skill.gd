@@ -149,8 +149,30 @@ func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
 	if line_tex:
 		Feedback.vfx_strip(line_tex, a, b, line_width, line_time, 0.05, 1.3)  # 길 붓 번개 (그림만)
 	ctx.bolt(a, b, width * 0.5, 0.3, fx_color)
+	light_bolts(ctx, a, b)
 	ctx.impact(b, b - a)
 	ctx.shake(0.25)
+
+
+## 띠 빛 벼락 (vfx_impact.strip_light): 쾅 때 길 위 벼락 단계 수 (꼬리 → 머리 bolt_beat초 간격) + 길 끝 큰 벼락. 그림만. 반환: 벼락 수 (시험).
+func light_bolts(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
+	var v := vfx_impact
+	var sl := v.strip_light if v else null
+	if sl == null or ctx.fx == null or not v.has_bolt() or not is_instance_valid(ctx.player):
+		return 0
+	var n := sl.bolt_count(vfx_level)
+	var bs := LookDecor.bolt_style(v)
+	var fx := ctx.fx
+	var drop := func(at: Vector2, k: float) -> void:
+		if is_instance_valid(fx):
+			fx.add_bolt(at + Vector2(0, -v.bolt_height), at, v.bolt_width * k, v.bolt_time, bs[0], v.bolt_segments,
+				v.bolt_jitter, 1.0, bs[1], bs[2])
+	for i in n:
+		TickDelay.after(ctx.player, sl.bolt_beat * i, drop.bind(a.lerp(b, (i + 0.5) / n), sl.bolt_k))
+	var big := GrowthStep.on(sl.end_bolt_from_stage, vfx_level)
+	if big:
+		TickDelay.after(ctx.player, sl.bolt_beat * n, drop.bind(b, sl.end_k))
+	return n + int(big)
 
 
 class TrailRun extends SkillRun:

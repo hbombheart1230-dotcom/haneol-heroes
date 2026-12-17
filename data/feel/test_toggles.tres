@@ -1,6 +1,15 @@
 [gd_resource type="Resource" script_class="TestTogglesData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_light.tres" id="sj_link_new"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/sundial_new.tres" id="sj_sundial_new"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_sundial.tres" id="sj_sundial_now"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gw_new/thunder_trail_new.tres" id="gw_trail_new"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gw_new/quake_land_new.tres" id="gw_quake_new"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_ring_land.tres" id="gw_quake_now"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gw_new/conqueror_new.tres" id="gw_conq_new"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_conqueror.tres" id="gw_conq_now"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_thunder_trail.tres" id="gw_trail_now"]
 [ext_resource type="Resource" path="res://data/enemies/waki/mode_now.tres" id="bs_normal"]
 [ext_resource type="Resource" path="res://data/enemies/waki/mode_fast.tres" id="bs_fast"]
 [ext_resource type="Resource" path="res://data/enemies/waki/mode_vfast.tres" id="bs_vfast"]
@@ -157,4 +166,61 @@ items = Array[Dictionary]([{
 "prop": "fresh",
 "res": "res://data/feel/boss_fx_frame.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"gw_fx",
+"label": "광개토 효과",
+"names": ["새로", "지금"],
+"parts": [{
+"prop": "kit:dash:vfx_impact",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [ExtResource("gw_trail_new"), ExtResource("gw_trail_now")]
+}, {
+"prop": "kit:tap:vfx_impact",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [ExtResource("gw_quake_new"), ExtResource("gw_quake_now")]
+}, {
+"prop": "kit:counter:vfx_impact",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [ExtResource("gw_conq_new"), ExtResource("gw_conq_now")]
+}],
+"values": [0, 1]
+}, {
+"default": 0,
+"id": &"sejong_fx",
+"label": "세종 효과",
+"names": ["새로", "지금"],
+"parts": [{
+"prop": "kit:tap:glyph_scale",
+"res": "res://data/heroes/sejong.tres",
+"values": [1.75, 1.3]
+}, {
+"prop": "kit:tap:bloom",
+"res": "res://data/heroes/sejong.tres",
+"values": [Color(1, 0.8, 0.35, 0.85), Color(1, 0.8, 0.35, 0)]
+}, {
+"prop": "kit:tap:echo_rings_by_stage",
+"res": "res://data/heroes/sejong.tres",
+"values": [PackedInt32Array(0, 0, 1, 2, 2), PackedInt32Array()]
+}, {
+"prop": "kit:charge:link_light",
+"res": "res://data/heroes/sejong.tres",
+"values": [ExtResource("sj_link_new"), null]
+}, {
+"prop": "kit:counter:vfx_impact",
+"res": "res://data/heroes/sejong.tres",
+"values": [ExtResource("sj_sundial_new"), ExtResource("sj_sundial_now")]
+}],
+"values": [0, 1]
+}, {
+"default": 0,
+"id": &"tell_near_fill",
+"label": "가까운 예고 채움",
+"names": ["옅게", "지금"],
+"parts": [{
+"prop": "tell_near_fill_alpha",
+"res": "res://data/enemies/enemy_ai.tres",
+"values": [0.4, 0.75]
+}],
+"values": [0, 1]
 }])
