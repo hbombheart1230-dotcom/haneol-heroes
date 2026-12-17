@@ -24,7 +24,7 @@ class AirTraceNode:
 			return
 		var jh: float = look.height(e) if look else AirJuggle.height(e)
 		var lh: float = e.launch.lift() if e.launch else 0.0
-		var side: float = look.side_px(e) if look else 0.0
+		var side: float = look.side_px(e) if look and look.has_method("side_px") else 0.0  # 20.11 위로 판: 좌우 비킴 없음
 		var up := jh + lh
 		if up > 0.5 and not on:
 			on = true
