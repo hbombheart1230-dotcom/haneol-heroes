@@ -51,8 +51,13 @@ static func pointer(c: CanvasItem, d: BossFlagData, at: Vector2, ang: float, pul
 
 
 ## 필살 답 창: 군기 둘레 숨쉬는 한지빛 붓 고리 (먹 그림자 위).
-static func answer_mark(c: CanvasItem, d: BossFlagData, at: Vector2, t: float, pulse: float) -> void:
-	var r := d.answer_ring * (0.9 + 0.15 * pulse)
+static func answer_mark(c: CanvasItem, d: BossFlagData, at: Vector2, t: float, pulse: float, near: bool = false) -> void:
+	var r := d.answer_ring * (0.9 + 0.15 * pulse) * (d.answer_near_mult if near else 1.0)
+	if near:  # 위에서 가리키는 붓 화살촉 (아래로, 출렁)
+		var top := at + Vector2(0, -d.answer_near_lift - 10.0 * sin(t * TAU * 1.4))
+		var sz := Vector2(d.answer_near_arrow, d.answer_near_arrow * 0.8)
+		InkPaint.stamp(c, InkPaint.ARROW_HEAD, top, PI * 0.5, sz * 1.25, d.guide_shadow)
+		InkPaint.stamp(c, InkPaint.ARROW_HEAD, top, PI * 0.5, sz, d.answer_color)
 	InkPaint.stamp(c, InkPaint.BRUSH_RING, at, t * 0.6, Vector2.ONE * r * 2.3, d.guide_shadow)
 	InkPaint.stamp(c, InkPaint.BRUSH_RING, at, t * 0.6, Vector2.ONE * r * 2.0, Color(d.answer_color, d.answer_color.a * pulse))
 

@@ -26,6 +26,10 @@ extends Resource
 @export var answer_ring: float = 58.0
 @export var answer_color: Color = Color(0.96, 0.92, 0.82, 0.95)
 @export var answer_arrow: float = 52.0
+## 영웅에게 가장 가까운 군기 (12-18 Codex v6 '어느 것을 먼저 꺾을지 약함'): 고리 배, 위에서 가리키는 붓 화살촉 크기·높이(px).
+@export var answer_near_mult: float = 1.35
+@export var answer_near_arrow: float = 46.0
+@export var answer_near_lift: float = 120.0
 ## 군기 둘레 숨쉬는 붓 고리 반지름(px) (Codex 12-17 '줄 끝이 약함'). 0이면 끔.
 @export var guide_ring: float = 62.0
 

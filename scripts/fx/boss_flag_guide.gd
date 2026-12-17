@@ -73,9 +73,10 @@ func _draw() -> void:
 		view = Rect2(cam.get_screen_center_position() - size * 0.5, size).grow(-d.guide_inset)
 	var pulse := 0.75 + 0.25 * sin(_t * TAU * d.guide_pulse)
 	var answer := d.answer_ring > 0.0 and BossPilsalAnswer.answering(boss)
+	var near := _nearest() if answer else null
 	for f in _live():
-		if answer:  # 필살 답 창: 칠 곳 고리 + 화면 밖 화살 (12-18)
-			BossFlagGuideLook.answer_mark(self, d, f.global_position - global_position, _t, pulse)
+		if answer:  # 필살 답 창: 칠 곳 고리 + 화면 밖 화살 (12-18), 가장 가까운 군기는 크게 + 위 화살
+			BossFlagGuideLook.answer_mark(self, d, f.global_position - global_position, _t, pulse, f == near)
 			if view.has_area() and not view.has_point(f.global_position):
 				var ae := edge_point(view, view.get_center(), f.global_position) - global_position
 				BossFlagGuideLook.answer_arrow(self, d, ae, (f.global_position - view.get_center()).angle(), pulse)
@@ -99,6 +100,18 @@ func _draw() -> void:
 			InkPaint.stamp(self, InkPaint.DOT, at - global_position, 0.0, sz * 1.5, d.guide_shadow)  # 먹 방울 바탕 (밝은 판에서도 읽히게)
 			InkPaint.stamp(self, InkPaint.ARROW_HEAD, at - global_position, ang, sz * 1.25, d.guide_shadow)
 			InkPaint.stamp(self, InkPaint.ARROW_HEAD, at - global_position, ang, sz, Color(d.guide_color, d.guide_color.a * pulse))
+
+
+## 영웅에게 가장 가까운 산 군기.
+func _nearest() -> Enemy:
+	var p := MetaRef.valid(boss.target) as Node2D  # 우두머리가 노리는 영웅
+	if p == null:
+		return null
+	var best: Enemy = null
+	for f in _live():
+		if best == null or f.global_position.distance_squared_to(p.global_position) < best.global_position.distance_squared_to(p.global_position):
+			best = f
+	return best
 
 
 ## 끊긴 붓 줄 (그림자 위 한지빛).
