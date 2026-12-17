@@ -66,10 +66,10 @@ func test_tier_frames_scale_below_boss() -> void:
 	assert_float(se.glow).is_less_equal(fe.glow_cap)
 
 
-## 바닥 먹은 깊은 색 (빨강 예고·금 무력화·보라 사임당 아님).
+## 정예·중장 틀 값: 빛을 쓰고(어두운 바닥에서 읽히게), 필살 올림 없음.
 func test_frames_keep_colour_rules() -> void:
 	for p in ["res://data/feel/elite_fx_frame.tres", "res://data/feel/mid_fx_frame.tres"]:
 		var f := load(p) as BossFxFrame
 		assert_object(f).is_not_null()
-		assert_float(f.glow).is_less_equal(0.15)
+		assert_float(f.glow).is_greater(BossFxFrame.data().glow)  # 빛도 쓴다 (사용자 12-17 '먹의 무게는 한계', 어두운 바닥)
 		assert_int(f.pilsal_tier).is_equal(0)
