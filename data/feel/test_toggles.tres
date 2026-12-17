@@ -269,6 +269,17 @@ items = Array[Dictionary]([{
 "prop": "on",
 "res": "res://data/vfx/flipbook/flipbook_switch.tres",
 "values": [true, false]
+}],
+"values": [0, 1]
+}, {
+"default": 1,
+"id": &"sj_star_rays",
+"label": "성좌진 코드 빛살",
+"names": ["새로", "지금"],
+"parts": [{
+"prop": "on",
+"res": "res://data/vfx/flipbook/star_rays.tres",
+"values": [true, false]
 }, {
 "prop": "kit:charge:vfx_impact",
 "res": "res://data/heroes/sejong.tres",

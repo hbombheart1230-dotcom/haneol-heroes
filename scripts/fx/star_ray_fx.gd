@@ -2,7 +2,7 @@ class_name StarRayFx
 extends Node2D
 ## 성좌진 별 터짐 코드 소품 (방법 2, StarRayData): 붓 빛살 + 별 부스러기. 층 하나가 모든 별을 맡아
 ## 빛살은 붓 그림 한 장(stroke_art), 부스러기는 별 그림 한 장(fleck_tex)으로 모아 그린다 (그리기 2회, 별 수와 무관).
-## 스위치 '여러 장 효과'가 새로일 때만 (FlipbookSwitch).
+## 스위치 '성좌진 코드 빛살'이 새로일 때만 (StarRayData.on, 기본 지금).
 
 const DATA := preload("res://data/vfx/flipbook/star_rays.tres")
 const EXTRAS := preload("res://data/vfx/impact_extras.tres")
@@ -21,7 +21,7 @@ var _cols := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHIT
 
 ## 별 터짐 그림: 새로면 코드 빛살·부스러기, 지금이면 한 장 그림 (vfx). 판정과 무관 (그림만).
 static func burst(vfx: SkillVfxData, pos: Vector2, dir: Vector2, level: int, edge: float, radius: float) -> void:
-	if not FlipbookSwitch.is_on():
+	if not DATA.on:
 		Feedback.vfx_burst(vfx, pos, dir, level, edge, radius)
 		return
 	var l := layer()
@@ -32,7 +32,7 @@ static func burst(vfx: SkillVfxData, pos: Vector2, dir: Vector2, level: int, edg
 ## 성좌진 별 하나 맞음: ctx.impact 그대로 + 새로면 코드 빛살 (그림 별은 스위치가 vfx_impact를 그림 없는 것으로 바꿔 뺀다).
 static func impact(ctx: SkillContext, pos: Vector2, dir: Vector2) -> void:
 	ctx.impact(pos, dir)
-	if FlipbookSwitch.is_on():
+	if DATA.on:
 		var l := layer()
 		if l:
 			l.add(pos, DATA.impact_radius)
