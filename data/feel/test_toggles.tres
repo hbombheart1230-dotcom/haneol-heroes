@@ -90,4 +90,12 @@ items = Array[Dictionary]([{
 "prop": "button",
 "res": "res://data/combat/ally_call.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"sound_rich",
+"label": "소리 묶음",
+"names": ["새로", "지금"],
+"prop": "rich_on",
+"res": "res://data/audio/sfx_bank.tres",
+"values": [true, false]
 }])

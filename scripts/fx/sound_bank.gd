@@ -19,16 +19,51 @@ extends Resource
 ## 피치 무작위 범위 (배율). 같은 소리 반복이 덜 거슬리게.
 @export var pitch_range: Vector2 = Vector2(0.94, 1.06)
 
+@export_group("소리 묶음 '새로' (12-17 사용자 '소리도 좀 풍부하게', 시험 스위치 '소리 묶음')")
+## 켜면 rich 묶음의 변형을 지금 변형에 더하고(rich_replace 종류는 바꿈), 새 종류(서브 쿵·바람 오름·갑옷 일어섬·몸 쓰러짐)를 낸다.
+## 끄면 예전 그대로 (rich를 보지 않음).
+@export var rich_on: bool = false
+@export var rich: SoundBank
+## 지금 변형을 버리고 rich 것만 쓰는 종류 (국악 합성 변형을 새로 만든 것).
+@export var rich_replace: Array[StringName] = []
+## 켰을 때만 쓰는 음량·우선순위·동시 수 (새 종류 + 바꾸는 값). 없으면 지금 값.
+@export var rich_db: Dictionary = {}
+@export var rich_prio: Dictionary = {}
+@export var rich_max: Dictionary = {}
+## 켰을 때 같이 내는 겹: 종류 → [[겹 종류, 음높이 배율], ...] (북 처치 밑 서브 쿵, 쓰러짐 밑 몸 소리).
+@export var rich_layers: Dictionary = {}
+## 음높이 있는 국악 (징·편경·가야금): 켰을 때 무작위 폭을 좁히고(tonal_range) 판 곡 조성에 맞춰 옮긴다 (tune_semis 반음).
+@export var tonal: Array[StringName] = []
+@export var tonal_range: Vector2 = Vector2(0.99, 1.01)
+
+## 지금 판 곡에 맞춘 국악 옮김 (반음, RunMusic.cue가 StageSong.gugak_semis로 정함). 소리 묶음 '새로'일 때만 쓴다.
+static var tune_semis: int = 0
+
 var _last_pick: Dictionary = {}
+var _merged: Dictionary = {}
+
+
+func _rich_has(kind: StringName) -> bool:
+	return rich_on and rich != null and rich.sounds.has(kind) and not (rich.sounds[kind] as Array).is_empty()
 
 
 func has(kind: StringName) -> bool:
-	return sounds.has(kind) and not (sounds[kind] as Array).is_empty()
+	return (sounds.has(kind) and not (sounds[kind] as Array).is_empty()) or _rich_has(kind)
+
+
+## 낼 변형 목록: 끔 = 지금 것, 켬 = 지금 + 새 (rich_replace는 새 것만).
+func variants(kind: StringName) -> Array:
+	if not _rich_has(kind):
+		return sounds.get(kind, [])
+	if not _merged.has(kind):
+		var add: Array = rich.sounds[kind]
+		_merged[kind] = add.duplicate() if rich_replace.has(kind) else (sounds.get(kind, []) as Array) + add
+	return _merged[kind]
 
 
 ## 무작위로 하나, 바로 전과 같은 것은 피한다 (같은 소리 연달아 → 기관총 같음).
 func pick(kind: StringName, rng: RandomNumberGenerator) -> AudioStream:
-	var list: Array = sounds.get(kind, [])
+	var list: Array = variants(kind)
 	if list.is_empty():
 		return null
 	var i := rng.randi() % list.size()
@@ -39,12 +74,35 @@ func pick(kind: StringName, rng: RandomNumberGenerator) -> AudioStream:
 
 
 func db(kind: StringName) -> float:
+	if rich_on and rich_db.has(kind):
+		return float(rich_db[kind])
 	return float(volume_db.get(kind, 0.0))
 
 
 func prio(kind: StringName) -> int:
+	if rich_on and rich_prio.has(kind):
+		return int(rich_prio[kind])
 	return int(priority.get(kind, 1))
 
 
 func max_of(kind: StringName) -> int:
+	if rich_on and rich_max.has(kind):
+		return int(rich_max[kind])
 	return int(max_voices.get(kind, 0))
+
+
+## 무작위 음높이: 끔 = pitch_range. 켬 = 음높이 있는 국악은 좁게 + 판 곡 조성 옮김.
+func pitch_of(kind: StringName, rng: RandomNumberGenerator) -> float:
+	if rich_on and tonal.has(kind):
+		return rng.randf_range(tonal_range.x, tonal_range.y) * pow(2.0, tune_semis / 12.0)
+	return rng.randf_range(pitch_range.x, pitch_range.y)
+
+
+## 같이 낼 겹 [[종류, 음높이 배율], ...] (끔 = 없음).
+func layers_of(kind: StringName) -> Array:
+	return rich_layers.get(kind, []) if rich_on else []
+
+
+## 음높이 있는 국악인지 (켰을 때만): 광폭 포효처럼 낮게 늘이는 곳이 이 소리는 제 음높이로 둔다.
+func keeps_pitch(kind: StringName) -> bool:
+	return rich_on and (tonal.has(kind) or kind == &"gugak_big")

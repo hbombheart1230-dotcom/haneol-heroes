@@ -17,3 +17,5 @@ bar_beats = 4
 boss_bpm = 143.6
 stage_takes = Array[AudioStream]([ExtResource("full_noryang")])
 boss_takes = Array[AudioStream]([ExtResource("full_noryang_boss")])
+gugak_semis = -1
+gugak_boss_semis = -1

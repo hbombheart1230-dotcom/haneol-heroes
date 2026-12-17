@@ -25,6 +25,8 @@ func cue(kind: StringName) -> void:
 		return
 	var cfg: RunConfig = main.run_config
 	var song: StageSong = cfg.stage.song if cfg and cfg.stage else null
+	if song:
+		SoundBank.tune_semis = song.gugak_boss_semis if kind == &"boss" else song.gugak_semis  # 국악 음 맞춤 (소리 묶음 '새로')
 	var off := vocal_off_stream(kind, song)
 	if off and Feedback.instance:  # 노랫소리 끔: 판 중(무대·우두머리)만 반주 반복, 우두머리 전환은 짧게 겹쳐 넘김
 		Feedback.instance.play_music(off, song.boss_fade * 0.5)

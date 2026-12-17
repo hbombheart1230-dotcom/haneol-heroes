@@ -54,7 +54,8 @@ static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
 		if d.roar_sfx.is_empty():
 			fb.play(&"gugak_kill", 0.0)  # 북·징 (파일이 있을 때만)
 		for k in d.roar_sfx:  # 큰 포효: 있는 소리를 낮게 겹친다 (사용자 시험판 11 "소리로도 알려 줘")
-			fb.play(k, 0.0, d.roar_pitch, d.roar_pitch * 0.8)
+			var low := 1.0 if fb.bank and fb.bank.keeps_pitch(k) else d.roar_pitch  # 소리 묶음 '새로': 징·꽹과리는 제 음높이 (늘이면 탁함)
+			fb.play(k, 0.0, low, low * 0.8)
 		fb.duck_music(d.music_duck_db, d.music_duck_in, d.music_duck_hold, d.music_duck_out)
 		fb.add_trauma(fb.feel.poise_trauma)
 		if fb.fx and d.label != "" and d.roar_banner_time <= 0.0:  # 화면 띠(roar_banner_time)가 있으면 BossBarDrawer가 쓴다
