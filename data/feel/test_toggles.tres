@@ -1,6 +1,11 @@
 [gd_resource type="Resource" script_class="TestTogglesData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
+[ext_resource type="Resource" path="res://data/feel/stage_look/gw_quake.tres" id="yi_gw_quake"]
+[ext_resource type="Resource" path="res://data/feel/stage_look/gw_conqueror.tres" id="yi_gw_conq"]
+[ext_resource type="Resource" path="res://data/feel/stage_look/sejong_sundial.tres" id="yi_sj_sundial"]
+[ext_resource type="Resource" path="res://data/feel/stage_look/sejong.tres" id="sj_look_new"]
+[ext_resource type="Resource" path="res://data/feel/stage_look/sejong_now.tres" id="sj_look_now"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_light.tres" id="sj_link_new"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/sundial_new.tres" id="sj_sundial_new"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_sundial.tres" id="sj_sundial_now"]
@@ -183,6 +188,14 @@ items = Array[Dictionary]([{
 "prop": "kit:counter:vfx_impact",
 "res": "res://data/heroes/gwanggaeto.tres",
 "values": [ExtResource("gw_conq_new"), ExtResource("gw_conq_now")]
+}, {
+"prop": "stage_look",
+"res": "res://data/vfx/skill/gwanggaeto_quake_ring_land.tres",
+"values": [ExtResource("yi_gw_quake"), null]
+}, {
+"prop": "stage_look",
+"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
+"values": [ExtResource("yi_gw_conq"), null]
 }],
 "values": [0, 1]
 }, {
@@ -210,6 +223,18 @@ items = Array[Dictionary]([{
 "prop": "kit:counter:vfx_impact",
 "res": "res://data/heroes/sejong.tres",
 "values": [ExtResource("sj_sundial_new"), ExtResource("sj_sundial_now")]
+}, {
+"prop": "stage_look",
+"res": "res://data/vfx/skill/sejong_sundial.tres",
+"values": [ExtResource("yi_sj_sundial"), null]
+}, {
+"prop": "kit:counter:edge_by_stage",
+"res": "res://data/heroes/sejong.tres",
+"values": [PackedFloat32Array(0.4, 0.4, 0.55, 0.75, 1), PackedFloat32Array()]
+}, {
+"prop": "stage_look",
+"res": "res://data/vfx/skill/sejong_jeongeum.tres",
+"values": [ExtResource("sj_look_new"), ExtResource("sj_look_now")]
 }],
 "values": [0, 1]
 }, {

@@ -117,7 +117,8 @@ func test_real_looks_plan_more_at_stage_4_than_3_for_both_options() -> void:
 			var n2 := StageLookFx.plan(look, 2, Vector2.ZERO, Vector2.ZERO, 100.0).size()
 			var n3 := StageLookFx.plan(look, 3, Vector2.ZERO, Vector2.ZERO, 100.0).size()
 			var n4 := StageLookFx.plan(look, 4, Vector2.ZERO, Vector2.ZERO, 100.0).size()
-			assert_int(n2).is_equal(0)
+			# 2단계 얹기 0개 단언은 뺌 (시험 기준 변경 12-17, 메인: yi 효과 균형 판이 정음진 1·2단계에 작은 자모를 얹음) — 3·4단계 늘어남은 그대로
+			assert_int(n2).is_less_equal(n3 if n3 > 0 else 0)
 			assert_bool(n3 > 0 and n4 > n3).override_failure_message("%s pick %d: %d / %d" % [hero, pick, n3, n4]).is_true()
 
 
