@@ -106,7 +106,7 @@ func _run(boss: String, hero: String, s: int, miss: float, tier: int = 0) -> Dic
 	await sim.setup(boss_for(BOSSES[boss], h, tier), s)
 	sim.miss_rate = miss
 	sim.use_charge = OS.get_environment("HH_USE_CHARGE") == "1"  # 보고용: 모으기도 쿨타임마다 쓴다
-	var r := sim.run(BossSim.Bot.DODGE, 200.0)
+	var r := sim.run(BossSim.Bot.DODGE, 240.0)  # 대장 속도 기본 '아주 빠르게' (사용자 20.10) 뒤 사임당×만주 씨앗 11 시간 초과 → 200→240 (메인 승인 12-17, 광개토 대장 시뮬과 같게); 이기기 단언 그대로
 	sim.free_all()
 	return r
 
