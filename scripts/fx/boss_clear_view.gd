@@ -42,9 +42,14 @@ static func bodies(n: Node) -> PackedVector3Array:
 
 ## 영웅 타격·기술 그림 진하기 배율 (순수): 지름 size 그림이 몸 원과 겹치면 — 몸보다 크면 처음부터 body_big_alpha,
 ## body_clear_time초 뒤엔 body_clear_fade초에 걸쳐 body_clear_alpha로. 겹치지 않으면 1.
-static func body_alpha(pos: Vector2, size: float, t: float, body_list: PackedVector3Array, d: BossInkData) -> float:
+## hole = 고리 그림의 빈 가운데 반지름 (그림 지름 대비 uv, SkillVfxData.band_inner_uv): 몸이 그 안에 있으면 덮지 않으니 그대로 (대장 효과 새로 12-17 —
+## 몸 둘레 고리·충격파가 0.15초 뒤 25~35%로 꺼지던 것).
+static func body_alpha(pos: Vector2, size: float, t: float, body_list: PackedVector3Array, d: BossInkData, hole: float = 0.0) -> float:
 	for b in body_list:
-		if pos.distance_to(Vector2(b.x, b.y)) < size * 0.5 + b.z:
+		var dist := pos.distance_to(Vector2(b.x, b.y))
+		if hole > 0.0 and dist + b.z <= hole * size:
+			continue
+		if dist < size * 0.5 + b.z:
 			var a := d.body_big_alpha if size * 0.5 > b.z else 1.0
 			var k := clampf((t - d.body_clear_time) / maxf(d.body_clear_fade, 0.001), 0.0, 1.0)
 			return minf(a, lerpf(1.0, d.body_clear_alpha, k))
@@ -65,10 +70,13 @@ static func band(n: Node, y_ratio: float) -> Vector2:
 
 
 ## 기술 그림 진하기 배율 (순수): 지름 size 그림이 pos에서 발 고리(feet)를 덮고 t초 지났으면 흐리게.
-static func decal_alpha(pos: Vector2, size: float, t: float, feet_list: PackedVector3Array, d: BossInkData) -> float:
+static func decal_alpha(pos: Vector2, size: float, t: float, feet_list: PackedVector3Array, d: BossInkData, hole: float = 0.0) -> float:
 	if t <= d.foot_clear_time:
 		return 1.0
 	for f in feet_list:
-		if pos.distance_to(Vector2(f.x, f.y)) < size * 0.5 + f.z * 0.5:
+		var dist := pos.distance_to(Vector2(f.x, f.y))
+		if hole > 0.0 and dist + f.z * 0.5 <= hole * size:
+			continue  # 발 고리가 고리 그림의 빈 가운데 안: 덮지 않음
+		if dist < size * 0.5 + f.z * 0.5:
 			return lerpf(1.0, d.foot_clear_alpha, clampf((t - d.foot_clear_time) / maxf(d.foot_clear_fade, 0.001), 0.0, 1.0))
 	return 1.0

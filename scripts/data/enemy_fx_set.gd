@@ -72,9 +72,11 @@ enum Grade { NOW, STRONG, HERO }
 
 
 func swapped(v: SkillVfxData) -> SkillVfxData:
-	if v == null or fresh_swap.is_empty() or frame == null or not frame.fresh:
+	if v == null or frame == null or not frame.fresh:
 		return v
-	return fresh_swap.get(v, v)
+	if fresh_swap.has(v):
+		return fresh_swap[v]
+	return hero.fresh_swap.get(v, v) if hero else v  # 영웅급 벌의 제 그림(SubResource)은 그 벌에 적는다
 
 
 ## 세우기 수(깃발 꽂기, EnemyAttackData.spawn_on_strike)의 치는 그림: 0 이상이면 잔향·바닥 먹 겹을 빼고 본 그림을 이 초만

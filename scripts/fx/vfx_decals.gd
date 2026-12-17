@@ -196,8 +196,8 @@ func _draw() -> void:
 		var d: SkillVfxData = it["data"]
 		var sh := _shape(it)
 		if not feet.is_empty():
-			sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data()),
-				BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data()))
+			sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data(), d.band_inner_uv),
+				BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
 		if StrokeReveal.wants(d, float(it["t"])):
 			continue  # 칠함 층에서 (_draw_stroke)
 		var b := float(it["bright"])
