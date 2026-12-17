@@ -63,4 +63,12 @@ items = Array[Dictionary]([{
 "prop": "pilsal_groggy_need",
 "res": "res://data/combat/boss_frame_vfast.tres",
 "values": [0, 1, 2]
+}, {
+"default": 0,
+"id": &"giant_frame",
+"label": "거인 화면",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/feel/giant_frame.tres",
+"values": [true, false]
 }])
