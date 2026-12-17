@@ -82,13 +82,22 @@ static func pulse(e: Enemy) -> void:
 ## 방패 자리 (적 기준): 그림 머리 위. 그림 칸 위 끝(텍스처 높이 × 배율, 빈 둘레 몫 head_trim만큼 깎음) — 3D 대장 그림처럼
 ## 몸 반지름보다 훨씬 큰 그림도 머리 위로 (몸 반지름만 쓰면 큰 대장 어깨에 걸렸다, 12-17 낱장). 그림이 없으면 반지름으로.
 static func head_y(e: Enemy, d: GuardIconData) -> float:
-	var top := -e.body_radius * EnemySprite.look(e) * 3.0
+	return head_top(e, d) - d.gap_px - d.size_px * 0.5
+
+
+## 그림 머리 위 끝 (적 기준 y).
+static func head_top(e: Enemy, d: GuardIconData) -> float:
 	var s := e.sprite
 	if s and s.sprite_frames and s.sprite_frames.has_animation(s.animation):
 		var tex := s.sprite_frames.get_frame_texture(s.animation, s.frame)
 		if tex:
-			top = s.position.y - tex.get_height() * 0.5 * absf(s.scale.y) * d.head_trim
-	return top - d.gap_px - d.size_px * 0.5
+			return s.position.y - tex.get_height() * 0.5 * absf(s.scale.y) * d.head_trim
+	return -e.body_radius * EnemySprite.look(e) * 3.0
+
+
+## 몸 그림 반 너비 (머리 옆 자리, 크기 기준표 배율 포함).
+static func half_width(e: Enemy, d: GuardIconData) -> float:
+	return e.body_radius * EnemySprite.look(e) * d.hud_side_k
 
 
 ## 방패 자리 (화면 좌표) — 군기 줄 끝·막힌 숫자 자리.
@@ -99,12 +108,18 @@ static func global_at(e: Enemy) -> Vector2:
 	return e.global_position + Vector2(0, head_y(e, GuardIconData.get_default()))
 
 
-## 화면 위 칸(HUD) 피하기: 방패 위 끝이 화면 높이 × hud_frac보다 위면 그만큼 내리고 머리를 안 덮게 옆으로 비킨다 (12-17 Codex '대장 방패가 HUD에 붙음').
-static func hud_nudge(off: Vector2, screen_top: float, view_h: float, zoom: float, d: GuardIconData) -> Vector2:
+## 화면 위 칸(HUD) 피하기: 방패 위 끝이 화면 높이 × hud_frac보다 위면 머리 옆, 머리 높이로 옮긴다 (12-17 Codex '대장 방패가 HUD에 붙어
+## 머리와 이어져 보이지 않음' → 메인 '머리 옆 머리 높이'). 그 자리도 위 칸에 걸리면 걸리지 않을 만큼만 내린다.
+## off: 머리 위 자리, top: 머리 위 끝 y, half_w: 몸 그림 반 너비 (모두 적 기준), screen_top: off 자리 방패 위 끝의 화면 y.
+static func hud_nudge(off: Vector2, top: float, half_w: float, screen_top: float, view_h: float, zoom: float, d: GuardIconData) -> Vector2:
 	var limit := view_h * d.hud_frac
 	if screen_top >= limit or zoom <= 0.0:
 		return off
-	return off + Vector2(d.size_px * d.hud_side_k, (limit - screen_top) / zoom)
+	var b := Vector2(half_w + d.size_px * 0.6, top + d.size_px * 0.5)
+	var b_top := screen_top + (b.y - off.y) * zoom
+	if b_top < limit:
+		b.y += (limit - b_top) / zoom
+	return b
 
 
 ## 막힌 타 피해 숫자 (12-17 메인 '파란 숫자가 몸에 쌓임'): 막는 동안엔 몸 대신 방패 옆 한 숫자에 쌓는다 (FxLayer.stack_key).
@@ -123,6 +138,19 @@ static func number_end(e: Enemy, at: Vector2) -> void:
 		return
 	FxLayer.tag_last_number(_key(e), at)  # 첫 숫자에 열쇠를 붙여 다음 막힌 타가 여기 쌓임
 	FxLayer.stack_key = 0
+	_grow_number(_key(e))
+
+
+## 방패 옆 쌓인 숫자는 한 단계 큰 글씨 (보통 → 큰 타 크기, 색은 그대로 — 금빛은 큰 타·무력화 몫, 12-17 Codex '작고 흐림').
+static func _grow_number(key: int) -> void:
+	var fb := Feedback.instance
+	var l: FxLayer = fb.fx if fb else null
+	if l == null:
+		return
+	var im := Feedback.feel_data().impact_data()
+	for f in l._fx:
+		if f["kind"] == "number" and int(f.get("key", 0)) == key:
+			f["size"] = maxi(int(f["size"]), im.number_size_big)
 
 
 static func _key(e: Enemy) -> int:
@@ -148,7 +176,7 @@ func _process(_delta: float) -> void:
 	var off := Vector2(0, head_y(_e, d))
 	var ct := get_viewport().get_canvas_transform() if get_viewport() else Transform2D.IDENTITY
 	var zoom := ct.get_scale().y
-	_off = hud_nudge(off, (ct * (_e.global_position + off)).y - d.size_px * 0.5 * zoom, get_viewport().get_visible_rect().size.y if get_viewport() else 0.0, zoom, d)
+	_off = hud_nudge(off, head_top(_e, d), half_width(_e, d), (ct * (_e.global_position + off)).y - d.size_px * 0.5 * zoom, get_viewport().get_visible_rect().size.y if get_viewport() else 0.0, zoom, d)
 	var k := sin(PI * (1.0 - _pulse / maxf(d.pulse_time, 0.01))) if _pulse > 0.0 else 0.0
 	var s := d.size_px / maxf(float(texture.get_width()), 1.0) * (1.0 + (d.pulse_scale - 1.0) * k)
 	scale = Vector2(s, s) * inv
