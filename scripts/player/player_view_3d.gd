@@ -16,6 +16,7 @@ var _upper_left: float = 0.0
 var _upper_anim: String = ""
 var _upper_restart: bool = false
 var _upper_stop: float = 0.0
+var _hit_flash := HeroHitFlash.new()
 
 
 static func data_path(hero_id: StringName) -> String:
@@ -117,6 +118,7 @@ func _update_sprite(delta: float) -> void:
 	var restart := _restart and current_anim() == _oneshot
 	var from := _oneshot_from
 	super(delta)  # 타이머·색·눌림·내딛기·speed_scale(멈춤 포함)는 부모가 계산한다
+	_hit_flash.tick(player, _sprite)  # 맞음 번쩍 시안 (HeroHitFlashData)
 	var cur := available_anim(current_anim())
 	var seek := frame_time(cur, from) if restart else -1.0
 	var back := BackHop.anim_3d(player, rig)  # 뒤로 빠지기: 구운 시트에 없어도 3D 동작이 있으면 그것 (순신 동작을 나눠 씀)

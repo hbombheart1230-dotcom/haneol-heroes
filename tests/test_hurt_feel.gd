@@ -67,6 +67,7 @@ func test_hurt_pushes_nearby_enemies_and_emits() -> void:
 
 ## R3: 맞은 순간 흰 번쩍임, 무적 동안 깜빡임, 무적이 끝나면 원래 색.
 func test_hero_hurt_tint_flashes_then_blinks() -> void:
+	HeroHitFlash.override_on = 0  # 이전 번쩍·깜빡임(곱셈)을 시험한다 (새로: tests/test_hero_hit_flash.gd)
 	var p := _player()
 	var v := PlayerView.new()
 	v.player = p
@@ -82,6 +83,7 @@ func test_hero_hurt_tint_flashes_then_blinks() -> void:
 	assert_bool(seen_dim).is_true()
 	assert_object(v.hurt_tint(Color.WHITE)).is_equal(Color.WHITE)
 	assert_str(v.current_anim()).is_not_equal("hit")
+	HeroHitFlash.override_on = -1
 
 
 func test_hurt_vignette_fades_in_real_time() -> void:
