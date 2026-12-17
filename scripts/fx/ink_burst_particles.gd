@@ -20,9 +20,25 @@ static func make(d: ImpactExtrasData, swing: bool, dir: Vector2, color: Color, s
 	p.rotation = dir.angle()
 	p.modulate = color  # 영웅마다 먹 색 (재질은 흰색 그대로 나눠 쓴다)
 	p.local_coords = false
-	p.emitting = true
+	p.emitting = false  # 장면에 들어간 뒤 _ready에서 켠다 — 들어가기 전에 켜면 finished가 안 와서 안 지워진다 (12-18 누수)
 	p.finished.connect(p.queue_free)
 	return p
+
+
+func _ready() -> void:
+	emitting = true
+	# 뒷받침: finished가 어떤 까닭으로 안 와도 수명이 지나면 지운다 (터짐 퍼짐 + 수명 = 넉넉히 두 배 + 0.5초).
+	var t := Timer.new()
+	t.one_shot = true
+	t.wait_time = backstop_time(lifetime)
+	t.autostart = true
+	t.timeout.connect(queue_free)
+	add_child(t)
+
+
+## 뒷받침 지움 시각 (초): 한 번 터짐은 늦어도 수명 × 2 안에 다 진다.
+static func backstop_time(life: float) -> float:
+	return life * 2.0 + 0.5
 
 
 static func _mat(d: ImpactExtrasData, swing: bool, size_k: float = 1.0, fleck: bool = false) -> ParticleProcessMaterial:
