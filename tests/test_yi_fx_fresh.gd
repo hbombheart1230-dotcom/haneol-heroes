@@ -145,3 +145,26 @@ func test_haeryong_apex_yields_to_flipbook() -> void:
 	assert_int(with_fb).is_less(without)
 	sw.on = on
 	gate.fresh = g
+
+
+## 새로(기본) 해룡참: 정점 여러 장 터짐이 용 머리 길 끝(path(1.0))에 걸린다 — 고정 앞자리가 아니라 (통합 승인 조건 12-17).
+func test_haeryong_apex_flip_at_head_path_end() -> void:
+	var seq := load("res://data/vfx/skill/yi_beats/haeryong_beats_d.tres") as FxBeatSeq
+	var gate := load("res://data/feel/yi_fx_gate.tres") as FxLookGate
+	var sw := load("res://data/vfx/flipbook/flipbook_switch.tres")
+	var g := gate.fresh
+	var on: bool = sw.on
+	gate.fresh = true
+	sw.on = true
+	var head_end := Vector2(-140, 260)  # 용이 옆으로 휘감아 끝난 자리 (앞 방향과 다름)
+	var path := func(p: float) -> Vector2: return Vector2(0, 0).lerp(head_end, p)
+	var found := false
+	for it in FxBeatPlay.plan(seq, 1, Vector2.ZERO, Vector2.RIGHT, 300.0, path):
+		var b: FxBeat = it["beat"]
+		if b.flip:
+			found = true
+			assert_vector(it["pos"] as Vector2).is_equal_approx(head_end, Vector2(0.5, 0.5))
+			assert_float(float(it["delay"]) + b.flip.flipbook.frame_start(b.flip.flipbook.hit_frames[0])).is_equal_approx(0.36, 0.02)
+	assert_bool(found).is_true()
+	sw.on = on
+	gate.fresh = g
