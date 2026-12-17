@@ -31,6 +31,8 @@
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/myeongnyang_kurushima_hook.tres" id="ba_kur_hook"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_now.tres" id="bp_tsushima_pirate_chief_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_press.tres" id="bp_tsushima_pirate_chief_press"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_rays.tres" id="sj_constellation_rays"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_constellation.tres" id="sj_constellation_now"]
 
 [resource]
 script = ExtResource("1_tt")
@@ -263,7 +265,14 @@ items = Array[Dictionary]([{
 "id": &"fx_flipbook",
 "label": "여러 장 효과",
 "names": ["새로", "지금"],
+"parts": [{
 "prop": "on",
 "res": "res://data/vfx/flipbook/flipbook_switch.tres",
 "values": [true, false]
+}, {
+"prop": "kit:charge:vfx_impact",
+"res": "res://data/heroes/sejong.tres",
+"values": [ExtResource("sj_constellation_rays"), ExtResource("sj_constellation_now")]
+}],
+"values": [0, 1]
 }])

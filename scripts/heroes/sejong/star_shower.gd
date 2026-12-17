@@ -166,10 +166,7 @@ func _land(at: Vector2, core: bool, i: int) -> int:
 	var burst := skill.rain_hit_vfx if skill.rain_hit_vfx and not core and skill.rain_count() > 0 else skill.shower_vfx
 	if burst:
 		var blv := skill.vfx_level + (skill.core_vfx_gain if core else 0)
-		if burst == skill.shower_vfx:  # 큰 별 터짐: '여러 장 효과' 새로면 코드 붓 빛살·별 부스러기 (방법 2, StarRayFx)
-			StarRayFx.burst(burst, at, Vector2.DOWN, blv, r + skill.star_burst_edge_px, r)
-		else:
-			Feedback.vfx_burst(burst, at, Vector2.DOWN, blv, r + skill.star_burst_edge_px, r)
+		StarRayFx.burst(burst, at, Vector2.DOWN, blv, r + skill.star_burst_edge_px, r)  # '여러 장 효과' 새로면 코드 붓 빛살·별 부스러기 (방법 2)
 	if skill.shower_ring_time > 0.0 and ctx.fx and is_instance_valid(ctx.fx):
 		ctx.fx.add_ring(at, r, skill.shower_ring_time * (1.5 if core else 1.0), skill.shower_ring_color)
 	if Feedback.instance:

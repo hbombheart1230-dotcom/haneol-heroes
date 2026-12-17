@@ -29,6 +29,15 @@ static func burst(vfx: SkillVfxData, pos: Vector2, dir: Vector2, level: int, edg
 		l.add(pos, edge)
 
 
+## 성좌진 별 하나 맞음: ctx.impact 그대로 + 새로면 코드 빛살 (그림 별은 스위치가 vfx_impact를 그림 없는 것으로 바꿔 뺀다).
+static func impact(ctx: SkillContext, pos: Vector2, dir: Vector2) -> void:
+	ctx.impact(pos, dir)
+	if FlipbookSwitch.is_on():
+		var l := layer()
+		if l:
+			l.add(pos, DATA.impact_radius)
+
+
 static func layer() -> StarRayFx:
 	if is_instance_valid(_layer) and _layer.is_inside_tree():
 		return _layer
@@ -46,8 +55,10 @@ func add(pos: Vector2, r: float) -> void:
 	var base := VfxRng.f() * TAU
 	for i in d.rays:
 		var a := base + TAU * i / d.rays + deg_to_rad(VfxRng.range_f(-d.angle_jitter_deg, d.angle_jitter_deg))
-		var minor := d.minor_k if i % 2 == 1 else 1.0
-		_rays.append(PackedFloat32Array([pos.x, pos.y, a, r * VfxRng.range_f(d.len_k.x, d.len_k.y) * minor, minor, 0.0]))
+		var minor := lerpf(d.minor_k, 1.0, VfxRng.f())  # 길이·굵기 고르지 않게 (Codex 12-17 '바큇살처럼 고름')
+		var main := i % 2 == 0 and i < d.primary * 2  # 주 빛살 (하나 걸러 고르게 돌아가며): 넓고 짧고 밝게, 나머지는 곁 조각
+		var length := r * (VfxRng.range_f(d.primary_len_k.x, d.primary_len_k.y) if main else VfxRng.range_f(d.len_k.x, d.len_k.y) * minor)
+		_rays.append(PackedFloat32Array([pos.x, pos.y, a, length, d.primary_width_k if main else minor * d.minor_width_k, 0.0]))
 	for i in d.sparks:
 		var v := Vector2.from_angle(VfxRng.f() * TAU) * VfxRng.range_f(d.spark_speed.x, d.spark_speed.y)
 		_sparks.append(PackedFloat32Array([pos.x, pos.y, v.x, v.y, VfxRng.range_f(d.spark_size.x, d.spark_size.y),
@@ -121,7 +132,7 @@ func _ray(r: PackedFloat32Array, ink: bool) -> void:
 	var inner := r[3] * (0.12 + 0.95 * e)  # 가운데는 처음부터 비움 (밑의 적이 보이게)
 	outer = maxf(outer, inner + 1.0)
 	var w := d.width_px * r[4] * (1.0 - 0.6 * e) * (d.ink_width_k if ink else 1.0) * 0.5
-	var col := d.ink_color if ink else d.ray_color
+	var col := d.ink_color if ink else (d.ray_color.lightened(d.primary_light) if r[4] > 1.5 else d.ray_color)
 	col.a *= 1.0 - b * b
 	for i in 4:
 		_cols[i] = col

@@ -30,7 +30,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/star_rain.png" id="t_star_rain"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_rain_land.tres" id="vs_rain_land"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_rain_hit.tres" id="vs_rain_hit"]
-[ext_resource type="Resource" path="res://data/vfx/skill/sejong_constellation.tres" id="vs_constellation"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_rays.tres" id="vs_constellation_rays"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/star_shower_new.tres" id="vs_star_shower"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/sundial_new.tres" id="vs_sundial"]
 [ext_resource type="Resource" path="res://data/heroes/dash/sejong.tres" id="dash_style"]
@@ -179,7 +179,7 @@ color = Color(0.86, 0.68, 0.32, 1)
 fx_color = Color(0.999, 0.909, 0.512, 1)
 vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
-vfx_impact = ExtResource("vs_constellation")
+vfx_impact = ExtResource("vs_constellation_rays")
 link_light = ExtResource("sj_link_light")
 star_burst_vfx = ExtResource("vs_star_shower")
 shower = true

@@ -278,7 +278,7 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 				hits += 1
 		if star_burst_vfx:  # 별마다 터짐 (반경 + 몸에 맞춤; '여러 장 효과' 새로면 코드 붓 빛살·별 부스러기, 방법 2)
 			StarRayFx.burst(star_burst_vfx, p, p - prev, vfx_level, star_burst_radius + star_burst_edge_px, star_burst_radius)
-	ctx.impact(p, p - prev)
+	StarRayFx.impact(ctx, p, p - prev)  # 맞음 연출 + '여러 장 효과' 새로면 별마다 코드 붓 빛살 (그림 별 대신, 방법 2)
 	if ctx.fx:
 		if band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (fx_layer.gd "slash")
 			ctx.fx.add_slash(prev, p, (line_width + line_edge_px * 2.0) / 2.4, 0.5, Color(fx_color, band_alpha))

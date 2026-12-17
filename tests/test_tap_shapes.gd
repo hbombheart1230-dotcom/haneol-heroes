@@ -105,7 +105,10 @@ func test_yi_fan_wave_reaches_near_first() -> void:
 func test_yi_fan_draws_wave_and_lunges_toward_target() -> void:
 	var s := YI.kit.tap as HaeryongSkill
 	_enemy(Vector2(0, 120))
+	var was := FlipbookSwitch.is_on()
+	FlipbookSwitch._d.on = false  # 한 장 먹 용 길 ('여러 장 효과' 지금) — 새로면 칸 넘기는 용이 대신 (test_flipbook)
 	s.cast(ctx, 0.0)
+	FlipbookSwitch._d.on = was
 	if s.dragon:  # 먹 용 (12-08): 부채 파도 마루 대신 용 하나
 		var dr: Array = get_children().filter(func(c: Node) -> bool: return c is InkDragonFx)
 		assert_int(dr.size()).is_equal(1)
