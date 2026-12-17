@@ -7,8 +7,10 @@ extends Resource
 @export var atlas: Texture2D
 @export var hframes: int = 4
 @export var vframes: int = 2
-## 쓰는 칸 수 (0 = hframes × vframes 전부).
+## 쓰는 칸 수 (0 = first부터 끝까지).
 @export var frames: int = 0
+## 아틀라스의 몇째 칸부터 (같은 시트의 한 칸을 따로 오래 둘 때: 예 박힘 갈라짐 바닥 자국 = 마지막 칸 하나).
+@export var first: int = 0
 ## 칸마다 초 (짧은 기술 효과는 18~24).
 @export var fps: float = 20.0
 ## 칸마다 머무는 배수 (비면 1): 정점 칸을 길게 (예: [1,1,1,2.5,1,1]).
@@ -41,8 +43,13 @@ extends Resource
 
 
 func count() -> int:
-	var n := maxi(hframes, 1) * maxi(vframes, 1)
+	var n := maxi(maxi(hframes, 1) * maxi(vframes, 1) - maxi(first, 0), 0)
 	return mini(frames, n) if frames > 0 else n
+
+
+## 재생 i번째 → 아틀라스 칸 번호.
+func cell(i: int) -> int:
+	return maxi(first, 0) + i
 
 
 func hold(i: int) -> float:
@@ -85,7 +92,7 @@ func frame_start(i: int) -> float:
 	return s / maxf(fps, 0.001)
 
 
-## 칸 i의 아틀라스 UV 사각 (x, y, w, h — 0~1).
+## 아틀라스 칸 i의 UV 사각 (x, y, w, h — 0~1).
 func cell_uv(i: int) -> Rect2:
 	var h := maxi(hframes, 1)
 	var v := maxi(vframes, 1)

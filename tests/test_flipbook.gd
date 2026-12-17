@@ -137,3 +137,28 @@ func test_cue_off_when_switch_now() -> void:
 	assert_bool(FlipbookFx.cue_on(c, 0)).is_false()  # 지금: 예전 휘감는 용 그대로
 	assert_bool(FlipbookFx.cue_on(null, 4)).is_false()
 	FlipbookSwitch._d = keep
+
+
+func test_first_offsets_cells() -> void:
+	var d := _fb()
+	d.first = 5
+	d.frames = 1
+	assert_int(d.count()).is_equal(1)
+	assert_int(d.cell(0)).is_equal(5)
+	d.frames = 0
+	d.first = 4
+	assert_int(d.count()).is_equal(2)
+	var fx := FlipbookFx.new()
+	fx.setup(d, Vector2.RIGHT, 0.0)
+	assert_int(fx.frame).is_equal(4)
+	fx.free()
+
+
+func test_kurushima_bite_three_layers() -> void:
+	var c := load("res://data/vfx/flipbook/kur_bite_cue.tres") as FlipbookCue
+	assert_int(c.also.size()).is_equal(2)
+	var zs := [c.flipbook.z_index]
+	for m in c.also:
+		zs.append(m.flipbook.z_index)
+	zs.sort()
+	assert_array(zs).is_equal([-1, 0, 2])  # 바닥 갈라짐 · 먼지 · 튀는 조각 (깊이)

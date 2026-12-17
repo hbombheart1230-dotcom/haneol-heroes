@@ -34,6 +34,9 @@ static func cue_on(c: FlipbookCue, stage: int) -> bool:
 static func cue(c: FlipbookCue, stage: int, pos: Vector2, dir: Vector2, r: float) -> void:
 	if not cue_on(c, stage):
 		return
+	for more in c.also:  # 겹 (바닥 자국·먼지·튀는 조각을 따로: 깊이)
+		if more != c:
+			cue(more, stage, pos, dir, r)
 	var fb := Feedback.instance
 	if fb == null or fb.decals == null or not fb.decals.is_inside_tree():
 		return
@@ -100,9 +103,9 @@ func _show(f: int) -> void:
 			if data.hit_frames.has(i):
 				hit.emit(i)
 	_shown = f
-	frame = f
+	frame = data.cell(f)
 	if _mat:
-		var r := data.cell_uv(f)
+		var r := data.cell_uv(data.cell(f))
 		_mat.set_shader_parameter("cell", Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
 
 

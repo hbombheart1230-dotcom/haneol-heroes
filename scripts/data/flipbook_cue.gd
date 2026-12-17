@@ -12,3 +12,5 @@ extends Resource
 @export var fit_k: float = 0.0
 ## 이 단계부터 (GrowthStep 단계, 0 = 처음부터).
 @export var from_stage: int = 0
+## 같이 터지는 겹 (제 delay·offset·크기로): 바닥에 남는 자국 · 퍼지는 먼지 · 튀어 떨어지는 조각을 나눠 깊이를 준다.
+@export var also: Array[FlipbookCue] = []
