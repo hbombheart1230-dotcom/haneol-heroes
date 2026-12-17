@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FlipbookCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flipbook_cue.gd" id="1_cue"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/waki_gale_rim.tres" id="2_fb"]
+
+[resource]
+resource_name = "와키 칼바람 쓸기 판정 끝 먹 테 (소용돌이 정점 칸에 맞춰 0.08초 뒤, 지름 = 판정 지름: fit 1.24)"
+script = ExtResource("1_cue")
+flipbook = ExtResource("2_fb")
+delay = 0.08
+fit_k = 1.24

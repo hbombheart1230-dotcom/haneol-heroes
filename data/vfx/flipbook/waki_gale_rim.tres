@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FlipbookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flipbook_data.gd" id="1_fb"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_ring.png" id="2_atlas"]
+
+[resource]
+resource_name = "와키 칼바람 쓸기 판정 끝 먹 테 (한 장, 0.3초 마름 — Codex·Gemini 검토 12-18 '판정 한계선을 또렷하게')"
+script = ExtResource("1_fb")
+atlas = ExtResource("2_atlas")
+hframes = 1
+vframes = 1
+fps = 3.33
+pivot = Vector2(0.5, 0.5)
+size_px = 760.0
+fit_k = 1.0
+rotate_with_dir = false
+flip_when_left = false
+modulate = Color(0.86, 0.93, 1, 0.85)
+z_index = -1
+erode_from = 0.35

@@ -90,3 +90,13 @@ func test_no_flow_keeps_plain_path() -> void:
 	fx.setup(d, Vector2.RIGHT, 0.0)
 	assert_object(fx.material).is_null()  # 흐름·붓 없으면 재질 없음 (그리기 묶음 유지)
 	fx.free()
+
+
+func test_gale_cue_adds_hit_edge_rim() -> void:
+	var c := load("res://data/vfx/flipbook/waki_gale_cue.tres") as FlipbookCue
+	assert_int(c.also.size()).is_equal(1)  # 판정 끝 먹 테 (Codex·Gemini 12-18)
+	var rim := c.also[0]
+	assert_float(rim.delay).is_greater(0.0)  # 소용돌이 정점 칸에 맞춰 조금 뒤
+	assert_int(rim.flipbook.count()).is_equal(1)
+	assert_int(rim.flipbook.z_index).is_less(0)
+	assert_float(rim.fit_k).is_less(c.fit_k)  # 테 = 판정 지름, 소용돌이는 그보다 조금 큼
