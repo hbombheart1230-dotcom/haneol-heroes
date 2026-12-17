@@ -181,3 +181,18 @@ func test_hollow_ring_keeps_body_inside_clear() -> void:
 	var tf := ink.foot_clear_time + ink.foot_clear_fade + 0.1
 	assert_float(BossClearView.decal_alpha(Vector2.ZERO, 460.0, tf, feet, ink, 0.18)).is_equal(1.0)
 	assert_float(BossClearView.decal_alpha(Vector2.ZERO, 460.0, tf, feet, ink)).is_less(1.0)
+
+
+## 금빛은 무력화·기꺾 몫 (메인 12-17): 새로의 심·조각·바꿔 끼운 그림 빛은 BossFxFrame.is_gold 밖 — 틀의 glow_tint가 못 덮는 자리라 데이터로 지킨다.
+func test_fresh_colours_are_not_gold() -> void:
+	for n in ["murongxi_fx", "shimazu_fx", "kurushima_fx", "jungnim_fx", "waki_fx", "oidang_fx", "oshiwake_fx",
+			"galdahap_fx", "galohan_fx", "mukpo_fx", "limanju_fx", "tsushima_fx"]:
+		var fx := _fx(n)
+		assert_bool(BossFxFrame.is_gold(fx.core_color)).override_failure_message("%s core gold" % n).is_false()
+		assert_bool(BossFxFrame.is_gold(fx.link_color)).override_failure_message("%s link gold" % n).is_false()
+		for v in fx.fresh_swap.values() + (fx.hero.fresh_swap.values() if fx.hero else []):
+			# 본 그림 빛 색은 staged()가 심 색(core_color)으로 덮는다 — 겹 그림은 그대로 그려지니 빛이 있는 겹만 본다
+			for l in (Array(v.stack.layers) if v.stack else []):
+				if l.glow <= 0.0:
+					continue
+				assert_bool(BossFxFrame.is_gold(l.glow_color)).override_failure_message("%s swap %s gold" % [n, v.resource_name]).is_false()
