@@ -14,6 +14,7 @@ import os
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -99,6 +100,17 @@ def prompt(name: str, note: str) -> str:
 
 
 def ask(model: str, f: dict, name: str, note: str) -> dict:
+    for i in range(4):  # 503 몰림·500: 잠깐 쉬고 다시 (오류 응답은 값을 받지 않음)
+        try:
+            return _ask(model, f, name, note)
+        except urllib.error.HTTPError as e:
+            if e.code not in (500, 503) or i == 3:
+                raise
+            time.sleep(20 * (i + 1))
+    raise RuntimeError("unreachable")
+
+
+def _ask(model: str, f: dict, name: str, note: str) -> dict:
     body = {"contents": [{"role": "user", "parts": [
         {"file_data": {"mime_type": "video/mp4", "file_uri": f["uri"]}}, {"text": prompt(name, note)}]}],
         "generationConfig": {"maxOutputTokens": MAX_OUT, "responseMimeType": "application/json", "responseSchema": SCHEMA}}
@@ -153,7 +165,7 @@ def main() -> int:
             results.append({"clip": p.name, **json.loads(text)})
         except Exception as e:
             code = getattr(e, "code", None)
-            if code not in (400, 401, 403, 404, 413, 429):
+            if code is None:  # HTTP 오류 응답은 값을 받지 않음; 끊김(코드 없음)만 최악으로
                 spent += worst if f else 0.0  # 올린 뒤 끊김: 적게 세지 않게 최악으로
             body = ""
             try:
