@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://data/feel/stage_look/sejong_sundial.tres" id="yi_sj_sundial"]
 [ext_resource type="Resource" path="res://data/feel/stage_look/sejong.tres" id="sj_look_new"]
 [ext_resource type="Resource" path="res://data/feel/stage_look/sejong_now.tres" id="sj_look_now"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/star_shower_new.tres" id="sj_shower_new"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_shower.tres" id="sj_shower_now"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_light.tres" id="sj_link_new"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/sundial_new.tres" id="sj_sundial_new"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_sundial.tres" id="sj_sundial_now"]
@@ -235,6 +237,14 @@ items = Array[Dictionary]([{
 "prop": "stage_look",
 "res": "res://data/vfx/skill/sejong_jeongeum.tres",
 "values": [ExtResource("sj_look_new"), ExtResource("sj_look_now")]
+}, {
+"prop": "kit:charge:star_burst_vfx",
+"res": "res://data/heroes/sejong.tres",
+"values": [ExtResource("sj_shower_new"), ExtResource("sj_shower_now")]
+}, {
+"prop": "kit:charge:shower_vfx",
+"res": "res://data/heroes/sejong.tres",
+"values": [ExtResource("sj_shower_new"), ExtResource("sj_shower_now")]
 }],
 "values": [0, 1]
 }, {
