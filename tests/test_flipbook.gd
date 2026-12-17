@@ -205,3 +205,53 @@ func test_layers_turn_shader_on() -> void:
 	fx.free()
 	d.plain = true
 	assert_bool(d.wants_shader()).is_false()
+
+
+## 통합 조건 (12-18, stage-flourish가 test_tap_shapes 해룡을 '지금'으로 고정): 새로(기본)에서 실제 tap.cast →
+## 용 머리 길이 그려지고, 정점 터짐 여러 장 하나가 용 머리 길 끝(head.point(1.0))에 선다.
+func test_haeryong_new_burst_at_head_end() -> void:
+	GameTime.reset()
+	FlipbookSwitch._d = load(SWITCH) as FlipbookSwitch
+	FlipbookSwitch._d.on = true
+	var fb := Feedback.new()
+	fb.decals = VfxDecals.new()
+	add_child(fb.decals)
+	var old_fb := Feedback.instance
+	Feedback.instance = fb
+	var player := Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	player.hero = load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	add_child(player)
+	player.global_position = Vector2(400, 300)
+	player.facing = Vector2.RIGHT
+	var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	e.data = load("res://data/enemies/heavy.tres")
+	add_child(e)
+	e.set_physics_process(false)
+	e.global_position = player.global_position + Vector2(0, 120)
+	var ctx := SkillContext.new()
+	ctx.player = player
+	ctx.world = self
+	ctx.projectile_scene = load("res://scenes/projectile.tscn")
+	ctx.hit_stop_enabled = false
+	ctx.enemy_source = func() -> Array: return [e]
+	var s := (player.hero.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
+	assert_object(s.flip_cue).is_not_null()
+	s.flip_cue = s.flip_cue.duplicate() as FlipbookCue
+	s.flip_cue.delay = 0.0  # 타이머 없이 바로 (시각 0.25s는 데이터, 여기선 자리만 본다)
+	s.cast(ctx, 0.0)
+	var dr: Array = get_children().filter(func(c: Node) -> bool: return c is InkDragonFx)
+	assert_int(dr.size()).is_greater_equal(1)  # 용은 그대로 (새로에서도, 12-17 역할 나눔)
+	var head_end := Vector2(400, 300) + (dr[0] as InkDragonFx).point(1.0)
+	var fx: Array = get_children().filter(func(c: Node) -> bool: return c is FlipbookFx)
+	assert_int(fx.size()).is_equal(1)  # 정점 터짐 하나 (그리기 1)
+	assert_vector((fx[0] as FlipbookFx).global_position).is_equal_approx(head_end, Vector2(1, 1))
+	Feedback.instance = old_fb
+	for c in get_children():
+		if c == player or c == e or c == fb.decals or c is FlipbookFx or c is InkDragonFx or c is FanWaveFx or c is DamageZone:
+			remove_child(c)
+			c.free()
+	fb.free()
+	GameTime.reset()
