@@ -355,6 +355,14 @@ items = Array[Dictionary]([{
 "values": [4, 3]
 }, {
 "default": 0,
+"id": &"hit_stop_budget",
+"label": "타격 멈춤",
+"names": ["지금", "예산", "예산+졸개 처치 멈춤 끔"],
+"prop": "mode",
+"res": "res://data/feel/stop_budget.tres",
+"values": [0, 1, 2]
+}, {
+"default": 0,
 "id": &"haeryong_size",
 "label": "해룡참 크기",
 "names": ["작게", "반", "지금"],
