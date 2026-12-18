@@ -115,6 +115,11 @@ jobs:
           asked="$only"; [ -n "$(echo "$SIMS_IN" | tr -d ', ')" ] && [ "$sims" != "" ] && asked="$asked,$sims"
           for x in $(echo "$asked" | tr ',' ' '); do
             [ -f "tests/$x.gd" ] || { echo "::error::이 ref에 없는 시험: $x (tests/$x.gd)"; exit 1; }; done
+          # 내보내기 지킴이는 비시뮬 lane마다 같이 (12-18: 빼기 목록 그림을 다시 쓴 대장 효과가 lane을 지나 20.12 관문에서야 잡힘). 몇 초짜리.
+          if [ -n "$(echo "$only" | tr -d ', ')" ]; then
+            for g in test_export_exclude_refs test_export_excludes; do
+              [ -f "tests/$g.gd" ] && ! echo ",$only," | tr ' ' ',' | grep -q ",$g," && only="$only,$g"; done
+          fi
           # 덤 스크립트: tools/ 아래 .gd만 (그 밖은 거절)
           scripts=$(python3 -c '
           import re,sys
