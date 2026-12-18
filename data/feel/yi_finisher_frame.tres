@@ -10,7 +10,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="8_band"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_clean_wave.tres" id="9_cw"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_hit.tres" id="10_hit"]
-[ext_resource type="Resource" path="res://data/vfx/ramp/yi_sun_sin.tres" id="12_ramp"]
 
 [sub_resource type="AtlasTexture" id="band_body"]
 atlas = ExtResource("8_band")
@@ -27,4 +26,3 @@ swing_wave = ExtResource("7_wave")
 swing_wave_tex = SubResource("band_body")
 clean_wave = ExtResource("9_cw")
 swing_hit = ExtResource("10_hit")
-peak_ramp = ExtResource("12_ramp")

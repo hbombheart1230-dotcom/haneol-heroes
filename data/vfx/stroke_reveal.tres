@@ -13,6 +13,11 @@ paint = {
 "pieces_on": 0.34,
 "rank": 0.6,
 "scroll_on": 0.6
+},
+"yi_sun_sin_brush": {
+"draw_on": 0.24,
+"pieces_on": 0.34,
+"rank": 0.6
 }
 }
 erode_share = 0.45
