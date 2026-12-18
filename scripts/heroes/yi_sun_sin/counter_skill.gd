@@ -193,7 +193,6 @@ func blades(ctx: SkillContext, n: int = -1) -> int:
 	var from := ctx.player.global_position if ctx.player else Vector2.ZERO
 	for i in count:
 		var dir := Vector2.from_angle(TAU * i / float(count))
-		YiSwingStroke.blade(blade_art, from, dir, 760.0, 0.6, blade_art_size.y * 1.3)  # 사임당식: 머리 뒤 짧은 붓 꼬리 (12-18 메인)
 		var p := ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 			pr.direction = dir
 			pr.speed = 760.0

@@ -1,7 +1,6 @@
 class_name YiSwingStroke
 extends RefCounted
-## 순신 효과 '사임당식' (12-18 사용자 '사임당식으로 전부'): 정리판과 같은 기술 그림(칼줄·초승달·물줄기·연타 띠·물길·검기)을
-## 칼질 박자대로 그린다 — 맞기 직전까지 칠함 곡선으로 그어져 맞는 순간 가장 굵고 진하고, 맞은 뒤 꼬리부터 갉아지며 마른다
+## 순신 효과 '사임당식' (12-18 사용자 '그림은 정리판'): 정리판이 그리는 그림·크기·자리·개수 그대로, 시간 층만 — 맞기 직전까지 칠함 곡선으로 그어져 맞는 순간 가장 굵고 진하고, 맞은 뒤 꼬리부터 갉아지며 마른다
 ## (SwingStripData, VfxDecals.swing). 판정·피해는 각 기술 그대로 (그림만). 켜짐 = 스위치 '순신 효과' 사임당식 (기본).
 
 
@@ -11,25 +10,21 @@ static func on() -> bool:
 
 ## 기술 띠 하나: 사임당식이면 hit_in초 뒤 판정 순간에 다 칠해지게 (맞기 전 시간이 짧으면 그만큼만 칠하고, 바로 맞으면 그 순간 가득),
 ## 아니면 정리판 그대로 (Feedback.vfx_strip).
+## shadow: 띠 밑 먹 그림자 (정리판과 같게, 사임당식은 칠해지기 시작할 때 같이).
 static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: float, time: float, reveal: float,
-		bright := 1.0, hit_in := 0.0) -> void:
+		bright := 1.0, hit_in := 0.0, shadow := Color(0, 0, 0, 0), shadow_size := 1.3) -> void:
 	var f := YiFinisherFrame.get_default()
 	if not on() or f.swing_hit == null:
 		if hit_in <= 0.0 or ctx == null or ctx.player == null:
-			Feedback.vfx_strip(tex, a, b, w, time, reveal, bright)
+			Feedback.vfx_strip(tex, a, b, w, time, reveal, bright, shadow, shadow_size)
 		else:
-			_later(ctx, hit_in, func() -> void: Feedback.vfx_strip(tex, a, b, w, time, reveal, bright))
+			_later(ctx, hit_in, func() -> void: Feedback.vfx_strip(tex, a, b, w, time, reveal, bright, shadow, shadow_size))
 		return
 	var sw := _drawn(f.swing_hit, minf(f.swing_hit.draw, maxf(hit_in, 0.0)))
-	_later(ctx, hit_in - sw.draw, func() -> void: Feedback.vfx_swing(tex, a, b, w, bright, sw))
-
-
-## 사방 검기 하나의 붓 꼬리 (사임당식): from에서 dir로 speed px/s, time초 나는 검기 머리를 따라가는 짧은 꼬리 (그림만, 머리는 투사체 그림).
-static func blade(tex: Texture2D, from: Vector2, dir: Vector2, speed: float, time: float, w: float) -> void:
-	var f := YiFinisherFrame.get_default()
-	if not on() or f.swing_blade == null or tex == null:
-		return
-	Feedback.vfx_swing_follow(tex, from, dir, speed, time, speed * time * f.blade_tail_k, w * f.blade_w_k, 1.0, f.swing_blade)
+	_later(ctx, hit_in - sw.draw, func() -> void:
+		Feedback.vfx_swing(tex, a, b, w, bright, sw)
+		if shadow.a > 0.0 and Feedback.instance and Feedback.instance.decals:
+			Feedback.instance.decals.ink_shadow.add_strip(tex, a, b, w * shadow_size, shadow, sw.life()))
 
 
 static var _cache := {}
@@ -46,40 +41,6 @@ static func _drawn(base: SwingStripData, draw: float) -> SwingStripData:
 		sw.draw = d
 		_cache[key] = sw
 	return _cache[key]
-
-
-## 칼질 내내: 칼 i(gap × i초 판정)마다 그 칼이 든 몸 번쩍임 쪽(BladeStormFx.body와 같은 왼 → 오른 → 가운데)의 칼줄,
-## 마지막 큰 칼(total초)은 큰 초승달이 판정 순간 peak가 되게 먼저 그어지기 시작.
-static func kalbaram(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, n: int, gap: float) -> void:
-	var f := YiFinisherFrame.get_default()
-	var l := s.look
-	if l == null or l.streak_tex == null or ctx.player == null:
-		return
-	var step := l.body_motion.blink_step if l.body_motion and l.body_motion.blink_step > 0.0 else 0.16
-	var half := deg_to_rad(s.cone_deg) * 0.35
-	var w0 := l.streak_w * GrowthStep.k(l.streak_w_by_stage, s.vfx_level)
-	var per_blink := maxi(ceili(step / maxf(gap, 0.001)), 1)
-	for i in n - 1:
-		var hit_t := gap * i
-		var b := floori(hit_t / step)
-		var j := i - ceili(b * step / maxf(gap, 0.001))  # 이 번쩍임 안에서 몇째 칼
-		var a := dir.rotated([-half, half, 0.0][b % 3])
-		var mid := center + a * s.radius * 0.55
-		var cross := a.orthogonal().rotated(0.55 if b % 2 == 0 else -0.55)
-		var len := s.radius * l.streak_len_k.y
-		var o := cross.orthogonal() * w0 * maxf(l.streak_bundle, 0.6) * (j - (per_blink - 1) * 0.5)
-		var w := w0 * lerpf(0.85, 1.25, float(i) / maxf(n - 2, 1))
-		var pa := mid + o - cross * len * 0.5
-		var pb := mid + o + cross * len * 0.5
-		if b % 2 == 1:  # 칼이 오가는 쪽: 번쩍임마다 긋는 방향이 바뀐다
-			var tmp := pa
-			pa = pb
-			pb = tmp
-		_later(ctx, hit_t - f.swing_cut.peak_t(), func() -> void:
-			Feedback.vfx_swing(l.streak_tex, pa, pb, w, l.streak_bright, f.swing_cut))
-	if l.final_tex and f.swing_final:
-		var total := gap * (n - 1)
-		_later(ctx, total - f.swing_final.peak_t(), func() -> void: _final(s, center, dir, f.swing_final))
 
 
 ## 끝 해일 띠를 쓰는가 (사임당식·정리판): 그러면 한 장 파도 그림은 숨김 (판정은 그대로).
@@ -109,20 +70,6 @@ static func wave(s: BladeStormSkill, center: Vector2, dir: Vector2) -> void:
 	var b := center + dir * f.swing_wave_len
 	Feedback.vfx_swing(f.swing_wave_tex, center, b + dir * w * 0.05, w * f.swing_wave_rim_k, f.swing_wave_rim_bright, sw)
 	Feedback.vfx_swing(f.swing_wave_tex, center, b, w, 1.0, sw)
-
-
-## BladeStormFx.final의 큰 초승달 자리 그대로, 사임당 방식으로.
-static func _final(s: BladeStormSkill, center: Vector2, dir: Vector2, sw: SwingStripData) -> void:
-	var l := s.look
-	var side := dir.orthogonal()
-	var w := l.final_w * GrowthStep.k(l.final_w_by_stage, s.vfx_level) * s.radius / 250.0
-	for pair in GrowthStep.n(l.final_pairs_by_stage, s.vfx_level, 1):
-		var o := dir * s.radius * l.final_pair_ahead * pair
-		var x := GrowthStep.on(l.final_x_from_stage, s.vfx_level)
-		for sgn: float in ([-1.0, 1.0] if x else [1.0]):
-			var a := center + o + dir * s.radius * l.final_x.x + side * s.radius * l.final_x.y * sgn
-			var b := center + o + dir * s.radius * l.final_x.z - side * s.radius * l.final_x.y * sgn
-			Feedback.vfx_swing(l.final_tex, a, b, w * pow(0.8, pair), l.final_bright, sw)
 
 
 static func _later(ctx: SkillContext, delay: float, fn: Callable) -> void:

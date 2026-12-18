@@ -44,7 +44,8 @@ static func s_look_every(ctx: SkillContext) -> int:
 
 
 ## 잔 칼 한 번의 칼줄: 부채 안 엇갈린 각·자리에 가는 흰 붓 줄 streaks_per_cut개 (황금비로 고르게 흩음).
-static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, n: int) -> void:
+## hit_in: 이 칼의 판정까지 남은 초 (사임당식은 미리 불러 판정 순간에 다 칠해지게, 정리판은 그만큼 늦게 = 같은 그림·자리).
+static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, n: int, hit_in := 0.0) -> void:
 	var l := s.look
 	if l == null or l.streak_tex == null:
 		return
@@ -60,16 +61,14 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 		var along := cross.orthogonal()
 		for j in per:
 			var o := along * w * l.streak_bundle * (j - (per - 1) * 0.5)
-			Feedback.vfx_strip(l.streak_tex, mid + o - cross * len * 0.5, mid + o + cross * len * 0.5, w, l.streak_time,
-				l.streak_reveal, l.streak_bright, l.streak_shadow, l.streak_shadow_size)
+			YiSwingStroke.strip(ctx, l.streak_tex, mid + o - cross * len * 0.5, mid + o + cross * len * 0.5, w, l.streak_time,
+				l.streak_reveal, l.streak_bright, hit_in, l.streak_shadow, l.streak_shadow_size)
 		if GrowthStep.on(l.ghost_from_stage, s.vfx_level) and ctx and ctx.player:  # 잔상: 덩어리 양옆 ghost_gap_px 밖 가는 평행 두 줄, 조금 늦게
 			var edge := w * l.streak_bundle * (per - 1) * 0.5 + w * 0.5 + l.ghost_gap_px
-			var tex := l.streak_tex
-			var t := l.streak_time * 2.0
-			TickDelay.after(ctx.player, l.ghost_delay, func() -> void:
-				for sgn: float in [-1.0, 1.0]:
-					var g := mid + along * edge * sgn
-					Feedback.vfx_strip(tex, g - cross * len * 0.45, g + cross * len * 0.45, w * 0.45, t, l.streak_reveal, l.ghost_bright))
+			for sgn: float in [-1.0, 1.0]:
+				var g := mid + along * edge * sgn
+				YiSwingStroke.strip(ctx, l.streak_tex, g - cross * len * 0.45, g + cross * len * 0.45, w * 0.45, l.streak_time * 2.0,
+					l.streak_reveal, l.ghost_bright, hit_in + l.ghost_delay)
 		return
 	for j in per:
 		var q := k * per + j
@@ -77,8 +76,8 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 		var mid := center + a * s.radius * lerpf(0.3, 0.8, fmod(q * 0.381966 + 0.2, 1.0))
 		var cross := a.orthogonal().rotated(0.55 if q % 2 == 0 else -0.55)
 		var len := s.radius * lerpf(l.streak_len_k.x, l.streak_len_k.y, fmod(q * 0.7548, 1.0))
-		Feedback.vfx_strip(l.streak_tex, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.streak_time, l.streak_reveal,
-			l.streak_bright, l.streak_shadow, l.streak_shadow_size)
+		YiSwingStroke.strip(ctx, l.streak_tex, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.streak_time, l.streak_reveal,
+			l.streak_bright, hit_in, l.streak_shadow, l.streak_shadow_size)
 
 
 ## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.

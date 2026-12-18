@@ -61,7 +61,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	_swing = YiSwingStroke.on()  # 사임당 방식 시제품 (12-18): 정리판 그림 그대로, 칼질 박자대로 그어지며 자람
 	BladeStormFx.body(ctx, self, dir, total)
 	if _swing:
-		YiSwingStroke.kalbaram(ctx, self, center, dir, n, gap)
+		for k in n - 1:  # 정리판과 같은 칼줄(BladeStormFx.cut)을 미리 불러 칼마다 판정 순간에 다 칠해지게 (시간 층만)
+			BladeStormFx.cut(ctx, self, center, dir, k, n, gap * k)
 		YiSwingStroke.waves_ahead(ctx, self, center, dir, gap * (n - 1))
 	if BigMomentData.get_default().flag(&"kalbaram_release"):
 		ChargeRelease.play(ctx, self, c, center, dir)  # 큰 순간 시험판: 다른 충전 기술처럼 놓는 순간 (예전엔 안 불림)

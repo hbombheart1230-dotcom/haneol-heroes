@@ -81,30 +81,29 @@ func test_strike_peak_only_yi_brush() -> void:
 	assert_float(StrikePeak.hold_of(SkillVfxData.new())).is_equal(-1.0)
 
 
-## 울돌목 뒤 박자 (12-18 메인): 사임당식에서 같은 그림이 다시 터질 때마다 박자마다 0.8배, 같은 박자(여러 적)는 그대로, 창 밖은 처음부터.
-func test_uldolmok_beats_shrink() -> void:
+## 12-18 사용자 '그림은 정리판': 사임당식 칼바람 칼줄은 정리판과 같은 그림·자리·폭·개수 (시간 곡선만 다름).
+func test_brush_cuts_same_pictures_as_clean() -> void:
 	var f := YiFinisherFrame.get_default()
 	var keep := f.mode
-	f.mode = YiFinisherFrame.Mode.BRUSH
-	var d: SkillVfxData = f.beat_shrink_vfx[0]
-	assert_float(StrikePeak.beat_k(d, 100000)).is_equal(1.0)
-	assert_float(StrikePeak.beat_k(d, 100010)).is_equal(1.0)
-	assert_float(StrikePeak.beat_k(d, 100100)).is_equal_approx(f.beat_shrink, 0.001)
-	assert_float(StrikePeak.beat_k(d, 100200)).is_equal_approx(f.beat_shrink * f.beat_shrink, 0.001)
-	assert_float(StrikePeak.beat_k(d, 105000)).is_equal(1.0)
-	f.mode = YiFinisherFrame.Mode.CLEAN
-	assert_float(StrikePeak.beat_k(d, 105100)).is_equal(1.0)
+	var s: BladeStormSkill = ((load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill).duplicate()
+	var lists := []
+	for m in [YiFinisherFrame.Mode.CLEAN, YiFinisherFrame.Mode.BRUSH]:
+		f.mode = m
+		var fb: Feedback = auto_free(Feedback.new())
+		fb.camera = auto_free(Camera2D.new())
+		add_child(fb.camera)
+		fb.fx = auto_free(FxLayer.new())
+		add_child(fb.fx)
+		fb.sfx_enabled = false
+		add_child(fb)
+		for k in 3:
+			BladeStormFx.cut(null, s, Vector2(300, 600), Vector2.UP, k, 8)
+		var got := []
+		for st: Dictionary in fb.decals._strips:
+			got.append([st["tex"], (st["a"] as Vector2).round(), (st["b"] as Vector2).round(), roundf(float(st["w"]))])
+		lists.append(got)
+		fb.queue_free()
+		Feedback.instance = null
 	f.mode = keep
-
-
-## 울돌목 큰 흰 별 거품 터짐(여러 장 그림)도 박자마다 0.8배 (12-18 메인).
-func test_foam_flip_beats_shrink() -> void:
-	var f := YiFinisherFrame.get_default()
-	var keep := f.mode
-	f.mode = YiFinisherFrame.Mode.BRUSH
-	var fb: FlipbookData = f.beat_shrink_flips[0]
-	assert_float(StrikePeak.beat_k(fb, 200000)).is_equal(1.0)
-	assert_float(StrikePeak.beat_k(fb, 200100)).is_equal_approx(f.beat_shrink, 0.001)
-	assert_float(StrikePeak.beat_k(FlipbookData.new(), 200200)).is_equal(1.0)
-	f.mode = keep
-
+	assert_int(lists[0].size()).is_greater(0)
+	assert_array(lists[1]).is_equal(lists[0])

@@ -100,13 +100,6 @@ func swing(tex: Texture2D, a: Vector2, b: Vector2, width: float, bright: float, 
 		_strips[-1]["swing"] = sw
 
 
-## 움직이는 칼질 띠 (12-18 사방 검기 붓 꼬리): 머리가 from에서 dir로 speed px/s, move초 나아가고 꼬리는 tail px 뒤를 따라감.
-func swing_follow(tex: Texture2D, from: Vector2, dir: Vector2, speed: float, move: float, tail: float, width: float, bright: float, sw: SwingStripData) -> void:
-	strip(tex, from, from + dir, width, sw.life(), sw.draw, 1.0, bright)
-	if not _strips.is_empty() and _strips[-1]["tex"] == tex:
-		_strips[-1].merge({"swing": sw, "from": from, "vel": dir * speed, "move": move, "tail": tail})
-
-
 ## 기술 데이터의 띠 설정으로 펼친다.
 func strip_for(d: SkillVfxData, a: Vector2, b: Vector2, level: int = 0, width: float = -1.0) -> void:
 	if d and (d.strip or d.strip_sheet):
@@ -138,7 +131,7 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 	elif d.decal_align and dir.length_squared() > 0.0001:
 		base_rot = dir.angle() - deg_to_rad(d.decal_angle_deg)
 	var pl := FxCoverage.plan(d, level, fit_radius, pieces.stage, FxCoverage.view_width(self))  # 화면 덮기 상한
-	var size := float(pl["size"]) * StrikePeak.beat_k(d, GameTime.now_ms())  # 사임당식 울돌목: 뒤 박자일수록 작게
+	var size := float(pl["size"])
 	var bright := d.bright_for(level)
 	ground.mark(d, pos, level, float(pl["ground_k"]))
 	if not GrowthStep.on(d.decal_from_stage, level):
@@ -212,11 +205,6 @@ func step(delta: float) -> void:
 	i = _strips.size() - 1
 	while i >= 0:
 		_strips[i]["t"] = float(_strips[i]["t"]) + delta
-		if _strips[i].has("vel") and float(_strips[i]["t"]) <= float(_strips[i]["move"]) + delta:  # 움직이는 띠: 머리 나아감, 꼬리 따라감
-			var s := _strips[i]
-			s["b"] = (s["b"] as Vector2) + (s["vel"] as Vector2) * delta
-			var gone := (s["b"] as Vector2) - (s["from"] as Vector2)
-			s["a"] = (s["b"] as Vector2) - gone.limit_length(float(s["tail"]))
 		if float(_strips[i]["t"]) >= float(_strips[i]["life"]):
 			_strips.remove_at(i)
 		i -= 1

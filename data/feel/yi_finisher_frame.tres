@@ -10,13 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="8_band"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_clean_wave.tres" id="9_cw"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_hit.tres" id="10_hit"]
-[ext_resource type="Resource" path="res://data/heroes/look/yi_swing_blade.tres" id="11_blade"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/yi_sun_sin.tres" id="12_ramp"]
-[ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_hit_counter.tres" id="13_uhit"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_counter.tres" id="14_uimp"]
-[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="15_vfxs"]
-[ext_resource type="Resource" path="res://data/vfx/flipbook/yi_foam_burst.tres" id="16_foam"]
-[ext_resource type="Script" path="res://scripts/data/flipbook_data.gd" id="17_fbs"]
 
 [sub_resource type="AtlasTexture" id="band_body"]
 atlas = ExtResource("8_band")
@@ -33,7 +27,4 @@ swing_wave = ExtResource("7_wave")
 swing_wave_tex = SubResource("band_body")
 clean_wave = ExtResource("9_cw")
 swing_hit = ExtResource("10_hit")
-swing_blade = ExtResource("11_blade")
 peak_ramp = ExtResource("12_ramp")
-beat_shrink_vfx = Array[ExtResource("15_vfxs")]([ExtResource("13_uhit"), ExtResource("14_uimp")])
-beat_shrink_flips = Array[ExtResource("17_fbs")]([ExtResource("16_foam")])
