@@ -67,11 +67,30 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 
 
 ## 명중 소리 겹 (S1·S2): 공통 몸통 + 영웅 재질 (HeroData.hit_sfx) + 큰 타격 확인음·국악 양념.
+static var _hit_frame := -1
+static var _big_frame := -1
+
+
+## 한 프레임에 여러 적을 맞혀도 명중 소리는 한 번 (12-18 4타 끊김: 한 타마다 목소리 고르기 ~0.14ms, 무리 일제 명중에 몰림).
+## 들리는 것은 같다: 같은 소리는 어차피 0.04초 안에 다시 안 난다(min_gap). 반환: 1 = 몸통·재질, 2 = 큰 타격 확인음 (비트).
+static func hit_parts(frame: int, big: bool) -> int:
+	var parts := 0
+	if frame != _hit_frame:
+		_hit_frame = frame
+		parts |= 1
+	if big and frame != _big_frame:
+		_big_frame = frame
+		parts |= 2
+	return parts
+
+
 static func play_hit(f: Feedback, amount: int) -> void:
-	f.play(&"hit")
-	for kind in f.hit_layers():
-		f.play(kind)
-	if amount >= f.feel.big_hit_damage:
+	var parts := hit_parts(Engine.get_process_frames(), amount >= f.feel.big_hit_damage)
+	if parts & 1:
+		f.play(&"hit")
+		for kind in f.hit_layers():
+			f.play(kind)
+	if parts & 2:
 		f.play(&"confirm_big", 0.08)
 		var g := f.feel.impact_data().big_hit_gugak  # 국악 덧소리는 결정타에 몰아준다 (ImpactFeelData, 기본 없음)
 		if g != &"":

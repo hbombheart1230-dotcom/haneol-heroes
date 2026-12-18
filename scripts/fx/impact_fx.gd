@@ -49,7 +49,7 @@ static func melee_hit(pos: Vector2, dir: Vector2, d: BasicAttackData, heavy: boo
 static func heavy_slow(tree: SceneTree, im: ImpactFeelData) -> void:
 	if tree == null or im.heavy_slow_hold <= 0.0:
 		return
-	var go := func() -> void: GameTime.stop(tree, im.heavy_slow_hold + im.heavy_slow_back, im.heavy_slow_scale, im.heavy_slow_back)
+	var go := func() -> void: GameTime.stop(tree, im.heavy_slow_hold + im.heavy_slow_back, im.heavy_slow_scale, im.heavy_slow_back, false, 0.0, &"heavy_slow")
 	if im.heavy_slow_delay <= 0.0:
 		go.call()
 	else:

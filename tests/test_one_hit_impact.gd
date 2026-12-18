@@ -15,6 +15,7 @@ var enemies: Array = []
 
 
 func before_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)
 	EnemyAttack.active_windups = 0
 	enemies = []
 	player = auto_free(Player.new())
@@ -43,6 +44,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = false
 	EnemyAttack.active_windups = 0
 	GameTime.reset()
 	SkillHitStop.reset()

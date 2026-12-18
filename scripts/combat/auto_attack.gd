@@ -265,12 +265,17 @@ func melee_delay() -> float:
 
 ## 칼이 닿는 순간: 그때 부채꼴 안의 적에게 피해·넉백.
 func _strike(from: Vector2, enemy_list: Array) -> void:
+	CastFreeze.basic_begin()  # 평타 멈춤은 그대로 (기술 한 번 = 멈칫 한 번에 들지 않음)
 	MeleeStrike.strike(self, from, enemy_list)
+	CastFreeze.basic_end()
 
 
 ## 칼이 박히는 멈춤 (BladeBiteData, 영웅에 있을 때만): 맞은 게 있으면 이번 타 길이로 한 번. 반환: 멈춤(초), 없으면 0.
 func _bite(hits: Array) -> float:
-	return MeleeStrike.bite(self, hits)
+	CastFreeze.basic_begin()
+	var t := MeleeStrike.bite(self, hits)
+	CastFreeze.basic_end()
+	return t
 
 
 ## 원거리: 던지는 동작을 시작하고 release_delay초 뒤 손에서 놓는다 (0이면 바로).

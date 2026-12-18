@@ -25,7 +25,7 @@ static func on_enemy_killed(m: Node, e: Enemy) -> void:
 static func on_breather(m: Node, slowmo: bool) -> void:
 	if slowmo and m.is_inside_tree():
 		var f := Feedback.feel_data()
-		GameTime.stop(m.get_tree(), f.wave_end_slow_time + f.wave_end_slow_back, f.wave_end_slow_scale, f.wave_end_slow_back)
+		GameTime.stop_world(m.get_tree(), f.wave_end_slow_time + f.wave_end_slow_back, f.wave_end_slow_scale, f.wave_end_slow_back, false, 0.0, &"wave_end")
 		SceneBeat.hold(f.wave_end_beat)  # 슬로·먹 번짐·'물결 끝' 글을 본 뒤 패
 		if SceneBeat.busy():
 			if m.hud and m.spawner and m.spawner.waves:

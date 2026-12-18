@@ -21,6 +21,8 @@ func tick(delta: float, on_done: Callable) -> void:
 			on_done.call(entry[0], run.hits)
 		if done:
 			list.erase(entry)
+			if run.freeze_token:
+				CastFreeze.end(run.freeze_token, GameTime.now_ms(), CastFreezeData.get_default())
 			if run.announce_hits < 0 and not run.cancelled:
 				on_done.call(entry[0], run.hits)
 

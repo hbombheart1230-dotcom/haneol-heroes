@@ -92,7 +92,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if has_big and buildup and buildup.pre_still > 0.0 and ctx.hit_stop_enabled:
 		rake.schedule_fx(maxf(big_at - 0.005, 0.0), func() -> void:  # 쾅 바로 직전 멈칫 (멈춤이 풀리면 곧바로 쾅)
 			if is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
-				GameTime.stop(ctx.player.get_tree(), buildup.pre_still, 0.05, 0.0, true))
+				GameTime.stop(ctx.player.get_tree(), buildup.pre_still, 0.05, 0.0, true, 0.0, &"gw_lightning_pre"))
 	for i in count:
 		var big := has_big and i == count - 1
 		if spread_bolts and spots[i] is Vector2:  # 바닥 벼락: 그 자리 번짐 반경 안 적만 (사슬 없음)
@@ -204,7 +204,7 @@ func bolts_along(ctx: SkillContext, a: Vector2, b: Vector2, n: int, beat: float)
 ## 끝 큰 벼락의 무게: 멈칫 + 땅울림 그림·소리 (데이터가 비면 없음).
 func _weight(ctx: SkillContext, at: Vector2, sr: float) -> void:
 	if last_stop > 0.0 and ctx.hit_stop_enabled and is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
-		GameTime.stop(ctx.player.get_tree(), last_stop, 0.05, 0.0, true)
+		GameTime.stop(ctx.player.get_tree(), last_stop, 0.05, 0.0, true, 0.0, &"gw_lightning_last")
 	if last_ground_vfx:
 		Feedback.vfx_burst(last_ground_vfx, at, Vector2.ZERO, vfx_level, sr + splash_edge_px)
 	if last_ground_sfx != &"" and Feedback.instance:

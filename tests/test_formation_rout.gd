@@ -6,6 +6,7 @@ const GUNNER := preload("res://data/enemies/waegun_gunner.tres")
 
 
 func after_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = false
 	GameTime.reset()
 	EnemyAttack.active_windups = 0
 
@@ -210,3 +211,7 @@ func test_fx_cap_keeps_the_newest() -> void:
 	assert_int(fx._fx.size()).is_equal(FxLayer.MAX_FX)
 	assert_str(String(fx._fx.back().get("text", ""))).is_equal("멀리 꿰뚫음")
 	assert_float((fx._fx.front()["b"] as Vector2).x).is_equal(1.0)  # 맨 처음 것이 빠졌다
+
+
+func before_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)

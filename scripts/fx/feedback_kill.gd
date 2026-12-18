@@ -23,7 +23,7 @@ static func on_enemy_died(f: Feedback, e: Enemy, dir: Vector2, last_damage: int,
 		f.add_trauma(feel.finisher_trauma, dir)
 		f.kick(dir, feel.finisher_kick_px)
 		if f.is_inside_tree():
-			GameTime.stop(f.get_tree(), feel.finisher_time, feel.finisher_time_scale, 0.0, true)  # 마무리 처치
+			GameTime.stop_world(f.get_tree(), feel.finisher_time, feel.finisher_time_scale, 0.0, true, 0.0, &"finisher_kill")  # 마무리 처치 (큰 순간: 기술 규칙 밖)
 			ImpactFx.finisher(f)  # 확대·흰 번쩍임 (B7)
 		return
 	f.add_trauma(feel.kill_trauma, dir)
@@ -34,7 +34,7 @@ static func on_enemy_died(f: Feedback, e: Enemy, dir: Vector2, last_damage: int,
 	if feel.kill_freeze > 0.0 and StopBudgetData.get_default().kill_freeze_on() and now - f._last_kill_freeze >= feel.kill_freeze_min_gap and f.is_inside_tree() \
 			and not DashDirection.striking and _hit_stop_on(f):  # 칼 박힘 중에도 처치 멈춤 (순신만 처치 순간이 밋밋하던 원인, docs/research/yi_swing_frames.md)
 		f._last_kill_freeze = now
-		GameTime.stop(f.get_tree(), feel.kill_freeze)
+		GameTime.stop(f.get_tree(), feel.kill_freeze, 0.05, 0.0, false, 0.0, &"kill")
 
 
 ## 처치 멈춤을 걸어도 되나: 영웅의 SkillCaster.hit_stop_enabled (시뮬은 끔, caster 자리와 상관없이 무리로 찾음), 영웅 없으면 켬.

@@ -66,6 +66,6 @@ func _jolt() -> void:
 	if not fb.is_inside_tree() or not ParryFx.stop_allowed(fb):
 		return
 	if data.slow:  # 긴 느려짐 먼저, 짧고 센 멈춤은 그 안에 (GameTime이 안쪽 멈춤으로 건다)
-		GameTime.stop(fb.get_tree(), data.slow_time, data.slow_scale, 0.0, true)
+		GameTime.stop_world(fb.get_tree(), data.slow_time, data.slow_scale, 0.0, true, 0.0, &"big_hit_slow")
 	if data.shake_stop:
-		GameTime.stop(fb.get_tree(), data.stop_time, data.stop_scale, 0.0, true)
+		GameTime.stop_world(fb.get_tree(), data.stop_time, data.stop_scale, 0.0, true, 0.0, &"big_hit_stop")

@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 
 func after_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = false
 	GameTimeResetHook.reset()
 
 
@@ -34,3 +35,7 @@ func test_resets_only_on_suite_start() -> void:
 func test_registered_in_project_settings() -> void:
 	var hooks: Dictionary = ProjectSettings.get_setting("gdunit4/hooks/session_hooks", {})
 	assert_bool(hooks.get("res://tests/game_time_reset_hook.gd", false)).is_true()
+
+
+func before_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)

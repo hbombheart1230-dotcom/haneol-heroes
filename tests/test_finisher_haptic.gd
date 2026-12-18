@@ -12,12 +12,14 @@ var _was := true
 
 
 func before_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)
 	_was = GameSettings.haptics_enabled
 	GameSettings.haptics_enabled = true
 	Haptics.last = []
 
 
 func after_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = false
 	GameSettings.haptics_enabled = _was
 	Feedback.instance = null
 	GameTime.reset()

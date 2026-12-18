@@ -31,7 +31,7 @@ static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockDa
 	p.knock.hit_ids[e.get_instance_id()] = true  # 친 우두머리는 날아가는 길에서 안 맞는다 (독립 검토)
 	var tree := p.get_tree() if p.is_inside_tree() else null
 	if data.stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, p):
-		GameTime.stop(tree, data.stop, data.stop_scale, 0.0, StopBudget.named(&"knock", GameTime.now_ms()))  # 타격 멈춤 예산: 1초 첫 번째만 그대로
+		GameTime.stop_world(tree, data.stop, data.stop_scale, 0.0, StopBudget.named(&"knock", GameTime.now_ms()), 0.0, &"hero_knock")  # 타격 멈춤 예산: 1초 첫 번째만 그대로
 	return true
 
 
@@ -88,7 +88,7 @@ static func _wall_feel(p: Player, d: HeroKnockData) -> void:
 	var stop := d.edge_wall_stop if edge else d.wall_stop
 	var tree := p.get_tree() if p.is_inside_tree() else null
 	if stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, p):
-		GameTime.stop(tree, stop, d.stop_scale)
+		GameTime.stop_world(tree, stop, d.stop_scale, 0.0, false, 0.0, &"hero_knock_land")
 	var fb := Feedback.instance
 	if not edge:
 		Feedback.shake(d.wall_shake)

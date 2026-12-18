@@ -24,7 +24,7 @@ static func start(main: Node, state: GameState, player: Player) -> void:
 	if not beat:
 		return
 	var tree := main.get_tree()
-	GameTime.stop(tree, d.slow_time, d.slow_scale, 0.0, true)
+	GameTime.stop_world(tree, d.slow_time, d.slow_scale, 0.0, true, 0.0, &"hero_death")
 	_zoom(fb, d)
 	HurtVignette.spread_all(tree, d.slow_time, d.edge_ink)  # 화면 가장자리 먹 번짐 (장면 끝 박자 12-08)
 	var mark := DeathBeat.new()

@@ -9,6 +9,7 @@ const PROJ := preload("res://scenes/projectile.tscn")
 
 
 func after_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = false
 	Feedback.instance = null
 	GameTime.reset()
 
@@ -310,3 +311,7 @@ func test_haptics_fire_on_hurt_and_finisher_with_gap_and_setting() -> void:
 	e.health.damage(99999)
 	assert_array(Haptics.last).is_equal([f.feel.haptic_finisher_ms, f.feel.haptic_finisher_amp])
 	GameSettings.haptics_enabled = was
+
+
+func before_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)

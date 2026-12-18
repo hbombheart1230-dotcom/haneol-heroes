@@ -32,7 +32,7 @@ static func on_hit(p: Player, en: Enemy, from: Vector2) -> bool:
 	if d.sfx != &"" and Feedback.instance:
 		Feedback.instance.play(d.sfx, 0.0)
 	if d.stop > 0.0 and p.is_inside_tree():
-		GameTime.stop(p.get_tree(), d.stop, d.stop_scale)
+		GameTime.stop(p.get_tree(), d.stop, d.stop_scale, 0.0, false, 0.0, &"hard_hit")
 	return true
 
 

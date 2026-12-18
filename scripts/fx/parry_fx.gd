@@ -17,7 +17,7 @@ static func on_evade(fb: Feedback, d: ParryFeelData) -> void:
 	if d.clang_sfx != &"":
 		fb.play(d.clang_sfx, 0.0, d.clang_pitch)
 	if d.evade_stop_time > 0.0 and stop_allowed(fb):
-		GameTime.stop(fb.get_tree(), d.evade_stop_time, d.evade_stop_scale)
+		GameTime.stop_world(fb.get_tree(), d.evade_stop_time, d.evade_stop_scale, 0.0, false, 0.0, &"evade")  # 피하기 = 기술 밖
 	if d.screen_flash_alpha > 0.0:
 		flash(fb, d)
 
@@ -36,7 +36,7 @@ static func on_counter(fb: Feedback, d: ParryFeelData) -> void:
 		if fb.fx:  # 폭발 그림 위에 (FxLayer 획은 그 아래에 그려져 가려졌다)
 			ParrySlash.spawn(fb.fx, pos - dir * d.slash_len * 0.15, pos + dir * d.slash_len * 0.85, d.slash_width, d.slash_time, d.slash_color)
 	if d.counter_stop_time > 0.0 and stop_allowed(fb):
-		GameTime.stop(fb.get_tree(), d.counter_stop_time, d.counter_stop_scale, 0.0, true)  # 반격 = 이름 붙은 순간
+		GameTime.stop(fb.get_tree(), d.counter_stop_time, d.counter_stop_scale, 0.0, true, 0.0, &"counter")  # 반격 = 이름 붙은 순간
 
 
 ## 반격 기술이 제 물줄기 그림(jet_tex, 순신 울돌목 12-09 '금빛을 물총처럼')을 쏘면 공통 금빛 칼자국 대신 그것만.

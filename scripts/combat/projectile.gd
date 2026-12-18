@@ -149,7 +149,11 @@ func _on_area_entered(area: Area2D) -> void:
 	BossSkillBreak.mark(en2, int(get_meta(BossSkillBreak.KIND, 0)))  # 기술 탄: 피해 동안 기술 종류를 붙인다 (풀린·풀릴 적은 안 붙임)
 	if has_meta(BossFrame.SUMMON):
 		BossFrame.summon_begin(en2)  # 부르기 탄: 갑옷 없이
+	if basic:
+		CastFreeze.basic_begin()  # 평타 탄의 멈춤은 그대로
 	super(area)
+	if basic:
+		CastFreeze.basic_end()
 	BossFrame.summon_end(en2)
 	BossSkillBreak.clear(en2)
 
