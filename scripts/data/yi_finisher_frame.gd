@@ -1,0 +1,46 @@
+class_name YiFinisherFrame
+extends Resource
+## 순신 4타 틀 (12-18 사용자 C '해룡참 하나를 사임당 틀로 시제품'): 시험 스위치 '순신 4타 틀' 사임당식 / 정리판 A / 지금.
+## 지금 = 예전 그대로. 정리판 A·사임당식: 판정을 hit_window초 안에 모으고, 4타 칼 박힘 멈춤을 첫 닿음 대신 마지막 판정(정점)에.
+## 정리판 A = 손그림 용 하나 + 정점 박자(여러 장 터짐·물방울)만. 사임당식 = 붓획 하나가 그어지고 정점 붓 터짐 하나 (층 ≤4).
+
+const PATH := "res://data/feel/yi_finisher_frame.tres"
+
+enum Mode { NOW, CLEAN, BRUSH }
+
+@export var mode: Mode = Mode.NOW
+## 판정이 모이는 시간 (초): 휘감기 판정을 이 안에 (용·붓끝도 이 시간에 부채 끝까지).
+@export var hit_window: float = 0.15
+## 칼 박힘 멈춤을 마지막 판정(정점)에.
+@export var bite_at_apex: bool = true
+@export_group("정리판 A")
+## 손그림 용 (휘감기 시간 = hit_window).
+@export var clean_dragon: InkDragonData
+## 정점 박자만 (여러 장 터짐 + 물방울).
+@export var clean_beats: FxBeatSeq
+@export_group("사임당식")
+@export var brush: BrushStrokeData
+
+static var _d: YiFinisherFrame
+
+
+static func get_default() -> YiFinisherFrame:
+	if _d == null:
+		_d = load(PATH) as YiFinisherFrame if ResourceLoader.exists(PATH) else YiFinisherFrame.new()
+		var env := OS.get_environment("HH_YI_FRAME")  # 짝 시뮬용 (0 지금, 1 정리판 A, 2 사임당식)
+		if env.is_valid_int():
+			_d.mode = clampi(env.to_int(), 0, 2) as Mode
+	return _d
+
+
+func is_now() -> bool:
+	return mode == Mode.NOW
+
+
+## 판정 시각용 용 박자 (사임당식은 휘감기 시간만 hit_window인 빈 용).
+func timing() -> InkDragonData:
+	if mode == Mode.CLEAN and clean_dragon:
+		return clean_dragon
+	var d := InkDragonData.new()
+	d.sweep_time = hit_window
+	return d

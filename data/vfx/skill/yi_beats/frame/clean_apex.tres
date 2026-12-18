@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FxBeatSeq" format=3]
+
+; 순신 4타 틀 '정리판 A' (12-18): 정점 하나 — 용 머리 길 끝, 마지막 판정(0.15초)에 여러 장 흰 물 터짐 정점 칸 + 물방울.
+[ext_resource type="Script" path="res://scripts/data/fx_beat_seq.gd" id="1_seq"]
+[ext_resource type="Script" path="res://scripts/data/fx_beat.gd" id="2_beat"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/fresh/n_spray.tres" id="n_spray"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/yi_haeryong_apex_beat_cue.tres" id="apex_flip"]
+
+[sub_resource type="Resource" id="spray"]
+script = ExtResource("2_beat")
+phase = 1
+vfx = ExtResource("n_spray")
+at = 0.15
+place = 1
+span = Vector2(1.0, 1.0)
+size_k = 0.3
+dir_mode = 2
+
+[sub_resource type="Resource" id="flip"]
+script = ExtResource("2_beat")
+phase = 1
+flip = ExtResource("apex_flip")
+at = 0.04
+place = 1
+span = Vector2(1.0, 1.0)
+dir_mode = 2
+
+[resource]
+script = ExtResource("1_seq")
+beats = Array[ExtResource("2_beat")]([SubResource("flip"), SubResource("spray")])
