@@ -155,8 +155,8 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 	if ctx.brush_only:
 		if k == 0 and not light_follow:  # 첫 벰: 막은 자리 → 칼끝 곧은 획 + 끝 붓 터짐 (울돌목 물줄기 자리)
 			ctx.impact(center + dir * radius * impact_ahead, dir, radius * impact_fit)
-			YiBrushCast.line(ctx, center + dir * 24.0, center + dir * (radius + ring_edge_px), vfx_level)
-			YiBrushCast.apex(ctx, center + dir * (radius + ring_edge_px), dir, vfx_level)
+			YiBrushCast.line(ctx, center + dir * 24.0, center + dir * radius, vfx_level)  # 판정 반경까지 (Codex: 판정 방향에 붙임)
+			YiBrushCast.apex(ctx, center + dir * radius, dir, vfx_level)
 		elif k > 0:  # 이어 벰: 부채를 가로지르는 가는 호
 			YiBrushCast.cut(ctx, center, dir, radius + ring_edge_px, cone_deg, k, vfx_level)
 		return n

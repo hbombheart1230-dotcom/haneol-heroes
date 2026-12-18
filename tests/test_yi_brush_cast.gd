@@ -31,6 +31,7 @@ func test_line_follows_hit_path() -> void:
 	assert_vector(fx.point(0.0)).is_equal_approx(Vector2.ZERO, Vector2.ONE * 0.01)
 	assert_vector(fx.point(1.0)).is_equal_approx(Vector2(0, -300), Vector2.ONE * 0.01)
 	assert_float(fx.point(0.5).y).is_equal_approx(-150.0, 0.01)
+	assert_float(fx.point(0.25).x).is_equal_approx(0.0, 0.01)  # 곧은 획은 판정 길에서 벗어나지 않는다
 	fx.free()
 
 
