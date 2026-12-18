@@ -35,6 +35,8 @@ enum Mode { NOW, CLEAN, BRUSH }
 @export var swing_wave: SwingStripData
 @export var swing_wave_tex: Texture2D
 @export var swing_wave_w_k: float = 0.28
+## 정리판 끝 해일 띠 (12-18 사용자 '정리판도 막타 파도 같이 개선'): 같은 물 띠를 정리판 박자(0.08초에 그어짐)로.
+@export var clean_wave: SwingStripData
 
 static var _d: YiFinisherFrame
 
