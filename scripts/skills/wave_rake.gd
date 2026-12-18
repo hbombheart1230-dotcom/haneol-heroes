@@ -220,7 +220,7 @@ func _strike(i: int) -> bool:
 	en.apply_knockback(dv * _push[i][k])
 	var d := SkillMultiHit.data()
 	var from := en.global_position - dv * 200.0
-	HitImpact.on_enemy(en, from, HitImpact.data().skill_step if last or heavy_ticks else d.tick_step, ctx.spark_color())
+	HitImpact.on_enemy(en, from, HitImpact.data().skill_step if last or heavy_ticks else d.tick_step, ctx.spark_color(), ctx.hit_style())
 	if last and on_last.is_valid() and en.health.is_alive():
 		on_last.call(en)
 	if spray:

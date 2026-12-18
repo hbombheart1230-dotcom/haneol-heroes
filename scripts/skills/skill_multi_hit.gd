@@ -16,7 +16,7 @@ static func tick(ctx: SkillContext, en: Enemy) -> void:
 	if en == null or not is_instance_valid(en) or ctx.player == null:
 		return
 	var d := data()
-	HitImpact.on_enemy(en, ctx.player.global_position, d.tick_step, ctx.spark_color())
+	HitImpact.on_enemy(en, ctx.player.global_position, d.tick_step, ctx.spark_color(), ctx.hit_style())
 	var fb := Feedback.instance
 	if fb == null:
 		return
