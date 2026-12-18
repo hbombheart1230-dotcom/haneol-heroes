@@ -10,6 +10,9 @@ extends SkillDef
 @export var launch_px: float = 0.0
 ## 고리 그림(vfx_impact)·X자 칼자국의 끝 = 칼이 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참과 같음.
 @export var ring_edge_px: float = 20.0
+## 칼자국 붓 획 (원 = X자 넷, 부채 = 벰마다 비스듬한 한 줄). 12-18 끔 (사용자 3번째 "아직도 회색 x자", "그냥 꺼버려"):
+## 옅은 회색 줄이 치는 내닫기 줄과 적 무리 위에서 엇갈려 X가 됐다. 반격은 물줄기·소용돌이·타격 그림으로 그대로 읽힌다.
+@export var cut_lines: bool = false
 @export_group("좁고 빠르게 여러 번 (사용자 2026-12-07 ⑤ 순신 속도 축)")
 ## 0보다 크면 원 대신 막 공격한 적 쪽(없으면 가장 가까운 적, 그것도 없으면 바라보는 쪽, cone_dir) 이 각도(도) 부채를 cuts번 cut_gap초 간격으로 벤다 (피해 합 그대로 나눔, 날림은 마지막 벰에).
 @export var cone_deg: float = 0.0
@@ -75,7 +78,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.45, fx_color)
 		ctx.fx.add_ring(center, radius * 0.6, 0.3, Color(1, 1, 1))
-	if ctx.fx:
+	if ctx.fx and cut_lines:
 		for i in 4:  # X자 칼자국: 끝이 칼끝 (예전 반경 × 0.9 → 칼끝의 0.83배)
 			var d := Vector2.from_angle(TAU * i / 4.0 + PI / 4.0) * (radius + ring_edge_px)
 			ctx.fx.add_slash(center - d, center + d, 16.0, 0.25, fx_color)
@@ -148,7 +151,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		if ctx.hit(en, amount, k == 0 or last):  # 멈춤은 첫 벰·마지막 벰만 (가운데는 흘려 다다닥)
 			n += 1
 			hit_en.append(en)
-	if is_instance_valid(ctx.fx):
+	if cut_lines and is_instance_valid(ctx.fx):
 		var side := 0.5 if k % 2 == 0 else -0.5
 		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)
 		var b := center + dir.rotated(half * side * 2.0) * (radius + ring_edge_px)
