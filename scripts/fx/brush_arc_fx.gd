@@ -18,6 +18,13 @@ var line := false
 var width_k := 1.0
 ## 0 이상이면 _hold() 대신 (소용돌이처럼 남는 동안).
 var hold := -1.0
+## 비틀린 물살 (곧은 획만, 울돌목 물줄기 12-18 '휘감아 도는 물살'): 판정 길 양옆으로 twist_px만큼 twist_turns번 감긴다.
+## 몸 쪽은 env_start배로 좁게 모여 시작. depth > 0이면 감겨 뒤로 간 쪽이 가늘고 옅다 (꼰 밧줄처럼 앞뒤가 읽힘).
+var twist_px := 0.0
+var twist_turns := 1.0
+var twist_phase := 0.0
+var depth := 0.0
+const ENV_START := 0.35
 var _t := 0.0
 
 
@@ -51,6 +58,28 @@ static func spawn_line(ctx: SkillContext, d: BrushStrokeData, a: Vector2, b: Vec
 	return fx
 
 
+## 비틀린 물살 한 가닥 a → b: 판정 길을 축으로 amp px 폭, turns번 감김, phase로 가닥끼리 엇갈림.
+static func spawn_twist(ctx: SkillContext, d: BrushStrokeData, a: Vector2, b: Vector2, draw_time: float, level: int,
+		p_hold: float, p_width_k: float, amp: float, turns: float, phase: float, p_depth: float) -> BrushArcFx:
+	var fx := spawn_line(ctx, d, a, b, draw_time, level, p_hold, p_width_k)
+	if fx:
+		fx.twist_px = amp
+		fx.twist_turns = turns
+		fx.twist_phase = phase
+		fx.depth = p_depth
+	return fx
+
+
+## 감김 각 (p 자리).
+func _twist_a(p: float) -> float:
+	return p * TAU * twist_turns + twist_phase
+
+
+## 감긴 가닥이 앞(1)인지 뒤(0)인지.
+func front(p: float) -> float:
+	return 0.5 + 0.5 * cos(_twist_a(p))
+
+
 func life() -> float:
 	return draw_t + _hold() + data.dry
 
@@ -67,7 +96,10 @@ func tip() -> float:
 ## 길 위 p(0~1)의 자리 (center 기준).
 func point(p: float) -> Vector2:
 	if line:
-		return dir * reach * p  # 곧은 획은 판정 길 그대로 (흔들림 없음, Codex 12-18)
+		var at := dir * reach * p  # 곧은 획은 판정 길 그대로 (흔들림 없음, Codex 12-18)
+		if twist_px > 0.0:
+			at += dir.orthogonal() * twist_px * lerpf(ENV_START, 1.0, smoothstep(0.0, 0.35, p)) * sin(_twist_a(p))
+		return at
 	var r := reach * data.radius_k + data.wobble_px * sin(p * TAU * 1.2)
 	return Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * r
 
@@ -97,13 +129,15 @@ func _draw() -> void:
 		var at := point(q)
 		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 		var n := Vector2(-tan.y, tan.x) * side
-		var w := data.width_px * size_k * width_k
+		var fr := front(q) if depth > 0.0 else 1.0
+		var w := data.width_px * size_k * width_k * lerpf(1.0 - depth * 0.5, 1.0, fr)
+		var c := Color(col, col.a * lerpf(1.0 - depth * 0.6, 1.0, fr))
 		pts.append(at - n * w * 0.5)
 		pts.append(at + n * w * 0.5)
 		uvs.append(Vector2(q, 0.0))
 		uvs.append(Vector2(q, 1.0))
-		cols.append(col)
-		cols.append(col)
+		cols.append(c)
+		cols.append(c)
 		if i > 0:
 			var k := i * 2
 			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])

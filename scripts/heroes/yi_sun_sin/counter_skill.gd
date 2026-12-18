@@ -36,6 +36,14 @@ extends SkillDef
 @export var jet_by_stage: PackedFloat32Array = PackedFloat32Array()
 @export var jet_forks_by_stage: PackedInt32Array = PackedInt32Array()
 @export var jet_fork_deg: float = 12.0
+## 휘감아 도는 물살 (12-18 사용자 '울돌목 이름에 맞게'): 있으면 곧은 띠 대신 jet_strands 가닥이 판정 길을 따라 비틀려 감긴다
+## (BrushArcFx.spawn_twist, 기존 물 띠 질감). 가닥 폭 = 물줄기 폭 × jet_strand_k, 감김 폭 = × jet_twist_k (겉 끝 ≈ 예전 띠 폭), jet_turns번.
+@export var jet_current: BrushStrokeData
+@export var jet_strands: int = 3
+@export var jet_strand_k: float = 0.45
+@export var jet_twist_k: float = 0.28
+@export var jet_turns: float = 1.25
+@export var jet_depth: float = 0.5
 ## 성장 단계마다 끝 소용돌이(맞춤 반경 vfx_fit) 배율. 무대 장치 반응 반경은 그대로. 비면 1.
 @export var ring_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 단계마다 새로 얹는 모양 (StageLookFx.play_growth, 첫 벰에 몸 자리 기준 · 반경 배수). 물보라와 겹치지 않는 자리로. 비면 없음.
@@ -179,12 +187,28 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 func _jet(ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
 	var w := jet_width * GrowthStep.k(jet_by_stage, vfx_level)
 	var end := radius + ring_edge_px
+	if jet_current:
+		_current(ctx, center + dir * 24.0, center + dir * end, w)
+		for i in GrowthStep.n(jet_forks_by_stage, vfx_level, 0):
+			var fd := dir.rotated(deg_to_rad(jet_fork_deg) * (i / 2 + 1) * (1.0 if i % 2 == 0 else -1.0))
+			_current(ctx, center + fd * 30.0, center + fd * end * (0.92 - 0.08 * (i / 2)), w * 0.55)
+		return
 	YiSwingStroke.strip(ctx, jet_tex, center + dir * 24.0, center + dir * end, w, jet_time, 0.06, 1.3)
 	if jet_core > 0.0:
 		YiSwingStroke.strip(ctx, jet_tex, center + dir * 16.0, center + dir * end, w * jet_core, jet_time * 0.85, 0.03, 2.1)
 	for i in GrowthStep.n(jet_forks_by_stage, vfx_level, 0):
 		var d := dir.rotated(deg_to_rad(jet_fork_deg) * (i / 2 + 1) * (1.0 if i % 2 == 0 else -1.0))
 		YiSwingStroke.strip(ctx, jet_tex, center + d * 30.0, center + d * end * (0.92 - 0.08 * (i / 2)), w * 0.55, jet_time * 0.9, 0.06, 1.5)
+
+
+## 휘감아 도는 물살 a → b (폭 w): jet_strands 가닥이 같은 길을 엇갈린 위상으로 감긴다. 판정은 그대로 (그림만).
+func _current(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
+	var draw := 0.06
+	var hold := maxf(jet_time - draw - jet_current.dry, 0.0)
+	var wk := w * jet_strand_k / maxf(jet_current.width_px, 1.0)
+	for k in jet_strands:
+		BrushArcFx.spawn_twist(ctx, jet_current, a, b, draw, vfx_level, hold, wk, w * jet_twist_k, jet_turns,
+			TAU * k / float(maxi(jet_strands, 1)), jet_depth)
 
 
 ## 사방 검기 n개 (빈 값 = radial_blades, 큰 변형). 해룡참 칼 갈래 간판도 부른다 (HaeryongSkill.storm_blades). 반환: 쏜 수.

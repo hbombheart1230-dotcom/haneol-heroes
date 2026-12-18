@@ -27,6 +27,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_haeil.tres" id="vs_haeil"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_counter.tres" id="vs_counter"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="jet_wave"]
+[ext_resource type="Resource" path="res://data/heroes/look/yi_uldolmok_current.tres" id="uldolmok_current"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_lunge.tres" id="bm_lunge"]
 [ext_resource type="Resource" path="res://data/heroes/fan/yi_sun_sin_haeryong_fan.tres" id="fan_haeryong"]
 [ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin.tres" id="ink_dragon"]
@@ -251,6 +252,7 @@ hero_over_fx = true
 cast_lead = 0.06
 body_motion = ExtResource("bm_blink")
 jet_tex = ExtResource("jet_wave")
+jet_current = ExtResource("uldolmok_current")
 jet_width = 200.0
 jet_core = 0.0
 jet_by_stage = PackedFloat32Array(1.3, 1.35, 1.4, 1.45, 1.5)
