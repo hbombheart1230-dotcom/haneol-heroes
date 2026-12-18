@@ -20,7 +20,7 @@ static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: 
 		else:
 			_later(ctx, hit_in, func() -> void: Feedback.vfx_strip(tex, a, b, w, time, reveal, bright, shadow, shadow_size))
 		return
-	var sw := _drawn(f.swing_hit, minf(f.swing_hit.draw, maxf(hit_in, 0.0)))
+	var sw := _drawn(f.swing_hit, minf(f.swing_hit.draw, maxf(hit_in, 0.0)), time)
 	_later(ctx, hit_in - sw.draw, func() -> void:
 		Feedback.vfx_swing(tex, a, b, w, bright, sw)
 		if shadow.a > 0.0 and Feedback.instance and Feedback.instance.decals:
@@ -30,15 +30,18 @@ static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: 
 static var _cache := {}
 
 
-## draw초 동안 칠해지는 사본 (같은 값은 한 번만 만든다).
-static func _drawn(base: SwingStripData, draw: float) -> SwingStripData:
+## draw초 동안 칠해지는 사본, 맞은 뒤(머묾 + 갉아짐)는 정리판 띠 수명 after초와 같게 (12-18 '그림은 정리판':
+## 맞은 뒤 화면에 남는 시간도 정리판과 같아 한 시각에 보이는 칼줄 수가 같다). 같은 값은 한 번만 만든다.
+static func _drawn(base: SwingStripData, draw: float, after: float) -> SwingStripData:
 	var d := snappedf(draw, 0.01)
-	if is_equal_approx(d, base.draw):
-		return base
-	var key := "%d:%.2f" % [base.get_instance_id(), d]
+	var t := snappedf(maxf(after, 0.02), 0.01)
+	var key := "%d:%.2f:%.2f" % [base.get_instance_id(), d, t]
 	if not _cache.has(key):
 		var sw := base.duplicate() as SwingStripData
 		sw.draw = d
+		var k := t / maxf(base.hold + base.dry, 0.001)
+		sw.hold = base.hold * k
+		sw.dry = base.dry * k
 		_cache[key] = sw
 	return _cache[key]
 
