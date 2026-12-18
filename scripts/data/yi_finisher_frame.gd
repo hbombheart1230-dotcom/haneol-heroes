@@ -26,9 +26,11 @@ enum Mode { NOW, CLEAN, BRUSH }
 @export var swing_final: SwingStripData
 ## 네 기술·패의 띠 (파도격 연타 띠, 울돌목 물줄기, 물길, 검기 띠): 칼바람 칼줄과 같은 박자, 굵기·밝기 배율 1.
 @export var swing_hit: SwingStripData
-## 사방 검기 (12-18 '통째로 움직이는 그림은 띠로'): 날던 검기 그림이 날아가는 길을 따라 칠해지며 나아가는 띠 (폭 = 검기 그림 폭 × blade_w_k).
+## 사방 검기·칼물결·검기 폭풍 (12-18 메인): 검기 그림(머리)은 그대로 날고, 그 뒤 붓 꼬리(길이 = 날아간 길 × blade_tail_k,
+## 폭 = 검기 그림 폭 × blade_w_k)가 머리를 따라감 — 영웅까지 이어진 바퀴살 띠 없음.
 @export var swing_blade: SwingStripData
 @export var blade_w_k: float = 1.0
+@export var blade_tail_k: float = 0.33
 ## 끝 해일 (12-18 사용자 '막타 큰 덩어리 파도'): 한 장 그림 대신 순신 물 띠(wave_band)가 판정 길을 따라 꼬리 → 머리로 칠해지며 나아감.
 ## 폭 wave_w px(화면 가로 약 40%, 20.14 파도 폭), 그림 길이 wave_len px (판정 168px은 그대로, 그림만 앞줄 적 너머까지).
 ## 그림은 wave_band.png의 굵은 몸(가는 꼬리 뺀 오른쪽 448px, yi_finisher_frame.tres AtlasTexture) — 짧게 줄여도 꼬리 실만 보이지 않게.
@@ -47,8 +49,13 @@ enum Mode { NOW, CLEAN, BRUSH }
 ## 수명의 peak_hold 몫 동안 머문 뒤 가장자리부터 갉아짐.
 @export var peak_ramp: VfxRamp
 @export var peak_hold: float = 0.3
+## 박자마다 줄어드는 터짐 그림 (StrikePeak.beat_k): 울돌목 맞음·터짐 — 첫 벰이 가장 크고 뒤 박자마다 beat_shrink배.
+@export var beat_shrink_vfx: Array[SkillVfxData] = []
+@export var beat_shrink: float = 0.8
+@export var beat_window: float = 1.0
+@export var beat_gap: float = 0.03
 ## 파도격 연타 띠 굵기 배율 (사임당식, 12-18 Codex '얇고 끊김').
-@export var pado_band_w_k: float = 1.8
+@export var pado_band_w_k: float = 2.5
 
 static var _d: YiFinisherFrame
 

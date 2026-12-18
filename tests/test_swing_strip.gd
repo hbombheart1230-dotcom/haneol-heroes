@@ -79,3 +79,19 @@ func test_strike_peak_only_yi_brush() -> void:
 	assert_float(StrikePeak.hold_of(d)).is_equal(-1.0)
 	f.mode = keep
 	assert_float(StrikePeak.hold_of(SkillVfxData.new())).is_equal(-1.0)
+
+
+## 울돌목 뒤 박자 (12-18 메인): 사임당식에서 같은 그림이 다시 터질 때마다 박자마다 0.8배, 같은 박자(여러 적)는 그대로, 창 밖은 처음부터.
+func test_uldolmok_beats_shrink() -> void:
+	var f := YiFinisherFrame.get_default()
+	var keep := f.mode
+	f.mode = YiFinisherFrame.Mode.BRUSH
+	var d: SkillVfxData = f.beat_shrink_vfx[0]
+	assert_float(StrikePeak.beat_k(d, 100000)).is_equal(1.0)
+	assert_float(StrikePeak.beat_k(d, 100010)).is_equal(1.0)
+	assert_float(StrikePeak.beat_k(d, 100100)).is_equal_approx(f.beat_shrink, 0.001)
+	assert_float(StrikePeak.beat_k(d, 100200)).is_equal_approx(f.beat_shrink * f.beat_shrink, 0.001)
+	assert_float(StrikePeak.beat_k(d, 105000)).is_equal(1.0)
+	f.mode = YiFinisherFrame.Mode.CLEAN
+	assert_float(StrikePeak.beat_k(d, 105100)).is_equal(1.0)
+	f.mode = keep

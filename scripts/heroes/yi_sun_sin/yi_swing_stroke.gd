@@ -24,13 +24,12 @@ static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: 
 	_later(ctx, hit_in - sw.draw, func() -> void: Feedback.vfx_swing(tex, a, b, w, bright, sw))
 
 
-## 사방 검기 하나 (사임당식): 날던 검기 그림 대신 날아가는 길 a → b를 time초 동안 칠해지며 나아가는 띠.
-static func blade(tex: Texture2D, a: Vector2, b: Vector2, w: float, time: float) -> bool:
+## 사방 검기 하나의 붓 꼬리 (사임당식): from에서 dir로 speed px/s, time초 나는 검기 머리를 따라가는 짧은 꼬리 (그림만, 머리는 투사체 그림).
+static func blade(tex: Texture2D, from: Vector2, dir: Vector2, speed: float, time: float, w: float) -> void:
 	var f := YiFinisherFrame.get_default()
 	if not on() or f.swing_blade == null or tex == null:
-		return false
-	Feedback.vfx_swing(tex, a, b, w * f.blade_w_k, 1.0, _drawn(f.swing_blade, time))
-	return true
+		return
+	Feedback.vfx_swing_follow(tex, from, dir, speed, time, speed * time * f.blade_tail_k, w * f.blade_w_k, 1.0, f.swing_blade)
 
 
 static var _cache := {}

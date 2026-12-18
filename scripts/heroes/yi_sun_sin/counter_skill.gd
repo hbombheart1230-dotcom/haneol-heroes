@@ -193,8 +193,7 @@ func blades(ctx: SkillContext, n: int = -1) -> int:
 	var from := ctx.player.global_position if ctx.player else Vector2.ZERO
 	for i in count:
 		var dir := Vector2.from_angle(TAU * i / float(count))
-		# 사임당식 (12-18 '통째로 움직이는 그림은 띠로'): 날던 검기 그림 대신 같은 그림이 날아가는 길을 따라 칠해지며 나아가는 띠
-		var band := YiSwingStroke.blade(blade_art, from, from + dir * 760.0 * 0.6, blade_art_size.y * 1.3, 0.6)
+		YiSwingStroke.blade(blade_art, from, dir, 760.0, 0.6, blade_art_size.y * 1.3)  # 사임당식: 머리 뒤 짧은 붓 꼬리 (12-18 메인)
 		var p := ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 			pr.direction = dir
 			pr.speed = 760.0
@@ -207,8 +206,7 @@ func blades(ctx: SkillContext, n: int = -1) -> int:
 				pr.art = blade_art
 				pr.art_size = blade_art_size
 				pr.wave_style = true
-				pr.flicker = blade_flicker
-			pr.visible = not band)
+				pr.flicker = blade_flicker)
 		if p and blade_rake_hits > 1:  # 사방 검기도 지나가며 잘게 긁는다 (다다닥)
 			var rake := WaveRake.attach(ctx, p, WaveRake.plan(blade_damage, blade_rake_hits, 2.0, blade_push, 0.35),
 				blade_rake_interval, 24)

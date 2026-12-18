@@ -12,6 +12,9 @@
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_hit.tres" id="10_hit"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_blade.tres" id="11_blade"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/yi_sun_sin.tres" id="12_ramp"]
+[ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_hit_counter.tres" id="13_uhit"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_counter.tres" id="14_uimp"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="15_vfxs"]
 
 [sub_resource type="AtlasTexture" id="band_body"]
 atlas = ExtResource("8_band")
@@ -30,3 +33,4 @@ clean_wave = ExtResource("9_cw")
 swing_hit = ExtResource("10_hit")
 swing_blade = ExtResource("11_blade")
 peak_ramp = ExtResource("12_ramp")
+beat_shrink_vfx = Array[ExtResource("15_vfxs")]([ExtResource("13_uhit"), ExtResource("14_uimp")])
