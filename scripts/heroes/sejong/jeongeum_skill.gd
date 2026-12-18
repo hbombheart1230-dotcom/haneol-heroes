@@ -64,6 +64,8 @@ extends SkillDef
 @export var band_gap: float = 0.0
 ## 0보다 크면 줄마다 글자를 이 간격(px, 고리 둘레)으로 촘촘히 놓는다 (글자 줄을 되풀이). 판정 점 수는 그대로.
 @export var band_spacing: float = 0.0
+## 띠의 바깥 줄 글자 진하기 (가운데 줄 1.0). 띠 줄은 모두 가운데 고리와 같은 방향·빠르기로 돈다 (한 띠로 읽히게).
+@export var band_alpha: float = 0.65
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -152,6 +154,9 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 		o.duration = duration
 		o.spin_speed = -3.2 * 0.75 if k % 2 == 0 else 3.2 * 0.6
 		o.glyph_color = glyph_color
+		if band_gap > 0.0:  # 띠: 한 덩어리로 같이 돌고, 바깥 줄은 옅게
+			o.spin_speed = 3.2
+			o.glyph_color = Color(glyph_color, glyph_color.a * band_alpha)
 		o.ring_color = Color(ring_color, 0.0 if band_gap > 0.0 else ring_color.a * 0.6)  # 띠는 얇은 고리 하나만
 		o.over_z = over_z
 		o.glyph_scale = glyph_scale * echo_scale
@@ -236,14 +241,14 @@ func _rows() -> int:
 	return 1 + GrowthStep.n(echo_rings_by_stage, vfx_level, 0)
 
 
-## 가운데(판정) 고리가 맡는 줄 번호: 띠 한가운데 (짝수 줄이면 안쪽 가운데).
+## 가운데(판정) 고리가 맡는 줄 번호: 1 (안쪽에 한 줄만, 나머지는 바깥으로 — 가운데 적·영웅을 덜 가림). 1줄이면 0.
 func _inner_row() -> int:
-	return (_rows() - 1) / 2
+	return mini(_rows() - 1, 1)
 
 
-## 줄 row(0 = 가장 안)의 반경 차이(px): 띠가 radius를 가운데로 안팎에 고르게. 순수 계산.
+## 줄 row(0 = 가장 안)의 반경 차이(px): 판정 고리(_inner_row)가 0, 안쪽은 많아야 한 줄, 나머지는 바깥으로. 순수 계산.
 func row_offset(row: int, rows: int) -> float:
-	return (row - (rows - 1) * 0.5) * band_gap
+	return (row - mini(rows - 1, 1)) * band_gap
 
 
 ## 한 줄을 촘촘한 글자로: 둘레 / band_spacing 만큼 글자를 되풀이하고, 판정 점은 원래 글자 수, 다 써지는 시간은 예전 6자와 같게.
