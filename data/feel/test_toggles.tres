@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="TestTogglesData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
-[ext_resource type="Resource" path="res://data/feel/stage_look/gw_quake.tres" id="yi_gw_quake"]
 [ext_resource type="Resource" path="res://data/feel/stage_look/gw_conqueror.tres" id="yi_gw_conq"]
 [ext_resource type="Resource" path="res://data/feel/stage_look/sejong_sundial.tres" id="yi_sj_sundial"]
 [ext_resource type="Resource" path="res://data/feel/stage_look/sejong.tres" id="sj_look_new"]
@@ -12,8 +11,6 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/sundial_new.tres" id="sj_sundial_new"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_sundial.tres" id="sj_sundial_now"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gw_new/thunder_trail_new.tres" id="gw_trail_new"]
-[ext_resource type="Resource" path="res://data/vfx/skill/gw_new/quake_land_new.tres" id="gw_quake_new"]
-[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_ring_land.tres" id="gw_quake_now"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gw_new/conqueror_new.tres" id="gw_conq_new"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_conqueror.tres" id="gw_conq_now"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_thunder_trail.tres" id="gw_trail_now"]
@@ -34,8 +31,6 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/sj_new/constellation_rays.tres" id="sj_constellation_rays"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_constellation.tres" id="sj_constellation_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_keg.tres" id="bp_tsushima_pirate_chief_keg"]
-[ext_resource type="Resource" path="res://data/vfx/flipbook/gw_conq_seal_split_cue.tres" id="gw_seal_split"]
-[ext_resource type="Resource" path="res://data/vfx/flipbook/gw_conq_seal_cue.tres" id="gw_seal_first"]
 
 [resource]
 script = ExtResource("1_tt")
@@ -246,17 +241,9 @@ items = Array[Dictionary]([{
 "res": "res://data/heroes/gwanggaeto.tres",
 "values": [ExtResource("gw_trail_new"), ExtResource("gw_trail_now")]
 }, {
-"prop": "kit:tap:vfx_impact",
-"res": "res://data/heroes/gwanggaeto.tres",
-"values": [ExtResource("gw_quake_new"), ExtResource("gw_quake_now")]
-}, {
 "prop": "kit:counter:vfx_impact",
 "res": "res://data/heroes/gwanggaeto.tres",
 "values": [ExtResource("gw_conq_new"), ExtResource("gw_conq_now")]
-}, {
-"prop": "stage_look",
-"res": "res://data/vfx/skill/gwanggaeto_quake_ring_land.tres",
-"values": [ExtResource("yi_gw_quake"), null]
 }, {
 "prop": "stage_look",
 "res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
@@ -348,21 +335,21 @@ items = Array[Dictionary]([{
 }],
 "values": [0, 1]
 }, {
-"default": 0,
+"default": 1,
 "id": &"physics_catchup",
 "label": "따라잡기 상한",
-"names": ["4 (지금)", "3"],
+"names": ["4 (예전)", "3 (지금)"],
 "prop": "max_steps",
 "res": "res://data/feel/physics_catchup.tres",
 "values": [4, 3]
 }, {
 "default": 0,
-"id": &"gw_seal",
-"label": "정복자 옥쇄",
-"names": ["지금", "시안", "첫판"],
-"prop": "kit:counter:flip_cue",
-"res": "res://data/heroes/gwanggaeto.tres",
-"values": [null, ExtResource("gw_seal_split"), ExtResource("gw_seal_first")]
+"id": &"hit_stop_budget",
+"label": "타격 멈춤",
+"names": ["지금", "예산", "예산+졸개 처치 멈춤 끔"],
+"prop": "mode",
+"res": "res://data/feel/stop_budget.tres",
+"values": [0, 1, 2]
 }, {
 "default": 0,
 "id": &"yi_finisher_frame",

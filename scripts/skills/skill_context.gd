@@ -120,7 +120,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		SkillHitStop.request(player.get_tree(), dmg)
 	if stop and player:  # 한 번에 끊어 치는 명중: 닿는 자리 섬광·튐 줄기 + 퍽 소리 (평타와 같은 한 타 충격)
 		HardHit.on_hit(player, en, player.global_position)  # 단단한 적: 묵직함 (영웅 데이터, 피해 그대로)
-		HitImpact.on_enemy(en, player.global_position, HitImpact.data().skill_step, spark_color())
+		HitImpact.on_enemy(en, player.global_position, HitImpact.data().skill_step, spark_color(), hit_style())
 		if not _thud_done:  # 퍽 소리·진동은 발동 한 번에 한 번 (기술 소리 층과 겹쳐 한꺼번에 울리지 않게)
 			_thud_done = true
 			HitImpact.on_swing(HitImpact.data().skill_step)
@@ -166,7 +166,7 @@ func on_projectile_hit(p: Projectile, hb: HurtBox2D) -> void:
 	if rout:
 		rout.note(self, en)
 	var from := en.global_position - p.direction * 200.0
-	HitImpact.on_enemy(en, from, HitImpact.data().skill_step, spark_color())
+	HitImpact.on_enemy(en, from, HitImpact.data().skill_step, spark_color(), hit_style())
 	if not _thud_done:
 		_thud_done = true
 		HitImpact.on_swing(HitImpact.data().skill_step)
@@ -295,5 +295,14 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 
 ## 타격 불꽃 색: 영웅 근접 색 (없으면 흰색).
 func spark_color() -> Color:
+	if skill and skill.hit_color.a > 0.0:
+		return skill.hit_color
 	var a := player.hero.attack if player and player.hero else null
 	return Color(a.swing_color, 1.0) if a else Color.WHITE
+
+
+## 맞은 적 충격 줄기 (HitImpactLayer.Style, -1 = 영웅 것, HitImpact.NO_FLASH = 줄기 없음): 기술이 정했으면 그것 (SkillDef.hit_style).
+func hit_style() -> int:
+	if skill == null or skill.hit_style == 0:
+		return -1
+	return HitImpact.NO_FLASH if skill.hit_style == 6 else skill.hit_style - 1

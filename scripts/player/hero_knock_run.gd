@@ -31,7 +31,7 @@ static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockDa
 	p.knock.hit_ids[e.get_instance_id()] = true  # 친 우두머리는 날아가는 길에서 안 맞는다 (독립 검토)
 	var tree := p.get_tree() if p.is_inside_tree() else null
 	if data.stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, p):
-		GameTime.stop(tree, data.stop, data.stop_scale, 0.0, true)
+		GameTime.stop(tree, data.stop, data.stop_scale, 0.0, StopBudget.named(&"knock", GameTime.now_ms()))  # 타격 멈춤 예산: 1초 첫 번째만 그대로
 	return true
 
 

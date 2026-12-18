@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="StopBudgetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/stop_budget_data.gd" id="1_sb"]
+
+[resource]
+script = ExtResource("1_sb")

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cq1ix6od07cp1"
-path="res://.godot/imported/gw_quake_wave.png-365765aa3c1093123c403fed9d124c16.ctex"
+uid="uid://dur7f5hit7rvp"
+path="res://.godot/imported/quake_crack_strip.png-7b82d300a6c8d83b864c930563c7fdb9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/flipbook/gw_quake_wave.png"
-dest_files=["res://.godot/imported/gw_quake_wave.png-365765aa3c1093123c403fed9d124c16.ctex"]
+source_file="res://assets/vfx/gw/quake_crack_strip.png"
+dest_files=["res://.godot/imported/quake_crack_strip.png-7b82d300a6c8d83b864c930563c7fdb9.ctex"]
 
 [params]
 

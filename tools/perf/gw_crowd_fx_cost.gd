@@ -10,7 +10,6 @@ const STAGE := &"manchuria_395"
 const ENEMIES := ["res://data/enemies/yodong_soldier.tres", "res://data/enemies/jurchen_horn.tres"]
 ## [이름, {스위치 id: 차례}] — 차례 0 = 새로, 1 = 지금 (여러 장 효과 · 광개토 효과).
 const COMBOS := [
-	["v2012", {&"fx_flipbook": 0, &"gw_fx": 0, &"gw_seal": 2}],  # 20.12처럼 옥쇄 여러 장도 켬
 	["new_all", {&"fx_flipbook": 0, &"gw_fx": 0}],
 	["flip_off", {&"fx_flipbook": 1, &"gw_fx": 0}],
 	["gwfx_now", {&"fx_flipbook": 0, &"gw_fx": 1}],

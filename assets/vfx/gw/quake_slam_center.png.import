@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8rrb2x4y0jtf"
-path="res://.godot/imported/gw_conq_seal.png-f0360a39c49887ce149cc03477aec03a.ctex"
+uid="uid://b2yghmygjfgef"
+path="res://.godot/imported/quake_slam_center.png-bd57c0e4e7bd08984f2242b7b15249f3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/flipbook/gw_conq_seal.png"
-dest_files=["res://.godot/imported/gw_conq_seal.png-f0360a39c49887ce149cc03477aec03a.ctex"]
+source_file="res://assets/vfx/gw/quake_slam_center.png"
+dest_files=["res://.godot/imported/quake_slam_center.png-bd57c0e4e7bd08984f2242b7b15249f3.ctex"]
 
 [params]
 

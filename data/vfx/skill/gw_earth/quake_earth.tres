@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EarthCrackData" format=3]
+
+; 광개토 뇌진격 '지진' (사용자 20.13 '가', 12-18): 가운데 쾅 자국 + 사방 갈라짐 한 박자 (사임당 틀). 금빛 없음, 적 밑.
+[ext_resource type="Script" path="res://scripts/data/earth_crack_data.gd" id="1_ec"]
+[ext_resource type="Texture2D" path="res://assets/vfx/gw/quake_crack_strip.png" id="2_crack"]
+[ext_resource type="Texture2D" path="res://assets/vfx/gw/quake_slam_center.png" id="3_slam"]
+
+[resource]
+script = ExtResource("1_ec")
+crack_tex = ExtResource("2_crack")
+slam_tex = ExtResource("3_slam")
+width_px = 40.0
