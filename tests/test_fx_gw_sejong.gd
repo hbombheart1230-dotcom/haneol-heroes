@@ -85,12 +85,13 @@ func test_jeongeum_new_values() -> void:
 ## 글자 띠: 줄은 radius를 가운데로 안팎에 고르게, 그림 글자를 촘촘히 늘려도 판정 점 수는 원래 글자 수.
 func test_band_keeps_hit_points() -> void:
 	var j := (load(SJ) as HeroData).kit.tap as JeongeumSkill
-	assert_float(j.row_offset(0, 2)).is_equal_approx(-j.band_gap * 0.5, 0.001)
-	assert_float(j.row_offset(3, 4)).is_equal_approx(j.band_gap * 1.5, 0.001)
+	assert_float(j.row_offset(1, 2)).is_equal(0.0)  # 2줄: 안쪽 한 줄 + 판정 고리
+	assert_float(j.row_offset(0, 4)).is_equal_approx(-j.band_gap, 0.001)  # 안쪽은 한 줄만
+	assert_float(j.row_offset(3, 4)).is_equal_approx(j.band_gap * 2.0, 0.001)
 	var o: OrbitGlyphs = auto_free(OrbitGlyphs.new())
 	o.radius = j.radius
-	j._band_row(o, j.glyphs, j.row_offset(0, 2))
-	assert_int(o.glyphs.length()).is_greater(j.glyphs.length() * 2)  # 촘촘한 띠
+	j._band_row(o, j.glyphs, j.row_offset(0, 4))
+	assert_int(o.glyphs.length()).is_greater(j.glyphs.length())  # 촘촘한 띠 (안쪽 줄도 원래 글자보다 많이)
 	assert_int(o.glyph_positions().size()).is_equal(j.glyphs.length())  # 판정 점은 그대로
 	for p in o.glyph_positions():
 		assert_float(p.length()).is_equal_approx(j.radius, 0.01)  # 판정 반경 그대로 (그림만 draw_offset)
