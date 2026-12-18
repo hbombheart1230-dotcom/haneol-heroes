@@ -17,8 +17,8 @@ func test_finisher_recover_is_data_for_all() -> void:
 		assert_float(rec).is_greater_equal(0.0)
 		var anim := CastAnim.of(hd.kit.tap, hd.sprite_sheet).seconds
 		cut[hd.id] = anim - rec
-		if hd == GW:  # 사용자 20.14 '3타→1타 텀이 없어' (12-18, 메인 지시; 시험 기준 변경): 뇌진격 동작 뒤 짧은 쉼 (쾅 → 1타 ≈ 550ms)
-			assert_float(rec - anim).override_failure_message("gw rest %.2f" % (rec - anim)).is_between(0.0, 0.3)
+		if hd == GW:  # 사용자 20.14 '3타→1타 텀이 없어' (12-18, 메인 지시; 시험 기준 변경): 뇌진격 동작 뒤 짧은 쉼 (쾅 → 1타 ≈ 567ms)
+			assert_float(rec - anim).override_failure_message("gw rest %.2f" % (rec - anim)).is_between(0.0, 0.4)  # 12-18 메인: recover 0.65 (쾅→1타 ≈ 567ms > 보통 타 533)
 		elif hd != YI:
 			assert_float(cut[hd.id]).override_failure_message(String(hd.id)).is_between(0.0, 0.12)
 	assert_float(cut[GW.id]).is_less_equal(cut[SJ.id])
