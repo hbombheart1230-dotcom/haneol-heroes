@@ -169,8 +169,8 @@ msgid "정음진 · 긴 울림"
 msgstr "Hangul Circle · Long Echo"
 
 #: data/upgrades/sejong.tres:description
-msgid "지속 +1.5초"
-msgstr "Duration +1.5s"
+msgid "지속 +1초"
+msgstr "Duration +1s"
 
 #: data/upgrades/sejong.tres:title
 msgid "정음진 · 빠른 붓"

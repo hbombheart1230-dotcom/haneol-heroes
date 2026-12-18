@@ -70,13 +70,13 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"duration"
 op = 0
-value = 1.5
+value = 1.0
 
 [sub_resource type="Resource" id="Up_jeong_long"]
 script = ExtResource("2_up")
 id = &"jeong_long"
 title = "정음진 · 긴 울림"
-description = "지속 +1.5초"
+description = "지속 +1초"
 icon = ExtResource("icon_jeong_long")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 2

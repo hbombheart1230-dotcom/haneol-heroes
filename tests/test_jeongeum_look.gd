@@ -28,7 +28,7 @@ func test_ring_has_no_dark_plate_and_gold_glyphs() -> void:
 func test_numbers_unchanged() -> void:
 	var s := _tap()
 	assert_float(s.radius).is_equal(110.0)
-	assert_float(s.duration).is_equal(4.0)
+	assert_float(s.duration).is_equal(2.5)  # 사용자 20.14 "정음진 지속시간이 너무 길어" (12-18, 4.0 → 2.5; 긴 울림 +1.5 → +1)
 	assert_int(s.damage).is_equal(10)
 	assert_float(s.cooldown).is_equal(6.0)
 	assert_int(s.max_rings).is_equal(2)
