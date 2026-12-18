@@ -1,55 +1,62 @@
 class_name YiSwingStroke
 extends RefCounted
-## 순신 칼질 획 — 사임당 방식 시제품 (12-18 메인 '근본부터', 칼바람 하나): 획이 칼질 박자를 따라 그 시간 동안 그어지고,
-## 판정 순간 가장 굵고 진하며, 칼이 빠지면 끝이 가늘어지며 마른다. 먹 선 먼저, 물빛 번짐이 뒤따름 (사임당 '먹 선 → 색').
+## 순신 칼바람 사임당 방식 시제품 (12-18 메인 '근본부터' + '얼굴 그림은 정리판 그대로'): 정리판과 같은 기술 그림
+## (흰 칼줄 덩어리·엇갈린 큰 초승달)을 칼질 박자대로 그린다 — 칼마다 판정 순간이 획 가운데가 되게 미리 그어지기 시작해
+## 칠함 곡선으로 자라고, 판정 순간 가장 굵고 진하며, 지나면 끝이 가늘어지며 꼬리부터 마른다 (SwingStripData, VfxDecals.swing).
 ## 판정·피해는 BladeStormSkill 그대로 (그림만). 켜짐 = 스위치 '순신 효과' 사임당식.
 
 
-## 칼바람 칼질 내내: 몸 번쩍임(blink_step)마다 그 칼 쪽(BladeStormFx.body와 같은 왼 → 오른 → 가운데)을 가로지르는 획,
-## 마지막 큰 칼은 판정 순간이 획 가운데가 되게 final_draw × peak_at초 먼저 그어지기 시작.
-static func kalbaram(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, total: float) -> void:
+static func on() -> bool:
 	var f := YiFinisherFrame.get_default()
-	var m := s.look.body_motion if s.look else null
-	if f.swing_ink == null or ctx.player == null:
+	return YiBrushCast.on() and f.swing_cut != null
+
+
+## 칼질 내내: 칼 i(gap × i초 판정)마다 그 칼이 든 몸 번쩍임 쪽(BladeStormFx.body와 같은 왼 → 오른 → 가운데)의 칼줄,
+## 마지막 큰 칼(total초)은 큰 초승달이 판정 순간 peak가 되게 먼저 그어지기 시작.
+static func kalbaram(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, n: int, gap: float) -> void:
+	var f := YiFinisherFrame.get_default()
+	var l := s.look
+	if l == null or l.streak_tex == null or ctx.player == null:
 		return
-	var step := m.blink_step if m and m.blink_step > 0.0 else 0.16
+	var step := l.body_motion.blink_step if l.body_motion and l.body_motion.blink_step > 0.0 else 0.16
 	var half := deg_to_rad(s.cone_deg) * 0.35
-	var lv := s.vfx_level
-	var n := maxi(floori(total / step), 1)
-	for k in n:
-		var d := dir.rotated([-half, half, 0.0][k % 3])
-		_later(ctx, k * step, func() -> void:
-			_pair(ctx, f, center + d * s.radius * f.swing_ahead_k, d, s.radius * f.swing_reach_k, f.swing_deg, step, lv, k % 2 == 1))
-	var fd := f.final_draw
-	_later(ctx, maxf(total - fd * f.swing_ink.peak_at, 0.0), func() -> void:
-		_pair(ctx, f, center + dir * s.radius * f.swing_ahead_k, dir, s.radius * 0.6, s.cone_deg * f.final_deg_k, fd, lv, n % 2 == 1,
-			f.final_width_k))
+	var w0 := l.streak_w * GrowthStep.k(l.streak_w_by_stage, s.vfx_level)
+	var per_blink := maxi(ceili(step / maxf(gap, 0.001)), 1)
+	for i in n - 1:
+		var hit_t := gap * i
+		var b := floori(hit_t / step)
+		var j := i - ceili(b * step / maxf(gap, 0.001))  # 이 번쩍임 안에서 몇째 칼
+		var a := dir.rotated([-half, half, 0.0][b % 3])
+		var mid := center + a * s.radius * 0.55
+		var cross := a.orthogonal().rotated(0.55 if b % 2 == 0 else -0.55)
+		var len := s.radius * l.streak_len_k.y
+		var o := cross.orthogonal() * w0 * maxf(l.streak_bundle, 0.6) * (j - (per_blink - 1) * 0.5)
+		var w := w0 * lerpf(0.85, 1.25, float(i) / maxf(n - 2, 1))
+		var pa := mid + o - cross * len * 0.5
+		var pb := mid + o + cross * len * 0.5
+		if b % 2 == 1:  # 칼이 오가는 쪽: 번쩍임마다 긋는 방향이 바뀐다
+			var tmp := pa
+			pa = pb
+			pb = tmp
+		_later(ctx, hit_t - f.swing_cut.peak_t(), func() -> void:
+			Feedback.vfx_swing(l.streak_tex, pa, pb, w, l.streak_bright, f.swing_cut))
+	if l.final_tex and f.swing_final:
+		var total := gap * (n - 1)
+		_later(ctx, total - f.swing_final.peak_t(), func() -> void: _final(s, center, dir, f.swing_final))
 
 
-## 끝 해일: 해일이 가는 동안 그 길을 따라, 끝으로 가늘어지는 먹 선 + 번짐.
-static func wave(ctx: SkillContext, a: Vector2, b: Vector2, draw: float, lv: int) -> void:
-	var f := YiFinisherFrame.get_default()
-	if f.swing_ink == null:
-		return
-	BrushArcFx.spawn_line(ctx, f.swing_ink, a, b, draw, lv)
-	_later(ctx, f.wash_delay, func() -> void: BrushArcFx.spawn_line(ctx, f.swing_wash, a, b, draw, lv))
-
-
-static func _pair(ctx: SkillContext, f: YiFinisherFrame, at: Vector2, d: Vector2, reach: float, deg: float, draw: float,
-		lv: int, flip: bool, wk := 1.0) -> void:
-	_arc(ctx, f.swing_ink, at, d, reach, deg, draw, lv, flip, wk)
-	_later(ctx, f.wash_delay, func() -> void: _arc(ctx, f.swing_wash, at, d, reach, deg, draw, lv, flip, wk))
-
-
-static func _arc(ctx: SkillContext, data: BrushStrokeData, at: Vector2, d: Vector2, reach: float, deg: float, draw: float,
-		lv: int, flip: bool, wk := 1.0) -> void:
-	if data == null or not is_instance_valid(ctx.player):
-		return
-	var fx := BrushArcFx.spawn(ctx, data, at, d, reach, deg, draw, lv)
-	if fx:
-		fx.width_k = wk
-		if flip:
-			fx.side = -fx.side
+## BladeStormFx.final의 큰 초승달 자리 그대로, 사임당 방식으로.
+static func _final(s: BladeStormSkill, center: Vector2, dir: Vector2, sw: SwingStripData) -> void:
+	var l := s.look
+	var side := dir.orthogonal()
+	var w := l.final_w * GrowthStep.k(l.final_w_by_stage, s.vfx_level) * s.radius / 250.0
+	for pair in GrowthStep.n(l.final_pairs_by_stage, s.vfx_level, 1):
+		var o := dir * s.radius * l.final_pair_ahead * pair
+		var x := GrowthStep.on(l.final_x_from_stage, s.vfx_level)
+		for sgn: float in ([-1.0, 1.0] if x else [1.0]):
+			var a := center + o + dir * s.radius * l.final_x.x + side * s.radius * l.final_x.y * sgn
+			var b := center + o + dir * s.radius * l.final_x.z - side * s.radius * l.final_x.y * sgn
+			Feedback.vfx_swing(l.final_tex, a, b, w * pow(0.8, pair), l.final_bright, sw)
 
 
 static func _later(ctx: SkillContext, delay: float, fn: Callable) -> void:

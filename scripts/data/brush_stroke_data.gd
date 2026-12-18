@@ -29,14 +29,3 @@ extends Resource
 @export var splash_start: float = 0.4
 @export var splash_hold: float = 0.2
 @export var splash_dry: float = 0.35
-@export_group("칼질 획 (12-18 사임당 방식 시제품)")
-## 0보다 크면 획 굵기가 길이를 따라 변한다: 머리 쪽 이 몫 동안 가늘게 들어와 차오르고 (붓 대기)…
-@export var taper_in: float = 0.0
-## …꼬리 쪽 이 몫 동안 가늘어진다 (칼이 빠지며 붓 떼기). 끝 굵기 = tail_min.
-@export var taper_out: float = 0.0
-@export var tail_min: float = 0.25
-## 시간에 따른 굵기 배율: 그어지기 시작 swell.x → 판정 순간(그어짐 peak_at 몫) 1 → 마를 때 swell.y. (1, 1) = 그대로.
-@export var swell: Vector2 = Vector2(1, 1)
-@export var peak_at: float = 0.5
-## 판정 순간 먹이 가장 진하다: 진하기 = tint.a × lerp(1 - ink_peak, 1, 정점에 가까운 정도).
-@export var ink_peak: float = 0.0

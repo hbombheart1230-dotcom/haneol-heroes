@@ -92,6 +92,14 @@ func strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, re
 		_strips.pop_front()
 
 
+## 칼질 띠를 사임당 방식으로 (12-18): 칠함 곡선으로 그어지고 판정 순간 가장 굵고 진하며 끝이 가늘게 마른다 (SwingStripData).
+func swing(tex: Texture2D, a: Vector2, b: Vector2, width: float, bright: float, sw: SwingStripData) -> void:
+	var n := _strips.size()
+	strip(tex, a, b, width, sw.life(), sw.draw, 1.0, bright)
+	if _strips.size() > n or (n > 0 and _strips[-1]["tex"] == tex):
+		_strips[-1]["swing"] = sw
+
+
 ## 기술 데이터의 띠 설정으로 펼친다.
 func strip_for(d: SkillVfxData, a: Vector2, b: Vector2, level: int = 0, width: float = -1.0) -> void:
 	if d and (d.strip or d.strip_sheet):
@@ -282,10 +290,12 @@ func _draw_strip(s: Dictionary) -> void:
 	var a: Vector2 = s["a"]
 	var d: Vector2 = (s["b"] as Vector2) - a
 	var t := float(s["t"])
-	var k := minf(t / float(s["reveal"]), 1.0)
-	var life := 1.0 - t / float(s["life"])
-	var w := float(s["w"])
-	var br := float(s["bright"])
+	var sw: SwingStripData = s.get("swing")
+	var k := sw.shown(t) if sw else minf(t / float(s["reveal"]), 1.0)
+	var life := sw.alive(t) if sw else 1.0 - t / float(s["life"])
+	var w := float(s["w"]) * (sw.volume(t) * sw.width_k if sw else 1.0)
+	var br := float(s["bright"]) * (sw.ink(t) * sw.bright_k if sw else 1.0)
+	var lead := sw.tail_lead if sw else st.strip_tail_lead
 	var n := maxi(st.strip_slices, 1)
 	var shown := d.length() * k
 	var tw := float(tex.get_width())
@@ -294,12 +304,12 @@ func _draw_strip(s: Dictionary) -> void:
 		var u0 := float(i) / n  # 보이는 길이 중 이 조각의 시작 (0 = 꼬리)
 		var u1 := float(i + 1) / n
 		var head := u1  # 머리 쪽일수록 늦게 사라지고 펼쳐질 때 부푼다
-		var alpha := clampf(life * (1.0 + st.strip_tail_lead) - (1.0 - head) * st.strip_tail_lead, 0.0, 1.0)
+		var alpha := clampf(life * (1.0 + lead) - (1.0 - head) * lead, 0.0, 1.0)
 		if alpha <= 0.0:
 			continue
 		var swell := 1.0 + st.strip_head_swell * (1.0 - k) * head
-		var sw := w * swell * lerpf(0.75, 1.0, head)
-		draw_texture_rect_region(tex, Rect2(shown * u0, -sw * 0.5, shown * (u1 - u0) + 1.0, sw),
+		var ww := w * (sw.profile((u0 + u1) * 0.5 * k) if sw else swell * lerpf(0.75, 1.0, head))
+		draw_texture_rect_region(tex, Rect2(shown * u0, -ww * 0.5, shown * (u1 - u0) + 1.0, ww),
 			Rect2(tw * (1.0 - k) + tw * k * u0, 0.0, tw * k * (u1 - u0), tex.get_height()),
 			data.ink_color(br, alpha) if data else Color(br, 0.0, 0.0, alpha))
 

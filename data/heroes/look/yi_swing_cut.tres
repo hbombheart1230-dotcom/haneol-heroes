@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SwingStripData" format=3]
+
+; 순신 칼바람 사임당 방식 (12-18): 잔 칼줄: 칼마다 판정 0.08초 전에 그어지기 시작 → 판정 순간 가장 굵고 진함 → 0.5초 남아 3~4칼 겹쳐 쌓였다 꼬리부터 마름.
+[ext_resource type="Script" path="res://scripts/data/swing_strip_data.gd" id="1_sw"]
+
+[resource]
+script = ExtResource("1_sw")
+draw = 0.12
+peak_at = 0.55
+hold = 0.2
+dry = 0.4
+swell = Vector2(0.6, 0.75)
+ink_peak = 0.8
+tail_lead = 0.3
+width_k = 1.5

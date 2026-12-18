@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SwingStripData" format=3]
+
+; 순신 칼바람 사임당 방식 (12-18): 마지막 큰 초승달: 사임당 draw_on 0.24초, 판정 순간이 0.6 지점.
+[ext_resource type="Script" path="res://scripts/data/swing_strip_data.gd" id="1_sw"]
+
+[resource]
+script = ExtResource("1_sw")
+draw = 0.24
+peak_at = 0.6
+hold = 0.2
+dry = 0.45
+swell = Vector2(0.45, 0.7)
+ink_peak = 0.8
+width_k = 1.35
+bright_k = 1.7

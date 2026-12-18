@@ -82,11 +82,11 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 
 
 ## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.
-static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2) -> void:
+static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, strips := true) -> void:
 	var l := s.look
 	if l == null:
 		return
-	if l.final_tex:
+	if l.final_tex and strips:
 		var side := dir.orthogonal()
 		var w := l.final_w * GrowthStep.k(l.final_w_by_stage, s.vfx_level) * s.radius / 250.0
 		for pair in GrowthStep.n(l.final_pairs_by_stage, s.vfx_level, 1):
