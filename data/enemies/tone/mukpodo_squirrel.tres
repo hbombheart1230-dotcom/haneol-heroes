@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyToneData" format=3 uid="uid://2sq0rsnlfmn2g"]
+[gd_resource type="Resource" script_class="EnemyToneData" format=3 uid="uid://qvwne7tg7jq3"]
 
 [ext_resource type="Script" path="res://scripts/data/enemy_tone_data.gd" id="1_tone"]
 
