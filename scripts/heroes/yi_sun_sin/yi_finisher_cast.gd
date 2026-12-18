@@ -1,6 +1,6 @@
 class_name YiFinisherCast
 extends RefCounted
-## 해룡참 부채 시전의 '순신 효과' 정리판·사임당식 (YiFinisherFrame, 12-18): 두 값 모두 같은 손그림 용 + 정점 박자. 판정(부채 대상·피해·밀기·겹물결·소용돌이)은
+## 해룡참 부채 시전의 '순신 효과' 정리판·사임당식 (YiFinisherFrame, 12-18): 두 값 모두 같은 손그림 용 + 정점 박자. 판정(부채 대상·피해·밀기·겹물결·거듭 베기)은
 ## HaeryongSkill과 같고, 다른 것은 (1) 그림 층 (2) 판정 시각을 hit_window 안에 모음 (3) 칼 박힘 멈춤을 마지막 판정에.
 
 
@@ -14,7 +14,6 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	if s.element != &"":
 		ElementEvents.emit(s.element, center + dir * reach * 0.5, reach * 0.5)
 	Feedback.impact_haptic()
-	s.whirl_at(ctx, center + dir * reach * 0.5, reach * 0.5, dir)
 	for b in range(1, s.beats):
 		s.fan_again(ctx, center, dir, s.beat_interval * b)
 	s.recut(ctx, center, dir)

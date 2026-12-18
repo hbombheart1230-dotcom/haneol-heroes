@@ -39,7 +39,6 @@
 [ext_resource type="Resource" path="res://data/heroes/charge/yi_sun_sin.tres" id="charge_marker"]
 [ext_resource type="Texture2D" path="res://assets/vfx/tidal_crest.png" id="art_tidal_crest_1"]
 [ext_resource type="Texture2D" path="res://assets/vfx/yi/brush_blade.png" id="art_brush_blade"]
-[ext_resource type="Resource" path="res://data/heroes/look/yi_whirl_stroke.tres" id="brush_data"]
 
 [ext_resource type="Script" path="res://scripts/data/charge_scaling.gd" id="cs_charge"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="wave_band"]
@@ -57,7 +56,6 @@
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/yi_sun_sin.tres" id="select_aura"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_sun_sin.tres" id="look_growth"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/whirl.tres" id="yi_whirl"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/fan.tres" id="yi_fan_layers"]
 
 [sub_resource type="Resource" id="Attack_yi"]
@@ -131,8 +129,6 @@ hero_over_fx = true
 body_motion = ExtResource("bm_lunge")
 fan = ExtResource("fan_haeryong")
 dragon = ExtResource("ink_dragon")
-whirl_vfx = ExtResource("yi_whirl")
-whirl_stroke = ExtResource("brush_data")
 fan_layers = ExtResource("yi_fan_layers")
 fx_beats = ExtResource("haeryong_beats")
 

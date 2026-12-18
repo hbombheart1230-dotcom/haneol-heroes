@@ -74,22 +74,10 @@ var light_follow := false
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	var hits := 0
-	if cone_deg > 0.0 and cuts > 0:
+	if cone_deg > 0.0 and cuts > 0:  # 12-18 사용자 '순신은 원형 스킬 쓰지 말자': 예전 원 갈래(반경 원·고리·X 칼자국)는 지움
 		hits = _cone_cuts(ctx, center)
-		blades(ctx)
-		return SkillRun.instant(hits)
-	for en in ctx.enemies_in_radius(center, radius):
-		ComboSteps.push_out(en, center, launch_px, knockback)
-		ctx.hit(en, damage)
-		hits += 1
-	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
-	if ctx.fx and range_rings:
-		ctx.fx.add_ring(center, radius, 0.45, fx_color)
-		ctx.fx.add_ring(center, radius * 0.6, 0.3, Color(1, 1, 1))
-	if ctx.fx and cut_lines:
-		for i in 4:  # X자 칼자국: 끝이 칼끝 (예전 반경 × 0.9 → 칼끝의 0.83배)
-			var d := Vector2.from_angle(TAU * i / 4.0 + PI / 4.0) * (radius + ring_edge_px)
-			ctx.fx.add_slash(center - d, center + d, 16.0, 0.25, fx_color)
+	else:
+		push_warning("CounterSlashSkill: 부채 없음 (원 갈래는 12-18에 지움)")
 	blades(ctx)
 	return SkillRun.instant(hits)  # 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
 
