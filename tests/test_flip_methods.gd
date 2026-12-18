@@ -94,3 +94,32 @@ func test_star_rays_differ_per_star() -> void:
 	assert_float(fx._rays[0][2]).is_not_equal(fx._rays[n][2])  # 별마다 각이 달라 복사본처럼 안 보임
 	fx.free()
 	VfxRng.reset()
+
+
+## 12-18 무리 끊김 (S20 만주 적 20+): 뇌진격 충격파는 0~2단계 섞기 없는 판, 3단계부터 흐름 섞기 판 — 같은 칸·같은 크기.
+func test_quake_wave_blends_only_from_stage_three() -> void:
+	var c := (load(GW) as HeroData).kit.tap.get("flip_cue") as FlipbookCue
+	assert_int(c.to_stage).is_equal(2)
+	assert_float(c.flipbook.blend).is_equal(0.0)
+	assert_bool(c.flipbook.wants_shader()).is_true()  # 마름(erode)은 그대로
+	var big := c.also[0]
+	assert_int(big.from_stage).is_equal(3)
+	assert_float(big.flipbook.blend).is_greater(0.0)
+	assert_float(big.fit_k).is_equal(c.fit_k)
+	assert_object(big.flipbook.atlas).is_same(c.flipbook.atlas)
+	assert_float(big.flipbook.length()).is_equal_approx(c.flipbook.length(), 0.001)
+
+
+## 여러 장 충격파가 새로면 3단계 둘째 고리(같은 때·같은 자리 같은 일)는 빠지고, 지금이면 그대로.
+func test_second_quake_ring_yields_to_flipbook() -> void:
+	var look := load("res://data/feel/stage_look/gwanggaeto_quake_new.tres") as SkillStageLook
+	var second: StageAccent = look.a[2]
+	assert_bool(second.flipbook_replaces).is_true()
+	FlipbookSwitch.is_on()  # _d 채우기
+	var was := FlipbookSwitch._d.on
+	FlipbookSwitch._d.on = true
+	assert_bool(second.on_at(4)).is_false()
+	assert_bool(look.a[0].on_at(4)).is_true()
+	FlipbookSwitch._d.on = false
+	assert_bool(second.on_at(4)).is_true()
+	FlipbookSwitch._d.on = was

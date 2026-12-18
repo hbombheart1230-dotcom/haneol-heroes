@@ -23,7 +23,9 @@ enum Dir { KEEP, OUT }
 @export var dir_mode: Dir = Dir.KEEP
 ## 이 초 안에 다시 터지면 건너뛴다 (낙뢰처럼 본 그림이 한 번에 여러 번 터지는 기술, 0 = 늘).
 @export var min_gap: float = 0.0
+## 스위치 '여러 장 효과'가 새로면 빠진다 (같은 자리 같은 때 여러 장 그림이 같은 일을 해 겹만 늘 때, 12-18 무리 끊김).
+@export var flipbook_replaces: bool = false
 
 
 func on_at(stage: int) -> bool:
-	return stage >= from_stage and (to_stage < 0 or stage <= to_stage)
+	return stage >= from_stage and (to_stage < 0 or stage <= to_stage) and not (flipbook_replaces and FlipbookSwitch.is_on())
