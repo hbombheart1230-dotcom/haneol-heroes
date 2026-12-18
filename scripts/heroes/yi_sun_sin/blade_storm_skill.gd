@@ -58,6 +58,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	ctx.player.facing = dir
 	ctx.brush_only = YiBrushCast.on()  # 사임당식 전체판 (12-18): 칼마다 가는 붓 호, 끝 해일 = 해일 길을 따라 그어지는 붓획
 	BladeStormFx.body(ctx, self, dir, total)
+	if ctx.brush_only:  # 사임당 방식 (12-18 시제품): 칼질 박자대로 그어지는 획
+		YiSwingStroke.kalbaram(ctx, self, center, dir, total)
 	if BigMomentData.get_default().flag(&"kalbaram_release"):
 		ChargeRelease.play(ctx, self, c, center, dir)  # 큰 순간 시험판: 다른 충전 기술처럼 놓는 순간 (예전엔 안 불림)
 	if fx_beats and not ctx.brush_only:  # 짜인 연출: 칼끝 길 (영웅 → 부채 끝), 부채 안 적은 첫 칼에 몸 위 호 (마지막 큰 칼은 끝 해일 혼자 — Codex 12-15)
@@ -133,9 +135,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1
-	if ctx.brush_only:
-		YiBrushCast.cut(ctx, center, dir, radius, cone_deg, k, vfx_level)
-	else:
+	if not ctx.brush_only:
 		BladeStormFx.cut(ctx, self, center, dir, k, n)
 	return hits
 
@@ -164,7 +164,6 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
 	if ctx.brush_only:  # 큰 칼 = 붓 터짐 하나, 끝 해일 = 해일이 가는 동안 그 길을 따라 그어지는 획
-		YiBrushCast.apex(ctx, center + dir * radius, dir, vfx_level)  # 판정 끝 (Codex: 적 가운데 대신)
 		if look and look.final_shake > 0.0:
 			Feedback.shake(look.final_shake)
 	else:
@@ -189,8 +188,7 @@ func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) ->
 	if finish_wave == null:
 		return
 	if ctx.brush_only:  # 사임당식: 해일마다 그 길을 따라 해일 속도로 그어지는 획 (세 갈래면 셋)
-		YiBrushCast.line(ctx, center + dir * 30.0, center + dir * (radius + finish_reach()), vfx_level, 1.0,
-			(radius + finish_reach()) / maxf(finish_speed, 1.0))
+		YiSwingStroke.wave(ctx, center, center + dir * finish_reach(), finish_harm if finish_harm > 0.0 else finish_life, vfx_level)  # 해일이 피해 주는 길·시간 그대로
 	var s := finish_scale * radius / 250.0
 	ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 		pr.direction = dir

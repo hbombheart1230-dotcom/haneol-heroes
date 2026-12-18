@@ -59,9 +59,33 @@ func _hold() -> float:
 	return hold if hold >= 0.0 else data.hold
 
 
+## 시간 굵기 배율 (사임당 방식 시제품): 그어지기 시작 swell.x → 판정 순간 1 → 머묾·마름 동안 swell.y로 (칼이 빠지며 가늘어짐).
+func volume() -> float:
+	var pk := draw_t * data.peak_at
+	if _t <= pk:
+		return lerpf(data.swell.x, 1.0, smoothstep(0.0, maxf(pk, 0.001), _t))
+	return lerpf(1.0, data.swell.y, clampf((_t - pk) / maxf(life() - pk, 0.001), 0.0, 1.0))
+
+
+## 판정 순간에 가까운 정도 (0~1).
+func peak_closeness() -> float:
+	var pk := draw_t * data.peak_at
+	return 1.0 - clampf(absf(_t - pk) / maxf(draw_t, 0.001), 0.0, 1.0)
+
+
+## 길이를 따른 굵기 (q: 길 위 0 붓 대는 곳 → 1 칼이 빠지는 끝): 붓 대기에서 차오르고 끝으로 가늘어짐. 끔이면 1.
+func profile(q: float) -> float:
+	if data.taper_in <= 0.0 and data.taper_out <= 0.0:
+		return 1.0
+	var a := smoothstep(0.0, maxf(data.taper_in, 0.001), q) if data.taper_in > 0.0 else 1.0
+	var b := lerpf(data.tail_min, 1.0, smoothstep(0.0, maxf(data.taper_out, 0.001), 1.0 - q)) if data.taper_out > 0.0 else 1.0
+	return maxf(a * b, 0.05)
+
+
 ## 붓끝이 간 비율 (0~1).
 func tip() -> float:
-	return clampf(_t / draw_t, 0.0, 1.0)
+	var k := clampf(_t / draw_t, 0.0, 1.0)
+	return StrokeReveal.progress(_t, draw_t) if data.taper_out > 0.0 else k  # 칼질 획: 사임당 칠함 곡선 (빨리 긋고 끝에서 느려짐)
 
 
 ## 길 위 p(0~1)의 자리 (center 기준).
@@ -88,6 +112,8 @@ func _draw() -> void:
 	if h <= 0.001:
 		return
 	var col := data.tint
+	var vol := volume()
+	col.a *= lerpf(1.0 - data.ink_peak, 1.0, peak_closeness())
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -97,7 +123,7 @@ func _draw() -> void:
 		var at := point(q)
 		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 		var n := Vector2(-tan.y, tan.x) * side
-		var w := data.width_px * size_k * width_k
+		var w := data.width_px * size_k * width_k * vol * profile(q)
 		pts.append(at - n * w * 0.5)
 		pts.append(at + n * w * 0.5)
 		uvs.append(Vector2(q, 0.0))

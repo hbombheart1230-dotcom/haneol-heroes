@@ -25,6 +25,21 @@ enum Mode { NOW, CLEAN, BRUSH }
 ## 잔 칼·연타 획 굵기 배율과 머묾(초).
 @export var cut_width_k: float = 0.45
 @export var cut_hold: float = 0.08
+@export_group("사임당 방식 칼질 (12-18 시제품, 칼바람)")
+## 칼질 몸 번쩍임(blink_step)마다 그 칼 쪽을 가로지르는 획: 먹 선 먼저, 물빛 번짐이 wash_delay초 뒤 (사임당 먹 선 → 색 차례).
+@export var swing_ink: BrushStrokeData
+@export var swing_wash: BrushStrokeData
+@export var wash_delay: float = 0.04
+## 칼 획 반경(기술 반경 몫)·호 각도(도).
+@export var swing_reach_k: float = 0.42
+@export var swing_deg: float = 150.0
+## 칼 획(초승달)의 가운데를 칼 쪽으로 이만큼(기술 반경 몫) 앞에 — 칼날이 지나는 자리를 가로지른다.
+@export var swing_ahead_k: float = 0.4
+## 마지막 큰 칼 획 굵기 배율.
+@export var final_width_k: float = 1.5
+## 마지막 큰 칼 획: 그어지는 시간(초, 사임당 draw_on 0.24) — 판정 순간이 그 가운데(peak_at)가 되게 미리 시작. 반경 배율·호 각도 = 부채 몫.
+@export var final_draw: float = 0.24
+@export var final_deg_k: float = 0.8
 
 static var _d: YiFinisherFrame
 

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BrushStrokeData" format=3]
+
+; 순신 칼바람 사임당 방식 시제품 (12-18 메인 '근본부터'): 물빛 번짐 (나중, 사임당 '먹 선 → 색' 차례): 넓고 옅게 조금 늦게 따라와 마름.
+[ext_resource type="Script" path="res://scripts/data/brush_stroke_data.gd" id="1_bs"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/brush_stroke_body.png" id="2_body"]
+
+[resource]
+script = ExtResource("1_bs")
+body_tex = ExtResource("2_body")
+width_px = 160.0
+radius_k = 1.0
+wobble_px = 6.0
+tint = Color(0.55, 0.75, 0.95, 0.55)
+hold = 0.35
+dry = 0.6
+taper_in = 0.18
+taper_out = 0.45
+tail_min = 0.15
+swell = Vector2(0.3, 0.5)
+peak_at = 0.5
+ink_peak = 0.3
