@@ -1,10 +1,19 @@
 [gd_resource type="Resource" script_class="FlipbookCue" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/flipbook_cue.gd" id="1_cue"]
-[ext_resource type="Resource" path="res://data/vfx/flipbook/gw_quake_wave.tres" id="2_fb"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/gw_quake_wave_plain.tres" id="2_fb"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/gw_quake_wave.tres" id="3_blend"]
+
+[sub_resource type="Resource" id="Cue_blend"]
+script = ExtResource("1_cue")
+flipbook = ExtResource("3_blend")
+fit_k = 2.2
+from_stage = 3
 
 [resource]
-resource_name = "뇌진격 충격파 여러 장"
+resource_name = "뇌진격 충격파 여러 장 (12-18 무리 끊김: 0~2단계는 섞기 없는 판, 3단계부터 흐름 섞기)"
 script = ExtResource("1_cue")
 flipbook = ExtResource("2_fb")
 fit_k = 2.2
+to_stage = 2
+also = Array[ExtResource("1_cue")]([SubResource("Cue_blend")])

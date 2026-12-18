@@ -40,6 +40,8 @@ static func cue(c: FlipbookCue, stage: int, pos: Vector2, dir: Vector2, r: float
 	for more in c.also:  # 겹 (바닥 자국·먼지·튀는 조각을 따로: 깊이)
 		if more != c:
 			cue(more, stage, pos, dir, r, extra)
+	if c.to_stage >= 0 and stage > c.to_stage:
+		return  # 이 단계에선 겹 그림이 대신
 	var fb := Feedback.instance
 	if fb == null or fb.decals == null or not fb.decals.is_inside_tree():
 		return

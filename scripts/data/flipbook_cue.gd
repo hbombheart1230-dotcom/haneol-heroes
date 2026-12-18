@@ -12,5 +12,8 @@ extends Resource
 @export var fit_k: float = 0.0
 ## 이 단계부터 (GrowthStep 단계, 0 = 처음부터).
 @export var from_stage: int = 0
+## 이 단계까지만 이 cue의 그림을 낸다 (-1 = 끝까지). 겹(also)은 제 단계대로 나온다:
+## 낮은 단계는 싼 그림, 큰 단계는 겹에 둔 비싼 그림으로 갈아 끼울 때 (12-18 무리 끊김: 흐름 섞기는 큰 단계에만).
+@export var to_stage: int = -1
 ## 같이 터지는 겹 (제 delay·offset·크기로): 바닥에 남는 자국 · 퍼지는 먼지 · 튀어 떨어지는 조각을 나눠 깊이를 준다.
 @export var also: Array[FlipbookCue] = []
