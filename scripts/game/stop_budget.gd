@@ -5,6 +5,21 @@ extends RefCounted
 
 ## 허락한 새 느린 시간 기록: [시작 ms, 초].
 static var _log: Array = []
+## 예산에 드는 이름 붙은 멈춤의 마지막 '공짜' 시각 (출처별 ms).
+static var _named_at := {}
+
+
+## 이름 붙은 멈춤 중 예산에 드는 것 (순신 벰 깜빡임·날려감, 메인 12-18): GameTime.stop의 important 값.
+## 예산이 꺼져 있으면 늘 true(지금 그대로). 켜져 있으면 출처마다 window 안 첫 번째만 true(그대로 멈춤), 나머지는 예산.
+static func named(source: StringName) -> bool:
+	var d := StopBudgetData.get_default()
+	if not d.budget_on():
+		return true
+	var now := GameTime.now_ms()
+	if now - int(_named_at.get(source, -1000000)) >= int(d.window_s * 1000.0):
+		_named_at[source] = now
+		return true
+	return false
 
 
 ## 멈춤 duration초를 now_ms에 걸려 할 때 허락할 길이(초). 0이면 걸지 않는다.
@@ -35,3 +50,4 @@ static func used(now_ms: int, window: float) -> float:
 
 static func reset() -> void:
 	_log.clear()
+	_named_at.clear()

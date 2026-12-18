@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1_pc")
-max_steps = 4
+max_steps = 3

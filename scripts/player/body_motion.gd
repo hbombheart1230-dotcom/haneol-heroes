@@ -133,7 +133,7 @@ static func _blink_beat(view: PlayerView, m: BodyMotionData, k: int, stops: bool
 		if fx:
 			fx.leave_at(p.global_position + offset(view), String(m.anims[(k - 1) % m.anims.size()]) if not m.anims.is_empty() else "", m.blink_ghost_color, m.blink_ghost_life)
 	if stops and m.blink_hold > 0.0 and p.is_inside_tree():  # 멈춤 끈 시전(시뮬·같이 싸우는 영웅)은 멈칫 없음
-		GameTime.stop(p.get_tree(), m.blink_hold, m.blink_hold_scale, 0.0, true)
+		GameTime.stop(p.get_tree(), m.blink_hold, m.blink_hold_scale, 0.0, StopBudget.named(&"blink"))  # 타격 멈춤 예산: 1초 첫 번째만 그대로
 
 
 static func ghost_fx(view: PlayerView) -> DashLookFx:

@@ -90,3 +90,18 @@ func test_toggle_entry_drives_mode() -> void:
 	assert_array(found["values"]).is_equal([0, 1, 2])
 	assert_int(found["default"]).is_equal(0)
 	assert_object(load(found["res"])).is_instanceof(StopBudgetData)
+
+
+## 순신 벰 깜빡임·날려감 (StopBudget.named): '지금'은 늘 이름 붙음, 예산 값에선 출처마다 1초 첫 번째만.
+func test_named_sources_first_per_second_only_with_budget() -> void:
+	StopBudgetData.get_default().mode = 0
+	for i in 3:
+		assert_bool(StopBudget.named(&"blink")).is_true()
+	StopBudgetData.get_default().mode = 1
+	StopBudget.reset()
+	assert_bool(StopBudget.named(&"blink")).is_true()
+	_t += 300
+	assert_bool(StopBudget.named(&"blink")).is_false()
+	assert_bool(StopBudget.named(&"knock")).is_true()  # 출처마다 따로
+	_t += 800
+	assert_bool(StopBudget.named(&"blink")).is_true()  # 1초 지남

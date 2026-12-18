@@ -335,10 +335,10 @@ items = Array[Dictionary]([{
 }],
 "values": [0, 1]
 }, {
-"default": 0,
+"default": 1,
 "id": &"physics_catchup",
 "label": "따라잡기 상한",
-"names": ["4 (지금)", "3"],
+"names": ["4 (예전)", "3 (지금)"],
 "prop": "max_steps",
 "res": "res://data/feel/physics_catchup.tres",
 "values": [4, 3]
