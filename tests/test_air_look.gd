@@ -118,6 +118,7 @@ func test_air_body_never_moves_away() -> void:
 	AirJuggle.launch(f, 70.0)
 	f.launch.start(Vector2.LEFT, 60.0, 0.0, 0.2)  # 영웅 쪽 끌림
 	GameTime.reset()  # 실행 중에 늦게 걸린 멈춤도 지운다 (거리 시험)
+	await get_tree().physics_frame  # 물리 한 칸을 새 배율로 (손으로 굴리는 move_and_slide가 앞 시험의 느린 칸 delta를 쓰지 않게)
 	for i in 20:
 		f._physics_process(DT)
 	assert_float(f.global_position.x).is_less(-40.0)
@@ -135,6 +136,7 @@ func test_pulled_body_drawn_low_then_rises() -> void:
 	var free := _enemy(Vector2(0, 300))
 	AirJuggle.launch(free, 70.0)
 	GameTime.reset()  # 실행 중에 늦게 걸린 멈춤도 지운다 (거리 시험)
+	await get_tree().physics_frame  # 물리 한 칸을 새 배율로 (손으로 굴리는 move_and_slide가 앞 시험의 느린 칸 delta를 쓰지 않게)
 	for i in 6:  # 0.1초: 아직 끌려 오는 중
 		e._physics_process(DT)
 		free._physics_process(DT)
