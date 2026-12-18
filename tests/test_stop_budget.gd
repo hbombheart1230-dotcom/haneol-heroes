@@ -96,12 +96,12 @@ func test_toggle_entry_drives_mode() -> void:
 func test_named_sources_first_per_second_only_with_budget() -> void:
 	StopBudgetData.get_default().mode = 0
 	for i in 3:
-		assert_bool(StopBudget.named(&"blink")).is_true()
+		assert_bool(StopBudget.named(&"blink", _t)).is_true()
 	StopBudgetData.get_default().mode = 1
 	StopBudget.reset()
-	assert_bool(StopBudget.named(&"blink")).is_true()
+	assert_bool(StopBudget.named(&"blink", _t)).is_true()
 	_t += 300
-	assert_bool(StopBudget.named(&"blink")).is_false()
-	assert_bool(StopBudget.named(&"knock")).is_true()  # 출처마다 따로
+	assert_bool(StopBudget.named(&"blink", _t)).is_false()
+	assert_bool(StopBudget.named(&"knock", _t)).is_true()  # 출처마다 따로
 	_t += 800
-	assert_bool(StopBudget.named(&"blink")).is_true()  # 1초 지남
+	assert_bool(StopBudget.named(&"blink", _t)).is_true()  # 1초 지남

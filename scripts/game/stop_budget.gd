@@ -10,12 +10,12 @@ static var _named_at := {}
 
 
 ## 이름 붙은 멈춤 중 예산에 드는 것 (순신 벰 깜빡임·날려감, 메인 12-18): GameTime.stop의 important 값.
+## now = GameTime.now_ms() (부르는 쪽이 넘김: 여기서 GameTime을 부르면 전역 클래스 고리가 생겨 내보낸 판이 깨진다, Codex 20.14).
 ## 예산이 꺼져 있으면 늘 true(지금 그대로). 켜져 있으면 출처마다 window 안 첫 번째만 true(그대로 멈춤), 나머지는 예산.
-static func named(source: StringName) -> bool:
+static func named(source: StringName, now: int) -> bool:
 	var d := StopBudgetData.get_default()
 	if not d.budget_on():
 		return true
-	var now := GameTime.now_ms()
 	if now - int(_named_at.get(source, -1000000)) >= int(d.window_s * 1000.0):
 		_named_at[source] = now
 		return true
