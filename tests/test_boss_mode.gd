@@ -237,4 +237,4 @@ func test_release_matches_test_build() -> void:
 		assert_float(h.evade_invuln_time).override_failure_message(id).is_equal(0.0)
 	assert_str(String(BossModePick.chosen(BossModePick.mode_set()).id)).is_equal("normal")  # 기대 바꿈 (메인 12-17 승인): 시험판·출시 같은 기본 normal
 	for it in TestToggles.items():
-		assert_bool(String(it["id"]) in ["waki_mode", "evade_invuln", "physics_catchup", "move_fx"]).is_false()
+		assert_bool(String(it["id"]) in ["waki_mode", "evade_invuln", "move_fx"]).is_false()  # physics_catchup은 메인 12-18 승인으로 다시 넣은 스위치 (기대 바꿈)
