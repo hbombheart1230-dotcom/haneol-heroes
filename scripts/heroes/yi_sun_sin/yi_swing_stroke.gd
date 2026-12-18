@@ -27,6 +27,26 @@ static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: 
 		Feedback.vfx_strip_painted(tex, a, b, w, life, f.brush_draw, bright, shadow, shadow_size))
 
 
+## 사임당식 노드 그림 (먹 용·울돌목 물살 가닥): brush_draw초 동안 굵기가 brush_grow로 부풀고, brush_after초 더 머물다 마른다.
+## 정리판이면 그대로 (탁 나타났다 사라짐). 그림 종류·자리·개수·판정은 같다. 반환: 받은 노드 (이어 쓰기).
+static func brush_node(fx: Node2D) -> Node2D:
+	var f := YiFinisherFrame.get_default()
+	if fx == null or not on():
+		return fx
+	fx.set(&"swell_to", f.brush_grow)
+	fx.set(&"swell_in", f.brush_draw)
+	fx.set(&"linger", f.brush_after)
+	return fx
+
+
+## 부풂 배율: t < into 동안 1 → to (칠함 곡선 1-(1-k)^2), 그 뒤 to. into 0이면 1.
+static func swell(t: float, into: float, to: float) -> float:
+	if into <= 0.0 or is_equal_approx(to, 1.0):
+		return 1.0
+	var k := clampf(t / into, 0.0, 1.0)
+	return lerpf(1.0, to, 1.0 - (1.0 - k) * (1.0 - k))
+
+
 ## 끝 해일 띠를 쓰는가 (사임당식·정리판): 그러면 한 장 파도 그림은 숨김 (판정은 그대로).
 static func wave_on() -> bool:
 	var f := YiFinisherFrame.get_default()

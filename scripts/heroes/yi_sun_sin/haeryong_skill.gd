@@ -251,7 +251,7 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 		var look := HaeryongLook.get_default()
 		var frame := YiFinisherFrame.get_default()
 		if dragon and not frame.is_now():  # 12-18 '칼질 우선': 다시 벨 때도 칼끝 용만 (물마루 뺌)
-			InkDragonFx.spawn(ctx, frame.clean_dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level)
+			YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, frame.clean_dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level))
 		elif dragon and look.rebeat_dragon:
 			look.shape(InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level))
 		elif dragon == null or look.rebeat_crest:

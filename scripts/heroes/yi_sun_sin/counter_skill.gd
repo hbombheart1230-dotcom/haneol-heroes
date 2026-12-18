@@ -203,12 +203,12 @@ func _jet(ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
 
 ## 휘감아 도는 물살 a → b (폭 w): jet_strands 가닥이 같은 길을 엇갈린 위상으로 감긴다. 판정은 그대로 (그림만).
 func _current(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
-	var draw := 0.06
+	var draw := YiFinisherFrame.get_default().brush_draw if YiSwingStroke.on() else 0.06  # 사임당식: 사임당 칠함 시간에 그어짐
 	var hold := maxf(jet_time - draw - jet_current.dry, 0.0)
 	var wk := w * jet_strand_k / maxf(jet_current.width_px, 1.0)
 	for k in jet_strands:
-		BrushArcFx.spawn_twist(ctx, jet_current, a, b, draw, vfx_level, hold, wk, w * jet_twist_k, jet_turns,
-			TAU * k / float(maxi(jet_strands, 1)), jet_depth)
+		YiSwingStroke.brush_node(BrushArcFx.spawn_twist(ctx, jet_current, a, b, draw, vfx_level, hold, wk, w * jet_twist_k, jet_turns,
+			TAU * k / float(maxi(jet_strands, 1)), jet_depth))
 
 
 ## 사방 검기 n개 (빈 값 = radial_blades, 큰 변형). 해룡참 칼 갈래 간판도 부른다 (HaeryongSkill.storm_blades). 반환: 쏜 수.

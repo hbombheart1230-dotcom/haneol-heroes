@@ -128,3 +128,25 @@ func test_brush_strip_painted_then_lingers() -> void:
 	f.mode = keep
 	Feedback.instance = null
 
+
+
+## 사임당식 노드 그림 (먹 용·울돌목 물살, 12-18 메인 '그려지고 → 부풀고 → 말라 사라짐'): 부풂·머묾은 사임당식에만, 정리판은 그대로.
+func test_brush_node_swells_and_lingers_only_in_brush() -> void:
+	var f := YiFinisherFrame.get_default()
+	var keep := f.mode
+	assert_float(YiSwingStroke.swell(0.0, 0.24, 1.35)).is_equal_approx(1.0, 0.001)
+	assert_float(YiSwingStroke.swell(0.24, 0.24, 1.35)).is_equal_approx(1.35, 0.001)
+	assert_float(YiSwingStroke.swell(0.12, 0.24, 1.35)).is_between(1.2, 1.3)
+	assert_float(YiSwingStroke.swell(0.5, 0.0, 1.35)).is_equal(1.0)
+	f.mode = YiFinisherFrame.Mode.CLEAN
+	var a: BrushArcFx = auto_free(BrushArcFx.new())
+	YiSwingStroke.brush_node(a)
+	assert_float(a.swell_to).is_equal(1.0)
+	assert_float(a.linger).is_equal(0.0)
+	f.mode = YiFinisherFrame.Mode.BRUSH
+	var b: InkDragonFx = auto_free(InkDragonFx.new())
+	YiSwingStroke.brush_node(b)
+	f.mode = keep
+	assert_float(b.swell_to).is_equal(f.brush_grow)
+	assert_float(b.swell_in).is_equal(f.brush_draw)
+	assert_float(b.linger).is_equal(f.brush_after)

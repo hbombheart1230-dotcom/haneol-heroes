@@ -8,7 +8,7 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	var reach := s.fan_reach()
 	var r := reach + s.ring_edge_px
 	var path := Callable()
-	var head := InkDragonFx.spawn(ctx, f.clean_dragon, center, dir, r, s.fan.deg, s.vfx_level)  # 정리판·사임당식 같은 용
+	var head := YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, f.clean_dragon, center, dir, r, s.fan.deg, s.vfx_level)) as InkDragonFx  # 정리판·사임당식 같은 용 (사임당식은 부풂·머묾)
 	if head:
 		path = func(p: float) -> Vector2: return center + head.point(p)
 	if s.element != &"":

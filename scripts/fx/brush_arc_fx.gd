@@ -25,6 +25,10 @@ var twist_turns := 1.0
 var twist_phase := 0.0
 var depth := 0.0
 const ENV_START := 0.35
+## 사임당식 (YiSwingStroke.brush_node): 굵기 부풂·더 머묾 (InkDragonFx와 같은 뜻).
+var swell_to := 1.0
+var swell_in := 0.0
+var linger := 0.0
 var _t := 0.0
 
 
@@ -81,7 +85,7 @@ func front(p: float) -> float:
 
 
 func life() -> float:
-	return draw_t + _hold() + data.dry
+	return draw_t + _hold() + linger + data.dry
 
 
 func _hold() -> float:
@@ -109,7 +113,7 @@ func _process(delta: float) -> void:
 	var m := material as ShaderMaterial
 	if m:
 		m.set_shader_parameter("reveal", 1.0)
-		m.set_shader_parameter("erode", clampf((_t - draw_t - _hold()) / maxf(data.dry, 0.001), 0.0, 1.0))
+		m.set_shader_parameter("erode", clampf((_t - draw_t - _hold() - linger) / maxf(data.dry, 0.001), 0.0, 1.0))
 	if _t >= life():
 		queue_free()
 	queue_redraw()
@@ -130,7 +134,7 @@ func _draw() -> void:
 		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 		var n := Vector2(-tan.y, tan.x) * side
 		var fr := front(q) if depth > 0.0 else 1.0
-		var w := data.width_px * size_k * width_k * lerpf(1.0 - depth * 0.5, 1.0, fr)
+		var w := data.width_px * size_k * width_k * YiSwingStroke.swell(_t, swell_in, swell_to) * lerpf(1.0 - depth * 0.5, 1.0, fr)
 		var c := Color(col, col.a * lerpf(1.0 - depth * 0.6, 1.0, fr))
 		pts.append(at - n * w * 0.5)
 		pts.append(at + n * w * 0.5)
