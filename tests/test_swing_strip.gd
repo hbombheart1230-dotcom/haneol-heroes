@@ -30,3 +30,18 @@ func test_final_peaks_on_final_hit() -> void:
 	var f := YiFinisherFrame.get_default()
 	assert_object(f.swing_final).is_not_null()
 	assert_float(f.swing_final.draw).is_greater_equal(0.2)
+
+
+## 나눔 규칙 (12-18): 칠해짐은 맞기 직전까지(판정 = 다 그은 순간), 맞은 뒤엔 꼬리부터 조각조각 끊겨 마름.
+func test_full_at_hit_then_chewed_from_tail() -> void:
+	var sw := load("res://data/heroes/look/yi_swing_cut.tres") as SwingStripData
+	assert_float(sw.peak_t()).is_equal_approx(sw.draw, 0.001)
+	var mid := sw.draw + sw.hold + sw.dry * 0.5
+	var tail_left := 0.0
+	var head_left := 0.0
+	for i in 20:
+		tail_left += sw.slice_alpha(mid, 0.05, i)
+		head_left += sw.slice_alpha(mid, 0.95, i)
+	assert_float(tail_left).is_less(head_left)
+	assert_float(sw.slice_alpha(sw.draw + sw.hold, 0.0, 3)).is_equal(1.0)
+	assert_float(sw.draw + sw.hold + sw.dry - sw.draw).is_less_equal(0.36)  # 맞은 뒤 남음 0.35초

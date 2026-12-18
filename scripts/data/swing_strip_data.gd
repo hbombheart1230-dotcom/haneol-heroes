@@ -22,6 +22,11 @@ extends Resource
 ## 띠 굵기·밝기 배율 (기술 그림 값 위에).
 @export var width_k: float = 1.0
 @export var bright_k: float = 1.0
+## 맞은 뒤 갉아지며 마름 (12-18 메인 나눔 규칙: 칠해짐은 맞기 직전까지, 맞은 뒤엔 옅어지지 않고 갉아짐):
+## 띠를 slices 조각으로 나눠 꼬리 쪽부터, chew만큼 고르지 않게 조각마다 짧게(chew_edge 몫) 끊겨 사라진다.
+@export var slices: int = 14
+@export var chew: float = 0.45
+@export var chew_edge: float = 0.12
 
 
 func life() -> float:
@@ -61,3 +66,13 @@ func ink(t: float) -> float:
 ## 남은 정도 (1 = 진함): 다 그은 뒤 hold 동안 1, dry 동안 0으로.
 func alive(t: float) -> float:
 	return 1.0 - clampf((t - draw - hold) / maxf(dry, 0.001), 0.0, 1.0)
+
+
+## 조각 하나의 남음 (head 0 = 꼬리 → 1 = 머리, seed = 조각 번호): 마르는 동안 꼬리부터 고르지 않게 끊겨 사라진다.
+func slice_alpha(t: float, head: float, seed: int) -> float:
+	var dry_k := clampf((t - draw - hold) / maxf(dry, 0.001), 0.0, 1.0)
+	if dry_k <= 0.0:
+		return 1.0
+	var noise := fposmod(sin(float(seed) * 12.9898) * 43758.5453, 1.0)
+	var thr := 0.08 + 0.92 * (head * tail_lead + noise * chew) / maxf(tail_lead + chew, 0.001)
+	return clampf((thr - dry_k) / maxf(chew_edge, 0.001), 0.0, 1.0)

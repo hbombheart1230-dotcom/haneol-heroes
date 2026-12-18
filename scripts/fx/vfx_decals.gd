@@ -296,7 +296,8 @@ func _draw_strip(s: Dictionary) -> void:
 	var w := float(s["w"]) * (sw.volume(t) * sw.width_k if sw else 1.0)
 	var br := float(s["bright"]) * (sw.ink(t) * sw.bright_k if sw else 1.0)
 	var lead := sw.tail_lead if sw else st.strip_tail_lead
-	var n := maxi(st.strip_slices, 1)
+	var n := maxi(sw.slices if sw else st.strip_slices, 1)
+	var seed := int(absf(a.x) * 7.0 + absf(a.y) * 13.0)  # 칼질 띠: 띠마다 다르게 갉아짐
 	var shown := d.length() * k
 	var tw := float(tex.get_width())
 	draw_set_transform(a, d.angle(), Vector2.ONE)
@@ -304,11 +305,11 @@ func _draw_strip(s: Dictionary) -> void:
 		var u0 := float(i) / n  # 보이는 길이 중 이 조각의 시작 (0 = 꼬리)
 		var u1 := float(i + 1) / n
 		var head := u1  # 머리 쪽일수록 늦게 사라지고 펼쳐질 때 부푼다
-		var alpha := clampf(life * (1.0 + lead) - (1.0 - head) * lead, 0.0, 1.0)
+		var alpha := sw.slice_alpha(t, head, seed + i) if sw else clampf(life * (1.0 + lead) - (1.0 - head) * lead, 0.0, 1.0)
 		if alpha <= 0.0:
 			continue
 		var swell := 1.0 + st.strip_head_swell * (1.0 - k) * head
-		var ww := w * (sw.profile((u0 + u1) * 0.5 * k) if sw else swell * lerpf(0.75, 1.0, head))
+		var ww := w * (sw.profile((u0 + u1) * 0.5 * k) * lerpf(0.45, 1.0, alpha) if sw else swell * lerpf(0.75, 1.0, head))
 		draw_texture_rect_region(tex, Rect2(shown * u0, -ww * 0.5, shown * (u1 - u0) + 1.0, ww),
 			Rect2(tw * (1.0 - k) + tw * k * u0, 0.0, tw * k * (u1 - u0), tex.get_height()),
 			data.ink_color(br, alpha) if data else Color(br, 0.0, 0.0, alpha))
