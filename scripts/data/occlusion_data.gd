@@ -33,10 +33,10 @@ const PATH := "res://data/feel/occlusion.tres"
 @export_range(0.0, 1.0) var dash_on: float = 0.72
 ## 머리는 덜 끊는다 (Codex 12-18: 머리 둘레 65~75%가 이어져 보이게).
 @export_range(0.0, 1.0) var head_dash_on: float = 0.9
-## 초거대(이 크기 이상) 앞에서는 머리 구간을 이만큼 아래로 넓히고 끊김을 이만큼 줄인다 (Codex 12-18: 붉은 덩어리 속에서 영웅이 사라짐).
+## 초거대(이 크기 이상) 앞에서는 머리 구간을 이만큼 아래로 넓히고 끊김을 이만큼 줄인다 (Codex 12-18 두 번: 붉은 덩어리 속에서 영웅이 사라짐 → 거의 이어진 획, 0.12→0.25).
 @export var giant_size: float = 250.0
 @export var giant_head_more: float = 0.1
-@export var giant_dash_more: float = 0.12
+@export var giant_dash_more: float = 0.25
 
 static var _default: OcclusionData
 

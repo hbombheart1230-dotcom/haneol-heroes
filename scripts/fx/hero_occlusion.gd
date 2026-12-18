@@ -9,7 +9,7 @@ extends Node
 const XRAY_SHADER := preload("res://shaders/hero_xray.gdshader")
 const GHOST := &"occl_ghost"
 ## OcclusionData에서 셰이더로 그대로 넘기는 붓획 값.
-const STROKE: Array[StringName] = [&"edge", &"edge_px", &"weapon_reach", &"front_dot", &"dash_px", &"head_dash_on"]
+const STROKE: Array[StringName] = [&"edge", &"edge_px", &"weapon_reach", &"front_dot", &"dash_px"]
 
 var player: Player
 var data: OcclusionData
@@ -109,7 +109,9 @@ func _show_ghost(e: Enemy, hero: AnimatedSprite2D) -> void:
 		m.set_shader_parameter(key, data.get(key))
 	var giant := e.data.look_size >= data.giant_size  # 초거대: 머리 구간 넓히고 덜 끊음
 	m.set_shader_parameter("head_from", data.head_from - (data.giant_head_more if giant else 0.0))
-	m.set_shader_parameter("dash_on", minf(data.dash_on + (data.giant_dash_more if giant else 0.0), 1.0))
+	var more := data.giant_dash_more if giant else 0.0
+	m.set_shader_parameter("dash_on", minf(data.dash_on + more, 1.0))
+	m.set_shader_parameter("head_dash_on", minf(data.head_dash_on + more, 1.0))
 	_set_body(m, g)
 	_set_mask(m, e.sprite, g)
 
