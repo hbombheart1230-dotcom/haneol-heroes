@@ -112,8 +112,11 @@ static func on_swing(player: Player) -> void:
 static func _add(world: Node, n: Node2D, pos: Vector2) -> void:
 	if world == null or n == null:
 		return
-	world.add_child(n)
-	n.global_position = pos
+	if n is InkBurstParticles:
+		InkBurstParticles.attach(world, n, pos)  # 풀에서 꺼낸 것도 (FxPool)
+	else:
+		world.add_child(n)
+		n.global_position = pos
 	if n is ShockwaveFx:
 		return
 	var f := Feedback.instance
