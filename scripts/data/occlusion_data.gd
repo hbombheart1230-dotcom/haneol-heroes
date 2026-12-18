@@ -19,7 +19,7 @@ const PATH := "res://data/feel/occlusion.tres"
 @export_group("붓 윤곽")
 ## 붓획 색 (적 몸이 대개 어두워 밝은 한지색)과 두께 (영웅 텍스처 px, 자리마다 0.6~1.4배로 흔들림).
 @export var edge: Color = Color(0.95, 0.92, 0.84, 0.95)
-@export var edge_px: float = 4.5
+@export var edge_px: float = 6.0
 ## 영웅 키 (세계 px, 네 영웅 평균 약 164). 머리·무기·앞쪽을 가르는 잣대.
 @export var body_h: float = 164.0
 ## 머리: 발에서 키의 이 비율 위쪽만.
@@ -27,10 +27,16 @@ const PATH := "res://data/feel/occlusion.tres"
 ## 무기: 몸 가운데 줄에서 키의 이 비율보다 옆으로 나간 곳 (칼·창·팔 끝).
 @export_range(0.0, 1.0) var weapon_reach: float = 0.16
 ## 앞쪽: 몸 가운데에서 본 방향이 보는 쪽과 이만큼(내적) 이상 맞는 가장자리.
-@export_range(-1.0, 1.0) var front_dot: float = 0.15
-## 끊김: 붓획 한 토막 길이 (영웅 텍스처 px)와 그 가운데 그려지는 몫.
+@export_range(-1.0, 1.0) var front_dot: float = 0.05
+## 끊김 (12-18 Codex 두 번째: 굵기 4.5→6, 앞쪽 내적 0.15→0.05, 머리 덜 끊김): 붓획 한 토막 길이 (영웅 텍스처 px)와 그 가운데 그려지는 몫.
 @export var dash_px: float = 14.0
 @export_range(0.0, 1.0) var dash_on: float = 0.72
+## 머리는 덜 끊는다 (Codex 12-18: 머리 둘레 65~75%가 이어져 보이게).
+@export_range(0.0, 1.0) var head_dash_on: float = 0.9
+## 초거대(이 크기 이상) 앞에서는 머리 구간을 이만큼 아래로 넓히고 끊김을 이만큼 줄인다 (Codex 12-18: 붉은 덩어리 속에서 영웅이 사라짐).
+@export var giant_size: float = 250.0
+@export var giant_head_more: float = 0.1
+@export var giant_dash_more: float = 0.12
 
 static var _default: OcclusionData
 

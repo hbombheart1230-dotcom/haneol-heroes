@@ -14,6 +14,7 @@ uniform float weapon_reach = 0.2;
 uniform float front_dot = 0.35;
 uniform float dash_px = 11.0;
 uniform float dash_on = 0.6;
+uniform float head_dash_on = 0.9;
 // 가면: 적 칸 텍스처(아틀라스 통째)와, 이 그림 로컬 → 적 로컬 변환(열 x·y·원점), 적 로컬의 칸 사각형, 아틀라스 안 UV 사각형, 좌우 뒤집기.
 uniform sampler2D mask_tex : filter_linear;
 uniform vec2 mask_x = vec2(1.0, 0.0);
@@ -65,6 +66,7 @@ void fragment() {
 	float ahead = smoothstep(front_dot, front_dot + 0.2, fr);
 	float keep = max(head, max(weapon, ahead));
 	// 끊긴 붓획: 잡음 토막
-	float dash = smoothstep(1.0 - dash_on - 0.08, 1.0 - dash_on + 0.08, xn(local_v / max(dash_px, 1.0)));
+	float on = mix(dash_on, max(dash_on, head_dash_on), head);  // 머리는 덜 끊는다
+	float dash = smoothstep(1.0 - on - 0.08, 1.0 - on + 0.08, xn(local_v / max(dash_px, 1.0)));
 	COLOR = vec4(edge.rgb, edge.a * band * keep * dash * m);
 }
