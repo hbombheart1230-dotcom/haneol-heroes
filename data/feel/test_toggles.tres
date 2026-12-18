@@ -353,4 +353,12 @@ items = Array[Dictionary]([{
 "prop": "mode",
 "res": "res://data/feel/occlusion.tres",
 "values": [0, 3, 1, 4, 2]
+}, {
+"default": 0,
+"id": &"physics_catchup",
+"label": "따라잡기 상한",
+"names": ["4 (지금)", "3"],
+"prop": "max_steps",
+"res": "res://data/feel/physics_catchup.tres",
+"values": [4, 3]
 }])

@@ -159,3 +159,28 @@ func test_button_clears_summon_skills_and_dash_pips() -> void:
 			for i in 4:  # 내닫기 칸 (순신 4칸)
 				var pip := Vector2(48.0 + 56.0 * i, vp.y - 64.0)
 				assert_float(c.distance_to(pip)).override_failure_message("dash pip %d %s %s" % [i, vp, big]).is_greater(30.0 + rr + 12.0)
+
+
+## 끊김 12-18: 단추 그림은 바뀔 때만 다시 그린다 — 숨은 단추는 한 번 지운 뒤 안 그리고, 번쩍이 끝난 틀에 한 번 더 그린다.
+func test_button_redraws_only_on_change() -> void:
+	var b: AllyCallButton = auto_free(AllyCallButton.new())
+	add_child(b)
+	var draws := [0]
+	b.draw.connect(func() -> void: draws[0] += 1)
+	b._process(0.016)  # 첫 틀: 모습이 정해짐 → 한 번
+	await await_idle_frame()
+	var first: int = draws[0]
+	for i in 4:
+		b._process(0.016)
+		await await_idle_frame()
+	assert_int(draws[0]).is_equal(first)  # 그대로면 안 그림
+	b._flash = 0.03
+	b._process(0.016)  # 번쩍 도는 중 → 그림
+	await await_idle_frame()
+	b._process(0.016)  # 번쩍 끝 (0) → 한 번 더
+	await await_idle_frame()
+	var after: int = draws[0]
+	assert_int(after).is_greater(first)
+	b._process(0.016)
+	await await_idle_frame()
+	assert_int(draws[0]).is_equal(after)
