@@ -1,14 +1,52 @@
 class_name YiSwingStroke
 extends RefCounted
-## 순신 칼바람 사임당 방식 시제품 (12-18 메인 '근본부터' + '얼굴 그림은 정리판 그대로'): 정리판과 같은 기술 그림
-## (흰 칼줄 덩어리·엇갈린 큰 초승달)을 칼질 박자대로 그린다 — 칼마다 판정 순간이 획 가운데가 되게 미리 그어지기 시작해
-## 칠함 곡선으로 자라고, 판정 순간 가장 굵고 진하며, 지나면 끝이 가늘어지며 꼬리부터 마른다 (SwingStripData, VfxDecals.swing).
-## 판정·피해는 BladeStormSkill 그대로 (그림만). 켜짐 = 스위치 '순신 효과' 사임당식.
+## 순신 효과 '사임당식' (12-18 사용자 '사임당식으로 전부'): 정리판과 같은 기술 그림(칼줄·초승달·물줄기·연타 띠·물길·검기)을
+## 칼질 박자대로 그린다 — 맞기 직전까지 칠함 곡선으로 그어져 맞는 순간 가장 굵고 진하고, 맞은 뒤 꼬리부터 갉아지며 마른다
+## (SwingStripData, VfxDecals.swing). 판정·피해는 각 기술 그대로 (그림만). 켜짐 = 스위치 '순신 효과' 사임당식 (기본).
 
 
 static func on() -> bool:
+	return YiFinisherFrame.get_default().is_brush()
+
+
+## 기술 띠 하나: 사임당식이면 hit_in초 뒤 판정 순간에 다 칠해지게 (맞기 전 시간이 짧으면 그만큼만 칠하고, 바로 맞으면 그 순간 가득),
+## 아니면 정리판 그대로 (Feedback.vfx_strip).
+static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: float, time: float, reveal: float,
+		bright := 1.0, hit_in := 0.0) -> void:
 	var f := YiFinisherFrame.get_default()
-	return YiBrushCast.on() and f.swing_cut != null
+	if not on() or f.swing_hit == null:
+		if hit_in <= 0.0 or ctx == null or ctx.player == null:
+			Feedback.vfx_strip(tex, a, b, w, time, reveal, bright)
+		else:
+			_later(ctx, hit_in, func() -> void: Feedback.vfx_strip(tex, a, b, w, time, reveal, bright))
+		return
+	var sw := _drawn(f.swing_hit, minf(f.swing_hit.draw, maxf(hit_in, 0.0)))
+	_later(ctx, hit_in - sw.draw, func() -> void: Feedback.vfx_swing(tex, a, b, w, bright, sw))
+
+
+## 사방 검기 하나 (사임당식): 날던 검기 그림 대신 날아가는 길 a → b를 time초 동안 칠해지며 나아가는 띠.
+static func blade(tex: Texture2D, a: Vector2, b: Vector2, w: float, time: float) -> bool:
+	var f := YiFinisherFrame.get_default()
+	if not on() or f.swing_blade == null or tex == null:
+		return false
+	Feedback.vfx_swing(tex, a, b, w * f.blade_w_k, 1.0, _drawn(f.swing_blade, time))
+	return true
+
+
+static var _cache := {}
+
+
+## draw초 동안 칠해지는 사본 (같은 값은 한 번만 만든다).
+static func _drawn(base: SwingStripData, draw: float) -> SwingStripData:
+	var d := snappedf(draw, 0.01)
+	if is_equal_approx(d, base.draw):
+		return base
+	var key := "%d:%.2f" % [base.get_instance_id(), d]
+	if not _cache.has(key):
+		var sw := base.duplicate() as SwingStripData
+		sw.draw = d
+		_cache[key] = sw
+	return _cache[key]
 
 
 ## 칼질 내내: 칼 i(gap × i초 판정)마다 그 칼이 든 몸 번쩍임 쪽(BladeStormFx.body와 같은 왼 → 오른 → 가운데)의 칼줄,
@@ -48,14 +86,11 @@ static func kalbaram(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir
 ## 끝 해일 하나 (사임당식·정리판 둘 다, 지금 값은 예전 한 장 그림): 한 장 파도 그림 대신 물 띠가 판정 길(a → b)을 판정 시간(draw초) 동안 꼬리 → 머리로 칠해지며 나아감.
 static func wave(s: BladeStormSkill, a: Vector2, b: Vector2, draw: float) -> bool:
 	var f := YiFinisherFrame.get_default()
-	var brush := YiBrushCast.on()
+	var brush := on()
 	var base := f.swing_wave if brush else (f.clean_wave if f.mode == YiFinisherFrame.Mode.CLEAN else null)
 	if base == null or f.swing_wave_tex == null:
 		return false
-	var sw := base
-	if brush:  # 사임당식: 판정 시간 동안 머리가 나아가며 칠해짐 (정리판은 제 박자 0.08초 그대로)
-		sw = base.duplicate() as SwingStripData
-		sw.draw = maxf(draw, 0.05)
+	var sw := _drawn(base, maxf(draw, 0.05)) if brush else base  # 사임당식: 판정 시간 동안 머리가 나아가며 칠해짐 (정리판은 0.08초)
 	Feedback.vfx_swing(f.swing_wave_tex, a, b, s.radius * f.swing_wave_w_k, 1.0, sw)
 	return true
 

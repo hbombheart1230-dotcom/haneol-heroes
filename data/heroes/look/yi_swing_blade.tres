@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SwingStripData" format=3]
+
+; 순신 사방 검기 띠 (12-18 '통째로 움직이는 그림은 띠로'): 검기 그림이 날아가는 시간(draw, 기술이 바꿔 씀) 동안 길을 따라 꼬리 → 머리로 칠해지며 나아가고, 머리가 가장 굵고 진함. 지나간 자리는 꼬리부터 갉아짐.
+[ext_resource type="Script" path="res://scripts/data/swing_strip_data.gd" id="1_sw"]
+
+[resource]
+script = ExtResource("1_sw")
+draw = 0.6
+peak_at = 1.0
+hold = 0.03
+dry = 0.3
+swell = Vector2(0.85, 0.8)
+taper_in = 0.05
+taper_out = 0.0
+tail_min = 0.1
+along = Vector2(0.5, 1.25)
+ink_peak = 0.4
+tail_lead = 0.9

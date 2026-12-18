@@ -34,8 +34,6 @@ var finisher_bite: BladeBiteData
 var bite_done: bool = false
 ## hit_vfx_once 기술: 이 시전에서 맞음 그림을 이미 낸 적.
 var _vfx_hit_done: Dictionary = {}
-## 켜면 impact·strip 그림을 내지 않는다 (무대 장치 반응은 그대로) — 순신 사임당식 전체판은 붓획이 그 자리를 맡는다 (12-18).
-var brush_only: bool = false
 ## 다 모아 놓은 시전만: 맞힌 대형 구성원을 세어 대형을 무너뜨린다 (FormationRout, 0.4.5 C3). 없으면 아무것도 안 함.
 var rout: FormationRout
 ## 기술 무력화 종류 (BossSkillBreak.Kind, SkillFlow.cast_def가 칸·다 모음으로 넣음): 맞는 우두머리 게이지 배율. 0이면 기술 밖.
@@ -189,7 +187,7 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 		ElementEvents.emit(skill.element, dp, dr)  # 무대 장치 반응 (들불 붙이기·끄기)
 	else:
 		ElementEvents.emit(STRIKE, dp, dr)  # 성질 없는 기술도 무대 장치를 친다 (화약통)
-	if skill == null or skill.vfx_impact == null or brush_only:
+	if skill == null or skill.vfx_impact == null:
 		return
 	var v := skill.vfx_impact
 	if v.has_bolt() and fx and GrowthStep.on(v.bolt_from_stage, skill.vfx_level):
@@ -245,7 +243,7 @@ func _sweep_done(hits: int) -> void:
 ## hit_width > 0이면 띠 폭 = 그 값 (판정 폭 + 적 몸; 강화 패로 폭이 커지면 그림도 — #229 "긴 물길·넓은 벼락 폭 안 보임").
 func strip(a: Vector2, b: Vector2, hit_width: float = -1.0) -> void:
 	HeroLine.note(player, skill, a, b)  # 줄 기술(counter_tags "line")이면 그 줄을 적어 둔다 (노량 그림자 닌자)
-	if skill and skill.vfx_impact and not brush_only:
+	if skill and skill.vfx_impact:
 		Feedback.vfx_strip_for(skill.vfx_impact, a, b, skill.vfx_level, hit_width)
 
 

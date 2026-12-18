@@ -1,8 +1,9 @@
 class_name YiFinisherFrame
 extends Resource
-## 순신 효과 (12-18 메인: 예전 '순신 4타 틀'을 대체): 시험 스위치 '순신 효과' 사임당식(네 기술 + 패 모두 붓획, YiBrushCast) / 정리판. 지금(NOW)은 시험용으로만 남음.
-## 지금 = 예전 그대로. 정리판 A·사임당식: 판정을 hit_window초 안에 모으고, 4타 칼 박힘 멈춤을 첫 닿음 대신 마지막 판정(정점)에.
-## 정리판 A = 손그림 용 하나 + 정점 박자(여러 장 터짐·물방울)만. 사임당식 = 붓획 하나가 그어지고 정점 붓 터짐 하나 (층 ≤4).
+## 순신 효과 (12-18 사용자 '사임당식으로 전부, 정리판은 비교로'): 시험 스위치 '순신 효과' 사임당식(기본) / 정리판. 지금(NOW)은 시험용으로만.
+## 지금 = 예전 그대로. 정리판·사임당식: 판정을 hit_window초 안에 모으고, 4타 칼 박힘 멈춤을 첫 닿음 대신 마지막 판정(정점)에.
+## 두 값은 같은 그림(용·띠·터짐)이고 나타나는 방식만 다르다: 사임당식 = 맞기 직전까지 칠해져 맞는 순간 가장 굵고 진하고,
+## 맞은 뒤 꼬리부터 갉아지며 마름 (YiSwingStroke, SwingStripData). 통째로 움직이던 한 장 그림(끝 해일·검기)은 띠로.
 
 const PATH := "res://data/feel/yi_finisher_frame.tres"
 
@@ -19,17 +20,15 @@ enum Mode { NOW, CLEAN, BRUSH }
 ## 정점 박자만 (여러 장 터짐 + 물방울).
 @export var clean_beats: FxBeatSeq
 @export_group("사임당식")
-@export var brush: BrushStrokeData
-## 사임당식 전체판 (12-18 메인 3번): 파도격·칼바람·울돌목도 붓획 하나씩. 판정이 한꺼번에인 기술은 획이 이 시간에 다 그어진다.
-@export var brush_draw: float = 0.07
-## 잔 칼·연타 획 굵기 배율과 머묾(초).
-@export var cut_width_k: float = 0.45
-@export var cut_hold: float = 0.08
-@export_group("사임당 방식 칼질 (12-18 시제품, 칼바람)")
 ## 정리판과 같은 기술 그림(칼줄·큰 초승달)을 사임당 방식으로 그린다: 판정 순간이 획 가운데가 되게 미리 그어지기 시작해
 ## 칠함 곡선으로 자라고, 판정 순간 가장 굵고 진하며, 지나면 끝이 가늘어지며 마른다 (SwingStripData).
 @export var swing_cut: SwingStripData
 @export var swing_final: SwingStripData
+## 네 기술·패의 띠 (파도격 연타 띠, 울돌목 물줄기, 물길, 검기 띠): 칼바람 칼줄과 같은 박자, 굵기·밝기 배율 1.
+@export var swing_hit: SwingStripData
+## 사방 검기 (12-18 '통째로 움직이는 그림은 띠로'): 날던 검기 그림이 날아가는 길을 따라 칠해지며 나아가는 띠 (폭 = 검기 그림 폭 × blade_w_k).
+@export var swing_blade: SwingStripData
+@export var blade_w_k: float = 1.0
 ## 끝 해일 (12-18 사용자 '막타 큰 덩어리 파도'): 한 장 그림 대신 순신 물 띠(wave_band)가 판정 길을 따라 꼬리 → 머리로 칠해지며 나아감.
 ## 폭 = 기술 반경 × wave_w_k.
 @export var swing_wave: SwingStripData
@@ -51,7 +50,7 @@ static func get_default() -> YiFinisherFrame:
 
 
 func is_brush() -> bool:
-	return mode == Mode.BRUSH and brush != null
+	return mode == Mode.BRUSH and swing_cut != null
 
 
 func is_now() -> bool:

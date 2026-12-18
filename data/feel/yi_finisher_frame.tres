@@ -1,27 +1,26 @@
 [gd_resource type="Resource" script_class="YiFinisherFrame" format=3]
 
-; 순신 4타 틀 (12-18 사용자 C): 스위치 '순신 4타 틀' 사임당식 / 정리판 A / 지금 (20.13 사용자 판정: 기본 정리판 A = mode 1, 해룡참 크기 작게 고정).
+; 순신 효과 (12-18 사용자 '사임당식으로 전부, 정리판은 비교로'): 기본 사임당식 = mode 2, 스위치 '순신 효과' 사임당식 / 정리판.
 [ext_resource type="Script" path="res://scripts/data/yi_finisher_frame.gd" id="1_fr"]
 [ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin_clean.tres" id="2_dr"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/frame/clean_apex.tres" id="3_beats"]
-[ext_resource type="Resource" path="res://data/heroes/look/yi_brush_stroke.tres" id="4_brush"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_cut.tres" id="5_cut"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_final.tres" id="6_final"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_wave.tres" id="7_wave"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="8_band"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_clean_wave.tres" id="9_cw"]
+[ext_resource type="Resource" path="res://data/heroes/look/yi_swing_hit.tres" id="10_hit"]
+[ext_resource type="Resource" path="res://data/heroes/look/yi_swing_blade.tres" id="11_blade"]
 
 [resource]
 script = ExtResource("1_fr")
-mode = 1
+mode = 2
 clean_dragon = ExtResource("2_dr")
 clean_beats = ExtResource("3_beats")
-brush = ExtResource("4_brush")
-brush_draw = 0.05
-cut_width_k = 0.45
-cut_hold = 0.05
 swing_cut = ExtResource("5_cut")
 swing_final = ExtResource("6_final")
 swing_wave = ExtResource("7_wave")
 swing_wave_tex = ExtResource("8_band")
 clean_wave = ExtResource("9_cw")
+swing_hit = ExtResource("10_hit")
+swing_blade = ExtResource("11_blade")

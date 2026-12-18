@@ -364,7 +364,7 @@ items = Array[Dictionary]([{
 "res": "res://data/heroes/gwanggaeto.tres",
 "values": [null, ExtResource("gw_seal_split"), ExtResource("gw_seal_first")]
 }, {
-"default": 1,
+"default": 0,
 "id": &"yi_finisher_frame",
 "label": "순신 효과",
 "names": ["사임당식", "정리판"],
