@@ -67,7 +67,7 @@ func tip() -> float:
 ## 길 위 p(0~1)의 자리 (center 기준).
 func point(p: float) -> Vector2:
 	if line:
-		return dir * reach * p + dir.orthogonal() * data.wobble_px * 0.5 * sin(p * TAU)
+		return dir * reach * p  # 곧은 획은 판정 길 그대로 (흔들림 없음, Codex 12-18)
 	var r := reach * data.radius_k + data.wobble_px * sin(p * TAU * 1.2)
 	return Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * r
 

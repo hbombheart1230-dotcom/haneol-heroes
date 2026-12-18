@@ -164,7 +164,7 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
 	if ctx.brush_only:  # 큰 칼 = 붓 터짐 하나, 끝 해일 = 해일이 가는 동안 그 길을 따라 그어지는 획
-		YiBrushCast.apex(ctx, center + dir * radius * 0.55, dir, vfx_level)
+		YiBrushCast.apex(ctx, center + dir * radius, dir, vfx_level)  # 판정 끝 (Codex: 적 가운데 대신)
 		if look and look.final_shake > 0.0:
 			Feedback.shake(look.final_shake)
 	else:
