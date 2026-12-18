@@ -17,7 +17,7 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, center: Vector2, p_reach
 	fx.data = d
 	fx.reach = p_reach
 	fx.stage = GrowthStep.stage(level)
-	fx._paths = plan(d, fx.stage, p_reach, randi())
+	fx._paths = plan(d, fx.stage, p_reach, VfxRng.i())  # 그림 전용 난수 줄 (전역 줄을 건드리면 시뮬 결정성이 깨짐, test_vfx_rng)
 	var f := Feedback.instance
 	fx.z_as_relative = false
 	fx.z_index = f.feel.skill_art_z if f and f.feel else 0
