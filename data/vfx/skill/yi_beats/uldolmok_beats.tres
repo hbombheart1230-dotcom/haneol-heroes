@@ -1,4 +1,5 @@
 [gd_resource type="Resource" script_class="FxBeatSeq" format=3]
+; 12-18 단계 그림 끔 (메인 '패 효과 정리'): 박자 수는 0단계 값으로 고정, from_stage ≥ 1 박자는 뺌 — 단계는 크기(*_by_stage)만.
 
 ; 울돌목 안 D (12-15 Codex+Gemini 합친 안, 사용자 20.6 '울돌목 여전히 잘 안 보임'): '지금' 물줄기·소용돌이 그대로에
 ; 예비(몸 앞 물방울 모임) → 충격(첫 벰에 맞은 적마다 몸 위 0.1초 남색 먹 호, 몸 밖으로 ~15% · 소용돌이 자리 물 터짐)
@@ -34,7 +35,7 @@ size_k = 0.08
 [sub_resource type="Resource" id="b_arc"]
 script = ExtResource("2_beat")
 phase = 1
-count_by_stage = PackedInt32Array(3, 4, 5, 6, 6)
+count_by_stage = PackedInt32Array(3)
 place = 2
 over_tex = ExtResource("t_arc")
 over_time = 0.1
@@ -57,7 +58,7 @@ dir_mode = 2
 script = ExtResource("2_beat")
 phase = 2
 vfx = ExtResource("v_line")
-count_by_stage = PackedInt32Array(2, 2, 2, 2, 3)
+count_by_stage = PackedInt32Array(2)
 at = 0.03
 place = 1
 span = Vector2(0.25, 0.55)
@@ -69,7 +70,7 @@ dir_mode = 2
 script = ExtResource("2_beat")
 phase = 2
 vfx = ExtResource("v_trail")
-count_by_stage = PackedInt32Array(1, 1, 1, 2, 2)
+count_by_stage = PackedInt32Array(1)
 at = 0.05
 place = 1
 span = Vector2(0.3, 0.55)
@@ -78,38 +79,11 @@ scatter = 0.05
 size_k = 0.12
 dir_mode = 2
 
-[sub_resource type="Resource" id="b_foam"]
-script = ExtResource("2_beat")
-phase = 2
-vfx = ExtResource("v_foam")
-from_stage = 1
-count_by_stage = PackedInt32Array(0, 1, 1, 2, 2)
-at = 0.14
-every = 0.05
-offset = Vector2(0.62, 0)
-scatter = 0.2
-size_k = 0.14
-dir_mode = 1
-
-[sub_resource type="Resource" id="b_crest"]
-script = ExtResource("2_beat")
-phase = 2
-vfx = ExtResource("v_crest")
-from_stage = 3
-count_by_stage = PackedInt32Array(0, 0, 0, 1, 2)
-at = 0.2
-every = 0.05
-place = 1
-span = Vector2(0.62, 0.8)
-scatter = 0.18
-size_k = 0.18
-dir_mode = 1
-
 [sub_resource type="Resource" id="b_drops"]
 script = ExtResource("2_beat")
 phase = 3
 vfx = ExtResource("v_drops")
-count_by_stage = PackedInt32Array(1, 1, 2, 2, 2)
+count_by_stage = PackedInt32Array(1)
 at = 0.3
 every = 0.04
 place = 1
@@ -126,19 +100,9 @@ place = 1
 span = Vector2(0.62, 0.62)
 size_k = 0.32
 
-[sub_resource type="Resource" id="b_ink"]
-script = ExtResource("2_beat")
-phase = 3
-vfx = ExtResource("v_ink")
-from_stage = 1
-at = 0.2
-place = 1
-span = Vector2(0.4, 0.4)
-size_k = 0.24
-
 [resource]
 script = ExtResource("1_seq")
-beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_arc"), SubResource("b_hit"), SubResource("b_line"), SubResource("b_trail"), SubResource("b_foam"), SubResource("b_crest"), SubResource("b_drops"), SubResource("b_stain"), SubResource("b_ink")])
+beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_arc"), SubResource("b_hit"), SubResource("b_line"), SubResource("b_trail"), SubResource("b_drops"), SubResource("b_stain")])
 fresh_seq = ExtResource("fresh_seq")
 gate = ExtResource("yi_gate")
 flips = Array[ExtResource("flip_cue_s")]([ExtResource("flip_1"), ExtResource("flip_0")])

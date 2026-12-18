@@ -22,6 +22,8 @@ var on_end: Callable
 var quiet_end: bool = false
 ## 있으면 공통 웅덩이(pool_art) 대신 이 붓 그림 (사임당 매화 꽃자리 = 꽃잎 그림).
 var art: Texture2D
+## 켜면 웅덩이 그림을 그리지 않는다 (그림은 따로, 예: 순신 소용돌이 = 둥근 붓획 BrushArcFx, 12-18).
+var no_art: bool = false
 
 var ticks: int = 0
 var _age: float = 0.0
@@ -72,6 +74,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if no_art:
+		return
 	var k := clampf(1.0 - _age / maxf(duration, 0.001), 0.0, 1.0)
 	var tex: Texture2D = art if art else Feedback.feel_data().pool_art
 	if tex:  # 붓으로 그린 웅덩이가 천천히 돈다 (기술 색)

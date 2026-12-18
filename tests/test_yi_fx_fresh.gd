@@ -53,7 +53,7 @@ func test_gaps_tighten_by_three_quarters() -> void:
 	assert_float(b.gap_at(3)).is_equal_approx(0.3, 0.0001)
 
 
-func test_fresh_has_prep_and_more_at_stage_four() -> void:
+func test_fresh_has_prep_and_same_count_by_stage() -> void:
 	var gate := load(GATE) as FxLookGate
 	var was := gate.fresh
 	gate.fresh = true
@@ -61,7 +61,7 @@ func test_fresh_has_prep_and_more_at_stage_four() -> void:
 		var s := _seq(n)
 		var p3 := FxBeatPlay.plan(s, 3, Vector2.ZERO, Vector2.RIGHT, 300.0, _path)
 		var p4 := FxBeatPlay.plan(s, 4, Vector2.ZERO, Vector2.RIGHT, 300.0, _path)
-		assert_int(p4.size()).override_failure_message("%s: 4단계가 3단계보다 박자가 많아야" % n).is_greater(p3.size())
+		assert_int(p4.size()).override_failure_message("%s: 단계로 박자가 늘지 않아야 (12-18 패 효과 정리)" % n).is_equal(p3.size())
 		var prep := p3.filter(func(it: Dictionary) -> bool: return it["phase"] == FxBeat.Phase.PREP and float(it["delay"]) <= 0.2)
 		assert_bool(prep.is_empty()).override_failure_message("%s: 예비 없음" % n).is_false()
 		var old := FxBeatPlay.plan(s.fresh_seq, 1, Vector2.ZERO, Vector2.RIGHT, 300.0, _path).size()

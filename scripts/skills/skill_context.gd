@@ -32,6 +32,8 @@ var _tick_buzz_done: bool = false
 ## 넷째 탭 마무리의 칼 박힘 (BladeBiteData 마무리 칸, TapChain → SkillCaster.finisher_bite). 없으면 예전대로.
 var finisher_bite: BladeBiteData
 var bite_done: bool = false
+## hit_vfx_once 기술: 이 시전에서 맞음 그림을 이미 낸 적.
+var _vfx_hit_done: Dictionary = {}
 ## 다 모아 놓은 시전만: 맞힌 대형 구성원을 세어 대형을 무너뜨린다 (FormationRout, 0.4.5 C3). 없으면 아무것도 안 함.
 var rout: FormationRout
 ## 기술 무력화 종류 (BossSkillBreak.Kind, SkillFlow.cast_def가 칸·다 모음으로 넣음): 맞는 우두머리 게이지 배율. 0이면 기술 밖.
@@ -122,11 +124,14 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		if not _thud_done:  # 퍽 소리·진동은 발동 한 번에 한 번 (기술 소리 층과 겹쳐 한꺼번에 울리지 않게)
 			_thud_done = true
 			HitImpact.on_swing(HitImpact.data().skill_step)
-	if stop and player:
+	var first_fx := not (skill and skill.hit_vfx_once and _vfx_hit_done.has(en.get_instance_id()))  # 다시 칠 때 터짐·고리 없음
+	if skill and skill.hit_vfx_once:
+		_vfx_hit_done[en.get_instance_id()] = true
+	if stop and player and first_fx:
 		ImpactExtras.on_hit(self, en)  # 먹 튀김·일렁임 (heroes 영웅만, 12-16 '라')
 	if fx:
 		fx.add_spark(en.global_position, spark_color())  # 흰 불꽃 대신 영웅색 (밝은 바닥에서 묻히지 않게)
-	if skill and skill.vfx_hit and player:
+	if skill and skill.vfx_hit and player and first_fx:
 		var dir := en.global_position - player.global_position
 		Feedback.vfx_burst(skill.vfx_hit, en.global_position, dir, skill.vfx_level)
 		if stop:  # 한 번에 끊어 치는 명중만 (계속 닿는 장판·글자는 자국·밀림 없음)
