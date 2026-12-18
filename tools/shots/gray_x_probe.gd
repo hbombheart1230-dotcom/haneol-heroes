@@ -2,7 +2,7 @@ extends SceneTree
 ## 회색 X 찾기 (12-18 사용자 3번째 '아직도 회색 x자'): 실제 main, 명량 구루시마 광폭 + 순신. 회피 성공 → 반격을 1.2초마다 쓴다
 ## (사용자는 먼저 내닫고 친다). 프레임마다 FxLayer 붓 획(slash) 새 기록과 둘레 새 노드 갈래를 [x-probe] 줄로 남기고,
 ## 3프레임마다 <폴더>/f_###.png. 장면 트리·그리기 기록으로 X를 그리는 곳을 가린다 (추측 말고).
-## HH_X_MODE=real = 치는 내닫기 → 0.1초 뒤 반격 (1초마다). HH_X_MODE=cross = 우두머리를 가운데 두고 엇갈린 두 내닫기 (1초마다). HH_X_MODE=dash = 반격 대신 0.6초마다 네 방향 번갈아 내닫기 (영웅 자리는 내닫기 직전에만 되돌림). HH_X_EVERY=n = n프레임마다 찍기 (기본 3).
+## HH_X_MODE=real = 치는 내닫기 → 0.1초 뒤 반격 (1초마다; HH_X_AB=1이면 첫 짝만 줄 켬 = 예전, 뒤는 끔). HH_X_MODE=cross = 우두머리를 가운데 두고 엇갈린 두 내닫기 (1초마다). HH_X_MODE=dash = 반격 대신 0.6초마다 네 방향 번갈아 내닫기 (영웅 자리는 내닫기 직전에만 되돌림). HH_X_EVERY=n = n프레임마다 찍기 (기본 3).
 ## godot --path . --resolution 405x720 -s res://tools/shots/gray_x_probe.gd -- <출력 폴더> [초=8]
 
 var main: Node
@@ -55,6 +55,11 @@ func _run() -> void:
 			e.global_position = Vector2(-60, -90)
 			if t >= next_counter:
 				next_counter += 1.0
+				if OS.has_environment("HH_X_AB"):  # 같은 판 전후: 첫 짝은 줄 켬(예전), 그 뒤는 끔(지금)
+					var on := t < 2.5  # 첫 짝(1초)은 우두머리 등장 글에 가려 둘째 짝(2초)이 예전
+					player.hero.dash_look.strike_line = on
+					(player.hero.kit.counter as CounterSlashSkill).cut_lines = on
+					print("[x-probe] t=%.2f lines %s" % [t, on])
 				player.global_position = e.global_position + Vector2(170, 90)
 				print("[x-probe] t=%.2f REAL dash ok=%s" % [t, player.request_dash((e.global_position - player.global_position).normalized())])
 				for w in 6:
