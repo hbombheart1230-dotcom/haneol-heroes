@@ -10,6 +10,9 @@ const LOOKS := {"small": [3, 0.8, 1.0, false, false, false, 3, 0.75], "half": [1
 
 
 func _shoot(slot: SkillCaster.Slot, _out: String, seconds: float, scale: float) -> void:
+	var fm := {"brush": YiFinisherFrame.Mode.BRUSH, "clean": YiFinisherFrame.Mode.CLEAN, "now": YiFinisherFrame.Mode.NOW}
+	if fm.has(OS.get_environment("HH_FRAME")):
+		YiFinisherFrame.get_default().mode = fm[OS.get_environment("HH_FRAME")]
 	var lk: Array = LOOKS.get(OS.get_environment("HH_HL"), [])
 	if not lk.is_empty():
 		var l := HaeryongLook.get_default()

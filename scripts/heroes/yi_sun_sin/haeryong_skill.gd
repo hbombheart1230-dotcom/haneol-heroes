@@ -144,6 +144,9 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	if BodyMotion.owns(ctx.player, self):  # 집 소환·다른 영웅 몸으로 쓸 때는 몸을 내딛지 않는다 (HomeSummonCast)
 		BodyMotion.lunge(ctx.player, self, dir)
 	var targets := fan_targets(ctx, center, dir)
+	var frame := YiFinisherFrame.get_default()
+	if dragon and not frame.is_now():  # 순신 4타 틀 정리판 A·사임당식 (12-18): 그림 층·판정 시각·멈춤 자리만 다름
+		return YiFinisherCast.cast(self, ctx, center, dir, targets, frame)
 	var head: InkDragonFx = null
 	var look := HaeryongLook.get_default()
 	var show := dragon != null and look.dragon_now(ctx.player)  # 큰 용은 가끔 (해룡참 크기 12-18), 판정 시각은 용 길 그대로
@@ -164,19 +167,9 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	if element != &"":
 		ElementEvents.emit(element, center + dir * reach * 0.5, reach * 0.5)  # 무대 장치 반응 (들불 끄기)
 	Feedback.impact_haptic()
-	if whirl_time > 0.0:
-		var z := DamageZone.new()
-		z.ctx = ctx
-		z.radius = reach * 0.5
-		z.duration = whirl_time
-		z.interval = whirl_interval
-		z.damage = whirl_damage
-		z.pull = whirl_pull
-		z.color = fx_color
-		ctx.add_to_world(z, center + dir * reach * 0.5)
-		Feedback.vfx_burst(whirl_vfx, center + dir * reach * 0.5, dir, vfx_level, z.radius)
+	whirl_at(ctx, center + dir * reach * 0.5, reach * 0.5, dir)
 	for b in range(1, beats):
-		_fan_again(ctx, center, dir, beat_interval * b)
+		fan_again(ctx, center, dir, beat_interval * b)
 	var delays := PackedFloat32Array()
 	var half := deg_to_rad(fan.deg) * 0.5
 	for en in targets:
@@ -214,15 +207,33 @@ func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enem
 	return fan.targets(ctx, center, dir, fan_reach())
 
 
+## 큰 변형 소용돌이 (whirl_time > 0): at에 반경 radius_px로 남는다 (부채 시전·4타 틀 공용).
+func whirl_at(ctx: SkillContext, at: Vector2, radius_px: float, dir: Vector2) -> void:
+	if whirl_time <= 0.0:
+		return
+	var z := DamageZone.new()
+	z.ctx = ctx
+	z.radius = radius_px
+	z.duration = whirl_time
+	z.interval = whirl_interval
+	z.damage = whirl_damage
+	z.pull = whirl_pull
+	z.color = fx_color
+	ctx.add_to_world(z, at)
+	Feedback.vfx_burst(whirl_vfx, at, dir, vfx_level, z.radius)
+
+
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
-func _fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) -> void:
+func fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) -> void:
 	TickDelay.after(ctx.player, delay, func() -> void:
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 			return
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
 		var look := HaeryongLook.get_default()
-		if dragon and look.rebeat_dragon:
+		if dragon and not YiFinisherFrame.get_default().is_now():
+			pass  # 4타 틀 정리판·사임당식: 다시 베기는 그림 없이 맞음만 (한 정점)
+		elif dragon and look.rebeat_dragon:
 			look.shape(InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level))
 		elif dragon == null or look.rebeat_crest:
 			look.shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level))
