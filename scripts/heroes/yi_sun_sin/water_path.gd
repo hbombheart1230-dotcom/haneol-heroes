@@ -25,8 +25,10 @@ static func leave(ctx: SkillContext, p_a: Vector2, p_b: Vector2, p_width: float,
 	w.b = p_b
 	w.width = p_width
 	w.life = p_life
-	w.tex = p_tex
+	w.tex = null if YiBrushCast.on() else p_tex  # 사임당식: 남는 띠 대신 남길 때·칠 때 그어지는 붓획
 	w.by = ctx.player
+	if YiBrushCast.on():
+		YiBrushCast.line(ctx, p_a, p_b, ctx.skill.vfx_level if ctx.skill else 0, YiFinisherFrame.get_default().cut_width_k)
 	ctx.add_to_world(w, Vector2.ZERO)
 	return w
 
@@ -47,7 +49,9 @@ static func strike_all(ctx: SkillContext, damage: int, flash_tex: Texture2D) -> 
 			done[en.get_instance_id()] = true
 			if ctx.hit(en, damage, hits == 0):
 				hits += 1
-		if flash_tex:  # 물길을 따라 물이 다시 밀려간다 (붓 띠)
+		if YiBrushCast.on():
+			YiBrushCast.line(ctx, w.a, w.b, ctx.skill.vfx_level if ctx.skill else 0, YiFinisherFrame.get_default().cut_width_k)
+		elif flash_tex:  # 물길을 따라 물이 다시 밀려간다 (붓 띠)
 			Feedback.vfx_strip(flash_tex, w.a, w.b, w.width, 0.35, 0.08)
 	return hits
 

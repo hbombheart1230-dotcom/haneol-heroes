@@ -1,6 +1,6 @@
 class_name YiFinisherFrame
 extends Resource
-## 순신 4타 틀 (12-18 사용자 C '해룡참 하나를 사임당 틀로 시제품'): 시험 스위치 '순신 4타 틀' 사임당식 / 정리판 A / 지금.
+## 순신 효과 (12-18 메인: 예전 '순신 4타 틀'을 대체): 시험 스위치 '순신 효과' 사임당식(네 기술 + 패 모두 붓획, YiBrushCast) / 정리판. 지금(NOW)은 시험용으로만 남음.
 ## 지금 = 예전 그대로. 정리판 A·사임당식: 판정을 hit_window초 안에 모으고, 4타 칼 박힘 멈춤을 첫 닿음 대신 마지막 판정(정점)에.
 ## 정리판 A = 손그림 용 하나 + 정점 박자(여러 장 터짐·물방울)만. 사임당식 = 붓획 하나가 그어지고 정점 붓 터짐 하나 (층 ≤4).
 
@@ -20,6 +20,11 @@ enum Mode { NOW, CLEAN, BRUSH }
 @export var clean_beats: FxBeatSeq
 @export_group("사임당식")
 @export var brush: BrushStrokeData
+## 사임당식 전체판 (12-18 메인 3번): 파도격·칼바람·울돌목도 붓획 하나씩. 판정이 한꺼번에인 기술은 획이 이 시간에 다 그어진다.
+@export var brush_draw: float = 0.07
+## 잔 칼·연타 획 굵기 배율과 머묾(초).
+@export var cut_width_k: float = 0.45
+@export var cut_hold: float = 0.08
 
 static var _d: YiFinisherFrame
 
@@ -31,6 +36,10 @@ static func get_default() -> YiFinisherFrame:
 		if env.is_valid_int():
 			_d.mode = clampi(env.to_int(), 0, 2) as Mode
 	return _d
+
+
+func is_brush() -> bool:
+	return mode == Mode.BRUSH and brush != null
 
 
 func is_now() -> bool:

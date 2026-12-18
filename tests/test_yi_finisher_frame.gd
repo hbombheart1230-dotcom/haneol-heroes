@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 순신 4타 틀 (12-18 사용자 C): 사임당식·정리판 A — 층 ≤4, 판정을 hit_window 안에, 칼 박힘은 마지막 판정에. 지금은 예전 그대로.
+## 순신 효과 (12-18, 예전 '순신 4타 틀'; 스위치 값 사임당식·정리판): 사임당식·정리판 A — 층 ≤4, 판정을 hit_window 안에, 칼 박힘은 마지막 판정에. 지금은 예전 그대로.
 
 
 func test_file_default_is_clean_and_listed() -> void:

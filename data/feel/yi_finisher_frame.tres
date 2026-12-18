@@ -12,3 +12,6 @@ mode = 1
 clean_dragon = ExtResource("2_dr")
 clean_beats = ExtResource("3_beats")
 brush = ExtResource("4_brush")
+brush_draw = 0.05
+cut_width_k = 0.45
+cut_hold = 0.05
