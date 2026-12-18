@@ -5,7 +5,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_strip.png" id="6_wave"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_storm.tres" id="5_body"]
 
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_storm_spray.tres" id="8_spray"]
 
 [ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="10_acc"]
 
@@ -36,6 +35,5 @@ final_w = 85.0
 final_time = 0.32
 final_reveal = 0.06
 final_bright = 0.06
-final_spray = ExtResource("8_spray")
 final_shake = 0.18
 body_motion = ExtResource("5_body")

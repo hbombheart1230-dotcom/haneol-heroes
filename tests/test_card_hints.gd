@@ -70,7 +70,7 @@ func test_major_cards_get_a_number_line() -> void:
 	for u in YI.major_pool.upgrades:
 		if u.id == &"major_whirl":
 			whirl = u
-	assert_str(UpgradeCardHints.major_numbers(whirl)[0]).is_equal(Loc.t("소용돌이 %s초") % "2")
+	assert_str(UpgradeCardHints.major_numbers(whirl)[0]).is_equal(Loc.t("거듭 베기 %s초") % "2")
 
 
 func test_times_property_reads_as_multiplier() -> void:

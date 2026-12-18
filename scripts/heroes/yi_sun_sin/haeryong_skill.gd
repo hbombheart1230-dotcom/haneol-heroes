@@ -34,6 +34,12 @@ extends SkillDef
 @export var fan_layers: SkillVfxData
 ## 여러 장 효과 (12-17 플립북, 스위치 '여러 장 효과' 새로): 정점 순간 흰 물 터짐이 칸을 넘기며 퍼진다 (용 머리·몸은 그대로, 역할 메인 12-17). 비면 없음.
 @export var flip_cue: FlipbookCue
+@export_group("큰 변형 · 거듭 베기 (12-18 사용자 '칼질 우선', 소용돌이 대신)")
+## 0보다 크면 해룡참 뒤 이 시간(초) 동안 recut_interval초마다 같은 부채를 다시 벤다 (피해 recut_damage, 끌어당김 없음).
+## 그림 = 칼끝 용이 다시 휘감음 (칼날 패는 칼질 횟수로 자람).
+@export var recut_time: float = 0.0
+@export var recut_interval: float = 0.3
+@export var recut_damage: int = 7
 @export_group("갈래 변형 · 마무리 순간이동 벰 (칼 갈래, 카드 개편 4a)")
 ## 0보다 크면 4타 마무리(해룡참) 뒤 counter_follow_delay초에 반격의 순간이동 벰이 이어진다 (피해 = 반격 피해 × 이 비율).
 ## 이름에 ratio = TapCombo.scaled_def가 다시 키우지 않는다. 반격이 부채 벰(cone_deg)이 아니면 없음.
@@ -162,6 +168,7 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	whirl_at(ctx, center + dir * reach * 0.5, reach * 0.5, dir)
 	for b in range(1, beats):
 		fan_again(ctx, center, dir, beat_interval * b)
+	recut(ctx, center, dir)
 	var delays := PackedFloat32Array()
 	var half := deg_to_rad(fan.deg) * 0.5
 	for en in targets:
@@ -221,18 +228,35 @@ func whirl_at(ctx: SkillContext, at: Vector2, radius_px: float, dir: Vector2) ->
 
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
 func fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) -> void:
+	_fan_cut(ctx, center, dir, delay, damage, knockback * 0.4, true)
+
+
+## 거듭 베기 (recut_time > 0): recut_interval초마다 같은 부채를 다시 (가벼운 벰, 밀기 없음). 반환: 예약한 벰 수 (시험).
+func recut(ctx: SkillContext, center: Vector2, dir: Vector2) -> int:
+	if recut_time <= 0.0 or recut_interval <= 0.0 or ctx == null or not is_instance_valid(ctx.player):
+		return 0
+	var n := floori(recut_time / recut_interval + 0.001)
+	for i in n:
+		_fan_cut(ctx, center, dir, recut_interval * (i + 1), recut_damage, 0.0, false)
+	return n
+
+
+## 부채 다시 베기 한 번 (겹물결·거듭 베기 공용): delay초 뒤 그때 부채 안 적. 그림: 정리판·사임당식은 칼끝 용 다시 (물마루 없음).
+func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool) -> void:
 	TickDelay.after(ctx.player, delay, func() -> void:
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 			return
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
 		var look := HaeryongLook.get_default()
-		if dragon and not YiFinisherFrame.get_default().is_now():
-			pass  # 4타 틀 정리판·사임당식: 다시 베기는 그림 없이 맞음만 (한 정점)
+		var frame := YiFinisherFrame.get_default()
+		if dragon and not frame.is_now():  # 12-18 '칼질 우선': 다시 벨 때도 칼끝 용만 (물마루 뺌)
+			InkDragonFx.spawn(ctx, frame.clean_dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level)
 		elif dragon and look.rebeat_dragon:
 			look.shape(InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level))
 		elif dragon == null or look.rebeat_crest:
 			look.shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level))
 		for en in BeatHits.alive(fan_targets(ctx, center, dir)):
-			ComboSteps.push_out(en, center, 0.0, knockback * 0.4)
-			ctx.hit(en, damage))
+			if push > 0.0:
+				ComboSteps.push_out(en, center, 0.0, push)
+			ctx.hit(en, dmg, stop))

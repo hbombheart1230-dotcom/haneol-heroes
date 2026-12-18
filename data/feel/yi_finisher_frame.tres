@@ -3,7 +3,6 @@
 ; 순신 효과 (12-18 사용자 '사임당식으로 전부, 정리판은 비교로'): 기본 사임당식 = mode 2, 스위치 '순신 효과' 사임당식 / 정리판.
 [ext_resource type="Script" path="res://scripts/data/yi_finisher_frame.gd" id="1_fr"]
 [ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin_clean.tres" id="2_dr"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/frame/clean_apex.tres" id="3_beats"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_cut.tres" id="5_cut"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_final.tres" id="6_final"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_wave.tres" id="7_wave"]
@@ -20,7 +19,6 @@ region = Rect2(320, 0, 448, 209)
 script = ExtResource("1_fr")
 mode = 2
 clean_dragon = ExtResource("2_dr")
-clean_beats = ExtResource("3_beats")
 swing_cut = ExtResource("5_cut")
 swing_final = ExtResource("6_final")
 swing_wave = ExtResource("7_wave")

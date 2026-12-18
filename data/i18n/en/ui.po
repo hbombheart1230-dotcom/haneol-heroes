@@ -1182,8 +1182,8 @@ msgstr "Chain +%s"
 msgid "피해 ×%s"
 msgstr "Damage ×%s"
 
-msgid "끝 터짐 반경 %s"
-msgstr "End burst radius %s"
+msgid "마지막 타 피해 +%s"
+msgstr "Last hit damage +%s"
 
 msgid "나비 +%s"
 msgstr "Butterflies +%s"
@@ -1209,8 +1209,8 @@ msgstr "Petals %ss"
 msgid "별 터짐 반경 %s"
 msgstr "Star burst radius %s"
 
-msgid "소용돌이 %s초"
-msgstr "Whirlpool %ss"
+msgid "거듭 베기 %s초"
+msgstr "Recut %ss"
 
 msgid "칼날 +%s"
 msgstr "Blades +%s"
@@ -1298,8 +1298,8 @@ msgid "이어 베기 ×%s"
 msgstr "Follow-up cuts ×%s"
 
 #: data/ui/upgrade_readout.tres
-msgid "물길 %s초 남음"
-msgstr "Waterway lasts %ss"
+msgid "되짚어 베기 %s초"
+msgstr "Retrace %ss"
 
 #: data/ui/upgrade_readout.tres
 msgid "닿는 거리 +%s"

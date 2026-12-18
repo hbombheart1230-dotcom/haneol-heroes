@@ -82,16 +82,32 @@ func test_no_whirlpool_without_mutation() -> void:
 	assert_int(get_children().filter(func(c: Node) -> bool: return c is DamageZone).size()).is_equal(0)
 
 
-func test_pado_end_burst_hits_at_path_end() -> void:
+## 넓은 파도 (12-18 '칼질 우선', 물보라 대신): 마지막 연타만 last_bonus_damage 더 — 물길 끝 너머 터짐은 없다.
+func test_pado_broad_wave_last_hit_bonus() -> void:
 	var s: PadoSkill = HERO.kit.dash.duplicate()
-	s.end_burst_radius = 150.0
+	s.last_bonus_damage = 30
 	player.facing = Vector2.RIGHT
-	var far := _enemy_at(Vector2(s.length + 120.0, 0))  # 물길 밖, 폭발 범위 안
-	var hp0: int = far.health.current
+	var on := _enemy_at(Vector2(200, 0))
+	on.health.max = 500
+	on.health.current = 500
+	var far := _enemy_at(Vector2(s.length + 120.0, 0))  # 물길 밖 (예전 물보라 자리)
+	var hp0: int = on.health.current
+	var hf: int = far.health.current
 	var run := s.cast(ctx, 0.0)
 	while not run.tick(1.0 / 60.0):
 		pass
-	assert_int(far.health.current).is_equal(hp0 - s.end_burst_damage)
+	assert_int(on.health.current).is_equal(hp0 - s.damage_per_hit * s.hit_count - 30)
+	assert_int(far.health.current).is_equal(hf)
+
+
+## 거듭 베기 (12-18 '칼질 우선', 소용돌이 대신): recut_time 동안 recut_interval마다 다시 벰 예약, 소용돌이(DamageZone) 없음.
+func test_recut_schedules_cuts_without_whirlpool() -> void:
+	var s: HaeryongSkill = HERO.kit.tap.duplicate()
+	assert_int(s.recut(ctx, Vector2.ZERO, Vector2.RIGHT)).is_equal(0)
+	s.recut_time = 2.0
+	assert_int(s.recut(ctx, Vector2.ZERO, Vector2.RIGHT)).is_equal(6)
+	s.cast(ctx, 0.0)
+	assert_int(get_children().filter(func(c: Node) -> bool: return c is DamageZone).size()).is_equal(0)
 
 
 func test_haeil_triple_waves_fan_out() -> void:

@@ -301,9 +301,9 @@ value = 4.0
 script = ExtResource("2_up")
 vfx_level_gain = 3
 id = &"reward_path"
-title = "칼바람 · 물길"
-description = "물결이 지나간 길에 4초간 물길이 남고
-파도격이 그 길을 따라 다시 친다"
+title = "칼바람 · 되짚어 베기"
+description = "4초 안에 파도격을 쓰면
+칼바람이 벤 길을 한 번 더 벤다"
 icon = ExtResource("icon_pado_long")
 color = Color(0.3, 0.6, 1, 1)
 max_stacks = 1
