@@ -1,19 +1,14 @@
 class_name OcclusionData
 extends Resource
-## 영웅 가림 처리 값 (HeroOcclusion, 사용자 12-17 '영웅이 뒤로 들어가면 흐려지던 투명해지던'):
-## 큰 적(크기 기준표 look_size 이상·우두머리급)의 발이 영웅 발보다 아래(화면 앞)이고 그림이 겹치면 그 적 몸을 영웅 위에 그린다.
-## 그때 영웅이 어디 있는지 보이게 하는 방법 둘 (스위치 '가림 처리'):
-##   1 가 = 가린 부분에만 영웅 실루엣(옅은 영웅 색 + 한지색 붓 윤곽)을 적 몸 위로 비춘다 (적은 불투명 그대로).
-##   2 나 = 영웅 둘레 타원만 적 몸을 붓결 가장자리로 옅게 (적 몸 국소 비침 — 메모 '적은 불투명'과 부딪힘, 보고서에 적음).
-## 0 = 끔: 지금 그대로 (영웅이 늘 모든 적 위에 그려진다). 12-18: 3 가림만(표시 없음)·4 붓 윤곽만 더함.
+## 영웅 가림 값 (HeroOcclusion). 사용자 12-17 '영웅이 뒤로 들어가면 덩그러니 다 보이면 어떡하니' → 12-18 '안 보이게 하는 게 현실적'
+## → 12-18 고름 '가림효과는 붓윤곽만': 큰 적(크기 기준표 look_size 이상·우두머리급)의 발이 영웅 발보다 아래(화면 앞)이고 그림이 겹치면
+## 그 적 몸이 영웅을 덮고, 가린 곳에는 영웅의 머리·무기·나아가는 쪽 가장자리만 한지색 끊긴 붓획으로 남는다 (채움 없음, 적은 불투명 그대로).
+## 다른 표시(흐린 몸·가림만·둘레 흐림)와 시험 스위치는 지웠다 (12-18).
 
 const PATH := "res://data/feel/occlusion.tres"
 
-## 방법 (사용자 12-18 '안 보이게 하는 게 현실적': 뒤면 실제로 가리고, 위치를 잃지 않을 최소 표시를 비교).
-## 숫자는 처음 시안 순서를 지킨다 (1·2가 먼저 나와 있었다).
-enum Mode { NOW = 0, FILL = 1, HOLE = 2, COVER = 3, OUTLINE = 4 }
-## NOW 지금(영웅이 늘 위) · COVER 가림만(표시 없음) · FILL 흐린 몸 · OUTLINE 붓 윤곽만 · HOLE 우두머리 둘레 흐림.
-@export_enum("지금:0", "흐린 몸:1", "둘레 흐림:2", "가림만:3", "붓 윤곽:4") var mode: int = Mode.NOW
+## 끄면 예전처럼 영웅이 늘 모든 적 위에 그려진다 (전후 촬영·시험용. 설정 화면에는 없다).
+@export var on: bool = true
 ## 이 크기(크기 기준표, 영웅 = 100) 이상이거나 우두머리급이면 가림 대상. 정예·중장 105~110.
 @export var min_look_size: float = 105.0
 ## 적 발이 영웅 발보다 이만큼(세계 px) 더 아래여야 앞으로 친다 (나란히 설 때 깜박임 막기).
@@ -21,27 +16,27 @@ enum Mode { NOW = 0, FILL = 1, HOLE = 2, COVER = 3, OUTLINE = 4 }
 ## 앞으로 칠 때 적 그림(스프라이트) z (적 노드 기준 상대값). 영웅 0 위, 기술 그림 층(5) 아래.
 @export var front_z: int = 1
 
-@export_group("가: 실루엣 비침")
-## 실루엣 채움 색 (한지), 영웅 원래 색과 섞는 비율 (1 = 채움 색만), 불투명도.
-@export var xray_fill: Color = Color(0.93, 0.89, 0.8, 1.0)
-@export_range(0.0, 1.0) var xray_fill_mix: float = 0.35
-@export_range(0.0, 1.0) var xray_alpha: float = 0.6
-## 붓 윤곽 (텍스처 px 두께)과 색: 적 몸(대개 어둡다) 위라 밝은 한지색.
-@export var xray_edge_px: float = 3.0
-@export var xray_edge: Color = Color(0.95, 0.92, 0.84, 0.95)
-
-## 붓 윤곽만(OUTLINE)일 때 윤곽 두께 (텍스처 px). 색은 xray_edge.
-@export var outline_px: float = 4.5
-
-@export_group("나: 둘레 옅게")
-## 옅게 하는 타원 반지름 (세계 px, 가로·세로). 영웅 키 약 164.
-@export var hole_rx: float = 64.0
-@export var hole_ry: float = 96.0
-## 타원 가운데 남는 적 몸 불투명도 (1 = 그대로).
-@export_range(0.0, 1.0) var hole_alpha: float = 0.28
-## 가장자리 번짐 폭 (반지름 비율), 붓결 거칠기.
-@export_range(0.0, 1.0) var hole_soft: float = 0.45
-@export_range(0.0, 1.0) var hole_grain: float = 0.3
+@export_group("붓 윤곽")
+## 붓획 색 (적 몸이 대개 어두워 밝은 한지색)과 두께 (영웅 텍스처 px, 자리마다 0.6~1.4배로 흔들림).
+@export var edge: Color = Color(0.95, 0.92, 0.84, 0.95)
+@export var edge_px: float = 6.0
+## 영웅 키 (세계 px, 네 영웅 평균 약 164). 머리·무기·앞쪽을 가르는 잣대.
+@export var body_h: float = 164.0
+## 머리: 발에서 키의 이 비율 위쪽만.
+@export_range(0.0, 1.0) var head_from: float = 0.66
+## 무기: 몸 가운데 줄에서 키의 이 비율보다 옆으로 나간 곳 (칼·창·팔 끝).
+@export_range(0.0, 1.0) var weapon_reach: float = 0.16
+## 앞쪽: 몸 가운데에서 본 방향이 보는 쪽과 이만큼(내적) 이상 맞는 가장자리.
+@export_range(-1.0, 1.0) var front_dot: float = 0.05
+## 끊김 (12-18 Codex 두 번째: 굵기 4.5→6, 앞쪽 내적 0.15→0.05, 머리 덜 끊김): 붓획 한 토막 길이 (영웅 텍스처 px)와 그 가운데 그려지는 몫.
+@export var dash_px: float = 14.0
+@export_range(0.0, 1.0) var dash_on: float = 0.72
+## 머리는 덜 끊는다 (Codex 12-18: 머리 둘레 65~75%가 이어져 보이게).
+@export_range(0.0, 1.0) var head_dash_on: float = 0.9
+## 초거대(이 크기 이상) 앞에서는 머리 구간을 이만큼 아래로 넓히고 끊김을 이만큼 줄인다 (Codex 12-18 두 번: 붉은 덩어리 속에서 영웅이 사라짐 → 거의 이어진 획, 0.12→0.25).
+@export var giant_size: float = 250.0
+@export var giant_head_more: float = 0.1
+@export var giant_dash_more: float = 0.25
 
 static var _default: OcclusionData
 
