@@ -107,3 +107,12 @@ func test_brush_cuts_same_pictures_as_clean() -> void:
 	f.mode = keep
 	assert_int(lists[0].size()).is_greater(0)
 	assert_array(lists[1]).is_equal(lists[0])
+
+
+## 맞은 뒤 남는 시간은 정리판 띠 수명과 같다 (사임당식은 맞기 전 칠해짐만 더함).
+func test_brush_after_hit_matches_clean_time() -> void:
+	var f := YiFinisherFrame.get_default()
+	var sw := YiSwingStroke._drawn(f.swing_hit, 0.12, 0.2)
+	assert_float(sw.draw).is_equal_approx(0.12, 0.001)
+	assert_float(sw.life() - sw.draw).is_equal_approx(0.2, 0.001)
+
