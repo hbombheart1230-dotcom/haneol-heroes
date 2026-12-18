@@ -54,7 +54,19 @@ func test_new_sheets_load_and_line_up() -> void:
 func test_gwanggaeto_skills_carry_cues() -> void:
 	var h := load(GW) as HeroData
 	assert_object(h.kit.tap.get("flip_cue")).is_not_null()
-	assert_object(h.kit.counter.get("flip_cue")).is_not_null()
+	assert_object(h.kit.counter.get("flip_cue")).is_null()  # 정복자 옥쇄: 사용자 20.12 '옥새 너무 가려' → 기본 지금 (스위치 '정복자 옥쇄')
+
+
+func test_seal_draft_drops_then_marks_after() -> void:
+	var c := load("res://data/vfx/flipbook/gw_conq_seal_split_cue.tres") as FlipbookCue
+	assert_int(c.flipbook.z_index).is_greater(0)  # 떨어짐·박힘은 위에 짧게
+	var halo := c.also[0]
+	var mark := c.also[1]
+	assert_int(halo.flipbook.z_index).is_less(c.flipbook.z_index)  # 뒤 먹 그늘: 옥쇄 바로 밑, 같은 시간 (Codex 12-18 뒤 흰·금 빛 누르기)
+	assert_float(halo.flipbook.length()).is_equal_approx(c.flipbook.length(), 0.001)
+	assert_int(mark.flipbook.z_index).is_less(0)  # 자국은 적 밑
+	assert_float(mark.delay).is_equal_approx(c.flipbook.length(), 0.01)  # 떨어짐이 끝나는 때 자국
+	assert_float(c.flipbook.length()).is_less(0.25)
 
 
 func test_star_rays_grow_break_and_clear() -> void:
