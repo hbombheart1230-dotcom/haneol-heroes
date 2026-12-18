@@ -41,8 +41,6 @@ extends SkillDef
 @export var finish_tail_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 칼선·끝 그림 (BladeStormFx).
 @export var look: BladeStormLook
-## 이번 칼질이 사임당 방식 시제품인가 (cast마다 정함, 그림만).
-var _swing := false
 
 
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
@@ -58,14 +56,11 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	ctx.player.grant_invulnerability(total + invuln_tail)
 	ctx.player.stand_left = maxf(ctx.player.stand_left, total + invuln_tail)
 	ctx.player.facing = dir
-	_swing = YiSwingStroke.on()  # 사임당 방식 시제품 (12-18): 정리판 그림 그대로, 칼질 박자대로 그어지며 자람
+	ctx.brush_only = YiBrushCast.on()  # 사임당식 전체판 (12-18): 칼마다 가는 붓 호, 끝 해일 = 해일 길을 따라 그어지는 붓획
 	BladeStormFx.body(ctx, self, dir, total)
-	if _swing:
-		YiSwingStroke.kalbaram(ctx, self, center, dir, n, gap)
-		YiSwingStroke.waves_ahead(ctx, self, center, dir, gap * (n - 1))
 	if BigMomentData.get_default().flag(&"kalbaram_release"):
 		ChargeRelease.play(ctx, self, c, center, dir)  # 큰 순간 시험판: 다른 충전 기술처럼 놓는 순간 (예전엔 안 불림)
-	if fx_beats:  # 짜인 연출: 칼끝 길 (영웅 → 부채 끝), 부채 안 적은 첫 칼에 몸 위 호 (마지막 큰 칼은 끝 해일 혼자 — Codex 12-15)
+	if fx_beats and not ctx.brush_only:  # 짜인 연출: 칼끝 길 (영웅 → 부채 끝), 부채 안 적은 첫 칼에 몸 위 호 (마지막 큰 칼은 끝 해일 혼자 — Codex 12-15)
 		var cone := ctx.enemies_in_radius(center, radius * 1.1).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position))
 		play_beats(center, dir, radius, func(p: float) -> Vector2: return center + dir * lerpf(30.0, radius, p),
 			FxBeatPlay.hits_of(cone, 0.0))
@@ -138,7 +133,9 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1
-	if not _swing:
+	if ctx.brush_only:
+		YiBrushCast.cut(ctx, center, dir, radius, cone_deg, k, vfx_level)
+	else:
 		BladeStormFx.cut(ctx, self, center, dir, k, n)
 	return hits
 
@@ -166,10 +163,12 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 		ctx.hit(en, dmg, true)
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
-	BladeStormFx.final(ctx, self, center, dir, not _swing)  # 사임당 방식: 큰 초승달은 YiSwingStroke가 먼저 그어 둠
-	if YiSwingStroke.wave_on() and not _swing:  # 정리판 끝 해일 띠: 판정 순간부터 (사임당식은 YiSwingStroke.waves_ahead가 미리)
-		for d in wave_dirs(dir):
-			YiSwingStroke.wave(self, center, d)
+	if ctx.brush_only:  # 큰 칼 = 붓 터짐 하나, 끝 해일 = 해일이 가는 동안 그 길을 따라 그어지는 획
+		YiBrushCast.apex(ctx, center + dir * radius, dir, vfx_level)  # 판정 끝 (Codex: 적 가운데 대신)
+		if look and look.final_shake > 0.0:
+			Feedback.shake(look.final_shake)
+	else:
+		BladeStormFx.final(ctx, self, center, dir)
 	_finish_wave(ctx, center, dir, 0)
 	for i in extra_waves:
 		var side := 1.0 if i % 2 == 0 else -1.0
@@ -178,15 +177,6 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 			maxi(roundi(charge_scaling.damage_at(min_damage, max_damage, c) * extra_wave_ratio) if charge_scaling else 1, 1))
 	if path_time > 0.0:  # 물길: 끝 해일이 간 길 (시작·끝·폭만 넘긴다)
 		YiWaterPath.leave(ctx, center, center + dir * (radius + finish_reach()), radius * 0.5, path_time, path_tex)
-
-
-## 끝 해일 방향들: 가운데, 세 갈래면 양옆으로 번갈아 spread_degrees씩.
-func wave_dirs(dir: Vector2) -> Array[Vector2]:
-	var out: Array[Vector2] = [dir]
-	for i in extra_waves:
-		var side := 1.0 if i % 2 == 0 else -1.0
-		out.append(dir.rotated(deg_to_rad(spread_degrees * float(floori(i / 2.0) + 1) * side)))
-	return out
 
 
 ## 끝 해일이 피해를 주며 가는 거리(px). 옅어지는 꼬리(finish_harm 뒤)는 넣지 않는다 (물길 피해도 같은 길이).
@@ -198,7 +188,9 @@ func finish_reach() -> float:
 func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) -> void:
 	if finish_wave == null:
 		return
-	var band := YiSwingStroke.wave_on()
+	if ctx.brush_only:  # 사임당식: 해일마다 그 길을 따라 해일 속도로 그어지는 획 (세 갈래면 셋)
+		YiBrushCast.line(ctx, center + dir * 30.0, center + dir * (radius + finish_reach()), vfx_level, 1.0,
+			(radius + finish_reach()) / maxf(finish_speed, 1.0))
 	var s := finish_scale * radius / 250.0
 	ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 		pr.direction = dir
@@ -211,8 +203,8 @@ func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) ->
 		pr.size_scale = s
 		pr.art = finish_wave
 		pr.art_size = finish_wave_size
+		pr.visible = not ctx.brush_only  # 사임당식: 그림은 붓획이 (판정은 그대로)
 		pr.wave_style = true
-		pr.visible = not band  # 사임당식·정리판: 한 장 파도 대신 물 띠 (판정은 그대로)
 		if dmg <= 0:
 			pr.ignore_collisions = true
 			pr.monitoring = false)

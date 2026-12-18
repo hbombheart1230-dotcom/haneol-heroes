@@ -92,21 +92,6 @@ func strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, re
 		_strips.pop_front()
 
 
-## 칼질 띠를 사임당 방식으로 (12-18): 칠함 곡선으로 그어지고 판정 순간 가장 굵고 진하며 끝이 가늘게 마른다 (SwingStripData).
-func swing(tex: Texture2D, a: Vector2, b: Vector2, width: float, bright: float, sw: SwingStripData) -> void:
-	var n := _strips.size()
-	strip(tex, a, b, width, sw.life(), sw.draw, 1.0, bright)
-	if _strips.size() > n or (n > 0 and _strips[-1]["tex"] == tex):
-		_strips[-1]["swing"] = sw
-
-
-## 움직이는 칼질 띠 (12-18 사방 검기 붓 꼬리): 머리가 from에서 dir로 speed px/s, move초 나아가고 꼬리는 tail px 뒤를 따라감.
-func swing_follow(tex: Texture2D, from: Vector2, dir: Vector2, speed: float, move: float, tail: float, width: float, bright: float, sw: SwingStripData) -> void:
-	strip(tex, from, from + dir, width, sw.life(), sw.draw, 1.0, bright)
-	if not _strips.is_empty() and _strips[-1]["tex"] == tex:
-		_strips[-1].merge({"swing": sw, "from": from, "vel": dir * speed, "move": move, "tail": tail})
-
-
 ## 기술 데이터의 띠 설정으로 펼친다.
 func strip_for(d: SkillVfxData, a: Vector2, b: Vector2, level: int = 0, width: float = -1.0) -> void:
 	if d and (d.strip or d.strip_sheet):
@@ -138,7 +123,7 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 	elif d.decal_align and dir.length_squared() > 0.0001:
 		base_rot = dir.angle() - deg_to_rad(d.decal_angle_deg)
 	var pl := FxCoverage.plan(d, level, fit_radius, pieces.stage, FxCoverage.view_width(self))  # 화면 덮기 상한
-	var size := float(pl["size"]) * StrikePeak.beat_k(d, GameTime.now_ms())  # 사임당식 울돌목: 뒤 박자일수록 작게
+	var size := float(pl["size"])
 	var bright := d.bright_for(level)
 	ground.mark(d, pos, level, float(pl["ground_k"]))
 	if not GrowthStep.on(d.decal_from_stage, level):
@@ -155,7 +140,7 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 	for i in (0 if d.piece_count > 0 else d.layers_for(level)):
 		_items.append({"data": d, "pos": pos, "rot": base_rot + feel.decal_layer_turn * i,
 			"spin": d.decal_spin * (1.0 if i % 2 == 0 else -1.0), "size": size * pow(feel.decal_layer_shrink, i),
-			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": pl["grow"], "peak": StrikePeak.hold_of(d),
+			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": pl["grow"],
 			"glow_k": pl["glow_k"], "glow": VfxRamp.glow_of(d.ramp, d.glow_for(level)) * float(pl["light"]) if i == 0 else 0.0,
 			"shape": float(pl["light"]) if i == 0 else 0.0})  # 안 다 모양 빛: 첫 겹에만, 화면 덮기 빛 상한(light) 따라
 	if d.ring_for(level):
@@ -212,11 +197,6 @@ func step(delta: float) -> void:
 	i = _strips.size() - 1
 	while i >= 0:
 		_strips[i]["t"] = float(_strips[i]["t"]) + delta
-		if _strips[i].has("vel") and float(_strips[i]["t"]) <= float(_strips[i]["move"]) + delta:  # 움직이는 띠: 머리 나아감, 꼬리 따라감
-			var s := _strips[i]
-			s["b"] = (s["b"] as Vector2) + (s["vel"] as Vector2) * delta
-			var gone := (s["b"] as Vector2) - (s["from"] as Vector2)
-			s["a"] = (s["b"] as Vector2) - gone.limit_length(float(s["tail"]))
 		if float(_strips[i]["t"]) >= float(_strips[i]["life"]):
 			_strips.remove_at(i)
 		i -= 1
@@ -232,9 +212,6 @@ func step(delta: float) -> void:
 func _shape(it: Dictionary) -> Vector3:
 	var d: SkillVfxData = it["data"]
 	var k := float(it["t"]) / float(it["life"])
-	var hold := float(it.get("peak", -1.0))
-	if hold >= 0.0:  # 맞는 순간 최대 (StrikePeak): 다 큰 크기로 바로, 머문 뒤 가장자리부터 갉아짐
-		return Vector3(k, float(it["size"]) * float(it.get("grow", d.decal_grow)), 1.0 - clampf((k - hold) / maxf(1.0 - hold, 0.001), 0.0, 1.0))
 	var s := float(it["size"]) * lerpf(1.0, float(it.get("grow", d.decal_grow)), 1.0 - pow(1.0 - k, 2.0))
 	var owned := StrokeReveal.owns(d)
 	var appear := 1.0 if owned else minf(float(it["t"]) / maxf(d.decal_fade_in, 0.001), 1.0)  # 그어짐: 커지며 나타나지 않고 칠해진다
@@ -250,7 +227,7 @@ func _draw() -> void:
 		if not feet.is_empty():
 			sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data(), d.band_inner_uv),
 				BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
-		if StrokeReveal.wants(d, float(it["t"])) and float(it.get("peak", -1.0)) < 0.0:
+		if StrokeReveal.wants(d, float(it["t"])):
 			continue  # 칠함 층에서 (_draw_stroke)
 		var b := float(it["bright"])
 		var tex := d.decal_at(float(it["t"]))
@@ -270,7 +247,7 @@ func _draw_stroke() -> void:
 	for it in _items:
 		var d: SkillVfxData = it["data"]
 		var t := float(it["t"])
-		if not StrokeReveal.wants(d, t) or float(it.get("peak", -1.0)) >= 0.0:
+		if not StrokeReveal.wants(d, t):
 			continue
 		var tex := d.decal_at(t)
 		if tex == null:
@@ -305,14 +282,11 @@ func _draw_strip(s: Dictionary) -> void:
 	var a: Vector2 = s["a"]
 	var d: Vector2 = (s["b"] as Vector2) - a
 	var t := float(s["t"])
-	var sw: SwingStripData = s.get("swing")
-	var k := sw.shown(t) if sw else minf(t / float(s["reveal"]), 1.0)
-	var life := sw.alive(t) if sw else 1.0 - t / float(s["life"])
-	var w := float(s["w"]) * (sw.volume(t) * sw.width_k if sw else 1.0)
-	var br := float(s["bright"]) * (sw.ink(t) * sw.bright_k if sw else 1.0)
-	var lead := sw.tail_lead if sw else st.strip_tail_lead
-	var n := maxi(sw.slices if sw else st.strip_slices, 1)
-	var seed := int(absf(a.x) * 7.0 + absf(a.y) * 13.0)  # 칼질 띠: 띠마다 다르게 갉아짐
+	var k := minf(t / float(s["reveal"]), 1.0)
+	var life := 1.0 - t / float(s["life"])
+	var w := float(s["w"])
+	var br := float(s["bright"])
+	var n := maxi(st.strip_slices, 1)
 	var shown := d.length() * k
 	var tw := float(tex.get_width())
 	draw_set_transform(a, d.angle(), Vector2.ONE)
@@ -320,12 +294,12 @@ func _draw_strip(s: Dictionary) -> void:
 		var u0 := float(i) / n  # 보이는 길이 중 이 조각의 시작 (0 = 꼬리)
 		var u1 := float(i + 1) / n
 		var head := u1  # 머리 쪽일수록 늦게 사라지고 펼쳐질 때 부푼다
-		var alpha := sw.slice_alpha(t, head, seed + i) if sw else clampf(life * (1.0 + lead) - (1.0 - head) * lead, 0.0, 1.0)
+		var alpha := clampf(life * (1.0 + st.strip_tail_lead) - (1.0 - head) * st.strip_tail_lead, 0.0, 1.0)
 		if alpha <= 0.0:
 			continue
 		var swell := 1.0 + st.strip_head_swell * (1.0 - k) * head
-		var ww := w * (sw.profile((u0 + u1) * 0.5 * k) * lerpf(0.45, 1.0, alpha) * sw.head_cap((u0 + u1) * 0.5) if sw else swell * lerpf(0.75, 1.0, head))
-		draw_texture_rect_region(tex, Rect2(shown * u0, -ww * 0.5, shown * (u1 - u0) + 1.0, ww),
+		var sw := w * swell * lerpf(0.75, 1.0, head)
+		draw_texture_rect_region(tex, Rect2(shown * u0, -sw * 0.5, shown * (u1 - u0) + 1.0, sw),
 			Rect2(tw * (1.0 - k) + tw * k * u0, 0.0, tw * k * (u1 - u0), tex.get_height()),
 			data.ink_color(br, alpha) if data else Color(br, 0.0, 0.0, alpha))
 

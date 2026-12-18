@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BrushStrokeData" format=3]
+
+; 순신 효과 '사임당식' (12-18; Codex 지적 '붓획 진하기·폭 조금 낮추기' → 진하기 0.95→0.75, 폭 84→70): 부채를 따라 그어지는 물결 붓획 하나 + 끝 정점 붓 터짐 하나 (Codex image_gen, assets/concept/vfx_src/brush).
+[ext_resource type="Script" path="res://scripts/data/brush_stroke_data.gd" id="1_bs"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/brush_stroke_body.png" id="2_body"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/brush_apex_splash.png" id="3_splash"]
+
+[resource]
+tint = Color(1, 1, 1, 0.75)
+script = ExtResource("1_bs")
+body_tex = ExtResource("2_body")
+width_px = 70.0
+radius_k = 0.78
+wobble_px = 8.0
+hold = 0.18
+dry = 0.3
+splash_tex = ExtResource("3_splash")
+splash_size = Vector2(210, 125)
+splash_draw = 0.22
+splash_hold = 0.2
+splash_dry = 0.35

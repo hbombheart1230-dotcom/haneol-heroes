@@ -284,18 +284,6 @@ static func vfx_strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time
 			instance.decals.ink_shadow.add_strip(tex, a, b, width * shadow_size, shadow, time)
 
 
-## 칼질 띠 사임당 방식 (12-18 시제품): VfxDecals.swing.
-static func vfx_swing(tex: Texture2D, a: Vector2, b: Vector2, width: float, bright: float, sw: SwingStripData) -> void:
-	if instance and instance.decals and sw:
-		instance.decals.swing(tex, a, b, width, bright, sw)
-
-
-static func vfx_swing_follow(tex: Texture2D, from: Vector2, dir: Vector2, speed: float, move: float, tail: float, width: float,
-		bright: float, sw: SwingStripData) -> void:
-	if instance and instance.decals and sw:
-		instance.decals.swing_follow(tex, from, dir, speed, move, tail, width, bright, sw)
-
-
 ## 공통 타격감 수치 (Feedback이 없으면 기본값 → 테스트 안전).
 static func feel_data() -> CombatFeelData:
 	if instance and instance.feel:
