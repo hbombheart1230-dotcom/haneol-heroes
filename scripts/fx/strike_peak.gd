@@ -10,9 +10,12 @@ static var _beats := {}
 
 ## 박자마다 줄어듦 (12-18 메인 '울돌목 뒤 박자 터짐은 0.8배씩, 첫 벰이 가장 크게'): 사임당식에서 beat_shrink_vfx 그림이
 ## 한 기술 동안(beat_window초) 다시 터질 때마다 박자 수만큼 beat_shrink배 (같은 박자 = beat_gap초 안, 여러 적 같이).
-static func beat_k(d: SkillVfxData, now_ms: int) -> float:
+## 여러 장 그림(FlipbookData, beat_shrink_flips)도 같은 규칙 (울돌목 큰 흰 별 거품 터짐).
+static func beat_k(d: Resource, now_ms: int) -> float:
 	var f := YiFinisherFrame.get_default()
-	if d == null or not f.is_brush() or not f.beat_shrink_vfx.has(d):
+	if d == null or not f.is_brush():
+		return 1.0
+	if not ((d is SkillVfxData and f.beat_shrink_vfx.has(d)) or (d is FlipbookData and f.beat_shrink_flips.has(d))):
 		return 1.0
 	var id := d.get_instance_id()
 	var b: Array = _beats.get(id, [-1_000_000, -1_000_000, 0])

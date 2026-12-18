@@ -51,13 +51,13 @@ static func cue(c: FlipbookCue, stage: int, pos: Vector2, dir: Vector2, r: float
 	var fit := r * c.fit_k if c.fit_k > 0.0 else 0.0
 	var delay := c.delay + extra
 	if delay <= 0.0:
-		spawn(c.flipbook, parent, at, fwd, fit)
+		spawn(c.flipbook, parent, at, fwd, fit * StrikePeak.beat_k(c.flipbook, GameTime.now_ms()))  # 사임당식 울돌목: 뒤 박자일수록 작게
 		return
 	var ref: WeakRef = weakref(parent)
 	parent.get_tree().create_timer(delay, false, true).timeout.connect(func() -> void:
 		var p := ref.get_ref() as Node
 		if p and p.is_inside_tree():
-			spawn(c.flipbook, p, at, fwd, fit))
+			spawn(c.flipbook, p, at, fwd, fit * StrikePeak.beat_k(c.flipbook, GameTime.now_ms())))
 
 
 func setup(d: FlipbookData, dir: Vector2, fit: float) -> void:

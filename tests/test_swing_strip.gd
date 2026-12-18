@@ -95,3 +95,16 @@ func test_uldolmok_beats_shrink() -> void:
 	f.mode = YiFinisherFrame.Mode.CLEAN
 	assert_float(StrikePeak.beat_k(d, 105100)).is_equal(1.0)
 	f.mode = keep
+
+
+## 울돌목 큰 흰 별 거품 터짐(여러 장 그림)도 박자마다 0.8배 (12-18 메인).
+func test_foam_flip_beats_shrink() -> void:
+	var f := YiFinisherFrame.get_default()
+	var keep := f.mode
+	f.mode = YiFinisherFrame.Mode.BRUSH
+	var fb: FlipbookData = f.beat_shrink_flips[0]
+	assert_float(StrikePeak.beat_k(fb, 200000)).is_equal(1.0)
+	assert_float(StrikePeak.beat_k(fb, 200100)).is_equal_approx(f.beat_shrink, 0.001)
+	assert_float(StrikePeak.beat_k(FlipbookData.new(), 200200)).is_equal(1.0)
+	f.mode = keep
+

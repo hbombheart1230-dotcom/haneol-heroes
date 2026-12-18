@@ -51,6 +51,7 @@ enum Mode { NOW, CLEAN, BRUSH }
 @export var peak_hold: float = 0.3
 ## 박자마다 줄어드는 터짐 그림 (StrikePeak.beat_k): 울돌목 맞음·터짐 — 첫 벰이 가장 크고 뒤 박자마다 beat_shrink배.
 @export var beat_shrink_vfx: Array[SkillVfxData] = []
+@export var beat_shrink_flips: Array[FlipbookData] = []
 @export var beat_shrink: float = 0.8
 @export var beat_window: float = 1.0
 @export var beat_gap: float = 0.03
