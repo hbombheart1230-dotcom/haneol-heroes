@@ -12,6 +12,10 @@
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_hit.tres" id="10_hit"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_blade.tres" id="11_blade"]
 
+[sub_resource type="AtlasTexture" id="band_body"]
+atlas = ExtResource("8_band")
+region = Rect2(320, 0, 448, 209)
+
 [resource]
 script = ExtResource("1_fr")
 mode = 2
@@ -20,7 +24,7 @@ clean_beats = ExtResource("3_beats")
 swing_cut = ExtResource("5_cut")
 swing_final = ExtResource("6_final")
 swing_wave = ExtResource("7_wave")
-swing_wave_tex = ExtResource("8_band")
+swing_wave_tex = SubResource("band_body")
 clean_wave = ExtResource("9_cw")
 swing_hit = ExtResource("10_hit")
 swing_blade = ExtResource("11_blade")

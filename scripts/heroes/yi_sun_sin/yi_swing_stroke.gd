@@ -83,16 +83,33 @@ static func kalbaram(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir
 		_later(ctx, total - f.swing_final.peak_t(), func() -> void: _final(s, center, dir, f.swing_final))
 
 
-## 끝 해일 하나 (사임당식·정리판 둘 다, 지금 값은 예전 한 장 그림): 한 장 파도 그림 대신 물 띠가 판정 길(a → b)을 판정 시간(draw초) 동안 꼬리 → 머리로 칠해지며 나아감.
-static func wave(s: BladeStormSkill, a: Vector2, b: Vector2, draw: float) -> bool:
+## 끝 해일 띠를 쓰는가 (사임당식·정리판): 그러면 한 장 파도 그림은 숨김 (판정은 그대로).
+static func wave_on() -> bool:
 	var f := YiFinisherFrame.get_default()
-	var brush := on()
-	var base := f.swing_wave if brush else (f.clean_wave if f.mode == YiFinisherFrame.Mode.CLEAN else null)
-	if base == null or f.swing_wave_tex == null:
-		return false
-	var sw := _drawn(base, maxf(draw, 0.05)) if brush else base  # 사임당식: 판정 시간 동안 머리가 나아가며 칠해짐 (정리판은 0.08초)
-	Feedback.vfx_swing(f.swing_wave_tex, a, b, s.radius * f.swing_wave_w_k, 1.0, sw)
-	return true
+	return f.swing_wave_tex != null and (f.swing_wave if on() else (f.clean_wave if f.mode == YiFinisherFrame.Mode.CLEAN else null)) != null
+
+
+## 사임당식 끝 해일: 머리가 마지막 큰 칼(total초) 판정 순간 앞줄 적 너머에 닿아 가장 굵고 진하게, 그 전에 칠해지기 시작.
+static func waves_ahead(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, total: float) -> void:
+	var f := YiFinisherFrame.get_default()
+	if f.swing_wave == null or not wave_on():
+		return
+	_later(ctx, total - f.swing_wave.peak_t(), func() -> void:
+		for d in s.wave_dirs(dir):
+			wave(s, center, d))
+
+
+## 끝 해일 하나: 한 장 파도 그림 대신 물 띠가 영웅 → 앞줄 적 너머(wave_len px)를 꼬리 → 머리로 칠해지며 나아감
+## (사임당식 swing_wave: 판정 순간 머리 도착, 정리판 clean_wave: 판정 순간부터 0.08초). 먹 윤곽 먼저, 물 띠 위에.
+static func wave(s: BladeStormSkill, center: Vector2, dir: Vector2) -> void:
+	var f := YiFinisherFrame.get_default()
+	var sw := f.swing_wave if on() else f.clean_wave
+	if sw == null or f.swing_wave_tex == null:
+		return
+	var w := f.swing_wave_w
+	var b := center + dir * f.swing_wave_len
+	Feedback.vfx_swing(f.swing_wave_tex, center, b + dir * w * 0.05, w * f.swing_wave_rim_k, f.swing_wave_rim_bright, sw)
+	Feedback.vfx_swing(f.swing_wave_tex, center, b, w, 1.0, sw)
 
 
 ## BladeStormFx.final의 큰 초승달 자리 그대로, 사임당 방식으로.

@@ -62,6 +62,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	BladeStormFx.body(ctx, self, dir, total)
 	if _swing:
 		YiSwingStroke.kalbaram(ctx, self, center, dir, n, gap)
+		YiSwingStroke.waves_ahead(ctx, self, center, dir, gap * (n - 1))
 	if BigMomentData.get_default().flag(&"kalbaram_release"):
 		ChargeRelease.play(ctx, self, c, center, dir)  # 큰 순간 시험판: 다른 충전 기술처럼 놓는 순간 (예전엔 안 불림)
 	if fx_beats:  # 짜인 연출: 칼끝 길 (영웅 → 부채 끝), 부채 안 적은 첫 칼에 몸 위 호 (마지막 큰 칼은 끝 해일 혼자 — Codex 12-15)
@@ -166,6 +167,9 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
 	BladeStormFx.final(ctx, self, center, dir, not _swing)  # 사임당 방식: 큰 초승달은 YiSwingStroke가 먼저 그어 둠
+	if YiSwingStroke.wave_on() and not _swing:  # 정리판 끝 해일 띠: 판정 순간부터 (사임당식은 YiSwingStroke.waves_ahead가 미리)
+		for d in wave_dirs(dir):
+			YiSwingStroke.wave(self, center, d)
 	_finish_wave(ctx, center, dir, 0)
 	for i in extra_waves:
 		var side := 1.0 if i % 2 == 0 else -1.0
@@ -174,6 +178,15 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 			maxi(roundi(charge_scaling.damage_at(min_damage, max_damage, c) * extra_wave_ratio) if charge_scaling else 1, 1))
 	if path_time > 0.0:  # 물길: 끝 해일이 간 길 (시작·끝·폭만 넘긴다)
 		YiWaterPath.leave(ctx, center, center + dir * (radius + finish_reach()), radius * 0.5, path_time, path_tex)
+
+
+## 끝 해일 방향들: 가운데, 세 갈래면 양옆으로 번갈아 spread_degrees씩.
+func wave_dirs(dir: Vector2) -> Array[Vector2]:
+	var out: Array[Vector2] = [dir]
+	for i in extra_waves:
+		var side := 1.0 if i % 2 == 0 else -1.0
+		out.append(dir.rotated(deg_to_rad(spread_degrees * float(floori(i / 2.0) + 1) * side)))
+	return out
 
 
 ## 끝 해일이 피해를 주며 가는 거리(px). 옅어지는 꼬리(finish_harm 뒤)는 넣지 않는다 (물길 피해도 같은 길이).
@@ -185,7 +198,7 @@ func finish_reach() -> float:
 func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) -> void:
 	if finish_wave == null:
 		return
-	var band := YiSwingStroke.wave(self, center, center + dir * finish_reach(), finish_harm if finish_harm > 0.0 else finish_life)
+	var band := YiSwingStroke.wave_on()
 	var s := finish_scale * radius / 250.0
 	ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 		pr.direction = dir

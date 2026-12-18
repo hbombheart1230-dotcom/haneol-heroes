@@ -30,10 +30,16 @@ enum Mode { NOW, CLEAN, BRUSH }
 @export var swing_blade: SwingStripData
 @export var blade_w_k: float = 1.0
 ## 끝 해일 (12-18 사용자 '막타 큰 덩어리 파도'): 한 장 그림 대신 순신 물 띠(wave_band)가 판정 길을 따라 꼬리 → 머리로 칠해지며 나아감.
-## 폭 = 기술 반경 × wave_w_k.
+## 폭 wave_w px(화면 가로 약 40%, 20.14 파도 폭), 그림 길이 wave_len px (판정 168px은 그대로, 그림만 앞줄 적 너머까지).
+## 그림은 wave_band.png의 굵은 몸(가는 꼬리 뺀 오른쪽 448px, yi_finisher_frame.tres AtlasTexture) — 짧게 줄여도 꼬리 실만 보이지 않게.
+## 12-18 메인 '물띠가 안 보임': 같은 띠를 먼저 짙은 먹으로 조금 넓게(rim_k, 밝기 rim_bright) 깔아 가장자리 먹 윤곽,
+## 그 위 물 띠(남색 몸·머리 흰 포말) — 청록 바다에서 한눈에 보이게.
 @export var swing_wave: SwingStripData
 @export var swing_wave_tex: Texture2D
-@export var swing_wave_w_k: float = 0.28
+@export var swing_wave_w: float = 290.0
+@export var swing_wave_len: float = 320.0
+@export var swing_wave_rim_k: float = 1.14
+@export var swing_wave_rim_bright: float = 0.06
 ## 정리판 끝 해일 띠 (12-18 사용자 '정리판도 막타 파도 같이 개선'): 같은 물 띠를 정리판 박자(0.08초에 그어짐)로.
 @export var clean_wave: SwingStripData
 
