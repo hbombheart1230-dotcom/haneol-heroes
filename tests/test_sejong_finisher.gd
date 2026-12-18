@@ -178,7 +178,7 @@ func test_two_rings_hit_the_core_once() -> void:
 	skill.launch_px = 0.0
 	ctx.skill = skill
 	skill.cast(ctx, 0.0)
-	var rings := _rings()
+	var rings := _rings().filter(func(o: OrbitGlyphs) -> bool: return not o.show_only)  # 띠 줄(보이기만)은 빼고 (12-18)
 	assert_int(rings.size()).is_equal(2)
 	var before := foe.health.current
 	for o in rings:
