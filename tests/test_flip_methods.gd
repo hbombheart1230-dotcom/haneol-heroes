@@ -1,7 +1,6 @@
 extends GdUnitTestSuite
 ## 여러 장 효과 방법 2·3 (12-17): 장 사이 섞기 몫(FlipbookData.mix_at)·타격 칸 시각(hit_time)·성좌진 코드 빛살(StarRayFx)·광개토 걸이.
 
-const SEAL := "res://data/vfx/flipbook/gw_conq_seal.tres"
 const WAVE := "res://data/vfx/flipbook/gw_quake_wave.tres"
 const GW := "res://data/heroes/gwanggaeto.tres"
 
@@ -42,31 +41,18 @@ func test_hit_time_is_hit_frame_start() -> void:
 
 
 func test_new_sheets_load_and_line_up() -> void:
-	for p in [SEAL, WAVE]:
+	for p in [WAVE]:
 		var d := load(p) as FlipbookData
 		assert_object(d.atlas).is_not_null()
 		assert_int(d.count()).is_equal(6)
 		assert_bool(d.rotate_with_dir).is_false()  # 위에서 본 바닥: 돌리지 않음
 	assert_float((load(WAVE) as FlipbookData).blend).is_greater(0.0)  # 방법 3: 퍼지는 고리는 장 사이 섞기
-	assert_float((load(SEAL) as FlipbookData).hit_time()).is_greater(0.0)  # 떨어지는 칸 뒤에 박힘
 
 
 func test_gwanggaeto_skills_carry_cues() -> void:
 	var h := load(GW) as HeroData
 	assert_object(h.kit.tap.get("flip_cue")).is_not_null()
-	assert_object(h.kit.counter.get("flip_cue")).is_null()  # 정복자 옥쇄: 사용자 20.12 '옥새 너무 가려' → 기본 지금 (스위치 '정복자 옥쇄')
-
-
-func test_seal_draft_drops_then_marks_after() -> void:
-	var c := load("res://data/vfx/flipbook/gw_conq_seal_split_cue.tres") as FlipbookCue
-	assert_int(c.flipbook.z_index).is_greater(0)  # 떨어짐·박힘은 위에 짧게
-	var halo := c.also[0]
-	var mark := c.also[1]
-	assert_int(halo.flipbook.z_index).is_less(c.flipbook.z_index)  # 뒤 먹 그늘: 옥쇄 바로 밑, 같은 시간 (Codex 12-18 뒤 흰·금 빛 누르기)
-	assert_float(halo.flipbook.length()).is_equal_approx(c.flipbook.length(), 0.001)
-	assert_int(mark.flipbook.z_index).is_less(0)  # 자국은 적 밑
-	assert_float(mark.delay).is_equal_approx(c.flipbook.length(), 0.01)  # 떨어짐이 끝나는 때 자국
-	assert_float(c.flipbook.length()).is_less(0.25)
+	assert_bool("flip_cue" in h.kit.counter).is_false()  # 정복자 옥쇄: 사용자 20.13 '옥쇄는 지금이 좋아' → 한 장 도장으로 고정, 여러 장·시안 지움
 
 
 func test_star_rays_grow_break_and_clear() -> void:
