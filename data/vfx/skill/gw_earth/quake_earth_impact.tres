@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 뇌진격 '지진' 착지 (12-18): 금 불똥·빛·고리·여러 장 대신 흙 부스러기 몇 개만 (소리·떨림·무대 장치는 ctx.impact 그대로).
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+
+[resource]
+script = ExtResource("1_vfx")
+shape = 3
+count = 9
+aim = 0
+speed = Vector2(220, 460)
+damping = 7.0
+spawn_radius = 60.0
+life = Vector2(0.3, 0.55)
+size = Vector2(12, 20)
+size_end = 0.3
+align_to_velocity = true
+stretch = 1.6
+color = Color(0.33, 0.26, 0.19, 0.9)
+color_end = Color(0.25, 0.2, 0.15, 0)
+glow = 0.0
+gold_ring = false
