@@ -362,46 +362,7 @@ items = Array[Dictionary]([{
 "res": "res://data/feel/stop_budget.tres",
 "values": [0, 1, 2]
 }, {
-"default": 0,
-"id": &"haeryong_size",
-"label": "해룡참 크기",
-"names": ["작게", "반", "지금"],
-"parts": [{
-"prop": "dragon_every",
-"res": "res://data/heroes/look/haeryong_look.tres",
-"values": [3, 1, 1]
-}, {
-"prop": "size_k",
-"res": "res://data/heroes/look/haeryong_look.tres",
-"values": [0.8, 0.6, 1.0]
-}, {
-"prop": "linger_k",
-"res": "res://data/heroes/look/haeryong_look.tres",
-"values": [1.0, 0.5, 1.0]
-}, {
-"prop": "twins",
-"res": "res://data/heroes/look/haeryong_look.tres",
-"values": [false, false, true]
-}, {
-"prop": "rebeat_dragon",
-"res": "res://data/heroes/look/haeryong_look.tres",
-"values": [false, false, true]
-}, {
-"prop": "rebeat_crest",
-"res": "res://data/heroes/look/haeryong_look.tres",
-"values": [false, false, true]
-}, {
-"prop": "crest_count",
-"res": "res://data/heroes/look/haeryong_look.tres",
-"values": [3, 0, 0]
-}, {
-"prop": "crest_alpha",
-"res": "res://data/heroes/look/haeryong_look.tres",
-"values": [0.75, 1.0, 1.0]
-}],
-"values": [0, 1, 2]
-}, {
-"default": 2,
+"default": 1,
 "id": &"yi_finisher_frame",
 "label": "순신 4타 틀",
 "names": ["사임당식", "정리판 A", "지금"],
