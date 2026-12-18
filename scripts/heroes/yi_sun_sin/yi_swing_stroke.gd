@@ -45,6 +45,17 @@ static func kalbaram(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir
 		_later(ctx, total - f.swing_final.peak_t(), func() -> void: _final(s, center, dir, f.swing_final))
 
 
+## 끝 해일 하나: 한 장 파도 그림 대신 물 띠가 판정 길(a → b)을 판정 시간(draw초) 동안 꼬리 → 머리로 칠해지며 나아감.
+static func wave(s: BladeStormSkill, a: Vector2, b: Vector2, draw: float) -> bool:
+	var f := YiFinisherFrame.get_default()
+	if f.swing_wave == null or f.swing_wave_tex == null:
+		return false
+	var sw := f.swing_wave.duplicate() as SwingStripData
+	sw.draw = maxf(draw, 0.05)
+	Feedback.vfx_swing(f.swing_wave_tex, a, b, s.radius * f.swing_wave_w_k, 1.0, sw)
+	return true
+
+
 ## BladeStormFx.final의 큰 초승달 자리 그대로, 사임당 방식으로.
 static func _final(s: BladeStormSkill, center: Vector2, dir: Vector2, sw: SwingStripData) -> void:
 	var l := s.look

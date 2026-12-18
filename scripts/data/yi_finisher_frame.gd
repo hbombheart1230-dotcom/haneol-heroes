@@ -30,6 +30,11 @@ enum Mode { NOW, CLEAN, BRUSH }
 ## 칠함 곡선으로 자라고, 판정 순간 가장 굵고 진하며, 지나면 끝이 가늘어지며 마른다 (SwingStripData).
 @export var swing_cut: SwingStripData
 @export var swing_final: SwingStripData
+## 끝 해일 (12-18 사용자 '막타 큰 덩어리 파도'): 한 장 그림 대신 순신 물 띠(wave_band)가 판정 길을 따라 꼬리 → 머리로 칠해지며 나아감.
+## 폭 = 기술 반경 × wave_w_k.
+@export var swing_wave: SwingStripData
+@export var swing_wave_tex: Texture2D
+@export var swing_wave_w_k: float = 0.28
 
 static var _d: YiFinisherFrame
 

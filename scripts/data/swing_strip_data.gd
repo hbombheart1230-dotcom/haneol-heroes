@@ -16,6 +16,8 @@ extends Resource
 @export var taper_in: float = 0.12
 @export var taper_out: float = 0.4
 @export var tail_min: float = 0.2
+## 길이 따라 굵기 직선: x = 꼬리(붓 닿은 곳) → y = 머리 (사임당 띠: 꼬리 0.75, 머리 부풂 1.3).
+@export var along: Vector2 = Vector2(1, 1)
 ## 판정 순간 밝기(먹) 더함, 마를 때 꼬리가 앞서 마르는 정도.
 @export var ink_peak: float = 0.35
 @export var tail_lead: float = 0.6
@@ -55,7 +57,7 @@ func volume(t: float) -> float:
 func profile(q: float) -> float:
 	var a := smoothstep(0.0, taper_in, q) if taper_in > 0.0 else 1.0
 	var b := lerpf(tail_min, 1.0, smoothstep(0.0, taper_out, 1.0 - q)) if taper_out > 0.0 else 1.0
-	return maxf(a * b, 0.05)
+	return maxf(a * b * lerpf(along.x, along.y, q), 0.05)
 
 
 ## 밝기 배율: 판정 순간 가장 진함.

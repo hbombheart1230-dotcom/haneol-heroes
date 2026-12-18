@@ -185,6 +185,7 @@ func finish_reach() -> float:
 func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) -> void:
 	if finish_wave == null:
 		return
+	var band := _swing and YiSwingStroke.wave(self, center, center + dir * finish_reach(), finish_harm if finish_harm > 0.0 else finish_life)
 	var s := finish_scale * radius / 250.0
 	ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 		pr.direction = dir
@@ -198,6 +199,7 @@ func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) ->
 		pr.art = finish_wave
 		pr.art_size = finish_wave_size
 		pr.wave_style = true
+		pr.visible = not band  # 사임당식: 한 장 파도 대신 물 띠 (판정은 그대로)
 		if dmg <= 0:
 			pr.ignore_collisions = true
 			pr.monitoring = false)

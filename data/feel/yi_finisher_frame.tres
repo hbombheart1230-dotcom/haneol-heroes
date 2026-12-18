@@ -7,6 +7,8 @@
 [ext_resource type="Resource" path="res://data/heroes/look/yi_brush_stroke.tres" id="4_brush"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_cut.tres" id="5_cut"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_final.tres" id="6_final"]
+[ext_resource type="Resource" path="res://data/heroes/look/yi_swing_wave.tres" id="7_wave"]
+[ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="8_band"]
 
 [resource]
 script = ExtResource("1_fr")
@@ -19,3 +21,5 @@ cut_width_k = 0.45
 cut_hold = 0.05
 swing_cut = ExtResource("5_cut")
 swing_final = ExtResource("6_final")
+swing_wave = ExtResource("7_wave")
+swing_wave_tex = ExtResource("8_band")

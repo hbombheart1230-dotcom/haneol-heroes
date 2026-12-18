@@ -45,3 +45,14 @@ func test_full_at_hit_then_chewed_from_tail() -> void:
 	assert_float(tail_left).is_less(head_left)
 	assert_float(sw.slice_alpha(sw.draw + sw.hold, 0.0, 3)).is_equal(1.0)
 	assert_float(sw.draw + sw.hold + sw.dry - sw.draw).is_less_equal(0.36)  # 맞은 뒤 남음 0.35초
+
+
+## 끝 해일 띠 (12-18 사용자 '막타 큰 덩어리 파도'): 꼬리 0.75 → 머리 1.3, 판정 시간 끝에 다 칠해짐.
+func test_wave_band_head_swells() -> void:
+	var f := YiFinisherFrame.get_default()
+	assert_object(f.swing_wave_tex).is_not_null()
+	var sw := f.swing_wave
+	assert_float(sw.profile(1.0)).is_greater(sw.profile(0.3))
+	assert_float(sw.profile(0.3)).is_less(1.0)
+	assert_float(sw.peak_t()).is_equal_approx(sw.draw, 0.001)
+
