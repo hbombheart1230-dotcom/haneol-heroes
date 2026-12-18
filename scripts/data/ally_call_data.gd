@@ -14,14 +14,16 @@ const PATH := "res://data/combat/ally_call.tres"
 ## 쓴 뒤 다시 차는 시간 (uses > 1일 때만).
 @export var recharge_time: float = 90.0
 @export_group("단추")
-## 가운데 = 화면 오른쪽 아래 끝 - from_corner: 함께 싸우기 단추(329, 91, 반지름 42 + 테 7) 바로 위, 테 사이 20px (91 + 49 + 20 + 49).
-## 사용자 20.11 순신 "아군 지원 버튼 … 내닫기랑 겹쳐" (12-17): 예전 자리(447, 91 = 왼쪽 옆)는 순신 내닫기 칸 넷(왼쪽 아래 48 + 56×3,
-## 반지름 20 + 걸음 고리)에 12px 겹쳤다. 누르는 단추는 오른쪽 아래 무리 안 (한 손 규칙) — 기술 표시 줄 이름 글자 위 30px.
+## 가운데 = 화면 오른쪽 아래 끝 - from_corner. 사용자 12-18 "우리편 지원 버튼 위치 바꿔 거슬려 원래 같이싸우기 자리에 넣고 크기를 좀 줄이자":
+## 함께 싸우기의 예전 자리 = 기술 표시 원 셋 바로 왼쪽, 아래 끝 맞춤 (테 아래 끝 = 기술 원 아래 끝: 42 + 36 + 7 = 85),
+## 가장 왼쪽 기술 원(228, 반지름 32)과 테 사이 16px (228 + 32 + 16 + 43). 함께 싸우기는 그 왼쪽 (HomeSummonData 419, 85).
+## 예전: 12-17 (329, 209) 함께 싸우기 위, 그 전 (447, 91) 왼쪽 옆 (순신 내닫기 칸과 겹침).
 ## 함께 싸우기가 없는 판도 같은 자리 (손이 외우게).
-@export var from_corner: Vector2 = Vector2(329, 209)
-## 큰 기술 단추를 켰을 때 (함께 싸우기 170, 91의 왼쪽, 사이 20px).
-@export var from_corner_big: Vector2 = Vector2(288, 91)
-@export var radius: float = 42.0
+@export var from_corner: Vector2 = Vector2(319, 85)
+## 큰 기술 단추를 켰을 때: 큰 단추(170, 300) 바로 아래 같은 세로줄 (예전 함께 싸우기 자리), 함께 싸우기는 왼쪽 (270, 85).
+@export var from_corner_big: Vector2 = Vector2(170, 85)
+## 예전 42 → 36 (사용자 12-18 "크기를 좀 줄이자", 함께 싸우기와 같음).
+@export var radius: float = 36.0
 @export var tap_slop: float = 18.0
 @export var tap_max_time: float = 0.45
 ## 다 찼을 때 단추 위 한 줄 (장면 이름은 BattleEventData.call_name).

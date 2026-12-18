@@ -191,9 +191,9 @@ func test_button_hidden_on_own_stage_and_during_tutorial_or_pick() -> void:
 	assert_bool(b.shown()).is_false()
 
 
-## 오른쪽 아래 기술 표시 줄에 맞춤 (사용자 2026-11-26 정정): 기술 원(SkillButtonDrawer._draw_status, 가운데 아래 끝 - 74, 반지름 32,
-## 오른쪽 끝에서 60 + 84k)과 이름·안내 글에 겹치지 않고, 테 아래 끝이 기술 원 아래 끝과 같은 줄, 화면 아래 가장자리에서 40px 넘게 떨어짐,
-## 켜는 큰 기술 단추(TouchController, 누름 반지름 × 1.3)와도 안 겹침. 세로 9:16·S20 9:20·폴드 7 펼침 화면 모두.
+## 오른쪽 아래 기술 표시 줄에 맞춤 (사용자 2026-11-26 정정, 12-18 아군 부르기 오른쪽): 기술 원(SkillButtonDrawer._draw_status, 가운데 아래 끝 - 74,
+## 반지름 32, 오른쪽 끝에서 60 + 84k)과 이름·안내 글에 겹치지 않고, 테 아래 끝이 기술 원 아래 끝과 같은 줄, 화면 아래 가장자리에서 40px 넘게 떨어짐,
+## 켜는 큰 기술 단추(TouchController, 누름 반지름 × 1.3)와도 안 겹침. 아군 부르기(오른쪽 옆)와의 자리는 test_ally_call. 세로 9:16·S20 9:20·폴드 7 펼침.
 func test_button_sits_in_line_with_the_skill_row() -> void:
 	var d := HomeSummonData.get_default()
 	var tc := TouchController.new()
@@ -205,15 +205,15 @@ func test_button_sits_in_line_with_the_skill_row() -> void:
 		assert_float(vp.y - (c.y + outer)).is_greater(40.0)
 		var leftmost := Vector2(vp.x - 60.0 - 2 * 84.0, vp.y - 74.0)
 		assert_float(leftmost.x - 40.0 - (c.x + outer)).is_greater_equal(0.0)  # 기술 원·이름 글(폭 80)보다 왼쪽
-		assert_float(c.x).is_greater(vp.x * 0.5)  # 가운데가 오른쪽 반
+		assert_float(c.x).is_greater(vp.x * 0.4)  # 오른쪽 아래 무리 (아군 부르기 왼쪽이라 720 폭에서 가운데 조금 왼쪽)
 		var big: Vector2 = vp - tc.skill_button_offset
 		assert_float(c.distance_to(big)).is_greater(tc.skill_button_radius * tc.skill_button_hit_scale + d.button_radius + 12.0)
-		var under := d.button_center(vp, true)  # 큰 기술 단추를 켰을 때: 그 바로 아래, 같은 아래 끝 줄
-		assert_float(under.x).is_equal_approx(big.x, 1.0)
+		var under := d.button_center(vp, true)  # 큰 기술 단추를 켰을 때: 그 아래 줄 (바로 아래는 아군 부르기), 같은 아래 끝 줄
+		assert_float(under.x).is_less(big.x)
 		assert_float(under.y).is_equal_approx(c.y, 0.1)
 		assert_float(under.y - outer).is_greater(big.y + tc.skill_button_radius)  # 큰 단추 그림과 안 겹침
 		assert_float(under.distance_to(big)).is_greater(tc.skill_button_radius * tc.skill_button_hit_scale + d.button_radius + 12.0)
-		assert_float(under.x + outer).is_less(vp.x - 8.0)
+		assert_float(under.x - outer).is_greater(8.0)
 	tc.free()
 
 
