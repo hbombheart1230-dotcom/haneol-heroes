@@ -47,7 +47,9 @@ func test_stage_adds_no_new_art() -> void:
 			assert_int(GrowthStep.n(dragon.extra_by_stage, lv, 0)).is_equal(0)
 	assert_int(counter.accents.size()).is_equal(0)
 	assert_int(counter.dragon_from_stage).is_equal(-1)
-	assert_int(look.final_x_from_stage).is_equal(-1)
+	for lv: int in LEVELS:  # X 마무리 끔 (-1은 "늘 켬"이라 99 = 안 켬)
+		assert_bool(GrowthStep.on(look.final_x_from_stage, lv)).is_false()
+	assert_int(look.final_x_from_stage).is_greater_equal(0)
 	for slot in ["tap", "dash", "charge", "counter"]:
 		var seq := (hero.kit.get(slot) as SkillDef).fx_beats as FxBeatSeq
 		for sq in [seq, seq.fresh_seq if seq else null]:
