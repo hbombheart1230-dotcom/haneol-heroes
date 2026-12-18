@@ -39,7 +39,7 @@ static func finale(ctx: SkillContext) -> bool:
 		return true
 	var t := d.finale_seconds(Feedback.feel_data())
 	if t > 0.0:
-		GameTime.stop(ctx.player.get_tree(), t, d.finale_scale)
+		GameTime.stop(ctx.player.get_tree(), t, d.finale_scale, 0.0, false, 0.0, &"multi_hit_finale")
 	return true
 
 

@@ -25,7 +25,7 @@ static func on_contact(ctx: SkillContext, en: Enemy) -> bool:
 		return false
 	_last_ms = now
 	var tree := ctx.player.get_tree()
-	GameTime.stop(tree, b.finisher_stop, b.finisher_stop_scale, 0.0, true)  # 넷째 탭 마무리
+	GameTime.stop(tree, b.finisher_stop, b.finisher_stop_scale, 0.0, true, 0.0, &"finisher_bite")  # 넷째 탭 마무리
 	if b.release_sfx != &"" and fb:
 		var kind := b.release_sfx
 		var pitch := b.release_pitch
@@ -40,7 +40,7 @@ static func on_contact(ctx: SkillContext, en: Enemy) -> bool:
 static func on_cast(p: Player, b: BladeBiteData, stops: bool = true) -> void:
 	if not stops or b == null or b.finisher_cast_stop <= 0.0 or p == null or not p.is_inside_tree():
 		return
-	GameTime.stop(p.get_tree(), b.finisher_cast_stop, b.finisher_cast_stop_scale, 0.0, true)
+	GameTime.stop(p.get_tree(), b.finisher_cast_stop, b.finisher_cast_stop_scale, 0.0, true, 0.0, &"finisher_cast")
 
 
 ## 이 영웅의 넷째 탭 마무리 박힘 (없거나 꺼졌거나 마무리 칸을 안 쓰면 null = 예전 기술 멈춤). TapChain이 부른다.

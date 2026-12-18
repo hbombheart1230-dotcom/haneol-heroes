@@ -7,6 +7,7 @@ const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
 
 func after_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = false
 	GameTime.reset()
 
 
@@ -85,3 +86,7 @@ func test_short_side_unchanged_full_side_bigger() -> void:
 	for c: float in [0.0, 0.34, 0.67, 1.0]:
 		counts.append(gw.call("bolt_count", c))
 	assert_array(counts).is_equal([1, 6, 11, 17])  # 사용자 12-07 '빨리 많이': 최대 6 → 16 (+가득 1)
+
+
+func before_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)

@@ -6,6 +6,7 @@ var _mode := 0
 
 
 func before_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)
 	_mode = StopBudgetData.get_default().mode
 	_t = 10000
 	GameTime.reset_all()
@@ -13,6 +14,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = false
 	StopBudgetData.get_default().mode = _mode
 	GameTime.reset_all()
 	GameTime.clock = Callable()

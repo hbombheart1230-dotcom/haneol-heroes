@@ -13,7 +13,7 @@ func after_test() -> void:
 func test_cards_fade_in_on_real_time_during_slow_time() -> void:
 	var sc: SealChoice = auto_free(SealChoice.new())
 	add_child(sc)
-	GameTime.stop(get_tree(), 3.0, 0.05)  # 반격 컷인·마무리 같은 긴 느린 시간
+	GameTime.stop(get_tree(), 3.0, 0.05, 0.0, true, 0.0, &"test_slow")  # 반격 컷인·마무리 같은 긴 느린 시간 (이름 붙은 순간)
 	assert_float(Engine.time_scale).is_less(0.1)
 	var choices: Array[UpgradeDef] = YI.upgrade_pool.upgrades.slice(0, 3)
 	sc.open(choices, Vector2.ZERO, false, {})

@@ -13,6 +13,7 @@ var casts: Array = []
 
 
 func before_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)
 	GameTime.reset()
 	SkillCutin.reset()
 	EnemyAttack.active_windups = 0
@@ -35,6 +36,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = false
 	GameTime.reset()  # 반격 컷인의 느린 시간이 다음 테스트로 새지 않게 (Codex 41741bc 지적)
 	SkillCutin.reset()
 	EnemyAttack.active_windups = 0

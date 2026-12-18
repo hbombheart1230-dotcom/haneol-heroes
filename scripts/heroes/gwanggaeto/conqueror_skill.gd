@@ -98,7 +98,7 @@ func _core_stop(ctx: SkillContext, center: Vector2, targets: Array[Enemy]) -> bo
 		return false
 	for en in targets:
 		if is_instance_valid(en) and en.global_position.distance_to(center) <= core_radius:
-			GameTime.stop(ctx.player.get_tree(), core_stop, SkillMultiHit.data().finale_scale, 0.0, true)
+			GameTime.stop(ctx.player.get_tree(), core_stop, SkillMultiHit.data().finale_scale, 0.0, true, 0.0, &"gw_conqueror_core")
 			return true
 	return false
 

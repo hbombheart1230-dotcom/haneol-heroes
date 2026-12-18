@@ -49,7 +49,7 @@ static func _flush(tree: SceneTree) -> void:
 	var f := Feedback.feel_data()
 	var now := GameTime.now_ms()
 	if _forced > 0.0 and now - _forced_ms <= FORCE_WINDOW_MS and is_instance_valid(tree):
-		GameTime.stop(tree, _forced, f.skill_stop_scale)
+		GameTime.stop(tree, _forced, f.skill_stop_scale, 0.0, false, 0.0, &"skill_hit_forced")
 		_last_ms = now
 		if _forced_sfx != &"" and Feedback.instance:
 			var kind := _forced_sfx
@@ -63,7 +63,7 @@ static func _flush(tree: SceneTree) -> void:
 	if now - _last_ms >= int(f.skill_stop_min_gap * 1000.0) and is_instance_valid(tree):
 		var t := duration(_max_damage, _count, f)
 		if t > 0.0:
-			GameTime.stop(tree, t, f.skill_stop_scale)
+			GameTime.stop(tree, t, f.skill_stop_scale, 0.0, false, 0.0, &"skill_hit")
 			_last_ms = now
 	reset_pending()
 

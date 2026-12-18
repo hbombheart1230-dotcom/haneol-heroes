@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CastFreezeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cast_freeze_data.gd" id="1_cf"]
+
+[resource]
+script = ExtResource("1_cf")
+global_hit_stop = false
+cap_s = 0.08
+window_s = 2.5
+tail_s = 1.0

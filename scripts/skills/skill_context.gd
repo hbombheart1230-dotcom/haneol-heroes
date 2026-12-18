@@ -48,7 +48,7 @@ var summon: bool = false
 func hit_stop(duration: float, scale: float = 0.05) -> void:
 	if not hit_stop_enabled or duration <= 0.0 or player == null or not player.is_inside_tree():
 		return
-	GameTime.stop(player.get_tree(), duration, scale)
+	GameTime.stop(player.get_tree(), duration, scale, 0.0, false, 0.0, &"skill_hit_ctx")
 
 
 func enemies() -> Array:
@@ -238,7 +238,7 @@ func _sweep_done(hits: int) -> void:
 	defer_stop = false
 	var f := Feedback.feel_data()
 	if was and hits > 0 and hit_stop_enabled and player and player.is_inside_tree() and not FinisherBite.skips_sweep_slow(self):
-		GameTime.stop(player.get_tree(), f.skill_stop_cap * clampf(f.sweep_final_stop, 0.0, 1.0), f.sweep_final_scale)
+		GameTime.stop(player.get_tree(), f.skill_stop_cap * clampf(f.sweep_final_stop, 0.0, 1.0), f.sweep_final_scale, 0.0, false, 0.0, &"sweep_final")
 
 
 ## 직선 기술 경로 a→b에 그림 띠 (vfx_impact.strip). 띠가 없으면 아무것도 안 한다.

@@ -61,7 +61,7 @@ static func boss_strike(e: Enemy, d: EnemyAttackData) -> void:
 	var fb := Feedback.instance
 	if fb and fb.is_inside_tree():
 		fb.add_trauma(c.boss_trauma, e.attack.aim_dir)
-		GameTime.stop(fb.get_tree(), c.boss_stop, c.boss_stop_scale)
+		GameTime.stop_world(fb.get_tree(), c.boss_stop, c.boss_stop_scale, 0.0, false, 0.0, &"pilsal_boss")
 
 
 ## 당긴다. 돌려주는 값 = 당긴 배율 (안 당겼으면 0).

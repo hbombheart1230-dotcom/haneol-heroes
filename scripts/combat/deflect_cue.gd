@@ -20,7 +20,7 @@ static func on_deflect(d: ArrowDeflectData, ctx: SkillContext, at: Vector2, dir:
 		Feedback.instance.play(d.cue_sfx, 0.0, d.cue_pitch)
 	var p := _player(ctx)
 	if d.cue_stop > 0.0 and p and ctx.hit_stop_enabled:  # 멈춤 끈 쪽 (시뮬·도우미 영웅)은 멈추지 않음 (검토)
-		GameTime.stop(p.get_tree(), d.cue_stop, d.stop_scale, 0.0, true)
+		GameTime.stop_world(p.get_tree(), d.cue_stop, d.stop_scale, 0.0, true, 0.0, &"deflect_cue")
 	if d.flash_len > 0.0 and ctx and ctx.fx:  # 금빛 번쩍: 엇갈린 붓 획 둘 (돌아서는 탄 자리)
 		var u := dir.normalized() * d.flash_len * 0.5
 		ctx.fx.add_slash(at - u, at + u, d.flash_width, d.flash_time, d.color)
@@ -37,7 +37,7 @@ static func on_hit(d: ArrowDeflectData, ctx: SkillContext, en: Enemy, from: Vect
 		return
 	var p := _player(ctx)
 	if d.hit_stop > 0.0 and hop == 0 and p and ctx.hit_stop_enabled:  # 멈칫은 처음 맞음만 (사슬 다섯이 잇따라 멈추면 늘어짐)
-		GameTime.stop(p.get_tree(), d.hit_stop, d.stop_scale, 0.0, true)
+		GameTime.stop_world(p.get_tree(), d.hit_stop, d.stop_scale, 0.0, true, 0.0, &"deflect_hit")
 	if d.hit_shake > 0.0 and p and ctx.hit_stop_enabled:
 		ctx.shake(d.hit_shake)
 	if d.hit_big_vfx:

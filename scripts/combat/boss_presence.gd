@@ -22,7 +22,7 @@ static func on_control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 	if fb and f.control_shake > 0.0:
 		fb.add_trauma(f.control_shake, p.global_position - e.global_position)
 	if f.control_hit_stop > 0.0:
-		GameTime.stop(e.get_tree(), f.control_hit_stop)
+		GameTime.stop_world(e.get_tree(), f.control_hit_stop, 0.05, 0.0, false, 0.0, &"boss_control_hit")
 	if d.kind == EnemyAttackData.Kind.PULL and f.drag_ink_width > 0.0 and p.get_parent():
 		var t := DragInk.new()
 		t.player = p
@@ -39,7 +39,7 @@ static func on_windup(e: Enemy) -> void:
 	if not is_equal_approx(f.tell_zoom, 1.0):
 		BigBeatCueView.push(f.tell_zoom, f.tell_zoom_in, f.tell_zoom_hold, f.tell_zoom_back)
 	if f.tell_slow > 0.0 and f.tell_slow < 1.0 and f.tell_slow_time > 0.0:
-		GameTime.stop(e.get_tree(), f.tell_slow_time, f.tell_slow)
+		GameTime.stop_world(e.get_tree(), f.tell_slow_time, f.tell_slow, 0.0, false, 0.0, &"boss_tell_slow")
 
 
 ## 세운 것 w (EnemyActions 세우기 뒤): 크기 + 먹 튐.

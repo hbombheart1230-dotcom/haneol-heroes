@@ -67,7 +67,7 @@ func break_beat(pos: Vector2, dir: Vector2, tree: SceneTree) -> void:
 	if data.break_zoom_punch != 1.0:
 		_punch(fb, data.break_zoom_punch * data.air_zoom, 0.04, 0.22, data.air_zoom)  # 뛰기 공중 줌을 끊지 않게 (검토 0ff7b6d7)
 	if data.break_stop > 0.0 and tree and (fb.player == null or SkillCaster.hit_stop_on_for(tree, fb.player)):  # 멈춤 끔(설정·시뮬)이면 안 멈춤
-		GameTime.stop(tree, data.break_stop, data.break_stop_scale, 0.0, true)  # 이름 붙은 순간 (묶지 않음)
+		GameTime.stop_world(tree, data.break_stop, data.break_stop_scale, 0.0, true, 0.0, &"zone_break")  # 이름 붙은 순간 (묶지 않음)
 
 
 ## 착지: 큰 먹 번짐·나무 조각·흔들림·짧은 멈춤·진동·착지음과 북.
@@ -86,7 +86,7 @@ func land(pos: Vector2, dir: Vector2, tree: SceneTree) -> void:
 	if data.land_trauma > 0.0:
 		fb.add_trauma(ImpactFx.capped_trauma(fb.trauma, data.land_trauma, data.land_trauma_cap if data.land_trauma_cap > 0.0 else fb.feel.impact_data().trauma_cap), dir)
 	if data.land_stop > 0.0 and tree and (fb.player == null or SkillCaster.hit_stop_on_for(tree, fb.player)):  # 멈춤 끔(설정·시뮬)이면 안 멈춤
-		GameTime.stop(tree, data.land_stop, data.land_stop_scale, 0.0, true)  # 착지 = 이름 붙은 순간 (묶지 않음)
+		GameTime.stop_world(tree, data.land_stop, data.land_stop_scale, 0.0, true, 0.0, &"zone_land")  # 착지 = 이름 붙은 순간 (묶지 않음)
 	fb.haptic(data.land_haptic_ms, data.land_haptic_amp)
 	for k in data.land_sfx:
 		_play(fb, StringName(k), data.land_pitch)
