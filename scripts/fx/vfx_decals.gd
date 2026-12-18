@@ -148,7 +148,7 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 	for i in (0 if d.piece_count > 0 else d.layers_for(level)):
 		_items.append({"data": d, "pos": pos, "rot": base_rot + feel.decal_layer_turn * i,
 			"spin": d.decal_spin * (1.0 if i % 2 == 0 else -1.0), "size": size * pow(feel.decal_layer_shrink, i),
-			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": pl["grow"],
+			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": pl["grow"], "peak": StrikePeak.hold_of(d),
 			"glow_k": pl["glow_k"], "glow": VfxRamp.glow_of(d.ramp, d.glow_for(level)) * float(pl["light"]) if i == 0 else 0.0,
 			"shape": float(pl["light"]) if i == 0 else 0.0})  # 안 다 모양 빛: 첫 겹에만, 화면 덮기 빛 상한(light) 따라
 	if d.ring_for(level):
@@ -220,6 +220,9 @@ func step(delta: float) -> void:
 func _shape(it: Dictionary) -> Vector3:
 	var d: SkillVfxData = it["data"]
 	var k := float(it["t"]) / float(it["life"])
+	var hold := float(it.get("peak", -1.0))
+	if hold >= 0.0:  # 맞는 순간 최대 (StrikePeak): 다 큰 크기로 바로, 머문 뒤 가장자리부터 갉아짐
+		return Vector3(k, float(it["size"]) * float(it.get("grow", d.decal_grow)), 1.0 - clampf((k - hold) / maxf(1.0 - hold, 0.001), 0.0, 1.0))
 	var s := float(it["size"]) * lerpf(1.0, float(it.get("grow", d.decal_grow)), 1.0 - pow(1.0 - k, 2.0))
 	var owned := StrokeReveal.owns(d)
 	var appear := 1.0 if owned else minf(float(it["t"]) / maxf(d.decal_fade_in, 0.001), 1.0)  # 그어짐: 커지며 나타나지 않고 칠해진다
@@ -235,7 +238,7 @@ func _draw() -> void:
 		if not feet.is_empty():
 			sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data(), d.band_inner_uv),
 				BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
-		if StrokeReveal.wants(d, float(it["t"])):
+		if StrokeReveal.wants(d, float(it["t"])) and float(it.get("peak", -1.0)) < 0.0:
 			continue  # 칠함 층에서 (_draw_stroke)
 		var b := float(it["bright"])
 		var tex := d.decal_at(float(it["t"]))
@@ -255,7 +258,7 @@ func _draw_stroke() -> void:
 	for it in _items:
 		var d: SkillVfxData = it["data"]
 		var t := float(it["t"])
-		if not StrokeReveal.wants(d, t):
+		if not StrokeReveal.wants(d, t) or float(it.get("peak", -1.0)) >= 0.0:
 			continue
 		var tex := d.decal_at(t)
 		if tex == null:

@@ -65,3 +65,17 @@ func test_clean_wave_head_rounds() -> void:
 	assert_float(sw.head_cap(0.99)).is_greater_equal(sw.head_min)
 	assert_float(SwingStripData.new().head_cap(1.0)).is_equal(1.0)
 
+
+
+## 맞는 순간 최대 (12-18 메인 가): 사임당식에서만 순신 터짐 그림이 머묾 몫을 받고, 다른 색 띠·정리판은 -1.
+func test_strike_peak_only_yi_brush() -> void:
+	var f := YiFinisherFrame.get_default()
+	var d := SkillVfxData.new()
+	d.ramp = f.peak_ramp
+	var keep := f.mode
+	f.mode = YiFinisherFrame.Mode.BRUSH
+	assert_float(StrikePeak.hold_of(d)).is_equal(f.peak_hold)
+	f.mode = YiFinisherFrame.Mode.CLEAN
+	assert_float(StrikePeak.hold_of(d)).is_equal(-1.0)
+	f.mode = keep
+	assert_float(StrikePeak.hold_of(SkillVfxData.new())).is_equal(-1.0)
