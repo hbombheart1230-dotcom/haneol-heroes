@@ -73,11 +73,27 @@ func test_echo_rings_go_with_inner() -> void:
 
 func test_jeongeum_new_values() -> void:
 	var j := (load(SJ) as HeroData).kit.tap as JeongeumSkill
-	assert_float(j.glyph_scale).is_greater_equal(1.7)
+	assert_float(j.glyph_scale).is_equal_approx(0.875, 0.001)  # 12-18 사용자 "글자 크기 확 줄이고 띠를 늘려줘" — 1.75의 0.5배
 	assert_float(j.bloom.a).is_greater(0.0)
-	assert_int(GrowthStep.n(j.echo_rings_by_stage, 1, 0)).is_equal(0)  # 1단계 고리 하나
-	assert_int(GrowthStep.n(j.echo_rings_by_stage, 3, 0)).is_equal(1)  # 2단계 둘
-	assert_int(GrowthStep.n(j.echo_rings_by_stage, 6, 0)).is_equal(2)  # 3단계부터 셋
+	assert_float(j.band_gap).is_greater(0.0)
+	assert_int(GrowthStep.n(j.echo_rings_by_stage, 1, 0)).is_equal(1)  # 1단계 띠 2줄
+	assert_int(GrowthStep.n(j.echo_rings_by_stage, 3, 0)).is_equal(2)  # 2단계 3줄
+	assert_int(GrowthStep.n(j.echo_rings_by_stage, 6, 0)).is_equal(2)  # 3단계 3줄
+	assert_int(GrowthStep.n(j.echo_rings_by_stage, 9, 0)).is_equal(3)  # 4단계 4줄
+
+
+## 글자 띠: 줄은 radius를 가운데로 안팎에 고르게, 그림 글자를 촘촘히 늘려도 판정 점 수는 원래 글자 수.
+func test_band_keeps_hit_points() -> void:
+	var j := (load(SJ) as HeroData).kit.tap as JeongeumSkill
+	assert_float(j.row_offset(0, 2)).is_equal_approx(-j.band_gap * 0.5, 0.001)
+	assert_float(j.row_offset(3, 4)).is_equal_approx(j.band_gap * 1.5, 0.001)
+	var o: OrbitGlyphs = auto_free(OrbitGlyphs.new())
+	o.radius = j.radius
+	j._band_row(o, j.glyphs, j.row_offset(0, 2))
+	assert_int(o.glyphs.length()).is_greater(j.glyphs.length() * 2)  # 촘촘한 띠
+	assert_int(o.glyph_positions().size()).is_equal(j.glyphs.length())  # 판정 점은 그대로
+	for p in o.glyph_positions():
+		assert_float(p.length()).is_equal_approx(j.radius, 0.01)  # 판정 반경 그대로 (그림만 draw_offset)
 
 
 ## 해시계: 낮은 단계는 판 조각 반쪽·바늘 없음, 2단계부터 바늘, 3단계부터 눈금 번쩍.

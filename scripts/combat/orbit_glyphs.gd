@@ -60,6 +60,11 @@ var bloom_chase: float = 6.0
 var bloom_boost: float = 0.6
 var _bloom: GlyphBloom
 
+## 글자 띠 (사용자 12-18 "글자 크기 확 줄이고 띠를 늘려줘"): 판정 점 수 (0 = 글자 수). 그림 글자를 촘촘히 늘려도 판정은 예전 자리·수 그대로.
+var hit_count: int = 0
+## 그림 글자만 고리에서 바깥(+)·안(-)으로 이만큼(px) 옮겨 그린다 (판정 점은 radius 그대로, 띠의 한 줄).
+var draw_offset: float = 0.0
+
 ## 따라가는 적(가운데)도 hit_interval마다 친다. 두 겹 고리의 바깥 고리는 끈다 (피해가 두 배가 되지 않게).
 var hit_core: bool = true
 
@@ -92,7 +97,7 @@ static func write_progress(age: float, i: int, stagger: float, write: float) -> 
 
 func glyph_positions() -> PackedVector2Array:
 	var out := PackedVector2Array()
-	var n := maxi(glyphs.length(), 1)
+	var n := hit_count if hit_count > 0 else maxi(glyphs.length(), 1)
 	for i in n:
 		out.append(global_position + Vector2.from_angle(_age * spin_speed + TAU * i / n) * radius)
 	return out
@@ -155,7 +160,10 @@ func _show_bloom() -> int:
 	var fade := clampf((duration - _age) / 0.4, 0.0, 1.0)
 	var pts := PackedVector2Array()
 	var al := PackedFloat32Array()
+	var every := maxi(n / hit_count, 1) if hit_count > 0 else 1  # 촘촘한 띠: 빛은 판정 점 몫 글자에만 (다 빛나면 금 덩어리)
 	for i in n:
+		if i % every != 0:
+			continue
 		var w := write_progress(_age, i, glyph_stagger, glyph_write)
 		pts.append(_glyph_at(i, n))
 		al.append(GlyphBloom.strength(w, _age - glyph_stagger * i - glyph_write, i, n, _age * bloom_chase,
@@ -171,9 +179,10 @@ func _strokes_on() -> bool:
 ## 글자가 써지기 시작할 때마다 '탁' (write_sfx). 반환: 지금까지 낸 수 (시험).
 func _write_sounds() -> int:
 	var n := maxi(glyphs.length(), 1)
+	var every := maxi(n / hit_count, 1) if hit_count > 0 else 1  # 촘촘한 띠: '탁'은 판정 점 수만큼만
 	while _written < n and write_progress(_age, _written, glyph_stagger, glyph_write) > 0.0:
-		if write_sfx != &"" and Feedback.instance:
-			Feedback.instance.play(write_sfx, 0.0, 1.0 + write_pitch_step * _written)
+		if write_sfx != &"" and Feedback.instance and _written % every == 0:
+			Feedback.instance.play(write_sfx, 0.0, 1.0 + write_pitch_step * (_written / every))
 		_written += 1
 	return _written
 
@@ -186,7 +195,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, _age * spin_speed * 0.5 - (1.0 - grow) * 1.2, Vector2.ONE)
 		draw_texture_rect(art, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(1, 1, 1, art_alpha * fade * grow))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	else:
+	elif ring_color.a > 0.0:
 		InkPaint.ring(self, Vector2.ZERO, radius, Color(ring_color, ring_color.a * fade))  # 그림 없을 때는 얇은 붓 고리만 (원판 없음)
 	var n := glyphs.length()
 	if n == 0:
@@ -249,7 +258,7 @@ func _draw_strokes(n: int, fade: float) -> void:
 
 
 func _glyph_at(i: int, n: int) -> Vector2:
-	return Vector2.from_angle(_age * spin_speed + TAU * i / n) * radius
+	return Vector2.from_angle(_age * spin_speed + TAU * i / n) * (radius + draw_offset)
 
 
 ## 고리를 지금 끝낸다: 끝마무리(finale)가 있으면 이 자리에서 한 번 부르고 지운다 (다 돈 때·겹침 상한으로 지울 때 같은 길).
