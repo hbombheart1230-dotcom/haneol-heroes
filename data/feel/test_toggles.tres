@@ -357,6 +357,14 @@ items = Array[Dictionary]([{
 "values": [4, 3]
 }, {
 "default": 0,
+"id": &"hit_stop_budget",
+"label": "타격 멈춤",
+"names": ["지금", "예산", "예산+졸개 처치 멈춤 끔"],
+"prop": "mode",
+"res": "res://data/feel/stop_budget.tres",
+"values": [0, 1, 2]
+}, {
+"default": 0,
 "id": &"gw_seal",
 "label": "정복자 옥쇄",
 "names": ["지금", "시안", "첫판"],
