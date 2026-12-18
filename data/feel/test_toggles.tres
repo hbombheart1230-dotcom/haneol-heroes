@@ -366,9 +366,9 @@ items = Array[Dictionary]([{
 }, {
 "default": 1,
 "id": &"yi_finisher_frame",
-"label": "순신 4타 틀",
-"names": ["사임당식", "정리판 A", "지금"],
+"label": "순신 효과",
+"names": ["사임당식", "정리판"],
 "prop": "mode",
 "res": "res://data/feel/yi_finisher_frame.tres",
-"values": [2, 1, 0]
+"values": [2, 1]
 }])

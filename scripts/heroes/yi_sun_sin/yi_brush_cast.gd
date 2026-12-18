@@ -12,7 +12,7 @@ static func on() -> bool:
 static func line(ctx: SkillContext, a: Vector2, b: Vector2, level: int, width_k: float = 1.0, draw := -1.0,
 		hold := -1.0) -> BrushArcFx:
 	var f := YiFinisherFrame.get_default()
-	return BrushArcFx.spawn_line(ctx, f.brush, a, b, f.brush_draw if draw < 0.0 else draw, level, hold, width_k)
+	return BrushArcFx.spawn_line(ctx, f.brush, a, b, f.brush_draw if draw < 0.0 else draw, level, f.cut_hold if hold < 0.0 else hold, width_k)
 
 
 ## 잔 칼 한 번: 부채를 가로지르는 가는 호 (번갈아 반대로).

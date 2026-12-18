@@ -165,8 +165,6 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
 	if ctx.brush_only:  # 큰 칼 = 붓 터짐 하나, 끝 해일 = 해일이 가는 동안 그 길을 따라 그어지는 획
 		YiBrushCast.apex(ctx, center + dir * radius * 0.55, dir, vfx_level)
-		YiBrushCast.line(ctx, center + dir * 30.0, center + dir * (radius + finish_reach()), vfx_level, 1.0,
-			(radius + finish_reach()) / maxf(finish_speed, 1.0))
 		if look and look.final_shake > 0.0:
 			Feedback.shake(look.final_shake)
 	else:
@@ -190,6 +188,9 @@ func finish_reach() -> float:
 func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) -> void:
 	if finish_wave == null:
 		return
+	if ctx.brush_only:  # 사임당식: 해일마다 그 길을 따라 해일 속도로 그어지는 획 (세 갈래면 셋)
+		YiBrushCast.line(ctx, center + dir * 30.0, center + dir * (radius + finish_reach()), vfx_level, 1.0,
+			(radius + finish_reach()) / maxf(finish_speed, 1.0))
 	var s := finish_scale * radius / 250.0
 	ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 		pr.direction = dir
