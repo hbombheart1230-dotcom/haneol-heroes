@@ -2,6 +2,19 @@ extends GdUnitTestSuite
 ## 순신 효과 새로 (12-17): 스위치 '순신 효과'가 박자 묶음을 바꾸고, 새 판은 예비 → 조이는 박자(×0.75) → 정점 → 자국,
 ## 단계 3과 4가 모양이 다르며, 새 그림에 빨강·금·보라 빛이 없다. 그림만 (판정 그대로).
 
+
+var _frame_mode := 0
+
+
+## 이 묶음은 4타 틀 '지금' 길을 본다 (20.13부터 기본은 정리판 A).
+func before_test() -> void:
+	_frame_mode = YiFinisherFrame.get_default().mode
+	YiFinisherFrame.get_default().mode = YiFinisherFrame.Mode.NOW
+
+
+func after_test() -> void:
+	YiFinisherFrame.get_default().mode = _frame_mode as YiFinisherFrame.Mode
+
 const SEQS := ["haeryong_beats_d", "pado_beats_d", "kalbaram_beats_d", "uldolmok_beats"]
 const GATE := "res://data/feel/yi_fx_gate.tres"
 

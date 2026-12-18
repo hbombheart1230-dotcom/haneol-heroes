@@ -2,6 +2,19 @@ extends GdUnitTestSuite
 ## 해룡참 크기 (12-18 '너무 크고 계속 때려'): 큰 용은 N번째마다, 겹물결은 물마루만, 판정은 그대로.
 
 
+var _frame_mode := 0
+
+
+## 이 묶음은 4타 틀 '지금' 길을 본다 (20.13부터 기본은 정리판 A).
+func before_test() -> void:
+	_frame_mode = YiFinisherFrame.get_default().mode
+	YiFinisherFrame.get_default().mode = YiFinisherFrame.Mode.NOW
+
+
+func after_test() -> void:
+	YiFinisherFrame.get_default().mode = _frame_mode as YiFinisherFrame.Mode
+
+
 func _look(every: int, size: float, linger: float, twins: bool, rebeat: bool, crest: bool = true) -> HaeryongLook:
 	var l := HaeryongLook.new()
 	l.dragon_every = every

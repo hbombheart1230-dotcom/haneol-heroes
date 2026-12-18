@@ -2,12 +2,13 @@ extends GdUnitTestSuite
 ## 순신 4타 틀 (12-18 사용자 C): 사임당식·정리판 A — 층 ≤4, 판정을 hit_window 안에, 칼 박힘은 마지막 판정에. 지금은 예전 그대로.
 
 
-func test_file_default_is_now_and_listed() -> void:
+func test_file_default_is_clean_and_listed() -> void:
 	var f := load(YiFinisherFrame.PATH) as YiFinisherFrame
-	assert_int(f.mode).is_equal(YiFinisherFrame.Mode.NOW)
+	assert_int(f.mode).is_equal(YiFinisherFrame.Mode.CLEAN)  # 20.13 사용자 판정
 	assert_float(f.hit_window).is_less_equal(0.15)
 	var ids: Array = (load("res://data/feel/test_toggles.tres") as TestTogglesData).items.map(func(it: Dictionary) -> StringName: return it["id"])
 	assert_bool(ids.has(&"yi_finisher_frame")).is_true()
+	assert_bool(ids.has(&"haeryong_size")).is_false()  # 20.13: 작게로 고정, 스위치 지움
 
 
 func test_brush_layers_and_window() -> void:

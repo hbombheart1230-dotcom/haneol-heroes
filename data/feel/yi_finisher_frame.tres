@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="YiFinisherFrame" format=3]
 
-; 순신 4타 틀 (12-18 사용자 C): 스위치 '순신 4타 틀' 사임당식 / 정리판 A / 지금 (기본 지금 = mode 0).
+; 순신 4타 틀 (12-18 사용자 C): 스위치 '순신 4타 틀' 사임당식 / 정리판 A / 지금 (20.13 사용자 판정: 기본 정리판 A = mode 1, 해룡참 크기 작게 고정).
 [ext_resource type="Script" path="res://scripts/data/yi_finisher_frame.gd" id="1_fr"]
 [ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin_clean.tres" id="2_dr"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/frame/clean_apex.tres" id="3_beats"]
@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("1_fr")
+mode = 1
 clean_dragon = ExtResource("2_dr")
 clean_beats = ExtResource("3_beats")
 brush = ExtResource("4_brush")
