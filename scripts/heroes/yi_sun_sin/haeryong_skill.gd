@@ -212,7 +212,7 @@ func whirl_at(ctx: SkillContext, at: Vector2, radius_px: float, dir: Vector2) ->
 	z.pull = whirl_pull
 	z.color = fx_color
 	ctx.add_to_world(z, at)
-	if whirl_stroke and YiBrushCast.on():  # 사임당식 전체판: 피해 틱마다 둥근 붓획이 짧게 (판정 순간에 그어지고 바로 마름)
+	if whirl_stroke and YiSwingStroke.on():  # 사임당식: 피해 틱마다 같은 둥근 붓획이 판정 순간에 가득, 바로 갉아지며 마름
 		z.no_art = true
 		var lv := vfx_level
 		var r := radius_px / whirl_stroke.radius_k
