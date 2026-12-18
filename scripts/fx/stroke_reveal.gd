@@ -7,6 +7,8 @@ extends RefCounted
 
 const SHADER := preload("res://shaders/ink_stroke.gdshader")
 const PATH := "res://data/vfx/stroke_reveal.tres"
+## 순신 '사임당식' (YiFinisherFrame): 순신 그림 조각이 사임당 칠함 값(paint 이 열쇠)으로 칠해진다.
+const YI_BRUSH := "yi_sun_sin_brush"
 
 ## 측정 도구가 끌 수 있다 (전/후 비교, tools/shots/stroke_blade_board.gd).
 static var enabled: bool = true
@@ -31,10 +33,17 @@ static func register(hero: HeroData) -> void:
 	if hero == null or not data().heroes.has(String(hero.id)):
 		return
 	var id := String(hero.id)
+	if id == "yi_sun_sin" and YiFinisherFrame.get_default().is_brush() and data().paint.has(YI_BRUSH):
+		id = YI_BRUSH  # 사임당식: 사임당 칠함 (0.24초·칠 차례 0.6·조각 0.34초)
 	var p: Variant = data().paint.get(id)
 	_paint = p if p is Dictionary else {}
 	for v in FxWarmup.collect([hero])["vfx"]:
 		_vfx[(v as Resource).get_instance_id()] = id
+
+
+## 이 그림 조각을 칠하는 영웅 열쇠 (없으면 "").
+static func hero_of(d: SkillVfxData) -> String:
+	return String(_vfx.get(d.get_instance_id(), "")) if d else ""
 
 
 ## 이 그림 조각을 칠하는 시간 (영웅 차례가 있으면 그 값).

@@ -40,10 +40,11 @@ enum Mode { NOW, CLEAN, BRUSH }
 ## 정리판 끝 해일 띠 (12-18 사용자 '정리판도 막타 파도 같이 개선'): 같은 물 띠를 정리판 박자(0.08초에 그어짐)로.
 @export var clean_wave: SwingStripData
 
-## 맞는 순간 최대 (12-18 메인 가, StrikePeak): 사임당식에서 이 색 띠(순신 ramp)의 터짐 그림은 다 큰 크기로 바로 나와
-## 수명의 peak_hold 몫 동안 머문 뒤 가장자리부터 갉아짐.
-@export var peak_ramp: VfxRamp
-@export var peak_hold: float = 0.3
+## 사임당 방식 (12-18 메인 'saimdang_method.md 값 그대로'): 띠는 brush_draw초에 꼬리 → 머리로 칠함 곡선 펼침, 맞은 뒤
+## max(정리판 수명, brush_after)초 머물며 꼬리부터 마름; 터짐 그림은 수명 동안 1.0 → brush_grow로 부풂 (StrikePeak).
+@export var brush_draw: float = 0.24
+@export var brush_after: float = 0.3
+@export var brush_grow: float = 1.35
 
 static var _d: YiFinisherFrame
 

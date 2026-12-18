@@ -1,14 +1,15 @@
 class_name YiSwingStroke
 extends RefCounted
-## 순신 효과 '사임당식' (12-18 사용자 '그림은 정리판'): 정리판이 그리는 그림·크기·자리·개수 그대로, 시간 층만 — 맞기 직전까지 칠함 곡선으로 그어져 맞는 순간 가장 굵고 진하고, 맞은 뒤 꼬리부터 갉아지며 마른다
-## (SwingStripData, VfxDecals.swing). 판정·피해는 각 기술 그대로 (그림만). 켜짐 = 스위치 '순신 효과' 사임당식 (기본).
+## 순신 효과 '사임당식' (12-18 사용자 '그림은 정리판', 메인 '사임당 방식은 눈에 보이게 다'): 정리판이 그리는 그림 종류·자리·개수 그대로,
+## 그리는 방식만 사임당 (saimdang_method.md): 띠는 사임당 띠(꼬리 → 머리 칠함 곡선, 머리 부풂·꼬리 0.75, 꼬리부터 마름),
+## 터짐 그림은 StrokeReveal 사임당 칠함 + StrikePeak 부풂. 판정·피해는 각 기술 그대로. 켜짐 = 스위치 '순신 효과' 사임당식 (기본).
 
 
 static func on() -> bool:
 	return YiFinisherFrame.get_default().is_brush()
 
 
-## 기술 띠 하나: 사임당식이면 hit_in초 뒤 판정 순간에 다 칠해지게 (맞기 전 시간이 짧으면 그만큼만 칠하고, 바로 맞으면 그 순간 가득),
+## 기술 띠 하나: 사임당식이면 사임당 띠 (brush_draw초 꼬리 → 머리 칠함 곡선, 판정 hit_in초 전부터; 머리 부풂·꼬리부터 마름),
 ## 아니면 정리판 그대로 (Feedback.vfx_strip).
 ## shadow: 띠 밑 먹 그림자 (정리판과 같게, 사임당식은 칠해지기 시작할 때 같이).
 static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: float, time: float, reveal: float,
@@ -20,30 +21,10 @@ static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: 
 		else:
 			_later(ctx, hit_in, func() -> void: Feedback.vfx_strip(tex, a, b, w, time, reveal, bright, shadow, shadow_size))
 		return
-	var sw := _drawn(f.swing_hit, minf(f.swing_hit.draw, maxf(hit_in, 0.0)), time)
-	_later(ctx, hit_in - sw.draw, func() -> void:
-		Feedback.vfx_swing(tex, a, b, w, bright, sw)
-		if shadow.a > 0.0 and Feedback.instance and Feedback.instance.decals:
-			Feedback.instance.decals.ink_shadow.add_strip(tex, a, b, w * shadow_size, shadow, sw.life()))
-
-
-static var _cache := {}
-
-
-## draw초 동안 칠해지는 사본, 맞은 뒤(머묾 + 갉아짐)는 정리판 띠 수명 after초와 같게 (12-18 '그림은 정리판':
-## 맞은 뒤 화면에 남는 시간도 정리판과 같아 한 시각에 보이는 칼줄 수가 같다). 같은 값은 한 번만 만든다.
-static func _drawn(base: SwingStripData, draw: float, after: float) -> SwingStripData:
-	var d := snappedf(draw, 0.01)
-	var t := snappedf(maxf(after, 0.02), 0.01)
-	var key := "%d:%.2f:%.2f" % [base.get_instance_id(), d, t]
-	if not _cache.has(key):
-		var sw := base.duplicate() as SwingStripData
-		sw.draw = d
-		var k := t / maxf(base.hold + base.dry, 0.001)
-		sw.hold = base.hold * k
-		sw.dry = base.dry * k
-		_cache[key] = sw
-	return _cache[key]
+	var lead := minf(f.brush_draw, maxf(hit_in, 0.0))  # 맞기 전 시간만큼 앞서 칠하기 시작 (없으면 맞는 순간부터 칠해짐)
+	var life := f.brush_draw + maxf(time, f.brush_after)
+	_later(ctx, hit_in - lead, func() -> void:
+		Feedback.vfx_strip_painted(tex, a, b, w, life, f.brush_draw, bright, shadow, shadow_size))
 
 
 ## 끝 해일 띠를 쓰는가 (사임당식·정리판): 그러면 한 장 파도 그림은 숨김 (판정은 그대로).

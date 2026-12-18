@@ -284,6 +284,15 @@ static func vfx_strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time
 			instance.decals.ink_shadow.add_strip(tex, a, b, width * shadow_size, shadow, time)
 
 
+## 사임당 띠 (12-18 사임당식 순신): 꼬리 → 머리로 칠함 곡선(1-(1-k)^2)에 펼쳐지고 머리 부풂·꼬리부터 마름 (VfxDecals 띠 그대로).
+static func vfx_strip_painted(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, reveal: float, bright: float = 1.0,
+		shadow: Color = Color(0, 0, 0, 0), shadow_size: float = 1.3) -> void:
+	if instance and instance.decals:
+		var n := instance.decals.strip_count()
+		vfx_strip(tex, a, b, width, time, reveal, bright, shadow, shadow_size)
+		instance.decals.mark_last_eased(n)
+
+
 ## 칼질 띠 사임당 방식 (12-18 시제품): VfxDecals.swing.
 static func vfx_swing(tex: Texture2D, a: Vector2, b: Vector2, width: float, bright: float, sw: SwingStripData) -> void:
 	if instance and instance.decals and sw:
