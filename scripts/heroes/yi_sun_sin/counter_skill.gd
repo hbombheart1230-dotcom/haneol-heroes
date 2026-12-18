@@ -66,6 +66,7 @@ var light_follow := false
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	var hits := 0
+	ctx.brush_only = YiBrushCast.on()  # 사임당식 전체판 (12-18): 물줄기·박자·터짐 대신 판정 길을 따라 그어지는 붓획
 	if cone_deg > 0.0 and cuts > 0:
 		hits = _cone_cuts(ctx, center)
 		blades(ctx)
@@ -151,6 +152,14 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		if ctx.hit(en, amount, k == 0 or last):  # 멈춤은 첫 벰·마지막 벰만 (가운데는 흘려 다다닥)
 			n += 1
 			hit_en.append(en)
+	if ctx.brush_only:
+		if k == 0 and not light_follow:  # 첫 벰: 막은 자리 → 칼끝 곧은 획 + 끝 붓 터짐 (울돌목 물줄기 자리)
+			ctx.impact(center + dir * radius * impact_ahead, dir, radius * impact_fit)
+			YiBrushCast.line(ctx, center + dir * 24.0, center + dir * (radius + ring_edge_px), vfx_level)
+			YiBrushCast.apex(ctx, center + dir * (radius + ring_edge_px), dir, vfx_level)
+		elif k > 0:  # 이어 벰: 부채를 가로지르는 가는 호
+			YiBrushCast.cut(ctx, center, dir, radius + ring_edge_px, cone_deg, k, vfx_level)
+		return n
 	if cut_lines and is_instance_valid(ctx.fx):
 		var side := 0.5 if k % 2 == 0 else -0.5
 		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)

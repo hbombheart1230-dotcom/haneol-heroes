@@ -12,6 +12,10 @@ var half := 0.7
 var side := 1.0
 var draw_t := 0.15
 var size_k := 1.0
+## 곧은 획 (사임당식 전체판 12-18: 파도격 물길·울돌목 물줄기·칼바람 끝 해일): 자리 center → center + dir × reach.
+var line := false
+## 굵기 배율 (잔 칼 등 가는 획).
+var width_k := 1.0
 ## 0 이상이면 _hold() 대신 (소용돌이처럼 남는 동안).
 var hold := -1.0
 var _t := 0.0
@@ -36,6 +40,17 @@ static func spawn(ctx: SkillContext, d: BrushStrokeData, center: Vector2, p_dir:
 	return fx
 
 
+## 곧은 획 a → b (draw초에 그어짐).
+static func spawn_line(ctx: SkillContext, d: BrushStrokeData, a: Vector2, b: Vector2, draw_time: float, level: int = 0,
+		p_hold: float = -1.0, p_width_k: float = 1.0) -> BrushArcFx:
+	var fx := spawn(ctx, d, a, b - a, a.distance_to(b), 0.0, draw_time, level, p_hold)
+	if fx:
+		fx.line = true
+		fx.side = 1.0
+		fx.width_k = p_width_k
+	return fx
+
+
 func life() -> float:
 	return draw_t + _hold() + data.dry
 
@@ -51,6 +66,8 @@ func tip() -> float:
 
 ## 길 위 p(0~1)의 자리 (center 기준).
 func point(p: float) -> Vector2:
+	if line:
+		return dir * reach * p + dir.orthogonal() * data.wobble_px * 0.5 * sin(p * TAU)
 	var r := reach * data.radius_k + data.wobble_px * sin(p * TAU * 1.2)
 	return Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * r
 
@@ -80,7 +97,7 @@ func _draw() -> void:
 		var at := point(q)
 		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 		var n := Vector2(-tan.y, tan.x) * side
-		var w := data.width_px * size_k
+		var w := data.width_px * size_k * width_k
 		pts.append(at - n * w * 0.5)
 		pts.append(at + n * w * 0.5)
 		uvs.append(Vector2(q, 0.0))

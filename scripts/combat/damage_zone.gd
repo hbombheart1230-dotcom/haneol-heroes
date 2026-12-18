@@ -18,6 +18,8 @@ var radius_end: float = 0.0
 var slow_end: float = -1.0
 ## 사라지기 직전 한 번 부른다 (이 노드를 넘김): 마무리 한 방 (발묵 꽃 '팍').
 var on_end: Callable
+## 틱마다 (판정 순간) 부른다: on_tick(틱 수) — 그림을 판정에 맞출 때 (순신 사임당식 소용돌이 12-18).
+var on_tick: Callable
 ## true = 마지막 틱도 작은 틱 (끝 멈춤·큰 진동 없음, 사임당 먹 독처럼 늦게 끝나는 약한 영역)
 var quiet_end: bool = false
 ## 있으면 공통 웅덩이(pool_art) 대신 이 붓 그림 (사임당 매화 꽃자리 = 꽃잎 그림).
@@ -53,6 +55,8 @@ func _physics_process(delta: float) -> void:
 	if _next <= 0.0 and ctx:
 		_next += interval
 		ticks += 1
+		if on_tick.is_valid():
+			on_tick.call(ticks)
 		var last := _age + interval > duration and not on_end.is_valid() and not quiet_end  # 다음 틱 전에 사라진다 = 마지막 타 (크게 한 번). 마무리(on_end)가 있으면 그쪽이 큰 한 번
 		var sf := cur_slow()
 		for en in ctx.enemies_in_radius(global_position, cur_radius()):

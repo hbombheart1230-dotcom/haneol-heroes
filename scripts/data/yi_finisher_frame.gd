@@ -20,6 +20,11 @@ enum Mode { NOW, CLEAN, BRUSH }
 @export var clean_beats: FxBeatSeq
 @export_group("사임당식")
 @export var brush: BrushStrokeData
+## 사임당식 전체판 (12-18 메인 3번): 파도격·칼바람·울돌목도 붓획 하나씩. 판정이 한꺼번에인 기술은 획이 이 시간에 다 그어진다.
+@export var brush_draw: float = 0.07
+## 잔 칼·연타 획 굵기 배율과 머묾(초).
+@export var cut_width_k: float = 0.45
+@export var cut_hold: float = 0.08
 
 static var _d: YiFinisherFrame
 
@@ -31,6 +36,10 @@ static func get_default() -> YiFinisherFrame:
 		if env.is_valid_int():
 			_d.mode = clampi(env.to_int(), 0, 2) as Mode
 	return _d
+
+
+func is_brush() -> bool:
+	return mode == Mode.BRUSH and brush != null
 
 
 func is_now() -> bool:

@@ -46,11 +46,12 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		dir = ctx.player.facing
 	var a := ctx.player.global_position - dir * 30.0
 	var b := ctx.player.global_position + dir * length
+	ctx.brush_only = YiBrushCast.on()  # 사임당식 전체판: 띠·연타 줄·물기둥 대신 연타마다 물길을 따라 그어지는 붓획 (12-18)
 	ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
-	if ctx.fx and (vfx_impact == null or vfx_impact.strip == null):
+	if ctx.fx and not ctx.brush_only and (vfx_impact == null or vfx_impact.strip == null):
 		ctx.fx.add_slash(a, b, width * 0.5, 0.3, fx_color)
 	var run := PadoRun.new(self, ctx, a, b)
-	if fx_beats:  # 짜인 연출: 물길 따라, 띠 위 적은 마지막 타 시각에 몸 위 호
+	if fx_beats and not ctx.brush_only:  # 짜인 연출: 물길 따라, 띠 위 적은 마지막 타 시각에 몸 위 호
 		play_beats(a, dir, length, func(p: float) -> Vector2: return a.lerp(b, p),
 			FxBeatPlay.hits_of(ctx.enemies_near_segment(a, b, width * 0.5), hit_interval * (hit_count - 1)))
 	run.strike()
@@ -104,7 +105,9 @@ class PadoRun extends SkillRun:
 			var n := skill.hit_count - left - 1
 			var side := (b - a).orthogonal().normalized() * skill.hit_band_gap * ceilf(n * 0.5) * (1.0 if n % 2 == 0 else -1.0)
 			var tex: Texture2D = skill.vfx_impact.strip if skill.vfx_impact else null
-			if tex:
+			if ctx.brush_only:
+				YiBrushCast.line(ctx, a + side, b + side, skill.vfx_level, YiFinisherFrame.get_default().cut_width_k * (1.0 + skill.hit_band_grow * n))
+			elif tex:
 				Feedback.vfx_strip(tex, a + side, b + side, skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n),
 					skill.hit_band_time, 0.05)
 			else:
@@ -112,14 +115,19 @@ class PadoRun extends SkillRun:
 		if left <= 0:
 			finished = true
 			ctx.impact(b, b - a)  # 물보라
-			skill.pillar(ctx, b)
+			if ctx.brush_only:
+				YiBrushCast.apex(ctx, b, b - a, skill.vfx_level)
+			else:
+				skill.pillar(ctx, b)
 			if skill.end_burst_radius > 0.0:
 				for en in ctx.enemies_in_radius(b, skill.end_burst_radius):
 					ctx.hit(en, skill.end_burst_damage)
 					hits += 1
-				if ctx.fx and skill.range_rings:
+				if ctx.fx and skill.range_rings and not ctx.brush_only:
 					ctx.fx.add_ring(b, skill.end_burst_radius, 0.4, skill.fx_color)
-				if skill.end_burst_vfx:  # 물보라: 물길 끝에 반경 + 몸에 맞춘 물결 판
+				if ctx.brush_only:  # 물보라 = 둥근 붓획 하나
+					BrushArcFx.spawn(ctx, YiFinisherFrame.get_default().brush, b, b - a, skill.end_burst_radius, 360.0, 0.12, skill.vfx_level)
+				elif skill.end_burst_vfx:  # 물보라: 물길 끝에 반경 + 몸에 맞춘 물결 판
 					Feedback.vfx_burst(skill.end_burst_vfx, b, b - a, skill.vfx_level,
 						skill.end_burst_radius + skill.end_burst_edge_px, skill.end_burst_radius)
 
