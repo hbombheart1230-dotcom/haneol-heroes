@@ -34,33 +34,29 @@ func test_reads_stage_cell_and_defaults() -> void:
 	assert_bool(GrowthStep.on(2, 3)).is_true()
 
 
-## 단계마다 무언가 하나는 더 붙는다: (켜진 요소 수, 개수 합)이 단계마다 늘어난다.
-## 칼바람은 빠진다 (사용자 12-14 '추천' S3: 잔상·얹기 그림 없이 한 장, 강화는 크기·밝기로만 — 아래 따로).
-func test_every_stage_adds_an_element() -> void:
+## 12-18 메인 '패 효과 정리' (사용자 원칙 '패는 같은 붓획의 범위·수·속도로, 새 덩어리 그림 없음'): 순신은 단계로 켜지는 그림이 없고
+## 박자 수도 단계로 늘지 않는다 — 단계는 크기(*_by_stage)만 (예전 '단계마다 무언가 하나 더'를 뒤집음).
+func test_stage_adds_no_new_art() -> void:
 	var hero: HeroData = load("res://data/heroes/yi_sun_sin.tres")
-	var dragon: InkDragonData = load("res://data/heroes/ink_dragon/yi_sun_sin.tres")
-	var look: BladeStormLook = load("res://data/heroes/blade_storm/yi_sun_sin.tres")
 	var counter: CounterSlashSkill = hero.kit.counter
-	var prev := [-1, -1, -1]
-	for lv: int in LEVELS:
-		var tap := int(GrowthStep.on(dragon.crests_from_stage, lv)) + int(GrowthStep.on(dragon.burst_from_stage, lv)) \
-			+ GrowthStep.n(dragon.extra_by_stage, lv, 0)
-		var storm_skill: BladeStormSkill = hero.kit.charge
-		var storm := int(GrowthStep.on(look.ghost_from_stage, lv)) + int(GrowthStep.on(look.final_x_from_stage, lv)) 			+ _accents_on(look.accents, lv) + _accents_on(look.final_accents, lv) + int(GrowthStep.k(storm_skill.finish_tail_by_stage, lv) > 1.0)
-		# 반격은 단계당 하나 (사용자 12-14 '나'): 켜진 얹기 ≤1, 대신 단계마다 새 그림 (가장 늦게 나오는 것의 단계가 오름).
-		var shown := _accents_on(counter.accents, lv) + int(GrowthStep.on(counter.dragon_from_stage, lv))
-		assert_int(shown).override_failure_message("반격 얹기 %d" % lv).is_less_equal(1)
-		var jet := 0
-		for a in counter.accents:
-			if a.on_at(GrowthStep.stage(lv)):
-				jet = maxi(jet, a.from_stage)
-		if GrowthStep.on(counter.dragon_from_stage, lv):
-			jet = maxi(jet, counter.dragon_from_stage)
-		var now := [tap, 0, jet]  # 칼바람 자리는 비움 (S3)
-		assert_int(storm).override_failure_message("칼바람 얹기 %d" % lv).is_less_equal(int(GrowthStep.on(look.final_x_from_stage, lv)) + 1)
-		for i in [0, 2]:
-			assert_int(now[i]).override_failure_message("skill %d level %d: %s -> %s" % [i, lv, prev, now]).is_greater(prev[i])
-		prev = now
+	var look: BladeStormLook = load("res://data/heroes/blade_storm/yi_sun_sin.tres")
+	for path in ["res://data/heroes/ink_dragon/yi_sun_sin.tres", "res://data/heroes/ink_dragon/yi_sun_sin_fresh.tres"]:
+		var dragon: InkDragonData = load(path)
+		for lv: int in LEVELS:
+			assert_bool(GrowthStep.on(dragon.crests_from_stage, lv) or GrowthStep.on(dragon.burst_from_stage, lv)).is_false()
+			assert_int(GrowthStep.n(dragon.extra_by_stage, lv, 0)).is_equal(0)
+	assert_int(counter.accents.size()).is_equal(0)
+	assert_int(counter.dragon_from_stage).is_equal(-1)
+	assert_int(look.final_x_from_stage).is_equal(-1)
+	for slot in ["tap", "dash", "charge", "counter"]:
+		var seq := (hero.kit.get(slot) as SkillDef).fx_beats as FxBeatSeq
+		for sq in [seq, seq.fresh_seq if seq else null]:
+			if sq == null:
+				continue
+			for bt: FxBeat in sq.beats:
+				assert_int(bt.from_stage).override_failure_message("%s 박자 from_stage" % slot).is_less_equal(0)
+				for lv: int in LEVELS:
+					assert_int(GrowthStep.n(bt.count_by_stage, lv, 1)).is_equal(GrowthStep.n(bt.count_by_stage, 0, 1))
 
 
 func test_stage0_not_smaller_than_old_max() -> void:  # 19.1 최대 = 배율 1

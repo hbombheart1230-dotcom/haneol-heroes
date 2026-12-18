@@ -12,11 +12,13 @@ var half := 0.7
 var side := 1.0
 var draw_t := 0.15
 var size_k := 1.0
+## 0 이상이면 _hold() 대신 (소용돌이처럼 남는 동안).
+var hold := -1.0
 var _t := 0.0
 
 
 static func spawn(ctx: SkillContext, d: BrushStrokeData, center: Vector2, p_dir: Vector2, p_reach: float, deg: float,
-		draw_time: float, level: int = 0) -> BrushArcFx:
+		draw_time: float, level: int = 0, p_hold: float = -1.0) -> BrushArcFx:
 	if d == null or d.body_tex == null or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return null
 	var fx := BrushArcFx.new()
@@ -27,6 +29,7 @@ static func spawn(ctx: SkillContext, d: BrushStrokeData, center: Vector2, p_dir:
 	fx.side = InkDragonFx.sweep_side(fx.dir, fx.half)
 	fx.draw_t = maxf(draw_time, 0.01)
 	fx.size_k = GrowthStep.k(d.size_by_stage, level)
+	fx.hold = p_hold
 	fx.z_index = 5
 	ctx.add_to_world(fx, center)
 	StrokeReveal.attach(fx, Vector2.RIGHT, 0.5)  # 마름: 꼬리 먼저
@@ -34,7 +37,11 @@ static func spawn(ctx: SkillContext, d: BrushStrokeData, center: Vector2, p_dir:
 
 
 func life() -> float:
-	return draw_t + data.hold + data.dry
+	return draw_t + _hold() + data.dry
+
+
+func _hold() -> float:
+	return hold if hold >= 0.0 else data.hold
 
 
 ## 붓끝이 간 비율 (0~1).
@@ -53,7 +60,7 @@ func _process(delta: float) -> void:
 	var m := material as ShaderMaterial
 	if m:
 		m.set_shader_parameter("reveal", 1.0)
-		m.set_shader_parameter("erode", clampf((_t - draw_t - data.hold) / maxf(data.dry, 0.001), 0.0, 1.0))
+		m.set_shader_parameter("erode", clampf((_t - draw_t - _hold()) / maxf(data.dry, 0.001), 0.0, 1.0))
 	if _t >= life():
 		queue_free()
 	queue_redraw()
@@ -85,7 +92,7 @@ func _draw() -> void:
 			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
 		PackedFloat32Array(), data.body_tex.get_rid())
-	if data.head_tex and _t <= draw_t + data.hold * 0.5:  # 머리는 그어지는 동안만 (끝나면 획만 남아 마름)
+	if data.head_tex and _t <= draw_t + _hold() * 0.5:  # 머리는 그어지는 동안만 (끝나면 획만 남아 마름)
 		var at := point(h)
 		var tan := (point(h + 0.01) - point(h - 0.01)).normalized()
 		draw_set_transform(at, tan.angle(), Vector2(1.0, side))

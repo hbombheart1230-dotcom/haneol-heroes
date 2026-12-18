@@ -1,4 +1,5 @@
 [gd_resource type="Resource" script_class="FxBeatSeq" format=3]
+; 12-18 단계 그림 끔 (메인 '패 효과 정리'): 박자 수는 0단계 값으로 고정, from_stage ≥ 1 박자는 뺌 — 단계는 크기(*_by_stage)만.
 
 ; 해룡참 짜인 연출 (12-15 시제품 안 A): 용 한 마리가 커지는 대신 머리 길을 따라 작은 붓 그림이 시간 순서로.
 ; 예비(칼끝 물방울 모임) → 충격(첫 닿는 자리 물 터짐) → 잇기(머리 뒤 물살 꼬리·거품, 3단계 물마루) → 흩어짐(물방울·바닥 자국).
@@ -19,7 +20,7 @@
 script = ExtResource("2_beat")
 phase = 0
 vfx = ExtResource("v_gather")
-count_by_stage = PackedInt32Array(1, 1, 2, 2, 2)
+count_by_stage = PackedInt32Array(1)
 every = 0.03
 offset = Vector2(0.22, 0)
 scatter = 0.12
@@ -39,7 +40,7 @@ dir_mode = 2
 script = ExtResource("2_beat")
 phase = 2
 vfx = ExtResource("v_trail")
-count_by_stage = PackedInt32Array(3, 4, 5, 6, 7)
+count_by_stage = PackedInt32Array(3)
 at = 0.03
 place = 1
 span = Vector2(0.15, 0.95)
@@ -48,39 +49,11 @@ scatter = 0.05
 size_k = 0.13
 dir_mode = 2
 
-[sub_resource type="Resource" id="b_foam"]
-script = ExtResource("2_beat")
-phase = 2
-vfx = ExtResource("v_foam")
-from_stage = 1
-count_by_stage = PackedInt32Array(0, 2, 3, 3, 4)
-at = 0.12
-place = 1
-span = Vector2(0.25, 0.85)
-path_time = 0.34
-scatter = 0.08
-size_k = 0.16
-dir_mode = 2
-
-[sub_resource type="Resource" id="b_crest"]
-script = ExtResource("2_beat")
-phase = 2
-vfx = ExtResource("v_crest")
-from_stage = 3
-count_by_stage = PackedInt32Array(0, 0, 0, 2, 3)
-at = 0.06
-place = 1
-span = Vector2(0.45, 0.9)
-path_time = 0.34
-offset = Vector2(0, 0.08)
-size_k = 0.2
-dir_mode = 1
-
 [sub_resource type="Resource" id="b_drops"]
 script = ExtResource("2_beat")
 phase = 3
 vfx = ExtResource("v_drops")
-count_by_stage = PackedInt32Array(2, 2, 3, 4, 5)
+count_by_stage = PackedInt32Array(2)
 at = 0.22
 place = 1
 span = Vector2(0.2, 1.0)
@@ -88,16 +61,6 @@ path_time = 0.3
 scatter = 0.06
 size_k = 0.1
 
-[sub_resource type="Resource" id="b_stain"]
-script = ExtResource("2_beat")
-phase = 3
-vfx = ExtResource("v_stain")
-from_stage = 2
-at = 0.36
-place = 1
-span = Vector2(0.95, 0.95)
-size_k = 0.35
-
 [resource]
 script = ExtResource("1_seq")
-beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_hit"), SubResource("b_trail"), SubResource("b_foam"), SubResource("b_crest"), SubResource("b_drops"), SubResource("b_stain")])
+beats = Array[ExtResource("2_beat")]([SubResource("b_gather"), SubResource("b_hit"), SubResource("b_trail"), SubResource("b_drops")])

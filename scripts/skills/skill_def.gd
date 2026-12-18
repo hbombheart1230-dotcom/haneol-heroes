@@ -63,6 +63,8 @@ extends Resource
 @export var vfx_cast: SkillVfxData
 ## 적이 맞을 때마다 그 자리에서 터지는 이펙트.
 @export var vfx_hit: SkillVfxData
+## 한 시전에 적 하나당 맞음 그림(vfx_hit·먹 튀김·고리 ImpactExtras) 한 번만 (12-18 순신 '패 효과 정리': 겹물결·연파·이어 베기가 다시 칠 때 터짐·고리를 더 붙이지 않게).
+@export var hit_vfx_once: bool = false
 ## 기술이 내리꽂히는 자리(범위 중심·벼락·별똥별)에서 터지는 이펙트. 번개 줄기 설정도 여기.
 @export var vfx_impact: SkillVfxData
 ## 강화 단계 (이번 판 성장으로 오른다: 보통 +1, 큰 변형 +UpgradeDef.vfx_level_gain). 클수록 이펙트가 크고 화려하다.
