@@ -29,6 +29,17 @@ extends Resource
 @export var slices: int = 14
 @export var chew: float = 0.45
 @export var chew_edge: float = 0.12
+## 그어지는 머리 끝 둥글게 (12-18 메인 '정리판 머리가 곧게 잘림'): 보인 길이의 머리 쪽 head_round 몫이 반원처럼 head_min까지 가늘어짐 (0 = 끔).
+@export var head_round: float = 0.0
+@export var head_min: float = 0.2
+
+
+## 머리 끝 굵기 배율 (u = 보인 길이 중 자리, 1 = 머리 끝).
+func head_cap(u: float) -> float:
+	if head_round <= 0.0:
+		return 1.0
+	var x := clampf((1.0 - u) / head_round, 0.0, 1.0)
+	return lerpf(head_min, 1.0, sqrt(1.0 - (1.0 - x) * (1.0 - x)))
 
 
 func life() -> float:

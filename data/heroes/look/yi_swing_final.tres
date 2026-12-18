@@ -7,7 +7,7 @@
 script = ExtResource("1_sw")
 draw = 0.24
 peak_at = 1.0
-hold = 0.1
+hold = 0.05
 dry = 0.3
 swell = Vector2(0.45, 0.7)
 ink_peak = 0.8

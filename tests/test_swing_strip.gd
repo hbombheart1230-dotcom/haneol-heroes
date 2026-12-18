@@ -56,3 +56,12 @@ func test_wave_band_head_swells() -> void:
 	assert_float(sw.profile(0.3)).is_less(1.0)
 	assert_float(sw.peak_t()).is_equal_approx(sw.draw, 0.001)
 
+
+## 정리판 끝 해일 머리 (12-18 메인 '곧게 잘림'): 그어지는 머리 끝이 둥글게 가늘어지고, 머리에서 먼 곳은 그대로.
+func test_clean_wave_head_rounds() -> void:
+	var sw := YiFinisherFrame.get_default().clean_wave
+	assert_float(sw.head_cap(0.5)).is_equal(1.0)
+	assert_float(sw.head_cap(0.99)).is_less(0.6)
+	assert_float(sw.head_cap(0.99)).is_greater_equal(sw.head_min)
+	assert_float(SwingStripData.new().head_cap(1.0)).is_equal(1.0)
+
