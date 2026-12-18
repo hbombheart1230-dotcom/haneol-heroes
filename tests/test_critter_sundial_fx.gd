@@ -107,7 +107,7 @@ func test_skill4_free_rules() -> void:
 	assert_bool(sj.kit.combo_finisher_free).is_true()
 	assert_bool(sa.kit.combo_finisher_free).is_true()
 	var jg := sj.kit.tap as JeongeumSkill
-	assert_int(jg.damage).is_equal(10)
+	assert_int(jg.damage).is_equal(12)  # 정음진 한 틱 10→12 (메인 12-18, 985dd7ba)
 	assert_float(jg.launch_px).is_equal(0.0)
 	assert_float(jg.glyph_hit_radius).is_greater(30.0)
 	assert_int(jg.max_rings).is_between(1, 3)
