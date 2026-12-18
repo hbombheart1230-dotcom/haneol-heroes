@@ -145,15 +145,19 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		BodyMotion.lunge(ctx.player, self, dir)
 	var targets := fan_targets(ctx, center, dir)
 	var head: InkDragonFx = null
-	if dragon:
+	var look := HaeryongLook.get_default()
+	var show := dragon != null and look.dragon_now(ctx.player)  # 큰 용은 가끔 (해룡참 크기 12-18), 판정 시각은 용 길 그대로
+	if show:
 		head = InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg, vfx_level)
-		for i in GrowthStep.n(dragon.extra_by_stage, vfx_level, 0):  # 높은 단계: 번갈아 반대로 휘감는 용이 더 붙는다 (12-10)
+		look.shape(head)
+		for i in (GrowthStep.n(dragon.extra_by_stage, vfx_level, 0) if look.twins else 0):  # 높은 단계: 번갈아 반대로 휘감는 용이 더 붙는다 (12-10)
 			var twin := InkDragonFx.spawn(ctx, dragon, center, dir, (reach + ring_edge_px) * (0.9 - 0.1 * (i / 2)), fan.deg, vfx_level)
 			if twin:
 				twin.side = -twin.side if i % 2 == 0 else twin.side
 				twin.size_k *= pow(dragon.twin_size, 1 + i / 2)
-	if dragon == null or GrowthStep.on(dragon.crests_from_stage, vfx_level):  # 단계가 오르면 용 뒤로 물마루 (12-10)
-		FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level)
+				look.shape(twin)
+	if not show or GrowthStep.on(dragon.crests_from_stage, vfx_level):  # 단계가 오르면 용 뒤로 물마루 (12-10); 용 없는 차례는 물마루만
+		look.shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level))
 	if fan.burst_vfx and (dragon == null or dragon.keep_burst or GrowthStep.on(dragon.burst_from_stage, vfx_level)):
 		Feedback.vfx_burst(fan.burst_vfx, center + dir * reach * 0.55, dir, vfx_level, reach * 0.45)
 	Feedback.vfx_burst(fan_layers, center + dir * reach * 0.85, dir, vfx_level, reach * 0.35)  # 부채 끝 쪽 (영웅 몸을 덮지 않게)
@@ -181,7 +185,7 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 			delays.append(InkDragonFx.pass_time(dragon, dir, half, dir.angle_to(en.global_position - center)))
 		else:
 			delays.append(wave_delay(dist))
-	if fx_beats:  # 짜인 연출: 용 머리 길 (center 기준 → 세계) + 맞는 적마다 그 시각에 (몸 위 호)
+	if fx_beats and (show or dragon == null):  # 짜인 연출 (용 없는 작은 차례는 정점 터짐도 없이 물마루만, 해룡참 크기 12-18): 용 머리 길 (center 기준 → 세계) + 맞는 적마다 그 시각에 (몸 위 호)
 		var path := (func(p: float) -> Vector2: return center + head.point(p)) if head else Callable()
 		FxBeatPlay.play(fx_beats, vfx_level, center, dir, reach + ring_edge_px, path, FxBeatPlay.hits_of(targets, 0.0, delays))
 	FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, dir, reach + ring_edge_px)  # 정점 여러 장 (스위치 '여러 장 효과')
@@ -217,10 +221,11 @@ func _fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) 
 			return
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
-		if dragon:
-			InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level)
-		else:
-			FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level)
+		var look := HaeryongLook.get_default()
+		if dragon and look.rebeat_dragon:
+			look.shape(InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level))
+		elif dragon == null or look.rebeat_crest:
+			look.shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level))
 		for en in BeatHits.alive(fan_targets(ctx, center, dir)):
 			ComboSteps.push_out(en, center, 0.0, knockback * 0.4)
 			ctx.hit(en, damage))
