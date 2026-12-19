@@ -37,3 +37,4 @@ final_reveal = 0.06
 final_bright = 0.06
 final_shake = 0.18
 body_motion = ExtResource("5_body")
+flurry = true

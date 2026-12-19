@@ -227,3 +227,40 @@ func test_death_releases_the_stand() -> void:
 	player.health.current = 0
 	assert_bool(run.tick(DT)).is_true()
 	assert_float(player.stand_left).is_equal(0.0)
+
+
+## 12-19 환영검무식: 잔 칼 간격이 점점 빨라지고 막타 앞 한 박 쉼, 첫 칼 0·막타 = 총 시간.
+func test_cuts_speed_up_then_pause_before_the_final() -> void:
+	var s := HERO.kit.charge as BladeStormSkill
+	var at := s.cut_times(18, 1.1)
+	assert_int(at.size()).is_equal(18)
+	assert_float(at[0]).is_equal(0.0)
+	assert_float(at[17]).is_equal_approx(1.1, 0.0001)
+	for i in range(2, 17):
+		assert_float(at[i] - at[i - 1]).is_less_equal(at[i - 1] - at[i - 2] + 0.0001)  # 빨라짐
+	assert_float(at[17] - at[16]).is_greater(at[16] - at[15])  # 막타 앞 쉼
+
+
+## 고정 적 하나, 다 모음 18타: 첫 타는 누르는 순간, 맞은 횟수 18, 피해 합 = 예전 물결 셈.
+func test_eighteen_cuts_on_a_fixed_enemy() -> void:
+	var s := _storm()
+	var e := _enemy_at(Vector2(0, -150))
+	s.cast(ctx, 1.0)
+	assert_int(_taken(e)).is_greater(0)  # 첫 명중 = 누르는 순간
+	var hits := 1
+	var last := _taken(e)
+	for i in ceili((s.cut_total(1.0) + 0.2) / DT):
+		_run(DT)
+		if _taken(e) != last:
+			hits += 1
+			last = _taken(e)
+	assert_int(hits).is_equal(18)
+	assert_int(_taken(e)).is_equal(s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0))
+
+
+## 12-19 사용자 '칼바람은 고정 상태로 칼질만': 몸 그림도 번쩍 이동·잔상 없음 (번쩍은 울돌목만), 칼줄은 환영검무식.
+func test_storm_body_stays_in_place() -> void:
+	var s := HERO.kit.charge as BladeStormSkill
+	assert_bool(s.look.flurry).is_true()
+	assert_float(s.look.body_motion.blink_px).is_equal(0.0)
+	assert_bool(s.look.body_motion.blink_ghost).is_false()

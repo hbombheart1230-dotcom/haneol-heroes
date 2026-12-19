@@ -53,3 +53,21 @@ extends Resource
 @export var final_shake: float = 0.0
 ## 몸: 순간이동 벰 (BodyMotionData BLINK). 비면 제자리.
 @export var body_motion: BodyMotionData
+
+@export_group("환영검무식 연속 베기 (12-19 사용자 '칼바람은 고정 상태로 칼질만', 참고 느낌·구조만)")
+## 켜면 칼마다 짧고 곧은 칼줄 하나를 명중 순간부터 flurry_draw초에 칠한다 (미리 칠하지 않아 한 줄씩 탁탁).
+## 각도는 겨눈 쪽 ±flurry_spread_deg 안에 황금비로 흩고, 줄 방향도 엇갈리게 기울인다. 몸은 제자리 (번쩍 없음).
+@export var flurry: bool = false
+@export var flurry_spread_deg: float = 80.0
+## 줄 길이·자리 (반경 비율 x~y), 굵기 배율, 칠하는 시간.
+@export var flurry_len_k: Vector2 = Vector2(0.4, 0.6)
+@export var flurry_at_k: Vector2 = Vector2(0.35, 0.8)
+@export var flurry_w_k: float = 0.6
+@export var flurry_draw: float = 0.05
+## 줄 기울기 (라디안, 겨눈 방향의 수직에서 ±).
+@export var flurry_tilt: float = 0.9
+## 막타: 부채 앞을 가로지르는 크고 긴 곧은 한 칼 (길이 반경 배율, 굵기 배율, 칠하는 시간, 남는 시간).
+@export var flurry_final_len_k: float = 1.45
+@export var flurry_final_w_k: float = 2.0
+@export var flurry_final_draw: float = 0.09
+@export var flurry_final_time: float = 0.3

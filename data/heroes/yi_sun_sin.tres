@@ -212,6 +212,8 @@ finish_life = 0.6
 finish_harm = 0.4
 finish_tail_by_stage = PackedFloat32Array(1, 1, 1, 1, 1.6)
 look = ExtResource("storm_look")
+accel = Vector2(1.5, 0.6)
+final_pause = 1.4
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("7_counter")

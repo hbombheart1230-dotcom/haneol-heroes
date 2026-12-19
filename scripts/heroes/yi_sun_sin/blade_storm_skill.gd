@@ -14,6 +14,10 @@ extends SkillDef
 ## 모은 만큼 (charge_scaling 곡선 k): 칼 수 x~y, 걸리는 시간 x~y초 (첫 칼 ~ 마지막 큰 칼).
 @export var cuts: Vector2i = Vector2i(8, 18)
 @export var cut_time: Vector2 = Vector2(0.6, 1.1)
+## 칼 박자 (12-19 환영검무식): 잔 칼 간격이 평균의 accel.x배에서 accel.y배로 고르게 빨라지고, 막타 앞 한 박은
+## 평균의 final_pause배 (총 시간 cut_time은 그대로). accel (1, 1)·final_pause 1이면 예전처럼 고르게.
+@export var accel: Vector2 = Vector2(1.0, 1.0)
+@export var final_pause: float = 1.0
 ## 마지막 큰 칼 몫 (나머지는 잔 칼에 고르게). 이름에 ratio/share가 들어 TapCombo.scaled_def가 키우지 않는다.
 @export var final_share: float = 0.35
 @export var final_knockback: float = 560.0
@@ -59,11 +63,14 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	ctx.player.stand_left = maxf(ctx.player.stand_left, total + invuln_tail)
 	ctx.player.facing = dir
 	_swing = YiSwingStroke.on()  # 사임당 방식 시제품 (12-18): 정리판 그림 그대로, 칼질 박자대로 그어지며 자람
+	var flurry := look != null and look.flurry  # 환영검무식: 칼줄은 명중 순간에 (미리 칠하지 않음, GPT-6.3 검토 12-19 '뭉침')
+	var at := cut_times(n, total)
 	BladeStormFx.body(ctx, self, dir, total)
-	if _swing:
+	if _swing and not flurry:
 		for k in n - 1:  # 정리판과 같은 칼줄(BladeStormFx.cut)을 미리 불러 칼마다 판정 순간에 다 칠해지게 (시간 층만)
-			BladeStormFx.cut(ctx, self, center, dir, k, n, gap * k)
-		YiSwingStroke.waves_ahead(ctx, self, center, dir, gap * (n - 1))
+			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k])
+	if _swing:
+		YiSwingStroke.waves_ahead(ctx, self, center, dir, total)
 	if BigMomentData.get_default().flag(&"kalbaram_release"):
 		ChargeRelease.play(ctx, self, c, center, dir)  # 큰 순간 시험판: 다른 충전 기술처럼 놓는 순간 (예전엔 안 불림)
 	if fx_beats:  # 짜인 연출: 칼끝 길 (영웅 → 부채 끝), 부채 안 적은 첫 칼에 몸 위 호 (마지막 큰 칼은 끝 해일 혼자 — Codex 12-15)
@@ -76,7 +83,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	run.announce_hits = run.hits  # 누르는 순간 알림 (예전 instant와 같이), 끝날 때 다시 알리지 않는다
 	for i in range(1, n):
 		var kk := i
-		TickDelay.after(ctx.player, gap * i, func() -> void:
+		TickDelay.after(ctx.player, at[i], func() -> void:
 			if run.finished or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
 			if kk == n - 1:
@@ -139,9 +146,29 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1
-	if not _swing:
+	if not _swing or (look and look.flurry):
 		BladeStormFx.cut(ctx, self, center, dir, k, n)
 	return hits
+
+
+## 칼 n개의 시각(초, 첫 칼 0 ~ 막타 total): 잔 칼 간격은 accel.x → accel.y배로 고르게 변하고 막타 앞은 final_pause배,
+## 전체를 total에 맞춘다.
+func cut_times(n: int, total: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array([0.0])
+	if n < 2:
+		return out
+	var w := PackedFloat32Array()
+	for i in n - 1:
+		var last := i == n - 2
+		w.append(final_pause if last else lerpf(accel.x, accel.y, float(i) / maxf(n - 3, 1)))
+	var sum := 0.0
+	for x in w:
+		sum += x
+	var t := 0.0
+	for x in w:
+		t += total * x / sum
+		out.append(t)
+	return out
 
 
 ## 묶기 (멈춤(freeze)으로 묶으면 그림이 멈춘 채 번쩍임이 남아 크림색 실루엣이 된다, 시안 12-08 → 기절 규칙):
@@ -167,7 +194,8 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 		ctx.hit(en, dmg, true)
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
-	BladeStormFx.final(ctx, self, center, dir, not _swing)  # 사임당 방식: 큰 초승달은 YiSwingStroke가 먼저 그어 둠
+	BladeStormFx.final(ctx, self, center, dir, not _swing)
+	BladeStormFx.flurry_final(self, center, dir)  # 사임당 방식: 큰 초승달은 YiSwingStroke가 먼저 그어 둠
 	if YiSwingStroke.wave_on() and not _swing:  # 정리판 끝 해일 띠: 판정 순간부터 (사임당식은 YiSwingStroke.waves_ahead가 미리)
 		for d in wave_dirs(dir):
 			YiSwingStroke.wave(self, center, d)
