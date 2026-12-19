@@ -85,12 +85,21 @@ func test_jeongeum_new_values() -> void:
 ## 글자 띠: 줄은 radius를 가운데로 안팎에 고르게, 그림 글자를 촘촘히 늘려도 판정 점 수는 원래 글자 수.
 func test_band_keeps_hit_points() -> void:
 	var j := (load(SJ) as HeroData).kit.tap as JeongeumSkill
-	assert_float(j.row_offset(1, 2)).is_equal(0.0)  # 2줄: 안쪽 한 줄 + 판정 고리
-	assert_float(j.row_offset(0, 4)).is_equal_approx(-j.band_gap, 0.001)  # 안쪽은 한 줄만
-	assert_float(j.row_offset(3, 4)).is_equal_approx(j.band_gap * 2.0, 0.001)
+	assert_float(j.band_line.a).is_greater(0.0)  # 줄마다 먹 고리선 (12-20 메인 기준)
+	var half := OrbitGlyphs.GLYPH_PX * j.glyph_scale * 0.5
+	for rows in [2, 3, 4]:
+		var offs := j.band_offsets(rows)
+		assert_int(offs.size()).is_less_equal(rows - 1)
+		for d in offs:  # 줄은 띠 자리 안에만 (가운데 적을 덮지 않고, 너무 멀리 나가지 않게)
+			assert_float(j.radius + d - half).is_greater_equal(j.band_clear)
+			assert_float(d + half).is_less_equal(j.band_reach)
+			for e in offs:  # 줄 사이는 비운다 (글자가 겹치지 않게)
+				if e != d:
+					assert_float(absf(e - d)).is_greater_equal(half * 2.0)
+	assert_int(j.band_offsets(2).size()).is_equal(1)
 	var o: OrbitGlyphs = auto_free(OrbitGlyphs.new())
 	o.radius = j.radius
-	j._band_row(o, j.glyphs, j.row_offset(0, 4))
+	j._band_row(o, j.glyphs, 0.0)
 	assert_int(o.glyphs.length()).is_greater(j.glyphs.length())  # 촘촘한 띠 (안쪽 줄도 원래 글자보다 많이)
 	assert_int(o.glyph_positions().size()).is_equal(j.glyphs.length())  # 판정 점은 그대로
 	for p in o.glyph_positions():

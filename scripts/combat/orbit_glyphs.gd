@@ -64,6 +64,8 @@ var _bloom: GlyphBloom
 var hit_count: int = 0
 ## 그림 글자만 고리에서 바깥(+)·안(-)으로 이만큼(px) 옮겨 그린다 (판정 점은 radius 그대로, 띠의 한 줄).
 var draw_offset: float = 0.0
+## 이 줄 밑 가는 먹 고리선 (알파 0이면 없음, 글자 줄 반경에).
+var row_line: Color = Color(0, 0, 0, 0)
 
 ## 따라가는 적(가운데)도 hit_interval마다 친다. 두 겹 고리의 바깥 고리는 끈다 (피해가 두 배가 되지 않게).
 var hit_core: bool = true
@@ -196,7 +198,9 @@ func _draw() -> void:
 		draw_texture_rect(art, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(1, 1, 1, art_alpha * fade * grow))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif ring_color.a > 0.0:
-		InkPaint.ring(self, Vector2.ZERO, radius, Color(ring_color, ring_color.a * fade))  # 그림 없을 때는 얇은 붓 고리만 (원판 없음)
+		InkPaint.ring(self, Vector2.ZERO, radius, Color(ring_color, ring_color.a * fade))
+	if row_line.a > 0.0:  # 띠 줄 먹 고리선: 글자보다 먼저 써지며 펼쳐진다
+		InkPaint.ring(self, Vector2.ZERO, (radius + draw_offset) * lerpf(0.85, 1.0, grow), Color(row_line, row_line.a * fade * grow))  # 그림 없을 때는 얇은 붓 고리만 (원판 없음)
 	var n := glyphs.length()
 	if n == 0:
 		return

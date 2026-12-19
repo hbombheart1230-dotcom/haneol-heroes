@@ -66,6 +66,12 @@ extends SkillDef
 @export var band_spacing: float = 0.0
 ## 띠의 바깥 줄 글자 진하기 (가운데 줄 1.0). 띠 줄은 모두 가운데 고리와 같은 방향·빠르기로 돈다 (한 띠로 읽히게).
 @export var band_alpha: float = 0.65
+## 줄마다 밑에 까는 가는 먹 고리선 (알파 0이면 없음): 글자 줄이 '깔개'가 아니라 또렷한 원으로 읽히게 (메인 12-18 기준).
+@export var band_line: Color = Color(0, 0, 0, 0)
+## 띠가 들어갈 자리: 바깥 줄 글자 끝이 radius + band_reach(px)를 넘지 않고, 안쪽 줄 글자 끝이 가운데에서 band_clear(px) 안으로
+## 들어오지 않는다 (가운데 적·영웅을 덮지 않게). 안 들어가는 줄은 뺀다 (4줄이 안 들어가면 3줄).
+@export var band_reach: float = 140.0
+@export var band_clear: float = 45.0
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -129,8 +135,9 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 	o.bloom_rest = bloom_rest
 	o.bloom_chase = bloom_chase
 	o.bloom_boost = bloom_boost
-	if band_gap > 0.0 and is_equal_approx(r, radius):  # 띠의 가운데 줄 (판정은 radius·글자 수 그대로)
-		_band_row(o, glyphs, row_offset(_inner_row(), _rows()))
+	if band_gap > 0.0 and is_equal_approx(r, radius):  # 띠의 판정 줄 (판정은 radius·글자 수 그대로)
+		_band_row(o, glyphs, 0.0)
+		o.row_line = band_line
 	o.add_to_group(OrbitGlyphs.GROUP)
 	ctx.add_to_world(o, at)
 	return o
@@ -140,6 +147,9 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 ## 겹침 상한(GROUP)에 들지 않는다. 반환: 만든 수 (시험).
 func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node2D) -> int:
 	var n := GrowthStep.n(echo_rings_by_stage, vfx_level, 0)
+	var offs := band_offsets(n + 1) if band_gap > 0.0 else PackedFloat32Array()
+	if band_gap > 0.0:
+		n = offs.size()
 	for k in n:
 		var o := OrbitGlyphs.new()
 		o.ctx = ctx
@@ -148,9 +158,9 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 		o.glyphs = echo_glyphs[mini(k, echo_glyphs.size() - 1)] if not echo_glyphs.is_empty() else glyphs
 		o.radius = radius * (1.0 + echo_step * (k + 1))
 		if band_gap > 0.0:  # 띠: 가운데 줄을 뺀 나머지 줄 자리로
-			var row := k + (1 if k >= _inner_row() else 0)
-			o.radius = radius + row_offset(row, _rows())
+			o.radius = radius + offs[k]
 			_band_row(o, o.glyphs, 0.0)
+			o.row_line = Color(band_line, band_line.a * band_alpha)
 		o.duration = duration
 		o.spin_speed = -3.2 * 0.75 if k % 2 == 0 else 3.2 * 0.6
 		o.glyph_color = glyph_color
@@ -236,19 +246,19 @@ func _trim(ctx: SkillContext, keep: int) -> void:
 		mine[i].end_now()  # 끝마무리(스물여덟 자)는 지워질 때도 (독립 검토 12-16: 잇단 정음진이 고리를 늘 지워 안 나왔다)
 
 
-## 띠 줄 수 (가운데 고리 포함, 단계별).
-func _rows() -> int:
-	return 1 + GrowthStep.n(echo_rings_by_stage, vfx_level, 0)
-
-
-## 가운데(판정) 고리가 맡는 줄 번호: 1 (안쪽에 한 줄만, 나머지는 바깥으로 — 가운데 적·영웅을 덜 가림). 1줄이면 0.
-func _inner_row() -> int:
-	return mini(_rows() - 1, 1)
-
-
-## 줄 row(0 = 가장 안)의 반경 차이(px): 판정 고리(_inner_row)가 0, 안쪽은 많아야 한 줄, 나머지는 바깥으로. 순수 계산.
-func row_offset(row: int, rows: int) -> float:
-	return (row - mini(rows - 1, 1)) * band_gap
+## 띠 줄 자리 (판정 고리 = 0을 뺀 나머지 줄의 반경 차이 px, rows-1개까지): 바깥 1, 안 1, 바깥 2, 안 2 … 차례로
+## 들어가는 것만 (band_reach·band_clear). 순수 계산.
+func band_offsets(rows: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var half := OrbitGlyphs.GLYPH_PX * glyph_scale * 0.5
+	for k in range(1, rows + 1):
+		if out.size() >= rows - 1:
+			break
+		if k * band_gap + half <= band_reach:
+			out.append(k * band_gap)
+		if out.size() < rows - 1 and radius - k * band_gap - half >= band_clear:
+			out.append(-k * band_gap)
+	return out
 
 
 ## 한 줄을 촘촘한 글자로: 둘레 / band_spacing 만큼 글자를 되풀이하고, 판정 점은 원래 글자 수, 다 써지는 시간은 예전 6자와 같게.
