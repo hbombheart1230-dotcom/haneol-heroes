@@ -24,14 +24,16 @@ var _connected: bool = false
 var _waiting: bool = false
 ## 확인 안 된 구매 토큰 → 이번 실행에서 확인을 시도한 횟수.
 var _unacked: Dictionary = {}
-## 구매 조회를 보낸 수·답을 받은 수, 그리고 구매 갱신이 온 때까지 보낸 수: 그 전에 보낸 조회의 늦은 답(옛 상태)은
-## 소유·보류·토큰을 되돌리지 않는다 (답은 보낸 차례대로 온다).
-var _sent: int = 0
-var _answered: int = 0
-var _stale_until: int = 0
-## 이번 실행에서 구매 갱신으로 산 것을 받았다: 조회 답(순서가 바뀌어 온 옛 답일 수 있음)으로 되돌리지 않는다.
-## 환불은 다음 실행의 조회가 맞춘다.
-var _granted_here: bool = false
+## 구매 조회는 한 번에 하나만 보낸다 (답에 요청 번호가 없어 어느 요청의 답인지 가릴 수 없다).
+## _outstanding: 보냈는데 답이 아직 안 온 조회 수. _dirty: 그 조회를 보낸 뒤 구매 갱신이 왔거나 새 조회를 바랐다.
+## 답은 _outstanding이 1이고 _dirty가 아닐 때만 믿는다 (보낸 뒤 바뀐 것이 없는, 하나뿐인 조회의 답 = 지금 상태).
+## 아니면 그 답은 버리고, 남은 답이 없으면 새로 조회한다. 그래서 늦게 온 옛 답이 새 소유를 덮지 않고,
+## 믿을 수 있는 답이 "없음"이면 이번 실행에 산 것이라도 환불로 닫는다.
+var _outstanding: int = 0
+var _dirty: bool = false
+## 조회 답이 이만큼(초) 안 오면 잃은 것으로 보고 하나 더 보낸다 (그 뒤 답은 둘 다 올 때까지 믿지 않는다).
+const QUERY_TIMEOUT := 30.0
+var _query_serial: int = 0
 ## 이번 실행에서 확인에 성공한 토큰 (늦은 조회 답이 다시 넣지 않게).
 var _acked_ok: Dictionary = {}
 ## 나중에 부르기 (초, Callable). 기본은 플러그인 노드의 나무 타이머. 시험은 바꿔 끼운다.
@@ -82,16 +84,20 @@ func remember_unacked(tokens: PackedStringArray) -> void:
 
 func _on_connected() -> void:
 	_connected = true
+	_outstanding = 0  # 새 연결: 옛 연결의 답은 오지 않는 것으로 본다 (와도 _outstanding이 0이라 버린다)
+	_dirty = false
 	_query_all()
 
 
 func _on_connect_error(code: int, msg: String) -> void:
 	_connected = false
+	_outstanding = 0
 	connect_failed.emit(Loc.t("연결 실패 %d %s") % [code, msg])
 
 
 func _on_disconnected() -> void:
 	_connected = false
+	_outstanding = 0
 	connect_failed.emit("연결이 끊겼습니다")
 
 
@@ -104,11 +110,27 @@ func _query_all() -> void:
 func restore() -> void:
 	if _client == null:
 		return
-	if _connected:
-		_sent += 1
-		_client.call("query_purchases", _inapp)
-	else:
+	if not _connected:
 		_client.call("start_connection")
+	elif _outstanding > 0:
+		_dirty = true  # 이미 보낸 조회의 답은 버리고, 답이 다 오면 새로 조회한다
+	else:
+		_send_query()
+
+
+func _send_query() -> void:
+	_outstanding += 1
+	_dirty = false
+	_query_serial += 1
+	_client.call("query_purchases", _inapp)
+	schedule.call(QUERY_TIMEOUT, _on_query_timeout.bind(_query_serial))
+
+
+## 답이 안 옴: 하나 더 보낸다 (_outstanding이 2가 되어 둘 다 올 때까지는 믿지 않는다. 연결이 새로 되면 0으로).
+func _on_query_timeout(serial: int) -> void:
+	if serial == _query_serial and _outstanding > 0 and _connected:
+		_dirty = true
+		_send_query()
 
 
 func buy() -> void:
@@ -167,12 +189,15 @@ static func _find_price(v: Variant) -> String:
 ## 샀으면 확인(acknowledge)을 3일 안에 한다. 보류(PENDING)는 소유가 아니고, 나중에 끝나면 갱신·조회에서 PURCHASED로 온다.
 func _on_purchases(r: Dictionary, is_query: bool) -> void:
 	var code := int(r.get("response_code", -1))
-	var stale := false
 	if is_query:
-		_answered += 1
-		stale = _answered <= _stale_until
-	elif code == OK:
-		_stale_until = _sent  # 이미 보낸 조회의 답은 이 갱신보다 옛 상태
+		var stale := _outstanding != 1 or _dirty  # 하나뿐인, 보낸 뒤 바뀐 것 없는 조회의 답만 믿는다
+		_outstanding = maxi(_outstanding - 1, 0)
+		if stale:  # 옛 상태일 수 있는 답: 소유·보류·토큰·확인 모두 그대로
+			if _outstanding == 0 and _connected:
+				_send_query()  # 버린 답 대신 지금 상태를 다시 묻는다
+			return
+	elif _outstanding > 0:
+		_dirty = true  # 보낸 조회의 답은 이 갱신보다 옛 상태일 수 있다
 	if not is_query and code == ALREADY_OWNED:  # 이미 산 것을 다시 사려 함: 조회로 소유를 맞춘다
 		restore()
 		return
@@ -196,12 +221,6 @@ func _on_purchases(r: Dictionary, is_query: bool) -> void:
 					seen_unacked[tok] = true
 			PENDING:
 				waiting = true
-	if is_query and not have and _granted_here:
-		stale = true  # 이번 실행에 산 것을 조회 답이 되돌리지 않는다 (답 순서는 보장되지 않는다)
-	if not is_query and have:
-		_granted_here = true
-	if stale:  # 옛 상태의 답: 확인도 상태도 바꾸지 않는다
-		return
 	for tok in seen_unacked:
 		_ack(tok)
 	if is_query:  # 조회에 안 나온(이미 확인됐거나 환불된) 옛 토큰은 지운다

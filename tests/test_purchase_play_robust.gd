@@ -52,7 +52,7 @@ func before_test() -> void:
 	_old = [GameSettings.full_unlocked, GameSettings.settings_path, PurchaseStore.source, PurchaseStore.unacked]
 	GameSettings.settings_path = GameSettings.test_path()
 	SafeConfig.remove_all(GameSettings.settings_path)
-	SafeConfig.remove_all(PurchaseStore.path())
+	SafeConfig.remove_all(PurchaseStore.path(GameSettings.settings_path))
 	GameSettings.full_unlocked = false
 	PurchaseStore.source = ""
 	PurchaseStore.unacked = PackedStringArray()
@@ -61,7 +61,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	SafeConfig.remove_all(GameSettings.settings_path)
-	SafeConfig.remove_all(PurchaseStore.path())
+	SafeConfig.remove_all(PurchaseStore.path(GameSettings.settings_path))
 	GameSettings.full_unlocked = _old[0]
 	GameSettings.settings_path = _old[1]
 	PurchaseStore.source = _old[2]
@@ -92,6 +92,12 @@ func _play() -> Array:  # [backend, stub, events, scheduled]
 	b.pending.connect(func(o: bool) -> void: ev["pending"].append(o))
 	b.unacked_changed.connect(func(t: PackedStringArray) -> void: ev["unacked"].append(t))
 	return [b, stub, ev, scheduled]
+
+
+## 조회를 보내고 그 답을 받는다 (하나뿐인 조회의 답이라 믿는다).
+func _answer(b: PlayPurchaseBackend, r: Dictionary) -> void:
+	b.restore()
+	b._on_purchases(r, true)
 
 
 func _purchase(state: int, acked: bool = false, tok: String = "tok") -> Dictionary:
@@ -158,7 +164,7 @@ func test_ack_failure_retries_then_keeps_the_token() -> void:
 func test_remembered_token_is_acked_on_next_query_and_old_ones_dropped() -> void:
 	var p := _play()
 	p[0].remember_unacked(PackedStringArray(["tok", "gone"]))
-	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, true)
+	_answer(p[0], {"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]})
 	assert_array(p[1].acked).contains_exactly(["tok"])
 	assert_array(Array(p[0].unacked_tokens())).contains_exactly(["tok"])  # 조회에 없던 'gone'은 지움
 	assert_array(p[2]["owned"]).contains_exactly([true])
@@ -227,10 +233,10 @@ func test_no_second_purchase_when_owned_or_pending() -> void:
 
 func test_pending_finishes_later_through_query() -> void:
 	var p := _play()
-	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PENDING)]}, true)
+	_answer(p[0], {"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PENDING)]})
 	assert_array(p[2]["pending"]).contains_exactly([true])
 	assert_array(p[2]["owned"]).contains_exactly([false])
-	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, true)  # 앱을 다시 켜 조회
+	_answer(p[0], {"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]})  # 앱을 다시 켜 조회
 	assert_array(p[2]["pending"]).contains_exactly([true, false])
 	assert_array(p[2]["owned"]).contains_exactly([false, true])
 	assert_array(p[1].acked).contains_exactly(["tok"])
@@ -243,23 +249,54 @@ func test_late_query_answer_does_not_undo_a_new_purchase() -> void:
 	p[0]._on_purchases({"response_code": 0, "purchases": []}, true)  # 산 것 전의 늦은 답
 	assert_array(p[2]["owned"]).is_empty()  # 소유를 되돌리지 않는다
 	assert_array(Array(p[0].unacked_tokens())).contains_exactly(["tok"])
-	p[0].restore()
-	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED, true)]}, true)  # 새 조회는 그대로
+	assert_int(p[1].queried).is_equal(2)  # 버린 답 대신 다시 물었다
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED, true)]}, true)  # 새 조회의 답
 	assert_array(p[2]["owned"]).contains_exactly([true])
+
+
+func test_refund_in_the_same_session_is_recognised() -> void:
+	var p := _play()
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, false)  # 삼
+	_answer(p[0], {"response_code": 0, "purchases": []})  # 산 뒤에 보낸 조회가 "없음" = 환불
+	assert_array(p[2]["owned"]).contains_exactly([false])
+
+
+func test_only_one_query_in_flight_and_overlapping_requests_requery() -> void:
+	var p := _play()
+	p[0].restore()
+	p[0].restore()  # 답 전에 또 바람: 보내지 않고 표시만
+	assert_int(p[1].queried).is_equal(1)
+	p[0]._on_purchases({"response_code": 0, "purchases": []}, true)  # 첫 답은 버리고 다시 묻는다
+	assert_array(p[2]["owned"]).is_empty()
+	assert_int(p[1].queried).is_equal(2)
+	p[0]._on_purchases({"response_code": 0, "purchases": []}, true)
+	assert_array(p[2]["owned"]).contains_exactly([false])
 
 
 func test_out_of_order_old_answer_does_not_undo_a_purchase_or_revive_a_token() -> void:
 	var p := _play()
 	p[0].restore()  # 조회 A (산 것 전)
+	(p[3][0][1] as Callable).call()  # A의 답이 늦음 → 조회 B를 더 보냄
+	assert_int(p[1].queried).is_equal(2)
 	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, false)  # 삼
 	p[0]._on_ack({"response_code": 0, "purchase_token": "tok"})  # 확인 성공
-	p[0].restore()  # 조회 B
 	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED, true)]}, true)  # B가 먼저 옴
 	p[0]._on_purchases({"response_code": 0, "purchases": []}, true)  # A가 나중에 옴 (옛 상태)
-	assert_bool(p[2]["owned"].has(false)).is_false()
-	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, true)  # 확인 전 모습의 늦은 답
+	assert_array(p[2]["owned"]).is_empty()  # 둘 다 산 것 전에 보낸 조회: 믿지 않는다
+	assert_int(p[1].queried).is_equal(3)  # 다시 물었다
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, true)  # 확인 전 모습의 답
+	assert_array(p[2]["owned"]).contains_exactly([true])
 	assert_array(Array(p[0].unacked_tokens())).is_empty()  # 확인된 토큰을 되살리지 않는다
 	assert_array(p[1].acked).has_size(1)
+
+
+func test_reconnect_drops_answers_of_the_old_connection() -> void:
+	var p := _play()
+	p[0].restore()
+	p[0]._on_disconnected()
+	p[0]._on_connected()  # 새 연결: 다시 조회
+	p[0]._on_purchases({"response_code": 0, "purchases": []}, true)  # 이 답이 새 조회의 답
+	assert_array(p[2]["owned"]).contains_exactly([false])
 
 
 func test_retry_does_not_revive_a_resolved_token() -> void:
@@ -267,7 +304,7 @@ func test_retry_does_not_revive_a_resolved_token() -> void:
 	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, false)
 	p[0]._on_ack({"response_code": 6, "purchase_token": "tok"})  # 실패 → 다시 하기 걸림
 	p[0].restore()
-	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED, true)]}, true)  # 그사이 확인됨
+	_answer(p[0], {"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED, true)]})  # 그사이 확인됨
 	(p[3][0][1] as Callable).call()
 	assert_array(Array(p[0].unacked_tokens())).is_empty()
 	assert_array(p[1].acked).has_size(1)
@@ -289,15 +326,15 @@ func test_resume_while_buying_still_queries() -> void:
 
 func test_network_error_does_not_change_ownership() -> void:
 	var p := _play()
-	p[0]._on_purchases({"response_code": 12}, true)  # NETWORK_ERROR
-	p[0]._on_purchases({"response_code": -1}, true)  # SERVICE_DISCONNECTED
+	_answer(p[0], {"response_code": 12})  # NETWORK_ERROR
+	_answer(p[0], {"response_code": -1})  # SERVICE_DISCONNECTED
 	assert_array(p[2]["owned"]).is_empty()  # 안 가진 것으로 보지 않는다
 	assert_int(p[2]["failed"].size()).is_equal(2)
 	GameSettings.full_unlocked = true
 	var svc: PurchaseService = auto_free(PurchaseService.new())
 	svc.backend = p[0]
 	svc._hook()
-	p[0]._on_purchases({"response_code": 12}, true)
+	_answer(p[0], {"response_code": 12})
 	assert_bool(GameSettings.full_unlocked).is_true()
-	p[0]._on_purchases({"response_code": 0, "purchases": []}, true)  # 실제로 안 가짐 (환불)
+	_answer(p[0], {"response_code": 0, "purchases": []})  # 실제로 안 가짐 (환불)
 	assert_bool(GameSettings.full_unlocked).is_false()

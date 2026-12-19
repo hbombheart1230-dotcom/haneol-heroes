@@ -28,14 +28,16 @@ static func corrupt_path(path: String) -> String:
 
 
 ## cfg를 path에 안전하게 쓴다 (cfg에 확인 글을 적는다).
+## [meta]를 맨 앞, 확인 글을 그 첫 줄로 쓴다: 잘린 파일은 확인 글이 남아 틀리거나(→ 깨짐) [meta] 밖 값이 없어(→ 깨짐),
+## 확인 글 없는 옛 저장으로 잘못 받아들여지지 않는다.
 static func save(cfg: ConfigFile, path: String) -> Error:
-	if cfg.has_section_key(META, SUM_KEY):
-		cfg.erase_section_key(META, SUM_KEY)
+	var out := _meta_first(cfg)
 	var probe := ConfigFile.new()  # 파일에 적힌 모양(실수 자릿수 등)으로 다시 읽은 값의 확인 글: 읽을 때와 같게
-	probe.parse(cfg.encode_to_text())
-	cfg.set_value(META, SUM_KEY, checksum(probe))
+	probe.parse(out.encode_to_text())
+	out.set_value(META, SUM_KEY, checksum(probe))
+	cfg.set_value(META, SUM_KEY, out.get_value(META, SUM_KEY))
 	var tmp := tmp_path(path)
-	var err := cfg.save(tmp)
+	var err := out.save(tmp)
 	if err == OK and _parse(tmp, false) == null:
 		err = ERR_FILE_CORRUPT  # 다 써지지 않았다 (공간 부족 등)
 	if err != OK:
@@ -54,7 +56,8 @@ static func save(cfg: ConfigFile, path: String) -> Error:
 
 
 ## path를 읽는다: [ConfigFile, Loaded]. 실패해도 빈 ConfigFile을 돌려준다. 백업·임시 파일에서 살렸으면 본 파일 자리로 되돌린다.
-static func read(path: String) -> Array:
+## restore = false: 백업을 본 파일 자리로 복사하지 않는다 (구매처럼 백업을 그대로 믿으면 안 되는 것. 부르는 쪽이 고친 것을 새로 쓴다).
+static func read(path: String, restore: bool = true) -> Array:
 	var main := _parse(path)
 	if main != null:
 		return [main, Loaded.OK]
@@ -65,14 +68,16 @@ static func read(path: String) -> Array:
 			return [half, Loaded.FROM_BACKUP]
 		var kept := _parse(backup_path(path))  # 지난번에 깨진 본을 치우고 백업을 되돌려 놓지 못한 채 꺼짐
 		if kept != null and FileAccess.file_exists(corrupt_path(path)):
-			DirAccess.copy_absolute(backup_path(path), path)
+			if restore:
+				DirAccess.copy_absolute(backup_path(path), path)
 			return [kept, Loaded.FROM_BACKUP]
 		return [ConfigFile.new(), Loaded.MISSING]
 	DirAccess.remove_absolute(corrupt_path(path))
 	DirAccess.rename_absolute(path, corrupt_path(path))  # 깨진 본 파일은 따로 둔다 (다음 저장이 덮어쓰지 않게)
 	var bak := _parse(backup_path(path))
 	if bak != null:
-		DirAccess.copy_absolute(backup_path(path), path)  # 다음 실행도 이 백업을 본 파일로 읽게
+		if restore:
+			DirAccess.copy_absolute(backup_path(path), path)  # 다음 실행도 이 백업을 본 파일로 읽게
 		return [bak, Loaded.FROM_BACKUP]
 	return [ConfigFile.new(), Loaded.CORRUPT]
 
@@ -81,6 +86,22 @@ static func read(path: String) -> Array:
 static func remove_all(path: String) -> void:
 	for p in [path, tmp_path(path), backup_path(path), corrupt_path(path)]:
 		DirAccess.remove_absolute(p)
+
+
+## [meta](확인 글 먼저)를 맨 앞으로 옮긴 사본 (확인 글 칸은 비워 두고 자리만 잡는다).
+static func _meta_first(cfg: ConfigFile) -> ConfigFile:
+	var out := ConfigFile.new()
+	out.set_value(META, SUM_KEY, "")
+	if cfg.has_section(META):
+		for key in cfg.get_section_keys(META):
+			if key != SUM_KEY:
+				out.set_value(META, key, cfg.get_value(META, key))
+	for sec in cfg.get_sections():
+		if sec == META:
+			continue
+		for key in cfg.get_section_keys(sec):
+			out.set_value(sec, key, cfg.get_value(sec, key))
+	return out
 
 
 ## 확인 글: [meta] checksum을 뺀 모든 칸·값 (순서대로)의 sha256.
@@ -107,7 +128,7 @@ static func _parse(path: String, legacy: bool = true) -> ConfigFile:
 			return null
 		for sec in c.get_sections():
 			if sec == META:
-				continue  # 버전 칸만 남은 잘린 파일은 받지 않는다  # 옛 저장 (확인 글 전): 값이 하나라도 있어야 (아무 글이나 빈 설정으로 읽히는 것을 거른다)
+				continue  # 옛 저장 (확인 글 전): [meta] 밖 값이 하나라도 있어야 (아무 글이나 빈 설정으로 읽히는 것, 버전 칸만 남은 잘린 파일을 거른다)
 			if not c.get_section_keys(sec).is_empty():
 				return c
 		return null

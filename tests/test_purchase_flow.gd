@@ -104,6 +104,12 @@ func _play() -> Array:  # [backend, stub, events]
 	return [b, stub, ev]
 
 
+## 조회를 보내고 그 답을 받는다 (하나뿐인 조회의 답이라 믿는다).
+func _answer(b: PlayPurchaseBackend, r: Dictionary) -> void:
+	b.restore()
+	b._on_purchases(r, true)
+
+
 func _purchase(state: int, acked: bool = false) -> Dictionary:
 	return {"product_ids": [PRODUCT], "purchase_state": state, "is_acknowledged": acked, "purchase_token": "tok"}
 
@@ -124,7 +130,7 @@ func test_play_pending_is_not_owned_and_says_wait() -> void:
 	assert_int(p[2]["bought"]).is_equal(0)
 	assert_array(p[1].acked).is_empty()
 	assert_str(p[2]["failed"][0]).contains("대기")
-	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(2)]}, true)  # 대기 중인 것은 조회해도 소유 아님
+	_answer(p[0], {"response_code": 0, "purchases": [_purchase(2)]})  # 대기 중인 것은 조회해도 소유 아님
 	assert_array(p[2]["owned"]).contains_exactly([false])
 
 
@@ -146,6 +152,7 @@ func test_play_already_owned_queries_instead_of_failing() -> void:
 	p[0]._on_purchases({"response_code": PlayPurchaseBackend.ALREADY_OWNED}, false)
 	assert_int(p[1].queried).is_equal(1)
 	assert_array(p[2]["failed"]).is_empty()
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED, true)]}, true)  # 그 조회의 답
 	p[1].buy_reply = {"response_code": PlayPurchaseBackend.ALREADY_OWNED}  # 사기 창을 열 때 바로 '이미 삼'이 와도 조회
 	p[0].buy()
 	assert_int(p[1].queried).is_equal(2)
@@ -153,8 +160,8 @@ func test_play_already_owned_queries_instead_of_failing() -> void:
 
 func test_play_query_reports_ownership_both_ways() -> void:
 	var p := _play()
-	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED, true)]}, true)
-	p[0]._on_purchases({"response_code": 0, "purchases": []}, true)
+	_answer(p[0], {"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED, true)]})
+	_answer(p[0], {"response_code": 0, "purchases": []})
 	assert_array(p[2]["owned"]).contains_exactly([true, false])
 	assert_array(p[1].acked).is_empty()  # 이미 확인된 구매는 다시 확인하지 않는다
 
