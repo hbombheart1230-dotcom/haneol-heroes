@@ -196,7 +196,7 @@ func _on_unacked(tokens: PackedStringArray) -> void:
 
 
 func _on_ownership(owned: bool) -> void:
-	_save(owned)
+	_save(owned, true)
 	if status == Status.BUYING:  # 이미 가진 것을 사려던 경우 등: 조회 결과가 오면 사기 단추를 다시 쓸 수 있게
 		_become(Status.READY, "")
 	else:
@@ -213,9 +213,13 @@ func _on_buy_failed(reason: String) -> void:
 
 
 ## 소유를 저장한다. 출처(Play인지 가짜인지)도 남긴다: 출시 판은 Play가 알려 준 것만 믿는다 (PurchaseStore).
-func _save(owned: bool) -> void:
+## checked: 결제 창구의 조회 답이다 (복구·옛 소유의 다시 확인이 끝났다).
+func _save(owned: bool, checked: bool = false) -> void:
 	var src := PurchaseStore.SOURCE_PLAY if backend is PlayPurchaseBackend else PurchaseStore.SOURCE_TEST
-	if GameSettings.full_unlocked != owned or (owned and PurchaseStore.source != src):
+	var rechecked := checked and PurchaseStore.needs_recheck
+	if rechecked:
+		PurchaseStore.needs_recheck = false
+	if rechecked or GameSettings.full_unlocked != owned or (owned and PurchaseStore.source != src):
 		GameSettings.full_unlocked = owned
 		PurchaseStore.source = src if owned else ""
 		GameSettings.save_settings()

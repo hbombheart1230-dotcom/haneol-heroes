@@ -114,8 +114,8 @@ func test_trial_clears_after_release_update_need_the_purchase() -> void:
 	legacy.set_value("store", "full_unlocked", true)  # 시험판에서 가짜로 산 기록
 	var old_store := [PurchaseStore.source, GameSettings.settings_path]
 	GameSettings.settings_path = GameSettings.test_path()
-	SafeConfig.remove_all(PurchaseStore.path())
-	PurchaseStore.load_state(legacy, true)
+	SafeConfig.remove_all(PurchaseStore.path(GameSettings.settings_path))
+	GameSettings.full_unlocked = PurchaseStore.load_state(GameSettings.settings_path, legacy, GameSettings.full_unlocked, true)
 	PurchaseStore.source = old_store[0]
 	GameSettings.settings_path = old_store[1]
 	var gw := _hero("gwanggaeto")

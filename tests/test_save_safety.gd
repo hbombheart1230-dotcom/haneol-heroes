@@ -29,7 +29,12 @@ func after_test() -> void:
 
 func _clean() -> void:
 	SafeConfig.remove_all(GameSettings.settings_path)
-	SafeConfig.remove_all(PurchaseStore.path())
+	SafeConfig.remove_all(PurchaseStore.path(GameSettings.settings_path))
+
+
+## 출시 판으로 구매 파일을 읽는다 (읽은 소유).
+func _store_load(legacy: ConfigFile) -> bool:
+	return PurchaseStore.load_state(GameSettings.settings_path, legacy, GameSettings.full_unlocked, true)
 
 
 func _write(path: String, text: String) -> void:
@@ -129,7 +134,7 @@ func test_version_is_written() -> void:
 	cfg.load(GameSettings.settings_path)
 	assert_int(SaveMigration.version_of(cfg)).is_equal(SaveMigration.CURRENT)
 	var st := ConfigFile.new()
-	st.load(PurchaseStore.path())
+	st.load(PurchaseStore.path(GameSettings.settings_path))
 	assert_int(int(st.get_value("meta", "version", 0))).is_equal(PurchaseStore.VERSION)
 
 
@@ -143,7 +148,7 @@ func test_corrupt_purchase_backup_does_not_revive_a_refunded_unlock() -> void:
 	_save_progress(["a"])
 	GameSettings.full_unlocked = false  # 환불 (백업에는 산 상태가 남음)
 	_save_progress(["a"])
-	_write(PurchaseStore.path(), "broken [")
+	_write(PurchaseStore.path(GameSettings.settings_path), "broken [")
 	_load_progress()
 	assert_bool(GameSettings.full_unlocked).is_false()
 	assert_bool(PurchaseStore.needs_recheck).is_true()
@@ -153,7 +158,7 @@ func test_corrupt_purchase_backup_does_not_revive_a_refunded_unlock() -> void:
 func test_corrupt_purchase_without_backup_is_not_trusted() -> void:
 	GameSettings.full_unlocked = true
 	_save_progress(["a"])
-	_write(PurchaseStore.path(), "broken [")
+	_write(PurchaseStore.path(GameSettings.settings_path), "broken [")
 	_load_progress()
 	assert_bool(GameSettings.full_unlocked).is_false()  # Play 조회가 다시 연다
 	assert_bool(PurchaseStore.needs_recheck).is_true()
@@ -187,7 +192,7 @@ func test_explicit_settings_path_has_its_own_purchase_file() -> void:
 	GameSettings.full_unlocked = true
 	GameSettings.save_settings(other)
 	assert_bool(FileAccess.file_exists(PurchaseStore.path(other))).is_true()
-	assert_bool(FileAccess.file_exists(PurchaseStore.path())).is_false()  # 기본 구매 파일은 안 건드림
+	assert_bool(FileAccess.file_exists(PurchaseStore.path(GameSettings.settings_path))).is_false()  # 기본 구매 파일은 안 건드림
 	SafeConfig.remove_all(other)
 	SafeConfig.remove_all(PurchaseStore.path(other))
 
@@ -201,22 +206,73 @@ func test_old_save_moves_full_unlocked_into_the_purchase_file() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(GameSettings.settings_path)
 	assert_bool(cfg.has_section_key("store", "full_unlocked")).is_false()
-	assert_bool(FileAccess.file_exists(PurchaseStore.path())).is_true()
+	assert_bool(FileAccess.file_exists(PurchaseStore.path(GameSettings.settings_path))).is_true()
 
 
 func test_trial_to_release_update_trusts_only_play_ownership() -> void:
 	var legacy := ConfigFile.new()
 	legacy.set_value("store", "full_unlocked", true)
-	PurchaseStore.load_state(legacy, true)  # 옛 시험판 저장 → 출시 판
-	assert_bool(GameSettings.full_unlocked).is_false()
+	assert_bool(_store_load(legacy)).is_false()  # 옛 시험판 저장 → 출시 판
 	for src in [PurchaseStore.SOURCE_TEST, PurchaseStore.SOURCE_LEGACY, ""]:
 		GameSettings.full_unlocked = true
 		PurchaseStore.source = src
-		PurchaseStore.save()
-		PurchaseStore.load_state(null, true)
-		assert_bool(GameSettings.full_unlocked).override_failure_message("source=%s" % src).is_false()
+		PurchaseStore.save(GameSettings.settings_path, true)
+		assert_bool(_store_load(null)).override_failure_message("source=%s" % src).is_false()
 	GameSettings.full_unlocked = true
 	PurchaseStore.source = PurchaseStore.SOURCE_PLAY
-	PurchaseStore.save()
-	PurchaseStore.load_state(null, true)
-	assert_bool(GameSettings.full_unlocked).is_true()  # Play가 알려 준 구매는 그대로
+	PurchaseStore.save(GameSettings.settings_path, true)
+	assert_bool(_store_load(null)).is_true()  # Play가 알려 준 구매는 그대로
+
+
+# --- Codex 20.16 검토 (12-20) ---
+
+## 환불 뒤 구매 파일이 깨짐 → 이번에 잠금 → 저장 없이 다시 켜도 잠금 (백업이 본 파일 자리로 들어가 다시 믿기던 것).
+func test_refunded_unlock_stays_locked_across_restarts_after_corruption() -> void:
+	var store := PurchaseStore.path(GameSettings.settings_path)
+	GameSettings.full_unlocked = true
+	PurchaseStore.source = PurchaseStore.SOURCE_PLAY
+	_save_progress(["a"])
+	GameSettings.full_unlocked = false  # 환불 (백업에는 산 상태가 남음)
+	_save_progress(["a"])
+	_write(store, "broken [")
+	_load_progress()
+	assert_bool(GameSettings.full_unlocked).is_false()
+	for i in 2:  # 저장 없이 다시 켬
+		GameSettings.full_unlocked = true
+		_load_progress()
+		assert_bool(GameSettings.full_unlocked).override_failure_message("restart %d" % i).is_false()
+	var main := ConfigFile.new()
+	assert_int(main.load(store)).is_equal(OK)
+	assert_bool(bool(main.get_value("store", "owned", true))).is_false()  # 닫은 상태를 본 파일로 썼다
+	assert_bool(bool(main.get_value("store", "recheck", false))).is_true()
+
+
+## 잘린 새 저장은 어디서 잘려도 받아들이지 않는다 ([meta]·확인 글을 맨 앞에 쓴다): 옛 저장으로 통과해 백업 복구를 건너뛰던 것.
+func test_new_save_truncated_anywhere_is_rejected() -> void:
+	var path := GameSettings.settings_path
+	_save_progress(["a", "b", "c"])
+	var full := FileAccess.get_file_as_string(path)
+	var lines := full.split("\n", false)
+	assert_str(lines[0]).is_equal("[meta]")
+	assert_bool(lines[1].begins_with("checksum=")).is_true()
+	var cut_ok := 0
+	for n in range(1, full.strip_edges(false, true).length()):
+		_write(path, full.substr(0, n))
+		if SafeConfig._parse(path) != null:
+			cut_ok += 1
+	assert_int(cut_ok).is_equal(0)
+	_write(path, full)
+	_save_progress(["a", "b", "c"])  # 이번 것은 본 파일, 지난 것은 백업
+	_write(path, full.substr(0, full.length() / 2))
+	assert_array(Array(_load_progress())).contains_exactly(["a", "b", "c"])  # 백업에서 살린다
+	assert_int(GameSettings.last_load).is_equal(SafeConfig.Loaded.FROM_BACKUP)
+
+
+## 구매 저장은 GameSettings를 부르지 않는다 (서로 이름을 부르는 고리 없게).
+func test_purchase_store_does_not_name_game_settings() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/store/purchase_store.gd")
+	var code := PackedStringArray()
+	for line in src.split("\n"):
+		if not line.strip_edges().begins_with("#"):
+			code.append(line)
+	assert_bool("\n".join(code).contains("GameSettings")).is_false()
