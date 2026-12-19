@@ -96,7 +96,6 @@ func _play() -> Array:  # [backend, stub, events]
 	var stub := StubClient.new()
 	b._client = stub
 	b._product = PRODUCT
-	b._connected = true
 	var ev := {"bought": 0, "failed": [], "owned": []}
 	b.bought.connect(func() -> void: ev["bought"] += 1)
 	b.buy_failed.connect(func(m: String) -> void: ev["failed"].append(m))

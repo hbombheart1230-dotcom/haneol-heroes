@@ -77,7 +77,7 @@ static func _leap(view: PlayerView, m: BodyMotionData, over_fx: bool, lead: floa
 		move(view, Vector2(0, -m.leap_px), null, META_LIFT)
 	_at(view.player, m.leap_up, func() -> void:
 		if is_instance_valid(view):
-			var tw0: Tween = view.get_meta(META_LIFT_TW) if view.has_meta(META_LIFT_TW) else null
+			var tw0: Tween = view.get_meta(META_LIFT_TW, null)
 			if tw0 and tw0.is_valid():
 				tw0.kill()
 			if m.leap_rise_share > 0.0:

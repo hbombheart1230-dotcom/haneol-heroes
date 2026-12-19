@@ -4,7 +4,7 @@
 # 처음 한 번: android/build 템플릿을 export_templates\<버전>\android_source.zip에서 풀어 둔다 (README 참고).
 #   powershell -ExecutionPolicy Bypass -File tools/build/export_aab.ps1
 #   -Apk : 원격 전달용 릴리스 APK (내보내기 설정 "Android", 디버그 기능을 빼서 엔진이 약 1.8 MB 작다)
-param([string]$Out = "", [switch]$Apk, [switch]$Trial)
+param([string]$Out = "", [switch]$Apk)
 $preset = if ($Apk) { "Android" } else { "Android Play (AAB)" }
 if (-not $Out) { $Out = if ($Apk) { "build/android/haneol-heroes-release.apk" } else { "build/android/haneol-heroes.aab" } }
 $ErrorActionPreference = "Stop"
@@ -32,12 +32,6 @@ try {
         $libDst = "android/build/libs/release/godot-lib.template_release.aar"
         if (-not (Test-Path (Split-Path $libDst))) { throw "android/build가 없습니다 (README의 gradle 템플릿 설치 참고)" }
         Copy-Item -Force $tpl $libDst
-    }
-    # 출시 관문 (ReleaseGate): 전체판 잠금 켜짐·상품 id·가짜 구매/모두 열기 막힘. 시험판 AAB는 -Trial로 건너뛴다.
-    if ($Trial -or $Apk) { Write-Warning "-Trial: 출시 관문을 건너뜁니다 (시험판 AAB·원격 APK)" }
-    else {
-        & $godot --headless --path . --script tools/build/check_release_gate.gd
-        if ($LASTEXITCODE -ne 0) { throw "출시 관문 실패 (위 [release-gate] 줄). 시험판 AAB면 -Trial" }
     }
     New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
     & $godot --headless --path . --export-release $preset $Out

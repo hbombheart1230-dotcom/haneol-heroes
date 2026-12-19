@@ -177,7 +177,7 @@ static func room_along(e: Enemy, from: Vector2, dir: Vector2, px: float) -> floa
 
 ## 마지막 칼 판정: 칠 때 − lookback 자리가 영역 안이었고 내닫기로 피했으면 그로기.
 static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) -> void:
-	var snap: Variant = e.get_meta(SNAP) if e.has_meta(SNAP) else null
+	var snap: Variant = e.get_meta(SNAP, null)
 	e.remove_meta(SNAP)
 	var ok := dodged(r, snap != null and a.contains(snap as Vector2))
 	e.set_meta(OKS if ok else FAILS, int(e.get_meta(OKS if ok else FAILS, 0)) + 1)
@@ -236,9 +236,7 @@ static func on_hit(e: Enemy) -> void:
 
 ## 방금 마지막 칼을 못 피했나 (판정이 없었으면 거짓). 한 번 읽으면 지운다.
 static func take_failed(e: Enemy) -> bool:
-	if not e.has_meta(LAST_OK):
-		return false
-	var r: Variant = e.get_meta(LAST_OK)
+	var r: Variant = e.get_meta(LAST_OK, null)
 	e.remove_meta(LAST_OK)
 	return r != null and not bool(r)
 
