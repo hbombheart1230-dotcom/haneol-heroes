@@ -942,3 +942,7 @@ msgstr "Blade Gale · Flurry"
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "칼바람 베기 세 번 더,\n칼줄 10% 더 길게"
 msgstr "Blade Gale cuts three more times,\nslash lines 10% longer"
+
+#: data/upgrades/branch_rules/yi_sun_sin_tide.tres:line
+msgid "같은 졸병 0.4초 빨리 다시 밀림"
+msgstr "Same grunt can be pushed again 0.4s sooner"

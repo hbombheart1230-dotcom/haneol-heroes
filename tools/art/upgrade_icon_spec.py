@@ -44,6 +44,7 @@ SPEC = {
     ("yi_sun_sin", "pado_long"): _s("icon:pado", "width", 1.5, (0.4, 0.55), "bright"),
     ("yi_sun_sin", "haeil_big"): _s("icon:haeil", "damage", 1.0),
     ("yi_sun_sin", "haeil_fast"): _s("icon:haeil", "charge", 1.6, (0.62, 0.45), "cool"),
+    ("yi_sun_sin", "haeil_more"): _s("icon:haeil", "count", 1.35, (0.38, 0.58), "bright"),  # 칼바람 · 잔칼 (12-19)
     ("yi_sun_sin", "counter_power"): _s("icon:counter", "damage", 1.0),
     ("yi_sun_sin", "counter_window"): _s("icon:counter", "window", 1.7, (0.5, 0.42), "warm"),
     ("yi_sun_sin", "dash_breath"): _s("bg", "cooldown", over=[("dash_spray", 1.15, 0.5, 0.46, 20, 1.0),

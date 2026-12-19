@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/pado_long.png" id="icon_pado_long"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeil_big.png" id="icon_haeil_big"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeil_fast.png" id="icon_haeil_fast"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeil_more.png" id="icon_haeil_more"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/counter_power.png" id="icon_counter_power"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/sign_storm.png" id="icon_sign_storm"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/counter_window.png" id="icon_counter_window"]
@@ -63,11 +64,11 @@ id = &"haeil_more"
 title = "칼바람 · 잔칼"
 description = "칼바람 베기 세 번 더,
 칼줄 10% 더 길게"
-icon = ExtResource("icon_haeil_fast")
+icon = ExtResource("icon_haeil_more")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
 weight = 1.0
-branch = &"blade"
+branch = &"wave"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_haeil_more_v0"), SubResource("Mod_haeil_more_v1")])
 
 [sub_resource type="Resource" id="Mod_haeryong_deep_v0"]
