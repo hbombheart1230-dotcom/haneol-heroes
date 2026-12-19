@@ -210,7 +210,8 @@ func _current(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
 
 
 ## 사방 검기 n개 (빈 값 = radial_blades, 큰 변형). 해룡참 칼 갈래 간판도 부른다 (HaeryongSkill.storm_blades). 반환: 쏜 수.
-func blades(ctx: SkillContext, n: int = -1) -> int:
+## look_k: 굵기·밝기 배율 (해룡참 검기 폭풍은 용보다 한 단계 약하게, astra 12-19).
+func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0) -> int:
 	var count := radial_blades if n < 0 else n
 	var from := ctx.player.global_position if ctx.player else Vector2.ZERO
 	var aim := SkillAim.cone_dir(ctx, from) if count > 0 else Vector2.RIGHT
@@ -222,14 +223,16 @@ func blades(ctx: SkillContext, n: int = -1) -> int:
 			pr.lifetime = blade_life
 			pr.trail_len = blade_trail_px
 			pr.trail_color = blade_trail_color
-			pr.emerge_px = blade_emerge_px
+			pr.emerge_px = blade_emerge_px + [0.0, 0.1, 0.05][i % 3] * radius  # 나오는 자리를 앞뒤로 엇갈려 부채살처럼 붙지 않게 (astra)
+			if look_k < 1.0:
+				pr.modulate = Color(look_k, look_k, lerpf(look_k, 1.0, 0.3))
 			pr.pierce = true
 			pr.damage = blade_damage
 			pr.knockback = blade_push
 			pr.size_scale = 1.3
 			if blade_art:  # 작은 물결 날 (해일검기 물결 그림)
 				pr.art = blade_art
-				pr.art_size = blade_art_size
+				pr.art_size = blade_art_size * Vector2(1.0, look_k * (0.85 if count > 2 and (i == 0 or i == count - 1) else 1.0))  # 양 끝은 가늘게 (가운데 전진 강조)
 				pr.wave_style = true
 				pr.flicker = blade_flicker)
 		if p and blade_rake_hits > 1:  # 사방 검기도 지나가며 잘게 긁는다 (다다닥)

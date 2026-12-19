@@ -934,3 +934,11 @@ msgstr "Plum · Blossom Bees"
 #: data/upgrades/shin_saimdang.tres:description
 msgid "매화가 필 때마다\n벌 넷이 날아올라 적을 문다"
 msgstr "Every time the plum blooms,\nfour bees fly up and sting enemies"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "칼바람 · 잔칼"
+msgstr "Blade Gale · Flurry"
+
+#: data/upgrades/yi_sun_sin.tres:description
+msgid "칼바람 베기 세 번 더,\n칼줄 10% 더 길게"
+msgstr "Blade Gale cuts three more times,\nslash lines 10% longer"

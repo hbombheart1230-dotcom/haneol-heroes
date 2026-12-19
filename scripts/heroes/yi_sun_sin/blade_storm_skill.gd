@@ -18,6 +18,13 @@ extends SkillDef
 ## 평균의 final_pause배 (총 시간 cut_time은 그대로). accel (1, 1)·final_pause 1이면 예전처럼 고르게.
 @export var accel: Vector2 = Vector2(1.0, 1.0)
 @export var final_pause: float = 1.0
+## 0보다 크면 막타 앞 한 박을 이 초로 고정 (astra 12-19 '100~130ms 고정'), 나머지 잔 칼이 남은 시간을 나눈다.
+@export var final_pause_s: float = 0.0
+## 칼날 패 '칼바람 · 잔칼' (12-19 사용자 승인): 칼 수 +extra_cuts (모음 0~1 모두), 총 시간은 하나당 extra_cut_time초 더
+## (빨라져도 잔 칼 간격 ≥ 약 30ms, astra), 칼줄 길이 배율 cut_len_k (그림만).
+@export var extra_cuts: int = 0
+@export var extra_cut_time: float = 0.035
+@export var cut_len_k: float = 1.0
 ## 마지막 큰 칼 몫 (나머지는 잔 칼에 고르게). 이름에 ratio/share가 들어 TapCombo.scaled_def가 키우지 않는다.
 @export var final_share: float = 0.35
 @export var final_knockback: float = 560.0
@@ -70,7 +77,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		for k in n - 1:  # 정리판과 같은 칼줄(BladeStormFx.cut)을 미리 불러 칼마다 판정 순간에 다 칠해지게 (시간 층만)
 			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k])
 	if _swing:
-		YiSwingStroke.waves_ahead(ctx, self, center, dir, total)
+		YiSwingStroke.waves_ahead(ctx, self, center, dir, total + (look.flurry_wave_after if flurry else 0.0))  # 큰 칼 먼저, 해일은 뒤 (astra)
 	if BigMomentData.get_default().flag(&"kalbaram_release"):
 		ChargeRelease.play(ctx, self, c, center, dir)  # 큰 순간 시험판: 다른 충전 기술처럼 놓는 순간 (예전엔 안 불림)
 	if fx_beats:  # 짜인 연출: 칼끝 길 (영웅 → 부채 끝), 부채 안 적은 첫 칼에 몸 위 호 (마지막 큰 칼은 끝 해일 혼자 — Codex 12-15)
@@ -121,13 +128,13 @@ class StormRun extends SkillRun:
 ## 충전 c의 칼 수 (첫 칼 + 잔 칼 + 마지막 큰 칼).
 func cut_count(c: float) -> int:
 	var k := charge_scaling.k(c) if charge_scaling else clampf(c, 0.0, 1.0)
-	return maxi(roundi(lerpf(cuts.x, cuts.y, k)), 2)
+	return maxi(roundi(lerpf(cuts.x, cuts.y, k)), 2) + maxi(extra_cuts, 0)
 
 
 ## 충전 c에서 첫 칼 ~ 마지막 큰 칼까지 걸리는 시간(초).
 func cut_total(c: float) -> float:
 	var k := charge_scaling.k(c) if charge_scaling else clampf(c, 0.0, 1.0)
-	return lerpf(cut_time.x, cut_time.y, k)
+	return lerpf(cut_time.x, cut_time.y, k) + maxi(extra_cuts, 0) * extra_cut_time
 
 
 func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
@@ -158,16 +165,24 @@ func cut_times(n: int, total: float) -> PackedFloat32Array:
 	if n < 2:
 		return out
 	var w := PackedFloat32Array()
+	var fixed := final_pause_s > 0.0 and n > 2 and final_pause_s < total * 0.5
 	for i in n - 1:
 		var last := i == n - 2
 		w.append(final_pause if last else lerpf(accel.x, accel.y, float(i) / maxf(n - 3, 1)))
 	var sum := 0.0
-	for x in w:
-		sum += x
+	for i in w.size():
+		if not (fixed and i == w.size() - 1):
+			sum += w[i]
+	var span := total - final_pause_s if fixed else total
 	var t := 0.0
-	for x in w:
-		t += total * x / sum
+	for i in w.size():
+		if fixed and i == w.size() - 1:
+			t = total
+		else:
+			t += span * w[i] / (sum if fixed else sum)
 		out.append(t)
+	if not fixed:
+		out[out.size() - 1] = total
 	return out
 
 

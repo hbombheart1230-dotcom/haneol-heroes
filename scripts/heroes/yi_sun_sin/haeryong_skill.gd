@@ -66,7 +66,7 @@ func storm_blades(ctx: SkillContext) -> int:
 	if c == null:
 		return 0
 	c = SkillGrowthData.get_default().scaled_def(c) as CounterSlashSkill  # 반격 성장(경지·패)도 따른다 (이어 베기와 같게)
-	return c.blades(ctx, finish_blades) if c else 0
+	return c.blades(ctx, finish_blades, 0.82) if c else 0  # 용이 주인공: 검기 폭 -18%·한 단계 어둡게 (astra 12-19)
 
 
 ## 칼 갈래 변형: delay초 뒤 반격의 순간이동 벰 (반격 기술 데이터 그대로, 피해만 비율). 반환: 예약했는지 (시험).

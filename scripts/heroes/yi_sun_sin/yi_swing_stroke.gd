@@ -35,7 +35,7 @@ static func brush_node(fx: Node2D) -> Node2D:
 		return fx
 	fx.set(&"swell_to", f.brush_grow)
 	fx.set(&"swell_in", f.brush_draw)
-	fx.set(&"linger", f.brush_after)
+	fx.set(&"linger", f.brush_after + f.brush_node_extra)
 	return fx
 
 

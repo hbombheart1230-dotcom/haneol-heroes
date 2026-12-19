@@ -264,3 +264,17 @@ func test_storm_body_stays_in_place() -> void:
 	assert_bool(s.look.flurry).is_true()
 	assert_float(s.look.body_motion.blink_px).is_equal(0.0)
 	assert_bool(s.look.body_motion.blink_ghost).is_false()
+
+
+## 칼날 패 '칼바람 · 잔칼' (12-19 사용자 승인): 겹마다 베기 +3, 총 시간은 하나당 extra_cut_time 더 (잔 칼 간격 ≥ 약 25ms), 피해 합은 같은 셈.
+func test_flurry_card_adds_cuts_and_keeps_gaps_readable() -> void:
+	var s := _storm()
+	s.extra_cuts = 9  # 3겹
+	assert_int(s.cut_count(1.0)).is_equal(27)
+	var at := s.cut_times(27, s.cut_total(1.0))
+	for i in range(1, 26):
+		assert_float(at[i] - at[i - 1]).is_greater_equal(0.025)
+	var e := _enemy_at(Vector2(0, -150))
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) + 0.2)
+	assert_int(_taken(e)).is_equal(s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0))

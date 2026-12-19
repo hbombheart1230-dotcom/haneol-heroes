@@ -149,4 +149,4 @@ func test_brush_node_swells_and_lingers_only_in_brush() -> void:
 	f.mode = keep
 	assert_float(b.swell_to).is_equal(f.brush_grow)
 	assert_float(b.swell_in).is_equal(f.brush_draw)
-	assert_float(b.linger).is_equal(f.brush_after)
+	assert_float(b.linger).is_equal_approx(f.brush_after + f.brush_node_extra, 0.0001)

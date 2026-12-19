@@ -80,8 +80,10 @@ extends Resource
 ## 칼빛 밑 먹 (순신 남색, 번진 가장자리·붓결).
 @export var edge_ink: Color = Color(0.16, 0.22, 0.34, 0.85)
 ## 양 끝 칼빛 굵기(px): 충전 0 → 다 참.
-@export var edge_width: Vector2 = Vector2(14, 40)
+@export var edge_width: Vector2 = Vector2(17, 40)
 ## 양 끝 칼빛 길이 (부채 반경 비율): 충전 0 → 다 참.
 @export var edge_reach: Vector2 = Vector2(0.25, 1.0)
 @export var full_line_color: Color = Color(0.95, 0.97, 1.0, 1.0)
 @export var full_line_width: float = 46.0
+## 다 모인 순간 양 끝 획이 가운데로 모이는 시간 (초).
+@export var edge_merge_time: float = 0.05

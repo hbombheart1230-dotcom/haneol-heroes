@@ -45,6 +45,8 @@ enum Mode { NOW, CLEAN, BRUSH }
 @export var brush_draw: float = 0.24
 @export var brush_after: float = 0.3
 @export var brush_grow: float = 1.35
+## 노드 그림(먹 용·울돌목 물살)만 brush_after에 더 머무는 시간 (astra 12-19 '용 몸통 60~90ms 더'; 띠 값은 사임당 그대로).
+@export var brush_node_extra: float = 0.08
 
 static var _d: YiFinisherFrame
 
