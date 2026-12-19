@@ -469,8 +469,8 @@ msgid "울돌목 · 칼물결"
 msgstr "Uldolmok · Blade Wave"
 
 #: data/upgrades/yi_sun_sin.tres:description
-msgid "반격 때 칼날 두 줄이 사방으로\n범위 +15%"
-msgstr "Two lines of blades burst out on Counter\nArea +15%"
+msgid "반격 검기 두 줄 더, 10% 더 멀리\n범위 +15%"
+msgstr "Counter fires two more blade lines, 10% farther\nArea +15%"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "울돌목 · 기회"
@@ -517,8 +517,8 @@ msgid "울돌목 · 사방 검기"
 msgstr "Uldolmok · Blade Storm"
 
 #: data/upgrades/yi_sun_sin_major.tres:description
-msgid "반격 때 여덟 방향으로\n관통 검기"
-msgstr "On Counter, piercing blade waves\nin eight directions"
+msgid "반격 때 앞 부채로\n곧은 관통 검기 여덟 줄"
+msgstr "On Counter, eight straight piercing\nblade lines in a forward fan"
 
 #: data/upgrades/synergies/gwanggaeto_aftershock.tres:label
 msgid "땅울림"
@@ -675,20 +675,20 @@ msgid "바람을 한 줄로 모아\n두 배 가까이 멀리 벤다"
 msgstr "Gathers the gale into one line\nthat cuts nearly twice as far"
 
 #: data/upgrades/yi_sun_sin_major.tres:title
-msgid "울돌목 · 휘돌이"
-msgstr "Uldolmok · Whirling Ring"
+msgid "울돌목 · 여섯 칼"
+msgstr "Uldolmok · Six Blades"
 
 #: data/upgrades/yi_sun_sin_major.tres:description
-msgid "반격이 사방을 휘돌며\n여섯 번 벤다"
-msgstr "The Counter whirls all around\nand cuts six times"
+msgid "반격이 앞을 여섯 번\n더 멀리 벤다"
+msgstr "The Counter cuts ahead six times\nand reaches farther"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "해룡참 · 검기 폭풍"
 msgstr "Dragon Cleave · Blade Storm"
 
 #: data/upgrades/yi_sun_sin.tres:description
-msgid "해룡참마다\n사방으로 검기 여덟 줄"
-msgstr "Every Dragon Cleave sends\neight sword waves all around"
+msgid "해룡참마다\n앞으로 곧은 검기 여덟 줄"
+msgstr "Every Dragon Cleave sends\neight straight blade lines ahead"
 
 #: data/upgrades/branch_rules/yi_sun_sin_tide.tres
 msgid "물살"

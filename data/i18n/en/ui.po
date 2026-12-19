@@ -276,6 +276,9 @@ msgstr "Gather width"
 msgid "칼날"
 msgstr "Blades"
 
+msgid "검기 길이"
+msgstr "Blade length"
+
 #: data/ui/upgrade_readout.tres:
 msgid "지직임"
 msgstr "Crackle"

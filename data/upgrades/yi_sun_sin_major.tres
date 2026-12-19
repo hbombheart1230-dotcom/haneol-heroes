@@ -97,8 +97,8 @@ vfx_level_gain = 3
 id = &"major_radial"
 form_of = &"counter"
 title = "울돌목 · 사방 검기"
-description = "반격 때 여덟 방향으로
-관통 검기"
+description = "반격 때 앞 부채로
+곧은 관통 검기 여덟 줄"
 icon = ExtResource("icon_major_radial")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1
@@ -182,9 +182,9 @@ branch = &"wave"
 [sub_resource type="Resource" id="Mod_major_ring_0"]
 script = ExtResource("3_mod")
 target = &"counter"
-property = &"cone_deg"
+property = &"radius"
 op = 0
-value = 220.0
+value = 60.0
 
 [sub_resource type="Resource" id="Mod_major_ring_1"]
 script = ExtResource("3_mod")
@@ -198,9 +198,9 @@ script = ExtResource("2_up")
 vfx_level_gain = 3
 id = &"major_ring"
 form_of = &"counter"
-title = "울돌목 · 휘돌이"
-description = "반격이 사방을 휘돌며
-여섯 번 벤다"
+title = "울돌목 · 여섯 칼"
+description = "반격이 앞을 여섯 번
+더 멀리 벤다"
 icon = ExtResource("icon_major_ring")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1

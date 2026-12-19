@@ -53,8 +53,16 @@ extends SkillDef
 @export var dragon_from_stage: int = -1
 @export var dragon_delay: float = 0.2
 @export_group("큰 변형 · 사방 검기")
-## 반격과 함께 사방으로 날리는 관통 검기 수 (0이면 없음).
+## 반격과 함께 날리는 관통 검기 수 (0이면 없음). 12-18 사용자 '완전한 원은 순신 안 씀': 사방 바퀴 대신
+## 겨눈 쪽 부채(blade_fan_deg) 안에 곧게 뻗는 칼빛 줄로 고르게 (이름 '사방 검기'는 패 이름 그대로).
 @export var radial_blades: int = 0
+## 검기 줄이 퍼지는 부채 (도). 360이면 예전 사방 바퀴.
+@export var blade_fan_deg: float = 120.0
+## 검기 한 줄이 날아가는 시간 (초) × 760px/s = 길이 (12-18: 0.6 → 0.75, 길이 ×1.25). 칼물결이 겹마다 ×1.1.
+@export var blade_life: float = 0.75
+## 검기 뒤 곧은 칼빛 자취 (px, 0이면 없음) — 줄로 읽히게.
+@export var blade_trail_px: float = 0.0
+@export var blade_trail_color: Color = Color(0.239, 0.302, 0.42, 0.7)
 @export var blade_damage: int = 25
 ## 검기 긁기 (WaveRake, 해일검기와 같은 방식): 검기가 닿은 적을 blade_rake_interval초마다 blade_rake_hits번 잘게,
 ## 총 피해 blade_damage·총 밀기 blade_push는 나눠 마지막 타가 크게. 1이면 예전처럼 한 번에.
@@ -203,12 +211,15 @@ func _current(ctx: SkillContext, a: Vector2, b: Vector2, w: float) -> void:
 func blades(ctx: SkillContext, n: int = -1) -> int:
 	var count := radial_blades if n < 0 else n
 	var from := ctx.player.global_position if ctx.player else Vector2.ZERO
+	var aim := SkillAim.cone_dir(ctx, from) if count > 0 else Vector2.RIGHT
 	for i in count:
-		var dir := Vector2.from_angle(TAU * i / float(count))
+		var dir := blade_dir(aim, i, count)
 		var p := ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 			pr.direction = dir
 			pr.speed = 760.0
-			pr.lifetime = 0.6
+			pr.lifetime = blade_life
+			pr.trail_len = blade_trail_px
+			pr.trail_color = blade_trail_color
 			pr.pierce = true
 			pr.damage = blade_damage
 			pr.knockback = blade_push
@@ -223,3 +234,12 @@ func blades(ctx: SkillContext, n: int = -1) -> int:
 				blade_rake_interval, 24)
 			rake.finale = false  # 멈춤은 반격 자신의 한 번만 (검기가 사라질 때 또 멈추지 않는다)
 	return count
+
+
+## 검기 i번째 방향: 겨눈 쪽 부채 blade_fan_deg를 count칸으로 나눈 칸 가운데. 360 이상이면 예전 사방 고르게.
+func blade_dir(aim: Vector2, i: int, count: int) -> Vector2:
+	if blade_fan_deg >= 360.0:
+		return Vector2.from_angle(aim.angle() + TAU * i / float(count))
+	var half := deg_to_rad(blade_fan_deg) * 0.5
+	var t := (float(i) + 0.5) / float(count)  # 칸 가운데 (8줄 ±52.5°, 2줄 ±30°)
+	return Vector2.from_angle(aim.angle() + lerpf(-half, half, t))
