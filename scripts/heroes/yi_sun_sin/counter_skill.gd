@@ -60,8 +60,10 @@ extends SkillDef
 @export var blade_fan_deg: float = 120.0
 ## 검기 한 줄이 날아가는 시간 (초) × 760px/s = 길이 (12-18: 0.6 → 0.75, 길이 ×1.25). 칼물결이 겹마다 ×1.1.
 @export var blade_life: float = 0.75
-## 검기 뒤 곧은 칼빛 자취 (px, 0이면 없음) — 줄로 읽히게.
+## 검기 뒤 곧은 칼빛 자취 (px, 0이면 없음). 12-19 판: 여덟 줄 자취가 발밑에서 겹쳐 먹 반원 덩어리가 돼 끔.
 @export var blade_trail_px: float = 0.0
+## 검기 그림이 이만큼(px) 날아간 뒤에 나타난다 (Projectile.emerge_px, 판정 그대로) — 발밑에서 여덟 장이 겹쳐 부채 꼬리처럼 뭉치지 않게.
+@export var blade_emerge_px: float = 90.0
 @export var blade_trail_color: Color = Color(0.239, 0.302, 0.42, 0.7)
 @export var blade_damage: int = 25
 ## 검기 긁기 (WaveRake, 해일검기와 같은 방식): 검기가 닿은 적을 blade_rake_interval초마다 blade_rake_hits번 잘게,
@@ -220,6 +222,7 @@ func blades(ctx: SkillContext, n: int = -1) -> int:
 			pr.lifetime = blade_life
 			pr.trail_len = blade_trail_px
 			pr.trail_color = blade_trail_color
+			pr.emerge_px = blade_emerge_px
 			pr.pierce = true
 			pr.damage = blade_damage
 			pr.knockback = blade_push

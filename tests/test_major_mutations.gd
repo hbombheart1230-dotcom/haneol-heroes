@@ -124,7 +124,7 @@ func test_counter_radial_blades() -> void:
 		# 12-18 사용자 '완전한 원은 순신 안 씀': 사방 바퀴 대신 겨눈 쪽 ±60° 부채에 곧은 줄, 길이 ×1.25
 		assert_float(absf(rad_to_deg((p as Projectile).direction.angle()))).is_less_equal(60.0)
 		assert_float((p as Projectile).lifetime).is_equal_approx(0.75, 0.001)
-		assert_float((p as Projectile).trail_len).is_greater(0.0)
+		assert_float((p as Projectile).emerge_px).is_greater(0.0)  # 발밑에서 겹쳐 뭉치지 않게 조금 나간 뒤 보임
 		var r := WaveRake.of(p as Projectile)  # 검기 긁기: 타마다 나눈 합 = 검기 피해
 		assert_int(r.total_damage() if r else (p as Projectile).damage).is_equal(s.blade_damage)
 		if r:

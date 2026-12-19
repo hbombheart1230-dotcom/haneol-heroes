@@ -78,7 +78,7 @@ extends Resource
 @export var edge_light: bool = false
 @export var edge_color: Color = Color(0.86, 0.9, 0.95, 0.9)
 ## 양 끝 칼빛 굵기(px): 충전 0 → 다 참.
-@export var edge_width: Vector2 = Vector2(10, 30)
+@export var edge_width: Vector2 = Vector2(14, 40)
 ## 양 끝 칼빛 길이 (부채 반경 비율): 충전 0 → 다 참.
 @export var edge_reach: Vector2 = Vector2(0.25, 1.0)
 @export var full_line_color: Color = Color(0.95, 0.97, 1.0, 1.0)

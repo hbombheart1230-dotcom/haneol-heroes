@@ -241,7 +241,6 @@ hit_vfx_once = true
 vfx_impact = ExtResource("vs_counter")
 impact_art = false
 blade_art = ExtResource("art_brush_blade")
-blade_trail_px = 90.0
 sfx_layers = Array[StringName]([&"gugak_buk", &"gugak_big"])
 sfx_layer_stages = PackedInt32Array(0, 3)
 cast_anim = &"cast_counter"

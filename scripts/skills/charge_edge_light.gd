@@ -18,9 +18,14 @@ static func draw(canvas: CanvasItem, def: SkillDef, dir: Vector2, c: float, flas
 		var reach := radius * lerpf(md.edge_reach.x, md.edge_reach.y, c)
 		var w := lerpf(md.edge_width.x, md.edge_width.y, c)
 		var col := Color(md.edge_color, md.edge_color.a * lerpf(0.45, 1.0, c) * alpha)
+		var ink := Color(md.aim_ink, md.aim_ink.a * 0.55 * lerpf(0.45, 1.0, c) * alpha)  # 먹 밑획: 밝은 바닥에서도 읽히게
 		for s in [-1.0, 1.0]:
 			var e := d.rotated(half * s)
-			InkPaint.along(canvas, InkPaint.STROKE, e * md.aim_start, e * maxf(reach, md.aim_start + 1.0), w, col)
+			var to := e * maxf(reach, md.aim_start + 1.0)
+			InkPaint.along(canvas, InkPaint.STROKE, e * md.aim_start, to, w * 1.5, ink)
+			InkPaint.along(canvas, InkPaint.STROKE, e * md.aim_start, to, w, col)
 	if flash > 0.0:
 		var col2 := Color(md.full_line_color, md.full_line_color.a * flash * alpha)
-		InkPaint.along(canvas, InkPaint.STROKE, d * md.aim_start, d * radius, md.full_line_width * lerpf(0.6, 1.0, flash), col2)
+		var wl := md.full_line_width * lerpf(0.6, 1.0, flash)
+		InkPaint.along(canvas, InkPaint.STROKE, d * md.aim_start, d * radius, wl * 1.4, Color(md.aim_ink, md.aim_ink.a * 0.5 * flash * alpha))
+		InkPaint.along(canvas, InkPaint.STROKE, d * md.aim_start, d * radius, wl, col2)
