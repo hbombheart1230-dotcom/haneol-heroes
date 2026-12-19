@@ -35,7 +35,7 @@ func test_level_wave_mode_change_repicks() -> void:
 	assert_int(EnemyTraits.active(e).size()).is_equal(1)  # 난이도 오름 → 켜짐
 	var hell := DRIVE.duplicate() as EnemyTraitData
 	hell.min_level = 0
-	hell.hell_only = true
+	hell.min_mode = DifficultyGate.HELL  # 예전 hell_only
 	e.data.traits.append(hell)  # 같은 배열에 덧붙임 (길이로 잡는다)
 	assert_int(EnemyTraits.active(e).size()).is_equal(1)  # 지옥 아님
 	e.difficulty_mode = 2

@@ -17,11 +17,11 @@ func _enemy(elite: bool, mid: bool = false, boss: bool = false) -> Enemy:
 
 
 func test_who_is_commander_and_who_yields() -> void:
-	assert_bool(CommanderSpacing.is_commander(_enemy(false))).is_false()
+	assert_bool(CommanderSpacing.spaces(_enemy(false))).is_false()
 	assert_bool(CommanderSpacing.yields(_enemy(true))).is_true()
 	assert_bool(CommanderSpacing.yields(_enemy(true, true))).is_true()
 	var boss := _enemy(true, true, true)
-	assert_bool(CommanderSpacing.is_commander(boss)).is_true()
+	assert_bool(CommanderSpacing.spaces(boss)).is_true()
 	assert_bool(CommanderSpacing.yields(boss)).is_false()  # 우두머리는 밀리지도 기다리지도 않는다
 
 

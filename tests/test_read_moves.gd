@@ -87,10 +87,10 @@ func test_wall_slots_fill_a_line() -> void:
 func test_levels_hard_reads_hell_together() -> void:
 	for t: EnemyTraitData in [BACKSTAB, DIVE]:
 		assert_int(t.min_level).override_failure_message(String(t.id)).is_equal(2)  # 어려움 1칸부터
-		assert_bool(t.hell_only).override_failure_message(String(t.id)).is_false()
+		assert_bool(t.min_mode >= DifficultyGate.HELL).override_failure_message(String(t.id)).is_false()
 		assert_int(t.normal_from_wave).is_equal(0)  # 보통은 그대로
 	for t: EnemyTraitData in [AVOID, WALL]:
-		assert_bool(t.hell_only).override_failure_message(String(t.id)).is_true()
+		assert_bool(t.min_mode >= DifficultyGate.HELL).override_failure_message(String(t.id)).is_true()
 		assert_int(t.normal_from_wave).is_equal(0)
 	var ninja := load("res://data/enemies/myeong_dark_ninja.tres") as EnemyData
 	assert_bool(_has(ninja.active_traits(1), &"v05_backstab")).is_false()

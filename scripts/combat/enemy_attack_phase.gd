@@ -8,6 +8,13 @@ extends RefCounted
 static func may_start(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 	return player and not player.is_dead() and a._cooldown <= 0.0 and a.hold_left <= 0.0 \
 			and (a._chained or self_pos.distance_to(player.global_position) <= a.data.trigger_range + a._walkup()) \
+			and gates_open(a, self_pos)
+
+
+## 거리·쿨다운 말고 모든 시작 문 (틱 밖 시작 — 맞춰 덤비기 SYNC·끝 자리 내려치기 DASH_END — 도 여기를 지난다, 12-20:
+## 예전 사본은 예고 예약 칸·일제 사격 칸·큰 한 방 미루기를 안 봐서 동시 예고 상한을 넘을 수 있었다).
+static func gates_open(a: EnemyAttack, self_pos: Vector2) -> bool:
+	return EnemyLeap.can_start(a.data) \
 			and (not a.start_check.is_valid() or bool(a.start_check.call(self_pos))) \
 			and (a._chained or not a.beat_hold.is_valid() or not bool(a.beat_hold.call())) \
 			and (a.data.bypass_cap or (EnemyAttack.volley_room() if a.data.volley else EnemyAttack.active_windups + WindupReserve.slots() < EnemyAttack.max_concurrent)) \

@@ -95,7 +95,7 @@ var mid_traits: MidBossTraits
 ## 전장 성질 (StageTheme.grunt_traits): 나오는 적마다 for_ids에 든 것만 붙인다 (ReadMoves.for_id).
 var stage_traits: Array[EnemyTraitData] = []
 ## 판의 난이도 단계 (StageApply가 넣는다): 나오는 적에게 넘겨 성질을 가른다. 0 = 보통.
-## 고른 난이도 (0 보통·1 어려움·2 지옥): 지옥 전용 성질만 본다 (EnemyTraitData.hell_only).
+## 고른 난이도 (0 보통·1 어려움·2 지옥): 지옥 전용 성질만 본다 (EnemyTraitData.min_mode 2).
 var difficulty_mode: int = 0
 ## 판 씨앗 (BossDraw.seed_of, StageApply가 넣는다): 중간 우두머리 뽑기 묶음(boss_feel.draw_pool)도 우두머리처럼 판마다 고정.
 var draw_seed: int = 0
