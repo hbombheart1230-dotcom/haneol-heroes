@@ -58,12 +58,17 @@ extends Resource
 ## 켜면 칼마다 짧고 곧은 칼줄 하나를 명중 순간부터 flurry_draw초에 칠한다 (미리 칠하지 않아 한 줄씩 탁탁).
 ## 각도는 겨눈 쪽 ±flurry_spread_deg 안에 황금비로 흩고, 줄 방향도 엇갈리게 기울인다. 몸은 제자리 (번쩍 없음).
 @export var flurry: bool = false
-@export var flurry_spread_deg: float = 80.0
+## 칼줄 그림 (곧은 붓 칼빛 한 획, 비면 streak_tex). 굵기 px (막타는 flurry_final_w_k배), 성장 단계 굵기 배율은 streak_w_by_stage 비율.
+@export var flurry_tex: Texture2D
+@export var flurry_w: float = 26.0
+@export var flurry_spread_deg: float = 55.0
 ## 줄 길이·자리 (반경 비율 x~y), 굵기 배율, 칠하는 시간.
 @export var flurry_len_k: Vector2 = Vector2(0.4, 0.6)
-@export var flurry_at_k: Vector2 = Vector2(0.35, 0.8)
-@export var flurry_w_k: float = 0.6
+@export var flurry_at_k: Vector2 = Vector2(0.3, 0.75)
+@export var flurry_w_k: float = 1.0
 @export var flurry_draw: float = 0.05
+## 칼줄 하나가 다 칠해진 뒤 남는 시간 (몇 줄이 겹쳐 엇갈려 보이되 한 덩어리는 아니게).
+@export var flurry_time: float = 0.2
 ## 줄 기울기 (라디안, 겨눈 방향의 수직에서 ±).
 @export var flurry_tilt: float = 0.9
 ## 막타: 부채 앞을 가로지르는 크고 긴 곧은 한 칼 (길이 반경 배율, 굵기 배율, 칠하는 시간, 남는 시간).

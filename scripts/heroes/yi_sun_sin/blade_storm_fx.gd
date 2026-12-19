@@ -115,25 +115,32 @@ static func _flurry_cut(s: BladeStormSkill, l: BladeStormLook, center: Vector2, 
 	var mid := center + a * s.radius * lerpf(l.flurry_at_k.x, l.flurry_at_k.y, fmod(k * 0.381966 + 0.27, 1.0))
 	var cross := a.orthogonal().rotated(lerpf(-l.flurry_tilt, l.flurry_tilt, fmod(k * 0.754878 + 0.5, 1.0)))
 	var len := s.radius * lerpf(l.flurry_len_k.x, l.flurry_len_k.y, fmod(k * 0.569840 + 0.3, 1.0))
-	var w := l.streak_w * GrowthStep.k(l.streak_w_by_stage, s.vfx_level) * l.flurry_w_k
-	_paint(l, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.streak_time, l.flurry_draw)
+	var w := _flurry_w(s, l) * l.flurry_w_k
+	_paint(l, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.flurry_time, l.flurry_draw)
 
 
 ## 환영검무식 막타 한 칼: 부채 앞을 비스듬히 가로지르는 크고 긴 곧은 줄 (막타 명중 순간부터).
 static func flurry_final(s: BladeStormSkill, center: Vector2, dir: Vector2) -> void:
 	var l := s.look
-	if l == null or not l.flurry or l.streak_tex == null:
+	if l == null or not l.flurry or (l.flurry_tex if l.flurry_tex else l.streak_tex) == null:
 		return
 	var side := dir.orthogonal()
 	var half := s.radius * l.flurry_final_len_k * 0.5
 	var mid := center + dir * s.radius * 0.6
 	var along := side.rotated(-0.35)
-	var w := l.streak_w * GrowthStep.k(l.streak_w_by_stage, s.vfx_level) * l.flurry_final_w_k
+	var w := _flurry_w(s, l) * l.flurry_final_w_k
 	_paint(l, mid - along * half, mid + along * half, w, l.flurry_final_time, l.flurry_final_draw)
 
 
+## 칼줄 굵기: flurry_w × 성장 단계 굵기 배율 (첫 단계 대비).
+static func _flurry_w(s: BladeStormSkill, l: BladeStormLook) -> float:
+	var k0 := l.streak_w_by_stage[0] if l.streak_w_by_stage.size() > 0 else 1.0
+	return l.flurry_w * GrowthStep.k(l.streak_w_by_stage, s.vfx_level) / maxf(k0, 0.01)
+
+
 static func _paint(l: BladeStormLook, a: Vector2, b: Vector2, w: float, time: float, draw: float) -> void:
+	var tex := l.flurry_tex if l.flurry_tex else l.streak_tex
 	if YiSwingStroke.on():
-		Feedback.vfx_strip_painted(l.streak_tex, a, b, w, draw + time, draw, l.streak_bright, l.streak_shadow, l.streak_shadow_size)
+		Feedback.vfx_strip_painted(tex, a, b, w, draw + time, draw, l.streak_bright, l.streak_shadow, l.streak_shadow_size)
 	else:
-		Feedback.vfx_strip(l.streak_tex, a, b, w, time, draw, l.streak_bright, l.streak_shadow, l.streak_shadow_size)
+		Feedback.vfx_strip(tex, a, b, w, time, draw, l.streak_bright, l.streak_shadow, l.streak_shadow_size)
