@@ -29,6 +29,11 @@ var _unacked: Dictionary = {}
 var _sent: int = 0
 var _answered: int = 0
 var _stale_until: int = 0
+## 이번 실행에서 구매 갱신으로 산 것을 받았다: 조회 답(순서가 바뀌어 온 옛 답일 수 있음)으로 되돌리지 않는다.
+## 환불은 다음 실행의 조회가 맞춘다.
+var _granted_here: bool = false
+## 이번 실행에서 확인에 성공한 토큰 (늦은 조회 답이 다시 넣지 않게).
+var _acked_ok: Dictionary = {}
 ## 나중에 부르기 (초, Callable). 기본은 플러그인 노드의 나무 타이머. 시험은 바꿔 끼운다.
 var schedule: Callable = _schedule_on_tree
 
@@ -186,14 +191,19 @@ func _on_purchases(r: Dictionary, is_query: bool) -> void:
 		match int(p.get("purchase_state", 0)):
 			PURCHASED:
 				have = true
-				if not bool(p.get("is_acknowledged", false)):
-					var tok := str(p.get("purchase_token", ""))
+				var tok := str(p.get("purchase_token", ""))
+				if not bool(p.get("is_acknowledged", false)) and not _acked_ok.has(tok):
 					seen_unacked[tok] = true
-					_ack(tok)
 			PENDING:
 				waiting = true
-	if stale:  # 구매 갱신 전에 보낸 조회의 늦은 답: 확인만 하고 상태는 바꾸지 않는다
+	if is_query and not have and _granted_here:
+		stale = true  # 이번 실행에 산 것을 조회 답이 되돌리지 않는다 (답 순서는 보장되지 않는다)
+	if not is_query and have:
+		_granted_here = true
+	if stale:  # 옛 상태의 답: 확인도 상태도 바꾸지 않는다
 		return
+	for tok in seen_unacked:
+		_ack(tok)
 	if is_query:  # 조회에 안 나온(이미 확인됐거나 환불된) 옛 토큰은 지운다
 		for t in _unacked.keys():
 			if not seen_unacked.has(t):
@@ -231,6 +241,7 @@ func _on_ack(r: Dictionary) -> void:
 	if int(r.get("response_code", -1)) == OK:
 		for t in toks:
 			_unacked.erase(t)
+			_acked_ok[t] = true
 		unacked_changed.emit(PackedStringArray(_unacked.keys()))
 		return
 	for t in toks:

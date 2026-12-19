@@ -3,8 +3,8 @@ extends RefCounted
 ## 구매 상태 저장 (진행 저장 settings.cfg와 따로: <settings 이름>_store.cfg, SafeConfig로 쓴다).
 ## 값: 소유(GameSettings.full_unlocked), 출처(source), 확인(acknowledge) 안 된 구매 토큰(unacked), 버전.
 ## 복구 정책이 진행과 다르다 (진행은 SafeConfig 기본: 본 → 백업 → 새로 시작):
-##   · 구매 파일이 깨졌으면 백업을 쓰더라도 needs_recheck를 켠다 — 정답은 Play 기록이라 다음 조회로 맞춘다.
-##   · 백업도 깨졌으면 소유를 믿지 않는다 (잠금, Play 조회가 다시 연다).
+##   · 구매 파일이 깨졌으면 백업에서는 확인 못 한 토큰만 살리고 소유는 열지 않는다 (백업은 환불 전 상태일 수 있다).
+##     needs_recheck를 켜고, 다음 Play 조회가 다시 연다. 백업도 깨졌으면 토큰도 없이 잠금.
 ##   · 출시(디버그 아님) 판은 출처가 Play인 소유만 믿는다: 시험판의 가짜 구매·옛 저장(출처 없음)은 업데이트 뒤 잠긴다.
 ## 옛 저장(이 파일이 없음)은 settings.cfg의 [store] full_unlocked를 출처 "legacy"로 옮긴다.
 
@@ -34,13 +34,15 @@ static func load_play_only(settings: String = "") -> void:
 	var cfg: ConfigFile = got[0]
 	if got[1] == SafeConfig.Loaded.MISSING or got[1] == SafeConfig.Loaded.CORRUPT:
 		return
-	if str(cfg.get_value("store", "source", "")) != SOURCE_PLAY:
+	var toks := PackedStringArray(cfg.get_value("store", "unacked", PackedStringArray()))
+	if str(cfg.get_value("store", "source", "")) != SOURCE_PLAY and toks.is_empty():
 		return
 	last_load = got[1]
 	needs_recheck = last_load != SafeConfig.Loaded.OK
-	source = SOURCE_PLAY
-	unacked = PackedStringArray(cfg.get_value("store", "unacked", PackedStringArray()))
-	GameSettings.full_unlocked = bool(cfg.get_value("store", "owned", false))
+	unacked = toks
+	if got[1] == SafeConfig.Loaded.OK and str(cfg.get_value("store", "source", "")) == SOURCE_PLAY:
+		source = SOURCE_PLAY
+		GameSettings.full_unlocked = bool(cfg.get_value("store", "owned", false))
 
 
 ## 읽어서 GameSettings.full_unlocked에 넣는다. legacy = 읽은 settings.cfg (옛 [store] 칸을 옮길 때).
@@ -60,6 +62,10 @@ static func load_state(legacy: ConfigFile, release: bool = not OS.is_debug_build
 			owned = false  # 깨진 구매 기록은 믿지 않는다: Play 조회로만 다시 연다
 			source = ""
 			unacked = PackedStringArray()
+		SafeConfig.Loaded.FROM_BACKUP:  # 백업은 환불 전 상태일 수 있다: 소유는 Play 조회가 다시 연다, 확인 못 한 토큰만 살린다
+			owned = false
+			source = ""
+			unacked = PackedStringArray(cfg.get_value("store", "unacked", PackedStringArray()))
 		_:
 			owned = bool(cfg.get_value("store", "owned", false))
 			source = str(cfg.get_value("store", "source", ""))

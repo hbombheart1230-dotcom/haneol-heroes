@@ -36,16 +36,17 @@ static func save(cfg: ConfigFile, path: String) -> Error:
 	cfg.set_value(META, SUM_KEY, checksum(probe))
 	var tmp := tmp_path(path)
 	var err := cfg.save(tmp)
-	if err == OK and _parse(tmp) == null:
+	if err == OK and _parse(tmp, false) == null:
 		err = ERR_FILE_CORRUPT  # 다 써지지 않았다 (공간 부족 등)
 	if err != OK:
 		DirAccess.remove_absolute(tmp)
 		return err
-	if _parse(path) != null:  # 직전 정상본만 백업으로 (깨진 것으로 좋은 백업을 덮지 않게)
-		DirAccess.copy_absolute(path, backup_path(path))
+	var backed := _parse(path) == null  # 본 파일이 없거나 깨졌으면 지킬 것이 없다
+	if not backed:  # 직전 정상본만 백업으로 (깨진 것으로 좋은 백업을 덮지 않게)
+		backed = DirAccess.copy_absolute(path, backup_path(path)) == OK and _parse(backup_path(path)) != null
 	err = DirAccess.rename_absolute(tmp, path)
-	if err != OK:  # 본 파일은 지우지 않는다: 그 위에 복사하고 확인
-		err = DirAccess.copy_absolute(tmp, path)
+	if err != OK:  # 옮기기가 안 됨: 백업이 확실할 때만 본 파일 위에 복사 (아니면 옛 본을 그대로 두고 실패)
+		err = DirAccess.copy_absolute(tmp, path) if backed else err
 		if err == OK and _parse(path) == null:
 			err = ERR_FILE_CORRUPT
 		DirAccess.remove_absolute(tmp)
@@ -58,10 +59,14 @@ static func read(path: String) -> Array:
 	if main != null:
 		return [main, Loaded.OK]
 	if not FileAccess.file_exists(path):
-		var half := _parse(tmp_path(path))  # 옮기는 도중 꺼짐 (확인을 마친 임시 파일만 남음)
+		var half := _parse(tmp_path(path), false)  # 옮기는 도중 꺼짐 (확인 글까지 다 쓴 임시 파일만)
 		if half != null:
 			DirAccess.rename_absolute(tmp_path(path), path)
 			return [half, Loaded.FROM_BACKUP]
+		var kept := _parse(backup_path(path))  # 지난번에 깨진 본을 치우고 백업을 되돌려 놓지 못한 채 꺼짐
+		if kept != null and FileAccess.file_exists(corrupt_path(path)):
+			DirAccess.copy_absolute(backup_path(path), path)
+			return [kept, Loaded.FROM_BACKUP]
 		return [ConfigFile.new(), Loaded.MISSING]
 	DirAccess.remove_absolute(corrupt_path(path))
 	DirAccess.rename_absolute(path, corrupt_path(path))  # 깨진 본 파일은 따로 둔다 (다음 저장이 덮어쓰지 않게)
@@ -90,14 +95,19 @@ static func checksum(cfg: ConfigFile) -> String:
 
 
 ## 읽어서 멀쩡하면 ConfigFile, 아니면 null (없음·문법 오류·확인 글 다름·확인 글 없는 빈 파일).
-static func _parse(path: String) -> ConfigFile:
+## legacy: 확인 글 없는 옛 저장을 받을지 (본·백업만. 임시 파일은 늘 이 판이 쓴 것이라 확인 글이 있어야 한다).
+static func _parse(path: String, legacy: bool = true) -> ConfigFile:
 	if not FileAccess.file_exists(path):
 		return null
 	var c := ConfigFile.new()
 	if c.load(path) != OK:
 		return null
 	if not c.has_section_key(META, SUM_KEY):
-		for sec in c.get_sections():  # 옛 저장 (확인 글 전): 값이 하나라도 있어야 (아무 글이나 빈 설정으로 읽히는 것을 거른다)
+		if not legacy:
+			return null
+		for sec in c.get_sections():
+			if sec == META:
+				continue  # 버전 칸만 남은 잘린 파일은 받지 않는다  # 옛 저장 (확인 글 전): 값이 하나라도 있어야 (아무 글이나 빈 설정으로 읽히는 것을 거른다)
 			if not c.get_section_keys(sec).is_empty():
 				return c
 		return null

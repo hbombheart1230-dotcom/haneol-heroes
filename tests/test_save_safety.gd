@@ -112,6 +112,11 @@ func test_truncated_but_parsable_file_is_rejected_by_checksum() -> void:
 	assert_object(SafeConfig._parse(path)).is_null()
 	_write(path, "garbage [[[")
 	assert_object(SafeConfig._parse(path)).is_null()
+	_write(path, "[meta]\nsave_version=1\n")  # 버전 칸까지만 쓰고 꺼진 파일
+	assert_object(SafeConfig._parse(path)).is_null()
+	_write(path, "[game]\ncleared_stages=PackedStringArray(\"a\")\n")  # 확인 글 없는 옛 저장: 본 파일은 받고 임시 파일은 안 받음
+	assert_object(SafeConfig._parse(path)).is_not_null()
+	assert_object(SafeConfig._parse(path, false)).is_null()
 	var floats := ConfigFile.new()  # 실수 값도 저장 → 읽기 뒤 확인 글이 맞는다
 	floats.set_value("records", "t", {"best": 12.3456789012345, "vol": 0.8})
 	assert_int(SafeConfig.save(floats, path)).is_equal(OK)
@@ -130,15 +135,19 @@ func test_version_is_written() -> void:
 
 # --- 구매 저장 (PurchaseStore) ---
 
-func test_corrupt_purchase_with_backup_restores_and_asks_play() -> void:
+## Codex 재검토 12-20: 환불 뒤 본 파일이 깨지면 백업(환불 전)이 소유를 되살리던 것 — 백업은 토큰만 살리고 Play 조회를 기다린다.
+func test_corrupt_purchase_backup_does_not_revive_a_refunded_unlock() -> void:
 	GameSettings.full_unlocked = true
+	PurchaseStore.source = PurchaseStore.SOURCE_PLAY
+	PurchaseStore.unacked = PackedStringArray(["tok"])
 	_save_progress(["a"])
-	_save_progress(["a"])  # 백업이 생긴다
+	GameSettings.full_unlocked = false  # 환불 (백업에는 산 상태가 남음)
+	_save_progress(["a"])
 	_write(PurchaseStore.path(), "broken [")
-	GameSettings.full_unlocked = false
 	_load_progress()
-	assert_bool(GameSettings.full_unlocked).is_true()
+	assert_bool(GameSettings.full_unlocked).is_false()
 	assert_bool(PurchaseStore.needs_recheck).is_true()
+	assert_array(Array(PurchaseStore.unacked)).contains_exactly(["tok"])
 
 
 func test_corrupt_purchase_without_backup_is_not_trusted() -> void:
@@ -149,6 +158,15 @@ func test_corrupt_purchase_without_backup_is_not_trusted() -> void:
 	assert_bool(GameSettings.full_unlocked).is_false()  # Play 조회가 다시 연다
 	assert_bool(PurchaseStore.needs_recheck).is_true()
 	assert_array(Array(GameSettings.cleared_stages)).contains_exactly(["a"])  # 진행은 그대로
+
+
+func test_backup_is_used_when_restore_copy_was_interrupted() -> void:
+	var path := GameSettings.settings_path
+	_save_progress(["a"])
+	_save_progress(["a", "b"])
+	DirAccess.rename_absolute(path, SafeConfig.corrupt_path(path))  # 깨진 본을 치운 뒤 백업을 되돌리기 전에 꺼짐
+	assert_array(Array(_load_progress())).contains_exactly(["a"])
+	assert_int(GameSettings.last_load).is_equal(SafeConfig.Loaded.FROM_BACKUP)
 
 
 func test_missing_progress_keeps_play_purchase() -> void:

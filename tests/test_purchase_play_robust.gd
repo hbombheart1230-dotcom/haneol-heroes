@@ -248,6 +248,20 @@ func test_late_query_answer_does_not_undo_a_new_purchase() -> void:
 	assert_array(p[2]["owned"]).contains_exactly([true])
 
 
+func test_out_of_order_old_answer_does_not_undo_a_purchase_or_revive_a_token() -> void:
+	var p := _play()
+	p[0].restore()  # 조회 A (산 것 전)
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, false)  # 삼
+	p[0]._on_ack({"response_code": 0, "purchase_token": "tok"})  # 확인 성공
+	p[0].restore()  # 조회 B
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED, true)]}, true)  # B가 먼저 옴
+	p[0]._on_purchases({"response_code": 0, "purchases": []}, true)  # A가 나중에 옴 (옛 상태)
+	assert_bool(p[2]["owned"].has(false)).is_false()
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, true)  # 확인 전 모습의 늦은 답
+	assert_array(Array(p[0].unacked_tokens())).is_empty()  # 확인된 토큰을 되살리지 않는다
+	assert_array(p[1].acked).has_size(1)
+
+
 func test_retry_does_not_revive_a_resolved_token() -> void:
 	var p := _play()
 	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, false)
