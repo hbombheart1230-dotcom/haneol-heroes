@@ -266,7 +266,7 @@ items = Array[Dictionary]([{
 }, {
 "prop": "kit:tap:echo_rings_by_stage",
 "res": "res://data/heroes/sejong.tres",
-"values": [PackedInt32Array(1, 1, 2, 2, 3), PackedInt32Array()]
+"values": [PackedInt32Array(1, 1, 1, 2, 2), PackedInt32Array()]
 }, {
 "prop": "kit:charge:link_light",
 "res": "res://data/heroes/sejong.tres",

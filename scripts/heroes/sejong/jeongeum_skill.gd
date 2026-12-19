@@ -64,6 +64,8 @@ extends SkillDef
 @export var band_gap: float = 0.0
 ## 0보다 크면 줄마다 글자를 이 간격(px, 고리 둘레)으로 촘촘히 놓는다 (글자 줄을 되풀이). 판정 점 수는 그대로.
 @export var band_spacing: float = 0.0
+## 바깥 겹(판정 겹 밖)의 글자 간격(px, 0이면 band_spacing): 크게 잡으면 바깥 겹 글자가 준다 (사용자 12-20 "글자 빽빽한 거 좀 줄여").
+@export var band_outer_spacing: float = 0.0
 ## 띠의 바깥 줄 글자 진하기 (가운데 줄 1.0). 띠 줄은 모두 가운데 고리와 같은 방향·빠르기로 돈다 (한 띠로 읽히게).
 @export var band_alpha: float = 0.65
 ## 줄마다 밑에 까는 가는 먹 고리선 (알파 0이면 없음): 글자 줄이 '깔개'가 아니라 또렷한 원으로 읽히게 (메인 12-18 기준).
@@ -276,7 +278,8 @@ func _band_row(o: OrbitGlyphs, base: String, off: float, row: int) -> void:
 	if band_spacing <= 0.0 or base.is_empty():
 		return
 	var r := maxf(o.radius + off, 1.0)
-	var n := maxi(base.length(), roundi(TAU * r * _stage_f(band_fill_by_stage, 1.0) / band_spacing))
+	var sp := band_outer_spacing if row > 0 and band_outer_spacing > 0.0 else band_spacing
+	var n := maxi(base.length(), roundi(TAU * r * _stage_f(band_fill_by_stage, 1.0) / sp))
 	if band_arcs > 0:  # 호 조각: 조각마다 같은 수, 접선으로 세움, 줄마다 조각 자리를 반 칸씩 엇갈림
 		n = maxi(n / band_arcs, 1) * band_arcs
 		o.arcs = band_arcs
