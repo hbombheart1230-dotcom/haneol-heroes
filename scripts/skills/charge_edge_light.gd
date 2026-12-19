@@ -17,15 +17,21 @@ static func draw(canvas: CanvasItem, def: SkillDef, dir: Vector2, c: float, flas
 	if charging:
 		var reach := radius * lerpf(md.edge_reach.x, md.edge_reach.y, c)
 		var w := lerpf(md.edge_width.x, md.edge_width.y, c)
-		var col := Color(md.edge_color, md.edge_color.a * lerpf(0.45, 1.0, c) * alpha)
-		var ink := Color(md.aim_ink, md.aim_ink.a * 0.55 * lerpf(0.45, 1.0, c) * alpha)  # 먹 밑획: 밝은 바닥에서도 읽히게
+		var a := lerpf(0.45, 1.0, c) * alpha
 		for s in [-1.0, 1.0]:
 			var e := d.rotated(half * s)
-			var to := e * maxf(reach, md.aim_start + 1.0)
-			InkPaint.along(canvas, InkPaint.STROKE, e * md.aim_start, to, w * 1.5, ink)
-			InkPaint.along(canvas, InkPaint.STROKE, e * md.aim_start, to, w, col)
+			_brush_line(canvas, e * md.aim_start, e * maxf(reach, md.aim_start + 1.0), w, a, md, md.edge_color)
 	if flash > 0.0:
-		var col2 := Color(md.full_line_color, md.full_line_color.a * flash * alpha)
 		var wl := md.full_line_width * lerpf(0.6, 1.0, flash)
-		InkPaint.along(canvas, InkPaint.STROKE, d * md.aim_start, d * radius, wl * 1.4, Color(md.aim_ink, md.aim_ink.a * 0.5 * flash * alpha))
-		InkPaint.along(canvas, InkPaint.STROKE, d * md.aim_start, d * radius, wl, col2)
+		var to := d * radius
+		_brush_line(canvas, d * md.aim_start, to, wl, flash * alpha, md, md.full_line_color)
+		InkPaint.stamp(canvas, InkPaint.SPLAT, to, d.angle(), Vector2.ONE * wl * 1.6, Color(md.edge_ink, md.edge_ink.a * flash * alpha * 0.8))
+
+
+## 붓 칼빛 한 획 (12-19 메인 '평평한 회색 삼각형 → 붓 질감'): 남색 먹 밑획(번진 가장자리) → 흰 칼빛 붓 획(갈라진 털 끝) →
+## 가는 붓결 줄(ink_edge 결). 모두 붓 그림 (기본 도형 없음).
+static func _brush_line(canvas: CanvasItem, from: Vector2, to: Vector2, w: float, a: float, md: ChargeMarkerData, light: Color) -> void:
+	InkPaint.along(canvas, InkPaint.STREAK, from, to, w * 1.9, Color(md.edge_ink, md.edge_ink.a * a))
+	InkPaint.along(canvas, InkPaint.STROKE, from, to, w, Color(light, light.a * a))
+	var side := (to - from).normalized().orthogonal() * w * 0.12
+	InkPaint.along(canvas, InkPaint.EDGE, from + side, to + side, w * 0.35, Color(md.edge_ink, md.edge_ink.a * a * 0.55))

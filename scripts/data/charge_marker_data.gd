@@ -76,7 +76,9 @@ extends Resource
 ## 켜면 도는 고리 그림(art·art2)을 그리지 않고, 모으기 기술 부채(cone_deg·radius)의 양 끝 선을 따라 칼빛이
 ## 모일수록 길고 굵게 차오른다 (ChargeEdgeLight). 다 모인 순간 = 겨눈 쪽 곧은 칼빛 한 줄 (full_flash_time 동안).
 @export var edge_light: bool = false
-@export var edge_color: Color = Color(0.86, 0.9, 0.95, 0.9)
+@export var edge_color: Color = Color(0.92, 0.95, 1.0, 1.0)
+## 칼빛 밑 먹 (순신 남색, 번진 가장자리·붓결).
+@export var edge_ink: Color = Color(0.16, 0.22, 0.34, 0.85)
 ## 양 끝 칼빛 굵기(px): 충전 0 → 다 참.
 @export var edge_width: Vector2 = Vector2(14, 40)
 ## 양 끝 칼빛 길이 (부채 반경 비율): 충전 0 → 다 참.
