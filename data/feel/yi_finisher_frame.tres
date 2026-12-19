@@ -21,6 +21,7 @@ clean_dragon = ExtResource("2_dr")
 swing_cut = ExtResource("5_cut")
 swing_final = ExtResource("6_final")
 swing_wave = ExtResource("7_wave")
+swing_wave_w = 246.5
 swing_wave_tex = SubResource("band_body")
 clean_wave = ExtResource("9_cw")
 swing_hit = ExtResource("10_hit")
