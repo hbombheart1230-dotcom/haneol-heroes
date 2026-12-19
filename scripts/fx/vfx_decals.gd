@@ -80,6 +80,12 @@ func strip_count() -> int:
 	return _strips.size()
 
 
+## n개였던 뒤 새로 든 띠를 사임당 칠함 곡선으로 (Feedback.vfx_strip_painted).
+func mark_last_eased(n: int) -> void:
+	if _strips.size() > n or (n > 0 and not _strips.is_empty()):  # 띠 수 상한에서 앞 띠가 빠져도 새 띠는 끝에
+		_strips[-1]["ease"] = true
+
+
 ## 경로 a→b를 따라 그림 띠를 펼친다 (직선 기술·회피 자취). 강화 단계만큼 커지고 밝아진다.
 ## data가 있으면 그 일렁임·프레임 시트를 쓴다.
 func strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, reveal: float, level_mult: float = 1.0,
@@ -148,7 +154,7 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 	for i in (0 if d.piece_count > 0 else d.layers_for(level)):
 		_items.append({"data": d, "pos": pos, "rot": base_rot + feel.decal_layer_turn * i,
 			"spin": d.decal_spin * (1.0 if i % 2 == 0 else -1.0), "size": size * pow(feel.decal_layer_shrink, i),
-			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": pl["grow"], "peak": StrikePeak.hold_of(d),
+			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": StrikePeak.grow_of(d, float(pl["grow"])),
 			"glow_k": pl["glow_k"], "glow": VfxRamp.glow_of(d.ramp, d.glow_for(level)) * float(pl["light"]) if i == 0 else 0.0,
 			"shape": float(pl["light"]) if i == 0 else 0.0})  # 안 다 모양 빛: 첫 겹에만, 화면 덮기 빛 상한(light) 따라
 	if d.ring_for(level):
@@ -220,9 +226,6 @@ func step(delta: float) -> void:
 func _shape(it: Dictionary) -> Vector3:
 	var d: SkillVfxData = it["data"]
 	var k := float(it["t"]) / float(it["life"])
-	var hold := float(it.get("peak", -1.0))
-	if hold >= 0.0:  # 맞는 순간 최대 (StrikePeak): 다 큰 크기로 바로, 머문 뒤 가장자리부터 갉아짐
-		return Vector3(k, float(it["size"]) * float(it.get("grow", d.decal_grow)), 1.0 - clampf((k - hold) / maxf(1.0 - hold, 0.001), 0.0, 1.0))
 	var s := float(it["size"]) * lerpf(1.0, float(it.get("grow", d.decal_grow)), 1.0 - pow(1.0 - k, 2.0))
 	var owned := StrokeReveal.owns(d)
 	var appear := 1.0 if owned else minf(float(it["t"]) / maxf(d.decal_fade_in, 0.001), 1.0)  # 그어짐: 커지며 나타나지 않고 칠해진다
@@ -238,7 +241,7 @@ func _draw() -> void:
 		if not feet.is_empty():
 			sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data(), d.band_inner_uv),
 				BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
-		if StrokeReveal.wants(d, float(it["t"])) and float(it.get("peak", -1.0)) < 0.0:
+		if StrokeReveal.wants(d, float(it["t"])):
 			continue  # 칠함 층에서 (_draw_stroke)
 		var b := float(it["bright"])
 		var tex := d.decal_at(float(it["t"]))
@@ -258,7 +261,7 @@ func _draw_stroke() -> void:
 	for it in _items:
 		var d: SkillVfxData = it["data"]
 		var t := float(it["t"])
-		if not StrokeReveal.wants(d, t) or float(it.get("peak", -1.0)) >= 0.0:
+		if not StrokeReveal.wants(d, t):
 			continue
 		var tex := d.decal_at(t)
 		if tex == null:
@@ -295,6 +298,8 @@ func _draw_strip(s: Dictionary) -> void:
 	var t := float(s["t"])
 	var sw: SwingStripData = s.get("swing")
 	var k := sw.shown(t) if sw else minf(t / float(s["reveal"]), 1.0)
+	if s.get("ease", false):  # 사임당 칠함 곡선: 빨리 긋고 끝에서 느려짐
+		k = 1.0 - pow(1.0 - k, 2.0)
 	var life := sw.alive(t) if sw else 1.0 - t / float(s["life"])
 	var w := float(s["w"]) * (sw.volume(t) * sw.width_k if sw else 1.0)
 	var br := float(s["bright"]) * (sw.ink(t) * sw.bright_k if sw else 1.0)

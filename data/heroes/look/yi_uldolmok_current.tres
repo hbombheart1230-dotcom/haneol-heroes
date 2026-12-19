@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BrushStrokeData" format=3]
+
+; 울돌목 휘감아 도는 물살 (12-18 사용자 '울돌목 이름에 맞게 물줄기를 비틀려 감기는 물살로'): 첫 벰 판정 길 띠를
+; 곧은 띠 대신 세 가닥이 판정 길을 축으로 감기게 (CounterSlashSkill.jet_current, BrushArcFx.spawn_twist). 질감은 기존 물 띠(wave_band)의
+; 굵은 몸(가는 꼬리 뺀 오른쪽 448px, 끝 해일 띠와 같은 자리) — 가닥이 실처럼 가늘어 보이지 않게. 밝기 1.25 (예전 물줄기 bright 1.3).
+; 폭은 가닥마다 counter가 정한다 (width_k), 여기 width_px는 기준값.
+[ext_resource type="Script" path="res://scripts/data/brush_stroke_data.gd" id="1_bs"]
+[ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="2_band"]
+
+[sub_resource type="AtlasTexture" id="band_body"]
+atlas = ExtResource("2_band")
+region = Rect2(320, 0, 448, 209)
+
+[resource]
+script = ExtResource("1_bs")
+body_tex = SubResource("band_body")
+width_px = 100.0
+radius_k = 1.0
+wobble_px = 0.0
+size_by_stage = PackedFloat32Array(1, 1, 1, 1, 1)
+tint = Color(1.25, 1.25, 1.25, 1)
+hold = 0.15
+dry = 0.25

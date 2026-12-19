@@ -40,10 +40,12 @@ uniform float flow_scale = 0.0;
 uniform float mix_k = 0.0;
 uniform float flow_push = 0.0;
 
-vec4 cell_tex(sampler2D t, vec4 r, vec2 l) {
+// 칸 r 안 좌표 l → 아틀라스 UV (xy) + 칸 안이면 1 밖이면 0 (z). TEXTURE는 보조 함수에 넘기지 않는다
+// (shader_compiler custom_samplers 오류, GPT-6.3 검토 12-19) — 샘플링은 fragment에서 직접.
+vec3 cell_uv(vec4 r, vec2 l) {
 	vec2 cl = clamp(l, vec2(0.0), vec2(1.0));
 	float inside = step(abs(l.x - cl.x) + abs(l.y - cl.y), 0.0001);
-	return texture(t, r.xy + cl * r.zw) * inside;
+	return vec3(r.xy + cl * r.zw, inside);
 }
 
 // 갉아지는 가장자리 폭 (0 = 끔) · 그라디언트 맵 (왼쪽 = 가장자리 바로, 오른쪽 = 안쪽; 비면 ink 한 색).
@@ -80,8 +82,10 @@ void fragment() {
 		c = mix(a, b, blend) * vcol;
 	} else if (mix_k > 0.0) {  // 장 사이 섞기 (방법 3 가벼운 판): 지금 칸은 조금 커지며(바깥으로 흘러) 다음 칸은 조금 작은 데서 다가오며 겹친다
 		vec2 d = luv - vec2(0.5);
-		vec4 a = cell_tex(TEXTURE, cell, vec2(0.5) + d / (1.0 + flow_push * mix_k));
-		vec4 b = cell_tex(TEXTURE, next_cell, vec2(0.5) + d * (1.0 + flow_push * (1.0 - mix_k)));
+		vec3 ua = cell_uv(cell, vec2(0.5) + d / (1.0 + flow_push * mix_k));
+		vec3 ub = cell_uv(next_cell, vec2(0.5) + d * (1.0 + flow_push * (1.0 - mix_k)));
+		vec4 a = texture(TEXTURE, ua.xy) * ua.z;
+		vec4 b = texture(TEXTURE, ub.xy) * ub.z;
 		c = mix(a, b, mix_k) * vcol;
 	}
 	float n = texture(noise_tex, luv * noise_uv).r;

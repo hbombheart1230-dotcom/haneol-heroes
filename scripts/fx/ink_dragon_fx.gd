@@ -14,6 +14,10 @@ var half: float = 1.3
 var side: float = 1.0
 ## 성장 단계 크기 배율 (InkDragonData.size_by_stage).
 var size_k: float = 1.0
+## 사임당식 (YiSwingStroke.brush_node): swell_in초 동안 굵기 1 → swell_to로 부풀어 머물고, linger초 더 남아 마른다. 길·박자 그대로.
+var swell_to: float = 1.0
+var swell_in: float = 0.0
+var linger: float = 0.0
 var _t: float = 0.0
 
 
@@ -51,11 +55,18 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	StrokeReveal.update(self, _t, life())
+	if swell_in > 0.0 and material is ShaderMaterial:  # 사임당식: 몸이 꼬리부터 brush_draw초 동안 칠해짐 (정리판 0.08초)
+		(material as ShaderMaterial).set_shader_parameter("reveal", StrokeReveal.progress(_t, swell_in))
 	queue_redraw()
 
 
 func life() -> float:
-	return data.sweep_time * (1.0 + data.body_len) + data.fade_time
+	return data.sweep_time * (1.0 + data.body_len) + data.fade_time + linger
+
+
+## 지금 굵기 배율 (단계 × 부풂).
+func _size() -> float:
+	return size_k * YiSwingStroke.swell(_t, swell_in, swell_to)
 
 
 ## 머리가 간 길 비율 (0 = 부채 한쪽 끝, 1 = 다른 끝, 1 + body_len = 꼬리까지 빠짐).
@@ -81,8 +92,8 @@ func point(p: float) -> Vector2:
 func _alpha() -> float:
 	var fade_in := minf(_t / 0.04, 1.0)
 	var end := data.sweep_time * (1.0 + data.body_len)
-	var fade_out := clampf(1.0 - (_t - end) / maxf(data.fade_time, 0.001), 0.0, 1.0)
-	var leave := 1.0 - 0.8 * smoothstep(1.0, 1.0 + data.body_len, head_p())  # 꺾여 나가는 동안 옅어짐
+	var fade_out := clampf(1.0 - (_t - end) / maxf(data.fade_time + linger, 0.001), 0.0, 1.0)  # 사임당식: 머무는 만큼 천천히 (먹이 마름, StrokeReveal)
+	var leave := 1.0 - (0.8 if linger <= 0.0 else 0.35) * smoothstep(1.0, 1.0 + data.body_len, head_p())  # 꺾여 나가는 동안 옅어짐
 	return data.tint.a * fade_in * fade_out * leave
 
 
@@ -101,7 +112,7 @@ func _draw() -> void:
 			var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 			var n := Vector2(-tan.y, tan.x) * side
 			var u := 1.0 - (h - q) / maxf(data.body_len, 0.001)  # 머리 쪽 = 띠 그림의 큰 물마루
-			var w := data.body_width * size_k * (0.5 + 0.5 * clampf(u, 0.0, 1.0))
+			var w := data.body_width * _size() * (0.5 + 0.5 * clampf(u, 0.0, 1.0))
 			pts.append(at - n * w * 0.5)
 			pts.append(at + n * w * 0.5)
 			uvs.append(Vector2(u, 0.0))
@@ -117,7 +128,7 @@ func _draw() -> void:
 		var at := point(h)
 		var tan := (point(h + 0.01) - point(h - 0.01)).normalized()
 		draw_set_transform(at, tan.angle() - data.head_angle * side, Vector2(1.0, side))
-		var s := data.head_size * size_k * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
+		var s := data.head_size * _size() * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
 		if data.head_rim.a > 0.0:  # 먹 테두리 먼저
 			var o := s * data.head_rim_size
 			draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,

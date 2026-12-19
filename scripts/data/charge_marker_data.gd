@@ -71,3 +71,19 @@ extends Resource
 ## 글자 자리: 발밑 고리 지름 × wait_ring_k (그림의 칠해진 아래쪽 끝, 바닥이라 납작) + wait_gap(px).
 @export var wait_ring_k: float = 0.22
 @export var wait_gap: float = 4.0
+
+@export_group("부채 끝 칼빛 (도는 고리 대신, 12-18 사용자 '완전한 원은 순신 안 씀')")
+## 켜면 도는 고리 그림(art·art2)을 그리지 않고, 모으기 기술 부채(cone_deg·radius)의 양 끝 선을 따라 칼빛이
+## 모일수록 길고 굵게 차오른다 (ChargeEdgeLight). 다 모인 순간 = 겨눈 쪽 곧은 칼빛 한 줄 (full_flash_time 동안).
+@export var edge_light: bool = false
+@export var edge_color: Color = Color(0.92, 0.95, 1.0, 1.0)
+## 칼빛 밑 먹 (순신 남색, 번진 가장자리·붓결).
+@export var edge_ink: Color = Color(0.16, 0.22, 0.34, 0.85)
+## 양 끝 칼빛 굵기(px): 충전 0 → 다 참.
+@export var edge_width: Vector2 = Vector2(17, 40)
+## 양 끝 칼빛 길이 (부채 반경 비율): 충전 0 → 다 참.
+@export var edge_reach: Vector2 = Vector2(0.25, 1.0)
+@export var full_line_color: Color = Color(0.95, 0.97, 1.0, 1.0)
+@export var full_line_width: float = 46.0
+## 다 모인 순간 양 끝 획이 가운데로 모이는 시간 (초).
+@export var edge_merge_time: float = 0.05

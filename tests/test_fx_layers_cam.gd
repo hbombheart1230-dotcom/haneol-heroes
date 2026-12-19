@@ -61,12 +61,6 @@ func test_yi_skills_one_sheet_and_timed() -> void:
 			assert_object(v.stack).override_failure_message(n).is_null()
 
 
-func test_yi_whirl_form_is_one_sheet() -> void:
-	var tap: Resource = (load(YI) as HeroData).kit.get("tap")
-	var w := tap.get("whirl_vfx") as SkillVfxData
-	assert_object(w).is_not_null()
-	assert_object(w.stack).is_null()
-
 
 func test_counter_stack_plays_all_layers() -> void:
 	var st := (load("res://data/vfx/skill/yi_sun_sin_counter.tres") as SkillVfxData).stack

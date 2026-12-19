@@ -12,6 +12,9 @@ func test_heroes_listed_and_others_skipped() -> void:
 	assert_that(ImpactExtras.color_of(p)).is_null()
 	p.hero.id = &"yi_sun_sin"
 	assert_that(ImpactExtras.color_of(p)).is_not_null()
+	var yi: Dictionary = d.heroes["yi_sun_sin"]
+	assert_bool(bool(yi.get("shock", true))).is_false()  # 12-18 '완전한 원은 순신 안 씀': 둥근 일렁임 끔
+	assert_bool(bool(yi.get("swing", true))).is_false()  # 칼질 우선: 앞쪽 물보라 끔
 
 
 func test_shock_is_short_and_particles_one_shot() -> void:

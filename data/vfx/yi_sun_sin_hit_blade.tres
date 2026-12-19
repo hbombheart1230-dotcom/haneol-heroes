@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+
+; 순신 맞음 그림 '칼질 우선' (12-18 사용자 가): 물덩이 입자(count 4)·큰 맞음 표시 대신 작은 붓 칼자국 하나만 (먹 남색).
+; 칼자국 = vfx_pieces 붓 초승달(crescent_art)이 적 자리에서 칼 쪽으로 그어짐 (hit_mark_*).
+
+[resource]
+script = ExtResource("1_vfx")
+gold_ring = false
+shape = 0
+count = 0
+hit_mark_size = 80.0
+hit_mark_time = 0.18
+hit_mark_color = Color(0.239, 0.302, 0.42, 0.95)

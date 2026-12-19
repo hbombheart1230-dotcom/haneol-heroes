@@ -277,11 +277,20 @@ static func vfx_stroke(a: Vector2, b: Vector2, width: float, time: float, color:
 
 
 static func vfx_strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, reveal: float, bright: float = 1.0,
-		shadow: Color = Color(0, 0, 0, 0), shadow_size: float = 1.3) -> void:
+		shadow: Color = Color(0, 0, 0, 0), shadow_size: float = 1.3, ease: bool = false) -> void:
 	if instance and instance.decals:
 		instance.decals.strip(tex, a, b, width, time, reveal, 1.0, bright)
-		if shadow.a > 0.0:  # 띠 밑 먹 그림자 (가장자리 대비)
-			instance.decals.ink_shadow.add_strip(tex, a, b, width * shadow_size, shadow, time)
+		if shadow.a > 0.0:  # 띠 밑 먹 그림자 (가장자리 대비): 본획과 같은 진행률로 자람 (GPT-6.3 검토 12-19)
+			instance.decals.ink_shadow.add_strip(tex, a, b, width * shadow_size, shadow, time, false, reveal, ease)
+
+
+## 사임당 띠 (12-18 사임당식 순신): 꼬리 → 머리로 칠함 곡선(1-(1-k)^2)에 펼쳐지고 머리 부풂·꼬리부터 마름 (VfxDecals 띠 그대로).
+static func vfx_strip_painted(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, reveal: float, bright: float = 1.0,
+		shadow: Color = Color(0, 0, 0, 0), shadow_size: float = 1.3) -> void:
+	if instance and instance.decals:
+		var n := instance.decals.strip_count()
+		vfx_strip(tex, a, b, width, time, reveal, bright, shadow, shadow_size, true)
+		instance.decals.mark_last_eased(n)
 
 
 ## 칼질 띠 사임당 방식 (12-18 시제품): VfxDecals.swing.

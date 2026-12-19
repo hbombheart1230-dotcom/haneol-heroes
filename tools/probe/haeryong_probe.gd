@@ -71,7 +71,7 @@ func _on_start(c: SkillCaster, slot: int, d: SkillDef) -> void:
 	var name: String = d.get_script().get_global_name() if d and d.get_script() else "?"
 	if d is HaeryongSkill:
 		var h := d as HaeryongSkill
-		_casts.append({"t": _t(), "tap_n": _tap_n, "lvl": h.vfx_level, "beats": h.beats, "whirl": h.whirl_time, "follow": h.counter_follow_ratio,
+		_casts.append({"t": _t(), "tap_n": _tap_n, "lvl": h.vfx_level, "beats": h.beats, "recut": h.recut_time, "follow": h.counter_follow_ratio,
 			"blades": h.finish_blades, "radius": h.radius, "dragons0": int(_spawns.get("InkDragonFx", 0)), "flips0": int(_spawns.get("FlipbookFx", 0)),
 			"vfx0": int(_spawns.get("SkillVfx", 0)), "hits": -1, "slot": slot})
 	else:

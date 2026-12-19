@@ -48,6 +48,11 @@ static func draw(c: SkillCaster) -> void:
 	if held:
 		k = c.knock_release.charge
 	m.draw(c, charging, k)
+	if m.data and m.data.edge_light and c.kit and c.kit.charge and (charging or m.flash_left() > 0.0):
+		var fd := c.aim.dir if c.aim.active else c.player.facing
+		var fl := m.flash_left() / maxf(m.data.full_flash_time, 0.001)
+		ChargeEdgeLight.draw(c, scaled(c.kit.charge), fd, k, fl, m.data, charging and not m.waiting(),
+			m.blink * (m.data.wait_dim if m.waiting() else 1.0))
 	if not charging and c.kit and c.kit.charge and c.input.is_from(SkillInput.Source.GESTURE) and not c.player.is_dead() 			and c.cooldown_left(SkillCaster.Slot.CHARGE) <= 0.0:  # 제자리 누름 판정 중: 고리가 옅게 차오름 (시작 시점 그대로, 쿨타임이면 없음)
 		m.draw_pre(c, c.input.pending_ratio(_now(), c.kit.gesture_pre_ring_from))
 	if not charging:

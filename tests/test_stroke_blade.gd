@@ -31,7 +31,11 @@ func test_trail_only_for_listed_heroes() -> void:
 
 func test_decal_reveal_only_for_registered_hero_art() -> void:
 	var hero := load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	var f := YiFinisherFrame.get_default()
+	var keep := f.mode
+	f.mode = YiFinisherFrame.Mode.CLEAN  # 기본 칠함 시간(draw_on) 기준 — 사임당식은 사임당 0.24초 (test_swing_strip)
 	StrokeReveal.register(hero)
+	f.mode = keep
 	var some: SkillVfxData = FxWarmup.collect([hero])["vfx"][0]
 	assert_bool(StrokeReveal.wants(some, 0.0)).is_true()
 	assert_bool(StrokeReveal.wants(some, StrokeReveal.data().draw_on + 0.01)).is_false()  # 칠함이 끝나면 보통 층
