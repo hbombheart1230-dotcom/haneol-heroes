@@ -148,6 +148,6 @@ static func _flurry_w(s: BladeStormSkill, l: BladeStormLook) -> float:
 static func _paint(l: BladeStormLook, a: Vector2, b: Vector2, w: float, time: float, draw: float, bright: float) -> void:
 	var tex := l.flurry_tex if l.flurry_tex else l.streak_tex
 	if YiSwingStroke.on():
-		Feedback.vfx_strip_painted(tex, a, b, w, draw + time, draw, bright, l.streak_shadow, l.streak_shadow_size)
+		Feedback.vfx_strip_painted(tex, a, b, w, draw + time, draw, bright, l.flurry_shadow, l.flurry_shadow_size)
 	else:
-		Feedback.vfx_strip(tex, a, b, w, time, draw, bright, l.streak_shadow, l.streak_shadow_size)
+		Feedback.vfx_strip(tex, a, b, w, time, draw, bright, l.flurry_shadow, l.flurry_shadow_size)

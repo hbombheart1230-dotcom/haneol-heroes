@@ -84,4 +84,7 @@ extends Resource
 @export var flurry_side_deg: Vector2 = Vector2(70, 85)
 ## 잔 칼 밝기 (막타가 가장 밝게).
 @export var flurry_bright: float = 1.05
+## 잔 칼 밑 남색 먹 (astra 12-19 '흰 막대 → 먹 밑획·갈라진 붓끝'): 흰 획보다 넓게 같은 진행률로 자람.
+@export var flurry_shadow: Color = Color(0.16, 0.22, 0.34, 0.85)
+@export var flurry_shadow_size: float = 1.75
 @export var flurry_final_bright: float = 1.4
