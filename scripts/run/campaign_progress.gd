@@ -27,6 +27,8 @@ func has_cleared(hero: HeroData, id: StringName) -> bool:
 
 
 ## 칸 i의 상태. 무대가 아직 없으면 곧 열림, 이겼으면 이김, 첫 칸이거나 앞 칸을 이겼으면 열림, 아니면 잠김.
+## 이긴 기록(cleared)과 열림은 따로 본다: 이긴 유료 칸도 지금 권한이 없으면(환불 등) 사야 열림 — 기록은 그대로 남아
+## 다시 사거나 복원하면 이김으로 돌아온다.
 func state(hero: HeroData, i: int) -> State:
 	var slots := hero.campaign.slots if hero and hero.campaign else []
 	if i < 0 or i >= slots.size():
@@ -34,10 +36,10 @@ func state(hero: HeroData, i: int) -> State:
 	var id: StringName = slots[i].id
 	if stage_of(id) == null:
 		return State.COMING
-	if has_cleared(hero, id):
-		return State.CLEARED
 	if OpenAll.on():  # 시험판 '모두 열기'는 전체판 잠금보다 먼저 (기록은 그대로)
-		return State.OPEN
+		return State.CLEARED if has_cleared(hero, id) else State.OPEN
+	if has_cleared(hero, id):
+		return State.PAID if FullUnlock.slot_locked(hero.id, i) else State.CLEARED
 	if not (i == 0 or has_cleared(hero, slots[i - 1].id)):
 		return State.LOCKED  # 앞 전장부터: 구매 안내는 열릴 차례가 된 칸에만 (사용자 원칙, 메인 12-07 (가))
 	if FullUnlock.slot_locked(hero.id, i):

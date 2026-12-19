@@ -9,6 +9,10 @@ signal connect_failed(reason: String)
 signal ownership(owned: bool)
 signal bought()
 signal buy_failed(reason: String)
+## 보류된 결제(통신사·현금 결제 등)가 있는지 바뀌었다. 있으면 다시 사지 않고 끝나기를 기다린다.
+signal pending(on: bool)
+## 확인(acknowledge)이 아직 안 된 구매 토큰 목록이 바뀌었다 (PurchaseService가 구매 저장에 남긴다).
+signal unacked_changed(tokens: PackedStringArray)
 
 
 ## 연결 전에 한 번: 나무에 붙일 노드 등을 만든다 (host_node가 돌려준다).

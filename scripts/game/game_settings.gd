@@ -1,6 +1,7 @@
 class_name GameSettings
 extends RefCounted
-## 플레이어 설정 저장 (엔진 기본 ConfigFile, user://settings.cfg).
+## 플레이어 설정·진행 저장 (엔진 기본 ConfigFile, user://settings.cfg). 쓰기·읽기는 SafeConfig (임시 파일 → 확인 → 바꿔 넣기,
+## 직전 정상본 백업, 깨지면 백업으로). 구매 상태는 따로 PurchaseStore (복구 정책이 다르다). 버전 옮기기는 SaveMigration.
 
 const PATH := "user://settings.cfg"
 ## 실제로 읽고 쓰는 파일 (테스트는 다른 파일로 바꿔 실제 설정을 건드리지 않는다).
@@ -54,6 +55,8 @@ static var tips_enabled: bool = true
 static var tutorial_full_for: StringName = &""
 ## 전체판을 샀는지 (저장). 샀는지의 정답은 Play 기록이고, PurchaseService가 시작할 때 맞춘다 (오프라인이면 저장값 그대로).
 static var full_unlocked: bool = false
+## 지난 load_settings가 진행 저장을 어떻게 읽었나 (SafeConfig.Loaded: 정상·없음·백업에서·깨짐).
+static var last_load: int = 0
 ## 가짜 구매 모드 (설정 "개발 수치"가 켜진 개발용, 저장): 기기·Play 없이 구매 화면을 시험한다. 출시 판에서는 쓰지 않는다.
 static var fake_store: bool = false
 ## 마지막으로 고른 영웅 id (재시작 때 그대로).
@@ -176,8 +179,12 @@ static func mark_cleared(id: StringName) -> bool:
 static func load_settings(path: String = "") -> void:
 	if path == "":
 		path = settings_path
-	var cfg := ConfigFile.new()
-	if cfg.load(path) != OK:
+	var got := SafeConfig.read(path)
+	var cfg: ConfigFile = got[0]
+	last_load = got[1]
+	if last_load == SafeConfig.Loaded.CORRUPT:
+		PurchaseStore.load_state(null)  # 진행은 새로 시작해도 구매는 따로 읽는다
+	if last_load == SafeConfig.Loaded.MISSING or last_load == SafeConfig.Loaded.CORRUPT:
 		Loc.apply(Loc.KO)  # 아직 안 고름: 고르기 화면 전까지 한국어 (언어는 그대로 빈 값)
 		heroes_all_open = false  # 처음 깐 앱: 순신부터 차례로 연다 (HeroUnlock)
 		DifficultyUnlock.ensure_opened(level_cleared)  # 새 저장은 옛 저장이 아니다
@@ -224,7 +231,7 @@ static func load_settings(path: String = "") -> void:
 	hero_unlock_pending = String(cfg.get_value("game", "hero_unlock_pending", ""))
 	language = String(cfg.get_value("display", "language", ""))
 	Loc.apply(language if language != "" else Loc.KO)
-	full_unlocked = bool(cfg.get_value("store", "full_unlocked", full_unlocked))
+	PurchaseStore.load_state(cfg)  # 구매는 따로 (옛 [store] full_unlocked는 거기서 옮긴다)
 	fake_store = bool(cfg.get_value("store", "fake_store", false))
 
 
@@ -255,8 +262,7 @@ static func replay_tutorial(hero: StringName) -> void:
 static func save_settings(path: String = "") -> Error:
 	if path == "":
 		path = settings_path
-	var cfg := ConfigFile.new()
-	cfg.load(path)  # 다른 항목 보존 (없으면 무시)
+	var cfg: ConfigFile = SafeConfig.read(path)[0]  # 다른 항목 보존 (없으면 빈 것, 깨졌으면 백업)
 	SaveMigration.migrate(cfg, true)  # 버전 칸·쓴 판을 적는다 (더 새 저장이면 버전은 그대로 둠)
 	cfg.set_value(SECTION, "skill_button_enabled", skill_button_enabled)
 	cfg.set_value(SECTION, "dash_sense", dash_sense)
@@ -298,9 +304,12 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("game", "hero_unlock_pending", hero_unlock_pending)
 	if language != "":
 		cfg.set_value("display", "language", language)
-	cfg.set_value("store", "full_unlocked", full_unlocked)
+	if cfg.has_section_key("store", "full_unlocked"):
+		cfg.erase_section_key("store", "full_unlocked")  # 구매는 PurchaseStore 파일로 옮겼다
 	cfg.set_value("store", "fake_store", fake_store)
-	return cfg.save(path)
+	var store_err := PurchaseStore.save()
+	var err := SafeConfig.save(cfg, path)
+	return err if err != OK else store_err
 
 
 ## 효과음·음악 크기를 오디오 버스(default_bus_layout.tres: Music, SFX)에 반영. 0이면 끈다.

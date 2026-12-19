@@ -236,7 +236,9 @@ static func on_hit(e: Enemy) -> void:
 
 ## 방금 마지막 칼을 못 피했나 (판정이 없었으면 거짓). 한 번 읽으면 지운다.
 static func take_failed(e: Enemy) -> bool:
-	var r: Variant = e.get_meta(LAST_OK, null)
+	if not e.has_meta(LAST_OK):
+		return false
+	var r: Variant = e.get_meta(LAST_OK)
 	e.remove_meta(LAST_OK)
 	return r != null and not bool(r)
 
