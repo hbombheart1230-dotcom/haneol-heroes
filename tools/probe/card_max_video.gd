@@ -50,6 +50,8 @@ func _shoot(_slot: SkillCaster.Slot, out: String, seconds: float, _scale: float)
 		var shift := hold if step > 2 else 0.0
 		if release_at >= 0.0:
 			player.facing = Vector2.UP
+			if caster.aim.active:
+				caster.aim.dir = Vector2.UP  # 잡은 뒤에도 위(적 쪽)로 겨눈 채 (손가락으로 끌어 겨눈 것처럼)
 		if release_at >= 0.0 and t >= release_at:
 			caster.on_release(0, Time.get_ticks_usec() / 1_000_000.0)
 			release_at = -1.0
