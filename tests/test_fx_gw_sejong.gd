@@ -77,9 +77,11 @@ func test_jeongeum_new_values() -> void:
 	assert_float(j.bloom.a).is_greater(0.0)
 	assert_float(j.band_gap).is_greater(0.0)
 	assert_int(GrowthStep.n(j.echo_rings_by_stage, 1, 0)).is_equal(1)  # 1단계 띠 2줄
-	assert_int(GrowthStep.n(j.echo_rings_by_stage, 3, 0)).is_equal(2)  # 2단계 3줄
+	assert_int(GrowthStep.n(j.echo_rings_by_stage, 3, 0)).is_equal(1)  # 2단계 2겹 (12-20 겹 사이 64px: 3겹은 3단계부터)
 	assert_int(GrowthStep.n(j.echo_rings_by_stage, 6, 0)).is_equal(2)  # 3단계 3줄
-	assert_int(GrowthStep.n(j.echo_rings_by_stage, 9, 0)).is_equal(3)  # 4단계 4겹 (반경 안에 안 들어가면 band_offsets가 3겹으로)
+	assert_int(GrowthStep.n(j.echo_rings_by_stage, 9, 0)).is_equal(2)  # 4단계 3겹
+	assert_float(j.band_outer_spacing).is_equal_approx(j.band_spacing / 0.8, 0.01)  # 바깥 겹 글자 −20% (사용자 12-20)
+	assert_int(j.band_offsets(3).size()).is_equal(2)  # 3겹이 들어감
 
 
 ## 글자 띠: 줄은 radius를 가운데로 안팎에 고르게, 그림 글자를 촘촘히 늘려도 판정 점 수는 원래 글자 수.
