@@ -173,6 +173,7 @@ func run_full(miss: float = 0.0) -> Dictionary:
 				out["by"][k] = int(out["by"].get(k, 0)) + int(b["by"][k])
 	out["total"] = snappedf(out["wave_time"] + out["boss_time"], 0.1)
 	out["damage"] = player.health.max - player.health.current
+	out["zone_hops"] = int(w.get("zone_hops", -1))  # 구역 넘기 수 (-1 = 구역 넘기 없는 판·미측정, 12-20)
 	out["by_wave"] = _by_wave.duplicate()
 	out["charges"] = charge.casts  # 봇 4번 쓴 횟수 (SimCharge)
 	out["died_in"] = _wave_key() if player.is_dead() else ""
