@@ -77,6 +77,8 @@ extends SkillDef
 @export var band_arcs: int = 0
 @export var band_fill_by_stage: PackedFloat32Array = PackedFloat32Array()
 @export var band_alpha_by_stage: PackedFloat32Array = PackedFloat32Array()
+## 켜면 띠 줄이 모두 가운데 고리와 같이 돈다. 끄면 20.15 겹 고리처럼 번갈아 반대로 (겹 경계가 보이게, 사용자 12-20 '비율 맞춰 겹쌓고').
+@export var band_same_spin: bool = true
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -170,7 +172,8 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 		o.spin_speed = -3.2 * 0.75 if k % 2 == 0 else 3.2 * 0.6
 		o.glyph_color = glyph_color
 		if band_gap > 0.0:  # 띠: 한 덩어리로 같이 돌고, 바깥 줄은 옅게
-			o.spin_speed = 3.2
+			if band_same_spin:
+				o.spin_speed = 3.2
 			o.glyph_color = Color(glyph_color, glyph_color.a * _stage_f(band_alpha_by_stage, band_alpha))
 		o.ring_color = Color(ring_color, 0.0 if band_gap > 0.0 else ring_color.a * 0.6)  # 띠는 얇은 고리 하나만
 		o.over_z = over_z
