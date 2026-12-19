@@ -55,6 +55,8 @@ func expedition_state(player: HeroData, owner: HeroData, i: int) -> State:
 	var id: StringName = slots[i].id
 	if stage_of(id) == null:
 		return State.COMING
+	if FullUnlock.expedition_locked() and not OpenAll.on():  # 원정 화면이 열린 채 환불돼도 들어가지 못하게
+		return State.PAID
 	return State.CLEARED if has_cleared(player, id) else State.OPEN
 
 

@@ -183,7 +183,9 @@ static func load_settings(path: String = "") -> void:
 	var cfg: ConfigFile = got[0]
 	last_load = got[1]
 	if last_load == SafeConfig.Loaded.CORRUPT:
-		PurchaseStore.load_state(null)  # 진행은 새로 시작해도 구매는 따로 읽는다
+		PurchaseStore.load_state(null, not OS.is_debug_build(), path)  # 진행은 새로 시작해도 구매는 따로 읽는다
+	elif last_load == SafeConfig.Loaded.MISSING:
+		PurchaseStore.load_play_only(path)  # 진행 파일만 없어졌어도 Play 구매는 남긴다
 	if last_load == SafeConfig.Loaded.MISSING or last_load == SafeConfig.Loaded.CORRUPT:
 		Loc.apply(Loc.KO)  # 아직 안 고름: 고르기 화면 전까지 한국어 (언어는 그대로 빈 값)
 		heroes_all_open = false  # 처음 깐 앱: 순신부터 차례로 연다 (HeroUnlock)
@@ -231,7 +233,7 @@ static func load_settings(path: String = "") -> void:
 	hero_unlock_pending = String(cfg.get_value("game", "hero_unlock_pending", ""))
 	language = String(cfg.get_value("display", "language", ""))
 	Loc.apply(language if language != "" else Loc.KO)
-	PurchaseStore.load_state(cfg)  # 구매는 따로 (옛 [store] full_unlocked는 거기서 옮긴다)
+	PurchaseStore.load_state(cfg, not OS.is_debug_build(), path)  # 구매는 따로 (옛 [store] full_unlocked는 거기서 옮긴다)
 	fake_store = bool(cfg.get_value("store", "fake_store", false))
 
 
@@ -307,7 +309,7 @@ static func save_settings(path: String = "") -> Error:
 	if cfg.has_section_key("store", "full_unlocked"):
 		cfg.erase_section_key("store", "full_unlocked")  # 구매는 PurchaseStore 파일로 옮겼다
 	cfg.set_value("store", "fake_store", fake_store)
-	var store_err := PurchaseStore.save()
+	var store_err := PurchaseStore.save(path)
 	var err := SafeConfig.save(cfg, path)
 	return err if err != OK else store_err
 

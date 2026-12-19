@@ -236,6 +236,43 @@ func test_pending_finishes_later_through_query() -> void:
 	assert_array(p[1].acked).contains_exactly(["tok"])
 
 
+func test_late_query_answer_does_not_undo_a_new_purchase() -> void:
+	var p := _play()
+	p[0].restore()  # 연결 때 보낸 조회 (답이 늦음)
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, false)  # 그사이 삼
+	p[0]._on_purchases({"response_code": 0, "purchases": []}, true)  # 산 것 전의 늦은 답
+	assert_array(p[2]["owned"]).is_empty()  # 소유를 되돌리지 않는다
+	assert_array(Array(p[0].unacked_tokens())).contains_exactly(["tok"])
+	p[0].restore()
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED, true)]}, true)  # 새 조회는 그대로
+	assert_array(p[2]["owned"]).contains_exactly([true])
+
+
+func test_retry_does_not_revive_a_resolved_token() -> void:
+	var p := _play()
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, false)
+	p[0]._on_ack({"response_code": 6, "purchase_token": "tok"})  # 실패 → 다시 하기 걸림
+	p[0].restore()
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED, true)]}, true)  # 그사이 확인됨
+	(p[3][0][1] as Callable).call()
+	assert_array(Array(p[0].unacked_tokens())).is_empty()
+	assert_array(p[1].acked).has_size(1)
+
+
+func test_resume_while_buying_still_queries() -> void:
+	var b := CountingBackend.new()
+	var svc: PurchaseService = auto_free(PurchaseService.new())
+	svc.backend = b
+	add_child(svc)
+	svc.start()
+	svc.buy()
+	assert_int(svc.status).is_equal(PurchaseService.Status.BUYING)
+	svc.on_resumed()  # 구매 창이 답 없이 닫힘
+	assert_int(b.restores).is_equal(1)
+	b.ownership.emit(false)
+	assert_int(svc.status).is_equal(PurchaseService.Status.READY)
+
+
 func test_network_error_does_not_change_ownership() -> void:
 	var p := _play()
 	p[0]._on_purchases({"response_code": 12}, true)  # NETWORK_ERROR

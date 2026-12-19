@@ -89,6 +89,8 @@ func test_corrupt_progress_is_restored_from_backup_and_kept_aside() -> void:
 	assert_array(Array(_load_progress())).contains_exactly(["a"])  # 직전 정상본
 	assert_int(GameSettings.last_load).is_equal(SafeConfig.Loaded.FROM_BACKUP)
 	assert_bool(FileAccess.file_exists(SafeConfig.corrupt_path(path))).is_true()  # 깨진 것은 따로 둔다
+	assert_array(Array(_load_progress())).contains_exactly(["a"])  # 저장 없이 다시 켜도 살린 것이 남는다 (본 자리로 되돌림)
+	assert_int(GameSettings.last_load).is_equal(SafeConfig.Loaded.OK)
 
 
 func test_corrupt_progress_without_backup_starts_fresh_but_keeps_purchase() -> void:
@@ -102,15 +104,18 @@ func test_corrupt_progress_without_backup_starts_fresh_but_keeps_purchase() -> v
 	assert_bool(GameSettings.full_unlocked).is_true()  # 구매는 따로 저장돼 남는다
 
 
-func test_truncated_but_parsable_temp_is_rejected() -> void:
-	var a := ConfigFile.new()
-	a.set_value("game", "x", 1)
-	a.set_value("store", "y", 2)
-	var b := ConfigFile.new()
-	b.set_value("game", "x", 1)
-	assert_bool(SafeConfig._same(a, b)).is_false()
-	b.set_value("store", "y", 2)
-	assert_bool(SafeConfig._same(a, b)).is_true()
+func test_truncated_but_parsable_file_is_rejected_by_checksum() -> void:
+	var path := GameSettings.settings_path
+	_save_progress(["a", "b"])
+	var text := FileAccess.get_file_as_string(path)
+	_write(path, text.replace("\"b\"", "\"x\""))  # 문법은 맞는데 값이 바뀜
+	assert_object(SafeConfig._parse(path)).is_null()
+	_write(path, "garbage [[[")
+	assert_object(SafeConfig._parse(path)).is_null()
+	var floats := ConfigFile.new()  # 실수 값도 저장 → 읽기 뒤 확인 글이 맞는다
+	floats.set_value("records", "t", {"best": 12.3456789012345, "vol": 0.8})
+	assert_int(SafeConfig.save(floats, path)).is_equal(OK)
+	assert_object(SafeConfig._parse(path)).is_not_null()
 
 
 func test_version_is_written() -> void:
@@ -144,6 +149,29 @@ func test_corrupt_purchase_without_backup_is_not_trusted() -> void:
 	assert_bool(GameSettings.full_unlocked).is_false()  # Play 조회가 다시 연다
 	assert_bool(PurchaseStore.needs_recheck).is_true()
 	assert_array(Array(GameSettings.cleared_stages)).contains_exactly(["a"])  # 진행은 그대로
+
+
+func test_missing_progress_keeps_play_purchase() -> void:
+	GameSettings.full_unlocked = true
+	PurchaseStore.source = PurchaseStore.SOURCE_PLAY
+	PurchaseStore.unacked = PackedStringArray(["tok"])
+	_save_progress(["a"])
+	SafeConfig.remove_all(GameSettings.settings_path)  # 진행 파일만 없어짐
+	GameSettings.full_unlocked = false
+	PurchaseStore.unacked = PackedStringArray()
+	_load_progress()
+	assert_bool(GameSettings.full_unlocked).is_true()
+	assert_array(Array(PurchaseStore.unacked)).contains_exactly(["tok"])
+
+
+func test_explicit_settings_path_has_its_own_purchase_file() -> void:
+	var other := "user://test_settings_other_%d.cfg" % OS.get_process_id()
+	GameSettings.full_unlocked = true
+	GameSettings.save_settings(other)
+	assert_bool(FileAccess.file_exists(PurchaseStore.path(other))).is_true()
+	assert_bool(FileAccess.file_exists(PurchaseStore.path())).is_false()  # 기본 구매 파일은 안 건드림
+	SafeConfig.remove_all(other)
+	SafeConfig.remove_all(PurchaseStore.path(other))
 
 
 func test_old_save_moves_full_unlocked_into_the_purchase_file() -> void:

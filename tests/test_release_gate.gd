@@ -24,10 +24,15 @@ func _shipped() -> FullUnlockRules:
 	return (load(FullUnlock.RULES_PATH) as FullUnlockRules).duplicate() as FullUnlockRules
 
 
-func test_trial_rules_fail_the_gate_only_on_the_lock_switch() -> void:
-	var probs := ReleaseGate.problems(load(FullUnlock.RULES_PATH) as FullUnlockRules)
-	assert_int(probs.size()).is_equal(1)  # 시험판: 잠금만 꺼져 있다 (나머지는 이미 출시 모양)
-	assert_str(probs[0]).contains("enabled=false")
+## 규칙 파일 그대로: 시험판(enabled=false)이면 그 한 줄만 걸리고, 출시 값(true)으로 바꾸면 통과.
+func test_shipped_rules_fail_the_gate_only_on_the_lock_switch() -> void:
+	var r := load(FullUnlock.RULES_PATH) as FullUnlockRules
+	var probs := ReleaseGate.problems(r)
+	if r.enabled:
+		assert_array(Array(probs)).is_empty()
+	else:
+		assert_int(probs.size()).is_equal(1)  # 나머지는 이미 출시 모양
+		assert_str(probs[0]).contains("enabled=false")
 
 
 func test_release_rules_pass() -> void:
@@ -96,6 +101,7 @@ func test_refund_locks_cleared_paid_stages_and_restore_reopens() -> void:
 	assert_int(p.state(sj, 2)).is_equal(CampaignProgress.State.PAID)
 	assert_bool(p.has_cleared(sj, sj.campaign.slots[2].id)).is_true()  # 기록은 남는다
 	assert_bool(p.expedition_open(sj)).is_false()
+	assert_int(p.expedition_state(sj, _hero("yi_sun_sin"), 0)).is_equal(CampaignProgress.State.PAID)  # 열려 있던 원정 화면도
 	GameSettings.full_unlocked = true  # 구매 복원
 	assert_int(p.state(sj, 2)).is_equal(CampaignProgress.State.CLEARED)
 

@@ -22,14 +22,31 @@ static var needs_recheck: bool = false
 static var last_load: SafeConfig.Loaded = SafeConfig.Loaded.MISSING
 
 
-static func path() -> String:
-	return GameSettings.settings_path.get_basename() + "_store.cfg"
+## 진행 저장 경로에 딸린 구매 저장 경로 (비면 지금 GameSettings.settings_path).
+static func path(settings: String = "") -> String:
+	return (settings if settings != "" else GameSettings.settings_path).get_basename() + "_store.cfg"
+
+
+## 진행 저장이 없을 때(지웠거나 처음): 구매 파일에 Play가 알려 준 소유가 있으면 그것만 읽는다
+## (다음 저장이 기본값으로 덮어 Play 구매·확인 안 된 토큰을 잃지 않게). 시험·가짜 구매는 진행과 함께 새로 시작.
+static func load_play_only(settings: String = "") -> void:
+	var got := SafeConfig.read(path(settings))
+	var cfg: ConfigFile = got[0]
+	if got[1] == SafeConfig.Loaded.MISSING or got[1] == SafeConfig.Loaded.CORRUPT:
+		return
+	if str(cfg.get_value("store", "source", "")) != SOURCE_PLAY:
+		return
+	last_load = got[1]
+	needs_recheck = last_load != SafeConfig.Loaded.OK
+	source = SOURCE_PLAY
+	unacked = PackedStringArray(cfg.get_value("store", "unacked", PackedStringArray()))
+	GameSettings.full_unlocked = bool(cfg.get_value("store", "owned", false))
 
 
 ## 읽어서 GameSettings.full_unlocked에 넣는다. legacy = 읽은 settings.cfg (옛 [store] 칸을 옮길 때).
 ## release: 출시 판인지 (시험은 true를 넘겨 업데이트 상황을 본다).
-static func load_state(legacy: ConfigFile, release: bool = not OS.is_debug_build()) -> void:
-	var got := SafeConfig.read(path())
+static func load_state(legacy: ConfigFile, release: bool = not OS.is_debug_build(), settings: String = "") -> void:
+	var got := SafeConfig.read(path(settings))
 	var cfg: ConfigFile = got[0]
 	last_load = got[1]
 	needs_recheck = last_load != SafeConfig.Loaded.OK and last_load != SafeConfig.Loaded.MISSING
@@ -53,10 +70,10 @@ static func load_state(legacy: ConfigFile, release: bool = not OS.is_debug_build
 	GameSettings.full_unlocked = owned
 
 
-static func save() -> Error:
+static func save(settings: String = "") -> Error:
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "version", VERSION)
 	cfg.set_value("store", "owned", GameSettings.full_unlocked)
 	cfg.set_value("store", "source", source if GameSettings.full_unlocked else "")
 	cfg.set_value("store", "unacked", unacked)
-	return SafeConfig.save(cfg, path())
+	return SafeConfig.save(cfg, path(settings))

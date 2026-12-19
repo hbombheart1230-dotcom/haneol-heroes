@@ -24,6 +24,11 @@ var _connected: bool = false
 var _waiting: bool = false
 ## 확인 안 된 구매 토큰 → 이번 실행에서 확인을 시도한 횟수.
 var _unacked: Dictionary = {}
+## 구매 조회를 보낸 수·답을 받은 수, 그리고 구매 갱신이 온 때까지 보낸 수: 그 전에 보낸 조회의 늦은 답(옛 상태)은
+## 소유·보류·토큰을 되돌리지 않는다 (답은 보낸 차례대로 온다).
+var _sent: int = 0
+var _answered: int = 0
+var _stale_until: int = 0
 ## 나중에 부르기 (초, Callable). 기본은 플러그인 노드의 나무 타이머. 시험은 바꿔 끼운다.
 var schedule: Callable = _schedule_on_tree
 
@@ -95,6 +100,7 @@ func restore() -> void:
 	if _client == null:
 		return
 	if _connected:
+		_sent += 1
 		_client.call("query_purchases", _inapp)
 	else:
 		_client.call("start_connection")
@@ -156,6 +162,12 @@ static func _find_price(v: Variant) -> String:
 ## 샀으면 확인(acknowledge)을 3일 안에 한다. 보류(PENDING)는 소유가 아니고, 나중에 끝나면 갱신·조회에서 PURCHASED로 온다.
 func _on_purchases(r: Dictionary, is_query: bool) -> void:
 	var code := int(r.get("response_code", -1))
+	var stale := false
+	if is_query:
+		_answered += 1
+		stale = _answered <= _stale_until
+	elif code == OK:
+		_stale_until = _sent  # 이미 보낸 조회의 답은 이 갱신보다 옛 상태
 	if not is_query and code == ALREADY_OWNED:  # 이미 산 것을 다시 사려 함: 조회로 소유를 맞춘다
 		restore()
 		return
@@ -180,6 +192,8 @@ func _on_purchases(r: Dictionary, is_query: bool) -> void:
 					_ack(tok)
 			PENDING:
 				waiting = true
+	if stale:  # 구매 갱신 전에 보낸 조회의 늦은 답: 확인만 하고 상태는 바꾸지 않는다
+		return
 	if is_query:  # 조회에 안 나온(이미 확인됐거나 환불된) 옛 토큰은 지운다
 		for t in _unacked.keys():
 			if not seen_unacked.has(t):
@@ -222,7 +236,13 @@ func _on_ack(r: Dictionary) -> void:
 	for t in toks:
 		var tries := int(_unacked.get(t, 1))
 		if _unacked.has(t) and tries <= ACK_RETRY_DELAYS.size():
-			schedule.call(ACK_RETRY_DELAYS[tries - 1], _ack.bind(t))
+			schedule.call(ACK_RETRY_DELAYS[tries - 1], _retry_ack.bind(t))
+
+
+## 기다린 뒤 다시 확인: 그사이 확인됐거나 조회에서 빠진 토큰은 되살리지 않는다.
+func _retry_ack(token: String) -> void:
+	if _unacked.has(token):
+		_ack(token)
 
 
 func unacked_tokens() -> PackedStringArray:

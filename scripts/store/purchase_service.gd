@@ -180,7 +180,7 @@ func on_resumed() -> void:
 		return
 	if status == Status.UNAVAILABLE:
 		reconnect()
-	elif status != Status.BUYING:
+	else:  # 사는 중이어도 조회: 구매 창이 답 없이 닫혔으면 조회 답이 사기 단추를 다시 살린다 (_on_ownership)
 		backend.restore()
 
 
