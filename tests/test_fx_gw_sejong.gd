@@ -79,7 +79,7 @@ func test_jeongeum_new_values() -> void:
 	assert_int(GrowthStep.n(j.echo_rings_by_stage, 1, 0)).is_equal(1)  # 1단계 띠 2줄
 	assert_int(GrowthStep.n(j.echo_rings_by_stage, 3, 0)).is_equal(2)  # 2단계 3줄
 	assert_int(GrowthStep.n(j.echo_rings_by_stage, 6, 0)).is_equal(2)  # 3단계 3줄
-	assert_int(GrowthStep.n(j.echo_rings_by_stage, 9, 0)).is_equal(3)  # 4단계 4줄
+	assert_int(GrowthStep.n(j.echo_rings_by_stage, 9, 0)).is_equal(2)  # 4단계도 3줄 (메인 12-20 확정; 조각이 길고 진하게로 구별)
 
 
 ## 글자 띠: 줄은 radius를 가운데로 안팎에 고르게, 그림 글자를 촘촘히 늘려도 판정 점 수는 원래 글자 수.
@@ -99,8 +99,11 @@ func test_band_keeps_hit_points() -> void:
 	assert_int(j.band_offsets(2).size()).is_equal(1)
 	var o: OrbitGlyphs = auto_free(OrbitGlyphs.new())
 	o.radius = j.radius
-	j._band_row(o, j.glyphs, 0.0)
-	assert_int(o.glyphs.length()).is_greater(j.glyphs.length())  # 촘촘한 띠 (안쪽 줄도 원래 글자보다 많이)
+	j._band_row(o, j.glyphs, 0.0, 0)
+	assert_int(o.arcs).is_equal(j.band_arcs)  # 호 조각, 접선으로 세운 글자 (메인 12-20)
+	assert_bool(o.tangent).is_true()
+	assert_int(o.glyphs.length() % j.band_arcs).is_equal(0)
+	assert_float(o.arc_step * (o.radius + o.draw_offset)).is_equal_approx(j.band_spacing, 0.01)  # 글자 폭 약 1.1배 간격
 	assert_int(o.glyph_positions().size()).is_equal(j.glyphs.length())  # 판정 점은 그대로
 	for p in o.glyph_positions():
 		assert_float(p.length()).is_equal_approx(j.radius, 0.01)  # 판정 반경 그대로 (그림만 draw_offset)
