@@ -54,7 +54,7 @@ static func start(e: Enemy, windup: float) -> void:
 	var dd := data()
 	if dd == null or GameTime.clock.is_valid() or e == null or not e.is_inside_tree() or e.attack == null or windup <= dd.hush:
 		return
-	var old: Variant = e.get_meta(META, null)
+	var old: Variant = e.get_meta(META) if e.has_meta(META) else null
 	if is_instance_valid(old):
 		(old as PilsalThreat).queue_free()
 	var t := PilsalThreat.new()
@@ -126,7 +126,7 @@ func _boom() -> void:
 func _exit_tree() -> void:
 	if _sky and is_instance_valid(_sky) and _sky_data:
 		_sky.data = _sky_data
-	if is_instance_valid(boss) and boss.get_meta(META, null) == self:
+	if is_instance_valid(boss) and boss.has_meta(META) and boss.get_meta(META) == self:
 		boss.remove_meta(META)
 
 

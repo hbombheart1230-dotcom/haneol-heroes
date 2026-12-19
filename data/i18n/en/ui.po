@@ -1033,6 +1033,14 @@ msgid "연결이 끊겼습니다"
 msgstr "Disconnected"
 
 #: scripts/store/play_purchase_backend.gd
+msgid "상품 정보를 받지 못했습니다"
+msgstr "Couldn't load the product"
+
+#: scripts/store/play_purchase_backend.gd
+msgid "가격을 받지 못했습니다"
+msgstr "Couldn't load the price"
+
+#: scripts/store/play_purchase_backend.gd
 msgid "구매를 시작하지 못했습니다"
 msgstr "Couldn't start the purchase"
 
