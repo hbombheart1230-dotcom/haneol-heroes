@@ -94,13 +94,14 @@ static func _frenzy(c: CanvasItem, r: Rect2, b: Enemy, pct: float, fill: Color) 
 	if d == null:
 		return
 	var on := BossFrenzy.on(b)
-	var x := r.position.x + r.size.x * d.hp_frac
-	var mark := Color(d.bar_mark_color, 0.4 if on else 1.0)
-	var top := Vector2(x, r.position.y - 12)
-	var bot := Vector2(x, r.end.y + 12)
-	InkPaint.along(c, InkPaint.EDGE, top, bot, 17.0, Color(0, 0, 0, 0.85), 0.04)  # 눈금: 붓 획
-	InkPaint.along(c, InkPaint.EDGE, top, bot, 9.0, mark, 0.04)
-	Ink.blob(c, Vector2(x, r.position.y - 14), 9.0, mark, 3.0, 0.14)  # 눈금 위 먹점 (단계 눈금과 다르게)
+	if not FrenzyRoll.applies(b):  # 뽑기 광폭 (12-20): 문턱 눈금 없음 — 예측 못하게
+		var x := r.position.x + r.size.x * d.hp_frac
+		var mark := Color(d.bar_mark_color, 0.4 if on else 1.0)
+		var top := Vector2(x, r.position.y - 12)
+		var bot := Vector2(x, r.end.y + 12)
+		InkPaint.along(c, InkPaint.EDGE, top, bot, 17.0, Color(0, 0, 0, 0.85), 0.04)  # 눈금: 붓 획
+		InkPaint.along(c, InkPaint.EDGE, top, bot, 9.0, mark, 0.04)
+		Ink.blob(c, Vector2(x, r.position.y - 14), 9.0, mark, 3.0, 0.14)  # 눈금 위 먹점 (단계 눈금과 다르게)
 	if not on:
 		return
 	var now := EnemyAttack.now_sec()

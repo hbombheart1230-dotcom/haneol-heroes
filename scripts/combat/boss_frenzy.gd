@@ -22,7 +22,12 @@ static func on(e: Enemy) -> bool:
 static func check(e: Enemy, hp_frac: float) -> bool:
 	var d := data_of(e)
 	var f := BossFrame.of(e)
-	if d == null or on(e) or (hp_frac > f.frenzy_at if f else hp_frac >= d.hp_frac):  # 문턱 "아래" (정확히 25%는 아직), 보스 틀은 frenzy_at 이하 (단계 넘김과 같은 타)
+	if d == null or on(e):
+		return false
+	if FrenzyRoll.applies(e):  # 우두머리: 싸움마다 뽑은 문턱 (10~50%, 사용자 12-20), 그 이하에서
+		if hp_frac > FrenzyRoll.line(e):
+			return false
+	elif hp_frac > f.frenzy_at if f else hp_frac >= d.hp_frac:  # 문턱 "아래" (정확히 25%는 아직), 보스 틀은 frenzy_at 이하 (단계 넘김과 같은 타)
 		return false
 	e.set_meta(META, true)
 	GiantForm.start(e)  # 거인 변신 (BossFeelData.giant_form, 외침과 같이 조짐 → 변신 → 충격파): 공격 목록 갈아 끼우기보다 먼저 (거인 넓이)
@@ -86,10 +91,14 @@ static func phase_swapped(e: Enemy) -> void:
 
 
 ## 광폭 공격 목록 사본: 보스 틀이면 쿨타임만 frenzy_cooldown_mult배, 아니면 새 기술 + tune.
+## 우두머리 뽑기 광폭(FrenzyRoll)이면 먼저 광폭 후 빠르기로 옮기고 (BossSpeedAfter), 틀의 광폭 쿨타임 배율은 빠르기 단계와 겹치니 1.
 static func tuned_for(e: Enemy, list: Array) -> Array:
 	var f := BossFrame.of(e)
+	var roll := FrenzyRoll.applies(e)
+	if roll:
+		list = BossSpeedAfter.list_for(list)
 	if f:
-		return GiantForm.reach_list(e, BossPhases.scaled_patterns(list, f.frenzy_cooldown_mult))
+		return GiantForm.reach_list(e, BossPhases.scaled_patterns(list, 1.0 if roll else f.frenzy_cooldown_mult))
 	return GiantForm.reach_list(e, tune(with_skill(list, e), data_of(e), e.difficulty_mode))
 
 

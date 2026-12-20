@@ -222,7 +222,7 @@ func _check_rhythm(r: Dictionary, label: String, stall: float, bd: EnemyData) ->
 func test_tier_scaling_keeps_the_fight_working() -> void:
 	for boss in BOSSES:
 		var r: Dictionary = await _run(boss, "yi_sun_sin", 11, 0.0, 3)
-		print("[boss-balance] tier 3 %s yi_sun_sin: %s %.1fs, damage %d, stun %.0f%%, lock %.1fs" % [boss, "WIN" if r["won"] else "LOSE", r["time"], r["damage"], FightRhythm.stun_ratio(r) * 100.0, FightRhythm.longest_gap(r)])
+		print("[boss-balance] tier 3 %s yi_sun_sin: %s %.1fs, damage %d, stun %.0f%%, lock %.1fs, frenzy line %.1f at %.1fs" % [boss, "WIN" if r["won"] else "LOSE", r["time"], r["damage"], FightRhythm.stun_ratio(r) * 100.0, FightRhythm.longest_gap(r), float(r.get("frenzy_line", -1.0)), float(r.get("frenzy_at", -1.0))])
 		if boss == "hansan" or boss == "manchuria":
 			continue  # 만주: [시험 기준 변경, 메인 결정 12-17 (a)] 대장 속도 '아주 빠르게' 뒤 같은 씨앗 11이 앞 판에 따라 이김(213.6초)·죽음(137.3초)으로 갈림 — 보고만, 판정은 36씨앗 사람 봇 (대장은 체감, 봇은 이길 수 있나 안전 확인만). 한산: 보고만 (메인 12-13 (a)): 와키 A틀에서 피하기 봇은 단계 3 한산을 200초 안에 거의 못 끝냄 (36씨앗 중 13). 길이는 36씨앗 사람 봇으로 판정
 		var bd := load(BOSSES[boss]) as EnemyData

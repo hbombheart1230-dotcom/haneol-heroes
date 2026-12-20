@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FrenzyRollData" format=3]
+
+; 광폭 시작 뽑기·채우기 (사용자 12-20): 10/20/30/40/50% 가운데 싸움마다 하나, 외침 동안 50%까지 고르게 채움.
+[ext_resource type="Script" path="res://scripts/data/frenzy_roll_data.gd" id="1_fr"]
+
+[resource]
+script = ExtResource("1_fr")
+on = true
+starts = PackedFloat32Array(0.1, 0.2, 0.3, 0.4, 0.5)
+refill_to = 0.5
+unframed_roar = 7.0

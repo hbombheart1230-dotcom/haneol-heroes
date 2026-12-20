@@ -225,7 +225,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		_sample(list)
 		_tick_extra(res)
 		if not res.has("frenzy_at") and is_instance_valid(boss) and BossFrenzy.on(boss):  # 광폭이 켜진 시각 (광폭 전·광폭 구간 띠)
-			res["frenzy_at"] = snappedf(t, 0.01)
+			res["frenzy_at"] = snappedf(t, 0.01); res["frenzy_line"] = float(boss.get_meta(FrenzyRoll.LINE, -1.0))  # + 뽑은 문턱 (12-20)
 		ctr.tick_hero(player, DT)
 		ctr.tick_boss(boss, DT)
 		if not is_instance_valid(boss) or boss.health.is_dead():

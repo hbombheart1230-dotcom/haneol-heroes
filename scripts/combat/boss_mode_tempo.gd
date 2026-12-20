@@ -7,8 +7,8 @@ extends RefCounted
 ## 필살(큰 박자 사슬)·지옥 단계는 건드리지 않는다. 같은 공격은 같은 사본 (데이터 비교가 그대로 맞게).
 
 
-static func shape(c: EnemyData, m: BossModeData) -> void:
-	var done := {}
+## done: 원본 공격 → 다시 짠 사본 (부르는 쪽이 넘기면 채워 준다 — BossSpeedAfter가 광폭 뒤 빠르기 짝을 맞춘다).
+static func shape(c: EnemyData, m: BossModeData, done: Dictionary = {}) -> void:
 	var big := [0]
 	var pats: Array[EnemyAttackData] = []
 	for p in c.patterns:

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 대장 빠르기 (BossSpeed, 12-17): 모든 대장에 와키 설정의 빠르기 숫자 (지금 / 빠름 / 아주 빠름), 기본 아주 빠름,
+## 대장 빠르기 (BossSpeed, 12-17): 모든 대장에 와키 설정의 빠르기 숫자 (지금 / 빠름 / 아주 빠름), 기본 광폭 전 지금·광폭 후 아주 빠름 (12-20),
 ## 와키는 20.10과 똑같고, 틀·필살은 각 대장 그대로.
 
 const SET := preload("res://data/combat/boss_speed.tres")
@@ -24,10 +24,12 @@ func _attacks(e: EnemyData) -> Array[EnemyAttackData]:
 	return out
 
 
-func test_levels_are_waki_numbers_default_vfast() -> void:
+func test_levels_are_waki_numbers_default_now_then_vfast() -> void:
 	assert_array(SET.levels).is_equal([NOW, FAST, VFAST])
-	assert_object(SET.pick).is_same(VFAST)
-	assert_object(BossSpeed.chosen(SET)).is_same(VFAST)  # headless = Play 빌드처럼 pick
+	assert_object(SET.pick).is_same(NOW)  # 광폭 전 보통 (사용자 12-20)
+	assert_object(SET.pick_after).is_same(VFAST)  # 광폭 후 아주 빠르게
+	assert_object(BossSpeed.chosen(SET)).is_same(NOW)  # headless = Play 빌드처럼 pick
+	assert_object(BossSpeed.chosen_after(SET)).is_same(VFAST)
 
 
 func test_now_is_untouched() -> void:
@@ -58,7 +60,7 @@ func test_other_boss_gets_speed_and_tempo_not_frame() -> void:
 
 func test_waki_vfast_same_as_20_10() -> void:
 	var old := BossModePick.with_mode(WAKI, VFAST)
-	var neu := BossSpeed.with_speed(BossModePick.apply(WAKI), SET.pick)
+	var neu := BossSpeed.with_speed(BossModePick.apply(WAKI), VFAST)
 	assert_float(neu.move_speed).is_equal_approx(old.move_speed, 0.001)
 	assert_float(neu.boss_feel.chase_speed).is_equal_approx(old.boss_feel.chase_speed, 0.001)
 	assert_object(neu.boss_feel.frame).is_same(old.boss_feel.frame)
@@ -73,14 +75,14 @@ func test_waki_vfast_same_as_20_10() -> void:
 		assert_float(b[i].frame_hp_frac).is_equal_approx(a[i].frame_hp_frac, 0.0001)
 
 
-func test_toggle_default_vfast() -> void:
-	var found := false
+func test_toggles_before_now_after_vfast() -> void:
+	var found := {}
 	for it in TestToggles.items():
-		if String(it.get("id", "")) == "boss_speed":
-			found = true
-			assert_int(int(it.get("default", -1))).is_equal(2)
+		var id := String(it.get("id", ""))
+		if id == "boss_speed" or id == "boss_speed_after":
+			found[id] = int(it.get("default", -1))
 			assert_array(it.get("values", [])).is_equal([NOW, FAST, VFAST])
-	assert_bool(found).is_true()
+	assert_dict(found).is_equal({"boss_speed": 0, "boss_speed_after": 2})
 
 
 func test_waki_base_mode_has_no_speed() -> void:
