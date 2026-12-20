@@ -14,6 +14,11 @@ paint = {
 "pieces_on": 0.24,
 "rank": 0.6
 },
+"sejong": {
+"draw_on": 0.24,
+"pieces_on": 0.24,
+"rank": 0.6
+},
 "shin_saimdang": {
 "critter_rank": 0.55,
 "draw_on": 0.24,

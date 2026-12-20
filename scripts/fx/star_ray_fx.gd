@@ -78,7 +78,7 @@ func _process(delta: float) -> void:
 
 
 func step(delta: float) -> void:
-	var life := data.grow + data.break_time
+	var life := data.grow + data.hold + data.break_time
 	for i in range(_rays.size() - 1, -1, -1):
 		_rays[i][5] += delta
 		if _rays[i][5] >= life:
@@ -109,7 +109,7 @@ func _draw() -> void:
 		for s in _sparks:
 			var k := s[6] / s[5]
 			var tw := 0.6 + 0.4 * sin(s[7] + s[6] * data.twinkle_hz * TAU)
-			var sz := s[4] * tw * (1.0 - 0.5 * k)
+			var sz := s[4] * tw * (1.0 - 0.5 * k) * (minf(s[6] / 0.08, 1.0) if data.brush else 1.0)  # 사임당식: 부스러기도 튀며 자람 (뿅 뜨지 않게)
 			_bs.stamp(Transform2D(s[7], Vector2(s[0], s[1])), Rect2(-sz * 0.5, -sz * 0.5, sz, sz), Color(data.spark_color, data.spark_color.a * (1.0 - k * k)))
 		_bs.flush(self, EXTRAS.fleck_tex)
 
@@ -118,17 +118,19 @@ func _draw() -> void:
 func _ray(r: PackedFloat32Array, ink: bool) -> void:
 	var d := data
 	var t := r[5]
-	var g := clampf(t / maxf(d.grow, 0.001), 0.0, 1.0)
-	var out_k := 1.0 - pow(1.0 - g, 3.0) + 0.08 * sin(PI * g)
-	var b := clampf((t - d.grow) / maxf(d.break_time, 0.001), 0.0, 1.0)
+	var g := clampf(t / maxf(d.grow * (d.ink_lead if ink and d.brush else 1.0), 0.001), 0.0, 1.0)
+	var out_k := StrokeReveal.ease_out(g) if d.brush else 1.0 - pow(1.0 - g, 3.0) + 0.08 * sin(PI * g)  # 사임당식: 칠함 곡선 (먹이 앞서)
+	var b := clampf((t - d.grow - d.hold) / maxf(d.break_time, 0.001), 0.0, 1.0)
+	var swell := lerpf(1.0, d.brush_grow, StrokeReveal.ease_out(clampf(t / (d.grow + d.hold + d.break_time), 0.0, 1.0))) if d.brush else 1.0
 	var e := 1.0 - pow(1.0 - b, 2.0)
 	var o := Vector2(r[0], r[1])
 	var dir := Vector2.from_angle(r[2])
-	var outer := r[3] * (out_k + d.drift_k * e)
+	var outer := r[3] * (out_k * swell + d.drift_k * e)
 	var inner := r[3] * (0.12 + 0.95 * e)  # 가운데는 처음부터 비움 (밑의 적이 보이게)
 	outer = maxf(outer, inner + 1.0)
-	var w := d.width_px * r[4] * (1.0 - 0.6 * e) * (d.ink_width_k if ink else 1.0) * 0.5
-	var col := d.ink_color if ink else (d.ray_color.lightened(d.primary_light) if r[4] > 1.5 else d.ray_color)
+	var w := d.width_px * r[4] * (1.0 - 0.6 * e) * (d.ink_width_k if ink else 1.0) * 0.5  # 굵기는 그대로 (부풀면 금 덩어리로 보임), 커짐은 길이로
+	var lit := d.primary_light * (g * g if d.brush else 1.0)  # 사임당식: 빛은 다 그어질 때 (먹 → 색 → 빛)
+	var col := d.ink_color if ink else (d.ray_color.lightened(lit) if r[4] > 1.5 else d.ray_color)
 	col.a *= 1.0 - b * b
 	for i in 4:
 		_cols[i] = col

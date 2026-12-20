@@ -21,8 +21,15 @@ extends Resource
 ## 주 빛살은 이만큼 밝게 (가운데 대비).
 @export var primary_light: float = 0.3
 @export var width_px: float = 40.0
-## 빛살이 끝까지 뻗는 시간 (빠른 시작 · 끝 살짝 넘침).
+## 빛살이 끝까지 뻗는 시간 (빠른 시작 · 끝 살짝 넘침). 사임당식(12-20 세종): 0.24초 칠함 곡선 1-(1-k)², 넘침 없음.
 @export var grow: float = 0.09
+## 사임당식 (12-20 세종 사임당식): 켜면 빛살이 붓처럼 그어진다 — 칠함 곡선, 먹 밑칠이 앞서 달리고 색 → 빛 차례,
+## 다 그은 순간 가장 진하고 hold초 머문 뒤 꼬리(안쪽 끝)부터 마름, 굵기·길이 1.0 → brush_grow.
+@export var brush: bool = false
+@export var hold: float = 0.0
+@export var brush_grow: float = 1.35
+## 먹 밑칠이 색보다 먼저 그어지는 몫 (0.75 = 먹은 grow × 0.75초에 다 그어짐).
+@export var ink_lead: float = 0.75
 ## 다 뻗은 뒤 안쪽 끝이 바깥으로 물러나 빛살이 떨어져 날아가는 시간 (가운데가 비며 밑의 적이 보인다).
 @export var break_time: float = 0.32
 ## 떨어져 날아가며 더 나가는 몫 (반지름 ×).

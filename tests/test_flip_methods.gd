@@ -53,7 +53,7 @@ func test_star_rays_grow_break_and_clear() -> void:
 	assert_int(fx.spark_count()).is_equal(fx.data.sparks)
 	fx.step(0.05)
 	assert_int(fx.ray_count()).is_equal(fx.data.rays)
-	fx.step(fx.data.grow + fx.data.break_time)
+	fx.step(fx.data.grow + fx.data.hold + fx.data.break_time)  # 사임당식 머묾 (12-20 세종)
 	assert_int(fx.ray_count()).is_equal(0)
 	fx.step(fx.data.spark_life.y)
 	assert_int(fx.spark_count()).is_equal(0)

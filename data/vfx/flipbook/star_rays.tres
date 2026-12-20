@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/data/star_ray_data.gd" id="1_sr"]
 
+; 12-20 세종 사임당식: 0.24초 칠함 곡선으로 그어짐(먹이 앞서), 다 그은 순간 가장 진함, 0.06초 머문 뒤 0.3초 꼬리부터 마름, 1.0 → 1.35.
 [resource]
 resource_name = "성좌진 별 터짐 코드 빛살 (방법 2)"
 script = ExtResource("1_sr")
+grow = 0.24
+brush = true
+hold = 0.06
+break_time = 0.3
