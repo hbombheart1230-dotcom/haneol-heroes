@@ -15,6 +15,7 @@ func before_test() -> void:
 	GameSettings.hero_cleared = {}
 	PurchaseStore.source = ""
 	PurchaseStore.unacked = PackedStringArray()
+	PurchaseStore.needs_recheck = false
 
 
 func after_test() -> void:
