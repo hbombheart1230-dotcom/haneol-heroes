@@ -206,6 +206,7 @@ func _clocks() -> void:
 	GameTime.clock = func() -> int: return _wall_ms()
 	EnemyAttack.clock = func() -> float: return _wall_ms() / 1000.0
 	DashStyleRunner.clock = func() -> float: return _wall_ms() / 1000.0
+	EnemySprite.step_clock = func() -> int: return Engine.get_physics_frames() - _g0  # 잡몹 그림 걸음 짝·홀을 판 시작 기준으로 (12-20 결정성)
 
 
 ## 한 판. 반환: VsTally.line이 읽는 사전.

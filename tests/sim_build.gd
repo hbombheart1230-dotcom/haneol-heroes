@@ -12,6 +12,7 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	RunRecords.recording = false  # 시뮬·봇 판은 깬 시간 기록을 남기지 않는다 (12-08)
 	GameTime.clock = func() -> int: return int(s._t * 1000.0)  # 멈춤도 판 시각으로 (실제 시각이면 같은 씨앗이 다른 판)
 	DashStyleRunner.clock = func() -> float: return s._t
+	EnemySprite.step_clock = func() -> int: return roundi(s._t / BossSim.DT)  # 잡몹 그림 두 걸음에 한 번 (Engine 걸음 번호는 판마다 달라 판이 갈렸다, 12-20)
 	s._proj_hits.clear()
 	s._kept.clear()
 	for c in s.suite.get_children():
