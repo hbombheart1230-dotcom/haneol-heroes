@@ -198,9 +198,13 @@ static func blocked(e: Enemy, d: PilsalAnswerData) -> void:
 	var p := MetaRef.valid(e.target) as Node2D
 	var to := (p.global_position - e.global_position) if p else Vector2.DOWN
 	var dir := to.normalized() if to.length_squared() > 1.0 else Vector2.DOWN
-	var meet := e.global_position + dir * minf(to.length() * 0.35, e.body_radius * EnemySprite.look(e) * 1.0)  # 시마즈 어깨 앞 (영웅을 덮지 않게)
-	if d and d.block_art:
-		PilsalBlockBurst.play(e.get_parent(), meet, dir, d)
+	var br := e.body_radius * EnemySprite.look(e)
+	var meet := e.global_position + dir * minf(to.length() * 0.5, br * 1.3)  # 맞닿은 점 (영웅 쪽)
+	if d and d.block_art:  # 널 터짐은 시마즈 어깨에 (12-20 Codex: 가운데를 덮지 않게 보스 쪽으로)
+		PilsalBlockBurst.play(e.get_parent(), e.global_position + dir * br * 0.35, dir, d)
+	var fb := Feedback.instance
+	if fb and fb.fx and not GameTime.clock.is_valid():  # 맞닿은 점 흰 붓 고리 한 박자 (받아치기 신호와 같은 흰 먹, 12-20 Codex '부딪친 점이 모호')
+		fb.fx.add_ring(meet, d.block_px * 0.22 if d else 60.0, 0.15, BossCounter.DATA.cue_color)
 	if Feedback.instance:
 		Feedback.instance.play(&"e_heavy", 0.0, 0.7)
 		Feedback.instance.play(&"mat_blade", 0.0, 0.75)
