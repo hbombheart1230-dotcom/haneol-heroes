@@ -244,6 +244,7 @@ static func strike(e: Enemy) -> void:
 	if BossElementFx.strike(e, d, fx, origin, t, sc) and BossElementFx.replaces_art(d):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)  # 덩어리는 지금 그림의 바람판 (없으면 획만)
 	play(BossBrush.adopt(s, fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0)  # 붓: 지금 그림이 그어지며
+	BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
 	if own and fx and fx.landing and d.impact_vfx == null and move_pick(d, fx, EnemyFxSet.Slot.IMPACT) == null:

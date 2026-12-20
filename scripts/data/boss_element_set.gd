@@ -24,6 +24,16 @@ extends Resource
 ## 예고 기운 고리 (밖, 안) px — 몸 배율(size_k)을 곱한다.
 @export var gather_r := Vector2(190.0, 45.0)
 
+## 부채꼴 채우기 (12-20 와키 3연 베기, BossFanFill): 지금 그림 초승달이 판정 부채 가운데 줄만 채워 옆이 안전해 보였다 — 같은 초승달을
+## 부채 반각의 이 몫(+ 쪽 · - 쪽 둘 다)만큼 돌려 옆 칸도 채운다. 비면 안 함 (영웅 FAN_SIZE_K는 그대로).
+@export var fan_fill: PackedFloat32Array = PackedFloat32Array()
+## 어려움·지옥(4단계 급)만 더하는 몫 (크기가 아니라 무게: 판정 안 빈 곳을 한 겹 더).
+@export var fan_fill_hard: PackedFloat32Array = PackedFloat32Array()
+## 옆 초승달 크기 (본 초승달 대비).
+@export var fan_fill_size: float = 0.85
+## 친 뒤 남는 먹 자국 한 겹 (4단계 급만, 판정 부채 안 가운데): 큰 그림 반지름 = 부채 반지름 × 0.5, 시차는 stack.delays. 비면 없음.
+@export var fan_late: VfxStackData
+
 
 ## 이 꼴의 휘두름 획 (없으면 null = 예전 그림).
 func strike_for(kind: int) -> ElementStrokeData:
