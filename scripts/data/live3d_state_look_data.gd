@@ -22,6 +22,8 @@ extends Resource
 @export var crack_color: Color = Color(1, 1, 1, 0.8)
 @export var crack_scale: float = 5.0
 @export var crack_width: float = 0.04
+## 금이 덮는 몸 비율 (0 = 없음, 1 = 몸 전체 그물).
+@export_range(0.0, 1.0) var crack_cover: float = 0.5
 ## 금 빛 세기와 숨 쉬는 밝기 (초당 바퀴, 가장 어두울 때 배율).
 @export var crack_glow: float = 0.0
 @export var pulse_hz: float = 0.0
@@ -46,7 +48,7 @@ extends Resource
 
 ## 셰이더 값으로.
 func apply_to(m: ShaderMaterial) -> void:
-	for k in ["tint_amount", "keep_shade", "grain_amount", "grain_scale", "grain_stretch", "crack_scale", "crack_width",
+	for k in ["tint_amount", "keep_shade", "grain_amount", "grain_scale", "grain_stretch", "crack_scale", "crack_width", "crack_cover",
 			"crack_glow", "pulse_hz", "pulse_min", "rim_amount", "rim_power", "spec", "rough", "reveal_soft", "reveal_brush", "front_glow"]:
 		m.set_shader_parameter(k, get(k))
 	for k in ["tint", "grain_color", "crack_color", "rim_color", "front_color"]:

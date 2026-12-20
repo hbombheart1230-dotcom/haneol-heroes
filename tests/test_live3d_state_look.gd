@@ -46,7 +46,7 @@ func test_no_look_no_override() -> void:
 func test_murongxi_ice_only_after_transform() -> void:
 	var l := (load(MUR) as Live3DHeroData).state_look
 	assert_bool(l.on_giant).is_true()
-	assert_float(l.tint_amount).is_less(0.8)  # 원래 무늬가 비쳐 보이게
+	assert_float(l.tint_amount).is_less_equal(0.6)  # 원래 무늬가 비쳐 보이게
 	# 하얀 청회색: 밝고 옅고 파랑 쪽 (순신 먹쪽빛 = 어둡고 짙음, 사임당 보라 = 빨강+파랑)
 	assert_float(l.tint.v).is_greater(0.85)
 	assert_float(l.tint.s).is_less(0.3)
