@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/blade_storm_look.gd" id="1_look"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_strip.png" id="6_wave"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_storm.tres" id="5_body"]
+[ext_resource type="Resource" path="res://data/heroes/look/yi_swing_flurry.tres" id="7_flurry_sw"]
 
 
 [ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="10_acc"]
@@ -50,10 +51,11 @@ flurry_draw = 0.05
 flurry_time = 0.35
 flurry_shadow = Color(0.02, 0.06, 0.12, 0.7)
 flurry_shadow_size = 1.35
+flurry_swing = ExtResource("7_flurry_sw")
 final_stroke = true
 final_stroke_tex = ExtResource("6_wave")
-final_stroke_w = 150.0
-final_stroke_len_k = 1.6
+final_stroke_w = 240.0
+final_stroke_len_k = 1.15
 final_stroke_bright = 1.3
-final_soot = Color(0.2, 0.22, 0.25, 0.6)
-final_soot_k = 1.35
+final_soot = Color(0.16, 0.17, 0.2, 0.85)
+final_soot_k = 1.5
