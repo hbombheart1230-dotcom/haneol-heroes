@@ -116,7 +116,8 @@ static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = 
 		return
 	var k := maxf(boost, 1.0)
 	if bool(p["strip"]):
-		dec.strip_for(boosted(v, k), p["a"], p["b"], 0, float(p["w"]) * k)
+		if not BossBrush.swing(dec, boosted(v, k), p["a"], p["b"], float(p["w"]) * k):  # 대장 원소 붓: 사임당 칼질 띠
+			dec.strip_for(boosted(v, k), p["a"], p["b"], 0, float(p["w"]) * k)
 		return
 	var fit := float(p["fit"])
 	if fit <= 0.0 and v.fit_to_hit:
@@ -142,8 +143,10 @@ static func boosted(v: SkillVfxData, k: float, keep_size: bool = false) -> Skill
 	var key := "%d:%.3f:%s" % [v.get_instance_id(), k, keep_size]
 	var kept: SkillVfxData = _boosted.get(key)
 	if kept:
+		BossBrush.like(kept, v)
 		return kept
 	var b := v.duplicate() as SkillVfxData
+	BossBrush.like(b, v)
 	b.decal_layers = maxi(v.decal_layers, 1) + 1
 	b.glow = v.glow * k
 	b.decal_size = v.decal_size * (1.0 if keep_size else k)
@@ -166,6 +169,7 @@ static func layer() -> VfxDecals:
 		return kept as VfxDecals
 	var dec := VfxDecals.new(f.feel)
 	dec.name = "EnemyAttackDecals"
+	dec.paint_rank = BossBrush.rank()  # 대장 원소 붓 칠함 차례 (먹 → 색 → 빛), 들인 그림에만 쓰인다
 	f.fx.add_child(dec)
 	f.set_meta(LAYER_META, dec)
 	return dec
@@ -239,7 +243,7 @@ static func strike(e: Enemy) -> void:
 		sp["w"] = float(sp["w"]) * fx.strip_width_k
 	if BossElementFx.strike(e, d, fx, origin, t, sc) and BossElementFx.replaces_art(d):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)  # 덩어리는 지금 그림의 바람판 (없으면 획만)
-	play(s, sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0)
+	play(BossBrush.adopt(s, fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0)  # 붓: 지금 그림이 그어지며
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
 	if own and fx and fx.landing and d.impact_vfx == null and move_pick(d, fx, EnemyFxSet.Slot.IMPACT) == null:
@@ -247,7 +251,7 @@ static func strike(e: Enemy) -> void:
 	if own and not ip.is_empty():  # 몸 아래라 몸보다 넓게 (덩치 큰 머구리 장군은 판정 반지름보다 몸이 큼)
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
-	play(i, ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)
+	play(BossBrush.adopt(i, fx), ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)
 	if fr and not d.spawn_on_strike:
 		mark_telegraph(BossElementFx.mark(fx, fr), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
 
@@ -309,7 +313,7 @@ static func _scale(e: Enemy, fx: EnemyFxSet) -> float:
 ## (사용자 12-14 '빨간 인장 덩어리': 빨강은 예고 전용, 붓 그림만). 그릴 그림이 없으면 false (부르는 쪽이 옛 인장).
 static func phase_burst(e: Enemy) -> bool:
 	var fx := _fx_of(e)
-	var v := framed(phase_vfx(fx), fx)
+	var v := BossBrush.adopt(framed(phase_vfx(fx), fx), fx)
 	if v == null:
 		return false
 	var p := {"strip": false, "pos": e.global_position, "dir": Vector2.RIGHT, "fit": _body(e) * PHASE_K}

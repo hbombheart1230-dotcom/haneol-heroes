@@ -1,0 +1,122 @@
+extends GdUnitTestSuite
+## 대장 원소 붓 (12-20 사용자 '바꿔'): 와키 지금 그림이 한 장으로 뜨지 않고 결 따라 그어지며 나타나는가 (BossBrush). 그림만.
+
+const WAKI := "res://data/vfx/enemy/waki_fx.tres"
+var _was: bool
+
+
+func before_test() -> void:
+	_was = BossElementSwitch.is_on()
+	StrokeReveal.register(null)
+
+
+func after_test() -> void:
+	BossElementSwitch.set_on(_was)
+	StrokeReveal.register(null)
+
+
+func _waki() -> EnemyFxSet:
+	return load(WAKI) as EnemyFxSet
+
+
+## 스위치 지금이면 들이지 않는다 (예전 그대로 한 장), 새로면 들인다 — 겹(stack)까지.
+func test_adopt_only_when_on() -> void:
+	var fx := _waki()
+	var v: SkillVfxData = fx.strike[3].duplicate()
+	BossElementSwitch.set_on(false)
+	BossBrush.adopt(v, fx)
+	assert_bool(StrokeReveal.owns(v)).is_false()
+	BossElementSwitch.set_on(true)
+	BossBrush.adopt(v, fx)
+	assert_bool(StrokeReveal.owns(v)).is_true()
+	assert_bool(BossBrush.sweeps(v)).is_true()
+	for l in v.stack.layers:
+		assert_bool(StrokeReveal.owns(l)).is_true()
+	assert_float(StrokeReveal.draw_on_of(v)).is_equal_approx(0.24, 0.001)
+
+
+## 판이 바뀌면 (register) 들인 그림을 내보낸다 — 스위치를 끈 다음 판에 남지 않게.
+func test_register_releases() -> void:
+	BossElementSwitch.set_on(true)
+	var v: SkillVfxData = _waki().strike[0].duplicate()
+	BossBrush.adopt(v, _waki())
+	StrokeReveal.register(null)
+	assert_bool(StrokeReveal.owns(v)).is_false()
+
+
+## 원소 없는 벌은 들이지 않는다.
+func test_no_element_no_brush() -> void:
+	BossElementSwitch.set_on(true)
+	var fx := EnemyFxSet.new()
+	var v := SkillVfxData.new()
+	BossBrush.adopt(v, fx)
+	assert_bool(StrokeReveal.owns(v)).is_false()
+
+
+## 와키 지금 그림 셋(덩어리·깃발·갈고리 물림)과 그 잔향은 모두 결이 있다.
+func test_waki_art_has_grain() -> void:
+	var fx := _waki()
+	for v in [fx.strike[0], fx.strike[3], fx.impact[5]]:
+		var d := v as SkillVfxData
+		assert_float(d.paint_sweep).is_greater(0.0)
+		for l in d.stack.layers:
+			if l.has_decal():
+				assert_float(l.paint_sweep).is_greater(0.0)
+
+
+## 둘레 결 (초승달 덩어리): 앞끝 너머는 그리지 않고, 앞끝은 먹만(알파 낮음), 지난 자리는 다 칠함.
+func test_fan_front_runs_around() -> void:
+	BossElementSwitch.set_on(true)
+	var v: SkillVfxData = _waki().strike[3].duplicate()
+	BossBrush.adopt(v, _waki())
+	var ci := RenderingServer.canvas_item_create()
+	BossBrush.fan(ci, v.decal, v, Vector2.ZERO, 400.0, 0.0, 0.3, Color.WHITE)
+	var part := BossBrush._pts.size()
+	assert_int(part).is_greater(0)
+	assert_int(part).is_less(BossBrush.SEGS * 6)
+	assert_float(BossBrush._cols[1].a).is_equal_approx(1.0, 0.001)  # 꼬리 (처음 칠한 자리)
+	assert_float(BossBrush._cols[part - 2].a).is_less(0.5)  # 앞끝 = 먹만
+	BossBrush.fan(ci, v.decal, v, Vector2.ZERO, 400.0, 0.0, 1.0, Color.WHITE)
+	assert_int(BossBrush._pts.size()).is_equal(BossBrush.SEGS * 6)
+	RenderingServer.free_rid(ci)
+
+
+## 바깥 결 (깃발 터짐 고리): 붓 튐 끝이 가운데에서 밖으로 달려간다 — 덜 그었을 땐 바깥 고리가 아직 없다.
+func test_fan_runs_outward() -> void:
+	BossElementSwitch.set_on(true)
+	var v: SkillVfxData = _waki().strike[0].duplicate()
+	BossBrush.adopt(v, _waki())
+	assert_bool(v.paint_out).is_true()
+	var ci := RenderingServer.canvas_item_create()
+	BossBrush.fan(ci, v.decal, v, Vector2.ZERO, 400.0, 0.0, 0.3, Color.WHITE)
+	var far := 0.0
+	for p in BossBrush._pts:
+		far = maxf(far, p.length())
+	assert_float(far).is_less(400.0 * BossBrush.REACH * 0.99)
+	BossBrush.fan(ci, v.decal, v, Vector2.ZERO, 400.0, 0.0, 1.0, Color.WHITE)
+	far = 0.0
+	for p in BossBrush._pts:
+		far = maxf(far, p.length())
+	assert_float(far).is_equal_approx(400.0 * BossBrush.REACH, 1.0)
+	RenderingServer.free_rid(ci)
+
+
+## 띠: 들인 갈고리 줄은 사임당 칼질 띠로 (붓끝 머리), 안 들인 띠는 예전 길.
+func test_strip_swings_only_adopted() -> void:
+	var dec := VfxDecals.new()
+	add_child(dec)
+	var hook: SkillVfxData = _waki().strike[5].duplicate()
+	assert_bool(BossBrush.swing(dec, hook, Vector2.ZERO, Vector2(500, 0), 80.0)).is_false()
+	BossElementSwitch.set_on(true)
+	BossBrush.adopt(hook, _waki())
+	assert_bool(BossBrush.swing(dec, hook, Vector2.ZERO, Vector2(500, 0), 80.0)).is_true()
+	assert_int(dec.strip_count()).is_equal(1)
+	dec.free()
+
+
+## 붓이면 1.0 → 1.35로 커지고, 아니면 그림 값 그대로.
+func test_grow() -> void:
+	var v := SkillVfxData.new()
+	assert_float(BossBrush.grow_of(v, 1.1)).is_equal_approx(1.1, 0.001)
+	StrokeReveal.adopt(v, BossBrush.KEY)
+	assert_float(BossBrush.grow_of(v, 1.1)).is_equal_approx(1.35, 0.001)
