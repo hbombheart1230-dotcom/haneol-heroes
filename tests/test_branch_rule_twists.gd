@@ -199,6 +199,7 @@ func test_burst_is_one_hero_coloured_stroke_drawn_on() -> void:
 	var lk := ((CUT as SynergyDef).effect as BranchRuleCut).look
 	assert_float(lk.burst_draw).is_equal_approx(0.24, 0.001)
 	assert_float(lk.burst_color.s).is_greater(0.3)
+	assert_float(lk.burst_light.s).is_greater(0.3)  # 빛 심도 은빛 아님
 	var s0 := BranchCutLayer.span(0.0, lk)
 	var s1 := BranchCutLayer.span(lk.burst_draw, lk)
 	var s2 := BranchCutLayer.span(lk.burst_total(), lk)

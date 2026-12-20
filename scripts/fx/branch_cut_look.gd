@@ -23,7 +23,7 @@ extends Resource
 @export var burst_life: float = 0.32
 @export var burst_angle: float = -0.7
 @export var burst_color: Color = Color(0.32, 0.55, 0.78, 0.92)
-@export var burst_light: Color = Color(0.85, 0.94, 1.0, 0.8)
+@export var burst_light: Color = Color(0.55, 0.82, 1.0, 0.75)  # 빛 심도 영웅색 쪽 (은빛·흰빛이면 회색 칼로 읽힘, astra 12-20)
 ## 빛 심: 획 굵기 배율·머리 닿은 뒤 남는 시간 (초).
 @export var light_w: float = 0.35
 @export var light_time: float = 0.12
