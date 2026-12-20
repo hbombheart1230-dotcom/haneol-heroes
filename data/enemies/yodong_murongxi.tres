@@ -330,7 +330,7 @@ opening = ExtResource("stomp_open")
 [sub_resource type="Resource" id="Giant_form"]
 script = ExtResource("gf_script")
 look_mult = 1.5625
-body_mult = 1.4
+body_mult = 1.58
 reach_mult = 1.3
 windup_add = 0.1
 stomp = SubResource("Giant_stomp")
@@ -460,7 +460,7 @@ boss_hp_by_hero = {
 boss_feel = SubResource("Boss_feel")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.35
-hires_render_scale = 5.0
+hires_render_scale = 5.4
 art_scale = 0.957
 shot_scale = 1.6
 sprite_offset = Vector2(0, -65)

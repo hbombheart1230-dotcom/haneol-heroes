@@ -46,6 +46,13 @@ extends Resource
 ## 몸 채도 배율 (1 = 그대로)과 밝기 더하기.
 @export var boss_contrast_sat: float = 1.25
 @export var mid_contrast_sat: float = 1.12
+
+@export_group("거인 테두리 보정 (12-20)")
+## 초거대 그림(EnemyData.look_size ≥ giant_look_size, 또는 거인 변신 뒤)은 테두리 폭이 그림 배율(sprite_scale × 그림 배율)만큼 화면에서 두꺼워진다
+## (소다 회색 조사 12-20: 대마도 대비 테두리가 몸을 회백 띠로 감쌈). 그림 배율이 giant_rim_ref_look보다 크면 테두리 폭·번짐을 ref/배율로 줄여
+## 화면 두께를 사람 대장(와키 1.35 × 1.123 ≈ 1.52)과 맞춘다. 0이면 끔.
+@export var giant_rim_ref_look: float = 1.52
+@export var giant_look_size: float = 250.0
 @export var boss_contrast_lift: float = 0.04
 @export var mid_contrast_lift: float = 0.02
 

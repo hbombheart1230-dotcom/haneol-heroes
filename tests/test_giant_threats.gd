@@ -1,8 +1,9 @@
 extends GdUnitTestSuite
 ## 거인 셋 (12-16 사용자 "초대형은 적용시켜 소다랑 모용희 개구리"): 크기만이 아니라 거인다운 압박.
-##   소다 = 처음부터 255 불타는 배 거인 (몸 판정 72, 넓이 ×1.25~1.3, 발 구르기 + 불타는 갑판 장판, 항아리도 불 갑판).
-##   모용희 = 광폭(50%)에 조짐 → 변신(160 → 250) → 충격파 (GiantForm), 뒤로는 거인 넓이 + 얼음 발 구르기.
-##   오이당 = 이미 270 움직이는 거인: 착지마다 물웅덩이 + 배 깔기 발 구르기.
+##   (12-20 거인 키 맞춤: 네 거인 모두 화면 키 ≈405 — 소다 실측에 맞춤)
+##   소다 = 처음부터 405 불타는 배 거인 (몸 판정 72, 넓이 ×1.25~1.3, 발 구르기 + 불타는 갑판 장판, 항아리도 불 갑판).
+##   모용희 = 광폭(50%)에 조짐 → 변신(160 → 405, 그림 × look_mult × body_mult) → 충격파 (GiantForm), 뒤로는 거인 넓이 + 얼음 발 구르기.
+##   오이당 = 이미 405 움직이는 거인: 착지마다 물웅덩이 + 배 깔기 발 구르기.
 ## 필살(BigBeat)·필살 답은 boss-rush-match 몫이라 여기서 보지 않는다.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
@@ -118,8 +119,8 @@ func test_murongxi_form_data() -> void:
 	var d := _d(MURONG)
 	var f := d.boss_feel.giant_form
 	assert_object(f).is_not_null()
-	assert_float(d.look_size * f.look_mult).is_greater_equal(250.0)  # 변신 뒤 초거대
-	assert_float(d.hires_render_scale).is_equal_approx(5.0, 0.001)  # 커진 뒤 늘림 ≈1
+	assert_float(d.look_size * f.look_mult * f.body_mult).is_equal_approx(395.0, 15.0)  # 변신 뒤 초거대 ≈405 (12-20, 그림 = 몸 배율 × 그림 배율)
+	assert_float(d.sprite_scale * d.art_scale * 1.6 * f.look_mult * f.body_mult / d.hires_render_scale).is_less_equal(1.0)  # 커진 뒤 3D 화면을 늘리지 않음
 	assert_float(f.body_mult).is_greater(1.0)
 	assert_float(f.reach_mult).is_greater(1.0)
 	_check_stomp(f.stomp, d, f.body_mult)

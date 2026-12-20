@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 움직이는 거인 오이당 (12-14, 사용자 A '착지 틈'): 크기 270(그림 ×1.42, 3D 해상도 5.0), 걷지 않고 깡충 뛰기(hop_stop 안이면 제자리),
+## 움직이는 거인 오이당 (12-14, 사용자 A '착지 틈'): 크기 405(그림 ×1.732, 3D 해상도 5.0 — 12-20 거인 키 맞춤), 걷지 않고 깡충 뛰기(hop_stop 안이면 제자리),
 ## 크게 뛰는 수(giant_leap)·필살 뛰어오름 뒤 1.6초만 제대로 맞음(그 밖엔 ×0.7, 구루시마 뱃전 장치 조류 0), 그림자가 내려앉을수록 커짐,
 ## 착지 때 진흙 튐, 깡충 착지마다 '쿵'(피해 없음).
 
@@ -40,9 +40,9 @@ func _find(list: Array, rn: String) -> EnemyAttackData:
 
 
 func test_giant_size_body_and_hop_data() -> void:
-	assert_float(FROG.art_scale).is_equal_approx(1.42, 0.001)  # 190 → 270
+	assert_float(FROG.art_scale).is_equal_approx(1.732, 0.001)  # 190 → 270 → 405 (12-20 소다 키에 맞춤)
 	assert_float(FROG.hires_render_scale).is_equal_approx(5.0, 0.001)  # 늘림 ≈1 (3.5면 희게 바램)
-	assert_float(FROG.body_radius).is_equal(80.0)
+	assert_float(FROG.body_radius).is_equal(98.0)  # 그림과 같이 ×1.22
 	assert_float(FROG.move_speed).is_equal(0.0)  # 걷지 않음 — 뛰기만
 	assert_float(FROG.boss_feel.chase_speed).is_equal(0.0)
 	assert_object(FROG.boss_feel.chase_dash).is_null()  # 따라붙기는 크게 뛰기로
@@ -141,15 +141,15 @@ func test_giant_hit_flash_softer() -> void:
 	var plain := EnemyData.new()
 	assert_float(rd.flash_mult(plain)).is_equal(1.0)
 	assert_float(rd.flash_mult(null)).is_equal(1.0)
-	# 크기 기준표 (노트 boss_size_12-13): 구루시마 259 초거대 → 약하게. 12-16 거인화: 소다 255 → 약하게, 모용희는 160으로 시작 (변신 뒤만 약하게, GiantForm.grown).
+	# 크기 기준표 (노트 boss_size_12-13): 구루시마 초거대 → 약하게. 12-16 거인화: 소다 → 약하게 (12-20 거인 키 맞춤: 넷 다 405), 모용희는 160으로 시작 (변신 뒤만 약하게, GiantForm.grown).
 	var kurushima := load("res://data/enemies/myeongnyang_kurushima.tres") as EnemyData
-	assert_float(kurushima.look_size).is_equal(259.0)
+	assert_float(kurushima.look_size).is_equal(405.0)
 	assert_float(rd.flash_mult(kurushima)).is_equal_approx(0.4, 0.001)
 	var murong := load("res://data/enemies/yodong_murongxi.tres") as EnemyData
 	assert_float(murong.look_size).is_equal(160.0)
 	assert_float(rd.flash_mult(murong)).is_equal(1.0)
 	var soda := load("res://data/enemies/tsushima_pirate_chief.tres") as EnemyData
-	assert_float(soda.look_size).is_equal(255.0)
+	assert_float(soda.look_size).is_equal(405.0)
 	assert_float(rd.flash_mult(soda)).is_equal_approx(0.4, 0.001)
 
 

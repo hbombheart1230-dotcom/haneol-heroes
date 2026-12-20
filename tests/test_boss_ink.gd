@@ -259,3 +259,25 @@ func test_live_shader_rim_samples_are_masked_to_the_frame() -> void:
 	for line in part.split("\n"):
 		if "texture(TEXTURE" in line:  # 한 줄의 표본마다 a_in으로 감쌌다
 			assert_bool(line.count("texture(TEXTURE") == line.count("a_in(")).override_failure_message(line).is_true()
+
+
+## 거인 테두리 보정 (12-20 소다 회색 조사): 그림 배율이 사람 대장보다 큰 초거대는 테두리 폭·번짐을 ref/배율로 줄여 화면 두께를 맞춘다.
+func test_giant_rim_fit_pure() -> void:
+	assert_float(BossInk.rim_fit(1.52, 1.0)).is_equal(1.0)  # 작은 그림은 그대로 (키우지 않음)
+	assert_float(BossInk.rim_fit(1.52, 3.04)).is_equal_approx(0.5, 0.001)
+	assert_float(BossInk.rim_fit(0.0, 3.0)).is_equal(1.0)  # 끔
+
+
+func test_live_giant_rim_is_thinner_and_human_boss_is_not() -> void:
+	var was: Variant = ProjectSettings.get_setting(Switch.SETTING, true)
+	ProjectSettings.set_setting(Switch.SETTING, true)
+	var giant := _enemy("res://data/enemies/tsushima_pirate_chief.tres")
+	var human := _enemy(BOSS)
+	ProjectSettings.set_setting(Switch.SETTING, was)
+	var gm := giant.sprite.material as ShaderMaterial
+	var base: Vector2 = gm.get_meta(&"rim_base")
+	var k := BossInk.rim_fit(BossInk.data().giant_rim_ref_look, giant.data.sprite_scale * EnemySprite.look(giant))
+	assert_float(k).is_less(0.7)
+	assert_float(float(gm.get_shader_parameter("rim_width"))).is_equal_approx(base.x * k, 0.001)
+	assert_float(float(gm.get_shader_parameter("halo_alpha"))).is_equal_approx(base.y * k, 0.001)
+	assert_bool((human.sprite.material as ShaderMaterial).has_meta(&"rim_base")).is_false()
