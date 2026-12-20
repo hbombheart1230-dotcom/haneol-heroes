@@ -1,6 +1,7 @@
 extends SceneTree
 ## 적장 행동 gif (12-20, 스위치 '적장 행동' 새로 = HH_CMD_MOVES=1): 명량 중장(가토 요시아키) 어려움 앞에서 순신이
-## 6초마다 [내닫기 둘 (칸 0 → B 벌주기) → 붙어 탭 연타 (4타 고리 → A 피하기) → 제자리 기 모으기 (D 끊기)]를 되풀이.
+## 7초마다 [내닫기를 칸이 빌 때까지 (칸 0 → B 벌주기) → 붙어 탭 연타 (4타 고리 → A 피하기) → 제자리 기 모으기 2초 (D 끊기)]를 되풀이.
+## 안내 글(TipList)은 본 것으로 (화면을 가리지 않게).
 ## 영웅은 무적 (끝까지 보이게). 프레임 <출력>/f_000.png… + times.txt ("<ms> <행동 글자>" — 그 칸에 새로 한 적장 행동).
 ## godot --path . --resolution 330x587 -s res://tools/shots/commander_moves_gif.gd -- <출력 폴더> [초] [난이도 0~2]
 
@@ -20,6 +21,8 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)
+	for t in TipList.get_default().tips:
+		GameSettings.mark_tip_seen(t.id)
 	var main: Node = await ShotStage.open(self, &"myeongnyang_1597", &"yi_sun_sin")
 	for i in 240:
 		await process_frame
@@ -58,13 +61,13 @@ func _run() -> void:
 			break
 		player.grant_invulnerability(99999.0)
 		var to_b := e.global_position - player.global_position
-		var ph := now % 6000
+		var ph := now % 7000
 		var tsec := Time.get_ticks_msec() / 1000.0
-		if ph < 150 or (ph >= 350 and ph < 500):  # 내닫기 둘 → 칸 0
+		if ph < 1000:  # 칸이 빌 때까지 옆으로 내닫기 (순신 넷) → 칸 0
 			if player.dash.charges > 0 and not player.is_dashing():
-				side = -side if ph < 150 else side
+				side = -side
 				player.request_dash(to_b.orthogonal().normalized() * side)
-		elif ph < 3200:  # 붙어 탭 연타 (4타 고리)
+		elif ph < 3800:  # 붙어 탭 연타 (4타 고리)
 			if to_b.length() > 130.0:
 				player.set_move_input(to_b.normalized())
 			else:
@@ -73,9 +76,9 @@ func _run() -> void:
 				if now - last_tap > 260:
 					last_tap = now
 					caster.combo_tap()
-		elif ph < 3500:
+		elif ph < 4200:
 			player.set_move_input(-to_b.normalized())  # 조금 물러섬
-		elif ph < 4900:  # 제자리 기 모으기 (적장 D)
+		elif ph < 6400:  # 제자리 기 모으기 2초 (적장 D)
 			player.set_move_input(Vector2.ZERO)
 			if not holding:
 				holding = caster.gesture_down(FINGER, Vector2.ZERO, tsec)
