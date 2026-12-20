@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SwingStripData" format=3]
 
 ; 순신 파도격 물결 칼 띠 사임당식 (12-20 메인 '칼 띠로 읽히게 가늘고 날카롭게'): draw_on 0.24초 칠함 곡선, 앞끝 = 뾰족한 붓끝
-; (taper_out 0.5, 끝 굵기 0.04), 뒤끝도 가늘게 닿음, 꼬리부터 마름.
+; (taper_out 0.5, 끝 굵기 0.04), 그어지는 동안 머리도 뾰족 (head_round 0.35 → 0.03, 붓끝이 칼 속도로 달려감), 꼬리부터 마름.
 [ext_resource type="Script" path="res://scripts/data/swing_strip_data.gd" id="1_sw"]
 
 [resource]
@@ -16,3 +16,5 @@ taper_out = 0.5
 tail_min = 0.04
 ink_peak = 0.6
 tail_lead = 0.9
+head_round = 0.35
+head_min = 0.03
