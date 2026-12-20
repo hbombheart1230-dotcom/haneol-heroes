@@ -115,7 +115,7 @@ func test_data_keeps_astra_guards() -> void:
 
 func test_no_aura_in_sims_or_without_data() -> void:
 	assert_object(GiantAura.attach(null, null, null)).is_null()
-	assert_object(GiantAura.attach(Enemy.new(), Live3DHeroData.new(), Node.new())).is_null()
+	assert_object(GiantAura.attach(auto_free(Enemy.new()), Live3DHeroData.new(), auto_free(Node.new()))).is_null()
 
 
 func test_live_soda_gets_aura_behind_body() -> void:
