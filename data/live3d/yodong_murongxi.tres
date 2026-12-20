@@ -1,6 +1,77 @@
 [gd_resource type="Resource" script_class="Live3DHeroData" format=3]
 
 [ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_7rh7t"]
+[ext_resource type="Script" path="res://scripts/art/live3d/live3d_attach_data.gd" id="att_script"]
+[ext_resource type="Texture2D" path="res://assets/live3d/murongxi/ice_shoulder.png" id="ice_sh"]
+[ext_resource type="Texture2D" path="res://assets/live3d/murongxi/ice_back.png" id="ice_bk"]
+[ext_resource type="Script" path="res://scripts/data/ember_crack_data.gd" id="ember_script"]
+
+[sub_resource type="Resource" id="Ice_0"]
+script = ExtResource("att_script")
+bone = "Spine02"
+texture = ExtResource("ice_bk")
+height = 1.3
+offset = Vector3(0, 0.05, -0.3)
+flip_h = false
+reveal_on_giant = true
+reveal_at = 0.0
+
+[sub_resource type="Resource" id="Ice_1"]
+script = ExtResource("att_script")
+bone = "RightShoulder"
+texture = ExtResource("ice_sh")
+height = 0.7
+offset = Vector3(0, 0.05, 0)
+flip_h = false
+reveal_on_giant = true
+reveal_at = 0.12
+
+[sub_resource type="Resource" id="Ice_2"]
+script = ExtResource("att_script")
+bone = "LeftShoulder"
+texture = ExtResource("ice_sh")
+height = 0.7
+offset = Vector3(0, 0.05, 0)
+flip_h = true
+reveal_on_giant = true
+reveal_at = 0.2
+
+[sub_resource type="Resource" id="Ice_3"]
+script = ExtResource("att_script")
+bone = "RightForeArm"
+texture = ExtResource("ice_sh")
+height = 0.42
+offset = Vector3(0, 0, 0)
+flip_h = false
+reveal_on_giant = true
+reveal_at = 0.32
+
+[sub_resource type="Resource" id="Ice_4"]
+script = ExtResource("att_script")
+bone = "LeftForeArm"
+texture = ExtResource("ice_sh")
+height = 0.42
+offset = Vector3(0, 0, 0)
+flip_h = true
+reveal_on_giant = true
+reveal_at = 0.4
+
+[sub_resource type="Resource" id="Ice_cracks"]
+script = ExtResource("ember_script")
+bones = PackedStringArray("Spine02", "Spine01", "LeftArm", "RightArm", "Hips", "Hips", "LeftUpLeg", "RightUpLeg")
+offsets = PackedVector2Array(-18, 12, 14, 20, 0, 6, 0, 6, -40, 30, 40, 30, 0, 40, 0, 40)
+segments = 3
+seg_len = 14.0
+glow_width = 10.0
+core_width = 3.5
+glow_color = Color(0.55, 0.66, 0.74, 0.55)
+core_color = Color(0.9, 0.95, 0.98, 0.9)
+min_k = 0.7
+breathe_hz = 0.3
+reveal_on_giant = true
+breath_bone = "Head"
+breath_offset = Vector2(0, -6)
+
 
 [resource]
 script = ExtResource("1_7rh7t")
@@ -122,4 +193,6 @@ ink = {
 }
 turn_speed = 6.0
 run_px_per_sec = 72.4
+attachments = Array[ExtResource("att_script")]([SubResource("Ice_0"), SubResource("Ice_1"), SubResource("Ice_2"), SubResource("Ice_3"), SubResource("Ice_4")])
+ember_cracks = SubResource("Ice_cracks")
 upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

@@ -14,5 +14,11 @@ extends Resource
 @export var rotation_degrees: Vector3 = Vector3.ZERO
 ## 세로축만 카메라를 보게 (어느 쪽으로 돌아도 납작한 옆면이 되지 않게). 끄면 뼈를 따라 돈다.
 @export var face_camera_y: bool = true
+## 그림 좌우 뒤집기 (한 그림을 왼쪽·오른쪽 어깨에 같이 쓸 때).
+@export var flip_h: bool = false
 ## 3D 조명을 받나 (끄면 그림 색 그대로).
 @export var shaded: bool = true
+## 거인 변신 뒤에만 (12-20 모용희 얼음 거인): 처음엔 숨기고, 변신이 커지는 동안(GiantForm) 바닥에서부터 돋아난다.
+@export var reveal_on_giant: bool = false
+## 돋아나는 차례 (0~1, 커지는 구간 안에서 이 판이 시작하는 때). 판마다 어긋나게 두면 그어지듯 차례로 돋는다.
+@export var reveal_at: float = 0.0

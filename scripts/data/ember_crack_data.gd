@@ -19,3 +19,14 @@ extends Resource
 ## 숨 쉬기: 밝기 = min_k ~ 1 사이를 금마다 다른 빠르기로 (초당 바퀴).
 @export var min_k: float = 0.55
 @export var breathe_hz: float = 0.5
+
+@export_group("변신 뒤에만 (12-20 모용희 얼음 거인)")
+## 켜면 거인 변신(GiantForm.progress)만큼만 보인다 (변신 전 0, 커지는 동안 점점).
+@export var reveal_on_giant: bool = false
+## 입김: 이 뼈(머리)에서 옅은 붓 김 몇 가닥이 피어올라 흩어진다 (빈 이름 = 없음). 3D 화면 px.
+@export var breath_bone: String = ""
+@export var breath_offset: Vector2 = Vector2.ZERO
+@export var breath_color: Color = Color(0.86, 0.92, 0.96, 0.5)
+@export var breath_every: float = 2.2
+@export var breath_rise: float = 60.0
+@export var breath_width: float = 10.0

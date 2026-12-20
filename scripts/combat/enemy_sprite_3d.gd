@@ -186,6 +186,7 @@ static func _wire(e: Enemy, d: Live3DHeroData, rig: Node) -> void:
 	BossInk.fit_giant(e)  # 초거대 테두리 화면 두께를 사람 대장과 같게 (12-20)
 	EmberCracks.attach(e, d, rig)  # 뼈를 따라가는 잉걸 금 (자료가 있을 때만, 12-20 소다)
 	e.set_meta(META, rig)
+	Live3DAttach.reveal(e, GiantForm.progress(e))  # 다시 쓰는 3D 화면: 변신 전이면 얼음 조각을 다시 숨긴다
 	if not e.has_meta(RELEASE):
 		e.set_meta(RELEASE, true)
 		e.tree_exiting.connect(_release.bind(e), CONNECT_ONE_SHOT)

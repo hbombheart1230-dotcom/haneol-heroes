@@ -11,6 +11,7 @@ var enemy: Enemy
 var rig: Node
 var _skel: Skeleton3D
 var _ids: PackedInt32Array = PackedInt32Array()
+var _breath: int = -1
 var _t: float = 0.0
 
 
@@ -43,21 +44,43 @@ func _draw() -> void:
 		return
 	if not _find_bones():
 		return
+	var vis := GiantForm.progress(enemy) if data.reveal_on_giant else 1.0
+	if vis <= 0.0:
+		return
 	var s := absf(enemy.sprite.global_transform.get_scale().x) / maxf(absf(global_transform.get_scale().x), 0.0001)
 	var b := InkBatch.new()
 	for i in _ids.size():
 		if _ids[i] < 0:
 			continue
 		var at := _to_local(_bone_px(_ids[i]) + data.offsets[i])
-		var k := lerpf(data.min_k, 1.0, 0.5 + 0.5 * sin(TAU * data.breathe_hz * _t * (1.0 + 0.37 * float(i % 4)) + float(i) * 1.9))
+		var k := vis * lerpf(data.min_k, 1.0, 0.5 + 0.5 * sin(TAU * data.breathe_hz * _t * (1.0 + 0.37 * float(i % 4)) + float(i) * 1.9))
 		var p0 := at
 		for j in data.segments:
 			var ang := path_angle(i, j)
-			var p1 := p0 + Vector2.from_angle(ang) * data.seg_len * (1.0 + data.seg_var * float((i + j) % 3) * 0.5) * s
+			var reach := clampf(vis * float(data.segments) - float(j), 0.0, 1.0)  # 변신하며 금이 마디마디 그어진다
+			if reach <= 0.0:
+				break
+			var p1 := p0 + Vector2.from_angle(ang) * data.seg_len * (1.0 + data.seg_var * float((i + j) % 3) * 0.5) * s * reach
 			b.stroke(p0, p1, data.glow_width * s, Color(data.glow_color, data.glow_color.a * k))
 			b.stroke(p0, p1, data.core_width * s, Color(data.core_color, data.core_color.a * k))
 			p0 = p1
+	if _breath >= 0:
+		_draw_breath(b, _to_local(_bone_px(_breath) + data.breath_offset), s, vis)
 	b.flush(self)
+
+
+## 입김: 머리 앞에서 옅은 붓 김 세 가닥이 피어올라 옆으로 흩어지며 사라진다 (breath_every초마다).
+func _draw_breath(b: InkBatch, at: Vector2, s: float, vis: float) -> void:
+	var ph := fposmod(_t, data.breath_every) / data.breath_every
+	if ph > 0.6:
+		return  # 쉬는 틈 (늘 뿜지 않게)
+	var u := ph / 0.6
+	var a := data.breath_color.a * vis * sin(PI * u)
+	for w in 3:
+		var side := float(w - 1)
+		var p0 := at + Vector2(side * 9.0, -data.breath_rise * 0.5 * u) * s
+		var p1 := p0 + Vector2(side * 14.0 + 10.0 * sin(TAU * u + side), -data.breath_rise * (0.35 + 0.3 * u)) * s
+		b.stroke(p0, p1, data.breath_width * s * (1.0 - 0.5 * u), Color(data.breath_color, a))
 
 
 ## 순수 로직: 금 i의 마디 j 방향 (금마다 같은 꺾임 — 씨앗 없이 번호로, 시뮬 결정성과 무관한 그림만).
@@ -83,6 +106,7 @@ func _find_bones() -> bool:
 	_ids = PackedInt32Array()
 	for i in mini(data.bones.size(), data.offsets.size()):
 		_ids.append(_skel.find_bone(data.bones[i]))
+	_breath = _skel.find_bone(data.breath_bone) if data.breath_bone != "" else -1
 	return not _ids.is_empty()  # 없는 뼈(-1)는 그릴 때 건너뛴다
 
 
