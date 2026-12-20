@@ -95,7 +95,7 @@ func test_tier_four_is_bigger_and_capped() -> void:
 
 func test_framed_follows_difficulty_and_skips_unframed_sets() -> void:
 	var fx := _fxset("waki_fx")
-	var v := fx.get_slot(SLOT.IMPACT, EnemyAttackData.Kind.PULL)
+	var v := fx.get_slot(SLOT.IMPACT, EnemyAttackData.Kind.CHARGE)  # 갈고리(PULL) 끝 소용돌이는 12-20 뺌
 	SkillGrowthData.mode = 0
 	var normal := EnemyAttackFx.framed(v, fx)
 	SkillGrowthData.mode = 2
