@@ -74,7 +74,7 @@ general = true
 script = ExtResource("2_step")
 caption = "반격"
 hint = "예고를 보고 내닫기로 피한 뒤
-곧바로 반격 칸(첫째 칸)을 누르면 강한 반격이 나갑니다"
+곧바로 반격 칸(첫째 칸)을 누르면 반격이 나갑니다"
 button_hint = "예고를 보고 내닫기로 피한 뒤
 곧바로 반격 칸(첫째 칸)을 누르면 반격이 나갑니다"
 event = &"skill_counter"
