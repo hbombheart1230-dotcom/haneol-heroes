@@ -24,5 +24,11 @@ enum Style { BRUSH, WAVE, BOLT, STARS }
 ## 길 위로 튀는 결 조각 (비면 없음)과 튀는 수.
 @export var flavor_vfx: SkillVfxData
 @export var flavor_count: int = 3
+## 사임당식 붓획 (12-20 광개토 '응'): 있으면 style 대신 brush_tex 띠가 brush 값으로 그어지고(0.24초 칠함 곡선, 붓끝 머리,
+## 꼬리부터 마름) 밑 먹(ink_color)이 같이 깔린다. 색은 brush_vfx 그림 색 차례 (비면 기본). 비면 style 그대로.
+@export var brush: SwingStripData
+@export var brush_tex: Texture2D
+@export var brush_vfx: SkillVfxData
+@export var brush_bright: float = 1.0
 ## 이보다 짧은 내닫기(px)는 획을 남기지 않는다.
 @export var min_length: float = 40.0

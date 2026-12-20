@@ -14,6 +14,13 @@ paint = {
 "pieces_on": 0.24,
 "rank": 0.6
 },
+"gwanggaeto": {
+"band": 0.15,
+"draw_on": 0.24,
+"grow": 1.35,
+"pieces_on": 0.34,
+"rank": 0.6
+},
 "shin_saimdang": {
 "critter_rank": 0.55,
 "draw_on": 0.24,

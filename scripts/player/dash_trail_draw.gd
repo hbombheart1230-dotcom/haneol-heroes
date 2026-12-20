@@ -10,6 +10,11 @@ const WAVE_STEPS := 10
 static func draw(ink: FxLayer, t: DashTrailData, from: Vector2, to: Vector2) -> void:
 	if ink == null or t == null:
 		return
+	if t.brush and t.brush_tex and Feedback.instance and Feedback.instance.decals:  # 사임당식 붓획 (DashTrailData.brush)
+		var dec := Feedback.instance.decals
+		dec.ink_shadow.add_strip(t.brush_tex, from, to, t.width, t.ink_color, t.brush.life(), false, t.brush.draw, true)
+		dec.swing(t.brush_tex, from, to, t.width * t.core, t.brush_bright, t.brush, t.brush_vfx)
+		return
 	ink.add_slash(from, to, t.width, t.life, t.ink_color)  # 밑 먹 (모든 결 공통, 옅게)
 	match t.style:
 		DashTrailData.Style.WAVE:

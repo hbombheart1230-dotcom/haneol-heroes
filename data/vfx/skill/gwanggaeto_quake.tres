@@ -28,6 +28,7 @@ bolt_time = 0.22
 bolt_height = 420.0
 bolt_color = Color(1, 0.93, 0.3, 1)
 decal = ExtResource("2_tex")
+decal_fade_in = 0.24
 decal_size = 340.0
 decal_spin = 0.6
 glow = 0.6

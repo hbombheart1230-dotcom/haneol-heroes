@@ -1,7 +1,9 @@
-[gd_resource type="Resource" script_class="DashTrailData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="DashTrailData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/dash_trail_data.gd" id="1_trail"]
 [ext_resource type="Resource" path="res://data/heroes/dash_trail/gwanggaeto_flavor.tres" id="2_flavor"]
+[ext_resource type="Resource" path="res://data/heroes/look/gw_swing.tres" id="3_sw"]
+[ext_resource type="Texture2D" path="res://assets/vfx/gw_brush_bolt.png" id="4_bolt"]
 
 [resource]
 script = ExtResource("1_trail")
@@ -11,3 +13,6 @@ stroke_color = Color(1, 0.936, 0.36, 1)
 bolt_segments = 9
 bolt_jitter = 30.0
 flavor_vfx = ExtResource("2_flavor")
+; 12-20 사임당식: 꺾인 줄 대신 붓 번개가 0.24초에 그어지며 붓끝이 달리고 꼬리부터 마름 (밑 먹 ink_color).
+brush = ExtResource("3_sw")
+brush_tex = ExtResource("4_bolt")
