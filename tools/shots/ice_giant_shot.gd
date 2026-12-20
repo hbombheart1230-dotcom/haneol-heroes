@@ -49,14 +49,18 @@ func _run() -> void:
 		sum += await _shot(out, "before_%d" % k)
 		n += 1
 	GiantForm.start(e)
-	physics_frame.connect(func() -> void: GiantForm.tick(e, 1.0 / Engine.physics_ticks_per_second) if is_instance_valid(e) else null)  # 바로 부른 우두머리엔 BossStaging이 없다
+	var g := GiantForm.of(e)
 	var d := GiantForm.data_of(e)
 	var grow_at := d.omen_delay + d.omen_time
-	await _wait(grow_at + 0.05)
-	for k in 5:  # 커지는 동안 (조각이 차례로 돋음)
+	for k in 5:  # 커지는 동안: 촬영용으로 단계를 직접 밀어 (광폭 외침 미룸과 상관없이)
+		g.stage = 2
+		g.t = grow_at + d.grow_time * float(k + 1) / 5.0
+		g._set_size(float(k + 1) / 5.0)
+		await _wait(0.15)
 		await _shot(out, "grow_%d" % k)
 		print("[grow] %d progress=%.2f" % [k, GiantForm.progress(e)])
-		await _wait(d.grow_time / 5.0)
+	g._set_size(1.0)
+	g.stage = 3
 	await _wait(0.6)
 	for k in 6:  # 변신 뒤 싸움
 		await _wait(0.5)
