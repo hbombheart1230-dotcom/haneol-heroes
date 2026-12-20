@@ -66,6 +66,8 @@ static func fall_in(fx: Node, rec: Dictionary) -> Dictionary:
 		return rec
 	var base: Color = rec.get("color", Color.WHITE)
 	var size := float(rec.get("size", 0.0))
+	rec["base_color"] = base  # 다 스민 뒤 색·크기 (시험·읽는 쪽)
+	rec["base_size"] = size
 	var ink := Color(INK.r, INK.g, INK.b, 0.0)
 	var dur := minf(SWING.draw, float(rec.get("dur", SWING.draw)))
 	var paint := func(k: float) -> void:
