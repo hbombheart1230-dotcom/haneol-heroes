@@ -20,7 +20,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var cfg := {"hero": "sejong", "modes": "", "reps": "2", "counts": "0,10,20", "slots": "tap4"}
+	var cfg := {"hero": "sejong", "reps": "2", "counts": "0,10,20", "slots": "tap4"}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=")
 		if kv.size() == 2:
@@ -36,20 +36,16 @@ func _run() -> void:
 	spawner.max_alive = 999
 	await _physics(60)
 	var spot := ShotStage.brazier_spot(main)
-	for m_s in (String(cfg["modes"]).split(",") if cfg["modes"] != "" else PackedStringArray(["-1"])):
-		if int(m_s) >= 0:
-			TestToggles.force(&"hit_stop_budget", int(m_s))
-		for slot_name in String(cfg["slots"]).split(","):
-			for n_s in String(cfg["counts"]).split(","):
-				for rep in int(cfg["reps"]):
-					await _one(hero, slot_name, int(n_s), int(m_s), rep, spot)
-	TestToggles.restore_all()
+	for slot_name in String(cfg["slots"]).split(","):
+		for n_s in String(cfg["counts"]).split(","):
+			for rep in int(cfg["reps"]):
+				await _one(hero, slot_name, int(n_s), rep, spot)
 	main.queue_free()
 	await _physics(5)
 	quit()
 
 
-func _one(hero: StringName, slot_name: String, n: int, _mode: int, rep: int, spot: Vector2) -> void:
+func _one(hero: StringName, slot_name: String, n: int, rep: int, spot: Vector2) -> void:
 	_clear()
 	await _physics(20)
 	GameTime.reset()

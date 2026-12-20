@@ -31,7 +31,7 @@ static func on_enemy_died(f: Feedback, e: Enemy, dir: Vector2, last_damage: int,
 	f.kick(dir, feel.kill_kick_px)
 	var now := GameTime.now_ms() / 1000.0  # 게임 시각 (게임은 실제 시각 그대로, 시뮬·자동 조작은 판 시각 — 처치 멈춤 간격이 기계 빠르기를 타지 않게, 12-08)
 	# 돌진 타격 처치는 멈추지 않는다 (지나가며 베기). 칼 박힘 중에도 처치 멈춤은 건다
-	if feel.kill_freeze > 0.0 and StopBudgetData.get_default().kill_freeze_on() and now - f._last_kill_freeze >= feel.kill_freeze_min_gap and f.is_inside_tree() \
+	if feel.kill_freeze > 0.0 and now - f._last_kill_freeze >= feel.kill_freeze_min_gap and f.is_inside_tree() \
 			and not DashDirection.striking and _hit_stop_on(f):  # 칼 박힘 중에도 처치 멈춤 (순신만 처치 순간이 밋밋하던 원인, docs/research/yi_swing_frames.md)
 		f._last_kill_freeze = now
 		GameTime.stop(f.get_tree(), feel.kill_freeze, 0.05, 0.0, false, 0.0, &"kill")

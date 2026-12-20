@@ -19,6 +19,7 @@ const ALLOWED := {
 	"res://scripts/combat/enemy_status_art.gd": "그림",
 	"res://scripts/combat/fight_clock.gd": "시계 자체 (판이 없을 때·판이 붙는 순간만 실제 시각)",
 	"res://scripts/data/voice_data.gd": "소리",
+	"res://scripts/store/play_purchase_backend.gd": "구매 확인 다시 시도 간격 (싸움 밖, 판 결과에 안 닿음; Google 기한이 실제 시간이라 실제 시각·ignore_time_scale이 맞음, 12-20)",
 	"res://scripts/game/frame_log.gd": "기록",
 	"res://scripts/game/hit_record_log.gd": "맞은 기록 파일 이름 (시험판만, 판 결과에 안 닿음)",
 	"res://scripts/game/run_end.gd": "결과 화면 기술 모습 줄이 떠오르는 그림 시각 (look_at_ms, 판이 끝난 뒤)",

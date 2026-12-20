@@ -1,8 +1,8 @@
 extends SceneTree
 ## 졸개 '친 순간' 군중 비용 (12-17, 메인 '군중 = S20 끊김 자리'): 무적 영웅 둘레에 졸개 N명이 계속 친다. 틀마다 그리기 호출·
-## 처리 시간(Performance.TIME_PROCESS)·층 조각 수를 재 평균·최대를 낸다. old = 스위치 '적군 효과' 지금 (끔).
-## godot --path . --resolution 360x640 --fixed-fps 60 -s res://tools/shots/troop_hit_bench.gd -- [old] [N]
-## 결과 줄: TROOPBENCH <new|old> n <N> draws_avg <f> draws_max <n> proc_ms_avg <f> proc_ms_max <f> live_avg <f> live_max <n> strikes <n>
+## 처리 시간(Performance.TIME_PROCESS)·층 조각 수를 재 평균·최대를 낸다.
+## godot --path . --resolution 360x640 --fixed-fps 60 -s res://tools/shots/troop_hit_bench.gd -- [N]
+## 결과 줄: TROOPBENCH n <N> draws_avg <f> draws_max <n> proc_ms_avg <f> proc_ms_max <f> live_avg <f> live_max <n> strikes <n>
 
 const FOES := ["waegun_soldier", "waegun_heavy", "waegun_gunner", "waegun_soldier", "waegun_captain"]
 
@@ -13,10 +13,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
-	var old := a.size() > 0 and a[0] == "old"
-	var n := int(a[1]) if a.size() > 1 else 30
-	if old:
-		TroopHitData.get_default().on = false
+	var n := int(a[0]) if a.size() > 0 else 30
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	seed(11)
 	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
@@ -49,8 +46,8 @@ func _run() -> void:
 		procs.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
 		var l := MetaRef.live(Feedback.instance, PaintFlashLayer.META) as PaintFlashLayer
 		lives.append(l.live_count() if l else 0)
-	print("TROOPBENCH %s n %d draws_avg %.1f draws_max %d proc_ms_avg %.2f proc_ms_max %.2f live_avg %.1f live_max %d strikes %d" % [
-		"old" if old else "new", n, _avg(draws), draws.max(), _avg(procs), procs.max(), _avg(lives), lives.max(),
+	print("TROOPBENCH n %d draws_avg %.1f draws_max %d proc_ms_avg %.2f proc_ms_max %.2f live_avg %.1f live_max %d strikes %d" % [
+		n, _avg(draws), draws.max(), _avg(procs), procs.max(), _avg(lives), lives.max(),
 		TroopHitFx.strike_count - s0])
 	_micro()
 	quit()

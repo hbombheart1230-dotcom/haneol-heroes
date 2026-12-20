@@ -1,7 +1,6 @@
 class_name TestToggles
 extends RefCounted
 ## 손맛 비교 스위치 (18.1, 시험판만): data/feel/test_toggles.tres의 후보마다 고른 값을 판 시작에 자원에 넣는다.
-## 후보에 parts(칸 목록)가 있으면 묶음: 차례 하나로 여러 자원 칸을 함께 바꾼다 (칸마다 values가 후보 values와 같은 차례).
 ## 고른 차례는 GameSettings.test_toggles(id → 차례)에 저장. 기본 차례면 처음 값(자원 파일 값)으로 되돌린다.
 ## Play 빌드(디버그 아님)·headless는 enabled()가 거짓 → 화면에 없고 apply도 아무것도 안 한다.
 
@@ -46,27 +45,9 @@ static func cycle(it: Dictionary) -> void:
 	GameSettings.save_settings()
 
 
-## 값 글자 (기본이면 ' 기본').
+## 값 글자: 값마다 보일 이름 (예: 시마즈 필살 '지금 / 북수'), 기본이면 ' 기본'.
 static func value_text(it: Dictionary, i: int) -> String:
-	var v: Variant = (it["values"] as Array)[i]
-	if it.has("names"):  # 값마다 보일 이름 (예: 대장 크기 '지금 / 1배')
-		return String((it["names"] as Array)[i]) + (" 기본" if i == int(it.get("default", 0)) else "")
-	var s := str(roundi(v)) if v is float and is_equal_approx(v, roundf(v)) else short(v)
-	if bool(it.get("pct", false)) and (v is float or v is int):
-		s = "%d%%" % roundi(float(v) * 100.0)
-	return s + (" 기본" if i == int(it.get("default", 0)) else "")
-
-
-## 값 하나를 짧게: 비면 '끔', 자원이면 resource_name(없으면 파일 이름) — 자원을 통째로 갈아 끼우는 후보 (예: 칼 박힘 자원).
-static func short(v: Variant) -> String:
-	if v == null:
-		return "끔"
-	if v is bool:
-		return "켬" if v else "끔"
-	if v is Resource:
-		var r := v as Resource
-		return r.resource_name if r.resource_name != "" else r.resource_path.get_file().get_basename()
-	return str(v)
+	return String((it["names"] as Array)[i]) + (" 기본" if i == int(it.get("default", 0)) else "")
 
 
 ## 판 시작 (MainWiring): 꺼져 있으면 아무것도 안 한다.
@@ -78,18 +59,10 @@ static func apply() -> void:
 	applied_summary = summary()
 
 
+## 칸 하나 (res·prop·values): 기본이면 처음 값, 아니면 values[i].
 static func _apply_one(it: Dictionary) -> void:
 	var i := chosen(it)
 	var is_default := i == int(it.get("default", 0))
-	if it.has("parts"):  # 묶음 스위치 (예: 광개토 18.9 손맛): 값 차례마다 여러 자원 칸을 함께 바꾼다
-		for part: Dictionary in it["parts"]:
-			_set_one(part, is_default, i)
-		return
-	_set_one(it, is_default, i)
-
-
-## 칸 하나 (res·prop·values): 기본이면 처음 값, 아니면 values[i].
-static func _set_one(it: Dictionary, is_default: bool, i: int) -> void:
 	var target_prop := _resolve(String(it.get("res", "")), String(it.get("prop", "")))
 	if target_prop.is_empty():
 		push_warning("TestToggles: 못 찾음 %s %s" % [it.get("res"), it.get("prop")])
@@ -135,8 +108,6 @@ static func summary() -> String:
 	for it in items():
 		var i := chosen(it)
 		var v: Variant = (it["values"] as Array)[i]
-		if it.has("parts") and it.has("names"):  # 묶음은 값(참·거짓) 대신 이름 (예: 18.9 / 지금)
-			v = String((it["names"] as Array)[i])
 		out.append("%s=%s%s" % [it["id"], v.resource_path.get_file().get_basename() if v is Resource else ("off" if v == null else str(v)),
 			"*" if i == int(it.get("default", 0)) else ""])
 	return ";".join(out) if not out.is_empty() else "-"

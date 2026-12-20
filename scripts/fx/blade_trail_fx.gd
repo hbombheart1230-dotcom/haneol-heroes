@@ -35,8 +35,7 @@ var rim_ink: float = 0.0
 ## 띠 폭 몫·점 수명 (영웅마다 heroes[id].blade_share·life, 없으면 data 값): 긴 창은 좁게.
 var share: float = 0.35
 var life: float = 0.22
-## 새 판 (heroes[id].fresh, 12-17 순신 '파도물결'): 띠 안쪽(손 쪽) → 바깥(칼끝) 색 사이와 흰 물마루·물보라 자식. gate가 끄면 지금 판.
-var fresh_gate: FxLookGate
+## 새 판 (heroes[id].fresh, 12-17 순신 '파도물결'): 띠 안쪽(손 쪽) → 바깥(칼끝) 색 사이와 흰 물마루·물보라 자식.
 var inner := Color.WHITE
 var outer := Color.WHITE
 var crest: BladeCrestFx
@@ -89,7 +88,6 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 func _fresh(f: Dictionary) -> void:
 	if f.is_empty():
 		return
-	fresh_gate = load(String(f.get("gate", ""))) as FxLookGate if ResourceLoader.exists(String(f.get("gate", ""))) else null
 	fresh_basic = float(f.get("basic", 0.0))
 	overshoot = float(f.get("overshoot", 0.0))
 	_stroke = f.get("stroke", {})
@@ -98,7 +96,6 @@ func _fresh(f: Dictionary) -> void:
 	var c := BladeCrestFx.new()
 	c.name = "BladeCrestFx"
 	c.trail = self
-	c.gate = fresh_gate
 	c.spray_tex = load(String(f["spray_tex"])) as Texture2D if f.has("spray_tex") else null
 	c.glint_tex = data.tex if data else null
 	c.glint_px = float(f.get("glint_px", 0.0))
@@ -112,7 +109,7 @@ func _fresh(f: Dictionary) -> void:
 
 
 func fresh_on() -> bool:
-	return crest != null and (fresh_gate == null or fresh_gate.fresh)
+	return crest != null
 
 
 func _on_basic(_dir: Vector2) -> void:
@@ -198,10 +195,7 @@ func _draw() -> void:
 	var n := _pts.size()
 	if n < 2 or data.tex == null:
 		return
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
+	var s := BrushStrip.new()
 	var two := fresh_on()  # 새 판: 칼끝(바깥) 옅은 남색, 손 쪽(안) 진한 남색 — 파도 단면, 꺾임은 둥글게
 	var src := BladeCrestFx.smooth(_pts) if two else _pts
 	n = src.size()
@@ -213,20 +207,11 @@ func _draw() -> void:
 		var w := 1.0 - age  # 끝으로 갈수록 칼끝 쪽으로 좁아진다
 		if two and overshoot > 0.0:  # 새로 나온 몫은 넘쳤다가 돌아온다
 			w *= 1.0 + overshoot * sin(clampf(age / 0.3, 0.0, 1.0) * PI)
-		pts.append(to_local(tip))
-		pts.append(to_local(tip.lerp(base, w)))
-		var u := float(i) / float(n - 1)
-		uvs.append(Vector2(u, 0.0))
-		uvs.append(Vector2(u, 1.0))
 		var fade := 1.0 - age * age
 		var c := Color(color, color.a * fade)
-		cols.append(Color(outer, outer.a * fade) if two else c)
-		cols.append(Color(inner, inner.a * fade) if two else c)
-		if i > 0:
-			var k := i * 2
-			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
-		PackedFloat32Array(), data.tex.get_rid())
+		s.pair(to_local(tip), to_local(tip.lerp(base, w)), float(i) / float(n - 1),
+			Color(outer, outer.a * fade) if two else c, Color(inner, inner.a * fade) if two else c)
+	s.flush(self, data.tex)
 
 
 ## 시험용: 지금 띠 점 수.

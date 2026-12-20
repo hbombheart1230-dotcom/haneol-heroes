@@ -32,6 +32,9 @@ func after_test() -> void:
 ## 0.4.4처럼 본 기록 칸이 없는 옛 저장: 여는 영상·공통 이야기를 이미 본 것으로 (깔아 덮어도 다시 안 나옴).
 func test_old_save_without_keys_counts_as_seen() -> void:
 	var cfg := ConfigFile.new()
+	cfg.set_value("game", "cleared_stages", PackedStringArray())  # 20.16까지 저장은 진행 핵심 칸을 늘 함께 썼다
+	cfg.set_value("game", "hero_clears", {})
+	cfg.set_value("game", "stage_records", {})
 	cfg.set_value("game", "hero_id", "gwanggaeto")
 	cfg.save(GameSettings.settings_path)
 	GameSettings.opening_seen = false

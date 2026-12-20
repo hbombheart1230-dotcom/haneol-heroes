@@ -21,7 +21,6 @@ const SUMMON := &"boss_frame_summon"
 ## 그로기가 끝난 시각 (쉼, groggy_rest_max): 그 뒤 우두머리가 칠 때까지 게이지가 안 깎인다.
 const REST := &"boss_frame_rest"
 const REST_N := &"boss_frame_rest_strikes"  # 쉼 시작 때 친 횟수 (늘면 그 뒤에 침 — 시계와 무관, 검토 12-13)
-static var _knobs := {}  # 시뮬 맞춤 손잡이 환경 값 (디버그만, 한 번 읽음)
 const PATH := "res://data/combat/boss_frame.tres"  # 기본 틀 (preload 아님: 틀 → 무리 부르기 → 적 데이터 → 이 스크립트 고리를 끊음)
 
 
@@ -127,21 +126,10 @@ static func level_mult(f: BossFrameData, mode: int) -> float:
 ## 체크 동안 게이지 깎기 배율 (상대하는 영웅 id).
 static func check_k(e: Enemy, f: BossFrameData, cc: bool = false) -> float:
 	if cc and f.check_cc_k > 0.0 and BossCheckWindows.simple(f) and not BossCheckWindows.on(f):
-		var ce := _knob("HH_CHECK_CC_K")  # 시뮬 맞춤 손잡이
-		return float(ce) if ce.is_valid_float() else f.check_cc_k  # 막대: 묶임 몫은 따로 (영웅 차이는 HeroData.break_cc_mult)
+		return f.check_cc_k  # 막대: 묶임 몫은 따로 (영웅 차이는 HeroData.break_cc_mult)
 	var p := MetaRef.valid(e.target) as Player if e else null
 	var id: StringName = p.hero.id if p and p.hero else &""
-	var env := _knob("HH_CHECK_K_" + String(id).to_upper()) if id != &"" else ""  # 시뮬 맞춤 손잡이
-	return float(env) if env.is_valid_float() else f.check_k.get(id, f.check_k_default)
-
-
-## 시뮬 맞춤 손잡이 (디버그 빌드만): 환경 값을 처음 한 번만 읽는다 (맞을 때마다 읽지 않음).
-static func _knob(key: String) -> String:
-	if not OS.is_debug_build():
-		return ""
-	if not _knobs.has(key):
-		_knobs[key] = OS.get_environment(key)
-	return _knobs[key]
+	return f.check_k.get(id, f.check_k_default)
 
 
 ## 무력화 길이 (BossBreak.open, 틀이 있을 때): 체크 안이면 그로기, 아니면 휘청.

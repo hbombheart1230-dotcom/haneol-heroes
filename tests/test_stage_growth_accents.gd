@@ -19,15 +19,15 @@ func test_each_flat_step_now_adds_art() -> void:
 	var sj := _look("sejong")
 	for st in [1, 2, 3]:
 		assert_float(_weight(sj, st + 1)).override_failure_message("정음진 %d→%d" % [st, st + 1]).is_greater(_weight(sj, st))
-	var dial := _look("sejong_sundial")
+	var dial := _look("sejong_sundial_new")
 	for st in [1, 2, 3]:
 		assert_int(dial.active(st + 1).size()).is_greater(dial.active(st).size())
 	assert_float(_weight(_look("gw_quake"), 2)).is_greater(_weight(_look("gw_quake"), 1))
-	assert_float(_weight(_look("gw_conqueror"), 4)).is_greater(_weight(_look("gw_conqueror"), 3))
+	assert_float(_weight(_look("gwanggaeto_conq_new"), 4)).is_greater(_weight(_look("gwanggaeto_conq_new"), 3))
 
 
 func test_looks_are_attached_and_picked() -> void:
-	for pair in [["gwanggaeto_quake_ring_land", "gw_quake"], ["gwanggaeto_conqueror", "gw_conqueror"], ["sejong_sundial", "sejong_sundial"]]:
+	for pair in [["gwanggaeto_quake_ring_land", "gw_quake"], ["gw_new/conqueror_new", "gwanggaeto_conq_new"], ["sj_new/sundial_new", "sejong_sundial_new"]]:
 		var v := load("res://data/vfx/skill/%s.tres" % pair[0]) as SkillVfxData
 		assert_object(v.stage_look).is_same(_look(pair[1]))
 		assert_bool(v.growth).is_true()

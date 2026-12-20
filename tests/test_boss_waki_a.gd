@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 와키자카 A (메인 12-13): 무력화 막대 — 흰 창 없이 셈 내내 × check_k × check_bar_k_mult로 깎고, 0이면 필살 취소 + 그로기.
-## 깃발 A — 군기 세운 수·알림, 꺾으면 게이지 break_cut 깎기, 꺼지면(HH_FLAG_A=0) 깎기 없음. 공유 자원은 사본으로만.
+## 깃발 A — 군기 세운 수·알림, 꺾으면 게이지 break_cut 깎기, 틀에 깃발이 없으면 깎기 없음. 공유 자원은 사본으로만.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BOSS := preload("res://data/enemies/waegun_commander.tres")
@@ -36,8 +36,6 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	OS.set_environment("HH_WAKI_SIMPLE", "")
-	OS.set_environment("HH_FLAG_A", "")
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 
@@ -55,7 +53,7 @@ func _boss() -> Enemy:
 
 func test_file_defaults_are_new_way() -> void:
 	assert_bool(FRAME_FILE.check_simple_bar).is_true()
-	assert_int(FRAME_FILE.check_window_count).is_greater(0)  # 흰 창 값은 남겨 둠 (스위치로 되돌림)
+	assert_int(FRAME_FILE.check_window_count).is_greater(0)  # 흰 창 값은 남겨 둠 (check_simple_bar 끄면 되돌림)
 	assert_float(FLAG_FILE.break_cut).is_equal(0.35)
 	assert_str(FLAG_FILE.prompt_text).is_equal("깃발을 꺾어라")
 	for p in ["boss_frame", "boss_frame_fast", "boss_frame_vfast"]:
@@ -65,12 +63,9 @@ func test_file_defaults_are_new_way() -> void:
 func test_simple_bar_turns_windows_off_and_uses_bar_k() -> void:
 	assert_bool(BossCheckWindows.on(frame)).is_false()
 	assert_float(BossCheckWindows.k_mult(frame)).is_equal(frame.check_bar_k_mult)
-	OS.set_environment("HH_WAKI_SIMPLE", "0")  # 시뮬 비교: 흰 창 (디버그만)
+	frame.check_simple_bar = false  # 흰 창
 	assert_bool(BossCheckWindows.on(frame)).is_true()
 	assert_float(BossCheckWindows.k_mult(frame)).is_equal(frame.check_window_k_mult)
-	frame.check_simple_bar = false
-	OS.set_environment("HH_WAKI_SIMPLE", "")
-	assert_bool(BossCheckWindows.on(frame)).is_true()
 
 
 func test_check_hits_drain_whole_time_then_groggy() -> void:
@@ -104,8 +99,8 @@ func test_flag_plant_counts_and_break_cuts_gauge() -> void:
 	assert_float(r0 - BossBreak.ratio(b)).is_equal_approx(frame.flag.break_cut, 0.01)
 
 
-func test_flag_a_off_counts_but_does_not_cut() -> void:
-	OS.set_environment("HH_FLAG_A", "0")
+func test_no_flag_counts_but_does_not_cut() -> void:
+	frame.flag = null
 	var b := _boss()
 	var w: Enemy = sp.spawn_at(FLAG, Vector2(100, 0))
 	w.set_physics_process(false)

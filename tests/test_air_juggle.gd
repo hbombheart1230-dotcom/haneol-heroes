@@ -179,7 +179,7 @@ func test_hero_data_wiring() -> void:
 				assert_float(s.air_pop_px).is_equal(0.0)
 
 
-## 데이터 enabled 끔 (시뮬 짝 측정 HH_AP_AIR_JUGGLE=0): 띄우기·다시 띄우기·내리꽂기·살짝 뜸 모두 없음.
+## 데이터 enabled 끔: 띄우기·다시 띄우기·내리꽂기·살짝 뜸 모두 없음.
 func test_switch_off() -> void:
 	var e := _enemy()
 	AirJuggle.data().enabled = false

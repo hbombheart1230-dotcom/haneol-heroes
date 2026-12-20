@@ -1,7 +1,7 @@
 extends SceneTree
 ## 거인 실제 크기 재기 (메인 12-17 '소다 초대형 안 들어갔다'): 판의 우두머리를 진짜 생성 길로 세우고 보이는 몸 높이(텍스처 알파 영역 × 배율)를
 ## 영웅과 비교해 찍는다 ([giant-probe] BODY … ratio). 내보낸 pck에도 그대로: godot --main-pack <sparsepck> -s <이 파일 절대 경로> -- …
-## godot --path . --resolution 720x1280 -s res://tools/shots/giant_probe.gd -- <out 폴더> <전장> <영웅> [frenzy] [noframe] [at=<y>]
+## godot --path . --resolution 720x1280 -s res://tools/shots/giant_probe.gd -- <out 폴더> <전장> <영웅> [frenzy] [at=<y>]
 
 func _initialize() -> void:
 	_run()
@@ -13,8 +13,7 @@ func _run() -> void:
 	var stage := StringName(a[1])
 	var hero := StringName(a[2])
 	var frenzy := a.has("frenzy")
-	var noframe := a.has("noframe")  # 거인 화면 맞추기 끔 (전후 비교)
-	var tag := "_noframe" if noframe else ""
+	var tag := ""
 	var at_y := INF  # at=<y>: 우두머리를 그 y로 옮겨 찍기 (거인 자리 후보)
 	for x: String in a:
 		if x.begins_with("at="):
@@ -32,8 +31,6 @@ func _run() -> void:
 	GameSettings.hero_picked = true
 	GameSettings.opening_seen = true
 	GameSettings.story_enabled = false
-	GameSettings.test_toggles["giant_frame"] = 1 if noframe else 0  # 시험판 스위치가 자료를 다시 쓸 때도 같게
-	GiantFrameData.get_default().enabled = not noframe
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 60:

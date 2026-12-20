@@ -81,6 +81,9 @@ func test_winning_after_skipping_is_recorded_only() -> void:
 func test_saved_and_old_save_is_empty() -> void:
 	var path := "user://test_defeat_lesson_%d.cfg" % OS.get_process_id()
 	var old := ConfigFile.new()
+	old.set_value("game", "cleared_stages", PackedStringArray())  # 20.16까지 저장은 진행 핵심 칸을 늘 함께 썼다
+	old.set_value("game", "hero_clears", {})
+	old.set_value("game", "stage_records", {})
 	old.set_value("game", "hero_id", "yi_sun_sin")  # 예전 저장: lesson_* 없음
 	old.save(path)
 	GameSettings.lesson_heroes = PackedStringArray(["x"])

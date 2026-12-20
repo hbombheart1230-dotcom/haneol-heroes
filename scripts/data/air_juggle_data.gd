@@ -1,7 +1,7 @@
 class_name AirJuggleData
 extends Resource
 ## 띄워서 패기 (사용자 12-16 광개토 안 B): 잡몹만 띄우고, 공중에서 맞으면 다시 띄우고, 강타가 내리꽂는다.
-## enabled: 데이터로만 끄는 칸 (화면 시험 스위치 없음, 12-17 '위로'가 기본) — 시뮬 짝 측정 HH_AP_AIR_JUGGLE=0도 이것.
+## enabled: 데이터로만 끄는 칸 (화면 시험 스위치 없음, 12-17 '위로'가 기본).
 ## 어떤 기술이 띄우는지는 영웅 데이터 칸 (기술 air_launch_px·air_hold·air_pop_px, 평타 air_relift·air_slam).
 
 const PATH := "res://data/combat/air_juggle.tres"
@@ -74,8 +74,6 @@ static func get_default() -> AirJuggleData:
 		_cached = load(PATH) as AirJuggleData if ResourceLoader.exists(PATH) else null
 		if _cached == null:
 			_cached = AirJuggleData.new()
-		if OS.is_debug_build() and OS.get_environment("HH_AP_AIR_JUGGLE") == "0":
-			_cached.enabled = false  # 짝 측정 '전' (시뮬만, 시험 스위치 '끔' 차례와 같음)
 	return _cached
 
 

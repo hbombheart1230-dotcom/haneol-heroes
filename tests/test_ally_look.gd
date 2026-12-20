@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 ## 아군 지원 모습 (12-16 안 가·나·다·라, AllyLookData): 켜면 그림만 바뀐다. 역사 장면(12-16 안 가)이 쓰는 한산·경복궁 모습은 켜 두고,
-## 기병(말 리그 정하기 전)·불려 온 영웅(그대로 두기로)은 꺼 둔다.
+## 기병(말 리그 정하기 전)은 꺼 둔다.
 
-const LOOKS := ["hansan", "silla", "gyeongbok", "summon"]
+const LOOKS := ["hansan", "silla", "gyeongbok"]
 const ON_BY_DEFAULT := ["hansan", "gyeongbok"]
 const SHOWS := ["hansan_ships", "silla_riders", "gyeongbok_singijeon"]
 
@@ -15,7 +15,6 @@ func test_looks_default_and_wired() -> void:
 		assert_float(l.ring_life).is_less_equal(0.15)  # 충격은 0.15초 이하
 	for s in SHOWS:
 		assert_object((load("res://data/vfx/ally/%s.tres" % s) as AllyShowData).look).is_not_null()
-	assert_object((load("res://data/summon/home_summon.tres") as HomeSummonData).ally_look).is_not_null()
 
 
 func test_no_red_or_gold_outside_fire() -> void:

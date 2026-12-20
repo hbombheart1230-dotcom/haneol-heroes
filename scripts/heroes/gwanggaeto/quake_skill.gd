@@ -22,7 +22,7 @@ extends SkillDef
 @export var ring_crack: FanWaveData
 ## 지진 (사용자 20.13 '가', 12-18): 원일 때 가운데 쾅 자국 + 사방 갈라짐이 한 박자에 그어진다 (적 밑, 금빛 없음). 비면 없음.
 @export var earth: EarthCrackData
-## 여러 장 효과 (12-17, 스위치 '여러 장 효과' 새로): 착지 충격파가 칸을 넘기며 퍼진다 (원일 때). 비면 없음.
+## 여러 장 효과 (12-17): 착지 충격파가 칸을 넘기며 퍼진다 (원일 때). 비면 없음.
 @export var flip_cue: FlipbookCue
 ## 화면 흔들림 배율 (박자마다 흔들림 × 이것). 사용자 12-13 '4타 범위·이펙트 키워': 범위 ×1.3과 같은 비율.
 @export var shake_mult: float = 1.0

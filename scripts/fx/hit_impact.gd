@@ -69,7 +69,7 @@ static func on_swing(step: int) -> void:
 	var d := data()
 	if d.thud_sfx != &"":
 		fb.play(d.thud_sfx, 0.03, HitImpactData.at_f(d.pitch, step, 1.0), 1.0)  # 퍽 소리는 1 밑으로 내리지 않는다
-	BigMoment.basic_hit(fb, step, HitImpactData.at_i(d.haptic_ms, step, 12), HitImpactData.at_f(d.haptic_amp, step, 0.35))
+	BigMoment.basic_hit(fb, HitImpactData.at_i(d.haptic_ms, step, 12), HitImpactData.at_f(d.haptic_amp, step, 0.35))
 
 
 ## 닿기 spark_lead초 전에 칼끝(사거리 앞쪽, 가슴 높이)에 작은 흰 불꽃 (게임 시간 기준).

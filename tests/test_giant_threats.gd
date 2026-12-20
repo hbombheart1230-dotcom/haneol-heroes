@@ -173,23 +173,3 @@ func test_murongxi_transforms_at_frenzy() -> void:
 	assert_object(_stomp(list)).is_not_null()
 	assert_float((list[0] as EnemyAttackData).radius).is_equal_approx((d.patterns[0] as EnemyAttackData).radius * f.reach_mult, 0.001)
 	assert_int(GiantForm.reach_list(e, list).filter(func(a: EnemyAttackData) -> bool: return a.resource_name == "giant_stomp").size()).is_equal(1)  # 두 번 붙이지 않음
-
-
-## 대장 압박 시험 스위치 (12-17 boss-press, 와키식 설정)를 켜도 거인 그대로: 발 구르기는 모든 목록에 (예고만 와키식 큰 수로),
-## 모용희 변신 자료가 남고 (모용희 발 구르기는 변신 뒤 reach_list가 붙인다) 광폭에 변신한다.
-func test_press_mode_keeps_giants() -> void:
-	OS.set_environment("HH_BOSS_MODE", "press")
-	var c := BossModePick.apply(_d(SODA))
-	for list: Array in [c.patterns] + c.phases.map(func(ph: BossPhaseData) -> Array: return ph.patterns):
-		var s := _stomp(list)
-		assert_object(s).is_not_null()
-		assert_float(s.windup).is_greater_equal(0.75)
-	var m := BossModePick.apply(_d(MURONG))
-	OS.set_environment("HH_BOSS_MODE", "")
-	assert_object(m.boss_feel.giant_form).is_not_null()
-	var e: Enemy = sp.spawn_at(m, Vector2.ZERO)
-	e.set_physics_process(false)
-	e.target = player
-	e.health.current = int(e.health.max * 0.45)
-	BossPhases.on_damaged(e)
-	assert_bool(GiantForm.on(e)).is_true()

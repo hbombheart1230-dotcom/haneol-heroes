@@ -218,4 +218,4 @@ func unacked_tokens() -> PackedStringArray:
 func _schedule_on_tree(delay: float, cb: Callable) -> void:
 	var n := host_node()
 	if n and n.is_inside_tree():
-		n.get_tree().create_timer(delay).timeout.connect(cb)
+		n.get_tree().create_timer(delay, true, false, true).timeout.connect(cb)  # 실제 시간: 멈춤·time_scale 무시 (구매 확인 기한은 실제 3일)

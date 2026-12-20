@@ -52,10 +52,8 @@ func test_stage_adds_no_new_art() -> void:
 	assert_int(look.final_x_from_stage).is_greater_equal(0)
 	for slot in ["tap", "dash", "charge", "counter"]:
 		var seq := (hero.kit.get(slot) as SkillDef).fx_beats as FxBeatSeq
-		for sq in [seq, seq.fresh_seq if seq else null]:
-			if sq == null:
-				continue
-			for bt: FxBeat in sq.beats:
+		if seq:
+			for bt: FxBeat in seq.beats:
 				assert_int(bt.from_stage).override_failure_message("%s 박자 from_stage" % slot).is_less_equal(0)
 				for lv: int in LEVELS:
 					assert_int(GrowthStep.n(bt.count_by_stage, lv, 1)).is_equal(GrowthStep.n(bt.count_by_stage, 0, 1))

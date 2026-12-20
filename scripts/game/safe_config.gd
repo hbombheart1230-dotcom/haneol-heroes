@@ -63,7 +63,9 @@ static func save(cfg: ConfigFile, path: String) -> Error:
 		err = DirAccess.copy_absolute(tmp, path) if backed else err
 		if err == OK and _parse(path) == null:
 			err = ERR_FILE_CORRUPT
-		DirAccess.remove_absolute(tmp)
+		if err == OK:
+			DirAccess.remove_absolute(tmp)
+		# 옮기기·복사 다 실패: 확인된 임시 파일을 남긴다 (본 파일이 없으면 다음 시작 때 복구 후보, astra 20.17 빌드)
 	return err
 
 
@@ -156,11 +158,21 @@ static func _probe(path: String, legacy: bool = true) -> Array:
 	if c.load(path) != OK:  # 열리는데 못 읽었으면 내용이 깨진 것, 열리지도 않으면 못 읽음
 		return [Probe.BAD if FileAccess.open(path, FileAccess.READ) != null else Probe.UNREADABLE, null]
 	if not c.has_section_key(META, SUM_KEY):
-		if legacy:
-			for sec in c.get_sections():
-				if sec != META and not c.get_section_keys(sec).is_empty():
-					return [Probe.GOOD, c]  # 옛 저장 (확인 글 전): [meta] 밖 값이 하나라도 있어야
+		if legacy and _legacy_whole(c):
+			return [Probe.GOOD, c]  # 옛 저장 (확인 글 전)
 		return [Probe.BAD, null]
 	if str(c.get_value(META, SUM_KEY)) != checksum(c):
 		return [Probe.BAD, null]
 	return [Probe.GOOD, c]
+
+
+## 옛 저장 (확인 글 전, 20.16까지)이 잘리지 않았나: 진행 핵심 칸이 다 있어야 (astra 20.17 빌드 — 설정 한 줄만 남은 잘린 파일을 받지 않음).
+## 0.4.1(첫 배포, 11-26)부터 저장은 이 칸들을 늘 함께 썼다. legacy로 읽는 것은 진행 파일뿐 (구매 파일은 legacy = false).
+const LEGACY_NEED := [["game", "cleared_stages"], ["game", "hero_clears"], ["game", "stage_records"]]
+
+
+static func _legacy_whole(c: ConfigFile) -> bool:
+	for k: Array in LEGACY_NEED:
+		if not c.has_section_key(k[0], k[1]):
+			return false
+	return true

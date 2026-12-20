@@ -123,7 +123,7 @@ func test_truncated_but_parsable_file_is_rejected_by_checksum() -> void:
 	assert_object(SafeConfig._parse(path)).is_null()
 	_write(path, "[meta]\nsave_version=1\n")  # 버전 칸까지만 쓰고 꺼진 파일
 	assert_object(SafeConfig._parse(path)).is_null()
-	_write(path, "[game]\ncleared_stages=PackedStringArray(\"a\")\n")  # 확인 글 없는 옛 저장: 본 파일은 받고 임시 파일은 안 받음
+	_write(path, "[game]\ncleared_stages=PackedStringArray(\"a\")\nhero_clears={}\nstage_records={}\n")  # 확인 글 없는 옛 저장: 본 파일은 받고 임시 파일은 안 받음
 	assert_object(SafeConfig._parse(path)).is_not_null()
 	assert_object(SafeConfig._parse(path, false)).is_null()
 	var floats := ConfigFile.new()  # 실수 값도 저장 → 읽기 뒤 확인 글이 맞는다
@@ -202,7 +202,7 @@ func test_explicit_settings_path_has_its_own_purchase_file() -> void:
 
 
 func test_old_save_moves_full_unlocked_into_the_purchase_file() -> void:
-	_write(GameSettings.settings_path, "[game]\ncleared_stages=PackedStringArray(\"a\")\n\n[store]\nfull_unlocked=true\n")
+	_write(GameSettings.settings_path, "[game]\ncleared_stages=PackedStringArray(\"a\")\nhero_clears={}\nstage_records={}\n\n[store]\nfull_unlocked=true\n")
 	_load_progress()
 	assert_bool(GameSettings.full_unlocked).is_true()  # 시험판(디버그)에서는 그대로
 	assert_str(PurchaseStore.source).is_equal(PurchaseStore.SOURCE_LEGACY)
@@ -362,3 +362,19 @@ func test_only_good_temp_is_kept_as_backup_before_the_next_save() -> void:
 	DirAccess.remove_absolute(path)  # 이번 저장이 남지 못한 것처럼
 	assert_array(Array(_load_progress())).contains_exactly(["a"])
 	assert_int(GameSettings.last_load).is_equal(SafeConfig.Loaded.FROM_BACKUP)
+
+
+## astra 20.17 빌드: 20.16 옛 저장(확인 글 없음)이 잘려 설정 칸만 남으면 옛 저장으로 받지 않고 백업을 쓴다.
+func test_truncated_old_save_uses_the_backup() -> void:
+	var path := GameSettings.settings_path
+	var whole := "[sound]\nsfx_volume=0.5\n\n[game]\ncleared_stages=PackedStringArray(\"a\", \"b\")\nhero_clears={}\nstage_records={}\n"
+	_write(path, whole)
+	assert_object(SafeConfig._parse(path)).is_not_null()  # 다 써진 옛 저장은 받는다
+	_write(SafeConfig.backup_path(path), whole)
+	_write(path, "[sound]\nsfx_volume=0.5\n")  # [game] 앞에서 잘림
+	assert_object(SafeConfig._parse(path)).is_null()
+	_write(path, "[sound]\nsfx_volume=0.5\n\n[game]\ncleared_stages=PackedStringArray(\"a\", \"b\")\n")  # 진행 칸 중간에서 잘림
+	assert_object(SafeConfig._parse(path)).is_null()
+	assert_array(Array(_load_progress())).contains_exactly(["a", "b"])
+	assert_int(GameSettings.last_load).is_equal(SafeConfig.Loaded.FROM_BACKUP)
+

@@ -1,9 +1,8 @@
 extends GdUnitTestSuite
-## 여러 장 효과 (FlipbookData · FlipbookFx · FlipbookCue · 스위치, 12-17): 칸 시각·머묾·반복·칸 UV·타격 칸 신호·놓기.
+## 여러 장 효과 (FlipbookData · FlipbookFx · FlipbookCue, 12-17): 칸 시각·머묾·반복·칸 UV·타격 칸 신호·놓기.
 
 const HAERYONG := "res://data/vfx/flipbook/haeryong_apex.tres"
 const HAERYONG_CUE := "res://data/vfx/flipbook/haeryong_cue.tres"
-const SWITCH := "res://data/vfx/flipbook/flipbook_switch.tres"
 
 
 func _fb(n := 6, fps := 10.0) -> FlipbookData:
@@ -106,7 +105,6 @@ func test_data_files_load() -> void:
 	assert_bool(d.hit_frames.size() > 0).is_true()
 	var c := load(HAERYONG_CUE) as FlipbookCue
 	assert_object(c.flipbook).is_same(d)
-	assert_object(load(SWITCH) as FlipbookSwitch).is_not_null()
 
 
 func test_haeryong_wears_cue() -> void:
@@ -115,7 +113,7 @@ func test_haeryong_wears_cue() -> void:
 	assert_object(s).is_not_null()
 	# 12-17: 정점 터짐은 기술 훅(flip_cue) 대신 박자(용 머리 끝 자리)에 건다 — yi-fx-compose haeryong_n n9
 	assert_object(s.flip_cue).is_null()
-	var fresh := (s.fx_beats as FxBeatSeq).fresh_seq
+	var fresh := s.fx_beats as FxBeatSeq  # 12-20 스위치 접음: 새 박자(fresh_seq)가 기본 박자
 	var has := false
 	for b in fresh.beats:
 		if b.flip and b.flip.flipbook == load("res://data/vfx/flipbook/haeryong_apex.tres"):
@@ -123,27 +121,15 @@ func test_haeryong_wears_cue() -> void:
 	assert_bool(has).is_true()
 
 
-func test_toggle_listed() -> void:
-	var ids := []
-	for it in TestToggles.items():
-		ids.append(String(it.get("id", "")))
-	assert_bool(ids.has("fx_flipbook")).is_true()
-
-
 func test_cue_on_from_first_stage() -> void:
 	assert_int(FlipbookCue.new().from_stage).is_equal(0)  # 성장 단계는 0부터 (해룡참 처음 단계에도 나온다)
 	assert_int((load(HAERYONG_CUE) as FlipbookCue).from_stage).is_equal(0)
 
 
-func test_cue_off_when_switch_now() -> void:
+func test_cue_on() -> void:
 	var c := load(HAERYONG_CUE) as FlipbookCue
-	var keep := FlipbookSwitch._d
-	FlipbookSwitch._d = FlipbookSwitch.new()
 	assert_bool(FlipbookFx.cue_on(c, 0)).is_true()
-	FlipbookSwitch._d.on = false
-	assert_bool(FlipbookFx.cue_on(c, 0)).is_false()  # 지금: 예전 휘감는 용 그대로
 	assert_bool(FlipbookFx.cue_on(null, 4)).is_false()
-	FlipbookSwitch._d = keep
 
 
 func test_first_offsets_cells() -> void:

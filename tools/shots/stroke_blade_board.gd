@@ -22,13 +22,7 @@ var player: Player
 var caster: SkillCaster
 
 
-var yi_gate: FxLookGate
-
-
 func _initialize() -> void:
-	if OS.has_environment("HH_YI_FRESH"):  # 스위치 '순신 효과' (12-17 칼끝 물마루 전/후): 1 = 새로, 0 = 지금
-		yi_gate = load("res://data/feel/yi_fx_gate.tres") as FxLookGate  # 붙잡아 둔다 (안 붙잡으면 풀렸다가 다시 읽혀 기본값)
-		yi_gate.fresh = OS.get_environment("HH_YI_FRESH") == "1"
 	_run()
 
 

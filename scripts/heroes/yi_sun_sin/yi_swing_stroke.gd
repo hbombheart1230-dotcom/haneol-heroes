@@ -2,7 +2,7 @@ class_name YiSwingStroke
 extends RefCounted
 ## 순신 효과 '사임당식' (12-18 사용자 '그림은 정리판', 메인 '사임당 방식은 눈에 보이게 다'): 정리판이 그리는 그림 종류·자리·개수 그대로,
 ## 그리는 방식만 사임당 (saimdang_method.md): 띠는 사임당 띠(꼬리 → 머리 칠함 곡선, 머리 부풂·꼬리 0.75, 꼬리부터 마름),
-## 터짐 그림은 StrokeReveal 사임당 칠함 + StrikePeak 부풂. 판정·피해는 각 기술 그대로. 켜짐 = 스위치 '순신 효과' 사임당식 (기본).
+## 터짐 그림은 StrokeReveal 사임당 칠함 + StrikePeak 부풂. 판정·피해는 각 기술 그대로. 켜짐 = 사임당식 띠 값이 있을 때 (12-20 스위치 접음).
 
 
 static func on() -> bool:
@@ -47,10 +47,10 @@ static func swell(t: float, into: float, to: float) -> float:
 	return lerpf(1.0, to, 1.0 - (1.0 - k) * (1.0 - k))
 
 
-## 끝 해일 띠를 쓰는가 (사임당식·정리판): 그러면 한 장 파도 그림은 숨김 (판정은 그대로).
+## 끝 해일 띠를 쓰는가: 그러면 한 장 파도 그림은 숨김 (판정은 그대로).
 static func wave_on() -> bool:
 	var f := YiFinisherFrame.get_default()
-	return f.swing_wave_tex != null and (f.swing_wave if on() else (f.clean_wave if f.mode == YiFinisherFrame.Mode.CLEAN else null)) != null
+	return on() and f.swing_wave_tex != null and f.swing_wave != null
 
 
 ## 사임당식 끝 해일: 머리가 마지막 큰 칼(total초) 판정 순간 앞줄 적 너머에 닿아 가장 굵고 진하게, 그 전에 칠해지기 시작.
@@ -64,10 +64,10 @@ static func waves_ahead(ctx: SkillContext, s: BladeStormSkill, center: Vector2, 
 
 
 ## 끝 해일 하나: 한 장 파도 그림 대신 물 띠가 영웅 → 앞줄 적 너머(wave_len px)를 꼬리 → 머리로 칠해지며 나아감
-## (사임당식 swing_wave: 판정 순간 머리 도착, 정리판 clean_wave: 판정 순간부터 0.08초). 먹 윤곽 먼저, 물 띠 위에.
+## (사임당식 swing_wave: 판정 순간 머리 도착). 먹 윤곽 먼저, 물 띠 위에.
 static func wave(s: BladeStormSkill, center: Vector2, dir: Vector2) -> void:
 	var f := YiFinisherFrame.get_default()
-	var sw := f.swing_wave if on() else f.clean_wave
+	var sw := f.swing_wave if on() else null
 	if sw == null or f.swing_wave_tex == null:
 		return
 	var w := f.swing_wave_w

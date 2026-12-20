@@ -89,6 +89,9 @@ func test_toggles_flip_and_persist() -> void:
 func test_dev_stats_start_off_and_ignore_old_key() -> void:
 	# 화면 아래 "대시 미달…" 같은 개발용 글자는 처음엔 끔. 예전 키(처음 값 켬)로 저장된 폰도 꺼진 채로.
 	var cfg := ConfigFile.new()
+	cfg.set_value("game", "cleared_stages", PackedStringArray())  # 20.16까지 저장은 진행 핵심 칸을 늘 함께 썼다
+	cfg.set_value("game", "hero_clears", {})
+	cfg.set_value("game", "stage_records", {})
 	cfg.set_value("display", "show_stats", true)
 	cfg.save(GameSettings.settings_path)
 	GameSettings.show_stats = true

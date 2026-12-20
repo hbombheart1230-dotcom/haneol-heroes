@@ -26,7 +26,7 @@ static func is_giant(e: Enemy, d: GiantFrameData) -> bool:
 static func attach(e: Enemy) -> GiantFrame:
 	var d := GiantFrameData.get_default()
 	var fb := Feedback.instance
-	if d == null or not d.enabled or GameTime.clock.is_valid() or fb == null or fb.camera == null:
+	if d == null or GameTime.clock.is_valid() or fb == null or fb.camera == null:
 		return null
 	if not d.ids.has(e.data.id) and GiantForm.data_of(e) == null:
 		return null

@@ -109,7 +109,7 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		BodyMotion.lunge(ctx.player, self, dir)
 	var targets := fan_targets(ctx, center, dir)
 	var frame := YiFinisherFrame.get_default()
-	if dragon and not frame.is_now():  # 순신 4타 틀 정리판 A·사임당식 (12-18): 그림 층·판정 시각·멈춤 자리만 다름
+	if dragon:  # 순신 4타 틀 사임당식 (12-18, 12-20 스위치 접음): 그림 층·판정 시각·멈춤 자리
 		return YiFinisherCast.cast(self, ctx, center, dir, targets, frame)
 	var head: InkDragonFx = null
 	var look := HaeryongLook.get_default()
@@ -193,14 +193,10 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 			return
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
-		var look := HaeryongLook.get_default()
-		var frame := YiFinisherFrame.get_default()
-		if dragon and not frame.is_now():  # 12-18 '칼질 우선': 다시 벨 때도 칼끝 용만 (물마루 뺌)
-			YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, frame.clean_dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level))
-		elif dragon and look.rebeat_dragon:
-			look.shape(InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level))
-		elif dragon == null or look.rebeat_crest:
-			look.shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level))
+		if dragon:  # 12-18 '칼질 우선': 다시 벨 때도 칼끝 용만 (물마루 뺌)
+			YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level))
+		else:
+			HaeryongLook.get_default().shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level))
 		for en in BeatHits.alive(fan_targets(ctx, center, dir)):
 			if push > 0.0:
 				ComboSteps.push_out(en, center, 0.0, push)

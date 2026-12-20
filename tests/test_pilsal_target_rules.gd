@@ -31,12 +31,10 @@ func test_keg_counts_hits() -> void:
 	assert_bool(w.health.is_dead()).is_true()
 
 
-func test_soda_switch_has_keg() -> void:
-	var set := load("res://data/enemies/boss_modes/tsushima_pirate_chief.tres") as BossModeSet
-	assert_int(set.modes.size()).is_equal(3)
-	assert_str(String(set.modes[2].id)).is_equal("keg")
-	var f := set.modes[2].frame as BossFrameData
+## 12-20 사용자 고름: 소다 필살 = 화약통이 원본 틀 (스위치·설정 묶음 지움).
+func test_soda_frame_is_keg() -> void:
+	assert_object(BossModePick.set_for(&"tsushima_pirate_chief")).is_null()
+	var f := (load("res://data/enemies/tsushima_pirate_chief.tres") as EnemyData).boss_feel.frame
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
 	assert_str(f.pilsal_answer.hint).is_equal("화약통을 터뜨려라")
-	assert_object(set.pick).is_same(set.modes[0])

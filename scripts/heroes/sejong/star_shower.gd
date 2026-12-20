@@ -43,12 +43,11 @@ func add_core_visual(at: Vector2, scale: float) -> void:
 	var head := at - Vector2(0, cs * skill.rain_head_k)
 	ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height * skill.core_fall_scale * scale), head, d, cs, 90.0, skill.rain_color)
 	var v := skill.shower_vfx
-	var lv := skill.vfx_level
 	var r := skill.splash_radius * skill.core_radius_mult * scale
 	var sfx := skill.core_sfx[0] if not skill.core_sfx.is_empty() else &""
 	_tail_timers.append(TickDelay.after(ctx.player.get_parent(), d, func() -> void:
 		if v:
-			StarRayFx.burst(v, at, Vector2.DOWN, lv, r, 0.0)
+			StarRayFx.burst(at, r)  # 코드 붓 빛살·별 부스러기 (12-20)
 		if sfx != &"" and Feedback.instance:
 			Feedback.instance.play(sfx, 0.0, 1.2)))
 
@@ -165,8 +164,7 @@ func _land(at: Vector2, core: bool, i: int) -> int:
 				_struck[id] = true
 	var burst := skill.rain_hit_vfx if skill.rain_hit_vfx and not core and skill.rain_count() > 0 else skill.shower_vfx
 	if burst:
-		var blv := skill.vfx_level + (skill.core_vfx_gain if core else 0)
-		StarRayFx.burst(burst, at, Vector2.DOWN, blv, r + skill.star_burst_edge_px, r)  # '여러 장 효과' 새로면 코드 붓 빛살·별 부스러기 (방법 2)
+		StarRayFx.burst(at, r + skill.star_burst_edge_px)  # 코드 붓 빛살·별 부스러기 (12-20 '성좌진 코드 빛살' 새로로 접음)
 	if skill.shower_ring_time > 0.0 and ctx.fx and is_instance_valid(ctx.fx):
 		ctx.fx.add_ring(at, r, skill.shower_ring_time * (1.5 if core else 1.0), skill.shower_ring_color)
 	if Feedback.instance:

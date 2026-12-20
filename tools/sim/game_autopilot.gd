@@ -163,15 +163,7 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 				print("[vs-det-check] seed %d miss %d: %s" % [int(s), roundi(float(m) * 100.0), "same" if a == b else "DIFF %s | %s" % [str(a), str(b)]])
 			var ty: VsTally = r.get("_tally")
 			if ty:
-				print(ty.hits_line("game", lab, float(m), int(s)))
-				print(ty.waves_line("game", lab, float(m), int(s)))
-				print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
-				var bl := ty.boss_line("game", lab, float(m), int(s))
-				if bl != "":
-					print(bl)
-				var dl := ty.death_line("game", lab, float(m), int(s))
-				if dl != "":
-					print(dl)
+				print(ty.report_lines("game", lab, float(m), int(s), r))
 
 
 func _settings(hero_path: String) -> void:
@@ -287,6 +279,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	if zh:
 		zh.hopped.connect(func(_i: int) -> void: r["hops"] += 1)
 	var tally := VsTally.new()
+	tally.attach_game(m, r, {"mode": "game", "diff": plan().get("difficulty", "normal"), "view": "%dx%d" % [root.size.x, root.size.y], "speed": "x%d" % K, "limit": "%.0f" % _limit})
 	var tell := TellLog.new()  # HH_AP_TELL=1: 예고 빈도·원거리 박자 [vs-tell] (12-09)
 	tell.start(self); var reach := ReachTally.begin(self, p)  # HH_AP_REACH=1: 친 적이 화면 안이었나 [vs-reach] (세종 12-16)
 	r["_tell"] = tell
@@ -298,6 +291,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	physics_frame.connect(step)
 	while m.state.is_playing() and m.state.elapsed < _limit and is_instance_valid(p):
 		if m.is_choosing():
+			VsTally.note_cards(r, m.seal_choice.choices, 0)
 			m.seal_choice.pick(0)  # 첫 장 (시뮬 RunGrowth와 같음)
 		if absf(GameTime.base - K) > 0.001 and not m.is_choosing():
 			GameTime.set_base(K)

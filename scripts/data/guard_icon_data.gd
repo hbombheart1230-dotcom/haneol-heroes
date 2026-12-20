@@ -1,11 +1,10 @@
 class_name GuardIconData
 extends Resource
 ## 머리 위 막힘 방패 (사용자 20.10 "방패나 이런거 머리위에", 메인 12-17): 우두머리·정예 이상이 막는 동안 머리 위 작은 붓 방패,
-## 막힌 타마다 한 번 뛴다. 몸 위 표시(회색 먹 획·'막힘' 글자)는 이것이 켜지면 그리지 않는다. 시험 스위치 '막힘 표시'.
+## 막힌 타마다 한 번 뛴다. 방패가 뜬 적은 몸 위 표시(회색 먹 획·'막힘' 글자)를 그리지 않는다.
 
 const PATH := "res://data/feel/guard_icon.tres"
 
-@export var on: bool = true
 @export var texture: Texture2D
 ## 방패 그림 지름 (px, 화면 기준 — 몸 크기와 무관하게 같은 크기로 읽히게).
 @export var size_px: float = 54.0
@@ -45,5 +44,4 @@ static func get_default() -> GuardIconData:
 
 
 static func enabled() -> bool:
-	var d := get_default()
-	return d.on and d.texture != null
+	return get_default().texture != null

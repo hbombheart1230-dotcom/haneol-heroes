@@ -64,7 +64,6 @@ static func reset_all() -> void:
 
 ## 판 새로 시작·장면 다시 불러오기: 기준 1.0, 걸린 멈춤과 감시도 바로 끊는다 (묶기 설정은 그대로, reset_all 참고).
 static func reset() -> void:
-	StopBudget.reset()
 	CastFreeze.reset()
 	_stop_until_ms = 0
 	_last_end_ms = -1000000
@@ -122,9 +121,6 @@ static func stop(tree: SceneTree, duration: float, scale: float = 0.05, ramp: fl
 			_log(0.0, scale, false, tag, asked, "once_per_cast")
 			return
 	var merged := merge_gap_ms > 0 and not keep_merged and not important and not is_stopped() and duration < merge_keep_s and now_ms() - _last_end_ms < merge_gap_ms
-	if not merged and not important and StopBudgetData.get_default().budget_on():  # 타격 멈춤 예산 (이름 붙은 순간은 빼고)
-		duration = StopBudget.allow(now_ms(), duration, _stop_until_ms, StopBudgetData.get_default())
-		merged = duration <= 0.0
 	_log(duration, scale, merged, tag, asked, "merged" if merged else "")
 	if merged:
 		return

@@ -1,7 +1,6 @@
 extends SceneTree
 ## 졸개·정예·중장 '친 순간' 앞뒤 낱장 (12-17): 무적 순신 앞에 병종 하나씩 세워 공격하게 둔다 — 졸병·총수·중갑·기병·정예·중장.
-## 시험 스위치 '적군 효과' 값은 자료 파일 그대로, old면 '지금' (TroopHitData.on 끔).
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/troop_hit_shots.gd -- <out> [old]
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/troop_hit_shots.gd -- <out>
 ## 결과 <out>/t<nnn>.png (매 칸, 절반 크기) + 칠 때마다 "STRIKE <적 id> <칸>" 출력.
 
 const FOES := ["waegun_soldier", "waegun_gunner", "waegun_heavy", "yodong_rider", "waegun_captain", "waegun_elite"]
@@ -25,8 +24,6 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	_out = a[0]
 	DirAccess.make_dir_recursive_absolute(_out)
-	if a.size() > 1 and a[1] == "old":
-		TroopHitData.get_default().on = false
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	seed(5)
 	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")

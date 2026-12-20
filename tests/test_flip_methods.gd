@@ -72,6 +72,13 @@ func test_star_rays_differ_per_star() -> void:
 	VfxRng.reset()
 
 
+## 12-20 사용자 '성좌진 코드 빛살' 새로로 접음: 별자리 별 맞음은 그림 별 없이 별가루만 (터짐은 StarRayFx 코드 빛살).
+func test_constellation_impact_has_no_star_picture() -> void:
+	var c := (load("res://data/heroes/sejong.tres") as HeroData).kit.charge as ConstellationSkill
+	assert_object(c.vfx_impact).is_not_null()
+	assert_object(c.vfx_impact.decal).is_null()
+
+
 ## 뇌진격 '지진' (사용자 20.13 '가', 12-18): 단계 성장은 갈래 수·길이만, 고르지 않은 갈래, 곁가지는 늦게 그어진다.
 func test_quake_earth_grows_by_branches_and_length() -> void:
 	var d := ((load(GW) as HeroData).kit.tap as QuakeSkill).earth

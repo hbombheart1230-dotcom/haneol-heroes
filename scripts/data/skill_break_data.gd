@@ -6,7 +6,7 @@ extends Resource
 ## 기술 번호: 1번 4타 기술(TAP)·2번 내닫기 뒤(DASH)·4번 덜 모은 기 모으기 = mult, 3번 반격 = counter_mult, 4번 다 모음 = full_charge_mult.
 ## 틀에 이 자원이 없으면(null) 지금 규칙 그대로 (다른 우두머리 불변).
 
-## 끄면 지금 규칙 (시험 스위치 '기술 무력화', 시뮬은 HH_SKILL_BREAK=0 — 둘 다 디버그 빌드만).
+## 끄면 지금 규칙 (데이터로만).
 @export var enabled: bool = true
 ## 1·2번 (그리고 덜 모은 4번) 기술 타격의 게이지 배율 (평타 = 1).
 @export var mult: float = 3.5

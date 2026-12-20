@@ -299,7 +299,7 @@ func _draw_strip(s: Dictionary) -> void:
 	var sw: SwingStripData = s.get("swing")
 	var k := sw.shown(t) if sw else minf(t / float(s["reveal"]), 1.0)
 	if s.get("ease", false):  # 사임당 칠함 곡선: 빨리 긋고 끝에서 느려짐
-		k = 1.0 - pow(1.0 - k, 2.0)
+		k = StrokeReveal.ease_out(k)
 	var life := sw.alive(t) if sw else 1.0 - t / float(s["life"])
 	var w := float(s["w"]) * (sw.volume(t) * sw.width_k if sw else 1.0)
 	var br := float(s["bright"]) * (sw.ink(t) * sw.bright_k if sw else 1.0)

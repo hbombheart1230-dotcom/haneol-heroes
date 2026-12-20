@@ -11,7 +11,7 @@ static var _tree: SceneTree
 
 static func on_hit(e: Enemy) -> void:
 	var d := BigMomentData.get_default()
-	if not d.on or d.stop_shake_px <= 0.0 or GameTime.clock.is_valid() or e.sprite == null or not e.is_inside_tree():
+	if d.stop_shake_px <= 0.0 or GameTime.clock.is_valid() or e.sprite == null or not e.is_inside_tree():
 		return
 	if not (e.heavy_pending or e.hit_power == HitReaction.Power.BIG):
 		return
