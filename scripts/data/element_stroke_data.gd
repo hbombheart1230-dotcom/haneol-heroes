@@ -1,0 +1,108 @@
+class_name ElementStrokeData
+extends Resource
+## 대장 원소 붓 획 한 벌 (사임당 틀, 12-20 와키 바람): 판정 길을 따라 붓 띠가 그어지고(draw_on, 1-(1-k)²) 굵어지며(1.0 → grow)
+## 머문 뒤 꼬리부터 마른다 (StrokeReveal 재질). 한 장 그림을 쌓지 않는다 — 박자마다 획 하나 + 흩날리는 먹 가루.
+## 등급(BossFxFrame.tier, 보통 3 · 어려움·지옥 4)은 모양으로만: 뒤따르는 획 수·가루 수. 그림은 Codex image_gen.
+
+@export_group("획")
+## 획 띠 그림 (가로 = 꼬리 → 날카로운 끝).
+@export var body_tex: Texture2D
+## 획 폭(px, 크기 배율 곱).
+@export var width_px: float = 64.0
+## 부채 반지름 대비 획이 지나는 반지름.
+@export var radius_k: float = 0.78
+## 부채 각 대비 획이 쓸고 가는 각 (1 = 판정 끝에서 끝까지).
+@export var sweep_k: float = 1.0
+## 길 따라 굵기: 꼬리 몫·끝 몫 (끝은 날카롭게 가늘어짐).
+@export var tail_w: float = 0.55
+@export var tip_w: float = 0.2
+@export var tint: Color = Color(1, 1, 1, 0.95)
+@export_group("시간")
+## 그어짐 (사임당 draw_on 0.24).
+@export var draw_on: float = 0.24
+## 굵기 1.0 → grow (사임당 1.35, ease-out) — 그어지는 동안 자라 칼 닿은 박자에 가장 굵고, 그 뒤 그대로.
+@export var grow: float = 1.35
+## 나올 때 이미 칠해진 몫 (칼 닿는 순간 획이 거의 다 보이게 — 순신 정점 붓 터짐 splash_start와 같은 뜻, Codex 12-20).
+@export var start_k: float = 0.0
+@export var hold: float = 0.14
+## 칼 닿은 뒤 마를 때까지 굵기가 이 몫까지 가늘어짐 (빨리 식는 칼바람, Codex 12-20).
+@export var thin_to: float = 1.0
+@export var dry: float = 0.36
+## 칼 닿은 뒤 획 전체가 쓸어 가는 쪽으로 더 나아감 (rad, travel_time초 동안 ease-out) — 바람이 지나가는 움직임 (Codex 12-20).
+@export var travel: float = 0.0
+@export var travel_time: float = 0.132
+## 꼬리는 travel의 이 몫만 나아감 (앞끝 1) — 굳은 초승달이 아니라 앞이 더 끌려 나가며 휘어짐.
+@export var travel_tail: float = 1.0
+## 호를 현(곧은 줄) 쪽으로 펴는 몫 (0 = 호 그대로). 바람 줄이 동심 호(물결)로 읽히지 않게 (12-20 메인).
+@export var straighten: float = 0.0
+## 둘레(ring) 획: 반지름이 길 따라 안쪽 몫 → 바깥 몫 (판정 고리 안쪽~바깥 사이, 나선이라 원만 있지 않게).
+@export var ring_span := Vector2(0.45, 1.0)
+## 꼬인 줄 (12-20 갈고리 당기기, ElementStrokeFx.twist): 길이 따라 감기는 바퀴 수, 흔들림 폭 = 판정 띠 폭 × twist_amp_k.
+## 둘레 갈래마다 흔들림 몫 (0 = 고르게): 각 ±15°·길이 ±25%·굵기 ±30% × vary (찍어 낸 바람개비처럼 안 보이게).
+@export var vary: float = 0.0
+@export var twist_turns: float = 2.5
+@export var twist_amp_k: float = 0.6
+@export_group("뒤따르는 획 (등급)")
+## 등급(0~4)별 획 수 (본 획 포함). 보통 3 → 2, 어려움·지옥 4 → 3.
+@export var strokes_by_tier: PackedInt32Array = PackedInt32Array([1, 1, 2, 2, 3])
+## 뒤따르는 획: 시차(초), 굵기 배율, 본 획 반지름 대비 배율 (차례대로, 모자라면 마지막 값).
+@export var echo_delay: float = 0.05
+@export var echo_width_k: float = 0.5
+@export var echo_radius: PackedFloat32Array = PackedFloat32Array([0.85, 1.08, 0.92])
+## 뒤따르는 획 그림 (비면 본 획 그림) — 회청 결로 본 획과 가장자리를 가른다.
+@export var echo_tex: Texture2D
+## 뒤따르는 획은 본 획에서 떨어져 끝이 엇갈림: 쓸어 가는 각을 이 범위 몫으로 줄이고 그만큼 앞뒤로 민다 (VfxRng).
+@export var echo_trim: Vector2 = Vector2(0.55, 0.85)
+## 바람 줄이 본 획을 앞질러 나감: 쓸어 가는 쪽으로 반각의 이 몫만큼 (VfxRng 0.6~1배), 끝에서 바깥으로 이만큼 더 벌어짐 (흩어짐).
+@export var echo_lead: float = 0.0
+@export var echo_flare: float = 0.0
+@export_group("먹 가루")
+## 가루 그림 (Codex image_gen, 가로 = 바람 방향).
+@export var dust_tex: Texture2D
+## 등급별 가루 수.
+@export var dust_by_tier: PackedInt32Array = PackedInt32Array([3, 3, 4, 5, 7])
+## 가루 하나 크기(px)·속도(px/s)·수명(초). 획 끝이 지난 자리에서 결 방향으로 날아감.
+@export var dust_size: Vector2 = Vector2(90, 45)
+@export var dust_speed: Vector2 = Vector2(160, 320)
+@export var dust_life: Vector2 = Vector2(0.45, 0.8)
+@export var dust_tint: Color = Color(1, 1, 1, 0.85)
+@export_group("닿음 붓 터짐")
+## 칼 닿는 순간 획 머리에서 결 방향으로 튀는 짧은 가루 (한 박자에 쾅): 수·크기 배율·수명(초).
+@export var snap_count: int = 0
+## 터짐 그림 (비면 가루 그림) — 가늘고 끝이 날카로운 붓털.
+@export var snap_tex: Texture2D
+@export var snap_size_k: float = 1.8
+@export var snap_life: float = 0.06
+## 두 번째 터짐 (닿은 뒤 snap2_delay초, 나아간 획 머리에서): 수 (0 = 없음).
+@export var snap2_count: int = 0
+@export var snap2_delay: float = 0.075
+## 바람 베임 (12-20 메인 (가)): 닿은 뒤 cut_at초부터 cut_life초 동안 획 머리에 붙어 결 방향으로 찢겨 날리는 흰 붓털 한 장. null = 없음.
+@export var cut_tex: Texture2D
+## 크기 (px, 가로 = 결 방향). 뭉친 매듭(그림 왼쪽)이 머리에 오게 그림.
+@export var cut_size := Vector2(300, 120)
+@export var cut_at: float = 0.033
+@export var cut_life: float = 0.1
+
+
+func strokes(tier: int) -> int:
+	return strokes_by_tier[clampi(tier, 0, strokes_by_tier.size() - 1)] if strokes_by_tier.size() > 0 else 1
+
+
+func dust(tier: int) -> int:
+	return dust_by_tier[clampi(tier, 0, dust_by_tier.size() - 1)] if dust_by_tier.size() > 0 else 0
+
+
+func life() -> float:
+	return draw_on + hold + dry
+
+
+## i번째 뒤따르는 획의 반지름 배율 (0 = 본 획).
+func echo_r(i: int) -> float:
+	if i <= 0 or echo_radius.is_empty():
+		return 1.0
+	return echo_radius[mini(i - 1, echo_radius.size() - 1)]
+
+
+## 칠함 진행이 start_k인 나이 (1-(1-k)²의 역): 획은 이 나이로 태어난다.
+func start_age() -> float:
+	return (1.0 - sqrt(clampf(1.0 - start_k, 0.0, 1.0))) * draw_on

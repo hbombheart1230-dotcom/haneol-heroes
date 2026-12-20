@@ -38,6 +38,8 @@ var _paint: Node2D
 var _paint_scroll: Node2D
 ## 부모 VfxDecals의 붓 고리가 먹 노드(_ink)에 그려지는 중 (부모가 매 틱 먼저 넣는다).
 var rings_busy: bool = false
+## 칠함 차례 세기 ≥ 0이면 그 값 (적 효과 층: 대장 원소 붓, BossBrush.rank).
+var paint_rank: float = -1.0
 
 
 func _init(p_stage: SkillStageFeel = null) -> void:
@@ -131,7 +133,7 @@ func pieces(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, size: float
 		rot = 0.0
 	var light := float(pl.get("light", 1.0))
 	var life := maxf(d.decal_time * float(pl.get("time", 1.0)), d.piece_sweep + stage.piece_settle + 0.25)
-	_sets.append({"data": d, "pos": pos, "rot": rot, "start": start, "size": size, "grow": pl.get("grow", d.decal_grow),
+	_sets.append({"data": d, "pos": pos, "rot": rot, "start": start, "size": size, "grow": BossBrush.grow_of(d, pl.get("grow", d.decal_grow)),
 		"glow_k": pl.get("glow_k", d.glow_size), "flash_k": pl.get("flash_k", stage.flash_scale * 1.3),
 		"flash": d.piece_flash * light, "core": pl.get("core", 1.0), "band_k": pl.get("band_k", 1.0),
 		"t": 0.0, "life": life, "bright": d.bright_for(level), "glow": d.glow_for(level) * light,
@@ -240,10 +242,15 @@ func _painting(st: Dictionary) -> bool:
 
 func _draw_paint(scroll: bool) -> void:
 	var layer := _paint_scroll if scroll else _paint
-	StrokeReveal.sync_paint(layer.material as ShaderMaterial)
+	StrokeReveal.sync_paint(layer.material as ShaderMaterial, paint_rank)
 	for st in _sets:
 		var d: SkillVfxData = st["data"]
-		if _painting(st) and (d.piece_mode == SkillVfxData.PieceMode.SCROLL) == scroll:
+		if _painting(st) and not scroll and BossBrush.sweeps(d):  # 대장 원소 붓: 조각 대신 결 따라 한 획
+			var t := float(st["t"])
+			var size := float(st["size"]) * lerpf(1.0, float(st["grow"]), 1.0 - pow(1.0 - t / float(st["life"]), 2.0))
+			BossBrush.fan(layer.get_canvas_item(), d.decal_at(t), d, st["pos"], size, float(st["rot"]),
+				StrokeReveal.progress(t, StrokeReveal.pieces_on(d)), d.ink_color(float(st["bright"]), 1.0), float(st["start"]))
+		elif _painting(st) and (d.piece_mode == SkillVfxData.PieceMode.SCROLL) == scroll:
 			_drawer.draw_set(self, st, layer, StrokeReveal.progress(float(st["t"]), StrokeReveal.pieces_on(d)))
 
 

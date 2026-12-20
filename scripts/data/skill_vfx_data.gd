@@ -90,6 +90,12 @@ func has_bolt() -> bool:
 @export var strip_width: float = 110.0
 @export var strip_time: float = 0.5
 @export var strip_reveal: float = 0.15
+## 붓 획 그어짐 결 (대장 원소 붓 12-20, BossBrush): 그림이 결 따라 그어지는 몫(바퀴, 0 = 결 없음 → 가운데서 번짐)과
+## 시작 각(바퀴, 그림의 +x = 0). 초승달은 한 끝 → 다른 끝, 고리는 한 바퀴. StrokeReveal이 이 그림을 들였을 때만 쓴다.
+@export var paint_sweep: float = 0.0
+@export var paint_from: float = 0.0
+## 결이 가운데에서 바깥으로 (터짐 고리: 붓 튐이 밖으로 그어짐). 그러면 paint_from = 달리기 시작하는 반지름 몫 (그림 지름 대비, 0.5 = 끝).
+@export var paint_out: bool = false
 ## 띠 빛: 흰 심·양옆 빛 번짐·그을린 길·길 위 벼락 (12-17 효과 손질, StripLightData). 비면 없음.
 @export var strip_light: StripLightData
 

@@ -1,0 +1,83 @@
+class_name BossElementFx
+extends RefCounted
+## 대장 원소 그림 고르기·걸기 (12-20, 스위치 '대장 원소'): 새로이고 대장 벌에 원소(EnemyFxSet.element)가 있으면 그 꼴의 휘두름 그림 대신
+## 원소 붓 획(ElementStrokeFx)을 건다. 판정·시간은 그대로 (EnemyAttackFx.strike가 정한 자리·방향을 읽기만).
+
+## 부채꼴 연타가 번갈아 쓸리게 적마다 붙이는 표 (다음 쪽).
+const SIDE_META := &"element_side"
+static var _marks := {}
+
+
+## 예고 시작 (EnemyAttackFx.windup): 칼끝 붓 띠를 붙여 둔다 (휘두르는 구간에만 그림).
+static func windup(e: Enemy) -> void:
+	EnemyBladeTrail.ensure(e)
+
+
+## 예고 기운: 새로이고 원소에 모여드는 바람 줄이 있으면 몸 둘레에 긋고 true (부르는 쪽은 벌의 예고 그림을 뺀다).
+static func gather(e: Enemy, fx: EnemyFxSet, tier: int, size_k: float) -> bool:
+	if fx == null or fx.element == null or fx.element.gather == null or not BossElementSwitch.is_on():
+		return false
+	var f := Feedback.instance
+	if f == null or f.fx == null:
+		return false
+	var r := fx.element.gather_r * size_k
+	return not ElementStrokeFx.ring(f.fx, fx.element.gather, e.global_position, e.attack.aim_dir, r.x, r.y, tier,
+		size_k).is_empty()
+
+
+## 원소 획을 걸었으면 true (부르는 쪽은 그 꼴의 휘두름 그림을 그리지 않는다).
+static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2, tier: int, size_k: float) -> bool:
+	if fx == null or fx.element == null or d == null or not BossElementSwitch.is_on():
+		return false
+	var s := fx.element.strike_for(int(d.kind))
+	var f := Feedback.instance
+	if s == null or f == null or f.fx == null:
+		return false
+	if d.kind == EnemyAttackData.Kind.CONE:
+		var side := next_side(e)
+		return not ElementStrokeFx.cone(f.fx, s, origin, e.attack.aim_dir, d.radius, d.angle_degrees, side, tier,
+			size_k).is_empty()
+	if d.kind == EnemyAttackData.Kind.SHOCKWAVE:
+		return not ElementStrokeFx.ring(f.fx, s, origin, e.attack.aim_dir, d.radius, d.ring_inner, tier,
+			size_k).is_empty()
+	if d.kind == EnemyAttackData.Kind.PULL:
+		return not ElementStrokeFx.twist(f.fx, s, origin, e.attack.aim_dir, d.length, d.width, tier, size_k).is_empty()
+	if d.kind == EnemyAttackData.Kind.SLAM:
+		return not ElementStrokeFx.ring(f.fx, s, e.attack.target_point, e.attack.aim_dir, d.radius, 0.0, tier,
+			size_k).is_empty()
+	return false
+
+
+## 원소 획이 그 꼴의 휘두름 그림을 갈아 끼우나 (부채꼴·둘레). 당기기·내려찍기는 갈고리·깃발 그림 위에 바람만 더한다.
+static func replaces_art(d: EnemyAttackData) -> bool:
+	return d != null and (d.kind == EnemyAttackData.Kind.CONE or d.kind == EnemyAttackData.Kind.SHOCKWAVE)
+
+
+## 원소 획과 같이 그릴 덩어리 그림 (지금 그림의 바람판, 없으면 null).
+static func art(fx: EnemyFxSet, d: EnemyAttackData) -> SkillVfxData:
+	if fx == null or fx.element == null or d == null:
+		return null
+	if d.kind == EnemyAttackData.Kind.SHOCKWAVE:
+		return fx.element.ring_art
+	return fx.element.cone_art if d.kind == EnemyAttackData.Kind.CONE else null
+
+
+## 예고 자리 바닥 자국 (BossFxFrame.mark_vfx): 새로이고 원소에 자국 그림이 있으면 그 그림으로 바꾼 판.
+static func mark(fx: EnemyFxSet, fr: BossFxFrame) -> SkillVfxData:
+	var m := fr.mark_vfx(fx) if fr else null
+	if m == null or fx.element == null or fx.element.mark_art == null or not BossElementSwitch.is_on():
+		return m
+	var w: SkillVfxData = _marks.get(fx)
+	if w == null:
+		w = m.duplicate()
+		w.ground_art = fx.element.mark_art
+		_marks[fx] = w
+	return w
+
+
+## 이 적의 다음 쓸 쪽 (+1, -1, +1 …).
+static func next_side(e: Node) -> float:
+	var s := float(e.get_meta(SIDE_META)) if e.has_meta(SIDE_META) else -1.0
+	s = -s
+	e.set_meta(SIDE_META, s)
+	return s

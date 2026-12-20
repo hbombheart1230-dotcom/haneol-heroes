@@ -21,6 +21,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/vfx/scorch.png" id="fresh_mark"]
 [ext_resource type="Resource" path="res://data/vfx/flipbook/waki_gale_cue.tres" id="flip_gale"]
+[ext_resource type="Resource" path="res://data/vfx/element/waki_wind.tres" id="element"]
 [sub_resource type="AtlasTexture" id="A_band"]
 atlas = ExtResource("3_atlas")
 region = Rect2(512, 512, 512, 128)
@@ -48,6 +49,8 @@ ground_art = ExtResource("t_ground")
 
 [sub_resource type="Resource" id="E_slash"]
 script = ExtResource("2_vfx")
+paint_sweep = 0.86
+paint_from = -0.43
 count = 0
 decal = ExtResource("t_slash")
 decal_size = 420.0
@@ -70,6 +73,8 @@ sizes = PackedFloat32Array(0.95, 1.1)
 
 [sub_resource type="Resource" id="V_slash"]
 script = ExtResource("2_vfx")
+paint_sweep = 0.86
+paint_from = -0.43
 count = 4
 aim = 0
 speed = Vector2(180, 460)
@@ -139,6 +144,9 @@ ground_art = ExtResource("t_ground")
 
 [sub_resource type="Resource" id="E_snap"]
 script = ExtResource("2_vfx")
+paint_sweep = 1.0
+paint_from = 0.22
+paint_out = true
 count = 0
 decal = ExtResource("t_snap")
 decal_size = 380.0
@@ -161,6 +169,9 @@ sizes = PackedFloat32Array(0.95, 1.1)
 
 [sub_resource type="Resource" id="V_snap"]
 script = ExtResource("2_vfx")
+paint_sweep = 1.0
+paint_from = 0.22
+paint_out = true
 count = 4
 aim = 0
 speed = Vector2(180, 460)
@@ -201,6 +212,9 @@ ground_color = Color(0.13, 0.11, 0.09, 0.75)
 
 [sub_resource type="Resource" id="E_flag"]
 script = ExtResource("2_vfx")
+paint_sweep = 1.0
+paint_from = 0.22
+paint_out = true
 count = 0
 decal = ExtResource("t_flag")
 decal_size = 420.0
@@ -223,6 +237,9 @@ sizes = PackedFloat32Array(0.8, 1.1)
 
 [sub_resource type="Resource" id="V_flag"]
 script = ExtResource("2_vfx")
+paint_sweep = 1.0
+paint_from = 0.22
+paint_out = true
 count = 4
 aim = 0
 speed = Vector2(180, 460)
@@ -378,6 +395,7 @@ link_color = Color(0.82, 0.92, 1, 0.9)
 lit_ramp = ExtResource("ramp_wae")
 phase = SubResource("V_flag")
 hit_boost = 1.15
+element = ExtResource("element")
 strip_width_k = 1.8
 windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
 plant_decal_time = 0.35

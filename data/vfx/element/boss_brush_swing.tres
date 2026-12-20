@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SwingStripData" format=3]
+
+; 대장 원소 붓 띠 (12-20 사용자 '바꿔', BossBrush.swing): 갈고리 줄·직선 띠를 사임당식으로 — 0.24초 칠함 곡선으로 그어지며 앞끝은 붓끝처럼 가늘고,
+; 다 그은 순간 가장 굵고 진하며, 꼬리부터 갉아져 마른다. 순신 정리판(yi_swing_hit)과 같은 틀, 그림만.
+[ext_resource type="Script" path="res://scripts/data/swing_strip_data.gd" id="1_sw"]
+
+[resource]
+script = ExtResource("1_sw")
+draw = 0.24
+peak_at = 1.0
+hold = 0.08
+dry = 0.36
+swell = Vector2(0.6, 0.85)
+taper_in = 0.08
+taper_out = 0.35
+tail_min = 0.15
+ink_peak = 0.45
+tail_lead = 0.9
+head_round = 0.3
+head_min = 0.12

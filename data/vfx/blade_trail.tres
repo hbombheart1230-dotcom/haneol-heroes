@@ -5,6 +5,19 @@
 
 [resource]
 script = ExtResource("1_bt")
+enemies = {
+"waegun_commander": {
+"after": 0.18,
+"blade_share": 0.4,
+"bone": "RightHand",
+"color": Color(0.84, 0.89, 0.91, 0.95),
+"edge": Color(0.05, 0.07, 0.09, 1),
+"lead": 0.12,
+"life": 0.2,
+"rim_ink": 0.9,
+"tip": Vector3(-22.77, 67.34, 4.36)
+}
+}
 heroes = {
 "gwanggaeto": {
 "blade_share": 0.55,
