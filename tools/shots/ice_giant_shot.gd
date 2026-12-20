@@ -54,7 +54,7 @@ func _run() -> void:
 	await _wait(grow_at + 0.05)
 	for k in 5:  # 커지는 동안 (조각이 차례로 돋음)
 		await _shot(out, "grow_%d" % k)
-		print("[grow] %d progress=%.2f" % [k, GiantForm.progress(e)])
+		print("[grow] %d art=%.3f" % [k, e.art_mult])
 		await _wait(d.grow_time / 5.0)
 	await _wait(0.6)
 	for k in 6:  # 변신 뒤 싸움
