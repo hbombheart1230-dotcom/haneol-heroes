@@ -37,7 +37,7 @@ func test_groggy_after_dodge_by_choice() -> void:
 
 
 func test_switches_are_listed_and_default_to_now() -> void:
-	var want := {"boss_answer_noryang_shimazu": 2}  # 12-20: 대장 필살 스위치는 시마즈만 남음
+	var want := {"boss_answer_noryang_shimazu": 3}  # 12-20: 대장 필살 스위치는 시마즈만 남음 (지금·북수·반격)
 	var seen := 0
 	for it in TestToggles.items():
 		var id := String(it.get("id", ""))
