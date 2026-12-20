@@ -26,7 +26,8 @@ const LANDING_K := 1.7
 ## 공격 하나의 칸 그림 (제 칸 → 군대 벌).
 static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
 	var v := _pick(d, fx, slot)
-	return fx.swapped(fx.flipped(v)) if fx else v  # 여러 장 효과 사본 → 새로 바꿔 끼우기  # 대장 효과 새로: 이름에 맞는 그림으로 바꿔 낌 (EnemyFxSet.fresh_swap)
+	v = fx.swapped(fx.flipped(v)) if fx else v  # 여러 장 효과 사본 → 새로 바꿔 끼우기  # 대장 효과 새로: 이름에 맞는 그림으로 바꿔 낌 (EnemyFxSet.fresh_swap)
+	return BossElementFx.swap(fx, slot, v)  # 대장 원소 새로: 원소 그림으로 갈아 끼움 (구루시마 물결 → 바람)
 
 
 static func _pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
@@ -217,7 +218,7 @@ static func strike(e: Enemy) -> void:
 	var fx := _fx_of(e)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := pick(d, fx, EnemyFxSet.Slot.IMPACT)
-	if s == null and i == null:
+	if s == null and i == null and not BossElementFx.on(fx):  # 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
 		return
 	var origin := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	if d.kind == K.CONE or d.kind == K.SHOCKWAVE:
@@ -314,7 +315,7 @@ static func _scale(e: Enemy, fx: EnemyFxSet) -> float:
 ## (사용자 12-14 '빨간 인장 덩어리': 빨강은 예고 전용, 붓 그림만). 그릴 그림이 없으면 false (부르는 쪽이 옛 인장).
 static func phase_burst(e: Enemy) -> bool:
 	var fx := _fx_of(e)
-	var v := BossBrush.adopt(framed(phase_vfx(fx), fx), fx)
+	var v := BossBrush.adopt(framed(BossElementFx.swap_any(fx, phase_vfx(fx)), fx), fx)
 	if v == null:
 		return false
 	var p := {"strip": false, "pos": e.global_position, "dir": Vector2.RIGHT, "fit": _body(e) * PHASE_K}
@@ -353,7 +354,7 @@ static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = nu
 	if m == null:
 		return
 	var fx := _fx_of(source) if is_instance_valid(source) else null
-	var v := framed(fx.swapped(fx.mark_vfx(m.top_vfx, m.hero_top_vfx)), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
+	var v := BossBrush.adopt(framed(BossElementFx.swap_any(fx, fx.swapped(fx.mark_vfx(m.top_vfx, m.hero_top_vfx))), fx), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
 	if v == null:
 		return
 	var fit := m.radius if m.shape == BossMarkData.Shape.CIRCLE else 0.0

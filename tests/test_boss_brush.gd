@@ -121,3 +121,27 @@ func test_grow() -> void:
 	assert_float(BossBrush.grow_of(v, 1.1)).is_equal_approx(1.1, 0.001)
 	StrokeReveal.adopt(v, BossBrush.KEY)
 	assert_float(BossBrush.grow_of(v, 1.1)).is_equal_approx(1.35, 0.001)
+
+
+## 나선 결 (12-20 구루시마 화포·회오리): 같은 각이면 안쪽이 먼저, 같은 반지름이면 시작 각이 먼저. 둘레·바깥은 예전 그대로.
+func test_spiral_grain() -> void:
+	assert_float(BossBrush._u(0.0, 0.3, 0.4, 0.2)).is_equal(0.3)  # 둘레
+	assert_float(BossBrush._u(1.0, 0.3, 0.35, 0.2)).is_equal_approx(0.5, 0.001)  # 바깥 (from 0.2 → 끝 0.5)
+	var inner := BossBrush._u(0.5, 0.5, 0.1, 0.0)
+	var outer := BossBrush._u(0.5, 0.5, 0.45, 0.0)
+	assert_float(inner).is_less(outer)
+	assert_float(BossBrush._u(0.5, 0.1, 0.3, 0.0)).is_less(BossBrush._u(0.5, 0.8, 0.3, 0.0))
+
+
+## 틀이 만든 심·잔향 겹도 본 그림의 결을 받는다 (통째 모양이 먼저 뜨지 않게).
+func test_frame_layers_keep_grain() -> void:
+	var v := SkillVfxData.new()
+	v.decal = load("res://assets/vfx/scorch.png") as Texture2D
+	v.paint_sweep = 1.0
+	v.paint_spiral = 0.45
+	v.paint_from = 0.1
+	var to := SkillVfxData.new()
+	BossFxFrame._grain(to, v)
+	assert_float(to.paint_sweep).is_equal(1.0)
+	assert_float(to.paint_spiral).is_equal(0.45)
+	assert_float(to.paint_from).is_equal(0.1)

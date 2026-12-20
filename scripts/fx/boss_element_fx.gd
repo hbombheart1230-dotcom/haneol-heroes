@@ -42,7 +42,7 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 			size_k).is_empty()
 	if d.kind == EnemyAttackData.Kind.PULL:
 		return not ElementStrokeFx.twist(f.fx, s, origin, e.attack.aim_dir, d.length, d.width, tier, size_k).is_empty()
-	if d.kind == EnemyAttackData.Kind.SLAM:
+	if d.kind == EnemyAttackData.Kind.SLAM and d.radius > 1.0:  # 반지름 없는 표시 수(물때 등)는 표시가 그린다
 		return not ElementStrokeFx.ring(f.fx, s, e.attack.target_point, e.attack.aim_dir, d.radius, 0.0, tier,
 			size_k).is_empty()
 	return false
@@ -51,6 +51,20 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 ## 원소 획이 그 꼴의 휘두름 그림을 갈아 끼우나 (부채꼴·둘레). 당기기·내려찍기는 갈고리·깃발 그림 위에 바람만 더한다.
 static func replaces_art(d: EnemyAttackData) -> bool:
 	return d != null and (d.kind == EnemyAttackData.Kind.CONE or d.kind == EnemyAttackData.Kind.SHOCKWAVE)
+
+
+## 원소가 지금 그림을 갈아 끼우면 그 그림 (12-20 구루시마 물결 → 바람, BossElementSet.art_swap). 예고는 그대로.
+static func swap(fx: EnemyFxSet, slot: EnemyFxSet.Slot, v: SkillVfxData) -> SkillVfxData:
+	return fx.element.swap_art(v) if slot != EnemyFxSet.Slot.WINDUP and on(fx) else v
+
+
+## 표시 터짐·단계 넘김 그림.
+static func swap_any(fx: EnemyFxSet, v: SkillVfxData) -> SkillVfxData:
+	return fx.element.swap_art(v) if on(fx) else v
+
+
+static func on(fx: EnemyFxSet) -> bool:
+	return fx != null and fx.element != null and BossElementSwitch.is_on()
 
 
 ## 원소 획과 같이 그릴 덩어리 그림 (지금 그림의 바람판, 없으면 null).

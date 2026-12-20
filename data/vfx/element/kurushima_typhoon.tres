@@ -1,0 +1,166 @@
+[gd_resource type="Resource" script_class="BossElementSet" format=3]
+
+; 구루시마 태풍 (12-20, 스위치 '대장 원소' 새로, 사용자 '물결을 바람으로'): 사임당 틀. 바다 물결 그림은 비 실은 태풍으로 바꾸고,
+; 남기는 그림(포 터짐·갈고리 띠·갈고리 물림)은 회록으로 다시 칠해 붓으로 그어지며 나타나게 (결 paint_*).
+; 예고 기운: 비바람 줄 3(지옥 4)갈래가 밖에서 몸으로 감김. 뱃칼 베기: 판정 호를 따라 비바람 쓸기 (물결 초승달·물 베임 뺌).
+; 화포 한 방: 포 터짐 고리가 나선으로 그어지고 비바람 3(4)갈래가 쓸려 나감 (구덩이는 뺌 — 두 장이 따로 그어지면 통째 원판으로 읽힘, astra 12-20). 뱃전 갈고리: 쇠사슬 띠 + 띠를 따라 비바람 줄.
+; 물기둥(물때 표시·단계 넘김)은 회오리로. 색 = 먹 + 회록(#5E6B5A~#B8C2B4) + 비 흰빛 (청록·보라·빨강 없음).
+; art_swap: 지금 그림의 몸 그림 → 원소 본 (크기·시간은 원래 그림 그대로, null = 뺌).
+
+[ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rain.png" id="t_rain"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_vortex.png" id="t_vortex"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/hook_band.png" id="t_hook"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/hook_bite.png" id="t_bite"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/geyser.png" id="o_geyser"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/atlas_sea.png" id="o_sea"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/slash.png" id="o_slash"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/cannon_ground.png" id="o_ground"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/cannon.png" id="o_cannon"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/hook_band.png" id="o_hook"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/hook_bite.png" id="o_bite"]
+
+[sub_resource type="Resource" id="Gather"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_rain")
+width_px = 110.0
+radius_k = 0.5
+ring_span = Vector2(1.0, 0.1)
+sweep_k = 1.1
+vary = 0.3
+tail_w = 0.5
+tip_w = 0.3
+tint = Color(1, 1, 1, 0.95)
+grow = 1.0
+start_k = 0.0
+draw_on = 0.24
+hold = 0.04
+dry = 0.14
+thin_to = 0.6
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.0
+echo_width_k = 0.9
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Cone"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 120.0
+radius_k = 0.95
+sweep_k = 1.0
+tail_w = 0.55
+tip_w = 0.3
+tint = Color(1, 1, 1, 0.95)
+grow = 1.2
+start_k = 0.0
+draw_on = 0.24
+hold = 0.12
+dry = 0.3
+thin_to = 0.8
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+echo_delay = 0.05
+echo_width_k = 0.6
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(70, 22)
+dust_by_tier = PackedInt32Array(4, 4, 6, 6, 8)
+dust_tint = Color(0.78, 0.84, 0.76, 0.9)
+
+[sub_resource type="Resource" id="Hook"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_rain")
+width_px = 72.0
+radius_k = 1.0
+twist_turns = 0.35
+twist_amp_k = 0.5
+tail_w = 0.5
+tip_w = 0.35
+tint = Color(1, 1, 1, 0.95)
+grow = 1.1
+start_k = 0.5
+draw_on = 0.2
+hold = 0.1
+dry = 0.2
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(2, 2, 2, 2, 3)
+echo_delay = 0.03
+echo_width_k = 0.6
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(60, 20)
+dust_by_tier = PackedInt32Array(0, 0, 4, 4, 6)
+dust_tint = Color(0.78, 0.84, 0.76, 0.9)
+
+[sub_resource type="Resource" id="Blast"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_rain")
+width_px = 64.0
+radius_k = 0.7
+ring_span = Vector2(0.3, 1.05)
+sweep_k = 1.2
+vary = 0.2
+tail_w = 0.45
+tip_w = 0.3
+tint = Color(1, 1, 1, 0.95)
+grow = 1.15
+start_k = 0.0
+draw_on = 0.24
+hold = 0.05
+dry = 0.18
+travel = 0.4
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(70, 22)
+dust_by_tier = PackedInt32Array(6, 6, 8, 8, 10)
+dust_tint = Color(0.78, 0.84, 0.76, 0.9)
+
+[sub_resource type="Resource" id="V_hook"]
+script = ExtResource("3_vfx")
+strip = ExtResource("t_hook")
+glow = 0.2
+glow_color = Color(0.37, 0.42, 0.35, 1)
+
+[sub_resource type="Resource" id="V_bite"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_bite")
+paint_sweep = 1.0
+paint_from = 0.22
+paint_out = true
+glow = 0.2
+glow_color = Color(0.37, 0.42, 0.35, 1)
+
+[sub_resource type="Resource" id="V_whirl"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_vortex")
+paint_sweep = 1.0
+paint_from = 0.0
+paint_out = false
+paint_spiral = 0.6
+decal_spin = 1.6
+glow = 0.0
+glow_color = Color(0.37, 0.42, 0.35, 1)
+
+[resource]
+script = ExtResource("1_set")
+element = &"typhoon"
+cone = SubResource("Cone")
+pull = SubResource("Hook")
+slam = SubResource("Blast")
+gather = SubResource("Gather")
+gather_r = Vector2(130, 40)
+art_swap = {
+ExtResource("o_geyser"): SubResource("V_whirl"),
+ExtResource("o_sea"): null,
+ExtResource("o_slash"): null,
+ExtResource("o_ground"): null,
+ExtResource("o_cannon"): null,
+ExtResource("o_hook"): SubResource("V_hook"),
+ExtResource("o_bite"): SubResource("V_bite")
+}
