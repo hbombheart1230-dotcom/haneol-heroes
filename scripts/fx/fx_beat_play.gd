@@ -10,15 +10,12 @@ extends RefCounted
 static func plan(seq: FxBeatSeq, stage: int, pos: Vector2, dir: Vector2, r: float,
 		path: Callable = Callable(), hits: Array = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	seq = seq.live() if seq else null
 	if seq == null or not seq.enabled:
 		return out
 	var fwd := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.RIGHT
 	var side := fwd.orthogonal()
 	for b in seq.beats:
 		if b == null or (b.vfx == null and b.flip == null and not b.is_over()) or not b.on_at(stage):
-			continue
-		if b.skip_if_flipbook and FlipbookSwitch.is_on():
 			continue
 		if b.place == FxBeat.Place.TARGETS:
 			_targets(out, b, stage, pos, fwd, r, hits)

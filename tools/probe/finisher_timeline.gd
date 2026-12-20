@@ -1,7 +1,7 @@
 extends "res://tools/probe/haeryong_cost.gd"
 ## 4타 시간표 (12-18 메인 '4타 시간이 이상하게'): skill_gif 장면, 탭을 0.05초마다 눌러 대며(연타) 물리 틱 시계로
 ## 평타·마무리 시작·적 피해·효과 노드 생김/사라짐·히트스톱·그리기 호출·화면 덮임(첫 탭 직전 화면과 다른 픽셀 %)을 적는다.
-## HH_YI_NOW=1 = 순신 효과 '지금', HH_HL=small|half|now = 해룡참 크기. 결과 줄: TL <t> <사건>, 끝에 TLSUM.
+## 결과 줄: TL <t> <사건>, 끝에 TLSUM.
 
 var _f0 := 0
 var _base: Image
@@ -13,25 +13,6 @@ func _now() -> float:
 
 
 func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -> void:
-	if OS.get_environment("HH_YI_NOW") == "1":
-		_gate = load("res://data/feel/yi_fx_gate.tres") as FxLookGate
-		_gate.fresh = false
-		FlipbookSwitch._d = load(FlipbookSwitch.PATH) as FlipbookSwitch
-		FlipbookSwitch._d.on = false
-	var fm := {"brush": YiFinisherFrame.Mode.BRUSH, "clean": YiFinisherFrame.Mode.CLEAN, "now": YiFinisherFrame.Mode.NOW}
-	if fm.has(OS.get_environment("HH_FRAME")):
-		YiFinisherFrame.get_default().mode = fm[OS.get_environment("HH_FRAME")]
-	var lk: Array = LOOKS.get(OS.get_environment("HH_HL"), [])
-	if not lk.is_empty():
-		var l := HaeryongLook.get_default()
-		l.dragon_every = lk[0]
-		l.size_k = lk[1]
-		l.linger_k = lk[2]
-		l.twins = lk[3]
-		l.rebeat_dragon = lk[4]
-		l.rebeat_crest = lk[5]
-		l.crest_count = lk[6]
-		l.crest_alpha = lk[7]
 	GameTime.set_base(1.0)
 	for i in 20:
 		await RenderingServer.frame_post_draw

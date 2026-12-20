@@ -23,10 +23,7 @@ func _run() -> void:
 	var hero := StringName(a[2] if a.size() > 2 else "yi_sun_sin")
 	var ev_name: String = a[3] if a.size() > 3 else "hansan_allied_barrage"
 	var mode: String = a[4] if a.size() > 4 else "on"
-	var tag := mode  # 폴더 이름 (_old 그대로: 지금/새로 낱장이 서로 덮지 않게)
-	if mode.ends_with("_old"):  # 시험 스위치 '아군 효과' 지금 (12-17 장면별 끝 자국·정점 빛, 부름 빛 고리 전)
-		AllyFxData.get_default().on = false
-		mode = mode.trim_suffix("_old")
+	var tag := mode  # 폴더 이름
 	var shots := int(a[5]) if a.size() > 5 else 0
 	var foe: String = a[6] if a.size() > 6 else "silla_wae_soldier"
 	if LOOK.has(ev_name):  # 장면을 열기 전에 (AllyShow가 만들 때 읽는다)

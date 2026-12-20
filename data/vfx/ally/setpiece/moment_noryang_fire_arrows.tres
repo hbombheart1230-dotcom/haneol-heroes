@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="SetPieceMomentData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="SetPieceMomentData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/set_piece_moment_data.gd" id="1_m"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="2_ring"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="3_splat"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="4_wave"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_ink.tres" id="n0"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_1.png" id="n1"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_2.png" id="n2"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_3.png" id="n3"]
@@ -13,7 +12,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_6.png" id="n6"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="n7"]
 
-; 노량 명 화공: 불화살 — 끝 자국 오르는 불씨, 정점 불빛 (어두운 바다라 더하기 빛) (12-17 효과 뿌리 3부: 장면마다 제 끝 자국·정점 빛). legacy = 예전 공용 순간 겹 ('아군 효과' 지금).
+; 노량 명 화공: 불화살 — 끝 자국 오르는 불씨, 정점 불빛 (어두운 바다라 더하기 빛) (12-17 효과 뿌리 3부: 장면마다 제 끝 자국·정점 빛).
 [resource]
 script = ExtResource("1_m")
 ring_tex = ExtResource("2_ring")
@@ -37,4 +36,3 @@ light_art = ExtResource("n7")
 light_color = Color(1, 0.55, 0.2, 0.9)
 light_size = Vector2(195, 195)
 light_on_spots = true
-legacy = ExtResource("n0")

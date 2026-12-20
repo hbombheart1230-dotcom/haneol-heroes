@@ -75,7 +75,7 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 		add_child(_hull)
 	if AllyLook.on(d.look):
 		_lp = AllyLookPaint.new(self)
-	var mo := SetPieceMomentData.pick(d.moment)  # 시험 스위치 '아군 효과'
+	var mo := d.moment
 	if mo:
 		_moment = SetPieceMoment.new(self, mo)
 		add_child(_moment)

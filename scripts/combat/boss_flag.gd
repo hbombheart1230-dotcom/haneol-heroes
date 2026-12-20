@@ -1,7 +1,6 @@
 class_name BossFlag
 extends RefCounted
 ## 깃발 A (BossFlagData, 틀의 flag가 걸린 우두머리만): 군기를 세울 때 알림, 영웅이 꺾으면 무력화 게이지를 break_cut만큼 깎는다.
-## 시뮬 끄기 HH_FLAG_A=0 (디버그 빌드만) — 그때는 꺾기 몫·알림 없음 (19.2d 그대로).
 
 ## 이 우두머리가 군기를 세운 수 (알림 크기).
 const PLANTED := &"boss_flag_planted"
@@ -16,12 +15,7 @@ const BLOCK_AT := &"boss_flag_block_at"
 
 static func data_of(e: Enemy) -> BossFlagData:
 	var f := BossFrame.of(e)
-	var d := f.flag if f else null
-	if d == null:
-		return null
-	if OS.is_debug_build() and OS.get_environment("HH_FLAG_A") == "0":
-		return null
-	return d
+	return f.flag if f else null
 
 
 ## 우두머리 e가 군기 w를 세웠다 (EnemyActions.plant). 세운 수·꺾은 수는 깃발 A가 꺼져 있어도 센다 (시뮬 비교).

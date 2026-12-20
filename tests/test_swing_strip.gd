@@ -57,9 +57,9 @@ func test_wave_band_head_swells() -> void:
 	assert_float(sw.peak_t()).is_equal_approx(sw.draw, 0.001)
 
 
-## 정리판 끝 해일 머리 (12-18 메인 '곧게 잘림'): 그어지는 머리 끝이 둥글게 가늘어지고, 머리에서 먼 곳은 그대로.
-func test_clean_wave_head_rounds() -> void:
-	var sw := YiFinisherFrame.get_default().clean_wave
+## 끝 해일 머리 (12-18 메인 '곧게 잘림'): 그어지는 머리 끝이 둥글게 가늘어지고, 머리에서 먼 곳은 그대로.
+func test_wave_head_rounds() -> void:
+	var sw := YiFinisherFrame.get_default().swing_wave
 	assert_float(sw.head_cap(0.5)).is_equal(1.0)
 	assert_float(sw.head_cap(0.99)).is_less(0.6)
 	assert_float(sw.head_cap(0.99)).is_greater_equal(sw.head_min)
@@ -67,46 +67,30 @@ func test_clean_wave_head_rounds() -> void:
 
 
 
-## 맞는 순간 최대 (12-18 메인 가): 사임당식에서만 순신 터짐 그림이 머묾 몫을 받고, 다른 색 띠·정리판은 -1.
-func test_strike_peak_only_yi_brush() -> void:
+## 맞는 순간 최대 (12-18 메인 가): 순신 터짐 그림만 머묾 몫을 받고, 다른 색 띠는 -1.
+func test_strike_peak_only_yi_ramp() -> void:
 	var f := YiFinisherFrame.get_default()
 	var d := SkillVfxData.new()
 	d.ramp = f.peak_ramp
-	var keep := f.mode
-	f.mode = YiFinisherFrame.Mode.BRUSH
 	assert_float(StrikePeak.hold_of(d)).is_equal(f.peak_hold)
-	f.mode = YiFinisherFrame.Mode.CLEAN
-	assert_float(StrikePeak.hold_of(d)).is_equal(-1.0)
-	f.mode = keep
 	assert_float(StrikePeak.hold_of(SkillVfxData.new())).is_equal(-1.0)
 
 
-## 12-18 사용자 '그림은 정리판': 사임당식 칼바람 칼줄은 정리판과 같은 그림·자리·폭·개수 (시간 곡선만 다름).
-func test_brush_cuts_same_pictures_as_clean() -> void:
-	var f := YiFinisherFrame.get_default()
-	var keep := f.mode
+## 칼바람 칼줄은 띠로 그려진다 (사임당식 시간 곡선).
+func test_brush_cuts_draw_strips() -> void:
 	var s: BladeStormSkill = ((load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill).duplicate()
-	var lists := []
-	for m in [YiFinisherFrame.Mode.CLEAN, YiFinisherFrame.Mode.BRUSH]:
-		f.mode = m
-		var fb: Feedback = auto_free(Feedback.new())
-		fb.camera = auto_free(Camera2D.new())
-		add_child(fb.camera)
-		fb.fx = auto_free(FxLayer.new())
-		add_child(fb.fx)
-		fb.sfx_enabled = false
-		add_child(fb)
-		for k in 3:
-			BladeStormFx.cut(null, s, Vector2(300, 600), Vector2.UP, k, 8)
-		var got := []
-		for st: Dictionary in fb.decals._strips:
-			got.append([st["tex"], (st["a"] as Vector2).round(), (st["b"] as Vector2).round(), roundf(float(st["w"]))])
-		lists.append(got)
-		fb.queue_free()
-		Feedback.instance = null
-	f.mode = keep
-	assert_int(lists[0].size()).is_greater(0)
-	assert_array(lists[1]).is_equal(lists[0])
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.camera = auto_free(Camera2D.new())
+	add_child(fb.camera)
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	fb.sfx_enabled = false
+	add_child(fb)
+	for k in 3:
+		BladeStormFx.cut(null, s, Vector2(300, 600), Vector2.UP, k, 8)
+	assert_int(fb.decals._strips.size()).is_greater(0)
+	fb.queue_free()
+	Feedback.instance = null
 
 
 ## 맞은 뒤 남는 시간은 정리판 띠 수명과 같다 (사임당식은 맞기 전 칠해짐만 더함).

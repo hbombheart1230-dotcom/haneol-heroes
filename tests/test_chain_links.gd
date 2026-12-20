@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 고리 이음 사슬 (12-17 사용자 '가'): 베를레 줄 길이 유지·고정점·처짐, 고리 수, 스위치.
+## 고리 이음 사슬 (12-17 사용자 '가'): 베를레 줄 길이 유지·고정점·처짐, 고리 수.
 
 
 func test_rope_keeps_length_and_pins() -> void:
@@ -27,7 +27,6 @@ func test_rope_free_end_falls_and_lags() -> void:
 
 func test_links_fill_and_alternate() -> void:
 	var d: ChainLinksData = load("res://data/fx/kur_chain_links.tres")
-	assert_bool(d.enabled).is_true()
 	assert_object(d.atlas).is_not_null()
 	var host: Node2D = auto_free(Node2D.new())
 	add_child(host)
@@ -41,35 +40,6 @@ func test_links_fill_and_alternate() -> void:
 	assert_int(c.kinds()[1]).is_equal(1)  # 옆면 (헤드리스는 MultiMesh 칸을 안 담아 따로 센다)
 	assert_int(c.kinds()[2]).is_equal(0)  # 납작
 	assert_int(c.get_child_count()).is_equal(2)  # 그림자 + 고리, 같은 MultiMesh (그리기 2회)
-
-
-func test_many_cells_fixed_and_by_family() -> void:
-	var d: ChainLinksData = (load("res://data/fx/kur_chain_links.tres") as ChainLinksData).duplicate()
-	d.many = true
-	var host: Node2D = auto_free(Node2D.new())
-	add_child(host)
-	var c := ChainLinks.make(host, d, Color.BLACK, Vector2(0, 18))
-	c.begin_fly(Vector2.ZERO, Vector2(0, 400))
-	for i in 30:
-		c.tick(1.0 / 60.0, Vector2.ZERO, Vector2(0, 400), 1.0)
-	var first := c.kinds().duplicate()
-	c.tick(1.0 / 60.0, Vector2.ZERO, Vector2(0, 400), 1.0)
-	assert_that(c.kinds().slice(0, 10)).is_equal(first.slice(0, 10))  # 번호로 고정: 틀마다 안 바뀜
-	var seen := {}
-	for i in first.size():
-		var cell := int(first[i])
-		assert_bool((d.face_cells if i % 2 == 0 else d.side_cells).has(cell)).is_true()
-		seen[cell] = true
-	assert_int(seen.size()).is_greater_equal(4)  # 여러 장이 실제로 섞임
-
-
-func test_switch_entry() -> void:
-	var found := false
-	for it in TestToggles.items():
-		if StringName(it.get("id", &"")) == &"kur_chain_links":
-			found = it.get("label") == "사슬 그림" and (it.get("names") as Array).size() == 3 \
-				and ((it.get("parts") as Array)[1] as Dictionary).get("prop") == "many"
-	assert_bool(found).is_true()
 
 
 func test_jitter_fixed_per_link_and_hit_shakes() -> void:

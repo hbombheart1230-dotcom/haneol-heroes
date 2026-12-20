@@ -13,9 +13,8 @@ func _enemy(boss: bool, elite: bool, front: float) -> Enemy:
 	return e
 
 
-func test_data_default_on_with_texture() -> void:
+func test_data_default_with_texture() -> void:
 	var d := GuardIconData.get_default()
-	assert_bool(d.on).is_true()
 	assert_object(d.texture).is_not_null()
 	assert_bool(GuardIconData.enabled()).is_true()
 

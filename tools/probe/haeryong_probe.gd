@@ -11,8 +11,6 @@ var _life := {}  # class -> [sum, n, max]
 var _born := {}
 var _hits: Array = []  # ticks of enemy damage
 var _others: Array = []
-var _gate: FxLookGate
-var _sw: FlipbookSwitch
 
 
 func plan() -> Dictionary:
@@ -21,11 +19,6 @@ func plan() -> Dictionary:
 
 
 func _initialize() -> void:
-	if OS.get_environment("HH_YI_NOW") == "1":
-		_gate = load("res://data/feel/yi_fx_gate.tres") as FxLookGate
-		_gate.fresh = false
-		FlipbookSwitch._d = load(FlipbookSwitch.PATH) as FlipbookSwitch
-		FlipbookSwitch._d.on = false
 	super()
 
 

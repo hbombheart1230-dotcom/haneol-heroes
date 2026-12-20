@@ -6,7 +6,6 @@ extends SceneTree
 ##   answer <stage> <hero> <mode> <do> — 필살 답 (12-17): HH_BOSS_MODE=<mode>(seal·drum)로 그 무대 우두머리, do=1이면 영웅이 답 물체마다 붙어 평타, 0이면 서 있다가 피할 수 없는 일격.
 ##   dodge <need> <left> <hit>  — 필살: 영웅은 잡기에 맞고 던져진 뒤, 마지막 칼 예고가 left초 남았을 때 옆으로 내닫는다.
 ##                       need 0 지금 / 1 가 받아치기 / 2 나 딱 맞춰. hit=1이면 피한 뒤 우두머리 곁으로 붙어 평타 (받아치기).
-## HH_FLIPBOOK=0 = 여러 장 효과 끔 ('지금', 구루시마 갈고리 박힘).
 ## godot --path . --resolution 405x720 --write-movie <out.avi> --fixed-fps 60 -s res://tools/shots/boss_press_movie.gd -- flags
 ## godot ... -- dodge 1 0.15 1
 
@@ -29,9 +28,6 @@ func _run() -> void:
 	var mode := a[0] if a.size() > 0 else "flags"
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)
-	if OS.get_environment("HH_FLIPBOOK") == "0":  # 여러 장 효과 '지금' (스위치는 영상에서 꺼져 있어 자원에 바로)
-		FlipbookSwitch._d = load(FlipbookSwitch.PATH) as FlipbookSwitch  # 붙잡아 둠 (안 쥐면 풀려 다음 load가 파일 값)
-		FlipbookSwitch._d.on = false
 	var f := load("res://data/combat/boss_frame_vfast.tres") as BossFrameData
 	var stage := &"hansan_1592"
 	var hero := &"yi_sun_sin"
@@ -193,10 +189,6 @@ func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, das
 		if bb.clock:
 			bb.clock.pending = true
 	player.health.current = player.health.max  # 등장 동안 졸개에게 깎인 것 채움 (일격 몫이 보이게)
-	if OS.has_environment("HH_CHAIN_OLD"):
-		TestToggles.force(&"kur_chain_links", 1)
-	if OS.has_environment("HH_CHAIN_MANY"):  # 고리 여러 장 (12-17)
-		TestToggles.force(&"kur_chain_links", 2)
 	var t := 0.0
 	var hp0 := player.health.current
 	var lowest := hp0
@@ -249,7 +241,7 @@ func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, das
 					player.global_position = player.global_position.move_toward(goal, float(player.hero.move_speed) / 60.0)
 					break
 		if OS.has_environment("HH_PRESS_DRAWS") and int(t * 60) % 15 == 0:  # 그리기 호출 (사슬 그림 고리/지금 비교, 12-02 규칙)
-			print("[press-draws] t %.2f draws %d chain %s links %s many %s" % [t, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), not get_root().find_children("*", "PilsalChainView", true, false).is_empty(), ChainLinksData and (load("res://data/fx/kur_chain_links.tres") as ChainLinksData).enabled, (load("res://data/fx/kur_chain_links.tres") as ChainLinksData).many])
+			print("[press-draws] t %.2f draws %d chain %s" % [t, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), not get_root().find_children("*", "PilsalChainView", true, false).is_empty()])
 		if OS.has_environment("HH_PRESS_DEBUG") and int(t * 60) % 60 == 0:
 			print("[press-dbg] t %.0f bb %s ans %s must %s banners %d targets %d" % [t, bb.state if bb else -1, BossPilsalAnswer.answering(e), e.has_meta(BossPilsalAnswer.MUST_HIT), BossFlag.live(e).size(), BossPilsalAnswer.left(e) if BossPilsalAnswer.answering(e) else -1])
 		if end_at < 0.0 and bb and bb.state == BossBigBeat.State.DOWN:

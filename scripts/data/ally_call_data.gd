@@ -2,11 +2,10 @@ class_name AllyCallData
 extends Resource
 ## 아군 장면 부르기 단추 (사용자 20.10 "아군 효과는 함께 싸우기 처럼 버튼으로 하자", 12-17): 판마다 한 번 오는 역사 장면
 ## (BattleEventData.trigger ≠ CLOCK)을 때가 되면 저절로 여는 대신, 시간으로 찬 단추를 눌러 연다 (AllyCallButton·AllyCallRules).
-## button = false면 예전처럼 저절로 (SetPieceTrigger 조건). 시험판 스위치 '아군 장면: 단추 / 자동'.
+## 판에 단추가 없으면 (화면 없는 시험) 예전처럼 저절로 (SetPieceTrigger 조건).
 
 const PATH := "res://data/combat/ally_call.tres"
 
-@export var button: bool = true
 ## 다 차는 싸움 시간(초): 판이 흐르는 동안만 (패 고르기·조작 안내·멈춤 동안 멈춤). 지금 저절로 열리던 때(마지막 물결 약 130~165초) 조금 앞.
 @export var charge_time: float = 120.0
 ## 판마다 쓸 수 있는 횟수 (다 쓰면 단추가 사라진다). 찬 단추는 물결·구역을 넘어 쓸 때까지 남는다.

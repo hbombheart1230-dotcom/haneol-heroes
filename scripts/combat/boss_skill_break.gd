@@ -38,13 +38,11 @@ static func factor(d: SkillBreakData, kind: Kind, heavy_base: float) -> float:
 	return d.mult
 
 
-## 이 우두머리에 걸린 기술 무력화 (꺼졌거나 없으면 null). 시뮬 끄기 HH_SKILL_BREAK=0은 디버그 빌드만 읽는다.
+## 이 우두머리에 걸린 기술 무력화 (꺼졌거나 없으면 null).
 static func data_of(e: Enemy) -> SkillBreakData:
 	var f := BossFrame.of(e)
 	var d := f.skill_break if f else null
 	if d == null or not d.enabled:
-		return null
-	if OS.is_debug_build() and OS.get_environment("HH_SKILL_BREAK") == "0":
 		return null
 	return d
 

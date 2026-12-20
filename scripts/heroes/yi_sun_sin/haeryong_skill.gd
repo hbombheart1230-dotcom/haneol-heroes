@@ -14,7 +14,7 @@ extends SkillDef
 ## 앞으로 펴지는 부채 파도 (사용자 2026-12-08): 있으면 원 대신 앞 부채만 벤다 (닿는 끝 radius × reach_mult, 뒤는 못 맞힘).
 ## 쪽은 반격 부채와 같다 (막 공격한 적 → 가장 가까운 적 → 바라보는 쪽). 비면 예전 원. 몸은 body_motion(내딛어 베기).
 @export var fan: FanWaveData
-## 먹 용 (사용자 12-08): 있으면 부채 파도 그림 대신 칼끝에서 솟아 부채를 휘감고 지나가는 바다 용, 그 각도 순서로 벤다. 판정·피해 그대로.
+## 먹 용 (사용자 12-08): 있으면 부채 파도 그림 대신 사임당식 4타 틀 (YiFinisherCast: 용·판정을 hit_window 안에). 판정·피해 그대로.
 @export var dragon: InkDragonData
 @export_group("겹물결 (판 안 패)")
 ## 베기 횟수. 2 이상이면 beat_interval초마다 같은 자리를 다시 한 바퀴 벤다 (한 번에 피해 damage 그대로, 고리도 다시).
@@ -32,7 +32,7 @@ extends SkillDef
 @export var whirl_stroke: BrushStrokeData
 ## 부채 파도(용·물마루)가 나가는 순간 겹 (겹만 있는 SkillVfxData, 순신 효과 겹). 비면 없음.
 @export var fan_layers: SkillVfxData
-## 여러 장 효과 (12-17 플립북, 스위치 '여러 장 효과' 새로): 정점 순간 흰 물 터짐이 칸을 넘기며 퍼진다 (용 머리·몸은 그대로, 역할 메인 12-17). 비면 없음.
+## 여러 장 효과 (12-17 플립북): 정점 순간 흰 물 터짐이 칸을 넘기며 퍼진다 (용 머리·몸은 그대로, 역할 메인 12-17). 비면 없음.
 @export var flip_cue: FlipbookCue
 @export_group("갈래 변형 · 마무리 순간이동 벰 (칼 갈래, 카드 개편 4a)")
 ## 0보다 크면 4타 마무리(해룡참) 뒤 counter_follow_delay초에 반격의 순간이동 벰이 이어진다 (피해 = 반격 피해 × 이 비율).
@@ -136,24 +136,10 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	if BodyMotion.owns(ctx.player, self):  # 집 소환·다른 영웅 몸으로 쓸 때는 몸을 내딛지 않는다 (HomeSummonCast)
 		BodyMotion.lunge(ctx.player, self, dir)
 	var targets := fan_targets(ctx, center, dir)
-	var frame := YiFinisherFrame.get_default()
-	if dragon and not frame.is_now():  # 순신 4타 틀 정리판 A·사임당식 (12-18): 그림 층·판정 시각·멈춤 자리만 다름
-		return YiFinisherCast.cast(self, ctx, center, dir, targets, frame)
-	var head: InkDragonFx = null
-	var look := HaeryongLook.get_default()
-	var show := dragon != null and look.dragon_now(ctx.player)  # 큰 용은 가끔 (해룡참 크기 12-18), 판정 시각은 용 길 그대로
-	if show:
-		head = InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg, vfx_level)
-		look.shape(head)
-		for i in (GrowthStep.n(dragon.extra_by_stage, vfx_level, 0) if look.twins else 0):  # 높은 단계: 번갈아 반대로 휘감는 용이 더 붙는다 (12-10)
-			var twin := InkDragonFx.spawn(ctx, dragon, center, dir, (reach + ring_edge_px) * (0.9 - 0.1 * (i / 2)), fan.deg, vfx_level)
-			if twin:
-				twin.side = -twin.side if i % 2 == 0 else twin.side
-				twin.size_k *= pow(dragon.twin_size, 1 + i / 2)
-				look.shape(twin)
-	if not show or GrowthStep.on(dragon.crests_from_stage, vfx_level):  # 단계가 오르면 용 뒤로 물마루 (12-10); 용 없는 차례는 물마루만
-		look.shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level))
-	if fan.burst_vfx and (dragon == null or dragon.keep_burst or GrowthStep.on(dragon.burst_from_stage, vfx_level)):
+	if dragon:  # 순신 4타 틀 사임당식 (12-18): 그림 층·판정 시각·멈춤 자리만 다름
+		return YiFinisherCast.cast(self, ctx, center, dir, targets, YiFinisherFrame.get_default())
+	FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level)  # 용 없으면 물마루
+	if fan.burst_vfx:
 		Feedback.vfx_burst(fan.burst_vfx, center + dir * reach * 0.55, dir, vfx_level, reach * 0.45)
 	Feedback.vfx_burst(fan_layers, center + dir * reach * 0.85, dir, vfx_level, reach * 0.35)  # 부채 끝 쪽 (영웅 몸을 덮지 않게)
 	if element != &"":
@@ -163,20 +149,14 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	for b in range(1, beats):
 		fan_again(ctx, center, dir, beat_interval * b)
 	var delays := PackedFloat32Array()
-	var half := deg_to_rad(fan.deg) * 0.5
 	for en in targets:
-		var dist := en.global_position.distance_to(center)
-		if dragon and dist > fan.near_share * fan_reach():  # 몸 앞(near_share 안, 겨눈 적)은 누르는 순간 그대로, 그 너머는 용 머리가 그 각도를 지날 때
-			delays.append(InkDragonFx.pass_time(dragon, dir, half, dir.angle_to(en.global_position - center)))
-		else:
-			delays.append(wave_delay(dist))
-	if fx_beats and (show or dragon == null):  # 짜인 연출 (용 없는 작은 차례는 정점 터짐도 없이 물마루만, 해룡참 크기 12-18): 용 머리 길 (center 기준 → 세계) + 맞는 적마다 그 시각에 (몸 위 호)
-		var path := (func(p: float) -> Vector2: return center + head.point(p)) if head else Callable()
-		FxBeatPlay.play(fx_beats, vfx_level, center, dir, reach + ring_edge_px, path, FxBeatPlay.hits_of(targets, 0.0, delays))
-	FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, dir, reach + ring_edge_px)  # 정점 여러 장 (스위치 '여러 장 효과')
+		delays.append(wave_delay(en.global_position.distance_to(center)))
+	if fx_beats:  # 짜인 연출: 맞는 적마다 그 시각에 (몸 위 호)
+		FxBeatPlay.play(fx_beats, vfx_level, center, dir, reach + ring_edge_px, Callable(), FxBeatPlay.hits_of(targets, 0.0, delays))
+	FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, dir, reach + ring_edge_px)  # 정점 여러 장
 	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)
-		return ctx.hit(en, damage), dragon.sweep_time if dragon else fan.wave_time, delays)
+		return ctx.hit(en, damage), fan.wave_time, delays)
 
 
 ## 파도가 dist(px)에 닿는 시각: 몸 앞 near_share(닿는 끝 대비) 안은 누르는 순간, 그 너머는 끝까지 wave_time에 걸쳐.
@@ -226,13 +206,8 @@ func fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) -
 			return
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
-		var look := HaeryongLook.get_default()
-		if dragon and not YiFinisherFrame.get_default().is_now():
-			pass  # 4타 틀 정리판·사임당식: 다시 베기는 그림 없이 맞음만 (한 정점)
-		elif dragon and look.rebeat_dragon:
-			look.shape(InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level))
-		elif dragon == null or look.rebeat_crest:
-			look.shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level))
+		if dragon == null:  # 4타 틀 사임당식: 다시 베기는 그림 없이 맞음만 (한 정점)
+			FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level)
 		for en in BeatHits.alive(fan_targets(ctx, center, dir)):
 			ComboSteps.push_out(en, center, 0.0, knockback * 0.4)
 			ctx.hit(en, damage))

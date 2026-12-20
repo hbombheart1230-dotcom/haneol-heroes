@@ -69,12 +69,12 @@ enum Grade { NOW, STRONG, HERO }
 @export var link_art: Array[Texture2D] = []
 ## 이름에 맞는 그림으로 바꿔 끼우기 (새로만): {지금 그림 → 새 그림} — 오시와케 징 울림 = 땅 그림 → 징 울림 고리 등.
 @export var fresh_swap: Dictionary = {}
-## 여러 장 효과 (스위치 '여러 장 효과' 새로만): {한 장을 돌리기만 하던 그림 → flip_cue 단 사본} — 와키 칼바람 쓸기 등.
+## 여러 장 효과: {한 장을 돌리기만 하던 그림 → flip_cue 단 사본} — 와키 칼바람 쓸기 등.
 @export var flip_swap: Dictionary = {}
 
 
 func flipped(v: SkillVfxData) -> SkillVfxData:
-	if v == null or flip_swap.is_empty() or not FlipbookSwitch.is_on():
+	if v == null or flip_swap.is_empty():
 		return v
 	return flip_swap.get(v, v)
 

@@ -10,9 +10,7 @@ extends RefCounted
 
 
 static func on() -> bool:
-	if not CommitSwitchData.get_default().enabled:
-		return false
-	return not (OS.is_debug_build() and OS.get_environment("HH_COMMIT") == "0")
+	return CommitSwitchData.get_default().enabled
 
 
 ## 지금 공격의 결정타 (꺼졌거나 없으면 null).

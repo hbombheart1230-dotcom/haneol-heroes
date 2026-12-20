@@ -3,7 +3,6 @@ extends RefCounted
 ## 영웅 맞음 번쩍 (HeroHitFlashData, 12-17): 맞은 순간 한지 흰색 → 먹 실루엣 → 풀림을 영웅 셰이더(ink_live)에 쓴다.
 ## 실제 시간으로 흐른다 (맞는 순간 멈춤 동안에도 번쩍이 줄지 않게). 셰이더가 없는 (구운 2D) 영웅은 이전 번쩍 그대로.
 
-static var override_on := -1  # 시험용 (-1 = 자료 그대로, 0 = 끔, 1 = 켬)
 static var fake_ms := -1  # 시험용 시계 (찍기 도구가 프레임마다 올린다, -1 = 실제 시각)
 
 var _start_ms := -1000000
@@ -15,13 +14,9 @@ static func now() -> int:
 	return fake_ms if fake_ms >= 0 else GameTime.now_ms()
 
 
-static func is_on() -> bool:
-	return HeroHitFlashData.get_default().on if override_on < 0 else override_on == 1
-
-
-## 이 그림(스프라이트)에 셰이더 번쩍을 쓰나: 켜져 있고 수묵 셰이더 재질이 붙은 3D 영웅.
+## 이 그림(스프라이트)에 셰이더 번쩍을 쓰나: 수묵 셰이더 재질이 붙은 3D 영웅.
 static func drives(sprite: CanvasItem) -> bool:
-	if not is_on() or sprite == null:
+	if sprite == null:
 		return false
 	var mat := sprite.material as ShaderMaterial
 	return mat != null and mat.shader != null and mat.shader.resource_path.ends_with("ink_live.gdshader")

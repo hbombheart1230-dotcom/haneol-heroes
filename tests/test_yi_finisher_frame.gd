@@ -1,41 +1,21 @@
 extends GdUnitTestSuite
-## 순신 효과 (12-18 사용자 '사임당식으로 전부, 정리판은 비교로'): 사임당식(기본)·정리판 — 같은 용 그림, 판정을 hit_window 안에, 칼 박힘은 마지막 판정에. 지금은 예전 그대로.
+## 순신 효과 사임당식 (12-18 사용자 '사임당식으로 전부'): 손그림 용, 판정을 hit_window 안에, 칼 박힘은 마지막 판정에.
 
 
-func test_file_default_is_brush_and_listed() -> void:
+func test_file_values() -> void:
 	var f := load(YiFinisherFrame.PATH) as YiFinisherFrame
-	assert_int(f.mode).is_equal(YiFinisherFrame.Mode.BRUSH)  # 12-18 사용자 '사임당식으로 전부'
-	var it: Dictionary = (load("res://data/feel/test_toggles.tres") as TestTogglesData).items.filter(func(x: Dictionary) -> bool: return x["id"] == &"yi_finisher_frame")[0]
-	assert_int(it["values"][it["default"]]).is_equal(YiFinisherFrame.Mode.BRUSH)  # 스위치 기본 차례 = 파일 값
+	assert_bool(f.is_brush()).is_true()  # 12-18 사용자 '사임당식으로 전부'
 	assert_float(f.hit_window).is_less_equal(0.15)
-	var ids: Array = (load("res://data/feel/test_toggles.tres") as TestTogglesData).items.map(func(it: Dictionary) -> StringName: return it["id"])
-	assert_bool(ids.has(&"yi_finisher_frame")).is_true()
-	assert_bool(ids.has(&"haeryong_size")).is_false()  # 20.13: 작게로 고정, 스위치 지움
 
 
-func test_brush_same_dragon_and_window() -> void:  # 12-18 '같은 그림으로 방식만': 사임당식도 정리판과 같은 용
-	var r := _cast(YiFinisherFrame.Mode.BRUSH)
+func test_brush_same_dragon_and_window() -> void:  # 12-18 '같은 그림으로 방식만'
+	var r := _cast()
 	assert_int(r["BrushArcFx"]).is_equal(0)
 	assert_int(r["InkDragonFx"]).is_equal(1)
 	assert_int(r["FanWaveFx"]).is_equal(0)
 	assert_int(r["FlipbookFx"]).is_equal(0)
 	assert_float(r["max_delay"]).is_less_equal(0.15)
 	assert_bool(r["bite_deferred"]).is_true()
-
-
-func test_clean_one_dragon_no_crest() -> void:
-	var r := _cast(YiFinisherFrame.Mode.CLEAN)
-	assert_int(r["InkDragonFx"]).is_equal(1)
-	assert_int(r["FanWaveFx"]).is_equal(0)
-	assert_int(r["BrushArcFx"]).is_equal(0)
-	assert_float(r["max_delay"]).is_less_equal(0.15)
-
-
-func test_now_unchanged() -> void:
-	var r := _cast(YiFinisherFrame.Mode.NOW)
-	assert_int(r["BrushArcFx"]).is_equal(0)
-	assert_int(r["InkDragonFx"]).is_greater_equal(1)
-	assert_bool(r["bite_deferred"]).is_false()
 
 
 func test_last_target_is_latest() -> void:
@@ -48,13 +28,8 @@ func test_last_target_is_latest() -> void:
 	b.free()
 
 
-func _cast(mode: int) -> Dictionary:
+func _cast() -> Dictionary:
 	var f := YiFinisherFrame.get_default()
-	var old_mode := f.mode
-	f.mode = mode
-	var look := HaeryongLook.get_default()
-	var old_every := look.dragon_every
-	look.dragon_every = 1
 	GameTime.reset()
 	var fb := Feedback.new()
 	fb.decals = VfxDecals.new()
@@ -104,7 +79,5 @@ func _cast(mode: int) -> Dictionary:
 		else:
 			c.queue_free()
 	fb.free()
-	f.mode = old_mode
-	look.dragon_every = old_every
 	GameTime.reset()
 	return out

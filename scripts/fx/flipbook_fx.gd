@@ -27,12 +27,12 @@ static func spawn(d: FlipbookData, parent: Node, pos: Vector2, dir: Vector2 = Ve
 	return fx
 
 
-## 이 단계에서 cue가 나오나 (스위치 새로·그림 있음·단계).
+## 이 단계에서 cue가 나오나 (그림 있음·단계).
 static func cue_on(c: FlipbookCue, stage: int) -> bool:
-	return c != null and c.flipbook != null and c.flipbook.atlas != null and stage >= c.from_stage and FlipbookSwitch.is_on()
+	return c != null and c.flipbook != null and c.flipbook.atlas != null and stage >= c.from_stage
 
 
-## 기술 한 순간 (FlipbookCue): 스위치 '여러 장 효과'가 새로일 때만. 늦게 터지는 것도 게임 시간 (FxBeatPlay와 같음).
+## 기술 한 순간 (FlipbookCue). 늦게 터지는 것도 게임 시간 (FxBeatPlay와 같음).
 ## extra: 부른 쪽이 더하는 늦춤 (박히는 칸을 뒤 박자에 맞출 때, 음수면 그만큼 일찍 = 바로).
 static func cue(c: FlipbookCue, stage: int, pos: Vector2, dir: Vector2, r: float, extra: float = 0.0) -> void:
 	if not cue_on(c, stage):

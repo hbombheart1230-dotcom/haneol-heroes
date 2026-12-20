@@ -23,7 +23,6 @@ func after_test() -> void:
 	EnemyAttack.clock = Callable()
 	SetPieceHush.reset()
 	AllyCallButton.live = _live0
-	AllyCallData.get_default().button = true
 	for n in get_children():
 		if n is StageHazards:
 			n.free()
@@ -67,7 +66,6 @@ func test_more_uses_recharge() -> void:
 
 func test_default_values() -> void:
 	var d := load(AllyCallData.PATH) as AllyCallData
-	assert_bool(d.button).is_true()
 	assert_float(d.charge_time).is_equal(120.0)
 	assert_int(d.uses).is_equal(1)
 
@@ -116,17 +114,15 @@ func test_button_mode_waits_for_the_press() -> void:
 	assert_int(ev.strikes).is_equal(1)
 
 
-func test_auto_mode_and_no_button_keep_old_rule() -> void:
-	for mode in [0, 1]:
-		AllyCallButton.live = 1 if mode == 0 else 0
-		AllyCallData.get_default().button = mode == 1
-		var hz := _host(true)
-		hz.setup([load("res://data/stages/setpieces/hansan_crane_wing.tres")] as Array[StageHazardData])
-		var ev := hz.get_child(0) as BattleEvent
-		SetPieceTrigger._done.clear()
-		_run(ev, 60)
-		assert_int(ev.strikes).override_failure_message("mode %d" % mode).is_equal(1)
-		hz.free()
+func test_no_button_keeps_old_rule() -> void:
+	AllyCallButton.live = 0
+	var hz := _host(true)
+	hz.setup([load("res://data/stages/setpieces/hansan_crane_wing.tres")] as Array[StageHazardData])
+	var ev := hz.get_child(0) as BattleEvent
+	SetPieceTrigger._done.clear()
+	_run(ev, 60)
+	assert_int(ev.strikes).is_equal(1)
+	hz.free()
 
 
 func test_every_set_piece_has_a_button_face() -> void:

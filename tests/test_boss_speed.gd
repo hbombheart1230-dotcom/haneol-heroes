@@ -1,12 +1,11 @@
 extends GdUnitTestSuite
-## 대장 빠르기 (BossSpeed, 12-17): 모든 대장에 와키 설정의 빠르기 숫자 (지금 / 빠름 / 아주 빠름), 기본 아주 빠름,
+## 대장 빠르기 (BossSpeed, 12-17): 모든 대장에 와키 설정 '아주 빠름'의 빠르기 숫자,
 ## 와키는 20.10과 똑같고, 틀·필살은 각 대장 그대로.
 
 const SET := preload("res://data/combat/boss_speed.tres")
 const WAKI := preload("res://data/enemies/waegun_commander.tres")
 const SHIMAZU := preload("res://data/enemies/noryang_shimazu.tres")
 const NOW := preload("res://data/enemies/waki/mode_now.tres")
-const FAST := preload("res://data/enemies/waki/mode_fast.tres")
 const VFAST := preload("res://data/enemies/waki/mode_vfast.tres")
 
 
@@ -24,8 +23,7 @@ func _attacks(e: EnemyData) -> Array[EnemyAttackData]:
 	return out
 
 
-func test_levels_are_waki_numbers_default_vfast() -> void:
-	assert_array(SET.levels).is_equal([NOW, FAST, VFAST])
+func test_default_vfast() -> void:
 	assert_object(SET.pick).is_same(VFAST)
 	assert_object(BossSpeed.chosen(SET)).is_same(VFAST)  # headless = Play 빌드처럼 pick
 
@@ -71,16 +69,6 @@ func test_waki_vfast_same_as_20_10() -> void:
 		assert_float(b[i].cooldown).is_equal_approx(a[i].cooldown, 0.0001)
 		assert_float(b[i].late_hold).is_equal_approx(a[i].late_hold, 0.0001)
 		assert_float(b[i].frame_hp_frac).is_equal_approx(a[i].frame_hp_frac, 0.0001)
-
-
-func test_toggle_default_vfast() -> void:
-	var found := false
-	for it in TestToggles.items():
-		if String(it.get("id", "")) == "boss_speed":
-			found = true
-			assert_int(int(it.get("default", -1))).is_equal(2)
-			assert_array(it.get("values", [])).is_equal([NOW, FAST, VFAST])
-	assert_bool(found).is_true()
 
 
 func test_waki_base_mode_has_no_speed() -> void:

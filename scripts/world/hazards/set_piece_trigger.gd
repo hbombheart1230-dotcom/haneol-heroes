@@ -21,9 +21,9 @@ func _init(d: BattleEventData) -> void:
 	data = d
 
 
-## 단추 모드인가 (아니면 예전처럼 저절로). 판에 단추가 없으면 (화면 없는 시험) 예전처럼.
+## 단추 모드인가: 판에 단추가 없으면 (화면 없는 시험) 예전처럼 저절로.
 static func button_mode() -> bool:
-	return AllyCallData.get_default().button and AllyCallButton.live > 0
+	return AllyCallButton.live > 0
 
 
 ## 단추가 눌렸다: 다음 틱부터 연다 (이미 연 판이어도 — 횟수는 AllyCallRules가 센다).

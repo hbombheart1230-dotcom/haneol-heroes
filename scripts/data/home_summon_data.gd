@@ -46,8 +46,6 @@ const PATH := "res://data/summon/home_summon.tres"
 @export var ally_exit: StringName = &"ink"
 @export var ally_exit_time: float = 0.35
 @export var ally_exit_px: float = 260.0
-## 모습 시험 (12-16 안 가·나·라, AllyLookData — 끄면 예전 그대로): 붓으로 칠해지며 나타나고, 물러갈 땐 실제로 달려 나가며 말라 갉아짐 + 발 먼지·붓 고리.
-@export var ally_look: AllyLookData
 @export_group("단추")
 ## 단추 자리 (사용자 12-18 "우리편 지원 버튼 … 원래 같이싸우기 자리에 넣고 크기를 좀 줄이자 둘다, 같이싸우기 버튼을 왼쪽에"):
 ## 오른쪽 아래 줄 = [함께 싸우기][아군 부르기][기술 표시 원 셋]. 가운데 = 화면 오른쪽 아래 끝 - button_from_corner.

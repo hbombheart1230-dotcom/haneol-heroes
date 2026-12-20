@@ -3,10 +3,9 @@ extends Node2D
 ## 칼끝 붓 띠 위 물보라·빛 (12-17 사용자 '순신 칼끝 붓자국에 흰색 섞어서 파도물결 느낌'): BladeTrailFx 자식.
 ## 흰 물마루는 띠 셰이더(ink_stroke crest_w) 가장자리 그라디언트가 맡고, 여기는 띠 꼬리에서 빠지는 점마다 바깥으로 튀어
 ## 부서지는 흰 물보라 조각 + 띠 바깥 가장자리 가는 가산 빛 한 겹. 남색 띠가 주인공, 흰색은 가장자리·거품 몫만.
-## 그리기 호출: 물보라 1 + 빛 1. 스위치 gate.fresh가 꺼지면 아무것도 안 그린다 (지금 판).
+## 그리기 호출: 물보라 1 + 빛 1.
 
 var trail: BladeTrailFx
-var gate: FxLookGate
 var spray_tex: Texture2D
 ## 빛 한 겹 그림·폭(px)·색 (가산).
 var glint_tex: Texture2D
@@ -26,13 +25,9 @@ var _spray: Array[Dictionary] = []
 var _dropped: int = 0
 
 
-func on() -> bool:
-	return gate == null or gate.fresh
-
-
 ## 띠 꼬리에서 빠진 점 하나 (BladeTrailFx가 부른다): spray_every개마다 물보라 조각 하나.
 func drop(p: Dictionary) -> void:
-	if not on() or spray_tex == null:
+	if spray_tex == null:
 		return
 	_dropped += 1
 	if _dropped % maxi(spray_every, 1) != 0:
@@ -61,7 +56,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	if not on() or trail == null:
+	if trail == null:
 		return
 	_draw_spray()
 	if _glint:

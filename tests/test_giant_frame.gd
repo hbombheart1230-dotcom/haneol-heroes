@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 거인 화면 맞추기 (12-17 사용자 '응 그렇게 해 구루시마도 같이 보고'): 순수 계산 (목표·따라가기·배율·당김)과 자료·스위치.
+## 거인 화면 맞추기 (12-17 사용자 '응 그렇게 해 구루시마도 같이 보고'): 순수 계산 (목표·따라가기·배율·당김)과 자료.
 
 
 func _d() -> GiantFrameData:
@@ -8,7 +8,6 @@ func _d() -> GiantFrameData:
 
 func test_defaults_and_giant_list() -> void:
 	var d := _d()
-	assert_bool(d.enabled).is_true()
 	assert_float(d.zoom_out).is_between(0.15, 0.2)
 	assert_float(d.ease_time).is_equal_approx(0.6, 0.001)
 	for id: StringName in [&"tsushima_pirate_chief", &"cc_frog", &"myeongnyang_kurushima", &"chochungdo2_mantis", &"mukpodo_squirrel"]:
@@ -55,10 +54,3 @@ func test_not_in_sims() -> void:
 	assert_object(GiantFrame.attach(e)).is_null()
 	GameTime.clock = Callable()
 
-
-func test_switch_listed() -> void:
-	var found := false
-	for it in TestToggles.items():
-		if StringName(String(it.get("id", ""))) == &"giant_frame":
-			found = it.get("res", "") == GiantFrameData.PATH and it.get("prop", "") == "enabled"
-	assert_bool(found).is_true()

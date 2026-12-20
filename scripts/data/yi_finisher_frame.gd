@@ -1,26 +1,22 @@
 class_name YiFinisherFrame
 extends Resource
-## 순신 효과 (12-18 사용자 '사임당식으로 전부, 정리판은 비교로'): 시험 스위치 '순신 효과' 사임당식(기본) / 정리판. 지금(NOW)은 시험용으로만.
-## 지금 = 예전 그대로. 정리판·사임당식: 판정을 hit_window초 안에 모으고, 4타 칼 박힘 멈춤을 첫 닿음 대신 마지막 판정(정점)에.
-## 두 값은 같은 그림(용·띠·터짐)이고 나타나는 방식만 다르다: 사임당식 = 맞기 직전까지 칠해져 맞는 순간 가장 굵고 진하고,
+## 순신 효과 사임당식 (12-18 사용자 '사임당식으로 전부', 12-20 확정): 판정을 hit_window초 안에 모으고, 4타 칼 박힘 멈춤을 첫 닿음 대신 마지막 판정(정점)에.
+## 그림(용·띠·터짐)은 맞기 직전까지 칠해져 맞는 순간 가장 굵고 진하고,
 ## 맞은 뒤 꼬리부터 갉아지며 마름 (YiSwingStroke, SwingStripData). 통째로 움직이던 한 장 그림(끝 해일·검기)은 띠로.
 
 const PATH := "res://data/feel/yi_finisher_frame.tres"
 
-enum Mode { NOW, CLEAN, BRUSH }
-
-@export var mode: Mode = Mode.NOW
 ## 판정이 모이는 시간 (초): 휘감기 판정을 이 안에 (용·붓끝도 이 시간에 부채 끝까지).
 @export var hit_window: float = 0.15
 ## 칼 박힘 멈춤을 마지막 판정(정점)에.
 @export var bite_at_apex: bool = true
-@export_group("정리판 A")
+@export_group("용·정점")
 ## 손그림 용 (휘감기 시간 = hit_window).
 @export var clean_dragon: InkDragonData
 ## 정점 박자만 (여러 장 터짐 + 물방울).
 @export var clean_beats: FxBeatSeq
 @export_group("사임당식")
-## 정리판과 같은 기술 그림(칼줄·큰 초승달)을 사임당 방식으로 그린다: 판정 순간이 획 가운데가 되게 미리 그어지기 시작해
+## 기술 그림(칼줄·큰 초승달)을 사임당 방식으로 그린다: 판정 순간이 획 가운데가 되게 미리 그어지기 시작해
 ## 칠함 곡선으로 자라고, 판정 순간 가장 굵고 진하며, 지나면 끝이 가늘어지며 마른다 (SwingStripData).
 @export var swing_cut: SwingStripData
 @export var swing_final: SwingStripData
@@ -37,10 +33,8 @@ enum Mode { NOW, CLEAN, BRUSH }
 @export var swing_wave_len: float = 320.0
 @export var swing_wave_rim_k: float = 1.14
 @export var swing_wave_rim_bright: float = 0.06
-## 정리판 끝 해일 띠 (12-18 사용자 '정리판도 막타 파도 같이 개선'): 같은 물 띠를 정리판 박자(0.08초에 그어짐)로.
-@export var clean_wave: SwingStripData
 
-## 맞는 순간 최대 (12-18 메인 가, StrikePeak): 사임당식에서 이 색 띠(순신 ramp)의 터짐 그림은 다 큰 크기로 바로 나와
+## 맞는 순간 최대 (12-18 메인 가, StrikePeak): 이 색 띠(순신 ramp)의 터짐 그림은 다 큰 크기로 바로 나와
 ## 수명의 peak_hold 몫 동안 머문 뒤 가장자리부터 갉아짐.
 @export var peak_ramp: VfxRamp
 @export var peak_hold: float = 0.3
@@ -51,24 +45,15 @@ static var _d: YiFinisherFrame
 static func get_default() -> YiFinisherFrame:
 	if _d == null:
 		_d = load(PATH) as YiFinisherFrame if ResourceLoader.exists(PATH) else YiFinisherFrame.new()
-		var env := OS.get_environment("HH_YI_FRAME")  # 짝 시뮬용 (0 지금, 1 정리판 A, 2 사임당식)
-		if env.is_valid_int():
-			_d.mode = clampi(env.to_int(), 0, 2) as Mode
 	return _d
 
 
 func is_brush() -> bool:
-	return mode == Mode.BRUSH and swing_cut != null
+	return swing_cut != null
 
 
-func is_now() -> bool:
-	return mode == Mode.NOW
-
-
-## 판정 시각용 용 박자 (사임당식은 휘감기 시간만 hit_window인 빈 용).
+## 판정 시각용 용 박자 (휘감기 시간만 hit_window인 빈 용).
 func timing() -> InkDragonData:
-	if mode == Mode.CLEAN and clean_dragon:
-		return clean_dragon
 	var d := InkDragonData.new()
 	d.sweep_time = hit_window
 	return d
