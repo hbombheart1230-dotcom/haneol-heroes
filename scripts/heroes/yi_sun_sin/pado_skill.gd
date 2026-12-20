@@ -13,6 +13,8 @@ extends SkillDef
 @export var brush_w_k: float = 1.0
 ## 사임당식 물결 칼 띠 그림 박자·모양 (비면 맞음 띠 swing_hit).
 @export var brush_swing: SwingStripData
+## 사임당식 타 띠 사이 간격 배율 (hit_band_gap ×, 판정 그대로).
+@export var brush_gap_k: float = 1.0
 @export_group("큰 변형 · 넓은 파도 (12-18 사용자 '칼질 우선', 물보라 대신)")
 ## 마지막 연타에 더하는 피해 (예전 물길 끝 물보라 터짐 피해를 합침). 넓이는 패가 width를 키운다.
 @export var last_bonus_damage: int = 0
@@ -125,7 +127,8 @@ class PadoRun extends SkillRun:
 		var w := skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n)
 		if tex and YiSwingStroke.on():  # 사임당식 (12-20 메인): 타마다 가늘고 날카로운 칼 띠 (판정 폭 그대로)
 			var f := YiFinisherFrame.get_default()
-			YiSwingStroke.paint(ctx, skill.brush_swing if skill.brush_swing else f.swing_hit, tex, a + side, b + side, w * skill.brush_w_k,
+			var o := side * skill.brush_gap_k  # 타 띠를 가운데로 모아 한 칼 띠로 읽히게 (astra 12-20 '물줄기 묶음')
+			YiSwingStroke.paint(ctx, skill.brush_swing if skill.brush_swing else f.swing_hit, tex, a + o, b + o, w * skill.brush_w_k,
 				1.0, hit_in, f.paint_ink)
 		elif tex:
 			YiSwingStroke.strip(ctx, tex, a + side, b + side, w, skill.hit_band_time, 0.05, 1.0, hit_in)
