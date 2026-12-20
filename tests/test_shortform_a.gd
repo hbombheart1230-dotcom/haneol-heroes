@@ -18,8 +18,8 @@ func _skill(hero: String, id: StringName) -> SkillDef:
 
 
 func test_gwanggaeto_four_skills_cast_ink_shadow() -> void:
-	for f in ["quake", "conqueror", "thunder_trail", "lightning"]:
-		var v: SkillVfxData = load("res://data/vfx/skill/gwanggaeto_%s.tres" % f)
+	for f in ["gwanggaeto_quake", "gw_new/conqueror_new", "gw_new/thunder_trail_new", "gwanggaeto_lightning"]:
+		var v: SkillVfxData = load("res://data/vfx/skill/%s.tres" % f)
 		assert_bool(v.has_ink_shadow()).override_failure_message(f).is_true()
 		assert_float(v.ink_shadow.r + v.ink_shadow.g + v.ink_shadow.b).is_less(0.5)  # 먹색 (빨강 아님)
 
@@ -30,9 +30,9 @@ func test_decal_and_strip_leave_shadow_records() -> void:
 	var v: SkillVfxData = load("res://data/vfx/skill/gwanggaeto_lightning.tres")
 	dec.burst(v, Vector2.ZERO)
 	assert_int(dec.ink_shadow.count()).is_equal(1)
-	var t: SkillVfxData = load("res://data/vfx/skill/gwanggaeto_thunder_trail.tres")
+	var t: SkillVfxData = load("res://data/vfx/skill/gw_new/thunder_trail_new.tres")
 	dec.strip_for(t, Vector2.ZERO, Vector2(300, 0))
-	assert_int(dec.ink_shadow.count()).is_equal(2)
+	assert_int(dec.ink_shadow.count()).is_greater_equal(2)  # 띠 + 그을린 길 (StripLight)
 	dec.ink_shadow.step(5.0)
 	assert_int(dec.ink_shadow.count()).is_equal(0)
 	var plain: SkillVfxData = load("res://data/vfx/skill/sejong_meteor.tres")  # 그림자 없는 그림은 그대로
@@ -85,7 +85,8 @@ func test_orbit_glyphs_over_enemies_and_write_ticks() -> void:
 
 func test_pado_pillar_art_only() -> void:
 	var s := _skill("res://data/heroes/yi_sun_sin.tres", &"pado") as PadoSkill
-	assert_object(s.pillar_vfx).is_not_null()
+	assert_object(s.pillar_vfx).is_null()  # 12-18 '칼질 우선': 물기둥 그림 지움, 흔들림은 남음
+	assert_float(s.pillar_shake).is_greater(0.0)
 	assert_int(s.damage_per_hit).is_equal(10)
 	var bare := PadoSkill.new()
 	assert_bool(bare.pillar(SkillContext.new(), Vector2.ZERO)).is_false()

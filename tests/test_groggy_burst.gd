@@ -10,7 +10,6 @@ const BOSS := preload("res://data/enemies/waegun_commander.tres")
 var player: Player
 var sp: EnemySpawner
 var now := 100.0
-var _was_enabled := true
 
 
 func before_test() -> void:
@@ -34,11 +33,9 @@ func before_test() -> void:
 	sp.set_physics_process(false)
 	now = 100.0
 	EnemyAttack.clock = func() -> float: return now
-	_was_enabled = GroggyBurstData.get_default().enabled
 
 
 func after_test() -> void:
-	GroggyBurstData.get_default().enabled = _was_enabled
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 	GameTime.reset()
@@ -66,7 +63,6 @@ func _run(p: Player, seconds: float) -> Vector2:
 
 func test_data_small_damage_edge_knock() -> void:
 	var d := GroggyBurstData.get_default()
-	assert_bool(d.enabled).is_true()
 	assert_object(d.attack).is_not_null()
 	assert_int(d.attack.hero_knock).is_equal(HeroKnockData.Knock.EDGE)
 	assert_float(d.attack.frame_hp_frac).is_between(0.03, 0.07)  # 체력 5% 안팎
@@ -90,14 +86,6 @@ func test_groggy_end_starts_burst_windup() -> void:
 func test_plain_break_end_no_burst() -> void:
 	var b := _boss()
 	BossFrame.end_break(b)  # 휘청 (그로기 아님)
-	assert_bool(b.has_meta(BossGroggyBurst.PENDING)).is_false()
-
-
-func test_switch_off_no_burst() -> void:
-	GroggyBurstData.get_default().enabled = false
-	var b := _boss()
-	b.set_meta(BossFrame.GROGGY, true)
-	BossFrame.end_break(b)
 	assert_bool(b.has_meta(BossGroggyBurst.PENDING)).is_false()
 
 

@@ -72,6 +72,8 @@ static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge
 	if d == null or player == null or player.is_dead() or player.knock.active():  # 날거나 쓰러진 동안은 기술 없음
 		return null
 	c._cd[slot] = cd if cd >= 0.0 else d.cooldown
+	var freeze_token := CastFreeze.open(GameTime.now_ms(), CastFreezeData.get_default())  # 기술 한 번 = 멈칫 한 번 (12-18)
+	var basic_was := CastFreeze.suspend_basic()  # 평타에서 이어 나간 4타도 기술 규칙
 	ThrowHold.clear(player)  # 기술이 평타 던지기의 몸 돌림·느려짐을 끊는다 (Codex b270cda7)
 	if slot == SkillCaster.Slot.CHARGE and d.charge_scaling:  # 칸·단계 피해 배율 (비면 1)
 		damage_scale *= d.charge_scaling.damage_mult(charge, d.vfx_level)
@@ -116,12 +118,15 @@ static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge
 	if player.hero:  # 쓴 뒤 몸을 겨눈 쪽·가까운 적 쪽으로 (skill_face_time, 0이면 끔; 시전 방향은 이미 정해짐)
 		FaceTarget.on_skill(player, ctx.aim_dir if slot == SkillCaster.Slot.CHARGE else Vector2.ZERO,
 			c.enemy_source.call() if c.enemy_source.is_valid() else [], player.hero.attack)
+	run.freeze_token = freeze_token
 	if run.finished:
+		CastFreeze.end(freeze_token, GameTime.now_ms(), CastFreezeData.get_default())
 		c.skill_cast.emit(slot, run.hits if run.announce_hits < 0 else run.announce_hits)
 	else:
 		if run.announce_hits >= 0:
 			c.skill_cast.emit(slot, run.announce_hits)
 		c.runs.add(slot, run)
+	CastFreeze.resume_basic(basic_was)
 	return run
 
 

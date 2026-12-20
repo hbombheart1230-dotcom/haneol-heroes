@@ -1,0 +1,117 @@
+extends GdUnitTestSuite
+## 영웅 가림 (HeroOcclusion, 사용자 12-18 '가림효과는 붓윤곽만'): 기본 켬. 큰 적이 앞(발이 아래)이고 겹칠 때만 적 그림을 영웅 위로 +
+## 붓 윤곽 사본 (적 칸 가면, 머리·무기·앞쪽 자리 값). 적 재질은 그대로. 잡몹은 안 덮음. 영웅이 앞으로 나오면 원래대로. on 거짓이면 예전 그대로.
+
+var main: Node
+var data: OcclusionData
+
+
+func before_test() -> void:
+	GameSettings.settings_path = GameSettings.test_path()
+	GameSettings.title_seen = true
+	GameSettings.opening_seen = true
+	GameSettings.intro_seen = true
+	GameSettings.tutorial_done = true
+	GameSettings.hero_picked = true
+	GameSettings.stage_picked = true
+	GameSettings.save_settings()
+	data = OcclusionData.get_default()
+
+
+func after_test() -> void:
+	data.on = true
+	if is_instance_valid(main):
+		main.queue_free()
+	await get_tree().process_frame
+	GameTime.reset()
+
+
+func _open() -> HeroOcclusion:
+	main = load("res://scenes/main.tscn").instantiate()
+	get_tree().root.add_child(main)
+	await get_tree().process_frame
+	if main.waiting_pick:
+		main.begin_run()
+	for i in 5:
+		await get_tree().physics_frame
+	(main.get_node("EnemySpawner") as EnemySpawner).active = false
+	for n in get_tree().get_nodes_in_group(Enemy.GROUP):
+		(n as Node).free()
+	return main.get_node_or_null("HeroOcclusion") as HeroOcclusion
+
+
+func _boss(at: Vector2) -> Enemy:
+	var sp := main.get_node("EnemySpawner") as EnemySpawner
+	var e: Enemy = sp.spawn_at(load("res://data/enemies/noryang_shimazu.tres"), at)
+	e.process_mode = Node.PROCESS_MODE_DISABLED
+	return e
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _grunt(at: Vector2) -> Enemy:
+	var sp := main.get_node("EnemySpawner") as EnemySpawner
+	var e: Enemy = sp.spawn_at(load("res://data/enemies/noryang_gunner.tres"), at)
+	e.process_mode = Node.PROCESS_MODE_DISABLED
+	return e
+
+
+func test_on_by_default_no_switch() -> void:
+	assert_bool(data.on).is_true()  # 사용자 12-18 고름: 기본으로 (스위치 없음)
+	var ids: Array = []
+	for it in TestToggles.items():
+		ids.append(String(it.get("id", "")))
+	assert_bool(ids.has("hero_occlusion")).is_false()
+
+
+func test_off_changes_nothing() -> void:
+	var o: HeroOcclusion = await _open()
+	data.on = false
+	var p: Player = main.player
+	p.set_physics_process(false)
+	var e := _boss(p.global_position + Vector2(0, 40))
+	var mat := e.sprite.material
+	await _frames(3)
+	assert_int(e.sprite.z_index).is_equal(0)
+	assert_bool(e.sprite.has_meta(HeroOcclusion.GHOST)).is_false()
+	assert_object(e.sprite.material).is_same(mat)
+	assert_int(o.covering.size()).is_equal(0)
+
+
+func test_boss_covers_with_outline_then_releases() -> void:
+	var o: HeroOcclusion = await _open()
+	var p: Player = main.player
+	p.set_physics_process(false)
+	var e := _boss(p.global_position + Vector2(0, 40))  # 우두머리 발이 영웅 발보다 아래 = 앞
+	await _frames(1)
+	var mat := e.sprite.material
+	await _frames(3)
+	assert_int(o.covering.size()).is_equal(1)
+	assert_int(e.sprite.z_index).is_equal(data.front_z)
+	assert_object(e.sprite.material).is_same(mat)  # 적 재질·불투명 그대로
+	var g := MetaRef.live(e.sprite, HeroOcclusion.GHOST) as Sprite2D
+	assert_object(g).is_not_null()
+	assert_bool(g.visible).is_true()
+	var m := g.material as ShaderMaterial
+	assert_object(m.get_shader_parameter("mask_tex")).is_not_null()
+	assert_float(float(m.get_shader_parameter("body_h"))).is_greater(0.0)
+	assert_float((m.get_shader_parameter("front") as Vector2).length()).is_equal_approx(1.0, 0.01)
+	p.global_position = e.global_position + Vector2(0, 60)  # 영웅이 앞으로
+	await _frames(3)
+	assert_int(o.covering.size()).is_equal(0)
+	assert_int(e.sprite.z_index).is_equal(0)
+	assert_bool(g.visible).is_false()
+
+
+func test_grunt_does_not_cover() -> void:
+	var o: HeroOcclusion = await _open()
+	var p: Player = main.player
+	p.set_physics_process(false)
+	var e := _grunt(p.global_position + Vector2(0, 20))
+	await _frames(3)
+	assert_float(e.data.look_size).is_less(data.min_look_size)
+	assert_int(o.covering.size()).is_equal(0)
+	assert_int(e.sprite.z_index).is_equal(0)

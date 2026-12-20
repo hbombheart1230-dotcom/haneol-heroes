@@ -30,21 +30,21 @@ static func setup(f: Feedback) -> void:
 
 
 ## pitch = 음높이 배율 (연타 1 → 2 → 3타로 올라가는 퍽 소리 등).
-static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, min_pitch: float) -> void:
+static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, min_pitch: float) -> AudioStreamPlayer:
 	var bank := f.bank
 	if not f.sfx_enabled or not (f._sounds.has(kind) or (bank and bank.has(kind))):
-		return
+		return null
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(f._last_played.get(kind, -INF)) < min_gap:
-		return
+		return null
 	if bank and not f._voices.admit(kind, bank.prio(kind), Engine.get_process_frames(), bank.frame_max_same,
 			bank.frame_max_total, bank.frame_keep_prio):
-		return  # 이 프레임에 이미 많이 시작함: 건너뜀
+		return null  # 이 프레임에 이미 많이 시작함: 건너뜀
 	for k in f._players.size():  # 미리 만든 배열을 채워 쓴다 (소리마다 새 배열을 만들지 않게)
 		f._playing[k] = f._players[k].playing
 	var i := f._voices.pick(kind, bank.prio(kind) if bank else 1, bank.max_of(kind) if bank else 0, now, f._playing)
 	if i < 0:
-		return  # 더 중요한 소리로 꽉 참
+		return null  # 더 중요한 소리로 꽉 참
 	if bank:
 		f._voices.note(kind, bank.prio(kind), bank.frame_keep_prio)
 	f._last_played[kind] = now
@@ -52,21 +52,45 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 	if bank and bank.has(kind):
 		p.stream = bank.pick(kind, f._rng)
 		p.volume_db = f.sfx_volume_db + bank.db(kind)
-		p.pitch_scale = f._rng.randf_range(bank.pitch_range.x, bank.pitch_range.y)
+		p.pitch_scale = bank.pitch_of(kind, f._rng)
 	else:
 		p.stream = f._sounds[kind]
 		p.volume_db = f.sfx_volume_db
 		p.pitch_scale = 1.0
 	p.pitch_scale = maxf(p.pitch_scale * pitch, min_pitch)  # min_pitch: 무작위 폭으로 이 밑으로 내려가지 않게 (낮은 음 끊김)
 	p.play()
+	if bank:
+		for l: Array in bank.layers_of(kind):  # 소리 묶음 '새로': 겹 (북 처치 밑 서브 쿵 등) — 겹의 겹은 없음
+			if StringName(l[0]) != kind:
+				play(f, StringName(l[0]), 0.0, pitch * float(l[1]), 0.0)
+	return p
 
 
 ## 명중 소리 겹 (S1·S2): 공통 몸통 + 영웅 재질 (HeroData.hit_sfx) + 큰 타격 확인음·국악 양념.
+static var _hit_frame := -1
+static var _big_frame := -1
+
+
+## 한 프레임에 여러 적을 맞혀도 명중 소리는 한 번 (12-18 4타 끊김: 한 타마다 목소리 고르기 ~0.14ms, 무리 일제 명중에 몰림).
+## 들리는 것은 같다: 같은 소리는 어차피 0.04초 안에 다시 안 난다(min_gap). 반환: 1 = 몸통·재질, 2 = 큰 타격 확인음 (비트).
+static func hit_parts(frame: int, big: bool) -> int:
+	var parts := 0
+	if frame != _hit_frame:
+		_hit_frame = frame
+		parts |= 1
+	if big and frame != _big_frame:
+		_big_frame = frame
+		parts |= 2
+	return parts
+
+
 static func play_hit(f: Feedback, amount: int) -> void:
-	f.play(&"hit")
-	for kind in f.hit_layers():
-		f.play(kind)
-	if amount >= f.feel.big_hit_damage:
+	var parts := hit_parts(Engine.get_process_frames(), amount >= f.feel.big_hit_damage)
+	if parts & 1:
+		f.play(&"hit")
+		for kind in f.hit_layers():
+			f.play(kind)
+	if parts & 2:
 		f.play(&"confirm_big", 0.08)
 		var g := f.feel.impact_data().big_hit_gugak  # 국악 덧소리는 결정타에 몰아준다 (ImpactFeelData, 기본 없음)
 		if g != &"":

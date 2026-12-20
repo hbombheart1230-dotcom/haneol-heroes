@@ -8,6 +8,7 @@ const BOSS := preload("res://data/enemies/boss_general.tres")
 
 
 func after_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = false
 	BossBreak.DATA.set("enabled", true)
 	Feedback.instance = null
 	SkillHitStop.reset()
@@ -169,3 +170,7 @@ func test_short_weak_stop_inside_a_long_strong_one_is_ignored() -> void:
 	GameTime.stop(get_tree(), 0.05, 0.4)
 	assert_float(Engine.time_scale).is_equal_approx(0.05, 0.0001)
 	GameTime.reset()
+
+
+func before_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)

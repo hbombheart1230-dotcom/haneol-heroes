@@ -55,6 +55,38 @@ enum Grade { NOW, STRONG, HERO }
 @export var ground_tint: Color = Color(0.1, 0.08, 0.12, 0.7)
 
 
+@export_group("대장 효과 새로 (12-17, BossFxFrame.fresh)")
+## 바닥 밝기 → 빛/먹: 0 = 밝은 바닥(먹 그대로, 밝은 심 작게) ~ 1 = 어두운 바닥(빛: 그림 제 색·밝은 심 크게·빛 상한 높게).
+@export_range(0.0, 1.0) var light: float = 0.0
+## 밝은 심·빛 색 (대장 진영빛 — 빨강·금·보라 아님).
+@export var core_color: Color = Color(1.0, 0.93, 0.8)
+## 어두운 바닥(light ≥ 0.5)에서 frame_ramp 대신 쓸 띠 (비면 그림 제 색).
+@export var lit_ramp: VfxRamp
+## 예고 자리 자국: 빨강 예고가 꺼진 자리에 바로 깔리는 바닥 그림 (그을림·균열·서리·진흙). 비면 없음.
+@export var mark_art: Texture2D
+## 몸↔바닥 잇는 겹: 자국에서 튀어 오르는 붓 조각 색 (밝은 바닥 = 먹·흙, 어두운 바닥 = 밝은 진영빛)과 그림 (비면 틀 link_art).
+@export var link_color: Color = Color(0.12, 0.1, 0.08, 0.9)
+@export var link_art: Array[Texture2D] = []
+## 이름에 맞는 그림으로 바꿔 끼우기 (새로만): {지금 그림 → 새 그림} — 오시와케 징 울림 = 땅 그림 → 징 울림 고리 등.
+@export var fresh_swap: Dictionary = {}
+## 여러 장 효과: {한 장을 돌리기만 하던 그림 → flip_cue 단 사본} — 와키 칼바람 쓸기 등.
+@export var flip_swap: Dictionary = {}
+
+
+func flipped(v: SkillVfxData) -> SkillVfxData:
+	if v == null or flip_swap.is_empty():
+		return v
+	return flip_swap.get(v, v)
+
+
+func swapped(v: SkillVfxData) -> SkillVfxData:
+	if v == null or frame == null or not frame.fresh:
+		return v
+	if fresh_swap.has(v):
+		return fresh_swap[v]
+	return hero.fresh_swap.get(v, v) if hero else v  # 영웅급 벌의 제 그림(SubResource)은 그 벌에 적는다
+
+
 ## 세우기 수(깃발 꽂기, EnemyAttackData.spawn_on_strike)의 치는 그림: 0 이상이면 잔향·바닥 먹 겹을 빼고 본 그림을 이 초만
 ## (꽂은 군기가 먹 웅덩이에 덮이지 않게 — 와키 12-15). 0보다 작으면 그대로.
 @export var plant_decal_time: float = -1.0

@@ -20,6 +20,10 @@ extends SkillDef
 ## 원일 때(fan 없음) 둘레로 갈라지는 금 그림 (사용자 12-14 '그림은 지금 게 좋다': 20.0 부채 금의 색·붓을 360°로 편 것, deg 360).
 ## 그림만 — 판정은 radius 원, 금 끝 = radius + ring_edge_px. 비면 금 없이 vfx_impact만.
 @export var ring_crack: FanWaveData
+## 지진 (사용자 20.13 '가', 12-18): 원일 때 가운데 쾅 자국 + 사방 갈라짐이 한 박자에 그어진다 (적 밑, 금빛 없음). 비면 없음.
+@export var earth: EarthCrackData
+## 여러 장 효과 (12-17): 착지 충격파가 칸을 넘기며 퍼진다 (원일 때). 비면 없음.
+@export var flip_cue: FlipbookCue
 ## 화면 흔들림 배율 (박자마다 흔들림 × 이것). 사용자 12-13 '4타 범위·이펙트 키워': 범위 ×1.3과 같은 비율.
 @export var shake_mult: float = 1.0
 @export_group("끌어당기기 (사용자 12-15 '밀지 않고 당기는 걸로')")
@@ -89,15 +93,16 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 	if fan and dir.length_squared() < 0.0001:
 		dir = aim_dir(ctx, center)
 	var targets := BeatHits.alive(targets_at(ctx, center, dir))
-	var spread := AirJuggle.spread_dirs(targets, center) if air_launch_px > 0.0 else {}  # 띄울 때 벌리기 (겹쳐 하나로 안 보이게)
+	if air_launch_px > 0.0:
+		AirLook.fan(targets)  # 그림만: 함께 뜬 몸 높이 엇갈림 (위로 읽기, 좌우로는 안 비킴 12-17)
 	if beats <= 1:
 		for en in targets:
-			_move(en, center, spread)
+			_move(en, center)
 			if ctx.hit(en, dmg):
 				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 	else:
 		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, true, beat_sfx,
-			func(en: Enemy) -> void: _move(en, center, spread))
+			func(en: Enemy) -> void: _move(en, center))
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 		for b in range(1, beats):
@@ -111,6 +116,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 	else:
 		if ring_crack:
 			FanWaveFx.spawn(ctx, ring_crack, center, Vector2.RIGHT, radius + ring_edge_px, vfx_level)
+		FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, Vector2.RIGHT, radius + ring_edge_px)
+		QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level)
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
@@ -142,14 +149,13 @@ func split(ctx: SkillContext, center: Vector2, hit: Array[Enemy], dir: Vector2 =
 
 
 ## 맞은 적 움직이기: pull_px가 있으면 끌어당기기, 없으면 바깥으로 밀기·날리기.
-func _move(en: Enemy, center: Vector2, spread: Dictionary = {}) -> void:
+func _move(en: Enemy, center: Vector2) -> void:
 	if pull_px > 0.0:
 		if not (pull_skip_bosses and CritterSwat.is_boss_tier(en)):
 			ComboSteps.pull_in(en, center, pull_px, pull_stop_px, pull_time)
 	else:
 		ComboSteps.push_out(en, center, launch_px, knockback)
-	if AirJuggle.launch(en, air_launch_px):  # 띄워서 패기: 끌려 모인 잡몹이 땅 충격에 튀어오름 (기절 대신 공중)
-		AirJuggle.spread(en, spread.get(en.get_instance_id(), Vector2.ZERO))
+	AirJuggle.launch(en, air_launch_px)  # 띄워서 패기: 끌려 모인 잡몹이 땅 충격에 곧장 위로 (기절 대신 공중, 끌림은 멈춤)
 
 
 ## 끌어모음: 맞는 원 바깥 gather_px 안의 산 적 (맞은 적 빼고)을 피해 없이 당긴다.

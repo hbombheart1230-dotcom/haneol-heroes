@@ -7,31 +7,15 @@ func after_test() -> void:
 	OS.set_environment("HH_BOSS_MODE", "")
 
 
-func test_press_sets_exist_and_default_to_now() -> void:
-	for id: StringName in [&"yodong_murongxi", &"tsushima_pirate_chief"]:
-		var s := BossModePick.set_for(id)
-		assert_object(s).override_failure_message(String(id)).is_not_null()
-		assert_str(String(s.pick.id)).is_equal("now")
-		assert_int(s.modes.size()).is_equal(2)
+## 12-20 사용자 고름: 모용희·소다 와키식(press) 설정 묶음은 지움 — 필살 답(도장·화약통)이 원본 틀. 와키 묶음만 남는다.
+func test_press_sets_are_gone() -> void:
+	for id: StringName in [&"yodong_murongxi", &"tsushima_pirate_chief", &"silla_relief_chief", &"myeongnyang_kurushima"]:
+		assert_object(BossModePick.set_for(id)).override_failure_message(String(id)).is_null()
 	assert_str(String(BossModePick.set_for(&"waegun_commander").boss_id)).is_equal("waegun_commander")
 	assert_object(BossModePick.set_for(&"cc_frog")).is_null()
-
-
-func test_press_mode_turns_off_the_gauge_check_and_turns_on_dodge() -> void:
 	OS.set_environment("HH_BOSS_MODE", "press")
-	for p: String in ["res://data/enemies/yodong_murongxi.tres", "res://data/enemies/tsushima_pirate_chief.tres"]:
-		var e := load(p) as EnemyData
-		var c := BossModePick.apply(e)
-		assert_bool(c != e).override_failure_message(p).is_true()
-		var f := c.boss_feel.frame
-		assert_float(f.check_time).override_failure_message(p).is_equal(0.0)
-		assert_bool(f.pilsal_dodge).override_failure_message(p).is_true()
-		assert_float(c.move_speed).is_greater(e.move_speed)
-		assert_float(f.pilsal_reaim_at).is_greater(0.0)
-		assert_object(c.attack).is_same(e.attack)  # 공격·졸개 그대로 (빼지 않음)
-	OS.set_environment("HH_BOSS_MODE", "")
-	var e2 := load("res://data/enemies/yodong_murongxi.tres") as EnemyData
-	assert_object(BossModePick.apply(e2)).is_same(e2)  # 기본 = 지금 그대로
+	var e := load("res://data/enemies/yodong_murongxi.tres") as EnemyData
+	assert_object(BossModePick.apply(e)).is_same(e)  # 묶음 없음 = 그대로
 
 
 func test_far_flags_spread_around_and_start_away_from_the_boss() -> void:
@@ -53,7 +37,7 @@ func test_groggy_after_dodge_by_choice() -> void:
 
 
 func test_switches_are_listed_and_default_to_now() -> void:
-	var want := {"boss_press_yodong_murongxi": 2, "boss_press_tsushima_pirate_chief": 2, "waki_flags": 2, "waki_dodge_groggy": 3}
+	var want := {"boss_answer_noryang_shimazu": 3}  # 12-20: 대장 필살 스위치는 시마즈만 남음 (지금·북수·반격)
 	var seen := 0
 	for it in TestToggles.items():
 		var id := String(it.get("id", ""))
@@ -61,7 +45,26 @@ func test_switches_are_listed_and_default_to_now() -> void:
 			seen += 1
 			assert_int((it["names"] as Array).size()).override_failure_message(id).is_equal(int(want[id]))
 			assert_int(int(it.get("default", -1))).override_failure_message(id).is_equal(0)
-	assert_int(seen).is_equal(4)
+	assert_int(seen).is_equal(1)
 	var f := load("res://data/combat/boss_frame_vfast.tres") as BossFrameData
-	assert_float(f.flag_far_px).is_equal(0.0)  # 파일 값 = 지금
+	assert_float(f.flag_far_px).is_greater_equal(380.0)  # 12-17 결정 (스위치 없이 기본): 멀리 군기 · 체력 ×1
+	assert_float(f.flag_hp_mult).is_less_equal(1.0)  # 12-17 '오키': 보통 넉넉히 (필살 모으는 동안 셋을 다 꺾을 수 있게)
+	assert_bool(f.flag_powers_pilsal).is_true()  # 12-17 '오키': 군기 = 필살의 힘, 마지막 칼 반드시 맞음 (돌진 띠 밖으로 내닫기만 살 길)
 	assert_int(f.pilsal_groggy_need).is_equal(0)
+	assert_bool(f.pilsal_must_hit).is_true()
+	assert_int(f.pilsal_range_kind).is_equal(PilsalRange.Kind.CHARGE)
+	assert_int(f.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.BANNERS)
+	assert_int((f.flag as BossFlagData).guide_style).is_equal(2)  # 12-17 사용자 고름: 바람 자국
+	for it in TestToggles.items():
+		assert_str(String(it.get("id", ""))).is_not_equal("waki_flags")
+
+
+## 12-17 '안 보임': 화면 밖 군기 화살표는 화면 가장자리, 군기 쪽에.
+func test_flag_guide_edge_point() -> void:
+	var r := Rect2(-100, -200, 200, 400)
+	assert_vector(BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(500, 0))).is_equal(Vector2(100, 0))
+	assert_vector(BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(0, -900))).is_equal(Vector2(0, -200))
+	assert_vector(BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(50, 50))).is_equal(Vector2(50, 50))  # 안이면 그 자리
+	var c := BossFlagGuide.edge_point(r, Vector2.ZERO, Vector2(400, 400))
+	assert_float(c.x).is_equal_approx(100.0, 0.01)
+	assert_float(c.y).is_equal_approx(100.0, 0.01)

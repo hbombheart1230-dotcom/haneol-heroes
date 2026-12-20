@@ -1,12 +1,11 @@
 [gd_resource type="Resource" script_class="BladeStormLook" format=3]
+; 12-18 메인 결정: 마지막 큰 칼 초승달(brush_crescent) 지움 (정리판·사임당식 둘 다; 회색 면도 먹 쐐기도 덩어리로 보임). 막타는 끝 해일 물띠가 맡음, 판정·피해 그대로.
 
 [ext_resource type="Script" path="res://scripts/data/blade_storm_look.gd" id="1_look"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_strip.png" id="6_wave"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_storm.tres" id="5_body"]
 
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_storm_spray.tres" id="8_spray"]
 
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="9_crescent"]
 [ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="10_acc"]
 
 [resource]
@@ -19,7 +18,7 @@ streak_w_by_stage = PackedFloat32Array(2.4, 2.8, 3.2, 3.6, 4.0)
 final_w_by_stage = PackedFloat32Array(1.2, 1.35, 1.5, 1.65, 1.8)
 streak_bundle = 0.85
 ghost_from_stage = -1
-final_x_from_stage = 2
+final_x_from_stage = 99
 ghost_bright = 1.0
 accents = Array[ExtResource("10_acc")]([])
 final_accents = Array[ExtResource("10_acc")]([])
@@ -32,11 +31,21 @@ streak_shadow_size = 1.35
 tick_every = 2
 flash_every = 4
 flash_time = 0.05
-final_w = 140.0
-final_tex = ExtResource("9_crescent")
+final_w = 85.0
 final_time = 0.32
 final_reveal = 0.06
-final_bright = 0.3
-final_spray = ExtResource("8_spray")
+final_bright = 0.06
 final_shake = 0.18
 body_motion = ExtResource("5_body")
+flurry = true
+flurry_w = 50.0
+flurry_spread_deg = 40.0
+flurry_side_every = 0
+flurry_bright = 1.45
+flurry_final_bright = 1.6
+flurry_len_k = Vector2(0.4, 0.52)
+flurry_at_k = Vector2(0.4, 0.68)
+flurry_draw = 0.05
+flurry_time = 0.35
+flurry_shadow = Color(0.02, 0.06, 0.12, 0.7)
+flurry_shadow_size = 1.35

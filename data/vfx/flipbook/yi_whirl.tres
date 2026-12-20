@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FlipbookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flipbook_data.gd" id="1_fb"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/yi_whirl.png" id="2_atlas"]
+
+[resource]
+resource_name = "울돌목 소용돌이 (6칸, 12fps, 바닥에 누운 고리)"
+script = ExtResource("1_fb")
+atlas = ExtResource("2_atlas")
+hframes = 3
+vframes = 2
+fps = 12.0
+holds = PackedFloat32Array(1, 1, 2, 1.5, 1, 1.5)
+hit_frames = PackedInt32Array(2)
+pivot = Vector2(0.5, 0.53)
+size_px = 256.0
+fit_k = 1.0
+rotate_with_dir = false
+z_index = 1
+erode_from = 0.75
+boil_px = 1.2

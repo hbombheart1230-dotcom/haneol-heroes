@@ -74,10 +74,10 @@ func test_level_of_reads_run_stage_hero_and_difficulty() -> void:
 	assert_int(SmartsLadder.tier_of(m)).is_equal(2)
 
 
-## 지옥 전용 성질 (EnemyTraitData.hell_only): 똑똑함 단계가 높아도 고른 난이도가 지옥일 때만.
+## 지옥 전용 성질 (EnemyTraitData.min_mode 2): 똑똑함 단계가 높아도 고른 난이도가 지옥일 때만.
 func test_hell_only_trait_needs_hell() -> void:
 	var t := EnemyTraitData.new()
-	t.hell_only = true
+	t.min_mode = DifficultyGate.HELL  # 예전 hell_only (12-20 합침)
 	var d := EnemyData.new()
 	d.traits = [t]
 	assert_array(d.active_traits(5, 6, 1)).is_empty()

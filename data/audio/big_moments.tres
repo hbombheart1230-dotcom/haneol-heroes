@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="BigMomentData" format=3]
+
+; 큰 순간 소리·진동 (12-16 '썰렁' 점검 feel_audit_12-16 → 메인 승인 시험판). 최종 dB = −8 + 소리 묶음 dB + 여기 더할 dB.
+; 평소 칼 slash −8, 명중 hit −15 → 큰 순간 북·징을 −5 안팎으로 (예전 −12 ~ −18). gugak_kill 하나가 일곱 자리에 쓰이던 것을 나눔:
+; 국면 = 낮은 북+징, 부르기 = 방울(gugak_bang), 큰 박자 = 큰북, 그로기 = 확인음+북, 필살 예고 = 징+큰북 (처치는 gugak_kill 그대로).
+; 진동은 한 번짜리만 (진동 무늬 HapticBook은 사용자가 12-09에 고르지 않아 꺼 둔 그대로). 잡몹 처치는 진동 없음.
+
+[ext_resource type="Script" path="res://scripts/data/big_moment_data.gd" id="1_bm"]
+
+[resource]
+script = ExtResource("1_bm")
+moments = {
+&"big_beat": {
+"hap": [40, 0.7],
+"replace": true,
+"snd": [["gugak_big", 7.0, 0.9]]
+},
+&"call": {
+"replace": true,
+"snd": [["gugak_bang", 10.0, 1.0]]
+},
+&"counter": {
+"hap": [45, 1.0]
+},
+&"dash": {
+"hap": [8, 0.35]
+},
+&"elite": {
+"hap": [40, 0.8],
+"snd": [["gugak_buk", 6.0, 0.85], ["e_heavy", 2.0, 0.85]]
+},
+&"frenzy": {
+"hap": [120, 1.0]
+},
+&"groggy": {
+"duck": [-5.0, 0.4],
+"hap": [40, 0.9],
+"replace": true,
+"snd": [["confirm_kill", 3.0, 1.0], ["gugak_buk", 9.0, 1.0]]
+},
+&"groggy_end": {
+"hap": [30, 0.7],
+"snd": [["e_heavy", 3.0, 0.8]]
+},
+&"phase": {
+"duck": [-6.0, 0.5],
+"hap": [80, 1.0],
+"replace": true,
+"snd": [["gugak_buk", 9.0, 0.75], ["gugak_jing", 8.0, 1.0]]
+},
+&"pilsal_arm": {
+"duck": [-6.0, 0.5],
+"hap": [50, 0.8],
+"replace": true,
+"snd": [["gugak_jing", 10.0, 1.0], ["gugak_big", 8.0, 0.85]]
+},
+&"pilsal_fail": {
+"duck": [-8.0, 0.6],
+"hap": [60, 1.0],
+"replace": true,
+"snd": [["gugak_buk", 9.0, 0.7], ["e_heavy", 4.0, 0.7]]
+},
+&"pilsal_last": {
+"duck": [-6.0, 0.3],
+"hap": [70, 1.0],
+"replace": true,
+"snd": [["e_heavy", 5.0, 0.8], ["gugak_buk", 9.0, 0.9]]
+}
+}

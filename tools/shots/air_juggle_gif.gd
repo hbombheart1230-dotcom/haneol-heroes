@@ -2,7 +2,7 @@ extends SceneTree
 ## 띄워서 패기 미리보기 (광개토 안 B, 12-16): 실제 만주 장면에서 광개토가 탭 연타로 2타·3타 → 마무리 뇌진격(끌어 모아 띄움)
 ## → 2타(공중 다시 띄움) → 3타(내리꽂기)를 하는 동안 그린 프레임을 <출력 폴더>/f_000.png…와 times.txt로 남긴다.
 ## 왜군 졸병 다섯 + 정예 하나 (정예는 안 뜸). GIF는 tools/shots/frames_to_gif.py. 표시: s = 탭, h = 적이 피해를 입음.
-## 찍는 동안 게임을 slow배 느리게 (창 읽기가 느려 칸이 모자라서). 시각은 물리 걸음으로 센 게임 초. HH_AP_AIR_JUGGLE=0이면 끈 쪽.
+## 찍는 동안 게임을 slow배 느리게 (창 읽기가 느려 칸이 모자라서). 시각은 물리 걸음으로 센 게임 초.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/air_juggle_gif.gd -- <출력 폴더> [slow=0.25]
 
 const CROP := Vector2i(720, 720)
@@ -21,6 +21,7 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
 	var slow := float(a[1]) if a.size() > 1 else 0.25
+	var full := a.size() > 2 and a[2] == "full"  # 화면 전체 (폰 세로 720x1280 그대로)
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = "user://air_juggle_gif_none.cfg"  # 내 저장(마지막 영웅)이 고른 영웅을 덮어쓰지 않게 — 없는 파일
 	var main: Node = await ShotStage.open(self, &"manchuria_395", &"gwanggaeto")
@@ -29,11 +30,11 @@ func _run() -> void:
 	if hud:
 		hud.visible = false
 	var player := main.get_node("Player") as Player
-	print("AIRGIF hero=%s" % player.hero.id)
+	print("AIRGIF hero=%s view=%s" % [player.hero.id, player.get_node("PlayerView").get_script().resource_path if player.has_node("PlayerView") else "?"])
 	var caster := player.get_node("SkillCaster") as SkillCaster
 	var atk := player.get_node("AutoAttack") as AutoAttack
 	atk.hold_auto(999.0)
-	var spot := ShotStage.brazier_spot(main) + Vector2(-80, 160)
+	var spot := player.global_position if full else ShotStage.brazier_spot(main) + Vector2(-80, 160)  # 전체 화면: 판 시작점 (카메라가 경기장 끝에 걸려 영웅이 화면 위에 붙지 않게)
 	ShotStage.move_hero(main, spot)
 	player.grant_invulnerability(999.0)
 	player.facing = Vector2.RIGHT
@@ -75,7 +76,7 @@ func _run() -> void:
 			last_hurt = hurt[0]
 		var img := root.get_texture().get_image()
 		var center := Vector2i(player.get_global_transform_with_canvas().origin + Vector2(60, -130))  # 영웅 오른쪽 위: 뜬 적 머리 위 여백
-		var r := Rect2i(center - CROP / 2, CROP).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+		var r := Rect2i(Vector2i.ZERO, img.get_size()) if full else Rect2i(center - CROP / 2, CROP).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 		shots.append(img.get_region(r))
 		lines.append("%d %s" % [int(clock[0] * 1000.0), tag])
 		var hs := PackedStringArray()

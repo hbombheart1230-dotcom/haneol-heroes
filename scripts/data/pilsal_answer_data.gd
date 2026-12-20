@@ -1,0 +1,112 @@
+class_name PilsalAnswerData
+extends Resource
+## 우두머리마다 제 필살 답 (12-17 사용자 결정: 화면에 보이는 것을 하면 필살이 접히고 그로기, 못 하면 '무조건 맞는다').
+## BossFrameData.pilsal_answer에 건다. 필살이 걸리면 (BossBigBeat._arm) 우두머리가 time초 기를 모으는 동안 답 물체를 세우고,
+## 다 깨면 필살 접힘 + 그로기, 시간이 지나면 남은 물체가 걷히고 마지막 칼은 피할 수 없다 (BossPilsalAnswer).
+
+enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER }
+## BREAK 우두머리에게 먹히는 답 → 금빛 '기세를 꺾었다' + 그로기 · BLOCK 영웅만 살리는 답 (숨기) → 먹빛 '막아냈다', 필살 접힘, 그로기 없음 (12-17 '나').
+
+## SEALS 몸 둘레 약점 도장 (모용희 얼음 燕) · FAR 멀리 있는 것 (시마즈 북 신호수)
+## · HOOK 사슬 끊기 (구루시마, PilsalHookAnswer): 영웅 곁 갑판에 갈고리가 박혀 사슬(target)이 팽팽 — 쳐서 끊으면 기꺾, 못 끊으면 반드시 맞음
+## · BANNERS 군기 (와키, BossFlag): 세울 것 없음 — 이미 꽂힌 군기가 답 물체 (필살을 모으는 동안 다 꺾으면 기꺾)
+## · REFLECT 되받아치기 (오시와케 신호 불화살, 12-17): 기 모으는 동안 큰 탄을 영웅에게 쏘고, 내달아 몸으로 받아 (ArrowDeflect) 우두머리를 맞히면 답.
+@export var kind: Kind = Kind.NONE
+## 세울 답 물체 (서 있기만 하는 적 자료). REFLECT는 비워도 된다.
+@export var target: EnemyData
+## REFLECT: 쏘는 탄 (EnemyAttackData의 탄 칸: projectile_speed·range·radius·damage·shot_look). count발까지, 첫 발 shot_first초, 그 뒤 shot_every초마다.
+@export var shot: EnemyAttackData
+@export var shot_first: float = 0.7
+@export var shot_every: float = 1.7
+## 탄 그림 크기 배 (느리고 크게 — 읽히게).
+@export var shot_scale: float = 2.2
+## HOOK: 창 열고 hook_at초에 영웅 옆으로 갈고리를 던진다 · 날아가는 시간 · 영웅에게서 옆으로 떨어질 거리(px, 걸어가 쳐야 하게) ·
+## 사슬 칠 자리 (갈고리 → 우두머리 쪽 비율).
+@export var hook_at: float = 1.0
+@export var hook_flight: float = 0.55
+@export var land_px: float = 260.0
+## 갈고리 떨어지는 쪽: 우두머리→영웅 방향(영웅 뒤)에서 돌린 각(도). 0 = 바로 뒤, 90 = 바로 옆.
+## 세로 화면은 옆 260px이면 화면 밖 → 구루시마 30 (옆 130·뒤 225, 화면 안이고 평타는 안 닿음, 12-17 v3).
+@export var land_angle: float = 90.0
+@export var chain_frac: float = 0.25
+@export var count: int = 3
+## SEALS: 몸 그림 반지름 × ring_mult + ring_px 둘레. FAR: 전장 가운데 둘레 far_px (첫째는 우두머리 반대쪽, BossFlagFar.points).
+@export var ring_mult: float = 1.15
+@export var ring_px: float = 46.0
+@export var far_px: float = 330.0
+## FAR: 전장 가운데 대신 영웅에서 재어 우두머리 반대쪽 (소다 화약통 12-18 영상: 우두머리가 가운데라 통이 그 등 뒤에 묻힘).
+@export var far_from_hero: bool = false
+## FAR: 답 물체가 영웅에서 이만큼은 떨어지게 (화면 안 넣기 뒤, 0 = 끔). 서 있기만 해도 기본 공격에 베이지 않게.
+@export var hero_gap: float = 200.0
+## 답 창 (초) — 우두머리가 기를 모으며 서 있는 동안.
+@export var time: float = 4.0
+## 난이도 단계별 답 창 (0 보통·1 어려움·2 지옥). 비었거나 모자라면 time (12-17 와키: 20·16·13).
+@export var time_by_level: PackedFloat32Array = PackedFloat32Array()
+
+
+func time_for(level: int) -> float:
+	return time_by_level[clampi(level, 0, time_by_level.size() - 1)] if time_by_level.size() > 0 else time
+
+
+## 반격 창 (초) — 난이도 단계별, 비었으면 0.3.
+func counter_window(level: int) -> float:
+	var w := counter_window_by_level
+	return w[clampi(level, 0, w.size() - 1)] if w.size() > 0 else 0.3
+## 큰·작은 필살 (12-17 사용자 "응"): 큰 필살 = 답 물체가 있는 것, 작은 필살 = 같은 동작에 범위 예고 + '삼·이·일'만 (내닫기로 나가면 피했다).
+## 큰 것: 첫 필살 (big_first) + 광폭(BossFrenzy) 뒤 첫 필살 (난이도 단계 ≥ big_frenzy_level, 0 보통·1 어려움·2 지옥, 3이면 없음).
+@export var big_first: bool = true
+@export var big_frenzy_level: int = 1
+## 작은 필살의 모으기 (초, 마지막 칼 예고 앞).
+@export var small_time: float = 1.6
+## 답 창 동안 우두머리가 평소처럼 싸운다 (12-17 메인: 와키 20초 창에 대장이 안 쳐 시뮬 20초 멈춤·긴장 빠짐).
+## 창 끝 fight_tail초 전에 필살 첫 칸으로 바꿔 기를 모은다 (BossBigBeat FIGHT). 짧은 창(작은 필살)은 그대로.
+@export var fight_while_open: bool = false
+@export var fight_tail: float = 1.6
+## 창 동안 공격 사이 쉼 배수 (12-18 메인: Codex '와키가 싸우는 게 군기 답을 가림' → 덜 자주, 긴장은 남김).
+@export var fight_gap_mult: float = 1.0
+## 남은 답 물체 수 글 (위 띠, %d = 남은 수, 빈 글 = 안 씀). 안내 글과 한 줄로 (12-18 Codex '남은 군기 수').
+@export var count_text: String = ""
+## 처음 hint_times번 크게 붓 글 (판마다).
+@export_group("답 물체 규칙 (PilsalTargetRules)")
+## 난이도 단계별로 답 물체를 깨는 데 드는 타 수 (0 보통·1 어려움·2 지옥, 0 = 체력대로). 소다 화약통 지옥 2 (12-17 메인 '두 번').
+@export var hits_by_level: PackedInt32Array = PackedInt32Array()
+## 이 난이도 단계부터 답 물체 둘레에 불이 번진다 (3 = 없음, 소다 어려움 1): fire_px까지 fire_grow초에 커지고,
+## 그 안의 영웅은 fire_tick초마다 fire_damage — 늦게 갈수록 아프다. 물체가 터지면 꺼진다.
+@export var fire_from_level: int = 3
+@export var fire_px: float = 150.0
+@export var fire_grow: float = 4.0
+@export var fire_damage: int = 6
+@export var fire_tick: float = 0.5
+## 깨질 때 터짐 그림 (Codex image_gen, 빈 칸 = 없음) · 크기(px) · 시간(초).
+@export var blast_art: Texture2D
+@export var blast_px: float = 300.0
+@export var blast_time: float = 0.55
+## 답 물체 z (0 = 평소 층). 소다 화약통 6: 먹 연기 층(FxLayer 5) 위, 맞음 섬광 아래.
+@export var target_z: int = 0
+## 답 창 동안 답 물체마다 와키 군기와 같은 표식 (한지빛 고리 + 가까운 것 위 화살 + 화면 밖 가장자리 화살, BossFlagGuide). 제 그림이 표식을 그리는 것(소다 화약통)은 끔.
+@export var mark_targets: bool = false
+@export_group("반격 (COUNTER, PilsalCounterAnswer)")
+## 시마즈 돌진 반격 (12-20 메인): 마지막 칼(일직선 돌진)이 닿기 직전 창 안에 반격 기술을 내면 받아침 → 기꺾 + 그로기.
+## 창(초, 칠 때 앞) 난이도 단계별 (0 보통·1 어려움·2 지옥) + 손 지연 여유 (창 앞에 덧붙임).
+@export var counter_window_by_level: PackedFloat32Array = PackedFloat32Array([0.35, 0.3, 0.25])
+@export var counter_grace: float = 0.05
+## 이 단계부터 페인트 한 번 (가짜 돌진: feint_px를 feint_time초에 내딛다 멈춤, feint_gap초 뒤 새 길로 진짜 돌진). 3 = 없음.
+@export var feint_from_level: int = 1
+@export var feint_px: float = 70.0
+@export var feint_time: float = 0.15
+@export var feint_gap: float = 0.7
+## 페인트에 반격하면 위 띠 글 (진짜 돌진엔 반격 창 없음 — 내닫기로 빠지라는 알림, 12-20 메인).
+@export var fooled_text: String = "속았다 — 피하라"
+## 이 단계부터 진짜 돌진이 한 번 꺾인다: 영웅까지 거리의 bend_frac를 bend_time초에 달린 뒤 bend_pause초 멈춰 다시 겨눔 (새 길). 3 = 없음.
+@export var bend_from_level: int = 2
+@export var bend_frac: float = 0.55
+@export var bend_time: float = 0.22
+@export var bend_pause: float = 0.45
+## 받아침 그림 (Codex image_gen, 시마즈만) · 크기(px) · 시간(초) · 막힌 몸이 영웅 쪽으로 밀리는 거리(px).
+@export var block_art: Texture2D
+@export var block_px: float = 260.0
+@export var block_time: float = 0.6
+@export var block_nudge: float = 50.0
+@export_group("")
+@export var hint: String = ""
+@export var hint_times: int = 2

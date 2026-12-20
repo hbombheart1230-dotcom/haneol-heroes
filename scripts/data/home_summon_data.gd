@@ -46,18 +46,19 @@ const PATH := "res://data/summon/home_summon.tres"
 @export var ally_exit: StringName = &"ink"
 @export var ally_exit_time: float = 0.35
 @export var ally_exit_px: float = 260.0
-## 모습 시험 (12-16 안 가·나·라, AllyLookData — 끄면 예전 그대로): 붓으로 칠해지며 나타나고, 물러갈 땐 실제로 달려 나가며 말라 갉아짐 + 발 먼지·붓 고리.
-@export var ally_look: AllyLookData
 @export_group("단추")
-## 단추 자리 (사용자 2026-11-26 정정 "오른쪽 아래, 기술 단추 아래에 맞춰서"): 가운데 = 화면 오른쪽 아래 끝 - button_from_corner.
-## 기술 표시 줄 (SkillButtonDrawer._draw_status: 가운데 y = 아래 끝 - 74, 반지름 32, 오른쪽 끝에서 60·144·228, 간격 84)에 맞춤:
-## 단추 테 아래 끝 = 기술 원 아래 끝 (아래 끝 - 42 → 가운데 아래 끝 - 91, 화면 아래 가장자리 쓸어 올리기와 떨어지게),
-## 가장 왼쪽 기술 원과 사이 20px (기술 원끼리 사이와 같음 → 오른쪽 끝에서 228 + 32 + 20 + 49 = 329). 화면 비율과 상관없이 모서리 기준.
-@export var button_from_corner: Vector2 = Vector2(329, 91)
+## 단추 자리 (사용자 12-18 "우리편 지원 버튼 … 원래 같이싸우기 자리에 넣고 크기를 좀 줄이자 둘다, 같이싸우기 버튼을 왼쪽에"):
+## 오른쪽 아래 줄 = [함께 싸우기][아군 부르기][기술 표시 원 셋]. 가운데 = 화면 오른쪽 아래 끝 - button_from_corner.
+## 기술 표시 줄 (SkillButtonDrawer._draw_status: 가운데 y = 아래 끝 - 74, 반지름 32, 오른쪽 끝에서 60·144·228)에 맞춤:
+## 테 아래 끝 = 기술 원 아래 끝 (42 + 반지름 36 + 테 7 = 85). 아군 부르기(AllyCallData 319, 85) 왼쪽, 테 사이 14px (319 + 43 + 14 + 43).
+## 720 폭에서 왼쪽 아래 내닫기 칸(순신 4칸, 넷째 가운데 216)과 누름 영역이 떨어지는 가장 오른쪽.
+## 예전 (11-26 ~ 12-17): (329, 91), 반지름 42 — 그 자리에 지금 아군 부르기.
+@export var button_from_corner: Vector2 = Vector2(419, 85)
 ## 설정에서 큰 기술 단추를 켰을 때 (TouchController.skill_button_offset 170,300, 반지름 110, 기술 표시 줄은 안 그림):
-## 그 단추 바로 아래 같은 세로줄, 아래 끝 맞춤은 위와 같음 (큰 단추 아래 끝과 테 사이 약 50px).
-@export var button_from_corner_big: Vector2 = Vector2(170, 91)
-@export var button_radius: float = 42.0
+## 큰 단추 바로 아래는 아군 부르기(170, 85), 함께 싸우기는 그 왼쪽 같은 줄, 테 사이 14px.
+@export var button_from_corner_big: Vector2 = Vector2(270, 85)
+## 예전 42 → 36 (사용자 12-18 "크기를 좀 줄이자", 아군 부르기와 같음).
+@export var button_radius: float = 36.0
 ## 잘못 눌림 막기 (독립 검토: 왼쪽 가장자리에서 움직이려던 손가락이 단추에 먹혀 떼면 부르기가 나갔다):
 ## 누른 손가락이 tap_slop(px) 넘게 움직이면 그 손가락은 영웅 움직이기로 넘긴다 (TouchController, 부르기 없음),
 ## 짧게 톡 누른 것(tap_max_time초 안에 뗌)만 부른다.

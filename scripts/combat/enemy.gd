@@ -24,7 +24,7 @@ var ai_seed: int = -1
 var target: Node2D
 ## 이 판의 난이도 단계 (스포너가 넣는다): 켜진 성질(EnemyData.active_traits)을 가른다. 0 = 보통.
 var difficulty_level: int = 0
-## 고른 난이도 (0 보통·1 어려움·2 지옥, 스포너가 넣는다): 지옥 전용 성질(EnemyTraitData.hell_only)과 예고 보이기(TellShowData)를 본다.
+## 고른 난이도 (0 보통·1 어려움·2 지옥, 스포너가 넣는다): 지옥 전용 성질(EnemyTraitData.min_mode 2)과 예고 보이기(TellShowData)를 본다.
 ## 예고 보이기는 똑똑함 단계(difficulty_level = 지도 걸음 + 난이도 덤)가 아니라 고른 난이도로 (검토 3af79dbd).
 var difficulty_mode: int = 0:
 	set(v):

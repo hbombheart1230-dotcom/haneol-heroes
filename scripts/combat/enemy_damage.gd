@@ -29,14 +29,19 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 		BossCalls.on_damaged(e)  # 체력 40·25·10%에서 그 전장 대형을 부른다
 		BossFrameCalls.on_damaged(e)  # 보스 틀: 체력 70%에 중간 우두머리 + 무리 (물러섰다 다시 뛰어듦)
 		GiantPart.on_damage(e, applied)  # 고정 거대형 부위 파괴 (팔이 나와 있을 때)
+		StopShake.on_hit(e)  # 큰 순간 시험판: 대장·정예 큰 타 → 멈춤 동안 몸 떨림 (그림만)
 		if BossBreak.applies(e):  # 우두머리: 피해가 무력화 게이지를 깎는다 (4타·기술은 더)
 			BossBreak.on_damage(e, applied, e.heavy_pending or e.hit_power == HitReaction.Power.BIG)
 			BossFrame.on_hit(e)  # 보스 틀 막는 상태면 '막힘'
 		elif e.poise:
 			EnemyHits.on_poise(e, e.poise.on_damage(applied))
+	if GuardIcon.shows(e) and not e.health.is_dead() and GuardIcon.guarding(e):
+		GuardIcon.pulse(e)  # 머리 위 방패가 뛴다 (막힌 타, 12-17)
 	HeroRally.on_enemy_damaged(e, applied)  # 되찾기: 이 적이 노리던 영웅이 맞은 몫을 쥐고 있으면 돌려준다
+	var at := GuardIcon.number_begin(e)  # 막는 동안엔 방패 옆 한 숫자에 쌓음 (몸 위에 쌓이지 않게)
 	Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, EnemyHits.number_style(applied, e.heavy_pending),
-		e._bonus if applied > 0 else HitBonus.NONE)
+		GuardIcon.label_bonus(e, e._bonus) if applied > 0 else HitBonus.NONE, at)  # 방패가 있으면 '막힘' 글자 없이
+	GuardIcon.number_end(e, at)
 	update_mult(e)
 	e.queue_redraw()
 

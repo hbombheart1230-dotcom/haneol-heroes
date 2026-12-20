@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
+
+; 모용희 필살 답 1 '약점 도장' (12-17): 몸 둘레 얼음 燕 도장 셋, 4.5초 안에 다 깨기. 몸 그림 크기를 따라 둘레가 정해짐 (거인 변신 뒤 250도).
+[ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
+[ext_resource type="Resource" path="res://data/enemies/pilsal_ice_seal.tres" id="2_seal"]
+
+[resource]
+script = ExtResource("1_pa")
+kind = 1
+target = ExtResource("2_seal")
+count = 3
+ring_mult = 1.15
+ring_px = 46.0
+time = 4.5
+hint = "도장을 깨라"

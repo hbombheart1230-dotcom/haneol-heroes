@@ -182,30 +182,12 @@ func test_card_lines_show_closed_and_locked() -> void:
 	var b := RunBuild.new()
 	b.begin(p, null, null, false)
 	var whirl: UpgradeDef = b.hero.major_pool.upgrades[0]
-	var show := BranchShowData.get_default()
-	var show0 := show.on
-	show.on = false  # 예전 화면 (시험 스위치 '지금'): 닫힘 줄은 미리 보기 줄 안 — 새 화면은 패 아래 큰 글 (test_branch_show)
-	var lines := UpgradeCardHints.lines(whirl, b, {}, 1, true)
-	show.on = show0
-	assert_str(" ".join(lines)).contains("이어 베기 닫힘")
 	assert_str(UpgradeCardHints.form_line(whirl, b.hero.major_pool)).contains("이어 베기 닫힘")
 	var blade_card: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"counter_window")[0]
 	var stacks := {&"pado_more": 3, &"pado_long": 1}
 	assert_str(UpgradeCardHints.branch_line(blade_card, b.hero.upgrade_pool, stacks, 1)).contains("닫힘")
 	rules.forms_on = false
 	assert_int(UpgradeCardHints.lines(whirl, b, {}, 1, true).size()).is_equal(UpgradeCardHints.major_numbers(whirl).size())
-
-
-func test_sim_env_switches_rules_for_pairs() -> void:
-	var d := UpgradeFormsData.new()
-	UpgradeFormsData.sim_env(d, "")
-	assert_bool(d.forms_on and d.lock_on).is_true()
-	UpgradeFormsData.sim_env(d, "off")
-	assert_bool(d.forms_on or d.lock_on).is_false()
-	UpgradeFormsData.sim_env(d, "forms")
-	assert_bool(d.forms_on and not d.lock_on).is_true()
-	UpgradeFormsData.sim_env(d, "lock")
-	assert_bool(d.lock_on and not d.forms_on).is_true()
 
 
 func test_form_order_is_rolled_so_first_card_bots_see_both() -> void:

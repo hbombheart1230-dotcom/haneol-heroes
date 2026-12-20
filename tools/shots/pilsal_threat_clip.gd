@@ -2,8 +2,8 @@ extends SceneTree
 ## 대장 필살 마지막 칼 실제 빠르기 클립 (12-17 밤 연구 '필살 위협'): 그 무대에 대장을 세우고 영웅(무적, 멈춤)을 앞에 둔 채
 ## 걸린 필살(BossPilsalClock.pending)을 게임 길 그대로 시작시켜, 마지막 칼 예고 시작 PRE초 전부터 친 뒤 POST초까지
 ## 매 STEP 프레임(60fps)마다 한 장. 그 구간 그리기 호출도 잰다. 보통(mode 0).
-## godot --path . --resolution 540x1170 --fixed-fps 60 -s res://tools/shots/pilsal_threat_clip.gd -- <out> <무대 id> <대장 .tres> [old|new]
-## 결과: <out>/f000.png …, 줄: THREAT <mode> windup <s> draws_avg <n> draws_max <n> shots <n>
+## godot --path . --resolution 540x1170 --fixed-fps 60 -s res://tools/shots/pilsal_threat_clip.gd -- <out> <무대 id> <대장 .tres>
+## 결과: <out>/f000.png …, 줄: THREAT windup <s> draws_avg <n> draws_max <n> shots <n>
 
 const PRE := 0.4
 const POST := 0.9
@@ -20,13 +20,10 @@ func _run() -> void:
 	var out: String = a[0]
 	var stage := StringName(a[1])
 	var boss_path: String = a[2]
-	var mode: String = a[3] if a.size() > 3 else "old"
 	DirAccess.make_dir_recursive_absolute(out)
 	SkillGrowthData.mode = 0
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	seed(5)
-	PilsalThreat.data().enabled = mode == "new"
-	TelegraphStyleData.default().ring_brush = mode == "new"  # 예고 고리 붓결도 같이 (지금 = 20.10 매끈한 타원)
 	var main: Node = await ShotStage.open(self, stage, &"yi_sun_sin")
 	for i in 240:
 		await process_frame
@@ -60,7 +57,7 @@ func _run() -> void:
 		await process_frame
 	var bb := BossBigBeat.of(e)
 	if bb == null or bb.clock == null:
-		print("THREAT %s 큰 박자 없음" % mode)
+		print("THREAT 큰 박자 없음")
 		quit()
 		return
 	bb.clock.pending = true
@@ -114,5 +111,5 @@ func _run() -> void:
 	for r: int in rows:
 		s += r
 		m = maxi(m, r)
-	print("THREAT %s windup %.2f draws_avg %.1f draws_max %d shots %d found %s" % [mode, windup, s / maxf(rows.size(), 1.0), m, n, started >= 0])
+	print("THREAT windup %.2f draws_avg %.1f draws_max %d shots %d found %s" % [windup, s / maxf(rows.size(), 1.0), m, n, started >= 0])
 	quit()

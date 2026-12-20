@@ -6,3 +6,7 @@
 [resource]
 script = ExtResource("1_gw")
 dot_tex = ExtResource("2_dot")
+thick = 0.15
+wash = Color(0.96, 0.92, 0.8, 0.45)
+wash_k = 2.0
+wash_step = 2

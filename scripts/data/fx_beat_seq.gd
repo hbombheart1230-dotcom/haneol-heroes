@@ -5,3 +5,6 @@ extends Resource
 
 @export var enabled: bool = true
 @export var beats: Array[FxBeat] = []
+## 여러 장 효과 (12-17): 이 기술 시작에 함께 거는 칸 넘기기 순간들 (정점 물기둥·터짐·소용돌이). 비면 없음.
+@export var flips: Array[FlipbookCue] = []
+

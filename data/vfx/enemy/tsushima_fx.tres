@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_hero_fx.tres" id="h_hero"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_phase.tres" id="p_phase"]
 
+[ext_resource type="Texture2D" path="res://assets/vfx/scorch.png" id="fresh_mark"]
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
 region = Rect2(0, 0, 512, 512)
@@ -115,6 +116,9 @@ script = ExtResource("1_set")
 frame = ExtResource("frame")
 frame_ramp = ExtResource("frame_ramp")
 ground_tint = Color(0.07, 0.09, 0.11, 0.82)
+light = 0.3
+core_color = Color(1, 0.97, 0.92, 1)
+mark_art = ExtResource("fresh_mark")
 phase = ExtResource("p_phase")
 hit_boost = 1.3
 art_under_bodies = true

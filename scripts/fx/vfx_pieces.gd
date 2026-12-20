@@ -36,6 +36,8 @@ var decor: Node2D
 var _paint: Node2D
 ## 두루마리 칠함 층 (한지 먼저: reveal_paper_first).
 var _paint_scroll: Node2D
+## 부모 VfxDecals의 붓 고리가 먹 노드(_ink)에 그려지는 중 (부모가 매 틱 먼저 넣는다).
+var rings_busy: bool = false
 
 
 func _init(p_stage: SkillStageFeel = null) -> void:
@@ -132,10 +134,11 @@ func pieces(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, size: float
 	_sets.append({"data": d, "pos": pos, "rot": rot, "start": start, "size": size, "grow": pl.get("grow", d.decal_grow),
 		"glow_k": pl.get("glow_k", d.glow_size), "flash_k": pl.get("flash_k", stage.flash_scale * 1.3),
 		"flash": d.piece_flash * light, "core": pl.get("core", 1.0), "band_k": pl.get("band_k", 1.0),
-		"t": 0.0, "life": life, "bright": d.bright_for(level), "glow": d.glow_for(level) * light})
+		"t": 0.0, "life": life, "bright": d.bright_for(level), "glow": d.glow_for(level) * light,
+		"share": GrowthStep.k(d.piece_share_by_stage, level)})
 	_cap(_sets, stage.max_piece_sets)
 	_last_size[d] = size
-	if d.sweep_hand:
+	if d.sweep_hand and GrowthStep.on(d.hand_from_stage, level):
 		_hands.append({"data": d, "pos": pos, "start": start, "r": size * d.hand_length,
 			"t": 0.0, "sweep": maxf(d.piece_sweep, 0.01), "life": d.piece_sweep + stage.hand_linger})
 		_cap(_hands, stage.max_hands)
@@ -143,7 +146,7 @@ func pieces(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, size: float
 
 ## 눈금 하나 번쩍 (해시계 바늘이 지날 때, SweepRun.on_tick). i번째 / n개, 시작 방향 start.
 func tick_glint(d: SkillVfxData, center: Vector2, start: float, i: int, level: int) -> void:
-	if d == null or d.tick_count <= 0:
+	if d == null or d.tick_count <= 0 or not GrowthStep.on(d.tick_from_stage, level):
 		return
 	var a := start + d.piece_dir * TAU * float(i) / float(d.tick_count)
 	var r := float(_last_size.get(d, d.decal_size * d.size_mult(level))) * d.tick_ring  # 실제로 그린 판 크기 (화면 상한 반영)
@@ -187,12 +190,13 @@ func gather(d: SkillVfxData, pos: Vector2, level: int) -> void:
 
 func _process(delta: float) -> void:
 	step(delta)
-	queue_redraw()
-	_glow.queue_redraw()
-	_ink.queue_redraw()
-	_paint.queue_redraw()
-	_paint_scroll.queue_redraw()
-	_sig_ink.queue_redraw()
+	var sets := not _sets.is_empty()
+	VfxDecals.redraw_if(self, sets)
+	VfxDecals.redraw_if(_glow, sets or not (_glints.is_empty() and _sigs.is_empty() and _gather.is_empty()))
+	VfxDecals.redraw_if(_ink, rings_busy or not (_hands.is_empty() and _marks.is_empty()))
+	VfxDecals.redraw_if(_paint, sets)
+	VfxDecals.redraw_if(_paint_scroll, sets)
+	VfxDecals.redraw_if(_sig_ink, not _sigs.is_empty())
 
 
 func step(delta: float) -> void:

@@ -6,6 +6,7 @@ var _t := [0]
 
 
 func before_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)
 	GameTime.reset()
 	GameTime.clock = func() -> int: return _t[0]
 	GameTime.merge_gap_ms = 250
@@ -13,6 +14,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = false
 	GameTime.reset_all()
 	GameTime.clock = Callable()
 
@@ -61,7 +63,8 @@ func test_off_means_old_behaviour() -> void:
 func test_signature_calls_are_marked_important() -> void:
 	for p in ["res://scripts/fx/parry_fx.gd", "res://scripts/skills/finisher_bite.gd", "res://scripts/fx/skill_cutin.gd",
 			"res://scripts/fx/feedback_kill.gd", "res://scripts/combat/boss_staging.gd", "res://scripts/world/zone_hop_fx.gd"]:
-		assert_bool(FileAccess.get_file_as_string(p).contains(", true)")).override_failure_message(p).is_true()
+		var re := RegEx.create_from_string(", true, [^,()]+, &\"[a-z_0-9]+\"\\)")  # important = true, 그다음 ease_in·출처 tag
+		assert_object(re.search(FileAccess.get_file_as_string(p))).override_failure_message(p).is_not_null()
 
 
 ## reset은 묶기 설정을 남기고(판 시작이 Feedback 설정을 안 지우게), reset_all은 설정·기록까지 비운다. 기록은 최근 TRACE_MAX개만.

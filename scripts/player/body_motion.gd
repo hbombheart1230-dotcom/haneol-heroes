@@ -77,7 +77,7 @@ static func _leap(view: PlayerView, m: BodyMotionData, over_fx: bool, lead: floa
 		move(view, Vector2(0, -m.leap_px), null, META_LIFT)
 	_at(view.player, m.leap_up, func() -> void:
 		if is_instance_valid(view):
-			var tw0: Tween = view.get_meta(META_LIFT_TW, null)
+			var tw0: Tween = view.get_meta(META_LIFT_TW) if view.has_meta(META_LIFT_TW) else null
 			if tw0 and tw0.is_valid():
 				tw0.kill()
 			if m.leap_rise_share > 0.0:
@@ -133,7 +133,7 @@ static func _blink_beat(view: PlayerView, m: BodyMotionData, k: int, stops: bool
 		if fx:
 			fx.leave_at(p.global_position + offset(view), String(m.anims[(k - 1) % m.anims.size()]) if not m.anims.is_empty() else "", m.blink_ghost_color, m.blink_ghost_life)
 	if stops and m.blink_hold > 0.0 and p.is_inside_tree():  # 멈춤 끈 시전(시뮬·같이 싸우는 영웅)은 멈칫 없음
-		GameTime.stop(p.get_tree(), m.blink_hold, m.blink_hold_scale, 0.0, true)
+		GameTime.stop(p.get_tree(), m.blink_hold, m.blink_hold_scale, 0.0, true, 0.0, &"blink")
 
 
 static func ghost_fx(view: PlayerView) -> DashLookFx:

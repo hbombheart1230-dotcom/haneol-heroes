@@ -1,7 +1,7 @@
 class_name BossFrenzyMark
 extends RefCounted
 ## 광폭 표시 (Codex 12-10 "광폭이 보통 위험과 구별 안 됨"): 틀 우두머리가 광폭 외침(7초 무적) 동안 몸 둘레에 짙은 먹 고리를
-## 0.6초마다 퍼뜨린다 (FxLayer 고리, 붓 그림). 금빛(무력화)·빨강(예고)과 다른 먹빛. 시뮬(GameTime.clock)에선 안 그림.
+## 퍼뜨린다 — 12-17부터 고리는 FrenzyRing (판 시간, 닿으면 피해), 여기는 처음 한 번 '광폭 · 무적' 글만. 시뮬(GameTime.clock)에선 안 그림.
 
 const EVERY := 0.6
 const INK := Color(0.04, 0.04, 0.07, 0.85)
@@ -21,8 +21,4 @@ static func tick(e: Enemy) -> void:
 		var at := e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 1.2)
 		fb.fx.add_fall(WASH, at + Vector2(0, -40), at + Vector2(0, -40), 2.6, 360.0, 0.0, Color(0.01, 0.01, 0.03, 0.9))  # 글 뒤 먹 번짐 (메인 12-10)
 		fb.fx.add_label(at, "광폭 · 무적", Color(1.0, 1.0, 1.0), 80, 2.6)
-	var now := Time.get_ticks_msec() / 1000.0
-	if now < float(e.get_meta(NEXT, 0.0)):
-		return
-	e.set_meta(NEXT, now + EVERY)
-	fb.fx.add_ring(e.global_position, e.body_radius * EnemySprite.look(e) * 2.6, EVERY * 1.5, INK)
+	# 먹 고리는 FrenzyRing이 판 시간으로 퍼뜨린다 (그림과 닿으면 피해가 같은 고리, 12-17). 여기는 글만.

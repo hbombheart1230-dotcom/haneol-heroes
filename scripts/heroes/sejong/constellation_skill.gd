@@ -33,6 +33,7 @@ extends SkillDef
 ## 예전엔 가는 선(약 14px)만 그려 맞는 폭(약 78px)이 안 보였다. band_alpha 0이면 띠 없음.
 ## line_core = 띠 위 별빛 선 굵기 (FxLayer 붓 획 폭, 사용자 2026-12-04 숏폼 "선이 가늘다").
 @export var line_core: float = 6.0
+@export var link_light: ConstellationLightData  # 별 사이 빛 선·다 이으면 별마다 번쩍 (12-17 '새로', 비면 없음)
 @export_group("모은 만큼 (사용자 2026-12-06 ② A+C)")
 ## 모으기 마디(0 조금·1 반·2 거의·3 다, ChargeScaling.stage_of)마다 부채 각도(도)·별 사이 거리 배율 (비면 spread_degrees·1).
 ## 끌어 고른 거리(steer)는 그대로 — 거리 배율은 자동으로 뻗을 때만. 별 수·피해는 그대로.
@@ -275,14 +276,15 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 		for en in ctx.enemies_in_radius(p, star_burst_radius):
 			if ctx.hit(en, roundi(damage * 0.5), not shower):  # 유성우면 멈춤은 큰 별·선 끝 한 번만
 				hits += 1
-		if star_burst_vfx:  # 별마다 터짐 (반경 + 몸에 맞춤)
-			Feedback.vfx_burst(star_burst_vfx, p, p - prev, vfx_level, star_burst_radius + star_burst_edge_px, star_burst_radius)
-	ctx.impact(p, p - prev)
+		if star_burst_vfx:  # 별마다 터짐: 코드 붓 빛살·별 부스러기 (반경 + 몸에 맞춤, 12-20 '성좌진 코드 빛살' 새로로 접음)
+			StarRayFx.burst(p, star_burst_radius + star_burst_edge_px)
+	StarRayFx.impact(ctx, p, p - prev)  # 맞음 연출 + 별마다 코드 붓 빛살 (그림 별 대신)
 	if ctx.fx:
 		if band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (fx_layer.gd "slash")
 			ctx.fx.add_slash(prev, p, (line_width + line_edge_px * 2.0) / 2.4, 0.5, Color(fx_color, band_alpha))
 		ctx.fx.add_slash(prev, p, line_core, 0.5, fx_color)
 		ctx.fx.add_ring(p, 18.0, 0.5, Color(1, 1, 1))
+	if link_light: link_light.on_link(prev, p, vfx_level)
 	return hits
 
 
@@ -361,6 +363,8 @@ class StarChainRun extends SkillRun:
 					shower.add_core(pts[next])  # 다 모았으면 겨눈 별에 큰 별
 				elif near and next == pts.size() - 1:
 					shower.add_core_visual(pts[next], skill.near_core_scale)  # 거의: 작은 큰 별 (피해 없음)
+			if skill.link_light and next == pts.size() - 1:
+				skill.link_light.on_done(origin, pts, skill.vfx_level)
 			prev = pts[next]
 			next += 1
 			wait += skill.star_step

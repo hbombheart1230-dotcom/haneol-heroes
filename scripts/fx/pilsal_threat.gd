@@ -29,18 +29,15 @@ var _sky_data: BossPilsalLookData
 
 
 static func data() -> PilsalThreatData:
-	if _data == null:
-		_data = load(PilsalThreatData.PATH) as PilsalThreatData if ResourceLoader.exists(PilsalThreatData.PATH) else null
-		if _data == null:
-			_data = PilsalThreatData.new()
-			_data.enabled = false
+	if _data == null and ResourceLoader.exists(PilsalThreatData.PATH):
+		_data = load(PilsalThreatData.PATH) as PilsalThreatData
 	return _data
 
 
 ## 반드시 맞는 칼이 걸린 우두머리가 있나: 그동안 전장 사건(불화살 비 등)은 새 예고를 미룬다 — 이미 시작한 예고는 끝까지
 ## (StageHazards.event_free, 메인 12-17 '나': 피할 신호가 섞이지 않게 앞뒤를 비운다). 노드 없이 meta만 봐서 시뮬에서도 같다.
 static func holds_events(tree: SceneTree) -> bool:
-	if not data().enabled or not data().must_hold_events or tree == null:
+	if data() == null or not data().must_hold_events or tree == null:
 		return false
 	for b in tree.get_nodes_in_group(Enemy.BOSS_GROUP):
 		if b is Enemy and is_instance_valid(b) and (b.has_meta(MUST_HIT) or ((b as Enemy).attack and (b as Enemy).attack.has_meta(MUST_STRIKE))):
@@ -50,14 +47,14 @@ static func holds_events(tree: SceneTree) -> bool:
 
 ## 이 예고는 바닥 영역을 그리지 않는다: '반드시 맞는' 마지막 칼 (판정은 그대로 반드시 맞음, 겉모습만). EnemyArt.telegraph_part가 본다.
 static func hides_tell(a: EnemyAttack) -> bool:
-	return a != null and a.has_meta(MUST_STRIKE) and data().enabled and data().must_hide_tell
+	return a != null and a.has_meta(MUST_STRIKE) and data() != null and data().must_hide_tell
 
 
 static func start(e: Enemy, windup: float) -> void:
 	var dd := data()
-	if not dd.enabled or GameTime.clock.is_valid() or e == null or not e.is_inside_tree() or e.attack == null or windup <= dd.hush:
+	if dd == null or GameTime.clock.is_valid() or e == null or not e.is_inside_tree() or e.attack == null or windup <= dd.hush:
 		return
-	var old: Variant = e.get_meta(META, null)
+	var old: Variant = e.get_meta(META) if e.has_meta(META) else null
 	if is_instance_valid(old):
 		(old as PilsalThreat).queue_free()
 	var t := PilsalThreat.new()
@@ -129,7 +126,7 @@ func _boom() -> void:
 func _exit_tree() -> void:
 	if _sky and is_instance_valid(_sky) and _sky_data:
 		_sky.data = _sky_data
-	if is_instance_valid(boss) and boss.get_meta(META, null) == self:
+	if is_instance_valid(boss) and boss.has_meta(META) and boss.get_meta(META) == self:
 		boss.remove_meta(META)
 
 

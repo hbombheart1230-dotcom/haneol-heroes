@@ -45,3 +45,11 @@ extends Resource
 ## 머리가 부채 한쪽 끝에서 다른 끝까지 지나가는 시간 = 판정 차례 (부채 wave_time 대신). 그 뒤 꼬리가 빠지고 fade_time에 옅어진다.
 @export var sweep_time: float = 0.34
 @export var fade_time: float = 0.08
+
+@export_group("새 판")
+## 있으면 이 그림판으로 그린다 (손그림 해룡, 12-17 '순신 효과'). 길·박자는 이 판 것 그대로 써야 판정이 같다.
+@export var fresh_look: InkDragonData
+
+
+func live() -> InkDragonData:
+	return fresh_look if fresh_look else self

@@ -6,7 +6,9 @@
 [ext_resource type="Resource" path="res://data/vfx/stage_look/sj_constellation.tres" id="v_sj_constellation"]
 [ext_resource type="Resource" path="res://data/vfx/stage_look/sj_glyph_ring.tres" id="v_sj_glyph_ring"]
 
-; 정음진 3·4단계 (메인 12-15 '가+나'): 앙부일구 판(sj_s3)·해시계 별 판(sj_s4) 대신 자모가 흩어진다 — 둥근 판은 해시계만. 색은 금빛 (사용자 12-16 "정음진 색상은 이전이 나아", 금 = 무력화 규칙의 사용자 예외).
+; 12-17 합침(세종 효과 '새로'): 별자리 판(c2·c3)은 둥근 판이라 뺌(둥근 판은 해시계만, test_jeongeum_look), 4단계 글자 고리(a3)는 '새로' 겹 고리(JeongeumSkill.echo_rings_by_stage)와 겹쳐 뺌.
+; 정음진 1·2단계 작은 자모·2단계부터 별자리(2 작게 → 3·4 크게) 불티 (메인 12-17 효과 균형 판: 1~2단계 약함, 3→4 그대로 → 4단계 자모 키우고 글자 고리). 정음진 3·4단계 (메인 12-15 '가+나'): 앙부일구 판(sj_s3)·해시계 별 판(sj_s4) 대신 자모가 흩어진다 — 둥근 판은 해시계만. 색은 금빛 (사용자 12-16 "정음진 색상은 이전이 나아", 금 = 무력화 규칙의 사용자 예외).
+; 12-17 Gemini(4단계가 조각만 많아 보임): 4단계는 자모 여덟 갈래가 바깥으로 뻗는 햇살 모양 (3단계 세 겹 고리 → 4단계 햇살), 판정 그대로.
 [sub_resource type="Resource" id="a1"]
 script = ExtResource("2_acc")
 from_stage = 3
@@ -18,10 +20,27 @@ size_k = 1.0
 script = ExtResource("2_acc")
 from_stage = 4
 vfx = ExtResource("v_sj_glyph_spark")
-points = PackedVector2Array(0.8, 0, -0.8, 0, 0, 0.8, 0, -0.8)
+points = PackedVector2Array(1, 0, 0.71, 0.71, 0, 1, -0.71, 0.71, -1, 0, -0.71, -0.71, 0, -1, 0.71, -0.71)
 size_k = 0.6
 delay = 0.15
-step = 0.06
+step = 0.025
+dir_mode = 1
+
+[sub_resource type="Resource" id="a01"]
+script = ExtResource("2_acc")
+from_stage = 1
+to_stage = 1
+vfx = ExtResource("v_sj_glyph_spark")
+points = PackedVector2Array(0, 0)
+size_k = 0.55
+
+[sub_resource type="Resource" id="a02"]
+script = ExtResource("2_acc")
+from_stage = 2
+to_stage = 2
+vfx = ExtResource("v_sj_glyph_spark")
+points = PackedVector2Array(0, 0)
+size_k = 0.75
 
 [sub_resource type="Resource" id="b1"]
 script = ExtResource("2_acc")
@@ -42,5 +61,5 @@ size_k = 1.3
 script = ExtResource("1_look")
 pick = 1
 base_radius = 200.0
-a = Array[ExtResource("2_acc")]([SubResource("a1"), SubResource("a2")])
+a = Array[ExtResource("2_acc")]([SubResource("a01"), SubResource("a02"), SubResource("a1"), SubResource("a2")])
 b = Array[ExtResource("2_acc")]([SubResource("b1"), SubResource("b2")])

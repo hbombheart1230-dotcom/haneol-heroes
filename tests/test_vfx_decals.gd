@@ -105,7 +105,7 @@ func test_every_skill_has_a_painted_effect() -> void:
 			var d: SkillDef = h.kit.get(slot)
 			if d == null:
 				continue
-			var painted := (d.vfx_impact and (d.vfx_impact.decal or d.vfx_impact.strip)) 				or (d.vfx_cast and d.vfx_cast.decal) or (d is JeongeumSkill and (d as JeongeumSkill).glyphs != "") or (d is HaeilSkill and (d as HaeilSkill).wave_art != null) or (d is BladeStormSkill and (d as BladeStormSkill).look != null and (d as BladeStormSkill).look.final_tex != null) or (d is QuakeSkill and (((d as QuakeSkill).fan != null and (d as QuakeSkill).fan.art != null) or ((d as QuakeSkill).ring_crack != null and (d as QuakeSkill).ring_crack.art != null)))  # 광개토 금 가르기 (12-09 부채, 12-14 둘레)
+			var painted := (d.vfx_impact and (d.vfx_impact.decal or d.vfx_impact.strip)) 				or (d.vfx_cast and d.vfx_cast.decal) or (d is JeongeumSkill and (d as JeongeumSkill).glyphs != "") or (d is HaeilSkill and (d as HaeilSkill).wave_art != null) or (d is BladeStormSkill and (d as BladeStormSkill).look != null and (d as BladeStormSkill).look.streak_tex != null) or (d is QuakeSkill and (((d as QuakeSkill).fan != null and (d as QuakeSkill).fan.art != null) or ((d as QuakeSkill).ring_crack != null and (d as QuakeSkill).ring_crack.art != null) or ((d as QuakeSkill).earth != null and (d as QuakeSkill).earth.crack_tex != null))) or (d is ConstellationSkill and (d as ConstellationSkill).fall_art != null)  # 광개토 금 가르기 (12-09 부채, 12-14 둘레, 12-18 지진 갈라짐 QuakeEarthFx); 성좌진 떨어지는 별 그림 + 맞음은 코드 붓 빛살 (StarRayFx, 12-20 늘 켬)
 			assert_bool(painted).override_failure_message("%s %s" % [id, slot]).is_true()
 
 
@@ -198,3 +198,42 @@ func test_no_two_skills_or_dodge_share_an_image() -> void:
 		var ds := h.dash_style
 		assert_object(ds.path_strip).override_failure_message(id + " dodge trail").is_not_null()
 		assert_bool(owner.has(ds.path_strip.resource_path)).override_failure_message(id + " dodge reuses a skill image").is_false()
+
+
+## 끊김 12-18: 빈 층은 다시 그리지 않고, 다 사라진 뒤엔 한 번만 지운다 (그림은 그대로).
+func test_redraw_only_while_busy_then_clear_once() -> void:
+	var n: Node2D = auto_free(Node2D.new())
+	var draws := [0]
+	n.draw.connect(func() -> void: draws[0] += 1)
+	add_child(n)
+	await await_idle_frame()
+	draws[0] = 0
+	VfxDecals.redraw_if(n, true)
+	await await_idle_frame()
+	assert_int(draws[0]).is_equal(1)
+	VfxDecals.redraw_if(n, false)  # 방금 비었다 → 지우는 한 번
+	await await_idle_frame()
+	assert_int(draws[0]).is_equal(2)
+	for i in 3:
+		VfxDecals.redraw_if(n, false)  # 계속 빔 → 안 그림
+		await await_idle_frame()
+	assert_int(draws[0]).is_equal(2)
+
+
+## 빈 VfxDecals는 매 틱 _draw를 부르지 않는다; 그림이 나오면 그린다.
+func test_empty_decals_skip_draw() -> void:
+	var v: VfxDecals = auto_free(VfxDecals.new())
+	add_child(v)
+	await await_idle_frame()
+	v._process(0.016)
+	await await_idle_frame()
+	var draws := [0]
+	v.draw.connect(func() -> void: draws[0] += 1)
+	for i in 3:
+		v._process(0.016)
+		await await_idle_frame()
+	assert_int(draws[0]).is_equal(0)
+	v.burst(_decal(), Vector2.ZERO, Vector2.ZERO, 0)
+	v._process(0.016)
+	await await_idle_frame()
+	assert_int(draws[0]).is_greater_equal(1)  # 제 _process도 돈다

@@ -66,14 +66,7 @@ static func forget(a: EnemyAttack) -> void:
 
 ## 화면 안에 보이는지 (카메라·보이는 화면이 없으면 true).
 static func visible(sim: BossSim, e: Node2D) -> bool:
-	if sim.spawner == null or not sim.spawner.is_inside_tree():
-		return true
-	var half := sim.spawner.view_half()
-	var cam := sim.spawner.get_viewport().get_camera_2d()
-	if half == Vector2.INF or cam == null:
-		return true
-	var d := e.global_position - cam.get_screen_center_position()
-	return absf(d.x) <= half.x and absf(d.y) <= half.y
+	return FightSense.on_screen(sim.spawner, e.global_position) != 0  # 적장과 같은 기준 (잴 수 없으면 보임)
 
 
 ## 처음 보였을 때 한 번: 놓칠지 정하고 알아챌 때를 적는다. 반환 = 놓침.
@@ -88,7 +81,7 @@ static func first_look(sim: BossSim, a: EnemyAttack, list: Array) -> bool:
 	_notice[a] = left
 	_judge[a] = [delay, randf_range(1.0 - EDGE_ERR, 1.0 + EDGE_ERR)]
 	_seen_dir[a] = a.aim_dir
-	var p := minf(sim.miss_rate + CROWD * float(maxi(n - 1, 0)), MISS_CAP) if sim.miss_rate > 0.0 else 0.0
+	var p := FightSense.crowd_share(sim.miss_rate, CROWD, n, MISS_CAP) if sim.miss_rate > 0.0 else 0.0  # miss 0이면 붐빔 몫도 0 (알려진 측정 버릇, 고치지 않음 12-20)
 	return randf() < p or left <= LATE
 
 

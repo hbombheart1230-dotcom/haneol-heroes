@@ -36,11 +36,9 @@ static func on(f: BossFrameData) -> bool:
 	return f != null and f.check_window_count > 0 and not simple(f)
 
 
-## 무력화 막대 A (check_simple_bar): 흰 창 없이 셈 내내 깎는다. 시뮬 HH_WAKI_SIMPLE=0은 디버그 빌드만 읽는다 (흰 창 비교).
+## 무력화 막대 A (check_simple_bar): 흰 창 없이 셈 내내 깎는다.
 static func simple(f: BossFrameData) -> bool:
-	if f == null or not f.check_simple_bar:
-		return false
-	return not (OS.is_debug_build() and OS.get_environment("HH_WAKI_SIMPLE") == "0")
+	return f != null and f.check_simple_bar
 
 
 ## 체크 시작 (BossBreakCheck.start): 창 셈을 새로 하고 뒤로 내닫는다.
@@ -130,26 +128,12 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 		BossFrameStep.dash(e, BossFrameStep.step_dir(p.global_position - e.global_position, side, 0.3) * f.check_feint_px, f.check_feint_speed)
 	var fb := Feedback.instance
 	if fb and fb.fx:
-		if locked:
-			lock_mark(e, fb.fx, p, f)  # 잠긴 창: 먹빛 엇갈린 획·흐린 고리
-		else:
+		if not locked:  # 잠긴 창은 표시 없음 (사용자 20.11 "회색 X … 그냥 꺼버려", 12-17 — 먹빛 고리·엇갈린 획 뺌)
 			BossCounter.cue_flash(e, fb.fx, p, BossCounter.DATA)  # 흰 먹 신호 (금빛 아님)
 	var caster := p.get_node_or_null("SkillCaster") as SkillCaster if p and not locked else null
 	if caster:
 		caster.open_counter(f.check_window_time)
 
-
-## 잠긴 창 표시 (시뮬에선 안 그림): 흰 신호와 같은 자리에 먹빛 흐린 고리 + 엇갈린 두 획.
-static func lock_mark(e: Enemy, fx: FxLayer, _p: Player, f: BossFrameData) -> void:
-	if GameTime.clock.is_valid():
-		return
-	var d := BossCounter.DATA
-	var br := e.body_radius * e.size_mult
-	fx.add_ring(e.global_position, br * d.cue_ring_k, d.cue_time, f.check_lock_color)
-	var c := e.global_position + Vector2(0, (e.data.sprite_offset.y if e.data else -24.0) * e.size_mult * 0.6)
-	var h := br * 0.9
-	fx.add_slash(c + Vector2(-h, -h), c + Vector2(h, h), d.cue_glint_width, d.cue_time, f.check_lock_color)
-	fx.add_slash(c + Vector2(h, -h), c + Vector2(-h, h), d.cue_glint_width, d.cue_time, f.check_lock_color)
 
 
 static func window_open(e: Enemy) -> bool:
@@ -199,8 +183,7 @@ static func k_mult(f: BossFrameData) -> float:
 		return f.check_window_k_mult
 	if not simple(f):
 		return 1.0
-	var env := OS.get_environment("HH_CHECK_BAR_K") if OS.is_debug_build() else ""  # 시뮬 손잡이 (디버그만)
-	return float(env) if env.is_valid_float() else f.check_bar_k_mult
+	return f.check_bar_k_mult
 
 
 ## 영웅이 일부러 친 맞음인가 (손 탭 check_lock_input초 안, 또는 기술 진행 중 — 자동 평타는 아님).

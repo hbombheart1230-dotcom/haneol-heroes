@@ -92,6 +92,9 @@ static func spawn(arrow: EnemyArrow) -> ArrowDeflect:
 	n.base_damage = arrow.damage
 	n.hops_left = d.chain_count
 	n.dir = (en.global_position - arrow.global_position).normalized()
+	if arrow.has_meta(BossPilsalAnswer.SHOT):  # 필살 답 탄 (오시와케 불화살): 되받은 것도 답 물체
+		n.set_meta(BossPilsalAnswer.SHOT, true)
+		n.add_to_group(BossPilsalAnswer.GROUP)
 	arrow.get_parent().add_child(n)
 	n.global_position = arrow.global_position
 	if d.deflect_sfx != &"" and Feedback.instance:
@@ -132,6 +135,8 @@ func step(delta: float) -> bool:
 
 func _hit(en: Enemy) -> void:
 	hit_done = true
+	if has_meta(BossPilsalAnswer.SHOT):
+		BossPilsalAnswer.reflected(en)  # 필살 답: 되받은 불화살이 우두머리를 맞힘
 	var dmg := DeflectChain.damage_on(en, damage, data)  # 졸병은 한 방 (12-09 A)
 	if ctx and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 		ctx.hit(en, dmg, false)  # 영웅 공격으로 (피해 숫자·짝패), 멈춤 없음

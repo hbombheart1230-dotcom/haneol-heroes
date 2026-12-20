@@ -12,7 +12,7 @@ static func body(ctx: SkillContext, s: BladeStormSkill, dir: Vector2, total: flo
 	var half := deg_to_rad(s.cone_deg) * 0.35
 	var dirs: Array[Vector2] = []
 	for k in maxi(floori(total / m.blink_step), 1):
-		dirs.append(dir.rotated([-half, half, 0.0][k % 3]))
+		dirs.append(dir if s.look and s.look.flurry else dir.rotated([-half, half, 0.0][k % 3]))  # 환영검무식: 앞만 보고 제자리
 	if s.look:
 		StageLookFx.play_growth(s.look.accents, s.vfx_level, ctx.player.global_position, dir, s.radius)
 	var keep := s.body_motion
@@ -44,9 +44,13 @@ static func s_look_every(ctx: SkillContext) -> int:
 
 
 ## 잔 칼 한 번의 칼줄: 부채 안 엇갈린 각·자리에 가는 흰 붓 줄 streaks_per_cut개 (황금비로 고르게 흩음).
-static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, n: int) -> void:
+## hit_in: 이 칼의 판정까지 남은 초 (사임당식은 미리 불러 판정 순간에 다 칠해지게, 정리판은 그만큼 늦게 = 같은 그림·자리).
+static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, n: int, hit_in := 0.0) -> void:
 	var l := s.look
 	if l == null or l.streak_tex == null:
+		return
+	if l.flurry:
+		_flurry_cut(s, l, center, dir, k)
 		return
 	var half := deg_to_rad(s.cone_deg) * 0.5
 	var per := GrowthStep.n(l.streaks_by_stage, s.vfx_level, l.streaks_per_cut)
@@ -60,16 +64,14 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 		var along := cross.orthogonal()
 		for j in per:
 			var o := along * w * l.streak_bundle * (j - (per - 1) * 0.5)
-			Feedback.vfx_strip(l.streak_tex, mid + o - cross * len * 0.5, mid + o + cross * len * 0.5, w, l.streak_time,
-				l.streak_reveal, l.streak_bright, l.streak_shadow, l.streak_shadow_size)
+			YiSwingStroke.strip(ctx, l.streak_tex, mid + o - cross * len * 0.5, mid + o + cross * len * 0.5, w, l.streak_time,
+				l.streak_reveal, l.streak_bright, hit_in, l.streak_shadow, l.streak_shadow_size)
 		if GrowthStep.on(l.ghost_from_stage, s.vfx_level) and ctx and ctx.player:  # 잔상: 덩어리 양옆 ghost_gap_px 밖 가는 평행 두 줄, 조금 늦게
 			var edge := w * l.streak_bundle * (per - 1) * 0.5 + w * 0.5 + l.ghost_gap_px
-			var tex := l.streak_tex
-			var t := l.streak_time * 2.0
-			TickDelay.after(ctx.player, l.ghost_delay, func() -> void:
-				for sgn: float in [-1.0, 1.0]:
-					var g := mid + along * edge * sgn
-					Feedback.vfx_strip(tex, g - cross * len * 0.45, g + cross * len * 0.45, w * 0.45, t, l.streak_reveal, l.ghost_bright))
+			for sgn: float in [-1.0, 1.0]:
+				var g := mid + along * edge * sgn
+				YiSwingStroke.strip(ctx, l.streak_tex, g - cross * len * 0.45, g + cross * len * 0.45, w * 0.45, l.streak_time * 2.0,
+					l.streak_reveal, l.ghost_bright, hit_in + l.ghost_delay)
 		return
 	for j in per:
 		var q := k * per + j
@@ -77,16 +79,16 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 		var mid := center + a * s.radius * lerpf(0.3, 0.8, fmod(q * 0.381966 + 0.2, 1.0))
 		var cross := a.orthogonal().rotated(0.55 if q % 2 == 0 else -0.55)
 		var len := s.radius * lerpf(l.streak_len_k.x, l.streak_len_k.y, fmod(q * 0.7548, 1.0))
-		Feedback.vfx_strip(l.streak_tex, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.streak_time, l.streak_reveal,
-			l.streak_bright, l.streak_shadow, l.streak_shadow_size)
+		YiSwingStroke.strip(ctx, l.streak_tex, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.streak_time, l.streak_reveal,
+			l.streak_bright, hit_in, l.streak_shadow, l.streak_shadow_size)
 
 
 ## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.
-static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2) -> void:
+static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, strips := true) -> void:
 	var l := s.look
 	if l == null:
 		return
-	if l.final_tex:
+	if l.final_tex and strips:
 		var side := dir.orthogonal()
 		var w := l.final_w * GrowthStep.k(l.final_w_by_stage, s.vfx_level) * s.radius / 250.0
 		for pair in GrowthStep.n(l.final_pairs_by_stage, s.vfx_level, 1):
@@ -103,3 +105,49 @@ static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: 
 		Feedback.vfx_burst(l.final_spray, center + dir * s.radius * 0.55, dir, s.vfx_level)
 	if l.final_shake > 0.0:
 		Feedback.shake(l.final_shake)
+
+
+## 환영검무식 칼 하나 (BladeStormLook.flurry): 짧고 곧은 줄 하나를 지금(명중 순간)부터 flurry_draw초에 칠한다.
+## 자리·각도·기울기·길이는 칼 번호의 황금비 수열로 흩어 서로 엇갈린다 (VfxRng 없이 정해진 값 — 시뮬 결정성).
+static func _flurry_cut(s: BladeStormSkill, l: BladeStormLook, center: Vector2, dir: Vector2, k: int) -> void:
+	var spread := deg_to_rad(l.flurry_spread_deg)
+	var off := lerpf(-spread, spread, fmod(k * 0.618034 + 0.11, 1.0))
+	if k == 0:
+		off = 0.0  # 첫 칼은 무리 가운데를 길게 (astra 12-19)
+	elif l.flurry_side_every > 0 and k % l.flurry_side_every == l.flurry_side_every - 1:
+		off = deg_to_rad(lerpf(l.flurry_side_deg.x, l.flurry_side_deg.y, fmod(k * 0.381966, 1.0))) * (1.0 if (k / l.flurry_side_every) % 2 == 0 else -1.0)
+	var a := dir.rotated(off)
+	var mid := center + a * s.radius * (0.55 if k == 0 else lerpf(l.flurry_at_k.x, l.flurry_at_k.y, fmod(k * 0.381966 + 0.27, 1.0)))
+	var side := 1.0 if k % 2 == 0 else -1.0  # 좌상향·우상향 번갈아
+	var tilt := side * l.flurry_tilt + lerpf(-l.flurry_tilt_jitter, l.flurry_tilt_jitter, fmod(k * 0.754878 + 0.5, 1.0))
+	var cross := a.orthogonal().rotated(tilt)
+	var len := s.radius * s.cut_len_k * (l.flurry_len_k.y if k == 0 else lerpf(l.flurry_len_k.x, l.flurry_len_k.y, fmod(k * 0.569840 + 0.3, 1.0)))
+	var w := _flurry_w(s, l) * l.flurry_w_k
+	_paint(l, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.flurry_time, l.flurry_draw, l.flurry_bright)
+
+
+## 환영검무식 막타 한 칼: 부채 앞을 비스듬히 가로지르는 크고 긴 곧은 줄 (막타 명중 순간부터).
+static func flurry_final(s: BladeStormSkill, center: Vector2, dir: Vector2) -> void:
+	var l := s.look
+	if l == null or not l.flurry or (l.flurry_tex if l.flurry_tex else l.streak_tex) == null:
+		return
+	var side := dir.orthogonal()
+	var half := s.radius * l.flurry_final_len_k * 0.5
+	var mid := center + dir * s.radius * 0.6
+	var along := side.rotated(-0.35)
+	var w := _flurry_w(s, l) * l.flurry_final_w_k
+	_paint(l, mid - along * half, mid + along * half, w, l.flurry_final_time, l.flurry_final_draw, l.flurry_final_bright)
+
+
+## 칼줄 굵기: flurry_w × 성장 단계 굵기 배율 (첫 단계 대비).
+static func _flurry_w(s: BladeStormSkill, l: BladeStormLook) -> float:
+	var k0 := l.streak_w_by_stage[0] if l.streak_w_by_stage.size() > 0 else 1.0
+	return l.flurry_w * GrowthStep.k(l.streak_w_by_stage, s.vfx_level) / maxf(k0, 0.01)
+
+
+static func _paint(l: BladeStormLook, a: Vector2, b: Vector2, w: float, time: float, draw: float, bright: float) -> void:
+	var tex := l.flurry_tex if l.flurry_tex else l.streak_tex
+	if YiSwingStroke.on():
+		Feedback.vfx_strip_painted(tex, a, b, w, draw + time, draw, bright, l.flurry_shadow, l.flurry_shadow_size)
+	else:
+		Feedback.vfx_strip(tex, a, b, w, time, draw, bright, l.flurry_shadow, l.flurry_shadow_size)

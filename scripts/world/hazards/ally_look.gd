@@ -1,6 +1,6 @@
 class_name AllyLook
 extends RefCounted
-## 아군 지원 모습 시험 (12-16 안 가·나·다·라, AllyLookData — 통합 아님): AllyShow·AllyShipPainter·AllyHero가 부르는 그리기 도구.
+## 아군 지원 모습 시험 (12-16 안 가·나·다·라, AllyLookData — 통합 아님): AllyShow·AllyShipPainter가 부르는 그리기 도구.
 ## 판정·피해·박자와 무관 — 그리는 것만. 끈 사건(look == null 또는 on = false)은 아무것도 부르지 않는다.
 ## 그림은 붓 그림만: 몸·자취는 아틀라스 칸(묶임 그대로), 입자는 있는 붓 그림(brush_dot·brush_splat), 충격은 붓 고리(ink_ring).
 
@@ -38,8 +38,7 @@ static func set_reveal(node: CanvasItem, reveal: float, erode: float) -> void:
 
 ## 칠함 진행: 나타나기 시작(age 0)부터 reveal_time에 걸쳐 (빨리 그어지고 끝에서 느려짐).
 static func reveal_of(age: float, look: AllyLookData) -> float:
-	var k := clampf((age - look.reveal_delay) / maxf(look.reveal_time, 0.001), 0.0, 1.0)
-	return 1.0 - pow(1.0 - k, 2.0)
+	return StrokeReveal.progress(age - look.reveal_delay, look.reveal_time)
 
 
 ## 마름 진행: 사라짐 끝(left = 0)에서 거슬러 dry_time 동안 0 → 1.

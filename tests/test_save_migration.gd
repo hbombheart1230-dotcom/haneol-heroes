@@ -45,6 +45,7 @@ func _write_old_save(extra: Dictionary = {}) -> void:
 	cfg.set_value("game", "hero_cleared", {"yi_sun_sin": PackedStringArray(["hansan_1592"])})
 	cfg.set_value("game", "level_cleared", {"yi_sun_sin/1": PackedStringArray(["hansan_1592"])})
 	cfg.set_value("game", "stage_records", {"yi_sun_sin/hansan_1592": {"level": 7, "time": 88.5}})
+	cfg.set_value("game", "hero_clears", {})
 	cfg.set_value("game", "difficulty_id", "hard")
 	cfg.set_value("sound", "sfx_volume", 0.3)
 	for k in extra:

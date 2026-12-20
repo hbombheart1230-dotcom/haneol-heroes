@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 순신 효과 새로 (12-17, 방법 2 코드 입자): 해룡참 정점에서 용 머리 자리 둘레로 멀리·고르지 않게 던져지는 흰 물방울
+; (여러 장 흰 물 터짐 Codex 고칠 점 '방사로 더 멀리 던지고, 남는 물방울을 비대칭으로'). 붓 먹 덩어리 모양(SPLAT), 흰 → 옅은 쪽빛으로 사라짐.
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+
+[resource]
+script = ExtResource("1_vfx")
+shape = 4
+count = 28
+aim = 1
+spread_deg = 160.0
+speed = Vector2(320, 780)
+damping = 2.0
+gravity = 0.0
+spawn_radius = 26.0
+life = Vector2(0.4, 0.85)
+size = Vector2(14, 40)
+size_end = 0.6
+align_to_velocity = true
+stretch = 1.7
+color = Color(1, 1, 1, 1)
+color_end = Color(0.45, 0.7, 0.85, 0.15)
+gold_ring = false
+growth = false

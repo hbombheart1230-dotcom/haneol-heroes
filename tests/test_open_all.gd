@@ -11,7 +11,7 @@ func before_test() -> void:
 	_saved = [GameSettings.heroes_all_open, GameSettings.hero_cleared, GameSettings.level_cleared,
 		GameSettings.test_open_all, HitRecordLog.force, GameSettings.settings_path, GameSettings.hero_unlock_pending]
 	GameSettings.settings_path = GameSettings.test_path()
-	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.remove_save_files()
 	GameSettings.heroes_all_open = false  # 새로 깐 앱: 순신만 열림
 	GameSettings.hero_cleared = {}
 	GameSettings.level_cleared = {}
@@ -25,7 +25,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.remove_save_files()
 	GameSettings.heroes_all_open = _saved[0]
 	GameSettings.hero_cleared = _saved[1]
 	GameSettings.level_cleared = _saved[2]

@@ -1,17 +1,10 @@
 extends GdUnitTestSuite
 ## 효과 자연스러움 연구 (12-13): 겹 쌓기(VfxStackData·VfxStack), 필살 확대(PilsalCam·PilsalCamData) (빛 번짐은 12-14 뺌).
-## 겉모습만 — 예고를 가리지 않는 당김, 끄면 예전 그대로, 시험 스위치 기본값 = 파일 값.
+## 겉모습만 — 예고를 가리지 않는 당김, 끄면 예전 그대로.
 
-const GATE := "res://data/vfx/skill/yi_layers/gate.tres"
 const YI := "res://data/heroes/yi_sun_sin.tres"
 ## 순신 기술 넷 + 형 그림의 큰 그림들.
 const YI_VFX := ["haeryong", "haeryong_fan_burst", "pado", "haeil", "counter", "pado_burst", "pado_pillar", "haeil_break", "storm_spray"]
-const TOGGLES := "res://data/feel/test_toggles.tres"
-
-
-func after_test() -> void:
-	(load(GATE) as VfxStackGate).on = true
-	PilsalCam.data().enabled = true
 
 
 func _stack(n: int) -> VfxStackData:
@@ -45,7 +38,6 @@ func test_plan_off_is_empty() -> void:
 ## 단계적 겹 (사용자 12-14 '추천'): 1·2·4번은 겹 없이 본 그림 한 장 (S3), 반격만 겹 (S1, 본 그림 60% 뒤).
 ## 모두 시간표 상한: 빛 ≤0.15, 그림 ≤0.6초, 띠 ≤0.5초, 바닥 ≤1.0초·알파 ≤0.35·그림 1.1배 안, 조각 없음, 입자 ≤4.
 func test_yi_skills_one_sheet_and_timed() -> void:
-	var gate := load(GATE) as VfxStackGate
 	for n in YI_VFX:
 		var v := load("res://data/vfx/skill/yi_sun_sin_%s.tres" % n) as SkillVfxData
 		assert_float(v.glow).override_failure_message(n).is_less_equal(0.2 if n == "counter" else 0.15)  # 울돌목 A (12-15)
@@ -63,27 +55,16 @@ func test_yi_skills_one_sheet_and_timed() -> void:
 				assert_float(v.ground_size).override_failure_message(n).is_less_equal(v.decal_size * 1.1 + 0.01)
 		if n == "counter":
 			assert_object(v.stack).is_not_null()
-			assert_object(v.stack.gate).is_same(gate)
 			for d in v.stack.delays:
 				assert_float(d).is_greater_equal(v.decal_time * 0.6 - 0.001)  # 다음 겹은 본 그림 60% 지점부터
 		else:
 			assert_object(v.stack).override_failure_message(n).is_null()
 
 
-func test_yi_whirl_form_is_one_sheet() -> void:
-	var tap: Resource = (load(YI) as HeroData).kit.get("tap")
-	var w := tap.get("whirl_vfx") as SkillVfxData
-	assert_object(w).is_not_null()
-	assert_object(w.stack).is_null()
 
-
-func test_gate_off_is_now_on_is_layers() -> void:
+func test_counter_stack_plays_all_layers() -> void:
 	var st := (load("res://data/vfx/skill/yi_sun_sin_counter.tres") as SkillVfxData).stack
-	var gate := load(GATE) as VfxStackGate
-	gate.on = false
-	assert_int(st.plan(100.0).size()).is_equal(0)  # 지금 = 겹 없음
-	gate.on = true
-	assert_int(st.plan(100.0).size()).is_equal(st.layers.size())
+	assert_int(st.plan(100.0).size()).is_equal(st.layers.size())  # 겹 (12-17 확정)
 
 
 func test_yi_layers_have_no_red_or_gold() -> void:
@@ -149,26 +130,6 @@ func test_pilsal_cam_is_short() -> void:
 	var total := c.zoom_in + c.hold + c.zoom_out
 	assert_float(total).is_between(0.3, 0.5)
 	assert_float(c.boss_zoom).is_between(1.0, 1.2)
-
-
-func test_pilsal_cam_off_does_nothing() -> void:
-	PilsalCam.data().enabled = false
-	assert_float(PilsalCam.play(1.1)).is_equal(0.0)
-
-
-func test_toggles_default_matches_files() -> void:
-	var items: Array = (load(TOGGLES) as Resource).get("items")
-	var want := {&"yi_fx": true, &"pilsal_cam": true}
-	var seen := 0
-	for it: Dictionary in items:
-		if not want.has(it["id"]):
-			continue
-		seen += 1
-		var res := load(String(it["res"]))
-		assert_object(res).is_not_null()
-		assert_bool(bool(it["values"][int(it["default"])])).is_equal(want[it["id"]])
-		assert_bool(bool(res.get(String(it["prop"])))).is_equal(want[it["id"]])
-	assert_int(seen).is_equal(2)
 
 
 ## 울돌목 가 (사용자 12-14): 순간이동 벰은 길 붓 자국 없음.

@@ -33,7 +33,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 ## (독립 검토: 쉬는 틱에서 지우면 기절 뒤 첫 틱에 바로 다시 겨눌 때 옛 결정이 남았다). 이어치기 둘째 타·사격은 늦추지도 꺾지도 않아 세지 않는다.
 static func on_windup(e: Enemy) -> void:
 	var a := e.attack
-	if a == null or e.data == null or e.difficulty_mode < 2:  # 지옥 수는 min_mode 2
+	if a == null or e.data == null or not DifficultyGate.hell(e.difficulty_mode):  # 지옥 수는 min_mode 2
 		return
 	e.set_meta(&"hell_turn_armed", false)
 	var own := a.data != null and not a._chain_hit and not a.is_shoot()

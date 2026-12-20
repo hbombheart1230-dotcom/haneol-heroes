@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 구루시마 화포 한 방 (대장 효과 새로 12-17, 메인 '포인데 섬광·구덩이 없음'): 포탄 구덩이 그림(cannon_ground)을 몸 위 층에 터뜨리고
+; 따뜻한 포구 섬광(더하기 빛, 빨강·금 아님) — 명량 갑판은 바닥 층을 덮으니 바닥 자국 대신 그림으로. 1.2초 남음.
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/cannon_ground.png" id="t_crater"]
+
+[resource]
+script = ExtResource("1_vfx")
+resource_name = "kurushima cannon blast"
+count = 0
+decal = ExtResource("t_crater")
+decal_size = 300.0
+decal_grow = 1.12
+decal_time = 1.2
+decal_fade_in = 0.03
+glow = 0.6
+glow_color = Color(1, 0.96, 0.9, 1)
+glow_size = 1.2
+art_fill = 0.9
+gold_ring = false

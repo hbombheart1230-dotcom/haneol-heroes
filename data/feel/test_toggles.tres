@@ -1,146 +1,29 @@
 [gd_resource type="Resource" script_class="TestTogglesData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
-[ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_now.tres" id="bp_yodong_murongxi_now"]
-[ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_press.tres" id="bp_yodong_murongxi_press"]
-[ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_now.tres" id="bp_tsushima_pirate_chief_now"]
-[ext_resource type="Resource" path="res://data/enemies/boss_modes/tsushima_pirate_chief_press.tres" id="bp_tsushima_pirate_chief_press"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_now.tres" id="bs_normal"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_fast.tres" id="bs_fast"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_vfast.tres" id="bs_vfast"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_now.tres" id="ba_shimazu_now"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_drum.tres" id="ba_shimazu_drum"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_counter.tres" id="ba_shimazu_counter"]
 
 [resource]
 script = ExtResource("1_tt")
 items = Array[Dictionary]([{
-"default": 0,
-"id": &"forms_on",
-"label": "형 고르기",
-"names": ["켬", "끔"],
-"prop": "forms_on",
-"res": "res://data/upgrades/forms_rules.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"branch_lock",
-"label": "갈래 잠금",
-"names": ["켬", "끔"],
-"prop": "lock_on",
-"res": "res://data/upgrades/forms_rules.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"branch_rules",
-"label": "갈래 규칙",
-"names": ["켬", "끔"],
-"prop": "rules_on",
-"res": "res://data/upgrades/forms_rules.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"branch_show",
-"label": "패 화면 갈래 표시",
-"names": ["새로", "지금"],
-"prop": "on",
-"res": "res://data/ui/branch_show.tres",
-"values": [true, false]
-}, {
-"default": 1,
-"id": &"yi_fx",
-"label": "순신 효과",
-"names": ["지금", "겹"],
-"prop": "on",
-"res": "res://data/vfx/skill/yi_layers/gate.tres",
-"values": [false, true]
-}, {
-"default": 0,
-"id": &"pilsal_cam",
-"label": "대장 필살 확대",
-"names": ["켬", "끔"],
-"prop": "enabled",
-"res": "res://data/feel/pilsal_cam.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"groggy_burst",
-"label": "그로기 밀쳐내기",
-"names": ["켬", "끔"],
-"prop": "enabled",
-"res": "res://data/combat/groggy_burst.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"pilsal_threat",
-"label": "필살 위협",
-"names": ["새로", "지금"],
-"prop": "enabled",
-"res": "res://data/feel/pilsal_threat.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"ring_brush",
-"label": "예고 고리 붓결",
-"names": ["새로", "지금"],
-"prop": "ring_brush",
-"res": "res://data/ui/telegraph_style.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"boss_commit",
-"label": "대장 결정타",
-"names": ["켬", "끔"],
-"prop": "enabled",
-"res": "res://data/combat/commit_switch.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"ally_look_summon",
-"label": "불려 온 영웅 나타남 (시험)",
-"names": ["지금", "새 모습"],
-"prop": "on",
-"res": "res://data/vfx/ally/look/summon.tres",
-"values": [false, true]
-}, {
-"default": 0,
-"id": &"air_juggle",
-"label": "띄워서 패기",
-"names": ["켬", "끔"],
-"prop": "enabled",
-"res": "res://data/combat/air_juggle.tres",
-"values": [true, false]
-}, {
-"default": 0,
-"id": &"boss_press_yodong_murongxi",
-"label": "모용희 압박 (와키식)",
-"names": ["지금", "와키식"],
+"default": 2,
+"id": &"boss_speed",
+"label": "대장 빠르기 (모든 대장)",
+"names": ["보통", "빠르게", "아주 빠르게"],
 "prop": "pick",
-"res": "res://data/enemies/boss_modes/yodong_murongxi.tres",
-"values": [ExtResource("bp_yodong_murongxi_now"), ExtResource("bp_yodong_murongxi_press")]
+"res": "res://data/combat/boss_speed.tres",
+"values": [ExtResource("bs_normal"), ExtResource("bs_fast"), ExtResource("bs_vfast")]
 }, {
 "default": 0,
-"id": &"boss_press_tsushima_pirate_chief",
-"label": "소다 압박 (와키식)",
-"names": ["지금", "와키식"],
+"id": &"boss_answer_noryang_shimazu",
+"label": "시마즈 필살",
+"names": ["지금", "북수", "반격"],
 "prop": "pick",
-"res": "res://data/enemies/boss_modes/tsushima_pirate_chief.tres",
-"values": [ExtResource("bp_tsushima_pirate_chief_now"), ExtResource("bp_tsushima_pirate_chief_press")]
-}, {
-"default": 0,
-"id": &"waki_flags",
-"label": "와키 군기 (멀리 셋)",
-"names": ["지금", "멀리 셋"],
-"parts": [{
-"prop": "flag_far_px",
-"res": "res://data/combat/boss_frame_vfast.tres",
-"values": [0.0, 380.0]
-}, {
-"prop": "flag_hp_mult",
-"res": "res://data/combat/boss_frame_vfast.tres",
-"values": [1.0, 3.0]
-}],
-"values": [0, 1]
-}, {
-"default": 0,
-"id": &"waki_dodge_groggy",
-"label": "와키 필살 피한 뒤",
-"names": ["지금 (피하기만)", "가 받아치기", "나 딱 맞춰"],
-"prop": "pilsal_groggy_need",
-"res": "res://data/combat/boss_frame_vfast.tres",
-"values": [0, 1, 2]
+"res": "res://data/enemies/boss_modes/noryang_shimazu.tres",
+"values": [ExtResource("ba_shimazu_now"), ExtResource("ba_shimazu_drum"), ExtResource("ba_shimazu_counter")]
 }])

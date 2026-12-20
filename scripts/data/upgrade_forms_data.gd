@@ -1,7 +1,7 @@
 class_name UpgradeFormsData
 extends Resource
 ## 형 고르기 · 갈래 잠금 규칙 (사용자 12-13 '추천' 1+2, docs/research/upgrade_cards_12-13.md). 데이터: data/upgrades/forms_rules.tres.
-## 시험판 '시험' 화면 스위치(TestToggles)가 forms_on·lock_on을 끈다. 출시 빌드는 스위치를 읽지 않아 이 파일 값 그대로 (켬).
+## forms_on·lock_on·rules_on은 늘 켬 (12-17 사용자 확정). 끄는 길은 시험만 쓴다.
 
 const PATH := "res://data/upgrades/forms_rules.tres"
 
@@ -26,7 +26,6 @@ const PATH := "res://data/upgrades/forms_rules.tres"
 
 @export_group("갈래 규칙 (12-14 '다')")
 ## 켬: 갈래 고유 규칙 (BranchDef.rule, BranchRules) — 잠긴 갈래의 규칙이 켜진다 (잠금을 끈 판이면 일반 패 rule_at장 이상인 갈래).
-## 시험 스위치 '갈래 규칙'이 끈다 (손맛 비교). 시뮬 짝: HH_BRANCH_RULES=off.
 @export var rules_on: bool = true
 @export var rule_at: int = 3
 
@@ -38,15 +37,5 @@ static func get_default() -> UpgradeFormsData:
 		_cached = load(PATH) as UpgradeFormsData if ResourceLoader.exists(PATH) else null
 		if _cached == null:
 			_cached = UpgradeFormsData.new()
-		if OS.is_debug_build():  # 출시 빌드는 환경 변수를 읽지 않는다
-			sim_env(_cached, OS.get_environment("HH_FORMS"))
-			if OS.get_environment("HH_BRANCH_RULES") == "off":
-				_cached.rules_on = false
 	return _cached
 
-
-## 시뮬 짝 비교용 HH_FORMS: off = 둘 다 끔, forms = 형만, lock = 잠금만, 비면 데이터 그대로.
-static func sim_env(d: UpgradeFormsData, env: String) -> void:
-	if env == "off" or env == "forms" or env == "lock":
-		d.forms_on = env == "forms"
-		d.lock_on = env == "lock"

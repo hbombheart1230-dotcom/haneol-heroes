@@ -125,15 +125,15 @@ func test_yi_fan_draws_wave_and_lunges_toward_target() -> void:
 	assert_bool((fx[0] as FanWaveFx).is_queued_for_deletion()).is_true()
 
 
-## 스위치 '순신 4타 모양' 원 (fan 비움) = 예전: 뒤도 맞는다, 내딛지 않는다.
-func test_yi_fan_off_is_the_old_ring() -> void:
+## 12-18 사용자 '순신은 원형 스킬 쓰지 말자': 원 갈래는 지움 — 부채가 없으면 아무도 안 맞는다 (뒤 적 그대로).
+func test_yi_fan_off_has_no_ring() -> void:
 	var s := (YI.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
 	s.fan = null
 	var back := _enemy(Vector2(-s.radius * 0.5, 0))
 	var run := s.cast(ctx, 0.0)
-	await _run(run, 0.5)
-	assert_int(_lost(back)).is_equal(s.damage)
-	assert_vector(view._lunge).is_equal(Vector2.ZERO)
+	assert_bool(run.finished).is_true()
+	await _run(run, 0.3)
+	assert_int(_lost(back)).is_equal(0)
 
 
 ## 광개토: 착지(leap_up초)까지 판정이 없고, 착지한 자리에서 충격파. 몸 그림은 떴다가 내려온다.
@@ -252,22 +252,20 @@ func test_gw_quake_189_circle() -> void:
 	assert_object(q.fan).is_null()
 	assert_float(q.stun_time).is_equal_approx(0.5, 0.001)
 	assert_float(q.boss_stun_mult).is_equal_approx(0.4, 0.001)
-	assert_str(q.vfx_impact.resource_path).is_equal("res://data/vfx/skill/gwanggaeto_quake_ring_land.tres")
-	assert_int(q.vfx_impact.aim).is_equal(SkillVfxData.Aim.RADIAL)
-	assert_object(q.ring_crack).is_not_null()
-	assert_float(q.ring_crack.deg).is_equal(360.0)
-	assert_float(q.ring_crack.reach_mult).is_equal(1.0)
-	assert_object(q.ring_crack.art).is_same(GW_FAN.art)
-	assert_bool(q.ring_crack.tint == GW_FAN.tint and q.ring_crack.ink_under == GW_FAN.ink_under).is_true()
-	assert_bool(q.ring_crack.radial).is_true()
+	# 사용자 20.13 '가' (12-18): 지진 — 금 불똥·고리·여러 장 대신 흙 부스러기 착지 + 가운데 쾅·사방 갈라짐 (QuakeEarthFx)
+	assert_str(q.vfx_impact.resource_path).is_equal("res://data/vfx/skill/gw_earth/quake_earth_impact.tres")
+	assert_object(q.ring_crack).is_null()
+	assert_object(q.flip_cue).is_null()
+	assert_object(q.earth).is_not_null()
 	assert_float(q.reach()).is_equal(q.radius)
 	var back := _enemy(Vector2(-q.radius * 0.9, 0))
 	var side := _enemy(Vector2(0, q.radius * 0.9))
 	var out := _enemy(Vector2(q.radius * 1.3, 0))
+	var was: Array = get_children().filter(func(c: Node) -> bool: return c is QuakeEarthFx)  # 앞 시험이 남긴 것 (수명 ~1초)
 	q.cast(ctx, 0.0)
-	var fx: Array = get_children().filter(func(c: Node) -> bool: return c is FanWaveFx)
-	assert_int(fx.size()).is_equal(1)  # 둘레 금 그림 하나, 금 끝 = 판정 원 끝 + 적 몸
-	assert_float((fx[0] as FanWaveFx).reach).is_equal_approx(q.radius + q.ring_edge_px, 0.01)
+	var fx: Array = get_children().filter(func(c: Node) -> bool: return c is QuakeEarthFx and not c in was)
+	assert_int(fx.size()).is_equal(1)  # 지진 그림 하나, 갈라짐 기준 = 판정 원 끝 + 적 몸
+	assert_float((fx[0] as QuakeEarthFx).reach).is_equal_approx(q.radius + q.ring_edge_px, 0.01)
 	await _frames(ceili((q.beat_interval * q.beats + 0.1) * Engine.physics_ticks_per_second))
 	assert_int(_lost(back)).is_greater(0)
 	assert_int(_lost(side)).is_greater(0)

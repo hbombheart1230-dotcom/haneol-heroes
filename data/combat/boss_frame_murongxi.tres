@@ -1,10 +1,14 @@
 [gd_resource type="Resource" script_class="BossFrameData" format=3]
 
+; 모용희 필살 틀 (12-20 사용자 고름: 모용희 필살 = 도장, 스위치 지움) (12-17 사용자: 대장마다 제 답 + "필살기가 발동되면 무조건 맞는다"): 원래 틀 그대로에
+; 셈 막대 끔(check_time 0 — 연타로 안 접힘), 답 murongxi_seals, 못 하면 마지막 칼은 반드시 맞음. 졸개·소환 그대로.
+
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
 [ext_resource type="Resource" path="res://data/combat/murongxi_calls.tres" id="9_calls"]
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
+[ext_resource type="Resource" path="res://data/combat/pilsal_answer/murongxi_seals.tres" id="pa_answer"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -50,7 +54,7 @@ pilsal_lines = PackedFloat32Array(0.8, 0.39)
 pilsal_repeat = 27.0
 pilsal_hit_frac = 0.34
 pilsal_final_windup = 1.8
-check_time = 3.0
+check_time = 0.0
 check_armor = 0.4
 check_k = Dictionary[StringName, float]({
 &"gwanggaeto": 18.0,
@@ -84,7 +88,6 @@ check_backdash_speed = 3.0
 check_feint_px = 60.0
 check_feint_speed = 2.5
 check_lock_input = 0.5
-check_lock_color = Color(0.22, 0.21, 0.23, 0.9)
 plain_break_time = 1.0
 guard_mult = 1.0
 plant_scale = 1.0
@@ -95,3 +98,6 @@ frenzy_speed_mult = 1.15
 control_grace = 0.6
 control_grace_windup = 0.8
 crowd_wait_big = true
+pilsal_must_hit = true
+pilsal_range_kind = 1
+pilsal_answer = ExtResource("pa_answer")

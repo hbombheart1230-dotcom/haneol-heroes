@@ -23,6 +23,7 @@ func _run() -> void:
 	var hero := StringName(a[2] if a.size() > 2 else "yi_sun_sin")
 	var ev_name: String = a[3] if a.size() > 3 else "hansan_allied_barrage"
 	var mode: String = a[4] if a.size() > 4 else "on"
+	var tag := mode  # 폴더 이름
 	var shots := int(a[5]) if a.size() > 5 else 0
 	var foe: String = a[6] if a.size() > 6 else "silla_wae_soldier"
 	if LOOK.has(ev_name):  # 장면을 열기 전에 (AllyShow가 만들 때 읽는다)
@@ -43,6 +44,14 @@ func _run() -> void:
 		elif n is BattleEvent or n is LaneStrike:  # 다른 사건은 끈다 (같은 장면에서 이 사건만)
 			n.set_physics_process(false)
 			n.visible = false
+	var sp_path := "res://data/stages/setpieces/%s.tres" % ev_name
+	if ev == null and ResourceLoader.exists(sp_path):  # 첫 구역에 없는 역사 장면 (노량·경복궁은 뒤 구역 장치, 12-17): 직접 세운다
+		var hz := main.find_children("*", "StageHazards", true, false)
+		if not hz.is_empty():
+			ev = (load(sp_path) as BattleEventData).make() as BattleEvent
+			ev.set(&"host", hz[0])
+			hz[0].add_child(ev)
+			await process_frame
 	if ev == null:
 		push_error("[ally-show] 사건 노드 없음: %s" % ev_name)
 		quit(1)
@@ -75,7 +84,7 @@ func _run() -> void:
 	ev.begin_warn()
 	ev.clock.warn = ev.data.warn_time
 	print("[ally-show] view %s spots %s hero %s" % [ev.host.view_rect(), ev.spots, player.global_position])
-	var dir := out.path_join("%s_%s" % [ev_name, mode])
+	var dir := out.path_join("%s_%s" % [ev_name, tag])
 	if shots > 0:
 		DirAccess.make_dir_recursive_absolute(dir)
 	var busy: Array = []

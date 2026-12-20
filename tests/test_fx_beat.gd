@@ -61,30 +61,35 @@ func test_size_is_radius_multiple_not_stage() -> void:
 
 ## 해룡참·울돌목 박자: 단계마다 요소 수가 늘고(크기 대신), 네 마디가 다 있고, 금·빨강·보라 색을 쓰지 않는다 (몸 위 먹 획 색 포함).
 ## 보라는 와키·적장 색 (사용자 12-15 "정복자는 보라색을 좀 빼자").
+## 순신 박자 (12-18 메인 '패 효과 정리'): 단계로 박자가 늘지 않는다 (같은 붓획, 크기만) — 수는 단계마다 같다.
 func test_haeryong_beats_grow_by_count_and_cover_phases() -> void:
-	_check_seq(load(HAERYONG) as FxBeatSeq, HAERYONG, true)
-	for path in [ULDOLMOK, HAERYONG_D, CONQUEROR_D, PADO_D, KALBARAM_D, GW_SKILL_D]:  # 안 D: 단계마다 줄지 않고, 끝 단계가 첫 단계보다 많다
+	for path in [HAERYONG, ULDOLMOK, HAERYONG_D, PADO_D, KALBARAM_D]:
+		_check_seq(load(path) as FxBeatSeq, path, false, true)
+	for path in [CONQUEROR_D, GW_SKILL_D]:  # 안 D: 단계마다 줄지 않고, 끝 단계가 첫 단계보다 많다
 		_check_seq(load(path) as FxBeatSeq, path, false)
 
 
-func _check_seq(s: FxBeatSeq, name: String, strict: bool) -> void:
+func _check_seq(s: FxBeatSeq, name: String, strict: bool, flat := false) -> void:
 	var first := FxBeatPlay.plan(s, 0, Vector2.ZERO, Vector2.UP, 200.0).size()
 	var last := 0
 	for st in 5:
 		var n := FxBeatPlay.plan(s, st, Vector2.ZERO, Vector2.UP, 200.0).size()
-		if strict:
+		if flat:
+			assert_int(n).override_failure_message("%s 단계 %d" % [name, st]).is_equal(first)
+		elif strict:
 			assert_int(n).override_failure_message("%s 단계 %d" % [name, st]).is_greater(last)
 		else:
 			assert_int(n).override_failure_message("%s 단계 %d" % [name, st]).is_greater_equal(last - 1)
 		last = n
-	assert_int(last).override_failure_message(name).is_greater(first)
+	if not flat:
+		assert_int(last).override_failure_message(name).is_greater(first)
 	var phases := {}
 	for b in s.beats:
 		phases[b.phase] = true
 		var used: Array[Color] = []  # 실제로 쓰이는 색만 (빛이 있으면 빛 색, 입자가 있으면 입자 색, 몸 위 획 색)
 		if b.is_over():
 			used.append(b.over_color)
-		else:
+		elif b.vfx:  # 여러 장 그림만 거는 박자(flip)는 그림 자원 없음
 			var v := b.vfx
 			assert_bool(v.gold_ring).is_false()
 			if v.glow > 0.0:
@@ -95,7 +100,7 @@ func _check_seq(s: FxBeatSeq, name: String, strict: bool) -> void:
 			if c.a > 0.0 and c.s > 0.3:
 				assert_bool(c.h < 0.17 or c.h > 0.92).override_failure_message("%s 빨강·금 %s" % [name, c]).is_false()
 				assert_bool(c.h > 0.69 and c.h < 0.89).override_failure_message("%s 보라 %s" % [name, c]).is_false()
-	assert_int(phases.size()).is_greater_equal(4 if strict else 3)  # 안 D: 잇기는 본 그림(용·물줄기)이 맡을 수 있다
+	assert_int(phases.size()).is_greater_equal(4 if strict else (2 if flat else 3))  # 안 D: 잇기는 본 그림(용·물줄기)이 맡을 수 있다
 
 
 ## 몸 위 0.1초 (안 C·D): 몸 위 박자는 짧고 (≤ 0.15초) 그림 대신 몸 위 층 그림을 쓴다. 울돌목에 하나 이상 있다.

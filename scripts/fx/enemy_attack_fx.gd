@@ -25,6 +25,11 @@ const LANDING_K := 1.7
 
 ## 공격 하나의 칸 그림 (제 칸 → 군대 벌).
 static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
+	var v := _pick(d, fx, slot)
+	return fx.swapped(fx.flipped(v)) if fx else v  # 여러 장 효과 사본 → 새로 바꿔 끼우기  # 대장 효과 새로: 이름에 맞는 그림으로 바꿔 낌 (EnemyFxSet.fresh_swap)
+
+
+static func _pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
 	if d == null:
 		return null
 	var own: SkillVfxData = d.windup_vfx if slot == EnemyFxSet.Slot.WINDUP else (
@@ -119,6 +124,8 @@ static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = 
 	# 판정에 맞춘 초승달(keep_size)은 크기 그대로 — 크게 하면 판정 밖 영웅을 덮는다 (Codex 12-13 대마도 두목). 겹·빛은 올림.
 	var keep := bool(p.get("keep_size", false)) and fit > 0.0
 	dec.burst(boosted(v, k, keep), p["pos"], p["dir"], 0, fit * (1.0 if keep else k))  # fit 0이면 데이터 크기 (boosted가 × k)
+	if v.flip_cue:  # 여러 장 효과: 같은 자리·방향, 반지름 = 판정 맞춤 fit (스위치 '지금'이면 FlipbookFx.cue가 안 함)
+		FlipbookFx.cue(v.flip_cue, 0, p["pos"], p["dir"], fit * (1.0 if keep else k) if fit > 0.0 else v.decal_size * k * 0.5)
 	if v.stack:  # 뒤따르는 붓 그림 겹 (번쩍임·불똥·연기·바닥 자국, 시차, VfxStackData)
 		var r := fit * (1.0 if keep else k) if fit > 0.0 else v.decal_size * k * v.art_fill * 0.5
 		VfxStack.play(v.stack, dec, p["pos"], p["dir"], r)
@@ -206,10 +213,10 @@ static func strike(e: Enemy) -> void:
 		origin = EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
 	var sc := _scale(e, fx)
 	var boost := fx.boost() if fx else 1.0
-	var fr := fx.frame if fx else null
+	var fr := frame_of(e.data, fx)  # 대장 벌 틀 → 정예·중장 등급 틀 (12-17)
 	var t := fr.tier(SkillGrowthData.mode, is_pilsal(e, d)) if fr else 0  # 필살은 보통에서도 4단계 급 (12-16)
-	s = framed(s, fx, t)
-	i = framed(i, fx, t)
+	s = framed(s, fx, t, fr)
+	i = framed(i, fx, t, fr)
 	if d.spawn_on_strike and fx:  # 세우기 수: 잔향·바닥 먹 없이 짧게 (세운 것이 보이게, EnemyFxSet.plant_decal_time)
 		s = fx.planted(s)
 		i = fx.planted(i)
@@ -230,6 +237,46 @@ static func strike(e: Enemy) -> void:
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
 	play(i, ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)
+	if fr and not d.spawn_on_strike:
+		mark_telegraph(fr.mark_vfx(fx), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
+
+
+## 예고 자리 자국 (대장 효과 새로 12-17): 빨강 예고가 꺼진 그 자리에 바닥 자국 (몸 아래 바닥 층) — 빈 땅이 남지 않게.
+## 내려찍기 = 예고 자리, 충격파 = 몸, 부채꼴 = 부채꼴 가운데, 직선 = 길 따라 몇 장 (≤ MARK_LINE_MAX).
+const MARK_LINE_MAX := 4
+
+
+## link = 몸↔바닥 잇는 붓 조각 (자국 처음·끝 자리에서만, 조각 수 상한).
+static func mark_telegraph(m: SkillVfxData, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2,
+		link: SkillVfxData = null) -> void:
+	var dec := floor_layer()
+	if m == null or dec == null or dec.ground == null:
+		return
+	var spots := mark_spots(d, origin, target, aim)
+	var fb := Feedback.instance
+	for i in spots.size():
+		var s: Dictionary = spots[i]
+		dec.ground.mark(m, s["pos"], 0, float(s["r"]) * 2.0 * BossFxFrame.data().mark_k / m.ground_size)
+		if link and fb and fb.skill_vfx and (i == 0 or i == spots.size() - 1):
+			fb.skill_vfx.burst(link, s["pos"], Vector2.UP)
+
+
+## 자국 자리 (순수, 시험용): [{pos, r}].
+static func mark_spots(d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2) -> Array:
+	match int(d.kind):
+		K.SLAM:
+			return [{"pos": target, "r": d.radius}] if d.radius > 0.0 else []
+		K.SHOCKWAVE:
+			return [{"pos": origin, "r": d.radius}] if d.radius > 0.0 else []
+		K.CONE:
+			return [{"pos": origin + aim * d.radius * 0.5, "r": d.radius * 0.6}]
+		K.CHARGE, K.THRUST:
+			var n := clampi(int(d.length / maxf(d.width * 2.0, 1.0)), 1, MARK_LINE_MAX)
+			var out: Array = []
+			for i in n:
+				out.append({"pos": origin + aim * d.length * (float(i) + 0.5) / float(n), "r": maxf(d.width, 40.0)})
+			return out
+	return []
 
 
 ## 뛰어내려 제 몸이 예고 자리에 떨어지는 내려찍기 (맞닿음 터짐을 몸 아래 바닥에).
@@ -243,7 +290,8 @@ static func _body(e: Enemy) -> float:
 
 ## 그림 배율 = 벌 배율 × 덩치 (몸 반지름 / REF_BODY, 상·하한).
 static func _scale(e: Enemy, fx: EnemyFxSet) -> float:
-	return (fx.size_scale if fx else 1.0) * clampf(_body(e) / REF_BODY, BODY_SCALE_MIN, BODY_SCALE_MAX)
+	var top := fx.frame.fresh_body_max if fx and fx.frame and fx.frame.fresh else BODY_SCALE_MAX  # 새로: 거인은 몸만큼
+	return (fx.size_scale if fx else 1.0) * clampf(_body(e) / REF_BODY, BODY_SCALE_MIN, top)
 
 
 ## 단계 넘김 (BossPhases): 옛 붉은 인장(boss_phase_seal.png)이 떨어지던 자리에 그 우두머리 제 붓 그림 — 바닥 터짐을 몸 둘레에
@@ -289,7 +337,7 @@ static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = nu
 	if m == null:
 		return
 	var fx := _fx_of(source) if is_instance_valid(source) else null
-	var v := framed(fx.mark_vfx(m.top_vfx, m.hero_top_vfx), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
+	var v := framed(fx.swapped(fx.mark_vfx(m.top_vfx, m.hero_top_vfx)), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
 	if v == null:
 		return
 	var fit := m.radius if m.shape == BossMarkData.Shape.CIRCLE else 0.0
@@ -297,11 +345,13 @@ static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = nu
 
 
 ## 대장 틀(EnemyFxSet.frame)에 맞춘 사본 — 이번 난이도 등급 (보통 3단계 급, 어려움·지옥 4단계 급). 틀 없으면 그대로.
-## t ≥ 0이면 그 등급 (필살 4단계 급).
-static func framed(v: SkillVfxData, fx: EnemyFxSet, t: int = -1) -> SkillVfxData:
-	if v == null or fx == null or fx.frame == null:
+## t ≥ 0이면 그 등급 (필살 4단계 급). fr = 쓸 틀 (비면 벌 틀 — 정예·중장 등급 틀은 frame_of로 받아 넘긴다).
+static func framed(v: SkillVfxData, fx: EnemyFxSet, t: int = -1, fr: BossFxFrame = null) -> SkillVfxData:
+	if fr == null and fx:
+		fr = fx.frame
+	if v == null or fx == null or fr == null:
 		return v
-	return fx.frame.staged(v, t if t >= 0 else fx.frame.tier(), fx.frame_ramp, fx.ground_tint)
+	return fr.staged_for(v, t if t >= 0 else fr.tier(), fx)
 
 
 ## 필살인가 (12-16): 필살 칸(move_rank PILSAL)이거나 우두머리 큰 박자 사슬 안의 공격.
@@ -312,3 +362,10 @@ static func is_pilsal(e: Enemy, d: EnemyAttackData) -> bool:
 		return true
 	var b := BossBigBeat.of(e)
 	return b != null and b.in_chain(d)
+
+
+## 이 적의 틀: 벌에 걸린 틀(대장) → 등급 틀(정예·중장) → 없음 (졸병, 틀 없는 대장은 예전 그대로). BossFxFrame.of였던 것 (12-18 순환 끊기).
+static func frame_of(d: EnemyData, fx: EnemyFxSet) -> BossFxFrame:
+	if fx and fx.frame:
+		return fx.frame
+	return BossFxFrame.tier_frame(TierLookData.tier(d))

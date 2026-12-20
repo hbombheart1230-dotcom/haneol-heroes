@@ -22,10 +22,44 @@ uniform float tail_dry = 0.0;
 uniform float erode_gain = 2.0;
 // 그리는 차례 (사임당 12-16): 0 = 모두 함께. 0보다 크면 짙은 먹 선(윤곽) 먼저, 색(날개·몸) 다음, 밝은 빛 마지막 — 픽셀마다 앞머리가 늦게 온다.
 uniform float paint = 0.0;
+// --- 띠 붓결 (12-17 순신 칼끝 파도, fx_methods_research '셰이더 층'). 모두 0이면 예전 그대로. ---
+// 흰 물마루: 띠 가장자리(UV.y 0 쪽) 몫 폭, 색, 거품 끊김 문턱 (잡음이 넘는 곳만 흰 거품).
+uniform float crest_w = 0.0;
+uniform vec4 crest_color : source_color = vec4(1.0);
+uniform float crest_break = 0.5;
+// 끊어 치기: 잡음 흔들림을 초당 몇 번만 바꾼다 (12 = 'on twos'). 0 = 끔.
+uniform float step_fps = 0.0;
+// 선 떨림: 끊어 친 박자마다 UV를 잡음으로 흔드는 세기 (끓는 선). 0 = 끔.
+uniform float boil = 0.0;
+// 마르며 사라짐: 1이면 정점 알파가 줄 때 그냥 옅어지지 않고 잡음 낮은 곳부터 끊겨 사라진다. 0 = 끔.
+uniform float dissolve = 0.0;
+
+varying vec4 vcol;
+
+void vertex() {
+	vcol = COLOR;
+}
 
 void fragment() {
 	vec4 c = COLOR;  // 그림 × 정점 색 (modulate)
-	float n = texture(noise_tex, UV * noise_uv).r;
+	vec2 uv = UV;
+	float tq = step_fps > 0.0 ? floor(TIME * step_fps) / step_fps : 0.0;
+	if (boil > 0.0) {  // 끓는 선: 박자마다 다른 잡음으로 그림을 살짝 흔들어 다시 읽는다
+		uv += (texture(noise_tex, UV * 1.7 + vec2(tq * 0.37, tq * 0.61)).rg - 0.5) * boil;
+		c = texture(TEXTURE, uv) * vcol;
+	}
+	if (dissolve > 0.0) {  // 마르며 사라짐: 정점 알파를 문턱으로
+		float dn = texture(noise_tex, uv * noise_uv * 1.3 + vec2(tq * 0.2)).r;
+		c.a = texture(TEXTURE, uv).a * smoothstep(dn * dissolve, dn * dissolve + 0.15, vcol.a);
+	}
+	if (crest_w > 0.0) {  // 흰 물마루: 가장자리 그라디언트 × 거품 잡음
+		float e = 1.0 - smoothstep(crest_w * 0.3, crest_w, uv.y);
+		float fn = texture(noise_tex, vec2(uv.x * 6.0 + tq * 0.5, uv.y * 1.5)).r;
+		float foam = e * smoothstep(crest_break - 0.06, crest_break + 0.06, fn);
+		c.rgb = mix(c.rgb, crest_color.rgb, foam * crest_color.a);
+		c.a = max(c.a, foam * vcol.a);
+	}
+	float n = texture(noise_tex, uv * noise_uv).r;
 	float u = clamp(dot(UV - vec2(0.5), normalize(axis)) + 0.5, 0.0, 1.0);
 	float rv = reveal;
 	if (paint > 0.0) {

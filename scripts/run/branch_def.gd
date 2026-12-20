@@ -8,7 +8,7 @@ extends Resource
 @export var title: String = ""
 ## 카드 띠 글 색 (빨강은 적 경고 전용이라 쓰지 않는다).
 @export var color: Color = Color(0.8, 0.8, 0.8)
-## 패 테두리 색 (BranchShowData.on일 때 — 갈래마다 다르게, 빨강·금은 쓰지 않는다). 알파 0이면 color.
+## 패 테두리 색 (갈래마다 다르게, 빨강·금은 쓰지 않는다). 알파 0이면 color.
 @export var frame: Color = Color(0, 0, 0, 0)
 ## 갈래 변형 (조각 3·4): 이 갈래 일반 패를 reward_at장 모으면 다음 고르기에 반드시 뜨는 큰 패 (BranchReward). 비면 없음.
 ## 그 패의 branch도 이 갈래 id로 둔다 (띠에 갈래 이름).

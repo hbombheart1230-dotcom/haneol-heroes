@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="InkDragonData" format=3]
+
+; 순신 4타 틀 '정리판 A' (12-18): 손그림 해룡 하나 (새로 그림 그대로) — 휘감기를 판정 모음 시간(0.15초)에, 쌍둥이·물마루·터짐 없음.
+[ext_resource type="Script" path="res://scripts/data/ink_dragon_data.gd" id="1_dr"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/haeryong_head_ink.png" id="2_head"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/haeryong_body_ink.png" id="3_body"]
+
+[resource]
+resource_name = "해룡참 먹 용 (정리판 A)"
+script = ExtResource("1_dr")
+size_by_stage = PackedFloat32Array(1.3, 1.35, 1.4, 1.45, 1.5)
+head_tex = ExtResource("2_head")
+head_size = Vector2(176, 98)
+head_neck = 0.45
+head_angle = 0.1
+body_tex = ExtResource("3_body")
+body_width = 74.0
+body_len = 1.0
+tint = Color(1, 1, 1, 0.97)
+head_rim = Color(0.03, 0.05, 0.12, 0.55)
+head_rim_size = 1.08
+sweep_time = 0.15
+fade_time = 0.15

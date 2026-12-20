@@ -21,8 +21,9 @@ static func draw(e: Enemy) -> void:
 	var big := clampf((rr - 18.0) / maxf(feel.enemy_shadow_big_radius - 18.0, 1.0), 0.0, 1.0)
 	var boss := e.data != null and e.data.is_boss  # 우두머리는 더 크고 진하게
 	if not EnemyClones.is_decoy(e):  # 분신 가짜는 발밑 그림자 없음 (진짜를 가려낼 단서)
-		Ink.weight_shadow(e, Vector2(0, r * 0.7), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0),
-			minf(lerpf(feel.enemy_shadow_alpha, feel.enemy_shadow_alpha_big, big) * (feel.boss_shadow_alpha if boss else 1.0), 0.9))
+		var air := AirLook.shadow(e)  # 띄워진 몸: 그림자는 땅에 남아 작고 옅게
+		Ink.weight_shadow(e, Vector2(0, r * 0.7), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0) * air.x,
+			minf(lerpf(feel.enemy_shadow_alpha, feel.enemy_shadow_alpha_big, big) * (feel.boss_shadow_alpha if boss else 1.0), 0.9) * air.y)
 	if e.sprite:
 		return  # 몸은 구워진 스프라이트가 그린다
 	var body := Color(1, 1, 1) if e.flash_left() > 0.0 else Ink.INK
@@ -35,6 +36,12 @@ static func draw(e: Enemy) -> void:
 		FlagArt.draw(e, r)
 		return
 	match id:
+		&"pilsal_chain":  # 구루시마 필살 답 사슬: 그림은 PilsalChainView (여기선 아무것도 안 그림)
+			pass
+		&"pilsal_ice_seal":  # 모용희 필살 답: 얼음 燕 도장 (PilsalSealArt, Codex image_gen 그림)
+			PilsalSealArt.draw(e, r)
+		&"pilsal_powder_keg":  # 소다 필살 답: 화약통 (PilsalKegArt, Codex image_gen 그림)
+			PilsalKegArt.draw(e, r)
 		&"gyeongbok_palisade":  # 목책: 그림은 PalisadeArt (종이 테 + 붓 말뚝 셋·가로대 둘, 솟고 가라앉음, 그리기 호출 하나).
 			# 예전 여기서 그리던 먹 쪽 가는 말뚝 셋은 어두운 궁 바닥에 묻혔다 (사용자 2026-12-04 "아예 안 보임")
 			if not e.has_meta(PalisadeArt.NAME):

@@ -224,14 +224,6 @@ func test_lock_banner_names_the_rule() -> void:
 	assert_str(BranchLockBanner.rule_of(wave)).is_empty()
 
 
-func test_test_switch_lists_branch_rules() -> void:
-	var found := false
-	for it in TestToggles.items():
-		if it.get("id") == &"branch_rules":
-			found = it.get("prop") == "rules_on"
-	assert_bool(found).is_true()
-
-
 ## 독립 검토 12-14: 민 기술은 날림 주사위를 쉰다 (한 명중에 날림 둘 X), 죽는 타는 밀지 않는다.
 func test_tide_one_launch_per_hit_and_not_on_kill() -> void:
 	SynergyState.active.append(TIDE)

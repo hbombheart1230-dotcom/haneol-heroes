@@ -31,7 +31,11 @@ func test_trail_only_for_listed_heroes() -> void:
 
 func test_decal_reveal_only_for_registered_hero_art() -> void:
 	var hero := load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	var f := YiFinisherFrame.get_default()
+	var keep := f.swing_cut  # 12-20: 순신 효과 스위치 접음 — 사임당식 띠 값을 빼면 예전 정리판 길
+	f.swing_cut = null  # 기본 칠함 시간(draw_on) 기준 — 사임당식은 사임당 0.24초 (test_swing_strip)
 	StrokeReveal.register(hero)
+	f.swing_cut = keep
 	var some: SkillVfxData = FxWarmup.collect([hero])["vfx"][0]
 	assert_bool(StrokeReveal.wants(some, 0.0)).is_true()
 	assert_bool(StrokeReveal.wants(some, StrokeReveal.data().draw_on + 0.01)).is_false()  # 칠함이 끝나면 보통 층
@@ -66,6 +70,8 @@ func test_blade_colours_are_not_red_or_gold() -> void:
 	assert_float(float(gw["rim_ink"])).is_greater(0.5)
 	assert_float(float(gw["blade_share"])).is_greater_equal(0.25)
 	assert_bool((d.heroes["yi_sun_sin"] as Dictionary).has("tip")).is_true()
+	# 순신 띠는 사임당 붓끝만큼 가늘게 (사용자 12-17, 화면 폭 45 → 15.6px 사임당과 같게: 몫 0.35 → 0.12)
+	assert_float(float((d.heroes["yi_sun_sin"] as Dictionary).get("blade_share", 1.0))).is_less_equal(0.13)
 
 
 func test_yi_trail_matches_wave_ramp() -> void:

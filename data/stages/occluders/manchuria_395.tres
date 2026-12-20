@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="PropOccluderData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/prop_occluder_data.gd" id="1_data"]
-[ext_resource type="Texture2D" uid="uid://hxcb45n7wdwl2" path="res://assets/backgrounds/manchuria_395_occluder_mask.png" id="2_mask"]
+[ext_resource type="Texture2D" uid="uid://d2wgj3qyc51ub" path="res://assets/backgrounds/manchuria_395_occluder_mask.png" id="2_mask"]
 
 [resource]
 script = ExtResource("1_data")

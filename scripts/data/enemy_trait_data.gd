@@ -42,8 +42,6 @@ enum Kind {
 ## 이 똑똑함 단계(SmartsLadder: 지도 칸 + 원정 덤 + 난이도 덤)부터 켜진다. 0(자기 전장 1칸 보통)은 어떤 성질도 안 켜진다
 ## (EnemyData.active_traits). 1 = 원정 보통·2칸 보통부터, 2 = 어려움 1칸부터.
 @export_range(1, 6) var min_level: int = 1
-## 켜면 지옥(고른 난이도 2)에서만 (똑똑함 단계와 함께 본다; 사다리의 '지옥 전용 성질').
-@export var hell_only: bool = false
 ## 고른 난이도(0 보통·1 어려움·2 지옥)가 이 값 이상일 때만 (똑똑함 단계와 함께 본다). 우두머리 '읽는 수'는 1 — 보통 판은 사다리 칸·원정 덤이 올라도 그대로
 ## (build/plan/boss_difficulty_tools_12-04.md: 보통은 압박과 박자만, 영웅 읽기는 어려움부터).
 @export_range(0, 2) var min_mode: int = 0

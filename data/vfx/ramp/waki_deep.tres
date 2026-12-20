@@ -8,3 +8,5 @@
 script = ExtResource("1_ramp")
 slot = 6
 army_deep = true
+lit_glow = 0.7
+lit_glow_color = Color(0.8, 0.85, 0.94, 1)

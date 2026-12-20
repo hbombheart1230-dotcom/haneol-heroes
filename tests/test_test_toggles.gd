@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 손맛 비교 스위치 (TestToggles, 18.1 시험판만): 후보 길이 다 맞고, 고르면 판 시작에 들어가고, 기본으로 돌리면 자원 값이 돌아오고,
 ## 시험판이 아니면 아무것도 안 바뀐다. 숫자는 데이터에서 읽는다 (기준 4절).
-## 18.3: 실제 후보는 모두 굳혀서 빠짐 (목록 빔, '모두 열기'만) — 장치 시험은 가짜 목록으로 (새 후보가 한 줄로 다시 들어올 수 있게).
+## 12-20: 실제 후보는 대장 필살 다섯만 — 장치 시험은 가짜 목록으로 (새 후보가 한 줄로 다시 들어올 수 있게).
 
 const GW := "res://data/heroes/gwanggaeto.tres"
 const YI := "res://data/heroes/yi_sun_sin.tres"
@@ -27,46 +27,36 @@ func _fake() -> TestTogglesData:
 	var r: float = gw.kit.counter.radius
 	var d := TestTogglesData.new()
 	d.items.assign([
-		{"id": &"t_radius", "label": "시험 반경", "res": GW, "prop": "kit:counter:radius", "values": [r - 30.0, r, r + 30.0], "default": 1},
-		{"id": &"t_fan", "label": "시험 모양", "res": YI, "prop": "kit:tap:fan", "values": [yi.kit.tap.fan, null], "default": 0}])
+		{"id": &"t_radius", "label": "시험 반경", "res": GW, "prop": "kit:counter:radius", "values": [r - 30.0, r, r + 30.0],
+			"names": ["좁게", "지금", "넓게"], "default": 1},
+		{"id": &"t_fan", "label": "시험 모양", "res": YI, "prop": "kit:tap:fan", "values": [yi.kit.tap.fan, null], "names": ["부채", "원"], "default": 0}])
 	return d
 
 
-## 데이터의 모든 후보: 길이가 자원 속성에 닿고, 값 2~3개, 기본 차례가 그 안, 이름은 우리말.
+## 데이터의 모든 후보: 길이가 자원 속성에 닿고, 값 2~5개·이름 같은 수, 기본 차례가 그 안, 이름은 우리말.
 func test_every_candidate_resolves() -> void:
-	for it in TestToggles.items():  # 18.3부터 비어 있어도 됨
+	assert_int(TestToggles.items().size()).is_equal(2)  # 12-20: 대장 빠르기 (사용자가 직접 맞춤) + 시마즈 필살 (반격 방식으로 다시 만듦)
+	for it in TestToggles.items():
 		var n := (it["values"] as Array).size()
-		assert_int(n).is_between(2, 3)
+		assert_int(n).is_between(2, 5)
+		assert_int((it["names"] as Array).size()).is_equal(n)
 		assert_int(int(it["default"])).is_between(0, n - 1)
-		for cell: Dictionary in (it["parts"] if it.has("parts") else [it]):  # 묶음 후보는 칸마다
-			var tp := TestToggles._resolve(String(cell["res"]), String(cell["prop"]))
-			assert_bool(tp.is_empty()).override_failure_message("%s %s" % [it["id"], cell["prop"]]).is_false()
-			assert_int((cell["values"] as Array).size()).is_equal(n)
-			var now_value: Variant = (tp[0] as Object).get(tp[1])  # 기본 = 지금 게임 값 (자원 파일)
-			var want: Variant = (cell["values"] as Array)[int(it["default"])]
-			if want is float or want is int:
-				assert_float(float(now_value)).override_failure_message("%s %s" % [it["id"], cell["prop"]]).is_equal_approx(float(want), 0.0001)
-			else:  # 자원을 통째로 갈아 끼우는 후보 (기본 = 없음 등)
-				assert_that(now_value).override_failure_message("%s %s" % [it["id"], cell["prop"]]).is_equal(want)
+		var tp := TestToggles._resolve(String(it["res"]), String(it["prop"]))
+		assert_bool(tp.is_empty()).override_failure_message("%s %s" % [it["id"], it["prop"]]).is_false()
+		var now_value: Variant = (tp[0] as Object).get(tp[1])  # 기본 = 지금 게임 값 (자원 파일)
+		assert_that(now_value).override_failure_message("%s %s" % [it["id"], it["prop"]]).is_equal((it["values"] as Array)[int(it["default"])])
 		assert_bool(RegEx.create_from_string("[A-Za-z]").search(String(it["label"])) == null).is_true()
 
 
-## 묶음 후보 (parts): 차례 하나로 칸 여럿이 함께 바뀌고, 기본으로 돌리면 모두 파일 값. force는 headless에서도 넣는다 (시뮬).
-func test_parts_switch_together_and_force() -> void:
+## force는 headless에서도 넣는다 (시뮬), 기본으로 돌리면 파일 값, 모르는 id는 거짓.
+func test_force() -> void:
 	var gw := load(GW) as HeroData
 	var r := gw.kit.counter.get("radius") as float
-	var st := gw.kit.counter.get("stun_time") as float
-	var d := TestTogglesData.new()
-	d.items.assign([{"id": &"t_parts", "label": "시험 묶음", "values": [true, false], "default": 0, "parts": [
-		{"res": GW, "prop": "kit:counter:radius", "values": [r, r + 40.0]},
-		{"res": GW, "prop": "kit:counter:stun_time", "values": [st, st + 0.5]}]}])
-	TestToggles.data_override = d
-	assert_bool(TestToggles.force(&"t_parts", 1)).is_true()
-	assert_float(gw.kit.counter.get("radius")).is_equal_approx(r + 40.0, 0.001)
-	assert_float(gw.kit.counter.get("stun_time")).is_equal_approx(st + 0.5, 0.001)
-	assert_bool(TestToggles.force(&"t_parts", 0)).is_true()
+	TestToggles.data_override = _fake()
+	assert_bool(TestToggles.force(&"t_radius", 2)).is_true()
+	assert_float(gw.kit.counter.get("radius")).is_equal_approx(r + 30.0, 0.001)
+	assert_bool(TestToggles.force(&"t_radius", 1)).is_true()
 	assert_float(gw.kit.counter.get("radius")).is_equal_approx(r, 0.001)
-	assert_float(gw.kit.counter.get("stun_time")).is_equal_approx(st, 0.001)
 	assert_bool(TestToggles.force(&"none", 1)).is_false()
 
 
@@ -103,7 +93,7 @@ func test_one_line_candidate_works() -> void:
 	HitRecordLog.force = true
 	var d := TestTogglesData.new()
 	d.items.assign([{"id": &"t", "label": "시험", "res": "res://data/heroes/gwanggaeto.tres", "prop": "kit:counter:stun_time",
-		"values": [0.5, 2.0], "default": 1}])
+		"values": [0.5, 2.0], "names": ["짧게", "길게"], "default": 1}])
 	TestToggles.data_override = d
 	GameSettings.test_toggles["t"] = 0
 	TestToggles.apply()

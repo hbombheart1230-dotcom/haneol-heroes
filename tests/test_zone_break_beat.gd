@@ -52,7 +52,7 @@ func test_called_at_the_smash() -> void:
 	var fx_src := FileAccess.get_file_as_string("res://scripts/world/zone_hop_fx.gd")
 	var b := fx_src.substr(fx_src.find("func break_beat"), 900)
 	assert_bool(b.contains("load(")).is_false()
-	assert_bool(b.contains("GameTime.stop(tree, data.break_stop, data.break_stop_scale, 0.0, true)")).is_true()
+	assert_bool(b.contains("GameTime.stop_world(tree, data.break_stop, data.break_stop_scale, 0.0, true")).is_true()
 
 
 ## Feedback이나 데이터가 없어도 (시험·시뮬) 멈추지 않는다.

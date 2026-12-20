@@ -33,7 +33,7 @@ static func _fill(c: CanvasItem, center: Vector2, inner: float, outer: float, s:
 	var cols := PackedColorArray()
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
-	var w := Vector2(s.ring_wobble, s.ring_feather) if s.ring_brush else Vector2.ZERO
+	var w := Vector2(s.ring_wobble, s.ring_feather)
 	_annulus(pts, cols, uvs, idx, inner, outer, outer, n, paper, w, seed)
 	if mid > inner + 0.5:
 		_annulus(pts, cols, uvs, idx, inner, mid, outer, n, ink, w, seed + 5.0)

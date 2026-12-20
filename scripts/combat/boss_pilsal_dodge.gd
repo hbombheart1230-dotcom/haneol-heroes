@@ -66,11 +66,12 @@ static func on_windup(e: Enemy) -> void:
 	if f.pilsal_final_windup > 0.0:
 		a._timer = f.pilsal_final_windup
 		a._windup_total = f.pilsal_final_windup
-	PilsalThreat.start(e, a._windup_total)  # 겉모습·소리만: 모음 → 정적 → 쿵 (12-17 밤 연구, 스위치 '필살 위협')
+	PilsalThreat.start(e, a._windup_total)  # 겉모습·소리만: 모음 → 정적 → 쿵 (12-17 밤 연구)
 	e.remove_meta(SNAP)
 	e.remove_meta(REAIMED)
 	e.remove_meta(DASH_AT)
 	e.remove_meta(WAS_DASH)
+	BossPilsalAnswer.on_final_windup(e)  # 답을 못 했으면 이 칼은 반드시 맞는다 (12-17)
 
 
 ## 매 물리 틱 (BossFrame.tick): 마지막 칼 예고 끝 무렵 늦은 다시 겨눔, 칠 때 − lookback초 영웅 자리 기록.
@@ -176,14 +177,14 @@ static func room_along(e: Enemy, from: Vector2, dir: Vector2, px: float) -> floa
 
 ## 마지막 칼 판정: 칠 때 − lookback 자리가 영역 안이었고 내닫기로 피했으면 그로기.
 static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) -> void:
-	var snap: Variant = e.get_meta(SNAP, null)
+	var snap: Variant = e.get_meta(SNAP) if e.has_meta(SNAP) else null
 	e.remove_meta(SNAP)
 	var ok := dodged(r, snap != null and a.contains(snap as Vector2))
 	e.set_meta(OKS if ok else FAILS, int(e.get_meta(OKS if ok else FAILS, 0)) + 1)
 	e.set_meta(LAST_OK, ok)  # 사슬 끝(BossBigBeat._finish)이 휘청을 걸지 본다
 	if GameTime.clock.is_valid():  # 시뮬 기록 (피하기 비율 맞추기)
 		print("[vs-dodge] %s %s %s in %s" % ["ok" if ok else "fail", String(p.hero.id) if p and p.hero else "?", EnemyAttack.Result.keys()[r], snap != null and a.contains(snap as Vector2)])
-	if not ok:
+	if not ok or e.has_meta(BossPilsalAnswer.MUST_HIT):  # 답 못 한 필살을 범위 밖으로 피함 = 살기만 (12-17, '피했다'는 PilsalRange)
 		return
 	var f := frame(e)
 	var dash_age := EnemyAttack.now_sec() - float(e.get_meta(DASH_AT, -INF))
@@ -235,7 +236,9 @@ static func on_hit(e: Enemy) -> void:
 
 ## 방금 마지막 칼을 못 피했나 (판정이 없었으면 거짓). 한 번 읽으면 지운다.
 static func take_failed(e: Enemy) -> bool:
-	var r: Variant = e.get_meta(LAST_OK, null)
+	if not e.has_meta(LAST_OK):
+		return false
+	var r: Variant = e.get_meta(LAST_OK)
 	e.remove_meta(LAST_OK)
 	return r != null and not bool(r)
 

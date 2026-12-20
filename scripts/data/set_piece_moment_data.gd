@@ -40,8 +40,24 @@ extends Resource
 ## 자국이 다 찍히는 데 걸리는 시간, 남았다가 바래는 시간(초).
 @export var splat_spread_time: float = 0.25
 @export var splat_life: float = 1.8
+## 장면마다 제 끝 자국 (12-17 효과 뿌리 3부 '끝 자국이 다 같은 검은 먹 튐'): 비어 있지 않으면 splat_tex 대신 이 그림들을 돌아가며.
+@export var splat_arts: Array[Texture2D] = []
+## 자국 납작함 (높이/너비), 사는 동안 떠오르는 거리(px — 불씨·꽃잎은 오르고, 바닥 자국은 0).
+@export var splat_squash: float = 0.62
+@export var splat_rise: float = 0.0
+
+@export_group("정점 빛")
+## 정점에 더하기 빛 (12-17 '빛이 없음'): 번짐 그림 + 심 그림, 크기(px), 수명(초), 색. light_art가 비면 없음.
+## on_spots = 장면 자리마다 하나씩 (포구 섬광·불화살), 아니면 장면 가운데 하나.
+@export var light_art: Texture2D
+@export var light_core_art: Texture2D
+@export var light_size: Vector2 = Vector2(260, 260)
+@export var light_time: float = 0.35
+@export var light_color: Color = Color(1.0, 0.95, 0.85, 0.8)
+@export var light_on_spots: bool = false
+@export var light_offset: Vector2 = Vector2.ZERO
 
 
 ## 친 뒤 이 겹들이 끝나기까지(초).
 func after_time() -> float:
-	return maxf(maxf(vignette_fade, wave_time), splat_spread_time + splat_life)
+	return maxf(maxf(maxf(vignette_fade, wave_time), splat_spread_time + splat_life), light_time)

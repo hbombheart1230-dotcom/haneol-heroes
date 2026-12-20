@@ -1,0 +1,143 @@
+class_name PilsalRange
+extends RefCounted
+## 필살 범위 (12-17 사용자 "필살 범위를 각각 예고 주고 그 밖으로 내닫기로 뛰쳐나가면 살려는 드릴게"): 반드시 맞는 마지막 타의 실제 범위.
+## 기 모으는 동안 영웅을 따라다니다가 치기 lock초 전에 굳는다 (북 + 테 번쩍). 칠 때 굳은 범위 밖이면 피해 없음·그로기 없음·작은 '피했다'.
+## 굳을 때 영웅에서 가장 가까운 범위 끝까지 exit px — 걸어서는 못 나가고 내닫기 한 번이면 나가게 (넷 다, 셈은 boss_pilsal_plan_12-17.md):
+## 반응 0.25초·굳은 뒤 0.8초 → 걸어서 최대 216 (순신) < 280 < 내닫기 최소 340 (광개토).
+## 모양 (BossFrameData.pilsal_range_kind): 1 원 (영웅 둘레) · 2 돌진 띠 (우두머리→영웅 줄을 따라 긴 띠, 옆으로 나감) ·
+## 3 쓸기 띠 (그 줄을 가로지르는 띠, 앞뒤로 나감).
+
+enum Kind { NONE, CIRCLE, CHARGE, SWEEP }
+
+const CENTER := &"pilsal_range_center"
+const DIR := &"pilsal_range_dir"
+const LOCK_AT := &"pilsal_range_lock_at"
+const LOCKED := &"pilsal_range_locked"
+const VIEW := &"pilsal_range_view"
+const DODGED := &"pilsal_range_dodged"  # 기록 (시험·영상)
+## 작은 필살 '삼·이·일' (12-17): 칠 때 (추정 → 마지막 칼 예고 때 바로잡음) · 이미 띄운 수.
+const BLOW_AT := &"pilsal_range_blow_at"
+const COUNTED := &"pilsal_range_counted"
+
+
+static func kind_of(e: Enemy) -> int:
+	var f := BossFrame.of(e)
+	return f.pilsal_range_kind if f else 0
+
+
+static func active(e: Enemy) -> bool:
+	return e != null and is_instance_valid(e) and e.has_meta(CENTER)
+
+
+## 순수: p가 범위 안인가 (center = 굳을 때 영웅 자리, dir = 우두머리→영웅 단위, exit = 가장 가까운 끝까지).
+static func inside(kind: int, center: Vector2, dir: Vector2, exit: float, p: Vector2) -> bool:
+	var d := p - center
+	match kind:
+		Kind.CIRCLE:
+			return d.length() < exit
+		Kind.CHARGE:
+			return absf(d.dot(dir.orthogonal())) < exit
+		Kind.SWEEP:
+			return absf(d.dot(dir)) < exit
+	return true
+
+
+## 범위를 띄운다 (답 창 열림·셈 실패 — 반드시 맞는 필살이 걸린 동안). 모양이 없는 틀이면 아무것도 안 함.
+static func start(e: Enemy, countdown: bool = false) -> void:
+	if countdown and kind_of(e) != Kind.NONE:  # 작은 필살: 칠 때를 어림 (창 끝 + 마지막 칼 예고)
+		var f := BossFrame.of(e)
+		var d := f.pilsal_answer if f else null
+		e.set_meta(BLOW_AT, EnemyAttack.now_sec() + (d.small_time if d else 1.6) + (f.pilsal_final_windup if f and f.pilsal_final_windup > 0.0 else 1.6))
+		e.set_meta(COUNTED, 0)
+	if kind_of(e) == Kind.NONE or active(e):
+		return
+	var p := MetaRef.valid(e.target) as Player
+	e.set_meta(CENTER, p.global_position if p else e.global_position)
+	e.set_meta(DIR, _dir(e, p))
+	e.remove_meta(LOCKED)
+	e.remove_meta(LOCK_AT)
+	var v := PilsalRangeView.make(e)
+	if v:
+		e.set_meta(VIEW, v)
+
+
+static func _dir(e: Enemy, p: Player) -> Vector2:
+	if p == null or p.global_position.distance_squared_to(e.global_position) < 1.0:
+		return Vector2.DOWN
+	return (p.global_position - e.global_position).normalized()
+
+
+## 마지막 타 예고 (BossPilsalAnswer.on_final_windup): left초 뒤 친다 → lock초 전에 굳힌다.
+static func lock_before(e: Enemy, left: float) -> void:
+	if not active(e):
+		return
+	var f := BossFrame.of(e)
+	e.set_meta(LOCK_AT, EnemyAttack.now_sec() + maxf(left - (f.pilsal_range_lock if f else 0.8), 0.0))
+	if e.has_meta(BLOW_AT):
+		e.set_meta(BLOW_AT, EnemyAttack.now_sec() + left)
+
+
+## 매 틱 (BossPilsalAnswer.tick 밖에서도 — BossFrame.tick): 굳기 전엔 영웅을 따라간다.
+static func tick(e: Enemy) -> void:
+	if not active(e):
+		return
+	_countdown(e)
+	if e.has_meta(LOCKED):
+		return
+	var p := MetaRef.valid(e.target) as Player
+	if p:
+		e.set_meta(CENTER, p.global_position)
+		e.set_meta(DIR, _dir(e, p))
+	if kind_of(e) == Kind.CIRCLE and e.attack and e.attack.has_meta(BossPilsalAnswer.ATTACK_MUST):
+		e.attack.aim_origin = e.get_meta(CENTER)  # 원 필살: 마지막 타의 제 예고·물보라가 범위와 같은 자리에 (걸어 나가도 거기 떨어져 맞는 것이 보임)
+	if e.has_meta(LOCK_AT) and EnemyAttack.now_sec() >= float(e.get_meta(LOCK_AT)):
+		e.set_meta(LOCKED, true)
+		var v := MetaRef.live(e, VIEW) as PilsalRangeView
+		if v:
+			v.lock()
+		if Feedback.instance:
+			Feedback.instance.play(&"gugak_buk", 0.0, 1.1)  # 굳음: 북 한 번 (지금 내달아라)
+		BigBeatCueView.stagger(e, "내달려라", 0.8, 84, 0.2)  # 12-17 검토 둘 다: 굳을 때 무엇을 할지 글로 (빨강 아님)
+
+
+## 지금 굳힌다 (PilsalLateBlow: 접히는 필살의 늦은 타).
+static func lock_now(e: Enemy) -> void:
+	if active(e) and not e.has_meta(LOCKED):
+		e.set_meta(LOCK_AT, EnemyAttack.now_sec())
+		tick(e)
+
+
+## 작은 필살: 치기 3·2·1초 전에 큰 붓 글 '삼'·'이'·'일'.
+static func _countdown(e: Enemy) -> void:
+	if not e.has_meta(BLOW_AT):
+		return
+	var n := int(e.get_meta(COUNTED, 0))
+	if n >= 3:
+		return
+	var left := float(e.get_meta(BLOW_AT)) - EnemyAttack.now_sec()
+	if left <= 3.0 - float(n):
+		e.set_meta(COUNTED, n + 1)
+		BigBeatCueView.stagger(e, ["삼", "이", "일"][n], 0.85, 110, 0.2)  # 위 띠 (영웅을 가리지 않게)
+		if Feedback.instance:
+			Feedback.instance.play(&"gugak_buk", 0.0, 0.9 + 0.1 * float(n))
+
+
+## 반드시 맞는 타가 칠 때 (BossPilsalAnswer.forced): 영웅이 범위 안이면 true. 범위가 없으면 늘 true.
+static func hits(e: Enemy, p: Player) -> bool:
+	if not active(e) or p == null:
+		return true
+	var f := BossFrame.of(e)
+	var hit := inside(kind_of(e), e.get_meta(CENTER), e.get_meta(DIR), f.pilsal_range_exit if f else 280.0, p.global_position)
+	if not hit:
+		e.set_meta(DODGED, int(e.get_meta(DODGED, 0)) + 1)
+	return hit
+
+
+static func clear(e: Enemy) -> void:
+	if e == null or not is_instance_valid(e):
+		return
+	var v := MetaRef.live(e, VIEW) as PilsalRangeView
+	if v:
+		v.queue_free()
+	for k in [CENTER, DIR, LOCK_AT, LOCKED, VIEW, BLOW_AT, COUNTED]:
+		e.remove_meta(k)

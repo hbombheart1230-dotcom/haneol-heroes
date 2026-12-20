@@ -10,6 +10,8 @@ extends Resource
 @export var strike_anim: StringName = &"cast_dash"
 @export var strike_frame: int = 1
 ## 칼 궤적 한 줄 (출발 → 도착, 영웅 평타 색을 흰빛 쪽으로 line_lighten만큼): 굵기(px)·남는 시간(초).
+## 12-18 네 영웅 모두 끔 (사용자 3번째 "아직도 회색 x자": 잇따른 치는 내닫기 두 줄이 적 무리 위에서 엇갈려 옅은 회색 X, "그냥 꺼버려").
+## 치는 내닫기는 찌르기 자세·적마다 평타 타격 그림으로 그대로 읽힌다.
 @export var strike_line: bool = true
 @export var line_width: float = 40.0
 @export var line_time: float = 0.22

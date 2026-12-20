@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="AllyCallData" format=3]
+
+; 아군 장면 부르기 단추 (사용자 20.10 말: 아군 효과도 함께 싸우기처럼 단추로, 12-17). 값은 메인 제안 (120초·판마다 한 번·모아 두기) — 사용자 손으로 정한다.
+[ext_resource type="Script" path="res://scripts/data/ally_call_data.gd" id="1_call"]
+
+[resource]
+script = ExtResource("1_call")

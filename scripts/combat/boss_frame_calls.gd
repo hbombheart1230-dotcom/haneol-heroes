@@ -197,6 +197,7 @@ static func _shout(e: Enemy, c: BossFrameCallsData) -> void:
 	var fb := Feedback.instance
 	if fb == null or GameTime.clock.is_valid():
 		return
-	fb.play(&"gugak_kill", 0.0)
+	if not BigMoment.fire(&"call"):
+		fb.play(&"gugak_kill", 0.0)
 	if fb.fx and c.shout_label != "":
 		fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * e.size_mult * 2.4), c.shout_label, Ink.PAPER)

@@ -31,6 +31,9 @@ var shout_only := false
 const SHOUT_TIME := 1.3
 ## 셈 밖 휘청 글 (12-15 연구): 금빛 '기세를 꺾었다!' 자리에 한지빛 작은 글만 (가장자리 먹·당김 없음). 비면 보통 연출.
 var stagger_word := ""
+var stagger_y := 0.62  # 화면 높이 비율 (12-17: 필살 셈·안내는 위 띠 0.2 — 영웅을 가리지 않게)
+## 필살 범위 밖으로 피함 (12-17 사용자 '내닫기로 뛰쳐나가면 살려는 드릴게'): 작은 먹빛 '피했다' — 금빛은 기꺾 전용.
+var done_dodge := false
 var stagger_px := 44
 
 
@@ -44,6 +47,7 @@ static func show_for(b: Enemy, seconds: float, text: String) -> void:
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"gugak_jing", 0.0)
+		fb.play(&"riser", 0.0)  # 바람 오르는 소리 (소리 묶음 '새로'만 — 지금 묶음엔 없어서 조용)
 
 
 ## 셈 없는 필살 (check_time 0): 외침 글만 SHOUT_TIME초 (흐림·당김 없음, 징 소리만).
@@ -66,13 +70,28 @@ static func dodge_success(b: Enemy) -> void:
 	succeed(b)
 
 
+## 필살 범위 밖으로 피함 (PilsalRange, 12-17): 작은 먹빛 '피했다' — 당김·큰 북 없이, 그로기 아님.
+static func dodged(b: Enemy) -> void:
+	if GameTime.clock.is_valid() or b == null or not b.is_inside_tree():
+		return
+	var v := _make(b, 0.0, "")
+	v.done_dodge = true
+	v._done = 0.9
+	v._cam_left = true
+	_fx_dim(false)
+	var fb := Feedback.instance
+	if fb:
+		fb.play(&"gugak_buk", 0.0, 0.8)  # 낮은 북 한 번 (기꺾의 큰 북과 구별)
+
+
 ## 셈 밖에서 깼다 (휘청, 그로기 아님): 금빛 자리에 한지빛 작은 글 secs초 — 금빛은 그로기 성공 전용으로 남긴다 (12-15 연구).
-static func stagger(b: Enemy, text: String, secs: float, px: int) -> void:
+static func stagger(b: Enemy, text: String, secs: float, px: int, y: float = 0.62) -> void:
 	if GameTime.clock.is_valid() or b == null or not b.is_inside_tree() or text == "":
 		return
 	var v := _make(b, 0.0, "")
 	v.stagger_word = text
 	v.stagger_px = px
+	v.stagger_y = y
 	v._done = secs
 	v._cam_left = true  # 당김 없음
 
@@ -124,7 +143,8 @@ static func fail(b: Enemy) -> void:
 	push(1.0, 0.25, 0.0, 0.0)
 	var fb := Feedback.instance
 	if fb:
-		fb.play(&"gugak_buk", 0.0)
+		if not BigMoment.fire(&"pilsal_fail"):
+			fb.play(&"gugak_buk", 0.0)
 		fb.add_trauma(fb.feel.poise_trauma * 2.0)
 
 
@@ -221,8 +241,8 @@ func _draw() -> void:
 	var vp := get_viewport_rect().size
 	if stagger_word != "":
 		var sa := clampf(_done / 0.3, 0.0, 1.0)
-		InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * 0.62 - stagger_px * 1.25, vp.x * 0.7, stagger_px * 1.8), Color(0.02, 0.02, 0.04, 0.8 * sa))
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * 0.62), Loc.t(stagger_word), stagger_px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
+		InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - stagger_px * 1.25, vp.x * 0.7, stagger_px * 1.8), Color(0.02, 0.02, 0.04, 0.8 * sa))
+		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y), Loc.t(stagger_word), stagger_px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
 		return
 	var k := clampf(_t / 0.25, 0.0, 1.0)
 	var ink := Color(EDGE_INK, EDGE_INK.a * k)
@@ -235,7 +255,12 @@ func _draw() -> void:
 	var font := UiStyle.TITLE_FONT
 	if _done > 0.0:
 		var a := clampf(_done / 0.4, 0.0, 1.0)
-		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.62 - DONE_PX * 1.3, vp.x * 1.1, DONE_PX * 1.9), Color(0.02, 0.02, 0.04, 0.7 * a))  # 글 뒤 먹 번짐 (Codex 12-10 "타격 연출에 묻힘")
+		if done_dodge:  # 먹빛 글 + 짙은 한지빛 판 (금빛은 기꺾 전용). 12-17 검토: 작고 흐림 → 크게·진하게, 위 띠 (영웅 안 가림)
+			var px := int(DONE_PX * 0.95)
+			InkPaint.wash_rect(self, Rect2(vp.x * 0.18, vp.y * 0.22 - px * 1.3, vp.x * 0.64, px * 1.9), Color(UiStyle.PAPER, 0.95 * a))
+			UiStyle.text(self, font, Vector2(0, vp.y * 0.22), Loc.t("피했다"), px, Color(UiStyle.INK, a), vp.x, Color(UiStyle.PAPER, a), 10)
+			return
+		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.62 - DONE_PX * 1.3, vp.x * 1.1, DONE_PX * 1.9), Color(0.02, 0.02, 0.04, 0.7 * a))  # 글 뒤 번짐 (Codex 12-10 "타격 연출에 묻힘")
 		UiStyle.text(self, font, Vector2(0, vp.y * 0.62), Loc.t("기세를 꺾었다!"), DONE_PX, Color(UiStyle.GOLD, a), vp.x, Color(UiStyle.INK, 0.95 * a), 10)
 		return
 	var s := 1.25 - 0.25 * k

@@ -80,6 +80,19 @@ card = &"haeil_big"
 mod = SubResource("Mod_3")
 line = "동시 미끄럼 +2"
 
+[sub_resource type="Resource" id="Mod_4"]
+script = ExtResource("9_mod")
+target = &"rule"
+property = &"cooldown"
+op = 0
+value = -0.4
+
+[sub_resource type="Resource" id="Twist_4"]
+script = ExtResource("9_tw")
+card = &"haeil_more"
+mod = SubResource("Mod_4")
+line = "같은 졸병 0.4초 빨리 다시 밀림"
+
 [sub_resource type="Resource" id="Rule_tide"]
 script = ExtResource("2_tide")
 skills = Array[StringName]([&"pado", &"haeil"])
@@ -90,7 +103,7 @@ dist_max_mult = 1.6
 cooldown = 1.2
 max_live = 4
 min_damage = 1
-twists = Array[ExtResource("9_tw")]([SubResource("Twist_0"), SubResource("Twist_1"), SubResource("Twist_2"), SubResource("Twist_3")])
+twists = Array[ExtResource("9_tw")]([SubResource("Twist_0"), SubResource("Twist_1"), SubResource("Twist_2"), SubResource("Twist_3"), SubResource("Twist_4")])
 
 [resource]
 script = ExtResource("1_syn")

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 순신 효과 새로 (12-17): 파도격 정점 — 손그림 큰 파도 (Codex image_gen, 짙은 쪽빛 먹 + 흰 물마루). 물길 끝에서 솟아 부서짐.
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/pado_wave_ink.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_vfx")
+count = 0
+decal = ExtResource("2_tex")
+decal_size = 300.0
+decal_time = 0.5
+decal_grow = 1.2
+decal_fade_in = 0.06
+decal_align = true
+glow = 0.35
+glow_color = Color(0.82, 0.92, 1, 1)
+art_fill = 0.95
+fit_exact = true
+gold_ring = false
+growth = false

@@ -42,6 +42,7 @@ static func attach(sp: EnemySpawner, e: Enemy) -> BossStaging:
 	if s.big_beat and s.chase:
 		s.big_beat.chase_busy = s.chase.busy
 	s.giant = FixedGiant.attach(e, sp, s.feel.fixed_giant)
+	GiantFrame.attach(e)  # 거인 화면 맞추기 (카메라만, 12-17)
 	s._setup_attack()
 	if s.feel.summon_every > 0.0:
 		s._summon_left = s.feel.summon_first if s.feel.summon_first >= 0.0 else s.feel.summon_every
@@ -248,7 +249,7 @@ func play_finale(done: Callable, final: bool = true) -> void:
 			c.queue_free()
 	var tree := get_tree()
 	if final:  # 승리 연출(느린 시간·확대·번쩍·북·먹·붓글씨 '승리')은 마지막 우두머리만 (사용자 2026-11-30: 중간 우두머리는 빼)
-		GameTime.stop(tree, feel.finale_slow_time + feel.finale_slow_back, feel.finale_slow_scale, feel.finale_slow_back, true)
+		GameTime.stop_world(tree, feel.finale_slow_time + feel.finale_slow_back, feel.finale_slow_scale, feel.finale_slow_back, true, 0.0, &"boss_finale")
 		BossFinaleFx.play(Feedback.instance, feel)
 	tree.create_timer(feel.finale_time, false, false, true).timeout.connect(func() -> void:
 		if done.is_valid():

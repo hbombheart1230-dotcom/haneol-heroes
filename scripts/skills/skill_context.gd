@@ -32,6 +32,8 @@ var _tick_buzz_done: bool = false
 ## 넷째 탭 마무리의 칼 박힘 (BladeBiteData 마무리 칸, TapChain → SkillCaster.finisher_bite). 없으면 예전대로.
 var finisher_bite: BladeBiteData
 var bite_done: bool = false
+## hit_vfx_once 기술: 이 시전에서 맞음 그림을 이미 낸 적.
+var _vfx_hit_done: Dictionary = {}
 ## 다 모아 놓은 시전만: 맞힌 대형 구성원을 세어 대형을 무너뜨린다 (FormationRout, 0.4.5 C3). 없으면 아무것도 안 함.
 var rout: FormationRout
 ## 기술 무력화 종류 (BossSkillBreak.Kind, SkillFlow.cast_def가 칸·다 모음으로 넣음): 맞는 우두머리 게이지 배율. 0이면 기술 밖.
@@ -44,7 +46,7 @@ var summon: bool = false
 func hit_stop(duration: float, scale: float = 0.05) -> void:
 	if not hit_stop_enabled or duration <= 0.0 or player == null or not player.is_inside_tree():
 		return
-	GameTime.stop(player.get_tree(), duration, scale)
+	GameTime.stop(player.get_tree(), duration, scale, 0.0, false, 0.0, &"skill_hit_ctx")
 
 
 func enemies() -> Array:
@@ -112,21 +114,24 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	BossCounter.on_skill_hit(en, skill, player)  # 금빛 창 안의 반격 → 무력화 크게
 	if rout:
 		rout.note(self, en)
-	if stop and finisher_bite and player:  # 마무리: 첫 닿음에 칼 박힘 멈춤·흔들림·소리·진동 한 번 (기술 멈춤 규칙 대신)
+	if finisher_bite and player and (stop or (not bite_done and BigMomentData.get_default().flag(&"soft_finisher_bite"))):  # 마무리: 첫 닿음에 칼 박힘 멈춤·흔들림·소리·진동 한 번 (기술 멈춤 규칙 대신)
 		FinisherBite.on_contact(self, en)
 	elif stop and not defer_stop and hit_stop_enabled and player and player.is_inside_tree():
 		SkillHitStop.request(player.get_tree(), dmg)
 	if stop and player:  # 한 번에 끊어 치는 명중: 닿는 자리 섬광·튐 줄기 + 퍽 소리 (평타와 같은 한 타 충격)
 		HardHit.on_hit(player, en, player.global_position)  # 단단한 적: 묵직함 (영웅 데이터, 피해 그대로)
-		HitImpact.on_enemy(en, player.global_position, HitImpact.data().skill_step, spark_color())
+		HitImpact.on_enemy(en, player.global_position, HitImpact.data().skill_step, spark_color(), hit_style())
 		if not _thud_done:  # 퍽 소리·진동은 발동 한 번에 한 번 (기술 소리 층과 겹쳐 한꺼번에 울리지 않게)
 			_thud_done = true
 			HitImpact.on_swing(HitImpact.data().skill_step)
-	if stop and player:
+	var first_fx := not (skill and skill.hit_vfx_once and _vfx_hit_done.has(en.get_instance_id()))  # 다시 칠 때 터짐·고리 없음
+	if skill and skill.hit_vfx_once:
+		_vfx_hit_done[en.get_instance_id()] = true
+	if stop and player and first_fx:
 		ImpactExtras.on_hit(self, en)  # 먹 튀김·일렁임 (heroes 영웅만, 12-16 '라')
 	if fx:
 		fx.add_spark(en.global_position, spark_color())  # 흰 불꽃 대신 영웅색 (밝은 바닥에서 묻히지 않게)
-	if skill and skill.vfx_hit and player:
+	if skill and skill.vfx_hit and player and first_fx:
 		var dir := en.global_position - player.global_position
 		Feedback.vfx_burst(skill.vfx_hit, en.global_position, dir, skill.vfx_level)
 		if stop:  # 한 번에 끊어 치는 명중만 (계속 닿는 장판·글자는 자국·밀림 없음)
@@ -161,7 +166,7 @@ func on_projectile_hit(p: Projectile, hb: HurtBox2D) -> void:
 	if rout:
 		rout.note(self, en)
 	var from := en.global_position - p.direction * 200.0
-	HitImpact.on_enemy(en, from, HitImpact.data().skill_step, spark_color())
+	HitImpact.on_enemy(en, from, HitImpact.data().skill_step, spark_color(), hit_style())
 	if not _thud_done:
 		_thud_done = true
 		HitImpact.on_swing(HitImpact.data().skill_step)
@@ -192,9 +197,10 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 		SkillCtxFx.accent_arc(self, v, pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time)
 	if dir.length_squared() < 0.0001 and v.piece_count > 0 and player:
 		dir = player.facing  # 조각은 바라보는 방향부터 휘감는다 (SweepRun과 같은 시작)
-	Feedback.vfx_burst(v, pos, dir, skill.vfx_level, fit_radius if fit_radius >= 0.0 else radius,
-		radius if fit_radius >= 0.0 else 0.0)
-	SkillCtxFx.edge_marks(self, v, pos, fit_radius if fit_radius >= 0.0 else radius)
+	if skill.impact_art:
+		Feedback.vfx_burst(v, pos, dir, skill.vfx_level, fit_radius if fit_radius >= 0.0 else radius,
+			radius if fit_radius >= 0.0 else 0.0)
+		SkillCtxFx.edge_marks(self, v, pos, fit_radius if fit_radius >= 0.0 else radius)
 	Feedback.impact_haptic()
 	SkillStageFx.play(SkillFxGate.impact_sound(skill), 0.06)
 
@@ -231,7 +237,7 @@ func _sweep_done(hits: int) -> void:
 	defer_stop = false
 	var f := Feedback.feel_data()
 	if was and hits > 0 and hit_stop_enabled and player and player.is_inside_tree() and not FinisherBite.skips_sweep_slow(self):
-		GameTime.stop(player.get_tree(), f.skill_stop_cap * clampf(f.sweep_final_stop, 0.0, 1.0), f.sweep_final_scale)
+		GameTime.stop(player.get_tree(), f.skill_stop_cap * clampf(f.sweep_final_stop, 0.0, 1.0), f.sweep_final_scale, 0.0, false, 0.0, &"sweep_final")
 
 
 ## 직선 기술 경로 a→b에 그림 띠 (vfx_impact.strip). 띠가 없으면 아무것도 안 한다.
@@ -273,6 +279,7 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 	if projectile_scene == null:
 		return null
 	var p := projectile_scene.instantiate() as Projectile
+	p.by = player  # 되찾기에 센다 (근접과 같게)
 	configure.call(p)
 	if summon:
 		p.set_meta(BossFrame.SUMMON, true)  # 부르기 탄도 갑옷 없이 (Projectile이 맞을 때)
@@ -290,5 +297,14 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 
 ## 타격 불꽃 색: 영웅 근접 색 (없으면 흰색).
 func spark_color() -> Color:
+	if skill and skill.hit_color.a > 0.0:
+		return skill.hit_color
 	var a := player.hero.attack if player and player.hero else null
 	return Color(a.swing_color, 1.0) if a else Color.WHITE
+
+
+## 맞은 적 충격 줄기 (HitImpactLayer.Style, -1 = 영웅 것, HitImpact.NO_FLASH = 줄기 없음): 기술이 정했으면 그것 (SkillDef.hit_style).
+func hit_style() -> int:
+	if skill == null or skill.hit_style == 0:
+		return -1
+	return HitImpact.NO_FLASH if skill.hit_style == 6 else skill.hit_style - 1

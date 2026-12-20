@@ -6,6 +6,7 @@ const SOLDIER := preload("res://data/enemies/jurchen_soldier.tres")
 
 
 func after_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = false
 	Feedback.instance = null
 	GameTime.tracing = false
 	GameTime.trace.clear()
@@ -89,3 +90,7 @@ func test_ink_bits_are_capped() -> void:
 		k.death_burst(Vector2(i, 0), &"paper", true)
 	assert_int(k.bit_count()).is_less_equal(k.feel.max_kill_bits)
 	assert_int(k.bit_count()).is_greater(0)
+
+
+func before_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="SkillStageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_stage_look.gd" id="1_look"]
+[ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="2_acc"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sj_new/sundial_flash.tres" id="v_flash"]
+
+; 12-17 효과 손질 '새로' (세종 효과): 해시계 4단계 — 바늘이 다 돈 때(0.9초) 판 전체 번쩍 (바깥 고리 a1은 흰 얼룩으로 보여 뺌, 12-17 검토).
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sj_constellation.tres" id="v_const"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sj_glyph_ring.tres" id="v_gring"]
+; 12-17 합침: yi 효과 균형 판(sejong_sundial)의 2단계 별자리·3단계 글자 고리·— 4단계 별똥은 판 밖에 붙인 듯 보이고 적을 가려 뺌 (Codex 12-17).
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_flash")
+points = PackedVector2Array(0, 0)
+size_k = 1.0
+delay = 0.9
+min_gap = 0.15
+
+[sub_resource type="Resource" id="y2"]
+script = ExtResource("2_acc")
+from_stage = 2
+vfx = ExtResource("v_const")
+points = PackedVector2Array(0, 0)
+size_k = 0.55
+delay = 0.1
+
+[sub_resource type="Resource" id="y3"]
+script = ExtResource("2_acc")
+from_stage = 3
+vfx = ExtResource("v_gring")
+points = PackedVector2Array(0, 0)
+size_k = 1.05
+delay = 0.15
+
+[resource]
+script = ExtResource("1_look")
+pick = 1
+base_radius = 360.0
+a = Array[ExtResource("2_acc")]([SubResource("a2"), SubResource("y2"), SubResource("y3")])

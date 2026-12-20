@@ -16,7 +16,7 @@ static func tick(ctx: SkillContext, en: Enemy) -> void:
 	if en == null or not is_instance_valid(en) or ctx.player == null:
 		return
 	var d := data()
-	HitImpact.on_enemy(en, ctx.player.global_position, d.tick_step, ctx.spark_color())
+	HitImpact.on_enemy(en, ctx.player.global_position, d.tick_step, ctx.spark_color(), ctx.hit_style())
 	var fb := Feedback.instance
 	if fb == null:
 		return
@@ -39,7 +39,7 @@ static func finale(ctx: SkillContext) -> bool:
 		return true
 	var t := d.finale_seconds(Feedback.feel_data())
 	if t > 0.0:
-		GameTime.stop(ctx.player.get_tree(), t, d.finale_scale)
+		GameTime.stop(ctx.player.get_tree(), t, d.finale_scale, 0.0, false, 0.0, &"multi_hit_finale")
 	return true
 
 

@@ -131,3 +131,16 @@ func _child(n: Node, cls: Variant) -> Node:
 		if is_instance_of(c, cls):
 			return c
 	return null
+
+
+## 사용자 12-18 '아직도 회색 x자' (3번째): 치는 내닫기 칼 궤적 줄이 잇따라 엇갈려 회색 X — 네 영웅 모두 끔.
+func test_strike_line_off_for_every_hero() -> void:
+	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		var h := load("res://data/heroes/%s.tres" % id) as HeroData
+		assert_bool(h.dash_look.strike_line).override_failure_message(id).is_false()
+
+
+## 같은 12-18: 순신 반격 칼자국 줄(부채 벰마다 비스듬한 한 줄 · 원이면 X자 넷)도 끔 — 치는 내닫기 줄과 엇갈려 X가 됐다.
+func test_counter_cut_lines_off() -> void:
+	var c := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.counter as CounterSlashSkill
+	assert_bool(c.cut_lines).is_false()

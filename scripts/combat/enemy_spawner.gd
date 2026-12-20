@@ -95,7 +95,7 @@ var mid_traits: MidBossTraits
 ## 전장 성질 (StageTheme.grunt_traits): 나오는 적마다 for_ids에 든 것만 붙인다 (ReadMoves.for_id).
 var stage_traits: Array[EnemyTraitData] = []
 ## 판의 난이도 단계 (StageApply가 넣는다): 나오는 적에게 넘겨 성질을 가른다. 0 = 보통.
-## 고른 난이도 (0 보통·1 어려움·2 지옥): 지옥 전용 성질만 본다 (EnemyTraitData.hell_only).
+## 고른 난이도 (0 보통·1 어려움·2 지옥): 지옥 전용 성질만 본다 (EnemyTraitData.min_mode 2).
 var difficulty_mode: int = 0
 ## 판 씨앗 (BossDraw.seed_of, StageApply가 넣는다): 중간 우두머리 뽑기 묶음(boss_feel.draw_pool)도 우두머리처럼 판마다 고정.
 var draw_seed: int = 0
@@ -188,6 +188,7 @@ func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null, configure: Call
 				MidBossTraits.after_spawn(m, traits)
 			BossStaging.attach(self, m)
 			elite_spawned.emit(m)
+			_elite_moment(m)
 		return m
 	var affixes := Enemy.ai_data().elite_affixes
 	var af: EliteAffixData = affixes[rng.randi() % affixes.size()] if not affixes.is_empty() else null
@@ -202,6 +203,7 @@ func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null, configure: Call
 		if not traits.is_empty():
 			MidBossTraits.after_spawn(e, traits)
 		elite_spawned.emit(e)
+		_elite_moment(e)
 	return e
 
 
@@ -346,3 +348,9 @@ func bounded(p: Vector2) -> Vector2:
 	if walk_area.size() >= 3:  # 무대의 걸을 수 있는 곳이 사각 경계를 대신한다
 		return WalkArea.clamp_point(walk_area, p)
 	return p.clamp(arena_rect.position, arena_rect.end) if arena_rect.has_area() else p
+
+
+## 정예 등장 (큰 순간 시험판, 예전엔 그림만): 중장·대장은 깃발·카드가 따로 있어 정예 등급만.
+func _elite_moment(m: Enemy) -> void:
+	if m and m.data and TierLookData.tier(m.data) == 1:
+		BigMoment.fire(&"elite")

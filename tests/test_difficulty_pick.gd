@@ -20,7 +20,7 @@ func before_test() -> void:
 	GameSettings.hero_cleared = {}  # 보통 깸으로 센다 (DifficultyUnlock.cleared_at): 전체 시험에서 앞 스위트가 남긴 깸이 어려움을 열지 않게
 	GameSettings.test_open_all = false
 	GameSettings.settings_path = GameSettings.test_path()
-	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.remove_save_files()
 	GameSettings.difficulty_id = &"normal"
 
 
@@ -32,7 +32,7 @@ func after_test() -> void:
 		if is_instance_valid(m):
 			m.free()
 	_mains.clear()
-	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.remove_save_files()
 	GameSettings.settings_path = _old_path
 	GameSettings.difficulty_id = _old_id
 	GameSettings.level_cleared = _old_cleared

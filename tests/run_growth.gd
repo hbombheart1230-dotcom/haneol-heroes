@@ -103,4 +103,4 @@ func _on_breather(_slow: bool) -> void:
 				break
 			build.apply(u)
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
-		picks.append("%s×%d" % [u.id, g])
+		picks.append("%s×%d<%s>" % [u.id, g, "/".join(choices.map(func(x: UpgradeDef) -> String: return String(x.id)))])  # 고른 것<제시된 것> (늘 첫 장, 12-20)

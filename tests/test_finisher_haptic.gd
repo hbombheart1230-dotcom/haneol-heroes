@@ -12,12 +12,14 @@ var _was := true
 
 
 func before_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = true  # 이 시험은 화면 전체 멈춤 장치를 본다 (게임 기본은 맞은 적만 멈춤, test_cast_freeze)
 	_was = GameSettings.haptics_enabled
 	GameSettings.haptics_enabled = true
 	Haptics.last = []
 
 
 func after_test() -> void:
+	CastFreezeData.get_default().global_hit_stop = false
 	GameSettings.haptics_enabled = _was
 	Feedback.instance = null
 	GameTime.reset()
@@ -40,6 +42,9 @@ func test_gap_rule_lets_only_a_stronger_pulse_through() -> void:
 	assert_bool(Haptics.passes_gap(0.05, 0.12, 21.0, 7.5)).is_true()  # 간격 안이라도 더 세면
 	assert_bool(Haptics.passes_gap(0.05, 0.12, 7.5, 21.0)).is_false()  # 간격 안, 약하면 버림
 	assert_bool(Haptics.passes_gap(0.05, 0.12, 7.5, 7.5)).is_false()  # 같은 세기 연달아도 버림
+	assert_bool(Haptics.passes_gap(0.0, 0.12, 21.0, 7.5)).is_false()  # 같은 프레임엔 더 세도 버림
+	assert_bool(Haptics.passes_gap(0.03, 0.12, 21.0, 7.5)).is_false()  # 50ms 안엔 더 세도 버림
+	assert_bool(Haptics.passes_gap(0.1, 0.12, 21.0, 7.5)).is_true()  # 4타: 누를 때 약하게, 0.1초 뒤 칼 닿음은 냄
 
 
 func test_finisher_contact_buzz_survives_the_cast_buzz() -> void:
@@ -58,6 +63,7 @@ func test_finisher_contact_buzz_survives_the_cast_buzz() -> void:
 	ctx.impact(p.global_position)  # 누르는 순간 (해룡참 cast)
 	assert_array(Haptics.last).is_equal([f.feel.haptic_impact_ms, f.feel.haptic_impact_amp])
 	Haptics.last = []
+	f._last_haptic -= 0.1  # 게임에선 칼이 0.1초쯤 뒤에 닿는다 (같은 프레임이면 Haptics.OVERRIDE_MIN에 막힘)
 	assert_bool(ctx.hit(e, 10)).is_true()  # 바로 뒤 칼이 닿음 (간격 안)
 	var d := HitImpact.data()
 	assert_array(Haptics.last).is_equal(

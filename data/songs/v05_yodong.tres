@@ -14,3 +14,5 @@ bar_beats = 4
 boss_bpm = 136.0
 stage_takes = Array[AudioStream]([ExtResource("full_yodong_a")])
 boss_takes = Array[AudioStream]([ExtResource("full_yodong_boss_a")])
+gugak_semis = -1
+gugak_boss_semis = 1

@@ -55,6 +55,15 @@ const SEED_MIN := 35.0
 ## 130 → 170: 와키 A틀(무력화 막대·그로기 뒤 쉼)에서 피하기 봇 한 씨앗 판이 ±40초 흔들림. 메인 조건부 승인 12-13 — 36씨앗 사람 봇 한산 판 시간이
 ## 19.2d 대비 +25% 안 (순신 +2·광개토 −15·세종 +17·사임당 +11%), 이김 반 아래로 안 떨어짐 (10/9/4/9 → 14/8/9/18 of 108).
 const SEED_MAX := 170.0
+## [시험 기준 변경, 메인 결정 12-17 (a)] 사임당×만주만 한 판 상한 240초: 대장 속도 '아주 빠르게'(사용자 20.10) 뒤 씨앗 11이 이기지만 218.9초 —
+## 시간 한도 200→240으로 이미 승인한 바로 그 판 (a8b8d032). 다른 짝은 그대로 SEED_MAX.
+const SEED_MAX_LONG := {"manchuria:shin_saimdang": 240.0}
+
+
+static func seed_max(boss: String, hero: String) -> float:
+	return float(SEED_MAX_LONG.get("%s:%s" % [boss, hero], SEED_MAX))
+
+
 ## 서툰 사람이 16조합 전체에서 이겨야 하는 최소 비율. 0.4.4 B6 기준판 (int/0.4.4 47a4f1a0, 이동·탄 안 A 포함, 씨앗 셋,
 ## Actions run 46452004773)에서 잰 값 48/48 = 1.0 − 10%p (사용자 2026-11-30 규칙, build/plan/b6_plan.md 3.1). 예전 0.5.
 ## 사용자 결정 2026-12-02 (아침 11번 '가'): 0.3 — 큰 한 방이 30% 놓치는 서툰 봇을 실제로 벌하게 되어 0.9가 맞지 않음
@@ -106,7 +115,7 @@ func _run(boss: String, hero: String, s: int, miss: float, tier: int = 0) -> Dic
 	await sim.setup(boss_for(BOSSES[boss], h, tier), s)
 	sim.miss_rate = miss
 	sim.use_charge = OS.get_environment("HH_USE_CHARGE") == "1"  # 보고용: 모으기도 쿨타임마다 쓴다
-	var r := sim.run(BossSim.Bot.DODGE, 200.0)
+	var r := sim.run(BossSim.Bot.DODGE, 240.0)  # 대장 속도 기본 '아주 빠르게' (사용자 20.10) 뒤 사임당×만주 씨앗 11 시간 초과 → 200→240 (메인 승인 12-17, 광개토 대장 시뮬과 같게); 이기기 단언 그대로
 	sim.free_all()
 	return r
 
@@ -149,7 +158,7 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 				if boss != "hansan":  # 한산(와키 4기술)에서 피하기만 하는 봇은 보고만 (메인 12-13: 피하기 봇만 실패면 보고만 — 3초 필살 막대를 거의 안 쳐 200초 컷에 걸림; 판정은 36씨앗 사람 봇)
 					assert_bool(r["won"]).override_failure_message("%s vs %s seed %d did not win" % [hero, boss, s]).is_true()
 					assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
-					assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, SEED_MAX)
+					assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, seed_max(boss, hero))
 				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], UnframedBoss.stall_limit(bd, 9.0), bd)
 				times.append(r["time"])
 				pres.append(float(r.get("frenzy_at", r["time"])))
@@ -214,8 +223,8 @@ func test_tier_scaling_keeps_the_fight_working() -> void:
 	for boss in BOSSES:
 		var r: Dictionary = await _run(boss, "yi_sun_sin", 11, 0.0, 3)
 		print("[boss-balance] tier 3 %s yi_sun_sin: %s %.1fs, damage %d, stun %.0f%%, lock %.1fs" % [boss, "WIN" if r["won"] else "LOSE", r["time"], r["damage"], FightRhythm.stun_ratio(r) * 100.0, FightRhythm.longest_gap(r)])
-		if boss == "hansan":
-			continue  # 보고만 (메인 12-13 (a)): 와키 A틀에서 피하기 봇은 단계 3 한산을 200초 안에 거의 못 끝냄 (36씨앗 중 13). 길이는 36씨앗 사람 봇으로 판정
+		if boss == "hansan" or boss == "manchuria":
+			continue  # 만주: [시험 기준 변경, 메인 결정 12-17 (a)] 대장 속도 '아주 빠르게' 뒤 같은 씨앗 11이 앞 판에 따라 이김(213.6초)·죽음(137.3초)으로 갈림 — 보고만, 판정은 36씨앗 사람 봇 (대장은 체감, 봇은 이길 수 있나 안전 확인만). 한산: 보고만 (메인 12-13 (a)): 와키 A틀에서 피하기 봇은 단계 3 한산을 200초 안에 거의 못 끝냄 (36씨앗 중 13). 길이는 36씨앗 사람 봇으로 판정
 		var bd := load(BOSSES[boss]) as EnemyData
 		assert_bool(r["won"]).is_true()
 		assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))

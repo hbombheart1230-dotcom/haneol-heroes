@@ -1,0 +1,113 @@
+class_name PilsalHookAnswer
+extends RefCounted
+## 필살 답 HOOK (구루시마 '사슬 끊기', 12-17 사용자: "피하기만 했는데 기꺾?" → 영웅이 우두머리에게 무언가를 해야 기꺾).
+## 기 모으는 동안 hook_at초에 구루시마가 뱃전 갈고리를 영웅 옆 land_px 갑판에 던진다 (hook_flight초 날아감) — 갈고리가 갑판을 물고 사슬이 팽팽.
+## 영웅 바로 곁이면 자동 평타로 저절로 끊겨 답이 안 됨 (12-17 영상) → 옆으로 떨어뜨려 걸어가 쳐야 한다.
+## 사슬(답 물체, PilsalAnswerData.target)을 쳐 끊으면 배가 기울어 기세를 꺾었다 + 그로기 (BossPilsalAnswer.tick: 남은 답 0).
+## 끊지 못하면 어디로 비켜 가도 마지막 타는 온 갑판을 덮어 반드시 맞는다 (12-17 사용자: 걸어 나가 피하는 답은 없음 — 피하기 예외는 와키 하나).
+## 그림은 구루시마 것만 (PilsalChainView: Codex image_gen 쇠사슬·갈고리·끊김·물보라), 영웅·다른 효과를 빌려 쓰지 않는다.
+
+const STATE := &"pilsal_hook_state"  # 0 아직 안 던짐·날아감 · 1 갑판을 물음 (사슬)
+const HOOK_AT := &"pilsal_hook_at"
+const LAND_AT := &"pilsal_hook_land_at"
+const AIM := &"pilsal_hook_aim"
+const VIEW := &"pilsal_hook_view"
+const BITTEN := 1
+
+
+static func is_hook(d: PilsalAnswerData) -> bool:
+	return d != null and d.kind == PilsalAnswerData.Kind.HOOK
+
+
+static func on(e: Enemy) -> bool:
+	return e.has_meta(STATE)
+
+
+## 답 창 열림 (BossPilsalAnswer.start).
+static func start(e: Enemy, d: PilsalAnswerData) -> void:
+	e.set_meta(STATE, 0)
+	e.set_meta(HOOK_AT, EnemyAttack.now_sec() + d.hook_at)
+	e.remove_meta(AIM)
+	e.remove_meta(LAND_AT)
+
+
+## 순수: 갈고리 떨어질 자리 — 영웅에게서 우두머리→영웅 줄의 옆으로 px (side = 1 오른쪽 · -1 왼쪽).
+static func land_point(boss: Vector2, hero: Vector2, px: float, side: float, angle_deg: float = 90.0) -> Vector2:
+	var dir := (hero - boss).normalized() if hero.distance_squared_to(boss) > 1.0 else Vector2.DOWN
+	return hero + dir.rotated(-deg_to_rad(angle_deg) * signf(side)) * px
+
+
+## 순수: 사슬 끊을 자리 — 갈고리에서 우두머리 쪽으로 frac (영웅 가까이, 거인 몸 밖).
+static func strike_point(boss: Vector2, aim: Vector2, frac: float) -> Vector2:
+	return aim.lerp(boss, frac)
+
+
+## 남은 답: 사슬이 서 있으면 산 사슬 수, 아니면 1 (아직 안 물었음).
+static func left(e: Enemy, alive: int) -> int:
+	return alive if int(e.get_meta(STATE, 0)) == BITTEN else 1
+
+
+static func mouth(e: Enemy) -> Vector2:
+	return e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 0.35)
+
+
+## 매 틱 (BossPilsalAnswer.tick).
+static func tick(e: Enemy) -> void:
+	if not on(e):
+		return
+	var d := BossPilsalAnswer.data_of(e)
+	var p := MetaRef.valid(e.target) as Player
+	if d == null or p == null:
+		return
+	var now := EnemyAttack.now_sec()
+	if not e.has_meta(AIM) and now >= float(e.get_meta(HOOK_AT, INF)):  # 던짐
+		var n := int(e.get_meta(BossPilsalAnswer.OK, 0)) + int(e.get_meta(BossPilsalAnswer.FAIL, 0))
+		var aim := land_point(mouth(e), p.global_position, d.land_px, 1.0 if n % 2 == 0 else -1.0, d.land_angle)
+		aim = BossPilsalAnswer.clamp_into(aim, BossPilsalAnswer.view_rect())  # 화면 안 갑판
+		e.set_meta(AIM, aim)
+		e.set_meta(LAND_AT, now + d.hook_flight)
+		var v := PilsalChainView.make(e, aim, d.hook_flight)
+		if v:
+			e.set_meta(VIEW, v)
+		if Feedback.instance:
+			Feedback.instance.play(&"tell_pull", 0.0, 0.85)
+	elif e.has_meta(LAND_AT) and now >= float(e.get_meta(LAND_AT)):  # 떨어짐
+		e.remove_meta(LAND_AT)
+		var aim: Vector2 = e.get_meta(AIM)
+		var v := _view(e)
+		e.set_meta(STATE, BITTEN)
+		var sp := e.get_parent() as EnemySpawner
+		var w := sp.spawn_at(d.target, strike_point(mouth(e), aim, d.chain_frac)) if sp and d.target else null
+		if w:
+			w.add_to_group(BossPilsalAnswer.GROUP)
+			var list: Array[Enemy] = [w]
+			e.set_meta(BossPilsalAnswer.TARGETS, list)
+		if v:
+			v.bite(w)
+		if Feedback.instance:
+			Feedback.instance.play(&"mat_blade", 0.0, 0.7)  # 쇠 갈고리가 갑판에 박힘
+
+
+## 사슬이 끊겼다 (BossPilsalAnswer.tick 성공 직전): 끊김·물보라 그림.
+static func snapped(e: Enemy) -> void:
+	var v := _view(e)
+	var at := e.get_meta(AIM, e.global_position) as Vector2
+	if v:
+		v.snap(strike_point(mouth(e), at, BossPilsalAnswer.data_of(e).chain_frac if BossPilsalAnswer.data_of(e) else 0.3))
+		e.remove_meta(VIEW)  # 그림은 제 손으로 걷힌다
+	if Feedback.instance:
+		Feedback.instance.play(&"e_heavy", 0.0, 0.7)
+		Feedback.instance.play(&"mat_water", 0.0, 0.8)
+		Feedback.instance.add_trauma(Feedback.instance.feel.poise_trauma)
+
+
+static func _view(e: Enemy) -> PilsalChainView:
+	return MetaRef.live(e, VIEW) as PilsalChainView
+
+
+static func clear(e: Enemy) -> void:
+	var v := _view(e)
+	if v:
+		v.release()
+	for k in [STATE, HOOK_AT, LAND_AT, AIM, VIEW]:
+		e.remove_meta(k)

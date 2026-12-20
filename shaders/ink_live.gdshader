@@ -14,9 +14,9 @@ uniform float color_keep = 0.55;
 uniform float grain = 0.35;
 // 0이면 원래 색 그대로 (먹선만), 1이면 3단 농담 담채 전부. 영웅처럼 무늬가 세밀한 모델은 낮춘다.
 uniform float wash_amount = 1.0;
-// 불려 온 영웅 붓 칠함·마름 (시험 12-16 안 가, AllyHeroLook): 기본값(1, 0)이면 그대로.
-uniform float reveal = 1.0;
-uniform float erode = 0.0;
+// 영웅 맞음 번쩍 (HeroHitFlash, 12-17 시안): hit_white = 한지 흰색으로 덮는 몫, hit_ink = 먹 실루엣으로 덮는 몫 (둘 다 0이면 이전과 같다). 곱셈 modulate는 어두운 몸을 못 밝혀서 셰이더에서 섞는다.
+uniform float hit_white = 0.0;
+uniform float hit_ink = 0.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -79,14 +79,9 @@ void fragment() {
 	float dry = step(0.25, vnoise(cell * 0.35 + 7.0));
 	float line_a = outer * mix(0.55, 1.0, dry);
 	vec3 out_col = mix(ink.rgb, col, src.a / max(src.a + line_a, 0.001));
-	COLOR = vec4(out_col, clamp(src.a + line_a, 0.0, 1.0)) * v_mod;
-	if (reveal < 0.999 || erode > 0.001) {
-		float rn = vnoise(cell * 0.06);
-		float front = reveal * 1.3 - 0.15 + (rn - 0.5) * 0.25;
-		float shown = 1.0 - smoothstep(front - 0.12, front, UV.y);
-		float wet = smoothstep(front - 0.3, front - 0.04, UV.y) * shown * step(reveal, 0.999);
-		COLOR.rgb = mix(COLOR.rgb, ink.rgb, wet * 0.6);
-		float keep = smoothstep(erode * 1.25 * rn, erode * 1.25 * rn + 0.08, COLOR.a * (0.55 + 0.45 * rn));
-		COLOR.a *= shown * mix(1.0, keep, step(0.001, erode));
-	}
+	out_col = mix(out_col, vec3(1.0, 0.98, 0.94), hit_white);
+	out_col = mix(out_col, ink.rgb, hit_ink * src.a);  // 먹 실루엣: 몸은 먹, 바깥 윤곽 띠는 한지빛 (어두운 바닥에서도 모양이 읽히게)
+	out_col = mix(out_col, vec3(1.0, 0.98, 0.94), hit_ink * (1.0 - src.a));
+	float a_out = clamp(src.a + line_a * (1.0 + hit_ink * 0.8), 0.0, 1.0);
+	COLOR = vec4(out_col, a_out) * v_mod;
 }

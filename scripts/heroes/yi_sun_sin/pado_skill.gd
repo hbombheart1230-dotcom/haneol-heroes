@@ -9,20 +9,16 @@ extends SkillDef
 @export var hit_interval: float = 0.07
 ## 띠 그림 폭에 더하는 적 몸(px, 양쪽 각각): 띠 폭 = 판정 폭 + 몸 둘 (강화 패 "긴 물길" 폭이 보이게).
 @export var strip_edge_px: float = 20.0
-@export_group("큰 변형 · 물보라")
-## 0보다 크면 마지막 타격 때 물길 끝에서 이 반경으로 터진다.
-@export var end_burst_radius: float = 0.0
-@export var end_burst_damage: int = 30
-## 물보라 그림 (물길 끝, 반경 + 적 몸에 맞춤; 비면 그림 없음). 강화 패 점검 #229 "물보라 그림 없음".
-@export var end_burst_vfx: SkillVfxData
-@export var end_burst_edge_px: float = 20.0
+@export_group("큰 변형 · 넓은 파도 (12-18 사용자 '칼질 우선', 물보라 대신)")
+## 마지막 연타에 더하는 피해 (예전 물길 끝 물보라 터짐 피해를 합침). 넓이는 패가 width를 키운다.
+@export var last_bonus_damage: int = 0
 @export_group("갈래 변형 · 물길 따라 (물결 갈래, 카드 개편 4a)")
 ## 남은 물길(YiWaterPath, 해일검기 물길 패)마다 그 길 위 적을 한 번 친다: 피해 = 이 파도격 한 번 총 피해 × 이 비율.
 @export var path_follow_ratio: float = 0.6
 @export_group("형 · 물길 남김 (사용자 12-13 '추천' 1)")
 ## 0보다 크면 파도격이 지나간 띠에 이 초만큼 물길(YiWaterPath)을 남긴다 — 다음 파도격마다 남은 물길이 다시 친다 (물길 따라).
 @export var leave_path_time: float = 0.0
-## 남긴 물길 그림 (비면 vfx_impact.strip).
+## 남긴 물길 그림 (비면 그림 없이 판정만 — 12-18 '칼질 우선' 되짚어 베기: 다시 벨 때 연타 띠 한 줄만).
 @export var leave_path_tex: Texture2D
 
 @export_group("연타 그림 (연파)")
@@ -50,27 +46,30 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if ctx.fx and (vfx_impact == null or vfx_impact.strip == null):
 		ctx.fx.add_slash(a, b, width * 0.5, 0.3, fx_color)
 	var run := PadoRun.new(self, ctx, a, b)
+	run.swing = YiSwingStroke.on()
+	if run.swing:  # 사임당식 (12-18): 연타 띠마다 그 타 0.12초 전부터 칠해져 맞는 순간 가득
+		for n in hit_count:
+			run.band(n, hit_interval * n)
 	if fx_beats:  # 짜인 연출: 물길 따라, 띠 위 적은 마지막 타 시각에 몸 위 호
 		play_beats(a, dir, length, func(p: float) -> Vector2: return a.lerp(b, p),
 			FxBeatPlay.hits_of(ctx.enemies_near_segment(a, b, width * 0.5), hit_interval * (hit_count - 1)))
 	run.strike()
 	run.hits += YiWaterPath.strike_all(ctx, roundi(damage_per_hit * hit_count * path_follow_ratio),
-		vfx_impact.strip if vfx_impact else null)
-	if leave_path_time > 0.0:  # 형 '물길 남김': 지금 친 띠를 물길로 (이번 타는 위에서 이미 쳤으니 다음 파도격부터)
-		YiWaterPath.leave(ctx, a, b, width, leave_path_time, leave_path_tex if leave_path_tex else (vfx_impact.strip if vfx_impact else null))
+		vfx_impact.strip if vfx_impact else null, hit_band_k)
+	if leave_path_time > 0.0:  # 형 '되짚어 베기': 지금 친 띠를 기억 (이번 타는 위에서 이미 쳤으니 다음 파도격부터)
+		YiWaterPath.leave(ctx, a, b, width, leave_path_time, leave_path_tex)
 	return run
 
 
-## 마지막 타 물기둥 (pillar_vfx). 반환: 솟았는지 (시험).
+## 마지막 타 물기둥 (pillar_vfx, 비면 그림 없이 흔들림·소리만 — 12-18 '칼질 우선'). 반환: 그림이 솟았는지 (시험).
 func pillar(ctx: SkillContext, at: Vector2) -> bool:
-	if pillar_vfx == null:
-		return false
-	Feedback.vfx_burst(pillar_vfx, at, Vector2.UP, vfx_level)
+	if pillar_vfx:
+		Feedback.vfx_burst(pillar_vfx, at, Vector2.UP, vfx_level)
 	if pillar_shake > 0.0:
 		ctx.shake(pillar_shake)
 	if pillar_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(pillar_sfx, 0.0)
-	return true
+	return pillar_vfx != null
 
 
 ## 연타 진행 상태.
@@ -81,6 +80,8 @@ class PadoRun extends SkillRun:
 	var b: Vector2
 	var left: int
 	var timer: float = 0.0
+	## 사임당식: 연타 띠를 시전 때 미리 (맞는 시각에 다 칠해지게) 걸어 둠.
+	var swing := false
 
 	func _init(p_skill: PadoSkill, p_ctx: SkillContext, p_a: Vector2, p_b: Vector2) -> void:
 		skill = p_skill
@@ -92,36 +93,31 @@ class PadoRun extends SkillRun:
 	func strike() -> void:
 		var last := left <= 1  # 마지막 연타는 크게 한 번 멈춤
 		var struck := false
+		var dmg := skill.damage_per_hit + (skill.last_bonus_damage if last else 0)  # 넓은 파도: 마지막 타가 더 세다
 		for en in ctx.enemies_near_segment(a, b, skill.width * 0.5):
-			if ctx.hit(en, skill.damage_per_hit):
+			if ctx.hit(en, dmg):
 				struck = true
 			hits += 1  # 타격마다 경로 위 대상 수 (리팩터링 전과 동일한 집계)
 		if last and struck:
 			SkillMultiHit.finale(ctx)
 		left -= 1
 		timer += skill.hit_interval
-		if ctx.fx and left >= 0:  # 한 타 = 물결 띠 한 줄 (가운데를 기준으로 번갈아 옆으로)
-			var n := skill.hit_count - left - 1
-			var side := (b - a).orthogonal().normalized() * skill.hit_band_gap * ceilf(n * 0.5) * (1.0 if n % 2 == 0 else -1.0)
-			var tex: Texture2D = skill.vfx_impact.strip if skill.vfx_impact else null
-			if tex:
-				Feedback.vfx_strip(tex, a + side, b + side, skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n),
-					skill.hit_band_time, 0.05)
-			else:
-				ctx.fx.add_slash(a + side, b + side, 10.0, 0.18, Color(0.7, 0.95, 1.0))
+		if ctx.fx and left >= 0 and not swing:  # 한 타 = 물결 띠 한 줄 (가운데를 기준으로 번갈아 옆으로)
+			band(skill.hit_count - left - 1, 0.0)
 		if left <= 0:
 			finished = true
-			ctx.impact(b, b - a)  # 물보라
+			ctx.impact(b, b - a)  # 물길 끝 (impact_art가 꺼지면 무대 장치·진동만)
 			skill.pillar(ctx, b)
-			if skill.end_burst_radius > 0.0:
-				for en in ctx.enemies_in_radius(b, skill.end_burst_radius):
-					ctx.hit(en, skill.end_burst_damage)
-					hits += 1
-				if ctx.fx and skill.range_rings:
-					ctx.fx.add_ring(b, skill.end_burst_radius, 0.4, skill.fx_color)
-				if skill.end_burst_vfx:  # 물보라: 물길 끝에 반경 + 몸에 맞춘 물결 판
-					Feedback.vfx_burst(skill.end_burst_vfx, b, b - a, skill.vfx_level,
-						skill.end_burst_radius + skill.end_burst_edge_px, skill.end_burst_radius)
+
+	## n째 타의 물결 띠 (가운데를 기준으로 번갈아 옆으로), hit_in초 뒤 판정.
+	func band(n: int, hit_in: float) -> void:
+		var side := (b - a).orthogonal().normalized() * skill.hit_band_gap * ceilf(n * 0.5) * (1.0 if n % 2 == 0 else -1.0)
+		var tex: Texture2D = skill.vfx_impact.strip if skill.vfx_impact else null
+		if tex:
+			YiSwingStroke.strip(ctx, tex, a + side, b + side, skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n),
+				skill.hit_band_time, 0.05, 1.0, hit_in)
+		elif ctx.fx:
+			ctx.fx.add_slash(a + side, b + side, 10.0, 0.18, Color(0.7, 0.95, 1.0))
 
 	func tick(delta: float) -> bool:
 		timer -= delta

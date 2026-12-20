@@ -9,6 +9,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
 	play_sfx(d, false, e.formation != null)  # 휘두름·내려침·발사 소리 (E1)
 	EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
+	TroopHitFx.strike(e)  # 졸개·정예·중장 친 순간 번쩍·먹 호·병종 그림 (겉모습만, 12-17)
 	if r == EnemyAttack.Result.FIRED:
 		fire_arrow(e)
 	elif d.kind == EnemyAttackData.Kind.CHARGE:
@@ -131,7 +132,7 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 	var far := BossFlagFar.frame_for(e, d)  # 군기 멀리 여럿 (12-17 시험): 영웅 발밑 대신 전장 둘레
 	var count := maxi(far.flag_count if far else d.spawn_count, 1)
 	var cap := count if far else d.spawn_cap
-	var far_at := BossFlagFar.points(BossFlagFar.center_of(sp, e), e.global_position, far.flag_far_px, count) if far else PackedVector2Array()
+	var far_at := BossFlagFar.points(BossFlagFar.fight_center(e), e.global_position, far.flag_far_px, count) if far else PackedVector2Array()  # 싸움 자리 둘레 (12-17 '안 보임')
 	var room := maxf(e.attack.target_point.distance_to(e.global_position) - (e.data.body_radius if e.data else 0.0) * 2.0, 0.0)  # 우두머리 발밑까지는 안 감 (독립 검토)
 	var base := e.attack.target_point.move_toward(e.global_position, minf(d.spawn_toward_px, room))  # 영웅 발밑에서 세우는 쪽으로 (spawn_toward_px)
 	for i in count:  # 여럿이면 예고 자리에서 보스→영웅 방향에 가로로 나란히, 사이 빈틈 spawn_gap (방패벽)

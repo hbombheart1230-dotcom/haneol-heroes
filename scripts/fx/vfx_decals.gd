@@ -14,6 +14,8 @@ var _rings: Array[Dictionary] = []
 ## 직선 기술 띠 {tex, a, b, w, t, life, reveal, bright}
 var _strips: Array[Dictionary] = []
 var _glow: Node2D
+## 띠 위 더하기 빛 (StripLightData 흰 심): 부모(띠) 다음에 그려진다.
+var _glow_top: Node2D
 ## 조각 등장·바늘·눈금·베인 자국·모이는 기운 (같은 수묵 셰이더), 바닥 자국 (적 아래).
 var pieces: VfxPieces
 var ground: VfxGround
@@ -21,6 +23,7 @@ var ground: VfxGround
 var ink_shadow: VfxInkShadow
 ## 붓 획 그어짐 칠함 층 (StrokeReveal): 그어짐 영웅의 그림 조각이 나온 뒤 draw_on 동안만 여기서 그려진다.
 var _stroke: Node2D
+var _glow_top_drawn: bool = false
 
 
 func _init(p_feel: CombatFeelData = null) -> void:
@@ -44,6 +47,10 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	_glow.material = add
 	_glow.draw.connect(_draw_glow)
 	add_child(_glow)
+	_glow_top = Node2D.new()
+	_glow_top.material = add
+	_glow_top.draw.connect(_draw_glow_top)
+	add_child(_glow_top)
 	pieces = VfxPieces.new()
 	var tinted := mat.duplicate() as ShaderMaterial  # 베인 자국·바늘: 색을 입히는 붓 그림 (움직임 없음)
 	tinted.set_shader_parameter("tinted", true)
@@ -73,6 +80,12 @@ func strip_count() -> int:
 	return _strips.size()
 
 
+## n개였던 뒤 새로 든 띠를 사임당 칠함 곡선으로 (Feedback.vfx_strip_painted).
+func mark_last_eased(n: int) -> void:
+	if _strips.size() > n or (n > 0 and not _strips.is_empty()):  # 띠 수 상한에서 앞 띠가 빠져도 새 띠는 끝에
+		_strips[-1]["ease"] = true
+
+
 ## 경로 a→b를 따라 그림 띠를 펼친다 (직선 기술·회피 자취). 강화 단계만큼 커지고 밝아진다.
 ## data가 있으면 그 일렁임·프레임 시트를 쓴다.
 func strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, reveal: float, level_mult: float = 1.0,
@@ -85,11 +98,25 @@ func strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, re
 		_strips.pop_front()
 
 
+## 칼질 띠를 사임당 방식으로 (12-18): 칠함 곡선으로 그어지고 판정 순간 가장 굵고 진하며 끝이 가늘게 마른다 (SwingStripData).
+func swing(tex: Texture2D, a: Vector2, b: Vector2, width: float, bright: float, sw: SwingStripData) -> void:
+	var n := _strips.size()
+	strip(tex, a, b, width, sw.life(), sw.draw, 1.0, bright)
+	if _strips.size() > n or (n > 0 and _strips[-1]["tex"] == tex):
+		_strips[-1]["swing"] = sw
+
+
 ## 기술 데이터의 띠 설정으로 펼친다.
 func strip_for(d: SkillVfxData, a: Vector2, b: Vector2, level: int = 0, width: float = -1.0) -> void:
 	if d and (d.strip or d.strip_sheet):
+		if width > 0.0 and d.strip_light:
+			width *= d.strip_light.band_k(level)  # 단계마다 띠 폭 (그림만)
+		var n := _strips.size()
 		strip(d.strip_at(0.0), a, b, width if width > 0.0 else d.strip_width, d.strip_time, d.strip_reveal,
 			1.0 if width > 0.0 else d.size_mult(level), d.bright_for(level), d)
+		if _strips.size() > n or (n > 0 and _strips[-1]["data"] == d):
+			_strips[-1]["level"] = level  # 띠 빛의 단계 값 (StripLight)
+		StripLight.scorch(ink_shadow, d, d.strip_at(0.0), a, b, width if width > 0.0 else d.strip_width * d.size_mult(level))
 		if d.has_ink_shadow():  # 띠 밑 먹 그림자 (같은 모양)
 			var w := (width if width > 0.0 else d.strip_width * d.size_mult(level)) * d.ink_shadow_size
 			ink_shadow.add_strip(d.strip_at(0.0), a, b, w, d.ink_shadow, d.strip_time)
@@ -127,8 +154,8 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 	for i in (0 if d.piece_count > 0 else d.layers_for(level)):
 		_items.append({"data": d, "pos": pos, "rot": base_rot + feel.decal_layer_turn * i,
 			"spin": d.decal_spin * (1.0 if i % 2 == 0 else -1.0), "size": size * pow(feel.decal_layer_shrink, i),
-			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": pl["grow"],
-			"glow_k": pl["glow_k"], "glow": d.glow_for(level) * float(pl["light"]) if i == 0 else 0.0,
+			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": StrikePeak.grow_of(d, float(pl["grow"])),
+			"glow_k": pl["glow_k"], "glow": VfxRamp.glow_of(d.ramp, d.glow_for(level)) * float(pl["light"]) if i == 0 else 0.0,
 			"shape": float(pl["light"]) if i == 0 else 0.0})  # 안 다 모양 빛: 첫 겹에만, 화면 덮기 빛 상한(light) 따라
 	if d.ring_for(level):
 		if pl.get("exact", false):  # 판정 끝에 고정한 그림: 금빛 고리도 칠해진 둘레 그대로 (커지지도 눌리지도 않음)
@@ -150,9 +177,25 @@ static func fit_size(d: SkillVfxData, level: int, fit_radius: float) -> float:
 
 func _process(delta: float) -> void:
 	step(delta)
-	queue_redraw()
-	_glow.queue_redraw()
-	_stroke.queue_redraw()
+	var busy := not _items.is_empty() or not _strips.is_empty()  # 띠도 이 층들에 그려질 수 있어 함께 본다 (20.13 합침)
+	redraw_if(self, busy)
+	redraw_if(_glow, busy)
+	if not _strips.is_empty() or _glow_top_drawn:
+		_glow_top.queue_redraw()  # 띠가 있을 때만 (없으면 마지막 한 번 지우기)
+		_glow_top_drawn = not _strips.is_empty()
+	redraw_if(_stroke, busy)
+	pieces.rings_busy = not _rings.is_empty()  # 붓 고리는 조각 층의 먹 노드에 그린다 (자식 VfxPieces가 다음에 돈다)
+
+
+## 그릴 것이 있을 때, 또는 방금 다 사라져 한 번 지울 때만 다시 그린다 (빈 층은 _draw를 부르지 않는다, 끊김 12-18).
+## 다시 그리지 않은 층은 마지막 그림을 그대로 둔다 — 비었던 층이면 빈 그대로.
+static func redraw_if(n: CanvasItem, busy: bool) -> void:
+	if busy:
+		n.queue_redraw()
+		n.set_meta(&"_redraw_busy", true)
+	elif n.has_meta(&"_redraw_busy"):
+		n.queue_redraw()
+		n.remove_meta(&"_redraw_busy")
 
 
 func step(delta: float) -> void:
@@ -196,8 +239,8 @@ func _draw() -> void:
 		var d: SkillVfxData = it["data"]
 		var sh := _shape(it)
 		if not feet.is_empty():
-			sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data()),
-				BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data()))
+			sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data(), d.band_inner_uv),
+				BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
 		if StrokeReveal.wants(d, float(it["t"])):
 			continue  # 칠함 층에서 (_draw_stroke)
 		var b := float(it["bright"])
@@ -253,11 +296,16 @@ func _draw_strip(s: Dictionary) -> void:
 	var a: Vector2 = s["a"]
 	var d: Vector2 = (s["b"] as Vector2) - a
 	var t := float(s["t"])
-	var k := minf(t / float(s["reveal"]), 1.0)
-	var life := 1.0 - t / float(s["life"])
-	var w := float(s["w"])
-	var br := float(s["bright"])
-	var n := maxi(st.strip_slices, 1)
+	var sw: SwingStripData = s.get("swing")
+	var k := sw.shown(t) if sw else minf(t / float(s["reveal"]), 1.0)
+	if s.get("ease", false):  # 사임당 칠함 곡선: 빨리 긋고 끝에서 느려짐
+		k = StrokeReveal.ease_out(k)
+	var life := sw.alive(t) if sw else 1.0 - t / float(s["life"])
+	var w := float(s["w"]) * (sw.volume(t) * sw.width_k if sw else 1.0)
+	var br := float(s["bright"]) * (sw.ink(t) * sw.bright_k if sw else 1.0)
+	var lead := sw.tail_lead if sw else st.strip_tail_lead
+	var n := maxi(sw.slices if sw else st.strip_slices, 1)
+	var seed := int(absf(a.x) * 7.0 + absf(a.y) * 13.0)  # 칼질 띠: 띠마다 다르게 갉아짐
 	var shown := d.length() * k
 	var tw := float(tex.get_width())
 	draw_set_transform(a, d.angle(), Vector2.ONE)
@@ -265,17 +313,20 @@ func _draw_strip(s: Dictionary) -> void:
 		var u0 := float(i) / n  # 보이는 길이 중 이 조각의 시작 (0 = 꼬리)
 		var u1 := float(i + 1) / n
 		var head := u1  # 머리 쪽일수록 늦게 사라지고 펼쳐질 때 부푼다
-		var alpha := clampf(life * (1.0 + st.strip_tail_lead) - (1.0 - head) * st.strip_tail_lead, 0.0, 1.0)
+		var alpha := sw.slice_alpha(t, head, seed + i) if sw else clampf(life * (1.0 + lead) - (1.0 - head) * lead, 0.0, 1.0)
 		if alpha <= 0.0:
 			continue
 		var swell := 1.0 + st.strip_head_swell * (1.0 - k) * head
-		var sw := w * swell * lerpf(0.75, 1.0, head)
-		draw_texture_rect_region(tex, Rect2(shown * u0, -sw * 0.5, shown * (u1 - u0) + 1.0, sw),
+		var ww := w * (sw.profile((u0 + u1) * 0.5 * k) * lerpf(0.45, 1.0, alpha) * sw.head_cap((u0 + u1) * 0.5) if sw else swell * lerpf(0.75, 1.0, head))
+		draw_texture_rect_region(tex, Rect2(shown * u0, -ww * 0.5, shown * (u1 - u0) + 1.0, ww),
 			Rect2(tw * (1.0 - k) + tw * k * u0, 0.0, tw * k * (u1 - u0), tex.get_height()),
 			data.ink_color(br, alpha) if data else Color(br, 0.0, 0.0, alpha))
 
 
 func _draw_glow() -> void:
+	var dot0 := VfxTextures.brush_glow()
+	for s in _strips:  # 띠 양옆 빛 번짐 (StripLightData, 띠 밑)
+		StripLight.draw_bleed(_glow, s, dot0)
 	for it in _items:  # 안 다: 그림 모양대로 번지는 빛 (먼저 한꺼번에 — 같은 그림끼리 묶이게, 둥근 빛과 번갈지 않게)
 		var d: SkillVfxData = it["data"]
 		var sk := float(it.get("shape", 0.0))
@@ -290,7 +341,7 @@ func _draw_glow() -> void:
 		_glow.draw_texture_rect(tex, Rect2(-Vector2.ONE * gs * 0.5, Vector2.ONE * gs), false,
 			Color(d.ramp.shape_glow_color, minf(d.ramp.shape_glow * sk * sh.z, 1.0)))
 	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	var dot := VfxTextures.brush_glow()  # 매끈한 원 대신 붓 번짐 (그림과 같이 돈다)
+	var dot := dot0  # 매끈한 원 대신 붓 번짐 (그림과 같이 돈다)
 	for it in _items:
 		var g := float(it["glow"])
 		if g <= 0.0:
@@ -300,5 +351,11 @@ func _draw_glow() -> void:
 		var s := sh.y * float(it.get("glow_k", d.glow_size))
 		_glow.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
 		_glow.draw_texture_rect(dot, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false,
-			Color(d.glow_color, g * sh.z))
+			Color(VfxRamp.glow_color_of(d.ramp, d.glow_color), g * sh.z))
 	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 띠 위 흰 심 (StripLightData).
+func _draw_glow_top() -> void:
+	for s in _strips:
+		StripLight.draw_core(_glow_top, s)

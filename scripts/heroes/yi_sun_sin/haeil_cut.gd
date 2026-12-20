@@ -61,9 +61,9 @@ static func on_release(s: HaeilSkill, ctx: SkillContext, dir: Vector2, full: boo
 		var after := s.charge_scaling.full_release_stop if full and s.charge_scaling else 0.0
 		if after > 0.0:
 			tree.create_timer(after, true, false, true).timeout.connect(func() -> void:
-				GameTime.stop(tree, cut.hold_time, cut.hold_scale, cut.hold_time * 0.4, true))
+				GameTime.stop(tree, cut.hold_time, cut.hold_scale, cut.hold_time * 0.4, true, 0.0, &"yi_haeil_hold"))
 		else:
-			GameTime.stop(tree, cut.hold_time, cut.hold_scale, cut.hold_time * 0.4, true)
+			GameTime.stop(tree, cut.hold_time, cut.hold_scale, cut.hold_time * 0.4, true, 0.0, &"yi_haeil_hold")
 	if big and cut.break_vfx and p and is_instance_valid(p):
 		var when := maxf(p.lifetime * cut.break_at, 0.05)
 		TickDelay.after(ctx.player, when, func() -> void:

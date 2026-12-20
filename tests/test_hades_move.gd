@@ -99,13 +99,48 @@ func test_shots_fast_and_to_edge_by_default() -> void:
 		var found: Array[EnemyAttackData] = []
 		_attacks_in(load(f), found, {})  # attack·patterns·행동 덮어쓰기·우두머리 단계·follow_up 이음까지
 		for a in found:
-			if a.kind == EnemyAttackData.Kind.SHOOT:
+			if a.kind == EnemyAttackData.Kind.SHOOT and not _answer_shot(a):
 				shots += 1
-				var throw := a.projectile_range <= THROW_RANGE  # 짧게 던지는 것 (대마도 그물): 느리게 날아 보이는 맛 (적 다양화 12-08)
-				assert_float(a.projectile_speed).override_failure_message("%s %s" % [f, a.resource_path]).is_between(400.0 if throw else 650.0, 900.0)
+				assert_str(_slow_shot(a)).override_failure_message("%s %s" % [f, a.resource_path]).is_empty()
 	assert_int(shots).is_greater(10)  # 걷기가 제대로 돌았나 (사격 자원이 여럿)
 	assert_bool(EnemyAttackData.new().projectile_to_edge).is_true()
 
+
+
+## 필살 답 탄만 빼기 (메인 승인 12-17): 읽고 내닫기로 되받아치게 일부러 느림 (오시와케 신호 불화살). 그 폴더만 — 다른 대장·적 탄은 다 잰다.
+const ANSWER_DIR := "res://data/combat/pilsal_answer/"
+
+
+static func _answer_shot(a: EnemyAttackData) -> bool:
+	return a.resource_path.begins_with(ANSWER_DIR)
+
+
+## 빠르기 문제 (빈 글 = 괜찮음): 짧게 던지는 것 (대마도 그물)은 느리게 날아 보이는 맛 (적 다양화 12-08).
+static func _slow_shot(a: EnemyAttackData) -> String:
+	var throw := a.projectile_range <= THROW_RANGE
+	var lo := 400.0 if throw else 650.0
+	return "" if a.projectile_speed >= lo and a.projectile_speed <= 900.0 else "speed %.0f not in %.0f~900" % [a.projectile_speed, lo]
+
+
+func test_answer_skip_is_narrow() -> void:
+	var slow := EnemyAttackData.new()
+	slow.kind = EnemyAttackData.Kind.SHOOT
+	slow.projectile_range = THROW_RANGE + 200.0
+	slow.projectile_speed = 300.0
+	assert_bool(_answer_shot(slow)).is_false()  # 길 없는 (또는 다른 폴더의) 느린 탄은 빼지 않고
+	assert_str(_slow_shot(slow)).is_not_empty()  # 여전히 걸린다
+	slow.take_over_path("res://data/enemies/boss_modes/x_pilsal_answer_like.tres")
+	assert_bool(_answer_shot(slow)).is_false()  # 이름에 pilsal_answer가 들어가도 그 폴더가 아니면 잰다
+	var ans := (load(ANSWER_DIR + "oshiwake_fire_arrow.tres") as Resource)
+	assert_object(ans).is_not_null()
+	var found: Array[EnemyAttackData] = []
+	_attacks_in(ans, found, {})
+	var shot := false
+	for a in found:
+		if a.kind == EnemyAttackData.Kind.SHOOT:
+			shot = true
+			assert_bool(_answer_shot(a)).is_true()
+	assert_bool(shot).is_true()
 
 func test_screen_cull_without_camera_keeps_old_reach() -> void:
 	var n: Node2D = auto_free(Node2D.new())

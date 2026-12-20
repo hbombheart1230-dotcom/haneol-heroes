@@ -21,6 +21,24 @@ func test_default_art_is_reused() -> void:
 	assert_object(d.star_art).is_not_null()
 
 
+## 12-02 '기본 도형 금지' (효과 뿌리 3부 12-17: 광개토 큰 처치가 회색 다각·원 덩어리): 기본 자료는 모든 조각·자국이 붓 그림.
+func test_default_kills_use_painted_art_only() -> void:
+	var d := DeathStyleData.get_default()
+	for t in [d.crack_art, d.flash_art, d.flash_core_art, d.spark_art, d.petal_art]:
+		assert_object(t).is_not_null()
+	var fx: DeathFx = auto_free(DeathFx.new(d))
+	for el in [&"water", &"thunder", &"glyph", &"ink"]:
+		fx.burst(Vector2.ZERO, el, true)
+	for i in fx._b_t.size():
+		if fx._b_t[i] >= 0.0:
+			assert_int(fx._b_kind[i]).is_not_equal(DeathFx.Bit.BLOB)
+			if fx._b_kind[i] == DeathFx.Bit.TEX:
+				assert_object(fx._b_tex[i]).is_not_null()
+	for i in fx._m_t.size():
+		if fx._m_t[i] >= 0.0:
+			assert_object(fx._m_tex[i]).is_not_null()  # 그림 없는 자국 = Ink.splash 다각형 + 원
+
+
 func test_big_kill_is_bigger_than_small() -> void:
 	var d := DeathStyleData.new()
 	assert_int(d.count(6, true)).is_greater(d.count(6, false))

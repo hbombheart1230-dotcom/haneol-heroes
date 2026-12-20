@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FlipbookCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flipbook_cue.gd" id="1_cue"]
+[ext_resource type="Resource" path="res://data/vfx/flipbook/haeryong_apex.tres" id="2_fb"]
+
+[resource]
+resource_name = "해룡참 정점 흰 물 터짐 — 박자(용 머리 끝 자리)에 거는 판 (12-17, 메인 '용과 맞춰')"
+script = ExtResource("1_cue")
+flipbook = ExtResource("2_fb")
+fit_k = 0.8

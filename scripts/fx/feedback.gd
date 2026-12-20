@@ -57,6 +57,7 @@ static var _music_tween: Tween
 func _ready() -> void:
 	GameTime.merge_gap_ms = int(feel.stop_merge_gap * 1000.0) if feel else 0  # 멈춤 한 박자로 묶기 (0 = 끔)
 	GameTime.merge_keep_s = feel.stop_merge_keep if feel else 0.2
+	GameTime.keep_merged = BigMomentData.get_default().flag(&"keep_merged_stops")  # 큰 순간 시험판: 멈춤 안 버림
 	instance = self
 	if feel == null:
 		feel = CombatFeelData.new()
@@ -138,6 +139,13 @@ func play(kind: StringName, min_gap: float = 0.04, pitch: float = 1.0, min_pitch
 	FeedbackAudio.play(self, kind, min_gap, pitch, min_pitch)
 
 
+## 큰 순간 소리 (BigMoment): 소리 묶음 dB에 db_add를 더해 (평소 칼 소리 위로).
+func play_db(kind: StringName, db_add: float, pitch: float = 1.0) -> void:
+	var p := FeedbackAudio.play(self, kind, 0.0, pitch, 0.0)
+	if p:
+		p.volume_db += db_add
+
+
 ## 무대 음악 (FeedbackAudio.play_music: 같은 곡이면 이어서, fade > 0이면 겹쳐 바꾸기). null이면 멈춘다.
 ## 음악을 잠깐 낮췄다 되돌린다 (우두머리 광폭 외침 등). 곡 전환 중이면 건드리지 않는다.
 func duck_music(db: float, t_in: float, hold: float, t_out: float) -> void:
@@ -188,13 +196,14 @@ func skill_trauma_for(slot: SkillCaster.Slot, hits: int) -> float:
 
 ## dir: 맞은 방향 (공격자 → 적). 먹물이 그쪽으로 튄다. style: 피해 숫자 모양 (EnemyHits.number_style),
 ## bonus: 반격·뒤치기 글자 (HitBonus 깃발).
-static func enemy_hit(pos: Vector2, amount: int, dir: Vector2 = Vector2.ZERO, style: int = -1, bonus: int = 0) -> void:
+## number_at: 피해 숫자만 다른 자리에 (막는 적은 머리 위 방패 옆, GuardIcon.number_begin). 먹 튐·글자는 pos.
+static func enemy_hit(pos: Vector2, amount: int, dir: Vector2 = Vector2.ZERO, style: int = -1, bonus: int = 0, number_at: Vector2 = Vector2.INF) -> void:
 	if amount > 0:
 		hit_serial += 1
 	if instance == null:
 		return
 	if instance.fx:
-		instance.fx.add_number(pos, amount, style if style >= 0 else int(amount >= instance.feel.big_hit_damage))
+		instance.fx.add_number(pos if number_at == Vector2.INF else number_at, amount, style if style >= 0 else int(amount >= instance.feel.big_hit_damage))
 		ImpactFx.hit_label(instance, pos, bonus)
 	if instance.kill_fx:
 		instance.kill_fx.drops(pos, dir, instance.feel.drops_for(amount))
@@ -268,11 +277,26 @@ static func vfx_stroke(a: Vector2, b: Vector2, width: float, time: float, color:
 
 
 static func vfx_strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, reveal: float, bright: float = 1.0,
-		shadow: Color = Color(0, 0, 0, 0), shadow_size: float = 1.3) -> void:
+		shadow: Color = Color(0, 0, 0, 0), shadow_size: float = 1.3, ease: bool = false) -> void:
 	if instance and instance.decals:
 		instance.decals.strip(tex, a, b, width, time, reveal, 1.0, bright)
-		if shadow.a > 0.0:  # 띠 밑 먹 그림자 (가장자리 대비)
-			instance.decals.ink_shadow.add_strip(tex, a, b, width * shadow_size, shadow, time)
+		if shadow.a > 0.0:  # 띠 밑 먹 그림자 (가장자리 대비): 본획과 같은 진행률로 자람 (GPT-6.3 검토 12-19)
+			instance.decals.ink_shadow.add_strip(tex, a, b, width * shadow_size, shadow, time, false, reveal, ease)
+
+
+## 사임당 띠 (12-18 사임당식 순신): 꼬리 → 머리로 칠함 곡선(1-(1-k)^2)에 펼쳐지고 머리 부풂·꼬리부터 마름 (VfxDecals 띠 그대로).
+static func vfx_strip_painted(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, reveal: float, bright: float = 1.0,
+		shadow: Color = Color(0, 0, 0, 0), shadow_size: float = 1.3) -> void:
+	if instance and instance.decals:
+		var n := instance.decals.strip_count()
+		vfx_strip(tex, a, b, width, time, reveal, bright, shadow, shadow_size, true)
+		instance.decals.mark_last_eased(n)
+
+
+## 칼질 띠 사임당 방식 (12-18 시제품): VfxDecals.swing.
+static func vfx_swing(tex: Texture2D, a: Vector2, b: Vector2, width: float, bright: float, sw: SwingStripData) -> void:
+	if instance and instance.decals and sw:
+		instance.decals.swing(tex, a, b, width, bright, sw)
 
 
 ## 공통 타격감 수치 (Feedback이 없으면 기본값 → 테스트 안전).

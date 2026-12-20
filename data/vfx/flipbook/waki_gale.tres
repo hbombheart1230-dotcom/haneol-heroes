@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FlipbookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flipbook_data.gd" id="1_fb"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/waki_gale.png" id="2_atlas"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/waki_gale_flow.png" id="3_flow"]
+
+[resource]
+resource_name = "와키 칼바람 쓸기 바람 칼날 소용돌이 (6칸)"
+script = ExtResource("1_fb")
+atlas = ExtResource("2_atlas")
+hframes = 3
+vframes = 2
+fps = 20.0
+holds = PackedFloat32Array(1, 1, 2.5, 1.5, 1.2, 1)
+hit_frames = PackedInt32Array(2)
+pivot = Vector2(0.5, 0.5)
+size_px = 800.0
+fit_k = 1.0
+rotate_with_dir = false
+flip_when_left = false
+z_index = -1
+erode_from = 0.38
+flow = ExtResource("3_flow")
+flow_scale = 0.1263

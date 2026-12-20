@@ -1,8 +1,7 @@
 extends SceneTree
-## 패 화면 갈래 표시 전후 (사용자 12-14 '추천' 가·나): 같은 패 셋을 '지금'(BranchShowData.on 끔)과 '새로'(켬)로 찍고
-## 그리기 호출 수도 찍는다. 순신만 (갈래·형이 있는 영웅).
+## 패 화면 갈래 표시 (사용자 12-14 '추천' 가·나): 패 셋을 찍고 그리기 호출 수도 찍는다. 순신만 (갈래·형이 있는 영웅).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/branch_show_shot.gd -- <출력 폴더>
-## 출력: <장면>_old.png · <장면>_new.png (normal = 갈래 패 셋, locked = 물결 잠김, form = 형 둘), lock_banner.png
+## 출력: <장면>.png (normal = 갈래 패 셋, locked = 물결 잠김, form = 형 둘), lock_banner.png
 
 var sv: SubViewport
 
@@ -46,7 +45,6 @@ func _run() -> void:
 	sv.add_child(cards)
 	var pool := b.hero.upgrade_pool
 	var majors := b.hero.major_pool
-	var show := BranchShowData.get_default()
 	var scenes := [
 		["normal", [_card(pool, &"pado_more"), _card(pool, &"haeryong_wide"), _card(pool, &"vitality")], false,
 			{&"pado_more": 2, &"pado_long": 0, &"haeryong_wide": 1}],
@@ -59,15 +57,12 @@ func _run() -> void:
 	for sc: Array in scenes:
 		var choice: Array[UpgradeDef] = []
 		choice.assign(sc[1])
-		for on in [false, true]:
-			show.on = on
-			cards.open(choice, sc[2], sc[3])
-			cards._age = 1.0
-			var calls := await _frame()
-			print("BRANCH_SHOW %s %s draw_calls=%d (+%d over empty)" % [sc[0], "new" if on else "old", calls, calls - base])
-			sv.get_texture().get_image().save_png(dir.path_join("%s_%s.png" % [sc[0], "new" if on else "old"]))
+		cards.open(choice, sc[2], sc[3])
+		cards._age = 1.0
+		var calls := await _frame()
+		print("BRANCH_SHOW %s draw_calls=%d (+%d over empty)" % [sc[0], calls, calls - base])
+		sv.get_texture().get_image().save_png(dir.path_join("%s.png" % sc[0]))
 	cards.close()
-	show.on = true
 	var banner := BranchLockBanner.new()
 	banner.size = Vector2(720, 1280)
 	sv.add_child(banner)

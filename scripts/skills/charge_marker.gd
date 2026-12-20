@@ -103,6 +103,12 @@ func draw(canvas: CanvasItem, charging: bool, c: float) -> void:
 	var dim := data.wait_dim if waiting() else 1.0
 	var a := lerpf(data.alpha_min, data.alpha_max, c) * dim * blink
 	var bright := lerpf(data.full_flash_bright, 1.0, k) if flash else 1.0
+	if data.edge_light:  # 도는 고리 대신 부채 끝 칼빛 (ChargeView가 ChargeEdgeLight로 그린다)
+		if charging:
+			_draw_pips(canvas, size, dim)
+		if charging and waiting():
+			_draw_wait(canvas, size)
+		return
 	_tex(canvas, data.art, size, _age * data.spin, Color(data.tint * bright, data.tint.a * a))
 	if data.art2:
 		_tex(canvas, data.art2, size * data.inner_scale, _age * data.spin2, Color(data.tint2 * bright, data.tint2.a * a))
@@ -120,6 +126,8 @@ func draw_pre(canvas: CanvasItem, p: float) -> void:
 		var art := Feedback.feel_data().ring_art
 		if art:
 			_tex(canvas, art, 36.0 * 2.4 * lerpf(0.7, 1.0, p), 0.0, Color(0.4, 0.8, 1.0, 0.35 * p))
+		return
+	if data.edge_light:
 		return
 	var size := data.size_min * lerpf(0.7, 1.0, p)
 	_tex(canvas, data.art, size, _age * data.spin, Color(data.tint, data.tint.a * data.alpha_min * p))

@@ -73,7 +73,7 @@ func test_launch_disables_then_lands_with_short_stun() -> void:
 		peak = maxf(peak, AirJuggle.height(e))
 		assert_bool(e.attack == null or not e.attack.is_busy()).is_true()
 	assert_float(peak).is_equal_approx(70.0, 4.0)
-	assert_float(t).is_between(0.42, 0.62)
+	assert_float(t).is_between(0.72, 0.84)  # float_time 0.8 (12-17 가: 광개토 다음 타 0.645초까지 떠 있게)
 	assert_float(e._stun_left).is_greater(0.15)  # 착지 묶임
 
 
@@ -179,7 +179,7 @@ func test_hero_data_wiring() -> void:
 				assert_float(s.air_pop_px).is_equal(0.0)
 
 
-## 시험 스위치 '띄워서 패기' 끔: 띄우기·다시 띄우기·내리꽂기·살짝 뜸 모두 없음.
+## 데이터 enabled 끔: 띄우기·다시 띄우기·내리꽂기·살짝 뜸 모두 없음.
 func test_switch_off() -> void:
 	var e := _enemy()
 	AirJuggle.data().enabled = false
@@ -187,11 +187,7 @@ func test_switch_off() -> void:
 	assert_bool(AirJuggle.pop(e, 35.0)).is_false()
 	assert_bool(AirJuggle.relift(e)).is_false()
 	assert_float(AirJuggle.height(e)).is_equal(0.0)
-	var found := false
-	for it: Dictionary in (load("res://data/feel/test_toggles.tres") as TestTogglesData).items:
-		if it["id"] == &"air_juggle":
-			found = it["res"] == AirJuggleData.PATH and it["values"] == [true, false] and int(it["default"]) == 0
-	assert_bool(found).is_true()
+
 
 
 ## 죽으면 공중 몸을 바로 내려놓는다 (죽은 몸은 물리가 멈춘다).
@@ -226,3 +222,43 @@ func test_slam_streak_then_dust() -> void:
 		n._process(AirJuggle.data().slam_life + 0.01)
 	await get_tree().process_frame
 	assert_int(get_children().filter(func(n: Node) -> bool: return n is AirSlamFx and not n.is_queued_for_deletion()).size()).is_equal(0)
+
+
+## 띄우기 박자 (12-17 '가'): 광개토 평타 간격(0.7 × 0.921 = 0.645초)마다 맞으면 3타까지 떠 있고, 치기를 멈추면 툭 내려앉는다.
+## '지금' 값(체공 0.6초·0.55초·3배)이면 3타 직전에 바닥 — 사용자 '너무 빨리 후닥 떨어짐'.
+func test_stays_up_on_hero_beat_then_drops() -> void:
+	var gap := roundi(0.645 / DT)
+	var e := _enemy()
+	AirJuggle.launch(e, 70.0)
+	for k in 2:  # 뇌진격 → 1타 → 2타 (다시 띄움)
+		_step(e, gap)
+		assert_bool(AirJuggle.flying(e)).override_failure_message("타 %d 앞에 떨어짐" % (k + 1)).is_true()
+		AirJuggle.relift(e)
+	_step(e, gap)
+	assert_bool(AirJuggle.flying(e)).override_failure_message("3타 앞에 떨어짐").is_true()
+	var t := 0
+	while AirJuggle.flying(e) and t < 120:
+		e._physics_process(DT)
+		t += 1
+	assert_int(t).override_failure_message("멈춘 뒤 늘어짐 %d칸" % t).is_less(60)  # 멈추면 1초 안에 바닥
+
+
+func test_old_beat_drops_before_third_hit() -> void:
+	var d := AirJuggle.data()
+	var keep := [d.drop_after, d.drop_mult]
+	d.drop_after = 0.55
+	d.drop_mult = 3.0
+	var ft := d.float_time
+	d.float_time = 0.6
+	var gap := roundi(0.645 / DT)
+	var e := _enemy()
+	AirJuggle.launch(e, 70.0)
+	_step(e, gap)
+	AirJuggle.relift(e)
+	_step(e, gap)
+	AirJuggle.relift(e)
+	_step(e, gap)
+	d.drop_after = keep[0]
+	d.drop_mult = keep[1]
+	d.float_time = ft
+	assert_bool(AirJuggle.flying(e)).is_false()

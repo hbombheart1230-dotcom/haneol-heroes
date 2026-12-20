@@ -3,6 +3,9 @@ extends RefCounted
 ## 한 타 충격 (HitImpactData): 맞은 적마다 닿는 자리 섬광·튐 줄기·먹 방울, 휘두름 한 번에 퍽 소리(타마다 음높이)·진동.
 ## 평타(AutoAttack._strike)와 기술 명중(SkillContext.hit)이 같이 쓴다. Feedback이 없으면 아무 일도 안 함 (테스트 안전).
 
+## SkillDef.hit_style "none": 맞은 자리 심·줄기 없이 먹 방울만 (바닥 그림이 맞음을 맡는 기술).
+const NO_FLASH := 99
+
 static var _layer: HitImpactLayer
 
 
@@ -40,7 +43,7 @@ static func contact_point(e: Enemy, from: Vector2) -> Vector2:
 
 
 ## 맞은 적 하나: 섬광·줄기·먹 방울 (step = 1~3타).
-static func on_enemy(e: Enemy, from: Vector2, step: int, color: Color) -> void:
+static func on_enemy(e: Enemy, from: Vector2, step: int, color: Color, style_override: int = -1) -> void:
 	if e == null or not is_instance_valid(e):
 		return
 	var d := data()
@@ -49,7 +52,9 @@ static func on_enemy(e: Enemy, from: Vector2, step: int, color: Color) -> void:
 	var l := layer()
 	var fb0 := Feedback.instance
 	var style := fb0.player.hero.impact_style if fb0 and fb0.player and fb0.player.hero else 0
-	if l:
+	if style_override >= 0:
+		style = style_override  # 기술마다 (SkillDef.hit_style)
+	if l and style_override != NO_FLASH:
 		l.add(p, dir, step, color, style)
 	var fb := Feedback.instance
 	if fb and fb.kill_fx:
@@ -64,7 +69,7 @@ static func on_swing(step: int) -> void:
 	var d := data()
 	if d.thud_sfx != &"":
 		fb.play(d.thud_sfx, 0.03, HitImpactData.at_f(d.pitch, step, 1.0), 1.0)  # 퍽 소리는 1 밑으로 내리지 않는다
-	fb.haptic(HitImpactData.at_i(d.haptic_ms, step, 12), HitImpactData.at_f(d.haptic_amp, step, 0.35))
+	BigMoment.basic_hit(fb, HitImpactData.at_i(d.haptic_ms, step, 12), HitImpactData.at_f(d.haptic_amp, step, 0.35))
 
 
 ## 닿기 spark_lead초 전에 칼끝(사거리 앞쪽, 가슴 높이)에 작은 흰 불꽃 (게임 시간 기준).

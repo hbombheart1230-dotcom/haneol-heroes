@@ -86,7 +86,7 @@ func _draw_edge() -> void:
 	var tl := to_local(inv * Vector2.ZERO)
 	var br := to_local(inv * vp)
 	var sz := br - tl
-	var t := skill.edge_thick * absf(sz.x) / maxf(vp.x, 1.0)  # 줌이 바뀌어도 화면에서 같은 두께
+	var t := skill.edge_px() * absf(sz.x) / maxf(vp.x, 1.0)  # 줌이 바뀌어도 화면에서 같은 두께
 	draw_set_transform(tl, 0.0, Vector2.ONE)
 	draw_texture_rect(tex, Rect2(0.0, 0.0, sz.x, t), false, c)
 	draw_set_transform(br, PI, Vector2.ONE)

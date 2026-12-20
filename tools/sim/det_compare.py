@@ -13,7 +13,8 @@ def lines(path):
     for ln in open(path, encoding="utf-8", errors="ignore"):
         ln = ANSI.sub("", ln).rstrip()
         if ln.startswith("[vs-trace]") or (ln.startswith("[vs-game] ") and " seed " in ln and "start stage" not in ln):
-            out.append(re.sub(r" \| wall .*$", "", ln))
+            ln = re.sub(r" \| wall .*$", "", ln)
+            out.append(re.sub(r" (build|run)=\S+", "", ln))  # 조건 꼬리의 빌드·런 번호는 실행마다 다르다 (12-20)
     return out
 
 

@@ -15,6 +15,11 @@ extends Resource
 @export var under_k: float = 1.45
 @export var under_step: int = 2
 @export var ink: Color = Color(0.05, 0.06, 0.08, 0.65)
+## 한지 물칠: 먹 밑칠보다 먼저, 획을 따라 크고 옅은 한지빛 방울 (wash_k 배율, wash_step개마다 하나) — 갈색·어두운 바닥에서도
+## 먹 테두리와 금빛 글자가 떠 보이게 (사용자 20.10 "세종 정음진 좀 안보여", Codex: 가는 먹 획·금 글자가 갈색 바닥에 묻힘). a 0 = 없음.
+@export var wash: Color = Color(0.96, 0.92, 0.8, 0.0)
+@export var wash_k: float = 2.3
+@export var wash_step: int = 3
 @export_group("써지기 · 빛남 (스물여덟 자)")
 ## 글자 하나가 써지는 시간(초), 글자 사이 시작 간격(초), 다 써진 뒤 빛나는 시간(초) — 그 뒤 날아간다.
 @export var write_time: float = 0.14

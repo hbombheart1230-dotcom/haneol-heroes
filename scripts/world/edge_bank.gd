@@ -6,6 +6,8 @@ extends Node2D
 var data: EdgeBankData
 var outline: PackedVector2Array = PackedVector2Array()
 var _batch := InkBatch.new()
+## 발치 그림자: 먹 번짐 그림 한 장으로 모아 (단색 덩어리 대신, 12-20).
+var _wash := InkBatch.new()
 
 
 ## d가 없거나 테두리가 없으면 비운다.
@@ -48,7 +50,8 @@ func _draw() -> void:
 		pts.append([(p[0] as Vector2) + (p[1] as Vector2) * rng.randf_range(-data.jitter, data.jitter), p[1]])
 	for p in pts:  # 발치 그림자: 안쪽으로 납작한 먹 덩어리를 겹친다
 		var at: Vector2 = p[0] - (p[1] as Vector2) * data.shadow_width * 0.35
-		_batch.blob(at, data.shadow_width * 0.6, data.shadow_color, rng.randf() * 50.0, 0.25, 0.55)
+		rng.randf()  # 예전 덩어리 씨앗 자리 (풀잎 모양이 그대로이게 같은 차례로 뽑는다)
+		_wash.stamp(Transform2D.IDENTITY, InkPaint.stain_rect(at, data.shadow_width * 0.6, 0.55), data.shadow_color)  # 먹 번짐 (12-20)
 	for row in 2:  # 뒤 줄(어둡고 길게) → 앞 줄(밝고 짧게)
 		var col := data.back_color if row == 0 else data.front_color
 		var len_mul := 1.0 if row == 0 else 0.62
@@ -60,4 +63,5 @@ func _draw() -> void:
 				var ang := -PI * 0.5 + spread + out_dir.x * data.lean
 				var h := rng.randf_range(data.blade_min, data.blade_max) * len_mul
 				_batch.stroke(base, base + Vector2.from_angle(ang) * h, data.blade_width, col)
+	_wash.flush(self, InkPaint.WASH)
 	_batch.flush(self)

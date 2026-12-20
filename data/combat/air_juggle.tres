@@ -8,11 +8,11 @@
 script = ExtResource("1_aj")
 enabled = true
 ref_px = 70.0
-float_time = 0.6
+float_time = 0.8
 relift_px = 60.0
 cap_by_mode = PackedInt32Array(3, 2, 1)
-drop_after = 0.55
-drop_mult = 3.0
+drop_after = 0.75
+drop_mult = 1.5
 slam_speed = 900.0
 land_stun = 0.25
 tech_mode = 1

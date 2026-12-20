@@ -39,6 +39,13 @@ const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres", "res://data/v
 ## 군대 칸(slot ≥ ARMY_SLOT)의 짙은 줄을 쓰는 띠: 색은 그 칸 군대 띠(ALL의 army_*.tres)의 deep — 이 자원의 gradient는 안 씀.
 ## 대장 영웅급 그림을 흰 쪽 없이 깊은 색 + 먹으로 (와키자카 waki_deep.tres, 사용자 12-15 '밝음보다 묵직함').
 @export var army_deep: bool = false
+## 빛 테 먹 (12-16 대장 효과 대비 연구 안 A): 짙은 줄의 밝은 끝을 무대 띠의 밝은 색으로 — 몸은 먹 그대로, 획 가장자리만 밝게.
+## 있으면 deep 대신 쓴다. 그리기 호출 그대로 (띠 그림 한 장의 같은 줄).
+@export var deep_lit: Gradient
+## 빛 테 먹 밑빛 (연구 12-17 안 7: 밑빛 → 먹 몸 → 한지 테 세 겹): 그림 밑 더하기 붓 번짐(빛 층)을 이 색·세기로.
+## 그림에 빛(glow)이 없던 대장도 빛 층이 생긴다 (그리기 +1 묶음). 0이면 그림 값 그대로.
+@export var lit_glow: float = 0.0
+@export var lit_glow_color: Color = Color(0.8, 0.74, 0.62)
 
 static var _atlas: ImageTexture
 ## 영웅 줄(row)마다 짙은 띠를 쓸지 (LookTier.refresh가 정한다, 1 = 물듦 이상).
@@ -56,13 +63,23 @@ static func atlas() -> ImageTexture:
 		if r == null or r.gradient == null:
 			continue
 		var base := _slot_of(r) * 2
-		var deep_g := r.deep if r.deep else r.gradient
+		var deep_g := r.deep_lit if r.deep_lit else (r.deep if r.deep else r.gradient)
 		for x in ATLAS_W:
 			var u := float(x) / (ATLAS_W - 1)
 			img.set_pixel(x, base, r.gradient.sample(u))
 			img.set_pixel(x, base + 1, deep_g.sample(u))
 	_atlas = ImageTexture.create_from_image(img)
 	return _atlas
+
+
+## 그림 밑빛 세기: 이 띠에 lit_glow가 있으면 그 값과 그림 값 중 큰 쪽.
+static func glow_of(r: VfxRamp, base: float) -> float:
+	return maxf(base, r.lit_glow) if r and r.lit_glow > 0.0 else base
+
+
+## 그림 밑빛 색: lit_glow가 있으면 띠 색, 아니면 그림 색.
+static func glow_color_of(r: VfxRamp, base: Color) -> Color:
+	return r.lit_glow_color if r and r.lit_glow > 0.0 else base
 
 
 ## 띠 그림이 나올 때 번쩍 세기 (셰이더 ramp_flash): 모든 띠 중 가장 큰 값.

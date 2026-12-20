@@ -45,16 +45,14 @@ func _ready() -> void:
 	var ie := ImpactExtras.data()  # 먹 튀김 입자: 입자 처리 셰이더 컴파일·첫 내뿜기 (12-16 '라')
 	if ie.part_tex:
 		for swing in [false, true]:
-			var burst := InkBurstParticles.make(ie, swing, Vector2.RIGHT, Color(1, 1, 1, 1))
-			burst.amount = 1
-			add_child(burst)
+			InkBurstParticles.attach(self, InkBurstParticles.make(ie, swing, Vector2.RIGHT, Color(1, 1, 1, 1), 1.0, 1), global_position)
 		var h: Variant = ie.heroes.get(hero_id)  # 이 판 영웅의 크기 먹 방울·별 부스러기 (세종 12-16): 재질이 따로라 따로 데운다
 		if h is Dictionary and (h.has("dot_k") or h.has("fleck_color")):
-			add_child(InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, float(h.get("dot_k", 1.0)), 1))
+			InkBurstParticles.attach(self, InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, float(h.get("dot_k", 1.0)), 1), global_position)
 			if h.has("fleck_color") and ie.fleck_tex:
-				add_child(InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, 1.0, 1, ie.fleck_tex))
+				InkBurstParticles.attach(self, InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, 1.0, 1, ie.fleck_tex), global_position)
 		if h is Dictionary and h.has("petal_color") and ie.petal_tex:  # 꽃잎 튀김 (사임당 12-16): 그림 첫 사용만, 이 판 영웅이 쓸 때
-			add_child(InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, 1.0, 1, ie.petal_tex))
+			InkBurstParticles.attach(self, InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, 1.0, 1, ie.petal_tex), global_position)
 	for mat in materials():
 		var n := Node2D.new()
 		n.material = mat

@@ -125,7 +125,7 @@ func test_ramp_rows_in_range_and_no_red_hue_in_any_ramp() -> void:
 	for p in VfxRamp.ALL:
 		var r := load(p) as VfxRamp
 		assert_int(r.row).override_failure_message(p).is_between(0, VfxRamp.HEROES - 1)
-		for c in r.gradient.colors + (r.deep.colors if r.deep else PackedColorArray()):  # 빨강·주황(색상 0~25°·335°~, 채도 있음)만 막음 — 금·청동(40° 안팎)은 괜찮다
+		for c in r.gradient.colors + (r.deep.colors if r.deep else PackedColorArray()) + (r.deep_lit.colors if r.deep_lit else PackedColorArray()):  # 빨강·주황(색상 0~25°·335°~, 채도 있음)만 막음 — 금·청동(40° 안팎)은 괜찮다
 			var red := c.s > 0.35 and c.v > 0.25 and (c.h < 25.0 / 360.0 or c.h > 335.0 / 360.0)
 			assert_bool(red).override_failure_message("%s %s h=%.0f" % [p, c, c.h * 360.0]).is_false()
 
@@ -140,7 +140,41 @@ func test_gold_slot_follows_gwanggaeto_tier() -> void:
 	assert_int(VfxRamp.atlas_row(gold)).is_equal(9)
 	VfxRamp.deep_rows = PackedInt32Array([0, 0, 0, 0])
 	var bolt := load("res://data/vfx/skill/gwanggaeto_lightning.tres") as SkillVfxData
-	var trail := load("res://data/vfx/skill/gwanggaeto_thunder_trail.tres") as SkillVfxData
+	var trail := load("res://data/vfx/skill/gw_new/thunder_trail_new.tres") as SkillVfxData
 	assert_object(bolt.ramp).is_same(base)
 	assert_object(trail.ramp).is_same(gold)
 	assert_int(trail.accent_every).is_greater(0)
+
+
+## 빛 테 먹 (12-16 대장 효과 대비 안 A): 군대 짙은 줄은 밝은 끝(빛 테).
+func test_army_deep_row_uses_light_edge() -> void:
+	var row := VfxRamp.ARMY_SLOT * 2 + 1  # 왜군 칸 짙은 줄
+	for p in ["res://data/vfx/ramp/army_waegun.tres", "res://data/vfx/ramp/army_north.tres"]:  # 초충도(밝은 종이 바닥)는 먹 그대로가 더 잘 보여 빼둠
+		var r := load(p) as VfxRamp
+		assert_object(r.deep_lit).override_failure_message(p).is_not_null()
+		assert_float(r.deep_lit.sample(1.0).v).override_failure_message(p).is_greater(0.85)  # 밝은 끝
+		assert_float(r.deep_lit.sample(0.0).v).override_failure_message(p).is_less(0.1)  # 몸은 먹 그대로
+	var lit_top := VfxRamp.atlas().get_image().get_pixel(VfxRamp.ATLAS_W - 1, row)
+	assert_float(lit_top.v).is_greater(0.85)
+
+
+func test_underglow_on_dark_ground_ramps() -> void:
+	var r := load("res://data/vfx/ramp/waki_deep.tres") as VfxRamp
+	var lit := VfxRamp.glow_of(r, 0.15)
+	var lit_c := VfxRamp.glow_color_of(r, Color.BLACK)
+	assert_float(lit).is_equal(r.lit_glow)  # 밑빛 세짐 (밑빛 → 먹 몸 → 한지 테)
+	assert_float(lit_c.v).is_greater(0.5)
+	assert_float(VfxRamp.glow_of(load("res://data/vfx/ramp/garden_deep.tres"), 0.0)).is_equal(0.0)  # 밝은 바닥 띠는 그대로
+
+
+## 빛 테·밑빛은 금빛이 아니다 (12-17 메인: 시마즈·소다·오시와케에 금 테 — 금 = 무력화 전용): 밝은 끝·밑빛은 흰·차가운 빛.
+func test_lit_edge_and_underglow_are_not_gold() -> void:
+	for p in ["res://data/vfx/ramp/army_waegun.tres", "res://data/vfx/ramp/army_north.tres",
+			"res://data/vfx/ramp/waki_deep.tres", "res://data/vfx/ramp/north_deep.tres"]:
+		var r := load(p) as VfxRamp
+		var cols := PackedColorArray([r.lit_glow_color]) if r.lit_glow > 0.0 else PackedColorArray()
+		if r.deep_lit:
+			cols.append_array(r.deep_lit.colors)
+		for c in cols:
+			var warm_gold := c.v > 0.45 and c.s > 0.12 and c.h * 360.0 > 25.0 and c.h * 360.0 < 55.0
+			assert_bool(warm_gold).override_failure_message("%s %s h=%.0f s=%.2f" % [p, c, c.h * 360.0, c.s]).is_false()

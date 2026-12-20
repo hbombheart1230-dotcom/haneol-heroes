@@ -36,6 +36,11 @@ extends Resource
 ## false면 기술 반경에 맞춰 긋던 단색 고리(FxLayer.add_ring: 범위를 재는 듯한 원·흰 테)를 그리지 않는다.
 ## 사용자 9e19cfb "해룡참·사임당 고리 빼 줘, 범위 재는 그림 있나 봐 봐" → 네 영웅 기술 모두 false. 예고 고리(유성 떨어질 자리)는 따로 둔다.
 @export var range_rings: bool = true
+## 맞은 적 한 타 충격 줄기 (HitImpactLayer.Style + 1, 0 = 영웅 것 HeroData.impact_style, 6 = 없음: 먹 방울만).
+## 광개토 뇌진격 '지진'은 없음: 맞은 자리 심·빛 번짐이 무리에서 겹쳐 흰 원판·금 번개로 읽혔다 — 갈라짐·흙이 맞음을 맡는다 (사용자 20.13 '가', 12-18).
+@export_enum("hero", "ink", "water", "thunder", "gold", "petal", "none") var hit_style: int = 0
+## 맞은 적 충격 색 (알파 0 = 영웅 휘두름 색). 지진은 흙빛 — 금빛 심이 무리에서 겹쳐 흰·금 원판이 되지 않게.
+@export var hit_color: Color = Color(0, 0, 0, 0)
 ## 충전 기술만: 모으는 동안 시전 동작 첫 칸(모으는 자세)을 붙잡는다 (서 있을 때).
 @export var charge_pose: bool = true
 ## 영웅 몸이 직접 치는 모습 (그림만, BodyMotion): 몸 돌려 베기·순간이동 벰. 비면 cast_anim 그대로 (사용자 2026-12-08).
@@ -58,8 +63,13 @@ extends Resource
 @export var vfx_cast: SkillVfxData
 ## 적이 맞을 때마다 그 자리에서 터지는 이펙트.
 @export var vfx_hit: SkillVfxData
+## 한 시전에 적 하나당 맞음 그림(vfx_hit·먹 튀김·고리 ImpactExtras) 한 번만 (12-18 순신 '패 효과 정리': 겹물결·연파·이어 베기가 다시 칠 때 터짐·고리를 더 붙이지 않게).
+@export var hit_vfx_once: bool = false
 ## 기술이 내리꽂히는 자리(범위 중심·벼락·별똥별)에서 터지는 이펙트. 번개 줄기 설정도 여기.
 @export var vfx_impact: SkillVfxData
+## 끄면 내리꽂히는 자리의 터짐 그림(vfx_impact 입자·겹·가장자리 자국)만 뺀다 — 띠(vfx_impact.strip)·무대 장치·진동·소리는 그대로
+## (12-18 사용자 '칼질 우선': 순신 물 장식 지움).
+@export var impact_art: bool = true
 ## 강화 단계 (이번 판 성장으로 오른다: 보통 +1, 큰 변형 +UpgradeDef.vfx_level_gain). 클수록 이펙트가 크고 화려하다.
 @export var vfx_level: int = 0
 ## 짜인 연출 (안 D 12-15, 영웅·기술 공통 틀): 박자별 작은 붓 그림 + 맞은 적마다 몸 위 0.1초 먹 호 + 바닥 잔상 (FxBeatSeq).

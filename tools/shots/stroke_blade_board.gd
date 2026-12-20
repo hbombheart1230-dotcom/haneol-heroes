@@ -1,8 +1,9 @@
 extends SceneTree
 ## 붓 획 그어짐(가)·칼끝 먹 띠(나)·먹 튀김+일렁임(라) 전/후 비교 (12-16): 영웅 둘레 앞쪽에 멈춘 적, 기술 하나를 쓰고
 ## 쓴 순간부터 STEP 프레임마다 영웅 둘레를 잘라 찍는다 (움짤용). 전/후는 따로 실행 (나는 판 시작에 붙으므로).
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/stroke_blade_board.gd -- <out> <hero> <TAP|DASH|CHARGE|COUNTER|BASIC> <now|after|A|B|D 조합> [vfx_level=6] [적 수=4] [거리=200]
-## 결과: <out>/<hero>_<slot>_<안>_<nnn>.png, 줄: SBDRAW <hero> <slot> <안> draws_avg <n> draws_max <n> frames <n> trail_pts_max <n>
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/stroke_blade_board.gd -- <out> <hero> <TAP|DASH|CHARGE|COUNTER|BASIC> <now|after|A|B|D 조합, O = 세종 20.10 글자> [vfx_level=6] [적 수=4] [거리=200]
+## 무대 바꾸기: 환경 변수 HH_SB_STAGE=<stage id> (정음진 어두운 바닥 판, 12-17).
+## 결과: <out>/<hero>_<slot>_<안>_<nnn>.png, 줄: SBDRAW <hero> <slot> <안> draws_avg <n> draws_max <n> frames <n> trail_pts_max <n> width_max_px <띠 폭 최대, 세계 px>
 
 ## 영웅마다 무대, 기술마다 잘라 볼 앞쪽 거리·찍는 초.
 const STAGES := {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395", "sejong": &"gyeongbokgung_1433",
@@ -41,7 +42,8 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	SkillGrowthData.top_open = true
-	main = await ShotStage.open(self, STAGES.get(String(hero), &"hansan_1592"), hero)
+	var stage_id: StringName = StringName(OS.get_environment("HH_SB_STAGE")) if OS.has_environment("HH_SB_STAGE") else STAGES.get(String(hero), &"hansan_1592")
+	main = await ShotStage.open(self, stage_id, hero)
 	for i in 200:
 		await process_frame
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
@@ -58,7 +60,7 @@ func _run() -> void:
 	var aa := player.get_node_or_null("AutoAttack")
 	if aa and skill != "BASIC":
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
-	var st: StageTheme = load("res://data/stages/%s.tres" % STAGES.get(String(hero), &"hansan_1592"))
+	var st: StageTheme = load("res://data/stages/%s.tres" % stage_id)
 	var ed: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
 	seed(7)
 	VfxRng.seed_for_test(7)
@@ -81,6 +83,10 @@ func _run() -> void:
 		if def is JeongeumSkill:
 			(def as JeongeumSkill).burst_glyphs = 28
 			(def as JeongeumSkill).duration = 1.5
+			var sw := (def as JeongeumSkill).stroke_write
+			if tag.contains("O") and sw:  # 20.10 글자 모습 (한지 물칠 없음, 획 0.12) — 정음진 읽힘 전/후 (12-17)
+				sw.wash.a = 0.0
+				sw.thick = 0.12
 			if tag.contains("T"):  # 20.9 모습: 12-15 청록 (d69d6036·3e9a3217·3b4c86b9 값 그대로, 모양은 같다)
 				_teal(def as JeongeumSkill)
 		caster.aim.active = true
@@ -88,10 +94,15 @@ func _run() -> void:
 		caster.reset_cooldown(slot)
 		caster.cast(slot, 1.0)
 	var trail := player.find_child("BladeTrailFx", true, false)
+	if OS.get_environment("HH_YI_CREST") == "0" and trail is BladeTrailFx and (trail as BladeTrailFx).crest:
+		var bt := trail as BladeTrailFx  # 칼끝 물마루만 끈 판 (나머지 '순신 효과 새로' 그대로 — 물마루 전/후만 비교, 12-17)
+		bt.crest.queue_free()
+		bt.crest = null
 	var frames := int(float(cfg["secs"]) * 60.0)
 	var draws := 0.0
 	var mx := 0
 	var pts := 0
+	var wmax := 0.0
 	for f in frames:
 		await RenderingServer.frame_post_draw
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
@@ -99,6 +110,8 @@ func _run() -> void:
 		mx = maxi(mx, dc)
 		if trail:
 			pts = maxi(pts, trail.call("point_count"))
+			for p in trail.get("_pts"):
+				wmax = maxf(wmax, (p["tip"] as Vector2).distance_to(p["base"]))
 		if f % STEP == 0:
 			var img := root.get_texture().get_image()
 			var k := img.get_width() / root.get_visible_rect().size.x
@@ -106,7 +119,7 @@ func _run() -> void:
 			var r := Rect2i(Vector2i((at - Vector2.ONE * CROP * 0.5) * k), Vector2i.ONE * int(CROP * k))
 			r = r.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 			img.get_region(r).save_png("%s/%s_%s_%s_%03d.png" % [out, hero, skill, tag, f])
-	print("SBDRAW %s %s %s draws_avg %.1f draws_max %d frames %d trail_pts_max %d" % [hero, skill, tag, draws / frames, mx, frames, pts])
+	print("SBDRAW %s %s %s draws_avg %.1f draws_max %d frames %d trail_pts_max %d width_max_px %.1f" % [hero, skill, tag, draws / frames, mx, frames, pts, wmax])
 	quit()
 
 

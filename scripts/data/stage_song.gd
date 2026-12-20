@@ -30,6 +30,10 @@ const SECTIONS: Array[StringName] = [&"intro", &"verse", &"chorus", &"outro", &"
 @export var stage_takes: Array[AudioStream] = []
 @export var boss_takes: Array[AudioStream] = []
 @export var take_fade: float = 1.5
+## 국악(징·편경·가야금, G 오음 바탕)을 이 곡 조성에 맞춰 옮길 반음 (평소·우두머리, SoundBank.tune_semis).
+## tools/audio/song_keys.py가 곡 전체(stage_takes·boss_takes 첫 곡)의 조성을 재서 쓴다 (단조는 나란한조 장조 으뜸음으로).
+@export var gugak_semis: int = 0
+@export var gugak_boss_semis: int = 0
 ## 곡 전체 목록이 있으면 1절·후렴·우두머리 구간 파일은 두지 않는다 (안 들려서 2026-12-07 정리, 전주·후주·반주만 남김).
 
 var _built: AudioStreamInteractive

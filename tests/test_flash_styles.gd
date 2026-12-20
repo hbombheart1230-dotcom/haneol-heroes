@@ -31,3 +31,16 @@ func test_hanji_ink_is_one_frame_silhouette() -> void:
 	assert_bool(d.blinks()).is_false()
 	assert_bool(d.flash_body() == d.hanji_silhouette).is_true()
 	assert_bool(d.flash_rim() == d.ink_rim).is_true()
+
+
+## 12-16 '회색 X': 한지 실루엣은 silhouette_mix만큼만 (기본 0.5 — 몸 그림이 비친다, 1 = 예전 꽉 참).
+func test_hanji_silhouette_mix_from_data() -> void:
+	var d := HitReactionData.new()
+	d.hit_flash_style = 4
+	d.silhouette_mix = 0.5
+	var r := HitReaction.new(d)
+	assert_float(r.flash_amount(0.1, 0.1, 0.03)).is_equal_approx(0.5, 0.0001)
+	d.silhouette_mix = 1.0
+	assert_float(r.flash_amount(0.1, 0.1, 0.03)).is_equal_approx(1.0, 0.0001)
+	var cf := load("res://data/feel/combat_feel.tres") as CombatFeelData
+	assert_float(cf.reaction_data().silhouette_mix).is_equal_approx(0.0, 0.0001)  # 12-17 사용자 '회색 X 없애기': 기본 번쩍 없음

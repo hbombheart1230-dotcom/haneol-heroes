@@ -4,6 +4,8 @@ extends Node2D
 ## 장치 노드는 host(이 노드)에게 영웅·적·박자가 흐르는지를 묻는다. 장치가 없는 무대는 자식이 없어 아무것도 안 한다.
 
 var player: Player
+## 무대 장치 무리 (FrenzyRing 등이 찾아 붙는다).
+const GROUP := &"stage_hazards"
 var spawner: EnemySpawner
 ## 박자가 흐를 수 있는 판 상태인가 (Main이 넣는다: 판 진행 중, 강화 고르기·길잡이 아님). 비면 늘 참 (도구·시험).
 var running_check: Callable
@@ -110,8 +112,11 @@ func boss() -> bool:
 	return is_inside_tree() and not get_tree().get_nodes_in_group(Enemy.BOSS_GROUP).is_empty()
 
 
+## 무대 장치가 건드릴 적: 필살 답 물체(북 신호수·화약통·도장…)는 뺀다 — 아군 사건·불·통이 답을 대신 풀지 않게 (12-18 노량 영상: 아군 사건이 북수를 베어 답이 풀림).
 func enemies() -> Array:
-	return get_tree().get_nodes_in_group(Enemy.GROUP) if is_inside_tree() else []
+	if not is_inside_tree():
+		return []
+	return get_tree().get_nodes_in_group(Enemy.GROUP).filter(func(n: Node) -> bool: return not n.is_in_group(BossPilsalAnswer.GROUP))
 
 
 ## 지금 화면에 보이는 월드 영역. 카메라가 없으면 (시뮬·시험) 영웅을 가운데 둔 기준 화면 크기.
@@ -123,3 +128,7 @@ func view_rect() -> Rect2:
 		ProjectSettings.get_setting("display/window/size/viewport_height", 1280))
 	var c := player.global_position if player and is_instance_valid(player) else Vector2.ZERO
 	return Rect2(c - size * 0.5, size)
+
+
+func _enter_tree() -> void:
+	add_to_group(GROUP)
