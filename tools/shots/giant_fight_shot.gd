@@ -52,6 +52,11 @@ func _run() -> void:
 		for mi in pv.find_children("*", "MeshInstance3D", true, false):
 			var mo: Material = (mi as MeshInstance3D).material_override
 			print("[mat] %s override=%s active=%s look=%s" % [mi.name, mo, (mi as MeshInstance3D).get_active_material(0), (rig.get("data") as Live3DHeroData).state_look])
+			var mmi := mi as MeshInstance3D
+			print("[xf] mi=%s aabb=%s skel=%s" % [mmi.global_transform, mmi.mesh.get_aabb(), mmi.get_node_or_null(mmi.skeleton)])
+			var sk := mmi.get_node_or_null(mmi.skeleton) as Skeleton3D
+			if sk:
+				print("[xf] skel=%s hips=%s head=%s" % [sk.global_transform, sk.get_bone_global_pose(sk.find_bone("Hips")).origin, sk.get_bone_global_pose(sk.find_bone("Head")).origin])
 			if mo is ShaderMaterial:
 				print("[mat] amount=%s reveal=%s y=%s..%s tex=%s" % [mo.get_shader_parameter("amount"), mo.get_shader_parameter("reveal"), mo.get_shader_parameter("y_min"), mo.get_shader_parameter("y_max"), mo.get_shader_parameter("albedo_tex")])
 	var sum := 0.0
