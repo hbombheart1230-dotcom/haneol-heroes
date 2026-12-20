@@ -4,7 +4,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="2_tex"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/sejong.tres" id="ramp_sj"]
 
-; 12-20 세종 사임당식: 그림 결 따라 0.24초에 그어짐 (BossBrush.fan, stroke_reveal.tres paint "sejong").
 [resource]
 script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_sj")
@@ -31,6 +30,3 @@ flicker = 0.3
 art_fill = 0.85
 fit_exact = true
 gold_ring = false
-paint_sweep = 1.0
-paint_from = 0.1
-paint_out = true

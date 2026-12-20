@@ -1,56 +1,41 @@
 extends GdUnitTestSuite
-## 세종 사임당식 (12-20 사용자 승인): 그림만 — 0.24초 칠함 곡선, 먹 → 색 → 빛, 다 그은 순간 정점, 꼬리부터 마름.
+## 세종 유성 사임당식 (12-20, 범위 = 유성만): 그림만 — 떨어지는 별은 먹빛에서 스며 나오고, 터짐 그림은 유성 열쇠로 칠해진다.
 
 const SJ := "res://data/heroes/sejong.tres"
 
 
-## 세종 그림 조각은 사임당 칠함 값으로 칠해진다 (0.24초, 칠 차례).
-func test_sejong_paint_values() -> void:
-	var p: Dictionary = StrokeReveal.data().paint.get("sejong", {})
+func _hero() -> HeroData:
+	return load(SJ) as HeroData
+
+
+## 유성만 칠함 값이 있고, 영웅 열쇠 "sejong"은 없다 (정음진·성좌진·해시계·평타는 예전 그대로).
+func test_only_meteor_has_paint() -> void:
+	var paint := StrokeReveal.data().paint
+	assert_bool(paint.has("sejong")).is_false()
+	var p: Dictionary = paint.get(SejongBrush.KEY, {})
 	assert_float(float(p.get("draw_on", 0.0))).is_equal_approx(0.24, 0.001)
-	assert_float(float(p.get("pieces_on", 0.0))).is_equal_approx(0.24, 0.001)
-	assert_float(float(p.get("rank", 0.0))).is_greater(0.0)
 
 
-## 터짐 그림(별 터짐·유성 불꽃·번쩍)은 결 따라 안 → 밖으로 그어진다 (한 장이 뿅 뜨지 않음).
-func test_burst_arts_sweep() -> void:
-	var h := load(SJ) as HeroData
-	var c := h.kit.charge as ConstellationSkill
-	for v: SkillVfxData in [h.kit.dash.vfx_impact, h.attack.ranged_splash_vfx, c.star_burst_vfx, c.link_light.flash]:
-		assert_float(v.paint_sweep).override_failure_message(v.resource_path).is_greater(0.0)
-		assert_bool(v.paint_out).is_true()
-	assert_float((h.kit.counter.vfx_impact as SkillVfxData).decal_grow).is_greater_equal(1.0)
+## 유성 터짐 그림은 바깥으로 쓸려 그어지고, 사본이 유성 열쇠로 들여진다 (원본은 그대로).
+func test_meteor_art_adopted_copy() -> void:
+	var h := _hero()
+	var v: SkillVfxData = h.kit.dash.vfx_impact
+	assert_float(v.paint_sweep).is_greater(0.0)
+	assert_bool(v.paint_out).is_true()
+	var c := SejongBrush.meteor_art(v)
+	assert_object(c).is_not_same(v)
+	assert_str(StrokeReveal.hero_of(c)).is_equal(SejongBrush.KEY)
+	assert_object(SejongBrush.meteor_art(v)).is_same(c)  # 한 번만 복사
+	assert_float(StrokeReveal.draw_on_of(c)).is_equal_approx(0.24, 0.001)
 
 
-## 붓 선: 0.24초에 그어지고 다 그은 순간이 정점, 머문 뒤 마름.
-func test_swing_line_peaks_when_drawn() -> void:
-	var sw := SejongBrush.SWING
-	assert_float(sw.draw).is_equal_approx(0.24, 0.001)
-	assert_float(sw.peak_t()).is_equal_approx(0.24, 0.001)
-	assert_float(sw.shown(0.12)).is_equal_approx(StrokeReveal.ease_out(0.5), 0.001)
-	assert_float(sw.ink(sw.peak_t())).is_greater(sw.ink(0.0))
-
-
-## 미리 그은 별 선은 별이 박힐 때 다시 긋지 않는다; 별 사이가 draw보다 짧으면 미리 긋지 않는다.
-func test_link_ahead_skips_relink() -> void:
-	var c := (load(SJ) as HeroData).kit.charge as ConstellationSkill
-	var host: Node = auto_free(Node.new())
-	add_child(host)
-	SejongBrush._ahead.clear()
-	assert_bool(SejongBrush.link_ahead(c, host, Vector2.ZERO, Vector2(100, 0), 0.1)).is_false()
-	assert_bool(SejongBrush.link_ahead(c, host, Vector2.ZERO, Vector2(100, 0), 0.28)).is_true()
-	assert_bool(SejongBrush.link(c, Vector2.ZERO, Vector2(100, 0))).is_false()  # 미리 그은 선
-	assert_bool(SejongBrush._ahead.is_empty()).is_true()
-	SejongBrush._ahead.clear()
-
-
-## 성좌진 빛살: 먹 밑칠이 색보다 앞서 그어지고, 빛살은 0.24초 칠함 곡선, 머문 뒤 마름.
-func test_star_rays_ink_leads() -> void:
-	var d := StarRayFx.DATA
-	assert_bool(d.brush).is_true()
-	assert_float(d.grow).is_equal_approx(0.24, 0.001)
-	assert_float(d.ink_lead).is_less(1.0)
-	assert_float(d.hold).is_greater(0.0)
+## 유성만 흰 섬광 원판을 끈다 (none = 6), 다른 기술은 예전 그대로.
+func test_hit_style_meteor_only() -> void:
+	var k := _hero().kit
+	assert_int(k.dash.hit_style).is_equal(6)
+	assert_int(k.tap.hit_style).is_not_equal(6)
+	assert_int(k.charge.hit_style).is_not_equal(6)
+	assert_int(k.counter.hit_style).is_not_equal(6)
 
 
 func test_fall_in_paints_star_from_ink() -> void:

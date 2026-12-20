@@ -14,9 +14,8 @@ paint = {
 "pieces_on": 0.24,
 "rank": 0.6
 },
-"sejong": {
+"sejong_meteor": {
 "draw_on": 0.24,
-"pieces_on": 0.24,
 "rank": 0.6
 },
 "shin_saimdang": {

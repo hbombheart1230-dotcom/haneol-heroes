@@ -62,7 +62,10 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 			if ctx.hit(en, dmg):
 				en.stun(stun_time)
 				n += 1
+	var keep := vfx_impact
+	vfx_impact = SejongBrush.meteor_art(vfx_impact)  # 유성 그림만 사임당 칠함 값으로 (그림만, 12-20)
 	ctx.impact(at, Vector2.ZERO, r, r + ring_edge_px)
+	vfx_impact = keep
 	if ctx.fx:
 		if fall_art == null:
 			ctx.fx.add_slash(at + Vector2(-120, -420), at, 12.0, 0.25, fx_color)

@@ -9,9 +9,6 @@ var _marks: Array[WeakRef] = []
 var _age: float = 0.0
 var _life: float = 1.0
 var _ticked: bool = false
-## 사임당식 (12-20): 바늘·가장자리 먹이 붓처럼 DRAW초 칠함 곡선(1-(1-k)²)으로 그어지고 (먹 → 금), 끝에 꼬리부터 마른다.
-const DRAW := 0.24
-const INK := Color(0.06, 0.05, 0.08, 1.0)
 
 
 ## 발동 한 번: 글자는 run의 눈금에 엮고, 바늘 표시·가장자리 번짐 노드를 세계에 붙인다. 반환: 만든 노드 (꺼져 있으면 null).
@@ -63,22 +60,16 @@ func _draw() -> void:
 	var art := skill.mark_art
 	if art == null or _age >= skill.mark_time:
 		return
-	var k := StrokeReveal.ease_out(clampf(_age / DRAW, 0.0, 1.0))  # 바늘이 축에서 끝으로 그어짐
-	var dry := clampf((skill.mark_time - _age) / 0.3, 0.0, 1.0)  # 끝 0.3초: 마름
-	var w := skill.mark_size * lerpf(1.0, 1.15, clampf(_age / skill.mark_time, 0.0, 1.0))
+	var a := clampf(minf(_age / 0.12, (skill.mark_time - _age) / 0.25), 0.0, 1.0)
+	var w := skill.mark_size
 	var h := w * art.get_height() / maxf(art.get_width(), 1.0)
-	var tw := float(art.get_width())
-	var col := INK.lerp(skill.mark_color, k * k)  # 먹 → 금 (다 그어질 때 금빛)
 	for wr in _marks:
 		var en: Enemy = MetaRef.valid(wr.get_ref()) as Enemy
 		if en == null or not en.health or not en.health.is_alive():
 			continue
 		var p := to_local(en.global_position) + Vector2(0, -skill.mark_lift)
 		draw_set_transform(p, _age * skill.mark_spin, Vector2.ONE)  # 시계 바늘이 천천히 돈다
-		var u0 := 1.0 - dry  # 꼬리(축)부터 마름
-		if k > u0:
-			draw_texture_rect_region(art, Rect2(w * u0, -h * 0.5, w * (k - u0), h), Rect2(tw * u0, 0.0, tw * (k - u0), art.get_height()),
-				Color(col, skill.mark_color.a))
+		draw_texture_rect(art, Rect2(0.0, -h * 0.5, w, h), false, Color(skill.mark_color, skill.mark_color.a * a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -89,22 +80,19 @@ func _draw_edge() -> void:
 	if tex == null or _age >= skill.edge_time:
 		return
 	var k := _age / maxf(skill.edge_time, 0.001)
-	var g := StrokeReveal.ease_out(clampf(_age / DRAW, 0.0, 1.0))  # 사임당식: 네 변이 붓처럼 그어짐, 끝 몫부터 옅어짐
-	var c := Color(skill.edge_color, skill.edge_color.a * clampf((1.0 - k) / 0.45, 0.0, 1.0))
+	var c := Color(skill.edge_color, skill.edge_color.a * sin(k * PI))
 	var inv := get_viewport().get_canvas_transform().affine_inverse()
 	var vp := get_viewport_rect().size
 	var tl := to_local(inv * Vector2.ZERO)
 	var br := to_local(inv * vp)
 	var sz := br - tl
 	var t := skill.edge_px() * absf(sz.x) / maxf(vp.x, 1.0)  # 줌이 바뀌어도 화면에서 같은 두께
-	var ts := Vector2(tex.get_size())
-	var src_x := Rect2(0.0, 0.0, ts.x * g, ts.y)
 	draw_set_transform(tl, 0.0, Vector2.ONE)
-	draw_texture_rect_region(tex, Rect2(0.0, 0.0, sz.x * g, t), src_x, c)
+	draw_texture_rect(tex, Rect2(0.0, 0.0, sz.x, t), false, c)
 	draw_set_transform(br, PI, Vector2.ONE)
-	draw_texture_rect_region(tex, Rect2(0.0, 0.0, sz.x * g, t), src_x, c)
+	draw_texture_rect(tex, Rect2(0.0, 0.0, sz.x, t), false, c)
 	draw_set_transform(Vector2(tl.x, br.y), -PI * 0.5, Vector2.ONE)
-	draw_texture_rect_region(tex, Rect2(0.0, 0.0, sz.y * g, t), src_x, c)
+	draw_texture_rect(tex, Rect2(0.0, 0.0, sz.y, t), false, c)
 	draw_set_transform(Vector2(br.x, tl.y), PI * 0.5, Vector2.ONE)
-	draw_texture_rect_region(tex, Rect2(0.0, 0.0, sz.y * g, t), src_x, c)
+	draw_texture_rect(tex, Rect2(0.0, 0.0, sz.y, t), false, c)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -99,7 +99,6 @@ melee_delay = -1.0
 engage_mult = 1.0
 melee_hit_sfx = &"w_scroll"
 heavy_hit_sfx = &"w_heavy"
-; 12-20 세종 사임당식: 네 기술 hit_style = 6 (맞은 자리 흰 섬광 없이 먹 방울만) — 무리에서 섬광이 겹쳐 흰 원판으로 떴다; 붓 그림이 맞음을 맡음 (광개토 지진 12-18과 같은 방식). 판정·피해 그대로.
 [sub_resource type="Resource" id="Skill_tap"]
 script = ExtResource("s0")
 counter_tags = PackedStringArray("auto", "attach")
@@ -114,7 +113,6 @@ sfx = &"magic"
 icon = ExtResource("i_jeongeum")
 id = &"jeongeum"
 display_name = "정음진"
-hit_style = 6
 cooldown = 6.0
 duration = 2.5
 damage = 12
@@ -143,6 +141,7 @@ cast_anim = &"cast_tap"
 range_rings = false
 cast_lead = -1.0
 
+; 12-20 유성 사임당식: 맞을 때 흰 섬광 원판(HitImpact)이 무리 위에 겹쳐 적을 가림 → none (먹 방울만, 붓 그림이 타격을 맡음, 광개토 지진 12-18 선례). 판정·피해 그대로.
 [sub_resource type="Resource" id="Skill_dash"]
 script = ExtResource("s1")
 orbit_art = ExtResource("t_orbit_star")
@@ -186,7 +185,6 @@ sfx = &"magic"
 icon = ExtResource("i_constellation")
 id = &"constellation"
 display_name = "성좌진"
-hit_style = 6
 cooldown = 5.0
 color = Color(0.86, 0.68, 0.32, 1)
 fx_color = Color(0.999, 0.909, 0.512, 1)
@@ -274,7 +272,6 @@ top_plus_props = PackedStringArray("sweeps")
 icon = ExtResource("i_sundial")
 id = &"sundial"
 display_name = "해시계 멈춤"
-hit_style = 6
 radius = 360.0
 slow_time = 3.0
 zodiac = "자축인묘진사오미신유술해"

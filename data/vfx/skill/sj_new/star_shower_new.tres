@@ -5,7 +5,6 @@
 [ext_resource type="Resource" path="res://data/vfx/ramp/sejong.tres" id="ramp_sj"]
 
 ; 12-17 '새로' (세종 효과, Codex·메인): 성좌진 명중 흰 중심광 줄임 — 빛 0.9→0.3, 그림 220→190, 별 가운데 비움(안쪽 0.15 uv) (적 윤곽이 남게).
-; 12-20 세종 사임당식: 그림 결 따라 0.24초에 그어짐 (BossBrush.fan, stroke_reveal.tres paint "sejong").
 [resource]
 script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_sj")
@@ -38,6 +37,3 @@ art_fill = 0.85
 fit_exact = true
 growth = true
 gold_ring = false
-paint_sweep = 1.0
-paint_from = 0.15
-paint_out = true

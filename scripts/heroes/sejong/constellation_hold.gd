@@ -17,8 +17,6 @@ var total := 0
 var _t := 0.0
 ## 고동마다 선 따라 흐르는 빛의 예약 (cancel이 지운다).
 var _flow_timers: Array[Node] = []
-## 사임당식 붓 선으로 그었는지 (그러면 고동마다 FxLayer 선을 다시 띄우지 않는다).
-var _painted := false
 
 
 func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, hold: float) -> void:
@@ -29,8 +27,7 @@ func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector
 	total = floori(left / maxf(skill.hold_pulse, 0.05) + 0.001)
 	_done = left <= 0.0 or pts.size() < 2
 	if not _done:
-		if not _paint_lines():
-			_draw_lines(skill.hold_pulse + 0.1, 1.0)
+		_draw_lines(skill.hold_pulse + 0.1, 1.0)
 
 
 func done() -> bool:
@@ -59,8 +56,7 @@ func tick(delta: float) -> int:
 		hits += _pulse()
 	if left <= 0.0:
 		_done = true
-		if not _painted:
-			_draw_lines(skill.hold_fade, 0.7)  # 여운: 옅어지며 사라짐 (사임당식이면 붓 선이 꼬리부터 마름)
+		_draw_lines(skill.hold_fade, 0.7)  # 여운: 옅어지며 사라짐
 	return hits
 
 
@@ -78,24 +74,11 @@ func _pulse() -> int:
 			if ctx.hit(en, dmg, false):
 				hits += 1
 	if left > skill.hold_pulse * 0.5:
-		if not _painted:
-			_draw_lines(skill.hold_pulse + 0.1, 1.0)
+		_draw_lines(skill.hold_pulse + 0.1, 1.0)
 		_twinkle()
 	if skill.twinkle_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(skill.twinkle_sfx, 0.0, 1.0 + 0.05 * pulses)
 	return hits
-
-
-## 사임당식 (12-20): 남는 별자리 선을 붓 선 한 번으로 — 0.24초에 다시 그어지며 정점, 남는 동안 머물고 끝에 꼬리부터 마름
-## (고동마다 다시 뜨던 FxLayer 선·별 고리 대신; 고동 흐름 획은 그대로). 반환: 그었는지.
-func _paint_lines() -> bool:
-	if skill.link_light == null or Feedback.instance == null:
-		return false
-	for i in range(1, pts.size()):
-		SejongBrush.line(skill.link_light.link, pts[i - 1], pts[i], skill.link_light.link_width, skill.vfx_level,
-			maxf(left - SejongBrush.SWING.draw, 0.0))
-	_painted = true
-	return true
 
 
 ## 선(맞는 폭 띠 + 별빛 선)과 별을 duration초 동안 (FxLayer 붓 획·고리), alpha_k = 진하기 배.

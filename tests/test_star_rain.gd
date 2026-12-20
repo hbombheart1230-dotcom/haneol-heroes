@@ -61,11 +61,11 @@ func test_small_stars_fall_straight_down_inside_the_splash() -> void:
 		var b: Vector2 = f["b"]
 		assert_float(a.x).is_equal_approx(b.x, 0.01)  # 수직 (유성처럼 비스듬하지 않음)
 		assert_float(b.y - a.y).is_equal_approx(sk.rain_height, 0.01)
-		var head := b + Vector2(0, float(f.get("base_size", f["size"])) * sk.rain_head_k)  # 그림은 머리가 닿게 올려 떨어짐
+		var head := b + Vector2(0, float(f["size"]) * sk.rain_head_k)  # 그림은 머리가 닿게 올려 떨어짐
 		assert_float(head.distance_to(Vector2(100, 50))).is_less_equal(spread + 0.01)
 		var late := sk.rain_linger if falls.find(f) >= sk.rain_count() else 0.0  # 꼬리 별비는 맞는 때 뒤 rain_linger초 안 (그림만)
 		assert_float(float(f["dur"])).is_less_equal(sk.fall_delay + late + 0.001)  # 피해 별비는 맞는 때보다 늦게 닿지 않음
-		var c: Color = f.get("base_color", f["color"])  # 세종 별은 먹빛에서 스며 나옴 (SejongBrush.fall_in 12-20)
+		var c: Color = f["color"]
 		assert_float(c.r - maxf(c.g, c.b)).is_less(0.3)  # 금빛 (붉은 인주 아님)
 		assert_float(c.g).is_greater(0.6)
 
@@ -83,4 +83,4 @@ func test_rain_keeps_damage_timing_and_core_is_vertical() -> void:
 	sh.add_core(Vector2(0, 0))
 	var core: Dictionary = _falls(r[1] as FxLayer).back()
 	assert_float((core["a"] as Vector2).x).is_equal_approx(0.0, 0.01)  # 큰 별도 수직
-	assert_float(float(core.get("base_size", core["size"]))).is_greater(sk.rain_size())
+	assert_float(float(core["size"])).is_greater(sk.rain_size())

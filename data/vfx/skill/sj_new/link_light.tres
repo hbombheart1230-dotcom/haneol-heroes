@@ -8,14 +8,13 @@
 [sub_resource type="Resource" id="light"]
 script = ExtResource("sl_script")
 core = Color(1, 0.98, 0.9, 1)
-core_k = 0.25
+core_k = 0.35
 core_fade = 1.2
 bleed = Color(1, 0.88, 0.5, 0.6)
 bleed_k = 3.0
 bleed_by_stage = PackedFloat32Array(0.7, 0.85, 1, 1.15, 1.3)
 
 ; 12-17 효과 손질 '새로' (세종 효과): 성좌진 별 사이 빛 선 — 붓 선 띠가 별에서 별로 0.15초에 이어지고, 흰 심 + 금빛 번짐 (StripLightData).
-; 12-20 세종 사임당식: 붓 선(SejongBrush)이 남는 동안 흰 심이 막대처럼 보여 심 굵기 0.35 → 0.25 (빛은 아껴).
 [resource]
 script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_sj")

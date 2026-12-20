@@ -279,8 +279,12 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 		if star_burst_vfx:  # 별마다 터짐: 코드 붓 빛살·별 부스러기 (반경 + 몸에 맞춤, 12-20 '성좌진 코드 빛살' 새로로 접음)
 			StarRayFx.burst(p, star_burst_radius + star_burst_edge_px)
 	StarRayFx.impact(ctx, p, p - prev)  # 맞음 연출 + 별마다 코드 붓 빛살 (그림 별 대신)
-	if not SejongBrush.link(self, prev, p) and link_light == null and ctx.fx:  # 사임당식 붓 선 (12-20, 미리 그었으면 넘어감)
+	if ctx.fx:
+		if band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (fx_layer.gd "slash")
+			ctx.fx.add_slash(prev, p, (line_width + line_edge_px * 2.0) / 2.4, 0.5, Color(fx_color, band_alpha))
 		ctx.fx.add_slash(prev, p, line_core, 0.5, fx_color)
+		ctx.fx.add_ring(p, 18.0, 0.5, Color(1, 1, 1))
+	if link_light: link_light.on_link(prev, p, vfx_level)
 	return hits
 
 
@@ -353,8 +357,6 @@ class StarChainRun extends SkillRun:
 			if not is_instance_valid(rake):  # 타 나눔 노드가 먼저 풀렸다 (구역 넘기·적 정리): 남은 별은 바로 친다
 				rake = null
 			hits += skill.link(ctx, prev, pts[next], struck, rake)
-			if next + 1 < pts.size():  # 다음 선은 그 별이 박히는 순간이 정점이게 미리 긋는다 (그림만)
-				SejongBrush.link_ahead(skill, ctx.player.get_parent(), pts[next], pts[next + 1], skill.star_step)
 			if shower:
 				shower.add_star(pts[next], next)
 				if full and next == pts.size() - 1:
