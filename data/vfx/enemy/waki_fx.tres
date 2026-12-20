@@ -138,7 +138,7 @@ script = ExtResource("2_vfx")
 count = 0
 gold_ring = false
 ground_time = 1.2
-ground_size = 160
+ground_size = 80
 ground_color = Color(1, 1, 1, 0.75)
 ground_art = ExtResource("t_ground")
 
@@ -149,7 +149,7 @@ paint_from = 0.22
 paint_out = true
 count = 0
 decal = ExtResource("t_snap")
-decal_size = 240.0
+decal_size = 110.0
 decal_grow = 1.08
 decal_time = 0.9
 decal_fade_in = 0.15
@@ -185,7 +185,7 @@ stretch = 2.2
 color = Color(0.46, 0.36, 0.27, 1)
 color_end = Color(0.06, 0.05, 0.04, 0)
 decal = ExtResource("t_snap")
-decal_size = 240.0
+decal_size = 110.0
 decal_grow = 1.12
 decal_time = 0.7
 decal_fade_in = 0.03
@@ -403,4 +403,4 @@ strike = Array[ExtResource("2_vfx")]([SubResource("V_flag"), null, SubResource("
 flip_swap = {
 SubResource("V_gale_ring"): SubResource("V_gale_flip")
 }
-impact = Array[ExtResource("2_vfx")]([null, null, null, null, SubResource("V_snap"), SubResource("V_snap"), SubResource("V_snap")])
+impact = Array[ExtResource("2_vfx")]([null, null, null, null, SubResource("V_snap"), null, SubResource("V_snap")])
