@@ -303,7 +303,6 @@ func test_retry_does_not_revive_a_resolved_token() -> void:
 	var p := _play()
 	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, false)
 	p[0]._on_ack({"response_code": 6, "purchase_token": "tok"})  # 실패 → 다시 하기 걸림
-	p[0].restore()
 	_answer(p[0], {"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED, true)]})  # 그사이 확인됨
 	(p[3][0][1] as Callable).call()
 	assert_array(Array(p[0].unacked_tokens())).is_empty()

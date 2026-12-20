@@ -29,7 +29,7 @@ func before_test() -> void:
 		_old_state[f] = v.duplicate() if (v is Dictionary or v is Array) else v
 	_old_path = GameSettings.settings_path
 	GameSettings.settings_path = GameSettings.test_path()
-	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.remove_save_files()
 	GameSettings.level_cleared = {}
 	GameSettings.hero_cleared = {}
 	_yi = load("res://data/heroes/yi_sun_sin.tres")
@@ -40,7 +40,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.remove_save_files()
 	GameSettings.settings_path = _old_path
 	for f in STATE_FIELDS:
 		_gs().set(f, _old_state[f])

@@ -62,13 +62,13 @@ func before_test() -> void:
 	_old_path = GameSettings.settings_path
 	_old_shared = PurchaseService._shared
 	GameSettings.settings_path = GameSettings.test_path()
-	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.remove_save_files()
 	GameSettings.full_unlocked = false
 	GameSettings.fake_store = false
 
 
 func after_test() -> void:
-	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.remove_save_files()
 	GameSettings.settings_path = _old_path
 	GameSettings.full_unlocked = _old_owned
 	GameSettings.fake_store = _old_fake
