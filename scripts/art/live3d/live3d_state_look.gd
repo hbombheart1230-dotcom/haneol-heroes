@@ -51,7 +51,8 @@ static func body_span(model: Node3D) -> Vector2:
 		var y := sk.get_bone_global_rest(b).origin.y
 		lo = minf(lo, y)
 		hi = maxf(hi, y)
-	return Vector2(minf(lo, 0.0), hi + (hi - lo) * 0.08)
+	lo = minf(lo, 0.0)  # 발끝 = 바닥 (뼈대 원점)
+	return Vector2(lo, hi + (hi - lo) * 0.08)
 
 
 static func set_on(m: ShaderMaterial, k: float) -> void:
