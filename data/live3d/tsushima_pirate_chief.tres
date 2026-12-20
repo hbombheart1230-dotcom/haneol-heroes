@@ -9,16 +9,19 @@
 script = ExtResource("att_script")
 bone = "Spine02"
 texture = ExtResource("wreck_tex")
-height = 1.5
-offset = Vector3(0, 0.25, -0.3)
+height = 1.3
+offset = Vector3(0, 0.05, -0.3)
 
 [sub_resource type="Resource" id="Embers"]
 script = ExtResource("ember_script")
-bones = PackedStringArray("LeftShoulder", "RightShoulder", "Spine02", "Spine02", "Spine01", "Spine", "LeftArm", "RightArm", "Hips", "Hips", "LeftUpLeg", "RightUpLeg")
-offsets = PackedVector2Array(0, 0, 0, 0, -30, 10, 30, -10, -10, 20, 20, 0, 0, 10, 0, 10, -40, 30, 40, 30, 0, 40, 0, 40)
-seg_len = 20.0
-glow_width = 18.0
-core_width = 8.0
+bones = PackedStringArray("LeftShoulder", "RightShoulder", "Spine02", "Spine01", "Hips", "Hips", "LeftUpLeg", "RightUpLeg")
+offsets = PackedVector2Array(0, 0, 0, 0, -20, 10, 15, 20, -40, 30, 40, 30, 0, 40, 0, 40)
+segments = 2
+seg_len = 15.0
+glow_width = 11.0
+core_width = 4.0
+glow_color = Color(0.4, 0.04, 0.03, 0.6)
+core_color = Color(0.68, 0.11, 0.05, 0.9)
 
 [resource]
 script = ExtResource("1_5wins")
