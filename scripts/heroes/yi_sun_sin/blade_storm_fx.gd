@@ -50,7 +50,7 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 	if l == null or l.streak_tex == null:
 		return
 	if l.flurry:
-		_flurry_cut(s, l, center, dir, k)
+		_flurry_cut(ctx, s, l, center, dir, k, hit_in)
 		return
 	var half := deg_to_rad(s.cone_deg) * 0.5
 	var per := GrowthStep.n(l.streaks_by_stage, s.vfx_level, l.streaks_per_cut)
@@ -107,9 +107,11 @@ static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: 
 		Feedback.shake(l.final_shake)
 
 
-## 환영검무식 칼 하나 (BladeStormLook.flurry): 짧고 곧은 줄 하나를 지금(명중 순간)부터 flurry_draw초에 칠한다.
+## 환영검무식 칼 하나 (BladeStormLook.flurry): 짧고 곧은 줄 하나. 사임당식은 hit_in초 뒤 판정 순간이 정점이 되게 미리 칠하기 시작
+## (YiSwingStroke.paint, 0.24초), 정리판은 지금(명중 순간)부터 flurry_draw초에 칠한다.
 ## 자리·각도·기울기·길이는 칼 번호의 황금비 수열로 흩어 서로 엇갈린다 (VfxRng 없이 정해진 값 — 시뮬 결정성).
-static func _flurry_cut(s: BladeStormSkill, l: BladeStormLook, center: Vector2, dir: Vector2, k: int) -> void:
+static func _flurry_cut(ctx: SkillContext, s: BladeStormSkill, l: BladeStormLook, center: Vector2, dir: Vector2, k: int,
+		hit_in := 0.0) -> void:
 	var spread := deg_to_rad(l.flurry_spread_deg)
 	var off := lerpf(-spread, spread, fmod(k * 0.618034 + 0.11, 1.0))
 	if k == 0:
@@ -123,12 +125,19 @@ static func _flurry_cut(s: BladeStormSkill, l: BladeStormLook, center: Vector2, 
 	var cross := a.orthogonal().rotated(tilt)
 	var len := s.radius * s.cut_len_k * (l.flurry_len_k.y if k == 0 else lerpf(l.flurry_len_k.x, l.flurry_len_k.y, fmod(k * 0.569840 + 0.3, 1.0)))
 	var w := _flurry_w(s, l) * l.flurry_w_k
-	_paint(l, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.flurry_time, l.flurry_draw, l.flurry_bright)
+	_paint(ctx, l, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.flurry_time, l.flurry_draw, l.flurry_bright, hit_in)
 
 
 ## 환영검무식 막타 한 칼: 부채 앞을 비스듬히 가로지르는 크고 긴 곧은 줄 (막타 명중 순간부터).
-static func flurry_final(s: BladeStormSkill, center: Vector2, dir: Vector2) -> void:
+## 사임당식 + final_stroke: 대신 영웅 → 앞으로 뻗는 큰 파도 모양 검기 한 획 (hit_in초 뒤 막타 판정 순간이 정점, 회색 그을음 먼저).
+static func flurry_final(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in := 0.0) -> void:
 	var l := s.look
+	if l and l.final_stroke and l.final_stroke_tex and YiSwingStroke.on():
+		var f := YiFinisherFrame.get_default()
+		YiSwingStroke.paint(ctx, f.swing_final, l.final_stroke_tex, center + dir * 24.0, center + dir * s.radius * l.final_stroke_len_k,
+			l.final_stroke_w * GrowthStep.k(l.final_w_by_stage, s.vfx_level) / maxf(l.final_w_by_stage[0] if l.final_w_by_stage.size() > 0 else 1.0, 0.01),
+			l.final_stroke_bright, hit_in, l.final_soot, l.final_soot_k)
+		return
 	if l == null or not l.flurry or (l.flurry_tex if l.flurry_tex else l.streak_tex) == null:
 		return
 	var side := dir.orthogonal()
@@ -136,7 +145,7 @@ static func flurry_final(s: BladeStormSkill, center: Vector2, dir: Vector2) -> v
 	var mid := center + dir * s.radius * 0.6
 	var along := side.rotated(-0.35)
 	var w := _flurry_w(s, l) * l.flurry_final_w_k
-	_paint(l, mid - along * half, mid + along * half, w, l.flurry_final_time, l.flurry_final_draw, l.flurry_final_bright)
+	_paint(ctx, l, mid - along * half, mid + along * half, w, l.flurry_final_time, l.flurry_final_draw, l.flurry_final_bright, hit_in)
 
 
 ## 칼줄 굵기: flurry_w × 성장 단계 굵기 배율 (첫 단계 대비).
@@ -145,9 +154,10 @@ static func _flurry_w(s: BladeStormSkill, l: BladeStormLook) -> float:
 	return l.flurry_w * GrowthStep.k(l.streak_w_by_stage, s.vfx_level) / maxf(k0, 0.01)
 
 
-static func _paint(l: BladeStormLook, a: Vector2, b: Vector2, w: float, time: float, draw: float, bright: float) -> void:
+static func _paint(ctx: SkillContext, l: BladeStormLook, a: Vector2, b: Vector2, w: float, time: float, draw: float, bright: float,
+		hit_in := 0.0) -> void:
 	var tex := l.flurry_tex if l.flurry_tex else l.streak_tex
 	if YiSwingStroke.on():
-		Feedback.vfx_strip_painted(tex, a, b, w, draw + time, draw, bright, l.flurry_shadow, l.flurry_shadow_size)
+		YiSwingStroke.paint(ctx, YiFinisherFrame.get_default().swing_hit, tex, a, b, w, bright, hit_in, l.flurry_shadow, l.flurry_shadow_size)
 	else:
 		Feedback.vfx_strip(tex, a, b, w, time, draw, bright, l.flurry_shadow, l.flurry_shadow_size)

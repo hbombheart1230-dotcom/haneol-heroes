@@ -42,7 +42,12 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		dir = ctx.player.facing
 	var a := ctx.player.global_position - dir * 30.0
 	var b := ctx.player.global_position + dir * length
-	ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
+	if YiSwingStroke.on() and vfx_impact and vfx_impact.strip:  # 사임당식 (12-20): 물결 띠도 사임당 붓획 (0.24초 그어짐, 꼬리부터 마름)
+		HeroLine.note(ctx.player, self, a, b)
+		YiSwingStroke.paint(ctx, YiFinisherFrame.get_default().swing_hit, vfx_impact.strip, a, b, width + 2.0 * strip_edge_px,
+			vfx_impact.bright_for(vfx_level), 0.0, YiFinisherFrame.get_default().paint_ink)
+	else:
+		ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
 	if ctx.fx and (vfx_impact == null or vfx_impact.strip == null):
 		ctx.fx.add_slash(a, b, width * 0.5, 0.3, fx_color)
 	var run := PadoRun.new(self, ctx, a, b)
