@@ -206,6 +206,7 @@ func _clocks() -> void:
 	GameTime.clock = func() -> int: return _wall_ms()
 	EnemyAttack.clock = func() -> float: return _wall_ms() / 1000.0
 	DashStyleRunner.clock = func() -> float: return _wall_ms() / 1000.0
+	EnemySprite.step_clock = func() -> int: return Engine.get_physics_frames() - _g0  # 잡몹 그림 걸음 짝·홀을 판 시작 기준으로 (12-20 결정성)
 
 
 ## 한 판. 반환: VsTally.line이 읽는 사전.
@@ -216,7 +217,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	# 판 사이에 5초어치 기다린 뒤 비운다 (같은 프로세스 둘째 판이 느린 시간으로 시작해 갈림, 난이도 세션 12-08)
 	await _ticks(300)
 	_clocks()
-	seed(s)
+	FightRng.seed_run(s)
 	_spawned = 0
 	BossDraw._rng = RandomNumberGenerator.new()  # 우두머리 기술 뽑기 (어려움+): 프로세스마다 섞던 것을 판 씨앗으로
 	BossDraw._rng.seed = s

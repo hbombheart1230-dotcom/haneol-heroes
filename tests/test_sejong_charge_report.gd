@@ -16,7 +16,7 @@ func after_test() -> void:
 
 func _cast(c: float, s: int) -> Array:
 	BossSim.reset_globals()
-	seed(s)
+	FightRng.seed_run(s)
 	var kept := {}
 	for n in get_children():
 		kept[n] = true

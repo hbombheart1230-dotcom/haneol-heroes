@@ -15,7 +15,7 @@ const SOLDIER_PATH := "res://data/enemies/waegun_soldier.tres"
 func spawn_horde(n: int, hp_mult: float = 1.0) -> void:
 	var data := ResourceLoader.load(SOLDIER_PATH, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
 	for i in n:
-		var at := Vector2(-150 + (i % 5) * 75, -320 - (i / 5) * 70) + Vector2(randf_range(-30, 30), randf_range(-25, 25))  # 씨앗마다 다른 무리
+		var at := Vector2(-150 + (i % 5) * 75, -320 - (i / 5) * 70) + Vector2(FightRng.range_f(-30, 30), FightRng.range_f(-25, 25))  # 씨앗마다 다른 무리
 		var e := spawner.spawn_at(data, at)
 		e.global_position = at
 		e.target = player

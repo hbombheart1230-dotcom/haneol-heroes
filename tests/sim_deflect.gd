@@ -27,7 +27,7 @@ static func wants(sim: BossSim, e: Enemy) -> bool:
 		return false
 	var id := e.get_instance_id()
 	if not _intent.has(id) or sim._t - float(_intent[id][1]) > INTENT_TTL:
-		_intent[id] = [randf() < P, sim._t, randf_range(LEAD_MIN, LEAD_MAX)]
+		_intent[id] = [FightRng.f() < P, sim._t, FightRng.range_f(LEAD_MIN, LEAD_MAX)]
 	return bool(_intent[id][0])
 
 

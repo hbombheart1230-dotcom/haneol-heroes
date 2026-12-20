@@ -126,7 +126,7 @@ func test_same_seed_same_run_with_hit_stops() -> void:
 	var b: Dictionary = await _run("hansan_1592", 11)
 	assert_str(StageSim.stage_line("x", a)).is_equal(StageSim.stage_line("x", b))
 	GameTime.clock = func() -> int: return 1000
-	GameTime.stop(get_tree(), 0.5)
+	GameTime.stop_world(get_tree(), 0.5, 0.05, 0.0, true)  # 12-18부터 영웅 타격 stop은 맞은 적만 멈춤 — 화면 멈춤은 stop_world
 	assert_bool(GameTime.is_stopped()).is_true()
 	GameTime.clock = func() -> int: return 1600
 	assert_bool(GameTime.is_stopped()).is_false()  # 실제 시각이 아니라 넣은 시각으로 풀린다

@@ -50,7 +50,7 @@ static func leader(e: Enemy) -> bool:
 
 ## 박자 무리 번호 0..n-1 (같은 적이면 늘 같다).
 static func group(e: Enemy, d: EnemyMotionData) -> int:
-	return int(e.get_instance_id() / 3) % maxi(d.rhythm_groups, 1)
+	return int(e._seed_id() / 3) % maxi(d.rhythm_groups, 1)  # 버릇 씨앗 (시뮬 = 나온 차례, 12-20 결정성)
 
 
 ## 적의 재생 배율: 박자 무리마다 -rate_jitter·0·+rate_jitter, 우두머리는 leader_rate.

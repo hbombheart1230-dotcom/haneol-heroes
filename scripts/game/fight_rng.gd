@@ -1,0 +1,33 @@
+class_name FightRng
+extends RefCounted
+## 싸움 로직 전용 난수 (보스 기술 고르기·적 뛰기 비틂·정예 성질·풀벌레 자리, 시뮬 봇 판단). VfxRng의 짝.
+## 전역 randf()는 엔진도 쓴다: 입자 노드(GPUParticles2D 등)는 만들 때 Math::rand로 제 씨앗을 뽑는다.
+## 그래서 실제 시각으로 거르는 그림(ImpactExtras 등)이 입자를 더 만들거나 덜 만들면 전역 줄이 밀려, 같은 씨앗 시뮬이
+## 기계 속도에 따라 다른 판이 됐다 (12-20: CPU 부하로 한산 씨앗 11이 297초 이김 ↔ 285초 짐, 정예 첫 기술 고르기부터 갈림).
+## 게임은 판마다 섞이고(randomize), 시뮬·시험은 seed_run(씨앗)으로 이 줄과 전역 줄을 함께 고정한다.
+
+static var _rng := _make()
+
+
+static func _make() -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.randomize()
+	return r
+
+
+static func f() -> float:
+	return _rng.randf()
+
+
+static func range_f(from: float, to: float) -> float:
+	return _rng.randf_range(from, to)
+
+
+static func i() -> int:
+	return _rng.randi()
+
+
+## 시뮬·시험: 싸움 줄과 전역 줄을 같은 씨앗으로 (전역 줄을 쓰는 남은 곳도 예전처럼 고정).
+static func seed_run(value: int) -> void:
+	seed(value)
+	_rng.seed = value
