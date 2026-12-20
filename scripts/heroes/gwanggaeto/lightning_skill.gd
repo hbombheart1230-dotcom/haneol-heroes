@@ -115,9 +115,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			ct += chain_beat
 			var a := from
 			var b := next.global_position
-			var brushed := GwBrush.bolt(ctx, a, b, 6.0, 1.0, ct, vfx_impact)  # 사임당식: 건너뛰는 박자에 정점
 			rake.schedule(next, ct, _crackle(roundi(damage * chain_ratio)), _no_push(), (b - a).normalized(),
-				Callable() if brushed else func() -> void: ctx.bolt(a, b, 6.0, 0.2, fx_color))  # 사슬이 건너뛰는 박자
+				func() -> void: ctx.bolt(a, b, 6.0, 0.2, fx_color))  # 사슬이 건너뛰는 박자
 			hits += 1
 			from = b
 		t += bolt_beat
@@ -184,7 +183,6 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 			struck[en.get_instance_id()] = true
 		rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, Callable())
 		n += 1
-	GwBrush.impact_sky(ctx, self, at, last_radius_mult if big else 1.0, delay)  # 사임당식 하늘 벼락: 떨어지는 박자에 정점 (예전 꺾인 줄은 vfx_impact bolt_from_stage로 끔)
 	rake.schedule_fx(delay, draw)  # 그림·쾅은 적과 따로 (먼저 맞은 벼락에 그 적이 지워져도 큰 벼락 쾅이 사라지지 않게, 검토 12-08)
 	return n
 
@@ -220,12 +218,7 @@ func _linger(ctx: SkillContext, at: Vector2, big_at: float) -> int:
 	var r := splash_radius * last_radius_mult * linger_radius_k
 	var dmg := maxi(roundi(damage * linger_hit_ratio), 1)
 	for k in linger_pulses:
-		var hit_at := big_at + linger_delay + linger_interval * k
-		if GwBrush.on():  # 사임당식 작은 번개: 지지직 박자에 정점이 되게 미리 (구역 넘기 뒤면 긋지 않음)
-			TickDelay.after(ctx.player, GwBrush.lead(hit_at), func() -> void:
-				if is_instance_valid(ctx.player) and ctx.player.global_position.distance_to(at) <= search_radius * 3.0:
-					GwBrush.impact_sky(ctx, self, at, 0.8, hit_at - GwBrush.lead(hit_at)))
-		TickDelay.after(ctx.player, hit_at, func() -> void:
+		TickDelay.after(ctx.player, big_at + linger_delay + linger_interval * k, func() -> void:
 			if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
 				return
 			if ctx.player.global_position.distance_to(at) > search_radius * 3.0:
