@@ -149,5 +149,18 @@ static func update(node: CanvasItem, t: float, life: float) -> void:
 
 ## 칠함 진행 (빨리 그어지고 끝에서 느려진다).
 static func progress(t: float, draw_on: float) -> float:
-	var k := clampf(t / maxf(draw_on, 0.001), 0.0, 1.0)
+	return ease_out(clampf(t / maxf(draw_on, 0.001), 0.0, 1.0))
+
+
+## 칠함 곡선 (k 0~1 → 빨리 오르고 끝에서 느려짐): 부채 파도·아군 칠함·그림 띠가 같이 쓴다.
+static func ease_out(k: float) -> float:
 	return 1.0 - pow(1.0 - k, 2.0)
+
+
+## 다 칠해진 뒤 마름만: since = 마르기 시작한 뒤 초 (음수면 아직), dry = 마르는 시간 (지진 갈라짐 등).
+static func dry(node: CanvasItem, since: float, dry_time: float) -> void:
+	var m := node.material as ShaderMaterial if node else null
+	if m == null:
+		return
+	m.set_shader_parameter("reveal", 1.0)
+	m.set_shader_parameter("erode", clampf(since / maxf(dry_time, 0.001), 0.0, 1.0))

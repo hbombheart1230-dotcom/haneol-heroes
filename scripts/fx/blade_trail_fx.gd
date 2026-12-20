@@ -198,10 +198,7 @@ func _draw() -> void:
 	var n := _pts.size()
 	if n < 2 or data.tex == null:
 		return
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
+	var s := BrushStrip.new()
 	var two := fresh_on()  # 새 판: 칼끝(바깥) 옅은 남색, 손 쪽(안) 진한 남색 — 파도 단면, 꺾임은 둥글게
 	var src := BladeCrestFx.smooth(_pts) if two else _pts
 	n = src.size()
@@ -213,20 +210,11 @@ func _draw() -> void:
 		var w := 1.0 - age  # 끝으로 갈수록 칼끝 쪽으로 좁아진다
 		if two and overshoot > 0.0:  # 새로 나온 몫은 넘쳤다가 돌아온다
 			w *= 1.0 + overshoot * sin(clampf(age / 0.3, 0.0, 1.0) * PI)
-		pts.append(to_local(tip))
-		pts.append(to_local(tip.lerp(base, w)))
-		var u := float(i) / float(n - 1)
-		uvs.append(Vector2(u, 0.0))
-		uvs.append(Vector2(u, 1.0))
 		var fade := 1.0 - age * age
 		var c := Color(color, color.a * fade)
-		cols.append(Color(outer, outer.a * fade) if two else c)
-		cols.append(Color(inner, inner.a * fade) if two else c)
-		if i > 0:
-			var k := i * 2
-			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
-		PackedFloat32Array(), data.tex.get_rid())
+		s.pair(to_local(tip), to_local(tip.lerp(base, w)), float(i) / float(n - 1),
+			Color(outer, outer.a * fade) if two else c, Color(inner, inner.a * fade) if two else c)
+	s.flush(self, data.tex)
 
 
 ## 시험용: 지금 띠 점 수.

@@ -41,8 +41,7 @@ func _process(delta: float) -> void:
 
 ## 0~1: 마루가 나아간 정도 (빨리 나가 끝에서 느려짐).
 func progress() -> float:
-	var k := clampf(_t / maxf(data.wave_time, 0.001), 0.0, 1.0)
-	return 1.0 - pow(1.0 - k, 2.0)
+	return StrokeReveal.progress(_t, data.wave_time)
 
 
 func _draw() -> void:

@@ -64,10 +64,7 @@ func life() -> float:
 
 func _process(delta: float) -> void:
 	_t += delta
-	var m := material as ShaderMaterial
-	if m:
-		m.set_shader_parameter("reveal", 1.0)
-		m.set_shader_parameter("erode", clampf((_t - data.draw - data.hold) / maxf(data.dry, 0.001), 0.0, 1.0))
+	StrokeReveal.dry(self, _t - data.draw - data.hold, data.dry)
 	if _t >= life():
 		queue_free()
 	queue_redraw()
@@ -79,36 +76,27 @@ func _draw() -> void:
 		var pop := lerpf(data.slam_pop, 1.0, clampf(_t / 0.06, 0.0, 1.0))
 		var s := reach * data.slam_k * pop
 		draw_texture_rect(data.slam_tex, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, data.tint)
+	var s := BrushStrip.new()  # 갈래 띠 모두 한 묶음 (같은 그림·재질, 그리는 차례 그대로 → 그리기 호출 갈래 수 → 1, 12-20)
 	for p in _paths:
 		var k := clampf((g - float(p["at"])) / maxf(1.0 - float(p["at"]), 0.001), 0.0, 1.0)
 		if k > 0.0:
-			_strip(p["pts"], float(p["w"]), k)
+			_strip(s, p["pts"], float(p["w"]), k)
+	s.flush(self, data.crack_tex)
 
 
-## 꺾인 길을 따라 갈라짐 그림 띠 (UV x = 밑동 0 → 끝 1), k까지만.
-func _strip(pts: PackedVector2Array, w: float, k: float) -> void:
+## 꺾인 길을 따라 갈라짐 그림 띠 (UV x = 밑동 0 → 끝 1), k까지만. s에 새 띠로 보탠다.
+func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, k: float) -> void:
 	var segs := pts.size() - 1
 	var shown := k * segs
-	var vs := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
+	s.cut()
 	for i in segs + 1:
 		var f := minf(float(i), shown)
 		var at := _at(pts, f)
 		var tan := (_at(pts, minf(f + 0.05, segs)) - _at(pts, maxf(f - 0.05, 0.0))).normalized()
 		var n := Vector2(-tan.y, tan.x) * w * 0.5
-		vs.append_array([at - n, at + n])
-		var u := f / segs
-		uvs.append_array([Vector2(u, 0.0), Vector2(u, 1.0)])
-		cols.append_array([data.tint, data.tint])
-		if i > 0:
-			var q := i * 2
-			idx.append_array([q - 2, q - 1, q, q - 1, q + 1, q])
+		s.pair(at - n, at + n, f / segs, data.tint, data.tint)
 		if float(i) >= shown:
 			break
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, vs, cols, uvs, PackedInt32Array(),
-		PackedFloat32Array(), data.crack_tex.get_rid())
 
 
 static func _at(pts: PackedVector2Array, f: float) -> Vector2:

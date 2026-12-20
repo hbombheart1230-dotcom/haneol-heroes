@@ -98,54 +98,34 @@ func _draw_glint() -> void:
 	var n := pts_in.size()
 	if n < 2 or glint_tex == null or glint_px <= 0.0:
 		return
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
+	var s := BrushStrip.new()
 	for i in n:
 		var p: Dictionary = pts_in[n - 1 - i]  # 0 = 새것
 		var age := clampf((trail._clock - float(p["t"])) / maxf(trail.life, 0.001), 0.0, 1.0)
 		var tip: Vector2 = p["tip"]
 		var out := (tip - (p["base"] as Vector2)).normalized()
 		var w := glint_px * (1.0 - age)
-		pts.append(_glint.to_local(tip + out * w * 0.3))
-		pts.append(_glint.to_local(tip - out * w * 0.7))
-		var u := float(i) / float(n - 1)
-		uvs.append(Vector2(u, 0.0))
-		uvs.append(Vector2(u, 1.0))
 		var c := Color(glint_color, glint_color.a * (1.0 - age) * (1.0 - age))
-		cols.append(c)
-		cols.append(c)
-		if i > 0:
-			var k := i * 2
-			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
-	RenderingServer.canvas_item_add_triangle_array(_glint.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
-		PackedFloat32Array(), glint_tex.get_rid())
+		s.pair(_glint.to_local(tip + out * w * 0.3), _glint.to_local(tip - out * w * 0.7), float(i) / float(n - 1), c, c)
+	s.flush(_glint, glint_tex)
 
 
 func _draw_spray() -> void:
 	if _spray.is_empty() or spray_tex == null:
 		return
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
+	var b := InkBatch.new()
 	for s in _spray:
 		var k := clampf((trail._clock - float(s["t"])) / maxf(spray_life, 0.001), 0.0, 1.0)
 		var half := spray_px * (0.6 + 0.6 * k) * 0.5  # 부서지며 퍼진다
 		var at := to_local(s["pos"])
 		var r := Vector2.from_angle(float(s["rot"])) * half
 		var q := r.orthogonal() * _spray_aspect()  # 그림 칸 비율대로 (물방울 몫은 가로로 긺)
-		var b := pts.size()
-		pts.append_array([at - r - q, at + r - q, at + r + q, at - r + q])
 		var a := spray_uv.position
 		var e := spray_uv.end
-		uvs.append_array([a, Vector2(e.x, a.y), e, Vector2(a.x, e.y)])
 		var c := Color(crest_color, crest_color.a * (1.0 - k))
-		cols.append_array([c, c, c, c])
-		idx.append_array([b, b + 1, b + 2, b, b + 2, b + 3])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
-		PackedFloat32Array(), spray_tex.get_rid())
+		b.tex_quad(PackedVector2Array([at - r - q, at + r - q, at + r + q, at - r + q]), PackedColorArray([c, c, c, c]),
+			PackedVector2Array([a, Vector2(e.x, a.y), e, Vector2(a.x, e.y)]))
+	b.flush(self, spray_tex)
 
 
 ## 물보라 그림 칸의 세로 / 가로 (픽셀).

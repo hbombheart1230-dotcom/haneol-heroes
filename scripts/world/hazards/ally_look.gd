@@ -38,8 +38,7 @@ static func set_reveal(node: CanvasItem, reveal: float, erode: float) -> void:
 
 ## 칠함 진행: 나타나기 시작(age 0)부터 reveal_time에 걸쳐 (빨리 그어지고 끝에서 느려짐).
 static func reveal_of(age: float, look: AllyLookData) -> float:
-	var k := clampf((age - look.reveal_delay) / maxf(look.reveal_time, 0.001), 0.0, 1.0)
-	return 1.0 - pow(1.0 - k, 2.0)
+	return StrokeReveal.progress(age - look.reveal_delay, look.reveal_time)
 
 
 ## 마름 진행: 사라짐 끝(left = 0)에서 거슬러 dry_time 동안 0 → 1.
