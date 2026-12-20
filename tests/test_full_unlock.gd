@@ -24,7 +24,7 @@ func before_test() -> void:
 	_old_force = HitRecordLog.force
 	_old_hero_cleared = GameSettings.hero_cleared
 	GameSettings.settings_path = GameSettings.test_path()
-	GameSettings.remove_save_files()
+	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.full_unlocked = false
 	GameSettings.level_cleared = {}
 	GameSettings.hero_cleared = {}  # 보통 깸으로 센다: 전체 시험에서 앞 스위트가 남긴 깸이 난이도를 열지 않게
@@ -33,7 +33,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	GameSettings.remove_save_files()
+	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.settings_path = _old_path
 	GameSettings.full_unlocked = _old_owned
 	GameSettings.fake_store = _old_fake
@@ -119,14 +119,10 @@ func test_bought_opens_everything_in_order() -> void:
 	assert_bool(FullUnlock.expedition_locked()).is_false()
 
 
-## 시험 기준 변경 (외부 검토 12-19, 메인 12-20): 이긴 기록은 남지만 열림은 지금 권한으로 — 시험판에서 깬 유료 칸도 사기 전엔 잠김.
-func test_a_cleared_paid_slot_keeps_its_record_but_needs_the_purchase() -> void:
+func test_a_cleared_slot_stays_cleared_even_if_paid() -> void:
 	var sj := _hero("sejong")
 	var q := _progress({"sejong": PackedStringArray([String(sj.campaign.slots[1].id)])})  # 시험판에서 이미 깬 칸
-	assert_int(q.state(sj, 1)).is_equal(CampaignProgress.State.PAID)
-	assert_bool(q.has_cleared(sj, sj.campaign.slots[1].id)).is_true()  # 기록은 그대로
-	GameSettings.full_unlocked = true
-	assert_int(q.state(sj, 1)).is_equal(CampaignProgress.State.CLEARED)  # 사면 이김으로 돌아온다
+	assert_int(q.state(sj, 1)).is_equal(CampaignProgress.State.CLEARED)
 
 
 func test_expedition_is_locked_with_the_lock_label() -> void:

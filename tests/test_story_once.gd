@@ -10,11 +10,11 @@ func before_test() -> void:
 		GameSettings.hero_picked, GameSettings.settings_path, GameSettings.story_enabled, GameSettings.language,
 		GameSettings.want_stage_list, GameSettings.stage_picked]  # 입장 뒤 켜지는 전장 목록 차례가 뒤 스위트로 새지 않게 (18.4 test_tutorial_charge_spot)
 	GameSettings.settings_path = GameSettings.test_path()
-	GameSettings.remove_save_files()
+	DirAccess.remove_absolute(GameSettings.settings_path)
 
 
 func after_test() -> void:
-	GameSettings.remove_save_files()
+	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.opening_seen = _saved[0]
 	GameSettings.intro_seen = _saved[1]
 	GameSettings.story_replay = _saved[2]

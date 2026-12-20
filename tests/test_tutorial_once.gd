@@ -21,7 +21,7 @@ func _main(hero: StringName = &"yi_sun_sin") -> Node:
 ## 처음 설치처럼: 저장 파일을 비우고 안내를 켠 채 시작.
 func _fresh_install() -> void:
 	GameSettings.settings_path = GameSettings.test_path()
-	GameSettings.remove_save_files()
+	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.tutorial_enabled = true
 	GameSettings.tutorial_done = false
 	GameSettings.coach_seen = true  # 조작 안내 화면이 시험 입력을 막지 않게

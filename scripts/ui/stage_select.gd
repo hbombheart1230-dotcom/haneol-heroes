@@ -219,9 +219,7 @@ func press(w: int) -> bool:
 		return true
 	if w <= -10:  # 인장: 그 단계로 바꿔 저장하고 바로 그 전장에 (난이도 단추에도 보인다)
 		var e := seal_of(-10 - w)
-		if e == null or shown_state(-10 - w) != CampaignProgress.State.CLEARED:  # 연 뒤 환불 등으로 잠겼으면 인장도 못 씀
-			_refresh_seals()
-			queue_redraw()
+		if e == null:
 			return false
 		GameSettings.difficulty_id = e.id
 		GameSettings.save_settings()

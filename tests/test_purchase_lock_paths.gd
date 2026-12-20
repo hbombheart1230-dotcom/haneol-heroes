@@ -13,7 +13,7 @@ func before_test() -> void:
 	_old = [GameSettings.full_unlocked, GameSettings.settings_path, GameSettings.level_cleared, GameSettings.difficulty_id,
 		GameSettings.test_open_all, Loc.english, GameSettings.hero_cleared]
 	GameSettings.settings_path = GameSettings.test_path()
-	GameSettings.remove_save_files()
+	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.full_unlocked = false
 	GameSettings.level_cleared = {}
 	GameSettings.hero_cleared = {}  # 보통 깸으로 센다: 앞 스위트가 남긴 깸이 '조건 전' 단계를 흐리지 않게
@@ -25,7 +25,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	GameSettings.remove_save_files()
+	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.full_unlocked = _old[0]
 	GameSettings.settings_path = _old[1]
 	GameSettings.level_cleared = _old[2]

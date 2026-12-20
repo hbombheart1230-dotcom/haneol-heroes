@@ -11,13 +11,13 @@ func before_test() -> void:
 	_old = [GameSettings.settings_path, GameSettings.run_records, RunRecords.recording, Loc.english, GameSettings.hero_cleared,
 		GameSettings.level_cleared, GameSettings.difficulty_id]
 	GameSettings.settings_path = GameSettings.test_path()
-	GameSettings.remove_save_files()
+	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.run_records = {}
 	RunRecords.recording = true
 
 
 func after_test() -> void:
-	GameSettings.remove_save_files()
+	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.settings_path = _old[0]
 	GameSettings.run_records = _old[1]
 	RunRecords.recording = _old[2]

@@ -15,7 +15,7 @@ func before_test() -> void:
 func after_test() -> void:
 	Loc.apply(Loc.KO)  # 다른 시험에 영어가 새지 않게
 	GameSettings.language = ""
-	GameSettings.remove_save_files()
+	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.settings_path = _path
 
 
