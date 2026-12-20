@@ -19,9 +19,9 @@ var embers: PackedVector2Array = PackedVector2Array([
 	Vector2(-0.22, -0.3), Vector2(0.24, -0.28), Vector2(-0.12, -0.16), Vector2(0.14, -0.12),
 	Vector2(0.0, -0.4), Vector2(-0.26, -0.42), Vector2(0.28, -0.4), Vector2(0.05, -0.2),
 ])
-const SOOT := Color(0.09, 0.075, 0.07, 0.62)
-const EMBER := Color(0.48, 0.06, 0.035, 0.95)
-const EMBER_CORE := Color(0.78, 0.2, 0.06, 0.85)
+const SOOT := Color(0.24, 0.2, 0.18, 0.8)  # 그을음 연기: 검은 갑옷·어두운 바닥 위에서도 읽히는 회갈 먹빛
+const EMBER := Color(0.58, 0.07, 0.04, 0.95)
+const EMBER_CORE := Color(0.88, 0.26, 0.08, 0.9)
 const CYCLE := 2.4
 
 
@@ -40,7 +40,7 @@ func _draw() -> void:
 	for i in embers.size():
 		var f := 0.55 + 0.45 * sin(_t * (3.0 + i * 0.7) + i * 1.9)
 		var at := embers[i] * h
-		var r := h * (0.008 + 0.005 * float(i % 3))
+		var r := h * (0.014 + 0.007 * float(i % 3))  # 폰 x1에서 2~4px가 아니라 5~8px
 		b.blob(at, r * 1.6, Color(EMBER, EMBER.a * 0.55 * f), float(i) * 0.37, 0.3)  # 번진 잉걸 테
 		b.blob(at, r, Color(EMBER_CORE, EMBER_CORE.a * f), float(i) * 0.91, 0.25)
 	b.flush(self)
@@ -51,7 +51,7 @@ func _plume(s: BrushStrip, base: Vector2, k: float, seed: float) -> void:
 	var grow := clampf(k / 0.35, 0.0, 1.0)
 	var fade := 1.0 - clampf((k - 0.7) / 0.3, 0.0, 1.0)
 	var lift := maxf(k - 0.7, 0.0) * h * 0.25
-	var length := h * 0.42
+	var length := h * 0.5
 	var n := 12
 	s.cut()
 	for i in n + 1:
@@ -60,7 +60,7 @@ func _plume(s: BrushStrip, base: Vector2, k: float, seed: float) -> void:
 			break
 		var y := -u * length - lift
 		var x := sin(u * 5.0 + seed * 3.0 + _t * 1.3) * h * 0.035 * u + u * h * 0.05 * sin(seed * 7.0)
-		var w := h * lerpf(0.025, 0.11, u)
+		var w := h * lerpf(0.05, 0.2, u)
 		var at := base + Vector2(x, y)
 		var a := SOOT.a * fade * (1.0 - u * 0.85)
 		var c := Color(SOOT, a)

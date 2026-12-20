@@ -52,7 +52,7 @@ func _run() -> void:
 		if String(soda.sprite.animation) == "idle_2":
 			break
 	soda.process_mode = Node.PROCESS_MODE_DISABLED
-	player.global_position = feet + Vector2(170, -60)  # 영웅은 소다 발 옆 (화면 가운데가 소다 허리쯤)
+	player.global_position = feet + Vector2(70, 100)  # 영웅은 소다 발 앞 (가리지 않게, 온몸이 화면 안)
 	(player.get_node("Camera2D") as Camera2D).reset_smoothing()
 	await _wait(0.8)
 	print("[pose] %s" % soda.sprite.animation)
@@ -75,7 +75,7 @@ func _run() -> void:
 	quit()
 
 
-## 등 뒤 배 조각 (Codex image_gen, 초록 바탕은 미리 뺀 RGBA). 크기: 너비 ≈ 몸 키 0.8, 자리: 등 위 (발 기준 키 0.62).
+## 등 뒤 배 조각 (Codex image_gen, 초록 바탕은 미리 뺀 RGBA). 크기: 너비 ≈ 몸 키 0.95, 자리: 등 (발 기준 키 0.5).
 func _wreck() -> Sprite2D:
 	if not FileAccess.file_exists(WRECK):
 		return null
@@ -83,8 +83,8 @@ func _wreck() -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = ImageTexture.create_from_image(img)
 	var h := 660.0
-	s.scale = Vector2.ONE * (h * 0.8 / float(img.get_width()))
-	s.position = Vector2(0, -h * 0.62)
+	s.scale = Vector2.ONE * (h * 0.95 / float(img.get_width()))
+	s.position = Vector2(h * 0.05, -h * 0.5)
 	return s
 
 
