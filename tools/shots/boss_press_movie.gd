@@ -299,11 +299,13 @@ func _natural(sp: EnemySpawner, player: Player, e: Enemy, secs: float) -> void:
 func _counter_step(player: Player, e: Enemy, counter: int) -> bool:
 	var c := player.get_node_or_null("SkillCaster") as SkillCaster
 	var leg := int(e.get_meta(PilsalCounterAnswer.LEG, 0))
+	if OS.has_environment("HH_PRESS_DEBUG") and e.attack and e.attack.state == EnemyAttack.State.WINDUP and Engine.get_process_frames() % 6 == 0:
+		print("[press-dbg] leg %d timer %.2f locked %s fooled %s p %s dash %s hp %d" % [leg, e.attack._timer, e.has_meta(PilsalRange.LOCKED), e.has_meta(PilsalCounterAnswer.FOOLED), player.global_position.round(), player.is_dashing(), player.health.current])
 	if c and c.is_counter_open() and int(e.get_meta(PilsalCounterAnswer.WIN_LEG, -1)) == leg and not e.has_meta(PilsalCounterAnswer.MOVE_UNTIL):
 		if EnemyAttack.now_sec() >= float(e.get_meta(PilsalCounterAnswer.WIN_TO, 0.0)) - 0.2:  # 창 가운데쯤 누름
 			c.cast(SkillCaster.Slot.COUNTER)
-			print("[press-movie] counter at leg %d fooled %s ok %d" % [leg, e.has_meta(PilsalCounterAnswer.FOOLED), int(e.get_meta(PilsalCounterAnswer.OKS, 0))])
-	if counter == 5 and e.has_meta(PilsalCounterAnswer.FOOLED) and e.has_meta(PilsalRange.LOCKED) and not player.has_meta(&"press_out"):
+			print("[press-movie] counter at leg %d fooled %s ok %d frame %d" % [leg, e.has_meta(PilsalCounterAnswer.FOOLED), int(e.get_meta(PilsalCounterAnswer.OKS, 0)), Engine.get_frames_drawn()])
+	if counter == 5 and e.has_meta(PilsalCounterAnswer.FOOLED) and leg > 0 and e.has_meta(PilsalRange.LOCKED) and not player.has_meta(&"press_out"):  # 진짜 길이 그려진 뒤
 		if not player.has_meta(&"press_wait"):
 			player.set_meta(&"press_wait", EnemyAttack.now_sec() + 0.2)
 		elif EnemyAttack.now_sec() >= float(player.get_meta(&"press_wait")):

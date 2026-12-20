@@ -104,7 +104,7 @@ func counter_window(level: int) -> float:
 @export var bend_pause: float = 0.45
 ## 받아침 그림 (Codex image_gen, 시마즈만) · 크기(px) · 시간(초) · 막힌 몸이 영웅 쪽으로 밀리는 거리(px).
 @export var block_art: Texture2D
-@export var block_px: float = 380.0
+@export var block_px: float = 280.0
 @export var block_time: float = 0.6
 @export var block_nudge: float = 50.0
 @export_group("")

@@ -161,6 +161,7 @@ static func _next_leg(e: Enemy, d: PilsalAnswerData) -> void:
 	PilsalRange.clear(e)
 	PilsalRange.start(e)
 	PilsalRange.lock_before(e, a._timer - (PAD if _leg(e) != Leg.REAL else 0.0))
+	PilsalRange.tick(e)  # 남은 예고 < 굳기: 곧장 굳힘 ('내달려라') — 속았다 글이 그 뒤에 덮게
 	if e.has_meta(FOOLED) and _leg(e) == Leg.REAL:
 		BigBeatCueView.stagger(e, d.fooled_text, a._timer, 72, 0.2)  # '내달려라' 위에 다시 (12-20 메인)
 
@@ -197,7 +198,7 @@ static func blocked(e: Enemy, d: PilsalAnswerData) -> void:
 	var p := MetaRef.valid(e.target) as Node2D
 	var to := (p.global_position - e.global_position) if p else Vector2.DOWN
 	var dir := to.normalized() if to.length_squared() > 1.0 else Vector2.DOWN
-	var meet := e.global_position + dir * minf(to.length() * 0.5, e.body_radius * EnemySprite.look(e) * 1.4)
+	var meet := e.global_position + dir * minf(to.length() * 0.35, e.body_radius * EnemySprite.look(e) * 1.0)  # 시마즈 어깨 앞 (영웅을 덮지 않게)
 	if d and d.block_art:
 		PilsalBlockBurst.play(e.get_parent(), meet, dir, d)
 	if Feedback.instance:
