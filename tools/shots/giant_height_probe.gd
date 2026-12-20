@@ -64,8 +64,14 @@ func _run() -> void:
 			float(r["h"]) / maxf(float(hero["h"]), 1.0) * 100.0, r["h"], r["max"], e.has_meta(&"live3d_rig"), r["anim"], r["scale"]])
 		print("[t] %s %s" % [d.id, JSON.stringify(_tex(e))])
 		var gf := GiantForm.data_of(e)
+		var mm := e.sprite.material as ShaderMaterial
+		if mm:
+			print("[rim] %s w=%.2f halo=%.3f" % [d.id, float(mm.get_shader_parameter("rim_width")), float(mm.get_shader_parameter("halo_alpha"))])
 		if gf:
-			e.art_mult *= gf.look_mult
+			GiantForm.start(e)  # 실제 변신과 같게: 그림 × look_mult, 몸 × body_mult (그림 크기 = 몸 배율 × 그림 배율), 테두리 보정
+			GiantForm.of(e)._set_size(1.0)
+			if mm:
+				print("[rim] %s_grown w=%.2f halo=%.3f" % [d.id, float(mm.get_shader_parameter("rim_width")), float(mm.get_shader_parameter("halo_alpha"))])
 			await _wait(0.6)
 			var g := await _sample(e.sprite, String(d.id) + "_grown", out)
 			print("[h] %s_grown tier=%d rel=%.0f h=%.1f max=%.1f live=%s anim=%s scale=%.3f" % [d.id, tier,
