@@ -179,6 +179,7 @@ static func _find(d: EnemyData, nm: String) -> EnemyAttackData:
 ## walk_away (do=2): 답 대신 멀리 걸어 나간다 — 그래도 마지막 타는 반드시 맞아야 한다 (12-17).
 ## dash_out (do=3): 답은 안 하고, 범위가 굳으면 바깥쪽으로 내닫는다 → '피했다' (12-17 범위 규칙).
 ## counter 4 (시마즈 반격 12-20): 반격 창이 열리면 반격 기술 · 5: 어려움 페인트에 반격 → 속음 → 진짜 길이 굳으면 옆으로 내닫기.
+## 6: 띠가 다 안 찬 가짜(페인트·꺾임)는 참고, 다 찬 진짜 다리에만 반격 (12-20 박자 띠).
 func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, dash_out: bool = false, counter := 0) -> void:
 	var dashed := false
 	await _frames(330, func() -> void:  # 우두머리 등장 글이 걷힐 때까지
@@ -294,7 +295,11 @@ func _counter_step(player: Player, e: Enemy, counter: int) -> bool:
 	if OS.has_environment("HH_PRESS_DEBUG") and e.attack and e.attack.state == EnemyAttack.State.WINDUP and Engine.get_process_frames() % 6 == 0:
 		print("[press-dbg] leg %d timer %.2f locked %s fooled %s p %s dash %s hp %d" % [leg, e.attack._timer, e.has_meta(PilsalRange.LOCKED), e.has_meta(PilsalCounterAnswer.FOOLED), player.global_position.round(), player.is_dashing(), player.health.current])
 	if c and c.is_counter_open() and int(e.get_meta(PilsalCounterAnswer.WIN_LEG, -1)) == leg and not e.has_meta(PilsalCounterAnswer.MOVE_UNTIL):
-		if EnemyAttack.now_sec() >= float(e.get_meta(PilsalCounterAnswer.WIN_TO, 0.0)) - 0.2:  # 창 가운데쯤 누름
+		var legs: PackedInt32Array = e.get_meta(PilsalCounterAnswer.LEGS, PackedInt32Array([PilsalCounterAnswer.Leg.REAL]))
+		var fake := legs[clampi(leg, 0, legs.size() - 1)] != PilsalCounterAnswer.Leg.REAL
+		if counter == 6 and fake:  # 6: 띠가 멎은 가짜는 참고 진짜에만 (12-20 박자 띠)
+			pass
+		elif EnemyAttack.now_sec() >= float(e.get_meta(PilsalCounterAnswer.WIN_FROM, 0.0)) + 0.12:  # 띠가 다 차 단추가 빛난 직후 누름
 			c.cast(SkillCaster.Slot.COUNTER)
 			print("[press-movie] counter at leg %d fooled %s ok %d frame %d" % [leg, e.has_meta(PilsalCounterAnswer.FOOLED), int(e.get_meta(PilsalCounterAnswer.OKS, 0)), Engine.get_frames_drawn()])
 	if counter == 5 and e.has_meta(PilsalCounterAnswer.FOOLED) and leg > 0 and e.has_meta(PilsalRange.LOCKED) and not player.has_meta(&"press_out"):  # 진짜 길이 그려진 뒤
