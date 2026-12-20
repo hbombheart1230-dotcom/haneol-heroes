@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_7rh7t"]
 [ext_resource type="Script" path="res://scripts/art/live3d/live3d_attach_data.gd" id="att_script"]
-[ext_resource type="Texture2D" path="res://assets/live3d/murongxi/ice_shoulder.png" id="ice_sh"]
 [ext_resource type="Texture2D" path="res://assets/live3d/murongxi/ice_back.png" id="ice_bk"]
+[ext_resource type="Texture2D" path="res://assets/live3d/murongxi/ice_arm.png" id="ice_arm"]
 [ext_resource type="Script" path="res://scripts/data/ember_crack_data.gd" id="ember_script"]
 
 [sub_resource type="Resource" id="Ice_0"]
@@ -19,7 +19,7 @@ reveal_at = 0.0
 [sub_resource type="Resource" id="Ice_1"]
 script = ExtResource("att_script")
 bone = "RightArm"
-texture = ExtResource("ice_sh")
+texture = ExtResource("ice_arm")
 height = 0.5
 offset = Vector3(0, 0.05, 0)
 flip_h = false
@@ -30,7 +30,7 @@ reveal_at = 0.12
 [sub_resource type="Resource" id="Ice_2"]
 script = ExtResource("att_script")
 bone = "LeftArm"
-texture = ExtResource("ice_sh")
+texture = ExtResource("ice_arm")
 height = 0.5
 offset = Vector3(0, 0.05, 0)
 flip_h = true
@@ -41,7 +41,7 @@ reveal_at = 0.2
 [sub_resource type="Resource" id="Ice_3"]
 script = ExtResource("att_script")
 bone = "RightForeArm"
-texture = ExtResource("ice_sh")
+texture = ExtResource("ice_arm")
 height = 0.38
 offset = Vector3(0, 0, 0)
 flip_h = false
@@ -52,7 +52,7 @@ reveal_at = 0.32
 [sub_resource type="Resource" id="Ice_4"]
 script = ExtResource("att_script")
 bone = "LeftForeArm"
-texture = ExtResource("ice_sh")
+texture = ExtResource("ice_arm")
 height = 0.38
 offset = Vector3(0, 0, 0)
 flip_h = true
