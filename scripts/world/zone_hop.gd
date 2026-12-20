@@ -219,7 +219,7 @@ func _enter(p: Player, exit: Vector2) -> void:
 	p.global_position = z.entry - exit * feel.land_dist
 	for c in p.get_tree().get_nodes_in_group(CritterSkill.GROUP):  # 사임당 풀벌레는 영웅을 따라 넘어온다
 		if c is Node2D:
-			(c as Node2D).global_position = z.entry + Vector2(randf_range(-60, 60), randf_range(-40, 40))
+			(c as Node2D).global_position = z.entry + Vector2(FightRng.range_f(-60, 60), FightRng.range_f(-40, 40))
 	var cam := p.get_node_or_null("Camera2D") as Camera2D
 	if cam:
 		cam.position_smoothing_enabled = false  # 내려오는 동안 화면이 영웅에 붙어 있게 (착지 뒤 따라잡느라 미끄러져 보이지 않게)

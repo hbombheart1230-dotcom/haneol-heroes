@@ -108,7 +108,7 @@ func _omen() -> void:
 		return
 	if data.omen_vfx:
 		var r := boss.body_radius * EnemySprite.look(boss)
-		var at := boss.global_position + Vector2.from_angle(randf() * TAU) * r * randf_range(0.4, 1.1)
+		var at := boss.global_position + Vector2.from_angle(VfxRng.f() * TAU) * r * VfxRng.range_f(0.4, 1.1)
 		Feedback.vfx_burst(data.omen_vfx, at, Vector2.UP)
 	if data.omen_shake > 0.0:
 		Feedback.shake(data.omen_shake)

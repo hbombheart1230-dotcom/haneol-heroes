@@ -76,13 +76,13 @@ static func first_look(sim: BossSim, a: EnemyAttack, list: Array) -> bool:
 		var oa: EnemyAttack = o.attack
 		if oa and oa.state == EnemyAttack.State.WINDUP and visible(sim, o):
 			n += 1
-	var delay := randf_range(REACT_MIN, REACT_MAX)
+	var delay := FightRng.range_f(REACT_MIN, REACT_MAX)
 	var left := a.windup_left() - delay
 	_notice[a] = left
-	_judge[a] = [delay, randf_range(1.0 - EDGE_ERR, 1.0 + EDGE_ERR)]
+	_judge[a] = [delay, FightRng.range_f(1.0 - EDGE_ERR, 1.0 + EDGE_ERR)]
 	_seen_dir[a] = a.aim_dir
 	var p := FightSense.crowd_share(sim.miss_rate, CROWD, n, MISS_CAP) if sim.miss_rate > 0.0 else 0.0  # miss 0이면 붐빔 몫도 0 (알려진 측정 버릇, 고치지 않음 12-20)
-	return randf() < p or left <= LATE
+	return FightRng.f() < p or left <= LATE
 
 
 ## 피할 때 (남은 예고가 이것 이하가 되면): 봇 REACT와 알아챈 때 중 늦은 쪽.
@@ -91,7 +91,7 @@ static func react_at(a: EnemyAttack) -> float:
 
 
 static func aim(dir: Vector2) -> Vector2:
-	return dir.rotated(deg_to_rad(randf_range(-AIM_ERR_DEG, AIM_ERR_DEG)))
+	return dir.rotated(deg_to_rad(FightRng.range_f(-AIM_ERR_DEG, AIM_ERR_DEG)))
 
 
 ## 사람이 보기에 이 예고를 맞을지 (SimDodge.sees 대신). 바닥을 알면 실제 영역, 모르면 몸짓으로 짐작한 끝.
@@ -119,7 +119,7 @@ static func believed_pos(a: EnemyAttack, p: Vector2) -> Vector2:
 	if absf(ang) < deg_to_rad(TURN_SEE_DEG):
 		return p
 	if not _turn.has(a):
-		_turn[a] = [a.windup_left(), randf_range(REACT_MIN, REACT_MAX)]
+		_turn[a] = [a.windup_left(), FightRng.range_f(REACT_MIN, REACT_MAX)]
 	var t: Array = _turn[a]
 	if float(t[0]) - a.windup_left() >= float(t[1]):  # 다시 알아챔: 새 방향으로 고침
 		_seen_dir[a] = a.aim_dir
@@ -160,7 +160,7 @@ static func may_hit(boss: Enemy, now: float) -> bool:
 	var n := int(boss.get_meta(BossCheckWindows.OPENED, 0))
 	var w: Array = _win.get(boss, [-1, INF])
 	if int(w[0]) != n:
-		w = [n, now + randf_range(READ_MIN, READ_MAX)]
+		w = [n, now + FightRng.range_f(READ_MIN, READ_MAX)]
 		_win[boss] = w
 	return now >= float(w[1])
 

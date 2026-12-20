@@ -79,7 +79,7 @@ func _run(kinds: Array, tap: bool, s: int, chase: bool = false) -> Array:
 	# 물리 프레임 안에서 돌린다: move_and_slide는 물리 프레임 밖에서 부르면 실제 화면 프레임 delta를 써서
 	# 기계·부하마다 이동량이 달라졌다 (실행마다 결과가 바뀌던 원인). 한 물리 프레임 안에서 고정 DT로 끝까지 돈다.
 	await get_tree().physics_frame
-	seed(s)
+	FightRng.seed_run(s)
 	_rng.seed = s
 	_t = 0.0
 	_spawned = 0

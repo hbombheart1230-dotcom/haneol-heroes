@@ -5,7 +5,7 @@ extends RefCounted
 
 
 static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -> void:
-	seed(sd)
+	FightRng.seed_run(sd)
 	s._t = 0.0
 	s._spawned = 0
 	EnemyAttack.clock = func() -> float: return s._t

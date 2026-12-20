@@ -18,7 +18,7 @@ func after_test() -> void:
 ## 앞 무리 24마리에 한 번 쏜다 (test_sejong_charge_report와 같은 판). [맞은 적 수, 준 피해, 적 목록].
 func _cast(c: float, s: int, shower := true) -> Array:
 	BossSim.reset_globals()
-	seed(s)
+	FightRng.seed_run(s)
 	var kept := {}
 	for n in get_children():
 		kept[n] = true

@@ -126,7 +126,7 @@ func tick_hop(delta: float, dir: Vector2, busy: bool) -> Vector2:
 	if _hop_cd <= 0.0 and not busy and (beh.hop_stop <= 0.0 or dir.length_squared() > 0.0025):  # hop_stop 안이면 제자리 (거인 오이당)
 		_hop_cd = beh.hop_interval
 		_hop_left = beh.hop_time
-		var swerve := deg_to_rad(randf_range(-beh.hop_swerve_deg, beh.hop_swerve_deg))
+		var swerve := deg_to_rad(FightRng.range_f(-beh.hop_swerve_deg, beh.hop_swerve_deg))
 		var base := dir
 		if beh.hop_around:  # 옆으로, 뛸 때마다 반대쪽 (거리 유지 고리를 깨지 않게)
 			_strafe_side = -_strafe_side
