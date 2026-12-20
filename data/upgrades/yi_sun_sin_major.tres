@@ -15,7 +15,7 @@
 [sub_resource type="Resource" id="Mod_major_whirl_0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"whirl_time"
+property = &"recut_time"
 op = 0
 value = 2.0
 
@@ -24,9 +24,9 @@ script = ExtResource("2_up")
 vfx_level_gain = 3
 id = &"major_whirl"
 form_of = &"tap"
-title = "해룡참 · 소용돌이"
-description = "베고 난 자리에 2초간
-적을 끌어당기는 소용돌이"
+title = "해룡참 · 거듭 베기"
+description = "벤 자리를 2초 동안
+0.3초마다 다시 벤다"
 icon = ExtResource("icon_major_whirl")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
@@ -37,22 +37,30 @@ branch = &"blade"
 [sub_resource type="Resource" id="Mod_major_burst_0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"end_burst_radius"
+property = &"width"
+op = 1
+value = 1.5
+
+[sub_resource type="Resource" id="Mod_major_burst_1"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"last_bonus_damage"
 op = 0
-value = 150.0
+value = 30.0
 
 [sub_resource type="Resource" id="Up_major_burst"]
 script = ExtResource("2_up")
 vfx_level_gain = 3
 id = &"major_burst"
 form_of = &"dash"
-title = "파도격 · 물보라"
-description = "물길 끝에서 크게 터진다"
+title = "파도격 · 넓은 파도"
+description = "물결 폭 1.5배,
+마지막 타가 더 세다"
 icon = ExtResource("icon_major_burst")
 color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 1
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_burst_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_burst_0"), SubResource("Mod_major_burst_1")])
 branch = &"wave"
 
 [sub_resource type="Resource" id="Mod_major_triple_0"]
@@ -89,8 +97,8 @@ vfx_level_gain = 3
 id = &"major_radial"
 form_of = &"counter"
 title = "울돌목 · 사방 검기"
-description = "반격 때 여덟 방향으로
-관통 검기"
+description = "반격 때 앞 부채로
+곧은 관통 검기 여덟 줄"
 icon = ExtResource("icon_major_radial")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1
@@ -132,9 +140,9 @@ script = ExtResource("2_up")
 vfx_level_gain = 3
 id = &"major_trail"
 form_of = &"dash"
-title = "파도격 · 물길 남김"
-description = "지나간 자리에 4초간 물길이 남고
-다음 파도격마다 물길이 다시 친다"
+title = "파도격 · 되짚어 베기"
+description = "4초 안에 다시 쓰면
+지난 길을 한 번 더 벤다"
 icon = ExtResource("icon_major_trail")
 color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 1
@@ -174,9 +182,9 @@ branch = &"wave"
 [sub_resource type="Resource" id="Mod_major_ring_0"]
 script = ExtResource("3_mod")
 target = &"counter"
-property = &"cone_deg"
+property = &"radius"
 op = 0
-value = 220.0
+value = 60.0
 
 [sub_resource type="Resource" id="Mod_major_ring_1"]
 script = ExtResource("3_mod")
@@ -190,9 +198,9 @@ script = ExtResource("2_up")
 vfx_level_gain = 3
 id = &"major_ring"
 form_of = &"counter"
-title = "울돌목 · 휘돌이"
-description = "반격이 사방을 휘돌며
-여섯 번 벤다"
+title = "울돌목 · 여섯 칼"
+description = "반격이 앞을 여섯 번
+더 멀리 벤다"
 icon = ExtResource("icon_major_ring")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1

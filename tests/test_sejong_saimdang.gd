@@ -97,7 +97,7 @@ func test_jeongeum_orbit_hits_each_enemy_on_interval() -> void:
 	var s: JeongeumSkill = SJ.kit.tap.duplicate()
 	var e := _enemy_at(Vector2(s.radius, 0))
 	s.cast(ctx, 0.0)
-	var rings := _of(OrbitGlyphs)
+	var rings := _of(OrbitGlyphs).filter(func(o: OrbitGlyphs) -> bool: return not o.show_only)  # 띠 줄(보이기만)은 빼고 (12-18)
 	assert_int(rings.size()).is_equal(1)
 	var o: OrbitGlyphs = rings[0]
 	for i in 90:
@@ -106,7 +106,7 @@ func test_jeongeum_orbit_hits_each_enemy_on_interval() -> void:
 	assert_int(e.health.current).is_less(e.health.max)
 	s.outer_radius = 190.0
 	s.cast(ctx, 0.0)
-	assert_int(_of(OrbitGlyphs).size()).is_equal(3)
+	assert_int(_of(OrbitGlyphs).filter(func(o: OrbitGlyphs) -> bool: return not o.show_only).size()).is_equal(3)
 
 
 func test_meteor_falls_after_delay_and_stuns() -> void:

@@ -53,7 +53,7 @@ static func data_of(e: Enemy) -> GallopData:
 
 
 static func of(e: Enemy) -> GallopRun:
-	var g: GallopRun = e.get_meta(META, null)
+	var g: GallopRun = e.get_meta(META) if e.has_meta(META) else null
 	if g == null:
 		g = GallopRun.new()
 		e.set_meta(META, g)

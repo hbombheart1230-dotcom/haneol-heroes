@@ -85,7 +85,8 @@ func test_orbit_glyphs_over_enemies_and_write_ticks() -> void:
 
 func test_pado_pillar_art_only() -> void:
 	var s := _skill("res://data/heroes/yi_sun_sin.tres", &"pado") as PadoSkill
-	assert_object(s.pillar_vfx).is_not_null()
+	assert_object(s.pillar_vfx).is_null()  # 12-18 '칼질 우선': 물기둥 그림 지움, 흔들림은 남음
+	assert_float(s.pillar_shake).is_greater(0.0)
 	assert_int(s.damage_per_hit).is_equal(10)
 	var bare := PadoSkill.new()
 	assert_bool(bare.pillar(SkillContext.new(), Vector2.ZERO)).is_false()

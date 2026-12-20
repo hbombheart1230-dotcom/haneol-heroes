@@ -60,6 +60,19 @@ var bloom_chase: float = 6.0
 var bloom_boost: float = 0.6
 var _bloom: GlyphBloom
 
+## 글자 띠 (사용자 12-18 "글자 크기 확 줄이고 띠를 늘려줘"): 판정 점 수 (0 = 글자 수). 그림 글자를 촘촘히 늘려도 판정은 예전 자리·수 그대로.
+var hit_count: int = 0
+## 그림 글자만 고리에서 바깥(+)·안(-)으로 이만큼(px) 옮겨 그린다 (판정 점은 radius 그대로, 띠의 한 줄).
+var draw_offset: float = 0.0
+## 이 줄 밑 가는 먹 고리선 (알파 0이면 없음): 글자 밑(가운데 쪽)에 깔리는 밑줄.
+var row_line: Color = Color(0, 0, 0, 0)
+## 호 조각 (메인 12-20 '고리를 따라 쓰인 문장'): 0보다 크면 글자를 이 수의 조각으로 나눠 조각 안에서 arc_step(라디안) 간격으로 촘촘히,
+## 조각 사이는 비움. arc_phase = 조각 시작 각 밀기. tangent = 글자를 고리 접선으로 세움 (윗쪽이 바깥).
+var arcs: int = 0
+var arc_step: float = 0.0
+var arc_phase: float = 0.0
+var tangent: bool = false
+
 ## 따라가는 적(가운데)도 hit_interval마다 친다. 두 겹 고리의 바깥 고리는 끈다 (피해가 두 배가 되지 않게).
 var hit_core: bool = true
 
@@ -92,7 +105,7 @@ static func write_progress(age: float, i: int, stagger: float, write: float) -> 
 
 func glyph_positions() -> PackedVector2Array:
 	var out := PackedVector2Array()
-	var n := maxi(glyphs.length(), 1)
+	var n := hit_count if hit_count > 0 else maxi(glyphs.length(), 1)
 	for i in n:
 		out.append(global_position + Vector2.from_angle(_age * spin_speed + TAU * i / n) * radius)
 	return out
@@ -155,7 +168,10 @@ func _show_bloom() -> int:
 	var fade := clampf((duration - _age) / 0.4, 0.0, 1.0)
 	var pts := PackedVector2Array()
 	var al := PackedFloat32Array()
+	var every := maxi(n / hit_count, 1) if hit_count > 0 else 1  # 촘촘한 띠: 빛은 판정 점 몫 글자에만 (다 빛나면 금 덩어리)
 	for i in n:
+		if i % every != 0:
+			continue
 		var w := write_progress(_age, i, glyph_stagger, glyph_write)
 		pts.append(_glyph_at(i, n))
 		al.append(GlyphBloom.strength(w, _age - glyph_stagger * i - glyph_write, i, n, _age * bloom_chase,
@@ -171,9 +187,10 @@ func _strokes_on() -> bool:
 ## 글자가 써지기 시작할 때마다 '탁' (write_sfx). 반환: 지금까지 낸 수 (시험).
 func _write_sounds() -> int:
 	var n := maxi(glyphs.length(), 1)
+	var every := maxi(n / hit_count, 1) if hit_count > 0 else 1  # 촘촘한 띠: '탁'은 판정 점 수만큼만
 	while _written < n and write_progress(_age, _written, glyph_stagger, glyph_write) > 0.0:
-		if write_sfx != &"" and Feedback.instance:
-			Feedback.instance.play(write_sfx, 0.0, 1.0 + write_pitch_step * _written)
+		if write_sfx != &"" and Feedback.instance and _written % every == 0:
+			Feedback.instance.play(write_sfx, 0.0, 1.0 + write_pitch_step * (_written / every))
 		_written += 1
 	return _written
 
@@ -186,8 +203,11 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, _age * spin_speed * 0.5 - (1.0 - grow) * 1.2, Vector2.ONE)
 		draw_texture_rect(art, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(1, 1, 1, art_alpha * fade * grow))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	else:
-		InkPaint.ring(self, Vector2.ZERO, radius, Color(ring_color, ring_color.a * fade))  # 그림 없을 때는 얇은 붓 고리만 (원판 없음)
+	elif ring_color.a > 0.0:
+		InkPaint.ring(self, Vector2.ZERO, radius, Color(ring_color, ring_color.a * fade))
+	if row_line.a > 0.0:  # 띠 줄 먹 고리선: 글자보다 먼저 써지며 펼쳐진다
+		var under := radius + draw_offset - GLYPH_PX * glyph_scale * 0.55
+		InkPaint.ring(self, Vector2.ZERO, under * lerpf(0.85, 1.0, grow), Color(row_line, row_line.a * fade * grow))  # 그림 없을 때는 얇은 붓 고리만 (원판 없음)
 	var n := glyphs.length()
 	if n == 0:
 		return
@@ -246,10 +266,25 @@ func _draw_strokes(n: int, fade: float) -> void:
 		_ink[i].show_at(at, w, Color(d.wash, d.wash.a * fade))
 		_ink[n + i].show_at(at, w, Color(d.ink, d.ink.a * fade))
 		_ink[2 * n + i].show_at(at, w, col)
+		if tangent:
+			var rot := _glyph_angle(i, n) + PI * 0.5
+			for k in 3:
+				_ink[k * n + i].rotation = rot
 
 
 func _glyph_at(i: int, n: int) -> Vector2:
-	return Vector2.from_angle(_age * spin_speed + TAU * i / n) * radius
+	return Vector2.from_angle(_glyph_angle(i, n)) * (radius + draw_offset)
+
+
+## 글자 i의 각: 고르게 한 바퀴, 또는 호 조각(arcs) 안에서 arc_step 간격. 순수 계산 (_age·spin 포함).
+func _glyph_angle(i: int, n: int) -> float:
+	var base := _age * spin_speed
+	if arcs <= 0 or arc_step <= 0.0:
+		return base + TAU * i / n
+	var m := ceili(float(n) / arcs)
+	var s := i / m
+	var mm := mini(m, n - s * m)
+	return base + arc_phase + TAU * s / arcs + (i % m - (mm - 1) * 0.5) * arc_step
 
 
 ## 고리를 지금 끝낸다: 끝마무리(finale)가 있으면 이 자리에서 한 번 부르고 지운다 (다 돈 때·겹침 상한으로 지울 때 같은 길).

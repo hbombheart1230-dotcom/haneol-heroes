@@ -51,7 +51,7 @@ func _run() -> void:
 			if en:
 				en.set_physics_process(false)
 		if scene == "whirl":
-			player.hero.kit.tap.set("whirl_time", 2.0)
+			player.hero.kit.tap.set("recut_time", 2.0)  # 12-18 소용돌이 → 거듭 베기
 	for i in 200:  # 물결 띠·우두머리 등장이 걷힐 때까지
 		await physics_frame
 		if boss and is_instance_valid(boss):

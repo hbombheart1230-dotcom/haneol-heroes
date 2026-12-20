@@ -10,6 +10,8 @@ class VsRunSim extends RunSim:
 
 	func _sample(list: Array) -> void:
 		super._sample(list)
+		if tally.spawner == null:
+			tally.spawner = spawner  # 화면 밖 기준 = sim_human (카메라 없으면 미측정)
 		tally.wave = _wave_key()
 		tally.tick(list, player)
 
@@ -79,7 +81,8 @@ func _all(st: StageTheme, stage_id: String, kind: String, hero: String = "") -> 
 			var out := {"result": "WIN" if r["won"] else ("LOSE" if r["lost"] else "TIMEOUT"), "total": r["total"],
 				"boss_at": r["wave_time"] if float(r["boss_time"]) > 0.0 or r["won"] else -1.0, "boss": r["boss_time"],
 				"hp": sim.player.health.current, "max_hp": sim.player.health.max, "level": r["level"], "potions": pots[0],
-				"hops": 0, "died": r["died_in"]}
+				"hops": r.get("zone_hops", -1), "died": r["died_in"], "_meta": {"mode": kind, "diff": ["normal", "hard", "hell"][clampi(sim.level, 0, 2)],
+				"view": "%dx%d" % [get_tree().root.size.x, get_tree().root.size.y], "speed": "-", "limit": "-", "cards": "first"}}
 			sim.tally.write(out)
 			print(VsTally.line(kind, stage, float(m), int(s), out) + " | picks %s" % ", ".join(r["picks"]))
 			print(sim.tally.hits_line(kind, stage, float(m), int(s)))

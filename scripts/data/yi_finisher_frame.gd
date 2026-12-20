@@ -1,6 +1,6 @@
 class_name YiFinisherFrame
 extends Resource
-## 순신 효과 사임당식 (12-18 사용자 '사임당식으로 전부', 12-20 확정): 판정을 hit_window초 안에 모으고, 4타 칼 박힘 멈춤을 첫 닿음 대신 마지막 판정(정점)에.
+## 순신 효과 사임당식 (12-18 사용자 '사임당식으로 전부', 12-20 스위치 접음): 판정을 hit_window초 안에 모으고, 4타 칼 박힘 멈춤을 첫 닿음 대신 마지막 판정(정점)에.
 ## 그림(용·띠·터짐)은 맞기 직전까지 칠해져 맞는 순간 가장 굵고 진하고,
 ## 맞은 뒤 꼬리부터 갉아지며 마름 (YiSwingStroke, SwingStripData). 통째로 움직이던 한 장 그림(끝 해일·검기)은 띠로.
 
@@ -16,7 +16,7 @@ const PATH := "res://data/feel/yi_finisher_frame.tres"
 ## 정점 박자만 (여러 장 터짐 + 물방울).
 @export var clean_beats: FxBeatSeq
 @export_group("사임당식")
-## 기술 그림(칼줄·큰 초승달)을 사임당 방식으로 그린다: 판정 순간이 획 가운데가 되게 미리 그어지기 시작해
+## 정리판과 같은 기술 그림(칼줄·큰 초승달)을 사임당 방식으로 그린다: 판정 순간이 획 가운데가 되게 미리 그어지기 시작해
 ## 칠함 곡선으로 자라고, 판정 순간 가장 굵고 진하며, 지나면 끝이 가늘어지며 마른다 (SwingStripData).
 @export var swing_cut: SwingStripData
 @export var swing_final: SwingStripData
@@ -34,10 +34,13 @@ const PATH := "res://data/feel/yi_finisher_frame.tres"
 @export var swing_wave_rim_k: float = 1.14
 @export var swing_wave_rim_bright: float = 0.06
 
-## 맞는 순간 최대 (12-18 메인 가, StrikePeak): 이 색 띠(순신 ramp)의 터짐 그림은 다 큰 크기로 바로 나와
-## 수명의 peak_hold 몫 동안 머문 뒤 가장자리부터 갉아짐.
-@export var peak_ramp: VfxRamp
-@export var peak_hold: float = 0.3
+## 사임당 방식 (12-18 메인 'saimdang_method.md 값 그대로'): 띠는 brush_draw초에 꼬리 → 머리로 칠함 곡선 펼침, 맞은 뒤
+## max(정리판 수명, brush_after)초 머물며 꼬리부터 마름; 터짐 그림은 수명 동안 1.0 → brush_grow로 부풂 (StrikePeak).
+@export var brush_draw: float = 0.24
+@export var brush_after: float = 0.3
+@export var brush_grow: float = 1.35
+## 노드 그림(먹 용·울돌목 물살)만 brush_after에 더 머무는 시간 (astra 12-19 '용 몸통 60~90ms 더'; 띠 값은 사임당 그대로).
+@export var brush_node_extra: float = 0.08
 
 static var _d: YiFinisherFrame
 

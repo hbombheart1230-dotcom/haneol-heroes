@@ -64,7 +64,7 @@ func test_both_branches_have_their_reward_card() -> void:
 	assert_float(HERO.kit.charge.get(&"path_time")).is_equal(0.0)
 	assert_float(HERO.kit.tap.get(&"counter_follow_ratio")).is_equal(0.0)
 	assert_int(HERO.kit.tap.get(&"finish_blades")).is_equal(0)
-	assert_object((HERO.kit.charge as BladeStormSkill).path_tex).is_not_null()  # 칼바람 물길은 test_blade_storm
+	assert_object((HERO.kit.charge as BladeStormSkill).path_tex).is_null()  # 12-18 '칼질 우선' 되짚어 베기: 남는 물길 그림 없음 (판정만)
 
 
 func test_haeil_leaves_a_path_only_with_the_card() -> void:

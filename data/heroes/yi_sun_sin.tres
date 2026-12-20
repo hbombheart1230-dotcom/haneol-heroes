@@ -20,22 +20,18 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/counter.png" id="i_counter"]
 [ext_resource type="Resource" path="res://data/intro/story_yi_sun_sin.tres" id="story"]
 [ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_cast.tres" id="vfx_cast"]
-[ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_hit.tres" id="vfx_hit"]
+[ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_hit_blade.tres" id="vfx_hit"]
 [ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_impact.tres" id="vfx_impact"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_haeryong.tres" id="vs_haeryong"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_pado.tres" id="vs_pado"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_pado_burst.tres" id="vs_pado_burst"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_haeil.tres" id="vs_haeil"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_counter.tres" id="vs_counter"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="jet_wave"]
+[ext_resource type="Resource" path="res://data/heroes/look/yi_uldolmok_current.tres" id="uldolmok_current"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_lunge.tres" id="bm_lunge"]
 [ext_resource type="Resource" path="res://data/heroes/fan/yi_sun_sin_haeryong_fan.tres" id="fan_haeryong"]
 [ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin.tres" id="ink_dragon"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/haeryong_beats_d.tres" id="haeryong_beats"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/pado_beats_d.tres" id="pado_beats"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/kalbaram_beats_d.tres" id="kalbaram_beats"]
-[ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_hit_counter.tres" id="vfx_hit_counter"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/uldolmok_beats.tres" id="uldolmok_beats"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_blink.tres" id="bm_blink"]
 [ext_resource type="Resource" path="res://data/heroes/dash/yi_sun_sin.tres" id="dash_style"]
 [ext_resource type="Texture2D" path="res://assets/vfx/proj_water.png" id="proj_art"]
@@ -43,8 +39,6 @@
 [ext_resource type="Resource" path="res://data/heroes/charge/yi_sun_sin.tres" id="charge_marker"]
 [ext_resource type="Texture2D" path="res://assets/vfx/tidal_crest.png" id="art_tidal_crest_1"]
 [ext_resource type="Texture2D" path="res://assets/vfx/yi/brush_blade.png" id="art_brush_blade"]
-[ext_resource type="Texture2D" path="res://assets/vfx/yi/brush_stroke_body.png" id="brush_stroke"]
-[ext_resource type="Resource" path="res://data/heroes/look/yi_whirl_stroke.tres" id="brush_data"]
 
 [ext_resource type="Script" path="res://scripts/data/charge_scaling.gd" id="cs_charge"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="wave_band"]
@@ -61,9 +55,7 @@
 [ext_resource type="Resource" path="res://data/heroes/dash_trail/yi_sun_sin.tres" id="dash_trail"]
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/yi_sun_sin.tres" id="select_aura"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_pado_pillar.tres" id="vs_pado_pillar"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_sun_sin.tres" id="look_growth"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/whirl.tres" id="yi_whirl"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/fan.tres" id="yi_fan_layers"]
 
 [sub_resource type="Resource" id="Attack_yi"]
@@ -137,14 +129,11 @@ hero_over_fx = true
 body_motion = ExtResource("bm_lunge")
 fan = ExtResource("fan_haeryong")
 dragon = ExtResource("ink_dragon")
-whirl_vfx = ExtResource("yi_whirl")
-whirl_stroke = ExtResource("brush_data")
 fan_layers = ExtResource("yi_fan_layers")
 fx_beats = ExtResource("haeryong_beats")
 
 [sub_resource type="Resource" id="Skill_pado"]
 script = ExtResource("5_pado")
-fx_beats = ExtResource("pado_beats")
 counter_tags = PackedStringArray("line")
 growth = true
 top_plus_props = PackedStringArray("hit_count")
@@ -164,12 +153,10 @@ vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 hit_vfx_once = true
 vfx_impact = ExtResource("vs_pado")
-end_burst_vfx = ExtResource("vs_pado_burst")
+impact_art = false
 hit_band_grow = 0.35
-pillar_vfx = ExtResource("vs_pado_pillar")
 pillar_shake = 0.2
 pillar_sfx = &"mat_water"
-leave_path_tex = ExtResource("brush_stroke")
 sfx_layers = Array[StringName]([&"gugak_buk"])
 cast_anim = &"cast_dash"
 range_rings = false
@@ -194,7 +181,6 @@ growth_damage = PackedFloat32Array(1, 1.1, 1.2, 1.4, 1.55)
 
 [sub_resource type="Resource" id="Skill_haeil"]
 script = ExtResource("6_storm")
-fx_beats = ExtResource("kalbaram_beats")
 counter_tags = PackedStringArray("big")
 growth = true
 top_plus_props = PackedStringArray("extra_waves")
@@ -213,6 +199,7 @@ vfx_cast = ExtResource("vs_haeil")
 vfx_hit = ExtResource("vfx_hit")
 hit_vfx_once = true
 vfx_impact = ExtResource("vfx_impact")
+impact_art = false
 charge_aim = true
 charge_scaling = SubResource("Scaling_haeil")
 sfx_layers = Array[StringName]([&"gugak_buk"])
@@ -224,8 +211,9 @@ finish_wave = ExtResource("art_tidal_crest_1")
 finish_life = 0.6
 finish_harm = 0.4
 finish_tail_by_stage = PackedFloat32Array(1, 1, 1, 1, 1.6)
-path_tex = ExtResource("brush_stroke")
 look = ExtResource("storm_look")
+accel = Vector2(1.3, 0.65)
+final_pause_s = 0.115
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("7_counter")
@@ -250,9 +238,10 @@ impact_fit = 0.4
 vfx_ahead = 0.68
 vfx_fit = 0.36
 vfx_cast = ExtResource("vfx_cast")
-vfx_hit = ExtResource("vfx_hit_counter")
+vfx_hit = ExtResource("vfx_hit")
 hit_vfx_once = true
 vfx_impact = ExtResource("vs_counter")
+impact_art = false
 blade_art = ExtResource("art_brush_blade")
 sfx_layers = Array[StringName]([&"gugak_buk", &"gugak_big"])
 sfx_layer_stages = PackedInt32Array(0, 3)
@@ -261,13 +250,13 @@ hero_over_fx = true
 cast_lead = 0.06
 body_motion = ExtResource("bm_blink")
 jet_tex = ExtResource("jet_wave")
+jet_current = ExtResource("uldolmok_current")
 jet_width = 200.0
 jet_core = 0.0
 jet_by_stage = PackedFloat32Array(1.3, 1.35, 1.4, 1.45, 1.5)
 ring_by_stage = PackedFloat32Array(1.1, 1.15, 1.2, 1.25, 1.3)
 dragon = ExtResource("ink_dragon")
 dragon_from_stage = -1
-fx_beats = ExtResource("uldolmok_beats")
 
 [sub_resource type="Resource" id="Kit_yi"]
 script = ExtResource("3_kit")

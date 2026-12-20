@@ -134,3 +134,28 @@ func test_yi_later_cuts_keep_cast_time_multiplier() -> void:
 	for i in 30:
 		await get_tree().physics_frame
 	assert_int(_lost(e)).is_equal(90)  # 60 × 1.5 그대로
+
+
+## 울돌목 휘감아 도는 물살 (12-18 사용자): 물줄기 = 판정 길을 축으로 감기는 가닥 (그림만). 가닥은 길 따라 나아가고
+## 감김 폭 안에 머물며, 몸 쪽은 좁게 모여 시작한다. 겉 끝(감김 + 가닥 반폭)은 예전 곧은 띠 반폭쯤.
+func test_yi_uldolmok_current_twists_along_hit_path() -> void:
+	var c := YI.kit.counter as CounterSlashSkill
+	assert_object(c.jet_current).is_not_null()
+	assert_int(c.jet_strands).is_greater_equal(2)
+	assert_float(c.jet_twist_k + c.jet_strand_k * 0.5).is_between(0.4, 0.6)
+	var fx: BrushArcFx = auto_free(BrushArcFx.new())
+	fx.line = true
+	fx.dir = Vector2.RIGHT
+	fx.reach = 300.0
+	fx.twist_px = 50.0
+	fx.twist_turns = 1.25
+	fx.twist_phase = 0.7
+	var wiggle := 0.0
+	for i in 21:
+		var p := i / 20.0
+		var at := fx.point(p)
+		assert_float(at.x).is_equal_approx(300.0 * p, 0.01)
+		assert_float(absf(at.y)).is_less_equal(50.0 + 0.01)
+		wiggle = maxf(wiggle, absf(at.y))
+	assert_float(wiggle).is_greater(30.0)  # 곧은 띠가 아니다
+	assert_float(absf(fx.point(0.0).y)).is_less_equal(50.0 * BrushArcFx.ENV_START + 0.01)

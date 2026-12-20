@@ -172,3 +172,39 @@ func test_burning_count_and_version_follow_every_state_change() -> void:
 	g.ignite(g.at[1], 1.0)
 	g.douse(g.at[1], 500.0)
 	assert_int(g.burning).is_equal(0)
+
+
+## 사용자 20.16 '전장 효과 얼룩' (12-20): 불이 다 탄 재 자국은 ash_fade초 동안 옅어져 사라진다 — 바닥에 남는 그리기 0.
+## 칸은 regrow_time까지 재 그대로 (다시 안 붙음). 바탕은 먹 번짐 그림 (단색 다각형 덩어리 없음).
+func test_ash_stain_fades_to_nothing_but_cell_stays_ash() -> void:
+	var f := _setup(_line_fire())
+	f.grid.ignite(f.grid.at[0], 300.0)
+	var h := f.host
+	f.host = null  # 그리기 범위 = 전부
+	for i in roundi((f.data.burn_time + 0.1) / DT):
+		f.grid.step(DT)
+	assert_int(f.grid.count(FireGrid.State.ASH)).is_equal(3)
+	f._draw()
+	assert_int(f.ash_drawn).is_equal(3)
+	for i in roundi((f.data.ash_fade + 0.1) / DT):
+		f.grid.step(DT)
+	f._draw()
+	assert_int(f.ash_drawn).is_equal(0)
+	assert_int(f.grid.count(FireGrid.State.ASH)).is_equal(3)
+	assert_int(f.grid.ignite(f.grid.at[0], 10.0)).is_equal(0)
+	f.host = h
+
+
+func test_ash_alpha_and_every_fire_fades_before_regrow() -> void:
+	assert_float(GrassFire.ash_alpha(0.0, 5.0)).is_equal(1.0)
+	assert_float(GrassFire.ash_alpha(5.0, 5.0)).is_equal(0.0)
+	assert_float(GrassFire.ash_alpha(9.0, 5.0)).is_equal(0.0)
+	var dir := DirAccess.open("res://data/stages/hazards")
+	var n := 0
+	for fn in dir.get_files():
+		var r := load("res://data/stages/hazards/" + fn.trim_suffix(".remap"))
+		if r is FireData:
+			n += 1
+			assert_float((r as FireData).ash_fade).is_greater(0.0)
+			assert_float((r as FireData).ash_fade).is_less((r as FireData).regrow_time)
+	assert_int(n).is_greater(0)

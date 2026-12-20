@@ -20,14 +20,14 @@ static func data() -> CommanderSpacingData:
 	return _data
 
 
-## 적장 (우두머리 포함): 서로 간격을 두는 쪽.
-static func is_commander(e: Enemy) -> bool:
+## 간격 두는 적 (우두머리·정예·boss_feel 포함) — CommanderBrain.is_commander(적장 등급 CommanderKit)와 다른 뜻이라 이름을 나눴다 (12-20).
+static func spaces(e: Enemy) -> bool:
 	return e != null and e.data != null and (e.data.is_boss or e.data.is_elite or e.data.boss_feel != null)
 
 
 ## 밀리고 기다리는 쪽: 우두머리 아닌 적장.
 static func yields(e: Enemy) -> bool:
-	return is_commander(e) and not e.data.is_boss
+	return spaces(e) and not e.data.is_boss
 
 
 ## 살아 있는 적장 목록. 틀마다 담아 두지 않는다: 같은 틀 안에서 풀린 적·시험의 손 틱(틀 번호 그대로)에 낡은 목록이 남던 것 (12-10).
@@ -36,7 +36,7 @@ static func commanders(tree: SceneTree) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	for n in tree.get_nodes_in_group(Enemy.GROUP):
 		var o := n as Enemy
-		if o and is_instance_valid(o) and is_commander(o) and o.health and not o.health.is_dead():
+		if o and is_instance_valid(o) and spaces(o) and o.health and not o.health.is_dead():
 			out.append(o)
 	return out
 

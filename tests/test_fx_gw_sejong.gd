@@ -71,11 +71,42 @@ func test_echo_rings_go_with_inner() -> void:
 
 func test_jeongeum_new_values() -> void:
 	var j := (load(SJ) as HeroData).kit.tap as JeongeumSkill
-	assert_float(j.glyph_scale).is_greater_equal(1.7)
+	assert_float(j.glyph_scale).is_equal_approx(0.875, 0.001)  # 12-18 사용자 "글자 크기 확 줄이고 띠를 늘려줘" — 1.75의 0.5배
 	assert_float(j.bloom.a).is_greater(0.0)
-	assert_int(GrowthStep.n(j.echo_rings_by_stage, 1, 0)).is_equal(0)  # 1단계 고리 하나
-	assert_int(GrowthStep.n(j.echo_rings_by_stage, 3, 0)).is_equal(1)  # 2단계 둘
-	assert_int(GrowthStep.n(j.echo_rings_by_stage, 6, 0)).is_equal(2)  # 3단계부터 셋
+	assert_float(j.band_gap).is_greater(0.0)
+	assert_int(GrowthStep.n(j.echo_rings_by_stage, 1, 0)).is_equal(1)  # 1단계 띠 2줄
+	assert_int(GrowthStep.n(j.echo_rings_by_stage, 3, 0)).is_equal(1)  # 2단계 2겹 (12-20 겹 사이 64px: 3겹은 3단계부터)
+	assert_int(GrowthStep.n(j.echo_rings_by_stage, 6, 0)).is_equal(2)  # 3단계 3줄
+	assert_int(GrowthStep.n(j.echo_rings_by_stage, 9, 0)).is_equal(2)  # 4단계 3겹
+	assert_float(j.band_outer_spacing).is_equal_approx(j.band_spacing / 0.8, 0.01)  # 바깥 겹 글자 −20% (사용자 12-20)
+	assert_int(j.band_offsets(3).size()).is_equal(2)  # 3겹이 들어감
+
+
+## 글자 띠: 줄은 radius를 가운데로 안팎에 고르게, 그림 글자를 촘촘히 늘려도 판정 점 수는 원래 글자 수.
+func test_band_keeps_hit_points() -> void:
+	var j := (load(SJ) as HeroData).kit.tap as JeongeumSkill
+	assert_bool(j.band_same_spin).is_false()  # 20.15 겹 고리처럼 번갈아 돎 (사용자 12-20 '비율 맞춰 겹쌓고')
+	assert_float(j.band_spacing / (OrbitGlyphs.GLYPH_PX * j.glyph_scale)).is_between(1.1, 1.4)  # 20.15 글자 간격:크기 비율
+	var half := OrbitGlyphs.GLYPH_PX * j.glyph_scale * 0.5
+	for rows in [2, 3, 4]:
+		var offs := j.band_offsets(rows)
+		assert_int(offs.size()).is_less_equal(rows - 1)
+		for d in offs:  # 줄은 띠 자리 안에만 (가운데 적을 덮지 않고, 너무 멀리 나가지 않게)
+			assert_float(j.radius + d - half).is_greater_equal(j.band_clear)
+			assert_float(d + half).is_less_equal(j.band_reach)
+			for e in offs:  # 줄 사이는 비운다 (글자가 겹치지 않게)
+				if e != d:
+					assert_float(absf(e - d)).is_greater_equal(half * 2.0)
+	assert_int(j.band_offsets(2).size()).is_equal(1)
+	assert_float(j.radius - half).is_greater_equal(j.band_clear)  # 판정 겹도 가운데 적 둘레 45px 비움 (메인 12-20 '꼭 지켜')
+	var o: OrbitGlyphs = auto_free(OrbitGlyphs.new())
+	o.radius = j.radius
+	j._band_row(o, j.glyphs, 0.0, 0)
+	assert_int(o.arcs).is_equal(0)  # 한 바퀴 고르게, 똑바로 선 글자 (20.15 모양)
+	assert_int(o.glyphs.length()).is_greater(j.glyphs.length())  # 작은 글자 → 같은 비율이면 한 겹에 글자가 더
+	assert_int(o.glyph_positions().size()).is_equal(j.glyphs.length())  # 판정 점은 그대로
+	for p in o.glyph_positions():
+		assert_float(p.length()).is_equal_approx(j.radius, 0.01)  # 판정 반경 그대로 (그림만 draw_offset)
 
 
 ## 해시계: 낮은 단계는 판 조각 반쪽·바늘 없음, 2단계부터 바늘, 3단계부터 눈금 번쩍.

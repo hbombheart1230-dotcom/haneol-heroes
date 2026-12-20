@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 강화 패 "효과는 있는데 안 보임"(#229 ②) 1차 그림: 고르면 무엇이 달라졌는지 보이게. 판정·수치는 그대로.
-##  - 순신 큰 변형 물보라: 물길 끝 물결 판 (end_burst_vfx, 반경 + 몸)
+##  - (순신 큰 변형 물보라는 12-18 '칼질 우선'으로 넓은 파도가 됨 — test_major_mutations)
 ##  - 순신 연파: 한 타 = 물결 띠 한 줄 (타수 = 줄 수)
 ##  - 세종 큰 변형 북두칠성: 별마다 터짐 그림 (star_burst_vfx, 반경 + 몸)
 ##  - 세종 큰 변형 유성우: 작은 별도 떨어지는 그림 + 시차
@@ -12,7 +12,6 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 
 
 func test_new_art_is_wired_in_the_hero_data() -> void:
-	assert_object((YI.kit.dash as PadoSkill).end_burst_vfx).is_not_null()
 	assert_object((SJ.kit.charge as ConstellationSkill).star_burst_vfx).is_not_null()
 	assert_object((SJ.kit.dash as MeteorSkill).fall_art).is_not_null()
 	assert_float((SJ.kit.dash as MeteorSkill).extra_stagger).is_greater(0.0)

@@ -67,6 +67,9 @@ extends Resource
 @export var hit_vfx_once: bool = false
 ## 기술이 내리꽂히는 자리(범위 중심·벼락·별똥별)에서 터지는 이펙트. 번개 줄기 설정도 여기.
 @export var vfx_impact: SkillVfxData
+## 끄면 내리꽂히는 자리의 터짐 그림(vfx_impact 입자·겹·가장자리 자국)만 뺀다 — 띠(vfx_impact.strip)·무대 장치·진동·소리는 그대로
+## (12-18 사용자 '칼질 우선': 순신 물 장식 지움).
+@export var impact_art: bool = true
 ## 강화 단계 (이번 판 성장으로 오른다: 보통 +1, 큰 변형 +UpgradeDef.vfx_level_gain). 클수록 이펙트가 크고 화려하다.
 @export var vfx_level: int = 0
 ## 짜인 연출 (안 D 12-15, 영웅·기술 공통 틀): 박자별 작은 붓 그림 + 맞은 적마다 몸 위 0.1초 먹 호 + 바닥 잔상 (FxBeatSeq).

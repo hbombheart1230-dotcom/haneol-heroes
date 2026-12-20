@@ -57,28 +57,52 @@ func test_wave_band_head_swells() -> void:
 	assert_float(sw.peak_t()).is_equal_approx(sw.draw, 0.001)
 
 
-## 끝 해일 머리 (12-18 메인 '곧게 잘림'): 그어지는 머리 끝이 둥글게 가늘어지고, 머리에서 먼 곳은 그대로.
-func test_wave_head_rounds() -> void:
-	var sw := YiFinisherFrame.get_default().swing_wave
-	assert_float(sw.head_cap(0.5)).is_equal(1.0)
-	assert_float(sw.head_cap(0.99)).is_less(0.6)
-	assert_float(sw.head_cap(0.99)).is_greater_equal(sw.head_min)
-	assert_float(SwingStripData.new().head_cap(1.0)).is_equal(1.0)
-
-
-
-## 맞는 순간 최대 (12-18 메인 가): 순신 터짐 그림만 머묾 몫을 받고, 다른 색 띠는 -1.
-func test_strike_peak_only_yi_ramp() -> void:
+## 사임당 부풂: 사임당식 순신 그림만 1.0 → brush_grow (정리판·다른 그림은 제 값).
+func test_brush_grow_only_yi_brush() -> void:
 	var f := YiFinisherFrame.get_default()
 	var d := SkillVfxData.new()
-	d.ramp = f.peak_ramp
-	assert_float(StrikePeak.hold_of(d)).is_equal(f.peak_hold)
-	assert_float(StrikePeak.hold_of(SkillVfxData.new())).is_equal(-1.0)
+	assert_float(StrikePeak.grow_of(d, 1.1)).is_equal(1.1)
+	StrokeReveal._vfx[d.get_instance_id()] = StrokeReveal.YI_BRUSH
+	assert_float(StrikePeak.grow_of(d, 1.1)).is_equal(f.brush_grow)
+	StrokeReveal._vfx[d.get_instance_id()] = "yi_sun_sin"
+	assert_float(StrikePeak.grow_of(d, 1.1)).is_equal(1.1)
+	StrokeReveal._vfx.erase(d.get_instance_id())
+	assert_float(float(StrokeReveal.data().paint[StrokeReveal.YI_BRUSH]["draw_on"])).is_equal_approx(0.24, 0.001)
 
 
-## 칼바람 칼줄은 띠로 그려진다 (사임당식 시간 곡선).
-func test_brush_cuts_draw_strips() -> void:
+## 12-18 사용자 '그림은 정리판': 사임당식 칼바람 칼줄은 정리판과 같은 그림·자리·폭·개수 (시간 곡선만 다름).
+func test_brush_cuts_same_pictures_as_clean() -> void:
+	var f := YiFinisherFrame.get_default()
+	var keep := f.swing_cut  # 12-20: 순신 효과 스위치 접음 — 사임당식 띠 값을 빼면 예전 정리판 길
 	var s: BladeStormSkill = ((load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill).duplicate()
+	var lists := []
+	for m in [null, keep]:
+		f.swing_cut = m
+		var fb: Feedback = auto_free(Feedback.new())
+		fb.camera = auto_free(Camera2D.new())
+		add_child(fb.camera)
+		fb.fx = auto_free(FxLayer.new())
+		add_child(fb.fx)
+		fb.sfx_enabled = false
+		add_child(fb)
+		for k in 3:
+			BladeStormFx.cut(null, s, Vector2(300, 600), Vector2.UP, k, 8)
+		var got := []
+		for st: Dictionary in fb.decals._strips:
+			got.append([st["tex"], (st["a"] as Vector2).round(), (st["b"] as Vector2).round(), roundf(float(st["w"]))])
+		lists.append(got)
+		fb.queue_free()
+		Feedback.instance = null
+	f.swing_cut = keep
+	assert_int(lists[0].size()).is_greater(0)
+	assert_array(lists[1]).is_equal(lists[0])
+
+
+## 사임당 띠: brush_draw초에 칠함 곡선으로 펼쳐지고, 맞은 뒤 max(정리판 수명, brush_after) 머묾.
+func test_brush_strip_painted_then_lingers() -> void:
+	var f := YiFinisherFrame.get_default()
+	var keep := f.swing_cut  # 12-20: 순신 효과 스위치 접음 — 사임당식 띠 값을 빼면 예전 정리판 길
+	f.swing_cut = keep
 	var fb: Feedback = auto_free(Feedback.new())
 	fb.camera = auto_free(Camera2D.new())
 	add_child(fb.camera)
@@ -86,17 +110,33 @@ func test_brush_cuts_draw_strips() -> void:
 	add_child(fb.fx)
 	fb.sfx_enabled = false
 	add_child(fb)
-	for k in 3:
-		BladeStormFx.cut(null, s, Vector2(300, 600), Vector2.UP, k, 8)
-	assert_int(fb.decals._strips.size()).is_greater(0)
-	fb.queue_free()
+	YiSwingStroke.strip(null, PlaceholderTexture2D.new(), Vector2.ZERO, Vector2(300, 0), 40.0, 0.12, 0.04)
+	var st: Dictionary = fb.decals._strips[-1]
+	assert_float(float(st["reveal"])).is_equal_approx(f.brush_draw, 0.001)
+	assert_float(float(st["life"])).is_equal_approx(f.brush_draw + f.brush_after, 0.001)
+	assert_bool(st.get("ease", false)).is_true()
+	f.swing_cut = keep
 	Feedback.instance = null
 
 
-## 맞은 뒤 남는 시간은 정리판 띠 수명과 같다 (사임당식은 맞기 전 칠해짐만 더함).
-func test_brush_after_hit_matches_clean_time() -> void:
-	var f := YiFinisherFrame.get_default()
-	var sw := YiSwingStroke._drawn(f.swing_hit, 0.12, 0.2)
-	assert_float(sw.draw).is_equal_approx(0.12, 0.001)
-	assert_float(sw.life() - sw.draw).is_equal_approx(0.2, 0.001)
 
+## 사임당식 노드 그림 (먹 용·울돌목 물살, 12-18 메인 '그려지고 → 부풀고 → 말라 사라짐'): 부풂·머묾은 사임당식에만, 정리판은 그대로.
+func test_brush_node_swells_and_lingers_only_in_brush() -> void:
+	var f := YiFinisherFrame.get_default()
+	var keep := f.swing_cut  # 12-20: 순신 효과 스위치 접음 — 사임당식 띠 값을 빼면 예전 정리판 길
+	assert_float(YiSwingStroke.swell(0.0, 0.24, 1.35)).is_equal_approx(1.0, 0.001)
+	assert_float(YiSwingStroke.swell(0.24, 0.24, 1.35)).is_equal_approx(1.35, 0.001)
+	assert_float(YiSwingStroke.swell(0.12, 0.24, 1.35)).is_between(1.2, 1.3)
+	assert_float(YiSwingStroke.swell(0.5, 0.0, 1.35)).is_equal(1.0)
+	f.swing_cut = null
+	var a: BrushArcFx = auto_free(BrushArcFx.new())
+	YiSwingStroke.brush_node(a)
+	assert_float(a.swell_to).is_equal(1.0)
+	assert_float(a.linger).is_equal(0.0)
+	f.swing_cut = keep
+	var b: InkDragonFx = auto_free(InkDragonFx.new())
+	YiSwingStroke.brush_node(b)
+	f.swing_cut = keep
+	assert_float(b.swell_to).is_equal(f.brush_grow)
+	assert_float(b.swell_in).is_equal(f.brush_draw)
+	assert_float(b.linger).is_equal_approx(f.brush_after + f.brush_node_extra, 0.0001)

@@ -111,10 +111,11 @@ func test_haeryong_wears_cue() -> void:
 	var hero := load("res://data/heroes/yi_sun_sin.tres") as HeroData
 	var s := hero.kit.tap as HaeryongSkill
 	assert_object(s).is_not_null()
-	# 12-17: 정점 터짐은 기술 훅(flip_cue) 대신 박자에 건다 — 사임당식 4타 틀 정점 박자 (YiFinisherFrame.clean_beats)
+	# 12-17: 정점 터짐은 기술 훅(flip_cue) 대신 박자(용 머리 끝 자리)에 건다 — yi-fx-compose haeryong_n n9
 	assert_object(s.flip_cue).is_null()
+	var fresh := s.fx_beats as FxBeatSeq  # 12-20 스위치 접음: 새 박자(fresh_seq)가 기본 박자
 	var has := false
-	for b in YiFinisherFrame.get_default().clean_beats.beats:
+	for b in fresh.beats:
 		if b.flip and b.flip.flipbook == load("res://data/vfx/flipbook/haeryong_apex.tres"):
 			has = true
 	assert_bool(has).is_true()

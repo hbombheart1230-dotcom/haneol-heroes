@@ -125,15 +125,15 @@ func test_yi_fan_draws_wave_and_lunges_toward_target() -> void:
 	assert_bool((fx[0] as FanWaveFx).is_queued_for_deletion()).is_true()
 
 
-## 스위치 '순신 4타 모양' 원 (fan 비움) = 예전: 뒤도 맞는다, 내딛지 않는다.
-func test_yi_fan_off_is_the_old_ring() -> void:
+## 12-18 사용자 '순신은 원형 스킬 쓰지 말자': 원 갈래는 지움 — 부채가 없으면 아무도 안 맞는다 (뒤 적 그대로).
+func test_yi_fan_off_has_no_ring() -> void:
 	var s := (YI.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
 	s.fan = null
 	var back := _enemy(Vector2(-s.radius * 0.5, 0))
 	var run := s.cast(ctx, 0.0)
-	await _run(run, 0.5)
-	assert_int(_lost(back)).is_equal(s.damage)
-	assert_vector(view._lunge).is_equal(Vector2.ZERO)
+	assert_bool(run.finished).is_true()
+	await _run(run, 0.3)
+	assert_int(_lost(back)).is_equal(0)
 
 
 ## 광개토: 착지(leap_up초)까지 판정이 없고, 착지한 자리에서 충격파. 몸 그림은 떴다가 내려온다.

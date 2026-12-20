@@ -27,8 +27,9 @@ func test_every_hero_has_a_distinct_marker() -> void:
 		assert_object(m).override_failure_message(id).is_not_null()
 		assert_object(m.art).is_not_null()
 		assert_object(m.art2).is_not_null()
-		assert_object(m.spark_vfx).is_not_null()
-		assert_object(m.full_vfx).is_not_null()
+		if not m.edge_light:  # 순신(12-18)은 부채 끝 칼빛: 둘레 물방울·둥근 포말 판 없음 (test_yi_charge_is_fan_edge_light_not_ring)
+			assert_object(m.spark_vfx).is_not_null()
+			assert_object(m.full_vfx).is_not_null()
 		assert_float(m.size_max).is_greater(m.size_min)
 		arts.append(m.art)
 	for i in arts.size():
@@ -96,3 +97,15 @@ func test_cancel_and_hero_swap_do_not_reflash() -> void:
 	var m2 := ChargeMarker.new(yi.charge_marker)
 	m2.carry_from(m)
 	assert_bool(m2.tick(0.016, true, 1.0, Vector2.ZERO)).is_false()  # 같은 충전: 다시 번쩍이지 않음
+
+
+## 12-18 사용자 '완전한 원은 순신 안 씀': 순신 모으기는 도는 고리 대신 부채 끝 칼빛 (둘레 물방울·둥근 포말 판 없음).
+func test_yi_charge_is_fan_edge_light_not_ring() -> void:
+	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	var md := yi.charge_marker
+	assert_bool(md.edge_light).is_true()
+	assert_object(md.spark_vfx).is_null()
+	assert_object(md.full_vfx).is_null()
+	var m := ChargeMarker.new(md)
+	assert_bool(m.tick(0.016, true, 1.0, Vector2.ZERO)).is_true()  # 다 모인 순간은 그대로 (소리·진동·번쩍 시간)
+	assert_float(m.flash_left()).is_greater(0.0)

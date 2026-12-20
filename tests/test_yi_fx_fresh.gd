@@ -108,9 +108,8 @@ func test_haeryong_apex_flip_at_head_path_end() -> void:
 	assert_bool(found).is_true()
 
 
-## 통합 조건 (12-18): 실제 tap.cast(사임당식 4타 틀) → 용 머리 길이 그려지고, 정점 여러 장 터짐 하나가 용 머리 길 끝(head.point(1.0))에 선다.
-## 본보기: fx-flipbook 3fb5accb test_haeryong_new_burst_at_head_end (헤드리스 타이머가 들쭉날쭉해 박자 시각만 0으로 둔 복제본).
-func test_haeryong_cast_burst_at_head_end() -> void:
+## 실제 tap.cast (사임당식 4타 틀): 용 머리 길이 그려지고, 정점 여러 장 터짐은 없다 (12-18 '칼질 우선' 9aa267b5: 4타 틀 정점 박자 clean_beats 뺌).
+func test_haeryong_cast_draws_dragon_without_apex_burst() -> void:
 	GameTime.reset()
 	var fb := Feedback.new()
 	fb.decals = VfxDecals.new()
@@ -138,25 +137,11 @@ func test_haeryong_cast_burst_at_head_end() -> void:
 	ctx.enemy_source = func() -> Array: return [e]
 	var s := (player.hero.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
 	assert_object(s.flip_cue).is_null()  # 터짐은 기술 훅이 아니라 박자에서
-	var f := YiFinisherFrame.get_default()
-	var keep := f.clean_beats
-	var seq := keep.duplicate() as FxBeatSeq
-	var beats: Array[FxBeat] = []
-	for b in seq.beats:
-		if b.flip:
-			b = b.duplicate() as FxBeat
-			b.at = 0.0  # 타이머 없이 바로 (시각은 데이터·plan 시험이 본다)
-		beats.append(b)
-	seq.beats = beats
-	f.clean_beats = seq
+	assert_object(YiFinisherFrame.get_default().clean_beats).is_null()
 	s.cast(ctx, 0.0)
-	f.clean_beats = keep
 	var dr: Array = get_children().filter(func(c: Node) -> bool: return c is InkDragonFx)
 	assert_int(dr.size()).is_greater_equal(1)
-	var head_end := Vector2(400, 300) + (dr[0] as InkDragonFx).point(1.0)
-	var fx: Array = get_children().filter(func(c: Node) -> bool: return c is FlipbookFx)
-	assert_int(fx.size()).is_equal(1)
-	assert_vector((fx[0] as FlipbookFx).global_position).is_equal_approx(head_end, Vector2(1, 1))
+	assert_int(get_children().filter(func(c: Node) -> bool: return c is FlipbookFx).size()).is_equal(0)
 	Feedback.instance = old_fb
 	for c in get_children():
 		if c == player or c == e or c == fb.decals or c is FlipbookFx or c is InkDragonFx or c is FanWaveFx or c is DamageZone:

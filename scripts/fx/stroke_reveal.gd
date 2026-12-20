@@ -7,6 +7,8 @@ extends RefCounted
 
 const SHADER := preload("res://shaders/ink_stroke.gdshader")
 const PATH := "res://data/vfx/stroke_reveal.tres"
+## 순신 '사임당식' (YiFinisherFrame): 순신 그림 조각이 사임당 칠함 값(paint 이 열쇠)으로 칠해진다.
+const YI_BRUSH := "yi_sun_sin_brush"
 
 ## 측정 도구가 끌 수 있다 (전/후 비교, tools/shots/stroke_blade_board.gd).
 static var enabled: bool = true
@@ -31,10 +33,17 @@ static func register(hero: HeroData) -> void:
 	if hero == null or not data().heroes.has(String(hero.id)):
 		return
 	var id := String(hero.id)
+	if id == "yi_sun_sin" and YiFinisherFrame.get_default().is_brush() and data().paint.has(YI_BRUSH):
+		id = YI_BRUSH  # 사임당식: 사임당 칠함 (0.24초·칠 차례 0.6·조각 0.34초)
 	var p: Variant = data().paint.get(id)
 	_paint = p if p is Dictionary else {}
 	for v in FxWarmup.collect([hero])["vfx"]:
 		_vfx[(v as Resource).get_instance_id()] = id
+
+
+## 이 그림 조각을 칠하는 영웅 열쇠 (없으면 "").
+static func hero_of(d: SkillVfxData) -> String:
+	return String(_vfx.get(d.get_instance_id(), "")) if d else ""
 
 
 ## 이 그림 조각을 칠하는 시간 (영웅 차례가 있으면 그 값).
@@ -140,5 +149,18 @@ static func update(node: CanvasItem, t: float, life: float) -> void:
 
 ## 칠함 진행 (빨리 그어지고 끝에서 느려진다).
 static func progress(t: float, draw_on: float) -> float:
-	var k := clampf(t / maxf(draw_on, 0.001), 0.0, 1.0)
+	return ease_out(clampf(t / maxf(draw_on, 0.001), 0.0, 1.0))
+
+
+## 칠함 곡선 (k 0~1 → 빨리 오르고 끝에서 느려짐): 부채 파도·아군 칠함·그림 띠가 같이 쓴다.
+static func ease_out(k: float) -> float:
 	return 1.0 - pow(1.0 - k, 2.0)
+
+
+## 다 칠해진 뒤 마름만: since = 마르기 시작한 뒤 초 (음수면 아직), dry = 마르는 시간 (지진 갈라짐 등).
+static func dry(node: CanvasItem, since: float, dry_time: float) -> void:
+	var m := node.material as ShaderMaterial if node else null
+	if m == null:
+		return
+	m.set_shader_parameter("reveal", 1.0)
+	m.set_shader_parameter("erode", clampf(since / maxf(dry_time, 0.001), 0.0, 1.0))

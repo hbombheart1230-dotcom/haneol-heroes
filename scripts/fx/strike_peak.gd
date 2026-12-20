@@ -1,15 +1,12 @@
 class_name StrikePeak
 extends RefCounted
-## 맞는 순간 최대 (12-18 메인 가): 순신 터짐 그림(순신 색 띠 ramp)은 판정 순간 이미 가장 큰 크기로 나와
-## 뒤에 커지지 않고, 수명의 hold 몫 동안 진하게 머문 뒤 가장자리부터 갉아져(셰이더 번짐) 마른다 (VfxDecals.burst·_shape).
-## 값은 YiFinisherFrame (peak_ramp·peak_hold). 꺼짐(다른 영웅) = -1.
+## 사임당 부풂 (12-18 메인 '사임당 그리는 방식은 눈에 보이게 다'): 사임당식에서 순신 터짐 그림은 사임당 그림 조각처럼
+## 수명 동안 1.0 → brush_grow(1.35)로 부푼다 (VfxDecals._shape의 grow). 칠함 0.24초·칠 차례·젖은 앞머리·마름은
+## StrokeReveal이 사임당 값(stroke_reveal.tres paint "yi_sun_sin_brush")으로 한다. 정리판·다른 영웅은 그림 값 그대로.
 
 
-## 이 그림의 머묾 몫 (0~1), 아니면 -1.
-static func hold_of(d: SkillVfxData) -> float:
-	if d == null or d.ramp == null:
-		return -1.0
-	var f := YiFinisherFrame.get_default()
-	if f.peak_ramp == null or d.ramp != f.peak_ramp or not f.is_brush():
-		return -1.0
-	return f.peak_hold
+## 이 그림의 부풂 배율 (사임당식 순신 그림이면 brush_grow, 아니면 base).
+static func grow_of(d: SkillVfxData, base: float) -> float:
+	if StrokeReveal.hero_of(d) != StrokeReveal.YI_BRUSH:
+		return base
+	return YiFinisherFrame.get_default().brush_grow

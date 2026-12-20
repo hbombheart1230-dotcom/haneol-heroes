@@ -1,14 +1,15 @@
 class_name YiSwingStroke
 extends RefCounted
-## 순신 효과 '사임당식' (12-18 사용자 '그림은 정리판'): 정리판이 그리는 그림·크기·자리·개수 그대로, 시간 층만 — 맞기 직전까지 칠함 곡선으로 그어져 맞는 순간 가장 굵고 진하고, 맞은 뒤 꼬리부터 갉아지며 마른다
-## (SwingStripData, VfxDecals.swing). 판정·피해는 각 기술 그대로 (그림만). 켜짐 = YiFinisherFrame에 띠 값이 있을 때.
+## 순신 효과 '사임당식' (12-18 사용자 '그림은 정리판', 메인 '사임당 방식은 눈에 보이게 다'): 정리판이 그리는 그림 종류·자리·개수 그대로,
+## 그리는 방식만 사임당 (saimdang_method.md): 띠는 사임당 띠(꼬리 → 머리 칠함 곡선, 머리 부풂·꼬리 0.75, 꼬리부터 마름),
+## 터짐 그림은 StrokeReveal 사임당 칠함 + StrikePeak 부풂. 판정·피해는 각 기술 그대로. 켜짐 = 사임당식 띠 값이 있을 때 (12-20 스위치 접음).
 
 
 static func on() -> bool:
 	return YiFinisherFrame.get_default().is_brush()
 
 
-## 기술 띠 하나: 사임당식이면 hit_in초 뒤 판정 순간에 다 칠해지게 (맞기 전 시간이 짧으면 그만큼만 칠하고, 바로 맞으면 그 순간 가득),
+## 기술 띠 하나: 사임당식이면 사임당 띠 (brush_draw초 꼬리 → 머리 칠함 곡선, 판정 hit_in초 전부터; 머리 부풂·꼬리부터 마름),
 ## 아니면 정리판 그대로 (Feedback.vfx_strip).
 ## shadow: 띠 밑 먹 그림자 (정리판과 같게, 사임당식은 칠해지기 시작할 때 같이).
 static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: float, time: float, reveal: float,
@@ -20,30 +21,30 @@ static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: 
 		else:
 			_later(ctx, hit_in, func() -> void: Feedback.vfx_strip(tex, a, b, w, time, reveal, bright, shadow, shadow_size))
 		return
-	var sw := _drawn(f.swing_hit, minf(f.swing_hit.draw, maxf(hit_in, 0.0)), time)
-	_later(ctx, hit_in - sw.draw, func() -> void:
-		Feedback.vfx_swing(tex, a, b, w, bright, sw)
-		if shadow.a > 0.0 and Feedback.instance and Feedback.instance.decals:
-			Feedback.instance.decals.ink_shadow.add_strip(tex, a, b, w * shadow_size, shadow, sw.life()))
+	var lead := minf(f.brush_draw, maxf(hit_in, 0.0))  # 맞기 전 시간만큼 앞서 칠하기 시작 (없으면 맞는 순간부터 칠해짐)
+	var life := f.brush_draw + maxf(time, f.brush_after)
+	_later(ctx, hit_in - lead, func() -> void:
+		Feedback.vfx_strip_painted(tex, a, b, w, life, f.brush_draw, bright, shadow, shadow_size))
 
 
-static var _cache := {}
+## 사임당식 노드 그림 (먹 용·울돌목 물살 가닥): brush_draw초 동안 굵기가 brush_grow로 부풀고, brush_after초 더 머물다 마른다.
+## 정리판이면 그대로 (탁 나타났다 사라짐). 그림 종류·자리·개수·판정은 같다. 반환: 받은 노드 (이어 쓰기).
+static func brush_node(fx: Node2D) -> Node2D:
+	var f := YiFinisherFrame.get_default()
+	if fx == null or not on():
+		return fx
+	fx.set(&"swell_to", f.brush_grow)
+	fx.set(&"swell_in", f.brush_draw)
+	fx.set(&"linger", f.brush_after + f.brush_node_extra)
+	return fx
 
 
-## draw초 동안 칠해지는 사본, 맞은 뒤(머묾 + 갉아짐)는 정리판 띠 수명 after초와 같게 (12-18 '그림은 정리판':
-## 맞은 뒤 화면에 남는 시간도 정리판과 같아 한 시각에 보이는 칼줄 수가 같다). 같은 값은 한 번만 만든다.
-static func _drawn(base: SwingStripData, draw: float, after: float) -> SwingStripData:
-	var d := snappedf(draw, 0.01)
-	var t := snappedf(maxf(after, 0.02), 0.01)
-	var key := "%d:%.2f:%.2f" % [base.get_instance_id(), d, t]
-	if not _cache.has(key):
-		var sw := base.duplicate() as SwingStripData
-		sw.draw = d
-		var k := t / maxf(base.hold + base.dry, 0.001)
-		sw.hold = base.hold * k
-		sw.dry = base.dry * k
-		_cache[key] = sw
-	return _cache[key]
+## 부풂 배율: t < into 동안 1 → to (칠함 곡선 1-(1-k)^2), 그 뒤 to. into 0이면 1.
+static func swell(t: float, into: float, to: float) -> float:
+	if into <= 0.0 or is_equal_approx(to, 1.0):
+		return 1.0
+	var k := clampf(t / into, 0.0, 1.0)
+	return lerpf(1.0, to, 1.0 - (1.0 - k) * (1.0 - k))
 
 
 ## 끝 해일 띠를 쓰는가: 그러면 한 장 파도 그림은 숨김 (판정은 그대로).
@@ -63,7 +64,7 @@ static func waves_ahead(ctx: SkillContext, s: BladeStormSkill, center: Vector2, 
 
 
 ## 끝 해일 하나: 한 장 파도 그림 대신 물 띠가 영웅 → 앞줄 적 너머(wave_len px)를 꼬리 → 머리로 칠해지며 나아감
-## (판정 순간 머리 도착). 먹 윤곽 먼저, 물 띠 위에.
+## (사임당식 swing_wave: 판정 순간 머리 도착). 먹 윤곽 먼저, 물 띠 위에.
 static func wave(s: BladeStormSkill, center: Vector2, dir: Vector2) -> void:
 	var f := YiFinisherFrame.get_default()
 	var sw := f.swing_wave if on() else null

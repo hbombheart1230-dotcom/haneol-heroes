@@ -159,7 +159,7 @@ extends Resource
 
 
 ## 난이도 단계 level에서 켜진 성질 (min_level 이하). 보통(0)은 성질에 normal_from_wave가 있고 wave(1부터)가 그 이상일 때만, 아니면 빈 목록 = 지금 그대로.
-## level = 똑똑함 단계 (SmartsLadder), mode = 고른 난이도: 지옥 전용 성질(hell_only)은 mode 2에서만.
+## level = 똑똑함 단계 (SmartsLadder), mode = 고른 난이도: 지옥 전용 성질은 min_mode 2 (DifficultyGate).
 ## 분신 (노량 붉은 자객): 영웅에게 다가가면 가짜를 세움 (CloneData, EnemyClones). 비면 없음.
 @export var clones: CloneData
 ## 내닫기 따라 하기 (노량 검은 닌자): 가까운 영웅이 내닫으면 조금 뒤 같은 쪽으로 내닫아 붙음 (DashCopyData, EnemyDashCopy). 비면 없음.
@@ -177,10 +177,6 @@ func active_traits(level: int = 0, wave: int = 0, mode: int = 0) -> Array[EnemyT
 static func pick_traits(list: Array[EnemyTraitData], level: int, wave: int, mode: int) -> Array[EnemyTraitData]:
 	var out: Array[EnemyTraitData] = []
 	for t in list:
-		if t and t.hell_only and mode < 2:
-			continue
-		if t and mode < t.min_mode:
-			continue
-		if t and (t.min_level <= level or (t.normal_from_wave > 0 and wave >= t.normal_from_wave)):
+		if DifficultyGate.trait_on(t, level, wave, mode):  # 난이도 문 한 곳 (12-20)
 			out.append(t)
 	return out

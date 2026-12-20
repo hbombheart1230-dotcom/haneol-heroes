@@ -81,30 +81,6 @@ func test_sweep_delay_follows_angle_and_direction() -> void:
 	assert_float(SweepRun.delay_of(c, c, 1.0, 1.0, 0.4)).is_equal(0.0)  # 한가운데는 바로
 
 
-## 예전 원 (스위치 '순신 4타 모양' 원). 부채 파도는 test_tap_shapes.
-func test_haeryong_cuts_in_sweep_order_with_same_damage() -> void:
-	var s: HaeryongSkill = YI.kit.tap.duplicate()
-	s.fan = null
-	s.vfx_impact = s.vfx_impact.duplicate()
-	s.vfx_impact.piece_count = 6  # 부채 없는 휘감기 길은 조각 시간으로 돈다 (게임 해룡참은 부채 길: 12-14 S3로 조각 0)
-	ctx.skill = s
-	var front := _enemy_at(Vector2(100, 0))  # 바라보는 방향 = 붓이 처음 지나는 자리
-	var back := _enemy_at(Vector2(-100, 0))
-	var far := _enemy_at(Vector2(600, 0))
-	var run := s.cast(ctx, 0.0)
-	assert_object(run).is_instanceof(SweepRun)
-	assert_int(front.health.current).is_equal(1000 - s.damage)  # 누르는 순간
-	assert_float(front.knockback.x + (front.launch._dir.x if front.launch.active() else 0.0)).is_greater(0.0)
-	assert_int(back.health.current).is_equal(1000)  # 붓이 아직 안 왔다
-	assert_bool(run.finished).is_false()
-	_run(run, 1.0)
-	assert_bool(run.finished).is_true()
-	assert_int(back.health.current).is_equal(1000 - s.damage)
-	assert_float(back.knockback.x + (back.launch._dir.x if back.launch.active() else 0.0)).is_less(0.0)
-	assert_int(far.health.current).is_equal(1000)  # 범위 밖은 그대로
-	assert_int(run.hits).is_equal(2)
-	assert_float(s.vfx_impact.piece_sweep).is_less_equal(0.2)  # 휘감기가 반응을 늦추지 않게 짧게
-
 
 func test_haeryong_with_no_enemies_finishes_after_sweep() -> void:
 	var s: HaeryongSkill = YI.kit.tap.duplicate()

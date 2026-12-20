@@ -53,3 +53,38 @@ extends Resource
 @export var final_shake: float = 0.0
 ## 몸: 순간이동 벰 (BodyMotionData BLINK). 비면 제자리.
 @export var body_motion: BodyMotionData
+
+@export_group("환영검무식 연속 베기 (12-19 사용자 '칼바람은 고정 상태로 칼질만', 참고 느낌·구조만)")
+## 켜면 칼마다 짧고 곧은 칼줄 하나를 명중 순간부터 flurry_draw초에 칠한다 (미리 칠하지 않아 한 줄씩 탁탁).
+## 각도는 겨눈 쪽 ±flurry_spread_deg 안에 황금비로 흩고, 줄 방향도 엇갈리게 기울인다. 몸은 제자리 (번쩍 없음).
+@export var flurry: bool = false
+## 칼줄 그림 (곧은 붓 칼빛 한 획, 비면 streak_tex). 굵기 px (막타는 flurry_final_w_k배), 성장 단계 굵기 배율은 streak_w_by_stage 비율.
+@export var flurry_tex: Texture2D
+@export var flurry_w: float = 26.0
+@export var flurry_spread_deg: float = 55.0
+## 줄 길이·자리 (반경 비율 x~y), 굵기 배율, 칠하는 시간.
+@export var flurry_len_k: Vector2 = Vector2(0.5, 0.7)
+@export var flurry_at_k: Vector2 = Vector2(0.3, 0.75)
+@export var flurry_w_k: float = 1.0
+@export var flurry_draw: float = 0.03
+## 칼줄 하나가 다 칠해진 뒤 남는 시간 (몇 줄이 겹쳐 엇갈려 보이되 한 덩어리는 아니게).
+@export var flurry_time: float = 0.08
+## 줄 기울기 (라디안, 겨눈 방향의 수직에서 ±).
+@export var flurry_tilt: float = 0.55
+## 막타: 부채 앞을 가로지르는 크고 긴 곧은 한 칼 (길이 반경 배율, 굵기 배율, 칠하는 시간, 남는 시간).
+@export var flurry_final_len_k: float = 1.45
+@export var flurry_final_w_k: float = 2.0
+@export var flurry_final_draw: float = 0.09
+@export var flurry_final_time: float = 0.3
+## 막타 큰 칼 뒤 끝 해일 물띠가 이만큼 늦게 (큰 칼이 먼저 읽히게, astra 12-19 40~60ms).
+@export var flurry_wave_after: float = 0.05
+## 칼줄 기울기를 좌상향·우상향 번갈아 (± flurry_tilt 둘레 ±flurry_tilt_jitter), 다섯 칼에 하나는 옆(flurry_side_deg)까지 — 220° 판정 옆 명중 설명.
+@export var flurry_tilt_jitter: float = 0.22
+@export var flurry_side_every: int = 5
+@export var flurry_side_deg: Vector2 = Vector2(70, 85)
+## 잔 칼 밝기 (막타가 가장 밝게).
+@export var flurry_bright: float = 1.05
+## 잔 칼 밑 남색 먹 (astra 12-19 '흰 막대 → 먹 밑획·갈라진 붓끝'): 흰 획보다 넓게 같은 진행률로 자람.
+@export var flurry_shadow: Color = Color(0.16, 0.22, 0.34, 0.85)
+@export var flurry_shadow_size: float = 1.75
+@export var flurry_final_bright: float = 1.4

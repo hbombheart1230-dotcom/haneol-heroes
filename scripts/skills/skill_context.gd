@@ -197,9 +197,10 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 		SkillCtxFx.accent_arc(self, v, pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time)
 	if dir.length_squared() < 0.0001 and v.piece_count > 0 and player:
 		dir = player.facing  # 조각은 바라보는 방향부터 휘감는다 (SweepRun과 같은 시작)
-	Feedback.vfx_burst(v, pos, dir, skill.vfx_level, fit_radius if fit_radius >= 0.0 else radius,
-		radius if fit_radius >= 0.0 else 0.0)
-	SkillCtxFx.edge_marks(self, v, pos, fit_radius if fit_radius >= 0.0 else radius)
+	if skill.impact_art:
+		Feedback.vfx_burst(v, pos, dir, skill.vfx_level, fit_radius if fit_radius >= 0.0 else radius,
+			radius if fit_radius >= 0.0 else 0.0)
+		SkillCtxFx.edge_marks(self, v, pos, fit_radius if fit_radius >= 0.0 else radius)
 	Feedback.impact_haptic()
 	SkillStageFx.play(SkillFxGate.impact_sound(skill), 0.06)
 
@@ -278,6 +279,7 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 	if projectile_scene == null:
 		return null
 	var p := projectile_scene.instantiate() as Projectile
+	p.by = player  # 되찾기에 센다 (근접과 같게)
 	configure.call(p)
 	if summon:
 		p.set_meta(BossFrame.SUMMON, true)  # 부르기 탄도 갑옷 없이 (Projectile이 맞을 때)

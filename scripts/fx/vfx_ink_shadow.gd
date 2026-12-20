@@ -29,12 +29,14 @@ func add(tex: Texture2D, pos: Vector2, rot: float, size: float, color: Color, li
 	_trim()
 
 
-## 띠 하나의 그림자 a→b (폭 w).
-func add_strip(tex: Texture2D, a: Vector2, b: Vector2, w: float, color: Color, life: float, decor: bool = false) -> void:
+## 띠 하나의 그림자 a→b (폭 w). reveal > 0이면 본획과 같이 reveal초 동안 꼬리 → 머리로 자란다
+## (ease = 사임당 칠함 곡선 1-(1-k)^2; GPT-6.3 검토 12-19 '그림자가 처음부터 전체 길이').
+func add_strip(tex: Texture2D, a: Vector2, b: Vector2, w: float, color: Color, life: float, decor: bool = false,
+		reveal: float = 0.0, ease: bool = false) -> void:
 	if tex == null or color.a <= 0.0 or a.distance_squared_to(b) < 1.0:
 		return
 	_items.append({"tex": tex, "a": a, "b": b, "w": w, "color": color, "t": 0.0, "life": maxf(life, 0.01), "strip": true,
-		"decor": decor})
+		"decor": decor, "reveal": reveal, "ease": ease})
 	_trim()
 
 
@@ -84,8 +86,15 @@ func _draw() -> void:
 			var a: Vector2 = it["a"]
 			var d: Vector2 = (it["b"] as Vector2) - a
 			var w := float(it["w"])
+			var rv := float(it.get("reveal", 0.0))
+			var g := minf(float(it["t"]) / rv, 1.0) if rv > 0.0 else 1.0
+			if it.get("ease", false):
+				g = 1.0 - pow(1.0 - g, 2.0)
+			if g <= 0.0:
+				continue
 			draw_set_transform(a, d.angle(), Vector2.ONE)
-			draw_texture_rect(tex, Rect2(0.0, -w * 0.5, d.length(), w), false, col)
+			var ts := Vector2(tex.get_size())
+			draw_texture_rect_region(tex, Rect2(0.0, -w * 0.5, d.length() * g, w), Rect2(Vector2.ZERO, Vector2(ts.x * g, ts.y)), col)
 		else:
 			var s := float(it["size"]) * lerpf(1.0, float(it["grow"]), 1.0 - pow(1.0 - k, 2.0))
 			draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)

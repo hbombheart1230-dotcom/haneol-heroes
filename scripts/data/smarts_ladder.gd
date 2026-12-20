@@ -7,7 +7,7 @@ extends Resource
 ## 영웅 영구 성장은 따라가지 않는다 (강해지는 맛). 원정 덤은 고정 — 원정을 몇 번 했는지로 오르지 않는다. 바퀴는 세지 않는다.
 ## s를 읽는 곳: 잡몹 성질(Enemy.difficulty_level → EnemyData.active_traits), 중간 우두머리 성질 수(MidBossTraits.for_level),
 ## 우두머리 뽑기 수(BossDraw.apply), 물결 똑똑함 대형(WaveData.smarts_formations).
-## 난이도만 보는 곳: 지옥 우두머리 단계 하나 더(BossFeelData.extra_phase_from), 지옥 전용 성질(EnemyTraitData.hell_only), 장치 박자.
+## 난이도만 보는 곳: 지옥 우두머리 단계 하나 더(BossFeelData.extra_phase_from), 지옥 전용 성질(EnemyTraitData.min_mode 2), 장치 박자.
 
 const PATH := "res://data/difficulty/smarts_ladder.tres"
 

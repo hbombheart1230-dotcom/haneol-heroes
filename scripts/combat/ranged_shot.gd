@@ -49,6 +49,7 @@ static func spawn(a: AutoAttack, from: Vector2, dir: Vector2, d: BasicAttackData
 	var p := a.projectile_scene.instantiate() as Projectile
 	p.direction = dir
 	p.basic = true
+	p.by = a.player
 	p.damage = d.ranged_damage
 	p.speed = d.ranged_speed
 	p.lifetime = d.ranged_lifetime
