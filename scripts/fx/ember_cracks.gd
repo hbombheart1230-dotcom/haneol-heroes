@@ -61,9 +61,13 @@ func _draw() -> void:
 
 
 ## 순수 로직: 금 i의 마디 j 방향 (금마다 같은 꺾임 — 씨앗 없이 번호로, 시뮬 결정성과 무관한 그림만).
+## 옆으로 가는 갈지자 금: 아래로 늘어진 획은 흐르는 피처럼 읽혀(12-20 astra·메인) 마디가 수평에서 MAX_TILT 넘게 기울지 않는다.
+const MAX_TILT := 0.95
 static func path_angle(i: int, j: int) -> float:
 	var r := fposmod(sin(float(i * 7 + j * 3) + 0.5) * 43758.5453, 1.0)
-	return -0.6 + 1.2 * r + (0.0 if j % 2 == 0 else PI * 0.5)
+	var base := -0.3 + 0.6 * r + (PI if i % 2 == 1 else 0.0)  # 금마다 왼쪽·오른쪽
+	var kink := 0.6 * (1.0 if (i + j) % 2 == 0 else -1.0)  # 위·아래로 번갈아 꺾임
+	return base + (kink if j % 2 == 1 else 0.0)
 
 
 func _find_bones() -> bool:
