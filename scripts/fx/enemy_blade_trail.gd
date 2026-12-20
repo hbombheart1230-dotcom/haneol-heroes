@@ -16,8 +16,9 @@ var after := 0.18
 static func ensure(p_e: Enemy) -> EnemyBladeTrail:
 	if p_e == null or p_e.data == null or not BossElementSwitch.is_on() or not BladeTrailFx.enabled:
 		return null
-	if p_e.has_meta(META):
-		return MetaRef.valid(p_e.get_meta(META)) as EnemyBladeTrail
+	var held := MetaRef.live(p_e, META) as EnemyBladeTrail
+	if held != null:
+		return held
 	var d := BladeTrailFx.load_data()
 	var rig := EnemySprite3D.rig_of(p_e)
 	if d == null or rig == null or p_e.sprite == null or not d.enemies.has(String(p_e.data.id)):
