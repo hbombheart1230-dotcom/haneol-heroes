@@ -16,6 +16,8 @@ extends Resource
 @export var face_camera_y: bool = true
 ## 그림 좌우 뒤집기 (한 그림을 왼쪽·오른쪽 어깨에 같이 쓸 때).
 @export var flip_h: bool = false
+## 몸 위에 그리기 (깊이 무시): 갑옷 위에 돋은 조각이 몸 안에 묻혀 안 보이지 않게 (12-20 모용희 어깨·팔).
+@export var on_top: bool = false
 ## 3D 조명을 받나 (끄면 그림 색 그대로).
 @export var shaded: bool = true
 ## 거인 변신 뒤에만 (12-20 모용희 얼음 거인): 처음엔 숨기고, 변신이 커지는 동안(GiantForm) 바닥에서부터 돋아난다.

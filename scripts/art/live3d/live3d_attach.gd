@@ -59,6 +59,9 @@ static func sprite(a: Live3DAttachData, skel: Skeleton3D = null) -> Sprite3D:
 	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y if a.face_camera_y else BaseMaterial3D.BILLBOARD_DISABLED
 	s.shaded = a.shaded
 	s.flip_h = a.flip_h
+	if a.on_top:
+		s.no_depth_test = true
+		s.render_priority = 1
 	s.double_sided = true
 	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

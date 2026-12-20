@@ -20,40 +20,44 @@ reveal_at = 0.0
 script = ExtResource("att_script")
 bone = "RightShoulder"
 texture = ExtResource("ice_sh")
-height = 0.7
+height = 0.9
 offset = Vector3(0, 0.05, 0)
 flip_h = false
 reveal_on_giant = true
+on_top = true
 reveal_at = 0.12
 
 [sub_resource type="Resource" id="Ice_2"]
 script = ExtResource("att_script")
 bone = "LeftShoulder"
 texture = ExtResource("ice_sh")
-height = 0.7
+height = 0.9
 offset = Vector3(0, 0.05, 0)
 flip_h = true
 reveal_on_giant = true
+on_top = true
 reveal_at = 0.2
 
 [sub_resource type="Resource" id="Ice_3"]
 script = ExtResource("att_script")
 bone = "RightForeArm"
 texture = ExtResource("ice_sh")
-height = 0.42
+height = 0.55
 offset = Vector3(0, 0, 0)
 flip_h = false
 reveal_on_giant = true
+on_top = true
 reveal_at = 0.32
 
 [sub_resource type="Resource" id="Ice_4"]
 script = ExtResource("att_script")
 bone = "LeftForeArm"
 texture = ExtResource("ice_sh")
-height = 0.42
+height = 0.55
 offset = Vector3(0, 0, 0)
 flip_h = true
 reveal_on_giant = true
+on_top = true
 reveal_at = 0.4
 
 [sub_resource type="Resource" id="Ice_cracks"]
@@ -62,9 +66,9 @@ bones = PackedStringArray("Spine02", "Spine01", "LeftArm", "RightArm", "Hips", "
 offsets = PackedVector2Array(-18, 12, 14, 20, 0, 6, 0, 6, -40, 30, 40, 30, 0, 40, 0, 40)
 segments = 3
 seg_len = 14.0
-glow_width = 10.0
-core_width = 3.5
-glow_color = Color(0.55, 0.66, 0.74, 0.55)
+glow_width = 13.0
+core_width = 5.0
+glow_color = Color(0.55, 0.66, 0.74, 0.65)
 core_color = Color(0.9, 0.95, 0.98, 0.9)
 min_k = 0.7
 breathe_hz = 0.3
