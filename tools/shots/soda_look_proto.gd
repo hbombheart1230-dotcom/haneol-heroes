@@ -19,7 +19,7 @@ var embers: PackedVector2Array = PackedVector2Array([
 	Vector2(-0.22, -0.3), Vector2(0.24, -0.28), Vector2(-0.12, -0.16), Vector2(0.14, -0.12),
 	Vector2(0.0, -0.4), Vector2(-0.26, -0.42), Vector2(0.28, -0.4), Vector2(0.05, -0.2),
 ])
-const SOOT := Color(0.2, 0.17, 0.16, 0.75)  # 그을음 연기: 검은 갑옷·어두운 바닥 위에서도 읽히는 회갈 먹빛
+const SOOT := Color(0.3, 0.26, 0.23, 0.9)  # 그을음 연기: 검은 갑옷·어두운 바닥 위에서도 읽히는 회갈 먹빛
 const EMBER := Color(0.58, 0.07, 0.04, 0.95)
 const EMBER_CORE := Color(0.88, 0.26, 0.08, 0.9)
 const CYCLE := 2.4
@@ -40,13 +40,13 @@ func _draw() -> void:
 	for i in embers.size():
 		var f := 0.55 + 0.45 * sin(_t * (3.0 + i * 0.7) + i * 1.9)
 		var at := embers[i] * h
-		var seg_len := h * (0.035 + 0.015 * float(i % 3))
+		var seg_len := h * (0.07 + 0.03 * float(i % 3))
 		var p0 := at
 		for j in 3:
 			var ang := -0.6 + 1.2 * fposmod(sin(float(i * 7 + j * 3)) * 43758.5, 1.0) + (0.0 if j % 2 == 0 else PI * 0.5)
 			var p1 := p0 + Vector2.from_angle(ang) * seg_len / 3.0
-			b.stroke(p0, p1, h * 0.012, Color(EMBER, EMBER.a * 0.6 * f))  # 번진 테
-			b.stroke(p0, p1, h * 0.005, Color(EMBER_CORE, EMBER_CORE.a * f))  # 가운데 빛
+			b.stroke(p0, p1, h * 0.03, Color(EMBER, EMBER.a * 0.6 * f))  # 번진 테
+			b.stroke(p0, p1, h * 0.013, Color(EMBER_CORE, EMBER_CORE.a * f))  # 가운데 빛
 			p0 = p1
 	b.flush(self)
 
