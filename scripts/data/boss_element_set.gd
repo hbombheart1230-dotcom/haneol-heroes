@@ -31,6 +31,9 @@ extends Resource
 @export var fan_fill_hard: PackedFloat32Array = PackedFloat32Array()
 ## 옆 초승달 크기 (본 초승달 대비).
 @export var fan_fill_size: float = 0.85
+## 옆 초승달은 돌리지 않고 거의 나란히 (X로 엇갈리지 않게, 12-20 메인): 방향은 그 자리 각의 이 몫만 기울고, 가운데 자리는 이 배율만큼 더 바깥(부채 호 쪽).
+@export var fan_fill_tilt: float = 0.25
+@export var fan_fill_reach: float = 1.5
 ## 친 뒤 남는 먹 자국 한 겹 (4단계 급만, 판정 부채 안 가운데): 큰 그림 반지름 = 부채 반지름 × 0.5, 시차는 stack.delays. 비면 없음.
 @export var fan_late: VfxStackData
 
