@@ -1,10 +1,10 @@
 extends SceneTree
 ## 소다 '불타는 배 거인' 모습 시안 판 (12-20, 분석용 — 합치지 않음): 대마도 마지막 구역, 순신 + 소다 (소다는 서기 자세로 멈춤).
 ## 안마다 같은 자리에서 x1 화면을 남긴다 (look_<안>_<k>.png) + 그리기 호출 [dc].
-##   now   : 지금 (거인 키 맞춤·테두리 보정 가지 그대로)
+##   now   : 지금 (거인 키 맞춤·테두리 보정·안 ③ 조명·담채 가지 그대로)
 ##   a_fx  : 몸에 붙은 화약 그을음 연기·검붉은 잉걸 (soda_look_proto.gd, 코드 붓)
 ##   b_wreck: 등에 부서진 배 조각 그림 한 장 (Codex image_gen, tools/shots/data/soda_wreck.png — 없으면 건너뜀)
-##   ab_light: a + b + 조명·먹 담채 (안 ③: key 1.6, ambient 0.85, wash 0.25, color_keep 0.8)
+##   ab_light: a + b (안 ③은 이제 기본값)
 ## godot --path . --resolution 330x587 -s res://tools/shots/soda_look_shot.gd -- <출력 폴더>
 
 const STAGE := &"tsushima_1419"
@@ -68,8 +68,7 @@ func _run() -> void:
 		soda.move_child(wreck, 0)  # 몸 그림(스프라이트)보다 먼저 = 뒤
 		await _shoot(out, "b_wreck")
 		soda.add_child(fx)
-		_light(soda, 1.6, 0.85, {"wash_amount": 0.25, "color_keep": 0.8})
-		await _shoot(out, "ab_light")
+		await _shoot(out, "ab_light")  # 안 ③(조명·담채)은 12-20부터 기본값 — 이름만 그대로
 	main.queue_free()
 	await _wait(0.3)
 	quit()
