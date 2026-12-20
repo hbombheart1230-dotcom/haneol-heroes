@@ -36,7 +36,7 @@ static func data_of(e: Enemy) -> PilsalAnswerData:
 	var d := f.pilsal_answer if f else null
 	if d == null or d.kind == PilsalAnswerData.Kind.NONE:
 		return null
-	if d.kind == PilsalAnswerData.Kind.HOOK or d.kind == PilsalAnswerData.Kind.BANNERS:
+	if d.kind == PilsalAnswerData.Kind.HOOK or d.kind == PilsalAnswerData.Kind.BANNERS or d.kind == PilsalAnswerData.Kind.COUNTER:
 		return d
 	return d if (d.shot if d.kind == PilsalAnswerData.Kind.REFLECT else d.target) else null
 
@@ -60,6 +60,8 @@ static func start(e: Enemy, label: String) -> float:
 		PilsalRange.start(e, true)
 		BigBeatCueView.shout(e, label)
 		return d.small_time
+	if d.kind == PilsalAnswerData.Kind.COUNTER:  # 시마즈 돌진 반격 (12-20): 처음부터 반드시 맞음, 닿기 직전 반격 (PilsalCounterAnswer)
+		return PilsalCounterAnswer.start(e, d)
 	if d.kind == PilsalAnswerData.Kind.REFLECT:  # 세울 것 없음: 탄을 쏜다 (tick)
 		e.set_meta(SHOTS_LEFT, d.count)
 		e.set_meta(NEXT_SHOT, EnemyAttack.now_sec() + d.shot_first)
@@ -213,6 +215,7 @@ static func left(e: Enemy) -> int:
 ## 매 틱 (BossFrame.tick): 다 깼으면 성공, 시간이 다 됐으면 실패.
 static func tick(e: Enemy) -> void:
 	PilsalRange.tick(e)  # 범위는 답 창 뒤 (마지막 타까지)도 따라가다 굳는다
+	PilsalCounterAnswer.tick(e)  # 반격 답은 창 없이 마지막 칼 예고 동안 (12-20)
 	if not answering(e):
 		return
 	_shoot_due(e)
@@ -325,6 +328,7 @@ static func clear(e: Enemy) -> void:
 		PilsalRange.clear(e)
 	e.remove_meta(SHOTS_LEFT)
 	e.remove_meta(REFLECTED)
+	PilsalCounterAnswer.clear(e)
 	if e.attack:
 		e.attack.remove_meta(ATTACK_MUST)
 	_clear(e)

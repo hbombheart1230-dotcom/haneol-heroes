@@ -250,7 +250,9 @@ func auto_attack() -> AutoAttack:
 func cast(slot: Slot, charge: float = 0.0, damage_scale: float = 1.0, cd: float = -1.0) -> SkillRun:
 	cast_at = EnemyAttack.now_sec()
 	if slot == Slot.COUNTER:
-		BossCounter.on_counter_cast(enemy_source.call() if enemy_source.is_valid() else [])  # 금빛 창 안의 반격 (우두머리 카운터 신호)
+		var foes: Array = enemy_source.call() if enemy_source.is_valid() else []
+		BossCounter.on_counter_cast(foes)  # 금빛 창 안의 반격 (우두머리 카운터 신호)
+		PilsalCounterAnswer.on_counter_cast(foes)  # 시마즈 돌진 반격 (12-20)
 	return SkillFlow.cast(self, slot, charge, damage_scale, cd)
 
 

@@ -4,7 +4,7 @@ extends Resource
 ## BossFrameData.pilsal_answer에 건다. 필살이 걸리면 (BossBigBeat._arm) 우두머리가 time초 기를 모으는 동안 답 물체를 세우고,
 ## 다 깨면 필살 접힘 + 그로기, 시간이 지나면 남은 물체가 걷히고 마지막 칼은 피할 수 없다 (BossPilsalAnswer).
 
-enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS }
+enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER }
 ## BREAK 우두머리에게 먹히는 답 → 금빛 '기세를 꺾었다' + 그로기 · BLOCK 영웅만 살리는 답 (숨기) → 먹빛 '막아냈다', 필살 접힘, 그로기 없음 (12-17 '나').
 
 ## SEALS 몸 둘레 약점 도장 (모용희 얼음 燕) · FAR 멀리 있는 것 (시마즈 북 신호수)
@@ -46,6 +46,12 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS }
 
 func time_for(level: int) -> float:
 	return time_by_level[clampi(level, 0, time_by_level.size() - 1)] if time_by_level.size() > 0 else time
+
+
+## 반격 창 (초) — 난이도 단계별, 비었으면 0.3.
+func counter_window(level: int) -> float:
+	var w := counter_window_by_level
+	return w[clampi(level, 0, w.size() - 1)] if w.size() > 0 else 0.3
 ## 큰·작은 필살 (12-17 사용자 "응"): 큰 필살 = 답 물체가 있는 것, 작은 필살 = 같은 동작에 범위 예고 + '삼·이·일'만 (내닫기로 나가면 피했다).
 ## 큰 것: 첫 필살 (big_first) + 광폭(BossFrenzy) 뒤 첫 필살 (난이도 단계 ≥ big_frenzy_level, 0 보통·1 어려움·2 지옥, 3이면 없음).
 @export var big_first: bool = true
@@ -79,6 +85,28 @@ func time_for(level: int) -> float:
 @export var target_z: int = 0
 ## 답 창 동안 답 물체마다 와키 군기와 같은 표식 (한지빛 고리 + 가까운 것 위 화살 + 화면 밖 가장자리 화살, BossFlagGuide). 제 그림이 표식을 그리는 것(소다 화약통)은 끔.
 @export var mark_targets: bool = false
+@export_group("반격 (COUNTER, PilsalCounterAnswer)")
+## 시마즈 돌진 반격 (12-20 메인): 마지막 칼(일직선 돌진)이 닿기 직전 창 안에 반격 기술을 내면 받아침 → 기꺾 + 그로기.
+## 창(초, 칠 때 앞) 난이도 단계별 (0 보통·1 어려움·2 지옥) + 손 지연 여유 (창 앞에 덧붙임).
+@export var counter_window_by_level: PackedFloat32Array = PackedFloat32Array([0.35, 0.3, 0.25])
+@export var counter_grace: float = 0.05
+## 이 단계부터 페인트 한 번 (가짜 돌진: feint_px를 feint_time초에 내딛다 멈춤, feint_gap초 뒤 새 길로 진짜 돌진). 3 = 없음.
+@export var feint_from_level: int = 1
+@export var feint_px: float = 70.0
+@export var feint_time: float = 0.15
+@export var feint_gap: float = 0.7
+## 페인트에 반격하면 위 띠 글 (진짜 돌진엔 반격 창 없음 — 내닫기로 빠지라는 알림, 12-20 메인).
+@export var fooled_text: String = "속았다 — 피하라"
+## 이 단계부터 진짜 돌진이 한 번 꺾인다: 영웅까지 거리의 bend_frac를 bend_time초에 달린 뒤 bend_pause초 멈춰 다시 겨눔 (새 길). 3 = 없음.
+@export var bend_from_level: int = 2
+@export var bend_frac: float = 0.55
+@export var bend_time: float = 0.22
+@export var bend_pause: float = 0.45
+## 받아침 그림 (Codex image_gen, 시마즈만) · 크기(px) · 시간(초) · 막힌 몸이 영웅 쪽으로 밀리는 거리(px).
+@export var block_art: Texture2D
+@export var block_px: float = 380.0
+@export var block_time: float = 0.6
+@export var block_nudge: float = 50.0
 @export_group("")
 @export var hint: String = ""
 @export var hint_times: int = 2

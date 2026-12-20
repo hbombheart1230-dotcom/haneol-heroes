@@ -22,6 +22,7 @@
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/yodong_murongxi_seal.tres" id="bp_yodong_murongxi_seal"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_now.tres" id="ba_shimazu_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_drum.tres" id="ba_shimazu_drum"]
+[ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_counter.tres" id="ba_shimazu_counter"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/silla_relief_chief_now.tres" id="ba_osh_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/silla_relief_chief_reflect.tres" id="ba_osh_reflect"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/myeongnyang_kurushima_now.tres" id="ba_kur_now"]
@@ -70,10 +71,10 @@ items = Array[Dictionary]([{
 "default": 0,
 "id": &"boss_answer_noryang_shimazu",
 "label": "시마즈 필살",
-"names": ["지금", "북수"],
+"names": ["지금", "북수", "반격"],
 "prop": "pick",
 "res": "res://data/enemies/boss_modes/noryang_shimazu.tres",
-"values": [ExtResource("ba_shimazu_now"), ExtResource("ba_shimazu_drum")]
+"values": [ExtResource("ba_shimazu_now"), ExtResource("ba_shimazu_drum"), ExtResource("ba_shimazu_counter")]
 }, {
 "default": 0,
 "id": &"guard_icon",
