@@ -15,6 +15,10 @@ const VARIANTS := {
 	"c_lift": {"mat": {"body_lift": 0.07, "body_contrast": 1.05}},
 	"d_wash": {"mat": {"wash_amount": 0.2, "color_keep": 0.8}},
 	"e_light_wash": {"light": {"key": 1.6, "ambient": 0.85}, "mat": {"wash_amount": 0.3, "color_keep": 0.75}},
+	# 거인 테두리·번짐 (대마도 대비색 옅은 하늘빛 × 거인 배율): 소다만 거인 배율로 나눈 폭·번짐
+	"f_rim": {"soda": {"rim_width": 3.6, "halo_alpha": 0.2}},
+	"g_rim_light": {"soda": {"rim_width": 3.6, "halo_alpha": 0.2}, "light": {"key": 1.6, "ambient": 0.85},
+		"mat": {"wash_amount": 0.3, "color_keep": 0.75}},
 }
 
 
@@ -57,9 +61,9 @@ func _run() -> void:
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	var list: Array[Enemy] = []
 	if is_instance_valid(soda):
-		soda.global_position = base + Vector2(0, -120)
+		soda.global_position = base + Vector2(0, 160)
 		list.append(soda)
-	var side := [Vector2(-115, -60), Vector2(115, -60)]
+	var side := [Vector2(-300, 200), Vector2(300, 200)]
 	for i in 2:
 		var e := spawner.spawn_at(load("res://data/enemies/%s.tres" % IDS[i + 1]) as EnemyData, base + side[i])
 		if e:
@@ -68,8 +72,15 @@ func _run() -> void:
 	for e in list:
 		e.global_position = e.global_position  # 자리 고정
 		e.process_mode = Node.PROCESS_MODE_DISABLED
-	player.global_position = base + Vector2(0, 260)
-	await _wait(0.3)
+	player.global_position = base + Vector2(0, -60)
+	player.visible = false
+	(player.get_node("Camera2D") as Camera2D).reset_smoothing()
+	await _wait(0.8)
+	for e in list:
+		var m0 := e.sprite.material as ShaderMaterial
+		print("[mat] %s rim=%s w=%s halo=%s lift=%s con=%s sat=%s ts=%s" % [e.data.id, str(m0.get_shader_parameter("rim_color")),
+			str(m0.get_shader_parameter("rim_width")), str(m0.get_shader_parameter("halo_alpha")), str(m0.get_shader_parameter("body_lift")),
+			str(m0.get_shader_parameter("body_contrast")), str(m0.get_shader_parameter("body_sat")), str(m0.get_shader_parameter("texel_scale"))])
 	for e in list:
 		print("[col] %s %s" % [e.data.id, JSON.stringify(_raw_col(e))])
 	var mats := {}
@@ -82,6 +93,10 @@ func _run() -> void:
 			var mv: Dictionary = v.get("mat", {})
 			for p: String in mv:
 				m.set_shader_parameter(p, mv[p])
+			if e == soda:
+				var sv: Dictionary = v.get("soda", {})
+				for p: String in sv:
+					m.set_shader_parameter(p, sv[p])
 			e.sprite.material = m
 			_set_light(e, v.get("light", {}))
 		for i in 3:
