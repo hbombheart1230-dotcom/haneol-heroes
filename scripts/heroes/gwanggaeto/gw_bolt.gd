@@ -5,7 +5,7 @@ extends RefCounted
 ## - 하늘 줄기: 맞기 draw_on초 앞서 위 → 아래로 그어져 (1-(1-k)², 먹 → 제 색 → 빛 심지) 맞는 순간 땅에 닿아 가장 진하다.
 ##   그 뒤 꼬리(위)부터 마르며 굵기 1.0 → grow. 줄기 기록은 FxLayer.add_bolt 그대로 (공용 코드 고침 없음, 기록 값만 tween).
 ## - 땅 그림: 사본을 낙뢰 전용 칠함 열쇠 "gwanggaeto_bolt"로 StrokeReveal.adopt (세종 유성 SejongBrush.meteor_art와 같은 길).
-##   사본은 줄기를 빼 둔다 (줄기는 위에서 앞서 그었으므로). 다른 광개토 조각은 예전 값 그대로.
+##   사본은 줄기를 빼 두고 (줄기는 위에서 앞서 그었으므로) 맞은 자리에서 바깥으로 그어진다. 다른 광개토 조각은 예전 값 그대로.
 
 const KEY := "gwanggaeto_bolt"
 const INK := Color(0.05, 0.04, 0.03, 1.0)
@@ -49,6 +49,9 @@ static func ground_art(d: SkillVfxData) -> SkillVfxData:
 	if c == null:
 		c = d.duplicate() as SkillVfxData
 		c.bolt_segments = 0  # 줄기는 GwBolt.line이 앞서 긋는다
+		c.paint_sweep = 1.0  # 맞은 자리에서 바깥으로 그어진다 (세종 유성 터짐과 같은 결) — 먹 그림자도 함께 칠해져
+		c.paint_out = true  # 그림보다 먼저 검은 얼룩으로 뜨지 않는다 (astra 12-21)
+		c.paint_from = 0.12
 		_art[d.get_instance_id()] = c
 	if StrokeReveal.hero_of(c) != KEY:
 		StrokeReveal.adopt(c, KEY)
@@ -72,9 +75,10 @@ static func line(ctx: SkillContext, v: SkillVfxData, at: Vector2, draw: float) -
 
 
 ## 줄기 기록 rec를 draw초에 위 → 아래로 긋고, 그 뒤 수명(rec.dur) 동안 꼬리부터 마르며 부푼다.
-static func descend(fx: Node, rec: Dictionary, draw: float) -> void:
+## 반환: 그 tween (시험이 custom_step으로 돌린다, 없으면 null).
+static func descend(fx: Node, rec: Dictionary, draw: float) -> Tween:
 	if fx == null or rec.is_empty() or not fx.is_inside_tree():
-		return
+		return null
 	var full: PackedVector2Array = rec["pts"]
 	var base: Color = rec["color"]
 	var w := float(rec["w"])
@@ -88,7 +92,7 @@ static func descend(fx: Node, rec: Dictionary, draw: float) -> void:
 			rec["t"] = 0.0
 			rec["pts"] = cut(full, 0.0, e)
 			rec["color"] = Color(INK.lerp(base, e), base.a)
-			rec["a"] = a * lerpf(0.35, 1.0, e)
+			rec["a"] = a * lerpf(0.6, 1.0, e)  # 내려오는 붓끝이 어려움 바닥에서도 읽히게 (astra 12-21)
 			rec["sh"] = Color(sh, sh.a * e)
 			return
 		var q := clampf((tt - draw) / life, 0.0, 1.0)  # 마름: 꼬리(위)부터 갉아지며 부푼다
@@ -99,7 +103,9 @@ static func descend(fx: Node, rec: Dictionary, draw: float) -> void:
 		rec["sh"] = sh
 		rec["w"] = w * lerpf(1.0, g, StrokeReveal.ease_out(q))
 	step.call(0.0)
-	fx.create_tween().tween_method(step, 0.0, draw + life, draw + life)
+	var tw := fx.create_tween()
+	tw.tween_method(step, 0.0, draw + life, draw + life)
+	return tw
 
 
 ## 꺾은선 pts의 길이 몫 s~e 부분 (0 = 첫 점). 순수 (시험).

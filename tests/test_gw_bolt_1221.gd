@@ -35,6 +35,9 @@ func test_ground_art_copy() -> void:
 	assert_object(c).is_not_same(v)
 	assert_int(c.bolt_segments).is_equal(0)
 	assert_int(v.bolt_segments).is_equal(7)
+	assert_bool(c.paint_out).is_true()  # 바깥으로 그어짐 → 먹 그림자도 함께 칠해짐 (BossBrush.sweeps)
+	assert_bool(BossBrush.sweeps(c)).is_true()
+	assert_float(v.paint_sweep).is_equal(0.0)
 	assert_str(StrokeReveal.hero_of(c)).is_equal(GwBolt.KEY)
 	assert_str(StrokeReveal.hero_of(v)).is_not_equal(GwBolt.KEY)
 	assert_object(GwBolt.ground_art(v)).is_same(c)
@@ -75,14 +78,15 @@ func test_descend_paints_down_then_dries() -> void:
 	var base := Color(1, 0.93, 0.3, 1)
 	var rec := {"kind": "bolt", "pts": pts, "w": 28.0, "t": 0.0, "dur": 0.22, "color": base, "a": 1.0,
 		"sh": Color(0, 0, 0, 0.8), "shw": 1.35}
-	GwBolt.descend(fx, rec, 0.24)
+	var tw := GwBolt.descend(fx, rec, 0.24)
+	tw.pause()  # 시간은 시험이 돌린다 (부하에 흔들리지 않게)
 	assert_float((rec["pts"] as PackedVector2Array)[-1].y).is_less(-390.0)  # 위에서 시작
 	assert_float((rec["color"] as Color).r).is_less(0.2)  # 먹빛
-	await get_tree().create_timer(0.25).timeout
+	tw.custom_step(0.245)
 	var p: PackedVector2Array = rec["pts"]
 	assert_vector(p[p.size() - 1]).is_equal_approx(Vector2(0, 0), Vector2.ONE * 1.0)  # 땅에 닿음
 	assert_float((rec["color"] as Color).r).is_equal_approx(1.0, 0.01)
-	await get_tree().create_timer(0.17).timeout
+	tw.custom_step(0.17)
 	assert_float((rec["pts"] as PackedVector2Array)[0].y).is_greater(-400.0)  # 꼬리(위)부터 마름
 	assert_float(float(rec["w"])).is_greater(28.0)  # 부풂
 	fx.queue_free()
