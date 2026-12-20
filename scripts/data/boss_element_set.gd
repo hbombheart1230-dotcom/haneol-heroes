@@ -9,10 +9,20 @@ extends Resource
 @export var cone: ElementStrokeData
 ## 둘레 쓸기 (SHOCKWAVE, 12-20 칼바람 쓸기): 둘레를 휘감는 바람 칼날 여러 갈래 (나선, ElementStrokeFx.ring).
 @export var ring: ElementStrokeData
+## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokeFx.twist). 갈고리 그림은 그대로.
+@export var pull: ElementStrokeData
+## 내려찍기 (SLAM, 12-20 군기 꽂기): 꽂은 자리에서 쓸려 나가는 바람 (ElementStrokeFx.ring, 안 → 밖). 깃발 그림은 그대로.
+@export var slam: ElementStrokeData
 ## 둘레 쓸기와 같이 그릴 그림 (없으면 획만).
 @export var ring_art: SkillVfxData
 ## 부채꼴 베기의 덩어리 그림 (12-20 메인 C): '지금' 그림을 바람으로 바꾼 판 — 획과 같이 그림. null = 획만.
 @export var cone_art: SkillVfxData
+## 대장 공격 뒤 바닥 자국 그림 (12-20 사용자: 와키 판 불씨 자국 → 회청빛 바람 먼지). null = 벌의 mark_art 그대로.
+@export var mark_art: Texture2D
+## 예고 기운 (12-20, 모든 기술의 예고 시작): 몸으로 모여드는 바람 줄 (ElementStrokeFx.ring, ring_span 밖 → 안). null = 벌의 예고 그림.
+@export var gather: ElementStrokeData
+## 예고 기운 고리 (밖, 안) px — 몸 배율(size_k)을 곱한다.
+@export var gather_r := Vector2(190.0, 45.0)
 
 
 ## 이 꼴의 휘두름 획 (없으면 null = 예전 그림).
@@ -21,4 +31,8 @@ func strike_for(kind: int) -> ElementStrokeData:
 		return cone
 	if kind == EnemyAttackData.Kind.SHOCKWAVE:
 		return ring
+	if kind == EnemyAttackData.Kind.PULL:
+		return pull
+	if kind == EnemyAttackData.Kind.SLAM:
+		return slam
 	return null

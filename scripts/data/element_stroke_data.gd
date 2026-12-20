@@ -37,6 +37,11 @@ extends Resource
 @export var straighten: float = 0.0
 ## 둘레(ring) 획: 반지름이 길 따라 안쪽 몫 → 바깥 몫 (판정 고리 안쪽~바깥 사이, 나선이라 원만 있지 않게).
 @export var ring_span := Vector2(0.45, 1.0)
+## 꼬인 줄 (12-20 갈고리 당기기, ElementStrokeFx.twist): 길이 따라 감기는 바퀴 수, 흔들림 폭 = 판정 띠 폭 × twist_amp_k.
+## 둘레 갈래마다 흔들림 몫 (0 = 고르게): 각 ±15°·길이 ±25%·굵기 ±30% × vary (찍어 낸 바람개비처럼 안 보이게).
+@export var vary: float = 0.0
+@export var twist_turns: float = 2.5
+@export var twist_amp_k: float = 0.6
 @export_group("뒤따르는 획 (등급)")
 ## 등급(0~4)별 획 수 (본 획 포함). 보통 3 → 2, 어려움·지옥 4 → 3.
 @export var strokes_by_tier: PackedInt32Array = PackedInt32Array([1, 1, 2, 2, 3])

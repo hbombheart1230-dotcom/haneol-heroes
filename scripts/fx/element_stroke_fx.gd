@@ -21,6 +21,11 @@ var delay := 0.0
 ## 쓸어 가는 각을 옮김 (rad, 뒤따르는 획의 엇갈린 끝).
 var shift := 0.0
 var tex: Texture2D
+## 꼬인 줄 (twist): 길이 px (0 = 부채·둘레 호), 흔들림 폭 px, 감김 시작 각.
+var line_len := 0.0
+var twist_amp := 0.0
+var phase := 0.0
+var turns_k := 1.0
 var _t := 0.0
 
 
@@ -73,14 +78,15 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 	for i in n:
 		var fx := ElementStrokeFx.new()
 		fx.data = d
-		fx.dir = base.rotated(TAU * i / n + VfxRng.range_f(-0.15, 0.15))
+		fx.dir = base.rotated(TAU * i / n + VfxRng.range_f(-0.15, 0.15) + VfxRng.range_f(-0.26, 0.26) * d.vary)
 		fx.radius = r
-		fx.half = PI / n * d.sweep_k
+		fx.half = PI / n * d.sweep_k * (1.0 + VfxRng.range_f(-0.25, 0.25) * d.vary)
 		fx.spiral_in = lerpf(r_in, r_out, d.ring_span.x) / r
 		fx.spiral_out = lerpf(r_in, r_out, d.ring_span.y) / r
 		fx.tex = d.body_tex
 		fx.side = 1.0
-		fx.width = d.width_px * size_k * (1.0 if i == 0 else d.echo_width_k)
+		fx.width = d.width_px * size_k * (1.0 if i == 0 else d.echo_width_k) * (1.0 + VfxRng.range_f(-0.3, 0.3) * d.vary)
+		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5
 		parent.add_child(fx)
@@ -88,6 +94,35 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		fx._attach()
 		out.append(fx)
 		ElementDustFx.along(parent, d, fx, tier, size_k)
+	return out
+
+
+## 꼬인 줄 (12-20 갈고리 당기기): 판정 띠(몸 → aim × length)를 따라 strokes(tier)가닥이 서로 엇갈려 감기며 끝에서 몸으로 그어진다 (당김 쪽).
+static func twist(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, length: float, band_w: float,
+		tier: int, size_k: float = 1.0) -> Array[ElementStrokeFx]:
+	var out: Array[ElementStrokeFx] = []
+	if parent == null or d == null or d.body_tex == null:
+		return out
+	var n := maxi(d.strokes(tier), 1)
+	for i in n:
+		var fx := ElementStrokeFx.new()
+		fx.data = d
+		fx.dir = aim.normalized() if aim != Vector2.ZERO else Vector2.RIGHT
+		fx.line_len = length * d.radius_k
+		fx.twist_amp = band_w * 0.5 * d.twist_amp_k * [1.0, 0.7, 0.5][mini(i, 2)]  # 가닥마다 폭이 달라 덜 기계적
+		fx.phase = PI * i + VfxRng.range_f(-0.3, 0.3)
+		fx.turns_k = 1.0 + 0.35 * i + VfxRng.range_f(-0.1, 0.1)  # 가닥마다 감김이 달라 밧줄처럼 안 땋임
+		fx.tex = d.body_tex
+		fx.width = d.width_px * size_k * (1.0 if i == 0 else d.echo_width_k)
+		fx.delay = d.echo_delay * i
+		fx._t = d.start_age()
+		fx.z_index = 5
+		parent.add_child(fx)
+		fx.global_position = origin
+		fx._attach()
+		out.append(fx)
+	if not out.is_empty():
+		ElementDustFx.along(parent, d, out[0], tier, size_k)
 	return out
 
 
@@ -135,6 +170,9 @@ func moved(p: float = 1.0) -> float:
 
 ## 길 위 p(0~1)의 자리 (몸 기준).
 func point(p: float) -> Vector2:
+	if line_len > 0.0:
+		var env := smoothstep(0.0, 0.18, p) * (1.0 - 0.5 * smoothstep(0.8, 1.0, p))
+		return dir * line_len * (1.0 - p) + dir.orthogonal() * twist_amp * env * sin(TAU * data.twist_turns * turns_k * p + phase)
 	if data == null or data.straighten <= 0.0:
 		return _arc(p)
 	return _arc(p).lerp(_arc(0.0).lerp(_arc(1.0), p), data.straighten)

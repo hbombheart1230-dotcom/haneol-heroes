@@ -193,9 +193,17 @@ static func windup(e: Enemy) -> void:
 	var v := pick(d, fx, EnemyFxSet.Slot.WINDUP)
 	if v and PilsalThreat.hides_tell(e.attack):
 		v = null  # 답 못 한 '반드시 맞는' 칼: 예고 꾸밈 고리도 감춤 — 어둠이 대신 (boss-rush-match 12-17 규칙 ①, 종류 가리지 않음)
+	var sc := _scale(e, fx)
+	if v and BossElementFx.gather(e, fx, _tier_of(e, d, fx), sc):  # 대장 원소 예고 기운 (몸으로 모여드는 바람 줄)
+		v = null
 	if v:
-		var sc := _scale(e, fx)
 		play(v, plan(EnemyFxSet.Slot.WINDUP, d, e.global_position, e.attack.target_point, e.attack.aim_dir, sc, _body(e)), sc)
+
+
+## 대장 벌 등급 (보통 3단계 급, 어려움·지옥 4, 필살은 4).
+static func _tier_of(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> int:
+	var fr := frame_of(e.data, fx)
+	return fr.tier(SkillGrowthData.mode, is_pilsal(e, d)) if fr else 0
 
 
 ## 타격(발사) 순간 (EnemyActions.on_attack_result, 몸이 돌진하기 전).
@@ -229,7 +237,7 @@ static func strike(e: Enemy) -> void:
 		sp.erase("keep_size")
 	if fx and sp.has("w"):  # 띠 폭 배율 (쇠사슬처럼 굵은 그림)
 		sp["w"] = float(sp["w"]) * fx.strip_width_k
-	if BossElementFx.strike(e, d, fx, origin, t, sc):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
+	if BossElementFx.strike(e, d, fx, origin, t, sc) and BossElementFx.replaces_art(d):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)  # 덩어리는 지금 그림의 바람판 (없으면 획만)
 	play(s, sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
@@ -241,7 +249,7 @@ static func strike(e: Enemy) -> void:
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
 	play(i, ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)
 	if fr and not d.spawn_on_strike:
-		mark_telegraph(fr.mark_vfx(fx), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
+		mark_telegraph(BossElementFx.mark(fx, fr), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
 
 
 ## 예고 자리 자국 (대장 효과 새로 12-17): 빨강 예고가 꺼진 그 자리에 바닥 자국 (몸 아래 바닥 층) — 빈 땅이 남지 않게.
