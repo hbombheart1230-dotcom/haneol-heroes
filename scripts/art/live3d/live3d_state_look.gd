@@ -29,11 +29,29 @@ static func apply(model: Node3D, d: Live3DHeroData) -> ShaderMaterial:
 		mi.material_override = m
 	if lo >= hi:
 		return null
-	m.set_shader_parameter("y_min", lo)
-	m.set_shader_parameter("y_max", hi)
+	var span := body_span(model)  # 뼈대가 있으면 정점은 뼈대 단위(cm): 몸 높이를 뼈 자리로 재고 m로 맞춘다
+	var k := (hi - lo) / (span.y - span.x) if span.y > span.x else 1.0
+	m.set_shader_parameter("pos_scale", k)
+	m.set_shader_parameter("y_min", (span.x * k) if span.y > span.x else lo)
+	m.set_shader_parameter("y_max", (span.y * k) if span.y > span.x else hi)
 	model.set_meta(META, m)
 	set_on(m, 0.0 if d.state_look.on_giant else 1.0)
 	return m
+
+
+## 뼈대 단위 몸 높이 (발끝 = 가장 낮은 뼈, 머리끝 = 가장 높은 뼈 + 8%). 뼈대가 없으면 (0, 0).
+static func body_span(model: Node3D) -> Vector2:
+	var found := model.find_children("*", "Skeleton3D", true, false)
+	var sk := found[0] as Skeleton3D if not found.is_empty() else null
+	if sk == null or sk.get_bone_count() == 0:
+		return Vector2.ZERO
+	var lo := INF
+	var hi := -INF
+	for b in sk.get_bone_count():
+		var y := sk.get_bone_global_rest(b).origin.y
+		lo = minf(lo, y)
+		hi = maxf(hi, y)
+	return Vector2(minf(lo, 0.0), hi + (hi - lo) * 0.08)
 
 
 static func set_on(m: ShaderMaterial, k: float) -> void:

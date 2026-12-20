@@ -9,6 +9,8 @@ uniform float amount = 1.0;
 uniform float reveal = 1.0;
 uniform float y_min = 0.0;
 uniform float y_max = 2.0;
+// 정점 단위 → m (뼈대 메시는 뼈대 단위(cm)로 들어온다, Live3DStateLook이 맞춤). y_min·y_max는 m.
+uniform float pos_scale = 1.0;
 uniform float reveal_soft = 0.06;
 uniform float reveal_brush = 0.14;
 uniform vec4 front_color : source_color = vec4(1.0);
@@ -39,7 +41,7 @@ uniform float rough = 1.0;
 varying vec3 mpos;
 
 void vertex() {
-	mpos = VERTEX;
+	mpos = VERTEX * pos_scale;
 }
 
 vec3 hash3(vec3 p) {
