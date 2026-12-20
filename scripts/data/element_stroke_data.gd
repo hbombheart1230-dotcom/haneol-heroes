@@ -61,6 +61,8 @@ extends Resource
 @export var dust_tex: Texture2D
 ## 등급별 가루 수.
 @export var dust_by_tier: PackedInt32Array = PackedInt32Array([3, 3, 4, 5, 7])
+## 등급별 획 굵기 배율 (12-20 메인: 4단계 급은 크기 대신 먹 질량 — 판정이 크기를 정하므로 굵기로). 비면 모두 1배.
+@export var width_by_tier: PackedFloat32Array = PackedFloat32Array()
 ## 가루 하나 크기(px)·속도(px/s)·수명(초). 획 끝이 지난 자리에서 결 방향으로 날아감.
 @export var dust_size: Vector2 = Vector2(90, 45)
 @export var dust_speed: Vector2 = Vector2(160, 320)
@@ -90,6 +92,11 @@ func strokes(tier: int) -> int:
 
 func dust(tier: int) -> int:
 	return dust_by_tier[clampi(tier, 0, dust_by_tier.size() - 1)] if dust_by_tier.size() > 0 else 0
+
+
+## 이 등급의 획 폭 (px, 크기 배율 곱하기 전).
+func width_at(tier: int) -> float:
+	return width_px * (width_by_tier[clampi(tier, 0, width_by_tier.size() - 1)] if width_by_tier.size() > 0 else 1.0)
 
 
 func life() -> float:
