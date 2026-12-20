@@ -23,8 +23,6 @@ var _press_pos := Vector2.ZERO
 var _press_time := 0.0
 var _flash := 0.0
 var _hint_left := 0.0
-## 찼음 번쩍임·소리·안내 줄을 이미 냈나 (처음부터 찬 판은 tick()이 true를 안 주므로, 단추가 처음 보일 때 한 번).
-var _announced := false
 var _circle_pts := PackedVector2Array()
 var _circle_uvs := PackedVector2Array()
 
@@ -162,11 +160,7 @@ func _to_local(p: Vector2) -> Vector2:
 func _physics_process(delta: float) -> void:
 	if not shown() or get_tree().paused:
 		return
-	var filled := rules.tick(delta)
-	if not filled and not _announced and rules.ready():  # 처음부터 차 있음: 안내가 끝나고 싸움이 흐르기 시작한 첫 틀
-		filled = true
-	if filled:
-		_announced = true
+	if rules.tick(delta):  # 쓴 뒤 다시 찬 때만 (uses > 1). 처음부터 찬 판은 조용히 (사용자 12-21: 안내는 튜토리얼에서)
 		_flash = 0.35
 		_hint_left = data.hint_time
 		if Feedback.instance and not GameTime.clock.is_valid():
