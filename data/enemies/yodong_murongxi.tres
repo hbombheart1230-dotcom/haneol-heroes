@@ -31,7 +31,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_fx.tres" id="fx_murongxi"]
 [ext_resource type="Script" path="res://scripts/data/giant_form_data.gd" id="gf_script"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_giant_omen.tres" id="gf_omen"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_storm.tres" id="gf_grow"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_giant_grow.tres" id="gf_grow"]
 [ext_resource type="Resource" path="res://data/enemies/giant_stomp_opening.tres" id="stomp_open"]
 
 [sub_resource type="Resource" id="M_chop"]

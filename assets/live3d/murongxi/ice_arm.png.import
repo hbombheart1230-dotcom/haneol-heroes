@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnut1i3bri700"
-path="res://.godot/imported/ice_shoulder.png-7ab2c42d04f68d9c9459905dae4e0a7c.ctex"
+uid="uid://cs7oywjo6xgcp"
+path="res://.godot/imported/ice_arm.png-3d8d2f653d7d159bd8384ff48710b467.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/live3d/murongxi/ice_shoulder.png"
-dest_files=["res://.godot/imported/ice_shoulder.png-7ab2c42d04f68d9c9459905dae4e0a7c.ctex"]
+source_file="res://assets/live3d/murongxi/ice_arm.png"
+dest_files=["res://.godot/imported/ice_arm.png-3d8d2f653d7d159bd8384ff48710b467.ctex"]
 
 [params]
 
