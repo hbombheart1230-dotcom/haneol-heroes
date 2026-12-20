@@ -263,8 +263,8 @@ func test_live_shader_rim_samples_are_masked_to_the_frame() -> void:
 
 ## 거인 테두리 보정 (12-20 소다 회색 조사): 그림 배율이 사람 대장보다 큰 초거대는 테두리 폭·번짐을 ref/배율로 줄여 화면 두께를 맞춘다.
 func test_giant_rim_fit_pure() -> void:
-	assert_float(BossInk.rim_fit(1.52, 1.0)).is_equal(1.0)  # 작은 그림은 그대로 (키우지 않음)
-	assert_float(BossInk.rim_fit(1.52, 3.04)).is_equal_approx(0.5, 0.001)
+	assert_float(BossInk.rim_fit(2.43, 1.0)).is_equal(1.0)  # 작은 그림은 그대로 (키우지 않음)
+	assert_float(BossInk.rim_fit(2.43, 4.86)).is_equal_approx(0.5, 0.001)
 	assert_float(BossInk.rim_fit(0.0, 3.0)).is_equal(1.0)  # 끔
 
 
