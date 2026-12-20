@@ -186,6 +186,7 @@ static func _fx_of(e: Enemy) -> EnemyFxSet:
 static func windup(e: Enemy) -> void:
 	var d := e.attack.data
 	BossMoveName.show(e, d)  # 대장 기술 이름 붓글씨 (이름 있는 기술만)
+	BossElementFx.windup(e)  # 대장 원소 칼끝 붓 띠 (스위치 새로)
 	if is_pilsal(e, d):
 		BossPilsalSky.rise(e)  # 외침 없이 시작한 필살도 하늘 (12-16)
 	var fx := _fx_of(e)

@@ -7,6 +7,11 @@ extends RefCounted
 const SIDE_META := &"element_side"
 
 
+## 예고 시작 (EnemyAttackFx.windup): 칼끝 붓 띠를 붙여 둔다 (휘두르는 구간에만 그림).
+static func windup(e: Enemy) -> void:
+	EnemyBladeTrail.ensure(e)
+
+
 ## 원소 획을 걸었으면 true (부르는 쪽은 그 꼴의 휘두름 그림을 그리지 않는다).
 static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2, tier: int, size_k: float) -> bool:
 	if fx == null or fx.element == null or d == null or not BossElementSwitch.is_on():

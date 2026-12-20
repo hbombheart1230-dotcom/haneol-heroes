@@ -35,6 +35,11 @@ static func along(parent: Node, d: ElementStrokeData, stroke: ElementStrokeFx, t
 		var sv := htan.rotated(VfxRng.range_f(-0.35, 0.35)) * d.dust_speed.y * 1.5
 		fx._bits.append({"at": fx._t, "pos": head, "vel": sv, "size": d.dust_size * size_k * d.snap_size_k,
 			"life": d.snap_life, "snap": true})
+	var head2 := head.rotated(stroke.side * d.travel * 0.8)  # 두 번째 터짐: 나아간 머리 자리 (travel 80%쯤)
+	for i in d.snap2_count:
+		var sv := htan.rotated(stroke.side * d.travel * 0.8 + VfxRng.range_f(-0.5, 0.5)) * d.dust_speed.y * 1.2
+		fx._bits.append({"at": fx._t + d.snap2_delay, "pos": head2, "vel": sv,
+			"size": d.dust_size * size_k * d.snap_size_k * 0.8, "life": d.snap_life * 0.8, "snap": true})
 	return fx
 
 

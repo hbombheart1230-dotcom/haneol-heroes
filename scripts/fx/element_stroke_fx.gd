@@ -40,6 +40,9 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		if i > 0:  # 떨어진 가는 바람 줄: 짧게, 끝이 엇갈리게
 			var trim := VfxRng.range_f(d.echo_trim.x, d.echo_trim.y)
 			fx.shift = VfxRng.range_f(-1.0, 1.0) * fx.half * (1.0 - trim)
+			if d.echo_lead > 0.0:  # 앞질러 나가는 바람 줄: 쓸어 가는 쪽으로 밀고 끝이 바깥으로 흩어짐
+				fx.shift = p_side * fx.half * d.echo_lead * VfxRng.range_f(0.6, 1.0)
+				fx.spiral_out += d.echo_flare
 			fx.half *= trim
 			if d.echo_tex:
 				fx.tex = d.echo_tex
@@ -91,9 +94,17 @@ func swell() -> float:
 	return lerpf(1.0, data.grow, tip()) * lerpf(1.0, data.thin_to, after)
 
 
+## 칼 닿은 뒤 더 나아간 각 (rad, ease-out). p = 길 위 자리 (꼬리는 travel_tail 몫만).
+func moved(p: float = 1.0) -> float:
+	if data.travel == 0.0:
+		return 0.0
+	var k := clampf((age() - data.start_age()) / maxf(data.travel_time, 0.001), 0.0, 1.0)
+	return side * data.travel * lerpf(data.travel_tail, 1.0, p) * (1.0 - pow(1.0 - k, 2.0))
+
+
 ## 길 위 p(0~1)의 자리 (몸 기준).
 func point(p: float) -> Vector2:
-	var a := dir.angle() + shift + side * lerpf(-half, half, p)
+	var a := dir.angle() + shift + moved(p) + side * lerpf(-half, half, p)
 	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p)
 
 

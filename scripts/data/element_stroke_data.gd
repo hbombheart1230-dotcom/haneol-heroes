@@ -28,6 +28,11 @@ extends Resource
 ## 칼 닿은 뒤 마를 때까지 굵기가 이 몫까지 가늘어짐 (빨리 식는 칼바람, Codex 12-20).
 @export var thin_to: float = 1.0
 @export var dry: float = 0.36
+## 칼 닿은 뒤 획 전체가 쓸어 가는 쪽으로 더 나아감 (rad, travel_time초 동안 ease-out) — 바람이 지나가는 움직임 (Codex 12-20).
+@export var travel: float = 0.0
+@export var travel_time: float = 0.132
+## 꼬리는 travel의 이 몫만 나아감 (앞끝 1) — 굳은 초승달이 아니라 앞이 더 끌려 나가며 휘어짐.
+@export var travel_tail: float = 1.0
 @export_group("뒤따르는 획 (등급)")
 ## 등급(0~4)별 획 수 (본 획 포함). 보통 3 → 2, 어려움·지옥 4 → 3.
 @export var strokes_by_tier: PackedInt32Array = PackedInt32Array([1, 1, 2, 2, 3])
@@ -39,6 +44,9 @@ extends Resource
 @export var echo_tex: Texture2D
 ## 뒤따르는 획은 본 획에서 떨어져 끝이 엇갈림: 쓸어 가는 각을 이 범위 몫으로 줄이고 그만큼 앞뒤로 민다 (VfxRng).
 @export var echo_trim: Vector2 = Vector2(0.55, 0.85)
+## 바람 줄이 본 획을 앞질러 나감: 쓸어 가는 쪽으로 반각의 이 몫만큼 (VfxRng 0.6~1배), 끝에서 바깥으로 이만큼 더 벌어짐 (흩어짐).
+@export var echo_lead: float = 0.0
+@export var echo_flare: float = 0.0
 @export_group("먹 가루")
 ## 가루 그림 (Codex image_gen, 가로 = 바람 방향).
 @export var dust_tex: Texture2D
@@ -56,6 +64,9 @@ extends Resource
 @export var snap_tex: Texture2D
 @export var snap_size_k: float = 1.8
 @export var snap_life: float = 0.06
+## 두 번째 터짐 (닿은 뒤 snap2_delay초, 나아간 획 머리에서): 수 (0 = 없음).
+@export var snap2_count: int = 0
+@export var snap2_delay: float = 0.075
 
 
 func strokes(tier: int) -> int:

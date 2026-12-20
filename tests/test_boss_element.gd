@@ -59,11 +59,13 @@ func test_cone_stroke_stays_in_fan() -> void:
 	add_child(parent)
 	var strokes := ElementStrokeFx.cone(parent, c, Vector2.ZERO, Vector2.DOWN, 190.0, 100.0, 1.0, 4)
 	assert_int(strokes.size()).is_equal(c.strokes(4))
-	for s in strokes:
+	for k in strokes.size():  # 바람 줄(뒤따르는 획)은 앞질러 나가니 각은 본 획만
+		var s := strokes[k]
 		for i in 11:
 			var p := s.point(i / 10.0)
-			assert_float(p.length()).is_less_equal(190.0 * 1.1)
-			assert_float(absf(p.angle_to(Vector2.DOWN))).is_less_equal(deg_to_rad(50.0) * c.sweep_k + 0.01)
+			assert_float(p.length()).is_less_equal(190.0 * 1.15)
+			if k == 0:
+				assert_float(absf(p.angle_to(Vector2.DOWN))).is_less_equal(deg_to_rad(50.0) * c.sweep_k + 0.01)
 	parent.free()
 
 

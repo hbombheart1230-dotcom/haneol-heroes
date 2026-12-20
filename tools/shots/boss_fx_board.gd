@@ -8,7 +8,7 @@ extends SceneTree
 ## 환경: HH_BOSS_FX_FRESH=0/1 = 대장 효과 지금/새로 (BossFxFrame.fresh), HH_BOARD_SPOT = 영웅 거리(px, 거인은 몸 밖으로),
 ## HH_BOARD_LATE=1 = 찍는 때를 늦게까지 (0.05·0.3·0.6·1.0·1.5·2.1초 — 뒤 고리·자국이 늦게 오는 기술).
 ## HH_FLIPBOOK=0 = 여러 장 효과 '지금', HH_FLOW=0 = 흐름 섞기 끔. HH_BOARD_ONLY=<기술 이름> = 그 기술만. HH_BOARD_CLIP=1 = 예고부터 2칸마다 한 장
-## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상). HH_BOSS_ELEMENT=0/1 = 대장 원소 지금/새로, HH_BOARD_TAIL=<칸> = 친 뒤 칸 더.
+## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상). HH_BOSS_ELEMENT=0/1 = 대장 원소 지금/새로, HH_BOARD_TAIL=<칸> = 친 뒤 칸 더, HH_BLADE_TRAIL=0 = 칼끝 붓 띠 끔.
 
 const TIMES := [0.05, 0.3, 0.6, 0.9, 1.2, 1.5]
 const COST_FRAMES := 132
@@ -40,6 +40,8 @@ func _run() -> void:
 		(load("res://data/vfx/flipbook/waki_gale.tres") as FlipbookData).flow = null
 	if OS.get_environment("HH_BOSS_ELEMENT") != "":  # 대장 원소 지금 0 / 새로 1 (12-20)
 		BossElementSwitch.set_on(OS.get_environment("HH_BOSS_ELEMENT") == "1")
+	if OS.get_environment("HH_BLADE_TRAIL") == "0":  # 칼끝 붓 띠 끔 (전후 비교)
+		BladeTrailFx.enabled = false
 	var clip := OS.get_environment("HH_BOARD_CLIP") == "1"
 	var only := OS.get_environment("HH_BOARD_ONLY")
 	var spot := SPOT
