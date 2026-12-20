@@ -56,6 +56,19 @@ static func wash(c: CanvasItem, center: Vector2, radius: float, color: Color) ->
 	c.draw_texture_rect(WASH, Rect2(center - Vector2(radius, radius), Vector2(radius, radius) * 2.0), false, color)
 
 
+## 바닥 먹 자국 (그림자·풀숲 바탕 등): 납작한 먹 번짐 판 (가운데 center, 반지름 radius, 세로 squash).
+## 단색 다각형 덩어리(Ink.blob) 대신 — 전투 화면 기본 도형 금지 (사용자 20.16 '전장 얼룩', 12-20).
+## 번짐 그림은 가장자리가 옅게 빠져 예전 덩어리와 같은 크기로 보이게 STAIN_K를 곱한다.
+const STAIN_K := 1.3
+static func stain(c: CanvasItem, center: Vector2, radius: float, color: Color, squash: float = 1.0) -> void:
+	c.draw_texture_rect(WASH, stain_rect(center, radius, squash), false, color)
+
+
+static func stain_rect(center: Vector2, radius: float, squash: float = 1.0) -> Rect2:
+	var h := Vector2(radius, radius * squash) * STAIN_K
+	return Rect2(center - h, h * 2.0)
+
+
 ## 먹 번짐 사각 판 (rect 안).
 static func wash_rect(c: CanvasItem, rect: Rect2, color: Color) -> void:
 	c.draw_texture_rect(WASH_RECT, rect, false, color)

@@ -17,5 +17,5 @@ func _draw() -> void:
 			continue
 		var r := l.rect()
 		if l.shadow > 0.0:
-			Ink.blob(self, l.position + Vector2(0, -4), r.size.x * 0.42, Color(Ink.INK, 0.18 * l.shadow), 1.3, 0.08, 0.4)
+			InkPaint.stain(self, l.position + Vector2(0, -4), r.size.x * 0.42, Color(Ink.INK, 0.18 * l.shadow), 0.4)  # 먹 번짐 그림자 (12-20)
 		draw_texture_rect(l.texture, r, false)
