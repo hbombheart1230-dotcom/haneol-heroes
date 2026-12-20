@@ -3,8 +3,8 @@ extends Node2D
 ## 거인 기운 (GiantAuraData, Live3DHeroData.aura — 12-20 사용자 승인 '추천안'): 소다 불붙은 배 거인, 모용희 눈보라 얼음 거인.
 ## 겹은 시간에 따른 단계 (한꺼번에 X): B 늘 — 몸 가장자리(뼈)에서 획이 나고 바닥에 조각이 번진다 → A 광폭(BossFrenzy) 때 몸 뒤에
 ## 열린 기운 (불 광배 활 / 눈 소용돌이, 거인 변신이면 커지는 만큼) → C 체력 c_hp 이하에 화면 가장자리만 옅게.
-## 획 하나는 사임당식으로 칠해지고 마른다 (AuraStrokes). 몸 획·A는 몸 그림 뒤 (자식 0번), 바닥은 바닥 층, C는 예고 아래.
-## 그리기: 몸 뒤 1 + 바닥 1 + 가장자리 1 (켜진 것만). 시뮬(GameTime.clock)에서는 붙이지 않는다.
+## 획 하나는 사임당식으로 칠해지고 마른다 (AuraStrokes). A는 몸 그림 뒤 (자식 0번), 몸 가장자리 획은 몸 앞, 바닥은 바닥 층, C는 예고 아래.
+## 그리기: 몸 앞 1 + 몸 뒤 1 + 바닥 1 + 가장자리 1 (켜진 것만). 시뮬(GameTime.clock)에서는 붙이지 않는다.
 
 const META := &"giant_aura"
 
@@ -13,6 +13,8 @@ var enemy: Enemy
 var bones: Live3DBonePoints
 var ground: GiantAuraGround
 var edge: GiantAuraEdge
+## 몸 가장자리 획(B)은 몸 그림 앞에 (뒤면 거인 몸에 다 가려진다 — 12-20 첫 판). 몸 뒤 노드(self)는 A만.
+var front: Node2D
 var strokes := AuraStrokes.new()
 var _a_strokes := AuraStrokes.new()
 ## 단계 세기 (0~1, fade초에 걸쳐 오르내림).
@@ -37,6 +39,10 @@ static func attach(e: Enemy, l: Live3DHeroData, r: Node) -> GiantAura:
 	e.add_child(g)
 	e.move_child(g, 0)  # 몸 그림보다 먼저 = 뒤에 (BossFrenzyAura와 같은 길)
 	e.set_meta(META, g)
+	g.front = Node2D.new()
+	g.front.name = "GiantAuraFront"
+	e.add_child(g.front)
+	g.front.draw.connect(g._draw_front)
 	if g.data.ground:
 		g.ground = GiantAuraGround.new()
 		g.ground.data = g.data
@@ -81,6 +87,7 @@ func _process(delta: float) -> void:
 	_emit_a(delta, unit)
 	strokes.step(delta)
 	_a_strokes.step(delta)
+	front.queue_redraw()
 	if ground:
 		ground.level = b_level
 		var n := ground.strokes.due(data.ground, b_level, delta)
@@ -104,7 +111,7 @@ func _emit_body(delta: float, unit: float) -> void:
 		var k := VfxRng.range_i(0, bones.ids.size() - 1)
 		if bones.ids[k] < 0:
 			continue
-		strokes.add(data.body, bones.to_node(self, enemy, bones.px(k) + data.offsets[k]), unit)
+		strokes.add(data.body, bones.to_node(front, enemy, bones.px(k) + data.offsets[k]), unit)
 
 
 func _emit_a(delta: float, unit: float) -> void:
@@ -121,11 +128,20 @@ func _emit_a(delta: float, unit: float) -> void:
 
 
 func _draw() -> void:
-	if strokes.items.is_empty() and _a_strokes.items.is_empty():
-		return
-	if enemy == null or enemy.sprite == null or not enemy.sprite.visible:
+	if _a_strokes.items.is_empty() or not _shown():
 		return
 	var b := InkBatch.new()
-	_a_strokes.stamp(b, 1.0)  # A가 가장 뒤
-	strokes.stamp(b, 1.0)
+	_a_strokes.stamp(b, 1.0)
 	b.flush(self, InkPaint.STROKE)
+
+
+func _draw_front() -> void:
+	if strokes.items.is_empty() or not _shown():
+		return
+	var b := InkBatch.new()
+	strokes.stamp(b, 1.0)
+	b.flush(front, InkPaint.STROKE)
+
+
+func _shown() -> bool:
+	return is_instance_valid(enemy) and enemy.sprite != null and enemy.sprite.visible

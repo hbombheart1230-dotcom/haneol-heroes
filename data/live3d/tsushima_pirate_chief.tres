@@ -27,18 +27,18 @@ core_color = Color(0.68, 0.11, 0.05, 0.9)
 
 [sub_resource type="Resource" id="Aura_body"]
 script = ExtResource("aura_set_script")
-rate = 10.0
+rate = 14.0
 max_count = 30
 life = 0.9
 on_frac = 0.25
 dry_frac = 0.5
-length = 0.55
-width = 0.2
+length = 0.8
+width = 0.28
 jitter = 0.12
-speed = Vector2(0, -1.1)
+speed = Vector2(0, -1.3)
 spread = 0.35
 ink = Color(0.16, 0.05, 0.03, 0.75)
-core = Color(0.95, 0.42, 0.1, 0.85)
+core = Color(1, 0.5, 0.12, 0.9)
 core_width = 0.4
 
 [sub_resource type="Resource" id="Aura_ground"]
@@ -48,13 +48,13 @@ max_count = 9
 life = 4.5
 on_frac = 0.25
 dry_frac = 0.45
-length = 0.45
+length = 0.6
 width = 0.1
 jitter = 0.0
 speed = Vector2(0, 0)
 spread = 0.0
-ink = Color(0.09, 0.06, 0.05, 0.38)
-core = Color(0.6, 0.25, 0.06, 0.16)
+ink = Color(0.08, 0.05, 0.04, 0.45)
+core = Color(0.42, 0.2, 0.06, 0.12)
 core_width = 0.55
 
 [sub_resource type="Resource" id="Aura_a"]
@@ -64,8 +64,8 @@ max_count = 40
 life = 1.0
 on_frac = 0.25
 dry_frac = 0.5
-length = 0.9
-width = 0.3
+length = 1.1
+width = 0.36
 jitter = 0.1
 speed = Vector2(0, -1.4)
 spread = 0.2
@@ -85,8 +85,9 @@ width = 0.08
 jitter = 0.02
 speed = Vector2(0.02, -0.06)
 spread = 0.5
-ink = Color(0.2, 0.16, 0.14, 0.32)
-core = Color(0, 0, 0, 0)
+ink = Color(0.42, 0.38, 0.34, 0.32)
+core = Color(0.95, 0.5, 0.14, 0.25)
+core_width = 0.25
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("aura_script")
@@ -94,13 +95,13 @@ bones = PackedStringArray("LeftForeArm", "LeftHand", "RightForeArm", "RightHand"
 offsets = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, -30, 30, 30, 30, 0, 0, 0, 0, 0, 0, 0, 0)
 body = SubResource("Aura_body")
 ground = SubResource("Aura_ground")
-ground_spread = 1.5
+ground_spread = 2.0
 ground_squash = 0.5
 ground_rough = 0.42
 a = SubResource("Aura_a")
 a_mode = 0
-a_height = 1.4
-a_radius = 1.2
+a_height = 2.3
+a_radius = 2.1
 a_from = -205.0
 a_to = 25.0
 c_hp = 0.25
