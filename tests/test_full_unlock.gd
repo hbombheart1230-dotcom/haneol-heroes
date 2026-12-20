@@ -119,10 +119,14 @@ func test_bought_opens_everything_in_order() -> void:
 	assert_bool(FullUnlock.expedition_locked()).is_false()
 
 
-func test_a_cleared_slot_stays_cleared_even_if_paid() -> void:
+## 시험 기준 변경 (외부 검토 12-19, 메인 12-20): 이긴 기록은 남지만 열림은 지금 권한으로 — 시험판에서 깬 유료 칸도 사기 전엔 잠김.
+func test_a_cleared_paid_slot_keeps_its_record_but_needs_the_purchase() -> void:
 	var sj := _hero("sejong")
 	var q := _progress({"sejong": PackedStringArray([String(sj.campaign.slots[1].id)])})  # 시험판에서 이미 깬 칸
-	assert_int(q.state(sj, 1)).is_equal(CampaignProgress.State.CLEARED)
+	assert_int(q.state(sj, 1)).is_equal(CampaignProgress.State.PAID)
+	assert_bool(q.has_cleared(sj, sj.campaign.slots[1].id)).is_true()  # 기록은 그대로
+	GameSettings.full_unlocked = true
+	assert_int(q.state(sj, 1)).is_equal(CampaignProgress.State.CLEARED)  # 사면 이김으로 돌아온다
 
 
 func test_expedition_is_locked_with_the_lock_label() -> void:
