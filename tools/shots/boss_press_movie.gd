@@ -63,7 +63,7 @@ func _run() -> void:
 		player.health.max = 99999
 		player.health.current = 99999
 	if mode == "answer":
-		await _answer(player, e, a.size() > 4 and a[4] == "1", a.size() > 4 and a[4] == "2", a.size() > 4 and a[4] == "3")
+		await _answer(player, e, a.size() > 4 and a[4] == "1", a.size() > 4 and a[4] == "2", a.size() > 4 and a[4] == "3", int(a[4]) if a.size() > 4 and int(a[4]) >= 4 else 0)
 	elif mode == "natural":
 		await _natural(sp, player, e, float(a[2]) if a.size() > 2 else 120.0)
 	elif mode == "flags":
@@ -182,7 +182,8 @@ static func _find(d: EnemyData, nm: String) -> EnemyAttackData:
 
 ## walk_away (do=2): 답 대신 멀리 걸어 나간다 — 그래도 마지막 타는 반드시 맞아야 한다 (12-17).
 ## dash_out (do=3): 답은 안 하고, 범위가 굳으면 바깥쪽으로 내닫는다 → '피했다' (12-17 범위 규칙).
-func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, dash_out: bool = false) -> void:
+## counter 4 (시마즈 반격 12-20): 반격 창이 열리면 반격 기술 · 5: 어려움 페인트에 반격 → 속음 → 진짜 길이 굳으면 옆으로 내닫기.
+func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, dash_out: bool = false, counter := 0) -> void:
 	var dashed := false
 	await _frames(330, func() -> void:  # 우두머리 등장 글이 걷힐 때까지
 		player.global_position = Vector2(0, 160)
@@ -224,6 +225,8 @@ func _answer(player: Player, e: Enemy, do_it: bool, walk_away: bool = false, das
 				player.set_meta(&"press_out", out)
 				player.request_dash(out)
 			player.global_position += (player.get_meta(&"press_out", Vector2.ZERO) as Vector2) * float(player.hero.move_speed) / 60.0 if not player.is_dashing() else Vector2.ZERO
+		elif counter > 0 and _counter_step(player, e, counter):
+			dashed = true
 		elif not do_it and not walk_away and not dashed:  # 안 함: 그 자리에 서 있다 (밀려 화면 밖으로 가지 않게)
 			player.global_position = Vector2(0, 160)
 		if bb and bb.state == BossBigBeat.State.WAIT and e.attack:  # 영상만: 같은 종류 연속 막기가 필살 시작을 계속 미루지 않게 (구루시마)
@@ -290,3 +293,28 @@ func _natural(sp: EnemySpawner, player: Player, e: Enemy, secs: float) -> void:
 			print("[press-movie] plant at %.1f s banners %d" % [t, pl - last_planted])
 			last_planted = pl
 	print("[press-movie] natural far %.0f secs %.0f plants %d first %.1f used %s" % [BossFrame.of(e).flag_far_px, secs, plants, first_plant, used])
+
+
+## 시마즈 반격 영상 (12-20): 창이 열리면 진짜 단추 길로 반격 (SkillCaster.cast). 속은 뒤 진짜 길이 굳으면 0.2초 뒤 옆으로 내닫기. 내닫았으면 true.
+func _counter_step(player: Player, e: Enemy, counter: int) -> bool:
+	var c := player.get_node_or_null("SkillCaster") as SkillCaster
+	var leg := int(e.get_meta(PilsalCounterAnswer.LEG, 0))
+	if OS.has_environment("HH_PRESS_DEBUG") and e.attack and e.attack.state == EnemyAttack.State.WINDUP and Engine.get_process_frames() % 6 == 0:
+		print("[press-dbg] leg %d timer %.2f locked %s fooled %s p %s dash %s hp %d" % [leg, e.attack._timer, e.has_meta(PilsalRange.LOCKED), e.has_meta(PilsalCounterAnswer.FOOLED), player.global_position.round(), player.is_dashing(), player.health.current])
+	if c and c.is_counter_open() and int(e.get_meta(PilsalCounterAnswer.WIN_LEG, -1)) == leg and not e.has_meta(PilsalCounterAnswer.MOVE_UNTIL):
+		if EnemyAttack.now_sec() >= float(e.get_meta(PilsalCounterAnswer.WIN_TO, 0.0)) - 0.2:  # 창 가운데쯤 누름
+			c.cast(SkillCaster.Slot.COUNTER)
+			print("[press-movie] counter at leg %d fooled %s ok %d frame %d" % [leg, e.has_meta(PilsalCounterAnswer.FOOLED), int(e.get_meta(PilsalCounterAnswer.OKS, 0)), Engine.get_frames_drawn()])
+	if counter == 5 and e.has_meta(PilsalCounterAnswer.FOOLED) and leg > 0 and e.has_meta(PilsalRange.LOCKED) and not player.has_meta(&"press_out"):  # 진짜 길이 그려진 뒤
+		if not player.has_meta(&"press_wait"):
+			player.set_meta(&"press_wait", EnemyAttack.now_sec() + 0.2)
+		elif EnemyAttack.now_sec() >= float(player.get_meta(&"press_wait")):
+			var dir: Vector2 = e.get_meta(PilsalRange.DIR, Vector2.DOWN)
+			player.set_meta(&"press_out", dir.orthogonal())
+			player.request_dash(dir.orthogonal())
+	if player.has_meta(&"press_out"):
+		if not player.is_dashing():
+			player.global_position += (player.get_meta(&"press_out") as Vector2) * float(player.hero.move_speed) / 60.0
+		return true
+	player.global_position = Vector2(0, 160)
+	return false
