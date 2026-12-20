@@ -109,8 +109,8 @@ func _physics_process(delta: float) -> void:
 		_burn_units()
 	# 불꽃 일렁임은 초당 20번. 떨어지는 불씨(예고)와 화면이 크게 옮겨 간 때는 바로 (붙고 꺼지는 순간은 _ignite·_douse가)
 	var view_key := Vector2i((host.view_rect().position / 40.0).floor()) if host else Vector2i.ZERO
-	var active := grid.burning > 0 or ember >= 0
-	if active:  # 움직이는 것(불꽃·연기·불씨)이 있을 때만 초당 20번
+	var active := grid.burning > 0 or ember >= 0 or grid.ash_since < data.ash_fade + 0.1  # 재 자국이 옅어지는 동안도
+	if active:  # 움직이는 것(불꽃·연기·불씨·옅어지는 재)이 있을 때만 초당 20번
 		if _pace.due(delta, view_key, ember >= 0):
 			queue_redraw()
 	elif _was_active:  # 방금 멈춤 (불씨가 빈 칸에 떨어짐·불이 다 탐): 남은 예고·불꽃을 지운다 (검토)
@@ -169,6 +169,12 @@ func _play(kind: StringName) -> void:
 
 ## 칸 덩어리·풀잎·불꽃을 모아 한 번에 그린다 (모양·색은 Ink.blob·Ink.stroke 그대로).
 var _batch := InkBatch.new()
+## 칸 바탕(마른 풀·불·연기·재)은 먹 번짐 그림 한 장으로 모아 그린다 (단색 다각형 덩어리 대신: 사용자 20.16 '전장 효과 얼룩', 12-20).
+var _wash := InkBatch.new()
+## 먹 번짐 그림은 가장자리가 옅게 빠져서, 예전 덩어리와 같은 크기로 보이게 반지름에 곱한다.
+const WASH_K := 1.3
+## 지난 그리기에서 재 자국을 그린 칸 수 (시험: 옅어진 뒤 0).
+var ash_drawn := 0
 
 
 func _draw() -> void:
@@ -176,24 +182,43 @@ func _draw() -> void:
 	var c := data.cell
 	if _jit.size() != grid.size():
 		_cache_cells(c)
+	ash_drawn = 0
 	for i in grid.size():
 		var p := grid.at[i] + _jit[i]  # 칸마다 조금씩 비틀어 줄 맞춘 격자로 안 보이게 (미리 계산해 둔 값)
 		if not view.has_point(p):
 			continue
 		match grid.state[i]:
 			FireGrid.State.DRY:
-				_batch.blob(p, c * 0.62, Color(data.dry_color, 0.16), i, 0.3, 0.6)
+				_stain(p, c * 0.62, Color(data.dry_color, 0.16), 0.6)
 				_draw_dry(p, c, i)
 				if grid.smoking(i):
-					_batch.blob(p + Vector2(0, -c * 0.25 - fmod(_t * 30.0 + i * 7.0, 20.0)), c * 0.3, data.smoke_color, i)
+					_stain(p + Vector2(0, -c * 0.25 - fmod(_t * 30.0 + i * 7.0, 20.0)), c * 0.3, data.smoke_color, 1.0)
 			FireGrid.State.BURNING:
-				_batch.blob(p, c * 0.75, Color(data.flame_color, 0.2), i, 0.3, 0.55)
+				_stain(p, c * 0.75, Color(data.flame_color, 0.2), 0.55)
 				_draw_flames(p, c, i)
 			FireGrid.State.ASH:
-				_batch.blob(p, c * 0.58, data.ash_color, i, 0.3, 0.55)
+				var k := ash_alpha(grid.age[i], data.ash_fade)
+				if k > 0.0:
+					ash_drawn += 1
+					_stain(p, c * 0.58, Color(data.ash_color, data.ash_color.a * k), 0.55)
+	_wash.flush(self, InkPaint.WASH)  # 바탕 먼저 (그림 한 장, 그리기 1회)
 	_batch.flush(self)  # 칸마다 그리기 호출이던 것을 한 번에 (InkBatch, 모양·색 그대로)
 	if ember >= 0:
 		_draw_ember(grid.at[ember])
+
+
+## 칸 바탕 한 자리: 납작한 먹 번짐 (가운데 p, 반지름 r, 세로 squash).
+func _stain(p: Vector2, r: float, col: Color, squash: float) -> void:
+	var h := Vector2(r, r * squash) * WASH_K
+	_wash.stamp(Transform2D.IDENTITY, Rect2(p - h, h * 2.0), col)
+
+
+## 재 자국 진하기: 재가 된 뒤 fade초 동안 1 → 0 (끝은 부드럽게). 0이면 그리지 않는다.
+static func ash_alpha(age: float, fade: float) -> float:
+	if fade <= 0.0:
+		return 0.0
+	var k := clampf(1.0 - age / fade, 0.0, 1.0)
+	return k * k * (3.0 - 2.0 * k)
 
 
 ## 칸 번호로 정해지는 작은 비틀기 (판마다 같다).

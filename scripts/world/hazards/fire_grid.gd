@@ -12,6 +12,8 @@ var age := PackedFloat32Array()
 ## 칸 상태가 바뀔 때마다 1씩 (그림이 다시 그릴 때를 알게, 2026-12-03 한가한 틀). 타는 칸 수.
 var version := 0
 var burning := 0
+## 가장 최근에 재가 된 뒤 흐른 초 (재 자국이 옅어지는 동안 다시 그린다, GrassFire).
+var ash_since := 1e9
 var _index := {}
 var _near: Array[PackedInt32Array] = []
 
@@ -90,6 +92,7 @@ func douse(p: Vector2, r: float) -> int:
 				burning -= 1
 			state[i] = State.ASH
 			age[i] = 0.0
+			ash_since = 0.0
 			version += 1
 	return n
 
@@ -97,6 +100,7 @@ func douse(p: Vector2, r: float) -> int:
 ## dt초 흐름: 번지기·타 버리기·다시 자라기. 반환: 이번에 새로 붙은 칸들.
 func step(dt: float) -> PackedInt32Array:
 	var spread := PackedInt32Array()
+	ash_since += dt
 	for i in at.size():
 		match state[i]:
 			State.BURNING:
@@ -109,6 +113,7 @@ func step(dt: float) -> PackedInt32Array:
 				if age[i] >= data.burn_time:
 					state[i] = State.ASH
 					age[i] = 0.0
+					ash_since = 0.0
 					burning -= 1
 					version += 1
 			State.ASH:
