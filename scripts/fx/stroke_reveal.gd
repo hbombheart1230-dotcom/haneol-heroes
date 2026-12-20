@@ -81,7 +81,8 @@ static func pieces_on(d: SkillVfxData) -> float:
 	if not owns(d):
 		return 0.0
 	var key := "scroll_on" if d.piece_mode == SkillVfxData.PieceMode.SCROLL else "pieces_on"
-	return float(paint_of(d).get(key, 0.0))  # 그림 조각의 열쇠 값 (영웅이면 이번 판 영웅 값과 같음)
+	var p := paint_of(d) if _adopted.has(d.get_instance_id()) else _paint  # 들인 그림(대장 원소 붓)은 제 값, 영웅 그림은 이번 판 영웅 값
+	return float(p.get(key, 0.0))
 
 
 ## 풀벌레 그려지기 차례 세기 (0 = 예전 위에서 아래로 자르기).
