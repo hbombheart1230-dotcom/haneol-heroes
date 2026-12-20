@@ -59,5 +59,23 @@ static func link_ahead(skill: ConstellationSkill, host: Node, a: Vector2, b: Vec
 	return true
 
 
+## 하늘에서 떨어지는 별 그림 (FxLayer.add_fall 기록)이 한 장으로 '뿅' 뜨지 않게: 0.24초 동안 칠함 곡선으로 먹빛 → 제 색,
+## 0.6 → 1 크기로 스며 나온다 (공용 FxLayer는 그대로, 기록의 색·크기만 tween). fx = 그 FxLayer (tween 주인). 반환: rec 그대로.
+static func fall_in(fx: Node, rec: Dictionary) -> Dictionary:
+	if fx == null or rec.is_empty() or not fx.is_inside_tree():
+		return rec
+	var base: Color = rec.get("color", Color.WHITE)
+	var size := float(rec.get("size", 0.0))
+	var ink := Color(INK.r, INK.g, INK.b, 0.0)
+	var dur := minf(SWING.draw, float(rec.get("dur", SWING.draw)))
+	var paint := func(k: float) -> void:
+		var e := StrokeReveal.ease_out(k)
+		rec["color"] = ink.lerp(base, e) if k < 1.0 else base  # 먹 → 색 (빛은 맞는 순간 터짐 그림이 맡음)
+		rec["size"] = size * lerpf(0.6, 1.0, e)
+	paint.call(0.0)
+	fx.create_tween().tween_method(paint, 0.0, 1.0, dur)
+	return rec
+
+
 static func _key(a: Vector2, b: Vector2) -> String:
 	return "%d,%d>%d,%d" % [roundi(a.x), roundi(a.y), roundi(b.x), roundi(b.y)]

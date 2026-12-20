@@ -7,6 +7,7 @@
 ; 12-17 효과 손질 '새로' (세종 효과): 해시계 4단계 바늘이 한 바퀴 돈 끝에 판 전체 번쩍 (판 그림 한 장 + 큰 가산 빛, 0.3초).
 ; 12-17 가림: 판 번쩍 빛 0.9 → 0.45 (색은 그대로, 사용자 12-17 금 허용).
 ; 12-20 세종 사임당식: 그림 결 따라 0.24초에 그어짐 (BossBrush.fan, stroke_reveal.tres paint "sejong").
+; 12-20 사임당식 astra: 판 번쩍 흰빛이 적을 가림 → 빛 0.45 → 0.3, 흰빛 → 금빛 (무거움 > 밝음).
 [resource]
 script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_sj")
@@ -16,8 +17,8 @@ decal_size = 400.0
 decal_time = 0.3
 decal_grow = 1.06
 decal_fade_in = 0.02
-glow = 0.45
-glow_color = Color(1, 0.95, 0.75, 1)
+glow = 0.3
+glow_color = Color(1, 0.85, 0.5, 1)
 glow_size = 1.0
 art_fill = 0.92
 gold_ring = false

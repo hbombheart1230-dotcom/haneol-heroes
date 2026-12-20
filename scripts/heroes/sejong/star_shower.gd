@@ -41,7 +41,7 @@ func add_core_visual(at: Vector2, scale: float) -> void:
 	var d := skill.fall_delay + skill.core_delay
 	var cs := skill.rain_size() * skill.core_fall_scale * scale
 	var head := at - Vector2(0, cs * skill.rain_head_k)
-	ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height * skill.core_fall_scale * scale), head, d, cs, 90.0, skill.rain_color)
+	SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height * skill.core_fall_scale * scale), head, d, cs, 90.0, skill.rain_color))
 	var v := skill.shower_vfx
 	var r := skill.splash_radius * skill.core_radius_mult * scale
 	var sfx := skill.core_sfx[0] if not skill.core_sfx.is_empty() else &""
@@ -61,7 +61,7 @@ func _queue(at: Vector2, delay: float, core: bool, i: int) -> void:
 		if core:  # 큰 별도 수직으로 크게 (유성처럼 비스듬히 날아오지 않게)
 			var cs := skill.rain_size() * scale
 			var head := at - Vector2(0, cs * skill.rain_head_k)  # 별 머리가 at에 닿게
-			rec = ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height * scale), head, delay, cs, 90.0, skill.rain_color)
+			rec = SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height * scale), head, delay, cs, 90.0, skill.rain_color))
 		else:
 			var spread := skill.splash_radius * radius_mult * skill.rain_scatter
 			for k in n:
@@ -70,11 +70,11 @@ func _queue(at: Vector2, delay: float, core: bool, i: int) -> void:
 				var to := at + off
 				var sz := skill.rain_size() * VfxRng.range_f(0.8, 1.15)
 				var head := to - Vector2(0, sz * skill.rain_head_k)  # 별 머리가 to에 닿게
-				recs.append(ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color))
+				recs.append(SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color)))
 				_drops.append({"at": to, "left": d})
 			_tail(at, delay, spread, n, recs)
 	elif ctx.fx and skill.fall_art:  # 하늘에서 내려오는 그림 (떨어지는 시간 = 기다리는 시간)
-		rec = ctx.fx.add_fall(skill.fall_art, at + skill.fall_from * scale, at, delay, skill.fall_size * scale, skill.fall_angle_deg)
+		rec = SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.fall_art, at + skill.fall_from * scale, at, delay, skill.fall_size * scale, skill.fall_angle_deg))
 	if not rec.is_empty():
 		recs.append(rec)
 	_falls.append({"at": at, "left": delay, "core": core, "i": i, "fx": recs})
@@ -96,7 +96,7 @@ func _tail(at: Vector2, delay: float, spread: float, n: int, recs: Array[Diction
 		var to := at + off
 		var sz := skill.rain_size() * VfxRng.range_f(0.7, 1.0)
 		var head := to - Vector2(0, sz * skill.rain_head_k)
-		recs.append(ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color))  # 그만두면 같이 지움
+		recs.append(SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color)))  # 그만두면 같이 지움
 		if skill.rain_land_vfx:
 			var v := skill.rain_land_vfx
 			var lv := skill.vfx_level

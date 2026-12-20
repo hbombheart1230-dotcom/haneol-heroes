@@ -51,3 +51,16 @@ func test_star_rays_ink_leads() -> void:
 	assert_float(d.grow).is_equal_approx(0.24, 0.001)
 	assert_float(d.ink_lead).is_less(1.0)
 	assert_float(d.hold).is_greater(0.0)
+
+
+func test_fall_in_paints_star_from_ink() -> void:
+	var fx := Node2D.new()
+	add_child(fx)
+	var rec := {"color": Color(1, 0.86, 0.45, 1), "size": 100.0, "dur": 1.0}
+	SejongBrush.fall_in(fx, rec)
+	assert_float((rec["color"] as Color).a).is_equal_approx(0.0, 0.001)  # 처음은 먹빛, 보이지 않게
+	assert_float(float(rec["size"])).is_equal_approx(60.0, 0.01)
+	await get_tree().create_timer(0.3).timeout
+	assert_float((rec["color"] as Color).a).is_equal_approx(1.0, 0.001)  # 0.24초 뒤 제 색
+	assert_float(float(rec["size"])).is_equal_approx(100.0, 0.01)
+	fx.queue_free()
