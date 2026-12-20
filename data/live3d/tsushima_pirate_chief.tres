@@ -106,11 +106,16 @@ clips = Array[Dictionary]([{
 ortho_size = 2.6
 frame = 224
 render_scale = 2.0
+light = {
+"ambient": 0.85,
+"key": 1.6
+}
 ink = {
+"color_keep": 0.8,
 "grain": 0.05,
 "inner_line": 0.1,
 "line_px": 1.6,
-"wash_amount": 0.5
+"wash_amount": 0.25
 }
 turn_speed = 6.0
 run_px_per_sec = 98.8

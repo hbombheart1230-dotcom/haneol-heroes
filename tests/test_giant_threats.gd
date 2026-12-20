@@ -174,3 +174,12 @@ func test_murongxi_transforms_at_frenzy() -> void:
 	assert_object(_stomp(list)).is_not_null()
 	assert_float((list[0] as EnemyAttackData).radius).is_equal_approx((d.patterns[0] as EnemyAttackData).radius * f.reach_mult, 0.001)
 	assert_int(GiantForm.reach_list(e, list).filter(func(a: EnemyAttackData) -> bool: return a.resource_name == "giant_stomp").size()).is_equal(1)  # 두 번 붙이지 않음
+
+
+## 소다 색 (12-20 사용자 '추천' 안 ③): 어두운 원래 그림 + 기본 조명 + 먹 담채로 회색이던 것 → 소다만 조명 밝게, 먹 담채 옅게 (적 색은 다시 칠하지 않음).
+func test_soda_light_and_wash() -> void:
+	var l := load("res://data/live3d/tsushima_pirate_chief.tres") as Live3DHeroData
+	assert_float(float(l.light.get("key", 1.2))).is_greater(1.2)
+	assert_float(float(l.light.get("ambient", 0.6))).is_greater(0.6)
+	assert_float(float(l.ink.get("wash_amount", 1.0))).is_between(0.2, 0.25)
+	assert_float(float(l.ink.get("color_keep", 0.55))).is_greater(0.55)
