@@ -5,7 +5,7 @@
 # 처음 한 번: android/build 를 android_source.zip 에서 풀어 둔다 (README "플레이스토어 빌드").
 #   powershell -ExecutionPolicy Bypass -File tools/build/export_aab_official.ps1
 # versionCode 는 Console 에 올리기 직전에만 +1 (versionName 0.4.x 함께). 시험 APK 는 건드리지 않는다.
-param([string]$Out = "build/android/haneol-heroes.aab")
+param([string]$Out = "build/android/haneol-heroes.aab", [switch]$Trial)
 $ErrorActionPreference = "Stop"
 $started = Get-Date
 $oldGradleOpts = $env:GRADLE_OPTS
@@ -52,6 +52,12 @@ try {
         if ($idx -lt 0) { throw "$mf 에 <application 이 없습니다" }
         $mfText = $mfText.Substring(0, $idx) + $decl + $mfText.Substring($idx + "    <application".Length)
         [System.IO.File]::WriteAllText((Resolve-Path $mf).Path, $mfText, (New-Object System.Text.UTF8Encoding $false))
+    }
+    # 출시 관문 (ReleaseGate): 전체판 잠금 켜짐·상품 id·가짜 구매/모두 열기 막힘. 시험판 AAB는 -Trial로 건너뛴다.
+    if ($Trial) { Write-Warning "-Trial: 출시 관문을 건너뜁니다 (시험판 AAB)" }
+    else {
+        & $godot --headless --path . --script tools/build/check_release_gate.gd
+        if ($LASTEXITCODE -ne 0) { throw "출시 관문 실패 (위 [release-gate] 줄). 시험판 AAB면 -Trial" }
     }
     New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
     & $godot --headless --path . --export-release "Android Play (AAB)" $Out

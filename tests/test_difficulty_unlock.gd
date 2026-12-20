@@ -15,7 +15,7 @@ func before_test() -> void:
 	_old_id = GameSettings.difficulty_id
 	_old_path = GameSettings.settings_path
 	GameSettings.settings_path = GameSettings.test_path()
-	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.remove_save_files()
 	GameSettings.level_cleared = {}
 	_old_hero_cleared = GameSettings.hero_cleared
 	GameSettings.hero_cleared = {}
@@ -24,7 +24,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.remove_save_files()
 	GameSettings.settings_path = _old_path
 	GameSettings.level_cleared = _old_cleared
 	GameSettings.hero_cleared = _old_hero_cleared
