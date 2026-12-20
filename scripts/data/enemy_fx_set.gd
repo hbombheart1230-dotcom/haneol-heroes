@@ -38,6 +38,8 @@ enum Grade { NOW, STRONG, HERO }
 
 ## 단계 넘김 그림 (BossPhases, 옛 붉은 인장 대신): 그 대장 영웅급 붓 고리 하나 (사용자 12-14). 비면 hero 벌의 것 → 맞닿음 칸.
 @export var phase: SkillVfxData
+## 대장 원소 붓 획 (12-20, 스위치 '대장 원소' 새로만): 꼴마다 휘두름 그림 대신. 비면 예전 그대로.
+@export var element: BossElementSet
 
 
 ## 맞는 순간 세기 배율 (단계 '지금'이면 1).

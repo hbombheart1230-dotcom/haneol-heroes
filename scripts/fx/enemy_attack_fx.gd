@@ -228,6 +228,8 @@ static func strike(e: Enemy) -> void:
 		sp.erase("keep_size")
 	if fx and sp.has("w"):  # 띠 폭 배율 (쇠사슬처럼 굵은 그림)
 		sp["w"] = float(sp["w"]) * fx.strip_width_k
+	if BossElementFx.strike(e, d, fx, origin, t, sc):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
+		s = null
 	play(s, sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)

@@ -1,0 +1,141 @@
+class_name ElementStrokeFx
+extends Node2D
+## 대장 원소 붓 획 하나 (사임당 틀, 12-20 와키 바람): 붓끝이 길을 따라 draw_on초에 1-(1-k)²로 그어지고(그림 가로를 지나온 길에
+## 맞춰 늘 날카로운 끝이 붓끝에 있음), 수명 내내 굵기 1.0 → grow, 머문 뒤 ink_stroke 셰이더로 꼬리부터 마른다.
+## 판정은 건드리지 않는다 (EnemyAttackFx.strike가 정한 자리·방향을 읽기만). 노드 하나 = 그리기 호출 하나.
+
+const SEGS := 28
+const SHADER := preload("res://shaders/ink_stroke.gdshader")
+
+var data: ElementStrokeData
+var dir := Vector2.RIGHT
+## 부채: 반지름(px)·반각(rad)·쓸어 가는 쪽(±1). 획은 -half → +half를 side 방향으로.
+var radius := 150.0
+var half := 0.8
+var side := 1.0
+## 반지름이 길 따라 r × lerp(spiral_in, spiral_out, p) — 안에서 밖으로 휘어 나가는 바람.
+var spiral_in := 0.86
+var spiral_out := 1.06
+var width := 64.0
+var delay := 0.0
+## 쓸어 가는 각을 옮김 (rad, 뒤따르는 획의 엇갈린 끝).
+var shift := 0.0
+var tex: Texture2D
+var _t := 0.0
+
+
+## 부채꼴 베기 한 박자: 본 획 + 등급만큼 뒤따르는 획 + 먹 가루. parent = 효과 층, origin = 몸, 반지름·각은 판정 그대로.
+static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, p_radius: float, deg: float,
+		p_side: float, tier: int, size_k: float = 1.0) -> Array[ElementStrokeFx]:
+	var out: Array[ElementStrokeFx] = []
+	if parent == null or d == null or d.body_tex == null:
+		return out
+	for i in d.strokes(tier):
+		var fx := ElementStrokeFx.new()
+		fx.data = d
+		fx.dir = aim.normalized()
+		fx.radius = p_radius * d.radius_k * d.echo_r(i)
+		fx.half = deg_to_rad(deg) * 0.5 * d.sweep_k
+		fx.tex = d.body_tex
+		if i > 0:  # 떨어진 가는 바람 줄: 짧게, 끝이 엇갈리게
+			var trim := VfxRng.range_f(d.echo_trim.x, d.echo_trim.y)
+			fx.shift = VfxRng.range_f(-1.0, 1.0) * fx.half * (1.0 - trim)
+			fx.half *= trim
+			if d.echo_tex:
+				fx.tex = d.echo_tex
+		fx.side = p_side
+		fx.width = d.width_px * size_k * (1.0 if i == 0 else pow(d.echo_width_k, i))
+		fx.delay = d.echo_delay * i
+		fx._t = d.start_age()
+		fx.z_index = 5
+		parent.add_child(fx)
+		fx.global_position = origin
+		fx._attach()
+		out.append(fx)
+	if not out.is_empty():
+		ElementDustFx.along(parent, d, out[0], tier, size_k)
+	return out
+
+
+func _attach() -> void:
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	var r := StrokeReveal.data()
+	m.set_shader_parameter("noise_tex", InkNoise.texture())
+	m.set_shader_parameter("axis", Vector2.RIGHT)
+	m.set_shader_parameter("soft", r.soft)
+	m.set_shader_parameter("jitter", r.jitter)
+	m.set_shader_parameter("front_ink", r.front_ink)
+	m.set_shader_parameter("ink", r.ink)
+	m.set_shader_parameter("noise_uv", r.noise_uv)
+	m.set_shader_parameter("tail_dry", 0.5)
+	m.set_shader_parameter("erode_gain", r.erode_gain)
+	m.set_shader_parameter("reveal", 1.0)
+	m.set_shader_parameter("erode", 0.0)
+	material = m
+
+
+func age() -> float:
+	return _t - delay
+
+
+## 붓끝이 간 몫 (0~1, 빨리 긋고 끝에서 느려짐).
+func tip() -> float:
+	return StrokeReveal.progress(age(), data.draw_on)
+
+
+## 굵기 배율 (그어지는 동안 1.0 → grow, 칼 닿은 박자(태어난 때)부터 마를 때까지 thin_to로 가늘어짐).
+func swell() -> float:
+	var s0 := data.start_age()
+	var after := clampf((age() - s0) / maxf(data.life() - s0, 0.001), 0.0, 1.0)
+	return lerpf(1.0, data.grow, tip()) * lerpf(1.0, data.thin_to, after)
+
+
+## 길 위 p(0~1)의 자리 (몸 기준).
+func point(p: float) -> Vector2:
+	var a := dir.angle() + shift + side * lerpf(-half, half, p)
+	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p)
+
+
+## 길 따라 굵기 몫: 꼬리는 가늘게 시작, 끝은 날카롭게.
+func profile(u: float) -> float:
+	return lerpf(data.tail_w, 1.0, smoothstep(0.0, 0.35, u)) * lerpf(1.0, data.tip_w, smoothstep(0.7, 1.0, u))
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var m := material as ShaderMaterial
+	if m:
+		m.set_shader_parameter("erode", clampf((age() - data.draw_on - data.hold) / maxf(data.dry, 0.001), 0.0, 1.0))
+	if age() >= data.life():
+		queue_free()
+	queue_redraw()
+
+
+func _draw() -> void:
+	var h := tip()
+	if h <= 0.001:
+		return
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var sw := width * swell()
+	for i in SEGS + 1:
+		var u := float(i) / SEGS
+		var q := h * u
+		var at := point(q)
+		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
+		var n := Vector2(-tan.y, tan.x) * side
+		var w := sw * profile(u)
+		pts.append(at - n * w * 0.5)
+		pts.append(at + n * w * 0.5)
+		uvs.append(Vector2(u, 0.0))
+		uvs.append(Vector2(u, 1.0))
+		cols.append(data.tint)
+		cols.append(data.tint)
+		if i > 0:
+			var k := i * 2
+			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
+		PackedFloat32Array(), tex.get_rid())

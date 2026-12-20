@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BossElementSet" format=3]
+
+; 와키자카 바람 (12-20, 스위치 '대장 원소' 새로): 사임당 틀 — 판정 호를 따라 바람 칼날 붓 획이 그어지고(0.24초, 1-(1-k)²)
+; 굵어지며(1.0→1.35) 꼬리부터 마름 + 흩날리는 먹 가루. 그림 = Codex image_gen (assets/vfx/enemy/waki/wind). 판정·시간은 그대로.
+
+[ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_echo.png" id="t_echo"]
+
+[sub_resource type="Resource" id="Cone"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_stroke")
+width_px = 46.0
+radius_k = 0.85
+sweep_k = 1.2
+tail_w = 0.6
+tip_w = 0.5
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(170, 50)
+start_k = 0.85
+hold = 0.03
+dry = 0.1
+strokes_by_tier = PackedInt32Array(1, 1, 2, 3, 4)
+echo_delay = 0.03
+echo_width_k = 0.35
+thin_to = 0.35
+echo_radius = PackedFloat32Array(0.9, 1.12, 1.22)
+echo_tex = ExtResource("t_echo")
+snap_count = 5
+snap_tex = ExtResource("t_echo")
+snap_size_k = 1.0
+snap_life = 0.066
+dust_by_tier = PackedInt32Array(3, 3, 5, 7, 9)
+
+[resource]
+script = ExtResource("1_set")
+element = &"wind"
+cone = SubResource("Cone")
