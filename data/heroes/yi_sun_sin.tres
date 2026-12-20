@@ -167,6 +167,7 @@ leave_path_tex = ExtResource("brush_stroke")
 brush_w_k = 0.38
 brush_swing = ExtResource("pado_swing")
 brush_gap_k = 0.25
+brush_len_max = 300.0
 sfx_layers = Array[StringName]([&"gugak_buk"])
 cast_anim = &"cast_dash"
 range_rings = false

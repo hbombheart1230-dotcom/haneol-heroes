@@ -15,6 +15,8 @@ extends SkillDef
 @export var brush_swing: SwingStripData
 ## 사임당식 타 띠 사이 간격 배율 (hit_band_gap ×, 판정 그대로).
 @export var brush_gap_k: float = 1.0
+## 사임당식 칼 띠 그림 최대 길이 px (화면 안에서 붓끝이 달려가는 게 보이게, 판정 길이 그대로; 0 = 자르지 않음).
+@export var brush_len_max: float = 0.0
 @export_group("큰 변형 · 넓은 파도 (12-18 사용자 '칼질 우선', 물보라 대신)")
 ## 마지막 연타에 더하는 피해 (예전 물길 끝 물보라 터짐 피해를 합침). 넓이는 패가 width를 키운다.
 @export var last_bonus_damage: int = 0
@@ -50,7 +52,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var b := ctx.player.global_position + dir * length
 	if YiSwingStroke.on() and vfx_impact and vfx_impact.strip:  # 사임당식 (12-20): 물결 띠도 사임당 붓획 (0.24초 그어짐, 꼬리부터 마름)
 		HeroLine.note(ctx.player, self, a, b)
-		YiSwingStroke.paint(ctx, brush_swing if brush_swing else YiFinisherFrame.get_default().swing_hit, vfx_impact.strip, a, b, (width + 2.0 * strip_edge_px) * brush_w_k,
+		YiSwingStroke.paint(ctx, brush_swing if brush_swing else YiFinisherFrame.get_default().swing_hit, vfx_impact.strip, a, brush_end(a, b), (width + 2.0 * strip_edge_px) * brush_w_k,
 			vfx_impact.bright_for(vfx_level), 0.0, YiFinisherFrame.get_default().paint_ink)
 	else:
 		ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
@@ -84,6 +86,13 @@ func pillar(ctx: SkillContext, at: Vector2) -> bool:
 
 
 ## 연타 진행 상태.
+
+
+## 사임당식 칼 띠 그림 끝: 판정 끝 b를 brush_len_max px 안으로 (화면 밖으로 뻗지 않게, 판정 그대로).
+func brush_end(a: Vector2, b: Vector2) -> Vector2:
+	return b if brush_len_max <= 0.0 else a + (b - a).limit_length(brush_len_max)
+
+
 class PadoRun extends SkillRun:
 	var skill: PadoSkill
 	var ctx: SkillContext
@@ -128,7 +137,7 @@ class PadoRun extends SkillRun:
 		if tex and YiSwingStroke.on():  # 사임당식 (12-20 메인): 타마다 가늘고 날카로운 칼 띠 (판정 폭 그대로)
 			var f := YiFinisherFrame.get_default()
 			var o := side * skill.brush_gap_k  # 타 띠를 가운데로 모아 한 칼 띠로 읽히게 (astra 12-20 '물줄기 묶음')
-			YiSwingStroke.paint(ctx, skill.brush_swing if skill.brush_swing else f.swing_hit, tex, a + o, b + o, w * skill.brush_w_k,
+			YiSwingStroke.paint(ctx, skill.brush_swing if skill.brush_swing else f.swing_hit, tex, a + o, skill.brush_end(a, b) + o, w * skill.brush_w_k,
 				1.0, hit_in, f.paint_ink)
 		elif tex:
 			YiSwingStroke.strip(ctx, tex, a + side, b + side, w, skill.hit_band_time, 0.05, 1.0, hit_in)

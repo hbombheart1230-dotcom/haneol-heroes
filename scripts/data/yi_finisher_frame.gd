@@ -41,6 +41,8 @@ const PATH := "res://data/feel/yi_finisher_frame.tres"
 @export var brush_grow: float = 1.35
 ## 사임당 붓획 차례 (YiSwingStroke.paint, 12-20): 밑 먹 윤곽(paint_ink 색, 그림자 없는 띠에 쓰는 기본)이 색 띠보다 paint_ink_lead초 먼저.
 @export var paint_ink_lead: float = 0.03
+## 사임당식 먹 용 몸이 한 번에 보이는 길이 (부채 길 비율, 12-20 메인 '꼬리부터 바로 말라 짧게').
+@export var dragon_body_keep: float = 0.4
 @export var paint_ink: Color = Color(0.02, 0.06, 0.12, 0.55)
 ## 노드 그림(먹 용·울돌목 물살)만 brush_after에 더 머무는 시간 (astra 12-19 '용 몸통 60~90ms 더'; 띠 값은 사임당 그대로).
 @export var brush_node_extra: float = 0.08

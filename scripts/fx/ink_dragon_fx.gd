@@ -20,6 +20,8 @@ var swell_in: float = 0.0
 var linger: float = 0.0
 ## 사임당식 (12-20 메인): 머리는 판정 시간(sweep_time)에 지나가고, 몸 앞끝은 그 뒤를 따라 body_in초에 그어진다 (0 = 머리와 같이).
 var body_in: float = 0.0
+## 사임당식 몸이 한 번에 보이는 길이 (길 비율, 0 = body_len 그대로): 꼬리부터 바로 말라 짧게 이어짐 (12-20 메인).
+var body_keep: float = 0.0
 var _t: float = 0.0
 
 
@@ -113,7 +115,8 @@ func _alpha() -> float:
 func _draw() -> void:
 	var h := minf(head_p(), 1.0 + data.body_len)
 	var hb := body_p()
-	var tail := maxf(hb - data.body_len, 0.0)
+	var span := minf(data.body_len, body_keep) if body_keep > 0.0 else data.body_len
+	var tail := maxf(hb - span, 0.0)
 	var col := Color(data.tint, _alpha())
 	if hb > tail + 0.001:
 		var pts := PackedVector2Array()
@@ -125,7 +128,7 @@ func _draw() -> void:
 			var at := point(q)
 			var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 			var n := Vector2(-tan.y, tan.x) * side
-			var u := 1.0 - (hb - q) / maxf(data.body_len, 0.001)  # 머리 쪽 = 띠 그림의 큰 물마루
+			var u := 1.0 - (hb - q) / maxf(span, 0.001)  # 머리 쪽 = 띠 그림의 큰 물마루
 			var w := data.body_width * _size() * (0.5 + 0.5 * clampf(u, 0.0, 1.0))
 			pts.append(at - n * w * 0.5)
 			pts.append(at + n * w * 0.5)
