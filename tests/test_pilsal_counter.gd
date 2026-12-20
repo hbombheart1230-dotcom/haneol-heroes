@@ -193,7 +193,7 @@ func test_hard_without_bite_real_window_breaks() -> void:
 	var d := BossPilsalAnswer.data_of(b)
 	_run(b, 1.8 + d.feint_time + 0.06)  # 페인트를 참고 기다림
 	assert_int(int(b.get_meta(PilsalCounterAnswer.LEG, 0))).is_equal(1)
-	_run(b, d.feint_gap - 0.49)  # 띠 0.2초 차고 창 0.45 + 0.05
+	_run(b, d.feint_gap - 0.49)  # 띠 0.3초 차고 창 0.45 + 0.05
 	assert_bool(caster.is_counter_open()).is_true()
 	PilsalCounterAnswer.on_counter_cast([b])
 	assert_int(int(b.get_meta(PilsalCounterAnswer.OKS, 0))).is_equal(1)
@@ -209,7 +209,7 @@ func test_hell_bend_leg_has_no_window_and_last_leg_does() -> void:
 	assert_int(int(b.get_meta(PilsalCounterAnswer.LEG, 0))).is_equal(2)
 	assert_bool(caster.is_counter_open()).override_failure_message("꺾임 다리엔 창 없음").is_false()
 	var y := b.global_position
-	_run(b, d.bend_pause - 0.44)  # 띠 0.2초 차고 창 0.4 + 0.05
+	_run(b, d.bend_pause - 0.44)  # 띠 0.3초 차고 창 0.4 + 0.05
 	assert_bool(caster.is_counter_open()).is_true()
 	PilsalCounterAnswer.on_counter_cast([b])
 	assert_int(int(b.get_meta(PilsalCounterAnswer.OKS, 0))).is_equal(1)

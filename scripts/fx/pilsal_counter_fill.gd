@@ -12,7 +12,8 @@ const FIRE := Color(0.98, 0.55, 0.14, 0.95)
 const LIGHT := Color(1.0, 0.9, 0.62, 1.0)
 const DRY := Color(0.2, 0.17, 0.15, 0.8)  # 멎은 머리: 마른 먹
 const BODY := Color(0.72, 0.36, 0.1, 0.92)  # 찬 몸 (뒤): 짙은 호박 — 먹만이면 어두운 바닥에 묻힘 (astra 1차)
-const TRACK := Color(0.93, 0.86, 0.7, 0.22)  # 갈 길: 옅은 한지빛 마른 붓
+const TRACK := Color(0.93, 0.86, 0.7, 0.38)  # astra 2차: 끝점이 미리 보이게 (0.22 → 0.38)
+const HOLD_T := 0.1  # 다 찬 번쩍을 세게 붙잡는 시간 (astra 2차)  # 갈 길: 옅은 한지빛 마른 붓
 const W := 30.0  # 먹 획 폭 (띠 반폭 280 안에서 가운데 길로 읽히게)
 const FIRE_SHARE := 0.45  # 머리 쪽 이만큼이 불빛 (뒤는 먹)
 const FLASH_T := 0.35
@@ -77,5 +78,5 @@ func _draw() -> void:
 		InkPaint.stamp(self, InkPaint.STROKE, head - dir * W * 0.5, ang, Vector2(W * 2.4, W * 1.3), Color(INK, 0.8))
 		InkPaint.stamp(self, InkPaint.STROKE, head - dir * W * 0.4, ang, Vector2(W * 1.8, W * 0.8), LIGHT)
 	if full:  # 빛: 다 찬 순간 길 전체 한지·금빛 한 번, 그 뒤 옅은 금빛이 남는다 (창 열림 동안)
-		var u := clampf((now - to_t) / FLASH_T, 0.0, 1.0)
+		var u := clampf((now - to_t - HOLD_T) / FLASH_T, 0.0, 1.0)
 		InkPaint.along(self, InkPaint.STROKE, a, b, W * lerpf(1.9, 0.8, u), Color(LIGHT, lerpf(0.95, 0.5, u)))

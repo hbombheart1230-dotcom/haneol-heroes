@@ -92,7 +92,7 @@ func counter_window(level: int) -> float:
 @export var counter_window_by_level: PackedFloat32Array = PackedFloat32Array([0.5, 0.45, 0.4])
 @export var counter_grace: float = 0.05
 ## 박자 띠 (PilsalCounterFill): 창 앞에 띠가 적어도 이만큼 (초) 차오른다 (가짜 다리 뒤 짧은 진짜 다리).
-@export var fill_min: float = 0.2
+@export var fill_min: float = 0.3  # astra 2차: 0.2는 가짜 뒤 진짜 차오름이 안 읽힘
 ## 가짜 다리 띠가 멎는 몫 (같은 빠르기로 오르다 멎음 = 다 안 참 = 반격하지 마라).
 @export var fill_feint_stop: float = 0.55
 @export var fill_bend_stop: float = 0.45
@@ -100,15 +100,15 @@ func counter_window(level: int) -> float:
 @export var feint_from_level: int = 1
 @export var feint_px: float = 70.0
 @export var feint_time: float = 0.15
-@export var feint_gap: float = 0.7
+@export var feint_gap: float = 0.8  # 0.7 → 0.8 (12-20 박자 띠: 띠 0.3 + 어려움 창 0.45+0.05)
 ## 페인트에 반격하면 위 띠 글 (진짜 돌진엔 반격 창 없음 — 내닫기로 빠지라는 알림, 12-20 메인).
 @export var fooled_text: String = "속았다 — 피하라"
 ## 이 단계부터 진짜 돌진이 한 번 꺾인다: 영웅까지 거리의 bend_frac를 bend_time초에 달린 뒤 bend_pause초 멈춰 다시 겨눔 (새 길). 3 = 없음.
 @export var bend_from_level: int = 2
 @export var bend_frac: float = 0.55
 @export var bend_time: float = 0.22
-## bend_pause 0.45 → 0.65 (12-20 박자 띠): 꺾임 뒤 진짜 다리에 띠 0.2초 + 지옥 창 0.4+0.05가 들어가게 (돌진 빠르기 그대로).
-@export var bend_pause: float = 0.65
+## bend_pause 0.45 → 0.75 (12-20 박자 띠): 꺾임 뒤 진짜 다리에 띠 0.3초 + 지옥 창 0.4+0.05가 들어가게 (돌진 빠르기 그대로).
+@export var bend_pause: float = 0.75
 ## 받아침 그림 (Codex image_gen, 시마즈만) · 크기(px) · 시간(초) · 막힌 몸이 영웅 쪽으로 밀리는 거리(px).
 @export var block_art: Texture2D
 @export var block_px: float = 260.0
