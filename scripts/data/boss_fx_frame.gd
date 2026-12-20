@@ -195,6 +195,7 @@ func _stack(main: SkillVfxData, tint: Color, fx = null) -> VfxStackData:
 	e.fit_exact = main.fit_exact
 	e.ramp = main.ramp
 	e.gold_ring = false
+	_grain(e, main)
 	var g := SkillVfxData.new()
 	g.count = 0
 	g.gold_ring = false
@@ -232,6 +233,7 @@ func core(main: SkillVfxData, fx) -> SkillVfxData:
 	c.fit_to_hit = main.fit_to_hit
 	c.fit_exact = main.fit_exact  # 판정 원 그대로인 그림은 심도 같은 크기 (징 울림 고리)
 	c.ramp = main.ramp
+	_grain(c, main)
 	c.glow = lerpf(core_glow_ink, core_glow_light, fx.light)
 	c.glow_size = lerpf(core_size_ink, core_size_light, fx.light)
 	c.glow_color = fx.core_color
@@ -298,3 +300,12 @@ static func end_time(v: SkillVfxData) -> float:
 			var at := v.stack.delays[i] if i < v.stack.delays.size() else 0.0
 			end = maxf(end, at + maxf(g.decal_time if g.has_decal() else 0.0, g.ground_time))
 	return end
+
+
+## 본 그림의 붓 결 (paint_sweep·from·out, 12-20 대장 원소 붓)을 심·잔향 겹에도 — 겹이 통째 모양으로 먼저 뜨지 않게.
+## 겹이 붓으로 그려질지는 BossBrush.adopt가 정한다 (스위치 지금이면 결이 있어도 예전처럼).
+static func _grain(to: SkillVfxData, main: SkillVfxData) -> void:
+	to.paint_sweep = main.paint_sweep
+	to.paint_from = main.paint_from
+	to.paint_out = main.paint_out
+	to.paint_spiral = main.paint_spiral
