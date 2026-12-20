@@ -320,6 +320,17 @@ items = Array[Dictionary]([{
 }],
 "values": [0, 1]
 }, {
+"default": 0,
+"id": &"boss_element",
+"label": "대장 원소",
+"names": ["지금", "새로"],
+"parts": [{
+"prop": "on",
+"res": "res://data/vfx/element/boss_element_switch.tres",
+"values": [false, true]
+}],
+"values": [0, 1]
+}, {
 "default": 1,
 "id": &"sj_star_rays",
 "label": "성좌진 코드 빛살",

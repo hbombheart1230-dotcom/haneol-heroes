@@ -21,6 +21,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/vfx/scorch.png" id="fresh_mark"]
 [ext_resource type="Resource" path="res://data/vfx/flipbook/waki_gale_cue.tres" id="flip_gale"]
+[ext_resource type="Resource" path="res://data/vfx/element/waki_wind.tres" id="element"]
 [sub_resource type="AtlasTexture" id="A_band"]
 atlas = ExtResource("3_atlas")
 region = Rect2(512, 512, 512, 128)
@@ -378,6 +379,7 @@ link_color = Color(0.82, 0.92, 1, 0.9)
 lit_ramp = ExtResource("ramp_wae")
 phase = SubResource("V_flag")
 hit_boost = 1.15
+element = ExtResource("element")
 strip_width_k = 1.8
 windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
 plant_decal_time = 0.35
