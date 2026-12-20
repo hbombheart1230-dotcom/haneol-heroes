@@ -4,6 +4,7 @@ extends SceneTree
 ## godot --path . --resolution 540x960 --fixed-fps 30 -s res://tools/shots/skill_clip.gd -- <tap|dash|counter|charge> <vfx_level> <out 폴더> [초=4] [적 수=6] [now = 짜인 연출 끔 / A = 해룡참 안 A / 그 밖 = 데이터 그대로 (D)] [영웅=yi_sun_sin|gwanggaeto]
 ## 결과: <out>/f_000.png … (30fps), ffmpeg로 mp4.
 ## 무대: 광개토 = 만주, 세종 = 경복궁, 그 밖 = 한산 (HH_CLIP_STAGE=<무대 id>로 바꿈). HH_TOGGLES=id=차례,id=차례 = 시험 스위치 고름
+## HH_CLIP_FPS=60 (--fixed-fps 60과 함께) = 초를 60칸으로, HH_CLIP_ONCE=1 = 0.4초에 한 번만 씀.
 ## (TestToggles.force, 예: boss_answer_noryang_shimazu=1 → 시마즈 북수). HH_CLIP_LIVE=1 = 적이 움직이고 침 (가까운 예고 찍기). HH_CLIP_COST=1 = 끝에 그리기 호출·처리 시간. HH_CLIP_MODE=1 = 어려움 (보통은 모습 3단계가 끝, 4단계 보려면 1). HH_CLIP_DASH=<px> = dash 칸은 쓰기 직전 영웅을 그만큼 앞(위)으로
 ## 옮기고 내닫기 시작을 옛 자리로 (적 반원을 가로지른 내닫기 길, 벽력돌파처럼 지나온 길 기술). 한 번에 하나씩 돌린다 (여럿을 같이 돌리면 영웅·무대가 섞여 찍힘, 바닥 색으로 확인).
 
@@ -81,12 +82,14 @@ func _run() -> void:
 		var look := h.vfx_impact.stage_look
 		if look and not look.a.is_empty():
 			look.a[0].from_stage = 9
-	var frames := int(seconds * 30.0)
+	var fps := float(OS.get_environment("HH_CLIP_FPS")) if OS.get_environment("HH_CLIP_FPS") != "" else 30.0  # --fixed-fps와 같게 (60 = 1/4 영상용)
+	var casts: Array = [CASTS[0]] if OS.get_environment("HH_CLIP_ONCE") != "" else CASTS  # 한 번만 (성좌진처럼 긴 기술)
+	var frames := int(seconds * fps)
 	var next := 0
 	var cost := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])  # 그리기 호출 최대·합, 처리 ms 최대·합 (HH_CLIP_COST=1이면 끝에 적음)
 	for f in frames:
-		var t := f / 30.0
-		if next < CASTS.size() and t >= float(CASTS[next]):
+		var t := f / fps
+		if next < casts.size() and t >= float(casts[next]):
 			player.facing = Vector2.UP
 			caster.aim.active = true
 			caster.aim.dir = Vector2.UP

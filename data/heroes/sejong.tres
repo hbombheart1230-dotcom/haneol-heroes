@@ -141,6 +141,7 @@ cast_anim = &"cast_tap"
 range_rings = false
 cast_lead = -1.0
 
+; 12-20 유성 사임당식: 맞을 때 흰 섬광 원판(HitImpact)이 무리 위에 겹쳐 적을 가림 → none (먹 방울만, 붓 그림이 타격을 맡음, 광개토 지진 12-18 선례). 판정·피해 그대로.
 [sub_resource type="Resource" id="Skill_dash"]
 script = ExtResource("s1")
 orbit_art = ExtResource("t_orbit_star")
@@ -151,6 +152,7 @@ sfx = &"magic"
 icon = ExtResource("i_meteor")
 id = &"meteor"
 display_name = "유성"
+hit_style = 6
 element = &"meteor"
 cooldown = 3.0
 color = Color(0.3, 0.45, 0.8, 1)
