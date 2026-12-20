@@ -28,6 +28,7 @@ uniform vec3 grain_stretch = vec3(1.0);
 uniform vec4 crack_color : source_color = vec4(1.0);
 uniform float crack_scale = 5.0;
 uniform float crack_width = 0.04;
+uniform float crack_cover = 0.5;
 uniform float crack_glow = 0.0;
 uniform float pulse_hz = 0.0;
 uniform float pulse_min = 1.0;
@@ -95,7 +96,7 @@ void fragment() {
 	vec3 col = mix(base, tint.rgb * mix(1.0, lum * 1.8, keep_shade), tint_amount);
 	col = mix(col, grain_color.rgb, clamp(grain_amount * fbm(mpos * grain_scale * grain_stretch) * 1.6 - grain_amount * 0.4, 0.0, 1.0) * grain_color.a);
 	float c = 1.0 - smoothstep(0.0, crack_width, cell_edge(mpos * crack_scale + vec3(0.0, 0.0, 0.0)));
-	c *= smoothstep(0.35, 0.6, vnoise(mpos * crack_scale * 0.6 + 7.0));  // 금이 몸 전체 그물이 아니라 군데군데
+	c *= smoothstep(1.0 - crack_cover - 0.1, 1.0 - crack_cover + 0.1, vnoise(mpos * crack_scale * 0.6 + 7.0));  // 금이 몸 전체 그물이 아니라 군데군데
 	col = mix(col, crack_color.rgb, c * crack_color.a);
 	float pulse = mix(pulse_min, 1.0, 0.5 + 0.5 * sin(6.2831853 * pulse_hz * TIME + vnoise(mpos * 2.0) * 6.0));
 
