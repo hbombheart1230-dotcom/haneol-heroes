@@ -347,3 +347,18 @@ func test_purchase_temp_file_is_the_latest_save() -> void:
 	_load_progress()
 	assert_bool(GameSettings.full_unlocked).is_true()
 	assert_bool(PurchaseStore.needs_recheck).is_false()
+
+
+## 확인된 임시 파일이 유일본일 때 다음 저장은 먼저 그것을 백업으로 옮긴다 (저장이 실패해도 백업에서 살린다, astra 재검토 12-20).
+func test_only_good_temp_is_kept_as_backup_before_the_next_save() -> void:
+	var path := GameSettings.settings_path
+	_save_progress(["a"])
+	DirAccess.rename_absolute(path, SafeConfig.tmp_path(path))  # 본 없이 임시 파일만
+	var only := FileAccess.get_file_as_string(SafeConfig.tmp_path(path))
+	var cfg := ConfigFile.new()
+	cfg.set_value("game", "cleared_stages", PackedStringArray(["x"]))
+	assert_int(SafeConfig.save(cfg, path)).is_equal(OK)
+	assert_str(FileAccess.get_file_as_string(SafeConfig.backup_path(path))).is_equal(only)
+	DirAccess.remove_absolute(path)  # 이번 저장이 남지 못한 것처럼
+	assert_array(Array(_load_progress())).contains_exactly(["a"])
+	assert_int(GameSettings.last_load).is_equal(SafeConfig.Loaded.FROM_BACKUP)

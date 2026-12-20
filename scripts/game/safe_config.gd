@@ -45,6 +45,10 @@ static func save(cfg: ConfigFile, path: String) -> Error:
 	if _probe(path)[0] == Probe.UNREADABLE:
 		return ERR_FILE_CANT_READ  # 읽지 못한 것을 모르고 덮어쓰지 않는다
 	var tmp := tmp_path(path)
+	if _probe(path)[0] == Probe.ABSENT and _probe(tmp, false)[0] == Probe.GOOD:
+		# 본 파일 없이 확인된 임시 파일만 있다 (지난번 옮기기 실패): 유일본이니 덮기 전에 백업으로 옮겨 둔다
+		if DirAccess.copy_absolute(tmp, backup_path(path)) != OK or _probe(backup_path(path))[0] != Probe.GOOD:
+			return ERR_FILE_CANT_WRITE
 	var err := out.save(tmp)
 	if err == OK and _parse(tmp, false) == null:
 		err = ERR_FILE_CORRUPT  # 다 써지지 않았다 (공간 부족 등)
