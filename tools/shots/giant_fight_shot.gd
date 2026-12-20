@@ -45,6 +45,15 @@ func _run() -> void:
 		GiantForm.start(e)
 		GiantForm.of(e)._set_size(1.0)
 	await _wait(1.0)
+	var rig := EnemySprite3D.rig_of(e) if e else null
+	print("[mat] rig=%s" % [rig])
+	if rig:
+		var pv := rig.get("pivot") as Node3D
+		for mi in pv.find_children("*", "MeshInstance3D", true, false):
+			var mo: Material = (mi as MeshInstance3D).material_override
+			print("[mat] %s override=%s active=%s look=%s" % [mi.name, mo, (mi as MeshInstance3D).get_active_material(0), (rig.get("data") as Live3DHeroData).state_look])
+			if mo is ShaderMaterial:
+				print("[mat] amount=%s reveal=%s y=%s..%s tex=%s" % [mo.get_shader_parameter("amount"), mo.get_shader_parameter("reveal"), mo.get_shader_parameter("y_min"), mo.get_shader_parameter("y_max"), mo.get_shader_parameter("albedo_tex")])
 	var sum := 0.0
 	for k in FRAMES:
 		await _wait(0.5)
