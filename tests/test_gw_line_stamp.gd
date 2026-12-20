@@ -37,8 +37,7 @@ func test_conqueror_189_crown_and_stamp() -> void:
 	assert_int(v.decal_layers).is_equal(1)  # 안 D 12-15 '아직 심하다': 겹 2→1, 조각 10→6, 0·1단계는 얇은 먹 고리 (본 그림 2단계부터)
 	assert_int(v.piece_count).is_equal(6)
 	assert_int(v.decal_from_stage).is_equal(2)
-	assert_int(v.bolt_from_stage).is_equal(99)  # 사임당식 12-20: 꺾인 줄 끔, 하늘 벼락은 붓으로 3단계부터 (GwBrushData.sky_from)
-	assert_int(int(GwBrushData.get_default().sky_from["conqueror"])).is_equal(3)
+	assert_int(v.bolt_from_stage).is_equal(3)
 	assert_str(v.ramp.resource_path).is_equal(CROWN_RAMP)
 	assert_float(c.radius).is_equal(250.0)  # 판정 그대로
 	assert_int(c.damage).is_equal(70)

@@ -9,7 +9,6 @@ script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_gw")
 count = 0
 decal = ExtResource("2_tex")
-decal_fade_in = 0.24
 decal_size = 200.0
 decal_time = 0.6
 decal_grow = 1.8

@@ -78,7 +78,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if a.distance_to(b) < min_length:
 		a = b - ctx.player.facing * min_length
 	ctx.foretell((a + b) * 0.5)  # 예고: 길 가운데로 번개 기운이 모인다
-	if ctx.fx and not GwBrush.line(ctx, a, b, width * 0.15, 0.5, 0.0, vfx_impact):  # 사임당식: 옅은 붓 길이 그어짐
+	if ctx.fx:
 		ctx.fx.add_slash(a, b, width * 0.15, delay, Color(fx_color, 0.5))  # 예고: 옅은 번개 길
 	ink_line(ctx, a, b)
 	var pulled: Array = []
@@ -89,9 +89,6 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		run.pulled = pulled
 		run.land_left = f.big_push_hold + f.big_push_time  # 끌림이 다 끝날 때
 		run.left = maxf(run.land_left, 0.0)
-	if GwBrush.on():  # 사임당식: 쾅(천둥) 순간이 정점이 되게 길 그림을 미리 긋기 시작
-		GwBrush.thunder_path(ctx, self, a, b, run.left + (land_gap + land_hold if not run.pulled.is_empty() else 0.0)
-			+ beat_interval * maxf(beats - 1, 0))
 	return run
 
 
@@ -99,9 +96,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 func ink_line(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 	if dash_ink_width <= 0.0 or ctx.fx == null:
 		return false
-	if not GwBrush.bolt(ctx, a, b, dash_ink_width, 0.25, 0.0, vfx_impact):  # 사임당식: 먹 번개 붓획
-		ctx.fx.add_bolt(a, b, dash_ink_width, dash_ink_time, dash_ink_color, dash_ink_segments, dash_ink_jitter, 1.0,
-			dash_ink_edge, dash_ink_edge_width)
+	ctx.fx.add_bolt(a, b, dash_ink_width, dash_ink_time, dash_ink_color, dash_ink_segments, dash_ink_jitter, 1.0,
+		dash_ink_edge, dash_ink_edge_width)
 	if dash_ink_shake > 0.0:
 		ctx.shake(dash_ink_shake)
 	if dash_ink_sfx != &"" and Feedback.instance:
@@ -121,12 +117,11 @@ func gather(ctx: SkillContext, a: Vector2, b: Vector2, out: Array = []) -> int:
 			ComboSteps.launch(en, to, minf(to.length(), gather_max_px), gather_lift_px)
 			if not en.launch.active():  # 우두머리·갑옷 정예: 끌리지 않는다 (먹선도 없음)
 				continue
-			if ctx.fx and n < gather_lines_max and not GwBrush.line(ctx, en.global_position, en.global_position + to,
-					gather_line_width, 0.1):
+			if ctx.fx and n < gather_lines_max:
 				ctx.fx.add_slash(en.global_position, en.global_position + to, gather_line_width, delay, gather_line_color)  # 끌리는 먹선
 			out.append(en)
 			n += 1
-		if n > 0 and ctx.fx and not GwBrush.bolt(ctx, a, b, width * 0.12, 0.8, 0.0, vfx_impact):
+		if n > 0 and ctx.fx:
 			ctx.bolt(a, b, width * 0.12, delay, Color(fx_color, 0.6))  # 끄는 번개 줄
 		if n > 0:
 			ctx.hit_stop(gather_stop)  # 끄는 순간 묵직하게 (멈춤·쿵)
@@ -150,20 +145,17 @@ func path_strike(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 
 
 func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
-	if GwBrush.on():  # 사임당식: 길 그림은 cast에서 미리 그어져 지금이 정점 (GwBrush.thunder_path) — 여기선 기록만
-		HeroLine.note(ctx.player, self, a, b)
-	else:
-		ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 길을 따라 번개 줄기 (폭 = 판정 폭 + 적 몸 둘)
-		if line_tex:
-			Feedback.vfx_strip(line_tex, a, b, line_width, line_time, 0.05, 1.3)  # 길 붓 번개 (그림만)
-		ctx.bolt(a, b, width * 0.5, 0.3, fx_color)
-		light_bolts(ctx, a, b)
+	ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 길을 따라 번개 줄기 (폭 = 판정 폭 + 적 몸 둘)
+	if line_tex:
+		Feedback.vfx_strip(line_tex, a, b, line_width, line_time, 0.05, 1.3)  # 길 붓 번개 (그림만)
+	ctx.bolt(a, b, width * 0.5, 0.3, fx_color)
+	light_bolts(ctx, a, b)
 	ctx.impact(b, b - a)
 	ctx.shake(0.25)
 
 
 ## 띠 빛 벼락 (vfx_impact.strip_light): 쾅 때 길 위 벼락 단계 수 (꼬리 → 머리 bolt_beat초 간격) + 길 끝 큰 벼락. 그림만. 반환: 벼락 수 (시험).
-func light_bolts(ctx: SkillContext, a: Vector2, b: Vector2, hit_in := 0.0) -> int:
+func light_bolts(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 	var v := vfx_impact
 	var sl := v.strip_light if v else null
 	if sl == null or ctx.fx == null or not v.has_bolt() or not is_instance_valid(ctx.player):
@@ -171,12 +163,6 @@ func light_bolts(ctx: SkillContext, a: Vector2, b: Vector2, hit_in := 0.0) -> in
 	var n := sl.bolt_count(vfx_level)
 	var bs := LookDecor.bolt_style(v)
 	var fx := ctx.fx
-	if GwBrush.on():  # 사임당식: 벼락마다 그 박자에 정점이 되게 하늘 → 땅 붓 번개
-		for i in n:
-			GwBrush.sky(ctx, v, a.lerp(b, (i + 0.5) / n), sl.bolt_k, hit_in + sl.bolt_beat * i)
-		if GrowthStep.on(sl.end_bolt_from_stage, vfx_level):
-			GwBrush.sky(ctx, v, b, sl.end_k, hit_in + sl.bolt_beat * n)
-		return n + int(GrowthStep.on(sl.end_bolt_from_stage, vfx_level))
 	var drop := func(at: Vector2, k: float) -> void:
 		if is_instance_valid(fx):
 			fx.add_bolt(at + Vector2(0, -v.bolt_height), at, v.bolt_width * k, v.bolt_time, bs[0], v.bolt_segments,
@@ -244,8 +230,7 @@ class TrailRun extends SkillRun:
 			var rake := BeatHits.start(ctx, (a + b) * 0.5, targets, skill.damage, skill.beats, skill.beat_interval,
 				skill.beat_last_weight, true, skill.beat_sfx)
 			hits = targets.size()
-			if not GwBrush.on():  # 사임당식은 가는 번개가 미리 그어지는 길 그림에 든다 (GwBrush.thunder_path)
-				ctx.bolt(a, b, skill.width * 0.25, 0.18, Color(skill.fx_color, 0.8))  # 우르릉: 가는 번개
+			ctx.bolt(a, b, skill.width * 0.25, 0.18, Color(skill.fx_color, 0.8))  # 우르릉: 가는 번개
 			ctx.shake(0.12)
 			var s := skill
 			var c := ctx

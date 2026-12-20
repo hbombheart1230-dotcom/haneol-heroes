@@ -10,5 +10,3 @@ script = ExtResource("1_ec")
 crack_tex = ExtResource("2_crack")
 slam_tex = ExtResource("3_slam")
 width_px = 40.0
-; 12-20 사임당식: 0.24초에 그어짐 (예전 0.15).
-draw = 0.24

@@ -66,11 +66,6 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			else:
 				rake.schedule_fx(beat_interval * b, func() -> void: _quake(ctx, center, 0.8, 0.3))
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
-	if GwBrush.on() and stamp_vfx and SkillFxGate.open(self, stamp_from_stage):  # 사임당식: 도장이 쾅 순간 가장 진하게 미리 찍히기 시작
-		var lv := vfx_level
-		GwBrush.later(ctx, GwBrush.lead(beat_interval * maxi(beats - 1, 0)) + GwBrushData.get_default().stamp_late, func() -> void:
-			Feedback.vfx_burst(stamp_vfx, center, Vector2.ZERO, lv))
-	GwBrush.impact_sky(ctx, self, center, 1.0, beat_interval * maxi(beats - 1, 0))  # 3단계 하늘 벼락: 쾅에 정점
 	if fx_beats:  # 맞은 적은 마지막 쾅 시각에
 		var ring := (radius + ring_edge_px) * 0.5  # 길 = 판정 반경 절반 둘레 (쿵마다 땅이 둘레로 갈라짐)
 		FxBeatPlay.play(fx_beats, vfx_level, center, Vector2.UP, radius + ring_edge_px,
@@ -123,7 +118,7 @@ func _burst(ctx: SkillContext, center: Vector2) -> void:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
 		ctx.fx.add_ring(center, radius * 0.7, 0.35, Color(1, 1, 1))
 	if stamp_vfx:
-		if SkillFxGate.open(self, stamp_from_stage) and not GwBrush.on():
+		if SkillFxGate.open(self, stamp_from_stage):
 			Feedback.vfx_burst(stamp_vfx, center, Vector2.ZERO, vfx_level)
 		return
 	for i in 6:

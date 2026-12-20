@@ -46,7 +46,6 @@ color_end = Color(0.5, 0.26, 0.06, 0)
 accent_every = 4
 accent_color = Color(1, 0.98, 0.88, 1)
 bolt_segments = 7
-bolt_from_stage = 99
 bolt_jitter = 28.0
 bolt_width = 14.0
 bolt_time = 0.22

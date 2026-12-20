@@ -111,13 +111,13 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 	_gather(ctx, center, targets)
 	split(ctx, center, targets, dir, float(dmg) / maxf(damage, 1.0))  # 여진이면 여진 배율·처음 방향 그대로 (독립 검토 12-16)
 	if fan:
-		GwBrush.swell(FanWaveFx.spawn(ctx, fan, center, dir, reach() + ring_edge_px, vfx_level))  # 사임당식 부풂
+		FanWaveFx.spawn(ctx, fan, center, dir, reach() + ring_edge_px, vfx_level)
 		ctx.impact(center + dir * reach() * 0.5, dir, reach() * 0.75, reach() * 0.5)  # 쿵 소리·떨림은 부채 가운데, 무대 장치는 부채 귀퉁이까지 (0.74×)
 	else:
 		if ring_crack:
-			GwBrush.swell(FanWaveFx.spawn(ctx, ring_crack, center, Vector2.RIGHT, radius + ring_edge_px, vfx_level))
+			FanWaveFx.spawn(ctx, ring_crack, center, Vector2.RIGHT, radius + ring_edge_px, vfx_level)
 		FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, Vector2.RIGHT, radius + ring_edge_px)
-		GwBrush.swell(QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level))
+		QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level)
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
@@ -144,7 +144,7 @@ func split(ctx: SkillContext, center: Vector2, hit: Array[Enemy], dir: Vector2 =
 			if ctx.hit(en, dmg):
 				n += 1
 	if split_art:
-		GwBrush.swell(FanWaveFx.spawn(ctx, split_art, center, face, split_len, 0))
+		FanWaveFx.spawn(ctx, split_art, center, face, split_len, 0)
 	return n
 
 
