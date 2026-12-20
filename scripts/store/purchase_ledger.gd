@@ -5,15 +5,15 @@ extends RefCounted
 ##
 ## 순서 바뀐 답 (플러그인 답에는 요청 번호가 없다):
 ##   in_flight = 보낸 조회 수 − 받은 답 수 (줄이기만 하고 0으로 되돌리지 않는다: 잃은 답·옛 연결의 답도 센다).
-##   owned가 바뀔 때(구매 갱신으로 열림, 조회 답으로 열림·닫힘) 그때 날고 있던 조회 수만큼(최대 FENCE_MAX) fence를 둔다.
+##   owned가 바뀔 때(구매 갱신으로 열림, 조회 답으로 열림·닫힘) 그때 날고 있던 조회 수만큼 fence를 둔다 (상한 없음:
+##   옛 답은 그 수보다 많을 수 없다 — astra 코드 검토 12-20, 상한 3이면 네 번째 옛 답이 지나감).
 ##   그 뒤 owned와 반대되는 조회 답은 fence가 남아 있으면 버리고(옛 답일 수 있음) 다시 조회한다.
-##   바뀐 뒤 보낸 조회는 fence보다 많이 오므로, 진짜로 바뀐 상태(환불 등)는 많아야 FENCE_MAX+1번 조회 안에 반영된다.
+##   버릴 때마다 다시 묻으므로 진짜로 바뀐 상태(환불 등)는 fence+1번 조회 안에 반영된다 (잃은 답이 많으면 그만큼 늦음).
 ##   owned와 같은 답은 늘 받는다 (토큰·보류만 맞춤). 그래서 잃은 답이 있어도 막히지 않는다.
 
 const OK := 0
 const PURCHASED := 1
 const PENDING := 2
-const FENCE_MAX := 3
 ## 확인(acknowledge) 다시 하기 간격 (초): n번째 시도 뒤 기다림. 끝 값으로 계속 (실행 중이면 멈추지 않는다).
 const ACK_DELAYS: Array[float] = [2.0, 8.0, 30.0, 120.0, 300.0]
 
@@ -24,6 +24,8 @@ var waiting: bool = false
 var unacked: Dictionary = {}
 ## 이번 실행에서 확인에 성공한 토큰 (늦은 조회 답이 다시 확인하지 않게).
 var acked_ok: Dictionary = {}
+## 이번 실행의 구매 갱신으로 들어온 토큰: 같은 방향(가짐)의 옛 조회 답이 지우지 않는다 (확인 OK나 닫힘으로만 빠짐).
+var fresh: Dictionary = {}
 var in_flight: int = 0
 var fence: int = 0
 
@@ -57,7 +59,7 @@ func on_query(r: Dictionary) -> Dictionary:
 			return {"kind": "stale", "owned": owned, "changed": false, "ack": [], "requery": true}
 		_flip(have)
 	for t in unacked.keys():  # 믿은 답에 확인 안 된 채로 안 나온 토큰: 이미 확인됐거나 (없음이면) 환불·다른 계정
-		if not p["unacked"].has(t):
+		if not p["unacked"].has(t) and (not have or not fresh.has(t)):
 			unacked.erase(t)
 	waiting = p["waiting"] and not have
 	return {"kind": "ok", "owned": owned, "changed": owned != before, "ack": _acks_for(p["unacked"]), "requery": false}
@@ -72,6 +74,8 @@ func on_update(r: Dictionary) -> Dictionary:
 		if not owned:
 			_flip(true)
 		waiting = false
+		for t in p["unacked"]:
+			fresh[t] = true
 		return {"kind": "bought", "ack": _acks_for(p["unacked"])}
 	if p["waiting"]:
 		waiting = not owned
@@ -106,7 +110,7 @@ func tokens() -> PackedStringArray:
 
 func _flip(have: bool) -> void:
 	owned = have
-	fence = mini(in_flight, FENCE_MAX)  # 지금 날고 있는 조회의 답은 바뀌기 전 상태일 수 있다
+	fence = in_flight  # 지금 날고 있는 조회의 답은 바뀌기 전 상태일 수 있다
 
 
 func _acks_for(seen: Dictionary) -> Array:
@@ -125,16 +129,19 @@ func _parse(r: Dictionary) -> Dictionary:
 	var wait := false
 	var seen := {}
 	for p in r["purchases"]:
-		if not (p is Dictionary) or not (p.get("product_ids") is Array):
+		if not (p is Dictionary):
 			return {}
-		if not (product in p["product_ids"]):
+		var ids: Variant = p.get("product_ids")  # 기기에서는 Java String[] → PackedStringArray, 시험은 Array
+		if not (ids is PackedStringArray or ids is Array) or ids.is_empty():
+			return {}
+		if not (product in ids):
 			continue
+		var tok := str(p.get("purchase_token", ""))
+		if tok == "":
+			return {}
 		match int(p.get("purchase_state", -1)):
 			PURCHASED:
 				have = true
-				var tok := str(p.get("purchase_token", ""))
-				if tok == "":
-					return {}
 				if not bool(p.get("is_acknowledged", false)):
 					seen[tok] = true
 			PENDING:

@@ -267,7 +267,8 @@ static func replay_tutorial(hero: StringName) -> void:
 static func save_settings(path: String = "") -> Error:
 	if path == "":
 		path = settings_path
-	if save_blocked and path == settings_path:
+	if save_blocked and path == settings_path:  # 진행은 못 읽어 쓰지 않지만, 따로인 구매 파일은 쓴다
+		PurchaseStore.save(path, full_unlocked)
 		return ERR_FILE_CANT_READ
 	var cfg: ConfigFile = SafeConfig.read(path)[0]  # 다른 항목 보존 (없으면 빈 것, 깨졌으면 백업)
 	SaveMigration.migrate(cfg, true)  # 버전 칸·쓴 판을 적는다 (더 새 저장이면 버전은 그대로 둠)

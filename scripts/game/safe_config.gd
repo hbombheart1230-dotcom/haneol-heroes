@@ -78,7 +78,8 @@ static func read(path: String, restore: bool = true, legacy: bool = true) -> Arr
 		return [ConfigFile.new(), Loaded.IO_ERROR]  # 살릴 수 있는지 모른다: 아무것도 옮기지 않는다
 	if main[0] == Probe.ABSENT:
 		var half: Array = _probe(tmp_path(path), false)  # 옮기는 도중 꺼짐 (확인 글까지 다 쓴 임시 파일만)
-		if half[0] == Probe.GOOD and DirAccess.rename_absolute(tmp_path(path), path) == OK:
+		if half[0] == Probe.GOOD:  # 제자리로 못 옮겨도 그 내용을 쓴다 (유일한 저장본일 수 있다; 다음 저장이 새로 쓴다)
+			DirAccess.rename_absolute(tmp_path(path), path)
 			return [half[1], Loaded.FROM_TMP]
 		if bak[0] == Probe.GOOD:  # 본 파일만 없어짐 (지난번에 깨진 본을 치운 뒤 꺼짐 등)
 			if restore:

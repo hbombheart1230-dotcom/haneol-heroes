@@ -194,7 +194,7 @@ func _on_pending(on: bool) -> void:
 
 
 func _on_unacked(tokens: PackedStringArray) -> void:
-	if tokens != PurchaseStore.unacked:
+	if _save_failed or tokens != PurchaseStore.unacked:
 		PurchaseStore.unacked = tokens
 		_write()
 
@@ -223,7 +223,7 @@ func _save(owned: bool, checked: bool = false) -> void:
 	var rechecked := checked and PurchaseStore.needs_recheck
 	if rechecked:
 		PurchaseStore.needs_recheck = false
-	if rechecked or GameSettings.full_unlocked != owned or (owned and PurchaseStore.source != src):
+	if _save_failed or rechecked or GameSettings.full_unlocked != owned or (owned and PurchaseStore.source != src):
 		GameSettings.full_unlocked = owned
 		PurchaseStore.source = src if owned else ""
 		_write()

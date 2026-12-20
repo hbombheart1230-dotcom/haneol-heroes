@@ -85,7 +85,7 @@ func test_refund_in_the_same_run_closes_within_fence_plus_one_queries() -> void:
 		tries += 1
 		_q(l, _ans([]))  # 환불 뒤 조회
 	assert_bool(l.owned).is_false()
-	assert_int(tries).is_equal(PurchaseLedger.FENCE_MAX + 1)
+	assert_int(tries).is_equal(5 + 1)  # 잃은 답 수 + 1 (버릴 때마다 다시 묻는다)
 
 
 func test_lost_answers_do_not_block_consistent_answers() -> void:
@@ -156,3 +156,53 @@ func test_ack_ok_without_token_clears_nothing() -> void:
 	l.remember_unacked(PackedStringArray(["a", "b"]))
 	l.on_ack({"response_code": 0})
 	assert_array(Array(l.tokens())).contains_exactly_in_any_order(["a", "b"])
+
+
+# --- astra 코드 검토 (12-20) ---
+
+## 기기에서는 product_ids가 PackedStringArray로 온다 (Java String[]).
+func test_device_shaped_answer_with_packed_product_ids() -> void:
+	var l := PurchaseLedger.new(PRODUCT, false)
+	var p := _p(PurchaseLedger.PURCHASED)
+	p["product_ids"] = PackedStringArray([PRODUCT])
+	var r := _q(l, _ans([p]))
+	assert_str(r["kind"]).is_equal("ok")
+	assert_bool(r["owned"]).is_true()
+	assert_array(r["ack"]).contains_exactly(["tok"])
+	assert_str(l.on_update(_ans([p]))["kind"]).is_equal("bought")
+
+
+## 환불 전에 보낸 옛 조회가 넷 이상이어도 마지막 옛 답이 다시 열지 못한다 (fence 상한 없음).
+func test_many_old_answers_cannot_reopen_after_refund() -> void:
+	var l := PurchaseLedger.new(PRODUCT, true)
+	for i in 4:
+		l.query_sent()  # 환불 전 A~D
+	assert_bool(_q(l, _ans([]))["owned"]).is_false()  # 환불 뒤 E가 먼저
+	for i in 3:
+		assert_str(l.on_query(_owned_ans())["kind"]).is_equal("stale")  # A~C
+		l.query_sent()  # 버린 답 대신 다시 물음
+	for i in 3:
+		assert_bool(l.on_query(_ans([]))["owned"]).is_false()  # 다시 물은 답
+	assert_str(l.on_query(_owned_ans())["kind"]).is_equal("stale")  # D가 마지막에 와도
+	assert_bool(l.owned).is_false()
+
+
+## 이번 실행에 산 토큰은 같은 방향(가짐)의 옛 답이 지우지 않는다: 확인 다시 하기가 이어진다.
+func test_old_owned_answer_does_not_drop_a_fresh_token() -> void:
+	var l := PurchaseLedger.new(PRODUCT, true)  # 이미 열려 있음 (옛 저장 등)
+	l.query_sent()
+	l.on_update(_ans([_p(PurchaseLedger.PURCHASED, false, "new")]))
+	var n := l.ack_sent("new")
+	assert_float(n).is_greater(0.0)
+	l.on_query(_ans([_p(PurchaseLedger.PURCHASED, true, "old")]))  # 산 것 전의 같은 방향 답
+	assert_array(Array(l.tokens())).contains_exactly(["new"])
+	assert_bool(l.ack_due("new", 1)).is_true()
+
+
+func test_empty_product_ids_or_pending_without_token_is_an_error() -> void:
+	var l := PurchaseLedger.new(PRODUCT, true)
+	var empty := _p(PurchaseLedger.PURCHASED)
+	empty["product_ids"] = []
+	assert_str(_q(l, _ans([empty]))["kind"]).is_equal("error")
+	assert_str(_q(l, _ans([_p(PurchaseLedger.PENDING, false, "")]))["kind"]).is_equal("error")
+	assert_bool(l.owned).is_true()
