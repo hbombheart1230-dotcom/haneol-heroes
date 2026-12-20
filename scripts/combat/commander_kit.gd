@@ -16,6 +16,8 @@ const FRAC := &"threat_frac"
 const BIG := &"threat_big"
 ## 피한 자리 이어치기 표시 (CommanderBeat.on_result가 무적 끝에 맞춘다).
 const READ := &"threat_read"
+## 작은 공격 표시 (적장 행동 B·D가 벌줄 때 고른다, CommanderMovesActs.small_of).
+const SMALL := &"threat_small"
 
 enum Tier { NONE, ELITE, MID }
 
@@ -156,6 +158,7 @@ static func make_big(a: EnemyAttackData, d: CommanderThreatData) -> EnemyAttackD
 ## 이미 빠른 공격을 작은 공격으로: 예고는 그대로, 피해만 small_frac (사격은 그대로).
 static func mark_small(a: EnemyAttackData, d: CommanderThreatData) -> EnemyAttackData:
 	var c := a.duplicate() as EnemyAttackData
+	c.set_meta(SMALL, true)
 	if a.kind != EnemyAttackData.Kind.SHOOT:
 		c.set_meta(FRAC, d.small_frac_by_level)
 	return c
@@ -180,6 +183,7 @@ static func make_small(big: EnemyAttackData, d: CommanderThreatData) -> EnemyAtt
 	c.patch = null
 	c.miss_recovery = 0.0
 	c.shot_count = 1
+	c.set_meta(SMALL, true)
 	if big.kind != EnemyAttackData.Kind.SHOOT:
 		c.set_meta(FRAC, d.small_frac_by_level)
 		c.set_meta(&"damage_base", 0)  # 큰 한 방 문턱 밑 (BigHit.is_big = false)

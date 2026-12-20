@@ -50,7 +50,7 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 		return BossFallBack.steer(e, chase)
 	var list := active(e)
 	if list.is_empty() or e.target == null or not is_instance_valid(e.target):
-		return CommanderBrain.tick(e, chase)  # 적장 머리: 큰 기술 뒤 노리기·비켜서기 (메인 12-10)
+		return CommanderMoves.tick(e, CommanderBrain.tick(e, chase))  # 적장 머리: 큰 기술 뒤 노리기·비켜서기 (메인 12-10) + 적장 행동 (스위치 새로, 12-20)
 	var out := chase
 	for t in list:
 		match t.kind:
@@ -87,7 +87,7 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 					var goal := shield_goal(ally.global_position, e.target.global_position, t.gap)
 					goal += wall_offset(ally.global_position, e.target.global_position, t.wall_spread, ReadMoves.wall_slot(e, ally, t) if t.wall_spread > 0.0 else 0)
 					out = shield_velocity(e.global_position, goal, e.data.move_speed, t.hold_radius)
-	return CommanderBrain.tick(e, out)
+	return CommanderMoves.tick(e, CommanderBrain.tick(e, out))
 
 
 ## 켜진 성질 (자료 성질 + 전장 성질): 고르는 조건이 그대로면 적에 담아 둔 목록을 다시 쓴다 (매 물리 틀 새 목록 만들던 것, S20 끊김 12-07).

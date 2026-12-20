@@ -208,7 +208,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 		e.launch.drop_lift()  # 끌려 뜬 채 기절하지 않게 (Codex b61bcce3)
 	var r := e.reaction
 	var bm := BossMotion.pose(e)  # 우두머리급 예고 웅크림·침 내딛기 (그림만)
-	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2)
+	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2) * CommanderMoves.tell_squash(e)  # 적장 행동 티 (몸 낮춤)
 	var size := Vector2.ONE * base_scale(e) * sq
 	var gp := GallopRun.pose(e)  # 기마: 뜸 (다리 박자) · 도는 쪽 기울기
 	var rp := EnemyMotion.recover_pose(e)  # 밀린 뒤 다시 서기

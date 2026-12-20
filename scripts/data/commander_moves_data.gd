@@ -1,0 +1,51 @@
+class_name CommanderMovesData
+extends Resource
+## 적장 행동 (메인 12-20 '적장이 봇처럼 싸우기'): 정예·중장·대장이 영웅을 읽고 D 기 모으기 끊기·A 끝 무렵 피하기·B 마지막 내닫기 칸 벌주기·
+## C 사거리 끝 지키기를 한다. 값은 data/combat/commander_moves.tres. 행동마다 반응(사람 0.2~0.35초) → 보이는 티(몸 낮춤) → 행동, 놓침 몫.
+## 대장은 약하게 (대장 빠르기 기본이 '아주 빠르게'라 겹치면 보통이 빡빡함, 사용자 12-20). 설계: side-session-notes commander_bot_12-20.md.
+
+## 스위치 '적장 행동' (TestToggles): false = 지금 (예전 적장 머리 그대로), true = 새로.
+@export var on: bool = false
+
+@export_group("반응·티 (봇과 같은 사람 한계)")
+@export var react_min: float = 0.2
+@export var react_max: float = 0.35
+## 읽은 뒤 행동 전에 보이는 몸 낮춤 (초).
+@export var tell_min: float = 0.12
+@export var tell_max: float = 0.18
+## 몸 낮춤 배율 (발 기준, 가로·세로).
+@export var tell_squash: Vector2 = Vector2(1.08, 0.88)
+
+@export_group("벌주기 문")
+## 적장 모두가 함께 쓰는 벌주기 틈 (B·D·큰 기술 뒤·내닫기 직후 중 하나만, astra).
+@export var punish_gap: float = 1.2
+
+@export_group("A 피하기")
+## 영웅 4타 마무리 고리를 볼 때 피할 자리 반지름 (영웅 둘레).
+@export var finisher_radius: float = 170.0
+@export var step_margin: float = 30.0
+@export var step_time: float = 0.3
+
+@export_group("D 다가가기")
+## 사거리 판정 여유 (적 공격 trigger_range 배).
+@export var range_mult: float = 1.1
+## 다가가는 최대 초.
+@export var approach_max: float = 1.2
+
+@export_group("C 사거리 끝")
+## 남은 쿨이 이 초 넘을 때만.
+@export var c_min_cooldown: float = 0.6
+## 한 번에 최대 초.
+@export var c_max: float = 0.7
+## 영웅 평타 사거리 + 이만큼 밖.
+@export var c_margin: float = 15.0
+## 쿨 끝 이 초 전엔 그만두고 들어온다.
+@export var c_return: float = 0.3
+
+## [정예 보통·어려움·지옥, 중장 보통·어려움·지옥, 대장 보통·어려움·지옥].
+@export var rows: Array[CommanderMovesRow] = []
+
+
+func row(tier: int, mode: int) -> CommanderMovesRow:
+	var i := tier * 3 + clampi(mode, 0, 2)
+	return rows[i] if i >= 0 and i < rows.size() else null

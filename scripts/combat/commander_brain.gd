@@ -136,5 +136,5 @@ static func _big_read(e: Enemy, p: Player, d: CommanderBrainData) -> void:
 	if since > d.big_fresh or since < react_time(e._seed_id(), n, d):
 		return
 	FightSense.once(e, BIG_USED, at)
-	if not misses(e._seed_id(), n, EnemyAttack.active_windups, d):
+	if not misses(e._seed_id(), n, EnemyAttack.active_windups, d) and CommanderMoves.take_punish():  # 벌주기 틈 함께 (스위치 새로일 때만)
 		e.attack.hurry(d.big_wait)
