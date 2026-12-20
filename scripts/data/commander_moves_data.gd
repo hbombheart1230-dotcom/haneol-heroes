@@ -11,10 +11,11 @@ extends Resource
 @export var react_min: float = 0.2
 @export var react_max: float = 0.35
 ## 읽은 뒤 행동 전에 보이는 몸 낮춤 (초).
-@export var tell_min: float = 0.12
-@export var tell_max: float = 0.18
-## 몸 낮춤 배율 (발 기준, 가로·세로).
-@export var tell_squash: Vector2 = Vector2(1.08, 0.88)
+@export var tell_min: float = 0.15
+@export var tell_max: float = 0.2
+## 몸 낮춤 배율 (발 기준, 가로·세로). 앞 tell_drop 몫에 확 낮추고 끝까지 버팀 (Codex 영상 검토 12-20: 0.88은 안 보임).
+@export var tell_squash: Vector2 = Vector2(1.14, 0.8)
+@export_range(0.05, 1.0) var tell_drop: float = 0.3
 
 @export_group("벌주기 문")
 ## 적장 모두가 함께 쓰는 벌주기 틈 (B·D·큰 기술 뒤·내닫기 직후 중 하나만, astra).
@@ -25,6 +26,8 @@ extends Resource
 @export var finisher_radius: float = 170.0
 @export var step_margin: float = 30.0
 @export var step_time: float = 0.3
+## 비키는 방향을 바깥에서 옆으로 이만큼(도) 돌림 — 곧장 뒤로면 밀려난 것처럼 보인다 (Codex 영상 검토 12-20).
+@export var step_side_deg: float = 35.0
 
 @export_group("D 다가가기")
 ## 사거리 판정 여유 (적 공격 trigger_range 배).

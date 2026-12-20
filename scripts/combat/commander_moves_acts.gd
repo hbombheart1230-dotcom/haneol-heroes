@@ -131,11 +131,17 @@ static func _a(e: Enemy, p: Player, r: CommanderMovesRow, d: CommanderMovesData,
 	var dir := CommanderSidestep.step_dir(e.global_position, center, reach + d.step_margin, p.global_position)
 	if dir == Vector2.ZERO:
 		return Vector2.INF
+	dir = side_step(dir, d.step_side_deg, e._seed_id() + int(at * 10.0))
 	var v := dir * (r.a_px / maxf(d.step_time, 0.05))
 	e.set_meta(STEP, [now + d.step_time, v])
 	e.set_meta(A_NEXT, now + r.a_cooldown)
 	_count("a")
 	return v
+
+
+## 순수: 바깥 방향을 옆으로 deg도 돌림 (어느 쪽인지는 n 홀짝 — 정해진 값). 바깥 몫 cos(deg)는 남는다.
+static func side_step(out: Vector2, deg: float, n: int) -> Vector2:
+	return out.rotated(deg_to_rad(deg) * (1.0 if n % 2 == 0 else -1.0))
 
 
 static func finisher_shown(p: Player) -> bool:

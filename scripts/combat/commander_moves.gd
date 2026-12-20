@@ -152,7 +152,7 @@ static func take_punish() -> bool:
 	return true
 
 
-## 몸 낮춤 배율 (EnemySprite.pose): 티 동안 반 사인으로 낮췄다 폄.
+## 몸 낮춤 배율 (EnemySprite.pose): 티 앞 tell_drop 몫에 낮추고 행동까지 버팀.
 static func tell_squash(e: Enemy) -> Vector2:
 	if not e.has_meta(TELL_UNTIL):
 		return Vector2.ONE
@@ -161,5 +161,6 @@ static func tell_squash(e: Enemy) -> Vector2:
 	var now := FightSense.now()
 	if now >= until or now < from or until <= from:
 		return Vector2.ONE
-	var k := sin(PI * (now - from) / (until - from))
-	return Vector2.ONE.lerp(data().tell_squash, k)
+	var d := data()
+	var k := clampf((now - from) / ((until - from) * d.tell_drop), 0.0, 1.0)  # 확 낮추고 끝까지 버팀
+	return Vector2.ONE.lerp(d.tell_squash, k * (2.0 - k))

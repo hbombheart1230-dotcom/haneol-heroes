@@ -97,12 +97,12 @@ func test_stage_react_tell_go() -> void:
 	assert_int(CommanderMoves.stage(e, &"k", at, 0.0, 1)).is_equal(CommanderMoves.Stage.WAIT)
 	var m: Array = e.get_meta(&"k")
 	assert_float(float(m[1])).is_between(0.2, 0.35)
-	assert_float(float(m[2])).is_between(0.12, 0.18)
+	assert_float(float(m[2])).is_between(0.15, 0.2)
 	_now = at + float(m[1]) + 0.01
 	assert_int(CommanderMoves.stage(e, &"k", at, 0.0, 1)).is_equal(CommanderMoves.Stage.TELL)
-	_now += 0.05
+	_now += 0.07
 	var sq := CommanderMoves.tell_squash(e)
-	assert_float(sq.y).is_less(1.0)
+	assert_float(sq.y).is_less(0.85)  # 확 낮춤 (앞 30%) 뒤 버팀
 	_now = at + float(m[1]) + float(m[2]) + 0.01
 	assert_int(CommanderMoves.stage(e, &"k", at, 0.0, 1)).is_equal(CommanderMoves.Stage.GO)
 	assert_int(CommanderMoves.stage(e, &"k", at, 0.0, 1)).is_equal(CommanderMoves.Stage.DONE)
@@ -198,3 +198,12 @@ func test_tick_off_passthrough() -> void:
 	_data(false)
 	var e := _enemy(true)
 	assert_vector(CommanderMoves.tick(e, Vector2(3, 4))).is_equal(Vector2(3, 4))
+
+
+## A 옆걸음: 바깥에서 35도 돌림, 바깥 몫은 cos 35도 남음, 쪽은 정해진 값.
+func test_side_step() -> void:
+	var a := CommanderMovesActs.side_step(Vector2.RIGHT, 35.0, 2)
+	var b := CommanderMovesActs.side_step(Vector2.RIGHT, 35.0, 3)
+	assert_float(a.dot(Vector2.RIGHT)).is_equal_approx(cos(deg_to_rad(35.0)), 0.001)
+	assert_float(a.y * b.y).is_less(0.0)
+	assert_vector(CommanderMovesActs.side_step(Vector2.RIGHT, 35.0, 2)).is_equal(a)
