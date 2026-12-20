@@ -98,7 +98,7 @@ func test_brush_cuts_same_pictures_as_clean() -> void:
 	assert_array(lists[1]).is_equal(lists[0])
 
 
-## 사임당 띠: brush_draw초에 칠함 곡선으로 펼쳐지고, 맞은 뒤 max(정리판 수명, brush_after) 머묾.
+## 사임당 띠 (12-20 '사임당식 그리기 전부'): 맞음 띠(swing_hit) 데이터로 draw초에 칠함 곡선으로 펼쳐지고 그 수명만큼 머묾.
 func test_brush_strip_painted_then_lingers() -> void:
 	var f := YiFinisherFrame.get_default()
 	var keep := f.swing_cut  # 12-20: 순신 효과 스위치 접음 — 사임당식 띠 값을 빼면 예전 정리판 길
@@ -112,9 +112,9 @@ func test_brush_strip_painted_then_lingers() -> void:
 	add_child(fb)
 	YiSwingStroke.strip(null, PlaceholderTexture2D.new(), Vector2.ZERO, Vector2(300, 0), 40.0, 0.12, 0.04)
 	var st: Dictionary = fb.decals._strips[-1]
-	assert_float(float(st["reveal"])).is_equal_approx(f.brush_draw, 0.001)
-	assert_float(float(st["life"])).is_equal_approx(f.brush_draw + f.brush_after, 0.001)
-	assert_bool(st.get("ease", false)).is_true()
+	assert_float(float(st["reveal"])).is_equal_approx(f.swing_hit.draw, 0.001)
+	assert_float(float(st["life"])).is_equal_approx(f.swing_hit.life(), 0.001)
+	assert_float(f.swing_hit.draw).is_greater_equal(0.2)  # 한 칸에 튀어나오지 않고 0.24초에 그어짐
 	f.swing_cut = keep
 	Feedback.instance = null
 

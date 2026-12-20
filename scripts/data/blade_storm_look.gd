@@ -88,3 +88,14 @@ extends Resource
 @export var flurry_shadow: Color = Color(0.16, 0.22, 0.34, 0.85)
 @export var flurry_shadow_size: float = 1.75
 @export var flurry_final_bright: float = 1.4
+@export_group("막타 검기 한 획 (12-20 사용자 '파도 덩어리 말고 확 그려지는, 순신에서 앞으로 뻗는 큰 파도 같은 검기')")
+## 켜면 (사임당식) 막타는 끝 해일 띠·큰 칼 대신 영웅 → 앞으로 뻗는 큰 파도 모양 검기 한 획 (판정 그대로, 그림만).
+## 막타 판정 순간이 정점이 되게 미리 그어진다 (YiSwingStroke.paint, 0.24초). 길이 = 반경 × final_stroke_len_k.
+@export var final_stroke: bool = false
+@export var final_stroke_tex: Texture2D
+@export var final_stroke_w: float = 150.0
+@export var final_stroke_len_k: float = 1.6
+@export var final_stroke_bright: float = 1.3
+## 회색 그을음 (마른 먹 번짐, 20.16 막타 느낌): 검기 밑에 먼저 그어지는 넓은 먹 윤곽 색·굵기 배율.
+@export var final_soot: Color = Color(0.2, 0.22, 0.25, 0.6)
+@export var final_soot_k: float = 1.35

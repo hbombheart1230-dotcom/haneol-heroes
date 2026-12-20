@@ -70,13 +70,15 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	ctx.player.stand_left = maxf(ctx.player.stand_left, total + invuln_tail)
 	ctx.player.facing = dir
 	_swing = YiSwingStroke.on()  # 사임당 방식 시제품 (12-18): 정리판 그림 그대로, 칼질 박자대로 그어지며 자람
-	var flurry := look != null and look.flurry  # 환영검무식: 칼줄은 명중 순간에 (미리 칠하지 않음, GPT-6.3 검토 12-19 '뭉침')
+	var flurry := look != null and look.flurry
 	var at := cut_times(n, total)
 	BladeStormFx.body(ctx, self, dir, total)
-	if _swing and not flurry:
-		for k in n - 1:  # 정리판과 같은 칼줄(BladeStormFx.cut)을 미리 불러 칼마다 판정 순간에 다 칠해지게 (시간 층만)
+	if _swing:  # 12-20 사임당식 전부: 칼줄마다 판정 순간이 정점이 되게 미리 그어지기 시작 (0.24초, 여러 칼이 겹쳐 그어짐)
+		for k in n - 1:
 			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k])
-	if _swing:
+	if _swing and _stroke_final():
+		BladeStormFx.flurry_final(ctx, self, center, dir, total)  # 막타 검기 한 획: 막타 판정 순간이 정점
+	elif _swing:
 		YiSwingStroke.waves_ahead(ctx, self, center, dir, total + (look.flurry_wave_after if flurry else 0.0))  # 큰 칼 먼저, 해일은 뒤 (astra)
 	if BigMomentData.get_default().flag(&"kalbaram_release"):
 		ChargeRelease.play(ctx, self, c, center, dir)  # 큰 순간 시험판: 다른 충전 기술처럼 놓는 순간 (예전엔 안 불림)
@@ -153,9 +155,14 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1
-	if not _swing or (look and look.flurry):
+	if not _swing:
 		BladeStormFx.cut(ctx, self, center, dir, k, n)
 	return hits
+
+
+## 사임당식 막타 = 검기 한 획인가 (끝 해일 띠·한 장 파도 그림 대신, 판정 그대로).
+func _stroke_final() -> bool:
+	return _swing and look != null and look.final_stroke and look.final_stroke_tex != null
 
 
 ## 칼 n개의 시각(초, 첫 칼 0 ~ 막타 total): 잔 칼 간격은 accel.x → accel.y배로 고르게 변하고 막타 앞은 final_pause배,
@@ -210,7 +217,8 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
 	BladeStormFx.final(ctx, self, center, dir, not _swing)
-	BladeStormFx.flurry_final(self, center, dir)  # 사임당 방식: 큰 초승달은 YiSwingStroke가 먼저 그어 둠
+	if not _swing:
+		BladeStormFx.flurry_final(ctx, self, center, dir)  # 사임당식은 시전 때 미리 그어 둠
 	if YiSwingStroke.wave_on() and not _swing:  # 정리판 끝 해일 띠: 판정 순간부터 (사임당식은 YiSwingStroke.waves_ahead가 미리)
 		for d in wave_dirs(dir):
 			YiSwingStroke.wave(self, center, d)
@@ -256,7 +264,7 @@ func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) ->
 		pr.art = finish_wave
 		pr.art_size = finish_wave_size
 		pr.wave_style = true
-		pr.visible = not band  # 사임당식·정리판: 한 장 파도 대신 물 띠 (판정은 그대로)
+		pr.visible = not band and not _stroke_final()  # 한 장 파도 대신 물 띠·검기 한 획 (판정은 그대로)
 		if dmg <= 0:
 			pr.ignore_collisions = true
 			pr.monitoring = false)

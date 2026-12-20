@@ -21,10 +21,22 @@ static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: 
 		else:
 			_later(ctx, hit_in, func() -> void: Feedback.vfx_strip(tex, a, b, w, time, reveal, bright, shadow, shadow_size))
 		return
-	var lead := minf(f.brush_draw, maxf(hit_in, 0.0))  # 맞기 전 시간만큼 앞서 칠하기 시작 (없으면 맞는 순간부터 칠해짐)
-	var life := f.brush_draw + maxf(time, f.brush_after)
-	_later(ctx, hit_in - lead, func() -> void:
-		Feedback.vfx_strip_painted(tex, a, b, w, life, f.brush_draw, bright, shadow, shadow_size))
+	paint(ctx, f.swing_hit, tex, a, b, w, bright, hit_in, shadow if shadow.a > 0.0 else f.paint_ink, shadow_size)
+
+
+## 사임당 붓획 하나 (12-20 사용자 '사임당식 그리기 전부'): sw.draw초 동안 꼬리 → 머리로 칠함 곡선(1-(1-k)²)에 그어지며
+## 굵기 swell.x → 1 (맞닿는 순간이 정점, 1.0 → 1.35배), 지나면 꼬리부터 갉아지며 마름. 차례 = 먹(밑 먹 윤곽, paint_ink_lead초 먼저)
+## → 색(띠) → 빛(정점 밝기 ink_peak). hit_in: 맞닿을 때까지 남은 초 — 그만큼 앞서 칠하기 시작 (없으면 맞는 순간부터 그어짐).
+static func paint(ctx: SkillContext, sw: SwingStripData, tex: Texture2D, a: Vector2, b: Vector2, w: float, bright: float,
+		hit_in := 0.0, ink := Color(0, 0, 0, 0), ink_k := 1.3) -> void:
+	var f := YiFinisherFrame.get_default()
+	if sw == null or tex == null:
+		return
+	var start := hit_in - minf(sw.peak_t(), maxf(hit_in, 0.0))
+	if ink.a > 0.0:  # 먹 먼저: 밑 먹 윤곽 (먹 그림자 층, 띠 수 상한을 쓰지 않음)
+		_later(ctx, start - f.paint_ink_lead, func() -> void:
+			Feedback.vfx_ink_strip(tex, a, b, w * ink_k, ink, sw.life(), sw.draw))
+	_later(ctx, start, func() -> void: Feedback.vfx_swing(tex, a, b, w, bright, sw))
 
 
 ## 사임당식 노드 그림 (먹 용·울돌목 물살 가닥): brush_draw초 동안 굵기가 brush_grow로 부풀고, brush_after초 더 머물다 마른다.

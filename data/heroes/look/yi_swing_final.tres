@@ -1,17 +1,22 @@
 [gd_resource type="Resource" script_class="SwingStripData" format=3]
 
-; 순신 칼바람 사임당 방식 (12-18): 마지막 큰 초승달: 사임당 draw_on 0.24초, 판정 순간이 0.6 지점.
+; 순신 칼바람 막타 검기 한 획 (12-20 사용자 '확 그려지는 큰 파도 같은 검기'): 사임당 draw_on 0.24초 칠함 곡선으로 영웅 → 앞으로 뻗으며
+; 막타 판정 순간이 정점 (굵기 0.45 → 1 → 마를 때 0.7, ×1.35), 머리 쪽이 굵은 파도 앞머리 (along 0.75 → 1.25, 머리 둥글게), 꼬리부터 갉아짐.
 [ext_resource type="Script" path="res://scripts/data/swing_strip_data.gd" id="1_sw"]
 
 [resource]
 script = ExtResource("1_sw")
 draw = 0.24
 peak_at = 1.0
-hold = 0.05
+hold = 0.08
 dry = 0.3
 swell = Vector2(0.45, 0.7)
+along = Vector2(0.75, 1.25)
 ink_peak = 0.8
 width_k = 1.35
 bright_k = 1.1
 tail_min = 0.1
 tail_lead = 0.9
+slices = 24
+head_round = 0.12
+head_min = 0.3
