@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SwingStripData" format=3]
+
+; 순신 칼바람 잔 칼 사임당식 (12-20): draw_on 0.24초 칠함 곡선, 판정 순간 정점, 곧 꼬리부터 마름 (머묾 0.03 + 마름 0.12초).
+; 맞음 띠(0.6초 머묾) 그대로면 칼 간격 0.07초에 여덟 겹이 쌓여 흰 덩어리가 됨 (12-20 칸 확인).
+[ext_resource type="Script" path="res://scripts/data/swing_strip_data.gd" id="1_sw"]
+
+[resource]
+script = ExtResource("1_sw")
+draw = 0.24
+peak_at = 1.0
+hold = 0.03
+dry = 0.12
+swell = Vector2(0.6, 0.75)
+taper_in = 0.08
+taper_out = 0.35
+tail_min = 0.1
+ink_peak = 0.5
+tail_lead = 0.9

@@ -9,6 +9,16 @@ extends SkillDef
 @export var hit_interval: float = 0.07
 ## 띠 그림 폭에 더하는 적 몸(px, 양쪽 각각): 띠 폭 = 판정 폭 + 몸 둘 (강화 패 "긴 물길" 폭이 보이게).
 @export var strip_edge_px: float = 20.0
+## 사임당식 물결 칼 띠 그림 폭 배율 (판정 폭은 그대로, 12-20 astra '물기둥처럼 굵음').
+@export var brush_w_k: float = 1.0
+## 사임당식 물결 칼 띠 그림 박자·모양 (비면 맞음 띠 swing_hit).
+@export var brush_swing: SwingStripData
+## 사임당식 타 띠 사이 간격 배율 (hit_band_gap ×, 판정 그대로).
+@export var brush_gap_k: float = 1.0
+## 사임당식 칼 띠 먹 밑칠 색 (a 0 = 없음: 가는 띠엔 넓은 먹 밑칠이 네모 머리로 보임, 12-20).
+@export var brush_ink: Color = Color(0.02, 0.06, 0.12, 0.55)
+## 사임당식 칼 띠 그림을 화면 안 (가장자리에서 이 화면 px 안쪽)에서 끝냄 — 붓끝이 달려가는 게 보이게, 판정 길이 그대로. 음수 = 자르지 않음.
+@export var brush_edge_margin: float = -1.0
 @export_group("큰 변형 · 넓은 파도 (12-18 사용자 '칼질 우선', 물보라 대신)")
 ## 마지막 연타에 더하는 피해 (예전 물길 끝 물보라 터짐 피해를 합침). 넓이는 패가 width를 키운다.
 @export var last_bonus_damage: int = 0
@@ -42,7 +52,12 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		dir = ctx.player.facing
 	var a := ctx.player.global_position - dir * 30.0
 	var b := ctx.player.global_position + dir * length
-	ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
+	if YiSwingStroke.on() and vfx_impact and vfx_impact.strip:  # 사임당식 (12-20): 물결 띠도 사임당 붓획 (0.24초 그어짐, 꼬리부터 마름)
+		HeroLine.note(ctx.player, self, a, b)
+		YiSwingStroke.paint(ctx, brush_swing if brush_swing else YiFinisherFrame.get_default().swing_hit, vfx_impact.strip, a, brush_end(a, b), (width + 2.0 * strip_edge_px) * brush_w_k,
+			vfx_impact.bright_for(vfx_level), 0.0, brush_ink)
+	else:
+		ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
 	if ctx.fx and (vfx_impact == null or vfx_impact.strip == null):
 		ctx.fx.add_slash(a, b, width * 0.5, 0.3, fx_color)
 	var run := PadoRun.new(self, ctx, a, b)
@@ -73,6 +88,30 @@ func pillar(ctx: SkillContext, at: Vector2) -> bool:
 
 
 ## 연타 진행 상태.
+
+
+## 사임당식 칼 띠 그림 끝: 판정 끝 b가 화면 밖이면 화면 가장자리 brush_edge_margin 안쪽에서 끝냄 (판정 그대로).
+func brush_end(a: Vector2, b: Vector2) -> Vector2:
+	var tree := Engine.get_main_loop() as SceneTree
+	var vp: Viewport = tree.root if tree and brush_edge_margin >= 0.0 else null
+	if vp == null:
+		return b
+	var inv := vp.get_canvas_transform().affine_inverse()
+	var r := vp.get_visible_rect().grow(-brush_edge_margin)
+	var lo := inv * r.position
+	var hi := inv * r.end
+	var rect := Rect2(lo, Vector2.ZERO).expand(hi)
+	if not rect.has_point(a) or rect.has_point(b):
+		return b
+	var t := 1.0
+	var d := b - a
+	for ax in 2:  # 선분이 사각형을 나가는 첫 지점
+		if absf(d[ax]) > 0.0001:
+			var edge := rect.end[ax] if d[ax] > 0.0 else rect.position[ax]
+			t = minf(t, (edge - a[ax]) / d[ax])
+	return a + d * clampf(t, 0.0, 1.0)
+
+
 class PadoRun extends SkillRun:
 	var skill: PadoSkill
 	var ctx: SkillContext
@@ -113,9 +152,14 @@ class PadoRun extends SkillRun:
 	func band(n: int, hit_in: float) -> void:
 		var side := (b - a).orthogonal().normalized() * skill.hit_band_gap * ceilf(n * 0.5) * (1.0 if n % 2 == 0 else -1.0)
 		var tex: Texture2D = skill.vfx_impact.strip if skill.vfx_impact else null
-		if tex:
-			YiSwingStroke.strip(ctx, tex, a + side, b + side, skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n),
-				skill.hit_band_time, 0.05, 1.0, hit_in)
+		var w := skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n)
+		if tex and YiSwingStroke.on():  # 사임당식 (12-20 메인): 타마다 가늘고 날카로운 칼 띠 (판정 폭 그대로)
+			var f := YiFinisherFrame.get_default()
+			var o := side * skill.brush_gap_k  # 타 띠를 가운데로 모아 한 칼 띠로 읽히게 (astra 12-20 '물줄기 묶음')
+			YiSwingStroke.paint(ctx, skill.brush_swing if skill.brush_swing else f.swing_hit, tex, a + o, skill.brush_end(a, b) + o, w * skill.brush_w_k,
+				1.0, hit_in, skill.brush_ink)
+		elif tex:
+			YiSwingStroke.strip(ctx, tex, a + side, b + side, w, skill.hit_band_time, 0.05, 1.0, hit_in)
 		elif ctx.fx:
 			ctx.fx.add_slash(a + side, b + side, 10.0, 0.18, Color(0.7, 0.95, 1.0))
 
