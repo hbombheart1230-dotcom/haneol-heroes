@@ -122,9 +122,13 @@ class PadoRun extends SkillRun:
 	func band(n: int, hit_in: float) -> void:
 		var side := (b - a).orthogonal().normalized() * skill.hit_band_gap * ceilf(n * 0.5) * (1.0 if n % 2 == 0 else -1.0)
 		var tex: Texture2D = skill.vfx_impact.strip if skill.vfx_impact else null
-		if tex:
-			YiSwingStroke.strip(ctx, tex, a + side, b + side, skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n),
-				skill.hit_band_time, 0.05, 1.0, hit_in)
+		var w := skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n)
+		if tex and YiSwingStroke.on():  # 사임당식 (12-20 메인): 타마다 가늘고 날카로운 칼 띠 (판정 폭 그대로)
+			var f := YiFinisherFrame.get_default()
+			YiSwingStroke.paint(ctx, skill.brush_swing if skill.brush_swing else f.swing_hit, tex, a + side, b + side, w * skill.brush_w_k,
+				1.0, hit_in, f.paint_ink)
+		elif tex:
+			YiSwingStroke.strip(ctx, tex, a + side, b + side, w, skill.hit_band_time, 0.05, 1.0, hit_in)
 		elif ctx.fx:
 			ctx.fx.add_slash(a + side, b + side, 10.0, 0.18, Color(0.7, 0.95, 1.0))
 
