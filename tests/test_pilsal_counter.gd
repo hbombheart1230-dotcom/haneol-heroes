@@ -52,7 +52,7 @@ func _boss(level: int = 0) -> Enemy:
 	var c := BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData)
 	var b: Enemy = sp.spawn_at(c, Vector2.ZERO)
 	b.set_physics_process(false)
-	b.difficulty_level = level
+	b.difficulty_mode = level
 	BossBigBeat.attach(b, c.boss_feel.big_beat)
 	var d := BossPilsalAnswer.data_of(b)
 	assert_float(PilsalCounterAnswer.start(b, d)).is_equal(d.time)
@@ -178,9 +178,9 @@ func test_hard_without_bite_real_window_breaks() -> void:
 	_hero("shin_saimdang")
 	var b := _boss(1)
 	var d := BossPilsalAnswer.data_of(b)
-	_run(b, 1.8 + d.feint_time + 0.02)  # 페인트를 참고 기다림
+	_run(b, 1.8 + d.feint_time + 0.06)  # 페인트를 참고 기다림
 	assert_int(int(b.get_meta(PilsalCounterAnswer.LEG, 0))).is_equal(1)
-	_run(b, d.feint_gap - 0.3)
+	_run(b, d.feint_gap - 0.34)
 	assert_bool(caster.is_counter_open()).is_true()
 	PilsalCounterAnswer.on_counter_cast([b])
 	assert_int(int(b.get_meta(PilsalCounterAnswer.OKS, 0))).is_equal(1)
@@ -190,13 +190,13 @@ func test_hell_bend_leg_has_no_window_and_last_leg_does() -> void:
 	_hero("yi_sun_sin")
 	var b := _boss(2)
 	var d := BossPilsalAnswer.data_of(b)
-	_run(b, 1.8 + d.feint_time + 0.02)  # 페인트 지남
+	_run(b, 1.8 + d.feint_time + 0.06)  # 페인트 지남
 	caster._counter_left = 0.0  # 페인트 창은 안 씀
-	_run(b, d.feint_gap + d.bend_time + 0.02)  # 꺾임 다리 지남
+	_run(b, d.feint_gap + d.bend_time + 0.04)  # 꺾임 다리 지남
 	assert_int(int(b.get_meta(PilsalCounterAnswer.LEG, 0))).is_equal(2)
 	assert_bool(caster.is_counter_open()).override_failure_message("꺾임 다리엔 창 없음").is_false()
 	var y := b.global_position
-	_run(b, d.bend_pause - 0.25)
+	_run(b, d.bend_pause - 0.29)
 	assert_bool(caster.is_counter_open()).is_true()
 	PilsalCounterAnswer.on_counter_cast([b])
 	assert_int(int(b.get_meta(PilsalCounterAnswer.OKS, 0))).is_equal(1)

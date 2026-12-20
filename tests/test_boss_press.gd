@@ -53,7 +53,7 @@ func test_groggy_after_dodge_by_choice() -> void:
 
 
 func test_switches_are_listed_and_default_to_now() -> void:
-	var want := {"boss_press_yodong_murongxi": 3, "boss_press_tsushima_pirate_chief": 3, "boss_answer_noryang_shimazu": 2, "boss_answer_silla_relief_chief": 2, "boss_answer_myeongnyang_kurushima": 2}
+	var want := {"boss_press_yodong_murongxi": 3, "boss_press_tsushima_pirate_chief": 3, "boss_answer_noryang_shimazu": 3, "boss_answer_silla_relief_chief": 2, "boss_answer_myeongnyang_kurushima": 2}
 	var seen := 0
 	for it in TestToggles.items():
 		var id := String(it.get("id", ""))

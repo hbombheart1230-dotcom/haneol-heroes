@@ -59,7 +59,7 @@ static func in_window(t: float, from: float, to: float) -> bool:
 static func start(e: Enemy, d: PilsalAnswerData) -> float:
 	clear(e)
 	e.set_meta(ON, true)
-	e.set_meta(LEGS, legs_for(e.difficulty_level, d))
+	e.set_meta(LEGS, legs_for(e.difficulty_mode, d))  # 고른 난이도 (보통·어려움·지옥, 메인 12-20)
 	e.set_meta(LEG, 0)
 	e.set_meta(BossPilsalAnswer.MUST_HIT, true)
 	PilsalRange.start(e)
@@ -101,7 +101,7 @@ static func tick(e: Enemy) -> void:
 	if leg != Leg.REAL and strike_in <= 0.0:
 		_fake(e, d, leg)
 		return
-	var w := d.counter_window(e.difficulty_level) + d.counter_grace
+	var w := d.counter_window(e.difficulty_mode) + d.counter_grace
 	if int(e.get_meta(WIN_LEG, -1)) != int(e.get_meta(LEG, 0)) and strike_in <= w \
 			and opens(leg, e.has_meta(FOOLED), e.has_meta(SPENT)):
 		_open(e, strike_in)
@@ -205,6 +205,9 @@ static func blocked(e: Enemy, d: PilsalAnswerData) -> void:
 		Feedback.instance.play(&"mat_blade", 0.0, 0.75)
 		Feedback.instance.add_trauma(Feedback.instance.feel.poise_trauma)
 	clear(e)
+	e.remove_meta(BossPilsalAnswer.MUST_HIT)  # 받아쳤다: 이 돌진은 반드시 맞지 않는다 (사슬이 못 접혀도)
+	if e.attack:
+		e.attack.remove_meta(BossPilsalAnswer.ATTACK_MUST)
 	BossPilsalAnswer.break_now(e)
 	if d and d.block_nudge > 0.0:
 		e._charge_to(e.global_position + dir * d.block_nudge, 0.1)
