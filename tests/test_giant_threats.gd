@@ -183,3 +183,39 @@ func test_soda_light_and_wash() -> void:
 	assert_float(float(l.light.get("ambient", 0.6))).is_greater(0.6)
 	assert_float(float(l.ink.get("wash_amount", 1.0))).is_between(0.2, 0.25)
 	assert_float(float(l.ink.get("color_keep", 0.55))).is_greater(0.55)
+
+
+## 거인 키 맞춤 뒤 몸에 묻히지 않게 (12-20 메인 '몸 밖으로 전과 비슷하게 120px 안팎'): 부채·발 구르기가 몸 판정 가장자리 밖으로 100px 넘게.
+func test_close_attacks_reach_past_the_grown_body() -> void:
+	var bsm := Enemy.ai_data().boss_size_mult
+	var k := _d("res://data/enemies/myeongnyang_kurushima.tres")
+	var cone: EnemyAttackData = null
+	for a in _all_attacks(k):
+		if a.kind == EnemyAttackData.Kind.CONE and (cone == null or a.radius < cone.radius):
+			cone = a  # 가장 짧은 부채 (가까운 부채)
+	assert_object(cone).is_not_null()
+	assert_float(cone.radius - k.body_radius * bsm).is_greater(100.0)
+	assert_float(cone.trigger_range).is_greater(k.body_radius * bsm + 60.0)  # 영웅이 들어갈 틈
+	var frog := _d(FROG)
+	var stomp: EnemyAttackData = null
+	for a in _all_attacks(frog):
+		if a.resource_name == "giant_stomp":
+			stomp = a
+	assert_float(stomp.radius - frog.body_radius * bsm).is_greater(100.0)
+	var m := _d(MURONG)
+	var f := m.boss_feel.giant_form
+	assert_float(f.reach_mult / f.body_mult).is_greater_equal(1.3 / 1.4 - 0.001)  # 변신 넓이가 몸 커진 만큼 (전 1.3 / 1.4)
+
+
+func _all_attacks(d: EnemyData) -> Array[EnemyAttackData]:
+	var out: Array[EnemyAttackData] = []
+	var lists: Array = [d.patterns]
+	for ph: BossPhaseData in d.phases:
+		lists.append(ph.patterns)
+	if d.boss_feel and d.boss_feel.extra_phase:
+		lists.append(d.boss_feel.extra_phase.patterns)
+	for l: Array in lists:
+		for a in l:
+			if a is EnemyAttackData:
+				out.append(a)
+	return out
