@@ -42,12 +42,20 @@ func _run() -> void:
 	(player.get_node("Camera2D") as Camera2D).reset_smoothing()
 	await _wait(3.0)
 	var base := player.global_position
-	var soda := spawner.spawn_at(load("res://data/enemies/tsushima_pirate_chief.tres") as EnemyData, base + Vector2(0, -150))
-	await _wait(1.5)
+	var d := (load("res://data/enemies/tsushima_pirate_chief.tres") as EnemyData).duplicate() as EnemyData
+	d.move_speed = 0.0
+	var feet := base + Vector2(0, 250)
+	player.global_position = base + Vector2(0, 4000)  # 멀리: 소다가 서기 자세로 앞을 본다
+	var soda := spawner.spawn_at(d, feet)
+	for i in 40:  # 앞을 보는 서기 칸(idle_2)을 기다렸다가 멈춘다
+		await _wait(0.15)
+		if String(soda.sprite.animation) == "idle_2":
+			break
 	soda.process_mode = Node.PROCESS_MODE_DISABLED
-	player.global_position = base + Vector2(90, 120)
+	player.global_position = feet + Vector2(170, -60)  # 영웅은 소다 발 옆 (화면 가운데가 소다 허리쯤)
 	(player.get_node("Camera2D") as Camera2D).reset_smoothing()
-	await _wait(0.6)
+	await _wait(0.8)
+	print("[pose] %s" % soda.sprite.animation)
 	var fx := PROTO.new() as Node2D
 	fx.process_mode = Node.PROCESS_MODE_ALWAYS
 	var wreck := _wreck()
