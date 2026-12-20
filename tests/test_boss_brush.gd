@@ -56,7 +56,8 @@ func test_no_element_no_brush() -> void:
 ## 와키 지금 그림 셋(덩어리·깃발·갈고리 물림)과 그 잔향은 모두 결이 있다.
 func test_waki_art_has_grain() -> void:
 	var fx := _waki()
-	for v in [fx.strike[0], fx.strike[3], fx.impact[5]]:
+	assert_object(fx.impact[5]).is_null()
+	for v in [fx.strike[0], fx.strike[3], fx.impact[4]]:  # 갈고리 당기기(5) 끝 소용돌이는 12-20 뺌 (판정 폭 안만) — 같은 그림 impact[4]로
 		var d := v as SkillVfxData
 		assert_float(d.paint_sweep).is_greater(0.0)
 		for l in d.stack.layers:
