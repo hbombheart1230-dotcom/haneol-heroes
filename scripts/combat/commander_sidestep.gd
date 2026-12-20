@@ -12,7 +12,7 @@ const NEXT := &"sidestep_next"  # 다시 비켜설 수 있는 시각
 static func steer(e: Enemy, p: Player, chase: Vector2, d: CommanderBrainData) -> Vector2:
 	if not d.sidestep_on or e.difficulty_mode < d.sidestep_from_mode:
 		return chase
-	var now := EnemyAttack.now_sec()
+	var now := FightSense.now()
 	if e.has_meta(STEP):
 		var s: Array = e.get_meta(STEP)
 		if now < float(s[0]):

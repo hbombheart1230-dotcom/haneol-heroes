@@ -279,6 +279,7 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 	if projectile_scene == null:
 		return null
 	var p := projectile_scene.instantiate() as Projectile
+	p.by = player  # 되찾기에 센다 (근접과 같게)
 	configure.call(p)
 	if summon:
 		p.set_meta(BossFrame.SUMMON, true)  # 부르기 탄도 갑옷 없이 (Projectile이 맞을 때)

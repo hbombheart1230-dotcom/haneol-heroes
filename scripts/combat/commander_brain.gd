@@ -5,6 +5,7 @@ extends RefCounted
 ##   - 큰 기술 뒤 빈 칸 노리기 (tick, HeroCues.big_at), 앞질러 쏘기 겨눔 오차 (tick, LEAD_ERR).
 ##   - 공정함 상한: 읽기는 사람 반응(0.25~0.45초) 뒤에만, 예고가 많으면 놓치기도 (sees·react_left).
 ## 정해진 값만 (randf 없음): 적 ai_seed와 계기 시각·예고 번호로 고른다. 우두머리는 아직 아님 (CommanderKit.tier_of).
+## 셈(반응·놓침·한 번만·시계)은 공용 FightSense (12-20) — 봇과 같은 자리.
 
 ## 자료는 처음 쓸 때 읽는다 (preload면 성질 .tres → enemy_trait_data.gd 컴파일 중 되돌아와 순환, 12-10).
 const PATH := "res://data/combat/commander_brain.tres"
@@ -13,7 +14,7 @@ static var _data: CommanderBrainData = null
 const LEAD_ERR := &"lead_err_deg"
 const BIG_USED := &"brain_big_used"
 ## 계기를 이만큼(초) 넘게 못 봤으면 새 계기 (바빴던 사이).
-const SEEN_GAP := 0.1
+const SEEN_GAP := FightSense.SEEN_GAP
 
 enum Shape { MELEE, CHARGER, SHOOTER }
 
@@ -68,18 +69,17 @@ static func shape_of_list(list: Array) -> Shape:
 
 ## 순수: 0~1 정해진 값 (적 씨앗 + 번호).
 static func roll(seed_id: int, n: int) -> float:
-	return float(hash([seed_id, n]) & 0xFFFF) / 65535.0
+	return FightSense.roll(seed_id, n)
 
 
 ## 순수: 이 계기에 대한 반응 시간.
 static func react_time(seed_id: int, n: int, d: CommanderBrainData) -> float:
-	return lerpf(d.react_min, d.react_max, roll(seed_id, n))
+	return FightSense.react_time(seed_id, n, d.react_min, d.react_max)
 
 
 ## 순수: 보이는 예고 수 windups일 때 이 계기를 놓치는지.
 static func misses(seed_id: int, n: int, windups: int, d: CommanderBrainData) -> bool:
-	var share := minf(d.load_miss * maxf(windups - 1, 0), d.load_miss_cap)
-	return roll(seed_id, n + 7919) < share
+	return FightSense.misses(seed_id, n, FightSense.crowd_share(0.0, d.load_miss, windups, d.load_miss_cap))
 
 
 ## 계기 key가 켜진 동안 처음 본 시각을 적고, 반응 시간이 지났으면 true. 적장이 아니면 active 그대로 (예전 동작).
@@ -98,25 +98,16 @@ static func sees(e: Enemy, key: StringName, active: bool) -> bool:
 static func react_left(e: Enemy, key: StringName) -> float:
 	if not is_commander(e):
 		return 0.0
-	var now := EnemyAttack.now_sec()
 	var d := data()
-	if not e.has_meta(key) or now - float((e.get_meta(key) as Array)[3]) > SEEN_GAP:
-		var n := int(now * 100.0)
-		var skip := misses(e._seed_id(), n, EnemyAttack.active_windups, d)
-		e.set_meta(key, [now, react_time(e._seed_id(), n, d), skip, now])
-	var m: Array = e.get_meta(key)
-	m[3] = now
-	if m[2]:
-		return -1.0
-	return maxf(float(m[0]) + float(m[1]) - now, 0.0)
+	return FightSense.react_left(e, key, e._seed_id(), d.react_min, d.react_max,
+		FightSense.crowd_share(0.0, d.load_miss, EnemyAttack.active_windups, d.load_miss_cap))
 
 
 ## 내려앉은 뒤 기다려 줄 덤: 내려앉은 시각 seen에 아직 남아 있던 반응 시간만 (적장 아니면 0, 반응이 내닫기 중에 끝났으면 0).
 static func late_by(e: Enemy, key: StringName, seen: float) -> float:
-	if not is_commander(e) or not e.has_meta(key):
+	if not is_commander(e):
 		return 0.0
-	var m: Array = e.get_meta(key)
-	return maxf(float(m[0]) + float(m[1]) - seen, 0.0)
+	return FightSense.late_by(e, key, seen)
 
 
 ## EnemyTraits.adjust 맨 앞 (공격 중이 아닐 때): 큰 기술 뒤 노리기·겨눔 오차·비켜서기. chase를 바꿔 돌려준다.
@@ -137,13 +128,13 @@ static func tick(e: Enemy, chase: Vector2) -> Vector2:
 
 ## 큰 기술 뒤 빈 칸: 쓴 뒤 반응 시간이 지났고 big_fresh 안이면 대기를 big_wait로 (기술 한 번에 한 번).
 static func _big_read(e: Enemy, p: Player, d: CommanderBrainData) -> void:
-	var at := HeroCues.big_at(p)
+	var at := FightSense.big_at(p)
 	if at < 0.0 or float(e.get_meta(BIG_USED, -1.0)) == at:
 		return
-	var since := EnemyAttack.now_sec() - at
+	var since := FightSense.now() - at
 	var n := int(at * 100.0)
 	if since > d.big_fresh or since < react_time(e._seed_id(), n, d):
 		return
-	e.set_meta(BIG_USED, at)
+	FightSense.once(e, BIG_USED, at)
 	if not misses(e._seed_id(), n, EnemyAttack.active_windups, d):
 		e.attack.hurry(d.big_wait)

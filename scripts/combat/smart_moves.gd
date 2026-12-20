@@ -1,7 +1,7 @@
 class_name SmartMoves
 extends RefCounted
 ## 어려움·지옥 손잡이 (EnemyTraitData SYNC·KITE·SURROUND·LEAD_SHOT·FAN_SHOT, build/plan/hard_hell_plan.md 1장). EnemyTraits.adjust가 공격 중이 아닐 때 부른다.
-## 수치는 그대로 — 언제 겨누고 어디로 걷는지만. 켬은 성질 데이터(min_level·hell_only)로, 붙이지 않으면 꺼짐 (기본).
+## 수치는 그대로 — 언제 겨누고 어디로 걷는지만. 켬은 성질 데이터(min_level·min_mode)로, 붙이지 않으면 꺼짐 (기본).
 
 ## 에워싸기: 제 칸 방향에서 이만큼(도) 안이면 제 쪽에 온 것으로.
 const SLOT_ARC := 25.0
@@ -24,8 +24,8 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			var a := e.attack
 			if e.formation or not can_sync(a, e.global_position.distance_to(p.global_position)):
 				return  # 대형은 줄 규칙대로
-			if (a.start_check.is_valid() and not bool(a.start_check.call(e.global_position))) or (a.beat_hold.is_valid() and bool(a.beat_hold.call())):
-				return  # 시작 조건·북 박자는 평소처럼 지킨다
+			if not EnemyAttackPhase.gates_open(a, e.global_position):
+				return  # 시작 문은 평소와 같은 한 곳 (예고 상한·박자·큰 한 방 미루기, 12-20)
 			for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 				var o := n as Enemy
 				if o == null or o == e or o.attack == null or o.data == null or not o.data.traits.has(t):
@@ -64,7 +64,7 @@ static func shot_dirs(a: EnemyAttack) -> Array[Vector2]:
 ## 맞춰 덤비기를 걸 수 있는지: 쉬는 중이 아님, 사거리 안, 동시 예고 상한 아래 (읽힘 지킴이).
 static func can_sync(a: EnemyAttack, dist: float) -> bool:
 	return a.state == EnemyAttack.State.READY and a.cooldown_left() <= 0.0 and not a.is_shoot() \
-		and dist <= a.data.trigger_range and EnemyAttack.active_windups < EnemyAttack.max_concurrent and EnemyLeap.can_start(a.data)
+		and dist <= a.data.trigger_range and EnemyAttack.active_windups + WindupReserve.slots() < EnemyAttack.max_concurrent and EnemyLeap.can_start(a.data)
 
 
 ## 상대가 겨누기 시작한 지 window초 안인지.

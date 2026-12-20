@@ -185,4 +185,4 @@ extends Resource
 
 ## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).
 static func on(gate: int, level: int) -> bool:
-	return gate >= 0 and level >= gate
+	return gate >= 0 and level >= gate  # DifficultyGate.level_ok와 같은 규칙 (여기서 부르면 enemy_ai.tres preload 순환, test_difficulty_gate가 같음을 본다)
