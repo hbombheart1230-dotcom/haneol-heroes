@@ -65,7 +65,8 @@ func _run() -> void:
 	print("[dc_avg] %s %.1f" % [a[2], sum / n])
 	if is_instance_valid(e):  # 온몸이 보이게: 영웅을 아래로 물리고 우두머리를 그 자리에 세운다
 		e.set_physics_process(false)
-		player.global_position = e.global_position + Vector2(0, 300)
+		player.global_position = hop.plan.zone().entry + Vector2(0, -760)  # 전장 아래 끝에서 떨어져 카메라가 위로 넉넉히
+		e.global_position = player.global_position + Vector2(0, -300)
 		(player.get_node("Camera2D") as Camera2D).reset_smoothing()
 		for k in 3:
 			await _wait(0.4)
