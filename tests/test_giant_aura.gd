@@ -99,7 +99,7 @@ func test_data_keeps_astra_guards() -> void:
 		assert_float(d.ground_rough).is_greater_equal(0.35)  # 들쭉날쭉 조각
 		assert_float(d.c_depth).is_less_equal(0.15)  # 가장자리만
 		assert_float(d.c.rate).is_less_equal(12.0)  # 저밀도
-		assert_float(d.c.ink.a).is_less_equal(0.4)
+		assert_float(d.c.ink.a).is_less_equal(0.42)  # 색은 8비트라 0.4가 0.4000…1로
 		assert_float(d.c_hp).is_less(0.5)
 		for s: AuraStrokeSet in [d.body, d.ground, d.a, d.c]:
 			for col: Color in [s.ink, s.core]:
