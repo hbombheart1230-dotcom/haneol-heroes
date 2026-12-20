@@ -59,7 +59,7 @@ static func _draw_counter_face(canvas: CanvasItem, sc: SkillCaster, center: Vect
 	if since < d.burst_time:  # 열린 순간: 한지빛 붓 고리가 단추에서 밖으로 퍼지며 사라진다 (가운데는 비운 채로 눈길을 끈다)
 		var u := since / maxf(d.burst_time, 0.001)
 		InkPaint.ring(canvas, center, (ring + d.ring_thick) * (1.0 + d.burst_grow * u), Color(d.burst_color, d.burst_color.a * (1.0 - u)))
-	var beat := sc.counter_beat_until_ms - Time.get_ticks_msec()
+	var beat := sc.counter_beat_until_ms - GameTime.now_ms()
 	if beat > 0:  # 시마즈 박자 띠가 다 찬 순간 (PilsalCounterAnswer): 불빛 금 번짐 + 두 겹 고리가 퍼짐 (빨강·보라 아님)
 		var v := clampf((1.0 - float(beat) / float(PilsalCounterAnswer.GLOW_MS)) * 1.3 - 0.3, 0.0, 1.0)  # 첫 0.1초 남짓은 세게 붙잡음 (astra 2차)
 		InkPaint.wash(canvas, center, r * lerpf(1.5, 2.1, v), Color(1.0, 0.72, 0.25, 0.55 * (1.0 - v)))
