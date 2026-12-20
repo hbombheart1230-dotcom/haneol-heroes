@@ -11,6 +11,8 @@ const META := &"giant_aura"
 var data: GiantAuraData
 var enemy: Enemy
 var bones: Live3DBonePoints
+## A 기운 가운데 뼈 (GiantAuraData.a_bone, 없으면 null).
+var a_bone: Live3DBonePoints
 var ground: GiantAuraGround
 var edge: GiantAuraEdge
 ## 몸 가장자리 획(B)은 몸 그림 앞에 (뒤면 거인 몸에 다 가려진다 — 12-20 첫 판). 몸 뒤 노드(self)는 A만.
@@ -30,11 +32,15 @@ static func attach(e: Enemy, l: Live3DHeroData, r: Node) -> GiantAura:
 	var old := (e.get_meta(META) if e.has_meta(META) else null) as GiantAura
 	if is_instance_valid(old):
 		old.bones.rebind(r)
+		if old.a_bone:
+			old.a_bone.rebind(r)
 		return old
 	var g := GiantAura.new()
 	g.data = l.aura
 	g.enemy = e
 	g.bones = Live3DBonePoints.new(r, PackedStringArray(g.data.bones.slice(0, mini(g.data.bones.size(), g.data.offsets.size()))))
+	if g.data.a_bone != "":
+		g.a_bone = Live3DBonePoints.new(r, PackedStringArray([g.data.a_bone]))
 	g.name = "GiantAura"
 	e.add_child(g)
 	e.move_child(g, 0)  # 몸 그림보다 먼저 = 뒤에 (BossFrenzyAura와 같은 길)
@@ -116,11 +122,15 @@ func _emit_body(delta: float, unit: float) -> void:
 
 func _emit_a(delta: float, unit: float) -> void:
 	var n := _a_strokes.due(data.a, a_level, delta)
+	if n <= 0:
+		return
 	var center := Vector2(0.0, -data.a_height * unit)
+	if a_bone and enemy.sprite and a_bone.ready() and a_bone.ids[0] >= 0:
+		center = a_bone.to_node(self, enemy, a_bone.px(0))
 	for i in n:
 		if data.a_mode == GiantAuraData.AMode.SPIRAL:
 			var r := data.a_radius * unit * VfxRng.range_f(0.65, 1.1)
-			_a_strokes.add_orbit(data.a, Vector2.ZERO, r, VfxRng.f() * TAU, data.a_spin, data.a_rise, data.a_squash, unit)
+			_a_strokes.add_orbit(data.a, center, r, VfxRng.f() * TAU, data.a_spin, data.a_rise, data.a_squash, unit)
 		else:
 			var ang := deg_to_rad(VfxRng.range_f(data.a_from, data.a_to))
 			var out := Vector2.from_angle(ang)
@@ -130,17 +140,17 @@ func _emit_a(delta: float, unit: float) -> void:
 func _draw() -> void:
 	if _a_strokes.items.is_empty() or not _shown():
 		return
-	var b := InkBatch.new()
-	_a_strokes.stamp(b, 1.0)
-	b.flush(self, InkPaint.STROKE)
+	var b := BrushStrip.new()
+	_a_strokes.paint(b, 1.0)
+	b.flush(self, AuraStrokes.tex_of(data.a))
 
 
 func _draw_front() -> void:
 	if strokes.items.is_empty() or not _shown():
 		return
-	var b := InkBatch.new()
-	strokes.stamp(b, 1.0)
-	b.flush(front, InkPaint.STROKE)
+	var b := BrushStrip.new()
+	strokes.paint(b, 1.0)
+	b.flush(front, AuraStrokes.tex_of(data.body))
 
 
 func _shown() -> bool:

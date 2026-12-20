@@ -50,6 +50,25 @@ func test_stroke_draws_on_then_dries_then_leaves() -> void:
 	assert_int(a.items.size()).is_equal(0)
 
 
+## 띠는 붓끝처럼: 꼬리·머리 굵기 0, 몸통에서 굵다 (곧은 삼각·파편 X).
+func test_strip_tapers_to_brush_tips() -> void:
+	assert_float(AuraStrokes.taper(0.0)).is_equal(0.0)
+	assert_float(AuraStrokes.taper(1.0)).is_equal_approx(0.0, 0.0001)
+	assert_float(AuraStrokes.taper(0.4)).is_greater(0.8)
+	var a := AuraStrokes.new()
+	var s := _stroke_set()
+	s.sway = 1.0
+	a.add(s, Vector2.ZERO, 10.0)
+	for i in 8:
+		a.step(0.05)
+	var tr: PackedVector2Array = a.items[0]["trail"]
+	assert_int(tr.size()).is_greater(2)  # 지나온 자리를 기억해 휜다
+	var xs := 0.0
+	for p in tr:
+		xs += absf(p.x)
+	assert_float(xs).is_greater(0.0)  # 흔들려 곧지 않다
+
+
 func test_count_is_capped_and_rate_carries_over() -> void:
 	var a := AuraStrokes.new()
 	var s := _stroke_set()
@@ -71,9 +90,9 @@ func test_orbit_turns_and_rises() -> void:
 	var p1: Vector2 = a.items[0]["p"]
 	assert_float(p0.x).is_equal_approx(10.0, 0.001)
 	assert_float(p1.x).is_less(p0.x)  # 돌았다
-	var b := InkBatch.new()
-	a.stamp(b, 1.0)
-	assert_int(b.points.size()).is_greater(0)
+	var b := BrushStrip.new()
+	a.paint(b, 1.0)
+	assert_int(b.points.size()).is_greater(0)  # 띠 (휜 마디)
 
 
 ## 겹은 시간에 따른 단계: B는 살아 있는 동안 늘, A는 광폭부터 (거인 변신이면 커진 만큼), C는 체력 문턱 아래만.
@@ -108,9 +127,13 @@ func test_data_keeps_astra_guards() -> void:
 	var soda := (load(SODA_3D) as Live3DHeroData).aura
 	assert_int(soda.a_mode).is_equal(GiantAuraData.AMode.HALO)
 	assert_float(soda.body.speed.y).is_less(0.0)  # 불은 오른다
+	assert_int(soda.body.shape).is_equal(AuraStrokeSet.Shape.STRIP)  # 휘는 혀
+	assert_float(soda.body.sway).is_greater(0.0)
 	var mur := (load(MUR_3D) as Live3DHeroData).aura
 	assert_int(mur.a_mode).is_equal(GiantAuraData.AMode.SPIRAL)
 	assert_float(mur.body.speed.y).is_greater(0.0)  # 찬 기운은 내려앉는다
+	assert_int(mur.body.shape).is_equal(AuraStrokeSet.Shape.WASH)  # 옅은 번짐
+	assert_int(mur.a.max_count).is_between(3, 5)  # 휘감는 긴 붓결 3~5줄
 
 
 func test_no_aura_in_sims_or_without_data() -> void:

@@ -44,6 +44,6 @@ func _draw() -> void:
 	if strokes.items.is_empty() or level <= 0.0:
 		return
 	draw_set_transform_matrix(get_viewport().get_canvas_transform().affine_inverse())
-	var b := InkBatch.new()
-	strokes.stamp(b, level)
-	b.flush(self, InkPaint.STROKE)
+	var b := BrushStrip.new()
+	strokes.paint(b, level)
+	b.flush(self, AuraStrokes.tex_of(data.c))

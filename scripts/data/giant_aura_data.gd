@@ -27,7 +27,9 @@ enum AMode { HALO, SPIRAL }
 @export var a: AuraStrokeSet
 ## HALO = 몸 뒤 열린 활에서 바깥·위로 (불 광배), SPIRAL = 발밑에서 돌며 오름 (눈 소용돌이).
 @export var a_mode: AMode = AMode.HALO
-## 기운 가운데 높이·반지름 (× unit). 활은 a_from~a_to (도, 화면: -90 = 위) — 아래가 열려 있다.
+## 기운 가운데 뼈 (비면 발밑에서 a_height 위): 광배는 목뼈 = 어깨 위 실루엣 밖 (12-20 메인).
+@export var a_bone: String = ""
+## 기운 가운데 높이(뼈가 없을 때)·반지름 (× unit). 활은 a_from~a_to (도, 화면: -90 = 위) — 아래가 열려 있다.
 @export var a_height: float = 1.4
 @export var a_radius: float = 1.3
 @export var a_from: float = -205.0

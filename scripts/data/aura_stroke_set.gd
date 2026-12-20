@@ -3,6 +3,13 @@ extends Resource
 ## 거인 기운 붓 획 한 벌 (GiantAuraData의 B 몸·바닥, A 광폭, C 가장자리): 사임당식 한 획 = 칠해지고(on) → 머물고 → 마른다(dry).
 ## 길이·굵기·빠르기는 몸 크기 단위(unit = 몸 반지름 × 그림 배율, 거인이 커지면 같이)의 배수. C 가장자리는 화면 짧은 변의 배수.
 
+## STRIP = 지나온 길을 따라 휘는 띠 (불 혀·눈보라 붓결, 양끝이 붓끝처럼 가늘게 빠짐), WASH = 옅은 번짐 (찬 기운·연기).
+enum Shape { STRIP, WASH }
+@export var shape: Shape = Shape.STRIP
+## 흔들림: 나아가는 쪽의 옆으로 (× unit / 초)·빠르기 (초당 바퀴). 불 혀가 휘어 오르게.
+@export var sway: float = 0.0
+@export var sway_hz: float = 1.2
+
 ## 한 묶음이 다 켜졌을 때 초당 나는 획 수, 한꺼번에 있는 최대 수.
 @export var rate: float = 6.0
 @export var max_count: int = 24
@@ -10,7 +17,7 @@ extends Resource
 @export var life: float = 1.4
 @export var on_frac: float = 0.25
 @export var dry_frac: float = 0.45
-## 획 길이·굵기 (× unit). 길이는 칠해지며 0에서 자란다.
+## 획 길이·굵기 (× unit). STRIP은 지나온 길 길이 (칠해지며 0에서 자란다), WASH는 번짐 지름.
 @export var length: float = 0.5
 @export var width: float = 0.16
 ## 나는 자리 흩어짐 (× unit).
