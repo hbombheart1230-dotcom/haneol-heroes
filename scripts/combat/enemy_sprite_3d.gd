@@ -184,7 +184,6 @@ static func _wire(e: Enemy, d: Live3DHeroData, rig: Node) -> void:
 	e.set_meta(EnemySprite.TEX_RATIO, d.render_scale)  # 화면이 render_scale배 크니 스프라이트는 그만큼 작게 (EnemySprite.base_scale)
 	e.sprite.scale = Vector2.ONE * EnemySprite.base_scale(e)
 	BossInk.fit_giant(e)  # 초거대 테두리 화면 두께를 사람 대장과 같게 (12-20)
-	EmberCracks.attach(e, d, rig)  # 뼈를 따라가는 잉걸 금 (자료가 있을 때만, 12-20 소다)
 	e.set_meta(META, rig)
 	if not e.has_meta(RELEASE):
 		e.set_meta(RELEASE, true)
