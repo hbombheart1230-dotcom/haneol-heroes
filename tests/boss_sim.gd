@@ -120,7 +120,7 @@ static func reset_globals() -> void:
 	EnemyLeap.reset()  # 뛰기·땅굴 예고 동시 상한 셈
 	EnemyFling.reset()  # 졸병 날리기 주사위·간격 (앞 판의 난수 흐름·시각이 넘어오지 않게, 통합 18.7)
 	BossShake.reset(); EnemySpriteFrame.reset(); EnemySprite.step_clock = Callable()  # 그리기 프레임 줄·잡몹 그림 걸음 번호 (앞 판의 적·연결이 남지 않게)
-	SynergyState.level = 0  # 짝패 난이도 (setup이 level로 다시 넣는다)
+	SynergyState.reset(); SynergyState.level = 0; BladeBite.reset(); SkillMultiHit.reset(); FriendlyFire.clear_cache(); FriendlyFire.hits = 0  # 짝·갈래 규칙, 칼 박힘·연타 끝 멈춤 시각, 편 맞힘 적 목록 (앞 판 시각이 둘째 판에 남아 같은 씨앗이 갈렸다, 12-20)
 	SkillGrowthData.mode = -1; InputSensitivity.pin_normal()  # 기술 맨 위 단계 난이도 상한 (setup이 level로 다시 넣는다); 내닫기 감도·기 모으기 시작은 봇·시뮬 늘 보통
 
 
