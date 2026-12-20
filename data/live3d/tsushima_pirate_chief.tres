@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://scripts/art/live3d/live3d_attach_data.gd" id="att_script"]
 [ext_resource type="Texture2D" path="res://assets/live3d/tsushima_chief/wreck_back.png" id="wreck_tex"]
 [ext_resource type="Script" path="res://scripts/data/ember_crack_data.gd" id="ember_script"]
+[ext_resource type="Script" path="res://scripts/data/aura_stroke_set.gd" id="aura_set_script"]
+[ext_resource type="Script" path="res://scripts/data/giant_aura_data.gd" id="aura_script"]
 
 [sub_resource type="Resource" id="Wreck_back"]
 script = ExtResource("att_script")
@@ -23,8 +25,91 @@ core_width = 4.0
 glow_color = Color(0.4, 0.04, 0.03, 0.6)
 core_color = Color(0.68, 0.11, 0.05, 0.9)
 
+[sub_resource type="Resource" id="Aura_body"]
+script = ExtResource("aura_set_script")
+rate = 10.0
+max_count = 30
+life = 0.9
+on_frac = 0.25
+dry_frac = 0.5
+length = 0.55
+width = 0.2
+jitter = 0.12
+speed = Vector2(0, -1.1)
+spread = 0.35
+ink = Color(0.16, 0.05, 0.03, 0.75)
+core = Color(0.95, 0.42, 0.1, 0.85)
+core_width = 0.4
+
+[sub_resource type="Resource" id="Aura_ground"]
+script = ExtResource("aura_set_script")
+rate = 1.6
+max_count = 9
+life = 4.5
+on_frac = 0.25
+dry_frac = 0.45
+length = 0.45
+width = 0.1
+jitter = 0.0
+speed = Vector2(0, 0)
+spread = 0.0
+ink = Color(0.09, 0.06, 0.05, 0.38)
+core = Color(0.6, 0.25, 0.06, 0.16)
+core_width = 0.55
+
+[sub_resource type="Resource" id="Aura_a"]
+script = ExtResource("aura_set_script")
+rate = 16.0
+max_count = 40
+life = 1.0
+on_frac = 0.25
+dry_frac = 0.5
+length = 0.9
+width = 0.3
+jitter = 0.1
+speed = Vector2(0, -1.4)
+spread = 0.2
+ink = Color(0.12, 0.04, 0.03, 0.8)
+core = Color(0.98, 0.5, 0.12, 0.8)
+core_width = 0.38
+
+[sub_resource type="Resource" id="Aura_c"]
+script = ExtResource("aura_set_script")
+rate = 7.0
+max_count = 22
+life = 2.6
+on_frac = 0.3
+dry_frac = 0.55
+length = 0.22
+width = 0.08
+jitter = 0.02
+speed = Vector2(0.02, -0.06)
+spread = 0.5
+ink = Color(0.2, 0.16, 0.14, 0.32)
+core = Color(0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Aura"]
+script = ExtResource("aura_script")
+bones = PackedStringArray("LeftForeArm", "LeftHand", "RightForeArm", "RightHand", "Hips", "Hips", "LeftLeg", "RightLeg", "LeftShoulder", "RightShoulder")
+offsets = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, -30, 30, 30, 30, 0, 0, 0, 0, 0, 0, 0, 0)
+body = SubResource("Aura_body")
+ground = SubResource("Aura_ground")
+ground_spread = 1.5
+ground_squash = 0.5
+ground_rough = 0.42
+a = SubResource("Aura_a")
+a_mode = 0
+a_height = 1.4
+a_radius = 1.2
+a_from = -205.0
+a_to = 25.0
+c_hp = 0.25
+c = SubResource("Aura_c")
+c_depth = 0.12
+
 [resource]
 script = ExtResource("1_5wins")
+aura = SubResource("Aura")
 model_path = "res://assets/live3d/tsushima_chief/model.scn"
 clips = Array[Dictionary]([{
 "file": "res://assets/live3d/tsushima_chief/anims/idle.res",

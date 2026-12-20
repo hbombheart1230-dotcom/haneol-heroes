@@ -8,9 +8,7 @@ const META := &"ember_cracks"
 
 var data: EmberCrackData
 var enemy: Enemy
-var rig: Node
-var _skel: Skeleton3D
-var _ids: PackedInt32Array = PackedInt32Array()
+var bones: Live3DBonePoints
 var _t: float = 0.0
 
 
@@ -20,13 +18,12 @@ static func attach(e: Enemy, l: Live3DHeroData, r: Node) -> EmberCracks:
 		return null
 	var old := e.get_meta(META, null) as EmberCracks
 	if is_instance_valid(old):
-		old.rig = r
-		old._skel = null
+		old.bones.rebind(r)
 		return old
 	var c := EmberCracks.new()
 	c.data = l.ember_cracks
 	c.enemy = e
-	c.rig = r
+	c.bones = Live3DBonePoints.new(r, PackedStringArray(c.data.bones.slice(0, mini(c.data.bones.size(), c.data.offsets.size()))))
 	c.name = "EmberCracks"
 	e.add_child(c)
 	e.set_meta(META, c)
@@ -41,14 +38,14 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not is_instance_valid(enemy) or enemy.sprite == null or not enemy.sprite.visible or enemy.has_meta(EnemyDeathPose.META):
 		return
-	if not _find_bones():
+	if not bones.ready():
 		return
-	var s := absf(enemy.sprite.global_transform.get_scale().x) / maxf(absf(global_transform.get_scale().x), 0.0001)
+	var s := Live3DBonePoints.px_scale(self, enemy)
 	var b := InkBatch.new()
-	for i in _ids.size():
-		if _ids[i] < 0:
+	for i in bones.ids.size():
+		if bones.ids[i] < 0:
 			continue
-		var at := _to_local(_bone_px(_ids[i]) + data.offsets[i])
+		var at := bones.to_node(self, enemy, bones.px(i) + data.offsets[i])
 		var k := lerpf(data.min_k, 1.0, 0.5 + 0.5 * sin(TAU * data.breathe_hz * _t * (1.0 + 0.37 * float(i % 4)) + float(i) * 1.9))
 		var p0 := at
 		for j in data.segments:
@@ -68,35 +65,3 @@ static func path_angle(i: int, j: int) -> float:
 	var base := -0.3 + 0.6 * r + (PI if i % 2 == 1 else 0.0)  # 금마다 왼쪽·오른쪽
 	var kink := 0.6 * (1.0 if (i + j) % 2 == 0 else -1.0)  # 위·아래로 번갈아 꺾임
 	return base + (kink if j % 2 == 1 else 0.0)
-
-
-func _find_bones() -> bool:
-	if is_instance_valid(_skel):
-		return not _ids.is_empty()
-	var pivot := MetaRef.valid(rig.get("pivot") if is_instance_valid(rig) else null) as Node
-	if pivot == null:
-		return false
-	var found: Array = pivot.find_children("*", "Skeleton3D", true, false)
-	if found.is_empty():
-		return false
-	_skel = found[0]
-	_ids = PackedInt32Array()
-	for i in mini(data.bones.size(), data.offsets.size()):
-		_ids.append(_skel.find_bone(data.bones[i]))
-	return not _ids.is_empty()  # 없는 뼈(-1)는 그릴 때 건너뛴다
-
-
-func _bone_px(id: int) -> Vector2:
-	var p := (_skel.global_transform * _skel.get_bone_global_pose(id)).origin
-	return rig.call("screen_px", p)
-
-
-## 3D 화면 px → 몸 그림 안 자리 → 이 노드 자리.
-func _to_local(px: Vector2) -> Vector2:
-	var sp := enemy.sprite
-	var vp := MetaRef.valid(rig.get("viewport")) as SubViewport
-	var vs := Vector2(vp.size) if vp else Vector2.ZERO
-	var local := px - vs * 0.5 + sp.offset
-	if sp.flip_h:
-		local.x = -local.x
-	return to_local(sp.global_transform * local)

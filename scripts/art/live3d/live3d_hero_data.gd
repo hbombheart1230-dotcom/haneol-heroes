@@ -46,6 +46,8 @@ extends Resource
 @export var attachments: Array[Live3DAttachData] = []
 ## 뼈를 따라가는 잉걸 금 (12-20 소다, EmberCracks — 2D 붓, 3D 화면 위에). 비면 없음.
 @export var ember_cracks: EmberCrackData
+## 거인 기운 (12-20 사용자 승인: 소다 불붙은 배·모용희 눈보라, GiantAura — 2D 붓, B 늘 → A 광폭 → C 마지막). 비면 없음.
+@export var aura: GiantAuraData
 
 
 func clip(key: String) -> Dictionary:
