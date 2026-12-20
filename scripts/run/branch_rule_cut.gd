@@ -152,4 +152,4 @@ func _spread(fx: Node, en: Enemy, sum: int) -> void:
 
 ## 옮겨붙은 칼자국을 그리기 시작할 때 (터짐 60% 지점).
 func spread_delay() -> float:
-	return (look.burst_life + look.second_delay) * look.erode_from if look else 0.0
+	return look.burst_total() * look.erode_from if look else 0.0

@@ -191,3 +191,19 @@ func test_card_line_before_and_after_lock() -> void:
 	assert_str(UpgradeCardHints.rule_line(u, pool)).is_equal("물살 · 미끄럼 거리 +25%")
 	rules.rules_on = false
 	assert_str(UpgradeCardHints.rule_line(u, pool)).is_empty()
+
+
+## 12-20 사용자 '회색 X … 때리면 적 몸통에 크게': 터짐은 엇갈린 은빛 두 획이 아니라 영웅색 붓 칼획 하나 (사임당식:
+## burst_draw초에 머리가 칠함 곡선으로 끝까지, 그 뒤 꼬리부터 마름). 색은 회색·은빛이 아님 (채도 있음).
+func test_burst_is_one_hero_coloured_stroke_drawn_on() -> void:
+	var lk := ((CUT as SynergyDef).effect as BranchRuleCut).look
+	assert_float(lk.burst_draw).is_equal_approx(0.24, 0.001)
+	assert_float(lk.burst_color.s).is_greater(0.3)
+	var s0 := BranchCutLayer.span(0.0, lk)
+	var s1 := BranchCutLayer.span(lk.burst_draw, lk)
+	var s2 := BranchCutLayer.span(lk.burst_total(), lk)
+	assert_float(s0.y).is_equal_approx(0.0, 0.001)
+	assert_vector(s1).is_equal_approx(Vector2(0, 1), Vector2(0.001, 0.001))
+	assert_float(BranchCutLayer.span(lk.burst_draw * 0.5, lk).y).is_equal_approx(0.75, 0.001)  # 1-(1-k)²
+	assert_vector(s2).is_equal_approx(Vector2(1, 1), Vector2(0.001, 0.001))
+	assert_bool("second_delay" in lk).is_false()

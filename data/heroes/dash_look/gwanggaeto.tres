@@ -9,4 +9,3 @@ strike_frame = 3
 evade_anim = &"attack3"
 evade_frame = 0
 afterimage_color = Color(0.999, 0.944, 0.445, 1)
-strike_line = false

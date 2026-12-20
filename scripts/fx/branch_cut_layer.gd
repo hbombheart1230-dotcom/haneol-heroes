@@ -1,8 +1,8 @@
 class_name BranchCutLayer
 extends Node2D
 ## 칼자국 보이기 (BranchRuleCut, 사용자 12-14 '다'). 전장(FxLayer 옆)에 하나, 한 _draw에서 모두 그린다 (같은 그림 → 한 번에 묶임).
-## 시간 순서: 벨 때마다 머리 위 한 줄에 칼획이 하나씩 진해지고 (빈 자리는 옅게 = 몇 번 남았나), 다 차면 몸 위로 칼획 둘이 차례로
-## 엇갈려 지나가고 먹이 튄다. 칼자국 줄은 몸 위(머리 위)에만 — 적을 가리지 않는다. 터짐 획은 burst_life초, 끝 40%는 가장자리부터 갉아먹듯 사라진다.
+## 시간 순서: 벨 때마다 머리 위 한 줄에 칼획이 하나씩 진해지고 (빈 자리는 옅게 = 몇 번 남았나), 다 차면 몸 위로 영웅색 붓 칼획
+## 하나가 사임당식으로 그어지고 먹이 튄다 (12-20 사용자 '회색 X': 예전 엇갈린 은빛 두 획 뺌). 칼자국 줄은 몸 위(머리 위)에만 — 적을 가리지 않는다. 터짐 획은 burst_life초, 끝 40%는 가장자리부터 갉아먹듯 사라진다.
 ## 그림 수치는 BranchRuleCut.look (BranchCutLook) — 동작 파일과 나뉘어 효과 쪽이 바꿔 끼운다.
 
 const NAME := &"BranchCutLayer"
@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 		var b: Array = _bursts[i]
 		var lk: BranchCutLook = (b[3] as BranchRuleCut).look
 		b[2] += delta
-		if float(b[2]) >= lk.burst_life + lk.second_delay:
+		if float(b[2]) >= lk.burst_total():
 			_bursts.remove_at(i)
 	var busy := not _tracked.is_empty() or not _bursts.is_empty()
 	if busy or _drawn:  # 비면 한 번 지우고 멈춤
@@ -114,24 +114,37 @@ func _draw() -> void:
 		var at := to_local(b[0] as Vector2)
 		var sz := float(b[1])
 		var thick := float(b[4])
-		var whole := lk.burst_life + lk.second_delay
+		var whole := lk.burst_total()
 		if lk.splat_tex:
 			var ef := erode(age / whole, lk.erode_from)
 			var ss := Vector2(sz, sz) * 0.7 * (0.6 + 0.4 * ef.y)
 			draw_texture_rect(lk.splat_tex, Rect2(at - ss * 0.5, ss), false, Color(lk.shade, lk.splat_alpha * ef.x))
 		if lk.burst_tex == null:
 			continue
-		for k in 2:  # 둘째 획은 조금 늦게 (시간 순서: 한 번, 또 한 번)
-			var t := age - k * lk.second_delay
-			if t < 0.0 or t > lk.burst_life:
-				continue
-			var u := t / lk.burst_life
-			var ef := erode(u, lk.erode_from)
-			var s := Vector2(sz, sz * 0.4 * thick * ef.y) * (0.8 + 0.3 * minf(u * 4.0, 1.0))
-			var ang := -0.7 if k == 0 else 0.7
-			_stroke(lk.burst_tex, at, s * lk.shade_pad, ang, Color(lk.shade, lk.shade.a * lk.burst_alpha * ef.x))
-			_stroke(lk.burst_tex, at, s, ang, Color(lk.color, lk.color.a * lk.burst_alpha * ef.x))
+		var w := sz * 0.4 * thick
+		var ink := span(age + lk.ink_lead, lk)
+		_part(lk.burst_tex, at, Vector2(sz, w) * lk.shade_pad, lk.burst_angle, ink, Color(lk.shade, lk.shade.a * lk.burst_alpha))
+		var col := span(age, lk)
+		_part(lk.burst_tex, at, Vector2(sz, w), lk.burst_angle, col, Color(lk.burst_color, lk.burst_color.a * lk.burst_alpha))
+		var lt := clampf(1.0 - (age - lk.burst_draw) / maxf(lk.light_time, 0.001), 0.0, 1.0) if age >= lk.burst_draw * 0.7 else 0.0
+		if lt > 0.0:  # 머리가 끝에 닿는 순간 빛 심 (가장 진하고 밝음), light_time초에 걷힘
+			_part(lk.burst_tex, at, Vector2(sz, w * lk.light_w), lk.burst_angle, col, Color(lk.burst_light, lk.burst_light.a * lt))
 	draw_set_transform(Vector2.ZERO)
+
+
+## 터짐 획의 보이는 구간 (x = 꼬리, y = 머리, 0~1): burst_draw초에 머리가 칠함 곡선으로 나아가고, 그 뒤 burst_life초에 꼬리가 따라간다.
+static func span(t: float, lk: BranchCutLook) -> Vector2:
+	var k := clampf(t / maxf(lk.burst_draw, 0.001), 0.0, 1.0)
+	var d := clampf((t - lk.burst_draw) / maxf(lk.burst_life, 0.001), 0.0, 1.0)
+	return Vector2(1.0 - (1.0 - d) * (1.0 - d), 1.0 - (1.0 - k) * (1.0 - k))
+
+
+## 획을 [꼬리, 머리] 구간에만 (그림 한 장을 그 길이로 펴서 — 붓끝 뾰족함이 머리에 그대로 남아 달려가며 그어짐).
+func _part(tex: Texture2D, at: Vector2, sz: Vector2, ang: float, sp: Vector2, col: Color) -> void:
+	if sp.y - sp.x <= 0.01 or col.a <= 0.0:
+		return
+	draw_set_transform(at, ang)
+	draw_texture_rect(tex, Rect2(Vector2(-sz.x * 0.5 + sz.x * sp.x, -sz.y * 0.5), Vector2(sz.x * (sp.y - sp.x), sz.y)), false, col)
 
 
 func _stroke(tex: Texture2D, at: Vector2, sz: Vector2, ang: float, col: Color) -> void:

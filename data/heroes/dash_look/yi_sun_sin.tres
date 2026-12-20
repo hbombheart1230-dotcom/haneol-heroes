@@ -9,4 +9,3 @@ strike_frame = 1
 evade_anim = &"backstep"
 evade_frame = 3
 afterimage_color = Color(0.456, 0.689, 0.715, 1)
-strike_line = false
