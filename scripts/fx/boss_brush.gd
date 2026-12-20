@@ -91,8 +91,9 @@ static func fan(ci: RID, tex: Texture2D, d: SkillVfxData, pos: Vector2, size: fl
 	if not out:
 		from += d.paint_from * TAU
 	var span := TAU if out else d.paint_sweep * TAU
+	var mix := 1.0 if out else clampf(d.paint_spiral, 0.0, 1.0)  # 0 둘레, 1 바깥, 사이 = 나선
 	var segs := SEGS if not out else 32
-	var rings := OUT_RINGS if out else 1
+	var rings := OUT_RINGS if mix > 0.0 else 1
 	var reach := size * REACH
 	_pts.resize(0)
 	_uvs.resize(0)
@@ -100,18 +101,18 @@ static func fan(ci: RID, tex: Texture2D, d: SkillVfxData, pos: Vector2, size: fl
 	for j in segs:
 		var f0 := float(j) / segs
 		var f1 := float(j + 1) / segs
-		if not out and f0 >= front:
+		if mix <= 0.0 and f0 >= front:
 			break
 		for q in rings:
 			var r0 := reach * q / rings
 			var r1 := reach * (q + 1) / rings
-			var u_in := _u(out, f0, r0 / size, d.paint_from)
-			if out and u_in >= front:
+			var u_in := _u(mix, f0, r0 / size, d.paint_from)
+			if mix > 0.0 and u_in >= front:
 				break
 			var c := [[f0, r0], [f0, r1], [f1, r1], [f0, r0], [f1, r1], [f1, r0]]
 			for p in c:
 				var off := Vector2.from_angle(from + span * float(p[0])) * float(p[1])
-				var u := _u(out, float(p[0]), float(p[1]) / size, d.paint_from)
+				var u := _u(mix, float(p[0]), float(p[1]) / size, d.paint_from)
 				_pts.append(pos + off)
 				_uvs.append(off.rotated(-rot) / size + Vector2(0.5, 0.5))
 				_cols.append(Color(col.r, col.g, col.b, clampf((front - u) / band, 0.0, 1.0)))
@@ -125,6 +126,9 @@ static func fan(ci: RID, tex: Texture2D, d: SkillVfxData, pos: Vector2, size: fl
 		tex.get_rid())
 
 
-## 결 위 자리 (0 = 먼저, 1 = 나중): 둘레면 각 몫 f, 바깥이면 반지름 몫 r(그림 지름 대비)이 inner → 0.5(그림 끝)로.
-static func _u(out: bool, f: float, r: float, inner: float) -> float:
-	return clampf((r - inner) / maxf(0.5 - inner, 0.01), 0.0, 1.0) if out else f
+## 결 위 자리 (0 = 먼저, 1 = 나중): 둘레면 각 몫 f, 바깥이면 반지름 몫 r(그림 지름 대비)이 inner → 0.5(그림 끝)로,
+## 나선(mix 0~1)이면 둘을 섞음. 바깥(mix 1)에서 inner는 반지름 시작 몫, 둘레·나선에선 0부터.
+static func _u(mix: float, f: float, r: float, inner: float) -> float:
+	if mix >= 1.0:
+		return clampf((r - inner) / maxf(0.5 - inner, 0.01), 0.0, 1.0)
+	return lerpf(f, clampf(r / 0.5, 0.0, 1.0), mix)

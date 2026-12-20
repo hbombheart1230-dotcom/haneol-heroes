@@ -23,6 +23,10 @@ extends Resource
 @export var gather: ElementStrokeData
 ## 예고 기운 고리 (밖, 안) px — 몸 배율(size_k)을 곱한다.
 @export var gather_r := Vector2(190.0, 45.0)
+@export_group("그림 갈아 끼우기 (12-20 구루시마: 물결 → 바람)")
+## 지금 그림의 몸 그림(decal·strip, 아틀라스면 그 바탕 그림) → 원소 본: 본의 그림·결(paint_*)·돌기·빛 색만 옮기고
+## 크기·시간은 원래 그림 그대로. 값이 null이면 그 그림을 뺀다 (원소 획만). 예고 그림엔 쓰지 않는다.
+@export var art_swap: Dictionary = {}
 
 
 ## 이 꼴의 휘두름 획 (없으면 null = 예전 그림).
@@ -36,3 +40,32 @@ func strike_for(kind: int) -> ElementStrokeData:
 	if kind == EnemyAttackData.Kind.SLAM:
 		return slam
 	return null
+
+
+
+var _swapped := {}  # 원래 그림 → 갈아 끼운 사본 (붙잡아 두니 id가 다시 쓰일 일 없음)
+
+
+## 원래 그림 v를 원소 그림으로 (art_swap에 없으면 v 그대로, 값이 null이면 null).
+func swap_art(v: SkillVfxData) -> SkillVfxData:
+	if v == null or art_swap.is_empty():
+		return v
+	var key := _key(v)
+	if key == null or not art_swap.has(key):
+		return v
+	var to: SkillVfxData = art_swap[key]
+	if to == null:
+		return null
+	var out: SkillVfxData = _swapped.get(v)
+	if out == null:
+		out = v.duplicate() as SkillVfxData
+		for f in ["decal", "strip", "paint_sweep", "paint_from", "paint_out", "paint_spiral", "decal_spin", "glow_color",
+				"glow"]:
+			out.set(f, to.get(f))
+		_swapped[v] = out
+	return out
+
+
+static func _key(v: SkillVfxData) -> Texture2D:
+	var t: Texture2D = v.decal if v.decal else v.strip
+	return (t as AtlasTexture).atlas if t is AtlasTexture else t

@@ -157,7 +157,8 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 		return  # 낮은 단계: 바닥 자국만 (본 그림은 짜인 연출 박자가 대신)
 	if d.has_ink_shadow():  # 그림 밑 먹 그림자 (같은 모양, 조금 크게; 조각 그림이면 다 모인 모양 한 장)
 		ink_shadow.add(d.decal_at(0.0), pos, base_rot, size * d.ink_shadow_size, d.ink_shadow,
-			d.decal_time * float(pl["time"]), float(pl["grow"]), StrokeReveal.draw_on_of(d) if BossBrush.sweeps(d) else 0.0)
+			d.decal_time * float(pl["time"]), float(pl["grow"]), StrokeReveal.draw_on_of(d) if BossBrush.sweeps(d) else 0.0,
+			false, StrokeReveal.draw_on_of(d) * 0.7 if BossBrush.sweeps(d) else 0.0)  # 붓 그림: 그림자는 70% 그어진 뒤
 	LookDecor.burst(ink_shadow, d, pos, base_rot, size, dir, d.decal_time * float(pl["time"]), float(pl["grow"]))  # 기술 모습 성장
 	LookDecor.signature(pieces, d, pos, size)  # 기술 모습 성장 4단계 표지
 	if d.piece_count > 0:  # 조각으로 펼침 (한 장 통째 대신)
