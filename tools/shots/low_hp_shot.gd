@@ -2,10 +2,14 @@ extends SceneTree
 ## 낮은 체력 알림 (12-21 안 ①) 전후 판·영상·그리기 호출: 같은 싸움 장면에서 체력 100% → 20%로 떨어뜨려
 ## 왼쪽 위 띠 빨강·가장자리 붓 먹 번짐·진동 한 번을 본다. 영웅은 다치지 않게 두고 천천히 원을 그리며 끌고 다닌다.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/low_hp_shot.gd -- <out 폴더> [영웅 id=yi_sun_sin]
-## 결과: before.png·after.png (720x1280), v_###.png (360x640, 실속도 프레임), draws.txt, 줄 LOWHP <구간> draws_avg <n> draws_max <n>
+## 결과: before.png·after.png (720x1280), frames/f_###.png (360x640) + frames/times.txt (칸마다 실제 ms — frames_to_gif.py·mp4 실속도),
+## draws.txt, 줄 LOWHP <구간> draws_avg <n> draws_max <n>
 
 const STAGES := {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395", "shin_saimdang": &"chochungdo", "sejong": &"gyeongbokgung_1433"}
 const WINDOW := 2.5  # 재는 구간 (실제 초)
+
+var _t_start := -1
+var _times := PackedStringArray()
 
 
 func _initialize() -> void:
@@ -35,8 +39,12 @@ func _run() -> void:
 	lines.append(low[0])
 	lines.append("buzz %s haptics_on %s" % [str(Haptics.last), str(GameSettings.haptics_enabled)])
 	(low[1] as Image).save_png(out + "/after.png")
+	DirAccess.make_dir_recursive_absolute(out + "/frames")
 	for i in frames.size():
-		frames[i].save_png("%s/v_%03d.png" % [out, i])
+		frames[i].save_png("%s/frames/f_%03d.png" % [out, i])
+	var tf := FileAccess.open(out + "/frames/times.txt", FileAccess.WRITE)
+	tf.store_string("\n".join(_times) + "\n")
+	tf.close()
 	var fl := FileAccess.open(out + "/draws.txt", FileAccess.WRITE)
 	fl.store_string("\n".join(lines) + "\n")
 	fl.close()
@@ -65,4 +73,7 @@ func _window(player: Player, frames: Array[Image], tag: String) -> Array:
 			shot = img.duplicate()
 		img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
 		frames.append(img)
+		if _t_start < 0:
+			_t_start = Time.get_ticks_msec()
+		_times.append(str(Time.get_ticks_msec() - _t_start))
 	return ["%s frames %d draws_avg %.1f draws_max %d" % [tag, n, float(sum) / maxi(n, 1), mx], shot]

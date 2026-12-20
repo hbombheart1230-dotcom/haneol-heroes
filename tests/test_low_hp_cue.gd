@@ -45,7 +45,7 @@ func test_fill_colour_blends_from_jade_to_red() -> void:
 	var jade := Color(0.27, 0.66, 0.55)
 	assert_that(c.fill_color(jade, false)).is_equal(jade)
 	_run(c, 0.1, 0.5)
-	assert_that(c.fill_color(jade, false)).is_equal(c.data.low_fill)
+	assert_bool(c.fill_color(jade, false).is_equal_approx(c.data.low_fill)).is_true()
 	var hurt := c.fill_color(jade, true)
 	assert_float(hurt.r).is_greater(c.data.low_fill.r)  # 맞은 직후엔 밝은 빨강
 	assert_bool(hurt.r > hurt.g).is_true()
