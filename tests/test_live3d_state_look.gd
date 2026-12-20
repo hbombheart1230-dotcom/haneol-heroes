@@ -69,3 +69,18 @@ func test_soda_burnt_ship_always_and_not_orange() -> void:
 
 func test_giant_progress_is_zero_before_transform() -> void:
 	assert_float(GiantForm.progress(null)).is_equal(0.0)
+
+
+## 뼈대 메시 정점은 뼈대 단위(cm)로 들어온다 (12-20 촬영에서 몸 높이 ~100이 나와 재질이 꺼져 있던 것).
+func test_skinned_span_uses_bones() -> void:
+	var model := Node3D.new()
+	var sk := Skeleton3D.new()
+	sk.add_bone("Hips")
+	sk.set_bone_rest(0, Transform3D(Basis(), Vector3(0, 100, 0)))
+	sk.add_bone("Head")
+	sk.set_bone_rest(1, Transform3D(Basis(), Vector3(0, 150, 0)))
+	model.add_child(sk)
+	add_child(auto_free(model))
+	var span := Live3DStateLook.body_span(model)
+	assert_float(span.x).is_equal(0.0)
+	assert_float(span.y).is_equal_approx(162.0, 0.01)  # 150 + (150-0)·0.08
