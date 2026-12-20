@@ -7,31 +7,15 @@ func after_test() -> void:
 	OS.set_environment("HH_BOSS_MODE", "")
 
 
-func test_press_sets_exist_and_default_to_now() -> void:
-	for id: StringName in [&"yodong_murongxi", &"tsushima_pirate_chief"]:
-		var s := BossModePick.set_for(id)
-		assert_object(s).override_failure_message(String(id)).is_not_null()
-		assert_str(String(s.pick.id)).is_equal("now")
-		assert_int(s.modes.size()).is_greater_equal(2)
+## 12-20 사용자 고름: 모용희·소다 와키식(press) 설정 묶음은 지움 — 필살 답(도장·화약통)이 원본 틀. 와키 묶음만 남는다.
+func test_press_sets_are_gone() -> void:
+	for id: StringName in [&"yodong_murongxi", &"tsushima_pirate_chief", &"silla_relief_chief", &"myeongnyang_kurushima"]:
+		assert_object(BossModePick.set_for(id)).override_failure_message(String(id)).is_null()
 	assert_str(String(BossModePick.set_for(&"waegun_commander").boss_id)).is_equal("waegun_commander")
 	assert_object(BossModePick.set_for(&"cc_frog")).is_null()
-
-
-func test_press_mode_turns_off_the_gauge_check_and_turns_on_dodge() -> void:
 	OS.set_environment("HH_BOSS_MODE", "press")
-	for p: String in ["res://data/enemies/yodong_murongxi.tres", "res://data/enemies/tsushima_pirate_chief.tres"]:
-		var e := load(p) as EnemyData
-		var c := BossModePick.apply(e)
-		assert_bool(c != e).override_failure_message(p).is_true()
-		var f := c.boss_feel.frame
-		assert_float(f.check_time).override_failure_message(p).is_equal(0.0)
-		assert_bool(f.pilsal_dodge).override_failure_message(p).is_true()
-		assert_float(c.move_speed).is_greater(e.move_speed)
-		assert_float(f.pilsal_reaim_at).is_greater(0.0)
-		assert_object(c.attack).is_same(e.attack)  # 공격·졸개 그대로 (빼지 않음)
-	OS.set_environment("HH_BOSS_MODE", "")
-	var e2 := load("res://data/enemies/yodong_murongxi.tres") as EnemyData
-	assert_object(BossModePick.apply(e2)).is_same(e2)  # 기본 = 지금 그대로
+	var e := load("res://data/enemies/yodong_murongxi.tres") as EnemyData
+	assert_object(BossModePick.apply(e)).is_same(e)  # 묶음 없음 = 그대로
 
 
 func test_far_flags_spread_around_and_start_away_from_the_boss() -> void:
@@ -53,7 +37,7 @@ func test_groggy_after_dodge_by_choice() -> void:
 
 
 func test_switches_are_listed_and_default_to_now() -> void:
-	var want := {"boss_press_yodong_murongxi": 3, "boss_press_tsushima_pirate_chief": 3, "boss_answer_noryang_shimazu": 2, "boss_answer_silla_relief_chief": 2, "boss_answer_myeongnyang_kurushima": 2}
+	var want := {"boss_answer_noryang_shimazu": 2}  # 12-20: 대장 필살 스위치는 시마즈만 남음
 	var seen := 0
 	for it in TestToggles.items():
 		var id := String(it.get("id", ""))
@@ -61,7 +45,7 @@ func test_switches_are_listed_and_default_to_now() -> void:
 			seen += 1
 			assert_int((it["names"] as Array).size()).override_failure_message(id).is_equal(int(want[id]))
 			assert_int(int(it.get("default", -1))).override_failure_message(id).is_equal(0)
-	assert_int(seen).is_equal(5)
+	assert_int(seen).is_equal(1)
 	var f := load("res://data/combat/boss_frame_vfast.tres") as BossFrameData
 	assert_float(f.flag_far_px).is_greater_equal(380.0)  # 12-17 결정 (스위치 없이 기본): 멀리 군기 · 체력 ×1
 	assert_float(f.flag_hp_mult).is_less_equal(1.0)  # 12-17 '오키': 보통 넉넉히 (필살 모으는 동안 셋을 다 꺾을 수 있게)

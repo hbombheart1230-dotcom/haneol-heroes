@@ -17,7 +17,7 @@ func test_clamp_into_view() -> void:
 
 
 func test_answer_frames_turn_off_the_gauge_and_must_hit() -> void:
-	for p: String in ["res://data/combat/boss_frame_murongxi_seal.tres", "res://data/combat/boss_frame_shimazu_drum.tres"]:
+	for p: String in ["res://data/combat/boss_frame_murongxi.tres", "res://data/combat/boss_frame_soda.tres", "res://data/combat/boss_frame_shimazu_drum.tres"]:  # 12-20 모용희 도장·소다 화약통이 기본
 		var f := load(p) as BossFrameData
 		assert_float(f.check_time).override_failure_message(p).is_equal(0.0)  # 연타로 안 접힘
 		assert_bool(f.pilsal_must_hit).is_true()
@@ -28,7 +28,7 @@ func test_answer_frames_turn_off_the_gauge_and_must_hit() -> void:
 
 
 func test_default_frames_are_unchanged() -> void:
-	for p: String in ["res://data/combat/boss_frame_murongxi.tres", "res://data/combat/boss_frame_shimazu.tres"]:  # 와키(vfast)는 12-17 '오키'로 군기 답이 기본
+	for p: String in ["res://data/combat/boss_frame_shimazu.tres"]:  # 시마즈만 스위치 남음 (지금/북수); 와키는 군기 답, 모용희·소다·오시와케·구루시마는 12-20 고른 답이 기본
 		var f := load(p) as BossFrameData
 		assert_object(f.pilsal_answer).override_failure_message(p).is_null()
 		assert_bool(f.pilsal_must_hit).is_false()
@@ -42,12 +42,16 @@ func test_forced_strike_only_when_marked() -> void:
 	assert_bool(a.has_meta(BossPilsalAnswer.ATTACK_MUST)).is_false()  # 한 번 쓰면 지움
 
 
+## 12-20 사용자 고름: 모용희 도장·소다 화약통·오시와케 되받기·구루시마 갈고리가 원본 자료 (스위치·설정 묶음 없음); 시마즈 북수만 설정으로.
 func test_answer_modes_pick_the_answer_frames() -> void:
-	OS.set_environment("HH_BOSS_MODE", "seal")
-	var c := BossModePick.apply(load("res://data/enemies/yodong_murongxi.tres") as EnemyData)
-	assert_object(c.boss_feel.frame.pilsal_answer).is_not_null()
+	var want := {"yodong_murongxi": PilsalAnswerData.Kind.SEALS, "tsushima_pirate_chief": PilsalAnswerData.Kind.FAR, "silla_relief_chief": PilsalAnswerData.Kind.REFLECT, "myeongnyang_kurushima": PilsalAnswerData.Kind.HOOK}
+	for id: String in want:
+		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_object(BossModePick.set_for(StringName(id))).override_failure_message(id).is_null()
+		assert_object(BossModePick.apply(e)).is_same(e)
+		assert_int(e.boss_feel.frame.pilsal_answer.kind).override_failure_message(id).is_equal(want[id])
 	OS.set_environment("HH_BOSS_MODE", "drum")
-	c = BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData)
+	var c := BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData)
 	assert_int(c.boss_feel.frame.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.FAR)
 	OS.set_environment("HH_BOSS_MODE", "")
 
@@ -73,7 +77,7 @@ func test_pilsal_range_shapes() -> void:
 
 ## 12-17 오시와케 되받기: 셈 끔 + 반드시 맞음 + 불화살 답, 쏘는 탄은 느리고 크게.
 func test_oshiwake_reflect_frame() -> void:
-	var f := load("res://data/combat/frame_silla_reflect.tres") as BossFrameData
+	var f := load("res://data/combat/frame_silla.tres") as BossFrameData
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
 	var d := f.pilsal_answer
@@ -81,7 +85,6 @@ func test_oshiwake_reflect_frame() -> void:
 	assert_int(d.shot.kind).is_equal(EnemyAttackData.Kind.SHOOT)
 	assert_float(d.shot.projectile_speed).is_less(400.0)
 	assert_float(d.shot_first + d.shot_every * (d.count - 1)).is_less(d.time)  # 마지막 발도 창 안에
-	assert_float((load("res://data/combat/frame_silla.tres") as BossFrameData).check_time).is_equal(3.0)  # 기본 틀은 그대로
 
 
 ## 12-17 구루시마 사슬 끊기: 갈고리는 영웅 옆 260px (곁이면 자동 평타로 끊김), 사슬 칠 자리는 갈고리 쪽.
@@ -93,14 +96,14 @@ func test_kurushima_chain() -> void:
 	assert_float(absf(back.x)).is_less(140.0)
 	assert_float(back.y).is_greater(300.0)
 	assert_vector(PilsalHookAnswer.strike_point(Vector2(0, -100), Vector2(0, 300), 0.25)).is_equal(Vector2(0, 200))
-	var f := load("res://data/combat/boss_frame_kurushima_hook.tres") as BossFrameData
+	var f := load("res://data/combat/boss_frame_kurushima.tres") as BossFrameData
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
 	var d := f.pilsal_answer
 	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.HOOK)
 	assert_object(d.target).is_not_null()
 	assert_float(d.hook_at + d.hook_flight).is_less(d.time - 2.0)  # 떨어진 뒤 끊을 시간 2초 넘게
-	assert_int((load("res://data/combat/boss_frame_kurushima_hook.tres") as BossFrameData).pilsal_range_kind).is_equal(PilsalRange.Kind.CIRCLE)  # 마지막 타가 영웅 둘레 원
+	assert_int((load("res://data/combat/boss_frame_kurushima.tres") as BossFrameData).pilsal_range_kind).is_equal(PilsalRange.Kind.CIRCLE)  # 마지막 타가 영웅 둘레 원
 
 
 ## 12-17 큰·작은 필살: 보통은 첫 것만 큰 것, 어려움·지옥은 광폭 뒤 첫 것도 (한 번).

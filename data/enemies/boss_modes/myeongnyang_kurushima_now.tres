@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="BossModeData" format=3]
-
-; 구루시마 필살 답 시험 (12-17): 지금 그대로 (빈 설정, 3초 셈).
-[ext_resource type="Script" path="res://scripts/data/boss_mode_data.gd" id="1_mode"]
-
-[resource]
-script = ExtResource("1_mode")
-resource_name = "지금"
-id = &"now"
