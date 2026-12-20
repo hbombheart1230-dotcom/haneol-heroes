@@ -50,6 +50,10 @@ func test_crack_path_is_fixed_per_index() -> void:
 	assert_float(EmberCracks.path_angle(3, 1)).is_equal(EmberCracks.path_angle(3, 1))
 	assert_float(EmberCracks.path_angle(3, 0)).is_not_equal(EmberCracks.path_angle(4, 0))
 	assert_object(EmberCracks.attach(null, null, null)).is_null()
+	for i in 12:  # 아래로 늘어진 획 없음 (핏자국처럼 읽힘, 12-20)
+		for j in 3:
+			var d := Vector2.from_angle(EmberCracks.path_angle(i, j))
+			assert_float(absf(d.y)).is_less(sin(EmberCracks.MAX_TILT) + 0.001)
 
 
 func test_live_soda_gets_embers() -> void:
