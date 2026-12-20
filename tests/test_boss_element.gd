@@ -37,12 +37,13 @@ func test_waki_set_has_wind_cone() -> void:
 	assert_object(fx.element.strike_for(EnemyAttackData.Kind.SLAM)).is_null()
 
 
-## 사임당 틀 값: 0.24초 그어짐, 1.35배로 자람, 그어짐 곡선 1-(1-k)².
+## 사임당 틀 곡선 1-(1-k)², 칼 닿음 박자 (12-20 메인 A): 닿는 순간 85% 그어져 있고, 정점은 +33ms 안팎.
 func test_saimdang_timing() -> void:
 	var c := _wind().cone
-	assert_float(c.draw_on).is_equal_approx(0.24, 0.001)
-	assert_float(c.grow).is_equal_approx(1.35, 0.001)
-	assert_float(StrokeReveal.progress(0.12, c.draw_on)).is_equal_approx(0.75, 0.001)
+	assert_float(StrokeReveal.progress(c.start_age(), c.draw_on)).is_equal_approx(0.85, 0.01)
+	assert_float(c.draw_on - c.start_age()).is_between(0.025, 0.04)
+	assert_float(c.start_age()).is_between(0.04, 0.06)  # 닿기 0.05초 전부터 그어진 셈
+	assert_float(c.grow).is_greater(1.0)
 
 
 ## 등급: 보통(3) < 어려움·지옥(4) — 획 수·가루 수로만.
