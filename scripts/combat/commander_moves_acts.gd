@@ -5,7 +5,7 @@ extends RefCounted
 ##   A 끝 무렵 피하기: 큰 기술 자리(HeroThreat) 또는 4타 마무리 고리(영웅 둘레)를 읽고 티 뒤 한 걸음 바깥으로 (a_px, step_time).
 ##   B 마지막 내닫기 칸 벌주기: 영웅 내닫기 칸이 0이 된 순간을 읽고 대기를 b_wait로 (작은 공격 b_small).
 ##   C 사거리 끝 지키기: 제 공격 쿨이 길게 남으면 c_share 몫으로 영웅 평타 사거리 + c_margin 밖에서 최대 c_max초 돈다.
-## 대장(우두머리)은 공격을 바꾸지 않는다 (무늬 고르기·단계 몫) — 대기만.
+## 대장(우두머리)도 중장과 같은 수 (사용자 12-20). 작은 공격(CommanderKit.SMALL)이 없는 대장은 바꿀 것이 없어 대기만 줄인다.
 
 const D_KEY := &"moves_d"
 const A_KEY := &"moves_a"
@@ -90,13 +90,13 @@ static func _b(e: Enemy, p: Player, r: CommanderMovesRow) -> void:
 			_count("b_small")
 
 
-## 벌주기: 쉬는 중·이어치기 아님일 때 대기를 wait로, small이면 작은 공격으로 (우두머리는 바꾸지 않음). 바꿨으면 true.
+## 벌주기: 쉬는 중·이어치기 아님일 때 대기를 wait로, small이면 작은 공격으로 (같은 공격 연속 금지 문 AttackSwap). 바꿨으면 true.
 static func punish(e: Enemy, wait: float, small: bool) -> bool:
 	var a := e.attack
 	if a.state != EnemyAttack.State.READY or a.is_chaining():
 		return false
 	a.hurry(wait)
-	if not small or e.data.is_boss:
+	if not small:
 		return false
 	var s := small_of(a)
 	return s != null and AttackSwap.to(a, s)

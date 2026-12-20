@@ -2,7 +2,7 @@ class_name CommanderMovesData
 extends Resource
 ## 적장 행동 (메인 12-20 '적장이 봇처럼 싸우기'): 정예·중장·대장이 영웅을 읽고 D 기 모으기 끊기·A 끝 무렵 피하기·B 마지막 내닫기 칸 벌주기·
 ## C 사거리 끝 지키기를 한다. 값은 data/combat/commander_moves.tres. 행동마다 반응(사람 0.2~0.35초) → 보이는 티(몸 낮춤) → 행동, 놓침 몫.
-## 대장은 약하게 (대장 빠르기 기본이 '아주 빠르게'라 겹치면 보통이 빡빡함, 사용자 12-20). 설계: side-session-notes commander_bot_12-20.md.
+## 대장 = 중장 값 그대로 (사용자 12-20 최종: 대장 난이도는 '대장 빠르기' 스위치로 맞춤). 설계: side-session-notes commander_bot_12-20.md.
 
 ## 스위치 '적장 행동' (TestToggles): false = 지금 (예전 적장 머리 그대로), true = 새로.
 @export var on: bool = false

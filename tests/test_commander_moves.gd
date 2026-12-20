@@ -64,7 +64,7 @@ func test_default_is_now() -> void:
 	assert_bool((load(CommanderMoves.PATH) as CommanderMovesData).on).is_false()
 
 
-## 행 9개. 보통은 가볍게 (C 끔, 정예 A 끔), 어려움·지옥은 세게, 대장은 약하게 (사용자 12-20).
+## 행 9개. 보통은 가볍게 (C 끔, 정예 A 끔), 어려움·지옥은 세게. 대장 = 중장 값 그대로 (사용자 12-20 최종).
 func test_rows_by_tier_and_mode() -> void:
 	var d := _data(true)
 	assert_int(d.rows.size()).is_equal(9)
@@ -73,20 +73,11 @@ func test_rows_by_tier_and_mode() -> void:
 		assert_float(d.row(t, 2).d_miss).is_less_equal(d.row(t, 0).d_miss)
 		assert_float(d.row(t, 2).b_wait).is_less_equal(d.row(t, 0).b_wait)
 	assert_bool(d.row(0, 0).a_on).is_false()
-	var boss_n := d.row(2, 0)
-	for t in 2:  # 대장 보통 < 표의 가장 약한 칸
-		assert_float(boss_n.d_miss).is_greater(d.row(t, 0).d_miss)
-		assert_float(boss_n.b_wait).is_greater(d.row(t, 0).b_wait)
-		assert_float(boss_n.a_cooldown).is_greater_equal(6.0)
-		assert_float(boss_n.a_miss).is_greater_equal(0.5)
-	for m in [1, 2]:  # 대장 어려움·지옥 = 중장보다 한 칸 약하게, 작은 공격·다가가기 없음
+	for m in 3:
 		var b := d.row(2, m)
 		var mid := d.row(1, m)
-		assert_float(b.d_miss).is_greater(mid.d_miss)
-		assert_float(b.a_cooldown).is_greater(mid.a_cooldown)
-		assert_float(b.b_wait).is_greater(mid.b_wait)
-		assert_float(b.c_share).is_less_equal(mid.c_share)
-		assert_bool(b.d_approach or b.d_small or b.b_small).is_false()
+		for prop in ["d_on", "d_miss", "d_wait", "d_small", "d_approach", "a_on", "a_miss", "a_px", "a_cooldown", "b_on", "b_miss", "b_wait", "b_small", "c_share"]:
+			assert_that(b.get(prop)).override_failure_message("boss %d %s" % [m, prop]).is_equal(mid.get(prop))
 
 
 ## 읽기 차례: 반응 0.2~0.35 → 티 0.12~0.18 (몸 낮춤) → GO 한 번 → DONE. 정해진 값.
@@ -153,7 +144,7 @@ func test_cue_at() -> void:
 	assert_float(CommanderMoves.cue_at(holder, &"c", false)).is_equal(-1.0)
 
 
-## 벌주기: 쉬는 중이면 대기를 줄이고 작은 공격으로 (대장은 바꾸지 않음, 이어치기 중엔 안 함).
+## 벌주기: 쉬는 중이면 대기를 줄이고 작은 공격으로 (작은 공격이 없으면 대기만).
 func test_punish_small_swap() -> void:
 	_data(true)
 	var e := _enemy(true)
@@ -166,9 +157,7 @@ func test_punish_small_swap() -> void:
 	assert_bool(CommanderMovesActs.punish(e, 0.3, true)).is_true()
 	assert_float(e.attack.cooldown_left()).is_equal_approx(0.3, 0.001)
 	assert_object(e.attack.data).is_same(small)
-	var b := _enemy(false, false, true)
-	b.attack.set_patterns([b.data.attack, small])
-	b.attack.data = b.data.attack
+	var b := _enemy(false, false, true)  # 대장도 같은 수: 작은 공격이 없으면 대기만
 	b.attack._cooldown = 2.0
 	assert_bool(CommanderMovesActs.punish(b, 0.3, true)).is_false()
 	assert_float(b.attack.cooldown_left()).is_equal_approx(0.3, 0.001)
