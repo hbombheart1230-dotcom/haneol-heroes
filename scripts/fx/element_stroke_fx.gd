@@ -60,6 +60,37 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 	return out
 
 
+## 둘레 쓸기 (12-20 칼바람 쓸기): 바람 칼날 strokes(tier)갈래가 고리를 고루 나눠 같은 쪽으로 휘감는다.
+## 갈래마다 반지름이 안(r_in 쪽) → 밖(r_out)으로 나선, 길이 = 한 칸 × sweep_k (겹치게). 머리마다 바람 베임·먹 가루.
+static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, r_out: float, r_in: float,
+		tier: int, size_k: float = 1.0) -> Array[ElementStrokeFx]:
+	var out: Array[ElementStrokeFx] = []
+	if parent == null or d == null or d.body_tex == null:
+		return out
+	var n := maxi(d.strokes(tier), 1)
+	var base := aim.normalized() if aim != Vector2.ZERO else Vector2.RIGHT
+	var r := lerpf(r_in, r_out, d.radius_k)
+	for i in n:
+		var fx := ElementStrokeFx.new()
+		fx.data = d
+		fx.dir = base.rotated(TAU * i / n + VfxRng.range_f(-0.15, 0.15))
+		fx.radius = r
+		fx.half = PI / n * d.sweep_k
+		fx.spiral_in = lerpf(r_in, r_out, d.ring_span.x) / r
+		fx.spiral_out = lerpf(r_in, r_out, d.ring_span.y) / r
+		fx.tex = d.body_tex
+		fx.side = 1.0
+		fx.width = d.width_px * size_k * (1.0 if i == 0 else d.echo_width_k)
+		fx._t = d.start_age()
+		fx.z_index = 5
+		parent.add_child(fx)
+		fx.global_position = origin
+		fx._attach()
+		out.append(fx)
+		ElementDustFx.along(parent, d, fx, tier, size_k)
+	return out
+
+
 func _attach() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER

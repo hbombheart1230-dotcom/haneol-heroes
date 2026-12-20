@@ -24,14 +24,19 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 		var side := next_side(e)
 		return not ElementStrokeFx.cone(f.fx, s, origin, e.attack.aim_dir, d.radius, d.angle_degrees, side, tier,
 			size_k).is_empty()
+	if d.kind == EnemyAttackData.Kind.SHOCKWAVE:
+		return not ElementStrokeFx.ring(f.fx, s, origin, e.attack.aim_dir, d.radius, d.ring_inner, tier,
+			size_k).is_empty()
 	return false
 
 
 ## 원소 획과 같이 그릴 덩어리 그림 (지금 그림의 바람판, 없으면 null).
 static func art(fx: EnemyFxSet, d: EnemyAttackData) -> SkillVfxData:
-	if fx == null or fx.element == null or d == null or d.kind != EnemyAttackData.Kind.CONE:
+	if fx == null or fx.element == null or d == null:
 		return null
-	return fx.element.cone_art
+	if d.kind == EnemyAttackData.Kind.SHOCKWAVE:
+		return fx.element.ring_art
+	return fx.element.cone_art if d.kind == EnemyAttackData.Kind.CONE else null
 
 
 ## 이 적의 다음 쓸 쪽 (+1, -1, +1 …).

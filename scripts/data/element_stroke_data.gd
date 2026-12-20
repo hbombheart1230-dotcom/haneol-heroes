@@ -35,6 +35,8 @@ extends Resource
 @export var travel_tail: float = 1.0
 ## 호를 현(곧은 줄) 쪽으로 펴는 몫 (0 = 호 그대로). 바람 줄이 동심 호(물결)로 읽히지 않게 (12-20 메인).
 @export var straighten: float = 0.0
+## 둘레(ring) 획: 반지름이 길 따라 안쪽 몫 → 바깥 몫 (판정 고리 안쪽~바깥 사이, 나선이라 원만 있지 않게).
+@export var ring_span := Vector2(0.45, 1.0)
 @export_group("뒤따르는 획 (등급)")
 ## 등급(0~4)별 획 수 (본 획 포함). 보통 3 → 2, 어려움·지옥 4 → 3.
 @export var strokes_by_tier: PackedInt32Array = PackedInt32Array([1, 1, 2, 2, 3])

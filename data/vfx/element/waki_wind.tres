@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="BossElementSet" format=3]
 
 ; 와키자카 바람 (12-20, 스위치 '대장 원소' 새로): 사임당 틀 — 판정 호를 따라 바람 칼날 붓 획이 그어지고(0.24초, 1-(1-k)²)
-; 12-20 메인 A: 덩어리 = 곧게 베는 마른 붓 한 획(wind_blade) draw-on, 칼 닿음 +0에 85%·+33ms 정점 (그 전 판 C: 덩어리 = 지금 그림(slash.png)의 바람판(물보라 방울·조각 뺌, 칼 닿음에 바로, 빨리 사라짐) + 한 방향 바람 베임 + 곧은 비백 꼬리 2~3가닥 + 먹 가루.
+; 칼바람 쓸기(Ring): 둘레를 휘감는 먹 바람 칼날 3갈래(보통)·4갈래(어려움·지옥) 나선 draw-on + 머리마다 바람 베임. 3연 베기(Cone) 12-20 메인 C: 덩어리 = 지금 그림(slash.png)의 바람판(물보라 방울·조각 뺌, 칼 닿음에 바로, 빨리 사라짐) + 한 방향 바람 베임 + 곧은 비백 꼬리 2~3가닥 + 먹 가루.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
@@ -10,7 +10,7 @@
 [ext_resource type="Resource" path="res://data/vfx/ramp/waki_deep.tres" id="ramp_wae"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_streaks.png" id="t_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_cut.png" id="t_cut"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_blade.png" id="t_blade"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_echo.png" id="t_echo"]
 
@@ -36,18 +36,16 @@ gold_ring = false
 
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
-body_tex = ExtResource("t_blade")
-width_px = 95.0
-radius_k = 0.9
-sweep_k = 1.3
-tail_w = 1.0
-tip_w = 1.0
+body_tex = ExtResource("t_stroke")
+width_px = 70.0
+radius_k = 0.85
+sweep_k = 0.7
+tail_w = 0.6
+tip_w = 0.5
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(90, 26)
-grow = 1.2
-draw_on = 0.082
 start_k = 0.85
-hold = 0.1
+hold = 0.05
 dry = 0.08
 travel = 0.5
 travel_time = 0.132
@@ -75,7 +73,37 @@ cut_at = 0.0
 cut_life = 0.1
 dust_by_tier = PackedInt32Array(6, 6, 14, 18, 22)
 
+[sub_resource type="Resource" id="Ring"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 120.0
+radius_k = 0.6
+ring_span = Vector2(0.3, 1.0)
+sweep_k = 1.3
+tail_w = 0.5
+tip_w = 0.45
+grow = 1.2
+start_k = 0.7
+hold = 0.16
+dry = 0.2
+travel = 0.6
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.8
+strokes_by_tier = PackedInt32Array(3, 3, 3, 4, 4)
+echo_width_k = 1.0
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(90, 26)
+dust_by_tier = PackedInt32Array(6, 6, 10, 12, 14)
+dust_tint = Color(1, 1, 1, 0.95)
+cut_tex = ExtResource("t_cut")
+cut_size = Vector2(300, 110)
+cut_at = 0.0
+cut_life = 0.12
+
 [resource]
 script = ExtResource("1_set")
 element = &"wind"
 cone = SubResource("Cone")
+ring = SubResource("Ring")
+cone_art = SubResource("Art")
