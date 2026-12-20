@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 광개토 4번 낙뢰 사임당식 (12-20 '응', 12-21 범위 낙뢰만; GwBrush): 0.24초 칠함 곡선, 치는 순간 정점 (1.0 → 1.35), 꼬리부터 마름,
+## 광개토 4번 낙뢰 사임당식 (12-20 '응', 12-21 범위 낙뢰만; GwBrush): 0.24초 칠함 곡선, 치는 순간 정점 (굵기 1.0 → 1.35), 꼬리부터 마름,
 ## 먹 → 색 → 빛. 꺾인 줄(add_bolt)·곧은 줄(add_slash) 대신 붓획. 판정 값은 그대로 (그림만).
 
 const HERO := "res://data/heroes/gwanggaeto.tres"
@@ -24,24 +24,8 @@ func test_brush_values_are_saimdang() -> void:
 	assert_object(g.bolt_tex).is_not_null()
 
 
-func test_decals_paint_like_saimdang() -> void:
-	var p: Dictionary = StrokeReveal.data().paint["gwanggaeto"]
-	assert_float(float(p["draw_on"])).is_equal(0.24)
-	assert_float(float(p["grow"])).is_equal(1.35)
-	assert_float(float(p["rank"])).is_equal(0.6)  # 먹 → 색 → 빛
-	var h := _hero()
-	StrokeReveal.register(h)
-	var v := h.kit.charge.vfx_impact
-	assert_bool(StrokeReveal.owns(v)).is_true()
-	assert_float(StrokeReveal.draw_on_of(v)).is_equal(0.24)
-	assert_float(StrikePeak.grow_of(v, 1.0)).is_equal(1.35)
-
-
-func test_other_heroes_keep_their_grow() -> void:
-	var h := load("res://data/heroes/shin_saimdang.tres") as HeroData
-	StrokeReveal.register(h)
-	var v := h.kit.tap.vfx_impact
-	assert_float(StrikePeak.grow_of(v, 1.2)).is_equal(1.2)  # 사임당 칠함 값엔 grow 없음 → 그림 값 그대로
+func test_other_skills_keep_their_paint() -> void:
+	assert_bool(StrokeReveal.data().paint.has("gwanggaeto")).is_false()  # 12-21 범위 낙뢰만: 1·2·3번 그림 조각은 20.18 그대로
 
 
 func test_strike_peaks_on_the_hit() -> void:

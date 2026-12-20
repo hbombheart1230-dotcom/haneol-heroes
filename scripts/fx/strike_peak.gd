@@ -6,8 +6,7 @@ extends RefCounted
 
 
 ## 이 그림의 부풂 배율 (사임당식 순신 그림이면 brush_grow, 아니면 base).
-## 그 밖의 영웅 열쇠도 칠함 값에 "grow"가 있으면 그 값 (광개토 사임당식 12-20, stroke_reveal.tres paint "gwanggaeto").
 static func grow_of(d: SkillVfxData, base: float) -> float:
 	if StrokeReveal.hero_of(d) != StrokeReveal.YI_BRUSH:
-		return float(StrokeReveal.paint_of(d).get("grow", base))
+		return base
 	return YiFinisherFrame.get_default().brush_grow
