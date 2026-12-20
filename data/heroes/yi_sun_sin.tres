@@ -56,6 +56,11 @@
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/yi_sun_sin.tres" id="select_aura"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_sun_sin.tres" id="look_growth"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/jeongri/pado.tres" id="jr_pado"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/jeongri/kalbaram.tres" id="jr_kalbaram"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/jeongri/uldolmok.tres" id="jr_uldolmok"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/brush_stroke_body.png" id="brush_stroke"]
+[ext_resource type="Resource" path="res://data/heroes/look/yi_swing_pado.tres" id="pado_swing"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/fan.tres" id="yi_fan_layers"]
 
 [sub_resource type="Resource" id="Attack_yi"]
@@ -134,6 +139,7 @@ fx_beats = ExtResource("haeryong_beats")
 
 [sub_resource type="Resource" id="Skill_pado"]
 script = ExtResource("5_pado")
+fx_beats = ExtResource("jr_pado")
 counter_tags = PackedStringArray("line")
 growth = true
 top_plus_props = PackedStringArray("hit_count")
@@ -157,6 +163,12 @@ impact_art = false
 hit_band_grow = 0.35
 pillar_shake = 0.2
 pillar_sfx = &"mat_water"
+leave_path_tex = ExtResource("brush_stroke")
+brush_w_k = 0.38
+brush_swing = ExtResource("pado_swing")
+brush_gap_k = 0.25
+brush_edge_margin = 36.0
+brush_ink = Color(0, 0, 0, 0)
 sfx_layers = Array[StringName]([&"gugak_buk"])
 cast_anim = &"cast_dash"
 range_rings = false
@@ -181,6 +193,7 @@ growth_damage = PackedFloat32Array(1, 1.1, 1.2, 1.4, 1.55)
 
 [sub_resource type="Resource" id="Skill_haeil"]
 script = ExtResource("6_storm")
+fx_beats = ExtResource("jr_kalbaram")
 counter_tags = PackedStringArray("big")
 growth = true
 top_plus_props = PackedStringArray("extra_waves")
@@ -217,6 +230,7 @@ final_pause_s = 0.115
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("7_counter")
+fx_beats = ExtResource("jr_uldolmok")
 counter_tags = PackedStringArray("big")
 growth = true
 top_plus_props = PackedStringArray("cuts")
