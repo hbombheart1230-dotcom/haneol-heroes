@@ -46,25 +46,21 @@ func test_no_look_no_override() -> void:
 func test_murongxi_ice_only_after_transform() -> void:
 	var l := (load(MUR) as Live3DHeroData).state_look
 	assert_bool(l.on_giant).is_true()
-	assert_float(l.tint_amount).is_less_equal(0.6)  # 원래 무늬가 비쳐 보이게
-	# 하얀 청회색: 밝고 옅고 파랑 쪽 (순신 먹쪽빛 = 어둡고 짙음, 사임당 보라 = 빨강+파랑)
-	assert_float(l.tint.v).is_greater(0.85)
-	assert_float(l.tint.s).is_less(0.3)
-	assert_float(l.tint.b).is_greater_equal(l.tint.g)
-	assert_float(l.tint.g).is_greater_equal(l.tint.r)
+	assert_float(l.tint_amount).is_less_equal(0.35)  # 원래 옷 무늬·빨강이 비쳐 보이게 (12-20 사용자: 너무 하얘서 무늬가 안 보임)
+	# 푸른 얼음: 파랑이 가장 세고, 하양에서 멀게 (순신 먹쪽빛 = 어둡고 짙음, 사임당 보라 = 빨강+파랑)
+	assert_float(l.tint.s).is_greater(0.4)
+	assert_float(l.tint.b).is_greater(l.tint.g)
+	assert_float(l.tint.g).is_greater(l.tint.r)
+	assert_float(l.grain_amount).is_less(0.35)  # 흰 서리결은 옅게
 	assert_float(l.rough).is_less(0.6)  # 얼음 광
 	assert_float(l.rim_amount).is_greater(0.0)  # 차가운 테
 
 
-func test_soda_burnt_ship_always_and_not_orange() -> void:
-	var l := (load(SODA) as Live3DHeroData).state_look
-	assert_bool(l.on_giant).is_false()  # 거인이 늘 상태
-	assert_float(l.tint_amount).is_less(0.5)  # 붉은 망토 등 원래 색이 비쳐 보이게
-	assert_float(l.grain_stretch.y).is_less(l.grain_stretch.x)  # 세로로 긴 나무결
-	var c := l.crack_color  # 검붉은 잉걸 (주황·노랑 불은 시마즈 몫)
-	assert_float(c.r).is_greater(c.g * 4.0)
-	assert_float(c.v).is_less(0.75)
-	assert_float(l.pulse_hz).is_greater(0.0)  # 숨 쉬듯
+## 소다는 20.18 몸 그대로 (12-20 사용자 "소다는 지금이 나은데"): 상태별 재질 없음, 잉걸 금·배 조각은 남는다.
+func test_soda_keeps_the_20_18_body() -> void:
+	var d := load(SODA) as Live3DHeroData
+	assert_object(d.state_look).is_null()
+	assert_object(d.ember_cracks).is_not_null()
 
 
 func test_giant_progress_is_zero_before_transform() -> void:

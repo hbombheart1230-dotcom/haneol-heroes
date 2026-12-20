@@ -42,6 +42,10 @@ extends Resource
 @export var root_bone: String = "Hips"
 ## 뼈대 노드 경로 (동작 트랙 앞부분).
 @export var skeleton_path: String = "Armature/Skeleton3D"
+## 뼈에 붙이는 그림 판 (12-20 소다 등 배 조각, Live3DAttach). 비면 없음.
+@export var attachments: Array[Live3DAttachData] = []
+## 뼈를 따라가는 잉걸 금 (12-20 소다, EmberCracks — 2D 붓, 3D 화면 위에). 비면 없음.
+@export var ember_cracks: EmberCrackData
 
 
 func clip(key: String) -> Dictionary:
