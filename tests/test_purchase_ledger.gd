@@ -206,3 +206,19 @@ func test_empty_product_ids_or_pending_without_token_is_an_error() -> void:
 	assert_str(_q(l, _ans([empty]))["kind"]).is_equal("error")
 	assert_str(_q(l, _ans([_p(PurchaseLedger.PENDING, false, "")]))["kind"]).is_equal("error")
 	assert_bool(l.owned).is_true()
+
+
+## astra 20.17 빌드: 이미 닫힌(owned=false) 상태에서 '없음' 답이 오면 담장을 세운다 — 그 답보다 먼저 보낸 조회의
+## 옛 '가짐' 답(환불 전 상태)이 뒤늦게 와도 환불된 해금을 다시 열지 못한다. 그 뒤 다시 물은 답은 그대로 받는다.
+func test_refund_answer_while_already_closed_fences_older_positive_answers() -> void:
+	var l := PurchaseLedger.new(PRODUCT, false)  # 환불을 이미 반영한 닫힌 상태 (재시작 등)
+	l.query_sent()  # 옛 조회 (환불 전 상태를 볼 수 있음)
+	var r := _q(l, _ans([]))  # 나중 조회가 먼저 답: 없음 (owned와 같음)
+	assert_bool(r["owned"]).is_false()
+	assert_int(l.fence).is_equal(1)
+	r = l.on_query(_owned_ans())  # 옛 '가짐' 답이 뒤늦게
+	assert_str(r["kind"]).is_equal("stale")
+	assert_bool(l.owned).is_false()
+	assert_bool(r["requery"]).is_true()
+	assert_bool(_q(l, _ans([]))["owned"]).is_false()  # 다시 물은 답
+	assert_bool(_q(l, _owned_ans())["owned"]).is_true()  # 담장이 다 빠진 뒤의 진짜 '가짐'은 연다 (다른 기기에서 다시 삼 등)
