@@ -9,6 +9,8 @@ extends SkillDef
 @export var hit_interval: float = 0.07
 ## 띠 그림 폭에 더하는 적 몸(px, 양쪽 각각): 띠 폭 = 판정 폭 + 몸 둘 (강화 패 "긴 물길" 폭이 보이게).
 @export var strip_edge_px: float = 20.0
+## 사임당식 물결 칼 띠 그림 폭 배율 (판정 폭은 그대로, 12-20 astra '물기둥처럼 굵음').
+@export var brush_w_k: float = 1.0
 @export_group("큰 변형 · 넓은 파도 (12-18 사용자 '칼질 우선', 물보라 대신)")
 ## 마지막 연타에 더하는 피해 (예전 물길 끝 물보라 터짐 피해를 합침). 넓이는 패가 width를 키운다.
 @export var last_bonus_damage: int = 0
@@ -44,7 +46,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var b := ctx.player.global_position + dir * length
 	if YiSwingStroke.on() and vfx_impact and vfx_impact.strip:  # 사임당식 (12-20): 물결 띠도 사임당 붓획 (0.24초 그어짐, 꼬리부터 마름)
 		HeroLine.note(ctx.player, self, a, b)
-		YiSwingStroke.paint(ctx, YiFinisherFrame.get_default().swing_hit, vfx_impact.strip, a, b, width + 2.0 * strip_edge_px,
+		YiSwingStroke.paint(ctx, YiFinisherFrame.get_default().swing_hit, vfx_impact.strip, a, b, (width + 2.0 * strip_edge_px) * brush_w_k,
 			vfx_impact.bright_for(vfx_level), 0.0, YiFinisherFrame.get_default().paint_ink)
 	else:
 		ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 앞으로 밀려가는 물결 띠 (폭 = 판정 폭 + 적 몸 둘)
