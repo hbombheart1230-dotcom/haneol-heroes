@@ -1,55 +1,79 @@
 [gd_resource type="Resource" script_class="BossElementSet" format=3]
 
 ; 와키자카 바람 (12-20, 스위치 '대장 원소' 새로): 사임당 틀 — 판정 호를 따라 바람 칼날 붓 획이 그어지고(0.24초, 1-(1-k)²)
-; 굵어지며(1.0→1.35) 꼬리부터 마름 + 흩날리는 먹 가루. 12-20 메인: 몸통 = 비백 바람 줄(파도로 읽히면 안 됨), 닿은 자리 바람 베임 한 장, +132ms 뒤 빨리 흩어짐. 그림 = Codex image_gen (assets/vfx/enemy/waki/wind). 판정·시간은 그대로.
+; 12-20 메인 C: 덩어리 = 지금 그림(slash.png)의 바람판(물보라 방울·조각 뺌, 칼 닿음에 바로, 빨리 사라짐) + 한 방향 바람 베임 + 곧은 비백 꼬리 2~3가닥 + 먹 가루.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/slash.png" id="t_slash"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/waki_deep.tres" id="ramp_wae"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_streaks.png" id="t_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_cut.png" id="t_cut"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_echo.png" id="t_echo"]
 
+[sub_resource type="Resource" id="Art"]
+script = ExtResource("3_vfx")
+count = 0
+decal = ExtResource("t_slash")
+decal_size = 420.0
+decal_grow = 1.12
+decal_time = 0.3
+decal_fade_in = 0.0
+decal_align = true
+decal_layers = 1
+glow = 0.15
+glow_color = Color(0.38, 0.29, 0.21, 1)
+flicker = 0.6
+twist = 0.4
+art_fill = 0.62
+ramp = ExtResource("ramp_wae")
+ink_shadow = Color(0.06, 0.04, 0.03, 0.4)
+ink_shadow_size = 1.1
+gold_ring = false
+
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_stroke")
-width_px = 190.0
+width_px = 70.0
 radius_k = 0.85
-sweep_k = 1.2
+sweep_k = 0.7
 tail_w = 0.6
 tip_w = 0.5
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(90, 26)
 start_k = 0.85
-hold = 0.07
-dry = 0.06
-travel = 0.96
+hold = 0.05
+dry = 0.08
+travel = 0.5
 travel_time = 0.132
 travel_tail = 0.55
-straighten = 0.75
-strokes_by_tier = PackedInt32Array(1, 1, 3, 3, 4)
+straighten = 1.0
+strokes_by_tier = PackedInt32Array(2, 2, 3, 3, 4)
 echo_delay = 0.0
-echo_width_k = 0.1
+echo_width_k = 0.8
 thin_to = 0.75
-echo_radius = PackedFloat32Array(0.84, 1.08, 0.96)
-echo_tex = ExtResource("t_echo")
-snap_count = 5
-echo_trim = Vector2(0.35, 0.65)
+echo_radius = PackedFloat32Array(0.7, 1.1)
+echo_tex = ExtResource("t_stroke")
+snap_count = 0
+echo_trim = Vector2(0.5, 0.75)
 echo_lead = 0.6
-echo_flare = 0.22
+echo_flare = 0.0
 dust_tint = Color(1, 1, 1, 0.95)
 snap_tex = ExtResource("t_echo")
 snap_size_k = 2.0
 snap_life = 0.09
-snap2_count = 4
+snap2_count = 0
 snap2_delay = 0.075
 cut_tex = ExtResource("t_cut")
-cut_size = Vector2(300, 120)
+cut_size = Vector2(340, 110)
 cut_at = 0.0
 cut_life = 0.1
-dust_by_tier = PackedInt32Array(6, 6, 22, 26, 30)
+dust_by_tier = PackedInt32Array(6, 6, 14, 18, 22)
 
 [resource]
 script = ExtResource("1_set")
 element = &"wind"
 cone = SubResource("Cone")
+cone_art = SubResource("Art")

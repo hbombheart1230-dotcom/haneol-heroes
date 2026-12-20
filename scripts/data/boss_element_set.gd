@@ -7,6 +7,8 @@ extends Resource
 @export var element: StringName = &""
 ## 부채꼴 베기 (CONE): 판정 호를 따라 휘어 쓸리는 획.
 @export var cone: ElementStrokeData
+## 부채꼴 베기의 덩어리 그림 (12-20 메인 C): '지금' 그림을 바람으로 바꾼 판 — 획과 같이 그림. null = 획만.
+@export var cone_art: SkillVfxData
 
 
 ## 이 꼴의 휘두름 획 (없으면 null = 예전 그림).

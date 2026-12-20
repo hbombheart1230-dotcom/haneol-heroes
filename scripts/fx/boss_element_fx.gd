@@ -27,6 +27,13 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 	return false
 
 
+## 원소 획과 같이 그릴 덩어리 그림 (지금 그림의 바람판, 없으면 null).
+static func art(fx: EnemyFxSet, d: EnemyAttackData) -> SkillVfxData:
+	if fx == null or fx.element == null or d == null or d.kind != EnemyAttackData.Kind.CONE:
+		return null
+	return fx.element.cone_art
+
+
 ## 이 적의 다음 쓸 쪽 (+1, -1, +1 …).
 static func next_side(e: Node) -> float:
 	var s := float(e.get_meta(SIDE_META)) if e.has_meta(SIDE_META) else -1.0
