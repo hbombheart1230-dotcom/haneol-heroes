@@ -10,7 +10,7 @@
 script = ExtResource("att_script")
 bone = "Spine02"
 texture = ExtResource("ice_bk")
-height = 1.3
+height = 1.15
 offset = Vector3(0, 0.05, -0.3)
 flip_h = false
 reveal_on_giant = true
@@ -18,9 +18,9 @@ reveal_at = 0.0
 
 [sub_resource type="Resource" id="Ice_1"]
 script = ExtResource("att_script")
-bone = "RightShoulder"
+bone = "RightArm"
 texture = ExtResource("ice_sh")
-height = 0.9
+height = 0.5
 offset = Vector3(0, 0.05, 0)
 flip_h = false
 reveal_on_giant = true
@@ -29,9 +29,9 @@ reveal_at = 0.12
 
 [sub_resource type="Resource" id="Ice_2"]
 script = ExtResource("att_script")
-bone = "LeftShoulder"
+bone = "LeftArm"
 texture = ExtResource("ice_sh")
-height = 0.9
+height = 0.5
 offset = Vector3(0, 0.05, 0)
 flip_h = true
 reveal_on_giant = true
@@ -42,7 +42,7 @@ reveal_at = 0.2
 script = ExtResource("att_script")
 bone = "RightForeArm"
 texture = ExtResource("ice_sh")
-height = 0.55
+height = 0.38
 offset = Vector3(0, 0, 0)
 flip_h = false
 reveal_on_giant = true
@@ -53,7 +53,7 @@ reveal_at = 0.32
 script = ExtResource("att_script")
 bone = "LeftForeArm"
 texture = ExtResource("ice_sh")
-height = 0.55
+height = 0.38
 offset = Vector3(0, 0, 0)
 flip_h = true
 reveal_on_giant = true
