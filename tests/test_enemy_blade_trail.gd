@@ -1,0 +1,70 @@
+extends GdUnitTestSuite
+## 적장 칼끝 붓 띠 (12-20, 와키 → 대장 11명): blade_trail.tres enemies에 무기 끝이 있는 대장이 다 들어 있고, 뼈가 그 3D 모델에 있으며,
+## 원소 색이 규칙(보라 = 사임당 것, 무력화 금빛 띠 밖, 얼음은 순신 먹쪽빛보다 밝게)을 지킨다. 스위치 '대장 원소' 지금이면 붙지 않는다.
+
+## 무기 끝이 있는 대장 (오이당 cc_frog는 맨손 — 손끝 띠는 무기로 안 읽혀 뺌).
+const ARMED := ["waegun_commander", "myeongnyang_kurushima", "noryang_shimazu", "boss_general", "silla_relief_chief",
+	"yodong_murongxi", "jurchen_chieftain", "tsushima_pirate_chief", "four_garrisons_chief", "chochungdo2_mantis",
+	"mukpodo_squirrel"]
+
+var _was := false
+
+
+func before_test() -> void:
+	_was = BossElementSwitch.is_on()
+
+
+func after_test() -> void:
+	BossElementSwitch.set_on(_was)
+
+
+func _data() -> BladeTrailData:
+	return load(BladeTrailFx.PATH) as BladeTrailData
+
+
+func test_every_armed_boss_listed_frog_not() -> void:
+	var d := _data()
+	for id: String in ARMED:
+		assert_bool(d.enemies.has(id)).override_failure_message(id).is_true()
+		var c: Dictionary = d.enemies[id]
+		for k in ["bone", "tip", "color", "edge", "blade_share"]:
+			assert_bool(c.has(k)).override_failure_message("%s %s" % [id, k]).is_true()
+		assert_float(float(c["blade_share"])).is_between(0.1, 0.7)
+		assert_float(float(c.get("lead", 0.12))).is_less_equal(0.15)  # 예고 끝 직전부터만 (예고 중엔 안 그림)
+	assert_bool(d.enemies.has("cc_frog")).is_false()
+
+
+func test_bones_exist_in_boss_models() -> void:
+	var d := _data()
+	for id: String in d.enemies:
+		var l3: Resource = load("res://data/live3d/%s.tres" % id)
+		assert_object(l3).override_failure_message(id).is_not_null()
+		var m: Node3D = (load(l3.model_path) as PackedScene).instantiate()
+		var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var bone := String((d.enemies[id] as Dictionary)["bone"])
+		assert_int(sk.find_bone(bone)).override_failure_message("%s %s" % [id, bone]).is_greater_equal(0)
+		assert_float(((d.enemies[id] as Dictionary)["tip"] as Vector3).length()).is_greater(0.0)
+		m.free()
+
+
+func test_element_colours_follow_rules() -> void:
+	var d := _data()
+	for id: String in d.enemies:
+		var c: Color = (d.enemies[id] as Dictionary)["color"]
+		var hue := c.h * 360.0
+		var purple := c.s > 0.2 and hue > 255.0 and hue < 330.0  # 보라 = 사임당
+		var gold := c.s > 0.4 and c.v > 0.3 and hue > 36.0 and hue < 48.0  # 무력화 금빛 (test_stroke_blade와 같은 띠)
+		assert_bool(purple or gold).override_failure_message("%s %s h=%.0f" % [id, c, hue]).is_false()
+	var yi: Color = (d.heroes["yi_sun_sin"] as Dictionary)["color"]
+	var ice: Color = (d.enemies["four_garrisons_chief"] as Dictionary)["color"]  # 이만주 얼음: 순신 먹쪽빛과 갈리게 차갑고 하얗게
+	assert_float(ice.v).is_greater(yi.v + 0.4)
+	assert_float(ice.s).is_less(0.2)
+
+
+func test_switch_now_attaches_nothing() -> void:
+	BossElementSwitch.set_on(false)
+	assert_object(EnemyBladeTrail.ensure(null)).is_null()
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = load("res://data/enemies/noryang_shimazu.tres") as EnemyData
+	assert_object(EnemyBladeTrail.ensure(e)).is_null()
+	assert_bool(e.has_meta(EnemyBladeTrail.META)).is_false()
