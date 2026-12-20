@@ -86,9 +86,15 @@ func test_pure_legs_and_window() -> void:
 	assert_bool(PilsalCounterAnswer.opens(PilsalCounterAnswer.Leg.REAL, false, true)).is_false()  # 헛나감
 	assert_bool(PilsalCounterAnswer.opens(PilsalCounterAnswer.Leg.BEND, false, false)).is_false()
 	assert_bool(PilsalCounterAnswer.opens(PilsalCounterAnswer.Leg.FEINT, false, false)).is_true()
-	assert_float(d.counter_window(0)).is_equal_approx(0.35, 0.001)
-	assert_float(d.counter_window(1)).is_equal_approx(0.3, 0.001)
-	assert_float(d.counter_window(2)).is_equal_approx(0.25, 0.001)
+	assert_float(d.counter_window(0)).is_equal_approx(0.5, 0.001)  # 12-20 넓힘
+	assert_float(d.counter_window(1)).is_equal_approx(0.45, 0.001)
+	assert_float(d.counter_window(2)).is_equal_approx(0.4, 0.001)
+	assert_float(PilsalCounterAnswer.open_before(0.55, 1.8, 0.2)).is_equal_approx(0.55, 0.001)
+	assert_float(PilsalCounterAnswer.open_before(0.55, 0.7, 0.2)).is_equal_approx(0.5, 0.001)  # 짧은 다리: 띠 0.2초는 차게
+	assert_float(PilsalCounterAnswer.fill_k(0.0, 0.0, 1.0, 1.0)).is_equal(0.0)
+	assert_float(PilsalCounterAnswer.fill_k(1.0, 0.0, 1.0, 1.0)).is_equal(1.0)
+	assert_float(PilsalCounterAnswer.fill_k(0.5, 0.0, 1.0, 1.0)).is_equal_approx(0.75, 0.001)  # StrokeReveal 곡선
+	assert_float(PilsalCounterAnswer.fill_k(1.0, 0.0, 1.0, 0.55)).is_equal(0.55)  # 가짜: 멎음
 	assert_bool(PilsalCounterAnswer.in_window(1.0, 0.9, 1.0)).is_true()
 	assert_bool(PilsalCounterAnswer.in_window(1.01, 0.9, 1.0)).is_false()
 
@@ -111,10 +117,14 @@ func test_counter_in_window_breaks_for_all_four_heroes() -> void:
 		_hero(id)
 		assert_float(caster.kit.counter.cooldown).override_failure_message(id).is_equal(0.0)
 		var b := _boss()
-		_run(b, 1.8 - 0.45)
+		_run(b, 1.8 - 0.6)
 		assert_bool(caster.is_counter_open()).override_failure_message(id + " 아직 창 전").is_false()
-		_run(b, 0.1)  # 칠 때 0.35초 앞 (창 0.35 + 손 여유 0.05)
+		assert_float(PilsalCounterAnswer.fill_k(t, float(b.get_meta(PilsalCounterAnswer.FILL_FROM)), float(b.get_meta(PilsalCounterAnswer.FILL_TO)), 1.0)).is_less(1.0)
+		_run(b, 0.1)  # 칠 때 0.5초 앞 (창 0.5 + 손 여유 0.05)
 		assert_bool(caster.is_counter_open()).override_failure_message(id + " 창 열림").is_true()
+		assert_float(PilsalCounterAnswer.fill_k(t, float(b.get_meta(PilsalCounterAnswer.FILL_FROM)), float(b.get_meta(PilsalCounterAnswer.FILL_TO)), 1.0)) \
+			.override_failure_message(id + " 띠 다 참 = 창").is_equal(1.0)
+		assert_int(caster.counter_beat_until_ms).override_failure_message(id + " 단추 불빛").is_greater(0)
 		PilsalCounterAnswer.on_counter_cast([b])
 		assert_int(int(b.get_meta(PilsalCounterAnswer.OKS, 0))).override_failure_message(id).is_equal(1)
 		assert_bool(PilsalCounterAnswer.on(b)).is_false()
@@ -132,6 +142,7 @@ func test_early_counter_is_spent_and_no_window_opens() -> void:
 	_run(b, 0.8)
 	PilsalCounterAnswer.on_counter_cast([b])  # 창 전 (내닫기 반격 창으로 낸 것)
 	assert_int(int(b.get_meta(PilsalCounterAnswer.MISSES, 0))).is_equal(1)
+	assert_float(float(b.get_meta(PilsalCounterAnswer.FILL_STOP))).is_less(1.0)  # 헛나감: 띠가 멎음
 	_run(b, 0.95)
 	assert_bool(caster.is_counter_open()).is_false()
 	PilsalCounterAnswer.on_counter_cast([b])
@@ -161,13 +172,15 @@ func test_hard_feint_fools_and_real_charge_has_no_window() -> void:
 	_hero("gwanggaeto")
 	var b := _boss(1)
 	var d := BossPilsalAnswer.data_of(b)
-	_run(b, 1.8 - 0.3)  # 페인트 창 (0.30 + 0.05)
+	_run(b, 1.8 - 0.45)  # 페인트 창 (0.45 + 0.05)
 	assert_bool(caster.is_counter_open()).is_true()
+	assert_float(float(b.get_meta(PilsalCounterAnswer.FILL_STOP))).is_equal_approx(d.fill_feint_stop, 0.001)  # 가짜: 다 안 참
+	assert_int(caster.counter_beat_until_ms).override_failure_message("페인트엔 단추 불빛 없음").is_equal(0)
 	PilsalCounterAnswer.on_counter_cast([b])
 	assert_bool(b.has_meta(PilsalCounterAnswer.FOOLED)).is_true()
 	assert_int(int(b.get_meta(PilsalCounterAnswer.OKS, 0))).is_equal(0)
 	caster._counter_left = 0.0  # 낸 반격은 창을 닫는다 (SkillFlow)
-	_run(b, 0.3 + d.feint_time + 0.05)  # 페인트 내딛음 끝 → 새 길
+	_run(b, 0.45 + d.feint_time + 0.05)  # 페인트 내딛음 끝 → 새 길
 	assert_int(int(b.get_meta(PilsalCounterAnswer.LEG, 0))).is_equal(1)
 	_run(b, d.feint_gap - 0.1)
 	assert_bool(caster.is_counter_open()).override_failure_message("속았으면 진짜 돌진엔 창 없음").is_false()
@@ -180,7 +193,7 @@ func test_hard_without_bite_real_window_breaks() -> void:
 	var d := BossPilsalAnswer.data_of(b)
 	_run(b, 1.8 + d.feint_time + 0.06)  # 페인트를 참고 기다림
 	assert_int(int(b.get_meta(PilsalCounterAnswer.LEG, 0))).is_equal(1)
-	_run(b, d.feint_gap - 0.34)
+	_run(b, d.feint_gap - 0.49)  # 띠 0.2초 차고 창 0.45 + 0.05
 	assert_bool(caster.is_counter_open()).is_true()
 	PilsalCounterAnswer.on_counter_cast([b])
 	assert_int(int(b.get_meta(PilsalCounterAnswer.OKS, 0))).is_equal(1)
@@ -196,7 +209,7 @@ func test_hell_bend_leg_has_no_window_and_last_leg_does() -> void:
 	assert_int(int(b.get_meta(PilsalCounterAnswer.LEG, 0))).is_equal(2)
 	assert_bool(caster.is_counter_open()).override_failure_message("꺾임 다리엔 창 없음").is_false()
 	var y := b.global_position
-	_run(b, d.bend_pause - 0.29)
+	_run(b, d.bend_pause - 0.44)  # 띠 0.2초 차고 창 0.4 + 0.05
 	assert_bool(caster.is_counter_open()).is_true()
 	PilsalCounterAnswer.on_counter_cast([b])
 	assert_int(int(b.get_meta(PilsalCounterAnswer.OKS, 0))).is_equal(1)

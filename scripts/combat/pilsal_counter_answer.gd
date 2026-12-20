@@ -26,6 +26,13 @@ const OKS := &"pilsal_counter_ok"
 const FOOLS := &"pilsal_counter_fools"
 const MISSES := &"pilsal_counter_misses"
 const PAD := 0.5
+## 박자 띠 (12-20 메인 ①): 다리마다 시마즈→영웅 띠에 먹이 차오른다 (PilsalCounterFill). 다 찬 때 = 창이 열리는 때.
+## FILL_FROM 시작 · FILL_TO 다 차는 때 (= 창 열림) · FILL_STOP 멈추는 몫 (진짜 1, 페인트·꺾임은 중간에 끊김, 창 없는 다리 0).
+const FILL_FROM := &"pilsal_counter_fill_from"
+const FILL_TO := &"pilsal_counter_fill_to"
+const FILL_STOP := &"pilsal_counter_fill_stop"
+const OPEN_AT := &"pilsal_counter_open_at"  # 칠 때 몇 초 앞에 창이 열리는가 (이 다리)
+const GLOW_MS := 450  # 다 찬 순간 3번 단추 불빛 (SkillCaster.counter_beat_until_ms)
 
 
 static func on(e: Enemy) -> bool:
@@ -50,6 +57,18 @@ static func opens(leg: int, fooled: bool, spent: bool) -> bool:
 	return leg == Leg.FEINT or not fooled
 
 
+## 순수: 창이 칠 때 몇 초 앞에 열리는가 — 창(+손 여유)이 다리에 남은 예고보다 길면 띠가 fill_min초는 차오르게 줄인다.
+static func open_before(win: float, leg_left: float, fill_min: float) -> float:
+	return clampf(minf(win, leg_left - fill_min), 0.0, win)
+
+
+## 순수: 띠 차오름 몫 (StrokeReveal 곡선: 빨리 오르고 끝에서 느려짐). 가짜 다리는 같은 빠르기로 오르다 stop에서 멎는다.
+static func fill_k(now: float, from: float, to: float, stop: float) -> float:
+	if to <= from:
+		return stop if now >= from else 0.0
+	return minf(StrokeReveal.ease_out(clampf((now - from) / (to - from), 0.0, 1.0)), stop)
+
+
 ## 순수: 반격을 낸 때 t가 창 [from, to] 안인가.
 static func in_window(t: float, from: float, to: float) -> bool:
 	return t >= from and t <= to
@@ -63,6 +82,7 @@ static func start(e: Enemy, d: PilsalAnswerData) -> float:
 	e.set_meta(LEG, 0)
 	e.set_meta(BossPilsalAnswer.MUST_HIT, true)
 	PilsalRange.start(e)
+	PilsalCounterFill.make(e)
 	var n := int(e.get_meta(BossPilsalAnswer.HINTS, 0))
 	if d.hint != "" and n < d.hint_times:
 		e.set_meta(BossPilsalAnswer.HINTS, n + 1)
@@ -92,6 +112,7 @@ static func tick(e: Enemy) -> void:
 		e.set_meta(LEG, 0)
 		if _leg(e) != Leg.REAL:
 			_pad(a)
+		_begin_fill(e, d)
 	if e.has_meta(MOVE_UNTIL):
 		if now >= float(e.get_meta(MOVE_UNTIL)):
 			_next_leg(e, d)
@@ -101,10 +122,37 @@ static func tick(e: Enemy) -> void:
 	if leg != Leg.REAL and strike_in <= 0.0:
 		_fake(e, d, leg)
 		return
-	var w := d.counter_window(e.difficulty_mode) + d.counter_grace
+	var w := float(e.get_meta(OPEN_AT, d.counter_window(e.difficulty_mode) + d.counter_grace))
 	if int(e.get_meta(WIN_LEG, -1)) != int(e.get_meta(LEG, 0)) and strike_in <= w \
 			and opens(leg, e.has_meta(FOOLED), e.has_meta(SPENT)):
 		_open(e, strike_in)
+
+
+## 다리 시작: 창 열 때(OPEN_AT)와 띠 차오름 (시작 → 창 열림). 창 없는 다리(속음·헛나감 뒤 진짜)는 안 참.
+static func _begin_fill(e: Enemy, d: PilsalAnswerData) -> void:
+	var a := e.attack
+	var leg := _leg(e)
+	var left := a._timer - (PAD if leg != Leg.REAL else 0.0)
+	var open := open_before(d.counter_window(e.difficulty_mode) + d.counter_grace, left, d.fill_min)
+	var now := EnemyAttack.now_sec()
+	e.set_meta(OPEN_AT, open)
+	e.set_meta(FILL_FROM, now)
+	e.set_meta(FILL_TO, now + left - open)
+	var stop := 1.0
+	if leg == Leg.FEINT:
+		stop = d.fill_feint_stop
+	elif leg == Leg.BEND:
+		stop = d.fill_bend_stop
+	elif not opens(leg, e.has_meta(FOOLED), e.has_meta(SPENT)):
+		stop = 0.0
+	e.set_meta(FILL_STOP, stop)
+
+
+## 헛나감: 차오르던 띠가 그 자리에서 멎는다 (다 안 참 = 창 없음).
+static func _halt_fill(e: Enemy) -> void:
+	if e.has_meta(FILL_FROM):
+		var k := fill_k(EnemyAttack.now_sec(), float(e.get_meta(FILL_FROM)), float(e.get_meta(FILL_TO)), float(e.get_meta(FILL_STOP, 1.0)))
+		e.set_meta(FILL_STOP, minf(k, 0.999))
 
 
 static func _pad(a: EnemyAttack) -> void:
@@ -122,6 +170,8 @@ static func _open(e: Enemy, secs: float) -> void:
 	var caster := p.get_node_or_null("SkillCaster") as SkillCaster if p else null
 	if caster:
 		caster.open_counter(secs)
+		if _leg(e) == Leg.REAL:  # 띠가 다 찬 순간: 3번 단추가 불빛으로 한 번 (페인트 창엔 없음 — 띠도 안 참)
+			caster.counter_beat_until_ms = Time.get_ticks_msec() + GLOW_MS
 	var fb := Feedback.instance
 	if fb and fb.fx:
 		BossCounter.cue_flash(e, fb.fx, p as Node2D, BossCounter.DATA)
@@ -162,6 +212,7 @@ static func _next_leg(e: Enemy, d: PilsalAnswerData) -> void:
 	PilsalRange.start(e)
 	PilsalRange.lock_before(e, a._timer - (PAD if _leg(e) != Leg.REAL else 0.0))
 	PilsalRange.tick(e)  # 남은 예고 < 굳기: 곧장 굳힘 ('내달려라') — 속았다 글이 그 뒤에 덮게
+	_begin_fill(e, d)
 	if e.has_meta(FOOLED) and _leg(e) == Leg.REAL:
 		BigBeatCueView.stagger(e, d.fooled_text, a._timer, 72, 0.2)  # '내달려라' 위에 다시 (12-20 메인)
 
@@ -188,6 +239,7 @@ static func judge(e: Enemy) -> void:
 		return
 	if not e.has_meta(SPENT):  # 창 밖 반격: 이 돌진엔 창 없음
 		e.set_meta(SPENT, true)
+		_halt_fill(e)
 		e.set_meta(MISSES, int(e.get_meta(MISSES, 0)) + 1)
 
 
@@ -221,5 +273,5 @@ static func blocked(e: Enemy, d: PilsalAnswerData) -> void:
 static func clear(e: Enemy) -> void:
 	if e == null or not is_instance_valid(e):
 		return
-	for k in [ON, LEGS, LEG, SERIAL, MOVE_UNTIL, WIN_LEG, WIN_TO, WIN_FROM, FOOLED, SPENT]:
+	for k in [ON, LEGS, LEG, SERIAL, MOVE_UNTIL, WIN_LEG, WIN_TO, WIN_FROM, FOOLED, SPENT, FILL_FROM, FILL_TO, FILL_STOP, OPEN_AT]:
 		e.remove_meta(k)
