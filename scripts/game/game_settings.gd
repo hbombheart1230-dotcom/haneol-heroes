@@ -314,6 +314,14 @@ static func save_settings(path: String = "") -> Error:
 	return err if err != OK else store_err
 
 
+## 저장 파일을 모두 지운다 (본·임시·백업·깨진 것, 구매 파일까지). 시험 정리용: 본 파일만 지우면 백업이 다음 시험으로 샌다.
+static func remove_save_files(path: String = "") -> void:
+	if path == "":
+		path = settings_path
+	SafeConfig.remove_all(path)
+	SafeConfig.remove_all(PurchaseStore.path(path))
+
+
 ## 효과음·음악 크기를 오디오 버스(default_bus_layout.tres: Music, SFX)에 반영. 0이면 끈다.
 static func apply_audio() -> void:
 	for pair in [[&"Music", music_volume], [&"SFX", sfx_volume]]:

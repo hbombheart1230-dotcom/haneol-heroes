@@ -24,7 +24,7 @@ func before_test() -> void:
 	_old_force = HitRecordLog.force
 	_old_hero_cleared = GameSettings.hero_cleared
 	GameSettings.settings_path = GameSettings.test_path()
-	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.remove_save_files()
 	GameSettings.full_unlocked = false
 	GameSettings.level_cleared = {}
 	GameSettings.hero_cleared = {}  # 보통 깸으로 센다: 전체 시험에서 앞 스위트가 남긴 깸이 난이도를 열지 않게
@@ -33,7 +33,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.remove_save_files()
 	GameSettings.settings_path = _old_path
 	GameSettings.full_unlocked = _old_owned
 	GameSettings.fake_store = _old_fake
