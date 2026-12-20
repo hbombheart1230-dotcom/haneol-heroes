@@ -91,6 +91,8 @@ extends Resource
 @export_group("막타 검기 한 획 (12-20 사용자 '파도 덩어리 말고 확 그려지는, 순신에서 앞으로 뻗는 큰 파도 같은 검기')")
 ## 켜면 (사임당식) 막타는 끝 해일 띠·큰 칼 대신 영웅 → 앞으로 뻗는 큰 파도 모양 검기 한 획 (판정 그대로, 그림만).
 ## 막타 판정 순간이 정점이 되게 미리 그어진다 (YiSwingStroke.paint, 0.24초). 길이 = 반경 × final_stroke_len_k.
+## 사임당식 잔 칼 띠 (비면 맞음 띠 swing_hit): 0.24초에 그어지되 빨리 말라야 칼 수십 개가 겹쳐 덩어리 지지 않는다 (12-20).
+@export var flurry_swing: SwingStripData
 @export var final_stroke: bool = false
 @export var final_stroke_tex: Texture2D
 @export var final_stroke_w: float = 150.0

@@ -158,6 +158,7 @@ static func _paint(ctx: SkillContext, l: BladeStormLook, a: Vector2, b: Vector2,
 		hit_in := 0.0) -> void:
 	var tex := l.flurry_tex if l.flurry_tex else l.streak_tex
 	if YiSwingStroke.on():
-		YiSwingStroke.paint(ctx, YiFinisherFrame.get_default().swing_hit, tex, a, b, w, bright, hit_in, l.flurry_shadow, l.flurry_shadow_size)
+		YiSwingStroke.paint(ctx, l.flurry_swing if l.flurry_swing else YiFinisherFrame.get_default().swing_hit, tex, a, b, w, bright, hit_in,
+			l.flurry_shadow, l.flurry_shadow_size)
 	else:
 		Feedback.vfx_strip(tex, a, b, w, time, draw, bright, l.flurry_shadow, l.flurry_shadow_size)
