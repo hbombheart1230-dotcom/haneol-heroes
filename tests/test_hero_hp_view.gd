@@ -130,6 +130,7 @@ func test_hidden_views_do_not_redraw_and_vignette_reuses_its_texture() -> void:
 ## 가장자리는 붓 먹 얼룩 (12-21: 맨 도형·그라디언트 사각형 금지): 얼룩 중심은 모두 화면 밖, 안쪽으로는 깊이쯤만 번져
 ## 싸움 자리(가운데)는 덮지 않는다. 네 변을 빈틈없이 따라간다.
 func test_edge_is_brush_blots_that_stay_at_the_rim() -> void:
+	assert_float(HeroHpViewData.get_default().edge_blot_reach).is_less_equal(0.15)  # 가장자리만 (짧은 변의 15% 안)
 	var edge := LowHpVignette.new()
 	var vp := Vector2(720, 1280)
 	var depth := 0.3

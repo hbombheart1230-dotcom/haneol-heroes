@@ -32,6 +32,9 @@ static var _cached: HeroHpViewData
 @export var edge_color: Color = Color(0.03, 0.03, 0.05)
 ## 켜지고 꺼질 때 걸리는 시간 (초).
 @export var edge_ease: float = 0.5
+## 붓 먹 얼룩이 안쪽으로 번져 드는 깊이 (화면 짧은 쪽의 비율, 12-21: 가장자리만 — 싸움을 가리지 않게)와 얼룩 한 장의 투명도.
+@export var edge_blot_reach: float = 0.11
+@export var edge_blot_alpha: float = 0.5
 @export_group("낮은 체력 알림 (왼쪽 위 띠·진동)")
 ## low_below 아래면 왼쪽 위 체력 띠가 이 색 (12-21 사용자: 피 적으면 빨강 — 띠 안에만, 화면은 붉히지 않는다).
 @export var low_fill: Color = Color(0.82, 0.17, 0.14)

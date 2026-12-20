@@ -18,7 +18,7 @@ func _run(c: LowHpCue, ratio: float, seconds: float) -> int:
 
 func test_threshold_and_colour_values_live_in_the_tres() -> void:
 	var txt := FileAccess.get_file_as_string(HeroHpViewData.PATH)
-	for key in ["low_below", "low_fill", "low_fill_fade", "low_buzz_ms", "low_buzz_amp", "low_buzz_rearm"]:
+	for key in ["low_below", "low_fill", "low_fill_fade", "low_buzz_ms", "low_buzz_amp", "low_buzz_rearm", "edge_blot_reach", "edge_blot_alpha"]:
 		assert_bool(txt.contains(key + " =")).override_failure_message(key).is_true()
 	var d := HeroHpViewData.get_default()
 	assert_float(d.low_below).is_equal_approx(0.25, 0.0001)

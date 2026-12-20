@@ -54,22 +54,21 @@ func _draw() -> void:
 	var vp := get_viewport_rect().size
 	var c := view.data.edge_color
 	var db := DeathBeatData.get_default()  # 두 겹: 안쪽으로 조금 더 번진 금빛(어두운 바닥) 위에 바깥 먹빛(밝은 바닥)
-	var gold := Color(c.r, c.g, c.b, a * BLOT_ALPHA)
-	var dark := Color(db.edge_dark, a * db.edge_dark_mult * BLOT_ALPHA)
-	var blots := _blots(vp, view.data.edge_depth)
+	var k := view.data.edge_blot_alpha
+	var gold := Color(c.r, c.g, c.b, a * k)
+	var dark := Color(db.edge_dark, a * db.edge_dark_mult * k)
+	var blots := _blots(vp, view.data.edge_blot_reach)
 	for b: Array in blots:  # 같은 붓 그림 하나라 그리기 묶음이 이어진다
-		draw_texture_rect(BLOT, (b[0] as Rect2).grow((b[0] as Rect2).size.x * (GOLD_GROW + db.low_gold_inset)), false, gold, b[1])
+		draw_texture_rect(BLOT, (b[0] as Rect2).grow((b[0] as Rect2).size.x * GOLD_GROW), false, gold, b[1])
 	for b: Array in blots:
 		draw_texture_rect(BLOT, b[0], false, dark, b[1])
 
 
 ## 가장자리 먹 번짐 붓 그림 (맨 도형·그라디언트 사각형 대신, 12-21 사용자 안 ①): 화면 밖에 중심을 둔 먹 얼룩을 네 변을 따라 늘어놓아
-## 안쪽으로 깊이(짧은 변 × depth)만큼만 번져 들어온다. 크기·자리 흔들림은 고정 무늬 (난수 없음 — 시뮬 결정성).
+## 안쪽으로 깊이(짧은 변 × edge_blot_reach)만큼만 번져 들어온다. 크기·자리 흔들림은 고정 무늬 (난수 없음 — 시뮬 결정성).
 const BLOT := preload("res://assets/vfx/ink_wash.png")
-## 겹친 얼룩이 쌓이니 한 장의 투명도를 낮춘다 (전체 세기 ≈ 예전 띠).
-const BLOT_ALPHA := 0.55
-## 금빛 겹이 먹빛보다 안쪽으로 더 번지는 몫 (얼룩 크기 비율).
-const GOLD_GROW := 0.06
+## 금빛 겹이 먹빛보다 안쪽으로 더 번지는 몫 (얼룩 크기 비율, 한쪽).
+const GOLD_GROW := 0.05
 const JITTER := [0.0, 0.37, -0.21, 0.52, -0.44, 0.13, -0.3, 0.46]
 
 
@@ -81,8 +80,8 @@ func _blots(vp: Vector2, depth: float) -> Array:
 	_blot_key = key
 	_blot_list = []
 	var d := minf(vp.x, vp.y) * depth
-	var size := d * 2.3  # 얼룩 지름: 가운데가 화면 밖 → 안쪽으로 d쯤 번져 들어온다
-	var step := size * 0.55
+	var size := d * 3.2  # 얼룩 지름: 가운데가 화면 밖 → 안쪽으로 d쯤 번져 들어온다 (크게 두어 테두리 결이 완만하게)
+	var step := size * 0.5
 	var i := 0
 	for side in 4:
 		var along := vp.x if side < 2 else vp.y
