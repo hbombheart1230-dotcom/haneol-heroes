@@ -1,13 +1,12 @@
 [gd_resource type="Resource" script_class="YiFinisherFrame" format=3]
 
-; 순신 효과 (12-18 사용자 '사임당식으로 전부, 정리판은 비교로'): 기본 사임당식 = mode 2, 스위치 '순신 효과' 사임당식 / 정리판.
+; 순신 효과 사임당식 (12-18 사용자 '사임당식으로 전부', 12-20 확정).
 [ext_resource type="Script" path="res://scripts/data/yi_finisher_frame.gd" id="1_fr"]
 [ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin_clean.tres" id="2_dr"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_cut.tres" id="5_cut"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_final.tres" id="6_final"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_wave.tres" id="7_wave"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="8_band"]
-[ext_resource type="Resource" path="res://data/heroes/look/yi_clean_wave.tres" id="9_cw"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_swing_hit.tres" id="10_hit"]
 
 [sub_resource type="AtlasTexture" id="band_body"]
@@ -16,12 +15,10 @@ region = Rect2(320, 0, 448, 209)
 
 [resource]
 script = ExtResource("1_fr")
-mode = 2
 clean_dragon = ExtResource("2_dr")
 swing_cut = ExtResource("5_cut")
 swing_final = ExtResource("6_final")
 swing_wave = ExtResource("7_wave")
 swing_wave_w = 246.5
 swing_wave_tex = SubResource("band_body")
-clean_wave = ExtResource("9_cw")
 swing_hit = ExtResource("10_hit")

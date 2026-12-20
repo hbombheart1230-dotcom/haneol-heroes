@@ -3,8 +3,6 @@ extends GdUnitTestSuite
 ## 설정 "진동 무늬 (시험)" 줄은 12-09에 뺐다: 늘 지금 그대로(HapticPlayer.CHOICE 0), 가·나 무늬는 데이터로만 남는다.
 
 const CUES: Array[StringName] = [&"kill", &"counter", &"dash", &"finisher", &"skill", &"hurt"]
-## 지금(0)에서 예전에 진동이 없던 상황 (새로 생긴 자리).
-const NEW_CUES: Array[StringName] = [&"kill", &"counter", &"dash"]
 
 var _was_on := true
 var screen: SettingsScreen
@@ -65,17 +63,13 @@ func test_steps_time_from_gaps() -> void:
 
 func test_choice_zero_keeps_old_behaviour() -> void:
 	assert_int(HapticPlayer.CHOICE).is_equal(0)  # 무늬는 고정 (사용자가 가·나를 고르지 않음)
-	var bm := BigMomentData.get_default()
-	bm.on = false  # 큰 순간 시험판 끔 = 예전 그대로 (켬은 아래 시험)
 	for id in CUES:
 		assert_object(HapticPlayer.chosen(id)).is_null()
 	var fb := _feedback()
-	for id in NEW_CUES:
-		assert_bool(HapticPlayer.cue(fb, id)).is_false()  # 예전에 없던 자리는 그대로 없음
+	assert_bool(HapticPlayer.cue(fb, &"kill")).is_false()  # 잡몹 처치는 진동 없음
 	assert_array(Haptics.last).is_empty()
 	assert_bool(HapticPlayer.cue(fb, &"hurt", 40, 0.6)).is_true()  # 예전 한 번짜리
 	assert_array(Haptics.last).is_equal([40, 0.6])
-	bm.on = true
 
 
 func test_big_moments_on_gives_dash_and_counter_a_pulse() -> void:

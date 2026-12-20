@@ -2,7 +2,7 @@ extends SceneTree
 ## 띄워서 패기 미리보기 (광개토 안 B, 12-16): 실제 만주 장면에서 광개토가 탭 연타로 2타·3타 → 마무리 뇌진격(끌어 모아 띄움)
 ## → 2타(공중 다시 띄움) → 3타(내리꽂기)를 하는 동안 그린 프레임을 <출력 폴더>/f_000.png…와 times.txt로 남긴다.
 ## 왜군 졸병 다섯 + 정예 하나 (정예는 안 뜸). GIF는 tools/shots/frames_to_gif.py. 표시: s = 탭, h = 적이 피해를 입음.
-## 찍는 동안 게임을 slow배 느리게 (창 읽기가 느려 칸이 모자라서). 시각은 물리 걸음으로 센 게임 초. HH_AP_AIR_JUGGLE=0이면 끈 쪽.
+## 찍는 동안 게임을 slow배 느리게 (창 읽기가 느려 칸이 모자라서). 시각은 물리 걸음으로 센 게임 초.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/air_juggle_gif.gd -- <출력 폴더> [slow=0.25]
 
 const CROP := Vector2i(720, 720)

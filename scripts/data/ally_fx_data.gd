@@ -1,13 +1,11 @@
 class_name AllyFxData
 extends Resource
-## 아군 효과 (메인 12-17 효과 뿌리 3부, 시험 스위치 '아군 효과'): 집 영웅 부름 나타남·물러감 + 역사 장면 끝 자국·정점 빛.
+## 아군 효과 (메인 12-17 효과 뿌리 3부): 집 영웅 부름 나타남·물러감 + 역사 장면 끝 자국·정점 빛.
 ## 나타남: 예전엔 군대 죽음 모양(KillFx 연기 덩어리 + 금빛 고리 — 코드 도형, 금은 '무력화' 몫)이었다 →
 ## 부른 영웅 색 붓 고리(ink_ring) + 밝은 심(더하기 빛 기둥·번쩍) + 붓 연기. 물러감은 심 없이 작은 고리·연기.
-## 역사 장면: 장면마다 제 끝 자국·정점 빛 (AllyShowData.moment_new). on = false면 예전 그대로.
+## 역사 장면: 장면마다 제 끝 자국·정점 빛 (AllyShowData.moment).
 
 const PATH := "res://data/feel/ally_fx.tres"
-
-@export var on: bool = true
 
 @export_group("그림")
 @export var ring_art: Texture2D
@@ -49,5 +47,4 @@ static func get_default() -> AllyFxData:
 
 
 static func enabled() -> bool:
-	var d := get_default()
-	return d.on and d.ring_art != null
+	return get_default().ring_art != null

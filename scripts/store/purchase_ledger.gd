@@ -10,6 +10,7 @@ extends RefCounted
 ##   그 뒤 owned와 반대되는 조회 답은 fence가 남아 있으면 버리고(옛 답일 수 있음) 다시 조회한다.
 ##   버릴 때마다 다시 묻으므로 진짜로 바뀐 상태(환불 등)는 fence+1번 조회 안에 반영된다 (잃은 답이 많으면 그만큼 늦음).
 ##   owned와 같은 답은 늘 받는다 (토큰·보류만 맞춤). 그래서 잃은 답이 있어도 막히지 않는다.
+##   '없음' 답은 owned가 이미 false여도 담장을 세운다: 그 답보다 먼저 보낸 조회의 '가짐' 답이 뒤늦게 와 환불된 해금을 열지 않게.
 
 const OK := 0
 const PURCHASED := 1
@@ -58,6 +59,8 @@ func on_query(r: Dictionary) -> Dictionary:
 			fence -= 1
 			return {"kind": "stale", "owned": owned, "changed": false, "ack": [], "requery": true}
 		_flip(have)
+	elif not have:  # 닫힘을 다시 확인한 답 (환불 뒤·처음부터 없음): 그보다 먼저 보낸 조회의 옛 '가짐' 답이 다시 열지 못하게 (astra 20.17 빌드)
+		fence = maxi(fence, in_flight)
 	for t in unacked.keys():  # 믿은 답에 확인 안 된 채로 안 나온 토큰: 이미 확인됐거나 (없음이면) 환불·다른 계정
 		if not p["unacked"].has(t) and (not have or not fresh.has(t)):
 			unacked.erase(t)

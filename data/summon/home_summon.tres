@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/data/home_summon_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/data/home_summon_entry.gd" id="2_entry"]
-[ext_resource type="Resource" path="res://data/vfx/ally/look/summon.tres" id="9_look"]
 
 [sub_resource type="Resource" id="e_yi"]
 script = ExtResource("2_entry")
@@ -49,7 +48,6 @@ hint_more_text = "%s 부르기 다시 찼다"
 ally_time = 10.0
 ally_focus = &"guard_boss"
 ally_exit = &"dash"
-ally_look = ExtResource("9_look")
 ally_skill_times = PackedFloat32Array(0)
 ally_hit_scale = 0.3
 ally_skill_scale = 0.2

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 밀린 물리 따라잡기 (PhysicsCatchup, 끊김 12-13): 파일 값 3 (12-18 사용자 Fold 7 "조금 나은 거 같네", 20.14부터; 스위치에 4 남김), 시뮬·시험(headless)과 빨리 돌리는 봇은 엔진 값을 안 건드린다.
+## 밀린 물리 따라잡기 (PhysicsCatchup, 끊김 12-13): 파일 값 3 (12-18 사용자 Fold 7 "조금 나은 거 같네", 20.14부터), 시뮬·시험(headless)과 빨리 돌리는 봇은 엔진 값을 안 건드린다.
 ## 숫자는 데이터에서 읽는다 (기준 4절).
 
 
@@ -30,17 +30,6 @@ func test_put_sets_engine_value() -> void:
 	assert_int(Engine.max_physics_steps_per_frame).is_equal(d.max_steps)
 	Engine.max_physics_steps_per_frame = before
 	PhysicsCatchup.forget()
-
-
-## 12-18 시험 스위치 '따라잡기 상한': 예전 4를 고르면 4, 기본(지금 3)이면 3으로 돌아온다.
-func test_toggle_switches_cap() -> void:
-	var d := load(PhysicsCatchup.PATH) as PhysicsCatchup
-	assert_bool(TestToggles.force(&"physics_catchup", 0)).is_true()
-	assert_int(d.max_steps).is_equal(4)
-	TestToggles.force(&"physics_catchup", 1)
-	assert_int(d.max_steps).is_equal(3)
-	TestToggles.restore_all()
-	GameSettings.test_toggles.erase("physics_catchup")
 
 
 ## 12-18 4타 끊김: 깊은 멈춤(time_scale ≤ 0.1) 동안 걸음 최대 2, 그 밖은 파일 값.

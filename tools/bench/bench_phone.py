@@ -19,6 +19,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bench_check  # noqa: E402  판 대조 (12-20)
+
 ROOT = Path(__file__).resolve().parents[2]
 BENCH_PKG = "com.haneol.heroes.bench"
 GAME_PKG = "com.haneol.heroes"
@@ -110,6 +113,7 @@ class Adb:
 
 
 def pull(adb: Adb, package: str, remote: str, out: Path) -> list:
+    """폰 폴더의 CSV를 모두 꺼낸다 (기본 판 + 부속). 판 수는 bench_check가 머리 줄로 센다 — 파일 수가 아니다."""
     out.mkdir(parents=True, exist_ok=True)
     names = [n for n in adb.run("exec-out", "run-as", package, "ls", remote, check=False).split() if n.endswith(".csv")]
     for n in names:
@@ -129,7 +133,8 @@ def sample_heat(adb: Adb) -> dict:
             "status": status.group(1) if status else "", "max_mhz": str(max(freqs) // 1000) if freqs else ""}
 
 
-def run(a) -> None:
+def run(a) -> int:
+    """반환: 0 = 예정한 판이 모두 맞게 남음, 1 = 미완료 (보고서 맨 위에 까닭)."""
     adb = Adb(find_adb(a.adb), a.serial)
     if len(adb.devices()) == 0:
         raise SystemExit("연결된 폰 없음 (adb devices)")
@@ -142,7 +147,7 @@ def run(a) -> None:
     # 측정용 앱 안의 지난 기록을 먼저 지운다 (앱이 켜지다 죽어도 지난 것을 이번 것으로 꺼내지 않게)
     adb.run("shell", f"run-as {BENCH_PKG} sh -c 'rm -rf files/bench && mkdir -p files/bench && cat > files/bench.cfg'",
             data=cfg.encode())
-    out = Path(a.out or ROOT / "build" / "bench" / time.strftime("run_%m%d_%H%M"))
+    out = bench_check.unique_out(Path(a.out or ROOT / "build" / "bench" / time.strftime("run_%m%d_%H%M%S")))  # 실행마다 새 폴더
     out.mkdir(parents=True, exist_ok=True)
     adb.run("shell", "input", "keyevent", "KEYCODE_WAKEUP", check=False)
     adb.run("logcat", "-c", check=False)
@@ -172,10 +177,14 @@ def run(a) -> None:
         print(why + ": 지금까지 것을 꺼냅니다")
     log = adb.run("logcat", "-d", "-s", "godot:V", "AndroidRuntime:E", check=False)
     (out / "logcat.txt").write_text(log, encoding="utf-8")
-    names = pull(adb, BENCH_PKG, "files/bench", out)
+    pull(adb, BENCH_PKG, "files/bench", out)
+    has_done = "done" in adb.run("exec-out", "run-as", BENCH_PKG, "ls", "files/bench", check=False).split()
+    done = adb.run("exec-out", "run-as", BENCH_PKG, "cat", "files/bench/done", check=False) if has_done else None
     adb.run("shell", "am", "force-stop", BENCH_PKG, check=False)
-    print(f"{len(names)}/{total}판 꺼냄 → {out}")
-    report_dir(out, out / "report.md")
+    c = bench_check.check(bench_check.plan(a.stages, a.runs), main_logs(out), done, why)
+    print(f"{'완료' if c['ok'] else '미완료'} {c['got']}/{c['total']}판 꺼냄 → {out}")
+    report_dir(out, out / "report.md", bench_check.status_md(c))
+    return 0 if c["ok"] else 1
 
 
 # ---- 표 ----
@@ -272,10 +281,12 @@ def seg_report(log: str) -> str:
     return "\n".join(out) + "\n"
 
 
-def report_dir(folder: Path, md: Path) -> None:
-    logs = {p.name: parse_log(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.csv"))
-            if p.name != "heat.csv" and not p.name.endswith(("_split.csv", "_drawby.csv"))}
-    text = report(logs, read_heat(folder / "heat.csv"))
+def main_logs(folder: Path) -> dict:
+    return {n: parse_log((folder / n).read_text(encoding="utf-8")) for n in bench_check.main_csvs(p.name for p in folder.glob("*.csv"))}
+
+
+def report_dir(folder: Path, md: Path, status: str = "") -> None:
+    text = status + report(main_logs(folder), read_heat(folder / "heat.csv"))
     lc = folder / "logcat.txt"
     if lc.exists():
         text += seg_report(lc.read_text(encoding="utf-8", errors="replace"))
@@ -314,7 +325,7 @@ def main() -> None:
     if a.cmd == "build":
         build(a)
     elif a.cmd == "run":
-        run(a)
+        sys.exit(run(a))
     elif a.cmd == "pull":
         out = Path(a.out or ROOT / "build" / "bench" / time.strftime("pull_%m%d_%H%M"))
         names = pull(Adb(find_adb(a.adb), a.serial), a.package, a.dir, out)

@@ -46,11 +46,10 @@ extends Resource
 @export var sweep_time: float = 0.34
 @export var fade_time: float = 0.08
 
-@export_group("새 판 (시험 스위치)")
-## gate.fresh가 켜면 이 그림판으로 그린다 (손그림 해룡, 12-17 '순신 효과'). 길·박자는 이 판 것 그대로 써야 판정이 같다.
+@export_group("새 판")
+## 있으면 이 그림판으로 그린다 (손그림 해룡, 12-17 '순신 효과'). 길·박자는 이 판 것 그대로 써야 판정이 같다.
 @export var fresh_look: InkDragonData
-@export var gate: FxLookGate
 
 
 func live() -> InkDragonData:
-	return fresh_look if fresh_look and gate and gate.fresh else self
+	return fresh_look if fresh_look else self

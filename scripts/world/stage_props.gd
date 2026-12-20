@@ -82,7 +82,7 @@ func _picture(p: Vector2, scale: float, index: int) -> void:
 	var tex := theme.prop_textures[index]
 	var size := tex.get_size() * scale
 	if theme.prop_shadow > 0.0:
-		Ink.blob(self, p + Vector2(0, -4), size.x * 0.42, Color(Ink.INK, 0.18 * theme.prop_shadow), 1.3, 0.08, 0.4)
+		InkPaint.stain(self, p + Vector2(0, -4), size.x * 0.42, Color(Ink.INK, 0.18 * theme.prop_shadow), 0.4)  # 먹 번짐 그림자 (12-20)
 	draw_texture_rect(tex, picture_rect(p, size), false)
 
 
@@ -95,6 +95,8 @@ func _grass(p: Vector2, s: float, sd: float) -> void:
 
 func _rock(p: Vector2, s: float, sd: float) -> void:
 	Ink.shadow(self, p + Vector2(0, s * 0.35), s * 0.9)
-	Ink.blob(self, p, s * 0.55, theme.rock_color, sd, 0.18, 0.75)
-	Ink.stroke(self, p + Vector2(-s * 0.3, -s * 0.1), p + Vector2(s * 0.15, -s * 0.3), 2.0,
+	# 몸통: 먹 방울 붓 그림을 납작하게 (단색 다각형 Ink.blob 대신 — 전투 화면 기본 도형 금지, 12-20), 씨앗만큼 조금 돌림
+	InkPaint.stamp(self, InkPaint.DOT, p, sin(sd) * 0.25, Vector2(s * 1.2, s * 0.9), theme.rock_color)
+	# 결: 붓 한 획 (Ink.stroke 대신)
+	InkPaint.along(self, InkPaint.STROKE, p + Vector2(-s * 0.3, -s * 0.1), p + Vector2(s * 0.15, -s * 0.3), 4.0,
 		Color(theme.rock_color, theme.rock_color.a * 0.6))

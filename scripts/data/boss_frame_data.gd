@@ -123,7 +123,7 @@ extends Resource
 ## (셈 내내 맞으면 깎임). 창 모드면 창 안 맞음만 깎고 (× check_k × check_window_k_mult), 창 밖 맞음은 곧장 욕심 벌 털기.
 @export var check_window_count: int = 0
 ## 무력화 막대 A (메인 12-13, 사용자 19.2d "흰창이 뜨고 두번 뭐 이런걸 잘 모르겠는데"): 참이면 흰 창을 끄고 (창 값은 남겨 둠, 시험 스위치
-## '무력화 셈'), 셈 동안 모든 맞음이 큰 막대를 깎는다 — × 영웅별 check_k × check_bar_k_mult, 창 상한 없음. 시뮬 HH_WAKI_SIMPLE=0이면 흰 창 (디버그만).
+## '무력화 셈'), 셈 동안 모든 맞음이 큰 막대를 깎는다 — × 영웅별 check_k × check_bar_k_mult, 창 상한 없음.
 @export var check_simple_bar: bool = false
 @export var check_bar_k_mult: float = 1.0
 ## 막대일 때 셈 동안 묶임(느려짐·기절) 몫의 배율 — 영웅 check_k 대신 하나 (영웅 차이는 HeroData.break_cc_mult). 0이면 check_k.

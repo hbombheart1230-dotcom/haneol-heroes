@@ -24,9 +24,8 @@ func _layer() -> PaintFlashLayer:
 	return auto_free(PaintFlashLayer.new())
 
 
-func test_data_default_on_with_painted_art() -> void:
+func test_data_default_with_painted_art() -> void:
 	var d := TroopHitData.get_default()
-	assert_bool(d.on).is_true()
 	for t in [d.flash_art, d.arc_art, d.splat_art, d.spark_art]:
 		assert_object(t).is_not_null()
 	assert_bool(TroopHitData.enabled()).is_true()
@@ -93,10 +92,3 @@ func test_layer_caps_and_expires() -> void:
 	assert_int(l.live_count()).is_equal(PaintFlashLayer.CAP)  # 넘치면 가장 오래된 칸을 덮음
 	l.step(1.0)
 	assert_int(l.live_count()).is_equal(0)
-
-
-func test_off_draws_nothing() -> void:
-	var d := TroopHitData.get_default()
-	d.on = false
-	assert_bool(TroopHitData.enabled()).is_false()
-	d.on = true

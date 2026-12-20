@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 대장 효과 새로 (메인 12-17, 빛 허용): 밝은 심 · 바닥 밝기별 빛/먹 · 빛 상한 · 예고 자리 자국. 스위치 '대장 효과' 지금이면 예전 그대로.
+## 대장 효과 새로 (메인 12-17, 빛 허용): 밝은 심 · 바닥 밝기별 빛/먹 · 빛 상한 · 예고 자리 자국. 틀 fresh가 거짓(정예·중간 틀)이면 예전 그대로.
 
 const SETS := ["waki_fx", "kurushima_fx", "shimazu_fx", "tsushima_fx", "galohan_fx", "galdahap_fx", "murongxi_fx",
 	"limanju_fx", "oshiwake_fx", "oidang_fx", "jungnim_fx", "mukpo_fx"]
@@ -116,19 +116,6 @@ func test_mark_vfx_from_set() -> void:
 	assert_float(m.ground_time).is_equal_approx(f.mark_time, 0.001)
 	assert_float(m.ground_color.a).is_equal_approx(f.mark_alpha, 0.001)
 	assert_object(f.mark_vfx(fx)).is_same(m)
-
-
-## 스위치 '대장 효과': 새로(기본)/지금 = 틀 fresh.
-func test_switch_flips_fresh() -> void:
-	var t := load("res://data/feel/test_toggles.tres") as TestTogglesData
-	var found := false
-	for it in t.items:
-		if String(it.get("id", "")) == "boss_fx_fresh":
-			found = true
-			assert_str(String(it["prop"])).is_equal("fresh")
-			assert_array(it["values"]).is_equal([true, false])
-			assert_int(int(it["default"])).is_equal(0)
-	assert_bool(found).is_true()
 
 
 ## 몸↔바닥 잇는 겹 (메인 12-17 5점 잣대 ③): 자국에서 위로 튀었다 떨어지는 붓 조각 — 어두운 바닥은 밝은 진영빛, 밝은 바닥은 먹.

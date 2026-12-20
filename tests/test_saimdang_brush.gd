@@ -32,14 +32,14 @@ func test_painter_order_only_for_saimdang_run() -> void:
 	assert_float(StrokeReveal.pieces_on(canvas)).is_greater(0.0)  # 두루마리 그림도 칠해진다
 	assert_float(StrokeReveal.pieces_on(plum)).is_greater(0.0)  # 매화 조각도
 	var f := YiFinisherFrame.get_default()
-	var keep := f.mode
-	f.mode = YiFinisherFrame.Mode.CLEAN
+	var keep := f.swing_cut  # 12-20: 순신 효과 스위치 접음 — 사임당식 띠 값을 빼면 예전 정리판 길
+	f.swing_cut = null
 	StrokeReveal.register(load(YI) as HeroData)
 	assert_float(StrokeReveal.paint_rank()).is_equal(0.0)  # 순신 정리판은 예전 그대로 (모두 함께)
 	assert_float(StrokeReveal.pieces_on(canvas)).is_equal(0.0)
-	f.mode = YiFinisherFrame.Mode.BRUSH
+	f.swing_cut = keep
 	StrokeReveal.register(load(YI) as HeroData)
-	f.mode = keep
+	f.swing_cut = keep
 	assert_float(StrokeReveal.paint_rank()).is_equal_approx(0.6, 0.001)  # 순신 사임당식 (12-18): 사임당 칠 차례
 
 
@@ -50,10 +50,10 @@ func test_paint_material_follows_run_hero() -> void:
 	var m := StrokeReveal.decal_material(base)
 	assert_float(float(m.get_shader_parameter("reveal_paint"))).is_equal(StrokeReveal.paint_rank())
 	var f := YiFinisherFrame.get_default()
-	var keep := f.mode
-	f.mode = YiFinisherFrame.Mode.CLEAN  # 순신 정리판 판 (사임당식은 사임당 칠 차례를 같이 씀, 12-18)
+	var keep := f.swing_cut  # 12-20: 순신 효과 스위치 접음 — 사임당식 띠 값을 빼면 예전 정리판 길
+	f.swing_cut = null  # 순신 정리판 판 (사임당식은 사임당 칠 차례를 같이 씀, 12-18)
 	StrokeReveal.register(load(YI) as HeroData)
-	f.mode = keep
+	f.swing_cut = keep
 	StrokeReveal.sync_paint(m)
 	assert_float(float(m.get_shader_parameter("reveal_paint"))).is_equal(0.0)
 

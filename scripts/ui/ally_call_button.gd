@@ -67,7 +67,7 @@ func event() -> BattleEvent:
 
 
 func shown() -> bool:
-	if not data.button or main == null or rules.left() == 0 or event() == null:
+	if main == null or rules.left() == 0 or event() == null:
 		return false
 	if main.waiting_pick or not main.state.is_playing():
 		return false

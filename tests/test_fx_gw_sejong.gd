@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 효과 손질 12-17 '새로' (광개토 효과·세종 효과 스위치): 그림만 바뀐다 — 띠 빛(벽력돌파·성좌진 선), 단계 모양(뇌진격·정복자·해시계),
+## 효과 손질 12-17 '새로' (광개토 효과·세종 효과): 그림만 바뀐다 — 띠 빛(벽력돌파·성좌진 선), 단계 모양(뇌진격·정복자·해시계),
 ## 정음진 큰 글자·금빛 번짐·보이기만 하는 겹 고리. 판정·피해 값은 그대로.
 
 const GW := "res://data/heroes/gwanggaeto.tres"
@@ -12,8 +12,6 @@ func before_test() -> void:
 
 func after_test() -> void:
 	SkillGrowthData.top_open = false
-	TestToggles.restore_all()
-	GameSettings.test_toggles.clear()
 
 
 func test_strip_light_grows_by_stage() -> void:
@@ -131,20 +129,3 @@ func test_constellation_has_link_light() -> void:
 	assert_object(c.link_light).is_not_null()
 	assert_object(c.link_light.link.strip_light).is_not_null()
 
-
-## 스위치 '지금'이면 예전 자원 (광개토 세 기술, 세종 다섯 칸), 기본(새로)은 파일 값.
-func test_switches_restore_old_look() -> void:
-	var gw := load(GW) as HeroData
-	var sj := load(SJ) as HeroData
-	var new_trail := gw.kit.dash.vfx_impact
-	assert_bool(TestToggles.force(&"gw_fx", 1)).is_true()
-	assert_object(gw.kit.dash.vfx_impact.strip_light).is_null()
-	assert_object(gw.kit.tap.vfx_impact.stage_look).is_null()
-	assert_object(gw.kit.counter.vfx_impact.stage_look).is_null()
-	assert_bool(TestToggles.force(&"sejong_fx", 1)).is_true()
-	assert_float((sj.kit.tap as JeongeumSkill).glyph_scale).is_equal(1.3)
-	assert_float((sj.kit.tap as JeongeumSkill).bloom.a).is_equal(0.0)
-	assert_object((sj.kit.charge as ConstellationSkill).link_light).is_null()
-	assert_bool(sj.kit.counter.vfx_impact.piece_share_by_stage.is_empty()).is_true()
-	TestToggles.force(&"gw_fx", 0)
-	assert_object(gw.kit.dash.vfx_impact).is_same(new_trail)

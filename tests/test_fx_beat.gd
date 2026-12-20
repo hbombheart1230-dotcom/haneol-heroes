@@ -89,7 +89,7 @@ func _check_seq(s: FxBeatSeq, name: String, strict: bool, flat := false) -> void
 		var used: Array[Color] = []  # 실제로 쓰이는 색만 (빛이 있으면 빛 색, 입자가 있으면 입자 색, 몸 위 획 색)
 		if b.is_over():
 			used.append(b.over_color)
-		else:
+		elif b.vfx:  # 여러 장 그림만 거는 박자(flip)는 그림 자원 없음
 			var v := b.vfx
 			assert_bool(v.gold_ring).is_false()
 			if v.glow > 0.0:

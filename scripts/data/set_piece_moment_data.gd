@@ -57,17 +57,6 @@ extends Resource
 @export var light_on_spots: bool = false
 @export var light_offset: Vector2 = Vector2.ZERO
 
-@export_group("시험")
-## 시험 스위치 '아군 효과' 지금: 이 장면이 예전에 쓰던 순간 겹 (같은 판의 공용 moment_ink·paper·rain 등).
-@export var legacy: SetPieceMomentData
-
-
-## 쓸 순간 겹: '아군 효과'가 꺼졌으면 예전 것.
-static func pick(m: SetPieceMomentData) -> SetPieceMomentData:
-	if m and m.legacy and not AllyFxData.get_default().on:
-		return m.legacy
-	return m
-
 
 ## 친 뒤 이 겹들이 끝나기까지(초).
 func after_time() -> float:

@@ -190,18 +190,6 @@ func test_card_lines_show_closed_and_locked() -> void:
 	assert_int(UpgradeCardHints.lines(whirl, b, {}, 1, true).size()).is_equal(UpgradeCardHints.major_numbers(whirl).size())
 
 
-func test_sim_env_switches_rules_for_pairs() -> void:
-	var d := UpgradeFormsData.new()
-	UpgradeFormsData.sim_env(d, "")
-	assert_bool(d.forms_on and d.lock_on).is_true()
-	UpgradeFormsData.sim_env(d, "off")
-	assert_bool(d.forms_on or d.lock_on).is_false()
-	UpgradeFormsData.sim_env(d, "forms")
-	assert_bool(d.forms_on and not d.lock_on).is_true()
-	UpgradeFormsData.sim_env(d, "lock")
-	assert_bool(d.lock_on and not d.forms_on).is_true()
-
-
 func test_form_order_is_rolled_so_first_card_bots_see_both() -> void:
 	var firsts := {}
 	var rng := RandomNumberGenerator.new()

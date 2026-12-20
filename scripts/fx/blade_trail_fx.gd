@@ -35,8 +35,7 @@ var rim_ink: float = 0.0
 ## 띠 폭 몫·점 수명 (영웅마다 heroes[id].blade_share·life, 없으면 data 값): 긴 창은 좁게.
 var share: float = 0.35
 var life: float = 0.22
-## 새 판 (heroes[id].fresh, 12-17 순신 '파도물결'): 띠 안쪽(손 쪽) → 바깥(칼끝) 색 사이와 흰 물마루·물보라 자식. gate가 끄면 지금 판.
-var fresh_gate: FxLookGate
+## 새 판 (heroes[id].fresh, 12-17 순신 '파도물결'): 띠 안쪽(손 쪽) → 바깥(칼끝) 색 사이와 흰 물마루·물보라 자식.
 var inner := Color.WHITE
 var outer := Color.WHITE
 var crest: BladeCrestFx
@@ -89,7 +88,6 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 func _fresh(f: Dictionary) -> void:
 	if f.is_empty():
 		return
-	fresh_gate = load(String(f.get("gate", ""))) as FxLookGate if ResourceLoader.exists(String(f.get("gate", ""))) else null
 	fresh_basic = float(f.get("basic", 0.0))
 	overshoot = float(f.get("overshoot", 0.0))
 	_stroke = f.get("stroke", {})
@@ -98,7 +96,6 @@ func _fresh(f: Dictionary) -> void:
 	var c := BladeCrestFx.new()
 	c.name = "BladeCrestFx"
 	c.trail = self
-	c.gate = fresh_gate
 	c.spray_tex = load(String(f["spray_tex"])) as Texture2D if f.has("spray_tex") else null
 	c.glint_tex = data.tex if data else null
 	c.glint_px = float(f.get("glint_px", 0.0))
@@ -112,7 +109,7 @@ func _fresh(f: Dictionary) -> void:
 
 
 func fresh_on() -> bool:
-	return crest != null and (fresh_gate == null or fresh_gate.fresh)
+	return crest != null
 
 
 func _on_basic(_dir: Vector2) -> void:

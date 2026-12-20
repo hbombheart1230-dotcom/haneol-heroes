@@ -34,11 +34,15 @@ static func start(main: Node, state: GameState, player: Player) -> void:
 	player.get_parent().add_child(mark)
 	if d.flash_alpha > 0.0:
 		ImpactFx.flash(fb, d.mark_color, d.flash_alpha, 0.0, d.flash_fade, ImpactFx.FLASH_FINALE)
+	var main_ref: WeakRef = weakref(main)  # 약한 참조: 판이 먼저 내려가면(자동 조작이 다음 판을 띄움) 람다가 풀린 노드를 잡지 않게 ('Lambda capture … freed', 12-20)
+	var mark_ref: WeakRef = weakref(mark)
 	tree.create_timer(d.slow_time, false, false, true).timeout.connect(func() -> void:  # 멈추면 기다린다 (설정 창이 한 박자 중에 열리면 닫힌 뒤 결과 판·멈춤 — 재검토 12-06)
-		if is_instance_valid(main):
-			main.call(&"release_result")
-		if is_instance_valid(mark):
-			mark.queue_free())
+		var mn := main_ref.get_ref() as Node
+		if mn:
+			mn.call(&"release_result")
+		var mk := mark_ref.get_ref() as Node
+		if mk:
+			mk.queue_free())
 
 
 static func _zoom(fb: Feedback, d: DeathBeatData) -> void:

@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="SetPieceMomentData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="SetPieceMomentData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/set_piece_moment_data.gd" id="1_m"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="4_wave"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_crow.tres" id="n0"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="n1"]
 
-; 만주 삼족오: 자국은 깃털(장면 몫), 정점 해 빛 번짐 (12-17 효과 뿌리 3부: 장면마다 제 끝 자국·정점 빛). legacy = 예전 공용 순간 겹 ('아군 효과' 지금).
+; 만주 삼족오: 자국은 깃털(장면 몫), 정점 해 빛 번짐 (12-17 효과 뿌리 3부: 장면마다 제 끝 자국·정점 빛).
 [resource]
 script = ExtResource("1_m")
 vignette_color = Color(0.02, 0.02, 0.04, 0.8)
@@ -25,4 +24,3 @@ light_art = ExtResource("n1")
 light_color = Color(1, 0.96, 0.9, 0.6)
 light_size = Vector2(525, 525)
 light_offset = Vector2(0, -120)
-legacy = ExtResource("n0")

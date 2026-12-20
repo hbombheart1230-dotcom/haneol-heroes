@@ -2,7 +2,7 @@ class_name StarRayFx
 extends Node2D
 ## 성좌진 별 터짐 코드 소품 (방법 2, StarRayData): 붓 빛살 + 별 부스러기. 층 하나가 모든 별을 맡아
 ## 빛살은 붓 그림 한 장(stroke_art), 부스러기는 별 그림 한 장(fleck_tex)으로 모아 그린다 (그리기 2회, 별 수와 무관).
-## 스위치 '성좌진 코드 빛살'이 새로일 때만 (StarRayData.on, 기본 지금).
+## 12-20 사용자: 늘 켬 (스위치 '성좌진 코드 빛살' 새로로 접음, 한 장 별 그림은 안 씀).
 
 const DATA := preload("res://data/vfx/flipbook/star_rays.tres")
 const EXTRAS := preload("res://data/vfx/impact_extras.tres")
@@ -19,23 +19,19 @@ var _uvs := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vec
 var _cols := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
 
 
-## 별 터짐 그림: 새로면 코드 빛살·부스러기, 지금이면 한 장 그림 (vfx). 판정과 무관 (그림만).
-static func burst(vfx: SkillVfxData, pos: Vector2, dir: Vector2, level: int, edge: float, radius: float) -> void:
-	if not DATA.on:
-		Feedback.vfx_burst(vfx, pos, dir, level, edge, radius)
-		return
+## 별 터짐 그림: 코드 빛살·부스러기 (판정과 무관, 그림만).
+static func burst(pos: Vector2, edge: float) -> void:
 	var l := layer()
 	if l:
 		l.add(pos, edge)
 
 
-## 성좌진 별 하나 맞음: ctx.impact 그대로 + 새로면 코드 빛살 (그림 별은 스위치가 vfx_impact를 그림 없는 것으로 바꿔 뺀다).
+## 성좌진 별 하나 맞음: ctx.impact 그대로 (별가루만, 그림 별 없음) + 코드 빛살.
 static func impact(ctx: SkillContext, pos: Vector2, dir: Vector2) -> void:
 	ctx.impact(pos, dir)
-	if DATA.on:
-		var l := layer()
-		if l:
-			l.add(pos, DATA.impact_radius)
+	var l := layer()
+	if l:
+		l.add(pos, DATA.impact_radius)
 
 
 static func layer() -> StarRayFx:

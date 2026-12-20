@@ -3,11 +3,9 @@ extends Resource
 ## 졸개·정예·중장 '친 순간' (메인 12-17 효과 뿌리 3부): 공격이 나가는 순간 밝은 번쩍(0.08초) + 먹 호. 병종별로 하나씩 더 —
 ## 총수 = 총구 번쩍 + 연기, 중갑 = 부딪힘 불똥, 기병 = 흙먼지, 궁수는 그대로(화살 꽂힘이 이미 읽힘). 정예·중장은 1.5배 + 바닥 자국.
 ## 그림은 모두 기존 붓 그림 (brush_dot·brush_crescent·brush_splat·dash_spark), 기본 도형 없음. 색: 빨강·금·보라 안 씀.
-## 군대 벌(EnemyFxSet)이 없는 졸개도 받도록 벌 칸이 아니라 공격 순간 하나(TroopHitFx → PaintFlashLayer, 조각 상한 48)에서 그린다. 시험 스위치 '적군 효과'.
+## 군대 벌(EnemyFxSet)이 없는 졸개도 받도록 벌 칸이 아니라 공격 순간 하나(TroopHitFx → PaintFlashLayer, 조각 상한 48)에서 그린다.
 
 const PATH := "res://data/feel/troop_hit.tres"
-
-@export var on: bool = true
 
 @export_group("그림")
 @export var flash_art: Texture2D
@@ -79,4 +77,4 @@ static func get_default() -> TroopHitData:
 
 static func enabled() -> bool:
 	var d := get_default()
-	return d.on and d.flash_art != null and d.arc_art != null
+	return d.flash_art != null and d.arc_art != null

@@ -1,7 +1,7 @@
 extends SceneTree
 ## 머리 위 막힘 방패 앞뒤 낱장 (12-17): 한산 와키자카 + 세운 군기를 순신이 친다 (막는 상태) → 왜군 무사(중장, 정면 막기)를 앞에서 친다
-## → 잡몹 무리를 쳐서 맞음 번쩍. 시험 스위치 '막힘 표시' 값은 자료 파일 그대로, old면 '지금' 값 (방패 끔, min_tier 3, 실루엣 1).
-## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/guard_icon_shots.gd -- <out> [old]
+## → 잡몹 무리를 쳐서 맞음 번쩍.
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/guard_icon_shots.gd -- <out>
 ## 결과 <out>/g<nnn>.png (2칸마다, 절반 크기): 0~74 우두머리, 75~134 중장, 135~194 잡몹.
 
 const BOSS := "res://data/enemies/waegun_commander.tres"
@@ -35,15 +35,9 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	_out = a[0]
 	DirAccess.make_dir_recursive_absolute(_out)
-	var old := a.size() > 1 and a[1] == "old"
-	if old:
-		GuardIconData.get_default().on = false
-		BossFlashData.get_default().min_tier = 3
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	seed(5)
 	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
-	if old:
-		Feedback.feel_data().reaction_data().silhouette_mix = 1.0
 	for i in 120:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner

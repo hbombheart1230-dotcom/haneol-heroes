@@ -13,8 +13,18 @@ var sp: EnemySpawner
 var now := 100.0
 
 
+## 12-13부터 기본은 무력화 막대 A — 이 묶음(셈 창·창 안 맞음)은 흰 창을 본다: 쓰는 틀의 check_simple_bar를 끄고 teardown에서 되돌린다.
+static var _bars: Array[BossFrameData] = []
+
+
+static func _windows(f: BossFrameData) -> void:
+	if f and f.check_simple_bar:
+		f.check_simple_bar = false
+		_bars.append(f)
+
+
 func setup(suite: GdUnitTestSuite) -> void:
-	OS.set_environment("HH_WAKI_SIMPLE", "0")  # 12-13부터 기본은 무력화 막대 A — 이 묶음(셈 창·창 안 맞음)은 흰 창 (시험 스위치 '흰 창')을 본다
+	_windows(FRAME)
 	player = suite.auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -32,17 +42,19 @@ func setup(suite: GdUnitTestSuite) -> void:
 	sp.set_physics_process(false)
 	now = 100.0
 	EnemyAttack.clock = func() -> float: return now
-	OS.set_environment("HH_WAKI_SIMPLE", "0")  # 12-13부터 기본은 무력화 막대 A — 이 묶음은 흰 창 (시험 스위치 '흰 창')을 본다
 
 
 static func teardown() -> void:
-	OS.set_environment("HH_WAKI_SIMPLE", "")
+	for f in _bars:
+		f.check_simple_bar = true
+	_bars.clear()
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 
 
 func boss(d: EnemyData = BOSS) -> Enemy:
 	var b: Enemy = sp.spawn_at(d, Vector2.ZERO)
+	_windows(BossFrame.of(b))
 	b.set_physics_process(false)
 	b.phase_invuln = 0.0
 	b.attack.state = EnemyAttack.State.READY

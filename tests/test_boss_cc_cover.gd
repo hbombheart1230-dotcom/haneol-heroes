@@ -29,20 +29,9 @@ func before_test() -> void:
 	now = 100.0
 	EnemyAttack.clock = func() -> float: return now
 	frame = FRAME_FILE.duplicate() as BossFrameData
-	_clear_knobs()  # 실행 환경에 남은 맞춤 손잡이가 시험을 흔들지 않게
-
-
-const KNOBS := ["HH_CC_COVER", "HH_CHECK_CC_K", "HH_CHECK_K_YI_SUN_SIN", "HH_CHECK_K_GWANGGAETO", "HH_CHECK_K_SEJONG", "HH_CHECK_K_SHIN_SAIMDANG"]
-
-
-func _clear_knobs() -> void:
-	for k in KNOBS:
-		OS.set_environment(k, "")
-	BossFrame._knobs.clear()
 
 
 func after_test() -> void:
-	_clear_knobs()
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 
@@ -81,7 +70,7 @@ func test_repeated_slows_do_not_stack_on_gauge() -> void:
 	for i in 10:
 		BossBreak.on_slow(b, 0.5, 0.5)  # 같은 순간 열 번 (겹친 장판)
 	assert_float(BossBreak.ratio(b)).is_equal(once)
-	OS.set_environment("HH_CC_COVER", "0")  # 예전: 걸 때마다
+	frame.cc_cover = false  # 덮개 없는 틀: 걸 때마다
 	BossBreak.on_slow(b, 0.5, 0.5)
 	assert_float(BossBreak.ratio(b)).is_less(once)
 

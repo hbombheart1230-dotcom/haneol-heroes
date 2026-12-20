@@ -10,9 +10,7 @@ enum Dir { KEEP, OUT, ALONG }
 
 ## 어느 마디인지 (시험·판 표시용; 시각은 at이 정한다).
 @export var phase: Phase = Phase.IMPACT
-## 스위치 '여러 장 효과'가 새로면 이 박자를 건너뜀 (그 순간을 여러 장 그림이 대신 맡을 때: 해룡참 정점 물 터짐, 12-17).
-@export var skip_if_flipbook: bool = false
-## 이 박자 자리·시각에 여러 장 그림을 건다 (스위치 '여러 장 효과' 새로일 때만; cue의 offset·delay는 박자 자리·시각 위에 더해짐).
+## 이 박자 자리·시각에 여러 장 그림을 건다 (cue의 offset·delay는 박자 자리·시각 위에 더해짐).
 ## 박자가 길(PATH) 위면 길 끝 등 움직이는 그림과 맞는 자리에 터진다 (해룡참 정점 = 용 머리 끝, 12-17). vfx 없이 이것만 있어도 된다.
 @export var flip: FlipbookCue
 @export var vfx: SkillVfxData
