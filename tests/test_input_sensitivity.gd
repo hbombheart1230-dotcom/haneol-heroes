@@ -52,6 +52,9 @@ func test_new_install_loads_normal() -> void:
 	GameSettings.dash_sense = 2
 	GameSettings.charge_start = 0
 	var cfg := ConfigFile.new()
+	cfg.set_value("game", "cleared_stages", PackedStringArray())  # 20.16까지 저장은 진행 핵심 칸을 늘 함께 썼다
+	cfg.set_value("game", "hero_clears", {})
+	cfg.set_value("game", "stage_records", {})
 	cfg.set_value("game", "hero_id", "yi_sun_sin")  # 감도 칸이 없는 옛 저장
 	cfg.save(GameSettings.settings_path)
 	GameSettings.load_settings()

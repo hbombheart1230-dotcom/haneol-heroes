@@ -98,6 +98,9 @@ func test_save_roundtrip_and_old_save() -> void:
 	assert_str(String(RunRecords.board(&"hansan_1592", 2)[0]["i"])).is_equal("XYZ")
 	assert_bool(RunRecords.best(&"yi_sun_sin", &"hansan_1592", 2)["nohit"]).is_true()
 	var cfg := ConfigFile.new()
+	cfg.set_value("game", "cleared_stages", PackedStringArray())  # 20.16까지 저장은 진행 핵심 칸을 늘 함께 썼다
+	cfg.set_value("game", "hero_clears", {})
+	cfg.set_value("game", "stage_records", {})
 	cfg.set_value("game", "hero_id", "sejong")
 	cfg.save(GameSettings.settings_path)
 	GameSettings.run_records = {}

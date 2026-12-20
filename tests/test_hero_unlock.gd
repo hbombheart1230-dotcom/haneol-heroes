@@ -113,6 +113,9 @@ func test_rule_off_opens_all() -> void:
 func test_old_save_with_picked_hero_is_all_open() -> void:
 	var path := "user://test_hero_unlock_old.cfg"
 	var cfg := ConfigFile.new()
+	cfg.set_value("game", "cleared_stages", PackedStringArray())  # 20.16까지 저장은 진행 핵심 칸을 늘 함께 썼다
+	cfg.set_value("game", "hero_clears", {})
+	cfg.set_value("game", "stage_records", {})
 	cfg.set_value("game", "hero_id", "sejong")  # 0.4.5 이전 저장: heroes_all_open 칸 없음, 영웅을 고른 적 있음
 	cfg.save(path)
 	GameSettings.load_settings(path)

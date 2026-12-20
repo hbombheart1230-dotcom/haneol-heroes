@@ -65,6 +65,9 @@ func _reload() -> void:
 
 func _write_047_save(level_cleared: Dictionary, hero_cleared: Dictionary) -> void:
 	var cfg := ConfigFile.new()  # 0.4.7 저장: 연 기록 칸 없음
+	cfg.set_value("game", "cleared_stages", PackedStringArray())  # 20.16까지 저장은 진행 핵심 칸을 늘 함께 썼다
+	cfg.set_value("game", "hero_clears", {})
+	cfg.set_value("game", "stage_records", {})
 	cfg.set_value("game", "level_cleared", level_cleared)
 	cfg.set_value("game", "hero_cleared", hero_cleared)
 	cfg.save(GameSettings.settings_path)
