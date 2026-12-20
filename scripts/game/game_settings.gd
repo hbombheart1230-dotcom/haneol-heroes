@@ -55,6 +55,8 @@ static var tips_enabled: bool = true
 static var tutorial_full_for: StringName = &""
 ## 전체판을 샀는지 (저장). 샀는지의 정답은 Play 기록이고, PurchaseService가 시작할 때 맞춘다 (오프라인이면 저장값 그대로).
 static var full_unlocked: bool = false
+## 진행 파일을 읽지 못했다 (IO_ERROR): 이번 실행은 저장하지 않는다 (다음 실행에 다시 읽는다).
+static var save_blocked: bool = false
 ## 지난 load_settings가 진행 저장을 어떻게 읽었나 (SafeConfig.Loaded: 정상·없음·백업에서·깨짐).
 static var last_load: int = 0
 ## 가짜 구매 모드 (설정 "개발 수치"가 켜진 개발용, 저장): 기기·Play 없이 구매 화면을 시험한다. 출시 판에서는 쓰지 않는다.
@@ -182,11 +184,12 @@ static func load_settings(path: String = "") -> void:
 	var got := SafeConfig.read(path)
 	var cfg: ConfigFile = got[0]
 	last_load = got[1]
-	if last_load == SafeConfig.Loaded.CORRUPT:
+	save_blocked = last_load == SafeConfig.Loaded.IO_ERROR  # 못 읽은 진행을 기본값으로 덮어쓰지 않게 이번 실행은 저장 안 함
+	if last_load == SafeConfig.Loaded.CORRUPT or last_load == SafeConfig.Loaded.IO_ERROR:
 		full_unlocked = PurchaseStore.load_state(path, null, full_unlocked)  # 진행은 새로 시작해도 구매는 따로 읽는다
 	elif last_load == SafeConfig.Loaded.MISSING:
-		full_unlocked = PurchaseStore.load_play_only(path, full_unlocked)  # 진행 파일만 없어졌어도 Play 구매는 남긴다
-	if last_load == SafeConfig.Loaded.MISSING or last_load == SafeConfig.Loaded.CORRUPT:
+		full_unlocked = PurchaseStore.load_state(path, null, false, true)  # 진행 파일만 없어졌어도 Play 구매는 남긴다 (시험 구매는 새로)
+	if last_load == SafeConfig.Loaded.MISSING or last_load == SafeConfig.Loaded.CORRUPT or save_blocked:
 		Loc.apply(Loc.KO)  # 아직 안 고름: 고르기 화면 전까지 한국어 (언어는 그대로 빈 값)
 		heroes_all_open = false  # 처음 깐 앱: 순신부터 차례로 연다 (HeroUnlock)
 		DifficultyUnlock.ensure_opened(level_cleared)  # 새 저장은 옛 저장이 아니다
@@ -264,6 +267,8 @@ static func replay_tutorial(hero: StringName) -> void:
 static func save_settings(path: String = "") -> Error:
 	if path == "":
 		path = settings_path
+	if save_blocked and path == settings_path:
+		return ERR_FILE_CANT_READ
 	var cfg: ConfigFile = SafeConfig.read(path)[0]  # 다른 항목 보존 (없으면 빈 것, 깨졌으면 백업)
 	SaveMigration.migrate(cfg, true)  # 버전 칸·쓴 판을 적는다 (더 새 저장이면 버전은 그대로 둠)
 	cfg.set_value(SECTION, "skill_button_enabled", skill_button_enabled)

@@ -1,15 +1,17 @@
 class_name SafeConfig
 extends RefCounted
-## 저장 파일(ConfigFile)을 안전하게 쓰고 읽는다 (엔진 기본 ConfigFile·DirAccess만 씀).
-## 쓰기: 확인 글(값 전부의 sha256, [meta] checksum)을 붙여 임시 파일(path.tmp)에 쓰고 → 다시 읽어 확인 글이 맞는지 보고 →
-##   지금 파일이 멀쩡하면 백업(path.bak)으로 복사하고 → 임시 파일을 제자리로 옮긴다 (안드로이드 rename은 한 번에 바뀐다).
-##   옮기기가 안 되면(윈도에서 잠긴 파일 등) 본 파일을 지우지 않고 임시 파일을 그 위에 복사한다.
-## 읽기: 본 파일 → 깨졌으면(문법 오류·확인 글 다름) 백업을 본 파일 자리로 되돌려 쓴다 → 둘 다 깨졌으면 깨진 본 파일을
-##   path.corrupt로 옮겨 두고 빈 설정. 본 파일이 없으면(처음 깐 앱) 새로 시작, 단 확인을 마친 임시 파일이 남았으면 그것을 쓴다.
+## 저장 파일(ConfigFile)을 안전하게 쓰고 읽는다 (엔진 기본 ConfigFile·DirAccess만 씀). 설계 purchase_design_20-17.md 5절.
+## 쓰기: [meta]와 확인 글(값 전부의 sha256)을 맨 앞에 두고 임시 파일(path.tmp)에 쓰고 → 다시 읽어 확인 → 지금 본 파일이
+##   멀쩡하면 백업(path.bak)으로 복사 → 임시 파일을 제자리로 옮긴다 (안드로이드 rename은 한 번에 바뀐다).
+##   옮기기가 안 되면 백업이 확실할 때만 임시 파일을 본 파일 위에 복사한다. 본 파일을 읽을 수 없으면(열기 오류) 쓰지 않는다.
+## 읽기: 파일 상태를 넷으로 가른다 — 없음 · 멀쩡 · 깨짐(문법 오류·확인 글 다름·빈 것) · 못 읽음(열기 오류 등, 내용은 모름).
+##   못 읽음은 아무것도 옮기거나 지우지 않고 IO_ERROR (부르는 쪽은 이번 실행에 저장을 막는다).
+##   깨짐만 .corrupt로 치운다 (이미 있으면 그것은 두고 .corrupt.1로). 본 파일이 없으면 확인된 임시 파일 → 백업 순서로 살린다.
 ## ConfigFile은 아무 글이나 오류 없이 읽기도 해서("garbage [[[" → 빈 설정) 확인 글로 거른다. 확인 글이 없는 옛 저장은
-##   값이 하나라도 있으면 받아들인다 (이 판 전 저장).
+##   legacy를 허락한 파일(진행)에서만, [meta] 밖 값이 있을 때만 받는다. 구매 파일은 처음부터 확인 글을 썼으므로 허락하지 않는다.
 
-enum Loaded { OK, MISSING, FROM_BACKUP, CORRUPT }
+enum Loaded { OK, MISSING, FROM_BACKUP, CORRUPT, FROM_TMP, IO_ERROR }
+enum Probe { ABSENT, GOOD, BAD, UNREADABLE }
 
 const META := "meta"
 const SUM_KEY := "checksum"
@@ -27,6 +29,10 @@ static func corrupt_path(path: String) -> String:
 	return path + ".corrupt"
 
 
+static func corrupt_path2(path: String) -> String:
+	return path + ".corrupt.1"
+
+
 ## cfg를 path에 안전하게 쓴다 (cfg에 확인 글을 적는다).
 ## [meta]를 맨 앞, 확인 글을 그 첫 줄로 쓴다: 잘린 파일은 확인 글이 남아 틀리거나(→ 깨짐) [meta] 밖 값이 없어(→ 깨짐),
 ## 확인 글 없는 옛 저장으로 잘못 받아들여지지 않는다.
@@ -36,6 +42,8 @@ static func save(cfg: ConfigFile, path: String) -> Error:
 	probe.parse(out.encode_to_text())
 	out.set_value(META, SUM_KEY, checksum(probe))
 	cfg.set_value(META, SUM_KEY, out.get_value(META, SUM_KEY))
+	if _probe(path)[0] == Probe.UNREADABLE:
+		return ERR_FILE_CANT_READ  # 읽지 못한 것을 모르고 덮어쓰지 않는다
 	var tmp := tmp_path(path)
 	var err := out.save(tmp)
 	if err == OK and _parse(tmp, false) == null:
@@ -55,36 +63,48 @@ static func save(cfg: ConfigFile, path: String) -> Error:
 	return err
 
 
-## path를 읽는다: [ConfigFile, Loaded]. 실패해도 빈 ConfigFile을 돌려준다. 백업·임시 파일에서 살렸으면 본 파일 자리로 되돌린다.
+## path를 읽는다: [ConfigFile, Loaded]. 실패해도 빈 ConfigFile을 돌려준다.
 ## restore = false: 백업을 본 파일 자리로 복사하지 않는다 (구매처럼 백업을 그대로 믿으면 안 되는 것. 부르는 쪽이 고친 것을 새로 쓴다).
-static func read(path: String, restore: bool = true) -> Array:
-	var main := _parse(path)
-	if main != null:
-		return [main, Loaded.OK]
-	if not FileAccess.file_exists(path):
-		var half := _parse(tmp_path(path), false)  # 옮기는 도중 꺼짐 (확인 글까지 다 쓴 임시 파일만)
-		if half != null:
-			DirAccess.rename_absolute(tmp_path(path), path)
-			return [half, Loaded.FROM_BACKUP]
-		var kept := _parse(backup_path(path))  # 지난번에 깨진 본을 치우고 백업을 되돌려 놓지 못한 채 꺼짐
-		if kept != null and FileAccess.file_exists(corrupt_path(path)):
+## legacy = false: 확인 글 없는 파일을 받지 않는다.
+static func read(path: String, restore: bool = true, legacy: bool = true) -> Array:
+	var main: Array = _probe(path, legacy)
+	match main[0]:
+		Probe.GOOD:
+			return [main[1], Loaded.OK]
+		Probe.UNREADABLE:
+			return [ConfigFile.new(), Loaded.IO_ERROR]
+	var bak: Array = _probe(backup_path(path), legacy)
+	if bak[0] == Probe.UNREADABLE:
+		return [ConfigFile.new(), Loaded.IO_ERROR]  # 살릴 수 있는지 모른다: 아무것도 옮기지 않는다
+	if main[0] == Probe.ABSENT:
+		var half: Array = _probe(tmp_path(path), false)  # 옮기는 도중 꺼짐 (확인 글까지 다 쓴 임시 파일만)
+		if half[0] == Probe.GOOD and DirAccess.rename_absolute(tmp_path(path), path) == OK:
+			return [half[1], Loaded.FROM_TMP]
+		if bak[0] == Probe.GOOD:  # 본 파일만 없어짐 (지난번에 깨진 본을 치운 뒤 꺼짐 등)
 			if restore:
 				DirAccess.copy_absolute(backup_path(path), path)
-			return [kept, Loaded.FROM_BACKUP]
+			return [bak[1], Loaded.FROM_BACKUP]
 		return [ConfigFile.new(), Loaded.MISSING]
-	DirAccess.remove_absolute(corrupt_path(path))
-	DirAccess.rename_absolute(path, corrupt_path(path))  # 깨진 본 파일은 따로 둔다 (다음 저장이 덮어쓰지 않게)
-	var bak := _parse(backup_path(path))
-	if bak != null:
+	_set_aside(path)  # 깨진 본 파일은 따로 둔다 (다음 저장이 덮어쓰지 않게)
+	if bak[0] == Probe.GOOD:
 		if restore:
 			DirAccess.copy_absolute(backup_path(path), path)  # 다음 실행도 이 백업을 본 파일로 읽게
-		return [bak, Loaded.FROM_BACKUP]
+		return [bak[1], Loaded.FROM_BACKUP]
 	return [ConfigFile.new(), Loaded.CORRUPT]
+
+
+## 깨진 본 파일을 .corrupt로 (이미 있으면 그 첫 것은 두고 .corrupt.1로).
+static func _set_aside(path: String) -> void:
+	var to := corrupt_path(path)
+	if FileAccess.file_exists(to):
+		to = corrupt_path2(path)
+		DirAccess.remove_absolute(to)
+	DirAccess.rename_absolute(path, to)
 
 
 ## 시험 정리: 본·임시·백업·깨진 파일 모두 지운다.
 static func remove_all(path: String) -> void:
-	for p in [path, tmp_path(path), backup_path(path), corrupt_path(path)]:
+	for p in [path, tmp_path(path), backup_path(path), corrupt_path(path), corrupt_path2(path)]:
 		DirAccess.remove_absolute(p)
 
 
@@ -115,21 +135,27 @@ static func checksum(cfg: ConfigFile) -> String:
 	return "\n".join(parts).sha256_text()
 
 
-## 읽어서 멀쩡하면 ConfigFile, 아니면 null (없음·문법 오류·확인 글 다름·확인 글 없는 빈 파일).
-## legacy: 확인 글 없는 옛 저장을 받을지 (본·백업만. 임시 파일은 늘 이 판이 쓴 것이라 확인 글이 있어야 한다).
+## 읽어서 멀쩡하면 ConfigFile, 아니면 null.
 static func _parse(path: String, legacy: bool = true) -> ConfigFile:
+	return _probe(path, legacy)[1]
+
+
+## 파일 상태: [Probe, ConfigFile 또는 null]. 깨짐 = 문법 오류·확인 글 다름·확인 글 없는 빈 것(·legacy 아님).
+## 못 읽음 = 있는데 열지 못함 (권한·입출력 오류·폴더 등): 내용이 깨졌는지 모른다.
+static func _probe(path: String, legacy: bool = true) -> Array:
+	if DirAccess.dir_exists_absolute(path):
+		return [Probe.UNREADABLE, null]
 	if not FileAccess.file_exists(path):
-		return null
+		return [Probe.ABSENT, null]
 	var c := ConfigFile.new()
-	if c.load(path) != OK:
-		return null
+	if c.load(path) != OK:  # 열리는데 못 읽었으면 내용이 깨진 것, 열리지도 않으면 못 읽음
+		return [Probe.BAD if FileAccess.open(path, FileAccess.READ) != null else Probe.UNREADABLE, null]
 	if not c.has_section_key(META, SUM_KEY):
-		if not legacy:
-			return null
-		for sec in c.get_sections():
-			if sec == META:
-				continue  # 옛 저장 (확인 글 전): [meta] 밖 값이 하나라도 있어야 (아무 글이나 빈 설정으로 읽히는 것, 버전 칸만 남은 잘린 파일을 거른다)
-			if not c.get_section_keys(sec).is_empty():
-				return c
-		return null
-	return c if str(c.get_value(META, SUM_KEY)) == checksum(c) else null
+		if legacy:
+			for sec in c.get_sections():
+				if sec != META and not c.get_section_keys(sec).is_empty():
+					return [Probe.GOOD, c]  # 옛 저장 (확인 글 전): [meta] 밖 값이 하나라도 있어야
+		return [Probe.BAD, null]
+	if str(c.get_value(META, SUM_KEY)) != checksum(c):
+		return [Probe.BAD, null]
+	return [Probe.GOOD, c]

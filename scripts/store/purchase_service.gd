@@ -24,6 +24,8 @@ var _hooked: bool = false
 const RETRY_DELAYS: Array[float] = [5.0, 15.0, 60.0, 180.0]
 var _retry_count: int = 0
 var _retry_timer: Timer
+## 지난 구매 저장이 실패했다 (다음 사건·복귀 때 다시 쓴다).
+var _save_failed: bool = false
 
 
 ## 앱 전체에서 하나 (루트에 붙여 장면을 다시 불러도 남는다). 규칙이 켜졌거나 query_on_start면 만들 때 Play에 연결한다.
@@ -73,7 +75,7 @@ func start() -> void:
 	var id := FullUnlock.rules().product_id
 	backend.prepare(id)
 	if backend is PlayPurchaseBackend:  # 지난 실행에서 확인 못 한 구매: 다음 조회에서 다시 확인
-		(backend as PlayPurchaseBackend).remember_unacked(PurchaseStore.unacked)
+		(backend as PlayPurchaseBackend).remember(GameSettings.full_unlocked, PurchaseStore.unacked)
 	var host := backend.host_node()  # 플러그인 노드는 연결을 시작하기 전에 나무에 붙인다
 	if host and host.get_parent() == null:
 		add_child(host)
@@ -178,6 +180,8 @@ func _notification(what: int) -> void:
 func on_resumed() -> void:
 	if backend == null or status == Status.IDLE:
 		return
+	if _save_failed:
+		_write()
 	if status == Status.UNAVAILABLE:
 		reconnect()
 	else:  # 사는 중이어도 조회: 구매 창이 답 없이 닫혔으면 조회 답이 사기 단추를 다시 살린다 (_on_ownership)
@@ -192,7 +196,7 @@ func _on_pending(on: bool) -> void:
 func _on_unacked(tokens: PackedStringArray) -> void:
 	if tokens != PurchaseStore.unacked:
 		PurchaseStore.unacked = tokens
-		GameSettings.save_settings()
+		_write()
 
 
 func _on_ownership(owned: bool) -> void:
@@ -222,7 +226,12 @@ func _save(owned: bool, checked: bool = false) -> void:
 	if rechecked or GameSettings.full_unlocked != owned or (owned and PurchaseStore.source != src):
 		GameSettings.full_unlocked = owned
 		PurchaseStore.source = src if owned else ""
-		GameSettings.save_settings()
+		_write()
+
+
+## 저장한다. 실패하면(저장 공간·읽기 오류로 막힘) 표시해 두고 다음 사건·앱 복귀 때 다시 쓴다 (설계 2절: 닫힌 캐시가 디스크에 남게).
+func _write() -> void:
+	_save_failed = GameSettings.save_settings() != OK
 
 
 func _become(s: Status, msg: String) -> void:

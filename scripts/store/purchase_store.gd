@@ -9,7 +9,8 @@ extends RefCounted
 ##     다음 Play 조회가 다시 연다. 백업도 깨졌으면 토큰도 없이 잠금.
 ##   · 출시(디버그 아님) 판은 출처가 Play인 소유만 믿는다: 시험판의 가짜 구매(test)·옛 저장(legacy)은 업데이트 뒤 잠긴다.
 ##     옛 저장의 소유는 가짜 구매뿐이다 (이 판 전에는 전체판 잠금이 늘 꺼져(enabled=false) 실제 결제가 없었다, git 기록 확인 12-20).
-##     혹시 실제로 산 사람이면 Play 조회가 다시 연다.
+##     예외: 18.7-billingtest(7be8e9b4d, 라이선스 테스터 실결제 시험판, 합치지 않음)의 소유도 legacy다 — 시험 계정 결제라
+##     출시 판에서 닫히고, 시작 때 Play 조회가 다시 연다 (설계 4절).
 ## 옛 저장(이 파일이 없음)은 settings.cfg의 [store] full_unlocked를 출처 "legacy"로 옮긴다.
 
 const VERSION := 1
@@ -31,33 +32,17 @@ static func path(settings: String) -> String:
 	return settings.get_basename() + "_store.cfg"
 
 
-## 진행 저장이 없을 때(지웠거나 처음): 구매 파일에 Play가 알려 준 소유·확인 안 된 토큰이 있으면 그것만 읽는다
-## (다음 저장이 기본값으로 덮어 Play 구매·토큰을 잃지 않게). 시험·가짜 구매는 진행과 함께 새로 시작.
-## 돌려주는 값: 소유 (구매 파일에 Play 것이 없으면 current 그대로).
-static func load_play_only(settings: String, current: bool) -> bool:
-	var got := _read(settings)
-	var cfg: ConfigFile = got[0]
-	if got[1] == SafeConfig.Loaded.MISSING or got[1] == SafeConfig.Loaded.CORRUPT:
-		return current
-	var toks := PackedStringArray(cfg.get_value("store", "unacked", PackedStringArray()))
-	var play: bool = got[1] == SafeConfig.Loaded.OK and str(cfg.get_value("store", "source", "")) == SOURCE_PLAY
-	if not play and toks.is_empty():
-		return current
-	last_load = got[1]
-	needs_recheck = last_load != SafeConfig.Loaded.OK or bool(cfg.get_value("store", "recheck", false))
-	unacked = toks
-	if not play:
-		return current
-	source = SOURCE_PLAY
-	return bool(cfg.get_value("store", "owned", false))
-
-
 ## 읽은 소유를 돌려준다. legacy = 읽은 settings.cfg (옛 [store] full_unlocked를 옮길 때), current = 지금 소유.
 ## release: 출시 판인지 (시험은 true를 넘겨 업데이트 상황을 본다).
 static func load_state(settings: String, legacy: ConfigFile, current: bool, release: bool = not OS.is_debug_build()) -> bool:
 	var got := _read(settings)
 	var cfg: ConfigFile = got[0]
 	last_load = got[1]
+	if last_load == SafeConfig.Loaded.IO_ERROR:
+		needs_recheck = true
+		return current  # 못 읽음: 지금 캐시 그대로, 아무것도 쓰지 않는다 (Play 조회가 맞춘다)
+	if last_load == SafeConfig.Loaded.FROM_TMP:
+		last_load = SafeConfig.Loaded.OK  # 확인을 마친 가장 새 저장 (백업이 아니다)
 	needs_recheck = last_load != SafeConfig.Loaded.OK and last_load != SafeConfig.Loaded.MISSING
 	var owned := false
 	match last_load:
@@ -96,6 +81,6 @@ static func save(settings: String, owned: bool) -> Error:
 	return SafeConfig.save(cfg, path(settings))
 
 
-## 구매 파일 읽기: 깨졌어도 백업을 본 파일 자리로 되돌리지 않는다 (restore = false).
+## 구매 파일 읽기: 깨졌어도 백업을 본 파일 자리로 되돌리지 않고 (restore = false), 확인 글 없는 파일은 받지 않는다.
 static func _read(settings: String) -> Array:
-	return SafeConfig.read(path(settings), false)
+	return SafeConfig.read(path(settings), false, false)

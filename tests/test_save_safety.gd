@@ -28,8 +28,11 @@ func after_test() -> void:
 
 
 func _clean() -> void:
-	SafeConfig.remove_all(GameSettings.settings_path)
-	SafeConfig.remove_all(PurchaseStore.path(GameSettings.settings_path))
+	var p := GameSettings.settings_path
+	if DirAccess.dir_exists_absolute(p):
+		DirAccess.remove_absolute(p)
+	GameSettings.remove_save_files()
+	GameSettings.save_blocked = false
 
 
 ## 출시 판으로 구매 파일을 읽는다 (읽은 소유).
@@ -83,7 +86,7 @@ func test_crash_between_remove_and_rename_uses_the_checked_temp() -> void:
 	_save_progress(["a"])
 	DirAccess.rename_absolute(path, SafeConfig.tmp_path(path))  # 본 파일이 사라지고 확인한 임시 파일만 남음
 	assert_array(Array(_load_progress())).contains_exactly(["a"])
-	assert_int(GameSettings.last_load).is_equal(SafeConfig.Loaded.FROM_BACKUP)
+	assert_int(GameSettings.last_load).is_equal(SafeConfig.Loaded.FROM_TMP)
 
 
 func test_corrupt_progress_is_restored_from_backup_and_kept_aside() -> void:
@@ -276,3 +279,70 @@ func test_purchase_store_does_not_name_game_settings() -> void:
 		if not line.strip_edges().begins_with("#"):
 			code.append(line)
 	assert_bool("\n".join(code).contains("GameSettings")).is_false()
+
+
+# --- astra 설계 검토 (12-20) ---
+
+## 못 읽음(열기 오류)은 깨짐이 아니다: 아무것도 옮기거나 지우지 않고, 이번 실행은 저장하지 않는다.
+func test_unreadable_progress_is_left_alone_and_saving_is_blocked() -> void:
+	var path := GameSettings.settings_path
+	_save_progress(["a"])
+	_save_progress(["a", "b"])
+	DirAccess.rename_absolute(path, path + ".keep")
+	DirAccess.make_dir_absolute(path)  # 열 수 없는 본 파일 (폴더)
+	_load_progress()
+	assert_int(GameSettings.last_load).is_equal(SafeConfig.Loaded.IO_ERROR)
+	assert_bool(GameSettings.save_blocked).is_true()
+	assert_int(GameSettings.save_settings()).is_not_equal(OK)
+	assert_bool(FileAccess.file_exists(SafeConfig.corrupt_path(path))).is_false()  # 치우지 않음
+	assert_bool(FileAccess.file_exists(SafeConfig.backup_path(path))).is_true()  # 백업도 그대로
+	DirAccess.remove_absolute(path)
+	DirAccess.rename_absolute(path + ".keep", path)
+	assert_array(Array(_load_progress())).contains_exactly(["a", "b"])  # 다음 실행에 그대로 읽힘
+	assert_bool(GameSettings.save_blocked).is_false()
+
+
+## 본 파일만 없어지고 백업이 멀쩡하면 백업을 쓴다 (.corrupt가 없어도).
+func test_missing_main_with_good_backup_uses_the_backup() -> void:
+	var path := GameSettings.settings_path
+	_save_progress(["a"])
+	_save_progress(["a", "b"])
+	DirAccess.remove_absolute(path)
+	assert_array(Array(_load_progress())).contains_exactly(["a"])
+	assert_int(GameSettings.last_load).is_equal(SafeConfig.Loaded.FROM_BACKUP)
+
+
+## 두 번째로 깨져도 처음 치운 .corrupt는 지우지 않는다.
+func test_second_corruption_keeps_the_first_corrupt_copy() -> void:
+	var path := GameSettings.settings_path
+	_save_progress(["a"])
+	_save_progress(["a", "b"])
+	_write(path, "first broken [")
+	_load_progress()
+	_save_progress(["a", "c"])
+	_write(path, "second broken [")
+	_load_progress()
+	assert_str(FileAccess.get_file_as_string(SafeConfig.corrupt_path(path))).is_equal("first broken [")
+	assert_str(FileAccess.get_file_as_string(SafeConfig.corrupt_path2(path))).is_equal("second broken [")
+
+
+## 구매 파일은 처음부터 확인 글을 썼다: 확인 글 없는 구매 파일은 깨진 것으로 (소유를 열지 않음).
+func test_purchase_file_without_checksum_is_not_trusted() -> void:
+	_save_progress(["a"])
+	_write(PurchaseStore.path(GameSettings.settings_path), "[store]\nowned=true\nsource=\"play\"\n")
+	_load_progress()
+	assert_bool(GameSettings.full_unlocked).is_false()
+	assert_bool(PurchaseStore.needs_recheck).is_true()
+
+
+## 구매 파일을 옮기는 도중 꺼짐: 확인된 임시 파일은 가장 새 저장이라 그대로 믿는다 (백업처럼 닫지 않음).
+func test_purchase_temp_file_is_the_latest_save() -> void:
+	GameSettings.full_unlocked = true
+	PurchaseStore.source = PurchaseStore.SOURCE_PLAY
+	_save_progress(["a"])
+	var store := PurchaseStore.path(GameSettings.settings_path)
+	DirAccess.rename_absolute(store, SafeConfig.tmp_path(store))
+	GameSettings.full_unlocked = false
+	_load_progress()
+	assert_bool(GameSettings.full_unlocked).is_true()
+	assert_bool(PurchaseStore.needs_recheck).is_false()
