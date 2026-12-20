@@ -1,6 +1,6 @@
 class_name PilsalCounterFill
 extends Node2D
-## 시마즈 돌진 반격 박자 띠 (12-20 메인 ①, 사용자 "반격을 하게 판이 안깔려 랜덤"): 돌진 다리마다 시마즈 → 영웅 길 가운데로
+## 시마즈 돌진 반격 박자 띠 (12-20 메인 ①, 사용자 "반격을 하게 판이 안깔려 랜덤"): 돌진 다리마다 시마즈 → 돌진 길 끝까지 가운데로
 ## 먹이 차오른다 (사임당 틀: 붓 그림만, 겹 적게, 한 박자). 뒤는 먹, 붓끝 머리 쪽은 불빛 주황 — 다 찬 순간 길 전체가
 ## 한지·금빛으로 한 번 번쩍 = 반격 창이 열리는 순간 (3번 단추도 같은 때 빛남, SkillButtonDrawer).
 ## 가짜 다리(페인트·꺾임)는 같은 빠르기로 오르다 중간에 멎고 머리가 먹으로 마른다 — 다 안 참 = 반격하지 마라.
@@ -52,7 +52,10 @@ func _draw() -> void:
 	if k <= 0.01:
 		return
 	var a := e.global_position
-	var b: Vector2 = e.get_meta(PilsalRange.CENTER)
+	var c: Vector2 = e.get_meta(PilsalRange.CENTER)
+	var dir := (c - a).normalized() if c.distance_squared_to(a) > 1.0 else Vector2.DOWN
+	var reach := e.attack.data.length if e.attack.data and e.attack.data.length > 0.0 else 0.0
+	var b := a + dir * maxf(reach, a.distance_to(c) + 60.0)  # 돌진 길이 끝까지 (12-20 영상: 영웅까지만이면 몸에 가려 짧음)
 	var head := a.lerp(b, k)
 	var full := stop >= 1.0 and now >= to_t
 	var halted := stop < 1.0 and k >= stop - 0.001
