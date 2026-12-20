@@ -40,11 +40,11 @@ func _draw() -> void:
 	for i in embers.size():
 		var f := 0.55 + 0.45 * sin(_t * (3.0 + i * 0.7) + i * 1.9)
 		var at := embers[i] * h
-		var len := h * (0.035 + 0.015 * float(i % 3))
+		var seg_len := h * (0.035 + 0.015 * float(i % 3))
 		var p0 := at
 		for j in 3:
 			var ang := -0.6 + 1.2 * fposmod(sin(float(i * 7 + j * 3)) * 43758.5, 1.0) + (0.0 if j % 2 == 0 else PI * 0.5)
-			var p1 := p0 + Vector2.from_angle(ang) * len / 3.0
+			var p1 := p0 + Vector2.from_angle(ang) * seg_len / 3.0
 			b.stroke(p0, p1, h * 0.012, Color(EMBER, EMBER.a * 0.6 * f))  # 번진 테
 			b.stroke(p0, p1, h * 0.005, Color(EMBER_CORE, EMBER_CORE.a * f))  # 가운데 빛
 			p0 = p1
