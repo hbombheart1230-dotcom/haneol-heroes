@@ -6,14 +6,14 @@ const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 ## 고해상 render_scale (크기 기준표 12-13, 네 영웅 평균 키 기준) — 구현 식을 다시 셈하지 않고 고정 값으로.
 const HIRES := {
-	"res://data/enemies/yodong_murongxi.tres": 5.0,  # 12-16 얼음 거인: 커진 뒤(250) 늘림 ≈1
+	"res://data/enemies/yodong_murongxi.tres": 5.4,  # 12-20 거인 키 ≈410 맞춤(사용자 승인)으로 5.0→5.4 (12-16 얼음 거인: 커진 뒤 늘림 ≈1)
 	"res://data/enemies/four_garrisons_chief.tres": 3.5,
 	"res://data/enemies/tsushima_pirate_chief.tres": 5.0,  # 12-16 거인 255
 	"res://data/enemies/silla_relief_chief.tres": 3.25,
 	"res://data/enemies/noryang_shimazu.tres": 3.40625,
 	"res://data/enemies/chochungdo2_mantis.tres": 3.5,
 	"res://data/enemies/mukpodo_squirrel.tres": 3.40625,
-	"res://data/enemies/myeongnyang_kurushima.tres": 3.5,
+	"res://data/enemies/myeongnyang_kurushima.tres": 4.6,  # 12-20 거인 키 맞춤 3.5→4.6
 }
 ## 4기술로 줄인 대장의 서로 다른 3D 동작 수 (12-13 북방2: 오시와케 = 베기·돌진·외침·찌르기, 구루시마 = 칼·화포·갈고리, 필살 물때 포격은 화포와 같은 동작).
 const NEED := {"res://data/enemies/silla_relief_chief.tres": 4, "res://data/enemies/myeongnyang_kurushima.tres": 3}
