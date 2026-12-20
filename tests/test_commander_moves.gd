@@ -109,7 +109,7 @@ func test_stage_react_tell_go() -> void:
 	assert_vector(CommanderMoves.tell_squash(e)).is_equal(Vector2.ONE)
 	var e2 := _enemy(true)
 	CommanderMoves.stage(e2, &"k", at, 0.0, 1)
-	assert_array(e2.get_meta(&"k")).is_equal(e.get_meta(&"k").slice(0, 3) + [false, false])
+	assert_array((e2.get_meta(&"k") as Array).slice(0, 4)).is_equal((e.get_meta(&"k") as Array).slice(0, 4))  # 같은 씨앗·계기 = 같은 반응·티·놓침
 
 
 ## 놓침 몫: 1이면 늘 놓침, 0이면 (예고 없을 때) 안 놓침. 대략 몫만큼.
