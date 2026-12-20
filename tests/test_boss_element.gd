@@ -30,7 +30,7 @@ func test_switch_default_now() -> void:
 		if String(it.get("id", "")) == "boss_element":
 			found = true
 			assert_int(int(it["default"])).is_equal(0)
-			assert_array(it["parts"][0]["values"]).is_equal([false, true])
+			assert_array(it["values"]).is_equal([false, true])
 	assert_bool(found).is_true()
 	assert_bool((load(BossElementSwitch.PATH) as BossElementSwitch).on).is_false()
 
