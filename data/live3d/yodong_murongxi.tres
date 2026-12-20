@@ -1,6 +1,31 @@
 [gd_resource type="Resource" script_class="Live3DHeroData" format=3]
 
 [ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_7rh7t"]
+[ext_resource type="Script" path="res://scripts/data/live3d_state_look_data.gd" id="look_script"]
+
+[sub_resource type="Resource" id="State_look"]
+script = ExtResource("look_script")
+on_giant = true
+tint = Color(0.8, 0.88, 0.95, 1)
+tint_amount = 0.55
+keep_shade = 0.85
+grain_color = Color(0.95, 0.98, 1, 1)
+grain_amount = 0.3
+grain_scale = 38.0
+crack_color = Color(0.93, 0.97, 1, 0.85)
+crack_scale = 4.5
+crack_width = 0.035
+crack_glow = 0.35
+rim_color = Color(0.72, 0.86, 1, 1)
+rim_amount = 0.55
+rim_power = 2.5
+spec = 0.85
+rough = 0.35
+reveal_soft = 0.05
+reveal_brush = 0.16
+front_color = Color(0.9, 0.96, 1, 1)
+front_glow = 0.9
+
 
 [resource]
 script = ExtResource("1_7rh7t")
@@ -122,4 +147,5 @@ ink = {
 }
 turn_speed = 6.0
 run_px_per_sec = 72.4
+state_look = SubResource("State_look")
 upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

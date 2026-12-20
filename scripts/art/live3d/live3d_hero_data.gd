@@ -83,3 +83,5 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 				c["end"] = float(c["times"][-1])
 		d.clips.append(c)
 	return d
+## 상태별 몸 재질 (12-20: 모용희 얼음 거인·소다 불타는 배, Live3DStateLook). 비면 원래 재질.
+@export var state_look: Live3DStateLookData

@@ -50,6 +50,7 @@ func setup(d: Live3DHeroData, durations: Dictionary, model: Node3D = null) -> vo
 	if model == null:
 		model = (load(d.model_path) as PackedScene).instantiate()
 	pivot.add_child(model)
+	Live3DStateLook.apply(model, d)  # 상태별 몸 재질 (얼음 거인·불타는 배, 12-20)
 	if not d.rigid.is_empty():  # 무기 손뼈 고정 (시험: 굽기 도구 것을 그대로, 실제 전환 땐 가져오기 단계로)
 		load("res://tools/bake/rigid_weapon.gd").apply(model, d.rigid)
 	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer

@@ -41,6 +41,17 @@ static func grown(e: Enemy) -> bool:
 	return g != null and g.stage >= 3
 
 
+## 변신 모습 정도 (0 = 아직, 커지는 동안 0~1, 다 크면 1): 변신 뒤 몸 재질(Live3DStateLook)이 쓴다.
+static func progress(e: Enemy) -> float:
+	var g := of(e)
+	if g == null or g.stage < 2:
+		return 0.0
+	if g.stage >= 3:
+		return 1.0
+	var grow_at := g.data.omen_delay + g.data.omen_time
+	return clampf((g.t - grow_at) / maxf(g.data.grow_time, 0.01), 0.0, 1.0)
+
+
 ## 광폭 외침 (BossFrenzy._roar): 자료가 있고 아직이면 변신을 건다.
 static func start(e: Enemy) -> void:
 	var d := data_of(e)
@@ -98,6 +109,7 @@ func _set_size(k: float) -> void:
 	boss.art_mult = _art0 * lerpf(1.0, data.look_mult, s)
 	boss.size_mult = _size0 * lerpf(1.0, data.body_mult, s)
 	BossInk.fit_giant(boss)  # 커지는 만큼 테두리는 얇게 (화면 두께 그대로, 12-20)
+	Live3DStateLook.reveal(boss, k)  # 몸이 발끝부터 얼음으로 번져 오름 (12-20 모용희 얼음 거인)
 
 
 func _live() -> bool:

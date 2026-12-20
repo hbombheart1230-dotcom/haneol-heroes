@@ -185,6 +185,7 @@ static func _wire(e: Enemy, d: Live3DHeroData, rig: Node) -> void:
 	e.sprite.scale = Vector2.ONE * EnemySprite.base_scale(e)
 	BossInk.fit_giant(e)  # 초거대 테두리 화면 두께를 사람 대장과 같게 (12-20)
 	e.set_meta(META, rig)
+	Live3DStateLook.reveal(e, GiantForm.progress(e))  # 다시 쓰는 3D 화면: 변신 전이면 원래 몸으로
 	if not e.has_meta(RELEASE):
 		e.set_meta(RELEASE, true)
 		e.tree_exiting.connect(_release.bind(e), CONNECT_ONE_SHOT)
