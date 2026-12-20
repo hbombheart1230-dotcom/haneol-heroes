@@ -60,6 +60,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/jeongri/kalbaram.tres" id="jr_kalbaram"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/jeongri/uldolmok.tres" id="jr_uldolmok"]
 [ext_resource type="Texture2D" path="res://assets/vfx/yi/brush_stroke_body.png" id="brush_stroke"]
+[ext_resource type="Resource" path="res://data/heroes/look/yi_swing_pado.tres" id="pado_swing"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/fan.tres" id="yi_fan_layers"]
 
 [sub_resource type="Resource" id="Attack_yi"]
@@ -163,7 +164,8 @@ hit_band_grow = 0.35
 pillar_shake = 0.2
 pillar_sfx = &"mat_water"
 leave_path_tex = ExtResource("brush_stroke")
-brush_w_k = 0.55
+brush_w_k = 0.38
+brush_swing = ExtResource("pado_swing")
 sfx_layers = Array[StringName]([&"gugak_buk"])
 cast_anim = &"cast_dash"
 range_rings = false

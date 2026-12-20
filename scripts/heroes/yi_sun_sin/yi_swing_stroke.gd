@@ -47,6 +47,7 @@ static func brush_node(fx: Node2D) -> Node2D:
 		return fx
 	fx.set(&"swell_to", f.brush_grow)
 	fx.set(&"swell_in", f.brush_draw)
+	fx.set(&"body_in", f.brush_draw)  # 먹 용: 몸이 머리 뒤를 따라 그어짐 (다른 노드엔 없는 값이라 무시됨)
 	fx.set(&"linger", f.brush_after + f.brush_node_extra)
 	return fx
 
