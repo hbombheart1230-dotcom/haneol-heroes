@@ -7,6 +7,9 @@ var data: ElementStrokeData
 var _t := 0.0
 ## 가루마다 {at: 날 시각, pos, vel, size, rot, life}.
 var _bits: Array[Dictionary] = []
+## 바람 베임이 붙는 획 (머리를 따라감).
+var _stroke: ElementStrokeFx
+var _cut_size := Vector2.ZERO
 
 
 ## stroke의 붓끝이 지나는 자리들에서 n개 (그 획과 같은 부모·자리 기준).
@@ -40,6 +43,10 @@ static func along(parent: Node, d: ElementStrokeData, stroke: ElementStrokeFx, t
 		var sv := htan.rotated(stroke.side * d.travel * 0.8 + VfxRng.range_f(-0.5, 0.5)) * d.dust_speed.y * 1.2
 		fx._bits.append({"at": fx._t + d.snap2_delay, "pos": head2, "vel": sv,
 			"size": d.dust_size * size_k * d.snap_size_k * 0.8, "life": d.snap_life * 0.8, "snap": true})
+	if d.cut_tex:
+		fx._stroke = stroke
+		fx._cut_size = d.cut_size * size_k
+		fx._bits.append({"at": fx._t + d.cut_at, "life": d.cut_life, "cut": true})
 	return fx
 
 
@@ -67,6 +74,9 @@ func _draw() -> void:
 		if age < 0.0 or age >= life:
 			continue
 		var k := age / life
+		if b.get("cut", false):
+			_draw_cut(k)
+			continue
 		var v: Vector2 = b["vel"]
 		var at: Vector2 = b["pos"] + v * life * (1.0 - pow(1.0 - k, 2.0)) * 0.6  # 감속
 		var s: Vector2 = b["size"] * lerpf(1.0, 0.55, k)
@@ -76,3 +86,15 @@ func _draw() -> void:
 		var tx := data.snap_tex if b.get("snap", false) and data.snap_tex else data.dust_tex
 		draw_texture_rect(tx, Rect2(-s * 0.5, s), false, c)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 바람 베임: 매듭은 지금 획 머리, 붓털은 결 방향으로 뻗으며(0.85→1.2) 뒤 40%에서 빠짐.
+func _draw_cut(k: float) -> void:
+	if not is_instance_valid(_stroke):
+		return
+	var head := _stroke.point(1.0)
+	var tan := (head - _stroke.point(0.98)).normalized()
+	var s := Vector2(_cut_size.x * lerpf(0.85, 1.2, sqrt(k)), _cut_size.y)
+	draw_set_transform(head, tan.angle(), Vector2.ONE)
+	var c := Color(1, 1, 1, 1.0 - smoothstep(0.6, 1.0, k))
+	draw_texture_rect(data.cut_tex, Rect2(Vector2(-s.x * 0.12, -s.y * 0.5), s), false, c)

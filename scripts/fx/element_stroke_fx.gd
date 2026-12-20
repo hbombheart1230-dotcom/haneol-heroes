@@ -104,6 +104,13 @@ func moved(p: float = 1.0) -> float:
 
 ## 길 위 p(0~1)의 자리 (몸 기준).
 func point(p: float) -> Vector2:
+	if data == null or data.straighten <= 0.0:
+		return _arc(p)
+	return _arc(p).lerp(_arc(0.0).lerp(_arc(1.0), p), data.straighten)
+
+
+## 부채 호 위의 자리 (straighten 전).
+func _arc(p: float) -> Vector2:
 	var a := dir.angle() + shift + moved(p) + side * lerpf(-half, half, p)
 	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p)
 

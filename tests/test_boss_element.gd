@@ -63,7 +63,7 @@ func test_cone_stroke_stays_in_fan() -> void:
 		var s := strokes[k]
 		for i in 11:
 			var p := s.point(i / 10.0)
-			assert_float(p.length()).is_less_equal(190.0 * 1.15)
+			assert_float(p.length()).is_less_equal(190.0 * (1.07 + c.echo_flare))  # 바람 줄은 바깥으로 벌어짐 (echo_flare)
 			if k == 0:
 				assert_float(absf(p.angle_to(Vector2.DOWN))).is_less_equal(deg_to_rad(50.0) * c.sweep_k + 0.01)
 	parent.free()

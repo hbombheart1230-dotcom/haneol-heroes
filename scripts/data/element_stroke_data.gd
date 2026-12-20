@@ -33,6 +33,8 @@ extends Resource
 @export var travel_time: float = 0.132
 ## 꼬리는 travel의 이 몫만 나아감 (앞끝 1) — 굳은 초승달이 아니라 앞이 더 끌려 나가며 휘어짐.
 @export var travel_tail: float = 1.0
+## 호를 현(곧은 줄) 쪽으로 펴는 몫 (0 = 호 그대로). 바람 줄이 동심 호(물결)로 읽히지 않게 (12-20 메인).
+@export var straighten: float = 0.0
 @export_group("뒤따르는 획 (등급)")
 ## 등급(0~4)별 획 수 (본 획 포함). 보통 3 → 2, 어려움·지옥 4 → 3.
 @export var strokes_by_tier: PackedInt32Array = PackedInt32Array([1, 1, 2, 2, 3])
@@ -67,6 +69,12 @@ extends Resource
 ## 두 번째 터짐 (닿은 뒤 snap2_delay초, 나아간 획 머리에서): 수 (0 = 없음).
 @export var snap2_count: int = 0
 @export var snap2_delay: float = 0.075
+## 바람 베임 (12-20 메인 (가)): 닿은 뒤 cut_at초부터 cut_life초 동안 획 머리에 붙어 결 방향으로 찢겨 날리는 흰 붓털 한 장. null = 없음.
+@export var cut_tex: Texture2D
+## 크기 (px, 가로 = 결 방향). 뭉친 매듭(그림 왼쪽)이 머리에 오게 그림.
+@export var cut_size := Vector2(300, 120)
+@export var cut_at: float = 0.033
+@export var cut_life: float = 0.1
 
 
 func strokes(tier: int) -> int:
