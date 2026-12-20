@@ -154,7 +154,7 @@ func draw_patch(canvas: CanvasItem, batch: InkBatch, i: int) -> void:
 	var hero := host.player.global_position if host and host.player else Vector2.INF
 	var c := Vector2(data.patches[i].x, data.patches[i].y)
 	var r := data.patches[i].z
-	batch.blob(c, r, Color(data.grass_color, 0.22), i, 0.18, 0.62)
+	InkPaint.stain(canvas, c, r, Color(data.grass_color, 0.22), 0.62)  # 덩이 바탕: 먹 번짐 판 (단색 덩어리 대신, 12-20)
 	var stir := 1.0 if beside(i, hero) else 0.0  # 곁에 없는 덩이는 멈춤 (예전 0.25: 살랑임)
 	var speed := 3.0 + stir * 4.0
 	var amp := 10.0 * stir
