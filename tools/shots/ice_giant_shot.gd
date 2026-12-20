@@ -49,6 +49,7 @@ func _run() -> void:
 		sum += await _shot(out, "before_%d" % k)
 		n += 1
 	GiantForm.start(e)
+	physics_frame.connect(func() -> void: GiantForm.tick(e, 1.0 / Engine.physics_ticks_per_second) if is_instance_valid(e) else null)  # 바로 부른 우두머리엔 BossStaging이 없다
 	var d := GiantForm.data_of(e)
 	var grow_at := d.omen_delay + d.omen_time
 	await _wait(grow_at + 0.05)
