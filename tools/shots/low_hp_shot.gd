@@ -1,0 +1,68 @@
+extends SceneTree
+## 낮은 체력 알림 (12-21 안 ①) 전후 판·영상·그리기 호출: 같은 싸움 장면에서 체력 100% → 20%로 떨어뜨려
+## 왼쪽 위 띠 빨강·가장자리 붓 먹 번짐·진동 한 번을 본다. 영웅은 다치지 않게 두고 천천히 원을 그리며 끌고 다닌다.
+## godot --path . --resolution 720x1280 -s res://tools/shots/low_hp_shot.gd -- <out 폴더> [영웅 id=yi_sun_sin]
+## 결과: before.png·after.png (720x1280), v_###.png (360x640, 실속도 프레임), draws.txt, 줄 LOWHP <구간> draws_avg <n> draws_max <n>
+
+const STAGES := {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395", "shin_saimdang": &"chochungdo", "sejong": &"gyeongbokgung_1433"}
+const WINDOW := 2.5  # 재는 구간 (실제 초)
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var a := OS.get_cmdline_user_args()
+	var out: String = a[0]
+	var hero := String(a[1]) if a.size() > 1 else "yi_sun_sin"
+	DirAccess.make_dir_recursive_absolute(out)
+	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
+	seed(7)
+	var main: Node = await ShotStage.open(self, STAGES[hero], StringName(hero))
+	var player := main.get_node("Player") as Player
+	player.grant_invulnerability(99999.0)
+	player.health.current = player.health.max
+	await create_timer(7.0, true, false, true).timeout  # 물결 알림 띠가 지나고 졸병이 붙을 때까지
+	var frames: Array[Image] = []
+	var lines := PackedStringArray()
+	var full := await _window(player, frames, "full")
+	lines.append(full[0])
+	(full[1] as Image).save_png(out + "/before.png")
+	player.health.current = int(player.health.max * 0.2)  # 한 방에 20%로
+	Haptics.last = []
+	var low := await _window(player, frames, "low20")
+	lines.append(low[0])
+	lines.append("buzz %s haptics_on %s" % [str(Haptics.last), str(GameSettings.haptics_enabled)])
+	(low[1] as Image).save_png(out + "/after.png")
+	for i in frames.size():
+		frames[i].save_png("%s/v_%03d.png" % [out, i])
+	var fl := FileAccess.open(out + "/draws.txt", FileAccess.WRITE)
+	fl.store_string("\n".join(lines) + "\n")
+	fl.close()
+	for l in lines:
+		print("LOWHP " + l)
+	quit()
+
+
+## WINDOW 초 동안 매 프레임 그리기 호출을 재고 영상 프레임(반 크기)을 모은다. [결과 줄, 1.6초쯤의 큰 그림].
+func _window(player: Player, frames: Array[Image], tag: String) -> Array:
+	var t0 := Time.get_ticks_msec()
+	var n := 0
+	var sum := 0
+	var mx := 0
+	var shot: Image = null
+	while Time.get_ticks_msec() - t0 < int(WINDOW * 1000.0):
+		await RenderingServer.frame_post_draw
+		var now := Time.get_ticks_msec() - t0
+		player.set_move_input(Vector2.RIGHT.rotated(now / 1000.0 * 0.9) * 0.45)  # 천천히 원
+		var d := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		n += 1
+		sum += d
+		mx = maxi(mx, d)
+		var img := root.get_texture().get_image()
+		if shot == null and now >= 1600:
+			shot = img.duplicate()
+		img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
+		frames.append(img)
+	return ["%s frames %d draws_avg %.1f draws_max %d" % [tag, n, float(sum) / maxi(n, 1), mx], shot]

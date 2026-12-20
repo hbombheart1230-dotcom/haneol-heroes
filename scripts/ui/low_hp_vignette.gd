@@ -2,16 +2,14 @@ class_name LowHpVignette
 extends Node2D
 ## 체력이 낮으면 화면 가장자리가 먹색으로 숨 쉬듯 어두워진다 (붉은 인주는 적 위험 전용이라 쓰지 않는다).
 ## 화면 위가 아니라 월드의 바닥(Arena) 바로 위에 그려서, 적 예고·적·영웅·효과는 모두 이 위에 그려진다 (예고를 가리지 않음).
-## 화면 기준으로 그리려고 매 프레임 캔버스 변환의 역을 자기 변환으로 쓴다. 가장자리 그림은 한 번 만든 질감을 색만 바꿔 그린다.
+## 화면 기준으로 그리려고 매 프레임 캔버스 변환의 역을 자기 변환으로 쓴다. 가장자리는 붓 먹 얼룩(ink_wash)을 네 변에 늘어놓아 그린다 (12-21).
 ## 상태는 HpViewState, 수치는 HeroHpViewData.
 
 @export var player: Player
 var view := HpViewState.new()
-var _tex: ImageTexture
-var _tex_key := Vector3.ZERO  # 화면 너비·높이·깊이: 달라질 때만 다시 만든다
-## 안쪽 금빛 띠 질감 (가장자리에서 조금 들어간 곳이 가장 짙고 양쪽으로 옅어짐 — 곧은 경계선 없이).
-var _band: ImageTexture
-var _band_key := Vector3.ZERO
+## 가장자리 먹 얼룩 자리 (화면 너비·높이·깊이가 달라질 때만 다시 만든다).
+var _blot_list: Array = []
+var _blot_key := Vector3.ZERO
 var _last_a: float = 0.0
 ## 다음 심장 소리까지 남은 실제 초 (DeathBeatData.heartbeat_below 아래일 때만 센다).
 var _beat_left: float = 0.0
@@ -54,52 +52,55 @@ func _draw() -> void:
 	if a <= 0.0:
 		return
 	var vp := get_viewport_rect().size
-	var tex := _edge_texture(vp, view.data.edge_depth)
 	var c := view.data.edge_color
-	var db := DeathBeatData.get_default()  # 두 겹: 바깥 먹빛(밝은 바닥) + 안쪽으로 들인 금빛(어두운 바닥)
-	draw_texture_rect(tex, Rect2(Vector2.ZERO, vp), false, Color(db.edge_dark, a * db.edge_dark_mult))
-	draw_texture_rect(_band_texture(vp, view.data.edge_depth, db.low_gold_inset), Rect2(Vector2.ZERO, vp), false, Color(c.r, c.g, c.b, a))
+	var db := DeathBeatData.get_default()  # 두 겹: 안쪽으로 조금 더 번진 금빛(어두운 바닥) 위에 바깥 먹빛(밝은 바닥)
+	var gold := Color(c.r, c.g, c.b, a * BLOT_ALPHA)
+	var dark := Color(db.edge_dark, a * db.edge_dark_mult * BLOT_ALPHA)
+	var blots := _blots(vp, view.data.edge_depth)
+	for b: Array in blots:  # 같은 붓 그림 하나라 그리기 묶음이 이어진다
+		draw_texture_rect(BLOT, (b[0] as Rect2).grow((b[0] as Rect2).size.x * (GOLD_GROW + db.low_gold_inset)), false, gold, b[1])
+	for b: Array in blots:
+		draw_texture_rect(BLOT, b[0], false, dark, b[1])
 
 
-## 가장자리에서 안쪽으로 옅어지는 흰색(투명도) 질감. 깊이는 짧은 쪽 변의 비율.
-func _edge_texture(vp: Vector2, depth: float) -> ImageTexture:
+## 가장자리 먹 번짐 붓 그림 (맨 도형·그라디언트 사각형 대신, 12-21 사용자 안 ①): 화면 밖에 중심을 둔 먹 얼룩을 네 변을 따라 늘어놓아
+## 안쪽으로 깊이(짧은 변 × depth)만큼만 번져 들어온다. 크기·자리 흔들림은 고정 무늬 (난수 없음 — 시뮬 결정성).
+const BLOT := preload("res://assets/vfx/ink_wash.png")
+## 겹친 얼룩이 쌓이니 한 장의 투명도를 낮춘다 (전체 세기 ≈ 예전 띠).
+const BLOT_ALPHA := 0.55
+## 금빛 겹이 먹빛보다 안쪽으로 더 번지는 몫 (얼룩 크기 비율).
+const GOLD_GROW := 0.06
+const JITTER := [0.0, 0.37, -0.21, 0.52, -0.44, 0.13, -0.3, 0.46]
+
+
+## [Rect2, transpose] 목록. 화면 크기·깊이가 같으면 다시 만들지 않는다.
+func _blots(vp: Vector2, depth: float) -> Array:
 	var key := Vector3(vp.x, vp.y, depth)
-	if _tex != null and key == _tex_key:
-		return _tex
-	const N := 64
+	if not _blot_list.is_empty() and key == _blot_key:
+		return _blot_list
+	_blot_key = key
+	_blot_list = []
 	var d := minf(vp.x, vp.y) * depth
-	_tex = ImageTexture.create_from_image(_profile(vp, d, N, 0.0))
-	_tex_key = key
-	return _tex
-
-
-## 안쪽 금빛 띠: 가장자리에서 짧은 변의 inset 비율만큼 들어간 곳이 가장 짙다 (양쪽으로 부드럽게 옅어짐).
-func _band_texture(vp: Vector2, depth: float, inset: float) -> ImageTexture:
-	var key := Vector3(vp.x, vp.y, depth * 1000.0 + inset)
-	if _band != null and key == _band_key:
-		return _band
-	var d := minf(vp.x, vp.y) * depth
-	var peak := clampf(inset / maxf(depth, 0.001), 0.05, 0.9)
-	_band = ImageTexture.create_from_image(_profile(vp, d, 64, peak))
-	_band_key = key
-	return _band
-
-
-## 투명도 질감: peak 0이면 가장자리가 가장 짙고 안쪽으로 옅어짐, peak > 0이면 그 깊이 비율에서 가장 짙은 띠.
-static func _profile(vp: Vector2, d: float, n: int, peak: float) -> Image:
-	var fx := maxf(d / maxf(vp.x, 1.0), 0.001)
-	var fy := maxf(d / maxf(vp.y, 1.0), 0.001)
-	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-	for y in n:
-		for x in n:
-			var u := (x + 0.5) / n
-			var v := (y + 0.5) / n
-			var t := clampf(minf(minf(u, 1.0 - u) / fx, minf(v, 1.0 - v) / fy), 0.0, 1.0)
-			var a := 1.0 - smoothstep(0.0, 1.0, t)
-			if peak > 0.0:
-				a = smoothstep(0.0, peak, t) * (1.0 - smoothstep(peak, 1.0, t))
-			img.set_pixel(x, y, Color(1, 1, 1, a))
-	return img
+	var size := d * 2.3  # 얼룩 지름: 가운데가 화면 밖 → 안쪽으로 d쯤 번져 들어온다
+	var step := size * 0.55
+	var i := 0
+	for side in 4:
+		var along := vp.x if side < 2 else vp.y
+		var n := int(ceil(along / step)) + 1
+		for k in n:
+			var j: float = JITTER[i % JITTER.size()]
+			var t := (k + 0.5 * j) * along / float(n - 1)
+			var s := size * (1.0 + 0.18 * j)
+			var out := s * (0.5 - 0.06 * j) - d * 0.92  # 중심이 화면 밖으로 나간 거리
+			var ctr: Vector2
+			match side:
+				0: ctr = Vector2(t, -out)
+				1: ctr = Vector2(t, vp.y + out)
+				2: ctr = Vector2(-out, t)
+				_: ctr = Vector2(vp.x + out, t)
+			_blot_list.append([Rect2(ctr - Vector2(s, s) * 0.5, Vector2(s, s)), i % 2 == 1])
+			i += 1
+	return _blot_list
 
 
 ## 체력이 낮으면 숨쉬기 한 번마다 낮은 북 한 번 (심장 소리, 16.1 안 '다'). 체력이 올라가거나 쓰러지면 멈춘다.

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 영웅 체력 표시 (F6): 발밑 띠는 맞았을 때·반 아래일 때만, 회복은 천천히 차오름, 30% 아래 가장자리는 먹색 숨쉬기 (붉은 색 금지).
+## 영웅 체력 표시 (F6): 발밑 띠는 맞았을 때·반 아래일 때만, 회복은 천천히 차오름, 25% 아래 가장자리는 붓 먹 번짐 숨쉬기 (붉은 색 금지, 12-21 경계 30→25%).
 
 
 ## main 장면을 붙이는 시험이 있어 시작 화면·여는 영상을 본 것으로 둔다. 안 그러면 시험은 다 통과해도 Godot이 끝나지 않았다
@@ -60,7 +60,7 @@ func test_edge_only_below_low_threshold_and_breathes() -> void:
 	var v := _view()
 	for i in 200:
 		v.tick(0.016, 31, 100)
-	assert_float(v.edge_alpha()).is_equal(0.0)  # 30% 이상은 없다
+	assert_float(v.edge_alpha()).is_equal(0.0)  # 경계(25%) 이상은 없다
 	var vals: Array[float] = []
 	for i in 300:
 		v.tick(0.016, 10, 100)
@@ -121,10 +121,37 @@ func test_hidden_views_do_not_redraw_and_vignette_reuses_its_texture() -> void:
 	await get_tree().process_frame
 	assert_float(edge.alpha_now()).is_equal(0.0)  # 가득 찬 체력: 안 보임
 	assert_float(bar._last_a).is_equal(0.0)
-	var vp := Vector2(1080, 1920)
-	var t1 := edge._edge_texture(vp, 0.3)
-	assert_object(edge._edge_texture(vp, 0.3)).is_same(t1)  # 같은 크기면 다시 만들지 않음
-	assert_object(edge._edge_texture(Vector2(800, 600), 0.3)).is_not_same(t1)
+	var vp := Vector2(720, 1280)
+	var b1 := edge._blots(vp, 0.3)
+	assert_object(edge._blots(vp, 0.3)).is_same(b1)  # 같은 크기면 다시 만들지 않음
+	assert_object(edge._blots(Vector2(800, 600), 0.3)).is_not_same(b1)
+
+
+## 가장자리는 붓 먹 얼룩 (12-21: 맨 도형·그라디언트 사각형 금지): 얼룩 중심은 모두 화면 밖, 안쪽으로는 깊이쯤만 번져
+## 싸움 자리(가운데)는 덮지 않는다. 네 변을 빈틈없이 따라간다.
+func test_edge_is_brush_blots_that_stay_at_the_rim() -> void:
+	var edge := LowHpVignette.new()
+	var vp := Vector2(720, 1280)
+	var depth := 0.3
+	var d := minf(vp.x, vp.y) * depth
+	var blots := edge._blots(vp, depth)
+	assert_int(blots.size()).is_greater(12)
+	var screen := Rect2(Vector2.ZERO, vp)
+	var core := screen.grow(-d * 1.15)  # 가운데 싸움 자리
+	for b: Array in blots:
+		var r := b[0] as Rect2
+		assert_bool(screen.has_point(r.get_center())).override_failure_message(str(r)).is_false()
+		var reach := r.size.x * 0.5  # 원 얼룩의 반지름
+		var p := r.get_center().clamp(core.position, core.end)
+		assert_float(p.distance_to(r.get_center())).override_failure_message(str(r)).is_greater(reach)
+	for x in range(0, int(vp.x), 40):  # 위 변 빈틈 없음
+		var hit := false
+		for b: Array in blots:
+			var r := b[0] as Rect2
+			if r.get_center().distance_to(Vector2(x, 4)) < r.size.x * 0.45:
+				hit = true
+		assert_bool(hit).override_failure_message("gap at x=%d" % x).is_true()
+	edge.free()
 
 
 ## 가장자리는 카메라가 다 움직인 뒤 그리기 직전에 화면에 맞춘다 (_process에서 맞추면 한 프레임 늦어 흔들림 때 가장자리가 깜박임).
