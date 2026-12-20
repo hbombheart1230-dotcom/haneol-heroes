@@ -16,7 +16,7 @@ func after_test() -> void:
 	VfxRng.reset()
 
 
-func _set(life: float = 1.0) -> AuraStrokeSet:
+func _stroke_set(life: float = 1.0) -> AuraStrokeSet:
 	var s := AuraStrokeSet.new()
 	s.life = life
 	s.on_frac = 0.25
@@ -32,7 +32,7 @@ func _set(life: float = 1.0) -> AuraStrokeSet:
 ## 사임당식 삶: 칠해지며 길이가 자라고, 끝에 마르며 옅어지고, 다 마르면 빠진다.
 func test_stroke_draws_on_then_dries_then_leaves() -> void:
 	var a := AuraStrokes.new()
-	a.add(_set(), Vector2.ZERO, 10.0)
+	a.add(_stroke_set(), Vector2.ZERO, 10.0)
 	var it: Dictionary = a.items[0]
 	it["life"] = 1.0
 	assert_float(AuraStrokes.drawn(it)).is_equal(0.0)
@@ -52,7 +52,7 @@ func test_stroke_draws_on_then_dries_then_leaves() -> void:
 
 func test_count_is_capped_and_rate_carries_over() -> void:
 	var a := AuraStrokes.new()
-	var s := _set()
+	var s := _stroke_set()
 	s.rate = 4.0
 	assert_int(a.due(s, 1.0, 0.1)).is_equal(0)  # 0.4개 → 다음 틱으로
 	assert_int(a.due(s, 1.0, 0.2)).is_equal(1)  # 0.4 + 0.8 = 1.2
@@ -65,7 +65,7 @@ func test_count_is_capped_and_rate_carries_over() -> void:
 ## 소용돌이 획: 돌며 오른다 (나아가는 쪽 = 도는 쪽).
 func test_orbit_turns_and_rises() -> void:
 	var a := AuraStrokes.new()
-	a.add_orbit(_set(2.0), Vector2.ZERO, 10.0, 0.0, 2.0, 1.0, 0.35, 10.0)
+	a.add_orbit(_stroke_set(2.0), Vector2.ZERO, 10.0, 0.0, 2.0, 1.0, 0.35, 10.0)
 	var p0: Vector2 = a.items[0]["p"]
 	a.step(0.3)
 	var p1: Vector2 = a.items[0]["p"]
