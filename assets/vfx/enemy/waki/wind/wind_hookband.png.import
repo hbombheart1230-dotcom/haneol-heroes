@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cs5a27xgcsfgl"
-path="res://.godot/imported/wind_streaks.png-7310ee456fbd8a7073274a433a5d46a2.ctex"
+uid="uid://debfmtn2trkq2"
+path="res://.godot/imported/wind_hookband.png-c4e2d56ddb82865c4a7af10e13c7d58e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/enemy/waki/wind/wind_streaks.png"
-dest_files=["res://.godot/imported/wind_streaks.png-7310ee456fbd8a7073274a433a5d46a2.ctex"]
+source_file="res://assets/vfx/enemy/waki/wind/wind_hookband.png"
+dest_files=["res://.godot/imported/wind_hookband.png-c4e2d56ddb82865c4a7af10e13c7d58e.ctex"]
 
 [params]
 

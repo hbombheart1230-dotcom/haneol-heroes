@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cysxlmst1adap"
-path="res://.godot/imported/hook_band.png-e48ceb5567c336557a7ea88a80107e18.ctex"
+uid="uid://dkgfpb4ugs2i2"
+path="res://.godot/imported/wind_fan.png-dce5382a447e442933cbbd05a750522a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/enemy/kurushima_hero/typhoon/hook_band.png"
-dest_files=["res://.godot/imported/hook_band.png-e48ceb5567c336557a7ea88a80107e18.ctex"]
+source_file="res://assets/vfx/enemy/waki/wind/wind_fan.png"
+dest_files=["res://.godot/imported/wind_fan.png-dce5382a447e442933cbbd05a750522a.ctex"]
 
 [params]
 

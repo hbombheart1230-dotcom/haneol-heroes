@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cnh0rw7l3g7ki"
-path="res://.godot/imported/wind_cut.png-8dd57701e2b97113e71a8bb71c975c80.ctex"
+uid="uid://dr7pn78f47vb2"
+path="res://.godot/imported/wind_gale.png-ca4d0f04a9419fca72c54decbee9cfdd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/enemy/waki/wind/wind_cut.png"
-dest_files=["res://.godot/imported/wind_cut.png-8dd57701e2b97113e71a8bb71c975c80.ctex"]
+source_file="res://assets/vfx/enemy/waki/wind/wind_gale.png"
+dest_files=["res://.godot/imported/wind_gale.png-ca4d0f04a9419fca72c54decbee9cfdd.ctex"]
 
 [params]
 

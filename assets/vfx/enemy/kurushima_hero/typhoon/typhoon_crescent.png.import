@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwmx5k76umeal"
-path="res://.godot/imported/hook_bite.png-5dee475135656ec899300be39550c110.ctex"
+uid="uid://b2f01h81be1x6"
+path="res://.godot/imported/typhoon_crescent.png-d65c8150892c3e9861cae21cb0e67a41.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/enemy/kurushima_hero/typhoon/hook_bite.png"
-dest_files=["res://.godot/imported/hook_bite.png-5dee475135656ec899300be39550c110.ctex"]
+source_file="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_crescent.png"
+dest_files=["res://.godot/imported/typhoon_crescent.png-d65c8150892c3e9861cae21cb0e67a41.ctex"]
 
 [params]
 

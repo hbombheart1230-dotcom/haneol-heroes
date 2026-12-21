@@ -182,3 +182,28 @@ func test_late_does_nothing_without_data_or_radius() -> void:
 	d.radius = 0.0
 	BossElementFx.late(fx, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
 	assert_float(fx.element.late_k).is_equal(1.0)
+
+
+## 12-21: decal_layers·ink_shadow는 세트가 art_layers를 켰을 때만 본 값으로 — 끄면 원래 값 그대로 (기존 세트 영향 없음).
+func test_swap_layers_only_when_asked() -> void:
+	var old_art := SkillVfxData.new()
+	old_art.decal = PlaceholderTexture2D.new()
+	old_art.decal_layers = 0
+	old_art.ink_shadow = Color(0, 0, 0, 0.6)
+	old_art.piece_count = 6
+	var to := SkillVfxData.new()
+	to.decal = PlaceholderTexture2D.new()
+	var set_a := BossElementSet.new()
+	set_a.art_swap = {old_art.decal: to}
+	var a := set_a.swap_art(old_art)
+	assert_int(a.decal_layers).is_equal(0)
+	assert_float(a.ink_shadow.a).is_equal_approx(0.6, 0.001)
+	var set_b := BossElementSet.new()
+	set_b.art_swap = {old_art.decal: to}
+	set_b.art_layers = true
+	var b := set_b.swap_art(old_art)
+	assert_int(b.decal_layers).is_equal(1)
+	assert_float(b.ink_shadow.a).is_equal_approx(0.0, 0.001)
+	assert_int(b.piece_count).is_equal(0)
+	assert_int(a.piece_count).is_equal(6)
+	assert_int(old_art.decal_layers).is_equal(0)

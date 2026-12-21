@@ -180,8 +180,6 @@ script = ExtResource("3_vfx")
 decal = ExtResource("n_slam")
 paint_sweep = 1.0
 paint_from = 0.0
-decal_time = 0.95
-decal_layers = 3
 glow = 0.15
 glow_color = Color(0.7, 0.74, 0.78, 1)
 
@@ -231,6 +229,9 @@ cone_art = SubResource("V_swing_full")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 art_own_colour = true
+art_life_mul = {
+ExtResource("o_slam"): 1.7
+}
 ; 효과 볼륨 12-22: 친 뒤 바닥 자국 = 눈 튐 (snow_ground, 방사형 끊어 찍은 획 + 눈 덩이 점) — 내려찍기 떨어진 자리
 late = SubResource("LateStack")
 late_k = 1.0
