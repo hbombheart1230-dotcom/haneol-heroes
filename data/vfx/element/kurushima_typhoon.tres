@@ -6,6 +6,7 @@
 ; 화포 한 방: 그을음 한 획 + 불똥이 둘레를 감아 그어지고 비바람 3(4)갈래가 쓸려 나감. 뱃전 갈고리: 쇠사슬 띠 + 띠를 따라 비바람 줄.
 ; 물기둥(물때 표시·단계 넘김)은 회오리로 (12-21 무게: 회록 빛 +25%, 그림이 아니라 glow_color, 물 위에서 읽히게).
 ; 12-21 새 그림 8~10: 갈고리 띠 typhoon_hookband·물림 typhoon_hookbite·비바람 줄 typhoon_rainband (회록으로 구워 그림, ramp 없음). 색 = 먹 + 회록(#5E6B5A~#B8C2B4) + 비 흰빛 (청록·보라·빨강 없음).
+; 12-21 무게: art_layers 켬 — 새 그림 본마다 겹 1·같은 모양 회록 먹 그림자 Color(0.05,0.07,0.05) 알파 0.55·크기 1.05 (물림은 알파 0.45).
 ; art_swap: 지금 그림의 몸 그림 → 원소 본 (크기·시간은 원래 그림 그대로, null = 뺌, 본에 그림 없음 = 그림 그대로 결만).
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
@@ -129,6 +130,9 @@ script = ExtResource("3_vfx")
 strip = ExtResource("t_hook")
 glow = 0.2
 glow_color = Color(0.37, 0.42, 0.35, 1)
+decal_layers = 1
+ink_shadow = Color(0.05, 0.07, 0.05, 0.55)
+ink_shadow_size = 1.05
 
 [sub_resource type="Resource" id="V_bite"]
 script = ExtResource("3_vfx")
@@ -138,6 +142,9 @@ paint_from = 0.22
 paint_out = true
 glow = 0.2
 glow_color = Color(0.37, 0.42, 0.35, 1)
+decal_layers = 1
+ink_shadow = Color(0.05, 0.07, 0.05, 0.45)
+ink_shadow_size = 1.05
 
 [sub_resource type="Resource" id="V_whirl"]
 script = ExtResource("3_vfx")
@@ -149,6 +156,9 @@ paint_spiral = 0.6
 decal_spin = 0.8
 glow = 0.1
 glow_color = Color(0.46, 0.53, 0.44, 1)
+decal_layers = 1
+ink_shadow = Color(0.05, 0.07, 0.05, 0.55)
+ink_shadow_size = 1.05
 
 [sub_resource type="Resource" id="V_cres"]
 script = ExtResource("3_vfx")
@@ -157,6 +167,9 @@ paint_sweep = 0.8
 paint_from = -0.4
 glow = 0.15
 glow_color = Color(0.37, 0.42, 0.35, 1)
+decal_layers = 1
+ink_shadow = Color(0.05, 0.07, 0.05, 0.55)
+ink_shadow_size = 1.05
 
 [sub_resource type="Resource" id="V_cannon"]
 script = ExtResource("3_vfx")
@@ -165,6 +178,9 @@ paint_sweep = 0.6
 paint_from = 0.42
 glow = 0.25
 glow_color = Color(0.95, 0.6, 0.25, 1)
+decal_layers = 1
+ink_shadow = Color(0.05, 0.07, 0.05, 0.55)
+ink_shadow_size = 1.05
 
 [resource]
 script = ExtResource("1_set")
@@ -174,6 +190,7 @@ pull = SubResource("Hook")
 slam = SubResource("Blast")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
+art_layers = true
 art_swap = {
 ExtResource("o_geyser"): SubResource("V_whirl"),
 ExtResource("o_sea"): null,

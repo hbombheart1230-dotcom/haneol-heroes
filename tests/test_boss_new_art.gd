@@ -142,3 +142,34 @@ func test_grain_only_template_keeps_art() -> void:
 	assert_float(v.glow).is_equal(0.6)
 	assert_float(v.paint_spiral).is_equal(0.6)
 	assert_bool(v.has_meta(BossElementSet.KEEP_SIZE)).is_true()
+
+
+## 12-21 무게: 두 세트 art_layers 켬 — 스위치 켬이면 갈아 끼운 사본이 겹 1·새 그림 모양 먹 그림자(알파 ≥ 0.45), 끔이면 원래 그림 값 그대로.
+func test_new_art_weight_layers() -> void:
+	for p in ["res://data/vfx/enemy/waki_fx.tres", "res://data/vfx/enemy/kurushima_fx.tres"]:
+		var fx := load(p) as EnemyFxSet
+		assert_bool(fx.element.art_layers).override_failure_message(p).is_true()
+		var seen := 0
+		for key in fx.element.art_swap:
+			var to: SkillVfxData = fx.element.art_swap[key]
+			if to == null or (to.decal == null and to.strip == null):
+				continue
+			var src := SkillVfxData.new()
+			src.decal = key
+			src.decal_layers = 0
+			src.ink_shadow = Color(0.06, 0.04, 0.03, 0.4)
+			src.ink_shadow_size = 1.1
+			BossElementSwitch.set_on(true)
+			var v := BossElementFx.swap_any(fx, src)
+			var name := "%s %s" % [p, (key as Texture2D).resource_path]
+			assert_int(v.decal_layers).override_failure_message(name).is_equal(1)
+			assert_float(v.ink_shadow.a).override_failure_message(name).is_greater_equal(0.449)  # Color는 float32 (0.45 → 0.44999…)
+			assert_float(v.ink_shadow_size).override_failure_message(name).is_equal_approx(1.05, 0.001)
+			BossElementSwitch.set_on(false)
+			var off := BossElementFx.swap_any(fx, src)
+			assert_object(off).is_same(src)
+			assert_int(off.decal_layers).is_equal(0)
+			assert_float(off.ink_shadow.a).is_equal_approx(0.4, 0.001)
+			assert_float(off.ink_shadow_size).is_equal_approx(1.1, 0.001)
+			seen += 1
+		assert_int(seen).override_failure_message(p).is_equal(5)

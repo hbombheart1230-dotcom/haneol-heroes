@@ -4,6 +4,7 @@
 ; 와키자카 바람 (12-20, 스위치 '대장 원소' 새로): 사임당 틀 — 판정 호를 따라 바람 칼날 붓 획이 그어지고(0.24초, 1-(1-k)²)
 ; 12-21 새 그림 5~10 (art_swap, 회색 명도 → waki_deep 띠로 물듦): 칼바람 고리 gale_ring → wind_gale (12시에서 시계 방향 330°), 군기 조각 flag_burst → wind_flagburst (안 → 밖),
 ; 갈고리 띠 hook_band → wind_hookband (+x, 몸 쪽 굵게), 물림 hook_snap → wind_hookbite (세 획 둘레 결). 바람 줄·띠·베임(옛 wind_stroke·streaks·cut) → wind_band 한 장. 3연 베기 부채 먹 대비: 빛 0.1 → 0.05.
+; 12-21 무게: art_layers 켬 — 새 그림 본마다 겹 1·같은 모양 먹 그림자 Color(0.04,0.04,0.04) 알파 0.55·크기 1.05 (작은 조각 군기 조각·물림은 알파 0.45).
 ; 3연 베기: 12-21 새 그림 — 길게 빠지는 바람 한 획 부채(wind_fan, 회색 명도 → waki_deep 띠로 물듦) + 칼끝 띠 (획 없음). 예고 기운(Gather): 예고 시작에 바람 줄 4(지옥·어려움 6)갈래가 바깥에서 몸으로 휘어 모임 (보라 고리 대신). 갈고리 당기기(Hook): 판정 띠를 따라 끝에서 몸 쪽으로 몰아치는 비백 바람 줄 2(지옥·어려움 3)가닥 (살짝 휨, +0에 반쯤) (갈고리 그림 그대로). 군기 꽂기(Flag): 꽂은 자리에서 바람 4(6)갈래가 휘어 쓸려 나감 (깃발 그림 그대로). 칼바람 쓸기(Ring): 둘레를 휘감는 먹 바람 칼날 3갈래(보통)·4갈래(어려움·지옥) 나선 draw-on + 머리마다 바람 베임.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
@@ -153,6 +154,9 @@ paint_sweep = 0.86
 paint_from = -0.43
 glow = 0.05
 glow_color = Color(0.71, 0.75, 0.79, 1)
+decal_layers = 1
+ink_shadow = Color(0.04, 0.04, 0.04, 0.55)
+ink_shadow_size = 1.05
 
 [sub_resource type="Resource" id="V_gale"]
 script = ExtResource("3_vfx")
@@ -161,6 +165,9 @@ paint_sweep = 0.92
 paint_from = -0.25
 glow = 0.1
 glow_color = Color(0.71, 0.75, 0.79, 1)
+decal_layers = 1
+ink_shadow = Color(0.04, 0.04, 0.04, 0.55)
+ink_shadow_size = 1.05
 
 [sub_resource type="Resource" id="V_flag"]
 script = ExtResource("3_vfx")
@@ -170,12 +177,18 @@ paint_from = 0.22
 paint_out = true
 glow = 0.1
 glow_color = Color(0.71, 0.75, 0.79, 1)
+decal_layers = 1
+ink_shadow = Color(0.04, 0.04, 0.04, 0.45)
+ink_shadow_size = 1.05
 
 [sub_resource type="Resource" id="V_hook"]
 script = ExtResource("3_vfx")
 strip = ExtResource("t_hook")
 glow = 0.1
 glow_color = Color(0.71, 0.75, 0.79, 1)
+decal_layers = 1
+ink_shadow = Color(0.04, 0.04, 0.04, 0.55)
+ink_shadow_size = 1.05
 
 [sub_resource type="Resource" id="V_bite"]
 script = ExtResource("3_vfx")
@@ -185,6 +198,9 @@ paint_from = 0.0
 paint_out = false
 glow = 0.1
 glow_color = Color(0.71, 0.75, 0.79, 1)
+decal_layers = 1
+ink_shadow = Color(0.04, 0.04, 0.04, 0.45)
+ink_shadow_size = 1.05
 
 [resource]
 script = ExtResource("1_set")
@@ -200,6 +216,7 @@ fan_fill_size = 0.85
 fan_fill_tilt = 0.25
 fan_fill_reach = 1.5
 fan_late = SubResource("LateStack")
+art_layers = true
 art_swap = {
 ExtResource("o_slash"): SubResource("V_fan"),
 ExtResource("o_ring"): SubResource("V_gale"),
