@@ -40,6 +40,17 @@ enum Grade { NOW, STRONG, HERO }
 @export var phase: SkillVfxData
 ## 대장 원소 붓 획 (12-20, 스위치 '대장 원소' 새로만): 꼴마다 휘두름 그림 대신. 비면 예전 그대로.
 @export var element: BossElementSet
+## 무대 원소 빌리기 (12-21): element가 비면 이 판 무대 원소(StageTheme.element)를 쓴다 — 여러 장이 나눠 쓰는 정예·중장 벌용.
+@export var stage_element: bool = false
+## 이 판 무대 원소 (StageApply.stage가 판마다 넣고, 없으면 null).
+static var stage_now: BossElementSet = null
+
+
+## 원소 붓 획을 고를 원소: 제 것, 없으면 (빌리기 켰을 때) 무대 것.
+func element_set() -> BossElementSet:
+	if element != null:
+		return element
+	return stage_now if stage_element else null
 
 
 ## 맞는 순간 세기 배율 (단계 '지금'이면 1).

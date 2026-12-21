@@ -132,3 +132,5 @@ func entry_line(hero_name: String) -> String:
 @export var step_fx: StepFxData
 ## 이 전장에서 적이 더 똑똑해지는 값 (StageSmartsData, 광개토 G안 12-13). 비면 공통 값.
 @export var smarts: StageSmartsData
+## 무대 원소 (12-21, 스위치 '대장 원소' 새로만): 원소 없는 정예·중장 벌(EnemyFxSet.stage_element)이 이 판에 빌려 쓴다. 비면 없음.
+@export var element: BossElementSet
