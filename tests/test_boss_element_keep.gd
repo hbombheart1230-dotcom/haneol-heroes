@@ -122,6 +122,17 @@ func test_new_strip_art() -> void:
 	assert_object(v.ramp).is_null()
 
 
+## 시마즈 사지 고리 (12-21 art_layers): 원래 6조각으로 흩어져 끝 칸에 통째 사라지던 것 → 새 고리는 조각 없이 꼬리부터 마름. 겹 수·먹 그림자는 원래와 같음.
+func test_shimazu_siege_pieces() -> void:
+	BossElementSwitch.set_on(true)
+	var src := _vfx(load("res://assets/vfx/enemy/shimazu_hero/siege.png") as Texture2D)
+	src.piece_count = 6
+	var v := BossElementFx.swap(_fx("shimazu"), EnemyFxSet.Slot.STRIKE, src)
+	assert_int(v.piece_count).is_equal(0)
+	assert_int(v.decal_layers).is_equal(src.decal_layers)
+	assert_bool(v.has_ink_shadow()).is_false()
+
+
 ## 아틀라스 조각은 자리로 찾는다 (한 아틀라스에 초승달·터짐 고리 — 결이 다름).
 func test_atlas_cut_key() -> void:
 	BossElementSwitch.set_on(true)
