@@ -14,6 +14,8 @@ extends Resource
 @export var burn: float = 5.5
 ## 마지막 이만큼(초) 붉은 바닥 예고.
 @export var tell: float = 0.8
+## 붉은 예고가 깔리는 순간 원이 그 자리에 선다 (우두머리가 계속 쫓아와도 원은 안 따라감 — 걸어서·내달아 빠질 수 있게, 12-21 시뮬).
+@export var tell_fixed: bool = true
 ## 우두머리가 그로기(무력화)인 동안 도화선이 멈춘다 (빈틈을 폭발이 지우지 않게).
 @export var pause_when_broken: bool = true
 

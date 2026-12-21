@@ -158,3 +158,22 @@ func test_soda_has_keg_art() -> void:
 	assert_object(d.keg_art).is_not_null()  # 허리 화약통 (기존 Codex 화약통 그림, 위 심지만 지움)
 	assert_object(d.blast_art).is_not_null()
 	assert_int(d.fuse_path.size()).is_greater_equal(2)
+
+
+func test_tell_circle_stays_put_while_boss_chases() -> void:
+	var e := _boss()
+	var fb := _frenzy(e)
+	_run(fb, 1.0)
+	e.global_position = Vector2(50, 0)
+	fb._physics_process(DT)
+	assert_vector(fb.global_position).is_equal(Vector2(50, 0))  # 예고 전엔 따라감
+	_run(fb, fb.data.first_burn - fb.data.tell + 0.1 - 1.0 - DT)
+	assert_bool(fb.telling()).is_true()
+	var at := fb.global_position
+	e.global_position = at + Vector2(0, 200)
+	_run(fb, 0.3)
+	assert_vector(fb.global_position).is_equal(at)  # 붉은 예고 동안 그 자리
+	_run(fb, fb.data.tell)
+	assert_int(fb.blasts).is_equal(1)
+	_run(fb, 0.2)
+	assert_vector(fb.global_position).is_equal(e.global_position)  # 터진 뒤 다시 따라감

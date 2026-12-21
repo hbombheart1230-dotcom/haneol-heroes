@@ -1,7 +1,7 @@
 class_name FuseBlast
 extends Node2D
 ## 광폭 도화선 폭발 판정·바닥 예고 (FuseBlastData, BossFrameData.frenzy_fuse — 12-21 소다 '도화선'): 광폭이 켜지면 (BossFrenzy.check)
-## 생성기 앞쪽 자식으로 하나. 우두머리 발밑을 따라다니며 도화선 시계를 돌리고 (그로기 동안 멈춤), 마지막 tell초 붉은 원을 깔고,
+## 생성기 앞쪽 자식으로 하나. 우두머리 발밑을 따라다니며 (붉은 예고가 깔리면 그 자리에 멈춤, tell_fixed) 도화선 시계를 돌리고 (그로기 동안 멈춤), 마지막 tell초 붉은 원을 깔고,
 ## 다 타면 원 안 영웅에게 큰 수 피해 + 날아감 (내닫는 중이면 회피). 우두머리가 죽으면 사라진다.
 ## 허리 통·도화선 그림은 FuseArt (그림 있는 판에서만, 몸에 늘 붙어 이 노드를 읽음), 이 노드는 시뮬에서도 돈다 (싸움이 바뀜).
 
@@ -74,7 +74,8 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(source) or source.health == null or source.health.is_dead():
 		queue_free()
 		return
-	global_position = source.global_position
+	if not (data.tell_fixed and telling()):  # 붉은 예고가 깔린 뒤엔 그 자리에 선다 (예고 모양이 영웅을 쫓아오지 않게)
+		global_position = source.global_position
 	if player == null or not is_instance_valid(player):
 		player = MetaRef.valid(source.target) as Player
 	if not paused():
