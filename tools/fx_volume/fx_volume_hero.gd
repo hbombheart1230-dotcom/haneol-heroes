@@ -21,8 +21,9 @@ static func run(shot: SceneTree, slot: SkillCaster.Slot, seconds: float, out: St
 	if aa:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
 	FxVolumeMeter.freeze_view(main)
-	await _reset(shot, spawner, player, caster, slot, at)  # 길들이기 한 판 (첫 판은 장면이 아직 자리 잡는 중이라 바탕이 어긋났다)
-	await _pass(shot, null, 1.0, false)
+	await _reset(shot, spawner, player, caster, slot, at)  # 길들이기: 기술 한 번 + 6초 (무대 첫 사건 — 진형 예고 띠·벌레 — 이 1단계 판에 섞였다)
+	caster.cast(slot, 1.0)
+	await _pass(shot, null, 6.0, false)
 	var tiers := OS.get_environment("HH_FXVOL_TIERS")
 	for ts in (tiers if tiers != "" else "1-2-3-4").split("-"):
 		var t := clampi(int(ts), 0, 4)
@@ -66,7 +67,11 @@ static func _pass(shot: SceneTree, m: FxVolumeMeter, seconds: float, cast: bool,
 	var n := roundi(seconds * 60.0)
 	var sum := 0.0
 	var mx := 0
+	var spawner: EnemySpawner = shot.get("spawner")
 	for f in n:
+		for c in spawner.get_children():  # 재는 동안 적 없음 (늦게 나온 진형·물결도)
+			if c is Enemy:
+				c.queue_free()
 		await RenderingServer.frame_post_draw
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		sum += dc
