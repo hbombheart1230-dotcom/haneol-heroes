@@ -122,11 +122,11 @@ func _draw() -> void:
 	for pass_i in 2:  # 먼저 먹 테, 그 위에 밝은 불똥
 		for i in n:
 			var ang := TAU * (float(i) + _hash(tick, 3.0 + i)) / float(n) - PI * 0.5
-			var ln := d.spark_px * s * grow * (0.6 + 0.8 * _hash(tick, 7.0 + i)) * (1.0 + heat)
+			var ln := d.spark_px * s * grow * (0.5 + 0.5 * _hash(tick, 7.0 + i)) * (1.0 + 0.3 * heat)
 			if pass_i == 0:
-				InkPaint.tail(self, tip, Vector2.from_angle(ang), ln * 1.08, 11.0 * s, d.ink_color)
+				InkPaint.tail(self, tip, Vector2.from_angle(ang), ln * 1.1, 16.0 * s, d.ink_color)
 			else:
-				InkPaint.tail(self, tip, Vector2.from_angle(ang), ln, 6.0 * s, d.hot_color if i % 2 == 0 else d.core_color)
+				InkPaint.tail(self, tip, Vector2.from_angle(ang), ln, 9.0 * s, d.hot_color if i % 2 == 0 else d.core_color)
 
 
 ## 순수 로직: 폭발까지 left초 남았을 때 지지직 세기 (crackle_time초 전 0 → 터질 때 1).
