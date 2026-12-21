@@ -4,6 +4,8 @@ extends RefCounted
 ##   hits 영웅이 맞은 수 · cmd 적장(정예·중장·대장)에게 · rehit1 앞 맞음 1초 안에 또 맞음 · empty 내닫기 칸 0에 맞음 (cmd_empty 적장에게)
 ##   evaded 적장 공격을 안 맞음 (친 뒤 0.15초 안에 그 적장에게 안 맞음) · countered 그 뒤 1.5초 안에 그 적장 체력이 줄음
 ##   acts 적장 행동 수 (CommanderMovesActs.counts, 스위치 새로일 때만).
+##   close 적장이 영웅에 붙은 초 (거리 ≤ 영웅 칼 + 몸) · close_win 붙은 채 시작한 예고 수 · win 적장 예고 수 (12-21 '붙어서 안 침')
+##   block 붙은 채 쉬는(READY) 초를 처음 막힌 문별로 (cool·hold·range·leap·check·beat·cap·volley·hush·defer·free=칠 수 있음)
 ## 게임 코드는 읽기만 (영웅 체력 신호·물리 틀 신호에 스스로 붙는다).
 
 const HIT_WINDOW := 0.15
@@ -21,6 +23,12 @@ var cmd_empty := 0
 var evaded := 0
 var countered := 0
 var _last_hit := -INF
+var close_s := 0.0
+var close_win := 0
+var win := 0
+var block := {}
+## 적 → 지난 windup_serial.
+var _serial := {}
 ## 적 → 지난 strikes 수.
 var _strikes := {}
 ## [적, 친 시각, 체력, 맞힘] — 판정 기다림.
@@ -65,6 +73,7 @@ func _tick() -> void:
 		var e := n as Enemy
 		if e == null or e.attack == null or e.health == null or e.health.is_dead() or CommanderMoves.tier_of(e) == CommanderMoves.Tier.NONE:
 			continue
+		_close(e)
 		var s := int(e.attack.strikes)
 		if _strikes.has(e) and s > int(_strikes[e]):
 			_pending.append([e, now, e.health.current, false])
@@ -88,10 +97,54 @@ func _tick() -> void:
 	_watch = still
 
 
+## 붙음 셈 (한 틱 = 1/60초 게임 시간).
+func _close(e: Enemy) -> void:
+	var a := e.attack
+	var dist := e.global_position.distance_to(_p.global_position)
+	var reach := CommanderMovesActs.hero_reach(_p)
+	var near := dist <= (reach if reach > 0.0 else 90.0) + e.body_radius * e.size_mult + _p.body_radius
+	var ws := int(a.windup_serial)
+	if _serial.has(e) and ws > int(_serial[e]):
+		win += 1
+		close_win += int(near)
+	_serial[e] = ws
+	if not near:
+		return
+	close_s += 1.0 / 60.0
+	if a.state == EnemyAttack.State.READY:
+		var k := blocker(a, e.global_position, _p)
+		block[k] = snappedf(float(block.get(k, 0.0)) + 1.0 / 60.0, 0.01)
+
+
+## 쉬는 적 공격이 지금 시작 못 하는 첫 까닭 (EnemyAttackPhase.may_start·gates_open 순서 그대로, 읽기만).
+static func blocker(a: EnemyAttack, pos: Vector2, p: Player) -> String:
+	if a._cooldown > 0.0:
+		return "cool"
+	if a.hold_left > 0.0:
+		return "hold"
+	if not a._chained and pos.distance_to(p.global_position) > a.data.trigger_range + a._walkup():
+		return "range"
+	if not EnemyLeap.can_start(a.data):
+		return "leap"
+	if a.start_check.is_valid() and not bool(a.start_check.call(pos)):
+		return "check"
+	if not a._chained and a.beat_hold.is_valid() and bool(a.beat_hold.call()):
+		return "beat"
+	if not a.data.bypass_cap and not (EnemyAttack.volley_room() if a.data.volley else EnemyAttack.active_windups + WindupReserve.slots() < EnemyAttack.max_concurrent):
+		return "cap"
+	if a.data.volley and not a.first_shot_free and not EnemyBrain.volley_open(a.ai, EnemyAttack.now_sec()):
+		return "volley"
+	if not a._chained and a.hush_hold.is_valid() and bool(a.hush_hold.call()):
+		return "hush"
+	if not a._chained and a.big_defer.is_valid() and bool(a.big_defer.call()):
+		return "defer"
+	return "free"
+
+
 func finish(label: String, miss: float, s: int) -> void:
 	if _tree.physics_frame.is_connected(_step):
 		_tree.physics_frame.disconnect(_step)
 	if is_instance_valid(_p) and _p.health.damaged.is_connected(_on_damaged):
 		_p.health.damaged.disconnect(_on_damaged)
-	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s" % [
-		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts)])
+	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f win %d close_win %d block %s" % [
+		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, win, close_win, JSON.stringify(block)])
