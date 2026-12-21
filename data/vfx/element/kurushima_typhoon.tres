@@ -1,21 +1,27 @@
 [gd_resource type="Resource" script_class="BossElementSet" format=3]
 
 ; 구루시마 태풍 (12-20, 스위치 '대장 원소' 새로, 사용자 '물결을 바람으로'): 사임당 틀. 바다 물결 그림은 비 실은 태풍으로 바꾸고,
-; 남기는 그림: 갈고리 띠·물림은 회록으로 다시 칠해, 포 터짐·구덩이는 원래 그림 그대로(V_keep, 사용자 12-21 '다') 붓으로 그어지며 나타나게 (결 paint_*).
+; 남기는 그림: 갈고리 띠·물림은 회록으로 다시 칠해 붓으로 그어지며 나타나게 (결 paint_*). 12-21 새 그림(사임당식, 사용자 '새 그림'): 뱃칼 초승달·화포 그을음 한 획(구덩이 뺌, 한 순간 1장)·물때 한 획 회오리.
 ; 예고 기운: 비바람 줄 3(지옥 4)갈래가 밖에서 몸으로 감김. 뱃칼 베기: 판정 호를 따라 비바람 쓸기 (물결 초승달·물 베임 뺌).
-; 화포 한 방: 원래 포 터짐·구덩이 그림이 나선으로 그어지고 비바람 3(4)갈래가 쓸려 나감. 뱃전 갈고리: 쇠사슬 띠 + 띠를 따라 비바람 줄.
-; 물기둥(물때 표시·단계 넘김)은 회오리로. 색 = 먹 + 회록(#5E6B5A~#B8C2B4) + 비 흰빛 (청록·보라·빨강 없음).
+; 화포 한 방: 그을음 한 획 + 불똥이 둘레를 감아 그어지고 비바람 3(4)갈래가 쓸려 나감. 뱃전 갈고리: 쇠사슬 띠 + 띠를 따라 비바람 줄.
+; 물기둥(물때 표시·단계 넘김)은 회오리로 (12-21 무게: 회록 빛 +25%, 그림이 아니라 glow_color, 물 위에서 읽히게).
+; 12-21 새 그림 8~10: 갈고리 띠 typhoon_hookband·물림 typhoon_hookbite·비바람 줄 typhoon_rainband (회록으로 구워 그림, ramp 없음). 색 = 먹 + 회록(#5E6B5A~#B8C2B4) + 비 흰빛 (청록·보라·빨강 없음).
+; 12-21 무게: art_layers 켬 — 새 그림 본마다 겹 1·같은 모양 회록 먹 그림자 Color(0.05,0.07,0.05) 알파 0.55·크기 1.05 (물림은 알파 0.45).
 ; art_swap: 지금 그림의 몸 그림 → 원소 본 (크기·시간은 원래 그림 그대로, null = 뺌, 본에 그림 없음 = 그림 그대로 결만).
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rain.png" id="t_rain"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_vortex.png" id="t_vortex"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/hook_band.png" id="t_hook"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rainband.png" id="t_rain"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_whirl.png" id="t_vortex"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_cannon.png" id="t_cannon"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookband.png" id="t_hook"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/hook_bite.png" id="t_bite"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookbite.png" id="t_bite"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_crescent.png" id="t_cres"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_mark.png" id="t_mark"]
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/geyser.png" id="o_geyser"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/atlas_sea.png" id="o_sea"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/slash.png" id="o_slash"]
@@ -126,6 +132,9 @@ script = ExtResource("3_vfx")
 strip = ExtResource("t_hook")
 glow = 0.2
 glow_color = Color(0.37, 0.42, 0.35, 1)
+decal_layers = 1
+ink_shadow = Color(0.05, 0.07, 0.05, 0.55)
+ink_shadow_size = 1.05
 
 [sub_resource type="Resource" id="V_bite"]
 script = ExtResource("3_vfx")
@@ -135,6 +144,13 @@ paint_from = 0.22
 paint_out = true
 glow = 0.2
 glow_color = Color(0.37, 0.42, 0.35, 1)
+decal_layers = 1
+ink_shadow = Color(0.05, 0.07, 0.05, 0.92)
+ink_shadow_size = 1.05
+ground_time = 0.4
+ground_size = 220.0
+ground_art = ExtResource("t_mark")
+ground_color = Color(0.3, 0.38, 0.3, 0.85)
 
 [sub_resource type="Resource" id="V_whirl"]
 script = ExtResource("3_vfx")
@@ -143,16 +159,53 @@ paint_sweep = 1.0
 paint_from = 0.0
 paint_out = false
 paint_spiral = 0.6
-decal_spin = 1.6
-glow = 0.0
-glow_color = Color(0.37, 0.42, 0.35, 1)
+decal_spin = 0.8
+glow = 0.1
+glow_color = Color(0.46, 0.53, 0.44, 1)
+decal_layers = 1
+ink_shadow = Color(0.05, 0.07, 0.05, 0.55)
+ink_shadow_size = 1.05
 
-[sub_resource type="Resource" id="V_keep"]
+[sub_resource type="Resource" id="V_cres"]
 script = ExtResource("3_vfx")
-paint_sweep = 1.0
-paint_from = 0.0
-paint_out = false
-paint_spiral = 0.6
+decal = ExtResource("t_cres")
+paint_sweep = 0.8
+paint_from = -0.4
+glow = 0.2
+glow_color = Color(0.24, 0.3, 0.23, 1)
+decal_layers = 1
+ink_shadow = Color(0.05, 0.07, 0.05, 0.75)
+ink_shadow_size = 1.05
+ground_time = 0.45
+ground_size = 300.0
+ground_art = ExtResource("t_mark")
+ground_color = Color(0.3, 0.38, 0.3, 0.85)
+
+[sub_resource type="Resource" id="V_cannon"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_cannon")
+paint_sweep = 0.6
+paint_from = 0.42
+glow = 0.25
+glow_color = Color(0.95, 0.6, 0.25, 1)
+decal_layers = 1
+ink_shadow = Color(0.05, 0.07, 0.05, 0.55)
+ink_shadow_size = 1.05
+
+[sub_resource type="Resource" id="LateInk"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+ground_time = 1.2
+ground_size = 300
+ground_color = Color(0.3, 0.38, 0.3, 0.85)
+ground_art = ExtResource("t_mark")
+
+[sub_resource type="Resource" id="LateStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
+delays = PackedFloat32Array(0.45)
+sizes = PackedFloat32Array(1.0)
 
 [resource]
 script = ExtResource("1_set")
@@ -162,12 +215,28 @@ pull = SubResource("Hook")
 slam = SubResource("Blast")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
+art_layers = true
+fan_fill = PackedFloat32Array(0.55)
+fan_fill_hard = PackedFloat32Array(0.25)
+fan_fill_size = 0.85
+fan_fill_tilt = 0.25
+fan_fill_reach = 1.5
+fan_late = SubResource("LateStack")
+art_size_mul = {
+ExtResource("o_slash"): 1.15,
+ExtResource("o_hook"): 1.5,
+ExtResource("o_bite"): 1.4
+}
+art_life_mul = {
+ExtResource("o_slash"): 1.3,
+ExtResource("o_bite"): 1.3
+}
 art_swap = {
 ExtResource("o_geyser"): SubResource("V_whirl"),
 ExtResource("o_sea"): null,
-ExtResource("o_slash"): null,
-ExtResource("o_ground"): SubResource("V_keep"),
-ExtResource("o_cannon"): SubResource("V_keep"),
+ExtResource("o_slash"): SubResource("V_cres"),
+ExtResource("o_ground"): null,
+ExtResource("o_cannon"): SubResource("V_cannon"),
 ExtResource("o_hook"): SubResource("V_hook"),
 ExtResource("o_bite"): SubResource("V_bite")
 }
