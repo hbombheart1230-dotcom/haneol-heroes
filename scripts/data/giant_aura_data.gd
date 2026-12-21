@@ -17,6 +17,9 @@ extends Resource
 @export var a: AuraStrokeSet
 ## 차례로 돌아가며 난다 (모용희: 왼쪽 위 → 왼쪽 아래 → 밑단 → 오른쪽 = 도는 느낌).
 @export var a_slots: Array[AuraSlot] = []
+## 물결 (0이면 a.rate로 고르게): 자리들을 이 간격(초)으로 연달아 내고 a_wave_rest초 쉰다.
+@export var a_wave_gap: float = 0.0
+@export var a_wave_rest: float = 0.6
 
 @export_group("C 마지막 — 화면 가장자리")
 ## 체력이 이 몫 이하면 켠다.

@@ -97,7 +97,26 @@ func test_count_is_capped_rate_carries_over_and_slots_rotate() -> void:
 		a.add(s, Vector2.ZERO, Vector2(0, -10), 0.0, 1.0)
 	assert_int(a.items.size()).is_equal(3)
 	var slots: Array[AuraSlot] = [_slot(Rect2(0, 0, 1, 1), Vector2.UP), _slot(Rect2(5, 5, 1, 1), Vector2.UP)]
-	assert_object(a.next_slot(slots)).is_not_same(a.next_slot(slots))
+	assert_object(a.next_slot(slots)).is_same(slots[0])  # 첫 자리부터 차례로
+	assert_object(a.next_slot(slots)).is_same(slots[1])
+
+
+## 물결 (모용희 눈보라): 네 자리를 0.12초 간격으로 연달아 낸 뒤 쉰다 — 한 바퀴가 한눈에.
+func test_wave_fires_slots_in_a_row_then_rests() -> void:
+	var a := AuraStrokes.new()
+	var got: Array[int] = []
+	for i in 20:
+		got.append(a.due_wave(1.0, 0.06, 4, 0.12, 0.6))
+	assert_int(got[0]).is_equal(1)
+	var first_wave := 0
+	for i in 8:
+		first_wave += got[i]
+	assert_int(first_wave).is_equal(4)  # 0.48초 안에 네 자리 모두
+	var rest := 0
+	for i in range(8, 15):
+		rest += got[i]
+	assert_int(rest).is_equal(0)  # 쉼
+	assert_int(a.due_wave(0.0, 0.06, 4, 0.12, 0.6)).is_equal(0)
 
 
 ## 화면 자리: 몸을 따라 좌우로 옮기되 화면 안(HUD 아래·여백 안)에 가둔다. 가장자리 자리는 그대로.
@@ -157,6 +176,8 @@ func test_data_keeps_the_agreed_design() -> void:
 	assert_float(mur.a_slots[1].to.y).is_greater(0.0)
 	assert_float(absf(mur.a_slots[2].to.x)).is_greater(absf(mur.a_slots[2].to.y))
 	assert_float(mur.a_slots[3].to.y).is_less(0.0)
+	assert_float(mur.a_wave_gap).is_equal_approx(0.12, 0.001)
+	assert_float(soda.a_wave_gap).is_equal(0.0)
 	assert_object(mur.c.painted).is_same(mur.a.painted)  # C는 A 그림 다시 씀
 	assert_float(mur.body.opacity).is_less_equal(0.42)
 

@@ -81,8 +81,11 @@ func _process(delta: float) -> void:
 	b_level = move_toward(b_level, tg.x, step)
 	a_level = move_toward(a_level, tg.y, step)
 	c_level = move_toward(c_level, tg.z, step)
-	_emit(strokes, data.body, data.b_slots, b_level * lerpf(1.0, data.b_in_frenzy, a_level), delta)
-	_emit(_a_strokes, data.a, data.a_slots, a_level, delta)
+	_emit(strokes, data.body, data.b_slots, strokes.due(data.body, b_level * lerpf(1.0, data.b_in_frenzy, a_level), delta))
+	if data.a_wave_gap > 0.0:
+		_emit(_a_strokes, data.a, data.a_slots, _a_strokes.due_wave(a_level, delta, data.a_slots.size(), data.a_wave_gap, data.a_wave_rest))
+	else:
+		_emit(_a_strokes, data.a, data.a_slots, _a_strokes.due(data.a, a_level, delta))
 	strokes.step(delta)
 	_a_strokes.step(delta)
 	low.queue_redraw()
@@ -96,8 +99,7 @@ func _process(delta: float) -> void:
 
 
 ## 화면 자리에서 획을 낸다: 화면 자리 → 이 노드 자리 (획은 적 몸을 따라간다).
-func _emit(list: AuraStrokes, s: AuraStrokeSet, slots: Array[AuraSlot], level: float, delta: float) -> void:
-	var n := list.due(s, level, delta)
+func _emit(list: AuraStrokes, s: AuraStrokeSet, slots: Array[AuraSlot], n: int) -> void:
 	if n <= 0 or slots.is_empty():
 		return
 	var view_w := get_viewport_rect().size.x

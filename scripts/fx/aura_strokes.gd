@@ -12,7 +12,9 @@ const COLOUR_TO := 0.7
 ## {o, to, bend, age, life, on, dry, w, drift, wob, hz, ph, a}
 var items: Array[Dictionary] = []
 var _due: float = 0.0
-var _next: int = 0
+var _next: int = -1
+var _wave_t: float = 0.0
+var _wave_i: int = 0
 
 
 ## level(0~1)만큼 set.rate로 이번 틱에 낼 획 수 (모자란 몫은 다음 틱으로).
@@ -26,7 +28,22 @@ func due(s: AuraStrokeSet, level: float, delta: float) -> int:
 	return n
 
 
-## 다음 자리 (차례로 돌아감).
+## 물결로 내기 (모용희 눈보라, 12-21 astra 최종 10번): 자리 n곳을 gap초 간격으로 연달아 낸 뒤 rest초 쉰다 — 한 바퀴가 한눈에 보이게.
+func due_wave(level: float, delta: float, n: int, gap: float, rest: float) -> int:
+	if level <= 0.0 or n <= 0:
+		_wave_t = 0.0
+		_wave_i = 0
+		return 0
+	_wave_t -= delta
+	var out := 0
+	while _wave_t <= 0.0 and out < n:
+		out += 1
+		_wave_i += 1
+		_wave_t += gap if _wave_i % n != 0 else rest
+	return out
+
+
+## 다음 자리 (차례로 돌아감, 첫 번째부터).
 func next_slot(slots: Array[AuraSlot]) -> AuraSlot:
 	if slots.is_empty():
 		return null
