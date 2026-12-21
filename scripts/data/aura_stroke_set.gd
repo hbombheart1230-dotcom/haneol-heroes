@@ -10,6 +10,10 @@ enum Shape { STRIP, WASH }
 @export var sway: float = 0.0
 @export var sway_hz: float = 1.2
 
+## 그린 획 그림 (12-21 적장 그림 규칙: Codex image_gen 회색 명도 띠, +x = 굵은 머리 → 바늘 끝). 있으면 STRIP을 이 그림으로 입힌다:
+## 굵기는 그림이 주고(띠 폭 = width), 색은 ink(어두운 곳) → core 쪽으로 칠해지며 물들고, 마름은 그림 끝(가는 쪽)부터 잘린다.
+@export var painted: Texture2D
+
 ## 끊어 찍기 (눈·얼음, 적장 그림 규칙 12-21): 0이면 한 획, n이면 띠를 n토막으로 끊어 찍는다 (토막마다 굵은 머리 → 가는 꼬리).
 @export var dashes: int = 0
 ## 토막 사이 빈 몫 (0~1).

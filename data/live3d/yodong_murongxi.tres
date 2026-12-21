@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_7rh7t"]
 [ext_resource type="Script" path="res://scripts/data/live3d_state_look_data.gd" id="look_script"]
+[ext_resource type="Texture2D" uid="uid://cg0nosubrxnjj" path="res://assets/vfx/enemy/murongxi/ice/aura_flurry.png" id="aura_paint"]
 [ext_resource type="Script" path="res://scripts/data/aura_stroke_set.gd" id="aura_set_script"]
 [ext_resource type="Script" path="res://scripts/data/giant_aura_data.gd" id="aura_script"]
 
@@ -17,7 +18,7 @@ grain_scale = 26.0
 crack_color = Color(0.55, 0.74, 0.95, 0.7)
 crack_scale = 3.2
 crack_width = 0.04
-crack_glow = 0.05
+crack_glow = 0.0
 rim_color = Color(0.45, 0.68, 1, 1)
 rim_amount = 0.6
 rim_power = 2.0
@@ -66,21 +67,22 @@ core_width = 0.6
 [sub_resource type="Resource" id="Aura_a"]
 script = ExtResource("aura_set_script")
 rate = 2.5
-max_count = 5
+max_count = 4
 life = 2.2
 on_frac = 0.3
 dry_frac = 0.4
-length = 0.9
-width = 0.06
+length = 0.85
+width = 0.22
 jitter = 0.08
 speed = Vector2(0, -1)
 spread = 0.0
-ink = Color(0.3, 0.42, 0.54, 0.75)
-core = Color(0.9, 0.96, 1, 0.7)
+ink = Color(0.16, 0.24, 0.34, 0.95)
+core = Color(0.86, 0.94, 1, 1)
 core_width = 0.35
 shape = 0
-dashes = 4
+dashes = 0
 dash_gap = 0.35
+painted = ExtResource("aura_paint")
 
 [sub_resource type="Resource" id="Aura_c"]
 script = ExtResource("aura_set_script")
@@ -114,7 +116,7 @@ ground_rough = 0.45
 a = SubResource("Aura_a")
 a_mode = 1
 a_height = 1.4
-a_radius = 1.1
+a_radius = 1.6
 a_spin = 1.6
 a_rise = 0.9
 a_squash = 0.35

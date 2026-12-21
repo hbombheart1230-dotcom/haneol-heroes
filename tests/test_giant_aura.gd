@@ -74,6 +74,27 @@ func test_strip_tapers_to_brush_tips() -> void:
 	assert_float(xs).is_greater(0.0)  # 흔들려 곧지 않다
 
 
+## 그린 그림 띠: 그림 머리(u 0)부터 칠해지고, 마르면 가는 끝(u 1 쪽)부터 잘린다 (옅어지기만 하면 X).
+func test_painted_strip_draws_from_head_and_dries_from_tip() -> void:
+	var a := AuraStrokes.new()
+	var s := _stroke_set()
+	s.painted = InkPaint.STROKE
+	a.add(s, Vector2.ZERO, 10.0)
+	var it: Dictionary = a.items[0]
+	it["life"] = 1.0
+	for i in 4:
+		a.step(0.1)
+	var b := BrushStrip.new()
+	a.paint(b, 1.0)
+	var full := b.uvs[b.uvs.size() - 1].x
+	assert_float(full).is_equal_approx(1.0, 0.001)
+	for i in 3:
+		a.step(0.1)
+	b = BrushStrip.new()
+	a.paint(b, 1.0)
+	assert_float(b.uvs[b.uvs.size() - 1].x).is_less(full)
+
+
 func test_count_is_capped_and_rate_carries_over() -> void:
 	var a := AuraStrokes.new()
 	var s := _stroke_set()
@@ -139,8 +160,11 @@ func test_data_keeps_astra_guards() -> void:
 	assert_float(mur.body.speed.y).is_greater(0.0)  # 찬 기운은 내려앉는다
 	assert_int(mur.body.shape).is_equal(AuraStrokeSet.Shape.WASH)  # 옅은 번짐
 	assert_int(mur.a.max_count).is_between(3, 5)  # 휘감는 긴 붓결 3~5줄
-	assert_int(mur.a.dashes).is_greater(1)  # 눈·얼음 = 끊어 찍은 짧은 획 여럿 (적장 그림 규칙)
-	assert_int(soda.body.sparks).is_between(3, 5)  # 불 = 그을음 한 획 + 불똥 점
+	# 적장 그림 규칙 12-21: 원소 획 꼴은 Codex image_gen 그림 (불 = 그을음 한 획 + 불똥 점, 눈 = 끊어 찍은 짧은 획 여럿)
+	assert_object(soda.body.painted).is_not_null()
+	assert_object(soda.a.painted).is_not_null()
+	assert_object(mur.a.painted).is_not_null()
+	assert_object(AuraStrokes.tex_of(soda.a)).is_same(soda.a.painted)
 	assert_float(soda.out_push).is_greater(0.0)  # 실루엣 밖에서
 	assert_float(mur.out_push).is_greater(0.0)
 

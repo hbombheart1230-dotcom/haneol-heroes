@@ -14,6 +14,8 @@ var _due: float = 0.0
 
 ## 이 벌을 그리는 그림 (띠 = 붓 한 획 그림, 번짐 = 먹 번짐).
 static func tex_of(s: AuraStrokeSet) -> Texture2D:
+	if s and s.painted and s.shape == AuraStrokeSet.Shape.STRIP:
+		return s.painted
 	return InkPaint.WASH if s and s.shape == AuraStrokeSet.Shape.WASH else InkPaint.STROKE
 
 
@@ -58,7 +60,8 @@ func _base(s: AuraStrokeSet, unit: float) -> Dictionary:
 		"on": s.on_frac, "dry": s.dry_frac, "len": s.length * unit * k, "w": s.width * unit * k,
 		"ink": s.ink, "core": s.core, "cw": s.core_width, "sd": VfxRng.range_i(0, 5),
 		"sway": s.sway * unit, "hz": s.sway_hz, "ph": VfxRng.f() * TAU, "wash": s.shape == AuraStrokeSet.Shape.WASH,
-		"dash": s.dashes, "dgap": s.dash_gap, "spark": s.spark, "sp": _spark_offsets(s, unit), "sps": s.spark_size * unit}
+		"dash": s.dashes, "dgap": s.dash_gap, "spark": s.spark, "sp": _spark_offsets(s, unit), "sps": s.spark_size * unit,
+		"pt": s.painted != null and s.shape == AuraStrokeSet.Shape.STRIP}
 
 
 ## 불똥 점 자리 (획 끝에서의 어긋남, 태어날 때 한 번).
@@ -144,6 +147,10 @@ func paint(b: BrushStrip, alpha: float) -> void:
 			if pass_i == 2:
 				_sparks(b, it, alpha * layer_k(2, k) * (1.0 - dr))
 				continue
+			if bool(it["pt"]):
+				if pass_i == 0:
+					_painted(b, it, alpha, k, dr)
+				continue
 			var col: Color = it["ink"] if pass_i == 0 else it["core"]
 			if col.a <= 0.0:
 				continue
@@ -175,6 +182,27 @@ func _strip(b: BrushStrip, it: Dictionary, t0: float, t1: float, w: float, c: Co
 		var d := (_at(tr, minf(u + 0.05, 1.0)) - _at(tr, maxf(u - 0.05, 0.0))).normalized()
 		var half := d.orthogonal() * maxf(w * 0.5 * taper(t) - w * 0.5 * dr, 0.0)
 		b.pair(p + half, p - half, t, c, c)
+
+
+## 그린 그림 띠: 폭은 같고(굵기는 그림이), 그림 머리(+x 0)부터 칠해진 몫만큼 보이고, 마르면 가는 끝부터 잘린다.
+## 색: 먹(ink)에서 core 쪽으로 칠해지며 물든다 (회색 명도 그림 × 색 = 어두운 곳은 먹, 밝은 곳은 원소색).
+func _painted(b: BrushStrip, it: Dictionary, alpha: float, k: float, dr: float) -> void:
+	var tr: PackedVector2Array = (it["trail"] as PackedVector2Array).duplicate()
+	tr.append(it["p"])
+	var end := minf(k, 1.0 - 0.85 * dr)
+	if tr.size() < 2 or end <= 0.02:
+		return
+	var ink: Color = it["ink"]
+	var c := ink.lerp(it["core"], layer_k(1, k))
+	c.a = ink.a * alpha * (1.0 - 0.4 * dr)
+	const N := 7
+	b.cut()
+	for i in N:
+		var u := end * float(i) / float(N - 1)
+		var p := _at(tr, u)
+		var d := (_at(tr, minf(u + 0.05, 1.0)) - _at(tr, maxf(u - 0.05, 0.0))).normalized()
+		var half := d.orthogonal() * float(it["w"]) * 0.5
+		b.pair(p + half, p - half, u, c, c)
 
 
 ## 길 위 u(0 = 처음 마디, 1 = 지금 자리) 자리.
