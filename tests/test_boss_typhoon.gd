@@ -71,7 +71,7 @@ func test_cannon_new_scorch() -> void:
 	assert_object(BossElementFx.swap_any(fx, _vfx(_old("cannon_ground")))).is_null()
 
 
-## 남기는 그림: 회록으로 다시 칠한 같은 그림 + 결(paint_*) — 붓으로 그어지며 나타남. 크기·시간은 원래 그대로.
+## 남기는 그림: 회록으로 다시 칠한 같은 그림 + 결(paint_*) — 붓으로 그어지며 나타남. 크기·시간은 원래 × 12-22 배율.
 func test_kept_art_drawn_on() -> void:
 	BossElementSwitch.set_on(true)
 	var fx := _fx()
@@ -81,15 +81,15 @@ func test_kept_art_drawn_on() -> void:
 		assert_str(v.decal.resource_path).is_equal("res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookbite.png")  # 12-21 새 그림
 		assert_float(v.paint_sweep).is_greater(0.0)
 		assert_bool(v.paint_out).is_true()
-		assert_float(v.decal_size).is_equal(333.0)
-		assert_float(v.decal_time).is_equal(0.77)
+		assert_float(v.decal_size).is_equal_approx(333.0 * 1.4, 0.01)  # 12-22 효과 볼륨 art_size_mul·art_life_mul
+		assert_float(v.decal_time).is_equal_approx(0.77 * 1.3, 0.001)
 		assert_object(BossElementFx.swap_any(fx, src)).is_same(v)  # 사본은 한 번만
 	var band := SkillVfxData.new()
 	band.strip = _old("hook_band")
 	band.strip_width = 150.0
 	var b := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, band)
 	assert_str(b.strip.resource_path).contains("typhoon/typhoon_hookband")
-	assert_float(b.strip_width).is_equal(150.0)
+	assert_float(b.strip_width).is_equal_approx(150.0 * 1.5, 0.01)
 
 
 ## 스위치 지금·예고 칸·모르는 그림은 그대로.
