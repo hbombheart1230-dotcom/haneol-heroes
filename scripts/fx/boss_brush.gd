@@ -51,9 +51,11 @@ static func rank() -> float:
 	return float((StrokeReveal.data().paint.get(KEY, {}) as Dictionary).get("rank", 0.6))
 
 
-## 커지기 (붓이면 1.0 → grow, 아니면 그대로).
+## 커지기 (붓이면 1.0 → grow, 아니면 그대로; 그림을 그대로 둔 것은 원래 크기).
 static func grow_of(d: SkillVfxData, base: float) -> float:
-	return float(StrokeReveal.paint_of(d).get("grow", base)) if StrokeReveal.hero_of(d) == KEY else base
+	if StrokeReveal.hero_of(d) != KEY or d.has_meta(BossElementSet.KEEP_SIZE):
+		return base
+	return float(StrokeReveal.paint_of(d).get("grow", base))
 
 
 ## 띠: 붓이면 사임당 칼질 띠로 그리고 true.

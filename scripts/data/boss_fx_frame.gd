@@ -309,3 +309,5 @@ static func _grain(to: SkillVfxData, main: SkillVfxData) -> void:
 	to.paint_from = main.paint_from
 	to.paint_out = main.paint_out
 	to.paint_spiral = main.paint_spiral
+	if main.has_meta(BossElementSet.KEEP_SIZE):  # 그림 그대로 둔 것: 겹도 원래 크기
+		to.set_meta(BossElementSet.KEEP_SIZE, true)
