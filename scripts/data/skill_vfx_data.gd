@@ -96,6 +96,8 @@ func has_bolt() -> bool:
 @export var paint_from: float = 0.0
 ## 결이 가운데에서 바깥으로 (터짐 고리: 붓 튐이 밖으로 그어짐). 그러면 paint_from = 달리기 시작하는 반지름 몫 (그림 지름 대비, 0.5 = 끝).
 @export var paint_out: bool = false
+## 나선 결 (0~1, 둘레 결일 때): 둘레 몫에 반지름 몫을 이만큼 섞어 붓끝이 안에서 밖으로 돌며 달림 (화포 구덩이·회오리, 12-20 구루시마).
+@export var paint_spiral: float = 0.0
 ## 띠 빛: 흰 심·양옆 빛 번짐·그을린 길·길 위 벼락 (12-17 효과 손질, StripLightData). 비면 없음.
 @export var strip_light: StripLightData
 

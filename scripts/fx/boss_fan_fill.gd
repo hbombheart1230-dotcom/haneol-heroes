@@ -10,9 +10,9 @@ static var _light := {}
 ## 부채꼴 베기 한 번: s = 본 초승달(틀을 입힌 사본), 몸 origin, 겨눈 방향 aim.
 static func play(fx: Variant, d: EnemyAttackData, s: SkillVfxData, origin: Vector2, aim: Vector2, tier: int, sc: float,
 		boost: float, on_floor: bool) -> void:
-	if fx == null or fx.element == null or s == null or d == null or not BossElementSwitch.is_on() or d.kind != EnemyAttackData.Kind.CONE:
+	if fx == null or fx.element_set() == null or s == null or d == null or not BossElementSwitch.is_on() or d.kind != EnemyAttackData.Kind.CONE:
 		return
-	var el: BossElementSet = fx.element
+	var el: BossElementSet = fx.element_set()
 	var offs: Array[float] = []
 	offs.append_array(el.fan_fill)
 	if tier >= BossFxFrame.BASE_TIER + 1:

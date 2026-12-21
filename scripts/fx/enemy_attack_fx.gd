@@ -26,7 +26,8 @@ const LANDING_K := 1.7
 ## 공격 하나의 칸 그림 (제 칸 → 군대 벌).
 static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
 	var v := _pick(d, fx, slot)
-	return fx.swapped(fx.flipped(v)) if fx else v  # 여러 장 효과 사본 → 새로 바꿔 끼우기  # 대장 효과 새로: 이름에 맞는 그림으로 바꿔 낌 (EnemyFxSet.fresh_swap)
+	v = fx.swapped(fx.flipped(v)) if fx else v  # 여러 장 효과 사본 → 새로 바꿔 끼우기  # 대장 효과 새로: 이름에 맞는 그림으로 바꿔 낌 (EnemyFxSet.fresh_swap)
+	return BossElementFx.swap(fx, slot, v)  # 대장 원소 새로: 원소 그림으로 갈아 끼움 (구루시마 물결 → 바람)
 
 
 static func _pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
@@ -198,7 +199,7 @@ static func windup(e: Enemy) -> void:
 	if v and PilsalThreat.hides_tell(e.attack):
 		v = null  # 답 못 한 '반드시 맞는' 칼: 예고 꾸밈 고리도 감춤 — 어둠이 대신 (boss-rush-match 12-17 규칙 ①, 종류 가리지 않음)
 	var sc := _scale(e, fx)
-	if v and BossElementFx.gather(e, fx, _tier_of(e, d, fx), sc):  # 대장 원소 예고 기운 (몸으로 모여드는 바람 줄)
+	if v and BossElementFx.gather(e, fx, _tier_of(e, d, fx), sc) and not BossElementFx.keeps_art(fx):  # 대장 원소 예고 기운 (그림 그대로면 위에 더함)
 		v = null
 	if v:
 		play(v, plan(EnemyFxSet.Slot.WINDUP, d, e.global_position, e.attack.target_point, e.attack.aim_dir, sc, _body(e)), sc)
@@ -217,7 +218,7 @@ static func strike(e: Enemy) -> void:
 	var fx := _fx_of(e)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := pick(d, fx, EnemyFxSet.Slot.IMPACT)
-	if s == null and i == null:
+	if s == null and i == null and not BossElementFx.on(fx):  # 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
 		return
 	var origin := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	if d.kind == K.CONE or d.kind == K.SHOCKWAVE:
@@ -241,8 +242,10 @@ static func strike(e: Enemy) -> void:
 		sp.erase("keep_size")
 	if fx and sp.has("w"):  # 띠 폭 배율 (쇠사슬처럼 굵은 그림)
 		sp["w"] = float(sp["w"]) * fx.strip_width_k
-	if BossElementFx.strike(e, d, fx, origin, t, sc) and BossElementFx.replaces_art(d):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
+	if BossElementFx.strike(e, d, fx, origin, t, sc) and BossElementFx.replaces_art(d) and not BossElementFx.keeps_art(fx):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)  # 덩어리는 지금 그림의 바람판 (없으면 획만)
+	elif s == null and d.kind == K.SLAM and BossElementFx.on(fx):  # 지금 그림이 빈 내려찍기: 원소 그림 (slam_art, 12-21 모용희)
+		s = framed(BossElementFx.art(fx, d), fx, t, fr)
 	play(BossBrush.adopt(s, fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0)  # 붓: 지금 그림이 그어지며
 	BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
@@ -314,7 +317,7 @@ static func _scale(e: Enemy, fx: EnemyFxSet) -> float:
 ## (사용자 12-14 '빨간 인장 덩어리': 빨강은 예고 전용, 붓 그림만). 그릴 그림이 없으면 false (부르는 쪽이 옛 인장).
 static func phase_burst(e: Enemy) -> bool:
 	var fx := _fx_of(e)
-	var v := BossBrush.adopt(framed(phase_vfx(fx), fx), fx)
+	var v := BossBrush.adopt(framed(BossElementFx.swap_any(fx, phase_vfx(fx)), fx), fx)
 	if v == null:
 		return false
 	var p := {"strip": false, "pos": e.global_position, "dir": Vector2.RIGHT, "fit": _body(e) * PHASE_K}
@@ -353,7 +356,7 @@ static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = nu
 	if m == null:
 		return
 	var fx := _fx_of(source) if is_instance_valid(source) else null
-	var v := framed(fx.swapped(fx.mark_vfx(m.top_vfx, m.hero_top_vfx)), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
+	var v := BossBrush.adopt(framed(BossElementFx.swap_any(fx, fx.swapped(fx.mark_vfx(m.top_vfx, m.hero_top_vfx))), fx), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
 	if v == null:
 		return
 	var fit := m.radius if m.shape == BossMarkData.Shape.CIRCLE else 0.0
