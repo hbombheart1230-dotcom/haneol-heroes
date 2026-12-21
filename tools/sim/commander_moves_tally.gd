@@ -5,7 +5,7 @@ extends RefCounted
 ##   evaded 적장 공격을 안 맞음 (친 뒤 0.15초 안에 그 적장에게 안 맞음) · countered 그 뒤 1.5초 안에 그 적장 체력이 줄음
 ##   acts 적장 행동 수 (CommanderMovesActs.counts, 스위치 새로일 때만).
 ##   close 적장이 영웅 칼 안에 있은 초 (가운데끼리 ≤ 영웅 melee_range) · touch 몸 닿을 듯 (몸+몸+30px) · close_win 붙은 채 시작한 예고 수 · win 적장 예고 수 (12-21 '붙어서 안 침')
-##   block 붙은 채 쉬는(READY) 초를 처음 막힌 문별로 (cool·hold·range·leap·check·beat·cap·volley·hush·defer·free=칠 수 있음)
+##   block 칼 안 초를 상태별로 (frozen·stun·down·stag·air·windup·recover), 쉬는(READY) 초는 처음 막힌 문별로 (cool·hold·range·leap·check·beat·cap·volley·hush·defer·free=칠 수 있음)
 ## 게임 코드는 읽기만 (영웅 체력 신호·물리 틀 신호에 스스로 붙는다).
 
 const HIT_WINDOW := 0.15
@@ -113,9 +113,29 @@ func _close(e: Enemy) -> void:
 	if not near:
 		return
 	close_s += 1.0 / 60.0
-	if a.state == EnemyAttack.State.READY:
-		var k := blocker(a, e.global_position, _p)
-		block[k] = snappedf(float(block.get(k, 0.0)) + 1.0 / 60.0, 0.01)
+	var k := state_of(e)
+	if k == "" and a.state == EnemyAttack.State.READY:
+		k = blocker(a, e.global_position, _p)
+	block[k] = snappedf(float(block.get(k, 0.0)) + 1.0 / 60.0, 0.01)
+
+
+## 칼 안에서 적이 무엇을 하나 (멈춤·기절·넘어짐·경직·뜸·예고·회복; 쉬는 중이면 "" → blocker).
+static func state_of(e: Enemy) -> String:
+	if e._freeze_left > 0.0:
+		return "frozen"
+	if e.is_stunned():
+		return "stun"
+	if e.reaction and e.reaction.is_down():
+		return "down"
+	if e.reaction and e.reaction.is_staggered():
+		return "stag"
+	if e.launch and e.launch.active():
+		return "air"
+	if e.attack.state == EnemyAttack.State.WINDUP:
+		return "windup"
+	if e.attack.state == EnemyAttack.State.RECOVER:
+		return "recover"
+	return ""
 
 
 ## 쉬는 적 공격이 지금 시작 못 하는 첫 까닭 (EnemyAttackPhase.may_start·gates_open 순서 그대로, 읽기만).
