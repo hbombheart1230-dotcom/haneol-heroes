@@ -9,6 +9,7 @@ extends SceneTree
 ## HH_BOARD_LATE=1 = 찍는 때를 늦게까지 (0.05·0.3·0.6·1.0·1.5·2.1초 — 뒤 고리·자국이 늦게 오는 기술).
 ## HH_FLOW=0 = 흐름 섞기 끔. HH_BOARD_ONLY=<기술 이름> = 그 기술만. HH_BOARD_CLIP=1 = 예고부터 2칸마다 한 장
 ## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상). HH_BOSS_ELEMENT=0/1 = 대장 원소 지금/새로, HH_BOARD_TAIL=<칸> = 친 뒤 칸 더, HH_BLADE_TRAIL=0 = 칼끝 붓 띠 끔,
+## HH_BOARD_MAX=<n> = 기술 수 (기본 5), clip<n>/hit.txt = 친 순간 영상 칸 수(2칸마다 한 장 전).
 ## HH_BOARD_GIANT=1 = 거인 변신 뒤 크기로 (GiantFormData look_mult·body_mult, 모용희 등 12-20).
 
 const TIMES := [0.05, 0.3, 0.6, 0.9, 1.2, 1.5]
@@ -117,6 +118,10 @@ func _run() -> void:
 			player.global_position = at
 			await (RenderingServer.frame_post_draw if clip else process_frame)
 			_clip(clip, cdir, cn)
+		if clip:  # 친 칸 (영상 칸 번호 = 올림(칸/2), 판 묶음이 k00을 맞추게)
+			var hf := FileAccess.open(cdir.path_join("hit.txt"), FileAccess.WRITE)
+			hf.store_string(str(int(cn[0])))
+			hf.close()
 		var rows: Array = []
 		var shot := 0
 		for f in COST_FRAMES + int(OS.get_environment("HH_BOARD_TAIL")):  # HH_BOARD_TAIL = 뒤 칸 더 (연타 끝까지)
@@ -158,7 +163,8 @@ func _moves(e: Enemy, d: EnemyData) -> Array:
 		out.append([n, p])
 	if d.boss_feel and d.boss_feel.big_beat and d.boss_feel.big_beat.attack:
 		out.append([d.boss_feel.big_beat.label if d.boss_feel.big_beat.label != "" else "큰 박자", d.boss_feel.big_beat.attack])
-	return out.slice(0, MAX_MOVES)
+	var mx := int(OS.get_environment("HH_BOARD_MAX")) if OS.get_environment("HH_BOARD_MAX") != "" else MAX_MOVES
+	return out.slice(0, mx)
 
 
 func _calls() -> Vector2:
