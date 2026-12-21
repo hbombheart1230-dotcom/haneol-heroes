@@ -160,7 +160,7 @@ func _to_local(p: Vector2) -> Vector2:
 func _physics_process(delta: float) -> void:
 	if not shown() or get_tree().paused:
 		return
-	if rules.tick(delta):
+	if rules.tick(delta):  # 쓴 뒤 다시 찬 때만 (uses > 1). 처음부터 찬 판은 조용히 (사용자 12-21: 안내는 튜토리얼에서)
 		_flash = 0.35
 		_hint_left = data.hint_time
 		if Feedback.instance and not GameTime.clock.is_valid():

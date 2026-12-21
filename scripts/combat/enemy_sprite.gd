@@ -43,12 +43,18 @@ static func setup(e: Enemy) -> AnimatedSprite2D:
 const SNAP_WINDUP := 0.25  ## 예고가 이만큼(초) 남으면 매 걸음. 난이도의 번쩍임·떨림이 더 일찍이면 그때부터
 
 
-static func tick(e: Enemy, busy: bool, frame: int = Engine.get_physics_frames()) -> void:
+## 시뮬 걸음 번호 (결정적 시뮬이 넣음, 12-20): 시뮬은 한 물리 프레임 안에서 여러 걸음을 돌아 Engine 걸음 번호가 판마다 다르다.
+static var step_clock: Callable
+
+
+static func tick(e: Enemy, busy: bool, frame: int = -1) -> void:
+	if frame < 0:
+		frame = int(step_clock.call()) if step_clock.is_valid() else Engine.get_physics_frames()
 	var now := lively(e)
 	var state := e.attack.state if e.attack else EnemyAttack.State.READY
 	var due := now or e.sprite_lively or state != e.sprite_state  # 반응이 끝난 걸음도 한 번 더 (자세가 남지 않게)
 	e.sprite_lively = now
-	if due or (frame + e.get_instance_id()) % 2 == 0:  # frame: 물리 걸음 번호, 그리기 프레임당 한 번이면 그 프레임 번호 (EnemySpriteFrame)
+	if due or (frame + e._seed_id()) % 2 == 0:  # 버릇 씨앗 (시뮬은 나온 차례 — 인스턴스 id면 실행마다 짝·홀이 바뀌어 판이 갈렸다, 12-20). frame: 물리 걸음 번호, 그리기 프레임당 한 번이면 그 프레임 번호 (EnemySpriteFrame)
 		e.sprite_state = state
 		update(e, busy)
 
@@ -208,7 +214,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 		e.launch.drop_lift()  # 끌려 뜬 채 기절하지 않게 (Codex b61bcce3)
 	var r := e.reaction
 	var bm := BossMotion.pose(e)  # 우두머리급 예고 웅크림·침 내딛기 (그림만)
-	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2)
+	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2) * CommanderMoves.tell_squash(e)  # 적장 행동 티 (몸 낮춤)
 	var size := Vector2.ONE * base_scale(e) * sq
 	var gp := GallopRun.pose(e)  # 기마: 뜸 (다리 박자) · 도는 쪽 기울기
 	var rp := EnemyMotion.recover_pose(e)  # 밀린 뒤 다시 서기

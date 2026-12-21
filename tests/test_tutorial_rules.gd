@@ -184,3 +184,24 @@ func test_skip_and_top_banner_leave_the_hero_badge_and_gear_free() -> void:
 	TutorialDriver.skip_to(p, &"skill_counter")  # 위쪽 띠 단계
 	assert_bool(o.banner_rect().intersects(badge)).is_false()
 	assert_bool(o.banner_rect().intersects(skip)).is_false()
+
+
+## 12-21 다듬기: 반격은 반격 칸 기준, 낡은 '초상' 말 없음, 첫 조작 안내 화면 '기술' 칸에 아군 지원·함께 싸우기 한 줄, 단계는 7개 그대로.
+func test_refresh_texts_match_the_game() -> void:
+	assert_int(DATA.steps.size()).is_equal(7)
+	var c := _step(&"skill_counter")
+	assert_str(c.hint).contains("반격 칸")
+	assert_str(c.button_hint).contains("반격 칸")
+	var tip := load("res://data/tips/tips.tres") as TipList
+	for t in tip.tips:
+		if t.id == &"summon_ready":
+			assert_str(t.text).contains("둥근 단추")
+			assert_str(t.text).not_contains("초상")
+	var coach := CoachMarkList.get_default()
+	var found := false
+	for m in coach.marks:
+		if m.target == &"skills":
+			assert_str(m.sub).contains("아군 지원")
+			assert_str(m.sub).contains("함께 싸우기")
+			found = true
+	assert_bool(found).is_true()

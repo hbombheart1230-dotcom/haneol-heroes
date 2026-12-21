@@ -293,6 +293,12 @@ static func vfx_strip_painted(tex: Texture2D, a: Vector2, b: Vector2, width: flo
 		instance.decals.mark_last_eased(n)
 
 
+## 띠 밑 먹 윤곽만 (사임당 붓획 '먹 먼저', YiSwingStroke.paint): 칠함 곡선으로 reveal초에 그어짐.
+static func vfx_ink_strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, color: Color, life: float, reveal: float) -> void:
+	if instance and instance.decals:
+		instance.decals.ink_shadow.add_strip(tex, a, b, width, color, life, false, reveal, true)
+
+
 ## 칼질 띠 사임당 방식 (12-18 시제품): VfxDecals.swing.
 static func vfx_swing(tex: Texture2D, a: Vector2, b: Vector2, width: float, bright: float, sw: SwingStripData) -> void:
 	if instance and instance.decals and sw:

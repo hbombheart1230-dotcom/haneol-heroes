@@ -66,7 +66,7 @@ func draw_set(v: VfxPieces, st: Dictionary, canvas: CanvasItem = null, paint_k: 
 	for i in n:
 		if i >= ceili(n * share):
 			continue  # 단계 모양: 낮은 단계는 앞쪽 조각만 이어서 (해시계 반쪽 판, piece_share_by_stage)
-		var p := VfxPieces.piece_progress(t, i, n, d.piece_sweep, settle)
+		var p := 1.0 if BossBrush.sweeps(d) else VfxPieces.piece_progress(t, i, n, d.piece_sweep, settle)  # 붓: 결로 다 그은 뒤라 조각 펼침 없음
 		if p <= 0.0:
 			continue
 		var ease := 1.0 - pow(1.0 - p, 3.0)

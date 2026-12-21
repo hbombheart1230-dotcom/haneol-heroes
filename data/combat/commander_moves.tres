@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="CommanderMovesData" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/commander_moves_data.gd" id="1_md"]
+[ext_resource type="Script" path="res://scripts/data/commander_moves_row.gd" id="2_mr"]
+
+[sub_resource type="Resource" id="elite_normal"]
+script = ExtResource("2_mr")
+resource_name = "elite_normal"
+d_miss = 0.4
+d_wait = 0.25
+d_small = false
+d_approach = false
+a_on = false
+a_miss = 0.5
+a_px = 120.0
+a_cooldown = 6.0
+b_miss = 0.5
+b_wait = 0.5
+b_small = false
+c_share = 0.0
+
+[sub_resource type="Resource" id="elite_hard"]
+script = ExtResource("2_mr")
+resource_name = "elite_hard"
+d_miss = 0.25
+d_wait = 0.25
+d_small = true
+d_approach = false
+a_on = true
+a_miss = 0.3
+a_px = 150.0
+a_cooldown = 4.0
+b_miss = 0.3
+b_wait = 0.35
+b_small = true
+c_share = 0.3
+
+[sub_resource type="Resource" id="elite_hell"]
+script = ExtResource("2_mr")
+resource_name = "elite_hell"
+d_miss = 0.15
+d_wait = 0.25
+d_small = true
+d_approach = true
+a_on = true
+a_miss = 0.2
+a_px = 150.0
+a_cooldown = 3.5
+b_miss = 0.2
+b_wait = 0.3
+b_small = true
+c_share = 0.5
+
+[sub_resource type="Resource" id="mid_normal"]
+script = ExtResource("2_mr")
+resource_name = "mid_normal"
+d_miss = 0.4
+d_wait = 0.25
+d_small = false
+d_approach = false
+a_on = true
+a_miss = 0.5
+a_px = 120.0
+a_cooldown = 6.0
+b_miss = 0.5
+b_wait = 0.5
+b_small = false
+c_share = 0.0
+
+[sub_resource type="Resource" id="mid_hard"]
+script = ExtResource("2_mr")
+resource_name = "mid_hard"
+d_miss = 0.25
+d_wait = 0.25
+d_small = true
+d_approach = false
+a_on = true
+a_miss = 0.3
+a_px = 150.0
+a_cooldown = 4.0
+b_miss = 0.3
+b_wait = 0.35
+b_small = true
+c_share = 0.3
+
+[sub_resource type="Resource" id="mid_hell"]
+script = ExtResource("2_mr")
+resource_name = "mid_hell"
+d_miss = 0.15
+d_wait = 0.25
+d_small = true
+d_approach = true
+a_on = true
+a_miss = 0.2
+a_px = 150.0
+a_cooldown = 3.5
+b_miss = 0.2
+b_wait = 0.3
+b_small = true
+c_share = 0.5
+
+[sub_resource type="Resource" id="boss_normal"]
+script = ExtResource("2_mr")
+resource_name = "boss_normal"
+d_miss = 0.4
+d_wait = 0.25
+d_small = false
+d_approach = false
+a_on = true
+a_miss = 0.5
+a_px = 120.0
+a_cooldown = 6.0
+b_miss = 0.5
+b_wait = 0.5
+b_small = false
+c_share = 0.0
+
+[sub_resource type="Resource" id="boss_hard"]
+script = ExtResource("2_mr")
+resource_name = "boss_hard"
+d_miss = 0.25
+d_wait = 0.25
+d_small = true
+d_approach = false
+a_on = true
+a_miss = 0.3
+a_px = 150.0
+a_cooldown = 4.0
+b_miss = 0.3
+b_wait = 0.35
+b_small = true
+c_share = 0.3
+
+[sub_resource type="Resource" id="boss_hell"]
+script = ExtResource("2_mr")
+resource_name = "boss_hell"
+d_miss = 0.15
+d_wait = 0.25
+d_small = true
+d_approach = true
+a_on = true
+a_miss = 0.2
+a_px = 150.0
+a_cooldown = 3.5
+b_miss = 0.2
+b_wait = 0.3
+b_small = true
+c_share = 0.5
+
+[resource]
+script = ExtResource("1_md")
+rows = Array[ExtResource("2_mr")]([SubResource("elite_normal"), SubResource("elite_hard"), SubResource("elite_hell"), SubResource("mid_normal"), SubResource("mid_hard"), SubResource("mid_hell"), SubResource("boss_normal"), SubResource("boss_hard"), SubResource("boss_hell")])

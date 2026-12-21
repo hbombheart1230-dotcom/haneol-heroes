@@ -8,6 +8,9 @@ extends Resource
 ## slots에 "BASIC"이 있으면 평타 휘두를 때(AutoAttack.melee_windup)도 그 초만큼 (사임당 붓끝 가는 먹 띠, 칼이 아니라 붓 — 12-16).
 ## 칼끝은 스킨 묶음 자세에서 그 뼈에 묶인 꼭짓점 중 가장 먼 것 (tools/shots/blade_tip_probe 방식, 순신 오른손 칼 1.3m).
 @export var heroes: Dictionary = {}
+## 적 id → heroes와 같은 칸 (bone·tip·color·edge·rim_ink·blade_share·life) + "lead"·"after": 예고 끝 몇 초 전부터 친 뒤 몇 초까지 그림
+## (EnemyBladeTrail, 스위치 '대장 원소' 새로만, 12-20 와키 바람).
+@export var enemies: Dictionary = {}
 ## 점 하나가 남는 시간(초) — 띠 길이. 점 사이 최소 거리(px).
 @export var life: float = 0.22
 @export var min_step: float = 6.0

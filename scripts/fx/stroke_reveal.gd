@@ -17,6 +17,8 @@ static var _data: StrokeRevealData
 static var _vfx: Dictionary = {}
 ## 이번 판 영웅의 화가 차례 (StrokeRevealData.paint[영웅], 없으면 빈 사전 = 예전 그대로). register가 판마다 다시 정한다.
 static var _paint: Dictionary = {}
+## 판 중에 들인 그림 조각 (대장 원소 붓, BossBrush.adopt): 판이 바뀌면 (register) 내보낸다 — 스위치가 꺼진 판에 남지 않게.
+static var _adopted: Array[int] = []
 
 
 static func data() -> StrokeRevealData:
@@ -30,6 +32,9 @@ static func data() -> StrokeRevealData:
 ## heroes 영웅이면 그 영웅 자원 그래프의 그림 조각 설정을 모은다 (판 시작 한 번, FxWarmup.collect — 순수 계산).
 static func register(hero: HeroData) -> void:
 	_paint = {}
+	for id in _adopted:
+		_vfx.erase(id)
+	_adopted.clear()
 	if hero == null or not data().heroes.has(String(hero.id)):
 		return
 	var id := String(hero.id)
@@ -39,6 +44,20 @@ static func register(hero: HeroData) -> void:
 	_paint = p if p is Dictionary else {}
 	for v in FxWarmup.collect([hero])["vfx"]:
 		_vfx[(v as Resource).get_instance_id()] = id
+
+
+## 그림 조각 d를 key의 칠함 값으로 들인다 (판 중에, 대장 원소 붓 12-20). 다음 판 register가 내보낸다.
+static func adopt(d: SkillVfxData, key: String) -> void:
+	if d == null or _vfx.has(d.get_instance_id()):
+		return
+	_vfx[d.get_instance_id()] = key
+	_adopted.append(d.get_instance_id())
+
+
+## d를 칠하는 열쇠의 칠함 값 (없으면 빈 사전).
+static func paint_of(d: SkillVfxData) -> Dictionary:
+	var p: Variant = data().paint.get(hero_of(d)) if d else null
+	return p if p is Dictionary else {}
 
 
 ## 이 그림 조각을 칠하는 영웅 열쇠 (없으면 "").
@@ -62,7 +81,8 @@ static func pieces_on(d: SkillVfxData) -> float:
 	if not owns(d):
 		return 0.0
 	var key := "scroll_on" if d.piece_mode == SkillVfxData.PieceMode.SCROLL else "pieces_on"
-	return float(_paint.get(key, 0.0))
+	var p := paint_of(d) if _adopted.has(d.get_instance_id()) else _paint  # 들인 그림(대장 원소 붓)은 제 값, 영웅 그림은 이번 판 영웅 값
+	return float(p.get(key, 0.0))
 
 
 ## 풀벌레 그려지기 차례 세기 (0 = 예전 위에서 아래로 자르기).
@@ -94,9 +114,11 @@ static func decal_material(base: ShaderMaterial) -> ShaderMaterial:
 
 
 ## 칠함 재질의 차례 세기를 이번 판 영웅에 맞춘다 (판마다 영웅이 바뀌어도 재질 하나, 값이 같으면 그대로).
-static func sync_paint(m: ShaderMaterial) -> void:
-	if m and float(m.get_shader_parameter("reveal_paint")) != paint_rank():
-		m.set_shader_parameter("reveal_paint", paint_rank())
+## rank ≥ 0이면 그 세기 (적 효과 층: 대장 원소 붓 차례, BossBrush).
+static func sync_paint(m: ShaderMaterial, rank: float = -1.0) -> void:
+	var r := rank if rank >= 0.0 and enabled else paint_rank()
+	if m and float(m.get_shader_parameter("reveal_paint")) != r:
+		m.set_shader_parameter("reveal_paint", r)
 
 
 ## 풀벌레 칠함 재질 (위에서 아래로, 먹 윤곽 먼저 색 나중): 그려지는 동안만 그림 노드에 (SummonCritter).
@@ -137,12 +159,12 @@ static func attach(node: CanvasItem, axis: Vector2 = Vector2.RIGHT, tail_dry: fl
 
 
 ## t: 노드 나이(초), life: 노드 전체 수명(초). 마름은 수명 끝 erode_share 몫 동안.
-static func update(node: CanvasItem, t: float, life: float) -> void:
+static func update(node: CanvasItem, t: float, life: float, draw_on := -1.0) -> void:
 	var m := node.material as ShaderMaterial if node else null
 	if m == null or m.shader != SHADER:
 		return
 	var d := data()
-	m.set_shader_parameter("reveal", progress(t, d.draw_on))
+	m.set_shader_parameter("reveal", progress(t, d.draw_on if draw_on < 0.0 else draw_on))
 	var dry_from := life * (1.0 - d.erode_share)
 	m.set_shader_parameter("erode", clampf((t - dry_from) / maxf(life - dry_from, 0.001), 0.0, 1.0))
 

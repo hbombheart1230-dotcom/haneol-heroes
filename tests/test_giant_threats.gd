@@ -1,8 +1,9 @@
 extends GdUnitTestSuite
 ## 거인 셋 (12-16 사용자 "초대형은 적용시켜 소다랑 모용희 개구리"): 크기만이 아니라 거인다운 압박.
-##   소다 = 처음부터 255 불타는 배 거인 (몸 판정 72, 넓이 ×1.25~1.3, 발 구르기 + 불타는 갑판 장판, 항아리도 불 갑판).
-##   모용희 = 광폭(50%)에 조짐 → 변신(160 → 250) → 충격파 (GiantForm), 뒤로는 거인 넓이 + 얼음 발 구르기.
-##   오이당 = 이미 270 움직이는 거인: 착지마다 물웅덩이 + 배 깔기 발 구르기.
+##   (12-20 거인 키 맞춤: 네 거인 모두 화면 키 ≈405 — 소다 실측에 맞춤)
+##   소다 = 처음부터 405 불타는 배 거인 (몸 판정 72, 넓이 ×1.25~1.3, 발 구르기 + 불타는 갑판 장판, 항아리도 불 갑판).
+##   모용희 = 광폭(50%)에 조짐 → 변신(160 → 405, 그림 × look_mult × body_mult) → 충격파 (GiantForm), 뒤로는 거인 넓이 + 얼음 발 구르기.
+##   오이당 = 이미 405 움직이는 거인: 착지마다 물웅덩이 + 배 깔기 발 구르기.
 ## 필살(BigBeat)·필살 답은 boss-rush-match 몫이라 여기서 보지 않는다.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
@@ -118,8 +119,8 @@ func test_murongxi_form_data() -> void:
 	var d := _d(MURONG)
 	var f := d.boss_feel.giant_form
 	assert_object(f).is_not_null()
-	assert_float(d.look_size * f.look_mult).is_greater_equal(250.0)  # 변신 뒤 초거대
-	assert_float(d.hires_render_scale).is_equal_approx(5.0, 0.001)  # 커진 뒤 늘림 ≈1
+	assert_float(d.look_size * f.look_mult * f.body_mult).is_equal_approx(395.0, 15.0)  # 변신 뒤 초거대 ≈405 (12-20, 그림 = 몸 배율 × 그림 배율)
+	assert_float(d.sprite_scale * d.art_scale * 1.6 * f.look_mult * f.body_mult / d.hires_render_scale).is_less_equal(1.0)  # 커진 뒤 3D 화면을 늘리지 않음
 	assert_float(f.body_mult).is_greater(1.0)
 	assert_float(f.reach_mult).is_greater(1.0)
 	_check_stomp(f.stomp, d, f.body_mult)
@@ -173,3 +174,48 @@ func test_murongxi_transforms_at_frenzy() -> void:
 	assert_object(_stomp(list)).is_not_null()
 	assert_float((list[0] as EnemyAttackData).radius).is_equal_approx((d.patterns[0] as EnemyAttackData).radius * f.reach_mult, 0.001)
 	assert_int(GiantForm.reach_list(e, list).filter(func(a: EnemyAttackData) -> bool: return a.resource_name == "giant_stomp").size()).is_equal(1)  # 두 번 붙이지 않음
+
+
+## 소다 색 (12-20 사용자 '추천' 안 ③): 어두운 원래 그림 + 기본 조명 + 먹 담채로 회색이던 것 → 소다만 조명 밝게, 먹 담채 옅게 (적 색은 다시 칠하지 않음).
+func test_soda_light_and_wash() -> void:
+	var l := load("res://data/live3d/tsushima_pirate_chief.tres") as Live3DHeroData
+	assert_float(float(l.light.get("key", 1.2))).is_greater(1.2)
+	assert_float(float(l.light.get("ambient", 0.6))).is_greater(0.6)
+	assert_float(float(l.ink.get("wash_amount", 1.0))).is_between(0.2, 0.25)
+	assert_float(float(l.ink.get("color_keep", 0.55))).is_greater(0.55)
+
+
+## 거인 키 맞춤 뒤 몸에 묻히지 않게 (12-20 메인 '몸 밖으로 전과 비슷하게 120px 안팎'): 부채·발 구르기가 몸 판정 가장자리 밖으로 100px 넘게.
+func test_close_attacks_reach_past_the_grown_body() -> void:
+	var bsm := Enemy.ai_data().boss_size_mult
+	var k := _d("res://data/enemies/myeongnyang_kurushima.tres")
+	var cone: EnemyAttackData = null
+	for a in _all_attacks(k):
+		if a.kind == EnemyAttackData.Kind.CONE and (cone == null or a.radius < cone.radius):
+			cone = a  # 가장 짧은 부채 (가까운 부채)
+	assert_object(cone).is_not_null()
+	assert_float(cone.radius - k.body_radius * bsm).is_greater(100.0)
+	assert_float(cone.trigger_range).is_greater(k.body_radius * bsm + 60.0)  # 영웅이 들어갈 틈
+	var frog := _d(FROG)
+	var stomp: EnemyAttackData = null
+	for a in _all_attacks(frog):
+		if a.resource_name == "giant_stomp":
+			stomp = a
+	assert_float(stomp.radius - frog.body_radius * bsm).is_greater(100.0)
+	var m := _d(MURONG)
+	var f := m.boss_feel.giant_form
+	assert_float(f.reach_mult / f.body_mult).is_greater_equal(1.3 / 1.4 - 0.001)  # 변신 넓이가 몸 커진 만큼 (전 1.3 / 1.4)
+
+
+func _all_attacks(d: EnemyData) -> Array[EnemyAttackData]:
+	var out: Array[EnemyAttackData] = []
+	var lists: Array = [d.patterns]
+	for ph: BossPhaseData in d.phases:
+		lists.append(ph.patterns)
+	if d.boss_feel and d.boss_feel.extra_phase:
+		lists.append(d.boss_feel.extra_phase.patterns)
+	for l: Array in lists:
+		for a in l:
+			if a is EnemyAttackData:
+				out.append(a)
+	return out

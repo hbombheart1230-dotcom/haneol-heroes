@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="BladeStormLook" format=3]
+; 12-20 사용자 '칼바람 마지막에 파도 덩어리 말고 확 그려지는, 순신에서 앞으로 뻗는 큰 파도 같은 검기': 사임당식 막타 = 물결 갈기(wave_strip) 검기 한 획 + 회색 그을음 (final_stroke).
 ; 12-18 메인 결정: 마지막 큰 칼 초승달(brush_crescent) 지움 (정리판·사임당식 둘 다; 회색 면도 먹 쐐기도 덩어리로 보임). 막타는 끝 해일 물띠가 맡음, 판정·피해 그대로.
 
 [ext_resource type="Script" path="res://scripts/data/blade_storm_look.gd" id="1_look"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_strip.png" id="6_wave"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_storm.tres" id="5_body"]
+[ext_resource type="Resource" path="res://data/heroes/look/yi_swing_flurry.tres" id="7_flurry_sw"]
 
 
 [ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="10_acc"]
@@ -44,8 +46,16 @@ flurry_side_every = 0
 flurry_bright = 1.45
 flurry_final_bright = 1.6
 flurry_len_k = Vector2(0.4, 0.52)
-flurry_at_k = Vector2(0.4, 0.68)
+flurry_at_k = Vector2(0.18, 0.42)
 flurry_draw = 0.05
 flurry_time = 0.35
 flurry_shadow = Color(0.02, 0.06, 0.12, 0.7)
 flurry_shadow_size = 1.35
+flurry_swing = ExtResource("7_flurry_sw")
+final_stroke = true
+final_stroke_tex = ExtResource("6_wave")
+final_stroke_w = 210.0
+final_stroke_len_k = 1.15
+final_stroke_bright = 1.3
+final_soot = Color(0.16, 0.17, 0.2, 0.85)
+final_soot_k = 1.5

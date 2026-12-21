@@ -23,6 +23,13 @@ var ground: VfxGround
 var ink_shadow: VfxInkShadow
 ## 붓 획 그어짐 칠함 층 (StrokeReveal): 그어짐 영웅의 그림 조각이 나온 뒤 draw_on 동안만 여기서 그려진다.
 var _stroke: Node2D
+## 결 따라 그어지는 칠함 층 (대장 원소 붓, BossBrush.fan — 가운데서 번지지 않고 차례만). 칠함 차례 세기 ≥ 0이면 그 값 (적 효과 층).
+var _sweep: Node2D
+var paint_rank: float = -1.0:
+	set(v):
+		paint_rank = v
+		if pieces:
+			pieces.paint_rank = v
 var _glow_top_drawn: bool = false
 
 
@@ -52,6 +59,7 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	_glow_top.draw.connect(_draw_glow_top)
 	add_child(_glow_top)
 	pieces = VfxPieces.new()
+	pieces.paint_rank = paint_rank
 	var tinted := mat.duplicate() as ShaderMaterial  # 베인 자국·바늘: 색을 입히는 붓 그림 (움직임 없음)
 	tinted.set_shader_parameter("tinted", true)
 	pieces.set_ink_material(tinted)
@@ -66,6 +74,10 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	pieces.set_paint_material(paint)
 	_stroke.draw.connect(_draw_stroke)
 	add_child(_stroke)
+	_sweep = Node2D.new()
+	_sweep.material = paint
+	_sweep.draw.connect(_draw_sweep)
+	add_child(_sweep)
 
 
 func count() -> int:
@@ -99,9 +111,10 @@ func strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, re
 
 
 ## 칼질 띠를 사임당 방식으로 (12-18): 칠함 곡선으로 그어지고 판정 순간 가장 굵고 진하며 끝이 가늘게 마른다 (SwingStripData).
-func swing(tex: Texture2D, a: Vector2, b: Vector2, width: float, bright: float, sw: SwingStripData) -> void:
+func swing(tex: Texture2D, a: Vector2, b: Vector2, width: float, bright: float, sw: SwingStripData,
+		data: SkillVfxData = null) -> void:
 	var n := _strips.size()
-	strip(tex, a, b, width, sw.life(), sw.draw, 1.0, bright)
+	strip(tex, a, b, width, sw.life(), sw.draw, 1.0, bright, data)  # data = 그림 색 띠 (대장 원소 붓)
 	if _strips.size() > n or (n > 0 and _strips[-1]["tex"] == tex):
 		_strips[-1]["swing"] = sw
 
@@ -144,7 +157,7 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 		return  # 낮은 단계: 바닥 자국만 (본 그림은 짜인 연출 박자가 대신)
 	if d.has_ink_shadow():  # 그림 밑 먹 그림자 (같은 모양, 조금 크게; 조각 그림이면 다 모인 모양 한 장)
 		ink_shadow.add(d.decal_at(0.0), pos, base_rot, size * d.ink_shadow_size, d.ink_shadow,
-			d.decal_time * float(pl["time"]), float(pl["grow"]))
+			d.decal_time * float(pl["time"]), float(pl["grow"]), StrokeReveal.draw_on_of(d) if BossBrush.sweeps(d) else 0.0)
 	LookDecor.burst(ink_shadow, d, pos, base_rot, size, dir, d.decal_time * float(pl["time"]), float(pl["grow"]))  # 기술 모습 성장
 	LookDecor.signature(pieces, d, pos, size)  # 기술 모습 성장 4단계 표지
 	if d.piece_count > 0:  # 조각으로 펼침 (한 장 통째 대신)
@@ -154,7 +167,7 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 	for i in (0 if d.piece_count > 0 else d.layers_for(level)):
 		_items.append({"data": d, "pos": pos, "rot": base_rot + feel.decal_layer_turn * i,
 			"spin": d.decal_spin * (1.0 if i % 2 == 0 else -1.0), "size": size * pow(feel.decal_layer_shrink, i),
-			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": StrikePeak.grow_of(d, float(pl["grow"])),
+			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": BossBrush.grow_of(d, StrikePeak.grow_of(d, float(pl["grow"]))),
 			"glow_k": pl["glow_k"], "glow": VfxRamp.glow_of(d.ramp, d.glow_for(level)) * float(pl["light"]) if i == 0 else 0.0,
 			"shape": float(pl["light"]) if i == 0 else 0.0})  # 안 다 모양 빛: 첫 겹에만, 화면 덮기 빛 상한(light) 따라
 	if d.ring_for(level):
@@ -184,6 +197,7 @@ func _process(delta: float) -> void:
 		_glow_top.queue_redraw()  # 띠가 있을 때만 (없으면 마지막 한 번 지우기)
 		_glow_top_drawn = not _strips.is_empty()
 	redraw_if(_stroke, busy)
+	redraw_if(_sweep, busy)
 	pieces.rings_busy = not _rings.is_empty()  # 붓 고리는 조각 층의 먹 노드에 그린다 (자식 VfxPieces가 다음에 돈다)
 
 
@@ -257,11 +271,11 @@ func _draw() -> void:
 
 ## 칠함 층: 나온 지 draw_on이 안 된 그어짐 그림 조각 (꼭짓점 알파 = 칠함 진행, ink_decal reveal_mode).
 func _draw_stroke() -> void:
-	StrokeReveal.sync_paint(_stroke.material as ShaderMaterial)  # 화가 차례 (사임당: 가지 먼저 꽃 나중)
+	StrokeReveal.sync_paint(_stroke.material as ShaderMaterial, paint_rank)  # 화가 차례 (사임당: 가지 먼저 꽃 나중)
 	for it in _items:
 		var d: SkillVfxData = it["data"]
 		var t := float(it["t"])
-		if not StrokeReveal.wants(d, t):
+		if not StrokeReveal.wants(d, t) or BossBrush.sweeps(d):
 			continue
 		var tex := d.decal_at(t)
 		if tex == null:
@@ -271,6 +285,17 @@ func _draw_stroke() -> void:
 		_stroke.draw_texture_rect(tex, Rect2(Vector2.ONE * -sh.y * 0.5, Vector2.ONE * sh.y), false,
 			d.ink_color(float(it["bright"]), StrokeReveal.progress(t, StrokeReveal.draw_on_of(d))))
 	_stroke.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 결 칠함 층: 나온 지 draw_on이 안 된 결 그림 (대장 원소 붓, 앞끝 먹부터 달려감).
+func _draw_sweep() -> void:
+	StrokeReveal.sync_paint(_sweep.material as ShaderMaterial, paint_rank)
+	for it in _items:
+		var d: SkillVfxData = it["data"]
+		var t := float(it["t"])
+		if BossBrush.sweeps(d) and StrokeReveal.wants(d, t):
+			BossBrush.fan(_sweep.get_canvas_item(), d.decal_at(t), d, it["pos"], _shape(it).y, float(it["rot"]),
+				StrokeReveal.progress(t, StrokeReveal.draw_on_of(d)), d.ink_color(float(it["bright"]), 1.0))
 
 
 ## 금빛 고리는 색을 입히는 층(VfxPieces 먹 층)에 그린다 (움직이는 그림 셰이더는 밝기만 쓰므로).

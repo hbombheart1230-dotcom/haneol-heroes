@@ -38,7 +38,7 @@ static func for_level(level: int, current: MidBossTraits = null, pool: MidBossTr
 		return null
 	if current and current.count == n and current.pool == p:
 		return current
-	return MidBossTraits.new(p, n, randi())
+	return MidBossTraits.new(p, n, FightRng.i())
 
 
 ## 이 중간 우두머리에 입힐 성질 (판 고정). 꺼져 있거나 묶음이 비면 [].

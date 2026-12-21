@@ -126,7 +126,7 @@ func is_last_bite() -> bool:
 
 
 func _ready() -> void:
-	_wobble = randf() * TAU
+	_wobble = FightRng.f() * TAU
 	if reveal_time > 0.0 and art and StrokeReveal.critter_rank() > 0.0:  # 화가 차례 (사임당 12-16): 먹 윤곽 → 색, 위에서 아래로
 		_paint = Node2D.new()
 		_paint.material = StrokeReveal.critter_material()

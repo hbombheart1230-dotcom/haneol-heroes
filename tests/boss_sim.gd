@@ -4,11 +4,9 @@ extends RefCounted
 ## 결정적으로 (같은 씨앗 = 프로세스·실행 순서와 상관없이 같은 [boss-sim] 줄):
 ##  - 한 물리 프레임 안에서 고정 틱(DT)으로 끝까지 돈다 (move_and_slide가 물리 프레임 밖에서는 실제 프레임 delta를 씀).
 ##  - 시계는 시뮬 시간 (EnemyAttack.clock · DashStyleRunner.clock), 기술 멈춤 끔, Engine.time_scale 1 고정.
-##  - 적 버릇 씨앗(ai_seed)은 나온 차례, 생성기 난수·전역 난수는 씨앗으로. 전역 상태는 판 앞뒤로 비운다.
-##  - 영웅·보스 데이터는 디스크에서 새로 읽는다 (다른 시험이 바꿔 둔 공유 리소스 영향 제거).
-## 영웅 한 명과 보스(+ 단계 부하)를 실제 노드로 굴린다. 영웅 탄(Projectile)은 물리 없이 손으로 맞춘다. 영웅 조작은 세 가지:
-##   IDLE   : 제자리, 손을 안 댄다 (자동 공격만)
-##   TAP    : 보스에게 붙어 탭 연타만 (피하지 않음)
+##  - 적 버릇 씨앗(ai_seed)은 나온 차례, 생성기 난수·전역 난수는 씨앗으로. 전역 상태는 판 앞뒤로 비우고, 영웅·보스 데이터는 디스크에서 새로 읽는다.
+## 영웅 한 명과 보스(+ 단계 부하)를 실제 노드로 굴린다. 영웅 탄(Projectile)은 손으로 맞춘다. 영웅 조작 셋:
+##   IDLE 제자리·자동 공격만 / TAP 보스에게 붙어 탭 연타만 (피하지 않음)
 ##   DODGE  : 예고 동안 제자리에서 치다가 끝 무렵(REACT) 대시로 빠지고, 틈에 다시 붙어 탭 연타
 ## 결과 사전: time, won, lost, damage, by (공격 종류별 받은 피해), boss_hp, phase, windups (보스 예고 시작 [시각, 종류]),
 ## strikes (실제로 친 공격 종류 차례), struck (그 공격 데이터, 이어치기 확인용), gaps (보스 타격 → 다음 예고 간격), max_minions (동시 부하 최대).
@@ -112,6 +110,8 @@ static func reset_globals() -> void:
 	HardHit.reset()  # 광개토 묵직함 간격 (앞 씨앗의 판 시각이 넘어오지 않게)
 	CritterSwarm.reset()  # 풀벌레 무리 연출 수 (앞 판이 넘어오지 않게)
 	ArrowDeflect.reset()  # 일제 사격 튕겨내기 수
+	CommanderMoves.reset()  # 적장 행동 벌주기 틈 (앞 판 시각이 넘어오지 않게)
+	CommanderMovesActs.reset()  # 적장 행동 수
 	GameTime.reset_all()  # 묶기 설정·멈춤 기록까지 (앞 시험의 Feedback이 남긴 것 없이)
 	Engine.time_scale = 1.0
 	GrowthApply.reset()  # 판 밖 성장 0 기준
@@ -119,8 +119,8 @@ static func reset_globals() -> void:
 	CritterSwat.reset()  # 풀벌레 한 방 몫·지운 수 (앞 싸움이 넘어오지 않게)
 	EnemyLeap.reset()  # 뛰기·땅굴 예고 동시 상한 셈
 	EnemyFling.reset()  # 졸병 날리기 주사위·간격 (앞 판의 난수 흐름·시각이 넘어오지 않게, 통합 18.7)
-	BossShake.reset(); EnemySpriteFrame.reset()  # 그리기 프레임 줄 (앞 판의 적·연결이 남지 않게)
-	SynergyState.level = 0  # 짝패 난이도 (setup이 level로 다시 넣는다)
+	BossShake.reset(); EnemySpriteFrame.reset(); EnemySprite.step_clock = Callable()  # 그리기 프레임 줄·잡몹 그림 걸음 번호 (앞 판의 적·연결이 남지 않게)
+	SynergyState.reset(); SynergyState.level = 0; BladeBite.reset(); SkillMultiHit.reset(); FriendlyFire.clear_cache(); FriendlyFire.hits = 0  # 짝·갈래 규칙, 칼 박힘·연타 끝 멈춤 시각, 편 맞힘 적 목록 (앞 판 시각이 둘째 판에 남아 같은 씨앗이 갈렸다, 12-20)
 	SkillGrowthData.mode = -1; InputSensitivity.pin_normal()  # 기술 맨 위 단계 난이도 상한 (setup이 level로 다시 넣는다); 내닫기 감도·기 모으기 시작은 봇·시뮬 늘 보통
 
 

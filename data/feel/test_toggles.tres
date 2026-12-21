@@ -11,6 +11,14 @@
 [resource]
 script = ExtResource("1_tt")
 items = Array[Dictionary]([{
+"default": 0,
+"id": &"commander_moves",
+"label": "적장 행동 (정예·중장·대장)",
+"names": ["지금", "새로"],
+"prop": "on",
+"res": "res://data/combat/commander_moves.tres",
+"values": [false, true]
+}, {
 "default": 2,
 "id": &"boss_speed",
 "label": "대장 빠르기 (모든 대장)",
@@ -26,4 +34,12 @@ items = Array[Dictionary]([{
 "prop": "pick",
 "res": "res://data/enemies/boss_modes/noryang_shimazu.tres",
 "values": [ExtResource("ba_shimazu_now"), ExtResource("ba_shimazu_drum"), ExtResource("ba_shimazu_counter")]
+}, {
+"default": 0,
+"id": &"boss_element",
+"label": "대장 원소",
+"names": ["지금", "새로"],
+"prop": "on",
+"res": "res://data/vfx/element/boss_element_switch.tres",
+"values": [false, true]
 }])

@@ -63,6 +63,28 @@ static func apply_contrast(m: ShaderMaterial, d: EnemyData, col: Color) -> void:
 	m.set_shader_parameter("ghost_rim_mix", _num(m, "ghost_rim_mix", 1.0) * (1.0 - k))  # 망령 색이 대비색을 덮지 않게
 
 
+## 거인 테두리 보정 (12-20, BossInkData.giant_rim_ref_look): 초거대·변신한 거인의 테두리 폭·번짐 × ref / 그림 배율 (1 이하).
+## 처음 부를 때의 값을 재질에 적어 두고 그것을 기준으로 다시 곱한다 (변신으로 커지는 동안 여러 번 불러도 같은 값).
+static func fit_giant(e: Enemy) -> void:
+	var m := (e.sprite.material if e and e.sprite else null) as ShaderMaterial
+	var ref := data().giant_rim_ref_look
+	if m == null or ref <= 0.0 or e.data == null:
+		return
+	if not (e.data.look_size >= data().giant_look_size or GiantForm.on(e)):
+		return
+	if not m.has_meta(&"rim_base"):
+		m.set_meta(&"rim_base", Vector2(_num(m, "rim_width", 2.0), _num(m, "halo_alpha", 0.0)))
+	var base: Vector2 = m.get_meta(&"rim_base")
+	var k := rim_fit(ref, e.data.sprite_scale * EnemySprite.look(e))
+	m.set_shader_parameter("rim_width", base.x * k)
+	m.set_shader_parameter("halo_alpha", base.y * k)
+
+
+## 순수 로직: 거인 테두리 배율 (그림 배율이 ref 이하면 1).
+static func rim_fit(ref: float, look: float) -> float:
+	return clampf(ref / look, 0.0, 1.0) if look > 0.0 and ref > 0.0 else 1.0
+
+
 static func _num(m: ShaderMaterial, key: String, fallback: float) -> float:
 	var v: Variant = m.get_shader_parameter(key)
 	return float(v) if v != null else fallback

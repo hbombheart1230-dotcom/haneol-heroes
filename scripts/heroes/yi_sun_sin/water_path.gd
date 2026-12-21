@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 	if _age >= life:
 		queue_free()
 		return
-	StrokeReveal.update(self, _age, life)
+	StrokeReveal.update(self, _age, life, YiFinisherFrame.get_default().brush_draw if YiSwingStroke.on() else -1.0)  # 사임당식: 0.24초에 그어짐
 	queue_redraw()
 
 

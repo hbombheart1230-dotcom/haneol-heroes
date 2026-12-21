@@ -5,6 +5,129 @@
 
 [resource]
 script = ExtResource("1_bt")
+enemies = {
+"boss_general": {
+"after": 0.26,
+"blade_share": 0.4,
+"bone": "RightHand",
+"color": Color(0.84, 0.74, 0.58, 0.95),
+"edge": Color(0.12, 0.07, 0.03, 1),
+"lead": 0.12,
+"life": 0.26,
+"rim_ink": 1.0,
+"tip": Vector3(41.5, -54.14, 31.59)
+},
+"chochungdo2_mantis": {
+"after": 0.26,
+"blade_share": 0.7,
+"bone": "RightHand",
+"color": Color(0.88, 0.45, 0.15, 0.95),
+"edge": Color(0.2, 0.08, 0.03, 1),
+"lead": 0.12,
+"life": 0.26,
+"rim_ink": 0.9,
+"tip": Vector3(-0.37, 30.99, -12.08)
+},
+"four_garrisons_chief": {
+"after": 0.18,
+"blade_share": 0.5,
+"bone": "RightHand",
+"color": Color(0.9, 0.97, 1, 0.95),
+"edge": Color(0.3, 0.5, 0.58, 1),
+"lead": 0.12,
+"life": 0.2,
+"rim_ink": 0.6,
+"tip": Vector3(-42.06, 60.56, -21.56)
+},
+"jurchen_chieftain": {
+"after": 0.26,
+"blade_share": 0.6,
+"bone": "RightHand",
+"color": Color(0.98, 0.98, 0.95, 0.95),
+"edge": Color(0.16, 0.18, 0.22, 1),
+"lead": 0.12,
+"life": 0.26,
+"rim_ink": 1.0,
+"tip": Vector3(-9.84, -43.03, 51.27)
+},
+"mukpodo_squirrel": {
+"after": 0.18,
+"blade_share": 0.45,
+"bone": "RightHand",
+"color": Color(1, 0.9, 0.2, 0.95),
+"edge": Color(0.06, 0.05, 0.02, 1),
+"lead": 0.12,
+"life": 0.2,
+"rim_ink": 1.0,
+"tip": Vector3(-0.244, 0.572, 0.506)
+},
+"myeongnyang_kurushima": {
+"after": 0.26,
+"blade_share": 0.6,
+"bone": "Bone_019",
+"color": Color(0.6, 0.66, 0.58, 0.95),
+"edge": Color(0.05, 0.06, 0.05, 1),
+"lead": 0.12,
+"life": 0.26,
+"rim_ink": 0.9,
+"tip": Vector3(0.244, 0.596, -0.129)
+},
+"noryang_shimazu": {
+"after": 0.26,
+"blade_share": 0.7,
+"bone": "Bone_028",
+"color": Color(0.98, 0.4, 0.12, 0.95),
+"edge": Color(0.28, 0.03, 0.02, 1),
+"lead": 0.12,
+"life": 0.26,
+"rim_ink": 0.9,
+"tip": Vector3(0.09, 0.388, -0.021)
+},
+"silla_relief_chief": {
+"after": 0.18,
+"blade_share": 0.45,
+"bone": "RightHand",
+"color": Color(0.76, 0.79, 0.82, 0.95),
+"edge": Color(0.02, 0.02, 0.03, 1),
+"lead": 0.12,
+"life": 0.2,
+"rim_ink": 1.0,
+"tip": Vector3(-0.64, 112.03, 21.56)
+},
+"tsushima_pirate_chief": {
+"after": 0.26,
+"blade_share": 0.3,
+"bone": "RightHand",
+"color": Color(0.96, 0.6, 0.28, 0.95),
+"edge": Color(0.03, 0.03, 0.03, 1),
+"lead": 0.12,
+"life": 0.26,
+"rim_ink": 1.0,
+"tip": Vector3(-11.18, 53.23, 8.29)
+},
+"waegun_commander": {
+"after": 0.18,
+"blade_share": 0.4,
+"bone": "RightHand",
+"color": Color(0.84, 0.89, 0.91, 0.95),
+"edge": Color(0.05, 0.07, 0.09, 1),
+"lead": 0.12,
+"life": 0.2,
+"rim_ink": 0.9,
+"tip": Vector3(-22.77, 67.34, 4.36)
+},
+"yodong_murongxi": {
+"after": 0.26,
+"blade_share": 0.6,
+"bone": "RightHand",
+"color": Color(0.95, 0.97, 1, 0.95),
+"edge": Color(0.05, 0.09, 0.16, 1),
+"lead": 0.12,
+"life": 0.26,
+"rim_ink": 1.0,
+"tip": Vector3(-11.16, 15.2, -27.05)
+}
+}
 heroes = {
 "gwanggaeto": {
 "blade_share": 0.55,

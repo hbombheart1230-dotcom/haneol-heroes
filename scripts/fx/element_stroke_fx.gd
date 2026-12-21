@@ -1,0 +1,228 @@
+class_name ElementStrokeFx
+extends Node2D
+## 대장 원소 붓 획 하나 (사임당 틀, 12-20 와키 바람): 붓끝이 길을 따라 draw_on초에 1-(1-k)²로 그어지고(그림 가로를 지나온 길에
+## 맞춰 늘 날카로운 끝이 붓끝에 있음), 수명 내내 굵기 1.0 → grow, 머문 뒤 ink_stroke 셰이더로 꼬리부터 마른다.
+## 판정은 건드리지 않는다 (EnemyAttackFx.strike가 정한 자리·방향을 읽기만). 노드 하나 = 그리기 호출 하나.
+
+const SEGS := 28
+const SHADER := preload("res://shaders/ink_stroke.gdshader")
+
+var data: ElementStrokeData
+var dir := Vector2.RIGHT
+## 부채: 반지름(px)·반각(rad)·쓸어 가는 쪽(±1). 획은 -half → +half를 side 방향으로.
+var radius := 150.0
+var half := 0.8
+var side := 1.0
+## 반지름이 길 따라 r × lerp(spiral_in, spiral_out, p) — 안에서 밖으로 휘어 나가는 바람.
+var spiral_in := 0.86
+var spiral_out := 1.06
+var width := 64.0
+var delay := 0.0
+## 쓸어 가는 각을 옮김 (rad, 뒤따르는 획의 엇갈린 끝).
+var shift := 0.0
+var tex: Texture2D
+## 꼬인 줄 (twist): 길이 px (0 = 부채·둘레 호), 흔들림 폭 px, 감김 시작 각.
+var line_len := 0.0
+var twist_amp := 0.0
+var phase := 0.0
+var turns_k := 1.0
+var _t := 0.0
+
+
+## 부채꼴 베기 한 박자: 본 획 + 등급만큼 뒤따르는 획 + 먹 가루. parent = 효과 층, origin = 몸, 반지름·각은 판정 그대로.
+static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, p_radius: float, deg: float,
+		p_side: float, tier: int, size_k: float = 1.0) -> Array[ElementStrokeFx]:
+	var out: Array[ElementStrokeFx] = []
+	if parent == null or d == null or d.body_tex == null:
+		return out
+	for i in d.strokes(tier):
+		var fx := ElementStrokeFx.new()
+		fx.data = d
+		fx.dir = aim.normalized()
+		fx.radius = p_radius * d.radius_k * d.echo_r(i)
+		fx.half = deg_to_rad(deg) * 0.5 * d.sweep_k
+		fx.tex = d.body_tex
+		if i > 0:  # 떨어진 가는 바람 줄: 짧게, 끝이 엇갈리게
+			var trim := VfxRng.range_f(d.echo_trim.x, d.echo_trim.y)
+			fx.shift = VfxRng.range_f(-1.0, 1.0) * fx.half * (1.0 - trim)
+			if d.echo_lead > 0.0:  # 앞질러 나가는 바람 줄: 쓸어 가는 쪽으로 밀고 끝이 바깥으로 흩어짐
+				fx.shift = p_side * fx.half * d.echo_lead * VfxRng.range_f(0.6, 1.0)
+				fx.spiral_out += d.echo_flare
+			fx.half *= trim
+			if d.echo_tex:
+				fx.tex = d.echo_tex
+		fx.side = p_side
+		fx.width = d.width_at(tier) * size_k * (1.0 if i == 0 else pow(d.echo_width_k, i))
+		fx.delay = d.echo_delay * i
+		fx._t = d.start_age()
+		fx.z_index = 5
+		parent.add_child(fx)
+		fx.global_position = origin
+		fx._attach()
+		out.append(fx)
+	if not out.is_empty():
+		ElementDustFx.along(parent, d, out[0], tier, size_k)
+	return out
+
+
+## 둘레 쓸기 (12-20 칼바람 쓸기): 바람 칼날 strokes(tier)갈래가 고리를 고루 나눠 같은 쪽으로 휘감는다.
+## 갈래마다 반지름이 안(r_in 쪽) → 밖(r_out)으로 나선, 길이 = 한 칸 × sweep_k (겹치게). 머리마다 바람 베임·먹 가루.
+static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, r_out: float, r_in: float,
+		tier: int, size_k: float = 1.0) -> Array[ElementStrokeFx]:
+	var out: Array[ElementStrokeFx] = []
+	if parent == null or d == null or d.body_tex == null:
+		return out
+	var n := maxi(d.strokes(tier), 1)
+	var base := aim.normalized() if aim != Vector2.ZERO else Vector2.RIGHT
+	var r := lerpf(r_in, r_out, d.radius_k)
+	for i in n:
+		var fx := ElementStrokeFx.new()
+		fx.data = d
+		fx.dir = base.rotated(TAU * i / n + VfxRng.range_f(-0.15, 0.15) + VfxRng.range_f(-0.26, 0.26) * d.vary)
+		fx.radius = r
+		fx.half = PI / n * d.sweep_k * (1.0 + VfxRng.range_f(-0.25, 0.25) * d.vary)
+		fx.spiral_in = lerpf(r_in, r_out, d.ring_span.x) / r
+		fx.spiral_out = lerpf(r_in, r_out, d.ring_span.y) / r
+		fx.tex = d.body_tex
+		fx.side = 1.0
+		fx.width = d.width_at(tier) * size_k * (1.0 if i == 0 else d.echo_width_k) * (1.0 + VfxRng.range_f(-0.3, 0.3) * d.vary)
+		fx.delay = d.echo_delay * i
+		fx._t = d.start_age()
+		fx.z_index = 5
+		parent.add_child(fx)
+		fx.global_position = origin
+		fx._attach()
+		out.append(fx)
+		ElementDustFx.along(parent, d, fx, tier, size_k)
+	return out
+
+
+## 꼬인 줄 (12-20 갈고리 당기기): 판정 띠(몸 → aim × length)를 따라 strokes(tier)가닥이 서로 엇갈려 감기며 끝에서 몸으로 그어진다 (당김 쪽).
+static func twist(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, length: float, band_w: float,
+		tier: int, size_k: float = 1.0) -> Array[ElementStrokeFx]:
+	var out: Array[ElementStrokeFx] = []
+	if parent == null or d == null or d.body_tex == null:
+		return out
+	var n := maxi(d.strokes(tier), 1)
+	for i in n:
+		var fx := ElementStrokeFx.new()
+		fx.data = d
+		fx.dir = aim.normalized() if aim != Vector2.ZERO else Vector2.RIGHT
+		fx.line_len = length * d.radius_k
+		fx.twist_amp = band_w * 0.5 * d.twist_amp_k * [1.0, 0.7, 0.5][mini(i, 2)]  # 가닥마다 폭이 달라 덜 기계적
+		fx.phase = PI * i + VfxRng.range_f(-0.3, 0.3)
+		fx.turns_k = 1.0 + 0.35 * i + VfxRng.range_f(-0.1, 0.1)  # 가닥마다 감김이 달라 밧줄처럼 안 땋임
+		fx.tex = d.body_tex
+		fx.width = d.width_at(tier) * size_k * (1.0 if i == 0 else d.echo_width_k)
+		fx.delay = d.echo_delay * i
+		fx._t = d.start_age()
+		fx.z_index = 5
+		parent.add_child(fx)
+		fx.global_position = origin
+		fx._attach()
+		out.append(fx)
+	if not out.is_empty():
+		ElementDustFx.along(parent, d, out[0], tier, size_k)
+	return out
+
+
+func _attach() -> void:
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	var r := StrokeReveal.data()
+	m.set_shader_parameter("noise_tex", InkNoise.texture())
+	m.set_shader_parameter("axis", Vector2.RIGHT)
+	m.set_shader_parameter("soft", r.soft)
+	m.set_shader_parameter("jitter", r.jitter)
+	m.set_shader_parameter("front_ink", r.front_ink)
+	m.set_shader_parameter("ink", r.ink)
+	m.set_shader_parameter("noise_uv", r.noise_uv)
+	m.set_shader_parameter("tail_dry", 0.5)
+	m.set_shader_parameter("erode_gain", r.erode_gain)
+	m.set_shader_parameter("reveal", 1.0)
+	m.set_shader_parameter("erode", 0.0)
+	material = m
+
+
+func age() -> float:
+	return _t - delay
+
+
+## 붓끝이 간 몫 (0~1, 빨리 긋고 끝에서 느려짐).
+func tip() -> float:
+	return StrokeReveal.progress(age(), data.draw_on)
+
+
+## 굵기 배율 (그어지는 동안 1.0 → grow, 칼 닿은 박자(태어난 때)부터 마를 때까지 thin_to로 가늘어짐).
+func swell() -> float:
+	var s0 := data.start_age()
+	var after := clampf((age() - s0) / maxf(data.life() - s0, 0.001), 0.0, 1.0)
+	return lerpf(1.0, data.grow, tip()) * lerpf(1.0, data.thin_to, after)
+
+
+## 칼 닿은 뒤 더 나아간 각 (rad, ease-out). p = 길 위 자리 (꼬리는 travel_tail 몫만).
+func moved(p: float = 1.0) -> float:
+	if data.travel == 0.0:
+		return 0.0
+	var k := clampf((age() - data.start_age()) / maxf(data.travel_time, 0.001), 0.0, 1.0)
+	return side * data.travel * lerpf(data.travel_tail, 1.0, p) * (1.0 - pow(1.0 - k, 2.0))
+
+
+## 길 위 p(0~1)의 자리 (몸 기준).
+func point(p: float) -> Vector2:
+	if line_len > 0.0:
+		var env := smoothstep(0.0, 0.18, p) * (1.0 - 0.5 * smoothstep(0.8, 1.0, p))
+		return dir * line_len * (1.0 - p) + dir.orthogonal() * twist_amp * env * sin(TAU * data.twist_turns * turns_k * p + phase)
+	if data == null or data.straighten <= 0.0:
+		return _arc(p)
+	return _arc(p).lerp(_arc(0.0).lerp(_arc(1.0), p), data.straighten)
+
+
+## 부채 호 위의 자리 (straighten 전).
+func _arc(p: float) -> Vector2:
+	var a := dir.angle() + shift + moved(p) + side * lerpf(-half, half, p)
+	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p)
+
+
+## 길 따라 굵기 몫: 꼬리는 가늘게 시작, 끝은 날카롭게.
+func profile(u: float) -> float:
+	return lerpf(data.tail_w, 1.0, smoothstep(0.0, 0.35, u)) * lerpf(1.0, data.tip_w, smoothstep(0.7, 1.0, u))
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var m := material as ShaderMaterial
+	if m:
+		m.set_shader_parameter("erode", clampf((age() - data.draw_on - data.hold) / maxf(data.dry, 0.001), 0.0, 1.0))
+	if age() >= data.life():
+		queue_free()
+	queue_redraw()
+
+
+func _draw() -> void:
+	var h := tip()
+	if h <= 0.001:
+		return
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var sw := width * swell()
+	for i in SEGS + 1:
+		var u := float(i) / SEGS
+		var q := h * u
+		var at := point(q)
+		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
+		var n := Vector2(-tan.y, tan.x) * side
+		var w := sw * profile(u)
+		pts.append(at - n * w * 0.5)
+		pts.append(at + n * w * 0.5)
+		uvs.append(Vector2(u, 0.0))
+		uvs.append(Vector2(u, 1.0))
+		cols.append(data.tint)
+		cols.append(data.tint)
+		if i > 0:
+			var k := i * 2
+			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
+		PackedFloat32Array(), tex.get_rid())

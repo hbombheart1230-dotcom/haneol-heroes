@@ -7,6 +7,29 @@ script = ExtResource("1_sr")
 heroes = PackedStringArray("yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang")
 draw_on = 0.08
 paint = {
+"boss_brush": {
+"band": 0.15,
+"draw_on": 0.24,
+"grow": 1.35,
+"pieces_on": 0.24,
+"rank": 0.6
+},
+"gwanggaeto_bolt": {
+"dot_alpha": 0.85,
+"dot_px": 46.0,
+"draw_on": 0.42,
+"glow": 0.25,
+"grow": 1.35,
+"line_on": 0.24,
+"mark_alpha": 0.55,
+"mark_life": 0.4,
+"mark_start": 0.18,
+"rank": 0.6
+},
+"sejong_meteor": {
+"draw_on": 0.24,
+"rank": 0.6
+},
 "shin_saimdang": {
 "critter_rank": 0.55,
 "draw_on": 0.24,

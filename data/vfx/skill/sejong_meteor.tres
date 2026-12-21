@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/explosion.png" id="2_tex"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/sejong.tres" id="ramp_sj"]
 
+; 12-20 유성 사임당식: 그림 결 따라 바깥으로 0.24초에 그어짐 (BossBrush.fan, 유성만 paint "sejong_meteor" — MeteorSkill이 들임).
+; 12-20 검은 터짐이 오래 남음 (astra): 그림 0.7 → 0.5초, 바닥 먹 자국 2.0 → 1.0초.
 [resource]
 script = ExtResource("1_vfx")
 ramp = ExtResource("ramp_sj")
@@ -24,12 +26,12 @@ decal_size = 320.0
 glow = 0.7
 glow_color = Color(1, 0.55, 0.15, 1)
 gravity = -40.0
-decal_time = 0.7
+decal_time = 0.5
 gather_time = 0.25
 gather_count = 12
 gather_radius = 240.0
 gather_color = Color(1, 0.7, 0.3, 0.9)
-ground_time = 2.0
+ground_time = 1.0
 ground_size = 300.0
 ground_color = Color(0.1, 0.06, 0.04, 0.5)
 flicker = 1.0
@@ -38,3 +40,6 @@ art_fill = 0.85
 fit_exact = true
 growth = true
 gold_ring = false
+paint_sweep = 1.0
+paint_from = 0.12
+paint_out = true

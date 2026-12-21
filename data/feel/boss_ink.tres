@@ -40,3 +40,5 @@ body_clear_time = 0.1
 body_clear_fade = 0.06
 body_clear_alpha = 0.35
 body_big_alpha = 0.6
+giant_rim_ref_look = 2.43
+giant_look_size = 250.0

@@ -42,7 +42,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	ctx.foretell(at)  # 떨어질 자리로 불기운이 모인다
 	if ctx.fx:
 		ctx.fx.add_ring(at, radius, delay, Color(fx_color, 0.4), true)  # 떨어질 자리 예고 (떨어질 때까지 퍼짐)
-		ctx.fx.add_fall(fall_art, at + fall_from, at, delay, fall_size, fall_angle_deg)  # 하늘에서 내려오는 유성
+		SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(fall_art, at + fall_from, at, delay, fall_size, fall_angle_deg))  # 하늘에서 내려오는 유성
 	return StarRun.new(self, ctx, at)
 
 
@@ -62,7 +62,10 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 			if ctx.hit(en, dmg):
 				en.stun(stun_time)
 				n += 1
+	var keep := vfx_impact
+	vfx_impact = SejongBrush.meteor_art(vfx_impact)  # 유성 그림만 사임당 칠함 값으로 (그림만, 12-20)
 	ctx.impact(at, Vector2.ZERO, r, r + ring_edge_px)
+	vfx_impact = keep
 	if ctx.fx:
 		if fall_art == null:
 			ctx.fx.add_slash(at + Vector2(-120, -420), at, 12.0, 0.25, fx_color)
@@ -111,8 +114,8 @@ class StarRun extends SkillRun:
 		if ctx.fx and skill.fall_art:  # 작은 별도 하늘에서 떨어진다 (본 별 뒤로 시차를 두고)
 			for i in extra:
 				var d := skill.delay + skill.extra_stagger * (i + 1)
-				ctx.fx.add_fall(skill.fall_art, _extra_at(i) + skill.fall_from * skill.extra_fall_scale, _extra_at(i), d,
-					skill.fall_size * skill.extra_fall_scale, skill.fall_angle_deg)
+				SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.fall_art, _extra_at(i) + skill.fall_from * skill.extra_fall_scale, _extra_at(i), d,
+					skill.fall_size * skill.extra_fall_scale, skill.fall_angle_deg))
 
 	func _extra_at(i: int) -> Vector2:
 		return at + Vector2.from_angle(TAU * i / maxf(extra, 1)) * skill.radius * 1.3

@@ -108,7 +108,7 @@ func test_haeryong_apex_flip_at_head_path_end() -> void:
 	assert_bool(found).is_true()
 
 
-## 실제 tap.cast (사임당식 4타 틀): 용 머리 길이 그려지고, 정점 여러 장 터짐은 없다 (12-18 '칼질 우선' 9aa267b5: 4타 틀 정점 박자 clean_beats 뺌).
+## 실제 tap.cast (사임당식 4타 틀): 용 머리 길이 그려지고, 정점 여러 장 터짐은 없다 (12-18 '칼질 우선' 9aa267b5; 12-20 새 판은 몸 위 칼자국 호 하나만).
 func test_haeryong_cast_draws_dragon_without_apex_burst() -> void:
 	GameTime.reset()
 	var fb := Feedback.new()
@@ -137,7 +137,11 @@ func test_haeryong_cast_draws_dragon_without_apex_burst() -> void:
 	ctx.enemy_source = func() -> Array: return [e]
 	var s := (player.hero.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
 	assert_object(s.flip_cue).is_null()  # 터짐은 기술 훅이 아니라 박자에서
-	assert_object(YiFinisherFrame.get_default().clean_beats).is_null()
+	# 12-20 사용자 승인 새 판: 정점 박자는 맞은 몸 위 쪽빛 먹 칼자국 하나만 (jeongri/haeryong), 여러 장 터짐 없음
+	var cb := YiFinisherFrame.get_default().clean_beats
+	if cb:
+		assert_str(cb.resource_path).ends_with("jeongri/haeryong.tres")
+		assert_int(cb.beats.size()).is_equal(1)
 	s.cast(ctx, 0.0)
 	var dr: Array = get_children().filter(func(c: Node) -> bool: return c is InkDragonFx)
 	assert_int(dr.size()).is_greater_equal(1)

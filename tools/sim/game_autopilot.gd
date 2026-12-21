@@ -206,6 +206,7 @@ func _clocks() -> void:
 	GameTime.clock = func() -> int: return _wall_ms()
 	EnemyAttack.clock = func() -> float: return _wall_ms() / 1000.0
 	DashStyleRunner.clock = func() -> float: return _wall_ms() / 1000.0
+	EnemySprite.step_clock = func() -> int: return Engine.get_physics_frames() - _g0  # 잡몹 그림 걸음 짝·홀을 판 시작 기준으로 (12-20 결정성)
 
 
 ## 한 판. 반환: VsTally.line이 읽는 사전.
@@ -216,7 +217,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	# 판 사이에 5초어치 기다린 뒤 비운다 (같은 프로세스 둘째 판이 느린 시간으로 시작해 갈림, 난이도 세션 12-08)
 	await _ticks(300)
 	_clocks()
-	seed(s)
+	FightRng.seed_run(s)
 	_spawned = 0
 	BossDraw._rng = RandomNumberGenerator.new()  # 우두머리 기술 뽑기 (어려움+): 프로세스마다 섞던 것을 판 씨앗으로
 	BossDraw._rng.seed = s
@@ -283,7 +284,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var tell := TellLog.new()  # HH_AP_TELL=1: 예고 빈도·원거리 박자 [vs-tell] (12-09)
 	tell.start(self); var reach := ReachTally.begin(self, p)  # HH_AP_REACH=1: 친 적이 화면 안이었나 [vs-reach] (세종 12-16)
 	r["_tell"] = tell
-	r["_mv"] = BossMoveTally.new()  # 대장 기술별 셈 [boss-moves] (메인 12-14)
+	r["_mv"] = BossMoveTally.new(); var cmv := CommanderMovesTally.begin(self, p)  # 대장 기술별 셈 [boss-moves] (메인 12-14) + 적장 행동 지표 [cmd-moves] (12-20)
 	var tap := [0.0]
 	_tr.start()
 	var step := func() -> void:
@@ -314,7 +315,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		print(("%s\n%s" % [BossBreakTally.line(hn, r), (r["_mv"] as BossMoveTally).line(hn, p)]).strip_edges(false, true))
 	tally.write(r)
 	r["_tally"] = tally
-	tell.stop(); reach.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s)
+	tell.stop(); reach.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s); cmv.finish("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s)
 	if tell.on:
 		print(tell.line("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s, float(r["total"])))
 	GameTime.set_base(1.0)

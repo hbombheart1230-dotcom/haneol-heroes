@@ -97,6 +97,7 @@ func _set_size(k: float) -> void:
 	var s := smoothstep(0.0, 1.0, k)
 	boss.art_mult = _art0 * lerpf(1.0, data.look_mult, s)
 	boss.size_mult = _size0 * lerpf(1.0, data.body_mult, s)
+	BossInk.fit_giant(boss)  # 커지는 만큼 테두리는 얇게 (화면 두께 그대로, 12-20)
 
 
 func _live() -> bool:
@@ -108,7 +109,7 @@ func _omen() -> void:
 		return
 	if data.omen_vfx:
 		var r := boss.body_radius * EnemySprite.look(boss)
-		var at := boss.global_position + Vector2.from_angle(randf() * TAU) * r * randf_range(0.4, 1.1)
+		var at := boss.global_position + Vector2.from_angle(VfxRng.f() * TAU) * r * VfxRng.range_f(0.4, 1.1)
 		Feedback.vfx_burst(data.omen_vfx, at, Vector2.UP)
 	if data.omen_shake > 0.0:
 		Feedback.shake(data.omen_shake)
