@@ -175,6 +175,7 @@ func test_swap_layers_only_when_asked() -> void:
 	old_art.decal = PlaceholderTexture2D.new()
 	old_art.decal_layers = 0
 	old_art.ink_shadow = Color(0, 0, 0, 0.6)
+	old_art.piece_count = 6
 	var to := SkillVfxData.new()
 	to.decal = PlaceholderTexture2D.new()
 	var set_a := BossElementSet.new()
@@ -188,4 +189,6 @@ func test_swap_layers_only_when_asked() -> void:
 	var b := set_b.swap_art(old_art)
 	assert_int(b.decal_layers).is_equal(1)
 	assert_float(b.ink_shadow.a).is_equal_approx(0.0, 0.001)
+	assert_int(b.piece_count).is_equal(0)
+	assert_int(a.piece_count).is_equal(6)
 	assert_int(old_art.decal_layers).is_equal(0)
