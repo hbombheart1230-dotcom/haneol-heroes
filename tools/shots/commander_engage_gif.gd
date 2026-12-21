@@ -1,6 +1,6 @@
 extends SceneTree
 ## 적장 붙기 차례 영상 (12-21, 스위치 '적장 행동' 새로 = HH_CMD_MOVES=1): 명량 보통에서 중장 하나 + 정예 둘이 순신을 둘러싼다.
-## 순신은 무적 (끝까지 보이게), 평타는 저절로, 3초마다 한 걸음 옮김 (멈춘 과녁이 아니게). 붙기 차례가 하는 일:
+## 순신은 체력을 늘 채움 (무적은 쓰지 않음 — 적장이 무적 끝을 기다림), 평타는 저절로, 3초마다 한 걸음 옮김 (멈춘 과녁이 아니게). 붙기 차례가 하는 일:
 ##   G 표 받고 들어옴 · S 들어와 예고 시작 → 놓고 빠짐 · T 못 닿고 놓음. 나머지는 영웅 칼 거리 + 둘레를 돈다.
 ## 프레임 <출력>/f_000.png… + times.txt ("<ms> <글자>"). 마지막 줄에 셈.
 ## godot --path . --resolution 330x587 -s res://tools/shots/commander_engage_gif.gd -- <출력 폴더> [초] [난이도 0~2]
@@ -28,7 +28,6 @@ func _run() -> void:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
-	player.grant_invulnerability(99999.0)
 	sp.active = false
 	for c in sp.get_children():
 		if c is Enemy:
@@ -64,7 +63,7 @@ func _run() -> void:
 		var now := int(ticks[0] * 1000.0 / 60.0)
 		if now > secs * 1000.0:
 			break
-		player.grant_invulnerability(99999.0)
+		player.health.current = player.health.max  # 무적 대신 체력 채움 (무적이면 적장이 무적 끝을 기다려 안 친다, CommanderBeat.read_wait)
 		var ph := now % 3000
 		player.set_move_input(dirs[(now / 3000) % 4] if ph < 450 else Vector2.ZERO)  # 3초마다 한 걸음
 		for e in foes:
