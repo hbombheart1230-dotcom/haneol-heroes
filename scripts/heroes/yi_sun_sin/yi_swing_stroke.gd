@@ -28,7 +28,7 @@ static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: 
 static var _fit: Dictionary = {}
 
 
-## 사임당 띠 sw를 맞은 뒤 정리판 수명 time초만 남게 (hold 20%·dry 80%). 같은 수명은 한 번만 만든다 (띠마다 새 자원 안 만듦).
+## 사임당 띠 sw를 맞은 뒤 정리판 수명 time초만 남게 (hold 20%·dry 80%), 정점 밝힘 없이. 같은 수명은 한 번만 만든다 (띠마다 새 자원 안 만듦).
 static func fit_life(sw: SwingStripData, time: float) -> SwingStripData:
 	if sw == null or time <= 0.0:
 		return sw
@@ -37,6 +37,7 @@ static func fit_life(sw: SwingStripData, time: float) -> SwingStripData:
 		var d := sw.duplicate() as SwingStripData
 		d.hold = time * 0.2
 		d.dry = time * 0.8
+		d.ink_peak = 0.0  # 정리판 밝기 그대로 (정점 더 밝힘 없음: 칼바람 잔 칼 흰 몫 20.14의 2.6배였음, 12-21)
 		_fit[key] = d
 	return _fit[key]
 
