@@ -2,7 +2,7 @@ extends SceneTree
 ## 구루시마 필살 태풍 막이 클립 (12-22): 명량에 구루시마를 세우고 첫 큰 필살을 게임 길 그대로 시작시켜, 답 창 열림부터 WINDOW초를
 ## 매 STEP 프레임(60fps)마다 한 장. 영웅(무적, 평타 끔 — 사슬이 안 끊겨 창 전체가 보이게)은 갈고리가 물면 사슬 쪽으로 걷고,
 ## dash=1이면 둘째 돌풍 시작 0.1초 뒤 옆으로 한 번 내닫는다 (어려움에서 바람이 따라 도는 것 보이기). 태풍이 없는 가지에서 돌리면 '지금' 그림.
-## godot --path . --resolution 330x587 --fixed-fps 60 -s res://tools/shots/typhoon_clip.gd -- <out> <mode 0|1|2> <dash 0|1>
+## godot --path . --resolution 330x587 --fixed-fps 60 -s res://tools/shots/typhoon_clip.gd -- <out> <mode 0|1|2> <dash 0|1> [영웅 id] [평타 0|1]
 ## 줄: TYPH t <초> phase <n> dist <영웅-사슬 px> draws <n> (매 장) · TYPH_SUM draws_avg <n> draws_max <n> shots <n> answer <열림 여부>
 
 const WINDOW := 5.0
@@ -19,11 +19,13 @@ func _run() -> void:
 	var out: String = a[0]
 	var mode := int(a[1]) if a.size() > 1 else 0
 	var do_dash := a.size() > 2 and a[2] == "1"
+	var hero := StringName(a[3]) if a.size() > 3 else &"yi_sun_sin"
+	var keep_aa := a.size() > 4 and a[4] == "1"  # 평타 켬: 사슬을 실제로 끊는지 (세종 12-22)
 	DirAccess.make_dir_recursive_absolute(out)
 	SkillGrowthData.mode = mode
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	seed(5)
-	var main: Node = await ShotStage.open(self, &"myeongnyang_1597", &"yi_sun_sin")
+	var main: Node = await ShotStage.open(self, &"myeongnyang_1597", hero)
 	for i in 240:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
@@ -45,7 +47,7 @@ func _run() -> void:
 		if c is Enemy and c != e:
 			c.free()
 	var aa := player.get_node_or_null("AutoAttack")
-	if aa:
+	if aa and not keep_aa:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
 	var at: Vector2 = e.global_position + SPOT
 	var bn := main.get_node_or_null("HUD/BossBanner") as BossBanner
@@ -77,7 +79,7 @@ func _run() -> void:
 				opened = f
 		if opened >= 0:
 			var t := float(f - opened) / 60.0
-			if t > WINDOW:
+			if t > WINDOW or (keep_aa and not BossPilsalAnswer.answering(e) and t > 0.2):
 				break
 			var chain: Variant = PilsalHookAnswer.strike_point(PilsalHookAnswer.mouth(e), e.get_meta(PilsalHookAnswer.AIM), 0.05) if e.has_meta(PilsalHookAnswer.AIM) else null  # 태풍 없는 가지에서도 돌게 (사슬 칠 자리)
 			var dist := -1.0
@@ -87,6 +89,13 @@ func _run() -> void:
 					player.move_input = (chain - player.global_position).normalized()
 				else:
 					player.move_input = Vector2.ZERO
+			if f - opened == 120 and e.has_meta(&"pilsal_hinder_view"):  # 2.0초 그림 점검 (12-22 줄이 안 보여서)
+				var vv: Variant = e.get_meta(&"pilsal_hinder_view")
+				if is_instance_valid(vv):
+					var n2 := vv as Node2D
+					print("TYPH_VIEW vis %s z %d top %s pos %s a %.2f tex %s parent %s ci %s" % [n2.is_visible_in_tree(), n2.z_index, n2.top_level, n2.global_position, float(n2.get("_a")), n2.get("_h").streak != null if n2.get("_h") else "nul", n2.get_parent().get_path(), n2.get_canvas()])
+			elif f - opened == 120:
+				print("TYPH_VIEW none")
 			if do_dash and not dashed and t >= 2.95:
 				dashed = true
 				var side := player.move_input.orthogonal() if player.move_input != Vector2.ZERO else Vector2.RIGHT
@@ -100,5 +109,5 @@ func _run() -> void:
 				n += 1
 		f += 1
 	var k := maxi(f - opened, 1)
-	print("TYPH_SUM draws_avg %.1f draws_max %d shots %d answer %s" % [s / k, m, n, opened >= 0])
+	print("TYPH_SUM draws_avg %.1f draws_max %d shots %d answer %s ok %d fail %d t_end %.2f" % [s / k, m, n, opened >= 0, int(e.get_meta(BossPilsalAnswer.OK, 0)), int(e.get_meta(BossPilsalAnswer.FAIL, 0)), float(f - opened) / 60.0])
 	quit()
