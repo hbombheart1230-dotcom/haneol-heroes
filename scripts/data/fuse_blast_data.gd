@@ -76,14 +76,14 @@ func _count_to(t: float) -> int:
 @export var rope_color: Color = Color(0.62, 0.48, 0.32, 1)
 @export var ink_color: Color = Color(0.08, 0.06, 0.05, 0.95)
 ## 불티 (3D 화면 px): 빛 번짐 반지름, 심 크기, 튀는 불똥 길이.
-@export var glow_px: float = 42.0
+@export var glow_px: float = 28.0
 @export var core_px: float = 22.0
 @export var spark_px: float = 30.0
-@export var glow_color: Color = Color(0.95, 0.5, 0.12, 0.75)
+@export var glow_color: Color = Color(0.95, 0.5, 0.12, 0.5)
 @export var core_color: Color = Color(1.0, 0.88, 0.55, 1)
 @export var smoke_color: Color = Color(0.12, 0.1, 0.09, 0.45)
 ## 불 붙는 순간 번쩍 (초)과 크기 배.
 @export var flare_time: float = 0.35
 @export var flare_k: float = 3.2
 ## 붉은 예고 동안 불티가 커지는 배.
-@export var tell_grow: float = 1.6
+@export var tell_grow: float = 1.35
