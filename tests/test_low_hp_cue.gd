@@ -18,7 +18,7 @@ func _run(c: LowHpCue, ratio: float, seconds: float) -> int:
 
 func test_threshold_and_colour_values_live_in_the_tres() -> void:
 	var txt := FileAccess.get_file_as_string(HeroHpViewData.PATH)
-	for key in ["low_below", "low_fill", "low_fill_fade", "low_buzz_ms", "low_buzz_amp", "low_buzz_rearm", "edge_blot_reach", "edge_blot_alpha"]:
+	for key in ["low_below", "low_fill", "low_fill_fade", "low_buzz_ms", "low_buzz_amp", "low_buzz_rearm", "low_foot_rim"]:
 		assert_bool(txt.contains(key + " =")).override_failure_message(key).is_true()
 	var d := HeroHpViewData.get_default()
 	assert_float(d.low_below).is_equal_approx(0.25, 0.0001)
@@ -122,3 +122,31 @@ func test_low_hp_entered_fires_once_per_run_with_the_first_buzz() -> void:
 	assert_int(got2[0]).is_equal(0)
 	_run(fresh, 0.1, 0.5)
 	assert_int(got2[0]).is_equal(1)
+
+
+## 발밑 띠도 같은 경계·같은 빨강 (12-21 메인: 두 띠가 다르면 헷갈림). 값은 같은 hero_hp_view.tres.
+func test_foot_bar_turns_the_same_red_at_the_same_threshold() -> void:
+	var p := Player.new()
+	p.health = Health.new()
+	p.health.max = 100
+	p.health.current = 100
+	var bar := HeroHpBar.new()
+	bar.player = p
+	var badge := HeroBadge.new()
+	badge.player = p
+	for i in 30:
+		bar._process(0.016)
+		badge.tick(0.016)
+	assert_float(bar.low.red).is_equal(0.0)
+	p.health.current = 20
+	for i in 30:
+		bar._process(0.016)
+		badge.tick(0.016)
+	assert_float(bar.low.red).is_equal(1.0)
+	assert_object(bar.low.data).is_same(badge.low.data)  # 같은 데이터
+	var rim := bar.view.data.low_foot_rim
+	assert_bool(rim.g > 0.6 and rim.r > rim.b).override_failure_message(str(rim)).is_true()  # 금빛 밑칠 (빨강·보라 아님)
+	assert_bool(bar.low.fill_color(bar.view.data.fill, false).is_equal_approx(badge.low.data.low_fill)).is_true()
+	bar.free()
+	p.health.free()
+	p.free()
