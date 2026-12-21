@@ -144,3 +144,15 @@ func test_strike_line_on_for_every_hero() -> void:
 func test_counter_cut_lines_on() -> void:
 	var c := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.counter as CounterSlashSkill
 	assert_bool(c.cut_lines).is_true()
+
+
+## 12-21 사용자 '울돌목 원형고리랑 발사체 말고 칼날 붓효과만 두배 정도 두껍게': 고리(터짐 그림)·물줄기·물줄기 박자 없음, 칼자국 굵기 18 → 36. 판정·피해 그대로.
+func test_counter_blade_stroke_only() -> void:
+	var c := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.counter as CounterSlashSkill
+	assert_bool(c.impact_art).is_false()
+	assert_object(c.jet_tex).is_null()
+	assert_object(c.fx_beats).is_null()
+	assert_float(c.cut_w).is_equal(36.0)
+	assert_float(c.radius).is_equal(260.0)
+	assert_int(c.damage).is_equal(60)
+	assert_float(c.cone_deg).is_equal(140.0)

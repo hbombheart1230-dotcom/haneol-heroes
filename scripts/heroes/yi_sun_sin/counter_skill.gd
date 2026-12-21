@@ -13,6 +13,10 @@ extends SkillDef
 ## 칼자국 붓 획 (부채 = 벰마다 비스듬한 한 줄; 원의 X자 넷은 없음). 12-18 껐다가 12-20 되살림 (사용자 '내닫기 칼궤적 순신반격 줄은 다시 되돌려':
 ## 회색 X는 이 줄이 아니라 칼자국 갈래 터짐의 엇갈린 두 획이었다 — BranchCutLayer).
 @export var cut_lines: bool = true
+## 칼자국 붓 획 굵기(px, 그림만)와 남는 시간. 12-21 사용자 '고리·발사체 빼고 칼날 붓효과만 두배 정도 두껍게': 18 → 36.
+## 사임당식이면 YiSwingStroke 띠 (꼬리 → 머리 그어짐, 머리 부풂, 꼬리부터 마름), 아니면 예전 FxLayer 붓 획.
+@export var cut_w: float = 18.0
+@export var cut_time: float = 0.22
 @export_group("좁고 빠르게 여러 번 (사용자 2026-12-07 ⑤ 순신 속도 축)")
 ## 0보다 크면 원 대신 막 공격한 적 쪽(없으면 가장 가까운 적, 그것도 없으면 바라보는 쪽, cone_dir) 이 각도(도) 부채를 cuts번 cut_gap초 간격으로 벤다 (피해 합 그대로 나눔, 날림은 마지막 벰에).
 @export var cone_deg: float = 0.0
@@ -161,7 +165,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		var side := 0.5 if k % 2 == 0 else -0.5
 		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)
 		var b := center + dir.rotated(half * side * 2.0) * (radius + ring_edge_px)
-		ctx.fx.add_slash(a, b, 18.0, 0.22, fx_color)
+		_cut_line(ctx, a, b)
 	if k == 0 and not light_follow:
 		var va := vfx_ahead if vfx_ahead >= 0.0 else impact_ahead
 		var vf := (vfx_fit if vfx_fit >= 0.0 else impact_fit) * GrowthStep.k(ring_by_stage, vfx_level)
@@ -178,6 +182,15 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 			TickDelay.after(ctx.player, dragon_delay, func() -> void:
 				InkDragonFx.spawn(ctx, dragon, center, dir, radius + ring_edge_px, cone_deg, lv))
 	return n
+
+
+## 칼자국 붓 획 하나 a → b (그림만). 사임당식이면 같은 붓 그림(CombatFeelData.stroke_art)을 FxLayer 붓 획 굵기(× 2.4)로 사임당 띠에.
+func _cut_line(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
+	var art := Feedback.feel_data().stroke_art
+	if YiSwingStroke.on() and art:
+		YiSwingStroke.strip(ctx, art, a, b, cut_w * 2.4, cut_time, 0.05)
+	else:
+		ctx.fx.add_slash(a, b, cut_w, cut_time, fx_color)
 
 
 ## 울돌목 물줄기: 단계마다 굵게, jet_fork_from_stage부터 양옆 갈래 둘 (그림만).
