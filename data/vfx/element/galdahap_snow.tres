@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ground.png" id="t_ground2"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_flurry.png" id="t_snow"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/swing.png" id="o_swing"]
@@ -94,7 +95,7 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_snow")
-width_px = 84.0
+width_px = 110.0
 radius_k = 0.7
 ring_span = Vector2(0.3, 1.05)
 sweep_k = 0.86
@@ -116,7 +117,7 @@ echo_delay = 0.07
 echo_width_k = 0.9
 dust_tex = ExtResource("t_clump")
 dust_size = Vector2(36, 36)
-dust_by_tier = PackedInt32Array(4, 4, 7, 9, 12)
+dust_by_tier = PackedInt32Array(4, 4, 10, 12, 16)
 dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [sub_resource type="Resource" id="V_swing"]
@@ -180,7 +181,7 @@ decal = ExtResource("n_slam")
 paint_sweep = 1.0
 paint_from = 0.0
 decal_time = 0.95
-decal_layers = 2
+decal_layers = 3
 glow = 0.15
 glow_color = Color(0.7, 0.74, 0.78, 1)
 
@@ -188,16 +189,37 @@ glow_color = Color(0.7, 0.74, 0.78, 1)
 script = ExtResource("3_vfx")
 count = 0
 gold_ring = false
-ground_time = 1.7
-ground_size = 250
+decal = ExtResource("t_ground")
+decal_size = 230
+decal_grow = 1.12
+decal_time = 2.0
+decal_fade_in = 0.1
+decal_layers = 2
+art_fill = 0.9
+ground_time = 0
+ground_size = 230
 ground_color = Color(1, 1, 1, 0.9)
-ground_art = ExtResource("t_ground")
+
+[sub_resource type="Resource" id="LateInk2"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+decal = ExtResource("t_ground2")
+decal_size = 210
+decal_grow = 1.12
+decal_time = 1.6
+decal_fade_in = 0.1
+decal_layers = 1
+art_fill = 0.9
+ground_time = 0
+ground_size = 230
+ground_color = Color(1, 1, 1, 0.9)
 
 [sub_resource type="Resource" id="LateStack"]
 script = ExtResource("4_stack")
-layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
-delays = PackedFloat32Array(0.12)
-sizes = PackedFloat32Array(1.0)
+layers = Array[ExtResource("3_vfx")]([SubResource("LateInk"), SubResource("LateInk2")])
+delays = PackedFloat32Array(0.12, 0.4)
+sizes = PackedFloat32Array(1.0, 0.9)
 
 [resource]
 script = ExtResource("1_set")
