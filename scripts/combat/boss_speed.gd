@@ -1,9 +1,9 @@
 class_name BossSpeed
 extends RefCounted
-## 대장 빠르기 (12-17 사용자 '전체 대장 대상으로 보통 빠르게 아주 빠르게'): 모든 우두머리 데이터 사본에 와키 설정의
-## 빠르기 숫자만 건다 — 보통 = 와키 '지금', 빠르게 = '빠름', 아주 빠르게 = '아주 빠름' (걷기·쫓기 speed_mult, 두 속도 BossModeTempo:
-## 예고·쉬는 틈·회복). 틀·필살·불러내기 수는 그대로. 원본 .tres는 건드리지 않는다.
-## StageApply·시뮬(SimBuild)이 BossModePick 바로 뒤(기술 뽑기 전)에 부른다 — 20.10 와키 '아주 빠름'과 같은 자리·같은 값.
+## 대장 빠르기 (12-17 사용자 '전체 대장 대상으로 보통 빠르게 아주 빠르게'): 판 시작에 모든 우두머리 데이터 사본에
+## 고른 BossSpeedData를 건다 — 걷기·쫓기, 공격(목록·단계·이어치기) 예고·회복·쉬는 틈. 원본 .tres는 건드리지 않는다.
+## StageApply·시뮬(SimBuild)이 무작위 기술 뽑기·난이도판(BossLevels) 뒤에 불러 뽑힌 기술까지 같이 빨라진다.
+## 필살(큰 박자 사슬, boss_feel.big_beat)·불러내기 수는 그대로. 12-21 사용자 '되돌려': 이 곱하기 방식(581b4994)으로 되돌림 + 따라붙는 내닫기도 걷기 배율.
 
 const PATH := "res://data/combat/boss_speed.tres"
 
@@ -17,8 +17,8 @@ static func speed_set() -> BossSpeedSet:
 	return load(PATH) as BossSpeedSet if ResourceLoader.exists(PATH) else null
 
 
-## 고른 단계: 시뮬 짝 측정은 HH_BOSS_SPEED=<id: now|fast|vfast>, 시험판은 스위치 차례, 아니면 pick.
-static func chosen(s: BossSpeedSet = null) -> BossModeData:
+## 고른 단계: 시뮬 짝 측정은 HH_BOSS_SPEED=<id>, 시험판은 스위치 차례, 아니면 pick (보통).
+static func chosen(s: BossSpeedSet = null) -> BossSpeedData:
 	if s == null:
 		s = speed_set()
 	if s == null:
@@ -40,24 +40,58 @@ static func chosen(s: BossSpeedSet = null) -> BossModeData:
 static func apply(e: EnemyData) -> EnemyData:
 	if e == null or not e.is_boss:
 		return e
-	var s := speed_set()
-	var m := chosen(s)
-	return with_speed(e, m, s.cooldown_mult(m) if s else -1.0)
+	return with_speed(e, chosen())
 
 
-## 순수 로직: e에 설정 m의 빠르기(speed_mult·tempo)만 건 사본 (그대로면 e 그대로). 틀·필살은 건드리지 않는다.
-## cd_mult > 0: 쿨 = 원래 × cd_mult (BossSpeedSet.cooldown_mults), 아니면 gap 범위로 잘라 넣기. 따라붙는 내닫기 빠르기도 speed_mult (12-21).
-static func with_speed(e: EnemyData, m: BossModeData, cd_mult: float = -1.0) -> EnemyData:
-	if e == null or m == null or (is_equal_approx(m.speed_mult, 1.0) and not m.tempo_on):
+## 순수 로직: e에 단계 v를 건 사본 (보통이면 e 그대로).
+static func with_speed(e: EnemyData, v: BossSpeedData) -> EnemyData:
+	if e == null or v == null or v.plain():
 		return e
 	var c := e.duplicate() as EnemyData
-	c.move_speed = e.move_speed * m.speed_mult
+	c.move_speed = e.move_speed * v.move_mult
+	var fr: BossFrameData = null
 	if e.boss_feel:
 		c.boss_feel = e.boss_feel.duplicate() as BossFeelData
-		c.boss_feel.chase_speed = e.boss_feel.chase_speed * m.speed_mult
-		if e.boss_feel.chase_dash and not is_equal_approx(m.speed_mult, 1.0):  # 따라붙는 내닫기도 걷기 배율 (12-21: 900px/초 고정이라 '빠르기 안 바뀜')
+		c.boss_feel.chase_speed = e.boss_feel.chase_speed * v.move_mult
+		if e.boss_feel.chase_dash and not is_equal_approx(v.move_mult, 1.0):  # 따라붙는 내닫기도 걷기 배율 (12-21: 900px/초 고정이라 '빠르기 안 바뀜')
 			c.boss_feel.chase_dash = e.boss_feel.chase_dash.duplicate() as ChaseDashData
-			c.boss_feel.chase_dash.speed = e.boss_feel.chase_dash.speed * m.speed_mult
-	if m.tempo_on:
-		BossModeTempo.shape(c, m, cd_mult)
+			c.boss_feel.chase_dash.speed = e.boss_feel.chase_dash.speed * v.move_mult
+		fr = e.boss_feel.frame
+	var lo := Vector2(fr.read_min_windup, fr.chain_min_tell) if fr else Vector2(v.read_floor, v.chain_floor)
+	var done := {}
+	var pats: Array[EnemyAttackData] = []
+	for p in e.patterns:
+		pats.append(_attack(p, v, lo, done))
+	c.patterns = pats
+	var phases: Array[BossPhaseData] = []
+	for ph in e.phases:
+		if ph == null:
+			phases.append(null)
+			continue
+		var pc := ph.duplicate() as BossPhaseData
+		var pp: Array[EnemyAttackData] = []
+		for p in ph.patterns:
+			pp.append(_attack(p, v, lo, done))
+		pc.patterns = pp
+		phases.append(pc)
+	c.phases = phases
 	return c
+
+
+static func _attack(a: EnemyAttackData, v: BossSpeedData, lo: Vector2, done: Dictionary) -> EnemyAttackData:
+	if a == null:
+		return null
+	if done.has(a):
+		return done[a]
+	var c := a.duplicate() as EnemyAttackData
+	done[a] = c
+	c.windup = windup(a.windup, v.windup_mult, lo.y if a.frame_hp_frac > 0.0 else lo.x)
+	c.recovery = a.recovery * v.recovery_mult
+	c.cooldown = a.cooldown * v.gap_mult
+	c.follow_up = _attack(a.follow_up, v, lo, done)
+	return c
+
+
+## 순수 로직: 줄인 예고 — 바닥 floor 밑으로 줄이지 않고, 원래보다 늘이지 않는다 (원래가 바닥보다 짧으면 그대로).
+static func windup(w: float, mult: float, floor_s: float) -> float:
+	return minf(w, maxf(w * mult, floor_s))
