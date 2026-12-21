@@ -19,6 +19,7 @@ var dt := 1.0 / 30.0
 var rows: Array[Dictionary] = []
 static var _held_cam: Camera2D  # hold_view가 칸마다 다시 세울 카메라·자리 (center를 준 freeze_view만)
 static var _held_at := Vector2.ZERO
+static var _held_zoom := Vector2.ONE
 var _peak_img: Image
 var _peak_base: Image
 
@@ -37,7 +38,12 @@ static func freeze_view(main: Node, center := Vector2.INF) -> void:
 		at = center
 		_held_cam = cam
 		_held_at = center
+		_held_zoom = cam.get_meta(&"base_zoom", cam.zoom)
+		cam.zoom = _held_zoom
 		_unlimit(cam)
+		for n in main.get_tree().root.find_children("*", "Node", true, false):
+			if n is GiantFrame:  # 거인 화면 맞춤이 칸마다 카메라를 당기고 줌을 바꿨다 (명량 배 난간이 통째로 효과, 12-22)
+				n.process_mode = Node.PROCESS_MODE_DISABLED
 	cam.position_smoothing_enabled = false
 	cam.top_level = true
 	cam.global_position = at
@@ -75,6 +81,19 @@ static func hide_others(tree: SceneTree, keep: Node) -> void:
 			(n as CanvasItem).visible = false
 
 
+## 대장 자기 예고 보이기/숨기기: 몸을 숨겨도 예고 테(TelegraphRim 자식)와 원거리 예고 층(RangedTelegraphLayer)은 따로 그린다.
+## 예고 동안(FXVOL tell)은 보이고, 친 뒤(영웅과 비교하는 줄)는 숨긴다 — 와키 갈고리 peak가 다음 예고 부채를 셌다 (12-22).
+static func show_tell(e: Node, on: bool) -> void:
+	var rim := e.get_node_or_null(^"TelegraphRim") as CanvasItem
+	if rim:
+		rim.visible = on
+	var parent := e.get_parent()
+	if parent:
+		for c in parent.get_children():
+			if c is RangedTelegraphLayer:
+				(c as CanvasItem).visible = on
+
+
 ## 기술 사이 (대장 판): 앞 기술이 남긴 대장 표시(BossMark 띠·판자, BossChaseDash)와 바닥 장판(GroundPatch)을 지운다 —
 ## 다음 기술 넓이에 섞였다 (시마즈 어깨 돌진 peak에 앞 기술 붉은 띠, 12-22).
 static func clear_leftovers(e: Node) -> void:
@@ -98,6 +117,7 @@ static func hold_view() -> void:
 	if _held_cam == null or not is_instance_valid(_held_cam):
 		return
 	_unlimit(_held_cam)
+	_held_cam.zoom = _held_zoom
 	_held_cam.global_position = _held_at
 	_held_cam.offset = Vector2.ZERO
 

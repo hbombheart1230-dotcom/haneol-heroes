@@ -85,7 +85,7 @@ func _run() -> void:
 		for i in 2:
 			player.global_position = at
 			await process_frame
-		FxVolumeMeter.freeze_view(main, (e.global_position + at) * 0.5)  # 대장과 영웅 가운데 (무대 끝 제한 풀고)
+		FxVolumeMeter.freeze_view(main, at + ((e.global_position - at) * 0.5).limit_length(150.0))  # 대장과 영웅 가운데 (무대 끝 제한 풀고)
 		FxVolumeMeter.hide_body(e)
 		_vol_keep = e
 	var idle: Array = []
@@ -125,7 +125,8 @@ func _run() -> void:
 		if vol:  # 바탕 = 예고 직전 화면 (대장만, 효과 없음)
 			FxVolumeMeter.clear_leftovers(e)  # 앞 기술 띠·장판 지움 (지운 뒤 한 칸 그리고 바탕)
 			FxVolumeMeter.hide_others(self, e)
-			FxVolumeMeter.recenter((e.global_position + at) * 0.5)  # 이 기술 동안 대장·영웅 가운데 (대장이 기술 사이에 옮겨 감)
+			FxVolumeMeter.recenter(at + ((e.global_position - at) * 0.5).limit_length(150.0))  # 이 기술 동안 영웅 쪽 가운데 (대장 쪽으로 최대 150 — 거인은 멀어서 가운데가 화면 밖이었음)
+			FxVolumeMeter.show_tell(e, true)
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			vbase = root.get_texture().get_image()
@@ -144,6 +145,8 @@ func _run() -> void:
 			var fh := FileAccess.open(cdir.path_join("hit.txt"), FileAccess.WRITE)
 			fh.store_string(str(int(cn[0]) - 1))
 			fh.close()
+		if vol:
+			FxVolumeMeter.show_tell(e, false)  # 친 뒤: 대장 자기 예고(다음 기술·이어치기 띠)도 빼고 그림만
 		var rows: Array = []
 		var shot := 0
 		for f in COST_FRAMES + int(OS.get_environment("HH_BOARD_TAIL")):  # HH_BOARD_TAIL = 뒤 칸 더 (연타 끝까지)
