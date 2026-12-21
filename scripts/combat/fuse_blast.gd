@@ -89,7 +89,7 @@ func _physics_process(delta: float) -> void:
 func _strike() -> void:
 	blasts += 1
 	hit = false
-	PilsalKegBlast.play_art(get_parent(), global_position, data.blast_art, data.radius * data.blast_scale, data.blast_time, data.blast_trauma)
+	PilsalKegBlast.play_art(get_parent(), blast_at(), data.blast_art, data.radius * data.blast_scale, data.blast_time, data.blast_trauma)
 	if Feedback.instance:
 		Feedback.instance.play(&"e_explode", 0.0)
 	CritterSwat.swat(source, contains)
@@ -108,6 +108,12 @@ func _strike() -> void:
 	hit = p.apply_hit(dmg, &"mark")
 	if hit:
 		HeroKnockRun.try_start(source, data.hit, p)
+
+
+## 터짐 그림 자리: 머리 위로 솟은 통 자리 (FuseArt, 12-22 '나'), 그림 없는 판(시뮬)은 판정 중심. 판정은 늘 이 노드 자리.
+func blast_at() -> Vector2:
+	var art := MetaRef.live(source, FuseArt.META) as FuseArt
+	return art.keg_at if art and art.keg_at != null else global_position
 
 
 ## 봇 (stage_sim._dodge_hazard): 남은 시간이 bot_lead 이하이고 원(+몸) 안이면 바깥쪽, 아니면 0.
