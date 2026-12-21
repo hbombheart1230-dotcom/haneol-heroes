@@ -10,6 +10,7 @@ extends SceneTree
 ## HH_FLOW=0 = 흐름 섞기 끔. HH_BOARD_ONLY=<기술 이름> = 그 기술만. HH_BOARD_CLIP=1 = 예고부터 2칸마다 한 장
 ## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상). HH_BOSS_ELEMENT=0/1 = 대장 원소 지금/새로, HH_BOARD_TAIL=<칸> = 친 뒤 칸 더, HH_BLADE_TRAIL=0 = 칼끝 붓 띠 끔,
 ## HH_BOARD_GIANT=1 = 거인 변신 뒤 크기로 (GiantFormData look_mult·body_mult, 모용희 등 12-20).
+## HH_BOARD_READS=1 = 버릇 읽기 기술(traits의 habit_near/far_attack)도 찍음 (12-21).
 
 const TIMES := [0.05, 0.3, 0.6, 0.9, 1.2, 1.5]
 const COST_FRAMES := 132
@@ -156,6 +157,12 @@ func _moves(e: Enemy, d: EnemyData) -> Array:
 			continue
 		seen[n] = true
 		out.append([n, p])
+	if OS.get_environment("HH_BOARD_READS") == "1":  # 버릇 읽기 기술(갈다합 갈고리 창 등, 패턴 밖)도 (12-21)
+		for t in d.traits:
+			for p: EnemyAttackData in [t.get("habit_near_attack"), t.get("habit_far_attack")]:
+				if p and p.move_name != "" and not seen.has(p.move_name):
+					seen[p.move_name] = true
+					out.append([p.move_name, p])
 	if d.boss_feel and d.boss_feel.big_beat and d.boss_feel.big_beat.attack:
 		out.append([d.boss_feel.big_beat.label if d.boss_feel.big_beat.label != "" else "큰 박자", d.boss_feel.big_beat.attack])
 	return out.slice(0, MAX_MOVES)

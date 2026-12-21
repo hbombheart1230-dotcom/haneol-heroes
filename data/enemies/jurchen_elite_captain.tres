@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/jurchen_elite/jurchen_elite.tres" id="3_sheet"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/jurchen_fx.tres" id="fx_north"]
 [ext_resource type="Resource" path="res://data/enemies/behaviour/jurchen_captain_front_guard.tres" id="beh"]
 
 [sub_resource type="Resource" id="Attack_elite_slam"]

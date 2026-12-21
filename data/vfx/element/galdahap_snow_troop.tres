@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="BossElementSet" format=3]
+
+; 여진 중장·정예 눈 (12-21, 갈다합과 같은 원소, 사용자 12-18 '중장 정예도 같은 원소'): 예고 눈발 모임 · 내려찍기 눈발 · 당기기 눈 꼬임.
+; 부채꼴(cone)은 비움 — 정예 초승달 그림을 그대로 두고 붓으로 그어지게만 (그림 그대로 규칙). 그림 갈아 끼우기 없음.
+
+[ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_stroke.png" id="t_snow"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
+
+[sub_resource type="Resource" id="Gather"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_snow")
+width_px = 90.0
+radius_k = 0.5
+ring_span = Vector2(1.0, 0.1)
+sweep_k = 1.1
+vary = 0.3
+tail_w = 0.5
+tip_w = 0.3
+tint = Color(0.94, 0.96, 0.98, 0.95)
+grow = 1.0
+start_k = 0.0
+draw_on = 0.24
+hold = 0.04
+dry = 0.14
+thin_to = 0.6
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Hook"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_snow")
+width_px = 64.0
+radius_k = 1.0
+twist_turns = 0.35
+twist_amp_k = 0.5
+tail_w = 0.5
+tip_w = 0.35
+tint = Color(0.94, 0.96, 0.98, 0.95)
+grow = 1.1
+start_k = 0.5
+draw_on = 0.2
+hold = 0.1
+dry = 0.2
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(2, 2, 2, 2, 3)
+echo_delay = 0.07
+echo_width_k = 0.6
+dust_tex = ExtResource("t_clump")
+dust_size = Vector2(28, 28)
+dust_by_tier = PackedInt32Array(0, 0, 3, 3, 5)
+dust_tint = Color(0.95, 0.97, 1, 0.9)
+
+[sub_resource type="Resource" id="Slam"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_snow")
+width_px = 60.0
+radius_k = 0.7
+ring_span = Vector2(0.3, 1.05)
+sweep_k = 0.86
+vary = 0.0
+tail_w = 0.45
+tip_w = 0.3
+tint = Color(0.94, 0.96, 0.98, 0.95)
+grow = 1.15
+start_k = 0.0
+draw_on = 0.24
+hold = 0.05
+dry = 0.18
+travel = 0.4
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_tex = ExtResource("t_clump")
+dust_size = Vector2(36, 36)
+dust_by_tier = PackedInt32Array(4, 4, 5, 6, 8)
+dust_tint = Color(0.95, 0.97, 1, 0.9)
+
+[resource]
+script = ExtResource("1_set")
+element = &"snow"
+pull = SubResource("Hook")
+slam = SubResource("Slam")
+gather = SubResource("Gather")
+gather_r = Vector2(110, 34)
