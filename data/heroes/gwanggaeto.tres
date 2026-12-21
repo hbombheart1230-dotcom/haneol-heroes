@@ -21,6 +21,7 @@
 [ext_resource type="Resource" path="res://data/intro/story_gwanggaeto.tres" id="story"]
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_cast.tres" id="vfx_cast"]
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_hit.tres" id="vfx_hit"]
+[ext_resource type="Resource" path="res://data/vfx/gwanggaeto_lightning_hit.tres" id="vfx_hit_bolt"]
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_impact.tres" id="vfx_impact"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake.tres" id="vs_quake"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/gwanggaeto_leap.tres" id="bm_leap"]
@@ -231,7 +232,7 @@ max_bolts = 16
 splash_radius = 80.0
 damage = 40
 vfx_cast = ExtResource("vfx_cast")
-vfx_hit = ExtResource("vfx_hit")
+vfx_hit = ExtResource("vfx_hit_bolt")
 vfx_impact = ExtResource("vs_lightning")
 impact_sfx = &"gugak_big"
 impact_sfx_from_stage = 3

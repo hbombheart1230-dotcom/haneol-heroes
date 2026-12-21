@@ -170,8 +170,9 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 		if vfx_impact == null and ctx.fx:
 			ctx.fx.add_slash(at + Vector2(0, -420), at, 10.0, 0.22, fx_color)  # 하늘에서 내리꽂힘
 		var keep := vfx_impact
-		if brush:
-			vfx_impact = GwBolt.ground_art(keep)  # 땅 그림만 낙뢰 칠함 값으로 (줄기는 앞서 그었다)
+		if brush:  # 벼락마다 가벼운 먹 자국, 끝 큰 벼락만 땅 그림 한 장이 바깥으로 번짐 (줄기는 앞서 그었다)
+			vfx_impact = GwBolt.ground_art(keep) if big else GwBolt.mark_art(keep)
+			GwBolt.mark(at, sr + splash_edge_px)
 		ctx.impact(at, Vector2.ZERO, sr, sr + splash_edge_px)  # 번개 줄기 + 불똥 (판정 끝에 맞춤)
 		if big and vfx_impact and last_vfx_gain > 0:  # 끝 큰 벼락: 한 겹 더 크게
 			Feedback.vfx_burst(vfx_impact, at, Vector2.ZERO, vfx_level + last_vfx_gain, sr + splash_edge_px)
@@ -237,8 +238,9 @@ func _linger(ctx: SkillContext, at: Vector2, big_at: float) -> int:
 			if not _linger_alive(ctx, at):
 				return
 			var keep := vfx_impact
-			if brush:
-				vfx_impact = GwBolt.ground_art(keep)
+			if brush:  # 여운도 가벼운 먹 자국만
+				vfx_impact = GwBolt.mark_art(keep)
+				GwBolt.mark(at, r * 0.8 + splash_edge_px)
 			ctx.impact(at, Vector2.ZERO, r * 0.8, r * 0.8 + splash_edge_px)  # 작은 번개 (붓 그림 vfx_impact)
 			vfx_impact = keep
 			for en in ctx.enemies_in_radius(at, r):
