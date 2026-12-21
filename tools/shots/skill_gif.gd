@@ -113,6 +113,11 @@ func _run() -> void:
 	caster.aim.dir = Vector2.UP
 	if OS.get_environment("HH_GIF_FACE_DOWN") == "1":  # 내닫기 뒤 기술의 길(영웅 뒤쪽)이 앞에 흩어 세운 적 쪽으로 (발묵 영상)
 		player.facing = Vector2.DOWN
+	if OS.get_environment("HH_FXVOL") == "1":  # 효과 볼륨 단계마다 (tools/fx_volume, docs/fx_volume.md) — 그림 파일 없이 FXVOL 줄만
+		GameTime.set_base(1.0)
+		await FxVolumeHero.run(self, slot, seconds, out)
+		quit()
+		return
 	var ab := OS.get_environment("HH_LOOK_AB").replace("-", ",")  # 예: 0-4 (클라우드 입력은 쉼표로 변수를 나눠 - 로) — 같은 판에서 단계만 바꿔 차례로 (진짜 0→4 비교: <폴더>/t0, <폴더>/t4)
 	if ab != "" and player.hero.look_growth:
 		for tier_s in ab.split(","):  # 단계마다 같은 장면에서 (첫 판도 되돌린 뒤라 둘이 똑같이 시작)

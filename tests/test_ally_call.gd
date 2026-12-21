@@ -66,8 +66,45 @@ func test_more_uses_recharge() -> void:
 
 func test_default_values() -> void:
 	var d := load(AllyCallData.PATH) as AllyCallData
-	assert_float(d.charge_time).is_equal(120.0)
+	assert_float(d.charge_time).is_equal(0.0)  # 12-21: 처음부터 찬 채
 	assert_int(d.uses).is_equal(1)
+	assert_float(d.recharge_time).is_equal(90.0)
+
+
+func test_starts_full_and_stays_ready_until_used() -> void:
+	var r := AllyCallRules.new(load(AllyCallData.PATH) as AllyCallData)
+	assert_bool(r.ready()).is_true()  # 판 시작부터
+	assert_bool(r.tick(1.0)).is_false()  # '막 찼다'는 안 옴 — 단추가 처음 보일 때 따로 알린다
+	assert_bool(r.use()).is_true()
+	assert_bool(r.ready()).is_false()
+	assert_int(r.left()).is_equal(0)
+
+
+func test_start_full_then_recharge_after_use() -> void:
+	var d := _data(0.0, 2)
+	var r := AllyCallRules.new(d)
+	assert_bool(r.ready()).is_true()
+	assert_bool(r.use()).is_true()
+	assert_bool(r.ready()).is_false()  # 쓴 뒤 다시 차는 시간은 그대로
+	assert_bool(r.tick(29.0)).is_false()
+	assert_bool(r.tick(1.0)).is_true()
+	assert_bool(r.use()).is_true()
+
+
+## 처음부터 찬 단추는 첫 물결·구역 사이에도 눌린다: 모든 역사 장면이 적·우두머리 없이 일찍 불려도 한 번 정상으로 열리고 끝난다.
+func test_every_set_piece_opens_when_called_at_the_first_wave() -> void:
+	for n: String in SET_PIECES:
+		AllyCallButton.live = 1
+		SetPieceTrigger._done.clear()
+		var hz := _host(false)
+		hz.setup([load("res://data/stages/setpieces/%s.tres" % n)] as Array[StageHazardData])
+		var ev := hz.get_child(0) as BattleEvent
+		ev.set_piece.ask()
+		_run(ev, 80)
+		assert_int(ev.strikes).override_failure_message(n).is_equal(1)
+		_run(ev, 300)  # 한 번만
+		assert_int(ev.strikes).override_failure_message(n).is_equal(1)
+		hz.free()
 
 
 func _host(last_wave: bool) -> StageHazards:

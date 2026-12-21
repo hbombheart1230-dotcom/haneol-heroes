@@ -17,6 +17,7 @@ import statistics
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -27,6 +28,7 @@ BENCH_PKG = "com.haneol.heroes.bench"
 GAME_PKG = "com.haneol.heroes"
 APK = ROOT / "build" / "bench" / "hh-bench.apk"
 COLS = "t_s ms wave boss alive spawned died draws fx impacts kill_fx node_add node_del physics_steps time_scale choosing paused".split()
+FIXED_FPS = True  # build --real-time이면 끔 (예전 방식: 실제 시각대로, 판마다 다른 싸움)
 LOAD_S = 2.0  # 판 시작 뒤 이 안의 느린 프레임은 '판 시작'으로 따로 센다
 
 
@@ -48,6 +50,10 @@ def patch_presets(text: str) -> str:
         raise SystemExit("export_presets.cfg 모양이 예상과 다름")
     keep = [p.strip() for p in m.group(1).split(",") if p.strip() not in ("tests/*", "tools/*")]
     head = head[:m.start(1)] + ", ".join(keep + ["tests/test_*"]) + head[m.end(1):]
+    if FIXED_FPS:  # 같은 씨앗 = 같은 판 (12-21): 프레임마다 게임 1/60초, 봇 판단이 실제 시각에 안 흔들림. 프레임 시간은 그대로 실제로 잰다
+        if "command_line/extra_args" in head or "[preset.0.options]" not in head:
+            raise SystemExit("export_presets.cfg 모양이 예상과 다름 (command_line)")
+        head = head.replace("[preset.0.options]\n", '[preset.0.options]\n\ncommand_line/extra_args="--fixed-fps 60 -- fixed=1"\n', 1)
     return head + sep + tail
 
 
@@ -61,6 +67,8 @@ def release_engine(text: str, template: str) -> str:
 
 
 def build(a) -> None:
+    global FIXED_FPS
+    FIXED_FPS = not a.real_time
     presets = patch_presets
     if a.release_template:
         t = Path(a.release_template).resolve()
@@ -79,12 +87,19 @@ def build(a) -> None:
         for p, patch in files.items():
             p.write_bytes(patch(saved[p].decode("utf-8")).encode("utf-8"))
         subprocess.run([a.godot, "--headless", "--path", str(ROOT), "--import"], check=True)
-        subprocess.run([a.godot, "--headless", "--path", str(ROOT), "--export-debug", "Android", str(APK)], check=True)
+        try:  # Godot이 내보내기를 끝내고(DONE) 끝나지 않고 멈추는 일이 있다 (12-20·12-21): 시간이 지나면 끊고 APK가 있으면 그대로 쓴다
+            subprocess.run([a.godot, "--headless", "--path", str(ROOT), "--export-debug", "Android", str(APK)], check=True, timeout=a.export_timeout)
+        except subprocess.TimeoutExpired:
+            print(f"내보내기가 {a.export_timeout}s 안에 안 끝남 — APK가 있으면 그대로 쓴다")
     finally:
         for p, data in saved.items():
             p.write_bytes(data)
     if not APK.exists():
         raise SystemExit("APK가 안 만들어짐")
+    try:  # 끊긴 내보내기의 반쪽 APK는 끝의 목차가 없어 열리지 않는다
+        zipfile.ZipFile(APK).close()
+    except zipfile.BadZipFile:
+        raise SystemExit("APK가 덜 써짐 (내보내기 중간에 끊김)")
     print(APK, f"{APK.stat().st_size / 1e6:.0f}MB")
 
 
@@ -302,6 +317,8 @@ def main() -> None:
     b = sub.add_parser("build")
     b.add_argument("--godot", required=True)
     b.add_argument("--release-template", help="출시 엔진으로 잴 때: android_release.apk 자리")
+    b.add_argument("--real-time", action="store_true", help="--fixed-fps 없이 (판마다 다른 싸움)")
+    b.add_argument("--export-timeout", type=int, default=2700, help="내보내기 최대 초 (넘으면 끊고 APK 확인)")
     r = sub.add_parser("run")
     r.add_argument("--stages", default="hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo")
     r.add_argument("--difficulty", default="normal", choices=["normal", "hard", "hell"])

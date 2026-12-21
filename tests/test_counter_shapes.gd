@@ -138,11 +138,11 @@ func test_yi_later_cuts_keep_cast_time_multiplier() -> void:
 
 ## 울돌목 휘감아 도는 물살 (12-18 사용자): 물줄기 = 판정 길을 축으로 감기는 가닥 (그림만). 가닥은 길 따라 나아가고
 ## 감김 폭 안에 머물며, 몸 쪽은 좁게 모여 시작한다. 겉 끝(감김 + 가닥 반폭)은 예전 곧은 띠 반폭쯤.
+## 12-21 사용자 '14로': 순신 울돌목은 20.14 곧은 물줄기 (jet_current 없음) — 감기는 가닥 그림 자체(BrushArcFx)는 그대로 시험.
 func test_yi_uldolmok_current_twists_along_hit_path() -> void:
 	var c := YI.kit.counter as CounterSlashSkill
-	assert_object(c.jet_current).is_not_null()
-	assert_int(c.jet_strands).is_greater_equal(2)
-	assert_float(c.jet_twist_k + c.jet_strand_k * 0.5).is_between(0.4, 0.6)
+	assert_object(c.jet_current).is_null()
+	assert_object(c.jet_tex).is_not_null()
 	var fx: BrushArcFx = auto_free(BrushArcFx.new())
 	fx.line = true
 	fx.dir = Vector2.RIGHT

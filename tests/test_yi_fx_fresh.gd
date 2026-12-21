@@ -137,11 +137,11 @@ func test_haeryong_cast_draws_dragon_without_apex_burst() -> void:
 	ctx.enemy_source = func() -> Array: return [e]
 	var s := (player.hero.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
 	assert_object(s.flip_cue).is_null()  # 터짐은 기술 훅이 아니라 박자에서
-	# 12-20 사용자 승인 새 판: 정점 박자는 맞은 몸 위 쪽빛 먹 칼자국 하나만 (jeongri/haeryong), 여러 장 터짐 없음
+	# 12-21 사용자 "파란 칼날 모양 저딴 것 넣지 마": 정점 박자의 몸 위 쪽빛 먹 호를 뺌 — jeongri/haeryong 박자 없음, 여러 장 터짐 없음
 	var cb := YiFinisherFrame.get_default().clean_beats
 	if cb:
 		assert_str(cb.resource_path).ends_with("jeongri/haeryong.tres")
-		assert_int(cb.beats.size()).is_equal(1)
+		assert_int(cb.beats.size()).is_equal(0)
 	s.cast(ctx, 0.0)
 	var dr: Array = get_children().filter(func(c: Node) -> bool: return c is InkDragonFx)
 	assert_int(dr.size()).is_greater_equal(1)

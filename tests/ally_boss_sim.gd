@@ -6,12 +6,25 @@ extends BossSim
 var rules: HomeSummonRules
 var summons: int = 0
 var ally: AllyHero
+## 낮은 체력 신호 (Hud 없는 시뮬도 같은 규칙: LowHpRefill, 화면은 HeroBadge.low와 같은 LowHpCue). 끄려면 low_refill = false (짝 시뮬).
+var low_refill := OS.get_environment("HH_NO_LOW_REFILL") != "1"
+var low_cue := LowHpCue.new()
+var low_refills := 0
+var _low_wired := false
 
 
 func _tick_extra(_res: Dictionary) -> void:
 	if rules == null:
 		return
 	rules.tick(DT)
+	if low_refill:
+		if not _low_wired:
+			_low_wired = true
+			low_cue.low_hp_entered.connect(func() -> void:
+				if LowHpRefill.apply(rules, null)["summon"]:
+					low_refills += 1)
+		if player and player.health and player.health.max > 0:
+			low_cue.tick(DT, float(player.health.current) / float(player.health.max))
 	if (ally == null or not is_instance_valid(ally) or not ally.active()) and rules.can_use():
 		ally = AllyHero.spawn_into(suite, player, rules, true)
 		if ally:

@@ -1,23 +1,12 @@
 [gd_resource type="Resource" script_class="FxBeatSeq" format=3]
 
+; 12-21 사용자 "파란 칼날 모양 저딴 것 넣지 마": 몸 위 쪽빛 먹 호(brush_crescent) 박자 뺌. 아래 옛 주석의 '몸 위 호'는 더 없음.
+
 ; 순신 정리판 (12-20 사용자 '정리판 그대로에서 칼질이랑 상관없는 물장식은 빼줘'): 20.14 '새로' 박자(kalbaram_n) 중 칼질에 붙은 것만 —
 ; 첫 칼에 맞은 적 몸 위 짧은 쪽빛 먹 호(칼 자국, 0.1초). 빛 모임·물 터짐 점·정점 부서짐·물방울·거품·바닥 자국·여러 장 터짐은 뺌 (표: 메인 12-20 3번).
 [ext_resource type="Script" path="res://scripts/data/fx_beat_seq.gd" id="1_seq"]
 [ext_resource type="Script" path="res://scripts/data/fx_beat.gd" id="2_beat"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="t_arc"]
-
-[sub_resource type="Resource" id="b_arc"]
-script = ExtResource("2_beat")
-phase = 1
-count_by_stage = PackedInt32Array(2)
-place = 2
-over_tex = ExtResource("t_arc")
-over_time = 0.1
-over_width = 0.5
-over_color = Color(0.239, 0.302, 0.42, 1)
-over_rim = 1.3
-over_px = 84.0
 
 [resource]
 script = ExtResource("1_seq")
-beats = Array[ExtResource("2_beat")]([SubResource("b_arc")])
+beats = Array[ExtResource("2_beat")]([])

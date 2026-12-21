@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_hero_fx.tres" id="h_hero"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_leap.tres" id="h_leap"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_hounds.tres" id="h_hounds"]
+[ext_resource type="Resource" path="res://data/vfx/element/limanju_ice.tres" id="element"]
 
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
@@ -129,3 +130,4 @@ hero_only = Array[ExtResource("2_vfx")]([ExtResource("h_leap"), ExtResource("h_h
 windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
 strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubResource("V_slash"), SubResource("V_band"), SubResource("V_band"), SubResource("V_band")])
 impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource("V_impact"), null, SubResource("V_hit"), null, SubResource("V_hit")])
+element = ExtResource("element")

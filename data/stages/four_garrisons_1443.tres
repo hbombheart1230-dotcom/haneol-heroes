@@ -62,6 +62,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/sejong_far_rush.tres" id="far_0"]
 [ext_resource type="Resource" path="res://data/enemies/traits/sejong_far_shield.tres" id="far_1"]
 [ext_resource type="Resource" path="res://data/enemies/traits/sejong_far_duck.tres" id="far_2"]
+[ext_resource type="Resource" path="res://data/vfx/element/limanju_ice_troop.tres" id="stage_element"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier")])
@@ -226,3 +227,4 @@ occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("cut_stones", "timber_pile", "scaffold")
 step_fx = ExtResource("step_fx")
+element = ExtResource("stage_element")
