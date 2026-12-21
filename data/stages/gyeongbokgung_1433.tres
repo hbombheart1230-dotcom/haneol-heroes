@@ -52,6 +52,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/sejong_far_rush.tres" id="far_0"]
 [ext_resource type="Resource" path="res://data/enemies/traits/sejong_far_shield.tres" id="far_1"]
 [ext_resource type="Resource" path="res://data/enemies/traits/sejong_far_duck.tres" id="far_2"]
+[ext_resource type="Resource" path="res://data/vfx/element/galdahap_snow_troop.tres" id="stage_element"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -205,3 +206,4 @@ occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("drum", "haetae", "palace_gate", "pillar", "pillar_broken", "pine_stone_bed", "stone_lantern")
 step_fx = ExtResource("step_fx")
+element = ExtResource("stage_element")

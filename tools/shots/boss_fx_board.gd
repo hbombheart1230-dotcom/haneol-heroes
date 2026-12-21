@@ -7,9 +7,10 @@ extends SceneTree
 ## fx 경로를 주면 그 벌(EnemyFxSet)을 걸어 찍는다 (전후 비교: 옛 벌을 임시 경로에 두고).
 ## 환경: HH_BOARD_SPOT = 영웅 거리(px, 거인은 몸 밖으로),
 ## HH_BOARD_LATE=1 = 찍는 때를 늦게까지 (0.05·0.3·0.6·1.0·1.5·2.1초 — 뒤 고리·자국이 늦게 오는 기술).
-## HH_FLOW=0 = 흐름 섞기 끔. HH_BOARD_ONLY=<기술 이름> = 그 기술만. HH_BOARD_CLIP=1 = 예고부터 2칸마다 한 장
-## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상). HH_BOSS_ELEMENT=0/1 = 대장 원소 지금/새로, HH_BOARD_TAIL=<칸> = 친 뒤 칸 더, HH_BLADE_TRAIL=0 = 칼끝 붓 띠 끔,
+## HH_FLOW=0 = 흐름 섞기 끔. HH_BOARD_ONLY=<기술 이름 | resource_name | sub_resource id(M_hook 등)> = 그 기술만 (판의 기술 번호 0). HH_BOARD_CLIP=1 = 예고부터 2칸마다 한 장
+## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상; hit.txt = 친 순간의 칸 번호(60/초), 전후 판 element_pair_board.py). HH_BOSS_ELEMENT=0/1 = 대장 원소 지금/새로, HH_BOARD_TAIL=<칸> = 친 뒤 칸 더, HH_BLADE_TRAIL=0 = 칼끝 붓 띠 끔,
 ## HH_BOARD_GIANT=1 = 거인 변신 뒤 크기로 (GiantFormData look_mult·body_mult, 모용희 등 12-20).
+## HH_BOARD_READS=1 = 버릇 읽기 기술(traits의 habit_near/far_attack)과 그 이어치기(follow_up)도 찍음 (12-21).
 
 const TIMES := [0.05, 0.3, 0.6, 0.9, 1.2, 1.5]
 const COST_FRAMES := 132
@@ -38,14 +39,13 @@ func _run() -> void:
 	if OS.get_environment("HH_BLADE_TRAIL") == "0":  # 칼끝 붓 띠 끔 (전후 비교)
 		BladeTrailFx.enabled = false
 	var clip := OS.get_environment("HH_BOARD_CLIP") == "1"
-	var only := OS.get_environment("HH_BOARD_ONLY")
 	var spot := SPOT
 	if OS.get_environment("HH_BOARD_SPOT") != "":
 		spot = Vector2(0, float(OS.get_environment("HH_BOARD_SPOT")))
 	if OS.get_environment("HH_BOARD_LATE") == "1":
 		times = [0.05, 0.3, 0.6, 1.0, 1.5, 2.1]
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]  # 처음 보는 이름: 같은 번호로 남은 옛 설정이 무대·영웅을 덮지 않게 (12-15)
-	seed(5)
+	ShotFixed.pin(self, 5)  # 같은 칸 = 같은 순간 (지금/새로 짝, 12-21: seed(5)만으로는 실행마다 갈림)
 	var main: Node = await ShotStage.open(self, stage, &"yi_sun_sin")
 	for i in 240:
 		await process_frame
@@ -96,7 +96,7 @@ func _run() -> void:
 	var mi := -1
 	for m in moves:
 		mi += 1
-		if m[1] == null or (only != "" and m[0] != only):
+		if m[1] == null:
 			print("SKIP ", m[0])
 			continue
 		for i in 60:
@@ -106,7 +106,10 @@ func _run() -> void:
 		var cn := [0]
 		if clip:
 			DirAccess.make_dir_recursive_absolute(cdir)
-		AttackSwap.to(e.attack, m[1])
+		if not AttackSwap.to(e.attack, m[1]):  # 같은 종류 연속 금지·큰 박자 잠금에 막히면 앞 기술을 또 찍었다 (12-21): 판은 이름대로 강제
+			if e.attack.has_meta(BossBigBeat.LOCK):
+				e.attack.remove_meta(BossBigBeat.LOCK)
+			e.attack.data = m[1]
 		e.attack.hold_left = 0.0
 		e.attack.state = EnemyAttack.State.READY
 		e.attack.begin_windup(e.global_position, player)
@@ -117,6 +120,10 @@ func _run() -> void:
 			player.global_position = at
 			await (RenderingServer.frame_post_draw if clip else process_frame)
 			_clip(clip, cdir, cn)
+		if clip:  # 친 순간 = 예고 고리의 마지막 칸(상태가 바뀐 뒤 찍힘): 전후 판이 칸 이름(ms)을 맞추게 (12-21)
+			var fh := FileAccess.open(cdir.path_join("hit.txt"), FileAccess.WRITE)
+			fh.store_string(str(int(cn[0]) - 1))
+			fh.close()
 		var rows: Array = []
 		var shot := 0
 		for f in COST_FRAMES + int(OS.get_environment("HH_BOARD_TAIL")):  # HH_BOARD_TAIL = 뒤 칸 더 (연타 끝까지)
@@ -133,6 +140,7 @@ func _run() -> void:
 			player.global_position = at
 			await process_frame
 		e.global_position = at - spot  # 갈고리·돌진으로 밀린 자리 되돌림
+	ShotFixed.unpin()
 	quit()
 
 
@@ -156,9 +164,38 @@ func _moves(e: Enemy, d: EnemyData) -> Array:
 			continue
 		seen[n] = true
 		out.append([n, p])
+	if OS.get_environment("HH_BOARD_READS") == "1":  # 버릇 읽기 기술(갈다합 갈고리 창 등, 패턴 밖)도 (12-21) + 그 이어치기
+		for t in d.traits:
+			for p: EnemyAttackData in [t.get("habit_near_attack"), t.get("habit_far_attack")]:
+				for q: EnemyAttackData in [p, p.follow_up if p else null]:
+					var qn := _label(q)
+					if qn != "" and not seen.has(qn):
+						seen[qn] = true
+						out.append([qn, q])
 	if d.boss_feel and d.boss_feel.big_beat and d.boss_feel.big_beat.attack:
 		out.append([d.boss_feel.big_beat.label if d.boss_feel.big_beat.label != "" else "큰 박자", d.boss_feel.big_beat.attack])
+	var only := OS.get_environment("HH_BOARD_ONLY")
+	if only != "":  # 고른 기술은 MAX_MOVES 밖이어도 찍음 (이름·resource_name·sub_resource id 어느 것으로든, 12-21)
+		for m in out:
+			if m[1] != null and (m[0] == only or _ids(m[1]).has(only)):
+				return [[only, m[1]]]
 	return out.slice(0, MAX_MOVES)
+
+
+## 판에 쓸 이름: move_name → resource_name → sub_resource id (이름 없는 버릇·이어치기, 게임 데이터는 그대로).
+func _label(p: EnemyAttackData) -> String:
+	if p == null:
+		return ""
+	var ids := _ids(p)
+	return ids[0] if ids.size() > 0 else ""
+
+
+func _ids(p: EnemyAttackData) -> PackedStringArray:
+	var out := PackedStringArray()
+	for v in [p.move_name, String(p.resource_name), p.get_scene_unique_id()]:
+		if v != "":
+			out.append(v)
+	return out
 
 
 func _calls() -> Vector2:

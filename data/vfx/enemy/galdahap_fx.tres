@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_hero_fx.tres" id="h_hero"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_ring.tres" id="h_ring"]
+[ext_resource type="Resource" path="res://data/vfx/element/galdahap_snow.tres" id="element"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ground.png" id="fresh_mark"]
 [resource]
@@ -24,3 +25,4 @@ art_under_bodies = true
 grade = 2
 hero = ExtResource("h_hero")
 hero_only = Array[ExtResource("2_vfx")]([ExtResource("h_ring")])
+element = ExtResource("element")

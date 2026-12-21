@@ -8,6 +8,7 @@ extends RefCounted
 static func stage(m, st: StageTheme) -> void:
 	RangedTelegraphData.floor_shadow_mult = st.ranged_shadow_mult if st else 1.0  # 밝은 바닥은 조준선 그림자 진하게 (없으면 되돌림)
 	StageSmarts.current = st.smarts if st else null  # 전장 똑똑함 (없으면 공통 값으로 되돌림)
+	EnemyFxSet.stage_now = st.element if st else null  # 무대 원소 (원소 없는 정예·중장 벌이 빌려 씀)
 	if st == null:
 		return
 	if m.run_config:

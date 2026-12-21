@@ -9,6 +9,7 @@
 
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/cannon_ground.png" id="fresh_mark"]
+[ext_resource type="Resource" path="res://data/vfx/element/kurushima_typhoon.tres" id="element"]
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
 region = Rect2(0, 0, 512, 512)
@@ -121,6 +122,7 @@ grade = 2
 strip_width_k = 0.7
 hero = ExtResource("4_hero")
 hero_mark = ExtResource("5_geyser")
+element = ExtResource("element")
 windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
 strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubResource("V_slash"), SubResource("V_band"), SubResource("V_band"), SubResource("V_band")])
 impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource("V_impact"), null, SubResource("V_hit"), null, SubResource("V_hit")])
