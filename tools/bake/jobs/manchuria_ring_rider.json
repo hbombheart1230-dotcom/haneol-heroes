@@ -89,6 +89,14 @@
     "clips": {
       "fly": {
         "anim": "Idle_HitReact_Left"
+      },
+      "down": {
+        "anim": "Death",
+        "rider": "idle"
+      },
+      "death": {
+        "anim": "Death",
+        "rider": "idle"
       }
     },
     "seat": [
@@ -98,9 +106,9 @@
     ],
     "scale": 0.89,
     "ankle": [
-      0.26,
-      0.5,
-      0.22
+      0.27,
+      0.58,
+      0.15
     ],
     "cut": {
       "human_w": 0.5,
@@ -190,6 +198,7 @@
           "any": true
         }
       ]
-    }
+    },
+    "_note": "down·death: 기수는 쉬는 윗몸으로 말과 함께 넘어진다 (원래 쓰러짐 동작은 다리를 앉힌 채라 치마가 가시처럼 늘어남, 12-22 판)"
   }
 }
