@@ -142,7 +142,7 @@ func test_giant_covers_grunts_not_hero_or_big() -> void:
 	p.set_physics_process(false)
 	var hero := o._hero_sprite()
 	var grunt := _grunt(p.global_position + Vector2(300, -300))
-	var big := _boss(p.global_position + Vector2(-400, -400))
+	var big := _boss(p.global_position + Vector2(-400, 200))  # 거인(발 -260)보다 앞
 	await _frames(3)
 	assert_int(grunt.z_index).is_equal(0)
 	assert_int(big.z_index).is_equal(0)  # 거인이 없으면 예전 그대로
