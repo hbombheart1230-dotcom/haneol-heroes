@@ -157,3 +157,11 @@ func test_counter_blade_stroke_only() -> void:
 	assert_float(c.radius).is_equal(260.0)
 	assert_int(c.damage).is_equal(60)
 	assert_float(c.cone_deg).is_equal(140.0)
+
+
+## 12-21 사용자 '파도격 패 성장이 너무 크다, 3단계 기준 절반 이하' (메인 A안): 폭(판정·그림 둘 다) 절반, 길이 그대로. 그림 띠 = 판정 폭 + 적 몸 둘.
+func test_pado_half_width() -> void:
+	var p := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.dash as PadoSkill
+	assert_float(p.width).is_equal(45.0)
+	assert_float(p.strip_edge_px).is_equal(10.0)
+	assert_float(p.length).is_equal(600.0)
