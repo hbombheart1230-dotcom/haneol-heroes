@@ -58,6 +58,8 @@ extends Resource
 @export var late: VfxStackData
 ## late 그림 반지름 = 판정 반지름 × 이 값 (stack.sizes가 또 곱함). 부채꼴은 0.5 안팎.
 @export var late_k: float = 1.0
+## 부채꼴만 따로 (12-22 시마즈·갈로한): 부채 가운데(반지름 × FAN_CENTER_K) 원이 몸 뒤로 넘지 않게 작게. 0 = late_k 그대로.
+@export var late_cone_k: float = 0.0
 
 
 ## 이 꼴의 휘두름 획 (없으면 null = 예전 그림).

@@ -118,7 +118,10 @@ static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Ve
 			return
 	var dec := EnemyAttackFx.floor_layer()
 	if dec != null:
-		VfxStack.play(fx.element_set().late, dec, pos, aim, d.radius * fx.element_set().late_k)
+		var k := fx.element_set().late_k
+		if d.kind == EnemyAttackData.Kind.CONE and fx.element_set().late_cone_k > 0.0:
+			k = fx.element_set().late_cone_k
+		VfxStack.play(fx.element_set().late, dec, pos, aim, d.radius * k)
 
 
 ## 이 적의 다음 쓸 쪽 (+1, -1, +1 …).
