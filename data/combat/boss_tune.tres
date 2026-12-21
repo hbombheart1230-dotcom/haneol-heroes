@@ -1,82 +1,84 @@
 [gd_resource type="Resource" script_class="BossTuneTable" format=3]
 
-; 대장 맞추기 (12-22, BossTuneTable): 보통 띠 1장 70~80% / 2장 60~70% / 3장 50~60% (봇, 대장 만난 판 중 이김).
-; 전 값 = da179ee6 12씨앗 × miss .1/.2/.3 (각 장 주인 영웅). 모용희·죽림공·오시와케는 띠 안이라 없음.
+; 대장 맞추기 (12-22 사용자 "속도 수치 자체부터 맞춰야지"): 보통·대장 빠르기 보통에서 속도 수치를 장별로 맞춘다.
+;   예고 간격(공격 한 번 주기) 1장 3.6 / 2장 3.4 / 3장 3.2초 (±0.2), 걷기 1장 150 / 2장 160 / 3장 170 (±10, 못 걷는·느린 거인 제외).
+;   손잡이: 회복 위주, 쉬는 틈(쿨) 보조, 걷기 곱. 예고(읽기 시간)는 1. 전 값 = da179ee6 12씨앗 × miss .1/.2/.3.
+;   표에 없는 대장: 오이당(간격 3.70, 거인 41 제외)·구루시마(3.54, 못 걸음)·소다(도화선 가지에서 따로 잼).
 [ext_resource type="Script" path="res://scripts/data/boss_tune_table.gd" id="1_tt"]
 [ext_resource type="Script" path="res://scripts/data/boss_speed_data.gd" id="2_sd"]
 
 [sub_resource type="Resource" id="T_waegun_commander"]
-; 와키 1장 순신 7%
+; 와키 1장: 간격 2.08→3.6 (회복 .55), 걷기 199→150
 script = ExtResource("2_sd")
 id = &"waegun_commander"
-move_mult = 0.85
-recovery_mult = 1.6
-gap_mult = 1.4
+move_mult = 0.75
+recovery_mult = 3.0
+gap_mult = 1.6
 
 [sub_resource type="Resource" id="T_boss_general"]
-; 갈로한 1장 광개토 55%
+; 갈로한 1장: 간격 3.22→3.6 (회복 .53), 걷기 150 그대로
 script = ExtResource("2_sd")
 id = &"boss_general"
 move_mult = 1.0
-recovery_mult = 1.3
-gap_mult = 1.2
+recovery_mult = 1.7
+gap_mult = 1.0
 
 [sub_resource type="Resource" id="T_jurchen_chieftain"]
-; 갈다합 1장 세종 96%
+; 갈다합 1장: 간격 3.92→3.6 (회복 .65), 걷기 149 그대로
 script = ExtResource("2_sd")
 id = &"jurchen_chieftain"
-move_mult = 1.15
-recovery_mult = 0.8
+move_mult = 1.0
+recovery_mult = 0.55
+gap_mult = 0.85
+
+[sub_resource type="Resource" id="T_yodong_murongxi"]
+; 모용희 2장: 간격 3.54 그대로, 걷기 131→160
+script = ExtResource("2_sd")
+id = &"yodong_murongxi"
+move_mult = 1.22
+recovery_mult = 1.0
 gap_mult = 1.0
 
-[sub_resource type="Resource" id="T_cc_frog"]
-; 오이당 1장 사임당 59%
+[sub_resource type="Resource" id="T_chochungdo2_mantis"]
+; 죽림공 2장: 간격 3.28 그대로, 걷기 149→160
 script = ExtResource("2_sd")
-id = &"cc_frog"
-move_mult = 1.0
-recovery_mult = 1.25
-gap_mult = 1.0
-
-[sub_resource type="Resource" id="T_myeongnyang_kurushima"]
-; 구루시마 2장 순신 11% (진 판 25 중 11은 필살 — 필살은 그대로, 평타 덜 맞고 필살을 맞게)
-script = ExtResource("2_sd")
-id = &"myeongnyang_kurushima"
-move_mult = 1.0
-recovery_mult = 1.5
-gap_mult = 1.3
-
-[sub_resource type="Resource" id="T_tsushima_pirate_chief"]
-; 소다 2장 세종 53%
-script = ExtResource("2_sd")
-id = &"tsushima_pirate_chief"
-move_mult = 1.0
-recovery_mult = 1.3
+id = &"chochungdo2_mantis"
+move_mult = 1.07
+recovery_mult = 1.0
 gap_mult = 1.0
 
 [sub_resource type="Resource" id="T_noryang_shimazu"]
-; 시마즈 3장 순신 48%
+; 시마즈 3장: 간격 3.54→3.2 (회복 .47), 걷기 178 그대로
 script = ExtResource("2_sd")
 id = &"noryang_shimazu"
 move_mult = 1.0
-recovery_mult = 1.1
+recovery_mult = 0.5
+gap_mult = 0.8
+
+[sub_resource type="Resource" id="T_silla_relief_chief"]
+; 오시와케 3장: 간격 3.09 그대로, 걷기 114→170
+script = ExtResource("2_sd")
+id = &"silla_relief_chief"
+move_mult = 1.49
+recovery_mult = 1.0
 gap_mult = 1.0
 
 [sub_resource type="Resource" id="T_four_garrisons_chief"]
-; 이만주 3장 세종 76%
+; 이만주 3장: 간격 5.00→3.2 (회복 .31·쿨 1.14, 느린 걸음 몫 큼), 걷기 104→170
 script = ExtResource("2_sd")
 id = &"four_garrisons_chief"
-move_mult = 1.2
-recovery_mult = 0.8
-gap_mult = 1.0
+move_mult = 1.63
+recovery_mult = 0.5
+gap_mult = 0.6
 
 [sub_resource type="Resource" id="T_mukpodo_squirrel"]
-; 묵포공 3장 사임당 77%
+; 묵포공 3장: 간격 3.49→3.2 (회복 .33), 걷기 164 그대로
 script = ExtResource("2_sd")
 id = &"mukpodo_squirrel"
-move_mult = 1.1
-recovery_mult = 1.0
+move_mult = 1.0
+recovery_mult = 0.4
 gap_mult = 0.85
 
 [resource]
 script = ExtResource("1_tt")
-tunes = Dictionary[StringName, ExtResource("2_sd")]({&"waegun_commander": SubResource("T_waegun_commander"), &"boss_general": SubResource("T_boss_general"), &"jurchen_chieftain": SubResource("T_jurchen_chieftain"), &"cc_frog": SubResource("T_cc_frog"), &"myeongnyang_kurushima": SubResource("T_myeongnyang_kurushima"), &"tsushima_pirate_chief": SubResource("T_tsushima_pirate_chief"), &"noryang_shimazu": SubResource("T_noryang_shimazu"), &"four_garrisons_chief": SubResource("T_four_garrisons_chief"), &"mukpodo_squirrel": SubResource("T_mukpodo_squirrel")})
+tunes = Dictionary[StringName, ExtResource("2_sd")]({&"waegun_commander": SubResource("T_waegun_commander"), &"boss_general": SubResource("T_boss_general"), &"jurchen_chieftain": SubResource("T_jurchen_chieftain"), &"yodong_murongxi": SubResource("T_yodong_murongxi"), &"chochungdo2_mantis": SubResource("T_chochungdo2_mantis"), &"noryang_shimazu": SubResource("T_noryang_shimazu"), &"silla_relief_chief": SubResource("T_silla_relief_chief"), &"four_garrisons_chief": SubResource("T_four_garrisons_chief"), &"mukpodo_squirrel": SubResource("T_mukpodo_squirrel")})
