@@ -195,9 +195,11 @@ func test_art_size_life_mul() -> void:
 	assert_float(out.decal_size).is_equal_approx(300.0, 0.01)
 	assert_float(out.strip_width).is_equal_approx(150.0, 0.01)
 	assert_float(out.decal_time).is_equal_approx(0.7, 0.001)
+	assert_float(out.fitted_size(100.0)).is_equal_approx(1.5 * src.fitted_size(100.0), 0.5)  # 판정 맞춤 그림도 1.5배 (크기 = 판정 ÷ art_fill)
 	assert_float(src.decal_size).is_equal_approx(200.0, 0.01)  # 원래 자료는 그대로
 	var plain := BossElementSet.new()
 	plain.art_swap = {old: tpl}
 	var out2 := plain.swap_art(src)
 	assert_float(out2.decal_size).is_equal_approx(200.0, 0.01)
 	assert_float(out2.decal_time).is_equal_approx(0.5, 0.001)
+	assert_float(out2.art_fill).is_equal_approx(src.art_fill, 0.001)

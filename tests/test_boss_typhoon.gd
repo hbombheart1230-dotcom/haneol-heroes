@@ -58,15 +58,15 @@ func test_no_water_left() -> void:
 	assert_str(cres.decal.resource_path).contains("typhoon_crescent")
 
 
-## 화포 (12-21 새 그림): 포 터짐 → 그을음 한 획 (크기·시간 원래대로, 둘레 결), 구덩이는 뺌 (한 순간 큰 그림 1장).
+## 화포 (12-21 새 그림): 포 터짐 → 그을음 한 획 (크기·시간 = 원래 × 12-22 배율, 둘레 결), 구덩이는 뺌 (한 순간 큰 그림 1장).
 func test_cannon_new_scorch() -> void:
 	BossElementSwitch.set_on(true)
 	var fx := _fx()
 	var src := _vfx(_old("cannon"))
 	var v := BossElementFx.swap_any(fx, src)
 	assert_str(v.decal.resource_path).contains("typhoon_cannon")
-	assert_float(v.decal_size).is_equal(333.0)
-	assert_float(v.decal_time).is_equal(0.77)
+	assert_float(v.decal_size).is_equal_approx(333.0 * 1.4, 0.01)  # 12-22 효과 볼륨 배율
+	assert_float(v.decal_time).is_equal_approx(0.77 * 1.4, 0.001)
 	assert_float(v.paint_sweep).is_greater(0.0)
 	assert_object(BossElementFx.swap_any(fx, _vfx(_old("cannon_ground")))).is_null()
 

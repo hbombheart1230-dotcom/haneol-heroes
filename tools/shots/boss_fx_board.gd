@@ -85,7 +85,7 @@ func _run() -> void:
 		for i in 2:
 			player.global_position = at
 			await process_frame
-		FxVolumeMeter.freeze_view(main, (e.global_position + at) * 0.5)  # 대장과 영웅 가운데 (무대 끝 제한 풀고)
+		FxVolumeMeter.freeze_view(main, at + ((e.global_position - at) * 0.5).limit_length(150.0))  # 대장과 영웅 가운데 (무대 끝 제한 풀고)
 		FxVolumeMeter.hide_body(e)
 		_vol_keep = e
 	var idle: Array = []
@@ -123,13 +123,27 @@ func _run() -> void:
 		var vn := [0]
 		var tell: FxVolumeMeter = FxVolumeMeter.new() if vol else null  # 예고(빌드업)는 따로: 영웅 기술엔 예고가 없어 비교는 친 뒤만
 		if vol:  # 바탕 = 예고 직전 화면 (대장만, 효과 없음)
+			FxVolumeMeter.clear_leftovers(e)  # 앞 기술 띠·장판 지움 (지운 뒤 한 칸 그리고 바탕)
 			FxVolumeMeter.hide_others(self, e)
+			FxVolumeMeter.hide_body(e)
+			FxVolumeMeter.recenter(at + ((e.global_position - at) * 0.5).limit_length(150.0))  # 이 기술 동안 영웅 쪽 가운데 (대장 쪽으로 최대 150 — 거인은 멀어서 가운데가 화면 밖이었음)
+			FxVolumeMeter.show_tell(e, true)
+			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			vbase = root.get_texture().get_image()
 		e.attack.hold_left = 0.0
 		e.attack.state = EnemyAttack.State.READY
 		e.attack.begin_windup(e.global_position, player)
 		EnemyActions.on_windup(e)
+		if vol:  # 겨냥이 정해진 뒤 화면을 공격 자리 가운데로 다시 세우고, 예고를 숨긴 채 바탕을 다시 찍음 (한 칸)
+			FxVolumeMeter.show_tell(e, false)
+			FxVolumeMeter.hide_body(e)
+			FxVolumeMeter.recenter(FxVolumeMeter.area_center(e.attack))
+			player.global_position = at
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			vbase = root.get_texture().get_image()
+			FxVolumeMeter.show_tell(e, true)
 		var cap := int((m[1] as EnemyAttackData).windup * 60.0) + 240
 		while e.attack.state == EnemyAttack.State.WINDUP and cap > 0:
 			cap -= 1
@@ -141,6 +155,8 @@ func _run() -> void:
 			var fh := FileAccess.open(cdir.path_join("hit.txt"), FileAccess.WRITE)
 			fh.store_string(str(int(cn[0]) - 1))
 			fh.close()
+		if vol:
+			FxVolumeMeter.show_tell(e, false)  # 친 뒤: 대장 자기 예고(다음 기술·이어치기 띠)도 빼고 그림만
 		var rows: Array = []
 		var shot := 0
 		for f in COST_FRAMES + int(OS.get_environment("HH_BOARD_TAIL")):  # HH_BOARD_TAIL = 뒤 칸 더 (연타 끝까지)
@@ -148,6 +164,8 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			rows.append(_calls())
 			_clip(clip, cdir, cn)
+			if vol:
+				FxVolumeMeter.show_tell(e, false)  # 칸마다: 친 뒤 새로 뜬 이어치기·다음 기술 예고도 (다음 칸부터)
 			_vol(vol, vbase, vn)
 			if shot < times.size() and f >= int(round(float(times[shot]) * 60.0)):
 				root.get_texture().get_image().save_png("%s/m%d_%d.png" % [out, mi, shot])
@@ -169,7 +187,9 @@ func _run() -> void:
 ## 효과 볼륨 한 칸 (2칸마다 = 33ms).
 func _vol(m: FxVolumeMeter, base: Image, n: Array) -> void:
 	if _vol_keep:
-		FxVolumeMeter.hide_others(self, _vol_keep)  # 새로 나온 졸병은 다음 칸부터 숨음 (재는 건 2칸마다)
+		FxVolumeMeter.hide_others(self, _vol_keep)
+		FxVolumeMeter.hide_body(_vol_keep)  # 칸마다: 뛰기(EnemyLeap)가 내려앉으며 몸을 다시 켰다 — 다음 기술 바탕에 거인 몸이 들어가 '사라진 몸'이 효과로 (오이당 12-22)
+		FxVolumeMeter.hold_view()  # 새로 나온 졸병은 다음 칸부터 숨음 (재는 건 2칸마다)
 	if m and int(n[0]) % 2 == 0:
 		m.add(root.get_texture().get_image(), base)
 	if m:
