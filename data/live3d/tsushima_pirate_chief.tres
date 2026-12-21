@@ -4,7 +4,10 @@
 [ext_resource type="Script" path="res://scripts/art/live3d/live3d_attach_data.gd" id="att_script"]
 [ext_resource type="Texture2D" path="res://assets/live3d/tsushima_chief/wreck_back.png" id="wreck_tex"]
 [ext_resource type="Script" path="res://scripts/data/ember_crack_data.gd" id="ember_script"]
-[ext_resource type="Texture2D" uid="uid://cdum50lg3qr31" path="res://assets/vfx/enemy/soda/fire/aura_tongue.png" id="aura_paint"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/fire/aura_tongue.png" id="aura_lick"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/fire/aura_frenzy.png" id="aura_frenzy"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/fire/aura_powder.png" id="aura_powder"]
+[ext_resource type="Script" path="res://scripts/data/aura_slot.gd" id="aura_slot_script"]
 [ext_resource type="Script" path="res://scripts/data/aura_stroke_set.gd" id="aura_set_script"]
 [ext_resource type="Script" path="res://scripts/data/giant_aura_data.gd" id="aura_script"]
 
@@ -26,109 +29,124 @@ core_width = 4.0
 glow_color = Color(0.4, 0.04, 0.03, 0.6)
 core_color = Color(0.68, 0.11, 0.05, 0.9)
 
+[sub_resource type="Resource" id="B_sleeve_l"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(18, 185, 40, 55)
+to = Vector2(-10, -45)
+bend = 0.15
+follow = true
+
+[sub_resource type="Resource" id="B_hem_r"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(202, 270, 83, 40)
+to = Vector2(8, -44)
+bend = -0.15
+follow = true
+
+[sub_resource type="Resource" id="B_cloak_r"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(262, 155, 45, 70)
+to = Vector2(12, -46)
+bend = -0.15
+follow = true
+
+[sub_resource type="Resource" id="B_hem_l"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(45, 270, 83, 40)
+to = Vector2(-8, -44)
+bend = 0.15
+follow = true
+
+[sub_resource type="Resource" id="A_main_l"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(43, 247, 16, 16)
+to = Vector2(-24, -115)
+bend = 0.18
+follow = true
+
+[sub_resource type="Resource" id="A_main_r"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(268, 238, 16, 16)
+to = Vector2(28, -101)
+bend = -0.18
+follow = true
+
+[sub_resource type="Resource" id="A_sub_l"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(84, 302, 16, 16)
+to = Vector2(-44, -58)
+bend = 0.14
+follow = true
+
+[sub_resource type="Resource" id="A_sub_r"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(237, 300, 16, 16)
+to = Vector2(38, -68)
+bend = -0.14
+follow = true
+
+[sub_resource type="Resource" id="C_l"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(5, 400, 24, 78)
+to = Vector2(10, -95)
+bend = 0.12
+follow = false
+
+[sub_resource type="Resource" id="C_r"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(301, 400, 24, 78)
+to = Vector2(-10, -95)
+bend = -0.12
+follow = false
+
 [sub_resource type="Resource" id="Aura_body"]
 script = ExtResource("aura_set_script")
-rate = 6.0
-max_count = 10
-life = 1.2
-on_frac = 0.3
-dry_frac = 0.45
-length = 0.3
-width = 0.075
-jitter = 0.03
-speed = Vector2(0, -1.1)
-spread = 0.3
-ink = Color(0.1, 0.05, 0.03, 0.95)
-core = Color(1, 0.55, 0.18, 1)
-core_width = 0.35
-shape = 0
-sway = 0.2
-sway_hz = 1.4
-sparks = 0
-spark = Color(1, 0.72, 0.3, 0.9)
-spark_size = 0.016
-spark_spread = 0.08
-painted = ExtResource("aura_paint")
-
-[sub_resource type="Resource" id="Aura_ground"]
-script = ExtResource("aura_set_script")
-rate = 1.6
-max_count = 9
-life = 4.5
-on_frac = 0.25
-dry_frac = 0.45
-length = 0.6
-width = 0.1
-jitter = 0.0
-speed = Vector2(0, 0)
-spread = 0.0
-ink = Color(0.08, 0.05, 0.04, 0.45)
-core = Color(0.42, 0.2, 0.06, 0.12)
-core_width = 0.55
+painted = ExtResource("aura_lick")
+rate = 2.8
+max_count = 3
+life = 0.9
+width = 26.0
+opacity = 0.82
+ink = Color(0.1294, 0.0980, 0.0745, 1)
+mid = Color(0.9098, 0.4745, 0.1373, 1)
+light = Color(1.0000, 0.8353, 0.5412, 1)
 
 [sub_resource type="Resource" id="Aura_a"]
 script = ExtResource("aura_set_script")
-rate = 4.0
+painted = ExtResource("aura_frenzy")
+rate = 3.4
 max_count = 4
-life = 1.5
-on_frac = 0.3
-dry_frac = 0.45
-length = 0.45
-width = 0.11
-jitter = 0.02
-speed = Vector2(0, -1.3)
-spread = 0.1
-ink = Color(0.1, 0.05, 0.03, 0.95)
-core = Color(1, 0.58, 0.2, 1)
-core_width = 0.35
-shape = 0
-sway = 0.25
-sway_hz = 1.1
-sparks = 0
-spark = Color(1, 0.72, 0.3, 0.9)
-spark_size = 0.018
-spark_spread = 0.1
-painted = ExtResource("aura_paint")
+life = 1.24
+width = 30.0
+opacity = 0.9
+ink = Color(0.1294, 0.0980, 0.0745, 1)
+mid = Color(0.9098, 0.4745, 0.1373, 1)
+light = Color(1.0000, 0.8353, 0.5412, 1)
 
 [sub_resource type="Resource" id="Aura_c"]
 script = ExtResource("aura_set_script")
-rate = 4.0
-max_count = 12
-life = 3.0
-on_frac = 0.3
-dry_frac = 0.55
-length = 0.22
-width = 0.08
-jitter = 0.02
-speed = Vector2(0.01, -0.04)
-spread = 0.5
-ink = Color(0.4, 0.36, 0.32, 0.3)
-core = Color(0, 0, 0, 0)
-core_width = 0.25
-shape = 1
+painted = ExtResource("aura_powder")
+rate = 1.3
+max_count = 3
+life = 1.85
+width = 46.0
+opacity = 0.28
+drift = 0.06
+ink = Color(0.1412, 0.1294, 0.1216, 1)
+mid = Color(0.5098, 0.4667, 0.4157, 1)
+light = Color(0.7176, 0.6667, 0.5804, 1)
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("aura_script")
-bones = PackedStringArray("LeftForeArm", "LeftHand", "RightForeArm", "RightHand", "Hips", "Hips", "LeftLeg", "RightLeg", "LeftShoulder", "RightShoulder")
-offsets = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, -30, 30, 30, 30, 0, 0, 0, 0, 0, 0, 0, 0)
+fade = 1.2
 body = SubResource("Aura_body")
-ground = SubResource("Aura_ground")
-ground_spread = 2.0
-ground_squash = 0.5
-ground_rough = 0.42
+b_slots = Array[ExtResource("aura_slot_script")]([SubResource("B_sleeve_l"), SubResource("B_hem_r"), SubResource("B_cloak_r"), SubResource("B_hem_l")])
+b_in_frenzy = 0.5
 a = SubResource("Aura_a")
-a_mode = 0
-a_height = 1.6
-a_radius = 0.45
-a_from = -200.0
-a_to = 20.0
+a_slots = Array[ExtResource("aura_slot_script")]([SubResource("A_main_l"), SubResource("A_main_r"), SubResource("A_sub_l"), SubResource("A_sub_r")])
 c_hp = 0.25
 c = SubResource("Aura_c")
-c_depth = 0.12
-a_bone = "neck"
-out_push = 0.15
-out_lean = 0.5
-a_gap = 110.0
+c_slots = Array[ExtResource("aura_slot_script")]([SubResource("C_l"), SubResource("C_r")])
 
 [resource]
 script = ExtResource("1_5wins")
