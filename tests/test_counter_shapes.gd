@@ -160,3 +160,19 @@ func test_yi_uldolmok_current_twists_along_hit_path() -> void:
 		wiggle = maxf(wiggle, absf(at.y))
 	assert_float(wiggle).is_greater(30.0)  # 곧은 띠가 아니다
 	assert_float(absf(fx.point(0.0).y)).is_less_equal(50.0 * BrushArcFx.ENV_START + 0.01)
+
+
+## 12-22 사용자 '가': 울돌목 벨 동안 무적 = 첫 벰 ~ 마지막 벰(3 × 0.08) + 꼬리 0.1 = 0.34초. 이어 베기도 같은 길(_cone_cuts)이라 같음.
+func test_yi_uldolmok_invulnerable_while_cutting() -> void:
+	var s := YI.kit.counter as CounterSlashSkill
+	assert_float(s.invuln_tail).is_equal_approx(0.1, 0.0001)
+	assert_float(s.invuln_time()).is_equal_approx(0.34, 0.0001)
+	_enemy_at(Vector2(200, 0))
+	assert_bool(player.is_invulnerable()).is_false()
+	s.cast(ctx, 0.0)
+	assert_float(player.skill_invuln_left()).is_equal_approx(0.34, 0.0001)
+	assert_bool(player.is_invulnerable()).is_true()
+	player.grant_invulnerability(0.0)
+	player._skill_invuln = 0.0
+	s.follow_cuts(ctx, 0.5)
+	assert_float(player.skill_invuln_left()).is_equal_approx(0.34, 0.0001)
