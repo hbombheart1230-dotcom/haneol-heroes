@@ -62,7 +62,7 @@ func test_lead() -> void:
 
 ## 줄기 붓끝: 위아래 끝은 가늘고 가운데는 제 굵기.
 func test_tip_tapers_both_ends() -> void:
-	assert_float(GwBoltLayer.tip(0.0)).is_less(0.15)
+	assert_float(GwBoltLayer.tip(0.0)).is_less(0.2)
 	assert_float(GwBoltLayer.tip(1.0)).is_less(0.35)
 	assert_float(GwBoltLayer.tip(0.5)).is_equal_approx(1.0, 0.001)
 
@@ -110,3 +110,24 @@ func test_mark_art_has_no_picture() -> void:
 	assert_int(m.count).is_equal(0)
 	assert_bool(v.has_decal()).is_true()
 	assert_object(GwBolt.mark_art(v)).is_same(m)
+
+
+## 번개 = 갈라지는 획 (점검표 12-21): 꺾일 때마다 굵기가 바뀌고 위가 굵고 아래로 가늘며, 잔가지 1~2.
+func test_line_branches_and_width_varies() -> void:
+	var layer := GwBoltLayer.new()
+	add_child(layer)
+	layer.set_process(false)
+	var pts := PackedVector2Array()
+	for i in 8:
+		pts.append(Vector2(20.0 * (i % 2), -420.0 + 60.0 * i))
+	var rec := layer.add(pts, 28.0, Color(1, 0.93, 0.3, 1), 1.0, Color(0, 0, 0, 0.8), 1.35, 0.24, 0.22, 1.35)
+	assert_int(layer.count()).is_between(2, 3)  # 줄기 + 잔가지 1~2
+	var lo := 9.0
+	var hi := 0.0
+	for k in 21:
+		var v := GwBoltLayer.profile(rec, k / 20.0)
+		lo = minf(lo, v)
+		hi = maxf(hi, v)
+	assert_float(1.0 - lo / hi).is_greater_equal(0.5)  # 굵기 변동 ≥ 0.5
+	assert_float(GwBoltLayer.profile({}, 1.0)).is_less(GwBoltLayer.profile({}, 0.0))  # 위가 굵고 아래로 가늘다
+	layer.queue_free()
