@@ -85,7 +85,7 @@ func test_reach_baseline_old_knockback() -> void:
 func _tap_soldier(d: BasicAttackData) -> Array:
 	Engine.time_scale = 1.0
 	await get_tree().physics_frame  # 물리 프레임 안에서 고정 DT로 (move_and_slide가 밖에서는 실제 프레임 delta를 쓴다)
-	seed(11)
+	FightRng.seed_run(11)
 	atk.data = d
 	var e: Enemy = ENEMY_SCENE.instantiate()
 	e.data = SOLDIER

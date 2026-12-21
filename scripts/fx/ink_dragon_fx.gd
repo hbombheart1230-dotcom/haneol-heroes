@@ -18,6 +18,10 @@ var size_k: float = 1.0
 var swell_to: float = 1.0
 var swell_in: float = 0.0
 var linger: float = 0.0
+## 사임당식 (12-20 메인): 머리는 판정 시간(sweep_time)에 지나가고, 몸 앞끝은 그 뒤를 따라 body_in초에 그어진다 (0 = 머리와 같이).
+var body_in: float = 0.0
+## 사임당식 몸이 한 번에 보이는 길이 (길 비율, 0 = body_len 그대로): 꼬리부터 바로 말라 짧게 이어짐 (12-20 메인).
+var body_keep: float = 0.0
 var _t: float = 0.0
 
 
@@ -55,7 +59,9 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	StrokeReveal.update(self, _t, life())
-	if swell_in > 0.0 and material is ShaderMaterial:  # 사임당식: 몸이 꼬리부터 brush_draw초 동안 칠해짐 (정리판 0.08초)
+	if body_in > 0.0 and material is ShaderMaterial:  # 몸 길이가 자라는 것으로 그어짐 (띠 그림 칠함은 다 보임)
+		(material as ShaderMaterial).set_shader_parameter("reveal", 1.0)
+	elif swell_in > 0.0 and material is ShaderMaterial:  # 사임당식: 몸이 꼬리부터 brush_draw초 동안 칠해짐 (정리판 0.08초)
 		(material as ShaderMaterial).set_shader_parameter("reveal", StrokeReveal.progress(_t, swell_in))
 	queue_redraw()
 
@@ -72,6 +78,15 @@ func _size() -> float:
 ## 머리가 간 길 비율 (0 = 부채 한쪽 끝, 1 = 다른 끝, 1 + body_len = 꼬리까지 빠짐).
 func head_p() -> float:
 	return _t / maxf(data.sweep_time, 0.001)
+
+
+## 몸 앞끝이 간 길 비율: 보통 머리와 같고, body_in > 0이면 body_in초에 부채 끝(1)까지 칠함 곡선으로 따라감.
+func body_p() -> float:
+	var h := minf(head_p(), 1.0 + data.body_len)
+	if body_in <= 0.0:
+		return h
+	var k := clampf(_t / body_in, 0.0, 1.0)
+	return minf(h, (1.0 - (1.0 - k) * (1.0 - k)) + maxf(_t - body_in, 0.0) / maxf(data.sweep_time, 0.001))
 
 
 ## 길 위 점 p의 자리 (center 기준).
@@ -99,19 +114,21 @@ func _alpha() -> float:
 
 func _draw() -> void:
 	var h := minf(head_p(), 1.0 + data.body_len)
-	var tail := maxf(h - data.body_len, 0.0)
+	var hb := body_p()
+	var span := minf(data.body_len, body_keep) if body_keep > 0.0 else data.body_len
+	var tail := maxf(hb - span, 0.0)
 	var col := Color(data.tint, _alpha())
-	if h > tail + 0.001:
+	if hb > tail + 0.001:
 		var pts := PackedVector2Array()
 		var uvs := PackedVector2Array()
 		var cols := PackedColorArray()
 		var idx := PackedInt32Array()
 		for i in SEGS + 1:
-			var q := lerpf(tail, h, float(i) / SEGS)
+			var q := lerpf(tail, hb, float(i) / SEGS)
 			var at := point(q)
 			var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 			var n := Vector2(-tan.y, tan.x) * side
-			var u := 1.0 - (h - q) / maxf(data.body_len, 0.001)  # 머리 쪽 = 띠 그림의 큰 물마루
+			var u := 1.0 - (hb - q) / maxf(span, 0.001)  # 머리 쪽 = 띠 그림의 큰 물마루
 			var w := data.body_width * _size() * (0.5 + 0.5 * clampf(u, 0.0, 1.0))
 			pts.append(at - n * w * 0.5)
 			pts.append(at + n * w * 0.5)

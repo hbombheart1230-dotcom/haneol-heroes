@@ -52,10 +52,10 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 		return
 	var n := maxi(f.plant_splash_strokes, 0)
 	for i in n:
-		var dir := Vector2.from_angle(TAU * (float(i) + randf() * f.plant_splash_jitter) / maxf(n, 1))
+		var dir := Vector2.from_angle(TAU * (float(i) + VfxRng.f() * f.plant_splash_jitter) / maxf(n, 1))
 		var a := w.global_position + dir * f.plant_splash_px * f.plant_splash_start
-		Feedback.vfx_stroke(a, a + dir * f.plant_splash_px * randf_range(f.plant_splash_len_min, 1.0),
-			f.plant_splash_width * randf_range(f.plant_splash_width_min, 1.0), f.plant_splash_life, f.plant_splash_color)
+		Feedback.vfx_stroke(a, a + dir * f.plant_splash_px * VfxRng.range_f(f.plant_splash_len_min, 1.0),
+			f.plant_splash_width * VfxRng.range_f(f.plant_splash_width_min, 1.0), f.plant_splash_life, f.plant_splash_color)
 
 
 ## 끌리는 동안 발자리 먹 자국 (붓 획 이음).

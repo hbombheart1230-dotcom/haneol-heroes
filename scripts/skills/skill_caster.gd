@@ -40,6 +40,8 @@ var enemy_source: Callable = func() -> Array: return get_tree().get_nodes_in_gro
 var _cd := {Slot.TAP: 0.0, Slot.DASH: 0.0, Slot.CHARGE: 0.0, Slot.COUNTER: 0.0}
 ## 회피 성공 후 남은 반격 가능 시간(초).
 var _counter_left: float = 0.0
+## 박자 띠가 다 찬 순간 단추 불빛이 끝나는 때 (Time ms, 그림만 — PilsalCounterAnswer, SkillButtonDrawer).
+var counter_beat_until_ms: int = 0
 ## 진행 중인 기술 (SkillRuns).
 var runs := SkillRuns.new()
 ## 탭 연타 상태와 손 평타를 낼 자동 공격 (영웅의 AutoAttack).

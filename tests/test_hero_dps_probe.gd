@@ -40,7 +40,7 @@ func _enemy(d: EnemyData, p: Player, at: Vector2, n: int) -> Enemy:
 func _measure(hero: HeroData) -> Array:
 	BossSim.reset_globals()
 	await get_tree().physics_frame
-	seed(5)
+	FightRng.seed_run(5)
 	_t = 0.0
 	EnemyAttack.clock = func() -> float: return _t
 	DashStyleRunner.clock = func() -> float: return _t

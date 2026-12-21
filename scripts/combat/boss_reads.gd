@@ -16,7 +16,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			# 성질은 쉬는 중에만 불린다 (Enemy: 바쁠 땐 안 봄) — 끝난 순간을 못 볼 수 있어 '막 끝남'을 시간으로 잰다 (독립 검토)
 			var now0 := FightSense.now()  # 싸움 시계 하나 (12-20: 예전 attack.age — 맞은 적만 멈추는 20.15부터 적마다 달라짐; 싸움 시계도 멈춤·느린 시간을 따른다)
 			var last: float = e.get_meta(&"read_punished", -INF)
-			if want_dash_punish(p.is_dashing(), p.dashed_within(t.dash_window), now0 - last > t.dash_window, e.attack):
+			if want_dash_punish(p.is_dashing(), p.dashed_within(t.dash_window), now0 - last > t.dash_window, e.attack) and CommanderMoves.take_punish():  # 벌주기 틈 함께 (새로)
 				e.attack.hurry(t.punish_wait)
 				e.set_meta(&"read_punished", now0)
 		EnemyTraitData.Kind.HABIT:

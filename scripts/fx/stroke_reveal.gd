@@ -159,12 +159,12 @@ static func attach(node: CanvasItem, axis: Vector2 = Vector2.RIGHT, tail_dry: fl
 
 
 ## t: 노드 나이(초), life: 노드 전체 수명(초). 마름은 수명 끝 erode_share 몫 동안.
-static func update(node: CanvasItem, t: float, life: float) -> void:
+static func update(node: CanvasItem, t: float, life: float, draw_on := -1.0) -> void:
 	var m := node.material as ShaderMaterial if node else null
 	if m == null or m.shader != SHADER:
 		return
 	var d := data()
-	m.set_shader_parameter("reveal", progress(t, d.draw_on))
+	m.set_shader_parameter("reveal", progress(t, d.draw_on if draw_on < 0.0 else draw_on))
 	var dry_from := life * (1.0 - d.erode_share)
 	m.set_shader_parameter("erode", clampf((t - dry_from) / maxf(life - dry_from, 0.001), 0.0, 1.0))
 

@@ -19,7 +19,7 @@ func _env(k: String, d: String) -> String:
 
 func _cast(hero: HeroData, slot: SkillCaster.Slot, level: int, s: int) -> Array:
 	BossSim.reset_globals()
-	seed(s)
+	FightRng.seed_run(s)
 	var kept := {}
 	for n in get_children():
 		kept[n] = true

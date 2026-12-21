@@ -29,6 +29,9 @@ var _rng := RandomNumberGenerator.new()
 func after_test() -> void:
 	_reset_globals()
 	EnemyAttack.clock = Callable()
+	GameTime.clock = Callable()
+	DashStyleRunner.clock = Callable()
+	EnemySprite.step_clock = Callable()
 
 
 func _reset_globals() -> void:
@@ -76,11 +79,15 @@ func _run(kinds: Array, tap: bool, s: int, chase: bool = false) -> Array:
 	# 물리 프레임 안에서 돌린다: move_and_slide는 물리 프레임 밖에서 부르면 실제 화면 프레임 delta를 써서
 	# 기계·부하마다 이동량이 달라졌다 (실행마다 결과가 바뀌던 원인). 한 물리 프레임 안에서 고정 DT로 끝까지 돈다.
 	await get_tree().physics_frame
-	seed(s)
+	FightRng.seed_run(s)
 	_rng.seed = s
 	_t = 0.0
 	_spawned = 0
 	EnemyAttack.clock = func() -> float: return _t
+	GameTime.clock = func() -> int: return int(_t * 1000.0)
+	DashStyleRunner.clock = func() -> float: return _t
+	EnemySprite.step_clock = func() -> int: return roundi(_t / DT)  # 잡몹 그림 걸음 짝·홀 (Engine 걸음 번호는 판마다 다름, 12-20)
+	EnemyFling.reset()  # 졸병 날리기 주사위 (앞 판 난수 흐름이 넘어와 둘째 판이 갈렸다, 12-20)
 	var player := Player.new()
 	var h := Health.new()
 	h.name = "Health"

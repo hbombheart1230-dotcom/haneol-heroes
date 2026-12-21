@@ -1,10 +1,12 @@
 [gd_resource type="Resource" script_class="BossElementSet" format=3]
 
+; 12-20 등급 맞춤 (메인 '세도 돼, 맞춰'): 군기 판정 180·획 75·머묾 0.2/0.4, 칼바람 획 160(판정 안 0.62)·머묾 0.3/0.4·갈래 +1·먹 알파 1, 갈고리 90, 예고 기운 60, 4단계 급 = 굵기 ×1.3(width_by_tier)·가루 +.
 ; 와키자카 바람 (12-20, 스위치 '대장 원소' 새로): 사임당 틀 — 판정 호를 따라 바람 칼날 붓 획이 그어지고(0.24초, 1-(1-k)²)
 ; 3연 베기: 12-21 새 그림 — 길게 빠지는 바람 한 획 부채(wind_fan, 회색 명도 → waki_deep 띠로 물듦) + 칼끝 띠 (획 없음). 예고 기운(Gather): 예고 시작에 바람 줄 4(지옥·어려움 6)갈래가 바깥에서 몸으로 휘어 모임 (보라 고리 대신). 갈고리 당기기(Hook): 판정 띠를 따라 끝에서 몸 쪽으로 몰아치는 비백 바람 줄 2(지옥·어려움 3)가닥 (살짝 휨, +0에 반쯤) (갈고리 그림 그대로). 군기 꽂기(Flag): 꽂은 자리에서 바람 4(6)갈래가 휘어 쓸려 나감 (깃발 그림 그대로). 칼바람 쓸기(Ring): 둘레를 휘감는 먹 바람 칼날 3갈래(보통)·4갈래(어려움·지옥) 나선 draw-on + 머리마다 바람 베임.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_cut.png" id="t_cut"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
@@ -14,41 +16,60 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/slash.png" id="o_slash"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 
+[sub_resource type="Resource" id="LateInk"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+ground_time = 1.6
+ground_size = 300
+ground_color = Color(1, 1, 1, 0.8)
+ground_art = ExtResource("t_mark")
+
+[sub_resource type="Resource" id="LateStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
+delays = PackedFloat32Array(0.55)
+sizes = PackedFloat32Array(1.0)
+
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
 echo_delay = 0.0
 body_tex = ExtResource("t_band")
-width_px = 136.0
+width_px = 160.0
 radius_k = 0.6
-ring_span = Vector2(0.3, 1.0)
+ring_span = Vector2(0.3, 0.62)
 sweep_k = 1.3
 tail_w = 0.5
 tip_w = 0.45
 grow = 1.2
 start_k = 0.7
-hold = 0.16
-dry = 0.2
+hold = 0.3
+dry = 0.4
 travel = 0.6
 travel_time = 0.2
 travel_tail = 0.5
 thin_to = 0.8
-strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+strokes_by_tier = PackedInt32Array(4, 4, 4, 4, 5)
 echo_width_k = 1.0
 dust_tex = ExtResource("t_dust")
-dust_size = Vector2(90, 26)
+dust_size = Vector2(70, 22)
 dust_by_tier = PackedInt32Array(6, 6, 10, 12, 14)
 dust_tint = Color(1, 1, 1, 0.95)
+dust_speed = Vector2(60, 140)
+dust_life = Vector2(0.3, 0.5)
 cut_tex = ExtResource("t_cut")
-cut_size = Vector2(300, 110)
+cut_size = Vector2(150, 60)
 cut_at = 0.0
 cut_life = 0.12
+width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
+tint = Color(1, 1, 1, 1)
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 echo_delay = 0.02
 vary = 1.0
 body_tex = ExtResource("t_band")
-width_px = 45.0
+width_px = 60.0
 radius_k = 0.5
 ring_span = Vector2(1.0, 0.1)
 sweep_k = 1.9
@@ -63,14 +84,15 @@ thin_to = 0.6
 strokes_by_tier = PackedInt32Array(4, 4, 4, 4, 6)
 echo_width_k = 0.85
 dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 
 [sub_resource type="Resource" id="Hook"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_stroke")
-width_px = 72.0
+width_px = 90.0
 radius_k = 1.0
 twist_turns = 0.35
-twist_amp_k = 0.5
+twist_amp_k = 0.3
 tail_w = 0.5
 tip_w = 0.35
 grow = 1.1
@@ -84,15 +106,16 @@ echo_delay = 0.03
 echo_width_k = 0.6
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(60, 20)
-dust_by_tier = PackedInt32Array(0, 0, 4, 4, 6)
+dust_by_tier = PackedInt32Array(0, 0, 4, 4, 8)
 dust_tint = Color(1, 1, 1, 0.9)
+width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 
 [sub_resource type="Resource" id="Flag"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_stroke")
-width_px = 60.0
+width_px = 75.0
 radius_k = 0.7
-ring_span = Vector2(0.5, 1.05)
+ring_span = Vector2(0.5, 0.8)
 vary = 1.0
 sweep_k = 0.8
 tail_w = 0.45
@@ -100,19 +123,20 @@ tip_w = 0.3
 grow = 1.15
 start_k = 0.0
 draw_on = 0.24
-hold = 0.05
-dry = 0.18
+hold = 0.2
+dry = 0.4
 travel = 0.5
 travel_time = 0.2
 travel_tail = 0.5
 thin_to = 0.7
-strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 5)
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 6)
 echo_delay = 0.07
 echo_width_k = 0.85
 dust_tex = ExtResource("t_dust")
-dust_size = Vector2(70, 22)
-dust_by_tier = PackedInt32Array(6, 6, 8, 8, 10)
+dust_size = Vector2(50, 18)
+dust_by_tier = PackedInt32Array(6, 6, 8, 8, 12)
 dust_tint = Color(1, 1, 1, 0.9)
+width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 
 [sub_resource type="Resource" id="V_fan"]
 script = ExtResource("3_vfx")
@@ -130,6 +154,12 @@ mark_art = ExtResource("t_mark")
 gather = SubResource("Gather")
 pull = SubResource("Hook")
 slam = SubResource("Flag")
+fan_fill = PackedFloat32Array(0.55)
+fan_fill_hard = PackedFloat32Array(0.25)
+fan_fill_size = 0.85
+fan_fill_tilt = 0.25
+fan_fill_reach = 1.5
+fan_late = SubResource("LateStack")
 art_swap = {
 ExtResource("o_slash"): SubResource("V_fan")
 }

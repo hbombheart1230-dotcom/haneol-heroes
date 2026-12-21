@@ -183,6 +183,8 @@ static func _wire(e: Enemy, d: Live3DHeroData, rig: Node) -> void:
 	(e.sprite.material as ShaderMaterial).set_shader_parameter("texel_scale", d.render_scale)
 	e.set_meta(EnemySprite.TEX_RATIO, d.render_scale)  # 화면이 render_scale배 크니 스프라이트는 그만큼 작게 (EnemySprite.base_scale)
 	e.sprite.scale = Vector2.ONE * EnemySprite.base_scale(e)
+	BossInk.fit_giant(e)  # 초거대 테두리 화면 두께를 사람 대장과 같게 (12-20)
+	EmberCracks.attach(e, d, rig)  # 뼈를 따라가는 잉걸 금 (자료가 있을 때만, 12-20 소다)
 	e.set_meta(META, rig)
 	if not e.has_meta(RELEASE):
 		e.set_meta(RELEASE, true)
@@ -297,8 +299,9 @@ static func live_key(e: Enemy, anim: String, l: Live3DHeroData) -> String:
 
 
 ## 3D 걷기 재생 범위 (12-14 발 미끄러짐 표: 0.4~1.6이면 빠른 중장(시마즈 2.5배·사진 대장 1.5배)·느린 사마귀(0.8)가 미끄러졌다).
+## 아래 0.35 (12-15): 보정값이 다 들어간 뒤 실제 가장 느린 걸음이 0.36배(노량 기함 선장 천천히) → 다 발이 붙고, 거의 멈춘 듯한 재생은 막는다.
 ## 3D 동작은 칸이 없어 수레바퀴 착시가 없다. 위는 다리가 흐려 보이기 전까지.
-const RUN_RATE_MIN := 0.05
+const RUN_RATE_MIN := 0.35
 const RUN_RATE_MAX := 4.5
 
 

@@ -52,7 +52,7 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 			if d.echo_tex:
 				fx.tex = d.echo_tex
 		fx.side = p_side
-		fx.width = d.width_px * size_k * (1.0 if i == 0 else pow(d.echo_width_k, i))
+		fx.width = d.width_at(tier) * size_k * (1.0 if i == 0 else pow(d.echo_width_k, i))
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5
@@ -85,7 +85,7 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		fx.spiral_out = lerpf(r_in, r_out, d.ring_span.y) / r
 		fx.tex = d.body_tex
 		fx.side = 1.0
-		fx.width = d.width_px * size_k * (1.0 if i == 0 else d.echo_width_k) * (1.0 + VfxRng.range_f(-0.3, 0.3) * d.vary)
+		fx.width = d.width_at(tier) * size_k * (1.0 if i == 0 else d.echo_width_k) * (1.0 + VfxRng.range_f(-0.3, 0.3) * d.vary)
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5
@@ -113,7 +113,7 @@ static func twist(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vect
 		fx.phase = PI * i + VfxRng.range_f(-0.3, 0.3)
 		fx.turns_k = 1.0 + 0.35 * i + VfxRng.range_f(-0.1, 0.1)  # 가닥마다 감김이 달라 밧줄처럼 안 땋임
 		fx.tex = d.body_tex
-		fx.width = d.width_px * size_k * (1.0 if i == 0 else d.echo_width_k)
+		fx.width = d.width_at(tier) * size_k * (1.0 if i == 0 else d.echo_width_k)
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5

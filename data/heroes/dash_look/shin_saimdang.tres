@@ -9,4 +9,3 @@ strike_frame = 5
 evade_anim = &"cast_tap"
 evade_frame = 3
 afterimage_color = Color(1, 0.88, 0.92, 1)
-strike_line = false

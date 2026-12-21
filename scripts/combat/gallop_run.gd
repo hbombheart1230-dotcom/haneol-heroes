@@ -150,7 +150,7 @@ static func hooves(e: Enemy, g: GallopRun, d: GallopData) -> void:
 	if d.dust_vfx:
 		Feedback.vfx_burst(d.dust_vfx, foot, -g.heading)
 	if d.hoof_sfx != &"":
-		Feedback.instance.play(d.hoof_sfx, 0.08, d.hoof_pitch * randf_range(0.94, 1.06))
+		Feedback.instance.play(d.hoof_sfx, 0.08, d.hoof_pitch * VfxRng.range_f(0.94, 1.06))
 
 
 ## 앞길의 졸병을 달리는 쪽 옆으로 밀친다 (말이 사람 무리를 가르며 지나감, 그림이 겹쳐 안 읽히던 것). 기마·정예 이상은 안 민다.

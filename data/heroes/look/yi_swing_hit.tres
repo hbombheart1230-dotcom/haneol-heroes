@@ -1,15 +1,17 @@
 [gd_resource type="Resource" script_class="SwingStripData" format=3]
 
-; 순신 네 기술·패 띠 사임당식 (12-18 '전부 사임당식'): 칼바람 칼줄과 같은 박자 — 맞기 0.12초 전부터 칠해져 맞는 순간 가장 굵고 진하고, 0.35초 꼬리부터 갉아짐. 굵기·밝기는 각 기술 값 그대로.
+; 순신 붓획 사임당식 (12-20 사용자 '사임당식 그리기 전부', 메인 4번): 모든 띠가 칼질 박자에 맞춰 그어진다 — 맞기 0.24초 전부터
+; 꼬리 → 머리로 칠함 곡선(1-(1-k)²)에 그어지며 굵기 0.74 → 1 (1.0 → 1.35배), 맞닿는 순간이 정점(가장 굵고 진함·빛),
+; 0.06초 머문 뒤 0.3초 꼬리부터 갉아짐. 먹 윤곽은 YiFinisherFrame.paint_ink_*로 먼저. 굵기·밝기는 각 기술 값 그대로.
 [ext_resource type="Script" path="res://scripts/data/swing_strip_data.gd" id="1_sw"]
 
 [resource]
 script = ExtResource("1_sw")
-draw = 0.12
+draw = 0.24
 peak_at = 1.0
 hold = 0.06
-dry = 0.29
-swell = Vector2(0.6, 0.8)
+dry = 0.3
+swell = Vector2(0.74, 0.8)
 taper_in = 0.08
 taper_out = 0.35
 tail_min = 0.1
