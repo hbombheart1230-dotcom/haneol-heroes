@@ -82,7 +82,7 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 	if not e.has_meta(SIDE):
 		e.set_meta(SIDE, 1.0 if e._seed_id() % 2 == 0 else -1.0)
 	var dir := ring_dir(e.global_position, p.global_position, ring_of(p, d), d.ring_band, float(e.get_meta(SIDE)), d.orbit_k)
-	return dir * maxf(chase.length(), e.data.move_speed * e.speed_scale())
+	return dir * maxf(chase.length(), CommanderMovesActs.own_speed(e))
 
 
 ## 영웅이 먼저 붙으면 물러남: 기술 쉬는 중(표 없음)에 영웅 칼 안이면 바깥·옆으로 한 걸음 (back_px를 step_time에, back_cooldown마다).

@@ -147,3 +147,15 @@ func test_frozen_clock() -> void:
 	d.on = false
 	CommanderEngage.tick_frozen(e, 0.25)
 	assert_float(e.attack._cooldown).is_equal_approx(0.75, 0.001)
+
+
+## 걸음 빠르기는 몸에 걸린 값 (대장 빠르기·쫓기 빠르기·등장 배율) — 자료 값 아님 (12-21 '속도 안 먹힘').
+func test_ring_uses_own_speed() -> void:
+	var d := _data()
+	var e := _enemy()
+	e.global_position = Vector2(500, 0)
+	e.attack._cooldown = 2.0
+	e.move_speed = 230.0  # 자료 100
+	var v := CommanderEngage.steer(e, _hero(), d, Vector2.ZERO, _now)
+	assert_float(v.length()).is_equal_approx(230.0, 0.01)
+	assert_float(CommanderMovesActs.own_speed(e)).is_equal_approx(230.0, 0.01)
