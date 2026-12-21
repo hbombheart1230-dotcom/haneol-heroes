@@ -6,6 +6,8 @@ extends RefCounted
 ##   여럿이면 표는 하나: 하나만 붙고 나머지는 둘레를 돈다. 대장은 표를 먼저 가져간다 (12-09 '적장은 치명적').
 ## 영웅은 묶지 않는다 (pin-lock 없음): 적장 쪽 걸음만 바꾼다. 쏘는 적장·대형·기마·우두머리 내닫기·틀 걸음은 그대로.
 ## 둘레 안이어도 제 공격 사거리에 닿고 쿨이 끝났으면 그대로 친다 (EnemyAttack.tick이 먼저 돈다 — 공격을 막지 않는다).
+## 붙으면 친다: 영웅이 따라붙어 칼 안에 들어오면 (쿨 한 번에 한 번) 남은 쉬는 시간을 blade_wait로 줄이고 표를 받는다 — 예고는 그대로 다 보인다.
+## 맞아 멈춤(개별 히트스톱) 동안에도 쉬는 시계는 간다 (tick_frozen): 칼 안 시간의 10~18%가 멈춤이었다 (12-21 탐침).
 
 ## 표를 쥔 적 (instance id, 0 = 비었음)·받은 시각·받을 때의 예고 번호.
 static var _holder: int = 0
@@ -14,6 +16,8 @@ static var _serial: int = -1
 ## 적별: 다시 표를 받을 수 있는 시각 · 도는 쪽.
 const REST := &"engage_rest_until"
 const SIDE := &"engage_side"
+## 칼 안 줄이기를 한 쿨 (예고 번호).
+const BLADE := &"engage_blade_serial"
 
 ## 시험·시뮬 셈: "grant" 표 받음 · "strike" 표 쥐고 예고 시작 · "timeout" 못 치고 놓음 · "ring" 둘레 돈 틱.
 static var counts := {}
@@ -64,6 +68,7 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 			_release(e, now, d, "timeout")  # 못 닿음 (영웅이 내닫아 멀어짐 등)
 		else:
 			return chase  # 들어간다
+	_blade(e, p, d, now)
 	var ready := a.state == EnemyAttack.State.READY and a.cooldown_left() <= d.engage_lead and now >= float(e.get_meta(REST, -INF))
 	if ready and _can_take(e, now, d):
 		_holder = me
@@ -76,6 +81,31 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 		e.set_meta(SIDE, 1.0 if e._seed_id() % 2 == 0 else -1.0)
 	var dir := ring_dir(e.global_position, p.global_position, ring_of(p, d), d.ring_band, float(e.get_meta(SIDE)), d.orbit_k)
 	return dir * maxf(chase.length(), e.data.move_speed * e.speed_scale())
+
+
+## 붙으면 친다: 영웅 칼 안 + 쉬는 중 + 이번 쿨에 아직 안 줄임 + 표를 받을 수 있음 → 쉬는 시간을 blade_wait로 (표는 바로 아래에서 받는다).
+static func _blade(e: Enemy, p: Player, d: CommanderMovesData, now: float) -> void:
+	var a := e.attack
+	if d.blade_wait < 0.0 or a.state != EnemyAttack.State.READY or a._cooldown <= d.blade_wait or a.is_chaining():
+		return
+	if int(e.get_meta(BLADE, -1)) == a.windup_serial or now < float(e.get_meta(REST, -INF)):
+		return
+	var reach := CommanderMovesActs.hero_reach(p)
+	if e.global_position.distance_to(p.global_position) > (reach if reach > 0.0 else d.ring_default) or not _can_take(e, now, d):
+		return
+	e.set_meta(BLADE, a.windup_serial)
+	a.hurry(d.blade_wait)
+	_count("blade")
+
+
+## 맞아 멈춘 동안 (EnemyHalt.tick_freeze): 스위치 새로 + 붙기 차례 + 적장이면 공격 쉬는 시계만 흐른다 (몸·예고는 멈춘 그대로).
+static func tick_frozen(e: Enemy, delta: float) -> void:
+	var a := e.attack
+	if a == null or a.state != EnemyAttack.State.READY or a._cooldown <= 0.0 or not CommanderMoves.handles(e):
+		return
+	var d := CommanderMoves.data()
+	if d.engage_on and d.freeze_clock:
+		a._cooldown = maxf(a._cooldown - delta, 0.0)
 
 
 static func _release(e: Enemy, now: float, d: CommanderMovesData, why: String) -> void:

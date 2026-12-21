@@ -64,6 +64,10 @@ extends Resource
 @export var ring_default: float = 130.0
 ## 둘레 위에서 도는 빠르기 (걸음 빠르기 배).
 @export var orbit_k: float = 0.45
+## 붙으면 친다: 영웅 칼 안에 들면 남은 쉬는 시간을 이 초로 (쿨 한 번에 한 번, 표 받을 수 있을 때). 음수 = 끔.
+@export var blade_wait: float = 0.4
+## 맞아 멈춘 동안에도 공격 쉬는 시계가 간다 (몸·예고는 멈춤).
+@export var freeze_clock: bool = true
 
 ## [정예 보통·어려움·지옥, 중장 보통·어려움·지옥, 대장 보통·어려움·지옥].
 @export var rows: Array[CommanderMovesRow] = []

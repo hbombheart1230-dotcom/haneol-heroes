@@ -115,3 +115,34 @@ func test_shooter_untouched() -> void:
 	var e := _enemy()
 	e.attack.data.kind = EnemyAttackData.Kind.SHOOT
 	assert_vector(CommanderEngage.steer(e, _hero(), d, Vector2(1, 2), _now)).is_equal(Vector2(1, 2))
+
+
+## 붙으면 친다: 칼 안 + 긴 쿨 → blade_wait로 줄임 (쿨 한 번에 한 번).
+func test_blade_hurry_once() -> void:
+	var d := _data()
+	var p := _hero()
+	var e := _enemy()
+	e.global_position = Vector2(60, 0)  # 칼 안 (칼 없는 영웅: ring_default)
+	e.attack._cooldown = 2.0
+	CommanderEngage.steer(e, p, d, Vector2.ZERO, _now)
+	assert_float(e.attack._cooldown).is_equal_approx(d.blade_wait, 0.001)
+	e.attack._cooldown = 2.0  # 같은 쿨에선 다시 안 줄임
+	CommanderEngage.steer(e, p, d, Vector2.ZERO, _now)
+	assert_float(e.attack._cooldown).is_equal(2.0)
+	assert_int(int(CommanderEngage.counts.get("blade", 0))).is_equal(1)
+
+
+## 맞아 멈춘 동안: 적장(스위치 새로)이면 쉬는 시계가 흐르고, 꺼지면 그대로.
+func test_frozen_clock() -> void:
+	var d := _data()
+	var e := _enemy()
+	e.attack._cooldown = 1.0
+	CommanderEngage.tick_frozen(e, 0.25)
+	assert_float(e.attack._cooldown).is_equal_approx(0.75, 0.001)
+	d.freeze_clock = false
+	CommanderEngage.tick_frozen(e, 0.25)
+	assert_float(e.attack._cooldown).is_equal_approx(0.75, 0.001)
+	d.freeze_clock = true
+	d.on = false
+	CommanderEngage.tick_frozen(e, 0.25)
+	assert_float(e.attack._cooldown).is_equal_approx(0.75, 0.001)
