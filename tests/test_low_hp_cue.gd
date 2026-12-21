@@ -18,7 +18,7 @@ func _run(c: LowHpCue, ratio: float, seconds: float) -> int:
 
 func test_threshold_and_colour_values_live_in_the_tres() -> void:
 	var txt := FileAccess.get_file_as_string(HeroHpViewData.PATH)
-	for key in ["low_below", "low_fill", "low_fill_fade", "low_buzz_ms", "low_buzz_amp", "low_buzz_rearm", "edge_blot_reach", "edge_blot_alpha"]:
+	for key in ["low_below", "low_fill", "low_fill_fade", "low_buzz_ms", "low_buzz_amp", "low_buzz_rearm", "edge_blot_reach", "edge_blot_alpha", "low_foot_rim"]:
 		assert_bool(txt.contains(key + " =")).override_failure_message(key).is_true()
 	var d := HeroHpViewData.get_default()
 	assert_float(d.low_below).is_equal_approx(0.25, 0.0001)
@@ -144,6 +144,8 @@ func test_foot_bar_turns_the_same_red_at_the_same_threshold() -> void:
 		badge.tick(0.016)
 	assert_float(bar.low.red).is_equal(1.0)
 	assert_object(bar.low.data).is_same(badge.low.data)  # 같은 데이터
+	var rim := bar.view.data.low_foot_rim
+	assert_bool(rim.g > 0.6 and rim.r > rim.b).override_failure_message(str(rim)).is_true()  # 금빛 밑칠 (빨강·보라 아님)
 	assert_bool(bar.low.fill_color(bar.view.data.fill, false).is_equal_approx(badge.low.data.low_fill)).is_true()
 	bar.free()
 	p.health.free()

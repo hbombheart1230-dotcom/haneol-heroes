@@ -34,12 +34,14 @@ static var _cached: HeroHpViewData
 @export var edge_ease: float = 0.5
 ## 붓 먹 얼룩이 안쪽으로 번져 드는 깊이 (화면 짧은 쪽의 비율, 12-21: 가장자리만 — 싸움을 가리지 않게)와 얼룩 한 장의 투명도.
 @export var edge_blot_reach: float = 0.11
-@export var edge_blot_alpha: float = 0.5
+@export var edge_blot_alpha: float = 0.65
 @export_group("낮은 체력 알림 (왼쪽 위 띠·진동)")
 ## low_below 아래면 왼쪽 위 체력 띠가 이 색 (12-21 사용자: 피 적으면 빨강 — 띠 안에만, 화면은 붉히지 않는다).
 @export var low_fill: Color = Color(0.82, 0.17, 0.14)
 ## 옥빛 ↔ 빨강이 바뀌는 데 걸리는 실제 시간 (초).
 @export var low_fill_fade: float = 0.2
+## 낮을 때 발밑 띠 밑칠(붓 번짐)을 이 금빛으로: 빨간 발밑 띠가 적 머리 위 빨간 체력 띠와 헷갈리지 않게 (12-21 astra 고칠 점 1).
+@export var low_foot_rim: Color = Color(0.85, 0.71, 0.43, 0.7)
 ## 처음 low_below 아래로 떨어질 때 한 번 떨림 (밀리초·세기, '타격 진동' 설정을 따른다). 0이면 끔.
 @export var low_buzz_ms: int = 120
 @export_range(0.0, 1.0, 0.01) var low_buzz_amp: float = 0.8

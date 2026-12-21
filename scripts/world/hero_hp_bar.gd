@@ -35,7 +35,8 @@ func _draw() -> void:
 	var d := view.data
 	var st := InkUiStyle.default()
 	var fill := low.fill_color(d.fill, false)
+	var under := st.bar_under.lerp(d.low_foot_rim, low.red)  # 낮으면 금빛 밑칠: 적 빨간 체력 띠와 구분
 	var rect := Rect2(player.global_position + Vector2(-d.size.x * 0.5, d.offset_y), d.size)
-	InkPaint.bar(self, rect, 0.0, fill, Color(st.bar_back, st.bar_back.a * a), 3.0, Color(st.bar_under, st.bar_under.a * a))
+	InkPaint.bar(self, rect, 0.0, fill, Color(st.bar_back, st.bar_back.a * a), 3.0, Color(under, under.a * a))
 	InkPaint.fill_part(self, rect, maxf(view.shown, view.ratio), Color(d.ghost, d.ghost.a * a))
 	InkPaint.fill_part(self, rect, minf(view.shown, view.ratio), Color(fill, a))
