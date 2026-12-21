@@ -34,6 +34,9 @@ extends Resource
 @export var art_swap: Dictionary = {}
 ## 갈아 끼운 새 그림은 제 색 그대로 (12-21 적장 새 그림: 원소 색을 그림에 그려 넣음) — 원래 그림의 띠(ramp)와 벌 틀 띠(frame_ramp)로 다시 칠하지 않는다.
 @export var art_own_colour := false
+## 갈아 끼운 새 그림은 본의 겹 수·먹 그림자(decal_layers·ink_shadow·ink_shadow_size)로 (12-21 오이당 착지: 원래 decal_layers 0이라
+## 새 그림이 먹 그림자로만 그려져 검게 보임). false = 원래 그림 값 그대로 (기존 세트 영향 없음).
+@export var art_layers := false
 
 
 ## 이 꼴의 휘두름 획 (없으면 null = 예전 그림).
@@ -58,10 +61,7 @@ const KEEP_SIZE := &"keep_size"
 const OWN_COLOUR := &"own_colour"
 const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral"]
 const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
-## 본이 기본값과 다르게 적었을 때만 옮기는 값 (12-21 오이당 착지: 원래 decal_layers 0이라 새 그림이 먹 그림자로만 그려져 검게 보임).
-## 본에 안 적으면 원래 그림 값 그대로 → 와키·구루시마 등 기존 세트는 바뀌지 않는다.
-const ART_IF_SET := ["decal_layers", "ink_shadow", "ink_shadow_size"]
-static var _def: SkillVfxData
+const ART_LAYERS := ["decal_layers", "ink_shadow", "ink_shadow_size"]  # art_layers일 때만
 
 
 func swap_art(v: SkillVfxData) -> SkillVfxData:
@@ -80,12 +80,9 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 		var keep := to.decal == null and to.strip == null
 		for f in GRAIN if keep else GRAIN + ART:
 			out.set(f, to.get(f))
-		if not keep:
-			if _def == null:
-				_def = SkillVfxData.new()
-			for f in ART_IF_SET:
-				if to.get(f) != _def.get(f):
-					out.set(f, to.get(f))
+		if not keep and art_layers:
+			for f in ART_LAYERS:
+				out.set(f, to.get(f))
 		if keep:
 			out.set_meta(KEEP_SIZE, true)  # 크기도 원래대로 (붓 커지기 안 씀)
 		elif art_own_colour:
