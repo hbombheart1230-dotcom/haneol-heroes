@@ -41,7 +41,7 @@ static func tick(e: Enemy) -> void:
 	if ph == PilsalHindrance.Phase.NONE or g == null:
 		return
 	var dash_dir := p._dash_dir if p._since_dash_start <= t else Vector2.ZERO  # 이번 창에 내닫은 쪽만
-	var dir := PilsalHindrance.wind_dir(h, g, p.global_position, dash_dir, e.difficulty_level)
+	var dir := PilsalHindrance.wind_dir(h, g, p.global_position, dash_dir, e.difficulty_mode)  # 고른 난이도 (똑똑함 단계 difficulty_level은 보통에서도 1 이상일 수 있음)
 	var v := _view(e)
 	if v == null:
 		v = PilsalTyphoonView.make(e, h)

@@ -17,7 +17,7 @@ extends Resource
 @export var block_walk: bool = true
 ## 돌풍 동안 시작한 내닫기 거리 배.
 @export var dash_k: float = 0.5
-## 이 난이도 단계부터 (0 보통·1 어려움·2 지옥) 바람이 영웅이 내닫는 쪽을 따라 돈다 (내닫는 쪽을 거슬러 불게, 최대 follow_deg).
+## 고른 난이도(Enemy.difficulty_mode: 0 보통·1 어려움·2 지옥)가 이 이상이면 바람이 영웅이 내닫는 쪽을 따라 돈다 (내닫는 쪽을 거슬러 불게, 최대 follow_deg).
 @export var follow_level: int = 1
 @export var follow_deg: float = 35.0
 ## 영웅 쪽 값이 다시 걸리지 않으면 이 초 뒤 저절로 풀림 (HeroHinder).

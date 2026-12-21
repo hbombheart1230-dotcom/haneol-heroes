@@ -39,10 +39,10 @@ static func _re_telling(d: PilsalHindranceData, t: float) -> bool:
 
 
 ## 바람 쪽 (단위 벡터): 지키는 자리(사슬) → 영웅. 영웅이 사슬 쪽으로 오지 못하게 민다 (12-22: 우두머리 → 영웅으로 불면 사슬로 밀어 답을 도움).
-## level ≥ follow_level이고 이번 창에 내닫았으면 내닫는 쪽을 거스르는 쪽으로 최대 follow_deg 돈다.
-static func wind_dir(d: PilsalHindranceData, guard: Vector2, hero: Vector2, dash_dir: Vector2, level: int) -> Vector2:
+## 고른 난이도 mode ≥ follow_level이고 이번 창에 내닫았으면 내닫는 쪽을 거스르는 쪽으로 최대 follow_deg 돈다.
+static func wind_dir(d: PilsalHindranceData, guard: Vector2, hero: Vector2, dash_dir: Vector2, mode: int) -> Vector2:
 	var base := (hero - guard).normalized() if hero.distance_squared_to(guard) > 1.0 else Vector2.DOWN
-	if level < d.follow_level or dash_dir.length_squared() < 0.0001:
+	if mode < d.follow_level or dash_dir.length_squared() < 0.0001:
 		return base
 	var want := -dash_dir.normalized()
 	var turn := clampf(base.angle_to(want), -deg_to_rad(d.follow_deg), deg_to_rad(d.follow_deg))
