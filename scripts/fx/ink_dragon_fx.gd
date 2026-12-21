@@ -39,6 +39,9 @@ static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: V
 	fx.z_index = 5  # 기술 그림 층 (FanWaveFx와 같음)
 	ctx.add_to_world(fx, center)
 	StrokeReveal.attach(fx, Vector2.RIGHT, StrokeReveal.data().dragon_tail_dry)  # 붓 획 그어짐 (12-16 '가'): 몸 띠 꼬리부터 마름
+	var fr := YiFinisherFrame.get_default()
+	if fr.dragon_rank and fr.is_brush() and fx.material is ShaderMaterial:  # 사임당 세부: 먹 → 색 → 빛 차례로 칠해짐
+		(fx.material as ShaderMaterial).set_shader_parameter("paint", StrokeReveal.paint_rank())
 	return fx
 
 

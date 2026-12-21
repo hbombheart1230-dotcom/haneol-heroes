@@ -98,6 +98,8 @@ extends Resource
 @export var final_stroke_w: float = 150.0
 @export var final_stroke_len_k: float = 1.6
 @export var final_stroke_bright: float = 1.3
+## 막타 한 획 기울기 (rad, 부채 가운데 기준): 0이면 영웅 → 앞 곧게 (기둥처럼 보임), 기울이면 부채를 가로지르는 벰 (12-21).
+@export var final_stroke_tilt: float = 0.0
 ## 회색 그을음 (마른 먹 번짐, 20.16 막타 느낌): 검기 밑에 먼저 그어지는 넓은 먹 윤곽 색·굵기 배율.
 @export var final_soot: Color = Color(0.2, 0.22, 0.25, 0.6)
 @export var final_soot_k: float = 1.35
