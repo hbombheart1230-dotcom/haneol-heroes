@@ -17,6 +17,9 @@ extends SkillDef
 ## 사임당식이면 YiSwingStroke 띠 (꼬리 → 머리 그어짐, 머리 부풂, 꼬리부터 마름), 아니면 예전 FxLayer 붓 획.
 @export var cut_w: float = 18.0
 @export var cut_time: float = 0.22
+## 사임당식 칼자국 붓 그림 (비면 CombatFeelData.stroke_art — 흰 붓이라 사임당 띠에선 금빛으로 보임) · 굵기 보정 (그림 안 붓 몫이 좁은 그림이면 크게).
+@export var cut_tex: Texture2D
+@export var cut_tex_k: float = 1.0
 @export_group("좁고 빠르게 여러 번 (사용자 2026-12-07 ⑤ 순신 속도 축)")
 ## 0보다 크면 원 대신 막 공격한 적 쪽(없으면 가장 가까운 적, 그것도 없으면 바라보는 쪽, cone_dir) 이 각도(도) 부채를 cuts번 cut_gap초 간격으로 벤다 (피해 합 그대로 나눔, 날림은 마지막 벰에).
 @export var cone_deg: float = 0.0
@@ -186,9 +189,9 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 
 ## 칼자국 붓 획 하나 a → b (그림만). 사임당식이면 같은 붓 그림(CombatFeelData.stroke_art)을 FxLayer 붓 획 굵기(× 2.4)로 사임당 띠에.
 func _cut_line(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
-	var art := Feedback.feel_data().stroke_art
+	var art := cut_tex if cut_tex else Feedback.feel_data().stroke_art
 	if YiSwingStroke.on() and art:
-		YiSwingStroke.strip(ctx, art, a, b, cut_w * 2.4, cut_time, 0.05)
+		YiSwingStroke.strip(ctx, art, a, b, cut_w * 2.4 * cut_tex_k, cut_time, 0.05)
 	else:
 		ctx.fx.add_slash(a, b, cut_w, cut_time, fx_color)
 
