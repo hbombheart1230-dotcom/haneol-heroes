@@ -9,6 +9,9 @@ extends Node
 
 const XRAY_SHADER := preload("res://shaders/hero_xray.gdshader")
 const GHOST := &"occl_ghost"
+## 거인 층이 이 적에게 마지막으로 쓴 z. 다른 기능이 올린 z(기마 돌진 GallopRun.charge_z, 날아가는 몸 kill_z 등)는 건드리지 않는다:
+## z가 0이거나 이 값과 같을 때만 거인 층이 쓴다 (21.1 Codex 중간 지적 — 매 틀 덮어써서 기마 돌진 앞 층이 풀림).
+const LAYER_Z := &"occl_layer_z"
 ## OcclusionData에서 셰이더로 그대로 넘기는 붓획 값.
 const STROKE: Array[StringName] = [&"edge", &"edge_px", &"weapon_reach", &"front_dot", &"dash_px"]
 
@@ -78,6 +81,8 @@ func _layers(foes: Array, hero: AnimatedSprite2D, now: Array[Enemy]) -> void:
 		var e := n as Enemy
 		if e == null:
 			continue
+		if not owns_z(e):
+			continue  # 다른 기능이 올린 층: 그 기능이 0으로 되돌릴 때까지 손대지 않는다 (테두리도 없음 — 그 몸은 거인 위에 그려진다)
 		var threat := _threat(e)
 		var z := layer_of(any, is_giant(e, data), threat, data) if data else 0
 		if any and threat and not is_giant(e, data) and e.sprite != null and e.sprite.visible:
@@ -88,8 +93,7 @@ func _layers(foes: Array, hero: AnimatedSprite2D, now: Array[Enemy]) -> void:
 				var to_hero := (player.global_position - e.global_position).normalized() if player else Vector2.DOWN
 				_show_ghost(g, key, e.sprite, e.global_position, to_hero if to_hero != Vector2.ZERO else Vector2.DOWN, _rect(e.sprite).size.y * 0.7)
 				marks.append([g, key])
-		if e.z_index != z:
-			e.z_index = z
+		set_layer_z(e, z)
 	for old in foe_marks:  # 지난 틀의 테두리 중 이번에 안 그린 것은 지운다 (적이 나왔거나 사라짐)
 		var g := MetaRef.valid(old[0]) as Enemy
 		if g and g.sprite and not marks.any(func(m: Array) -> bool: return m[0] == g and m[1] == old[1]):
@@ -101,6 +105,21 @@ func _layers(foes: Array, hero: AnimatedSprite2D, now: Array[Enemy]) -> void:
 	var hz := data.big_z if any and not behind else 0
 	if hero and hero.z_index != hz:
 		hero.z_index = hz
+
+
+## 거인 층이 이 적의 z를 써도 되나 (순수 로직): 0(아무도 안 올림)이거나 거인 층이 마지막으로 쓴 값 그대로일 때만.
+static func owns_z(e: Node2D) -> bool:
+	return e.z_index == 0 or (e.has_meta(LAYER_Z) and e.z_index == int(e.get_meta(LAYER_Z)))
+
+
+## 거인 층 z를 쓰고 기억한다 (0이면 기억을 지운다).
+static func set_layer_z(e: Node2D, z: int) -> void:
+	if e.z_index != z:
+		e.z_index = z
+	if z != 0:
+		e.set_meta(LAYER_Z, z)
+	elif e.has_meta(LAYER_Z):
+		e.remove_meta(LAYER_Z)
 
 
 ## 이 적을 가리는 거인 (거인 발이 더 아래 = 앞이고 그림이 겹침). 없으면 null.
