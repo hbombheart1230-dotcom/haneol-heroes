@@ -125,6 +125,7 @@ func _run() -> void:
 		if vol:  # 바탕 = 예고 직전 화면 (대장만, 효과 없음)
 			FxVolumeMeter.clear_leftovers(e)  # 앞 기술 띠·장판 지움 (지운 뒤 한 칸 그리고 바탕)
 			FxVolumeMeter.hide_others(self, e)
+			FxVolumeMeter.hide_body(e)
 			FxVolumeMeter.recenter(at + ((e.global_position - at) * 0.5).limit_length(150.0))  # 이 기술 동안 영웅 쪽 가운데 (대장 쪽으로 최대 150 — 거인은 멀어서 가운데가 화면 밖이었음)
 			FxVolumeMeter.show_tell(e, true)
 			await RenderingServer.frame_post_draw
@@ -136,6 +137,7 @@ func _run() -> void:
 		EnemyActions.on_windup(e)
 		if vol:  # 겨냥이 정해진 뒤 화면을 공격 자리 가운데로 다시 세우고, 예고를 숨긴 채 바탕을 다시 찍음 (한 칸)
 			FxVolumeMeter.show_tell(e, false)
+			FxVolumeMeter.hide_body(e)
 			FxVolumeMeter.recenter(FxVolumeMeter.area_center(e.attack))
 			player.global_position = at
 			await RenderingServer.frame_post_draw
@@ -186,6 +188,7 @@ func _run() -> void:
 func _vol(m: FxVolumeMeter, base: Image, n: Array) -> void:
 	if _vol_keep:
 		FxVolumeMeter.hide_others(self, _vol_keep)
+		FxVolumeMeter.hide_body(_vol_keep)  # 칸마다: 뛰기(EnemyLeap)가 내려앉으며 몸을 다시 켰다 — 다음 기술 바탕에 거인 몸이 들어가 '사라진 몸'이 효과로 (오이당 12-22)
 		FxVolumeMeter.hold_view()  # 새로 나온 졸병은 다음 칸부터 숨음 (재는 건 2칸마다)
 	if m and int(n[0]) % 2 == 0:
 		m.add(root.get_texture().get_image(), base)
