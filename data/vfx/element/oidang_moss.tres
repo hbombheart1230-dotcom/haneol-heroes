@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="BossElementSet" format=3]
+
+; 오이당 이끼 (12-21, 스위치 '대장 원소' 새로): 사임당 틀. 그림은 그대로 (할퀴기 초승달·침 터짐·혀 띠·물바다·진흙 바닥 — 모양·색·크기 같음),
+; 나타나는 방식만 붓으로 그어짐 (oidang_hero_fx·oidang_flood·oidang_phase의 결 paint_*). 이끼 획은 더하기만:
+; 예고 기운 = 탁한 이끼 줄 3(어려움·지옥 4)갈래가 밖에서 몸으로 기어듦. 혀 당기기 = 혀 띠를 따라 이끼 줄 2(3)가닥.
+; 침 뱉기·뛰어 찍기 (내려찍기, 반경 있는 것만) = 맞은 자리에서 이끼가 밖으로 번져 나감 3(4)갈래 + 이끼 가루.
+; 색 = 먹 + 탁한 올리브 이끼 (#2F3A24~#9AA36A) — 사임당 초충도 풀빛(맑은 녹)·보라·빨강 없음. 부채꼴(할퀴기)·둘레는 획 없이 지금 그림 그대로.
+
+[ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+
+[sub_resource type="Resource" id="Gather"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 90.0
+radius_k = 0.5
+ring_span = Vector2(1.0, 0.1)
+sweep_k = 1.1
+vary = 0.3
+tail_w = 0.5
+tip_w = 0.3
+tint = Color(0.6, 0.68, 0.4, 0.95)
+grow = 1.0
+start_k = 0.0
+draw_on = 0.24
+hold = 0.04
+dry = 0.14
+thin_to = 0.6
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Tongue"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 64.0
+radius_k = 1.0
+twist_turns = 0.35
+twist_amp_k = 0.5
+tail_w = 0.5
+tip_w = 0.35
+tint = Color(0.6, 0.68, 0.4, 0.95)
+grow = 1.1
+start_k = 0.5
+draw_on = 0.2
+hold = 0.02
+dry = 0.16
+thin_to = 0.5
+strokes_by_tier = PackedInt32Array(2, 2, 2, 2, 3)
+echo_delay = 0.07
+echo_width_k = 0.6
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(60, 20)
+dust_by_tier = PackedInt32Array(0, 0, 4, 4, 6)
+dust_tint = Color(0.6, 0.66, 0.42, 0.9)
+
+[sub_resource type="Resource" id="Spread"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 64.0
+radius_k = 0.7
+ring_span = Vector2(0.3, 1.0)
+sweep_k = 1.2
+vary = 0.2
+tail_w = 0.45
+tip_w = 0.3
+tint = Color(0.6, 0.68, 0.4, 0.95)
+grow = 1.15
+start_k = 0.0
+draw_on = 0.24
+hold = 0.02
+dry = 0.18
+travel = 0.8
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.1
+echo_width_k = 0.9
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(70, 22)
+dust_by_tier = PackedInt32Array(6, 6, 8, 8, 10)
+dust_tint = Color(0.6, 0.66, 0.42, 0.9)
+
+[resource]
+script = ExtResource("1_set")
+element = &"moss"
+pull = SubResource("Tongue")
+slam = SubResource("Spread")
+gather = SubResource("Gather")
+gather_r = Vector2(150, 45)

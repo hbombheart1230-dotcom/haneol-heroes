@@ -1,0 +1,128 @@
+extends GdUnitTestSuite
+## 사임당 장 대장 원소 (12-21): 오이당 이끼 · 죽림공 낙엽 · 묵포공 벌떼. 그림은 그대로 두고 (모양·색·크기·시간 같음)
+## 나타나는 방식만 붓 결(paint_*)로, 원소 획은 더하기만. 스위치 지금이면 아무것도 바뀌지 않는다.
+
+const SETS := {
+	"oidang": "moss",
+	"jungnim": "leaves",
+	"mukpo": "bees",
+}
+## 남기는 그림: 결이 있어야 하는 그림 (벌 경로, 하위 자원 이름 또는 "" = 파일 자체).
+const KEPT := [
+	["res://data/vfx/enemy/oidang_hero_fx.tres", "strike", 3],
+	["res://data/vfx/enemy/oidang_hero_fx.tres", "impact", 0],
+	["res://data/vfx/enemy/oidang_flood.tres", "", 0],
+	["res://data/vfx/enemy/oidang_phase.tres", "", 0],
+	["res://data/vfx/enemy/jungnim_hero_fx.tres", "strike", 3],
+	["res://data/vfx/enemy/jungnim_reap.tres", "", 0],
+	["res://data/vfx/enemy/mukpo_hero_fx.tres", "strike", 3],
+	["res://data/vfx/enemy/mukpo_hero_fx.tres", "impact", 0],
+	["res://data/vfx/enemy/mukpo_acorn.tres", "", 0],
+	["res://data/vfx/enemy/mukpo_fold.tres", "", 0],
+]
+
+var _was := false
+
+
+func before_test() -> void:
+	_was = BossElementSwitch.is_on()
+
+
+func after_test() -> void:
+	BossElementSwitch.set_on(_was)
+
+
+func _fx(boss: String) -> EnemyFxSet:
+	return load("res://data/vfx/enemy/%s_fx.tres" % boss) as EnemyFxSet
+
+
+func _kept(row: Array) -> SkillVfxData:
+	var r := load(row[0])
+	if row[1] == "":
+		return r as SkillVfxData
+	return ((r as EnemyFxSet).get(row[1]) as Array)[row[2]] as SkillVfxData
+
+
+func test_sets() -> void:
+	for boss in SETS:
+		var e := _fx(boss).element
+		assert_object(e).override_failure_message(boss).is_not_null()
+		assert_str(String(e.element)).is_equal(SETS[boss])
+		assert_object(e.gather).is_not_null()
+		# 그림은 그대로: 부채꼴·둘레 획(그림을 갈아 끼움)·갈아 끼우기 없음
+		assert_object(e.cone).is_null()
+		assert_object(e.ring).is_null()
+		assert_object(e.cone_art).is_null()
+		assert_object(e.ring_art).is_null()
+		assert_int(e.art_swap.size()).is_equal(0)
+
+
+## 등급: 보통(3단) ≤ 어려움·지옥(4단), 획 수·가루 수로만.
+func test_tiers() -> void:
+	for boss in SETS:
+		var e := _fx(boss).element
+		for s in [e.gather, e.pull, e.slam]:
+			if s == null:
+				continue
+			assert_int(s.strokes_by_tier[4]).is_greater_equal(s.strokes_by_tier[3])
+			assert_int(s.strokes_by_tier[4] + s.dust_by_tier[4]).is_greater(s.strokes_by_tier[3] + s.dust_by_tier[3])
+			assert_float(s.draw_on).is_less_equal(0.24)  # 사임당 0.24 (당기기 0.2: 끝 → 몸이 먼저 닿게, 구루시마와 같음)
+
+
+## 남기는 그림은 결이 있고 스위치 새로면 붓으로 들인다. 크기·시간은 그대로 (지금 값).
+func test_kept_art_drawn_on() -> void:
+	for row in KEPT:
+		var v := _kept(row)
+		assert_object(v).override_failure_message(str(row)).is_not_null()
+		assert_float(v.paint_sweep).override_failure_message(str(row)).is_greater(0.0)
+	BossElementSwitch.set_on(true)
+	var v := _kept(KEPT[0])
+	var size := v.decal_size
+	var time := v.decal_time
+	assert_object(BossBrush.adopt(v, _fx("oidang"))).is_same(v)
+	assert_bool(BossBrush.sweeps(v)).is_true()
+	assert_float(v.decal_size).is_equal(size)
+	assert_float(v.decal_time).is_equal(time)
+
+
+## 스위치 지금이면 그대로: 붓 칠함으로 들이지 않고 원소 획도 없다.
+func test_untouched_when_off() -> void:
+	BossElementSwitch.set_on(false)
+	for boss in SETS:
+		assert_bool(BossBrush.on(_fx(boss))).is_false()
+		assert_bool(BossElementFx.on(_fx(boss))).is_false()
+	var fresh := SkillVfxData.new()
+	fresh.decal = (_kept(KEPT[4])).decal
+	fresh.paint_sweep = 0.86
+	assert_object(BossBrush.adopt(fresh, _fx("jungnim"))).is_same(fresh)
+	assert_bool(BossBrush.sweeps(fresh)).is_false()
+
+
+## 예고 칸: 원소 예고 기운이 걸릴 빈 자리 (이 장 대장은 예고 그림이 없었다) — 지금이면 아무것도 그리지 않는다.
+func test_quiet_windup() -> void:
+	for boss in SETS:
+		var fx := _fx(boss)
+		assert_int(fx.windup.size()).is_equal(7)
+		for v: SkillVfxData in fx.windup:
+			assert_int(v.count).is_equal(0)
+			assert_int(v.gather_count).is_equal(0)
+			assert_int(v.piece_count).is_equal(0)
+			assert_bool(v.gold_ring).is_false()
+			assert_object(v.decal).is_null()
+			assert_object(v.strip).is_null()
+			assert_object(v.ground_art).is_null()
+			assert_object(v.stack).is_null()
+
+
+## 색: 원소 획·가루 물들임에 보라·빨강·맑은 풀빛(사임당 초충도)이 없다 — 탁한 녹·갈·호박 (채도 낮음).
+func test_palette() -> void:
+	for boss in SETS:
+		var e := _fx(boss).element
+		for s in [e.gather, e.pull, e.slam]:
+			if s == null:
+				continue
+			for c: Color in [s.tint, s.dust_tint]:
+				assert_float(c.s).override_failure_message("%s %s" % [boss, c]).is_less(0.65)
+				var purple: bool = c.s > 0.12 and c.h > 0.7 and c.h < 0.95
+				var red: bool = c.s > 0.12 and (c.h < 0.04 or c.h >= 0.95)
+				assert_bool(purple or red).override_failure_message("%s %s" % [boss, c]).is_false()

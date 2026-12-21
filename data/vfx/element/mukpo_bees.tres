@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="BossElementSet" format=3]
+
+; 묵포공 벌떼 (12-21, 스위치 '대장 원소' 새로): 사임당 틀. 그림은 그대로 (할퀴기·도토리 터짐·도토리 두루마리·접힘·먹 바닥 — 모양·색·크기 같음),
+; 나타나는 방식만 붓으로 그어짐 (mukpo_hero_fx·mukpo_acorn·mukpo_fold 결 paint_*). 벌떼 획은 더하기만 — 작은 점 무리는 맨 도형으로 보이니
+; 붓 점(먹 튐 가루 wind_dust)과 가는 붓 획으로: 예고 기운 = 가는 벌떼 줄 3(4)갈래가 몸으로 몰려들며 붓 점이 흩날림.
+; 내려찍기(반경 있는 것) = 맞은 자리에서 벌떼 줄이 밖으로 쏟아져 나감 + 붓 점. 색 = 먹 + 탁한 호박·황토 (#2A2216~#B08A3E) — 보라·빨강 없음.
+
+[ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+
+[sub_resource type="Resource" id="Gather"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 54.0
+radius_k = 0.5
+ring_span = Vector2(1.0, 0.1)
+sweep_k = 1.1
+vary = 0.3
+tail_w = 0.5
+tip_w = 0.3
+tint = Color(0.7, 0.56, 0.26, 0.95)
+grow = 1.0
+start_k = 0.0
+draw_on = 0.24
+hold = 0.04
+dry = 0.14
+thin_to = 0.6
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(30, 14)
+dust_by_tier = PackedInt32Array(8, 8, 10, 10, 14)
+dust_tint = Color(0.6, 0.5, 0.28, 0.95)
+dust_speed = Vector2(60, 160)
+dust_life = Vector2(0.35, 0.6)
+
+[sub_resource type="Resource" id="Spread"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 48.0
+radius_k = 0.7
+ring_span = Vector2(0.3, 1.0)
+sweep_k = 1.2
+vary = 0.2
+tail_w = 0.45
+tip_w = 0.3
+tint = Color(0.7, 0.56, 0.26, 0.95)
+grow = 1.15
+start_k = 0.0
+draw_on = 0.24
+hold = 0.05
+dry = 0.18
+travel = 0.4
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(30, 14)
+dust_by_tier = PackedInt32Array(10, 10, 12, 12, 16)
+dust_tint = Color(0.6, 0.5, 0.28, 0.95)
+
+[resource]
+script = ExtResource("1_set")
+element = &"bees"
+slam = SubResource("Spread")
+gather = SubResource("Gather")
+gather_r = Vector2(150, 45)

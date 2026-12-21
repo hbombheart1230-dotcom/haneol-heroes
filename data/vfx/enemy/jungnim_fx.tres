@@ -7,9 +7,19 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_hero_fx.tres" id="h_hero"]
+[ext_resource type="Resource" path="res://data/vfx/element/jungnim_leaves.tres" id="element"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_reap.tres" id="h_reap"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim_hero/ground.png" id="fresh_mark"]
+[sub_resource type="Resource" id="Quiet"]
+script = ExtResource("2_vfx")
+resource_name = "예고 빈 칸 (원소 예고 기운 자리, 지금은 안 그림)"
+count = 0
+gather_count = 0
+gold_ring = false
+glow = 0.0
+growth_layers = false
+
 [resource]
 script = ExtResource("1_set")
 frame = ExtResource("frame")
@@ -26,4 +36,6 @@ art_under_bodies = true
 strip_width_k = 1.8
 grade = 2
 hero = ExtResource("h_hero")
+element = ExtResource("element")
+windup = Array[ExtResource("2_vfx")]([SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet"), SubResource("Quiet")])
 hero_only = Array[ExtResource("2_vfx")]([ExtResource("h_reap")])
