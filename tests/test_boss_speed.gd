@@ -89,3 +89,35 @@ func test_waki_base_mode_has_no_speed() -> void:
 	assert_object(s.pick.frame).is_same(VFAST.frame)
 	assert_float(s.pick.speed_mult).is_equal(1.0)
 	assert_bool(s.pick.tempo_on).is_false()
+
+
+## 12-21 사용자 '1+2': 쿨은 곱 (보통 ×1.0 / 빠르게 ×0.85 / 아주 빠르게 ×0.7).
+func test_cooldown_mults() -> void:
+	assert_float(SET.cooldown_mult(NOW)).is_equal(1.0)
+	assert_float(SET.cooldown_mult(FAST)).is_equal_approx(0.85, 0.0001)
+	assert_float(SET.cooldown_mult(VFAST)).is_equal_approx(0.7, 0.0001)
+	for m in [FAST, VFAST]:
+		var k := SET.cooldown_mult(m)
+		for boss in [WAKI, SHIMAZU]:
+			var src := _attacks(boss)
+			var dst := _attacks(BossSpeed.with_speed(boss, m, k))
+			assert_int(dst.size()).is_equal(src.size())
+			for i in src.size():
+				assert_float(dst[i].cooldown).is_equal_approx(src[i].cooldown * k, 0.0001)
+
+
+## 보통 = 지금 보통과 똑같음: 네 전장 대장 모두 사본 없이 그대로 (걷기·쫓기·내닫기·공격).
+func test_normal_is_identity_all_bosses() -> void:
+	for path in ["res://data/enemies/waegun_commander.tres", "res://data/enemies/myeongnyang_kurushima.tres", "res://data/enemies/yodong_murongxi.tres", "res://data/enemies/noryang_shimazu.tres"]:
+		var b := load(path) as EnemyData
+		assert_object(BossSpeed.with_speed(b, NOW, SET.cooldown_mult(NOW))).override_failure_message(path).is_same(b)
+
+
+## 따라붙는 내닫기 빠르기도 걷기 배율 (원본은 그대로).
+func test_chase_dash_scaled() -> void:
+	var src := WAKI.boss_feel.chase_dash
+	assert_object(src).is_not_null()
+	var c := BossSpeed.with_speed(WAKI, VFAST, SET.cooldown_mult(VFAST))
+	assert_float(c.boss_feel.chase_dash.speed).is_equal_approx(src.speed * VFAST.speed_mult, 0.01)
+	assert_float(WAKI.boss_feel.chase_dash.speed).is_equal_approx(src.speed, 0.0001)
+	assert_object(BossSpeed.with_speed(WAKI, NOW).boss_feel.chase_dash).is_same(src)

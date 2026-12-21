@@ -40,11 +40,14 @@ static func chosen(s: BossSpeedSet = null) -> BossModeData:
 static func apply(e: EnemyData) -> EnemyData:
 	if e == null or not e.is_boss:
 		return e
-	return with_speed(e, chosen())
+	var s := speed_set()
+	var m := chosen(s)
+	return with_speed(e, m, s.cooldown_mult(m) if s else -1.0)
 
 
 ## 순수 로직: e에 설정 m의 빠르기(speed_mult·tempo)만 건 사본 (그대로면 e 그대로). 틀·필살은 건드리지 않는다.
-static func with_speed(e: EnemyData, m: BossModeData) -> EnemyData:
+## cd_mult > 0: 쿨 = 원래 × cd_mult (BossSpeedSet.cooldown_mults), 아니면 gap 범위로 잘라 넣기. 따라붙는 내닫기 빠르기도 speed_mult (12-21).
+static func with_speed(e: EnemyData, m: BossModeData, cd_mult: float = -1.0) -> EnemyData:
 	if e == null or m == null or (is_equal_approx(m.speed_mult, 1.0) and not m.tempo_on):
 		return e
 	var c := e.duplicate() as EnemyData
@@ -52,6 +55,9 @@ static func with_speed(e: EnemyData, m: BossModeData) -> EnemyData:
 	if e.boss_feel:
 		c.boss_feel = e.boss_feel.duplicate() as BossFeelData
 		c.boss_feel.chase_speed = e.boss_feel.chase_speed * m.speed_mult
+		if e.boss_feel.chase_dash and not is_equal_approx(m.speed_mult, 1.0):  # 따라붙는 내닫기도 걷기 배율 (12-21: 900px/초 고정이라 '빠르기 안 바뀜')
+			c.boss_feel.chase_dash = e.boss_feel.chase_dash.duplicate() as ChaseDashData
+			c.boss_feel.chase_dash.speed = e.boss_feel.chase_dash.speed * m.speed_mult
 	if m.tempo_on:
-		BossModeTempo.shape(c, m)
+		BossModeTempo.shape(c, m, cd_mult)
 	return c

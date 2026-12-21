@@ -7,12 +7,13 @@ extends RefCounted
 ## 필살(큰 박자 사슬)·지옥 단계는 건드리지 않는다. 같은 공격은 같은 사본 (데이터 비교가 그대로 맞게).
 
 
-static func shape(c: EnemyData, m: BossModeData) -> void:
+## cd_mult > 0이면 쿨 = 원래 × cd_mult (대장 빠르기 단계, BossSpeedSet.cooldown_mults), 아니면 gap 범위로 잘라 넣기.
+static func shape(c: EnemyData, m: BossModeData, cd_mult: float = -1.0) -> void:
 	var done := {}
 	var big := [0]
 	var pats: Array[EnemyAttackData] = []
 	for p in c.patterns:
-		pats.append(_attack(p, m, done, big))
+		pats.append(_attack(p, m, done, big, cd_mult))
 	c.patterns = pats
 	var phases: Array[BossPhaseData] = []
 	for ph in c.phases:
@@ -22,20 +23,20 @@ static func shape(c: EnemyData, m: BossModeData) -> void:
 		var pc := ph.duplicate() as BossPhaseData
 		var pp: Array[EnemyAttackData] = []
 		for p in ph.patterns:
-			pp.append(_attack(p, m, done, big))
+			pp.append(_attack(p, m, done, big, cd_mult))
 		pc.patterns = pp
 		phases.append(pc)
 	c.phases = phases
 
 
-static func _attack(a: EnemyAttackData, m: BossModeData, done: Dictionary, big: Array) -> EnemyAttackData:
+static func _attack(a: EnemyAttackData, m: BossModeData, done: Dictionary, big: Array, cd_mult: float = -1.0) -> EnemyAttackData:
 	if a == null:
 		return null
 	if done.has(a):
 		return done[a]
 	var c := a.duplicate() as EnemyAttackData
 	done[a] = c
-	c.cooldown = clampf(a.cooldown, m.gap.x, m.gap.y)
+	c.cooldown = a.cooldown * cd_mult if cd_mult > 0.0 else clampf(a.cooldown, m.gap.x, m.gap.y)
 	c.recovery = a.recovery * m.recovery_mult
 	if CommanderKit.plain(a) and a.kind != EnemyAttackData.Kind.SHOOT:
 		if small(a, m):
@@ -51,7 +52,7 @@ static func _attack(a: EnemyAttackData, m: BossModeData, done: Dictionary, big: 
 				c.late_hold = maxf(a.late_hold, m.big_late_hold)
 	elif a.spawn_on_strike and m.big_windup != Vector2.ZERO and not small(a, m):  # 세우기 (깃발): 큰 수 예고만 줄임
 		c.windup = big_windup(a.windup, m)
-	c.follow_up = _attack(a.follow_up, m, done, big)
+	c.follow_up = _attack(a.follow_up, m, done, big, cd_mult)
 	return c
 
 

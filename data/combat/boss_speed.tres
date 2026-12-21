@@ -13,3 +13,4 @@ script = ExtResource("1_set")
 levels = Array[ExtResource("2_md")]([ExtResource("3_n"), ExtResource("4_f"), ExtResource("5_v")])
 pick = ExtResource("5_v")
 toggle_id = &"boss_speed"
+cooldown_mults = Array[float]([1.0, 0.85, 0.7])
