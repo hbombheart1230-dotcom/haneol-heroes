@@ -184,8 +184,11 @@ static func _wire(e: Enemy, d: Live3DHeroData, rig: Node) -> void:
 	e.set_meta(EnemySprite.TEX_RATIO, d.render_scale)  # 화면이 render_scale배 크니 스프라이트는 그만큼 작게 (EnemySprite.base_scale)
 	e.sprite.scale = Vector2.ONE * EnemySprite.base_scale(e)
 	BossInk.fit_giant(e)  # 초거대 테두리 화면 두께를 사람 대장과 같게 (12-20)
+	FrenzyReveal.attach(e, d, rig)  # 광폭 변신 박자: 배 조각·잉걸 금을 광폭 때 연다 (자료가 있을 때만, 12-21 소다)
 	EmberCracks.attach(e, d, rig)  # 뼈를 따라가는 잉걸 금 (자료가 있을 때만, 12-20 소다)
+	GiantAura.attach(e, d, rig)  # 거인 기운 (불붙은 배·눈보라, 자료가 있을 때만, 12-20)
 	e.set_meta(META, rig)
+	Live3DStateLook.reveal(e, GiantForm.progress(e))  # 다시 쓰는 3D 화면: 변신 전이면 원래 몸으로
 	if not e.has_meta(RELEASE):
 		e.set_meta(RELEASE, true)
 		e.tree_exiting.connect(_release.bind(e), CONNECT_ONE_SHOT)
@@ -300,8 +303,10 @@ static func live_key(e: Enemy, anim: String, l: Live3DHeroData) -> String:
 
 ## 3D 걷기 재생 범위 (12-14 발 미끄러짐 표: 0.4~1.6이면 빠른 중장(시마즈 2.5배·사진 대장 1.5배)·느린 사마귀(0.8)가 미끄러졌다).
 ## 아래 0.35 (12-15): 보정값이 다 들어간 뒤 실제 가장 느린 걸음이 0.36배(노량 기함 선장 천천히) → 다 발이 붙고, 거의 멈춘 듯한 재생은 막는다.
+## 아래 0.15 (12-21): 초거대(소다 look_size 405)·작게 그린 메뚜기 대장은 천천히가 0.26·0.16배 — 0.35에 묶이면 발이 미끄러진다
+## (test_mount_stride 0.74·0.47). 큰 몸은 걸음이 느린 게 맞고, 0.05처럼 거의 멈춘 재생은 여전히 막는다.
 ## 3D 동작은 칸이 없어 수레바퀴 착시가 없다. 위는 다리가 흐려 보이기 전까지.
-const RUN_RATE_MIN := 0.35
+const RUN_RATE_MIN := 0.15
 const RUN_RATE_MAX := 4.5
 
 

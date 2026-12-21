@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 영웅 체력 표시 (F6): 발밑 띠는 맞았을 때·반 아래일 때만, 회복은 천천히 차오름, 30% 아래 가장자리는 먹색 숨쉬기 (붉은 색 금지).
+## 영웅 체력 표시 (F6): 발밑 띠는 맞았을 때·반 아래일 때만, 회복은 천천히 차오름, HpViewState 가장자리 세기는 남았지만 12-21부터 그리지 않음 (사용자: 가장자리 번짐 뺌).
 
 
 ## main 장면을 붙이는 시험이 있어 시작 화면·여는 영상을 본 것으로 둔다. 안 그러면 시험은 다 통과해도 Godot이 끝나지 않았다
@@ -60,7 +60,7 @@ func test_edge_only_below_low_threshold_and_breathes() -> void:
 	var v := _view()
 	for i in 200:
 		v.tick(0.016, 31, 100)
-	assert_float(v.edge_alpha()).is_equal(0.0)  # 30% 이상은 없다
+	assert_float(v.edge_alpha()).is_equal(0.0)  # 경계(25%) 이상은 없다
 	var vals: Array[float] = []
 	for i in 300:
 		v.tick(0.016, 10, 100)
@@ -113,30 +113,23 @@ func test_values_are_written_in_the_tres_not_only_script_defaults() -> void:
 		assert_bool(txt.contains(key + " =")).override_failure_message(key).is_true()
 
 
-func test_hidden_views_do_not_redraw_and_vignette_reuses_its_texture() -> void:
+func test_hidden_foot_bar_does_not_redraw() -> void:
 	var main: Node = auto_free(load("res://scenes/main.tscn").instantiate())
 	add_child(main)
-	var edge := main.get_node("Arena/LowHpVignette") as LowHpVignette
 	var bar := main.get_node("HeroHpBar") as HeroHpBar
 	await get_tree().process_frame
-	assert_float(edge.alpha_now()).is_equal(0.0)  # 가득 찬 체력: 안 보임
 	assert_float(bar._last_a).is_equal(0.0)
-	var vp := Vector2(1080, 1920)
-	var t1 := edge._edge_texture(vp, 0.3)
-	assert_object(edge._edge_texture(vp, 0.3)).is_same(t1)  # 같은 크기면 다시 만들지 않음
-	assert_object(edge._edge_texture(Vector2(800, 600), 0.3)).is_not_same(t1)
 
 
-## 가장자리는 카메라가 다 움직인 뒤 그리기 직전에 화면에 맞춘다 (_process에서 맞추면 한 프레임 늦어 흔들림 때 가장자리가 깜박임).
-func test_edge_syncs_to_the_screen_right_before_drawing() -> void:
+## 12-21 사용자 "체력 25% 아래 주변 몽글한거 빼": 낮은 체력 가장자리 번짐은 그리지 않는다 (그라디언트도 붓 얼룩도 없음).
+## 노드는 심장 소리와 바닥 층 자리표로만 남는다.
+func test_low_hp_edge_draws_nothing_even_when_low() -> void:
 	var main: Node = auto_free(load("res://scenes/main.tscn").instantiate())
 	add_child(main)
 	var edge := main.get_node("Arena/LowHpVignette") as LowHpVignette
-	assert_bool(RenderingServer.frame_pre_draw.is_connected(edge._sync_to_screen)).is_true()
-	var cam := main.get_node("Player/Camera2D") as Camera2D
-	cam.offset = Vector2(18, -12)  # 흔들림이 _process 뒤에 써도
+	var player := main.get_node("Player") as Player
+	player.health.current = int(player.health.max * 0.1)
 	await get_tree().process_frame
-	edge._last_a = 0.5  # 프레임이 지난 뒤에 정한다 (가득 찬 체력이라 _process가 0으로 되돌림)
-	edge._sync_to_screen()
-	var want := edge.get_viewport().get_canvas_transform().affine_inverse()
-	assert_vector(edge.global_position).is_equal_approx(want.origin, Vector2(0.01, 0.01))
+	await get_tree().process_frame
+	assert_bool((edge.get_script() as Script).source_code.contains("func _draw")).is_false()  # 그리는 코드 없음
+	assert_bool(LowHpVignette.want_heartbeat(player, DeathBeatData.get_default().heartbeat_below)).is_true()  # 심장 소리는 그대로

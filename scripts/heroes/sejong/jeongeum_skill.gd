@@ -21,6 +21,8 @@ extends SkillDef
 @export var over_z: int = -1
 ## 글자 크기 배율, 글자가 하나씩 박힐 때 소리와 글자마다 오르는 음높이.
 @export var glyph_scale: float = 1.0
+## 띠 줄 자리(band_offsets)를 잴 때 쓰는 글자 크기 배율 (0이면 glyph_scale). 그림 글자만 줄여도 띠 줄 수·자리가 안 바뀌게 따로 둔다 (12-21).
+@export var band_glyph_scale: float = 0.0
 @export var write_sfx: StringName = &""
 @export var write_pitch_step: float = 0.06
 @export_group("4타 마무리로 자주 (사용자 2026-12-06 안 가)")
@@ -260,7 +262,7 @@ func _trim(ctx: SkillContext, keep: int) -> void:
 ## 들어가는 것만 (band_reach·band_clear). 순수 계산.
 func band_offsets(rows: int) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
-	var half := OrbitGlyphs.GLYPH_PX * glyph_scale * 0.5
+	var half := OrbitGlyphs.GLYPH_PX * (band_glyph_scale if band_glyph_scale > 0.0 else glyph_scale) * 0.5
 	for k in range(1, rows + 1):
 		if out.size() >= rows - 1:
 			break

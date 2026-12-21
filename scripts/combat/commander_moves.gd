@@ -29,6 +29,8 @@ static func data() -> CommanderMovesData:
 		_data = load(PATH) as CommanderMovesData
 		if OS.get_environment("HH_CMD_MOVES") == "1" and _data:
 			_data.on = true  # 시뮬 짝 (스위치 새로와 같음; 시험판 화면 스위치는 TestToggles)
+		if OS.get_environment("HH_CMD_ENGAGE") == "0" and _data:
+			_data.engage_on = false  # 시뮬 짝 '전' (12-21 붙기 차례 끔 = 20.18 새로 그대로)
 	return _data
 
 
@@ -39,6 +41,7 @@ static func on() -> bool:
 
 static func reset() -> void:
 	_last_punish = -INF
+	CommanderEngage.reset()
 
 
 static func tier_of(e: Enemy) -> Tier:

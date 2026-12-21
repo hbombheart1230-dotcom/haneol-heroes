@@ -9,6 +9,7 @@ extends RefCounted
 static func tick_freeze(e: Enemy, delta: float) -> void:
 	e._freeze_left = maxf(e._freeze_left - delta, 0.0)
 	e._flash = maxf(e._flash - delta, 0.0)
+	CommanderEngage.tick_frozen(e, delta)  # 적장: 맞아 멈춘 동안에도 공격 쉬는 시계는 간다 (12-21 '붙어서 안 침', 스위치 새로)
 	if e.sprite:
 		e.sprite.speed_scale = 0.0 if e._freeze_left > 0.0 else 1.0
 		var px := HitReaction.shake_px(Feedback.feel_data().hit_shake_px, e._freeze_left, e._freeze_total)

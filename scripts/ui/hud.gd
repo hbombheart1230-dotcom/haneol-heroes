@@ -108,7 +108,8 @@ func _always_busy() -> bool:
 
 
 func _badge_busy() -> bool:
-	return badge.hurt_t > 0.0 or badge.level_t > 0.0 or badge.card_pulse > 0.0 or badge.big.lost_end() >= 0.0 or _always_busy()
+	return badge.hurt_t > 0.0 or badge.level_t > 0.0 or badge.card_pulse > 0.0 or badge.big.lost_end() >= 0.0 or badge.low.fading(badge.hp_ratio()) \
+		or _always_busy()
 
 
 func _controls_busy() -> bool:

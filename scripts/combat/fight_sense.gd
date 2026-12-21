@@ -71,7 +71,7 @@ static func on_screen(spawner: Node, pos: Vector2) -> int:
 	var cam := spawner.get_viewport().get_camera_2d()
 	if half == Vector2.INF or cam == null:
 		return -1
-	var d := pos - cam.get_screen_center_position()
+	var d := pos - CameraView.center(cam)  # 흔들림 뺀 중심 (12-21)
 	return 1 if absf(d.x) <= half.x and absf(d.y) <= half.y else 0
 
 

@@ -139,8 +139,8 @@ func test_run_rate_follows_velocity() -> void:
 	assert_float(d.run_px_per_sec).is_greater(0.0)
 	e.velocity = Vector2(d.run_px_per_sec * EnemySprite.look(e), 0)  # 보폭은 그려진 크기 따라
 	assert_float(EnemySprite3D.run_rate(e, d)).is_equal_approx(1.0, 0.001)
-	e.velocity = Vector2(d.run_px_per_sec * EnemySprite.look(e) * 0.1, 0)
-	assert_float(EnemySprite3D.run_rate(e, d)).is_equal_approx(0.35, 0.001)  # 0.1배 이동 → 하한 0.35 (보정값이 다 들어간 뒤 실제 가장 느린 3D 걸음 0.36배: 노량 기함 선장 천천히, 12-15)
+	e.velocity = Vector2(d.run_px_per_sec * EnemySprite.look(e) * 0.05, 0)
+	assert_float(EnemySprite3D.run_rate(e, d)).is_equal_approx(EnemySprite3D.RUN_RATE_MIN, 0.001)  # 아주 느린 이동 → 하한 (12-21: 0.15, 초거대 소다·메뚜기 대장 천천히 0.26·0.16배)
 	var plain := Live3DHeroData.new()
 	assert_float(EnemySprite3D.run_rate(e, plain)).is_equal(e.sprite.speed_scale)
 

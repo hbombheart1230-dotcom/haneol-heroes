@@ -40,6 +40,10 @@ extends Resource
 ## 갈아 끼운 새 그림은 본의 겹 수·먹 그림자·조각 수(decal_layers·ink_shadow·ink_shadow_size·piece_count)로 (12-21 오이당 착지: 원래 decal_layers 0이라
 ## 새 그림이 먹 그림자로만 그려져 검게 보임). false = 원래 그림 값 그대로 (기존 세트 영향 없음).
 @export var art_layers := false
+## 갈아 끼운 그림 크기·머무는 시간 배율 (12-22 효과 볼륨: 와키·구루시마 갈고리·뱃칼이 영웅 3단계의 30%): art_swap과 같은 열쇠 → 배율.
+## 크기 = decal_size·strip_width, 시간 = decal_time·strip_time. 열쇠가 없으면 1.0 (다른 세트 그대로).
+@export var art_size_mul: Dictionary = {}
+@export var art_life_mul: Dictionary = {}
 
 ## 부채꼴 채우기 (12-20 와키 3연 베기, BossFanFill): 지금 그림 초승달이 판정 부채 가운데 줄만 채워 옆이 안전해 보였다 — 같은 초승달을
 ## 부채 반각의 이 몫(+ 쪽 · - 쪽 둘 다)만큼 돌려 옆 칸도 채운다. 비면 안 함 (영웅 FAN_SIZE_K는 그대로).
@@ -86,23 +90,22 @@ const KEEP_SIZE := &"keep_size"
 const OWN_COLOUR := &"own_colour"
 const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral"]
 const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
+const GROUND := ["ground_time", "ground_size", "ground_color", "ground_art"]  # 본에 ground_art가 있을 때만 (친 뒤 남는 바닥 자국)
 const ART_LAYERS := ["decal_layers", "ink_shadow", "ink_shadow_size", "piece_count"]  # art_layers일 때만 (piece_count 12-21 죽림공 낫 고리: 원래 6조각으로 흩어져 새 고리가 끊겼다 다시 굵어짐)
-## 본에 기본값과 다르게 적었을 때만 옮기는 칸 (12-22 효과 볼륨): 오래 남기기·겹. 안 적으면 원래 그림 것 (크기·시간은 원래대로).
-const ART_IF_SET := ["decal_time", "decal_layers"]
-static var _plain := SkillVfxData.new()
 
 
 func swap_art(v: SkillVfxData) -> SkillVfxData:
 	if v == null or art_swap.is_empty():
 		return v
+	if _swapped.has(v):
+		return _swapped[v]
+	var out := v
 	var key: Variant = _key(v)
-	if key == null or not art_swap.has(key):
-		return v
-	var to: SkillVfxData = art_swap[key]
-	if to == null:
-		return null
-	var out: SkillVfxData = _swapped.get(v)
-	if out == null:
+	if key != null and art_swap.has(key):
+		var to: SkillVfxData = art_swap[key]
+		if to == null:
+			_swapped[v] = null
+			return null
 		out = v.duplicate() as SkillVfxData
 		# 본에 그림이 없으면 '그림은 그대로, 나타남만' (사용자 12-21): 결만 옮긴다.
 		var keep := to.decal == null and to.strip == null
@@ -111,16 +114,43 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 		if not keep and art_layers:
 			for f in ART_LAYERS:
 				out.set(f, to.get(f))
-		for f in ART_IF_SET:  # 그림 없는 본(keep)도: 적었으면 오래 남기기·겹을 더함
-			if to.get(f) != _plain.get(f):
-				out.set(f, to.get(f))
+		if not keep:
+			if to.ground_art:
+				for f in GROUND:
+					out.set(f, to.get(f))
+			var k: float = art_size_mul.get(key, 1.0)
+			var l: float = art_life_mul.get(key, 1.0)
+			out.decal_size *= k
+			out.strip_width *= k
+			out.decal_time *= l
+			out.strip_time *= l
 		if keep:
 			out.set_meta(KEEP_SIZE, true)  # 크기도 원래대로 (붓 커지기 안 씀)
 		elif art_own_colour:
 			out.ramp = null
 			out.set_meta(OWN_COLOUR, true)  # 틀 띠도 안 씀 (BossFxFrame.staged)
-		_swapped[v] = out
+	var st := _swap_stack(out.stack) if out.stack else null
+	if st != out.stack:  # 겹(메아리 등)의 옛 그림도 갈아 끼움
+		if out == v:
+			out = v.duplicate() as SkillVfxData
+		out.stack = st
+	_swapped[v] = out
 	return out
+
+
+func _swap_stack(s: VfxStackData) -> VfxStackData:
+	var layers: Array[SkillVfxData] = []
+	var changed := false
+	for l in s.layers:
+		var n := swap_art(l)
+		changed = changed or n != l
+		if n:
+			layers.append(n)
+	if not changed:
+		return s
+	var s2 := s.duplicate() as VfxStackData
+	s2.layers = layers
+	return s2
 
 
 ## 찾는 열쇠: 그림 텍스처. 아틀라스 조각이면 "<바탕 그림 경로>@x,y"(조각 자리, 12-21 시마즈 — 한 아틀라스에 결이 다른 조각들) → 없으면 바탕 그림.

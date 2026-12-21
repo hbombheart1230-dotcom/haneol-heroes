@@ -5,6 +5,8 @@ extends RefCounted
 var data: AllyCallData
 var fill_s := 0.0
 var used := 0
+## 낮은 체력 덤(refill)을 이미 줬나: 판마다 한 번.
+var bonus_given := false
 
 
 func _init(d: AllyCallData = null) -> void:
@@ -41,4 +43,14 @@ func use() -> bool:
 		return false
 	used += 1
 	fill_s = 0.0
+	return true
+
+
+## 영웅 피가 처음 25% 아래로 (LowHpRefill): 이미 썼으면 그 판 한 번 더 쓸 수 있게 바로 다시 찬다 (판마다 한 번). 아직 안 썼으면 그대로. 다시 찼으면 true.
+func refill() -> bool:
+	if bonus_given or left() > 0 or used == 0:
+		return false
+	bonus_given = true
+	used -= 1
+	fill_s = need()
 	return true

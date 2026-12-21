@@ -1,9 +1,149 @@
 [gd_resource type="Resource" script_class="Live3DHeroData" format=3]
 
 [ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_7rh7t"]
+[ext_resource type="Script" path="res://scripts/data/live3d_state_look_data.gd" id="look_script"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi/ice/aura_mist.png" id="aura_mist"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi/ice/aura_blizzard.png" id="aura_blizzard"]
+[ext_resource type="Script" path="res://scripts/data/aura_slot.gd" id="aura_slot_script"]
+[ext_resource type="Script" path="res://scripts/data/aura_stroke_set.gd" id="aura_set_script"]
+[ext_resource type="Script" path="res://scripts/data/giant_aura_data.gd" id="aura_script"]
+
+[sub_resource type="Resource" id="State_look"]
+script = ExtResource("look_script")
+on_giant = true
+tint = Color(0.42, 0.62, 0.88, 1)
+tint_amount = 0.2
+keep_shade = 1.0
+grain_color = Color(0.7, 0.84, 0.97, 1)
+grain_amount = 0.28
+grain_scale = 26.0
+crack_color = Color(0.55, 0.74, 0.95, 0.7)
+crack_scale = 3.2
+crack_width = 0.04
+crack_glow = 0.0
+rim_color = Color(0.45, 0.68, 1, 1)
+rim_amount = 0.6
+rim_power = 2.0
+spec = 0.55
+rough = 0.32
+reveal_soft = 0.05
+reveal_brush = 0.16
+front_color = Color(0.9, 0.96, 1, 1)
+front_glow = 0.9
+crack_cover = 0.2
+
+
+[sub_resource type="Resource" id="B_foot_l"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(55, 295, 25, 40)
+to = Vector2(80, -22)
+bend = 0.05
+follow = true
+
+[sub_resource type="Resource" id="B_foot_r"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(200, 295, 25, 40)
+to = Vector2(80, -22)
+bend = 0.05
+follow = true
+
+[sub_resource type="Resource" id="A_left_up"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(45, 125, 30, 30)
+to = Vector2(-30, 80)
+bend = 0.1
+follow = true
+
+[sub_resource type="Resource" id="A_left_down"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(20, 215, 30, 30)
+to = Vector2(40, 78)
+bend = 0.1
+follow = true
+
+[sub_resource type="Resource" id="A_hem"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(72, 318, 20, 25)
+to = Vector2(70, 6)
+bend = 0.08
+follow = true
+
+[sub_resource type="Resource" id="A_right"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(270, 235, 40, 30)
+to = Vector2(26, -90)
+bend = 0.1
+follow = true
+
+[sub_resource type="Resource" id="C_l"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(8, 300, 22, 120)
+to = Vector2(-18, 50)
+bend = 0.0
+follow = false
+
+[sub_resource type="Resource" id="C_r"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(304, 300, 22, 120)
+to = Vector2(-18, 50)
+bend = 0.0
+follow = false
+
+[sub_resource type="Resource" id="Aura_body"]
+script = ExtResource("aura_set_script")
+painted = ExtResource("aura_mist")
+rate = 1.7
+max_count = 2
+life = 1.25
+width = 28.0
+opacity = 0.4
+ink = Color(0.0941, 0.1608, 0.2118, 1)
+mid = Color(0.3765, 0.6157, 0.7412, 1)
+light = Color(0.8314, 0.9294, 0.9490, 1)
+
+[sub_resource type="Resource" id="Aura_a"]
+script = ExtResource("aura_set_script")
+painted = ExtResource("aura_blizzard")
+rate = 4.0
+max_count = 8
+life = 1.3
+width = 40.0
+opacity = 0.8
+drift = 0.25
+ink = Color(0.0941, 0.1608, 0.2118, 1)
+mid = Color(0.3765, 0.6157, 0.7412, 1)
+light = Color(0.8314, 0.9294, 0.9490, 1)
+
+[sub_resource type="Resource" id="Aura_c"]
+script = ExtResource("aura_set_script")
+painted = ExtResource("aura_blizzard")
+rate = 5.0
+max_count = 4
+life = 0.72
+width = 20.0
+opacity = 0.5
+drift = 0.5
+ink = Color(0.0941, 0.1608, 0.2118, 1)
+mid = Color(0.3765, 0.6157, 0.7412, 1)
+light = Color(0.8314, 0.9294, 0.9490, 1)
+
+[sub_resource type="Resource" id="Aura"]
+script = ExtResource("aura_script")
+fade = 1.2
+body = SubResource("Aura_body")
+b_slots = Array[ExtResource("aura_slot_script")]([SubResource("B_foot_l"), SubResource("B_foot_r")])
+b_in_frenzy = 0.5
+a = SubResource("Aura_a")
+a_slots = Array[ExtResource("aura_slot_script")]([SubResource("A_left_up"), SubResource("A_left_down"), SubResource("A_hem"), SubResource("A_right")])
+a_wave_gap = 0.12
+a_wave_rest = 0.6
+c_hp = 0.25
+c = SubResource("Aura_c")
+c_slots = Array[ExtResource("aura_slot_script")]([SubResource("C_l"), SubResource("C_r")])
 
 [resource]
 script = ExtResource("1_7rh7t")
+aura = SubResource("Aura")
 model_path = "res://assets/live3d/murongxi/model.scn"
 clips = Array[Dictionary]([{
 "file": "res://assets/live3d/murongxi/anims/idle.res",
@@ -122,4 +262,5 @@ ink = {
 }
 turn_speed = 6.0
 run_px_per_sec = 72.4
+state_look = SubResource("State_look")
 upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

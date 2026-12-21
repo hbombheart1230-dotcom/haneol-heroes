@@ -5,6 +5,7 @@ extends RefCounted
 ##   A 끝 무렵 피하기: 큰 기술 자리(HeroThreat) 또는 4타 마무리 고리(영웅 둘레)를 읽고 티 뒤 한 걸음 바깥으로 (a_px, step_time).
 ##   B 마지막 내닫기 칸 벌주기: 영웅 내닫기 칸이 0이 된 순간을 읽고 대기를 b_wait로 (작은 공격 b_small).
 ##   C 사거리 끝 지키기: 제 공격 쿨이 길게 남으면 c_share 몫으로 영웅 평타 사거리 + c_margin 밖에서 최대 c_max초 돈다.
+##     (engage_on이면 C 대신 CommanderEngage 붙기 차례, 12-21)
 ## 대장(우두머리)도 중장과 같은 수 (사용자 12-20). 작은 공격(CommanderKit.SMALL)이 없는 대장은 바꿀 것이 없어 대기만 줄인다.
 
 const D_KEY := &"moves_d"
@@ -34,6 +35,7 @@ static func _count(k: String) -> void:
 
 
 static func drop_all(e: Enemy) -> void:
+	CommanderEngage.drop(e)
 	for k in [D_ARMED, STEP, C_UNTIL]:
 		if e.has_meta(k):
 			e.remove_meta(k)
@@ -52,7 +54,7 @@ static func tick(e: Enemy, p: Player, r: CommanderMovesRow, d: CommanderMovesDat
 	if step != Vector2.INF:
 		return step
 	if out == chase:
-		out = _c(e, p, r, d, chase, now)
+		out = CommanderEngage.steer(e, p, d, chase, now) if d.engage_on else _c(e, p, r, d, chase, now)  # 12-21 붙기 차례가 C를 갈음
 	return out
 
 
@@ -76,7 +78,7 @@ static func _d(e: Enemy, p: Player, r: CommanderMovesRow, d: CommanderMovesData,
 				_count("d_small")
 		return chase
 	_count("d_approach")
-	return to.normalized() * maxf(chase.length(), e.data.move_speed)
+	return to.normalized() * maxf(chase.length(), own_speed(e))
 
 
 ## --- B 마지막 내닫기 칸 벌주기 ---
@@ -114,7 +116,7 @@ static func small_of(a: EnemyAttack) -> EnemyAttackData:
 ## --- A 끝 무렵 피하기 --- (걸음 속도, 안 피하면 INF)
 static func _a(e: Enemy, p: Player, r: CommanderMovesRow, d: CommanderMovesData, now: float) -> Vector2:
 	var fin := CommanderMoves.cue_at(p, HERO_FIN, finisher_shown(p))
-	if not r.a_on or now < float(e.get_meta(A_NEXT, -INF)):
+	if not r.a_on or now < float(e.get_meta(A_NEXT, -INF)) or own_speed(e) <= 1.0:  # 못 걷는 적장(고정 거대형 구루시마 등)은 비키지 않는다
 		return Vector2.INF
 	var area := HeroThreat.area(p)
 	var at := -1.0
@@ -168,7 +170,7 @@ static func _c(e: Enemy, p: Player, r: CommanderMovesRow, d: CommanderMovesData,
 		return chase
 	if not e.has_meta(C_SIDE):
 		e.set_meta(C_SIDE, 1.0 if e._seed_id() % 2 == 0 else -1.0)
-	return hold_dir(e.global_position, p.global_position, reach + d.c_margin, float(e.get_meta(C_SIDE))) * maxf(chase.length(), e.data.move_speed)
+	return hold_dir(e.global_position, p.global_position, reach + d.c_margin, float(e.get_meta(C_SIDE))) * maxf(chase.length(), own_speed(e))
 
 
 ## 순수: 영웅에서 hold 거리 안이면 바깥으로, 밖이면 둘레를 천천히 (side 쪽, 0.4배).
@@ -180,6 +182,12 @@ static func hold_dir(me: Vector2, hero: Vector2, hold: float, side: float) -> Ve
 	if off.length() < hold:
 		return out
 	return out.orthogonal() * side * 0.4
+
+
+## 이 적의 지금 걷는 빠르기 (12-21 '적장들 속도 안 먹히는데?'): 자료 값(data.move_speed)이 아니라 몸에 걸린 값 —
+## 등장 배율·덧붙임(speed_mult·affix)·광폭·우두머리 쫓기 빠르기(chase_speed, 대장 빠르기 포함)·깃발 북 빠르게·느려짐.
+static func own_speed(e: Enemy) -> float:
+	return e.move_speed * e.speed_scale()
 
 
 ## 영웅 평타 칼 거리 (칼을 안 쓰는 원거리 영웅이면 -1: 지킬 끝이 없음).

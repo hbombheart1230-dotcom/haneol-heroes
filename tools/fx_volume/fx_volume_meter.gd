@@ -1,0 +1,244 @@
+class_name FxVolumeMeter
+extends RefCounted
+## 기술 효과 '볼륨' 재기 (12-21 사용자 '대장 기술이 영웅 3단계 급인지 비교 수치를 가지고 있었어야'):
+## 같은 장면의 효과 없는 화면(바탕)과 효과 있는 화면을 칸마다 견줘, 달라진 점(효과 점)이 화면을 얼마나 덮는지·얼마나 오래·얼마나 진한지 센다.
+## 효과 점 = (화면 전체 물듦을 뺀) RGB 차이 최대값 > THRESHOLD (0~255). 화면을 STEP 점 간격으로 훑는다 (속도). 넓이는 화면 전체(세로 화면) 대비 몫.
+## 진하기 = 효과 점의 평균 차이 (0~1). 볼륨 = Σ 칸마다 (넓이 × 진하기) × 칸 시간 — '화면·초' 단위 하나로 묶은 값.
+## 먹/색/빛 = 효과 점 밝기(L) < 0.25 / 0.25~0.6 / ≥ 0.6 몫 (tex_measure와 같은 기준). 묶음 = 최고 칸의 떨어진 효과 덩어리 수(8점 칸 격자).
+## 쓰는 곳: fx_volume_hero.gd (영웅 기준표), boss_fx_board.gd HH_FXVOL=1 (적 기술). 사용법 docs/fx_volume.md.
+
+const THRESHOLD := 32
+const STEP := 2
+const CELL := 8
+## 화면의 이 몫 이상 덮은 칸만 '보이는 시간'에 셈.
+const SHOWN := 0.01
+## 덩어리로 칠 최소 크기 (화면 몫).
+const PART_MIN := 0.002
+
+var dt := 1.0 / 30.0
+var rows: Array[Dictionary] = []
+var _peak_img: Image
+var _peak_base: Image
+
+
+## 화면 고정 (재는 동안만): 카메라가 영웅을 따라가거나 흔들리면 바닥 전체가 '효과'로 세어진다.
+## 카메라를 지금 자리에 세우고(top_level, 따라감 끔), 흔들림·튕김을 쓰는 Feedback에는 쓰지 않는 빈 카메라를 준다.
+static func freeze_view(main: Node) -> void:
+	var cam := main.get_node_or_null("Player/Camera2D") as Camera2D
+	if cam == null:
+		return
+	cam.reset_smoothing()  # 12-22: 부드러운 따라감이 아직 덜 와서 화면이 영웅 밖에 섰음 (명량 구루시마 — 싸움이 화면 왼쪽 밖, 뱃칼 7%)
+	cam.force_update_scroll()
+	var at := cam.get_screen_center_position()
+	cam.position_smoothing_enabled = false
+	cam.top_level = true
+	cam.global_position = at
+	cam.offset = Vector2.ZERO
+	var arena := main.get_node_or_null("Arena")
+	var hz: Node = arena.get("hazards") if arena else null
+	if hz:  # 무대 장치(한산 포격선·눈보라·불·아군 장면)는 제 시계로 아무 때나 나와 바탕과 어긋난다 — 재는 동안 멈추고 숨김
+		hz.process_mode = Node.PROCESS_MODE_DISABLED
+		hz.set("visible", false)
+	for n in ["HUD", "HeroHpBar", "EnemyBars"]:  # 글·단추 식힘·체력 띠는 효과가 아님 (식힘 고리가 오래 남아 '보인 시간'을 늘렸다)
+		var h := main.get_node_or_null(n)
+		if h:
+			h.set("visible", false)
+	if Feedback.instance:
+		var spare := Camera2D.new()
+		spare.enabled = false
+		main.add_child(spare)
+		Feedback.instance.camera = spare
+
+
+## 적 몸 숨김 (재는 동안만): 몸(EnemyArt 직접 그림·몸 그림 자식)이 움직이면 효과로 세어진다 (거인은 화면 몫이 크다).
+## 몸에 붙은 효과 노드(자식 Node2D)는 그대로 보인다.
+static func hide_body(e: Node2D) -> void:
+	e.self_modulate.a = 0.0
+	for c in e.get_children():
+		if c is AnimatedSprite2D or c is Sprite2D or c is SubViewportContainer:
+			(c as CanvasItem).visible = false
+
+
+## 다른 적 숨김 (재는 동안만): 대장 판에 남은·새로 나온 졸병의 몸과 바닥 예고 띠(TelegraphOverlap 등, 적이 직접 그림)가
+## 대장 효과로 세어졌다 (시마즈 칼 베기 넓이 169%, 12-22). keep(재는 대장)만 남긴다.
+static func hide_others(tree: SceneTree, keep: Node) -> void:
+	for n in tree.get_nodes_in_group(Enemy.GROUP):
+		if n != keep and n is CanvasItem and (n as CanvasItem).visible:
+			(n as CanvasItem).visible = false
+
+
+## 바탕(효과 없는 같은 장면)과 지금 화면을 견줘 한 칸을 더한다. 두 그림은 같은 크기.
+func add(img: Image, base: Image) -> Dictionary:
+	var r := measure(img, base)
+	if _peak_img == null or float(r["area"]) > float(rows.map(func(x: Dictionary) -> float: return x["area"]).max()):
+		_peak_img = img
+		_peak_base = base
+	rows.append(r)
+	return r
+
+
+## 가장 넓은 칸 그림 (무엇을 효과로 셌는지 눈으로): 왼쪽 그 칸, 오른쪽 효과 점을 자홍으로 칠한 바탕.
+func save_peak(path: String) -> void:
+	if _peak_img == null:
+		return
+	var a := _rgb(_peak_img)
+	var b := _rgb(_peak_base)
+	var w := a.get_width()
+	var h := a.get_height()
+	var out := Image.create(w * 2, h, false, Image.FORMAT_RGB8)
+	out.blit_rect(a, Rect2i(0, 0, w, h), Vector2i.ZERO)
+	out.blit_rect(b, Rect2i(0, 0, w, h), Vector2i(w, 0))
+	var pa := a.get_data()
+	var pb := b.get_data()
+	var off := _tint(pa, pb, w, h)
+	for y in h:
+		for x in w:
+			var i := (y * w + x) * 3
+			var d := maxi(maxi(absi(pa[i] - pb[i] - off.x), absi(pa[i + 1] - pb[i + 1] - off.y)), absi(pa[i + 2] - pb[i + 2] - off.z))
+			if d > THRESHOLD:
+				out.set_pixel(w + x, y, Color(1, 0, 1))
+	out.save_png(path)
+
+
+static func _rgb(img: Image) -> Image:
+	if img.get_format() == Image.FORMAT_RGB8:
+		return img
+	var c := img.duplicate() as Image
+	c.convert(Image.FORMAT_RGB8)
+	return c
+
+
+## 한 칸: area(화면 몫), inten(0~1), dark/mid/light(점 수), parts(덩어리 수).
+static func measure(img: Image, base: Image) -> Dictionary:
+	var a := _rgb(img)
+	var b := _rgb(base)
+	var w := a.get_width()
+	var h := a.get_height()
+	var pa := a.get_data()
+	var pb := b.get_data()
+	var gw := ceili(float(w) / CELL)
+	var gh := ceili(float(h) / CELL)
+	var cells := PackedInt32Array()
+	cells.resize(gw * gh)
+	var off := _tint(pa, pb, w, h)  # 화면 전체 물듦(어두워짐·눈보라 빛)은 빼고 그림만: 채널마다 차이의 가운데 값
+	var n := 0
+	var total := 0
+	var sum := 0.0
+	var dark := 0
+	var mid := 0
+	var light := 0
+	for y in range(0, h, STEP):
+		var row := y * w * 3
+		for x in range(0, w, STEP):
+			total += 1
+			var i := row + x * 3
+			var d := maxi(maxi(absi(pa[i] - pb[i] - off.x), absi(pa[i + 1] - pb[i + 1] - off.y)), absi(pa[i + 2] - pb[i + 2] - off.z))
+			if d <= THRESHOLD:
+				continue
+			n += 1
+			sum += d
+			var l := (0.2126 * pa[i] + 0.7152 * pa[i + 1] + 0.0722 * pa[i + 2]) / 255.0
+			if l < 0.25:
+				dark += 1
+			elif l < 0.6:
+				mid += 1
+			else:
+				light += 1
+			cells[(y / CELL) * gw + x / CELL] += 1
+	return {"area": float(n) / maxf(total, 1.0), "inten": (sum / n / 255.0) if n > 0 else 0.0,
+		"dark": dark, "mid": mid, "light": light, "parts": _parts(cells, gw, gh, total)}
+
+
+## 채널마다 (지금 - 바탕)의 가운데 값 (화면 절반 넘게 덮지 않은 그림은 0에 가깝고, 화면 전체 물듦은 그 몫).
+static func _tint(pa: PackedByteArray, pb: PackedByteArray, w: int, h: int) -> Vector3i:
+	var hist := PackedInt32Array()  # 채널마다 511칸 (차이 -255~255), 한 줄로 (배열 속 PackedInt32Array는 값 복사라 크기가 안 붙는다)
+	hist.resize(511 * 3)
+	var cnt := 0
+	for y in range(0, h, STEP * 2):
+		var row := y * w * 3
+		for x in range(0, w, STEP * 2):
+			var i := row + x * 3
+			for c in 3:
+				hist[c * 511 + pa[i + c] - pb[i + c] + 255] += 1
+			cnt += 1
+	var med := Vector3i.ZERO
+	for c in 3:
+		var acc := 0
+		for v in 511:
+			acc += hist[c * 511 + v]
+			if acc * 2 >= cnt:
+				med[c] = v - 255
+				break
+	return med
+
+
+## 효과 점이 칸의 1/4 넘게 찬 격자 칸을 이웃끼리 묶어, PART_MIN보다 큰 덩어리 수.
+static func _parts(cells: PackedInt32Array, gw: int, gh: int, total: int) -> int:
+	var per := float(CELL * CELL) / (STEP * STEP)  # 한 칸의 훑은 점 수
+	var seen := PackedByteArray()
+	seen.resize(gw * gh)
+	var min_cells := PART_MIN * total / per
+	var count := 0
+	for s in gw * gh:
+		if seen[s] == 1 or cells[s] < per * 0.25:
+			continue
+		var stack := [s]
+		seen[s] = 1
+		var size := 0
+		while not stack.is_empty():
+			var c: int = stack.pop_back()
+			size += 1
+			var cx := c % gw
+			var cy := c / gw
+			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var nx := cx + o.x
+				var ny := cy + o.y
+				if nx < 0 or ny < 0 or nx >= gw or ny >= gh:
+					continue
+				var k := ny * gw + nx
+				if seen[k] == 0 and cells[k] >= per * 0.25:
+					seen[k] = 1
+					stack.append(k)
+		if size >= min_cells:
+			count += 1
+	return count
+
+
+## 모은 칸들의 요약: peak·mean(보인 칸 평균 넓이)·vis(초, 화면 1% 넘게)·hold(초, 최고 넓이 절반 넘게)·inten·ink/color/light(몫)·parts(최고 칸)·volume.
+func summary() -> Dictionary:
+	var peak := 0.0
+	var pk := 0
+	var shown := 0
+	var area_sum := 0.0
+	var inten_sum := 0.0
+	var vol := 0.0
+	var dark := 0
+	var mid := 0
+	var light := 0
+	for i in rows.size():
+		var r: Dictionary = rows[i]
+		vol += float(r["area"]) * float(r["inten"]) * dt
+		dark += int(r["dark"])
+		mid += int(r["mid"])
+		light += int(r["light"])
+		if float(r["area"]) > peak:
+			peak = float(r["area"])
+			pk = i
+		if float(r["area"]) >= SHOWN:
+			shown += 1
+			area_sum += float(r["area"])
+			inten_sum += float(r["inten"])
+	var px := maxf(dark + mid + light, 1.0)
+	var held := 0  # 본 그림 시간: 최고 넓이의 절반 넘게 덮은 칸 (바닥 자국이 오래 남아 '보인 초'는 재는 창 끝까지 찼다)
+	for r: Dictionary in rows:
+		if float(r["area"]) >= peak * 0.5 and peak > 0.0:
+			held += 1
+	return {"peak": peak, "mean": area_sum / maxf(shown, 1.0), "vis": shown * dt, "hold": held * dt, "inten": inten_sum / maxf(shown, 1.0),
+		"ink": dark / px, "color": mid / px, "light": light / px,
+		"parts": int(rows[pk]["parts"]) if rows.size() > 0 else 0, "volume": vol}
+
+
+## 한 줄 (로그·표에 붙여 넣기).
+static func line(s: Dictionary) -> String:
+	return "peak %.3f mean %.3f vis %.2f hold %.2f inten %.3f ink %.2f color %.2f light %.2f parts %d volume %.4f" % [
+		s["peak"], s["mean"], s["vis"], s["hold"], s["inten"], s["ink"], s["color"], s["light"], s["parts"], s["volume"]]

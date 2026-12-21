@@ -16,6 +16,15 @@ const PATH := "res://data/feel/occlusion.tres"
 ## 앞으로 칠 때 적 그림(스프라이트) z (적 노드 기준 상대값). 영웅 0 위, 기술 그림 층(5) 아래.
 @export var front_z: int = 1
 
+@export_group("거인 몸이 잡몹을 덮음")
+## 사용자 12-21 (20.18 폰, 모용희 광폭: 거인 몸 위로 잡몹 병사가 그려짐) '잡몹들도 처리해 안 보이게, 안 보여도 상관없어':
+## 초거대(giant_size 이상·거인 변신)가 있는 동안 그리는 층을 가른다 — 잡몹 0 < 거인 giant_z < 정예·중장·영웅 big_z.
+## 잡몹은 테두리 없이 거인 몸에 가려진다. 정예·중장(위협)은 거인 앞에 서면 위에 그대로, 거인 뒤면 영웅처럼 가려지고 끊긴 붓 테두리만
+## (사용자 12-21 '정예·중장이 대장을 밟고 둥둥 떠 있잖아, 영웅처럼 하든지'). 영웅이 거인 뒤면 예전처럼 가려지고 붓 윤곽만.
+@export var giant_covers_trash: bool = true
+@export var giant_z: int = 1
+@export var big_z: int = 2
+
 @export_group("붓 윤곽")
 ## 붓획 색 (적 몸이 대개 어두워 밝은 한지색)과 두께 (영웅 텍스처 px, 자리마다 0.6~1.4배로 흔들림).
 @export var edge: Color = Color(0.95, 0.92, 0.84, 0.95)

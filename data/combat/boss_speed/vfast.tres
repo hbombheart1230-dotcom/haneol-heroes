@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BossSpeedData" format=3]
+
+; 대장 빠르기 '아주 빠르게' (12-17): 와키 옛 '아주 빠름' 결 (걷기 1.35·회복 0.7·큰 수 예고 ~0.7배)을 모든 대장에 — 쉬는 틈 0.8배.
+[ext_resource type="Script" path="res://scripts/data/boss_speed_data.gd" id="1_sp"]
+
+[resource]
+script = ExtResource("1_sp")
+resource_name = "아주 빠르게"
+id = &"vfast"
+move_mult = 1.35
+windup_mult = 0.72
+recovery_mult = 0.7
+gap_mult = 0.8

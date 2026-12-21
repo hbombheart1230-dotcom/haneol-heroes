@@ -178,8 +178,11 @@ static func dim_rects(vp: Vector2, holes: Array[Rect2]) -> Array[Rect2]:
 ## 이름표 크기 (제목·설명 중 넓은 쪽 + 안쪽 여백).
 func label_size(m: CoachMarkData) -> Vector2:
 	var tw := UiStyle.TITLE_FONT.get_string_size(Loc.t(m.title), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_TITLE_PX).x
-	var sw := UiStyle.BODY_FONT.get_string_size(Loc.t(m.sub), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SUB_PX).x if m.sub != "" else 0.0
-	var h := LABEL_TITLE_PX + LABEL_PAD * 1.4 + (LABEL_SUB_PX + 8.0 if m.sub != "" else 0.0)
+	var sw := 0.0
+	var lines := Loc.t(m.sub).split("\n") if m.sub != "" else PackedStringArray()  # 작은 글은 여러 줄 가능 (12-21)
+	for ln in lines:
+		sw = maxf(sw, UiStyle.BODY_FONT.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SUB_PX).x)
+	var h := LABEL_TITLE_PX + LABEL_PAD * 1.4 + (LABEL_SUB_PX + 8.0) * lines.size()
 	return Vector2(maxf(tw, sw) + LABEL_PAD * 2.0, h)
 
 
@@ -232,8 +235,9 @@ func _draw_label(m: CoachMarkData, r: Rect2) -> void:
 		return
 	UiStyle.panel(self, r, Color(UiStyle.LACQUER, 0.94), UiStyle.GOLD)
 	UiStyle.text(self, UiStyle.TITLE_FONT, r.position + Vector2(LABEL_PAD, LABEL_PAD + LABEL_TITLE_PX * 0.8), m.title, LABEL_TITLE_PX, UiStyle.GOLD, -1, Color(0, 0, 0, 0.0), 0)
-	if m.sub != "":
-		UiStyle.text(self, UiStyle.BODY_FONT, r.position + Vector2(LABEL_PAD, LABEL_PAD * 1.4 + LABEL_TITLE_PX + LABEL_SUB_PX * 0.85), m.sub, LABEL_SUB_PX, UiStyle.PAPER, -1, Color(0, 0, 0, 0.0), 0)
+	var lines := Loc.t(m.sub).split("\n") if m.sub != "" else PackedStringArray()
+	for i in lines.size():
+		UiStyle.text(self, UiStyle.BODY_FONT, r.position + Vector2(LABEL_PAD, LABEL_PAD * 1.4 + LABEL_TITLE_PX + LABEL_SUB_PX * 0.85 + (LABEL_SUB_PX + 8.0) * i), lines[i], LABEL_SUB_PX, UiStyle.PAPER, -1, Color(0, 0, 0, 0.0), 0)
 
 
 func _draw_finger(m: CoachMarkData, vp: Vector2) -> void:
