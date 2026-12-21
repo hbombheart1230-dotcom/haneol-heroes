@@ -40,6 +40,8 @@ func test_set_is_typhoon() -> void:
 	assert_object(e.strike_for(EnemyAttackData.Kind.PULL)).is_not_null()
 	assert_object(e.strike_for(EnemyAttackData.Kind.SLAM)).is_not_null()
 	assert_object(e.gather).is_not_null()
+	assert_str(e.gather.body_tex.resource_path).contains("typhoon/typhoon_rainband")  # 12-21 비바람 띠 새 그림
+	assert_str(e.pull.body_tex.resource_path).contains("typhoon/typhoon_rainband")
 
 
 ## 물결 그림은 하나도 남지 않는다: 물기둥 → 회오리, 물결 초승달 → 말리는 한 획, 바다 아틀라스 → 뺌.
@@ -76,7 +78,7 @@ func test_kept_art_drawn_on() -> void:
 	for n in ["hook_bite"]:
 		var src := _vfx(_old(n))
 		var v := BossElementFx.swap_any(fx, src)
-		assert_str(v.decal.resource_path).is_equal("res://assets/vfx/enemy/kurushima_hero/typhoon/%s.png" % n)
+		assert_str(v.decal.resource_path).is_equal("res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookbite.png")  # 12-21 새 그림
 		assert_float(v.paint_sweep).is_greater(0.0)
 		assert_bool(v.paint_out).is_true()
 		assert_float(v.decal_size).is_equal(333.0)
@@ -86,7 +88,7 @@ func test_kept_art_drawn_on() -> void:
 	band.strip = _old("hook_band")
 	band.strip_width = 150.0
 	var b := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, band)
-	assert_str(b.strip.resource_path).contains("typhoon/hook_band")
+	assert_str(b.strip.resource_path).contains("typhoon/typhoon_hookband")
 	assert_float(b.strip_width).is_equal(150.0)
 
 
@@ -106,7 +108,7 @@ func test_untouched_when_off_or_windup() -> void:
 
 ## 색: 다시 칠한 남기는 그림·새 그림에 청록·보라·빨강이 없다 (불투명한 칸의 3% 미만).
 func test_palette() -> void:
-	for p in ["typhoon/hook_band", "typhoon/hook_bite", "typhoon/typhoon_rain",
+	for p in ["typhoon/typhoon_hookband", "typhoon/typhoon_hookbite", "typhoon/typhoon_rainband",
 			"typhoon/typhoon_whirl", "typhoon/typhoon_crescent"]:
 		var img := (load("res://assets/vfx/enemy/kurushima_hero/%s.png" % p) as Texture2D).get_image()
 		img.decompress()
