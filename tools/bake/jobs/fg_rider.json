@@ -476,7 +476,8 @@
         "from": 0.4,
         "width": 0.14,
         "dir": 1,
-        "min_y": 0.55
+        "min_y": 0.55,
+        "gain": 1.8
       },
       {
         "name": "Tail",

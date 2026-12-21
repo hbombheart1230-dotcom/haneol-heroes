@@ -96,6 +96,7 @@ func frame(pose: Array) -> Dictionary:
 		for i in bones.size():
 			var name := String(bones[i])
 			var r: Basis = (pose[bone(name)] as Transform3D).basis.orthonormalized() * (ref[name] as Basis).inverse()
+			r = scaled_turn(r, float(ch.get("gain", 1.0)))
 			var m := pivot(r, js[i], par * (js[i] as Vector3))
 			d[name] = m
 			par = m
@@ -105,6 +106,16 @@ func frame(pose: Array) -> Dictionary:
 		else:
 			_hind_leg(d, leg, pose)
 	return d
+
+
+## 회전 r을 gain배로 (축 그대로, 각만). 목·머리가 몸통에 붙어 보이던 것 (Codex 12-21) → 사슬 "gain".
+static func scaled_turn(r: Basis, gain: float) -> Basis:
+	if is_equal_approx(gain, 1.0):
+		return r
+	var q := r.get_rotation_quaternion()
+	if q.get_angle() < 0.0001:
+		return r
+	return Basis(q.get_axis().normalized(), q.get_angle() * gain)
 
 
 ## 원본 마디 끝 (다음 마디 뿌리, 마지막은 뼈 끝 tip = 원본 glTF *_end 노드의 뼈 공간 자리 — 뼈대가 아니라 따로 적는다).
@@ -123,14 +134,37 @@ func _src_points(leg: Dictionary, pose: Array) -> Array:
 func _hind_leg(d: Dictionary, leg: Dictionary, pose: Array) -> void:
 	var js := leg_joints(leg)
 	var sp := _src_points(leg, pose)
-	var pos: Vector3 = (d["Hips"] as Transform3D) * (js[0] as Vector3)
+	var pts: Array = [(d["Hips"] as Transform3D) * (js[0] as Vector3)]
 	for i in js.size() - 1:
 		var dir: Vector3 = ((sp[i + 1] as Vector3) - (sp[i] as Vector3)).normalized()
+		pts.append((pts[i] as Vector3) + dir * (js[i + 1] as Vector3).distance_to(js[i]))
+	var n := js.size() - 1
+	var floor_y := (js[n] as Vector3).y  # 발굽 관절이 쉬는 높이 = 땅 (Codex 12-21: 뒷발굽이 땅 아래로)
+	if (pts[n] as Vector3).y < floor_y and n >= 2:  # 마지막 두 마디를 IK로 접어 땅 위에 (비절은 뒤로 굽는다)
+		var tgt: Vector3 = pts[n]
+		tgt.y = floor_y
+		var two := ik2(pts[n - 2], tgt, (js[n - 1] as Vector3).distance_to(js[n - 2]),
+			(js[n] as Vector3).distance_to(js[n - 1]), -1.0)
+		pts[n - 1] = two[0]
+		pts[n] = two[1]
+	for i in n:
 		var rest: Vector3 = (js[i + 1] as Vector3) - (js[i] as Vector3)
-		var r := Basis(Quaternion(rest.normalized(), dir))
-		d["%s%d" % [leg["name"], i]] = pivot(r, js[i], pos)
-		pos += r * rest
-	d["%s_hoof" % leg["name"]] = pos
+		var to: Vector3 = (pts[i + 1] as Vector3) - (pts[i] as Vector3)
+		d["%s%d" % [leg["name"], i]] = pivot(Basis(Quaternion(rest.normalized(), to.normalized())), js[i], pts[i])
+	d["%s_hoof" % leg["name"]] = pts[n]
+
+
+## 두 마디 IK: root에서 길이 a·b로 tgt에 닿는 [가운데 관절, 끝] (몸 옆 평면, pole_z 쪽으로 굽음: 1 = 앞, -1 = 뒤).
+static func ik2(root: Vector3, tgt: Vector3, a: float, b: float, pole_z: float) -> Array:
+	var v := tgt - root
+	var dist := clampf(v.length(), absf(a - b) + 0.0001, a + b - 0.0001)
+	var u := v.normalized()
+	var ca := (a * a + dist * dist - b * b) / (2.0 * a * dist)
+	var sa := sqrt(maxf(0.0, 1.0 - ca * ca))
+	var pole := Vector3.RIGHT.cross(u).normalized()
+	if pole.z * pole_z < 0.0:
+		pole = -pole
+	return [root + (u * ca + pole * sa) * a, root + u * dist]
 
 
 func _front_leg(d: Dictionary, leg: Dictionary, pose: Array) -> void:
@@ -142,18 +176,8 @@ func _front_leg(d: Dictionary, leg: Dictionary, pose: Array) -> void:
 	var et := hips * (js[0] as Vector3)
 	var tgt := st + ((sp[2] as Vector3) - (sp[0] as Vector3)) * k
 	tgt.y = maxf(tgt.y, (js[2] as Vector3).y)  # 발굽 관절이 쉬는 높이 아래로는 (땅)
-	var a := (js[1] as Vector3).distance_to(js[0])
-	var b := (js[2] as Vector3).distance_to(js[1])
-	var v := tgt - et
-	var dist := clampf(v.length(), absf(a - b) + 0.0001, a + b - 0.0001)
-	var u := v.normalized()
-	var ca := (a * a + dist * dist - b * b) / (2.0 * a * dist)
-	var sa := sqrt(maxf(0.0, 1.0 - ca * ca))
-	var pole := Vector3.RIGHT.cross(u).normalized()  # 몸 옆에서 본 평면 안, 무릎은 앞으로
-	if pole.z < 0.0:
-		pole = -pole
-	var knee := et + (u * ca + pole * sa) * a
-	var pts := [et, knee, et + u * dist]
+	var two := ik2(et, tgt, (js[1] as Vector3).distance_to(js[0]), (js[2] as Vector3).distance_to(js[1]), 1.0)  # 무릎은 앞으로
+	var pts := [et, two[0], two[1]]
 	for i in 2:
 		var rest: Vector3 = (js[i + 1] as Vector3) - (js[i] as Vector3)
 		var to: Vector3 = (pts[i + 1] as Vector3) - (pts[i] as Vector3)
