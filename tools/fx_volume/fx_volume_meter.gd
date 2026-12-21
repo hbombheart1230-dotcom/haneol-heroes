@@ -23,13 +23,20 @@ var _peak_base: Image
 
 ## 화면 고정 (재는 동안만): 카메라가 영웅을 따라가거나 흔들리면 바닥 전체가 '효과'로 세어진다.
 ## 카메라를 지금 자리에 세우고(top_level, 따라감 끔), 흔들림·튕김을 쓰는 Feedback에는 쓰지 않는 빈 카메라를 준다.
-static func freeze_view(main: Node) -> void:
+## center를 주면 그 자리에 세우고 무대 끝 제한도 푼다 (대장 판: 대장이 무대 끝에 서면 제한에 막혀 싸움이 화면 밖이었다 — 명량 12-22).
+static func freeze_view(main: Node, center := Vector2.INF) -> void:
 	var cam := main.get_node_or_null("Player/Camera2D") as Camera2D
 	if cam == null:
 		return
 	cam.reset_smoothing()  # 12-22: 부드러운 따라감이 아직 덜 와서 화면이 영웅 밖에 섰음 (명량 구루시마 — 싸움이 화면 왼쪽 밖, 뱃칼 7%)
 	cam.force_update_scroll()
 	var at := cam.get_screen_center_position()
+	if center != Vector2.INF:
+		at = center
+		cam.limit_left = -10000000
+		cam.limit_top = -10000000
+		cam.limit_right = 10000000
+		cam.limit_bottom = 10000000
 	cam.position_smoothing_enabled = false
 	cam.top_level = true
 	cam.global_position = at

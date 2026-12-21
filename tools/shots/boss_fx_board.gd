@@ -85,7 +85,7 @@ func _run() -> void:
 		for i in 2:
 			player.global_position = at
 			await process_frame
-		FxVolumeMeter.freeze_view(main)
+		FxVolumeMeter.freeze_view(main, (e.global_position + at) * 0.5)  # 대장과 영웅 가운데 (무대 끝 제한 풀고)
 		FxVolumeMeter.hide_body(e)
 		_vol_keep = e
 	var idle: Array = []
