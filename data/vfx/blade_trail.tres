@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/blade_trail_data.gd" id="1_bt"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="2_tex"]
 
+; 12-21 사용자 '파란 칼날 모양 넣지 마' (울돌목 아래 가는 파란 초승달 = 순신 칼끝 먹 띠): 순신 slots에서 COUNTER 뺌 — 울돌목은 칼자국 붓 획만.
 [resource]
 script = ExtResource("1_bt")
 enemies = {
@@ -187,7 +188,6 @@ heroes = {
 },
 "slots": {
 "CHARGE": 0.7,
-"COUNTER": 0.55,
 "DASH": 0.45,
 "TAP": 0.55
 },

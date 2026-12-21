@@ -165,3 +165,11 @@ func test_pado_half_width() -> void:
 	assert_float(p.width).is_equal(45.0)
 	assert_float(p.strip_edge_px).is_equal(10.0)
 	assert_float(p.length).is_equal(600.0)
+
+
+## 12-21: 울돌목 아래 가는 파란 초승달(순신 칼끝 먹 띠)도 뺌 — 울돌목 뒤엔 칼끝 띠를 그리지 않는다. 다른 칸은 그대로.
+func test_yi_blade_trail_skips_counter() -> void:
+	var d := BladeTrailFx.load_data()
+	var slots: Dictionary = d.heroes["yi_sun_sin"]["slots"]
+	assert_bool(slots.has("COUNTER")).is_false()
+	assert_bool(slots.has("TAP")).is_true()
