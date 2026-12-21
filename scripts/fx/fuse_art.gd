@@ -98,14 +98,14 @@ func _draw() -> void:
 	# 먹 연기: 불티 위로 두 뭉치가 번갈아 피어오른다 (불 붙는 순간은 큰 한 뭉치).
 	for i in 2:
 		var ph := fposmod(_clock * 0.9 + i * 0.5, 1.0)
-		var at := tip + Vector2(sin(ph * 3.0 + i) * 4.0, -ph * 26.0) * s
-		InkPaint.wash(self, at, (4.0 + ph * 9.0) * s, Color(d.smoke_color, d.smoke_color.a * (1.0 - ph)))
+		var at := tip + Vector2(sin(ph * 3.0 + i) * 10.0, -ph * 65.0) * s
+		InkPaint.wash(self, at, (10.0 + ph * 22.0) * s, Color(d.smoke_color, d.smoke_color.a * (1.0 - ph)))
 	if flare > 0.0:
-		InkPaint.wash(self, tip + Vector2(0, -8) * s, d.glow_px * d.flare_k * s * (1.4 - flare * 0.4), Color(d.smoke_color, d.smoke_color.a * flare * 1.6))
+		InkPaint.wash(self, tip + Vector2(0, -20) * s, d.glow_px * d.flare_k * s * (1.4 - flare * 0.4), Color(d.smoke_color, d.smoke_color.a * flare * 1.6))
 	# 새끼줄: 먹 테 + 삼빛 속 (붓 획, 한 묶음).
 	var b := InkBatch.new()
 	for i in pts.size() - 1:
-		b.stroke(pts[i], pts[i + 1], (d.rope_width + 2.0) * s, d.ink_color)
+		b.stroke(pts[i], pts[i + 1], (d.rope_width + 5.0) * s, d.ink_color)
 	for i in pts.size() - 1:
 		b.stroke(pts[i], pts[i + 1], d.rope_width * s, d.rope_color)
 	b.flush(self)
@@ -116,4 +116,4 @@ func _draw() -> void:
 	for i in 3:
 		var ang := -PI * 0.5 + sin(_clock * 5.3 + i * 2.1) * 1.3
 		var ln := d.spark_px * s * grow * (0.6 + 0.4 * fposmod(_clock * 4.0 + i * 0.33, 1.0))
-		InkPaint.tail(self, tip, Vector2.from_angle(ang), ln, 2.4 * s, d.core_color)
+		InkPaint.tail(self, tip, Vector2.from_angle(ang), ln, 6.0 * s, d.core_color)
