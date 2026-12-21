@@ -22,6 +22,8 @@ var card_pulse: float = 0.0
 var hurt_t: float = 0.0
 ## 큰 한 방 맞는 느낌 (BigHitFeelData, 기본 꺼짐): 깎인 몫 남김·흔들림·멈춤.
 var big := BigHitFeel.new()
+## 낮은 체력 알림 (12-21): 띠 빨강·처음 떨어질 때 한 번 떨림.
+var low := LowHpCue.new()
 var _last_hp: int = -1
 ## 초상 원 (가운데 0 기준 꼭짓점과 UV). 처음 그릴 때 한 번 만든다.
 var _circle_pts := PackedVector2Array()
@@ -60,6 +62,15 @@ func tick(delta: float) -> void:
 			hurt_t = 0.45
 			big.on_hp(_last_hp, hp, player.health.max)
 		_last_hp = hp
+		var real := delta / maxf(Engine.time_scale, 0.001)  # 타격 멈춤·느려짐과 상관없이 실제 시간
+		if low.tick(real, hp_ratio()) and not player.health.is_dead():
+			Haptics.pulse(low.data.low_buzz_ms, low.data.low_buzz_amp)  # '타격 진동' 끔이면 Haptics가 막는다
+
+
+func hp_ratio() -> float:
+	if player == null or player.health == null or player.health.max <= 0:
+		return 1.0
+	return clampf(float(player.health.current) / float(player.health.max), 0.0, 1.0)
 
 
 const ORIGIN := Vector2(20 + 50.0, 22 + 50.0)  # 초상 중심 (R = 50)
@@ -129,10 +140,10 @@ func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
 func _draw_health(c: CanvasItem, r: Rect2) -> void:
 	if player == null or player.health == null:
 		return
-	# 적 체력 띠와 같은 먹 붓 획 (InkPaint.bar): 한지색 밑칠 + 먹 획 바탕 + 붓끝으로 맺히는 옥빛 획 (빨강은 적 예고 전용).
+	# 적 체력 띠와 같은 먹 붓 획 (InkPaint.bar): 한지색 밑칠 + 먹 획 바탕 + 붓끝으로 맺히는 옥빛 획. 빨강은 체력이 낮을 때 띠 안에만 (12-21).
 	var st := InkUiStyle.default()
-	InkPaint.bar(c, r, player.health.percent(), st.hero_fill if hurt_t <= 0.0 else st.hero_hurt_fill,
-		st.bar_back, 4.0, st.bar_under)
+	var fill := low.fill_color(st.hero_fill if hurt_t <= 0.0 else st.hero_hurt_fill, hurt_t > 0.0)  # 낮으면 띠 안만 빨강
+	InkPaint.bar(c, r, player.health.percent(), fill, st.bar_back, 4.0, st.bar_under)
 	_draw_rally(c, r)
 	big.draw(c, r)  # 큰 한 방: 깎인 몫 (꺼져 있으면 아무것도 안 그림)
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x + 6, r.end.y - 2), "%d" % player.health.current, 16,
