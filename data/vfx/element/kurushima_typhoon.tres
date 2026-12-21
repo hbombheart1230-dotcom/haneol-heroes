@@ -55,7 +55,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-width_px = 120.0
+width_px = 160.0
 radius_k = 0.95
 sweep_k = 1.0
 tail_w = 0.55
@@ -216,14 +216,14 @@ slam = SubResource("Blast")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 art_layers = true
-fan_fill = PackedFloat32Array(0.55)
+fan_fill = PackedFloat32Array(0.3, 0.6)
 fan_fill_hard = PackedFloat32Array(0.25)
 fan_fill_size = 0.85
 fan_fill_tilt = 0.25
 fan_fill_reach = 1.5
 fan_late = SubResource("LateStack")
 art_size_mul = {
-ExtResource("o_slash"): 1.15,
+ExtResource("o_slash"): 1.35,
 ExtResource("o_hook"): 1.5,
 ExtResource("o_bite"): 1.4
 }
