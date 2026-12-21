@@ -127,6 +127,20 @@ static func recenter(at: Vector2) -> void:
 	hold_view()
 
 
+## 공격 자리 가운데 (예고가 시작돼 겨냥이 정해진 뒤): 부채 가운데·띠 가운데·찍을 곳. 화면을 여기에 세운다 —
+## 영웅·대장 자리로만 세우면 부채가 화면 밖으로 나갔다 (시마즈 칼 베기 r230, 12-22).
+static func area_center(a: EnemyAttack) -> Vector2:
+	var d := a.data
+	match d.kind:
+		EnemyAttackData.Kind.CONE:
+			return a.aim_origin + a.aim_dir * d.radius * 0.5
+		EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.PULL, EnemyAttackData.Kind.THRUST:
+			return a.aim_origin + a.aim_dir * d.length * 0.5
+		EnemyAttackData.Kind.SHOCKWAVE:
+			return a.aim_origin
+	return a.target_point
+
+
 ## 칸마다 (대장 판): 어려움 판 등에서 무대가 카메라 끝 제한·자리를 다시 놓아 싸움이 화면 밖으로 밀렸다 (명량 12-22) — 다시 세움.
 static func hold_view() -> void:
 	if _held_cam == null or not is_instance_valid(_held_cam):
