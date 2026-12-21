@@ -239,6 +239,7 @@
         "rider": "idle"
       }
     },
-    "_note": "down·death: 기수는 쉬는 윗몸으로 말과 함께 넘어진다 (원래 쓰러짐 동작은 다리를 앉힌 채라 치마가 가시처럼 늘어남, 12-22 판)"
+    "_note": "down·death: 기수는 쉬는 윗몸으로 말과 함께 넘어진다 (원래 쓰러짐 동작은 다리를 앉힌 채라 치마가 가시처럼 늘어남, 12-22 판)",
+    "rider_data_path": "res://assets/live3d/yodong_rider/rider.tres"
   }
 }

@@ -5,6 +5,7 @@ extends SceneTree
 ## 로컬 Godot 금지 → Actions: gdunit.yml -f scripts=res://tools/live3d/horse_rider.gd -f hh_env=HH_HORSE_RIDER=yodong_rider
 ##   결과는 $RUNNER_TEMP/scripts/horse/<out>/ (model.scn, anims/horse_*.res, <id>.tres + also의 같은 설정) → 저장소에 복사.
 ## 굽기 작업 tools/bake/jobs/<id>.json의 "live3d_horse_rider": horse_job(말 몸을 빌릴 작업), out(새 폴더 이름), seat, scale, ankle, cut, also.
+## rider_data_path: 기수 원래 설정 (말을 얹은 뒤 data/live3d가 새 모델을 가리키므로 다시 만들 때 원본은 여기서).
 ## 굽기 전용(졸병 시트): rider_data(기수 동작을 빌릴 3D 설정), sheet_enemy(시트 길이를 잴 적), dir(APK 밖 폴더), clips(말 동작 더하기).
 
 const Build := preload("res://tools/live3d/horse_rider_build.gd")
@@ -27,7 +28,7 @@ func _run(id: String) -> void:
 	var rc: Dictionary = _job(id)["live3d_horse_rider"]
 	var hjob := String(rc.get("horse_job", "fg_rider"))
 	var hc: Dictionary = _job(hjob)["live3d_horse"]
-	var d := (load("res://data/live3d/%s.tres" % String(rc.get("rider_data", id))) as Live3DHeroData).duplicate(true) as Live3DHeroData
+	var d := (load(String(rc.get("rider_data_path", "res://data/live3d/%s.tres" % String(rc.get("rider_data", id))))) as Live3DHeroData).duplicate(true) as Live3DHeroData
 	var rider: Node = (load(d.model_path) as PackedScene).instantiate()
 	var hdata := load("res://data/live3d/%s.tres" % hjob) as Live3DHeroData
 	var horse_model: Node = (load(hdata.model_path) as PackedScene).instantiate()
