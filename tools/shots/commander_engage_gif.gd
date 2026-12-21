@@ -53,6 +53,7 @@ func _run() -> void:
 	var ticks := [0]
 	Engine.max_physics_steps_per_frame = 1  # 느린 그리기에서도 틀마다 한 틱 = 고른 영상
 	physics_frame.connect(func() -> void: ticks[0] += 1)  # 게임 시간 = 물리 틱 (소프트웨어 그리기는 느려 벽시계면 몇 초 못 찍는다)
+	var last_dbg := -1
 	var dirs := [Vector2.RIGHT, Vector2.UP, Vector2.LEFT, Vector2.DOWN]
 	while true:
 		if main.is_choosing():
@@ -69,6 +70,14 @@ func _run() -> void:
 		for e in foes:
 			if is_instance_valid(e) and e.health.current < e.health.max / 3:
 				e.health.current = e.health.max  # 끝까지 셋이 남게
+		if ticks[0] % 30 == 0 and ticks[0] != last_dbg:
+			last_dbg = ticks[0]
+			var parts: Array[String] = []
+			for e in foes:
+				if is_instance_valid(e):
+					var ea := e.attack
+					parts.append("%s st%d cd%.2f hold%.2f d%.0f %s" % [e.data.resource_path.get_file().get_basename(), ea.state, ea._cooldown, ea.hold_left, e.global_position.distance_to(player.global_position), CommanderMovesTally.blocker(ea, e.global_position, player) if ea.state == EnemyAttack.State.READY else "-"])
+			print("[eng-dbg] t%.1f holder %d | %s" % [now / 1000.0, CommanderEngage.holder(), " | ".join(parts)])
 		var flags := ""
 		for k: String in CommanderEngage.counts:
 			if k != "ring" and int(CommanderEngage.counts[k]) != int(seen.get(k, 0)):
