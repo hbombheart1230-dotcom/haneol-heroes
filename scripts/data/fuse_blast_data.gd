@@ -74,9 +74,9 @@ func _count_to(t: float) -> int:
 @export var keg_px: float = 180.0
 
 @export_group("돌기 (FuseArt, KegOrbit)")
-## 돌기 중심 = 이 뼈들의 가운데 (3D 화면 px) + orbit_lift. 솟는 자리 = top_bone + (0, -rise_px).
+## 돌기 중심 (가슴 높이) = 이 뼈들의 가운데 (3D 화면 px) + orbit_lift. 솟는 자리 = top_bone + (0, -rise_px).
 @export var orbit_bones: PackedStringArray = PackedStringArray(["LeftShoulder", "RightShoulder"])
-@export var orbit_lift: Vector2 = Vector2(0, -10)
+@export var orbit_lift: Vector2 = Vector2(0, 45)  # 가슴 높이 (12-22: 가까이서도 화면 안)
 @export var top_bone: String = "Head"
 @export var rise_px: float = 90.0
 ## 화면 타원 반지름 (3D 화면 px): 가로 rx, 세로 ry (내려다보는 각도만큼 납작).
@@ -93,12 +93,12 @@ func _count_to(t: float) -> int:
 ## 몸 앞을 지날 때 밝게, 뒤를 지날 때 어두운 실루엣 + 잉걸 테 (가려지는 반 바퀴에서도 읽히게).
 @export var front_tint: Color = Color(1.25, 1.12, 0.98, 1)
 @export var back_tint: Color = Color(0.4, 0.33, 0.3, 0.95)
-@export var back_rim: Color = Color(0.95, 0.45, 0.12, 0.7)
-@export var back_rim_k: float = 1.14
+@export var back_rim: Color = Color(1.0, 0.5, 0.14, 0.9)
+@export var back_rim_k: float = 1.18
 ## 통 뒤 먹 꼬리 (붓 잔상): 몇 마디, 마디 사이 시간 (초 — 빨라질수록 꼬리가 길어진다), 굵기 (통 크기 몫).
-@export var tail_n: int = 7
+@export var tail_n: int = 10
 @export var tail_dt: float = 0.035
-@export var tail_w: float = 0.55
+@export var tail_w: float = 0.6
 @export var tail_color: Color = Color(0.07, 0.05, 0.05, 0.55)
 ## 다시 불 붙을 때 통이 나타나는 시간 (초).
 @export var appear_time: float = 0.25
