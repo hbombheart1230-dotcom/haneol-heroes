@@ -14,7 +14,12 @@ const Clip := preload("res://tools/live3d/horse_mount_clip.gd")
 
 func _initialize() -> void:
 	var id := OS.get_environment("HH_HORSE_RIDER")
-	_run(id if id != "" else "yodong_rider")
+	if id != "":
+		_run(id)
+	else:  # 비면 "live3d_horse_rider"가 있는 작업 모두
+		for f in DirAccess.get_files_at("res://tools/bake/jobs"):
+			if f.ends_with(".json") and _job(f.get_basename()).has("live3d_horse_rider"):
+				_run(f.get_basename())
 	quit()
 
 

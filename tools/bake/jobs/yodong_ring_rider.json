@@ -1,0 +1,102 @@
+{
+  "name": "yodong_ring_rider",
+  "model": "res://assets/live3d/yodong_rider_horse/model.scn",
+  "ortho_size": 2.88,
+  "frame": 192,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true,
+      "start": 0.0,
+      "end": 1.6,
+      "src": "idle",
+      "from": "res://assets/live3d/yodong_rider_horse/anims/horse_idle.res"
+    },
+    {
+      "key": "run",
+      "frames": 8,
+      "fps": 5.5,
+      "loop": true,
+      "src": "run",
+      "from": "res://assets/live3d/yodong_rider_horse/anims/horse_run.res",
+      "start": 0.0,
+      "end": 0.5833
+    },
+    {
+      "key": "attack",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "times": [
+        1.45,
+        1.65,
+        1.8,
+        2.1,
+        2.3,
+        2.6
+      ],
+      "src": "attack",
+      "from": "res://assets/live3d/yodong_rider_horse/anims/horse_attack.res"
+    },
+    {
+      "key": "hit",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false,
+      "times": [
+        0.15,
+        0.35,
+        0.6
+      ],
+      "src": "hit",
+      "from": "res://assets/live3d/yodong_rider_horse/anims/horse_hit.res"
+    },
+    {
+      "key": "shout",
+      "frames": 6,
+      "fps": 8.0,
+      "loop": false,
+      "src": "shout",
+      "from": "res://assets/live3d/yodong_rider_horse/anims/horse_shout.res"
+    },
+    {
+      "key": "down",
+      "frames": 8,
+      "fps": 10.0,
+      "loop": false,
+      "times": [
+        0.31,
+        1.56,
+        1.72,
+        1.87,
+        1.95,
+        2.03,
+        2.34,
+        2.97
+      ],
+      "src": "down",
+      "from": "res://assets/live3d/yodong_rider_horse/anims/horse_down.res"
+    },
+    {
+      "key": "death",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "start": 1.4,
+      "end": 2.5,
+      "src": "death",
+      "from": "res://assets/live3d/yodong_rider_horse/anims/horse_death.res"
+    }
+  ],
+  "_note": "12-22 기마 4종: 요동 고리 기마(졸병) 시트 = 4군6진 말 몸에 앉힌 후연 기수(yodong_rider_horse, horse_rider.gd)를 굽는다. 칸 192·정사영은 원래 px/m 그대로 (말이 칸 밖으로 안 나가게)."
+}
