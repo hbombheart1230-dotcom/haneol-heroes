@@ -30,6 +30,8 @@ var boss_walk_s := 0.0
 var boss_s := 0.0
 var boss_win := 0
 var _boss_pos := {}
+## 대장 한 틱마다 하는 일 (state_of + 쉬는 중이면 막힌 문, 그 밖 'dash' 따라붙는 내닫기) 초.
+var boss_block := {}
 var touch_s := 0.0
 var close_win := 0
 var win := 0
@@ -109,6 +111,12 @@ func _tick() -> void:
 ## 대장 걸음·박자 셈: 예고·회복이 아닐 때 한 틱에 옮긴 거리 (밀림 포함, 순간이동 같은 큰 뜀은 뺌).
 func _boss(e: Enemy) -> void:
 	boss_s += 1.0 / 60.0
+	var k := state_of(e)
+	if k == "" and BossChaseDash.velocity_of(e) != Vector2.INF:
+		k = "dash"
+	if k == "":
+		k = blocker(e.attack, e.global_position, _p) if e.attack.state == EnemyAttack.State.READY else "?"
+	boss_block[k] = float(boss_block.get(k, 0.0)) + 1.0 / 60.0
 	var pos := e.global_position
 	if _boss_pos.has(e) and not e.attack.is_busy():
 		var step := pos.distance_to(_boss_pos[e])
@@ -190,5 +198,5 @@ func finish(label: String, miss: float, s: int) -> void:
 		_tree.physics_frame.disconnect(_step)
 	if is_instance_valid(_p) and _p.health.damaged.is_connected(_on_damaged):
 		_p.health.damaged.disconnect(_on_damaged)
-	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f touch %.1f win %d close_win %d block %s engage %s boss_s %.1f boss_walk_v %.1f boss_win %d" % [
-		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, touch_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts), boss_s, boss_walk / maxf(boss_walk_s, 0.001), boss_win])
+	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f touch %.1f win %d close_win %d block %s engage %s boss_s %.1f boss_walk_v %.1f boss_win %d boss_block %s" % [
+		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, touch_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts), boss_s, boss_walk / maxf(boss_walk_s, 0.001), boss_win, JSON.stringify(boss_block)])
