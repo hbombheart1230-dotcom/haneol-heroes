@@ -17,17 +17,33 @@ const PART_MIN := 0.002
 
 var dt := 1.0 / 30.0
 var rows: Array[Dictionary] = []
+static var _held_cam: Camera2D  # hold_view가 칸마다 다시 세울 카메라·자리 (center를 준 freeze_view만)
+static var _held_at := Vector2.ZERO
+static var _held_zoom := Vector2.ONE
 var _peak_img: Image
 var _peak_base: Image
 
 
 ## 화면 고정 (재는 동안만): 카메라가 영웅을 따라가거나 흔들리면 바닥 전체가 '효과'로 세어진다.
 ## 카메라를 지금 자리에 세우고(top_level, 따라감 끔), 흔들림·튕김을 쓰는 Feedback에는 쓰지 않는 빈 카메라를 준다.
-static func freeze_view(main: Node) -> void:
+## center를 주면 그 자리에 세우고 무대 끝 제한도 푼다 (대장 판: 대장이 무대 끝에 서면 제한에 막혀 싸움이 화면 밖이었다 — 명량 12-22).
+static func freeze_view(main: Node, center := Vector2.INF) -> void:
 	var cam := main.get_node_or_null("Player/Camera2D") as Camera2D
 	if cam == null:
 		return
+	cam.reset_smoothing()  # 12-22: 부드러운 따라감이 아직 덜 와서 화면이 영웅 밖에 섰음 (명량 구루시마 — 싸움이 화면 왼쪽 밖, 뱃칼 7%)
+	cam.force_update_scroll()
 	var at := cam.get_screen_center_position()
+	if center != Vector2.INF:
+		at = center
+		_held_cam = cam
+		_held_at = center
+		_held_zoom = cam.get_meta(&"base_zoom", cam.zoom)
+		cam.zoom = _held_zoom
+		_unlimit(cam)
+		for n in main.get_tree().root.find_children("*", "Node", true, false):
+			if n is GiantFrame:  # 거인 화면 맞춤이 칸마다 카메라를 당기고 줌을 바꿨다 (명량 배 난간이 통째로 효과, 12-22)
+				n.process_mode = Node.PROCESS_MODE_DISABLED
 	cam.position_smoothing_enabled = false
 	cam.top_level = true
 	cam.global_position = at
@@ -63,6 +79,69 @@ static func hide_others(tree: SceneTree, keep: Node) -> void:
 	for n in tree.get_nodes_in_group(Enemy.GROUP):
 		if n != keep and n is CanvasItem and (n as CanvasItem).visible:
 			(n as CanvasItem).visible = false
+	_hide_scenery(tree)
+
+
+## 글 띠(우두머리·물결·잠금·짝 띠 — '깃발을 꺾어라')와 거인 뱃전 판(GiantDeck 뱃전 그림: 내려앉으며 통째로 움직였다)은 효과가 아님.
+## 갈고리·포 같은 GiantDeck의 공격 그림은 남긴다. 칸마다 (띠는 아무 때나 새로 뜬다).
+static func _hide_scenery(tree: SceneTree) -> void:
+	for n in tree.root.find_children("*", "CanvasItem", true, false):
+		var sc := n.get_script() as Script
+		if sc and String(sc.get_global_name()).ends_with("Banner"):  # BossBanner·WaveBanner·BranchLockBanner·SynergyBanner …
+			(n as CanvasItem).visible = false
+		elif n is GiantDeck:
+			for k in [&"_high", &"_low"]:
+				var sp := n.get(k) as CanvasItem
+				if sp:
+					sp.visible = false
+
+
+## 대장 자기 예고 보이기/숨기기: 몸을 숨겨도 예고 테(TelegraphRim 자식)와 원거리 예고 층(RangedTelegraphLayer)은 따로 그린다.
+## 예고 동안(FXVOL tell)은 보이고, 친 뒤(영웅과 비교하는 줄)는 숨긴다 — 와키 갈고리 peak가 다음 예고 부채를, 갈로한 말 돌진이 양옆 띠를 셌다 (12-22).
+static func show_tell(e: Node, on: bool) -> void:
+	var rim := e.get_node_or_null(^"TelegraphRim") as CanvasItem
+	if rim:
+		rim.visible = on
+	var parent := e.get_parent()
+	if parent:
+		for c in parent.get_children():
+			if c is RangedTelegraphLayer or c is BossMark:  # BossMark 띠·판자(갈로한 말발굽 양옆 띠)도 대장 예고 모양 — 터지는 물기둥 등 효과 그림은 따로 노드라 남는다
+				(c as CanvasItem).visible = on
+
+
+## 기술 사이 (대장 판): 앞 기술이 남긴 대장 표시(BossMark 띠·판자, BossChaseDash)와 바닥 장판(GroundPatch)을 지운다 —
+## 다음 기술 넓이에 섞였다 (시마즈 어깨 돌진 peak에 앞 기술 붉은 띠, 12-22).
+static func clear_leftovers(e: Node) -> void:
+	var parent := e.get_parent()
+	if parent:
+		for c in parent.get_children():
+			if c is BossMark or c is BossChaseDash:
+				c.queue_free()
+	for n in e.get_tree().get_nodes_in_group(GroundPatch.GROUP):
+		n.queue_free()
+
+
+## 기술마다 (대장 판, 바탕 찍기 전): 대장이 기술 사이에 자리를 옮기면 고정한 화면 밖에서 싸웠다 (명량 보통 뱃칼, 12-22) — 그 기술 동안 세울 자리를 다시 정함.
+static func recenter(at: Vector2) -> void:
+	_held_at = at
+	hold_view()
+
+
+## 칸마다 (대장 판): 어려움 판 등에서 무대가 카메라 끝 제한·자리를 다시 놓아 싸움이 화면 밖으로 밀렸다 (명량 12-22) — 다시 세움.
+static func hold_view() -> void:
+	if _held_cam == null or not is_instance_valid(_held_cam):
+		return
+	_unlimit(_held_cam)
+	_held_cam.zoom = _held_zoom
+	_held_cam.global_position = _held_at
+	_held_cam.offset = Vector2.ZERO
+
+
+static func _unlimit(cam: Camera2D) -> void:
+	cam.limit_left = -10000000
+	cam.limit_top = -10000000
+	cam.limit_right = 10000000
+	cam.limit_bottom = 10000000
 
 
 ## 바탕(효과 없는 같은 장면)과 지금 화면을 견줘 한 칸을 더한다. 두 그림은 같은 크기.
