@@ -188,10 +188,13 @@ ink_shadow_size = 1.05
 script = ExtResource("3_vfx")
 count = 0
 gold_ring = false
-ground_time = 1.2
-ground_size = 300
-ground_color = Color(0.3, 0.38, 0.3, 0.85)
-ground_art = ExtResource("t_mark")
+decal = ExtResource("t_mark")
+decal_size = 300
+decal_grow = 1.1
+decal_time = 1.2
+decal_fade_in = 0.08
+decal_layers = 1
+art_fill = 0.9
 
 [sub_resource type="Resource" id="LateStack"]
 script = ExtResource("4_stack")
@@ -203,10 +206,13 @@ sizes = PackedFloat32Array(1.0)
 script = ExtResource("3_vfx")
 count = 0
 gold_ring = false
-ground_time = 0.5
-ground_size = 300
-ground_color = Color(0.3, 0.38, 0.3, 0.85)
-ground_art = ExtResource("t_mark")
+decal = ExtResource("t_mark")
+decal_size = 260
+decal_grow = 1.1
+decal_time = 0.5
+decal_fade_in = 0.08
+decal_layers = 1
+art_fill = 0.9
 
 [sub_resource type="Resource" id="NowStack"]
 script = ExtResource("4_stack")
