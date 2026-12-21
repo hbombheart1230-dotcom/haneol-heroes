@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/swing.png" id="o_swing"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/slam.png" id="o_slam"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/slam_snow.png" id="n_slam"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_ground.png" id="t_ground"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ring.png" id="o_ring"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/hook.png" id="o_hook"]
 
@@ -192,6 +193,8 @@ cone_art = SubResource("V_swing_full")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 art_own_colour = true
+; 효과 볼륨 12-22: 친 자리 바닥 자국 = 눈 튐 (snow_ground, 방사형 끊어 찍은 획 + 눈 덩이 점)
+mark_art = ExtResource("t_ground")
 art_swap = {
 ExtResource("o_swing"): SubResource("V_swing"),
 ExtResource("o_slam"): SubResource("V_slam"),
