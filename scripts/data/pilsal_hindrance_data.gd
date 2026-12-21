@@ -1,0 +1,50 @@
+class_name PilsalHindranceData
+extends Resource
+## 대장 필살 원소 길막기 (docs/design/boss_pilsal_hindrance.md, 12-22 사용자 승인): 큰 필살 답 창 동안만 대장 원소가 답 가는 길을 늦춘다.
+## PilsalAnswerData.hindrance에 건다 (비우면 지금 그대로). 시각은 모두 답 창 열림 기준(초). 첫 사용 = 구루시마 태풍.
+## 늘 거는 영웅 제한이 아니다: 공격·기술·공격력은 그대로, 내닫기는 짧게만 (없애지 않음), 맥 사이 틈이 있고 마지막 칼 예고 전에 걷힌다.
+
+## 예고 시작 (원소 그림이 먼저 감김, 소리 하나).
+@export var tell_at: float = 1.0
+## 돌풍(막는 맥) 시작 시각과 길이 (같은 수). 맥 ≤ 0.9초, 사이 틈 ≥ 0.5초, 마지막 틈 ≥ 1.0초 (설계 공통 규칙, 시험).
+@export var gust_at: PackedFloat32Array = PackedFloat32Array([1.55, 2.85])
+@export var gust_len: PackedFloat32Array = PackedFloat32Array([0.8, 0.8])
+## 둘째 맥부터 이만큼 앞서 그림이 다시 감김 (예고).
+@export var re_tell: float = 0.3
+## 돌풍 동안 바람 쪽으로 밀림 (px/s). 12-22 반응 0.35초 넣어 4 영웅 도달 계산 → 160 (광개토 여유 +126px, 내닫기 0번).
+@export var push_px: float = 160.0
+## 돌풍 동안 걷기 0 (12-22 사용자 '전부 0').
+@export var block_walk: bool = true
+## 돌풍 동안 시작한 내닫기 거리 배.
+@export var dash_k: float = 0.5
+## 이 난이도 단계부터 (0 보통·1 어려움·2 지옥) 바람이 영웅이 내닫는 쪽을 따라 돈다 (내닫는 쪽을 거슬러 불게, 최대 follow_deg).
+@export var follow_level: int = 1
+@export var follow_deg: float = 35.0
+## 영웅 쪽 값이 다시 걸리지 않으면 이 초 뒤 저절로 풀림 (HeroHinder).
+@export var hold: float = 0.12
+## 돌풍마다 소리 (비우면 없음).
+@export var gust_sfx: StringName = &"mat_water"
+@export_group("그림")
+## 바람 줄 그림 (붓 그림, 원소 본 재사용).
+@export var streak: Texture2D
+## 바람 줄 수 · 한 줄 크기(px) · 진하기 · 흐름 빠르기(px/s).
+@export var streaks: int = 6
+@export var streak_size: Vector2 = Vector2(260, 84)
+@export var streak_alpha: float = 0.42
+@export var flow_px: float = 520.0
+## 영웅·사슬 줄에서 옆으로 비켜 놓는 거리 (가리지 않게): 줄마다 lane_min~lane_max 사이 엇갈림.
+@export var lane_min: float = 70.0
+@export var lane_max: float = 190.0
+@export var tint: Color = Color(0.72, 0.77, 0.7, 1.0)
+
+
+func gust_count() -> int:
+	return mini(gust_at.size(), gust_len.size())
+
+
+## 마지막 돌풍이 끝나는 시각.
+func last_end() -> float:
+	var t := 0.0
+	for i in gust_count():
+		t = maxf(t, gust_at[i] + gust_len[i])
+	return t

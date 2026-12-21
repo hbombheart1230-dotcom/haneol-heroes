@@ -42,6 +42,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER }
 @export var time: float = 4.0
 ## 난이도 단계별 답 창 (0 보통·1 어려움·2 지옥). 비었거나 모자라면 time (12-17 와키: 20·16·13).
 @export var time_by_level: PackedFloat32Array = PackedFloat32Array()
+## 큰 필살 답 창 동안 대장 원소가 답 가는 길을 늦춤 (12-22 설계 docs/design/boss_pilsal_hindrance.md). 비우면 없음 (지금 그대로).
+@export var hindrance: PilsalHindranceData
 
 
 func time_for(level: int) -> float:

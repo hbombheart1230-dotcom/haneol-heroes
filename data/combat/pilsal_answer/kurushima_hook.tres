@@ -4,7 +4,15 @@
 ; 기 모으는 1초에 뱃전 갈고리를 영웅 곁 갑판에 던짐 (0.55초 날아감, 영웅 옆 260px — 걸어가 쳐야) → 사슬이 팽팽.
 ; 사슬을 쳐서 끊으면 배가 기울어 기세를 꺾었다 + 그로기. 못 끊으면 어디로 가도 마지막 타가 온 갑판을 덮어 반드시 맞는다 (피하기 답 없음).
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
+[ext_resource type="Script" path="res://scripts/data/pilsal_hindrance_data.gd" id="h_data"]
+[ext_resource type="Texture2D" uid="uid://b2os55ofchbjo" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rain.png" id="h_rain"]
 [ext_resource type="Resource" path="res://data/enemies/pilsal_chain.tres" id="2_chain"]
+
+; 태풍 막이 (12-22 사용자 승인, docs/design/boss_pilsal_hindrance.md): 사슬 → 영웅 쪽 돌풍 둘 (1.55~2.35, 2.85~3.65), 돌풍 동안 걷기 0 ·
+; 160px/s 밀림 · 내닫기 0.5배, 틈 0.5초 · 마지막 틈 1.15초. 어려움·지옥은 바람이 내닫는 쪽을 따라 돎 (최대 35도).
+[sub_resource type="Resource" id="hinder"]
+script = ExtResource("h_data")
+streak = ExtResource("h_rain")
 
 [resource]
 script = ExtResource("1_pa")
@@ -18,3 +26,4 @@ land_px = 260.0
 land_angle = 30.0
 chain_frac = 0.05
 hint = "사슬을 끊어라"
+hindrance = SubResource("hinder")

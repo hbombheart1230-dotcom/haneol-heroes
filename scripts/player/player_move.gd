@@ -6,6 +6,9 @@ extends RefCounted
 
 ## 이번 프레임 걷기 속도.
 static func walk(p: Player, delta: float) -> Vector2:
+	if p.hinder.walk_blocked():  # 필살 길막기 돌풍: 걷기 0 (밀림은 step에서)
+		p._walk_vel = Vector2.ZERO
+		return p._walk_vel
 	var want := Vector2.ZERO if p.walk_locked else p.move_input * p.move_speed * p.press_walk_mult
 	var speeding_up := want.length() >= p._walk_vel.length() - 0.01
 	var t := p.move_accel_time if speeding_up else p.move_decel_time
@@ -37,6 +40,7 @@ static func step(p: Player, delta: float) -> Vector2:
 		p._recoil_left = maxf(p._recoil_left - delta, 0.0)
 	v_move += p.cc_guard.pull_step(delta)  # 혀 끌기·밀치기
 	v_move += FixedGiant.drift(p)  # 고정 거대형 조류 (내닫기 중엔 안 밂)
+	v_move += p.hinder.drift()  # 필살 길막기 바람 (내닫기 중엔 안 밂)
 	if p._glide_left > 0.0:
 		v_move += p._glide_vel * (p._glide_left / p.dash_glide_time)
 		p._glide_left = maxf(p._glide_left - delta, 0.0)

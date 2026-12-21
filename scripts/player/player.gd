@@ -108,6 +108,7 @@ var contact: HeroContact
 var bite := BladeBite.new()
 ## 제어 뒤 버팀 (CcGuard): 당기기·밀치기 뒤 다른 적의 제어가 바로 겹치지 않게.
 var cc_guard := CcGuard.new()
+var hinder := HeroHinder.new()  # 대장 필살 원소 길막기 (걷기 막기·바람 밀림·내닫기 배, 저절로 풀림)
 ## 대시 방향 나누기 (DashDirection): 이번 대시 종류, 돌진 타격을 하는지, 이번 대시에 이미 친 적.
 var dash_kind: int = 0
 var dash_strikes: bool = false
@@ -303,6 +304,7 @@ func compute_velocity(delta: float) -> Vector2:
 	dash.update(delta)
 	bite.tick(delta)
 	cc_guard.tick(delta)
+	hinder.tick(delta)
 	_since_dash_start += delta
 	since_strike += delta
 	_skill_invuln = maxf(_skill_invuln - delta, 0.0)

@@ -1,0 +1,89 @@
+class_name PilsalHindranceRun
+extends RefCounted
+## 필살 원소 길막기를 몸에 건다 (PilsalHindranceData · 박자 PilsalHindrance · 영웅 쪽 HeroHinder).
+## BossPilsalAnswer가 큰 필살 답 창을 열 때 start, 매 틱 tick, 창이 닫히거나 사슬이 끝나면 clear.
+## 영웅 값은 돌풍 동안 매 틱 다시 걸어 이어지고, 다시 걸 이가 없으면 HeroHinder.hold초 뒤 저절로 풀린다
+## (대장이 쓰러지거나 구역이 넘어가 tick이 멈춰도 값이 남지 않음). 그림(PilsalTyphoonView)도 갱신이 끊기면 스스로 걷힌다.
+
+const OPEN := &"pilsal_hinder_open"
+const VIEW := &"pilsal_hinder_view"
+const GUST := &"pilsal_hinder_gust"
+
+
+static func data(e: Enemy) -> PilsalHindranceData:
+	var d := BossPilsalAnswer.data_of(e)
+	return d.hindrance if d else null
+
+
+## 큰 필살 답 창 열림. 길막기가 없는 대장은 아무것도 하지 않는다.
+static func start(e: Enemy) -> void:
+	if data(e) == null:
+		return
+	e.set_meta(OPEN, EnemyAttack.now_sec())
+	e.set_meta(GUST, -1)
+
+
+static func on(e: Enemy) -> bool:
+	return e != null and is_instance_valid(e) and e.has_meta(OPEN)
+
+
+static func tick(e: Enemy) -> void:
+	if not on(e):
+		return
+	var h := data(e)
+	var p := MetaRef.valid(e.target) as Player
+	if h == null or p == null or p.is_dead() or not BossPilsalAnswer.answering(e):
+		clear(e)
+		return
+	var t := EnemyAttack.now_sec() - float(e.get_meta(OPEN))
+	var ph := PilsalHindrance.phase(h, t)
+	var g: Variant = guard_point(e)
+	if ph == PilsalHindrance.Phase.NONE or g == null:
+		return
+	var dash_dir := p._dash_dir if p._since_dash_start <= t else Vector2.ZERO  # 이번 창에 내닫은 쪽만
+	var dir := PilsalHindrance.wind_dir(h, g, p.global_position, dash_dir, e.difficulty_level)
+	var v := _view(e)
+	if v == null:
+		v = PilsalTyphoonView.make(e, h)
+		if v:
+			e.set_meta(VIEW, v)
+	if v:
+		v.feed(ph, dir, g, p.global_position)
+	var gi := PilsalHindrance.gust_index(h, t)
+	if gi != int(e.get_meta(GUST, -1)):
+		e.set_meta(GUST, gi)
+		if gi >= 0 and h.gust_sfx != &"" and Feedback.instance:
+			Feedback.instance.play(h.gust_sfx, 0.0, 0.6)
+	if ph == PilsalHindrance.Phase.GUST:
+		p.hinder.hold(dir * h.push_px, h.block_walk, h.dash_k, h.hold)
+
+
+## 지키는 자리: 구루시마는 사슬 칠 자리 (갈고리를 던진 뒤부터). 그 밖은 첫 답 물체, 없으면 null (바람 없음).
+static func guard_point(e: Enemy) -> Variant:
+	if PilsalHookAnswer.on(e):
+		if not e.has_meta(PilsalHookAnswer.AIM):
+			return null
+		var d := BossPilsalAnswer.data_of(e)
+		return PilsalHookAnswer.strike_point(PilsalHookAnswer.mouth(e), e.get_meta(PilsalHookAnswer.AIM), d.chain_frac if d else 0.05)
+	for w: Variant in e.get_meta(BossPilsalAnswer.TARGETS, []):
+		if is_instance_valid(w):
+			return (w as Node2D).global_position
+	return null
+
+
+static func _view(e: Enemy) -> PilsalTyphoonView:
+	return MetaRef.live(e, VIEW) as PilsalTyphoonView
+
+
+## 창 닫힘·사슬 끝·접힘: 그림 걷고 영웅 값 바로 풀기.
+static func clear(e: Enemy) -> void:
+	if e == null or not is_instance_valid(e):
+		return
+	var v := _view(e)
+	if v:
+		v.release()
+	var p := MetaRef.valid(e.target) as Player
+	if p and e.has_meta(OPEN):
+		p.hinder.reset()
+	for k in [OPEN, VIEW, GUST]:
+		e.remove_meta(k)
