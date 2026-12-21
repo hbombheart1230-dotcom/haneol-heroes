@@ -125,7 +125,7 @@ func _run() -> void:
 		if vol:  # 바탕 = 예고 직전 화면 (대장만, 효과 없음)
 			FxVolumeMeter.clear_leftovers(e)  # 앞 기술 띠·장판 지움 (지운 뒤 한 칸 그리고 바탕)
 			FxVolumeMeter.hide_others(self, e)
-			FxVolumeMeter.hold_view()
+			FxVolumeMeter.recenter((e.global_position + at) * 0.5)  # 이 기술 동안 대장·영웅 가운데 (대장이 기술 사이에 옮겨 감)
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			vbase = root.get_texture().get_image()

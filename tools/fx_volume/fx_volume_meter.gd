@@ -87,6 +87,12 @@ static func clear_leftovers(e: Node) -> void:
 		n.queue_free()
 
 
+## 기술마다 (대장 판, 바탕 찍기 전): 대장이 기술 사이에 자리를 옮기면 고정한 화면 밖에서 싸웠다 (명량 보통 뱃칼, 12-22) — 그 기술 동안 세울 자리를 다시 정함.
+static func recenter(at: Vector2) -> void:
+	_held_at = at
+	hold_view()
+
+
 ## 칸마다 (대장 판): 어려움 판 등에서 무대가 카메라 끝 제한·자리를 다시 놓아 싸움이 화면 밖으로 밀렸다 (명량 12-22) — 다시 세움.
 static func hold_view() -> void:
 	if _held_cam == null or not is_instance_valid(_held_cam):
