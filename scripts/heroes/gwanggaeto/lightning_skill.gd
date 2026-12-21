@@ -162,13 +162,22 @@ static func bolt_spots(targets: Array[Enemy], n: int, center: Vector2, r: float)
 func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: float, big: bool = false, struck = null) -> int:
 	var n := 0
 	var sr := splash_radius * (last_radius_mult if big else 1.0)
+	var brush := _brush(ctx)
+	if brush:  # 사임당식 (12-21): 하늘 줄기는 맞기 앞서 위에서 그어져 맞는 순간 땅에 닿는다 (그림·판정은 20.18 그대로)
+		var ld := GwBolt.lead(delay)
+		rake.schedule_fx(ld.x, func() -> void: GwBolt.line(ctx, vfx_impact, at, ld.y))
 	var draw := func() -> void:
 		if vfx_impact == null and ctx.fx:
 			ctx.fx.add_slash(at + Vector2(0, -420), at, 10.0, 0.22, fx_color)  # 하늘에서 내리꽂힘
+		var keep := vfx_impact
+		if brush:  # 벼락마다 가벼운 먹 자국, 끝 큰 벼락만 땅 그림 한 장이 바깥으로 번짐 (줄기는 앞서 그었다)
+			vfx_impact = GwBolt.ground_art(keep) if big else GwBolt.mark_art(keep)
+			GwBolt.mark(at, sr + splash_edge_px)
 		ctx.impact(at, Vector2.ZERO, sr, sr + splash_edge_px)  # 번개 줄기 + 불똥 (판정 끝에 맞춤)
-		if big:  # 끝 큰 벼락: 한 겹 더 크게 + 흔들림·소리
-			if vfx_impact and last_vfx_gain > 0:
-				Feedback.vfx_burst(vfx_impact, at, Vector2.ZERO, vfx_level + last_vfx_gain, sr + splash_edge_px)
+		if big and vfx_impact and last_vfx_gain > 0:  # 끝 큰 벼락: 한 겹 더 크게
+			Feedback.vfx_burst(vfx_impact, at, Vector2.ZERO, vfx_level + last_vfx_gain, sr + splash_edge_px)
+		vfx_impact = keep
+		if big:  # 끝 큰 벼락: 흔들림·소리
 			ctx.shake(last_shake)
 			if last_sfx != &"" and Feedback.instance:
 				Feedback.instance.play(last_sfx, 0.0)
@@ -217,17 +226,39 @@ func _linger(ctx: SkillContext, at: Vector2, big_at: float) -> int:
 		return 0
 	var r := splash_radius * last_radius_mult * linger_radius_k
 	var dmg := maxi(roundi(damage * linger_hit_ratio), 1)
+	var brush := _brush(ctx)
 	for k in linger_pulses:
-		TickDelay.after(ctx.player, big_at + linger_delay + linger_interval * k, func() -> void:
-			if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
+		var when := big_at + linger_delay + linger_interval * k
+		if brush:  # 사임당식: 작은 번개 줄기도 앞서 그어져 치는 순간 닿는다
+			var ld := GwBolt.lead(when)
+			TickDelay.after(ctx.player, ld.x, func() -> void:
+				if _linger_alive(ctx, at):
+					GwBolt.line(ctx, vfx_impact, at, ld.y))
+		TickDelay.after(ctx.player, when, func() -> void:
+			if not _linger_alive(ctx, at):
 				return
-			if ctx.player.global_position.distance_to(at) > search_radius * 3.0:
-				return  # 구역 넘기 뒤 옛 자리에서 치지 않는다 (해룡참 겹물결과 같은 지킴)
+			var keep := vfx_impact
+			if brush:  # 여운도 가벼운 먹 자국만
+				vfx_impact = GwBolt.mark_art(keep)
+				GwBolt.mark(at, r * 0.8 + splash_edge_px)
 			ctx.impact(at, Vector2.ZERO, r * 0.8, r * 0.8 + splash_edge_px)  # 작은 번개 (붓 그림 vfx_impact)
+			vfx_impact = keep
 			for en in ctx.enemies_in_radius(at, r):
 				if en.health.is_alive():
 					ctx.hit(en, dmg, false))
 	return linger_pulses
+
+
+## 여운이 칠 수 있는가: 영웅이 살아 있고 구역 넘기 뒤 옛 자리가 아니다 (해룡참 겹물결과 같은 지킴).
+func _linger_alive(ctx: SkillContext, at: Vector2) -> bool:
+	if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
+		return false
+	return ctx.player.global_position.distance_to(at) <= search_radius * 3.0
+
+
+## 낙뢰 사임당식을 쓰는가: 낙뢰 제 판(벼락 길 bolts_along처럼 다른 기술 ctx면 예전 그대로)이고 칠함 값이 있을 때.
+func _brush(ctx: SkillContext) -> bool:
+	return ctx != null and ctx.skill == self and vfx_impact != null and GwBolt.on()
 
 
 func _crackle(dmg: int) -> PackedInt32Array:

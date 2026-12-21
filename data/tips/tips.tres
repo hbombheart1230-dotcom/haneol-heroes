@@ -24,7 +24,7 @@ script = ExtResource("2_tip")
 id = &"summon_ready"
 event = &"summon_ready"
 text = "전장 주인이 부름을 기다립니다
-초상을 누르면 같이 싸웁니다"
+오른쪽 아래 둥근 단추를 누르면 같이 싸웁니다"
 seconds = 5.0
 
 [sub_resource type="Resource" id="boss_wall"]
