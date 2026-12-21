@@ -30,6 +30,9 @@ var boss_walk_s := 0.0
 var boss_s := 0.0
 var boss_win := 0
 var _boss_pos := {}
+## 필살(큰 박자) 시작 수 (WAIT → 시작, 12-21 대장 목록 '필살 주기').
+var boss_pilsal := 0
+var _bb_state := {}
 ## 대장 한 틱마다 하는 일 (state_of + 쉬는 중이면 막힌 문, 그 밖 'dash' 따라붙는 내닫기) 초.
 var boss_block := {}
 var touch_s := 0.0
@@ -124,6 +127,11 @@ func _boss(e: Enemy) -> void:
 			boss_walk += step
 			boss_walk_s += 1.0 / 60.0
 	_boss_pos[e] = pos
+	var bb := BossBigBeat.of(e)
+	if bb:
+		if int(_bb_state.get(e, BossBigBeat.State.WAIT)) == BossBigBeat.State.WAIT and bb.state != BossBigBeat.State.WAIT:
+			boss_pilsal += 1
+		_bb_state[e] = bb.state
 	if _serial.has(e) and int(e.attack.windup_serial) > int(_serial[e]):
 		boss_win += 1
 
@@ -198,5 +206,5 @@ func finish(label: String, miss: float, s: int) -> void:
 		_tree.physics_frame.disconnect(_step)
 	if is_instance_valid(_p) and _p.health.damaged.is_connected(_on_damaged):
 		_p.health.damaged.disconnect(_on_damaged)
-	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f touch %.1f win %d close_win %d block %s engage %s boss_s %.1f boss_walk_v %.1f boss_win %d boss_block %s" % [
-		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, touch_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts), boss_s, boss_walk / maxf(boss_walk_s, 0.001), boss_win, JSON.stringify(boss_block)])
+	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f touch %.1f win %d close_win %d block %s engage %s boss_s %.1f boss_walk_v %.1f boss_win %d boss_block %s boss_pilsal %d" % [
+		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, touch_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts), boss_s, boss_walk / maxf(boss_walk_s, 0.001), boss_win, JSON.stringify(boss_block), boss_pilsal])
