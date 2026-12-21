@@ -119,6 +119,8 @@ paint_from = 0.125
 paint_out = false
 glow = 0.0
 glow_color = Color(0.34, 0.37, 0.24, 1)
+decal_layers = 1
+ink_shadow = Color(0, 0, 0, 0.35)
 
 [resource]
 script = ExtResource("1_set")
@@ -128,6 +130,7 @@ slam = SubResource("Spread")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
 art_own_colour = true
+art_layers = true
 art_swap = {
 ExtResource("o_spit"): SubResource("V_burst"),
 ExtResource("o_swipe"): SubResource("V_fan"),
