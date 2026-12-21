@@ -71,7 +71,8 @@ func test_echo_rings_go_with_inner() -> void:
 
 func test_jeongeum_new_values() -> void:
 	var j := (load(SJ) as HeroData).kit.tap as JeongeumSkill
-	assert_float(j.glyph_scale).is_equal_approx(0.875, 0.001)  # 12-18 사용자 "글자 크기 확 줄이고 띠를 늘려줘" — 1.75의 0.5배
+	assert_float(j.glyph_scale).is_equal_approx(0.4375, 0.001)  # 12-21 사용자 "정음진 글자 크기 반으로 더 줄여" — 0.875의 0.5배 (그림만)
+	assert_float(j.band_glyph_scale).is_equal_approx(0.875, 0.001)  # 띠 줄 자리는 예전 크기로 잰다 (줄 수·자리 그대로)
 	assert_float(j.bloom.a).is_greater(0.0)
 	assert_float(j.band_gap).is_greater(0.0)
 	assert_int(GrowthStep.n(j.echo_rings_by_stage, 1, 0)).is_equal(1)  # 1단계 띠 2줄
@@ -86,8 +87,8 @@ func test_jeongeum_new_values() -> void:
 func test_band_keeps_hit_points() -> void:
 	var j := (load(SJ) as HeroData).kit.tap as JeongeumSkill
 	assert_bool(j.band_same_spin).is_false()  # 20.15 겹 고리처럼 번갈아 돎 (사용자 12-20 '비율 맞춰 겹쌓고')
-	assert_float(j.band_spacing / (OrbitGlyphs.GLYPH_PX * j.glyph_scale)).is_between(1.1, 1.4)  # 20.15 글자 간격:크기 비율
-	var half := OrbitGlyphs.GLYPH_PX * j.glyph_scale * 0.5
+	assert_float(j.band_spacing / (OrbitGlyphs.GLYPH_PX * j.band_glyph_scale)).is_between(1.1, 1.4)  # 20.15 글자 간격:띠 크기 비율 (그림 글자는 12-21에 반으로)
+	var half := OrbitGlyphs.GLYPH_PX * j.band_glyph_scale * 0.5
 	for rows in [2, 3, 4]:
 		var offs := j.band_offsets(rows)
 		assert_int(offs.size()).is_less_equal(rows - 1)
