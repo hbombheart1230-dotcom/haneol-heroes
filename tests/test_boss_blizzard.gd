@@ -36,6 +36,7 @@ func test_set_is_blizzard() -> void:
 	for k in [EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.PULL, EnemyAttackData.Kind.SLAM]:
 		assert_object(e.strike_for(k)).is_not_null()
 	assert_object(e.gather).is_not_null()
+	assert_object(e.slam_art.decal).is_same(_tex("murongxi_hero/blizzard/chop_blizzard"))  # 내려 베기 (지금 그림 없음)
 
 
 ## 새 그림으로 갈아 끼움 — 크기·시간은 원래 그대로 (판정 끝 = 그림 끝), 결이 있음.
