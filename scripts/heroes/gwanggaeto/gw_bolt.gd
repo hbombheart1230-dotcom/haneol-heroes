@@ -117,9 +117,10 @@ static func line(ctx: SkillContext, v: SkillVfxData, at: Vector2, draw: float) -
 	for i in n + 1:  # FxLayer.add_bolt와 같은 꺾음 (VfxRng 같은 수)
 		var off := 0.0 if i == 0 or i == n else VfxRng.range_f(-v.bolt_jitter, v.bolt_jitter)
 		pts.append(top.lerp(at, float(i) / n) + side * off)
+	# 붓 줄기 진하기: 4단계 모습의 줄기 옅게(stage_look.bolt_alpha 0.35)를 line_alpha 밑으로는 따르지 않는다 (어려움에서 묻힘, 12-21)
 	var gold := (bs[0] as Color).lerp(GOLD, GOLD_MIX)  # 황록 → 금황 (먹 위에서 풀빛으로 뜨지 않게)
 	gold.a = (bs[0] as Color).a
-	var rec := GwBoltLayer.of(ctx.fx).add(pts, v.bolt_width, gold, SkillCtxFx.bolt_alpha(ctx, v), bs[1], float(bs[2]),
+	var rec := GwBoltLayer.of(ctx.fx).add(pts, v.bolt_width, gold, maxf(SkillCtxFx.bolt_alpha(ctx, v), val("line_alpha", 1.0)), bs[1], float(bs[2]),
 		draw, v.bolt_time, grow())
 	SkillCtxFx.accent_arc(ctx, v, top, at, v.bolt_width, v.bolt_time)
 	return rec
