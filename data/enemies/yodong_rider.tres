@@ -18,7 +18,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/yodong_mid_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
 [sub_resource type="Resource" id="Rider_charge"]
 script = ExtResource("2_attack")
 kind = 4

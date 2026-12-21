@@ -11,7 +11,7 @@
 [ext_resource type="Resource" path="res://data/vfx/musket_smoke.tres" id="smoke"]
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
 [ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/fg_mid_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
 
 [sub_resource type="Resource" id="Payback"]
 script = ExtResource("2_attack")

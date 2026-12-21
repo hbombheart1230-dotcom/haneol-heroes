@@ -9,7 +9,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="g_lead_shot"]
 [ext_resource type="Resource" path="res://data/enemies/traits/bow_fan.tres" id="g_bow_fan"]
 [ext_resource type="Resource" path="res://data/enemies/traits/hard_kite.tres" id="g_hard_kite"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/jurchen_mid_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark"]
 
 [sub_resource type="Resource" id="Shot_3"]

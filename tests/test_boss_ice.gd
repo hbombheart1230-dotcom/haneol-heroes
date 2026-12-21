@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 이만주 얼음 (12-21 원소표): 그림은 그대로(모양·크기·시간), 색만 갈색 → 회청 사본(메인 12-21 승인), 나타남은 붓 결. 얼음은 원소 획·얼음 조각으로 더한다.
-## 바닥 자국 없음. 4군 여진 중장·정예도 같은 얼음 (부채꼴·둘레 비움 — 정예 그림 그대로). 스위치 지금이면 아무것도 바뀌지 않는다.
+## 바닥 자국 없음. 4군 여진 중장·정예도 같은 얼음 (무대 원소로 빌려 씀). 스위치 지금이면 아무것도 바뀌지 않는다.
 
 const KEPT := ["cut", "ground", "leap", "hounds"]
 
@@ -82,20 +82,15 @@ func test_untouched_when_off_or_windup() -> void:
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.WINDUP, src)).is_same(src)
 
 
-## 4군 여진 중장·정예: 같은 얼음, 부채꼴·둘레 비움, 벌은 north 벌과 그림이 같다 (원소 한 줄만 다름).
+## 4군 여진 중장·정예: 무대 원소로 빌려 씀 (12-21 메인: 사본 벌 대신 StageTheme.element, north 벌 빌리기는 misc 가지). 부채꼴·둘레는 비움.
 func test_troops_share_ice() -> void:
-	for pair in [["fg_fx", "north_fx"], ["fg_mid_fx", "north_mid_fx"]]:
-		var j := load("res://data/vfx/enemy/%s.tres" % pair[0]) as EnemyFxSet
-		var n := load("res://data/vfx/enemy/%s.tres" % pair[1]) as EnemyFxSet
-		assert_str(String(j.element.element)).is_equal("ice")
-		assert_object(j.element.cone).is_null()
-		assert_object(j.element.ring).is_null()
-		assert_object(n.element).is_null()
-		assert_int(j.strike.size()).is_equal(n.strike.size())
-		assert_float(j.hit_boost).is_equal(n.hit_boost)
-	for e in ["fg_archer", "fg_clan_chief", "fg_driver", "fg_rider", "fg_driver_elite", "fg_forest_brave", "fg_horn_driver", "fg_hunt_bowman"]:
-		var d := load("res://data/enemies/%s.tres" % e) as EnemyData
-		assert_str(d.attack_fx.resource_path).override_failure_message(e).contains("/fg_")
+	var th := load("res://data/stages/four_garrisons_1443.tres") as StageTheme
+	assert_object(th.element).is_not_null()
+	assert_str(th.element.resource_path).contains("limanju_ice_troop")
+	assert_str(String(th.element.element)).is_equal("ice")
+	assert_object(th.element.cone).is_null()
+	assert_object(th.element.ring).is_null()
+	assert_object(th.element.gather).is_not_null()
 
 
 ## 색: 얼음 그림·회청 사본에 갈색·보라·빨강이 없고, 순신 쪽빛처럼 짙은 파랑도 없다 (채도 높은 칸 3% 미만).

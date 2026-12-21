@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 갈다합 눈 (12-21 원소표): 그림은 그대로(모양·색·크기·시간), 나타남만 붓 결. 눈은 원소 획·눈 덩이·눈 자국으로 더한다.
-## 바닥 눈 자국은 뺌 (맞는 순간 부채 가운데 같이 떠 두 곳 동시). 여진 중장·정예도 같은 눈 (부채꼴은 비움 — 정예 초승달 그대로). 스위치 지금이면 아무것도 바뀌지 않는다.
+## 바닥 눈 자국은 뺌 (맞는 순간 부채 가운데 같이 떠 두 곳 동시). 여진 중장·정예도 같은 눈 (무대 원소로 빌려 씀, 부채꼴은 비움). 스위치 지금이면 아무것도 바뀌지 않는다.
 
 const KEPT := ["swing", "ring"]
 
@@ -80,19 +80,15 @@ func test_untouched_when_off_or_windup() -> void:
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.WINDUP, src)).is_same(src)
 
 
-## 여진 중장·정예: 같은 눈, 부채꼴 비움, 벌은 north 벌과 그림이 같다 (원소 한 줄만 다름).
+## 경복궁 여진 중장·정예: 무대 원소로 빌려 씀 (12-21 메인: 사본 벌 대신 StageTheme.element, north 벌 빌리기는 misc 가지). 부채꼴·둘레는 비움.
 func test_troops_share_snow() -> void:
-	for pair in [["jurchen_fx", "north_fx"], ["jurchen_mid_fx", "north_mid_fx"]]:
-		var j := load("res://data/vfx/enemy/%s.tres" % pair[0]) as EnemyFxSet
-		var n := load("res://data/vfx/enemy/%s.tres" % pair[1]) as EnemyFxSet
-		assert_str(String(j.element.element)).is_equal("snow")
-		assert_object(j.element.cone).is_null()
-		assert_object(n.element).is_null()
-		assert_int(j.strike.size()).is_equal(n.strike.size())
-		assert_float(j.hit_boost).is_equal(n.hit_boost)
-	for e in ["jurchen_elite", "jurchen_bow_captain", "jurchen_horn", "jurchen_elite_captain"]:
-		var d := load("res://data/enemies/%s.tres" % e) as EnemyData
-		assert_str(d.attack_fx.resource_path).override_failure_message(e).contains("jurchen_")
+	var th := load("res://data/stages/gyeongbokgung_1433.tres") as StageTheme
+	assert_object(th.element).is_not_null()
+	assert_str(th.element.resource_path).contains("galdahap_snow_troop")
+	assert_str(String(th.element.element)).is_equal("snow")
+	assert_object(th.element.cone).is_null()
+	assert_object(th.element.ring).is_null()
+	assert_object(th.element.gather).is_not_null()
 
 
 ## 색: 새로 들인 눈 그림에 보라·빨강·쪽빛이 없다 (불투명한 칸의 3% 미만).

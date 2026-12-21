@@ -9,7 +9,7 @@
 [ext_resource type="Resource" path="res://data/enemies/jurchen_soldier.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/jurchen_archer.tres" id="6_gunner"]
 [ext_resource type="Resource" path="res://data/enemies/feel/gyeongbok_horn_feel.tres" id="feel"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/jurchen_mid_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark"]
 [ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok_mid/horn_call.tres" id="horn_call"]
 
