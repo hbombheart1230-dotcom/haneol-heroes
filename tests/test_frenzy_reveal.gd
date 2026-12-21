@@ -81,6 +81,7 @@ func test_live_soda_starts_plain_and_turns_on_frenzy() -> void:
 		assert_float((p as Node3D).scale.x).is_equal_approx(1.0, 0.01)
 	assert_bool(FrenzyReveal.aura_ok(e)).is_false()
 	r._process(r.data.aura_at - r.t + 0.01)
-	assert_float(FrenzyReveal.crack_k(e, 7, 8)).is_equal_approx(1.0, 0.001)
 	assert_bool(FrenzyReveal.aura_ok(e)).is_true()
+	r._process(r.data.crack_at + r.data.crack_time - r.t + 0.01)  # 금은 기운이 오르는 동안 마저 번진다
+	assert_float(FrenzyReveal.crack_k(e, 7, 8)).is_equal_approx(1.0, 0.001)
 	assert_int(r.strokes.items.size()).is_less_equal(r.data.blast_slots.size())  # 폭발은 다시 안 난다
