@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_5wins"]
 [ext_resource type="Script" path="res://scripts/art/live3d/live3d_attach_data.gd" id="att_script"]
-[ext_resource type="Texture2D" path="res://assets/live3d/tsushima_chief/wreck_back.png" id="wreck_tex"]
+[ext_resource type="Texture2D" path="res://assets/live3d/tsushima_chief/keg_back.png" id="wreck_tex"]
 [ext_resource type="Script" path="res://scripts/data/ember_crack_data.gd" id="ember_script"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/fire/aura_tongue.png" id="aura_lick"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/fire/aura_frenzy.png" id="aura_frenzy"]
@@ -10,14 +10,13 @@
 [ext_resource type="Script" path="res://scripts/data/aura_slot.gd" id="aura_slot_script"]
 [ext_resource type="Script" path="res://scripts/data/aura_stroke_set.gd" id="aura_set_script"]
 [ext_resource type="Script" path="res://scripts/data/giant_aura_data.gd" id="aura_script"]
-[ext_resource type="Script" path="res://scripts/data/frenzy_reveal_data.gd" id="reveal_script"]
 
 [sub_resource type="Resource" id="Wreck_back"]
 script = ExtResource("att_script")
 bone = "Spine02"
 texture = ExtResource("wreck_tex")
-height = 1.3
-offset = Vector3(0, 0.05, -0.3)
+height = 0.8
+offset = Vector3(0.12, 0.25, -0.32)
 
 [sub_resource type="Resource" id="Embers"]
 script = ExtResource("ember_script")
@@ -142,62 +141,6 @@ mid = Color(0.5098, 0.4667, 0.4157, 1)
 light = Color(0.7176, 0.6667, 0.5804, 1)
 mid_from = 0.0
 mid_to = 0.3
-
-[sub_resource type="Resource" id="Blast_set"]
-script = ExtResource("aura_set_script")
-painted = ExtResource("aura_powder")
-max_count = 6
-life = 0.8
-draw_on = 0.12
-width = 62.0
-opacity = 0.92
-drift = 0.3
-ink = Color(0.0784, 0.0667, 0.0588, 1)
-mid = Color(0.9098, 0.4745, 0.1373, 1)
-light = Color(1.0000, 0.8353, 0.5412, 1)
-mid_from = 0.0
-mid_to = 0.45
-
-[sub_resource type="Resource" id="Blast_lu"]
-script = ExtResource("aura_slot_script")
-rect = Rect2(58, 150, 20, 20)
-to = Vector2(-40, -52)
-bend = 0.15
-
-[sub_resource type="Resource" id="Blast_ru"]
-script = ExtResource("aura_slot_script")
-rect = Rect2(252, 150, 20, 20)
-to = Vector2(40, -52)
-bend = -0.15
-
-[sub_resource type="Resource" id="Blast_l"]
-script = ExtResource("aura_slot_script")
-rect = Rect2(38, 205, 20, 20)
-to = Vector2(-34, -72)
-bend = -0.12
-
-[sub_resource type="Resource" id="Blast_r"]
-script = ExtResource("aura_slot_script")
-rect = Rect2(272, 205, 20, 20)
-to = Vector2(34, -72)
-bend = 0.12
-
-[sub_resource type="Resource" id="Blast_ld"]
-script = ExtResource("aura_slot_script")
-rect = Rect2(46, 272, 20, 20)
-to = Vector2(-40, -34)
-bend = 0.1
-
-[sub_resource type="Resource" id="Blast_rd"]
-script = ExtResource("aura_slot_script")
-rect = Rect2(264, 272, 20, 20)
-to = Vector2(40, -34)
-bend = -0.1
-
-[sub_resource type="Resource" id="Reveal"]
-script = ExtResource("reveal_script")
-blast = SubResource("Blast_set")
-blast_slots = Array[ExtResource("aura_slot_script")]([SubResource("Blast_lu"), SubResource("Blast_ru"), SubResource("Blast_l"), SubResource("Blast_r"), SubResource("Blast_ld"), SubResource("Blast_rd")])
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("aura_script")
@@ -331,5 +274,4 @@ turn_speed = 6.0
 run_px_per_sec = 98.8
 attachments = Array[ExtResource("att_script")]([SubResource("Wreck_back")])
 ember_cracks = SubResource("Embers")
-frenzy_reveal = SubResource("Reveal")
 upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")
