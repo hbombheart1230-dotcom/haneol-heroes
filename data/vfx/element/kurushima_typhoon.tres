@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/hook_bite.png" id="t_bite"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_crescent.png" id="t_cres"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/geyser.png" id="o_geyser"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/atlas_sea.png" id="o_sea"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/slash.png" id="o_slash"]
@@ -147,6 +148,14 @@ decal_spin = 1.6
 glow = 0.0
 glow_color = Color(0.37, 0.42, 0.35, 1)
 
+[sub_resource type="Resource" id="V_cres"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_cres")
+paint_sweep = 0.8
+paint_from = -0.4
+glow = 0.15
+glow_color = Color(0.37, 0.42, 0.35, 1)
+
 [sub_resource type="Resource" id="V_keep"]
 script = ExtResource("3_vfx")
 paint_sweep = 1.0
@@ -165,7 +174,7 @@ gather_r = Vector2(130, 40)
 art_swap = {
 ExtResource("o_geyser"): SubResource("V_whirl"),
 ExtResource("o_sea"): null,
-ExtResource("o_slash"): null,
+ExtResource("o_slash"): SubResource("V_cres"),
 ExtResource("o_ground"): SubResource("V_keep"),
 ExtResource("o_cannon"): SubResource("V_keep"),
 ExtResource("o_hook"): SubResource("V_hook"),

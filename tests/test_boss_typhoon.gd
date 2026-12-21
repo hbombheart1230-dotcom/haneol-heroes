@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 크기·시간·판정은 원래 그림 그대로, 스위치 지금이면 아무것도 바뀌지 않는다.
 
 const WATER := ["geyser", "atlas_sea", "slash"]
-const KEPT := ["hook_band", "hook_bite"]  # 화포 구덩이·포 터짐은 새로에서 뺌 (태풍 획만)
+const KEPT := ["hook_band", "hook_bite"]
 
 var _was := false
 
@@ -42,7 +42,7 @@ func test_set_is_typhoon() -> void:
 	assert_object(e.gather).is_not_null()
 
 
-## 물결 그림은 하나도 남지 않는다: 물기둥 → 회오리, 바다 아틀라스·물결 초승달 → 뺌.
+## 물결 그림은 하나도 남지 않는다: 물기둥 → 회오리, 물결 초승달 → 말리는 한 획, 바다 아틀라스 → 뺌.
 func test_no_water_left() -> void:
 	BossElementSwitch.set_on(true)
 	var fx := _fx()
@@ -52,7 +52,8 @@ func test_no_water_left() -> void:
 	var atl := AtlasTexture.new()
 	atl.atlas = _old("atlas_sea")
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.IMPACT, _vfx(atl))).is_null()
-	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(_old("slash")))).is_null()
+	var cres := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(_old("slash")))  # 물결 초승달 → 말리는 한 획 (12-21)
+	assert_str(cres.decal.resource_path).contains("typhoon_crescent")
 
 
 ## 화포 (사용자 12-21 '다'): 원래 포 터짐 그림 그대로 — 모양·색·크기 유지, 나선으로 그어지며 나타남만.
@@ -116,7 +117,7 @@ func test_untouched_when_off_or_windup() -> void:
 ## 색: 다시 칠한 남기는 그림·새 그림에 청록·보라·빨강이 없다 (불투명한 칸의 3% 미만).
 func test_palette() -> void:
 	for p in ["typhoon/hook_band", "typhoon/hook_bite", "typhoon/typhoon_rain",
-			"typhoon/typhoon_vortex"]:
+			"typhoon/typhoon_vortex", "typhoon/typhoon_crescent"]:
 		var img := (load("res://assets/vfx/enemy/kurushima_hero/%s.png" % p) as Texture2D).get_image()
 		img.decompress()
 		var bad := 0

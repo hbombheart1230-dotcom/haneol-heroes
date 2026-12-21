@@ -55,14 +55,15 @@ const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
 func swap_art(v: SkillVfxData) -> SkillVfxData:
 	if v == null or art_swap.is_empty():
 		return v
+	if _swapped.has(v):
+		return _swapped[v]
+	var out := v
 	var key := _key(v)
-	if key == null or not art_swap.has(key):
-		return v
-	var to: SkillVfxData = art_swap[key]
-	if to == null:
-		return null
-	var out: SkillVfxData = _swapped.get(v)
-	if out == null:
+	if key != null and art_swap.has(key):
+		var to: SkillVfxData = art_swap[key]
+		if to == null:
+			_swapped[v] = null
+			return null
 		out = v.duplicate() as SkillVfxData
 		# 본에 그림이 없으면 '그림은 그대로, 나타남만' (사용자 12-21): 결만 옮긴다.
 		var keep := to.decal == null and to.strip == null
@@ -70,8 +71,28 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 			out.set(f, to.get(f))
 		if keep:
 			out.set_meta(KEEP_SIZE, true)  # 크기도 원래대로 (붓 커지기 안 씀)
-		_swapped[v] = out
+	var st := _swap_stack(out.stack) if out.stack else null
+	if st != out.stack:  # 겹(메아리 등)의 옛 그림도 갈아 끼움
+		if out == v:
+			out = v.duplicate() as SkillVfxData
+		out.stack = st
+	_swapped[v] = out
 	return out
+
+
+func _swap_stack(s: VfxStackData) -> VfxStackData:
+	var layers: Array[SkillVfxData] = []
+	var changed := false
+	for l in s.layers:
+		var n := swap_art(l)
+		changed = changed or n != l
+		if n:
+			layers.append(n)
+	if not changed:
+		return s
+	var s2 := s.duplicate() as VfxStackData
+	s2.layers = layers
+	return s2
 
 
 static func _key(v: SkillVfxData) -> Texture2D:

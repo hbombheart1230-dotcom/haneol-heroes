@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="BossElementSet" format=3]
 
 ; 와키자카 바람 (12-20, 스위치 '대장 원소' 새로): 사임당 틀 — 판정 호를 따라 바람 칼날 붓 획이 그어지고(0.24초, 1-(1-k)²)
-; 3연 베기는 12-20 사용자 결정으로 지금 그림 + 칼끝 띠만(획 없음). 예고 기운(Gather): 예고 시작에 바람 줄 4(지옥·어려움 6)갈래가 바깥에서 몸으로 휘어 모임 (보라 고리 대신). 갈고리 당기기(Hook): 판정 띠를 따라 끝에서 몸 쪽으로 몰아치는 비백 바람 줄 2(지옥·어려움 3)가닥 (살짝 휨, +0에 반쯤) (갈고리 그림 그대로). 군기 꽂기(Flag): 꽂은 자리에서 바람 4(6)갈래가 휘어 쓸려 나감 (깃발 그림 그대로). 칼바람 쓸기(Ring): 둘레를 휘감는 먹 바람 칼날 3갈래(보통)·4갈래(어려움·지옥) 나선 draw-on + 머리마다 바람 베임.
+; 3연 베기: 12-21 새 그림 — 길게 빠지는 바람 한 획 부채(wind_fan, 회색 명도 → waki_deep 띠로 물듦) + 칼끝 띠 (획 없음). 예고 기운(Gather): 예고 시작에 바람 줄 4(지옥·어려움 6)갈래가 바깥에서 몸으로 휘어 모임 (보라 고리 대신). 갈고리 당기기(Hook): 판정 띠를 따라 끝에서 몸 쪽으로 몰아치는 비백 바람 줄 2(지옥·어려움 3)가닥 (살짝 휨, +0에 반쯤) (갈고리 그림 그대로). 군기 꽂기(Flag): 꽂은 자리에서 바람 4(6)갈래가 휘어 쓸려 나감 (깃발 그림 그대로). 칼바람 쓸기(Ring): 둘레를 휘감는 먹 바람 칼날 3갈래(보통)·4갈래(어려움·지옥) 나선 draw-on + 머리마다 바람 베임.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
@@ -10,6 +10,9 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_mark.png" id="t_mark"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_streaks.png" id="t_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_fan.png" id="t_fan"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/slash.png" id="o_slash"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
@@ -111,6 +114,14 @@ dust_size = Vector2(70, 22)
 dust_by_tier = PackedInt32Array(6, 6, 8, 8, 10)
 dust_tint = Color(1, 1, 1, 0.9)
 
+[sub_resource type="Resource" id="V_fan"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_fan")
+paint_sweep = 0.86
+paint_from = -0.43
+glow = 0.1
+glow_color = Color(0.71, 0.75, 0.79, 1)
+
 [resource]
 script = ExtResource("1_set")
 element = &"wind"
@@ -119,3 +130,6 @@ mark_art = ExtResource("t_mark")
 gather = SubResource("Gather")
 pull = SubResource("Hook")
 slam = SubResource("Flag")
+art_swap = {
+ExtResource("o_slash"): SubResource("V_fan")
+}
