@@ -265,7 +265,14 @@ jobs:
           git fetch -q ../_b/work.bundle "HEAD:refs/heads/w" 2>/dev/null || git fetch -q ../_b/work.bundle "+refs/*:refs/x/*"
           tip=$(git rev-parse --verify -q refs/heads/w || git for-each-ref --format='%(objectname)' refs/x | head -1)
           # 금지 이름은 gate에서 막았다. 여기서는 refs/heads/ 로만, + 없이 (fast-forward 아니면 GitHub가 거절)
-          git push origin "$tip:refs/heads/$OUT"
+          # 12-21: 큰 그림 묶음 push가 HTTP 500 (RPC failed) — 버퍼 키우고 세 번까지 다시
+          git config http.postBuffer 1048576000
+          ok=0
+          for i in 1 2 3; do
+            if git push origin "$tip:refs/heads/$OUT"; then ok=1; break; fi
+            echo "push 실패 $i — 다시"; sleep $((i * 15))
+          done
+          [ "$ok" = 1 ] || { echo "::error::push 세 번 실패 — work 산출물 bundle을 받아 손으로 합쳐요"; exit 1; }
           echo "### push: \`$OUT\` ← \`$tip\` (https://github.com/${GITHUB_REPOSITORY}/tree/$OUT)" >> "$GITHUB_STEP_SUMMARY"
       - name: 장부에 적기 (who=cloud-worker)
         if: always()
