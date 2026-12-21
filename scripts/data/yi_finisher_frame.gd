@@ -46,6 +46,9 @@ const PATH := "res://data/feel/yi_finisher_frame.tres"
 @export var paint_ink: Color = Color(0.02, 0.06, 0.12, 0.55)
 ## 노드 그림(먹 용·울돌목 물살)만 brush_after에 더 머무는 시간 (astra 12-19 '용 몸통 60~90ms 더'; 띠 값은 사임당 그대로).
 @export var brush_node_extra: float = 0.08
+## 12-21 사용자 '14에 사임당식만 추가': 켜면 기술 띠(YiSwingStroke.strip)가 맞은 뒤 정리판 수명(time)만큼만 머물고 마른다
+## (사임당 띠의 hold·dry를 정리판 수명에 맞춤 — 그어짐 brush_draw만 더함, 머묾 늘리기 없음).
+@export var clean_life: bool = false
 
 static var _d: YiFinisherFrame
 
