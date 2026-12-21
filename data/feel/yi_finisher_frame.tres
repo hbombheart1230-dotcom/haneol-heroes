@@ -23,5 +23,6 @@ swing_cut = ExtResource("5_cut")
 swing_final = ExtResource("6_final")
 swing_wave = ExtResource("7_wave")
 swing_wave_w = 246.5
+swing_wave_rim_k = 1.32
 swing_wave_tex = SubResource("band_body")
 swing_hit = ExtResource("10_hit")
