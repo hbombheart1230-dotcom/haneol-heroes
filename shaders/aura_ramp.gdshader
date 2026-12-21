@@ -4,6 +4,9 @@ shader_type canvas_item;
 uniform vec3 ink : source_color = vec3(0.13, 0.1, 0.07);
 uniform vec3 mid : source_color = vec3(0.91, 0.47, 0.14);
 uniform vec3 light : source_color = vec3(1.0, 0.84, 0.54);
+// 원소색이 번지기 시작하는·다 번지는 명도 (어두운 전장에서 먹이 묻히면 낮춘다: 그을음 속이 잉걸불처럼).
+uniform float mid_from = 0.15;
+uniform float mid_to = 0.55;
 varying vec4 phase;
 
 void vertex() {
@@ -13,7 +16,7 @@ void vertex() {
 void fragment() {
 	vec4 t = texture(TEXTURE, UV);
 	float v = dot(t.rgb, vec3(0.3333));
-	vec3 base = mix(ink, mid, smoothstep(0.15, 0.55, v));
+	vec3 base = mix(ink, mid, smoothstep(mid_from, mid_to, v));
 	vec3 lit = mix(base, light, smoothstep(0.6, 0.9, v));
 	COLOR = vec4(mix(ink, mix(base, lit, phase.g), phase.r), t.a * phase.a);
 }

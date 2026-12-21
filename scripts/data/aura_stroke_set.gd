@@ -25,3 +25,6 @@ extends Resource
 @export var ink: Color = Color("211913")
 @export var mid: Color = Color("e87923")
 @export var light: Color = Color("ffd58a")
+## 원소색이 번지기 시작하는·다 번지는 그림 명도 (0~1). 어두운 전장(소다)에서는 낮춰 그을음 속이 잉걸불처럼 달아오르게 — 먹만으로는 밤 바닥에 묻힌다.
+@export var mid_from: float = 0.15
+@export var mid_to: float = 0.55

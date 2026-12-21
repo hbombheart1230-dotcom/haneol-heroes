@@ -32,28 +32,28 @@ core_color = Color(0.68, 0.11, 0.05, 0.9)
 [sub_resource type="Resource" id="B_sleeve_l"]
 script = ExtResource("aura_slot_script")
 rect = Rect2(18, 185, 40, 55)
-to = Vector2(-10, -45)
+to = Vector2(-11, -52)
 bend = 0.15
 follow = true
 
 [sub_resource type="Resource" id="B_hem_r"]
 script = ExtResource("aura_slot_script")
 rect = Rect2(202, 270, 83, 40)
-to = Vector2(8, -44)
+to = Vector2(9, -50)
 bend = -0.15
 follow = true
 
 [sub_resource type="Resource" id="B_cloak_r"]
 script = ExtResource("aura_slot_script")
 rect = Rect2(262, 155, 45, 70)
-to = Vector2(12, -46)
+to = Vector2(13, -52)
 bend = -0.15
 follow = true
 
 [sub_resource type="Resource" id="B_hem_l"]
 script = ExtResource("aura_slot_script")
 rect = Rect2(45, 270, 83, 40)
-to = Vector2(-8, -44)
+to = Vector2(-9, -50)
 bend = 0.15
 follow = true
 
@@ -105,11 +105,13 @@ painted = ExtResource("aura_lick")
 rate = 2.8
 max_count = 3
 life = 0.9
-width = 26.0
+width = 30.0
 opacity = 0.82
 ink = Color(0.1294, 0.0980, 0.0745, 1)
 mid = Color(0.9098, 0.4745, 0.1373, 1)
 light = Color(1.0000, 0.8353, 0.5412, 1)
+mid_from = 0.0
+mid_to = 0.3
 
 [sub_resource type="Resource" id="Aura_a"]
 script = ExtResource("aura_set_script")
@@ -117,11 +119,13 @@ painted = ExtResource("aura_frenzy")
 rate = 3.4
 max_count = 4
 life = 1.24
-width = 30.0
+width = 36.0
 opacity = 0.9
 ink = Color(0.1294, 0.0980, 0.0745, 1)
 mid = Color(0.9098, 0.4745, 0.1373, 1)
 light = Color(1.0000, 0.8353, 0.5412, 1)
+mid_from = 0.0
+mid_to = 0.3
 
 [sub_resource type="Resource" id="Aura_c"]
 script = ExtResource("aura_set_script")
@@ -135,6 +139,8 @@ drift = 0.06
 ink = Color(0.1412, 0.1294, 0.1216, 1)
 mid = Color(0.5098, 0.4667, 0.4157, 1)
 light = Color(0.7176, 0.6667, 0.5804, 1)
+mid_from = 0.0
+mid_to = 0.3
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("aura_script")

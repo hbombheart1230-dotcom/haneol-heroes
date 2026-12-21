@@ -36,56 +36,56 @@ crack_cover = 0.2
 [sub_resource type="Resource" id="B_foot_l"]
 script = ExtResource("aura_slot_script")
 rect = Rect2(55, 295, 25, 40)
-to = Vector2(57, -16)
+to = Vector2(80, -22)
 bend = 0.05
 follow = true
 
 [sub_resource type="Resource" id="B_foot_r"]
 script = ExtResource("aura_slot_script")
 rect = Rect2(200, 295, 25, 40)
-to = Vector2(57, -16)
+to = Vector2(80, -22)
 bend = 0.05
 follow = true
 
 [sub_resource type="Resource" id="A_left_up"]
 script = ExtResource("aura_slot_script")
-rect = Rect2(30, 135, 40, 50)
-to = Vector2(-22, 52)
+rect = Rect2(45, 125, 30, 30)
+to = Vector2(-30, 80)
 bend = 0.1
 follow = true
 
 [sub_resource type="Resource" id="A_left_down"]
 script = ExtResource("aura_slot_script")
-rect = Rect2(25, 230, 40, 50)
-to = Vector2(28, 50)
+rect = Rect2(20, 215, 30, 30)
+to = Vector2(40, 78)
 bend = 0.1
 follow = true
 
 [sub_resource type="Resource" id="A_hem"]
 script = ExtResource("aura_slot_script")
-rect = Rect2(72, 315, 30, 30)
-to = Vector2(62, 6)
+rect = Rect2(72, 318, 20, 25)
+to = Vector2(70, 6)
 bend = 0.08
 follow = true
 
 [sub_resource type="Resource" id="A_right"]
 script = ExtResource("aura_slot_script")
-rect = Rect2(266, 220, 45, 50)
-to = Vector2(20, -58)
+rect = Rect2(270, 235, 40, 30)
+to = Vector2(26, -90)
 bend = 0.1
 follow = true
 
 [sub_resource type="Resource" id="C_l"]
 script = ExtResource("aura_slot_script")
 rect = Rect2(8, 300, 22, 120)
-to = Vector2(-12, 33)
+to = Vector2(-18, 50)
 bend = 0.0
 follow = false
 
 [sub_resource type="Resource" id="C_r"]
 script = ExtResource("aura_slot_script")
 rect = Rect2(304, 300, 22, 120)
-to = Vector2(-12, 33)
+to = Vector2(-18, 50)
 bend = 0.0
 follow = false
 
@@ -95,7 +95,7 @@ painted = ExtResource("aura_mist")
 rate = 1.7
 max_count = 2
 life = 1.25
-width = 22.0
+width = 28.0
 opacity = 0.4
 ink = Color(0.0941, 0.1608, 0.2118, 1)
 mid = Color(0.3765, 0.6157, 0.7412, 1)
@@ -107,7 +107,7 @@ painted = ExtResource("aura_blizzard")
 rate = 4.0
 max_count = 4
 life = 0.96
-width = 34.0
+width = 40.0
 opacity = 0.8
 drift = 0.25
 ink = Color(0.0941, 0.1608, 0.2118, 1)
@@ -120,7 +120,7 @@ painted = ExtResource("aura_blizzard")
 rate = 5.0
 max_count = 4
 life = 0.72
-width = 16.0
+width = 20.0
 opacity = 0.5
 drift = 0.5
 ink = Color(0.0941, 0.1608, 0.2118, 1)

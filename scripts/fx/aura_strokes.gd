@@ -116,4 +116,6 @@ static func material_of(s: AuraStrokeSet) -> ShaderMaterial:
 	m.set_shader_parameter(&"ink", Vector3(s.ink.r, s.ink.g, s.ink.b))
 	m.set_shader_parameter(&"mid", Vector3(s.mid.r, s.mid.g, s.mid.b))
 	m.set_shader_parameter(&"light", Vector3(s.light.r, s.light.g, s.light.b))
+	m.set_shader_parameter(&"mid_from", s.mid_from)
+	m.set_shader_parameter(&"mid_to", s.mid_to)
 	return m
