@@ -46,11 +46,13 @@ func _run() -> void:
 			main.seal_choice.pick(0)
 			paused = false
 		await process_frame
-	var t0 := Time.get_ticks_msec()
 	var shots: Array[Image] = []
 	var lines: Array[String] = []
 	var seen := {}
 	var n := 0
+	var ticks := [0]
+	Engine.max_physics_steps_per_frame = 1  # 느린 그리기에서도 틀마다 한 틱 = 고른 영상
+	physics_frame.connect(func() -> void: ticks[0] += 1)  # 게임 시간 = 물리 틱 (소프트웨어 그리기는 느려 벽시계면 몇 초 못 찍는다)
 	var dirs := [Vector2.RIGHT, Vector2.UP, Vector2.LEFT, Vector2.DOWN]
 	while true:
 		if main.is_choosing():
@@ -58,7 +60,7 @@ func _run() -> void:
 			paused = false
 			await process_frame
 			continue
-		var now := Time.get_ticks_msec() - t0
+		var now := int(ticks[0] * 1000.0 / 60.0)
 		if now > secs * 1000.0:
 			break
 		player.grant_invulnerability(99999.0)
