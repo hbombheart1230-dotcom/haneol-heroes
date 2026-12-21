@@ -50,6 +50,7 @@
 [ext_resource type="Resource" path="res://data/stages/edges/manchuria_395.tres" id="bank"]
 [ext_resource type="Resource" path="res://data/stages/smarts/goguryeo.tres" id="smarts"]
 [ext_resource type="Resource" path="res://data/stages/setpieces/manchuria_samjogo.tres" id="sp_setpiece"]
+[ext_resource type="Resource" path="res://data/vfx/element/galohan_earth.tres" id="stage_el"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -165,6 +166,7 @@ wash = Color(0.28, 0.1, 0.42, 0.2)
 
 [resource]
 script = ExtResource("1_theme")
+element = ExtResource("stage_el")
 hazards = Array[ExtResource("h_script")]([ExtResource("h_fire"), ExtResource("ev_manchuria_blizzard"), ExtResource("sp_setpiece")])
 id = &"manchuria_395"
 year_label = "395년"

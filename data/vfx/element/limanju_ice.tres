@@ -8,6 +8,8 @@
 ; 그림 색 (메인 12-21 승인): 갈색 칸만 밝기 그대로 회청 3색(#2E3640→#7F8C99→#D9E2EA)으로 칠한 사본 ice/*_ice.png (모양·크기·먹 그대로, 원본은 안 덮어씀).
 ; 색 = 먹 + 회청 + 서리 흰빛 (보라·빨강·순신 쪽빛 없음). 얼음 획 = 와키 바람 날 조각 사본을 회청 3색으로 다시 칠함.
 
+; art_own_colour (misc 12-21): 회청 사본·새 그림은 제 색 그대로 (북방 틀 띠로 다시 칠하지 않음).
+
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
@@ -238,6 +240,7 @@ ring_art = SubResource("V_spin_full")
 slam = SubResource("Slam")
 gather = SubResource("Gather")
 gather_r = Vector2(140, 44)
+art_own_colour = true
 art_swap = {
 ExtResource("o_cut"): SubResource("V_cut"),
 ExtResource("o_far"): SubResource("V_far"),

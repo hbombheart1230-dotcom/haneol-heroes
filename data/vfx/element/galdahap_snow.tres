@@ -7,6 +7,8 @@
 ; 남기는 그림(초승달 둘·사냥 고리 소용돌이·갈고리 띠)은 결 따라 그어짐. 바닥 눈 자국은 뺌 (부채 가운데에 맞는 순간 같이 떠 '두 곳 동시', astra 12-21).
 ; 색 = 먹 + 회청 + 눈 흰빛 (보라·빨강·쪽빛 없음).
 
+; art_own_colour (misc 12-21): 새 그림(갈아 끼운 그림)만 제 색. 남기는 원래 그림 본은 그림 없이 결만 옮겨 틀 띠 색 그대로.
+
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
@@ -117,7 +119,6 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [sub_resource type="Resource" id="V_swing"]
 script = ExtResource("3_vfx")
-decal = ExtResource("o_swing")
 paint_sweep = 0.86
 paint_from = -0.43
 glow = 0.15
@@ -159,7 +160,6 @@ gold_ring = false
 
 [sub_resource type="Resource" id="V_ring"]
 script = ExtResource("3_vfx")
-decal = ExtResource("o_ring")
 paint_sweep = 1.0
 paint_from = -0.43
 paint_out = false
@@ -169,7 +169,6 @@ glow_color = Color(0.7, 0.74, 0.78, 1)
 
 [sub_resource type="Resource" id="V_hook"]
 script = ExtResource("3_vfx")
-strip = ExtResource("o_hook")
 glow = 0.0
 glow_color = Color(0.7, 0.74, 0.78, 1)
 
@@ -190,6 +189,7 @@ cone = SubResource("Cone")
 cone_art = SubResource("V_swing_full")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
+art_own_colour = true
 art_swap = {
 ExtResource("o_swing"): SubResource("V_swing"),
 ExtResource("o_slam"): SubResource("V_slam"),

@@ -158,7 +158,7 @@ func staged(v: SkillVfxData, t: int, ramp: VfxRamp, tint: Color, fx = null) -> S
 	if fx:  # 새로: 빛 색 = 벌 밝은 심 색 (먹 바닥은 그림 값 그대로)
 		d.glow = maxf(d.glow, v.glow) if fx.light >= 0.5 else d.glow
 		d.glow_color = fx.core_color
-	if d.ramp == null and ramp:  # 새로 어두운 바닥: ramp = lit_ramp (비면 그림 제 색)
+	if d.ramp == null and ramp and not v.has_meta(BossElementSet.OWN_COLOUR):  # 새로 어두운 바닥: ramp = lit_ramp (비면 그림 제 색). 원소 새 그림은 제 색
 		d.ramp = ramp
 	if not d.has_ink_shadow() and ink_shadow.a > 0.0:  # 틀 기본은 끔 (그리기 +1/그림): 벌이 그린 먹 그림자만
 		d.ink_shadow = ink_shadow
@@ -311,3 +311,5 @@ static func _grain(to: SkillVfxData, main: SkillVfxData) -> void:
 	to.paint_spiral = main.paint_spiral
 	if main.has_meta(BossElementSet.KEEP_SIZE):  # 그림 그대로 둔 것: 겹도 원래 크기
 		to.set_meta(BossElementSet.KEEP_SIZE, true)
+	if main.has_meta(BossElementSet.OWN_COLOUR):  # 원소 새 그림: 겹도 제 색
+		to.set_meta(BossElementSet.OWN_COLOUR, true)

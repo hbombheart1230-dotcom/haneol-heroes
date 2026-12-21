@@ -10,6 +10,8 @@
 ; 12-21 판 점검: wall 결 시작을 그림의 굵은 머리(2시, 약 -29°)에 맞춤 paint_from 0 → -0.08 (시계 방향 그대로).
 ; 몸 둘레 냉기·바닥 서리·얼음 거인은 giant-check 세션 것 — 여기선 건드리지 않음.
 
+; art_own_colour (misc 12-21): 새 그림(갈아 끼운 그림)만 제 색. 남기는 원래 그림 본은 그림 없이 결만 옮겨 틀 띠 색 그대로.
+
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
@@ -121,7 +123,6 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [sub_resource type="Resource" id="V_spin"]
 script = ExtResource("3_vfx")
-decal = ExtResource("o_spin")
 paint_sweep = 0.86
 paint_from = -0.43
 glow = 0.15
@@ -176,6 +177,7 @@ gather = SubResource("Gather")
 gather_r = Vector2(150, 44)
 keep_art = true
 slam_art = SubResource("V_chop")
+art_own_colour = true
 art_swap = {
 ExtResource("o_spin"): SubResource("V_spin"),
 ExtResource("o_storm"): SubResource("V_storm"),

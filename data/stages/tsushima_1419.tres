@@ -62,6 +62,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/sejong_far_rush.tres" id="far_0"]
 [ext_resource type="Resource" path="res://data/enemies/traits/sejong_far_shield.tres" id="far_1"]
 [ext_resource type="Resource" path="res://data/enemies/traits/sejong_far_duck.tres" id="far_2"]
+[ext_resource type="Resource" path="res://data/vfx/element/soda_powder.tres" id="stage_el"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b")])
@@ -180,6 +181,7 @@ boss_at = Vector2(61, -1367)
 
 [resource]
 script = ExtResource("1_theme")
+element = ExtResource("stage_el")
 grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gt_1"), ExtResource("far_0"), ExtResource("far_1"), ExtResource("far_2")])
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")

@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_phase.tres" id="p_phase"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/scorch.png" id="fresh_mark"]
+[ext_resource type="Resource" path="res://data/vfx/element/soda_powder.tres" id="element"]
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
 region = Rect2(0, 0, 512, 512)
@@ -113,6 +114,7 @@ ground_art = SubResource("A_mark")
 
 [resource]
 script = ExtResource("1_set")
+element = ExtResource("element")
 frame = ExtResource("frame")
 frame_ramp = ExtResource("frame_ramp")
 ground_tint = Color(0.07, 0.09, 0.11, 0.82)
