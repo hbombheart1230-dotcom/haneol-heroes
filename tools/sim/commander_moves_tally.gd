@@ -217,4 +217,12 @@ func finish(label: String, miss: float, s: int) -> void:
 	if is_instance_valid(_p) and _p.health.damaged.is_connected(_on_damaged):
 		_p.health.damaged.disconnect(_on_damaged)
 	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f touch %.1f win %d close_win %d block %s engage %s boss_s %.1f boss_walk_v %.1f boss_win %d boss_block %s boss_pilsal %d boss_fz %s" % [
-		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, touch_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts), boss_s, boss_walk / maxf(boss_walk_s, 0.001), boss_win, JSON.stringify(boss_block), boss_pilsal, JSON.stringify(fz)])
+		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, touch_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts), boss_s, boss_walk / maxf(boss_walk_s, 0.001), boss_win, JSON.stringify(boss_block), boss_pilsal, JSON.stringify(_fz_line())])
+
+
+## boss_fz 줄: 광폭 뒤 몫 + 전체 걸은 초 (광폭 전 걷기 = (전체 걸음 − 뒤 걸음) / (전체 걸은 초 − 뒤 걸은 초)).
+func _fz_line() -> Dictionary:
+	var d := fz.duplicate()
+	d["all_walk"] = boss_walk
+	d["all_walk_s"] = boss_walk_s
+	return d
