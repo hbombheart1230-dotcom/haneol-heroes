@@ -119,6 +119,7 @@ func _run() -> void:
 		var vol: FxVolumeMeter = FxVolumeMeter.new() if OS.get_environment("HH_FXVOL") == "1" else null  # 효과 볼륨 (docs/fx_volume.md)
 		var vbase: Image = null
 		var vn := [0]
+		var tell: FxVolumeMeter = FxVolumeMeter.new() if vol else null  # 예고(빌드업)는 따로: 영웅 기술엔 예고가 없어 비교는 친 뒤만
 		if vol:  # 바탕 = 예고 직전 화면 (대장만, 효과 없음)
 			await RenderingServer.frame_post_draw
 			vbase = root.get_texture().get_image()
@@ -132,7 +133,7 @@ func _run() -> void:
 			player.global_position = at
 			await (RenderingServer.frame_post_draw if clip or vol else process_frame)
 			_clip(clip, cdir, cn)
-			_vol(vol, vbase, vn)
+			_vol(tell, vbase, vn)
 		if clip:  # 친 순간 = 예고 고리의 마지막 칸(상태가 바뀐 뒤 찍힘): 전후 판이 칸 이름(ms)을 맞추게 (12-21)
 			var fh := FileAccess.open(cdir.path_join("hit.txt"), FileAccess.WRITE)
 			fh.store_string(str(int(cn[0]) - 1))
@@ -151,6 +152,7 @@ func _run() -> void:
 		_print(m[0], rows)
 		if vol:
 			_print_vol(m[0], vol, d, mode)
+			print("FXVOL tell %s mode %d %s" % [m[0].replace(" ", "_"), mode, FxVolumeMeter.line(tell.summary())])
 			vol.save_peak("%s/peak%d.png" % [out, mi])
 		e.attack.hold(9999.0)
 		for i in 90:
