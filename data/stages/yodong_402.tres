@@ -56,6 +56,7 @@
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [ext_resource type="Resource" path="res://data/stages/smarts/goguryeo.tres" id="smarts"]
 [ext_resource type="Resource" path="res://data/stages/setpieces/yodong_sukgun.tres" id="sp_setpiece"]
+[ext_resource type="Resource" path="res://data/vfx/element/murongxi_blizzard_troop.tres" id="stage_element"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear")])
@@ -214,3 +215,4 @@ edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("ram_broken", "horse_trough", "stone_pile")
 step_fx = ExtResource("step_fx")
 smarts = ExtResource("smarts")
+element = ExtResource("stage_element")

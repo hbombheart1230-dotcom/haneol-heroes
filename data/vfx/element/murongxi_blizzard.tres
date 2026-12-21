@@ -1,0 +1,217 @@
+[gd_resource type="Resource" script_class="BossElementSet" format=3]
+
+; 모용희 눈보라 (12-21, 스위치 '대장 원소' 새로, 원소표 12-18): 사임당 틀, 눈보라 = '휘감김' 획 꼴 (눈 = 끊어 찍은 획, 얼음 = 쐐기 파편과 구별, astra 12-21).
+; 그림 그대로 + 위에 더함 (keep_art): 칼 휘두르기 초승달 spin.png는 그대로 결만, 원소 획이 그 위에.
+; 새 그림 (enemy_art_rules 12-21, Codex image_gen 회색 명도 지도 → 눈보라 3색 #22282E→#8E9AA4→#F0F3F5, 점검표 1~3 통과):
+;   storm → storm_blizzard (한 획 회오리: 3시에서 굵게 시작해 한 바퀴 반 감기며 가늘어짐 + 안쪽 엇갈린 둘째 획) — 눈보라 고리·천왕 눈보라·내려 베기 맞는 순간이 같이 씀.
+;   wall → wall_blizzard (말려 올라가는 장막: 3시 한 곳에서 솟아 한 바퀴 감고 끝이 안으로 말림, astra FAIL 뒤 고칠 점 1·2로 다시).
+;   내려 베기 (M_chop, 지금 그림 없는 SLAM) → slam_art = chop_blizzard (끊긴 초승달 + 말린 휘감김 꼬리, 칼 휘두르기 V_slash 크기 300·정렬 따름; 공용 slam_art 12-21).
+;   갈고리 당기기 띠 (아틀라스 조각 murongxi_fx.png@512,512) → hook_blizzard (왼쪽 말린 갈고리에서 오른쪽 바늘 끝). 원소 획 body도 이 띠.
+; 12-21 판 점검: wall 결 시작을 그림의 굵은 머리(2시, 약 -29°)에 맞춤 paint_from 0 → -0.08 (시계 방향 그대로).
+; 몸 둘레 냉기·바닥 서리·얼음 거인은 giant-check 세션 것 — 여기선 건드리지 않음.
+
+; art_own_colour (misc 12-21): 새 그림(갈아 끼운 그림)만 제 색. 남기는 원래 그림 본은 그림 없이 결만 옮겨 틀 띠 색 그대로.
+
+[ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/hook_blizzard.png" id="t_bliz"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/spin.png" id="o_spin"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/storm.png" id="o_storm"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/wall.png" id="o_wall"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/storm_blizzard.png" id="n_storm"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/wall_blizzard.png" id="n_wall"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/chop_blizzard.png" id="n_chop"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/ground.png" id="t_ground"]
+
+[sub_resource type="Resource" id="Gather"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_bliz")
+width_px = 90.0
+radius_k = 0.5
+ring_span = Vector2(1.0, 0.1)
+sweep_k = 1.1
+vary = 0.3
+tail_w = 0.5
+tip_w = 0.3
+tint = Color(0.9, 0.94, 0.97, 0.95)
+grow = 1.0
+start_k = 0.0
+draw_on = 0.24
+hold = 0.04
+dry = 0.14
+thin_to = 0.6
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Cone"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_bliz")
+width_px = 160.0
+radius_k = 0.95
+sweep_k = 1.0
+tail_w = 0.55
+tip_w = 0.3
+tint = Color(0.9, 0.94, 0.97, 0.95)
+grow = 1.2
+start_k = 0.0
+draw_on = 0.24
+hold = 0.6
+dry = 0.55
+thin_to = 0.8
+strokes_by_tier = PackedInt32Array(1, 1, 2, 3, 4)
+echo_delay = 0.07
+echo_width_k = 0.6
+dust_tex = ExtResource("t_clump")
+dust_size = Vector2(34, 34)
+dust_by_tier = PackedInt32Array(4, 4, 6, 7, 10)
+dust_tint = Color(0.95, 0.97, 1, 0.9)
+
+[sub_resource type="Resource" id="Hook"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_bliz")
+width_px = 64.0
+radius_k = 1.0
+twist_turns = 0.35
+twist_amp_k = 0.5
+tail_w = 0.5
+tip_w = 0.35
+tint = Color(0.9, 0.94, 0.97, 0.95)
+grow = 1.1
+start_k = 0.5
+draw_on = 0.2
+hold = 0.1
+dry = 0.2
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(2, 2, 2, 2, 3)
+echo_delay = 0.07
+echo_width_k = 0.6
+dust_tex = ExtResource("t_clump")
+dust_size = Vector2(28, 28)
+dust_by_tier = PackedInt32Array(0, 0, 3, 3, 5)
+dust_tint = Color(0.95, 0.97, 1, 0.9)
+
+[sub_resource type="Resource" id="Slam"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_bliz")
+width_px = 60.0
+radius_k = 0.7
+ring_span = Vector2(0.3, 1.05)
+sweep_k = 0.86
+vary = 0.0
+tail_w = 0.45
+tip_w = 0.3
+tint = Color(0.9, 0.94, 0.97, 0.95)
+grow = 1.15
+start_k = 0.0
+draw_on = 0.24
+hold = 0.05
+dry = 0.18
+travel = 0.4
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_tex = ExtResource("t_clump")
+dust_size = Vector2(36, 36)
+dust_by_tier = PackedInt32Array(4, 4, 5, 6, 8)
+dust_tint = Color(0.95, 0.97, 1, 0.9)
+
+[sub_resource type="Resource" id="V_spin"]
+script = ExtResource("3_vfx")
+paint_sweep = 0.86
+paint_from = -0.43
+glow = 0.15
+glow_color = Color(0.7, 0.76, 0.8, 1)
+
+[sub_resource type="Resource" id="V_storm"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_storm")
+paint_sweep = 1.0
+paint_from = 0.1
+paint_out = true
+paint_spiral = 0.5
+glow = 0.1
+glow_color = Color(0.7, 0.76, 0.8, 1)
+
+[sub_resource type="Resource" id="V_wall"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_wall")
+paint_sweep = 1.0
+paint_from = -0.08
+glow = 0.1
+glow_color = Color(0.7, 0.76, 0.8, 1)
+
+[sub_resource type="Resource" id="V_band"]
+script = ExtResource("3_vfx")
+strip = ExtResource("t_bliz")
+glow = 0.0
+glow_color = Color(0.7, 0.76, 0.8, 1)
+
+[sub_resource type="Resource" id="Chop_no_core"]
+script = ExtResource("4_stack")
+enabled = false
+
+[sub_resource type="Resource" id="V_chop"]
+script = ExtResource("3_vfx")
+resource_name = "murongxi chop (blizzard)"
+decal = ExtResource("n_chop")
+decal_size = 300.0
+decal_grow = 1.12
+decal_time = 0.5
+decal_fade_in = 0.03
+decal_align = true
+decal_layers = 1
+paint_sweep = 0.86
+paint_from = -0.43
+glow = 0.1
+glow_color = Color(0.7, 0.76, 0.8, 1)
+stack = SubResource("Chop_no_core")
+
+[sub_resource type="Resource" id="LateInk"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+ground_time = 1.7
+ground_size = 300
+ground_color = Color(1, 1, 1, 0.85)
+ground_art = ExtResource("t_ground")
+
+[sub_resource type="Resource" id="LateStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
+delays = PackedFloat32Array(0.1)
+sizes = PackedFloat32Array(1.0)
+
+[resource]
+script = ExtResource("1_set")
+element = &"blizzard"
+pull = SubResource("Hook")
+slam = SubResource("Slam")
+cone = SubResource("Cone")
+gather = SubResource("Gather")
+gather_r = Vector2(150, 44)
+keep_art = true
+slam_art = SubResource("V_chop")
+art_own_colour = true
+; 효과 볼륨 12-22: 친 뒤 바닥 자국 = 서리 갈라짐 (murongxi 원래 ground.png) — 부채 가운데
+late = SubResource("LateStack")
+late_k = 0.5
+; 효과 볼륨 12-22 (칼 휘두르기 49%→): 부채 옆 칸 채우기 + 칼 휘두르기(V_spin)에 친 뒤 서리 갈라진 바닥 자국 (공용 ART_IF_SET)
+fan_fill = PackedFloat32Array(0.25, 0.6)
+fan_fill_hard = PackedFloat32Array(0.42)
+fan_fill_size = 1.0
+fan_fill_tilt = 0.25
+fan_fill_reach = 1.5
+art_swap = {
+ExtResource("o_spin"): SubResource("V_spin"),
+ExtResource("o_storm"): SubResource("V_storm"),
+ExtResource("o_wall"): SubResource("V_wall"),
+"res://assets/vfx/enemy/murongxi_fx.png@512,512": SubResource("V_band")
+}

@@ -56,7 +56,7 @@ static func edge_mark(d: ArrowDeflectData, ctx: SkillContext, at: Vector2) -> Va
 	if cam == null:
 		return null
 	var half := p.get_viewport().get_visible_rect().size / cam.zoom * 0.5
-	var c := cam.get_screen_center_position()
+	var c := CameraView.center(cam)  # 흔들림 뺀 중심 (12-21)
 	var spot: Variant = edge_point(c, half, at, d.edge_margin)
 	if spot == null:
 		return null

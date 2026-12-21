@@ -28,6 +28,7 @@ func _open(hero: StringName) -> Node:
 	GameSettings.title_seen = true
 	GameSettings.opening_seen = true
 	GameSettings.hero_picked = true
+	GameSettings.coach_seen = true  # 처음 한 번 뜨는 조작 안내 화면(CoachScreen)이 단계 안내를 가리지 않게
 	GameSettings.hero_id = hero
 	GameSettings.hero_stages = {}
 	GameSettings.tutorial_enabled = true

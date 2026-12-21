@@ -43,6 +43,21 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	if main and main.spawner:
 		main.spawner.boss_spawned.connect(func(_b: Enemy) -> void: on_boss())
+	var badge: Variant = main.hud.get(&"badge") if main and main.hud else null  # 영웅 피가 판마다 처음 25% 아래로 (LowHpCue; 시험의 가짜 HUD엔 없음)
+	if badge is HeroBadge:
+		(badge as HeroBadge).low.low_hp_entered.connect(on_low_hp)
+
+
+## 영웅 피가 처음 25% 아래로 (LowHpRefill): 쿨 중이면 바로 다 참 + 빛남 한 번(소리 한 번), 이미 찼으면 빛남만. 단추가 안 보이는 판은 조용히.
+func on_low_hp() -> void:
+	if not rules.active():
+		return
+	var refilled := LowHpRefill.apply(rules, null)["summon"] as bool
+	if not shown():
+		return
+	_flash = 0.35
+	if refilled and Feedback.instance:
+		Feedback.instance.play(&"confirm_kill", 0.1)
 
 
 ## 판이 시작된 뒤 한 번: 주인 영웅 찾기.

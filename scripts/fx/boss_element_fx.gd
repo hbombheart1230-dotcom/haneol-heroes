@@ -98,6 +98,30 @@ static func mark(fx: EnemyFxSet, fr: BossFxFrame) -> SkillVfxData:
 	return w
 
 
+## 친 뒤 바닥 자국 (BossElementSet.late, 12-22 효과 볼륨): 바닥 층에 시차를 두고 깔림.
+static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2) -> void:
+	if not on(fx) or d == null or d.radius <= 0.0 or fx.element_set().late == null:
+		return
+	var pos: Variant = late_pos(fx.element_set(), d, origin, target, aim)
+	var dec := EnemyAttackFx.floor_layer() if pos != null else null
+	if dec != null:
+		VfxStack.play(fx.element_set().late, dec, pos, aim, d.radius * fx.element_set().late_k)
+
+
+## late 자리 (안 깔면 null): late_moves에 없는 기술·그 밖 모양은 null. 온 둘레(360°) 부채꼴은 몸 자리 (12-22 죽림공 대숲 낫질).
+static func late_pos(s: BossElementSet, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2) -> Variant:
+	if not s.late_moves.is_empty() and not s.late_moves.has(d.move_name):
+		return null
+	match int(d.kind):
+		EnemyAttackData.Kind.SLAM:
+			return target
+		EnemyAttackData.Kind.CONE:
+			return origin if d.angle_degrees >= 360.0 else origin + aim * d.radius * EnemyAttackFx.FAN_CENTER_K
+		EnemyAttackData.Kind.SHOCKWAVE:
+			return origin
+	return null
+
+
 ## 이 적의 다음 쓸 쪽 (+1, -1, +1 …).
 static func next_side(e: Node) -> float:
 	var s := float(e.get_meta(SIDE_META)) if e.has_meta(SIDE_META) else -1.0

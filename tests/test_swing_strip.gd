@@ -26,10 +26,25 @@ func test_tail_thins_and_dries_late() -> void:
 	assert_float(sw.alive(sw.life())).is_equal_approx(0.0, 0.001)
 
 
+## 12-21 사용자 '막타는 마무리 한 획': 일필휘지 한 획은 막타 판정 순간이 정점, 크기 부풀림·정점 밝힘 없음.
 func test_final_peaks_on_final_hit() -> void:
 	var f := YiFinisherFrame.get_default()
 	assert_object(f.swing_final).is_not_null()
-	assert_float(f.swing_final.draw).is_greater_equal(0.2)
+	assert_float(f.swing_final.peak_t()).is_equal_approx(f.swing_final.draw, 0.001)
+	assert_float(f.swing_final.width_k).is_equal(1.0)
+	assert_float(f.swing_final.ink_peak).is_equal(0.0)
+
+
+## 12-21 사임당 세부: 먹 밑칠(그림자 판) 없음, 크기 그대로, 먹 용은 값 순위로 칠함, 세 기술 그림은 명도 3단 판 (_sd).
+func test_saimdang_detail_keeps_size() -> void:
+	var f := YiFinisherFrame.get_default()
+	assert_float(f.paint_ink_size).is_equal(1.0)
+	assert_float(f.paint_ink.a).is_equal(0.0)  # 먹 그림자 판 없음 (12-21 촬영: 비낀 어두운 판)
+	assert_bool(f.dragon_rank).is_true()
+	assert_float(f.brush_grow).is_equal(1.0)
+	assert_str(f.clean_dragon.body_tex.resource_path).ends_with("_sd.png")
+	assert_str((load("res://data/vfx/skill/yi_sun_sin_pado.tres") as SkillVfxData).strip.resource_path).ends_with("_sd.png")
+	assert_str((load("res://data/vfx/skill/yi_sun_sin_counter.tres") as SkillVfxData).decal.resource_path).ends_with("_sd.png")
 
 
 ## 나눔 규칙 (12-18): 칠해짐은 맞기 직전까지(판정 = 다 그은 순간), 맞은 뒤엔 꼬리부터 조각조각 끊겨 마름.
@@ -48,10 +63,10 @@ func test_full_at_hit_then_chewed_from_tail() -> void:
 
 
 ## 끝 해일 띠 (12-18 사용자 '막타 큰 덩어리 파도'): 꼬리 0.75 → 머리 1.3, 판정 시간 끝에 다 칠해짐.
+## 12-21 사용자 '14로': 끝 해일 = 20.14 한 장 파도 (물 띠 없음), 띠 값 자체는 그대로 시험.
 func test_wave_band_head_swells() -> void:
-	var f := YiFinisherFrame.get_default()
-	assert_object(f.swing_wave_tex).is_not_null()
-	var sw := f.swing_wave
+	assert_bool(YiSwingStroke.wave_on()).is_false()
+	var sw := load("res://data/heroes/look/yi_swing_wave.tres") as SwingStripData
 	assert_float(sw.profile(1.0)).is_greater(sw.profile(0.3))
 	assert_float(sw.profile(0.3)).is_less(1.0)
 	assert_float(sw.peak_t()).is_equal_approx(sw.draw, 0.001)
@@ -113,7 +128,7 @@ func test_brush_strip_painted_then_lingers() -> void:
 	YiSwingStroke.strip(null, PlaceholderTexture2D.new(), Vector2.ZERO, Vector2(300, 0), 40.0, 0.12, 0.04)
 	var st: Dictionary = fb.decals._strips[-1]
 	assert_float(float(st["reveal"])).is_equal_approx(f.swing_hit.draw, 0.001)
-	assert_float(float(st["life"])).is_equal_approx(f.swing_hit.life(), 0.001)
+	assert_float(float(st["life"])).is_equal_approx(f.swing_hit.draw + 0.12, 0.001)  # 12-21 clean_life: 맞은 뒤 정리판 수명(0.12)만
 	assert_float(f.swing_hit.draw).is_greater_equal(0.2)  # 한 칸에 튀어나오지 않고 0.24초에 그어짐
 	f.swing_cut = keep
 	Feedback.instance = null

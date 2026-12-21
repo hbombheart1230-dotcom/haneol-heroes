@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_stroke.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_reap.png" id="t_reap"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim_hero/reap.png" id="o_reap"]
@@ -52,6 +53,21 @@ paint_out = false
 glow = 0.0
 glow_color = Color(0.42, 0.33, 0.2, 1)
 
+[sub_resource type="Resource" id="LateLeaves"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+ground_time = 1.4
+ground_size = 768
+ground_color = Color(1, 1, 1, 0.75)
+ground_art = ExtResource("t_reap")
+
+[sub_resource type="Resource" id="LateStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("LateLeaves")])
+delays = PackedFloat32Array(0.2)
+sizes = PackedFloat32Array(1.0)
+
 [resource]
 script = ExtResource("1_set")
 element = &"leaves"
@@ -59,6 +75,10 @@ gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
 art_own_colour = true
 art_layers = true
+; 효과 볼륨 12-22: 대숲 낫질만 친 뒤 바닥에 잎 고리가 내려앉음 (낫 고리 그림, 몸 자리, 1.4초에 걸쳐 옅어짐) — 영웅 3·4단계 대비 89/85% → 90% 위
+late = SubResource("LateStack")
+late_k = 0.95
+late_moves = PackedStringArray("대숲 낫질")
 art_swap = {
 ExtResource("o_reap"): SubResource("V_reap")
 }

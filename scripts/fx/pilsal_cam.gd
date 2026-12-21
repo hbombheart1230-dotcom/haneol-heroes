@@ -78,7 +78,7 @@ static func play(want: float) -> float:
 	var base: Vector2 = cam.get_meta(&"base_zoom", cam.zoom)
 	cam.set_meta(&"base_zoom", base)
 	var half := cam.get_viewport_rect().size * 0.5 / maxf(base.x, 0.01)
-	var z := safe_zoom(half, cam.get_screen_center_position(), tells(fb.get_tree()), want, c.edge_margin)
+	var z := safe_zoom(half, CameraView.center(cam), tells(fb.get_tree()), want, c.edge_margin)  # 흔들림 뺀 중심: 확대 값이 판정 화면(CameraView.half)에 들어간다 (12-21)
 	if z < c.min_zoom:
 		cam.set_meta(SKIPPED, int(cam.get_meta(SKIPPED, 0)) + 1)
 		return 0.0
