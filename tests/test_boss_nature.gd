@@ -55,7 +55,26 @@ func test_sets() -> void:
 		assert_object(e.ring).is_null()
 		assert_object(e.cone_art).is_null()
 		assert_object(e.ring_art).is_null()
-		assert_int(e.art_swap.size()).is_equal(0)
+		# 새 그림 (12-21 enemy_art_rules): 갈아 끼우는 본은 모두 제 그림과 결이 있다 (그림 없는 본 = 결만)
+		for k in e.art_swap:
+			var v: SkillVfxData = e.art_swap[k]
+			assert_object(v).override_failure_message("%s %s" % [boss, k]).is_not_null()
+			assert_float(v.paint_sweep).is_greater(0.0)
+
+
+## 오이당 새 이끼 그림 (12-21): 획 몸·침 터짐·착지 고리가 이끼 그림으로, 스위치 지금이면 원래 그림.
+func test_oidang_moss_art() -> void:
+	var e := _fx("oidang").element
+	assert_str(e.slam.body_tex.resource_path).contains("oidang/moss/")
+	var spit := load("res://assets/vfx/enemy/oidang_hero/spit.png") as Texture2D
+	var v := SkillVfxData.new()
+	v.decal = spit
+	assert_str(e.swap_art(v).decal.resource_path).contains("moss_burst")
+	var land := load("res://data/vfx/enemy/oidang_land_mud.tres") as SkillVfxData
+	BossElementSwitch.set_on(false)
+	assert_object(BossElementFx.swap_any(_fx("oidang"), land)).is_same(land)
+	BossElementSwitch.set_on(true)
+	assert_str(BossElementFx.swap_any(_fx("oidang"), land).decal.resource_path).contains("moss_land")
 
 
 ## 등급: 보통(3단) ≤ 어려움·지옥(4단), 획 수·가루 수로만.

@@ -1,14 +1,22 @@
 [gd_resource type="Resource" script_class="BossElementSet" format=3]
 
-; 오이당 이끼 (12-21, 스위치 '대장 원소' 새로): 사임당 틀. 그림은 그대로 (할퀴기 초승달·침 터짐·혀 띠·물바다·진흙 바닥 — 모양·색·크기 같음),
-; 나타나는 방식만 붓으로 그어짐 (oidang_hero_fx·oidang_flood·oidang_phase의 결 paint_*). 이끼 획은 더하기만:
-; 예고 기운 = 탁한 이끼 줄 3(어려움·지옥 4)갈래가 밖에서 몸으로 기어듦. 혀 당기기 = 혀 띠를 따라 이끼 줄 2(3)가닥.
-; 침 뱉기·뛰어 찍기 (내려찍기, 반경 있는 것만) = 맞은 자리에서 이끼가 밖으로 번져 나감 3(4)갈래 + 이끼 가루.
-; 색 = 먹 + 탁한 올리브 이끼 (#2F3A24~#9AA36A) — 사임당 초충도 풀빛(맑은 녹)·보라·빨강 없음. 부채꼴(할퀴기)·둘레는 획 없이 지금 그림 그대로.
+; 오이당 이끼 (12-21, 스위치 '대장 원소' 새로): 사임당 틀 + 새 이끼 그림 (enemy_art_rules 12-21, Codex image_gen 회색 명도 지도 → 이끼 띠로 구움).
+; 획 꼴 = 바닥에 붙어 낮게 물결치며 기는 획 + 바깥 빗살 잔털 (흑백에서도 바람·흙과 갈림).
+; art_swap: 후려치기 할퀴기 → 이끼 ')' 초승달(위 굵게 → 아래 가늘게), 침 터짐 → 한쪽에 몰린 이끼 조각 고리(안 → 밖),
+;   착지 진흙 → 300도 기어 도는 이끼 고리(오른쪽 아래 굵게 시작). 크기·시간은 원래 그림 그대로. 혀 띠·물바다는 그대로 결만.
+; 원소 획 (몸 = moss_stroke): 예고 기운 3(4)갈래 밖 → 몸, 혀를 따라 2(3)가닥, 침·착지 자리에서 3(4)갈래 밖으로 + 이끼 가루.
+; 색 = 먹 + 탁한 올리브 (#0E100B~#CCCEAC) — 사임당 초충도 맑은 풀빛·보라·빨강 없음.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_stroke.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_burst.png" id="t_burst"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_land.png" id="t_land"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_fan.png" id="t_fan"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/spit.png" id="o_spit"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/swipe.png" id="o_swipe"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/ground.png" id="o_ground"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
 
 [sub_resource type="Resource" id="Gather"]
@@ -21,7 +29,7 @@ sweep_k = 1.1
 vary = 0.3
 tail_w = 0.5
 tip_w = 0.3
-tint = Color(0.6, 0.68, 0.4, 0.95)
+tint = Color(0.96, 0.96, 0.92, 0.95)
 grow = 1.0
 start_k = 0.0
 draw_on = 0.24
@@ -42,7 +50,7 @@ twist_turns = 0.35
 twist_amp_k = 0.5
 tail_w = 0.5
 tip_w = 0.35
-tint = Color(0.6, 0.68, 0.4, 0.95)
+tint = Color(0.96, 0.96, 0.92, 0.95)
 grow = 1.1
 start_k = 0.5
 draw_on = 0.2
@@ -67,7 +75,7 @@ sweep_k = 1.2
 vary = 0.2
 tail_w = 0.45
 tip_w = 0.3
-tint = Color(0.6, 0.68, 0.4, 0.95)
+tint = Color(0.96, 0.96, 0.92, 0.95)
 grow = 1.15
 start_k = 0.0
 draw_on = 0.24
@@ -85,6 +93,33 @@ dust_size = Vector2(70, 22)
 dust_by_tier = PackedInt32Array(6, 6, 8, 8, 10)
 dust_tint = Color(0.6, 0.66, 0.42, 0.9)
 
+[sub_resource type="Resource" id="V_burst"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_burst")
+paint_sweep = 1.0
+paint_from = 0.22
+paint_out = true
+glow = 0.0
+glow_color = Color(0.34, 0.37, 0.24, 1)
+
+[sub_resource type="Resource" id="V_fan"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_fan")
+paint_sweep = 0.36
+paint_from = -0.19
+paint_out = false
+glow = 0.0
+glow_color = Color(0.34, 0.37, 0.24, 1)
+
+[sub_resource type="Resource" id="V_land"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_land")
+paint_sweep = 0.95
+paint_from = 0.125
+paint_out = false
+glow = 0.0
+glow_color = Color(0.34, 0.37, 0.24, 1)
+
 [resource]
 script = ExtResource("1_set")
 element = &"moss"
@@ -92,3 +127,8 @@ pull = SubResource("Tongue")
 slam = SubResource("Spread")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
+art_swap = {
+ExtResource("o_spit"): SubResource("V_burst"),
+ExtResource("o_swipe"): SubResource("V_fan"),
+ExtResource("o_ground"): SubResource("V_land")
+}

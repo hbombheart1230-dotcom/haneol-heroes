@@ -116,7 +116,8 @@ func _hop_landed() -> void:
 	if GameTime.clock.is_valid():
 		return
 	if data.hop_land_vfx:
-		Feedback.vfx_burst(BossBrush.adopt(data.hop_land_vfx, boss.data.attack_fx if boss.data else null), boss.global_position, Vector2.UP)  # 원소 새로면 붓으로 그어짐
+		var fx: EnemyFxSet = boss.data.attack_fx if boss.data else null  # 원소 새로면 원소 그림으로 바꿔 붓으로 그어짐
+		Feedback.vfx_burst(BossBrush.adopt(BossElementFx.swap_any(fx, data.hop_land_vfx), fx), boss.global_position, Vector2.UP)
 	if data.hop_land_shake > 0.0:
 		Feedback.shake(data.hop_land_shake)
 	if data.hop_land_sfx != &"" and Feedback.instance:
