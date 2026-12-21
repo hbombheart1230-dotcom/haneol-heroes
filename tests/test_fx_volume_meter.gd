@@ -61,3 +61,11 @@ func test_percent_against_table() -> void:
 	var p := t.percent({"peak": 0.2, "mean": 0.1, "vis": 1.0, "hold": 0.5, "inten": 0.3, "volume": 0.1}, 3)
 	assert_float(p["volume"]).is_equal_approx(50.0, 0.01)
 	assert_float(p["peak"]).is_equal_approx(50.0, 0.01)
+
+
+func test_whole_screen_tint_is_not_fx() -> void:
+	var base := Image.create(64, 64, false, Image.FORMAT_RGB8)
+	base.fill(Color(0.5, 0.5, 0.5))
+	var img := Image.create(64, 64, false, Image.FORMAT_RGB8)
+	img.fill(Color(0.3, 0.3, 0.3))  # 화면 전체가 어두워짐: 효과 아님
+	assert_float(FxVolumeMeter.measure(img, base)["area"]).is_equal(0.0)

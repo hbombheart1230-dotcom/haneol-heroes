@@ -141,22 +141,21 @@ static func measure(img: Image, base: Image) -> Dictionary:
 
 ## 채널마다 (지금 - 바탕)의 가운데 값 (화면 절반 넘게 덮지 않은 그림은 0에 가깝고, 화면 전체 물듦은 그 몫).
 static func _tint(pa: PackedByteArray, pb: PackedByteArray, w: int, h: int) -> Vector3i:
-	var hist := [PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
-	for c in 3:
-		(hist[c] as PackedInt32Array).resize(511)
+	var hist := PackedInt32Array()  # 채널마다 511칸 (차이 -255~255), 한 줄로 (배열 속 PackedInt32Array는 값 복사라 크기가 안 붙는다)
+	hist.resize(511 * 3)
 	var cnt := 0
 	for y in range(0, h, STEP * 2):
 		var row := y * w * 3
 		for x in range(0, w, STEP * 2):
 			var i := row + x * 3
 			for c in 3:
-				hist[c][pa[i + c] - pb[i + c] + 255] += 1
+				hist[c * 511 + pa[i + c] - pb[i + c] + 255] += 1
 			cnt += 1
 	var med := Vector3i.ZERO
 	for c in 3:
 		var acc := 0
 		for v in 511:
-			acc += hist[c][v]
+			acc += hist[c * 511 + v]
 			if acc * 2 >= cnt:
 				med[c] = v - 255
 				break
