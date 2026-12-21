@@ -6,7 +6,7 @@ extends RefCounted
 ## 그리기 호출: 띠 하나에 묶음 하나 (예전 가는 테와 같음). 판정·예고 시간·채움 없음은 그대로, 그림만.
 
 ## 세 겹 굵기 (brush_width × thin_width 기준): 한지 밑획은 이만큼 더 넓게, 인주는 이 몫.
-const UNDER_K := 1.7
+const UNDER_K := 1.35
 const SEAL_K := 0.7
 
 
@@ -39,7 +39,7 @@ static func build(pts: PackedVector2Array, s: TelegraphStyleData, seed: float) -
 	var w := s.brush_width * s.thin_width
 	var inward := TelegraphPaint._inward(pts)
 	var layers := [  # [굵기, 색]
-		[w * UNDER_K, Color(Ink.PAPER, maxf(s.under_alpha, s.halo_alpha * 0.6))],
+		[w * UNDER_K, Color(Ink.PAPER, s.under_alpha)],
 		[w * SEAL_K, Color(s.seal_bright, s.seal_band_alpha * s.thin_alpha)],
 		[w, Color(s.ink_color.lerp(s.seal_dull, s.rim_tint), s.brush_alpha * s.thin_alpha)],
 	]
