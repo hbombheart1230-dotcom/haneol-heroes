@@ -30,6 +30,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	BossElementSwitch.set_on(_was)
+	EnemyFxSet.stage_now = null
 
 
 func _fx(boss: String) -> EnemyFxSet:
@@ -126,3 +127,26 @@ func test_palette() -> void:
 				var purple: bool = c.s > 0.12 and c.h > 0.7 and c.h < 0.95
 				var red: bool = c.s > 0.12 and (c.h < 0.04 or c.h >= 0.95)
 				assert_bool(purple or red).override_failure_message("%s %s" % [boss, c]).is_false()
+
+
+## 무대 원소 (12-21 나안): 세 장 무대가 제 대장 원소를 갖고, 공용 정예·중장 벌은 그것을 빌린다.
+func test_stage_element_borrowed() -> void:
+	var pairs := {"chochungdo": &"moss", "chochungdo2_garden": &"leaves", "mukpodo_garden": &"bees"}
+	for id: String in pairs:
+		var st := load("res://data/stages/%s.tres" % id) as StageTheme
+		assert_object(st.element).is_not_null()
+		assert_str(String(st.element.element)).is_equal(String(pairs[id]))
+		EnemyFxSet.stage_now = st.element
+		for p in ["res://data/vfx/enemy/garden_fx.tres", "res://data/vfx/enemy/garden_mid_fx.tres"]:
+			var fx := load(p) as EnemyFxSet
+			assert_bool(fx.stage_element).is_true()
+			assert_object(fx.element_set()).is_same(st.element)
+	EnemyFxSet.stage_now = null
+
+
+## 착지 그림 (오이당 뛰어 찍기·깡충 쿵): 붓 결이 있어 BossBrush.adopt로 그어진다.
+func test_landing_drawn_on() -> void:
+	for p in ["res://data/vfx/enemy/oidang_land_mud.tres", "res://data/vfx/enemy/oidang_hop_thud.tres"]:
+		var v := load(p) as SkillVfxData
+		assert_float(v.paint_sweep).is_greater(0.0)
+		assert_bool(v.paint_out).is_true()
