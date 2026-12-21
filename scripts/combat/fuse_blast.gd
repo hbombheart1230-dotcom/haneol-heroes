@@ -111,9 +111,19 @@ func _strike() -> void:
 
 
 ## 터짐 그림 자리: 머리 위로 솟은 통 자리 (FuseArt, 12-22 '나'), 그림 없는 판(시뮬)은 판정 중심. 판정은 늘 이 노드 자리.
+## 가까이 붙으면 거인 머리 위가 화면 밖이라 — 화면 안 (가장자리 blast_view_margin px 안쪽)으로 당긴다 (폭발이 안 보이면 안 됨).
 func blast_at() -> Vector2:
 	var art := MetaRef.live(source, FuseArt.META) as FuseArt
-	return art.keg_at if art and art.keg_at != null else global_position
+	if art == null or art.keg_at == null:
+		return global_position
+	var at: Vector2 = art.keg_at
+	var vp := get_viewport()
+	if vp == null:
+		return at
+	var view := (vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()).grow(-data.blast_view_margin)
+	if view.size.x <= 0.0 or view.size.y <= 0.0:
+		return at
+	return Vector2(clampf(at.x, view.position.x, view.end.x), clampf(at.y, view.position.y, view.end.y))
 
 
 ## 봇 (stage_sim._dodge_hazard): 남은 시간이 bot_lead 이하이고 원(+몸) 안이면 바깥쪽, 아니면 0.
