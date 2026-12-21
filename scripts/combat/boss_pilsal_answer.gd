@@ -167,7 +167,9 @@ static func view_rect() -> Rect2:
 	if tree == null or tree.root == null:
 		return Rect2()
 	var vp := tree.root.get_viewport()  # 캔버스 변환으로 (카메라를 Feedback이 못 쥔 판에서도, 12-18 와키 안내와 같은 탈)
-	var r := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
+	var r := CameraView.rect(vp)  # 흔들림 뺀 화면 (연출이 판정에 새지 않게, 12-21)
+	if r.size == Vector2.ZERO:
+		r = vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
 	var size := r.size
 	return Rect2(r.position + Vector2(54, size.y * 0.2), r.size - Vector2(108, size.y * 0.36))
 

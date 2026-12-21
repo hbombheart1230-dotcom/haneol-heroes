@@ -233,4 +233,4 @@ static func view_of(e: Enemy) -> Rect2:
 	if cam == null:
 		return Rect2()
 	var half := e.get_viewport().get_visible_rect().size / cam.zoom * 0.5
-	return Rect2(cam.get_screen_center_position() - half, half * 2.0)
+	return Rect2(CameraView.center(cam) - half, half * 2.0)  # 흔들림 뺀 중심 (연출이 판정에 새지 않게, 12-21)
