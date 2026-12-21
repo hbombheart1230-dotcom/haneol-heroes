@@ -15,8 +15,8 @@
 script = ExtResource("att_script")
 bone = "Spine02"
 texture = ExtResource("keg_tex")
-height = 0.75
-offset = Vector3(0.3, 0.35, -0.1)
+height = 0.6
+offset = Vector3(0.2, 0.05, -0.3)
 
 [sub_resource type="Resource" id="Embers"]
 script = ExtResource("ember_script")
