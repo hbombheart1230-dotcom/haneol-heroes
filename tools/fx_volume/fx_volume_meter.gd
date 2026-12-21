@@ -27,6 +27,8 @@ static func freeze_view(main: Node) -> void:
 	var cam := main.get_node_or_null("Player/Camera2D") as Camera2D
 	if cam == null:
 		return
+	cam.reset_smoothing()  # 12-22: 부드러운 따라감이 아직 덜 와서 화면이 영웅 밖에 섰음 (명량 구루시마 — 싸움이 화면 왼쪽 밖, 뱃칼 7%)
+	cam.force_update_scroll()
 	var at := cam.get_screen_center_position()
 	cam.position_smoothing_enabled = false
 	cam.top_level = true
