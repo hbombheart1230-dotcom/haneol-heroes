@@ -17,6 +17,7 @@ import statistics
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -86,12 +87,19 @@ def build(a) -> None:
         for p, patch in files.items():
             p.write_bytes(patch(saved[p].decode("utf-8")).encode("utf-8"))
         subprocess.run([a.godot, "--headless", "--path", str(ROOT), "--import"], check=True)
-        subprocess.run([a.godot, "--headless", "--path", str(ROOT), "--export-debug", "Android", str(APK)], check=True)
+        try:  # Godot이 내보내기를 끝내고(DONE) 끝나지 않고 멈추는 일이 있다 (12-20·12-21): 시간이 지나면 끊고 APK가 있으면 그대로 쓴다
+            subprocess.run([a.godot, "--headless", "--path", str(ROOT), "--export-debug", "Android", str(APK)], check=True, timeout=a.export_timeout)
+        except subprocess.TimeoutExpired:
+            print(f"내보내기가 {a.export_timeout}s 안에 안 끝남 — APK가 있으면 그대로 쓴다")
     finally:
         for p, data in saved.items():
             p.write_bytes(data)
     if not APK.exists():
         raise SystemExit("APK가 안 만들어짐")
+    try:  # 끊긴 내보내기의 반쪽 APK는 끝의 목차가 없어 열리지 않는다
+        zipfile.ZipFile(APK).close()
+    except zipfile.BadZipFile:
+        raise SystemExit("APK가 덜 써짐 (내보내기 중간에 끊김)")
     print(APK, f"{APK.stat().st_size / 1e6:.0f}MB")
 
 
@@ -310,6 +318,7 @@ def main() -> None:
     b.add_argument("--godot", required=True)
     b.add_argument("--release-template", help="출시 엔진으로 잴 때: android_release.apk 자리")
     b.add_argument("--real-time", action="store_true", help="--fixed-fps 없이 (판마다 다른 싸움)")
+    b.add_argument("--export-timeout", type=int, default=2700, help="내보내기 최대 초 (넘으면 끊고 APK 확인)")
     r = sub.add_parser("run")
     r.add_argument("--stages", default="hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo")
     r.add_argument("--difficulty", default="normal", choices=["normal", "hard", "hell"])
