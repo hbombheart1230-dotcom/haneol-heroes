@@ -29,10 +29,13 @@
 script = ExtResource("3_vfx")
 count = 0
 gold_ring = false
-ground_time = 1.6
-ground_size = 300
-ground_color = Color(1, 1, 1, 0.8)
-ground_art = ExtResource("t_mark")
+decal = ExtResource("t_mark")
+decal_size = 300
+decal_grow = 1.1
+decal_time = 1.2
+decal_fade_in = 0.08
+decal_layers = 1
+art_fill = 0.9
 
 [sub_resource type="Resource" id="LateStack"]
 script = ExtResource("4_stack")
@@ -98,7 +101,7 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 [sub_resource type="Resource" id="Hook"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-width_px = 90.0
+width_px = 140.0
 radius_k = 1.0
 twist_turns = 0.35
 twist_amp_k = 0.3
@@ -107,7 +110,7 @@ tip_w = 0.35
 grow = 1.1
 start_k = 0.5
 draw_on = 0.2
-hold = 0.1
+hold = 0.45
 dry = 0.2
 thin_to = 0.7
 strokes_by_tier = PackedInt32Array(2, 2, 2, 2, 3)
@@ -122,7 +125,7 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 [sub_resource type="Resource" id="Flag"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-width_px = 75.0
+width_px = 110.0
 radius_k = 0.7
 ring_span = Vector2(0.5, 0.8)
 vary = 1.0
@@ -132,7 +135,7 @@ tip_w = 0.3
 grow = 1.15
 start_k = 0.0
 draw_on = 0.24
-hold = 0.2
+hold = 0.45
 dry = 0.4
 travel = 0.5
 travel_time = 0.2
@@ -201,10 +204,24 @@ glow_color = Color(0.71, 0.75, 0.79, 1)
 decal_layers = 1
 ink_shadow = Color(0.04, 0.04, 0.04, 0.92)
 ink_shadow_size = 1.05
-ground_time = 0.45
-ground_size = 240.0
-ground_art = ExtResource("t_mark")
-ground_color = Color(0.75, 0.8, 0.85, 0.85)
+
+[sub_resource type="Resource" id="NowInk"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+decal = ExtResource("t_mark")
+decal_size = 260
+decal_grow = 1.1
+decal_time = 0.5
+decal_fade_in = 0.08
+decal_layers = 1
+art_fill = 0.9
+
+[sub_resource type="Resource" id="NowStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("NowInk")])
+delays = PackedFloat32Array(0.12)
+sizes = PackedFloat32Array(1.0)
 
 [resource]
 script = ExtResource("1_set")
@@ -221,12 +238,18 @@ fan_fill_tilt = 0.25
 fan_fill_reach = 1.5
 fan_late = SubResource("LateStack")
 art_layers = true
+late = SubResource("NowStack")
+late_k = 0.6
+late_moves = PackedStringArray("군기 꽂기", "갈고리 끝 베기")
 art_size_mul = {
-ExtResource("o_hook"): 1.5,
-ExtResource("o_snap"): 2.2
+ExtResource("o_flag"): 1.3,
+ExtResource("o_hook"): 2.0,
+ExtResource("o_snap"): 1.6
 }
 art_life_mul = {
-ExtResource("o_snap"): 1.4
+ExtResource("o_flag"): 1.3,
+ExtResource("o_hook"): 1.4,
+ExtResource("o_snap"): 1.6
 }
 art_swap = {
 ExtResource("o_slash"): SubResource("V_fan"),
