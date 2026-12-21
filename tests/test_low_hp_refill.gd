@@ -66,8 +66,9 @@ func test_ally_unused_is_left_alone() -> void:
 
 func test_ally_with_recharge_uses_refills_the_spent_one() -> void:
 	var a := _ally(2)
-	a.use()
-	a.use()
+	assert_bool(a.use()).is_true()
+	a.tick(30.0)  # 다시 참
+	assert_bool(a.use()).is_true()
 	assert_int(a.left()).is_equal(0)
 	assert_bool(a.refill()).is_true()
 	assert_int(a.left()).is_equal(1)
