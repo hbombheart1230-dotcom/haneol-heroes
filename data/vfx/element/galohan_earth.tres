@@ -17,8 +17,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/ground_burst.png" id="n_ground"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/chop.png" id="n_chop"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/lasso.png" id="n_lasso"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/ride.png" id="o_ride"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/ride.png" id="n_ride"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -167,10 +165,6 @@ paint_sweep = 1.0
 paint_from = 0.15
 
 
-[sub_resource type="Resource" id="N_ride"]
-script = ExtResource("3_vfx")
-strip = ExtResource("n_ride")
-
 [resource]
 script = ExtResource("1_set")
 element = &"earth"
@@ -185,6 +179,5 @@ art_swap = {
 ExtResource("o_ground"): SubResource("N_ground"),
 ExtResource("o_chop"): SubResource("N_chop"),
 ExtResource("o_hoof"): SubResource("N_hoof"),
-ExtResource("o_lasso"): SubResource("N_lasso"),
-ExtResource("o_ride"): SubResource("N_ride")
+ExtResource("o_lasso"): SubResource("N_lasso")
 }

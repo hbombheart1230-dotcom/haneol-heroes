@@ -11,7 +11,7 @@ const SETS := {
 }
 const STROKES := ["element/fire_stroke", "element/earth_stroke", "element/earth_dust", "element/iron_stroke", "element/powder_stroke",
 	"shimazu/fire/fire_stroke", "shimazu/fire/siege_ring", "shimazu/fire/planks_ring", "shimazu/fire/burst", "shimazu/fire/crescent",
-	"shimazu/fire/aura", "galohan/earth/earth_stroke", "galohan/earth/earth_dust", "galohan/earth/hoof_ring", "galohan/earth/ground_burst", "galohan/earth/chop", "galohan/earth/lasso", "shimazu/fire/rush_band", "shimazu/fire/cut", "shimazu/fire/slash", "shimazu/fire/break_ring", "shimazu/fire/post", "oshiwake/iron/cut", "oshiwake/iron/gong_band", "soda/powder/sweep", "soda/powder/sweep_mark", "soda/powder/snare", "galohan/earth/ride",
+	"shimazu/fire/aura", "galohan/earth/earth_stroke", "galohan/earth/earth_dust", "galohan/earth/hoof_ring", "galohan/earth/ground_burst", "galohan/earth/chop", "galohan/earth/lasso", "shimazu/fire/cut", "shimazu/fire/slash", "shimazu/fire/break_ring", "shimazu/fire/post", "oshiwake/iron/cut", "soda/powder/sweep", "soda/powder/sweep_mark",
 	"oshiwake/iron/iron_stroke", "oshiwake/iron/gong_ring", "oshiwake/iron/ground_burst", "oshiwake/iron/arrow_ring", "oshiwake/iron/wall",
 	"oshiwake/iron/burst", "oshiwake/iron/aura", "oshiwake/iron/crescent",
 	"soda/powder/powder_stroke", "soda/powder/smoke_ring", "soda/powder/jar_ring", "soda/powder/burst", "soda/powder/crescent", "soda/powder/aura"]
@@ -110,18 +110,6 @@ func test_new_art_swaps_texture_only() -> void:
 			assert_float(v.paint_sweep).is_greater(0.0)
 			assert_object(v.ramp).is_null()  # 제 색 (벌 틀 띠로 다시 칠하지 않음)
 			assert_bool(v.has_meta(BossElementSet.OWN_COLOUR)).is_true()
-
-
-## 띠 그림 (12-21 2차 시마즈 돌진 띠): strip만 새 그림, 띠 색도 제 색.
-func test_new_strip_art() -> void:
-	BossElementSwitch.set_on(true)
-	var src := SkillVfxData.new()
-	src.strip = load("res://assets/vfx/enemy/shimazu_hero/rush_band.png") as Texture2D
-	src.ramp = VfxRamp.new()
-	var v := BossElementFx.swap(_fx("shimazu"), EnemyFxSet.Slot.STRIKE, src)
-	assert_object(v.strip).is_same(load("res://assets/vfx/enemy/shimazu/fire/rush_band.png"))
-	assert_object(v.decal).is_null()
-	assert_object(v.ramp).is_null()
 
 
 ## 시마즈 사지 고리 (12-21 art_layers): 원래 6조각으로 흩어져 끝 칸에 통째 사라지던 것 → 새 고리는 조각 없이 꼬리부터 마름. 겹 수·먹 그림자는 원래와 같음.

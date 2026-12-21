@@ -21,8 +21,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/sweep.png" id="n_sweep"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/tsushima_hero/sweep_mark.png" id="o_mark"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/sweep_mark.png" id="n_mark"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/tsushima_hero/snare.png" id="o_snare"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/snare.png" id="n_snare"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -190,10 +188,6 @@ decal = ExtResource("n_mark")
 paint_sweep = 0.86
 paint_from = -0.43
 
-[sub_resource type="Resource" id="N_snare"]
-script = ExtResource("3_vfx")
-strip = ExtResource("n_snare")
-
 [resource]
 script = ExtResource("1_set")
 element = &"powder"
@@ -211,6 +205,5 @@ art_swap = {
 ExtResource("o_sweep"): SubResource("N_sweep"),
 ExtResource("o_jar"): SubResource("N_jar"),
 ExtResource("o_smoke"): SubResource("N_smoke"),
-ExtResource("o_mark"): SubResource("N_mark"),
-ExtResource("o_snare"): SubResource("N_snare")
+ExtResource("o_mark"): SubResource("N_mark")
 }
