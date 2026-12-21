@@ -79,9 +79,9 @@ static func difficulty(m, st: StageTheme) -> void:
 	var boss: EnemyData = st.boss if st.boss else m.spawner.boss_data
 	if st.boss:  # 무작위 기술 뽑기 (난이도 단계별 뽑을 수, 보통 0 = 그대로). 단계 배율 전에 더해 같이 오른다
 		boss = BossModePick.apply(boss)  # 와키자카 시험 설정 (지금·빠름·아주 빠름, 12-10) — 뽑기 전에
-		boss = BossSpeed.apply(boss)  # 대장 빠르기 (모든 대장, 와키 설정 숫자, 12-17) — 20.10 와키 아주 빠름과 같은 자리
 		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m), maxi(BossDraw.level_of(m), 0))
 		boss = BossLevels.apply(boss, maxi(BossDraw.level_of(m), 0))  # 간판 기술 어려움·지옥판 (AttackLevelData) + 단계별 이어치기 떼기 (follow_min_level, 보통도 사본일 수 있음)
+		boss = BossSpeed.apply(boss)  # 대장 빠르기 (보통·빠르게·아주 빠르게 곱하기, 12-17 첫 나눔 → 12-21 되돌림) — 뽑힌 기술·난이도판까지
 	m.spawner.boss_data = StatBands.scaled(m.difficulty.scaled(boss, tier), sid, dif)  # 영웅 배율 × 단계 × 능력치 배율
 	_difficulty_level(m)
 	m.spawner.interval_start = m._base_spawn["start"] * m.difficulty.interval(tier)
