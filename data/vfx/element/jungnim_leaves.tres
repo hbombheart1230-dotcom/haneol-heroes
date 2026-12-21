@@ -2,7 +2,7 @@
 
 ; 죽림공 낙엽 (12-21, 스위치 '대장 원소' 새로): 사임당 틀 + 새 낙엽 그림 (enemy_art_rules, Codex image_gen 회색 명도 → 마른 잎 띠로 구움).
 ; 획 꼴 = 붓을 눕혀 눌렀다 뗀 잎 꼴 획들이 한 곡선을 따라 돌며 작아짐 (흑백에서도 얼음·바람과 갈림). 원소 획 몸 = leaf_stroke.
-; art_swap: 낫 고리(reap.png — 덮치기 끝·대숲 낫질·단계 넘김이 같이 씀) → leaf_reap (r2: 겹친 잎 획으로 된 굵은 낫 고리, 3시 굵게 → 시계 방향, 고리 끝 = 판정 끝까지 잘라 맞춤).
+; art_swap: 낫 고리(reap.png — 덮치기 끝·대숲 낫질·단계 넘김이 같이 씀) → leaf_reap (r3: 겹친 잎 획의 굵은 낫 고리, 6시 굵게 → 시계 방향 — 덮치기 두 고리가 가는 쪽끼리 만나게; 고리 끝 = 판정 끝).
 ; 베기 초승달·덮치기 띠·낚아채기 띠·대숲 바닥은 그대로,
 ; 나타나는 방식만 붓으로 그어짐 (jungnim_hero_fx·jungnim_reap 결 paint_*). 낙엽 획은 더하기만: 예고 기운 = 마른 잎 줄 3(어려움·지옥 4)갈래가
 ; 밖에서 몸으로 휘어 모이고 잎 가루가 흩날림. 부채꼴·띠 기술은 획 없이 지금 그림 그대로 (판정 그대로).
@@ -47,7 +47,7 @@ dust_life = Vector2(0.4, 0.7)
 script = ExtResource("3_vfx")
 decal = ExtResource("t_reap")
 paint_sweep = 0.85
-paint_from = 0.0
+paint_from = 0.25
 paint_out = false
 glow = 0.0
 glow_color = Color(0.42, 0.33, 0.2, 1)
