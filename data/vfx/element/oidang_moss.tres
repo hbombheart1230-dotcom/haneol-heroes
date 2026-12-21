@@ -6,6 +6,7 @@
 ;   착지 진흙 → 300도 기어 도는 이끼 고리(오른쪽 아래 굵게 시작). 크기·시간은 원래 그림 그대로. 혀 띠·물바다는 그대로 결만.
 ; 원소 획 (몸 = moss_stroke): 예고 기운 3(4)갈래 밖 → 몸, 혀를 따라 2(3)가닥, 침·착지 자리에서 3(4)갈래 밖으로 + 이끼 가루.
 ; 색 = 먹 + 탁한 올리브 (#0E100B~#CCCEAC) — 사임당 초충도 맑은 풀빛·보라·빨강 없음.
+; 정예·중장 (12-22): 원소 없는 사임당 장 정예·중장 벌(garden_fx·garden_mid_fx, stage_element)이 이 판 무대 원소로 이 벌을 빌린다 — 정원 아틀라스 조각(초승달·터짐·띠·착지 기운)을 이끼 초승달·이끼 터짐·이끼 띠·이끼 고리로. 대장은 이 조각을 안 쓰니 대장 그대로. 등급은 틀(정예 1·중장 2, 어려움 +1)이 낮춘다.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
@@ -124,6 +125,11 @@ glow_color = Color(0.34, 0.37, 0.24, 1)
 decal_layers = 1
 ink_shadow = Color(0, 0, 0, 0.35)
 
+[sub_resource type="Resource" id="V_band"]
+script = ExtResource("3_vfx")
+strip = ExtResource("t_band")
+glow = 0.0
+
 [resource]
 script = ExtResource("1_set")
 element = &"moss"
@@ -136,5 +142,9 @@ art_layers = true
 art_swap = {
 ExtResource("o_spit"): SubResource("V_burst"),
 ExtResource("o_swipe"): SubResource("V_fan"),
-ExtResource("o_ground"): SubResource("V_land")
+ExtResource("o_ground"): SubResource("V_land"),
+"res://assets/vfx/enemy/garden_fx.png@0,512": SubResource("V_fan"),
+"res://assets/vfx/enemy/garden_fx.png@512,0": SubResource("V_burst"),
+"res://assets/vfx/enemy/garden_fx.png@512,512": SubResource("V_band"),
+"res://assets/vfx/enemy/garden_fx.png@0,0": SubResource("V_land")
 }

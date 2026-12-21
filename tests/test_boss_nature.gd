@@ -190,3 +190,18 @@ func test_mukpo_bee_art() -> void:
 		var v := SkillVfxData.new()
 		v.decal = load("res://assets/vfx/enemy/mukpo_hero/" + pair[0]) as Texture2D
 		assert_str(e.swap_art(v).decal.resource_path).contains(pair[1])
+
+
+## 정예·중장 (12-22): 무대 원소가 정원 아틀라스 조각(초승달·터짐·띠·착지 기운)을 제 원소 그림으로 바꾼다 — 크기·시간은 그대로.
+func test_troop_garden_art_swapped() -> void:
+	var dirs := {"chochungdo": "oidang/moss/", "chochungdo2_garden": "jungnim/leaves/", "mukpodo_garden": "mukpo/bees/"}
+	var fx := load("res://data/vfx/enemy/garden_fx.tres") as EnemyFxSet
+	var cuts: Array[SkillVfxData] = [fx.strike[3], fx.impact[0], fx.strike[4], fx.landing]
+	for id: String in dirs:
+		var el := (load("res://data/stages/%s.tres" % id) as StageTheme).element
+		for v in cuts:
+			var w := el.swap_art(v)
+			var t: Texture2D = w.decal if w.decal else w.strip
+			assert_str(t.resource_path).override_failure_message("%s %s" % [id, v.get_scene_unique_id()]).contains(dirs[id])
+			assert_float(w.decal_size).is_equal(v.decal_size)
+			assert_float(w.decal_time).is_equal(v.decal_time)
