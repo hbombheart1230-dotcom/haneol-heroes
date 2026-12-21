@@ -195,7 +195,7 @@ static func _parts(cells: PackedInt32Array, gw: int, gh: int, total: int) -> int
 	return count
 
 
-## 모은 칸들의 요약: peak·mean(보인 칸 평균 넓이)·vis(초)·inten·ink/color/light(몫)·parts(최고 칸)·volume.
+## 모은 칸들의 요약: peak·mean(보인 칸 평균 넓이)·vis(초, 화면 1% 넘게)·hold(초, 최고 넓이 절반 넘게)·inten·ink/color/light(몫)·parts(최고 칸)·volume.
 func summary() -> Dictionary:
 	var peak := 0.0
 	var pk := 0
@@ -220,12 +220,16 @@ func summary() -> Dictionary:
 			area_sum += float(r["area"])
 			inten_sum += float(r["inten"])
 	var px := maxf(dark + mid + light, 1.0)
-	return {"peak": peak, "mean": area_sum / maxf(shown, 1.0), "vis": shown * dt, "inten": inten_sum / maxf(shown, 1.0),
+	var held := 0  # 본 그림 시간: 최고 넓이의 절반 넘게 덮은 칸 (바닥 자국이 오래 남아 '보인 초'는 재는 창 끝까지 찼다)
+	for r: Dictionary in rows:
+		if float(r["area"]) >= peak * 0.5 and peak > 0.0:
+			held += 1
+	return {"peak": peak, "mean": area_sum / maxf(shown, 1.0), "vis": shown * dt, "hold": held * dt, "inten": inten_sum / maxf(shown, 1.0),
 		"ink": dark / px, "color": mid / px, "light": light / px,
 		"parts": int(rows[pk]["parts"]) if rows.size() > 0 else 0, "volume": vol}
 
 
 ## 한 줄 (로그·표에 붙여 넣기).
 static func line(s: Dictionary) -> String:
-	return "peak %.3f mean %.3f vis %.2f inten %.3f ink %.2f color %.2f light %.2f parts %d volume %.4f" % [
-		s["peak"], s["mean"], s["vis"], s["inten"], s["ink"], s["color"], s["light"], s["parts"], s["volume"]]
+	return "peak %.3f mean %.3f vis %.2f hold %.2f inten %.3f ink %.2f color %.2f light %.2f parts %d volume %.4f" % [
+		s["peak"], s["mean"], s["vis"], s["hold"], s["inten"], s["ink"], s["color"], s["light"], s["parts"], s["volume"]]

@@ -1,7 +1,13 @@
 [gd_resource type="Resource" script_class="FxVolumeTable" format=3]
 
-; 영웅 기술 효과 볼륨 기준표 (칸 = 단계 0~4, 영웅 4명 × 기술 4개 평균). 다시 재는 법: docs/fx_volume.md.
+; 영웅 기술 효과 볼륨 기준표 (칸 = 단계 0~4, 영웅 4명 × 기술 4개 가운데 값). 다시 재는 법: docs/fx_volume.md.
 [ext_resource type="Script" path="res://tools/fx_volume/fx_volume_table.gd" id="1_t"]
 
 [resource]
 script = ExtResource("1_t")
+peak = PackedFloat32Array(0.00000, 0.06400, 0.08800, 0.13450, 0.14900)
+mean = PackedFloat32Array(0.00000, 0.03500, 0.03950, 0.05800, 0.06250)
+vis = PackedFloat32Array(0.00000, 1.23500, 2.20000, 2.20000, 2.16500)
+inten = PackedFloat32Array(0.00000, 0.34500, 0.35350, 0.34850, 0.34600)
+volume = PackedFloat32Array(0.00000, 0.02325, 0.02995, 0.03960, 0.03970)
+measured_at = "2026-12-21 test/21 e7bda1f6 (영웅 4명 × 칸 4개, 360x640, 33ms)"

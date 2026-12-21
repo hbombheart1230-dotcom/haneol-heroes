@@ -39,6 +39,7 @@ func test_two_patches_two_parts_and_summary() -> void:
 	assert_float(s["light"]).is_equal(1.0)
 	assert_float(s["vis"]).is_equal_approx(m.dt, 0.0001)
 	assert_float(s["volume"]).is_greater(0.0)
+	assert_float(s["hold"]).is_equal_approx(m.dt, 0.0001)
 
 
 func test_grade_rule() -> void:
@@ -57,6 +58,6 @@ func test_percent_against_table() -> void:
 	var t := FxVolumeTable.new()
 	t.volume = PackedFloat32Array([0, 0, 0, 0.2, 0])
 	t.peak = PackedFloat32Array([0, 0, 0, 0.4, 0])
-	var p := t.percent({"peak": 0.2, "mean": 0.1, "vis": 1.0, "inten": 0.3, "volume": 0.1}, 3)
+	var p := t.percent({"peak": 0.2, "mean": 0.1, "vis": 1.0, "hold": 0.5, "inten": 0.3, "volume": 0.1}, 3)
 	assert_float(p["volume"]).is_equal_approx(50.0, 0.01)
 	assert_float(p["peak"]).is_equal_approx(50.0, 0.01)
