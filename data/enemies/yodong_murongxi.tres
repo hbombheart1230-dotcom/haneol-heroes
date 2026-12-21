@@ -171,6 +171,7 @@ follow_up = SubResource("M_chop")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "pull")
 resource_name = "read_far"
+move_name = "갈고리 당기기"
 
 [sub_resource type="Resource" id="M_wall"]
 script = ExtResource("2_attack")
