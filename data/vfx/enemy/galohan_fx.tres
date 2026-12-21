@@ -11,8 +11,10 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/galohan_hoof.tres" id="h_hoof"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/ground.png" id="fresh_mark"]
+[ext_resource type="Resource" path="res://data/vfx/element/galohan_earth.tres" id="element"]
 [resource]
 script = ExtResource("1_set")
+element = ExtResource("element")
 frame = ExtResource("frame")
 frame_ramp = ExtResource("frame_ramp")
 ground_tint = Color(0.09, 0.1, 0.07, 0.8)

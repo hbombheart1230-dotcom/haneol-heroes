@@ -12,7 +12,7 @@ const BossEntryTrace := preload("res://tools/bench/boss_entry_trace.gd")
 const BenchSeg := preload("res://tools/bench/bench_seg.gd")
 const OUT := "user://bench"
 const DEFAULTS := {"stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo", "difficulty": "normal",
-	"runs": "1", "limit": "420", "miss": "0.0", "tog": "", "split": "0"}
+	"runs": "1", "limit": "420", "miss": "0.0", "tog": "", "split": "0", "fixed": "0"}
 
 var _cfg: Dictionary = {}
 var _trace: RefCounted  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
@@ -37,6 +37,10 @@ func plan() -> Dictionary:
 func _initialize() -> void:
 	_cfg = parse_cfg(FileAccess.get_file_as_string(CFG), OS.get_cmdline_user_args())
 	K = 1  # 실제 속도 (프레임 시간이 뜻이 있게)
+	Engine.physics_ticks_per_second = 60
+	if _cfg["fixed"] == "1":  # 측정 APK가 --fixed-fps 60 -- fixed=1로 켜짐 (bench_phone build): 프레임마다 게임 1/60초 = 같은 씨앗 같은 판 (12-21)
+		Engine.max_fps = 60  # 120Hz 화면에서 판이 두 배 빠르게 돌지 않게 (프레임 시간은 FrameLog가 실제 시각으로 잰다)
+	node_added.connect(_on_node_added)  # 적 버릇 씨앗·생성기·흔들림 난수를 판 씨앗으로 (game_autopilot과 같이)
 	_limit = float(_cfg["limit"])
 	_trace = BossEntryTrace.new(self)  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
 	_seg = BenchSeg.new(self, _cfg["split"] == "1")
@@ -67,12 +71,15 @@ func _run() -> void:
 			_stage = stage
 			_trace.set("stage", stage)
 			var started := Time.get_unix_time_from_system()
+			var f0 := [Engine.get_physics_frames(), Engine.get_process_frames()]
 			var r: Dictionary = await _one(st, StageSim.hero_of(st), 11 + 12 * round_i, miss)
 			await _wait(2)  # 끝난 그 프레임(마무리·쓰러짐)까지 FrameLog가 적은 뒤 (process_frame은 노드 _process보다 먼저 온다)
 			var kept := _keep_log(n, started, r)
 			_seg.call("flush", n, stage, OUT.path_join("%02d_%s_%s" % [n, stage, _cfg["difficulty"]]))
 			var lab := "%s/%s" % [stage, String(StageSim.hero_of(st)).get_file().get_basename()]  # 영웅도 (vs_compare 칸, 12-20)
 			print("[bench] run %d %s → %s" % [n, kept, VsTally.line("game", lab, miss, 11 + 12 * round_i, r)])
+			# 같은 씨앗 같은 판 확인용: 물리 틱 수 = 그리기 프레임 수면 --fixed-fps가 걸린 것 (틱 수가 같은 두 빌드 = 같은 판 길이)
+			print("[bench-det] run %d %s ticks %d frames %d" % [n, stage, Engine.get_physics_frames() - f0[0], Engine.get_process_frames() - f0[1]])
 	var done := FileAccess.open(OUT.path_join("done"), FileAccess.WRITE)
 	done.store_string(str(n))
 	done.close()

@@ -105,6 +105,7 @@ ground_art = SubResource("A_mark")
 
 [resource]
 script = ExtResource("1_set")
+stage_element = true
 move_ramp = ExtResource("4_ramp")
 windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
 strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubResource("V_slash"), SubResource("V_band"), SubResource("V_band"), SubResource("V_band")])

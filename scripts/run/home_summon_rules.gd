@@ -60,6 +60,15 @@ func tick(delta: float) -> bool:
 	return true
 
 
+## 영웅 피가 처음 25% 아래로 (LowHpRefill): 쿨 중(횟수 0)이면 바로 한 번 찬다. 이미 찼으면 그대로. 다시 찼으면 true.
+func refill() -> bool:
+	if home == null or charges >= 1:
+		return false
+	charges = 1
+	progress = 0.0
+	return true
+
+
 ## 단추 고리: 쓸 수 있으면 1, 아니면 찬 비율.
 func fill() -> float:
 	return 1.0 if charges > 0 else progress

@@ -43,6 +43,9 @@ func _ready() -> void:
 	add_to_group(SealChoice.BATTLE_TEXT)  # 패 고르기 화면 동안 숨김
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var badge: Variant = main.hud.get(&"badge") if main and main.hud else null  # 영웅 피가 판마다 처음 25% 아래로 (LowHpCue; 시험의 가짜 HUD엔 없음)
+	if badge is HeroBadge:
+		(badge as HeroBadge).low.low_hp_entered.connect(on_low_hp)
 
 
 func _enter_tree() -> void:
@@ -51,6 +54,13 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	live -= 1
+
+
+## 영웅 피가 처음 25% 아래로 (LowHpRefill): 이미 썼으면 그 판 한 번 더 다시 참 + 빛남, 아직이면 빛남만. 소리는 함께 싸우기 단추가 낸다.
+func on_low_hp() -> void:
+	LowHpRefill.apply(null, rules)
+	if shown():
+		_flash = 0.35
 
 
 ## 이 판의 역사 장면 (없으면 null). 구역을 넘으면 장치가 다시 만들어지므로 그때그때 찾는다.

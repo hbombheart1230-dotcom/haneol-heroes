@@ -17,12 +17,23 @@ extends Resource
 @export var ring_art: SkillVfxData
 ## 부채꼴 베기의 덩어리 그림 (12-20 메인 C): '지금' 그림을 바람으로 바꾼 판 — 획과 같이 그림. null = 획만.
 @export var cone_art: SkillVfxData
+## 내려찍기 그림 (12-21 모용희 내려 베기): 그 기술에 지금 그림(STRIKE 칸)이 없을 때만 원소 획과 같이 그림. 있으면 art_swap으로. null = 획만.
+@export var slam_art: SkillVfxData
 ## 대장 공격 뒤 바닥 자국 그림 (12-20 사용자: 와키 판 불씨 자국 → 회청빛 바람 먼지). null = 벌의 mark_art 그대로.
 @export var mark_art: Texture2D
 ## 예고 기운 (12-20, 모든 기술의 예고 시작): 몸으로 모여드는 바람 줄 (ElementStrokeFx.ring, ring_span 밖 → 안). null = 벌의 예고 그림.
 @export var gather: ElementStrokeData
 ## 예고 기운 고리 (밖, 안) px — 몸 배율(size_k)을 곱한다.
 @export var gather_r := Vector2(190.0, 45.0)
+## 그림은 그대로 (사용자 12-21 '그림은 그대로 두고 효과만 사임당식'): 원소 획(gather·cone·ring)이 지금 그림을 빼지 않고 그 위에 더해지며,
+## art_swap의 결만 옮기는 본(그림 없음)은 예고 그림에도 쓴다. false = 와키·구루시마처럼 획이 그림을 갈아 끼움.
+@export var keep_art := false
+@export_group("그림 갈아 끼우기 (12-20 구루시마: 물결 → 바람)")
+## 지금 그림의 몸 그림(decal·strip, 아틀라스면 그 바탕 그림) → 원소 본: 본의 그림·결(paint_*)·돌기·빛 색만 옮기고
+## 크기·시간은 원래 그림 그대로. 값이 null이면 그 그림을 뺀다 (원소 획만). 예고 그림엔 쓰지 않는다.
+@export var art_swap: Dictionary = {}
+## 갈아 끼운 새 그림은 제 색 그대로 (12-21 적장 새 그림: 원소 색을 그림에 그려 넣음) — 원래 그림의 띠(ramp)와 벌 틀 띠(frame_ramp)로 다시 칠하지 않는다.
+@export var art_own_colour := false
 
 ## 부채꼴 채우기 (12-20 와키 3연 베기, BossFanFill): 지금 그림 초승달이 판정 부채 가운데 줄만 채워 옆이 안전해 보였다 — 같은 초승달을
 ## 부채 반각의 이 몫(+ 쪽 · - 쪽 둘 다)만큼 돌려 옆 칸도 채운다. 비면 안 함 (영웅 FAN_SIZE_K는 그대로).
@@ -49,3 +60,49 @@ func strike_for(kind: int) -> ElementStrokeData:
 	if kind == EnemyAttackData.Kind.SLAM:
 		return slam
 	return null
+
+
+
+var _swapped := {}  # 원래 그림 → 갈아 끼운 사본 (붙잡아 두니 id가 다시 쓰일 일 없음)
+
+
+## 원래 그림 v를 원소 그림으로 (art_swap에 없으면 v 그대로, 값이 null이면 null).
+const KEEP_SIZE := &"keep_size"
+const OWN_COLOUR := &"own_colour"
+const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral"]
+const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
+
+
+func swap_art(v: SkillVfxData) -> SkillVfxData:
+	if v == null or art_swap.is_empty():
+		return v
+	var key: Variant = _key(v)
+	if key == null or not art_swap.has(key):
+		return v
+	var to: SkillVfxData = art_swap[key]
+	if to == null:
+		return null
+	var out: SkillVfxData = _swapped.get(v)
+	if out == null:
+		out = v.duplicate() as SkillVfxData
+		# 본에 그림이 없으면 '그림은 그대로, 나타남만' (사용자 12-21): 결만 옮긴다.
+		var keep := to.decal == null and to.strip == null
+		for f in GRAIN if keep else GRAIN + ART:
+			out.set(f, to.get(f))
+		if keep:
+			out.set_meta(KEEP_SIZE, true)  # 크기도 원래대로 (붓 커지기 안 씀)
+		elif art_own_colour:
+			out.ramp = null
+			out.set_meta(OWN_COLOUR, true)  # 틀 띠도 안 씀 (BossFxFrame.staged)
+		_swapped[v] = out
+	return out
+
+
+## 찾는 열쇠: 그림 텍스처. 아틀라스 조각이면 "<바탕 그림 경로>@x,y"(조각 자리, 12-21 시마즈 — 한 아틀라스에 결이 다른 조각들) → 없으면 바탕 그림.
+func _key(v: SkillVfxData) -> Variant:
+	var t: Texture2D = v.decal if v.decal else v.strip
+	if not t is AtlasTexture:
+		return t
+	var at := t as AtlasTexture
+	var cut := "%s@%d,%d" % [at.atlas.resource_path, int(at.region.position.x), int(at.region.position.y)]
+	return cut if art_swap.has(cut) else at.atlas
