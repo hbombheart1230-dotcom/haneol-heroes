@@ -22,6 +22,9 @@ extends SkillDef
 @export var cone_deg: float = 0.0
 @export var cuts: int = 1
 @export var cut_gap: float = 0.08
+## 벨 동안 무적 (12-22 사용자 '가'): 몸 번쩍(BodyMotion.blink)은 그림만이라 보이는 자리와 맞는 자리가 달라 억울했음.
+## 첫 벰 ~ 마지막 벰(cuts × cut_gap) + 이 꼬리초. 칼바람 invuln_tail과 같은 방식, 제자리 고정은 없음. 음수면 무적 없음.
+@export var invuln_tail: float = 0.1
 ## 부채 터짐 그림(vfx_impact) 자리·크기 = 반경 × 이 비율 (앞으로 얼마나, 판정 반경 얼마에 맞춤).
 ## 0.5·0.5면 그림 뒤 끝이 몸 한가운데라 첫 0.4초 몸을 덮었다 (사용자 2026-12-08 '튀는 효과를 몸에서 떼고') → 앞으로 밀고 줄여 몸 밖에서 시작.
 @export var impact_ahead: float = 0.5
@@ -103,6 +106,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
 	var dir := cone_dir(ctx, center)
 	BodyMotion.blink(ctx.player, self, body_dirs(dir, cuts), ctx.hit_stop_enabled)  # 몸이 벰마다 그 쪽으로 번쩍 (그림만)
+	if invuln_tail >= 0.0:  # 이어 베기(follow_cuts)도 같은 번쩍이라 같이 무적
+		ctx.player.grant_invulnerability(invuln_time())
 	var each := damage / cuts
 	var first := 0
 	var mults := {}  # 누른 순간 배율 (반격·처벌 배율이 첫 벰에 끊겨도 나머지 벰이 그대로 받게 — BeatHits keep_cast_mult와 같음)
@@ -119,6 +124,11 @@ func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
 				if is_instance_valid(ctx.player):
 					cut.call())
 	return first
+
+
+## 벨 동안 무적 시간: 첫 벰 ~ 마지막 벰 + 꼬리. 순수 계산.
+func invuln_time() -> float:
+	return maxf(cuts, 1) * cut_gap + invuln_tail
 
 
 ## 다른 기술 끝에 붙는 순간이동 벰 (칼 갈래 변형: 4타 마무리 뒤, HaeryongSkill.counter_follow): 반격 부채 그대로, 피해만 ratio배.
