@@ -17,6 +17,8 @@ extends Resource
 @export var ring_art: SkillVfxData
 ## 부채꼴 베기의 덩어리 그림 (12-20 메인 C): '지금' 그림을 바람으로 바꾼 판 — 획과 같이 그림. null = 획만.
 @export var cone_art: SkillVfxData
+## 내려찍기 그림 (12-21 모용희 내려 베기): 그 기술에 지금 그림(STRIKE 칸)이 없을 때만 원소 획과 같이 그림. 있으면 art_swap으로. null = 획만.
+@export var slam_art: SkillVfxData
 ## 대장 공격 뒤 바닥 자국 그림 (12-20 사용자: 와키 판 불씨 자국 → 회청빛 바람 먼지). null = 벌의 mark_art 그대로.
 @export var mark_art: Texture2D
 ## 예고 기운 (12-20, 모든 기술의 예고 시작): 몸으로 모여드는 바람 줄 (ElementStrokeFx.ring, ring_span 밖 → 안). null = 벌의 예고 그림.
