@@ -18,7 +18,7 @@ var _t: float = 0.0
 static func attach(e: Enemy, l: Live3DHeroData, r: Node) -> EmberCracks:
 	if e == null or l == null or l.ember_cracks == null or r == null or GameTime.clock.is_valid():
 		return null
-	var old := e.get_meta(META, null) as EmberCracks
+	var old := MetaRef.live(e, META) as EmberCracks
 	if is_instance_valid(old):
 		old.rig = r
 		old._skel = null

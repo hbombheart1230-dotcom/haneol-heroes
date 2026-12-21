@@ -12,8 +12,9 @@ static func apply(model: Node3D, d: Live3DHeroData) -> int:
 		return 0
 	var skel := model.get_node_or_null(d.skeleton_path) as Skeleton3D
 	if skel == null:
-		var found := model.find_children("*", "Skeleton3D", true, false)
-		skel = found[0] as Skeleton3D if not found.is_empty() else null
+		for f in model.find_children("*", "Skeleton3D", true, false):
+			skel = f as Skeleton3D
+			break
 	if skel == null:
 		return 0
 	var n := 0
