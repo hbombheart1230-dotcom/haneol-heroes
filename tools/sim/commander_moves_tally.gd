@@ -4,7 +4,7 @@ extends RefCounted
 ##   hits 영웅이 맞은 수 · cmd 적장(정예·중장·대장)에게 · rehit1 앞 맞음 1초 안에 또 맞음 · empty 내닫기 칸 0에 맞음 (cmd_empty 적장에게)
 ##   evaded 적장 공격을 안 맞음 (친 뒤 0.15초 안에 그 적장에게 안 맞음) · countered 그 뒤 1.5초 안에 그 적장 체력이 줄음
 ##   acts 적장 행동 수 (CommanderMovesActs.counts, 스위치 새로일 때만).
-##   close 적장이 영웅에 붙은 초 (거리 ≤ 영웅 칼 + 몸) · close_win 붙은 채 시작한 예고 수 · win 적장 예고 수 (12-21 '붙어서 안 침')
+##   close 적장이 영웅 칼 안에 있은 초 (가운데끼리 ≤ 영웅 melee_range) · touch 몸 닿을 듯 (몸+몸+30px) · close_win 붙은 채 시작한 예고 수 · win 적장 예고 수 (12-21 '붙어서 안 침')
 ##   block 붙은 채 쉬는(READY) 초를 처음 막힌 문별로 (cool·hold·range·leap·check·beat·cap·volley·hush·defer·free=칠 수 있음)
 ## 게임 코드는 읽기만 (영웅 체력 신호·물리 틀 신호에 스스로 붙는다).
 
@@ -24,6 +24,7 @@ var evaded := 0
 var countered := 0
 var _last_hit := -INF
 var close_s := 0.0
+var touch_s := 0.0
 var close_win := 0
 var win := 0
 var block := {}
@@ -102,7 +103,8 @@ func _close(e: Enemy) -> void:
 	var a := e.attack
 	var dist := e.global_position.distance_to(_p.global_position)
 	var reach := CommanderMovesActs.hero_reach(_p)
-	var near := dist <= (reach if reach > 0.0 else 90.0) + e.body_radius * e.size_mult + _p.body_radius
+	var near := dist <= (reach if reach > 0.0 else 90.0)  # 영웅 칼이 닿는 거리 (AutoAttack: 가운데끼리 ≤ melee_range)
+	touch_s += (1.0 / 60.0) if dist <= e.body_radius * e.size_mult + _p.body_radius + 30.0 else 0.0  # 몸이 닿을 듯 (한 걸음 안)
 	var ws := int(a.windup_serial)
 	if _serial.has(e) and ws > int(_serial[e]):
 		win += 1
@@ -146,5 +148,5 @@ func finish(label: String, miss: float, s: int) -> void:
 		_tree.physics_frame.disconnect(_step)
 	if is_instance_valid(_p) and _p.health.damaged.is_connected(_on_damaged):
 		_p.health.damaged.disconnect(_on_damaged)
-	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f win %d close_win %d block %s engage %s" % [
-		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts)])
+	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f touch %.1f win %d close_win %d block %s engage %s" % [
+		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, touch_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts)])
