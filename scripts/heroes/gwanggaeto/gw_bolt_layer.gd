@@ -38,6 +38,11 @@ const BRANCH_W := Vector2(0.2, 0.35)
 const BRANCH_DEG := Vector2(28.0, 50.0)
 const BRANCH_DRAW := 0.5
 ## 흰 빛 심: 굵기·진하기 배율 (FxLayer 번개보다 가늘고 옅게 — 빛은 조금만).
+## 흰 심 대신 먹 줄무늬 (12-21 사용자 '흰 줄보다 검은 줄무늬'): 금 획 안쪽에 짙은 먹 결 한 줄. false면 흰 심(꺾임에만).
+const INK_GRAIN := true
+const GRAIN_W := 0.8
+const GRAIN_A := 0.8
+const GRAIN_SPAN := Vector2(0.06, 0.94)
 const CORE_W := 0.55
 const CORE_A := 0.7
 
@@ -172,8 +177,11 @@ func _draw() -> void:
 					var body_a := float(it["a"])
 					col = Color(c, ba / body_a * maxf(body_a, BODY_FLOOR) if body_a > 0.0 else 0.0)
 				"core":
-					width = w * core_w * 2.4 * CORE_W
-					col = Color(1, 1, 1, ba * CORE_A)
+					width = w * core_w * 2.4 * (GRAIN_W if INK_GRAIN else CORE_W)
+					col = Color(INK, ba * GRAIN_A) if INK_GRAIN else Color(1, 1, 1, ba * CORE_A)
+			if L[1] == "core" and INK_GRAIN:  # 먹 줄무늬: 금 획 안쪽으로 줄기 끝까지 (붓끝에서는 빠진다)
+				_strip(pts, cols, uvs, it, maxf(float(lk[0]), GRAIN_SPAN.x), minf(float(lk[1]), GRAIN_SPAN.y), width, col, true)
+				continue
 			if L[1] == "core":  # 흰 심은 꺾이는 점에만 끊어서
 				var ks: PackedFloat32Array = it["ks"]
 				for j in range(1, ks.size() - 1):
