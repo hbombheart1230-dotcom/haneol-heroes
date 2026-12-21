@@ -248,3 +248,7 @@ ExtResource("o_planks"): SubResource("N_planks"),
 ExtResource("o_siege"): SubResource("N_siege"),
 ExtResource("o_post"): SubResource("N_post")
 }
+art_life_mul = {
+ExtResource("o_cut"): 1.6,
+ExtResource("o_planks"): 1.3
+}
