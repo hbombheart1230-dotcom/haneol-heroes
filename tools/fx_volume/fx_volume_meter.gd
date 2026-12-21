@@ -79,6 +79,20 @@ static func hide_others(tree: SceneTree, keep: Node) -> void:
 	for n in tree.get_nodes_in_group(Enemy.GROUP):
 		if n != keep and n is CanvasItem and (n as CanvasItem).visible:
 			(n as CanvasItem).visible = false
+	_hide_scenery(tree)
+
+
+## 글 띠(우두머리·물결·잠금·짝 띠 — '깃발을 꺾어라')와 거인 뱃전 판(GiantDeck 뱃전 그림: 내려앉으며 통째로 움직였다)은 효과가 아님.
+## 갈고리·포 같은 GiantDeck의 공격 그림은 남긴다. 칸마다 (띠는 아무 때나 새로 뜬다).
+static func _hide_scenery(tree: SceneTree) -> void:
+	for n in tree.root.find_children("*", "CanvasItem", true, false):
+		if n is BossBanner or n is WaveBanner or n is BranchLockBanner or n is SynergyBanner:
+			(n as CanvasItem).visible = false
+		elif n is GiantDeck:
+			for k in [&"_high", &"_low"]:
+				var sp := n.get(k) as CanvasItem
+				if sp:
+					sp.visible = false
 
 
 ## 대장 자기 예고 보이기/숨기기: 몸을 숨겨도 예고 테(TelegraphRim 자식)와 원거리 예고 층(RangedTelegraphLayer)은 따로 그린다.
