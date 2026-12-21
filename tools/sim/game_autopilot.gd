@@ -101,6 +101,7 @@ func _on_node_added(n: Node) -> void:
 		(n as EnemySpawner).rng.seed = _game_seed
 	elif n is Feedback:  # 화면 흔들림 난수: 흔들린 화면 중심을 적 등장 자리(SpawnEntry)·주머니(PocketGuard)가 써서 판이 갈렸다
 		(n as Feedback)._rng.seed = _game_seed + 31
+		(n as Feedback)._shake_rng.seed = _game_seed + 37  # 흔들림 전용 줄 (12-21)
 
 
 ## 물리 틱 n개 (그리기 프레임은 기계마다 틱 수가 달라 판 시작이 흔들린다).
@@ -203,6 +204,7 @@ func _clocks() -> void:
 	VfxRng.seed_for_test(_game_seed)
 	if is_instance_valid(Feedback.instance):  # 판 밖에 남아 있는 흔들림 (판 안에 새로 생기면 _on_node_added)
 		Feedback.instance._rng.seed = _game_seed + 31
+		Feedback.instance._shake_rng.seed = _game_seed + 37
 	GameTime.clock = func() -> int: return _wall_ms()
 	EnemyAttack.clock = func() -> float: return _wall_ms() / 1000.0
 	DashStyleRunner.clock = func() -> float: return _wall_ms() / 1000.0

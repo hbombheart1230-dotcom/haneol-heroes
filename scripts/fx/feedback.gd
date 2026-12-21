@@ -37,6 +37,8 @@ var _playing: Array[bool] = []
 ## 같은 소리가 한 프레임에 겹쳐 터지지 않게 (소리별 마지막 재생 시각).
 var _last_played: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
+## 화면 흔들림 전용 난수: _rng는 소리 고르기도 뽑는데 소리는 실제 시각 간격으로 걸러져, 같이 쓰면 기계 속도에 따라 흔들림이 갈렸다 (12-21).
+var _shake_rng := RandomNumberGenerator.new()
 ## 처치·먹물 이펙트 (fx 아래에 만든다).
 var kill_fx: KillFx
 ## 기술 이펙트 입자 (fx 아래에 만든다).
@@ -111,13 +113,14 @@ static func follow_speed(now: float, dashing: bool, f: CombatFeelData, delta: fl
 
 
 ## 이번 프레임 흔들림 오프셋. 방향 흔들림이면 마지막 방향으로 주로 떨리고 옆으로는 조금만.
+## 난수는 제 줄(_shake_rng): VfxRng·_rng는 실제 시각으로 거르는 그림·소리도 뽑아 기계 속도에 따라 흔들림·화면 중심이 갈렸다 (화면 중심을 읽는 적 판단까지, 12-21).
 func shake_offset() -> Vector2:
 	var s := pow(trauma, feel.shake_exponent) * max_shake
 	if s <= 0.01:
 		return Vector2.ZERO
 	if feel.directional_shake and _shake_dir != Vector2.ZERO:
-		return _shake_dir * VfxRng.range_f(-s, s) + _shake_dir.orthogonal() * VfxRng.range_f(-s, s) * feel.shake_side_ratio
-	return Vector2(VfxRng.range_f(-s, s), VfxRng.range_f(-s, s))
+		return _shake_dir * _shake_rng.randf_range(-s, s) + _shake_dir.orthogonal() * _shake_rng.randf_range(-s, s) * feel.shake_side_ratio
+	return Vector2(_shake_rng.randf_range(-s, s), _shake_rng.randf_range(-s, s))
 
 
 ## dir이 있으면 그 방향으로 흔들림이 치우친다.
