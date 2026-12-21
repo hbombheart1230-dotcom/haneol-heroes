@@ -38,7 +38,7 @@ extends Resource
 ## 새 그림이 먹 그림자로만 그려져 검게 보임). false = 원래 그림 값 그대로 (기존 세트 영향 없음).
 @export var art_layers := false
 ## 갈아 끼운 그림 크기·머무는 시간 배율 (12-22 효과 볼륨: 와키·구루시마 갈고리·뱃칼이 영웅 3단계의 30%): art_swap과 같은 열쇠 → 배율.
-## 크기 = decal_size·strip_width, 시간 = decal_time·strip_time. 열쇠가 없으면 1.0 (다른 세트 그대로).
+## 크기 = decal_size·strip_width (판정 맞춤 그림은 art_fill ÷ 배율), 시간 = decal_time·strip_time. 열쇠가 없으면 1.0 (다른 세트 그대로).
 @export var art_size_mul: Dictionary = {}
 @export var art_life_mul: Dictionary = {}
 
@@ -119,6 +119,7 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 			var l: float = art_life_mul.get(key, 1.0)
 			out.decal_size *= k
 			out.strip_width *= k
+			out.art_fill /= k  # 판정 맞춤 그림(표시 터짐·내려찍기)은 크기 = 판정 반지름 ÷ art_fill이라 decal_size가 안 닿음 (12-22 화포 1.4배가 그대로였음)
 			out.decal_time *= l
 			out.strip_time *= l
 		if keep:

@@ -223,3 +223,24 @@ func test_late_pos_moves_and_full_circle() -> void:
 	d.move_name = "대숲 낫질"
 	d.angle_degrees = 360.0
 	assert_vector(BossElementFx.late_pos(set, d, Vector2(5, 7), Vector2.ZERO, Vector2.RIGHT)).is_equal(Vector2(5, 7))
+
+
+## 12-22 당기기 띠 late: 고른 당기기만, 띠를 따라 띠 폭 간격, 띠 안에.
+func test_late_band_points() -> void:
+	var set := BossElementSet.new()
+	var d := _kind(EnemyAttackData.Kind.PULL)
+	d.length = 480.0
+	d.width = 90.0
+	d.move_name = "갈고리 당기기"
+	var pts := BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT)
+	assert_int(pts.size()).is_equal(5)
+	for p in pts:
+		assert_float(p.y).is_equal_approx(0.0, 0.01)
+		assert_bool(p.x > 0.0 and p.x < 480.0).is_true()
+	set.late_moves = PackedStringArray(["군기 꽂기"])
+	assert_int(BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(0)
+	set.late_moves = PackedStringArray(["갈고리 당기기"])
+	assert_int(BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(5)
+	d.kind = EnemyAttackData.Kind.SLAM
+	assert_int(BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(0)
+
