@@ -165,6 +165,7 @@ func test_pado_half_width() -> void:
 	assert_float(p.width).is_equal(45.0)
 	assert_float(p.strip_edge_px).is_equal(10.0)
 	assert_float(p.length).is_equal(600.0)
+	assert_float(p.hit_band_gap).is_equal(8.0)  # 연타 띠 옆 간격도 절반 (3·4단계 연타가 많아 띠 묶음이 넓게 남았음, 그림만)
 
 
 ## 12-21: 울돌목 아래 가는 파란 초승달(순신 칼끝 먹 띠)도 뺌 — 울돌목 뒤엔 칼끝 띠를 그리지 않는다. 다른 칸은 그대로.
