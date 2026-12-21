@@ -147,51 +147,51 @@ mid_to = 0.3
 script = ExtResource("aura_set_script")
 painted = ExtResource("aura_powder")
 max_count = 6
-life = 0.75
+life = 0.8
 draw_on = 0.12
-width = 52.0
-opacity = 0.9
+width = 62.0
+opacity = 0.92
 drift = 0.3
 ink = Color(0.0784, 0.0667, 0.0588, 1)
-mid = Color(0.3529, 0.2902, 0.2353, 1)
-light = Color(0.9098, 0.4745, 0.1373, 1)
-mid_from = 0.1
-mid_to = 0.6
+mid = Color(0.9098, 0.4745, 0.1373, 1)
+light = Color(1.0000, 0.8353, 0.5412, 1)
+mid_from = 0.0
+mid_to = 0.45
 
 [sub_resource type="Resource" id="Blast_lu"]
 script = ExtResource("aura_slot_script")
-rect = Rect2(95, 150, 20, 20)
-to = Vector2(-72, -42)
+rect = Rect2(58, 150, 20, 20)
+to = Vector2(-40, -52)
 bend = 0.15
 
 [sub_resource type="Resource" id="Blast_ru"]
 script = ExtResource("aura_slot_script")
-rect = Rect2(215, 150, 20, 20)
-to = Vector2(72, -42)
+rect = Rect2(252, 150, 20, 20)
+to = Vector2(40, -52)
 bend = -0.15
 
 [sub_resource type="Resource" id="Blast_l"]
 script = ExtResource("aura_slot_script")
-rect = Rect2(80, 210, 20, 20)
-to = Vector2(-78, 8)
+rect = Rect2(38, 205, 20, 20)
+to = Vector2(-34, -72)
 bend = -0.12
 
 [sub_resource type="Resource" id="Blast_r"]
 script = ExtResource("aura_slot_script")
-rect = Rect2(230, 210, 20, 20)
-to = Vector2(78, 8)
+rect = Rect2(272, 205, 20, 20)
+to = Vector2(34, -72)
 bend = 0.12
 
 [sub_resource type="Resource" id="Blast_ld"]
 script = ExtResource("aura_slot_script")
-rect = Rect2(95, 262, 20, 20)
-to = Vector2(-62, 44)
+rect = Rect2(46, 272, 20, 20)
+to = Vector2(-40, -34)
 bend = 0.1
 
 [sub_resource type="Resource" id="Blast_rd"]
 script = ExtResource("aura_slot_script")
-rect = Rect2(215, 262, 20, 20)
-to = Vector2(62, 44)
+rect = Rect2(264, 272, 20, 20)
+to = Vector2(40, -34)
 bend = -0.1
 
 [sub_resource type="Resource" id="Reveal"]
