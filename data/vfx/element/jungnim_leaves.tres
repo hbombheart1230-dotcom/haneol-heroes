@@ -57,10 +57,14 @@ glow_color = Color(0.42, 0.33, 0.2, 1)
 script = ExtResource("3_vfx")
 count = 0
 gold_ring = false
-ground_time = 1.4
-ground_size = 768
-ground_color = Color(1, 1, 1, 0.75)
-ground_art = ExtResource("t_reap")
+color = Color(1, 1, 1, 0.75)
+decal = ExtResource("t_reap")
+decal_size = 480
+decal_grow = 1.0
+decal_time = 1.4
+decal_fade_in = 0.15
+decal_layers = 1
+art_fill = 0.9
 
 [sub_resource type="Resource" id="LateStack"]
 script = ExtResource("4_stack")
@@ -75,7 +79,7 @@ gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
 art_own_colour = true
 art_layers = true
-; 효과 볼륨 12-22: 대숲 낫질만 친 뒤 바닥에 잎 고리가 내려앉음 (낫 고리 그림, 몸 자리, 1.4초에 걸쳐 옅어짐) — 영웅 3·4단계 대비 89/85% → 90% 위
+; 효과 볼륨 12-22: 대숲 낫질만 친 뒤 바닥에 잎 고리가 내려앉음 (낫 고리 그림을 decal로 — 바닥 층 ground_*는 대장 판에 안 보임; 몸 자리, 1.4초에 걸쳐 옅어짐) — 영웅 3·4단계 대비 89/85% → 90% 위
 late = SubResource("LateStack")
 late_k = 0.95
 late_moves = PackedStringArray("대숲 낫질")
