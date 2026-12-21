@@ -79,6 +79,10 @@ on:
         description: "촬영 제한 시간(분)"
         required: false
         default: "20"
+      fixed_fps:
+        description: "칸마다 고정 시간 (예: 60 = --fixed-fps 60, 대장 판 boss_fx_board 33ms 판용). 비우면 실제 시간"
+        required: false
+        default: ""
   push:  # 이 파일을 ci/ 가지에 올릴 때 한 번 확인 (burst_strip 한 장)
     branches: ["ci/**"]
     paths: [".github/workflows/capture.yml"]
@@ -94,6 +98,7 @@ env:
   ARGS_IN: ${{ inputs.args || (github.event_name == 'push' && 'yi_sun_sin tap 0 {OUT}/smoke.png' || '') }}
   RES_IN: ${{ inputs.resolution || '720x1280' }}
   ENV_IN: ${{ inputs.hh_env }}
+  FPS_IN: ${{ inputs.fixed_fps }}
   GIF_IN: ${{ inputs.gif_dir }}
 
 jobs:
@@ -172,7 +177,7 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330
           set +e
           timeout -k 30s "${TMO}m" xvfb-run -a -s "-screen 0 1280x1400x24" \
-            "$GODOT_BIN" --path . --rendering-driver opengl3 --resolution "$RES_IN" -s "$SCRIPT_IN" -- "${args[@]}" > "$out/godot.log" 2>&1
+            "$GODOT_BIN" --path . --rendering-driver opengl3 --resolution "$RES_IN" ${FPS_IN:+--fixed-fps "$FPS_IN"} -s "$SCRIPT_IN" -- "${args[@]}" > "$out/godot.log" 2>&1
           rc=$?
           echo "rc=$rc" | tee -a "$out/godot.log"
           grep -E "OpenGL|Vulkan|llvmpipe|Mesa|SCRIPT ERROR|Parse Error" "$out/godot.log" | head -20
