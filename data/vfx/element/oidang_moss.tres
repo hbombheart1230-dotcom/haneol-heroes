@@ -127,6 +127,7 @@ pull = SubResource("Tongue")
 slam = SubResource("Spread")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
+art_own_colour = true
 art_swap = {
 ExtResource("o_spit"): SubResource("V_burst"),
 ExtResource("o_swipe"): SubResource("V_fan"),

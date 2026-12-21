@@ -95,6 +95,7 @@ element = &"bees"
 slam = SubResource("Spread")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
+art_own_colour = true
 art_swap = {
 ExtResource("o_claw"): SubResource("V_claw"),
 ExtResource("o_burst"): SubResource("V_burst")
