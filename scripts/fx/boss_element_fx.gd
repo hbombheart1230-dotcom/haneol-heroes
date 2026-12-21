@@ -100,7 +100,6 @@ static func mark(fx: EnemyFxSet, fr: BossFxFrame) -> SkillVfxData:
 
 ## 친 뒤 바닥 자국 (BossElementSet.late, 12-22 효과 볼륨): 바닥 층에 시차를 두고 깔림.
 static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2) -> void:
-	print("LATEDBG enter on=%s rad=%s late=%s" % [on(fx), d.radius if d else -1, (fx.element_set().late != null) if fx and fx.element_set() else "noset"])
 	if not on(fx) or d == null or d.radius <= 0.0 or fx.element_set().late == null:
 		return
 	var pos := origin
@@ -114,7 +113,6 @@ static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Ve
 		_:
 			return
 	var dec := EnemyAttackFx.floor_layer()
-	print("LATEDBG dec=%s ground=%s inside=%s pos=%s" % [dec, dec.ground if dec else null, dec.is_inside_tree() if dec else false, pos])
 	if dec != null:
 		VfxStack.play(fx.element_set().late, dec, pos, aim, d.radius * fx.element_set().late_k)
 

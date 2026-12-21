@@ -178,10 +178,16 @@ stack = SubResource("Chop_no_core")
 script = ExtResource("3_vfx")
 count = 0
 gold_ring = false
-ground_time = 1.7
-ground_size = 300
+decal = ExtResource("t_ground")
+decal_size = 250
+decal_grow = 1.12
+decal_time = 1.5
+decal_fade_in = 0.1
+decal_layers = 1
+art_fill = 0.9
+ground_time = 0
+ground_size = 250
 ground_color = Color(1, 1, 1, 0.85)
-ground_art = ExtResource("t_ground")
 
 [sub_resource type="Resource" id="LateStack"]
 script = ExtResource("4_stack")
