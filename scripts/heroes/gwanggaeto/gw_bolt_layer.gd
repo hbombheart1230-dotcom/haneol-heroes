@@ -28,7 +28,9 @@ const THICK := Vector2(0.85, 1.0)
 const THIN := Vector2(0.3, 0.42)
 ## 먹 뼈대 진하기 하한 (줄기 진하기가 낮아도 먹은 남는다), 흰 심은 꺾이는 점 둘레 이 몫만.
 const INK_FLOOR := 0.85
-const CORE_SPAN := 0.045
+## 금빛 붓 몸 진하기 하한 (4단계 모습이 줄기를 옅게 해도 먹만 남아 그림자 띠로 보이지 않게, 빛 번짐은 그대로 옅다).
+const BODY_FLOOR := 0.75
+const CORE_SPAN := 0.035
 ## 잔가지: 수, 길이(줄기 길이 몫), 굵기 배율, 벌어지는 각(도), 그어지는 시간 몫.
 const BRANCHES := Vector2i(1, 2)
 const BRANCH_LEN := Vector2(0.15, 0.25)
@@ -36,8 +38,8 @@ const BRANCH_W := Vector2(0.2, 0.35)
 const BRANCH_DEG := Vector2(28.0, 50.0)
 const BRANCH_DRAW := 0.5
 ## 흰 빛 심: 굵기·진하기 배율 (FxLayer 번개보다 가늘고 옅게 — 빛은 조금만).
-const CORE_W := 0.7
-const CORE_A := 0.9
+const CORE_W := 0.55
+const CORE_A := 0.7
 
 var _items: Array[Dictionary] = []
 var _drawn := false
@@ -167,7 +169,8 @@ func _draw() -> void:
 					col = Color(c, ba * glow_a)
 				"body":
 					width = w * body_w * 2.2
-					col = Color(c, ba)
+					var body_a := float(it["a"])
+					col = Color(c, ba / body_a * maxf(body_a, BODY_FLOOR) if body_a > 0.0 else 0.0)
 				"core":
 					width = w * core_w * 2.4 * CORE_W
 					col = Color(1, 1, 1, ba * CORE_A)
