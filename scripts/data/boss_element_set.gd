@@ -71,6 +71,9 @@ const KEEP_SIZE := &"keep_size"
 const OWN_COLOUR := &"own_colour"
 const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral"]
 const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
+## 본에 기본값과 다르게 적었을 때만 옮기는 칸 (12-22 효과 볼륨): 오래 남기기·겹·바닥 자국. 안 적으면 원래 그림 것 (크기·시간은 원래대로).
+const ART_IF_SET := ["decal_time", "decal_layers", "ground_time", "ground_size", "ground_color", "ground_art"]
+static var _plain := SkillVfxData.new()
 
 
 func swap_art(v: SkillVfxData) -> SkillVfxData:
@@ -89,6 +92,10 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 		var keep := to.decal == null and to.strip == null
 		for f in GRAIN if keep else GRAIN + ART:
 			out.set(f, to.get(f))
+		if not keep:
+			for f in ART_IF_SET:
+				if to.get(f) != _plain.get(f):
+					out.set(f, to.get(f))
 		if keep:
 			out.set_meta(KEEP_SIZE, true)  # 크기도 원래대로 (붓 커지기 안 씀)
 		elif art_own_colour:
