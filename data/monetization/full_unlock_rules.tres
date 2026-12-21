@@ -9,7 +9,7 @@
 
 [resource]
 script = ExtResource("1_rules")
-enabled = false
+enabled = true
 product_id = "full_unlock"
 free_slots = {
 "*": PackedInt32Array(0),
