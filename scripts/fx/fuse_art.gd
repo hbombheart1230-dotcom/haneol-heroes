@@ -90,10 +90,12 @@ func _draw() -> void:
 	for p in cut(d.fuse_path, float(st.frac)):
 		pts.append(hole + Vector2(p.x * flip, p.y) * s)
 	var tip := pts[pts.size() - 1]
-	var telling := float(st.left) <= d.tell
-	var grow := d.tell_grow if telling else 1.0
-	var hz := 22.0 if telling else 11.0
+	var heat := crackle(float(st.left), d.crackle_time)  # 마지막 crackle_time초: 0 → 1 (지지직이 빨라지고 불티가 커짐)
+	var grow := lerpf(1.0, d.tell_grow, heat)
+	var hz := lerpf(d.flick_hz, d.flick_hz_end, heat)
 	var flick := 0.8 + 0.2 * sin(_clock * hz * TAU * 0.5) + 0.1 * sin(_clock * 37.0)
+	var tick := floorf(_clock * hz)  # 지지직 한 번 = 한 칸 (불똥 자리·튐이 칸마다 바뀜)
+	tip += Vector2(_hash(tick, 1.0) - 0.5, _hash(tick, 2.0) - 0.5) * d.jitter_px * heat * s
 	var flare := clampf(1.0 - (_clock - _lit_at) / maxf(d.flare_time, 0.01), 0.0, 1.0) if _lit_at >= 0.0 else 0.0
 	# 먹 연기: 불티 위로 두 뭉치가 번갈아 피어오른다 (불 붙는 순간은 큰 한 뭉치).
 	for i in 2:
@@ -109,11 +111,31 @@ func _draw() -> void:
 	for i in pts.size() - 1:
 		b.stroke(pts[i], pts[i + 1], d.rope_width * s, d.rope_color)
 	b.flush(self)
-	# 불티: 빛 번짐 → 심 → 튀는 불똥.
+	# 불티: 빛 번짐 → 먹 테 → 주황 → 흰 심 → 먹 테 두른 불똥 (어두운 갑옷·연기·붉은 원 위에서도 살게).
 	var g := d.glow_px * s * grow * flick * (1.0 + flare * (d.flare_k - 1.0))
 	InkPaint.wash(self, tip, g, d.glow_color)
-	InkPaint.stamp(self, InkPaint.DOT, tip, _clock * 3.0, Vector2.ONE * d.core_px * s * grow * flick, d.core_color)
-	for i in 3:
-		var ang := -PI * 0.5 + sin(_clock * 5.3 + i * 2.1) * 1.3
-		var ln := d.spark_px * s * grow * (0.6 + 0.4 * fposmod(_clock * 4.0 + i * 0.33, 1.0))
-		InkPaint.tail(self, tip, Vector2.from_angle(ang), ln, 6.0 * s, d.core_color)
+	var core := d.core_px * s * grow * flick
+	InkPaint.stamp(self, InkPaint.DOT, tip, 0.0, Vector2.ONE * core * d.rim_k, d.ink_color)
+	InkPaint.stamp(self, InkPaint.DOT, tip, _clock * 3.0, Vector2.ONE * core, d.core_color)
+	InkPaint.stamp(self, InkPaint.DOT, tip, -_clock * 5.0, Vector2.ONE * core * 0.55, d.hot_color)
+	var n := roundi(lerpf(float(d.spark_n), float(d.spark_n_end), heat))
+	for pass_i in 2:  # 먼저 먹 테, 그 위에 밝은 불똥
+		for i in n:
+			var ang := TAU * (float(i) + _hash(tick, 3.0 + i)) / float(n) - PI * 0.5
+			var ln := d.spark_px * s * grow * (0.6 + 0.8 * _hash(tick, 7.0 + i)) * (1.0 + heat)
+			if pass_i == 0:
+				InkPaint.tail(self, tip, Vector2.from_angle(ang), ln * 1.08, 11.0 * s, d.ink_color)
+			else:
+				InkPaint.tail(self, tip, Vector2.from_angle(ang), ln, 6.0 * s, d.hot_color if i % 2 == 0 else d.core_color)
+
+
+## 순수 로직: 폭발까지 left초 남았을 때 지지직 세기 (crackle_time초 전 0 → 터질 때 1).
+static func crackle(left: float, crackle_time: float) -> float:
+	if crackle_time <= 0.0 or left < 0.0:
+		return 0.0
+	return clampf(1.0 - left / crackle_time, 0.0, 1.0)
+
+
+## 그림만 쓰는 흔들림 (시뮬 결정성과 무관, 씨앗 없이 칸 번호로 — EmberCracks.path_angle과 같은 식).
+static func _hash(a: float, b: float) -> float:
+	return fposmod(sin(a * 12.9898 + b * 78.233) * 43758.5453, 1.0)

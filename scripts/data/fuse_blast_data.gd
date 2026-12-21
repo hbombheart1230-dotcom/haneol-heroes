@@ -77,13 +77,23 @@ func _count_to(t: float) -> int:
 @export var ink_color: Color = Color(0.08, 0.06, 0.05, 0.95)
 ## 불티 (3D 화면 px): 빛 번짐 반지름, 심 크기, 튀는 불똥 길이.
 @export var glow_px: float = 28.0
-@export var core_px: float = 22.0
-@export var spark_px: float = 30.0
+@export var core_px: float = 30.0
+@export var spark_px: float = 34.0
 @export var glow_color: Color = Color(0.95, 0.5, 0.12, 0.5)
 @export var core_color: Color = Color(1.0, 0.88, 0.55, 1)
 @export var smoke_color: Color = Color(0.12, 0.1, 0.09, 0.45)
 ## 불 붙는 순간 번쩍 (초)과 크기 배.
 @export var flare_time: float = 0.35
 @export var flare_k: float = 3.2
-## 붉은 예고 동안 불티가 커지는 배.
-@export var tell_grow: float = 1.35
+## 지지직 (12-21 Codex 검토 '마지막 1초 변화 크게'): 터지기 crackle_time초 전부터 떨림이 flick_hz → flick_hz_end로 빨라지고,
+## 불티가 tell_grow배까지 커지고, 불똥이 spark_n → spark_n_end개로 늘며 두 배 길게, 불티 자리가 jitter_px만큼 튄다.
+@export var crackle_time: float = 1.0
+@export var tell_grow: float = 1.9
+@export var flick_hz: float = 11.0
+@export var flick_hz_end: float = 42.0
+@export var spark_n: int = 4
+@export var spark_n_end: int = 9
+@export var jitter_px: float = 10.0
+## 흰 심 색, 먹 테 크기 (심 대비 배).
+@export var hot_color: Color = Color(1.0, 0.98, 0.9, 1)
+@export var rim_k: float = 1.45

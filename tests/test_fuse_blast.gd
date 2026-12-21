@@ -177,3 +177,10 @@ func test_tell_circle_stays_put_while_boss_chases() -> void:
 	assert_int(fb.blasts).is_equal(1)
 	_run(fb, 0.2)
 	assert_vector(fb.global_position).is_equal(e.global_position)  # 터진 뒤 다시 따라감
+
+
+func test_crackle_ramps_in_last_second() -> void:
+	assert_float(FuseArt.crackle(3.0, 1.0)).is_equal(0.0)
+	assert_float(FuseArt.crackle(0.5, 1.0)).is_equal_approx(0.5, 0.001)
+	assert_float(FuseArt.crackle(0.0, 1.0)).is_equal_approx(1.0, 0.001)
+	assert_float(FuseArt.crackle(-1.0, 1.0)).is_equal(0.0)  # 불 없음
