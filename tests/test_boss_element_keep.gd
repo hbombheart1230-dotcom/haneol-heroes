@@ -9,7 +9,15 @@ const SETS := {
 	"oshiwake": ["iron", "res://assets/vfx/enemy/oshiwake_hero/cut.png"],
 	"tsushima": ["powder", "res://assets/vfx/enemy/tsushima_hero/sweep.png"],  # 소다
 }
-const STROKES := ["fire_stroke", "earth_stroke", "earth_dust", "iron_stroke", "powder_stroke"]
+const STROKES := ["element/fire_stroke", "element/earth_stroke", "element/earth_dust", "element/iron_stroke", "element/powder_stroke",
+	"shimazu/fire/fire_stroke", "shimazu/fire/siege_ring", "shimazu/fire/planks_ring", "shimazu/fire/burst", "shimazu/fire/crescent"]
+## 새 그림 (12-21 사용자: 적장은 사임당식에 맞는 새 그림) — 원래 그림 → 새 그림.
+const NEW_ART := {
+	"shimazu": {
+		"res://assets/vfx/enemy/shimazu_hero/siege.png": "res://assets/vfx/enemy/shimazu/fire/siege_ring.png",
+		"res://assets/vfx/enemy/shimazu_hero/planks_ring.png": "res://assets/vfx/enemy/shimazu/fire/planks_ring.png",
+	},
+}
 
 var _was := false
 
@@ -63,6 +71,19 @@ func test_kept_art_only_gains_grain() -> void:
 		assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, src)).is_same(v)
 
 
+## 새 그림: 텍스처만 바뀌고 크기·시간은 원래 그림 것, 결이 있다.
+func test_new_art_swaps_texture_only() -> void:
+	BossElementSwitch.set_on(true)
+	for boss: String in NEW_ART:
+		var fx := _fx(boss)
+		for old: String in NEW_ART[boss]:
+			var v := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(load(old) as Texture2D))
+			assert_object(v.decal).override_failure_message(old).is_same(load(NEW_ART[boss][old]))
+			assert_float(v.decal_size).is_equal(333.0)
+			assert_float(v.decal_time).is_equal(0.77)
+			assert_float(v.paint_sweep).is_greater(0.0)
+
+
 ## 아틀라스 조각은 자리로 찾는다 (한 아틀라스에 초승달·터짐 고리 — 결이 다름).
 func test_atlas_cut_key() -> void:
 	BossElementSwitch.set_on(true)
@@ -76,7 +97,9 @@ func test_atlas_cut_key() -> void:
 	ring.region = Rect2(0, 0, 512, 512)
 	var c := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(cres))
 	var r := BossElementFx.swap(fx, EnemyFxSet.Slot.WINDUP, _vfx(ring))  # 그림 그대로면 예고 그림도 결을 받음
-	assert_object(c.decal).is_same(cres)
+	assert_object(c.decal).is_same(load("res://assets/vfx/enemy/shimazu/fire/crescent.png"))  # 새 그림 (12-21 적장 새 그림)
+	assert_float(c.decal_size).is_equal(333.0)  # 자리·크기·시간은 원래 그림 것
+	assert_float(c.decal_time).is_equal(0.77)
 	assert_bool(c.paint_out).is_false()  # 초승달: 한 끝 → 다른 끝
 	assert_bool(r.paint_out).is_false()  # 고리: 둘레를 따라 한 끝이 돎 (안 → 밖이면 여러 곳 동시, astra 12-21)
 	assert_float(r.paint_sweep).is_equal(1.0)
@@ -114,7 +137,7 @@ func test_timing_and_tier() -> void:
 ## 색: 원소 획 그림에 보라·빨강이 없다 (불투명한 칸의 3% 미만, 주황은 됨).
 func test_palette() -> void:
 	for n: String in STROKES:
-		var img := (load("res://assets/vfx/enemy/element/%s.png" % n) as Texture2D).get_image()
+		var img := (load("res://assets/vfx/enemy/%s.png" % n) as Texture2D).get_image()
 		img.decompress()
 		var bad := 0
 		var seen := 0
