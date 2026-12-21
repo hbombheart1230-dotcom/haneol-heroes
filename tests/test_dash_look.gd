@@ -150,7 +150,8 @@ func test_counter_cut_lines_on() -> void:
 func test_counter_blade_stroke_only() -> void:
 	var c := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.counter as CounterSlashSkill
 	assert_bool(c.impact_art).is_false()
-	assert_object(c.jet_tex).is_null()
+	assert_bool(c.jet_draw).is_false()
+	assert_object(c.jet_tex).is_not_null()  # 있어야 공통 금빛 반격 획이 꺼짐 (ParryFx.own_jet)
 	assert_object(c.fx_beats).is_null()
 	assert_float(c.cut_w).is_equal(36.0)
 	assert_float(c.radius).is_equal(260.0)
