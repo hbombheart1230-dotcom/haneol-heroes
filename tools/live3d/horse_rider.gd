@@ -5,6 +5,7 @@ extends SceneTree
 ## 로컬 Godot 금지 → Actions: gdunit.yml -f scripts=res://tools/live3d/horse_rider.gd -f hh_env=HH_HORSE_RIDER=yodong_rider
 ##   결과는 $RUNNER_TEMP/scripts/horse/<out>/ (model.scn, anims/horse_*.res, <id>.tres + also의 같은 설정) → 저장소에 복사.
 ## 굽기 작업 tools/bake/jobs/<id>.json의 "live3d_horse_rider": horse_job(말 몸을 빌릴 작업), out(새 폴더 이름), seat, scale, ankle, cut, also.
+## 굽기 전용(졸병 시트): rider_data(기수 동작을 빌릴 3D 설정), sheet_enemy(시트 길이를 잴 적), dir(APK 밖 폴더), clips(말 동작 더하기).
 
 const Build := preload("res://tools/live3d/horse_rider_build.gd")
 const Pose := preload("res://tools/live3d/horse_mount_pose.gd")
@@ -21,7 +22,7 @@ func _run(id: String) -> void:
 	var rc: Dictionary = _job(id)["live3d_horse_rider"]
 	var hjob := String(rc.get("horse_job", "fg_rider"))
 	var hc: Dictionary = _job(hjob)["live3d_horse"]
-	var d := (load("res://data/live3d/%s.tres" % id) as Live3DHeroData).duplicate(true) as Live3DHeroData
+	var d := (load("res://data/live3d/%s.tres" % String(rc.get("rider_data", id))) as Live3DHeroData).duplicate(true) as Live3DHeroData
 	var rider: Node = (load(d.model_path) as PackedScene).instantiate()
 	var hdata := load("res://data/live3d/%s.tres" % hjob) as Live3DHeroData
 	var horse_model: Node = (load(hdata.model_path) as PackedScene).instantiate()
@@ -34,27 +35,29 @@ func _run(id: String) -> void:
 	var hap := horse.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var pose := Pose.new()
 	pose.setup(hc, horse, hap.get_animation(&"Gallop"), x.affine_inverse() * hips_rest.origin)
-	var sheet: SpriteSheetSet = (load("res://data/enemies/%s.tres" % id) as EnemyData).sprite_sheet
+	var sheet: SpriteSheetSet = (load("res://data/enemies/%s.tres" % String(rc.get("sheet_enemy", id))) as EnemyData).sprite_sheet
 	var dur := EnemySprite3D.durations(sheet, d)
 	var folder := String(rc["out"])
-	var out := _out_dir(folder)
+	var base := String(rc.get("dir", "res://assets/live3d/" + folder))
+	var out := _out_dir(folder, base)
+	var specs: Dictionary = (hc["clips"] as Dictionary).merged(rc.get("clips", {}), true)
 	var made := {}
 	for clip: Dictionary in d.clips:
 		var key := String(clip["key"])
-		var spec: Dictionary = (hc["clips"] as Dictionary).get(key, {})
+		var spec: Dictionary = specs.get(key, {})
 		if spec.is_empty():
 			continue
 		var a := Clip.clip(d, clip, spec, pose, hap, x, hips_rest, info["fixed"])
 		print("[rider] %s %s len %.3f save %d" % [id, key, a.length,
 			ResourceSaver.save(a, out + "/anims/horse_%s.res" % key, ResourceSaver.FLAG_COMPRESS)])
-		made[key] = "res://assets/live3d/%s/anims/horse_%s.res" % [folder, key]
+		made[key] = "%s/anims/horse_%s.res" % [base, key]
 	for clip: Dictionary in d.clips:
 		if made.has(String(clip["key"])):
 			clip["file"] = made[String(clip["key"])]
 			if String(clip["key"]) == "run":
 				clip.erase("start")
 				clip.erase("end")
-	d.model_path = "res://assets/live3d/%s/model.scn" % folder
+	d.model_path = base + "/model.scn"
 	d.run_px_per_sec = Clip.stride(pose, hap, hc, float(dur.get("run", 0.0)), d)
 	for node in rider.find_children("*", "", true, false):
 		node.owner = rider
@@ -73,8 +76,8 @@ func _job(id: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % id))
 
 
-func _out_dir(name: String) -> String:
+func _out_dir(name: String, base: String) -> String:
 	var tmp := OS.get_environment("RUNNER_TEMP")
-	var dir := tmp.path_join("scripts/horse/%s" % name) if tmp != "" else "res://assets/live3d/%s" % name
+	var dir := tmp.path_join("scripts/horse/%s" % name) if tmp != "" else base
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir) + "/anims")
 	return dir

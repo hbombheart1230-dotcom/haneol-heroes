@@ -1,6 +1,6 @@
 extends SceneTree
 ## 실시간 3D 적 모델 판 (12-22 기마 말 얹기 확인): 모델만 세워 동작마다 몇 칸 × 방향 몇 개를 한 장으로 (수묵 셰이더 없이, 모양 확인용).
-## 창 모드(GPU): godot --path . -s res://tools/live3d/rig_board.gd -- <출력.png> <live3d 설정 id> [동작 키,…] [방향 도,…]
+## 창 모드(GPU): godot --path . -s res://tools/live3d/rig_board.gd -- <출력.png> <live3d 설정 id> [동작 키+…] [방향 도+…] (쉼표는 capture.yml이 거절)
 ## 사진기는 굽기·리그와 같은 쿼터뷰 (cam_pos → cam_target, 정사영 ortho_size). 줄 = 동작×방향, 칸 = 시간.
 
 const COLS := 6
@@ -15,8 +15,8 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out := a[0]
 	var d := load("res://data/live3d/%s.tres" % a[1]) as Live3DHeroData
-	var keys := (a[2] if a.size() > 2 else "idle,run,attack,hit,death").split(",")
-	var yaws := (a[3] if a.size() > 3 else "90,30,-150").split(",")
+	var keys := (a[2] if a.size() > 2 else "idle+run+attack+hit+death").split("+")
+	var yaws := (a[3] if a.size() > 3 else "90+30+-150").split("+")
 	var vp := SubViewport.new()
 	vp.size = Vector2i(PX, PX)
 	vp.transparent_bg = false
