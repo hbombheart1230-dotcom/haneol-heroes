@@ -1,0 +1,245 @@
+[gd_resource type="Resource" script_class="BossElementSet" format=3]
+
+; 이만주 얼음 (12-21, 스위치 '대장 원소' 새로, 원소표 12-18): 사임당 틀. 그림은 그대로(모양·크기), 나타남·마름만 붓으로.
+; 예고 기운: 서릿발 줄 3(지옥 4)갈래가 몸으로 모임. 칼 베기: 초승달 그대로 + 판정 호 따라 얼음 송곳 한 획 (초승달과 같은 끝에서).
+; 착지 둥근 베기: 둘레를 휘감는 얼음 칼날 + 지금 둥근 베기. 사냥 덫·사냥 도약: 맞는 자리에서 얼음 송곳이 밖으로.
+; 남기는 그림(초승달·덫 갈라진 땅·도약 터짐·사냥개 발톱·먼 돌진 띠)은 결 따라 그어짐.
+; 그림 색 (메인 12-21 승인): 갈색 칸만 밝기 그대로 회청 3색(#2E3640→#7F8C99→#D9E2EA)으로 칠한 사본 ice/*_ice.png (모양·크기·먹 그대로, 원본은 안 덮어씀).
+; 색 = 먹 + 회청 + 서리 흰빛 (보라·빨강·순신 쪽빛 없음). 얼음 획 = 와키 바람 날 조각 사본을 회청 3색으로 다시 칠함.
+
+[ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ice_stroke.png" id="t_ice"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ice_shard.png" id="t_shard"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/cut.png" id="o_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/far.png" id="o_far"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ground.png" id="o_ground"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/leap.png" id="o_leap"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/hounds.png" id="o_hounds"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/cut_ice.png" id="i_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice.png" id="i_far"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ground_ice.png" id="i_ground"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/leap_ice.png" id="i_leap"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/hounds_ice.png" id="i_hounds"]
+
+[sub_resource type="Resource" id="Gather"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_ice")
+width_px = 90.0
+radius_k = 0.5
+ring_span = Vector2(1.0, 0.1)
+sweep_k = 1.1
+vary = 0.3
+tail_w = 0.5
+tip_w = 0.3
+tint = Color(0.92, 0.96, 1, 0.95)
+grow = 1.0
+start_k = 0.0
+draw_on = 0.24
+hold = 0.04
+dry = 0.14
+thin_to = 0.6
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Cone"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_ice")
+width_px = 110.0
+radius_k = 0.95
+sweep_k = 1.0
+tail_w = 0.55
+tip_w = 0.3
+tint = Color(0.92, 0.96, 1, 0.95)
+grow = 1.2
+start_k = 0.0
+draw_on = 0.24
+hold = 0.12
+dry = 0.3
+thin_to = 0.8
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+echo_delay = 0.07
+echo_width_k = 0.6
+dust_tex = ExtResource("t_shard")
+dust_size = Vector2(40, 24)
+dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
+dust_tint = Color(0.9, 0.95, 1, 0.9)
+
+[sub_resource type="Resource" id="Slam"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_ice")
+width_px = 60.0
+radius_k = 0.7
+ring_span = Vector2(0.3, 1.05)
+sweep_k = 0.86
+vary = 0.0
+tail_w = 0.45
+tip_w = 0.3
+tint = Color(0.92, 0.96, 1, 0.95)
+grow = 1.15
+start_k = 0.0
+draw_on = 0.24
+hold = 0.05
+dry = 0.18
+travel = 0.4
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_tex = ExtResource("t_shard")
+dust_size = Vector2(44, 27)
+dust_by_tier = PackedInt32Array(4, 4, 5, 6, 8)
+dust_tint = Color(0.9, 0.95, 1, 0.9)
+
+[sub_resource type="Resource" id="Ring"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_ice")
+width_px = 60.0
+radius_k = 0.7
+ring_span = Vector2(0.55, 1.0)
+sweep_k = 0.86
+vary = 0.0
+tail_w = 0.45
+tip_w = 0.3
+tint = Color(0.92, 0.96, 1, 0.95)
+grow = 1.15
+start_k = 0.0
+draw_on = 0.24
+hold = 0.05
+dry = 0.18
+travel = 0.25
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_tex = ExtResource("t_shard")
+dust_size = Vector2(44, 27)
+dust_by_tier = PackedInt32Array(4, 4, 5, 6, 8)
+dust_tint = Color(0.9, 0.95, 1, 0.9)
+
+[sub_resource type="Resource" id="V_cut_full"]
+script = ExtResource("3_vfx")
+count = 4
+aim = 0
+speed = Vector2(160, 420)
+damping = 5.0
+spawn_radius = 40.0
+life = Vector2(0.35, 0.6)
+size = Vector2(12, 24)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.0
+color = Color(0.58, 0.4, 0.3, 1)
+color_end = Color(0.06, 0.06, 0.08, 0)
+decal = ExtResource("i_cut")
+decal_size = 560
+decal_grow = 1.1
+decal_time = 0.65
+decal_fade_in = 0.04
+decal_align = true
+decal_layers = 1
+paint_sweep = 0.86
+paint_from = -0.43
+glow = 0.15
+glow_color = Color(0.58, 0.4, 0.3, 1)
+glow_size = 0.8
+piece_count = 4
+piece_pop = 0.25
+piece_scatter = 50.0
+flicker = 0.5
+twist = 0.35
+art_fill = 0.85
+gold_ring = false
+
+[sub_resource type="Resource" id="V_spin_full"]
+script = ExtResource("3_vfx")
+resource_name = "limanju landing spin (ice)"
+count = 4
+aim = 0
+speed = Vector2(160, 420)
+damping = 5.0
+spawn_radius = 120.0
+life = Vector2(0.35, 0.6)
+size = Vector2(12, 24)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.0
+color = Color(0.58, 0.4, 0.3, 1)
+color_end = Color(0.06, 0.06, 0.08, 0)
+decal = ExtResource("i_cut")
+decal_size = 440
+decal_grow = 1.05
+decal_time = 0.55
+decal_fade_in = 0.04
+decal_spin = 4.0
+decal_layers = 3
+paint_sweep = 0.86
+paint_from = -0.43
+glow = 0.0
+twist = 0.35
+art_fill = 0.85
+gold_ring = false
+
+[sub_resource type="Resource" id="V_cut"]
+script = ExtResource("3_vfx")
+decal = ExtResource("i_cut")
+paint_sweep = 0.86
+paint_from = -0.43
+glow = 0.15
+glow_color = Color(0.58, 0.4, 0.3, 1)
+
+[sub_resource type="Resource" id="V_far"]
+script = ExtResource("3_vfx")
+strip = ExtResource("i_far")
+glow = 0.0
+
+[sub_resource type="Resource" id="V_ground"]
+script = ExtResource("3_vfx")
+decal = ExtResource("i_ground")
+paint_sweep = 1.0
+paint_from = 0.08
+paint_out = true
+glow = 0.0
+
+[sub_resource type="Resource" id="V_leap"]
+script = ExtResource("3_vfx")
+decal = ExtResource("i_leap")
+paint_sweep = 1.0
+paint_from = 0.2
+paint_out = true
+glow = 0.15
+glow_color = Color(0.58, 0.4, 0.3, 1)
+
+[sub_resource type="Resource" id="V_hounds"]
+script = ExtResource("3_vfx")
+decal = ExtResource("i_hounds")
+paint_sweep = 1.0
+paint_from = 0.1
+paint_out = true
+glow = 0.15
+glow_color = Color(0.58, 0.4, 0.3, 1)
+
+[resource]
+script = ExtResource("1_set")
+element = &"ice"
+cone = SubResource("Cone")
+cone_art = SubResource("V_cut_full")
+ring = SubResource("Ring")
+ring_art = SubResource("V_spin_full")
+slam = SubResource("Slam")
+gather = SubResource("Gather")
+gather_r = Vector2(140, 44)
+art_swap = {
+ExtResource("o_cut"): SubResource("V_cut"),
+ExtResource("o_far"): SubResource("V_far"),
+ExtResource("o_ground"): SubResource("V_ground"),
+ExtResource("o_leap"): SubResource("V_leap"),
+ExtResource("o_hounds"): SubResource("V_hounds")
+}

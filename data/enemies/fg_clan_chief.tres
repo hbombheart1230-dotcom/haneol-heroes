@@ -24,7 +24,7 @@
 [ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok/hook_spear.tres" id="fz_pull"]
 [ext_resource type="Resource" path="res://data/enemies/feel/fg_driver_feel.tres" id="pr_feel"]
 [ext_resource type="Resource" path="res://data/enemies/intro/fg_clan_chief.tres" id="intro_card"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/fg_mid_fx.tres" id="fx_north"]
 
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")

@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 갈다합 눈 (12-21 원소표): 그림은 그대로(모양·색·크기·시간), 나타남만 붓 결. 눈은 원소 획·눈 덩이·눈 자국으로 더한다.
 ## 바닥 눈 자국은 뺌 (맞는 순간 부채 가운데 같이 떠 두 곳 동시). 여진 중장·정예도 같은 눈 (부채꼴은 비움 — 정예 초승달 그대로). 스위치 지금이면 아무것도 바뀌지 않는다.
 
-const KEPT := ["swing", "slam", "ring"]
+const KEPT := ["swing", "ring"]
 
 var _was := false
 
@@ -56,6 +56,8 @@ func test_kept_art_same_picture_drawn_on() -> void:
 		assert_float(v.paint_sweep).override_failure_message(n).is_greater(0.0)
 		assert_float(v.decal_size).is_equal(333.0)
 		assert_float(v.decal_time).is_equal(0.77)
+	# 내려찍기 초승달은 새로에서 뺌 (메인 12-21 A) — 눈발 획만
+	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(_old("slam")))).is_null()
 	var band := SkillVfxData.new()
 	band.strip = _old("hook")
 	band.strip_width = 140.0
