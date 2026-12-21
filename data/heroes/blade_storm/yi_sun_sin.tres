@@ -2,7 +2,7 @@
 ; 12-21 사용자 '14에 물장식만 빼고 사임당식만'·'칼바람 몸 고정시킨 것도 14로': 20.14 정리판 칼줄 그대로 (환영검무식 잔 칼·막타 검기 한 획 없음).
 ; 뺀 것: 막타 물보라(final_spray, 물장식) · 마지막 큰 칼 초승달(final_tex brush_crescent — 12-18 메인 지움, 12-21 사용자 '파란 칼날 모양 넣지 마').
 ; 12-21 사용자 '막타는 해일 덩어리로 끝내지 말 것, 칼질 결 그대로 이어지는 마무리 한 획(사임당식 붓 검기)': 끝 해일 그림 숨김(판정 그대로) →
-; 일필휘지 한 획 (kalbaram_final_a, Codex image_gen 회색 명도 → 쪽빛, 먹 42·색 49·빛 9%). 부채를 20° 가로지름 (final_stroke_tilt), 먹 그림자 없음 (그림자 층은 비낀 판으로 보였음).
+; 일필휘지 한 획 + 바깥 물 갈기 3~4결 (나 — 12-21 사용자 '나로'; kalbaram_final_b, Codex image_gen 회색 명도 → 쪽빛, 먹 42·색 48·빛 10%). 부채를 20° 가로지름 (final_stroke_tilt), 먹 그림자 없음 (그림자 층은 비낀 판으로 보였음).
 
 [ext_resource type="Script" path="res://scripts/data/blade_storm_look.gd" id="1_look"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_strip.png" id="6_wave"]
@@ -10,7 +10,7 @@
 
 
 [ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="10_acc"]
-[ext_resource type="Texture2D" path="res://assets/vfx/yi/kalbaram_final_a.png" id="11_final"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/kalbaram_final_b.png" id="11_final"]
 
 [resource]
 script = ExtResource("1_look")
@@ -43,7 +43,7 @@ final_shake = 0.18
 body_motion = ExtResource("5_body")
 final_stroke = true
 final_stroke_tex = ExtResource("11_final")
-final_stroke_w = 120.0
+final_stroke_w = 140.0
 final_stroke_len_k = 1.2
 final_stroke_bright = 1.0
 final_stroke_tilt = 0.35
