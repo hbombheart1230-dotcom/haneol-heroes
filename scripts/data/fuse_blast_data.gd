@@ -90,11 +90,8 @@ func _count_to(t: float) -> int:
 @export var orbit_keg_px: float = 120.0
 @export var depth_k: float = 0.12
 @export var rise_grow: float = 0.25
-## 몸 앞을 지날 때 밝게, 뒤를 지날 때 어두운 실루엣 + 잉걸 테 (가려지는 반 바퀴에서도 읽히게).
+## 몸 앞을 지날 때 밝게. 뒤 반 바퀴는 몸에 가려진다 (12-22 '뒤로 갈 땐 안 보이는 게 좋을 듯' — 실루엣·잉걸 테 없음).
 @export var front_tint: Color = Color(1.25, 1.12, 0.98, 1)
-@export var back_tint: Color = Color(0.4, 0.33, 0.3, 0.95)
-@export var back_rim: Color = Color(1.0, 0.5, 0.14, 0.9)
-@export var back_rim_k: float = 1.18
 ## 통 뒤 먹 꼬리 (붓 잔상): 몇 마디, 마디 사이 시간 (초 — 빨라질수록 꼬리가 길어진다), 굵기 (통 크기 몫).
 @export var tail_n: int = 10
 @export var tail_dt: float = 0.035
