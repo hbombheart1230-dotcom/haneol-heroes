@@ -4,6 +4,12 @@
 [ext_resource type="Script" path="res://scripts/art/live3d/live3d_attach_data.gd" id="att_script"]
 [ext_resource type="Texture2D" path="res://assets/live3d/tsushima_chief/wreck_back.png" id="wreck_tex"]
 [ext_resource type="Script" path="res://scripts/data/ember_crack_data.gd" id="ember_script"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/fire/aura_tongue.png" id="aura_lick"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/fire/aura_frenzy.png" id="aura_frenzy"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/fire/aura_powder.png" id="aura_powder"]
+[ext_resource type="Script" path="res://scripts/data/aura_slot.gd" id="aura_slot_script"]
+[ext_resource type="Script" path="res://scripts/data/aura_stroke_set.gd" id="aura_set_script"]
+[ext_resource type="Script" path="res://scripts/data/giant_aura_data.gd" id="aura_script"]
 
 [sub_resource type="Resource" id="Wreck_back"]
 script = ExtResource("att_script")
@@ -23,8 +29,134 @@ core_width = 4.0
 glow_color = Color(0.4, 0.04, 0.03, 0.6)
 core_color = Color(0.68, 0.11, 0.05, 0.9)
 
+[sub_resource type="Resource" id="B_sleeve_l"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(18, 185, 40, 55)
+to = Vector2(-11, -52)
+bend = 0.15
+follow = true
+
+[sub_resource type="Resource" id="B_hem_r"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(202, 270, 83, 40)
+to = Vector2(9, -50)
+bend = -0.15
+follow = true
+
+[sub_resource type="Resource" id="B_cloak_r"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(262, 155, 45, 70)
+to = Vector2(13, -52)
+bend = -0.15
+follow = true
+
+[sub_resource type="Resource" id="B_hem_l"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(45, 270, 83, 40)
+to = Vector2(-9, -50)
+bend = 0.15
+follow = true
+
+[sub_resource type="Resource" id="A_main_l"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(43, 247, 16, 16)
+to = Vector2(-24, -115)
+bend = 0.18
+follow = true
+
+[sub_resource type="Resource" id="A_main_r"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(268, 238, 16, 16)
+to = Vector2(28, -101)
+bend = -0.18
+follow = true
+
+[sub_resource type="Resource" id="A_sub_l"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(84, 302, 16, 16)
+to = Vector2(-44, -58)
+bend = 0.14
+follow = true
+
+[sub_resource type="Resource" id="A_sub_r"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(237, 300, 16, 16)
+to = Vector2(38, -68)
+bend = -0.14
+follow = true
+
+[sub_resource type="Resource" id="C_l"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(5, 400, 24, 78)
+to = Vector2(10, -95)
+bend = 0.12
+follow = false
+
+[sub_resource type="Resource" id="C_r"]
+script = ExtResource("aura_slot_script")
+rect = Rect2(301, 400, 24, 78)
+to = Vector2(-10, -95)
+bend = -0.12
+follow = false
+
+[sub_resource type="Resource" id="Aura_body"]
+script = ExtResource("aura_set_script")
+painted = ExtResource("aura_lick")
+rate = 2.8
+max_count = 3
+life = 0.9
+width = 30.0
+opacity = 0.82
+ink = Color(0.1294, 0.0980, 0.0745, 1)
+mid = Color(0.9098, 0.4745, 0.1373, 1)
+light = Color(1.0000, 0.8353, 0.5412, 1)
+mid_from = 0.0
+mid_to = 0.3
+
+[sub_resource type="Resource" id="Aura_a"]
+script = ExtResource("aura_set_script")
+painted = ExtResource("aura_frenzy")
+rate = 3.4
+max_count = 4
+life = 1.24
+width = 36.0
+opacity = 0.9
+ink = Color(0.1294, 0.0980, 0.0745, 1)
+mid = Color(0.9098, 0.4745, 0.1373, 1)
+light = Color(1.0000, 0.8353, 0.5412, 1)
+mid_from = 0.0
+mid_to = 0.3
+
+[sub_resource type="Resource" id="Aura_c"]
+script = ExtResource("aura_set_script")
+painted = ExtResource("aura_powder")
+rate = 1.3
+max_count = 3
+life = 1.85
+width = 46.0
+opacity = 0.28
+drift = 0.06
+ink = Color(0.1412, 0.1294, 0.1216, 1)
+mid = Color(0.5098, 0.4667, 0.4157, 1)
+light = Color(0.7176, 0.6667, 0.5804, 1)
+mid_from = 0.0
+mid_to = 0.3
+
+[sub_resource type="Resource" id="Aura"]
+script = ExtResource("aura_script")
+fade = 1.2
+body = SubResource("Aura_body")
+b_slots = Array[ExtResource("aura_slot_script")]([SubResource("B_sleeve_l"), SubResource("B_hem_r"), SubResource("B_cloak_r"), SubResource("B_hem_l")])
+b_in_frenzy = 0.5
+a = SubResource("Aura_a")
+a_slots = Array[ExtResource("aura_slot_script")]([SubResource("A_main_l"), SubResource("A_main_r"), SubResource("A_sub_l"), SubResource("A_sub_r")])
+c_hp = 0.25
+c = SubResource("Aura_c")
+c_slots = Array[ExtResource("aura_slot_script")]([SubResource("C_l"), SubResource("C_r")])
+
 [resource]
 script = ExtResource("1_5wins")
+aura = SubResource("Aura")
 model_path = "res://assets/live3d/tsushima_chief/model.scn"
 clips = Array[Dictionary]([{
 "file": "res://assets/live3d/tsushima_chief/anims/idle.res",
