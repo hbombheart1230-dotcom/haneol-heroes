@@ -149,15 +149,16 @@ paint_out = true
 [sub_resource type="Resource" id="N_gong"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_gong")
-paint_sweep = 0.9
-paint_from = 0.5
+paint_sweep = 1.0
+paint_from = 0.0
+paint_out = true
 
 [sub_resource type="Resource" id="N_ground"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_ground")
 paint_sweep = 1.0
-paint_from = 0.5
-paint_spiral = 0.55
+paint_from = 0.0
+paint_out = true
 
 [sub_resource type="Resource" id="N_arrows"]
 script = ExtResource("3_vfx")

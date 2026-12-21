@@ -143,14 +143,16 @@ paint_out = true
 [sub_resource type="Resource" id="N_smoke"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_smoke")
-paint_sweep = 0.92
+paint_sweep = 1.0
 paint_from = 0.0
+paint_out = true
 
 [sub_resource type="Resource" id="N_jar"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_jar")
-paint_sweep = 0.85
-paint_from = 0.28
+paint_sweep = 1.0
+paint_from = 0.1
+paint_out = true
 
 [sub_resource type="Resource" id="N_burst"]
 script = ExtResource("3_vfx")

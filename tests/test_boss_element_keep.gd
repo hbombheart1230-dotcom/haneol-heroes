@@ -5,13 +5,13 @@ extends GdUnitTestSuite
 
 const SETS := {
 	"shimazu": ["fire", "res://assets/vfx/enemy/shimazu_hero/cut.png"],
-	"galohan": ["earth", "res://assets/vfx/enemy/galohan_hero/chop.png"],
+	"galohan": ["earth", ""],  # 12-21 2차: 남기는 그림 없음 (도끼·올가미도 새 그림)
 	"oshiwake": ["iron", "res://assets/vfx/enemy/oshiwake_hero/cut.png"],
 	"tsushima": ["powder", "res://assets/vfx/enemy/tsushima_hero/sweep.png"],  # 소다
 }
 const STROKES := ["element/fire_stroke", "element/earth_stroke", "element/earth_dust", "element/iron_stroke", "element/powder_stroke",
 	"shimazu/fire/fire_stroke", "shimazu/fire/siege_ring", "shimazu/fire/planks_ring", "shimazu/fire/burst", "shimazu/fire/crescent",
-	"shimazu/fire/aura", "galohan/earth/earth_stroke", "galohan/earth/earth_dust", "galohan/earth/hoof_ring", "galohan/earth/ground_burst",
+	"shimazu/fire/aura", "galohan/earth/earth_stroke", "galohan/earth/earth_dust", "galohan/earth/hoof_ring", "galohan/earth/ground_burst", "galohan/earth/chop", "galohan/earth/lasso", "shimazu/fire/rush_band",
 	"oshiwake/iron/iron_stroke", "oshiwake/iron/gong_ring", "oshiwake/iron/ground_burst", "oshiwake/iron/arrow_ring", "oshiwake/iron/wall",
 	"oshiwake/iron/burst", "oshiwake/iron/aura", "oshiwake/iron/crescent",
 	"soda/powder/powder_stroke", "soda/powder/smoke_ring", "soda/powder/jar_ring", "soda/powder/burst", "soda/powder/crescent", "soda/powder/aura"]
@@ -24,6 +24,8 @@ const NEW_ART := {
 	"galohan": {
 		"res://assets/vfx/enemy/galohan_hero/hoof.png": "res://assets/vfx/enemy/galohan/earth/hoof_ring.png",
 		"res://assets/vfx/enemy/galohan_hero/ground.png": "res://assets/vfx/enemy/galohan/earth/ground_burst.png",
+		"res://assets/vfx/enemy/galohan_hero/chop.png": "res://assets/vfx/enemy/galohan/earth/chop.png",
+		"res://assets/vfx/enemy/galohan_hero/lasso.png": "res://assets/vfx/enemy/galohan/earth/lasso.png",
 	},
 	"oshiwake": {
 		"res://assets/vfx/enemy/oshiwake_hero/gong_ring.png": "res://assets/vfx/enemy/oshiwake/iron/gong_ring.png",
@@ -77,6 +79,8 @@ func test_sets_keep_art() -> void:
 func test_kept_art_only_gains_grain() -> void:
 	BossElementSwitch.set_on(true)
 	for boss: String in SETS:
+		if SETS[boss][1] == "":
+			continue
 		var fx := _fx(boss)
 		var tex := load(SETS[boss][1]) as Texture2D
 		var src := _vfx(tex)
@@ -104,6 +108,18 @@ func test_new_art_swaps_texture_only() -> void:
 			assert_float(v.paint_sweep).is_greater(0.0)
 			assert_object(v.ramp).is_null()  # 제 색 (벌 틀 띠로 다시 칠하지 않음)
 			assert_bool(v.has_meta(BossElementSet.OWN_COLOUR)).is_true()
+
+
+## 띠 그림 (12-21 2차 시마즈 돌진 띠): strip만 새 그림, 띠 색도 제 색.
+func test_new_strip_art() -> void:
+	BossElementSwitch.set_on(true)
+	var src := SkillVfxData.new()
+	src.strip = load("res://assets/vfx/enemy/shimazu_hero/rush_band.png") as Texture2D
+	src.ramp = VfxRamp.new()
+	var v := BossElementFx.swap(_fx("shimazu"), EnemyFxSet.Slot.STRIKE, src)
+	assert_object(v.strip).is_same(load("res://assets/vfx/enemy/shimazu/fire/rush_band.png"))
+	assert_object(v.decal).is_null()
+	assert_object(v.ramp).is_null()
 
 
 ## 아틀라스 조각은 자리로 찾는다 (한 아틀라스에 초승달·터짐 고리 — 결이 다름).
@@ -137,7 +153,7 @@ func test_atlas_cut_key() -> void:
 func test_off_untouched() -> void:
 	BossElementSwitch.set_on(false)
 	for boss: String in SETS:
-		var src := _vfx(load(SETS[boss][1]) as Texture2D)
+		var src := _vfx(load(SETS[boss][1] if SETS[boss][1] != "" else "res://assets/vfx/enemy/galohan_hero/chop.png") as Texture2D)
 		assert_object(BossElementFx.swap_any(_fx(boss), src)).is_same(src)
 		assert_bool(BossElementFx.keeps_art(_fx(boss))).is_true()  # 값은 벌의 것 — 그리는 쪽이 on()을 먼저 본다
 	BossElementSwitch.set_on(true)

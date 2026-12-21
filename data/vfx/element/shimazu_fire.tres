@@ -21,6 +21,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/burst.png" id="n_burst"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/crescent.png" id="n_cres"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/aura.png" id="n_aura"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/rush_band.png" id="o_rush"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/rush_band.png" id="n_rush"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -139,6 +141,11 @@ decal = ExtResource("n_aura")
 paint_sweep = 1.0
 paint_from = 0.0
 
+[sub_resource type="Resource" id="N_rush"]
+script = ExtResource("3_vfx")
+strip = ExtResource("n_rush")
+
+
 [resource]
 script = ExtResource("1_set")
 element = &"fire"
@@ -157,5 +164,6 @@ ExtResource("o_slash"): SubResource("G_sweep"),
 ExtResource("o_break"): SubResource("G_round"),
 ExtResource("o_planks"): SubResource("N_planks"),
 ExtResource("o_siege"): SubResource("N_siege"),
-ExtResource("o_post"): SubResource("G_round")
+ExtResource("o_post"): SubResource("G_round"),
+ExtResource("o_rush"): SubResource("N_rush")
 }
