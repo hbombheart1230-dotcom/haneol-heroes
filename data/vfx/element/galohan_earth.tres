@@ -4,6 +4,7 @@
 ; 모양·색·크기 그대로, 나타나는 방식만 붓 결로 — 호는 한 끝 → 다른 끝, 올가미는 둘레를 따라, 발굽 고리는 안 → 밖. 그 위에 흙먼지 획을 더함 (keep_art).
 ; 흙 획 = 와키 바람 획을 흙빛(먹 → 회갈 → 황토 → 흰 먼지)으로 다시 칠한 사본, 흙먼지 = 바람 가루 사본. 금빛·번개·갈라진 금 없음 (광개토 뇌진격 지진과 가름).
 ; 판정·박자·수치·예고 모양 그대로.
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/ride.png" id="t_band"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
@@ -120,14 +121,14 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.15)
 
 [sub_resource type="Resource" id="Charge"]
 script = ExtResource("2_stroke")
-body_tex = ExtResource("t_earth")
-width_px = 64.0
-width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.15)
+body_tex = ExtResource("t_band")
+width_px = 76.0
+width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1)
 radius_k = 1.0
 twist_turns = 0.5
-twist_amp_k = 0.15
-tail_w = 0.6
-tip_w = 0.35
+twist_amp_k = 0.08
+tail_w = 0.7
+tip_w = 0.6
 tint = Color(1, 1, 1, 0.95)
 grow = 1.1
 start_k = 0.0
@@ -135,7 +136,7 @@ draw_on = 0.24
 hold = 0.55
 dry = 0.5
 thin_to = 0.85
-strokes_by_tier = PackedInt32Array(1, 1, 3, 3, 4)
+strokes_by_tier = PackedInt32Array(1, 1, 2, 2, 3)
 echo_delay = 0.06
 echo_width_k = 0.75
 dust_tex = ExtResource("t_dust")

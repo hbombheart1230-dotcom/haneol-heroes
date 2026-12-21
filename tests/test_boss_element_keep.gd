@@ -14,6 +14,7 @@ const STROKES := ["element/fire_stroke", "element/earth_stroke", "element/earth_
 	"shimazu/fire/aura", "galohan/earth/earth_stroke", "galohan/earth/earth_dust", "galohan/earth/hoof_ring", "galohan/earth/ground_burst", "galohan/earth/chop", "galohan/earth/lasso", "shimazu/fire/cut", "shimazu/fire/slash", "shimazu/fire/break_ring", "shimazu/fire/post", "oshiwake/iron/cut", "soda/powder/sweep", "soda/powder/sweep_mark",
 	"oshiwake/iron/iron_stroke", "oshiwake/iron/gong_ring", "oshiwake/iron/ground_burst", "oshiwake/iron/arrow_ring", "oshiwake/iron/wall",
 	"oshiwake/iron/burst", "oshiwake/iron/aura", "oshiwake/iron/crescent",
+	"shimazu/fire/rush_band", "galohan/earth/ride",
 	"soda/powder/powder_stroke", "soda/powder/smoke_ring", "soda/powder/jar_ring", "soda/powder/burst", "soda/powder/crescent", "soda/powder/aura"]
 ## 새 그림 (12-21 사용자: 적장은 사임당식에 맞는 새 그림) — 원래 그림 → 새 그림.
 const NEW_ART := {
