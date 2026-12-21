@@ -6,6 +6,7 @@
 ;   storm → storm_blizzard (한 획 회오리: 3시에서 굵게 시작해 한 바퀴 반 감기며 가늘어짐 + 안쪽 엇갈린 둘째 획) — 눈보라 고리·천왕 눈보라·내려 베기 맞는 순간이 같이 씀.
 ;   wall → wall_blizzard (말려 올라가는 장막: 3시 한 곳에서 솟아 한 바퀴 감고 끝이 안으로 말림, astra FAIL 뒤 고칠 점 1·2로 다시).
 ;   갈고리 당기기 띠 (아틀라스 조각 murongxi_fx.png@512,512) → hook_blizzard (왼쪽 말린 갈고리에서 오른쪽 바늘 끝). 원소 획 body도 이 띠.
+; 12-21 판 점검: wall 결 시작을 그림의 굵은 머리(2시, 약 -29°)에 맞춤 paint_from 0 → -0.08 (시계 방향 그대로).
 ; 몸 둘레 냉기·바닥 서리·얼음 거인은 giant-check 세션 것 — 여기선 건드리지 않음.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
@@ -138,7 +139,7 @@ glow_color = Color(0.7, 0.76, 0.8, 1)
 script = ExtResource("3_vfx")
 decal = ExtResource("n_wall")
 paint_sweep = 1.0
-paint_from = 0.0
+paint_from = -0.08
 glow = 0.1
 glow_color = Color(0.7, 0.76, 0.8, 1)
 
