@@ -10,12 +10,25 @@ const SETS := {
 	"tsushima": ["powder", "res://assets/vfx/enemy/tsushima_hero/sweep.png"],  # 소다
 }
 const STROKES := ["element/fire_stroke", "element/earth_stroke", "element/earth_dust", "element/iron_stroke", "element/powder_stroke",
-	"shimazu/fire/fire_stroke", "shimazu/fire/siege_ring", "shimazu/fire/planks_ring", "shimazu/fire/burst", "shimazu/fire/crescent"]
+	"shimazu/fire/fire_stroke", "shimazu/fire/siege_ring", "shimazu/fire/planks_ring", "shimazu/fire/burst", "shimazu/fire/crescent",
+	"shimazu/fire/aura", "galohan/earth/earth_stroke", "galohan/earth/earth_dust", "galohan/earth/hoof_ring", "galohan/earth/ground_burst",
+	"oshiwake/iron/iron_stroke", "oshiwake/iron/gong_ring", "oshiwake/iron/ground_burst", "oshiwake/iron/arrow_ring", "oshiwake/iron/wall",
+	"oshiwake/iron/burst", "oshiwake/iron/aura", "oshiwake/iron/crescent"]
 ## 새 그림 (12-21 사용자: 적장은 사임당식에 맞는 새 그림) — 원래 그림 → 새 그림.
 const NEW_ART := {
 	"shimazu": {
 		"res://assets/vfx/enemy/shimazu_hero/siege.png": "res://assets/vfx/enemy/shimazu/fire/siege_ring.png",
 		"res://assets/vfx/enemy/shimazu_hero/planks_ring.png": "res://assets/vfx/enemy/shimazu/fire/planks_ring.png",
+	},
+	"galohan": {
+		"res://assets/vfx/enemy/galohan_hero/hoof.png": "res://assets/vfx/enemy/galohan/earth/hoof_ring.png",
+		"res://assets/vfx/enemy/galohan_hero/ground.png": "res://assets/vfx/enemy/galohan/earth/ground_burst.png",
+	},
+	"oshiwake": {
+		"res://assets/vfx/enemy/oshiwake_hero/gong_ring.png": "res://assets/vfx/enemy/oshiwake/iron/gong_ring.png",
+		"res://assets/vfx/enemy/oshiwake_hero/ground.png": "res://assets/vfx/enemy/oshiwake/iron/ground_burst.png",
+		"res://assets/vfx/enemy/oshiwake_hero/arrows.png": "res://assets/vfx/enemy/oshiwake/iron/arrow_ring.png",
+		"res://assets/vfx/enemy/oshiwake_hero/wall.png": "res://assets/vfx/enemy/oshiwake/iron/wall.png",
 	},
 }
 

@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/planks_ring.png" id="n_planks"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/burst.png" id="n_burst"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/crescent.png" id="n_cres"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/aura.png" id="n_aura"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -133,6 +134,12 @@ decal = ExtResource("n_cres")
 paint_sweep = 0.75
 paint_from = -0.32
 
+[sub_resource type="Resource" id="N_aura"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_aura")
+paint_sweep = 1.0
+paint_from = 0.0
+
 [resource]
 script = ExtResource("1_set")
 element = &"fire"
@@ -142,7 +149,7 @@ slam = SubResource("Slam")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 art_swap = {
-"res://assets/vfx/enemy/shimazu_fx.png@0,0": SubResource("G_round"),
+"res://assets/vfx/enemy/shimazu_fx.png@0,0": SubResource("N_aura"),
 "res://assets/vfx/enemy/shimazu_fx.png@512,0": SubResource("N_burst"),
 "res://assets/vfx/enemy/shimazu_fx.png@0,512": SubResource("N_cres"),
 ExtResource("o_cut"): SubResource("G_sweep"),

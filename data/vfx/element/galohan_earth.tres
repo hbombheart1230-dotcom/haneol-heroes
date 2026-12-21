@@ -7,11 +7,15 @@
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_stroke.png" id="t_earth"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="t_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/earth_stroke.png" id="t_earth"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/earth_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/chop.png" id="o_chop"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/hoof.png" id="o_hoof"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/lasso.png" id="o_lasso"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/ground.png" id="o_ground"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/hoof_ring.png" id="n_hoof"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/ground_burst.png" id="n_ground"]
+
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_earth")
@@ -133,6 +137,19 @@ paint_sweep = 1.0
 paint_from = 0.1
 paint_out = true
 
+[sub_resource type="Resource" id="N_hoof"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_hoof")
+paint_sweep = 0.92
+paint_from = 0.3
+
+[sub_resource type="Resource" id="N_ground"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_ground")
+paint_sweep = 1.0
+paint_from = 0.5
+paint_spiral = 0.55
+
 [resource]
 script = ExtResource("1_set")
 element = &"earth"
@@ -143,7 +160,8 @@ slam = SubResource("Slam")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 art_swap = {
+ExtResource("o_ground"): SubResource("N_ground"),
 ExtResource("o_chop"): SubResource("G_sweep"),
-ExtResource("o_hoof"): SubResource("G_round"),
+ExtResource("o_hoof"): SubResource("N_hoof"),
 ExtResource("o_lasso"): SubResource("G_round")
 }
