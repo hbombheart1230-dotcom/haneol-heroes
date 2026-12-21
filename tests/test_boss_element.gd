@@ -152,3 +152,18 @@ func test_gather_flows_inward() -> void:
 	for l in lines:
 		assert_float(l.point(0.0).length()).is_greater(l.point(1.0).length())
 	parent.free()
+
+
+## 12-21 slam_art: 내려찍기 원소 그림은 slam_art (없으면 null = 획만), 부채꼴은 cone_art, 둘레는 ring_art. 내려찍기는 지금 그림을 갈지 않는다.
+func test_slam_art_picked_for_slam_only() -> void:
+	var set := BossElementSet.new()
+	set.slam_art = SkillVfxData.new()
+	set.cone_art = SkillVfxData.new()
+	var fx := EnemyFxSet.new()
+	fx.element = set
+	assert_object(BossElementFx.art(fx, _kind(EnemyAttackData.Kind.SLAM))).is_same(set.slam_art)
+	assert_object(BossElementFx.art(fx, _kind(EnemyAttackData.Kind.CONE))).is_same(set.cone_art)
+	assert_object(BossElementFx.art(fx, _kind(EnemyAttackData.Kind.PULL))).is_null()
+	assert_bool(BossElementFx.replaces_art(_kind(EnemyAttackData.Kind.SLAM))).is_false()
+	set.slam_art = null
+	assert_object(BossElementFx.art(fx, _kind(EnemyAttackData.Kind.SLAM))).is_null()
