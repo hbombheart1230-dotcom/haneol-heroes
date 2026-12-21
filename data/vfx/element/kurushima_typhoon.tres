@@ -55,7 +55,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-width_px = 120.0
+width_px = 160.0
 radius_k = 0.95
 sweep_k = 1.0
 tail_w = 0.55
@@ -64,7 +64,7 @@ tint = Color(1, 1, 1, 0.95)
 grow = 1.2
 start_k = 0.0
 draw_on = 0.24
-hold = 0.12
+hold = 0.42
 dry = 0.3
 thin_to = 0.8
 strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
@@ -78,7 +78,7 @@ dust_tint = Color(0.78, 0.84, 0.76, 0.9)
 [sub_resource type="Resource" id="Hook"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_rain")
-width_px = 72.0
+width_px = 110.0
 radius_k = 1.0
 twist_turns = 0.35
 twist_amp_k = 0.5
@@ -88,7 +88,7 @@ tint = Color(1, 1, 1, 0.95)
 grow = 1.1
 start_k = 0.5
 draw_on = 0.2
-hold = 0.1
+hold = 0.42
 dry = 0.2
 thin_to = 0.7
 strokes_by_tier = PackedInt32Array(2, 2, 2, 2, 3)
@@ -147,10 +147,6 @@ glow_color = Color(0.37, 0.42, 0.35, 1)
 decal_layers = 1
 ink_shadow = Color(0.05, 0.07, 0.05, 0.92)
 ink_shadow_size = 1.05
-ground_time = 0.4
-ground_size = 220.0
-ground_art = ExtResource("t_mark")
-ground_color = Color(0.3, 0.38, 0.3, 0.85)
 
 [sub_resource type="Resource" id="V_whirl"]
 script = ExtResource("3_vfx")
@@ -176,10 +172,6 @@ glow_color = Color(0.24, 0.3, 0.23, 1)
 decal_layers = 1
 ink_shadow = Color(0.05, 0.07, 0.05, 0.75)
 ink_shadow_size = 1.05
-ground_time = 0.45
-ground_size = 300.0
-ground_art = ExtResource("t_mark")
-ground_color = Color(0.3, 0.38, 0.3, 0.85)
 
 [sub_resource type="Resource" id="V_cannon"]
 script = ExtResource("3_vfx")
@@ -196,15 +188,36 @@ ink_shadow_size = 1.05
 script = ExtResource("3_vfx")
 count = 0
 gold_ring = false
-ground_time = 1.2
-ground_size = 300
-ground_color = Color(0.3, 0.38, 0.3, 0.85)
-ground_art = ExtResource("t_mark")
+decal = ExtResource("t_mark")
+decal_size = 300
+decal_grow = 1.1
+decal_time = 1.2
+decal_fade_in = 0.08
+decal_layers = 1
+art_fill = 0.9
 
 [sub_resource type="Resource" id="LateStack"]
 script = ExtResource("4_stack")
 layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
 delays = PackedFloat32Array(0.45)
+sizes = PackedFloat32Array(1.0)
+
+[sub_resource type="Resource" id="NowInk"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+decal = ExtResource("t_mark")
+decal_size = 260
+decal_grow = 1.1
+decal_time = 0.5
+decal_fade_in = 0.08
+decal_layers = 1
+art_fill = 0.9
+
+[sub_resource type="Resource" id="NowStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("NowInk")])
+delays = PackedFloat32Array(0.12)
 sizes = PackedFloat32Array(1.0)
 
 [resource]
@@ -216,14 +229,17 @@ slam = SubResource("Blast")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 art_layers = true
-fan_fill = PackedFloat32Array(0.55)
+fan_fill = PackedFloat32Array(0.3, 0.6)
 fan_fill_hard = PackedFloat32Array(0.25)
 fan_fill_size = 0.85
 fan_fill_tilt = 0.25
 fan_fill_reach = 1.5
 fan_late = SubResource("LateStack")
+late = SubResource("NowStack")
+late_k = 0.6
+late_moves = PackedStringArray("뱃칼 베기")
 art_size_mul = {
-ExtResource("o_slash"): 1.15,
+ExtResource("o_slash"): 1.5,
 ExtResource("o_hook"): 1.5,
 ExtResource("o_bite"): 1.4
 }
