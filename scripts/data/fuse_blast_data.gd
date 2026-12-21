@@ -62,11 +62,10 @@ func _count_to(t: float) -> int:
 
 
 @export_group("그림 (FuseArt)")
-## 허리에 찬 화약통 (12-21: 등은 영웅 쪽을 보면 몸에 가리고 거인 윗몸은 화면 위로 나가 — 엉덩이 뼈 옆, 몸 위에 2D로).
-## 뼈 화면 자리에서 통 가운데까지 (3D 화면 px, 몸이 왼쪽을 보면 x가 뒤집힌다)와 통 한 변 (3D 화면 px).
-@export var art_bone: String = "Hips"
+## 화약통은 몸에 붙는다 (12-22 사용자 '둥둥 떠다녀'): 3D 모델 뼈에 붙인 판 (Live3DHeroData.attachments, 같은 그림) —
+## FuseArt는 그 판(Sprite3D)을 그림으로 찾아 뚜껑 자리를 화면에 비춰 도화선을 잇는다. 통은 몸과 같이 돌고 움직인다.
 @export var keg_art: Texture2D
-@export var keg_offset: Vector2 = Vector2(120, 10)
+## 도화선 길·불티 크기를 잡은 통 화면 높이 (3D 화면 px) — 실제 통 화면 크기에 맞춰 늘고 준다.
 @export var keg_px: float = 180.0
 ## 통 그림 안 심지 끄트머리 자리 (통 한 변 몫, 가운데 기준) — 도화선이 여기서 이어진다.
 @export var fuse_base: Vector2 = Vector2(0.06, -0.4)

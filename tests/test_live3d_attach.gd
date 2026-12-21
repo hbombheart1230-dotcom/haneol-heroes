@@ -7,9 +7,11 @@ const SODA_3D := "res://data/live3d/tsushima_pirate_chief.tres"
 const SODA := "res://data/enemies/tsushima_pirate_chief.tres"
 
 
-func test_soda_data_has_embers_and_no_wreck() -> void:
+func test_soda_data_has_embers_and_body_keg() -> void:
 	var l := load(SODA_3D) as Live3DHeroData
-	assert_int(l.attachments.size()).is_equal(0)  # 등 배 조각 뺌 (12-21 '도화선': 허리 화약통은 FuseArt 2D)
+	assert_int(l.attachments.size()).is_equal(1)  # 배 조각 대신 화약통 하나 (12-22 '둥둥 떠다녀' → 뼈에 붙음)
+	var fd := (load(SODA) as EnemyData).boss_feel.frame.frenzy_fuse
+	assert_object(l.attachments[0].texture).is_same(fd.keg_art)  # FuseArt가 이 그림으로 통 판을 찾는다
 	var c := l.ember_cracks
 	assert_object(c).is_not_null()
 	assert_int(c.bones.size()).is_equal(c.offsets.size())
@@ -62,4 +64,6 @@ func test_live_soda_gets_embers() -> void:
 	if not e.has_meta(&"live3d_rig"):
 		return  # 3D 모델이 없는 판 (모델 파일은 PC에만 있을 수 있음)
 	assert_bool(e.has_meta(EmberCracks.META)).is_true()
-	assert_bool(e.has_meta(FuseArt.META)).is_true()  # 허리 화약통 (광폭 전에도, 12-21)
+	assert_bool(e.has_meta(FuseArt.META)).is_true()  # 도화선 그림 (광폭 전에도 붙어 있음)
+	var rig: Node = e.get_meta(&"live3d_rig")
+	assert_object(FuseArt.find_keg(rig, FuseBlast.data_of(e).keg_art)).is_not_null()  # 통은 뼈에 붙은 3D 판
