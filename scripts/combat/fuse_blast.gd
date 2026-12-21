@@ -89,7 +89,10 @@ func _physics_process(delta: float) -> void:
 func _strike() -> void:
 	blasts += 1
 	hit = false
-	PilsalKegBlast.play_art(get_parent(), blast_at(), data.blast_art, data.radius * data.blast_scale, data.blast_time, data.blast_trauma)
+	var at := blast_at()
+	if at.distance_to(global_position) > 1.0:  # 머리 위 통이 먼저 터지고 (작게), 큰 폭발은 판정 중심에 (영웅이 날아가 화면이 따라 내려가도 보이게)
+		PilsalKegBlast.play_art(get_parent(), at, data.blast_art, data.radius * data.keg_burst_scale, data.keg_burst_time, 0.0)
+	PilsalKegBlast.play_art(get_parent(), global_position, data.blast_art, data.radius * data.blast_scale, data.blast_time, data.blast_trauma)
 	if Feedback.instance:
 		Feedback.instance.play(&"e_explode", 0.0)
 	CritterSwat.swat(source, contains)
@@ -110,7 +113,7 @@ func _strike() -> void:
 		HeroKnockRun.try_start(source, data.hit, p)
 
 
-## 터짐 그림 자리: 머리 위로 솟은 통 자리 (FuseArt, 12-22 '나'), 그림 없는 판(시뮬)은 판정 중심. 판정은 늘 이 노드 자리.
+## 통 터짐 그림 자리: 머리 위로 솟은 통 자리 (FuseArt, 12-22 '나'), 그림 없는 판(시뮬)은 판정 중심. 판정·큰 폭발은 늘 이 노드 자리.
 ## 가까이 붙으면 거인 머리 위가 화면 밖이라 — 화면 안 (가장자리 blast_view_margin px 안쪽)으로 당긴다 (폭발이 안 보이면 안 됨).
 func blast_at() -> Vector2:
 	var art := MetaRef.live(source, FuseArt.META) as FuseArt

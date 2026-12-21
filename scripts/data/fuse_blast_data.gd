@@ -29,7 +29,10 @@ extends Resource
 @export var blast_scale: float = 2.3
 @export var blast_time: float = 0.7
 @export var blast_trauma: float = 0.6
-## 터짐 그림(머리 위 통 자리)을 화면 가장자리에서 이만큼 안쪽으로 당긴다 (px, 가까이선 머리 위가 화면 밖).
+## 머리 위 통이 터지는 작은 그림 (지름 = 반지름 × 이 몫, 초) — 큰 폭발은 판정 중심.
+@export var keg_burst_scale: float = 1.0
+@export var keg_burst_time: float = 0.45
+## 통 터짐 그림(머리 위 통 자리)을 화면 가장자리에서 이만큼 안쪽으로 당긴다 (px, 가까이선 머리 위가 화면 밖).
 @export var blast_view_margin: float = 110.0
 
 @export_group("봇")
