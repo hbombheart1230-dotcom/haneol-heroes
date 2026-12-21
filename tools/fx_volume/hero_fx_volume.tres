@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="FxVolumeTable" format=3]
+
+; 영웅 기술 효과 볼륨 기준표 (칸 = 단계 0~4, 영웅 4명 × 기술 4개 평균). 다시 재는 법: docs/fx_volume.md.
+[ext_resource type="Script" path="res://tools/fx_volume/fx_volume_table.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")

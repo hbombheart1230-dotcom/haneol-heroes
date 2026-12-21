@@ -1,0 +1,54 @@
+class_name FxVolumeHero
+extends RefCounted
+## 영웅 기술 볼륨을 단계마다 잰다 (skill_gif.gd HH_FXVOL=1에서 부름): 단계마다 같은 장면을 두 번 —
+## 먼저 기술 없이(바탕, 평타·적 움직임 그대로), 다음 기술을 써서 — 칸마다 견준다. 2칸(33ms)마다 하나.
+## 줄: FXVOL hero <영웅> <칸> t<단계> <FxVolumeMeter.line> draws_avg <n> draws_max <n>
+## 단계 = vfx_level (SkillGrowthData.stage_from 0,1,3,6,9) + 모습 단계(LookTier) 함께. HH_FXVOL_TIERS = 예: 1-2-3-4 (기본).
+
+const LEVEL_OF := [0, 1, 3, 6, 9]
+
+
+## shot = skill_gif 장면 (player·caster·_reset_scene).
+static func run(shot: SceneTree, slot: SkillCaster.Slot, seconds: float) -> void:
+	var player: Player = shot.get("player")
+	var caster: SkillCaster = shot.get("caster")
+	var at := player.global_position
+	var tiers := OS.get_environment("HH_FXVOL_TIERS")
+	for ts in (tiers if tiers != "" else "1-2-3-4").split("-"):
+		var t := clampi(int(ts), 0, 4)
+		caster.def_of(slot).vfx_level = LEVEL_OF[t]
+		if player.hero.look_growth:
+			LookTier.force(player.hero.look_growth.ramp.row, t, player.hero.look_growth)
+		player.global_position = at
+		await shot.call("_reset_scene", slot)
+		var base: Array[Image] = await _pass(shot, null, seconds, false)
+		player.global_position = at
+		await shot.call("_reset_scene", slot)
+		caster.cast(slot, 1.0)
+		var m := FxVolumeMeter.new()
+		var draws: Vector2 = await _pass(shot, m, seconds, true, base)
+		print("FXVOL hero %s %s t%d %s draws_avg %.1f draws_max %d" % [player.hero.id, SkillCaster.Slot.keys()[slot].to_lower(),
+			t, FxVolumeMeter.line(m.summary()), draws.x, int(draws.y)])
+
+
+## 한 판: seconds 동안 2칸마다 화면. 바탕이면 그림 목록을, 아니면 그리기 호출 (평균, 최대)를 돌려준다.
+static func _pass(shot: SceneTree, m: FxVolumeMeter, seconds: float, cast: bool, base: Array[Image] = []) -> Variant:
+	var imgs: Array[Image] = []
+	var n := roundi(seconds * 60.0)
+	var sum := 0.0
+	var mx := 0
+	for f in n:
+		await RenderingServer.frame_post_draw
+		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		sum += dc
+		mx = maxi(mx, dc)
+		if f % 2 == 0:
+			var img := shot.root.get_texture().get_image()
+			if not cast:
+				imgs.append(img)
+			elif f / 2 < base.size():
+				m.add(img, base[f / 2])
+		await shot.process_frame
+	if not cast:
+		return imgs
+	return Vector2(sum / maxf(n, 1.0), mx)
