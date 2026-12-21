@@ -32,6 +32,11 @@ static func freeze_view(main: Node) -> void:
 	cam.top_level = true
 	cam.global_position = at
 	cam.offset = Vector2.ZERO
+	var arena := main.get_node_or_null("Arena")
+	var hz: Node = arena.get("hazards") if arena else null
+	if hz:  # 무대 장치(한산 포격선·눈보라·불·아군 장면)는 제 시계로 아무 때나 나와 바탕과 어긋난다 — 재는 동안 멈추고 숨김
+		hz.process_mode = Node.PROCESS_MODE_DISABLED
+		hz.set("visible", false)
 	for n in ["HUD", "HeroHpBar", "EnemyBars"]:  # 글·단추 식힘·체력 띠는 효과가 아님 (식힘 고리가 오래 남아 '보인 시간'을 늘렸다)
 		var h := main.get_node_or_null(n)
 		if h:
