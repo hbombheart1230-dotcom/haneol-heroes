@@ -122,3 +122,29 @@ func test_low_hp_entered_fires_once_per_run_with_the_first_buzz() -> void:
 	assert_int(got2[0]).is_equal(0)
 	_run(fresh, 0.1, 0.5)
 	assert_int(got2[0]).is_equal(1)
+
+
+## 발밑 띠도 같은 경계·같은 빨강 (12-21 메인: 두 띠가 다르면 헷갈림). 값은 같은 hero_hp_view.tres.
+func test_foot_bar_turns_the_same_red_at_the_same_threshold() -> void:
+	var p := Player.new()
+	p.health = Health.new()
+	p.health.max = 100
+	p.health.current = 100
+	var bar := HeroHpBar.new()
+	bar.player = p
+	var badge := HeroBadge.new()
+	badge.player = p
+	for i in 30:
+		bar._process(0.016)
+		badge.tick(0.016)
+	assert_float(bar.low.red).is_equal(0.0)
+	p.health.current = 20
+	for i in 30:
+		bar._process(0.016)
+		badge.tick(0.016)
+	assert_float(bar.low.red).is_equal(1.0)
+	assert_object(bar.low.data).is_same(badge.low.data)  # 같은 데이터
+	assert_bool(bar.low.fill_color(bar.view.data.fill, false).is_equal_approx(badge.low.data.low_fill)).is_true()
+	bar.free()
+	p.health.free()
+	p.free()
