@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 const SODA := "res://data/enemies/tsushima_pirate_chief.tres"
 const SODA_LIVE := "res://data/live3d/tsushima_pirate_chief.tres"
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
 
 
 func _data() -> FrenzyRevealData:
