@@ -92,10 +92,9 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 		var keep := to.decal == null and to.strip == null
 		for f in GRAIN if keep else GRAIN + ART:
 			out.set(f, to.get(f))
-		if not keep:
-			for f in ART_IF_SET:
-				if to.get(f) != _plain.get(f):
-					out.set(f, to.get(f))
+		for f in ART_IF_SET:  # 그림 없는 본(keep)도: 원래 그림은 그대로 두고 오래 남기기·바닥 자국만 더함
+			if to.get(f) != _plain.get(f):
+				out.set(f, to.get(f))
 		if keep:
 			out.set_meta(KEEP_SIZE, true)  # 크기도 원래대로 (붓 커지기 안 씀)
 		elif art_own_colour:

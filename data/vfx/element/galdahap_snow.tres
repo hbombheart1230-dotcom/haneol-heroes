@@ -180,6 +180,10 @@ paint_sweep = 1.0
 paint_from = 0.0
 decal_time = 0.95
 decal_layers = 2
+ground_time = 1.7
+ground_size = 250
+ground_color = Color(1, 1, 1, 0.85)
+ground_art = ExtResource("t_ground")
 glow = 0.15
 glow_color = Color(0.7, 0.74, 0.78, 1)
 
@@ -193,8 +197,7 @@ cone_art = SubResource("V_swing_full")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 art_own_colour = true
-; 효과 볼륨 12-22: 친 자리 바닥 자국 = 눈 튐 (snow_ground, 방사형 끊어 찍은 획 + 눈 덩이 점)
-mark_art = ExtResource("t_ground")
+; 효과 볼륨 12-22: 내려찍기(V_slam) = 오래 남기기 + 바닥 자국 눈 튐 (snow_ground, 방사형 끊어 찍은 획 + 눈 덩이 점, 공용 ART_IF_SET으로 옮김)
 art_swap = {
 ExtResource("o_swing"): SubResource("V_swing"),
 ExtResource("o_slam"): SubResource("V_slam"),
