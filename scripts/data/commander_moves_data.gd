@@ -46,7 +46,7 @@ extends Resource
 @export var c_return: float = 0.3
 
 @export_group("붙기 차례 (12-21 '붙어서 안 침')")
-## 켜면 C 대신: 칠 때만 표 하나를 받아 붙고, 평소엔 영웅 칼 거리 + ring_margin 둘레를 돈다 (CommanderEngage).
+## 켜면 C 대신: 기술이 준비될 때만 표 하나를 받아 파고들고, 쉬는 중엔 영웅 칼 거리 + ring_margin 둘레를 돌며 영웅이 붙으면 물러난다 (CommanderEngage, 사용자 12-21 '가').
 @export var engage_on: bool = true
 ## 남은 쿨이 이 초 이하일 때 표를 받는다 (들어오는 동안 쿨이 끝난다).
 @export var engage_lead: float = 0.35
@@ -64,8 +64,12 @@ extends Resource
 @export var ring_default: float = 130.0
 ## 둘레 위에서 도는 빠르기 (걸음 빠르기 배).
 @export var orbit_k: float = 0.45
-## 붙으면 친다: 영웅 칼 안에 들면 남은 쉬는 시간을 이 초로 (쿨 한 번에 한 번, 표 받을 수 있을 때). 음수 = 끔.
-@export var blade_wait: float = 0.4
+## 영웅이 먼저 붙으면 (기술 쉬는 중) 바깥으로 물러나는 거리 (step_time 동안). 0 = 끔.
+@export var back_px: float = 110.0
+## 물러남 사이 최소 초.
+@export var back_cooldown: float = 1.2
+## 물러나는 방향을 바깥에서 옆으로 돌림 (도).
+@export var back_side_deg: float = 30.0
 ## 맞아 멈춘 동안에도 공격 쉬는 시계가 간다 (몸·예고는 멈춤).
 @export var freeze_clock: bool = true
 

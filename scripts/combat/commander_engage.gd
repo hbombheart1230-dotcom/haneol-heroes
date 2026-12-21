@@ -6,7 +6,7 @@ extends RefCounted
 ##   여럿이면 표는 하나: 하나만 붙고 나머지는 둘레를 돈다. 대장은 표를 먼저 가져간다 (12-09 '적장은 치명적').
 ## 영웅은 묶지 않는다 (pin-lock 없음): 적장 쪽 걸음만 바꾼다. 쏘는 적장·대형·기마·우두머리 내닫기·틀 걸음은 그대로.
 ## 둘레 안이어도 제 공격 사거리에 닿고 쿨이 끝났으면 그대로 친다 (EnemyAttack.tick이 먼저 돈다 — 공격을 막지 않는다).
-## 붙으면 친다: 영웅이 따라붙어 칼 안에 들어오면 (쿨 한 번에 한 번) 남은 쉬는 시간을 blade_wait로 줄이고 표를 받는다 — 예고는 그대로 다 보인다.
+## 영웅이 먼저 붙으면 (기술 쉬는 중) 맞고 서 있지 않고 한 걸음 물러난다 (_back). 평타는 없다 (사용자 12-21 '가': 적장은 기술만).
 ## 맞아 멈춤(개별 히트스톱) 동안에도 쉬는 시계는 간다 (tick_frozen): 칼 안 시간의 10~18%가 멈춤이었다 (12-21 탐침).
 
 ## 표를 쥔 적 (instance id, 0 = 비었음)·받은 시각·받을 때의 예고 번호.
@@ -16,10 +16,10 @@ static var _serial: int = -1
 ## 적별: 다시 표를 받을 수 있는 시각 · 도는 쪽.
 const REST := &"engage_rest_until"
 const SIDE := &"engage_side"
-## 칼 안 줄이기를 한 쿨 (예고 번호).
-const BLADE := &"engage_blade_serial"
+## 다시 물러설 수 있는 시각.
+const BACK_NEXT := &"engage_back_next"
 
-## 시험·시뮬 셈: "grant" 표 받음 · "strike" 표 쥐고 예고 시작 · "timeout" 못 치고 놓음 · "ring" 둘레 돈 틱.
+## 시험·시뮬 셈: "grant" 표 받음 · "strike" 표 쥐고 예고 시작 · "timeout" 못 치고 놓음 · "ring" 둘레 돈 틱 · "back" 영웅이 붙어 물러난 걸음.
 static var counts := {}
 
 
@@ -68,7 +68,6 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 			_release(e, now, d, "timeout")  # 못 닿음 (영웅이 내닫아 멀어짐 등)
 		else:
 			return chase  # 들어간다
-	_blade(e, p, d, now)
 	var ready := a.state == EnemyAttack.State.READY and a.cooldown_left() <= d.engage_lead and now >= float(e.get_meta(REST, -INF))
 	if ready and _can_take(e, now, d):
 		_holder = me
@@ -76,6 +75,9 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 		_serial = a.windup_serial
 		_count("grant")
 		return chase
+	var back := _back(e, p, d, now)
+	if back != Vector2.INF:
+		return back
 	_count("ring")
 	if not e.has_meta(SIDE):
 		e.set_meta(SIDE, 1.0 if e._seed_id() % 2 == 0 else -1.0)
@@ -83,19 +85,22 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 	return dir * maxf(chase.length(), e.data.move_speed * e.speed_scale())
 
 
-## 붙으면 친다: 영웅 칼 안 + 쉬는 중 + 이번 쿨에 아직 안 줄임 + 표를 받을 수 있음 → 쉬는 시간을 blade_wait로 (표는 바로 아래에서 받는다).
-static func _blade(e: Enemy, p: Player, d: CommanderMovesData, now: float) -> void:
-	var a := e.attack
-	if d.blade_wait < 0.0 or a.state != EnemyAttack.State.READY or a._cooldown <= d.blade_wait or a.is_chaining():
-		return
-	if int(e.get_meta(BLADE, -1)) == a.windup_serial or now < float(e.get_meta(REST, -INF)):
-		return
+## 영웅이 먼저 붙으면 물러남: 기술 쉬는 중(표 없음)에 영웅 칼 안이면 바깥·옆으로 한 걸음 (back_px를 step_time에, back_cooldown마다).
+## 걸음은 CommanderMovesActs.STEP으로 (A 피하기와 같은 길). 걸음 속도, 안 물러나면 INF.
+static func _back(e: Enemy, p: Player, d: CommanderMovesData, now: float) -> Vector2:
+	if d.back_px <= 0.0 or now < float(e.get_meta(BACK_NEXT, -INF)):
+		return Vector2.INF
 	var reach := CommanderMovesActs.hero_reach(p)
-	if e.global_position.distance_to(p.global_position) > (reach if reach > 0.0 else d.ring_default) or not _can_take(e, now, d):
-		return
-	e.set_meta(BLADE, a.windup_serial)
-	a.hurry(d.blade_wait)
-	_count("blade")
+	var off := e.global_position - p.global_position
+	if off.length() > (reach if reach > 0.0 else d.ring_default):
+		return Vector2.INF
+	var out := off.normalized() if off.length_squared() > 1.0 else Vector2.RIGHT
+	var dir := CommanderMovesActs.side_step(out, d.back_side_deg, e._seed_id() + int(now * 10.0))
+	var v := dir * (d.back_px / maxf(d.step_time, 0.05))
+	e.set_meta(CommanderMovesActs.STEP, [now + d.step_time, v])
+	e.set_meta(BACK_NEXT, now + d.back_cooldown)
+	_count("back")
+	return v
 
 
 ## 맞아 멈춘 동안 (EnemyHalt.tick_freeze): 스위치 새로 + 붙기 차례 + 적장이면 공격 쉬는 시계만 흐른다 (몸·예고는 멈춘 그대로).
