@@ -277,5 +277,270 @@
       "strike_i": 3
     }
   ],
-  "live3d_max_tex": 2048
+  "live3d_max_tex": 2048,
+  "live3d_horse": {
+    "horse": "res://assets/models/quaternius/horse/Horse.glb",
+    "scale": 0.35,
+    "body": "Torso2",
+    "legs": [
+      {
+        "name": "FL",
+        "x": 0.13,
+        "joints": [
+          [
+            0.31,
+            0.44
+          ],
+          [
+            0.6,
+            0.38
+          ],
+          [
+            0.42,
+            0.1
+          ]
+        ],
+        "shoulder": [
+          0.32,
+          0.8
+        ],
+        "src": [
+          "FrontUpperLeg.L",
+          "FrontLowerLeg.L"
+        ],
+        "tip": [
+          0,
+          0.0079053845,
+          0
+        ],
+        "box": [
+          0.15,
+          0.8
+        ],
+        "blend": [
+          0.36,
+          0.5
+        ]
+      },
+      {
+        "name": "FR",
+        "x": -0.09,
+        "joints": [
+          [
+            0.31,
+            0.44
+          ],
+          [
+            0.6,
+            0.37
+          ],
+          [
+            0.36,
+            0.14
+          ]
+        ],
+        "shoulder": [
+          0.32,
+          0.8
+        ],
+        "src": [
+          "FrontUpperLeg.R",
+          "FrontLowerLeg.R"
+        ],
+        "tip": [
+          0,
+          0.0079053845,
+          0
+        ],
+        "box": [
+          0.15,
+          0.8
+        ],
+        "blend": [
+          0.36,
+          0.5
+        ]
+      },
+      {
+        "name": "HL",
+        "x": 0.14,
+        "joints": [
+          [
+            -0.5,
+            0.85
+          ],
+          [
+            -0.37,
+            0.51
+          ],
+          [
+            -0.49,
+            0.37
+          ],
+          [
+            -0.33,
+            0.04
+          ]
+        ],
+        "src": [
+          "BackLeg.L",
+          "BackUpperLeg.L",
+          "BackLowerLeg.L"
+        ],
+        "tip": [
+          0,
+          0.0093205627,
+          0
+        ],
+        "box": [
+          -0.75,
+          0.0
+        ],
+        "blend": [
+          0.4,
+          0.56
+        ]
+      },
+      {
+        "name": "HR",
+        "x": -0.07,
+        "joints": [
+          [
+            -0.5,
+            0.85
+          ],
+          [
+            -0.3,
+            0.52
+          ],
+          [
+            -0.36,
+            0.38
+          ],
+          [
+            -0.17,
+            0.04
+          ]
+        ],
+        "src": [
+          "BackLeg.R",
+          "BackUpperLeg.R",
+          "BackLowerLeg.R"
+        ],
+        "tip": [
+          0,
+          0.0093205627,
+          0
+        ],
+        "box": [
+          -0.75,
+          0.0
+        ],
+        "blend": [
+          0.4,
+          0.56
+        ]
+      }
+    ],
+    "chains": [
+      {
+        "name": "Neck",
+        "bones": [
+          "Neck1",
+          "Neck2",
+          "Neck3",
+          "Head"
+        ],
+        "joints": [
+          [
+            0.42,
+            0.95
+          ],
+          [
+            0.58,
+            1.02
+          ],
+          [
+            0.72,
+            1.06
+          ],
+          [
+            0.8,
+            1.04
+          ],
+          [
+            1.02,
+            0.86
+          ]
+        ],
+        "from": 0.4,
+        "width": 0.14,
+        "dir": 1,
+        "min_y": 0.55
+      },
+      {
+        "name": "Tail",
+        "bones": [
+          "Tail1",
+          "Tail3",
+          "Tail5",
+          "Tail7"
+        ],
+        "joints": [
+          [
+            -0.5,
+            0.88
+          ],
+          [
+            -0.65,
+            0.8
+          ],
+          [
+            -0.8,
+            0.7
+          ],
+          [
+            -0.95,
+            0.58
+          ],
+          [
+            -1.06,
+            0.5
+          ]
+        ],
+        "from": -0.52,
+        "width": 0.12,
+        "dir": -1,
+        "min_y": 0.42
+      }
+    ],
+    "clips": {
+      "idle": {
+        "anim": "Idle"
+      },
+      "run": {
+        "anim": "Gallop",
+        "cycles": 2,
+        "rider": "idle"
+      },
+      "attack": {
+        "anim": "Idle"
+      },
+      "l1_attack": {
+        "anim": "Idle"
+      },
+      "hit": {
+        "anim": "Idle_HitReact_Left"
+      },
+      "shout": {
+        "anim": "Idle_2"
+      },
+      "down": {
+        "anim": "Death"
+      },
+      "death": {
+        "anim": "Death"
+      }
+    }
+  }
 }
