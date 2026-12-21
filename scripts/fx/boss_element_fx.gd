@@ -100,7 +100,12 @@ static func mark(fx: EnemyFxSet, fr: BossFxFrame) -> SkillVfxData:
 
 ## 친 뒤 바닥 자국 (BossElementSet.late, 12-22 효과 볼륨): 바닥 층에 시차를 두고 깔림.
 static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2) -> void:
-	if not on(fx) or d == null or d.radius <= 0.0 or fx.element_set().late == null:
+	if not on(fx) or d == null or fx.element_set().late == null:
+		return
+	if d.kind == EnemyAttackData.Kind.PULL:
+		_late_band(fx.element_set(), d, origin, aim)
+		return
+	if d.radius <= 0.0:
 		return
 	var pos: Variant = late_pos(fx.element_set(), d, origin, target, aim)
 	var dec := EnemyAttackFx.floor_layer() if pos != null else null
@@ -128,3 +133,27 @@ static func next_side(e: Node) -> float:
 	s = -s
 	e.set_meta(SIDE_META, s)
 	return s
+
+
+## 당기기 띠 late 자리 (12-22 갈고리 볼륨): late_moves에 든 당기기면 띠 길이를 따라 띠 폭 간격의 점들, 아니면 빈 배열.
+## 반지름 = 띠 폭 반 (판정 띠 안에만).
+static func late_band_points(s: BossElementSet, d: EnemyAttackData, origin: Vector2, aim: Vector2) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if d.kind != EnemyAttackData.Kind.PULL or d.width <= 0.0 or d.length <= 0.0:
+		return out
+	if not s.late_moves.is_empty() and not s.late_moves.has(d.move_name):
+		return out
+	var dir := aim.normalized() if aim != Vector2.ZERO else Vector2.RIGHT
+	var n := clampi(int(d.length / d.width), 1, 8)
+	for i in n:
+		out.append(origin + dir * d.length * (float(i) + 0.5) / float(n))
+	return out
+
+
+static func _late_band(s: BossElementSet, d: EnemyAttackData, origin: Vector2, aim: Vector2) -> void:
+	var pts := late_band_points(s, d, origin, aim)
+	var dec := EnemyAttackFx.floor_layer() if not pts.is_empty() else null
+	if dec == null:
+		return
+	for p in pts:
+		VfxStack.play(s.late, dec, p, aim, d.width * 0.5)
