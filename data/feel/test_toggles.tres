@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="TestTogglesData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
-[ext_resource type="Resource" path="res://data/enemies/waki/mode_now.tres" id="bs_normal"]
-[ext_resource type="Resource" path="res://data/enemies/waki/mode_fast.tres" id="bs_fast"]
-[ext_resource type="Resource" path="res://data/enemies/waki/mode_vfast.tres" id="bs_vfast"]
+[ext_resource type="Resource" path="res://data/combat/boss_speed/normal.tres" id="bs_normal"]
+[ext_resource type="Resource" path="res://data/combat/boss_speed/fast.tres" id="bs_fast"]
+[ext_resource type="Resource" path="res://data/combat/boss_speed/vfast.tres" id="bs_vfast"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_now.tres" id="ba_shimazu_now"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_drum.tres" id="ba_shimazu_drum"]
 [ext_resource type="Resource" path="res://data/enemies/boss_modes/noryang_shimazu_counter.tres" id="ba_shimazu_counter"]
@@ -19,7 +19,7 @@ items = Array[Dictionary]([{
 "res": "res://data/combat/commander_moves.tres",
 "values": [false, true]
 }, {
-"default": 2,
+"default": 0,
 "id": &"boss_speed",
 "label": "대장 빠르기 (모든 대장)",
 "names": ["보통", "빠르게", "아주 빠르게"],

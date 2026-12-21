@@ -176,3 +176,33 @@ func test_giant_covers_grunts_not_hero_or_big() -> void:
 	await _frames(3)
 	assert_int(big.z_index).is_equal(0)
 	assert_int(hero.z_index).is_equal(0)
+
+
+## 다른 기능이 올린 적 z는 거인 층이 덮어쓰지 않는다 (21.1 Codex: 매 틀 0으로 덮어 기마 돌진 앞 층 GallopData.charge_z가 풀림).
+func test_layers_keep_other_raised_z() -> void:
+	var o: HeroOcclusion = await _open()
+	var p: Player = main.player
+	p.set_physics_process(false)
+	var charge_z := GallopData.new().charge_z
+	var grunt := _grunt(p.global_position + Vector2(300, -300))
+	grunt.z_index = charge_z  # 기마 돌진 예고·돌진 (GallopRun.busy_velocity)
+	await _frames(3)
+	assert_int(grunt.z_index).is_equal(charge_z)  # 거인이 없을 때도 그대로
+	var giant := _giant(p.global_position + Vector2(0, -260))
+	var big := _boss(p.global_position + Vector2(-400, 200))
+	await _frames(3)
+	assert_int(grunt.z_index).is_equal(charge_z)  # 거인이 있어도 돌진 층 그대로
+	assert_int(big.z_index).is_equal(data.big_z)  # 거인 층이 쓴 것은 그대로 관리
+	big.z_index = 9  # 날아가는 몸 등 다른 기능이 덮음
+	await _frames(3)
+	assert_int(big.z_index).is_equal(9)
+	grunt.z_index = 0  # 돌진 끝 (GallopRun.velocity_of가 0으로 되돌림) → 다시 거인 층 몫
+	big.z_index = 0
+	await _frames(3)
+	assert_int(grunt.z_index).is_equal(0)
+	assert_int(big.z_index).is_equal(data.big_z)
+	giant.free()
+	await _frames(3)
+	assert_int(big.z_index).is_equal(0)
+	assert_bool(big.has_meta(HeroOcclusion.LAYER_Z)).is_false()
+	assert_object(o).is_not_null()

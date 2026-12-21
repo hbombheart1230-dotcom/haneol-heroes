@@ -147,10 +147,6 @@ glow_color = Color(0.37, 0.42, 0.35, 1)
 decal_layers = 1
 ink_shadow = Color(0.05, 0.07, 0.05, 0.92)
 ink_shadow_size = 1.05
-ground_time = 0.4
-ground_size = 220.0
-ground_art = ExtResource("t_mark")
-ground_color = Color(0.3, 0.38, 0.3, 0.85)
 
 [sub_resource type="Resource" id="V_whirl"]
 script = ExtResource("3_vfx")
@@ -176,10 +172,6 @@ glow_color = Color(0.24, 0.3, 0.23, 1)
 decal_layers = 1
 ink_shadow = Color(0.05, 0.07, 0.05, 0.75)
 ink_shadow_size = 1.05
-ground_time = 0.45
-ground_size = 300.0
-ground_art = ExtResource("t_mark")
-ground_color = Color(0.3, 0.38, 0.3, 0.85)
 
 [sub_resource type="Resource" id="V_cannon"]
 script = ExtResource("3_vfx")
@@ -207,6 +199,21 @@ layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
 delays = PackedFloat32Array(0.45)
 sizes = PackedFloat32Array(1.0)
 
+[sub_resource type="Resource" id="NowInk"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+ground_time = 0.5
+ground_size = 300
+ground_color = Color(0.3, 0.38, 0.3, 0.85)
+ground_art = ExtResource("t_mark")
+
+[sub_resource type="Resource" id="NowStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("NowInk")])
+delays = PackedFloat32Array(0.12)
+sizes = PackedFloat32Array(1.0)
+
 [resource]
 script = ExtResource("1_set")
 element = &"typhoon"
@@ -222,6 +229,8 @@ fan_fill_size = 0.85
 fan_fill_tilt = 0.25
 fan_fill_reach = 1.5
 fan_late = SubResource("LateStack")
+late = SubResource("NowStack")
+late_k = 0.6
 art_size_mul = {
 ExtResource("o_slash"): 1.35,
 ExtResource("o_hook"): 1.5,

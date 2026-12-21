@@ -24,6 +24,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/storm_blizzard.png" id="n_storm"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/wall_blizzard.png" id="n_wall"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/chop_blizzard.png" id="n_chop"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/ground.png" id="t_ground"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -50,7 +51,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_bliz")
-width_px = 110.0
+width_px = 160.0
 radius_k = 0.95
 sweep_k = 1.0
 tail_w = 0.55
@@ -59,15 +60,15 @@ tint = Color(0.9, 0.94, 0.97, 0.95)
 grow = 1.2
 start_k = 0.0
 draw_on = 0.24
-hold = 0.12
-dry = 0.3
+hold = 0.6
+dry = 0.55
 thin_to = 0.8
-strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+strokes_by_tier = PackedInt32Array(1, 1, 2, 3, 4)
 echo_delay = 0.07
 echo_width_k = 0.6
 dust_tex = ExtResource("t_clump")
 dust_size = Vector2(34, 34)
-dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
+dust_by_tier = PackedInt32Array(4, 4, 6, 7, 10)
 dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [sub_resource type="Resource" id="Hook"]
@@ -173,6 +174,21 @@ glow = 0.1
 glow_color = Color(0.7, 0.76, 0.8, 1)
 stack = SubResource("Chop_no_core")
 
+[sub_resource type="Resource" id="LateInk"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+ground_time = 1.7
+ground_size = 300
+ground_color = Color(1, 1, 1, 0.85)
+ground_art = ExtResource("t_ground")
+
+[sub_resource type="Resource" id="LateStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
+delays = PackedFloat32Array(0.1)
+sizes = PackedFloat32Array(1.0)
+
 [resource]
 script = ExtResource("1_set")
 element = &"blizzard"
@@ -184,6 +200,15 @@ gather_r = Vector2(150, 44)
 keep_art = true
 slam_art = SubResource("V_chop")
 art_own_colour = true
+; 효과 볼륨 12-22: 친 뒤 바닥 자국 = 서리 갈라짐 (murongxi 원래 ground.png) — 부채 가운데
+late = SubResource("LateStack")
+late_k = 0.5
+; 효과 볼륨 12-22 (칼 휘두르기 49%→): 부채 옆 칸 채우기 + 칼 휘두르기(V_spin)에 친 뒤 서리 갈라진 바닥 자국 (공용 ART_IF_SET)
+fan_fill = PackedFloat32Array(0.25, 0.6)
+fan_fill_hard = PackedFloat32Array(0.42)
+fan_fill_size = 1.0
+fan_fill_tilt = 0.25
+fan_fill_reach = 1.5
 art_swap = {
 ExtResource("o_spin"): SubResource("V_spin"),
 ExtResource("o_storm"): SubResource("V_storm"),

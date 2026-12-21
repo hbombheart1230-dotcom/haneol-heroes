@@ -12,11 +12,13 @@
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_flurry.png" id="t_snow"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/swing.png" id="o_swing"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/slam.png" id="o_slam"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/slam_snow.png" id="n_slam"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_ground.png" id="t_ground"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ring.png" id="o_ring"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/hook.png" id="o_hook"]
 
@@ -92,7 +94,7 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_snow")
-width_px = 60.0
+width_px = 84.0
 radius_k = 0.7
 ring_span = Vector2(0.3, 1.05)
 sweep_k = 0.86
@@ -103,18 +105,18 @@ tint = Color(0.94, 0.96, 0.98, 0.95)
 grow = 1.15
 start_k = 0.0
 draw_on = 0.24
-hold = 0.05
-dry = 0.18
+hold = 0.32
+dry = 0.42
 travel = 0.4
 travel_time = 0.2
 travel_tail = 0.5
 thin_to = 0.7
-strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+strokes_by_tier = PackedInt32Array(1, 1, 2, 2, 3)
 echo_delay = 0.07
 echo_width_k = 0.9
 dust_tex = ExtResource("t_clump")
 dust_size = Vector2(36, 36)
-dust_by_tier = PackedInt32Array(4, 4, 5, 6, 8)
+dust_by_tier = PackedInt32Array(4, 4, 7, 9, 12)
 dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [sub_resource type="Resource" id="V_swing"]
@@ -177,8 +179,25 @@ script = ExtResource("3_vfx")
 decal = ExtResource("n_slam")
 paint_sweep = 1.0
 paint_from = 0.0
+decal_time = 0.95
+decal_layers = 2
 glow = 0.15
 glow_color = Color(0.7, 0.74, 0.78, 1)
+
+[sub_resource type="Resource" id="LateInk"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+ground_time = 1.7
+ground_size = 250
+ground_color = Color(1, 1, 1, 0.9)
+ground_art = ExtResource("t_ground")
+
+[sub_resource type="Resource" id="LateStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
+delays = PackedFloat32Array(0.12)
+sizes = PackedFloat32Array(1.0)
 
 [resource]
 script = ExtResource("1_set")
@@ -190,6 +209,9 @@ cone_art = SubResource("V_swing_full")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 art_own_colour = true
+; 효과 볼륨 12-22: 친 뒤 바닥 자국 = 눈 튐 (snow_ground, 방사형 끊어 찍은 획 + 눈 덩이 점) — 내려찍기 떨어진 자리
+late = SubResource("LateStack")
+late_k = 1.0
 art_swap = {
 ExtResource("o_swing"): SubResource("V_swing"),
 ExtResource("o_slam"): SubResource("V_slam"),

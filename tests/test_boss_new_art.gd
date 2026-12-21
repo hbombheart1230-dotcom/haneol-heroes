@@ -177,14 +177,11 @@ func test_new_art_weight_layers() -> void:
 		assert_int(seen).override_failure_message(p).is_equal(5)
 
 
-## 12-22 효과 볼륨: 크기·시간 배율과 본의 바닥 자국 — 열쇠 있는 그림만, 없는 세트는 그대로.
-func test_art_size_life_mul_and_ground() -> void:
+## 12-22 효과 볼륨: 크기·시간 배율 — 열쇠 있는 그림만, 없는 세트는 그대로.
+func test_art_size_life_mul() -> void:
 	var old := load("res://assets/vfx/scorch.png") as Texture2D
-	var mark := load("res://assets/vfx/enemy/waki/wind/wind_mark.png") as Texture2D
 	var tpl := SkillVfxData.new()
 	tpl.decal = load("res://assets/vfx/enemy/waki/wind/wind_hookbite.png")
-	tpl.ground_art = mark
-	tpl.ground_time = 0.4
 	var src := SkillVfxData.new()
 	src.decal = old
 	src.decal_size = 200.0
@@ -198,8 +195,6 @@ func test_art_size_life_mul_and_ground() -> void:
 	assert_float(out.decal_size).is_equal_approx(300.0, 0.01)
 	assert_float(out.strip_width).is_equal_approx(150.0, 0.01)
 	assert_float(out.decal_time).is_equal_approx(0.7, 0.001)
-	assert_object(out.ground_art).is_same(mark)
-	assert_float(out.ground_time).is_equal_approx(0.4, 0.001)
 	assert_float(src.decal_size).is_equal_approx(200.0, 0.01)  # 원래 자료는 그대로
 	var plain := BossElementSet.new()
 	plain.art_swap = {old: tpl}
