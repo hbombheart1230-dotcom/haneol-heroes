@@ -26,8 +26,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_pado.tres" id="vs_pado"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_haeil.tres" id="vs_haeil"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_counter.tres" id="vs_counter"]
-[ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="jet_wave"]
-[ext_resource type="Resource" path="res://data/heroes/look/yi_uldolmok_current.tres" id="uldolmok_current"]
+[ext_resource type="Texture2D" path="res://assets/vfx/wave_band_sd.png" id="jet_wave"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_lunge.tres" id="bm_lunge"]
 [ext_resource type="Resource" path="res://data/heroes/fan/yi_sun_sin_haeryong_fan.tres" id="fan_haeryong"]
 [ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin.tres" id="ink_dragon"]
@@ -58,9 +57,7 @@
 [ext_resource type="Resource" path="res://data/heroes/look/yi_sun_sin.tres" id="look_growth"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/jeongri/pado.tres" id="jr_pado"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/jeongri/kalbaram.tres" id="jr_kalbaram"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_beats/jeongri/uldolmok.tres" id="jr_uldolmok"]
 [ext_resource type="Texture2D" path="res://assets/vfx/yi/brush_stroke_body.png" id="brush_stroke"]
-[ext_resource type="Resource" path="res://data/heroes/look/yi_swing_pado.tres" id="pado_swing"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/fan.tres" id="yi_fan_layers"]
 
 [sub_resource type="Resource" id="Attack_yi"]
@@ -151,7 +148,9 @@ cooldown = 2.5
 color = Color(0.0573, 0.884, 0.931, 1)
 fx_color = Color(0.456, 0.689, 0.715, 1)
 length = 600.0
-width = 90.0
+width = 45.0
+strip_edge_px = 10.0
+hit_band_gap = 8.0
 hit_count = 3
 damage_per_hit = 10
 hit_interval = 0.07
@@ -164,11 +163,6 @@ hit_band_grow = 0.35
 pillar_shake = 0.2
 pillar_sfx = &"mat_water"
 leave_path_tex = ExtResource("brush_stroke")
-brush_w_k = 0.38
-brush_swing = ExtResource("pado_swing")
-brush_gap_k = 0.25
-brush_edge_margin = 36.0
-brush_ink = Color(0, 0, 0, 0)
 sfx_layers = Array[StringName]([&"gugak_buk"])
 cast_anim = &"cast_dash"
 range_rings = false
@@ -230,7 +224,6 @@ final_pause_s = 0.115
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("7_counter")
-fx_beats = ExtResource("jr_uldolmok")
 counter_tags = PackedStringArray("big")
 growth = true
 top_plus_props = PackedStringArray("cuts")
@@ -256,6 +249,7 @@ vfx_hit = ExtResource("vfx_hit")
 hit_vfx_once = true
 vfx_impact = ExtResource("vs_counter")
 impact_art = false
+cut_w = 36.0
 blade_art = ExtResource("art_brush_blade")
 sfx_layers = Array[StringName]([&"gugak_buk", &"gugak_big"])
 sfx_layer_stages = PackedInt32Array(0, 3)
@@ -264,7 +258,7 @@ hero_over_fx = true
 cast_lead = 0.06
 body_motion = ExtResource("bm_blink")
 jet_tex = ExtResource("jet_wave")
-jet_current = ExtResource("uldolmok_current")
+jet_draw = false
 jet_width = 200.0
 jet_core = 0.0
 jet_by_stage = PackedFloat32Array(1.3, 1.35, 1.4, 1.45, 1.5)

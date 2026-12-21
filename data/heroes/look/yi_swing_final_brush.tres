@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SwingStripData" format=3]
+
+; 순신 칼바람 막타 일필휘지 한 획 (12-21 사용자 '막타는 해일 덩어리로 끝내지 말고 칼질 결 그대로 이어지는 마무리 한 획, 사임당식 붓 검기'):
+; 0.24초 칠함 곡선(1-(1-k)²)으로 영웅 쪽 굵은 머리 → 앞 바늘 끝, 막타 판정 순간이 정점 → 0.06초 머묾 → 0.3초 꼬리부터 마름.
+; 머리(순신 쪽) 끝 둥글게: taper_in 0.2 + 조각 40 (12-21 메인 — 0.08·24조각이면 첫 조각만 가늘어 비스듬히 잘린 끝으로 보였음).
+; 크기 부풀림 없음 (width_k 1, 굵기는 그어지는 동안 0.74 → 1만), 정점 밝힘 없음 (ink_peak 0 — 빛은 그림 안 흰 줄 5~10%만).
+[ext_resource type="Script" path="res://scripts/data/swing_strip_data.gd" id="1_sw"]
+
+[resource]
+script = ExtResource("1_sw")
+draw = 0.24
+peak_at = 1.0
+hold = 0.06
+dry = 0.3
+swell = Vector2(0.74, 0.8)
+taper_in = 0.2
+taper_out = 0.35
+tail_min = 0.1
+ink_peak = 0.0
+tail_lead = 0.9
+slices = 40

@@ -138,11 +138,12 @@ func test_yi_later_cuts_keep_cast_time_multiplier() -> void:
 
 ## 울돌목 휘감아 도는 물살 (12-18 사용자): 물줄기 = 판정 길을 축으로 감기는 가닥 (그림만). 가닥은 길 따라 나아가고
 ## 감김 폭 안에 머물며, 몸 쪽은 좁게 모여 시작한다. 겉 끝(감김 + 가닥 반폭)은 예전 곧은 띠 반폭쯤.
+## 12-21 사용자 '14로': 순신 울돌목은 20.14 곧은 물줄기 (jet_current 없음) — 감기는 가닥 그림 자체(BrushArcFx)는 그대로 시험.
 func test_yi_uldolmok_current_twists_along_hit_path() -> void:
 	var c := YI.kit.counter as CounterSlashSkill
-	assert_object(c.jet_current).is_not_null()
-	assert_int(c.jet_strands).is_greater_equal(2)
-	assert_float(c.jet_twist_k + c.jet_strand_k * 0.5).is_between(0.4, 0.6)
+	assert_object(c.jet_current).is_null()
+	assert_object(c.jet_tex).is_not_null()
+	assert_bool(c.jet_draw).is_false()  # 12-21 사용자: 울돌목 물줄기(발사체) 그림 뺌 (jet_tex는 공통 금빛 획 끄기용)
 	var fx: BrushArcFx = auto_free(BrushArcFx.new())
 	fx.line = true
 	fx.dir = Vector2.RIGHT
@@ -159,3 +160,19 @@ func test_yi_uldolmok_current_twists_along_hit_path() -> void:
 		wiggle = maxf(wiggle, absf(at.y))
 	assert_float(wiggle).is_greater(30.0)  # 곧은 띠가 아니다
 	assert_float(absf(fx.point(0.0).y)).is_less_equal(50.0 * BrushArcFx.ENV_START + 0.01)
+
+
+## 12-22 사용자 '가': 울돌목 벨 동안 무적 = 첫 벰 ~ 마지막 벰(3 × 0.08) + 꼬리 0.1 = 0.34초. 이어 베기도 같은 길(_cone_cuts)이라 같음.
+func test_yi_uldolmok_invulnerable_while_cutting() -> void:
+	var s := YI.kit.counter as CounterSlashSkill
+	assert_float(s.invuln_tail).is_equal_approx(0.1, 0.0001)
+	assert_float(s.invuln_time()).is_equal_approx(0.34, 0.0001)
+	_enemy_at(Vector2(200, 0))
+	assert_bool(player.is_invulnerable()).is_false()
+	s.cast(ctx, 0.0)
+	assert_float(player.skill_invuln_left()).is_equal_approx(0.34, 0.0001)
+	assert_bool(player.is_invulnerable()).is_true()
+	player.grant_invulnerability(0.0)
+	player._skill_invuln = 0.0
+	s.follow_cuts(ctx, 0.5)
+	assert_float(player.skill_invuln_left()).is_equal_approx(0.34, 0.0001)

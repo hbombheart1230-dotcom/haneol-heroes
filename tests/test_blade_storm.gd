@@ -258,12 +258,18 @@ func test_eighteen_cuts_on_a_fixed_enemy() -> void:
 	assert_int(_taken(e)).is_equal(s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0))
 
 
-## 12-19 사용자 '칼바람은 고정 상태로 칼질만': 몸 그림도 번쩍 이동·잔상 없음 (번쩍은 울돌목만), 칼줄은 환영검무식.
-func test_storm_body_stays_in_place() -> void:
+## 12-21 사용자 '칼바람 칼질 크기·범위·형태 + 몸짓 = 20.14', '막타는 해일 덩어리로 끝내지 말고 마무리 한 획':
+## 20.14 정리판 칼줄(환영검무식 아님)·몸 번쩍 벰·잔상, 막타 = 일필휘지 한 획 (초승달·물보라 없음).
+func test_storm_look_is_jeongri_2014_with_one_stroke_final() -> void:
 	var s := HERO.kit.charge as BladeStormSkill
-	assert_bool(s.look.flurry).is_true()
-	assert_float(s.look.body_motion.blink_px).is_equal(0.0)
-	assert_bool(s.look.body_motion.blink_ghost).is_false()
+	assert_bool(s.look.flurry).is_false()
+	assert_bool(s.look.final_stroke).is_true()
+	assert_object(s.look.final_stroke_tex).is_not_null()
+	assert_float(s.look.final_soot_k).is_equal(1.0)  # 먹 밑칠은 획과 같은 폭 (크기 그대로)
+	assert_object(s.look.final_tex).is_null()
+	assert_object(s.look.final_spray).is_null()
+	assert_float(s.look.body_motion.blink_px).is_equal(70.0)
+	assert_bool(s.look.body_motion.blink_ghost).is_true()
 
 
 ## 칼날 패 '칼바람 · 잔칼' (12-19 사용자 승인): 겹마다 베기 +3, 총 시간은 하나당 extra_cut_time 더 (잔 칼 간격 ≥ 약 25ms), 피해 합은 같은 셈.

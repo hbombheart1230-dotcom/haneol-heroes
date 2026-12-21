@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 	var hp := enemy.health
 	var alive := hp != null and not hp.is_dead() and not enemy.has_meta(EnemyDeathPose.META)
 	var frac := float(hp.current) / maxf(hp.max, 1) if hp else 1.0
-	var tg := targets(alive, BossFrenzy.on(enemy), GiantForm.progress(enemy), GiantForm.of(enemy) != null, frac, data.c_hp)
+	var tg := targets(alive, BossFrenzy.on(enemy) and FrenzyReveal.aura_ok(enemy), GiantForm.progress(enemy), GiantForm.of(enemy) != null, frac, data.c_hp)
 	var step := delta / maxf(data.fade, 0.01)
 	b_level = move_toward(b_level, tg.x, step)
 	a_level = move_toward(a_level, tg.y, step)
@@ -98,13 +98,17 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## 화면 자리에서 획을 낸다: 화면 자리 → 이 노드 자리 (획은 적 몸을 따라간다).
 func _emit(list: AuraStrokes, s: AuraStrokeSet, slots: Array[AuraSlot], n: int) -> void:
+	emit_to(self, list, s, slots, n)
+
+
+## 화면 자리에서 획을 낸다: 화면 자리 → node 자리 (획은 적 몸을 따라간다). FrenzyReveal 폭발 획도 같은 길.
+static func emit_to(node: Node2D, list: AuraStrokes, s: AuraStrokeSet, slots: Array[AuraSlot], n: int) -> void:
 	if n <= 0 or slots.is_empty():
 		return
-	var view_w := get_viewport_rect().size.x
+	var view_w := node.get_viewport_rect().size.x
 	var px := view_w / AuraStrokes.REF_W
-	var to_screen := get_global_transform_with_canvas()
+	var to_screen := node.get_global_transform_with_canvas()
 	var inv := to_screen.affine_inverse()
 	var body_x := to_screen.origin.x
 	for i in n:

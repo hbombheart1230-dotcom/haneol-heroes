@@ -52,7 +52,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		dir = ctx.player.facing
 	var a := ctx.player.global_position - dir * 30.0
 	var b := ctx.player.global_position + dir * length
-	if YiSwingStroke.on() and vfx_impact and vfx_impact.strip:  # 사임당식 (12-20): 물결 띠도 사임당 붓획 (0.24초 그어짐, 꼬리부터 마름)
+	if YiSwingStroke.on() and brush_swing and vfx_impact and vfx_impact.strip:  # 가는 칼 띠 (12-20, brush_swing 있을 때만; 12-21 정리판 띠 = 아래 ctx.strip): 물결 띠도 사임당 붓획 (0.24초 그어짐, 꼬리부터 마름)
 		HeroLine.note(ctx.player, self, a, b)
 		YiSwingStroke.paint(ctx, brush_swing if brush_swing else YiFinisherFrame.get_default().swing_hit, vfx_impact.strip, a, brush_end(a, b), (width + 2.0 * strip_edge_px) * brush_w_k,
 			vfx_impact.bright_for(vfx_level), 0.0, brush_ink)
@@ -61,7 +61,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if ctx.fx and (vfx_impact == null or vfx_impact.strip == null):
 		ctx.fx.add_slash(a, b, width * 0.5, 0.3, fx_color)
 	var run := PadoRun.new(self, ctx, a, b)
-	run.swing = YiSwingStroke.on()
+	run.swing = YiSwingStroke.on()  # 12-21: brush_swing 없으면 정리판 띠 자리·폭 그대로 사임당 시간 층만 (band → YiSwingStroke.strip)
 	if run.swing:  # 사임당식 (12-18): 연타 띠마다 그 타 0.12초 전부터 칠해져 맞는 순간 가득
 		for n in hit_count:
 			run.band(n, hit_interval * n)
@@ -153,7 +153,7 @@ class PadoRun extends SkillRun:
 		var side := (b - a).orthogonal().normalized() * skill.hit_band_gap * ceilf(n * 0.5) * (1.0 if n % 2 == 0 else -1.0)
 		var tex: Texture2D = skill.vfx_impact.strip if skill.vfx_impact else null
 		var w := skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n)
-		if tex and YiSwingStroke.on():  # 사임당식 (12-20 메인): 타마다 가늘고 날카로운 칼 띠 (판정 폭 그대로)
+		if tex and YiSwingStroke.on() and skill.brush_swing:  # 가는 칼 띠 (12-20 메인, brush_swing 있을 때만): 타마다 가늘고 날카로운 칼 띠 (판정 폭 그대로)
 			var f := YiFinisherFrame.get_default()
 			var o := side * skill.brush_gap_k  # 타 띠를 가운데로 모아 한 칼 띠로 읽히게 (astra 12-20 '물줄기 묶음')
 			YiSwingStroke.paint(ctx, skill.brush_swing if skill.brush_swing else f.swing_hit, tex, a + o, skill.brush_end(a, b) + o, w * skill.brush_w_k,
