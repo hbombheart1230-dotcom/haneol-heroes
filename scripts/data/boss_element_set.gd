@@ -32,6 +32,8 @@ extends Resource
 ## 지금 그림의 몸 그림(decal·strip, 아틀라스면 그 바탕 그림) → 원소 본: 본의 그림·결(paint_*)·돌기·빛 색만 옮기고
 ## 크기·시간은 원래 그림 그대로. 값이 null이면 그 그림을 뺀다 (원소 획만). 예고 그림엔 쓰지 않는다.
 @export var art_swap: Dictionary = {}
+## 갈아 끼운 새 그림은 제 색 그대로 (12-21 적장 새 그림: 원소 색을 그림에 그려 넣음) — 원래 그림의 띠(ramp)와 벌 틀 띠(frame_ramp)로 다시 칠하지 않는다.
+@export var art_own_colour := false
 
 
 ## 이 꼴의 휘두름 획 (없으면 null = 예전 그림).
@@ -53,6 +55,7 @@ var _swapped := {}  # 원래 그림 → 갈아 끼운 사본 (붙잡아 두니 i
 
 ## 원래 그림 v를 원소 그림으로 (art_swap에 없으면 v 그대로, 값이 null이면 null).
 const KEEP_SIZE := &"keep_size"
+const OWN_COLOUR := &"own_colour"
 const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral"]
 const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
 
@@ -75,6 +78,9 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 			out.set(f, to.get(f))
 		if keep:
 			out.set_meta(KEEP_SIZE, true)  # 크기도 원래대로 (붓 커지기 안 씀)
+		elif art_own_colour:
+			out.ramp = null
+			out.set_meta(OWN_COLOUR, true)  # 틀 띠도 안 씀 (BossFxFrame.staged)
 		_swapped[v] = out
 	return out
 
