@@ -41,7 +41,8 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 		return not ElementStrokeFx.ring(f.fx, s, origin, e.attack.aim_dir, d.radius, d.ring_inner, tier,
 			size_k).is_empty()
 	if d.kind == EnemyAttackData.Kind.PULL:
-		return not ElementStrokeFx.twist(f.fx, s, origin, e.attack.aim_dir, d.length, d.width, tier, size_k).is_empty()
+		return not ElementStrokeFx.twist(f.fx, s, origin, e.attack.aim_dir, d.length, d.width, tier, size_k,
+			e.target if is_instance_valid(e.target) else null).is_empty()
 	if d.kind == EnemyAttackData.Kind.SLAM and d.radius > 1.0:  # 반지름 없는 표시 수(물때 등)는 표시가 그린다
 		return not ElementStrokeFx.ring(f.fx, s, e.attack.target_point, e.attack.aim_dir, d.radius, 0.0, tier,
 			size_k).is_empty()

@@ -26,6 +26,8 @@ var line_len := 0.0
 var twist_amp := 0.0
 var phase := 0.0
 var turns_k := 1.0
+## 둘레를 비울 영웅 (꼬인 줄, data.clear_r > 0일 때). 매 그림마다 지금 자리를 읽는다 (당겨지며 움직임).
+var clear_ref: WeakRef
 var _t := 0.0
 
 
@@ -99,7 +101,7 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 
 ## 꼬인 줄 (12-20 갈고리 당기기): 판정 띠(몸 → aim × length)를 따라 strokes(tier)가닥이 서로 엇갈려 감기며 끝에서 몸으로 그어진다 (당김 쪽).
 static func twist(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, length: float, band_w: float,
-		tier: int, size_k: float = 1.0) -> Array[ElementStrokeFx]:
+		tier: int, size_k: float = 1.0, hero: Node2D = null) -> Array[ElementStrokeFx]:
 	var out: Array[ElementStrokeFx] = []
 	if parent == null or d == null or d.body_tex == null:
 		return out
@@ -107,6 +109,7 @@ static func twist(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vect
 	for i in n:
 		var fx := ElementStrokeFx.new()
 		fx.data = d
+		fx.clear_ref = weakref(hero) if hero and d.clear_r > 0.0 else null
 		fx.dir = aim.normalized() if aim != Vector2.ZERO else Vector2.RIGHT
 		fx.line_len = length * d.radius_k
 		fx.twist_amp = band_w * 0.5 * d.twist_amp_k * [1.0, 0.7, 0.5][mini(i, 2)]  # 가닥마다 폭이 달라 덜 기계적
@@ -184,6 +187,13 @@ func _arc(p: float) -> Vector2:
 	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p)
 
 
+## 영웅 둘레 굵기 배율: clear_r 안은 clear_k, 그 바깥 1.5배까지 부드럽게 1로 (hero_at = INF면 1).
+func clear_mul(at: Vector2, hero_at: Vector2) -> float:
+	if data.clear_r <= 0.0 or hero_at == Vector2.INF:
+		return 1.0
+	return lerpf(data.clear_k, 1.0, smoothstep(data.clear_r, data.clear_r * 1.5, at.distance_to(hero_at)))
+
+
 ## 길 따라 굵기 몫: 꼬리는 가늘게 시작, 끝은 날카롭게.
 func profile(u: float) -> float:
 	return lerpf(data.tail_w, 1.0, smoothstep(0.0, 0.35, u)) * lerpf(1.0, data.tip_w, smoothstep(0.7, 1.0, u))
@@ -208,13 +218,15 @@ func _draw() -> void:
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
 	var sw := width * swell()
+	var hero := clear_ref.get_ref() as Node2D if clear_ref else null
+	var hero_at := to_local(hero.global_position) if is_instance_valid(hero) else Vector2.INF
 	for i in SEGS + 1:
 		var u := float(i) / SEGS
 		var q := h * u
 		var at := point(q)
 		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 		var n := Vector2(-tan.y, tan.x) * side
-		var w := sw * profile(u)
+		var w := sw * profile(u) * clear_mul(at, hero_at)
 		pts.append(at - n * w * 0.5)
 		pts.append(at + n * w * 0.5)
 		uvs.append(Vector2(u, 0.0))

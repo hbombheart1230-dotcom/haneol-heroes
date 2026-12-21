@@ -65,7 +65,7 @@ func test_cannon_new_scorch() -> void:
 	var src := _vfx(_old("cannon"))
 	var v := BossElementFx.swap_any(fx, src)
 	assert_str(v.decal.resource_path).contains("typhoon_cannon")
-	assert_float(v.decal_size).is_equal_approx(333.0 * 1.4, 0.01)  # 12-22 효과 볼륨 배율
+	assert_float(v.decal_size).is_equal_approx(333.0 * 1.7, 0.01)  # 12-22 효과 볼륨 배율 (가운데 빈 구멍이 영웅보다 넓게)
 	assert_float(v.decal_time).is_equal_approx(0.77 * 1.4, 0.001)
 	assert_float(v.paint_sweep).is_greater(0.0)
 	assert_object(BossElementFx.swap_any(fx, _vfx(_old("cannon_ground")))).is_null()

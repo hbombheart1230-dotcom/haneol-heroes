@@ -244,3 +244,19 @@ func test_late_band_points() -> void:
 	d.kind = EnemyAttackData.Kind.SLAM
 	assert_int(BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(0)
 
+
+
+## 12-22 갈고리 영웅 둘레 비움: clear_r 안은 clear_k, 1.5배 밖은 그대로, 끄면(0) 늘 1.
+func test_twist_clears_around_hero() -> void:
+	var fx := ElementStrokeFx.new()
+	fx.data = ElementStrokeData.new()
+	fx.data.clear_r = 40.0
+	fx.data.clear_k = 0.25
+	assert_float(fx.clear_mul(Vector2(10, 0), Vector2.ZERO)).is_equal_approx(0.25, 0.001)
+	assert_float(fx.clear_mul(Vector2(100, 0), Vector2.ZERO)).is_equal_approx(1.0, 0.001)
+	assert_float(fx.clear_mul(Vector2(10, 0), Vector2.INF)).is_equal_approx(1.0, 0.001)
+	fx.data.clear_r = 0.0
+	assert_float(fx.clear_mul(Vector2(10, 0), Vector2.ZERO)).is_equal_approx(1.0, 0.001)
+	fx.free()
+	var w := load("res://data/vfx/element/waki_wind.tres") as BossElementSet
+	assert_float(w.pull.clear_r).is_greater(0.0)

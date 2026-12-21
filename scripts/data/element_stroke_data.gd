@@ -42,6 +42,9 @@ extends Resource
 @export var vary: float = 0.0
 @export var twist_turns: float = 2.5
 @export var twist_amp_k: float = 0.6
+## 꼬인 줄이 영웅 둘레 clear_r(px) 안에서는 굵기 × clear_k (12-22 Codex: 갈고리 먹 띠가 영웅을 가림). clear_r 0 = 끔.
+@export var clear_r: float = 0.0
+@export var clear_k: float = 0.25
 @export_group("뒤따르는 획 (등급)")
 ## 등급(0~4)별 획 수 (본 획 포함). 보통 3 → 2, 어려움·지옥 4 → 3.
 @export var strokes_by_tier: PackedInt32Array = PackedInt32Array([1, 1, 2, 2, 3])
