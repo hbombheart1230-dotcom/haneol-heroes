@@ -21,7 +21,7 @@ static var _cached: HeroHpViewData
 @export var fill: Color = Color(0.45, 0.85, 0.45)
 ## 아직 차오르는 중/방금 깎인 자리 (옅은 금빛).
 @export var ghost: Color = Color(0.94, 0.82, 0.5, 0.8)
-@export_group("낮은 체력 가장자리")
+@export_group("낮은 체력 가장자리 (12-21부터 그리지 않음 — breath_period는 심장 소리 간격)")
 ## 체력 비율이 이 값 아래면 숨 쉬듯 어두워진다. 왼쪽 위 체력 띠가 빨개지고 한 번 떨리는 경계도 같은 값 (12-21 사용자 25%).
 @export_range(0.0, 1.0, 0.01) var low_below: float = 0.25
 @export var breath_period: float = 2.2
@@ -32,9 +32,6 @@ static var _cached: HeroHpViewData
 @export var edge_color: Color = Color(0.03, 0.03, 0.05)
 ## 켜지고 꺼질 때 걸리는 시간 (초).
 @export var edge_ease: float = 0.5
-## 붓 먹 얼룩이 안쪽으로 번져 드는 깊이 (화면 짧은 쪽의 비율, 12-21: 가장자리만 — 싸움을 가리지 않게)와 얼룩 한 장의 투명도.
-@export var edge_blot_reach: float = 0.11
-@export var edge_blot_alpha: float = 0.65
 @export_group("낮은 체력 알림 (왼쪽 위 띠·진동)")
 ## low_below 아래면 왼쪽 위 체력 띠가 이 색 (12-21 사용자: 피 적으면 빨강 — 띠 안에만, 화면은 붉히지 않는다).
 @export var low_fill: Color = Color(0.82, 0.17, 0.14)
