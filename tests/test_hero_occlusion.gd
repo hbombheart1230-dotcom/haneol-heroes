@@ -158,6 +158,20 @@ func test_giant_covers_grunts_not_hero_or_big() -> void:
 	await _frames(3)
 	assert_bool(o.covering.has(giant)).is_true()
 	assert_int(hero.z_index).is_equal(0)  # 영웅 그림이 거인 몸 아래 (붓 윤곽만 남는다)
+	# 정예·중장급이 거인 뒤(거인 발이 더 아래)에 서면 거인 몸 아래로 가고 붓 테두리 사본만 남는다 (둥둥 떠 보이지 않게)
+	big.global_position = giant.global_position + Vector2(20, -60)
+	await _frames(3)
+	assert_int(big.z_index).is_equal(0)
+	assert_int(o.foe_marks.size()).is_equal(1)
+	var mark := MetaRef.live(giant.sprite, o.foe_marks[0][1]) as Sprite2D
+	assert_object(mark).is_not_null()
+	assert_bool(mark.visible).is_true()
+	assert_object(mark.get_parent()).is_same(giant.sprite)
+	assert_bool(giant.sprite.has_meta(StringName("%s_%d" % [HeroOcclusion.GHOST, grunt.get_instance_id()]))).is_false()  # 잡몹은 테두리 없음
+	big.global_position = giant.global_position + Vector2(20, 80)  # 거인 앞으로 나오면 다시 위에, 테두리 지움
+	await _frames(3)
+	assert_int(big.z_index).is_equal(data.big_z)
+	assert_int(o.foe_marks.size()).is_equal(0)
 	giant.free()
 	await _frames(3)
 	assert_int(big.z_index).is_equal(0)
