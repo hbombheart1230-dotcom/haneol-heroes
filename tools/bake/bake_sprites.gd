@@ -139,7 +139,11 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 		_recolor(model, job["recolor"])
 	_post = _make_post(job) if job.get("style", "") == "ink" else null
 	_skel = _find_skeleton(model)
-	return model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap == null:  # 실시간 3D용 모델(model.scn)에는 없다: 빈 것 하나 (동작은 "from" .res로, 12-22 기마)
+		ap = AnimationPlayer.new()
+		model.add_child(ap)
+	return ap
 
 
 ## 작업의 "recolor": {"stops": [어둠, 중간, 밝음, 빛 (#rrggbb)], "mix", "contrast", "roughness", "specular"}
