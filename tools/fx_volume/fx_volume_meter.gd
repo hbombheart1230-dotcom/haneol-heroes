@@ -2,7 +2,7 @@ class_name FxVolumeMeter
 extends RefCounted
 ## 기술 효과 '볼륨' 재기 (12-21 사용자 '대장 기술이 영웅 3단계 급인지 비교 수치를 가지고 있었어야'):
 ## 같은 장면의 효과 없는 화면(바탕)과 효과 있는 화면을 칸마다 견줘, 달라진 점(효과 점)이 화면을 얼마나 덮는지·얼마나 오래·얼마나 진한지 센다.
-## 효과 점 = RGB 차이 최대값 > THRESHOLD (0~255). 화면을 STEP 점 간격으로 훑는다 (속도). 넓이는 화면 전체(세로 화면) 대비 몫.
+## 효과 점 = (화면 전체 물듦을 뺀) RGB 차이 최대값 > THRESHOLD (0~255). 화면을 STEP 점 간격으로 훑는다 (속도). 넓이는 화면 전체(세로 화면) 대비 몫.
 ## 진하기 = 효과 점의 평균 차이 (0~1). 볼륨 = Σ 칸마다 (넓이 × 진하기) × 칸 시간 — '화면·초' 단위 하나로 묶은 값.
 ## 먹/색/빛 = 효과 점 밝기(L) < 0.25 / 0.25~0.6 / ≥ 0.6 몫 (tex_measure와 같은 기준). 묶음 = 최고 칸의 떨어진 효과 덩어리 수(8점 칸 격자).
 ## 쓰는 곳: fx_volume_hero.gd (영웅 기준표), boss_fx_board.gd HH_FXVOL=1 (적 기술). 사용법 docs/fx_volume.md.
@@ -48,6 +48,15 @@ static func freeze_view(main: Node) -> void:
 		Feedback.instance.camera = spare
 
 
+## 적 몸 숨김 (재는 동안만): 몸(EnemyArt 직접 그림·몸 그림 자식)이 움직이면 효과로 세어진다 (거인은 화면 몫이 크다).
+## 몸에 붙은 효과 노드(자식 Node2D)는 그대로 보인다.
+static func hide_body(e: Node2D) -> void:
+	e.self_modulate.a = 0.0
+	for c in e.get_children():
+		if c is AnimatedSprite2D or c is Sprite2D or c is SubViewportContainer:
+			(c as CanvasItem).visible = false
+
+
 ## 바탕(효과 없는 같은 장면)과 지금 화면을 견줘 한 칸을 더한다. 두 그림은 같은 크기.
 func add(img: Image, base: Image) -> Dictionary:
 	var r := measure(img, base)
@@ -71,10 +80,11 @@ func save_peak(path: String) -> void:
 	out.blit_rect(b, Rect2i(0, 0, w, h), Vector2i(w, 0))
 	var pa := a.get_data()
 	var pb := b.get_data()
+	var off := _tint(pa, pb, w, h)
 	for y in h:
 		for x in w:
 			var i := (y * w + x) * 3
-			var d := maxi(maxi(absi(pa[i] - pb[i]), absi(pa[i + 1] - pb[i + 1])), absi(pa[i + 2] - pb[i + 2]))
+			var d := maxi(maxi(absi(pa[i] - pb[i] - off.x), absi(pa[i + 1] - pb[i + 1] - off.y)), absi(pa[i + 2] - pb[i + 2] - off.z))
 			if d > THRESHOLD:
 				out.set_pixel(w + x, y, Color(1, 0, 1))
 	out.save_png(path)
@@ -100,6 +110,7 @@ static func measure(img: Image, base: Image) -> Dictionary:
 	var gh := ceili(float(h) / CELL)
 	var cells := PackedInt32Array()
 	cells.resize(gw * gh)
+	var off := _tint(pa, pb, w, h)  # 화면 전체 물듦(어두워짐·눈보라 빛)은 빼고 그림만: 채널마다 차이의 가운데 값
 	var n := 0
 	var total := 0
 	var sum := 0.0
@@ -111,7 +122,7 @@ static func measure(img: Image, base: Image) -> Dictionary:
 		for x in range(0, w, STEP):
 			total += 1
 			var i := row + x * 3
-			var d := maxi(maxi(absi(pa[i] - pb[i]), absi(pa[i + 1] - pb[i + 1])), absi(pa[i + 2] - pb[i + 2]))
+			var d := maxi(maxi(absi(pa[i] - pb[i] - off.x), absi(pa[i + 1] - pb[i + 1] - off.y)), absi(pa[i + 2] - pb[i + 2] - off.z))
 			if d <= THRESHOLD:
 				continue
 			n += 1
@@ -126,6 +137,30 @@ static func measure(img: Image, base: Image) -> Dictionary:
 			cells[(y / CELL) * gw + x / CELL] += 1
 	return {"area": float(n) / maxf(total, 1.0), "inten": (sum / n / 255.0) if n > 0 else 0.0,
 		"dark": dark, "mid": mid, "light": light, "parts": _parts(cells, gw, gh, total)}
+
+
+## 채널마다 (지금 - 바탕)의 가운데 값 (화면 절반 넘게 덮지 않은 그림은 0에 가깝고, 화면 전체 물듦은 그 몫).
+static func _tint(pa: PackedByteArray, pb: PackedByteArray, w: int, h: int) -> Vector3i:
+	var hist := [PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
+	for c in 3:
+		(hist[c] as PackedInt32Array).resize(511)
+	var cnt := 0
+	for y in range(0, h, STEP * 2):
+		var row := y * w * 3
+		for x in range(0, w, STEP * 2):
+			var i := row + x * 3
+			for c in 3:
+				hist[c][pa[i + c] - pb[i + c] + 255] += 1
+			cnt += 1
+	var med := Vector3i.ZERO
+	for c in 3:
+		var acc := 0
+		for v in 511:
+			acc += hist[c][v]
+			if acc * 2 >= cnt:
+				med[c] = v - 255
+				break
+	return med
 
 
 ## 효과 점이 칸의 1/4 넘게 찬 격자 칸을 이웃끼리 묶어, PART_MIN보다 큰 덩어리 수.

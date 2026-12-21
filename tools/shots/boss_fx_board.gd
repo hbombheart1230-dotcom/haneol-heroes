@@ -85,6 +85,7 @@ func _run() -> void:
 			player.global_position = at
 			await process_frame
 		FxVolumeMeter.freeze_view(main)
+		FxVolumeMeter.hide_body(e)
 	var idle: Array = []
 	for i in 60:
 		player.global_position = at
