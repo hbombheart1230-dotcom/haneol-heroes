@@ -51,3 +51,18 @@ func test_cut_fan_fill() -> void:
 		var e := _el(boss)
 		assert_int(e.fan_fill.size()).override_failure_message(boss).is_greater(0)
 		assert_int(e.fan_fill_hard.size()).override_failure_message(boss).is_greater(0)
+
+
+## 친 뒤 바닥 자국(late)은 판정 안: 내려찍기·둘레 = 반지름 × late_k, 부채꼴 = 부채 가운데에서 몸 뒤로 넘지 않음 (late_cone_k ≤ FAN_CENTER_K).
+func test_late_inside_judgement() -> void:
+	for boss: String in ["shimazu", "galohan"]:
+		var e := _el(boss)
+		assert_object(e.late).override_failure_message(boss).is_not_null()
+		var big := 0.0
+		for i in e.late.layers.size():
+			var v: SkillVfxData = e.late.layers[i]
+			var sz := e.late.sizes[i] if i < e.late.sizes.size() else 1.0
+			big = maxf(big, sz * v.art_fill * maxf(v.decal_grow, 1.0))
+		assert_float(e.late_k * big).override_failure_message(boss).is_less_equal(1.0)
+		assert_float(e.late_cone_k * big).override_failure_message(boss).is_less_equal(EnemyAttackFx.FAN_CENTER_K)
+		assert_float(e.late_cone_k).is_greater(0.0)

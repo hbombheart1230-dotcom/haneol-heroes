@@ -5,6 +5,8 @@
 ; 그림마다 결: 고리 = 굵은 시작점에서 시계 방향 한 바퀴, 초승달 = 위 끝 → 아래 끝, 터짐 = 나선 (가운데 → 밖).
 ; 아직 2차(쪽빛 cut·slash·break_ring·post)는 원래 그림 + 결만 (keep_art). 판정·박자·수치·예고 모양 그대로, 반격 박자 띠(PilsalCounterFill) 손대지 않음.
 
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/scorch.png" id="t_scorch"]
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/rush_band.png" id="t_band"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
@@ -200,6 +202,25 @@ paint_sweep = 1.0
 paint_from = 0.0
 paint_out = true
 
+[sub_resource type="Resource" id="LateInk"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+decal = ExtResource("t_scorch")
+decal_size = 200
+decal_grow = 1.08
+decal_time = 1.4
+decal_fade_in = 0.08
+decal_layers = 1
+art_fill = 0.9
+ground_time = 0
+
+[sub_resource type="Resource" id="LateStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
+delays = PackedFloat32Array(0.1)
+sizes = PackedFloat32Array(1.0)
+
 [resource]
 script = ExtResource("1_set")
 element = &"fire"
@@ -208,6 +229,9 @@ cone = SubResource("Cone")
 slam = SubResource("Slam")
 charge = SubResource("Charge")
 gather = SubResource("Gather")
+late = SubResource("LateStack")
+late_k = 0.7
+late_cone_k = 0.3
 fan_fill = PackedFloat32Array(0.5)
 fan_fill_hard = PackedFloat32Array(0.25)
 gather_r = Vector2(130, 40)
