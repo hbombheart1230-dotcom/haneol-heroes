@@ -184,8 +184,8 @@ static func _wire(e: Enemy, d: Live3DHeroData, rig: Node) -> void:
 	e.set_meta(EnemySprite.TEX_RATIO, d.render_scale)  # 화면이 render_scale배 크니 스프라이트는 그만큼 작게 (EnemySprite.base_scale)
 	e.sprite.scale = Vector2.ONE * EnemySprite.base_scale(e)
 	BossInk.fit_giant(e)  # 초거대 테두리 화면 두께를 사람 대장과 같게 (12-20)
-	FrenzyReveal.attach(e, d, rig)  # 광폭 변신 박자: 배 조각·잉걸 금을 광폭 때 연다 (자료가 있을 때만, 12-21 소다)
 	EmberCracks.attach(e, d, rig)  # 뼈를 따라가는 잉걸 금 (자료가 있을 때만, 12-20 소다)
+	FuseArt.attach(e, rig)  # 허리 화약통·광폭 도화선 (자료가 있는 우두머리만, 12-21 소다)
 	GiantAura.attach(e, d, rig)  # 거인 기운 (불붙은 배·눈보라, 자료가 있을 때만, 12-20)
 	e.set_meta(META, rig)
 	Live3DStateLook.reveal(e, GiantForm.progress(e))  # 다시 쓰는 3D 화면: 변신 전이면 원래 몸으로

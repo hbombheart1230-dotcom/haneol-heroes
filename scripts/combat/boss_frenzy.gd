@@ -25,6 +25,7 @@ static func check(e: Enemy, hp_frac: float) -> bool:
 	if d == null or on(e) or (hp_frac > f.frenzy_at if f else hp_frac >= d.hp_frac):  # 문턱 "아래" (정확히 25%는 아직), 보스 틀은 frenzy_at 이하 (단계 넘김과 같은 타)
 		return false
 	e.set_meta(META, true)
+	FuseBlast.start(e)  # 광폭 도화선 폭발 (자료가 있는 우두머리만, 소다 12-21): 등 화약통에 불 → 다 타면 둘레 폭발, 되풀이
 	GiantForm.start(e)  # 거인 변신 (BossFeelData.giant_form, 외침과 같이 조짐 → 변신 → 충격파): 공격 목록 갈아 끼우기보다 먼저 (거인 넓이)
 	if e.attack:
 		if e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining():  # 예고·회복 중인 공격은 끊지 않고 끝까지 (만주 멈춤, 메인 결정 가): READY에서 갈아 끼운다
