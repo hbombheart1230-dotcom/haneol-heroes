@@ -1,7 +1,7 @@
 # 북방 대장 원소 마무리 — 결과 (12-21, 클라우드 일꾼)
 
 할 일: `element_north_task.md` 1~6. 규칙: `enemy_art_rules.md` (c) 점검표 6~9.
-판: `docs/vfx/boards/element_north/<대장>_<기술>.png` (build/는 무시되어 여기에). 줄 짝마다 위 = 지금(HH_BOSS_ELEMENT=0), 아래 = 새로(1),
+판(노트 폴더 element_north_12-21/boards/로 옮김): `docs/vfx/boards/element_north/<대장>_<기술>.png` (build/는 무시되어 여기에). 줄 짝마다 위 = 지금(HH_BOSS_ELEMENT=0), 아래 = 새로(1),
 33ms 칸, 예고 −133ms ~ 친 뒤 +1.8초. 칸 이름(ms)은 친 순간 기준이고 두 모드가 같은 칸 = 같은 순간이다.
 만들기: `boss_fx_board.gd`를 `HH_BOARD_CLIP=1`로 두 모드 찍기 → `python3 tools/shots/element_pair_board.py <지금> <새로> <기술 번호> <out.png> --post 1.8 --crop 30,100,510,620 --scale 0.36`.
 
