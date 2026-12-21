@@ -128,8 +128,8 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 script = ExtResource("3_vfx")
 paint_sweep = 0.86
 paint_from = -0.43
-glow = 0.55
-glow_color = Color(0.84, 0.9, 0.96, 1)
+glow = 0.15
+glow_color = Color(0.7, 0.76, 0.8, 1)
 
 [sub_resource type="Resource" id="V_storm"]
 script = ExtResource("3_vfx")
