@@ -1,14 +1,20 @@
 [gd_resource type="Resource" script_class="BossElementSet" format=3]
 
-; 죽림공 낙엽 (12-21, 스위치 '대장 원소' 새로): 사임당 틀. 그림은 그대로 (베기 초승달·덮치기 띠·낚아채기 띠·낫 고리·대숲 바닥 — 모양·색·크기 같음),
+; 죽림공 낙엽 (12-21, 스위치 '대장 원소' 새로): 사임당 틀 + 새 낙엽 그림 (enemy_art_rules, Codex image_gen 회색 명도 → 마른 잎 띠로 구움).
+; 획 꼴 = 붓을 눕혀 눌렀다 뗀 잎 꼴 획들이 한 곡선을 따라 돌며 작아짐 (흑백에서도 얼음·바람과 갈림). 원소 획 몸 = leaf_stroke.
+; art_swap: 낫 고리(reap.png — 덮치기 끝·대숲 낫질·단계 넘김이 같이 씀) → leaf_reap (3시 굵게 → 시계 방향 300도, 잎이 휘말림).
+; 베기 초승달·덮치기 띠·낚아채기 띠·대숲 바닥은 그대로,
 ; 나타나는 방식만 붓으로 그어짐 (jungnim_hero_fx·jungnim_reap 결 paint_*). 낙엽 획은 더하기만: 예고 기운 = 마른 잎 줄 3(어려움·지옥 4)갈래가
 ; 밖에서 몸으로 휘어 모이고 잎 가루가 흩날림. 부채꼴·띠 기술은 획 없이 지금 그림 그대로 (판정 그대로).
 ; 색 = 먹 + 마른 갈색·황토 (#3A2E1E~#A88A5A) — 사임당 초충도 풀빛·보라·빨강 없음.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_stroke.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_reap.png" id="t_reap"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim_hero/reap.png" id="o_reap"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_dust.png" id="t_dust"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -20,7 +26,7 @@ sweep_k = 1.1
 vary = 0.3
 tail_w = 0.5
 tip_w = 0.3
-tint = Color(0.66, 0.54, 0.34, 0.95)
+tint = Color(0.96, 0.95, 0.92, 0.95)
 grow = 1.0
 start_k = 0.0
 draw_on = 0.24
@@ -33,12 +39,24 @@ echo_width_k = 0.9
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(46, 18)
 dust_by_tier = PackedInt32Array(4, 4, 6, 6, 8)
-dust_tint = Color(0.62, 0.5, 0.32, 0.9)
+dust_tint = Color(0.96, 0.95, 0.92, 0.9)
 dust_speed = Vector2(40, 110)
 dust_life = Vector2(0.4, 0.7)
+
+[sub_resource type="Resource" id="V_reap"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_reap")
+paint_sweep = 0.85
+paint_from = 0.0
+paint_out = false
+glow = 0.0
+glow_color = Color(0.42, 0.33, 0.2, 1)
 
 [resource]
 script = ExtResource("1_set")
 element = &"leaves"
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
+art_swap = {
+ExtResource("o_reap"): SubResource("V_reap")
+}

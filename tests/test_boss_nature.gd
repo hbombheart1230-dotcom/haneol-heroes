@@ -169,3 +169,13 @@ func test_landing_drawn_on() -> void:
 		var v := load(p) as SkillVfxData
 		assert_float(v.paint_sweep).is_greater(0.0)
 		assert_bool(v.paint_out).is_true()
+
+
+## 죽림공 새 낙엽 그림 (12-21): 획 몸·잎 가루·낫 고리가 낙엽 그림으로.
+func test_jungnim_leaf_art() -> void:
+	var e := _fx("jungnim").element
+	assert_str(e.gather.body_tex.resource_path).contains("jungnim/leaves/")
+	assert_str(e.gather.dust_tex.resource_path).contains("leaf_dust")
+	var v := SkillVfxData.new()
+	v.decal = load("res://assets/vfx/enemy/jungnim_hero/reap.png") as Texture2D
+	assert_str(e.swap_art(v).decal.resource_path).contains("leaf_reap")
