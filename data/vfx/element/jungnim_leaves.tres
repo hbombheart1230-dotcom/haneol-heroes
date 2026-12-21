@@ -51,6 +51,8 @@ paint_from = 0.25
 paint_out = false
 glow = 0.0
 glow_color = Color(0.42, 0.33, 0.2, 1)
+decal_layers = 1
+ink_shadow = Color(0, 0, 0, 0.3)
 
 [resource]
 script = ExtResource("1_set")

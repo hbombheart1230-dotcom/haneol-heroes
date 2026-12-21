@@ -44,7 +44,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Tongue"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-width_px = 64.0
+width_px = 80.0
 radius_k = 1.0
 twist_turns = 0.35
 twist_amp_k = 0.5
@@ -68,7 +68,7 @@ dust_tint = Color(0.6, 0.66, 0.42, 0.9)
 [sub_resource type="Resource" id="Spread"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-width_px = 64.0
+width_px = 74.0
 radius_k = 0.7
 ring_span = Vector2(0.3, 1.0)
 sweep_k = 1.2
