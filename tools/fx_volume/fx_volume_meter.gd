@@ -102,6 +102,9 @@ static func show_tell(e: Node, on: bool) -> void:
 	var rim := e.get_node_or_null(^"TelegraphRim") as CanvasItem
 	if rim:
 		rim.visible = on
+	var leap := e.get_node_or_null(NodePath(String(EnemyLeap.NODE))) as CanvasItem  # 뛰기 그림자·자국: 예고 시작에 깔려 다시 찍은 바탕에 들어갔다 (오이당 giant_leap 459%, 12-22)
+	if leap:
+		leap.visible = on
 	var parent := e.get_parent()
 	if parent:
 		for c in parent.get_children():
