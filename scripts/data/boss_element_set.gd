@@ -47,6 +47,11 @@ extends Resource
 @export var fan_fill_reach: float = 1.5
 ## 친 뒤 남는 먹 자국 한 겹 (4단계 급만, 판정 부채 안 가운데): 큰 그림 반지름 = 부채 반지름 × 0.5, 시차는 stack.delays. 비면 없음.
 @export var fan_late: VfxStackData
+## 친 뒤 남는 바닥 자국 (12-22 효과 볼륨, 모든 모양·모든 단계): 내려찍기 = 떨어진 자리, 둘레 = 몸, 부채꼴 = 부채 가운데. 시차는 stack.delays.
+## fan_late는 부채꼴·4단계 급만 — 이쪽은 그림 갈아 끼움(keep_art 아님)·내려찍기에도 씀. 비면 없음.
+@export var late: VfxStackData
+## late 그림 반지름 = 판정 반지름 × 이 값 (stack.sizes가 또 곱함). 부채꼴은 0.5 안팎.
+@export var late_k: float = 1.0
 
 
 ## 이 꼴의 휘두름 획 (없으면 null = 예전 그림).
@@ -71,8 +76,8 @@ const KEEP_SIZE := &"keep_size"
 const OWN_COLOUR := &"own_colour"
 const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral"]
 const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
-## 본에 기본값과 다르게 적었을 때만 옮기는 칸 (12-22 효과 볼륨): 오래 남기기·겹·바닥 자국. 안 적으면 원래 그림 것 (크기·시간은 원래대로).
-const ART_IF_SET := ["decal_time", "decal_layers", "ground_time", "ground_size", "ground_color", "ground_art"]
+## 본에 기본값과 다르게 적었을 때만 옮기는 칸 (12-22 효과 볼륨): 오래 남기기·겹. 안 적으면 원래 그림 것 (크기·시간은 원래대로).
+const ART_IF_SET := ["decal_time", "decal_layers"]
 static var _plain := SkillVfxData.new()
 
 
@@ -92,7 +97,7 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 		var keep := to.decal == null and to.strip == null
 		for f in GRAIN if keep else GRAIN + ART:
 			out.set(f, to.get(f))
-		for f in ART_IF_SET:  # 그림 없는 본(keep)도: 원래 그림은 그대로 두고 오래 남기기·바닥 자국만 더함
+		for f in ART_IF_SET:  # 그림 없는 본(keep)도: 적었으면 오래 남기기·겹을 더함
 			if to.get(f) != _plain.get(f):
 				out.set(f, to.get(f))
 		if keep:

@@ -98,6 +98,25 @@ static func mark(fx: EnemyFxSet, fr: BossFxFrame) -> SkillVfxData:
 	return w
 
 
+## 친 뒤 바닥 자국 (BossElementSet.late, 12-22 효과 볼륨): 바닥 층에 시차를 두고 깔림.
+static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2) -> void:
+	if not on(fx) or d == null or d.radius <= 0.0 or fx.element_set().late == null:
+		return
+	var pos := origin
+	match int(d.kind):
+		EnemyAttackData.Kind.SLAM:
+			pos = target
+		EnemyAttackData.Kind.CONE:
+			pos = origin + aim * d.radius * EnemyAttackFx.FAN_CENTER_K
+		EnemyAttackData.Kind.SHOCKWAVE:
+			pos = origin
+		_:
+			return
+	var dec := EnemyAttackFx.floor_layer()
+	if dec != null:
+		VfxStack.play(fx.element_set().late, dec, pos, aim, d.radius * fx.element_set().late_k)
+
+
 ## 이 적의 다음 쓸 쪽 (+1, -1, +1 …).
 static func next_side(e: Node) -> float:
 	var s := float(e.get_meta(SIDE_META)) if e.has_meta(SIDE_META) else -1.0

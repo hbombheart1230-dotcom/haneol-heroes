@@ -167,3 +167,18 @@ func test_slam_art_picked_for_slam_only() -> void:
 	assert_bool(BossElementFx.replaces_art(_kind(EnemyAttackData.Kind.SLAM))).is_false()
 	set.slam_art = null
 	assert_object(BossElementFx.art(fx, _kind(EnemyAttackData.Kind.SLAM))).is_null()
+
+
+## 12-22 late: 비면 아무것도 안 하고, 반지름 0·그 밖 모양(THRUST)도 안 함 (바닥 층이 없는 시험 장면에서도 터지지 않음).
+func test_late_does_nothing_without_data_or_radius() -> void:
+	BossElementSwitch.set_on(true)
+	var fx := EnemyFxSet.new()
+	fx.element = BossElementSet.new()
+	var d := _kind(EnemyAttackData.Kind.SLAM)
+	d.radius = 100.0
+	BossElementFx.late(fx, d, Vector2.ZERO, Vector2(50, 0), Vector2.RIGHT)  # late 비어 있음
+	fx.element.late = VfxStackData.new()
+	BossElementFx.late(fx, _kind(EnemyAttackData.Kind.THRUST), Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
+	d.radius = 0.0
+	BossElementFx.late(fx, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
+	assert_float(fx.element.late_k).is_equal(1.0)

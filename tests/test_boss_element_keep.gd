@@ -102,7 +102,7 @@ func test_new_art_swaps_texture_only() -> void:
 			assert_float(v.paint_sweep).is_greater(0.0)
 
 
-## 12-22 효과 볼륨: 본에 적은 오래 남기기·겹·바닥 자국은 그림 있는 본에만 옮기고, 안 적으면 원래 그림 크기·시간 그대로.
+## 12-22 효과 볼륨: 본에 적은 오래 남기기·겹은 그림 있는 본에만 옮기고, 안 적으면 원래 그림 크기·시간 그대로.
 func test_swap_copies_linger_and_ground_only_when_set() -> void:
 	var set := BossElementSet.new()
 	var plain := SkillVfxData.new()
@@ -110,8 +110,6 @@ func test_swap_copies_linger_and_ground_only_when_set() -> void:
 	var rich := plain.duplicate() as SkillVfxData
 	rich.decal_time = 0.95
 	rich.decal_layers = 2
-	rich.ground_time = 1.6
-	rich.ground_size = 210.0
 	var src := SkillVfxData.new()
 	src.decal_time = 0.77
 	src.ground_time = 0.0
@@ -122,22 +120,18 @@ func test_swap_copies_linger_and_ground_only_when_set() -> void:
 	b.decal = tex
 	set.art_swap = {tex: plain}
 	assert_float(set.swap_art(a).decal_time).is_equal(0.77)  # 안 적었으면 원래 시간
-	assert_float(set.swap_art(a).ground_time).is_equal(0.0)
 	set.art_swap = {tex: rich}
 	var r := set.swap_art(b)
 	assert_float(r.decal_time).is_equal(0.95)
 	assert_int(r.decal_layers).is_equal(2)
-	assert_float(r.ground_time).is_equal(1.6)
-	assert_float(r.ground_size).is_equal(210.0)
-	var grain := SkillVfxData.new()  # 그림 없는 본(결만): 바닥 자국은 적었으면 옮기고 그림은 그대로
-	grain.ground_time = 1.2
+	var grain := SkillVfxData.new()  # 그림 없는 본(결만): 오래 남기기는 적었으면 옮기고 그림은 그대로
+	grain.decal_time = 1.2
 	var c := src.duplicate() as SkillVfxData
 	c.decal = load("res://assets/vfx/brush_splat.png") as Texture2D
 	set.art_swap = {c.decal: grain}
 	var g := set.swap_art(c)
-	assert_float(g.ground_time).is_equal(1.2)
+	assert_float(g.decal_time).is_equal(1.2)
 	assert_object(g.decal).is_same(c.decal)
-	assert_float(g.decal_time).is_equal(0.77)
 
 
 ## 아틀라스 조각은 자리로 찾는다 (한 아틀라스에 초승달·터짐 고리 — 결이 다름).
