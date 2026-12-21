@@ -13,6 +13,9 @@ extends Resource
 @export var pull: ElementStrokeData
 ## 내려찍기 (SLAM, 12-20 군기 꽂기): 꽂은 자리에서 쓸려 나가는 바람 (ElementStrokeFx.ring, 안 → 밖). 깃발 그림은 그대로.
 @export var slam: ElementStrokeData
+## 돌진 (CHARGE, 12-22 효과 볼륨: 대장 돌진이 영웅 3단계보다 좁고 짧았음): 판정 띠(몸 → aim × length) 안을 몸 쪽 → 끝으로 긋는 획
+## (ElementStrokeFx.twist, 흔들림 폭 = 띠 폭 × twist_amp_k라 띠 밖으로 나가지 않음). 지금 그림 위에 더함. null = 예전대로.
+@export var charge: ElementStrokeData
 ## 둘레 쓸기와 같이 그릴 그림 (없으면 획만).
 @export var ring_art: SkillVfxData
 ## 부채꼴 베기의 덩어리 그림 (12-20 메인 C): '지금' 그림을 바람으로 바꾼 판 — 획과 같이 그림. null = 획만.
@@ -62,6 +65,8 @@ func strike_for(kind: int) -> ElementStrokeData:
 		return pull
 	if kind == EnemyAttackData.Kind.SLAM:
 		return slam
+	if kind == EnemyAttackData.Kind.CHARGE:
+		return charge
 	return null
 
 
