@@ -115,3 +115,50 @@ func test_grunt_does_not_cover() -> void:
 	assert_float(e.data.look_size).is_less(data.min_look_size)
 	assert_int(o.covering.size()).is_equal(0)
 	assert_int(e.sprite.z_index).is_equal(0)
+
+
+## 거인 층 (사용자 12-21 '잡몹들도 처리해 안 보이게'): 거인이 없으면 모두 0, 있으면 잡몹 0 < 거인 < 정예·중장·영웅.
+func test_giant_layers_pure() -> void:
+	assert_int(HeroOcclusion.layer_of(false, false, true, data)).is_equal(0)
+	assert_int(HeroOcclusion.layer_of(true, false, false, data)).is_equal(0)
+	assert_int(HeroOcclusion.layer_of(true, true, true, data)).is_equal(data.giant_z)
+	assert_int(HeroOcclusion.layer_of(true, false, true, data)).is_equal(data.big_z)
+	assert_int(data.giant_z).is_greater(0)
+	assert_int(data.big_z).is_greater(data.giant_z)
+	assert_bool(HeroOcclusion.is_giant(null, data)).is_false()
+
+
+func _giant(at: Vector2) -> Enemy:
+	var sp := main.get_node("EnemySpawner") as EnemySpawner
+	var e: Enemy = sp.spawn_at(load("res://data/enemies/tsushima_pirate_chief.tres"), at)
+	e.process_mode = Node.PROCESS_MODE_DISABLED
+	return e
+
+
+## 거인이 있으면 잡몹은 거인 몸 뒤, 정예급·영웅은 위. 영웅이 거인 뒤로 가면 영웅 그림만 내려 가려진다. 거인이 사라지면 원래대로.
+func test_giant_covers_grunts_not_hero_or_big() -> void:
+	var o: HeroOcclusion = await _open()
+	var p: Player = main.player
+	p.set_physics_process(false)
+	var hero := o._hero_sprite()
+	var grunt := _grunt(p.global_position + Vector2(300, -300))
+	var big := _boss(p.global_position + Vector2(-400, -400))
+	await _frames(3)
+	assert_int(grunt.z_index).is_equal(0)
+	assert_int(big.z_index).is_equal(0)  # 거인이 없으면 예전 그대로
+	assert_int(hero.z_index).is_equal(0)
+	var giant := _giant(p.global_position + Vector2(0, -260))  # 영웅이 앞 (거인 발이 위)
+	await _frames(3)
+	assert_bool(HeroOcclusion.is_giant(giant, data)).is_true()
+	assert_int(grunt.z_index).is_equal(0)
+	assert_int(giant.z_index).is_equal(data.giant_z)
+	assert_int(big.z_index).is_equal(data.big_z)
+	assert_int(hero.z_index).is_equal(data.big_z)  # 앞에 선 영웅은 거인 위
+	giant.global_position = p.global_position + Vector2(0, 40)  # 거인이 앞 = 영웅이 뒤
+	await _frames(3)
+	assert_bool(o.covering.has(giant)).is_true()
+	assert_int(hero.z_index).is_equal(0)  # 영웅 그림이 거인 몸 아래 (붓 윤곽만 남는다)
+	giant.free()
+	await _frames(3)
+	assert_int(big.z_index).is_equal(0)
+	assert_int(hero.z_index).is_equal(0)

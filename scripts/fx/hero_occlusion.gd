@@ -5,6 +5,7 @@ extends Node
 ## 우두머리급)의 발이 영웅 발보다 화면 아래이고 그림이 겹치면 그 적 그림(스프라이트)만 z를 올려 영웅을 덮고, 적 스프라이트 아이로
 ## 영웅 그림 사본(hero_xray 셰이더)을 두어 가린 곳에 머리·무기·나아가는 쪽 가장자리만 끊긴 한지색 붓획으로 남긴다 (적 칸 알파가 가면).
 ## 값은 OcclusionData (data/feel/occlusion.tres). on이 거짓이면 아무것도 바꾸지 않는다 (예전 그대로).
+## 거인 층 (12-21 '잡몹들도 처리해 안 보이게'): 초거대가 있는 동안 잡몹 0 < 거인 < 정예·중장·영웅으로 층을 갈라 잡몹이 거인 몸 뒤로 간다 (_layers).
 
 const XRAY_SHADER := preload("res://shaders/hero_xray.gdshader")
 const GHOST := &"occl_ghost"
@@ -34,12 +35,13 @@ static func attach(m: Node, p: Player) -> HeroOcclusion:
 func _process(_delta: float) -> void:
 	var now: Array[Enemy] = []
 	var hero := _hero_sprite()
+	var foes := get_tree().get_nodes_in_group(Enemy.GROUP)
 	if data and data.on and hero and player.is_inside_tree() and hero.is_visible_in_tree():
 		var hr := _rect(hero)
 		var feet := player.global_position.y
 		var view := player.get_node_or_null("PlayerView") as Node2D
 		var over := view != null and view.z_index > data.front_z  # 기술 그림 위로 그려지는 시전 동작: 영웅이 이긴다
-		for n in get_tree().get_nodes_in_group(Enemy.GROUP):
+		for n in foes:
 			var e := n as Enemy
 			if over or not _big(e) or e.sprite == null or not e.sprite.visible:
 				continue
@@ -52,6 +54,49 @@ func _process(_delta: float) -> void:
 	for e in now:
 		_cover(e, hero)
 	covering = now
+	_layers(foes, hero, now)
+
+
+## 거인 층: 초거대가 보이는 동안 적 노드 z를 잡몹 0 / 거인 giant_z / 그 밖의 큰 적 big_z로, 영웅 그림은 big_z로 올린다
+## (나무 순서로 영웅이 그 위). 영웅이 거인 뒤에 가려지는 틀에는 영웅 그림을 0으로 내려 거인 몸 아래로. 거인이 없으면 모두 0 (예전 그대로).
+func _layers(foes: Array, hero: AnimatedSprite2D, now: Array[Enemy]) -> void:
+	var any := false
+	if data and data.on and data.giant_covers_trash:
+		for n in foes:
+			var e := n as Enemy
+			if is_giant(e, data) and e.sprite != null and e.sprite.visible:
+				any = true
+				break
+	var behind := false
+	for e in now:
+		behind = behind or is_giant(e, data)
+	for n in foes:
+		var e := n as Enemy
+		if e == null:
+			continue
+		var z := layer_of(any, is_giant(e, data), _threat(e), data) if data else 0
+		if e.z_index != z:
+			e.z_index = z
+	var hz := data.big_z if any and not behind else 0
+	if hero and hero.z_index != hz:
+		hero.z_index = hz
+
+
+## 거인 위에 그대로 보일 적 (위협): 큰 적이거나 정예 등급 이상 (TierLookData.tier — 정예·중간 우두머리·우두머리).
+func _threat(e: Enemy) -> bool:
+	return _big(e) or (e != null and TierLookData.tier(e.data) >= 1)
+
+
+## 초거대인가 (크기 기준표 giant_size 이상, 또는 거인 변신이 시작된 적).
+static func is_giant(e: Enemy, d: OcclusionData) -> bool:
+	return e != null and e.data != null and (e.data.look_size >= d.giant_size or GiantForm.on(e))
+
+
+## 적 노드 층 (순수 로직): 거인이 없으면 0, 있으면 잡몹 0 < 거인 < 그 밖의 큰 적.
+static func layer_of(giant_present: bool, giant: bool, big: bool, d: OcclusionData) -> int:
+	if not giant_present:
+		return 0
+	return d.giant_z if giant else (d.big_z if big else 0)
 
 
 ## 큰 적인가 (크기 기준표·우두머리급).
