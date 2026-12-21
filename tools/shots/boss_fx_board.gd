@@ -134,6 +134,14 @@ func _run() -> void:
 		e.attack.state = EnemyAttack.State.READY
 		e.attack.begin_windup(e.global_position, player)
 		EnemyActions.on_windup(e)
+		if vol:  # 겨냥이 정해진 뒤 화면을 공격 자리 가운데로 다시 세우고, 예고를 숨긴 채 바탕을 다시 찍음 (한 칸)
+			FxVolumeMeter.show_tell(e, false)
+			FxVolumeMeter.recenter(FxVolumeMeter.area_center(e.attack))
+			player.global_position = at
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			vbase = root.get_texture().get_image()
+			FxVolumeMeter.show_tell(e, true)
 		var cap := int((m[1] as EnemyAttackData).windup * 60.0) + 240
 		while e.attack.state == EnemyAttack.State.WINDUP and cap > 0:
 			cap -= 1
