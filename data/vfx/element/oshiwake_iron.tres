@@ -21,6 +21,9 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/burst.png" id="n_burst"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/aura.png" id="n_aura"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/crescent.png" id="n_cres"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/cut.png" id="n_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake_hero/gong.png" id="o_gongband"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/gong_band.png" id="n_gongband"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -191,6 +194,16 @@ decal = ExtResource("n_cres")
 paint_sweep = 0.75
 paint_from = -0.3
 
+[sub_resource type="Resource" id="N_cut"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_cut")
+paint_sweep = 0.86
+paint_from = -0.43
+
+[sub_resource type="Resource" id="N_gongband"]
+script = ExtResource("3_vfx")
+strip = ExtResource("n_gongband")
+
 [resource]
 script = ExtResource("1_set")
 element = &"iron"
@@ -205,9 +218,10 @@ art_swap = {
 "res://assets/vfx/enemy/oshiwake_fx.png@0,0": SubResource("N_aura"),
 "res://assets/vfx/enemy/oshiwake_fx.png@512,0": SubResource("N_burst"),
 "res://assets/vfx/enemy/oshiwake_fx.png@0,512": SubResource("N_cres"),
-ExtResource("o_cut"): SubResource("G_sweep"),
+ExtResource("o_cut"): SubResource("N_cut"),
 ExtResource("o_gong"): SubResource("N_gong"),
 ExtResource("o_arrows"): SubResource("N_arrows"),
 ExtResource("o_wall"): SubResource("N_wall"),
-ExtResource("o_ground"): SubResource("N_ground")
+ExtResource("o_ground"): SubResource("N_ground"),
+ExtResource("o_gongband"): SubResource("N_gongband")
 }

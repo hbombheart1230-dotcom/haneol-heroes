@@ -4,14 +4,14 @@ extends GdUnitTestSuite
 ## 스위치 지금이면 아무것도 바뀌지 않는다. 등급은 획 수·가루 수로만 (보통 3단 < 어려움·지옥 4단).
 
 const SETS := {
-	"shimazu": ["fire", "res://assets/vfx/enemy/shimazu_hero/cut.png"],
+	"shimazu": ["fire", ""],
 	"galohan": ["earth", ""],  # 12-21 2차: 남기는 그림 없음 (도끼·올가미도 새 그림)
-	"oshiwake": ["iron", "res://assets/vfx/enemy/oshiwake_hero/cut.png"],
-	"tsushima": ["powder", "res://assets/vfx/enemy/tsushima_hero/sweep.png"],  # 소다
+	"oshiwake": ["iron", ""],
+	"tsushima": ["powder", ""],  # 소다
 }
 const STROKES := ["element/fire_stroke", "element/earth_stroke", "element/earth_dust", "element/iron_stroke", "element/powder_stroke",
 	"shimazu/fire/fire_stroke", "shimazu/fire/siege_ring", "shimazu/fire/planks_ring", "shimazu/fire/burst", "shimazu/fire/crescent",
-	"shimazu/fire/aura", "galohan/earth/earth_stroke", "galohan/earth/earth_dust", "galohan/earth/hoof_ring", "galohan/earth/ground_burst", "galohan/earth/chop", "galohan/earth/lasso", "shimazu/fire/rush_band",
+	"shimazu/fire/aura", "galohan/earth/earth_stroke", "galohan/earth/earth_dust", "galohan/earth/hoof_ring", "galohan/earth/ground_burst", "galohan/earth/chop", "galohan/earth/lasso", "shimazu/fire/rush_band", "shimazu/fire/cut", "shimazu/fire/slash", "shimazu/fire/break_ring", "shimazu/fire/post", "oshiwake/iron/cut", "oshiwake/iron/gong_band", "soda/powder/sweep", "soda/powder/sweep_mark", "soda/powder/snare", "galohan/earth/ride",
 	"oshiwake/iron/iron_stroke", "oshiwake/iron/gong_ring", "oshiwake/iron/ground_burst", "oshiwake/iron/arrow_ring", "oshiwake/iron/wall",
 	"oshiwake/iron/burst", "oshiwake/iron/aura", "oshiwake/iron/crescent",
 	"soda/powder/powder_stroke", "soda/powder/smoke_ring", "soda/powder/jar_ring", "soda/powder/burst", "soda/powder/crescent", "soda/powder/aura"]
@@ -20,6 +20,8 @@ const NEW_ART := {
 	"shimazu": {
 		"res://assets/vfx/enemy/shimazu_hero/siege.png": "res://assets/vfx/enemy/shimazu/fire/siege_ring.png",
 		"res://assets/vfx/enemy/shimazu_hero/planks_ring.png": "res://assets/vfx/enemy/shimazu/fire/planks_ring.png",
+		"res://assets/vfx/enemy/shimazu_hero/cut.png": "res://assets/vfx/enemy/shimazu/fire/cut.png",
+		"res://assets/vfx/enemy/shimazu_hero/post.png": "res://assets/vfx/enemy/shimazu/fire/post.png",
 	},
 	"galohan": {
 		"res://assets/vfx/enemy/galohan_hero/hoof.png": "res://assets/vfx/enemy/galohan/earth/hoof_ring.png",

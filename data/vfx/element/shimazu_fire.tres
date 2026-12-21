@@ -23,6 +23,10 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/aura.png" id="n_aura"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/rush_band.png" id="o_rush"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/rush_band.png" id="n_rush"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/cut.png" id="n_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/slash.png" id="n_slash"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/break_ring.png" id="n_break"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/post.png" id="n_post"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -146,6 +150,32 @@ script = ExtResource("3_vfx")
 strip = ExtResource("n_rush")
 
 
+[sub_resource type="Resource" id="N_cut"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_cut")
+paint_sweep = 0.86
+paint_from = -0.43
+
+[sub_resource type="Resource" id="N_slash"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_slash")
+paint_sweep = 0.86
+paint_from = -0.43
+
+[sub_resource type="Resource" id="N_break"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_break")
+paint_sweep = 1.0
+paint_from = 0.0
+paint_out = true
+
+[sub_resource type="Resource" id="N_post"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_post")
+paint_sweep = 1.0
+paint_from = 0.0
+paint_out = true
+
 [resource]
 script = ExtResource("1_set")
 element = &"fire"
@@ -160,11 +190,11 @@ art_swap = {
 "res://assets/vfx/enemy/shimazu_fx.png@0,0": SubResource("N_aura"),
 "res://assets/vfx/enemy/shimazu_fx.png@512,0": SubResource("N_burst"),
 "res://assets/vfx/enemy/shimazu_fx.png@0,512": SubResource("N_cres"),
-ExtResource("o_cut"): SubResource("G_sweep"),
-ExtResource("o_slash"): SubResource("G_sweep"),
-ExtResource("o_break"): SubResource("G_round"),
+ExtResource("o_cut"): SubResource("N_cut"),
+ExtResource("o_slash"): SubResource("N_slash"),
+ExtResource("o_break"): SubResource("N_break"),
 ExtResource("o_planks"): SubResource("N_planks"),
 ExtResource("o_siege"): SubResource("N_siege"),
-ExtResource("o_post"): SubResource("G_round"),
+ExtResource("o_post"): SubResource("N_post"),
 ExtResource("o_rush"): SubResource("N_rush")
 }
