@@ -67,7 +67,7 @@ static func cone(c: CanvasItem, origin: Vector2, a0: float, half: float, radius:
 static func band(c: CanvasItem, back: Vector2, front: Vector2, n: Vector2, k: float, flash: bool, fill: bool, rim: bool,
 		harm: bool = true, thin: bool = false) -> void:
 	var s := TelegraphStyleData.default()
-	if thin and s.look != TelegraphStyleData.NOW:  # 겹친 졸병 띠 중 뒤에 칠 것: 채움·낙관 없이 가는 붉은 테
+	if thin and s.look != TelegraphStyleData.NOW:  # 겹친 졸병 띠 중 뒤에 칠 것: 채움·낙관 없이 작은 먹 붓 토막 (TelegraphThin)
 		if rim:
 			_rim(c, Rim.BAND, back.distance_to(front), n.length(), back, (front - back).angle(), s, false, 7.0, harm, true)
 		return
@@ -128,7 +128,10 @@ static func _rim(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angl
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
 			_cache.clear()
-		e = _thin(_rim_pts(kind, a, b, s), s, seed) if thin else _brush(_rim_pts(kind, a, b, s), s, flash, dark, seed, harm, _big, _owner)
+		if thin:  # 겹친 졸병 띠: 작은 먹 붓 토막, 판정 안쪽으로만 (TelegraphThin, 12-22)
+			e = TelegraphThin.build(TelegraphThin.band_pts(a, b, s.seg_px) if kind == Rim.BAND else _rim_pts(kind, a, b, s), s, seed)
+		else:
+			e = _brush(_rim_pts(kind, a, b, s), s, flash, dark, seed, harm, _big, _owner)
 		_cache[key] = e
 	c.draw_set_transform(at, angle, Vector2.ONE)
 	if not (e[0] as PackedInt32Array).is_empty():
@@ -278,22 +281,6 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	var core := Color(Ink.PAPER, s.dark_core_alpha if dark else s.core_alpha)
 	_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, (s.dark_core_width if dark else s.core_width) * CORE_BRUSH_K, core, s, seed + 5.0,
 		0.0, true)
-	return [bi, bp, bc, bu]
-
-
-## 가는 테 하나 (겹친 졸병 띠): 인주색 마른 붓 토막, 밑획·속심 없이. 묶음 하나.
-static func _thin(pts: PackedVector2Array, s: TelegraphStyleData, seed: float) -> Array:
-	var bp := PackedVector2Array()
-	var bc := PackedColorArray()
-	var bu := PackedVector2Array()
-	var bi := PackedInt32Array()
-	var col := Color(s.seal_dull, s.thin_alpha)
-	var start := 0
-	for i in pts.size():  # 큰 테처럼 군데군데 끊기는 붓 획 (끝은 가늘게)
-		if i == pts.size() - 1 or _wave(i, seed + 31.0, 0.33) < s.gap_rate:
-			if i > start:
-				_ribbon(bp, bc, bu, bi, pts, start, i, s.brush_width * s.thin_width, col, s, seed)
-			start = i + 1
 	return [bi, bp, bc, bu]
 
 

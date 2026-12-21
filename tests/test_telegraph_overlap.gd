@@ -40,10 +40,30 @@ func test_same_time_is_broken_by_id() -> void:
 func test_thin_rim_draws_less_than_full_rim() -> void:
 	var s := TelegraphStyleData.default()
 	assert_bool(s.overlap_thin).is_true()
-	var pts := TelegraphPaint._rim_pts(TelegraphPaint.Rim.BAND, 170.0, 25.0, s)
-	var thin: Array = TelegraphPaint._thin(pts, s, 7.0)
-	var full: Array = TelegraphPaint._brush(pts, s, false, false, 7.0)
+	var pts := TelegraphThin.band_pts(170.0, 25.0, s.seg_px)
+	var thin: Array = TelegraphThin.build(pts, s, 7.0)
+	var full: Array = TelegraphPaint._brush(TelegraphPaint._rim_pts(TelegraphPaint.Rim.BAND, 170.0, 25.0, s), s, false, false, 7.0)
 	assert_int((thin[0] as PackedInt32Array).size()).is_greater(0)
 	assert_int((thin[0] as PackedInt32Array).size()).is_less((full[0] as PackedInt32Array).size())
-	var col: Color = thin[2][0]
-	assert_float(col.r).is_greater(col.g * 2.0)  # 붉은 붓 테
+	var red := 0
+	var paper := 0
+	for c: Color in thin[2]:
+		red += int(c.r > c.g * 2.0)  # 안쪽 인주
+		paper += int(c.r > 0.8 and c.g > 0.7)  # 한지 밑획
+	assert_int(red).is_greater(0)
+	assert_int(paper).is_greater(0)
+
+
+## 12-22: 가는 테의 점·획은 판정 띠 안쪽으로만 (바깥 가장자리가 경계를 넘지 않음).
+func test_thin_rim_stays_inside_band() -> void:
+	var s := TelegraphStyleData.default()
+	var a := 170.0
+	var b := 25.0
+	var pts := TelegraphThin.band_pts(a, b, s.seg_px)
+	for p in pts:
+		assert_float(absf(p.y)).is_less_equal(b + 0.001)
+		assert_float(p.x).is_between(-0.001, a + 0.001)
+	var e: Array = TelegraphThin.build(pts, s, 7.0)
+	for p: Vector2 in e[1]:
+		assert_float(absf(p.y)).is_less_equal(b + 0.5)
+		assert_float(p.x).is_between(-0.5, a + 0.5)
