@@ -22,10 +22,23 @@ const KITE_SLACK := 40.0
 ## 대장(와키·대장군·갈다합)은 물러나는 영웅에게 멈춰 서서 공격하느라 5초 뒤 640~745에 머문다 (전 628~707, 후 639~744, 실측 a8b8d032).
 ## 막으려던 것은 '영영 못 따라옴'(내닫기 없던 정예 1620~1645) — 후가 KEEP_GAP(800, 그 절반) 안이면 따라붙은 것으로 본다.
 const KEEP_GAP := 800.0
+## [시험 기준 변경, 메인 승인 12-22] 대장 빠르기 기본이 '보통'(12-21 사용자 '되돌려', 걷기 ×1.0)이 되어 와키는 5초 뒤 800 밖일 수 있다.
+## 대장 빠르기를 '보통'으로 못 박고 (기본값이 또 바뀌어도 이 시험은 그대로), 물러남은 KITE_LIMIT까지 더 돌려
+## 5초 뒤 800 안에 처음 든 시각을 잰다 — KITE_LIMIT 안이면 따라붙은 것으로 본다 ('영영 못 따라옴'만 막음).
+const KITE_LIMIT := 8.0
+const SPEED_LEVEL := "res://data/combat/boss_speed/normal.tres"
+
+
+func before_test() -> void:
+	var s := (load(BossSpeed.PATH) as BossSpeedSet).duplicate() as BossSpeedSet
+	s.pick = load(SPEED_LEVEL) as BossSpeedData
+	s.toggle_id = &""  # 시험판 스위치도 안 봄
+	BossSpeed.set_override = s
 
 
 func after_test() -> void:
 	BossSim.reset_globals()
+	BossSpeed.set_override = null
 
 
 func _sim(id: String, old: bool) -> BossSim:
@@ -75,17 +88,31 @@ static func _engaged(sim: BossSim) -> bool:
 	return sim.boss.attack != null and sim.boss.attack.state == EnemyAttack.State.WINDUP
 
 
-## [5초 뒤 거리, 내닫기 횟수]
+## [5초 뒤 거리, 내닫기 횟수, KITE_TIME 뒤 KEEP_GAP 안에 처음 든 초 (KITE_LIMIT까지 못 오면 -1)]
 func _kite(id: String, old: bool) -> Array:
 	var sim: BossSim = await _sim(id, old)
 	_place(sim, KITE_FROM)
 	sim.player.set_move_input(Vector2.DOWN)
 	var t := 0.0
-	while t < KITE_TIME and not sim.player.is_dead() and is_instance_valid(sim.boss):
+	var gap5 := -1.0
+	var dash5 := 0
+	var t_in := -1.0
+	while t < KITE_LIMIT and not sim.player.is_dead() and is_instance_valid(sim.boss):
 		sim.run(BossSim.Bot.IDLE, STEP)
 		sim.player.set_move_input(Vector2.DOWN)
 		t += STEP
-	var out := [sim.player.global_position.distance_to(sim.boss.global_position), _dashes(sim)]
+		var gap := sim.player.global_position.distance_to(sim.boss.global_position)
+		if t_in < 0.0 and t >= KITE_TIME - 0.001 and gap <= KEEP_GAP:  # 500에서 시작하니 5초 뒤부터 센다
+			t_in = t
+		if gap5 < 0.0 and t >= KITE_TIME - 0.001:
+			gap5 = gap
+			dash5 = _dashes(sim)
+		if gap5 >= 0.0 and t_in >= 0.0:
+			break
+	if gap5 < 0.0 and is_instance_valid(sim.boss):
+		gap5 = sim.player.global_position.distance_to(sim.boss.global_position)
+		dash5 = _dashes(sim)
+	var out := [gap5, dash5, t_in]
 	sim.free_all()
 	return out
 
@@ -102,14 +129,16 @@ func test_far_hero_is_caught_sooner_than_before() -> void:
 		var b: Array = await _far(id, false)
 		var ka: Array = await _kite(id, true)
 		var kb: Array = await _kite(id, false)
-		print("[boss-chase] %-18s far %d->%d: before %4.1fs hurt %d | after %4.1fs hurt %d dash %d || kite %.0fs: gap before %4.0f | after %4.0f dash %d" % [
-			id, int(FAR), int(NEAR), a[0], a[1], b[0], b[1], b[2], KITE_TIME, ka[0], kb[0], kb[1]])
+		print("[boss-chase] %-18s far %d->%d: before %4.1fs hurt %d | after %4.1fs hurt %d dash %d || kite %.0fs: gap before %4.0f | after %4.0f dash %d | in %d at before %4.1fs after %4.1fs" % [
+			id, int(FAR), int(NEAR), a[0], a[1], b[0], b[1], b[2], KITE_TIME, ka[0], kb[0], kb[1], int(KEEP_GAP), ka[2], kb[2]])
 		assert_float(b[0]).override_failure_message("%s never closed in" % id).is_greater(0.0)
 		if a[0] > 0.0:
 			assert_float(b[0]).override_failure_message("%s not sooner" % id).is_less(a[0])
 		assert_int(b[2]).override_failure_message("%s no chase dash" % id).is_greater(0)
 		if kb[0] <= KEEP_GAP:
 			continue  # 공격 거리에서 버팀 (위 KEEP_GAP)
+		if kb[2] > 0.0:
+			continue  # KITE_LIMIT 안에 따라붙음 (위 KITE_LIMIT)
 		if ka[0] < CLOSE_GAP:
 			assert_float(kb[0]).override_failure_message("%s kite gap (already close)" % id).is_less_equal(ka[0] + KITE_SLACK)
 		else:
