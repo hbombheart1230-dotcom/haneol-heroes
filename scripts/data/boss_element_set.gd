@@ -58,6 +58,10 @@ const KEEP_SIZE := &"keep_size"
 const OWN_COLOUR := &"own_colour"
 const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral"]
 const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
+## 본이 기본값과 다르게 적었을 때만 옮기는 값 (12-21 오이당 착지: 원래 decal_layers 0이라 새 그림이 먹 그림자로만 그려져 검게 보임).
+## 본에 안 적으면 원래 그림 값 그대로 → 와키·구루시마 등 기존 세트는 바뀌지 않는다.
+const ART_IF_SET := ["decal_layers", "ink_shadow", "ink_shadow_size"]
+static var _def: SkillVfxData
 
 
 func swap_art(v: SkillVfxData) -> SkillVfxData:
@@ -76,6 +80,12 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 		var keep := to.decal == null and to.strip == null
 		for f in GRAIN if keep else GRAIN + ART:
 			out.set(f, to.get(f))
+		if not keep:
+			if _def == null:
+				_def = SkillVfxData.new()
+			for f in ART_IF_SET:
+				if to.get(f) != _def.get(f):
+					out.set(f, to.get(f))
 		if keep:
 			out.set_meta(KEEP_SIZE, true)  # 크기도 원래대로 (붓 커지기 안 씀)
 		elif art_own_colour:
