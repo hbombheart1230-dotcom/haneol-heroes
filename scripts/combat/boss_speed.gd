@@ -103,8 +103,7 @@ static func _attack(a: EnemyAttackData, v: BossSpeedData, lo: Vector2, done: Dic
 	var c := a.duplicate() as EnemyAttackData
 	done[a] = c
 	c.windup = windup(a.windup, v.windup_mult, lo.y if a.frame_hp_frac > 0.0 else lo.x)
-	c.recovery = a.recovery * v.recovery_mult
-	c.cooldown = a.cooldown * v.gap_mult
+	AttackWaits.scale_into(c, a, v.recovery_mult, v.gap_mult)  # 회복·빗나간 회복·쿨·이어치기 틈 (12-22: 쿨만으론 간격에 안 닿음)
 	c.follow_up = _attack(a.follow_up, v, lo, done)
 	return c
 

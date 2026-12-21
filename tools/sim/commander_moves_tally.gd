@@ -33,6 +33,8 @@ var _boss_pos := {}
 ## 필살(큰 박자) 시작 수 (WAIT → 시작, 12-21 대장 목록 '필살 주기').
 var boss_pilsal := 0
 var _bb_state := {}
+## 광폭 뒤 몫 (12-22 광폭 전/후 간격·걷기): 싸움 초·예고 시작·걸은 거리·걸은 초. 광폭 전 = 전체 − 이것.
+var fz := {"s": 0.0, "win": 0, "walk": 0.0, "walk_s": 0.0}
 ## 대장 한 틱마다 하는 일 (state_of + 쉬는 중이면 막힌 문, 그 밖 'dash' 따라붙는 내닫기) 초.
 var boss_block := {}
 var touch_s := 0.0
@@ -114,6 +116,9 @@ func _tick() -> void:
 ## 대장 걸음·박자 셈: 예고·회복이 아닐 때 한 틱에 옮긴 거리 (밀림 포함, 순간이동 같은 큰 뜀은 뺌).
 func _boss(e: Enemy) -> void:
 	boss_s += 1.0 / 60.0
+	var hot := e.has_meta(BossFrame.RETURNED)  # 광폭 무적이 끝나 빨라진 뒤
+	if hot:
+		fz["s"] = float(fz["s"]) + 1.0 / 60.0
 	var k := state_of(e)
 	if k == "" and BossChaseDash.velocity_of(e) != Vector2.INF:
 		k = "dash"
@@ -126,6 +131,9 @@ func _boss(e: Enemy) -> void:
 		if step < 30.0:
 			boss_walk += step
 			boss_walk_s += 1.0 / 60.0
+			if hot:
+				fz["walk"] = float(fz["walk"]) + step
+				fz["walk_s"] = float(fz["walk_s"]) + 1.0 / 60.0
 	_boss_pos[e] = pos
 	var bb := BossBigBeat.of(e)
 	if bb:
@@ -134,6 +142,8 @@ func _boss(e: Enemy) -> void:
 		_bb_state[e] = bb.state
 	if _serial.has(e) and int(e.attack.windup_serial) > int(_serial[e]):
 		boss_win += 1
+		if hot:
+			fz["win"] = int(fz["win"]) + 1
 
 
 ## 붙음 셈 (한 틱 = 1/60초 게임 시간).
@@ -206,5 +216,5 @@ func finish(label: String, miss: float, s: int) -> void:
 		_tree.physics_frame.disconnect(_step)
 	if is_instance_valid(_p) and _p.health.damaged.is_connected(_on_damaged):
 		_p.health.damaged.disconnect(_on_damaged)
-	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f touch %.1f win %d close_win %d block %s engage %s boss_s %.1f boss_walk_v %.1f boss_win %d boss_block %s boss_pilsal %d" % [
-		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, touch_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts), boss_s, boss_walk / maxf(boss_walk_s, 0.001), boss_win, JSON.stringify(boss_block), boss_pilsal])
+	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f touch %.1f win %d close_win %d block %s engage %s boss_s %.1f boss_walk_v %.1f boss_win %d boss_block %s boss_pilsal %d boss_fz %s" % [
+		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, touch_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts), boss_s, boss_walk / maxf(boss_walk_s, 0.001), boss_win, JSON.stringify(boss_block), boss_pilsal, JSON.stringify(fz)])

@@ -85,11 +85,13 @@ static func phase_swapped(e: Enemy) -> void:
 			_roar(e, d)  # 단계가 광폭 사본을 걸었다: 외침·채우기는 여기서
 
 
-## 광폭 공격 목록 사본: 보스 틀이면 쿨타임만 frenzy_cooldown_mult배, 아니면 새 기술 + tune.
+## 광폭 공격 목록 사본: 보스 틀이면 기다림(회복·쿨·이어치기 틈, AttackWaits — 12-22 쿨만으론 간격에 안 닿음)을
+## frenzy_cooldown_mult배, 아니면 새 기술 + tune.
 static func tuned_for(e: Enemy, list: Array) -> Array:
 	var f := BossFrame.of(e)
 	if f:
-		return GiantForm.reach_list(e, BossPhases.scaled_patterns(list, f.frenzy_cooldown_mult))
+		var m := f.frenzy_cooldown_mult
+		return GiantForm.reach_list(e, AttackWaits.list(list, m, m))
 	return GiantForm.reach_list(e, tune(with_skill(list, e), data_of(e), e.difficulty_mode))
 
 
