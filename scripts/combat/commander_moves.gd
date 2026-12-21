@@ -39,6 +39,7 @@ static func on() -> bool:
 
 static func reset() -> void:
 	_last_punish = -INF
+	CommanderEngage.reset()
 
 
 static func tier_of(e: Enemy) -> Tier:

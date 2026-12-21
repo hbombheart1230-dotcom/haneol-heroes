@@ -146,5 +146,5 @@ func finish(label: String, miss: float, s: int) -> void:
 		_tree.physics_frame.disconnect(_step)
 	if is_instance_valid(_p) and _p.health.damaged.is_connected(_on_damaged):
 		_p.health.damaged.disconnect(_on_damaged)
-	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f win %d close_win %d block %s" % [
-		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, win, close_win, JSON.stringify(block)])
+	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f win %d close_win %d block %s engage %s" % [
+		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts)])

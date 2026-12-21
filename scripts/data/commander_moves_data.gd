@@ -45,6 +45,26 @@ extends Resource
 ## 쿨 끝 이 초 전엔 그만두고 들어온다.
 @export var c_return: float = 0.3
 
+@export_group("붙기 차례 (12-21 '붙어서 안 침')")
+## 켜면 C 대신: 칠 때만 표 하나를 받아 붙고, 평소엔 영웅 칼 거리 + ring_margin 둘레를 돈다 (CommanderEngage).
+@export var engage_on: bool = true
+## 남은 쿨이 이 초 이하일 때 표를 받는다 (들어오는 동안 쿨이 끝난다).
+@export var engage_lead: float = 0.35
+## 표를 쥐고 못 치면 이 초 뒤 놓는다.
+@export var engage_max: float = 2.5
+## 치고 나서(또는 못 치고 놓은 뒤) 다시 표를 못 받는 초 = 빠지는 동안.
+@export var engage_rest: float = 1.0
+## 쥔 적이 바쁜 채(예고·회복) 이만큼 더 지나면 빈 표로 본다.
+@export var stale_extra: float = 3.0
+## 둘레 = 영웅 칼 거리 + 이만큼 (한두 걸음).
+@export var ring_margin: float = 45.0
+## 둘레 두께 (±).
+@export var ring_band: float = 25.0
+## 칼이 없는 영웅일 때 둘레 바탕 거리.
+@export var ring_default: float = 130.0
+## 둘레 위에서 도는 빠르기 (걸음 빠르기 배).
+@export var orbit_k: float = 0.45
+
 ## [정예 보통·어려움·지옥, 중장 보통·어려움·지옥, 대장 보통·어려움·지옥].
 @export var rows: Array[CommanderMovesRow] = []
 

@@ -5,6 +5,7 @@ extends RefCounted
 ##   A 끝 무렵 피하기: 큰 기술 자리(HeroThreat) 또는 4타 마무리 고리(영웅 둘레)를 읽고 티 뒤 한 걸음 바깥으로 (a_px, step_time).
 ##   B 마지막 내닫기 칸 벌주기: 영웅 내닫기 칸이 0이 된 순간을 읽고 대기를 b_wait로 (작은 공격 b_small).
 ##   C 사거리 끝 지키기: 제 공격 쿨이 길게 남으면 c_share 몫으로 영웅 평타 사거리 + c_margin 밖에서 최대 c_max초 돈다.
+##     (engage_on이면 C 대신 CommanderEngage 붙기 차례, 12-21)
 ## 대장(우두머리)도 중장과 같은 수 (사용자 12-20). 작은 공격(CommanderKit.SMALL)이 없는 대장은 바꿀 것이 없어 대기만 줄인다.
 
 const D_KEY := &"moves_d"
@@ -34,6 +35,7 @@ static func _count(k: String) -> void:
 
 
 static func drop_all(e: Enemy) -> void:
+	CommanderEngage.drop(e)
 	for k in [D_ARMED, STEP, C_UNTIL]:
 		if e.has_meta(k):
 			e.remove_meta(k)
@@ -52,7 +54,7 @@ static func tick(e: Enemy, p: Player, r: CommanderMovesRow, d: CommanderMovesDat
 	if step != Vector2.INF:
 		return step
 	if out == chase:
-		out = _c(e, p, r, d, chase, now)
+		out = CommanderEngage.steer(e, p, d, chase, now) if d.engage_on else _c(e, p, r, d, chase, now)  # 12-21 붙기 차례가 C를 갈음
 	return out
 
 
