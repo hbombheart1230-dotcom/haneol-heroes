@@ -167,3 +167,25 @@ func test_slam_art_picked_for_slam_only() -> void:
 	assert_bool(BossElementFx.replaces_art(_kind(EnemyAttackData.Kind.SLAM))).is_false()
 	set.slam_art = null
 	assert_object(BossElementFx.art(fx, _kind(EnemyAttackData.Kind.SLAM))).is_null()
+
+
+## 12-21: decal_layers·ink_shadow는 세트가 art_layers를 켰을 때만 본 값으로 — 끄면 원래 값 그대로 (기존 세트 영향 없음).
+func test_swap_layers_only_when_asked() -> void:
+	var old_art := SkillVfxData.new()
+	old_art.decal = PlaceholderTexture2D.new()
+	old_art.decal_layers = 0
+	old_art.ink_shadow = Color(0, 0, 0, 0.6)
+	var to := SkillVfxData.new()
+	to.decal = PlaceholderTexture2D.new()
+	var set_a := BossElementSet.new()
+	set_a.art_swap = {old_art.decal: to}
+	var a := set_a.swap_art(old_art)
+	assert_int(a.decal_layers).is_equal(0)
+	assert_float(a.ink_shadow.a).is_equal_approx(0.6, 0.001)
+	var set_b := BossElementSet.new()
+	set_b.art_swap = {old_art.decal: to}
+	set_b.art_layers = true
+	var b := set_b.swap_art(old_art)
+	assert_int(b.decal_layers).is_equal(1)
+	assert_float(b.ink_shadow.a).is_equal_approx(0.0, 0.001)
+	assert_int(old_art.decal_layers).is_equal(0)
