@@ -169,21 +169,6 @@ func test_slam_art_picked_for_slam_only() -> void:
 	assert_object(BossElementFx.art(fx, _kind(EnemyAttackData.Kind.SLAM))).is_null()
 
 
-## 12-22 late: 비면 아무것도 안 하고, 반지름 0·그 밖 모양(THRUST)도 안 함 (바닥 층이 없는 시험 장면에서도 터지지 않음).
-func test_late_does_nothing_without_data_or_radius() -> void:
-	BossElementSwitch.set_on(true)
-	var fx := EnemyFxSet.new()
-	fx.element = BossElementSet.new()
-	var d := _kind(EnemyAttackData.Kind.SLAM)
-	d.radius = 100.0
-	BossElementFx.late(fx, d, Vector2.ZERO, Vector2(50, 0), Vector2.RIGHT)  # late 비어 있음
-	fx.element.late = VfxStackData.new()
-	BossElementFx.late(fx, _kind(EnemyAttackData.Kind.THRUST), Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
-	d.radius = 0.0
-	BossElementFx.late(fx, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
-	assert_float(fx.element.late_k).is_equal(1.0)
-
-
 ## 12-21: decal_layers·ink_shadow는 세트가 art_layers를 켰을 때만 본 값으로 — 끄면 원래 값 그대로 (기존 세트 영향 없음).
 func test_swap_layers_only_when_asked() -> void:
 	var old_art := SkillVfxData.new()
@@ -207,3 +192,34 @@ func test_swap_layers_only_when_asked() -> void:
 	assert_int(b.piece_count).is_equal(0)
 	assert_int(a.piece_count).is_equal(6)
 	assert_int(old_art.decal_layers).is_equal(0)
+
+
+## 12-22 late: 비면 아무것도 안 하고, 반지름 0·그 밖 모양(THRUST)도 안 함 (바닥 층이 없는 시험 장면에서도 터지지 않음).
+func test_late_does_nothing_without_data_or_radius() -> void:
+	BossElementSwitch.set_on(true)
+	var fx := EnemyFxSet.new()
+	fx.element = BossElementSet.new()
+	var d := _kind(EnemyAttackData.Kind.SLAM)
+	d.radius = 100.0
+	BossElementFx.late(fx, d, Vector2.ZERO, Vector2(50, 0), Vector2.RIGHT)  # late 비어 있음
+	fx.element.late = VfxStackData.new()
+	BossElementFx.late(fx, _kind(EnemyAttackData.Kind.THRUST), Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
+	d.radius = 0.0
+	BossElementFx.late(fx, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
+	assert_float(fx.element.late_k).is_equal(1.0)
+
+
+## 12-22 late_moves·온 둘레: 고른 기술만, 360° 부채꼴은 몸 자리 (그 밖 부채꼴은 부채 가운데 그대로).
+func test_late_pos_moves_and_full_circle() -> void:
+	var set := BossElementSet.new()
+	var d := _kind(EnemyAttackData.Kind.CONE)
+	d.radius = 200.0
+	d.angle_degrees = 120.0
+	d.move_name = "낫 2연 베기"
+	var fan: Variant = BossElementFx.late_pos(set, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
+	assert_float((fan as Vector2).x).is_equal_approx(200.0 * EnemyAttackFx.FAN_CENTER_K, 0.01)
+	set.late_moves = PackedStringArray(["대숲 낫질"])
+	assert_object(BossElementFx.late_pos(set, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)).is_null()
+	d.move_name = "대숲 낫질"
+	d.angle_degrees = 360.0
+	assert_vector(BossElementFx.late_pos(set, d, Vector2(5, 7), Vector2.ZERO, Vector2.RIGHT)).is_equal(Vector2(5, 7))
