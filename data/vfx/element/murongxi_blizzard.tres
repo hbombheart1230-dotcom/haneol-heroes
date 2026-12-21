@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_ground.png" id="t_ground2"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/hook_blizzard.png" id="t_bliz"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/spin.png" id="o_spin"]
@@ -181,7 +182,22 @@ gold_ring = false
 decal = ExtResource("t_ground")
 decal_size = 250
 decal_grow = 1.12
-decal_time = 1.5
+decal_time = 2.0
+decal_fade_in = 0.1
+decal_layers = 1
+art_fill = 0.9
+ground_time = 0
+ground_size = 250
+ground_color = Color(1, 1, 1, 0.85)
+
+[sub_resource type="Resource" id="LateInk2"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+decal = ExtResource("t_ground2")
+decal_size = 220
+decal_grow = 1.12
+decal_time = 1.6
 decal_fade_in = 0.1
 decal_layers = 1
 art_fill = 0.9
@@ -191,9 +207,9 @@ ground_color = Color(1, 1, 1, 0.85)
 
 [sub_resource type="Resource" id="LateStack"]
 script = ExtResource("4_stack")
-layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
-delays = PackedFloat32Array(0.1)
-sizes = PackedFloat32Array(1.0)
+layers = Array[ExtResource("3_vfx")]([SubResource("LateInk"), SubResource("LateInk2")])
+delays = PackedFloat32Array(0.1, 0.4)
+sizes = PackedFloat32Array(1.0, 0.9)
 
 [resource]
 script = ExtResource("1_set")
