@@ -144,3 +144,33 @@ func test_strike_line_on_for_every_hero() -> void:
 func test_counter_cut_lines_on() -> void:
 	var c := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.counter as CounterSlashSkill
 	assert_bool(c.cut_lines).is_true()
+
+
+## 12-21 사용자 '울돌목 원형고리랑 발사체 말고 칼날 붓효과만 두배 정도 두껍게': 고리(터짐 그림)·물줄기·물줄기 박자 없음, 칼자국 굵기 18 → 36. 판정·피해 그대로.
+func test_counter_blade_stroke_only() -> void:
+	var c := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.counter as CounterSlashSkill
+	assert_bool(c.impact_art).is_false()
+	assert_bool(c.jet_draw).is_false()
+	assert_object(c.jet_tex).is_not_null()  # 있어야 공통 금빛 반격 획이 꺼짐 (ParryFx.own_jet)
+	assert_object(c.fx_beats).is_null()
+	assert_float(c.cut_w).is_equal(36.0)
+	assert_float(c.radius).is_equal(260.0)
+	assert_int(c.damage).is_equal(60)
+	assert_float(c.cone_deg).is_equal(140.0)
+
+
+## 12-21 사용자 '파도격 패 성장이 너무 크다, 3단계 기준 절반 이하' (메인 A안): 폭(판정·그림 둘 다) 절반, 길이 그대로. 그림 띠 = 판정 폭 + 적 몸 둘.
+func test_pado_half_width() -> void:
+	var p := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.dash as PadoSkill
+	assert_float(p.width).is_equal(45.0)
+	assert_float(p.strip_edge_px).is_equal(10.0)
+	assert_float(p.length).is_equal(600.0)
+	assert_float(p.hit_band_gap).is_equal(8.0)  # 연타 띠 옆 간격도 절반 (3·4단계 연타가 많아 띠 묶음이 넓게 남았음, 그림만)
+
+
+## 12-21: 울돌목 아래 가는 파란 초승달(순신 칼끝 먹 띠)도 뺌 — 울돌목 뒤엔 칼끝 띠를 그리지 않는다. 다른 칸은 그대로.
+func test_yi_blade_trail_skips_counter() -> void:
+	var d := BladeTrailFx.load_data()
+	var slots: Dictionary = d.heroes["yi_sun_sin"]["slots"]
+	assert_bool(slots.has("COUNTER")).is_false()
+	assert_bool(slots.has("TAP")).is_true()

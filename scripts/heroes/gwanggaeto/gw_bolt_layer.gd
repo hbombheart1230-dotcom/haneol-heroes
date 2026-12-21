@@ -22,8 +22,10 @@ const CUT := 0.18
 const KINK_MIN := 0.45
 const DOWN_K := 0.5
 ## 날카롭게 (12-21 사용자 '다듬어 날카롭게 진짜 번개처럼'): 큰 꺾임 수, 꺾임 폭 배율, 굵기 강약 (굵은 마디 · 가는 마디 번갈아).
-const BENDS := Vector2i(3, 5)
-const BEND_AMP := 1.7
+const BENDS := Vector2i(4, 6)
+const BEND_AMP := 2.4
+## 굵기 1.2배 (12-21 사용자 21 폰 '굵기 1.2배', 먹 줄무늬 GRAIN_W는 굵기 비율이라 같이 굵어짐). 꺾임은 더 많고 크게 (각지게).
+const WIDTH_K := 1.2
 const THICK := Vector2(0.85, 1.0)
 const THIN := Vector2(0.3, 0.42)
 ## 먹 뼈대 진하기 하한 (줄기 진하기가 낮아도 먹은 남는다), 흰 심은 꺾이는 점 둘레 이 몫만.
@@ -66,6 +68,7 @@ static func of(fx: Node) -> GwBoltLayer:
 func add(pts: PackedVector2Array, w: float, color: Color, a: float, sh: Color, shw: float, draw: float, life: float,
 		grow: float) -> Dictionary:
 	pts = bends(pts)
+	w *= WIDTH_K
 	var kinks := PackedFloat32Array()
 	var thick := VfxRng.f() < 0.7  # 굵은 마디 · 가는 마디 번갈아 (1.0 → 0.4 → 0.85 → 0.3 식)
 	for i in pts.size():

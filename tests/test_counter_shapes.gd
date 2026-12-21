@@ -143,6 +143,7 @@ func test_yi_uldolmok_current_twists_along_hit_path() -> void:
 	var c := YI.kit.counter as CounterSlashSkill
 	assert_object(c.jet_current).is_null()
 	assert_object(c.jet_tex).is_not_null()
+	assert_bool(c.jet_draw).is_false()  # 12-21 사용자: 울돌목 물줄기(발사체) 그림 뺌 (jet_tex는 공통 금빛 획 끄기용)
 	var fx: BrushArcFx = auto_free(BrushArcFx.new())
 	fx.line = true
 	fx.dir = Vector2.RIGHT

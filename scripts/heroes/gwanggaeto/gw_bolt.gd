@@ -17,7 +17,9 @@ const DOT := preload("res://assets/vfx/brush_splat.png")
 const RING_FILL := 0.94
 ## 앞서 긋기 가장 짧은 시간 (첫 벼락처럼 맞기까지 틈이 없을 때).
 const GOLD := Color(1.0, 0.74, 0.16, 1.0)
-const GOLD_MIX := 0.55
+## 금황 섞기 0 (12-21 사용자 21 폰 '광개토 다른 번개들과 색 맞추기'): 벽력돌파·정복자처럼 데이터 bolt_color(1, 0.93, 0.3) + 모습 단계(LookDecor) 그대로.
+## 예전 0.55 = 낙뢰만 더 짙은 금 (1, 0.83, 0.22).
+const GOLD_MIX := 0.0
 const MIN_DRAW := 0.08
 ## 원본 → 사본 (판이 바뀌면 StrokeReveal.register가 내보내니 다시 들인다).
 static var _art: Dictionary = {}

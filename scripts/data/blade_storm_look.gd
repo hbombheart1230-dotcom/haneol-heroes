@@ -103,3 +103,12 @@ extends Resource
 ## 회색 그을음 (마른 먹 번짐, 20.16 막타 느낌): 검기 밑에 먼저 그어지는 넓은 먹 윤곽 색·굵기 배율.
 @export var final_soot: Color = Color(0.2, 0.22, 0.25, 0.6)
 @export var final_soot_k: float = 1.35
+@export_group("막타 훑기 (12-21 사용자 '부채꼴로 한 번 훑기: 찌르며 생기고, 부채꼴로 그리고, 스윽 빠지고')")
+## 켜면 (사임당식 + final_stroke) 막타 한 획이 YiSweepStroke로 찌르기 → 부채 훑기 → 꼬리부터 빠짐 (그림만, 판정 순간 = 훑기 가운데).
+@export var final_sweep: bool = false
+## 훑는 부채 각도 (도, 0 = 칼바람 판정 부채 cone_deg), 찌르기·훑기·빠짐 초, 훑은 자리 붓 자국 진하기.
+@export var sweep_deg: float = 0.0
+@export var sweep_in: float = 0.08
+@export var sweep_time: float = 0.14
+@export var sweep_out: float = 0.25
+@export var sweep_trail_a: float = 0.3

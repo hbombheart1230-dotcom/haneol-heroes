@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="10_acc"]
 [ext_resource type="Texture2D" path="res://assets/vfx/yi/kalbaram_final_b.png" id="11_final"]
 
+; 12-21 사용자 '부채꼴로 한 번 훑기' (메인: 지금 '나' vs 훑기 판으로 고름): final_sweep — 같은 한 획 그림이 찌르기 0.08 → 부채 훑기 0.14 (판정 순간 = 가운데) → 꼬리부터 빠짐 0.25.
 [resource]
 script = ExtResource("1_look")
 streak_tex = ExtResource("6_wave")
@@ -47,5 +48,7 @@ final_stroke_w = 140.0
 final_stroke_len_k = 1.2
 final_stroke_bright = 1.0
 final_stroke_tilt = 0.35
+final_sweep = true
+sweep_trail_a = 0.45
 final_soot = Color(0.02, 0.06, 0.12, 0)
 final_soot_k = 1.0

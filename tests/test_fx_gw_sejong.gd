@@ -71,7 +71,7 @@ func test_echo_rings_go_with_inner() -> void:
 
 func test_jeongeum_new_values() -> void:
 	var j := (load(SJ) as HeroData).kit.tap as JeongeumSkill
-	assert_float(j.glyph_scale).is_equal_approx(0.4375, 0.001)  # 12-21 사용자 "정음진 글자 크기 반으로 더 줄여" — 0.875의 0.5배 (그림만)
+	assert_float(j.glyph_scale).is_equal_approx(0.525, 0.001)  # 12-21 사용자 21 폰 "글자 크기 1.2배" — 0.4375 × 1.2 (그림만, 고리 자리는 band_glyph_scale)
 	assert_float(j.band_glyph_scale).is_equal_approx(0.875, 0.001)  # 띠 줄 자리는 예전 크기로 잰다 (줄 수·자리 그대로)
 	assert_float(j.bloom.a).is_greater(0.0)
 	assert_float(j.band_gap).is_greater(0.0)
@@ -130,3 +130,10 @@ func test_constellation_has_link_light() -> void:
 	assert_object(c.link_light).is_not_null()
 	assert_object(c.link_light.link.strip_light).is_not_null()
 
+
+
+## 12-21 사용자 '정음진 도는 게 빠르다' (메인 B안): 가운데 판정 고리 3.2 → 1.9 rad/s, 바깥·띠 줄도 같은 비율. 맞는 간격 hit_interval 0.5 그대로.
+func test_jeongeum_spin_slower() -> void:
+	var j := (load("res://data/heroes/sejong.tres") as HeroData).kit.tap as JeongeumSkill
+	assert_float(j.spin).is_equal_approx(1.9, 0.001)
+	assert_float(j.hit_interval).is_equal_approx(0.5, 0.001)

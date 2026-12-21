@@ -131,3 +131,16 @@ func test_line_branches_and_width_varies() -> void:
 	assert_float(1.0 - lo / hi).is_greater_equal(0.5)  # 굵기 변동 ≥ 0.5
 	assert_float(GwBoltLayer.profile({}, 1.0)).is_less(GwBoltLayer.profile({}, 0.0))  # 위가 굵고 아래로 가늘다
 	layer.queue_free()
+
+
+## 12-21 사용자 21 폰: 굵기 1.2배, 꺾임 더 각지게 (많고 크게). 먹 줄무늬는 굵기 비율 그대로.
+func test_bolt_wider_and_sharper_1221() -> void:
+	assert_float(GwBoltLayer.WIDTH_K).is_equal_approx(1.2, 0.001)
+	assert_int(GwBoltLayer.BENDS.x).is_greater_equal(4)
+	assert_float(GwBoltLayer.BEND_AMP).is_greater(1.7)
+	assert_bool(GwBoltLayer.INK_GRAIN).is_true()
+
+
+## 12-21: 낙뢰 색 = 광개토 다른 번개와 같은 데이터 색 (낙뢰만 더 짙은 금 섞기 없음).
+func test_bolt_colour_matches_other_bolts() -> void:
+	assert_float(GwBolt.GOLD_MIX).is_equal(0.0)

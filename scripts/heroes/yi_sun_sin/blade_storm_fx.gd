@@ -132,6 +132,9 @@ static func _flurry_cut(ctx: SkillContext, s: BladeStormSkill, l: BladeStormLook
 ## 사임당식 + final_stroke: 대신 영웅 → 앞으로 뻗는 큰 파도 모양 검기 한 획 (hit_in초 뒤 막타 판정 순간이 정점, 회색 그을음 먼저).
 static func flurry_final(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in := 0.0) -> void:
 	var l := s.look
+	if l and l.final_stroke and l.final_stroke_tex and YiSwingStroke.on() and l.final_sweep:  # 훑기 (12-21)
+		YiSweepStroke.spawn(ctx, l, s, center, dir, hit_in)
+		return
 	if l and l.final_stroke and l.final_stroke_tex and YiSwingStroke.on():
 		var f := YiFinisherFrame.get_default()
 		var d := dir.rotated(l.final_stroke_tilt)
