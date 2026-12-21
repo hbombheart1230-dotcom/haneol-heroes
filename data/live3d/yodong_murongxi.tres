@@ -42,8 +42,8 @@ width = 0.3
 jitter = 0.15
 speed = Vector2(0, 0.35)
 spread = 0.7
-ink = Color(0.55, 0.68, 0.82, 0.18)
-core = Color(0.88, 0.94, 1, 0.14)
+ink = Color(0.55, 0.68, 0.82, 0.24)
+core = Color(0.88, 0.94, 1, 0.18)
 core_width = 0.5
 shape = 1
 
@@ -65,18 +65,18 @@ core_width = 0.6
 
 [sub_resource type="Resource" id="Aura_a"]
 script = ExtResource("aura_set_script")
-rate = 2.0
-max_count = 4
+rate = 2.5
+max_count = 5
 life = 2.2
 on_frac = 0.3
 dry_frac = 0.4
-length = 0.6
-width = 0.035
+length = 0.9
+width = 0.06
 jitter = 0.08
 speed = Vector2(0, -1)
 spread = 0.0
-ink = Color(0.3, 0.42, 0.54, 0.55)
-core = Color(0.9, 0.96, 1, 0.6)
+ink = Color(0.3, 0.42, 0.54, 0.75)
+core = Color(0.9, 0.96, 1, 0.7)
 core_width = 0.35
 shape = 0
 dashes = 4
