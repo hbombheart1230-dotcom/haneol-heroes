@@ -49,5 +49,6 @@ final_stroke_len_k = 1.2
 final_stroke_bright = 1.0
 final_stroke_tilt = 0.35
 final_sweep = true
+sweep_trail_a = 0.45
 final_soot = Color(0.02, 0.06, 0.12, 0)
 final_soot_k = 1.0

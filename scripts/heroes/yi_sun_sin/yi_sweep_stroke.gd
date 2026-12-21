@@ -20,7 +20,9 @@ var t_in := 0.08
 var t_sweep := 0.14
 var t_out := 0.25
 var trail_a := 0.3
-var trail_from := 0.45
+var trail_from := 0.15
+## 자국 바깥 반경 (칼끝 r1 × 이 배): 칼끝까지 그리면 세로 화면(330px 폭)에선 자국이 거의 화면 밖이었다 (12-21 촬영).
+var trail_to := 0.7
 var t := 0.0
 
 
@@ -91,7 +93,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## 훑은 자리 붓 자국: 꼬리 각 → 칼 각 부채꼴 (안 반경 r1×trail_from ~ 칼끝), 그림 가운데 줄(u 0.2 → 0.6) 명도를 반경 방향으로, 꼬리 쪽이 옅다.
+## 훑은 자리 붓 자국: 꼬리 각 → 칼 각 부채꼴 (반경 r1×trail_from ~ r1×trail_to), 그림 가운데 줄(u 0.2 → 0.6) 명도를 반경 방향으로, 꼬리 쪽이 옅다.
 func _trail(a0: float, a1: float, fade: float) -> void:
 	if a1 - a0 < 0.02 or trail_a <= 0.0:
 		return
@@ -101,7 +103,7 @@ func _trail(a0: float, a1: float, fade: float) -> void:
 	var uvs := PackedVector2Array()
 	for i in TRAIL_STEPS + 1:
 		var k := float(i) / TRAIL_STEPS
-		pts.append(center + Vector2.from_angle(lerpf(a0, a1, k)) * r1)
+		pts.append(center + Vector2.from_angle(lerpf(a0, a1, k)) * r1 * trail_to)
 		cols.append(Color(bright, bright, bright, trail_a * fade * k))
 		uvs.append(Vector2(0.6, 0.5))  # 그림 가운데 줄: 끝(0.6 너머)은 비어 있어 0.6까지만
 	for i in range(TRAIL_STEPS, -1, -1):
