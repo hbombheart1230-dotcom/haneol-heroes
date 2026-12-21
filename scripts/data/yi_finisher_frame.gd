@@ -44,6 +44,10 @@ const PATH := "res://data/feel/yi_finisher_frame.tres"
 ## 사임당식 먹 용 몸이 한 번에 보이는 길이 (부채 길 비율, 12-20 메인 '꼬리부터 바로 말라 짧게').
 @export var dragon_body_keep: float = 0.4
 @export var paint_ink: Color = Color(0.02, 0.06, 0.12, 0.55)
+## 밑 먹 윤곽 폭 (띠 폭 배율). 1 = 띠와 같은 폭: 크기는 그대로, 먹이 먼저 보이고 색이 덮으며 가장자리에만 먹이 남는다 (12-21 사임당 세부).
+@export var paint_ink_size: float = 1.3
+## 먹 용 몸을 값 순위로 칠한다 (짙은 먹 → 색 → 빛, StrokeReveal paint 차례; 12-21 사임당 세부).
+@export var dragon_rank: bool = false
 ## 노드 그림(먹 용·울돌목 물살)만 brush_after에 더 머무는 시간 (astra 12-19 '용 몸통 60~90ms 더'; 띠 값은 사임당 그대로).
 @export var brush_node_extra: float = 0.08
 ## 12-21 사용자 '14에 사임당식만 추가': 켜면 기술 띠(YiSwingStroke.strip)가 맞은 뒤 정리판 수명(time)만큼만 머물고 마른다

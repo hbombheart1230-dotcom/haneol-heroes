@@ -26,10 +26,25 @@ func test_tail_thins_and_dries_late() -> void:
 	assert_float(sw.alive(sw.life())).is_equal_approx(0.0, 0.001)
 
 
-## 12-21 사용자 '14에 사임당식만': 막타 검기 한 획(swing_final) 없음 — 20.14 칼줄·한 장 파도.
+## 12-21 사용자 '막타는 마무리 한 획': 일필휘지 한 획은 막타 판정 순간이 정점, 크기 부풀림·정점 밝힘 없음.
 func test_final_peaks_on_final_hit() -> void:
 	var f := YiFinisherFrame.get_default()
-	assert_object(f.swing_final).is_null()
+	assert_object(f.swing_final).is_not_null()
+	assert_float(f.swing_final.peak_t()).is_equal_approx(f.swing_final.draw, 0.001)
+	assert_float(f.swing_final.width_k).is_equal(1.0)
+	assert_float(f.swing_final.ink_peak).is_equal(0.0)
+
+
+## 12-21 사임당 세부: 먹 밑칠은 띠와 같은 폭 (크기 그대로), 먹 용은 값 순위로 칠함, 세 기술 그림은 명도 3단 판 (_sd).
+func test_saimdang_detail_keeps_size() -> void:
+	var f := YiFinisherFrame.get_default()
+	assert_float(f.paint_ink_size).is_equal(1.0)
+	assert_float(f.paint_ink.a).is_greater(0.0)
+	assert_bool(f.dragon_rank).is_true()
+	assert_float(f.brush_grow).is_equal(1.0)
+	assert_str(f.clean_dragon.body_tex.resource_path).ends_with("_sd.png")
+	assert_str((load("res://data/vfx/skill/yi_sun_sin_pado.tres") as SkillVfxData).strip.resource_path).ends_with("_sd.png")
+	assert_str((load("res://data/vfx/skill/yi_sun_sin_counter.tres") as SkillVfxData).decal.resource_path).ends_with("_sd.png")
 
 
 ## 나눔 규칙 (12-18): 칠해짐은 맞기 직전까지(판정 = 다 그은 순간), 맞은 뒤엔 꼬리부터 조각조각 끊겨 마름.

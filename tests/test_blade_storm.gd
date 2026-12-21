@@ -258,12 +258,14 @@ func test_eighteen_cuts_on_a_fixed_enemy() -> void:
 	assert_int(_taken(e)).is_equal(s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0))
 
 
-## 12-21 사용자 '칼바람 몸 고정시킨 것도 14로'·'14에 사임당식만': 20.14 정리판 칼줄(환영검무식 아님)·몸 번쩍 벰·잔상,
-## 막타 초승달(파란 칼날 모양)·물보라 없음.
-func test_storm_look_is_jeongri_2014() -> void:
+## 12-21 사용자 '칼바람 칼질 크기·범위·형태 + 몸짓 = 20.14', '막타는 해일 덩어리로 끝내지 말고 마무리 한 획':
+## 20.14 정리판 칼줄(환영검무식 아님)·몸 번쩍 벰·잔상, 막타 = 일필휘지 한 획 (초승달·물보라 없음).
+func test_storm_look_is_jeongri_2014_with_one_stroke_final() -> void:
 	var s := HERO.kit.charge as BladeStormSkill
 	assert_bool(s.look.flurry).is_false()
-	assert_bool(s.look.final_stroke).is_false()
+	assert_bool(s.look.final_stroke).is_true()
+	assert_object(s.look.final_stroke_tex).is_not_null()
+	assert_float(s.look.final_soot_k).is_equal(1.0)  # 먹 밑칠은 획과 같은 폭 (크기 그대로)
 	assert_object(s.look.final_tex).is_null()
 	assert_object(s.look.final_spray).is_null()
 	assert_float(s.look.body_motion.blink_px).is_equal(70.0)

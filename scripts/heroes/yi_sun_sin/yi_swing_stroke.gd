@@ -22,7 +22,7 @@ static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: 
 			_later(ctx, hit_in, func() -> void: Feedback.vfx_strip(tex, a, b, w, time, reveal, bright, shadow, shadow_size))
 		return
 	paint(ctx, fit_life(f.swing_hit, time) if f.clean_life else f.swing_hit, tex, a, b, w, bright, hit_in,
-		shadow if shadow.a > 0.0 else f.paint_ink, shadow_size)
+		shadow if shadow.a > 0.0 else f.paint_ink, shadow_size if shadow.a > 0.0 else f.paint_ink_size)
 
 
 static var _fit: Dictionary = {}
