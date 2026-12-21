@@ -10,7 +10,7 @@ const LEVEL_OF := [0, 1, 3, 6, 9]
 
 
 ## shot = skill_gif 장면 (player·caster·_reset_scene).
-static func run(shot: SceneTree, slot: SkillCaster.Slot, seconds: float) -> void:
+static func run(shot: SceneTree, slot: SkillCaster.Slot, seconds: float, out: String = "") -> void:
 	var player: Player = shot.get("player")
 	var caster: SkillCaster = shot.get("caster")
 	var at := player.global_position
@@ -21,6 +21,8 @@ static func run(shot: SceneTree, slot: SkillCaster.Slot, seconds: float) -> void
 	if aa:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
 	FxVolumeMeter.freeze_view(main)
+	await _reset(shot, spawner, player, caster, slot, at)  # 길들이기 한 판 (첫 판은 장면이 아직 자리 잡는 중이라 바탕이 어긋났다)
+	await _pass(shot, null, 1.0, false)
 	var tiers := OS.get_environment("HH_FXVOL_TIERS")
 	for ts in (tiers if tiers != "" else "1-2-3-4").split("-"):
 		var t := clampi(int(ts), 0, 4)
@@ -33,6 +35,9 @@ static func run(shot: SceneTree, slot: SkillCaster.Slot, seconds: float) -> void
 		caster.cast(slot, 1.0)
 		var m := FxVolumeMeter.new()
 		var draws: Vector2 = await _pass(shot, m, seconds, true, base)
+		if out != "":
+			DirAccess.make_dir_recursive_absolute(out)
+			m.save_peak("%s/peak_t%d.png" % [out, t])
 		print("FXVOL hero %s %s t%d %s draws_avg %.1f draws_max %d" % [player.hero.id, SkillCaster.Slot.keys()[slot].to_lower(),
 			t, FxVolumeMeter.line(m.summary()), draws.x, int(draws.y)])
 	ShotFixed.unpin()

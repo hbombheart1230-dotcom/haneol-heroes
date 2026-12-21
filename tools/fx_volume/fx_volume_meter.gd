@@ -17,6 +17,8 @@ const PART_MIN := 0.002
 
 var dt := 1.0 / 30.0
 var rows: Array[Dictionary] = []
+var _peak_img: Image
+var _peak_base: Image
 
 
 ## 화면 고정 (재는 동안만): 카메라가 영웅을 따라가거나 흔들리면 바닥 전체가 '효과'로 세어진다.
@@ -30,6 +32,10 @@ static func freeze_view(main: Node) -> void:
 	cam.top_level = true
 	cam.global_position = at
 	cam.offset = Vector2.ZERO
+	for n in ["HUD", "HeroHpBar", "EnemyBars"]:  # 글·단추 식힘·체력 띠는 효과가 아님 (식힘 고리가 오래 남아 '보인 시간'을 늘렸다)
+		var h := main.get_node_or_null(n)
+		if h:
+			h.set("visible", false)
 	if Feedback.instance:
 		var spare := Camera2D.new()
 		spare.enabled = false
@@ -40,8 +46,33 @@ static func freeze_view(main: Node) -> void:
 ## 바탕(효과 없는 같은 장면)과 지금 화면을 견줘 한 칸을 더한다. 두 그림은 같은 크기.
 func add(img: Image, base: Image) -> Dictionary:
 	var r := measure(img, base)
+	if _peak_img == null or float(r["area"]) > float(rows.map(func(x: Dictionary) -> float: return x["area"]).max()):
+		_peak_img = img
+		_peak_base = base
 	rows.append(r)
 	return r
+
+
+## 가장 넓은 칸 그림 (무엇을 효과로 셌는지 눈으로): 왼쪽 그 칸, 오른쪽 효과 점을 자홍으로 칠한 바탕.
+func save_peak(path: String) -> void:
+	if _peak_img == null:
+		return
+	var a := _rgb(_peak_img)
+	var b := _rgb(_peak_base)
+	var w := a.get_width()
+	var h := a.get_height()
+	var out := Image.create(w * 2, h, false, Image.FORMAT_RGB8)
+	out.blit_rect(a, Rect2i(0, 0, w, h), Vector2i.ZERO)
+	out.blit_rect(b, Rect2i(0, 0, w, h), Vector2i(w, 0))
+	var pa := a.get_data()
+	var pb := b.get_data()
+	for y in h:
+		for x in w:
+			var i := (y * w + x) * 3
+			var d := maxi(maxi(absi(pa[i] - pb[i]), absi(pa[i + 1] - pb[i + 1])), absi(pa[i + 2] - pb[i + 2]))
+			if d > THRESHOLD:
+				out.set_pixel(w + x, y, Color(1, 0, 1))
+	out.save_png(path)
 
 
 static func _rgb(img: Image) -> Image:

@@ -150,6 +150,7 @@ func _run() -> void:
 		_print(m[0], rows)
 		if vol:
 			_print_vol(m[0], vol, d, mode)
+			vol.save_peak("%s/peak%d.png" % [out, mi])
 		e.attack.hold(9999.0)
 		for i in 90:
 			player.global_position = at

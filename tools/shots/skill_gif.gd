@@ -115,7 +115,7 @@ func _run() -> void:
 		player.facing = Vector2.DOWN
 	if OS.get_environment("HH_FXVOL") == "1":  # 효과 볼륨 단계마다 (tools/fx_volume, docs/fx_volume.md) — 그림 파일 없이 FXVOL 줄만
 		GameTime.set_base(1.0)
-		await FxVolumeHero.run(self, slot, seconds)
+		await FxVolumeHero.run(self, slot, seconds, out)
 		quit()
 		return
 	var ab := OS.get_environment("HH_LOOK_AB").replace("-", ",")  # 예: 0-4 (클라우드 입력은 쉼표로 변수를 나눠 - 로) — 같은 판에서 단계만 바꿔 차례로 (진짜 0→4 비교: <폴더>/t0, <폴더>/t4)
