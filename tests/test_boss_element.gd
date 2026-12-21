@@ -152,3 +152,43 @@ func test_gather_flows_inward() -> void:
 	for l in lines:
 		assert_float(l.point(0.0).length()).is_greater(l.point(1.0).length())
 	parent.free()
+
+
+## 12-21 slam_art: 내려찍기 원소 그림은 slam_art (없으면 null = 획만), 부채꼴은 cone_art, 둘레는 ring_art. 내려찍기는 지금 그림을 갈지 않는다.
+func test_slam_art_picked_for_slam_only() -> void:
+	var set := BossElementSet.new()
+	set.slam_art = SkillVfxData.new()
+	set.cone_art = SkillVfxData.new()
+	var fx := EnemyFxSet.new()
+	fx.element = set
+	assert_object(BossElementFx.art(fx, _kind(EnemyAttackData.Kind.SLAM))).is_same(set.slam_art)
+	assert_object(BossElementFx.art(fx, _kind(EnemyAttackData.Kind.CONE))).is_same(set.cone_art)
+	assert_object(BossElementFx.art(fx, _kind(EnemyAttackData.Kind.PULL))).is_null()
+	assert_bool(BossElementFx.replaces_art(_kind(EnemyAttackData.Kind.SLAM))).is_false()
+	set.slam_art = null
+	assert_object(BossElementFx.art(fx, _kind(EnemyAttackData.Kind.SLAM))).is_null()
+
+
+## 12-21: decal_layers·ink_shadow는 본이 적었을 때만 옮김 — 안 적으면 원래 값 그대로 (기존 세트 영향 없음).
+func test_swap_layers_only_when_set() -> void:
+	var old_art := SkillVfxData.new()
+	old_art.decal = PlaceholderTexture2D.new()
+	old_art.decal_layers = 0
+	old_art.ink_shadow = Color(0, 0, 0, 0.6)
+	var plain := SkillVfxData.new()
+	plain.decal = PlaceholderTexture2D.new()
+	var set_a := BossElementSet.new()
+	set_a.art_swap = {old_art.decal: plain}
+	var a := set_a.swap_art(old_art)
+	assert_int(a.decal_layers).is_equal(0)
+	assert_float(a.ink_shadow.a).is_equal_approx(0.6, 0.001)
+	var told := SkillVfxData.new()
+	told.decal = PlaceholderTexture2D.new()
+	told.decal_layers = 2
+	told.ink_shadow = Color(0.1, 0.1, 0.1, 0.0)
+	var set_b := BossElementSet.new()
+	set_b.art_swap = {old_art.decal: told}
+	var b := set_b.swap_art(old_art)
+	assert_int(b.decal_layers).is_equal(2)
+	assert_float(b.ink_shadow.a).is_equal_approx(0.0, 0.001)
+	assert_int(old_art.decal_layers).is_equal(0)
