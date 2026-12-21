@@ -155,12 +155,13 @@ func test_waegun_elites_share_the_set() -> void:
 ## 북방 (거란·여진·후연, 객귀 포함) 정예·중장 (2단계): 얼음 청록 벌. 우두머리는 각 boss-frame 뒤.
 func test_north_elites_share_the_north_set() -> void:
 	var fx := load(NORTH)
-	for id in ["yodong_elite_captain", "yodong_rider", "elite_warrior_captain", "khitan_shaman",
+	for id in ["elite_warrior_captain", "khitan_shaman",
 			"gu_khitan_chief", "gu_yan_wall_archer"]:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_bool(e.is_elite).override_failure_message(id).is_true()
 		assert_object(e.attack_fx).override_failure_message(id).is_same(_army(e, fx))
 	# 여진(경복궁) 정예·중장은 대장 원소 눈 사본 벌 jurchen_fx·jurchen_mid_fx (12-21, test_boss_snow): 그림은 north 벌과 같음
+	# 요동 후연(yodong_*) 정예·중장은 대장 원소 눈보라 사본 벌 yodong_fx·yodong_mid_fx (12-21, test_boss_blizzard)
 	# 4군 여진(fg_*) 정예·중장은 대장 원소 얼음 사본 벌 fg_fx·fg_mid_fx (12-21, test_boss_ice): 그림은 north 벌과 같음
 	for id in ["yodong_murongxi", "boss_general", "four_garrisons_chief", "jurchen_chieftain"]:  # 대장은 제 세트 (test_boss_fx_sets) 또는 없음, 정예 벌은 아님
 		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_not_same(fx)
