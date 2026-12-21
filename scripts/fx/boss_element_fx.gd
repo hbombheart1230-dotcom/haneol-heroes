@@ -54,8 +54,14 @@ static func replaces_art(d: EnemyAttackData) -> bool:
 
 
 ## 원소가 지금 그림을 갈아 끼우면 그 그림 (12-20 구루시마 물결 → 바람, BossElementSet.art_swap). 예고는 그대로.
+## 그림 그대로(keep_art)면 예고 그림도 결만 받는다 (12-21).
 static func swap(fx: EnemyFxSet, slot: EnemyFxSet.Slot, v: SkillVfxData) -> SkillVfxData:
-	return fx.element_set().swap_art(v) if slot != EnemyFxSet.Slot.WINDUP and on(fx) else v
+	return fx.element_set().swap_art(v) if on(fx) and (slot != EnemyFxSet.Slot.WINDUP or fx.element_set().keep_art) else v
+
+
+## 원소 획이 지금 그림 위에 더해지나 (그림은 그대로, 12-21). false면 예고 기운·부채꼴·둘레 획이 그 그림을 뺀다.
+static func keeps_art(fx: EnemyFxSet) -> bool:
+	return fx != null and fx.element_set() != null and fx.element_set().keep_art
 
 
 ## 표시 터짐·단계 넘김 그림.

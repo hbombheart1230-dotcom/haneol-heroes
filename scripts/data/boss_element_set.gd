@@ -23,6 +23,9 @@ extends Resource
 @export var gather: ElementStrokeData
 ## 예고 기운 고리 (밖, 안) px — 몸 배율(size_k)을 곱한다.
 @export var gather_r := Vector2(190.0, 45.0)
+## 그림은 그대로 (사용자 12-21 '그림은 그대로 두고 효과만 사임당식'): 원소 획(gather·cone·ring)이 지금 그림을 빼지 않고 그 위에 더해지며,
+## art_swap의 결만 옮기는 본(그림 없음)은 예고 그림에도 쓴다. false = 와키·구루시마처럼 획이 그림을 갈아 끼움.
+@export var keep_art := false
 @export_group("그림 갈아 끼우기 (12-20 구루시마: 물결 → 바람)")
 ## 지금 그림의 몸 그림(decal·strip, 아틀라스면 그 바탕 그림) → 원소 본: 본의 그림·결(paint_*)·돌기·빛 색만 옮기고
 ## 크기·시간은 원래 그림 그대로. 값이 null이면 그 그림을 뺀다 (원소 획만). 예고 그림엔 쓰지 않는다.
@@ -68,7 +71,7 @@ const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
 func swap_art(v: SkillVfxData) -> SkillVfxData:
 	if v == null or art_swap.is_empty():
 		return v
-	var key := _key(v)
+	var key: Variant = _key(v)
 	if key == null or not art_swap.has(key):
 		return v
 	var to: SkillVfxData = art_swap[key]
@@ -87,6 +90,11 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 	return out
 
 
-static func _key(v: SkillVfxData) -> Texture2D:
+## 찾는 열쇠: 그림 텍스처. 아틀라스 조각이면 "<바탕 그림 경로>@x,y"(조각 자리, 12-21 시마즈 — 한 아틀라스에 결이 다른 조각들) → 없으면 바탕 그림.
+func _key(v: SkillVfxData) -> Variant:
 	var t: Texture2D = v.decal if v.decal else v.strip
-	return (t as AtlasTexture).atlas if t is AtlasTexture else t
+	if not t is AtlasTexture:
+		return t
+	var at := t as AtlasTexture
+	var cut := "%s@%d,%d" % [at.atlas.resource_path, int(at.region.position.x), int(at.region.position.y)]
+	return cut if art_swap.has(cut) else at.atlas
