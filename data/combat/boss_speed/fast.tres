@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossSpeedData" format=3]
 
-; 대장 빠르기 '빠르게' (12-17): 와키 옛 '빠름' 결 (걷기 1.2·회복 0.85)을 모든 대장에 — 예고 0.85배, 쉬는 틈 0.9배.
+; 대장 빠르기 '빠르게' (12-17, 12-22 간격 고침): 걷기 1.2·예고 0.85배, 회복 0.72·쉬는 틈 0.75 — 공격 간격 ≈ 보통 × 0.87 (예고는 읽기 시간이라 배율대로, 기다림을 더 줄여 맞춤).
 [ext_resource type="Script" path="res://scripts/data/boss_speed_data.gd" id="1_sp"]
 
 [resource]
@@ -9,5 +9,5 @@ resource_name = "빠르게"
 id = &"fast"
 move_mult = 1.2
 windup_mult = 0.85
-recovery_mult = 0.85
-gap_mult = 0.9
+recovery_mult = 0.72
+gap_mult = 0.75
