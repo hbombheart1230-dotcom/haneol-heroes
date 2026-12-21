@@ -12,6 +12,9 @@ enum AMode { HALO, SPIRAL }
 @export var bones: PackedStringArray = PackedStringArray()
 @export var offsets: PackedVector2Array = PackedVector2Array()
 @export var body: AuraStrokeSet
+## 실루엣 밖에서 나게 (12-21 astra 2차·적장 규칙): 몸 가운데(뼈 자리 평균)에서 바깥으로 밀어내는 거리 (× unit)·나아가는 쪽을 바깥으로 기울이는 몫.
+@export var out_push: float = 0.0
+@export var out_lean: float = 0.0
 ## 켜지는 데 걸리는 시간 (초): 나타날 때·광폭·마지막 모두.
 @export var fade: float = 1.2
 
@@ -34,6 +37,8 @@ enum AMode { HALO, SPIRAL }
 @export var a_radius: float = 1.3
 @export var a_from: float = -205.0
 @export var a_to: float = 25.0
+## 활 위 가운데 비움 (도): 바로 위(-90°) 둘레 이 폭은 비운다 (열린 광배, 12-21).
+@export var a_gap: float = 0.0
 ## SPIRAL: 도는 빠르기 (라디안/초), 오름 (× unit / 초), 타원 눌림.
 @export var a_spin: float = 2.4
 @export var a_rise: float = 0.9

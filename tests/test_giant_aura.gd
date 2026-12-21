@@ -50,11 +50,16 @@ func test_stroke_draws_on_then_dries_then_leaves() -> void:
 	assert_int(a.items.size()).is_equal(0)
 
 
-## 띠는 붓끝처럼: 꼬리·머리 굵기 0, 몸통에서 굵다 (곧은 삼각·파편 X).
+## 띠는 붓끝처럼: 눌러 들어간 머리가 굵고 끝이 바늘처럼 빠진다 (곧은 삼각·파편 X).
 func test_strip_tapers_to_brush_tips() -> void:
 	assert_float(AuraStrokes.taper(0.0)).is_equal(0.0)
 	assert_float(AuraStrokes.taper(1.0)).is_equal_approx(0.0, 0.0001)
-	assert_float(AuraStrokes.taper(0.4)).is_greater(0.8)
+	assert_float(AuraStrokes.taper(0.12) / AuraStrokes.taper(0.85)).is_greater_equal(3.0)  # 굵은 머리 → 가는 꼬리 3:1 넘게 (적장 그림 규칙 12-21)
+	# 먹 → 색 → 빛 차례: 칠해지기 시작할 땐 먹만
+	assert_float(AuraStrokes.layer_k(0, 0.1)).is_equal(1.0)
+	assert_float(AuraStrokes.layer_k(1, 0.1)).is_equal(0.0)
+	assert_float(AuraStrokes.layer_k(2, 0.5)).is_equal(0.0)
+	assert_float(AuraStrokes.layer_k(2, 1.0)).is_equal(1.0)
 	var a := AuraStrokes.new()
 	var s := _stroke_set()
 	s.sway = 1.0
@@ -134,6 +139,10 @@ func test_data_keeps_astra_guards() -> void:
 	assert_float(mur.body.speed.y).is_greater(0.0)  # 찬 기운은 내려앉는다
 	assert_int(mur.body.shape).is_equal(AuraStrokeSet.Shape.WASH)  # 옅은 번짐
 	assert_int(mur.a.max_count).is_between(3, 5)  # 휘감는 긴 붓결 3~5줄
+	assert_int(mur.a.dashes).is_greater(1)  # 눈·얼음 = 끊어 찍은 짧은 획 여럿 (적장 그림 규칙)
+	assert_int(soda.body.sparks).is_between(3, 5)  # 불 = 그을음 한 획 + 불똥 점
+	assert_float(soda.out_push).is_greater(0.0)  # 실루엣 밖에서
+	assert_float(mur.out_push).is_greater(0.0)
 
 
 func test_no_aura_in_sims_or_without_data() -> void:

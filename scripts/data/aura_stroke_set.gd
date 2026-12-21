@@ -10,6 +10,16 @@ enum Shape { STRIP, WASH }
 @export var sway: float = 0.0
 @export var sway_hz: float = 1.2
 
+## 끊어 찍기 (눈·얼음, 적장 그림 규칙 12-21): 0이면 한 획, n이면 띠를 n토막으로 끊어 찍는다 (토막마다 굵은 머리 → 가는 꼬리).
+@export var dashes: int = 0
+## 토막 사이 빈 몫 (0~1).
+@export var dash_gap: float = 0.35
+## 불똥 점 (불, 적장 그림 규칙: 그을음 한 획 + 불똥 3~5점): 획 끝 둘레에 찍는 수·색·크기 (× unit)·흩어짐 (× unit).
+@export var sparks: int = 0
+@export var spark: Color = Color(1.0, 0.75, 0.35, 0.9)
+@export var spark_size: float = 0.04
+@export var spark_spread: float = 0.12
+
 ## 한 묶음이 다 켜졌을 때 초당 나는 획 수, 한꺼번에 있는 최대 수.
 @export var rate: float = 6.0
 @export var max_count: int = 24

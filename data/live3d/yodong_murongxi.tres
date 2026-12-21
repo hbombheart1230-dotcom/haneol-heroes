@@ -17,7 +17,7 @@ grain_scale = 26.0
 crack_color = Color(0.55, 0.74, 0.95, 0.7)
 crack_scale = 3.2
 crack_width = 0.04
-crack_glow = 0.2
+crack_glow = 0.05
 rim_color = Color(0.45, 0.68, 1, 1)
 rim_amount = 0.6
 rim_power = 2.0
@@ -27,7 +27,7 @@ reveal_soft = 0.05
 reveal_brush = 0.16
 front_color = Color(0.9, 0.96, 1, 1)
 front_glow = 0.9
-crack_cover = 0.35
+crack_cover = 0.2
 
 
 [sub_resource type="Resource" id="Aura_body"]
@@ -37,24 +37,24 @@ max_count = 16
 life = 1.8
 on_frac = 0.3
 dry_frac = 0.55
-length = 0.9
+length = 0.5
 width = 0.3
 jitter = 0.15
 speed = Vector2(0, 0.35)
 spread = 0.7
-ink = Color(0.55, 0.68, 0.82, 0.28)
-core = Color(0.88, 0.94, 1, 0.22)
+ink = Color(0.55, 0.68, 0.82, 0.18)
+core = Color(0.88, 0.94, 1, 0.14)
 core_width = 0.5
 shape = 1
 
 [sub_resource type="Resource" id="Aura_ground"]
 script = ExtResource("aura_set_script")
-rate = 1.8
-max_count = 10
+rate = 0.6
+max_count = 3
 life = 5.0
 on_frac = 0.25
 dry_frac = 0.45
-length = 0.65
+length = 0.15
 width = 0.1
 jitter = 0.0
 speed = Vector2(0, 0)
@@ -65,13 +65,13 @@ core_width = 0.6
 
 [sub_resource type="Resource" id="Aura_a"]
 script = ExtResource("aura_set_script")
-rate = 2.5
-max_count = 5
+rate = 2.0
+max_count = 4
 life = 2.2
 on_frac = 0.3
 dry_frac = 0.4
-length = 2.2
-width = 0.22
+length = 0.6
+width = 0.035
 jitter = 0.08
 speed = Vector2(0, -1)
 spread = 0.0
@@ -79,6 +79,8 @@ ink = Color(0.3, 0.42, 0.54, 0.55)
 core = Color(0.9, 0.96, 1, 0.6)
 core_width = 0.35
 shape = 0
+dashes = 4
+dash_gap = 0.35
 
 [sub_resource type="Resource" id="Aura_c"]
 script = ExtResource("aura_set_script")
@@ -87,8 +89,8 @@ max_count = 18
 life = 1.4
 on_frac = 0.25
 dry_frac = 0.5
-length = 0.18
-width = 0.02
+length = 0.05
+width = 0.012
 jitter = 0.02
 speed = Vector2(-0.1, 0.14)
 spread = 0.12
@@ -97,6 +99,8 @@ core = Color(1, 1, 1, 0.3)
 core_width = 0.4
 shape = 0
 sway = 0.05
+dashes = 2
+dash_gap = 0.4
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("aura_script")
@@ -110,14 +114,16 @@ ground_rough = 0.45
 a = SubResource("Aura_a")
 a_mode = 1
 a_height = 1.4
-a_radius = 2.4
-a_spin = 2.0
+a_radius = 1.1
+a_spin = 1.6
 a_rise = 0.9
 a_squash = 0.35
 c_hp = 0.25
 c = SubResource("Aura_c")
 c_depth = 0.12
 a_bone = "Hips"
+out_push = 0.3
+out_lean = 0.5
 
 [resource]
 script = ExtResource("1_7rh7t")

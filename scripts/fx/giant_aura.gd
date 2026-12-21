@@ -113,11 +113,23 @@ func _emit_body(delta: float, unit: float) -> void:
 	var n := strokes.due(data.body, b_level, delta)
 	if n <= 0 or enemy.sprite == null or not bones.ready():
 		return
+	var pts: Array[Vector2] = []
+	var mid := Vector2.ZERO
+	for k in bones.ids.size():
+		pts.append(bones.to_node(front, enemy, bones.px(k) + data.offsets[k]) if bones.ids[k] >= 0 else Vector2.INF)
+		if bones.ids[k] >= 0:
+			mid += pts[k]
+	var found := pts.filter(func(p: Vector2) -> bool: return p != Vector2.INF).size()
+	if found == 0:
+		return
+	mid /= float(found)
 	for i in n:
-		var k := VfxRng.range_i(0, bones.ids.size() - 1)
-		if bones.ids[k] < 0:
+		var k := VfxRng.range_i(0, pts.size() - 1)
+		if pts[k] == Vector2.INF:
 			continue
-		strokes.add(data.body, bones.to_node(front, enemy, bones.px(k) + data.offsets[k]), unit)
+		var out := (pts[k] - mid).normalized()
+		var dir := data.body.speed.normalized() + out * data.out_lean
+		strokes.add(data.body, pts[k] + out * data.out_push * unit, unit, dir)
 
 
 func _emit_a(delta: float, unit: float) -> void:
@@ -132,9 +144,19 @@ func _emit_a(delta: float, unit: float) -> void:
 			var r := data.a_radius * unit * VfxRng.range_f(0.65, 1.1)
 			_a_strokes.add_orbit(data.a, center, r, VfxRng.f() * TAU, data.a_spin, data.a_rise, data.a_squash, unit)
 		else:
-			var ang := deg_to_rad(VfxRng.range_f(data.a_from, data.a_to))
+			var ang := deg_to_rad(_arc_angle())
 			var out := Vector2.from_angle(ang)
 			_a_strokes.add(data.a, center + out * data.a_radius * unit, unit, out + Vector2(0.0, -1.3))  # 바깥·위로 (불은 오른다)
+
+
+## 활 위 한 자리 (도): a_from~a_to에서 바로 위 a_gap 폭은 뺀다.
+func _arc_angle() -> float:
+	var lo := -90.0 - data.a_gap * 0.5
+	var hi := -90.0 + data.a_gap * 0.5
+	var left := maxf(lo - data.a_from, 0.0)
+	var right := maxf(data.a_to - hi, 0.0)
+	var u := VfxRng.f() * (left + right)
+	return data.a_from + u if u < left else hi + (u - left)
 
 
 func _draw() -> void:
