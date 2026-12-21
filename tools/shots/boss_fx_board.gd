@@ -80,6 +80,11 @@ func _run() -> void:
 	if aa:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED  # 영웅 평타 그림이 섞이지 않게 (와키 그림만)
 	var at: Vector2 = e.global_position + spot
+	if OS.get_environment("HH_FXVOL") == "1":  # 화면 고정 (흔들림이 바닥 전체를 효과로 세지 않게, 영웅 기준표와 같은 조건)
+		for i in 2:
+			player.global_position = at
+			await process_frame
+		FxVolumeMeter.freeze_view(main)
 	var idle: Array = []
 	for i in 60:
 		player.global_position = at

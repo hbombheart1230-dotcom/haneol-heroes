@@ -19,6 +19,24 @@ var dt := 1.0 / 30.0
 var rows: Array[Dictionary] = []
 
 
+## 화면 고정 (재는 동안만): 카메라가 영웅을 따라가거나 흔들리면 바닥 전체가 '효과'로 세어진다.
+## 카메라를 지금 자리에 세우고(top_level, 따라감 끔), 흔들림·튕김을 쓰는 Feedback에는 쓰지 않는 빈 카메라를 준다.
+static func freeze_view(main: Node) -> void:
+	var cam := main.get_node_or_null("Player/Camera2D") as Camera2D
+	if cam == null:
+		return
+	var at := cam.get_screen_center_position()
+	cam.position_smoothing_enabled = false
+	cam.top_level = true
+	cam.global_position = at
+	cam.offset = Vector2.ZERO
+	if Feedback.instance:
+		var spare := Camera2D.new()
+		spare.enabled = false
+		main.add_child(spare)
+		Feedback.instance.camera = spare
+
+
 ## 바탕(효과 없는 같은 장면)과 지금 화면을 견줘 한 칸을 더한다. 두 그림은 같은 크기.
 func add(img: Image, base: Image) -> Dictionary:
 	var r := measure(img, base)

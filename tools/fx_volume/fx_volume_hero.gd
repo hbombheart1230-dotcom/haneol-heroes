@@ -1,7 +1,8 @@
 class_name FxVolumeHero
 extends RefCounted
 ## 영웅 기술 볼륨을 단계마다 잰다 (skill_gif.gd HH_FXVOL=1에서 부름): 단계마다 같은 장면을 두 번 —
-## 먼저 기술 없이(바탕, 평타·적 움직임 그대로), 다음 기술을 써서 — 칸마다 견준다. 2칸(33ms)마다 하나.
+## 먼저 기술 없이(바탕), 다음 기술을 써서 — 칸마다 견준다. 2칸(33ms)마다 하나.
+## 그림만 재려고: 적 없음·평타 끔·화면 고정(카메라 따라감·흔들림 없음, FxVolumeMeter.freeze_view)·같은 씨앗·칸 시계(ShotFixed).
 ## 줄: FXVOL hero <영웅> <칸> t<단계> <FxVolumeMeter.line> draws_avg <n> draws_max <n>
 ## 단계 = vfx_level (SkillGrowthData.stage_from 0,1,3,6,9) + 모습 단계(LookTier) 함께. HH_FXVOL_TIERS = 예: 1-2-3-4 (기본).
 
@@ -13,22 +14,45 @@ static func run(shot: SceneTree, slot: SkillCaster.Slot, seconds: float) -> void
 	var player: Player = shot.get("player")
 	var caster: SkillCaster = shot.get("caster")
 	var at := player.global_position
+	var main: Node = shot.get("main")
+	var spawner: EnemySpawner = shot.get("spawner")
+	spawner.active = false
+	var aa := player.get_node_or_null("AutoAttack")
+	if aa:
+		aa.process_mode = Node.PROCESS_MODE_DISABLED
+	FxVolumeMeter.freeze_view(main)
 	var tiers := OS.get_environment("HH_FXVOL_TIERS")
 	for ts in (tiers if tiers != "" else "1-2-3-4").split("-"):
 		var t := clampi(int(ts), 0, 4)
 		caster.def_of(slot).vfx_level = LEVEL_OF[t]
 		if player.hero.look_growth:
 			LookTier.force(player.hero.look_growth.ramp.row, t, player.hero.look_growth)
-		player.global_position = at
-		await shot.call("_reset_scene", slot)
+		await _reset(shot, spawner, player, caster, slot, at)
 		var base: Array[Image] = await _pass(shot, null, seconds, false)
-		player.global_position = at
-		await shot.call("_reset_scene", slot)
+		await _reset(shot, spawner, player, caster, slot, at)
 		caster.cast(slot, 1.0)
 		var m := FxVolumeMeter.new()
 		var draws: Vector2 = await _pass(shot, m, seconds, true, base)
 		print("FXVOL hero %s %s t%d %s draws_avg %.1f draws_max %d" % [player.hero.id, SkillCaster.Slot.keys()[slot].to_lower(),
 			t, FxVolumeMeter.line(m.summary()), draws.x, int(draws.y)])
+	ShotFixed.unpin()
+
+
+## 같은 출발: 효과가 걷히게 기다리고, 적을 치우고, 같은 자리·방향·씨앗·시계.
+static func _reset(shot: SceneTree, spawner: EnemySpawner, player: Player, caster: SkillCaster, slot: SkillCaster.Slot, at: Vector2) -> void:
+	for i in 150:
+		await shot.process_frame
+	for c in spawner.get_children():
+		if c is Enemy:
+			c.free()
+	player.global_position = at
+	player.facing = Vector2.UP
+	caster.aim.active = true
+	caster.aim.dir = Vector2.UP
+	caster.reset_cooldown(slot)
+	ShotFixed.pin(shot, 7)
+	seed(7)
+	await shot.process_frame
 
 
 ## 한 판: seconds 동안 2칸마다 화면. 바탕이면 그림 목록을, 아니면 그리기 호출 (평균, 최대)를 돌려준다.
