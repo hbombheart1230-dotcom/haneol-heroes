@@ -179,3 +179,14 @@ func test_jungnim_leaf_art() -> void:
 	var v := SkillVfxData.new()
 	v.decal = load("res://assets/vfx/enemy/jungnim_hero/reap.png") as Texture2D
 	assert_str(e.swap_art(v).decal.resource_path).contains("leaf_reap")
+
+
+## 묵포공 새 벌떼 그림 (12-21): 획 몸·붓 점 가루·할퀴기·터짐이 벌떼 그림으로.
+func test_mukpo_bee_art() -> void:
+	var e := _fx("mukpo").element
+	assert_str(e.gather.body_tex.resource_path).contains("mukpo/bees/")
+	assert_str(e.gather.dust_tex.resource_path).contains("bee_dust")
+	for pair in [["claw.png", "bee_claw"], ["burst.png", "bee_burst"]]:
+		var v := SkillVfxData.new()
+		v.decal = load("res://assets/vfx/enemy/mukpo_hero/" + pair[0]) as Texture2D
+		assert_str(e.swap_art(v).decal.resource_path).contains(pair[1])
