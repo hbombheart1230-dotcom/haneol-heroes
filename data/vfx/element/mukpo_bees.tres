@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="BossElementSet" format=3]
+
+; 묵포공 벌떼 (12-21, 스위치 '대장 원소' 새로): 사임당 틀 + 새 벌떼 그림 (enemy_art_rules, Codex image_gen 회색 명도 → 탁한 호박 띠로 구움).
+; 획 꼴 = 쉼표 꼴 붓 점(진한 머리 + 꼬리) 무리가 S자 궤적, 앞 촘촘·진함 → 뒤 성김 (흑백에서도 불똥 점과 갈림). 원소 획 몸 = bee_stroke, 가루 = 쉼표 점 하나 bee_dust.
+; art_swap: 할퀴기 claw.png → bee_claw (')' 발톱 세 줄, 위 굵게 → 아래), 터짐 burst.png(도토리 터짐·단계 넘김) → bee_burst (오른쪽에 몰린 붓 점, 안 → 밖).
+; 도토리 그림·두루마리·접힘·먹 바닥은 그대로 결만. 예고 기운 = 벌떼 줄 3(4)갈래가 몸으로 몰려듦, 내려찍기 = 맞은 자리에서 밖으로 쏟아짐.
+; 색 = 먹 + 탁한 호박·황토 (#0E0C09~#E8D6A0) — 보라·빨강 없음.
+
+[ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_stroke.png" id="t_band"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_claw.png" id="t_claw"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_burst.png" id="t_burst"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo_hero/claw.png" id="o_claw"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo_hero/burst.png" id="o_burst"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_dust.png" id="t_dust"]
+
+[sub_resource type="Resource" id="Gather"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 54.0
+radius_k = 0.5
+ring_span = Vector2(1.0, 0.1)
+sweep_k = 1.1
+vary = 0.3
+tail_w = 0.5
+tip_w = 0.3
+tint = Color(0.96, 0.95, 0.92, 0.95)
+grow = 1.0
+start_k = 0.0
+draw_on = 0.24
+hold = 0.04
+dry = 0.14
+thin_to = 0.6
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(30, 14)
+dust_by_tier = PackedInt32Array(8, 8, 10, 10, 14)
+dust_tint = Color(0.96, 0.95, 0.92, 0.95)
+dust_speed = Vector2(60, 160)
+dust_life = Vector2(0.35, 0.6)
+
+[sub_resource type="Resource" id="Spread"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 48.0
+radius_k = 0.7
+ring_span = Vector2(0.3, 1.0)
+sweep_k = 1.2
+vary = 0.2
+tail_w = 0.45
+tip_w = 0.3
+tint = Color(0.96, 0.95, 0.92, 0.95)
+grow = 1.15
+start_k = 0.0
+draw_on = 0.24
+hold = 0.05
+dry = 0.18
+travel = 0.4
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(30, 14)
+dust_by_tier = PackedInt32Array(10, 10, 12, 12, 16)
+dust_tint = Color(0.96, 0.95, 0.92, 0.95)
+
+[sub_resource type="Resource" id="V_claw"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_claw")
+paint_sweep = 0.36
+paint_from = -0.19
+paint_out = false
+glow = 0.0
+glow_color = Color(0.46, 0.38, 0.2, 1)
+
+[sub_resource type="Resource" id="V_burst"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_burst")
+paint_sweep = 1.0
+paint_from = 0.12
+paint_out = true
+glow = 0.0
+glow_color = Color(0.46, 0.38, 0.2, 1)
+
+[resource]
+script = ExtResource("1_set")
+element = &"bees"
+slam = SubResource("Spread")
+gather = SubResource("Gather")
+gather_r = Vector2(150, 45)
+art_own_colour = true
+art_swap = {
+ExtResource("o_claw"): SubResource("V_claw"),
+ExtResource("o_burst"): SubResource("V_burst")
+}

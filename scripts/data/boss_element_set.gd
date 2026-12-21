@@ -59,6 +59,8 @@ extends Resource
 @export var late: VfxStackData
 ## late 그림 반지름 = 판정 반지름 × 이 값 (stack.sizes가 또 곱함). 부채꼴은 0.5 안팎.
 @export var late_k: float = 1.0
+## late를 깔 기술 (move_name, 12-22 죽림공 대숲 낫질만). 비면 모든 기술.
+@export var late_moves: PackedStringArray = PackedStringArray()
 
 
 ## 이 꼴의 휘두름 획 (없으면 null = 예전 그림).
@@ -83,10 +85,10 @@ const KEEP_SIZE := &"keep_size"
 const OWN_COLOUR := &"own_colour"
 const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral"]
 const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
+const ART_LAYERS := ["decal_layers", "ink_shadow", "ink_shadow_size", "piece_count"]  # art_layers일 때만 (piece_count 12-21 죽림공 낫 고리: 원래 6조각으로 흩어져 새 고리가 끊겼다 다시 굵어짐)
 ## 본에 기본값과 다르게 적었을 때만 옮기는 칸 (12-22 효과 볼륨): 오래 남기기·겹. 안 적으면 원래 그림 것 (크기·시간은 원래대로).
 const ART_IF_SET := ["decal_time", "decal_layers"]
 static var _plain := SkillVfxData.new()
-const ART_LAYERS := ["decal_layers", "ink_shadow", "ink_shadow_size", "piece_count"]  # art_layers일 때만 (piece_count 12-21 죽림공 낫 고리: 원래 6조각으로 흩어져 새 고리가 끊겼다 다시 굵어짐)
 
 
 func swap_art(v: SkillVfxData) -> SkillVfxData:
@@ -106,11 +108,11 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 		var keep := to.decal == null and to.strip == null
 		for f in GRAIN if keep else GRAIN + ART:
 			out.set(f, to.get(f))
-		for f in ART_IF_SET:  # 그림 없는 본(keep)도: 적었으면 오래 남기기·겹을 더함
-			if to.get(f) != _plain.get(f):
-				out.set(f, to.get(f))
 		if not keep and art_layers:
 			for f in ART_LAYERS:
+				out.set(f, to.get(f))
+		for f in ART_IF_SET:  # 그림 없는 본(keep)도: 적었으면 오래 남기기·겹을 더함
+			if to.get(f) != _plain.get(f):
 				out.set(f, to.get(f))
 		if not keep:  # 12-22 효과 볼륨 배율 (art_size_mul·art_life_mul)
 			var k: float = art_size_mul.get(key, 1.0)

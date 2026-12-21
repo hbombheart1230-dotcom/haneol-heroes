@@ -231,6 +231,7 @@ fan_fill_reach = 1.5
 fan_late = SubResource("LateStack")
 late = SubResource("NowStack")
 late_k = 0.6
+late_moves = PackedStringArray("뱃칼 베기")
 art_size_mul = {
 ExtResource("o_slash"): 1.5,
 ExtResource("o_hook"): 1.5,

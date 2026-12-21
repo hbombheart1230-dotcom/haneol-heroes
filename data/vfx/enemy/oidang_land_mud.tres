@@ -5,6 +5,9 @@
 
 [resource]
 script = ExtResource("2_vfx")
+paint_sweep = 1.0
+paint_from = 0.1
+paint_out = true
 resource_name = "oidang land mud"
 shape = 3
 count = 14
