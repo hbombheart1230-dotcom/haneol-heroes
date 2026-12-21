@@ -35,11 +35,11 @@ func test_final_peaks_on_final_hit() -> void:
 	assert_float(f.swing_final.ink_peak).is_equal(0.0)
 
 
-## 12-21 사임당 세부: 먹 밑칠은 띠와 같은 폭 (크기 그대로), 먹 용은 값 순위로 칠함, 세 기술 그림은 명도 3단 판 (_sd).
+## 12-21 사임당 세부: 먹 밑칠(그림자 판) 없음, 크기 그대로, 먹 용은 값 순위로 칠함, 세 기술 그림은 명도 3단 판 (_sd).
 func test_saimdang_detail_keeps_size() -> void:
 	var f := YiFinisherFrame.get_default()
 	assert_float(f.paint_ink_size).is_equal(1.0)
-	assert_float(f.paint_ink.a).is_greater(0.0)
+	assert_float(f.paint_ink.a).is_equal(0.0)  # 먹 그림자 판 없음 (12-21 촬영: 비낀 어두운 판)
 	assert_bool(f.dragon_rank).is_true()
 	assert_float(f.brush_grow).is_equal(1.0)
 	assert_str(f.clean_dragon.body_tex.resource_path).ends_with("_sd.png")
