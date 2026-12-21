@@ -75,6 +75,18 @@ static func hide_others(tree: SceneTree, keep: Node) -> void:
 			(n as CanvasItem).visible = false
 
 
+## 기술 사이 (대장 판): 앞 기술이 남긴 대장 표시(BossMark 띠·판자, BossChaseDash)와 바닥 장판(GroundPatch)을 지운다 —
+## 다음 기술 넓이에 섞였다 (시마즈 어깨 돌진 peak에 앞 기술 붉은 띠, 12-22).
+static func clear_leftovers(e: Node) -> void:
+	var parent := e.get_parent()
+	if parent:
+		for c in parent.get_children():
+			if c is BossMark or c is BossChaseDash:
+				c.queue_free()
+	for n in e.get_tree().get_nodes_in_group(GroundPatch.GROUP):
+		n.queue_free()
+
+
 ## 칸마다 (대장 판): 어려움 판 등에서 무대가 카메라 끝 제한·자리를 다시 놓아 싸움이 화면 밖으로 밀렸다 (명량 12-22) — 다시 세움.
 static func hold_view() -> void:
 	if _held_cam == null or not is_instance_valid(_held_cam):

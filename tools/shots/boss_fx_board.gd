@@ -123,8 +123,10 @@ func _run() -> void:
 		var vn := [0]
 		var tell: FxVolumeMeter = FxVolumeMeter.new() if vol else null  # 예고(빌드업)는 따로: 영웅 기술엔 예고가 없어 비교는 친 뒤만
 		if vol:  # 바탕 = 예고 직전 화면 (대장만, 효과 없음)
+			FxVolumeMeter.clear_leftovers(e)  # 앞 기술 띠·장판 지움 (지운 뒤 한 칸 그리고 바탕)
 			FxVolumeMeter.hide_others(self, e)
 			FxVolumeMeter.hold_view()
+			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			vbase = root.get_texture().get_image()
 		e.attack.hold_left = 0.0
