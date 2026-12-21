@@ -184,3 +184,27 @@ func test_crackle_ramps_in_last_second() -> void:
 	assert_float(FuseArt.crackle(0.5, 1.0)).is_equal_approx(0.5, 0.001)
 	assert_float(FuseArt.crackle(0.0, 1.0)).is_equal_approx(1.0, 0.001)
 	assert_float(FuseArt.crackle(-1.0, 1.0)).is_equal(0.0)  # 불 없음
+
+
+func test_keg_orbit_speeds_up_and_rises_at_tell() -> void:
+	assert_float(KegOrbit.turns(0.0, 6.0, 0.5, 2.0)).is_equal(0.0)
+	assert_float(KegOrbit.turns(6.0, 6.0, 0.5, 2.0)).is_equal_approx(7.5, 0.001)  # 고르게 0.5 → 2바퀴/초: 평균 1.25 × 6초
+	var early := KegOrbit.turns(1.0, 6.0, 0.5, 2.0) - KegOrbit.turns(0.0, 6.0, 0.5, 2.0)
+	var late := KegOrbit.turns(6.0, 6.0, 0.5, 2.0) - KegOrbit.turns(5.0, 6.0, 0.5, 2.0)
+	assert_float(late).is_greater(early * 2.5)  # 끝으로 갈수록 빠르다
+	assert_float(KegOrbit.rise(0.9, 0.8)).is_equal(0.0)
+	assert_float(KegOrbit.rise(-1.0, 0.8)).is_equal(0.0)  # 불 없음
+	assert_float(KegOrbit.rise(0.0, 0.8)).is_equal_approx(1.0, 0.001)
+	var front := KegOrbit.ring(0.25, 150.0, 50.0)
+	assert_float(front.z).is_equal_approx(1.0, 0.001)  # 아래쪽 = 몸 앞
+	assert_float(front.y).is_equal_approx(50.0, 0.001)
+	var d := FuseBlast.data_of(_boss())
+	var clk := KegOrbit.burn_clock(d, d.state_at(2.0))
+	assert_vector(clk).is_equal_approx(Vector2(2.0, d.first_burn), Vector2(0.001, 0.001))
+	assert_float(d.orbit_w1).is_greater(d.orbit_w0)
+
+
+func test_blast_art_falls_back_to_hit_centre_without_art() -> void:
+	var e := _boss()
+	var fb := _frenzy(e)
+	assert_vector(fb.blast_at()).is_equal(fb.global_position)  # 시뮬·그림 없는 판: 판정 중심 (판정은 늘 소다 둘레)

@@ -1,9 +1,11 @@
 class_name FuseArt
 extends Node2D
-## 화약통 도화선 그림 (FuseBlastData 그림 칸, 12-21 소다 '도화선'): 통 자체는 3D 모델 뼈에 붙은 판 (Live3DHeroData.attachments,
-## 12-22 '둥둥 떠다녀' → 몸과 같이 움직임). 여기는 광폭 도화선만: 그 판의 뚜껑 자리를 화면에 비춰, 타는 동안 새끼줄이 남은 시간만큼
-## 남고 그 끝에 불티 (빛 번짐 + 심 + 튀는 불똥 + 먹 연기). 불 붙는 순간 번쩍 + 먹 연기 한 뭉치, 마지막 1초 지지직.
-## 3D 자리 → 이 노드 자리는 Live3DBonePoints.to_node 길. 그리기: 연기·빛 번짐 + 줄 한 묶음 + 심 + 불똥 ≈ 5. 시뮬에서는 붙이지 않는다.
+## 광폭 화약통 그림 (FuseBlastData 그림·돌기 칸). 광폭 전 통은 3D 모델 등 뼈에 붙은 판 (Live3DHeroData.attachments, 12-22).
+## 광폭이 켜지면 그 판을 숨기고 통이 어깨 높이로 몸 둘레를 돈다 (12-22 사용자 '나' — 이기어검술 같은 귀신 대장, KegOrbit):
+## 도화선이 탈수록 빨라지고 (0.5 → 2바퀴/초), 마지막 tell초 머리 위로 솟아 거기서 터짐 그림 (FuseBlast.blast_at). 판정은 FuseBlast 그대로.
+## 통 뒤 먹 꼬리 (붓 잔상), 몸 앞 반 바퀴는 밝게 · 뒤 반 바퀴는 몸 뒤 칸에 그려 몸에 가려진다 (몸 밖으로 비어져 나온 부분만 보임).
+## 다시 채우는 동안(불 없음)은 통이 없고, 다시 불 붙으면 나타난다. 도화선·불티는 FuseSpark.
+## 그리기: 앞뒤 칸 꼬리 묶음 + 통 1 + 도화선·불티 ≈ 5 → 8. 시뮬에서는 붙이지 않는다 (판정과 무관).
 
 const META := &"fuse_art"
 
@@ -14,6 +16,10 @@ var _keg: Sprite3D
 var _was_lit: bool = false
 var _lit_at: float = -1.0
 var _clock: float = 0.0
+## 마지막으로 그린 통 자리 (전역) — 터짐 그림 자리 (FuseBlast.blast_at). 그린 적 없으면 null.
+var keg_at: Variant = null
+## 몸 뒤 칸: 적의 첫 자식 (몸 그림보다 먼저 그려져 몸에 가려진다 — GiantAura·BossFrenzyAura와 같은 길).
+var _back: Node2D
 
 
 ## EnemySprite3D._wire가 부른다: 도화선 자료가 있는 우두머리, 그림 있는 판(실시간 3D 리그)에서만 한 번.
@@ -25,15 +31,39 @@ static func attach(e: Enemy, rig: Node) -> FuseArt:
 	if is_instance_valid(old):
 		old.bones.rebind(rig)
 		old._keg = null
+		old._make_back()
 		return old
 	var a := FuseArt.new()
 	a.name = "FuseArt"
 	a.data = d
 	a.enemy = e
-	a.bones = Live3DBonePoints.new(rig)
+	var names := PackedStringArray(d.orbit_bones)
+	names.append(d.top_bone)
+	a.bones = Live3DBonePoints.new(rig, names)
 	e.add_child(a)
+	a._make_back()
 	e.set_meta(META, a)
 	return a
+
+
+## 몸 뒤 칸을 만든다 (없거나 풀렸을 때).
+func _make_back() -> void:
+	if is_instance_valid(_back):
+		return
+	var back := Node2D.new()
+	back.name = "FuseArtBack"
+	enemy.add_child(back)
+	enemy.move_child(back, 0)
+	var me := self
+	back.draw.connect(func() -> void:
+		if is_instance_valid(me):
+			me._paint(back, false))
+	_back = back
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_back):
+		_back.queue_free()
 
 
 func _process(delta: float) -> void:
@@ -42,9 +72,17 @@ func _process(delta: float) -> void:
 	var lit := blast != null and bool(blast.state().lit)
 	if lit and not _was_lit:
 		_lit_at = _clock
-	if lit or _was_lit:  # 꺼진 동안은 그릴 것 없음 (통은 3D 판)
+	if not is_instance_valid(_keg):
+		_keg = find_keg(bones.rig, data.keg_art)
+	if _keg:
+		_keg.visible = blast == null  # 광폭 동안 등 판은 숨고 도는 통이 대신한다
+	if lit or _was_lit:
 		queue_redraw()
+		if is_instance_valid(_back):
+			_back.queue_redraw()
 	_was_lit = lit
+	if not lit:
+		keg_at = null
 
 
 ## 순수 로직: 길 pts의 처음부터 frac(0~1) 몫 길이까지 자른 점들 (끝점은 잘린 자리).
@@ -80,9 +118,34 @@ static func find_keg(rig: Node, tex: Texture2D) -> Sprite3D:
 	return null
 
 
+## 도는 통 자리 (3D 화면 px)와 앞뒤 (−1 뒤 ~ 1 앞, 솟는 동안 앞으로) — 불 붙은 뒤 tau초 (주기 span초), 남은 left초.
+func orbit_px(tau: float, span: float, left: float) -> Vector3:
+	var d := data
+	var centre := Vector2.ZERO
+	var n := 0
+	for i in d.orbit_bones.size():
+		if bones.ids[i] >= 0:
+			centre += bones.px(i)
+			n += 1
+	centre = centre / maxf(n, 1) + d.orbit_lift
+	var r := KegOrbit.rise(left, d.tell)
+	var ring := KegOrbit.ring(d.orbit_phase + KegOrbit.turns(tau, span, d.orbit_w0, d.orbit_w1), d.orbit_rx * (1.0 - r), d.orbit_ry * (1.0 - r))
+	var at := centre + Vector2(ring.x, ring.y)
+	var top := bones.ids.size() - 1
+	if r > 0.0 and bones.ids[top] >= 0:
+		at = at.lerp(bones.px(top) + Vector2(0, -d.rise_px), r)
+	return Vector3(at.x, at.y, lerpf(ring.z, 1.0, r))
+
+
 func _draw() -> void:
+	_paint(self, true)
+
+
+## 몸 뒤 칸 (_back, 몸 그림보다 먼저 = 몸에 가려짐)과 몸 앞 칸 (이 노드). 통·꼬리 마디·도화선은 앞뒤(z)에 따라 한 칸에만 —
+## 뒤 반 바퀴는 몸에 가려져 몸 밖으로 비어져 나온 부분만 보인다 (12-22 사용자 '뒤로 갈 땐 안 보이는 게 좋을 듯', 3D처럼).
+func _paint(ci: CanvasItem, front_layer: bool) -> void:
 	if not is_instance_valid(enemy) or enemy.sprite == null or not enemy.sprite.visible \
-			or enemy.has_meta(EnemyDeathPose.META):
+			or enemy.has_meta(EnemyDeathPose.META) or not bones.ready():
 		return
 	var blast := FuseBlast.of(enemy)
 	if blast == null or blast.paused():
@@ -90,61 +153,44 @@ func _draw() -> void:
 	var st := blast.state()
 	if not bool(st.lit):
 		return
-	if not is_instance_valid(_keg):
-		_keg = find_keg(bones.rig, data.keg_art)
-		if _keg == null:
-			return
 	var d := data
 	var flip := -1.0 if enemy.sprite.flip_h else 1.0
-	# 통 판 가운데·뚜껑 (세계 위쪽, 판은 세로축만 카메라를 본다) → 3D 화면 px → 이 노드.
-	var half := float(_keg.texture.get_height()) * _keg.pixel_size * _keg.global_transform.basis.get_scale().y * 0.5
-	var mid := _keg.global_position
-	var mid_px: Vector2 = bones.rig.call("screen_px", mid)
-	var lid_px: Vector2 = bones.rig.call("screen_px", mid + Vector3.UP * half * -d.fuse_base.y * 2.0)
-	var keg_h := mid_px.distance_to(bones.rig.call("screen_px", mid + Vector3.UP * half)) * 2.0
-	var s := Live3DBonePoints.px_scale(self, enemy) * keg_h / maxf(d.keg_px, 1.0)
-	var hole := bones.to_node(self, enemy, lid_px)
-	var pts := PackedVector2Array()
-	for p in cut(d.fuse_path, float(st.frac)):
-		pts.append(hole + Vector2(p.x * flip, p.y) * s)
-	var tip := pts[pts.size() - 1]
-	var heat := crackle(float(st.left), d.crackle_time)  # 마지막 crackle_time초: 0 → 1 (지지직이 빨라지고 불티가 커짐)
-	var grow := lerpf(1.0, d.tell_grow, heat)
-	var hz := lerpf(d.flick_hz, d.flick_hz_end, heat)
-	var flick := 0.8 + 0.2 * sin(_clock * hz * TAU * 0.5) + 0.1 * sin(_clock * 37.0)
-	var tick := floorf(_clock * hz)  # 지지직 한 번 = 한 칸 (불똥 자리·튐이 칸마다 바뀜)
-	tip += Vector2(_hash(tick, 1.0) - 0.5, _hash(tick, 2.0) - 0.5) * d.jitter_px * heat * s
-	var flare := clampf(1.0 - (_clock - _lit_at) / maxf(d.flare_time, 0.01), 0.0, 1.0) if _lit_at >= 0.0 else 0.0
-	# 먹 연기: 불티 위로 두 뭉치가 번갈아 피어오른다 (불 붙는 순간은 큰 한 뭉치).
-	for i in 2:
-		var ph := fposmod(_clock * 0.9 + i * 0.5, 1.0)
-		var at := tip + Vector2(sin(ph * 3.0 + i) * 10.0, -ph * 65.0) * s
-		InkPaint.wash(self, at, (10.0 + ph * 22.0) * s, Color(d.smoke_color, d.smoke_color.a * (1.0 - ph)))
-	if flare > 0.0:
-		InkPaint.wash(self, tip + Vector2(0, -20) * s, d.glow_px * d.flare_k * s * (1.4 - flare * 0.4), Color(d.smoke_color, d.smoke_color.a * flare * 1.6))
-	# 새끼줄: 먹 테 + 삼빛 속 (붓 획, 한 묶음).
+	var s := Live3DBonePoints.px_scale(self, enemy)
+	var clk := KegOrbit.burn_clock(d, st)
+	var left := float(st.left)
+	var r := KegOrbit.rise(left, d.tell)
+	var appear := clampf((_clock - _lit_at) / maxf(d.appear_time, 0.01), 0.0, 1.0) if _lit_at >= 0.0 else 1.0
+	var o := orbit_px(clk.x, clk.y, left)
+	var c := bones.to_node(self, enemy, Vector2(o.x, o.y))
+	var side := d.orbit_keg_px * s * (1.0 + d.depth_k * o.z) * (1.0 + d.rise_grow * r) * lerpf(0.4, 1.0, appear)
+	# 먹 꼬리: 지난 자리들을 붓 획으로 (빨라질수록 길다), 끝으로 갈수록 가늘고 옅게. 마디마다 제 앞뒤 칸에.
 	var b := InkBatch.new()
-	for i in pts.size() - 1:
-		b.stroke(pts[i], pts[i + 1], (d.rope_width + 5.0) * s, d.ink_color)
-	for i in pts.size() - 1:
-		b.stroke(pts[i], pts[i + 1], d.rope_width * s, d.rope_color)
-	b.flush(self)
-	# 불티: 빛 번짐 → 먹 테 → 주황 → 흰 심 → 먹 테 두른 불똥 (어두운 갑옷·연기·붉은 원 위에서도 살게).
-	var g := d.glow_px * s * grow * flick * (1.0 + flare * (d.flare_k - 1.0))
-	InkPaint.wash(self, tip, g, d.glow_color)
-	var core := d.core_px * s * grow * flick
-	InkPaint.stamp(self, InkPaint.DOT, tip, 0.0, Vector2.ONE * core * d.rim_k, d.ink_color)
-	InkPaint.stamp(self, InkPaint.DOT, tip, _clock * 3.0, Vector2.ONE * core, d.core_color)
-	InkPaint.stamp(self, InkPaint.DOT, tip, -_clock * 5.0, Vector2.ONE * core * 0.55, d.hot_color)
-	var n := roundi(lerpf(float(d.spark_n), float(d.spark_n_end), heat))
-	for pass_i in 2:  # 먼저 먹 테, 그 위에 밝은 불똥
-		for i in n:
-			var ang := TAU * (float(i) + _hash(tick, 3.0 + i)) / float(n) - PI * 0.5
-			var ln := d.spark_px * s * grow * (0.5 + 0.5 * _hash(tick, 7.0 + i)) * (1.0 + 0.3 * heat)
-			if pass_i == 0:
-				InkPaint.tail(self, tip, Vector2.from_angle(ang), ln * 1.1, 16.0 * s, d.ink_color)
-			else:
-				InkPaint.tail(self, tip, Vector2.from_angle(ang), ln, 9.0 * s, d.hot_color if i % 2 == 0 else d.core_color)
+	var prev := c
+	var prev_z := o.z
+	for i in range(1, d.tail_n + 1):
+		var tau := clk.x - float(i) * d.tail_dt
+		if tau < 0.0:
+			break
+		var q := orbit_px(tau, clk.y, left + float(i) * d.tail_dt)
+		var p := bones.to_node(self, enemy, Vector2(q.x, q.y))
+		var k := 1.0 - float(i) / float(d.tail_n + 1)
+		if ((prev_z + q.z) * 0.5 >= 0.0) == front_layer:
+			b.stroke(prev, p, side * d.tail_w * k, Color(d.tail_color, d.tail_color.a * k * appear))
+		prev = p
+		prev_z = q.z
+	b.flush(ci)
+	if front_layer:
+		keg_at = to_global(c)
+	if (o.z >= 0.0) != front_layer:
+		return
+	# 통 (앞 반 바퀴는 몸 앞을 지나며 밝게) + 도화선·불티 — 통과 같은 칸.
+	var tint := Color.WHITE.lerp(d.front_tint, clampf(o.z * 2.0, 0.0, 1.0))
+	tint.a *= appear
+	ci.draw_set_transform(c, 0.0, Vector2(flip, 1.0))
+	ci.draw_texture_rect(d.keg_art, Rect2(-side * 0.5, -side * 0.5, side, side), false, tint)
+	ci.draw_set_transform(Vector2.ZERO)
+	var hole := c + Vector2(d.fuse_base.x * flip, d.fuse_base.y) * side
+	FuseSpark.draw(ci, d, hole, st, side / maxf(d.keg_px, 0.01), flip, _clock, _lit_at)  # 도화선은 통 크기에 맞춰
 
 
 ## 순수 로직: 폭발까지 left초 남았을 때 지지직 세기 (crackle_time초 전 0 → 터질 때 1).
