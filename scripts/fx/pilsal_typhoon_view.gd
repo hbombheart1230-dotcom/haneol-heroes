@@ -1,7 +1,8 @@
 class_name PilsalTyphoonView
 extends Node2D
 ## 필살 길막기 그림 (구루시마 태풍, 12-22): 지키는 자리(사슬) → 영웅 쪽으로 흐르는 비바람 붓 줄 (원소 본 typhoon_rain 재사용).
-## 영웅·사슬을 가리지 않게 줄은 둘을 잇는 선에서 옆으로 lane_min~lane_max 비켜 흐른다. 바닥 예고(범위 z 2)·사슬(z 1) 아래 (z 0).
+## 영웅·사슬을 가리지 않게 줄은 둘을 잇는 선에서 옆으로 lane_min~lane_max 비켜 흐른다. 사슬과 같은 z 1, 맨 앞 자식이라 사슬 아래 · 바닥 예고(범위 z 2) 아래.
+## (z 0은 명량 갑판 바닥 그림에 가려 안 보였음 — 12-22 클립 점검)
 ## 박자: 예고 = 옅게 감김 · 돌풍 = 진하게 빨리 · 틈 = 흩어짐. PilsalHindranceRun.feed가 끊기면 fade초에 걷히고 스스로 풀린다.
 ## 붓 그림 하나를 여러 번 (같은 그림·같은 재질 → 그리기 호출 1). 난수 없음 (줄 자리는 번호로 정함).
 
@@ -23,9 +24,10 @@ static func make(e: Enemy, h: PilsalHindranceData) -> PilsalTyphoonView:
 		return null
 	var v := PilsalTyphoonView.new()
 	v._h = h
-	v.z_index = 0
+	v.z_index = 1
 	v.top_level = true
 	e.get_parent().add_child(v)
+	e.get_parent().move_child(v, 0)  # 같은 z 1인 사슬보다 먼저 그려 사슬 아래
 	return v
 
 
