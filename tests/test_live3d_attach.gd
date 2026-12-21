@@ -7,13 +7,9 @@ const SODA_3D := "res://data/live3d/tsushima_pirate_chief.tres"
 const SODA := "res://data/enemies/tsushima_pirate_chief.tres"
 
 
-func test_soda_data_has_wreck_and_embers() -> void:
+func test_soda_data_has_embers_and_no_wreck() -> void:
 	var l := load(SODA_3D) as Live3DHeroData
-	assert_int(l.attachments.size()).is_equal(1)
-	var a := l.attachments[0]
-	assert_object(a.texture).is_not_null()
-	assert_str(a.bone).is_equal("Spine02")
-	assert_bool(a.face_camera_y).is_true()  # 몸이 돌아도 납작한 옆면이 되지 않게
+	assert_int(l.attachments.size()).is_equal(0)  # 등 배 조각 뺌 (12-21 '도화선': 허리 화약통은 FuseArt 2D)
 	var c := l.ember_cracks
 	assert_object(c).is_not_null()
 	assert_int(c.bones.size()).is_equal(c.offsets.size())
@@ -66,3 +62,4 @@ func test_live_soda_gets_embers() -> void:
 	if not e.has_meta(&"live3d_rig"):
 		return  # 3D 모델이 없는 판 (모델 파일은 PC에만 있을 수 있음)
 	assert_bool(e.has_meta(EmberCracks.META)).is_true()
+	assert_bool(e.has_meta(FuseArt.META)).is_true()  # 허리 화약통 (광폭 전에도, 12-21)

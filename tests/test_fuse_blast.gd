@@ -150,3 +150,11 @@ func test_bot_flees_only_near_the_end() -> void:
 func test_boss_without_fuse_data_has_none() -> void:
 	var e := _boss(OTHER)
 	assert_object(_frenzy(e)).is_null()
+
+
+func test_soda_has_keg_art() -> void:
+	var d := FuseBlast.data_of(_boss())
+	assert_object(d).is_not_null()
+	assert_object(d.keg_art).is_not_null()  # 허리 화약통 (기존 Codex 화약통 그림, 위 심지만 지움)
+	assert_object(d.blast_art).is_not_null()
+	assert_int(d.fuse_path.size()).is_greater_equal(2)

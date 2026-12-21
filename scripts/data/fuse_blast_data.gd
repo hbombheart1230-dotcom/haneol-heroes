@@ -60,18 +60,23 @@ func _count_to(t: float) -> int:
 
 
 @export_group("그림 (FuseArt)")
-## 도화선 뿌리 뼈 (등 화약통이 붙은 뼈)와 그 뼈 화면 자리에서 통 뚜껑 구멍까지 (3D 화면 px).
-@export var art_bone: String = "Spine02"
-@export var fuse_base: Vector2 = Vector2(10, -38)
-## 도화선 길 (뿌리 기준 3D 화면 px, 처음 → 끝). 타면 끝에서부터 줄어든다.
-@export var fuse_path: PackedVector2Array = PackedVector2Array([Vector2(0, 0), Vector2(4, -12), Vector2(14, -22), Vector2(27, -26), Vector2(38, -21), Vector2(43, -11)])
-@export var rope_width: float = 3.2
+## 허리에 찬 화약통 (12-21: 등은 영웅 쪽을 보면 몸에 가리고 거인 윗몸은 화면 위로 나가 — 엉덩이 뼈 옆, 몸 위에 2D로).
+## 뼈 화면 자리에서 통 가운데까지 (3D 화면 px, 몸이 왼쪽을 보면 x가 뒤집힌다)와 통 한 변 (3D 화면 px).
+@export var art_bone: String = "Hips"
+@export var keg_art: Texture2D
+@export var keg_offset: Vector2 = Vector2(58, -6)
+@export var keg_px: float = 72.0
+## 통 그림 안 심지 끄트머리 자리 (통 한 변 몫, 가운데 기준) — 도화선이 여기서 이어진다.
+@export var fuse_base: Vector2 = Vector2(0.06, -0.4)
+## 도화선 길 (구멍 기준 3D 화면 px, 처음 → 끝). 타면 끝에서부터 줄어든다.
+@export var fuse_path: PackedVector2Array = PackedVector2Array([Vector2(0, 0), Vector2(4, -15), Vector2(16, -27), Vector2(33, -32), Vector2(46, -26), Vector2(52, -13)])
+@export var rope_width: float = 4.0
 @export var rope_color: Color = Color(0.62, 0.48, 0.32, 1)
 @export var ink_color: Color = Color(0.08, 0.06, 0.05, 0.95)
 ## 불티 (3D 화면 px): 빛 번짐 반지름, 심 크기, 튀는 불똥 길이.
-@export var glow_px: float = 13.0
-@export var core_px: float = 7.0
-@export var spark_px: float = 9.0
+@export var glow_px: float = 18.0
+@export var core_px: float = 9.0
+@export var spark_px: float = 12.0
 @export var glow_color: Color = Color(0.95, 0.5, 0.12, 0.75)
 @export var core_color: Color = Color(1.0, 0.88, 0.55, 1)
 @export var smoke_color: Color = Color(0.12, 0.1, 0.09, 0.45)

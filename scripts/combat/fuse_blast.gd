@@ -3,7 +3,7 @@ extends Node2D
 ## 광폭 도화선 폭발 판정·바닥 예고 (FuseBlastData, BossFrameData.frenzy_fuse — 12-21 소다 '도화선'): 광폭이 켜지면 (BossFrenzy.check)
 ## 생성기 앞쪽 자식으로 하나. 우두머리 발밑을 따라다니며 도화선 시계를 돌리고 (그로기 동안 멈춤), 마지막 tell초 붉은 원을 깔고,
 ## 다 타면 원 안 영웅에게 큰 수 피해 + 날아감 (내닫는 중이면 회피). 우두머리가 죽으면 사라진다.
-## 등 도화선 그림은 FuseArt (그림 있는 판에서만), 이 노드는 시뮬에서도 돈다 (싸움이 바뀜).
+## 허리 통·도화선 그림은 FuseArt (그림 있는 판에서만, 몸에 늘 붙어 이 노드를 읽음), 이 노드는 시뮬에서도 돈다 (싸움이 바뀜).
 
 const META := &"frenzy_fuse"
 const GROUP := &"flee_hazards"  # 봇이 보는 '예고 안이면 바깥으로' 장치 (flee_dir)
@@ -43,7 +43,6 @@ static func start(e: Enemy) -> FuseBlast:
 	parent.move_child(n, 0)  # 바닥 예고: 적 몸 아래 (BossMark와 같은 자리)
 	n.global_position = e.global_position
 	e.set_meta(META, n)
-	FuseArt.attach(e, n)
 	return n
 
 

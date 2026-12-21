@@ -1,13 +1,14 @@
 class_name FuseArt
 extends Node2D
-## 등 화약통 도화선 그림 (FuseBlastData 그림 칸, 12-21 소다 '도화선'): 등 통 뚜껑에서 솟은 새끼줄 도화선이 남은 시간만큼 남고,
-## 그 끝에 불티 (빛 번짐 + 심 + 튀는 불똥 + 먹 연기). 불 붙는 순간 번쩍 + 먹 연기 한 뭉치, 붉은 예고 동안 불티가 커지고 빨리 떤다.
-## 통을 다시 채우는 동안(불 없음)은 그리지 않는다 (통 그림의 짧은 심지만). 뼈 자리 → 이 노드 자리는 EmberCracks와 같은 길.
-## 그리기: 연기·빛 번짐(같은 판) + 줄 한 묶음 + 심 + 불똥 ≈ 4~5. 시뮬(GameTime.clock)에서는 붙이지 않는다.
+## 허리 화약통 + 도화선 그림 (FuseBlastData 그림 칸, 12-21 소다 '도화선'): 엉덩이 뼈 옆에 Codex 화약통 한 장 (늘), 광폭 도화선이
+## 타는 동안 뚜껑에서 솟은 새끼줄이 남은 시간만큼 남고 그 끝에 불티 (빛 번짐 + 심 + 튀는 불똥 + 먹 연기). 불 붙는 순간 번쩍 +
+## 먹 연기 한 뭉치, 붉은 예고 동안 불티가 커지고 빨리 떤다. 통을 다시 채우는 동안은 도화선 없이 통만.
+## 등이 아니라 허리: 영웅 쪽을 보면 등은 몸에 가리고 거인 윗몸은 화면 위로 나간다 (12-21 촬영). 몸 위에 2D로 그린다.
+## 뼈 자리 → 이 노드 자리는 EmberCracks와 같은 길. 그리기: 통 1 + 연기·빛 번짐 + 줄 한 묶음 + 심 + 불똥 ≈ 5~6. 시뮬에서는 붙이지 않는다.
 
 const META := &"fuse_art"
 
-var blast: FuseBlast
+var data: FuseBlastData
 var enemy: Enemy
 var bones: Live3DBonePoints
 var _was_lit: bool = false
@@ -15,29 +16,29 @@ var _lit_at: float = -1.0
 var _clock: float = 0.0
 
 
-## FuseBlast.start가 부른다: 그림 있는 판(실시간 3D 리그)에서만.
-static func attach(e: Enemy, b: FuseBlast) -> FuseArt:
-	if e == null or b == null or GameTime.clock.is_valid():
+## EnemySprite3D._wire가 부른다: 도화선 자료가 있는 우두머리, 그림 있는 판(실시간 3D 리그)에서만 한 번.
+static func attach(e: Enemy, rig: Node) -> FuseArt:
+	var d := FuseBlast.data_of(e)
+	if d == null or rig == null or GameTime.clock.is_valid():
 		return null
-	var rig := MetaRef.live(e, EnemySprite3D.META)
-	if rig == null:
-		return null
+	var old := MetaRef.live(e, META) as FuseArt
+	if is_instance_valid(old):
+		old.bones.rebind(rig)
+		return old
 	var a := FuseArt.new()
 	a.name = "FuseArt"
-	a.blast = b
+	a.data = d
 	a.enemy = e
-	a.bones = Live3DBonePoints.new(rig, PackedStringArray([b.data.art_bone]))
+	a.bones = Live3DBonePoints.new(rig, PackedStringArray([d.art_bone]))
 	e.add_child(a)
 	e.set_meta(META, a)
 	return a
 
 
 func _process(delta: float) -> void:
-	if not is_instance_valid(blast):
-		queue_free()
-		return
 	_clock += delta
-	var lit := bool(blast.state().lit)
+	var blast := FuseBlast.of(enemy)
+	var lit := blast != null and bool(blast.state().lit)
 	if lit and not _was_lit:
 		_lit_at = _clock
 	_was_lit = lit
@@ -66,18 +67,28 @@ static func cut(pts: PackedVector2Array, frac: float) -> PackedVector2Array:
 
 
 func _draw() -> void:
-	if not is_instance_valid(enemy) or not is_instance_valid(blast) or enemy.sprite == null or not enemy.sprite.visible \
+	if not is_instance_valid(enemy) or enemy.sprite == null or not enemy.sprite.visible \
 			or enemy.has_meta(EnemyDeathPose.META) or not bones.ready() or bones.ids[0] < 0:
 		return
-	var d := blast.data
+	var d := data
+	var s := Live3DBonePoints.px_scale(self, enemy)
+	var flip := -1.0 if enemy.sprite.flip_h else 1.0
+	var c := bones.to_node(self, enemy, bones.px(0) + d.keg_offset)
+	var side := d.keg_px * s
+	if d.keg_art:
+		draw_set_transform(c, 0.0, Vector2(flip, 1.0))
+		draw_texture_rect(d.keg_art, Rect2(-side * 0.5, -side * 0.5, side, side), false)
+		draw_set_transform(Vector2.ZERO)
+	var blast := FuseBlast.of(enemy)
+	if blast == null or blast.paused():
+		return
 	var st := blast.state()
 	if not bool(st.lit):
 		return
-	var s := Live3DBonePoints.px_scale(self, enemy)
-	var base_px := bones.px(0) + d.fuse_base
+	var hole := c + Vector2(d.fuse_base.x * flip, d.fuse_base.y) * side
 	var pts := PackedVector2Array()
 	for p in cut(d.fuse_path, float(st.frac)):
-		pts.append(bones.to_node(self, enemy, base_px + p))
+		pts.append(hole + Vector2(p.x * flip, p.y) * s)
 	var tip := pts[pts.size() - 1]
 	var telling := float(st.left) <= d.tell
 	var grow := d.tell_grow if telling else 1.0

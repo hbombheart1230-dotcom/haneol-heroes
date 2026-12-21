@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/combat/pilsal_answer/soda_keg.tres" id="pa_answer"]
 [ext_resource type="Script" path="res://scripts/data/fuse_blast_data.gd" id="fb_script"]
 [ext_resource type="Texture2D" path="res://assets/vfx/soda_keg_blast.png" id="fb_art"]
+[ext_resource type="Texture2D" path="res://assets/live3d/tsushima_chief/keg_back.png" id="fb_keg"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -50,6 +51,7 @@ script = ExtResource("fb_script")
 radius = 330.0
 hit = SubResource("Fuse_hit")
 blast_art = ExtResource("fb_art")
+keg_art = ExtResource("fb_keg")
 
 [resource]
 script = ExtResource("1_bf")
