@@ -71,7 +71,7 @@ func test_echo_rings_go_with_inner() -> void:
 
 func test_jeongeum_new_values() -> void:
 	var j := (load(SJ) as HeroData).kit.tap as JeongeumSkill
-	assert_float(j.glyph_scale).is_equal_approx(0.4375, 0.001)  # 12-21 사용자 "정음진 글자 크기 반으로 더 줄여" — 0.875의 0.5배 (그림만)
+	assert_float(j.glyph_scale).is_equal_approx(0.525, 0.001)  # 12-21 사용자 21 폰 "글자 크기 1.2배" — 0.4375 × 1.2 (그림만, 고리 자리는 band_glyph_scale)
 	assert_float(j.band_glyph_scale).is_equal_approx(0.875, 0.001)  # 띠 줄 자리는 예전 크기로 잰다 (줄 수·자리 그대로)
 	assert_float(j.bloom.a).is_greater(0.0)
 	assert_float(j.band_gap).is_greater(0.0)
