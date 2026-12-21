@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/hook_blizzard.png" id="t_bliz"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/spin.png" id="o_spin"]
@@ -151,6 +152,10 @@ strip = ExtResource("t_bliz")
 glow = 0.0
 glow_color = Color(0.7, 0.76, 0.8, 1)
 
+[sub_resource type="Resource" id="Chop_no_core"]
+script = ExtResource("4_stack")
+enabled = false
+
 [sub_resource type="Resource" id="V_chop"]
 script = ExtResource("3_vfx")
 resource_name = "murongxi chop (blizzard)"
@@ -165,6 +170,7 @@ paint_sweep = 0.86
 paint_from = -0.43
 glow = 0.1
 glow_color = Color(0.7, 0.76, 0.8, 1)
+stack = SubResource("Chop_no_core")
 
 [resource]
 script = ExtResource("1_set")
