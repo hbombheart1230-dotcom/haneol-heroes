@@ -201,6 +201,10 @@ glow_color = Color(0.71, 0.75, 0.79, 1)
 decal_layers = 1
 ink_shadow = Color(0.04, 0.04, 0.04, 0.92)
 ink_shadow_size = 1.05
+ground_time = 0.45
+ground_size = 240.0
+ground_art = ExtResource("t_mark")
+ground_color = Color(0.75, 0.8, 0.85, 0.85)
 
 [resource]
 script = ExtResource("1_set")
@@ -217,6 +221,13 @@ fan_fill_tilt = 0.25
 fan_fill_reach = 1.5
 fan_late = SubResource("LateStack")
 art_layers = true
+art_size_mul = {
+ExtResource("o_hook"): 1.5,
+ExtResource("o_snap"): 2.2
+}
+art_life_mul = {
+ExtResource("o_snap"): 1.4
+}
 art_swap = {
 ExtResource("o_slash"): SubResource("V_fan"),
 ExtResource("o_ring"): SubResource("V_gale"),

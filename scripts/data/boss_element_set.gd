@@ -37,6 +37,10 @@ extends Resource
 ## 갈아 끼운 새 그림은 본의 겹 수·먹 그림자·조각 수(decal_layers·ink_shadow·ink_shadow_size·piece_count)로 (12-21 오이당 착지: 원래 decal_layers 0이라
 ## 새 그림이 먹 그림자로만 그려져 검게 보임). false = 원래 그림 값 그대로 (기존 세트 영향 없음).
 @export var art_layers := false
+## 갈아 끼운 그림 크기·머무는 시간 배율 (12-22 효과 볼륨: 와키·구루시마 갈고리·뱃칼이 영웅 3단계의 30%): art_swap과 같은 열쇠 → 배율.
+## 크기 = decal_size·strip_width, 시간 = decal_time·strip_time. 열쇠가 없으면 1.0 (다른 세트 그대로).
+@export var art_size_mul: Dictionary = {}
+@export var art_life_mul: Dictionary = {}
 
 ## 부채꼴 채우기 (12-20 와키 3연 베기, BossFanFill): 지금 그림 초승달이 판정 부채 가운데 줄만 채워 옆이 안전해 보였다 — 같은 초승달을
 ## 부채 반각의 이 몫(+ 쪽 · - 쪽 둘 다)만큼 돌려 옆 칸도 채운다. 비면 안 함 (영웅 FAN_SIZE_K는 그대로).
@@ -74,6 +78,7 @@ const KEEP_SIZE := &"keep_size"
 const OWN_COLOUR := &"own_colour"
 const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral"]
 const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
+const GROUND := ["ground_time", "ground_size", "ground_color", "ground_art"]  # 본에 ground_art가 있을 때만 (친 뒤 남는 바닥 자국)
 const ART_LAYERS := ["decal_layers", "ink_shadow", "ink_shadow_size", "piece_count"]  # art_layers일 때만 (piece_count 12-21 죽림공 낫 고리: 원래 6조각으로 흩어져 새 고리가 끊겼다 다시 굵어짐)
 
 
@@ -97,6 +102,16 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 		if not keep and art_layers:
 			for f in ART_LAYERS:
 				out.set(f, to.get(f))
+		if not keep:
+			if to.ground_art:
+				for f in GROUND:
+					out.set(f, to.get(f))
+			var k: float = art_size_mul.get(key, 1.0)
+			var l: float = art_life_mul.get(key, 1.0)
+			out.decal_size *= k
+			out.strip_width *= k
+			out.decal_time *= l
+			out.strip_time *= l
 		if keep:
 			out.set_meta(KEEP_SIZE, true)  # 크기도 원래대로 (붓 커지기 안 씀)
 		elif art_own_colour:

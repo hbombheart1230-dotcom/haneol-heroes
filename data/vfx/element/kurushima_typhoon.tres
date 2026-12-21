@@ -20,6 +20,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookbite.png" id="t_bite"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_crescent.png" id="t_cres"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_mark.png" id="t_mark"]
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/geyser.png" id="o_geyser"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/atlas_sea.png" id="o_sea"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/slash.png" id="o_slash"]
@@ -145,6 +147,10 @@ glow_color = Color(0.37, 0.42, 0.35, 1)
 decal_layers = 1
 ink_shadow = Color(0.05, 0.07, 0.05, 0.92)
 ink_shadow_size = 1.05
+ground_time = 0.4
+ground_size = 220.0
+ground_art = ExtResource("t_mark")
+ground_color = Color(0.3, 0.38, 0.3, 0.85)
 
 [sub_resource type="Resource" id="V_whirl"]
 script = ExtResource("3_vfx")
@@ -165,11 +171,15 @@ script = ExtResource("3_vfx")
 decal = ExtResource("t_cres")
 paint_sweep = 0.8
 paint_from = -0.4
-glow = 0.15
-glow_color = Color(0.37, 0.42, 0.35, 1)
+glow = 0.2
+glow_color = Color(0.24, 0.3, 0.23, 1)
 decal_layers = 1
-ink_shadow = Color(0.05, 0.07, 0.05, 0.55)
+ink_shadow = Color(0.05, 0.07, 0.05, 0.75)
 ink_shadow_size = 1.05
+ground_time = 0.45
+ground_size = 300.0
+ground_art = ExtResource("t_mark")
+ground_color = Color(0.3, 0.38, 0.3, 0.85)
 
 [sub_resource type="Resource" id="V_cannon"]
 script = ExtResource("3_vfx")
@@ -182,6 +192,21 @@ decal_layers = 1
 ink_shadow = Color(0.05, 0.07, 0.05, 0.55)
 ink_shadow_size = 1.05
 
+[sub_resource type="Resource" id="LateInk"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+ground_time = 1.2
+ground_size = 300
+ground_color = Color(0.3, 0.38, 0.3, 0.85)
+ground_art = ExtResource("t_mark")
+
+[sub_resource type="Resource" id="LateStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
+delays = PackedFloat32Array(0.45)
+sizes = PackedFloat32Array(1.0)
+
 [resource]
 script = ExtResource("1_set")
 element = &"typhoon"
@@ -191,6 +216,21 @@ slam = SubResource("Blast")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 art_layers = true
+fan_fill = PackedFloat32Array(0.55)
+fan_fill_hard = PackedFloat32Array(0.25)
+fan_fill_size = 0.85
+fan_fill_tilt = 0.25
+fan_fill_reach = 1.5
+fan_late = SubResource("LateStack")
+art_size_mul = {
+ExtResource("o_slash"): 1.15,
+ExtResource("o_hook"): 1.5,
+ExtResource("o_bite"): 1.4
+}
+art_life_mul = {
+ExtResource("o_slash"): 1.3,
+ExtResource("o_bite"): 1.3
+}
 art_swap = {
 ExtResource("o_geyser"): SubResource("V_whirl"),
 ExtResource("o_sea"): null,
