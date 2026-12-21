@@ -57,6 +57,14 @@ static func hide_body(e: Node2D) -> void:
 			(c as CanvasItem).visible = false
 
 
+## 다른 적 숨김 (재는 동안만): 대장 판에 남은·새로 나온 졸병의 몸과 바닥 예고 띠(TelegraphOverlap 등, 적이 직접 그림)가
+## 대장 효과로 세어졌다 (시마즈 칼 베기 넓이 169%, 12-22). keep(재는 대장)만 남긴다.
+static func hide_others(tree: SceneTree, keep: Node) -> void:
+	for n in tree.get_nodes_in_group(Enemy.GROUP):
+		if n != keep and n is CanvasItem and (n as CanvasItem).visible:
+			(n as CanvasItem).visible = false
+
+
 ## 바탕(효과 없는 같은 장면)과 지금 화면을 견줘 한 칸을 더한다. 두 그림은 같은 크기.
 func add(img: Image, base: Image) -> Dictionary:
 	var r := measure(img, base)

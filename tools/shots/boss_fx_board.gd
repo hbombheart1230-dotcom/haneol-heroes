@@ -14,6 +14,7 @@ extends SceneTree
 
 const TIMES := [0.05, 0.3, 0.6, 0.9, 1.2, 1.5]
 const COST_FRAMES := 132
+var _vol_keep: Node = null  # HH_FXVOL: 이 대장 말고 다른 적(졸병·소환)은 몸·예고 띠 모두 숨김
 var times: Array = TIMES
 const MAX_MOVES := 5
 ## 영웅 자리 (우두머리 기준): 대부분 기술이 닿는 앞.
@@ -86,6 +87,7 @@ func _run() -> void:
 			await process_frame
 		FxVolumeMeter.freeze_view(main)
 		FxVolumeMeter.hide_body(e)
+		_vol_keep = e
 	var idle: Array = []
 	for i in 60:
 		player.global_position = at
@@ -121,6 +123,7 @@ func _run() -> void:
 		var vn := [0]
 		var tell: FxVolumeMeter = FxVolumeMeter.new() if vol else null  # 예고(빌드업)는 따로: 영웅 기술엔 예고가 없어 비교는 친 뒤만
 		if vol:  # 바탕 = 예고 직전 화면 (대장만, 효과 없음)
+			FxVolumeMeter.hide_others(self, e)
 			await RenderingServer.frame_post_draw
 			vbase = root.get_texture().get_image()
 		e.attack.hold_left = 0.0
@@ -165,6 +168,8 @@ func _run() -> void:
 
 ## 효과 볼륨 한 칸 (2칸마다 = 33ms).
 func _vol(m: FxVolumeMeter, base: Image, n: Array) -> void:
+	if _vol_keep:
+		FxVolumeMeter.hide_others(self, _vol_keep)  # 새로 나온 졸병은 다음 칸부터 숨음 (재는 건 2칸마다)
 	if m and int(n[0]) % 2 == 0:
 		m.add(root.get_texture().get_image(), base)
 	if m:
