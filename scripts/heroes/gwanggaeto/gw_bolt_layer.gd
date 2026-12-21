@@ -16,20 +16,28 @@ const TIP_LEN := 0.1
 const TIP_TOP := 0.15
 const TIP_BOTTOM := 0.3
 ## 꺾인 마디 모서리만 조금 깎는다 (Chaikin 한 번, 깎는 몫 CUT — 번개 지그재그는 남게).
-const SMOOTH := 1
+const SMOOTH := 0
 const CUT := 0.18
 ## 꺾이는 점마다 굵기 배율 범위, 위 → 아래로 가늘어지는 끝 배율.
 const KINK_MIN := 0.45
 const DOWN_K := 0.5
+## 날카롭게 (12-21 사용자 '다듬어 날카롭게 진짜 번개처럼'): 큰 꺾임 수, 꺾임 폭 배율, 굵기 강약 (굵은 마디 · 가는 마디 번갈아).
+const BENDS := Vector2i(3, 5)
+const BEND_AMP := 1.7
+const THICK := Vector2(0.85, 1.0)
+const THIN := Vector2(0.3, 0.42)
+## 먹 뼈대 진하기 하한 (줄기 진하기가 낮아도 먹은 남는다), 흰 심은 꺾이는 점 둘레 이 몫만.
+const INK_FLOOR := 0.85
+const CORE_SPAN := 0.045
 ## 잔가지: 수, 길이(줄기 길이 몫), 굵기 배율, 벌어지는 각(도), 그어지는 시간 몫.
 const BRANCHES := Vector2i(1, 2)
-const BRANCH_LEN := Vector2(0.16, 0.26)
-const BRANCH_W := 0.45
-const BRANCH_DEG := Vector2(24.0, 42.0)
+const BRANCH_LEN := Vector2(0.15, 0.25)
+const BRANCH_W := Vector2(0.2, 0.35)
+const BRANCH_DEG := Vector2(28.0, 50.0)
 const BRANCH_DRAW := 0.5
 ## 흰 빛 심: 굵기·진하기 배율 (FxLayer 번개보다 가늘고 옅게 — 빛은 조금만).
-const CORE_W := 0.5
-const CORE_A := 0.75
+const CORE_W := 0.7
+const CORE_A := 0.9
 
 var _items: Array[Dictionary] = []
 var _drawn := false
@@ -50,25 +58,28 @@ static func of(fx: Node) -> GwBoltLayer:
 ## 줄기 하나: pts = 위 → 아래 꺾은선, w·color·a·sh·shw = FxLayer.add_bolt 값, draw = 그어지는 초, life = 마르는 초, grow = 마를 때 부풂.
 func add(pts: PackedVector2Array, w: float, color: Color, a: float, sh: Color, shw: float, draw: float, life: float,
 		grow: float) -> Dictionary:
+	pts = bends(pts)
 	var kinks := PackedFloat32Array()
-	for i in pts.size():  # 꺾이는 점마다 굵기를 바꾼다 (양 끝은 붓끝이 맡는다)
-		kinks.append(1.0 if i == 0 or i == pts.size() - 1 else VfxRng.range_f(KINK_MIN, 1.0))
+	var thick := VfxRng.f() < 0.7  # 굵은 마디 · 가는 마디 번갈아 (1.0 → 0.4 → 0.85 → 0.3 식)
+	for i in pts.size():
+		kinks.append(VfxRng.range_f(THICK.x, THICK.y) if thick else VfxRng.range_f(THIN.x, THIN.y))
+		thick = not thick
 	var rec := _rec(pts, kinks, w, color, a, sh, shw, draw, life, grow, 0.0)
 	var n := VfxRng.range_i(BRANCHES.x, BRANCHES.y) if pts.size() > 3 else 0
-	var total := float(rec["len"][(rec["len"] as PackedFloat32Array).size() - 1])
-	for b in n:  # 잔가지: 가운데 쪽 꺾인 점에서 아래로 벌어져 나간다
+	var lens: PackedFloat32Array = rec["len"]
+	var total := lens[lens.size() - 1]
+	for b in n:  # 잔가지: 꺾인 점에서 짧고 가늘게, 한 번 꺾여 뻗는다
 		var k := VfxRng.range_i(1, pts.size() - 2)
-		var down := (pts[mini(k + 1, pts.size() - 1)] - pts[k]).normalized()
-		var dir := down.rotated(deg_to_rad(VfxRng.range_f(BRANCH_DEG.x, BRANCH_DEG.y)) * (1.0 if VfxRng.f() < 0.5 else -1.0))
+		var down := (pts[k + 1] - pts[k]).normalized()
+		var sgn := 1.0 if VfxRng.f() < 0.5 else -1.0
+		var dir := down.rotated(deg_to_rad(VfxRng.range_f(BRANCH_DEG.x, BRANCH_DEG.y)) * sgn)
 		var length := total * VfxRng.range_f(BRANCH_LEN.x, BRANCH_LEN.y)
-		var bp := PackedVector2Array([pts[k]])
-		var side := dir.orthogonal()
-		for j in range(1, 4):
-			bp.append(pts[k] + dir * length * j / 3.0 + side * (0.0 if j == 3 else VfxRng.range_f(-0.15, 0.15) * length))
-		var sk := float(k) / (pts.size() - 1)
+		var mid := pts[k] + dir * length * 0.5
+		var bp := PackedVector2Array([pts[k], mid, mid + dir.rotated(-0.5 * sgn) * length * 0.5])
+		var sk := lens[k] / total if total > 0.0 else 0.0
 		var at := draw * (1.0 - sqrt(maxf(1.0 - sk, 0.0)))  # 줄기 앞머리(1-(1-k)²)가 그 점에 닿는 때
-		_rec(bp, PackedFloat32Array([1.0, 0.8, 0.6, 1.0]), w * BRANCH_W, color, a, sh, shw, draw * BRANCH_DRAW,
-			maxf(life - at, 0.05), grow, -at)
+		_rec(bp, PackedFloat32Array([1.0, 0.7, 0.4]), w * VfxRng.range_f(BRANCH_W.x, BRANCH_W.y), color, a, sh, shw,
+			draw * BRANCH_DRAW, maxf(life - at, 0.05), grow, -at)
 	queue_redraw()
 	return rec
 
@@ -76,7 +87,11 @@ func add(pts: PackedVector2Array, w: float, color: Color, a: float, sh: Color, s
 func _rec(pts: PackedVector2Array, kinks: PackedFloat32Array, w: float, color: Color, a: float, sh: Color, shw: float,
 		draw: float, life: float, grow: float, t: float) -> Dictionary:
 	var sm := smooth(pts, SMOOTH)
-	var rec := {"pts": sm, "len": _lengths(sm), "kinks": kinks, "w": w, "color": color, "a": a, "sh": sh, "shw": shw,
+	var lens := _lengths(sm)
+	var ks := PackedFloat32Array()
+	for i in sm.size():
+		ks.append(lens[i] / lens[lens.size() - 1] if lens[lens.size() - 1] > 0.0 else 0.0)
+	var rec := {"pts": sm, "len": lens, "kinks": kinks, "ks": ks if ks.size() == kinks.size() else PackedFloat32Array(), "w": w, "color": color, "a": a, "sh": sh, "shw": shw,
 		"draw": maxf(draw, 0.001), "life": maxf(life, 0.01), "grow": grow, "t": t}
 	_items.append(rec)
 	return rec
@@ -145,7 +160,8 @@ func _draw() -> void:
 					if sh.a <= 0.0:
 						continue
 					width = w * body_w * 2.2 * float(it["shw"])
-					col = Color(sh, sh.a * ba)
+					var base_a := float(it["a"])  # 먹 뼈대는 줄기 진하기가 낮아도 남는다 (마르는 몫만 따른다)
+					col = Color(sh, sh.a * (ba / base_a * maxf(base_a, INK_FLOOR) if base_a > 0.0 else 0.0))
 				"glow":
 					width = w * glow_w * 1.6
 					col = Color(c, ba * glow_a)
@@ -155,6 +171,12 @@ func _draw() -> void:
 				"core":
 					width = w * core_w * 2.4 * CORE_W
 					col = Color(1, 1, 1, ba * CORE_A)
+			if L[1] == "core":  # 흰 심은 꺾이는 점에만 끊어서
+				var ks: PackedFloat32Array = it["ks"]
+				for j in range(1, ks.size() - 1):
+					_strip(pts, cols, uvs, it, maxf(float(lk[0]), ks[j] - CORE_SPAN), minf(float(lk[1]), ks[j] + CORE_SPAN),
+						width, col, true)
+				continue
 			_strip(pts, cols, uvs, it, float(lk[0]), float(lk[1]), width, col, L[0] == InkPaint.STREAK)
 		if pts.is_empty():
 			continue
@@ -220,12 +242,41 @@ static func tip(s: float) -> float:
 ## 굵기 배율 (s = 위 0 → 아래 1): 꺾이는 점마다 바뀐 굵기를 잇고, 위가 굵고 아래로 가늘다. 순수 (시험).
 static func profile(it: Dictionary, s: float) -> float:
 	var k: PackedFloat32Array = it.get("kinks", PackedFloat32Array())
+	var ks: PackedFloat32Array = it.get("ks", PackedFloat32Array())
 	var v := 1.0
-	if k.size() >= 2:
+	if k.size() >= 2 and ks.size() == k.size():  # 꺾이는 점 자리(길이 몫)에 맞춰
+		for j in range(1, ks.size()):
+			if s <= ks[j] or j == ks.size() - 1:
+				var span := ks[j] - ks[j - 1]
+				v = lerpf(k[j - 1], k[j], clampf((s - ks[j - 1]) / span, 0.0, 1.0) if span > 0.0 else 0.0)
+				break
+	elif k.size() >= 2:
 		var x := clampf(s, 0.0, 1.0) * (k.size() - 1)
 		var i := mini(floori(x), k.size() - 2)
 		v = lerpf(k[i], k[i + 1], x - i)
 	return v * lerpf(1.0, DOWN_K, s)
+
+
+## 큰 꺾임 3~5개로 다시 꺾는다: 양 끝 그대로, 꺾임은 좌우 번갈아·간격 들쭉날쭉, 폭은 받은 꺾은선의 가장 큰 벗어남 × BEND_AMP.
+static func bends(pts: PackedVector2Array) -> PackedVector2Array:
+	if pts.size() < 4:
+		return pts
+	var a := pts[0]
+	var b := pts[pts.size() - 1]
+	var side := (b - a).orthogonal().normalized()
+	var amp := 0.0
+	for i in range(1, pts.size() - 1):
+		amp = maxf(amp, absf((pts[i] - a).dot(side)))
+	amp = maxf(amp, a.distance_to(b) * 0.03) * BEND_AMP
+	var n := VfxRng.range_i(BENDS.x, BENDS.y)
+	var sgn := 1.0 if VfxRng.f() < 0.5 else -1.0
+	var out := PackedVector2Array([a])
+	for j in range(1, n + 1):
+		var t := (j + VfxRng.range_f(-0.3, 0.3)) / (n + 1.0)
+		out.append(a.lerp(b, t) + side * sgn * amp * VfxRng.range_f(0.55, 1.0))
+		sgn = -sgn
+	out.append(b)
+	return out
 
 
 ## 꺾은선을 Chaikin으로 둥글게 (끝점은 그대로). 순수 (시험).

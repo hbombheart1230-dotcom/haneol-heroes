@@ -16,6 +16,8 @@ const DOT := preload("res://assets/vfx/brush_splat.png")
 ## ink_ring.png 고리 바깥 끝 = 그림 지름의 이 몫.
 const RING_FILL := 0.94
 ## 앞서 긋기 가장 짧은 시간 (첫 벼락처럼 맞기까지 틈이 없을 때).
+const GOLD := Color(1.0, 0.74, 0.16, 1.0)
+const GOLD_MIX := 0.55
 const MIN_DRAW := 0.08
 ## 원본 → 사본 (판이 바뀌면 StrokeReveal.register가 내보내니 다시 들인다).
 static var _art: Dictionary = {}
@@ -115,7 +117,9 @@ static func line(ctx: SkillContext, v: SkillVfxData, at: Vector2, draw: float) -
 	for i in n + 1:  # FxLayer.add_bolt와 같은 꺾음 (VfxRng 같은 수)
 		var off := 0.0 if i == 0 or i == n else VfxRng.range_f(-v.bolt_jitter, v.bolt_jitter)
 		pts.append(top.lerp(at, float(i) / n) + side * off)
-	var rec := GwBoltLayer.of(ctx.fx).add(pts, v.bolt_width, bs[0], SkillCtxFx.bolt_alpha(ctx, v), bs[1], float(bs[2]),
+	var gold := (bs[0] as Color).lerp(GOLD, GOLD_MIX)  # 황록 → 금황 (먹 위에서 풀빛으로 뜨지 않게)
+	gold.a = (bs[0] as Color).a
+	var rec := GwBoltLayer.of(ctx.fx).add(pts, v.bolt_width, gold, SkillCtxFx.bolt_alpha(ctx, v), bs[1], float(bs[2]),
 		draw, v.bolt_time, grow())
 	SkillCtxFx.accent_arc(ctx, v, top, at, v.bolt_width, v.bolt_time)
 	return rec
