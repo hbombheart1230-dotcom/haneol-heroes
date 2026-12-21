@@ -73,12 +73,14 @@ static func on(fx: EnemyFxSet) -> bool:
 	return fx != null and fx.element_set() != null and BossElementSwitch.is_on()
 
 
-## 원소 획과 같이 그릴 덩어리 그림 (지금 그림의 바람판, 없으면 null).
+## 원소 획과 같이 그릴 덩어리 그림 (지금 그림의 바람판, 없으면 null). 내려찍기는 지금 그림이 빌 때만 쓰인다 (slam_art).
 static func art(fx: EnemyFxSet, d: EnemyAttackData) -> SkillVfxData:
 	if fx == null or fx.element_set() == null or d == null:
 		return null
 	if d.kind == EnemyAttackData.Kind.SHOCKWAVE:
 		return fx.element_set().ring_art
+	if d.kind == EnemyAttackData.Kind.SLAM:
+		return fx.element_set().slam_art
 	return fx.element_set().cone_art if d.kind == EnemyAttackData.Kind.CONE else null
 
 
