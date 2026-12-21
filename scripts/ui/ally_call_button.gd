@@ -43,8 +43,9 @@ func _ready() -> void:
 	add_to_group(SealChoice.BATTLE_TEXT)  # 패 고르기 화면 동안 숨김
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	if main and main.hud and main.hud.badge:  # 영웅 피가 판마다 처음 25% 아래로 (LowHpCue)
-		main.hud.badge.low.low_hp_entered.connect(on_low_hp)
+	var badge: Variant = main.hud.get(&"badge") if main and main.hud else null  # 영웅 피가 판마다 처음 25% 아래로 (LowHpCue; 시험의 가짜 HUD엔 없음)
+	if badge is HeroBadge:
+		(badge as HeroBadge).low.low_hp_entered.connect(on_low_hp)
 
 
 func _enter_tree() -> void:
