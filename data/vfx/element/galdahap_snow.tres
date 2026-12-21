@@ -95,7 +95,7 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_snow")
-width_px = 84.0
+width_px = 110.0
 radius_k = 0.7
 ring_span = Vector2(0.3, 1.05)
 sweep_k = 0.86
@@ -117,7 +117,7 @@ echo_delay = 0.07
 echo_width_k = 0.9
 dust_tex = ExtResource("t_clump")
 dust_size = Vector2(36, 36)
-dust_by_tier = PackedInt32Array(4, 4, 7, 9, 12)
+dust_by_tier = PackedInt32Array(4, 4, 10, 12, 16)
 dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [sub_resource type="Resource" id="V_swing"]
@@ -181,7 +181,7 @@ decal = ExtResource("n_slam")
 paint_sweep = 1.0
 paint_from = 0.0
 decal_time = 0.95
-decal_layers = 2
+decal_layers = 3
 glow = 0.15
 glow_color = Color(0.7, 0.74, 0.78, 1)
 
@@ -194,7 +194,7 @@ decal_size = 230
 decal_grow = 1.12
 decal_time = 2.0
 decal_fade_in = 0.1
-decal_layers = 1
+decal_layers = 2
 art_fill = 0.9
 ground_time = 0
 ground_size = 230
