@@ -86,7 +86,8 @@ static func hide_others(tree: SceneTree, keep: Node) -> void:
 ## 갈고리·포 같은 GiantDeck의 공격 그림은 남긴다. 칸마다 (띠는 아무 때나 새로 뜬다).
 static func _hide_scenery(tree: SceneTree) -> void:
 	for n in tree.root.find_children("*", "CanvasItem", true, false):
-		if n is BossBanner or n is WaveBanner or n is BranchLockBanner or n is SynergyBanner:
+		var sc := n.get_script() as Script
+		if sc and String(sc.get_global_name()).ends_with("Banner"):  # BossBanner·WaveBanner·BranchLockBanner·SynergyBanner …
 			(n as CanvasItem).visible = false
 		elif n is GiantDeck:
 			for k in [&"_high", &"_low"]:
