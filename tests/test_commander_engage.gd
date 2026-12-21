@@ -159,3 +159,14 @@ func test_ring_uses_own_speed() -> void:
 	var v := CommanderEngage.steer(e, _hero(), d, Vector2.ZERO, _now)
 	assert_float(v.length()).is_equal_approx(230.0, 0.01)
 	assert_float(CommanderMovesActs.own_speed(e)).is_equal_approx(230.0, 0.01)
+
+
+## 못 걷는 적장 (고정 거대형, move_speed 0): 둘레·물러남 걸음을 하지 않음.
+func test_immobile_untouched() -> void:
+	var d := _data()
+	var e := _enemy(true)
+	e.move_speed = 0.0
+	e.global_position = Vector2(60, 0)
+	e.attack._cooldown = 2.0
+	assert_vector(CommanderEngage.steer(e, _hero(), d, Vector2.ZERO, _now)).is_equal(Vector2.ZERO)
+	assert_bool(e.has_meta(CommanderMovesActs.STEP)).is_false()

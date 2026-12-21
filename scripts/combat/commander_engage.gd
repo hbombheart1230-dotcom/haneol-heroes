@@ -41,7 +41,7 @@ static func holder() -> int:
 ## 이 적의 걸음을 붙기 차례가 맡나: 칼로 치는 적장이고 다른 특별한 걸음 중이 아님.
 static func applies(e: Enemy) -> bool:
 	var a := e.attack
-	if a == null or a.is_shoot() or e.formation != null or e.data == null or e.data.preferred_range > 0.0:
+	if a == null or a.is_shoot() or e.formation != null or e.data == null or e.data.preferred_range > 0.0 or CommanderMovesActs.own_speed(e) <= 1.0:  # 못 걷는 적장 (고정 거대형)
 		return false
 	if GallopRun.data_of(e) != null or e.has_meta(BossFrameStep.STEP) or BossChaseDash.velocity_of(e) != Vector2.INF:
 		return false
