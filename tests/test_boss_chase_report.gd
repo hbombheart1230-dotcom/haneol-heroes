@@ -24,7 +24,7 @@ const KITE_SLACK := 40.0
 const KEEP_GAP := 800.0
 ## [시험 기준 변경, 메인 승인 12-22] 대장 빠르기 기본이 '보통'(12-21 사용자 '되돌려', 걷기 ×1.0)이 되어 와키는 5초 뒤 800 밖일 수 있다.
 ## 대장 빠르기를 '보통'으로 못 박고 (기본값이 또 바뀌어도 이 시험은 그대로), 물러남은 KITE_LIMIT까지 더 돌려
-## 800 안으로 들어온 첫 시각을 잰다 — KITE_LIMIT 안이면 따라붙은 것으로 본다 ('영영 못 따라옴'만 막음).
+## 5초 뒤 800 안에 처음 든 시각을 잰다 — KITE_LIMIT 안이면 따라붙은 것으로 본다 ('영영 못 따라옴'만 막음).
 const KITE_LIMIT := 8.0
 const SPEED_LEVEL := "res://data/combat/boss_speed/normal.tres"
 
@@ -88,7 +88,7 @@ static func _engaged(sim: BossSim) -> bool:
 	return sim.boss.attack != null and sim.boss.attack.state == EnemyAttack.State.WINDUP
 
 
-## [5초 뒤 거리, 내닫기 횟수, KEEP_GAP 안으로 처음 들어온 초 (KITE_LIMIT까지 못 오면 -1)]
+## [5초 뒤 거리, 내닫기 횟수, KITE_TIME 뒤 KEEP_GAP 안에 처음 든 초 (KITE_LIMIT까지 못 오면 -1)]
 func _kite(id: String, old: bool) -> Array:
 	var sim: BossSim = await _sim(id, old)
 	_place(sim, KITE_FROM)
@@ -102,7 +102,7 @@ func _kite(id: String, old: bool) -> Array:
 		sim.player.set_move_input(Vector2.DOWN)
 		t += STEP
 		var gap := sim.player.global_position.distance_to(sim.boss.global_position)
-		if t_in < 0.0 and gap <= KEEP_GAP:
+		if t_in < 0.0 and t >= KITE_TIME - 0.001 and gap <= KEEP_GAP:  # 500에서 시작하니 5초 뒤부터 센다
 			t_in = t
 		if gap5 < 0.0 and t >= KITE_TIME - 0.001:
 			gap5 = gap
