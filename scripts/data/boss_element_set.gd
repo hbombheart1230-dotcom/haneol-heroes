@@ -34,7 +34,7 @@ extends Resource
 @export var art_swap: Dictionary = {}
 ## 갈아 끼운 새 그림은 제 색 그대로 (12-21 적장 새 그림: 원소 색을 그림에 그려 넣음) — 원래 그림의 띠(ramp)와 벌 틀 띠(frame_ramp)로 다시 칠하지 않는다.
 @export var art_own_colour := false
-## 갈아 끼운 새 그림은 본의 겹 수·먹 그림자(decal_layers·ink_shadow·ink_shadow_size)로 (12-21 오이당 착지: 원래 decal_layers 0이라
+## 갈아 끼운 새 그림은 본의 겹 수·먹 그림자·조각 수(decal_layers·ink_shadow·ink_shadow_size·piece_count)로 (12-21 오이당 착지: 원래 decal_layers 0이라
 ## 새 그림이 먹 그림자로만 그려져 검게 보임). false = 원래 그림 값 그대로 (기존 세트 영향 없음).
 @export var art_layers := false
 
@@ -61,7 +61,7 @@ const KEEP_SIZE := &"keep_size"
 const OWN_COLOUR := &"own_colour"
 const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral"]
 const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
-const ART_LAYERS := ["decal_layers", "ink_shadow", "ink_shadow_size"]  # art_layers일 때만
+const ART_LAYERS := ["decal_layers", "ink_shadow", "ink_shadow_size", "piece_count"]  # art_layers일 때만 (piece_count 12-21 죽림공 낫 고리: 원래 6조각으로 흩어져 새 고리가 끊겼다 다시 굵어짐)
 
 
 func swap_art(v: SkillVfxData) -> SkillVfxData:
