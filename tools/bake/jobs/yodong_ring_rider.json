@@ -3,6 +3,8 @@
   "model": "res://assets/live3d/yodong_rider_horse/model.scn",
   "ortho_size": 2.88,
   "frame": 192,
+  "stride_m": 1.677,
+  "_stride_m": "한 질주 바퀴(0.5833 s)에 몸이 가는 m = 디딘 발굽 2.875 m/s (요동 기병 run_px 191.7 ÷ 160/2.4) × 0.5833, 말 몸은 4군6진 그대로라 두 고리 기마 같음",
   "style": "ink",
   "ink": {
     "inner_line": 0.1,
