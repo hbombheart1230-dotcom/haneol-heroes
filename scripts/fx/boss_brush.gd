@@ -21,7 +21,7 @@ static var _idx := PackedInt32Array()
 
 ## 이 벌의 그림을 붓으로 그리는가.
 static func on(fx: EnemyFxSet) -> bool:
-	return fx != null and fx.element != null and BossElementSwitch.is_on()
+	return fx != null and fx.element_set() != null and BossElementSwitch.is_on()
 
 
 ## v(와 뒤따르는 겹)를 붓 칠함으로 들인다. 그대로 돌려준다.
