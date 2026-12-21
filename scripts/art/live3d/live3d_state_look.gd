@@ -41,8 +41,10 @@ static func apply(model: Node3D, d: Live3DHeroData) -> ShaderMaterial:
 
 ## 뼈대 단위 몸 높이 (발끝 = 가장 낮은 뼈, 머리끝 = 가장 높은 뼈 + 8%). 뼈대가 없으면 (0, 0).
 static func body_span(model: Node3D) -> Vector2:
-	var found := model.find_children("*", "Skeleton3D", true, false)
-	var sk := found[0] as Skeleton3D if not found.is_empty() else null
+	var sk: Skeleton3D = null
+	for f in model.find_children("*", "Skeleton3D", true, false):
+		sk = f as Skeleton3D
+		break
 	if sk == null or sk.get_bone_count() == 0:
 		return Vector2.ZERO
 	var lo := INF

@@ -27,7 +27,7 @@ var c_level: float = 0.0
 static func attach(e: Enemy, l: Live3DHeroData, r: Node) -> GiantAura:
 	if e == null or l == null or l.aura == null or r == null or GameTime.clock.is_valid():
 		return null
-	var old := (e.get_meta(META) if e.has_meta(META) else null) as GiantAura
+	var old := MetaRef.live(e, META) as GiantAura
 	if is_instance_valid(old):
 		return old
 	var g := GiantAura.new()
