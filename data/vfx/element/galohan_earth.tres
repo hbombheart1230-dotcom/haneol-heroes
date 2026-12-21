@@ -159,6 +159,7 @@ ring = SubResource("Ring")
 slam = SubResource("Slam")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
+art_own_colour = true
 art_swap = {
 ExtResource("o_ground"): SubResource("N_ground"),
 ExtResource("o_chop"): SubResource("G_sweep"),

@@ -148,6 +148,7 @@ cone = SubResource("Cone")
 slam = SubResource("Slam")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
+art_own_colour = true
 art_swap = {
 "res://assets/vfx/enemy/shimazu_fx.png@0,0": SubResource("N_aura"),
 "res://assets/vfx/enemy/shimazu_fx.png@512,0": SubResource("N_burst"),

@@ -54,6 +54,7 @@ func _fx(boss: String) -> EnemyFxSet:
 
 func _vfx(tex: Texture2D) -> SkillVfxData:
 	var v := SkillVfxData.new()
+	v.ramp = VfxRamp.new()  # 원래 그림 띠 (새 그림이면 비워져야 함)
 	v.decal = tex
 	v.decal_size = 333.0
 	v.decal_time = 0.77
@@ -85,6 +86,7 @@ func test_kept_art_only_gains_grain() -> void:
 		assert_float(v.decal_size).is_equal(333.0)
 		assert_float(v.decal_time).is_equal(0.77)
 		assert_float(v.glow).is_equal(0.4)
+		assert_object(v.ramp).is_not_null()  # 그림 그대로면 띠도 그대로
 		assert_float(v.paint_sweep).override_failure_message(boss).is_greater(0.0)
 		assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, src)).is_same(v)
 
@@ -100,6 +102,8 @@ func test_new_art_swaps_texture_only() -> void:
 			assert_float(v.decal_size).is_equal(333.0)
 			assert_float(v.decal_time).is_equal(0.77)
 			assert_float(v.paint_sweep).is_greater(0.0)
+			assert_object(v.ramp).is_null()  # 제 색 (벌 틀 띠로 다시 칠하지 않음)
+			assert_bool(v.has_meta(BossElementSet.OWN_COLOUR)).is_true()
 
 
 ## 아틀라스 조각은 자리로 찾는다 (한 아틀라스에 초승달·터짐 고리 — 결이 다름).
