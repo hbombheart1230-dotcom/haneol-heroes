@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3mnfi870bw2v"
-path="res://.godot/imported/ice_stroke.png-961cbf3ac66ee8341cc45c098d523bb2.ctex"
+uid="uid://cwcbfvquq0sgn"
+path="res://.godot/imported/north_lim_spin.png-22f08b25fd4c308ae1af1950af1ab1b5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/enemy/limanju_hero/ice/ice_stroke.png"
-dest_files=["res://.godot/imported/ice_stroke.png-961cbf3ac66ee8341cc45c098d523bb2.ctex"]
+source_file="res://assets/concept/vfx_src/enemy/north_lim_spin.png"
+dest_files=["res://.godot/imported/north_lim_spin.png-22f08b25fd4c308ae1af1950af1ab1b5.ctex"]
 
 [params]
 

@@ -43,12 +43,13 @@ func test_set_is_ice() -> void:
 		assert_object(e.strike_for(k)).is_not_null()
 	assert_object(e.gather).is_not_null()
 	assert_object(e.mark_art).is_null()
-	# 칼 베기·둥근 베기 덩어리 = 지금 초승달의 회청 사본 (같은 모양·크기)
+	# 칼 베기 덩어리 = 지금 초승달의 회청 사본 (같은 모양·크기)
 	assert_object(e.cone_art.decal).is_same(_ice("cut"))
 	assert_float(e.cone_art.decal_size).is_equal(560.0)
-	assert_object(e.ring_art.decal).is_same(_ice("cut"))
+	# 둥근 베기 = 새 얼음 획 고리 1장 (12-21 enemy_art_rules, 초승달 3겹 돌리기 대신), 크기 그대로
+	assert_object(e.ring_art.decal).is_same(_ice("spin"))
 	assert_float(e.ring_art.decal_size).is_equal(440.0)
-	assert_int(e.ring_art.decal_layers).is_equal(3)
+	assert_int(e.ring_art.decal_layers).is_equal(1)
 
 
 ## 남기는 그림: 같은 그림의 회청 사본 + 결, 크기·시간 그대로. 먼 돌진 띠도 같은 띠 사본.
@@ -99,7 +100,7 @@ func test_troops_share_ice() -> void:
 
 ## 색: 얼음 그림·회청 사본에 갈색·보라·빨강이 없고, 순신 쪽빛처럼 짙은 파랑도 없다 (채도 높은 칸 3% 미만).
 func test_palette() -> void:
-	for p in ["ice/ice_stroke", "ice/ice_shard", "ice/cut_ice", "ice/far_ice", "ice/ground_ice", "ice/leap_ice", "ice/hounds_ice"]:
+	for p in ["ice/ice_flurry", "ice/ice_shard", "ice/spin_ice", "ice/cut_ice", "ice/far_ice", "ice/ground_ice", "ice/leap_ice", "ice/hounds_ice"]:
 		var img := (load("res://assets/vfx/enemy/limanju_hero/%s.png" % p) as Texture2D).get_image()
 		img.decompress()
 		var bad := 0

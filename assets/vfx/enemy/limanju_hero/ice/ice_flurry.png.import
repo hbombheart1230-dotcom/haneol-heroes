@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dgxmro88tad6v"
-path="res://.godot/imported/snow_stroke.png-799dfeadc0eb6de71260a91dbebd2721.ctex"
+uid="uid://ddka76538tkyi"
+path="res://.godot/imported/ice_flurry.png-cadf2e7f0c7d2bdb02da38c29a864300.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/enemy/galdahap_hero/snow/snow_stroke.png"
-dest_files=["res://.godot/imported/snow_stroke.png-799dfeadc0eb6de71260a91dbebd2721.ctex"]
+source_file="res://assets/vfx/enemy/limanju_hero/ice/ice_flurry.png"
+dest_files=["res://.godot/imported/ice_flurry.png-cadf2e7f0c7d2bdb02da38c29a864300.ctex"]
 
 [params]
 

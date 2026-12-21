@@ -56,8 +56,11 @@ func test_kept_art_same_picture_drawn_on() -> void:
 		assert_float(v.paint_sweep).override_failure_message(n).is_greater(0.0)
 		assert_float(v.decal_size).is_equal(333.0)
 		assert_float(v.decal_time).is_equal(0.77)
-	# 내려찍기 초승달은 새로에서 뺌 (메인 12-21 A) — 눈발 획만
-	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(_old("slam")))).is_null()
+	# 내려찍기 = 새 눈 획 고리 (12-21 enemy_art_rules) — 크기·시간은 원래 그대로 (판정 끝 = 그림 끝)
+	var sl := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(_old("slam")))
+	assert_object(sl.decal).is_same(load("res://assets/vfx/enemy/galdahap_hero/snow/slam_snow.png"))
+	assert_float(sl.decal_size).is_equal(333.0)
+	assert_float(sl.paint_sweep).is_greater(0.0)
 	var band := SkillVfxData.new()
 	band.strip = _old("hook")
 	band.strip_width = 140.0
@@ -94,7 +97,7 @@ func test_troops_share_snow() -> void:
 
 ## 색: 새로 들인 눈 그림에 보라·빨강·쪽빛이 없다 (불투명한 칸의 3% 미만).
 func test_palette() -> void:
-	for p in ["snow/snow_clump", "snow/snow_stroke"]:
+	for p in ["snow/snow_clump", "snow/snow_flurry", "snow/slam_snow"]:
 		var img := (load("res://assets/vfx/enemy/galdahap_hero/%s.png" % p) as Texture2D).get_image()
 		img.decompress()
 		var bad := 0

@@ -3,17 +3,18 @@
 ; 갈다합 눈 (12-21, 스위치 '대장 원소' 새로, 원소표 12-18): 사임당 틀. 그림은 그대로(모양·색·크기), 나타남·마름만 붓으로.
 ; 예고 기운: 흰 눈발 줄 3(지옥 4)갈래가 밖에서 몸으로 감김. 도끼 내려찍기·사냥 고리·큰 박자 고리: 맞는 자리에서 눈발 한 획(어려움·지옥 둘)이 밖으로 쓸려 나가며 눈 덩이가 튐 (세 갈래는 여러 곳 동시로 읽힘, astra 12-21).
 ; 갈고리 창: 갈고리 띠 그대로 + 띠를 따라 눈발 꼬임. 도끼 휘두르기: 지금 초승달(도끼 자국) 그대로 + 판정 호를 따라 눈발 한 획.
-; 도끼 내려찍기 초승달은 새로에서 뺌 (메인 12-21 A: 틀 두 겹이 다른 각도로 떠 결이 두 곳 — astra FAIL 3번). 눈발 획만 남고, 사임당식 새 그림은 목록에 올림.
+; 도끼 내려찍기 = 새 그림 slam_snow (12-21 enemy_art_rules, 옛 초승달은 두 겹이 두 곳에서 그어져 뺌): 끊어 찍은 눈 획 고리, 3시에서 굵게 시작해 둘레로 가늘어짐. 눈 획 body = snow_flurry (끊어 찍은 짧은 획 띠).
 ; 남기는 그림(초승달 둘·사냥 고리 소용돌이·갈고리 띠)은 결 따라 그어짐. 바닥 눈 자국은 뺌 (부채 가운데에 맞는 순간 같이 떠 '두 곳 동시', astra 12-21).
 ; 색 = 먹 + 회청 + 눈 흰빛 (보라·빨강·쪽빛 없음).
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_stroke.png" id="t_snow"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_flurry.png" id="t_snow"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/swing.png" id="o_swing"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/slam.png" id="o_slam"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/slam_snow.png" id="n_slam"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ring.png" id="o_ring"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/hook.png" id="o_hook"]
 
@@ -172,6 +173,14 @@ strip = ExtResource("o_hook")
 glow = 0.0
 glow_color = Color(0.7, 0.74, 0.78, 1)
 
+[sub_resource type="Resource" id="V_slam"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_slam")
+paint_sweep = 1.0
+paint_from = 0.0
+glow = 0.15
+glow_color = Color(0.7, 0.74, 0.78, 1)
+
 [resource]
 script = ExtResource("1_set")
 element = &"snow"
@@ -183,7 +192,7 @@ gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 art_swap = {
 ExtResource("o_swing"): SubResource("V_swing"),
-ExtResource("o_slam"): null,
+ExtResource("o_slam"): SubResource("V_slam"),
 ExtResource("o_ring"): SubResource("V_ring"),
 ExtResource("o_hook"): SubResource("V_hook")
 }
