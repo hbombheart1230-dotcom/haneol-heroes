@@ -125,7 +125,7 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 [sub_resource type="Resource" id="Flag"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-width_px = 110.0
+width_px = 130.0
 radius_k = 0.7
 ring_span = Vector2(0.5, 0.8)
 vary = 1.0
@@ -148,7 +148,7 @@ dust_tex = ExtResource("t_dust")
 dust_size = Vector2(50, 18)
 dust_by_tier = PackedInt32Array(6, 6, 8, 12, 12)
 dust_tint = Color(1, 1, 1, 0.9)
-width_by_tier = PackedFloat32Array(1, 1, 1, 1.2, 1.3)
+width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 
 [sub_resource type="Resource" id="V_fan"]
 script = ExtResource("3_vfx")
