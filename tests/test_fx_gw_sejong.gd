@@ -130,3 +130,10 @@ func test_constellation_has_link_light() -> void:
 	assert_object(c.link_light).is_not_null()
 	assert_object(c.link_light.link.strip_light).is_not_null()
 
+
+
+## 12-21 사용자 '정음진 도는 게 빠르다' (메인 B안): 가운데 판정 고리 3.2 → 1.9 rad/s, 바깥·띠 줄도 같은 비율. 맞는 간격 hit_interval 0.5 그대로.
+func test_jeongeum_spin_slower() -> void:
+	var j := (load("res://data/heroes/sejong.tres") as HeroData).kit.tap as JeongeumSkill
+	assert_float(j.spin).is_equal_approx(1.9, 0.001)
+	assert_float(j.hit_interval).is_equal_approx(0.5, 0.001)

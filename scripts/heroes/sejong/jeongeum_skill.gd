@@ -7,6 +7,9 @@ extends SkillDef
 @export var duration: float = 4.0
 @export var damage: int = 10
 @export var hit_interval: float = 0.5
+## 고리 회전 (rad/s, 가운데 판정 고리 기준). 바깥 고리·띠 줄은 같은 비율 (예전 고정 3.2). 12-21 사용자 '정음진 도는 게 빠르다' → 1.9:
+## 적마다 hit_interval(0.5초)이 맞는 간격을 정해 늦춰도 맞는 수는 거의 같다 (글자 6개가 둘레 80%를 덮음, 계산 +1~2%).
+@export var spin: float = 3.2
 ## 0보다 크면 펼쳐지는 순간 고리 안 적을 이만큼(px) 바깥으로 날린다 (큰 기술 = 크게 날림, EnemyLaunch).
 @export var launch_px: float = 0.0
 ## 고리 밑에 깔리는 정음 자모 그림 (함께 돈다). 비우면 원판 없이 ring_color 얇은 붓 고리만 (세종 12-15 '나').
@@ -99,11 +102,11 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 				ComboSteps.push_out(en, center, launch_px, 0.0)
 	if max_rings > 0:
 		_trim(ctx, max_rings - (2 if outer_radius > 0.0 else 1))
-	var inner := _ring(ctx, radius, 3.2, center, follow)
+	var inner := _ring(ctx, radius, spin, center, follow)
 	if burst_glyphs > 0:
 		inner.finale = func(at: Vector2) -> void: burst(ctx, at)
 	if outer_radius > 0.0:  # 바깥 고리는 가운데 적을 따로 치지 않는다 (두 겹이어도 가운데 적은 한 번씩)
-		_ring(ctx, outer_radius, -2.4, center, follow).hit_core = false
+		_ring(ctx, outer_radius, -spin * 0.75, center, follow).hit_core = false
 	echo_rings(ctx, inner, center, follow)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.3, fx_color)
@@ -120,7 +123,7 @@ func cast_point(ctx: SkillContext) -> Vector2:
 	return SkillAim.point(ctx) if SkillAim.enabled(ctx) else ctx.player.global_position
 
 
-func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D) -> OrbitGlyphs:
+func _ring(ctx: SkillContext, r: float, turn: float, at: Vector2, follow: Node2D) -> OrbitGlyphs:
 	var o := OrbitGlyphs.new()
 	o.ctx = ctx
 	o.follow = follow
@@ -129,13 +132,13 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 	o.duration = duration
 	o.damage = damage
 	o.hit_interval = hit_interval
-	o.spin_speed = spin
+	o.spin_speed = turn
 	o.art = ring_art
 	o.glyph_color = glyph_color
 	o.ring_color = ring_color
 	o.over_z = over_z
 	o.glyph_scale = glyph_scale
-	o.write_sfx = write_sfx if spin > 0.0 else &""  # 바깥 고리는 소리 없이 (두 번 울리지 않게)
+	o.write_sfx = write_sfx if turn > 0.0 else &""  # 바깥 고리는 소리 없이 (두 번 울리지 않게)
 	o.write_pitch_step = write_pitch_step
 	o.glyph_radius = glyph_hit_radius
 	o.boss_soft = boss_soft
@@ -173,11 +176,11 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 			_band_row(o, o.glyphs, 0.0, k + 1)
 			o.row_line = band_line
 		o.duration = duration
-		o.spin_speed = -3.2 * 0.75 if k % 2 == 0 else 3.2 * 0.6
+		o.spin_speed = -spin * 0.75 if k % 2 == 0 else spin * 0.6
 		o.glyph_color = glyph_color
 		if band_gap > 0.0:  # 띠: 한 덩어리로 같이 돌고, 바깥 줄은 옅게
 			if band_same_spin:
-				o.spin_speed = 3.2
+				o.spin_speed = spin
 			o.glyph_color = Color(glyph_color, glyph_color.a * _stage_f(band_alpha_by_stage, band_alpha))
 		o.ring_color = Color(ring_color, 0.0 if band_gap > 0.0 else ring_color.a * 0.6)  # 띠는 얇은 고리 하나만
 		o.over_z = over_z
