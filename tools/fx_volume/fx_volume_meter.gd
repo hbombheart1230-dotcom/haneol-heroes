@@ -17,6 +17,8 @@ const PART_MIN := 0.002
 
 var dt := 1.0 / 30.0
 var rows: Array[Dictionary] = []
+static var _held_cam: Camera2D  # hold_view가 칸마다 다시 세울 카메라·자리 (center를 준 freeze_view만)
+static var _held_at := Vector2.ZERO
 var _peak_img: Image
 var _peak_base: Image
 
@@ -33,10 +35,9 @@ static func freeze_view(main: Node, center := Vector2.INF) -> void:
 	var at := cam.get_screen_center_position()
 	if center != Vector2.INF:
 		at = center
-		cam.limit_left = -10000000
-		cam.limit_top = -10000000
-		cam.limit_right = 10000000
-		cam.limit_bottom = 10000000
+		_held_cam = cam
+		_held_at = center
+		_unlimit(cam)
 	cam.position_smoothing_enabled = false
 	cam.top_level = true
 	cam.global_position = at
@@ -72,6 +73,22 @@ static func hide_others(tree: SceneTree, keep: Node) -> void:
 	for n in tree.get_nodes_in_group(Enemy.GROUP):
 		if n != keep and n is CanvasItem and (n as CanvasItem).visible:
 			(n as CanvasItem).visible = false
+
+
+## 칸마다 (대장 판): 어려움 판 등에서 무대가 카메라 끝 제한·자리를 다시 놓아 싸움이 화면 밖으로 밀렸다 (명량 12-22) — 다시 세움.
+static func hold_view() -> void:
+	if _held_cam == null or not is_instance_valid(_held_cam):
+		return
+	_unlimit(_held_cam)
+	_held_cam.global_position = _held_at
+	_held_cam.offset = Vector2.ZERO
+
+
+static func _unlimit(cam: Camera2D) -> void:
+	cam.limit_left = -10000000
+	cam.limit_top = -10000000
+	cam.limit_right = 10000000
+	cam.limit_bottom = 10000000
 
 
 ## 바탕(효과 없는 같은 장면)과 지금 화면을 견줘 한 칸을 더한다. 두 그림은 같은 크기.

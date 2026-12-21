@@ -124,6 +124,7 @@ func _run() -> void:
 		var tell: FxVolumeMeter = FxVolumeMeter.new() if vol else null  # 예고(빌드업)는 따로: 영웅 기술엔 예고가 없어 비교는 친 뒤만
 		if vol:  # 바탕 = 예고 직전 화면 (대장만, 효과 없음)
 			FxVolumeMeter.hide_others(self, e)
+			FxVolumeMeter.hold_view()
 			await RenderingServer.frame_post_draw
 			vbase = root.get_texture().get_image()
 		e.attack.hold_left = 0.0
@@ -169,7 +170,8 @@ func _run() -> void:
 ## 효과 볼륨 한 칸 (2칸마다 = 33ms).
 func _vol(m: FxVolumeMeter, base: Image, n: Array) -> void:
 	if _vol_keep:
-		FxVolumeMeter.hide_others(self, _vol_keep)  # 새로 나온 졸병은 다음 칸부터 숨음 (재는 건 2칸마다)
+		FxVolumeMeter.hide_others(self, _vol_keep)
+		FxVolumeMeter.hold_view()  # 새로 나온 졸병은 다음 칸부터 숨음 (재는 건 2칸마다)
 	if m and int(n[0]) % 2 == 0:
 		m.add(root.get_texture().get_image(), base)
 	if m:
