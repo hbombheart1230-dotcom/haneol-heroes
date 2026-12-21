@@ -154,6 +154,8 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			rows.append(_calls())
 			_clip(clip, cdir, cn)
+			if vol:
+				FxVolumeMeter.show_tell(e, false)  # 칸마다: 친 뒤 새로 뜬 이어치기·다음 기술 예고도 (다음 칸부터)
 			_vol(vol, vbase, vn)
 			if shot < times.size() and f >= int(round(float(times[shot]) * 60.0)):
 				root.get_texture().get_image().save_png("%s/m%d_%d.png" % [out, mi, shot])

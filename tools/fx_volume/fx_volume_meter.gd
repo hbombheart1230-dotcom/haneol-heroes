@@ -97,7 +97,7 @@ static func _hide_scenery(tree: SceneTree) -> void:
 
 
 ## 대장 자기 예고 보이기/숨기기: 몸을 숨겨도 예고 테(TelegraphRim 자식)와 원거리 예고 층(RangedTelegraphLayer)은 따로 그린다.
-## 예고 동안(FXVOL tell)은 보이고, 친 뒤(영웅과 비교하는 줄)는 숨긴다 — 와키 갈고리 peak가 다음 예고 부채를 셌다 (12-22).
+## 예고 동안(FXVOL tell)은 보이고, 친 뒤(영웅과 비교하는 줄)는 숨긴다 — 와키 갈고리 peak가 다음 예고 부채를, 갈로한 말 돌진이 양옆 띠를 셌다 (12-22).
 static func show_tell(e: Node, on: bool) -> void:
 	var rim := e.get_node_or_null(^"TelegraphRim") as CanvasItem
 	if rim:
@@ -105,7 +105,7 @@ static func show_tell(e: Node, on: bool) -> void:
 	var parent := e.get_parent()
 	if parent:
 		for c in parent.get_children():
-			if c is RangedTelegraphLayer:
+			if c is RangedTelegraphLayer or c is BossMark:  # BossMark 띠·판자(갈로한 말발굽 양옆 띠)도 대장 예고 모양 — 터지는 물기둥 등 효과 그림은 따로 노드라 남는다
 				(c as CanvasItem).visible = on
 
 
