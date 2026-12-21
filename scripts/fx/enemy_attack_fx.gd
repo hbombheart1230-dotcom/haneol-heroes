@@ -199,7 +199,7 @@ static func windup(e: Enemy) -> void:
 	if v and PilsalThreat.hides_tell(e.attack):
 		v = null  # 답 못 한 '반드시 맞는' 칼: 예고 꾸밈 고리도 감춤 — 어둠이 대신 (boss-rush-match 12-17 규칙 ①, 종류 가리지 않음)
 	var sc := _scale(e, fx)
-	if v and BossElementFx.gather(e, fx, _tier_of(e, d, fx), sc):  # 대장 원소 예고 기운 (몸으로 모여드는 바람 줄)
+	if v and BossElementFx.gather(e, fx, _tier_of(e, d, fx), sc) and not BossElementFx.keeps_art(fx):  # 대장 원소 예고 기운 (그림 그대로면 위에 더함)
 		v = null
 	if v:
 		play(v, plan(EnemyFxSet.Slot.WINDUP, d, e.global_position, e.attack.target_point, e.attack.aim_dir, sc, _body(e)), sc)
@@ -242,7 +242,7 @@ static func strike(e: Enemy) -> void:
 		sp.erase("keep_size")
 	if fx and sp.has("w"):  # 띠 폭 배율 (쇠사슬처럼 굵은 그림)
 		sp["w"] = float(sp["w"]) * fx.strip_width_k
-	if BossElementFx.strike(e, d, fx, origin, t, sc) and BossElementFx.replaces_art(d):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
+	if BossElementFx.strike(e, d, fx, origin, t, sc) and BossElementFx.replaces_art(d) and not BossElementFx.keeps_art(fx):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)  # 덩어리는 지금 그림의 바람판 (없으면 획만)
 	play(BossBrush.adopt(s, fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0)  # 붓: 지금 그림이 그어지며
 	BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)

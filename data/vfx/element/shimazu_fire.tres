@@ -1,0 +1,138 @@
+[gd_resource type="Resource" script_class="BossElementSet" format=3]
+
+; 시마즈 불 (12-21, 스위치 '대장 원소' 새로, 사용자 '그림은 그대로 두고 효과만 사임당식'): 지금 그림(청백 불 연기·초승달·판자 고리·말뚝)은
+; 모양·색·크기 그대로 두고 나타나는 방식만 붓 결(paint_*)로 — 초승달은 한 끝 → 다른 끝, 고리·터짐은 안 → 밖. 그 위에 불 획을 더함 (keep_art).
+; 예고 기운: 불 혀 3(지옥 4)갈래가 밖에서 몸으로. 부채꼴 베기: 판정 호를 따라 타오르는 한 획. 내려찍기(반지름 있는 것): 맞는 자리에서 불 혀가 밖으로.
+; 불 획 = 와키 바람 획(wind_stroke)을 밝기 뒤집어 불빛으로 다시 칠한 사본 element/fire_stroke.png (먹 심 → 흰 뜨거운 심, 가장자리 주황 → 그을음). 불씨 = parts/ember_1. 빨강·보라 없음.
+; 판정·박자·수치·예고 모양 그대로, 반격 박자 띠(PilsalCounterFill) 손대지 않음.
+
+[ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/fire_stroke.png" id="t_fire"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_1.png" id="t_ember"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/cut.png" id="o_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/slash.png" id="o_slash"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/break_ring.png" id="o_break"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/planks_ring.png" id="o_planks"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/siege.png" id="o_siege"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/post.png" id="o_post"]
+
+[sub_resource type="Resource" id="Gather"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_fire")
+width_px = 100.0
+radius_k = 0.5
+ring_span = Vector2(1.0, 0.15)
+sweep_k = 1.0
+vary = 0.3
+tail_w = 0.5
+tip_w = 0.3
+tint = Color(1, 1, 1, 0.95)
+grow = 1.0
+start_k = 0.0
+draw_on = 0.24
+hold = 0.04
+dry = 0.16
+thin_to = 0.6
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Cone"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_fire")
+width_px = 100.0
+radius_k = 0.92
+sweep_k = 0.95
+tail_w = 0.5
+tip_w = 0.3
+tint = Color(1, 1, 1, 0.95)
+grow = 1.2
+start_k = 0.0
+draw_on = 0.24
+hold = 0.1
+dry = 0.3
+thin_to = 0.8
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+echo_delay = 0.07
+echo_width_k = 0.6
+dust_tex = ExtResource("t_ember")
+dust_size = Vector2(40, 40)
+dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
+dust_speed = Vector2(60, 140)
+dust_life = Vector2(0.35, 0.6)
+dust_tint = Color(1, 1, 1, 0.9)
+
+[sub_resource type="Resource" id="Slam"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_fire")
+width_px = 60.0
+radius_k = 0.7
+ring_span = Vector2(0.3, 1.0)
+sweep_k = 1.0
+vary = 0.25
+tail_w = 0.45
+tip_w = 0.3
+tint = Color(1, 1, 1, 0.95)
+grow = 1.15
+start_k = 0.0
+draw_on = 0.24
+hold = 0.06
+dry = 0.2
+travel = 0.3
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+echo_delay = 0.07
+echo_width_k = 0.9
+dust_tex = ExtResource("t_ember")
+dust_size = Vector2(36, 36)
+dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
+dust_speed = Vector2(50, 120)
+dust_life = Vector2(0.35, 0.6)
+dust_tint = Color(1, 1, 1, 0.9)
+
+[sub_resource type="Resource" id="G_sweep"]
+script = ExtResource("3_vfx")
+paint_sweep = 0.86
+paint_from = -0.43
+
+[sub_resource type="Resource" id="G_round"]
+script = ExtResource("3_vfx")
+paint_sweep = 1.0
+paint_from = 0.0
+
+[sub_resource type="Resource" id="G_out"]
+script = ExtResource("3_vfx")
+paint_sweep = 1.0
+paint_from = 0.2
+paint_out = true
+
+[sub_resource type="Resource" id="G_burst"]
+script = ExtResource("3_vfx")
+paint_sweep = 1.0
+paint_from = 0.1
+paint_out = true
+
+[resource]
+script = ExtResource("1_set")
+element = &"fire"
+keep_art = true
+cone = SubResource("Cone")
+slam = SubResource("Slam")
+gather = SubResource("Gather")
+gather_r = Vector2(130, 40)
+art_swap = {
+"res://assets/vfx/enemy/shimazu_fx.png@0,0": SubResource("G_round"),
+"res://assets/vfx/enemy/shimazu_fx.png@512,0": SubResource("G_burst"),
+"res://assets/vfx/enemy/shimazu_fx.png@0,512": SubResource("G_sweep"),
+ExtResource("o_cut"): SubResource("G_sweep"),
+ExtResource("o_slash"): SubResource("G_sweep"),
+ExtResource("o_break"): SubResource("G_round"),
+ExtResource("o_planks"): SubResource("G_round"),
+ExtResource("o_siege"): SubResource("G_round"),
+ExtResource("o_post"): SubResource("G_round")
+}
