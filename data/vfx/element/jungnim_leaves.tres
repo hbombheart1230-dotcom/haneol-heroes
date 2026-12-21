@@ -58,6 +58,7 @@ element = &"leaves"
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
 art_own_colour = true
+art_layers = true
 art_swap = {
 ExtResource("o_reap"): SubResource("V_reap")
 }

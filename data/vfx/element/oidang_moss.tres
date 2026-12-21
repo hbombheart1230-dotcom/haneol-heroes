@@ -101,6 +101,7 @@ paint_from = 0.22
 paint_out = true
 glow = 0.0
 glow_color = Color(0.34, 0.37, 0.24, 1)
+piece_count = 4
 
 [sub_resource type="Resource" id="V_fan"]
 script = ExtResource("3_vfx")
@@ -110,6 +111,7 @@ paint_from = -0.19
 paint_out = false
 glow = 0.0
 glow_color = Color(0.34, 0.37, 0.24, 1)
+piece_count = 4
 
 [sub_resource type="Resource" id="V_land"]
 script = ExtResource("3_vfx")
