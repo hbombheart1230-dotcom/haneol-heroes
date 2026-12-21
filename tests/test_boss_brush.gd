@@ -145,3 +145,7 @@ func test_frame_layers_keep_grain() -> void:
 	assert_float(to.paint_sweep).is_equal(1.0)
 	assert_float(to.paint_spiral).is_equal(0.45)
 	assert_float(to.paint_from).is_equal(0.1)
+	assert_bool(to.has_meta(BossElementSet.KEEP_SIZE)).is_false()
+	v.set_meta(BossElementSet.KEEP_SIZE, true)  # 그림 그대로 둔 것은 겹도 원래 크기
+	BossFxFrame._grain(to, v)
+	assert_bool(to.has_meta(BossElementSet.KEEP_SIZE)).is_true()

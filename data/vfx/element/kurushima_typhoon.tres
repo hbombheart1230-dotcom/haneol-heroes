@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="BossElementSet" format=3]
 
 ; 구루시마 태풍 (12-20, 스위치 '대장 원소' 새로, 사용자 '물결을 바람으로'): 사임당 틀. 바다 물결 그림은 비 실은 태풍으로 바꾸고,
-; 남기는 그림(포 터짐·갈고리 띠·갈고리 물림)은 회록으로 다시 칠해 붓으로 그어지며 나타나게 (결 paint_*).
+; 남기는 그림: 갈고리 띠·물림은 회록으로 다시 칠해, 포 터짐·구덩이는 원래 그림 그대로(V_keep, 사용자 12-21 '다') 붓으로 그어지며 나타나게 (결 paint_*).
 ; 예고 기운: 비바람 줄 3(지옥 4)갈래가 밖에서 몸으로 감김. 뱃칼 베기: 판정 호를 따라 비바람 쓸기 (물결 초승달·물 베임 뺌).
-; 화포 한 방: 포 터짐 고리가 나선으로 그어지고 비바람 3(4)갈래가 쓸려 나감 (구덩이는 뺌 — 두 장이 따로 그어지면 통째 원판으로 읽힘, astra 12-20). 뱃전 갈고리: 쇠사슬 띠 + 띠를 따라 비바람 줄.
+; 화포 한 방: 원래 포 터짐·구덩이 그림이 나선으로 그어지고 비바람 3(4)갈래가 쓸려 나감. 뱃전 갈고리: 쇠사슬 띠 + 띠를 따라 비바람 줄.
 ; 물기둥(물때 표시·단계 넘김)은 회오리로. 색 = 먹 + 회록(#5E6B5A~#B8C2B4) + 비 흰빛 (청록·보라·빨강 없음).
-; art_swap: 지금 그림의 몸 그림 → 원소 본 (크기·시간은 원래 그림 그대로, null = 뺌).
+; art_swap: 지금 그림의 몸 그림 → 원소 본 (크기·시간은 원래 그림 그대로, null = 뺌, 본에 그림 없음 = 그림 그대로 결만).
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
@@ -147,6 +147,13 @@ decal_spin = 1.6
 glow = 0.0
 glow_color = Color(0.37, 0.42, 0.35, 1)
 
+[sub_resource type="Resource" id="V_keep"]
+script = ExtResource("3_vfx")
+paint_sweep = 1.0
+paint_from = 0.0
+paint_out = false
+paint_spiral = 0.6
+
 [resource]
 script = ExtResource("1_set")
 element = &"typhoon"
@@ -159,8 +166,8 @@ art_swap = {
 ExtResource("o_geyser"): SubResource("V_whirl"),
 ExtResource("o_sea"): null,
 ExtResource("o_slash"): null,
-ExtResource("o_ground"): null,
-ExtResource("o_cannon"): null,
+ExtResource("o_ground"): SubResource("V_keep"),
+ExtResource("o_cannon"): SubResource("V_keep"),
 ExtResource("o_hook"): SubResource("V_hook"),
 ExtResource("o_bite"): SubResource("V_bite")
 }

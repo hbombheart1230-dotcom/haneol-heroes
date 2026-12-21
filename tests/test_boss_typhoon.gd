@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 구루시마 태풍 (12-20 사용자 '물결을 바람으로'): 물결 그림은 바람으로 갈아 끼우고, 남기는 그림은 붓으로 그어지며 나타난다.
 ## 크기·시간·판정은 원래 그림 그대로, 스위치 지금이면 아무것도 바뀌지 않는다.
 
-const WATER := ["geyser", "atlas_sea", "slash"]  # + 화포 cannon_ground·cannon 뺌
+const WATER := ["geyser", "atlas_sea", "slash"]
 const KEPT := ["hook_band", "hook_bite"]  # 화포 구덩이·포 터짐은 새로에서 뺌 (태풍 획만)
 
 var _was := false
@@ -53,8 +53,29 @@ func test_no_water_left() -> void:
 	atl.atlas = _old("atlas_sea")
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.IMPACT, _vfx(atl))).is_null()
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(_old("slash")))).is_null()
-	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.IMPACT, _vfx(_old("cannon_ground")))).is_null()  # 화포: 태풍 획만 (여러 갈래 그림은 원판으로 읽힘)
-	assert_object(BossElementFx.swap_any(fx, _vfx(_old("cannon")))).is_null()
+
+
+## 화포 (사용자 12-21 '다'): 원래 포 터짐 그림 그대로 — 모양·색·크기 유지, 나선으로 그어지며 나타남만.
+func test_cannon_art_kept_spiral() -> void:
+	BossElementSwitch.set_on(true)
+	var fx := _fx()
+	for n in ["cannon", "cannon_ground"]:
+		var src := _vfx(_old(n))
+		src.glow = 0.6
+		src.glow_color = Color(1, 0.96, 0.9)
+		src.decal_spin = 0.4
+		var v := BossElementFx.swap_any(fx, src)
+		assert_object(v).is_not_null()
+		assert_object(v.decal).is_same(src.decal)
+		assert_float(v.glow).is_equal(0.6)
+		assert_object(v.glow_color).is_equal(Color(1, 0.96, 0.9))
+		assert_float(v.decal_spin).is_equal(0.4)
+		assert_float(v.decal_size).is_equal(src.decal_size)
+		StrokeReveal.adopt(v, BossBrush.KEY)
+		assert_bool(v.duplicate().has_meta(BossElementSet.KEEP_SIZE)).is_true()  # 겹 사본도
+		assert_float(BossBrush.grow_of(v, 1.2)).is_equal(1.2)  # 붓 커지기 대신 원래 커지기
+		assert_float(v.paint_spiral).is_greater(0.0)
+		assert_float(v.paint_sweep).is_greater(0.0)
 
 
 ## 남기는 그림: 회록으로 다시 칠한 같은 그림 + 결(paint_*) — 붓으로 그어지며 나타남. 크기·시간은 원래 그대로.

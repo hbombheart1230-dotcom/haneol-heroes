@@ -60,6 +60,11 @@ var _swapped := {}  # 원래 그림 → 갈아 끼운 사본 (붙잡아 두니 i
 
 
 ## 원래 그림 v를 원소 그림으로 (art_swap에 없으면 v 그대로, 값이 null이면 null).
+const KEEP_SIZE := &"keep_size"
+const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral"]
+const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
+
+
 func swap_art(v: SkillVfxData) -> SkillVfxData:
 	if v == null or art_swap.is_empty():
 		return v
@@ -72,9 +77,12 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 	var out: SkillVfxData = _swapped.get(v)
 	if out == null:
 		out = v.duplicate() as SkillVfxData
-		for f in ["decal", "strip", "paint_sweep", "paint_from", "paint_out", "paint_spiral", "decal_spin", "glow_color",
-				"glow"]:
+		# 본에 그림이 없으면 '그림은 그대로, 나타남만' (사용자 12-21): 결만 옮긴다.
+		var keep := to.decal == null and to.strip == null
+		for f in GRAIN if keep else GRAIN + ART:
 			out.set(f, to.get(f))
+		if keep:
+			out.set_meta(KEEP_SIZE, true)  # 크기도 원래대로 (붓 커지기 안 씀)
 		_swapped[v] = out
 	return out
 
