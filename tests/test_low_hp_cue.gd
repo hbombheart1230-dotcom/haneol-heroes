@@ -97,3 +97,28 @@ func test_badge_buzzes_through_haptics_only_when_setting_is_on() -> void:
 	GameSettings.haptics_enabled = was
 	p.health.free()
 	p.free()
+
+
+## 함께 싸우기·아군 지원 다시 채우기용: 판마다 처음 25% 아래로 떨어질 때 한 번만 (다시 올라갔다 떨어져도, 쿨이 지나도 다시 안 냄).
+func test_low_hp_entered_fires_once_per_run_with_the_first_buzz() -> void:
+	var c := _cue()
+	var got := [0]
+	c.low_hp_entered.connect(func() -> void: got[0] += 1)
+	_run(c, 0.6, 1.0)
+	assert_int(got[0]).is_equal(0)
+	assert_bool(c.entered).is_false()
+	var buzz := c.tick(0.016, 0.2)
+	assert_bool(buzz).is_true()  # 첫 진동과 같은 프레임
+	assert_int(got[0]).is_equal(1)
+	assert_bool(c.entered).is_true()
+	_run(c, 0.2, 2.0)
+	_run(c, 0.4, c.data.low_buzz_rearm + 1.0)
+	assert_int(_run(c, 0.2, 1.0)).is_equal(1)  # 진동은 쿨 뒤 다시
+	assert_int(got[0]).is_equal(1)  # 신호는 판에 한 번
+	var fresh := _cue()  # 새 판
+	var got2 := [0]
+	fresh.low_hp_entered.connect(func() -> void: got2[0] += 1)
+	_run(fresh, 0.0, 0.5)  # 쓰러짐(0%)은 아님
+	assert_int(got2[0]).is_equal(0)
+	_run(fresh, 0.1, 0.5)
+	assert_int(got2[0]).is_equal(1)
