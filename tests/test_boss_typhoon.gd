@@ -48,7 +48,7 @@ func test_no_water_left() -> void:
 	var fx := _fx()
 	var whirl := BossElementFx.swap_any(fx, _vfx(_old("geyser")))
 	assert_object(whirl).is_not_null()
-	assert_str(whirl.decal.resource_path).contains("typhoon_vortex")
+	assert_str(whirl.decal.resource_path).contains("typhoon_whirl")
 	var atl := AtlasTexture.new()
 	atl.atlas = _old("atlas_sea")
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.IMPACT, _vfx(atl))).is_null()
@@ -56,27 +56,17 @@ func test_no_water_left() -> void:
 	assert_str(cres.decal.resource_path).contains("typhoon_crescent")
 
 
-## 화포 (사용자 12-21 '다'): 원래 포 터짐 그림 그대로 — 모양·색·크기 유지, 나선으로 그어지며 나타남만.
-func test_cannon_art_kept_spiral() -> void:
+## 화포 (12-21 새 그림): 포 터짐 → 그을음 한 획 (크기·시간 원래대로, 둘레 결), 구덩이는 뺌 (한 순간 큰 그림 1장).
+func test_cannon_new_scorch() -> void:
 	BossElementSwitch.set_on(true)
 	var fx := _fx()
-	for n in ["cannon", "cannon_ground"]:
-		var src := _vfx(_old(n))
-		src.glow = 0.6
-		src.glow_color = Color(1, 0.96, 0.9)
-		src.decal_spin = 0.4
-		var v := BossElementFx.swap_any(fx, src)
-		assert_object(v).is_not_null()
-		assert_object(v.decal).is_same(src.decal)
-		assert_float(v.glow).is_equal(0.6)
-		assert_object(v.glow_color).is_equal(Color(1, 0.96, 0.9))
-		assert_float(v.decal_spin).is_equal(0.4)
-		assert_float(v.decal_size).is_equal(src.decal_size)
-		StrokeReveal.adopt(v, BossBrush.KEY)
-		assert_bool(v.duplicate().has_meta(BossElementSet.KEEP_SIZE)).is_true()  # 겹 사본도
-		assert_float(BossBrush.grow_of(v, 1.2)).is_equal(1.2)  # 붓 커지기 대신 원래 커지기
-		assert_float(v.paint_spiral).is_greater(0.0)
-		assert_float(v.paint_sweep).is_greater(0.0)
+	var src := _vfx(_old("cannon"))
+	var v := BossElementFx.swap_any(fx, src)
+	assert_str(v.decal.resource_path).contains("typhoon_cannon")
+	assert_float(v.decal_size).is_equal(333.0)
+	assert_float(v.decal_time).is_equal(0.77)
+	assert_float(v.paint_sweep).is_greater(0.0)
+	assert_object(BossElementFx.swap_any(fx, _vfx(_old("cannon_ground")))).is_null()
 
 
 ## 남기는 그림: 회록으로 다시 칠한 같은 그림 + 결(paint_*) — 붓으로 그어지며 나타남. 크기·시간은 원래 그대로.
@@ -117,7 +107,7 @@ func test_untouched_when_off_or_windup() -> void:
 ## 색: 다시 칠한 남기는 그림·새 그림에 청록·보라·빨강이 없다 (불투명한 칸의 3% 미만).
 func test_palette() -> void:
 	for p in ["typhoon/hook_band", "typhoon/hook_bite", "typhoon/typhoon_rain",
-			"typhoon/typhoon_vortex", "typhoon/typhoon_crescent"]:
+			"typhoon/typhoon_whirl", "typhoon/typhoon_crescent"]:
 		var img := (load("res://assets/vfx/enemy/kurushima_hero/%s.png" % p) as Texture2D).get_image()
 		img.decompress()
 		var bad := 0

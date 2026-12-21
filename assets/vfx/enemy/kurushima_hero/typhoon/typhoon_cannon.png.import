@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://biywjoaar3anv"
-path="res://.godot/imported/typhoon_vortex.png-9130b1fa308085104b71c332f663aa6a.ctex"
+uid="uid://wwon6r1vox54"
+path="res://.godot/imported/typhoon_cannon.png-7eb5918509292b0181a27490b56161bb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_vortex.png"
-dest_files=["res://.godot/imported/typhoon_vortex.png-9130b1fa308085104b71c332f663aa6a.ctex"]
+source_file="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_cannon.png"
+dest_files=["res://.godot/imported/typhoon_cannon.png-7eb5918509292b0181a27490b56161bb.ctex"]
 
 [params]
 

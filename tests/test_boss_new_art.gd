@@ -5,6 +5,8 @@ extends GdUnitTestSuite
 const NEW_ART := {
 	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_crescent.png": "구루시마 뱃칼 초승달",
 	"res://assets/vfx/enemy/waki/wind/wind_fan.png": "와키 3연 베기 부채",
+	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_cannon.png": "구루시마 화포 그을음",
+	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_whirl.png": "구루시마 물때 회오리",
 }
 
 var _was := false
@@ -67,3 +69,21 @@ func test_new_art_checklist() -> void:
 		assert_float(float(dark) / solid).override_failure_message(name + " 먹").is_greater_equal(0.25)
 		assert_float(float(light) / solid).override_failure_message(name + " 빛").is_between(0.03, 0.15)
 		assert_float(float(bad) / solid).override_failure_message(name + " 보라·빨강").is_less(0.03)
+
+
+## 그림 없는 본(결만): 그림·빛은 원래 그대로, 결만 옮기고 원래 크기 표시 (다른 대장 세션이 쓰는 공용 길).
+func test_grain_only_template_keeps_art() -> void:
+	var set := BossElementSet.new()
+	var old := load("res://assets/vfx/scorch.png") as Texture2D
+	var tpl := SkillVfxData.new()
+	tpl.paint_sweep = 1.0
+	tpl.paint_spiral = 0.6
+	set.art_swap = {old: tpl}
+	var src := SkillVfxData.new()
+	src.decal = old
+	src.glow = 0.6
+	var v := set.swap_art(src)
+	assert_object(v.decal).is_same(old)
+	assert_float(v.glow).is_equal(0.6)
+	assert_float(v.paint_spiral).is_equal(0.6)
+	assert_bool(v.has_meta(BossElementSet.KEEP_SIZE)).is_true()
