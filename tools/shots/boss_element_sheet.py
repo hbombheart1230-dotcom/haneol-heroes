@@ -1,11 +1,11 @@
 # 대장 원소 묶음 판 (boss_fx_board.gd HH_BOARD_CLIP=1 결과에서): HH_BD=<판 폴더> python3 boss_element_sheet.py <out.png> <crop> <boss> <suffix:이름[:dx:dy]> ...
-# 칸 중심 = 친 순간 대장·영웅 화면 자리의 가운데 (+dx,dy), 행 = 기술 old 위 / new 아래.
+# HH_KS_MORE=20,24 = 칸 더 (사지 돌파 등 늦게 마르는 기술). 칸 중심 = 친 순간 대장·영웅 화면 자리의 가운데 (+dx,dy), 행 = 기술 old 위 / new 아래.
 import sys, math, glob, os
 BD = os.environ.get('HH_BD', '/tmp/bd')  # <BD>/<대장>_<suffix>_e0|e1/clip*/
 from PIL import Image, ImageDraw, ImageFont
 out, crop, boss = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 moves = [m.split(':') for m in sys.argv[4:]]
-KS = [0, 1, 2, 3, 5, 8, 12, 16]
+KS = [0, 1, 2, 3, 5, 8, 12, 16] + [int(k) for k in os.environ.get('HH_KS_MORE', '').split(',') if k]  # 늦게 마르는 기술: HH_KS_MORE=20,24
 C, LW, TH = 240, 170, 26
 font = ImageFont.truetype(os.path.join(os.path.dirname(__file__), '../../assets/fonts/DeogonPrincess.ttf'), 20)
 W = Image.new('RGB', (LW + C * len(KS), len(moves) * 2 * (C + TH)), (24, 22, 20))
