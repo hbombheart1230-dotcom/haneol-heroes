@@ -236,7 +236,7 @@ ExtResource("o_wall"): 2.6
 ; 효과 볼륨 12-22: 친 뒤 바닥 자국 = 서리 갈라짐 (murongxi 원래 ground.png) — 부채 가운데
 late = SubResource("LateStack")
 late_k = 0.62
-late_moves = PackedStringArray("칼 휘두르기", "방패 성벽", "갈고리 당기기")
+late_moves = PackedStringArray("칼 휘두르기", "방패 성벽", "갈고리 당기기", "")
 ; 눈보라 고리(SHOCKWAVE)엔 안 깖: 영웅 몸을 4칸 덮음 (메인 12-22)
 ; 효과 볼륨 12-22 (칼 휘두르기 49%→): 부채 옆 칸 채우기 + 칼 휘두르기(V_spin)에 친 뒤 서리 갈라진 바닥 자국 (공용 ART_IF_SET)
 fan_fill = PackedFloat32Array(0.25, 0.6)
