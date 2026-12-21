@@ -34,9 +34,15 @@ func _bake_all() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--only="):
 			only = arg.substr(7)
+	var copy_to := ""  # --out=<폴더>: 구운 시트 폴더를 그 아래로도 복사 (Actions capture.yml에서 받기, 12-22)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--out="):
+			copy_to = arg.substr(6)
 	for job in _all_jobs():
 		if only == "" or job["name"] == only:
 			await _bake(job)
+			if copy_to != "":
+				_copy_dir("res://assets/sprites/%s" % job["name"], copy_to.path_join(String(job["name"])))
 	print("BAKE DONE")
 	quit()
 
@@ -328,3 +334,9 @@ func _write_set(name: String, out_dir: String, meta: Array, frame_px: int) -> vo
 	var f := FileAccess.open("%s/%s.tres" % [out_dir, name], FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")
 	f.close()
+
+
+static func _copy_dir(src: String, dst: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dst)
+	for f in DirAccess.get_files_at(src):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(src.path_join(f)), dst.path_join(f))
