@@ -139,3 +139,8 @@ func test_bolt_wider_and_sharper_1221() -> void:
 	assert_int(GwBoltLayer.BENDS.x).is_greater_equal(4)
 	assert_float(GwBoltLayer.BEND_AMP).is_greater(1.7)
 	assert_bool(GwBoltLayer.INK_GRAIN).is_true()
+
+
+## 12-21: 낙뢰 색 = 광개토 다른 번개와 같은 데이터 색 (낙뢰만 더 짙은 금 섞기 없음).
+func test_bolt_colour_matches_other_bolts() -> void:
+	assert_float(GwBolt.GOLD_MIX).is_equal(0.0)
