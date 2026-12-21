@@ -172,7 +172,7 @@ paint_out = true
 [sub_resource type="Resource" id="N_hoof"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_hoof")
-paint_sweep = 0.92
+paint_sweep = 1.0
 paint_from = 0.3
 
 [sub_resource type="Resource" id="N_ground"]

@@ -166,7 +166,7 @@ paint_out = true
 [sub_resource type="Resource" id="N_arrows"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_arrows")
-paint_sweep = 0.92
+paint_sweep = 1.0
 paint_from = -0.22
 
 [sub_resource type="Resource" id="N_wall"]
