@@ -9,7 +9,7 @@ extends Resource
 ## 화면에 동시에 있는 졸병 최대 = 폰이 버티는 끝값 (S20 재기로 정함). 수로 못 올리는 몫은 배율과 조합이 맡는다.
 @export var cap: int = 24
 ## 앞 바퀴들 상한 비율 (바퀴 0, 1, … — 넘으면 1.0). 앞 2분 누그러뜨리기.
-@export var early_cap: PackedFloat32Array = PackedFloat32Array([0.5, 0.75])
+@export var early_cap: PackedFloat32Array = PackedFloat32Array([0.4, 0.55, 0.7, 0.85])
 ## 등장 자리: 보이는 화면(CameraView.settled_rect) 가장자리에서 바깥으로 이 거리(월드 px) 사이.
 @export var edge_min: float = 80.0
 @export var edge_max: float = 160.0
@@ -45,8 +45,11 @@ extends Resource
 
 @export_group("오름 (바퀴마다 곱)")
 ## 체력은 꾸준히, 공격력은 그보다 천천히, 속도는 가장 천천히. 끝 없음.
+## 바퀴 0 배율 (회복이 없어 앞 바퀴 잔 피해만으로 3분에 지던 것, 12-22 3차 시뮬): 공격은 낮게 시작해 빨리 오른다 (바퀴 6쯤 ×1).
+@export var hp_start: float = 1.0
+@export var damage_start: float = 0.55
 @export var hp_growth: float = 1.15
-@export var damage_growth: float = 1.07
+@export var damage_growth: float = 1.1
 @export var speed_growth: float = 1.03
 
 

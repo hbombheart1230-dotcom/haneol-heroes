@@ -7,7 +7,7 @@ var _cache := {}  # "바퀴:경로" → 사본
 
 
 func enemy(e: EnemyData, k: int, rounds: SurvivalRounds) -> EnemyData:
-	if e == null or k <= 0:
+	if e == null or (is_equal_approx(rounds.hp(k), 1.0) and is_equal_approx(rounds.damage(k), 1.0) and is_equal_approx(rounds.speed(k), 1.0)):
 		return e
 	var key := "%d:%s" % [k, e.resource_path if e.resource_path != "" else str(e.get_instance_id())]
 	if not _cache.has(key):
@@ -26,7 +26,7 @@ func enemy(e: EnemyData, k: int, rounds: SurvivalRounds) -> EnemyData:
 
 
 func formation(f: FormationData, k: int, rounds: SurvivalRounds) -> FormationData:
-	if f == null or k <= 0:
+	if f == null:
 		return f
 	var c := f.duplicate() as FormationData
 	c.member = enemy(f.member, k, rounds)

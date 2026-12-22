@@ -61,13 +61,13 @@ func test_scale_grows_without_end_but_keeps_tells() -> void:
 	var sc := SurvivalScale.new()
 	var base := load(d.pool[0]) as EnemyData
 	var c := sc.enemy(base, 20, r)
-	assert_int(c.max_hp).is_equal(maxi(1, roundi(base.max_hp * pow(d.hp_growth, 20))))
+	assert_int(c.max_hp).is_equal(maxi(1, roundi(base.max_hp * r.hp(20))))
 	assert_float(c.move_speed).is_equal_approx(base.move_speed * pow(d.speed_growth, 20), 0.01)
 	if base.attack:
-		assert_int(c.attack.damage).is_equal(roundi(base.attack.damage * pow(d.damage_growth, 20)))
+		assert_int(c.attack.damage).is_equal(roundi(base.attack.damage * r.damage(20)))
 		assert_float(c.attack.windup).is_equal(base.attack.windup)  # 예고 그대로
 	assert_object(sc.enemy(base, 20, r)).is_same(c)  # 같은 바퀴 같은 사본
-	assert_object(sc.enemy(base, 0, r)).is_same(base)
+	assert_float(r.damage(0)).is_equal_approx(d.damage_start, 0.001)
 	assert_bool(d.hp_growth > d.damage_growth and d.damage_growth > d.speed_growth).is_true()
 
 

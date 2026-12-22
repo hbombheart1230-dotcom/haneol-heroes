@@ -38,11 +38,11 @@ func round_at(k: int) -> Dictionary:
 
 
 func hp(k: int) -> float:
-	return pow(d.hp_growth, k)
+	return d.hp_start * pow(d.hp_growth, k)
 
 
 func damage(k: int) -> float:
-	return pow(d.damage_growth, k)
+	return d.damage_start * pow(d.damage_growth, k)
 
 
 func speed(k: int) -> float:
