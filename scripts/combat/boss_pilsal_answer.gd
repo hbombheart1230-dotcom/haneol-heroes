@@ -306,7 +306,7 @@ static func _shoot_due(e: Enemy) -> void:
 
 ## 되받은 답 탄이 우두머리를 맞혔다 (ArrowDeflect._hit).
 static func reflected(e: Enemy) -> void:
-	if answering(e):
+	if answering(e) and not e.has_meta(PilsalBeaconAnswer.META):  # 봉화 답: 대장에게 되받은 것은 답이 아님
 		e.set_meta(REFLECTED, true)
 
 

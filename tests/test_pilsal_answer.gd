@@ -79,7 +79,7 @@ func test_oshiwake_reflect_frame() -> void:
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
 	var d := f.pilsal_answer
-	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.REFLECT)
+	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.BEACON)  # 12-23 되받기 → 봉화
 	assert_int(d.shot.kind).is_equal(EnemyAttackData.Kind.SHOOT)
 	assert_float(d.shot.projectile_speed).is_less(400.0)
 	assert_float(d.shot_first + d.shot_every * (d.count - 1)).is_less(d.time)  # 마지막 발도 창 안에

@@ -224,6 +224,20 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 	if e.has_meta(&"pilsal_lasso"):
 		return _circle(e, p, f)
+	if e.has_meta(&"pilsal_beacon"):  # 봉화를 아는 손: 불화살이 190px 안에 오면 봉화 쪽으로 내닫는다. 그 전엔 대장과 봉화 사이에 안 끼게 선다
+		var b: Object = e.get_meta(&"pilsal_beacon")
+		if not _seen.has(b.get_instance_id()):
+			_seen[b.get_instance_id()] = f
+		if f - int(_seen[b.get_instance_id()]) < 36:
+			return false
+		var spot: Vector2 = b.get("spot")
+		_spot = "beacon %d grabs %d" % [spot.distance_to(p.global_position), int(b.get("grabs"))]
+		var clear_way := Geometry2D.get_closest_point_to_segment(e.global_position, p.global_position, spot).distance_to(e.global_position) > 130.0
+		p.set_move_input(Vector2.ZERO if clear_way else (p.global_position - e.global_position).normalized().rotated(0.9))
+		for n in e.get_parent().get_children():
+			if n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT) and (n as Node2D).global_position.distance_to(p.global_position) < 190.0 and clear_way and not p.is_dashing():
+				p.request_dash((spot - p.global_position).normalized())
+		return true
 	if e.has_meta(&"pilsal_still"):  # 숨죽이기를 아는 손: 0.6초 뒤 손을 뗀다
 		var sid := (e.get_meta(&"pilsal_still") as Object).get_instance_id()
 		if not _seen.has(sid):
