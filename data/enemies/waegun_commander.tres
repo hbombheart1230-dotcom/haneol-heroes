@@ -82,7 +82,7 @@ extra_hit = SubResource("Commit_dash")
 extra_count_by_level = PackedInt32Array(0, 1, 2)
 
 [sub_resource type="Resource" id="Duel_combo3"]
-; 12-22 피할 틈 1장 띠: 예고 .60 → .85, 쿨 1.8 → 1.645 (실판 ×.85×1.9: 2.907 → 2.657, 제 박자 그대로)
+; 12-22 피할 틈 1장 띠: 받아치기 신호 큰 셋째 예고 .60 → .92, 쿨 1.8 → 1.6 (홑공격 규칙 아래 끝; 실판 2.907 → 2.584)
 script = ExtResource("2_attack")
 resource_name = "duel_combo3"
 kind = 3
@@ -91,11 +91,11 @@ counter_cue = true
 anim = &"attack"
 live_anim = &"l1_attack"
 trigger_range = 280.0
-windup = 0.85
+windup = 0.92
 radius = 300.0
 angle_degrees = 60.0
 damage = 15
-cooldown = 1.645
+cooldown = 1.6
 recovery = 0.9
 frame_hp_frac = 0.18
 momentum_big = true
@@ -104,7 +104,7 @@ chain_repeat = true
 commit = SubResource("Commit_combo")
 
 [sub_resource type="Resource" id="Duel_combo2"]
-; 12-22 피할 틈 1장 띠: 예고 .45 → .90, 회복 .30 → .155·틈 .40 → .163 (첫 타와 같게)
+; 12-22 피할 틈 1장 띠: 첫 타와 같게 (예고 .45 → .64, 틈 .40 → .30, 회복 .30 → .155)
 script = ExtResource("2_attack")
 resource_name = "duel_combo2"
 kind = 3
@@ -112,7 +112,7 @@ move_name = "3연 베기"
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 220.0
-windup = 0.9
+windup = 0.64
 radius = 250.0
 angle_degrees = 120.0
 damage = 12
@@ -123,10 +123,10 @@ bypass_cap = true
 chain_repeat = true
 commit = SubResource("Commit_combo_step")
 follow_up = SubResource("Duel_combo3")
-follow_gap = 0.163
+follow_gap = 0.3
 
 [sub_resource type="Resource" id="Duel_combo1"]
-; 12-22 피할 틈 1장 띠: 예고 .45 → .90, 그만큼 뒤 틈에서 (회복 .30 → .155·틈 .40 → .163, 실판 ×2.0·×1.9 = .31) — 타 사이 간격 1.21초 그대로
+; 12-22 피할 틈 1장 띠: 예고 .45 → .64, 그만큼 타 사이 틈에서 (틈 .40 → .30 = 이어치기 규칙 아래 끝, 회복 .30 → .155; 실판 ×1.9·×2.0 = .57·.31) — 타와 타 사이 간격 그대로
 script = ExtResource("2_attack")
 resource_name = "duel_combo1"
 kind = 3
@@ -134,7 +134,7 @@ move_name = "3연 베기"
 anim = &"attack"
 live_anim = &"l1_attack"
 trigger_range = 220.0
-windup = 0.9
+windup = 0.64
 radius = 240.0
 angle_degrees = 110.0
 damage = 10
@@ -145,10 +145,10 @@ bypass_cap = true
 chain_repeat = true
 commit = SubResource("Commit_combo_step")
 follow_up = SubResource("Duel_combo2")
-follow_gap = 0.163
+follow_gap = 0.3
 
 [sub_resource type="Resource" id="Boss_flag"]
-; 12-22 피할 틈 1장 띠: 예고 1.0 → 1.2, 쿨 2.0 → 1.876 (실판 3.23 → 3.03)
+; 12-22 피할 틈 1장 띠: 느린 큰 수 예고 1.0 → 1.6, 쿨 2.0 → 1.628 (실판 3.23 → 2.63, 제 박자 그대로)
 script = ExtResource("2_attack")
 kind = 0
 move_name = "군기 꽂기"
@@ -156,10 +156,10 @@ move_rank = 1
 anim = &"shout"
 live_anim = &"l1_shout"
 trigger_range = 420.0
-windup = 1.2
+windup = 1.6
 radius = 180.0
 damage = 10
-cooldown = 1.876
+cooldown = 1.628
 reuse_after = 40.0
 recovery = 1.0
 bypass_cap = true
@@ -267,7 +267,7 @@ follow_up = SubResource("Hook_cut2")
 follow_gap = 0.6
 
 [sub_resource type="Resource" id="Boss_hook"]
-; 12-22 피할 틈 1장 띠: 예고 .60 → .80, 쿨 1.8 → 1.676 (빗나간 판 박자 그대로; 끌린 뒤 틈 .6은 12-15 결정이라 그대로)
+; 12-22 피할 틈 1장 띠: 예고 .60 → 1.2, 쿨 1.8 → 1.428 (빗나간 판 실판 2.907 → 2.307; 끌린 뒤 틈 .6은 12-15 결정이라 그대로 — 맞은 판은 .6초 길어짐)
 script = ExtResource("2_attack")
 resource_name = "read_pull"
 kind = 5
@@ -275,11 +275,11 @@ move_name = "갈고리 당기기"
 anim = &"attack"
 live_anim = &"l1_attack"
 trigger_range = 480.0
-windup = 0.8
+windup = 1.2
 length = 480.0
 width = 70.0
 damage = 12
-cooldown = 1.676
+cooldown = 1.428
 recovery = 0.3
 bypass_cap = true
 min_range = 280.0
