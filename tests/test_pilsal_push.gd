@@ -302,3 +302,41 @@ func test_gauge_on_a_real_target() -> void:
 	assert_int(deaths.size()).is_equal(1)  # 두 번 쓰러지면 처치도 둘로 센다 (12-22 검토)
 	assert_int(shown.max()).is_less_equal(20)  # 끊는 순간 큰 숫자가 뜨지 않게
 	assert_int(PilsalChainView.crack_of(0.3)).is_equal(2)
+
+
+## Codex 12-22: 근접만 하는 영웅은 칼이 안 닿는 사슬을 먼저 고르면 가까운 적도 못 친다 — 사슬 우선은 칼 닿는 곳 안에서만.
+func _aim_of(hero_id: String) -> AutoAttack:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	var a: AutoAttack = auto_free(AutoAttack.new())
+	a.player = p
+	a.data = (load("res://data/heroes/%s.tres" % hero_id) as HeroData).attack
+	return a
+
+
+func test_melee_hero_hits_the_near_enemy_when_the_chain_is_out_of_reach() -> void:
+	var yi := _aim_of("yi_sun_sin")
+	var foe: Node2D = auto_free(Node2D.new())
+	var chain: Node2D = auto_free(Node2D.new())
+	chain.set_meta(PilsalChainGauge.LEFT, 1.0)
+	foe.position = Vector2(130, 0)
+	chain.position = Vector2(0, 200)
+	assert_object(RangedAim.target(yi, [foe, chain])).is_same(foe)
+	chain.position = Vector2(0, 140)  # 칼 닿는 곳 안: 사슬 먼저
+	assert_object(RangedAim.target(yi, [foe, chain])).is_same(chain)
+	chain.position = Vector2(0, 200)
+	assert_object(RangedAim.target(yi, [foe])).is_same(foe)  # 사슬이 없으면 전과 같음
+
+
+func test_ranged_hero_still_prefers_the_chain_within_240() -> void:
+	var sj := _aim_of("sejong")
+	var foe: Node2D = auto_free(Node2D.new())
+	var chain: Node2D = auto_free(Node2D.new())
+	chain.set_meta(PilsalChainGauge.LEFT, 1.0)
+	foe.position = Vector2(150, 0)
+	chain.position = Vector2(0, 220)
+	assert_object(RangedAim.target(sj, [foe, chain])).is_same(chain)
