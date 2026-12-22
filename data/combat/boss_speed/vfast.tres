@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossSpeedData" format=3]
 
-; 대장 빠르기 '아주 빠르게' (12-17, 12-22 간격 고침, 12-22 광폭 몰아치기): 걷기 1.35·예고 0.72배(바닥 0.40/0.45), 회복 0.40·쉬는 틈 0.35 (예전 0.58·0.66), 헛친 빈틈은 0.58 그대로 (때릴 틈).
+; 대장 빠르기 '아주 빠르게' (12-17, 12-22 간격 고침): 걷기 1.35·예고 0.72배(바닥 0.40/0.45), 회복 0.58·쉬는 틈 0.66 — 공격 간격 ≈ 보통 × 0.75.
 [ext_resource type="Script" path="res://scripts/data/boss_speed_data.gd" id="1_sp"]
 
 [resource]
@@ -9,6 +9,5 @@ resource_name = "아주 빠르게"
 id = &"vfast"
 move_mult = 1.35
 windup_mult = 0.72
-recovery_mult = 0.4
-gap_mult = 0.35
-miss_mult = 0.58
+recovery_mult = 0.58
+gap_mult = 0.66

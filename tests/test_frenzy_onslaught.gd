@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 광폭 = 쉼 없는 몰아치기 (12-22): 필살은 광폭 끝 무렵 한 번 (BossPilsalClock.enter_frenzy, BossFrameData.pilsal_frenzy_line),
-## 목록 밖에서 끼우는 공격도 광폭 빠르기 (BossFrenzySwap). 와키는 군기·필살 제안 대기라 그대로 (줄 없음).
+## 목록 밖에서 끼우는 공격도 광폭 빠르기 (BossFrenzySwap). 와키도 같은 줄 (12-22 메인 결정, 군기 값은 그대로).
 
 const WAKI_FRAMES := ["res://data/combat/boss_frame.tres", "res://data/combat/boss_frame_fast.tres", "res://data/combat/boss_frame_vfast.tres"]
 
@@ -48,13 +48,10 @@ func test_frames_climax_line() -> void:
 		var st := DodgeBuild.stage(sid)
 		var b := DodgeBuild.boss(st, DodgeBuild.home_of(st.id), 0)
 		var f := b.boss_feel.frame
-		if WAKI_FRAMES.has(f.resource_path):
-			assert_float(f.pilsal_frenzy_line).override_failure_message("와키는 그대로 (%s)" % sid).is_less_equal(0.0)
-			continue
 		assert_float(f.pilsal_frenzy_line).override_failure_message(sid).is_equal_approx(0.15, 0.001)
 		assert_float(f.pilsal_lines[0]).override_failure_message(sid).is_greater(f.frenzy_at)  # 첫 줄은 광폭 전
-	for p: String in WAKI_FRAMES:
-		assert_float((load(p) as BossFrameData).pilsal_frenzy_line).is_less_equal(0.0)
+	for p: String in WAKI_FRAMES:  # 와키 틀 셋 (모드 빠름·아주 빠름 포함)
+		assert_float((load(p) as BossFrameData).pilsal_frenzy_line).is_equal_approx(0.15, 0.001)
 
 
 func test_live_outside_attack_takes_frenzy_speed() -> void:
@@ -109,8 +106,12 @@ func test_waits_keep_miss_window() -> void:
 	assert_float(c.cooldown).is_equal_approx(0.35, 0.001)
 	AttackWaits.scale_into(c, a, 0.4, 0.35)
 	assert_float(c.miss_recovery).is_equal_approx(0.8, 0.001)  # 예전 길
-	var v := load("res://data/combat/boss_speed/vfast.tres") as BossSpeedData
+	var v := load("res://data/combat/boss_speed/onslaught.tres") as BossSpeedData
 	assert_float(v.miss_mult).is_greater_equal(v.recovery_mult)
+	var vf := load("res://data/combat/boss_speed/vfast.tres") as BossSpeedData  # 아주 빠르게는 그대로 (광폭 전 스위치 뜻 유지)
+	assert_float(vf.recovery_mult).is_equal_approx(0.58, 0.001)
+	assert_float(vf.gap_mult).is_equal_approx(0.66, 0.001)
+	assert_float(vf.miss_mult).is_less(0.0)
 
 
 ## 광폭 안 멈춤: 외침 뒤 더 쉼 0, 단계 넘김 0.6초 (틀 열다섯 모두).
