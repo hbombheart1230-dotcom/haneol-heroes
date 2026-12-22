@@ -27,6 +27,7 @@ static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockDa
 	p._walk_vel = Vector2.ZERO
 	p._since_dash_end = 99.0
 	p.cc_guard.stop_pull()
+	p.hinder.blast.stop()  # 필살 큰 밀기·기억한 내닫기도 (일어난 뒤 이어지지 않게)
 	p.knock.start(k, away, data, edge_px(p, away, data) if k == HeroKnockData.Knock.EDGE else -1.0)
 	p.knock.hit_ids[e.get_instance_id()] = true  # 친 우두머리는 날아가는 길에서 안 맞는다 (독립 검토)
 	var tree := p.get_tree() if p.is_inside_tree() else null

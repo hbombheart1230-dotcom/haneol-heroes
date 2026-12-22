@@ -22,6 +22,12 @@ static func attach(w: Enemy, d: PilsalAnswerData, p: Player) -> void:
 	w.health.damaged.connect(_on_hit.bind(weakref(w), d, weakref(p)))
 
 
+## 대장이 먼저 쓰러져 남은 적을 정리할 때 (BossStaging): 100만 체력이 피해 숫자로 뜨지 않게.
+static func before_cleanup(w: Enemy) -> void:
+	if w.has_meta(LEFT):
+		w.health.current = mini(w.health.current, 1)
+
+
 ## 남은 정도 (1 = 새것, 0 = 끊김). 게이지가 없는 물체면 1.
 static func left(w: Node) -> float:
 	return float(w.get_meta(LEFT, 1.0)) if w and is_instance_valid(w) else 0.0
@@ -39,8 +45,7 @@ static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: f
 	w.set_meta(POOL, r.y)
 	w.set_meta(AT, now)
 	if r.x <= 0.001:
-		w.health.current = 1  # kill()은 남은 체력을 피해 숫자로 띄운다 (12-22 영상: 끊는 순간 129630)
-		w.health.kill()
+		w.health.current = 0  # kill()을 부르지 않는다: 이 신호 뒤에 Health._damage가 스스로 died를 낸다 (부르면 두 번 쓰러져 처치도 둘)
 	else:
 		w.health.current = maxi(roundi(FULL * r.x), 1)
 
@@ -56,12 +61,16 @@ static func take(left0: float, pool: float, gap: float, dmg: float, per_sec: flo
 static func dps(a: BasicAttackData) -> float:
 	if a == null:
 		return 40.0
-	var melee := a.use_melee
-	var every := a.melee_interval if melee else a.ranged_interval
-	var hurt := float(a.melee_damage if melee else a.ranged_damage)
 	var sum := 0.0
 	var secs := 0.0
 	for i in range(clampi(a.chain_first_step, 1, maxi(a.chain_len, 1)), maxi(a.chain_len, 1) + 1):
-		sum += hurt * (a.heavy_damage_mult if melee and a.chain_len > 1 and i == a.chain_len else 1.0)
-		secs += every * ComboSteps.at(a.step_gap_mults, i, 1.0)
+		sum += step_damage(a, i)
+		secs += (a.melee_interval if a.use_melee else a.ranged_interval) * ComboSteps.at(a.step_gap_mults, i, 1.0)
 	return sum / maxf(secs, 0.05)
+
+
+## 순수: i번째 타의 피해 (근접 = 마지막 타 강타 배율, 원거리 = 타별 탄 수 × 크기 배율, RangedShot.spawn_step과 같게).
+static func step_damage(a: BasicAttackData, i: int) -> float:
+	if a.use_melee:
+		return a.melee_damage * (a.heavy_damage_mult if a.chain_len > 1 and i == a.chain_len else 1.0)
+	return a.ranged_damage * maxf(roundf(ComboSteps.at(a.ranged_step_count, i, 1.0)), 1.0) * ComboSteps.at(a.ranged_step_scale, i, 1.0)

@@ -27,10 +27,10 @@ func hold(push: Vector2, block_walk: bool, dash_k: float, seconds: float, lean :
 
 
 ## 큰 밀기 (HeroBlast). lean: 밀리는 동안 몸 기울기 (각도, 초) · lift: 몸 그림이 떠오르는 높이(px) — 그림만.
-func throw(toward: Vector2, px: float, time: float, slide_px: float, slide_time: float, lean := Vector2.ZERO, lift: float = 0.0) -> void:
+func throw(toward: Vector2, px: float, time: float, slide_px: float, slide_time: float, lean := Vector2.ZERO, lift: float = 0.0, aim := Callable()) -> void:
 	_lean_blast = lean
 	_lift = lift
-	blast.start(toward, px, time, slide_px, slide_time)
+	blast.start(toward, px, time, slide_px, slide_time, aim)
 
 
 func tick(delta: float) -> void:

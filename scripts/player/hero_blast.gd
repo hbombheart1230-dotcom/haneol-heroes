@@ -23,14 +23,17 @@ var _slide_px := 0.0
 var _slide_time := 0.1
 var _t := 0.0
 var _dash: Variant = null
+var _aim: Callable  # 시작하는 순간 () → [방향, 거리]
 var _blocked := 0
 
 
-func start(toward: Vector2, px: float, time: float, slide_px: float, slide_time: float) -> void:
+## aim: 있으면 정말 시작하는 순간(내닫기가 끝난 자리)에 [방향, 거리]를 다시 잰다 — 사슬을 넘어 내달은 뒤 옛 방향으로 밀려 사슬로 되돌아가지 않게.
+func start(toward: Vector2, px: float, time: float, slide_px: float, slide_time: float, aim := Callable()) -> void:
 	if toward.length_squared() < 0.0001 or px <= 0.0:
 		return
 	dir = toward.normalized()
 	_px = px
+	_aim = aim
 	_time = maxf(time, 0.02)
 	_slide_px = slide_px
 	_slide_time = maxf(slide_time, 0.02)
@@ -44,6 +47,7 @@ func start(toward: Vector2, px: float, time: float, slide_px: float, slide_time:
 func stop() -> void:
 	phase = Phase.NONE
 	_dash = null
+	_aim = Callable()
 
 
 ## 걷기·내닫기를 막는 동안 (밀리는 중만; 기다리는 동안엔 잇는 내닫기만 막힌다 — hold_dash).
@@ -67,6 +71,11 @@ func step(delta: float) -> Vector2:
 		phase = Phase.PUSH
 		_t = 0.0
 		starts += 1
+		if _aim.is_valid():
+			var now: Array = _aim.call()
+			if now.size() == 2:
+				dir = now[0]
+				_px = now[1]
 	var span := _time if phase == Phase.PUSH else _slide_time
 	var u0 := clampf(_t / span, 0.0, 1.0)
 	_t += delta

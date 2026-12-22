@@ -194,6 +194,19 @@ func test_dash_does_not_erase_the_push() -> void:
 	assert_float(player.hinder.blast.moved).is_greater(379.0)
 
 
+## 내닫기로 사슬을 넘어갔으면, 끝난 자리에서 다시 잰 쪽으로 밀린다 (옛 방향이면 사슬로 되돌아감, 12-22 검토).
+func test_push_after_a_dash_is_aimed_again() -> void:
+	var h := _d().hindrance
+	assert_bool(player.request_dash(Vector2.UP)).is_true()
+	_push(1)
+	player.hinder.throw(Vector2.DOWN, h.blast_px, h.blast_time, h.blast_slide_px, h.blast_slide_time, Vector2.ZERO, 0.0,
+		func() -> Array: return [Vector2.UP, 200.0])
+	_push(12)
+	assert_vector(player.hinder.blast.dir).is_equal(Vector2.UP)
+	_push(30)
+	assert_float(player.hinder.blast.moved).is_between(230.0, 250.0)
+
+
 ## 밀리는 동안 누른 내닫기는 풀리는 순간 나간다.
 func test_dash_pressed_while_pushed_comes_out_after() -> void:
 	_throw()
@@ -241,9 +254,7 @@ func test_chain_takes_about_a_second_for_every_hero() -> void:
 			if n > 0:
 				gap = (a.melee_interval if a.use_melee else a.ranged_interval) * ComboSteps.at(a.step_gap_mults, step, 1.0)
 				t += gap
-			var dmg := float(a.melee_damage if a.use_melee else a.ranged_damage)
-			if a.use_melee and step == a.chain_len:
-				dmg *= a.heavy_damage_mult
+			var dmg := PilsalChainGauge.step_damage(a, step)
 			var r := PilsalChainGauge.take(left, pool, gap, dmg, per, d)
 			left = r.x
 			pool = r.y
@@ -284,7 +295,10 @@ func test_gauge_on_a_real_target() -> void:
 	w.set_meta(PilsalChainGauge.POOL, d.hit_cap)  # 앞 대가 비운 통이 다시 찬 뒤
 	var shown: Array[int] = []
 	w.health.damaged.connect(func(_e: Node, _t: int, amount: int, _i: int, _m: float, _a: int) -> void: shown.append(amount))
+	var deaths: Array[int] = []
+	w.health.died.connect(func(_n: Node) -> void: deaths.append(1))
 	w.health.damage(20)
 	assert_bool(w.health.is_dead()).is_true()
+	assert_int(deaths.size()).is_equal(1)  # 두 번 쓰러지면 처치도 둘로 센다 (12-22 검토)
 	assert_int(shown.max()).is_less_equal(20)  # 끊는 순간 큰 숫자가 뜨지 않게
 	assert_int(PilsalChainView.crack_of(0.3)).is_equal(2)

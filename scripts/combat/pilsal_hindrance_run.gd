@@ -70,20 +70,32 @@ static func _blast(e: Enemy, h: PilsalHindranceData, p: Player) -> void:
 	var g: Variant = guard_point(e)
 	if g == null:
 		return
-	var away := PilsalPushPlan.away_from(p.global_position, g, e.get_meta(PilsalHookAnswer.PUSH, Vector2.DOWN))
-	var best := PilsalPushPlan.best_dir(p.global_position, away, h.blast_total(), PilsalPushPlan.space_of(e, p))
-	var dir: Vector2 = best["dir"]
-	# 갈 수 있는 데까지만 (화면 끝·대장 몸 앞에서 멈춤): 미끄러짐 몫은 남기고 날리는 몫을 줄인다
-	var push := maxf(minf(h.blast_px, float(best["room"]) - h.blast_slide_px), 0.0)
-	e.set_meta(BLASTED, dir)
-	e.set_meta(ROOM, best["room"])
-	p.hinder.throw(dir, push, h.blast_time, h.blast_slide_px, h.blast_slide_time, Vector2(h.blast_lean_deg, h.blast_time), h.blast_lift)
+	var now := _aim_push(e, h, p)
+	var dir: Vector2 = now[0]
+	var er: WeakRef = weakref(e)
+	var pr: WeakRef = weakref(p)
+	var again := func() -> Array:  # 내닫기 뒤에 시작하면 그 자리에서 다시
+		var be := er.get_ref() as Enemy
+		var hp := pr.get_ref() as Player
+		return _aim_push(be, h, hp) if be and hp and guard_point(be) != null else []
+	p.hinder.throw(dir, maxf(now[1], 1.0), h.blast_time, h.blast_slide_px, h.blast_slide_time, Vector2(h.blast_lean_deg, h.blast_time), h.blast_lift,
+		again if p.is_dashing() else Callable())
 	var fb := Feedback.instance
 	if fb:
 		fb.add_trauma(h.blast_shake, dir)
 		fb.kick(dir, h.blast_kick_px)
 		for s in h.blast_sfx:
 			fb.play(s, 0.0, 0.7)
+
+
+## 지금 영웅 자리에서 밀 [쪽, 날리는 거리]. 갈 수 있는 데까지만 (화면 끝·대장 몸 앞에서 멈춤): 미끄러짐 몫은 남기고 날리는 몫을 줄인다.
+static func _aim_push(e: Enemy, h: PilsalHindranceData, p: Player) -> Array:
+	var chain: Vector2 = guard_point(e)
+	var away := PilsalPushPlan.away_from(p.global_position, chain, e.get_meta(PilsalHookAnswer.PUSH, Vector2.DOWN))
+	var best := PilsalPushPlan.best_dir(p.global_position, away, h.blast_total(), PilsalPushPlan.space_of(e, p))
+	e.set_meta(BLASTED, best["dir"])
+	e.set_meta(ROOM, best["room"])
+	return [best["dir"], maxf(minf(h.blast_px, float(best["room"]) - h.blast_slide_px), 0.0)]
 
 
 ## 지키는 자리: 구루시마는 사슬 칠 자리 (갈고리를 던진 뒤부터). 그 밖은 첫 답 물체, 없으면 null (바람 없음).
