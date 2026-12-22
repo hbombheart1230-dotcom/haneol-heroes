@@ -289,11 +289,11 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	r["_tell"] = tell
 	r["_mv"] = BossMoveTally.new(); var cmv := CommanderMovesTally.begin(self, p)  # 대장 기술별 셈 [boss-moves] (메인 12-14) + 적장 행동 지표 [cmd-moves] (12-20)
 	var tap := [0.0]
-	_tr.start()
+	_tr.start(); var hang := ApHang.new()  # 안 끝나는 판 지킴이 (실제 시계, 12-23)
 	var step := func() -> void:
 		_tick(m, bot, zh, tally, tap, miss, r)
 	physics_frame.connect(step)
-	while m.state.is_playing() and m.state.elapsed < _limit and is_instance_valid(p):
+	while m.state.is_playing() and m.state.elapsed < _limit and is_instance_valid(p) and not hang.stuck(m, bot, s, tally.wave):
 		if m.is_choosing():
 			BotCardPick.pick(m.seal_choice, r)  # 패 고르는 손 HH_BOT_CARDS=first(기본, 첫 장)|damage|random (12-22)
 		if absf(GameTime.base - K) > 0.001 and not m.is_choosing():
