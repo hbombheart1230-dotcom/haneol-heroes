@@ -86,8 +86,8 @@ func _step(b: Enemy, bb: BossBigBeat) -> void:
 	now += DT
 
 
-## 창이 열리자마자 풀고, 그로기와 끝 밀쳐내기 뒤 평소 쉬는 시간을 넘겨 멍하니 있은 초 (-1 = 답 창이 안 열림, 99 = 10초 안에 안 침).
-func _gap(d: EnemyData) -> float:
+## 대장을 세우고 필살을 걸어 답 창을 연다.
+func _open_window(d: EnemyData) -> Enemy:
 	var b: Enemy = sp.spawn_at(d, Vector2.ZERO)
 	b.set_physics_process(false)
 	player.global_position = Vector2(0, 110)
@@ -103,6 +103,13 @@ func _gap(d: EnemyData) -> float:
 		now += DT
 		if BossPilsalAnswer.answering(b):
 			break
+	return b
+
+
+## 창이 열리자마자 풀고, 그로기와 끝 밀쳐내기 뒤 평소 쉬는 시간을 넘겨 멍하니 있은 초 (-1 = 답 창이 안 열림, 99 = 10초 안에 안 침).
+func _gap(d: EnemyData) -> float:
+	var b := _open_window(d)
+	var bb := BossBigBeat.of(b)
 	if not BossPilsalAnswer.answering(b):
 		_drop(b)
 		return -1.0
@@ -157,3 +164,40 @@ func test_break_keeps_a_phase_hold() -> void:
 	b.phase_invuln = 2.0
 	BossPilsalAnswer.break_now(b)
 	assert_float(b.attack.hold_left).is_equal_approx(5.0, 0.001)
+
+
+## 창이 다른 까닭으로 닫혀도 (단계 전환 · 접힘 · 끝) 모으기 멈춤은 안 남고, 남이 건 멈춤은 남는다 (Codex 23 중간 2: 66% 단계 전환에 7초가 남음).
+func test_any_close_lifts_the_window_hold() -> void:
+	var stuck := PackedStringArray()
+	var seen := 0
+	for d in _bosses():
+		for why: String in ["단계", "접힘", "끝"]:
+			for other: float in [0.0, 1.5]:
+				var b := _open_window(d)
+				if not BossPilsalAnswer.answering(b):
+					_drop(b)
+					continue
+				var bb := BossBigBeat.of(b)
+				var before := b.attack.hold_left
+				if other > 0.0:
+					b.attack.hold(other)
+				match why:
+					"단계":
+						if d.phases.is_empty():
+							_drop(b)
+							continue
+						BossPhases.enter(b, d.phases[0])
+						for i in 3:
+							bb.tick(DT)
+							now += DT
+					"접힘":
+						bb._abort(b.attack, true)
+					"끝":
+						bb.finish_now()
+				seen += 1
+				if BossPilsalAnswer.answering(b) or absf(b.attack.hold_left - other) > 0.1:
+					stuck.append("%s %s 남의 멈춤 %.1f → 남은 %.2f (창 %.1f)" % [d.id, why, other, b.attack.hold_left, before])
+				_drop(b)
+	print("[window-close] %d번 닫음" % seen)
+	assert_int(seen).is_greater_equal(30)
+	assert_array(stuck).override_failure_message("창이 닫힌 뒤 멈춤이 남음: %s" % ", ".join(stuck)).is_empty()

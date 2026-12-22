@@ -189,7 +189,7 @@ func _arm(a: EnemyAttack) -> void:
 	if ad and ad.fight_while_open and BossPilsalAnswer.answering(boss) and _cue > ad.fight_tail + 0.5:
 		_fight(a, ad)  # 창 동안 평소 공격, 끝 무렵에 필살 첫 칸
 	elif _cue > 0.0:
-		a.hold(_cue)
+		a.hold_cue(_cue)
 		if data.cue_anim != &"":
 			EnemySprite.show_pose(boss, data.cue_anim, _cue)
 	var fb := Feedback.instance
@@ -232,7 +232,7 @@ func _resume(a: EnemyAttack) -> void:
 	_serial = a.windup_serial
 	_started = false
 	waited = 0.0
-	a.hold(_cue)
+	a.hold_cue(_cue)
 	if data.cue_anim != &"":
 		EnemySprite.show_pose(boss, data.cue_anim, _cue)
 
@@ -246,6 +246,7 @@ func finish_now() -> void:
 ## 사슬 끝: 쓰러짐 창.
 func _finish(a: EnemyAttack) -> void:
 	a.remove_meta(LOCK)
+	a.release_cue()
 	BossPilsalAnswer.clear(boss)
 	if in_chain(a.data) and not a.patterns.is_empty():  # 예고가 끊긴 채(휘청·기절) 끝났으면 큰 기술이 평소 공격으로 남지 않게
 		AttackSwap.restore(a, a.pick_next(INF))
@@ -262,6 +263,7 @@ func _finish(a: EnemyAttack) -> void:
 ## 시작 전에 접는다. restore면 끼워 둔 큰 기술을 평소 고르기로 되돌린다.
 func _abort(a: EnemyAttack, restore: bool) -> void:
 	a.remove_meta(LOCK)
+	a.release_cue()  # 창이 끊기면 (단계 전환·광폭) 모으기 멈춤이 남아 멍하던 것 (Codex 23 중간 2)
 	if restore and a.data == data.start_attack() and not a.patterns.is_empty():
 		AttackSwap.restore(a, a.pick_next(INF))
 	if clock:
