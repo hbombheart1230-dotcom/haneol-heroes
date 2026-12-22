@@ -1,32 +1,59 @@
 class_name BotHands
 extends RefCounted
 ## 손 봇 설정 (HH_BOT, 12-22 docs/design/player_panel.md · astra 검토): HH_BOT이 없으면 꺼짐 = 예전 봇 그대로 (game_autopilot 옛 길).
-## 첫 실험은 손 여섯이 아니라 2×2 (걷기 켬/끔 × 반격 켬/끔), 사람 눈 한 가지로:
-##   HH_BOT=human, HH_BOT_WALK=0|1, HH_BOT_COUNTER=0|1, HH_BOT_DASHATK=0|1 (기본 0), HH_BOT_PAD=1 (봇 주사위만 더 굴림 — 난수 분리 시험).
-## 놓침 주사위·붐빔 놓침·배움은 이 실험에서 끔 (넣지 않음). 반응·영역 끝 짐작·방향 오차만.
-## 값은 모두 [짐작] (사람 기록이 오면 바꿈) — 근거 표시는 docs/design/player_panel.md.
+## HH_BOT=mash|sloppy|human|good|machine|dashfirst — 손의 값은 모두 tests/bot_profile.gd (BotProfile.HANDS) 한 곳에서 온다.
+## 한 칸만 바꿔 보는 실험용 덮어쓰기 (없으면 표 값): HH_BOT_WALK=0|1, HH_BOT_COUNTER=0|1 (확률 0/1), HH_BOT_DASHATK=off|full|spam (0=off, 1=full),
+##   HH_BOT_ANSWER=always|after_fail|rare|never, HH_BOT_CARDS=first|damage|random, HH_BOT_PAD=1 (봇 주사위만 더 굴림 — 난수 분리 시험).
+## 덮어쓴 칸은 [bot] 줄 parts의 over= 에 적힌다 (표 그대로인 판과 섞이지 않게).
 
 static var NAME: String = OS.get_environment("HH_BOT")
 static var ON: bool = NAME != "" and NAME != "plain"
-static var WALK: bool = OS.get_environment("HH_BOT_WALK") == "1"
-static var COUNTER: bool = OS.get_environment("HH_BOT_COUNTER") == "1"
-static var DASH_ATK: bool = OS.get_environment("HH_BOT_DASHATK") == "1"
 static var PAD: bool = OS.get_environment("HH_BOT_PAD") == "1"
 ## 4번을 대장에게도 (12-22 고침): 봇 aim을 대장으로 두어 SimCharge의 우두머리 규칙(칼끝 안이면 다 모음)이 돈다. HH_BOT_CHARGE_BOSS=0이면 예전(aim 없음 → 붙어 있으면 안 씀).
 static var CHARGE_BOSS: bool = OS.get_environment("HH_BOT_CHARGE_BOSS") != "0"
-
-## 알아챔: 처음 화면에 보인 뒤 이만큼 (지금 SimHuman REACT_MIN/MAX와 같은 범위 [짐작, 선택 반응 시간 연구 범위 안]).
-const REACT_MIN := 0.25
-const REACT_MAX := 0.45
-## 바닥 없는 예고의 영역 끝 짐작 오차 ± (SimHuman.EDGE_ERR와 같음 [짐작]).
-const EDGE_ERR := 0.3
-## 내닫기 방향 오차 ± 도 (SimHuman.AIM_ERR_DEG와 같음 [짐작]).
-const AIM_ERR_DEG := 20.0
-## 반격: 창이 열린 뒤 누르기까지 [짐작].
-const COUNTER_MIN := 0.20
-const COUNTER_MAX := 0.35
+static var OVER: PackedStringArray = []
+## 이 판의 손 값 (BotProfile.of + 덮어쓰기).
+static var P: Dictionary = _load()
 
 static var _bound := 0
+
+
+static func _load() -> Dictionary:
+	var p := BotProfile.of(NAME)
+	OVER = PackedStringArray()
+	var w := OS.get_environment("HH_BOT_WALK")
+	if w != "":
+		p["walk"] = w == "1"
+		OVER.append("walk=" + w)
+	var c := OS.get_environment("HH_BOT_COUNTER")
+	if c != "":
+		p["counter"] = 1.0 if c == "1" else 0.0
+		OVER.append("counter=" + c)
+	var d := OS.get_environment("HH_BOT_DASHATK")
+	if d != "":
+		p["dash_atk"] = {"0": "off", "1": "full"}.get(d, d)
+		OVER.append("dash_atk=" + d)
+	var a := OS.get_environment("HH_BOT_ANSWER")
+	if a != "":
+		p["answer"] = a
+		OVER.append("answer=" + a)
+	var k := OS.get_environment("HH_BOT_CARDS")
+	if k != "":
+		p["cards"] = k
+		OVER.append("cards=" + k)
+	return p
+
+
+static func f(key: String) -> float:
+	return float(P[key])
+
+
+static func b(key: String) -> bool:
+	return bool(P[key])
+
+
+static func s(key: String) -> String:
+	return String(P[key])
 
 
 ## 판마다 한 번 (봇 인스턴스가 바뀌면): 판 상태를 비운다.
@@ -35,24 +62,26 @@ static func bind(bot: BossSim) -> bool:
 	if id == _bound:
 		return false
 	_bound = id
-	bot.dash_attack = DASH_ATK
-	SimSkilled.on = COUNTER
-	SimSkilled.delay = [COUNTER_MIN, COUNTER_MAX]
+	bot.dash_attack = s("dash_atk") != "off"
+	bot.dash_spam = s("dash_atk") == "spam"
+	SimSkilled.on = f("counter") > 0.0
+	SimSkilled.prob = f("counter")
+	SimSkilled.delay = P["counter_delay"]
 	SimSkilled.reset()
 	BotEyes.reset()
+	BotAnswer.reset()
 	BotMetrics.begin(bot)
 	return true
 
 
-## [bot] 줄의 켠 부분.
+## [bot] 줄의 켠 부분 (손 값 전부 — 표가 바뀌면 줄에서 보인다).
 static func parts() -> String:
-	var a := PackedStringArray(["eyes(on-screen,react %.2f-%.2f,edge±%.1f,aim±%.0f)" % [REACT_MIN, REACT_MAX, EDGE_ERR, AIM_ERR_DEG]])
-	a.append("walk" if WALK else "nowalk")
-	a.append("counter(%.2f-%.2f)" % [COUNTER_MIN, COUNTER_MAX] if COUNTER else "nocounter")
-	if DASH_ATK:
-		a.append("dashatk")
+	var a := PackedStringArray()
+	for k: String in ["dodge", "react", "miss", "crowd", "offscreen", "edge_err", "aim_err", "walk", "dash_at", "wait_out", "panic", "dash_atk",
+			"counter", "counter_delay", "answer", "cards"]:
+		a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
+	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
+	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))
 	if PAD:
 		a.append("pad")
-	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
-	a.append("miss=off,learn=off,answer=off,flag=%s" % ("on" if SimAnswerWalk.FLAG_ON else "off"))
 	return "+".join(a)

@@ -4,7 +4,8 @@ extends RefCounted
 ## 걷기를 군기·필살 답 걷기·모으기가 덮어쓰지 않게, 이동·내닫기·반격·모으기·탭을 한 곳에서 차례대로 정한다.
 ## 차례: 셈(BotMetrics) → 눈(BotEyes) → 장판·장치 걸어 나가기(_extra_dodge, 예전 그대로) → 예고 피하기(걷기/내닫기/기다림)
 ##   → 붙기(물결 = StageSim._approach 예전 그대로, 대장 = 거리 want까지) → 내닫아 치기(켰을 때, 대장전 포함) → 반격 → 모으기 → 탭.
-## 필살 답은 끔 (화면 밖 물체를 아는 누출, astra 2.5). 군기 꺾기는 HH_AP_FLAG=1에서만 (12-22). HH_BOT 없으면 부르지 않는다.
+## 필살 답·군기 꺾기는 답을 '아는' 손만 (BotAnswer, 손 표 answer 칸; HH_AP_FLAG=1이면 군기는 늘). HH_BOT 없으면 부르지 않는다.
+## 손마다 다른 것은 모두 BotHands.P (tests/bot_profile.gd)에서 읽는다: 걷기·내닫는 때·피한 뒤 기다림·겁먹은 내닫기·내닫아 치기.
 
 const DT := 1.0 / 60.0
 
@@ -27,15 +28,15 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	if not hz and not p.is_dashing():
 		act = _dodge(bot, seen, now)
 	var target: Enemy = boss if boss else bot._nearest(list)
+	var ans := BotAnswer.tick(boss, p, now, act == "" and not hz) if boss else null  # 답 물체·군기 (아는 손만, 피할 일이 없을 때만 움직임)
 	if act == "" and not hz:
-		var flag := SimAnswerWalk.flag_tick(boss, p) if boss else null  # HH_AP_FLAG=1 (12-22 메인): 살아 있는 군기를 꺾으러 감 (화면 밖은 가장자리 화살표로 앎)
-		if flag:
-			target = flag
+		if ans:
+			target = ans
 		elif boss:
 			_close_in(bot, boss)
 		else:
 			bot._approach(target)
-		if BotHands.DASH_ATK and target:
+		if bot.dash_attack and target:
 			bot._dash_attack(target)
 	elif act == "hold" and target:
 		p.set_move_input(Vector2.ZERO)  # 마지막에 내닫을 예고를 알아챘다: 서서 계속 친다 (예전 봇과 같은 버릇, 알아챈 뒤에만)
@@ -78,12 +79,17 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 		var left := a.windup_left()
 		var mk := SimDodge._marks_of(bot, inf["e"])  # 함께 터지는 표시 (바닥에 보임 — 예고를 알아챘으면 봄)
 		if not BotEyes.believes_hit(inf, pos, now) and not SimDodge._in_marks(mk, pos):
-			stay = stay or inf["plan"] == "walk"  # 걸어 나왔다: 맞을 때까지 그 자리 (대장 쪽으로 되돌아 걷지 않음)
+			if inf["plan"] == "" and BotHands.f("panic") > 0.0:  # 안 맞을 예고에 겁먹은 내닫기 (예고마다 한 번 굴림)
+				inf["plan"] = "calm"
+				if BotRng.f(&"panic", inf["serial"]) < BotHands.f("panic") and p.request_dash(BotEyes.aim(inf, SimDodge.escape_dir(a, pos))):
+					BotMetrics.panic()
+					return "dash"
+			stay = stay or (BotHands.b("wait_out") and inf["plan"] in ["walk", "dashed", "now"])  # 피해 나왔다: 맞을 때까지 밖에서 (대장 쪽으로 되돌아 걷지 않음)
 			continue
-		if inf["plan"] == "":
+		if inf["plan"] in ["", "calm"]:
 			BotMetrics.threat(inf["name"])
 			inf["plan"] = "dash"
-			if BotHands.WALK and BotEyes.floor_known(inf, now) and not p.walk_locked:  # 끝을 모르면·모으기 잠금이면 걷지 않는다
+			if BotHands.b("walk") and BotEyes.floor_known(inf, now) and not p.walk_locked:  # 끝을 모르면·모으기 잠금이면 걷지 않는다
 				var c := BotWalkOut.choose(a, pos, left, p.move_speed * p.press_walk_mult, p.move_accel_time, true, others, mk, p._swing_left, p._swing_mult)
 				inf["slack"] = c["slack"]
 				if c["plan"] == "walk":
@@ -100,8 +106,8 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 			inf["plan"] = "now"  # 못 나갔다: 바로 내닫기
 			inf["fell_back"] = true
 			BotMetrics.walk_fallback(_moved(inf, a))
-		if inf["plan"] == "dash" and left > BossSim.REACT:
-			return "hold"  # 예전 봇과 같은 때 (예고 0.32초 남을 때) 내닫는다
+		if inf["plan"] == "dash" and left > BossSim.REACT and BotHands.s("dash_at") == "last":
+			return "hold"  # 끝 무렵 (예고 0.32초 남을 때) 내닫는 손. "notice" 손은 알아채자마자
 		if bool(inf.get("no_dash", false)):
 			var w2 := BotWalkOut.find(a, pos, others, mk)  # 내닫기가 없으면 걸어서라도
 			if bool(w2["ok"]):

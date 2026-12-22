@@ -14,17 +14,31 @@ const HIT_PROPS := [&"damage", &"last_bonus_damage", &"beats", &"hit_count", &"c
 const RATE_PROPS := [&"melee_interval", &"ranged_interval", &"full_charge_time", &"cooldown"]
 const AREA_PROPS := [&"radius", &"width", &"length", &"cone_deg", &"cut_len_k"]
 
+## 손 봇이 켜져 있으면 손 표의 cards 칸 (HH_BOT_CARDS가 있으면 그것이 덮어씀 — BotHands), 아니면 HH_BOT_CARDS.
 static func mode() -> String:
-	var m := OS.get_environment("HH_BOT_CARDS")
+	var m := BotHands.s("cards") if BotHands.ON else OS.get_environment("HH_BOT_CARDS")
 	return m if m in ["damage", "random"] else "first"
+
+
+## HH_BUILD=<갈래 id> (다른 세션의 tests/build_pick.gd BuildPick과 같은 규칙, 12-22): 내놓은 패에 그 갈래가 있으면 그 장이 먼저.
+## 없으면 -1 → 손의 고르기(mode)로. 약한·센 패 한 벌을 일부러 만들 때 쓴다 (와키).
+static func branch_index(choices: Array, want: StringName) -> int:
+	if want == &"":
+		return -1
+	for i in choices.size():
+		if choices[i] != null and StringName(choices[i].get("branch")) == want:
+			return i
+	return -1
 
 
 ## 고르기 한 번. r = 그 판의 사전 (판마다 새로 — 첫 고르기에서 셈을 0으로, [vs-cards] strategy 칸을 이 손으로).
 static func pick(sc: SealChoice, r: Dictionary) -> void:
 	if not r.has("_card_n"):
 		r["_card_n"] = 0
-		(r.get("_meta", {}) as Dictionary)["cards"] = mode()
-	var i := choose(sc.choices, mode(), int(r["_card_n"]))
+		(r.get("_meta", {}) as Dictionary)["cards"] = mode() + ("+" + OS.get_environment("HH_BUILD") if OS.get_environment("HH_BUILD") != "" else "")
+	var i := branch_index(sc.choices, StringName(OS.get_environment("HH_BUILD")))
+	if i < 0:
+		i = choose(sc.choices, mode(), int(r["_card_n"]))
 	r["_card_n"] = int(r["_card_n"]) + 1
 	VsTally.note_cards(r, sc.choices, i)
 	sc.pick(i)

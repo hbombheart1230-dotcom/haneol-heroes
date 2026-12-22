@@ -4,7 +4,8 @@ extends RefCounted
 ##  - 내닫기: 요청 / 실제 시작(Player.dash_started) / 거절, 피하기 내닫기와 그 밖 (dash_started 전체에서 뺌)
 ##  - 걷기: 시작 / 끝까지 빠짐(예고가 끝날 때 영웅 점이 영역 밖) / 내닫기로 바꿈, 걷기 판단 여유(slack)별 성공
 ##  - 회피(Player.evaded) → 반격 창 열림(SkillCaster.is_counter_open 켜지는 순간) → 반격 나감(skill_cast COUNTER)
-##  - 공격 이름별: 본 예고 수(노출 분모) · 맞을 것으로 본 수 · 맞은 수·피해 (Player.hurt를 그 틱에 끝난 예고 중 영웅 점을 품은 것에 붙임)
+##  - 공격 이름별: 본 예고 수(노출 분모) · 맞을 것으로 본 수 · 맞은 수·피해 — 맞음은 게임 기록(친 적·원인, BotAttr.real)으로 붙인다. 옛 짐작은 attr_same/attr_diff로 견줌만
+##  - 광폭 앞/뒤 맞은 수·초 (hits_pre/hits_fz, s_pre/s_fz — 메인 12-22: 광폭 가지 판정용), 진 판의 마지막 맞음 (last_hit)
 ##  - 대장 기술 차례 (앞 90초): 난수 분리 시험용 [bot] seq
 const SEQ_SECONDS := 90.0
 
@@ -23,11 +24,15 @@ static var _dist_n := 0
 ## 지금 틱에 예고 중이던 모든 공격 (화면 밖 포함) → 이름 — 맞음 붙이기용.
 static var _live := {}
 static var _ended := {}
+## 적 → 마지막으로 예고한 공격 자료 (물리 틱마다 적음) — 게임 기록의 친 적에 공격 이름을 붙인다.
+static var _last_att := {}
+static var _frenzy := false
 
 
 static func begin(bot: BossSim) -> void:
 	_c = {"dash_req": 0, "dash_ok": 0, "dash_rej": 0, "dash_all": 0, "walk": 0, "walk_ok": 0, "walk_fb": 0, "walk_hit": 0, "walk_fb_aim": 0, "walk_px": 0.0, "walk_want_px": 0.0,
-		"evade": 0, "ctr_open": 0, "ctr_cast": 0, "hits": 0, "dmg": 0, "seen": 0, "threat": 0,
+		"evade": 0, "ctr_open": 0, "ctr_cast": 0, "hits": 0, "dmg": 0, "seen": 0, "threat": 0, "missed": 0, "panic": 0,
+		"attr_same": 0, "attr_diff": 0, "hits_pre": 0, "hits_fz": 0, "s_pre": 0.0, "s_fz": 0.0, "last_hit": "",
 		"slack_ok": [0, 0, 0], "slack_n": [0, 0, 0]}
 	_att = {}
 	_seq = PackedStringArray()
@@ -40,6 +45,8 @@ static func begin(bot: BossSim) -> void:
 	_dist_n = 0
 	_live = {}
 	_ended = {}
+	_last_att = {}
+	_frenzy = false
 	_player = bot.player
 	_caster = bot.caster
 	_player.dash_started.connect(_dash_started)
@@ -79,9 +86,17 @@ static func sample(list: Array, boss: Enemy, now: float) -> void:
 			_live.erase(a)
 			_ended.erase(a)
 	for e: Enemy in list:
-		if e.attack and e.attack.state == EnemyAttack.State.WINDUP and not _ended.has(e.attack):
-			_live[e.attack] = [BotEyes.name_of(e, e.attack), e]
+		if e.attack and e.attack.state == EnemyAttack.State.WINDUP:
+			_last_att[e] = e.attack.data
+			if not _ended.has(e.attack):
+				_live[e.attack] = [BotEyes.name_of(e, e.attack), e]
+	if _last_att.size() > 2000:
+		for k: Variant in _last_att.keys():
+			if not is_instance_valid(k):
+				_last_att.erase(k)
 	if boss:
+		_frenzy = BossFrenzy.on(boss)
+		_c["s_fz" if _frenzy else "s_pre"] += 1.0 / 60.0
 		_boss = boss
 		_boss_max = boss.health.max if boss.health else -1
 		if _boss_t0 < 0.0:
@@ -99,32 +114,54 @@ static func sample(list: Array, boss: Enemy, now: float) -> void:
 
 
 static func _hurt(amount: int) -> void:
-	var name := "other"
-	var near := INF
 	var pos := _player.global_position
-	for a: EnemyAttack in _live:  # 막 친 예고 중 영웅 점을 품은 것 (본 공격, 아니면 그 표시 +mark), 없으면 가장 가까운 것 (~ 붙임)
-		if a.state == EnemyAttack.State.WINDUP and a.windup_left() > 0.05:
-			continue
-		var nm := String(_live[a][0])
-		if a.contains(pos):
-			name = nm
-			break
-		if _in_marks_of(_live[a][1], pos):
-			name = nm + "+mark"
-			break
-		var d := a.aim_origin.distance_to(pos)
-		if d < near:
-			near = d
-			name = "~" + nm
+	var live: Array = []  # 옛 짐작 (견줌용, BotAttr.guess)
+	for a: EnemyAttack in _live:
+		live.append({"name": String(_live[a][0]), "ended": not (a.state == EnemyAttack.State.WINDUP and a.windup_left() > 0.05),
+			"has": a.contains(pos), "mark": _in_marks_of(_live[a][1], pos), "dist": a.aim_origin.distance_to(pos)})
+	var name := real_name(_player.hit_log.final_cause if _player.hit_log else &"", _player.hit_log.src if _player.hit_log else null, pos)
+	_c["attr_same" if BotAttr.same(BotAttr.guess(live), name) else "attr_diff"] += 1
 	_c["hits"] += 1
 	_c["dmg"] += amount
+	if _boss_t0 >= 0.0:
+		_c["hits_fz" if _frenzy else "hits_pre"] += 1
+	_c["last_hit"] = name
 	_a(name)["hit"] += 1
 	_a(name)["dmg"] += amount
 
 
-static func seen(name: String) -> void:
+## 게임 기록(원인·친 적)으로 붙인 이름 (BotAttr.real). 표시에 맞았으면 방금 터진 표시(struck, 아직 hit 전)의 주인을 찾는다.
+static func real_name(cause: StringName, src: Object, pos: Vector2) -> String:
+	var e: Enemy = src as Enemy if is_instance_valid(src) else null
+	var d: EnemyAttackData = _last_att.get(e) if e else null
+	var mark_of := ""
+	if cause == &"mark":
+		var m := _struck_mark(pos)
+		if m and is_instance_valid(m.source):
+			mark_of = "%s:%s" % [String(m.source.data.id) if m.source.data else "?", BotAttr.att_name(_last_att.get(m.source))]
+	return BotAttr.real(String(cause), String(e.data.id) if e and e.data else "", BotAttr.att_name(d) if d else "", d != null and d.kind == EnemyAttackData.Kind.SHOOT, mark_of)
+
+
+static func _struck_mark(pos: Vector2) -> BossMark:
+	var best: BossMark = null
+	for e: Variant in _last_att:
+		if not is_instance_valid(e) or (e as Node).get_parent() == null:
+			continue
+		for c in (e as Node).get_parent().get_children():
+			var m := c as BossMark
+			if m and m.struck and m.contains(pos):
+				if not m.hit:
+					return m  # 방금 터져 지금 치는 표시 (hit은 치고 난 뒤에 선다)
+				best = m
+		break
+	return best
+
+
+static func seen(name: String, missed := false) -> void:
 	_c["seen"] += 1
 	_a(name)["seen"] += 1
+	if missed:
+		_c["missed"] += 1
 
 
 static func threat(name: String) -> void:
@@ -137,6 +174,10 @@ static func dash(name: String, started: bool) -> void:
 	_c["dash_ok" if started else "dash_rej"] += 1
 	if started:
 		_a(name)["dash"] += 1
+
+
+static func panic() -> void:
+	_c["panic"] += 1
 
 
 static func walk_start(name: String) -> void:
@@ -192,6 +233,7 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["boss_hp_left"] = _boss.health.current if is_instance_valid(_boss) and _boss.health else 0
 	d["boss_hp_max"] = _boss_max
 	d["dist_boss"] = snappedf(_dist_sum / maxi(_dist_n, 1), 0.1)
+	d["pilsal"] = BotAnswer.report()
 	d["by_attack"] = _att
 	d["seq"] = _seq
 	return "[bot] %s seed %d: bot=%s parts=%s start=%s build=%s | %s" % [label, game_seed, BotHands.NAME, BotHands.parts(), start, build, JSON.stringify(d)]

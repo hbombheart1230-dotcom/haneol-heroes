@@ -2,7 +2,7 @@ class_name BotEyes
 extends RefCounted
 ## 손 봇의 눈 (HH_BOT, 12-22): SimHuman과 같은 규칙을 봇 난수(BotRng)로 — 게임 난수를 안 건드린다.
 ##  - 화면 밖 예고는 못 본다 (처음 화면에 보인 순간이 '본 때').
-##  - 본 때 + 반응 지연(BotHands.REACT_MIN~MAX) = 알아챈 때. 그 전엔 아무 행동도 바꾸지 않는다 (astra 2.5: 미인지 정지 없앰).
+##  - 본 때 + 반응 지연(손 표 react) = 알아챈 때. 놓침(손 표 miss + crowd)이면 그 예고는 끝까지 못 본 것. 그 전엔 아무 행동도 바꾸지 않는다 (astra 2.5: 미인지 정지 없앰).
 ##  - 바닥 예고가 없으면 영역 끝을 ±EDGE_ERR 틀리게 짐작 (SimHuman 5번과 같은 규칙). 바닥이 늦게 뜨면 뜬 뒤 반응 지연만큼 지나야 앎.
 ##  - 꺾임(지옥 방향 틀기) 다시 반응은 아직 없음 — 보통 판엔 없음 (열린 문제).
 ## 예고 하나 = 일련번호 [적 등장 차례 ai_seed, 그 적의 예고 차례] — 봇 난수 열쇠.
@@ -19,8 +19,7 @@ static func reset() -> void:
 
 
 static func name_of(e: Enemy, a: EnemyAttack) -> String:
-	var n := a.data.move_name if a.data and a.data.move_name != "" else (a.data.resource_path.get_file().get_basename() if a.data else "?")
-	return "%s:%s" % [String(e.data.id) if e.data else "?", n]
+	return "%s:%s" % [String(e.data.id) if e.data else "?", BotAttr.att_name(a.data)]  # 이름 없는 공격도 안정된 이름 (BotAttr)
 
 
 ## 한 틱: 새로 보인 예고를 적고, 끝난 예고는 지운다 (지우기 전에 걷기 결과를 센다). 반환 = 알아챈 예고들의 정보 (남은 예고 짧은 차례).
@@ -37,24 +36,40 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 		if a == null or a.state != EnemyAttack.State.WINDUP:
 			continue
 		if not _info.has(a):
-			if not SimHuman.visible(sim, e):
+			if not BotHands.b("dodge"):
+				continue  # 예고를 안 보는 손 (mash)
+			if not BotHands.b("offscreen") and not SimHuman.visible(sim, e):
 				continue
 			var n := int(_count.get(e.ai_seed, 0))
 			_count[e.ai_seed] = n + 1
 			var serial := [e.ai_seed, n]
-			var d := BotRng.range_f(&"react", serial, BotHands.REACT_MIN, BotHands.REACT_MAX)
+			var d := BotRng.range_f(&"react", serial, float(BotHands.P["react"][0]), float(BotHands.P["react"][1]))
 			if BotHands.PAD:  # 난수 분리 시험: 봇 주사위만 더 굴림 (값은 안 씀)
 				for k in 5:
 					BotRng.f(&"pad", serial + [k])
 			_info[a] = {"e": e, "serial": serial, "name": name_of(e, a), "seen": now, "notice": now + d, "delay": d,
-				"edge": BotRng.range_f(&"edge", serial, 1.0 - BotHands.EDGE_ERR, 1.0 + BotHands.EDGE_ERR), "plan": "", "slack": -INF}
-			BotMetrics.seen(_info[a]["name"])
+				"edge": BotRng.range_f(&"edge", serial, 1.0 - BotHands.f("edge_err"), 1.0 + BotHands.f("edge_err")), "plan": "", "slack": -INF,
+				"missed": BotRng.f(&"miss", serial) < miss_chance(BotHands.f("miss"), BotHands.f("crowd"), _visible_tells(sim, list))}
+			BotMetrics.seen(_info[a]["name"], bool(_info[a]["missed"]))
 		var inf: Dictionary = _info[a]
-		if now >= float(inf["notice"]):
+		if now >= float(inf["notice"]) and not bool(inf["missed"]):
 			inf["a"] = a
 			out.append(inf)
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return (x["a"] as EnemyAttack).windup_left() < (y["a"] as EnemyAttack).windup_left())
 	return out
+
+
+## 놓칠 확률 (순수): 바탕 + 함께 보이는 예고 하나마다 crowd, 최대 BotProfile.MISS_CAP (바탕이 1이면 늘 놓침).
+static func miss_chance(base: float, crowd: float, visible_tells: int) -> float:
+	return base if base >= 1.0 else minf(base + crowd * maxi(visible_tells - 1, 0), BotProfile.MISS_CAP)
+
+
+static func _visible_tells(sim: BossSim, list: Array) -> int:
+	var n := 0
+	for o: Enemy in list:
+		if o.attack and o.attack.state == EnemyAttack.State.WINDUP and SimHuman.visible(sim, o):
+			n += 1
+	return n
 
 
 ## 사람이 보기에 맞을지: 쏘기 = 겨눈 줄 띠 (SimDodge.sees), 바닥을 알면 실제 영역, 모르면 짐작한 끝.
@@ -72,6 +87,8 @@ static func believes_hit(inf: Dictionary, p: Vector2, now: float) -> bool:
 ## 바닥을 아는가 (SimHuman.floor_known과 같은 규칙, 반응 지연은 이 손 값).
 static func floor_known(inf: Dictionary, now: float) -> bool:
 	var a: EnemyAttack = inf["a"]
+	if BotHands.f("edge_err") <= 0.0:
+		return true  # 끝을 틀리지 않는 손 (기계)
 	var ts := TellShowData.get_default()
 	match ts.mode_for(a.tell_level):
 		TellShowData.Mode.NONE:
@@ -83,4 +100,4 @@ static func floor_known(inf: Dictionary, now: float) -> bool:
 
 ## 내닫기 방향 + 오차 (예고마다 하나).
 static func aim(inf: Dictionary, dir: Vector2) -> Vector2:
-	return dir.rotated(deg_to_rad(BotRng.range_f(&"aim", inf["serial"], -BotHands.AIM_ERR_DEG, BotHands.AIM_ERR_DEG)))
+	return dir.rotated(deg_to_rad(BotRng.range_f(&"aim", inf["serial"], -BotHands.f("aim_err"), BotHands.f("aim_err"))))

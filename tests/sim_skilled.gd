@@ -8,6 +8,9 @@ extends RefCounted
 static var on := false
 ## [최소, 최대] 창이 열린 뒤 누르기까지 (초, BotRng로 창마다 하나).
 static var delay := [0.0, 0.0]
+## 창마다 반격을 낼 확률 (BotRng로 창마다 하나, 손 표 counter 칸). 안 내는 창은 그대로 흘려보낸다.
+static var prob := 1.0
+static var _skip := false
 static var _open_at := -1.0
 static var _wait := 0.0
 static var _serial := 0
@@ -29,10 +32,11 @@ static func tick(c: SkillCaster) -> bool:
 		_open_at = now
 		_serial += 1
 		_wait = BotRng.range_f(&"counter", [_serial], float(delay[0]), float(delay[1]))
+		_skip = prob < 1.0 and BotRng.f(&"counter_p", [_serial]) >= prob
 	if not open:
 		_open_at = -1.0
 		return false
-	if not decide(on, open, now - _open_at, _wait):
+	if _skip or not decide(on, open, now - _open_at, _wait):
 		return false
 	c.cast(SkillCaster.Slot.COUNTER)
 	_open_at = -1.0
