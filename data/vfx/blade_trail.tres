@@ -26,6 +26,7 @@ enemies = {
 "edge": Color(0.2, 0.08, 0.03, 1),
 "lead": 0.12,
 "life": 0.26,
+"no_charge": true,
 "rim_ink": 0.9,
 "tip": Vector3(-0.37, 30.99, -12.08)
 },

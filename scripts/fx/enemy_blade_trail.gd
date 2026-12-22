@@ -10,6 +10,8 @@ var e: Enemy
 var fx: BladeTrailFx
 var lead := 0.12
 var after := 0.18
+## 돌진(CHARGE) 동안은 안 그림: 몸이 훌쩍 날아가면 띠가 곧은 막대로 늘어나 다음 예고 위에 떴다 (죽림공 뛰어 덮치기, 12-22 메인).
+var no_charge := false
 
 
 ## 예고 시작에 부른다: 붙어 있지 않으면 붙인다 (적 id가 enemies에 있고 3D 리그가 있을 때만). 붙었으면 그 띠.
@@ -42,6 +44,7 @@ static func ensure(p_e: Enemy) -> EnemyBladeTrail:
 	t.fx = f
 	t.lead = float(c.get("lead", t.lead))
 	t.after = float(c.get("after", t.after))
+	t.no_charge = bool(c.get("no_charge", false))
 	p_e.add_child(f)
 	p_e.add_child(t)
 	p_e.set_meta(META, t)
@@ -51,5 +54,11 @@ static func ensure(p_e: Enemy) -> EnemyBladeTrail:
 func _process(_delta: float) -> void:
 	if not is_instance_valid(e) or not is_instance_valid(fx) or e.attack == null:
 		return
+	if skips(e.attack.data):
+		return
 	if e.attack.windup_left() <= lead:  # 칼이 실제로 도는 구간: 예고 끝 직전부터 (예고 중 나머지는 그리지 않음)
 		fx._left = maxf(fx._left, after)
+
+
+func skips(d: EnemyAttackData) -> bool:
+	return no_charge and d != null and d.kind == EnemyAttackData.Kind.CHARGE
