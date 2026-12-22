@@ -62,6 +62,10 @@ uniform float body_sat = 1.0;
 uniform float ink_outline_px = 0.0;
 uniform float ink_outline_alpha = 0.0;
 uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
+// 광폭 불빛 (12-22 사용자 '광폭 후에 원소색', FrenzyElementData.body_glow): 발치와 몸 가장자리에서 올라오는 원소 빛.
+// 알파 = 세기 (0 = 없음, 이 갈래를 건너뜀), glow_from = 빛이 시작되는 높이 (UV.y, 0 머리 ~ 1 발). 얼굴·가슴 원래 색은 남는다.
+uniform vec4 glow_color : source_color = vec4(0.0);
+uniform float glow_from = 0.45;
 #include "res://shaders/enemy_tone.gdshaderinc"
 
 // 표본 자리 p가 화면(0~1) 안이면 알파 a, 밖이면 0. TEXTURE는 함수에 넘기지 않는다 (gl_compatibility).
@@ -152,6 +156,13 @@ void fragment() {
 	// 붉은 정도 = (R - 큰 G·B) / R: 붉은 갑옷 0.65~0.75, 살갗 ~0.25·가죽 ~0.33은 그대로 군대색을 받는다 (독립 검토 12-09).
 	float red_keep = smoothstep(0.45, 0.6, (rbody.r - max(rbody.g, rbody.b)) / max(rbody.r, 0.02));
 	rbody = mix(rbody, rbody * army_tint.rgb * 1.25, tint_mix * (1.0 - red_keep));
+	if (glow_color.a > 0.0) {
+		float low = smoothstep(glow_from, 0.95, UV.y);
+		float side_in = clamp((1.0 - rn * 0.125) * 2.2, 0.0, 1.0) * mix(0.3, 1.0, smoothstep(0.1, 0.7, UV.y));
+		float lick = 0.7 + 0.5 * vnoise(vec2(cell.x * 0.09, cell.y * 0.06 + TIME * 4.0));
+		float amt = clamp((low * 0.6 + side_in * 0.9) * lick, 0.0, 1.0) * glow_color.a;
+		rbody = mix(rbody, glow_color.rgb * (0.55 + 0.9 * lum(rbody)), amt);
+	}
 	rbody = mix(rbody, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
 	float g = ghost_color.a;
 	float foot = smoothstep(1.0 - ghost_fade - 0.12, 1.0, UV.y) * g;

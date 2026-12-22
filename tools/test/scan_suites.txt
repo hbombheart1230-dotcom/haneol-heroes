@@ -40,6 +40,7 @@ test_move_vfx
 test_name_only
 test_no_wall_clock_in_fight
 test_frenzy_climax_once
+test_pilsal_cut_word
 test_pilsal_early_solve
 test_pilsal_window_phase
 test_pilsal_hindrance

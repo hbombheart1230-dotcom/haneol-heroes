@@ -43,6 +43,8 @@ var _fight_until: float = 0.0
 var _gap_serial := -1
 var _strikes := -1  # 마지막으로 본 친 횟수
 var _half_hits := 0  # 평소 공격 = 2, 목록 밖 공격(밀쳐내기 등) = 1 (둘이면 하나로 셈)
+var _last_wind := false  # 마지막 타의 예고가 떴나
+var _landed := false  # 이번 필살의 마지막 타를 쳤나 (못 치고 휘청하면 필살이 끊긴 것)
 
 
 static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
@@ -169,6 +171,7 @@ func tick(delta: float) -> void:
 						_abort(a, true, true)
 					return
 			run_t += delta
+			_note_last(a)
 			if a.state == EnemyAttack.State.READY and not a.is_chaining():
 				_finish(a)
 			elif run_t > data.max_run and a.state == EnemyAttack.State.READY:  # 다음 단계를 못 시작한 채 너무 오래
@@ -209,6 +212,8 @@ func _arm(a: EnemyAttack) -> void:
 	state = State.RUN
 	_serial = a.windup_serial
 	_started = false
+	_last_wind = false
+	_landed = false
 	waited = 0.0
 	boss.set_meta(COUNT, int(boss.get_meta(COUNT, 0)) + 1)
 	if clock:
@@ -276,8 +281,23 @@ func finish_now() -> void:
 		_finish(boss.attack)
 
 
+func _note_last(a: EnemyAttack) -> void:
+	if a.data.follow_up == null and in_chain(a.data):
+		_last_wind = _last_wind or a.state == EnemyAttack.State.WINDUP
+		_landed = _landed or a.state == EnemyAttack.State.RECOVER
+
+
+## 마지막 타를 쳤나. 끝까지 휘두르는 틀(SwingThrough)은 예고가 떴으면 반드시 친다: 예고 중에 찬 휘청은 친 바로 그 틀에
+## (이 tick보다 먼저) 걸려 회복을 못 본다.
+func _struck() -> bool:
+	var f := BossFrame.of(boss)
+	return _landed or (_last_wind and f != null and f.swing_through)
+
+
 ## 사슬 끝: 쓰러짐 창.
 func _finish(a: EnemyAttack) -> void:
+	if _started and not _struck() and BossBreak.broken(boss) and not boss.has_meta(BossFrame.GROGGY):
+		BreakSlump.cut(boss)  # 답을 푼 것이 아니라 많이 때려 휘청해 끊김: 왜 끝났는지 글로 (메인 12-23)
 	a.remove_meta(LOCK)
 	a.release_cue()
 	BossPilsalAnswer.clear(boss)

@@ -181,7 +181,8 @@ func _on_skill_cast(slot: SkillCaster.Slot, hits: int) -> void:
 	if slot == SkillCaster.Slot.COUNTER and hits > 0: HapticPlayer.cue(self, &"counter")  # 반격 성공
 	if def and def.sfx != &"":  # 기술마다 정한 소리 (세종·사임당 = 마법)
 		play(def.sfx, 0.0)
-		add_trauma(skill_trauma_for(slot, hits))
+		if def.shake_once <= 0.0:
+			add_trauma(skill_trauma_for(slot, hits))
 		return
 	var bite := skill_caster.finisher_bite if skill_caster and slot == SkillCaster.Slot.TAP else null
 	if def == null or def.shake_once <= 0.0:

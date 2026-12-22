@@ -9,6 +9,9 @@ extends Resource
 ## 고리 사이 (판 시간 초)·고리 하나 보이는 시간.
 @export var every: float = 0.6
 @export var life: float = 0.9
+## 그림만의 수명(초): 피해가 끝나는 때(life × hit_until)에 그림도 사라진다 — 그려도 안 맞는 시간이 없고, every보다 짧아 고리끼리
+## 겹치지 않는다 (12-22 메인). 0 = life 그대로.
+@export var art_life: float = 0.0
 ## 고리 바깥 반지름 = 몸 반지름 × 크기 × scale. 처음 grow초에 grow_from 몫에서 다 퍼진다 (FxLayer 고리와 같게).
 @export var scale: float = 2.6
 @export var grow: float = 0.12
@@ -29,3 +32,7 @@ extends Resource
 @export var splash_size: float = 110.0
 @export var splash_time: float = 0.45
 @export var splash_color: Color = Color(0.02, 0.02, 0.04, 0.85)
+
+
+func art_time() -> float:
+	return art_life if art_life > 0.0 else life

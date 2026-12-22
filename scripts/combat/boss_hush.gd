@@ -72,6 +72,8 @@ static func holds(e: Enemy, data: BossHushData = DATA) -> bool:
 		if data.radius > 0.0 and b.global_position.distance_to(e.global_position) > data.radius:
 			continue
 		if big_tell(b, data):
+			if CommanderBasic.frees_trash(b, e) and not CommanderBasic.trash_full(b, e):
+				continue  # 광폭: 졸병은 같이 덤빈다 (동시 상한 안에서, 필살 동안은 숨죽임)
 			return true
 	return false
 
@@ -118,6 +120,9 @@ static func chain_has_big(d: EnemyAttackData) -> bool:
 static func defer(b: Enemy, data: BossHushData = DATA) -> bool:
 	if data == null or not data.enabled or (data.defer_max <= 0.0 and data.pre_hush <= 0.0) or not is_instance_valid(b) 			or b.attack == null or not BigHit.is_big(b.attack.data) or not BigHit.applies_to(b):
 		return false
+	var cb := CommanderBasic.of(b)
+	if cb and cb.data.frenzy_trash_free and cb.frenzy():
+		return false  # 광폭: 앞 숨죽임·미루기 없이 바로 (빈 틈 없애기)
 	var now := b.attack.age  # 판 벽시계가 아니라 우두머리 틱 시간: 타격 멈춤(time_scale)·느린 프레임에 끊긴 것으로 보지 않는다 (독립 검토)
 	var from: float = b.get_meta(DEFER_FROM, -INF)
 	var last: float = b.get_meta(DEFER_LAST, -INF)

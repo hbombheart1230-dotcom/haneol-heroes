@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="CommanderBasicTable" format=3]
+
+; 적장 평타 표 (12-22 사용자 '응', 시마즈 시안; 중장·정예 줄도 받음 — 지금은 비움): 표에 없는 적장은 기술만. 끄려면 그 대장 줄의 enabled = false.
+; 광폭 기다림 .8초 (12-22 재기: .3이면 영웅이 내닫아 200~600px 멀어져 끼운 칼질의 28%만 나감, .8이면 46%, 치는 횟수는 같음).
+; 광폭 졸병 동시 예고 1 (12-22 재기 12씨앗: 2면 겹침 최대 4·내닫기 칸 없이 막힘 10%, 1이면 3·9%, 치는 횟수는 같음).
+; 내려베기 (12-22 사용자 띠, 12-23 메인 동작): 곧게 내려가르는 띠 260×100 예고 .60초, 옆으로 걸어 나갈 여유 순신 .12초 — 옆으로 비키는 답.
+;   동작 heavyhammerswing: Codex는 FAIL(대각선처럼 읽힘·끝에 망토 뭉침), 메인이 장면별로 보고 넘김 (12-23: 싸움 크기에서 안 보임).
+; 예고 .70초 · 부채 180px 100°: 가장 나쁜 자리에서 걸어 나갈 여유 순신 .15초 · 가장 느린 영웅 .12초 (3장 띠 .10~.25).
+[ext_resource type="Script" path="res://scripts/data/commander_basic_table.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/commander_basic_data.gd" id="2_d"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="3_a"]
+
+[sub_resource type="Resource" id="Sh_slash"]
+script = ExtResource("3_a")
+kind = 3
+anim = &"attack2"
+live_anim = &"l_combo"
+trigger_range = 170.0
+windup = 0.7
+radius = 180.0
+angle_degrees = 100.0
+damage = 8
+cooldown = 0.8
+recovery = 0.2
+bypass_cap = true
+strike_sfx = &"e_swing"
+resource_name = "basic_slash"
+
+[sub_resource type="Resource" id="Sh_cut"]
+script = ExtResource("3_a")
+kind = 6
+anim = &"attack2"
+live_anim = &"l_cut"
+trigger_range = 220.0
+windup = 0.6
+length = 260.0
+width = 100.0
+damage = 8
+cooldown = 0.8
+recovery = 0.2
+bypass_cap = true
+strike_sfx = &"e_swing"
+resource_name = "basic_cut"
+
+[sub_resource type="Resource" id="Shimazu"]
+script = ExtResource("2_d")
+frenzy_trash_cap = 1
+frenzy_give_up = 0.8
+frenzy_strike_cap = 10
+frenzy_move = 1.75
+frenzy_catchup = true
+swings = Array[ExtResource("3_a")]([SubResource("Sh_slash"), SubResource("Sh_cut")])
+
+[resource]
+script = ExtResource("1_t")
+rows = Dictionary[StringName, ExtResource("2_d")]({
+&"noryang_shimazu": SubResource("Shimazu")
+})

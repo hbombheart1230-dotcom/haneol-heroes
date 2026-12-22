@@ -105,6 +105,8 @@ extends Resource
 ## 0보다 크면 이 기술의 화면 흔들림·밀침(발동·칼 박힘·맞은 적마다·박자마다)을 모두 빼고, 땅에 닿는 순간 한 번만 이 trauma까지 흔든다
 ## (더하지 않음: 이미 그만큼 흔들리는 중이면 그대로). 멈칫·소리·진동은 그대로. 기술이 닿는 순간 shake_land()를 부른다. 0 = 지금 그대로.
 @export_range(0.0, 1.0) var shake_once: float = 0.0
+## 켜면 흔들리는 순간 = 이 발동이 처음 적에 닿을 때 (FinisherBite; 순신 해룡참·사임당 풀벌레). 끄면 기술이 직접 shake_land() (광개토 뇌진격).
+@export var shake_on_contact: bool = false
 
 
 func shake_land() -> void:

@@ -9,6 +9,7 @@ script = ExtResource("1_fr")
 enabled = true
 every = 0.6
 life = 0.9
+art_life = 0.54
 scale = 2.6
 hit_until = 0.6
 hero_damage = 5
