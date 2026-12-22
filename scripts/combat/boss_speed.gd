@@ -122,6 +122,11 @@ static func with_speed(e: EnemyData, v: BossSpeedData, done: Dictionary = {}, fo
 	return c
 
 
+## 공격 하나에 단계 v를 건 사본 (목록 밖 공격, BossFrenzySwap). lo = 예고 바닥 (맨 공격, 몫 피해 수).
+static func attack_at(a: EnemyAttackData, v: BossSpeedData, lo: Vector2) -> EnemyAttackData:
+	return _attack(a, v, lo, {})
+
+
 static func _attack(a: EnemyAttackData, v: BossSpeedData, lo: Vector2, done: Dictionary) -> EnemyAttackData:
 	if a == null:
 		return null

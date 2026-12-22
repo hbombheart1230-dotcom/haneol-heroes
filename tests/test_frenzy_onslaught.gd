@@ -1,0 +1,96 @@
+extends GdUnitTestSuite
+## 광폭 = 쉼 없는 몰아치기 (12-22): 필살은 광폭 끝 무렵 한 번 (BossPilsalClock.enter_frenzy, BossFrameData.pilsal_frenzy_line),
+## 목록 밖에서 끼우는 공격도 광폭 빠르기 (BossFrenzySwap). 와키는 군기·필살 제안 대기라 그대로 (줄 없음).
+
+const WAKI_FRAMES := ["res://data/combat/boss_frame.tres", "res://data/combat/boss_frame_fast.tres", "res://data/combat/boss_frame_vfast.tres"]
+
+
+func test_clock_frenzy_one_climax() -> void:
+	var c := BossPilsalClock.new(PackedFloat32Array([0.8, 0.39]), 27.0, 0.15)
+	c.tick(0.79, 0.1)
+	assert_bool(c.pending).is_true()  # 첫 줄은 광폭 전 그대로
+	c.take()
+	c.enter_frenzy()  # 50%에서 광폭
+	c.tick(0.38, 0.1)
+	assert_bool(c.pending).is_false()  # 둘째 줄은 광폭 안이라 없음
+	c.tick(0.3, 60.0)
+	assert_bool(c.pending).is_false()  # 되풀이도 없음
+	c.tick(0.14, 0.1)
+	assert_bool(c.pending).is_true()  # 끝 무렵 절정 한 번
+	c.take()
+	c.tick(0.05, 60.0)
+	assert_bool(c.pending).is_false()
+
+
+func test_clock_frenzy_drops_pending_and_waits_for_refill() -> void:
+	var c := BossPilsalClock.new(PackedFloat32Array([0.8, 0.39]), 27.0, 0.15)
+	c.tick(0.1, 0.1)  # 광폭 뽑기 10%: 두 줄 다 넘어 걸린 필살
+	assert_bool(c.pending).is_true()
+	c.enter_frenzy()
+	assert_bool(c.pending).is_false()  # 외침 뒤 곧장 필살로 광폭을 먹지 않게
+	c.tick(0.1, 0.1)
+	assert_bool(c.pending).is_false()  # 아직 채우기 전 (문턱 아래에서 켜짐)
+	c.tick(0.5, 0.1)
+	c.tick(0.15, 0.1)
+	assert_bool(c.pending).is_true()
+
+
+func test_clock_without_frenzy_line_is_old() -> void:
+	var c := BossPilsalClock.new(PackedFloat32Array([0.7, 0.35]), 27.0)
+	c.enter_frenzy()
+	assert_bool(c.in_frenzy).is_false()
+	c.tick(0.34, 0.1)
+	assert_bool(c.pending).is_true()
+
+
+func test_frames_climax_line() -> void:
+	for sid: String in DodgeBuild.STAGES:
+		var st := DodgeBuild.stage(sid)
+		var b := DodgeBuild.boss(st, DodgeBuild.home_of(st.id), 0)
+		var f := b.boss_feel.frame
+		if WAKI_FRAMES.has(f.resource_path):
+			assert_float(f.pilsal_frenzy_line).override_failure_message("와키는 그대로 (%s)" % sid).is_less_equal(0.0)
+			continue
+		assert_float(f.pilsal_frenzy_line).override_failure_message(sid).is_equal_approx(0.15, 0.001)
+		assert_float(f.pilsal_lines[0]).override_failure_message(sid).is_greater(f.frenzy_at)  # 첫 줄은 광폭 전
+	for p: String in WAKI_FRAMES:
+		assert_float((load(p) as BossFrameData).pilsal_frenzy_line).is_less_equal(0.0)
+
+
+func test_live_outside_attack_takes_frenzy_speed() -> void:
+	if not BossSpeedAfter.active():
+		return
+	var st := DodgeBuild.stage("noryang_1598")
+	var data := DodgeBuild.boss(st, DodgeBuild.home_of(st.id), 0)
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = data
+	var f := data.boss_feel.frame
+	var d := f.brace.attack
+	assert_object(d).is_not_null()
+	assert_object(BossFrenzySwap.live(e, d)).is_same(d)  # 광폭 전: 그대로
+	e.set_meta(BossFrenzy.META, true)
+	var t := BossFrenzySwap.live(e, d)
+	assert_object(t).is_not_same(d)
+	var post := BossSpeed.chosen_after()
+	assert_float(t.windup).is_equal_approx(BossSpeed.windup(d.windup, post.windup_mult, f.read_min_windup), 0.001)
+	assert_float(t.recovery).is_equal_approx(d.recovery * post.recovery_mult, 0.001)
+	assert_object(BossFrenzySwap.live(e, d)).is_same(t)  # 같은 사본 (되돌리기 표시가 맞게)
+	assert_object(BossFrenzySwap.live(e, t)).is_same(t)  # 두 번 줄이지 않음
+	e.set_meta(BossFrenzy.PENDING, true)
+	e.remove_meta(BossFrenzySwap.MEMO)
+	assert_object(BossFrenzySwap.live(e, d)).is_same(d)  # 목록을 아직 안 갈아 끼움 (외침 전)
+
+
+## 목록·단계 공격의 이름 짝 (버릇 읽기 _live가 e.data에서 찾은 광폭 전 사본): 목록과 같은 BossSpeedAfter.shift.
+func test_live_marked_attack_uses_shift() -> void:
+	if not BossSpeedAfter.active():
+		return
+	var st := DodgeBuild.stage("noryang_1598")
+	var data := DodgeBuild.boss(st, DodgeBuild.home_of(st.id), 0)
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = data
+	e.set_meta(BossFrenzy.META, true)
+	var a := data.patterns[0]
+	assert_bool(a.has_meta(BossSpeedAfter.POST)).is_true()
+	var t := BossFrenzySwap.live(e, a)
+	assert_float(t.windup).is_equal_approx(BossSpeedAfter.shift(a).windup, 0.001)
