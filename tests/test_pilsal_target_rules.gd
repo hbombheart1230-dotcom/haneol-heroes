@@ -64,3 +64,22 @@ func test_far_hits_do_not_count() -> void:
 	assert_bool(PilsalTargetRules.close_enough(100.0, 135.0)).is_true()
 	assert_bool(PilsalTargetRules.close_enough(300.0, 135.0)).is_false()
 	assert_bool(PilsalTargetRules.close_enough(INF, 135.0)).is_false()  # 영웅 없음
+
+
+## 타 수를 다 채우면 꼭 한 번만 쓰러진다 (신호 안에서 kill()을 불러 두 번 쓰러지던 것, 12-22).
+func test_counted_target_dies_once() -> void:
+	var w := (load("res://scenes/enemy.tscn") as PackedScene).instantiate() as Enemy
+	w.data = load("res://data/enemies/pilsal_horn_caller.tres")
+	add_child(auto_free(w))
+	w.set_physics_process(false)
+	var d := PilsalAnswerData.new()
+	d.hits_by_level = PackedInt32Array([3])
+	PilsalTargetRules.attach(w, d, 0)
+	var deaths := [0]
+	w.health.died.connect(func(_n: Node) -> void: deaths[0] += 1)
+	for i in 2:
+		w.health.damage(12)
+	assert_int(deaths[0]).is_equal(0)
+	w.health.damage(12)
+	assert_int(deaths[0]).is_equal(1)
+	assert_bool(w.health.is_dead()).is_true()
