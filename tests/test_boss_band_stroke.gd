@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 
 const BOSS := {
 	"mukpo": ["res://data/vfx/enemy/mukpo_fx.tres", EnemyAttackData.Kind.CHARGE, 300.0, 110.0],
+	"limanju": ["res://data/vfx/enemy/limanju_fx.tres", EnemyAttackData.Kind.CHARGE, 620.0, 110.0],
+	"jungnim": ["res://data/vfx/enemy/jungnim_fx.tres", EnemyAttackData.Kind.CHARGE, 460.0, 110.0],
 	"galohan": ["res://data/vfx/enemy/galohan_fx.tres", EnemyAttackData.Kind.THRUST, 640.0, 90.0],
 	"kurushima": ["res://data/vfx/enemy/kurushima_fx.tres", EnemyAttackData.Kind.THRUST, 320.0, 110.0],
 }
@@ -48,3 +50,26 @@ func test_borrowers_and_own_charge_unchanged() -> void:
 	EnemyFxSet.stage_now = was
 	var galo := load("res://data/vfx/enemy/galohan_fx.tres") as EnemyFxSet
 	assert_object(BossElementFx.own_band(galo, _atk(EnemyAttackData.Kind.CHARGE, 300.0, 100.0))).is_null()
+
+
+## 죽림공: 낫 움켜잡기(찌르기)는 제 그림 그대로, 덮치기 양옆 띠는 잎이 띠 안에서만 흩날린다 (고리 아님).
+func test_jungnim_leaves_fill_side_bands() -> void:
+	var fx := load("res://data/vfx/enemy/jungnim_fx.tres") as EnemyFxSet
+	assert_object(BossElementFx.own_band(fx, _atk(EnemyAttackData.Kind.THRUST, 400.0, 80.0))).is_null()
+	var m: BossMarkData = null
+	for p: EnemyAttackData in (load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData).patterns:
+		if p and p.move_name == "뛰어 덮치기":
+			m = p.marks
+	assert_object(m).is_not_null()
+	assert_bool(m.band_fx).is_true()
+	assert_object(m.top_vfx).is_null()
+	var bits := BandScatterFx.bits(m.band_length, m.band_width, m.scatter_count, m.scatter_size)
+	assert_int(bits.size()).is_equal(m.scatter_count)
+	var reach := m.scatter_size.length() * 0.5
+	var left := 0
+	for b in bits:
+		for at: Vector2 in [b["from"], b["to"]]:
+			assert_float(absf(at.x) + reach).is_less_equal(m.band_length * 0.5 + 0.01)
+			assert_float(absf(at.y) + reach).is_less_equal(m.band_width * 0.5 + 0.01)
+		left += int((b["from"] as Vector2).x < 0.0)
+	assert_int(left).is_between(6, 16)  # 띠 앞뒤를 고르게

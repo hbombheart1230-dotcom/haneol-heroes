@@ -130,7 +130,7 @@ static func fills_slam(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
 static func own_band(fx: EnemyFxSet, d: EnemyAttackData) -> ElementStrokeData:
 	if fx == null or fx.element == null or d == null or d.length <= 1.0:
 		return null
-	if d.kind == EnemyAttackData.Kind.THRUST or (d.kind == EnemyAttackData.Kind.CHARGE and fx.element.charge == null):
+	if (d.kind == EnemyAttackData.Kind.THRUST and fx.element.own_band_thrust) or (d.kind == EnemyAttackData.Kind.CHARGE and fx.element.charge == null):
 		return fx.element.own_band
 	return null
 
