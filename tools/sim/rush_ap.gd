@@ -8,22 +8,39 @@ extends RefCounted
 
 static var _tree: SceneTree
 static var _seed := 0
+## 맞은 피해 몫 (12-22 메인 '봇이 무엇에 맞아 지나'): 우두머리 전/뒤, "등급:적:공격" → 피해. 우두머리 나올 때 영웅 체력.
+static var _hits := {}
+static var _boss_on := false
+static var _meet_hp := -1
 
 
 static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
+	BotRng.game_seed = game_seed  # 손 봇 난수 (HH_BOT, 판 씨앗에서 따로)
+	BotHands._bound = 0  # 판마다 봇 상태를 꼭 비운다 (새 봇이 앞 판 봇과 같은 인스턴스 id를 받으면 bind가 건너뛰던 틈, 12-22)
+	WakiRelief.reset(tree, game_seed)  # 와키 군기 완화 후보 HH_AP_WAKI_RELIEF (12-22 제안용)
+	_seed = game_seed
+	_meet_build = ""
 	var rush := OS.get_environment("HH_AP_RUSH") == "1"
 	var state := OS.get_environment("HH_AP_STATE") == "1"
 	if not rush and not state:
 		return
 	HitRecordLog.force = true
 	BossRush.armed = rush
+	if rush:
+		_force_row()
+		RushSwap.apply(BossRush.table() if _table_hold == null else _table_hold, game_seed)
 	_seed = game_seed
-	if state and _tree == null:
+	_hits = {}
+	_boss_on = false
+	_meet_hp = -1
+	if _tree == null:
 		_tree = tree
 		tree.node_added.connect(_on_added)
 
 
 static func _on_added(n: Node) -> void:
+	if n is HitRecordLog:
+		(n as HitRecordLog).recorded.connect(_hit)
 	if n is Enemy:
 		(func() -> void: _maybe(n as Enemy)).call_deferred()  # data는 붙인 뒤 정해질 수 있어 한 틀 뒤
 
@@ -31,10 +48,21 @@ static func _on_added(n: Node) -> void:
 static func _maybe(e: Enemy) -> void:
 	if not is_instance_valid(e) or e.data == null or not e.data.is_boss or _tree == null:
 		return
+	WakiRelief.on_boss(e)
 	var m := _tree.current_scene
 	if m == null or not ("build" in m) or m.get(&"progress") == null or bool(m.get_meta(&"rush_state_done", false)):
 		return
 	m.set_meta(&"rush_state_done", true)
+	_boss_on = true
+	BossDmgSlots.start(m, e, _seed)  # 칸별 피해·기술 수 [boss-dmg] (12-22)
+	var pl: Player = m.player
+	if BossRush.on():
+		RushSwap.on_meet(pl)
+	_meet_hp = pl.health.current if pl and pl.health else -1
+	_meet_build = _build_of(m)
+	if OS.get_environment("HH_AP_STATE") != "1":
+		return
+	BossMeetLog.start(_tree, m, e, "rush" if BossRush.on() else "real", _seed)
 	print("[rush-state] %s seed %d: %s" % ["rush" if BossRush.on() else "real", _seed, JSON.stringify(snapshot(m), "", true)])
 
 
@@ -95,3 +123,48 @@ static func _nums(o: Object) -> Dictionary:
 		if pd["usage"] & PROPERTY_USAGE_STORAGE and (pd["type"] == TYPE_INT or pd["type"] == TYPE_FLOAT):
 			out[pd["name"]] = o.get(pd["name"])
 	return out
+
+
+static func _hit(h: Dictionary) -> void:
+	var k := "%s|%s:%s:%s" % ["boss" if _boss_on else "wave", str(h.get("rank", "")), str(h.get("enemy", "")), str(h.get("kind", h.get("cause", "")))]
+	_hits[k] = int(_hits.get(k, 0)) + int(h.get("dmg", 0))
+
+
+## 판 끝 (game_autopilot): [hit-share] 한 줄 — 우두머리 만날 때 체력·맞은 피해 몫.
+static func flush(label: String) -> void:
+	BossMeetLog.end()
+	BossDmgSlots.flush()
+	if BotHands.ON:  # 손 봇 [bot] 줄 (12-22): 봇·켠 부분·시작 체력·패 한 벌
+		print(BotMetrics.line(label, _seed, ("rush-full-hp" if BossRush.armed else "wave-run") + " meet_hp=%d" % _meet_hp, _meet_build))
+	if _tree == null:
+		return
+	print("[hit-share] %s seed %d: %s" % [label, _seed, JSON.stringify({"meet_hp": _meet_hp, "hits": _hits})])
+
+
+
+## 우두머리 만날 때 패 한 벌 ([bot] 줄): "경지 L 줄 R {패:단계}".
+static var _meet_build := ""
+## HH_AP_RUSH_ROW=<전장 id> (12-22 2×2): 대장 바로의 패 한 벌을 그 전장 줄로 고정 — 같은 영웅의 모든 전장 줄을 메모리에서만 바꿈
+## (표 파일은 그대로, BossRush.table()이 같은 캐시 자원을 돌려받게 잡아 둔다). 시험 판만.
+static var _table_hold: BossRushTable
+
+
+static func _force_row() -> void:
+	var want := OS.get_environment("HH_AP_RUSH_ROW")
+	if want == "" or _table_hold != null:
+		return
+	_table_hold = BossRush.table()
+	for k in _table_hold.rows.keys():
+		if String(k).ends_with("/" + want):
+			var hero := String(k).get_slice("/", 0)
+			for k2 in _table_hold.rows.keys():
+				if String(k2).begins_with(hero + "/"):
+					_table_hold.rows[k2] = _table_hold.rows[k]
+			return
+	push_error("[bot] HH_AP_RUSH_ROW %s: 줄 없음" % want)
+
+
+static func _build_of(m: Node) -> String:
+	var pr: RunProgress = m.progress
+	var row := OS.get_environment("HH_AP_RUSH_ROW")
+	return "L%d row=%s %s" % [pr.level, row if row != "" else "own", JSON.stringify(_sorted(pr.stacks))]

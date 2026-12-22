@@ -1,0 +1,148 @@
+class_name BotDecision
+extends RefCounted
+## 손 봇 한 틱의 마지막 입력 (HH_BOT, 12-22 astra 2.3): game_autopilot._tick의 뒤쪽(대장·물결 갈래)을 여기로 —
+## 걷기를 군기·필살 답 걷기·모으기가 덮어쓰지 않게, 이동·내닫기·반격·모으기·탭을 한 곳에서 차례대로 정한다.
+## 차례: 셈(BotMetrics) → 눈(BotEyes) → 장판·장치 걸어 나가기(_extra_dodge, 예전 그대로) → 예고 피하기(걷기/내닫기/기다림)
+##   → 붙기(물결 = StageSim._approach 예전 그대로, 대장 = 거리 want까지) → 내닫아 치기(켰을 때, 대장전 포함) → 반격 → 모으기 → 탭.
+## 필살 답·군기 꺾기는 답을 '아는' 손만 (BotAnswer, 손 표 answer 칸; HH_AP_FLAG=1이면 군기는 늘). HH_BOT 없으면 부르지 않는다.
+## 손마다 다른 것은 모두 BotHands.P (tests/bot_profile.gd)에서 읽는다: 걷기·내닫는 때·피한 뒤 기다림·겁먹은 내닫기·내닫아 치기.
+
+const DT := 1.0 / 60.0
+
+
+## 반환 true (game_autopilot는 그 틱 옛 갈래를 건너뜀).
+static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictionary) -> bool:
+	BotHands.bind(bot)
+	var now := EnemyAttack.now_sec()
+	var p := bot.player
+	var boss: Enemy = null
+	for e: Enemy in list:
+		if e.data and e.data.is_boss:
+			boss = e
+	if boss:
+		bot.boss = boss
+	BotMetrics.sample(list, boss, now)
+	var seen := BotEyes.update(bot, list, now)
+	var hz := bot._extra_dodge() if BotHands.b("dodge") else false  # 예고를 안 보는 손은 무대 장치·장판·광폭 고리도 안 비킨다 (astra 3차: 진짜 바닥)
+	var act := ""
+	if not hz and not p.is_dashing():
+		act = _dodge(bot, seen, now)
+	var target: Enemy = boss if boss else bot._nearest(list)
+	var ans := BotAnswer.tick(boss, p, now, act == "" and not hz) if boss else null  # 답 물체·군기 (아는 손만, 피할 일이 없을 때만 움직임)
+	if act == "" and not hz:
+		if ans:
+			target = ans
+		elif boss:
+			_close_in(bot, boss)
+		else:
+			bot._approach(target)
+		if bot.dash_attack and target:
+			bot._dash_attack(target)
+	elif act == "hold" and target:
+		p.set_move_input(Vector2.ZERO)  # 마지막에 내닫을 예고를 알아챘다: 서서 계속 친다 (예전 봇과 같은 버릇, 알아챈 뒤에만)
+		p.facing = (target.global_position - p.global_position).normalized()
+	BotMetrics.walk_step(act == "walk", p)
+	var countered := SimSkilled.tick(bot.caster)
+	var danger := hz or act == "walk" or bot._standing_danger()
+	if BotHands.CHARGE_BOSS:
+		bot.aim = target if boss else null  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
+	var charging := not countered and BotHands.b("charge") and bot.charge.tick(bot, list, false, DT, danger)  # 쓰는 손은 늘 부른다 (모으는 중이면 위험에 놓음)
+	(r["_tell"] as TellLog).tick(wave, list, p, charging, bot.tap_range)
+	tap[0] -= DT
+	var may := SimHuman.may_hit(boss, now) if boss else true
+	# 반격 창이 열린 동안은 탭하지 않는다: 게임은 그때 탭을 반격으로 바꾼다 (SkillCaster._instant_slot) — 반격 끔 칸이 진짜 0이 되게, 켬 칸은 SimSkilled가 사람 지연 뒤에 냄
+	if target and act != "walk" and not countered and not charging and may and tap[0] <= 0.0 and (not bot.caster.is_counter_open() or not SimSkilled.on) \
+			and p.global_position.distance_to(target.global_position) <= bot.tap_range:
+		tap[0] = BossSim.TAP_GAP
+		bot.caster.combo_tap()
+	return true
+
+
+## 대장에 붙기 (거리 want까지 걷고, 닿으면 서서 바라봄).
+static func _close_in(bot: StageSim, boss: Enemy) -> void:
+	var to := boss.global_position - bot.player.global_position
+	if to.length() > bot.want:
+		bot.player.set_move_input(to.normalized())
+	else:
+		bot.player.set_move_input(Vector2.ZERO)
+		bot.player.facing = to.normalized()
+
+
+## 알아챈 예고들 (남은 예고 짧은 차례): "walk" 걷는 중, "dash" 이 틱 내닫음, "hold" 내닫을 때를 기다림, "" 할 일 없음.
+static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
+	var p := bot.player
+	var pos := p.global_position
+	var others: Array = seen.map(func(x: Dictionary) -> EnemyAttack: return x["a"])
+	var stay := false
+	for inf: Dictionary in seen:
+		var a: EnemyAttack = inf["a"]
+		var left := a.windup_left()
+		var mk := SimDodge._marks_of(bot, inf["e"])  # 함께 터지는 표시 (바닥에 보임 — 예고를 알아챘으면 봄)
+		if not BotEyes.believes_hit(inf, pos, now) and not SimDodge._in_marks(mk, pos):
+			if inf["plan"] == "" and BotHands.f("panic") > 0.0:  # 안 맞을 예고에 겁먹은 내닫기 (예고마다 한 번 굴림)
+				inf["plan"] = "calm"
+				if BotRng.f(&"panic", inf["serial"]) < BotHands.f("panic") and p.request_dash(BotEyes.aim(inf, SimDodge.escape_dir(a, pos))):
+					BotMetrics.panic()
+					return "dash"
+			stay = stay or (BotHands.b("wait_out") and inf["plan"] in ["walk", "dashed", "now"])  # 피해 나왔다: 맞을 때까지 밖에서 (대장 쪽으로 되돌아 걷지 않음)
+			continue
+		if inf["plan"] in ["", "calm"]:
+			BotMetrics.threat(inf["name"])
+			inf["plan"] = "dash"
+			if BotHands.b("walk") and BotEyes.floor_known(inf, now) and not p.walk_locked:  # 끝을 모르면·모으기 잠금이면 걷지 않는다
+				var c := BotWalkOut.choose(a, pos, left, p.move_speed * p.press_walk_mult, p.move_accel_time, true, others, mk, p._swing_left, p._swing_mult)
+				inf["slack"] = c["slack"]
+				if c["plan"] == "walk":
+					inf["plan"] = "walk"
+					inf["aim0"] = [a.aim_origin, a.aim_dir, a.target_point]  # 걷기 실패 까닭 (예고가 따라 움직였나)
+					inf["walked"] = true
+					BotMetrics.walk_start(inf["name"])
+		if inf["plan"] == "walk":
+			if left > BotWalkOut.FALLBACK_T:
+				var w := BotWalkOut.find(a, pos, others, mk)
+				if bool(w["ok"]):
+					p.set_move_input(w["dir"])
+					return "walk"
+			inf["plan"] = "now"  # 못 나갔다: 바로 내닫기
+			inf["fell_back"] = true
+			BotMetrics.walk_fallback(_moved(inf, a))
+		if inf["plan"] == "dash" and left > BossSim.REACT and BotHands.s("dash_at") == "last":
+			return "hold"  # 끝 무렵 (예고 0.32초 남을 때) 내닫는 손. "notice" 손은 알아채자마자
+		if bool(inf.get("no_dash", false)):
+			var w2 := BotWalkOut.find(a, pos, others, mk)  # 내닫기가 없으면 걸어서라도 (안 걷는 손도 — 셈은 walk_nodash로 따로, astra 3차)
+			if bool(w2["ok"]):
+				if not bool(inf.get("nd_counted", false)):
+					inf["nd_counted"] = true
+					BotMetrics.walk_nodash()
+				p.set_move_input(w2["dir"])
+				return "walk"
+			continue
+		var dir := SimDodge.side(a.aim_dir, pos - a.aim_origin) if a.is_shoot() else SimDodge.escape_dir(a, pos)
+		if not a.is_shoot() and not a.contains(pos):
+			dir = _mark_escape(mk, pos, dir)
+		var ok := p.request_dash(BotEyes.aim(inf, dir))
+		BotMetrics.dash(inf["name"], ok)
+		if ok:
+			inf["plan"] = "dashed"
+			return "dash"
+		inf["no_dash"] = true
+	return "hold" if stay else ""
+
+
+## 표시 안에만 있을 때 내닫을 방향: 둥근 표시는 가운데에서 바깥, 띠는 옆으로.
+static func _mark_escape(marks: Array, pos: Vector2, fallback: Vector2) -> Vector2:
+	for m: BossMark in marks:
+		if is_instance_valid(m) and m.contains(pos):
+			if m.data.shape == BossMarkData.Shape.BAND:
+				return SimDodge.side(m.dir, pos - m.global_position)
+			var o := pos - m.global_position
+			return o.normalized() if o.length_squared() > 1.0 else Vector2.RIGHT
+	return fallback
+
+
+## 걷기를 정한 뒤 예고가 움직였나 (겨눈 자리 20px 넘게·방향 10도 넘게·떨어질 자리 20px 넘게).
+static func _moved(inf: Dictionary, a: EnemyAttack) -> bool:
+	var z: Array = inf.get("aim0", [])
+	if z.is_empty():
+		return false
+	return a.aim_origin.distance_to(z[0]) > 20.0 or absf((z[1] as Vector2).angle_to(a.aim_dir)) > deg_to_rad(10.0) or a.target_point.distance_to(z[2]) > 20.0
