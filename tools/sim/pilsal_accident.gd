@@ -12,6 +12,7 @@ extends SceneTree
 ## godot --headless --path . --fixed-fps 60 -s res://tools/sim/pilsal_accident.gd
 ## env: HH_ACC_STAGE (전장 id, 여럿이면 - 로, 필수) · HH_ACC_HERO (id, 여럿이면 -, 빈 칸 = 넷) · HH_ACC_HAND (mash·dodge, 빈 칸 = 둘)
 ##      HH_ACC_SCENES (장면 수, 기본 3) · HH_ACC_TRIES (장면마다 필살 수, 기본 6) · HH_ACC_GROW (기술 모습 단계 더하기, 기본 2) · HH_ACC_MODE (0·1·2)
+##      HH_ACC_AIM (봉화 쪽 봐주는 각도, 빈 칸 = 자료대로) · HH_ACC_WOBBLE (봉화를 아는 손의 내닫는 쪽이 흔들리는 표준편차, 도)
 ## 줄: [acc] 하나씩 · [acc-sum] stage boss hero hand mode ok n pct  (표: tools/sim/pilsal_accident_table.py)
 
 const HEROES := "yi_sun_sin-gwanggaeto-shin_saimdang-sejong"
@@ -87,6 +88,9 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 		await _close(main)
 		return out
 	out["boss"] = String(e.data.id)
+	if _env("HH_ACC_AIM", "") != "":  # 봉화 쪽 봐주는 각도를 바꿔 재기 (오시와케 12-23)
+		BossPilsalAnswer.data_of(e).aim_deg = float(_env("HH_ACC_AIM", "30"))
+		print("[acc-aim] %.0f" % BossPilsalAnswer.data_of(e).aim_deg)
 	e.difficulty_mode = mode
 	_still_hurt = 0
 	p.health.damaged.connect(func(_n: Node, _t: int, _a: int, _i: int, _m: float, applied: int) -> void:
@@ -250,7 +254,7 @@ func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 		p.set_move_input(Vector2.ZERO if clear_way else (p.global_position - e.global_position).normalized().rotated(0.9))
 		for n in e.get_parent().get_children():
 			if n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT) and (n as Node2D).global_position.distance_to(p.global_position) < 190.0 and clear_way and not p.is_dashing():
-				p.request_dash((spot - p.global_position).normalized())
+				p.request_dash((spot - p.global_position).normalized().rotated(_rng.randfn(0.0, deg_to_rad(float(_env("HH_ACC_WOBBLE", "0"))))))
 		return true
 	if e.has_meta(&"pilsal_still"):  # 숨죽이기를 아는 손: 0.6초 뒤 손을 뗀다
 		var sid := (e.get_meta(&"pilsal_still") as Object).get_instance_id()
