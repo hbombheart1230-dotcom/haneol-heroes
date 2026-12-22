@@ -4,7 +4,7 @@ extends Resource
 ## BossFrameData.pilsal_answer에 건다. 필살이 걸리면 (BossBigBeat._arm) 우두머리가 time초 기를 모으는 동안 답 물체를 세우고,
 ## 다 깨면 필살 접힘 + 그로기, 시간이 지나면 남은 물체가 걷히고 마지막 칼은 피할 수 없다 (BossPilsalAnswer).
 
-enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP }
+enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP, LURE }
 ## BREAK 우두머리에게 먹히는 답 → 금빛 '기세를 꺾었다' + 그로기 · BLOCK 영웅만 살리는 답 (숨기) → 먹빛 '막아냈다', 필살 접힘, 그로기 없음 (12-17 '나').
 
 ## SEALS 몸 둘레 약점 도장 (모용희 얼음 燕) · FAR 멀리 있는 것 (시마즈 북 신호수)
@@ -89,6 +89,8 @@ func counter_window(level: int) -> float:
 @export var hits_by_level: PackedInt32Array = PackedInt32Array()
 ## 영웅마다 드는 타 수 (있으면 난이도별보다 먼저): 평타 박자가 달라 붙어 치는 시간을 맞추는 배율 칸 (이만주 나팔수 12-22).
 @export var hits_by_hero: Dictionary[StringName, int] = {}
+## near_px 답: 이만큼(초) 안 맞으면 숨을 돌려 처음부터 (가장 느린 광개토 평타 0.58초의 두 배쯤, 화력이 바뀌면 다시).
+@export var breath: float = 1.1
 ## 영웅이 이 거리(px) 안에 있을 때 맞은 것만 센다 (0 = 어디서든): 대장 곁의 넓은 기술·소환물·먼 쏘기로 저절로 안 풀리게.
 @export var near_px: float = 0.0
 @export_group("푼 뒤 한 장면 (PilsalFinishRush)")
@@ -96,6 +98,9 @@ func counter_window(level: int) -> float:
 @export var finish_art: Texture2D
 @export var finish_px: float = 300.0
 @export var finish_time: float = 0.75
+## 이만큼(비율)은 영웅 쪽으로 달려들다가 홱 돌아선다 · 돌아서기 전 영웅까지 거리의 몇 할까지 오나.
+@export var finish_turn: float = 0.32
+@export var finish_lunge: float = 0.3
 @export var finish_text: String = ""
 @export_group("답 물체 규칙 (PilsalTargetRules)")
 ## 이 난이도 단계부터 답 물체 둘레에 불이 번진다 (3 = 없음, 소다 어려움 1): fire_px까지 fire_grow초에 커지고,
@@ -157,6 +162,9 @@ func counter_window(level: int) -> float:
 @export var lob_dot: float = 0.35
 ## 떨어질 자리에 먼저 이만큼(초) 가 있어야 되받는다 — 내닫다 스친 것은 안 셈 (12-22 재니 떠도는 사임당이 10% 저절로 풂).
 @export var lob_ready: float = 0.2
+## 닿은 뒤에도 받아 주는 손 지연(초) · 떨어질 자리 각도 후보 (우두머리 앞 = 0도, 발마다 좌우 번갈아).
+@export var lob_late: float = 0.06
+@export var lob_degs: PackedFloat32Array = PackedFloat32Array([25.0, -25.0, 50.0, -50.0, 5.0])
 ## 놓친 자리에 서 있으면 맞는 피해.
 @export var lob_damage: int = 4
 ## 되날아가는 시간 · 삼킨 뒤 기꺾까지 부푸는 시간(초).
@@ -180,6 +188,25 @@ func counter_window(level: int) -> float:
 ## 닫힌·펴진 두루마리 그림 (Codex image_gen).
 @export var stamp_shut: Texture2D
 @export var stamp_open: Texture2D
+@export_group("대숲에 낫 박기 (LURE, PilsalLureAnswer)")
+## 대장에게서 대숲까지 · 겨눔 줄을 막는 반 너비 · 대숲 뒤 숨는 깊이(px) · 숨어 있어야 하는 시간(초) · 처음 영웅 쪽에서 비켜 세우는 각(도).
+@export var lure_gap: float = 235.0
+@export var lure_px: float = 58.0
+@export var lure_behind: float = 135.0
+@export var lure_stand: float = 0.6
+@export var lure_off_deg: float = 95.0
+## 창의 이만큼(비율)에 대숲을 끼고 이만큼(도) 돌아 선다 — 숨은 채 기다리기만 하지 않게 (0도 = 안 돎) · 도는 시간(초).
+@export var lure_shift_at: float = 0.55
+@export var lure_shift_deg: float = 75.0
+@export var lure_shift_time: float = 0.35
+## 달려드는 시간 · 대숲 앞 멈추는 거리(px) · 박혀 버둥대는 시간(초).
+@export var lure_dash: float = 0.3
+@export var lure_bite_px: float = 70.0
+@export var lure_stuck: float = 0.75
+## 선·물린 대숲 그림 (Codex image_gen)과 폭(px).
+@export var lure_stand_art: Texture2D
+@export var lure_snag: Texture2D
+@export var lure_art_px: float = 165.0
 @export_group("")
 @export var hint: String = ""
 @export var hint_times: int = 2

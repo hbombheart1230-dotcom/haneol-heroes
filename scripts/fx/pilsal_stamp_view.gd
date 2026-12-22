@@ -166,9 +166,10 @@ func _draw_bind(f: float) -> void:
 			InkPaint.along(_top, InkPaint.STROKE, was, at, lerpf(26.0, 14.0, u), ink, 0.25)
 			was = at
 	var wrap := clampf((k - 0.6) / 0.4, 0.0, 1.0)
-	for ring in 3:  # 몸을 감는 세 바퀴 (앞쪽 반만, 눌린 호)
-		var part := clampf(wrap * 3.0 - ring, 0.0, 1.0)
+	for n in 4:  # 몸을 엇갈려 죄는 덩굴 획 넷 (고리 아님 — 묶는 모양 그대로)
+		var part := clampf(wrap * 4.0 - n, 0.0, 1.0)
 		if part > 0.0:
-			_top.draw_set_transform(Vector2(to.x, to.y + 40.0 - ring * 40.0), -0.12 + 0.12 * ring, Vector2(1.0, 0.34))
-			InkPaint.arc(_top, Vector2.ZERO, 84.0 - ring * 8.0, PI, PI - PI * 1.12 * part, 24.0, ink, 8)
-			_top.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			var side := 1.0 if n % 2 == 0 else -1.0
+			var a0 := to + Vector2(-86.0 * side, 58.0 - n * 30.0)
+			var a1 := to + Vector2(86.0 * side, 18.0 - n * 30.0)
+			InkPaint.along(_top, InkPaint.STROKE, a0, a0.lerp(a1, part), 24.0, ink, 0.2)

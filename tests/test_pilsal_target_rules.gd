@@ -83,3 +83,38 @@ func test_counted_target_dies_once() -> void:
 	w.health.damage(12)
 	assert_int(deaths[0]).is_equal(1)
 	assert_bool(w.health.is_dead()).is_true()
+
+
+## 실제 맞음 신호로: 멀리서 친 것은 안 세고, 곁에서 친 것만 세며, 숨을 돌리면 처음부터.
+func test_near_hits_count_and_breath_resets() -> void:
+	var now := [10.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	var w := (load("res://scenes/enemy.tscn") as PackedScene).instantiate() as Enemy
+	w.data = load("res://data/enemies/pilsal_horn_caller.tres")
+	add_child(auto_free(w))
+	w.set_physics_process(false)
+	w.target = p
+	var d := PilsalAnswerData.new()
+	d.hits_by_level = PackedInt32Array([3])
+	d.near_px = 135.0
+	PilsalTargetRules.attach(w, d, 0)
+	p.global_position = w.global_position + Vector2(300, 0)
+	w.health.damage(12)
+	assert_int(int(w.get_meta(PilsalTargetRules.HITS))).is_equal(3)  # 멀리서: 안 셈
+	p.global_position = w.global_position + Vector2(90, 0)
+	w.health.damage(12)
+	now[0] += 0.5
+	w.health.damage(12)
+	assert_int(int(w.get_meta(PilsalTargetRules.HITS))).is_equal(1)
+	now[0] += d.breath + 0.2
+	w.health.damage(12)
+	var after := int(w.get_meta(PilsalTargetRules.HITS))
+	EnemyAttack.clock = Callable()
+	assert_int(after).is_equal(2)  # 두고 갔다 옴: 3에서 다시
+	assert_bool(w.health.is_dead()).is_false()
