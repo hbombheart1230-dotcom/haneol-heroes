@@ -23,6 +23,7 @@ var condition: String = ""
 var after_buy: String = ""
 var _press: int = -1
 var _press_index: int = -1
+var _trial: TrialPurchaseService
 
 
 func _ready() -> void:
@@ -35,8 +36,8 @@ func open(why: String = "", waiting: String = "", after: String = "") -> void:
 	reason = Loc.t(why)  # 화면 글 언어로 (Codex 18.3)
 	condition = Loc.t(waiting)
 	after_buy = after
-	if PurchaseLockTest.on() and is_inside_tree():
-		service = TrialPurchaseService.shared_trial(get_tree())  # 진짜 창구를 갈아 끼움 (돈이 나가지 않는다)
+	if PurchaseLockTest.on():
+		service = _new_trial()  # 진짜 창구를 갈아 끼움 (돈이 나가지 않는다)
 	show()
 	if service:
 		if not service.changed.is_connected(_on_changed):
@@ -44,6 +45,17 @@ func open(why: String = "", waiting: String = "", after: String = "") -> void:
 		if service.status == PurchaseService.Status.UNAVAILABLE:
 			service.reconnect()  # 연결에 실패했던 뒤라면 창을 열 때 다시 시도
 	queue_redraw()
+
+
+## 시험 구매 창구는 열 때마다 새로 (앞 시험의 글·상태가 남지 않게).
+func _new_trial() -> TrialPurchaseService:
+	if _trial:
+		_trial.queue_free()
+	_trial = TrialPurchaseService.new()
+	_trial.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_trial)
+	_trial.start()
+	return _trial
 
 
 func _on_changed() -> void:

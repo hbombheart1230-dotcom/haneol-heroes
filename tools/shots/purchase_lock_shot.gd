@@ -31,7 +31,7 @@ func _run() -> void:
 			for what: String in ["difficulty", "expedition", "stage2", "bought"]:
 				GameSettings.level_cleared = {}
 				GameSettings.difficulty_id = &"normal"
-				GameSettings.test_purchase_lock = false
+				PurchaseLockTest.clear()
 				PurchaseLockTest.toggle()
 				var sv := SubViewport.new()
 				sv.size = sz[1]
@@ -61,12 +61,12 @@ func _run() -> void:
 				print("[lock-shot] %s %s %s panel=%s owned=%s real=%s" % [lang, sz[0], what, screen.purchase_panel.visible, FullUnlock.owned(), GameSettings.full_unlocked])
 				shots.append(sv.get_texture().get_image())
 				sv.queue_free()
-				PurchaseLockTest.toggle()
 			var w := shots[0].get_width()
 			var board := Image.create(w * 4 + 36, shots[0].get_height(), false, shots[0].get_format())
 			board.fill(Color.WHITE)
 			for i in shots.size():
 				board.blit_rect(shots[i], Rect2i(Vector2i.ZERO, shots[i].get_size()), Vector2i(i * (w + 12), 0))
 			board.save_png(dir.path_join("lock_%s_%s.png" % [lang, sz[0]]))
+	PurchaseLockTest.clear()
 	GameSettings.remove_save_files()
 	quit()

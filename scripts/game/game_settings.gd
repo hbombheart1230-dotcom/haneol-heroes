@@ -37,9 +37,6 @@ static var enemy_hp_bars: bool = true
 static var test_toggles: Dictionary = {}
 ## 시험판 '모두 열기' (OpenAll): 영웅·전장·난이도를 기록과 상관없이 열어 보인다. 출시 빌드는 이 값을 무시한다.
 static var test_open_all: bool = false
-## 시험판 '구매 잠금 켜기'와 그 안에서 산 기록 (PurchaseLockTest). 진짜 구매(full_unlocked)와 따로.
-static var test_purchase_lock: bool = false
-static var test_bought: bool = false
 ## 연타 글씨 ("1타"~"4타", ComboCounter).
 static var combo_text: bool = true
 ## 조작 안내 (설정 "조작 안내", 저장, 처음엔 켬): 켜 두면 아직 안 본 사람에게만 저절로 한 번 나온다.
@@ -218,8 +215,6 @@ static func load_settings(path: String = "") -> void:
 	var tt: Variant = cfg.get_value("dev", "test_toggles", {})
 	test_toggles = tt if tt is Dictionary else {}
 	test_open_all = bool(cfg.get_value("dev", "test_open_all", false))
-	test_purchase_lock = bool(cfg.get_value("dev", "test_purchase_lock", false))
-	test_bought = bool(cfg.get_value("dev", "test_bought", false))
 	tutorial_enabled = bool(cfg.get_value("game", "tutorial_enabled", true))  # 값이 없으면 (처음·예전 저장) 켬
 	tutorial_seen_heroes = PackedStringArray(cfg.get_value("game", "tutorial_seen_heroes", tutorial_seen_heroes))
 	coach_seen = bool(cfg.get_value("game", "coach_seen", false))
@@ -298,8 +293,6 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("display", "combo_text", combo_text)
 	cfg.set_value("dev", "test_toggles", test_toggles)
 	cfg.set_value("dev", "test_open_all", test_open_all)
-	cfg.set_value("dev", "test_purchase_lock", test_purchase_lock)
-	cfg.set_value("dev", "test_bought", test_bought)
 	cfg.set_value("game", "tutorial_enabled", tutorial_enabled)
 	cfg.set_value("game", "tutorial_seen_heroes", tutorial_seen_heroes)
 	cfg.set_value("game", "coach_seen", coach_seen)
