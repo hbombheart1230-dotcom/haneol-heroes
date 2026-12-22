@@ -41,6 +41,8 @@ var _cue: float = 0.0
 var clock: BossPilsalClock
 var _fight_until: float = 0.0
 var _gap_serial := -1
+var _strikes := -1  # 마지막으로 본 친 횟수
+var _half_hits := 0  # 평소 공격 = 2, 목록 밖 공격(밀쳐내기 등) = 1 (둘이면 하나로 셈)
 
 
 static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
@@ -113,6 +115,14 @@ static func can_arm(a: EnemyAttack, pending_phase: bool, roaring: bool, stunned:
 		and not roaring and not stunned and not chasing
 
 
+## 평소 공격(지금 공격 목록)을 하나 쳤나 센다. 필살 사슬은 안 셈.
+func _count_hits(a: EnemyAttack) -> void:
+	if a.strikes != _strikes:
+		if _strikes >= 0 and state != State.RUN:
+			_half_hits += 2 if a.patterns.has(a.last_struck) else 1
+		_strikes = a.strikes
+
+
 func tick(delta: float) -> void:
 	if not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() or boss.attack == null:
 		return
@@ -123,7 +133,10 @@ func tick(delta: float) -> void:
 			_abort(a, true)  # 광폭 전에 연 답 창은 접는다 (와키 군기처럼 싸우며 기다리던 창이 광폭 뒤 다시 걸리던 것, Codex 23)
 			return
 	if clock and boss.phase_invuln <= 0.0:
-		clock.tick(float(boss.health.current) / maxf(boss.health.max, 1), delta)
+		_count_hits(a)
+		clock.tick(float(boss.health.current) / maxf(boss.health.max, 1), delta, floori(_half_hits / 2.0))
+		if clock.low_climax and clock.pending:
+			boss.set_meta(BossPilsalAnswer.BIG_NEXT, true)
 	match state:
 		State.WAIT:
 			if boss.phase_invuln > 0.0:
@@ -269,6 +282,7 @@ func finish_now() -> void:
 func _finish(a: EnemyAttack) -> void:
 	a.remove_meta(LOCK)
 	a.release_cue()
+	boss.remove_meta(BossPilsalAnswer.BIG_NEXT)
 	BossPilsalAnswer.clear(boss)
 	if in_chain(a.data) and not a.patterns.is_empty():  # 예고가 끊긴 채(휘청·기절) 끝났으면 큰 기술이 평소 공격으로 남지 않게
 		AttackSwap.restore(a, a.pick_next(INF))

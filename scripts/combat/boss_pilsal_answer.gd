@@ -26,6 +26,8 @@ const REFLECTED := &"pilsal_answer_reflected"
 ## 작은 필살 (답 물체 없음, 범위 + 셈만) 동안 · 광폭 큰 필살을 썼음 · 기록 작은 필살 수.
 const SMALL := &"pilsal_answer_small"
 const BIG_FRENZY := &"pilsal_answer_big_frenzy"
+## 다음 필살은 난이도·순서와 무관하게 답이 있는 큰 것 (외침 때 이미 15% 아래였던 절정, 12-23).
+const BIG_NEXT := &"pilsal_answer_big_next"
 const SMALLS := &"pilsal_answer_smalls"
 const NO_TARGET: Array[PilsalAnswerData.Kind] = [PilsalAnswerData.Kind.HOOK, PilsalAnswerData.Kind.BANNERS, PilsalAnswerData.Kind.COUNTER,
 	PilsalAnswerData.Kind.LOB, PilsalAnswerData.Kind.STAMP, PilsalAnswerData.Kind.LURE]  # 세울 적 자료가 없는 답
@@ -69,7 +71,7 @@ static func start(e: Enemy, label: String) -> float:
 
 ## 이번 필살이 큰 것인가 (COUNT = 이번이 몇 번째, BossBigBeat._arm이 먼저 셈).
 static func big(e: Enemy, d: PilsalAnswerData) -> bool:
-	if d.big_first and int(e.get_meta(BossBigBeat.COUNT, 1)) <= 1:
+	if e.has_meta(BIG_NEXT) or (d.big_first and int(e.get_meta(BossBigBeat.COUNT, 1)) <= 1):
 		return true
 	if BossFrenzy.on(e) and e.difficulty_level >= d.big_frenzy_level and not e.has_meta(BIG_FRENZY):
 		e.set_meta(BIG_FRENZY, true)

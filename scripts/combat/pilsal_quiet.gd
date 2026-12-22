@@ -15,8 +15,8 @@ const WAIT_MAX := 8.0  ## 이만큼 기다려도 안 비면 그냥 연다 (필�
 ## 이 필살이 조용한 창을 바라나.
 static func wanted(e: Enemy) -> bool:
 	var d := BossPilsalAnswer.data_of(e)
-	return d != null and d.kind == PilsalAnswerData.Kind.STILL and BossPilsalAnswer.big_for(int(e.get_meta(BossBigBeat.COUNT, 0)) + 1,
-		BossFrenzy.on(e), e.difficulty_level, d, e.has_meta(BossPilsalAnswer.BIG_FRENZY))  # 작은 필살엔 가만히 있는 창이 없다
+	return d != null and d.kind == PilsalAnswerData.Kind.STILL and (e.has_meta(BossPilsalAnswer.BIG_NEXT) or BossPilsalAnswer.big_for(int(e.get_meta(BossBigBeat.COUNT, 0)) + 1,
+		BossFrenzy.on(e), e.difficulty_level, d, e.has_meta(BossPilsalAnswer.BIG_FRENZY)))  # 작은 필살엔 가만히 있는 창이 없다
 
 
 ## 필살을 시작해도 되나 (BossBigBeat._can_start, 걸려 있는 동안 매 틱). 바라지 않는 대장은 늘 참.
