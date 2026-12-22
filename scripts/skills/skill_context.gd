@@ -171,7 +171,7 @@ func on_projectile_hit(p: Projectile, hb: HurtBox2D) -> void:
 		_thud_done = true
 		HitImpact.on_swing(HitImpact.data().skill_step)
 	if skill and skill.vfx_hit:  # 멈춤은 없다: 관통하는 물결이 적마다 끊기지 않고 밀고 나간다
-		SkillStageFx.on_hit(skill.vfx_hit, en.global_position, p.direction, p.damage, skill.vfx_level, skill.hit_layer_sfx)
+		SkillStageFx.on_hit(skill.vfx_hit, en.global_position, p.direction, p.damage, skill.vfx_level, skill.hit_layer_sfx, skill.shake_once > 0.0)
 
 
 ## 기술이 내리꽂히는 자리: vfx_impact 입자 + (설정돼 있으면) 하늘에서 번개 줄기.
