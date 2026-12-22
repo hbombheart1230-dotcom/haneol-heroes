@@ -15,23 +15,24 @@ func _files(dir: String) -> PackedStringArray:
 	return out
 
 
+## root가 까는 띠 표시들. 우리 자료(스크립트 있는 Resource)만, 다른 적·벌로는 안 넘어간다 (그쪽은 제 차례에 본다 — 다 따라가면 끝이 없다).
 func _bands(root: Resource) -> Array[BossMarkData]:
 	var out: Array[BossMarkData] = []
 	var seen := {}
 	var todo: Array = [root]
 	while not todo.is_empty():
-		var r: Variant = todo.pop_back()
-		if r is Array:
-			todo.append_array(r)
-		elif r is Resource and not seen.has(r) and not r is Texture2D and not r is Script and not r is EnemyFxSet:
-			seen[r] = true
-			if r is BossMarkData and (r as BossMarkData).shape == BossMarkData.Shape.BAND:
-				out.append(r)
-			for pr in (r as Resource).get_property_list():
-				if pr["usage"] & PROPERTY_USAGE_STORAGE:
-					var v: Variant = (r as Resource).get(pr["name"])
-					if v is Array or v is Resource:
-						todo.append(v)
+		var r := todo.pop_back() as Resource
+		if r == null or seen.has(r.get_instance_id()):
+			continue
+		seen[r.get_instance_id()] = true
+		if r is BossMarkData and (r as BossMarkData).shape == BossMarkData.Shape.BAND:
+			out.append(r)
+		for pr in r.get_property_list():
+			if pr["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and pr["usage"] & PROPERTY_USAGE_STORAGE:
+				var v: Variant = r.get(pr["name"])
+				for x: Variant in (v if v is Array else [v]):
+					if x is Resource and (x as Resource).get_script() != null and not (x is EnemyFxSet or x is EnemyData or x is SkillVfxData or x is Script):
+						todo.append(x)
 	return out
 
 
