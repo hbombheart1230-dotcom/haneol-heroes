@@ -18,8 +18,7 @@ var repeat_left: float = INF
 ## 광폭 절정 모드 (enter_frenzy 뒤), 절정을 이미 걸었나.
 var in_frenzy: bool = false
 var climax_done: bool = false
-## 외침이 끝났을 때 이미 절정 줄 아래였나 (12-23 메인: 건너뛰지 않고 평소 공격 하나 뒤 한 번, 답이 있는 큰 필살로).
-var low_climax: bool = false
+## 외침이 끝났을 때 이미 절정 줄 아래였으면 그때 친 수 (12-23 메인: 건너뛰지 않고 평소 공격 하나 뒤 한 번, 평소 절정과 같은 종류로).
 var _low_from: int = -1
 var _above: bool = false
 ## 마지막으로 연 필살이 광폭 절정인가 (give_back이 본다).
@@ -45,7 +44,6 @@ func tick(hp_frac: float, delta: float, hits: int = -1) -> void:
 				_low_from = hits
 			elif hits > _low_from:
 				climax_done = true
-				low_climax = true
 				pending = true
 		return
 	if repeat_left < INF:

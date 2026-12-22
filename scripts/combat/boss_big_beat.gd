@@ -135,8 +135,6 @@ func tick(delta: float) -> void:
 	if clock and boss.phase_invuln <= 0.0:
 		_count_hits(a)
 		clock.tick(float(boss.health.current) / maxf(boss.health.max, 1), delta, floori(_half_hits / 2.0))
-		if clock.low_climax and clock.pending:
-			boss.set_meta(BossPilsalAnswer.BIG_NEXT, true)
 	match state:
 		State.WAIT:
 			if boss.phase_invuln > 0.0:
@@ -282,7 +280,6 @@ func finish_now() -> void:
 func _finish(a: EnemyAttack) -> void:
 	a.remove_meta(LOCK)
 	a.release_cue()
-	boss.remove_meta(BossPilsalAnswer.BIG_NEXT)
 	BossPilsalAnswer.clear(boss)
 	if in_chain(a.data) and not a.patterns.is_empty():  # 예고가 끊긴 채(휘청·기절) 끝났으면 큰 기술이 평소 공격으로 남지 않게
 		AttackSwap.restore(a, a.pick_next(INF))

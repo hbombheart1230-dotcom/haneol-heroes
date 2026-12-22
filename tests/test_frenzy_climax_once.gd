@@ -1,7 +1,11 @@
 extends PilsalWindowRig
-## 광폭마다 절정은 꼭 한 번 (메인 12-23): 14%에서 광폭에 들면 외침 뒤 평소 공격 하나를 치고 답이 있는 큰 필살로, 20%에서 들면 15%에서.
+## 광폭마다 절정은 꼭 한 번 (메인 12-23): 14%에서 광폭에 들면 외침 뒤 평소 공격 하나를 치고, 20%에서 들면 15%에서.
+## 둘은 같은 종류 (그 난이도의 평소 절정, 보통 = 내닫기로 피하는 작은 필살).
+
+
 func test_one_climax_per_frenzy_even_from_below_the_line() -> void:
-	for from: float in [0.14, 0.2]:
+	var kind := {}  # 대장 → 평소 절정(20%에서 듦)이 작은 필살이었나
+	for from: float in [0.2, 0.14]:
 		var bad := PackedStringArray()
 		var seen := 0
 		for d in _bosses():
@@ -18,7 +22,7 @@ func test_one_climax_per_frenzy_even_from_below_the_line() -> void:
 			var hits0 := b.attack.strikes
 			var arms := 0
 			var first_after := -1
-			var had_answer := false
+			var small := false
 			var was := int(b.get_meta(BossBigBeat.COUNT, 0))
 			if was != 1:
 				bad.append("%s 외침 전·중에 필살 %d" % [d.id, was])
@@ -36,12 +40,14 @@ func test_one_climax_per_frenzy_even_from_below_the_line() -> void:
 					was = n
 					if arms == 1:
 						first_after = b.attack.strikes - hits0
-						had_answer = _waiting(b)
+						small = b.has_meta(BossPilsalAnswer.SMALL)
 			if arms != 1:
 				bad.append("%s 절정 %d번" % [d.id, arms])
-			elif from < 0.15 and (first_after < 1 or not had_answer):
-				bad.append("%s 친 수 %d 답 %s" % [d.id, first_after, had_answer])
+			elif from > 0.15:
+				kind[d.id] = small
+			elif first_after < 1 or small != kind.get(d.id):
+				bad.append("%s 친 수 %d 작은 필살 %s (평소 %s)" % [d.id, first_after, small, kind.get(d.id)])
 			_drop()
-		print("[window-climax] %.2f: %d 대장" % [from, seen])
+		print("[window-climax] %.2f: %d 대장, 작은 필살 %d" % [from, seen, kind.values().count(true)])
 		assert_int(seen).is_greater_equal(10)
 		assert_array(bad).override_failure_message("%.2f: %s" % [from, ", ".join(bad)]).is_empty()
