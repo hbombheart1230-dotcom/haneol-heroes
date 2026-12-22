@@ -15,6 +15,8 @@ extends Resource
 @export var opens_after_level: int = -1
 ## 잠겼을 때 단추에 쓰는 한 줄 (한국어).
 @export var unlock_hint: String = ""
+## 조건을 아직 못 채운 채 구매 창을 열 때 둘째 줄 (사기 전에 보인다, 12-22).
+@export var buy_condition: String = ""
 ## 한눈에 보이는 난이도 (사용자 12-08 "배경색이랑 이런 거 바꿔서 어려움인지 지옥인지 보이게"): DifficultyLook이 그린다.
 ## 전장 고르기 바탕 색 (보통 = 지금 그대로).
 @export var screen_tint: Color = Color(0.05, 0.04, 0.04, 0.97)

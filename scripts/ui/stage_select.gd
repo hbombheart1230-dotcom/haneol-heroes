@@ -57,6 +57,7 @@ func _ready() -> void:
 	purchase_panel = PurchasePanel.new()
 	purchase_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(purchase_panel)
+	purchase_panel.bought_waiting.connect(_say)  # 조건이 남은 채 산 직후: 무엇을 이기면 열리는지
 	scroll = RecordScroll.new()
 	add_child(scroll)
 	hide()
@@ -237,8 +238,8 @@ func press(w: int) -> bool:
 			change_hero.emit()
 			return true
 		-2:
-			if FullUnlock.expedition_locked() and not OpenAll.on() and progress.expedition_needs_met(hero):  # 조건을 채운 뒤에만 구매 안내 (메인 12-07 (가))
-				_ask_to_buy("원정은 전체판에서 열립니다")
+			if FullUnlock.expedition_locked() and not OpenAll.on():  # 조건 전이어도 사 둘 수 있게 (사용자 12-22)
+				StageSelectBuy.expedition(self, progress, hero)
 				return false
 			if not progress.expedition_open(hero) or others.is_empty():
 				_say(progress.expedition_reason(hero) if not progress.expedition_open(hero) else "다른 영웅이 없습니다")
@@ -251,10 +252,7 @@ func press(w: int) -> bool:
 			var before := list.level_of(DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, view_hero, progress, list))
 			var now := list.level_of(DifficultyPick.press(hero, view_hero, progress))  # 보이는 전장(내 전장·원정)의 열린 단계만
 			if shut and FullUnlock.difficulty_locked(shut.level):
-				if FullUnlock.would_open(shut, hero, view_hero, progress):
-					_ask_to_buy(Loc.t("%s은 전체판에서 열립니다") % Loc.t(shut.title))
-				else:
-					_say("%s: %s" % [Loc.t(shut.title), Loc.t(shut.unlock_hint)])
+				StageSelectBuy.difficulty(self, shut, FullUnlock.would_open(shut, hero, view_hero, progress))
 			elif shut and now <= before:  # 닫힌 단계 앞에서 돌아옴 (사용자 18.2 "난이도 안 눌러지네"): 왜 잠겼는지 아래 줄에
 				_say("%s: %s" % [Loc.t(shut.title), Loc.t(shut.unlock_hint)])
 			_refresh_seals()  # 이김 표시·인장은 고른 단계로 (12-08)
@@ -289,11 +287,11 @@ func set_expedition(on: bool) -> void:
 	Feedback.ui()
 
 
-func _ask_to_buy(why: String) -> void:
+func _ask_to_buy(why: String, waiting: String = "", after: String = "") -> void:
 	if purchase_panel == null:
 		return
 	purchase_panel.service = purchase_service
-	purchase_panel.open(why)
+	purchase_panel.open(why, waiting, after)
 
 
 func _say(text: String) -> void:

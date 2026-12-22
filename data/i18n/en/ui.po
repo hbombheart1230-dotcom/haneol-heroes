@@ -1373,3 +1373,16 @@ msgstr "Very High"
 
 msgid "칼줄 길이"
 msgstr "Slash length"
+
+#: scripts/ui/purchase_panel.gd
+msgid "지금 사 두면 이기는 대로 열립니다."
+msgstr "Buy now and it opens as soon as you win."
+
+#: data/difficulty/hard.tres
+msgid "먼저 이 전장을 보통으로 이겨야 할 수 있습니다."
+msgstr "You must first win this battlefield on Normal."
+
+#: data/difficulty/hell.tres
+msgid "먼저 이 전장을 어려움으로 이겨야 할 수 있습니다."
+msgstr "You must first win this battlefield on Hard."
+

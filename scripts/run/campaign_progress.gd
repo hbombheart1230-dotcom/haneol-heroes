@@ -102,6 +102,11 @@ func expedition_reason(hero: HeroData) -> String:
 	return _condition_reason(hero)
 
 
+## 원정 조건 글 (어느 전장을 깨야 하는지, 구매 잠금은 안 봄).
+func condition_reason(hero: HeroData) -> String:
+	return _condition_reason(hero)
+
+
 ## 원정 조건(자기 전장 expedition_needs개)을 채웠나 (구매 잠금·모두 열기는 보지 않음).
 func expedition_needs_met(hero: HeroData) -> bool:
 	return not expedition_needed(hero).is_empty() and expedition_missing(hero).is_empty()

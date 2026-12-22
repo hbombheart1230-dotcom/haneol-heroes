@@ -4,14 +4,22 @@ extends Control
 ## 터치는 StageSelect가 열려 있는 동안 여기로 넘긴다 (handle_touch). 가격은 Play가 돌려준 글, 없으면 규칙 데이터의 대체 글.
 
 signal closed
+## 조건이 남은 채 샀다: 창이 닫히고 line(무엇을 이기면 열리는지)을 알린다.
+signal bought_waiting(line: String)
+
+## 조건을 아직 못 채운 때 둘째·셋째 줄 (사기 전에 보인다).
+const WAIT_TAIL := "지금 사 두면 이기는 대로 열립니다."
 
 const BUY := 0
 const RESTORE := 1
 const CLOSE := 2
 const BTN_H := 96.0
+const WAIT_H := 70.0  # 조건 두 줄이 있을 때 창이 늘어나는 높이
 
 var service: PurchaseService
 var reason: String = ""
+var condition: String = ""
+var after_buy: String = ""
 var _press: int = -1
 var _press_index: int = -1
 
@@ -21,15 +29,27 @@ func _ready() -> void:
 	hide()
 
 
-func open(why: String = "") -> void:
+## waiting = 조건 글 (비면 조건 채움), after = 산 직후 조건이 남았을 때 아래 줄에 할 말.
+func open(why: String = "", waiting: String = "", after: String = "") -> void:
 	reason = Loc.t(why)  # 화면 글 언어로 (Codex 18.3)
+	condition = Loc.t(waiting)
+	after_buy = after
 	show()
 	if service:
-		if not service.changed.is_connected(queue_redraw):
-			service.changed.connect(queue_redraw)
+		if not service.changed.is_connected(_on_changed):
+			service.changed.connect(_on_changed)
 		if service.status == PurchaseService.Status.UNAVAILABLE:
 			service.reconnect()  # 연결에 실패했던 뒤라면 창을 열 때 다시 시도
 	queue_redraw()
+
+
+func _on_changed() -> void:
+	queue_redraw()
+	if visible and after_buy != "" and FullUnlock.owned():
+		var line := after_buy
+		after_buy = ""
+		close()
+		bought_waiting.emit(line)
 
 
 func close() -> void:
@@ -43,7 +63,8 @@ func _vp() -> Vector2:
 
 func panel_rect() -> Rect2:
 	var vp := _vp()
-	return Rect2(36, vp.y * 0.5 - 330.0, vp.x - 72, 660.0)
+	var h := 660.0 + (WAIT_H if condition != "" else 0.0)
+	return Rect2(36, vp.y * 0.5 - h * 0.5, vp.x - 72, h)
 
 
 func button_rect(which: int) -> Rect2:
@@ -140,9 +161,18 @@ func _draw() -> void:
 	if reason != "":
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.position.y + 148), reason, 24, Color(UiStyle.PAPER, 0.85),
 			p.size.x, Color(0, 0, 0, 0.6), 3)
+	var top := p.position.y + 214.0
+	if condition != "":
+		var row := 0
+		for s: String in [condition, Loc.t(WAIT_TAIL)]:
+			var px := UiStyle.fit_px(UiStyle.BODY_FONT, s, 22, p.size.x - 40.0)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 20, p.position.y + 184 + row * 32), s, px, UiStyle.GOLD,
+				p.size.x - 40.0, Color(0, 0, 0, 0.6), 3)
+			row += 1
+		top += WAIT_H
 	var lines := ["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥"]
 	for i in lines.size():
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, p.position.y + 214 + i * 40), "· " + Loc.t(lines[i]), 28,
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, top + i * 40), "· " + Loc.t(lines[i]), 28,
 			UiStyle.PAPER, p.size.x - 96, Color(0, 0, 0, 0.6), 3)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.end.y - 346), price_line(), 22, UiStyle.GOLD, p.size.x,
 		Color(0, 0, 0, 0.6), 3)
