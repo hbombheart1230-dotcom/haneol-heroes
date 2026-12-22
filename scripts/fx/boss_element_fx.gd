@@ -103,6 +103,12 @@ static func mark(fx: EnemyFxSet, fr: BossFxFrame) -> SkillVfxData:
 	return w
 
 
+## 휘두름 칸이 빈 내려찍기에 원소 그림(slam_art)을 넣나: 제 맞닿음 그림이 있는 기술은 아님 — 둘이 겹쳐 판정보다 큰 초승달이
+## 옆에 떴다 (모용희 방패 성벽, 12-22 메인).
+static func fills_slam(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
+	return on(fx) and d != null and d.kind == EnemyAttackData.Kind.SLAM and d.impact_vfx == null
+
+
 ## 도넛 기술의 안전한 가운데를 비우나 (BossElementSet.donut_clear): 예고 자리 자국·친 뒤 자국을 안 깐다.
 static func clears_donut(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
 	return on(fx) and d != null and d.ring_inner > 0.0 and fx.element_set().donut_clear

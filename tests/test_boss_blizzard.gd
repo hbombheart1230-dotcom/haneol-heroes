@@ -99,3 +99,12 @@ func test_donut_center_kept_clear() -> void:
 	assert_bool(BossElementFx.clears_donut(load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet, d)).is_false()  # 다른 대장은 그대로
 	d.ring_inner = 0.0
 	assert_bool(BossElementFx.clears_donut(_fx(), d)).is_false()
+
+
+## 제 그림이 있는 내려찍기(방패 성벽)에는 기본 내려 베기 그림을 겹치지 않는다. 없으면(내려 베기) 그대로 넣는다.
+func test_slam_art_only_when_no_own_art() -> void:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SLAM
+	assert_bool(BossElementFx.fills_slam(_fx(), d)).is_true()
+	d.impact_vfx = load("res://data/vfx/enemy/murongxi_wall.tres") as SkillVfxData
+	assert_bool(BossElementFx.fills_slam(_fx(), d)).is_false()
