@@ -71,6 +71,7 @@ var survival: SurvivalQueue
 var survival_data: SurvivalData
 var survival_run: SurvivalRounds  # 끝없는 바퀴 (졸병 모음이 없으면 상한 고정·무대 표)
 var survival_scale: SurvivalScale
+var survival_load: SurvivalLoad
 ## 예고 중인 등장 자리 수 (화면 최대에 센다).
 var _warnings: int = 0
 ## 살아 있는 대형 머리들 (FormationSpawn).

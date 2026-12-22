@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StageTheme" load_steps=54 format=3]
+[gd_resource type="Resource" script_class="StageTheme" load_steps=7 format=3]
 
 ; 끝없는 싸움 무대 (docs/design/survival_modes.md, 사용자 12-22 "말 그대로 무한, 막 조합해서 뺑뺑이, 죽을 때까지").
 ; 4800² 넓은 벌판 하나: 있는 바닥 결(steppe_grass)을 1024px 칸으로 되풀이 (새 그림은 재기 뒤, Codex image_gen).
@@ -7,62 +7,15 @@
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/data/survival_data.gd" id="2_surv"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
-[ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="4_form"]
 [ext_resource type="Texture2D" path="res://assets/textures/grain/steppe_grass.png" id="t_floor"]
-[ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="g0"]
-[ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="g1"]
-[ext_resource type="Resource" path="res://data/enemies/cc_beetle.tres" id="g2"]
-[ext_resource type="Resource" path="res://data/enemies/cc2_mouse.tres" id="g3"]
-[ext_resource type="Resource" path="res://data/enemies/cc2_hopper_a.tres" id="g4"]
-[ext_resource type="Resource" path="res://data/enemies/cc2_beetle.tres" id="g5"]
-[ext_resource type="Resource" path="res://data/enemies/fg_soldier.tres" id="g6"]
-[ext_resource type="Resource" path="res://data/enemies/fg_hunt_archer.tres" id="g7"]
-[ext_resource type="Resource" path="res://data/enemies/fg_heavy.tres" id="g8"]
-[ext_resource type="Resource" path="res://data/enemies/jurchen_soldier.tres" id="g9"]
-[ext_resource type="Resource" path="res://data/enemies/jurchen_archer.tres" id="g10"]
-[ext_resource type="Resource" path="res://data/enemies/jurchen_heavy.tres" id="g11"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="g12"]
-[ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="g13"]
-[ext_resource type="Resource" path="res://data/enemies/waegun_heavy.tres" id="g14"]
-[ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="g15"]
-[ext_resource type="Resource" path="res://data/enemies/archer.tres" id="g16"]
-[ext_resource type="Resource" path="res://data/enemies/heavy.tres" id="g17"]
-[ext_resource type="Resource" path="res://data/enemies/mk_mouse.tres" id="g18"]
-[ext_resource type="Resource" path="res://data/enemies/mk_hopper.tres" id="g19"]
-[ext_resource type="Resource" path="res://data/enemies/mk_beetle.tres" id="g20"]
-[ext_resource type="Resource" path="res://data/enemies/myeong_ashigaru.tres" id="g21"]
-[ext_resource type="Resource" path="res://data/enemies/noryang_ashigaru.tres" id="g22"]
-[ext_resource type="Resource" path="res://data/enemies/noryang_gunner.tres" id="g23"]
-[ext_resource type="Resource" path="res://data/enemies/silla_wae_soldier.tres" id="g24"]
-[ext_resource type="Resource" path="res://data/enemies/silla_wae_archer.tres" id="g25"]
-[ext_resource type="Resource" path="res://data/enemies/silla_wae_heavy.tres" id="g26"]
-[ext_resource type="Resource" path="res://data/enemies/tsushima_wako_c.tres" id="g27"]
-[ext_resource type="Resource" path="res://data/enemies/tsushima_archer.tres" id="g28"]
-[ext_resource type="Resource" path="res://data/enemies/tsushima_wako_heavy.tres" id="g29"]
-[ext_resource type="Resource" path="res://data/enemies/yodong_soldier.tres" id="g30"]
-[ext_resource type="Resource" path="res://data/enemies/yodong_bowman.tres" id="g31"]
-[ext_resource type="Resource" path="res://data/enemies/yodong_heavy.tres" id="g32"]
-[ext_resource type="Resource" path="res://data/formations/chochungdo_hopper_swarm.tres" id="f0"]
-[ext_resource type="Resource" path="res://data/formations/cc2_hopper_swarm.tres" id="f1"]
-[ext_resource type="Resource" path="res://data/formations/four_garrisons_hunt_ring.tres" id="f2"]
-[ext_resource type="Resource" path="res://data/formations/gyeongbok_jurchen_ring.tres" id="f3"]
-[ext_resource type="Resource" path="res://data/formations/hansan_gunner_line.tres" id="f4"]
-[ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc.tres" id="f5"]
-[ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc_wide.tres" id="f6"]
-[ext_resource type="Resource" path="res://data/formations/mk_hopper_swarm.tres" id="f7"]
-[ext_resource type="Resource" path="res://data/formations/myeong_gunner_cross.tres" id="f8"]
-[ext_resource type="Resource" path="res://data/formations/noryang_gunner_line.tres" id="f9"]
-[ext_resource type="Resource" path="res://data/formations/silla_wae_arc.tres" id="f10"]
-[ext_resource type="Resource" path="res://data/formations/silla_wa_archer_arc.tres" id="f11"]
-[ext_resource type="Resource" path="res://data/formations/tsushima_archer_line.tres" id="f12"]
-[ext_resource type="Resource" path="res://data/formations/yodong_bowman_arc.tres" id="f13"]
 
 [sub_resource type="Resource" id="Surv"]
 script = ExtResource("2_surv")
 cap = 24
-pool = Array[ExtResource("3_enemy")]([ExtResource("g0"), ExtResource("g1"), ExtResource("g2"), ExtResource("g3"), ExtResource("g4"), ExtResource("g5"), ExtResource("g6"), ExtResource("g7"), ExtResource("g8"), ExtResource("g9"), ExtResource("g10"), ExtResource("g11"), ExtResource("g12"), ExtResource("g13"), ExtResource("g14"), ExtResource("g15"), ExtResource("g16"), ExtResource("g17"), ExtResource("g18"), ExtResource("g19"), ExtResource("g20"), ExtResource("g21"), ExtResource("g22"), ExtResource("g23"), ExtResource("g24"), ExtResource("g25"), ExtResource("g26"), ExtResource("g27"), ExtResource("g28"), ExtResource("g29"), ExtResource("g30"), ExtResource("g31"), ExtResource("g32")])
-easy_pool = Array[ExtResource("3_enemy")]([ExtResource("g12"), ExtResource("g15"), ExtResource("g9"), ExtResource("g0")])
-formations = Array[ExtResource("4_form")]([ExtResource("f0"), ExtResource("f1"), ExtResource("f2"), ExtResource("f3"), ExtResource("f4"), ExtResource("f5"), ExtResource("f6"), ExtResource("f7"), ExtResource("f8"), ExtResource("f9"), ExtResource("f10"), ExtResource("f11"), ExtResource("f12"), ExtResource("f13")])
+pool = PackedStringArray("res://data/enemies/cc_mouse.tres", "res://data/enemies/cc_grasshopper.tres", "res://data/enemies/cc_beetle.tres", "res://data/enemies/cc2_mouse.tres", "res://data/enemies/cc2_hopper_a.tres", "res://data/enemies/cc2_beetle.tres", "res://data/enemies/fg_soldier.tres", "res://data/enemies/fg_hunt_archer.tres", "res://data/enemies/fg_heavy.tres", "res://data/enemies/jurchen_soldier.tres", "res://data/enemies/jurchen_archer.tres", "res://data/enemies/jurchen_heavy.tres", "res://data/enemies/waegun_soldier.tres", "res://data/enemies/waegun_gunner.tres", "res://data/enemies/waegun_heavy.tres", "res://data/enemies/chaser.tres", "res://data/enemies/archer.tres", "res://data/enemies/heavy.tres", "res://data/enemies/mk_mouse.tres", "res://data/enemies/mk_hopper.tres", "res://data/enemies/mk_beetle.tres", "res://data/enemies/myeong_ashigaru.tres", "res://data/enemies/noryang_ashigaru.tres", "res://data/enemies/noryang_gunner.tres", "res://data/enemies/silla_wae_soldier.tres", "res://data/enemies/silla_wae_archer.tres", "res://data/enemies/silla_wae_heavy.tres", "res://data/enemies/tsushima_wako_c.tres", "res://data/enemies/tsushima_archer.tres", "res://data/enemies/tsushima_wako_heavy.tres", "res://data/enemies/yodong_soldier.tres", "res://data/enemies/yodong_bowman.tres", "res://data/enemies/yodong_heavy.tres")
+easy_pool = PackedStringArray("res://data/enemies/waegun_soldier.tres", "res://data/enemies/chaser.tres", "res://data/enemies/jurchen_soldier.tres", "res://data/enemies/cc_mouse.tres")
+formations = PackedStringArray("res://data/formations/chochungdo_hopper_swarm.tres", "res://data/formations/cc2_hopper_swarm.tres", "res://data/formations/four_garrisons_hunt_ring.tres", "res://data/formations/gyeongbok_jurchen_ring.tres", "res://data/formations/hansan_gunner_line.tres", "res://data/formations/manchuria_khitan_arc.tres", "res://data/formations/manchuria_khitan_arc_wide.tres", "res://data/formations/mk_hopper_swarm.tres", "res://data/formations/myeong_gunner_cross.tres", "res://data/formations/noryang_gunner_line.tres", "res://data/formations/silla_wae_arc.tres", "res://data/formations/silla_wa_archer_arc.tres", "res://data/formations/tsushima_archer_line.tres", "res://data/formations/yodong_bowman_arc.tres")
 
 [resource]
 script = ExtResource("1_theme")

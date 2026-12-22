@@ -25,6 +25,7 @@ static func setup(sp: EnemySpawner, d: SurvivalData, run_seed: int) -> void:
 	sp.survival = SurvivalQueue.new(run_seed) if d else null
 	sp.survival_run = SurvivalRounds.new(d, run_seed) if d and not d.pool.is_empty() else null
 	sp.survival_scale = SurvivalScale.new() if sp.survival_run else null
+	sp.survival_load = SurvivalLoad.new() if sp.survival_run else null
 	if d:
 		last = sp.survival
 		sp.horde_enabled = false
@@ -57,7 +58,7 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 		if k != q.at_round:
 			_enter_round(sp, run, k)
 		for ev in run.due(sp.elapsed):
-			var form: FormationData = run.round_at(ev[1])["formation"]
+			var form := sp.survival_load.get_res(run.round_at(ev[1])["formation"]) as FormationData
 			SurvivalEvents.run(sp, ev[0], sp.survival_scale.formation(form, ev[1], run))
 		if run.breathing(sp.elapsed):
 			return
@@ -83,14 +84,22 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 		n += 1
 
 
-## 새 바퀴: 생성기 표를 이번 바퀴 종류(배율 사본)로, 가중치 3·2·1. 줄에 되돌아가 기다리는 졸병은 제 바퀴 사본 그대로 나온다.
+## 새 바퀴: 이번 바퀴 그림을 쥐고 다음 바퀴 것을 뒤에서 읽기 시작, 생성기 표를 이번 바퀴 종류(배율 사본)로, 가중치 3·2·1.
+## 줄에 되돌아가 기다리는 졸병은 제 바퀴 사본 그대로 나온다.
 static func _enter_round(sp: EnemySpawner, run: SurvivalRounds, k: int) -> void:
 	sp.survival.at_round = k
+	var cur: Dictionary = run.round_at(k)
+	var nxt: Dictionary = run.round_at(k + 1)
+	sp.survival_load.hold(Array(cur["kinds"]) + [cur["formation"]])
+	sp.survival_load.prefetch(Array(nxt["kinds"]) + [nxt["formation"]])
 	var table: Array[EnemyData] = []
 	var w := PackedFloat32Array()
-	var kinds: Array = run.round_at(k)["kinds"]
+	var kinds: Array = cur["kinds"]
 	for i in kinds.size():
-		table.append(sp.survival_scale.enemy(kinds[i], k, run))
+		var e := sp.survival_load.get_res(kinds[i]) as EnemyData
+		if e == null:
+			continue
+		table.append(sp.survival_scale.enemy(e, k, run))
 		w.append(maxf(3.0 - i, 1.0))
 	if not table.is_empty():
 		sp.spawn_table = table

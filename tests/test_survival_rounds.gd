@@ -59,7 +59,7 @@ func test_scale_grows_without_end_but_keeps_tells() -> void:
 	var d := _data()
 	var r := SurvivalRounds.new(d, 1)
 	var sc := SurvivalScale.new()
-	var base: EnemyData = d.pool[0]
+	var base := load(d.pool[0]) as EnemyData
 	var c := sc.enemy(base, 20, r)
 	assert_int(c.max_hp).is_equal(maxi(1, roundi(base.max_hp * pow(d.hp_growth, 20))))
 	assert_float(c.move_speed).is_equal_approx(base.move_speed * pow(d.speed_growth, 20), 0.01)
@@ -69,6 +69,17 @@ func test_scale_grows_without_end_but_keeps_tells() -> void:
 	assert_object(sc.enemy(base, 20, r)).is_same(c)  # 같은 바퀴 같은 사본
 	assert_object(sc.enemy(base, 0, r)).is_same(base)
 	assert_bool(d.hp_growth > d.damage_growth and d.damage_growth > d.speed_growth).is_true()
+
+
+func test_load_holds_only_current_round() -> void:
+	var d := _data()
+	var ld := SurvivalLoad.new()
+	ld.prefetch([d.pool[3], d.pool[4]])
+	ld.hold([d.pool[0], d.pool[1], ""])
+	assert_int(ld.held_count()).is_equal(2)
+	assert_object(ld.get_res(d.pool[3])).is_not_null()  # 미리 읽은 것
+	ld.hold([d.pool[3]])
+	assert_int(ld.held_count()).is_equal(1)  # 지난 바퀴 것은 놓음
 
 
 func test_pool_covers_four_chapters() -> void:

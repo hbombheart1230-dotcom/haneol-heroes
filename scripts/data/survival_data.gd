@@ -32,11 +32,12 @@ extends Resource
 ## 앞 몇 바퀴는 쉬운 졸병(easy_pool)·쉬운 상황(휩쓸기·떼)만.
 @export var easy_rounds: int = 2
 ## 한 바퀴 졸병 종류 수 (그림 메모리: 한꺼번에 쥐는 종류를 묶는다). 대형 구성원은 따로 하나.
+## 졸병 한 종류 그림 ≈ 20MB (손실 압축 = 메모리에선 RGBA 그대로), 33종 모두면 ≈ 670MB → 경로로만 들고 바퀴마다 읽는다 (SurvivalLoad).
 @export var kinds_per_round: int = 3
-## 네 영웅 장의 모든 졸병 (막 섞기)과 앞 바퀴용 쉬운 졸병, 사수 대형들.
-@export var pool: Array[EnemyData] = []
-@export var easy_pool: Array[EnemyData] = []
-@export var formations: Array[FormationData] = []
+## 네 영웅 장의 모든 졸병 (막 섞기)과 앞 바퀴용 쉬운 졸병, 사수 대형들 — 자원 경로 (무대를 읽을 때 그림을 다 끌어오지 않게).
+@export_file("*.tres") var pool: PackedStringArray = PackedStringArray()
+@export_file("*.tres") var easy_pool: PackedStringArray = PackedStringArray()
+@export_file("*.tres") var formations: PackedStringArray = PackedStringArray()
 
 @export_group("오름 (바퀴마다 곱)")
 ## 체력은 꾸준히, 공격력은 그보다 천천히, 속도는 가장 천천히. 끝 없음.
@@ -55,11 +56,6 @@ func cap_scale(k: int) -> float:
 	return early_cap[k] if k < early_cap.size() else 1.0
 
 
-## 이 무대에서 나올 수 있는 적 (3D 모델 미리 읽기, StageApply._live_candidates): 판 시작에 모두 (바퀴 사이 첫 등장 멈칫 막기).
+## 판 시작에 미리 읽을 적: 없음 (바퀴마다 SurvivalLoad가 이번·다음 바퀴 것만 뒤에서 읽는다).
 func candidates() -> Array:
-	var out: Array = []
-	out.append_array(pool)
-	for f in formations:
-		if f and f.member:
-			out.append(f.member)
-	return out
+	return []

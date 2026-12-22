@@ -2,6 +2,7 @@ class_name SurvivalRounds
 extends RefCounted
 ## 끝없는 바퀴 (순수 로직, 노드 없음): 판 씨앗으로 바퀴마다 졸병 종류·상황을 섞어 뽑고, 시각에서 바퀴·숨 고르기·때가 된 상황을 낸다.
 ## 같은 씨앗 = 같은 바퀴 차례 (뽑기는 바퀴 순서대로라 언제 물어도 같다). 직전 바퀴와 같은 조합은 다시 뽑는다.
+## 졸병·대형은 경로(String)로만 다룬다 — 읽기는 SurvivalLoad.
 
 enum Act { LINE, WALL, RING, SWARM, TWIN }
 const EASY_ACTS := [Act.WALL, Act.SWARM]
@@ -29,7 +30,7 @@ func breathing(t: float) -> bool:
 	return t - index_at(t) * d.round_time >= d.round_time - d.breather
 
 
-## 바퀴 k: {"kinds": Array[EnemyData], "acts": Array[int], "formation": FormationData, "sig": String}.
+## 바퀴 k: {"kinds": Array[String] 경로, "acts": Array[int], "formation": String 경로 (없으면 ""), "sig": String}.
 func round_at(k: int) -> Dictionary:
 	while _rounds.size() <= k:
 		_rounds.append(_make(_rounds.size()))
@@ -70,7 +71,7 @@ func due(t: float) -> Array:
 
 func _make(k: int) -> Dictionary:
 	var easy := k < d.easy_rounds
-	var pool: Array = d.easy_pool if easy and not d.easy_pool.is_empty() else d.pool
+	var pool: Array = Array(d.easy_pool if easy and not d.easy_pool.is_empty() else d.pool)
 	var prev: String = _rounds[k - 1]["sig"] if k > 0 else ""
 	var r := {}
 	for _i in REROLLS:
@@ -81,16 +82,16 @@ func _make(k: int) -> Dictionary:
 
 
 func _roll(pool: Array, acts_from: Array, n_acts: int) -> Dictionary:
-	var kinds: Array[EnemyData] = []
+	var kinds: Array[String] = []
 	for e in _pick(pool, d.kinds_per_round):
-		kinds.append(e)
+		kinds.append(String(e))
 	var acts: Array[int] = []
 	for a in _pick(acts_from, n_acts):
 		acts.append(int(a))
-	var form: FormationData = null
+	var form := ""
 	if acts.has(Act.LINE) and not d.formations.is_empty():
 		form = d.formations[_rng.randi_range(0, d.formations.size() - 1)]
-	var ids: Array = kinds.map(func(e: EnemyData) -> String: return String(e.id) if e else "-")
+	var ids: Array = Array(kinds)
 	ids.sort()
 	var sorted_acts := acts.duplicate()
 	sorted_acts.sort()
@@ -99,7 +100,7 @@ func _roll(pool: Array, acts_from: Array, n_acts: int) -> Dictionary:
 
 ## 서로 다른 n개 (모자라면 있는 만큼), 판 난수로 섞어서.
 func _pick(from: Array, n: int) -> Array:
-	var bag := from.filter(func(x: Variant) -> bool: return x != null)
+	var bag := from.filter(func(x: Variant) -> bool: return x != null and str(x) != "")
 	for i in range(bag.size() - 1, 0, -1):
 		var j := _rng.randi_range(0, i)
 		var tmp: Variant = bag[i]
