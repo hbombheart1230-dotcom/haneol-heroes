@@ -162,8 +162,9 @@ func _can_start(a: EnemyAttack) -> bool:
 			chase_busy.is_valid() and bool(chase_busy.call())) \
 		and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position))) \
 		and not BossFlag.pilsal_blocked(boss) \
-		and PilsalQuiet.ready_to_open(boss) \
-		and not BossFrame.resting(boss)  # 그로기 뒤 쉼 (한 번 치기 전): 셈이 안 깎이니 필살을 미룸 — 보이는 셈은 모두 깰 수 있게 (메인 12-14)
+		and not BossFrame.resting(boss) \
+		and PilsalQuiet.ready_to_open(boss)
+	# 그로기 뒤 쉼 (한 번 치기 전): 셈이 안 깎이니 필살을 미룸 — 보이는 셈은 모두 깰 수 있게 (메인 12-14). 조용해지기 기다림(갈다합)은 맨 끝: 다른 까닭으로 못 걸 땐 졸병을 세우지 않음
 
 
 func _arm(a: EnemyAttack) -> void:
