@@ -82,7 +82,7 @@ func _shape(kind: int, c: Vector2, dir: Vector2, exit: float, outs: PackedVector
 		var along := z[1] - z[0]
 		draw_set_transform((z[0] + z[2]) * 0.5, along.angle(), Vector2.ONE)
 		var size := Vector2(along.length(), z[1].distance_to(z[2]))
-		InkPaint.wash_rect(self, Rect2(-size * 0.5, size), Color(wash, wash.a * 1.5))
+		InkPaint.wash_rect(self, Rect2(-size * 0.5, size), Color(wash, wash.a * 2.4))
 	draw_set_transform(Vector2.ZERO)
 	var edge := zs[0] if zs.size() == 1 else Geometry2D.merge_polygons(zs[0], zs[1])[0]
 	var w := 18.0 if _lock_t >= 0.0 else 13.0
@@ -90,7 +90,7 @@ func _shape(kind: int, c: Vector2, dir: Vector2, exit: float, outs: PackedVector
 	for k in (3 if flash else 2):
 		var ink: Color = [Color(0.02, 0.01, 0.02, 0.55 * col.a), col, Color(ARROW_COL, 0.9 * (1.0 - _lock_t / FLASH_T))][k]
 		for i in edge.size():
-			InkPaint.along(self, InkPaint.STROKE, edge[i], edge[(i + 1) % edge.size()], w * [1.9, 1.0, 2.2][k], ink)
+			_hand_line(edge[i], edge[(i + 1) % edge.size()], w * [1.9, 1.0, 2.2][k], ink)
 	for o in outs:
 		_out_arrow(c, o.normalized(), o.length())
 
@@ -108,6 +108,18 @@ func _band(c: Vector2, along: Vector2, out: Vector2, exit: float, col: Color, wa
 		if _lock_t >= 0.0 and _lock_t < FLASH_T:  # 굳음: 테 한 번 한지빛 번쩍
 			InkPaint.along(self, InkPaint.STROKE, o - along * LONG * 0.5, o + along * LONG * 0.5, w * 2.2, Color(ARROW_COL, 0.9 * (1.0 - _lock_t / FLASH_T)))
 		_out_arrow(c, out * s, exit)
+
+
+## 손으로 그은 줄: 짧은 획을 조금씩 어긋나고 굵기를 달리해 잇는다 (곧은 선 한 장은 자로 댄 듯 보였다, 그림 검사 12-23).
+## 어긋남은 6px까지라 판정 줄에서 눈에 띄게 벗어나지 않는다. 자리마다 늘 같은 모양 (떨지 않게).
+func _hand_line(a: Vector2, b: Vector2, w: float, col: Color) -> void:
+	var n := maxi(roundi(a.distance_to(b) / 170.0), 1)
+	var out := (b - a).normalized().orthogonal()
+	for i in n:
+		var r := absf(fposmod(sin(i * 12.9898 + n) * 43758.5453, 1.0))
+		var p := a.lerp(b, maxf((i - 0.18) / n, 0.0)) + out * lerpf(-6.0, 6.0, r)
+		var q := a.lerp(b, minf((i + 1.18) / n, 1.0)) + out * lerpf(5.0, -5.0, r)
+		InkPaint.along(self, InkPaint.STROKE, p, q, w * lerpf(0.8, 1.35, r), col)
 
 
 ## 원 테: 짧은 붓 획을 둘레에 이어 또렷한 선 (먹 그림자 위). 붓 고리 한 장은 테가 넓게 번져 속까지 붉게 보였음 (12-17 v3).

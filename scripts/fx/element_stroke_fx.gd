@@ -23,6 +23,8 @@ var delay := 0.0
 ## 쓸어 가는 각을 옮김 (rad, 뒤따르는 획의 엇갈린 끝).
 var shift := 0.0
 var tex: Texture2D
+## 그림에서 쓰는 자리 (UV, 폭이 음수면 뒤집음 — 먹이 찬 곳만 잘라 띠를 채울 때, BandMarkFx).
+var uv := Rect2(0, 0, 1, 1)
 ## 꼬인 줄 (twist): 길이 px (0 = 부채·둘레 호), 흔들림 폭 px, 감김 시작 각.
 var line_len := 0.0
 var twist_amp := 0.0
@@ -283,8 +285,9 @@ func _draw() -> void:
 	var sw := width * swell()
 	var hero := clear_ref.get_ref() as Node2D if clear_ref else null
 	var hero_at := to_local(hero.global_position) if is_instance_valid(hero) else Vector2.INF
-	for i in SEGS + 1:
-		var u := float(i) / SEGS
+	var segs := SEGS if line_len < 700.0 else SEGS * 3  # 긴 띠: 마디가 길면 가늘어지는 꼬리가 톱니로 꺾여 보인다
+	for i in segs + 1:
+		var u := float(i) / segs
 		var q := lerpf(h0, h, u)
 		var at := point(q)
 		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
@@ -293,8 +296,8 @@ func _draw() -> void:
 		var w := sw * profile(along) * clear_mul(at, hero_at) * (smoothstep(0.0, 0.35, u) if h0 > 0.0 else 1.0)
 		pts.append(at - n * w * 0.5)
 		pts.append(at + n * w * 0.5)
-		uvs.append(Vector2(along * data.tex_end, 0.0))
-		uvs.append(Vector2(along * data.tex_end, 1.0))
+		uvs.append(uv.position + Vector2(along * data.tex_end, 0.0) * uv.size)
+		uvs.append(uv.position + Vector2(along * data.tex_end, 1.0) * uv.size)
 		cols.append(data.tint)
 		cols.append(data.tint)
 		if i > 0:

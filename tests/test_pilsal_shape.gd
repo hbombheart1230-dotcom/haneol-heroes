@@ -78,7 +78,7 @@ func test_strokes_stay_in_the_danger() -> void:
 				var aim: Vector2 = s["aim"]
 				for i in 11:
 					for side: float in [-1.0, 1.0]:
-						var p: Vector2 = s["a"] + aim * PilsalShapeFx.LONG * i / 10.0 + aim.orthogonal() * side * (float(s["w"]) * 0.5 + float(s["bow"]) - 1.0)
+						var p: Vector2 = s["a"] + aim * float(s["len"]) * i / 10.0 + aim.orthogonal() * side * (float(s["w"]) * 0.5 + float(s["bow"]) - 1.0)
 						if f.pilsal_range_kind == PilsalRange.Kind.HALF or i in [0, 10]:
 							assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit, p)).override_failure_message("%s %d도 %s" % [path, deg, p]).is_true()
 

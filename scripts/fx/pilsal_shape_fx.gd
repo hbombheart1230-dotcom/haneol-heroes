@@ -9,6 +9,8 @@ extends Node2D
 const TOOK := &"pilsal_shape_took"
 const CREEP := &"pilsal_shape_creep"
 const LONG := 1500.0  # 획 길이 (양 끝은 화면 밖)
+const SCYTHE := 1250.0  # 낫 획 길이 (양 끝 뾰족한 데가 화면 가장자리에)
+const SCYTHE_W := 0.8  # 낫 먹 폭 (줄 너비의 몫)
 const NEXT := 0.13  # 둘째 낫이 늦는 시간
 const HALF_W := 430.0  # 반쪽 획 하나의 먹 폭
 const BEHIND := 380.0  # 둘째 획이 뒤에 놓이는 거리
@@ -79,11 +81,11 @@ static func _make(e: Enemy, f: BossFrameData, wait: float) -> PilsalShapeFx:
 	for s in strokes(f.pilsal_range_kind, e.get_meta(PilsalRange.CENTER), dir, PilsalRange.exit_of(e)):
 		var aim: Vector2 = s["aim"]
 		var w: float = float(s["w"]) / INK_K
-		var fx := ElementStrokeFx.band(v, d, Vector2.ZERO, aim, LONG, w)
+		var fx := ElementStrokeFx.band(v, d, Vector2.ZERO, aim, float(s["len"]), w)
 		if fx == null:
 			continue
 		var n := -aim.orthogonal()  # 그림의 v가 커지는 쪽 (ElementStrokeFx._draw)
-		fx.position = (s["a"] as Vector2) + aim * LONG + n * w * (0.5 - INK_MID)
+		fx.position = (s["a"] as Vector2) + aim * float(s["len"]) + n * w * (0.5 - INK_MID)
 		fx.twist_amp = float(s["bow"])
 		fx.delay = float(s["late"])
 		if not d.whole_fade:
@@ -101,13 +103,13 @@ static func strokes(kind: int, c: Vector2, dir: Vector2, exit: float) -> Array[D
 			aim = -aim  # 위에서 아래로, 왼쪽에서 오른쪽으로 긋는다
 		for i in 2:
 			var mid := c + dir * (exit - HALF_W * 0.5 - BOW * 0.5 - BEHIND * i)
-			out.append({"a": mid - aim * LONG * 0.5, "aim": aim, "w": HALF_W, "bow": BOW * 0.5, "late": 0.05 * i})
+			out.append({"a": mid - aim * LONG * 0.5, "aim": aim, "len": LONG, "w": HALF_W, "bow": BOW * 0.5, "late": 0.05 * i})
 	elif kind == PilsalRange.Kind.CROSS:
 		for i in 2:
 			var aim := dir if i == 0 else dir.orthogonal()
 			if aim.y < 0.0:
 				aim = -aim
-			out.append({"a": c - aim * LONG * 0.5, "aim": aim, "w": exit * 2.0, "bow": 0.0, "late": NEXT * i})
+			out.append({"a": c - aim * SCYTHE * 0.5, "aim": aim, "len": SCYTHE, "w": exit * 2.0 * SCYTHE_W, "bow": 0.0, "late": NEXT * i})
 	return out
 
 
