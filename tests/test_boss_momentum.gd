@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 기세 (12-11 무력화 중심 '가'): 큰 수를 아슬하게 피한 수(EVADED + 내닫기가 read_window 안) 3 → 그로기·금빛. 작은 수·늦은 내닫기는 안 셈.
+## 기세 (12-11 무력화 중심 '가'): 큰 수를 아슬하게 피한 수(EVADED + 내닫기가 read_window 안) 3 → 짧은 휘청 (12-23: 그로기·금빛은 필살의 답으로만). 작은 수·늦은 내닫기는 안 셈.
 ## 평소 피해 × 0.25, 그로기 × 3.0, 상한 30% (세 틀 모두).
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
@@ -49,8 +49,9 @@ func test_damage_numbers_all_frames() -> void:
 		assert_int(f.momentum_stacks).is_equal(3)
 
 
-func test_three_near_misses_groggy() -> void:
+func test_three_near_misses_stagger_not_groggy() -> void:
 	var b := _boss()
+	var f := BossFrame.of(b)
 	var big: EnemyAttackData = BOSS.boss_feel.draw_pool.skills[1]  # 먼 돌진 (기술 4개 12-13: 돌진은 어려움+ 뽑기)
 	assert_bool(BossMomentum.big(b, big)).is_true()
 	_struck(b, big, EnemyAttack.Result.EVADED, 0.3)
@@ -59,7 +60,10 @@ func test_three_near_misses_groggy() -> void:
 	assert_bool(BossBreak.broken(b)).is_false()
 	_struck(b, big, EnemyAttack.Result.EVADED, 0.3)
 	assert_bool(BossBreak.broken(b)).is_true()
-	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()
+	assert_bool(b.has_meta(BossFrame.GROGGY)).is_false()  # 12-23: 짧은 휘청 (그로기·금빛은 답으로만)
+	assert_float(float(b.get_meta(BossBreak.UNTIL)) - EnemyAttack.now_sec()).is_less_equal(f.plain_break_time + 0.01)
+	assert_float(BossFrame.hp_mult(b, f)).is_less(f.groggy_mult)  # 받는 피해 ×3 없음
+	assert_int(int(b.get_meta(BossMomentum.COUNT, 0))).is_equal(1)
 	assert_int(BossMomentum.stacks(b)).is_equal(0)
 
 
@@ -84,32 +88,48 @@ func test_not_counted() -> void:
 
 
 
-## 검토 12-11: 금빛은 그로기가 정말 열린 뒤에만 — 바로 열리면 바로, 예고 중이라 밀리면 친 뒤 열릴 때.
-func test_gold_only_after_groggy_opens() -> void:
+## 예고 중이라 밀리면 친 뒤에 휘청 (그로기 아님). 밀린 사이 필살·셈이 열리면 버린다 (그로기 길로 새지 않게).
+func test_deferred_stagger_and_dropped_when_pilsal_opens() -> void:
+	var big: EnemyAttackData = BOSS.boss_feel.draw_pool.skills[1]
+	for drop in [false, true]:
+		var c := _boss()
+		for i in 2:
+			_struck(c, big, EnemyAttack.Result.EVADED, 0.3)
+		c.attack.data = BOSS.patterns[0]
+		c.attack.state = EnemyAttack.State.READY
+		c.attack.hold_left = 0.0
+		c.attack._cooldown = 0.0
+		assert_bool(c.attack.begin_windup(c.global_position, player)).is_true()  # 다음 공격 예고 중
+		c.attack.last_struck = big
+		player._since_dash_start = 0.3
+		BossMomentum.on_strike(c, EnemyAttack.Result.EVADED)
+		assert_bool(BossBreak.broken(c)).is_false()  # 밀림
+		c.attack._end_windup()
+		c.attack.state = EnemyAttack.State.RECOVER
+		if drop:
+			c.set_meta(BossBreakCheck.UNTIL, EnemyAttack.now_sec() + 3.0)  # 그새 셈이 열림
+		SwingThrough.tick(c)
+		assert_bool(BossBreak.broken(c)).is_equal(not drop)
+		assert_bool(c.has_meta(BossFrame.GROGGY)).is_false()
+		BigBeatCueView.dismiss(c)
+
+
+## 필살(외침~쓰러짐 창)·셈 동안엔 칸이 차지 않는다.
+func test_no_stacks_during_pilsal_or_check() -> void:
+	var big: EnemyAttackData = BOSS.boss_feel.draw_pool.skills[1]
 	var b := _boss()
-	var big: EnemyAttackData = BOSS.boss_feel.draw_pool.skills[1]  # 먼 돌진 (뽑기, 12-13)
+	b.set_meta(BossBreakCheck.UNTIL, EnemyAttack.now_sec() + 3.0)
 	for i in 3:
 		_struck(b, big, EnemyAttack.Result.EVADED, 0.3)
-	assert_bool(BossBreak.broken(b)).is_true()
-	assert_object(BigBeatCueView.of(b)).is_not_null()  # 바로 열림 → 금빛
-	BigBeatCueView.dismiss(b)
+	assert_int(BossMomentum.stacks(b)).is_equal(0)
+	assert_bool(BossBreak.broken(b)).is_false()
 	var c := _boss()
-	for i in 2:
+	var bb := BossBigBeat.of(c)
+	if bb == null:
+		bb = BossBigBeat.attach(c, c.data.boss_feel.big_beat)
+	assert_object(bb).is_not_null()
+	bb.state = BossBigBeat.State.RUN
+	for i in 3:
 		_struck(c, big, EnemyAttack.Result.EVADED, 0.3)
-	c.attack.data = BOSS.patterns[0]
-	c.attack.state = EnemyAttack.State.READY
-	c.attack.hold_left = 0.0
-	c.attack._cooldown = 0.0
-	assert_bool(c.attack.begin_windup(c.global_position, player)).is_true()  # 다음 공격 예고 중
-	c.attack.last_struck = big
-	player._since_dash_start = 0.3
-	BossMomentum.on_strike(c, EnemyAttack.Result.EVADED)
-	assert_bool(BossBreak.broken(c)).is_false()  # 밀림
-	assert_object(BigBeatCueView.of(c)).is_null()  # 아직 금빛 없음
-	c.attack._end_windup()
-	c.attack.state = EnemyAttack.State.RECOVER
-	SwingThrough.tick(c)
-	assert_bool(BossBreak.broken(c)).is_true()
-	assert_bool(c.has_meta(BossFrame.GROGGY)).is_true()
-	assert_object(BigBeatCueView.of(c)).is_not_null()
-	BigBeatCueView.dismiss(c)
+	assert_int(BossMomentum.stacks(c)).is_equal(0)
+	assert_bool(BossBreak.broken(c)).is_false()

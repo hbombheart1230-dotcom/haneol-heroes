@@ -187,7 +187,7 @@ extends Resource
 @export var swing_through: bool = true
 
 @export_group("기세 (12-11 무력화 중심 '가')")
-## 큰 수(BigHit.is_big, 필살 사슬 밖)를 아슬하게 피한 수가 이만큼 차면 '기세를 꺾었다' + 그로기 (BossMomentum). 0이면 끔.
+## 큰 수(BigHit.is_big, 필살 사슬 밖)를 아슬하게 피한 수가 이만큼 차면 짧은 휘청 (BossMomentum, 12-23: 그로기·금빛 글은 필살의 답으로만). 0이면 끔.
 ## 아슬하게 = 친 결과가 회피(EVADED: 칠 때 칼 안에서 내닫기 무적 / 칼 안에서 막 빠져나감)이고 내닫기가 칠 때 앞 read_window초 안에 시작.
 @export var momentum_stacks: int = 3
 
