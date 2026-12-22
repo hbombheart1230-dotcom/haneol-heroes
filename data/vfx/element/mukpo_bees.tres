@@ -37,11 +37,11 @@ strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
 echo_delay = 0.07
 echo_width_k = 0.9
 dust_tex = ExtResource("t_dust")
-dust_size = Vector2(40, 40)
+dust_size = Vector2(52, 52)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 dust_tint = Color(0.96, 0.95, 0.92, 0.95)
 dust_speed = Vector2(60, 160)
-dust_life = Vector2(0.35, 0.6)
+dust_life = Vector2(0.55, 0.9)
 
 [sub_resource type="Resource" id="Spread"]
 script = ExtResource("2_stroke")
@@ -67,9 +67,11 @@ strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
 echo_delay = 0.07
 echo_width_k = 0.9
 dust_tex = ExtResource("t_dust")
-dust_size = Vector2(44, 44)
+dust_size = Vector2(58, 58)
 dust_by_tier = PackedInt32Array(4, 4, 5, 5, 7)
 dust_tint = Color(0.96, 0.95, 0.92, 0.95)
+dust_speed = Vector2(100, 220)
+dust_life = Vector2(0.6, 1.0)
 
 [sub_resource type="Resource" id="V_claw"]
 script = ExtResource("3_vfx")
