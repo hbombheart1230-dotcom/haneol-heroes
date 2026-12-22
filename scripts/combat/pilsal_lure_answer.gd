@@ -1,0 +1,194 @@
+class_name PilsalLureAnswer
+extends RefCounted
+## 필살 답 LURE (죽림공 '대숲에 낫 박기', 12-22): 굵은 대숲 둘. 죽림공이 그 자리에서 낫을 벼르며 영웅을 겨눈다 (붉은 겨눔 획).
+## 창이 끝날 때 '대장 → 영웅' 줄을 대숲이 막고 있으면 (영웅이 대숲 바로 뒤에 숨어 있으면) 달려들던 낫이 대숲에 박혀 기세 꺾임 + 그로기.
+## 치는 답이 아니다. 붙어서 치는 영웅은 대숲 뒤일 수 없고, 지나가다 겹친 것은 안 셈 (lure_stand초 숨어 있어야). 그림은 PilsalLureView.
+
+const META := &"pilsal_lure"
+const APART := 230.0  # 대숲 둘 사이 (px)
+
+var boss: Enemy
+var data: PilsalAnswerData
+var spots := PackedVector2Array()
+var home := Vector2.ZERO  # 벼르는 동안 대장은 안 움직인다 (겨눔 줄이 읽히게)
+var hid := -1  # 지금 막아 주는 대숲
+var hid_for := 0.0
+var last := 0.0
+var lock_at := 0.0
+var shift_at := INF
+var shift_from := Vector2.ZERO
+var shift_to := Vector2.ZERO
+var bite_at := INF
+var caught := -1
+var bitten := false
+var won := false
+var view: PilsalLureView
+
+
+static func of(e: Enemy) -> PilsalLureAnswer:
+	return e.get_meta(META) as PilsalLureAnswer if e != null and e.has_meta(META) else null
+
+
+static func start(e: Enemy, d: PilsalAnswerData, window: float) -> void:
+	var a := PilsalLureAnswer.new()
+	a.boss = e
+	a.data = d
+	a.last = EnemyAttack.now_sec()
+	a.lock_at = a.last + window - 0.08
+	a.home = e.global_position
+	if d.lure_shift_deg > 0.0:
+		a.shift_at = a.last + window * d.lure_shift_at
+	var hero := BossFlagFar.fight_center(e)
+	a.spots = choose(e.global_position, hero, d, BossPilsalAnswer.view_rect())
+	var sp := e.get_parent() as EnemySpawner
+	for i in a.spots.size():
+		if sp:
+			a.spots[i] = sp.safe_point(a.spots[i], a.spots[i], 40.0, 120.0)
+	a.view = PilsalLureView.make(a)
+	e.set_meta(META, a)
+
+
+## 순수: 대숲 자리 — 대장 둘레 lure_gap, 뒤에 설 자리까지 화면 안, 처음부터 영웅을 가려 주지 않는 곳, 서로 가장 멀리.
+static func choose(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, r: Rect2) -> PackedVector2Array:
+	var off := d.lure_off_deg
+	var out := _pick(boss_at, hero, d, _open_spots(boss_at, hero, d, r, off))
+	while off > 40.0 and (out.size() < d.count or (out.size() > 1 and out[0].distance_to(out[1]) < APART)):  # 전장 구석: 모자라거나 붙으면 영웅 쪽도 조금씩
+		off -= 15.0
+		out = _pick(boss_at, hero, d, _open_spots(boss_at, hero, d, r, off))
+	return out
+
+
+static func _pick(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, all: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	while out.size() < d.count and not all.is_empty():
+		var best := 0
+		var score := -INF
+		for i in all.size():
+			var v := all[i].distance_to(hero) * -0.2 + (all[i].y - boss_at.y) * 0.4  # 아래쪽 먼저: 숨은 영웅이 대숲·대장 앞에 보이게
+			for q in out:
+				v += all[i].distance_to(q) - (1000.0 if all[i].distance_to(q) < APART else 0.0)  # 둘이 붙어 한 벽으로 보이지 않게
+			if v > score:
+				score = v
+				best = i
+		out.append(all[best])
+		all.remove_at(best)
+	return out
+
+
+static func _open_spots(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, r: Rect2, off: float) -> PackedVector2Array:
+	var all := PackedVector2Array()
+	var hero_way := (hero - boss_at).normalized()
+	for i in 24:
+		var way := Vector2.from_angle(TAU * i / 24.0)
+		var p := boss_at + way * d.lure_gap
+		if absf(way.angle_to(hero_way)) < deg_to_rad(off):
+			continue
+		if r.size == Vector2.ZERO or r.has_point(p + way * d.lure_px * 1.5):
+			all.append(p)
+	return all
+
+
+## 순수: 이 대숲이 겨눔 줄을 막나 — 영웅이 대숲 뒤쪽 lure_behind 안, 줄에서 lure_px 안.
+static func blocks(boss_at: Vector2, hero: Vector2, bamboo: Vector2, d: PilsalAnswerData) -> bool:
+	var line := hero - boss_at
+	var far := line.length()
+	if far < 1.0:
+		return false
+	var along := (bamboo - boss_at).dot(line / far)
+	return along > 0.0 and far - along >= 20.0 and far - along <= d.lure_behind \
+		and absf((bamboo - boss_at).cross(line / far)) <= d.lure_px
+
+
+func tick() -> void:
+	var p := MetaRef.valid(boss.target) as Player
+	var now := EnemyAttack.now_sec()
+	var dt := now - last
+	last = now
+	if p == null:
+		return
+	if caught >= 0:
+		_bite(now)
+		return
+	_shift(p, now)
+	boss.global_position = home
+	var was := hid
+	hid = -1
+	for i in spots.size():
+		if blocks(home, p.global_position, spots[i], data):
+			hid = i
+	hid_for = hid_for + dt if hid >= 0 and hid == was else 0.0
+	if now >= lock_at and hid >= 0 and hid_for >= data.lure_stand:
+		_catch(p, now)
+
+
+## 창 중간에 한 번: 영웅에게 가까운 대숲을 끼고 돌아 선다 (겨눔 획이 함께 돌아 숨은 자리를 옮겨야 함).
+func _shift(p: Player, now: float) -> void:
+	if now < shift_at or spots.is_empty():
+		return
+	if shift_from == Vector2.ZERO:
+		var near := spots[0]
+		for s in spots:
+			if p.global_position.distance_to(s) < p.global_position.distance_to(near):
+				near = s
+		shift_from = home
+		shift_to = shifted(home, near, data.lure_shift_deg, data.lure_gap, BossPilsalAnswer.view_rect(), p.global_position)
+		var sp := boss.get_parent() as EnemySpawner
+		if sp:
+			shift_to = sp.safe_point(shift_to, home, 40.0, 160.0)
+		EnemySprite.show_pose(boss, &"attack2", data.lure_shift_time)
+	home = shift_from.lerp(shift_to, ease(clampf((now - shift_at) / data.lure_shift_time, 0.0, 1.0), 0.5))
+
+
+## 순수: 대숲을 끼고 deg도 돈 자리 (대숲에서 gap만큼) — 영웅을 덮치지 않는 쪽 (190px까지는 먼 쪽이 먼저), 비슷하면 화면 안, 위쪽.
+static func shifted(from: Vector2, bamboo: Vector2, deg: float, gap: float, r: Rect2, hero: Vector2) -> Vector2:
+	var way := (from - bamboo).normalized()
+	var one := bamboo + way.rotated(deg_to_rad(deg)) * gap
+	var two := bamboo + way.rotated(deg_to_rad(-deg)) * gap
+	var room := minf(one.distance_to(hero), 190.0) - minf(two.distance_to(hero), 190.0)
+	if absf(room) > 5.0:
+		return one if room > 0.0 else two
+	if r.size != Vector2.ZERO and r.has_point(one) != r.has_point(two):
+		return one if r.has_point(one) else two
+	return one if one.y <= two.y else two  # 대장은 위쪽에: 숨은 영웅을 안 가림
+
+
+func _catch(p: Player, now: float) -> void:
+	caught = hid
+	bite_at = now + data.lure_dash
+	p.grant_invulnerability(data.lure_dash + 0.4)  # 대숲이 막아 준다
+	boss.set_meta(BossPilsalAnswer.UNTIL, bite_at + data.lure_stuck + 1.0)
+	BossPilsalAnswer.hold_back(boss, data.lure_dash + data.lure_stuck + 0.3)
+	EnemySprite.show_pose(boss, &"attack", data.lure_dash + 0.25)
+	BigBeatCueView.dismiss(boss)
+	if Feedback.instance:
+		Feedback.instance.play(&"e_heavy", 0.0, 1.2)
+
+
+## 달려들어 (lure_dash초) 대숲에 콱 박히고, 낫을 못 빼 버둥댄다 (lure_stuck초).
+func _bite(now: float) -> void:
+	var way := (spots[caught] - home).normalized()
+	var stop := spots[caught] - way * data.lure_bite_px
+	if now < bite_at:
+		boss.global_position = home.lerp(stop, ease(1.0 - (bite_at - now) / data.lure_dash, 2.0))
+		return
+	if not bitten:
+		bitten = true
+		if is_instance_valid(view):
+			view.bite(caught)
+		GameTime.stop(boss.get_tree(), 0.14, 0.05, 0.0, true, 0.0, &"pilsal_lure")
+		var fb := Feedback.instance
+		if fb:
+			fb.play(&"gugak_buk", 0.0, 0.7)
+			fb.add_trauma(0.6)
+		BigBeatCueView.stagger(boss, data.finish_text, data.lure_stuck + 0.1, 70, 0.2)
+	boss.global_position = stop + way.orthogonal() * sin((now - bite_at) * TAU * 5.0) * 6.0
+	won = won or now >= bite_at + data.lure_stuck
+
+
+static func clear(e: Enemy) -> void:
+	var a := of(e)
+	if a == null:
+		return
+	if is_instance_valid(a.view):
+		a.view.finish(a.won)
+	e.remove_meta(META)

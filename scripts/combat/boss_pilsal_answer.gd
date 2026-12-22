@@ -27,6 +27,8 @@ const REFLECTED := &"pilsal_answer_reflected"
 const SMALL := &"pilsal_answer_small"
 const BIG_FRENZY := &"pilsal_answer_big_frenzy"
 const SMALLS := &"pilsal_answer_smalls"
+const NO_TARGET: Array[PilsalAnswerData.Kind] = [PilsalAnswerData.Kind.HOOK, PilsalAnswerData.Kind.BANNERS, PilsalAnswerData.Kind.COUNTER,
+	PilsalAnswerData.Kind.LOB, PilsalAnswerData.Kind.STAMP, PilsalAnswerData.Kind.LURE]  # 세울 적 자료가 없는 답
 const OK := &"pilsal_answer_ok"
 const FAIL := &"pilsal_answer_fail"
 
@@ -36,8 +38,7 @@ static func data_of(e: Enemy) -> PilsalAnswerData:
 	var d := f.pilsal_answer if f else null
 	if d == null or d.kind == PilsalAnswerData.Kind.NONE:
 		return null
-	if d.kind == PilsalAnswerData.Kind.HOOK or d.kind == PilsalAnswerData.Kind.BANNERS or d.kind == PilsalAnswerData.Kind.COUNTER or d.kind == PilsalAnswerData.Kind.LOB \
-			or d.kind == PilsalAnswerData.Kind.STAMP:
+	if d.kind in NO_TARGET:
 		return d
 	return d if (d.shot if d.kind == PilsalAnswerData.Kind.REFLECT else d.target) else null
 
@@ -66,6 +67,10 @@ static func start(e: Enemy, label: String) -> float:
 	if d.kind == PilsalAnswerData.Kind.STAMP:  # 묵포공: 둘레 두루마리에 낙관 (12-22)
 		PilsalStampAnswer.start(e, d)
 		return _open(e, d, label, list)
+	if d.kind == PilsalAnswerData.Kind.LURE:  # 죽림공: 굵은 대숲 뒤로 (12-22)
+		var win := _open(e, d, label, list)
+		PilsalLureAnswer.start(e, d, win)
+		return win
 	if d.kind == PilsalAnswerData.Kind.LOB:  # 오이당: 빈 자리에 떨어지는 침 (12-22)
 		PilsalLobAnswer.start(e, d)
 		return _open(e, d, label, list)
@@ -221,18 +226,19 @@ static func ring(center: Vector2, r: float, n: int) -> PackedVector2Array:
 	return out
 
 
+## 물체 대신 제 판정으로 푸는 답 가운데 지금 도는 것 (침 · 낙관 · 대숲): won과 tick()을 갖는다.
+static func _runs(e: Enemy) -> Array:
+	return [PilsalLobAnswer.of(e), PilsalStampAnswer.of(e), PilsalLureAnswer.of(e)].filter(func(r: Variant) -> bool: return r != null)
+
+
 ## 남은 답 물체 수 (REFLECT: 되받아 맞혔으면 0, 아니면 1).
 static func left(e: Enemy) -> int:
 	if e.has_meta(SHOTS_LEFT):
 		return 0 if e.has_meta(REFLECTED) else 1
 	if e.has_meta(SMALL):
 		return 1  # 작은 필살: 답 없음 — 창이 끝나면 반드시 맞음 (범위 밖으로 내닫기만 살 길)
-	var lob := PilsalLobAnswer.of(e)
-	if lob:
-		return 0 if lob.won else 1
-	var st := PilsalStampAnswer.of(e)
-	if st:
-		return 0 if st.won else 1
+	for run: RefCounted in _runs(e):
+		return 0 if run.get(&"won") else 1
 	var n := 0
 	for w: Variant in e.get_meta(TARGETS, []):
 		if is_instance_valid(w) and not (w as Enemy).health.is_dead():
@@ -248,12 +254,8 @@ static func tick(e: Enemy) -> void:
 	if not answering(e):
 		return
 	_shoot_due(e)
-	var lob := PilsalLobAnswer.of(e)
-	if lob:
-		lob.tick()
-	var st := PilsalStampAnswer.of(e)
-	if st:
-		st.tick()
+	for run: RefCounted in _runs(e):
+		run.call(&"tick")
 	PilsalHookAnswer.tick(e)
 	PilsalHindranceRun.tick(e)
 	PilsalTargetRules.tick(e, data_of(e), e.get_meta(TARGETS, []))
@@ -383,6 +385,7 @@ static func _clear(e: Enemy) -> void:
 	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
 	PilsalLobAnswer.clear(e)
 	PilsalStampAnswer.clear(e)
+	PilsalLureAnswer.clear(e)
 	PilsalHindranceRun.clear(e)  # 길막기 그림·영웅 값 바로 풀기
 	PilsalHookAnswer.clear(e)  # HOOK: 갈고리·사슬 걷음 (끊기는 중이면 제 손으로)
 	for w: Variant in e.get_meta(TARGETS, []):
