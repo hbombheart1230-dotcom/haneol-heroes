@@ -11,6 +11,7 @@
 ; 태풍 막이 (12-22 사용자 승인, docs/design/boss_pilsal_hindrance.md): 사슬 → 영웅 쪽 돌풍 둘 (1.55~2.35, 2.85~3.65), 돌풍 동안 걷기 0 ·
 ; 160px/s 밀림 · 내닫기 0.5배, 틈 0.5초 · 마지막 틈 1.15초. 어려움·지옥은 바람이 내닫는 쪽을 따라 돎 (최대 35도).
 ; 그림: 비바람 줄 8 · 진하기 0.75 · 비 흰빛 (0.42·회록은 어두운 갑판에서 거의 안 보였음, 12-22 클립).
+; 줄 자리 옆 100~150px: 덮는 폭 404px = 보이는 너비 720의 56% (영웅 기술 큰 이펙트 상한 58% 안), 가운데 96px(13%)는 비워 영웅·사슬이 보이게.
 [sub_resource type="Resource" id="hinder"]
 script = ExtResource("h_data")
 streak = ExtResource("h_rain")
@@ -18,6 +19,8 @@ streaks = 8
 streak_size = Vector2(320, 104)
 streak_alpha = 0.75
 tint = Color(0.9, 0.93, 0.88, 1)
+lane_min = 100.0
+lane_max = 150.0
 
 [resource]
 script = ExtResource("1_pa")
