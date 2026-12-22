@@ -142,7 +142,7 @@ jobs:
           if not re.fullmatch(r"[0-9]{3,4}x[0-9]{3,4}", os.environ["RES_IN"]): bad(os.environ["RES_IN"])
           m = os.environ.get("MOVIE_IN", "")
           if m and not re.fullmatch(r"[a-z0-9_]+\.avi", m): bad(m)
-          if not re.fullmatch(r"[0-9]+(\.[0-9]+)?", os.environ.get("MOVIE_SS", "0")): bad(os.environ.get("MOVIE_SS", ""))
+          if not re.fullmatch(r"[0-9]+(\.[0-9]+)?(:[0-9]+(\.[0-9]+)?)?", os.environ.get("MOVIE_SS", "0")): bad(os.environ.get("MOVIE_SS", ""))
           for x in os.environ["ENV_IN"].split(","):
               x = x.strip()
               if x and not re.fullmatch(r"HH_[A-Z0-9_]+=[A-Za-z0-9._-]*", x): bad(x)
