@@ -103,6 +103,8 @@ func _catch(g: Dictionary, now: float) -> void:
 	g["done"] = true
 	gulp_at = now + data.lob_return
 	boss.set_meta(BossPilsalAnswer.UNTIL, gulp_at + data.lob_gulp + 1.0)  # 삼키는 동안 창이 닫히지 않게
+	PilsalKegBlast.play_art(boss.get_parent(), g["spot"], data.blast_art, data.lob_radius * 2.8, 0.35, 0.0)  # 받아친 자리 튐
+	GameTime.stop(boss.get_tree(), 0.12, 0.05, 0.0, true, 0.0, &"pilsal_lob")  # 닿는 순간 한 번 멈칫 (이름 있는 큰 순간)
 	_view(g).back(mouth(boss), data.lob_return)
 	BigBeatCueView.dismiss(boss)  # 안내 띠를 걷어 입으로 들어가는 것이 보이게
 	for x in globs:

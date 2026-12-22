@@ -12,7 +12,7 @@ var secs := 1.0
 var mode := Mode.FLY
 var _t := 0.0
 var _top: Node2D
-var _mark: Node2D  # 받을 자리 고리·화살 (어둠·범위 고리 위, 침 아래)
+var _mark: Node2D  # 내달을 쪽 화살 (어둠·범위 고리 위, 침 아래)
 var _was := Vector2.ZERO
 
 
@@ -87,6 +87,11 @@ func _draw() -> void:
 	match mode:
 		Mode.FLY:
 			InkPaint.wash(self, to, data.lob_radius * lerpf(0.6, 1.25, k), Color(0.03, 0.05, 0.03, lerpf(0.35, 0.85, k)))  # 떨어지는 그림자
+			var m := AnswerMark.DEFAULT  # 받을 자리 고리 (바닥 — 올라선 영웅이 늘 보이게)
+			var near := _t >= secs - data.lob_early
+			var r := data.lob_radius * (1.12 if near else 1.0)
+			InkPaint.stamp(self, InkPaint.BRUSH_RING, to, _t * 0.5, Vector2.ONE * r * 2.5, Color(0.02, 0.03, 0.02, 1.0))
+			InkPaint.stamp(self, InkPaint.BRUSH_RING, to, _t * 0.5, Vector2.ONE * r * 2.1, Color(m.color, (1.0 if near else 0.85) * (0.85 + 0.15 * sin(_t * TAU * (4.0 if near else 1.6)))))
 		Mode.SPLAT:
 			var s := data.lob_radius * 2.6 * lerpf(0.7, 1.1, ease(k, 0.3))
 			if data.blast_art:
@@ -99,11 +104,8 @@ func _draw_mark() -> void:
 	var m := AnswerMark.DEFAULT
 	var near := _t >= secs - data.lob_early  # 받을 때: 고리가 또렷해지고 화살이 커진다
 	var pulse := 0.8 + 0.2 * sin(_t * TAU * (4.0 if near else 1.6))
-	var r := data.lob_radius * (1.12 if near else 1.0)
-	InkPaint.stamp(_mark, InkPaint.BRUSH_RING, to, _t * 0.5, Vector2.ONE * r * 2.45, Color(0.02, 0.03, 0.02, 0.85))
-	InkPaint.stamp(_mark, InkPaint.BRUSH_RING, to, _t * 0.5, Vector2.ONE * r * 2.1, Color(m.color, (1.0 if near else 0.8) * pulse))
 	var dir := (from - to).normalized()
-	var at := to + dir * (r + 40.0 + (14.0 * pulse if near else 0.0))
+	var at := to + dir * (data.lob_radius * 1.12 + 40.0 + (14.0 * pulse if near else 0.0))
 	var px := m.near_arrow * (1.35 if near else 0.95)
 	InkPaint.stamp(_mark, InkPaint.ARROW_HEAD, at, dir.angle(), Vector2.ONE * px * 1.25, Color(0.02, 0.03, 0.02, 0.8))
 	InkPaint.stamp(_mark, InkPaint.ARROW_HEAD, at, dir.angle(), Vector2.ONE * px, Color(m.color, (1.0 if near else 0.75) * pulse))
