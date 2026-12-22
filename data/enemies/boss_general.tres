@@ -121,15 +121,15 @@ follow_gap = 0.15
 
 [sub_resource type="Resource" id="Gu_bow2"]
 script = ExtResource("2_attack")
-kind = 3
+kind = 6
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 650.0
-windup = 0.6
-radius = 640.0
-angle_degrees = 28.0
+windup = 0.65
+length = 640.0
+width = 90.0
 damage = 12
-cooldown = 2.2
+cooldown = 2.15
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_bow"

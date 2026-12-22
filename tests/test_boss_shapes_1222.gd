@@ -47,3 +47,23 @@ func test_mukpo_claw_second_hit_is_a_pounce_band() -> void:
 	assert_float(_beat(claw) + _beat(b)).is_equal_approx(3.65, 0.001)
 	assert_float(maxf(acorn.recovery, acorn.follow_gap) + lead.windup).is_equal_approx(1.25, 0.001)
 	assert_float(_beat(acorn) + _beat(lead) + _beat(b)).is_equal_approx(4.95, 0.001)
+
+
+## 갈로한: 말 위 활 세 발 뒤 좁은 부채 28°/640 → 찌르기 띠(화살 줄) 640×90 예고 .65 (클립 그대로 l1_attack2).
+## 활 → 둘째 타 틈은 이미 바닥(.30)이라 +.05, 사슬 합은 둘째 타 쿨 2.20 → 2.15로 그대로.
+func test_galohan_bow_follow_is_a_thrust_band() -> void:
+	var d := _boss("boss_general")
+	for list: Array in [d.patterns, (d.phases[0] as BossPhaseData).patterns, (d.phases[1] as BossPhaseData).patterns]:
+		var bow: EnemyAttackData = null
+		for a: EnemyAttackData in list:
+			if a.kind == EnemyAttackData.Kind.SHOOT:
+				bow = a
+		assert_object(bow).is_not_null()
+		var b2 := bow.follow_up
+		_band(b2, EnemyAttackData.Kind.THRUST, 640.0, 90.0, 0.65)
+		assert_str(String(b2.live_anim)).is_equal("l1_attack2")
+		assert_int(b2.damage).is_equal(12)
+		assert_bool(d.sprite_sheet.has_anim(b2.anim)).is_true()
+		assert_object(b2.follow_up).is_null()
+		assert_float(_beat(bow) + _beat(b2)).is_equal_approx(0.8 + 0.3 + 0.6 + 2.2, 0.001)
+	assert_bool(_has_clip("boss_general", &"l1_attack2")).is_true()
