@@ -77,6 +77,9 @@ func test_window_waits_for_threats_to_pass() -> void:
 	assert_float(grunt.attack.hold_left).is_greater(0.0)
 	assert_bool(PilsalQuiet.quiet(grunt)).is_true()
 	assert_int(ContactRule.damage(grunt)).is_equal(0)
+	assert_bool(BossHush.holds(grunt)).is_true()  # 대형 일제 공격도 이 문을 본다
+	boss.set_meta(BossBigBeat.COUNT, 1)  # 다음은 작은 필살: 가만히 있는 창이 없으니 기다리지도 세우지도 않는다
+	assert_bool(PilsalQuiet.wanted(boss)).is_false()
 	assert_bool(PilsalQuiet.quiet(boss)).is_false()
 	assert_bool(PilsalQuiet.asking(get_tree())).is_true()
 
