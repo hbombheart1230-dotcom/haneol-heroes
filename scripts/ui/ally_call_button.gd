@@ -133,6 +133,8 @@ func call_ally() -> bool:
 
 
 func _input(e: InputEvent) -> void:
+	if e.device == InputEvent.DEVICE_ID_EMULATION:
+		return  # 터치가 만든 마우스 (같은 누름이 터치로 이미 옴: 두 번 들어와 손가락 번호가 1000으로 덮이지 않게)
 	var used := false
 	if e is InputEventScreenTouch:
 		var t := e as InputEventScreenTouch
