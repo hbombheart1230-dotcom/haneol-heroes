@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://scripts/data/shot_look_data.gd" id="3_look"]
 [ext_resource type="Texture2D" path="res://assets/vfx/osh_arrow.png" id="4_art"]
 
-[ext_resource type="Texture2D" path="res://assets/props/hansan/brazier.png" id="beacon"]
+[ext_resource type="Texture2D" path="res://assets/props/common/brazier.png" id="beacon"]
 
 [sub_resource type="Resource" id="Look"]
 script = ExtResource("3_look")
@@ -41,4 +41,5 @@ shot_first = 0.7
 shot_every = 1.8
 shot_scale = 3.0
 time = 6.4
-hint = "불화살을 봉화로 끌어라"
+hint = "불화살이 오면 봉화로 내달려라"
+hint_px = 52

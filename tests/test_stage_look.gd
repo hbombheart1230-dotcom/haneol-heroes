@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 공통 가독성: 적 테두리 바깥 번짐, 평타 검기 크기·밝은 심.
 
 const HANSAN := preload("res://data/stages/hansan_1592.tres")
-const BRAZIER := preload("res://assets/props/hansan/brazier.png")
+const BRAZIER := preload("res://assets/props/common/brazier.png")
 const CANNON := preload("res://assets/props/hansan/cannon.png")
 
 

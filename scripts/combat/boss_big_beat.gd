@@ -100,6 +100,9 @@ func tick(delta: float) -> void:
 	var a := boss.attack
 	if clock and not clock.in_frenzy and BossFrenzy.on(boss):
 		clock.enter_frenzy()  # 광폭 = 쉼 없는 몰아치기 (12-22): 필살은 광폭 끝 무렵 한 번 (pilsal_frenzy_line)
+		if clock.in_frenzy and (state == State.FIGHT or (state == State.RUN and not _started)):
+			_abort(a, true)  # 광폭 전에 연 답 창은 접는다 (와키 군기처럼 싸우며 기다리던 창이 광폭 뒤 다시 걸리던 것, Codex 23)
+			return
 	if clock and boss.phase_invuln <= 0.0:
 		clock.tick(float(boss.health.current) / maxf(boss.health.max, 1), delta)
 	match state:
@@ -266,6 +269,7 @@ func _abort(a: EnemyAttack, restore: bool) -> void:
 	a.release_cue()  # 창이 끊기면 (단계 전환·광폭) 모으기 멈춤이 남아 멍하던 것 (Codex 23 중간 2)
 	if restore and a.data == data.start_attack() and not a.patterns.is_empty():
 		AttackSwap.restore(a, a.pick_next(INF))
+	BigBeatCueView.dismiss(boss)  # 접힌 필살의 푸는 법 글이 남지 않게 (늦은 타가 띄울 글보다 먼저)
 	if clock:
 		clock.give_back()  # 시작 못 한 필살은 다시 건다 (광폭 전에 연 것이 광폭 안에서 접히면 버림)
 	PilsalLateBlow.start(boss)  # 걸린 반드시 맞는 타는 굳힌 범위에 그래도 떨어진다 (걸어 도망 막음)
