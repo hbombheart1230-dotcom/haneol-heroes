@@ -8,6 +8,8 @@ const DRIFT := 130.0
 const LIFE := Vector2(0.32, 0.5)
 ## 띠 끝까지 일어나는 데 걸리는 시간(초).
 const WAVE := 0.1
+## 맞는 순간 이미 일어난 몫(초): 피해와 그림이 같은 칸에 보이게 (0이면 첫 칸이 비었다).
+const HEAD := 0.07
 
 var tex: Texture2D
 var _size := Vector2(60, 30)
@@ -88,8 +90,9 @@ static func fill(piece: BandPieceData, source: Enemy, pos: Vector2, dir: Vector2
 		fx._over = r.lane_sweep + r.lane_life.y
 		fx._turn = PI if piece.head_left else 0.0
 	else:
-		fx._size = piece.size
-		fx._bits = bits(length, width, n, piece.size, piece.edge, piece.turn)
+		var k := minf(1.0, length / (piece.size.x * r.short_k))  # 짧은 띠는 조각을 줄이고 더 많이 (그대로면 가운데 한 줄만 참)
+		fx._size = piece.size * k
+		fx._bits = bits(length, width, roundi(n / k), fx._size, piece.edge * k, piece.turn)
 	fx._put(f, pos, dir)
 	return fx
 
@@ -108,6 +111,7 @@ static func play(m: BossMarkData, pos: Vector2, dir: Vector2, length: float) -> 
 
 func _put(f: Feedback, pos: Vector2, dir: Vector2) -> void:
 	rotation = dir.angle()
+	_t = maxf(_t, HEAD)
 	z_as_relative = false
 	z_index = f.feel.skill_art_z  # 영웅·적 아래
 	f.fx.add_child(self)

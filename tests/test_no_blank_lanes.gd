@@ -114,6 +114,7 @@ func test_pieces_stay_inside_and_sweep_across() -> void:
 			assert_float((b["from"] as Vector2).x).is_greater(last if last != -1.0 else -INF)
 			last = (b["from"] as Vector2).x
 	assert_float(r.lane_sweep).is_between(0.15, 0.25)
+	assert_float(BandScatterFx.HEAD).is_between(0.05, BandScatterFx.WAVE)  # 네모 띠도 맞는 칸에 이미 보임
 	assert_float(r.lane_sweep * (0.5 - r.lane_head_start)).is_less(0.034)  # 두 칸 안에 가운데
 
 

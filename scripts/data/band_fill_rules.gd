@@ -11,6 +11,8 @@ const PATH := "res://data/vfx/band_fill.tres"
 @export var least: int = 10
 ## 길이가 폭의 이 배를 넘으면 한 줄 띠: 제자리에서 피지 않고 한쪽 끝에서 다른 끝으로 훑고 지나간다.
 @export var lane_ratio: float = 5.0
+## 네모 띠 길이가 조각 길이의 이 배보다 짧으면 조각을 그만큼 줄인다.
+@export var short_k: float = 2.6
 @export var lane_count: int = 60
 ## 훑는 시간(초), 맞는 순간 이미 간 몫 (영웅 자리에 거의 닿은 채로 시작 — 피해와 그림이 같은 순간).
 @export var lane_sweep: float = 0.2

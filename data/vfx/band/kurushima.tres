@@ -1,19 +1,14 @@
 [gd_resource type="Resource" script_class="BandPieceData" format=3]
 
-; 띠를 채우는 조각: 물살 (그 적이 이미 쓰는 그림, 12-23)
+; 띠를 채우는 조각: 비바람 붓 획 (그의 찌르기·반원 쓸기와 같은 그림) (그 적이 이미 쓰는 그림, 12-23)
 
 [ext_resource type="Script" path="res://scripts/data/band_piece_data.gd" id="1_p"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rainband.png" id="t"]
-
-[sub_resource type="AtlasTexture" id="Piece"]
-atlas = ExtResource("t")
-region = Rect2(8, 58, 1008, 140)
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t"]
 
 [resource]
 script = ExtResource("1_p")
-tex = SubResource("Piece")
-size = Vector2(170, 30)
-edge = 60.0
+tex = ExtResource("t")
+size = Vector2(140, 30)
+edge = 54.0
 turn = 0.25
-count = 34
-head_left = true
+count = 36
