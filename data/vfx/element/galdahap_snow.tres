@@ -228,6 +228,8 @@ cone = SubResource("Cone")
 cone_art = SubResource("V_swing_full")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
+no_echo = PackedStringArray("도끼 휘두르기")
+pull_marks = false
 art_own_colour = true
 art_life_mul = {
 ExtResource("o_slam"): 1.7
