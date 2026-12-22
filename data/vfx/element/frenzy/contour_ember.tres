@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="FrenzyContourData" format=3]
+
+; 광폭 기운: 몸 윤곽에서 자라는 마른 붓결 — 먹 바탕, 갉힌 가장자리 안쪽에 잉걸 빛 (12-22 시마즈)
+[ext_resource type="Script" path="res://scripts/data/frenzy_contour_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")

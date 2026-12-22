@@ -36,10 +36,6 @@ func _initialize() -> void:
 		if fr and fr.get("body_glow") != null:
 			var c: Color = fr.body_glow
 			fr.body_glow = Color(c, float(glow))
-	var wisp := OS.get_environment("HH_WISP")  # 광폭 붓 기운 fine|bold (비면 자료 값)
-	if wisp != "":
-		_held = load("res://data/vfx/element/shimazu_fire.tres")
-		_held.get("frenzy").set("wisps", load("res://data/vfx/element/frenzy/wisps_ember_%s.tres" % wisp))
 	RenderingServer.frame_post_draw.connect(_grab)
 	super()
 

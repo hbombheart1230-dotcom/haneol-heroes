@@ -1,7 +1,7 @@
 extends SceneTree
 ## 광폭 붓 기운 견주기 영상 (12-22 시마즈 시안): 광폭 대장이 가만히(2초) → 영웅을 따라 걷기(3초) → 평타 두 번(3초). 영웅은 치지 않는다.
 ## 졸병·정예는 지운다 (몸 둘레만 보이게). 60장/초, 대장 둘레를 원본 크기로 잘라 담는다.
-## HH_WISP=none|fine|bold --fixed-fps 60 --resolution 720x1280 -s res://tools/shots/frenzy_wisp_movie.gd -- <출력 폴더>
+## HH_CONTOUR=none|on --fixed-fps 60 --resolution 720x1280 -s res://tools/shots/frenzy_contour_movie.gd -- <출력 폴더>
 
 const DIR := "res://data/vfx/element/frenzy/"
 const BOX := Vector2i(420, 460)
@@ -24,9 +24,9 @@ func _run() -> void:
 	VfxRng.seed_for_test(5)
 	for t in TipList.get_default().tips:
 		GameSettings.mark_tip_seen(t.id)
-	var which := OS.get_environment("HH_WISP")
+	var which := OS.get_environment("HH_CONTOUR")
 	_set = load("res://data/vfx/element/shimazu_fire.tres")
-	_set.frenzy.wisps = null if which == "none" else load(DIR + "wisps_ember_%s.tres" % which)
+	_set.frenzy.contour = null if which == "none" else load(DIR + "contour_ember.tres")
 	var main: Node = await ShotStage.open(self, &"noryang_1598", &"yi_sun_sin")
 	for i in 240:
 		await process_frame
@@ -56,7 +56,7 @@ func _run() -> void:
 	for n in get_nodes_in_group(StageHazards.GROUP):
 		n.queue_free()
 	sp.active = false
-	print("[wisp-movie] %s frenzy %s roaring %s" % [which, BossFrenzy.on(e), BossFrenzyRoar.roaring(e)])
+	print("[contour-movie] %s frenzy %s roaring %s" % [which, BossFrenzy.on(e), BossFrenzyRoar.roaring(e)])
 	p.global_position = e.global_position + Vector2(0, 150)
 	for i in 120:  # 가만히
 		e.attack.hold_left = 9.0
@@ -82,7 +82,7 @@ func _run() -> void:
 	var f := FileAccess.open(_out + "/f/times.txt", FileAccess.WRITE)
 	f.store_string("\n".join(_lines))
 	f.close()
-	print("[wisp-movie] %s frames %d strikes %d wisps %s" % [which, _img, a.strikes, str(e.get_node_or_null(NodePath(FrenzyWisps.NAME)) != null)])
+	print("[contour-movie] %s frames %d strikes %d contour %s" % [which, _img, a.strikes, str(e.sprite.get_node_or_null(NodePath(FrenzyContour.NAME)) != null)])
 	quit()
 
 

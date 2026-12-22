@@ -67,15 +67,15 @@ func test_palette() -> void:
 			assert_float(float(bad) / maxf(n, 1.0)).override_failure_message("%s %s" % [boss, t.resource_path]).is_less(0.02)
 
 
-## 몸 둘레: 고리도 불꽃 그림도 없고 붓 기운만 (12-22 사용자).
-func test_body_has_brush_wisps_only() -> void:
+## 몸 둘레: 고리도 불꽃 그림도 없고 윤곽에서 자라는 붓결만 (12-22 사용자).
+func test_body_has_contour_only() -> void:
 	for boss: String in BOSSES:
 		var el := _el(boss)
 		assert_object(el.aura_tex).override_failure_message(boss).is_null()
-		assert_object(el.wisps).override_failure_message(boss).is_not_null()
-		assert_bool(el.wisps.ink.get_luminance() < 0.1).is_true()  # 먹이 바탕
-		assert_float(el.wisps.ember_width).is_less(0.5)  # 원소 빛은 안쪽 결에만
-		assert_float(el.wisps.ember.g).is_greater(el.wisps.ember.r * 0.35)  # 빨강 아님
+		assert_object(el.contour).override_failure_message(boss).is_not_null()
+		assert_bool(el.contour.ink.get_luminance() < 0.1).is_true()  # 먹이 바탕
+		assert_float(el.contour.low_share).is_less(0.3)  # 아래쪽은 거의 없게
+		assert_float(el.contour.ember.g).is_greater(el.contour.ember.r * 0.35)  # 빨강 아님
 
 
 ## 알파 무게 10%·90% 반지름 (그림 반지름 몫, 성기게 6px마다).
@@ -114,36 +114,26 @@ func test_body_glow_is_partial_and_not_red() -> void:
 	assert_float(el.body_glow_from).is_greater(0.3)
 
 
-func _wisps(d: FrenzyWispData) -> FrenzyWisps:
-	var w: FrenzyWisps = auto_free(FrenzyWisps.new())
-	w.data = d
-	return w
+## 기운은 몸 윤곽에서 자란다: 보통 길이로 자라고, 움직이면 뒤로 끌리고(위 끝 있음), 치기 전 짧아지고, 치는 순간 길어졌다 돌아온다.
+func test_contour_drags_gathers_and_releases() -> void:
+	var d := _el("shimazu").contour
+	var c: FrenzyContour = auto_free(FrenzyContour.new())
+	c.data = d
+	for i in 60:
+		c.step(1.0 / 60.0, Vector2(600, 0), false, false)
+	assert_float(c.length_now()).is_equal_approx(1.0, 0.02)
+	assert_float(c._lag.x).is_between(-d.drag_max - 0.01, -d.drag_max * 0.9)
+	for i in 16:
+		c.step(1.0 / 60.0, Vector2.ZERO, true, false)
+	assert_float(c.length_now()).is_less(0.35)
+	c.step(1.0 / 60.0, Vector2.ZERO, false, true)
+	assert_float(c.length_now()).is_greater(d.release * 0.9)
+	for i in 60:
+		c.step(1.0 / 60.0, Vector2.ZERO, false, false)
+	assert_float(c.length_now()).is_equal_approx(1.0, 0.02)
+	assert_float(c._lag.length()).is_less(1.0)
 
 
-## 획은 몸 가장자리에서 나고, 위로 그어지고, 꼬리부터 마르고, 몸이 움직이면 뒤로 끌리고, 모일 때 가슴 쪽으로 간다.
-func test_wisps_rise_dry_drag_and_gather() -> void:
-	var d := _el("shimazu").wisps
-	var body := Vector2(60, 180)
-	for k in 20:
-		var p := FrenzyWisps.spot(body, k / 20.0, float(k % 2), fmod(k * 0.37, 1.0), fmod(k * 0.61, 1.0), d.foot_share)
-		assert_float(absf(p.x)).is_between(body.x * 0.45, body.x * 0.95)
-		assert_float(p.y).is_between(-body.y * 0.8, 0.0)
-	var w := _wisps(d)
-	w._spawn(body, false)
-	var from: Vector2 = w._list[0]["head"]
-	for i in 12:
-		w._clock += 0.02
-		w.step(0.02, Vector2.ZERO, 0.0, body)
-	var up: Vector2 = w._list[0]["head"]
-	assert_float(up.y).is_less(from.y - 10.0)
-	w.step(0.0, Vector2(40, 0), 0.0, body)
-	assert_float((w._list[0]["head"] as Vector2).x).is_equal_approx(up.x - 40.0 * d.drag, 0.01)
-	var far := (w._list[0]["head"] as Vector2).distance_to(Vector2(0, -90))
-	w.step(0.0, Vector2.ZERO, 0.3, body)
-	assert_float((w._list[0]["head"] as Vector2).distance_to(Vector2(0, -90))).is_less(far)
-	w._clock += d.draw_time.y + d.dry_time + 0.1
-	w.step(0.0, Vector2.ZERO, 0.0, body)
-	w.step(0.0, Vector2.ZERO, 0.0, body)
-	assert_int(w.alive()).is_equal(0)
-	assert_float(FrenzyWisps.taper(0.0)).is_equal(0.0)
-	assert_float(FrenzyWisps.taper(1.0)).is_less(0.1)
+## 3D 몸이 없거나 시뮬 시계면 붙지 않는다.
+func test_contour_needs_a_live_body() -> void:
+	assert_object(FrenzyContour.attach(null, _el("shimazu").contour)).is_null()
