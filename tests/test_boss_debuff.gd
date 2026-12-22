@@ -100,7 +100,7 @@ func test_only_one_debuff_at_a_time_and_guard_after() -> void:
 	assert_bool(BossDebuff.land(other, _chain(), rig.player)).is_false()
 
 
-## 끄는 동안 대장은 새 수를 시작하지 않고, 지옥만 정해진 초 앞서 다음 베기의 예고가 열린다 (그 예고는 줄이지 않음).
+## 끄는 동안 대장은 새 수를 시작하지 않고, 지옥만 정해진 초 앞서 정해진 수의 예고가 열린다.
 func test_boss_waits_while_dragging_and_only_hell_overlaps() -> void:
 	var d := _chain().debuff
 	for mode in 3:
@@ -108,17 +108,134 @@ func test_boss_waits_while_dragging_and_only_hell_overlaps() -> void:
 		var over := BossDebuffData.at(d.overlap, mode)
 		assert_float(b.attack._timer).is_equal_approx(BossDebuffData.at(d.seconds, mode) - over, 0.01)
 		assert_bool(over > 0.0).is_equal(mode == 2)
-		if mode == 2:
-			b.attack.data = _chain().follow_up
-			b.attack.state = EnemyAttack.State.WINDUP
-			b.attack._timer = b.attack.data.windup
-			b.attack._windup_total = b.attack.data.windup
-			_step(b)
-			assert_float(b.attack._windup_total).is_equal_approx(over, 0.01)
-			b.attack.state = EnemyAttack.State.READY
-		BossDebuff.clear(b)
-		b.free()
-		rig.player.cc_guard = CcGuard.new()
+		_free(b)
+
+
+func _free(b: Enemy) -> void:
+	BossDebuff.clear(b)
+	b.free()
+	rig.player.cc_guard = CcGuard.new()
+
+
+## 난이도 입히기: 지옥만 이어치기가 정해진 수로 바뀌고 (예고 0.9초 이상), 띠 길이·폭은 자료대로, 원본은 그대로.
+func test_fit_puts_the_hell_move_and_the_band() -> void:
+	assert_str(BossDebuff.fit(WAKI, 1).patterns[1].follow_up.resource_name).is_equal("chain_cut1")
+	var hell := BossDebuff.fit(WAKI, 2)
+	assert_str(hell.patterns[1].follow_up.resource_name).is_equal("chain_cut_hell")
+	assert_float(hell.patterns[1].follow_up.windup).is_greater_equal(0.9)
+	assert_object(hell.phases[0].patterns[1]).is_same(hell.patterns[1])
+	assert_str(WAKI.patterns[1].follow_up.resource_name).is_equal("chain_cut1")
+	var a := EnemyAttackData.new()
+	a.length = 400.0
+	a.trigger_range = 380.0
+	a.debuff = BossDebuffData.new()
+	a.debuff.length = PackedFloat32Array([480.0, 700.0])
+	a.debuff.width = PackedFloat32Array([150.0, 190.0])
+	var c := BossDebuff.fit_attack(a, 2)
+	assert_float(c.length).is_equal(700.0)
+	assert_float(c.trigger_range).is_equal_approx(665.0, 0.1)
+	assert_float(c.width).is_equal(190.0)
+	var plain := load("res://data/enemies/boss_general.tres") as EnemyData
+	assert_object(BossDebuff.fit(plain, 2)).is_same(plain)  # 디버프가 없으면 그대로
+
+
+## 겹치지 않는 규칙: 붙든 동안 부하는 새로 덤비지도 쏘지도 않고, 대장은 큰 수·디버프를 미룬다. 풀리면 다시.
+func test_nothing_else_starts_while_the_hero_is_held() -> void:
+	var b := _caught(0)
+	var foe: Enemy = rig.sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2(200, 300))
+	foe.set_physics_process(false)
+	assert_bool(BossHush.holds(foe)).is_true()
+	assert_bool(BossFairGate.fire_held(foe)).is_true()
+	assert_bool(BossDebuff.defers(b)).is_true()  # 지금 공격이 디버프
+	_hold(b)
+	assert_bool(BossDebuff.quiet(b)).is_false()
+	b.attack.state = EnemyAttack.State.READY
+	assert_bool(BossDebuff.defers(b)).is_false()
+
+
+## 필살이 걸린 동안 디버프는 시작하지 않고 다른 수로 바뀐다 (대장이 멈춰 서지 않게).
+func test_no_debuff_during_the_finisher() -> void:
+	var b := rig.boss(WAKI)
+	b.attack.data = _chain()
+	b.attack.last_kind = -1
+	var bb := BossBigBeat.attach(b, WAKI.boss_feel.big_beat)
+	bb.state = BossBigBeat.State.RUN
+	assert_bool(BossDebuff.defers(b)).is_true()
+	assert_object(b.attack.data.debuff).is_null()
+
+
+func _swallow() -> EnemyAttackData:
+	var a := _chain().duplicate() as EnemyAttackData
+	a.follow_up = null
+	a.debuff = BossDebuffData.new()
+	a.debuff.kind = BossDebuffData.Kind.SWALLOW
+	a.debuff.seconds = PackedFloat32Array([0.8, 1.2, 1.4])
+	return a
+
+
+func _swallowed(taps: int) -> Array:
+	rig.player.global_position = Vector2(0, 300)
+	rig.player.move_input = Vector2.DOWN
+	var b := rig.boss(WAKI)
+	b.attack.data = _swallow()
+	b.attack.state = EnemyAttack.State.RECOVER
+	b.attack._timer = 1.0
+	EnemyActions.control(b, b.attack.data, rig.player)
+	var t := 0.0
+	var hp := rig.player.health.current
+	while BossDebuff.of(b) and t < 5.0:
+		if taps > 0 and int(t * 60.0) % 6 == 0:
+			taps -= 1
+			assert_bool(rig.player.request_dash(Vector2.DOWN)).is_false()  # 뱃속: 손짓은 두드림으로만
+		_step(b)
+		assert_bool(rig.player.is_invulnerable()).is_true()
+		rig.player.apply_hit(50)
+		t += DT
+	assert_int(rig.player.health.current).is_equal(hp)
+	return [b, t]
+
+
+func test_swallow_locks_the_hands_but_never_hurts_and_taps_shorten_it() -> void:
+	var slow := _swallowed(0)
+	assert_float(slow[1]).is_equal_approx(0.8, 0.05)
+	var from := rig.player.global_position
+	assert_bool(rig.player.hinder.locked()).is_false()
+	for i in 40:
+		rig.player.global_position += rig.player.compute_velocity(DT) * DT
+	assert_float(rig.player.global_position.y - from.y).is_greater(200.0)  # 뱉어 날아감
+	_free(slow[0])
+	rig.player.hinder.reset()
+	var fast := _swallowed(20)
+	assert_float(fast[1]).is_equal_approx(0.4, 0.05)  # 아무리 두드려도 가장 짧게
+
+
+func test_wet_floor_slides_but_does_not_slow() -> void:
+	var p := rig.player
+	p.global_position = Vector2(0, 100)
+	var b := rig.boss(WAKI)
+	var d := BossDebuffData.new()
+	d.kind = BossDebuffData.Kind.WET
+	d.seconds = PackedFloat32Array([3.0])
+	var f := SlipField.lay(b, d, Vector2.ZERO, Vector2.DOWN, 480.0, 150.0)
+	f.set_physics_process(false)
+	p.move_input = Vector2.DOWN
+	for i in 40:
+		f._physics_process(DT)
+		p.global_position += p.compute_velocity(DT) * DT
+	assert_float(p.walk_velocity().length()).is_equal_approx(p.move_speed, 1.0)  # 느려지지 않는다
+	p.move_input = Vector2.ZERO
+	var from := p.global_position.y
+	for i in 60:
+		f._physics_process(DT)
+		p.global_position += p.compute_velocity(DT) * DT
+	assert_float(p.global_position.y - from).is_between(45.0, 75.0)
+	assert_bool(f.covers(Vector2(90, 100))).is_false()
+	p.global_position = Vector2(200, 100)
+	for i in 8:
+		f._physics_process(DT)
+		p.compute_velocity(DT)
+	assert_bool(p.hinder.slipping()).is_false()  # 나오면 바로 끝
+	f.free()
 
 
 func test_dead_boss_lets_go() -> void:
