@@ -258,6 +258,7 @@ func _deep(roll: bool, low: float) -> void:
 		if bb.clock.climax_done or bb.clock.pending:
 			bad.append("%s 외침 뒤 바로 절정" % d.id)
 		var line := bb.clock.frenzy_line
+		bb.clock.tick(left, DT)  # 외침이 끝난 뒤의 틱 (외침 무적 동안엔 시계가 안 감)
 		bb.clock.tick(line - 0.02, DT)
 		if bb.clock.climax_done != (left > line):  # 외침 때 이미 15% 아래면 절정 없이 끝까지 (예전과 같음)
 			bad.append("%s 끝 무렵 절정 %s (남은 %.2f)" % [d.id, bb.clock.climax_done, left])
@@ -286,7 +287,7 @@ func test_dying_in_the_window_is_immediate() -> void:
 			_hurt_to(b, (d.phases[0] as BossPhaseData).hp_frac - 0.02)
 		b.health.damage(9999999)
 		if not b.health.is_dead():
-			bad.append("%s 안 죽음" % d.id)
+			bad.append("%s 안 죽음 (맞을 수 있음 %s 배율 %.2f 무적 %.1f 체력 %d 죽을 수 있음 %s)" % [d.id, b.health.damageable, b._damage_mult, b.phase_invuln, b.health.current, b.health.killable])
 		for i in 6:
 			BossStaging.of(b)._physics_process(DT)
 			now += DT

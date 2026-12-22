@@ -143,11 +143,14 @@ func test_clock_give_back() -> void:
 func test_waki_open_banner_window_closes_at_frenzy() -> void:
 	var now := [100.0]
 	EnemyAttack.clock = func() -> float: return now[0]
-	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	var b: Enemy = sp.spawn_at(BossModePick.apply(BOSS), Vector2.ZERO)  # 게임 길: 와키 기본 = 아주 빠름 틀(군기 답)
 	b.set_physics_process(false)
 	b.attack.state = EnemyAttack.State.READY
 	b.attack._cooldown = 0.0
 	b.attack.hold(1000.0)
+	var flag: Enemy = sp.spawn_at(BOSS, Vector2(200, 0))  # 와키 필살은 군기가 서 있어야 (flag_powers_pilsal)
+	flag.set_physics_process(false)
+	b.set_meta(BossFrame.PLANTS, [weakref(flag)])
 	var bb := BossBigBeat.attach(b, b.data.boss_feel.big_beat)
 	_hp(b, 0.69)
 	bb.tick(0.05)
