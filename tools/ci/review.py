@@ -22,7 +22,7 @@ import sweep  # noqa: E402  파일 묶음 훑기 (--paths)
 
 MODEL = "claude-sonnet-5-5"
 # USD / 토큰: (입력, 출력, 캐시 읽기). 캐시 쓰기는 입력의 1.25배(5분)·2배(1시간).
-PRICES = {"claude-sonnet-5-5": (2.0, 10.0, 0.10), "claude-sonnet-5": (2.0, 10.0, 0.20)}
+PRICES = {"claude-sonnet-5-5": (2.0, 10.0, 0.10), "claude-opus-5-6": (4.0, 20.0, 0.20), "claude-sonnet-5": (2.0, 10.0, 0.20)}
 PRICE_UNKNOWN = (5.0, 25.0, 0.50)  # 대체 모델이 표에 없으면 적게 세지 않게 Opus 값
 MAX_TOKENS = 16000
 SCHEMA_SLACK = 2500  # 출력 틀·대체 설정이 더하는 입력 토큰 어림
@@ -182,7 +182,7 @@ def render(a, verdict, summary, findings, usage_line, spent, cut, error=""):
     order = {s: i for i, s in enumerate(SEVERITY)}
     findings = sorted(findings, key=lambda f: order.get(f["severity"], 9))
     md = [f"### 가지 검토 — **{verdict}**: {summary}",
-          f"`{a.ref_name}` @ `{a.sha}` ← 기준 `{a.base}` · {MODEL} · 이번 run ${spent:.4f} · 이번 달 검토 누계 ${a.spent_month + spent:.2f} / ${a.max_month_usd:g}"]
+          f"`{a.ref_name}` @ `{a.sha}` ← 기준 `{a.base}` · {a.model} · 이번 run ${spent:.4f} · 이번 달 검토 누계 ${a.spent_month + spent:.2f} / ${a.max_month_usd:g}"]
     if error:
         md.append(f"**⚠ 모델 검토를 못 함: {error}** — 아래는 기계 검사뿐입니다. 통과가 아닙니다.")
     if cut:
@@ -214,6 +214,9 @@ def main() -> int:
     ap.add_argument("--max-month-usd", type=float, default=50.0)
     ap.add_argument("--effort", default="medium", choices=["low", "medium", "high"])
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--model", default=MODEL, choices=[MODEL, "claude-opus-5-6"])
+    ap.add_argument("--max-tokens", type=int, default=MAX_TOKENS)
+    ap.add_argument("--flow", default="", choices=["", "purchase"], help="--paths와 함께: 흐름 따라가기 질문")
     a = ap.parse_args()
     a.ref_name = a.ref_name or a.sha[:10]
     out = Path(a.out)
@@ -221,7 +224,7 @@ def main() -> int:
     ci_root = Path(__file__).resolve().parents[2]
 
     if a.paths.split():
-        user, cut, seen_files = sweep.build(a.repo, a.sha, a.ref_name, a.paths.split())
+        user, cut, seen_files = sweep.build(a.repo, a.sha, a.ref_name, a.paths.split(), a.flow)
         files, fails, notes, hints, a.base = [("M", p) for p in seen_files], [], [], [], "(묶음 훑기)"
     else:
         files = changed_files(a.repo, a.base, a.sha)
@@ -243,13 +246,13 @@ def main() -> int:
         print(f"키 모양: 있음={bool(key)} sk-ant-api로 시작={key.startswith('sk-ant-api')} 길이충분={len(key) > 60}")
         client = anthropic.Anthropic(api_key=key, max_retries=1)
         messages = [{"role": "user", "content": user}]
-        p_in, p_out, _ = PRICES[MODEL]
+        p_in, p_out, _ = PRICES[a.model]
         try:
-            n_in = client.messages.count_tokens(model=MODEL, system=system, messages=messages).input_tokens + SCHEMA_SLACK
+            n_in = client.messages.count_tokens(model=a.model, system=system, messages=messages).input_tokens + SCHEMA_SLACK
         except Exception as e:  # 세지 못하면 글자 수로 넉넉히 (한글 1자 ≈ 1토큰)
             print(f"토큰 세기 실패 ({type(e).__name__}), 글자 수로 어림")
             n_in = len(user) + stats["system_chars"] + SCHEMA_SLACK
-        need = (n_in * p_in * 2.0 + MAX_TOKENS * p_out) / 1e6  # 전부 1시간 캐시 쓰기 값으로 쳐도
+        need = (n_in * p_in * 2.0 + a.max_tokens * p_out) / 1e6  # 전부 1시간 캐시 쓰기 값으로 쳐도
         stats["input_tokens_counted"], stats["worst_usd"] = n_in, round(need, 4)
         if need > a.max_run_usd:
             error = f"run 상한 ${a.max_run_usd:g} 넘음 (입력 {n_in} 토큰, 최악 ${need:.2f}). base를 좁히거나 가지를 나눠 주세요"
@@ -257,11 +260,12 @@ def main() -> int:
             error = f"이번 달 검토 상한 ${a.max_month_usd:g} 다 씀 (누계 ${a.spent_month:.2f})"
         else:
             try:
-                r = client.beta.messages.create(
-                    model=MODEL, max_tokens=MAX_TOKENS,
+                with client.beta.messages.stream(
+                    model=a.model, max_tokens=a.max_tokens,
                     betas=["server-side-fallback-2026-07-01"], fallbacks="default",
                     output_config={"effort": a.effort, "format": {"type": "json_schema", "schema": SCHEMA}},
-                    system=system, messages=messages)
+                    system=system, messages=messages) as stream:
+                    r = stream.get_final_message()
                 calls = 1
                 spent = cost_of(r.usage, r.model)
                 u = r.usage

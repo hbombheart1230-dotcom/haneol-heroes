@@ -22,6 +22,19 @@ on:
         description: "파일 묶음 훑기: 파일·폴더를 공백으로 (주면 차이 대신 ref의 지금 코드를 본다)"
         required: false
         default: ""
+      model:
+        description: "모델 (깊은 검토는 claude-opus-5-6)"
+        type: choice
+        options: [claude-sonnet-5-5, claude-opus-5-6]
+        default: claude-sonnet-5-5
+      max_tokens:
+        description: "출력 한도 (run 1달러 상한 안)"
+        required: false
+        default: "16000"
+      flow:
+        description: "paths와 함께 쓰는 흐름 질문 (purchase 또는 비움)"
+        required: false
+        default: ""
       dry_run:
         description: "연습 (API 호출 없음, 돈 0 — 무엇을 보낼지만 확인)"
         type: boolean
@@ -39,7 +52,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: review-${{ inputs.ref || github.ref }}
+  # 묶음 훑기는 run마다 따로 (같은 ref로 여럿 띄워도 취소되지 않게)
+  group: review-${{ inputs.paths != '' && github.run_id || inputs.ref || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -53,6 +67,9 @@ jobs:
       REF_IN: ${{ inputs.ref || github.sha }}
       BASE_IN: ${{ inputs.base }}
       PATHS_IN: ${{ inputs.paths }}
+      MODEL_IN: ${{ inputs.model || 'claude-sonnet-5-5' }}
+      MAXTOK_IN: ${{ inputs.max_tokens || '16000' }}
+      FLOW_IN: ${{ inputs.flow }}
       TEST_IN: ${{ inputs.test_branch }}
       DRY_IN: ${{ github.event_name == 'push' || inputs.dry_run }}
       EFFORT_IN: ${{ inputs.effort || 'medium' }}
@@ -69,6 +86,8 @@ jobs:
           p = os.environ["PATHS_IN"]
           if p and (not re.fullmatch(r"[A-Za-z0-9_./ -]+", p) or ".." in p or p.lstrip().startswith(("-", "/"))):
               sys.exit("paths 거절")
+          if not re.fullmatch(r"[0-9]{3,6}", os.environ["MAXTOK_IN"]) or os.environ["FLOW_IN"] not in ("", "purchase"):
+              sys.exit("max_tokens·flow 거절")
           if os.environ["EFFORT_IN"] not in ("low", "medium", "high"): sys.exit("effort 거절")
           PY
       - name: 검토 도구 (이 워크플로 커밋 것)
@@ -130,7 +149,7 @@ jobs:
         run: |
           extra=(); if [ "$DRY_IN" = "true" ]; then extra+=(--dry-run); fi
           python3 tools/ci/review.py --repo _ref --sha "${{ steps.refs.outputs.sha }}" --base "${{ steps.refs.outputs.base }}" \
-            --ref-name "$REF_IN" --out review_out --spent-month "$SPENT_MONTH" --effort "$EFFORT_IN" --paths "$PATHS_IN" "${extra[@]}"
+            --ref-name "$REF_IN" --out review_out --spent-month "$SPENT_MONTH" --effort "$EFFORT_IN" --paths "$PATHS_IN" --model "$MODEL_IN" --max-tokens "$MAXTOK_IN" --flow "$FLOW_IN" "${extra[@]}"
           cat review_out/review.md >> "$GITHUB_STEP_SUMMARY"
       - id: cost
         if: always()
