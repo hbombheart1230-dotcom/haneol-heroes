@@ -26,7 +26,7 @@ static var _ended := {}
 
 
 static func begin(bot: BossSim) -> void:
-	_c = {"dash_req": 0, "dash_ok": 0, "dash_rej": 0, "dash_all": 0, "walk": 0, "walk_ok": 0, "walk_fb": 0, "walk_hit": 0,
+	_c = {"dash_req": 0, "dash_ok": 0, "dash_rej": 0, "dash_all": 0, "walk": 0, "walk_ok": 0, "walk_fb": 0, "walk_hit": 0, "walk_fb_aim": 0, "walk_px": 0.0, "walk_want_px": 0.0,
 		"evade": 0, "ctr_open": 0, "ctr_cast": 0, "hits": 0, "dmg": 0, "seen": 0, "threat": 0,
 		"slack_ok": [0, 0, 0], "slack_n": [0, 0, 0]}
 	_att = {}
@@ -144,8 +144,19 @@ static func walk_start(name: String) -> void:
 	_a(name)["walk"] += 1
 
 
-static func walk_fallback() -> void:
+static func walk_fallback(aim_moved: bool) -> void:
 	_c["walk_fb"] += 1
+	if aim_moved:
+		_c["walk_fb_aim"] += 1
+
+
+## 걷는 틱마다: 앞 틱 자리에서 실제로 간 거리 / 걷는 속도로 갈 거리 (걷기 셈이 걸음을 부풀리는지, astra 2.8).
+static var _wpos := Vector2.INF
+static func walk_step(walking: bool, pos: Vector2, want: float) -> void:
+	if walking and _wpos != Vector2.INF:
+		_c["walk_px"] += pos.distance_to(_wpos)
+		_c["walk_want_px"] += want
+	_wpos = pos if walking else Vector2.INF
 
 
 ## 예고가 끝날 때 (BotEyes): 걸은 예고였으면 영웅 점이 영역 밖인지로 성공을 센다 (게임 판정 모양 그대로).

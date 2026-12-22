@@ -37,6 +37,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	elif act == "hold" and target:
 		p.set_move_input(Vector2.ZERO)  # 마지막에 내닫을 예고를 알아챘다: 서서 계속 친다 (예전 봇과 같은 버릇, 알아챈 뒤에만)
 		p.facing = (target.global_position - p.global_position).normalized()
+	BotMetrics.walk_step(act == "walk", p.global_position, p.move_speed * DT)
 	var countered := SimSkilled.tick(bot.caster)
 	var danger := hz or act == "walk" or bot._standing_danger()
 	var charging := not countered and bot.charge.tick(bot, list, false, DT, danger)  # 늘 부른다 (모으는 중이면 위험에 놓음)
@@ -82,6 +83,7 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 				inf["slack"] = c["slack"]
 				if c["plan"] == "walk":
 					inf["plan"] = "walk"
+					inf["aim0"] = [a.aim_origin, a.aim_dir, a.target_point]  # 걷기 실패 까닭 (예고가 따라 움직였나)
 					inf["walked"] = true
 					BotMetrics.walk_start(inf["name"])
 		if inf["plan"] == "walk":
@@ -92,7 +94,7 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 					return "walk"
 			inf["plan"] = "now"  # 못 나갔다: 바로 내닫기
 			inf["fell_back"] = true
-			BotMetrics.walk_fallback()
+			BotMetrics.walk_fallback(_moved(inf, a))
 		if inf["plan"] == "dash" and left > BossSim.REACT:
 			return "hold"  # 예전 봇과 같은 때 (예고 0.32초 남을 때) 내닫는다
 		if bool(inf.get("no_dash", false)):
@@ -122,3 +124,11 @@ static func _mark_escape(marks: Array, pos: Vector2, fallback: Vector2) -> Vecto
 			var o := pos - m.global_position
 			return o.normalized() if o.length_squared() > 1.0 else Vector2.RIGHT
 	return fallback
+
+
+## 걷기를 정한 뒤 예고가 움직였나 (겨눈 자리 20px 넘게·방향 10도 넘게·떨어질 자리 20px 넘게).
+static func _moved(inf: Dictionary, a: EnemyAttack) -> bool:
+	var z: Array = inf.get("aim0", [])
+	if z.is_empty():
+		return false
+	return a.aim_origin.distance_to(z[0]) > 20.0 or absf((z[1] as Vector2).angle_to(a.aim_dir)) > deg_to_rad(10.0) or a.target_point.distance_to(z[2]) > 20.0
