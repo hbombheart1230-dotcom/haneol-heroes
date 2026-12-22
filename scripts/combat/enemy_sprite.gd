@@ -232,6 +232,10 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	size *= AirLook.body_scale(e)  # 띄워진 몸: 높이 따라 살짝 크게 (20.9 '위로 띄워야지')
 	var presence := BossDuelPresence.step(e, e.get_physics_process_delta_time())  # 맞서는 장수: 간판 쓸기 예고·체크 동안 그림만 크게
 	size *= presence
+	if e.has_meta(PilsalLobAnswer.BODY):  # 오이당: 침을 삼켜 부풀고 뒤집힘 (12-22)
+		var gulp := PilsalLobAnswer.body(e)
+		turn += gulp.x
+		size *= gulp.y
 	var off := e.data.sprite_offset * look(e) * presence
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
 	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + AirLook.height(e) + EnemyLeap.lift(e) - FixedGiant.sink(e) + gp.x
