@@ -60,3 +60,13 @@ func test_same_plan_same_beats() -> void:
 	var b := SurvivalDirector.new(_plan())
 	for i in 900:
 		assert_array(a.due(i * 0.5)).is_equal(b.due(i * 0.5))
+
+
+func test_own_level_curve_without_heal() -> void:
+	var lr := (load(FIELD) as StageTheme).survival.level_rules
+	var base := load("res://data/runs/level_rules.tres") as LevelRules
+	assert_object(lr).is_not_null()
+	assert_float(lr.level_heal).is_equal(0.0)
+	for i in 9:
+		assert_int(lr.need(i + 1)).is_equal(base.need(i + 1))  # 앞 아홉 칸은 같다
+	assert_int(lr.need(20)).is_greater(base.need(20))

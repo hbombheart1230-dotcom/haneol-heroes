@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StageTheme" load_steps=35 format=3]
+[gd_resource type="Resource" script_class="StageTheme" load_steps=36 format=3]
 
 ; 끝없는 싸움 재기 무대 (docs/design/survival_modes.md, 사용자 12-22 승인 — 폰이 버티는지 보는 데 필요한 만큼만).
 ; 4800² 넓은 벌판 하나: 그림 한 장 대신 있는 바닥 결(steppe_grass)을 1024px 칸으로 되풀이 (새 그림은 재기 뒤, Codex image_gen).
@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/waegun_heavy.tres" id="e_heavy"]
 [ext_resource type="Script" path="res://scripts/data/survival_plan.gd" id="4_plan"]
 [ext_resource type="Script" path="res://scripts/data/survival_step.gd" id="5_step"]
+[ext_resource type="Resource" path="res://data/runs/survival_level_rules.tres" id="6_levels"]
 [ext_resource type="Resource" path="res://data/formations/hansan_gunner_line.tres" id="f_hansan_gunner_line"]
 [ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="e_chaser"]
 [ext_resource type="Resource" path="res://data/enemies/archer.tres" id="e_archer"]
@@ -42,16 +43,16 @@ breather = 10.0
 [sub_resource type="Resource" id="Step2"]
 script = ExtResource("5_step")
 at = 120.0
-cap_scale = 0.71
+cap_scale = 0.6
 weights = PackedFloat32Array(6, 2, 1)
-event = 1
 
 [sub_resource type="Resource" id="Step3"]
 script = ExtResource("5_step")
 at = 180.0
-cap_scale = 0.79
+cap_scale = 0.75
 smarts_add = 1
 breather = 8.0
+event = 1
 
 [sub_resource type="Resource" id="Step4"]
 script = ExtResource("5_step")
@@ -80,6 +81,7 @@ script = ExtResource("4_plan")
 hero_id = &"yi_sun_sin"
 spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_soldier"), ExtResource("e_gunner"), ExtResource("e_heavy")])
 formation = ExtResource("f_hansan_gunner_line")
+repeat_every = 20.0
 steps = Array[ExtResource("5_step")]([SubResource("Step0"), SubResource("Step1"), SubResource("Step2"), SubResource("Step3"), SubResource("Step4"), SubResource("Step5"), SubResource("Step6")])
 
 [sub_resource type="Resource" id="Plan_gwanggaeto"]
@@ -87,6 +89,7 @@ script = ExtResource("4_plan")
 hero_id = &"gwanggaeto"
 spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_archer"), ExtResource("e_gw_heavy")])
 formation = ExtResource("f_manchuria_khitan_arc")
+repeat_every = 20.0
 steps = Array[ExtResource("5_step")]([SubResource("Step0"), SubResource("Step1"), SubResource("Step2"), SubResource("Step3"), SubResource("Step4"), SubResource("Step5"), SubResource("Step6")])
 
 [sub_resource type="Resource" id="Plan_sejong"]
@@ -94,6 +97,7 @@ script = ExtResource("4_plan")
 hero_id = &"sejong"
 spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_archer"), ExtResource("e_jurchen_heavy")])
 formation = ExtResource("f_gyeongbok_jurchen_ring")
+repeat_every = 20.0
 steps = Array[ExtResource("5_step")]([SubResource("Step0"), SubResource("Step1"), SubResource("Step2"), SubResource("Step3"), SubResource("Step4"), SubResource("Step5"), SubResource("Step6")])
 
 [sub_resource type="Resource" id="Plan_shin_saimdang"]
@@ -101,11 +105,13 @@ script = ExtResource("4_plan")
 hero_id = &"shin_saimdang"
 spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_grasshopper"), ExtResource("e_cc_beetle")])
 formation = ExtResource("f_chochungdo_hopper_swarm")
+repeat_every = 20.0
 steps = Array[ExtResource("5_step")]([SubResource("Step0"), SubResource("Step1"), SubResource("Step2"), SubResource("Step3"), SubResource("Step4"), SubResource("Step5"), SubResource("Step6")])
 
 [sub_resource type="Resource" id="Surv"]
 script = ExtResource("2_surv")
 cap = 24
+level_rules = ExtResource("6_levels")
 plans = Array[ExtResource("4_plan")]([SubResource("Plan_yi_sun_sin"), SubResource("Plan_gwanggaeto"), SubResource("Plan_sejong"), SubResource("Plan_shin_saimdang")])
 
 [resource]

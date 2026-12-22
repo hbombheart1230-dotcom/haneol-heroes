@@ -55,6 +55,7 @@ static func stage(m, st: StageTheme) -> void:
 		m.spawner.set_waves(st.waves)  # 하데스 슬라이스: 물결 모드 (데이터가 없으면 지금 방식)
 	difficulty(m, st)
 	SurvivalSpawn.setup(m.spawner, st.survival, BossDraw.seed_of(m), _hero(m).id if _hero(m) else &"")  # 끝없는 싸움 (없으면 끔 = 지금 그대로)
+	_levels(m, st)
 	EnemySprite3D.warm(_live_candidates(st))  # 3D 적 모델은 판 시작에 뒤에서 읽어 둔다 (우두머리 등장 멈칫 없게)
 	if m.spawner:
 		m.spawner.mid_traits = MidBossTraits.for_level(MidBossTraits.level_on(SmartsLadder.level_of(m), BossDraw.level_of(m)))  # 중간 우두머리 성질: 똑똑함 단계 (난이도 + 지도 덤). 판마다 새로 뽑음 (stage는 판 시작 때, 적이 나오기 전)
@@ -112,6 +113,17 @@ static func _wire_hazards(m, hz: StageHazards) -> void:
 	hz.level = BossDraw.level_of(m)  # 지옥은 장치 박자가 빨라진다 (StageHazardData.period_mult_by_level)
 	hz.running_check = func() -> bool:
 		return m.state != null and m.state.is_playing() and not m.is_choosing() 			and (m.tutorial_director == null or not m.tutorial_director.running())
+
+
+## 경지 굽이: 끝없는 싸움이면 그 값, 아니면 판이 처음 가졌던 값으로 되돌림 (같은 판 설정으로 다른 전장을 다시 할 때).
+static func _levels(m, st: StageTheme) -> void:
+	var rc: RunConfig = m.run_config if "run_config" in m else null
+	if rc == null:
+		return
+	if not rc.has_meta(&"base_levels"):
+		rc.set_meta(&"base_levels", rc.levels)
+	var own: LevelRules = st.survival.level_rules if st.survival else null
+	rc.levels = own if own else rc.get_meta(&"base_levels")
 
 
 static func _hero(m) -> HeroData:
