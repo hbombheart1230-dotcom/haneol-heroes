@@ -33,6 +33,13 @@ uniform float step_fps = 0.0;
 uniform float boil = 0.0;
 // 마르며 사라짐: 1이면 정점 알파가 줄 때 그냥 옅어지지 않고 잡음 낮은 곳부터 끊겨 사라진다. 0 = 끔.
 uniform float dissolve = 0.0;
+// --- 세 색 (12-23 사용자 '너무 시커멓지 않니'): 몸 = 원소색, 테·마르는 끝 = 가는 먹, 밝은 결 한 줄. body_col.a 0 = 끔 (그림 색 그대로). ---
+uniform vec4 body_col : source_color = vec4(0.0);
+uniform vec4 rim_col : source_color = vec4(0.07, 0.08, 0.1, 1.0);
+uniform vec4 light_col : source_color = vec4(1.0);
+// 테 두께 (그림 px), 밝은 결 문턱 (낮을수록 많다).
+uniform float rim_px = 9.0;
+uniform float light_cut = 0.62;
 
 // --- 세 색 (12-23 사용자 '너무 시커멓지 않니'): 몸 = 원소색, 테·마르는 끝 = 가는 먹, 밝은 결 한 줄. body_col.a 0 = 끔 (그림 색 그대로). ---
 uniform vec4 body_col : source_color = vec4(0.0);

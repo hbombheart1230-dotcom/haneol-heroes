@@ -32,19 +32,31 @@ static func check(e: Enemy, hp_frac: float) -> bool:
 	e.set_meta(META, true)
 	if e.attack == null:
 		FrenzyRoll.on_frenzy(e)  # 공격이 없는 우두머리: 외침이 없으니 바로 죽을 수 있다 (그 밖엔 _roar에서, 12-22)
-	FuseBlast.start(e)  # 광폭 도화선 폭발 (자료가 있는 우두머리만, 소다 12-21): 등 화약통에 불 → 다 타면 둘레 폭발, 되풀이
+	if not waits(e):  # 필살 답 창·그로기 중이면 외침과 같이 (_roar)
+		FuseBlast.start(e)  # 광폭 도화선 폭발 (자료가 있는 우두머리만, 소다 12-21): 등 화약통에 불 → 다 타면 둘레 폭발, 되풀이
 	GiantForm.start(e)  # 거인 변신 (BossFeelData.giant_form, 외침과 같이 조짐 → 변신 → 충격파): 공격 목록 갈아 끼우기보다 먼저 (거인 넓이)
 	if e.attack:
-		if e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining():  # 예고·회복 중인 공격은 끊지 않고 끝까지 (만주 멈춤, 메인 결정 가): READY에서 갈아 끼운다
+		if e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining() or waits(e):  # 필살(답 창부터) · 예고·회복 중인 공격은 끊지 않고 끝까지 (만주 멈춤, 메인 결정 가): READY에서 갈아 끼운다
 			e.set_meta(PENDING, true)
 		else:
 			_swap(e, d)
 	_chase(e, d)
+	if e.attack == null:
+		_announce(e, d)
+	return true
+
+
+## 켜진 광폭의 외침을 미루나: 기 모으는 필살이 끝날 때까지, 풀어서 얻은 그로기가 끝날 때까지 (미룬 것을 부를 BossStaging이 있을 때만).
+static func waits(e: Enemy) -> bool:
+	return BossStaging.of(e) != null and (BossBigBeat.gathering(e) or e.has_meta(BossFrame.GROGGY))
+
+
+## 광폭으로 보이는 것 (기운·글): 외침과 같은 순간에 — 미룬 동안 외침도 없이 광폭으로 보이지 않게.
+static func _announce(e: Enemy, d: BossFrenzyData) -> void:
 	BossFrenzyAura.attach(e, d)
 	var fb := Feedback.instance
 	if fb and fb.fx and d.label != "":
 		fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * 2.0), d.label, Ink.INK)
-	return true
 
 
 ## 공격 목록을 광폭 사본으로 갈아 끼우고 enter_hold초 쉰다. READY에서만 (회복 중에 바꾸면 회복 그림이 다른 공격 것으로 튀고
@@ -60,6 +72,8 @@ static func _swap(e: Enemy, d: BossFrenzyData) -> void:
 
 ## 광폭 채우기 외침 시작 (광폭 공격 목록이 걸리는 순간 한 번 — _swap이나 단계 넘김이 대신 건 phase_swapped).
 static func _roar(e: Enemy, d: BossFrenzyData) -> void:
+	_announce(e, d)
+	FuseBlast.start(e)  # 필살 때문에 미뤘던 도화선 (이미 있으면 아무 일 없음)
 	FrenzyRoll.on_frenzy(e)  # 전환이 실제로 시작됐다: 이제 죽을 수 있다 (미룬 동안엔 아직 — 외침·채움 전에 죽지 않게, 12-22)
 	if e.data and e.data.voice:  # 우두머리 기합: 광폭
 		e.data.voice.say(e, &"frenzy")
@@ -80,7 +94,7 @@ static func tick(e: Enemy) -> void:
 	if e.health == null or e.health.is_dead():  # 죽음 연출 동안 (공격이 끊겨 READY): 미룬 갈아 끼우기를 시체에 걸지 않는다
 		e.remove_meta(PENDING)
 		return
-	if e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining():  # 이어치기 중이면 그 조합이 끝날 때까지 (진행 중인 공격 = 조합 전체)
+	if e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining() or waits(e):  # 필살이 끝날 때까지 · 이어치기 중이면 그 조합이 끝날 때까지 (진행 중인 공격 = 조합 전체)
 		return
 	var d := data_of(e)
 	if d:

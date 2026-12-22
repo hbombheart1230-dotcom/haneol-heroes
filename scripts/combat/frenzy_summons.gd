@@ -14,7 +14,7 @@ const POOL := &"frenzy_pool"
 
 static func tick(boss: Enemy, sp: EnemySpawner, delta: float) -> void:
 	var d := BossFrenzy.data_of(boss)
-	if d == null or d.summon_every <= 0.0 or not BossFrenzy.on(boss) or sp == null or not sp.active or boss.health.is_dead():
+	if d == null or d.summon_every <= 0.0 or not BossFrenzy.on(boss) or boss.has_meta(BossFrenzy.PENDING) or sp == null or not sp.active or boss.health.is_dead():
 		return  # 생성기가 꺼졌으면 (구역 넘기 중·결과) 부르지 않는다
 	if BossFrame.of(boss) and not BossFrenzyRoar.roaring(boss):
 		return  # 보스 틀: 광폭 무적 동안만 부른다

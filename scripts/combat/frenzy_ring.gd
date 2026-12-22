@@ -70,9 +70,15 @@ func _spawn() -> void:
 	pulses.append({"c": boss.global_position, "r": r, "t": 0.0, "hit": false})
 	var fb := Feedback.instance
 	if fb and fb.fx and not GameTime.clock.is_valid():  # 그림: FxLayer 붓 고리 (예전 그대로) + 그 밑 옅은 한지빛 테 (어두운 바닥에서 띠가 보이게)
-		fb.fx.add_ring(boss.global_position, r, data.life, data.color)
+		var el := BossFrenzyAura.element_of(boss)
+		if el and el.ring_tex:  # 원소 고리 (12-22): 한지빛 테를 먼저 깔고 그 위에 원소 그림 제 색으로 — 자리·퍼짐·시간은 같다
+			if el.ring_paper.a > 0.0:
+				fb.fx.add_ring(boss.global_position, r, data.art_time(), el.ring_paper, false, true, el.ring_tex, 2.0 * el.ring_fit * el.ring_paper_scale)
+			fb.fx.add_ring(boss.global_position, r, data.art_time(), Color.WHITE, false, false, el.ring_tex, 2.0 * el.ring_fit)
+			return
+		fb.fx.add_ring(boss.global_position, r, data.art_time(), data.color)
 		if data.edge_color.a > 0.0:
-			fb.fx.add_ring(boss.global_position, r * data.edge_scale, data.life, data.edge_color, false, true)
+			fb.fx.add_ring(boss.global_position, r * data.edge_scale, data.art_time(), data.edge_color, false, true)
 
 
 ## 고리의 지금 바깥 반지름 (FxLayer 'ring'과 같은 퍼짐, 순수 계산).

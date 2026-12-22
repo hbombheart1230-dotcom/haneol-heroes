@@ -58,7 +58,7 @@ func telling() -> bool:
 
 
 func paused() -> bool:
-	return data.pause_when_broken and BossBreak.broken(source)
+	return (data.pause_when_broken and BossBreak.broken(source)) or BossBigBeat.running(source)  # 필살 답의 화약통과 겹치지 않게 (12-23)
 
 
 func contains(pos: Vector2) -> bool:
@@ -83,6 +83,8 @@ func _physics_process(delta: float) -> void:
 		t += delta
 		if data.blasts_between(t0, t) > 0:
 			_strike()
+	elif telling():  # 붉은 예고 중에 멈췄다: 다시 갈 때 예고를 처음부터 (다 찬 예고가 갑자기 터지지 않게)
+		t -= data.tell - float(state().left) + 0.001
 	TelegraphTop.redraw(self, _top)
 
 

@@ -18,6 +18,8 @@ var repeat_left: float = INF
 ## 광폭 절정 모드 (enter_frenzy 뒤), 절정을 이미 걸었나.
 var in_frenzy: bool = false
 var climax_done: bool = false
+## 외침이 끝났을 때 이미 절정 줄 아래였으면 그때 친 수 (12-23 메인: 건너뛰지 않고 평소 공격 하나 뒤 한 번, 평소 절정과 같은 종류로).
+var _low_from: int = -1
 var _above: bool = false
 ## 마지막으로 연 필살이 광폭 절정인가 (give_back이 본다).
 var _took_climax: bool = false
@@ -29,14 +31,20 @@ func _init(p_lines: PackedFloat32Array = PackedFloat32Array(), p_repeat: float =
 	frenzy_line = p_frenzy_line
 
 
-## 체력 비율 hp_frac, 지난 시간 delta.
-func tick(hp_frac: float, delta: float) -> void:
+## 체력 비율 hp_frac, 지난 시간 delta. hits = 광폭 뒤 평소 공격을 친 수 (-1 = 안 셈: 줄 아래에서 켜진 절정은 안 걸림).
+func tick(hp_frac: float, delta: float, hits: int = -1) -> void:
 	if in_frenzy:
 		if hp_frac > frenzy_line:
 			_above = true  # 광폭 뽑기(FrenzyRoll)가 문턱 아래에서 켜도 채운 뒤에야 (켜자마자 절정이 아니게)
 		elif _above and not climax_done:
 			climax_done = true
 			pending = true
+		elif not climax_done and hits >= 0:
+			if _low_from < 0:
+				_low_from = hits
+			elif hits > _low_from:
+				climax_done = true
+				pending = true
 		return
 	if repeat_left < INF:
 		repeat_left -= delta

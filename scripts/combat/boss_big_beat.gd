@@ -41,6 +41,10 @@ var _cue: float = 0.0
 var clock: BossPilsalClock
 var _fight_until: float = 0.0
 var _gap_serial := -1
+var _strikes := -1  # 마지막으로 본 친 횟수
+var _half_hits := 0  # 평소 공격 = 2, 목록 밖 공격(밀쳐내기 등) = 1 (둘이면 하나로 셈)
+var _last_wind := false  # 마지막 타의 예고가 떴나
+var _landed := false  # 이번 필살의 마지막 타를 쳤나 (못 치고 휘청하면 필살이 끊긴 것)
 
 
 static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
@@ -70,6 +74,25 @@ static func active(e: Enemy) -> bool:
 	return b != null and b.state != State.WAIT
 
 
+## 필살을 끊으면 안 되는 동안인가: 답 창(기 모으기)부터 사슬 끝까지. 단계 넘김(BossPhases)과 광폭 갈아 끼우기(BossFrenzy)가 이동안 미룬다
+## (12-23: 창 0.2초에 66%를 넘으면 답을 못 본 채 접히고, 다시 걸린 필살은 답이 없었음).
+static func running(e: Enemy) -> bool:
+	var b := of(e)
+	return b != null and (b.state == State.RUN or b.state == State.FIGHT)
+
+
+## 광폭이 기다리는 필살인가: 기 모으기부터 사슬 끝까지. 싸우며 기다리는 긴 창(와키 군기 20초, FIGHT)은 아님 — 50%에서
+## 켜질 광폭이 20초나 늦어지므로, 거기선 광폭이 창을 접는다 (tick, 다시 걸지 않아 못 막는 칼도 없음).
+static func gathering(e: Enemy) -> bool:
+	var b := of(e)
+	return b != null and b.state == State.RUN
+
+
+## 미룬 단계 넘김은 필살이 끝난 뒤, 그 필살을 풀어 얻은 그로기까지 지난 뒤에.
+static func holds_back(e: Enemy) -> bool:
+	return running(e) or (e != null and is_instance_valid(e) and e.has_meta(BossFrame.GROGGY))
+
+
 ## 큰 기술 예고가 실제로 시작됐나 (외침만 하고 접힌 것은 아님 — 고정 거대형 물때 뒤집기).
 static func started(e: Enemy) -> bool:
 	var b := of(e)
@@ -94,17 +117,26 @@ static func can_arm(a: EnemyAttack, pending_phase: bool, roaring: bool, stunned:
 		and not roaring and not stunned and not chasing
 
 
+## 평소 공격(지금 공격 목록)을 하나 쳤나 센다. 필살 사슬은 안 셈.
+func _count_hits(a: EnemyAttack) -> void:
+	if a.strikes != _strikes:
+		if _strikes >= 0 and state != State.RUN:
+			_half_hits += 2 if a.patterns.has(a.last_struck) else 1
+		_strikes = a.strikes
+
+
 func tick(delta: float) -> void:
 	if not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() or boss.attack == null:
 		return
 	var a := boss.attack
-	if clock and not clock.in_frenzy and BossFrenzy.on(boss):
+	if clock and not clock.in_frenzy and BossFrenzy.on(boss) and not boss.has_meta(BossFrenzy.PENDING):  # 외침과 같이 (미룬 동안 15% 아래로 깎여도 절정이 먼저 걸리지 않게)
 		clock.enter_frenzy()  # 광폭 = 쉼 없는 몰아치기 (12-22): 필살은 광폭 끝 무렵 한 번 (pilsal_frenzy_line)
 		if clock.in_frenzy and (state == State.FIGHT or (state == State.RUN and not _started)):
 			_abort(a, true)  # 광폭 전에 연 답 창은 접는다 (와키 군기처럼 싸우며 기다리던 창이 광폭 뒤 다시 걸리던 것, Codex 23)
 			return
 	if clock and boss.phase_invuln <= 0.0:
-		clock.tick(float(boss.health.current) / maxf(boss.health.max, 1), delta)
+		_count_hits(a)
+		clock.tick(float(boss.health.current) / maxf(boss.health.max, 1), delta, floori(_half_hits / 2.0))
 	match state:
 		State.WAIT:
 			if boss.phase_invuln > 0.0:
@@ -136,9 +168,10 @@ func tick(delta: float) -> void:
 				else:
 					waited += delta
 					if waited > _cue + data.max_wait:  # 화면 밖 등으로 못 시작
-						_abort(a, true)
+						_abort(a, true, true)
 					return
 			run_t += delta
+			_note_last(a)
 			if a.state == EnemyAttack.State.READY and not a.is_chaining():
 				_finish(a)
 			elif run_t > data.max_run and a.state == EnemyAttack.State.READY:  # 다음 단계를 못 시작한 채 너무 오래
@@ -179,6 +212,8 @@ func _arm(a: EnemyAttack) -> void:
 	state = State.RUN
 	_serial = a.windup_serial
 	_started = false
+	_last_wind = false
+	_landed = false
 	waited = 0.0
 	boss.set_meta(COUNT, int(boss.get_meta(COUNT, 0)) + 1)
 	if clock:
@@ -246,8 +281,23 @@ func finish_now() -> void:
 		_finish(boss.attack)
 
 
+func _note_last(a: EnemyAttack) -> void:
+	if a.data.follow_up == null and in_chain(a.data):
+		_last_wind = _last_wind or a.state == EnemyAttack.State.WINDUP
+		_landed = _landed or a.state == EnemyAttack.State.RECOVER
+
+
+## 마지막 타를 쳤나. 끝까지 휘두르는 틀(SwingThrough)은 예고가 떴으면 반드시 친다: 예고 중에 찬 휘청은 친 바로 그 틀에
+## (이 tick보다 먼저) 걸려 회복을 못 본다.
+func _struck() -> bool:
+	var f := BossFrame.of(boss)
+	return _landed or (_last_wind and f != null and f.swing_through)
+
+
 ## 사슬 끝: 쓰러짐 창.
 func _finish(a: EnemyAttack) -> void:
+	if _started and not _struck() and BossBreak.broken(boss) and not boss.has_meta(BossFrame.GROGGY):
+		BreakSlump.cut(boss)  # 답을 푼 것이 아니라 많이 때려 휘청해 끊김: 왜 끝났는지 글로 (메인 12-23)
 	a.remove_meta(LOCK)
 	a.release_cue()
 	BossPilsalAnswer.clear(boss)
@@ -264,7 +314,7 @@ func _finish(a: EnemyAttack) -> void:
 
 
 ## 시작 전에 접는다. restore면 끼워 둔 큰 기술을 평소 고르기로 되돌린다.
-func _abort(a: EnemyAttack, restore: bool) -> void:
+func _abort(a: EnemyAttack, restore: bool, fled := false) -> void:
 	a.remove_meta(LOCK)
 	a.release_cue()  # 창이 끊기면 (단계 전환·광폭) 모으기 멈춤이 남아 멍하던 것 (Codex 23 중간 2)
 	if restore and a.data == data.start_attack() and not a.patterns.is_empty():
@@ -272,7 +322,10 @@ func _abort(a: EnemyAttack, restore: bool) -> void:
 	BigBeatCueView.dismiss(boss)  # 접힌 필살의 푸는 법 글이 남지 않게 (늦은 타가 띄울 글보다 먼저)
 	if clock:
 		clock.give_back()  # 시작 못 한 필살은 다시 건다 (광폭 전에 연 것이 광폭 안에서 접히면 버림)
-	PilsalLateBlow.start(boss)  # 걸린 반드시 맞는 타는 굳힌 범위에 그래도 떨어진다 (걸어 도망 막음)
+	if fled or not BossPilsalAnswer.unjudged(boss):  # 답을 볼 틈도 없이 접힌 필살은 칼도 거둔다 (fled = 걸어 멀리 가 못 시작: 그대로 벌)
+		PilsalLateBlow.start(boss)  # 걸린 반드시 맞는 타는 굳힌 범위에 그래도 떨어진다 (걸어 도망 막음)
+	if not fled and (clock == null or clock.pending):  # 걸어 도망한 것·버린 것(광폭)이 아니라 다시 걸릴 것만
+		BossPilsalAnswer.give_back(boss)  # 다시 걸리는 것도 답이 있는 큰 필살로
 	BossPilsalAnswer.clear(boss)
 	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)
 	_skip()

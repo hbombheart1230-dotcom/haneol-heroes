@@ -58,7 +58,7 @@ static func draw(c: CanvasItem, b: Enemy, chip: float, width: float, top: float 
 			c.draw_circle(p, PIP_R, TICK)
 		else:
 			c.draw_arc(p, PIP_R - 1.0, 0.0, TAU, 16, Color(TICK, 0.7), 2.0)
-	var name_w := r.size.x - (130.0 if BossFrenzy.on(b) else 0.0)  # 광폭 중엔 오른쪽에 '광폭' 자리를 비운다
+	var name_w := r.size.x - (130.0 if BossFrenzy.on(b) and not b.has_meta(BossFrenzy.PENDING) else 0.0)  # 광폭 중엔 오른쪽에 '광폭' 자리를 비운다
 	var name_text := BossIntroDraw.name_only(b.data.display_name) if b.data and b.data.display_name != "" else "우두머리"  # 칭호는 소개 카드에만
 	var more := _others_alive(b)
 	if more > 0:  # 같이 나온 중간 우두머리가 더 있다: "이름 외 2"
@@ -93,7 +93,7 @@ static func _frenzy(c: CanvasItem, r: Rect2, b: Enemy, pct: float, fill: Color) 
 	var d := BossFrenzy.data_of(b)
 	if d == null:
 		return
-	var on := BossFrenzy.on(b)
+	var on := BossFrenzy.on(b) and not b.has_meta(BossFrenzy.PENDING)  # 외침과 같이
 	if not FrenzyRoll.applies(b):  # 뽑기 광폭 (12-20): 문턱 눈금 없음 — 예측 못하게
 		var x := r.position.x + r.size.x * d.hp_frac
 		var mark := Color(d.bar_mark_color, 0.4 if on else 1.0)

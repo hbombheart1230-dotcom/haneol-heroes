@@ -85,7 +85,7 @@ func test_normal_hook_hits_into_three_cuts_flag_dash_from_hard() -> void:
 	var fx: EnemyAttackData = _chain(flag)[1]
 	assert_int(fx.kind).is_equal(EnemyAttackData.Kind.CHARGE)  # 깃발은 멀리서: 빠른 돌진 베기
 	assert_float(fx.charge_time).is_less(0.15)
-	assert_float(fx.windup).is_equal_approx(0.4, 0.001)  # 어려움 둘째 타 예고
+	assert_float(fx.windup).is_equal_approx(0.42, 0.001)  # 어려움 둘째 타 예고 (main 12-23: 와키 .40/.35 → .42, 무적 없이 피해지게)
 	assert_float(flag.follow_gap).is_equal_approx(0.3, 0.001)  # 어려움 틈
 	assert_float(fx.recovery).is_equal(_named(src.patterns, "군기 꽂기").recovery)  # 때릴 틈(원래 회복)은 둘째 타 뒤로
 	assert_int(fx.move_rank).is_equal(EnemyAttackData.MoveRank.NONE)
@@ -103,8 +103,8 @@ func test_combo_reach_up_extra_only_from_hard() -> void:
 		assert_float((combo[0] as EnemyAttackData).radius).is_equal_approx(s0.radius * 1.1, 0.01)  # 12-15 반쯤 되돌림 1.2 → 1.1
 		assert_float((combo[0] as EnemyAttackData).windup).is_equal(s0.windup)
 	var hell := _chain(BossCommit.apply(src, 2).patterns[0])
-	assert_float((hell[3] as EnemyAttackData).windup).is_equal_approx(0.35, 0.001)
-	assert_float((hell[4] as EnemyAttackData).windup).is_equal_approx(0.35, 0.001)
+	assert_float((hell[3] as EnemyAttackData).windup).is_equal_approx(0.42, 0.001)
+	assert_float((hell[4] as EnemyAttackData).windup).is_equal_approx(0.42, 0.001)
 
 
 func test_hell_hook_two_extras_and_same_copy_across_phases() -> void:

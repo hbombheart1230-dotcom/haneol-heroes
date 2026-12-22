@@ -91,6 +91,8 @@ func tick(e: Enemy) -> void:
 	if e.has_meta(BossPilsalAnswer.UNTIL):  # 창 끝에 맞게 끌었으면 불이 붙을 때까지 창을 기다린다 (12-23 검토)
 		e.set_meta(BossPilsalAnswer.UNTIL, maxf(float(e.get_meta(BossPilsalAnswer.UNTIL)), lit_at + 0.1))
 		BossPilsalAnswer.hold_back(e, lit_at - EnemyAttack.now_sec() + 0.1)  # 날아가는 동안 필살 첫 칸 예고도 안 뜨게
+	arrow.target = null  # 지워지기 전 같은 틀에 제 충돌이 한 번 더 돌아 보통 되받기까지 나가던 것 (대장 추가 피해, 23.1)
+	arrow.set_physics_process(false)
 	arrow.queue_free()
 	p.register_evade(false, true)
 	if Feedback.instance:

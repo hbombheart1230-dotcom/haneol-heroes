@@ -137,6 +137,25 @@ func test_pauses_while_broken_and_frees_on_death() -> void:
 	assert_bool(fb.is_queued_for_deletion()).is_true()
 
 
+## 12-23: 필살 동안 도화선도 멈춘다 (답의 화약통과 겹치지 않게). 붉은 예고 중에 멈췄으면 예고를 처음부터 다시.
+func test_pauses_during_the_pilsal_and_tells_again() -> void:
+	var e := _boss()
+	var fb := _frenzy(e)
+	_run(fb, fb.data.first_burn - fb.data.tell * 0.25)
+	assert_bool(fb.telling()).is_true()
+	var bb := BossBigBeat.of(e)
+	var was := bb.state
+	bb.state = BossBigBeat.State.RUN
+	_run(fb, 3.0)
+	assert_int(fb.blasts).is_equal(0)
+	bb.state = was
+	assert_float(float(fb.state().left)).is_greater_equal(fb.data.tell)
+	_run(fb, fb.data.tell - 0.1)
+	assert_int(fb.blasts).is_equal(0)
+	_run(fb, 0.3)
+	assert_int(fb.blasts).is_equal(1)
+
+
 func test_bot_flees_only_near_the_end() -> void:
 	var e := _boss()
 	var fb := _frenzy(e)

@@ -214,13 +214,14 @@ static func left(e: Enemy) -> int:
 
 ## 매 틱 (BossFrame.tick): 다 깼으면 성공, 시간이 다 됐으면 실패.
 static func tick(e: Enemy) -> void:
+	if e.health == null or e.health.is_dead():  # 필살 중에 쓰러짐: 답 물체·범위·반드시 맞음을 남기지 않는다 (12-22 검토, 12-23 창 뒤·시마즈까지)
+		if answering(e) or e.has_meta(MUST_HIT) or PilsalCounterAnswer.on(e) or PilsalRange.active(e):
+			clear(e)
+		return
 	PilsalRange.tick(e)  # 범위는 답 창 뒤 (마지막 타까지)도 따라가다 굳는다
 	PilsalCounterAnswer.tick(e)  # 반격 답은 창 없이 마지막 칼 예고 동안 (12-20)
 	BossFlagSweep.tick(e)  # 군기 다 꺾기: 미뤄 둔 기꺾 (12-22)
 	if not answering(e):
-		return
-	if e.health == null or e.health.is_dead():  # 창 안에서 쓰러짐: 답 물체·밧줄·눈길을 남기지 않는다 (12-22 검토)
-		clear(e)
 		return
 	_shoot_due(e)
 	for run: RefCounted in _runs(e):
@@ -296,6 +297,21 @@ static func _end_chain(e: Enemy) -> void:
 static func hold_back(e: Enemy, seconds: float) -> void:
 	if e and e.attack:
 		e.attack.hold_cue(seconds)
+
+
+## 답을 아직 못 본 큰 필살인가 (답 창이 열려 있거나, 시마즈처럼 마지막 칼 앞에서야 답하는 것).
+static func unjudged(e: Enemy) -> bool:
+	return not e.has_meta(SMALL) and (answering(e) or PilsalCounterAnswer.on(e))
+
+
+## 답을 못 본 채 접혔다 (BossBigBeat._abort): 큰 필살로 센 것을 되돌려, 다시 걸리면 또 답이 있는 큰 필살이 되게.
+static func give_back(e: Enemy) -> void:
+	if not unjudged(e):
+		return
+	var n := int(e.get_meta(BossBigBeat.COUNT, 0))
+	if n > 1 or not data_of(e).big_first:
+		e.remove_meta(BIG_FRENZY)  # 첫 필살이라 큰 것이 아니다 = 광폭 몫 (소다는 첫 필살도 작은 것, 12-23)
+	e.set_meta(BossBigBeat.COUNT, maxi(n - 1, 0))
 
 
 ## 답 실패 (답 창 끝 · 셈 실패): 마지막 칼이 반드시 맞는다 (틀이 허락할 때). 화면 어둠은 필살 하늘.

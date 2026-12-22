@@ -38,7 +38,7 @@ static func eligible(e: Enemy) -> bool:
 		return false
 	if e.health == null or e.health.is_dead() or e.phase_invuln > 0.0:
 		return false
-	if BossBreakCheck.checking(e) or BossFrenzy.on(e):  # 보스 틀 깨기·광폭 동안은 틀 속도만 (19.2 합치기, Codex 192 high)
+	if BossBreakCheck.checking(e) or (BossFrenzy.on(e) and not CommanderBasic.catches_up(e)):  # 보스 틀 깨기·광폭 동안은 틀 속도만 (19.2 합치기, Codex 192 high)
 		return false
 	if SpawnEntry.rising(e) or EnemyLeap.is_hidden(e):
 		return false
@@ -54,6 +54,8 @@ static func mult_for(e: Enemy, d: OffscreenCatchupData) -> float:
 		k = maxf(k, d.mult_ranged)
 	if e.data.is_elite or e.data.is_boss or e.data.boss_feel != null or e.data.super_armor:
 		k = maxf(k, d.mult_hard)
+	if BossFrenzy.on(e):  # 광폭 걷기 위에 곱하지 않는다: 화면 밖 빠르기는 광폭 전과 같게 (시마즈 12-22, catches_up인 대장만 여기 온다)
+		k = maxf(k / maxf(BossSpeedAfter.move_ratio(e), 0.01), 1.0)
 	return k
 
 

@@ -12,6 +12,7 @@ extends SceneTree
 ## godot --headless --path . --fixed-fps 60 -s res://tools/sim/pilsal_accident.gd
 ## env: HH_ACC_STAGE (전장 id, 여럿이면 - 로, 필수) · HH_ACC_HERO (id, 여럿이면 -, 빈 칸 = 넷) · HH_ACC_HAND (mash·dodge, 빈 칸 = 둘)
 ##      HH_ACC_SCENES (장면 수, 기본 3) · HH_ACC_TRIES (장면마다 필살 수, 기본 6) · HH_ACC_GROW (기술 모습 단계 더하기, 기본 2) · HH_ACC_MODE (0·1·2)
+##      HH_ACC_AIM (봉화 쪽 봐주는 각도, 빈 칸 = 자료대로) · HH_ACC_WOBBLE (봉화를 아는 손의 내닫는 쪽이 흔들리는 표준편차, 도)
 ## 줄: [acc] 하나씩 · [acc-sum] stage boss hero hand mode ok n pct  (표: tools/sim/pilsal_accident_table.py)
 
 const HEROES := "yi_sun_sin-gwanggaeto-shin_saimdang-sejong"
@@ -87,6 +88,9 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 		await _close(main)
 		return out
 	out["boss"] = String(e.data.id)
+	if _env("HH_ACC_AIM", "") != "":  # 봉화 쪽 봐주는 각도를 바꿔 재기 (오시와케 12-23)
+		BossPilsalAnswer.data_of(e).aim_deg = float(_env("HH_ACC_AIM", "30"))
+		print("[acc-aim] %.0f" % BossPilsalAnswer.data_of(e).aim_deg)
 	e.difficulty_mode = mode
 	_still_hurt = 0
 	p.health.damaged.connect(func(_n: Node, _t: int, _a: int, _i: int, _m: float, applied: int) -> void:
@@ -95,6 +99,8 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 			print("[acc-hurt] 숨죽이기 창 안에서 맞음 %d hero %s hand %s" % [applied, hero, hand]))
 	for i in 240:  # 등장 연출
 		await process_frame
+	if not BossPilsalAnswer.data_of(e).big_first:  # 광폭의 절정에만 답이 있는 대장 (소다 12-23): 광폭까지 보낸 뒤 절정을 거듭
+		await _into_frenzy(main, e, p)
 	for k in tries:
 		var r: Dictionary = await _one(main, e, p, c, hand)
 		if r.is_empty():
@@ -106,6 +112,23 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 		print("[acc-hurt-sum] hero %s hand %s hits %d" % [hero, hand, _still_hurt])
 	await _close(main)
 	return out
+
+
+## 게임 길로 광폭까지 (문턱 아래로 깎고 외침이 끝나길 기다림).
+func _into_frenzy(main: Node, e: Enemy, p: Player) -> void:
+	for i in 1800:
+		p.health.current = p.health.max
+		if main.call("is_choosing"):  # 고르는 판이 뜨면 싸움이 멈춘다
+			(main.get("seal_choice") as SealChoice).pick(0)
+		if not BossFrenzy.on(e):
+			e.health.current = maxi(roundi(e.health.max * 0.08), 1)
+			BossPhases.on_damaged(e)
+		elif not e.has_meta(BossFrenzy.PENDING) and not BossFrenzyRoar.roaring(e) and e.phase_invuln <= 0.0:
+			print("[acc-frenzy] %d틀 뒤 광폭" % i)
+			return
+		await process_frame
+	print("[acc-frenzy] 광폭이 안 켜짐: 켜짐 %s 미룸 %s 외침 %s 무적 %.1f 공격 %d 이어치기 %s 쉼 %.1f 멈춤 %s" % [BossFrenzy.on(e), e.has_meta(BossFrenzy.PENDING), BossFrenzyRoar.roaring(e), e.phase_invuln,
+		e.attack.state, e.attack.is_chaining(), e.attack.hold_left, paused])
 
 
 func _close(main: Node) -> void:
@@ -129,6 +152,7 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 	var armed := false
 	var before := _oks(e)
 	var downs := int(e.get_meta(BossBigBeat.DOWNS, 0))
+	var breaks := 0  # 걸릴 때의 무력화 수 (막대가 다 차 접힌 필살을 가림)
 	var t0 := 0.0
 	for f in LIMIT:
 		if not is_instance_valid(e) or not is_instance_valid(p) or p.is_dead():
@@ -144,9 +168,11 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 				armed = true
 				before = _oks(e)
 				downs = int(e.get_meta(BossBigBeat.DOWNS, 0))
+				breaks = int(e.get_meta(BossBreak.COUNT, 0))
 				t0 = EnemyAttack.now_sec()
 			elif bb.state == BossBigBeat.State.WAIT:
 				e.set_meta(BossBigBeat.COUNT, 0)  # 늘 첫 필살 = 큰 것
+				e.remove_meta(BossPilsalAnswer.BIG_FRENZY)  # 광폭의 절정에만 답이 있는 대장도 늘 큰 것
 				bb.clock.pending = true
 				bb.left = 0.0
 				if f % 300 == 299 and OS.get_environment("HH_ACC_DEBUG") == "1":
@@ -163,6 +189,8 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 				armed = false
 				continue
 			if int(e.get_meta(BossBigBeat.DOWNS, 0)) > downs or bb.state == BossBigBeat.State.WAIT:
+				print("[acc-end] hero %s hand %s at %.2f 무력화 %d (+%d) 지금휘청 %s 묶임 %.2f 마지막칼 %s 다리 %s" % [p.hero.id, hand, at, int(e.get_meta(BossBreak.COUNT, 0)), int(e.get_meta(BossBreak.COUNT, 0)) - breaks,
+					BossBreak.broken(e), e._stun_left, e.has_meta(PilsalCounterAnswer.SERIAL), e.attack.data.move_name])
 				if hand == "know":
 					print("[acc-miss] hero %s boss %s spot %s last_left %s knock %d" % [Vector2i(p.global_position), Vector2i(e.global_position), _spot, _left, p.knock.starts])
 				return {"ok": false, "at": at}
@@ -250,7 +278,7 @@ func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 		p.set_move_input(Vector2.ZERO if clear_way else (p.global_position - e.global_position).normalized().rotated(0.9))
 		for n in e.get_parent().get_children():
 			if n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT) and (n as Node2D).global_position.distance_to(p.global_position) < 190.0 and clear_way and not p.is_dashing():
-				p.request_dash((spot - p.global_position).normalized())
+				p.request_dash((spot - p.global_position).normalized().rotated(_rng.randfn(0.0, deg_to_rad(float(_env("HH_ACC_WOBBLE", "0"))))))
 		return true
 	if e.has_meta(&"pilsal_still"):  # 숨죽이기를 아는 손: 0.6초 뒤 손을 뗀다
 		var sid := (e.get_meta(&"pilsal_still") as Object).get_instance_id()
