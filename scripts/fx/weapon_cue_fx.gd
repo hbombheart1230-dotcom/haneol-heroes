@@ -1,6 +1,6 @@
 class_name WeaponCueFx
 extends Node2D
-## '지금 받아쳐라' 신호 한 획 (12-23 사용자 규칙 '고리는 맞는 것이 고리일 때만'): 고리 둘 대신, 무기 끝(와키는 부채)에서 짧게 번쩍이는
+## '지금 받아쳐라' 신호 한 획 (12-23 사용자 규칙 '고리는 맞는 것이 고리일 때만'): 고리 둘 대신, 무기 끝(부채·칼·낫·앞발)에서 짧게 번쩍이는
 ## 흰 붓 빛살. 무기를 따라다닌다. 어느 바닥에서도 보이게 먹 테를 한 겹 두른다. 겉모습만 (창 길이·반격 단추 그대로).
 
 ## 다 뻗는 데 걸리는 몫 (나머지는 가늘어지며 사라짐).
@@ -22,26 +22,19 @@ var _t := 0.0
 var _core: Node2D
 
 
-## 이 적이 고리 없는 신호를 쓰면 무기 끝에 번쩍이고 true (3D 리그·무기 끝이 없으면 false = 예전 고리).
-static func play(e: Enemy, parent: Node, d: BossCounterData) -> bool:
-	if e == null or e.data == null or parent == null or not d.weapon_cue.has(String(e.data.id)):
-		return false
-	var b := BladeTrailFx.load_data()
-	if b == null or not b.enemies.has(String(e.data.id)):
-		return false
-	var c: Dictionary = b.enemies[String(e.data.id)]
-	c = c.get("cue", c)
+## 무기 끝(BossCounterData.cue_points → 칼끝 띠의 끝 → 오른손)에 번쩍인다. 3D 몸이 없으면 영웅 쪽 가슴 옆 (받아칠 때를 못 알리는 일은 없게).
+static func play(e: Enemy, parent: Node, d: BossCounterData, toward: Vector2 = Vector2.RIGHT) -> WeaponCueFx:
+	if e == null or e.data == null or parent == null:
+		return null
+	var c := spot(String(e.data.id), d)
+	var br := e.body_radius * EnemySprite.look(e)
 	var fx := WeaponCueFx.new()
 	fx._e = e
-	fx._bone = String(c.get("bone", "RightHand"))
-	fx._tip = c.get("tip", Vector3.ZERO)
-	var at: Variant = EnemyBladeTrail.point(e, fx._bone, fx._tip)
-	if at == null:
-		fx.free()
-		return false
-	var br := e.body_radius * EnemySprite.look(e)
-	fx._len = br * d.weapon_cue_len
-	fx._w = br * d.weapon_cue_width
+	fx._bone = String(c["bone"])
+	fx._tip = c["tip"]
+	var s := size_of(br, d)
+	fx._len = s.x
+	fx._w = s.y
 	fx._dur = d.cue_time
 	fx._color = d.cue_color
 	fx.z_index = 6
@@ -53,8 +46,24 @@ static func play(e: Enemy, parent: Node, d: BossCounterData) -> bool:
 	fx._core.draw.connect(fx._draw_core)
 	fx.add_child(fx._core)
 	parent.add_child(fx)
-	fx.global_position = at
-	return true
+	var at: Variant = EnemyBladeTrail.point(e, fx._bone, fx._tip)
+	fx.global_position = at if at != null else e.global_position + toward.normalized() * br * 0.9 + Vector2.UP * br * 0.9
+	return fx
+
+
+## 그 적의 신호 자리 {bone, tip} (순수, 시험용).
+static func spot(id: String, d: BossCounterData) -> Dictionary:
+	if d.cue_points.has(id):
+		return d.cue_points[id]
+	var b := BladeTrailFx.load_data()
+	var c: Dictionary = b.enemies.get(id, {}) if b else {}
+	return {"bone": c.get("bone", "RightHand"), "tip": c.get("tip", Vector3.ZERO)}
+
+
+## (길이, 굵기) px: 몸에 비례하되 거인에서 너무 커지지 않게 상한 (순수, 시험용).
+static func size_of(body: float, d: BossCounterData) -> Vector2:
+	var l := clampf(body * d.weapon_cue_len, d.weapon_cue_min, d.weapon_cue_max)
+	return Vector2(l, l * d.weapon_cue_width / d.weapon_cue_len)
 
 
 ## 나이 k(0~1) → (길이 몫, 굵기 몫): 확 뻗고 가늘어진다 (순수, 시험용).

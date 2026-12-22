@@ -35,8 +35,6 @@ static func tick(e: Enemy, sp: EnemySpawner, d: BossCounterData = DATA) -> void:
 	e.set_meta(CUES, int(e.get_meta(CUES, 0)) + 1)
 	var fb := Feedback.instance
 	if fb and fb.fx:
-		if not d.weapon_cue.has(String(e.data.id) if e.data else ""):  # 무기 끝 빛살을 쓰는 적은 고리 없음 (cue_flash가 그림)
-			fb.fx.add_ring(e.global_position, d.ring_radius, d.window, d.color)
 		cue_flash(e, fb.fx, sp.target if sp else null, d)
 	var p := MetaRef.valid(sp.target if sp else null) as Node
 	var caster := p.get_node_or_null("SkillCaster") as SkillCaster if p else null
@@ -44,14 +42,13 @@ static func tick(e: Enemy, sp: EnemySpawner, d: BossCounterData = DATA) -> void:
 		caster.open_counter(d.window)
 
 
-## '지금 받아쳐라' 흰 먹 번쩍 (창 여는 순간 한 번): 몸에 붙은 흰 붓 고리 + 영웅 쪽 칼 높이 흰 획. 시뮬에선 안 함.
+## '지금 받아쳐라' 흰 먹 번쩍 (창 여는 순간 한 번): 무기 끝 한지빛 빛살 + 영웅 쪽 칼 높이 획 (고리 없음). 시뮬에선 안 함.
 static func cue_flash(e: Enemy, fx: FxLayer, target: Node2D, d: BossCounterData) -> void:
 	if d.cue_time <= 0.0 or GameTime.clock.is_valid():
 		return
 	var br := e.body_radius * EnemySprite.look(e)  # 그림 크기를 따라 (크기 기준표 12-13)
-	if not WeaponCueFx.play(e, fx, d):
-		fx.add_ring(e.global_position, br * d.cue_ring_k, d.cue_time, d.cue_color)
 	var to := (target.global_position - e.global_position) if target and is_instance_valid(target) else Vector2.RIGHT
+	WeaponCueFx.play(e, fx, d, to)
 	var chest := e.global_position + Vector2(0, (e.data.sprite_offset.y if e.data else -24.0) * EnemySprite.look(e) * 0.6)
 	fx.add_slash(chest, chest + to.normalized() * br * d.cue_glint_len, d.cue_glint_width, d.cue_time, d.cue_color)
 
