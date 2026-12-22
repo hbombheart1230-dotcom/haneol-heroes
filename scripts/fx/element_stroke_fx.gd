@@ -137,7 +137,7 @@ func _attach() -> void:
 	m.set_shader_parameter("front_ink", r.front_ink)
 	m.set_shader_parameter("ink", r.ink)
 	m.set_shader_parameter("noise_uv", r.noise_uv)
-	m.set_shader_parameter("tail_dry", 0.5)
+	m.set_shader_parameter("tail_dry", 0.0 if data and data.whole_fade else 0.5)
 	m.set_shader_parameter("erode_gain", r.erode_gain)
 	m.set_shader_parameter("reveal", 1.0)
 	m.set_shader_parameter("erode", 0.0)
@@ -193,7 +193,11 @@ func _process(delta: float) -> void:
 	_t += delta
 	var m := material as ShaderMaterial
 	if m:
-		m.set_shader_parameter("erode", clampf((age() - data.draw_on - data.hold) / maxf(data.dry, 0.001), 0.0, 1.0))
+		var e := clampf((age() - data.draw_on - data.hold) / maxf(data.dry, 0.001), 0.0, 1.0)
+		if data.whole_fade:  # 통째 사라짐: 갉지 않고 옅어짐 (꼬리 마름도 끔, _attach)
+			modulate.a = 1.0 - e
+		else:
+			m.set_shader_parameter("erode", e)
 	if age() >= data.life():
 		queue_free()
 	queue_redraw()

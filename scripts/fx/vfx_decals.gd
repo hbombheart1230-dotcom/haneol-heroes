@@ -31,6 +31,8 @@ var paint_rank: float = -1.0:
 		if pieces:
 			pieces.paint_rank = v
 var _glow_top_drawn: bool = false
+## 잡음에 갉히지 않고 알파로 통째 사라지는 그림 층 (SkillVfxData.whole_fade, 12-22 묵포공 벌).
+var _whole: VfxWholeFade
 
 
 func _init(p_feel: CombatFeelData = null) -> void:
@@ -78,6 +80,7 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	_sweep.material = paint
 	_sweep.draw.connect(_draw_sweep)
 	add_child(_sweep)
+	_whole = VfxWholeFade.attach(self, mat)
 
 
 func count() -> int:
@@ -199,6 +202,7 @@ func _process(delta: float) -> void:
 		_glow_top_drawn = not _strips.is_empty()
 	redraw_if(_stroke, busy)
 	redraw_if(_sweep, busy)
+	redraw_if(_whole, busy)
 	pieces.rings_busy = not _rings.is_empty()  # 붓 고리는 조각 층의 먹 노드에 그린다 (자식 VfxPieces가 다음에 돈다)
 
 
@@ -251,23 +255,27 @@ func _shape(it: Dictionary) -> Vector3:
 func _draw() -> void:
 	var feet := BossClearView.feet(self)  # 우두머리 발밑 고리를 오래 덮지 않게 (BossClearView)
 	for it in _items:
-		var d: SkillVfxData = it["data"]
-		var sh := _shape(it)
-		if not feet.is_empty():
-			sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data(), d.band_inner_uv),
-				BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
-		if StrokeReveal.wants(d, float(it["t"])):
-			continue  # 칠함 층에서 (_draw_stroke)
-		var b := float(it["bright"])
-		var tex := d.decal_at(float(it["t"]))
-		if tex == null:
-			continue
-		draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
-		draw_texture_rect(tex, Rect2(Vector2.ONE * -sh.y * 0.5, Vector2.ONE * sh.y), false, d.ink_color(b, sh.z))
+		if not (it["data"] as SkillVfxData).whole_fade:  # 통째 사라짐 그림은 _whole 층 (VfxWholeFade)
+			draw_item(self, it, feet)
 	for s in _strips:
 		_draw_strip(s)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
+
+## 그림 하나 (to = 이 층 또는 _whole 층). feet = 우두머리 발밑 (BossClearView).
+func draw_item(to: CanvasItem, it: Dictionary, feet: Array) -> void:
+	var d: SkillVfxData = it["data"]
+	var sh := _shape(it)
+	if not feet.is_empty():
+		sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data(), d.band_inner_uv),
+			BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
+	if StrokeReveal.wants(d, float(it["t"])):
+		return  # 칠함 층에서 (_draw_stroke)
+	var tex := d.decal_at(float(it["t"]))
+	if tex == null:
+		return
+	to.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
+	to.draw_texture_rect(tex, Rect2(Vector2.ONE * -sh.y * 0.5, Vector2.ONE * sh.y), false, d.ink_color(float(it["bright"]), sh.z))
 
 
 ## 칠함 층: 나온 지 draw_on이 안 된 그어짐 그림 조각 (꼭짓점 알파 = 칠함 진행, ink_decal reveal_mode).

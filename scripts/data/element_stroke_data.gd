@@ -28,6 +28,8 @@ extends Resource
 ## 칼 닿은 뒤 마를 때까지 굵기가 이 몫까지 가늘어짐 (빨리 식는 칼바람, Codex 12-20).
 @export var thin_to: float = 1.0
 @export var dry: float = 0.36
+## 켜면 마를 때 잡음 갉음 없이 획 전체가 알파로 옅어짐 (12-22 묵포공 벌 띠). 끄면 지금대로.
+@export var whole_fade: bool = false
 ## 칼 닿은 뒤 획 전체가 쓸어 가는 쪽으로 더 나아감 (rad, travel_time초 동안 ease-out) — 바람이 지나가는 움직임 (Codex 12-20).
 @export var travel: float = 0.0
 @export var travel_time: float = 0.132
