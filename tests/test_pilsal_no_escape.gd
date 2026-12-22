@@ -19,7 +19,7 @@ func _miss_far_away(small: bool) -> float:
 	while last.follow_up:
 		last = last.follow_up
 	var seen := b.attack.strikes
-	var cut := 0.0
+	var cut := -1.0  # 안 치고 끝나면 -1
 	for i in 60 * 16:
 		if b.attack.data == last and b.attack.state == EnemyAttack.State.WINDUP and b.attack._timer < 0.1:
 			player.global_position = b.global_position + Vector2(0, 900)
@@ -42,6 +42,55 @@ func test_missing_the_bamboo_always_hits_even_far_away_and_dashing() -> void:
 ## 작은 필살은 지금처럼 범위 밖으로 내달으면 산다.
 func test_the_small_one_is_still_dodged() -> void:
 	assert_float(_miss_far_away(true)).is_equal(0.0)
+
+
+## 못 숨고 걸어 멀리 도망가 필살이 접혀도 마지막 낫 피해 그대로 맞는다 (되돌아간 평소 공격의 피해가 아니라).
+func test_running_away_after_missing_still_takes_the_last_blow() -> void:
+	var b := _open(_mantis())
+	for i in 60 * 7:
+		if b.has_meta(BossPilsalAnswer.SURE):
+			break
+		_step(b)
+		player.health.current = player.health.max
+	assert_bool(b.has_meta(BossPilsalAnswer.SURE)).is_true()
+	player.global_position = b.global_position + Vector2(0, 2000)
+	assert_int(PilsalLateBlow.last_damage(b, player)).is_equal(roundi(player.health.max * 0.34))
+	BossBigBeat.of(b)._abort(b.attack, true, true)
+	assert_int(PilsalLateBlow.last_damage(b, player)).is_equal(roundi(player.health.max * 0.34))
+	PilsalLateBlow._land(weakref(b), PilsalLateBlow.last_damage(b, player), true)
+	assert_int(player.health.max - player.health.current).is_equal(roundi(player.health.max * 0.34))
+	_drop()
+
+
+## 창 끝 바로 앞에 숨었으면 다 셀 때까지 기다려 준다 (막힌 것으로 보이는데 맞지 않게). 나가면 바로 끝난다.
+func test_hiding_at_the_last_moment_counts() -> void:
+	for stay: bool in [true, false]:
+		var b := _open(_mantis())
+		var a := PilsalLureAnswer.of(b)
+		var end := float(b.get_meta(BossPilsalAnswer.UNTIL))
+		player.global_position = a.home + Vector2(0, -60)
+		while now < end - 0.3:
+			_step(b)
+		player.global_position = PilsalLureAnswer.hide_at(a.home, a.spots[0], a.data)
+		_step(b, 24)
+		assert_bool(BossPilsalAnswer.answering(b)).override_failure_message("숨은 채 %s: 창이 기다림" % stay).is_true()
+		if not stay:
+			player.global_position = a.home + Vector2(0, -60)
+		_step(b, 30)
+		assert_bool(a.caught >= 0).override_failure_message("숨은 채 %s" % stay).is_equal(stay)
+		assert_bool(b.has_meta(BossPilsalAnswer.SURE)).is_equal(not stay)
+		_drop()
+
+
+## 숨을 자리가 전장 밖인 대숲은 고르지 않는다.
+func test_hide_spots_are_walkable() -> void:
+	var d := BossPilsalAnswer.data_of(_open(_mantis(), false, false))
+	_drop()
+	var wall := PackedVector2Array([Vector2(-900, -900), Vector2(900, -900), Vector2(900, 200), Vector2(-900, 200)])  # 아래가 막힘
+	var pts := PilsalLureAnswer.choose(Vector2.ZERO, Vector2(0, 120), d, Rect2(), wall)
+	assert_int(pts.size()).is_equal(2)
+	for q in pts:
+		assert_bool(WalkArea.contains(wall, PilsalLureAnswer.hide_at(Vector2.ZERO, q, d))).is_true()
 
 
 ## 한 번에 죽일 만큼은 아니다: 마지막 낫 몫 (보통·어려움·지옥).

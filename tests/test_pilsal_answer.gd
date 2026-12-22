@@ -269,7 +269,7 @@ func test_jungnim_lure_frame() -> void:
 			var hero := boss_at + Vector2.from_angle(deg_to_rad(deg)) * 120.0
 			var pts := PilsalLureAnswer.choose(boss_at, hero, d, view)
 			assert_int(pts.size()).override_failure_message("%s %d" % [boss_at, deg]).is_equal(2)
-			assert_float(pts[0].distance_to(pts[1])).override_failure_message("%s %d" % [boss_at, deg]).is_greater(PilsalLureAnswer.APART - 1.0)  # 둘로 보이게
+			assert_float(pts[0].distance_to(pts[1])).override_failure_message("%s %d" % [boss_at, deg]).is_greater(d.lure_art_px * 0.95)  # 둘로 보이게
 			for p in pts:
 				assert_bool(PilsalLureAnswer.blocks(boss_at, hero, p, d)).is_false()  # 처음부터 막아 주지 않는다
 

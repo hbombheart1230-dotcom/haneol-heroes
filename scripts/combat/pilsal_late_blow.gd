@@ -12,7 +12,7 @@ static func start(e: Enemy) -> bool:
 	if e == null or not is_instance_valid(e) or not e.has_meta(BossPilsalAnswer.MUST_HIT) or not (PilsalRange.active(e) or e.has_meta(BossPilsalAnswer.SURE)) or not e.is_inside_tree():
 		return false
 	var p := MetaRef.valid(e.target) as Player
-	var dmg: int = e.attack.damage_for(p) if e.attack and p else 0
+	var dmg := last_damage(e, p)
 	e.set_meta(LATE, true)
 	PilsalRange.lock_now(e)
 	var sure := e.has_meta(BossPilsalAnswer.SURE)  # 못 나가는 필살: 멀리 가도 맞는다
@@ -20,6 +20,19 @@ static func start(e: Enemy) -> bool:
 	var ref: WeakRef = weakref(e)
 	TickDelay.after(e, (f.pilsal_range_lock if f else 0.8) + 0.05, func() -> void: _land(ref, dmg, sure))  # 판 시계 (TickDelay — 시뮬·멈춤 따름)
 	return true
+
+
+## 필살 마지막 타의 피해. 접힐 때 e.attack.data는 이미 평소 공격으로 돌아가 있어서 (피해 0인 자세·징일 수도) 그것을 쓰면 안 된다 (12-23 검토).
+static func last_damage(e: Enemy, p: Player) -> int:
+	var b := BossBigBeat.of(e)
+	if p == null or e.attack == null:
+		return 0
+	var last: EnemyAttackData = b.data.attack if b else e.attack.data
+	for i in 8:
+		if last == null or last.follow_up == null:
+			break
+		last = last.follow_up
+	return BossFrame.hit_damage(e, last, p)
 
 
 static func _land(ref: WeakRef, dmg: int, sure := false) -> void:

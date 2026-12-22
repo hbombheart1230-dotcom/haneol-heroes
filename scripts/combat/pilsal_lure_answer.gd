@@ -10,6 +10,7 @@ const APART := 230.0  # 대숲 둘 사이 (px, 큰 대숲은 apart)
 var boss: Enemy
 var data: PilsalAnswerData
 var spots := PackedVector2Array()
+var area := PackedVector2Array()  # 걸을 수 있는 곳 (숨을 자리가 벽 속이면 안 됨)
 var home := Vector2.ZERO  # 벼르는 동안 대장은 안 움직인다 (겨눔 줄이 읽히게)
 var hid := -1  # 지금 막아 주는 대숲
 var hid_for := 0.0
@@ -39,7 +40,11 @@ static func start(e: Enemy, d: PilsalAnswerData, window: float) -> void:
 	if d.lure_shift_deg > 0.0:
 		run.shift_at = run.last + window * d.lure_shift_at
 	var hero := BossFlagFar.fight_center(e)
-	run.spots = choose(e.global_position, hero, d, BossPilsalAnswer.view_rect())
+	var p := MetaRef.valid(e.target) as Player
+	run.area = p.walk_area if p else PackedVector2Array()
+	run.spots = choose(e.global_position, hero, d, BossPilsalAnswer.view_rect(), run.area)
+	if run.spots.is_empty():  # 설 곳이 다 전장 밖: 예전처럼 화면만 보고
+		run.spots = choose(e.global_position, hero, d, BossPilsalAnswer.view_rect())
 	var sp := e.get_parent() as EnemySpawner
 	for i in run.spots.size():
 		if sp:
@@ -54,12 +59,12 @@ static func apart(d: PilsalAnswerData) -> float:
 
 
 ## 순수: 대숲 자리 — 대장 둘레 lure_gap, 뒤에 설 자리까지 화면 안, 처음부터 영웅을 가려 주지 않는 곳, 서로 가장 멀리.
-static func choose(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, r: Rect2) -> PackedVector2Array:
+static func choose(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, r: Rect2, walk := PackedVector2Array()) -> PackedVector2Array:
 	var off := d.lure_off_deg
-	var out := _pick(boss_at, hero, d, _open_spots(boss_at, hero, d, r, off))
+	var out := _pick(boss_at, hero, d, _open_spots(boss_at, hero, d, r, off, walk))
 	while off > 40.0 and (out.size() < d.count or (out.size() > 1 and out[0].distance_to(out[1]) < apart(d))):  # 전장 구석: 모자라거나 붙으면 영웅 쪽도 조금씩
 		off -= 15.0
-		out = _pick(boss_at, hero, d, _open_spots(boss_at, hero, d, r, off))
+		out = _pick(boss_at, hero, d, _open_spots(boss_at, hero, d, r, off, walk))
 	return out
 
 
@@ -80,7 +85,7 @@ static func _pick(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, all: Pac
 	return out
 
 
-static func _open_spots(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, r: Rect2, off: float) -> PackedVector2Array:
+static func _open_spots(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, r: Rect2, off: float, walk: PackedVector2Array) -> PackedVector2Array:
 	var all := PackedVector2Array()
 	var hero_way := (hero - boss_at).normalized()
 	for i in 24:
@@ -88,9 +93,16 @@ static func _open_spots(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, r:
 		var p := boss_at + way * d.lure_gap
 		if absf(way.angle_to(hero_way)) < deg_to_rad(off):
 			continue
+		if not WalkArea.contains(walk, hide_at(boss_at, p, d)):
+			continue
 		if r.size == Vector2.ZERO or r.has_point(p + way * (d.lure_behind * 0.5 + 20.0)):
 			all.append(p)
 	return all
+
+
+## 순수: 대숲 뒤 숨을 자리 (고리가 뜨는 곳).
+static func hide_at(boss_at: Vector2, bamboo: Vector2, d: PilsalAnswerData) -> Vector2:
+	return bamboo + (bamboo - boss_at).normalized() * d.lure_behind * 0.5
 
 
 ## 순수: 이 대숲이 겨눔 줄을 막나 — 영웅이 대숲 뒤쪽 lure_behind 안, 줄에서 lure_px 안.
@@ -122,8 +134,12 @@ func tick() -> void:
 		if blocks(home, p.global_position, spots[i], data):
 			hid = i
 	hid_for = hid_for + dt if hid >= 0 and hid == was else 0.0
-	if now >= lock_at and hid >= 0 and hid_for >= data.lure_stand:
-		_catch(p, now)
+	if now >= lock_at and hid >= 0:
+		if hid_for >= data.lure_stand:
+			_catch(p, now)
+		else:  # 창 끝에 막 숨었다: 막힌 것으로 보이는데 맞지 않게, 숨은 채면 다 셀 때까지 기다린다 (나가면 바로 끝, 12-23 검토)
+			boss.set_meta(BossPilsalAnswer.UNTIL, maxf(float(boss.get_meta(BossPilsalAnswer.UNTIL, now)), now + 0.1))
+			BossPilsalAnswer.hold_back(boss, 0.15)
 
 
 ## 창 중간에 한 번: 영웅에게 가까운 대숲을 끼고 돌아 선다 (겨눔 획이 함께 돌아 숨은 자리를 옮겨야 함).
@@ -141,6 +157,10 @@ func _shift(p: Player, now: float) -> void:
 		if hides(shift_to, p.global_position):  # 돌아 선 자리가 저절로 숨겨 주면 반대쪽으로
 			var other := mirror(shift_to, near, home)
 			if not hides(other, p.global_position) and (view.size == Vector2.ZERO or view.has_point(other)):
+				shift_to = other
+		if not WalkArea.contains(area, hide_at(shift_to, near, data)):  # 돌아 선 뒤 숨을 자리가 벽 속이면 반대쪽으로
+			var other := mirror(shift_to, near, home)
+			if WalkArea.contains(area, hide_at(other, near, data)):
 				shift_to = other
 		var sp := boss.get_parent() as EnemySpawner
 		if sp:
