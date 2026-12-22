@@ -223,3 +223,16 @@ func test_button_redraws_only_on_change() -> void:
 	b._process(0.016)
 	await await_idle_frame()
 	assert_int(draws[0]).is_equal(after)
+
+
+## 모바일: 터치가 마우스로도 에뮬레이션된다 (project.godot emulate_mouse_from_touch 기본 켬) — 그 마우스 쪽은 무시해 같은 누름이 두 번 들어오지 않는다.
+func test_emulated_mouse_from_touch_is_ignored() -> void:
+	var b: AllyCallButton = auto_free(AllyCallButton.new())
+	add_child(b)
+	b._press_index = 0  # 터치 누름이 정한 손가락
+	var m := InputEventMouseButton.new()
+	m.button_index = MOUSE_BUTTON_LEFT
+	m.pressed = true
+	m.device = InputEvent.DEVICE_ID_EMULATION
+	b._input(m)
+	assert_int(b._press_index).is_equal(0)
