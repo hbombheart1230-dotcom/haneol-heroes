@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _ending >= 0.0:
 		_ending += delta
-	if _ending > (LINGER if _lit >= 0.0 else 0.35):
+	if _ending > (LINGER if _lit >= 0.0 else 0.35) or (_ending < 0.0 and not is_instance_valid(boss)):
 		queue_free()
 		return
 	queue_redraw()

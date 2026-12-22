@@ -62,11 +62,13 @@ func test_dash_pulls_the_arrow_to_the_beacon() -> void:
 	p._since_dash_start = 5.0
 	a.tick(e)
 	_arrow(r[1], p, Vector2(0, -150))
+	e.set_meta(BossPilsalAnswer.UNTIL, EnemyAttack.now_sec() + 0.05)
 	p.dash = DashCharges.new(2, 1.0)
 	assert_bool(p.request_dash((a.spot - p.global_position).normalized())).is_true()
 	a.tick(e)
 	assert_bool(a.caught()).is_true()
 	assert_float(a.lit_at).is_less(a.caught_at + 1.0)
+	assert_float(float(e.get_meta(BossPilsalAnswer.UNTIL))).is_greater(a.lit_at)  # 창 끝에 끌어도 불이 붙는다
 	PilsalBeaconAnswer.clear(e)
 
 

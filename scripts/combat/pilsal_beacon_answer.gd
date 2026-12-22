@@ -88,6 +88,8 @@ func tick(e: Enemy) -> void:
 	from = arrow.global_position
 	caught_at = EnemyAttack.now_sec()
 	lit_at = caught_at + from.distance_to(spot) / FLY
+	if e.has_meta(BossPilsalAnswer.UNTIL):  # 창 끝에 맞게 끌었으면 불이 붙을 때까지 창을 기다린다 (12-23 검토)
+		e.set_meta(BossPilsalAnswer.UNTIL, maxf(float(e.get_meta(BossPilsalAnswer.UNTIL)), lit_at + 0.1))
 	arrow.queue_free()
 	p.register_evade(false, true)
 	if Feedback.instance:
