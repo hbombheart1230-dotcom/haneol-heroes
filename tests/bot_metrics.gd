@@ -129,7 +129,7 @@ static func _hurt(amount: int) -> void:
 		live.append({"name": String(_live[a][0]), "ended": not (a.state == EnemyAttack.State.WINDUP and a.windup_left() > 0.05),
 			"has": a.contains(pos), "mark": _in_marks_of(_live[a][1], pos), "dist": a.aim_origin.distance_to(pos)})
 	var name := real_name(_player.hit_log.final_cause if _player.hit_log else &"", _player.hit_log.src if _player.hit_log else null, pos)
-	if _late_on and is_instance_valid(_boss) and not _boss.has_meta(&"pilsal_late_blow"):  # 늦은 필살 타 (PilsalLateBlow: 표시를 지우고 바로 침 — 원인이 평소 공격으로 적힘, astra 12-23 7번)
+	if _late_on and is_instance_valid(_boss) and not _boss.has_meta(&"pilsal_late_blow") and not name.begins_with("stage:"):  # 같은 틱의 바닥 틱은 늦은 타가 아니다 (astra 2차)  # 늦은 필살 타 (PilsalLateBlow: 표시를 지우고 바로 침 — 원인이 평소 공격으로 적힘, astra 12-23 7번)
 		_late_on = false
 		name = BotAttr.late_name(String(_boss.data.id) if _boss.data else "?")
 	_c["attr_same" if BotAttr.same(BotAttr.guess(live), name) else "attr_diff"] += 1

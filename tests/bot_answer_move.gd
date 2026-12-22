@@ -83,7 +83,7 @@ static func _lob(boss: Enemy, p: Player, now: float) -> bool:
 	if g.is_empty():
 		return false
 	if not noticed("lob%d" % gi, [BotAnswer.windows, gi], now):
-		return true  # 침이 뜬 것을 아직 못 알아챘다: 답을 푸는 중이라 대장에 붙지는 않는다
+		return false  # 침이 뜬 것을 아직 못 알아챘다: 평소대로 싸운다
 	var spot: Vector2 = g["spot"]
 	var left := float(g["land"]) + t_err([BotAnswer.windows, gi]) - now  # 보이는 그림으로 어림한 남은 때 (받는 창 길이는 모름)
 	var at := _go(p, spot, l.data.lob_radius * STAND, left > LOB_FAR)  # 늦으면 내닫기를 아낀다 (되받는 데 써야 함)
@@ -139,7 +139,7 @@ static func _lasso(boss: Enemy, p: Player, now: float) -> bool:
 	_lasso_turn += angle_difference(_lasso_ang, off.angle())
 	_lasso_ang = off.angle()
 	if not noticed("lasso%d" % BotAnswer.windows, [BotAnswer.windows, 0], now):
-		return true  # 걸린 것을 아직 못 알아챘다
+		return false  # 걸린 것을 아직 못 알아챘다: 평소대로 싸운다
 	var out := off.normalized()
 	var along := out.orthogonal() * _lasso_side
 	var ahead := boss.global_position + out.rotated(-0.5 * _lasso_side) * 222.0

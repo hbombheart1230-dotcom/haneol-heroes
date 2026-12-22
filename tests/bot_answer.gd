@@ -18,8 +18,11 @@ static var _open := false
 static var _open_at := 0.0
 static var _knows_now := false
 static var _went_now := false
-## 이 창의 답을 안내 글을 읽어 알았다 (reader 손): 알아보는 시간이 READ_SEC.
+## 이 창의 답을 안내 글을 읽어 알았다 (reader 손): 글이 READ_SEC 떠 있은 뒤에야 안 창이 된다 (astra 2차: 그 전에 풀렸으면 모르고 푼 것).
 static var _read_now := false
+static var _read_tried := false
+static var _hint_at := INF
+static var _roll := 0.0
 static var _hints := 0
 static var _ok0 := 0
 static var _bad0 := 0
@@ -29,8 +32,12 @@ static var per := {}
 static var still_hold := 0
 static var still_release := 0
 static var _still_marked := false
-## 이 틱에 치지 않는 답(낙관·침)으로 움직이는 중 (BotDecision이 대장에 붙기·내닫아 치기를 쉰다).
-static var moving := false
+## 이 틱의 이동을 답 풀이가 맡았다 (낙관·침·대숲·올가미·봉화 — BotDecision이 대장에 붙기·내닫아 치기를 쉰다). 서서 기다리는 것도 포함.
+static var solving := false
+## 그 답 풀이로 (답 물체·군기로 걷기 포함) 실제로 걷는 중 = 엄지가 이동에 묶임 (astra 2차: '푸는 중'과 '움직이는 중'을 가른다 — 서서 기다리면 평소대로 친다).
+static var walking := false
+## 답 풀이 틱 셈: [걷는 틱, 서서 기다린 틱, 기다리며 낸 탭] (기다리는 동안 정말 치는지 본다).
+static var solve := [0, 0, 0]
 ## 게임 기록의 마지막 값 (대장이 사라진 뒤에도 [bot] 줄에 남게).
 static var seen := {"ok": 0, "fail": 0, "small": 0, "c_ok": 0, "c_miss": 0, "kind": "none"}
 
@@ -44,7 +51,12 @@ static func reset() -> void:
 	still_release = 0
 	_still_marked = false
 	_read_now = false
+	_read_tried = false
+	_hint_at = INF
 	_hints = 0
+	solving = false
+	walking = false
+	solve = [0, 0, 0]
 	BotAnswerMove.reset()
 	_open = false
 	_knows_now = false
@@ -72,6 +84,17 @@ static func read(hint: bool, roll: float, read_p: float) -> bool:
 	return hint and roll < read_p
 
 
+## 순수 (시험용): 글이 READ_SEC 떠 있은 그 틱에 읽기가 '안 창'을 만드는가 — 그 전에 이미 판정이 났으면 (모르고 풂·당함) 아니고,
+## 돌진 반격 창(시마즈)은 읽어도 할 행동이 없어 아니다 (표에 '읽기 효과 없음').
+static func read_takes(roll: float, read_p: float, judged: bool, counter_kind: bool) -> bool:
+	return not judged and not counter_kind and roll < read_p
+
+
+## 순수 (시험용): 엄지가 이동에 묶였나 = 이동 입력이 있다.
+static func thumb(move_input: Vector2) -> bool:
+	return move_input.length_squared() > 0.0001
+
+
 ## 군기를 창 밖에서 미리 꺾는가: 답을 아는 손만 (rare는 창 안에서만 — 미리 꺾는 것은 '아는' 행동).
 static func pre_break(mode: String, failed: int) -> bool:
 	return mode == "always" or (mode in ["after_fail", "read"] and failed >= 1)
@@ -81,7 +104,8 @@ static func pre_break(mode: String, failed: int) -> bool:
 static func tick(boss: Enemy, p: Player, now: float, move: bool) -> Enemy:
 	if boss == null or not is_instance_valid(boss):
 		return null
-	moving = false
+	solving = false
+	walking = false
 	_read(boss)
 	var mode := BotHands.s("answer")
 	var failed := int(seen["fail"]) + int(seen["c_miss"])
@@ -93,12 +117,24 @@ static func tick(boss: Enemy, p: Player, now: float, move: bool) -> Enemy:
 		windows += 1
 		_open_at = now
 		_went_now = false
-		var roll := BotRng.f(&"answer", [windows])
-		_read_now = mode == "read" and failed < 1 and read(hints > _hints, roll, BotProfile.read_p())
-		_knows_now = knows(mode, failed, roll, hints > _hints, BotProfile.read_p())
+		_roll = BotRng.f(&"answer", [windows])
+		_read_now = false
+		_read_tried = false
+		_hint_at = INF
+		_knows_now = knows(mode, failed, _roll)  # 읽는 손도 여는 순간엔 '당한 뒤'만 — 읽어서 아는 것은 아래에서 1초 뒤
 		known += 1 if _knows_now else 0
 		_ok0 = int(seen["ok"]) + int(seen["c_ok"])
 		_bad0 = failed
+	if big:
+		if _hint_at == INF and hints > _hints:
+			_hint_at = now
+		if mode == "read" and not _knows_now and not _read_tried and now - _hint_at >= BotProfile.READ_SEC:
+			_read_tried = true
+			var judged := int(seen["ok"]) + int(seen["c_ok"]) > _ok0 or failed > _bad0
+			if read_takes(_roll, BotProfile.read_p(), judged, PilsalCounterAnswer.on(boss)):
+				_knows_now = true
+				_read_now = true
+				known += 1
 	if _open and not big:
 		_close()
 	if not big:
@@ -111,19 +147,24 @@ static func tick(boss: Enemy, p: Player, now: float, move: bool) -> Enemy:
 			_went_now = true
 			went += 1
 		if BotAnswerMove.tick(boss, p, now):
-			moving = true
+			solving = true
+			walking = thumb(p.move_input)
+			solve[0 if walking else 1] += 1
 			if not _went_now:
 				_went_now = true
 				went += 1
 			return null
 		var t := SimAnswerWalk.tick(boss, p, true)
 		if t:
+			walking = thumb(p.move_input)  # 답 물체로 걷는 중 (닿아 서면 친다)
 			if not _went_now:
 				_went_now = true
 				went += 1
 			return t
 	if pre_break(mode, failed) or OS.get_environment("HH_AP_FLAG") == "1":
-		return SimAnswerWalk.flag_tick(boss, p, true)
+		var f := SimAnswerWalk.flag_tick(boss, p, true)
+		walking = f != null and thumb(p.move_input)  # 군기로 걷는 중
+		return f
 	return null
 
 
@@ -145,9 +186,9 @@ static func _reflect(boss: Enemy, p: Player) -> bool:
 	return false
 
 
-## 이 창을 알아보고 움직이기까지 (초): 읽어서 안 창은 글이 READ_SEC 떠 있은 뒤, 아니면 그 손의 react 최대 + ANSWER_READ.
+## 이 창을 알아보고 움직이기까지 (초): 읽어서 안 창은 안 순간부터 (글이 READ_SEC 떠 있은 뒤에야 안 창이 됨), 아니면 그 손의 react 최대 + ANSWER_READ.
 static func delay() -> float:
-	return BotProfile.READ_SEC if _read_now else float(BotHands.P["react"][1]) + BotProfile.ANSWER_READ
+	return 0.0 if _read_now else float(BotHands.P["react"][1]) + BotProfile.ANSWER_READ
 
 
 ## 창이 닫혔다: 그 창의 판정을 안 창/모른 창으로 나눠 센다 (게임 기록의 답함·못 함이 창 동안 늘었나).
@@ -206,5 +247,5 @@ static func still_charge(boss: Enemy, charge: SimCharge, sim: BossSim, off: bool
 ## [bot] 줄 칸.
 static func report() -> Dictionary:
 	var d := seen.duplicate()
-	d.merge({"windows": windows, "known": known, "went": went, "per": per, "still_hold": still_hold, "still_release": still_release, "read_p": BotProfile.read_p()})
+	d.merge({"windows": windows, "known": known, "went": went, "per": per, "still_hold": still_hold, "still_release": still_release, "read_p": BotProfile.read_p(), "solve": solve})
 	return d

@@ -98,7 +98,7 @@ func test_pilsal_cut_cause_at_close() -> void:
 	assert_float(BotPilsalLog.window_len("counter", 0.0, 0.0, 9.0)).is_equal(9.0)
 
 
-## 한 엄지 (astra 2번): 답을 풀러 움직이는 동안만 묶인다 — 피하는 중이면 피하기가 먼저.
+## 한 엄지 (astra 2번): 답을 풀러 걷는 동안만 묶인다 — 피하는 중이면 피하기가 먼저.
 func test_one_thumb() -> void:
 	assert_bool(BotDecision.one_thumb(true, true, "", false)).is_true()
 	assert_bool(BotDecision.one_thumb(true, false, "", false)).is_false()
@@ -169,4 +169,85 @@ func test_tap_in_counter_window_is_counter() -> void:
 	assert_bool(sim.caster.is_counter_open()).is_true()
 	assert_int(BotDecision.tap_like_player(sim.caster)).is_equal(SkillCaster.Slot.COUNTER)
 	assert_bool(sim.caster.is_counter_open()).is_false()  # 반격이 나가 창이 닫힘
+	sim.free_all()
+
+
+## astra 2차 1번: 엄지는 실제로 걷는 동안만 묶인다. 답 물체로 걷는 길(SimAnswerWalk)도 묶이고, 닿아 서면 풀린다 (평소대로 친다).
+func test_thumb_busy_only_while_walking() -> void:
+	assert_bool(BotAnswer.thumb(Vector2.ZERO)).is_false()
+	assert_bool(BotAnswer.thumb(Vector2.RIGHT)).is_true()
+	assert_bool(BotDecision.one_thumb(true, false, "", false)).is_false()  # 푸는 중이어도 서 있으면 안 묶임
+	var sim := _scene()
+	await sim.setup(_elite(), 11)
+	var was := BotHands.P
+	BotHands.P = BotProfile.of("good")
+	BotAnswer.reset()
+	var b := sim.boss
+	b.set_meta(BossPilsalAnswer.UNTIL, 99.0)
+	b.set_meta(BossPilsalAnswer.TARGETS, [b])  # 답 물체 자리에 대장 몸을 둔다 (걷는 길만 본다)
+	sim.player.global_position = b.global_position + Vector2(0, 200)
+	BotAnswer.tick(b, sim.player, 0.0, true)  # 창이 열림 (알아보는 중)
+	assert_bool(BotAnswer.walking).is_false()
+	assert_object(BotAnswer.tick(b, sim.player, 5.0, true)).is_same(b)
+	assert_bool(BotAnswer.walking).is_true()  # 답 물체로 걷는 중
+	assert_bool(BotAnswer.solving).is_false()
+	assert_bool(BotDecision.one_thumb(true, BotAnswer.walking, "", false)).is_true()
+	sim.player.global_position = b.global_position + Vector2(0, 50)
+	assert_object(BotAnswer.tick(b, sim.player, 5.1, true)).is_same(b)
+	assert_bool(BotAnswer.walking).is_false()  # 닿아 섰다: 친다
+	b.remove_meta(BossPilsalAnswer.UNTIL)
+	b.remove_meta(BossPilsalAnswer.TARGETS)
+	BotHands.P = was
+	sim.free_all()
+
+
+## astra 2차 2번: 읽는 손의 창은 글이 1초 떠 있은 뒤에야 안 창. 그 전에 판정이 났으면 모르고 푼 것, 돌진 반격 창은 읽기 효과 없음.
+func test_reader_known_only_after_one_second() -> void:
+	assert_bool(BotAnswer.read_takes(0.5, 0.7, false, false)).is_true()
+	assert_bool(BotAnswer.read_takes(0.8, 0.7, false, false)).is_false()
+	assert_bool(BotAnswer.read_takes(0.0, 1.0, true, false)).is_false()  # 읽기 전에 이미 풀림
+	assert_bool(BotAnswer.read_takes(0.0, 1.0, false, true)).is_false()  # 돌진 반격
+	var sim := _scene()
+	await sim.setup(_elite(), 11)
+	var was := BotHands.P
+	BotHands.P = BotProfile.of("reader")
+	OS.set_environment("HH_BOT_READ_P", "1")
+	var b := sim.boss
+	for early: bool in [false, true]:
+		BotAnswer.reset()
+		b.set_meta(BossPilsalAnswer.OK, 0)
+		BotAnswer.tick(b, sim.player, 1.0, false)  # 창 밖
+		b.set_meta(BossPilsalAnswer.UNTIL, 99.0)
+		b.set_meta(BossPilsalAnswer.TARGETS, [])
+		b.set_meta(BossPilsalAnswer.HINTS, int(b.get_meta(BossPilsalAnswer.HINTS, 0)) + 1)
+		BotAnswer.tick(b, sim.player, 5.0, false)
+		assert_int(BotAnswer.windows).is_equal(1)
+		assert_int(BotAnswer.known).is_equal(0)
+		if early:
+			b.set_meta(BossPilsalAnswer.OK, 1)  # 0.5초에 우연히 풀림
+		BotAnswer.tick(b, sim.player, 5.9, false)
+		assert_int(BotAnswer.known).is_equal(0)  # 아직 1초가 안 됨
+		BotAnswer.tick(b, sim.player, 6.01, false)
+		assert_int(BotAnswer.known).is_equal(0 if early else 1)
+		b.remove_meta(BossPilsalAnswer.UNTIL)
+		BotAnswer.tick(b, sim.player, 7.0, false)  # 닫힘
+		assert_int(int(BotAnswer.per["blind_ok"])).is_equal(1 if early else 0)
+		assert_int(int(BotAnswer.per["known_none"])).is_equal(0 if early else 1)
+	OS.set_environment("HH_BOT_READ_P", "")
+	b.remove_meta(BossPilsalAnswer.TARGETS)
+	BotHands.P = was
+	sim.free_all()
+
+
+## astra 2차 작은 것: 단계 넘김이 걸려만 있는 것은 phase가 아니다 (phase_wait), 이름이 그대로 까닭으로 간다.
+func test_pilsal_cut_phase_wait() -> void:
+	assert_str(BotPilsalLog.cause(true, "phase_wait")).is_equal("phase_wait")
+	var sim := _scene()
+	await sim.setup(_elite(), 11)
+	sim.boss.set_meta(BossPhases.PENDING, true)
+	assert_str(BotPilsalLog._now(sim.boss)).is_equal("phase_wait")
+	sim.boss.phase_invuln = 0.5
+	assert_str(BotPilsalLog._now(sim.boss)).is_equal("phase")
+	sim.boss.phase_invuln = 0.0
+	sim.boss.remove_meta(BossPhases.PENDING)
 	sim.free_all()

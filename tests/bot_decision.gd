@@ -41,22 +41,23 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	if act == "" and not hz:
 		if ans:
 			target = ans
-		elif boss and (BotAnswer.moving or BotFloorSee.keep_out):
-			if not BotAnswer.moving:  # 고리가 타는 동안 띠 밖에서 기다림 (낙관·침 자리로 가는 중이면 BotAnswerMove가 움직임을 맡음)
+		elif boss and (BotAnswer.solving or BotFloorSee.keep_out):
+			if not BotAnswer.solving:  # 고리가 타는 동안 띠 밖에서 기다림 (낙관·침 자리로 가는 중이면 BotAnswerMove가 움직임을 맡음)
 				p.set_move_input(Vector2.ZERO)
 				p.facing = (boss.global_position - p.global_position).normalized()
 		elif boss:
 			_close_in(bot, boss)
 		else:
 			bot._approach(target)
-		if bot.dash_attack and target and not BotAnswer.moving and not BotFloorSee.keep_out:
+		if bot.dash_attack and target and not BotAnswer.solving and not BotFloorSee.keep_out:
 			bot._dash_attack(target)
 	elif act == "hold" and target:
 		p.set_move_input(Vector2.ZERO)  # 마지막에 내닫을 예고를 알아챘다: 서서 계속 친다 (예전 봇과 같은 버릇, 알아챈 뒤에만)
 		p.facing = (target.global_position - p.global_position).normalized()
 	BotMetrics.walk_step(act == "walk", p)
-	# 한 엄지 (astra 12-23 2번): 답을 풀러 걷는 동안은 그 손가락이 이동에 쓰인다 — 반격·모으기·탭 없음, 쥐고 있던 모으기는 놓는다 (danger)
-	var busy := one_thumb(boss != null, BotAnswer.moving, act, hz)
+	# 한 엄지 (astra 12-23 2번, 2차): 답을 풀러 실제로 걷는 동안만 (낙관·침 자리, 답 물체·군기로) 그 손가락이 이동에 쓰인다 — 반격·모으기·탭 없음,
+	# 쥐고 있던 모으기는 놓는다 (danger). 자리에 닿아 서서 기다리는 동안은 평소대로 친다.
+	var busy := one_thumb(boss != null, BotAnswer.walking, act, hz)
 	var countered := false if busy else SimSkilled.tick(bot.caster)
 	var danger := hz or act == "walk" or busy or bot._standing_danger()
 	if BotHands.CHARGE_BOSS:
@@ -70,12 +71,13 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 			and p.global_position.distance_to(target.global_position) <= bot.tap_range:
 		tap[0] = BossSim.TAP_GAP
 		tap_like_player(bot.caster)
+		BotAnswer.solve[2] += 1 if boss and BotAnswer.solving else 0
 	return true
 
 
 ## 순수 (시험용): 엄지가 답 풀이 이동에 묶였나 — 대장전이고, 답을 풀러 움직이는 중이고, 피하는 중이 아닐 때.
-static func one_thumb(has_boss: bool, answer_moving: bool, act: String, hazard: bool) -> bool:
-	return has_boss and answer_moving and act == "" and not hazard
+static func one_thumb(has_boss: bool, answer_walking: bool, act: String, hazard: bool) -> bool:
+	return has_boss and answer_walking and act == "" and not hazard
 
 
 ## 탭 하나를 사람 손가락과 같은 길로 (astra 12-23 4번, SkillFlow.on_release의 "tap" 갈래 그대로): 반격 창·내닫기 연계가 열려 있으면 그 기술, 아니면 평타 연타.

@@ -1,12 +1,13 @@
 """손 여섯 패널 표 (12-22, docs/design/player_panel.md 16절): 내려받은 아티팩트 폴더들에서 [vs-game]·[bot] 줄을 읽어 대장×손 표를 만든다.
-쓰기: python -I tools/sim/panel_table.py <runs.tsv> <아티팩트 뿌리> [--allow-mixed]   (runs.tsv 줄 = 실행 id <탭> 대장 이름 <탭> 손 <탭> 덧말)
+쓰기: python -I tools/sim/panel_table.py <runs.tsv> <아티팩트 뿌리> [--allow-mixed]   (runs.tsv 줄 = 실행 id <탭> 대장 이름 <탭> 손 <탭> 덧말; 읽는 손은 reader70 / reader100)   ·   시험: --selftest
 섞인 것은 거부한다 (astra 12-23 8번): 봇 판(ver)·손 값이 칸마다 다르거나, 한 씨앗의 [vs-game]과 [bot]이 다른 로그 조각에서 왔거나, 같은 씨앗이 두 조각에 있으면
 표를 내지 않고 끝낸다. 옛 자료를 일부러 볼 때만 --allow-mixed (표 머리에 '섞임'을 적는다).
 읽는 것은 실행마다 <뿌리>/<id>/**/*.txt (tag_lines.txt·merged 제외 — 조각 로그만, 판 줄이 두 번 세이지 않게)."""
 import json, os, re, sys
 from collections import defaultdict
 
-HANDS = ["mash", "sloppy", "human", "dashfirst", "good", "machine"]
+HANDS = ["mash", "sloppy", "human", "reader70", "reader100", "dashfirst", "good", "machine"]
+READ_P = {"reader70": 0.7, "reader100": 1.0}  # 읽는 손은 읽을 확률마다 다른 손 (astra 2차): runs.tsv 손 칸에 reader70 / reader100으로 적는다
 SEEDS = [11 + 7 * k for k in range(12)]
 FLOOR = ("stage:poison", "stage:fire", "stage:frenzy_ring")
 VS = re.compile(r'\[vs-game\] (?:game )?(\S+) miss 0% seed (\d+): (\w+) total ([\d.]+), boss_at ([\d.-]+), boss ([\d.]+), hp (-?\d+)/(\d+), taken (\d+)')
@@ -77,11 +78,17 @@ def cell(games, hand, det_run=False):
         bad.append("씨앗 %d/12" % n)
     if dup and not det_run:
         bad.append("겹친 줄 %d" % dup)
+    if hand == 'reader':
+        mix.append("reader는 읽을 확률을 밝혀 적는다 (reader70 / reader100)")
     for g in gs:
-        if ("bot=%s " % hand) not in g['head'] + " " or "over=none" not in g['head']:
+        if ("bot=%s " % ('reader' if hand in READ_P else hand)) not in g['head'] + " " or "over=none" not in g['head']:
             bad.append("손·덮어쓰기 다름")
             break
     b = [g['bot'] for g in gs]
+    rp = sorted(set(x.get('pilsal', {}).get('read_p', -1) for x in b))
+    if hand in READ_P and rp != [READ_P[hand]]:
+        mix.append("읽을 확률이 %s가 아님: %s" % (READ_P[hand], rp))
+    sv = [x.get('pilsal', {}).get('solve') for x in b]
     lost = [g for g in gs if g['result'] == 'LOSE']
     kill = defaultdict(int)   # 진 판에서 받은 피해, 공격별
     last = defaultdict(int)
@@ -119,6 +126,7 @@ def cell(games, hand, det_run=False):
         ok_known=sum(q['per']['known_ok'] for q in ps) if per else sum(okp(q) for q in ps if q.get('known', 0) > 0), pil_hits=pil_hits, per=per, mix=mix,
         fail_known=sum(q['per']['known_fail'] + q['per']['known_none'] for q in ps) if per else None,
         still=(sum(q.get('still_hold', 0) for q in ps), sum(q.get('still_release', 0) for q in ps)),
+        solve=[sum(s[i] for s in sv) for i in range(3)] if all(sv) else None,
         cut=cuts(b), bad=bad, wins=[g['result'] == 'WIN' for _, g in sorted(games.items()) if 'result' in g],
         ok=sum(p.get('ok', 0) + p.get('c_ok', 0) for p in ps), fail=sum(p.get('fail', 0) + p.get('c_miss', 0) for p in ps),
         kind=(ps[0].get('kind', '?') if ps else '?'),
@@ -176,8 +184,45 @@ def verdict(row):
     return v, votes, steady
 
 
+def readers(table, order):
+    """사람 손과 읽는 손 (70% · 100%)의 차이, 대장마다. 답 풀이 틱 (걷는 / 서서 기다린 / 기다리며 낸 탭)도 여기."""
+    if not any(h in table[boss] for boss in order for h in READ_P):
+        return
+    print("\n## 안내 글을 읽으면 달라지나 (human → reader70 → reader100: 이김 · 끝 체력% · 안 창/창 · 알고 풂 · 못 풂 · 필살에 맞음)")
+    for boss in order:
+        r = table[boss]
+        one = lambda c: "%d/%d · %.0f%% · %d/%d · %d · %d · %d" % (c['win'], c['n'], c['hp'], c['known'], c['win_n'], c['ok_known'], c['fail'], c['pil_hits'])
+        note = " — 읽기 효과 없음 (돌진 반격)" if any(r[h]['kind'] == 'counter' for h in READ_P if h in r) else ""
+        print("- %s: %s%s" % (boss, " → ".join("%s %s" % (h, one(r[h])) for h in ["human", "reader70", "reader100"] if h in r), note))
+    print("\n## 답 풀이 틱 (걷는 틱 / 서서 기다린 틱 / 기다리며 낸 탭 — 치지 않는 답: 낙관·침·대숲·올가미·봉화)")
+    for boss in order:
+        cs = ["%s %d/%d/%d" % (h, *table[boss][h]['solve']) for h in HANDS if table[boss].get(h) and table[boss][h]['solve']]
+        print("- %s: %s" % (boss, " | ".join(cs) if cs else "셈 없음"))
+
+
+def selftest():
+    """섞임 거부 시험 (가짜 판): reader70 칸에 100% 판이 끼면 거부, 손 이름 reader만으로는 거부, 맞으면 통과."""
+    def games(ps):
+        g = {'_dup': 0, '_mix': []}
+        for k, p in enumerate(ps):
+            g[SEEDS[k]] = dict(result='WIN', boss_s=60.0, hp=50, hpmax=100, taken=5, src='a', head='bot=reader parts=x+ver=5+over=none',
+                bot=dict(hits=1, walk=0, walk_ok=0, walk_fb=0, walk_hit=0, threat=0, seen=0, dash_all=0, ctr_cast=0, ctr_open=0,
+                    pilsal=dict(read_p=p, kind='counter', solve=[1, 2, 3], per=dict(known_ok=0, known_fail=0, known_none=0, blind_ok=0, blind_fail=0, blind_none=0))))
+        return g
+    assert not cell(games([0.7] * 12), 'reader70')['mix']
+    assert cell(games([0.7] * 12), 'reader70')['solve'] == [12, 24, 36]
+    assert cell(games([0.7] * 11 + [1.0]), 'reader70')['mix']
+    assert cell(games([1.0] * 12), 'reader70')['mix']
+    assert not cell(games([1.0] * 12), 'reader100')['mix']
+    assert cell(games([0.7] * 12), 'reader')['mix']
+    assert cell(games([0.7] * 12), 'human')['bad']
+    print("selftest ok")
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
+    if '--selftest' in sys.argv:
+        return selftest()
     runs, root = sys.argv[1], sys.argv[2]
     allow = '--allow-mixed' in sys.argv[3:]
     table = defaultdict(dict)
@@ -208,7 +253,7 @@ def main():
         sys.exit("섞인 자료라 표를 내지 않음 (--allow-mixed로만):\n" + "\n".join(mixed[:20]))
     if mixed:
         print("**섞임 (--allow-mixed)**: " + "; ".join(mixed[:6]) + "\n")
-    print("봇 판: %s (2 = 첫 표의 봇, 3 = 2 + 불 예고·광폭 고리를 보는 눈, 4 = 12-23 고친 봇: 답 풀이에 사람 한계·한 엄지·mash 탭 길, 5 = 4 + 바닥 눈). 맞은 수·분당 맞음은 큰 타만 — 바닥 틱(늪·불길·광폭 고리)은 따로 칸. '*' = 바닥 셈이 없는 옛 실행이라 분당 맞음에 바닥 틱이 섞임.\n" % " · ".join("v" + v for v in allv))
+    print("봇 판: %s (2 = 첫 표의 봇, 3 = 2 + 불 예고·광폭 고리를 보는 눈, 4 = 12-23 astra 1차로 고친 봇: 답 풀이에 사람 한계·한 엄지·mash 탭 길, 5 = 4 + astra 2차: 걷는 동안만 한 엄지·읽는 손은 1초 뒤에야 안 창, 6 = 5 + 바닥 눈). reader70·reader100 = 읽는 손 (안내 글을 70% / 100%로 알아들음). 맞은 수·분당 맞음은 큰 타만 — 바닥 틱(늪·불길·광폭 고리)은 따로 칸. '*' = 바닥 셈이 없는 옛 실행이라 분당 맞음에 바닥 틱이 섞임.\n" % " · ".join("v" + v for v in allv))
     print("| 대장 | 손 | 판 | 이김 | 싸움 초 | 큰 타 맞은 수 | 바닥 틱 피해/판 (번) | 끝 체력% (지면 0) | 분당 큰 타 광폭 전/후 | 무엇에 졌나 (진 판 피해 몫 위 둘) | 필살: 창 / 안 창 / 모르고 풂 / 알고 풂 / 못 풂 / 필살에 맞음 (마지막 타·늦은 타·침·도토리·불) |")
     print("|---|---|---|---|---|---|---|---|---|---|---|")
     for boss in order:
@@ -218,10 +263,12 @@ def main():
                 continue
             top = " · ".join("%s %d%%" % (k, v) for k, v in c['top']) or "-"
             fz = "%.1f / %s%s" % (c['pre_pm'], ("%.1f" % c['fz_pm']) if c['fz_pm'] is not None else "-", "" if c['has_fl'] else " *")
-            print("| %s | %s | %d%s | %d%s | %.0f | %.1f | %.1f (%.1f) | %.0f | %s | %s | %d / %d / %d / %d / %d / %d (%s) |" % (boss, h, c['n'],
+            note = " — 읽기 효과 없음 (돌진 반격은 읽어도 할 행동이 없음)" if h in READ_P and c['kind'] == 'counter' else ""
+            print("| %s | %s | %d%s | %d%s | %.0f | %.1f | %.1f (%.1f) | %.0f | %s | %s | %d / %d / %d / %d / %d / %d (%s)%s |" % (boss, h, c['n'],
                 (" !! " + ", ".join(c['bad'])) if c['bad'] else "", c['win'],
                 (" (끊김 %d)" % c['timeout']) if c['timeout'] else "", c['secs'], c['hits'], c['fl_dmg'], c['fl_hit'], c['hp'], fz, top,
-                c['win_n'], c['known'], c['ok_blind'], c['ok_known'], c['fail'], c['pil_hits'], c['kind']))
+                c['win_n'], c['known'], c['ok_blind'], c['ok_known'], c['fail'], c['pil_hits'], c['kind'], note))
+    readers(table, order)
     print("\n## 읽기 (16.4)")
     for boss in order:
         v, votes, steady = verdict(table[boss])
