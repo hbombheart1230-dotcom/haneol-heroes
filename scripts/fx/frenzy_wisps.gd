@@ -115,8 +115,8 @@ func _spawn(body: Vector2, loose: bool) -> void:
 static func spot(body: Vector2, which: float, side: float, x: float, y: float, foot_share: float) -> Vector2:
 	var s := -1.0 if side < 0.5 else 1.0
 	if which < foot_share:
-		return Vector2(s * body.x * lerpf(0.85, 1.2, x), -body.y * lerpf(0.0, 0.22, y))
-	return Vector2(s * body.x * lerpf(0.85, 1.08, x), -body.y * lerpf(0.5, 0.72, y))
+		return Vector2(s * body.x * lerpf(0.68, 1.02, x), -body.y * lerpf(0.0, 0.22, y))
+	return Vector2(s * body.x * lerpf(0.7, 0.98, x), -body.y * lerpf(0.5, 0.72, y))
 
 
 func _draw() -> void:
