@@ -97,3 +97,19 @@ func test_summon_in_groggy_stays_within_cap_and_ends_early() -> void:
 	assert_float(float(hp0 - b.health.current)).is_less_equal(f.groggy_cap * b.health.max + 1.0)
 	assert_float(float(hp0 - b.health.current)).is_greater(0.0)
 	assert_bool(BossBreak.broken(b)).is_false()  # 상한에 닿아 그로기가 일찍 끝남
+
+
+## 최대 체력이 groggy_mult로 나눠떨어지지 않아도 (와키 1246 × .3 = 373.8, ×3 → 372) 상한 안에서 일찍 끝난다 (12-22).
+func test_summon_cap_ends_early_for_any_max_hp() -> void:
+	for hp in [2300, 1246, 1000, 997]:
+		var b := _boss()
+		var f := BossFrame.of(b)
+		b.health.max = hp
+		b.health.current = int(hp * 0.69)
+		BossBigBeat.attach(b, b.data.boss_feel.big_beat).tick(0.05)
+		BossBreak.open(b)
+		var hp0 := b.health.current
+		_ctx(true).hit(b, 100000, false)
+		assert_float(float(hp0 - b.health.current)).override_failure_message("체력 %d: 상한 넘음" % hp).is_less_equal(f.groggy_cap * hp + 1.0)
+		assert_bool(BossBreak.broken(b)).override_failure_message("체력 %d: 그로기가 안 끝남" % hp).is_false()
+		b.free()

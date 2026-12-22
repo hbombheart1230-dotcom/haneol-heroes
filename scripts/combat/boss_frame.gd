@@ -167,7 +167,8 @@ static func open_break(e: Enemy, f: BossFrameData) -> float:
 static func on_damage(e: Enemy, f: BossFrameData) -> void:
 	if not e.has_meta(GROGGY) or not BossBreak.broken(e):
 		return
-	if float(e.get_meta(HP0, e.health.current)) - e.health.current >= f.groggy_cap * e.health.max:
+	# 부르기 한 대는 상한 안에서 정수로 잘려 (summon_clamp) 상한에 한 점 못 미칠 수 있다 — 한 점(× groggy_mult)도 더 못 들어가면 닿은 것 (12-22, 체력 1246)
+	if float(e.get_meta(HP0, e.health.current)) - e.health.current > f.groggy_cap * e.health.max - maxf(f.groggy_mult, 1.0):
 		e.set_meta(BossBreak.UNTIL, EnemyAttack.now_sec())  # BossBreak.tick이 끝을 처리
 		e._stun_left = minf(e._stun_left, 0.05)
 
