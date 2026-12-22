@@ -61,7 +61,7 @@ P0 제외: 영웅 4인 전체, 스토리 캠페인, 수집, 장비, 성장, 서�
 ### 보류 항목 (나중에)
 - 출시 전 3D 끄게 되면 3D 영웅 2D 시트 한 번에 다시 굽기 (12-16 사용자: 3D 영웅은 `data/live3d/<영웅>.tres`의 `sheets_frozen` — 3D 동작이 바뀌어도 시트는 그대로)
 - 알려진 시험 순서 누수 (19.2d, 19.2.1에서): `test_gwanggaeto_third_pull::test_pulls_about_px_toward_the_swing`이 관련 lane 전체에서만 실패 (1.25px, 기대 20~26), 혼자는 통과. 와키자카 A의 BossPresence GameTime.stop(타격 멈춤 0.05배·예고 느림)이 GameTime의 static _stop_until_ms(실제 시간)에 남아 다음 스위트로 넘어감 — 그 시험 before()나 공용 훅에서 GameTime 멈춤 상태를 비울 것. 게임에선 보통 타격 멈춤이라 시험만의 문제
-- 새 영웅 디자인(`assets/concept/redesign/heroes`, 2026-11-21)에 맞춰 나중에 따로: 입장 그림(2026-11-24 사용자 그림으로 교체됨) + 앱 아이콘(`tools/art/make_icons.py`가 입장 그림에서 자동). 광개토 이야기 첫 장면(`assets/intro/gwanggaeto/s1.png`)도 옛 디자인. 오프닝 영상은 그 뒤
+- 새 영웅 디자인(`assets/concept/redesign/heroes`, 2026-11-21)에 맞춰 나중에 따로: 입장 그림(2026-11-24 사용자 그림으로 교체됨) + 앱 아이콘(`tools/art/make_app_icon.py`). 광개토 이야기 첫 장면(`assets/intro/gwanggaeto/s1.png`)도 옛 디자인. 오프닝 영상은 그 뒤
 - 강화 카드 그림 12개(기술에 안 묶인 체력·기본 공격·이동·대시 강화)는 기존 그림을 얹은 임시 그림. GPT 그림을 받으면 `assets/concept/upgrade_icons/`에 넣고 `tools/art/make_upgrade_icons.py` 재실행 (프롬프트: `docs/upgrade_icon_prompts.md`)
 
 가벼운 조정·마감 항목. 핵심 단계 진행을 막지 않는다.
@@ -149,7 +149,7 @@ python tools/test/shader_gl_check.py --godot <Godot 콘솔 exe> --self-test  # �
 1. 한 번만: `%APPDATA%\Godot\export_templates\4.7.2.stable\android_source.zip`을 `android/build/`에 풀고, `android/.build_version`에 `4.7.2.stable`을 적고, `android/build/.gdignore`를 만든다 (`android/`는 용량이 커서 깃에서 제외).
 2. 업로드 서명 키는 저장소 밖 `%USERPROFILE%\.haneol-keys\`(`upload.jks`, `upload-key.txt`)에만 둔다. **따로 백업한다.**
 3. 출시 후보 점검: `full` 층 시험 + `python tools/test/shader_gl_check.py --godot <exe>`(셰이더 실제 GL 컴파일 오류 0). 그다음 `powershell -ExecutionPolicy Bypass -File tools/build/export_aab_official.ps1` → `build/android/haneol-heroes.aab` (공식 4.7.2 엔진, 내보내기 설정 "Android Play (AAB)", arm64 + armeabi-v7a; `libs/release` aar를 `android_source.zip`의 공식 것으로 되돌린 뒤 내보낸다). 직접 만든 엔진으로 만들 때는 `export_aab.ps1`. versionCode는 Console에 올리기 직전에만 +1 (versionName 0.4.x 함께). 내보내기 전에 `android/build/src/main/AndroidManifest.xml`에 `android.hardware.screen.portrait` 선택사항 선언을 넣고(세로 고정이 넣는 필수 기능 때문에 Play가 기기를 거르지 않게), 끝에 `tools/build/check_aab_manifest.ps1`로 권한(허용 목록: VIBRATE·Play 결제 BILLING과 결제 라이브러리가 붙이는 INTERNET·ACCESS_NETWORK_STATE)과 필수 기능을 점검한다.
-4. 스토어 대표 그래픽: `assets/store/feature_graphic_1024x500.png` (APK 제외).
+4. 스토어 그림(아이콘 512·대표 그래픽 1024×500): `build/release/store/` (저장소 밖 산출물, 아이콘은 `tools/art/make_app_icon.py`).
 
 ### 커스텀 내보내기 템플릿 (엔진 다이어트)
 

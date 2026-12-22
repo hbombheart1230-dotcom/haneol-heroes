@@ -47,8 +47,8 @@ Play Console에 붙여 넣을 문구와 설문 답변 초안이다. 정책 문�
 
 | 항목 | 규격 | 파일 |
 |---|---|---|
-| 앱 아이콘 | 512×512 PNG | 미정 (정식 아이콘 필요) |
-| 대표 그래픽 | 1024×500 | `assets/store/feature_graphic_1024x500.png` |
+| 앱 아이콘 | 512×512 PNG | `build/release/store/icon_512.png` (`tools/art/make_app_icon.py`) |
+| 대표 그래픽 | 1024×500 | `build/release/store/feature_graphic_1024x500.png` |
 | 휴대전화 스크린샷 | 2~8장, 세로 | 실제 플레이 화면에서 캡처 예정 |
 
 ## 콘텐츠 등급 설문 (IARC) 예상 답변

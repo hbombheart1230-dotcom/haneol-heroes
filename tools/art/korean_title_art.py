@@ -1,8 +1,8 @@
-"""키아트의 영문 로고(HANEOL HEROES)를 덮고 붓글씨 한글 제목을 얹는다 (화면 글자는 모두 한글).
+"""입장 그림(title_bg)에 붓글씨 한글 제목을 얹어 스플래시를 만든다 (화면 글자는 모두 한글).
 
   python tools/art/korean_title_art.py
 글꼴: assets/fonts/DeogonPrincess.ttf (국립한글박물관 덕온공주체, 게임 글꼴과 같다)
-만드는 것: assets/ui/splash.png (450x800, assets/ui/title_bg.png 원본에 제목을 얹음), assets/store/feature_graphic_1024x500.png
+만드는 것: assets/ui/splash.png (450x800, assets/ui/title_bg.png 원본에 제목을 얹음). 스토어 그림은 build/release/store/.
 """
 import os
 
@@ -55,13 +55,6 @@ def main() -> None:
     sp = t.resize((450, 800), Image.LANCZOS)
     sp = title(cover(sp, int(800 * 0.74), 800), int(800 * 0.85), 450 / 720).convert("RGB")
     sp.save(os.path.join(ROOT, "assets/ui/splash.png"), optimize=True)
-    lw = Image.open(os.path.join(ROOT, "assets/concept/keyart/keyart_landscape.png")).convert("RGB")
-    W, H = lw.size
-    ch = int(W * 500 / 1024)
-    y0 = (H - ch) // 2
-    g = lw.crop((0, y0, W, y0 + ch)).resize((1024, 500), Image.LANCZOS)
-    g = title(cover(g, int(500 * 0.58), 580), int(500 * 0.78), 0.62).convert("RGB")  # 아래 끝 번짐은 화면 밖
-    g.save(os.path.join(ROOT, "assets/store/feature_graphic_1024x500.png"), optimize=True)
 
 
 if __name__ == "__main__":
