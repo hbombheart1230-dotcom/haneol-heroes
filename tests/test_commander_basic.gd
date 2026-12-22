@@ -251,3 +251,24 @@ func test_ring_art_ends_with_damage() -> void:
 	var d := load(FrenzyRing.DATA_PATH) as FrenzyRingData
 	assert_float(d.art_time()).is_equal_approx(d.life * d.hit_until, 0.001)
 	assert_float(d.art_time()).is_less(d.every)
+
+
+## 평타 둘 = 부채 하나 + 찌르기 띠 하나 (12-22 사용자): 답이 다르게 (물러나기 / 옆으로). 찌르기 여유는 순신 .12초.
+func test_one_fan_and_one_thrust() -> void:
+	var sw := _row().swings
+	assert_int(sw.size()).is_equal(2)
+	assert_int(sw[0].kind).is_equal(EnemyAttackData.Kind.CONE)
+	assert_int(sw[1].kind).is_equal(EnemyAttackData.Kind.THRUST)
+	assert_float(CommanderBasicData.walk_margin(sw[1], 393.0, _row().react)).is_equal_approx(0.12, 0.01)
+	var l := load("res://data/live3d/noryang_shimazu.tres") as Live3DHeroData
+	for s in sw:
+		assert_bool(l.clip(String(s.live_anim)).has("strike_i")).is_true()
+
+
+## 광폭 빠르기를 거는 길(BossFrenzySwap·BossSpeed.attack_at)이 평타를 건드리지 않는다 (표시가 실제로 붙어 있나).
+func test_swings_keep_their_tell_in_frenzy() -> void:
+	var e := _boss()
+	e.set_meta(BossFrenzy.META, true)
+	for s in e.attack.basic._swings:
+		assert_bool(s.has_meta(BossFrenzySwap.BASIC)).is_true()
+		assert_object(BossFrenzySwap.live(e, s)).is_same(s)
