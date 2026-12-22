@@ -7,6 +7,8 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 출처는 두 판 같은 셈 (tests/hero_dps_spy.gd). 결과 [xcheck-scene] 줄.
 ## 두 모드: rig = 손 틀과 같게 (기술 멈춤 끔, 시간 배율 1로 고정) · game = 게임 그대로 (멈춤 켬, 배율 건드리지 않음 — 참고).
 ## 돌리기 (클라우드): gdunit.yml scripts=res://tools/sim/hero_dps_scene.gd, hh_env=HH_FIXED_FPS=60 (틱 하나 = 게임 1/60초).
+## 해룡참 문 견주기 (12-22 frame-gate): HH_XCHECK_HEROES=yi_sun_sin (영웅 줄이기), HH_XCHECK_ENGINE_CLOCK=1 = 결정 시계(EnemyAttack.clock)를
+## 빼고 게임의 FightClock으로 (휴대폰과 같은 길). [xcheck-gate] 줄 = 마무리(해룡참 시작) 수와 '한 마무리에 한 번' 문이 열린 수.
 
 const Spy := preload("res://tests/hero_dps_spy.gd")
 const Ap := preload("res://tools/sim/game_autopilot.gd")
@@ -38,6 +40,11 @@ var _back_at := -1.0
 var _force_ts := true
 var _extra := 0
 var _choices := 0
+## 해룡참 문 셈: 마무리 수, 문 표시(옛 프레임·새 초 이름 둘 다)가 바뀐 수.
+const GATE_KEYS := [&"yi_storm_frame", &"yi_follow_frame", &"yi_storm_at", &"yi_follow_at"]
+var _finishers := 0
+var _gate_seen := {}
+var _gate_opened := {}
 
 
 func plan() -> Dictionary:
@@ -46,8 +53,11 @@ func plan() -> Dictionary:
 
 func _run() -> void:
 	print("[xcheck-scene] start fixed-fps %s" % OS.get_environment("HH_FIXED_FPS"))
+	var only := OS.get_environment("HH_XCHECK_HEROES")
 	for mode in ["rig", "game"]:
 		for id: String in FIRST:
+			if only != "" and not only.split(",").has(id):
+				continue
 			var sum := 0
 			for s: int in SEEDS:
 				sum += await _one_dummy(id, s, mode)
@@ -68,6 +78,8 @@ func _one_dummy(id: String, s: int, mode: String) -> int:
 	_game_seed = s
 	await _ticks(300)
 	_clocks()
+	if OS.get_environment("HH_XCHECK_ENGINE_CLOCK") == "1":
+		EnemyAttack.clock = Callable()  # 판 시계 = 게임의 FightClock (멈춤·시간 배율 그대로). GameTime은 틱 시계 그대로 (멈춤 길이 결정적)
 	HitRecordLog.force = true  # TestToggles.enabled() → 대장 바로 켜짐 (RushAp와 같은 시험판 조건)
 	BossRush.armed = true
 	FightRng.seed_run(s)
@@ -112,6 +124,10 @@ func _one_dummy(id: String, s: int, mode: String) -> int:
 	spy.install(_c)
 	spy.watch(_d)
 	_reset_hand()
+	var on_start := func(_slot: int, def: SkillDef) -> void:
+		if def is HaeryongSkill:
+			_finishers += 1
+	_c.skill_started.connect(on_start)
 	var level: int = _m.progress.level if _m.progress else -1
 	var picked: int = _m.build.picked.size() if _m.build else -1
 	var e0: float = _m.state.elapsed
@@ -125,6 +141,10 @@ func _one_dummy(id: String, s: int, mode: String) -> int:
 			_m.seal_choice.pick(0)
 		await physics_frame
 	physics_frame.disconnect(step)
+	_gate_tick()
+	_c.skill_started.disconnect(on_start)
+	print("[xcheck-gate] mode=%s hero=%s seed=%d engine_clock=%s finishers=%d opened=%s" % [mode, id, s,
+		OS.get_environment("HH_XCHECK_ENGINE_CLOCK") == "1", _finishers, str(_gate_opened)])
 	var dealt: int = _d.health.max - _d.health.current if is_instance_valid(_d) else -1
 	print("[xcheck-scene] mode=%s hero=%s stage=%s seed=%d ticks=%d elapsed=%.2f total=%d spy=%d level=%d picked=%d atk=%d hp=%d extra=%d choices=%d | %s" % [
 		mode, id, _stage, s, _n, _m.state.elapsed - e0, dealt, spy.total(), level, picked,
@@ -170,13 +190,27 @@ func _reset_hand() -> void:
 	_back_at = -1.0
 	_extra = 0
 	_choices = 0
+	_finishers = 0
+	_gate_seen = {}
+	_gate_opened = {}
 	_home = _p.global_position
+
+
+## 해룡참 문 표시가 새 값이면 열린 한 번 (문이 열릴 때만 표시를 새로 쓴다).
+func _gate_tick() -> void:
+	if not is_instance_valid(_p):
+		return
+	for k: StringName in GATE_KEYS:
+		if _p.has_meta(k) and (not _gate_seen.has(k) or _gate_seen[k] != _p.get_meta(k)):
+			_gate_seen[k] = _p.get_meta(k)
+			_gate_opened[k] = int(_gate_opened.get(k, 0)) + 1
 
 
 ## 물리 틱 하나 (노드들의 _physics_process 바로 전). 손 틀 run()과 같은 순서의 손.
 func _step() -> void:
 	if not is_instance_valid(_p) or not is_instance_valid(_d) or _m.is_choosing():
 		return
+	_gate_tick()
 	_n += 1
 	var t := _n * DT
 	if _force_ts:
