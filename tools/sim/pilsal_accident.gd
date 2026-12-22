@@ -21,6 +21,7 @@ const RESULTS: Array[StringName] = [&"pilsal_answer_ok", &"boss_check_ok"]
 var _rng := RandomNumberGenerator.new()
 var _dash_in := 0.0
 var _side := 1.0
+var _still_hurt := 0  # 숨죽이기 창 안에서 영웅이 맞은 수 (갈다합, 0이어야 함)
 var _seen := {}  # 답 물체 id → 처음 본 프레임
 var _spot := ""  # know: 마지막 답 물체 자리 · 남은 정도
 var _left := ""
@@ -86,6 +87,11 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 		return out
 	out["boss"] = String(e.data.id)
 	e.difficulty_mode = mode
+	_still_hurt = 0
+	p.health.damaged.connect(func(_n: Node, _t: int, _a: int, _i: int, _m: float, applied: int) -> void:
+		if is_instance_valid(e) and e.has_meta(&"pilsal_still") and applied > 0:
+			_still_hurt += 1
+			print("[acc-hurt] 숨죽이기 창 안에서 맞음 %d hero %s hand %s" % [applied, hero, hand]))
 	for i in 240:  # 등장 연출
 		await process_frame
 	for k in tries:
@@ -95,6 +101,8 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 		out["n"] += 1
 		out["ok"] += 1 if r["ok"] else 0
 		print("[acc] stage %s hero %s hand %s seed %d try %d ok %s at %.2f" % [stage, hero, hand, seed_value, k, r["ok"], r["at"]])
+	if _still_hurt > 0:
+		print("[acc-hurt-sum] hero %s hand %s hits %d" % [hero, hand, _still_hurt])
 	await _close(main)
 	return out
 

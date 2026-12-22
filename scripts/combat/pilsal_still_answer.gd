@@ -2,7 +2,7 @@ class_name PilsalStillAnswer
 extends RefCounted
 ## 필살 답 STILL (갈다합 '숨죽이기', 12-22 사용자): 사냥꾼 갈다합의 눈길이 움직이는 것을 쫓는다. 손을 떼고 가만히 있으면 눈길이 헤매다
 ## 영웅을 놓치고 헛친다. 손가락 하나를 떼는 것으로 끝나야 하므로, 가만히 있는 동안 자동 평타·자동 4타도 쉰다 (HeroHinder.hush).
-## 그동안 다른 적은 새 공격을 시작하지 않는다 (움직일 수밖에 없는 예고가 겹치지 않게).
+## 주변은 PilsalQuiet가 조용하게: 떠 있던 예고가 끝난 뒤 창이 열리고, 창 동안 졸병·전장 사건이 새로 치지 않는다.
 
 const META := &"pilsal_still"
 const MOVED := 0.1  # 이동 막대가 이만큼 넘으면 움직인 것
@@ -60,7 +60,7 @@ func tick(e: Enemy) -> void:
 	var now := EnemyAttack.now_sec()
 	var dt := now - _last
 	_last = now
-	_quiet_others(e)
+	PilsalQuiet.calm(e)
 	var busy := acting(p)
 	if not busy:
 		p.hinder.hush(HUSH)
@@ -71,17 +71,6 @@ func tick(e: Enemy) -> void:
 		if is_instance_valid(_view):
 			_view.spotted()
 	calm = settle(calm, dt, busy)
-
-
-## 다른 적은 새 공격을 시작하지 않는다 (이미 시작한 예고는 그대로 끝난다 — still_from 동안 지나감).
-func _quiet_others(e: Enemy) -> void:
-	var sp := e.get_parent()
-	if sp == null:
-		return
-	for c in sp.get_children():
-		var en := c as Enemy
-		if en and en != e and en.attack and en.attack.state == EnemyAttack.State.READY:
-			en.attack.hold(0.25)
 
 
 static func clear(e: Enemy) -> void:
