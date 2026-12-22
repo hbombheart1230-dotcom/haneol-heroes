@@ -182,6 +182,28 @@ func test_big_and_small_pilsal() -> void:
 	assert_bool(BossPilsalAnswer.big_for(4, true, 2, d, true)).is_false()  # 광폭 큰 것은 한 번
 
 
+## 12-23 사용자 "화약통은 광폭되고 나오게": 소다는 광폭 전엔 몇 번째든 작은 필살, 광폭의 절정 하나만 화약통 (모든 난이도).
+func test_soda_keg_only_in_frenzy() -> void:
+	var d: PilsalAnswerData = load("res://data/combat/pilsal_answer/soda_keg.tres")
+	for lv in 3:
+		for nth in range(1, 5):
+			assert_bool(BossPilsalAnswer.big_for(nth, false, lv, d, false)).is_false()
+			assert_bool(BossPilsalAnswer.big_for(nth, true, lv, d, false)).is_true()
+			assert_bool(BossPilsalAnswer.big_for(nth, true, lv, d, true)).is_false()
+		assert_float(d.time_for(lv)).is_greater_equal(3.8)  # 처음 보는 답: 안내 글을 읽고 갈 시간
+	assert_float(d.time_for(0)).is_equal(5.0)
+	assert_str(d.hint).is_not_empty()
+
+
+## 12-23 사용자 "그림 밟는 시간이 너무 짧아": 묵포공 창. 두 번째부터 짧아지되 그 난이도의 처음 창보다 길지 않다.
+func test_mukpo_window_by_mode() -> void:
+	var d: PilsalAnswerData = load("res://data/combat/pilsal_answer/mukpo_stamp.tres")
+	assert_bool(d.time_by_mode).is_true()
+	for row: Array in [[0, 7.5, 6.5], [1, 6.4, 6.4], [2, 5.4, 5.4]]:
+		assert_float(d.time_for(row[0])).is_equal_approx(row[1], 0.001)
+		assert_float(d.time_for(row[0], 2)).is_equal_approx(row[2], 0.001)
+
+
 ## 12-17 와키 가안: 군기 답 창 보통 20·어려움 16·지옥 13 (560px·체력 ×1 — 걸어서 셋 ~20초).
 func test_waki_window_by_level() -> void:
 	var d: PilsalAnswerData = load("res://data/combat/pilsal_answer/waki_banners.tres")
