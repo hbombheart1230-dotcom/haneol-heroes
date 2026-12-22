@@ -58,6 +58,19 @@ func test_far_spot_has_a_clear_walk() -> void:
 	assert_bool(PilsalFarSpot.clear_walk(hero, at, s)).is_true()
 
 
+## 거인 몸 그림 뒤에는 놓지 않는다 (소다 12-22 영상: 영웅이 위쪽이면 통이 몸 뒤에 묻힘).
+func test_far_spot_is_never_behind_the_giant() -> void:
+	var s := _space(Vector2.ZERO)
+	var px := (load("res://data/enemies/tsushima_pirate_chief.tres") as EnemyData).look_size
+	var box := PilsalPushPlan.GIANT_BOX
+	s.hide = Rect2(-px * box.x, -px * box.y, px * box.x * 2.0, px * box.y)
+	for i in 16:
+		var hero := Vector2.from_angle(TAU * i / 16.0) * 190.0
+		var at := PilsalFarSpot.pick(hero, hero, 420.0, 360.0, Rect2(), s, hero)
+		assert_bool(at.is_finite()).override_failure_message("%d" % i).is_true()
+		assert_bool(s.hidden(at)).override_failure_message("%d %s" % [i, at]).is_false()
+
+
 ## 화면에 다 안 들어가면 화면 조건만 푼다, 걸을 곳이 없으면 없음.
 func test_far_spot_falls_back_past_the_view() -> void:
 	var s := _space(Vector2.ZERO)
