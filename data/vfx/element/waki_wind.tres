@@ -5,13 +5,14 @@
 ; 12-21 새 그림 5~10 (art_swap, 회색 명도 → waki_deep 띠로 물듦): 칼바람 고리 gale_ring → wind_gale (12시에서 시계 방향 330°), 군기 조각 flag_burst → wind_flagburst (안 → 밖),
 ; 갈고리 띠 hook_band → wind_hookband (+x, 몸 쪽 굵게), 물림 hook_snap → wind_hookbite (세 획 둘레 결). 바람 줄·띠·베임(옛 wind_stroke·streaks·cut) → wind_band 한 장. 3연 베기 부채 먹 대비: 빛 0.1 → 0.05.
 ; 12-21 무게: art_layers 켬 — 새 그림 본마다 겹 1·같은 모양 먹 그림자 Color(0.04,0.04,0.04) 알파 0.55·크기 1.05 (작은 조각 군기 조각·물림은 알파 0.45).
-; 3연 베기: 12-22 부채 칼바람 한 획 (Cone) + 부채 끝 띠. 예고 기운(Gather): 예고 시작에 바람 줄 4(지옥·어려움 6)갈래가 바깥에서 몸으로 휘어 모임 (보라 고리 대신). 갈고리 당기기(Hook): 판정 띠를 따라 끝에서 몸 쪽으로 몰아치는 비백 바람 줄 2(지옥·어려움 3)가닥 (살짝 휨, +0에 반쯤) (갈고리 그림 그대로). 군기 꽂기(Flag): 꽂은 자리에서 바람 4(6)갈래가 휘어 쓸려 나감 (깃발 그림 그대로). 칼바람 쓸기(Ring): 둘레를 휘감는 먹 바람 칼날 3갈래(보통)·4갈래(어려움·지옥) 나선 draw-on + 머리마다 바람 베임.
+; 3연 베기: 12-22 부채 칼바람 한 획 (Cone). 예고 기운(Gather): 예고 시작에 바람 줄 4(지옥·어려움 6)갈래가 바깥에서 몸으로 휘어 모임 (보라 고리 대신). 갈고리 당기기(Hook): 판정 띠를 따라 끝에서 몸 쪽으로 몰아치는 비백 바람 줄 2(지옥·어려움 3)가닥 (살짝 휨, +0에 반쯤) (갈고리 그림 그대로). 군기 꽂기(Flag): 꽂은 자리에서 바람 4(6)갈래가 휘어 쓸려 나감 (깃발 그림 그대로). 칼바람 쓸기(Ring): 둘레를 휘감는 먹 바람 칼날 3갈래(보통)·4갈래(어려움·지옥) 나선 draw-on + 머리마다 바람 베임.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_band.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_mark.png" id="t_mark"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_gale.png" id="t_gale"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_flagburst.png" id="t_flag"]
@@ -60,18 +61,18 @@ tint = Color(1, 1, 1, 1)
 [sub_resource type="Resource" id="Cone"]
 ; 12-22 부채 칼바람 (사용자 승인 23): 부채꼴 베기 = 왼손 부채 끝에서 시작해 판정 부채를 휙 쓸고 가는 바람 한 획 (0.35초 안). 크게 멈춘 먹 초승달(wind_fan)·옆 채움·뒤 자국 대신.
 script = ExtResource("2_stroke")
-body_tex = ExtResource("t_band")
-width_px = 130.0
+body_tex = ExtResource("t_stroke")
+width_px = 140.0
 sweep_k = 0.95
-cone_from = 0.5
-tail_w = 0.45
-tip_w = 0.3
+cone_from = 0.55
+tail_w = 0.6
+tip_w = 0.4
 tint = Color(1, 1, 1, 0.95)
 grow = 1.0
 under_bodies = true
 fit_edge = true
-start_k = 0.3
-draw_on = 0.16
+start_k = 0.5
+draw_on = 0.18
 hold = 0.05
 dry = 0.13
 thin_to = 0.8
@@ -224,6 +225,7 @@ element = &"wind"
 cone = SubResource("Cone")
 ring = SubResource("Ring")
 mark_art = ExtResource("t_mark")
+mark_cone = false
 gather = SubResource("Gather")
 gather_through = true
 pull = SubResource("Hook")

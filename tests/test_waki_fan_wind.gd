@@ -82,7 +82,7 @@ func test_gather_runs_through_windup() -> void:
 	var parent: Node2D = auto_free(Node2D.new())
 	add_child(parent)
 	var lines := ElementStrokeFx.ring(parent, el.gather, Vector2.ZERO, Vector2.DOWN, 190.0, 45.0, 3)
-	var a := EnemyAttack.new()
+	var a := EnemyAttack.new(_combo()[0])
 	a.state = EnemyAttack.State.WINDUP
 	a._windup_total = 0.9
 	a._timer = 0.9
@@ -95,9 +95,16 @@ func test_gather_runs_through_windup() -> void:
 	assert_bool(lines[-1].called_off()).is_true()
 
 
-## 3연 베기의 띠는 왼손 부채, 다른 기술은 처음 손.
-func test_trail_moves_to_fan_hand() -> void:
+## 획은 하나: 3연 베기엔 칼끝 띠도, 친 뒤 바닥 소용돌이도 없다 (다른 기술은 그대로).
+func test_only_one_stroke() -> void:
 	var c: Dictionary = (load(BladeTrailFx.PATH) as BladeTrailData).enemies["waegun_commander"]
-	for k: String in FANS:
-		assert_str(String(c["hands"][k]["bone"])).is_equal("LeftHand")
-	assert_str(String(c["bone"])).is_equal("RightHand")
+	var t: EnemyBladeTrail = auto_free(EnemyBladeTrail.new())
+	t.skip_anims = c["skip_anims"]
+	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
+	for d in _combo():
+		assert_bool(t.skips(d)).is_true()
+		assert_bool(BossElementFx.no_mark(fx, d)).is_true()
+	var other := EnemyAttackData.new()
+	other.kind = EnemyAttackData.Kind.SLAM
+	assert_bool(t.skips(other)).is_false()
+	assert_bool(BossElementFx.no_mark(fx, other)).is_false()

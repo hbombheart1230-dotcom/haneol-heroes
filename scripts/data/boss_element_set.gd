@@ -24,6 +24,8 @@ extends Resource
 @export var slam_art: SkillVfxData
 ## 대장 공격 뒤 바닥 자국 그림 (12-20 사용자: 와키 판 불씨 자국 → 회청빛 바람 먼지). null = 벌의 mark_art 그대로.
 @export var mark_art: Texture2D
+## 끄면 부채꼴 공격 뒤엔 예고 자리 자국을 안 깐다 (와키 부채 칼바람 12-22: 바람 한 획만, 다음 예고 위에 소용돌이가 남지 않게).
+@export var mark_cone: bool = true
 ## 예고 기운 (12-20, 모든 기술의 예고 시작): 몸으로 모여드는 바람 줄 (ElementStrokeFx.ring, ring_span 밖 → 안). null = 벌의 예고 그림.
 @export var gather: ElementStrokeData
 ## 예고 기운 고리 (밖, 안) px — 몸 배율(size_k)을 곱한다.

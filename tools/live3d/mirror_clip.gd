@@ -1,7 +1,8 @@
 extends SceneTree
 ## 동작 좌우 뒤집기 (12-22 와키 부채: 오른팔 베기 → 왼팔 부채 쓸기). 모델은 뒤집지 않는다 — 등에 진 군기·투구·문장은 제자리,
 ## 뼈의 움직임만 반대쪽 뼈로 옮긴다: 쉬는 자세에서 돌아간 만큼(온몸 좌표)을 거울에 비춰 짝 뼈의 쉬는 자세에 얹는다.
-## godot --headless --path . -s res://tools/live3d/mirror_clip.gd -- <모델 .scn> <출력 폴더> <뼈> <점 x:y:z> <동작 .res>=<새 이름> …
+## godot --headless --path . -s res://tools/live3d/mirror_clip.gd -- <모델 .scn> <출력 폴더> <뼈> <점 x:y:z> <동작 .res>=<새 이름>[@시작초:길이초] …
+## @시작:길이 = 되풀이 동작(처음 자세 = 끝 자세)을 그 시각부터 이어 돌려 새 처음으로 (예고가 부채를 앞에서 뒤로 크게 당기며 시작하게).
 ## 출력: <폴더>/<새 이름>.res, 줄 MIRROR(만든 것), TIP <동작> <초> 앞 <몸 기준 앞으로 뻗음> 속도 (점이 어디로 얼마나 가나, 맞닿음 시각 고르기).
 
 const STEP := 1.0 / 30.0
@@ -24,11 +25,15 @@ func _initialize() -> void:
 	for spec in a.slice(4):
 		var src_path := spec.get_slice("=", 0)
 		var src := load(src_path) as Animation
-		var out := mirror(src)
+		var name := spec.get_slice("=", 1).get_slice("@", 0)
+		var turn := spec.get_slice("@", 1).split(":") if spec.contains("@") else PackedStringArray(["0", str(src.length)])
+		var hip := skel.find_bone("Hips")
+		print("LOOP %s 처음·끝 엉덩이 차 %.2f" % [name, pose(src, 0.0)[hip].origin.distance_to(pose(src, src.length)[hip].origin)])
+		var out := mirror(src, float(turn[0]), float(turn[1]))
 		_report(src_path.get_file() + " 원래", src, bone, point)
-		_report(spec.get_slice("=", 1), out, bone, point)
-		var err := ResourceSaver.save(out, "%s/%s.res" % [a[1], spec.get_slice("=", 1)], ResourceSaver.FLAG_COMPRESS)
-		print("MIRROR %s → %s err %d 길이 %.3f 트랙 %d" % [src_path.get_file(), spec.get_slice("=", 1), err, out.length, out.get_track_count()])
+		_report(name, out, bone, point)
+		var err := ResourceSaver.save(out, "%s/%s.res" % [a[1], name], ResourceSaver.FLAG_COMPRESS)
+		print("MIRROR %s → %s err %d 길이 %.3f 트랙 %d" % [src_path.get_file(), name, err, out.length, out.get_track_count()])
 	quit()
 
 
@@ -78,9 +83,9 @@ func pose(anim: Animation, t: float) -> Array[Transform3D]:
 	return g
 
 
-func mirror(src: Animation) -> Animation:
+func mirror(src: Animation, from_t: float = 0.0, length: float = -1.0) -> Animation:
 	var out := Animation.new()
-	out.length = src.length
+	out.length = length if length > 0.0 else src.length
 	out.loop_mode = src.loop_mode
 	var prefix := String(src.track_get_path(0).get_concatenated_names())
 	var rot := PackedInt32Array()
@@ -93,10 +98,11 @@ func mirror(src: Animation) -> Animation:
 		if skel.get_bone_parent(i) < 0 or skel.get_bone_name(i) == "Hips":
 			moves[i] = out.add_track(Animation.TYPE_POSITION_3D)
 			out.track_set_path(moves[i], path)
-	var n := maxi(ceili(src.length / STEP), 1)
+	var n := maxi(ceili(out.length / STEP), 1)
 	for s in n + 1:
-		var t := minf(s * STEP, src.length)
-		var g := pose(src, t)
+		var t := minf(s * STEP, out.length)
+		var at := from_t + t
+		var g := pose(src, at if at <= src.length else fposmod(at, src.length))
 		var ng: Array[Transform3D] = []
 		for i in skel.get_bone_count():
 			var from := pair[i]

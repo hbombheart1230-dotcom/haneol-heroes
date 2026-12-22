@@ -122,6 +122,11 @@ static func fills_slam(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
 	return on(fx) and d != null and d.kind == EnemyAttackData.Kind.SLAM and d.impact_vfx == null
 
 
+## 부채꼴 뒤 예고 자리 자국을 안 까나 (BossElementSet.mark_cone).
+static func no_mark(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
+	return on(fx) and d != null and d.kind == EnemyAttackData.Kind.CONE and not fx.element_set().mark_cone
+
+
 static var _donuts := {}
 
 
