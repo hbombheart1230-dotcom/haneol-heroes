@@ -211,7 +211,9 @@ func test_troop_garden_art_swapped() -> void:
 func test_troop_move_art_takes_element_ramp() -> void:
 	var st := load("res://data/stages/chochungdo.tres") as StageTheme
 	var mid := load("res://data/vfx/enemy/garden_mid_fx.tres") as EnemyFxSet
-	var d := (load("res://data/enemies/cc_mantis.tres") as EnemyData).attack
+	var d := EnemyAttackData.new()  # 쌍낫 낫 베기와 같은 서랍 (칼2)
+	d.kind = EnemyAttackData.Kind.CONE
+	d.move_tag = &"칼2"
 	EnemyFxSet.stage_now = st.element
 	BossElementSwitch.set_on(true)
 	EnemyAttackFx._tinted.clear()
