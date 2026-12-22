@@ -36,7 +36,7 @@ static func data_of(e: Enemy) -> PilsalAnswerData:
 	var d := f.pilsal_answer if f else null
 	if d == null or d.kind == PilsalAnswerData.Kind.NONE:
 		return null
-	if d.kind == PilsalAnswerData.Kind.HOOK or d.kind == PilsalAnswerData.Kind.BANNERS or d.kind == PilsalAnswerData.Kind.COUNTER:
+	if d.kind == PilsalAnswerData.Kind.HOOK or d.kind == PilsalAnswerData.Kind.BANNERS or d.kind == PilsalAnswerData.Kind.COUNTER or PilsalSpecialAnswer.is_special(d):
 		return d
 	return d if (d.shot if d.kind == PilsalAnswerData.Kind.REFLECT else d.target) else null
 
@@ -72,6 +72,9 @@ static func start(e: Enemy, label: String) -> float:
 		if list.is_empty():
 			return 0.0
 		AnswerMark.ensure(e)  # 공용 답 표식: 산 군기 모두 (12-18 메인)
+		return _open(e, d, label, list)
+	if PilsalSpecialAnswer.is_special(d):  # 올가미 감기 (갈로한 12-22): 세울 물체 없음
+		PilsalSpecialAnswer.start(e, d)
 		return _open(e, d, label, list)
 	if PilsalHookAnswer.is_hook(d):  # hook_at초에 갈고리, 비켜서면 사슬이 답 물체 (PilsalHookAnswer)
 		PilsalHookAnswer.start(e, d)
@@ -229,6 +232,8 @@ static func ring(center: Vector2, r: float, n: int) -> PackedVector2Array:
 static func left(e: Enemy) -> int:
 	if e.has_meta(SHOTS_LEFT):
 		return 0 if e.has_meta(REFLECTED) else 1
+	if PilsalSpecialAnswer.on(e):
+		return PilsalSpecialAnswer.left(e)
 	if e.has_meta(SMALL):
 		return 1  # 작은 필살: 답 없음 — 창이 끝나면 반드시 맞음 (범위 밖으로 내닫기만 살 길)
 	var n := 0
@@ -250,6 +255,7 @@ static func tick(e: Enemy) -> void:
 	PilsalHindranceRun.tick(e)
 	PilsalTargetRules.tick(e, data_of(e), e.get_meta(TARGETS, []))
 	PilsalSequence.tick(e)
+	PilsalSpecialAnswer.tick(e)
 	if left(e) == 0:
 		e.remove_meta(UNTIL)
 		e.set_meta(OK, int(e.get_meta(OK, 0)) + 1)
@@ -369,6 +375,7 @@ static func _clear(e: Enemy) -> void:
 	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
 	PilsalHindranceRun.clear(e)  # 길막기 그림·영웅 값 바로 풀기
 	PilsalSequence.clear(e)
+	PilsalSpecialAnswer.clear(e)
 	PilsalHookAnswer.clear(e)  # HOOK: 갈고리·사슬 걷음 (끊기는 중이면 제 손으로)
 	for w: Variant in e.get_meta(TARGETS, []):
 		if is_instance_valid(w):

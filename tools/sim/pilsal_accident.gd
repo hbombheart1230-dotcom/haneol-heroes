@@ -210,6 +210,8 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 
 ## 답을 아는 손: 갈 답 물체가 있으면 true.
 func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
+	if e.has_meta(&"pilsal_lasso"):
+		return _circle(e, p, f)
 	var best: Enemy = null
 	for w: Variant in e.get_meta(BossPilsalAnswer.TARGETS, []):
 		if is_instance_valid(w) and not (w as Enemy).health.is_dead():
@@ -234,4 +236,29 @@ func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 			c.cast(slot)
 		else:
 			TapChain.tap(c)
+	return true
+
+
+## 올가미 감기를 아는 손: 걸리고 0.45초 뒤 245px 둘레를 한쪽으로 돈다 (막히면 반대로), 내닫기 한 번.
+func _circle(e: Enemy, p: Player, f: int) -> bool:
+	var a: Object = e.get_meta(&"pilsal_lasso")
+	var id := a.get_instance_id()
+	if not bool(a.get("latched")):
+		return false
+	if not _seen.has(id):
+		_seen[id] = f
+		_side = 1.0
+	if f - int(_seen[id]) < 27:
+		return false
+	var off := p.global_position - e.global_position
+	_spot = "dist %d turned %.0f" % [off.length(), rad_to_deg(float(a.get("turned")))]
+	var out := off.normalized()
+	var along := out.orthogonal() * _side
+	var ahead := e.global_position + out.rotated(-0.5 * _side) * 245.0
+	if not WalkArea.contains(p.walk_area, ahead) and absf(float(a.get("turned"))) < 0.6:
+		_side = -_side
+		along = -along
+	p.set_move_input((along + out * clampf((245.0 - off.length()) / 60.0, -1.0, 1.0)).normalized())
+	if off.length() > 205.0 and _went != id and not p.is_dashing() and p.request_dash(along):
+		_went = id
 	return true
