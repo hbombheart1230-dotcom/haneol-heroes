@@ -32,7 +32,7 @@ static func tick(e: Enemy) -> void:
 		b.tick(e)
 
 
-## 남은 답 (0 = 풀림).
+## 남은 답 (0 = 풀림). 봉화는 여기 없다: 쏘는 답이라 BossPilsalAnswer.left가 SHOTS_LEFT·REFLECTED로 먼저 답한다.
 static func left(e: Enemy) -> int:
 	var a := PilsalLassoAnswer.of(e)
 	var s := PilsalStillAnswer.of(e)
