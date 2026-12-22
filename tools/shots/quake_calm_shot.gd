@@ -63,15 +63,17 @@ func _run() -> void:
 	var f := 0
 	var end := 1 << 30
 	var lines := PackedStringArray()
-	while f < end and f < 900:
-		if f % 6 == 0 and fins.size() < FINS:
+	var at := [0]
+	caster.combo_count.connect(func(n: int) -> void:  # 마무리는 기억된 탭이 SkillCaster 안에서 내기도 한다 → 신호로 센다
+		if n > caster.kit.combo_hits:
+			fins.append(int(at[0])))
+	while f < end and f < 600:
+		at[0] = f
+		if f % 6 == 0 and (fins.size() < FINS or f < end - 30):  # 마지막 뒤에도 평타로 이어 감
 			atk.hold_auto(9999.0)
-			if TapChain.tap(caster) == SkillCaster.Slot.TAP:
-				fins.append(f)
-				if fins.size() == FINS:
-					end = f + 75
-		elif f % 6 == 0 and f < end - 30:  # 마지막 뒤에도 평타로 이어 감
 			TapChain.tap(caster)
+		if fins.size() >= FINS and end > 600:
+			end = f + 75
 		await RenderingServer.frame_post_draw
 		off.append(fb.camera.offset.length())
 		draws.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
@@ -83,6 +85,10 @@ func _run() -> void:
 		var t := FileAccess.open(out.path_join("clip/times.txt"), FileAccess.WRITE)
 		t.store_string("\n".join(lines))
 		t.close()
+	if fins.size() < 2:
+		print("CALM 마무리가 안 나옴 %d (칸 %d)" % [fins.size(), f])
+		quit(1)
+		return
 	for k in fins.size():
 		var stop: int = fins[k + 1] if k + 1 < fins.size() else off.size()
 		var m := 0.0
