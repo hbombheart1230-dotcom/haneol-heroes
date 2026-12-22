@@ -19,5 +19,4 @@ static func expedition(sel: Control, progress: CampaignProgress, hero: HeroData)
 	if progress.expedition_needs_met(hero):
 		sel._ask_to_buy(why)
 	else:
-		var cond := progress.condition_reason(hero)
-		sel._ask_to_buy(why, cond, cond)
+		sel._ask_to_buy(why, progress.buy_condition(hero), progress.condition_reason(hero))

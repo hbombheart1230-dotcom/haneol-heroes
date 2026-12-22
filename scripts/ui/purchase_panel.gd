@@ -7,14 +7,13 @@ signal closed
 ## 조건이 남은 채 샀다: 창이 닫히고 line(무엇을 이기면 열리는지)을 알린다.
 signal bought_waiting(line: String)
 
-## 조건을 아직 못 채운 때 둘째·셋째 줄 (사기 전에 보인다).
-const WAIT_TAIL := "지금 사 두면 이기는 대로 열립니다."
 
 const BUY := 0
 const RESTORE := 1
 const CLOSE := 2
 const BTN_H := 96.0
-const WAIT_H := 70.0  # 조건 두 줄이 있을 때 창이 늘어나는 높이
+const WAIT_H := 100.0  # 조건 두 줄이 있을 때 창이 늘어나는 높이
+const WAIT_PX := 30  # 목록 글(28)보다 크게 (12-22 그림 검토)
 
 var service: PurchaseService
 var reason: String = ""
@@ -122,6 +121,14 @@ func _act(which: int) -> void:
 	Feedback.ui()
 
 
+## 조건 줄 글자 크기: 폭을 넘으면 줄인다 (영웅·전장 이름이 긴 원정·영어).
+func _fit(s: String, width: float) -> int:
+	var px := WAIT_PX
+	while px > 18 and UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		px -= 1
+	return px
+
+
 func price_line() -> String:
 	var rules := FullUnlock.rules()
 	var price := service.price_text if service and service.price_text != "" else ""
@@ -138,7 +145,7 @@ func _status_key() -> String:
 	if FullUnlock.owned():
 		return "전체판이 열려 있습니다"
 	if service == null:
-		return "구매 준비 중입니다"
+		return "스토어에 연결하는 중입니다"
 	match service.status:
 		PurchaseService.Status.CONNECTING:
 			return "구매 정보를 불러오는 중입니다…"
@@ -163,12 +170,11 @@ func _draw() -> void:
 			p.size.x, Color(0, 0, 0, 0.6), 3)
 	var top := p.position.y + 214.0
 	if condition != "":
-		var row := 0
-		for s: String in [condition, Loc.t(WAIT_TAIL)]:
-			var px := UiStyle.fit_px(UiStyle.BODY_FONT, s, 22, p.size.x - 40.0)
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 20, p.position.y + 184 + row * 32), s, px, UiStyle.GOLD,
-				p.size.x - 40.0, Color(0, 0, 0, 0.6), 3)
-			row += 1
+		var rows := condition.split("\n")
+		for i in rows.size():
+			var px := _fit(rows[i], p.size.x - 32.0)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 16, p.position.y + 196 + i * 42), rows[i], px, UiStyle.GOLD,
+				p.size.x - 32.0, Color(0, 0, 0, 0.6), 4)
 		top += WAIT_H
 	var lines := ["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥"]
 	for i in lines.size():

@@ -107,6 +107,15 @@ func condition_reason(hero: HeroData) -> String:
 	return _condition_reason(hero)
 
 
+## 구매 창의 원정 조건 두 줄 (사기 전에 보인다, 12-22).
+func buy_condition(hero: HeroData) -> String:
+	var names := PackedStringArray()
+	for id in expedition_missing(hero):
+		names.append(Loc.t(_title(hero, id)))
+	var line := Loc.t("지금 사도 원정은 바로 열리지 않습니다.")
+	return line + "\n" + Loc.t("%s의 전장(%s)을 이기면 열립니다.") % [Loc.t(hero.display_name), "·".join(names)]
+
+
 ## 원정 조건(자기 전장 expedition_needs개)을 채웠나 (구매 잠금·모두 열기는 보지 않음).
 func expedition_needs_met(hero: HeroData) -> bool:
 	return not expedition_needed(hero).is_empty() and expedition_missing(hero).is_empty()

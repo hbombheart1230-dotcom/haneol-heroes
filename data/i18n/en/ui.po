@@ -1091,9 +1091,6 @@ msgstr "Buy once, unlock everything · Launch price %s (was %s)"
 msgid "전체판이 열려 있습니다"
 msgstr "The full version is unlocked"
 
-#: scripts/ui/purchase_panel.gd
-msgid "구매 준비 중입니다"
-msgstr "Getting the store ready"
 
 #: scripts/ui/purchase_panel.gd
 msgid "구매 정보를 불러오는 중입니다…"
@@ -1374,15 +1371,22 @@ msgstr "Very High"
 msgid "칼줄 길이"
 msgstr "Slash length"
 
-#: scripts/ui/purchase_panel.gd
-msgid "지금 사 두면 이기는 대로 열립니다."
-msgstr "Buy now and it opens as soon as you win."
-
 #: data/difficulty/hard.tres
-msgid "먼저 이 전장을 보통으로 이겨야 할 수 있습니다."
-msgstr "You must first win this battlefield on Normal."
+msgid "지금 사도 어려움은 바로 열리지 않습니다.\n이 전장을 보통으로 이기면 열립니다."
+msgstr "Buying now does not open Hard right away.\nWin this battlefield on Normal to open it."
 
 #: data/difficulty/hell.tres
-msgid "먼저 이 전장을 어려움으로 이겨야 할 수 있습니다."
-msgstr "You must first win this battlefield on Hard."
+msgid "지금 사도 지옥은 바로 열리지 않습니다.\n이 전장을 어려움으로 이기면 열립니다."
+msgstr "Buying now does not open Hell right away.\nWin this battlefield on Hard to open it."
 
+#: scripts/run/campaign_progress.gd
+msgid "지금 사도 원정은 바로 열리지 않습니다."
+msgstr "Buying now does not open Expedition right away."
+
+#: scripts/run/campaign_progress.gd
+msgid "%s의 전장(%s)을 이기면 열립니다."
+msgstr "Win %s's battlefield (%s) to open it."
+
+#: scripts/ui/purchase_panel.gd
+msgid "스토어에 연결하는 중입니다"
+msgstr "Connecting to the store"

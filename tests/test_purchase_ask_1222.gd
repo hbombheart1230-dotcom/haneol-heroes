@@ -66,7 +66,7 @@ func test_expedition_not_ready_shows_condition_then_says_it_after_buying() -> vo
 	var sel := _screen()
 	assert_bool(sel.press(-2)).is_false()
 	assert_bool(sel.purchase_panel.visible).is_true()
-	assert_str(sel.purchase_panel.condition).contains("먼저 깨야")
+	assert_str(sel.purchase_panel.condition).contains("이기면 열립니다")
 	var tall := sel.purchase_panel.panel_rect().size.y
 	_buy(sel)
 	assert_bool(sel.purchase_panel.visible).is_false()
@@ -86,7 +86,7 @@ func test_expedition_ready_has_no_condition_and_stays_after_buying() -> void:
 func test_difficulty_not_ready_closes_after_buying_and_says_what_to_win() -> void:
 	var sel := _screen()
 	sel.press(-4)
-	assert_str(sel.purchase_panel.condition).contains("보통으로")
+	assert_str(sel.purchase_panel.condition).contains("보통으로 이기면")
 	_buy(sel)
 	assert_bool(sel.purchase_panel.visible).is_false()
 	assert_str(sel.notice).contains("보통으로 이긴 전장")
@@ -108,5 +108,5 @@ func test_owner_and_rules_off_never_see_the_panel() -> void:
 
 func test_hell_condition_says_hard_first() -> void:
 	var e := load("res://data/difficulty/hell.tres") as DifficultyData
-	assert_str(e.buy_condition).contains("어려움으로")
+	assert_str(e.buy_condition).contains("어려움으로 이기면")
 	assert_str(e.unlock_hint).contains("어려움으로")

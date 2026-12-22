@@ -329,7 +329,7 @@ func test_difficulty_button_asks_to_buy_and_shows_the_condition_first() -> void:
 	sel.open(yi, _progress(), all)  # 보통을 하나도 못 깼다: 그래도 사 둘 수 있고, 사기 전에 조건이 보인다 (사용자 12-22)
 	sel.press(-4)
 	assert_bool(sel.purchase_panel.visible).is_true()
-	assert_str(sel.purchase_panel.condition).contains("보통으로 이겨야")
+	assert_str(sel.purchase_panel.condition).contains("보통으로 이기면")
 	sel.purchase_panel.close()
 	for sid in yi.campaign.ids():
 		DifficultyUnlock.mark(yi.id, 0, sid)  # 보통을 다 깼다: 조건 글 없이
