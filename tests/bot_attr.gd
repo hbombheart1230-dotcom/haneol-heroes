@@ -43,6 +43,16 @@ static func real(cause: String, enemy: String, att: String, shoot: bool, mark_of
 	return "stage:%s" % (cause if cause != "" else "?")
 
 
+## 늦게 떨어진 필살 타의 이름 (PilsalLateBlow) — 표의 '필살에 맞음'에 든다.
+static func late_name(boss_id: String) -> String:
+	return "%s:필살(늦은 타)" % boss_id
+
+
+## 필살 피해인가 (표·셈 공통 뜻): 마지막 타 · 늦은 타 · 필살이 뿌린 것 (stage:pilsal_lob·pilsal_acorn·pilsal_fire 등).
+static func is_pilsal(name: String) -> bool:
+	return name.ends_with(":필살") or name.contains(":필살(") or name.begins_with("stage:pilsal")
+
+
 ## 옛 짐작 (순수): live = [{name, ended (예고가 끝났거나 0.05초 안), has (영웅 점을 품음), mark (그 적 표시가 품음), dist (겨눈 자리까지)}] — 적어 둔 차례대로.
 static func guess(live: Array) -> String:
 	var name := "other"

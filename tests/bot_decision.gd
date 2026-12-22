@@ -25,7 +25,10 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	BotFloorLog.tick(bot, boss, DT)
 	BotPilsalLog.tick(boss, now)
 	var seen := BotEyes.update(bot, list, now)
-	if boss and BotAnswer.hands_off(boss, p, now):
+	var off := boss != null and BotAnswer.hands_off(boss, p, now)
+	if boss:
+		BotAnswer.still_charge(boss, bot.charge, bot, off)  # 숨죽이기: 쥐고 있던 4번도 놓는다 (손가락을 뗌) + 그 상태가 얼마나 나오나 셈
+	if off:
 		p.set_move_input(Vector2.ZERO)
 		BotMetrics.walk_step(false, p)
 		return true
@@ -52,8 +55,10 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		p.set_move_input(Vector2.ZERO)  # 마지막에 내닫을 예고를 알아챘다: 서서 계속 친다 (예전 봇과 같은 버릇, 알아챈 뒤에만)
 		p.facing = (target.global_position - p.global_position).normalized()
 	BotMetrics.walk_step(act == "walk", p)
-	var countered := SimSkilled.tick(bot.caster)
-	var danger := hz or act == "walk" or bot._standing_danger()
+	# 한 엄지 (astra 12-23 2번): 답을 풀러 걷는 동안은 그 손가락이 이동에 쓰인다 — 반격·모으기·탭 없음, 쥐고 있던 모으기는 놓는다 (danger)
+	var busy := one_thumb(boss != null, BotAnswer.moving, act, hz)
+	var countered := false if busy else SimSkilled.tick(bot.caster)
+	var danger := hz or act == "walk" or busy or bot._standing_danger()
 	if BotHands.CHARGE_BOSS:
 		bot.aim = target if boss else null  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
 	var charging := not countered and BotHands.b("charge") and bot.charge.tick(bot, list, false, DT, danger)  # 쓰는 손은 늘 부른다 (모으는 중이면 위험에 놓음)
@@ -61,11 +66,27 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	tap[0] -= DT
 	var may := SimHuman.may_hit(boss, now) if boss else true
 	# 반격 창이 열린 동안은 탭하지 않는다: 게임은 그때 탭을 반격으로 바꾼다 (SkillCaster._instant_slot) — 반격 끔 칸이 진짜 0이 되게, 켬 칸은 SimSkilled가 사람 지연 뒤에 냄
-	if target and act != "walk" and not (hz and BotFloorSee.moving) and not countered and not charging and may and tap[0] <= 0.0 and (not bot.caster.is_counter_open() or not SimSkilled.on) \
+	if target and act != "walk" and not busy and not (hz and BotFloorSee.moving) and not countered and not charging and may and tap[0] <= 0.0 and (not bot.caster.is_counter_open() or not SimSkilled.on) \
 			and p.global_position.distance_to(target.global_position) <= bot.tap_range:
 		tap[0] = BossSim.TAP_GAP
-		bot.caster.combo_tap()
+		tap_like_player(bot.caster)
 	return true
+
+
+## 순수 (시험용): 엄지가 답 풀이 이동에 묶였나 — 대장전이고, 답을 풀러 움직이는 중이고, 피하는 중이 아닐 때.
+static func one_thumb(has_boss: bool, answer_moving: bool, act: String, hazard: bool) -> bool:
+	return has_boss and answer_moving and act == "" and not hazard
+
+
+## 탭 하나를 사람 손가락과 같은 길로 (astra 12-23 4번, SkillFlow.on_release의 "tap" 갈래 그대로): 반격 창·내닫기 연계가 열려 있으면 그 기술, 아니면 평타 연타.
+## 마구 치는 손(반격 칸 0)의 탭도 반격 창에서는 반격이 된다 — 게임 규칙. 반격 쓰는 손은 창이 열린 동안 탭하지 않으니 (위) 달라지지 않는다.
+static func tap_like_player(c: SkillCaster) -> SkillCaster.Slot:
+	var instant := c._instant_slot()
+	if instant != SkillCaster.Slot.NONE:
+		c.hand_at = EnemyAttack.now_sec()
+		c.cast(instant)
+		return instant
+	return c.combo_tap()
 
 
 ## 대장에 붙기 (거리 want까지 걷고, 닿으면 서서 바라봄).

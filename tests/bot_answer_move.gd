@@ -9,11 +9,47 @@ extends RefCounted
 const KNOW := preload("res://tools/sim/pilsal_know_hands.gd")
 const DASH_FROM := 260.0  ## 이보다 멀면 내닫아 간다 (SimAnswerWalk와 같은 값)
 const STAND := 0.5  ## 자리 반지름의 이 몫 안이면 선다 [짐작]
-const LOB_GO := 0.6  ## 받는 시간(lob_early)의 이 몫이 남았을 때 내닫는다 [짐작: 너무 이르지도 늦지도 않게]
+## 사람 한계 (astra 12-23 1번): 아는 손도 보이는 것만 보고 움직인다 — 새로 보인 것(침·불화살·올가미 걸림)은 그 손의 react 뒤에 알아채고,
+## 때는 ±(react 폭의 절반)만큼 틀리고, 내닫는 방향은 그 손의 aim_err만큼 틀린다. 게임 안쪽 값(받는 창 길이·감긴 각도·잡히는 거리)은 읽지 않는다.
+const LOB_LEAD := 0.2  ## 침이 떨어지기 이만큼 앞에 내닫으려 한다 [짐작: 그림자·고리로 보이는 '곧 떨어짐']
+const LOB_FAR := 1.0  ## 떨어지기까지 이보다 많이 남아 보이면 자리로 내달아 가도 된다 [짐작]
+const ARROW_NEAR := 190.0  ## 불화살이 이만큼 가까워 보이면 내닫는다 [짐작: 답 세션 아는 손의 값], 때 오차만큼 이르거나 늦다
+
+static var _seen := {}  # 열쇠 → 알아채는 때
+static var _order := {}  # 불화살 id → 본 차례 (난수 열쇠용)
+
+
+static func reset() -> void:
+	_seen = {}
+	_order = {}
+	_lasso_id = 0
+	_lasso_turn = 0.0
+
+
+## 새로 보인 것을 알아챘나 (처음 본 때 + 그 손의 react, 열쇠마다 한 번 뽑음).
+static func noticed(key: String, serial: Array, now: float) -> bool:
+	if not _seen.has(key):
+		_seen[key] = now + BotRng.range_f(&"ans_react", serial, float(BotHands.P["react"][0]), float(BotHands.P["react"][1]))
+	return now >= float(_seen[key])
+
+
+## 때 오차 (초, ±react 폭의 절반). 순수 계산은 err_of.
+static func t_err(serial: Array) -> float:
+	return err_of(BotRng.f(&"ans_t", serial), float(BotHands.P["react"][0]), float(BotHands.P["react"][1]))
+
+
+## 순수 (시험용): roll 0~1 → ±(react 폭 ÷ 2).
+static func err_of(roll: float, react0: float, react1: float) -> float:
+	return (roll * 2.0 - 1.0) * (react1 - react0) * 0.5
+
+
+## 내닫는 방향 오차 (그 손의 aim_err도, 예고 피하기의 BotEyes.aim과 같은 크기).
+static func aim(dir: Vector2, serial: Array) -> Vector2:
+	return dir.rotated(deg_to_rad(BotRng.range_f(&"ans_aim", serial, -BotHands.f("aim_err"), BotHands.f("aim_err"))))
 
 
 static func tick(boss: Enemy, p: Player, now: float) -> bool:
-	return _stamp(boss, p) or _lob(boss, p, now) or _lure(boss, p) or _lasso(boss, p) or _beacon(boss, p)
+	return _stamp(boss, p) or _lob(boss, p, now) or _lure(boss, p) or _lasso(boss, p, now) or _beacon(boss, p, now)
 
 
 static func _stamp(boss: Enemy, p: Player) -> bool:
@@ -38,16 +74,21 @@ static func _lob(boss: Enemy, p: Player, now: float) -> bool:
 	if l == null or l.gulp_at < INF:
 		return false
 	var g := {}
-	for x: Dictionary in l.globs:
+	var gi := -1
+	for i in l.globs.size():
+		var x: Dictionary = l.globs[i]
 		if not bool(x["done"]) and (g.is_empty() or float(x["land"]) < float(g["land"])):
 			g = x
+			gi = i
 	if g.is_empty():
 		return false
+	if not noticed("lob%d" % gi, [BotAnswer.windows, gi], now):
+		return true  # 침이 뜬 것을 아직 못 알아챘다: 답을 푸는 중이라 대장에 붙지는 않는다
 	var spot: Vector2 = g["spot"]
-	var left := float(g["land"]) - now
-	var at := _go(p, spot, l.data.lob_radius * STAND, left > l.data.lob_early + 0.6)  # 늦으면 내닫기를 아낀다 (되받는 데 써야 함)
-	if at and left <= l.data.lob_early * LOB_GO and not p.is_dashing() and p.dash.can_consume():
-		p.request_dash((boss.global_position - spot).normalized())
+	var left := float(g["land"]) + t_err([BotAnswer.windows, gi]) - now  # 보이는 그림으로 어림한 남은 때 (받는 창 길이는 모름)
+	var at := _go(p, spot, l.data.lob_radius * STAND, left > LOB_FAR)  # 늦으면 내닫기를 아낀다 (되받는 데 써야 함)
+	if at and left <= LOB_LEAD and not p.is_dashing() and p.dash.can_consume():
+		p.request_dash(aim((boss.global_position - p.global_position).normalized(), [BotAnswer.windows, gi]))
 	return true
 
 
@@ -77,10 +118,12 @@ static func _lure(boss: Enemy, p: Player) -> bool:
 static var _lasso_id := 0
 static var _lasso_side := 1.0
 static var _lasso_dashed := false
+static var _lasso_turn := 0.0  # 걸린 뒤 내가 대장 둘레를 돈 각 (내 움직임으로 셈 — 게임의 감긴 각도는 읽지 않는다)
+static var _lasso_ang := 0.0
 
 
 ## 올가미 감기 (LASSO, 갈로한): 걸리면 대장 둘레 222px을 한쪽으로 돈다 (막히면 반대로), 내닫기 한 번.
-static func _lasso(boss: Enemy, p: Player) -> bool:
+static func _lasso(boss: Enemy, p: Player, now: float) -> bool:
 	if not boss.has_meta(&"pilsal_lasso"):
 		return false
 	var a: Object = boss.get_meta(&"pilsal_lasso")
@@ -90,21 +133,27 @@ static func _lasso(boss: Enemy, p: Player) -> bool:
 		_lasso_id = a.get_instance_id()
 		_lasso_side = 1.0
 		_lasso_dashed = false
+		_lasso_turn = 0.0
+		_lasso_ang = (p.global_position - boss.global_position).angle()
 	var off := p.global_position - boss.global_position
+	_lasso_turn += angle_difference(_lasso_ang, off.angle())
+	_lasso_ang = off.angle()
+	if not noticed("lasso%d" % BotAnswer.windows, [BotAnswer.windows, 0], now):
+		return true  # 걸린 것을 아직 못 알아챘다
 	var out := off.normalized()
 	var along := out.orthogonal() * _lasso_side
 	var ahead := boss.global_position + out.rotated(-0.5 * _lasso_side) * 222.0
-	if not SimFloor.walkable(p, ahead) and absf(float(a.get("turned"))) < 0.6:
+	if not SimFloor.walkable(p, ahead) and absf(_lasso_turn) < 0.6:
 		_lasso_side = -_lasso_side
 		along = -along
 	p.set_move_input((along + out * clampf((222.0 - off.length()) / 30.0, -1.0, 1.0)).normalized())
-	if off.length() > 205.0 and not _lasso_dashed and not p.is_dashing() and p.request_dash(along):
+	if off.length() > 205.0 and not _lasso_dashed and not p.is_dashing() and p.request_dash(aim(along, [BotAnswer.windows, 1])):
 		_lasso_dashed = true
 	return true
 
 
-## 봉화 (BEACON, 오시와케): 대장과 봉화 사이에 안 끼게 서 있다가, 불화살이 190px 안에 오면 봉화 쪽으로 내닫는다.
-static func _beacon(boss: Enemy, p: Player) -> bool:
+## 봉화 (BEACON, 오시와케): 대장과 봉화 사이에 안 끼게 서 있다가, 알아챈 불화살이 가까워 보이면 (때 오차만큼 이르거나 늦게) 봉화 쪽으로 (방향 오차) 내닫는다.
+static func _beacon(boss: Enemy, p: Player, now: float) -> bool:
 	if not boss.has_meta(&"pilsal_beacon"):
 		return false
 	var b: Object = boss.get_meta(&"pilsal_beacon")
@@ -115,8 +164,16 @@ static func _beacon(boss: Enemy, p: Player) -> bool:
 	var clear_way := Geometry2D.get_closest_point_to_segment(boss.global_position, pos, spot).distance_to(boss.global_position) > 130.0
 	p.set_move_input(Vector2.ZERO if clear_way else (pos - boss.global_position).normalized().rotated(0.9))
 	for n in boss.get_parent().get_children():
-		if n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT) and (n as Node2D).global_position.distance_to(pos) < 190.0 and clear_way and not p.is_dashing():
-			p.request_dash((spot - pos).normalized())
+		if not (n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT)):
+			continue
+		var id := n.get_instance_id()
+		if not _order.has(id):
+			_order[id] = _order.size()
+		var k := [BotAnswer.windows, int(_order[id])]
+		if not noticed("arrow%d" % id, k, now) or not clear_way or p.is_dashing():
+			continue
+		if (n as Node2D).global_position.distance_to(pos) < ARROW_NEAR - (n as EnemyArrow).speed * t_err(k):
+			p.request_dash(aim((spot - pos).normalized(), k))
 	return true
 
 

@@ -1,5 +1,7 @@
 """손 여섯 패널 표 (12-22, docs/design/player_panel.md 16절): 내려받은 아티팩트 폴더들에서 [vs-game]·[bot] 줄을 읽어 대장×손 표를 만든다.
-쓰기: python -I tools/sim/panel_table.py <runs.tsv> <아티팩트 뿌리>   (runs.tsv 줄 = 실행 id <탭> 대장 이름 <탭> 손 <탭> 덧말)
+쓰기: python -I tools/sim/panel_table.py <runs.tsv> <아티팩트 뿌리> [--allow-mixed]   (runs.tsv 줄 = 실행 id <탭> 대장 이름 <탭> 손 <탭> 덧말)
+섞인 것은 거부한다 (astra 12-23 8번): 봇 판(ver)·손 값이 칸마다 다르거나, 한 씨앗의 [vs-game]과 [bot]이 다른 로그 조각에서 왔거나, 같은 씨앗이 두 조각에 있으면
+표를 내지 않고 끝낸다. 옛 자료를 일부러 볼 때만 --allow-mixed (표 머리에 '섞임'을 적는다).
 읽는 것은 실행마다 <뿌리>/<id>/**/*.txt (tag_lines.txt·merged 제외 — 조각 로그만, 판 줄이 두 번 세이지 않게)."""
 import json, os, re, sys
 from collections import defaultdict
@@ -16,18 +18,23 @@ def load(root):
     """판 = 씨앗마다 첫 줄 ([vs-game]과 [bot]은 같은 조각 로그에서 차례로 나오는 짝만). dup = 같은 씨앗이 또 나온 수 (같은 씨앗 시험이 아니면 0이어야 함)."""
     games, det = {}, {}
     games['_dup'] = 0
+    games['_mix'] = []
     for dp, _, fs in os.walk(root):
         if 'merged' in dp:
             continue
         for f in fs:
             if not f.endswith('.txt') or f in ('tag_lines.txt', 'summary.txt'):
                 continue
-            for line in open(os.path.join(dp, f), encoding='utf-8', errors='replace'):
+            src = os.path.join(dp, f)
+            for line in open(src, encoding='utf-8', errors='replace'):
                 line = re.sub(r'\x1b\[[0-9;]*m', '', line)
                 m = VS.search(line)
                 if m:
                     g = games.setdefault(int(m.group(2)), {})
+                    if g.get('src', src) != src:
+                        games['_mix'].append("씨앗 %s: 두 조각 (%s · %s)" % (m.group(2), g['src'], src))
                     if 'result' not in g:
+                        g['src'] = src
                         win = m.group(3) == 'WIN'
                         g.update(result=m.group(3), boss_s=float(m.group(6)), hp=max(int(m.group(7)), 0) if win else 0, hpmax=int(m.group(8)), taken=int(m.group(9)))
                     else:
@@ -36,13 +43,21 @@ def load(root):
                 m = BOT.search(line)
                 if m:
                     g = games.setdefault(int(m.group(1)), {})
+                    if g.get('src', src) != src:
+                        games['_mix'].append("씨앗 %s: [vs-game]과 [bot]이 다른 조각 (%s · %s)" % (m.group(1), g['src'], src))
                     if 'bot' not in g:
+                        g['src'] = src
                         g['bot'] = json.loads(m.group(3)); g['head'] = m.group(2)
                     continue
                 m = DET.search(line)
                 if m:
                     det[int(m.group(1))] = m.group(2)
     return games, det
+
+
+def is_pilsal(k):
+    """필살 피해 (tests/bot_attr.gd is_pilsal과 같은 뜻): 마지막 타 · 늦은 타 · 필살이 뿌린 것 (침·도토리·불)."""
+    return k.endswith(':필살') or ':필살(' in k or k.startswith('stage:pilsal')
 
 
 def mean(xs):
@@ -52,6 +67,7 @@ def mean(xs):
 
 def cell(games, hand, det_run=False):
     dup = games.pop('_dup', 0)
+    mix = games.pop('_mix', [])
     gs = [g for g in games.values() if 'result' in g and 'bot' in g]
     n = len(gs)
     if n == 0:
@@ -79,9 +95,12 @@ def cell(games, hand, det_run=False):
         last[g['bot'].get('last_hit', '?')] += 1
     tot_kill = sum(kill.values()) or 1
     top = sorted(kill.items(), key=lambda kv: -kv[1])[:2]
+    if len(set(re.search(r'bot=\S+ parts=\S+', g['head']).group(0) if re.search(r'bot=\S+ parts=\S+', g['head']) else g['head'] for g in gs)) > 1:
+        mix.append("손 값이 판마다 다름")
     ps = [x.get('pilsal', {}) for x in b]
+    per = all('per' in q for q in ps)  # 창마다 센 풀이 (12-23부터) — 없으면 옛 셈 (판에 안 창이 하나라도 있으면 그 판의 성공을 모두 '알고 풂')
     okp = lambda q: q.get('ok', 0) + q.get('c_ok', 0)
-    pil_hits = sum(v.get('hit', 0) for x in b for k, v in x.get('by_attack', {}).items() if k.endswith(':필살'))
+    pil_hits = sum(v.get('hit', 0) for x in b for k, v in x.get('by_attack', {}).items() if is_pilsal(k))
     hits = sum(x['hits'] for x in b)
     # 바닥 틱 (늪·불길·광폭 고리, 한 번에 1~5 피해)은 따로 센다 (12-23: 소다 '분당 10~14번'의 9할이 이것이었다)
     fl_hit = sum(v.get('hit', 0) for x in b for k, v in x.get('by_attack', {}).items() if k in FLOOR)
@@ -96,7 +115,10 @@ def cell(games, hand, det_run=False):
         secs=mean(g['boss_s'] for g in gs), hits=(hits - fl_hit) / n, fl_dmg=fl_dmg / n, fl_hit=fl_hit / n, has_fl=has_fl, vers=vers, hp=mean(100.0 * g['hp'] / max(g['hpmax'], 1) for g in gs),
         top=[(k, 100.0 * v / tot_kill) for k, v in top], last=sorted(last.items(), key=lambda kv: -kv[1])[:2],
         win_n=sum(p.get('windows', 0) for p in ps), known=sum(p.get('known', 0) for p in ps), went=sum(p.get('went', 0) for p in ps),
-        ok_blind=sum(okp(q) for q in ps if q.get('known', 0) == 0), ok_known=sum(okp(q) for q in ps if q.get('known', 0) > 0), pil_hits=pil_hits,
+        ok_blind=sum(q['per']['blind_ok'] for q in ps) if per else sum(okp(q) for q in ps if q.get('known', 0) == 0),
+        ok_known=sum(q['per']['known_ok'] for q in ps) if per else sum(okp(q) for q in ps if q.get('known', 0) > 0), pil_hits=pil_hits, per=per, mix=mix,
+        fail_known=sum(q['per']['known_fail'] + q['per']['known_none'] for q in ps) if per else None,
+        still=(sum(q.get('still_hold', 0) for q in ps), sum(q.get('still_release', 0) for q in ps)),
         cut=cuts(b), bad=bad, wins=[g['result'] == 'WIN' for _, g in sorted(games.items()) if 'result' in g],
         ok=sum(p.get('ok', 0) + p.get('c_ok', 0) for p in ps), fail=sum(p.get('fail', 0) + p.get('c_miss', 0) for p in ps),
         kind=(ps[0].get('kind', '?') if ps else '?'),
@@ -157,6 +179,7 @@ def verdict(row):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     runs, root = sys.argv[1], sys.argv[2]
+    allow = '--allow-mixed' in sys.argv[3:]
     table = defaultdict(dict)
     order = []
     dets = {}
@@ -176,8 +199,17 @@ def main():
         if det:
             dets[(p[1], p[2])] = det
     allv = sorted(set(v for boss in order for c in table[boss].values() for v in c['vers']))
-    print("봇 판: %s (2 = 첫 표의 봇, 3 = 불 예고·광폭 고리를 보는 봇). 맞은 수·분당 맞음은 큰 타만 — 바닥 틱(늪·불길·광폭 고리)은 따로 칸. '*' = 바닥 셈이 없는 옛 실행이라 분당 맞음에 바닥 틱이 섞임.\n" % " · ".join("v" + v for v in allv))
-    print("| 대장 | 손 | 판 | 이김 | 싸움 초 | 큰 타 맞은 수 | 바닥 틱 피해/판 (번) | 끝 체력% (지면 0) | 분당 큰 타 광폭 전/후 | 무엇에 졌나 (진 판 피해 몫 위 둘) | 필살: 창 / 안 창 / 모르고 풂 / 알고 풂 / 못 풂 / 필살에 맞음 |")
+    mixed = ["%s/%s: %s" % (boss, h, m) for boss in order for h, c in table[boss].items() for m in c['mix']]
+    if len(allv) > 1:
+        mixed.append("봇 판이 섞임: " + " · ".join("v" + v for v in allv))
+    if len(set(c['per'] for boss in order for c in table[boss].values())) > 1:
+        mixed.append("창마다 센 풀이가 있는 실행과 없는 실행이 섞임")
+    if mixed and not allow:
+        sys.exit("섞인 자료라 표를 내지 않음 (--allow-mixed로만):\n" + "\n".join(mixed[:20]))
+    if mixed:
+        print("**섞임 (--allow-mixed)**: " + "; ".join(mixed[:6]) + "\n")
+    print("봇 판: %s (2 = 첫 표의 봇, 3 = 2 + 불 예고·광폭 고리를 보는 눈, 4 = 12-23 고친 봇: 답 풀이에 사람 한계·한 엄지·mash 탭 길, 5 = 4 + 바닥 눈). 맞은 수·분당 맞음은 큰 타만 — 바닥 틱(늪·불길·광폭 고리)은 따로 칸. '*' = 바닥 셈이 없는 옛 실행이라 분당 맞음에 바닥 틱이 섞임.\n" % " · ".join("v" + v for v in allv))
+    print("| 대장 | 손 | 판 | 이김 | 싸움 초 | 큰 타 맞은 수 | 바닥 틱 피해/판 (번) | 끝 체력% (지면 0) | 분당 큰 타 광폭 전/후 | 무엇에 졌나 (진 판 피해 몫 위 둘) | 필살: 창 / 안 창 / 모르고 풂 / 알고 풂 / 못 풂 / 필살에 맞음 (마지막 타·늦은 타·침·도토리·불) |")
     print("|---|---|---|---|---|---|---|---|---|---|---|")
     for boss in order:
         for h in HANDS:

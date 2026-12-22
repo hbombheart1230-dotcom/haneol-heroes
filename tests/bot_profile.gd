@@ -27,6 +27,14 @@ const MISS_CAP := 0.8
 const ANSWER_RARE := 0.2
 ## 답 창이 열린 뒤 답 물체로 움직이기까지 (초) = 그 손의 react 최대 + 이 값 [짐작: 안내 글·표식을 읽는 시간].
 const ANSWER_READ := 0.3
+## 안내 글을 읽는 손 (reader, 메인 12-23): 글이 READ_SEC 떠 있으면 READ_P 확률로 알아듣는다 [짐작 0.7 — 사람 자료 없음, HH_BOT_READ_P로 범위를 본다].
+const READ_SEC := 1.0
+const READ_P := 0.7
+
+
+static func read_p() -> float:
+	var v := OS.get_environment("HH_BOT_READ_P")
+	return clampf(float(v), 0.0, 1.0) if v != "" else READ_P
 
 const HANDS := {
 	# 마구 치는 손 — 바닥. 예고도 무대 장치·장판도 안 보고 (astra 3차) 대장에 붙어 탭만 한다 (4번 모으기 없음). [규칙] 사용자 12-22 '뚜까패는 손': 답은 절대 일부러 안 함.
@@ -48,6 +56,10 @@ const HANDS := {
 		"counter": 1.0, "counter_delay": [0.20, 0.35], "charge": true, "answer": "after_fail", "cards": "random"},
 	# 잘하는 손. react 0.20~0.30 [연구: 단순 반응 ~0.2초] · miss 0.02·crowd 0.04·오차 10도 [짐작].
 	# 걷기 먼저 + 끝 무렵 내닫기, 반격 0.12~0.22초 뒤 [짐작], 답은 늘 [규칙: 메인 12-22]. 패는 '피해 먼저' [짐작 — 12절 시범에서 첫 장보다 낫지 않았음, 그대로 둠].
+	# 안내 글을 읽는 손 = 사람 손과 모두 같고 답 칸만 다르다 [규칙: 메인 12-23]: 안내 글이 뜬 창은 READ_P 확률로 읽고 안다 (못 읽으면 사람 손처럼 당한 뒤).
+	"reader": {"dodge": true, "react": [0.25, 0.45], "miss": 0.05, "crowd": 0.08, "offscreen": false, "edge_err": 0.3, "aim_err": 20.0,
+		"walk": true, "dash_at": "last", "wait_out": true, "panic": 0.0, "dash_atk": "full",
+		"counter": 1.0, "counter_delay": [0.20, 0.35], "charge": true, "answer": "read", "cards": "random"},
 	"good": {"dodge": true, "react": [0.20, 0.30], "miss": 0.02, "crowd": 0.04, "offscreen": false, "edge_err": 0.15, "aim_err": 10.0,
 		"walk": true, "dash_at": "last", "wait_out": true, "panic": 0.0, "dash_atk": "full",
 		"counter": 1.0, "counter_delay": [0.12, 0.22], "charge": true, "answer": "always", "cards": "damage"},

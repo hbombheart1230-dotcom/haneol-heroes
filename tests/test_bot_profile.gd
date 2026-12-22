@@ -7,13 +7,13 @@ const KEYS := ["dodge", "react", "miss", "crowd", "offscreen", "edge_err", "aim_
 
 
 func test_six_hands_all_keys() -> void:
-	assert_array(BotProfile.HANDS.keys()).contains_exactly_in_any_order(["mash", "sloppy", "human", "good", "machine", "dashfirst"])
+	assert_array(BotProfile.HANDS.keys()).contains_exactly_in_any_order(["mash", "sloppy", "human", "reader", "good", "machine", "dashfirst"])
 	for h: String in BotProfile.HANDS:
 		for k: String in KEYS:
 			assert_bool((BotProfile.HANDS[h] as Dictionary).has(k)).override_failure_message("%s.%s" % [h, k]).is_true()
 		assert_bool(BotProfile.HANDS[h]["dash_at"] in ["last", "notice"]).is_true()
 		assert_bool(BotProfile.HANDS[h]["dash_atk"] in ["off", "full", "spam"]).is_true()
-		assert_bool(BotProfile.HANDS[h]["answer"] in ["always", "after_fail", "rare", "never"]).is_true()
+		assert_bool(BotProfile.HANDS[h]["answer"] in ["always", "after_fail", "rare", "never", "read"]).is_true()
 		assert_bool(BotProfile.HANDS[h]["cards"] in ["first", "random", "damage"]).is_true()
 
 

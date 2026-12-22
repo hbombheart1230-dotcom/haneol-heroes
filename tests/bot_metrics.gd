@@ -27,6 +27,7 @@ static var _ended := {}
 ## 적 → 마지막으로 예고한 공격 자료 (물리 틱마다 적음) — 게임 기록의 친 적에 공격 이름을 붙인다.
 static var _last_att := {}
 static var _frenzy := false
+static var _late_on := false
 static var _bot: BossSim
 
 
@@ -49,6 +50,7 @@ static func begin(bot: BossSim) -> void:
 	_last_att = {}
 	_frenzy = false
 	_bot = bot
+	_late_on = false
 	BotFloorLog.reset()
 	BotPilsalLog.reset()
 	_wpos = Vector2.INF
@@ -104,6 +106,7 @@ static func sample(list: Array, boss: Enemy, now: float) -> void:
 		_frenzy = BossFrenzy.on(boss)
 		_c["s_fz" if _frenzy else "s_pre"] += 1.0 / 60.0
 		_boss = boss
+		_late_on = boss.has_meta(&"pilsal_late_blow")
 		_boss_max = boss.health.max if boss.health else -1
 		if _boss_t0 < 0.0:
 			_boss_t0 = now
@@ -126,6 +129,9 @@ static func _hurt(amount: int) -> void:
 		live.append({"name": String(_live[a][0]), "ended": not (a.state == EnemyAttack.State.WINDUP and a.windup_left() > 0.05),
 			"has": a.contains(pos), "mark": _in_marks_of(_live[a][1], pos), "dist": a.aim_origin.distance_to(pos)})
 	var name := real_name(_player.hit_log.final_cause if _player.hit_log else &"", _player.hit_log.src if _player.hit_log else null, pos)
+	if _late_on and is_instance_valid(_boss) and not _boss.has_meta(&"pilsal_late_blow"):  # 늦은 필살 타 (PilsalLateBlow: 표시를 지우고 바로 침 — 원인이 평소 공격으로 적힘, astra 12-23 7번)
+		_late_on = false
+		name = BotAttr.late_name(String(_boss.data.id) if _boss.data else "?")
 	_c["attr_same" if BotAttr.same(BotAttr.guess(live), name) else "attr_diff"] += 1
 	_c["hits"] += 1
 	_c["dmg"] += amount
@@ -246,6 +252,7 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["boss_hp_left"] = _boss.health.current if is_instance_valid(_boss) and _boss.health else 0
 	d["boss_hp_max"] = _boss_max
 	d["dist_boss"] = snappedf(_dist_sum / maxi(_dist_n, 1), 0.1)
+	BotAnswer.finish()
 	d["pilsal"] = BotAnswer.report()
 	d["floor"] = BotFloorLog.report()
 	d["pilsal_cut"] = BotPilsalLog.report()

@@ -18,6 +18,17 @@ static var _open := false
 static var _open_at := 0.0
 static var _knows_now := false
 static var _went_now := false
+## 이 창의 답을 안내 글을 읽어 알았다 (reader 손): 알아보는 시간이 READ_SEC.
+static var _read_now := false
+static var _hints := 0
+static var _ok0 := 0
+static var _bad0 := 0
+## 창마다 센 풀이 (astra 12-23 6번): 안 창·모른 창 × 답함·못 함·판정 없음. 판 단위 '안 판의 성공'이 아니라 그 창을 알았는가로 가른다.
+static var per := {}
+## 숨죽이기 창 (갈다합): 4번을 쥔 채 들어간 창 수 · 아는 손이 그 손을 뗀 수 (astra 12-23 3번).
+static var still_hold := 0
+static var still_release := 0
+static var _still_marked := false
 ## 이 틱에 치지 않는 답(낙관·침)으로 움직이는 중 (BotDecision이 대장에 붙기·내닫아 치기를 쉰다).
 static var moving := false
 ## 게임 기록의 마지막 값 (대장이 사라진 뒤에도 [bot] 줄에 남게).
@@ -28,6 +39,13 @@ static func reset() -> void:
 	windows = 0
 	known = 0
 	went = 0
+	per = {"known_ok": 0, "known_fail": 0, "known_none": 0, "blind_ok": 0, "blind_fail": 0, "blind_none": 0}
+	still_hold = 0
+	still_release = 0
+	_still_marked = false
+	_read_now = false
+	_hints = 0
+	BotAnswerMove.reset()
 	_open = false
 	_knows_now = false
 	_went_now = false
@@ -35,20 +53,28 @@ static func reset() -> void:
 
 
 ## 순수 판단 (시험용): 이 손이 이번 창의 답을 아는가. failed = 그 판에서 필살에 당한 수, roll = 창마다 하나 (0~1).
-static func knows(mode: String, failed: int, roll: float) -> bool:
+## "read" (reader 손, 메인 12-23): 사람 손과 같되 (당한 뒤 앎) 안내 글이 뜬 창이면 read_p 확률로 읽고 안다 (hint = 이 창에 안내 글이 떴나).
+static func knows(mode: String, failed: int, roll: float, hint: bool = false, read_p: float = 0.0) -> bool:
 	match mode:
 		"always":
 			return true
 		"after_fail":
 			return failed >= 1
+		"read":
+			return failed >= 1 or read(hint, roll, read_p)
 		"rare":
 			return roll < BotProfile.ANSWER_RARE
 	return false
 
 
+## 순수: 안내 글을 읽어 아는가.
+static func read(hint: bool, roll: float, read_p: float) -> bool:
+	return hint and roll < read_p
+
+
 ## 군기를 창 밖에서 미리 꺾는가: 답을 아는 손만 (rare는 창 안에서만 — 미리 꺾는 것은 '아는' 행동).
 static func pre_break(mode: String, failed: int) -> bool:
-	return mode == "always" or (mode == "after_fail" and failed >= 1)
+	return mode == "always" or (mode in ["after_fail", "read"] and failed >= 1)
 
 
 ## 매 틱 (BotDecision, 피할 일이 없을 때만 움직임을 쓰도록 move = 그때만 true). 반환 = 칠 답 물체 (없으면 null).
@@ -62,16 +88,25 @@ static func tick(boss: Enemy, p: Player, now: float, move: bool) -> Enemy:
 	# 큰 필살 창: 답 물체 창 (작은 필살 빼고) · 셈 막대 창 (BossBreakCheck) · 돌진 반격 창 (PilsalCounterAnswer) — astra 3차: 셋을 모두 창으로 센다
 	var obj := BossPilsalAnswer.answering(boss) and not boss.has_meta(BossPilsalAnswer.SMALL)
 	var big := obj or BossBreakCheck.checking(boss) or PilsalCounterAnswer.on(boss)
+	var hints := int(boss.get_meta(BossPilsalAnswer.HINTS, 0))
 	if big and not _open:
 		windows += 1
 		_open_at = now
 		_went_now = false
-		_knows_now = knows(mode, failed, BotRng.f(&"answer", [windows]))
+		var roll := BotRng.f(&"answer", [windows])
+		_read_now = mode == "read" and failed < 1 and read(hints > _hints, roll, BotProfile.read_p())
+		_knows_now = knows(mode, failed, roll, hints > _hints, BotProfile.read_p())
 		known += 1 if _knows_now else 0
+		_ok0 = int(seen["ok"]) + int(seen["c_ok"])
+		_bad0 = failed
+	if _open and not big:
+		_close()
+	if not big:
+		_hints = hints
 	_open = big
 	if not move:
 		return null
-	if obj and _knows_now and now - _open_at >= float(BotHands.P["react"][1]) + BotProfile.ANSWER_READ:
+	if obj and _knows_now and now - _open_at >= delay():
 		if not boss.has_meta(&"pilsal_beacon") and _reflect(boss, p) and not _went_now:
 			_went_now = true
 			went += 1
@@ -110,6 +145,30 @@ static func _reflect(boss: Enemy, p: Player) -> bool:
 	return false
 
 
+## 이 창을 알아보고 움직이기까지 (초): 읽어서 안 창은 글이 READ_SEC 떠 있은 뒤, 아니면 그 손의 react 최대 + ANSWER_READ.
+static func delay() -> float:
+	return BotProfile.READ_SEC if _read_now else float(BotHands.P["react"][1]) + BotProfile.ANSWER_READ
+
+
+## 창이 닫혔다: 그 창의 판정을 안 창/모른 창으로 나눠 센다 (게임 기록의 답함·못 함이 창 동안 늘었나).
+static func _close() -> void:
+	var ok := int(seen["ok"]) + int(seen["c_ok"]) > _ok0
+	var bad := int(seen["fail"]) + int(seen["c_miss"]) > _bad0
+	per[verdict_key(_knows_now, ok, bad)] += 1
+
+
+## 순수 (시험용): 창 하나의 칸 이름.
+static func verdict_key(knew: bool, ok: bool, bad: bool) -> String:
+	return ("known_" if knew else "blind_") + ("ok" if ok else ("fail" if bad else "none"))
+
+
+## 판 끝: 열린 채 끝난 창도 센다 (대장이 창 안에서 쓰러짐 등).
+static func finish() -> void:
+	if _open:
+		_close()
+		_open = false
+
+
 static func _read(boss: Enemy) -> void:
 	var d := BossPilsalAnswer.data_of(boss)
 	seen["kind"] = String(PilsalAnswerData.Kind.find_key(d.kind)).to_lower() if d else "gauge"
@@ -126,11 +185,26 @@ static func hands_off(boss: Enemy, p: Player, now: float) -> bool:
 	if not BotAnswerMove.still(boss):
 		return false
 	tick(boss, p, now, false)
-	return _open and _knows_now and now - _open_at >= float(BotHands.P["react"][1]) + BotProfile.ANSWER_READ
+	return _open and _knows_now and now - _open_at >= delay()
+
+
+## 숨죽이기 창에서 4번을 쥐고 있나 (BotDecision이 매 틱): 창마다 한 번 센다. off = 아는 손이 손을 떼는 틱 — 쥔 4번을 놓고 (손가락을 뗌) 센다.
+static func still_charge(boss: Enemy, charge: SimCharge, sim: BossSim, off: bool) -> void:
+	if not BotAnswerMove.still(boss) or not _open:
+		_still_marked = false
+		return
+	if not charge.holding():
+		return
+	if not _still_marked:
+		_still_marked = true
+		still_hold += 1
+	if off:
+		charge.release(sim)
+		still_release += 1
 
 
 ## [bot] 줄 칸.
 static func report() -> Dictionary:
 	var d := seen.duplicate()
-	d.merge({"windows": windows, "known": known, "went": went})
+	d.merge({"windows": windows, "known": known, "went": went, "per": per, "still_hold": still_hold, "still_release": still_release, "read_p": BotProfile.read_p()})
 	return d
