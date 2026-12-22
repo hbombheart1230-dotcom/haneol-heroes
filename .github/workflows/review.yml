@@ -18,6 +18,10 @@ on:
         description: "base가 비었을 때 merge-base를 잡을 시험 가지 (비우면 가장 최근 test/*)"
         required: false
         default: ""
+      paths:
+        description: "파일 묶음 훑기: 파일·폴더를 공백으로 (주면 차이 대신 ref의 지금 코드를 본다)"
+        required: false
+        default: ""
       dry_run:
         description: "연습 (API 호출 없음, 돈 0 — 무엇을 보낼지만 확인)"
         type: boolean
@@ -29,7 +33,7 @@ on:
         default: medium
   push:  # 이 파일을 ci/ 가지에 올릴 때 한 번 연습 run (API 호출 없음)
     branches: ["ci/**"]
-    paths: [".github/workflows/review.yml", "tools/ci/review.py", "tools/ci/review_prompt.md"]
+    paths: [".github/workflows/review.yml", "tools/ci/review.py", "tools/ci/sweep.py", "tools/ci/review_prompt.md"]
 
 permissions:
   contents: read
@@ -48,6 +52,7 @@ jobs:
     env:
       REF_IN: ${{ inputs.ref || github.sha }}
       BASE_IN: ${{ inputs.base }}
+      PATHS_IN: ${{ inputs.paths }}
       TEST_IN: ${{ inputs.test_branch }}
       DRY_IN: ${{ github.event_name == 'push' || inputs.dry_run }}
       EFFORT_IN: ${{ inputs.effort || 'medium' }}
@@ -61,6 +66,9 @@ jobs:
               v = os.environ[k]
               if v and (not re.fullmatch(r"[A-Za-z0-9_./-]+", v) or ".." in v or v.startswith(("-", "/"))):
                   sys.exit(f"입력 거절: {k}={v!r}")
+          p = os.environ["PATHS_IN"]
+          if p and (not re.fullmatch(r"[A-Za-z0-9_./ -]+", p) or ".." in p or p.lstrip().startswith(("-", "/"))):
+              sys.exit("paths 거절")
           if os.environ["EFFORT_IN"] not in ("low", "medium", "high"): sys.exit("effort 거절")
           PY
       - name: 검토 도구 (이 워크플로 커밋 것)
@@ -69,6 +77,7 @@ jobs:
           sparse-checkout: |
             CLAUDE.md
             tools/ci/review.py
+            tools/ci/sweep.py
             tools/ci/review_prompt.md
           sparse-checkout-cone-mode: false
           persist-credentials: false
@@ -121,7 +130,7 @@ jobs:
         run: |
           extra=(); if [ "$DRY_IN" = "true" ]; then extra+=(--dry-run); fi
           python3 tools/ci/review.py --repo _ref --sha "${{ steps.refs.outputs.sha }}" --base "${{ steps.refs.outputs.base }}" \
-            --ref-name "$REF_IN" --out review_out --spent-month "$SPENT_MONTH" --effort "$EFFORT_IN" "${extra[@]}"
+            --ref-name "$REF_IN" --out review_out --spent-month "$SPENT_MONTH" --effort "$EFFORT_IN" --paths "$PATHS_IN" "${extra[@]}"
           cat review_out/review.md >> "$GITHUB_STEP_SUMMARY"
       - id: cost
         if: always()

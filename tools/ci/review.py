@@ -17,6 +17,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sweep  # noqa: E402  파일 묶음 훑기 (--paths)
+
 MODEL = "claude-sonnet-5-5"
 # USD / 토큰: (입력, 출력, 캐시 읽기). 캐시 쓰기는 입력의 1.25배(5분)·2배(1시간).
 PRICES = {"claude-sonnet-5-5": (2.0, 10.0, 0.10), "claude-sonnet-5": (2.0, 10.0, 0.20)}
@@ -203,6 +206,7 @@ def main() -> int:
     ap.add_argument("--repo", required=True)
     ap.add_argument("--sha", required=True)
     ap.add_argument("--base", required=True)
+    ap.add_argument("--paths", default="", help="파일·폴더 묶음 (공백 구분). 주면 차이 대신 지금 코드를 훑는다")
     ap.add_argument("--ref-name", default="")
     ap.add_argument("--out", required=True)
     ap.add_argument("--spent-month", type=float, required=True)
@@ -216,9 +220,13 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     ci_root = Path(__file__).resolve().parents[2]
 
-    files = changed_files(a.repo, a.base, a.sha)
-    fails, notes, hints = mechanical(a.repo, a.base, a.sha, files)
-    user, cut = build_user(a.repo, a.base, a.sha, a.ref_name, files, fails, notes, hints)
+    if a.paths.split():
+        user, cut, seen_files = sweep.build(a.repo, a.sha, a.ref_name, a.paths.split())
+        files, fails, notes, hints, a.base = [("M", p) for p in seen_files], [], [], [], "(묶음 훑기)"
+    else:
+        files = changed_files(a.repo, a.base, a.sha)
+        fails, notes, hints = mechanical(a.repo, a.base, a.sha, files)
+        user, cut = build_user(a.repo, a.base, a.sha, a.ref_name, files, fails, notes, hints)
     system = system_blocks(ci_root)
     mech = [{"severity": "blocker", **f} for f in fails]
     spent, calls, usage_line, error, verdict, summary, model_findings = 0.0, 0, "", "", "", "", []
