@@ -5,9 +5,10 @@ extends GdUnitTestSuite
 func test_shown_count_matches_direct_count() -> void:
 	var d: GlyphWriteData = load("res://data/vfx/glyph_write.tres")
 	var g: GlyphInk = auto_free(GlyphInk.new())
-	g.ch = "한"
+	g.ch = "ㅋ"
 	g.data = d
-	var total := JamoStrokes.dots("한", d.spacing, d.press, d.taper).size()
+	var total := JamoStrokes.dots("ㅋ", d.spacing, d.press, d.taper).size()
+	assert_int(total).is_greater(2)
 	for v in [0.0, 0.1, 0.37, 0.5, 0.99, 1.0]:
 		g.set_shown(v)
 		assert_int(g._n).is_equal(0 if v <= 0.0 else ceili(total * v))
@@ -16,7 +17,7 @@ func test_shown_count_matches_direct_count() -> void:
 func test_same_shown_does_not_redraw() -> void:
 	var d: GlyphWriteData = load("res://data/vfx/glyph_write.tres")
 	var g: GlyphInk = auto_free(GlyphInk.new())
-	g.ch = "정"
+	g.ch = "ㄱ"
 	g.data = d
 	assert_bool(g.set_shown(0.5)).is_true()
 	assert_bool(g.set_shown(0.5)).is_false()
