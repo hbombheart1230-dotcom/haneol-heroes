@@ -77,6 +77,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 					var p := bot.player.global_position
 					var side := Vector2(0, -1) if p.y > 0.0 else Vector2(0, 1)
 					_boss.global_position = p + side * 900.0  # 화면 밖 (세로 반 587)
+					_boss.attack.cancel()  # 뜨던 예고가 있으면 거둔다 (걷기만 견준다)
+					_boss.attack._chained = false
 					_boss.attack.hold(0.6)
 					_far = 240
 					_start("frz")
