@@ -113,7 +113,7 @@ static func exit_px(a: EnemyAttack, marks: Array, hero: Vector2) -> float:
 	for i in DIRS:
 		var dir := Vector2.from_angle(TAU * i / DIRS)
 		var s := COARSE
-		while s <= MAX_PX and s < best:
+		while s <= MAX_PX and s - COARSE < best:  # 이 걸음 안에 더 짧은 밖이 있을 수 있다 (걸음 끝이 best를 넘어도 본다)
 			if not hit(a, marks, hero + dir * s):
 				var lo := s - COARSE
 				var hi := s
