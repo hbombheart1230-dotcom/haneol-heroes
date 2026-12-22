@@ -20,8 +20,8 @@ static func make(hero: Vector2, boss: Vector2, want: float, gap: float, view: Re
 	for w in WAVES:
 		for lay: Array in [[0.0, view.size.x, view.size.y], [PI * 0.5, view.size.y, view.size.x], [0.35, view.size.x * 0.9, view.size.y * 0.85], [-0.35, view.size.x * 0.9, view.size.y * 0.85]]:
 			for m: float in [1.0, -1.0]:
-				var p := _around(_wave(c, lay[0], lay[1] * 0.5 * m, lay[2], w), view, boss, gap)
-				var q := _even(_around(_smooth(p, 3), view, boss, gap))
+				var p := _around(_wave(c, lay[0], lay[1] * 0.5 * m, lay[2], w), view, boss, gap, s.area)
+				var q := _even(_around(_smooth(p, 3), view, boss, gap, s.area))
 				var spare := maxi(q.size() - cells, 0)
 				for from: int in ([0] if spare == 0 else [0, spare / 2, spare]):
 					var cut := q.slice(from, mini(from + cells, q.size()))
@@ -49,14 +49,14 @@ static func _wave(c: Vector2, turn: float, amp: float, long: float, waves: float
 	return out
 
 
-## 화면 안으로, 대장 둘레 gap 밖으로.
-static func _around(p: PackedVector2Array, view: Rect2, boss: Vector2, gap: float) -> PackedVector2Array:
+## 화면 안으로, 대장 둘레 gap 밖으로, 걸을 수 있는 곳 안으로.
+static func _around(p: PackedVector2Array, view: Rect2, boss: Vector2, gap: float, area: PackedVector2Array) -> PackedVector2Array:
 	for i in p.size():
 		var at := p[i].clamp(view.position, view.end)
 		var off := at - boss
 		if off.length() < gap:
 			at = boss + (off.normalized() if off.length() > 1.0 else Vector2.DOWN) * gap
-		p[i] = at
+		p[i] = WalkArea.clamp_point(area, at)
 	return p
 
 

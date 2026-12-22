@@ -10,7 +10,9 @@
 script = ExtResource("1_pa")
 kind = 8
 stand_still = true
-vine_len_by_mode = PackedFloat32Array(1300, 1150, 1000)
+vine_len_by_mode = PackedFloat32Array(1500, 1300, 1080)
+vine_width = 50.0
+vine_boss_gap = 190.0
 time = 7.5
 time_by_level = PackedFloat32Array(7.5, 6.4, 5.4)
 time_by_mode = true
