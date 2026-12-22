@@ -4,9 +4,12 @@ extends GdUnitTestSuite
 
 func test_hits_by_level() -> void:
 	var d := load("res://data/combat/pilsal_answer/soda_keg.tres") as PilsalAnswerData
-	assert_int(PilsalTargetRules.hits_for(d, 0)).is_equal(1)
-	assert_int(PilsalTargetRules.hits_for(d, 1)).is_equal(1)
-	assert_int(PilsalTargetRules.hits_for(d, 2)).is_equal(2)
+	assert_int(PilsalTargetRules.hits_for(d, 2)).is_equal(0)  # 12-22: 소다 통은 타 수가 아니라 치는 시간 (break_seconds)
+	assert_float(d.break_seconds).is_greater(0.0)
+	var h := PilsalAnswerData.new()
+	h.hits_by_level = PackedInt32Array([1, 1, 2])
+	assert_int(PilsalTargetRules.hits_for(h, 1)).is_equal(1)
+	assert_int(PilsalTargetRules.hits_for(h, 2)).is_equal(2)
 	assert_int(PilsalTargetRules.hits_for(PilsalAnswerData.new(), 2)).is_equal(0)
 
 
@@ -23,6 +26,8 @@ func test_keg_counts_hits() -> void:
 	var w := auto_free(load("res://scenes/enemy.tscn").instantiate()) as Enemy
 	w.data = d.target
 	add_child(w)
+	d = d.duplicate()
+	d.hits_by_level = PackedInt32Array([1, 1, 2])
 	PilsalTargetRules.attach(w, d, 2)
 	w.health.damage(5)
 	assert_bool(w.health.is_dead()).is_false()
@@ -57,13 +62,6 @@ func test_limanju_horns_frame() -> void:
 		assert_int(pts.size()).override_failure_message(str(boss_at)).is_equal(2)
 		for p in pts:
 			assert_float(p.length()).is_greater(d.near_px)  # 대장 곁에서는 나팔수가 안 맞음
-
-
-func test_far_hits_do_not_count() -> void:
-	assert_bool(PilsalTargetRules.close_enough(INF, 0.0)).is_true()  # 규칙 없음 (소다 화약통)
-	assert_bool(PilsalTargetRules.close_enough(100.0, 135.0)).is_true()
-	assert_bool(PilsalTargetRules.close_enough(300.0, 135.0)).is_false()
-	assert_bool(PilsalTargetRules.close_enough(INF, 135.0)).is_false()  # 영웅 없음
 
 
 ## 타 수를 다 채우면 꼭 한 번만 쓰러진다 (신호 안에서 kill()을 불러 두 번 쓰러지던 것, 12-22).

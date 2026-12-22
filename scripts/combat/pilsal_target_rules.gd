@@ -21,7 +21,7 @@ static func attach(w: Enemy, d: PilsalAnswerData, level: int) -> void:
 		w.health.current = w.health.max
 		w.set_meta(HITS, hits)
 		w.set_meta(HITS_MAX, hits)
-		w.health.damaged.connect(_on_hit.bind(weakref(w), d.near_px, d.breath))
+		w.health.damaged.connect(_on_hit.bind(weakref(w), d))
 	if level >= d.fire_from_level:
 		w.set_meta(FIRE, EnemyAttack.now_sec())
 		PilsalFireRing.make(w, d)
@@ -43,25 +43,18 @@ static func fire_radius(d: PilsalAnswerData, t: float) -> float:
 	return d.fire_px * clampf(t / maxf(d.fire_grow, 0.01), 0.0, 1.0)
 
 
-## 순수: 영웅이 답 물체 곁인가 (near_px 0 = 어디서든).
-static func close_enough(dist: float, near_px: float) -> bool:
-	return near_px <= 0.0 or dist <= near_px
-
-
 ## 맞을 때마다 한 타: 체력은 그대로 두고 (기다란 막대 대신) 타 수를 센다, 다 차면 깨짐.
-static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: float, _applied: int, ref: WeakRef, near_px: float = 0.0, breath: float = 1.1) -> void:
+static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: float, _applied: int, ref: WeakRef, d: PilsalAnswerData) -> void:
 	var w := ref.get_ref() as Enemy
 	if w == null or not is_instance_valid(w) or w.health.is_dead():
 		return
 	var p := MetaRef.valid(w.target) as Player
-	if not close_enough(p.global_position.distance_to(w.global_position) if p else INF, near_px):  # 멀리서 맞은 것은 안 셈
+	if not PilsalChainGauge.close_enough(d, w, p):  # 멀리서 맞은 것은 안 셈
 		w.health.current = w.health.max
-		for c in w.get_children():
-			if c is PilsalHornView:
-				(c as PilsalHornView).too_far()
+		PilsalChainGauge.ting(w)
 		return
 	var now := EnemyAttack.now_sec()
-	if near_px > 0.0 and now - float(w.get_meta(LAST, now)) > breath:  # 두고 갔다 오면 숨을 돌려 처음부터 (떠돌며 치는 손에 저절로 안 풀리게, 12-22 재니 광개토 7%)
+	if d.near_px > 0.0 and now - float(w.get_meta(LAST, now)) > d.breath:  # 두고 갔다 오면 숨을 돌려 처음부터 (떠돌며 치는 손에 저절로 안 풀리게, 12-22 재니 광개토 7%)
 		w.set_meta(HITS, int(w.get_meta(HITS_MAX, 1)))
 	w.set_meta(LAST, now)
 	var n := int(w.get_meta(HITS, 1)) - 1

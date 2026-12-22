@@ -12,6 +12,7 @@ var _block := false
 var _dash_k := 1.0
 var blast := HeroBlast.new()  # 큰 밀기 한 번 (돌풍 hold와 따로 흐름)
 var _lean_blast := Vector2.ZERO
+var _hush := 0.0  # 저절로 나가는 공격을 쉬는 남은 초
 var _lift := 0.0
 var _lean := Vector2.ZERO  # (기울 각도, 기울 시간) — 그림만, HeroCcReact가 돌풍 시작에 한 번 기울인다
 
@@ -33,7 +34,17 @@ func throw(toward: Vector2, px: float, time: float, slide_px: float, slide_time:
 	blast.start(toward, px, time, slide_px, slide_time, aim)
 
 
+## 저절로 나가는 공격(자동 평타·자동 4타)을 seconds초 쉰다 (갈다합 숨죽이기). 손으로 치는 것은 그대로. 매 틱 다시 부르면 이어진다.
+func hush(seconds: float) -> void:
+	_hush = maxf(_hush, seconds)
+
+
+func hushed() -> bool:
+	return _hush > 0.0
+
+
 func tick(delta: float) -> void:
+	_hush = maxf(_hush - delta, 0.0)
 	blast.tick(delta)
 	if _left <= 0.0:
 		return
@@ -45,6 +56,7 @@ func tick(delta: float) -> void:
 ## 다 풀기 (창 닫힘·사슬 끊김·구역 넘기).
 func reset() -> void:
 	blast.stop()
+	_hush = 0.0
 	_drop()
 
 

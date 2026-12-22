@@ -136,6 +136,8 @@ static func _arm(c: SkillCaster) -> void:
 ## 손 탭 넷째와 같은 마무리 (tap). 준비가 안 됐으면(쿨타임) 이번 것은 버린다 — 평타로 새지 않게. 반환: 냈으면 true.
 ## 모으는 중·버튼을 누른 중에는 내지 않는다 (한 손가락이 다른 걸 하는 중).
 static func auto_finish(c: SkillCaster) -> bool:
+	if c.player != null and c.player.hinder.hushed():  # 숨죽이기: 자동 4타도 쉼
+		return false
 	if c.combo.auto_left <= 0.0 or c.kit == null or c.player == null or c.player.is_dead() or c.player.is_dashing():
 		return false
 	if not _auto_on(c) or c.combo.streak < c.kit.combo_hits or not finisher_ok(c):

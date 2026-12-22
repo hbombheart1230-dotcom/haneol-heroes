@@ -5,7 +5,8 @@ extends RefCounted
 
 
 ## 필살 사슬이 이 거리(px) 안이면 먼저 겨눈다 (12-22 재기: 사임당이 사슬 곁에서 대장을 겨눠 3대면 될 것을 9대).
-const CHAIN_NEAR := 240.0
+## 240이면 대장을 패던 칼이 멀리 선 답 물체를 겨누고 칠 때마다 내딛어 저절로 곁까지 끌려갔다 (모용희 도장, 패는 손 63%) → 곁(near_px 115)에서만.
+const CHAIN_NEAR := 130.0
 
 
 ## 겨누는 기준 방향: 걷는 중이면 걷는 쪽, 서 있으면 몸 방향.
@@ -61,7 +62,8 @@ static func target(a: AutoAttack, nodes: Array, far_range: float = 0.0) -> Node2
 	var ref := ref_dir(a.player)
 	var view := AimView.rect(a.player, d.aim_on_screen_margin)
 	# 원거리 없는 영웅은 칼 닿는 곳 안의 사슬만 먼저 (밖의 사슬을 고르면 auto_attack이 아무것도 안 친다 — 근접 판정과 같은 식 dist <= melee_range)
-	var near := CHAIN_NEAR if d.use_ranged else d.melee_range
+	# 23: 사임당처럼 칼이 먼 영웅도 곁(CHAIN_NEAR) 안에서만 — 먼 답 물체를 겨누면 칠 때마다 내딛어 저절로 끌려간다
+	var near := CHAIN_NEAR if d.use_ranged else minf(d.melee_range, CHAIN_NEAR)
 	var n := pick(nodes, from, d.ranged_range, ref, d.aim_back_penalty, false, view, near)
 	if n == null and far_range > d.ranged_range:
 		n = pick(nodes, from, far_range, ref, d.aim_back_penalty, false, view, near)
