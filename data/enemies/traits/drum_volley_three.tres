@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DrumVolleyData" load_steps=2 format=3]
+; 보통부터 졸병 3까지 북 마지막 박에 덤빔 (북 표시가 "저놈부터"인데 받는 적이 없던 전장, 메인 12-22). 나머지는 drum_volley_normal과 같다.
+
+[ext_resource type="Script" path="res://scripts/data/drum_volley_data.gd" id="1_drum"]
+
+[resource]
+script = ExtResource("1_drum")
+first_delay = 3.0
+every = 10.0
+beats = 3
+beat_gap = 0.5
+solo_after = 11.0
+radius = 900.0
+max_joiners = 3
+pounce_impulse = 380.0
+sfx = &"gugak_buk"
