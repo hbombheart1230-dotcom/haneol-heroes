@@ -3,7 +3,8 @@ extends RefCounted
 ## 손: 0.2초 탭 연타(1번 4타 기술은 연타 끝) + 자동 평타. all_skills면 2번(내닫기 뒤)·3번(반격)·4번(기 모으기)도 쓴다:
 ##  - 3번: 허수아비가 COUNTER_GAP초마다 예고된 공격을 한다고 보고, 그때 영웅이 피했다(SkillCaster.on_evade, 게임의 회피 성공 길) →
 ##    COUNTER_LATE초 뒤 반격 (창이 열려 있고 쿨타임이 끝났으면). 실제 적 공격·몸 피하기는 돌리지 않는다.
-##  - 2번: 쿨타임이 끝나면 가장 가까운 적 쪽으로 내달았다고 보고(내닫기 방향·바라봄) 바로 낸다 (내닫기 몸 이동·충전은 돌리지 않는다).
+##  - 2번: 쿨타임이 끝나면 가장 가까운 적 쪽으로 정말 내닫는다 (Player.request_dash, 충전 그대로). 기술은 게임과 같이
+##    DashAutoSkill이 내닫기 길이 적에 닿을 때 낸다. 내닫기가 끝나고 BACK_AFTER초 뒤 영웅을 처음 자리로 되돌린다 (걸어 돌아오는 시간 0).
 ##  - 4번: 쿨타임이 끝나면 kit.full_charge_time초 동안 탭·자동 평타를 멈추고 모은 뒤 가장 가까운 적 쪽을 보고 다 모아 낸다.
 ##  돌고 있는 다른 기술 진행(여진·장판 등)은 막지 않는다 (게임도 진행 중에 다른 기술을 쓸 수 있다).
 ## 기술이 세계(world = 시험 노드)에 붙이는 노드(WaveRake·OrbitGlyphs·SummonCritter·EnemyFling 등)도 프레임마다 그 노드의
@@ -19,6 +20,7 @@ const TAP_GAP := 0.2
 const RING := 160.0
 const COUNTER_GAP := 6.0
 const COUNTER_LATE := 0.15
+const BACK_AFTER := 0.4
 const SLOT_NUM := {SkillCaster.Slot.TAP: 1, SkillCaster.Slot.DASH: 2, SkillCaster.Slot.COUNTER: 3, SkillCaster.Slot.CHARGE: 4}
 
 var suite: Node
@@ -43,6 +45,8 @@ var _charge_left := 0.0
 var _next_threat := 0.0
 var _counter_at := -1.0
 var _methods := {}
+var _dashing := false
+var _back_at := -1.0
 
 
 func _init(p_suite: Node) -> void:
@@ -158,11 +162,14 @@ func run(seconds: float, refill: Callable = Callable()) -> void:
 	_charge_left = 0.0
 	_next_threat = t + COUNTER_GAP * 0.5
 	_counter_at = -1.0
+	_dashing = false
+	_back_at = -1.0
 	while t - t0 < seconds:
 		t += DT
 		Engine.time_scale = 1.0
 		src = "몸"
 		p._physics_process(DT)
+		_dash_back()
 		src = _runs_src()
 		caster.tick(DT, t)
 		if all_skills:
@@ -192,11 +199,16 @@ func solo(slot: SkillCaster.Slot, seconds: float) -> void:
 	taps = false
 	if slot == SkillCaster.Slot.COUNTER:
 		caster.on_evade()
-	_face(slot == SkillCaster.Slot.DASH)
-	caster.cast(slot, 1.0 if slot == SkillCaster.Slot.CHARGE else 0.0)
+	_face()
+	if slot == SkillCaster.Slot.DASH:
+		p.request_dash(p.facing)  # 내닫기 길이 허수아비를 지나며 DashAutoSkill이 2번을 낸다
+	else:
+		caster.cast(slot, 1.0 if slot == SkillCaster.Slot.CHARGE else 0.0)
 	while seconds > 0.0:
 		seconds -= DT
 		t += DT
+		src = "몸"
+		p._physics_process(DT)
 		src = _runs_src()
 		caster.tick(DT, t)
 		_tick_world()
@@ -211,7 +223,7 @@ func _skills() -> void:
 	if _charge_left > 0.0:
 		_charge_left -= DT
 		if _charge_left <= 0.0:
-			_face(false)
+			_face()
 			caster.cast(SkillCaster.Slot.CHARGE, 1.0)
 		return
 	if t >= _next_threat:  # 허수아비의 예고된 공격 → 피함
@@ -223,15 +235,25 @@ func _skills() -> void:
 		if caster.is_counter_open():
 			caster.cast(SkillCaster.Slot.COUNTER)
 			return
-	if caster.kit.dash and caster.is_ready(SkillCaster.Slot.DASH):
-		_face(true)
-		caster.cast(SkillCaster.Slot.DASH)
+	if caster.kit.dash and caster.is_ready(SkillCaster.Slot.DASH) and not _dashing and _back_at < 0.0:
+		_face()
+		_dashing = p.request_dash(p.facing)
 	elif caster.kit.charge and caster.is_ready(SkillCaster.Slot.CHARGE):
 		_charge_left = maxf(caster.kit.full_charge_time, DT)
 
 
-## 가장 가까운 살아 있는 적 쪽을 본다. dash면 그쪽으로 막 내달은 것으로 (Player._dash_dir, 내닫기 뒤 기술이 그 방향으로 나간다).
-func _face(dash: bool) -> void:
+## 내닫기가 끝나면 BACK_AFTER초 뒤 처음 자리(0, 0)로.
+func _dash_back() -> void:
+	if _dashing and not p.is_dashing():
+		_dashing = false
+		_back_at = t + BACK_AFTER
+	if _back_at >= 0.0 and t >= _back_at:
+		_back_at = -1.0
+		p.global_position = Vector2.ZERO
+
+
+## 가장 가까운 살아 있는 적 쪽을 본다.
+func _face() -> void:
 	var best := INF
 	var to := Vector2.ZERO
 	for e in list:
@@ -243,9 +265,6 @@ func _face(dash: bool) -> void:
 	if to == Vector2.ZERO:
 		return
 	p.facing = to
-	if dash:
-		p._dash_dir = to
-		caster.dash_aim = to
 
 
 ## 시험 노드 아래 영웅·적·시전기 밖의 노드: 투사체는 맞힘까지 손으로, 나머지는 스크립트의 _physics_process·_process를 부른다.
