@@ -202,7 +202,7 @@ jobs:
           out="$GITHUB_WORKSPACE/cap_out"; src="$out/$MOVIE_IN"; name="${MOVIE_IN%.avi}"
           ls -la "$out" | head -20
           [ -f "$src" ] || { echo "영상 없음"; exit 0; }
-          ffmpeg -v error -y -ss "$MOVIE_SS" -i "$src" -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k "$out/$name.mp4"
+          ffmpeg -v error -y -ss "$MOVIE_SS" -i "$src" -vf "pad=ceil(iw/2)*2:ceil(ih/2)*2" -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k "$out/$name.mp4"
           ffprobe -v error -show_entries stream=codec_type,codec_name,duration -of csv=p=0 "$out/$name.mp4" | tee "$out/${name}_streams.txt"
           ffmpeg -v error -y -i "$out/$name.mp4" -vn -ac 1 -filter:a "volumedetect" -f null - 2>&1 | grep -E "mean_volume|max_volume" | tee -a "$out/${name}_streams.txt" || true
           ffmpeg -v error -y -i "$out/$name.mp4" -vf "fps=6/8,scale=405:-1" -frames:v 6 "$out/${name}_%d.png"
