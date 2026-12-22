@@ -18,6 +18,8 @@ static var _open := false
 static var _open_at := 0.0
 static var _knows_now := false
 static var _went_now := false
+## 이 틱에 치지 않는 답(낙관·침)으로 움직이는 중 (BotDecision이 대장에 붙기·내닫아 치기를 쉰다).
+static var moving := false
 ## 게임 기록의 마지막 값 (대장이 사라진 뒤에도 [bot] 줄에 남게).
 static var seen := {"ok": 0, "fail": 0, "small": 0, "c_ok": 0, "c_miss": 0, "kind": "none"}
 
@@ -53,6 +55,7 @@ static func pre_break(mode: String, failed: int) -> bool:
 static func tick(boss: Enemy, p: Player, now: float, move: bool) -> Enemy:
 	if boss == null or not is_instance_valid(boss):
 		return null
+	moving = false
 	_read(boss)
 	var mode := BotHands.s("answer")
 	var failed := int(seen["fail"]) + int(seen["c_miss"])
@@ -72,6 +75,12 @@ static func tick(boss: Enemy, p: Player, now: float, move: bool) -> Enemy:
 		if _reflect(boss, p) and not _went_now:
 			_went_now = true
 			went += 1
+		if BotAnswerMove.tick(boss, p, now):
+			moving = true
+			if not _went_now:
+				_went_now = true
+				went += 1
+			return null
 		var t := SimAnswerWalk.tick(boss, p, true)
 		if t:
 			if not _went_now:

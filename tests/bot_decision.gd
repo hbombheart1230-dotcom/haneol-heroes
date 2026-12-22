@@ -32,11 +32,13 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	if act == "" and not hz:
 		if ans:
 			target = ans
+		elif boss and BotAnswer.moving:
+			pass  # 낙관·침 자리로 가는 중 (BotAnswerMove가 움직임을 맡음)
 		elif boss:
 			_close_in(bot, boss)
 		else:
 			bot._approach(target)
-		if bot.dash_attack and target:
+		if bot.dash_attack and target and not BotAnswer.moving:
 			bot._dash_attack(target)
 	elif act == "hold" and target:
 		p.set_move_input(Vector2.ZERO)  # 마지막에 내닫을 예고를 알아챘다: 서서 계속 친다 (예전 봇과 같은 버릇, 알아챈 뒤에만)
