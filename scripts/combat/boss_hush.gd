@@ -71,6 +71,8 @@ static func holds(e: Enemy, data: BossHushData = DATA) -> bool:
 			continue
 		if data.radius > 0.0 and b.global_position.distance_to(e.global_position) > data.radius:
 			continue
+		if BossDebuff.quiet(b):  # 디버프가 영웅을 붙든 동안: 부하는 새로 덤비지 않는다 (12-23)
+			return true
 		if big_tell(b, data):
 			if CommanderBasic.frees_trash(b, e) and not CommanderBasic.trash_full(b, e):
 				continue  # 광폭: 졸병은 같이 덤빈다 (동시 상한 안에서, 필살 동안은 숨죽임)

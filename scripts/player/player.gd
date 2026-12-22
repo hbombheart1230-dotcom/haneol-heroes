@@ -191,7 +191,7 @@ func is_dashing() -> bool:
 
 ## 대시 중, 피격 직후, 회피 무적 중이면 피해를 받지 않는다.
 func is_invulnerable() -> bool:
-	return is_dashing() or _hurt_cd > 0.0 or _skill_invuln > 0.0 or knock.invulnerable()
+	return is_dashing() or _hurt_cd > 0.0 or _skill_invuln > 0.0 or knock.invulnerable() or hinder.locked()
 
 
 ## 추가 무적 부여 (더 긴 쪽 유지).
@@ -311,6 +311,8 @@ func compute_velocity(delta: float) -> Vector2:
 	_face_hold = maxf(_face_hold - delta, 0.0)
 	look_hold = maxf(look_hold - delta, 0.0)
 	brace.tick(delta)
+	if hinder.locked():  # 삼켜짐: 손을 못 쓰고 입 쪽으로만 (12-23)
+		return hinder.carry
 	rally.tick(hero.rally if hero else null, delta)
 	if knock.active() or knock.invulnerable():
 		var kv := knock.step(delta)  # 날기·쓰러짐 동안은 걷기·내닫기 없음 (일어난 뒤 무적만 흐름)

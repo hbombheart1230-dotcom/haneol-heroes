@@ -10,6 +10,8 @@ static func on_press(c: SkillCaster, index: int, time: float) -> bool:
 	# 버튼이 우선: 아직 판정 전인 제스처 누름은 버린다.
 	if c.input.is_from(SkillInput.Source.GESTURE) and c.input.state == SkillInput.State.PRESSED:
 		c.input.reset()
+	if c.player != null and c.player.hinder.struggle():  # 삼켜짐: 기술 단추도 두드림
+		return false
 	if c.player == null or c.kit == null or c.player.is_dead() or not c.input.press(index, time):
 		return false
 	c.knock_release.drop(c)  # 새 누름: 날며 뗀 옛 모으기는 버린다 (마지막 입력이 이긴다, 흩어짐으로 보임)
@@ -23,6 +25,9 @@ static func on_press(c: SkillCaster, index: int, time: float) -> bool:
 static func on_release(c: SkillCaster, index: int, time: float) -> SkillCaster.Slot:
 	# 죽은 뒤에는 누르고 있던 입력을 떼도 발동하지 않는다 (Codex edeb579 지적).
 	if c.player == null or c.player.is_dead():
+		c.input.reset()
+		return SkillCaster.Slot.NONE
+	if c.player.hinder.struggle():  # 삼켜짐: 떼는 것마다 두드림 한 번, 모으던 것은 버린다
 		c.input.reset()
 		return SkillCaster.Slot.NONE
 	var src := c.input.source
@@ -69,7 +74,7 @@ static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_s
 static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge: float, damage_scale: float, cd: float,
 		aim: Vector2 = Vector2.ZERO, summon: bool = false) -> SkillRun:
 	var player := c.player
-	if d == null or player == null or player.is_dead() or player.knock.active():  # 날거나 쓰러진 동안은 기술 없음
+	if d == null or player == null or player.is_dead() or player.knock.active() or player.hinder.locked():  # 날거나 쓰러지거나 삼켜진 동안은 기술 없음
 		return null
 	c._cd[slot] = cd if cd >= 0.0 else d.cooldown
 	var freeze_token := CastFreeze.open(GameTime.now_ms(), CastFreezeData.get_default())  # 기술 한 번 = 멈칫 한 번 (12-18)

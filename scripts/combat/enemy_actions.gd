@@ -24,8 +24,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 			MidCues.on_charge_missed(e)  # 4군 6진 기마: 되돌아 달리기
 	else:
 		BossCommit.lunge(e)  # 대장 결정타: 칠 때 몸이 영웅 쪽으로 내딛는다 (부채꼴·찌르기만)
-	if r != EnemyAttack.Result.HIT:
-		BossDebuff.on_result(e, false)
+	BossDebuff.on_result(e, r == EnemyAttack.Result.HIT)  # 디버프 기술: 젖은 바닥 깔기·헛나간 그림
 	if d.spawn_on_strike:
 		plant(e, d)
 	if d.curtain_px > 0.0:  # 묵포도도 비 개구리: 먹비 장막
