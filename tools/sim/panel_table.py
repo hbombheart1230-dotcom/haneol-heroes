@@ -1,0 +1,154 @@
+"""손 여섯 패널 표 (12-22, docs/design/player_panel.md 16절): 내려받은 아티팩트 폴더들에서 [vs-game]·[bot] 줄을 읽어 대장×손 표를 만든다.
+쓰기: python -I tools/sim/panel_table.py <runs.tsv> <아티팩트 뿌리>   (runs.tsv 줄 = 실행 id <탭> 대장 이름 <탭> 손 <탭> 덧말)
+읽는 것은 실행마다 <뿌리>/<id>/**/*.txt (tag_lines.txt·merged 제외 — 조각 로그만, 판 줄이 두 번 세이지 않게)."""
+import json, os, re, sys
+from collections import defaultdict
+
+HANDS = ["mash", "sloppy", "human", "dashfirst", "good", "machine"]
+VS = re.compile(r'\[vs-game\] (?:game )?(\S+) miss \d+% seed (\d+): (\w+) total ([\d.]+), boss_at ([\d.-]+), boss ([\d.]+), hp (-?\d+)/(\d+), taken (\d+)')
+BOT = re.compile(r'\[bot\] \S+ miss \d+ seed (\d+): (.*?) \| (\{.*\})\s*$')
+DET = re.compile(r'\[vs-det-check\] seed (\d+) miss \d+: (\w+)')
+
+
+def load(root):
+    games, det = {}, {}
+    for dp, _, fs in os.walk(root):
+        if 'merged' in dp:
+            continue
+        for f in fs:
+            if not f.endswith('.txt') or f in ('tag_lines.txt', 'summary.txt'):
+                continue
+            for line in open(os.path.join(dp, f), encoding='utf-8', errors='replace'):
+                line = re.sub(r'\x1b\[[0-9;]*m', '', line)
+                m = VS.search(line)
+                if m:
+                    g = games.setdefault(int(m.group(2)), {})
+                    if 'result' not in g:
+                        g.update(result=m.group(3), boss_s=float(m.group(6)), hp=max(int(m.group(7)), 0), hpmax=int(m.group(8)), taken=int(m.group(9)))
+                    continue
+                m = BOT.search(line)
+                if m:
+                    g = games.setdefault(int(m.group(1)), {})
+                    if 'bot' not in g:
+                        g['bot'] = json.loads(m.group(3)); g['head'] = m.group(2)
+                    continue
+                m = DET.search(line)
+                if m:
+                    det[int(m.group(1))] = m.group(2)
+    return games, det
+
+
+def mean(xs):
+    xs = list(xs)
+    return sum(xs) / len(xs) if xs else 0.0
+
+
+def cell(games):
+    gs = [g for g in games.values() if 'result' in g and 'bot' in g]
+    n = len(gs)
+    if n == 0:
+        return None
+    b = [g['bot'] for g in gs]
+    lost = [g for g in gs if g['result'] != 'WIN']
+    kill = defaultdict(int)   # 진 판에서 받은 피해, 공격별
+    last = defaultdict(int)
+    allhit = defaultdict(int)
+    for g in gs:
+        for k, v in g['bot'].get('by_attack', {}).items():
+            allhit[k] += v.get('hit', 0)
+    for g in lost:
+        for k, v in g['bot'].get('by_attack', {}).items():
+            kill[k] += v.get('dmg', 0)
+        last[g['bot'].get('last_hit', '?')] += 1
+    tot_kill = sum(kill.values()) or 1
+    top = sorted(kill.items(), key=lambda kv: -kv[1])[:2]
+    ps = [x.get('pilsal', {}) for x in b]
+    hits = sum(x['hits'] for x in b)
+    s_pre, s_fz = sum(x.get('s_pre', 0) for x in b), sum(x.get('s_fz', 0) for x in b)
+    unknown = sum(v for k, v in allhit.items() if k == 'other' or k.startswith('?:') or k.endswith(':?'))
+    return dict(n=n, win=sum(g['result'] == 'WIN' for g in gs), timeout=sum(g['result'] == 'TIMEOUT' for g in gs),
+        secs=mean(g['boss_s'] for g in gs), hits=hits / n, hp=mean(100.0 * g['hp'] / max(g['hpmax'], 1) for g in gs),
+        top=[(k, 100.0 * v / tot_kill) for k, v in top], last=sorted(last.items(), key=lambda kv: -kv[1])[:2],
+        win_n=sum(p.get('windows', 0) for p in ps), known=sum(p.get('known', 0) for p in ps), went=sum(p.get('went', 0) for p in ps),
+        ok=sum(p.get('ok', 0) + p.get('c_ok', 0) for p in ps), fail=sum(p.get('fail', 0) + p.get('c_miss', 0) for p in ps),
+        kind=(ps[0].get('kind', '?') if ps else '?'),
+        pre_pm=60.0 * sum(x.get('hits_pre', 0) for x in b) / s_pre if s_pre > 0 else 0.0,
+        fz_pm=60.0 * sum(x.get('hits_fz', 0) for x in b) / s_fz if s_fz > 0 else None, fz_s=s_fz / n,
+        walk=sum(x['walk'] for x in b), walk_ok=sum(x['walk_ok'] for x in b), walk_fb=sum(x['walk_fb'] for x in b), walk_hit=sum(x['walk_hit'] for x in b), threat=sum(x['threat'] for x in b), seen=sum(x['seen'] for x in b),
+        missed=sum(x.get('missed', 0) for x in b), dash=sum(x['dash_all'] for x in b) / n, panic=sum(x.get('panic', 0) for x in b),
+        ctr=sum(x['ctr_cast'] for x in b) / n, ctr_open=sum(x['ctr_open'] for x in b) / n,
+        same=sum(x.get('attr_same', 0) for x in b), diff=sum(x.get('attr_diff', 0) for x in b), unknown=unknown, allhits=hits,
+        hps=[round(100.0 * g['hp'] / max(g['hpmax'], 1)) for _, g in sorted(games.items()) if 'result' in g])
+
+
+def read(c):
+    """손 하나의 읽기 (16.4): 쉬움 / 알맞음 / 어려움."""
+    w = c['win'] * 12.0 / c['n']
+    if w >= 11 and c['hp'] >= 60:
+        return '쉬움'
+    if w <= 5:
+        return '어려움'
+    return '알맞음'
+
+
+def verdict(row):
+    votes = [read(row[h]) for h in ["sloppy", "human", "dashfirst", "good"] if row.get(h)]
+    for v in ('쉬움', '알맞음', '어려움'):
+        if votes.count(v) >= 3:
+            return v, votes
+    return '갈림', votes
+
+
+def main():
+    runs, root = sys.argv[1], sys.argv[2]
+    table = defaultdict(dict)
+    order = []
+    dets = {}
+    for line in open(runs, encoding='utf-8'):
+        p = line.rstrip('\n').split('\t')
+        if len(p) < 3 or p[0].startswith('#'):
+            continue
+        games, det = load(os.path.join(root, p[0]))
+        c = cell(games)
+        if p[1] not in order:
+            order.append(p[1])
+        if c:
+            c['run'] = p[0]
+            table[p[1]][p[2]] = c
+        if det:
+            dets[(p[1], p[2])] = det
+    print("| 대장 | 손 | 판 | 이김 | 싸움 초 | 맞은 수 | 끝 체력% | 분당 맞음 광폭 전/후 | 무엇에 졌나 (진 판 피해 몫 위 둘) | 필살 창/안/감/답함/못함 |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
+    for boss in order:
+        for h in HANDS:
+            c = table[boss].get(h)
+            if not c:
+                continue
+            top = " · ".join("%s %d%%" % (k, v) for k, v in c['top']) or "-"
+            fz = "%.1f / %s" % (c['pre_pm'], ("%.1f" % c['fz_pm']) if c['fz_pm'] is not None else "-")
+            print("| %s | %s | %d | %d%s | %.0f | %.1f | %.0f | %s | %s | %d/%d/%d/%d/%d (%s) |" % (boss, h, c['n'], c['win'],
+                (" (끊김 %d)" % c['timeout']) if c['timeout'] else "", c['secs'], c['hits'], c['hp'], fz, top,
+                c['win_n'], c['known'], c['went'], c['ok'], c['fail'], c['kind']))
+    print("\n## 읽기 (16.4)")
+    for boss in order:
+        v, votes = verdict(table[boss])
+        hp4 = mean(table[boss][h]['hp'] for h in ["sloppy", "human", "dashfirst", "good"] if table[boss].get(h))
+        print("- %s: **%s** (sloppy·human·dashfirst·good = %s) · 손 넷 끝 체력 평균 %.0f%% · mash 이김 %s · machine 이김 %s" % (boss, v, "·".join(votes), hp4,
+            ("%d/%d" % (table[boss]['mash']['win'], table[boss]['mash']['n'])) if table[boss].get('mash') else "-",
+            ("%d/%d" % (table[boss]['machine']['win'], table[boss]['machine']['n'])) if table[boss].get('machine') else "-"))
+    print("\n## 상식 시험 (16.3)")
+    for boss in order:
+        r = table[boss]
+        hp = {h: r[h]['hp'] for h in r}
+        chain = [h for h in ["machine", "good", "human", "sloppy", "mash"] if h in hp]
+        flips = ["%s %.0f < %s %.0f" % (a, hp[a], b2, hp[b2]) for a, b2 in zip(chain, chain[1:]) if hp[a] < hp[b2] - 10]
+        walks = " ".join("%s %d/%d·바꿈 %d·맞음 %d(맞을 예고 %d)" % (h, r[h]['walk_ok'], r[h]['walk'], r[h]['walk_fb'], r[h]['walk_hit'], r[h]['threat']) for h in HANDS if h in r)
+        hab = " ".join("%s 내닫기 %.1f 반격 %.1f/%.1f 놓침 %d/%d 겁 %d" % (h, r[h]['dash'], r[h]['ctr'], r[h]['ctr_open'], r[h]['missed'], r[h]['seen'], r[h]['panic']) for h in HANDS if h in r)
+        attr = sum(r[h]['diff'] for h in r), sum(r[h]['allhits'] for h in r), sum(r[h]['unknown'] for h in r)
+        print("- %s: 차례 %s | 걷기 끝까지/시작·내닫기로 바꿈·걷다 맞음 %s | %s | 붙이기 어긋남 %d/%d, 모름 %d" % (boss, "지킴" if not flips else "뒤집힘: " + "; ".join(flips), walks, hab, attr[0], attr[1], attr[2]))
+    for k, d in dets.items():
+        print("- 같은 씨앗 두 번 %s/%s: same %d / %d" % (k[0], k[1], sum(v == 'same' for v in d.values()), len(d)))
+
+
+if __name__ == '__main__':
+    main()

@@ -47,6 +47,8 @@ static func begin(bot: BossSim) -> void:
 	_ended = {}
 	_last_att = {}
 	_frenzy = false
+	_wpos = Vector2.INF
+	_wtag = ""
 	_player = bot.player
 	_caster = bot.caster
 	_player.dash_started.connect(_dash_started)

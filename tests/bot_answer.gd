@@ -5,7 +5,7 @@ extends RefCounted
 ## 답을 푸는 움직임은 있는 도구 그대로: 답 물체(도장·화약통·사슬·군기)는 SimAnswerWalk.tick (가장 가까운 산 답 물체로 걷고 멀면 내닫아 가서 침),
 ##   와키 군기를 창 밖에서 미리 꺾기는 SimAnswerWalk.flag_tick. 둘 다 '아는' 동안만 켠다 (force).
 ## 도구가 없는 답 (표에 '도구 없음'으로 적는다 — 이 손들의 필살 결과는 그 대장에서 믿지 않는다):
-##   되받기(REFLECT, 오시와케 불화살) — 답 탄 쪽으로 내닫아 튕기는 손이 없다.
+##   되받기(REFLECT, 오시와케 불화살) — _reflect가 답 탄 쪽으로 내닫는다 (코드로만 읽은 풀이라 답함 수로 확인하기 전엔 믿지 않는다).
 ##   돌진 반격(COUNTER, 시마즈 반격판) — 반격 창이 열리면 반격 쓰는 손이 그대로 낸다 (따로 아는 판단 없음).
 ##   셈 막대(check_time 3초, 답 자료 없는 틀) — 대장을 치는 것이 답이라 모든 손이 한다 (마구 치는 손 포함, 게임 규칙 그대로).
 ## 답 창을 알아보는 데 걸리는 시간 = 그 손의 react 최대 + BotProfile.ANSWER_READ. 화면 밖 답 물체는 게임이 표식·가장자리 화살표로 알려 줌 (누출로 보지 않음, 14절).
@@ -67,6 +67,9 @@ static func tick(boss: Enemy, p: Player, now: float, move: bool) -> Enemy:
 	if not move:
 		return null
 	if big and _knows_now and now - _open_at >= float(BotHands.P["react"][1]) + BotProfile.ANSWER_READ:
+		if _reflect(boss, p) and not _went_now:
+			_went_now = true
+			went += 1
 		var t := SimAnswerWalk.tick(boss, p, true)
 		if t:
 			if not _went_now:
@@ -76,6 +79,24 @@ static func tick(boss: Enemy, p: Player, now: float, move: bool) -> Enemy:
 	if pre_break(mode, failed) or OS.get_environment("HH_AP_FLAG") == "1":
 		return SimAnswerWalk.flag_tick(boss, p, true)
 	return null
+
+
+## 되받기 (REFLECT, 오시와케 불화살 — 12-22 다른 세션 표 pilsal_answer_how_12-22.md, 코드로만 읽은 풀이·돌려 본 적 없음):
+## 답 탄(그룹 BossPilsalAnswer.GROUP의 EnemyArrow)이 REFLECT_LEAD초 안에 닿을 거리면 탄 쪽으로 내닫는다 (닿을 때 내닫는 중이면 되받아짐). 내닫았으면 true.
+const REFLECT_LEAD := 0.12
+
+
+static func _reflect(boss: Enemy, p: Player) -> bool:
+	if p.is_dashing() or not boss.is_inside_tree():
+		return false
+	for n in boss.get_tree().get_nodes_in_group(BossPilsalAnswer.GROUP):
+		var a := n as EnemyArrow
+		if a == null or not is_instance_valid(a):
+			continue
+		var to := a.global_position - p.global_position
+		if to.length() <= a.speed * REFLECT_LEAD + ArrowDeflect.catch_px() and p.dash.can_consume():
+			return p.request_dash(to.normalized())
+	return false
 
 
 static func _read(boss: Enemy) -> void:
