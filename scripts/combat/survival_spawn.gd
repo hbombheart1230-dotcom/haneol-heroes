@@ -18,22 +18,17 @@ static var last: SurvivalQueue
 
 
 ## 무대 입히기 (StageApply.stage, 난이도 뒤): 있으면 켜고 상한을 정한다, 없으면 끈다.
-static func setup(sp: EnemySpawner, d: SurvivalData, run_seed: int, hero_id: StringName = &"") -> void:
+static func setup(sp: EnemySpawner, d: SurvivalData, run_seed: int) -> void:
 	if sp == null:
 		return
 	sp.survival_data = d
 	sp.survival = SurvivalQueue.new(run_seed) if d else null
-	var plan := d.plan_for(hero_id) if d else null
-	sp.survival_run = SurvivalDirector.new(plan) if plan else null
+	sp.survival_run = SurvivalRounds.new(d, run_seed) if d and not d.pool.is_empty() else null
+	sp.survival_scale = SurvivalScale.new() if sp.survival_run else null
 	if d:
 		last = sp.survival
 		sp.horde_enabled = false
 		sp.max_alive = cap_of(d)
-	if plan and not plan.spawn_table.is_empty():  # 그 영웅 장의 졸병 (무대 표 대신)
-		sp.spawn_table = plan.spawn_table
-		sp.spawn_weights = PackedFloat32Array()
-		sp.spawn_weights.resize(plan.spawn_table.size())
-		sp.spawn_weights.fill(1.0)
 
 
 static func cap_of(d: SurvivalData) -> int:
@@ -56,30 +51,27 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 	if recall_on(d):
 		recall_far(sp, q, view, d)
 	var cap := cap_of(d)
-	var run := sp.survival_run if bench_cap <= 0 else null  # 재기 판(상한 고정)은 진행표·새 상황 없이
-	var weights := sp.spawn_weights
-	var smarts := 0
+	var run := sp.survival_run if bench_cap <= 0 else null  # 재기 판(상한 고정)은 바퀴 없이 무대 표로
 	if run:
-		for act in run.due(sp.elapsed):
-			SurvivalEvents.run(sp, act, run.plan)
+		var k := run.index_at(sp.elapsed)
+		if k != q.at_round:
+			_enter_round(sp, run, k)
+		for ev in run.due(sp.elapsed):
+			var form: FormationData = run.round_at(ev[1])["formation"]
+			SurvivalEvents.run(sp, ev[0], sp.survival_scale.formation(form, ev[1], run))
 		if run.breathing(sp.elapsed):
 			return
-		cap = run.cap_at(sp.elapsed, cap)
-		var w := run.weights_at(sp.elapsed)
-		weights = w if w.size() == sp.spawn_table.size() else weights
-		smarts = run.smarts_at(sp.elapsed)
+		cap = maxi(ceili(cap * d.cap_scale(k)), 1)
 	sp.max_alive = cap
 	var alive := sp.alive_count()
 	var n := 0
 	while alive < cap and n < maxi(d.spawn_per_tick, 1):
-		var item := q.next(sp.spawn_table, weights)
+		var item := q.next(sp.spawn_table, sp.spawn_weights)
 		if item.is_empty():
 			return
 		var at := spawn_point(sp, q, view, d)
 		var t0 := Time.get_ticks_usec()
-		var e := sp.spawn_at(item[0], at, func(x: Enemy) -> void:
-			x.set_meta(META, true)
-			x.difficulty_level += smarts)
+		var e := sp.spawn_at(item[0], at, func(x: Enemy) -> void: x.set_meta(META, true))
 		if e == null:
 			q.put_front(item)
 			return
@@ -89,6 +81,20 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 		e.killed.connect(q.on_killed)
 		alive += 1
 		n += 1
+
+
+## 새 바퀴: 생성기 표를 이번 바퀴 종류(배율 사본)로, 가중치 3·2·1. 줄에 되돌아가 기다리는 졸병은 제 바퀴 사본 그대로 나온다.
+static func _enter_round(sp: EnemySpawner, run: SurvivalRounds, k: int) -> void:
+	sp.survival.at_round = k
+	var table: Array[EnemyData] = []
+	var w := PackedFloat32Array()
+	var kinds: Array = run.round_at(k)["kinds"]
+	for i in kinds.size():
+		table.append(sp.survival_scale.enemy(kinds[i], k, run))
+		w.append(maxf(3.0 - i, 1.0))
+	if not table.is_empty():
+		sp.spawn_table = table
+		sp.spawn_weights = w
 
 
 ## 보이는 화면 (카메라가 없으면 영웅 둘레 세로 화면 한 장).

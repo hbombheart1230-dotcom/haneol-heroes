@@ -1,18 +1,21 @@
 class_name SurvivalEvents
 extends RefCounted
-## 끝없는 싸움 새 상황 세우기 (SurvivalDirector.Act → 지금 있는 길): 사수 대형 = FormationSpawn, 휩쓸기·포위 = 무리 이벤트(SpawnTimed),
+## 끝없는 싸움 상황 세우기 (SurvivalRounds.Act → 지금 있는 길): 사수 대형 = FormationSpawn, 휩쓸기·포위·떼 = 무리 이벤트(SpawnTimed),
 ## 양쪽 떼 = 떼 자리(HordeDirector.swarm_points)를 마주 보는 두 쪽에. 무리 구성원은 상한 밖 덤(horde_extra_alive)이고 되돌리지 않는다.
+## 무리의 기본 졸병 = 생성기 표 첫 칸 = 이번 바퀴 첫 종류 (배율 사본).
 
 
-static func run(sp: EnemySpawner, act: int, plan: SurvivalPlan) -> int:
+static func run(sp: EnemySpawner, act: int, form: FormationData) -> int:
 	match act:
-		SurvivalDirector.Act.LINE:
-			return 1 if plan and FormationSpawn.spawn(sp, plan.formation) else 0
-		SurvivalDirector.Act.WALL:
+		SurvivalRounds.Act.LINE:
+			return 1 if form and FormationSpawn.spawn(sp, form) else 0
+		SurvivalRounds.Act.WALL:
 			return SpawnTimed.start_horde(sp, HordeDirector.Kind.WALL)
-		SurvivalDirector.Act.RING:
+		SurvivalRounds.Act.RING:
 			return SpawnTimed.start_horde(sp, HordeDirector.Kind.RING)
-		SurvivalDirector.Act.TWIN:
+		SurvivalRounds.Act.SWARM:
+			return SpawnTimed.start_horde(sp, HordeDirector.Kind.SWARM)
+		SurvivalRounds.Act.TWIN:
 			return twin_swarm(sp)
 	return 0
 

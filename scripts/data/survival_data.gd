@@ -1,41 +1,65 @@
 class_name SurvivalData
 extends Resource
-## 끝없는 싸움 (docs/design/survival_modes.md, 사용자 12-22 승인): 무대(StageTheme.survival)에 넣으면 물결·시간 등장 대신
-## 가상 대기줄(SurvivalQueue)에서 졸병을 화면 가장자리 바로 밖에 세운다. 비면 지금 무대 그대로.
-## 지금은 폰 재기에 필요한 만큼만 (진행표·기록·고르기 화면은 재기 결과 뒤).
+## 끝없는 싸움 (docs/design/survival_modes.md, 사용자 12-22 "말 그대로 무한, 막 조합해서 뺑뺑이, 죽을 때까지"):
+## 무대(StageTheme.survival)에 넣으면 물결·시간 등장 대신 끝없는 바퀴(SurvivalRounds). 비면 지금 무대 그대로.
+## 이 모드에서만 적 체력·공격력·속도를 바퀴마다 곱으로 끝없이 올린다 (다른 전장의 '수치로 어렵게 하지 않기'는 그대로).
+## 예고 시간(공격 준비·겨눔)은 올리지도 줄이지도 않는다 — 읽고 피할 수 있어야 하는 것은 여기서도 지킨다.
 
-## 화면에 동시에 있는 졸병 최대 (난이도 추가 없음 — 재기로 정한다).
+@export_group("화면")
+## 화면에 동시에 있는 졸병 최대 = 폰이 버티는 끝값 (S20 재기로 정함). 수로 못 올리는 몫은 배율과 조합이 맡는다.
 @export var cap: int = 24
+## 앞 바퀴들 상한 비율 (바퀴 0, 1, … — 넘으면 1.0). 앞 2분 누그러뜨리기.
+@export var early_cap: PackedFloat32Array = PackedFloat32Array([0.5, 0.75])
 ## 등장 자리: 보이는 화면(CameraView.settled_rect) 가장자리에서 바깥으로 이 거리(월드 px) 사이.
 @export var edge_min: float = 80.0
 @export var edge_max: float = 160.0
-## 한 물리 틱에 새로 세우는 수 (한 프레임에 여럿을 만들면 폰에서 멈칫 — EnemySpawner.group_spread와 같은 까닭).
+## 한 물리 틱에 새로 세우는 수 (한 프레임에 여럿을 만들면 폰에서 멈칫).
 @export var spawn_per_tick: int = 2
 ## 뒤처진 졸병 되돌리기: 보이는 화면에서 바깥으로 (화면 크기 × recall_beyond)보다 멀면 지우고 줄로 (체력 그대로, 처치 아님).
 @export var recall: bool = true
 @export var recall_beyond: float = 1.0
-## 한 틱에 되돌리는 최대 수 (지우기도 한꺼번에 몰리지 않게).
 @export var recall_per_tick: int = 3
-## 이 모드 경지 굽이 (메인 12-22: 처치 → 경지 → 화력 눈덩이를 끊는다, 6분 ≈ 경지 20·8분 ≈ 25). 없으면 판 기본 (RunConfig.levels).
-## 경지 회복도 이 값 (지금은 판 기본과 같음).
-@export var level_rules: LevelRules
-## 영웅마다 진행표 (hero_id로 고름, 없으면 첫 것). 비면 무대 졸병 표로 상한 고정 (재기 판).
-@export var plans: Array[SurvivalPlan] = []
+
+@export_group("바퀴")
+## 한 바퀴 길이 (초)와 끝의 숨 고르기 (새 졸병 없음, 줄은 그대로).
+@export var round_time: float = 75.0
+@export var breather: float = 6.0
+## 바퀴 시작 뒤 첫 상황까지 (초)와 겹치는 상황 사이 (초, 작을수록 겹침).
+@export var event_at: float = 12.0
+@export var event_gap: float = 4.0
+## 바퀴 k의 상황 수 (넘으면 마지막 값): 앞은 하나, 뒤로 갈수록 둘·셋 겹치기.
+@export var events_by_round: PackedInt32Array = PackedInt32Array([1, 1, 1, 1, 2, 2, 2, 2, 3])
+## 앞 몇 바퀴는 쉬운 졸병(easy_pool)·쉬운 상황(휩쓸기·떼)만.
+@export var easy_rounds: int = 2
+## 한 바퀴 졸병 종류 수 (그림 메모리: 한꺼번에 쥐는 종류를 묶는다). 대형 구성원은 따로 하나.
+@export var kinds_per_round: int = 3
+## 네 영웅 장의 모든 졸병 (막 섞기)과 앞 바퀴용 쉬운 졸병, 사수 대형들.
+@export var pool: Array[EnemyData] = []
+@export var easy_pool: Array[EnemyData] = []
+@export var formations: Array[FormationData] = []
+
+@export_group("오름 (바퀴마다 곱)")
+## 체력은 꾸준히, 공격력은 그보다 천천히, 속도는 가장 천천히. 끝 없음.
+@export var hp_growth: float = 1.15
+@export var damage_growth: float = 1.07
+@export var speed_growth: float = 1.03
 
 
-func plan_for(hero_id: StringName) -> SurvivalPlan:
-	for p in plans:
-		if p and p.hero_id == hero_id:
-			return p
-	return plans[0] if not plans.is_empty() else null
+func events_at(k: int) -> int:
+	if events_by_round.is_empty():
+		return 1
+	return events_by_round[mini(k, events_by_round.size() - 1)]
 
 
-## 이 무대에서 나올 수 있는 적 (3D 모델 미리 읽기, StageApply._live_candidates).
+func cap_scale(k: int) -> float:
+	return early_cap[k] if k < early_cap.size() else 1.0
+
+
+## 이 무대에서 나올 수 있는 적 (3D 모델 미리 읽기, StageApply._live_candidates): 판 시작에 모두 (바퀴 사이 첫 등장 멈칫 막기).
 func candidates() -> Array:
 	var out: Array = []
-	for p in plans:
-		if p:
-			out.append_array(p.spawn_table)
-			if p.formation and p.formation.member:
-				out.append(p.formation.member)
+	out.append_array(pool)
+	for f in formations:
+		if f and f.member:
+			out.append(f.member)
 	return out

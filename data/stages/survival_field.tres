@@ -1,129 +1,79 @@
-[gd_resource type="Resource" script_class="StageTheme" load_steps=36 format=3]
+[gd_resource type="Resource" script_class="StageTheme" load_steps=54 format=3]
 
-; 끝없는 싸움 재기 무대 (docs/design/survival_modes.md, 사용자 12-22 승인 — 폰이 버티는지 보는 데 필요한 만큼만).
-; 4800² 넓은 벌판 하나: 그림 한 장 대신 있는 바닥 결(steppe_grass)을 1024px 칸으로 되풀이 (새 그림은 재기 뒤, Codex image_gen).
-; 졸병 = 영웅마다 그 장 1전장 졸병 (진행표 SurvivalPlan, 상한 cap 하나에 칸마다 비율). 정예·대장·물결·구역 없음. 영웅 캠페인에 넣지 않아 게임 고르기 화면엔 안 나온다.
+; 끝없는 싸움 무대 (docs/design/survival_modes.md, 사용자 12-22 "말 그대로 무한, 막 조합해서 뺑뺑이, 죽을 때까지").
+; 4800² 넓은 벌판 하나: 있는 바닥 결(steppe_grass)을 1024px 칸으로 되풀이 (새 그림은 재기 뒤, Codex image_gen).
+; 졸병 = 네 영웅 장의 모든 졸병을 바퀴마다 섞어 뽑음 (SurvivalData.pool; 무대 spawn_table은 재기 판 상한 고정용 기본 졸병 하나).
+; 영웅 캠페인에 넣지 않아 게임 고르기 화면엔 안 나온다.
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/data/survival_data.gd" id="2_surv"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
+[ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="4_form"]
 [ext_resource type="Texture2D" path="res://assets/textures/grain/steppe_grass.png" id="t_floor"]
-[ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="e_soldier"]
-[ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="e_gunner"]
-[ext_resource type="Resource" path="res://data/enemies/waegun_heavy.tres" id="e_heavy"]
-[ext_resource type="Script" path="res://scripts/data/survival_plan.gd" id="4_plan"]
-[ext_resource type="Script" path="res://scripts/data/survival_step.gd" id="5_step"]
-[ext_resource type="Resource" path="res://data/runs/survival_level_rules.tres" id="6_levels"]
-[ext_resource type="Resource" path="res://data/formations/hansan_gunner_line.tres" id="f_hansan_gunner_line"]
-[ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="e_chaser"]
-[ext_resource type="Resource" path="res://data/enemies/archer.tres" id="e_archer"]
-[ext_resource type="Resource" path="res://data/enemies/heavy.tres" id="e_gw_heavy"]
-[ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc.tres" id="f_manchuria_khitan_arc"]
-[ext_resource type="Resource" path="res://data/enemies/jurchen_soldier.tres" id="e_jurchen_soldier"]
-[ext_resource type="Resource" path="res://data/enemies/jurchen_archer.tres" id="e_jurchen_archer"]
-[ext_resource type="Resource" path="res://data/enemies/jurchen_heavy.tres" id="e_jurchen_heavy"]
-[ext_resource type="Resource" path="res://data/formations/gyeongbok_jurchen_ring.tres" id="f_gyeongbok_jurchen_ring"]
-[ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="e_cc_mouse"]
-[ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="e_cc_grasshopper"]
-[ext_resource type="Resource" path="res://data/enemies/cc_beetle.tres" id="e_cc_beetle"]
-[ext_resource type="Resource" path="res://data/formations/chochungdo_hopper_swarm.tres" id="f_chochungdo_hopper_swarm"]
-
-[sub_resource type="Resource" id="Step0"]
-script = ExtResource("5_step")
-at = 0.0
-cap_scale = 0.36
-weights = PackedFloat32Array(1, 0, 0)
-
-[sub_resource type="Resource" id="Step1"]
-script = ExtResource("5_step")
-at = 60.0
-cap_scale = 0.5
-weights = PackedFloat32Array(6, 2, 0)
-breather = 10.0
-
-[sub_resource type="Resource" id="Step2"]
-script = ExtResource("5_step")
-at = 120.0
-cap_scale = 0.6
-weights = PackedFloat32Array(6, 2, 1)
-
-[sub_resource type="Resource" id="Step3"]
-script = ExtResource("5_step")
-at = 180.0
-cap_scale = 0.75
-smarts_add = 1
-breather = 8.0
-event = 1
-
-[sub_resource type="Resource" id="Step4"]
-script = ExtResource("5_step")
-at = 240.0
-cap_scale = 0.86
-smarts_add = 1
-event = 2
-
-[sub_resource type="Resource" id="Step5"]
-script = ExtResource("5_step")
-at = 300.0
-cap_scale = 0.93
-weights = PackedFloat32Array(6, 3, 2)
-smarts_add = 2
-breather = 6.0
-
-[sub_resource type="Resource" id="Step6"]
-script = ExtResource("5_step")
-at = 360.0
-cap_scale = 1.0
-smarts_add = 2
-event = 3
-
-[sub_resource type="Resource" id="Plan_yi_sun_sin"]
-script = ExtResource("4_plan")
-hero_id = &"yi_sun_sin"
-spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_soldier"), ExtResource("e_gunner"), ExtResource("e_heavy")])
-formation = ExtResource("f_hansan_gunner_line")
-repeat_every = 20.0
-steps = Array[ExtResource("5_step")]([SubResource("Step0"), SubResource("Step1"), SubResource("Step2"), SubResource("Step3"), SubResource("Step4"), SubResource("Step5"), SubResource("Step6")])
-
-[sub_resource type="Resource" id="Plan_gwanggaeto"]
-script = ExtResource("4_plan")
-hero_id = &"gwanggaeto"
-spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_archer"), ExtResource("e_gw_heavy")])
-formation = ExtResource("f_manchuria_khitan_arc")
-repeat_every = 20.0
-steps = Array[ExtResource("5_step")]([SubResource("Step0"), SubResource("Step1"), SubResource("Step2"), SubResource("Step3"), SubResource("Step4"), SubResource("Step5"), SubResource("Step6")])
-
-[sub_resource type="Resource" id="Plan_sejong"]
-script = ExtResource("4_plan")
-hero_id = &"sejong"
-spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_archer"), ExtResource("e_jurchen_heavy")])
-formation = ExtResource("f_gyeongbok_jurchen_ring")
-repeat_every = 20.0
-steps = Array[ExtResource("5_step")]([SubResource("Step0"), SubResource("Step1"), SubResource("Step2"), SubResource("Step3"), SubResource("Step4"), SubResource("Step5"), SubResource("Step6")])
-
-[sub_resource type="Resource" id="Plan_shin_saimdang"]
-script = ExtResource("4_plan")
-hero_id = &"shin_saimdang"
-spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_grasshopper"), ExtResource("e_cc_beetle")])
-formation = ExtResource("f_chochungdo_hopper_swarm")
-repeat_every = 20.0
-steps = Array[ExtResource("5_step")]([SubResource("Step0"), SubResource("Step1"), SubResource("Step2"), SubResource("Step3"), SubResource("Step4"), SubResource("Step5"), SubResource("Step6")])
+[ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="g0"]
+[ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="g1"]
+[ext_resource type="Resource" path="res://data/enemies/cc_beetle.tres" id="g2"]
+[ext_resource type="Resource" path="res://data/enemies/cc2_mouse.tres" id="g3"]
+[ext_resource type="Resource" path="res://data/enemies/cc2_hopper_a.tres" id="g4"]
+[ext_resource type="Resource" path="res://data/enemies/cc2_beetle.tres" id="g5"]
+[ext_resource type="Resource" path="res://data/enemies/fg_soldier.tres" id="g6"]
+[ext_resource type="Resource" path="res://data/enemies/fg_hunt_archer.tres" id="g7"]
+[ext_resource type="Resource" path="res://data/enemies/fg_heavy.tres" id="g8"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_soldier.tres" id="g9"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_archer.tres" id="g10"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_heavy.tres" id="g11"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="g12"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="g13"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_heavy.tres" id="g14"]
+[ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="g15"]
+[ext_resource type="Resource" path="res://data/enemies/archer.tres" id="g16"]
+[ext_resource type="Resource" path="res://data/enemies/heavy.tres" id="g17"]
+[ext_resource type="Resource" path="res://data/enemies/mk_mouse.tres" id="g18"]
+[ext_resource type="Resource" path="res://data/enemies/mk_hopper.tres" id="g19"]
+[ext_resource type="Resource" path="res://data/enemies/mk_beetle.tres" id="g20"]
+[ext_resource type="Resource" path="res://data/enemies/myeong_ashigaru.tres" id="g21"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_ashigaru.tres" id="g22"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_gunner.tres" id="g23"]
+[ext_resource type="Resource" path="res://data/enemies/silla_wae_soldier.tres" id="g24"]
+[ext_resource type="Resource" path="res://data/enemies/silla_wae_archer.tres" id="g25"]
+[ext_resource type="Resource" path="res://data/enemies/silla_wae_heavy.tres" id="g26"]
+[ext_resource type="Resource" path="res://data/enemies/tsushima_wako_c.tres" id="g27"]
+[ext_resource type="Resource" path="res://data/enemies/tsushima_archer.tres" id="g28"]
+[ext_resource type="Resource" path="res://data/enemies/tsushima_wako_heavy.tres" id="g29"]
+[ext_resource type="Resource" path="res://data/enemies/yodong_soldier.tres" id="g30"]
+[ext_resource type="Resource" path="res://data/enemies/yodong_bowman.tres" id="g31"]
+[ext_resource type="Resource" path="res://data/enemies/yodong_heavy.tres" id="g32"]
+[ext_resource type="Resource" path="res://data/formations/chochungdo_hopper_swarm.tres" id="f0"]
+[ext_resource type="Resource" path="res://data/formations/cc2_hopper_swarm.tres" id="f1"]
+[ext_resource type="Resource" path="res://data/formations/four_garrisons_hunt_ring.tres" id="f2"]
+[ext_resource type="Resource" path="res://data/formations/gyeongbok_jurchen_ring.tres" id="f3"]
+[ext_resource type="Resource" path="res://data/formations/hansan_gunner_line.tres" id="f4"]
+[ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc.tres" id="f5"]
+[ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc_wide.tres" id="f6"]
+[ext_resource type="Resource" path="res://data/formations/mk_hopper_swarm.tres" id="f7"]
+[ext_resource type="Resource" path="res://data/formations/myeong_gunner_cross.tres" id="f8"]
+[ext_resource type="Resource" path="res://data/formations/noryang_gunner_line.tres" id="f9"]
+[ext_resource type="Resource" path="res://data/formations/silla_wae_arc.tres" id="f10"]
+[ext_resource type="Resource" path="res://data/formations/silla_wa_archer_arc.tres" id="f11"]
+[ext_resource type="Resource" path="res://data/formations/tsushima_archer_line.tres" id="f12"]
+[ext_resource type="Resource" path="res://data/formations/yodong_bowman_arc.tres" id="f13"]
 
 [sub_resource type="Resource" id="Surv"]
 script = ExtResource("2_surv")
 cap = 24
-level_rules = ExtResource("6_levels")
-plans = Array[ExtResource("4_plan")]([SubResource("Plan_yi_sun_sin"), SubResource("Plan_gwanggaeto"), SubResource("Plan_sejong"), SubResource("Plan_shin_saimdang")])
+pool = Array[ExtResource("3_enemy")]([ExtResource("g0"), ExtResource("g1"), ExtResource("g2"), ExtResource("g3"), ExtResource("g4"), ExtResource("g5"), ExtResource("g6"), ExtResource("g7"), ExtResource("g8"), ExtResource("g9"), ExtResource("g10"), ExtResource("g11"), ExtResource("g12"), ExtResource("g13"), ExtResource("g14"), ExtResource("g15"), ExtResource("g16"), ExtResource("g17"), ExtResource("g18"), ExtResource("g19"), ExtResource("g20"), ExtResource("g21"), ExtResource("g22"), ExtResource("g23"), ExtResource("g24"), ExtResource("g25"), ExtResource("g26"), ExtResource("g27"), ExtResource("g28"), ExtResource("g29"), ExtResource("g30"), ExtResource("g31"), ExtResource("g32")])
+easy_pool = Array[ExtResource("3_enemy")]([ExtResource("g12"), ExtResource("g15"), ExtResource("g9"), ExtResource("g0")])
+formations = Array[ExtResource("4_form")]([ExtResource("f0"), ExtResource("f1"), ExtResource("f2"), ExtResource("f3"), ExtResource("f4"), ExtResource("f5"), ExtResource("f6"), ExtResource("f7"), ExtResource("f8"), ExtResource("f9"), ExtResource("f10"), ExtResource("f11"), ExtResource("f12"), ExtResource("f13")])
 
 [resource]
 script = ExtResource("1_theme")
 id = &"survival_field"
 year_label = ""
 title = "끝없는 싸움"
-subtitle = "끝없이 밀려오는 망령 졸병"
+subtitle = "죽을 때까지 끝없이 밀려오는 망령 졸병"
 hero_hint = "순신"
-spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_soldier"), ExtResource("e_gunner"), ExtResource("e_heavy")])
-spawn_weights = PackedFloat32Array(6, 2, 1)
-unlock_times = PackedFloat32Array(0, 0, 0)
+spawn_table = Array[ExtResource("3_enemy")]([ExtResource("g12")])
+spawn_weights = PackedFloat32Array(1)
+unlock_times = PackedFloat32Array(0)
 floor_base = Color(0.62, 0.6, 0.5, 1)
 floor_stain = Color(0.25, 0.22, 0.16, 1)
 vignette = 0.3

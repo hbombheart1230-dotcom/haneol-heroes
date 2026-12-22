@@ -8,6 +8,8 @@ var killed: int = 0
 var spawned: int = 0
 var recalled: int = 0
 var rolled: int = 0
+## 지금 바퀴 (SurvivalSpawn, 재기 줄·기록: 몇 바퀴).
+var at_round: int = -1
 ## 측정 (BenchLoop): 세우기(instantiate·add_child) 걸린 시간 합·최대 (마이크로초), 이번 프레임 몫.
 var spawn_us: int = 0
 var spawn_us_max: int = 0
