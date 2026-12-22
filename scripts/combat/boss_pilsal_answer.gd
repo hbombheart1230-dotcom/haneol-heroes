@@ -116,7 +116,7 @@ static func big_for(nth: int, frenzy: bool, level: int, d: PilsalAnswerData, fre
 
 static func _open(e: Enemy, d: PilsalAnswerData, label: String, list: Array[Enemy]) -> float:
 	e.set_meta(TARGETS, list)
-	var win := d.time_for(e.difficulty_level)
+	var win := d.time_for(e.difficulty_level, int(e.get_meta(HINTS, 0)) + 1)
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + win)
 	PilsalRange.start(e)  # 실제 범위 예고 (영웅을 따라다님)
 	PilsalHindranceRun.start(e)  # 원소 길막기 (구루시마 태풍 12-22, 없으면 그대로)
@@ -138,7 +138,7 @@ static func _top_text(e: Enemy, d: PilsalAnswerData, n: int, secs: float) -> voi
 	if d.count_text != "" and n > 0:
 		parts.append(d.count_text % n)
 	if not parts.is_empty() and secs > 0.0:
-		BigBeatCueView.stagger(e, "  ·  ".join(parts), secs, 60, 0.2)
+		BigBeatCueView.stagger(e, "  ·  ".join(parts), secs, d.hint_px, 0.2)
 
 
 ## 답 물체 하나가 꺾였다 (BossFlag.on_broken 등, 다음 틀에): 남은 수 글을 새로 쓴다.

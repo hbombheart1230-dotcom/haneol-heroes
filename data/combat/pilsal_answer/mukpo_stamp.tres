@@ -16,4 +16,6 @@ far_px = 250.0
 stamp_shut = ExtResource("2_shut")
 stamp_open = ExtResource("3_open")
 time = 5.4
-hint = "두루마리에 올라 낙관을 찍어라"
+time_again = 4.8
+hint = "두루마리를 밟아라"
+hint_px = 92

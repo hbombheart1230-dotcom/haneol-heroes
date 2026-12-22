@@ -60,7 +60,7 @@ func bind(e: Enemy, wait: float, secs: float) -> void:
 
 
 func finish(won: bool) -> void:
-	_end = 0.9 if won else 0.3
+	_end = 0.35 if won else 0.3  # 기꺾 글이 뜨기 전에 덩굴·두루마리를 먼저 걷는다 (12-22 메인: 글·덩굴·대장이 겹침)
 
 
 func _process(delta: float) -> void:

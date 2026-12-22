@@ -48,7 +48,13 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP }
 @export var hindrance: PilsalHindranceData
 
 
-func time_for(level: int) -> float:
+## 두 번째 큰 필살부터의 답 창 (초, 0 = 처음과 같음): 첫 만남엔 안내 글을 읽을 시간을 준다 (묵포공, 12-22 메인).
+@export var time_again: float = 0.0
+
+
+func time_for(level: int, nth: int = 1) -> float:
+	if nth > 1 and time_again > 0.0:
+		return time_again
 	return time_by_level[clampi(level, 0, time_by_level.size() - 1)] if time_by_level.size() > 0 else time
 
 
@@ -157,3 +163,4 @@ func counter_window(level: int) -> float:
 @export_group("")
 @export var hint: String = ""
 @export var hint_times: int = 2
+@export var hint_px: int = 60  ## 안내 글 크기 (짧은 글은 크게)
