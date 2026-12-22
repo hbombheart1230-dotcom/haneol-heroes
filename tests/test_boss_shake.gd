@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BOSS := preload("res://data/enemies/waegun_commander.tres")
 const TRASH := preload("res://data/enemies/chaser.tres")
+const MID := preload("res://data/enemies/jurchen_elite.tres")
 
 var player: Player
 var sp: EnemySpawner
@@ -88,3 +89,31 @@ func test_near_rings_owned_by_others_stay() -> void:
 	assert_bool(on_trash.is_queued_for_deletion()).is_false()
 	assert_bool(on_hero.is_queued_for_deletion()).is_false()
 	assert_int(int(b.get_meta(BossShake.COUNT, 0))).is_equal(0)
+
+
+## 사용자 12-22 "정음진 대장한테 둘러져서": 가운데 고리를 떨치면 겹·띠 줄(그림만)도 같이 부서진다.
+func test_shake_takes_the_echo_rows_too() -> void:
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	b.phase_invuln = 0.0
+	var inner := _ring(b, 1.0)
+	var echo := OrbitGlyphs.new()
+	echo.follow = b
+	echo.show_only = true
+	echo.radius = 174.0
+	sp.add_child(echo)
+	echo.set_physics_process(false)
+	inner.echoes.append(echo)
+	BossShake.tick(b)
+	assert_bool(inner.is_queued_for_deletion()).is_true()
+	assert_bool(echo.is_queued_for_deletion()).override_failure_message("겹 줄이 남음").is_true()
+
+
+## 중장(중간 우두머리, 여진 용사)에게 걸린 고리도 쳐 낸다 (대장으로 보이는 적, 12-22).
+func test_mid_boss_shakes_off_ring() -> void:
+	var m: Enemy = sp.spawn_at(MID, Vector2.ZERO)
+	m.set_physics_process(false)
+	m.phase_invuln = 0.0
+	var ring := _ring(m, 1.0)
+	BossShake.tick(m)
+	assert_bool(ring.is_queued_for_deletion()).is_true()
