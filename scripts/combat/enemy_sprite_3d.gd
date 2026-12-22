@@ -254,6 +254,7 @@ static func material_for(d: EnemyData, l: Live3DHeroData, affix: EliteAffixData)
 	BossInk.apply(m, d)  # 우두머리 먹 테두리 (구운 그림과 같은 값)
 	if d.tone:  # 무대 색 맞추기 (먹 테두리 덮어쓰기가 남게 BossInk 뒤에)
 		d.tone.apply(m)
+	BossInk.ink_only(m, d, affix)
 	EnemyLook.apply_flash_style(m)
 	return m
 

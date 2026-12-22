@@ -63,6 +63,18 @@ static func apply_contrast(m: ShaderMaterial, d: EnemyData, col: Color) -> void:
 	m.set_shader_parameter("ghost_rim_mix", _num(m, "ghost_rim_mix", 1.0) * (1.0 - k))  # 망령 색이 대비색을 덮지 않게
 
 
+## 정예·중장·대장은 먹 테두리만 (사용자 12-22 "그 대장 주위 흰색 오라 같은거 빼자 부자연스러워"): 바깥 번짐과 밝은 테를 지운다.
+## 재질 값을 다 넣은 맨 뒤에 부른다 (구운 그림·3D 모두). 정예 성질(affix) 테두리 색은 성질을 알리는 표시라 남긴다.
+## 맞은 순간 테(flash_rim)·답 표시(AnswerMark)·거인 기운(GiantAura)은 다른 길이라 그대로.
+static func ink_only(m: ShaderMaterial, d: EnemyData, affix: EliteAffixData = null) -> void:
+	if TierLookData.tier(d) == 0:
+		return
+	m.set_shader_parameter("halo_alpha", 0.0)
+	if affix == null:
+		var rim: Variant = m.get_shader_parameter("rim_color")
+		m.set_shader_parameter("rim_color", Color(rim if rim is Color else data().outline_color, 0.0))
+
+
 ## 거인 테두리 보정 (12-20, BossInkData.giant_rim_ref_look): 초거대·변신한 거인의 테두리 폭·번짐 × ref / 그림 배율 (1 이하).
 ## 처음 부를 때의 값을 재질에 적어 두고 그것을 기준으로 다시 곱한다 (변신으로 커지는 동안 여러 번 불러도 같은 값).
 static func fit_giant(e: Enemy) -> void:

@@ -281,3 +281,32 @@ func test_live_giant_rim_is_thinner_and_human_boss_is_not() -> void:
 	assert_float(float(gm.get_shader_parameter("rim_width"))).is_equal_approx(base.x * k, 0.001)
 	assert_float(float(gm.get_shader_parameter("halo_alpha"))).is_equal_approx(base.y * k, 0.001)
 	assert_bool((human.sprite.material as ShaderMaterial).has_meta(&"rim_base")).is_false()
+
+
+## 정예·중장·대장은 먹 테두리만 (사용자 12-22 "대장 주위 흰색 오라 빼자"): 구운 그림·3D 모두 바깥 번짐 0, 밝은 테 진하기 0. 졸병은 그대로.
+func test_no_light_rim_or_halo_from_elites_up() -> void:
+	var keep := BossInk.stage_color
+	BossInk.stage_color = Color(0.9, 0.95, 1, 1)
+	for id: String in ["myeongnyang_kurushima", "noryang_shimazu", "waegun_commander", "waegun_drummer", "my_raid_warrior"]:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var mats: Array[ShaderMaterial] = [EnemyLook.material_for(d)]
+		var live := EnemySprite3D.live_data(d)
+		if live:
+			mats.append(EnemySprite3D.material_for(d, live, null))
+		for m in mats:
+			assert_float(float(m.get_shader_parameter("halo_alpha"))).override_failure_message(id).is_equal(0.0)
+			assert_float((m.get_shader_parameter("rim_color") as Color).a).override_failure_message(id).is_equal(0.0)
+			assert_float(float(m.get_shader_parameter("ink_outline_px"))).override_failure_message(id).is_greater(0.0)  # 먹 테두리는 남음
+	var grunt := EnemyLook.material_for(load("res://data/enemies/waegun_soldier.tres") as EnemyData)
+	assert_float((grunt.get_shader_parameter("rim_color") as Color).a).is_greater(0.0)
+	BossInk.stage_color = keep
+
+
+## 정예 성질 테두리 색은 성질을 알리는 표시라 남는다 (번짐만 없음).
+func test_elite_trait_rim_stays() -> void:
+	var affix := EliteAffixData.new()
+	affix.id = &"aura_test"
+	affix.rim_color = Color(0.2, 0.9, 0.3, 1.0)
+	var m := EnemyLook.material_for(load("res://data/enemies/my_raid_warrior.tres") as EnemyData, affix)
+	assert_that(m.get_shader_parameter("rim_color")).is_equal(affix.rim_color)
+	assert_float(float(m.get_shader_parameter("halo_alpha"))).is_equal(0.0)
