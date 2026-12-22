@@ -1,0 +1,25 @@
+class_name FrameCap
+extends RefCounted
+## 120Hz 화면에서 그리기를 60으로 고르게 묶는다 (끊김 12-22, 사용자 폴드7: 화면 부드러움 '표준'(60Hz)으로 바꾸면 광개토 끊김이 덜함).
+## 물리는 60틱 고정·보간 없음인데 그리기가 화면 주사율(120)대로 달리면 틀마다 물리 0걸음/1걸음이 섞여 8/17/25ms로 고르지 않게 보인다.
+## Engine.max_fps = 60이면 안드로이드 Swappy(프레임 페이싱, 기본 켬)가 120Hz에서 스왑을 두 번에 한 번으로 맞춘다.
+## 60·90Hz 폰은 건드리지 않는다 (90은 60으로 못 나눠 오히려 고르지 않음).
+## 판 시작(MainWiring)에 넣는다. headless(시뮬·시험)와 빨리 돌리는 봇(초당 물리 ≠ 60)은 건드리지 않는다.
+
+const CAP := 60
+const MIN_HZ := 100.0
+const MAX_HZ := 130.0
+
+
+## 넣을 판인지 (순수 계산): 화면이 있고 제 빠르기(초당 물리 60)이고 주사율이 120 언저리일 때만.
+static func wants(headless: bool, ticks: int, refresh_hz: float) -> bool:
+	return not headless and ticks == PhysicsCatchup.BASE_TICKS and refresh_hz >= MIN_HZ and refresh_hz <= MAX_HZ
+
+
+## 판 시작: 120Hz 화면이면 그리기를 60으로 묶는다 (넣으면 참).
+static func apply() -> bool:
+	var hz := DisplayServer.screen_get_refresh_rate()
+	if not wants(DisplayServer.get_name() == "headless", Engine.physics_ticks_per_second, hz):
+		return false
+	Engine.max_fps = CAP
+	return true
