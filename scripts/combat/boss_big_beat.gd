@@ -77,7 +77,14 @@ static func running(e: Enemy) -> bool:
 	return b != null and (b.state == State.RUN or b.state == State.FIGHT)
 
 
-## 미룬 단계·광폭은 필살이 끝난 뒤, 그 필살을 풀어 얻은 그로기까지 지난 뒤에.
+## 광폭이 기다리는 필살인가: 기 모으기부터 사슬 끝까지. 싸우며 기다리는 긴 창(와키 군기 20초, FIGHT)은 아님 — 그동안 깎은 피를
+## 외침이 도로 채워 버리므로, 거기선 광폭이 창을 접는다 (tick, 다시 걸지 않아 못 막는 칼도 없음).
+static func gathering(e: Enemy) -> bool:
+	var b := of(e)
+	return b != null and b.state == State.RUN
+
+
+## 미룬 단계 넘김은 필살이 끝난 뒤, 그 필살을 풀어 얻은 그로기까지 지난 뒤에.
 static func holds_back(e: Enemy) -> bool:
 	return running(e) or (e != null and is_instance_valid(e) and e.has_meta(BossFrame.GROGGY))
 
@@ -112,6 +119,9 @@ func tick(delta: float) -> void:
 	var a := boss.attack
 	if clock and not clock.in_frenzy and BossFrenzy.on(boss) and not boss.has_meta(BossFrenzy.PENDING):  # 외침과 같이 (미룬 동안 15% 아래로 깎여도 절정이 먼저 걸리지 않게)
 		clock.enter_frenzy()  # 광폭 = 쉼 없는 몰아치기 (12-22): 필살은 광폭 끝 무렵 한 번 (pilsal_frenzy_line)
+		if clock.in_frenzy and (state == State.FIGHT or (state == State.RUN and not _started)):
+			_abort(a, true)  # 광폭 전에 연 답 창은 접는다 (와키 군기처럼 싸우며 기다리던 창이 광폭 뒤 다시 걸리던 것, Codex 23)
+			return
 	if clock and boss.phase_invuln <= 0.0:
 		clock.tick(float(boss.health.current) / maxf(boss.health.max, 1), delta)
 	match state:
@@ -145,7 +155,7 @@ func tick(delta: float) -> void:
 				else:
 					waited += delta
 					if waited > _cue + data.max_wait:  # 화면 밖 등으로 못 시작
-						_abort(a, true)
+						_abort(a, true, true)
 					return
 			run_t += delta
 			if a.state == EnemyAttack.State.READY and not a.is_chaining():
@@ -273,7 +283,7 @@ func _finish(a: EnemyAttack) -> void:
 
 
 ## 시작 전에 접는다. restore면 끼워 둔 큰 기술을 평소 고르기로 되돌린다.
-func _abort(a: EnemyAttack, restore: bool) -> void:
+func _abort(a: EnemyAttack, restore: bool, fled := false) -> void:
 	a.remove_meta(LOCK)
 	a.release_cue()  # 창이 끊기면 (단계 전환·광폭) 모으기 멈춤이 남아 멍하던 것 (Codex 23 중간 2)
 	if restore and a.data == data.start_attack() and not a.patterns.is_empty():
@@ -281,9 +291,10 @@ func _abort(a: EnemyAttack, restore: bool) -> void:
 	BigBeatCueView.dismiss(boss)  # 접힌 필살의 푸는 법 글이 남지 않게 (늦은 타가 띄울 글보다 먼저)
 	if clock:
 		clock.give_back()  # 시작 못 한 필살은 다시 건다 (광폭 전에 연 것이 광폭 안에서 접히면 버림)
-	if restore or not BossPilsalAnswer.unjudged(boss):  # 답을 볼 틈도 없이 접힌 필살은 칼도 거둔다 (걸어 도망은 그대로 벌)
+	if fled or not BossPilsalAnswer.unjudged(boss):  # 답을 볼 틈도 없이 접힌 필살은 칼도 거둔다 (fled = 걸어 멀리 가 못 시작: 그대로 벌)
 		PilsalLateBlow.start(boss)  # 걸린 반드시 맞는 타는 굳힌 범위에 그래도 떨어진다 (걸어 도망 막음)
-	BossPilsalAnswer.give_back(boss)  # 다시 걸리는 것도 답이 있는 큰 필살로
+	if clock == null or clock.pending:  # 버린 것(광폭)이 아니라 다시 걸릴 것만
+		BossPilsalAnswer.give_back(boss)  # 다시 걸리는 것도 답이 있는 큰 필살로
 	BossPilsalAnswer.clear(boss)
 	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)
 	_skip()
