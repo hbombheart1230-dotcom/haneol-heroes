@@ -77,6 +77,8 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 			"loop": bool(a.get("loop", false))}
 		if a.has("strike_i"):  # 3D만의 동작: 맞닿는 칸 (times의 번호) — 시트에 없으니 여기서
 			c["strike_i"] = int(a["strike_i"])
+		if a.has("wind_even"):  # 예고를 버팀 없이 끝까지 잇는 동작 (LiveAttackMotion, 와키 부채 12-22)
+			c["wind_even"] = bool(a["wind_even"])
 		if a.has("start"):
 			c["start"] = float(a["start"])
 		if a.has("end"):

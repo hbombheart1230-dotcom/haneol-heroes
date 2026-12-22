@@ -24,10 +24,16 @@ extends Resource
 @export var slam_art: SkillVfxData
 ## 대장 공격 뒤 바닥 자국 그림 (12-20 사용자: 와키 판 불씨 자국 → 회청빛 바람 먼지). null = 벌의 mark_art 그대로.
 @export var mark_art: Texture2D
+## 끄면 부채꼴 공격 뒤엔 예고 자리 자국을 안 깐다 (와키 부채 칼바람 12-22: 바람 한 획만, 다음 예고 위에 소용돌이가 남지 않게).
+@export var mark_cone: bool = true
 ## 예고 기운 (12-20, 모든 기술의 예고 시작): 몸으로 모여드는 바람 줄 (ElementStrokeFx.ring, ring_span 밖 → 안). null = 벌의 예고 그림.
 @export var gather: ElementStrokeData
 ## 예고 기운 고리 (밖, 안) px — 몸 배율(size_k)을 곱한다.
 @export var gather_r := Vector2(190.0, 45.0)
+## 모여드는 가운데를 몸 발밑에서 위로 이만큼(px, size_k 곱) 올린다 (와키 12-22: 치켜든 부채로 모임, 바닥 예고와 안 겹침). 0 = 지금대로.
+@export var gather_lift: float = 0.0
+## 켜면 모여드는 줄이 예고 끝까지 하나씩 이어 나온다 (와키 12-22). 끄면 예고 처음에 한꺼번에 (지금대로).
+@export var gather_through: bool = false
 ## 그림은 그대로 (사용자 12-21 '그림은 그대로 두고 효과만 사임당식'): 원소 획(gather·cone·ring)이 지금 그림을 빼지 않고 그 위에 더해지며,
 ## art_swap의 결만 옮기는 본(그림 없음)은 예고 그림에도 쓴다. false = 와키·구루시마처럼 획이 그림을 갈아 끼움.
 @export var keep_art := false

@@ -10,23 +10,22 @@ func test_combo_and_flag_radius_match_grade() -> void:
 	var e := load("res://data/enemies/waegun_commander.tres") as EnemyData
 	var combo: EnemyAttackData
 	for p: EnemyAttackData in e.patterns:
-		if p and p.move_name == "3연 베기":
+		if p and p.move_name == "부채바람 세 자락":
 			combo = p
 			break
 	assert_object(combo).is_not_null()
-	assert_float(combo.radius).is_equal(240.0)  # 12-20: 200 → 240 (둘째 250, 셋째 300)
+	assert_float(combo.radius).is_equal(200.0)  # 12-22 사용자 승인: 작게 → 중간 → 크게 (240 → 200, 둘째 250, 셋째 300)
 	var second := combo.follow_up
 	assert_float(second.radius).is_equal(250.0)
 	assert_float(second.follow_up.radius).is_equal(300.0)
 
 
-func test_fan_fill_is_data_and_hero_constant_kept() -> void:
+## 12-22 부채 칼바람: 옆 초승달·뒤 자국도 뺐다 (획 하나가 부채를 다 쓴다). 영웅 쪽 배율은 그대로.
+func test_no_fan_copies_and_hero_constant_kept() -> void:
 	var w := _wind()
-	assert_int(w.fan_fill.size()).is_greater(0)  # 와키만 부채 옆 칸을 채움 (영웅 쪽 FAN_SIZE_K는 그대로)
+	assert_int(w.fan_fill.size() + w.fan_fill_hard.size()).is_equal(0)
+	assert_object(w.fan_late).is_null()
 	assert_float(EnemyAttackFx.FAN_SIZE_K).is_equal(1.3)
-	assert_float(w.fan_fill[0]).is_between(0.3, 0.8)
-	assert_object(w.fan_late).is_not_null()
-	assert_int(w.fan_fill_hard.size()).is_greater(0)  # 4단계 급만 더 채움
 
 
 func test_width_by_tier_four_step_heavier_only_hard() -> void:

@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 const NEW_ART := {
 	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_crescent.png": "구루시마 뱃칼 초승달",
-	"res://assets/vfx/enemy/waki/wind/wind_fan.png": "와키 3연 베기 부채",
+	"res://assets/vfx/enemy/waki/wind/wind_fan.png": "와키 부채바람 세 자락 부채",
 	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_cannon.png": "구루시마 화포 그을음",
 	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_whirl.png": "구루시마 물때 회오리",
 	"res://assets/vfx/enemy/waki/wind/wind_gale.png": "와키 칼바람 고리",
@@ -32,21 +32,12 @@ const WAKI_SWAP := {
 }
 
 
-## 와키 3연 베기: 옛 보라 초승달(본 + 메아리 겹) → 바람 한 획 부채, 크기·시간·색 띠는 원래 그대로.
-func test_waki_slash_to_fan_with_echo() -> void:
+## 와키 부채바람 세 자락: 옛 초승달(본 + 메아리 겹)은 뺀다 — 부채 칼바람 한 획만 (12-22 사용자 승인 23, 크게 멈춘 먹 초승달 대신).
+func test_waki_slash_crescent_removed() -> void:
 	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
 	var src: SkillVfxData = fx.strike[3]
 	assert_str(src.decal.resource_path).contains("waki/slash.png")
-	var v := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, src)
-	assert_str(v.decal.resource_path).contains("wind_fan")
-	assert_float(v.decal_size).is_equal(src.decal_size)
-	assert_float(v.decal_time).is_equal(src.decal_time)
-	assert_object(v.ramp).is_same(src.ramp)
-	assert_float(v.paint_sweep).is_greater(0.0)
-	for l in v.stack.layers:
-		if l.decal:
-			assert_str(l.decal.resource_path).not_contains("waki/slash.png")
-	assert_str(src.stack.layers[0].decal.resource_path).contains("waki/slash.png")  # 원본은 그대로
+	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, src)).is_null()
 
 
 ## 새 그림 5~10 (와키): 칼바람 고리·군기 조각·갈고리 띠·물림 → 바람 새 그림 (띠 waki_deep 그대로, 크기·시간 = 원래 × art_size_mul·art_life_mul). 끔이면 원래 그대로.
@@ -153,7 +144,7 @@ func test_new_art_weight_layers() -> void:
 			assert_int(src.decal_layers).is_equal(0)  # 원본은 그대로
 			assert_float(src.ink_shadow.a).is_equal_approx(0.4, 0.001)
 			seen += 1
-		assert_int(seen).override_failure_message(p).is_equal(4 if p.contains("kurushima") else 5)  # 구루시마 뱃칼 초승달은 뺌 (12-22)
+		assert_int(seen).override_failure_message(p).is_equal(4)  # 구루시마 뱃칼·와키 부채바람 세 자락 초승달은 뺌 (12-22)
 
 
 ## 12-22 효과 볼륨: 크기·시간 배율 — 열쇠 있는 그림만, 없는 세트는 그대로.

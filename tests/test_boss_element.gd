@@ -28,12 +28,12 @@ func test_switch_default_now() -> void:
 	assert_bool(ResourceLoader.exists("res://data/vfx/element/boss_element_switch.tres")).is_false()
 
 
-## 12-20 사용자: 3연 베기(부채꼴)는 지금 그림 + 칼끝 띠만 — 원소 획은 칼바람 쓸기(둘레)에.
-func test_waki_set_wind_ring_not_cone() -> void:
+## 12-22 부채 칼바람 (사용자 승인 23, 12-20 '부채꼴은 지금 그림만'을 갈음): 부채꼴도 바람 한 획 (test_waki_fan_wind).
+func test_waki_set_wind_strokes() -> void:
 	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
 	assert_object(fx.element).is_not_null()
 	assert_str(String(fx.element.element)).is_equal("wind")
-	assert_object(fx.element.strike_for(EnemyAttackData.Kind.CONE)).is_null()
+	assert_object(fx.element.strike_for(EnemyAttackData.Kind.CONE)).is_not_null()
 	assert_object(fx.element.strike_for(EnemyAttackData.Kind.SHOCKWAVE)).is_not_null()
 	assert_object(fx.element.strike_for(EnemyAttackData.Kind.SLAM)).is_not_null()  # 군기 꽂기: 깃발 그림 + 바람
 	assert_object(fx.element.strike_for(EnemyAttackData.Kind.PULL)).is_not_null()  # 갈고리 당기기: 갈고리 그림 + 바람

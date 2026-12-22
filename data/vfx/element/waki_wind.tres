@@ -3,17 +3,17 @@
 ; 12-20 등급 맞춤 (메인 '세도 돼, 맞춰'): 군기 판정 180·획 75·머묾 0.2/0.4, 칼바람 획 160(판정 안 0.62)·머묾 0.3/0.4·갈래 +1·먹 알파 1, 갈고리 90, 예고 기운 60, 4단계 급 = 굵기 ×1.3(width_by_tier)·가루 +.
 ; 와키자카 바람 (12-20, 스위치 '대장 원소' 새로): 사임당 틀 — 판정 호를 따라 바람 칼날 붓 획이 그어지고(0.24초, 1-(1-k)²)
 ; 12-21 새 그림 5~10 (art_swap, 회색 명도 → waki_deep 띠로 물듦): 칼바람 고리 gale_ring → wind_gale (12시에서 시계 방향 330°), 군기 조각 flag_burst → wind_flagburst (안 → 밖),
-; 갈고리 띠 hook_band → wind_hookband (+x, 몸 쪽 굵게), 물림 hook_snap → wind_hookbite (세 획 둘레 결). 바람 줄·띠·베임(옛 wind_stroke·streaks·cut) → wind_band 한 장. 3연 베기 부채 먹 대비: 빛 0.1 → 0.05.
+; 갈고리 띠 hook_band → wind_hookband (+x, 몸 쪽 굵게), 물림 hook_snap → wind_hookbite (세 획 둘레 결). 바람 줄·띠·베임(옛 wind_stroke·streaks·cut) → wind_band 한 장. 부채바람 세 자락 부채 먹 대비: 빛 0.1 → 0.05.
 ; 12-21 무게: art_layers 켬 — 새 그림 본마다 겹 1·같은 모양 먹 그림자 Color(0.04,0.04,0.04) 알파 0.55·크기 1.05 (작은 조각 군기 조각·물림은 알파 0.45).
-; 3연 베기: 12-21 새 그림 — 길게 빠지는 바람 한 획 부채(wind_fan, 회색 명도 → waki_deep 띠로 물듦) + 칼끝 띠 (획 없음). 예고 기운(Gather): 예고 시작에 바람 줄 4(지옥·어려움 6)갈래가 바깥에서 몸으로 휘어 모임 (보라 고리 대신). 갈고리 당기기(Hook): 판정 띠를 따라 끝에서 몸 쪽으로 몰아치는 비백 바람 줄 2(지옥·어려움 3)가닥 (살짝 휨, +0에 반쯤) (갈고리 그림 그대로). 군기 꽂기(Flag): 꽂은 자리에서 바람 4(6)갈래가 휘어 쓸려 나감 (깃발 그림 그대로). 칼바람 쓸기(Ring): 둘레를 휘감는 먹 바람 칼날 3갈래(보통)·4갈래(어려움·지옥) 나선 draw-on + 머리마다 바람 베임.
+; 부채바람 세 자락: 12-22 부채 칼바람 한 획 (Cone). 예고 기운(Gather): 예고 시작에 바람 줄 4(지옥·어려움 6)갈래가 바깥에서 몸으로 휘어 모임 (보라 고리 대신). 갈고리 당기기(Hook): 판정 띠를 따라 끝에서 몸 쪽으로 몰아치는 비백 바람 줄 2(지옥·어려움 3)가닥 (살짝 휨, +0에 반쯤) (갈고리 그림 그대로). 군기 꽂기(Flag): 꽂은 자리에서 바람 4(6)갈래가 휘어 쓸려 나감 (깃발 그림 그대로). 칼바람 쓸기(Ring): 둘레를 휘감는 먹 바람 칼날 3갈래(보통)·4갈래(어려움·지옥) 나선 draw-on + 머리마다 바람 베임.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_band.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_mark.png" id="t_mark"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_fan.png" id="t_fan"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_gale.png" id="t_gale"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_flagburst.png" id="t_flag"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_hookband.png" id="t_hook"]
@@ -24,24 +24,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/hook_band.png" id="o_hook"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/hook_snap.png" id="o_snap"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
-
-[sub_resource type="Resource" id="LateInk"]
-script = ExtResource("3_vfx")
-count = 0
-gold_ring = false
-decal = ExtResource("t_mark")
-decal_size = 300
-decal_grow = 1.1
-decal_time = 1.2
-decal_fade_in = 0.08
-decal_layers = 1
-art_fill = 0.9
-
-[sub_resource type="Resource" id="LateStack"]
-script = ExtResource("4_stack")
-layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
-delays = PackedFloat32Array(0.55)
-sizes = PackedFloat32Array(1.0)
 
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
@@ -76,15 +58,45 @@ cut_life = 0.12
 width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 tint = Color(1, 1, 1, 1)
 
+[sub_resource type="Resource" id="Cone"]
+; 12-22 부채바람 세 자락 (사용자 승인 23): 부채꼴 베기 = 바람 한 획이 판정 부채의 바깥 끝을 따라 시작 각에서 끝 각까지 쓸고 지나감 (칠 때부터 0.3초, 앞끝이 다 간 뒤 꼬리부터 지워짐, 타마다 굵어짐). 크게 멈춘 먹 초승달(wind_fan)·옆 채움·뒤 자국 대신.
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_stroke")
+width_px = 84.0
+width_ref_r = 275.0
+width_ref_pow = 1.7
+sweep_k = 1.0
+edge_arc = true
+lead_deg = 70.0
+lead_width = 0.5
+lead_bend = 0.2
+tex_end = 0.8
+tail_chase = 0.17
+tail_w = 0.7
+tip_w = 0.35
+tint = Color(1, 1, 1, 0.95)
+grow = 1.0
+under_bodies = true
+fit_edge = true
+start_k = 0.5
+draw_on = 0.18
+hold = 0.12
+dry = 0.05
+thin_to = 1.0
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+echo_delay = 0.05
+echo_width_k = 0.6
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 echo_delay = 0.02
 vary = 1.0
 body_tex = ExtResource("t_band")
-width_px = 60.0
+width_px = 90.0
 radius_k = 0.5
-ring_span = Vector2(1.0, 0.1)
-sweep_k = 1.9
+ring_span = Vector2(1.0, 0.05)
+sweep_k = 0.8
 tail_w = 0.5
 tip_w = 0.3
 grow = 1.0
@@ -152,17 +164,6 @@ dust_by_tier = PackedInt32Array(6, 6, 8, 12, 12)
 dust_tint = Color(1, 1, 1, 0.9)
 width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 
-[sub_resource type="Resource" id="V_fan"]
-script = ExtResource("3_vfx")
-decal = ExtResource("t_fan")
-paint_sweep = 0.86
-paint_from = -0.43
-glow = 0.05
-glow_color = Color(0.71, 0.75, 0.79, 1)
-decal_layers = 1
-ink_shadow = Color(0.04, 0.04, 0.04, 0.55)
-ink_shadow_size = 1.05
-
 [sub_resource type="Resource" id="V_gale"]
 script = ExtResource("3_vfx")
 decal = ExtResource("t_gale")
@@ -228,17 +229,16 @@ sizes = PackedFloat32Array(1.0)
 [resource]
 script = ExtResource("1_set")
 element = &"wind"
+cone = SubResource("Cone")
 ring = SubResource("Ring")
 mark_art = ExtResource("t_mark")
+mark_cone = false
 gather = SubResource("Gather")
+gather_through = true
+gather_lift = 150.0
+gather_r = Vector2(150, 20)
 pull = SubResource("Hook")
 slam = SubResource("Flag")
-fan_fill = PackedFloat32Array(0.55)
-fan_fill_hard = PackedFloat32Array(0.25)
-fan_fill_size = 0.85
-fan_fill_tilt = 0.25
-fan_fill_reach = 1.5
-fan_late = SubResource("LateStack")
 art_layers = true
 late = SubResource("NowStack")
 late_k = 0.6
@@ -254,7 +254,7 @@ ExtResource("o_hook"): 1.4,
 ExtResource("o_snap"): 1.6
 }
 art_swap = {
-ExtResource("o_slash"): SubResource("V_fan"),
+ExtResource("o_slash"): null,
 ExtResource("o_ring"): SubResource("V_gale"),
 ExtResource("o_flag"): SubResource("V_flag"),
 ExtResource("o_hook"): SubResource("V_hook"),

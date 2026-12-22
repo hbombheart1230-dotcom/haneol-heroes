@@ -12,6 +12,8 @@ var lead := 0.12
 var after := 0.18
 ## 돌진(CHARGE) 동안은 안 그림: 몸이 훌쩍 날아가면 띠가 곧은 막대로 늘어나 다음 예고 위에 떴다 (죽림공 뛰어 덮치기, 12-22 메인).
 var no_charge := false
+## 이 3D 동작(live_anim)들엔 안 그림 (와키 3연 베기 12-22: 왼손 부채로 휘두르고 바람 한 획만).
+var skip_anims := []
 
 
 ## 예고 시작에 부른다: 붙어 있지 않으면 붙인다 (적 id가 enemies에 있고 3D 리그가 있을 때만). 붙었으면 그 띠.
@@ -45,6 +47,7 @@ static func ensure(p_e: Enemy) -> EnemyBladeTrail:
 	t.lead = float(c.get("lead", t.lead))
 	t.after = float(c.get("after", t.after))
 	t.no_charge = bool(c.get("no_charge", false))
+	t.skip_anims = c.get("skip_anims", [])
 	p_e.add_child(f)
 	p_e.add_child(t)
 	p_e.set_meta(META, t)
@@ -61,4 +64,4 @@ func _process(_delta: float) -> void:
 
 
 func skips(d: EnemyAttackData) -> bool:
-	return no_charge and d != null and d.kind == EnemyAttackData.Kind.CHARGE
+	return d != null and ((no_charge and d.kind == EnemyAttackData.Kind.CHARGE) or skip_anims.has(String(d.live_anim)))
