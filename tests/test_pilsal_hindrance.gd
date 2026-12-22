@@ -48,6 +48,10 @@ func test_typhoon_is_fair_on_every_difficulty() -> void:
 	var a := load(KURU) as PilsalAnswerData
 	for lv in 3:
 		assert_bool(PilsalHindrance.fair(a.hindrance, a.time_for(lv))).override_failure_message("level %d" % lv).is_true()
+	assert_float(a.time_for(0)).is_equal(7.0)  # 메인 12-22 승인: 보통 7.0 · 어려움 6.5 · 지옥 6.0 (고른 난이도로)
+	assert_float(a.time_for(1)).is_equal(6.5)
+	assert_float(a.time_for(2)).is_equal(6.0)
+	assert_bool(a.time_by_mode).is_true()
 	assert_float(a.hindrance.blast_at).is_equal_approx(a.hook_at + a.hook_flight, 0.001)  # 박히는 순간
 	assert_float(a.hindrance.blast_time).is_less_equal(0.35)  # 조작 뺏는 시간
 	var bad: PilsalHindranceData = a.hindrance.duplicate()

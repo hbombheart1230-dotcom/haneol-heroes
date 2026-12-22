@@ -109,7 +109,7 @@ static func big_for(nth: int, frenzy: bool, level: int, d: PilsalAnswerData, fre
 
 static func _open(e: Enemy, d: PilsalAnswerData, label: String, list: Array[Enemy]) -> float:
 	e.set_meta(TARGETS, list)
-	var win := d.time_for(e.difficulty_level)
+	var win := d.time_for(e.difficulty_mode if d.time_by_mode else e.difficulty_level)
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + win)
 	PilsalRange.start(e)  # 실제 범위 예고 (영웅을 따라다님)
 	PilsalHindranceRun.start(e)  # 원소 길막기 (구루시마 태풍 12-22, 없으면 그대로)
