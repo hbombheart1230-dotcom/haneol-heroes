@@ -1,14 +1,13 @@
 [gd_resource type="Resource" script_class="BandPieceData" format=3]
 
-; 띠를 따라 긋는 획: 먹 연기에 주황 불티 획 (있는 그림, 12-23)
+; 띠를 따라 긋는 획: 주황 불빛에 잿빛 테 (제 화약 획은 모닥불처럼 보였다) (있는 그림, 12-23)
 [ext_resource type="Script" path="res://scripts/data/band_piece_data.gd" id="1_p"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/powder_stroke.png" id="t"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice.png" id="t"]
 
 [resource]
 script = ExtResource("1_p")
 tex = ExtResource("t")
-crop = Rect2(0.02, 0.12, 0.83, 0.74)
-flip = true
+crop = Rect2(0.08, 0.04, 0.91, 0.93)
 body = Color(0.922, 0.380, 0.102, 1)
 rim = Color(0.239, 0.231, 0.231, 1)
 light = Color(1.000, 0.820, 0.502, 1)
