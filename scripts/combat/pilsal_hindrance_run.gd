@@ -8,6 +8,7 @@ extends RefCounted
 const OPEN := &"pilsal_hinder_open"
 const VIEW := &"pilsal_hinder_view"
 const GUST := &"pilsal_hinder_gust"
+const BLASTED := &"pilsal_hinder_blast"  # 이번 창에 큰 밀기를 걸었다 (민 쪽)
 
 
 static func data(e: Enemy) -> PilsalHindranceData:
@@ -35,6 +36,7 @@ static func tick(e: Enemy) -> void:
 	if h == null or p == null or p.is_dead() or not BossPilsalAnswer.answering(e):
 		clear(e)
 		return
+	_blast(e, h, p)
 	var t := EnemyAttack.now_sec() - float(e.get_meta(OPEN))
 	var ph := PilsalHindrance.phase(h, t)
 	var g: Variant = guard_point(e)
@@ -42,6 +44,8 @@ static func tick(e: Enemy) -> void:
 		return
 	var dash_dir := p._dash_dir if p._since_dash_start <= t else Vector2.ZERO  # 이번 창에 내닫은 쪽만
 	var dir := PilsalHindrance.wind_dir(h, g, p.global_position, dash_dir, e.difficulty_mode)  # 고른 난이도 (똑똑함 단계 difficulty_level은 보통에서도 1 이상일 수 있음)
+	if ph == PilsalHindrance.Phase.BLAST and e.has_meta(BLASTED):
+		dir = e.get_meta(BLASTED)
 	var v := _view(e)
 	if v == null:
 		v = PilsalTyphoonView.make(e, h)
@@ -56,6 +60,28 @@ static func tick(e: Enemy) -> void:
 			Feedback.instance.play(h.gust_sfx, 0.0, 0.6)
 	if ph == PilsalHindrance.Phase.GUST:
 		p.hinder.hold(dir * h.push_px, h.block_walk, h.dash_k, h.hold, Vector2(h.lean_deg, h.lean_time))
+
+
+## 큰 밀기: 갈고리가 갑판에 박히는 틱에 한 번, 사슬 반대쪽 넓은 데로 (내닫는 중이면 내닫기가 끝나는 때 — HeroBlast).
+static func _blast(e: Enemy, h: PilsalHindranceData, p: Player) -> void:
+	if h.blast_px <= 0.0 or e.has_meta(BLASTED) or not PilsalHookAnswer.bitten(e):
+		return
+	var g: Variant = guard_point(e)
+	if g == null:
+		return
+	var away := PilsalPushPlan.away_from(p.global_position, g, e.get_meta(PilsalHookAnswer.PUSH, Vector2.DOWN))
+	var best := PilsalPushPlan.best_dir(p.global_position, away, h.blast_total(), PilsalPushPlan.space_of(e, p))
+	var dir: Vector2 = best["dir"]
+	# 갈 수 있는 데까지만 (화면 끝·대장 몸 앞에서 멈춤): 미끄러짐 몫은 남기고 날리는 몫을 줄인다
+	var push := maxf(minf(h.blast_px, float(best["room"]) - h.blast_slide_px), 0.0)
+	e.set_meta(BLASTED, dir)
+	p.hinder.throw(dir, push, h.blast_time, h.blast_slide_px, h.blast_slide_time, Vector2(h.blast_lean_deg, h.blast_time), h.blast_lift)
+	var fb := Feedback.instance
+	if fb:
+		fb.add_trauma(h.blast_shake, dir)
+		fb.kick(dir, h.blast_kick_px)
+		for s in h.blast_sfx:
+			fb.play(s, 0.0, 0.7)
 
 
 ## 지키는 자리: 구루시마는 사슬 칠 자리 (갈고리를 던진 뒤부터). 그 밖은 첫 답 물체, 없으면 null (바람 없음).
@@ -85,5 +111,5 @@ static func clear(e: Enemy) -> void:
 	var p := MetaRef.valid(e.target) as Player
 	if p and e.has_meta(OPEN):
 		p.hinder.reset()
-	for k in [OPEN, VIEW, GUST]:
+	for k in [OPEN, VIEW, GUST, BLASTED]:
 		e.remove_meta(k)

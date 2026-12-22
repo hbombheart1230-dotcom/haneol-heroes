@@ -17,6 +17,8 @@ const MARK := Color(0.96, 0.92, 0.82, 0.95)  # 칠 곳 고리: 한지빛 (빨강
 const MARK_R := 46.0
 const HOOK_PX := 96.0
 const SNAP_T := 0.9
+const CRACK_PX: Array[float] = [84.0, 128.0]
+const SNAP_AXIS := 0.32  # 끊김 그림 속 사슬이 누운 각 (라디안: 왼쪽 위 → 오른쪽 아래)
 const LEFT_T := 1.8  # 못 끊고 끝남: 갈고리는 빈 갑판에 박힌 채 남았다 걷힘 (12-17 Codex v4 '피할 때 갈고리가 사라져 흐름이 끊김')
 ## 여러 장 효과 (12-17 플립북): 갈고리가 갑판을 무는 순간 갈라짐·먼지·나무 조각이 칸을 넘기며 튄다 (갈고리 밑).
 const BITE_CUE := preload("res://data/vfx/flipbook/kur_bite_cue.tres")
@@ -39,6 +41,7 @@ var _sea := Vector2.ZERO
 var _target: WeakRef
 var _links: ChainLinks
 var _target_hp := -1
+var _crack := 0  # 금 간 단계 (0 멀쩡 · 1 · 2, PilsalChainGauge.left)
 
 
 static func make(e: Enemy, at: Vector2, fly: float) -> PilsalChainView:
@@ -102,6 +105,10 @@ func _process(delta: float) -> void:
 		if te and is_instance_valid(te) and te.health:
 			if _target_hp >= 0 and te.health.current < _target_hp:
 				_links.hit(te.global_position)
+				var c := crack_of(PilsalChainGauge.left(te))
+				if c > _crack:  # 단계가 넘어가는 순간 고리 조각이 튄다 (끊는 그림 재사용)
+					_crack = c
+					FlipbookFx.cue(SNAP_CUE, 0, te.global_position, aim - _from, 0.6)
 			_target_hp = te.health.current
 	var fade := 1.0
 	if phase == Phase.SNAP:
@@ -126,12 +133,28 @@ func _tip() -> Vector2:
 	return aim
 
 
+## 순수: 남은 정도 → 금 간 단계 (2/3 아래 1, 1/3 아래 2).
+static func crack_of(left: float) -> int:
+	return 2 if left <= 0.36 else 1 if left <= 0.7 else 0
+
+
+## 갈라지는 사슬: 칠 자리에 벌어진 고리 그림이 단계마다 크게 (얼마 남았는지 — 사슬 위, 표식 아래).
+func _cracks(at: Vector2) -> void:
+	if _crack <= 0:
+		return
+	var px := CRACK_PX[_crack - 1]
+	draw_set_transform(at, (aim - _from).angle() - SNAP_AXIS, Vector2.ONE)
+	draw_texture_rect(SNAP, Rect2(-px * 0.5, -px * 0.5, px, px), false, Color(1, 1, 1, 0.95))
+	draw_set_transform(Vector2.ZERO)
+
+
 ## 칠 곳: 숨쉬는 한지빛 붓 고리 (먹 그림자 위), 화면 밖이면 가장자리 붓 화살촉.
 func _mark() -> void:
 	var w := _target.get_ref() as Node2D if _target else null
 	if w == null or not is_instance_valid(w):
 		return
 	var at := w.global_position - global_position
+	_cracks(at)
 	var pulse := 0.8 + 0.2 * sin(_t * TAU * 1.6)
 	InkPaint.stamp(self, InkPaint.BRUSH_RING, at, _t * 0.6, Vector2.ONE * MARK_R * 2.3 * pulse, SHADOW)
 	InkPaint.stamp(self, InkPaint.BRUSH_RING, at, _t * 0.6, Vector2.ONE * MARK_R * 2.0 * pulse, MARK)

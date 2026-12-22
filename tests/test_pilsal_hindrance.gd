@@ -35,8 +35,8 @@ func test_kurushima_typhoon_values() -> void:
 	assert_object(h.rain).is_not_null()  # 돌풍 비·물보라 (12-22 2차)
 	assert_object(h.spray).is_not_null()
 	assert_float(h.tell_at).is_equal_approx(1.0, 0.001)
-	assert_float(h.gust_at[0]).is_equal_approx(1.55, 0.001)
-	assert_float(h.gust_at[1]).is_equal_approx(2.85, 0.001)
+	assert_float(h.gust_at[0]).is_equal_approx(2.4, 0.001)  # 12-22 큰 밀기 뒤 달려가는 길에 (예전 1.55·2.85)
+	assert_float(h.gust_at[1]).is_equal_approx(3.5, 0.001)
 	assert_float(h.push_px).is_equal_approx(160.0, 0.001)
 	assert_float(h.dash_k).is_equal_approx(0.5, 0.001)
 	assert_bool(h.block_walk).is_true()
@@ -48,20 +48,27 @@ func test_typhoon_is_fair_on_every_difficulty() -> void:
 	var a := load(KURU) as PilsalAnswerData
 	for lv in 3:
 		assert_bool(PilsalHindrance.fair(a.hindrance, a.time_for(lv))).override_failure_message("level %d" % lv).is_true()
-	assert_float(a.time_for(0) - a.hindrance.last_end()).is_equal_approx(1.15, 0.001)
+	assert_float(a.hindrance.blast_at).is_equal_approx(a.hook_at + a.hook_flight, 0.001)  # 박히는 순간
+	assert_float(a.hindrance.blast_time).is_less_equal(0.35)  # 조작 뺏는 시간
+	var bad: PilsalHindranceData = a.hindrance.duplicate()
+	bad.blast_time = 0.5
+	assert_bool(PilsalHindrance.fair(bad, a.time)).is_false()
 
 
 func test_phase_timeline() -> void:
 	var h := _kuru()
 	var P := PilsalHindrance.Phase
 	assert_int(PilsalHindrance.phase(h, 0.5)).is_equal(P.NONE)
-	assert_int(PilsalHindrance.phase(h, 1.2)).is_equal(P.TELL)
-	assert_int(PilsalHindrance.phase(h, 1.6)).is_equal(P.GUST)
-	assert_int(PilsalHindrance.phase(h, 2.4)).is_equal(P.LULL)
-	assert_int(PilsalHindrance.phase(h, 2.7)).is_equal(P.TELL)  # 둘째 돌풍 0.3초 전 다시 감김
-	assert_int(PilsalHindrance.phase(h, 3.0)).is_equal(P.GUST)
-	assert_int(PilsalHindrance.phase(h, 3.7)).is_equal(P.NONE)  # 마지막 틈: 걷힘
-	assert_int(PilsalHindrance.gust_index(h, 3.0)).is_equal(1)
+	assert_int(PilsalHindrance.phase(h, 1.2)).is_equal(P.GATHER)  # 던지는 동안 바람이 모임
+	assert_int(PilsalHindrance.phase(h, 1.6)).is_equal(P.BLAST)  # 박히며 큰 밀기
+	assert_int(PilsalHindrance.phase(h, 1.95)).is_equal(P.LULL)
+	assert_int(PilsalHindrance.phase(h, 2.2)).is_equal(P.TELL)  # 돌풍 0.3초 전 다시 감김
+	assert_int(PilsalHindrance.phase(h, 2.6)).is_equal(P.GUST)
+	assert_int(PilsalHindrance.phase(h, 3.0)).is_equal(P.LULL)
+	assert_int(PilsalHindrance.phase(h, 3.3)).is_equal(P.TELL)
+	assert_int(PilsalHindrance.phase(h, 3.7)).is_equal(P.GUST)
+	assert_int(PilsalHindrance.phase(h, 4.0)).is_equal(P.NONE)  # 마지막 틈: 걷힘
+	assert_int(PilsalHindrance.gust_index(h, 3.7)).is_equal(1)
 
 
 ## 바람은 사슬 → 영웅 (영웅을 사슬에서 떼어 냄). 보통은 내닫기를 안 따르고, 어려움부터 내닫는 쪽을 거슬러 최대 35도.
@@ -164,6 +171,7 @@ func test_other_bosses_have_no_hindrance() -> void:
 func test_view_alpha_by_phase() -> void:
 	var P := PilsalHindrance.Phase
 	assert_float(PilsalTyphoonView.target_alpha(P.GUST)).is_equal(1.0)
+	assert_float(PilsalTyphoonView.target_alpha(P.BLAST)).is_equal(1.0)
 	assert_float(PilsalTyphoonView.target_alpha(P.LULL)).is_less(PilsalTyphoonView.target_alpha(P.TELL))
 	assert_float(PilsalTyphoonView.target_alpha(P.NONE)).is_equal(0.0)
 	var h := _kuru()
