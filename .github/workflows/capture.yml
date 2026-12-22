@@ -83,6 +83,14 @@ on:
         description: "칸마다 고정 시간 (예: 60 = --fixed-fps 60, 대장 판 boss_fx_board 33ms 판용). 비우면 실제 시간"
         required: false
         default: ""
+      movie:
+        description: "소리 포함 영상 (--write-movie): 파일 이름 (예: clip.avi). fixed_fps와 함께. 끝나면 mp4(소리)와 정지 그림 6장으로 바꾼다"
+        required: false
+        default: ""
+      movie_ss:
+        description: "movie: 앞에서 잘라 낼 초 (등장 장면 등)"
+        required: false
+        default: "0"
   push:  # 이 파일을 ci/ 가지에 올릴 때 한 번 확인 (burst_strip 한 장)
     branches: ["ci/**"]
     paths: [".github/workflows/capture.yml"]
@@ -100,6 +108,8 @@ env:
   ENV_IN: ${{ inputs.hh_env }}
   FPS_IN: ${{ inputs.fixed_fps }}
   GIF_IN: ${{ inputs.gif_dir }}
+  MOVIE_IN: ${{ inputs.movie }}
+  MOVIE_SS: ${{ inputs.movie_ss || '0' }}
 
 jobs:
   capture:
@@ -130,6 +140,9 @@ jobs:
           for a in os.environ["ARGS_IN"].split():
               if not re.fullmatch(r"[A-Za-z0-9_.=:/{}+-]+", a) or ".." in a: bad(a)
           if not re.fullmatch(r"[0-9]{3,4}x[0-9]{3,4}", os.environ["RES_IN"]): bad(os.environ["RES_IN"])
+          m = os.environ.get("MOVIE_IN", "")
+          if m and not re.fullmatch(r"[a-z0-9_]+\.avi", m): bad(m)
+          if not re.fullmatch(r"[0-9]+(\.[0-9]+)?", os.environ.get("MOVIE_SS", "0")): bad(os.environ.get("MOVIE_SS", ""))
           for x in os.environ["ENV_IN"].split(","):
               x = x.strip()
               if x and not re.fullmatch(r"HH_[A-Z0-9_]+=[A-Za-z0-9._-]*", x): bad(x)
@@ -177,11 +190,23 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330
           set +e
           timeout -k 30s "${TMO}m" xvfb-run -a -s "-screen 0 1280x1400x24" \
-            "$GODOT_BIN" --path . --rendering-driver opengl3 --resolution "$RES_IN" ${FPS_IN:+--fixed-fps "$FPS_IN"} -s "$SCRIPT_IN" -- "${args[@]}" > "$out/godot.log" 2>&1
+            "$GODOT_BIN" --path . --rendering-driver opengl3 --resolution "$RES_IN" ${FPS_IN:+--fixed-fps "$FPS_IN"} ${MOVIE_IN:+--write-movie "$out/$MOVIE_IN"} -s "$SCRIPT_IN" -- "${args[@]}" > "$out/godot.log" 2>&1
           rc=$?
           echo "rc=$rc" | tee -a "$out/godot.log"
           grep -E "OpenGL|Vulkan|llvmpipe|Mesa|SCRIPT ERROR|Parse Error" "$out/godot.log" | head -20
           echo "rc=$rc" >> "$GITHUB_ENV"
+      - name: 영상(소리)을 mp4와 정지 그림으로
+        if: inputs.movie != ''
+        shell: bash
+        run: |
+          out="$GITHUB_WORKSPACE/cap_out"; src="$out/$MOVIE_IN"; name="${MOVIE_IN%.avi}"
+          ls -la "$out" | head -20
+          [ -f "$src" ] || { echo "영상 없음"; exit 0; }
+          ffmpeg -v error -y -ss "$MOVIE_SS" -i "$src" -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k "$out/$name.mp4"
+          ffprobe -v error -show_entries stream=codec_type,codec_name,duration -of csv=p=0 "$out/$name.mp4" | tee "$out/${name}_streams.txt"
+          ffmpeg -v error -y -i "$out/$name.mp4" -vn -ac 1 -filter:a "volumedetect" -f null - 2>&1 | grep -E "mean_volume|max_volume" | tee -a "$out/${name}_streams.txt" || true
+          ffmpeg -v error -y -i "$out/$name.mp4" -vf "fps=6/8,scale=405:-1" -frames:v 6 "$out/${name}_%d.png"
+          rm -f "$src"
       - name: gif 만들기
         if: inputs.gif_dir != ''
         shell: bash
