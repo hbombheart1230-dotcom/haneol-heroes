@@ -12,6 +12,11 @@ const FIGHT := 30.0
 var _t := 0.0
 
 
+func before_test() -> void:
+	BossSim.reset_globals()  # EnemyAttack.clock 비움 (게임 길에서 시작)
+	FinisherOnce.reset()  # 셈은 정적 — 앞 스위트(test_yi_forms 등)의 문 열림이 넘어오지 않게
+
+
 func after_test() -> void:
 	BossSim.reset_globals()
 	FinisherOnce.reset()
@@ -45,17 +50,51 @@ func test_gate_reopens_every_finisher_on_a_hand_clock() -> void:
 	assert_int(FinisherOnce.opened(HaeryongSkill.STORM_KEY)).is_equal(6)
 
 
-## 걸음 맞춤: 1/60초 44걸음은 막고 45걸음(= 예전 FOLLOW_GAP_FRAMES 45)에 연다 — 실수 덧셈으로 0.75를 살짝 밑돌아도.
+## 시뮬 길 걸음 맞춤: 1/60초 44걸음은 막고 45걸음(= 예전 FOLLOW_GAP_FRAMES 45)에 연다 — 실수 덧셈으로 0.75를 살짝 밑돌아도.
 func test_gate_opens_on_the_45th_tick_like_the_old_frame_gate() -> void:
 	_t = 0.0
 	EnemyAttack.clock = func() -> float: return _t
 	var p := _player()
-	assert_bool(FinisherOnce.open(p, &"k", HaeryongSkill.FOLLOW_GAP)).is_true()
+	assert_bool(FinisherOnce.open(p, &"k", HaeryongSkill.FOLLOW_GAP, HaeryongSkill.FOLLOW_GAP_FRAMES)).is_true()
 	for i in 44:
 		_t += 1.0 / 60.0
-	assert_bool(FinisherOnce.open(p, &"k", HaeryongSkill.FOLLOW_GAP)).is_false()
+	assert_bool(FinisherOnce.open(p, &"k", HaeryongSkill.FOLLOW_GAP, HaeryongSkill.FOLLOW_GAP_FRAMES)).is_false()
 	_t += 1.0 / 60.0
-	assert_bool(FinisherOnce.open(p, &"k", HaeryongSkill.FOLLOW_GAP)).is_true()
+	assert_bool(FinisherOnce.open(p, &"k", HaeryongSkill.FOLLOW_GAP, HaeryongSkill.FOLLOW_GAP_FRAMES)).is_true()
+
+
+## 게임 길 (결정 시계 없음): 예전 규칙 그대로 물리 틱 45 — 44틱은 막고 45틱에 연다.
+func test_game_path_uses_physics_frames() -> void:
+	assert_bool(EnemyAttack.clock.is_valid()).is_false()
+	var p := _player()
+	assert_bool(FinisherOnce.open(p, &"g", HaeryongSkill.FOLLOW_GAP, HaeryongSkill.FOLLOW_GAP_FRAMES)).is_true()
+	assert_bool(FinisherOnce.open(p, &"g", HaeryongSkill.FOLLOW_GAP, HaeryongSkill.FOLLOW_GAP_FRAMES)).is_false()  # 같은 틱 (메아리)
+	var f0 := Engine.get_physics_frames()
+	while Engine.get_physics_frames() - f0 < 44:
+		await get_tree().physics_frame
+	assert_bool(FinisherOnce.open(p, &"g", HaeryongSkill.FOLLOW_GAP, HaeryongSkill.FOLLOW_GAP_FRAMES)).is_false()
+	while Engine.get_physics_frames() - f0 < 45:
+		await get_tree().physics_frame
+	assert_bool(FinisherOnce.open(p, &"g", HaeryongSkill.FOLLOW_GAP, HaeryongSkill.FOLLOW_GAP_FRAMES)).is_true()
+
+
+## 시계가 거꾸로 가면 (시뮬 판 사이 되돌림) 문을 연다 — 영영 닫히지 않게.
+func test_clock_going_back_opens() -> void:
+	_t = 10.0
+	EnemyAttack.clock = func() -> float: return _t
+	var p := _player()
+	assert_bool(FinisherOnce.open(p, &"b", HaeryongSkill.FOLLOW_GAP, HaeryongSkill.FOLLOW_GAP_FRAMES)).is_true()
+	_t = 5.0
+	assert_bool(FinisherOnce.open(p, &"b", HaeryongSkill.FOLLOW_GAP, HaeryongSkill.FOLLOW_GAP_FRAMES)).is_true()
+
+
+## 셈 비우기: reset 뒤 0 (정적 셈이 시험 사이로 새지 않음).
+func test_tally_reset() -> void:
+	var p := _player()
+	FinisherOnce.open(p, &"r", HaeryongSkill.FOLLOW_GAP, HaeryongSkill.FOLLOW_GAP_FRAMES)
+	assert_int(FinisherOnce.opened(&"r")).is_equal(1)
+	FinisherOnce.reset()
+	assert_int(FinisherOnce.opened(&"r")).is_equal(0)
 
 
 ## 칼 갈래 패 둘(검기 폭풍·이어 베기)을 단 순신 (자료 사본).

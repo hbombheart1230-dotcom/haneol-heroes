@@ -6,8 +6,10 @@
 
 - 무엇: 해룡참의 '한 마무리에 한 번' 문 (검기 폭풍 `storm_blades`, 이어 베기 `counter_follow`)이 `Engine.get_physics_frames()` 차이(45프레임)로 열렸다.
   판을 손으로 굴리는 시뮬은 판 하나를 엔진 프레임 하나 안에서 돌리므로 문이 **판에 한 번만** 열렸다. 칼 갈래 패(검기 폭풍·이어 베기)를 고른 순신만 해당.
-- 고침: `FinisherOnce` (scripts/heroes/yi_sun_sin/finisher_once.gd), 판 시계 `SceneBeat.now()`로 0.75초.
-  게임에서는 `FightClock.beat_now`, 시뮬에서는 `EnemyAttack.clock`을 쓴다.
+- 고침: `FinisherOnce` (scripts/heroes/yi_sun_sin/finisher_once.gd).
+  게임(결정 시계 없음)은 예전 규칙 그대로 물리 프레임 45 — 게임 동작은 바뀌지 않는다 (일시 정지·히트스톱·느린 기계 포함).
+  결정 시계 `EnemyAttack.clock`이 있는 시뮬·시험만 그 시계로 0.75초 (= 60틱의 45).
+  `FightClock.beat_now`는 쓰지 않았다: 멈춤이 걸리는 프레임의 delta를 새 배율로 나눠 한 번에 최대 0.25초 뛴다 (Codex 12-22, 아래 build 23 목록).
 - 어느 판이 틀렸나 (driver 기준):
 
 | driver | 영향 | 근거 |
@@ -24,6 +26,11 @@
   - 패 고르기 조종사 (run_growth / GrownHeroes, StageSim 위): **다시**
   - 광폭 박자 (test_boss_tempo_ratio, BossSim 위): **다시**
   - game_autopilot(`[vs-game]`, 대장 바로 RushAp) 표: 그대로
+
+- build 23 목록 (고치지 않음, 기록만):
+  - 예전부터 있던 작은 문제: 프레임 문이라 노도 메아리를 기다리는 0.3초 사이에 일시 정지하면, 게임에서 덤이 두 번 나갈 수 있다.
+  - `FightClock.beat_step`은 멈춤이 걸리는 프레임에 한 번 0.25초까지 뛴다 (보통 +0.23초).
+    쓰는 곳은 `SceneBeat`(패·처음 안내를 미루는 박자)뿐이다. 판정·쿨타임·피해에는 닿지 않고, 패가 최대 약 0.23초 일찍 뜬다.
 
 ## 2. 허수아비 화력 기준 (12-22, 가지 claude/hero-dps-1222)
 
