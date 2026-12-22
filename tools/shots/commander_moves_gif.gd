@@ -1,5 +1,5 @@
 extends SceneTree
-## 적장 행동 gif (12-20, 스위치 '적장 행동' 새로 = HH_CMD_MOVES=1): 명량 중장(가토 요시아키) 어려움 앞에서 순신이
+## 적장 행동 gif (12-20): 명량 중장(가토 요시아키) 어려움 앞에서 순신이
 ## 7초마다 [내닫기를 칸이 빌 때까지 (칸 0 → B 벌주기) → 붙어 탭 연타 (4타 고리 → A 피하기) → 제자리 기 모으기 2초 (D 끊기)]를 되풀이.
 ## 안내 글(TipList)은 본 것으로 (화면을 가리지 않게).
 ## 영웅은 무적 (끝까지 보이게). 프레임 <출력>/f_000.png… + times.txt ("<ms> <행동 글자>" — 그 칸에 새로 한 적장 행동).
@@ -106,5 +106,5 @@ func _run() -> void:
 	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
 	f.store_string("\n".join(lines))
 	f.close()
-	print("CMDMOVESGIF frames %d on %s acts %s" % [shots.size(), str(CommanderMoves.on()), JSON.stringify(CommanderMovesActs.counts)])
+	print("CMDMOVESGIF frames %d on %s acts %s" % [shots.size(), "true", JSON.stringify(CommanderMovesActs.counts)])
 	quit()

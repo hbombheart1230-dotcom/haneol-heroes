@@ -1,6 +1,6 @@
 class_name CommanderEngage
 extends RefCounted
-## 적장 붙기 차례 (사용자 12-21 20.18 폰: "달라붙어 뚜드려 맞으러 들어오지, 칼질이 없으니까"). 스위치 '적장 행동' 새로일 때만.
+## 적장 붙기 차례 (사용자 12-21 20.18 폰: "달라붙어 뚜드려 맞으러 들어오지, 칼질이 없으니까").
 ##   붙는 까닭 = 칠 때: 공격이 곧(engage_lead초 안) 나갈 때만 차례(붙기 표)를 받아 들어오고, 예고를 시작하면 표를 놓는다.
 ##   평소(쿨 중·표 없음)엔 영웅 칼 거리 + ring_margin 둘레를 돈다 (한두 걸음 밖). 치고 나면 engage_rest초 다시 못 받아 빠진다.
 ##   여럿이면 표는 하나: 하나만 붙고 나머지는 둘레를 돈다. 대장은 표를 먼저 가져간다 (12-09 '적장은 치명적').
@@ -103,7 +103,7 @@ static func _back(e: Enemy, p: Player, d: CommanderMovesData, now: float) -> Vec
 	return v
 
 
-## 맞아 멈춘 동안 (EnemyHalt.tick_freeze): 스위치 새로 + 붙기 차례 + 적장이면 공격 쉬는 시계만 흐른다 (몸·예고는 멈춘 그대로).
+## 맞아 멈춘 동안 (EnemyHalt.tick_freeze): 붙기 차례 + 적장이면 공격 쉬는 시계만 흐른다 (몸·예고는 멈춘 그대로).
 static func tick_frozen(e: Enemy, delta: float) -> void:
 	var a := e.attack
 	if a == null or a.state != EnemyAttack.State.READY or a._cooldown <= 0.0 or not CommanderMoves.handles(e):

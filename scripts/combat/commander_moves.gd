@@ -1,6 +1,6 @@
 class_name CommanderMoves
 extends RefCounted
-## 적장 행동 (메인 12-20 '적장이 봇처럼 싸우기', 스위치 '적장 행동' 새로일 때만): 정예·중장·대장이 잘하는 봇처럼 영웅을 읽는다.
+## 적장 행동 (메인 12-20 '적장이 봇처럼 싸우기', 12-22 새로로 굳힘): 정예·중장·대장이 잘하는 봇처럼 영웅을 읽는다.
 ##   D 기 모으기 끊기 · A 끝 무렵 피하기 · B 마지막 내닫기 칸 벌주기 · C 사거리 끝 지키기 (행동은 CommanderMovesActs).
 ## 행동마다: 계기를 본 시각 → 사람 반응(react) → 보이는 티(몸 낮춤, tell) → 행동. 놓침 몫(행 + 붐빔)은 처음 볼 때 정한다.
 ## 정해진 값만 (randf 없음): 적 씨앗 + 계기 시각 + 행동 소금. 시계는 FightSense.now (싸움 시계 하나).
@@ -27,16 +27,9 @@ static func data() -> CommanderMovesData:
 		return override
 	if _data == null:
 		_data = load(PATH) as CommanderMovesData
-		if OS.get_environment("HH_CMD_MOVES") == "1" and _data:
-			_data.on = true  # 시뮬 짝 (스위치 새로와 같음; 시험판 화면 스위치는 TestToggles)
 		if OS.get_environment("HH_CMD_ENGAGE") == "0" and _data:
 			_data.engage_on = false  # 시뮬 짝 '전' (12-21 붙기 차례 끔 = 20.18 새로 그대로)
 	return _data
-
-
-static func on() -> bool:
-	var d := data()
-	return d != null and d.on
 
 
 static func reset() -> void:
@@ -57,9 +50,9 @@ static func tier_of(e: Enemy) -> Tier:
 	return Tier.NONE
 
 
-## 이 적에게 새 행동이 걸리나 (스위치 새로 + 적장).
+## 이 적에게 적장 행동이 걸리나 (정예·중장·대장만, 졸병 아님).
 static func handles(e: Enemy) -> bool:
-	return on() and tier_of(e) != Tier.NONE
+	return tier_of(e) != Tier.NONE
 
 
 static func row_of(e: Enemy) -> CommanderMovesRow:
@@ -78,8 +71,6 @@ static func quiet(e: Enemy) -> bool:
 
 ## EnemyTraits.adjust 맨 끝 (공격 중이 아닐 때, CommanderBrain.tick 뒤). chase를 바꿔 돌려준다.
 static func tick(e: Enemy, chase: Vector2) -> Vector2:
-	if not on():
-		return chase
 	var r := row_of(e)
 	if r == null or e.attack == null:
 		return chase
@@ -128,7 +119,7 @@ static func stage_of(m: Array, now: float, e: Object = null) -> Stage:
 	return Stage.GO
 
 
-## 영웅 쪽 계기의 시작 시각: on이 켜진 동안 처음 본 시각 (꺼지면 -1). 여러 적장이 같이 보므로 영웅에 적는다.
+## 영웅 쪽 계기의 시작 시각: is_on이 켜진 동안 처음 본 시각 (꺼지면 -1). 여러 적장이 같이 보므로 영웅에 적는다.
 ## 보는 사이가 FightSense.SEEN_GAP보다 끊겼으면 (아무도 못 봄) 새 계기.
 static func cue_at(p: Object, key: StringName, is_on: bool) -> float:
 	var now := FightSense.now()
@@ -144,10 +135,8 @@ static func cue_at(p: Object, key: StringName, is_on: bool) -> float:
 	return float(m[0])
 
 
-## 벌주기 틈: 적장 모두가 함께 쓰는 틈이 지났으면 지금으로 적고 true (스위치 지금이면 늘 true).
+## 벌주기 틈: 적장 모두가 함께 쓰는 틈이 지났으면 지금으로 적고 true.
 static func take_punish() -> bool:
-	if not on():
-		return true
 	var now := FightSense.now()
 	if now >= _last_punish and now - _last_punish < data().punish_gap:
 		return false

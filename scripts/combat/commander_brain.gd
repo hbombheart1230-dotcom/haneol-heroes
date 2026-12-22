@@ -110,7 +110,7 @@ static func late_by(e: Enemy, key: StringName, seen: float) -> float:
 	return FightSense.late_by(e, key, seen)
 
 
-## EnemyTraits.adjust 맨 앞 (공격 중이 아닐 때): 큰 기술 뒤 노리기·겨눔 오차·비켜서기. chase를 바꿔 돌려준다.
+## EnemyTraits.adjust 맨 앞 (공격 중이 아닐 때): 큰 기술 뒤 노리기·겨눔 오차. 비켜서기는 적장 행동 A (CommanderMovesActs). chase 그대로.
 static func tick(e: Enemy, chase: Vector2) -> Vector2:
 	if not is_commander(e) or e.attack == null:
 		return chase
@@ -123,7 +123,7 @@ static func tick(e: Enemy, chase: Vector2) -> Vector2:
 		a.set_meta(LEAD_ERR, (roll(e._seed_id(), a.windup_serial + 1) * 2.0 - 1.0) * d.aim_err_deg)
 	if d.reads_on:
 		_big_read(e, p, d)
-	return CommanderSidestep.steer(e, p, chase, d)
+	return chase
 
 
 ## 큰 기술 뒤 빈 칸: 쓴 뒤 반응 시간이 지났고 big_fresh 안이면 대기를 big_wait로 (기술 한 번에 한 번).
@@ -136,5 +136,5 @@ static func _big_read(e: Enemy, p: Player, d: CommanderBrainData) -> void:
 	if since > d.big_fresh or since < react_time(e._seed_id(), n, d):
 		return
 	FightSense.once(e, BIG_USED, at)
-	if not misses(e._seed_id(), n, EnemyAttack.active_windups, d) and CommanderMoves.take_punish():  # 벌주기 틈 함께 (스위치 새로일 때만)
+	if not misses(e._seed_id(), n, EnemyAttack.active_windups, d) and CommanderMoves.take_punish():  # 벌주기 틈 함께
 		e.attack.hurry(d.big_wait)

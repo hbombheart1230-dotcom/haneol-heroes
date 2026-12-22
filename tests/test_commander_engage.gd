@@ -18,7 +18,6 @@ func after_test() -> void:
 
 func _data() -> CommanderMovesData:
 	var d := (load(CommanderMoves.PATH) as CommanderMovesData).duplicate(true) as CommanderMovesData
-	d.on = true
 	CommanderMoves.override = d
 	return d
 
@@ -133,7 +132,7 @@ func test_back_step() -> void:
 	assert_int(int(CommanderEngage.counts.get("back", 0))).is_equal(1)
 
 
-## 맞아 멈춘 동안: 적장(스위치 새로)이면 쉬는 시계가 흐르고, 꺼지면 그대로.
+## 맞아 멈춘 동안: 적장이면 쉬는 시계가 흐르고, 끄거나 졸병이면 그대로.
 func test_frozen_clock() -> void:
 	var d := _data()
 	var e := _enemy()
@@ -144,9 +143,11 @@ func test_frozen_clock() -> void:
 	CommanderEngage.tick_frozen(e, 0.25)
 	assert_float(e.attack._cooldown).is_equal_approx(0.75, 0.001)
 	d.freeze_clock = true
-	d.on = false
-	CommanderEngage.tick_frozen(e, 0.25)
-	assert_float(e.attack._cooldown).is_equal_approx(0.75, 0.001)
+	var g := _enemy()
+	g.data.is_elite = false  # 졸병은 그대로
+	g.attack._cooldown = 1.0
+	CommanderEngage.tick_frozen(g, 0.25)
+	assert_float(g.attack._cooldown).is_equal_approx(1.0, 0.001)
 
 
 ## 걸음 빠르기는 몸에 걸린 값 (대장 빠르기·쫓기 빠르기·등장 배율) — 자료 값 아님 (12-21 '속도 안 먹힘').

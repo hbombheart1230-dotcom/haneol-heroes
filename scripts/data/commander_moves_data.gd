@@ -4,9 +4,6 @@ extends Resource
 ## C 사거리 끝 지키기를 한다. 값은 data/combat/commander_moves.tres. 행동마다 반응(사람 0.2~0.35초) → 보이는 티(몸 낮춤) → 행동, 놓침 몫.
 ## 대장 = 중장 값 그대로 (사용자 12-20 최종: 대장 난이도는 '대장 빠르기' 스위치로 맞춤). 설계: side-session-notes commander_bot_12-20.md.
 
-## 스위치 '적장 행동' (TestToggles): false = 지금 (예전 적장 머리 그대로), true = 새로.
-@export var on: bool = false
-
 @export_group("반응·티 (봇과 같은 사람 한계)")
 @export var react_min: float = 0.2
 @export var react_max: float = 0.35
