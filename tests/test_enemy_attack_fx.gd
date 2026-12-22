@@ -202,12 +202,13 @@ func test_mid_sets_are_the_army_art_only_stronger() -> void:
 					assert_float(b[i].decal_size).is_equal(a[i].decal_size)
 
 
-## 12-22 사용자 승인: 왜군 벌은 맞은 자리 바닥 먹 자국을 남기지 않음 (대마도와 같게).
+## 12-22 사용자 승인: 왜군 벌·중장 벌은 맞은 자리 바닥 먹 자국을 남기지 않음 (대마도와 같게).
 func test_waegun_leaves_no_ground_mark() -> void:
-	var fx := load(WAEGUN) as EnemyFxSet
-	for arr in [fx.windup, fx.strike, fx.impact, [fx.landing]]:
-		for v: SkillVfxData in arr:
-			if v == null:
-				continue
-			assert_float(v.ground_time).is_less_equal(0.0)
-			assert_object(v.ground_art).is_null()
+	for path in [WAEGUN, "res://data/vfx/enemy/waegun_mid_fx.tres"]:  # 중장 벌도 (대마도 중간 적 포함)
+		var fx := load(path) as EnemyFxSet
+		for arr in [fx.windup, fx.strike, fx.impact, [fx.landing]]:
+			for v: SkillVfxData in arr:
+				if v == null:
+					continue
+				assert_float(v.ground_time).override_failure_message(path).is_less_equal(0.0)
+				assert_object(v.ground_art).override_failure_message(path).is_null()

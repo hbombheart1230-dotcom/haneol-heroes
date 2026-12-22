@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyFxSet" format=3]
 
+; 12-22 사용자 승인: 맞은 자리 바닥 먹 자국(ground_art A_mark) 뺌 — 왜군 벌과 같게 (대마도 포함).
+
 ; 중장 효과 '강하게' (메인 12-13, 사용자 승인): waegun_fx 군대 공용 색 그대로, 맞는 순간 세기만 (구루시마와 같은 hit_boost). 정예는 waegun_fx 그대로.
 
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
@@ -22,10 +24,6 @@ region = Rect2(512, 512, 512, 128)
 [sub_resource type="AtlasTexture" id="A_crescent"]
 atlas = ExtResource("3_atlas")
 region = Rect2(0, 512, 512, 512)
-
-[sub_resource type="AtlasTexture" id="A_mark"]
-atlas = ExtResource("3_atlas")
-region = Rect2(512, 640, 256, 256)
 
 [sub_resource type="Resource" id="V_aura"]
 script = ExtResource("2_vfx")
@@ -85,10 +83,6 @@ decal_time = 0.42
 decal_fade_in = 0.08
 art_fill = 0.88
 gold_ring = false
-ground_time = 1.4
-ground_size = 300.0
-ground_color = Color(1, 1, 1, 0.75)
-ground_art = SubResource("A_mark")
 
 [sub_resource type="Resource" id="V_hit"]
 script = ExtResource("2_vfx")
@@ -100,10 +94,6 @@ decal_time = 0.3
 decal_fade_in = 0.06
 art_fill = 0.88
 gold_ring = false
-ground_time = 1.0
-ground_size = 170.0
-ground_color = Color(1, 1, 1, 0.6)
-ground_art = SubResource("A_mark")
 
 [resource]
 script = ExtResource("1_set")
