@@ -42,6 +42,9 @@ func test_every_flanked_commander_has_a_band_picture() -> void:
 		var v := BandMarkFx.pick(d.attack_fx)
 		assert_object(v).override_failure_message(id).is_not_null()
 		assert_object(v.strip_at(0.0)).override_failure_message(id).is_not_null()
+		var el := d.attack_fx.element
+		assert_bool([el.cone, el.gather, el.pull].any(func(s: ElementStrokeData) -> bool: return s != null and s.body_tex == v.strip)) \
+				.override_failure_message(id).is_true()  # 제 원소 붓 획 (돌진·올가미 그림을 나란히 놓으면 물건처럼 읽혔다)
 
 
 ## 줄들이 띠 폭을 딱 채우고 밖으로 안 나간다.
