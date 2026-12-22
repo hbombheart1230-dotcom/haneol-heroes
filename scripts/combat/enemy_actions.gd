@@ -24,6 +24,8 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 			MidCues.on_charge_missed(e)  # 4군 6진 기마: 되돌아 달리기
 	else:
 		BossCommit.lunge(e)  # 대장 결정타: 칠 때 몸이 영웅 쪽으로 내딛는다 (부채꼴·찌르기만)
+	if r != EnemyAttack.Result.HIT:
+		BossDebuff.on_result(e, false)
 	if d.spawn_on_strike:
 		plant(e, d)
 	if d.curtain_px > 0.0:  # 묵포도도 비 개구리: 먹비 장막
@@ -79,6 +81,7 @@ static func on_windup(e: Enemy) -> void:
 	EnemyAttackFx.windup(e)  # 지휘관 예고 꾸밈 (군대 벌, 겉모습만)
 	BossPresence.on_windup(e)  # 보스 틀 큰 수: 카메라 당김 + 잠깐 느린 시간
 	EnemyLeap.start(e)  # 솟기·뛰기면 몸을 숨기고 그림자
+	BossDebuff.on_windup(e)  # 디버프 기술: 제 예고 그림 (사슬 돌리기)
 	BossBinds.tell(e)  # 경복궁 막아 두기: 벽 설 자리 먹 그림자
 	SlamWeight.spawn(e)  # 내려찍기: 하늘에서 떨어지는 쇳덩이 추 (drop_weight 있는 공격만)
 	if e.data and e.data.is_boss:
@@ -91,6 +94,9 @@ static func on_windup(e: Enemy) -> void:
 
 ## 맞은 영웅 제어: 당기기(PULL)·밀치기(push_distance). 버팀(CcGuard) 중 다른 적이면 안 걸린다.
 static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
+	if d.debuff:  # 대장 디버프 (쇠사슬 끌기 등): 한 번에 하나만
+		BossDebuff.land(e, d, p)
+		return
 	var to_me := e.global_position - p.global_position
 	var dir := to_me.normalized() if to_me.length_squared() > 0.01 else Vector2.UP
 	if d.kind == EnemyAttackData.Kind.PULL and d.pull_distance > 0.0:

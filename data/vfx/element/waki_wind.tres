@@ -242,7 +242,7 @@ slam = SubResource("Flag")
 art_layers = true
 late = SubResource("NowStack")
 late_k = 0.6
-late_moves = PackedStringArray("군기 꽂기", "갈고리 끝 베기", "갈고리 당기기")
+late_moves = PackedStringArray("군기 꽂기", "사슬 끝 베기", "쇠사슬 끌기")
 art_size_mul = {
 ExtResource("o_flag"): 1.3,
 ExtResource("o_hook"): 2.0,
