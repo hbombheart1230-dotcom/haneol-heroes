@@ -96,10 +96,13 @@ func _run() -> void:
 		var stop: int = fins[k + 1] if k + 1 < fins.size() else off.size()
 		var m := 0.0
 		var over := 0
+		var when := 0
 		for i in range(fins[k], mini(fins[k] + 60, stop)):
-			m = maxf(m, off[i])
+			if off[i] > m:
+				m = off[i]
+				when = i - fins[k]
 			over += 1 if off[i] > 1.0 else 0
-		print("CALM %s %s fin %d at %d max %.1f over1 %d" % [hero, cards, k, fins[k], m, roundi(over * 1000.0 / 60.0)])
+		print("CALM %s %s fin %d at %d max %.1f over1 %d peak_ms %d" % [hero, cards, k, fins[k], m, roundi(over * 1000.0 / 60.0), roundi(when * 1000.0 / 60.0)])
 	var shaking := 0
 	var big := 0
 	var ds := 0
