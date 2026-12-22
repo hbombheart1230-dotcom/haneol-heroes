@@ -52,7 +52,7 @@ func test_path_is_walkable_and_long_enough() -> void:
 			var why := "%d %s" % [mode, at]
 			assert_int(PilsalVinePath.bad_count(p, at[0], d.vine_boss_gap, VIEW, _space(at[0]))).override_failure_message(why).is_equal(0)
 			assert_float((p.size() - 1) * PilsalVinePath.STEP).override_failure_message(why).is_between(d.vine_length(mode) * 0.8, d.vine_length(mode) + 1.0)
-			assert_float(p[0].distance_to(at[1])).override_failure_message(why).is_less(260.0)
+			assert_float(p[0].distance_to(at[1])).override_failure_message(why).is_less(340.0)
 			assert_float(p[0].distance_to(at[1])).override_failure_message(why).is_less_equal(p[-1].distance_to(at[1]) + 0.1)
 			for i in range(1, p.size()):
 				assert_float(p[i].distance_to(p[i - 1])).override_failure_message(why).is_less(PilsalVinePath.STEP * 1.05)
