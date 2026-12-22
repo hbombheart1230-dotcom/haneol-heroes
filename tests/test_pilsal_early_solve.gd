@@ -210,6 +210,7 @@ func test_phase_change_while_the_arrow_flies() -> void:
 	var bb := BossBigBeat.of(b)
 	var a := PilsalBeaconAnswer.of(b)
 	assert_object(a).is_not_null()
+	player.global_position = Vector2(0, 280)  # 대장 몸이 봉화 쪽을 막지 않을 만큼 떨어져
 	player.dash = DashCharges.new(2, 1.0)
 	player._since_dash_start = 5.0
 	a.tick(b)
