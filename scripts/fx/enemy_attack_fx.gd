@@ -56,19 +56,15 @@ static func move_pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot)
 		return null
 	var t := MoveVfxTable.data()
 	var v := t.vfx(d.move_tag) if t else null
-	var ramp := BossElementFx.move_ramp(fx)  # 무대 원소를 빌리는 정예·중장은 원소 색·시간 (12-22), 아니면 군대 색
-	var tk := BossElementFx.move_time_k(fx, d.move_tag)
+	var ramp := BossElementFx.move_ramp(fx)  # 무대 원소를 빌리는 정예·중장은 원소 색 (12-22), 아니면 군대 색
 	if v == null or ramp == null:
 		return v
 	var by_ramp: Dictionary = _tinted.get_or_add(v, {})  # 그림·띠 자체를 열쇠로 (붙잡아 두니 id가 다시 쓰일 일 없음)
-	var key: Variant = ramp if tk == 1.0 else [ramp, tk]
-	var kept: SkillVfxData = by_ramp.get(key)
+	var kept: SkillVfxData = by_ramp.get(ramp)
 	if kept == null:
 		kept = v.duplicate() as SkillVfxData
 		kept.ramp = ramp
-		for f in ["decal_time", "strip_time", "ground_time"]:
-			kept.set(f, float(kept.get(f)) * tk)
-		by_ramp[key] = kept
+		by_ramp[ramp] = kept
 	return kept
 
 
@@ -234,8 +230,8 @@ static func strike(e: Enemy) -> void:
 	var boost := fx.boost() if fx else 1.0
 	var fr := frame_of(e.data, fx)  # 대장 벌 틀 → 정예·중장 등급 틀 (12-17)
 	var t := fr.tier(SkillGrowthData.mode, is_pilsal(e, d)) if fr else 0  # 필살은 보통에서도 4단계 급 (12-16)
-	s = framed(s, fx, t, fr)
-	i = framed(i, fx, t, fr)
+	s = BossElementFx.timed(fx, d, framed(s, fx, t, fr))  # 무대 원소를 빌리는 정예·중장: 틀이 세운 시간에 move_time (12-22)
+	i = BossElementFx.timed(fx, d, framed(i, fx, t, fr))
 	if d.spawn_on_strike and fx:  # 세우기 수: 잔향·바닥 먹 없이 짧게 (세운 것이 보이게, EnemyFxSet.plant_decal_time)
 		s = fx.planted(s)
 		i = fx.planted(i)

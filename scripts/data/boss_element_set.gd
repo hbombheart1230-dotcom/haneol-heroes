@@ -66,7 +66,8 @@ extends Resource
 @export_group("정예·중장 공용 기술 그림 (12-22, 무대 원소 빌리기)")
 ## 무대 원소를 빌리는 정예·중장의 공용 기술 그림(MoveVfxTable) 색 띠. 비면 군대 색(EnemyFxSet.move_ramp) 그대로.
 @export var move_ramp: VfxRamp
-## 공용 기술 그림 시간 배율: 서랍 번호(move_tag) → 배율 (없는 번호는 1). 넘치는 기술을 줄인다 — 크기·판정 그대로, 그림이 남는 시간만.
+## 기술 그림 시간 배율: 서랍 번호(move_tag) → 배율 (없는 번호는 1). 넘치는 기술을 줄인다 — 틀이 세운 본 그림·잔향·바닥 먹의 시간·시차,
+## 크기·판정·예고 그대로 (BossElementFx.timed).
 @export var move_time: Dictionary = {}
 
 
