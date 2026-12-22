@@ -1,0 +1,41 @@
+class_name PilsalSpecialAnswer
+extends RefCounted
+## 물체를 세우지 않는 필살 답 (LASSO 올가미 감기 · STILL 숨죽이기)을 BossPilsalAnswer에 잇는 한 곳.
+
+
+static func is_special(d: PilsalAnswerData) -> bool:
+	return d != null and (d.kind == PilsalAnswerData.Kind.LASSO or d.kind == PilsalAnswerData.Kind.STILL)
+
+
+static func on(e: Enemy) -> bool:
+	return e.has_meta(PilsalLassoAnswer.META) or e.has_meta(PilsalStillAnswer.META)
+
+
+static func start(e: Enemy, d: PilsalAnswerData) -> void:
+	if d.kind == PilsalAnswerData.Kind.STILL:
+		PilsalStillAnswer.start(e, d)
+	else:
+		PilsalLassoAnswer.start(e, d)
+
+
+static func tick(e: Enemy) -> void:
+	var a := PilsalLassoAnswer.of(e)
+	if a:
+		a.tick(e)
+	var s := PilsalStillAnswer.of(e)
+	if s:
+		s.tick(e)
+
+
+## 남은 답 (0 = 풀림).
+static func left(e: Enemy) -> int:
+	var a := PilsalLassoAnswer.of(e)
+	var s := PilsalStillAnswer.of(e)
+	return 0 if (a and a.done()) or (s and s.done()) else 1
+
+
+static func clear(e: Enemy) -> void:
+	if e.has_meta(PilsalLassoAnswer.META):
+		PilsalLassoAnswer.clear(e)
+	if e.has_meta(PilsalStillAnswer.META):
+		PilsalStillAnswer.clear(e)

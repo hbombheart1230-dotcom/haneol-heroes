@@ -4,7 +4,7 @@ extends Resource
 ## BossFrameData.pilsal_answer에 건다. 필살이 걸리면 (BossBigBeat._arm) 우두머리가 time초 기를 모으는 동안 답 물체를 세우고,
 ## 다 깨면 필살 접힘 + 그로기, 시간이 지나면 남은 물체가 걷히고 마지막 칼은 피할 수 없다 (BossPilsalAnswer).
 
-enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP }
+enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP, LURE, LASSO = 20, STILL = 21 }
 ## BREAK 우두머리에게 먹히는 답 → 금빛 '기세를 꺾었다' + 그로기 · BLOCK 영웅만 살리는 답 (숨기) → 먹빛 '막아냈다', 필살 접힘, 그로기 없음 (12-17 '나').
 
 ## SEALS 몸 둘레 약점 도장 (모용희 얼음 燕) · FAR 멀리 있는 것 (시마즈 북 신호수)
@@ -34,6 +34,38 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP }
 ## HOOK 사슬 끊는 데 '붙어서 치는 시간' (초, PilsalChainGauge). 0 = target 체력대로 · 한 대가 깎을 수 있는 몫 상한.
 @export var break_seconds: float = 0.0
 @export_range(0.05, 1.0) var hit_cap: float = 0.34
+@export_group("알고 하는 답 (12-22 사용자 '그냥 뚜까패다보면 얻어걸림')")
+## 영웅이 답 물체에서 이만큼(px) 안에 서서 친 것만 센다 — 치는 시간(break_seconds, PilsalChainGauge)과 타 수(hits_by_hero·hits_by_level, PilsalTargetRules) 둘 다.
+## 밖에서 닿은 것은 '팅'. 0 = 어디서든.
+@export var near_px: float = 0.0
+## 답 물체와 대장 가운데 사이 (px): 대장에게 붙어 패는 손이 닿지 않게. SEALS·FAR 자리 (PilsalFarSpot). 0 = 예전 자리.
+@export var min_boss_px: float = 0.0
+## HOOK: 갈고리 자리와 대장 몸 사이 (px). 0 = 예전 (PilsalPushPlan.HOOK_GAP).
+@export var hook_gap: float = 0.0
+## 답 물체를 하나씩: 깨면 대장 반대편에 다음 것이 솟는다 (count개까지, PilsalSequence).
+@export var one_by_one: bool = false
+## 답 창 동안 대장이 제자리에 선다 (영웅을 따라 걷지 않음 — 따라오면 멀리 둔 답 물체·둘레 돌기가 뜻이 없어진다).
+@export var stand_still: bool = false
+## 답이 풀리는 순간 (PilsalPayoff): 부서진 것 → 대장으로 달리는 획 색 (a 0 = 없음) · 대장이 밀려나는 거리(px).
+@export var payoff_color: Color = Color(0, 0, 0, 0)
+@export var payoff_push: float = 0.0
+@export_group("올가미 감기 (LASSO, PilsalLassoAnswer)")
+## 갈로한 (12-22 사용자 '추천'): 창 열고 lasso_at초에 올가미가 날아 lasso_flight초에 영웅에게 걸림 → 밧줄에 걸린 채 대장에게서 wrap_min_px 넘게 떨어져
+## 어느 쪽으로든 wrap_deg도 돌면 말 다리에 감겨 넘어짐. 되돌아가면 돌아간 만큼만 풀린다. 붙어 있으면(안쪽) 감기지도 풀리지도 않는다.
+@export var lasso_at: float = 0.25
+@export var lasso_flight: float = 0.4
+@export var wrap_deg: float = 270.0
+@export var wrap_min_px: float = 200.0
+## 돌 자리: 시작할 때 이 반지름 둘레가 전장 안에 들도록 대장이 물러선다 (끝에 붙어 있을 때).
+@export var wrap_room_px: float = 235.0
+@export var rope: Texture2D
+@export var loop: Texture2D
+@export_group("숨죽이기 (STILL, PilsalStillAnswer)")
+## 갈다합 (12-22 사용자 '추천'): 창 열고 still_from초부터 손을 떼고 still_sec초 이어서 가만히 있으면 겨냥을 놓치고 활시위가 끊어짐.
+## 움직이거나 치거나 내닫거나 기술을 쓰면 처음부터. 밀려난 것·저절로 나가는 공격은 어긴 것이 아니다 (저절로 나가는 공격은 아예 멈춘다).
+@export var still_from: float = 0.5
+@export var still_sec: float = 1.5
+@export_group("")
 @export var count: int = 3
 ## SEALS: 몸 그림 반지름 × ring_mult + ring_px 둘레. FAR: 전장 가운데 둘레 far_px (첫째는 우두머리 반대쪽, BossFlagFar.points).
 @export var ring_mult: float = 1.15
@@ -89,13 +121,18 @@ func counter_window(level: int) -> float:
 @export var hits_by_level: PackedInt32Array = PackedInt32Array()
 ## 영웅마다 드는 타 수 (있으면 난이도별보다 먼저): 평타 박자가 달라 붙어 치는 시간을 맞추는 배율 칸 (이만주 나팔수 12-22).
 @export var hits_by_hero: Dictionary[StringName, int] = {}
-## 영웅이 이 거리(px) 안에 있을 때 맞은 것만 센다 (0 = 어디서든): 대장 곁의 넓은 기술·소환물·먼 쏘기로 저절로 안 풀리게.
-@export var near_px: float = 0.0
+## near_px 답: 이만큼(초) 안 맞으면 숨을 돌려 처음부터 (가장 느린 광개토 평타 0.58초의 두 배쯤, 화력이 바뀌면 다시).
+@export var breath: float = 1.1
+## 답 물체가 나팔을 불어 대장을 부름: 붓 소리 줄기 + 부는 몸짓 (PilsalHornView, 이만주).
+@export var horn_calls: bool = false
 @export_group("푼 뒤 한 장면 (PilsalFinishRush)")
 ## 답 물체 자리마다 이 그림(오른쪽이 앞)이 우두머리에게 달려든 뒤 기꺾. 비면 바로 기꺾.
 @export var finish_art: Texture2D
 @export var finish_px: float = 300.0
 @export var finish_time: float = 0.75
+## 이만큼(비율)은 영웅 쪽으로 달려들다가 홱 돌아선다 · 돌아서기 전 영웅까지 거리의 몇 할까지 오나.
+@export var finish_turn: float = 0.32
+@export var finish_lunge: float = 0.3
 @export var finish_text: String = ""
 @export_group("답 물체 규칙 (PilsalTargetRules)")
 ## 이 난이도 단계부터 답 물체 둘레에 불이 번진다 (3 = 없음, 소다 어려움 1): fire_px까지 fire_grow초에 커지고,
@@ -157,6 +194,9 @@ func counter_window(level: int) -> float:
 @export var lob_dot: float = 0.35
 ## 떨어질 자리에 먼저 이만큼(초) 가 있어야 되받는다 — 내닫다 스친 것은 안 셈 (12-22 재니 떠도는 사임당이 10% 저절로 풂).
 @export var lob_ready: float = 0.2
+## 닿은 뒤에도 받아 주는 손 지연(초) · 떨어질 자리 각도 후보 (우두머리 앞 = 0도, 발마다 좌우 번갈아).
+@export var lob_late: float = 0.06
+@export var lob_degs: PackedFloat32Array = PackedFloat32Array([25.0, -25.0, 50.0, -50.0, 5.0])
 ## 놓친 자리에 서 있으면 맞는 피해.
 @export var lob_damage: int = 4
 ## 되날아가는 시간 · 삼킨 뒤 기꺾까지 부푸는 시간(초).
@@ -180,6 +220,25 @@ func counter_window(level: int) -> float:
 ## 닫힌·펴진 두루마리 그림 (Codex image_gen).
 @export var stamp_shut: Texture2D
 @export var stamp_open: Texture2D
+@export_group("대숲에 낫 박기 (LURE, PilsalLureAnswer)")
+## 대장에게서 대숲까지 · 겨눔 줄을 막는 반 너비 · 대숲 뒤 숨는 깊이(px) · 숨어 있어야 하는 시간(초) · 처음 영웅 쪽에서 비켜 세우는 각(도).
+@export var lure_gap: float = 235.0
+@export var lure_px: float = 58.0
+@export var lure_behind: float = 135.0
+@export var lure_stand: float = 0.6
+@export var lure_off_deg: float = 95.0
+## 창의 이만큼(비율)에 대숲을 끼고 이만큼(도) 돌아 선다 — 숨은 채 기다리기만 하지 않게 (0도 = 안 돎) · 도는 시간(초).
+@export var lure_shift_at: float = 0.55
+@export var lure_shift_deg: float = 75.0
+@export var lure_shift_time: float = 0.35
+## 달려드는 시간 · 대숲 앞 멈추는 거리(px) · 박혀 버둥대는 시간(초).
+@export var lure_dash: float = 0.3
+@export var lure_bite_px: float = 70.0
+@export var lure_stuck: float = 0.75
+## 선·물린 대숲 그림 (Codex image_gen)과 폭(px).
+@export var lure_stand_art: Texture2D
+@export var lure_snag: Texture2D
+@export var lure_art_px: float = 165.0
 @export_group("")
 @export var hint: String = ""
 @export var hint_times: int = 2

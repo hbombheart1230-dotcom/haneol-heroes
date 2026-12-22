@@ -20,6 +20,7 @@ far_px = 300.0
 far_spread = true
 stamp_gap = 230.0
 near_px = 135.0
+horn_calls = true
 hits_by_hero = {
 &"yi_sun_sin": 5,
 &"gwanggaeto": 2,

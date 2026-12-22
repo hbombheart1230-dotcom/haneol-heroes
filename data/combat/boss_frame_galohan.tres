@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
 [ext_resource type="Resource" path="res://data/combat/galohan_calls.tres" id="9_calls"]
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
+[ext_resource type="Resource" path="res://data/combat/pilsal_answer/galohan_lasso.tres" id="pa_answer"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -51,7 +52,7 @@ pilsal_repeat = 27.0
 pilsal_frenzy_line = 0.15
 pilsal_hit_frac = 0.5
 pilsal_final_windup = 1.8
-check_time = 3.0
+check_time = 0.0
 check_armor = 0.4
 check_k = Dictionary[StringName, float]({
 &"gwanggaeto": 9.0,
@@ -94,6 +95,9 @@ frenzy_hold_extra = 0.0
 frenzy_transition_hold = 0.6
 frenzy_cooldown_mult = 0.78
 frenzy_speed_mult = 1.15
+pilsal_must_hit = true
+pilsal_range_kind = 1
+pilsal_answer = ExtResource("pa_answer")
 control_grace = 0.6
 control_grace_windup = 0.8
 crowd_wait_big = true
