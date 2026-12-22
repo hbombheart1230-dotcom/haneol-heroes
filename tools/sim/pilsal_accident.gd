@@ -16,6 +16,7 @@ extends SceneTree
 
 const HEROES := "yi_sun_sin-gwanggaeto-shin_saimdang-sejong"
 const LIMIT := 60 * 120  # 필살 하나를 기다리는 가장 긴 프레임 (와키: 군기 꽂기 + 답 창 20초)
+const KnowHands := preload("res://tools/sim/pilsal_know_hands.gd")
 const RESULTS: Array[StringName] = [&"pilsal_answer_ok", &"boss_check_ok"]
 
 var _rng := RandomNumberGenerator.new()
@@ -214,6 +215,8 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 
 ## 답을 아는 손: 갈 답 물체가 있으면 true.
 func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
+	if KnowHands.go(e, p, f, _seen):  # 오이당 · 묵포공 · 죽림공 (12-23)
+		return true
 	if e.has_meta(&"pilsal_lasso"):
 		return _circle(e, p, f)
 	if e.has_meta(&"pilsal_still"):  # 숨죽이기를 아는 손: 0.6초 뒤 손을 뗀다
