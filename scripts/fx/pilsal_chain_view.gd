@@ -17,7 +17,8 @@ const MARK := Color(0.96, 0.92, 0.82, 0.95)  # 칠 곳 고리: 한지빛 (빨강
 const MARK_R := 46.0
 const HOOK_PX := 96.0
 const SNAP_T := 0.9
-const CRACK_PX: Array[float] = [84.0, 128.0]
+const CRACK_PX: Array[float] = [120.0, 175.0]
+const CRACK_UP := 85.0  # 칠 자리에서 대장 쪽으로 이만큼 위 고리가 갈라진다 (칠 자리는 영웅 몸·표식에 묻힘, 12-22 영상)
 const SNAP_AXIS := 0.32  # 끊김 그림 속 사슬이 누운 각 (라디안: 왼쪽 위 → 오른쪽 아래)
 const LEFT_T := 1.8  # 못 끊고 끝남: 갈고리는 빈 갑판에 박힌 채 남았다 걷힘 (12-17 Codex v4 '피할 때 갈고리가 사라져 흐름이 끊김')
 ## 여러 장 효과 (12-17 플립북): 갈고리가 갑판을 무는 순간 갈라짐·먼지·나무 조각이 칸을 넘기며 튄다 (갈고리 밑).
@@ -108,7 +109,7 @@ func _process(delta: float) -> void:
 				var c := crack_of(PilsalChainGauge.left(te))
 				if c > _crack:  # 단계가 넘어가는 순간 고리 조각이 튄다 (끊는 그림 재사용)
 					_crack = c
-					FlipbookFx.cue(SNAP_CUE, 0, te.global_position, aim - _from, 0.6)
+					FlipbookFx.cue(SNAP_CUE, 0, te.global_position + (_from - te.global_position).limit_length(CRACK_UP), aim - _from, 0.6)
 			_target_hp = te.health.current
 	var fade := 1.0
 	if phase == Phase.SNAP:
@@ -138,11 +139,12 @@ static func crack_of(left: float) -> int:
 	return 2 if left <= 0.36 else 1 if left <= 0.7 else 0
 
 
-## 갈라지는 사슬: 칠 자리에 벌어진 고리 그림이 단계마다 크게 (얼마 남았는지 — 사슬 위, 표식 아래).
+## 갈라지는 사슬: 칠 자리 조금 위 (대장 쪽)에 벌어진 고리 그림이 단계마다 크게 (얼마 남았는지 — 사슬 위, 표식 아래).
 func _cracks(at: Vector2) -> void:
 	if _crack <= 0:
 		return
 	var px := CRACK_PX[_crack - 1]
+	at += (_from - at).limit_length(CRACK_UP)
 	draw_set_transform(at, (aim - _from).angle() - SNAP_AXIS, Vector2.ONE)
 	draw_texture_rect(SNAP, Rect2(-px * 0.5, -px * 0.5, px, px), false, Color(1, 1, 1, 0.95))
 	draw_set_transform(Vector2.ZERO)
