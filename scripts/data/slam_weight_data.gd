@@ -57,6 +57,11 @@ enum Falls { IRON, SHADOW, DROP, POLE }
 ## 갈라짐 밑 밝은 테 (px, 갈라짐보다 넓게)와 쿵 먼지 붓 튐 진하기 (halo 색, 0이면 없음).
 @export var crack_halo_px: float = 8.0
 @export var dust_alpha: float = 0.8
+## 땅 눌림 (12-22, 추 없이도 무게가 느껴지게): 닿는 순간 그림자가 press_scale배로 확 죄이고 press_alpha까지 짙어졌다가 이 시간(초) 안에 풀린다.
+## 그동안 밝은 먼지는 늦춰 어둠 → 터짐 차례로. 새 고리·새 그림 없음 (있던 그림자 한 장). 0 = 없음.
+@export var press_time: float = 0.0
+@export_range(0.1, 1.0) var press_scale: float = 0.7
+@export var press_alpha: float = 0.95
 ## 돌먼지 (SkillVfxData, 비면 없음)와 화면 흔들림 (Feedback.add_trauma).
 @export var dust: SkillVfxData
 @export var trauma: float = 0.32

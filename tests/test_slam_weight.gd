@@ -188,3 +188,19 @@ func test_gone_boss_staging_reads_as_none() -> void:
 	assert_object(BossStaging.of(e)).is_same(s)
 	s.free()
 	assert_object(BossStaging.of(e)).is_null()
+
+
+## 땅 눌림 (12-22): 닿는 순간 가장 세고 press_time 안에 풀린다. 떨어지는 중이나 0이면 없음.
+func test_ground_press_snaps_and_releases() -> void:
+	var w: SlamWeight = auto_free(SlamWeight.new())
+	w.data = SlamWeightData.new()
+	w.landed = 0.0
+	assert_float(w.press_k()).is_equal(0.0)  # 기본 = 없음
+	w.data.press_time = 0.14
+	assert_float(w.press_k()).is_equal(1.0)
+	w.landed = 0.07
+	assert_float(w.press_k()).is_between(0.05, 0.6)
+	w.landed = 0.14
+	assert_float(w.press_k()).is_equal_approx(0.0, 0.001)
+	w.landed = -1.0
+	assert_float(w.press_k()).is_equal(0.0)
