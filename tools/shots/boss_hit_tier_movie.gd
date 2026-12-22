@@ -84,11 +84,11 @@ func _caption() -> void:
 	layer.layer = 90
 	_label = Label.new()
 	_label.add_theme_font_override("font", UiStyle.TITLE_FONT)
-	_label.add_theme_font_size_override("font_size", 30)
+	_label.add_theme_font_size_override("font_size", 44)
 	_label.add_theme_color_override("font_color", Color(0.95, 0.91, 0.82))
 	_label.add_theme_color_override("font_outline_color", Color(0.08, 0.07, 0.06))
 	_label.add_theme_constant_override("outline_size", 8)
-	_label.position = Vector2(16, 132)  # 초상·체력 줄 아래
+	_label.position = Vector2(24, root.get_visible_rect().size.y * 0.2)  # 초상·체력 줄 아래 (화면 크기 따라)
 	layer.add_child(_label)
 	root.add_child(layer)
 
