@@ -255,12 +255,12 @@ func _grow_leaves() -> void:
 ## 살아난 뒤 마디 자리: 먼저 줄기를 따라 들썩임이 달리고, 이어 끝부터 묵포공에게 날아가 앞뒤로 휘감고 마지막에 죈다.
 func _move_live() -> void:
 	var e := _boss.get_ref() as Enemy if _boss else null
+	var n := cells.size()
+	_front.resize(n)
 	if e == null:
 		_live = cells.duplicate()
 		return
-	var n := cells.size()
 	_live.resize(n)
-	_front.resize(n)
 	var k0 := clampf((_t - _wake_at) / maxf(_wake_sec, 0.01), 0.0, 1.0)
 	var k1 := clampf((_t - _wake_at - _wake_sec) / maxf(_bind_sec, 0.01), 0.0, 1.0)
 	var tight := lerpf(1.18, 0.86, _back((k1 - 0.78) / 0.22)) if k1 > 0.78 else 1.18
