@@ -27,7 +27,7 @@ const LANDING_K := 1.7
 static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
 	var v := _pick(d, fx, slot)
 	v = fx.swapped(fx.flipped(v)) if fx else v  # 여러 장 효과 사본 → 새로 바꿔 끼우기  # 대장 효과 새로: 이름에 맞는 그림으로 바꿔 낌 (EnemyFxSet.fresh_swap)
-	return BossElementFx.swap(fx, slot, v)  # 대장 원소 새로: 원소 그림으로 갈아 끼움 (구루시마 물결 → 바람)
+	return null if slot != EnemyFxSet.Slot.WINDUP and BossElementFx.own_band(fx, d) else BossElementFx.swap(fx, slot, v)  # 원소 그림으로 갈아 끼움 · 제 띠 획이 있으면 획만
 
 
 static func _pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
