@@ -13,7 +13,8 @@ const RESTORE := 1
 const CLOSE := 2
 const BTN_H := 96.0
 const WAIT_H := 100.0  # 조건 두 줄이 있을 때 창이 늘어나는 높이
-const WAIT_PX := 30  # 목록 글(28)보다 크게 (12-22 그림 검토)
+const WAIT_PX := 36  # 목록 글보다 확실히 크게 (12-22 그림 검토; 조건이 있으면 목록은 LIST_WAIT_PX)
+const LIST_WAIT_PX := 24
 
 var service: PurchaseService
 var reason: String = ""
@@ -132,9 +133,10 @@ func _fit(s: String, width: float) -> int:
 func price_line() -> String:
 	var rules := FullUnlock.rules()
 	var price := service.price_text if service and service.price_text != "" else ""
+	var head := "전체판 값" if condition != "" else "한 번만 사면 모두 열립니다"  # 조건이 남으면 '바로 모두 열림'으로 읽히지 않게
 	if price != "":
-		return Loc.t("한 번만 사면 모두 열립니다 · %s") % price
-	return Loc.t("한 번만 사면 모두 열립니다 · 출시 기념 %s (원래 %s)") % [Loc.t(rules.launch_price_fallback), Loc.t(rules.price_fallback)]
+		return "%s · %s" % [Loc.t(head), price]
+	return "%s · %s" % [Loc.t(head), Loc.t("출시 기념 %s (원래 %s)") % [Loc.t(rules.launch_price_fallback), Loc.t(rules.price_fallback)]]
 
 
 func status_line() -> String:
@@ -173,12 +175,12 @@ func _draw() -> void:
 		var rows := condition.split("\n")
 		for i in rows.size():
 			var px := _fit(rows[i], p.size.x - 32.0)
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 16, p.position.y + 196 + i * 42), rows[i], px, UiStyle.GOLD,
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 16, p.position.y + 198 + i * 46), rows[i], px, UiStyle.GOLD,
 				p.size.x - 32.0, Color(0, 0, 0, 0.6), 4)
 		top += WAIT_H
 	var lines := ["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥"]
 	for i in lines.size():
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, top + i * 40), "· " + Loc.t(lines[i]), 28,
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, top + i * 40), "· " + Loc.t(lines[i]), LIST_WAIT_PX if condition != "" else 28,
 			UiStyle.PAPER, p.size.x - 96, Color(0, 0, 0, 0.6), 3)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.end.y - 346), price_line(), 22, UiStyle.GOLD, p.size.x,
 		Color(0, 0, 0, 0.6), 3)

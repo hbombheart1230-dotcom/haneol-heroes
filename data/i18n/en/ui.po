@@ -1079,13 +1079,7 @@ msgstr "Purchases aren't available on this device"
 msgid "전체판이 열렸습니다"
 msgstr "Full version unlocked"
 
-#: scripts/ui/purchase_panel.gd
-msgid "한 번만 사면 모두 열립니다 · %s"
-msgstr "Buy once, unlock everything · %s"
 
-#: scripts/ui/purchase_panel.gd
-msgid "한 번만 사면 모두 열립니다 · 출시 기념 %s (원래 %s)"
-msgstr "Buy once, unlock everything · Launch price %s (was %s)"
 
 #: scripts/ui/purchase_panel.gd
 msgid "전체판이 열려 있습니다"
@@ -1390,3 +1384,15 @@ msgstr "Win %s's battlefield (%s) to open it."
 #: scripts/ui/purchase_panel.gd
 msgid "스토어에 연결하는 중입니다"
 msgstr "Connecting to the store"
+
+#: scripts/ui/purchase_panel.gd
+msgid "전체판 값"
+msgstr "Full version price"
+
+#: scripts/ui/purchase_panel.gd
+msgid "한 번만 사면 모두 열립니다"
+msgstr "One purchase opens everything"
+
+#: scripts/ui/purchase_panel.gd
+msgid "출시 기념 %s (원래 %s)"
+msgstr "launch price %s (was %s)"
