@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="BossElementSet" format=3]
 
 ; 묵포공 벌떼 (12-21, 스위치 '대장 원소' 새로): 사임당 틀 + 새 벌떼 그림 (enemy_art_rules, Codex image_gen 회색 명도 → 탁한 호박 띠로 구움).
-; 획 꼴 (12-22 다시, Codex '흙 튐처럼'): 벌 한 마리 한 마리(머리·줄무늬 배·날개 두 장)가 S자로 늘어선 띠, 앞 크게 → 뒤 작게 + 가는 비행 자취. 원소 획 몸 = bee_stroke, 가루 = 벌 한 마리 bee_dust (수 줄이고 크게).
+; 획 꼴 (12-22 다시, Codex '흙 튐처럼'): 벌 한 마리 한 마리(머리·줄무늬 배·날개 두 장)가 S자로 늘어선 띠, 앞 크게 → 뒤 작게 + 가는 비행 자취. 원소 획 몸 = bee_stroke, 가루 = 벌 한 마리 bee_dust (수 줄이고 크게, +0.3초에도 온전한 벌이 날게 오래 — 판 12-22).
 ; art_swap: 할퀴기 claw.png → bee_claw (')' 발톱 세 줄 + 끝에서 날아오르는 벌 4마리), 터짐 burst.png(도토리 터짐·단계 넘김) → bee_burst (가운데 빈 고리, 벌 12마리가 밖으로 흩어짐 — 오른쪽에 크게 몰림).
 ; 도토리 그림·두루마리·접힘·먹 바닥은 그대로 결만. 예고 기운 = 벌떼 줄 3(4)갈래가 몸으로 몰려듦, 내려찍기 = 맞은 자리에서 밖으로 쏟아짐.
 ; 색 = 먹 + 탁한 호박·황토 (#0E0C09~#E8D6A0) — 보라·빨강 없음.
@@ -39,11 +39,11 @@ strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
 echo_delay = 0.07
 echo_width_k = 0.9
 dust_tex = ExtResource("t_dust")
-dust_size = Vector2(40, 40)
+dust_size = Vector2(52, 52)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 dust_tint = Color(0.96, 0.95, 0.92, 0.95)
 dust_speed = Vector2(60, 160)
-dust_life = Vector2(0.35, 0.6)
+dust_life = Vector2(0.55, 0.9)
 
 [sub_resource type="Resource" id="Spread"]
 script = ExtResource("2_stroke")
@@ -69,9 +69,11 @@ strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
 echo_delay = 0.07
 echo_width_k = 0.9
 dust_tex = ExtResource("t_dust")
-dust_size = Vector2(44, 44)
+dust_size = Vector2(58, 58)
 dust_by_tier = PackedInt32Array(4, 4, 5, 5, 7)
 dust_tint = Color(0.96, 0.95, 0.92, 0.95)
+dust_speed = Vector2(100, 220)
+dust_life = Vector2(0.6, 1.0)
 
 [sub_resource type="Resource" id="V_claw"]
 script = ExtResource("3_vfx")
