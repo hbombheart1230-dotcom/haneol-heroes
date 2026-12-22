@@ -98,7 +98,8 @@ func setup(hero: HeroData, row: Dictionary = {}) -> void:
 	caster.world = suite
 	caster.hit_stop_enabled = false
 	caster.enemy_source = func() -> Array: return list  # list는 늘 같은 배열 (다시 넣지 말고 고칠 것)
-	suite.add_child(caster)
+	caster.name = "SkillCaster"  # 게임처럼 영웅 아래 (순신 이어 베기·칼 평타 등이 영웅의 SkillCaster를 찾는다 — 12-22 실제 판 견주기에서 찾음)
+	p.add_child(caster)
 	caster.set_physics_process(false)
 	_wire(row)
 	_soldier = ResourceLoader.load(SOLDIER_PATH, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
