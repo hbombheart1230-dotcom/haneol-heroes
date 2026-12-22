@@ -320,17 +320,19 @@ func test_failed_connection_is_retried_when_buying_or_opening_the_panel() -> voi
 	assert_int(svc2.status).is_equal(PurchaseService.Status.READY)
 
 
-func test_difficulty_button_asks_to_buy_only_when_buying_would_open_it() -> void:
+func test_difficulty_button_asks_to_buy_and_shows_the_condition_first() -> void:
 	var sel: StageSelect = auto_free(StageSelect.new())
 	sel.size = Vector2(720, 1280)
 	add_child(sel)
 	var yi := _hero("yi_sun_sin")
 	var all: Array[HeroData] = [yi]
-	sel.open(yi, _progress(), all)  # 보통을 하나도 못 깼다: 사도 어려움은 안 열린다
-	sel.press(-4)
-	assert_bool(sel.purchase_panel.visible).is_false()
-	assert_str(sel.notice).is_not_empty()
-	for sid in yi.campaign.ids():
-		DifficultyUnlock.mark(yi.id, 0, sid)  # 보통을 다 깼다: 사면 바로 열린다
+	sel.open(yi, _progress(), all)  # 보통을 하나도 못 깼다: 그래도 사 둘 수 있고, 사기 전에 조건이 보인다 (사용자 12-22)
 	sel.press(-4)
 	assert_bool(sel.purchase_panel.visible).is_true()
+	assert_str(sel.purchase_panel.condition).contains("보통으로 이기면")
+	sel.purchase_panel.close()
+	for sid in yi.campaign.ids():
+		DifficultyUnlock.mark(yi.id, 0, sid)  # 보통을 다 깼다: 조건 글 없이
+	sel.press(-4)
+	assert_bool(sel.purchase_panel.visible).is_true()
+	assert_str(sel.purchase_panel.condition).is_empty()

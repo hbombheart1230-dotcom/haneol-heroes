@@ -50,7 +50,7 @@ clips = Array[Dictionary]([{
 "loop": false,
 "start": 0.0,
 "strike_i": 4,
-"times": [0.0, 0.1, 0.3, 0.6, 0.93, 1.2, 1.6]
+"times": [0.0, 0.1, 0.3, 0.6, 1.02, 1.25, 1.6]
 }, {
 "end": 1.87,
 "file": "res://assets/live3d/jurchen_chieftain/anims/heavyhammerswing.res",
@@ -58,7 +58,7 @@ clips = Array[Dictionary]([{
 "loop": false,
 "start": 0.5,
 "strike_i": 4,
-"times": [0.5, 0.8, 1.05, 1.25, 1.57, 1.7, 1.87]
+"times": [0.5, 0.8, 1.05, 1.25, 1.72, 1.79, 1.87]
 }])
 ortho_size = 2.6
 frame = 224

@@ -192,6 +192,7 @@ decal_time = 0.45
 decal_fade_in = 0.05
 art_fill = 0.9
 gold_ring = false
+donut_out = 0.89
 
 [sub_resource type="Resource" id="M_j3"]
 script = ExtResource("2_vfx")

@@ -193,6 +193,7 @@ func _stack(main: SkillVfxData, tint: Color, fx = null) -> VfxStackData:
 	e.band_inner_uv = main.band_inner_uv
 	e.fit_to_hit = main.fit_to_hit
 	e.fit_exact = main.fit_exact
+	e.fit_uncapped = main.fit_uncapped
 	e.ramp = main.ramp
 	e.gold_ring = false
 	_grain(e, main)
@@ -232,6 +233,7 @@ func core(main: SkillVfxData, fx) -> SkillVfxData:
 	c.band_inner_uv = main.band_inner_uv
 	c.fit_to_hit = main.fit_to_hit
 	c.fit_exact = main.fit_exact  # 판정 원 그대로인 그림은 심도 같은 크기 (징 울림 고리)
+	c.fit_uncapped = main.fit_uncapped
 	c.ramp = main.ramp
 	_grain(c, main)
 	c.glow = lerpf(core_glow_ink, core_glow_light, fx.light)

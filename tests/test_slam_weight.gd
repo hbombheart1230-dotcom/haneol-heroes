@@ -83,6 +83,9 @@ func test_data_has_weights_on_plain_slams() -> void:
 	var d: SlamWeightData = load("res://data/combat/slam_weight.tres")
 	assert_float(d.appear_at).is_between(0.2, 0.8)
 	assert_object(d.dust).is_not_null()
+	assert_float(d.shadow_flat).is_equal(TelegraphStyleData.default().circle_squash)  # 그림자 꼴 = 예고 원·판정 꼴
+	assert_float((load("res://data/combat/slam_shadow.tres") as SlamWeightData).shadow_flat).is_equal(0.45)  # 개구리는 그대로
+	assert_int(d.falls).is_equal(SlamWeightData.Falls.SHADOW)  # 12-22: 사람 적은 추 대신 그림자 (쿵은 그대로)
 
 
 func test_weight_falls_and_lands_on_the_strike() -> void:
@@ -187,3 +190,19 @@ func test_gone_boss_staging_reads_as_none() -> void:
 	assert_object(BossStaging.of(e)).is_same(s)
 	s.free()
 	assert_object(BossStaging.of(e)).is_null()
+
+
+## 땅 눌림 (12-22): 닿는 순간 가장 세고 press_time 안에 풀린다. 떨어지는 중이나 0이면 없음.
+func test_ground_press_snaps_and_releases() -> void:
+	var w: SlamWeight = auto_free(SlamWeight.new())
+	w.data = SlamWeightData.new()
+	w.landed = 0.0
+	assert_float(w.press_k()).is_equal(0.0)  # 기본 = 없음
+	w.data.press_time = 0.14
+	assert_float(w.press_k()).is_equal(1.0)
+	w.landed = 0.07
+	assert_float(w.press_k()).is_between(0.05, 0.6)
+	w.landed = 0.14
+	assert_float(w.press_k()).is_equal_approx(0.0, 0.001)
+	w.landed = -1.0
+	assert_float(w.press_k()).is_equal(0.0)

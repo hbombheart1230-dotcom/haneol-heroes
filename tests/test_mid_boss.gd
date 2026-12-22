@@ -9,13 +9,16 @@ const ELITE_PATH := "res://data/enemies/waegun_elite.tres"
 const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
 const COMMANDER := preload("res://data/enemies/waegun_commander.tres")
 const DT := 1.0 / 60.0
-## 네 무대 중간 보스 → 무대 주인 영웅, 붙는 거리, 탭 거리 (StageSim.HEROES와 같은 값).
+## 네 무대 중간 보스 → 무대 주인 영웅, 붙는 거리, 탭 거리 (StageSim.HEROES와 같은 값), 그 무대 대장.
 const MIDS := {
-	"res://data/enemies/waegun_elite.tres": ["yi_sun_sin", 90.0, 170.0],
-	"res://data/enemies/elite_warrior.tres": ["gwanggaeto", 110.0, 200.0],
-	"res://data/enemies/jurchen_elite.tres": ["sejong", 280.0, 520.0],
-	"res://data/enemies/cc_mantis.tres": ["shin_saimdang", 150.0, 240.0],
+	"res://data/enemies/waegun_elite.tres": ["yi_sun_sin", 90.0, 170.0, "res://data/enemies/waegun_commander.tres"],
+	"res://data/enemies/elite_warrior.tres": ["gwanggaeto", 110.0, 200.0, "res://data/enemies/boss_general.tres"],
+	"res://data/enemies/jurchen_elite.tres": ["sejong", 280.0, 520.0, "res://data/enemies/jurchen_chieftain.tres"],
+	"res://data/enemies/cc_mantis.tres": ["shin_saimdang", 150.0, 240.0, "res://data/enemies/cc_frog.tres"],
 }
+
+## 실제 걸린 체력이 대장보다 큰 중장 (메인 승인 12-22): 여진 용사 · 파사보.
+const HP_OVER_BOSS := ["res://data/enemies/jurchen_elite.tres"]
 
 var player: Player
 var sp: EnemySpawner
@@ -77,10 +80,10 @@ func _wave_set(when_left: int) -> WaveSetData:
 
 func test_mid_boss_data_rules() -> void:
 	for path in MIDS:
-		_check_data(ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData)
+		_check_data(ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData, path)
 
 
-func _check_data(d: EnemyData) -> void:
+func _check_data(d: EnemyData, path: String) -> void:
 	assert_int(d.xp).is_between(5, 20)  # 처치 점수 (3물결 합 20: 한산은 무리 셋 10·5·5, test_stage_waves)
 	assert_str(d.boss_feel.intro_subtitle).is_equal("정예 출현")
 	assert_str(d.boss_feel.finale_subtitle).is_equal("정예 격파")
@@ -91,7 +94,15 @@ func _check_data(d: EnemyData) -> void:
 	assert_float(d.launch_scale).is_less(1.0)  # 정예처럼 날아가지 않음
 	assert_bool(d.boss_feel.phase_pick).is_false()
 	assert_float(d.boss_feel.finale_time).is_less(COMMANDER.boss_feel.finale_time)  # 처치 연출은 보스보다 짧게
-	assert_int(d.max_hp).is_less(COMMANDER.max_hp)
+	# 그 무대·주인 영웅으로 실제 걸리는 체력(BossHpScale 뒤)으로 중장 < 대장 (시험 기준 변경, 메인 12-22 — 와키 체력 사용자 승인)
+	var hero: HeroData = load("res://data/heroes/%s.tres" % MIDS[path][0])
+	var boss := load(MIDS[path][3]) as EnemyData
+	var own := BossHpScale.for_hero(d, hero).max_hp
+	var top := BossHpScale.for_hero(boss, hero).max_hp
+	if HP_OVER_BOSS.has(path):  # 실제 체력이 대장보다 큼 — 23 중장 점검에서 체력 조정 (고치면 이 예외를 지운다: 아직 큰지도 단언)
+		assert_int(own).override_failure_message(path).is_greater_equal(top)
+	else:
+		assert_int(own).override_failure_message(path).is_less(top)
 	var rage := 0
 	for ph: BossPhaseData in d.phases:
 		assert_int(ph.summon.size()).is_less_equal(d.boss_feel.max_minions)

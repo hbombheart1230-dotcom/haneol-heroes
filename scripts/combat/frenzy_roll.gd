@@ -102,17 +102,20 @@ static func setup(e: Enemy) -> void:
 
 
 ## 맞은 뒤 (EnemyDamage, 다른 체력 문턱보다 먼저): 광폭 전이면 문턱 아래로 못 내려간다.
-static func hold(e: Enemy) -> void:
+## 되돌린 만큼 뺀 실제 맞은 피해를 돌려준다 (넘친 몫이 무력화 게이지·피해 글자에 안 들어가게, 12-22).
+static func hold(e: Enemy, applied: int = 0) -> int:
 	if not applies(e) or BossFrenzy.on(e) or e.health.killable:
-		return
-	e.health.current = maxi(e.health.current, floor_hp(line(e), e.health.max))
+		return applied
+	var back := maxi(floor_hp(line(e), e.health.max) - e.health.current, 0)
+	e.health.current += back
+	return maxi(applied - back, 0)
 
 
 ## 광폭 전 한 방이 체력 이상: 피해 없이 돌아온 것을 문턱까지만 깎는다 (damaged가 나가 광폭이 켜진다).
 static func _lethal(e: Enemy) -> void:
-	if not is_instance_valid(e) or BossFrenzy.on(e):
+	if not is_instance_valid(e):
 		return
-	var cut := e.health.current - floor_hp(line(e), e.health.max)
+	var cut := e.health.current - (1 if BossFrenzy.on(e) else floor_hp(line(e), e.health.max))  # 전환 대기 중 (광폭은 켜졌고 아직 못 죽음): 1까지만
 	if cut > 0:  # 받는 피해 배율(modifier)을 다시 거치지 않게 바로 깎고 맞은 뒤 처리를 부른다
 		e.health.current -= cut
 		EnemyDamage.on_damaged(e, cut)

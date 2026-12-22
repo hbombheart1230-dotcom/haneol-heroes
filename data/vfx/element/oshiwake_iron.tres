@@ -211,6 +211,8 @@ fan_fill = PackedFloat32Array(0.55)
 fan_fill_hard = PackedFloat32Array(0.3)
 gather_r = Vector2(130, 40)
 art_own_colour = true
+; 도넛(둘째 물결 310~480) 가운데엔 바닥 자국 안 깖 (12-22)
+donut_clear = true
 art_swap = {
 "res://assets/vfx/enemy/oshiwake_fx.png@0,0": SubResource("N_aura"),
 "res://assets/vfx/enemy/oshiwake_fx.png@512,0": SubResource("N_burst"),

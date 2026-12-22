@@ -82,6 +82,7 @@ extra_hit = SubResource("Commit_dash")
 extra_count_by_level = PackedInt32Array(0, 1, 2)
 
 [sub_resource type="Resource" id="Duel_combo3"]
+; 12-22 피할 틈 1장: 예고 .60 → .85, 쿨 1.8 → 1.645 (실판 ×.85×1.9: 2.907 → 2.657, 제 박자 그대로)
 script = ExtResource("2_attack")
 resource_name = "duel_combo3"
 kind = 3
@@ -90,11 +91,11 @@ counter_cue = true
 anim = &"attack"
 live_anim = &"l1_attack"
 trigger_range = 280.0
-windup = 0.6
+windup = 0.85
 radius = 300.0
 angle_degrees = 60.0
 damage = 15
-cooldown = 1.8
+cooldown = 1.645
 recovery = 0.9
 frame_hp_frac = 0.18
 momentum_big = true
@@ -103,6 +104,7 @@ chain_repeat = true
 commit = SubResource("Commit_combo")
 
 [sub_resource type="Resource" id="Duel_combo2"]
+; 12-22 피할 틈 1장: 예고 .45 → .90, 회복 .155·틈 .40 → .268 (실판 .51 — 2→3타 1.36초 그대로: 큰 마지막 타 앞 숨 고르기, 메인 12-22)
 script = ExtResource("2_attack")
 resource_name = "duel_combo2"
 kind = 3
@@ -110,20 +112,21 @@ move_name = "3연 베기"
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 220.0
-windup = 0.45
+windup = 0.9
 radius = 250.0
 angle_degrees = 120.0
 damage = 12
 cooldown = 1.8
-recovery = 0.3
+recovery = 0.155
 frame_hp_frac = 0.12
 bypass_cap = true
 chain_repeat = true
 commit = SubResource("Commit_combo_step")
 follow_up = SubResource("Duel_combo3")
-follow_gap = 0.4
+follow_gap = 0.268
 
 [sub_resource type="Resource" id="Duel_combo1"]
+; 12-22 피할 틈 1장 (메인 가안): 예고 .45 → .90, 그만큼 타 사이 기다림에서 뺌 (회복 .30 → .155·틈 .40 → .163, 실판 ×2.0·×1.9 = .31) — 타와 타 사이 실제 간격 1.21초 그대로
 script = ExtResource("2_attack")
 resource_name = "duel_combo1"
 kind = 3
@@ -131,18 +134,18 @@ move_name = "3연 베기"
 anim = &"attack"
 live_anim = &"l1_attack"
 trigger_range = 220.0
-windup = 0.45
+windup = 0.9
 radius = 240.0
 angle_degrees = 110.0
 damage = 10
 cooldown = 1.8
-recovery = 0.3
+recovery = 0.155
 frame_hp_frac = 0.1
 bypass_cap = true
 chain_repeat = true
 commit = SubResource("Commit_combo_step")
 follow_up = SubResource("Duel_combo2")
-follow_gap = 0.4
+follow_gap = 0.163
 
 [sub_resource type="Resource" id="Boss_flag"]
 script = ExtResource("2_attack")

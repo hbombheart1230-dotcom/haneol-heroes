@@ -25,6 +25,11 @@ static var unacked: PackedStringArray = PackedStringArray()
 ## Play 조회로 맞춰야 한다 (구매 파일을 복구했거나 믿지 못함, 옛 소유). 파일에도 적어 다음 실행까지 간다.
 static var needs_recheck: bool = false
 static var last_load: SafeConfig.Loaded = SafeConfig.Loaded.MISSING
+## 구매 파일을 못 읽어 소유를 '모름' (코드 훑기 12-22): 읽히거나 스토어가 답할 때까지 '안 가짐'을 쓰지 않는다.
+static var unknown: bool = false
+## 쓰지 못한 소유 (null = 없음): 다시 읽을 때 먼저 쓰고, 못 쓰면 옛 파일 대신 이 값을 믿는다 (환불 뒤 살아나지 않게).
+static var pending_owned: Variant = null
+static var pending_path: String = ""
 
 
 ## 진행 저장 경로에 딸린 구매 저장 경로.
@@ -35,12 +40,16 @@ static func path(settings: String) -> String:
 ## 읽은 소유를 돌려준다. legacy = 읽은 settings.cfg (옛 [store] full_unlocked를 옮길 때), current = 지금 소유.
 ## release: 출시 판인지 (시험은 true를 넘겨 업데이트 상황을 본다).
 static func load_state(settings: String, legacy: ConfigFile, current: bool, release: bool = not OS.is_debug_build()) -> bool:
+	if pending_owned != null and pending_path == settings and save(settings, pending_owned) != OK:
+		return pending_owned
 	var got := _read(settings)
 	var cfg: ConfigFile = got[0]
 	last_load = got[1]
 	if last_load == SafeConfig.Loaded.IO_ERROR:
 		needs_recheck = true
+		unknown = true
 		return current  # 못 읽음: 지금 캐시 그대로, 아무것도 쓰지 않는다 (Play 조회가 맞춘다)
+	unknown = false
 	if last_load == SafeConfig.Loaded.FROM_TMP:
 		last_load = SafeConfig.Loaded.OK  # 확인을 마친 가장 새 저장 (백업이 아니다)
 	needs_recheck = last_load != SafeConfig.Loaded.OK and last_load != SafeConfig.Loaded.MISSING
@@ -71,14 +80,25 @@ static func load_state(settings: String, legacy: ConfigFile, current: bool, rele
 	return owned
 
 
+## 반환: OK · ERR_BUSY (모름이라 '안 가짐' 쓰기를 미룸) · 쓰기 오류 (기록을 남긴다, 부르는 쪽이 다음 기회에 다시 쓴다).
 static func save(settings: String, owned: bool) -> Error:
+	if unknown and not owned:
+		return ERR_BUSY
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "version", VERSION)
 	cfg.set_value("store", "owned", owned)
 	cfg.set_value("store", "source", source if owned else "")
 	cfg.set_value("store", "unacked", unacked)
 	cfg.set_value("store", "recheck", needs_recheck)
-	return SafeConfig.save(cfg, path(settings))
+	var err := SafeConfig.save(cfg, path(settings))
+	if err != OK:
+		pending_owned = owned
+		pending_path = settings
+	elif pending_path == settings:
+		pending_owned = null
+	if err != OK:
+		push_warning("PurchaseStore: 구매 파일 쓰기 실패 %s (다음 기회에 다시)" % error_string(err))
+	return err
 
 
 ## 구매 파일 읽기: 깨졌어도 백업을 본 파일 자리로 되돌리지 않고 (restore = false), 확인 글 없는 파일은 받지 않는다.

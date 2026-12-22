@@ -4,14 +4,22 @@ extends Control
 ## 터치는 StageSelect가 열려 있는 동안 여기로 넘긴다 (handle_touch). 가격은 Play가 돌려준 글, 없으면 규칙 데이터의 대체 글.
 
 signal closed
+## 조건이 남은 채 샀다: 창이 닫히고 line(무엇을 이기면 열리는지)을 알린다.
+signal bought_waiting(line: String)
+
 
 const BUY := 0
 const RESTORE := 1
 const CLOSE := 2
 const BTN_H := 96.0
+const WAIT_H := 100.0  # 조건 두 줄이 있을 때 창이 늘어나는 높이
+const WAIT_PX := 36  # 목록 글보다 확실히 크게 (12-22 그림 검토; 조건이 있으면 목록은 LIST_WAIT_PX)
+const LIST_WAIT_PX := 24
 
 var service: PurchaseService
 var reason: String = ""
+var condition: String = ""
+var after_buy: String = ""
 var _press: int = -1
 var _press_index: int = -1
 
@@ -21,15 +29,27 @@ func _ready() -> void:
 	hide()
 
 
-func open(why: String = "") -> void:
+## waiting = 조건 글 (비면 조건 채움), after = 산 직후 조건이 남았을 때 아래 줄에 할 말.
+func open(why: String = "", waiting: String = "", after: String = "") -> void:
 	reason = Loc.t(why)  # 화면 글 언어로 (Codex 18.3)
+	condition = Loc.t(waiting)
+	after_buy = after
 	show()
 	if service:
-		if not service.changed.is_connected(queue_redraw):
-			service.changed.connect(queue_redraw)
+		if not service.changed.is_connected(_on_changed):
+			service.changed.connect(_on_changed)
 		if service.status == PurchaseService.Status.UNAVAILABLE:
 			service.reconnect()  # 연결에 실패했던 뒤라면 창을 열 때 다시 시도
 	queue_redraw()
+
+
+func _on_changed() -> void:
+	queue_redraw()
+	if visible and after_buy != "" and FullUnlock.owned():
+		var line := after_buy
+		after_buy = ""
+		close()
+		bought_waiting.emit(line)
 
 
 func close() -> void:
@@ -43,7 +63,8 @@ func _vp() -> Vector2:
 
 func panel_rect() -> Rect2:
 	var vp := _vp()
-	return Rect2(36, vp.y * 0.5 - 330.0, vp.x - 72, 660.0)
+	var h := 712.0 + (WAIT_H if condition != "" else 0.0)  # 셋째 줄과 가격 줄이 겹치지 않는 높이 (12-22 그림)
+	return Rect2(36, vp.y * 0.5 - h * 0.5, vp.x - 72, h)
 
 
 func button_rect(which: int) -> Rect2:
@@ -101,12 +122,21 @@ func _act(which: int) -> void:
 	Feedback.ui()
 
 
+## 조건 줄 글자 크기: 폭을 넘으면 줄인다 (영웅·전장 이름이 긴 원정·영어).
+func _fit(s: String, width: float) -> int:
+	var px := WAIT_PX
+	while px > 18 and UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		px -= 1
+	return px
+
+
 func price_line() -> String:
 	var rules := FullUnlock.rules()
 	var price := service.price_text if service and service.price_text != "" else ""
+	var head := "전체판 값" if condition != "" else "한 번만 사면 모두 열립니다"  # 조건이 남으면 '바로 모두 열림'으로 읽히지 않게
 	if price != "":
-		return Loc.t("한 번만 사면 모두 열립니다 · %s") % price
-	return Loc.t("한 번만 사면 모두 열립니다 · 출시 기념 %s (원래 %s)") % [Loc.t(rules.launch_price_fallback), Loc.t(rules.price_fallback)]
+		return "%s · %s" % [Loc.t(head), price]
+	return "%s · %s" % [Loc.t(head), Loc.t("출시 기념 %s (원래 %s)") % [Loc.t(rules.launch_price_fallback), Loc.t(rules.price_fallback)]]
 
 
 func status_line() -> String:
@@ -117,7 +147,7 @@ func _status_key() -> String:
 	if FullUnlock.owned():
 		return "전체판이 열려 있습니다"
 	if service == null:
-		return "구매 준비 중입니다"
+		return "스토어에 연결하는 중입니다"
 	match service.status:
 		PurchaseService.Status.CONNECTING:
 			return "구매 정보를 불러오는 중입니다…"
@@ -140,9 +170,17 @@ func _draw() -> void:
 	if reason != "":
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.position.y + 148), reason, 24, Color(UiStyle.PAPER, 0.85),
 			p.size.x, Color(0, 0, 0, 0.6), 3)
+	var top := p.position.y + 214.0
+	if condition != "":
+		var rows := condition.split("\n")
+		for i in rows.size():
+			var px := _fit(rows[i], p.size.x - 32.0)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 16, p.position.y + 198 + i * 46), rows[i], px, UiStyle.GOLD,
+				p.size.x - 32.0, Color(0, 0, 0, 0.6), 4)
+		top += WAIT_H
 	var lines := ["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥"]
 	for i in lines.size():
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, p.position.y + 214 + i * 40), "· " + Loc.t(lines[i]), 28,
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, top + i * 40), "· " + Loc.t(lines[i]), LIST_WAIT_PX if condition != "" else 28,
 			UiStyle.PAPER, p.size.x - 96, Color(0, 0, 0, 0.6), 3)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.end.y - 346), price_line(), 22, UiStyle.GOLD, p.size.x,
 		Color(0, 0, 0, 0.6), 3)

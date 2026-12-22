@@ -30,7 +30,8 @@ static func check(e: Enemy, hp_frac: float) -> bool:
 	elif hp_frac > f.frenzy_at if f else hp_frac >= d.hp_frac:  # 문턱 "아래" (정확히 25%는 아직), 보스 틀은 frenzy_at 이하 (단계 넘김과 같은 타)
 		return false
 	e.set_meta(META, true)
-	FrenzyRoll.on_frenzy(e)  # 이제 죽을 수 있다 (문턱 멈춤 끝)
+	if e.attack == null:
+		FrenzyRoll.on_frenzy(e)  # 공격이 없는 우두머리: 외침이 없으니 바로 죽을 수 있다 (그 밖엔 _roar에서, 12-22)
 	FuseBlast.start(e)  # 광폭 도화선 폭발 (자료가 있는 우두머리만, 소다 12-21): 등 화약통에 불 → 다 타면 둘레 폭발, 되풀이
 	GiantForm.start(e)  # 거인 변신 (BossFeelData.giant_form, 외침과 같이 조짐 → 변신 → 충격파): 공격 목록 갈아 끼우기보다 먼저 (거인 넓이)
 	if e.attack:
@@ -59,6 +60,7 @@ static func _swap(e: Enemy, d: BossFrenzyData) -> void:
 
 ## 광폭 채우기 외침 시작 (광폭 공격 목록이 걸리는 순간 한 번 — _swap이나 단계 넘김이 대신 건 phase_swapped).
 static func _roar(e: Enemy, d: BossFrenzyData) -> void:
+	FrenzyRoll.on_frenzy(e)  # 전환이 실제로 시작됐다: 이제 죽을 수 있다 (미룬 동안엔 아직 — 외침·채움 전에 죽지 않게, 12-22)
 	if e.data and e.data.voice:  # 우두머리 기합: 광폭
 		e.data.voice.say(e, &"frenzy")
 	var sp := e.get_parent() as EnemySpawner
@@ -69,7 +71,11 @@ static func _roar(e: Enemy, d: BossFrenzyData) -> void:
 
 ## 매 프레임 (BossStaging._physics_process): 켜질 때 예고·회복 중이라 미룬 갈아 끼우기를 READY가 되면 한다.
 static func tick(e: Enemy) -> void:
-	if not is_instance_valid(e) or not e.has_meta(PENDING) or e.attack == null:
+	if not is_instance_valid(e):
+		return
+	if not e.has_meta(PENDING) or e.attack == null:
+		if on(e):
+			FrenzyRoll.on_frenzy(e)  # 안전: 미룸이 외침 없이 사라졌어도 (다른 연출이 끼어든 길) 영영 못 죽는 대장이 없게
 		return
 	if e.health == null or e.health.is_dead():  # 죽음 연출 동안 (공격이 끊겨 READY): 미룬 갈아 끼우기를 시체에 걸지 않는다
 		e.remove_meta(PENDING)

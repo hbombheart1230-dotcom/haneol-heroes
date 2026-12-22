@@ -6,7 +6,7 @@ extends RefCounted
 ## 그 아래 한지색 밑획(어두운 바닥), 위에 가는 속심 — 속심이 가장 또렷한 선이고 판정 경계 위다 (보이는 가장자리 = 맞는 가장자리, 띠·부채는 BAND_WOBBLE px 안에서 출렁).
 ## 모양·크기는 공격 데이터 그대로. c는 적과 같은 좌표계. 채움(FILL)은 바닥, 테(RIM)는 TelegraphRim 층 (z 22).
 
-const SQUASH := 0.6  # 원 예고는 바닥 원근으로 납작 (Ink.blob·Ink.ring과 같게)
+const SQUASH := 0.6  # 옛 눌림 (지금 기본값). 그리는 쪽은 squash() — TelegraphStyleData.circle_squash (12-22)
 ## 번짐 결 채움: 먹 번짐 사각 그림의 가운데만 쓴다 (가장자리 흐림 없이 결만).
 const GRAIN_UV := Rect2(0.08, 0.2, 0.84, 0.6)
 ## 붓 테 모양 묶음 (테 모양 하나 = 삼각형 묶음, 속심 붓 획 포함): 예고마다 매 프레임 다시 만들면 스크립트 시간이 크다
@@ -26,21 +26,26 @@ static func owner(big: bool, tier: int) -> void:
 	_owner = tier
 
 
+## 원·고리 예고 세로 눌림 (TelegraphStyleData.circle_squash, 1 = 둥글게 = 판정 모양).
+static func squash() -> float:
+	return TelegraphStyleData.default().circle_squash
+
+
 static func circle(c: CanvasItem, center: Vector2, radius: float, k: float, flash: bool, fill: bool, rim: bool, seed: float, stamp := true) -> void:
 	var s := TelegraphStyleData.default()
 	if s.look == TelegraphStyleData.NOW:
 		if fill:
-			Ink.blob(c, center, radius * k, _now_fill(s, k, flash), seed, 0.06, SQUASH)
+			Ink.blob(c, center, radius * k, _now_fill(s, k, flash), seed, 0.06, s.circle_squash)
 		if rim:
-			Ink.ring(c, center, radius, 4.0, _now_edge(s, flash))
+			Ink.ring(c, center, radius, 4.0, _now_edge(s, flash), s.circle_squash)
 		return
 	if fill:
 		_ellipse_wash(c, center, radius, Color(Ink.PAPER, s.paper_under_alpha))
 		_ellipse_wash(c, center, radius * _bleed(s, k), Color(s.fill_color(), _ink_alpha(s, k)))  # 가운데서 번진다
 	if rim:
-		_rim(c, Rim.CIRCLE, radius, 0.0, center, 0.0, s, flash, seed)
+		_rim(c, Rim.CIRCLE, radius, s.circle_squash, center, 0.0, s, flash, seed)  # b = 눌림 (원 점엔 안 쓰고 묶음 열쇠만)
 		if stamp:  # 떨어지는 추(SlamWeight)가 있으면 낙관 대신 추가 친다
-			_stamp(c, center + Vector2(cos(-0.8), sin(-0.8) * SQUASH) * radius, s, k, flash)
+			_stamp(c, center + Vector2(cos(-0.8), sin(-0.8) * s.circle_squash) * radius, s, k, flash)
 
 
 ## 부채: origin에서 aim 방향 a0, 반각 half, 반지름 radius.
@@ -113,7 +118,7 @@ static func _ink_alpha(s: TelegraphStyleData, k: float) -> float:
 static func _ellipse_wash(c: CanvasItem, center: Vector2, radius: float, col: Color) -> void:
 	if radius <= 0.5:
 		return
-	c.draw_texture_rect(InkPaint.WASH, Rect2(center - Vector2(radius, radius * SQUASH), Vector2(radius, radius * SQUASH) * 2.0), false, col)
+	c.draw_texture_rect(InkPaint.WASH, Rect2(center - Vector2(radius, radius * squash()), Vector2(radius, radius * squash()) * 2.0), false, col)
 
 
 ## 붓 테 하나를 at·angle에 그린다 (묶음은 _cache에서, 없으면 만든다). a·b: 원 = 반지름·- / 부채 = 반지름·반각 / 띠 = 길이·반폭.
@@ -165,7 +170,7 @@ static func _rim_pts(kind: Rim, a: float, b: float, s: TelegraphStyleData) -> Pa
 			var pts := PackedVector2Array()
 			for i in n + 1:
 				var t := TAU * i / n
-				pts.append(Vector2(cos(t), sin(t) * SQUASH) * a)
+				pts.append(Vector2(cos(t), sin(t) * s.circle_squash) * a)
 			return pts
 		Rim.CONE:
 			return _cone_pts(a, b, s.seg_px)

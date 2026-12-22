@@ -1,8 +1,8 @@
 class_name BranchCutLayer
 extends Node2D
 ## 칼자국 보이기 (BranchRuleCut, 사용자 12-14 '다'). 전장(FxLayer 옆)에 하나, 한 _draw에서 모두 그린다 (같은 그림 → 한 번에 묶임).
-## 시간 순서: 벨 때마다 머리 위 한 줄에 칼획이 하나씩 진해지고 (빈 자리는 옅게 = 몇 번 남았나), 다 차면 몸 위로 영웅색 붓 칼획
-## 하나가 사임당식으로 그어지고 먹이 튄다 (12-20 사용자 '회색 X': 예전 엇갈린 은빛 두 획 뺌). 칼자국 줄은 몸 위(머리 위)에만 — 적을 가리지 않는다. 터짐 획은 burst_life초, 끝 40%는 가장자리부터 갉아먹듯 사라진다.
+## 시간 순서: 벨 때마다 머리 위 한 줄에 칼획이 하나씩 진해지고 (빈 자리는 옅게 = 몇 번 남았나), 다 차면 몸에 작은 먹만 튄다
+## (사용자 12-22: 몸 위 큰 칼획은 거인에서 몸을 덮어 뺐다 — burst_tex 없음; 있으면 예전처럼 그린다). 칼자국 줄은 머리 위에만.
 ## 그림 수치는 BranchRuleCut.look (BranchCutLook) — 동작 파일과 나뉘어 효과 쪽이 바꿔 끼운다.
 
 const NAME := &"BranchCutLayer"
@@ -115,9 +115,9 @@ func _draw() -> void:
 		var sz := float(b[1])
 		var thick := float(b[4])
 		var whole := lk.burst_total()
-		if lk.splat_tex:
-			var ef := erode(age / whole, lk.erode_from)
-			var ss := Vector2(sz, sz) * 0.7 * (0.6 + 0.4 * ef.y)
+		if lk.splat_tex and age < minf(lk.splat_time, whole):
+			var ef := erode(age / minf(lk.splat_time, whole), lk.erode_from)
+			var ss := Vector2.ONE * splat_px(sz, ef.y, lk)
 			draw_texture_rect(lk.splat_tex, Rect2(at - ss * 0.5, ss), false, Color(lk.shade, lk.splat_alpha * ef.x))
 		if lk.burst_tex == null:
 			continue
@@ -137,6 +137,11 @@ static func span(t: float, lk: BranchCutLook) -> Vector2:
 	var k := clampf(t / maxf(lk.burst_draw, 0.001), 0.0, 1.0)
 	var d := clampf((t - lk.burst_draw) / maxf(lk.burst_life, 0.001), 0.0, 1.0)
 	return Vector2(1.0 - (1.0 - d) * (1.0 - d), 1.0 - (1.0 - k) * (1.0 - k))
+
+
+## 터짐 먹 튐 지름 (sz = 몸 반경 × burst_scale, k = 남은 굵기): 거인도 splat_max를 넘지 않는다.
+static func splat_px(sz: float, k: float, lk: BranchCutLook) -> float:
+	return minf(sz * 0.7, lk.splat_max) * (0.6 + 0.4 * k)
 
 
 ## 획을 [꼬리, 머리] 구간에만 (그림 한 장을 그 길이로 펴서 — 붓끝 뾰족함이 머리에 그대로 남아 달려가며 그어짐).

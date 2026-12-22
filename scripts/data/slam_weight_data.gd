@@ -30,7 +30,10 @@ enum Falls { IRON, SHADOW, DROP, POLE }
 ## 그림자 반지름 (원 반지름 × 처음 → 닿을 때)과 진하기 (처음 → 닿을 때).
 @export var shadow_scale: Vector2 = Vector2(0.25, 0.85)
 @export var shadow_alpha: Vector2 = Vector2(0.12, 0.6)
+## 갈라짐·먼지의 바닥 눌림 (땅에 누운 그림).
 @export var shadow_squash: float = 0.45
+## 그림자만의 세로 눌림 (1 = 둥글게). 예고 원·판정이 둥글어(telegraph_style.circle_squash 1) 그림자도 같은 꼴로 (12-22). 기본은 예전 0.45.
+@export_range(0.2, 1.0) var shadow_flat: float = 0.45
 @export_group("색")
 ## 쇳덩이 (먹빛 쇠), 띠·밑동 어둠, 비친 빛, 사슬. 붉은색은 예고 전용이라 쓰지 않는다.
 @export var iron: Color = Color(0.44, 0.44, 0.47)
@@ -57,6 +60,11 @@ enum Falls { IRON, SHADOW, DROP, POLE }
 ## 갈라짐 밑 밝은 테 (px, 갈라짐보다 넓게)와 쿵 먼지 붓 튐 진하기 (halo 색, 0이면 없음).
 @export var crack_halo_px: float = 8.0
 @export var dust_alpha: float = 0.8
+## 땅 눌림 (12-22, 추 없이도 무게가 느껴지게): 닿는 순간 그림자가 press_scale배로 확 퍼지며 press_alpha까지 짙어졌다가 이 시간(초) 안에 제 크기로.
+## 눌린 동안 같은 그림자를 한 번 더 겹쳐 짙게. 새 고리·새 그림 없음. 0 = 없음.
+@export var press_time: float = 0.0
+@export_range(0.5, 2.0) var press_scale: float = 1.17  # 0.85 × 1.17 ≈ 예고 원 끝 (판정 밖으로 안 나감)
+@export var press_alpha: float = 0.95
 ## 돌먼지 (SkillVfxData, 비면 없음)와 화면 흔들림 (Feedback.add_trauma).
 @export var dust: SkillVfxData
 @export var trauma: float = 0.32

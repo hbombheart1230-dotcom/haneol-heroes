@@ -118,7 +118,7 @@ func test_ring_telegraph_one_batch_per_layer() -> void:
 	assert_int(pts.size()).is_equal(2 * 33 * 4)  # 마디마다 점 넷 (바깥 번짐·바깥·안·안 번짐, 예고 고리 붓결 12-17 — 붓결 꺼도 같은 꼴, 번짐 0)
 	assert_int(idx.size()).is_equal(2 * 32 * 18)  # 마디마다 띠 셋 × 삼각형 둘
 	for p in pts:
-		var r := Vector2(p.x, p.y / TelegraphRing.SQUASH).length()
+		var r := Vector2(p.x, p.y / TelegraphPaint.squash()).length()
 		assert_float(r).is_between(139.0, 381.0)  # 속은 비어 있다
 	for u in uvs:
 		assert_bool(TelegraphPaint.GRAIN_UV.grow(0.001).has_point(u)).is_true()
@@ -140,9 +140,12 @@ func test_no_unread_strike_right_after_pull() -> void:
 	var d := _waki()
 	var b := rig.boss(d)
 	var hook: EnemyAttackData = d.patterns[1]
-	var combo: EnemyAttackData = d.patterns[0]
+	var combo := (d.patterns[0] as EnemyAttackData).duplicate() as EnemyAttackData
+	combo.windup = 0.45  # 엔진 규칙 시험: 못 읽는 수 (12-22 피할 틈으로 실제 3연 베기는 .90 — 끌린 직후 피할 수 있는지는 test_dodge_band_ch1이 피할 틈으로 단언)
 	var flag: EnemyAttackData = d.patterns[2]
 	BossFairGate.on_control(b, hook)
+	b.attack.data = d.patterns[0]
+	assert_bool(BossFairGate.unread_held(b)).is_false()  # 실제 3연 베기 .90 ≥ 문 .8: 막지 않는다 (끌린 직후 바로 나올 수 있다)
 	b.attack.data = combo  # 예고 0.45: 못 읽는 수
 	assert_bool(b.attack.big_defer.call()).is_true()
 	assert_bool(EnemyAttackPhase.may_start(b.attack, b.global_position, rig.player)).is_false()

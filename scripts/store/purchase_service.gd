@@ -223,6 +223,8 @@ func _save(owned: bool, checked: bool = false) -> void:
 	var rechecked := checked and PurchaseStore.needs_recheck
 	if rechecked:
 		PurchaseStore.needs_recheck = false
+	if checked:
+		PurchaseStore.unknown = false  # 스토어가 답함: 이제 '안 가짐'도 쓴다 (진짜 환불)
 	if _save_failed or rechecked or GameSettings.full_unlocked != owned or (owned and PurchaseStore.source != src):
 		GameSettings.full_unlocked = owned
 		PurchaseStore.source = src if owned else ""

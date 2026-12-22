@@ -53,7 +53,7 @@ static func rank() -> float:
 
 ## 커지기 (붓이면 1.0 → grow, 아니면 그대로; 그림을 그대로 둔 것은 원래 크기).
 static func grow_of(d: SkillVfxData, base: float) -> float:
-	if StrokeReveal.hero_of(d) != KEY or d.has_meta(BossElementSet.KEEP_SIZE):
+	if StrokeReveal.hero_of(d) != KEY or d.has_meta(BossElementSet.KEEP_SIZE) or d.fit_uncapped:
 		return base
 	return float(StrokeReveal.paint_of(d).get("grow", base))
 

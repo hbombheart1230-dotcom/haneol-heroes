@@ -9,7 +9,7 @@ const E := "res://data/enemies/"
 const COPIES := [
 	["yodong_bowman", "archer", "yodong_archer"],
 	["yodong_elite_captain", "elite_warrior_captain", "yodong_elite_captain"],
-	["yodong_ring_rider", "manchuria_ring_rider", "yodong_rider"],
+	["yodong_ring_rider", "manchuria_ring_rider", "yodong_ring_rider"],
 	["silla_elite_captain", "elite_warrior_captain", "silla_elite_captain"],
 	["tsushima_elite_captain", "waegun_captain", "tsushima_elite_captain"],
 	["fg_call_soldier", "chaser", "fg_call_soldier"],  # 12-10 밝기 고름: fg_soldier 사본 시트 (빌려 쓰는 전장 밝기 따로)

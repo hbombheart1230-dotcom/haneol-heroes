@@ -39,15 +39,16 @@ static func is_decoy(e: Node) -> bool:
 	return e != null and e.has_meta(DECOY)
 
 
-## 가짜 하나를 연기로 지운다 (처치 아님).
-static func vanish(e: Enemy) -> void:
+## 가짜 하나를 연기로 지운다 (처치 아님). ghost = 먹 잔상 (트리에서 빠지는 중에는 부모가 add_child를 못 받아 잔상 노드가 남으므로 끔).
+static func vanish(e: Enemy, ghost := true) -> void:
 	if not is_instance_valid(e) or e.is_queued_for_deletion():
 		return
 	var real := MetaRef.live(e, DECOY) as Enemy
 	var d := real.data.clones if real and real.data else null
 	if d and d.puff:
 		Feedback.vfx_burst(d.puff, e.global_position, Vector2.UP)
-	AfterImage.spawn(e, AfterImage.INK, 0.35)  # 먹 사본이 흩어진다
+	if ghost:
+		AfterImage.spawn(e, AfterImage.INK, 0.35)  # 먹 사본이 흩어진다
 	e.queue_free()
 
 
@@ -116,12 +117,12 @@ func split(hero_at: Vector2) -> void:
 	_wait = data.every
 
 
-func _clear() -> void:
+func _clear(ghost := true) -> void:
 	for d: Variant in _decoys:  # 이미 풀린 가짜는 형 인자(Enemy)로 넘기면 SCRIPT ERROR라 먼저 거른다 (노량 보통 시뮬 12-09)
 		if is_instance_valid(d):
-			vanish(d as Enemy)
+			vanish(d as Enemy, ghost)
 	_decoys.clear()
 
 
 func _exit_tree() -> void:
-	_clear()
+	_clear(false)
