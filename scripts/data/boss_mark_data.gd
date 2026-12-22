@@ -32,6 +32,10 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 @export var top_floor := false
 ## true면 띠(BAND)가 터질 때 그 적의 띠 그림을 띠를 따라 폭에 맞춰 긋는다 (BandMarkFx, 12-22 메인 '맞는데 효과가 없음') — top_vfx 한 장 대신.
 @export var band_fx := false
+## band_fx에서 띠를 채워 흩날릴 조각 그림 (BandScatterFx, 12-22 죽림공 잎). 비면 띠 획 (BandMarkFx).
+@export var scatter_tex: Texture2D
+@export var scatter_count: int = 22
+@export var scatter_size: Vector2 = Vector2(64, 32)
 ## 표시가 터진 자리에 깔 장판 (비면 없음) — 초충도 침 세 덩이: 떨어진 자리마다 끈끈이 (우두머리 원거리 견제).
 @export var patch: GroundPatchData
 @export_group("빠질 길 막기 (FLANKS)")

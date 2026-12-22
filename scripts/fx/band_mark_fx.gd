@@ -77,6 +77,9 @@ static func lanes(pos: Vector2, dir: Vector2, length: float, width: float) -> Ar
 
 
 static func play(m: BossMarkData, fx: EnemyFxSet, pos: Vector2, dir: Vector2, length: float) -> void:
+	if m.scatter_tex:
+		BandScatterFx.play(m, pos, dir, length)
+		return
 	var dec := EnemyAttackFx.floor_layer()
 	var v := light(EnemyAttackFx.framed(pick(fx), fx))
 	if dec == null or v == null:

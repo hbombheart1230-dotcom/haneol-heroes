@@ -45,6 +45,9 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 		return false
 	var s := fx.element_set().strike_for(int(d.kind))
 	var f := Feedback.instance
+	var band := own_band(fx, d)
+	if band != null and f != null and f.fx != null:
+		return ElementStrokeFx.band(f.fx, band, origin, e.attack.aim_dir, d.length, d.width) != null
 	if s == null or f == null or f.fx == null:
 		return false
 	if d.kind == EnemyAttackData.Kind.CONE:
@@ -123,9 +126,18 @@ static func fills_slam(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
 	return on(fx) and d != null and d.kind == EnemyAttackData.Kind.SLAM and d.impact_vfx == null
 
 
-## 부채꼴 뒤 예고 자리 자국을 안 까나 (BossElementSet.mark_cone).
+## 대장 제 띠 획 (BossElementSet.own_band): 제 원소를 가진 벌의 돌진·찌르기만 (빌린 무대 원소·돌진 칸이 있는 돌진은 null).
+static func own_band(fx: EnemyFxSet, d: EnemyAttackData) -> ElementStrokeData:
+	if fx == null or fx.element == null or d == null or d.length <= 1.0:
+		return null
+	if (d.kind == EnemyAttackData.Kind.THRUST and fx.element.own_band_thrust) or (d.kind == EnemyAttackData.Kind.CHARGE and fx.element.charge == null):
+		return fx.element.own_band
+	return null
+
+
+## 예고 자리 자국을 안 까나: 부채꼴은 mark_cone을 끈 벌, 띠는 제 띠 획이 있는 벌 (자국 원이 띠 밖으로 넘쳤음).
 static func no_mark(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
-	return on(fx) and d != null and d.kind == EnemyAttackData.Kind.CONE and not fx.element_set().mark_cone
+	return (on(fx) and d != null and d.kind == EnemyAttackData.Kind.CONE and not fx.element_set().mark_cone) or own_band(fx, d) != null
 
 
 static var _donuts := {}

@@ -48,18 +48,19 @@ across_offset = 70.0
 
 [sub_resource type="Resource" id="Q_claw_read_follow"]
 script = ExtResource("2_attack")
-kind = 3
-anim = &"attack"
-live_anim = &"l_claw"
+kind = 4
+anim = &"attack2"
+live_anim = &"l_leap"
 trigger_range = 220.0
-windup = 0.85
-radius = 230.0
-angle_degrees = 110.0
+windup = 0.61
+length = 300.0
+width = 110.0
 damage = 20
 cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
-strike_sfx = &"e_swing"
+strike_sfx = &"e_heavy"
+no_lane_flanks = true
 
 [sub_resource type="Resource" id="Q_claw_read_level"]
 script = ExtResource("lvl")
@@ -68,21 +69,22 @@ follow_by_level_gap = 0.4
 
 [sub_resource type="Resource" id="Q_claw_b"]
 script = ExtResource("2_attack")
-kind = 3
+kind = 4
 move_name = "앞발 할퀴기"
-anim = &"attack"
-live_anim = &"l_claw"
+anim = &"attack2"
+live_anim = &"l_leap"
 trigger_range = 220.0
-windup = 0.85
-radius = 230.0
-angle_degrees = 110.0
+windup = 0.61
+length = 300.0
+width = 110.0
 damage = 20
 cooldown = 1.6
 recovery = 1.0
 momentum_big = true
 bypass_cap = true
-strike_sfx = &"e_swing"
+strike_sfx = &"e_heavy"
 level_up = SubResource("Q_claw_read_level")
+no_lane_flanks = true
 
 [sub_resource type="Resource" id="Q_claw"]
 script = ExtResource("2_attack")
@@ -102,7 +104,28 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 chain_repeat = true
 follow_up = SubResource("Q_claw_b")
-follow_gap = 0.3
+follow_gap = 0.59
+
+[sub_resource type="Resource" id="Q_pounce_lead"]
+script = ExtResource("2_attack")
+kind = 4
+move_name = "앞발 할퀴기"
+counter_cue = true
+anim = &"attack2"
+live_anim = &"l_leap"
+trigger_range = 220.0
+windup = 0.61
+length = 300.0
+width = 110.0
+damage = 20
+cooldown = 1.6
+recovery = 0.35
+bypass_cap = true
+strike_sfx = &"e_heavy"
+chain_repeat = true
+follow_up = SubResource("Q_claw_b")
+follow_gap = 0.59
+no_lane_flanks = true
 
 [sub_resource type="Resource" id="Q_fold"]
 script = ExtResource("2_attack")
@@ -139,8 +162,8 @@ recovery = 0.4
 bypass_cap = true
 min_range = 280.0
 marks = SubResource("Acorns")
-follow_up = SubResource("Q_claw")
-follow_gap = 0.4
+follow_up = SubResource("Q_pounce_lead")
+follow_gap = 0.64
 draw_tags = PackedStringArray("multi")
 
 [sub_resource type="Resource" id="Phase_2"]
