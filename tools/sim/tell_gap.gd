@@ -23,6 +23,9 @@ var skips := {"pre": {}, "frenzy": {}}
 var _tell_at := -1
 ## 걷기: 대장이 공격 안 하고 걷는 동안(60px/s 넘게)의 초·거리, 예고 길이 합·수 (몸 동작이 빨라졌나).
 var walk := {"pre": Vector2.ZERO, "frenzy": Vector2.ZERO}
+## 몸 움직임 나누기 (초, 거리): 쉬는 중 = 걷기 / 따라붙는 내닫기 / 한 걸음(물러남·비켜서기) / 섬(60px/s 아래). own = 몸에 걸린 걷기 빠르기(초 × px/s).
+var moves := {"pre": {}, "frenzy": {}}
+var own := {"pre": Vector2.ZERO, "frenzy": Vector2.ZERO}
 var tell_sum := {"pre": Vector2.ZERO, "frenzy": Vector2.ZERO}
 var _plan_at := 0
 var _was := -1
@@ -56,8 +59,20 @@ func tick(list: Array, p: Player, dt: float) -> void:
 		basics[key] += int(boss.attack.last_struck != null and boss.attack.last_struck.has_meta(&"commander_basic"))
 	_hit_at = boss.attack.strikes
 	var a0 := boss.attack
-	if a0.state == EnemyAttack.State.READY and boss.velocity.length() > 60.0 and why != "묶임":
-		walk[key] += Vector2(dt, boss.velocity.length() * dt)
+	if a0.state == EnemyAttack.State.READY and why != "묶임":
+		var v := boss.velocity.length()
+		var kind := "섬"
+		if BossChaseDash.velocity_of(boss) != Vector2.INF:
+			kind = "내닫기"
+		elif boss.has_meta(BossFrameStep.STEP) or boss.has_meta(CommanderMovesActs.STEP):
+			kind = "한걸음"
+		elif v > 60.0:
+			kind = "걷기"
+		var m0: Vector2 = moves[key].get(kind, Vector2.ZERO)
+		moves[key][kind] = m0 + Vector2(dt, v * dt)
+		own[key] += Vector2(dt, CommanderMovesActs.own_speed(boss) * dt)
+		if v > 60.0:
+			walk[key] += Vector2(dt, v * dt)
 	if a0.state == EnemyAttack.State.WINDUP and a0.windup_serial != _tell_at:
 		_tell_at = a0.windup_serial
 		tell_sum[key] += Vector2(a0._windup_total, 1.0)
@@ -179,6 +194,6 @@ func line(tag: String) -> String:
 			stuck_real += int(float(x[1]) < 0.0 and (not x[2] or int(x[3]) <= 0))
 			tight = minf(tight, x[1])
 		out.append("%s %s" % [key, JSON.stringify({"sec": snappedf(windows[key], 0.1), "tells": r.size(), "over2": over, "most": most,
-			"strikes": strikes[key], "walk_s": snappedf(walk[key].x, 0.1), "walk_px": roundi(walk[key].y), "tell_s": snappedf(tell_sum[key].x, 0.01), "tell_n": int(tell_sum[key].y), "basics": basics[key], "basic_tells": basic_tells[key], "plans": plans[key], "skips": JSON.stringify(skips[key]).replace("{", "(").replace("}", ")"), "why": JSON.stringify(spent[key].keys().map(func(k: String) -> String: return "%s %.1f" % [k, spent[key][k]])),
+			"strikes": strikes[key], "own": snappedf(own[key].y / maxf(own[key].x, 0.01), 0.1), "moves": JSON.stringify(moves[key].keys().map(func(k: String) -> String: return "%s %.2f %.0f" % [k, moves[key][k].x, moves[key][k].y])), "walk_s": snappedf(walk[key].x, 0.1), "walk_px": roundi(walk[key].y), "tell_s": snappedf(tell_sum[key].x, 0.01), "tell_n": int(tell_sum[key].y), "basics": basics[key], "basic_tells": basic_tells[key], "plans": plans[key], "skips": JSON.stringify(skips[key]).replace("{", "(").replace("}", ")"), "why": JSON.stringify(spent[key].keys().map(func(k: String) -> String: return "%s %.1f" % [k, spent[key][k]])),
 			"no_walk": no_walk, "stuck": stuck, "stuck_nodash": stuck_real, "tight": snappedf(tight, 0.01) if r.size() > 0 else 99})])
 	return "[tell-gap] %s | %s" % [tag, " | ".join(out)]
