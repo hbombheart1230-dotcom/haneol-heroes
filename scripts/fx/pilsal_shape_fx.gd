@@ -18,6 +18,8 @@ const BOW := 45.0  # 획이 살짝 휜다
 ## 획 그림(wind_stroke)에서 먹이 찬 폭의 몫과 그 가운데 (그림 높이 몫): 먹을 판정 폭에 맞추고 가운데에 놓으려고 잰 값.
 const INK_K := 0.6
 const INK_MID := 0.36
+## 반쪽을 덮는 획은 그림의 굵은 가운데만 쓴다: 양 끝이 뾰족하면 물살·눈사태가 아니라 나뭇잎으로 보였다 (12-23 영상).
+const WALL_UV := Rect2(0.13, 0.0, 0.58, 1.0)
 const FROM := -640.0  # 밀려오기 시작하는 데 (줄 기준)
 const SLAM := 0.12  # 치는 순간 남은 길을 덮치는 시간
 const CREPT := 0.62  # 치기 전까지 온 몫
@@ -96,6 +98,8 @@ static func _make(e: Enemy, f: BossFrameData, wait: float) -> PilsalShapeFx:
 		var n := -aim.orthogonal()  # 그림의 v가 커지는 쪽 (ElementStrokeFx._draw)
 		fx.position = (s["a"] as Vector2) + aim * float(s["len"]) + n * w * (0.5 - INK_MID)
 		fx.twist_amp = float(s["bow"])
+		if f.pilsal_range_kind == PilsalRange.Kind.HALF:
+			fx.uv = WALL_UV
 		fx.delay = float(s["late"])
 		if not d.whole_fade:
 			(fx.material as ShaderMaterial).set_shader_parameter("noise_uv", StrokeReveal.data().noise_uv * 2.0)  # 큰 획: 갉는 결이 뭉툭하지 않게

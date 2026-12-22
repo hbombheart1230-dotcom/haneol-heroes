@@ -9,8 +9,8 @@
 script = ExtResource("1_s")
 body_tex = ExtResource("t_body")
 tint = Color(1, 1, 1, 1)
-tail_w = 0.75
-tip_w = 0.5
+tail_w = 0.95
+tip_w = 0.95
 under_bodies = true
 grow = 1.0
 tex_end = 0.92
