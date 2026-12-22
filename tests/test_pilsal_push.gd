@@ -111,7 +111,7 @@ func test_blast_moves_far_and_gives_control_back() -> void:
 		if i == 5:
 			assert_bool(player.is_invulnerable()).is_false()
 	assert_float(locked * DT).is_less_equal(0.35)
-	assert_float(player.hinder.blast.moved).is_equal_approx(420.0, 2.0)
+	assert_float(player.hinder.blast.moved).is_between(379.0, 421.0)  # 미끄러짐(40)은 거슬러 걸으면 준다
 	assert_int(player.health.current).is_equal(hp)
 	assert_bool(player.knock.active()).is_false()  # 쓰러짐·기절 없음
 	assert_float(player.walk_velocity().length()).is_greater(0.0)
@@ -127,6 +127,7 @@ func test_dash_does_not_erase_the_push() -> void:
 	assert_int(player.hinder.blast.starts).is_equal(0)
 	player.request_dash(Vector2.UP)  # 잇는 내닫기 = 기억만
 	_push(40)
+	assert_int(player.hinder.blast.phase).is_equal(HeroBlast.Phase.NONE)  # 내닫기가 남은 미끄러짐을 버림
 	assert_int(player.hinder.blast.starts).is_equal(1)
 	assert_float(player.hinder.blast.moved).is_greater(379.0)
 

@@ -32,6 +32,7 @@ static func request(p: Player, direction: Vector2) -> bool:
 	p._dash_tk = 1.0
 	ThrowHold.clear(p, true)  # 대시가 휘두름을 끊으면 느려짐·던지기 몸 돌림도 끝 (대시 뒤에 남지 않게)
 	p._glide_left = 0.0
+	p.hinder.blast.stop()  # 큰 밀기 끝 미끄러짐이 내닫기 뒤에 다시 흐르지 않게 (밀리는 중엔 위에서 기억만 하고 돌아감)
 	p._since_dash_start = 0.0
 	p._dash_start_pos = p.global_position
 	p._shoved.clear()
