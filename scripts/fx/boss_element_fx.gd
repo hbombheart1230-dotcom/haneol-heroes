@@ -109,9 +109,31 @@ static func fills_slam(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
 	return on(fx) and d != null and d.kind == EnemyAttackData.Kind.SLAM and d.impact_vfx == null
 
 
+static var _donuts := {}
+
+
+## 도넛 판정에 맞춘 사본 (SkillVfxData.donut_out, 12-22 메인): 화면 상한에 깎이면 고리가 통째로 안전한 안쪽에 그려졌다
+## (나팔·방울·징 160~320이 127~217). k = 맞는 순간 세기 (EnemyAttackFx.play가 반지름에 곱하는 값).
+static func donut_fit(v: SkillVfxData, d: EnemyAttackData, k: float) -> SkillVfxData:
+	if v == null or d == null or v.donut_out <= 0.0 or d.ring_inner <= 0.0 or d.kind != EnemyAttackData.Kind.SHOCKWAVE:
+		return v
+	var key := [v, k]
+	var out: SkillVfxData = _donuts.get(key)
+	if out == null:
+		out = v.duplicate() as SkillVfxData
+		out.fit_to_hit = true
+		out.fit_exact = true
+		out.fit_uncapped = true
+		out.art_fill = v.donut_out * maxf(k, 1.0)
+		_donuts[key] = out
+	return out
+
+
 ## 도넛 기술의 안전한 가운데를 비우나 (BossElementSet.donut_clear): 예고 자리 자국·친 뒤 자국을 안 깐다.
-static func clears_donut(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
-	return on(fx) and d != null and d.ring_inner > 0.0 and fx.element_set().donut_clear
+static func clears_donut(fx: EnemyFxSet, d: EnemyAttackData, drawn: SkillVfxData = null) -> bool:
+	if d == null or d.ring_inner <= 0.0:
+		return false
+	return (drawn != null and drawn.donut_out > 0.0) or (on(fx) and fx.element_set().donut_clear)
 
 
 ## 친 뒤 바닥 자국 (BossElementSet.late, 12-22 효과 볼륨): 바닥 층에 시차를 두고 깔림.

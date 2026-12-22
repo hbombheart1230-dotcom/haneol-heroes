@@ -218,7 +218,7 @@ static func strike(e: Enemy) -> void:
 	PilsalCam.boss_strike(e, d)  # 대장 필살 마지막 칼: 짧게 당김 (PilsalCamData, 예고 안 가림)
 	var fx := _fx_of(e)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
-	var i := pick(d, fx, EnemyFxSet.Slot.IMPACT)
+	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
 	if s == null and i == null and not BossElementFx.on(fx):  # 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
 		return
 	var origin := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
@@ -258,7 +258,7 @@ static func strike(e: Enemy) -> void:
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
 	play(BossBrush.adopt(i, fx), ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)
-	if fr and not d.spawn_on_strike and not BossElementFx.clears_donut(fx, d):
+	if fr and not d.spawn_on_strike and not BossElementFx.clears_donut(fx, d, i):
 		mark_telegraph(BossElementFx.mark(fx, fr), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
 
 

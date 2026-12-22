@@ -272,6 +272,9 @@ enum PieceMode { RADIAL, SCROLL }
 ## fit_exact 그림을 화면 상한에도 깎지 않고 붓 커지기도 안 한다 (판정 끝에 못박음, 딸린 심·잔향도): 깎이면 고리가 통째로 줄어 안전한 안쪽에 그려진다
 ## (모용희 눈보라 고리: 880이 세로 화면에서 약 494로 줄어 안쪽 260을 덮음, 12-22 메인).
 @export var fit_uncapped: bool = false
+## 0보다 크면: 도넛 판정(ring_inner > 0) 기술에 쓰일 때만 그림의 이 몫(칠해진 바깥, 반폭 = 1)을 판정 바깥 끝에 못박는다
+## (BossElementFx.donut_fit: 상한·커지기 없음, 예고 자리 바닥 자국도 안 깖). 꽉 찬 원에 쓰일 때는 그대로.
+@export var donut_out: float = 0.0
 ## 판정 끝 그림이 화면 상한에 막혀 판정보다 작게 그려질 때: 판정 둘레에 이 작은 그림을 edge_mark_spacing(px)마다 찍어
 ## 끝을 보인다 (크기 대신 겹; 강화 패 "넓은 진동·위엄" #229 — 금빛 단순 고리는 쓰지 않음). 비면 없음.
 @export var edge_mark_vfx: SkillVfxData
