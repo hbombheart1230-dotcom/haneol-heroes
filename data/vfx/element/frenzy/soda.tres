@@ -7,13 +7,13 @@
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_au")
-ink = Color(0.1, 0.08, 0.07, 0.95)
-main = Color(0.72, 0.34, 0.1, 0.92)
-light = Color(1, 0.72, 0.32, 1)
+ink = Color(0.175, 0.16, 0.155, 0.95)
+main = Color(0.95, 0.5, 0.14, 1)
+light = Color(1, 0.86, 0.5, 1)
 sparks = 1.0
-flow = 0.62
+flow = 0.8
 streak = 1.3
-smoke = 0.42
+smoke = 0.58
 size = Vector2(2.7, 1.4)
 
 [resource]
@@ -21,6 +21,6 @@ script = ExtResource("1_fe")
 aura = SubResource("Aura")
 under_alpha = 0.0
 burst_tex = ExtResource("t_burst")
-burst_tint = Color(0.72, 0.34, 0.1, 0.92)
+burst_tint = Color(0.9, 0.46, 0.13, 0.92)
 burst_thick = 0.12
 ring_color = Color(0.95, 0.5, 0.14, 0.95)

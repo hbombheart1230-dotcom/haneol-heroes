@@ -10,6 +10,8 @@ const POOL := preload("res://shaders/frenzy_pool.gdshader")
 ## 스프라이트 칸에서 몸이 차지하는 몫 (너비, 키)과 칸 가운데에서 발까지.
 const BODY := Vector2(0.42, 0.72)
 const FEET := 0.36
+## 결 크기의 기준 몸 키 (와키, 세계 px): 거인은 이 배만큼 결을 촘촘히 해 나무 둥치처럼 늘어나지 않게.
+const REF_H := 245.0
 
 ## 가벼운 길 (잡음 읽기 하나 줄임): 지금은 "낮음" 화질 설정이 게임에 없어 꺼져 있다 — 생기면 여기를 켠다.
 static var light := false
@@ -48,7 +50,7 @@ func _build() -> void:
 		FrenzyAuraData.Method.RISE:
 			_quad(RISE, Rect2(-b.x * data.size.x * 0.5, -b.y * data.size.y, b.x * data.size.x, b.y * (data.size.y + 0.08)), 1.0)
 		FrenzyAuraData.Method.GROUND:
-			_quad(POOL, Rect2(-b.x * 2.2, -b.x * 0.9, b.x * 4.4, b.x * 1.8), 1.0)
+			_quad(POOL, Rect2(-b.x * 2.2, -b.x * 0.9, b.x * 4.4, b.x * 1.8), 0.8)
 			_quad(RISE, Rect2(-b.x * data.size.x * 0.55, -b.y * data.size.y * 0.62, b.x * data.size.x * 1.1, b.y * data.size.y * 0.68), 0.8).set_shader_parameter("gap", 0.0)
 
 
@@ -63,6 +65,7 @@ func _material(sh: Shader, k: float) -> ShaderMaterial:
 	m.set_shader_parameter("sparks", data.sparks)
 	m.set_shader_parameter("smoke", data.smoke)
 	m.set_shader_parameter("thin", light)
+	m.set_shader_parameter("cells", clampf(body_of(enemy).y / REF_H, 0.8, 3.0))
 	m.set_shader_parameter("flow", data.flow)
 	m.set_shader_parameter("lean", data.lean)
 	m.set_shader_parameter("streak", data.streak)

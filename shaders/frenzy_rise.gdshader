@@ -17,6 +17,8 @@ uniform float level = 1.0;
 // 먹 몫 (0 = 원소색이 주, 0.4 = 먹 연기에 원소색 결), 결 사이 비침 (0 = 다 비침).
 uniform float smoke = 0.0;
 uniform float gap = 0.38;
+// 결 크기를 몸 크기와 무관하게: 거인이면 칸이 커진 만큼 결을 촘촘히.
+uniform float cells = 1.0;
 uniform bool thin = false;
 
 float hash(vec2 p) {
@@ -32,9 +34,11 @@ void fragment() {
 	// 물방울 꼴: 발치에서 벌어졌다가 머리 위로 모인다 (차오르는 동안은 낮게)
 	float hh = h / mix(0.4, 1.0, level);
 	float w = hh < 0.24 ? 0.40 + 0.36 * sqrt(hh / 0.24) : 0.76 * (1.0 - pow(clamp((hh - 0.24) / 0.76, 0.0, 1.0), 1.5));
-	float fine = texture(noise_tex, vec2(x * 0.85 * streak + 0.2, h * 0.16 - t * 0.75)).r;
-	float hair = thin ? fine : texture(noise_tex, vec2(x * 0.3 * streak + 0.7, h * 0.09 - t * 0.5)).r;
-	float lick = texture(noise_tex, vec2(x * 0.42 + 0.1, h * 0.3 - t * 0.62)).r;
+	COLOR = vec4(0.0);
+	if ((w - abs(x)) / 0.38 + 1.4 + 0.8 * h > 0.0 || sparks > 0.0) {  // 기운이 닿을 수 없는 자리는 잡음을 안 읽는다 (칸의 3할쯤)
+	float fine = texture(noise_tex, vec2(x * 0.85 * cells * streak + 0.2, h * 0.16 * cells - t * 0.75)).r;
+	float hair = thin ? fine : texture(noise_tex, vec2(x * 0.3 * cells * streak + 0.7, h * 0.09 * cells - t * 0.5)).r;
+	float lick = texture(noise_tex, vec2(x * 0.42 * cells + 0.1, h * 0.3 * cells - t * 0.62)).r;
 	float br = (hair + fine) * 0.5;
 	float e = (w - abs(x)) / 0.38 + (lick - 0.5) * (2.0 + 1.6 * h) + (br - 0.5) * 0.8;  // 0 = 가장자리, 안으로 커짐. lick이 위로 핥는 혀
 	float a = smoothstep(0.0, 0.42, e) * smoothstep(0.0, 0.12, h - 0.09 * x * x) * (1.0 - smoothstep(0.86, 1.0, h));
@@ -54,4 +58,5 @@ void fragment() {
 		a = max(a, s);
 	}
 	COLOR = vec4(col, a * strength * level);
+	}
 }
