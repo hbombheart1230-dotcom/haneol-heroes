@@ -73,15 +73,19 @@ func test_stroke_sweeps_hit_edge() -> void:
 		assert_float(fx[0].width).is_greater(last_w * 1.15)
 		last_w = fx[0].width
 		var half := deg_to_rad(d.angle_degrees) * 0.5
-		var reach := fx[0].point(1.0).length() + fx[0].width * 0.5  # 타마다 굵고 멀리 (넓이는 아님: 셋째 60도 부채는 맞는 넓이 자체가 둘째보다 작다)
-		assert_float(reach).is_greater(last_reach * 1.15)
-		last_reach = reach
-		for i in range(7 if fx[0].lead > 0.0 else 0, 11):  # 셋째(좁고 먼 부채)는 앞 몫이 몸 앞에서 뻗어 나감
-			var at := fx[0].point(i / 10.0)
-			assert_float((at.length() + fx[0].width * s.grow * 0.5) / d.radius).is_between(0.95, 1.001)
-			assert_float(absf(Vector2.DOWN.angle_to(at))).is_less_equal(half + 0.01)
-		assert_float(Vector2.DOWN.angle_to(fx[0].point(1.0))).is_equal_approx(float(d.sweep_side) * half, 0.01)
-		assert_float(Vector2.DOWN.angle_to(fx[0].point(0.0)) * float(d.sweep_side)).is_less(0.01)
+		var tip := fx[0].point(1.0)
+		if d.angle_degrees <= s.lead_deg:  # 셋째 (좁고 멀리): 몸 앞에서 맞는 끝까지 터져 나감
+			assert_float(fx[0].point(0.0).length()).is_less(d.radius * 0.1)
+			assert_float(fx[0].width).is_equal_approx(d.radius * s.lead_width, 0.5)
+			assert_float(tip.length()).is_equal_approx(d.radius, 0.5)
+			assert_float(absf(Vector2.DOWN.angle_to(tip))).is_less(half)
+		else:  # 첫째·둘째: 바깥 끝을 따라 시작 각 → 끝 각
+			for i in 11:
+				var at := fx[0].point(i / 10.0)
+				assert_float((at.length() + fx[0].width * s.grow * 0.5) / d.radius).is_between(0.95, 1.001)
+				assert_float(Vector2.DOWN.angle_to(at)).is_equal_approx(float(d.sweep_side) * lerpf(-half, half, i / 10.0), 0.01)
+		assert_float(d.radius).is_greater(last_reach * 1.15)  # 타마다 굵고 멀리
+		last_reach = d.radius
 		fx[0]._t = s.start_age()
 		assert_float(fx[0].tail()).is_equal(0.0)
 		fx[0]._t = s.draw_on

@@ -17,7 +17,7 @@ var side := 1.0
 var spiral_in := 0.86
 var spiral_out := 1.06
 var width := 64.0
-## 뻗기 시작하는 반지름 몫 (ElementStrokeData.lead_deg, 0 = 없음).
+## 0보다 크면 바깥으로 터져 나가는 획, 휘는 각 rad (ElementStrokeData.lead_deg, 0 = 없음).
 var lead := 0.0
 var delay := 0.0
 ## 쓸어 가는 각을 옮김 (rad, 뒤따르는 획의 엇갈린 끝).
@@ -67,7 +67,10 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		if d.edge_arc:
 			fx.spiral_in = 1.0
 			fx.spiral_out = 1.0
-			fx.lead = d.lead_from if deg <= d.lead_deg else 0.0
+			if deg <= d.lead_deg:
+				fx.lead = d.lead_bend
+				fx.width = p_radius * d.lead_width
+				fx.radius = p_radius
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5
@@ -225,10 +228,8 @@ func point(p: float) -> Vector2:
 
 ## 부채 호 위의 자리 (straighten 전).
 func _arc(p: float) -> Vector2:
-	if lead > 0.0:  # 좁고 먼 부채: 몸 가까이 → 바깥 끝 (옆 선 밖으로 안 나가게 굵기만큼 안쪽에서 시작)
-		var rk := lerpf(lead, 1.0, StrokeReveal.ease_out(p))
-		var inset := minf(width * 0.4 / (radius * rk), half) * (1.0 - p)
-		return Vector2.from_angle(dir.angle() + side * (lerpf(-half, half, p) + inset)) * radius * rk
+	if lead > 0.0:  # 좁고 먼 부채: 몸 앞 → 바깥 끝으로 터져 나감
+		return Vector2.from_angle(dir.angle() + side * lerpf(-lead, lead, p)) * radius * lerpf(0.06, 1.0, p)
 	var a := dir.angle() + shift + moved(p) + side * lerpf(-half, half, p)
 	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p)
 
@@ -242,7 +243,7 @@ func clear_mul(at: Vector2, hero_at: Vector2) -> float:
 
 ## 길 따라 굵기 몫: 꼬리는 가늘게 시작, 끝은 날카롭게.
 func profile(u: float) -> float:
-	return lerpf(data.tail_w, 1.0, smoothstep(0.0, 0.35, u)) * lerpf(1.0, data.tip_w, smoothstep(0.7, 1.0, u))
+	return lerpf(data.tail_w * (0.5 if lead > 0.0 else 1.0), 1.0, smoothstep(0.0, 0.35, u)) * lerpf(1.0, maxf(data.tip_w, 0.75) if lead > 0.0 else data.tip_w, smoothstep(0.7, 1.0, u))
 
 
 ## 기다리던 예고가 끊겼나 (아직 안 나온 줄만).
