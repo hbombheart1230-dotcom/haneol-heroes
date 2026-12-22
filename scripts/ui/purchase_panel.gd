@@ -63,7 +63,7 @@ func _vp() -> Vector2:
 
 func panel_rect() -> Rect2:
 	var vp := _vp()
-	var h := 660.0 + (WAIT_H if condition != "" else 0.0)
+	var h := 712.0 + (WAIT_H if condition != "" else 0.0)  # 셋째 줄과 가격 줄이 겹치지 않는 높이 (12-22 그림)
 	return Rect2(36, vp.y * 0.5 - h * 0.5, vp.x - 72, h)
 
 

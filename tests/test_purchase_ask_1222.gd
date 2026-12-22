@@ -71,7 +71,7 @@ func test_expedition_not_ready_shows_condition_then_says_it_after_buying() -> vo
 	_buy(sel)
 	assert_bool(sel.purchase_panel.visible).is_false()
 	assert_str(sel.notice).contains("먼저 깨야")
-	assert_float(tall).is_greater(660.0)
+	assert_float(tall).is_greater(712.0)
 
 
 func test_expedition_ready_has_no_condition_and_stays_after_buying() -> void:
