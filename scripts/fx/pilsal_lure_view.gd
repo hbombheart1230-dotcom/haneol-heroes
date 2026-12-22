@@ -85,6 +85,7 @@ func _draw() -> void:
 ## 몸 위: 겨눔 획 · 영웅을 가려 주는 앞쪽 대숲 (옅게) · 박힌 대숲 (대장 몸 위, 물린 것이 보이게).
 func _draw_top() -> void:
 	var f := _fade()
+	var m := AnswerMark.DEFAULT
 	var p := _hero()
 	for i in spots.size():
 		if i == _bite:
