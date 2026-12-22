@@ -35,7 +35,7 @@ func _attacks(d: EnemyData) -> Array:
 ## 양옆 띠를 쓰는 대장급은 모두 그을 띠 그림이 있다.
 func test_every_flanked_commander_has_a_band_picture() -> void:
 	var fl := load("res://data/combat/lane_flanks.tres") as BossMarkData
-	assert_bool(fl.band_fx).is_true()
+	assert_bool(fl.band_fx).is_false()  # 그림이 정해질 때까지 끔 (12-22: 붓 획 줄이 빗살처럼 보임)
 	for id: String in FLANKED:
 		var d := _e(id)
 		assert_object(d.boss_feel.lane_flanks).override_failure_message(id).is_same(fl)
