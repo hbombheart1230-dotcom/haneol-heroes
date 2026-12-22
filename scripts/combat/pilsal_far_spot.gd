@@ -1,7 +1,7 @@
 class_name PilsalFarSpot
 extends RefCounted
 ## 필살 답 물체를 대장에게서 멀리 놓을 자리 (순수 계산, 12-22 사용자 "그냥 뚜까패다보면 얻어걸림" → 답 물체는 대장 곁에 두지 않는다).
-## from에서 dir 쪽 px에 가장 가까운 자리: 걸을 수 있는 곳 · 단단한 소품 밖 · 대장에게서 min_boss 넘게 · (view가 있으면) 보이는 화면 안.
+## from에서 dir 쪽 px에 가장 가까운 자리: 걸을 수 있는 곳 · 단단한 소품 밖 · 대장에게서 min_boss 넘게 · (view가 있으면) 보이는 화면 안 · 거인 몸 그림 뒤가 아닌 곳.
 
 const TURN := 15.0
 const SCALES: Array[float] = [1.0, 0.85, 1.15, 0.7]
@@ -35,7 +35,7 @@ static func _scan(from: Vector2, dir: Vector2, px: float, min_boss: float, view:
 		for side: float in ([1.0] if i == 0 else [1.0, -1.0]):
 			for k in SCALES:
 				var at := from + face.rotated(deg_to_rad(i * TURN * side)) * px * k
-				if at.distance_to(s.boss) >= min_boss and WalkArea.contains(s.area, at) and not s.bumps(from, at) \
+				if at.distance_to(s.boss) >= min_boss and WalkArea.contains(s.area, at) and not s.bumps(from, at) and not s.hidden(at) \
 						and (not view.has_area() or view.has_point(at)) and (not walker.is_finite() or clear_walk(walker, at, s)):
 					return at
 	return Vector2.INF
