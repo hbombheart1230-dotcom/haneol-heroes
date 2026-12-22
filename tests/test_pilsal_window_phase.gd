@@ -118,6 +118,7 @@ func test_lines_crossed_in_the_earned_groggy_wait_too() -> void:
 	for to: float in [0.6, 0.45]:
 		var bad := PackedStringArray()
 		var seen := 0
+		var slow := 0.0
 		for d in _bosses():
 			var b := _open(d)
 			if not _waiting(b):
@@ -145,15 +146,17 @@ func test_lines_crossed_in_the_earned_groggy_wait_too() -> void:
 			if now - t0 < d.boss_feel.frame.groggy_time - 0.2:
 				bad.append("%s 그로기 %.1f초 (제 길이 %.1f)" % [d.id, now - t0, d.boss_feel.frame.groggy_time])
 			var went := false
-			for i in 300:
+			var end := now
+			for i in 600:  # 하던 공격 사슬은 끝까지 치고 넘어간다 (구루시마가 가장 길다)
 				_step(b)
 				if (to < 0.5 and BossFrenzyRoar.roaring(b)) or (to >= 0.5 and b.phase_invuln > 0.0):
 					went = true
+					slow = maxf(slow, now - end)
 					break
 			if not went and (to < 0.5 or not d.phases.is_empty()):
-				bad.append("%s 그로기 뒤에도 안 넘어감" % d.id)
+				bad.append("%s 그로기 뒤에도 안 넘어감 (공격 상태 %d 이어치기 %s 필살 %d)" % [d.id, b.attack.state, b.attack.is_chaining(), BossBigBeat.of(b).state])
 			_drop()
-		print("[window-groggy] %.2f까지: %d 대장" % [to, seen])
+		print("[window-groggy] %.2f까지: %d 대장, 그로기 뒤 가장 늦게 %.1f초" % [to, seen, slow])
 		assert_int(seen).is_greater_equal(10)
 		assert_array(bad).override_failure_message("%.2f: %s" % [to, ", ".join(bad)]).is_empty()
 
