@@ -10,6 +10,9 @@ extends RefCounted
 const DIRS := 24
 const STEP := 6.0
 const MAX_DIST := 480.0
+## 실제 걸음 / 영웅 걷는 속도 — 시범(8eeda3e, 구루시마 2판)에서 걷는 틱의 실제 이동이 move_speed의 0.54~0.61 (휘두름 느려짐·가속·조류 등).
+## 걷기 시간 셈을 실제 걸음에 맞춘 값 [로그, 판마다 walk_px/walk_want_px로 계속 확인].
+const WALK_EFF := 0.55
 ## 경계에서 더 걸어 나가는 여유 (px) [짐작].
 const MARGIN := 10.0
 ## 걷기 판단 여유 (초) [짐작].
@@ -45,7 +48,7 @@ static func _in_any(others: Array, q: Vector2) -> bool:
 
 ## 걸어 나가는 데 드는 시간 (초).
 static func need_time(dist: float, speed: float, accel: float) -> float:
-	return (dist + MARGIN) / maxf(speed, 1.0) + accel
+	return (dist + MARGIN) / maxf(speed * WALK_EFF, 1.0) + accel
 
 
 ## 순수 판단 (시험·결정 둘 다): {"plan": "walk"|"dash", "dir", "dist", "slack"}. slack = 남은 예고 − 걷기 시간.
