@@ -24,6 +24,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	BotMetrics.sample(list, boss, now)
 	BotFloorLog.tick(bot, boss, DT)
 	BotPilsalLog.tick(boss, now)
+	BotGroggyLog.tick(boss, p, now)
 	var seen := BotEyes.update(bot, list, now)
 	var off := boss != null and BotAnswer.hands_off(boss, p, now)
 	if boss:

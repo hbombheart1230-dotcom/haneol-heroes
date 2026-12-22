@@ -53,6 +53,7 @@ static func begin(bot: BossSim) -> void:
 	_late_on = false
 	BotFloorLog.reset()
 	BotPilsalLog.reset()
+	BotGroggyLog.reset()
 	_wpos = Vector2.INF
 	_wtag = ""
 	_player = bot.player
@@ -256,6 +257,7 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["pilsal"] = BotAnswer.report()
 	d["floor"] = BotFloorLog.report()
 	d["pilsal_cut"] = BotPilsalLog.report()
+	d["groggy"] = BotGroggyLog.report(not (is_instance_valid(_boss) and _boss.health and not _boss.health.is_dead()))
 	d["floor_see"] = BotFloorSee.c
 	d["by_attack"] = _att
 	d["seq"] = _seq

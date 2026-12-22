@@ -239,6 +239,25 @@ func test_reader_known_only_after_one_second() -> void:
 	sim.free_all()
 
 
+## 무력화의 까닭 (12-23 메인: 기세가 손들에게 얼마나 나오나): 기세가 걸려 있으면 기세, 아니면 가까운 일, 그로기가 아니면 휘청.
+func test_groggy_source() -> void:
+	assert_str(BotGroggyLog.source(false, true, 0.0, 0.0, 0.0)).is_equal("stagger")
+	assert_str(BotGroggyLog.source(true, true, 0.0, 0.0, 0.0)).is_equal("momentum")
+	assert_str(BotGroggyLog.source(true, false, 0.5, 9.0, 9.0)).is_equal("answer")
+	assert_str(BotGroggyLog.source(true, false, 9.0, 0.2, 9.0)).is_equal("dodge_last")
+	assert_str(BotGroggyLog.source(true, false, 9.0, 9.0, 0.9)).is_equal("banner")
+	assert_str(BotGroggyLog.source(true, false, 9.0, 9.0, 9.0)).is_equal("other")
+	var sim := _scene()
+	await sim.setup(_elite(), 11)
+	BotGroggyLog.reset()
+	BotGroggyLog.tick(sim.boss, sim.player, 1.0)  # 틀 없는 적에서도 돌아야 한다
+	sim.boss.set_meta(BossBreak.COUNT, 1)
+	BotGroggyLog.tick(sim.boss, sim.player, 1.1)
+	assert_int(int(BotGroggyLog.report(false)["n"]["stagger"])).is_equal(1)
+	sim.boss.remove_meta(BossBreak.COUNT)
+	sim.free_all()
+
+
 ## astra 2차 작은 것: 단계 넘김이 걸려만 있는 것은 phase가 아니다 (phase_wait), 이름이 그대로 까닭으로 간다.
 func test_pilsal_cut_phase_wait() -> void:
 	assert_str(BotPilsalLog.cause(true, "phase_wait")).is_equal("phase_wait")

@@ -126,7 +126,7 @@ def cell(games, hand, det_run=False):
         ok_known=sum(q['per']['known_ok'] for q in ps) if per else sum(okp(q) for q in ps if q.get('known', 0) > 0), pil_hits=pil_hits, per=per, mix=mix,
         fail_known=sum(q['per']['known_fail'] + q['per']['known_none'] for q in ps) if per else None,
         still=(sum(q.get('still_hold', 0) for q in ps), sum(q.get('still_release', 0) for q in ps)),
-        solve=[sum(s[i] for s in sv) for i in range(3)] if all(sv) else None,
+        solve=[sum(s[i] for s in sv) for i in range(3)] if all(sv) else None, grog=grog(b),
         cut=cuts(b), bad=bad, wins=[g['result'] == 'WIN' for _, g in sorted(games.items()) if 'result' in g],
         ok=sum(p.get('ok', 0) + p.get('c_ok', 0) for p in ps), fail=sum(p.get('fail', 0) + p.get('c_miss', 0) for p in ps),
         kind=(ps[0].get('kind', '?') if ps else '?'),
@@ -150,6 +150,22 @@ def cuts(b):
     full = sum(1 for x in b for q in x['pilsal_cut'].get('cuts', []) if q[2] == 'stagger' and q[5] >= 0.9 or q[2] == 'stagger' and q[6] > 0)
     return dict(games=sum(1 for x in b if x['pilsal_cut'].get('cut', 0) > 0), n=sum(x['pilsal_cut'].get('n', 0) for x in b),
         cut=sum(x['pilsal_cut'].get('cut', 0) for x in b), why=dict(why), stag_in=sum(x['pilsal_cut'].get('stag_in', 0) for x in b), full=full)
+
+
+def grog(b):
+    if not all('groggy' in x for x in b):
+        return None
+    out = dict(n=defaultdict(int), hp=defaultdict(float), big=0, dash_in=0, stack=0, gap=[0.0, 0])
+    for x in b:
+        q = x['groggy']
+        for k, v in q['n'].items():
+            out['n'][k] += v
+        for k, v in q['hp'].items():
+            out['hp'][k] += v
+        for k in ('big', 'dash_in', 'stack'):
+            out[k] += q[k]
+        out['gap'][0] += q['gap'][0]; out['gap'][1] += q['gap'][1]
+    return out
 
 
 def read(c, drop=-1):
@@ -198,6 +214,21 @@ def readers(table, order):
     for boss in order:
         cs = ["%s %d/%d/%d" % (h, *table[boss][h]['solve']) for h in HANDS if table[boss].get(h) and table[boss][h]['solve']]
         print("- %s: %s" % (boss, " | ".join(cs) if cs else "셈 없음"))
+
+
+def groggy(table, order):
+    """무력화를 어디서 얻었나 (BotGroggyLog): 판당 수와 그동안 깎인 대장 체력 몫, 까닭별. 기세 칸: 큰 수가 친 수 가운데 읽기 창 안에 내닫은 수 · 칸이 찬 수."""
+    if not any(c.get('grog') for boss in order for c in table[boss].values()):
+        return
+    print("\n## 무력화 (판당 수 · 그동안 깎인 대장 체력 몫) — momentum 기세 · answer 필살 답 · dodge_last 필살 마지막 칼 피함 · banner 군기 · other · stagger 휘청(배율 없음) | 기세 칸: 큰 수 친 수/판 · 읽기 창 안 내닫기 · 칸 참 · 칠 때 내닫은 지 평균 초")
+    for boss in order:
+        for h in HANDS:
+            g = table[boss].get(h, {}).get('grog')
+            if not g:
+                continue
+            n = table[boss][h]['n']
+            src = " · ".join("%s %.1f번 %.0f%%" % (k, g['n'].get(k, 0) / n, 100.0 * g['hp'].get(k, 0) / n) for k in ["momentum", "answer", "dodge_last", "banner", "other", "stagger"] if g['n'].get(k))
+            print("- %s %s: %s | 큰 수 %.1f · 창 안 내닫기 %.1f · 칸 참 %.1f · 평균 %.2f초" % (boss, h, src or "없음", g['big'] / n, g['dash_in'] / n, g['stack'] / n, g['gap'][0] / max(g['gap'][1], 1)))
 
 
 def selftest():
@@ -269,6 +300,7 @@ def main():
                 (" (끊김 %d)" % c['timeout']) if c['timeout'] else "", c['secs'], c['hits'], c['fl_dmg'], c['fl_hit'], c['hp'], fz, top,
                 c['win_n'], c['known'], c['ok_blind'], c['ok_known'], c['fail'], c['pil_hits'], c['kind'], note))
     readers(table, order)
+    groggy(table, order)
     print("\n## 읽기 (16.4)")
     for boss in order:
         v, votes, steady = verdict(table[boss])
