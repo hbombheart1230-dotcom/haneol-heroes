@@ -247,7 +247,7 @@ func test_automatic_casts_are_not_hands() -> void:
 	assert_float(PilsalCounterAnswer.since_hand(player, t)).is_equal(0.0)
 
 
-## 굳을 때 글이 답과 같은 말을 한다: 받아칠 수 있으면 '참아라', 서둘렀거나 다른 대장이면 '내달려라'.
+## 굳을 때 글이 답과 같은 말을 한다: 받아칠 수 있으면 '참아라', 서둘렀으면 그 까닭까지, 다른 대장이면 '내달려라'.
 func test_lock_text_matches_the_answer() -> void:
 	var e := sp.spawn_at(BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData), Vector2.ZERO)
 	e.set_physics_process(false)
@@ -255,4 +255,15 @@ func test_lock_text_matches_the_answer() -> void:
 	e.set_meta(PilsalCounterAnswer.ON, true)
 	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("참아라")
 	e.set_meta(PilsalCounterAnswer.SPENT, true)
-	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("내달려라")
+	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("서둘렀다 — 내달려라")
+
+
+## 안내 글은 필살이 걸릴 때가 아니라 마지막 칼 예고에서 센다 (걸릴 때는 이름 외침이 지움).
+func test_hint_waits_for_the_last_blade() -> void:
+	_hero("yi_sun_sin")
+	var e := _boss()
+	assert_int(int(e.get_meta(BossPilsalAnswer.HINTS, 0))).is_equal(0)
+	PilsalCounterAnswer.tick(e)
+	assert_int(int(e.get_meta(BossPilsalAnswer.HINTS, 0))).is_equal(1)
+	PilsalCounterAnswer.tick(e)
+	assert_int(int(e.get_meta(BossPilsalAnswer.HINTS, 0))).is_equal(1)

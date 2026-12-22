@@ -98,7 +98,8 @@ static func tick(e: Enemy) -> void:
 			v.lock()
 		if Feedback.instance:
 			Feedback.instance.play(&"gugak_buk", 0.0, 1.1)  # 굳음: 북 한 번 (지금 내달아라)
-		BigBeatCueView.stagger(e, PilsalCounterAnswer.lock_text(e), 0.8, 84, 0.2)  # 12-17 검토 둘 다: 굳을 때 무엇을 할지 글로 (빨강 아님)
+		var word := PilsalCounterAnswer.lock_text(e)
+		BigBeatCueView.stagger(e, word, 0.8, 84 if word.length() < 6 else PilsalCounterAnswer.LONG_PX, 0.2)  # 12-17 검토 둘 다: 굳을 때 무엇을 할지 글로 (빨강 아님)
 
 
 ## 지금 굳힌다 (PilsalLateBlow: 접히는 필살의 늦은 타).
