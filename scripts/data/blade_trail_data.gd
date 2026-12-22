@@ -11,6 +11,8 @@ extends Resource
 ## 적 id → heroes와 같은 칸 (bone·tip·color·edge·rim_ink·blade_share·life) + "lead"·"after": 예고 끝 몇 초 전부터 친 뒤 몇 초까지 그림
 ## (EnemyBladeTrail, 스위치 '대장 원소' 새로만, 12-20 와키 바람).
 @export var enemies: Dictionary = {}
+## 한 번 휘두르면 획은 하나 (12-22 메인): 제 그림(휘두름·맞닿음·원소 획)이 있는 공격에는 적 칼끝 띠를 그리지 않는다 — 그림 없는 평타에서만.
+@export var enemies_only_plain: bool = true
 ## 점 하나가 남는 시간(초) — 띠 길이. 점 사이 최소 거리(px).
 @export var life: float = 0.22
 @export var min_step: float = 6.0
