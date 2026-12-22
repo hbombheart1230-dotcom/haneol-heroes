@@ -1,6 +1,6 @@
 class_name EnemyBladeTrail
 extends Node
-## 적장 칼끝 붓 띠 (12-20 메인, 스위치 '대장 원소' 새로): 실시간 3D 적(EnemySprite3D 리그)의 손뼈 + 칼끝을 영웅과 같은 BladeTrailFx로 그린다.
+## 적장 칼끝 붓 띠 (12-20 메인): 실시간 3D 적(EnemySprite3D 리그)의 손뼈 + 칼끝을 영웅과 같은 BladeTrailFx로 그린다.
 ## 예고 중에는 그리지 않고, 실제로 휘두르는 구간만 — 예고 끝 lead초 전부터 친 뒤 after초까지 (BladeTrailData.enemies[적 id]).
 ## BladeTrailFx API는 그대로 쓴다 (영웅 attach 대신 같은 칸을 적 설정으로 채움). 적 id가 늘면 데이터만 적는다.
 
@@ -14,7 +14,7 @@ var after := 0.18
 
 ## 예고 시작에 부른다: 붙어 있지 않으면 붙인다 (적 id가 enemies에 있고 3D 리그가 있을 때만). 붙었으면 그 띠.
 static func ensure(p_e: Enemy) -> EnemyBladeTrail:
-	if p_e == null or p_e.data == null or not BossElementSwitch.is_on() or not BladeTrailFx.enabled:
+	if p_e == null or p_e.data == null or not BladeTrailFx.enabled:
 		return null
 	var held := MetaRef.live(p_e, META) as EnemyBladeTrail
 	if held != null:

@@ -309,6 +309,7 @@ static func _grain(to: SkillVfxData, main: SkillVfxData) -> void:
 	to.paint_from = main.paint_from
 	to.paint_out = main.paint_out
 	to.paint_spiral = main.paint_spiral
+	to.whole_fade = main.whole_fade  # 통째 사라짐 (12-22): 겹도 같이
 	if main.has_meta(BossElementSet.KEEP_SIZE):  # 그림 그대로 둔 것: 겹도 원래 크기
 		to.set_meta(BossElementSet.KEEP_SIZE, true)
 	if main.has_meta(BossElementSet.OWN_COLOUR):  # 원소 새 그림: 겹도 제 색

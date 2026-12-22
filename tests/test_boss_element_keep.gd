@@ -4,26 +4,31 @@ extends GdUnitTestSuite
 ## 스위치 지금이면 아무것도 바뀌지 않는다. 등급은 획 수·가루 수로만 (보통 3단 < 어려움·지옥 4단).
 
 const SETS := {
-	"shimazu": ["fire", "res://assets/vfx/enemy/shimazu_hero/cut.png"],
-	"galohan": ["earth", "res://assets/vfx/enemy/galohan_hero/chop.png"],
-	"oshiwake": ["iron", "res://assets/vfx/enemy/oshiwake_hero/cut.png"],
-	"tsushima": ["powder", "res://assets/vfx/enemy/tsushima_hero/sweep.png"],  # 소다
+	"shimazu": ["fire", ""],
+	"galohan": ["earth", ""],  # 12-21 2차: 남기는 그림 없음 (도끼·올가미도 새 그림)
+	"oshiwake": ["iron", ""],
+	"tsushima": ["powder", ""],  # 소다
 }
 const STROKES := ["element/fire_stroke", "element/earth_stroke", "element/earth_dust", "element/iron_stroke", "element/powder_stroke",
 	"shimazu/fire/fire_stroke", "shimazu/fire/siege_ring", "shimazu/fire/planks_ring", "shimazu/fire/burst", "shimazu/fire/crescent",
-	"shimazu/fire/aura", "galohan/earth/earth_stroke", "galohan/earth/earth_dust", "galohan/earth/hoof_ring", "galohan/earth/ground_burst",
+	"shimazu/fire/aura", "galohan/earth/earth_stroke", "galohan/earth/earth_dust", "galohan/earth/hoof_ring", "galohan/earth/ground_burst", "galohan/earth/chop", "galohan/earth/lasso", "shimazu/fire/cut", "shimazu/fire/slash", "shimazu/fire/break_ring", "shimazu/fire/post", "oshiwake/iron/cut", "soda/powder/sweep", "soda/powder/sweep_mark",
 	"oshiwake/iron/iron_stroke", "oshiwake/iron/gong_ring", "oshiwake/iron/ground_burst", "oshiwake/iron/arrow_ring", "oshiwake/iron/wall",
 	"oshiwake/iron/burst", "oshiwake/iron/aura", "oshiwake/iron/crescent",
+	"shimazu/fire/rush_band", "galohan/earth/ride", "shimazu/fire/scorch",
 	"soda/powder/powder_stroke", "soda/powder/smoke_ring", "soda/powder/jar_ring", "soda/powder/burst", "soda/powder/crescent", "soda/powder/aura"]
 ## 새 그림 (12-21 사용자: 적장은 사임당식에 맞는 새 그림) — 원래 그림 → 새 그림.
 const NEW_ART := {
 	"shimazu": {
 		"res://assets/vfx/enemy/shimazu_hero/siege.png": "res://assets/vfx/enemy/shimazu/fire/siege_ring.png",
 		"res://assets/vfx/enemy/shimazu_hero/planks_ring.png": "res://assets/vfx/enemy/shimazu/fire/planks_ring.png",
+		"res://assets/vfx/enemy/shimazu_hero/cut.png": "res://assets/vfx/enemy/shimazu/fire/cut.png",
+		"res://assets/vfx/enemy/shimazu_hero/post.png": "res://assets/vfx/enemy/shimazu/fire/post.png",
 	},
 	"galohan": {
 		"res://assets/vfx/enemy/galohan_hero/hoof.png": "res://assets/vfx/enemy/galohan/earth/hoof_ring.png",
 		"res://assets/vfx/enemy/galohan_hero/ground.png": "res://assets/vfx/enemy/galohan/earth/ground_burst.png",
+		"res://assets/vfx/enemy/galohan_hero/chop.png": "res://assets/vfx/enemy/galohan/earth/chop.png",
+		"res://assets/vfx/enemy/galohan_hero/lasso.png": "res://assets/vfx/enemy/galohan/earth/lasso.png",
 	},
 	"oshiwake": {
 		"res://assets/vfx/enemy/oshiwake_hero/gong_ring.png": "res://assets/vfx/enemy/oshiwake/iron/gong_ring.png",
@@ -37,16 +42,6 @@ const NEW_ART := {
 	},
 }
 
-var _was := false
-
-
-func before_test() -> void:
-	_was = BossElementSwitch.is_on()
-
-
-func after_test() -> void:
-	BossElementSwitch.set_on(_was)
-
 
 func _fx(boss: String) -> EnemyFxSet:
 	return load("res://data/vfx/enemy/%s_fx.tres" % boss) as EnemyFxSet
@@ -54,6 +49,7 @@ func _fx(boss: String) -> EnemyFxSet:
 
 func _vfx(tex: Texture2D) -> SkillVfxData:
 	var v := SkillVfxData.new()
+	v.ramp = VfxRamp.new()  # 원래 그림 띠 (새 그림이면 비워져야 함)
 	v.decal = tex
 	v.decal_size = 333.0
 	v.decal_time = 0.77
@@ -68,14 +64,14 @@ func test_sets_keep_art() -> void:
 		assert_str(String(fx.element.element)).is_equal(SETS[boss][0])
 		assert_bool(fx.element.keep_art).override_failure_message(boss).is_true()
 		assert_object(fx.element.gather).is_not_null()
-		BossElementSwitch.set_on(true)
 		assert_bool(BossElementFx.keeps_art(fx)).is_true()
 
 
 ## 남기는 그림: 같은 텍스처·크기·시간·빛, 결만 더해짐. 사본은 한 번만.
 func test_kept_art_only_gains_grain() -> void:
-	BossElementSwitch.set_on(true)
 	for boss: String in SETS:
+		if SETS[boss][1] == "":
+			continue
 		var fx := _fx(boss)
 		var tex := load(SETS[boss][1]) as Texture2D
 		var src := _vfx(tex)
@@ -85,13 +81,13 @@ func test_kept_art_only_gains_grain() -> void:
 		assert_float(v.decal_size).is_equal(333.0)
 		assert_float(v.decal_time).is_equal(0.77)
 		assert_float(v.glow).is_equal(0.4)
+		assert_object(v.ramp).is_not_null()  # 그림 그대로면 띠도 그대로
 		assert_float(v.paint_sweep).override_failure_message(boss).is_greater(0.0)
 		assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, src)).is_same(v)
 
 
 ## 새 그림: 텍스처만 바뀌고 크기·시간은 원래 그림 것, 결이 있다.
 func test_new_art_swaps_texture_only() -> void:
-	BossElementSwitch.set_on(true)
 	for boss: String in NEW_ART:
 		var fx := _fx(boss)
 		for old: String in NEW_ART[boss]:
@@ -100,11 +96,22 @@ func test_new_art_swaps_texture_only() -> void:
 			assert_float(v.decal_size).is_equal(333.0)
 			assert_float(v.decal_time).is_equal(0.77)
 			assert_float(v.paint_sweep).is_greater(0.0)
+			assert_object(v.ramp).is_null()  # 제 색 (벌 틀 띠로 다시 칠하지 않음)
+			assert_bool(v.has_meta(BossElementSet.OWN_COLOUR)).is_true()
+
+
+## 시마즈 사지 고리 (12-21 art_layers): 원래 6조각으로 흩어져 끝 칸에 통째 사라지던 것 → 새 고리는 조각 없이 꼬리부터 마름. 겹 수·먹 그림자는 원래와 같음.
+func test_shimazu_siege_pieces() -> void:
+	var src := _vfx(load("res://assets/vfx/enemy/shimazu_hero/siege.png") as Texture2D)
+	src.piece_count = 6
+	var v := BossElementFx.swap(_fx("shimazu"), EnemyFxSet.Slot.STRIKE, src)
+	assert_int(v.piece_count).is_equal(0)
+	assert_int(v.decal_layers).is_equal(src.decal_layers)
+	assert_bool(v.has_ink_shadow()).is_false()
 
 
 ## 아틀라스 조각은 자리로 찾는다 (한 아틀라스에 초승달·터짐 고리 — 결이 다름).
 func test_atlas_cut_key() -> void:
-	BossElementSwitch.set_on(true)
 	var fx := _fx("shimazu")
 	var atlas := load("res://assets/vfx/enemy/shimazu_fx.png") as Texture2D
 	var cres := AtlasTexture.new()
@@ -129,14 +136,10 @@ func test_atlas_cut_key() -> void:
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, b)).is_same(b)  # 띠는 칼질 띠 그대로
 
 
-## 스위치 지금이면 그대로, 와키(그림 갈아 끼움)는 예고 그림을 건드리지 않음.
-func test_off_untouched() -> void:
-	BossElementSwitch.set_on(false)
+## 그림 그대로 벌은 keeps_art, 와키(그림 갈아 끼움)는 아님.
+func test_keeps_art_flags() -> void:
 	for boss: String in SETS:
-		var src := _vfx(load(SETS[boss][1]) as Texture2D)
-		assert_object(BossElementFx.swap_any(_fx(boss), src)).is_same(src)
-		assert_bool(BossElementFx.keeps_art(_fx(boss))).is_true()  # 값은 벌의 것 — 그리는 쪽이 on()을 먼저 본다
-	BossElementSwitch.set_on(true)
+		assert_bool(BossElementFx.keeps_art(_fx(boss))).is_true()
 	var waki := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
 	assert_bool(BossElementFx.keeps_art(waki)).is_false()
 

@@ -8,7 +8,7 @@ extends SceneTree
 ## 환경: HH_BOARD_SPOT = 영웅 거리(px, 거인은 몸 밖으로),
 ## HH_BOARD_LATE=1 = 찍는 때를 늦게까지 (0.05·0.3·0.6·1.0·1.5·2.1초 — 뒤 고리·자국이 늦게 오는 기술).
 ## HH_FLOW=0 = 흐름 섞기 끔. HH_BOARD_ONLY=<기술 이름 | resource_name | sub_resource id(M_hook 등)> = 그 기술만 (판의 기술 번호 0). HH_BOARD_CLIP=1 = 예고부터 2칸마다 한 장
-## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상; hit.txt = 친 순간의 칸 번호(60/초), 전후 판 element_pair_board.py). HH_BOSS_ELEMENT=0/1 = 대장 원소 지금/새로, HH_BOARD_TAIL=<칸> = 친 뒤 칸 더, HH_BLADE_TRAIL=0 = 칼끝 붓 띠 끔,
+## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상; hit.txt = 친 순간의 칸 번호(60/초), 전후 판 element_pair_board.py). HH_BOARD_TAIL=<칸> = 친 뒤 칸 더, HH_BLADE_TRAIL=0 = 칼끝 붓 띠 끔,
 ## HH_FXVOL=1 = 기술마다 효과 볼륨·영웅 단계 대비 % 줄 (FXVOL, docs/fx_volume.md). HH_BOARD_GIANT=1 = 거인 변신 뒤 크기로 (GiantFormData look_mult·body_mult, 모용희 등 12-20).
 ## HH_BOARD_READS=1 = 버릇 읽기 기술(traits의 habit_near/far_attack)과 그 이어치기(follow_up)도 찍음 (12-21).
 
@@ -35,8 +35,6 @@ func _run() -> void:
 	SkillGrowthData.mode = mode
 	if OS.get_environment("HH_FLOW") == "0":  # 흐름 섞기 끔 (방법 1만, 칸 넘김 비교)
 		(load("res://data/vfx/flipbook/waki_gale.tres") as FlipbookData).flow = null
-	if OS.get_environment("HH_BOSS_ELEMENT") != "":  # 대장 원소 지금 0 / 새로 1 (12-20)
-		BossElementSwitch.set_on(OS.get_environment("HH_BOSS_ELEMENT") == "1")
 	if OS.get_environment("HH_BLADE_TRAIL") == "0":  # 칼끝 붓 띠 끔 (전후 비교)
 		BladeTrailFx.enabled = false
 	var clip := OS.get_environment("HH_BOARD_CLIP") == "1"
@@ -211,7 +209,15 @@ func _print_vol(tag: String, m: FxVolumeMeter, d: EnemyData, mode: int) -> void:
 func _clip(on: bool, dir: String, n: Array) -> void:
 	if on:
 		if int(n[0]) % 2 == 0:
-			root.get_texture().get_image().save_png("%s/f%04d.png" % [dir, int(n[0]) / 2])
+			var k := int(n[0]) / 2
+			if OS.get_environment("HH_BOARD_MP4") == "1":  # 러너 encode_frames가 clip<n>.mp4로 (f_<번호>+times.txt, 12-22 PC 가볍게)
+				root.get_texture().get_image().save_png("%s/f_%04d.png" % [dir, k])
+				var tf := FileAccess.open(dir.path_join("times.txt"), FileAccess.READ_WRITE if FileAccess.file_exists(dir.path_join("times.txt")) else FileAccess.WRITE)
+				tf.seek_end()
+				tf.store_line("%d" % (k * 33))
+				tf.close()
+			else:
+				root.get_texture().get_image().save_png("%s/f%04d.png" % [dir, k])
 		n[0] = int(n[0]) + 1
 
 
