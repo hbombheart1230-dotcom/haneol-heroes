@@ -69,6 +69,7 @@ func test_dash_pulls_the_arrow_to_the_beacon() -> void:
 	assert_bool(a.caught()).is_true()
 	assert_float(a.lit_at).is_less(a.caught_at + 1.0)
 	assert_float(float(e.get_meta(BossPilsalAnswer.UNTIL))).is_greater(a.lit_at)  # 창 끝에 끌어도 불이 붙는다
+	assert_float(e.attack.hold_left).is_greater(a.lit_at - EnemyAttack.now_sec())  # 그동안 대장도 새 공격을 안 건다
 	PilsalBeaconAnswer.clear(e)
 
 

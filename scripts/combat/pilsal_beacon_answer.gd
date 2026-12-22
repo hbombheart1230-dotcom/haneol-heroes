@@ -90,6 +90,7 @@ func tick(e: Enemy) -> void:
 	lit_at = caught_at + from.distance_to(spot) / FLY
 	if e.has_meta(BossPilsalAnswer.UNTIL):  # 창 끝에 맞게 끌었으면 불이 붙을 때까지 창을 기다린다 (12-23 검토)
 		e.set_meta(BossPilsalAnswer.UNTIL, maxf(float(e.get_meta(BossPilsalAnswer.UNTIL)), lit_at + 0.1))
+		BossPilsalAnswer.hold_back(e, lit_at - EnemyAttack.now_sec() + 0.1)  # 날아가는 동안 필살 첫 칸 예고도 안 뜨게
 	arrow.queue_free()
 	p.register_evade(false, true)
 	if Feedback.instance:

@@ -59,3 +59,4 @@ test_vfx_ramp
 test_vfx_rng
 test_zone_break_beat
 test_data
+test_object_key_loops

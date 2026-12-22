@@ -26,7 +26,7 @@ static func flush() -> void:
 	var list := _pending
 	_pending = {}
 	var f := Engine.get_process_frames()
-	for e: Variant in list:
+	for e: Variant in list.keys():  # 같은 걸음에 지워진 적이 열쇠면 사전을 바로 돌 때 끝없이 돌 수 있다 — 목록을 떠서 (12-23)
 		if is_instance_valid(e) and (e as Enemy).is_physics_processing() and (e as Enemy).sprite:
 			EnemySprite.tick(e, list[e], f)
 
