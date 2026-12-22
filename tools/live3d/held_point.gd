@@ -57,5 +57,26 @@ func _initialize() -> void:
 					sum += p
 					if p.length() > far.length():
 						far = p
+			var by := {}  # 그 색이 어느 뼈에 묶였나 (손이 아닐 수 있음): 뼈 → [수, 뼈 좌표 합]
+			for i in v.size():
+				if img == null:
+					break
+				var c := img.get_pixel(clampi(int(fposmod(uv[i].x, 1.0) * img.get_width()), 0, img.get_width() - 1),
+					clampi(int(fposmod(uv[i].y, 1.0) * img.get_height()), 0, img.get_height() - 1))
+				if c.h < h0 or c.h > h1 or c.s < smin or c.v <= 0.45:
+					continue
+				var top := 0
+				for k in per:
+					if w[i * per + k] > w[i * per + top]:
+						top = k
+				var bi := bones[i * per + top]
+				var r: Array = by.get(bi, [0, Vector3.ZERO, Vector3.ZERO])
+				r[0] += 1
+				r[1] += skin.get_bind_pose(bi) * v[i]
+				r[2] += v[i]
+				by[bi] = r
+			for bi in by:
+				var bn := String(skin.get_bind_name(bi))
+				print("GOLD %s 수 %d 뼈좌표 %s 모델 %s" % [bn if bn != "" else skel.get_bone_name(skin.get_bind_bone(bi)), by[bi][0], by[bi][1] / by[bi][0], by[bi][2] / by[bi][0]])
 			print("HELD %s 표면 %d 묶임 %d 색 %d 가운데 %s 먼점 %s (색 안 가림 %s)" % [mi.name, s, n_all, n_col, sum / maxf(n_col, 1), far, far_any])
 	quit()
