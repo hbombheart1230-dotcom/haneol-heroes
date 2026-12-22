@@ -3,15 +3,18 @@ extends RefCounted
 ## 안 끝나는 판 지킴이 (12-23 메인: 출시 전 안전 점검 — 물결이 있는 온 판에서 조각이 50분 넘게 안 끝났다).
 ## game_autopilot의 판 루프가 틱마다 부른다. 실제 시계(판 시계 아님)로 본다:
 ##  - 판 시간(m.state.elapsed)이 STALL초 동안 안 흐르면 (멈춤·고르기 화면에 갇힘 등) → [vs-hang] 한 줄 + 상태를 찍고 그 판을 끊는다 (결과 TIMEOUT).
-##  - 한 판이 MAX초를 넘겨도 같다. BEAT초마다 [vs-beat] 한 줄 (한 틀 안에서 도는 무한 루프면 지킴이도 못 도니, 마지막 박자 줄이 어디였는지 알려 준다).
+##  - 한 판이 MAX초를 넘겨도 같다. 판 시간 BEAT_GAME초마다 (멈췄으면 실제 BEAT초마다) [vs-beat] 한 줄: 메모리(정적 MB)·물체 수·노드 수·떠도는 노드 수
+##    (메인 12-23: test/23 계열 시험이 메모리 부족으로 죽은 적 있음). 한 틀 안에서 도는 무한 루프면 지킴이도 못 도니, 마지막 박자 줄이 어디였는지 알려 준다.
 const STALL := 30.0
 const MAX := 900.0
 const BEAT := 20.0
+const BEAT_GAME := 10.0
 
 var _t0 := Time.get_ticks_msec()
 var _last_el := -1.0
 var _last_move := Time.get_ticks_msec()
 var _beat := Time.get_ticks_msec()
+var _beat_el := 0.0
 
 
 func stuck(m: Node, bot: StageSim, game_seed: int, wave: String) -> bool:
@@ -20,9 +23,12 @@ func stuck(m: Node, bot: StageSim, game_seed: int, wave: String) -> bool:
 	if el != _last_el:
 		_last_el = el
 		_last_move = now
-	if now - _beat >= BEAT * 1000.0:
+	if now - _beat >= BEAT * 1000.0 or el - _beat_el >= BEAT_GAME:
 		_beat = now
-		print("[vs-beat] seed %d real %.0fs game %.1fs wave %s enemies %d %s" % [game_seed, (now - _t0) / 1000.0, el, wave, bot.enemies().size(), _flags(m)])
+		_beat_el = el
+		print("[vs-beat] seed %d real %.0fs game %.1fs wave %s enemies %d mem %.0fMB objects %d nodes %d orphans %d %s" % [game_seed, (now - _t0) / 1000.0, el, wave, bot.enemies().size(),
+			OS.get_static_memory_usage() / 1048576.0, int(Performance.get_monitor(Performance.OBJECT_COUNT)), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+			int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), _flags(m)])
 	var why := ""
 	if now - _last_move >= STALL * 1000.0:
 		why = "판 시간이 %.0f초(실제) 동안 안 흐름" % STALL
