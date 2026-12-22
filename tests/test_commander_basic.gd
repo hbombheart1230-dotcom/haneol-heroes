@@ -272,3 +272,28 @@ func test_swings_keep_their_tell_in_frenzy() -> void:
 	for s in e.attack.basic._swings:
 		assert_bool(s.has_meta(BossFrenzySwap.BASIC)).is_true()
 		assert_object(BossFrenzySwap.live(e, s)).is_same(s)
+
+
+## 찌르기가 게임의 시작 문(거리·쉼·동시 상한)을 지나 겨누고, 끝나면 띠 앞의 영웅은 맞고 옆으로 60px 비킨 영웅은 안 맞는다.
+func test_thrust_starts_and_hits_only_its_lane() -> void:
+	var e := _boss()
+	e.set_physics_process(false)
+	var p: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+	add_child(p)
+	p.set_physics_process(false)
+	e.global_position = Vector2.ZERO
+	p.global_position = Vector2(0, 200)
+	var a := e.attack
+	AttackSwap.basic(a, a.basic._swings[1])
+	a._cooldown = 0.0
+	a.hold_left = 0.0
+	assert_bool(EnemyAttackPhase.may_start(a, e.global_position, p)).is_true()
+	a.tick(1.0 / 60.0, e.global_position, p)
+	assert_int(a.state).is_equal(EnemyAttack.State.WINDUP)
+	assert_float(a._windup_total).is_equal_approx(0.6, 0.01)
+	assert_bool(a.contains(Vector2(0, 200))).is_true()
+	assert_bool(a.contains(Vector2(60, 200))).is_false()
+	assert_bool(a.contains(Vector2(0, 300))).is_false()
+	for i in 50:
+		a.tick(1.0 / 60.0, e.global_position, p)
+	assert_int(a.strikes).is_equal(1)

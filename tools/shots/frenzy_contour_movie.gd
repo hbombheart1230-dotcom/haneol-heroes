@@ -86,8 +86,8 @@ func _run() -> void:
 				a.cancel()
 				AttackSwap.basic(a, want)
 			a.hold_left = 0.0
-			if a.state == EnemyAttack.State.READY:
-				a._cooldown = 0.0
+			if a.state == EnemyAttack.State.READY:  # 영상은 바로 겨눈다 (따라붙기·쉼 문을 기다리지 않게)
+				a.begin_windup(e.global_position, p)
 		if i % 90 == 80:
 			print("[contour-movie] %s kind %d struck %d" % [want.resource_name, want.kind, a.strikes - struck])
 		await _frame(sp, e, p, true)
