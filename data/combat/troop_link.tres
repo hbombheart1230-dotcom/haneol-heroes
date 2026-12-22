@@ -27,4 +27,15 @@ marks = {
 &"gu_khitan_shaman": ExtResource("m_bell"),
 &"silla_shaman": ExtResource("m_gong")
 }
+lifts = {
+&"fg_driver": 38.0,
+&"fg_driver_elite": 38.0,
+&"yodong_horn": 20.0,
+&"silla_shaman": 12.0,
+&"jurchen_horn": 8.0,
+&"gu_jurchen_horn": 8.0,
+&"fg_horn_driver": 8.0,
+&"tsushima_sand": 8.0,
+&"cc_beetle_drummer": 6.0
+}
 pose_ids = PackedStringArray("waegun_drummer", "ny_drum_signal")

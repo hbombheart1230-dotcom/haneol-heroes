@@ -10,6 +10,9 @@ extends Resource
 @export var size_k: float = 1.4
 ## 그림 칸 머리 끝 × 이 배율: 3D 중장은 그림 칸 위가 많이 비어 표시가 다른 적 자리까지 떠올랐다.
 @export var head_k: float = 0.68
+## 머리 위로 더 띄우는 거리(px), 적마다 덤 (기마·키 큰 관: 표시가 얼굴을 가리지 않게, 12-22 버퍼 판에서 맞춤).
+@export var lift_px: float = 20.0
+@export var lifts: Dictionary = {}
 ## 예고 채움(21)·테(22)에 물들지 않게 그 위.
 @export var mark_z: int = 23
 ## 울릴 때 이 배율까지 커졌다 돌아옴 (초).
