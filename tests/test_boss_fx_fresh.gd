@@ -31,11 +31,17 @@ func _art(fx: EnemyFxSet) -> SkillVfxData:
 	return null
 
 
-## 열두 대장 모두 진영빛(빨강·금·보라 아님)과 자국 그림이 있다.
+## 열두 대장 모두 진영빛(빨강·금·보라 아님)과 자국 그림이 있다 — 소다(대마도)만 바닥 그을음 없음 (12-22 사용자 '아예 빼').
+const NO_MARK := ["tsushima_fx"]
+
+
 func test_every_boss_has_core_colour_and_mark() -> void:
 	for n in SETS:
 		var fx := _fx(n)
-		assert_object(fx.mark_art).override_failure_message(n).is_not_null()
+		if n in NO_MARK:
+			assert_object(fx.mark_art).override_failure_message(n).is_null()
+		else:
+			assert_object(fx.mark_art).override_failure_message(n).is_not_null()
 		var c := fx.core_color
 		assert_bool(c.r > 0.75 and c.g > 0.7 and c.b > 0.4).override_failure_message(n + " 밝은 심은 밝은 색").is_true()
 		assert_bool(c.r - c.b > 0.5 and c.g < 0.6).override_failure_message(n + " 빨강 아님").is_false()

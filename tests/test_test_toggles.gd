@@ -35,7 +35,7 @@ func _fake() -> TestTogglesData:
 
 ## 데이터의 모든 후보: 길이가 자원 속성에 닿고, 값 2~5개·이름 같은 수, 기본 차례가 그 안, 이름은 우리말.
 func test_every_candidate_resolves() -> void:
-	assert_int(TestToggles.items().size()).is_equal(4)  # 12-22: 광폭 전/뒤 빠르기·광폭 시점·대장 원소 (적장 행동·시마즈 필살 굳힘)
+	assert_int(TestToggles.items().size()).is_equal(3)  # 12-22: 광폭 전/뒤 빠르기·광폭 시점 (적장 행동·시마즈 필살·대장 원소 굳힘)
 	for it in TestToggles.items():
 		var n := (it["values"] as Array).size()
 		assert_int(n).is_between(2, 5)

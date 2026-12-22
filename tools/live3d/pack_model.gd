@@ -163,6 +163,8 @@ func _sync(job: Dictionary, n: String) -> void:
 		var res := "res://assets/live3d/%s/anims/%s.res" % [n, Lib.norm(String(f.get("src", "")))]
 		if String(f.get("file", "")).get_extension() == "res":  # 굽기도 쓰는 옮긴 동작 (reuse.from)
 			res = String(f["file"])
+		if String(c.get("file", "")).get_file().begins_with("horse_"):  # 말 질주를 섞은 동작 (horse_mount.gd, 12-21): 그대로
+			res = String(c["file"])
 		if ResourceLoader.exists(res):
 			c["file"] = res
 		else:

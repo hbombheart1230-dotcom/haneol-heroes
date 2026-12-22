@@ -374,11 +374,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		if not hz:
 			bot._steer(BossSim.Bot.DODGE, list)
 		charging = may and (_skill_tick(bot.caster) or bot.charge.tick(bot, list, miss > 0.0, dt, hz or bot._standing_danger()))
-		target = boss
-		var aw := SimAnswerWalk.tick(boss, bot.player)  # HH_AP_ANSWER=1 일 때만: 필살 답 물체 쪽으로 (12-22)
-		target = aw if aw else target
-		var fw := SimAnswerWalk.flag_tick(boss, bot.player)  # HH_AP_FLAG=1 일 때만: 살아 있는 군기 먼저 (12-22 와키)
-		target = fw if fw else target
+		target = SimAnswerWalk.target(boss, bot.player)  # HH_AP_ANSWER=1 필살 답 물체 · HH_AP_FLAG=1 살아 있는 군기 먼저 (12-22), 아니면 대장
 	else:
 		var near := bot._nearest(list)
 		var evading := bot._dodge(list)

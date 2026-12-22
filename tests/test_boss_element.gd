@@ -1,15 +1,8 @@
 extends GdUnitTestSuite
 ## 대장 원소 (12-20 와키 바람): 스위치 '대장 원소' 지금(기본)/새로, 부채꼴 획은 판정 호 안에서 그어지고(사임당 틀) 등급만큼 획·가루가 는다.
 
-var _was := false
-
-
-func before_test() -> void:
-	_was = BossElementSwitch.is_on()
-
 
 func after_test() -> void:
-	BossElementSwitch.set_on(_was)
 	VfxRng.reset()
 
 
@@ -31,8 +24,8 @@ func test_switch_default_now() -> void:
 			found = true
 			assert_int(int(it["default"])).is_equal(0)
 			assert_array(it["values"]).is_equal([false, true])
-	assert_bool(found).is_true()
-	assert_bool((load(BossElementSwitch.PATH) as BossElementSwitch).on).is_false()
+	assert_bool(found).is_false()  # 12-22 사용자: '대장 원소' 스위치 없앰 (늘 새로)
+	assert_bool(ResourceLoader.exists("res://data/vfx/element/boss_element_switch.tres")).is_false()
 
 
 ## 12-20 사용자: 3연 베기(부채꼴)는 지금 그림 + 칼끝 띠만 — 원소 획은 칼바람 쓸기(둘레)에.
@@ -90,11 +83,17 @@ func test_side_alternates() -> void:
 	n.free()
 
 
-## 지금이면 원소 획을 걸지 않는다.
-func test_off_draws_nothing() -> void:
-	BossElementSwitch.set_on(false)
-	assert_bool(BossElementFx.strike(null, EnemyAttackData.new(), load("res://data/vfx/enemy/waki_fx.tres"), Vector2.ZERO,
-		3, 1.0)).is_false()
+## 원소 없는 우두머리는 예전 그림 그대로: 원소 획·붓 칠함·그림 갈아 끼움 모두 없음 (12-22 스위치 없앰).
+func test_no_element_draws_nothing() -> void:
+	var fx := EnemyFxSet.new()
+	assert_bool(BossElementFx.on(fx)).is_false()
+	assert_bool(BossBrush.on(fx)).is_false()
+	assert_bool(BossElementFx.strike(null, EnemyAttackData.new(), fx, Vector2.ZERO, 3, 1.0)).is_false()
+	var v := SkillVfxData.new()
+	v.decal = load("res://assets/vfx/scorch.png") as Texture2D
+	assert_object(BossElementFx.swap_any(fx, v)).is_same(v)
+	assert_object(BossBrush.adopt(v, fx)).is_same(v)
+	assert_bool(StrokeReveal.owns(v)).is_false()
 
 
 ## 칼바람 쓸기 (둘레): 갈래가 고루 나뉘고 판정 고리(안 140 ~ 밖 380) 안에서 나선.
@@ -116,9 +115,7 @@ func test_ring_blades_spiral_in_ring() -> void:
 func test_mark_wind_dust_only_when_on() -> void:
 	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
 	var fr := fx.frame
-	BossElementSwitch.set_on(false)
-	var now := BossElementFx.mark(fx, fr)
-	BossElementSwitch.set_on(true)
+	var now := fr.mark_vfx(fx) if fr else null
 	var new := BossElementFx.mark(fx, fr)
 	if now == null:
 		assert_object(new).is_null()
@@ -167,3 +164,94 @@ func test_slam_art_picked_for_slam_only() -> void:
 	assert_bool(BossElementFx.replaces_art(_kind(EnemyAttackData.Kind.SLAM))).is_false()
 	set.slam_art = null
 	assert_object(BossElementFx.art(fx, _kind(EnemyAttackData.Kind.SLAM))).is_null()
+
+
+## 12-21: decal_layers·ink_shadow는 세트가 art_layers를 켰을 때만 본 값으로 — 끄면 원래 값 그대로 (기존 세트 영향 없음).
+func test_swap_layers_only_when_asked() -> void:
+	var old_art := SkillVfxData.new()
+	old_art.decal = PlaceholderTexture2D.new()
+	old_art.decal_layers = 0
+	old_art.ink_shadow = Color(0, 0, 0, 0.6)
+	old_art.piece_count = 6
+	var to := SkillVfxData.new()
+	to.decal = PlaceholderTexture2D.new()
+	var set_a := BossElementSet.new()
+	set_a.art_swap = {old_art.decal: to}
+	var a := set_a.swap_art(old_art)
+	assert_int(a.decal_layers).is_equal(0)
+	assert_float(a.ink_shadow.a).is_equal_approx(0.6, 0.001)
+	var set_b := BossElementSet.new()
+	set_b.art_swap = {old_art.decal: to}
+	set_b.art_layers = true
+	var b := set_b.swap_art(old_art)
+	assert_int(b.decal_layers).is_equal(1)
+	assert_float(b.ink_shadow.a).is_equal_approx(0.0, 0.001)
+	assert_int(b.piece_count).is_equal(0)
+	assert_int(a.piece_count).is_equal(6)
+	assert_int(old_art.decal_layers).is_equal(0)
+
+
+## 12-22 late: 비면 아무것도 안 하고, 반지름 0·그 밖 모양(THRUST)도 안 함 (바닥 층이 없는 시험 장면에서도 터지지 않음).
+func test_late_does_nothing_without_data_or_radius() -> void:
+	var fx := EnemyFxSet.new()
+	fx.element = BossElementSet.new()
+	var d := _kind(EnemyAttackData.Kind.SLAM)
+	d.radius = 100.0
+	BossElementFx.late(fx, d, Vector2.ZERO, Vector2(50, 0), Vector2.RIGHT)  # late 비어 있음
+	fx.element.late = VfxStackData.new()
+	BossElementFx.late(fx, _kind(EnemyAttackData.Kind.THRUST), Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
+	d.radius = 0.0
+	BossElementFx.late(fx, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
+	assert_float(fx.element.late_k).is_equal(1.0)
+
+
+## 12-22 late_moves·온 둘레: 고른 기술만, 360° 부채꼴은 몸 자리 (그 밖 부채꼴은 부채 가운데 그대로).
+func test_late_pos_moves_and_full_circle() -> void:
+	var set := BossElementSet.new()
+	var d := _kind(EnemyAttackData.Kind.CONE)
+	d.radius = 200.0
+	d.angle_degrees = 120.0
+	d.move_name = "낫 2연 베기"
+	var fan: Variant = BossElementFx.late_pos(set, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
+	assert_float((fan as Vector2).x).is_equal_approx(200.0 * EnemyAttackFx.FAN_CENTER_K, 0.01)
+	set.late_moves = PackedStringArray(["대숲 낫질"])
+	assert_object(BossElementFx.late_pos(set, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)).is_null()
+	d.move_name = "대숲 낫질"
+	d.angle_degrees = 360.0
+	assert_vector(BossElementFx.late_pos(set, d, Vector2(5, 7), Vector2.ZERO, Vector2.RIGHT)).is_equal(Vector2(5, 7))
+
+
+## 12-22 당기기 띠 late: 고른 당기기만, 띠를 따라 띠 폭 간격, 띠 안에.
+func test_late_band_points() -> void:
+	var set := BossElementSet.new()
+	var d := _kind(EnemyAttackData.Kind.PULL)
+	d.length = 480.0
+	d.width = 90.0
+	d.move_name = "갈고리 당기기"
+	var pts := BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT)
+	assert_int(pts.size()).is_equal(5)
+	for p in pts:
+		assert_float(p.y).is_equal_approx(0.0, 0.01)
+		assert_bool(p.x > 0.0 and p.x < 480.0).is_true()
+	set.late_moves = PackedStringArray(["군기 꽂기"])
+	assert_int(BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(0)
+	set.late_moves = PackedStringArray(["갈고리 당기기"])
+	assert_int(BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(5)
+	d.kind = EnemyAttackData.Kind.SLAM
+	assert_int(BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(0)
+
+
+## 12-22 갈고리 영웅 둘레 비움: clear_r 안은 clear_k, 1.5배 밖은 그대로, 끄면(0) 늘 1.
+func test_twist_clears_around_hero() -> void:
+	var fx := ElementStrokeFx.new()
+	fx.data = ElementStrokeData.new()
+	fx.data.clear_r = 40.0
+	fx.data.clear_k = 0.25
+	assert_float(fx.clear_mul(Vector2(10, 0), Vector2.ZERO)).is_equal_approx(0.25, 0.001)
+	assert_float(fx.clear_mul(Vector2(100, 0), Vector2.ZERO)).is_equal_approx(1.0, 0.001)
+	assert_float(fx.clear_mul(Vector2(10, 0), Vector2.INF)).is_equal_approx(1.0, 0.001)
+	fx.data.clear_r = 0.0
+	assert_float(fx.clear_mul(Vector2(10, 0), Vector2.ZERO)).is_equal_approx(1.0, 0.001)
+	fx.free()
+	var w := load("res://data/vfx/element/waki_wind.tres") as BossElementSet
+	assert_float(w.pull.clear_r).is_greater(0.0)

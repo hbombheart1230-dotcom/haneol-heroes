@@ -65,3 +65,13 @@ static func flag_tick(boss: Enemy, p: Player) -> Enemy:
 	if bd > DASH_FROM and p.dash.can_consume():
 		p.request_dash(dir)
 	return best
+
+
+## 봇 겨눌 곳 (game_autopilot): 필살 답 물체 (tick) → 살아 있는 군기 (flag_tick, 나중 것이 앞섬) → 대장.
+static func target(boss: Enemy, p: Player) -> Enemy:
+	var t: Enemy = boss
+	var aw := tick(boss, p)
+	t = aw if aw else t
+	var fw := flag_tick(boss, p)
+	return fw if fw else t
+

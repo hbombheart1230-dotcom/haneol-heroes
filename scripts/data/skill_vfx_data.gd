@@ -297,6 +297,8 @@ enum PieceMode { RADIAL, SCROLL }
 @export var ground_art: Texture2D
 ## 흩어지는 조각 (물보라 덩어리·돌 조각·꽃잎…). 여러 장이면 번갈아. 비면 shape 모양 입자.
 @export var part_art: Array[Texture2D] = []
+## 켜면 그림이 잡음에 갉히지 않고 알파로 통째 사라진다 (VfxWholeFade 층, 12-22 묵포공 벌 — 작은 생물 그림이 흙 튐 조각으로 쪼개지지 않게). 끄면 지금대로.
+@export var whole_fade: bool = false
 ## 켜면 조각 그림을 color로 물들인다 (흰 붓 그림 한 장을 전장마다 다른 색 먼지로, 걸음 먼지). 끄면 그림 색 그대로.
 @export var part_tint: bool = false
 

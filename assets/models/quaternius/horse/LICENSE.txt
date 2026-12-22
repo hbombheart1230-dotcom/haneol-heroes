@@ -1,0 +1,5 @@
+Horse (animated) by Quaternius — CC0 1.0 Universal (public domain dedication).
+Source page: https://poly.pizza/m/qvTrSG9pZF  (Poly Pizza listing "Horse" by Quaternius, licence "CC0 1.0", Animated)
+File: https://static.poly.pizza/d37dbc87-ca61-4b2c-a2da-d2f0c4240bef.glb  (downloaded 2026-12-21 with curl)
+Animations used: Gallop, Idle, Idle_2, Idle_HitReact_Left, Death (motion only; the mesh is not drawn in game).
+Creator: Quaternius (https://quaternius.com) — attribution not required.

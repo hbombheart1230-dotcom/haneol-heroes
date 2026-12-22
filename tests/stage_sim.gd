@@ -301,6 +301,12 @@ func _dodge_hazard() -> bool:
 				if fd != Vector2.ZERO:
 					player.set_move_input(fd)
 					return true
+	if player.is_inside_tree():
+		for n in player.get_tree().get_nodes_in_group(FuseBlast.GROUP):  # 우두머리 둘레 폭발 (광폭 도화선, FuseBlast): 남은 시간이 짧으면 원 밖으로
+			var fd: Vector2 = n.call(&"flee_dir", player.global_position, player.body_radius)
+			if fd != Vector2.ZERO:
+				player.set_move_input(fd)
+				return true
 	return floor_bot.escape(player, DT)  # 보이는 지속 장판(끈끈이 침·타는 칸)에서 걸어 나가기 (SimFloor)
 
 

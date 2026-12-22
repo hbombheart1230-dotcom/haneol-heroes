@@ -112,6 +112,7 @@ static func _open(e: Enemy, d: PilsalAnswerData, label: String, list: Array[Enem
 	var win := d.time_for(e.difficulty_level)
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + win)
 	PilsalRange.start(e)  # 실제 범위 예고 (영웅을 따라다님)
+	PilsalHindranceRun.start(e)  # 원소 길막기 (구루시마 태풍 12-22, 없으면 그대로)
 	BigBeatCueView.shout(e, label)
 	var n := int(e.get_meta(HINTS, 0))
 	e.remove_meta(HINT_NOW)
@@ -223,6 +224,7 @@ static func tick(e: Enemy) -> void:
 		return
 	_shoot_due(e)
 	PilsalHookAnswer.tick(e)
+	PilsalHindranceRun.tick(e)
 	PilsalTargetRules.tick(e, data_of(e), e.get_meta(TARGETS, []))
 	if left(e) == 0:
 		e.remove_meta(UNTIL)
@@ -340,6 +342,7 @@ static func clear(e: Enemy) -> void:
 static func _clear(e: Enemy) -> void:
 	e.remove_meta(SMALL)
 	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
+	PilsalHindranceRun.clear(e)  # 길막기 그림·영웅 값 바로 풀기
 	PilsalHookAnswer.clear(e)  # HOOK: 갈고리·사슬 걷음 (끊기는 중이면 제 손으로)
 	for w: Variant in e.get_meta(TARGETS, []):
 		if is_instance_valid(w):

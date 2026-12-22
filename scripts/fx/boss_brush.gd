@@ -1,7 +1,7 @@
 class_name BossBrush
 extends RefCounted
 ## 대장 원소 붓 (12-20 사용자 '바꿔'): 지금 그림(덩어리·깃발 터짐·갈고리)은 그대로 두고 나타나는 방식만 사임당식으로.
-## 스위치 '대장 원소' 새로 + 벌에 원소(EnemyFxSet.element)가 있을 때, 그림 조각을 StrokeReveal 칠함 값 "boss_brush"로 들여
+## 벌에 원소(EnemyFxSet.element)가 있을 때, 그림 조각을 StrokeReveal 칠함 값 "boss_brush"로 들여
 ## (0.24초 1-(1-k)², 먹 → 색 → 빛 차례) 그림 결(SkillVfxData.paint_sweep) 따라 앞끝이 달려가며 그어지게 한다.
 ## 띠(갈고리 줄)는 사임당 칼질 띠(SwingStripData: 붓끝 머리, 꼬리부터 마름). 그림만 — 판정·박자 그대로.
 
@@ -21,7 +21,7 @@ static var _idx := PackedInt32Array()
 
 ## 이 벌의 그림을 붓으로 그리는가.
 static func on(fx: EnemyFxSet) -> bool:
-	return fx != null and fx.element_set() != null and BossElementSwitch.is_on()
+	return fx != null and fx.element_set() != null
 
 
 ## v(와 뒤따르는 겹)를 붓 칠함으로 들인다. 그대로 돌려준다.

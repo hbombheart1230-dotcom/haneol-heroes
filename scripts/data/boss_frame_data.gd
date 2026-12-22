@@ -249,6 +249,8 @@ extends Resource
 ## 12-22 '광폭 뒤 빠르기' 스위치가 있으면 (BossSpeedAfter.active) 이 둘은 1 — 뒤 빠르기는 그 단계 하나로 (곱해지지 않게).
 @export var frenzy_cooldown_mult: float = 0.78
 @export var frenzy_speed_mult: float = 1.15
+## 광폭 도화선 폭발 (등 화약통, 다 타면 둘레 폭발 되풀이 — FuseBlast, 12-21 소다). 없으면 없음.
+@export var frenzy_fuse: FuseBlastData
 ## 광폭 막대 테두리·'광폭' 글자 색 (Codex 12-09 "금빛이 상태·게이지·장식에 겹쳐 쓰임" — 금빛은 무력화만). 한지빛 먹.
 @export var frenzy_bar_color: Color = Color(0.93, 0.9, 0.84)
 ## 그로기 동안 맞음 번쩍임 세기 (1 = 그대로). 앞 절반만 번쩍 (짧게).

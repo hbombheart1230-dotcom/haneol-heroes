@@ -2,16 +2,13 @@ extends GdUnitTestSuite
 ## 대장 원소 붓 (12-20 사용자 '바꿔'): 와키 지금 그림이 한 장으로 뜨지 않고 결 따라 그어지며 나타나는가 (BossBrush). 그림만.
 
 const WAKI := "res://data/vfx/enemy/waki_fx.tres"
-var _was: bool
 
 
 func before_test() -> void:
-	_was = BossElementSwitch.is_on()
 	StrokeReveal.register(null)
 
 
 func after_test() -> void:
-	BossElementSwitch.set_on(_was)
 	StrokeReveal.register(null)
 
 
@@ -23,10 +20,9 @@ func _waki() -> EnemyFxSet:
 func test_adopt_only_when_on() -> void:
 	var fx := _waki()
 	var v: SkillVfxData = fx.strike[3].duplicate()
-	BossElementSwitch.set_on(false)
-	BossBrush.adopt(v, fx)
-	assert_bool(StrokeReveal.owns(v)).is_false()
-	BossElementSwitch.set_on(true)
+	var plain: SkillVfxData = fx.strike[3].duplicate()
+	BossBrush.adopt(plain, EnemyFxSet.new())  # 원소 없는 벌: 예전 그대로 (12-22 스위치 없앰)
+	assert_bool(StrokeReveal.owns(plain)).is_false()
 	BossBrush.adopt(v, fx)
 	assert_bool(StrokeReveal.owns(v)).is_true()
 	assert_bool(BossBrush.sweeps(v)).is_true()
@@ -37,7 +33,6 @@ func test_adopt_only_when_on() -> void:
 
 ## 판이 바뀌면 (register) 들인 그림을 내보낸다 — 스위치를 끈 다음 판에 남지 않게.
 func test_register_releases() -> void:
-	BossElementSwitch.set_on(true)
 	var v: SkillVfxData = _waki().strike[0].duplicate()
 	BossBrush.adopt(v, _waki())
 	StrokeReveal.register(null)
@@ -46,7 +41,6 @@ func test_register_releases() -> void:
 
 ## 원소 없는 벌은 들이지 않는다.
 func test_no_element_no_brush() -> void:
-	BossElementSwitch.set_on(true)
 	var fx := EnemyFxSet.new()
 	var v := SkillVfxData.new()
 	BossBrush.adopt(v, fx)
@@ -67,7 +61,6 @@ func test_waki_art_has_grain() -> void:
 
 ## 둘레 결 (초승달 덩어리): 앞끝 너머는 그리지 않고, 앞끝은 먹만(알파 낮음), 지난 자리는 다 칠함.
 func test_fan_front_runs_around() -> void:
-	BossElementSwitch.set_on(true)
 	var v: SkillVfxData = _waki().strike[3].duplicate()
 	BossBrush.adopt(v, _waki())
 	var ci := RenderingServer.canvas_item_create()
@@ -84,7 +77,6 @@ func test_fan_front_runs_around() -> void:
 
 ## 바깥 결 (깃발 터짐 고리): 붓 튐 끝이 가운데에서 밖으로 달려간다 — 덜 그었을 땐 바깥 고리가 아직 없다.
 func test_fan_runs_outward() -> void:
-	BossElementSwitch.set_on(true)
 	var v: SkillVfxData = _waki().strike[0].duplicate()
 	BossBrush.adopt(v, _waki())
 	assert_bool(v.paint_out).is_true()
@@ -108,7 +100,6 @@ func test_strip_swings_only_adopted() -> void:
 	add_child(dec)
 	var hook: SkillVfxData = _waki().strike[5].duplicate()
 	assert_bool(BossBrush.swing(dec, hook, Vector2.ZERO, Vector2(500, 0), 80.0)).is_false()
-	BossElementSwitch.set_on(true)
 	BossBrush.adopt(hook, _waki())
 	assert_bool(BossBrush.swing(dec, hook, Vector2.ZERO, Vector2(500, 0), 80.0)).is_true()
 	assert_int(dec.strip_count()).is_equal(1)

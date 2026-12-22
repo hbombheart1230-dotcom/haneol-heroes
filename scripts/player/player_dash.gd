@@ -35,6 +35,7 @@ static func request(p: Player, direction: Vector2) -> bool:
 	p._shoved.clear()
 	p.facing = p._dash_dir
 	DashDirection.begin(p, p.get_tree().get_nodes_in_group(Enemy.GROUP) if p.is_inside_tree() else [], chained)
+	p._dash_dk *= p.hinder.dash_mult()  # 필살 길막기 돌풍 중 시작한 내닫기는 짧게 (백스텝 배 위에)
 	if p.dash_runner:
 		p.dash_runner.on_start(p.global_position, p._dash_dir)
 	p.dash_started.emit(p._dash_dir)

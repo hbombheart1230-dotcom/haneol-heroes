@@ -4,16 +4,6 @@ extends GdUnitTestSuite
 
 const KEPT := ["cut", "ground", "leap", "hounds"]
 
-var _was := false
-
-
-func before_test() -> void:
-	_was = BossElementSwitch.is_on()
-
-
-func after_test() -> void:
-	BossElementSwitch.set_on(_was)
-
 
 func _fx() -> EnemyFxSet:
 	return load("res://data/vfx/enemy/limanju_fx.tres") as EnemyFxSet
@@ -54,7 +44,6 @@ func test_set_is_ice() -> void:
 
 ## 남기는 그림: 같은 그림의 회청 사본 + 결, 크기·시간 그대로. 먼 돌진 띠도 같은 띠 사본.
 func test_kept_art_same_picture_drawn_on() -> void:
-	BossElementSwitch.set_on(true)
 	var fx := _fx()
 	for n in KEPT:
 		var v := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(_old(n)))
@@ -75,10 +64,6 @@ func test_kept_art_same_picture_drawn_on() -> void:
 func test_untouched_when_off_or_windup() -> void:
 	var fx := _fx()
 	var src := _vfx(_old("ground"))
-	BossElementSwitch.set_on(false)
-	assert_object(BossElementFx.swap_any(fx, src)).is_same(src)
-	assert_bool(BossElementFx.on(fx)).is_false()
-	BossElementSwitch.set_on(true)
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.WINDUP, src)).is_same(src)
 
 
@@ -109,3 +94,12 @@ func test_palette() -> void:
 				if c.s > 0.35 and c.v > 0.25:
 					bad += 1
 		assert_float(float(bad) / maxf(seen, 1.0)).override_failure_message(p).is_less(0.03)
+
+
+## 12-22 메인: 이만주 사냥개·도약은 갈색 발톱 바닥 자국을 남기지 않음 (사용자: 바닥 자국 거슬림).
+func test_limanju_hounds_leap_leave_no_ground_mark() -> void:
+	for p in ["res://data/vfx/enemy/limanju_leap.tres", "res://data/vfx/enemy/limanju_hounds.tres"]:
+		var v := load(p) as SkillVfxData
+		assert_object(v).override_failure_message(p).is_not_null()
+		assert_object(v.ground_art).override_failure_message(p).is_null()
+		assert_float(v.ground_time).override_failure_message(p).is_less_equal(0.0)

@@ -45,18 +45,12 @@ func _draw() -> void:
 	for i in bones.ids.size():
 		if bones.ids[i] < 0:
 			continue
-		var part := FrenzyReveal.crack_k(enemy, i, bones.ids.size())  # 광폭 변신 박자: 평소엔 없고 광폭 때 차례로 번진다 (자료 없으면 1)
-		if part <= 0.0:
-			continue
 		var at := bones.to_node(self, enemy, bones.px(i) + data.offsets[i])
 		var k := lerpf(data.min_k, 1.0, 0.5 + 0.5 * sin(TAU * data.breathe_hz * _t * (1.0 + 0.37 * float(i % 4)) + float(i) * 1.9))
 		var p0 := at
 		for j in data.segments:
 			var ang := path_angle(i, j)
-			var seg := clampf(part * data.segments - j, 0.0, 1.0)  # 뿌리 마디부터 그어진다
-			if seg <= 0.0:
-				break
-			var p1 := p0 + Vector2.from_angle(ang) * data.seg_len * (1.0 + data.seg_var * float((i + j) % 3) * 0.5) * s * seg
+			var p1 := p0 + Vector2.from_angle(ang) * data.seg_len * (1.0 + data.seg_var * float((i + j) % 3) * 0.5) * s
 			b.stroke(p0, p1, data.glow_width * s, Color(data.glow_color, data.glow_color.a * k))
 			b.stroke(p0, p1, data.core_width * s, Color(data.core_color, data.core_color.a * k))
 			p0 = p1

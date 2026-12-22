@@ -31,12 +31,4 @@ items = Array[Dictionary]([{
 "prop": "on",
 "res": "res://data/combat/frenzy_roll.tres",
 "values": [false, true]
-}, {
-"default": 0,
-"id": &"boss_element",
-"label": "대장 원소",
-"names": ["지금", "새로"],
-"prop": "on",
-"res": "res://data/vfx/element/boss_element_switch.tres",
-"values": [false, true]
 }])

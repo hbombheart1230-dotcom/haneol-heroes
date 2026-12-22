@@ -1,54 +1,55 @@
 [gd_resource type="Resource" script_class="Live3DHeroData" format=3]
 
-[ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_y0ksv"]
+[ext_resource type="Script" path="res://scripts/art/live3d/live3d_attach_data.gd" id="1_jsr1g"]
+[ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="2_pyjqc"]
 
 [resource]
-script = ExtResource("1_y0ksv")
-model_path = "res://assets/live3d/yodong_rider/model.scn"
+script = ExtResource("2_pyjqc")
+model_path = "res://assets/live3d/yodong_rider_horse/model.scn"
 clips = Array[Dictionary]([{
 "end": 1.6,
-"file": "res://assets/live3d/yodong_rider/anims/idle.res",
+"file": "res://assets/live3d/yodong_rider_horse/anims/horse_idle.res",
 "key": "idle",
 "loop": true,
 "start": 0.0
 }, {
-"file": "res://assets/live3d/yodong_rider/anims/walkfightforward.res",
+"file": "res://assets/live3d/yodong_rider_horse/anims/horse_run.res",
 "key": "run",
 "loop": true
 }, {
 "end": 2.6,
-"file": "res://assets/live3d/yodong_rider/anims/thrustslash.res",
+"file": "res://assets/live3d/yodong_rider_horse/anims/horse_attack.res",
 "key": "attack",
 "loop": false,
 "start": 1.45,
 "times": [1.45, 1.65, 1.8, 2.1, 2.3, 2.6]
 }, {
 "end": 0.6,
-"file": "res://assets/live3d/yodong_rider/anims/hitreaction.res",
+"file": "res://assets/live3d/yodong_rider_horse/anims/horse_hit.res",
 "key": "hit",
 "loop": false,
 "start": 0.15,
 "times": [0.15, 0.35, 0.6]
 }, {
-"file": "res://assets/live3d/yodong_rider/anims/idle.res",
+"file": "res://assets/live3d/yodong_rider_horse/anims/horse_shout.res",
 "key": "shout",
 "loop": false
 }, {
 "end": 2.97,
-"file": "res://assets/live3d/yodong_rider/anims/dead.res",
+"file": "res://assets/live3d/yodong_rider_horse/anims/horse_down.res",
 "key": "down",
 "loop": false,
 "start": 0.31,
 "times": [0.31, 1.56, 1.72, 1.87, 1.95, 2.03, 2.34, 2.97]
 }, {
 "end": 2.5,
-"file": "res://assets/live3d/yodong_rider/anims/dead.res",
+"file": "res://assets/live3d/yodong_rider_horse/anims/horse_death.res",
 "key": "death",
 "loop": false,
 "start": 1.4
 }, {
 "end": 2.6,
-"file": "res://assets/live3d/yodong_rider/anims/thrustslash.res",
+"file": "res://assets/live3d/yodong_rider_horse/anims/horse_l1_attack.res",
 "key": "l1_attack",
 "loop": false,
 "start": 1.45,
@@ -64,4 +65,5 @@ ink = {
 "line_px": 1.6,
 "wash_amount": 0.5
 }
+run_px_per_sec = 191.70000000000002
 upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

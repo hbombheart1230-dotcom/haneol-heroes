@@ -1,0 +1,60 @@
+class_name HeroHinder
+extends RefCounted
+## 대장 필살 원소 길막기가 영웅에게 거는 것 (docs/design/boss_pilsal_hindrance.md, 12-22 사용자 승인 — 구루시마 태풍 첫 사용).
+## 걷기 막기 · 바람 밀림(px/s) · 내닫기 거리 배. 거는 쪽(PilsalHindranceRun)이 매 틱 hold()로 다시 걸고, 안 걸면 hold초 뒤 저절로 풀린다:
+## 필살이 끊기거나 대장·영웅이 쓰러지거나 구역이 넘어가도 값이 남지 않는다 (다시 걸 이가 없으면 풀림).
+## CcGuard 끌림 칸을 쓰지 않는 이유: 그 칸은 하나라 다른 적의 끌림과 서로 덮고, 내닫기로 끊기면 돌풍이 남은 동안 돌아오지 않는다.
+## 밀림은 내닫기 중엔 없다 (PlayerMove.step이 내닫기 밖에서만 더함 — FixedGiant.drift와 같은 자리).
+
+var _left := 0.0
+var _push := Vector2.ZERO
+var _block := false
+var _dash_k := 1.0
+var _lean := Vector2.ZERO  # (기울 각도, 기울 시간) — 그림만, HeroCcReact가 돌풍 시작에 한 번 기울인다
+
+
+## seconds초 동안 건다 (매 틱 다시 부르면 이어짐). dash_k: 이때 시작하는 내닫기 거리 배 (1 = 그대로).
+## lean: (각도, 초) — 그림만 (0 = 기울지 않음).
+func hold(push: Vector2, block_walk: bool, dash_k: float, seconds: float, lean := Vector2.ZERO) -> void:
+	_left = maxf(seconds, 0.0)
+	_push = push
+	_block = block_walk
+	_dash_k = clampf(dash_k, 0.05, 1.0)
+	_lean = lean
+
+
+func tick(delta: float) -> void:
+	if _left <= 0.0:
+		return
+	_left = maxf(_left - delta, 0.0)
+	if _left <= 0.0:
+		reset()
+
+
+func reset() -> void:
+	_left = 0.0
+	_push = Vector2.ZERO
+	_block = false
+	_dash_k = 1.0
+	_lean = Vector2.ZERO
+
+
+func active() -> bool:
+	return _left > 0.0
+
+
+func walk_blocked() -> bool:
+	return _left > 0.0 and _block
+
+
+func drift() -> Vector2:
+	return _push if _left > 0.0 else Vector2.ZERO
+
+
+## 걸려 있는 동안 몸 기울기 (각도, 초). 아니면 0.
+func lean() -> Vector2:
+	return _lean if _left > 0.0 else Vector2.ZERO
+
+
+func dash_mult() -> float:
+	return _dash_k if _left > 0.0 else 1.0

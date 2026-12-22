@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxRamp" format=3]
+
+; 원소 색 이끼 (12-22): 오이당 무대 정예·중장 공용 기술 그림 — 먹 → 탁한 올리브 (대장 이끼 그림과 같은 띠, 흰·맑은 풀빛 없음)
+
+[ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
+
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.35, 0.62, 0.85, 1)
+colors = PackedColorArray(0.055, 0.063, 0.043, 1, 0.157, 0.196, 0.118, 1, 0.337, 0.369, 0.235, 1, 0.557, 0.580, 0.416, 1, 0.745, 0.753, 0.627, 1)
+
+[resource]
+script = ExtResource("1_ramp")
+gradient = SubResource("g")
+slot = 9

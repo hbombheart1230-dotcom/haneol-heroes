@@ -200,3 +200,15 @@ func test_mid_sets_are_the_army_art_only_stronger() -> void:
 					var tb: Texture2D = b[i].decal if b[i].decal else b[i].strip
 					assert_str((tb as AtlasTexture).atlas.resource_path).is_equal((ta as AtlasTexture).atlas.resource_path)
 					assert_float(b[i].decal_size).is_equal(a[i].decal_size)
+
+
+## 12-22 사용자 승인: 왜군 벌·중장 벌은 맞은 자리 바닥 먹 자국을 남기지 않음 (대마도와 같게).
+func test_waegun_leaves_no_ground_mark() -> void:
+	for path in [WAEGUN, "res://data/vfx/enemy/waegun_mid_fx.tres"]:  # 중장 벌도 (대마도 중간 적 포함)
+		var fx := load(path) as EnemyFxSet
+		for arr in [fx.windup, fx.strike, fx.impact, [fx.landing]]:
+			for v: SkillVfxData in arr:
+				if v == null:
+					continue
+				assert_float(v.ground_time).override_failure_message(path).is_less_equal(0.0)
+				assert_object(v.ground_art).override_failure_message(path).is_null()

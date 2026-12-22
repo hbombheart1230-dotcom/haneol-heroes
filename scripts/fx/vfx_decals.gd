@@ -31,6 +31,8 @@ var paint_rank: float = -1.0:
 		if pieces:
 			pieces.paint_rank = v
 var _glow_top_drawn: bool = false
+## 잡음에 갉히지 않고 알파로 통째 사라지는 그림 층 (SkillVfxData.whole_fade, 12-22 묵포공 벌).
+var _whole: VfxWholeFade
 
 
 func _init(p_feel: CombatFeelData = null) -> void:
@@ -78,6 +80,7 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	_sweep.material = paint
 	_sweep.draw.connect(_draw_sweep)
 	add_child(_sweep)
+	_whole = VfxWholeFade.attach(self, mat)
 
 
 func count() -> int:
@@ -161,11 +164,12 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 			false, StrokeReveal.draw_on_of(d) * 0.7 if BossBrush.sweeps(d) else 0.0)  # 붓 그림: 그림자는 70% 그어진 뒤
 	LookDecor.burst(ink_shadow, d, pos, base_rot, size, dir, d.decal_time * float(pl["time"]), float(pl["grow"]))  # 기술 모습 성장
 	LookDecor.signature(pieces, d, pos, size)  # 기술 모습 성장 4단계 표지
-	if d.piece_count > 0:  # 조각으로 펼침 (한 장 통째 대신)
+	var pieced := d.piece_count > 0 and not d.whole_fade  # 통째 사라짐 그림은 조각 없이 한 장 (12-22)
+	if pieced:  # 조각으로 펼침 (한 장 통째 대신)
 		if band_radius > 0.0 and size > 0.0:
 			pl["band_k"] = d.fitted_size(band_radius) / size
 		pieces.pieces(d, pos, dir, level, size, pl)
-	for i in (0 if d.piece_count > 0 else d.layers_for(level)):
+	for i in (0 if pieced else (maxi(d.layers_for(level), 1) if d.whole_fade else d.layers_for(level))):
 		_items.append({"data": d, "pos": pos, "rot": base_rot + feel.decal_layer_turn * i,
 			"spin": d.decal_spin * (1.0 if i % 2 == 0 else -1.0), "size": size * pow(feel.decal_layer_shrink, i),
 			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": BossBrush.grow_of(d, StrikePeak.grow_of(d, float(pl["grow"]))),
@@ -199,6 +203,7 @@ func _process(delta: float) -> void:
 		_glow_top_drawn = not _strips.is_empty()
 	redraw_if(_stroke, busy)
 	redraw_if(_sweep, busy)
+	redraw_if(_whole, busy)
 	pieces.rings_busy = not _rings.is_empty()  # 붓 고리는 조각 층의 먹 노드에 그린다 (자식 VfxPieces가 다음에 돈다)
 
 
@@ -251,23 +256,27 @@ func _shape(it: Dictionary) -> Vector3:
 func _draw() -> void:
 	var feet := BossClearView.feet(self)  # 우두머리 발밑 고리를 오래 덮지 않게 (BossClearView)
 	for it in _items:
-		var d: SkillVfxData = it["data"]
-		var sh := _shape(it)
-		if not feet.is_empty():
-			sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data(), d.band_inner_uv),
-				BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
-		if StrokeReveal.wants(d, float(it["t"])):
-			continue  # 칠함 층에서 (_draw_stroke)
-		var b := float(it["bright"])
-		var tex := d.decal_at(float(it["t"]))
-		if tex == null:
-			continue
-		draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
-		draw_texture_rect(tex, Rect2(Vector2.ONE * -sh.y * 0.5, Vector2.ONE * sh.y), false, d.ink_color(b, sh.z))
+		if not (it["data"] as SkillVfxData).whole_fade:  # 통째 사라짐 그림은 _whole 층 (VfxWholeFade)
+			draw_item(self, it, feet)
 	for s in _strips:
 		_draw_strip(s)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
+
+## 그림 하나 (to = 이 층 또는 _whole 층). feet = 우두머리 발밑 (BossClearView).
+func draw_item(to: CanvasItem, it: Dictionary, feet: Array) -> void:
+	var d: SkillVfxData = it["data"]
+	var sh := _shape(it)
+	if not feet.is_empty():
+		sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data(), d.band_inner_uv),
+			BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
+	if StrokeReveal.wants(d, float(it["t"])):
+		return  # 칠함 층에서 (_draw_stroke)
+	var tex := d.decal_at(float(it["t"]))
+	if tex == null:
+		return
+	to.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
+	to.draw_texture_rect(tex, Rect2(Vector2.ONE * -sh.y * 0.5, Vector2.ONE * sh.y), false, d.ink_color(float(it["bright"]), sh.z))
 
 
 ## 칠함 층: 나온 지 draw_on이 안 된 그어짐 그림 조각 (꼭짓점 알파 = 칠함 진행, ink_decal reveal_mode).

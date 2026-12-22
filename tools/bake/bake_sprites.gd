@@ -34,9 +34,15 @@ func _bake_all() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--only="):
 			only = arg.substr(7)
+	var copy_to := ""  # --out=<폴더>: 구운 시트 폴더를 그 아래로도 복사 (Actions capture.yml에서 받기, 12-22)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--out="):
+			copy_to = arg.substr(6)
 	for job in _all_jobs():
 		if only == "" or job["name"] == only:
 			await _bake(job)
+			if copy_to != "":
+				_copy_dir("res://assets/sprites/%s" % job["name"], copy_to.path_join(String(job["name"])))
 	print("BAKE DONE")
 	quit()
 
@@ -133,7 +139,11 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 		_recolor(model, job["recolor"])
 	_post = _make_post(job) if job.get("style", "") == "ink" else null
 	_skel = _find_skeleton(model)
-	return model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap == null:  # 실시간 3D용 모델(model.scn)에는 없다: 빈 것 하나 (동작은 "from" .res로, 12-22 기마)
+		ap = AnimationPlayer.new()
+		model.add_child(ap)
+	return ap
 
 
 ## 작업의 "recolor": {"stops": [어둠, 중간, 밝음, 빛 (#rrggbb)], "mix", "contrast", "roughness", "specular"}
@@ -328,3 +338,9 @@ func _write_set(name: String, out_dir: String, meta: Array, frame_px: int) -> vo
 	var f := FileAccess.open("%s/%s.tres" % [out_dir, name], FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")
 	f.close()
+
+
+static func _copy_dir(src: String, dst: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dst)
+	for f in DirAccess.get_files_at(src):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(src.path_join(f)), dst.path_join(f))

@@ -60,6 +60,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/v05_dash_dive.tres" id="gt_1"]
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [ext_resource type="Resource" path="res://data/stages/setpieces/ojuk_dream_dragon.tres" id="sp_setpiece"]
+[ext_resource type="Resource" path="res://data/vfx/element/jungnim_leaves.tres" id="stage_element"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect")])
@@ -235,3 +236,4 @@ occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("ojuk_clump_a", "giwa_wall", "toenmaru", "onggi_jars", "rock_a", "rock_b", "inkstone")
 step_fx = ExtResource("step_fx")
+element = ExtResource("stage_element")
