@@ -55,6 +55,7 @@ static func _maybe(e: Enemy) -> void:
 	_meet_build = _build_of(m)
 	if OS.get_environment("HH_AP_STATE") != "1":
 		return
+	BossMeetLog.start(_tree, m, e, "rush" if BossRush.on() else "real", _seed)
 	print("[rush-state] %s seed %d: %s" % ["rush" if BossRush.on() else "real", _seed, JSON.stringify(snapshot(m), "", true)])
 
 
@@ -124,6 +125,7 @@ static func _hit(h: Dictionary) -> void:
 
 ## 판 끝 (game_autopilot): [hit-share] 한 줄 — 우두머리 만날 때 체력·맞은 피해 몫.
 static func flush(label: String) -> void:
+	BossMeetLog.end()
 	if BotHands.ON:  # 손 봇 [bot] 줄 (12-22): 봇·켠 부분·시작 체력·패 한 벌
 		print(BotMetrics.line(label, _seed, ("rush-full-hp" if BossRush.armed else "wave-run") + " meet_hp=%d" % _meet_hp, _meet_build))
 	if _tree == null:
