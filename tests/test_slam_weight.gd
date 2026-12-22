@@ -83,6 +83,8 @@ func test_data_has_weights_on_plain_slams() -> void:
 	var d: SlamWeightData = load("res://data/combat/slam_weight.tres")
 	assert_float(d.appear_at).is_between(0.2, 0.8)
 	assert_object(d.dust).is_not_null()
+	assert_float(d.shadow_flat).is_equal(TelegraphStyleData.default().circle_squash)  # 그림자 꼴 = 예고 원·판정 꼴
+	assert_float((load("res://data/combat/slam_shadow.tres") as SlamWeightData).shadow_flat).is_equal(0.45)  # 개구리는 그대로
 	assert_int(d.falls).is_equal(SlamWeightData.Falls.SHADOW)  # 12-22: 사람 적은 추 대신 그림자 (쿵은 그대로)
 
 

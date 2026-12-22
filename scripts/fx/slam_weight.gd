@@ -149,7 +149,7 @@ func _draw() -> void:
 	var k := 1.0 if landed >= 0.0 else _k
 	var r := radius * lerpf(data.shadow_scale.x, data.shadow_scale.y, k)
 	var press := press_k()
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, data.shadow_squash))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, data.shadow_flat))
 	InkPaint.wash(self, Vector2.ZERO, r * lerpf(1.0, data.press_scale, press),
 		Color(Ink.INK, lerpf(lerpf(data.shadow_alpha.x, data.shadow_alpha.y, k), data.press_alpha, press) * fade))
 	if press > 0.0:

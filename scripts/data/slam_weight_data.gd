@@ -30,7 +30,10 @@ enum Falls { IRON, SHADOW, DROP, POLE }
 ## 그림자 반지름 (원 반지름 × 처음 → 닿을 때)과 진하기 (처음 → 닿을 때).
 @export var shadow_scale: Vector2 = Vector2(0.25, 0.85)
 @export var shadow_alpha: Vector2 = Vector2(0.12, 0.6)
+## 갈라짐·먼지의 바닥 눌림 (땅에 누운 그림).
 @export var shadow_squash: float = 0.45
+## 그림자만의 세로 눌림 (1 = 둥글게). 예고 원·판정이 둥글어(telegraph_style.circle_squash 1) 그림자도 같은 꼴로 (12-22). 기본은 예전 0.45.
+@export_range(0.2, 1.0) var shadow_flat: float = 0.45
 @export_group("색")
 ## 쇳덩이 (먹빛 쇠), 띠·밑동 어둠, 비친 빛, 사슬. 붉은색은 예고 전용이라 쓰지 않는다.
 @export var iron: Color = Color(0.44, 0.44, 0.47)
