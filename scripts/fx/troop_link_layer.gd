@@ -33,6 +33,8 @@ static func of(host: Node) -> TroopLinkLayer:
 ## 상한을 넘으면 그리지 않는다 (날아가는 깃 max_fly, 받음·끊김 max_marked).
 func add(kind: Kind, from: Enemy, to: Enemy) -> void:
 	var d := TroopLink.data()
+	if kind == Kind.FLY and from.global_position.distance_to(to.global_position) < d.fly_min_dist:
+		return
 	var cap := d.max_fly if kind == Kind.FLY else (d.max_break if kind == Kind.BREAK else d.max_marked)
 	if count(kind) >= cap:
 		return
@@ -137,7 +139,7 @@ func _draw() -> void:
 				var p0 := _curve(a, b, bow, maxf(k - 0.12, 0.0))
 				var p1 := _curve(a, b, bow, k)
 				var u := (p1 - p0).normalized() if p1.distance_squared_to(p0) > 0.01 else (b - a).normalized()
-				_tuft(p1, -u, d.fly_px, 1.0, u.x < 0.0)
+				_tuft(p1, -u, d.fly_px * lerpf(0.45, 1.0, minf(k * 2.0, 1.0)), 1.0, u.x < 0.0)  # 작게 떠나 커지며 (북잡이 몸을 덮지 않게)
 			Kind.GET:  # 받는 적의 무기 쪽 어깨에서 겨눈 쪽으로 튐
 				var u: Vector2 = m[7]
 				_tuft(at + Vector2(0, -r * 1.5) + u * r * (1.6 + 0.8 * k), u, ln * (0.85 + 0.25 * k), 1.0 - k * k, u.x < 0.0)

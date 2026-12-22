@@ -21,7 +21,9 @@ enum Level { NOW, SIGNS, LINE_ON_BEAT }
 ## 깃 길이 = 몸 반지름 × 이 배율 (높이는 그림 비율대로). 날아가는 깃은 fly_px.
 @export var length_k: float = 3.4
 @export var heel_k: float = 2.2
-@export var fly_px: float = 135.0
+@export var fly_px: float = 110.0
+## 이보다 가까운 적에게는 날리지 않는다 (바로 옆이면 몸 위에 뭉쳐 누군지 가렸다, Codex 12-22 2차).
+@export var fly_min_dist: float = 130.0
 ## 진하기 (발뒤꿈치 깃은 heel_alpha). 한지빛 테는 그림에 있다 (어두운 바닥에서도 읽히게).
 @export var alpha: float = 0.95
 @export var heel_alpha: float = 0.8

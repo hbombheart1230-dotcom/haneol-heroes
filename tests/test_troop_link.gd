@@ -143,6 +143,9 @@ func test_flights_and_marks_are_capped() -> void:
 		var s := _spawn(SOLDIER, Vector2(i * 10.0, -150))
 		s.boost(1.3, 9.0)
 		TroopLink.received(v, s)
+	assert_int(l.count(TroopLinkLayer.Kind.FLY)).is_equal(0)  # 바로 옆이면 날리지 않는다
+	for i in 6:
+		TroopLink.received(v, _spawn(SOLDIER, Vector2(i * 10.0, 200)))
 	l.step(0.01)
 	assert_int(l.count(TroopLinkLayer.Kind.FLY)).is_less_equal(TroopLink.data().max_fly)
 	assert_int(l.count(TroopLinkLayer.Kind.GET)).is_less_equal(TroopLink.data().max_marked)
