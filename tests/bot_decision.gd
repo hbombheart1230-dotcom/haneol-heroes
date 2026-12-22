@@ -83,7 +83,8 @@ static func one_thumb(has_boss: bool, answer_moving: bool, act: String, hazard: 
 static func tap_like_player(c: SkillCaster) -> SkillCaster.Slot:
 	var instant := c._instant_slot()
 	if instant != SkillCaster.Slot.NONE:
-		c.hand_at = EnemyAttack.now_sec()
+		if &"hand_at" in c:  # 손이 닿은 때 (SkillCaster.on_release가 적는 값 — main 22.1에는 이 칸이 없다)
+			c.set(&"hand_at", EnemyAttack.now_sec())
 		c.cast(instant)
 		return instant
 	return c.combo_tap()
