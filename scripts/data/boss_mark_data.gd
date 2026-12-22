@@ -28,6 +28,10 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 @export var top_vfx: SkillVfxData
 ## 영웅급 단계(EnemyFxSet.grade)에서 top_vfx 대신 쓸 그림 (비면 벌의 hero_mark). 구루시마 화포(포탄 터짐) ≠ 물때 포격(물기둥), 12-14.
 @export var hero_top_vfx: SkillVfxData
+## true면 top_vfx를 몸 아래 바닥 층에 (EnemyFxSet.art_under_bodies와 같은 층, 영웅을 덮지 않음). false = 몸 위 (지금 그대로).
+@export var top_floor := false
+## true면 띠(BAND)가 터질 때 그 적의 띠 그림을 띠를 따라 폭에 맞춰 긋는다 (BandMarkFx, 12-22 메인 '맞는데 효과가 없음') — top_vfx 한 장 대신.
+@export var band_fx := false
 ## 표시가 터진 자리에 깔 장판 (비면 없음) — 초충도 침 세 덩이: 떨어진 자리마다 끈끈이 (우두머리 원거리 견제).
 @export var patch: GroundPatchData
 @export_group("빠질 길 막기 (FLANKS)")
