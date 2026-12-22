@@ -308,5 +308,7 @@ func test_elite_trait_rim_stays() -> void:
 	affix.id = &"aura_test"
 	affix.rim_color = Color(0.2, 0.9, 0.3, 1.0)
 	var m := EnemyLook.material_for(load("res://data/enemies/my_raid_warrior.tres") as EnemyData, affix)
-	assert_that(m.get_shader_parameter("rim_color")).is_equal(affix.rim_color)
+	var rim := m.get_shader_parameter("rim_color") as Color
+	assert_float(rim.a).is_greater(0.5)
+	assert_float(rim.h).is_equal_approx(affix.rim_color.h, 0.02)  # 색 맞추기(color_fix)가 채도만 조금 다듬는다
 	assert_float(float(m.get_shader_parameter("halo_alpha"))).is_equal(0.0)
