@@ -122,3 +122,11 @@ func _same_but_picture(own: BossMarkData, fl: BossMarkData) -> void:
 	assert_bool(own.band_fx).is_true()
 	assert_object(own.scatter_tex).is_not_null()
 	assert_object(own.top_vfx).is_null()
+	var bits := BandScatterFx.bits(250.0, own.band_width, own.scatter_count, own.scatter_size, own.scatter_edge, own.scatter_turn)
+	var ends := 0
+	for b in bits:
+		for at: Vector2 in [b["from"], b["to"]]:
+			assert_float(absf(at.x)).is_less_equal(125.0 - own.scatter_edge + 0.01)
+			assert_float(absf(at.y)).is_less_equal(own.band_width * 0.5 - own.scatter_edge + 0.01)
+		ends += int((b["to"] as Vector2).x > 70.0)
+	assert_int(ends).is_less(own.scatter_count / 2)  # 띠 끝 한 줄로 쌓이지 않는다

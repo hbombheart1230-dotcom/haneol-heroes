@@ -4,7 +4,7 @@
 ; 판정·예고 값은 lane_flanks.tres와 같아야 한다 (test_mark_fx가 지킴). 그림 세 줄만 다르다.
 
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="1_bm"]
-[ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_3.png" id="t_ember"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_5.png" id="t_ember"]
 
 [resource]
 script = ExtResource("1_bm")
@@ -20,5 +20,7 @@ flank_gap = 0.0
 strike_delay = 0.15
 band_fx = true
 scatter_tex = ExtResource("t_ember")
-scatter_count = 34
-scatter_size = Vector2(100, 100)
+scatter_count = 46
+scatter_size = Vector2(92, 92)
+scatter_edge = 38.0
+scatter_turn = 3.14
