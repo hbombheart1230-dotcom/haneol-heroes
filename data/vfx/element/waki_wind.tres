@@ -228,6 +228,7 @@ sizes = PackedFloat32Array(1.0)
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.86, 0.95, 0.93, 1)
 element = &"wind"
 cone = SubResource("Cone")
 ring = SubResource("Ring")

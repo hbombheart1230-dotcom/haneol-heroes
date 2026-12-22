@@ -248,6 +248,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.5, 0.8, 0.98, 1)
 element = &"ice"
 cone = SubResource("Cone")
 cone_art = SubResource("V_cut_full")

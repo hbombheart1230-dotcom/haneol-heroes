@@ -217,6 +217,7 @@ sizes = PackedFloat32Array(1.0, 0.9)
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.66, 0.86, 1.0, 1)
 element = &"blizzard"
 pull = SubResource("Hook")
 slam = SubResource("Slam")

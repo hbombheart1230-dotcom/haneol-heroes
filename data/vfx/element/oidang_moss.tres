@@ -136,6 +136,7 @@ glow = 0.0
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.66, 0.84, 0.34, 1)
 element = &"moss"
 pull = SubResource("Tongue")
 slam = SubResource("Spread")

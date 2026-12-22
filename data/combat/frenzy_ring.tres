@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FrenzyRingData" format=3]
 
-; 광폭 외침 먹 고리 피해 (12-17 사용자, 메인 '나'): 고리 띠에 닿으면 5 (영웅 최대 100), 고리 하나에 한 번·1.2초 틈
+; 광폭 외침 고리 피해 (12-17 사용자, 메인 '나' · 12-23 안쪽 전부, 반지름 적어도 260): 고리 안에 있으면 5 (영웅 최대 100), 고리 하나에 한 번·1.2초 틈
 ; (7초 외침 내내 서 있으면 ≈6번 ≈30). 사용자가 해 보고 여기 숫자를 고친다.
 [ext_resource type="Script" path="res://scripts/data/frenzy_ring_data.gd" id="1_fr"]
 
@@ -11,6 +11,9 @@ every = 0.6
 life = 0.9
 art_life = 0.54
 scale = 2.6
+min_radius = 260.0
+band_in = 0.0
+first_hit = 0.6
 hit_until = 0.6
 hero_damage = 5
 grace = 1.2

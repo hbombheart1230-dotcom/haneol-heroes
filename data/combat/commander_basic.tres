@@ -6,6 +6,7 @@
 ; 내려베기 (12-22 사용자 띠, 12-23 메인 동작): 곧게 내려가르는 띠 260×100 예고 .60초, 옆으로 걸어 나갈 여유 순신 .12초 — 옆으로 비키는 답.
 ;   동작 heavyhammerswing: Codex는 FAIL(대각선처럼 읽힘·끝에 망토 뭉침), 메인이 장면별로 보고 넘김 (12-23: 싸움 크기에서 안 보임).
 ; 예고 .70초 · 부채 180px 100°: 가장 나쁜 자리에서 걸어 나갈 여유 순신 .15초 · 가장 느린 영웅 .12초 (3장 띠 .10~.25).
+; 광폭 평타 0 (12-23 사용자 23의 시마즈 "살짝 빡세다"): 23.1이 23보다 더 어려워지지 않게 — 광폭 동안은 기술만, 평타는 광폭 전에만. 되돌리려면 1.
 [ext_resource type="Script" path="res://scripts/data/commander_basic_table.gd" id="1_t"]
 [ext_resource type="Script" path="res://scripts/data/commander_basic_data.gd" id="2_d"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="3_a"]
@@ -47,6 +48,7 @@ script = ExtResource("2_d")
 frenzy_trash_cap = 1
 frenzy_give_up = 0.8
 frenzy_strike_cap = 10
+frenzy_swings = 0
 frenzy_move = 1.75
 frenzy_catchup = true
 swings = Array[ExtResource("3_a")]([SubResource("Sh_slash"), SubResource("Sh_cut")])
