@@ -32,6 +32,19 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER }
 ## HOOK 사슬 끊는 데 '붙어서 치는 시간' (초, PilsalChainGauge). 0 = target 체력대로 · 한 대가 깎을 수 있는 몫 상한.
 @export var break_seconds: float = 0.0
 @export_range(0.05, 1.0) var hit_cap: float = 0.34
+@export_group("알고 하는 답 (12-22 사용자 '그냥 뚜까패다보면 얻어걸림')")
+## 영웅이 답 물체에서 이만큼(px) 안에 서서 친 것만 깎인다 (PilsalChainGauge, break_seconds가 있을 때). 밖에서 닿은 것은 '팅'. 0 = 어디서든.
+@export var near_px: float = 0.0
+## 답 물체와 대장 가운데 사이 (px): 대장에게 붙어 패는 손이 닿지 않게. SEALS·FAR 자리 (PilsalFarSpot). 0 = 예전 자리.
+@export var min_boss_px: float = 0.0
+## HOOK: 갈고리 자리와 대장 몸 사이 (px). 0 = 예전 (PilsalPushPlan.HOOK_GAP).
+@export var hook_gap: float = 0.0
+## 답 물체를 하나씩: 깨면 대장 반대편에 다음 것이 솟는다 (count개까지, PilsalSequence).
+@export var one_by_one: bool = false
+## 답이 풀리는 순간 (PilsalPayoff): 부서진 것 → 대장으로 달리는 획 색 (a 0 = 없음) · 대장이 밀려나는 거리(px).
+@export var payoff_color: Color = Color(0, 0, 0, 0)
+@export var payoff_push: float = 0.0
+@export_group("")
 @export var count: int = 3
 ## SEALS: 몸 그림 반지름 × ring_mult + ring_px 둘레. FAR: 전장 가운데 둘레 far_px (첫째는 우두머리 반대쪽, BossFlagFar.points).
 @export var ring_mult: float = 1.15

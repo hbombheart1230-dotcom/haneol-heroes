@@ -79,7 +79,7 @@ static func best_dir(from: Vector2, away: Vector2, want: float, s: Space) -> Dic
 
 
 ## 갈고리 자리 + 밀 쪽. view = 갈고리가 보일 사각, frac = 사슬 칠 자리(갈고리 → 대장 쪽 비율). 알맞은 자리가 없으면 빈 표.
-static func plan(hero: Vector2, land_px: float, want: float, frac: float, view: Rect2, s: Space) -> Dictionary:
+static func plan(hero: Vector2, land_px: float, want: float, frac: float, view: Rect2, s: Space, gap: float = HOOK_GAP) -> Dictionary:
 	var best := {}
 	for i in AROUND * REACHES.size():
 		var far := REACHES[i / AROUND]
@@ -88,7 +88,7 @@ static func plan(hero: Vector2, land_px: float, want: float, frac: float, view: 
 		if not best.is_empty() and want - short - 0.05 * aim.distance_to(s.boss) <= float(best["score"]):
 			continue
 		if (view.has_area() and not view.has_point(aim)) or not WalkArea.contains(s.area, aim) or s.bumps(hero, aim) \
-				or aim.distance_to(s.boss) < s.boss_r + HOOK_GAP:
+				or aim.distance_to(s.boss) < s.boss_r + gap:
 			continue
 		var chain := aim.lerp(s.boss, frac)
 		var c := best_dir(hero, away_from(hero, chain, Vector2.DOWN), want, s)
@@ -98,6 +98,19 @@ static func plan(hero: Vector2, land_px: float, want: float, frac: float, view: 
 		c["aim"] = aim
 		if best.is_empty() or float(c["score"]) > float(best["score"]):
 			best = c
+	return best
+
+
+## 갈고리를 대장에게서 gap 넘게 (대장만 패는 손이 사슬에 안 닿게, 12-22). 그 자리로는 ENOUGH도 못 밀면 예전 가까운 자리까지 본다 (밀기가 먼저).
+const ENOUGH := 240.0
+
+
+static func plan_far(hero: Vector2, land_px: float, want: float, frac: float, view: Rect2, s: Space, gap: float) -> Dictionary:
+	var best := plan(hero, land_px, want, frac, view, s, maxf(gap, HOOK_GAP))
+	if gap > HOOK_GAP and (best.is_empty() or float(best["room"]) < ENOUGH):
+		var near := plan(hero, land_px, want, frac, view, s)
+		if best.is_empty() or (not near.is_empty() and float(near["room"]) > float(best["room"])):
+			return near
 	return best
 
 

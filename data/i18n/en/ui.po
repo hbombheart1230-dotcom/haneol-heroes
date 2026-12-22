@@ -1396,3 +1396,6 @@ msgstr "One purchase opens everything"
 #: scripts/ui/purchase_panel.gd
 msgid "출시 기념 %s (원래 %s)"
 msgstr "launch price %s (was %s)"
+
+msgid "가까이서"
+msgstr "Get closer"

@@ -8,6 +8,7 @@ extends RefCounted
 const LEFT := &"pilsal_gauge_left"  # 남은 정도 1 → 0 (답 물체 meta, PilsalChainView가 금 가는 단계로)
 const POOL := &"pilsal_gauge_pool"
 const AT := &"pilsal_gauge_at"
+const TING_AT := &"pilsal_gauge_ting"
 const FULL := 1000000
 
 
@@ -38,6 +39,10 @@ static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: f
 	if w == null or not is_instance_valid(w) or w.health.is_dead():
 		return
 	var p := pref.get_ref() as Player
+	if not close_enough(d, w, p):
+		w.health.current = maxi(roundi(FULL * float(w.get_meta(LEFT))), 1)  # 멀리서 닿은 것은 안 깎인다
+		_ting(w)
+		return
 	var aa := p.get_node_or_null("AutoAttack") as AutoAttack if p else null
 	var now := EnemyAttack.now_sec()
 	var r := take(float(w.get_meta(LEFT)), float(w.get_meta(POOL)), now - float(w.get_meta(AT)), float(applied), dps(aa.stats() if aa else null), d)
@@ -48,6 +53,26 @@ static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: f
 		w.health.current = 0  # kill()을 부르지 않는다: 이 신호 뒤에 Health._damage가 스스로 died를 낸다 (부르면 두 번 쓰러져 처치도 둘)
 	else:
 		w.health.current = maxi(roundi(FULL * r.x), 1)
+
+
+## 곁에 서서 쳤나 (near_px 0 = 늘).
+static func close_enough(d: PilsalAnswerData, w: Node2D, p: Node2D) -> bool:
+	return d.near_px <= 0.0 or (p != null and p.global_position.distance_to(w.global_position) <= d.near_px)
+
+
+## '팅': 회색 획 둘이 튀고, 0.8초에 한 번 '가까이서' 글.
+static func _ting(w: Enemy) -> void:
+	if GameTime.clock.is_valid():
+		return
+	var c := w.global_position + Vector2(0, -w.body_radius)
+	for s: float in [-1.0, 1.0]:
+		var dir := Vector2(s, -1.1).normalized()
+		Feedback.vfx_stroke(c + dir * 14.0, c + dir * 46.0, 9.0, 0.16, Color(0.82, 0.82, 0.8, 0.9))
+	var now := EnemyAttack.now_sec()
+	if now - float(w.get_meta(TING_AT, -INF)) >= 0.8:
+		w.set_meta(TING_AT, now)
+		if Feedback.instance and Feedback.instance.fx:
+			Feedback.instance.fx.add_label(c + Vector2(0, -40), "가까이서", Color(0.92, 0.9, 0.84))
 
 
 ## 순수: 한 대 뒤 (남은 정도, 통에 남은 몫).
