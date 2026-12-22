@@ -38,6 +38,8 @@ static func real(cause: String, enemy: String, att: String, shoot: bool, mark_of
 			return "%s:%s" % [enemy if enemy != "" else "?", att if att != "" else "?"]
 		"contact":
 			return "%s:contact" % (enemy if enemy != "" else "?")
+	if cause == "pilsal":
+		return "%s:필살" % (enemy if enemy != "" else "?")  # 필살 마지막 타 (친 적이 적혀 있으면 그 대장)
 	return "stage:%s" % (cause if cause != "" else "?")
 
 

@@ -19,12 +19,16 @@ static var _bound := 0
 
 
 static func _load() -> Dictionary:
+	if ON and not BotProfile.has(NAME):
+		push_error("[bot] HH_BOT=%s: 손 표에 없는 이름 (human 값으로 돈다 — 이 판은 표에 쓰지 말 것)" % NAME)
+		OVER.append("UNKNOWN-HAND")
 	var p := BotProfile.of(NAME)
-	OVER = PackedStringArray()
 	var w := OS.get_environment("HH_BOT_WALK")
 	if w != "":
 		p["walk"] = w == "1"
 		OVER.append("walk=" + w)
+	if OS.get_environment("HH_AP_FLAG") == "1":
+		OVER.append("flag=1")
 	var c := OS.get_environment("HH_BOT_COUNTER")
 	if c != "":
 		p["counter"] = 1.0 if c == "1" else 0.0
@@ -78,7 +82,7 @@ static func bind(bot: BossSim) -> bool:
 static func parts() -> String:
 	var a := PackedStringArray()
 	for k: String in ["dodge", "react", "miss", "crowd", "offscreen", "edge_err", "aim_err", "walk", "dash_at", "wait_out", "panic", "dash_atk",
-			"counter", "counter_delay", "answer", "cards"]:
+			"counter", "counter_delay", "charge", "answer", "cards"]:
 		a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
 	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))

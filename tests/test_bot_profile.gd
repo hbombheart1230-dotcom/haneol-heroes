@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 값 자체의 옳고 그름이 아니라 '표가 스스로 어긋나지 않는지'만 본다 (값의 까닭은 bot_profile.gd 주석).
 
 const KEYS := ["dodge", "react", "miss", "crowd", "offscreen", "edge_err", "aim_err", "walk", "dash_at", "wait_out", "panic", "dash_atk",
-	"counter", "counter_delay", "answer", "cards"]
+	"counter", "counter_delay", "charge", "answer", "cards"]
 
 
 func test_six_hands_all_keys() -> void:
@@ -36,12 +36,14 @@ func test_skill_order_in_values() -> void:
 		assert_float(float(a["panic"])).is_less_equal(float(b["panic"]))
 	assert_bool(BotProfile.of("mash")["dodge"]).is_false()
 	assert_str(BotProfile.of("mash")["answer"]).is_equal("never")
+	assert_bool(BotProfile.of("mash")["charge"]).is_false()
+	assert_str(BotProfile.of("machine")["dash_atk"]).is_equal(BotProfile.of("good")["dash_atk"])  # 천장이 good보다 수단이 적지 않게
 
 
 func test_dashfirst_is_human_with_other_habits() -> void:
 	var h := BotProfile.of("human")
 	var d := BotProfile.of("dashfirst")
-	for k: String in ["react", "miss", "crowd", "offscreen", "edge_err", "aim_err", "counter", "counter_delay", "answer", "cards"]:
+	for k: String in ["react", "miss", "crowd", "offscreen", "edge_err", "aim_err", "counter", "counter_delay", "charge", "answer", "cards"]:
 		assert_that(d[k]).override_failure_message(k).is_equal(h[k])
 	assert_bool(d["walk"]).is_false()
 	assert_str(d["dash_at"]).is_equal("notice")

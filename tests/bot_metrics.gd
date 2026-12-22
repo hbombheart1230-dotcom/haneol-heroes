@@ -32,7 +32,7 @@ static var _frenzy := false
 static func begin(bot: BossSim) -> void:
 	_c = {"dash_req": 0, "dash_ok": 0, "dash_rej": 0, "dash_all": 0, "walk": 0, "walk_ok": 0, "walk_fb": 0, "walk_hit": 0, "walk_fb_aim": 0, "walk_px": 0.0, "walk_want_px": 0.0,
 		"evade": 0, "ctr_open": 0, "ctr_cast": 0, "hits": 0, "dmg": 0, "seen": 0, "threat": 0, "missed": 0, "panic": 0,
-		"attr_same": 0, "attr_diff": 0, "hits_pre": 0, "hits_fz": 0, "s_pre": 0.0, "s_fz": 0.0, "last_hit": "",
+		"walk_nodash": 0, "attr_same": 0, "attr_diff": 0, "hits_pre": 0, "hits_fz": 0, "s_pre": 0.0, "s_fz": 0.0, "last_hit": "",
 		"slack_ok": [0, 0, 0], "slack_n": [0, 0, 0]}
 	_att = {}
 	_seq = PackedStringArray()
@@ -176,6 +176,10 @@ static func dash(name: String, started: bool) -> void:
 	_c["dash_ok" if started else "dash_rej"] += 1
 	if started:
 		_a(name)["dash"] += 1
+
+
+static func walk_nodash() -> void:
+	_c["walk_nodash"] += 1
 
 
 static func panic() -> void:

@@ -15,7 +15,10 @@ extends RefCounted
 ##  wait_out   피한 뒤 예고가 끝날 때까지 밖에서 기다리는가 (false = 곧장 대장 쪽으로 되돌아감)
 ##  panic      안 맞을 예고에도 겁먹고 내닫을 확률
 ##  dash_atk   내닫아 치기: "off" / "full" 가득 찼을 때만 (피할 몫 남김) / "spam" 하나라도 있으면
-##  counter    반격 창이 열렸을 때 반격을 낼 확률, counter_delay = [최소, 최대] 창이 열린 뒤 누르기까지
+##  counter    반격 창이 열렸을 때 반격을 낼 확률, counter_delay = [최소, 최대] 창이 열린 뒤 누르기까지.
+##             [규칙] 게임은 창이 열린 동안의 탭을 반격으로 바꾼다 → 피하고 계속 두드리는 손은 모두 반격이 나간다. 그래서 피하는 손은 모두 1.0이고
+##             손 차이는 늦음(counter_delay)뿐이다 (astra 3차: 확률을 낮추면 '반격 포기 + 그동안 탭도 멈춤'이 되어 두 가지가 섞였다).
+##  charge     4번(기 모으기)을 쓰는가 (SimCharge — 안전할 때 모음)
 ##  answer     필살 답·군기 꺾기: "always" / "after_fail" 그 판에서 필살에 한 번 당한 뒤부터 / "rare" 창마다 ANSWER_RARE 확률 / "never"
 ##  cards      패 고르기 (BotCardPick): "first" / "random" / "damage"
 
@@ -26,38 +29,39 @@ const ANSWER_RARE := 0.2
 const ANSWER_READ := 0.3
 
 const HANDS := {
-	# 마구 치는 손 — 바닥. 예고를 안 보고 대장에 붙어 탭만 한다. [규칙] 사용자 12-22 '뚜까패는 손': 답은 절대 일부러 안 함.
-	# 반격은 내닫지 않으니 창이 열리지 않는다 (게임 규칙: 반격 창은 내닫기 회피에서만). 패는 읽지 않고 첫 장 [짐작].
+	# 마구 치는 손 — 바닥. 예고도 무대 장치·장판도 안 보고 (astra 3차) 대장에 붙어 탭만 한다 (4번 모으기 없음). [규칙] 사용자 12-22 '뚜까패는 손': 답은 절대 일부러 안 함.
+	# 반격은 스스로 내닫지 않으니 거의 안 열린다 (열리면 탭이 반격으로 바뀜 — 게임 규칙 그대로 둠). 패는 읽지 않고 첫 장 [짐작].
 	"mash": {"dodge": false, "react": [0.0, 0.0], "miss": 1.0, "crowd": 0.0, "offscreen": false, "edge_err": 0.0, "aim_err": 0.0,
 		"walk": false, "dash_at": "last", "wait_out": false, "panic": 0.0, "dash_atk": "off",
-		"counter": 0.0, "counter_delay": [0.0, 0.0], "answer": "never", "cards": "first"},
+		"counter": 0.0, "counter_delay": [0.0, 0.0], "charge": false, "answer": "never", "cards": "first"},
 	# 못하는 손. react [연구: 선택 반응 0.35~0.5초 + 터치 지연, 서툰 끝] · miss 0.20·crowd 0.12 [짐작] · 방향 오차 35도 [짐작].
 	# 걷지 않고 알아채자마자 내닫는다, 피한 뒤 곧장 되돌아간다, 겁먹은 내닫기 30%, 내닫아 치기 마구 → 피할 내닫기가 모자람 [모두 짐작 — '못함'의 내용].
-	# 반격 50% [짐작: 게임이 창 동안의 탭을 반격으로 바꾸므로 계속 두드리면 절반쯤은 나감], 늦게 0.30~0.60초. 답은 드물게 [규칙: 사용자 12-22].
+	# 반격은 늦게 0.30~0.60초 [짐작]. 답은 드물게 [규칙: 사용자 12-22].
 	"sloppy": {"dodge": true, "react": [0.40, 0.60], "miss": 0.20, "crowd": 0.12, "offscreen": false, "edge_err": 0.3, "aim_err": 35.0,
 		"walk": false, "dash_at": "notice", "wait_out": false, "panic": 0.30, "dash_atk": "spam",
-		"counter": 0.5, "counter_delay": [0.30, 0.60], "answer": "rare", "cards": "random"},
+		"counter": 1.0, "counter_delay": [0.30, 0.60], "charge": true, "answer": "rare", "cards": "random"},
 	# 사람 손. react 0.25~0.45 [연구 범위 안, 값은 짐작 — SimHuman과 같음] · miss 0.05·crowd 0.08 [짐작, SimHuman CROWD] · 오차 SimHuman 그대로.
 	# 걸을 수 있으면 걷고 아니면 끝 무렵 내닫기 [규칙: 사용자 12-22 '걸어서 피할 수 있는 건 걷는다'], 내닫아 치기는 가득 찼을 때만 [짐작].
-	# 반격 80%·0.20~0.35초 [짐작]. 답은 그 판에서 필살에 한 번 당한 뒤부터 [규칙: 메인 12-22]. 패는 무작위 [짐작: 사람 고르기 기록 없음 — 12절].
+	# 반격 0.20~0.35초 뒤 [짐작]. 답은 그 판에서 필살에 한 번 당한 뒤부터 [규칙: 메인 12-22]. 패는 무작위 [짐작: 사람 고르기 기록 없음 — 12절].
 	"human": {"dodge": true, "react": [0.25, 0.45], "miss": 0.05, "crowd": 0.08, "offscreen": false, "edge_err": 0.3, "aim_err": 20.0,
 		"walk": true, "dash_at": "last", "wait_out": true, "panic": 0.0, "dash_atk": "full",
-		"counter": 0.8, "counter_delay": [0.20, 0.35], "answer": "after_fail", "cards": "random"},
+		"counter": 1.0, "counter_delay": [0.20, 0.35], "charge": true, "answer": "after_fail", "cards": "random"},
 	# 잘하는 손. react 0.20~0.30 [연구: 단순 반응 ~0.2초] · miss 0.02·crowd 0.04·오차 10도 [짐작].
-	# 걷기 먼저 + 끝 무렵 내닫기, 반격 95%·0.12~0.22초 [짐작], 답은 늘 [규칙: 메인 12-22]. 패는 '피해 먼저' [짐작 — 12절 시범에서 첫 장보다 낫지 않았음, 그대로 둠].
+	# 걷기 먼저 + 끝 무렵 내닫기, 반격 0.12~0.22초 뒤 [짐작], 답은 늘 [규칙: 메인 12-22]. 패는 '피해 먼저' [짐작 — 12절 시범에서 첫 장보다 낫지 않았음, 그대로 둠].
 	"good": {"dodge": true, "react": [0.20, 0.30], "miss": 0.02, "crowd": 0.04, "offscreen": false, "edge_err": 0.15, "aim_err": 10.0,
 		"walk": true, "dash_at": "last", "wait_out": true, "panic": 0.0, "dash_atk": "full",
-		"counter": 0.95, "counter_delay": [0.12, 0.22], "answer": "always", "cards": "damage"},
+		"counter": 1.0, "counter_delay": [0.12, 0.22], "charge": true, "answer": "always", "cards": "damage"},
 	# 기계 손 — 천장. 바로 알아채고 (0.05초 = 한 판단 틱 남짓 [규칙: 0이면 예고 첫 틱의 겨눔이 안 정해진 것을 읽음]) 놓침·오차 없음, 화면 밖도 봄.
-	# 걷기 + 끝 무렵 내닫기 + 반격 늘 0.05초 + 답 늘. 내닫아 치기 없음 (내닫기를 피하는 데만) [짐작: 천장이 되게]. '사람이 아니어도 깰 수 있나'만 본다.
+	# 걷기 + 끝 무렵 내닫기 + 반격 0.05초 + 답 늘 + 내닫아 치기는 good과 같게 (astra 3차: 없으면 천장이 아님). '사람이 아니어도 깰 수 있나'만 본다.
+	# 천장이라고 보장되지는 않는다 — 끝 무렵까지 기다리는 버릇·걷기로 반격 기회를 잃는 것은 good과 같다.
 	"machine": {"dodge": true, "react": [0.05, 0.05], "miss": 0.0, "crowd": 0.0, "offscreen": true, "edge_err": 0.0, "aim_err": 0.0,
-		"walk": true, "dash_at": "last", "wait_out": true, "panic": 0.0, "dash_atk": "off",
-		"counter": 1.0, "counter_delay": [0.05, 0.05], "answer": "always", "cards": "damage"},
+		"walk": true, "dash_at": "last", "wait_out": true, "panic": 0.0, "dash_atk": "full",
+		"counter": 1.0, "counter_delay": [0.05, 0.05], "charge": true, "answer": "always", "cards": "damage"},
 	# 내닫기 위주 손 = 사람 손과 눈·반응·놓침이 같고 버릇만 다르다 [규칙: 사용자 12-08 '내닫기 먼저 하고 친다'].
 	# 걷지 않고 알아채자마자 내닫는다, 피한 뒤엔 밖에서 기다린다, 내닫아 치기 마구. 나머지는 사람 손과 같음.
 	"dashfirst": {"dodge": true, "react": [0.25, 0.45], "miss": 0.05, "crowd": 0.08, "offscreen": false, "edge_err": 0.3, "aim_err": 20.0,
 		"walk": false, "dash_at": "notice", "wait_out": true, "panic": 0.0, "dash_atk": "spam",
-		"counter": 0.8, "counter_delay": [0.20, 0.35], "answer": "after_fail", "cards": "random"},
+		"counter": 1.0, "counter_delay": [0.20, 0.35], "charge": true, "answer": "after_fail", "cards": "random"},
 }
 
 ## 실력 차례 (상식 시험 1: 끝 체력이 이 차례로 내려가야 한다). machine은 good 위, dashfirst는 human과 같은 실력대 (버릇만 다름).

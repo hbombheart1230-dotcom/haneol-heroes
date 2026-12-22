@@ -23,7 +23,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		bot.boss = boss
 	BotMetrics.sample(list, boss, now)
 	var seen := BotEyes.update(bot, list, now)
-	var hz := bot._extra_dodge()
+	var hz := bot._extra_dodge() if BotHands.b("dodge") else false  # 예고를 안 보는 손은 무대 장치·장판·광폭 고리도 안 비킨다 (astra 3차: 진짜 바닥)
 	var act := ""
 	if not hz and not p.is_dashing():
 		act = _dodge(bot, seen, now)
@@ -46,12 +46,12 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	var danger := hz or act == "walk" or bot._standing_danger()
 	if BotHands.CHARGE_BOSS:
 		bot.aim = target if boss else null  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
-	var charging := not countered and bot.charge.tick(bot, list, false, DT, danger)  # 늘 부른다 (모으는 중이면 위험에 놓음)
+	var charging := not countered and BotHands.b("charge") and bot.charge.tick(bot, list, false, DT, danger)  # 쓰는 손은 늘 부른다 (모으는 중이면 위험에 놓음)
 	(r["_tell"] as TellLog).tick(wave, list, p, charging, bot.tap_range)
 	tap[0] -= DT
 	var may := SimHuman.may_hit(boss, now) if boss else true
 	# 반격 창이 열린 동안은 탭하지 않는다: 게임은 그때 탭을 반격으로 바꾼다 (SkillCaster._instant_slot) — 반격 끔 칸이 진짜 0이 되게, 켬 칸은 SimSkilled가 사람 지연 뒤에 냄
-	if target and act != "walk" and not countered and not charging and may and tap[0] <= 0.0 and not bot.caster.is_counter_open() \
+	if target and act != "walk" and not countered and not charging and may and tap[0] <= 0.0 and (not bot.caster.is_counter_open() or not SimSkilled.on) \
 			and p.global_position.distance_to(target.global_position) <= bot.tap_range:
 		tap[0] = BossSim.TAP_GAP
 		bot.caster.combo_tap()
@@ -109,8 +109,11 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 		if inf["plan"] == "dash" and left > BossSim.REACT and BotHands.s("dash_at") == "last":
 			return "hold"  # 끝 무렵 (예고 0.32초 남을 때) 내닫는 손. "notice" 손은 알아채자마자
 		if bool(inf.get("no_dash", false)):
-			var w2 := BotWalkOut.find(a, pos, others, mk)  # 내닫기가 없으면 걸어서라도
+			var w2 := BotWalkOut.find(a, pos, others, mk)  # 내닫기가 없으면 걸어서라도 (안 걷는 손도 — 셈은 walk_nodash로 따로, astra 3차)
 			if bool(w2["ok"]):
+				if not bool(inf.get("nd_counted", false)):
+					inf["nd_counted"] = true
+					BotMetrics.walk_nodash()
 				p.set_move_input(w2["dir"])
 				return "walk"
 			continue

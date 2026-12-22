@@ -70,6 +70,8 @@ func test_real_names_by_cause() -> void:
 	assert_str(BotAttr.real("contact", "grunt", "베기", false, "")).is_equal("grunt:contact")
 	assert_str(BotAttr.real("lane", "", "", false, "")).is_equal("stage:lane")
 	assert_str(BotAttr.real("fire", "", "", false, "")).is_equal("stage:fire")
+	assert_str(BotAttr.real("pilsal", "kuru", "x", false, "")).is_equal("kuru:필살")
+	assert_str(BotAttr.real("pilsal", "", "", false, "")).is_equal("?:필살")
 
 
 ## 고정 상황 셋: 옛 짐작과 게임 기록 이름을 나란히.

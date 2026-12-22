@@ -56,7 +56,9 @@ static func tick(boss: Enemy, p: Player, now: float, move: bool) -> Enemy:
 	_read(boss)
 	var mode := BotHands.s("answer")
 	var failed := int(seen["fail"]) + int(seen["c_miss"])
-	var big := BossPilsalAnswer.answering(boss) and not boss.has_meta(BossPilsalAnswer.SMALL)
+	# 큰 필살 창: 답 물체 창 (작은 필살 빼고) · 셈 막대 창 (BossBreakCheck) · 돌진 반격 창 (PilsalCounterAnswer) — astra 3차: 셋을 모두 창으로 센다
+	var obj := BossPilsalAnswer.answering(boss) and not boss.has_meta(BossPilsalAnswer.SMALL)
+	var big := obj or BossBreakCheck.checking(boss) or PilsalCounterAnswer.on(boss)
 	if big and not _open:
 		windows += 1
 		_open_at = now
@@ -66,7 +68,7 @@ static func tick(boss: Enemy, p: Player, now: float, move: bool) -> Enemy:
 	_open = big
 	if not move:
 		return null
-	if big and _knows_now and now - _open_at >= float(BotHands.P["react"][1]) + BotProfile.ANSWER_READ:
+	if obj and _knows_now and now - _open_at >= float(BotHands.P["react"][1]) + BotProfile.ANSWER_READ:
 		if _reflect(boss, p) and not _went_now:
 			_went_now = true
 			went += 1
