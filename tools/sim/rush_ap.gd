@@ -16,6 +16,7 @@ static var _meet_hp := -1
 
 static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
 	BotRng.game_seed = game_seed  # 손 봇 난수 (HH_BOT, 판 씨앗에서 따로)
+	WakiRelief.reset(tree, game_seed)  # 와키 군기 완화 후보 HH_AP_WAKI_RELIEF (12-22 제안용)
 	_seed = game_seed
 	_meet_build = ""
 	var rush := OS.get_environment("HH_AP_RUSH") == "1"
@@ -46,6 +47,7 @@ static func _on_added(n: Node) -> void:
 static func _maybe(e: Enemy) -> void:
 	if not is_instance_valid(e) or e.data == null or not e.data.is_boss or _tree == null:
 		return
+	WakiRelief.on_boss(e)
 	var m := _tree.current_scene
 	if m == null or not ("build" in m) or m.get(&"progress") == null or bool(m.get_meta(&"rush_state_done", false)):
 		return
