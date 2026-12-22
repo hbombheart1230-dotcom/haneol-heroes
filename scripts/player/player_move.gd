@@ -31,6 +31,15 @@ static func slow_factor(p: Player) -> float:
 ## 내닫기가 아닐 때의 속도: 걷기(묶이면 멈춤) × 휘두름 느려짐 + 반동 + 끌림 + 내닫기 끝 미끄러짐.
 static func step(p: Player, delta: float) -> Vector2:
 	p._since_dash_end += delta
+	if p.hinder.blast.pushing():  # 필살 큰 밀기: 밀리는 동안 이것만 (걷기·반동·끌림 없음)
+		p._walk_vel = Vector2.ZERO
+		p._recoil_left = 0.0
+		p._glide_left = 0.0
+		p.cc_guard.stop_pull()
+		return p.hinder.blast.step(delta)
+	var held: Variant = p.hinder.blast.take_dash()
+	if held != null and p.request_dash(held):  # 밀리는 동안 누른 내닫기
+		return Vector2.ZERO
 	var v_move := (Vector2.ZERO if p.cc_guard.rooted() else walk(p, delta)) * slow_factor(p)  # 묶이면 걷기만 멈춤
 	p._swing_left = maxf(p._swing_left - delta, 0.0)
 	if p._recoil_hurt and (p.cc_guard.pulling() or p.cc_guard.rooted()):
@@ -41,6 +50,7 @@ static func step(p: Player, delta: float) -> Vector2:
 	v_move += p.cc_guard.pull_step(delta)  # 혀 끌기·밀치기
 	v_move += FixedGiant.drift(p)  # 고정 거대형 조류 (내닫기 중엔 안 밂)
 	v_move += p.hinder.drift()  # 필살 길막기 바람 (내닫기 중엔 안 밂)
+	v_move += p.hinder.blast.step(delta)  # 큰 밀기 끝 미끄러짐
 	if p._glide_left > 0.0:
 		v_move += p._glide_vel * (p._glide_left / p.dash_glide_time)
 		p._glide_left = maxf(p._glide_left - delta, 0.0)

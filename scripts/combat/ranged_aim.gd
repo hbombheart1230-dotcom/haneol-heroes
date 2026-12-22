@@ -4,6 +4,10 @@ extends RefCounted
 ## 값은 BasicAttackData (aim_back_penalty·throw_face_time·throw_move_mult): 0·끔이면 예전 그대로 (가장 가까운 적, 몸은 걷는 쪽).
 
 
+## 필살 사슬이 이 거리(px) 안이면 먼저 겨눈다 (12-22 재기: 사임당이 사슬 곁에서 대장을 겨눠 3대면 될 것을 9대).
+const CHAIN_NEAR := 240.0
+
+
 ## 겨누는 기준 방향: 걷는 중이면 걷는 쪽, 서 있으면 몸 방향.
 static func ref_dir(p: Player) -> Vector2:
 	if p == null:
@@ -23,7 +27,8 @@ static func score(to: Vector2, ref: Vector2, penalty: float) -> float:
 
 
 ## max_range(실제 거리) 안에서 점수가 가장 낮은 적. alive_only면 막 죽어 아직 지워지기 전인 적은 뺀다. view가 있으면 그 안만 (AimView). 없으면 null.
-static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, penalty: float, alive_only: bool = false, view := Rect2()) -> Node2D:
+static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, penalty: float, alive_only: bool = false, view := Rect2(),
+		chain_near: float = CHAIN_NEAR) -> Node2D:
 	var best: Node2D = null
 	var best_s := INF
 	var r2 := max_range * max_range
@@ -41,6 +46,8 @@ static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, pe
 		if to.length_squared() > r2 or AuraTricks.hides(node, from) or not AimView.allows(view, node.global_position):  # 모래바람에 가린 먼 적·화면 밖 (view)
 			continue
 		var s := score(to, ref, penalty)
+		if to.length_squared() <= chain_near * chain_near and node.has_meta(PilsalChainGauge.LEFT):
+			s *= 0.5  # 구루시마 사슬 곁: 옆에 선 대장보다 사슬을 먼저 친다 (멀리서는 그대로)
 		if s <= best_s:  # 같으면 뒤의 것 (Targeting.nearest와 같게: 벌점 0이면 예전과 똑같은 적)
 			best_s = s
 			best = node
@@ -53,9 +60,11 @@ static func target(a: AutoAttack, nodes: Array, far_range: float = 0.0) -> Node2
 	var from := a.player.global_position
 	var ref := ref_dir(a.player)
 	var view := AimView.rect(a.player, d.aim_on_screen_margin)
-	var n := pick(nodes, from, d.ranged_range, ref, d.aim_back_penalty, false, view)
+	# 원거리 없는 영웅은 칼 닿는 곳 안의 사슬만 먼저 (밖의 사슬을 고르면 auto_attack이 아무것도 안 친다 — 근접 판정과 같은 식 dist <= melee_range)
+	var near := CHAIN_NEAR if d.use_ranged else d.melee_range
+	var n := pick(nodes, from, d.ranged_range, ref, d.aim_back_penalty, false, view, near)
 	if n == null and far_range > d.ranged_range:
-		n = pick(nodes, from, far_range, ref, d.aim_back_penalty, false, view)
+		n = pick(nodes, from, far_range, ref, d.aim_back_penalty, false, view, near)
 	return n
 
 

@@ -10,13 +10,21 @@
 [ext_resource type="Texture2D" uid="uid://cd82mrqx4qmpp" path="res://assets/vfx/dash_spray.png" id="h_spray"]
 [ext_resource type="Resource" path="res://data/enemies/pilsal_chain.tres" id="2_chain"]
 
-; 태풍 막이 (12-22 사용자 승인, docs/design/boss_pilsal_hindrance.md): 사슬 → 영웅 쪽 돌풍 둘 (1.55~2.35, 2.85~3.65), 돌풍 동안 걷기 0 ·
-; 160px/s 밀림 · 내닫기 0.5배, 틈 0.5초 · 마지막 틈 1.15초. 어려움·지옥은 바람이 내닫는 쪽을 따라 돎 (최대 35도).
+; 큰 밀기 (12-22 사용자 22판 "사슬 반대로 크게 밀어 피해 없이", "사슬 에너지도 높이고"): 던지는 0.55초 바람이 사슬 쪽으로 모이고, 박히는 순간
+; 영웅을 사슬 반대쪽 넓은 데로 380px / 0.3초 + 미끄러짐 40px (PilsalPushPlan이 온전히 밀 수 있는 자리에 갈고리를 놓음, land_px 260 → 210).
+; 사슬은 체력 40 대신 붙어서 치는 시간 1.1초 (break_seconds, 한 대 상한 0.34 = 적어도 3대).
+; 태풍 막이 (12-22 사용자 승인, docs/design/boss_pilsal_hindrance.md): 달려가는 길에 사슬 → 영웅 쪽 돌풍 둘 (2.35~2.75, 3.5~3.9), 돌풍 동안 걷기 0 ·
+; 280px/s 밀림 (160에선 내닫기로 돌아온 순신이 그대로 쳐 끊음: 박힘 → 끊음 1.80초, 예전 1.64초) · 내닫기 0.5배, 틈 0.55초 이상. 어려움·지옥은 바람이 내닫는 쪽을 따라 돎 (최대 35도).
 ; 그림 (12-22 2차, 메인: 녹갈색 가닥은 해초로 읽힘·돌풍/틈 차이 약함): 돌풍엔 짙은 청회 먹 바람 획 6 + 굵은 빗줄기 16 + 흰 물보라 4가
 ; 바람 쪽으로 몰아치고, 틈엔 진하기 0.04로 거의 빔. 예고는 먹 획만 0.3. 돌풍 시작에 영웅 몸이 바람 쪽으로 9도 기울었다 0.8초에 돌아옴.
 ; 줄 자리 옆 100~170px (빗줄기 195): 덮는 폭 최대 406px = 보이는 너비 720의 56% (영웅 기술 큰 이펙트 상한 58% 안), 가운데 134px 이상 비움.
 [sub_resource type="Resource" id="hinder"]
 script = ExtResource("h_data")
+gust_at = PackedFloat32Array(2.35, 3.5)
+gust_len = PackedFloat32Array(0.4, 0.4)
+hold = 0.06
+push_px = 280.0
+blast_px = 380.0
 streak = ExtResource("h_wind")
 streak_size = Vector2(330, 56)
 streak_alpha = 0.85
@@ -32,11 +40,15 @@ script = ExtResource("1_pa")
 kind = 4
 target = ExtResource("2_chain")
 count = 1
-time = 4.8
+time = 7.0
+time_by_level = PackedFloat32Array(7.0, 6.5, 6.0)
+time_by_mode = true
 hook_at = 1.0
 hook_flight = 0.55
-land_px = 260.0
+land_px = 210.0
 land_angle = 30.0
 chain_frac = 0.05
+break_seconds = 1.1
+hit_cap = 0.34
 hint = "사슬을 끊어라"
 hindrance = SubResource("hinder")

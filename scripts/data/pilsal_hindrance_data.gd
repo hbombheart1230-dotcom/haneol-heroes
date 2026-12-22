@@ -24,6 +24,21 @@ extends Resource
 @export var hold: float = 0.12
 ## 돌풍마다 소리 (비우면 없음).
 @export var gust_sfx: StringName = &"mat_water"
+@export_group("큰 밀기")
+## 갈고리가 박히는 순간 영웅을 사슬 반대쪽으로 한 번 크게 민다 (12-22 사용자, HeroBlast): 거리(px)를 blast_time초에, 뒤에 slide만큼 미끄러짐.
+## 0 = 없음. 피해·기절·벽 튕김 없음. 자리는 PilsalPushPlan이 이 거리를 온전히 밀 수 있는 쪽으로 고른다.
+@export var blast_px: float = 0.0
+## 조작을 뺏는 시간 (0.35초 이하, 시험).
+@export var blast_time: float = 0.3
+@export var blast_slide_px: float = 40.0
+@export var blast_slide_time: float = 0.12
+## 답 창 열림에서 밀기까지 (= PilsalAnswerData.hook_at + hook_flight, 시험). 그림 박자용 — 실제 밀기는 박히는 틱에.
+@export var blast_at: float = 1.55
+@export var blast_lean_deg: float = 18.0
+@export var blast_lift: float = 30.0
+@export var blast_shake: float = 0.45
+@export var blast_kick_px: float = 16.0
+@export var blast_sfx: Array[StringName] = [&"e_heavy", &"mat_water"]
 @export_group("그림")
 ## 바람 줄 그림 (붓 그림, 원소 본 재사용).
 @export var streak: Texture2D
@@ -53,6 +68,8 @@ extends Resource
 ## 박자별 진하기 (예고 · 틈). 돌풍 = 1.
 @export var tell_alpha: float = 0.3
 @export var lull_alpha: float = 0.04
+## 큰 밀기 전 던지는 동안: 바람이 사슬 쪽으로 빨려 모임 (끝 진하기).
+@export var gather_alpha: float = 0.8
 ## 돌풍이 시작될 때 영웅 몸이 바람 쪽으로 기울었다 돌아옴 (HeroCcReact 기울기 재사용, 그림만). 0 = 끔.
 @export var lean_deg: float = 9.0
 @export var lean_time: float = 0.8
@@ -60,6 +77,10 @@ extends Resource
 
 func gust_count() -> int:
 	return mini(gust_at.size(), gust_len.size())
+
+
+func blast_total() -> float:
+	return blast_px + blast_slide_px if blast_px > 0.0 else 0.0
 
 
 ## 마지막 돌풍이 끝나는 시각.
