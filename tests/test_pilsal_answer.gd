@@ -42,9 +42,9 @@ func test_forced_strike_only_when_marked() -> void:
 	assert_bool(a.has_meta(BossPilsalAnswer.ATTACK_MUST)).is_false()  # 한 번 쓰면 지움
 
 
-## 12-20 사용자 고름: 모용희 도장·소다 화약통·오시와케 되받기·구루시마 갈고리가 원본 자료 (스위치·설정 묶음 없음); 시마즈 반격만 설정으로 (12-22 굳힘).
+## 12-20 사용자 고름: 모용희 도장·소다 화약통·오시와케 봉화(12-23, 예전 되받기)·구루시마 갈고리가 원본 자료 (스위치·설정 묶음 없음); 시마즈 반격만 설정으로 (12-22 굳힘).
 func test_answer_modes_pick_the_answer_frames() -> void:
-	var want := {"yodong_murongxi": PilsalAnswerData.Kind.SEALS, "tsushima_pirate_chief": PilsalAnswerData.Kind.FAR, "silla_relief_chief": PilsalAnswerData.Kind.REFLECT, "myeongnyang_kurushima": PilsalAnswerData.Kind.HOOK}
+	var want := {"yodong_murongxi": PilsalAnswerData.Kind.SEALS, "tsushima_pirate_chief": PilsalAnswerData.Kind.FAR, "silla_relief_chief": PilsalAnswerData.Kind.BEACON, "myeongnyang_kurushima": PilsalAnswerData.Kind.HOOK}
 	for id: String in want:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_object(BossModePick.set_for(StringName(id))).override_failure_message(id).is_null()
@@ -79,7 +79,7 @@ func test_oshiwake_reflect_frame() -> void:
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
 	var d := f.pilsal_answer
-	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.REFLECT)
+	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.BEACON)  # 12-23 되받기 → 봉화
 	assert_int(d.shot.kind).is_equal(EnemyAttackData.Kind.SHOOT)
 	assert_float(d.shot.projectile_speed).is_less(400.0)
 	assert_float(d.shot_first + d.shot_every * (d.count - 1)).is_less(d.time)  # 마지막 발도 창 안에

@@ -9,5 +9,6 @@
 script = ExtResource("1_pa")
 kind = 6
 time = 0.6
-hint = "돌진에 맞서 받아쳐라"
+hint = "참았다가 받아쳐라"
+hasty_sec = 0.4
 block_art = ExtResource("2_block")

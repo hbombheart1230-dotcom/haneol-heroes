@@ -4,7 +4,7 @@ extends Resource
 ## BossFrameData.pilsal_answer에 건다. 필살이 걸리면 (BossBigBeat._arm) 우두머리가 time초 기를 모으는 동안 답 물체를 세우고,
 ## 다 깨면 필살 접힘 + 그로기, 시간이 지나면 남은 물체가 걷히고 마지막 칼은 피할 수 없다 (BossPilsalAnswer).
 
-enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP, LURE, LASSO = 20, STILL = 21 }
+enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP, LURE, LASSO = 20, STILL = 21, BEACON = 22 }
 ## BREAK 우두머리에게 먹히는 답 → 금빛 '기세를 꺾었다' + 그로기 · BLOCK 영웅만 살리는 답 (숨기) → 먹빛 '막아냈다', 필살 접힘, 그로기 없음 (12-17 '나').
 
 ## SEALS 몸 둘레 약점 도장 (모용희 얼음 燕) · FAR 멀리 있는 것 (시마즈 북 신호수)
@@ -65,6 +65,13 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP, LURE,
 ## 움직이거나 치거나 내닫거나 기술을 쓰면 처음부터. 밀려난 것·저절로 나가는 공격은 어긴 것이 아니다 (저절로 나가는 공격은 아예 멈춘다).
 @export var still_from: float = 0.5
 @export var still_sec: float = 1.5
+@export_group("봉화 (BEACON, PilsalBeaconAnswer)")
+## 오시와케 (12-23): 대장이 쏘는 신호 불화살(shot)이 가까이(grab_px) 왔을 때 꺼진 봉화 쪽(±aim_deg)으로 내달으면 불화살이 끌려가 봉화에 불이 붙는다 → 답.
+## 대장 쪽으로 내달아 되받은 것은 답이 아니다 (패다가 저절로 풀리지 않게). 봉화는 하나.
+@export var beacon_px: float = 330.0
+@export var grab_px: float = 230.0
+@export var aim_deg: float = 30.0
+@export var beacon_art: Texture2D
 @export_group("")
 @export var count: int = 3
 ## SEALS: 몸 그림 반지름 × ring_mult + ring_px 둘레. FAR: 전장 가운데 둘레 far_px (첫째는 우두머리 반대쪽, BossFlagFar.points).
@@ -156,6 +163,10 @@ func counter_window(level: int) -> float:
 ## 12-20 사용자 "반격을 하게 판이 안깔려 랜덤" → 0.35·0.3·0.25에서 넓힘, 창은 박자 띠가 다 찬 때부터.
 @export var counter_window_by_level: PackedFloat32Array = PackedFloat32Array([0.5, 0.45, 0.4])
 @export var counter_grace: float = 0.05
+## 12-23 '참았다 한 번' (패다가 저절로 받아쳐지던 것): 진짜 돌진의 창이 열리기 전 이 초 동안 손으로 치거나 기술을 쓰면 서두른 것 — 그 돌진엔 창이 없다.
+## 저절로 나가는 평타·걷기·내닫기는 괜찮다. 0 = 없음 (예전 그대로).
+@export var hasty_sec: float = 0.0
+@export var hasty_text: String = "서둘렀다"
 ## 박자 띠 (PilsalCounterFill): 창 앞에 띠가 적어도 이만큼 (초) 차오른다 (가짜 다리 뒤 짧은 진짜 다리).
 @export var fill_min: float = 0.3  # astra 2차: 0.2는 가짜 뒤 진짜 차오름이 안 읽힘
 ## 가짜 다리 띠가 멎는 몫 (같은 빠르기로 오르다 멎음 = 다 안 참 = 반격하지 마라).

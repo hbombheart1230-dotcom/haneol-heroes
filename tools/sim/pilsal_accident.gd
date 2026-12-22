@@ -212,13 +212,15 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 		return  # 멀면 걸어가기만
 	if c.is_ready(SkillCaster.Slot.CHARGE) and not p.is_dashing() and _rng.randf() < 0.05:
 		p.facing = to
+		c.set(&"hand_at", EnemyAttack.now_sec())
 		c.cast(SkillCaster.Slot.CHARGE, _rng.randf_range(0.35, 1.0))
-	elif f % 4 == 0:  # 탭: 반격·내닫기 연계가 열려 있으면 그쪽이 나간다 (실제 손과 같은 길, SkillCaster.preview_slot)
+	elif f % 4 == 0:  # 탭 (손으로 친 때도 남긴다): 반격·내닫기 연계가 열려 있으면 그쪽이 나간다 (실제 손과 같은 길, SkillCaster.preview_slot)
+		c.set(&"hand_at", EnemyAttack.now_sec())
 		var slot := c.preview_slot()
 		if slot == SkillCaster.Slot.COUNTER or slot == SkillCaster.Slot.DASH:
 			c.cast(slot)
 		else:
-			TapChain.tap(c)
+			c.combo_tap()
 
 
 ## 답을 아는 손: 갈 답 물체가 있으면 true.
@@ -227,6 +229,29 @@ func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 		return true
 	if e.has_meta(&"pilsal_lasso"):
 		return _circle(e, p, f)
+	if PilsalCounterAnswer.on(e):  # 돌진 반격을 아는 손: 마지막 칼 예고가 뜨면 손을 떼고, 창이 열리고 0.2초 뒤 반격 한 번
+		if not PilsalCounterAnswer._final(e):
+			return false
+		p.set_move_input(Vector2.ZERO)
+		_spot = "rush %d" % int(e.get_meta(&"pilsal_counter_rushes", 0))
+		var c0 := EnemyAttack.now_sec() - float(e.get_meta(PilsalCounterAnswer.WIN_FROM, INF))
+		if c0 >= 0.2 and c0 < 0.5 and c.preview_slot() == SkillCaster.Slot.COUNTER:
+			c.cast(SkillCaster.Slot.COUNTER)
+		return true
+	if e.has_meta(&"pilsal_beacon"):  # 봉화를 아는 손: 불화살이 190px 안에 오면 봉화 쪽으로 내닫는다. 그 전엔 대장과 봉화 사이에 안 끼게 선다
+		var b: Object = e.get_meta(&"pilsal_beacon")
+		if not _seen.has(b.get_instance_id()):
+			_seen[b.get_instance_id()] = f
+		if f - int(_seen[b.get_instance_id()]) < 36:
+			return false
+		var spot: Vector2 = b.get("spot")
+		_spot = "beacon %d grabs %d" % [spot.distance_to(p.global_position), int(b.get("grabs"))]
+		var clear_way := Geometry2D.get_closest_point_to_segment(e.global_position, p.global_position, spot).distance_to(e.global_position) > 130.0
+		p.set_move_input(Vector2.ZERO if clear_way else (p.global_position - e.global_position).normalized().rotated(0.9))
+		for n in e.get_parent().get_children():
+			if n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT) and (n as Node2D).global_position.distance_to(p.global_position) < 190.0 and clear_way and not p.is_dashing():
+				p.request_dash((spot - p.global_position).normalized())
+		return true
 	if e.has_meta(&"pilsal_still"):  # 숨죽이기를 아는 손: 0.6초 뒤 손을 뗀다
 		var sid := (e.get_meta(&"pilsal_still") as Object).get_instance_id()
 		if not _seen.has(sid):
@@ -271,7 +296,7 @@ func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 		if slot == SkillCaster.Slot.COUNTER or slot == SkillCaster.Slot.DASH:
 			c.cast(slot)
 		else:
-			TapChain.tap(c)
+			c.combo_tap()
 	return true
 
 

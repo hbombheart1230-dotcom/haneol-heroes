@@ -110,7 +110,7 @@ func test_dead_boss_leaves_nothing_behind() -> void:
 
 ## 다른 대장 답은 그대로: 새 규칙 칸이 모두 꺼져 있다.
 func test_other_answers_untouched() -> void:
-	for id in ["waki_banners", "oshiwake_fire_arrow", "shimazu_counter"]:
+	for id in ["waki_banners", "shimazu_counter"]:
 		var d := _d(id)
 		assert_float(d.near_px).override_failure_message(id).is_equal(0.0)
 		assert_float(d.min_boss_px).override_failure_message(id).is_equal(0.0)

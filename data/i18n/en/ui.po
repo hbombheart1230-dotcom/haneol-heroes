@@ -1423,3 +1423,15 @@ msgstr "Circle wide to bind his legs"
 
 msgid "남은 도장 %d"
 msgstr "Seals left: %d"
+
+msgid "불화살을 봉화로 끌어라"
+msgstr "Lead the fire arrow to the beacon"
+
+msgid "서둘렀다"
+msgstr "Too soon"
+
+msgid "참았다가 받아쳐라"
+msgstr "Hold, then counter"
+
+msgid "참아라"
+msgstr "Hold..."
