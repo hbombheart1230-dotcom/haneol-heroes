@@ -26,4 +26,6 @@ static func problems(rules: FullUnlockRules) -> PackedStringArray:
 				out.append("출시 빌드에서 가짜 구매 창구가 쓰임 (fake_store=%s, play=%s)" % [fake_setting, play])
 	if OpenAll.allowed(false):
 		out.append("출시 빌드에서 시험용 모두 열기가 켜질 수 있음")
+	if PurchaseLockTest.allowed(false):
+		out.append("출시 빌드에서 시험용 구매 잠금 스위치가 켜질 수 있음")
 	return out

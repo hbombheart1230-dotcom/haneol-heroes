@@ -101,6 +101,17 @@ extends Resource
 @export var hit_layer_sfx: StringName = &""
 ## 계속 치는 기술(도는 글자·장판)의 발동 첫 닿음에 한 번 끊어 치는 명중 진동 (세종 정음진 4타; 사임당은 물 때마다 impact 진동이 따로 있어 끔).
 @export var first_tick_buzz: bool = false
+@export_group("흔들림 한 번 (12-22 사용자 '3타 뇌진격 흔들림이 계속 크게')")
+## 0보다 크면 이 기술의 화면 흔들림·밀침(발동·칼 박힘·맞은 적마다·박자마다)을 모두 빼고, 땅에 닿는 순간 한 번만 이 trauma까지 흔든다
+## (더하지 않음: 이미 그만큼 흔들리는 중이면 그대로). 멈칫·소리·진동은 그대로. 기술이 닿는 순간 shake_land()를 부른다. 0 = 지금 그대로.
+@export_range(0.0, 1.0) var shake_once: float = 0.0
+
+
+func shake_land() -> void:
+	if shake_once > 0.0:
+		Feedback.shake_to(shake_once)
+
+
 @export_group("띄워서 패기 (AirJuggle, 12-16)")
 ## 이만큼(px) 잡몹을 띄운다 (광개토 뇌진격 마지막 박·정복자의 일격). 0이면 안 띄움. 기술이 정한 때에 부른다.
 @export var air_launch_px: float = 0.0

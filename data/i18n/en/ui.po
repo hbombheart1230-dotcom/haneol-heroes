@@ -1390,6 +1390,10 @@ msgid "전체판 값"
 msgstr "Full version price"
 
 #: scripts/ui/purchase_panel.gd
+msgid "시험용: 돈이 나가지 않습니다"
+msgstr "Test only: no money is charged"
+
+#: scripts/ui/purchase_panel.gd
 msgid "한 번만 사면 모두 열립니다"
 msgstr "One purchase opens everything"
 

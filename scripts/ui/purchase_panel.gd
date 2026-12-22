@@ -15,6 +15,7 @@ const BTN_H := 96.0
 const WAIT_H := 100.0  # 조건 두 줄이 있을 때 창이 늘어나는 높이
 const WAIT_PX := 36  # 목록 글보다 확실히 크게 (12-22 그림 검토; 조건이 있으면 목록은 LIST_WAIT_PX)
 const LIST_WAIT_PX := 24
+const TEST_NOTE := "시험용: 돈이 나가지 않습니다"
 
 var service: PurchaseService
 var reason: String = ""
@@ -34,6 +35,8 @@ func open(why: String = "", waiting: String = "", after: String = "") -> void:
 	reason = Loc.t(why)  # 화면 글 언어로 (Codex 18.3)
 	condition = Loc.t(waiting)
 	after_buy = after
+	if PurchaseLockTest.on() and is_inside_tree():
+		service = TrialPurchaseService.shared_trial(get_tree())  # 진짜 창구를 갈아 끼움 (돈이 나가지 않는다)
 	show()
 	if service:
 		if not service.changed.is_connected(_on_changed):
@@ -182,6 +185,9 @@ func _draw() -> void:
 	for i in lines.size():
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, top + i * 40), "· " + Loc.t(lines[i]), LIST_WAIT_PX if condition != "" else 28,
 			UiStyle.PAPER, p.size.x - 96, Color(0, 0, 0, 0.6), 3)
+	if PurchaseLockTest.on():
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.end.y - 376), Loc.t(TEST_NOTE), 22, UiStyle.PAPER, p.size.x,
+			Color(0, 0, 0, 0.6), 3)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.end.y - 346), price_line(), 22, UiStyle.GOLD, p.size.x,
 		Color(0, 0, 0, 0.6), 3)
 	UiStyle.button(self, button_rect(BUY), "전체판 사기" if not FullUnlock.owned() else "열려 있음", 44, _press == BUY)

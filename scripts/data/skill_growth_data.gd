@@ -133,7 +133,7 @@ func on_cast(d: SkillDef) -> void:
 	if not applies(d):
 		return
 	var s := stage_of(d.vfx_level)
-	if s < cast_shake.size() and cast_shake[s] > 0.0:
+	if s < cast_shake.size() and cast_shake[s] > 0.0 and d.shake_once <= 0.0:
 		Feedback.shake(cast_shake[s])
 	if s < cast_sfx.size() and cast_sfx[s] != &"" and Feedback.instance:
 		Feedback.instance.play(cast_sfx[s], 0.0)

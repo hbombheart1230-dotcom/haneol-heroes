@@ -69,6 +69,7 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 		e.attack.fire_hold = func() -> bool: return BossFairGate.fire_held(e)  # 틀 우두머리 큰 수 예고 동안 쏘지 않고 기다림 (12-13)
 	if e.attack and data.fire_on_beat:  # 북잡이가 치는 동안은 마지막 박자에만 (DrumVolley.strike가 겨눔을 시작)
 		e.attack.beat_hold = func() -> bool: return DrumVolley.drumming_near(e)
+	BufferMark.attach(e)  # 버퍼(북·나팔·방울·징)는 머리 위 표시 (TroopLinkData.marks)
 	if data.drum_volley and e.get_node_or_null("DrumVolley") == null:
 		DrumVolley.attach(e, data.drum_volley)
 	if data.mirror_copy and e.get_node_or_null(NodePath(String(ShadowMirror.NODE))) == null:

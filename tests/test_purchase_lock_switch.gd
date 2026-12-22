@@ -1,0 +1,161 @@
+extends GdUnitTestSuite
+## 시험판 '구매 잠금 켜기' (사용자 12-22): 켜면 정식 판처럼 잠기고 가짜 창구로 사 볼 수 있다. 끄면 원래대로.
+## 진짜 구매 기록(full_unlocked·구매 파일)과 깬 기록은 건드리지 않는다. 출시 빌드 기준에서는 켤 수 없다.
+
+var _old: Array
+
+
+func before_test() -> void:
+	_old = [GameSettings.full_unlocked, GameSettings.settings_path, GameSettings.level_cleared, GameSettings.difficulty_id,
+		GameSettings.test_open_all, GameSettings.hero_cleared, GameSettings.test_purchase_lock, GameSettings.test_bought]
+	GameSettings.settings_path = GameSettings.test_path()
+	GameSettings.remove_save_files()
+	GameSettings.full_unlocked = false
+	GameSettings.level_cleared = {}
+	GameSettings.hero_cleared = {}
+	GameSettings.difficulty_id = &"normal"
+	GameSettings.test_open_all = false
+	GameSettings.test_purchase_lock = false
+	GameSettings.test_bought = false
+	FullUnlock.rules_override = null
+
+
+func after_test() -> void:
+	GameSettings.remove_save_files()
+	GameSettings.full_unlocked = _old[0]
+	GameSettings.settings_path = _old[1]
+	GameSettings.level_cleared = _old[2]
+	GameSettings.difficulty_id = _old[3]
+	GameSettings.test_open_all = _old[4]
+	GameSettings.hero_cleared = _old[5]
+	GameSettings.test_purchase_lock = _old[6]
+	GameSettings.test_bought = _old[7]
+
+
+func _hero(id: String) -> HeroData:
+	return load("res://data/heroes/%s.tres" % id)
+
+
+func _screen(cleared: Dictionary = {}) -> StageSelect:
+	var stages: Array[StageTheme] = []
+	for h: String in ["yi_sun_sin", "sejong"]:
+		for sid in _hero(h).campaign.ids():
+			var st := StageTheme.new()
+			st.id = sid
+			stages.append(st)
+	var sel: StageSelect = auto_free(StageSelect.new())
+	sel.size = Vector2(720, 1280)
+	add_child(sel)
+	var all: Array[HeroData] = [_hero("yi_sun_sin"), _hero("sejong")]
+	sel.open(_hero("yi_sun_sin"), CampaignProgress.new(stages, cleared), all)
+	return sel
+
+
+func _first_slot_won() -> Dictionary:
+	var first: StringName = _hero("yi_sun_sin").campaign.ids()[0]
+	DifficultyUnlock.mark(&"yi_sun_sin", 0, first)
+	return {"yi_sun_sin": PackedStringArray([String(first)])}
+
+
+func test_off_is_as_now() -> void:
+	assert_bool(FullUnlock.enforcing()).is_false()
+	var sel := _screen(_first_slot_won())
+	sel.press(-4)
+	sel.press(-2)
+	assert_bool(sel.purchase_panel.visible).is_false()
+
+
+func test_on_locks_and_all_three_places_ask() -> void:
+	PurchaseLockTest.toggle()
+	assert_bool(FullUnlock.enforcing()).is_true()
+	assert_bool((load(FullUnlock.RULES_PATH) as FullUnlockRules).enabled).is_false()
+
+	var sel := _screen()
+	sel.press(-4)  # 난이도
+	assert_bool(sel.purchase_panel.visible).is_true()
+	assert_str(sel.purchase_panel.condition).contains("이기면 열립니다")
+	assert_bool(sel.purchase_panel.service is TrialPurchaseService).is_true()
+	sel.purchase_panel.close()
+
+	sel.press(-2)  # 원정
+	assert_bool(sel.purchase_panel.visible).is_true()
+	assert_str(sel.purchase_panel.condition).contains("이기면 열립니다")
+	sel.purchase_panel.close()
+
+	var sel2 := _screen(_first_slot_won())  # 2장 칸: 앞 전장을 이긴 뒤
+	assert_bool(sel2.press(1)).is_false()
+	assert_bool(sel2.purchase_panel.visible).is_true()
+	assert_str(sel2.purchase_panel.reason).contains("전체판")
+
+
+func test_trial_buy_opens_without_touching_real_purchase() -> void:
+	PurchaseLockTest.toggle()
+	var store := PurchaseStore.path(GameSettings.settings_path)
+	var before := FileAccess.get_file_as_string(store)
+	var sel := _screen(_first_slot_won())
+	sel.press(1)
+	sel.purchase_panel.service.buy()
+	assert_bool(FullUnlock.owned()).is_true()
+	assert_bool(GameSettings.test_bought).is_true()
+	assert_bool(GameSettings.full_unlocked).is_false()
+	sel.purchase_panel.service.restore()
+	sel.purchase_panel.service.on_resumed()
+	assert_bool(FullUnlock.owned()).is_true()
+	assert_bool(GameSettings.full_unlocked).is_false()
+	var cfg := ConfigFile.new()
+	cfg.parse(FileAccess.get_file_as_string(store))
+	assert_bool(bool(cfg.get_value("store", "owned", false))).is_false()
+	assert_str(before).is_not_null()
+
+	PurchaseLockTest.toggle()  # 끔: 원래대로
+	assert_bool(GameSettings.test_bought).is_false()
+	assert_bool(FullUnlock.owned()).is_false()
+	assert_bool(FullUnlock.enforcing()).is_false()
+	PurchaseLockTest.toggle()  # 다시 켜면 안 산 상태
+	assert_bool(FullUnlock.owned()).is_false()
+
+
+func test_toggling_keeps_records_and_chosen_difficulty() -> void:
+	var cleared := _first_slot_won()
+	GameSettings.hero_cleared = cleared.duplicate(true)
+	GameSettings.difficulty_id = &"hard"
+	var records := GameSettings.level_cleared.duplicate(true)
+	PurchaseLockTest.toggle()
+	var sel := _screen(cleared)
+	sel.press(-4)
+	sel.purchase_panel.close()
+	PurchaseLockTest.toggle()
+	assert_str(String(GameSettings.difficulty_id)).is_equal("hard")
+	assert_dict(GameSettings.hero_cleared).is_equal(cleared)
+	for k in records:
+		assert_array(GameSettings.level_cleared[k]).is_equal(records[k])
+
+
+func test_open_all_is_ignored_while_on_and_kept() -> void:
+	GameSettings.test_open_all = true
+	assert_bool(OpenAll.on()).is_true()
+	PurchaseLockTest.toggle()
+	assert_bool(OpenAll.on()).is_false()
+	assert_bool(GameSettings.test_open_all).is_true()
+	PurchaseLockTest.toggle()
+	assert_bool(OpenAll.on()).is_true()
+
+
+func test_release_build_cannot_use_it() -> void:
+	assert_bool(PurchaseLockTest.allowed(false)).is_false()
+	var r := (load(FullUnlock.RULES_PATH) as FullUnlockRules).duplicate() as FullUnlockRules
+	r.enabled = true
+	assert_array(ReleaseGate.problems(r)).is_empty()
+
+
+func test_settings_row_toggles_it() -> void:
+	var scr: TestSettingsScreen = auto_free(TestSettingsScreen.new())
+	add_child(scr)
+	assert_str(scr.label_of(1)).contains("구매 잠금")
+	assert_str(scr.value_of(1)).is_equal("끔")
+	scr.press(1)
+	assert_str(scr.value_of(1)).is_equal("켬")
+	GameSettings.test_bought = true
+	assert_str(scr.value_of(1)).is_equal("켬·샀음")
+	scr.press(1)
+	assert_str(scr.value_of(1)).is_equal("끔")

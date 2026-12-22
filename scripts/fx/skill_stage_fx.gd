@@ -10,7 +10,8 @@ static func _pieces() -> VfxPieces:
 
 
 ## 맞은 자리: 베인 자국 + 피해 비례로 화면을 맞은 방향으로 밀고 조금 흔든다 + 기술 타격 소리 층.
-static func on_hit(d: SkillVfxData, pos: Vector2, dir: Vector2, damage: int, level: int, sfx: StringName = &"") -> void:
+static func on_hit(d: SkillVfxData, pos: Vector2, dir: Vector2, damage: int, level: int, sfx: StringName = &"",
+		calm: bool = false) -> void:
 	var f := Feedback.instance
 	if f == null:
 		return
@@ -19,6 +20,8 @@ static func on_hit(d: SkillVfxData, pos: Vector2, dir: Vector2, damage: int, lev
 	var p := _pieces()
 	if p and d:
 		p.hit_mark(d, pos, dir, level)
+	if calm:  # 흔들림 한 번 기술 (SkillDef.shake_once): 맞은 적마다 밀지도 흔들지도 않음
+		return
 	var st := SkillStageFeel.get_default()
 	f.kick(dir, st.kick_for(damage))
 	var im := f.feel.impact_data()  # 여러 번 맞아도 흔들림이 쌓여 넘치지 않게 (ImpactFx.capped_trauma)

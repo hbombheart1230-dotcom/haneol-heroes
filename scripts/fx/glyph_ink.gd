@@ -11,6 +11,7 @@ var px: float = 56.0
 var data: GlyphWriteData
 var kind: int = Kind.CORE
 var _n := -1
+var _total := -1  ## 글자 전체 방울 수 (한 번만 센다 — 매 프레임 문자열 키를 만들어 찾던 것, 12-22)
 var _shown := 0.0
 
 
@@ -30,7 +31,9 @@ func set_shown(v: float) -> bool:
 	_shown = clampf(v, 0.0, 1.0)
 	var n := 0
 	if data and _shown > 0.0:
-		n = ceili(JamoStrokes.dots(ch, data.spacing, data.press, data.taper).size() * _shown)
+		if _total < 0:
+			_total = JamoStrokes.dots(ch, data.spacing, data.press, data.taper).size()
+		n = ceili(_total * _shown)
 	if n == _n:
 		return false
 	_n = n

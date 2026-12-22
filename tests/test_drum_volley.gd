@@ -131,8 +131,6 @@ func test_drum_leaves_with_drummer_and_normal_beats_without_joiners() -> void:
 	var pv := plain.get_node_or_null("DrumVolley") as DrumVolley  # 보통도 북을 친다 (철포 대장 박자, 2026-12-01 안 한1)
 	assert_object(pv).is_not_null()
 	assert_int(pv.data.max_joiners).is_equal(0)  # 보통: 잡몹은 덤비지 않는다 (성질 박자만 잡몹을 부름)
-	var d: DrumVolleyData = r[2]
-	assert_bool(d.beat_color.r < 0.5).is_true()  # 박자 고리는 먹, 붉은 인주는 마지막 덤빔(적 위험)에만
 
 
 ## 박자 한 번에 철포 대장 3연발 전체 (메인 결정 2026-12-01): 북잡이가 곁에 있어도 이어치기 2·3발은 붙잡지 않는다.
@@ -179,3 +177,20 @@ func test_broken_drum_lets_captain_fire_alone() -> void:
 	assert_bool(dv.broken).is_false()
 	assert_bool(bool(cap.attack.beat_hold.call())).override_failure_message("다시 끝까지 쳤으면 박자를 기다림").is_true()
 	cap.attack.cancel()  # strike()가 건 겨눔을 거둔다 (예고 노드가 남지 않게)
+
+
+## 뛰어들 잡몹은 마지막 박자 앞 박에 몸을 낮춘다 (그림만, 메인 12-22). 닿는 몹은 제 예고가 있으니 그대로.
+func test_pouncers_crouch_one_beat_before() -> void:
+	var r := _drummer()
+	var v: DrumVolley = r[1]
+	var d: DrumVolleyData = r[2]
+	var near := sp.spawn_at(SOLDIER, Vector2(30, 0))
+	var far := sp.spawn_at(SOLDIER, Vector2(0, -420))
+	for o in [near, far]:
+		o.set_physics_process(false)
+	for i in 200:
+		if v.tick(0.05) == d.beats - 1:
+			break
+	assert_bool(far.has_meta(CommanderMoves.TELL_UNTIL)).is_true()
+	assert_bool(near.has_meta(CommanderMoves.TELL_UNTIL)).is_false()
+	assert_float(far.knockback.length()).is_equal(0.0)  # 아직 뛰지 않음

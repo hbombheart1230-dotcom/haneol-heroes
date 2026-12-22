@@ -24,6 +24,10 @@ var facing: Vector2
 var cycle: FormationCycle
 ## 무리 차례 사격 (FormationData.fire_groups): 뒤 무리를 늦춰 둔다.
 var volley := FormationVolley.new()
+## 북에 맞춤 (FormationData.on_drum).
+var drum := FormationDrum.new()
+## 지금 겨눔이 북 첫 박에 함께 시작한 것인가 (예고를 한 덩어리로, VolleyFan).
+var together := false
 ## 자리 번호 → 적 (비면 null).
 var members: Array = []
 var _joined := 0
@@ -130,6 +134,7 @@ func tick(delta: float) -> void:
 		return
 	var player := MetaRef.valid(spawner.target if spawner else null) as Node2D
 	FormationWalkIn.latch_hold(self)
+	drum.tick(self, player as Player)
 	var walk_in := walk.active(self, player)
 	walk.speed = 0.0
 	var arrived := _move_anchor(delta, player, walk_in)
@@ -140,18 +145,19 @@ func tick(delta: float) -> void:
 		_face(player.global_position)
 	if cycle.entered == FormationCycle.Phase.AIM:
 		_aim_wait = 0.0
-		if not volley_blocked():
-			_aim_all(player as Player)
+		if not drum.holds(self) and not volley_blocked():
+			FormationAim.all(self, player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and _aiming.is_empty():
-		if not volley_blocked():  # 다른 대형 일제 사격과 엇갈릴 때까지는 기다림도 세지 않는다
+		if not drum.holds(self) and not volley_blocked():  # 다른 대형 일제 사격과 엇갈릴 때까지는 기다림도 세지 않는다
 			_aim_wait += delta
-			_aim_all(player as Player)
+			FormationAim.all(self, player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and volley.pending():  # 뒤 무리 차례를 기다리는 중 (앞 무리가 다 쏘았어도)
-		_aim_late(volley.due(delta), player as Player)
+		FormationAim.late(self, volley.due(delta), player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and _aiming.all(func(e: Variant) -> bool:
 			return not is_instance_valid(e) or (e as Enemy).attack.state != EnemyAttack.State.WINDUP):
 		fired.emit(_aiming)
 		_aiming = []
+		together = false
 		cycle.aim_done()
 	if cycle.entered != -1:
 		phase_changed.emit(cycle.entered)
@@ -217,61 +223,22 @@ func _layout(n: int, seed_i: int = 0) -> PackedVector2Array:
 	return FormationLayout.fit_side(data, o, facing, OffscreenCatchup.fit_width(vp))
 
 
-## 같은 순간 모두 겨눔 시작. 못 겨누는 사람(회복·기절·경직·넘어짐)이 있으면 data.aim_gather까지 기다려 다 같이,
-## 그 뒤엔 준비된 사람만. 아무도 못 겨누면 AIM에 남아 다시 (data.aim_retry까지) — 겨눔 없이 장전으로 넘어가지 않게.
-func _aim_all(player: Player) -> void:
+func is_aiming() -> bool:
+	return not _aiming.is_empty() or volley.pending()
+
+
+## 북 첫 박: 겨눌 수 있는 사람 모두 같은 순간 (FormationAim.together).
+func aim_together(player: Player) -> bool:
+	return FormationAim.together(self, player)
+
+
+## 겨눔·늦춘 무리를 버리고 장전부터 (북이 끊김).
+func break_aim() -> void:
 	_aiming = []
-	if player == null or player.is_dead():
-		cycle.aim_done()
-		return
-	var al := alive()
-	var able := al.filter(func(e: Enemy) -> bool: return why_not(e) == "")
-	if able.is_empty():
-		if _aim_wait >= data.aim_retry:  # 끝내 아무도 못 겨눴다: 이번 주기는 넘긴다
-			cycle.aim_done()
-		return
-	if able.size() < al.size() and _aim_wait < data.aim_gather:
-		return  # 남은 사람이 준비되기를 조금 기다린다
-	var now := volley.split(data, able)  # 무리 차례면 앞 무리만 지금, 나머지는 늦춰 둔다 (FormationVolley)
-	while true:
-		for e: Enemy in now:
-			if is_instance_valid(e) and e.attack.begin_windup(e.global_position, player):
-				_aiming.append(e)
-		if not _aiming.is_empty() or not volley.pending():
-			break
-		now = volley.next_group()  # 앞 무리가 아무도 못 쏨 (가림·화면 밖): 다음 무리가 바로
-	if _aiming.is_empty():
-		volley.clear()
-		if _aim_wait >= data.aim_retry:  # 끝내 아무도 못 겨눔 (모두 가림): 이번 주기는 넘긴다 — 겨눔에 갇혀 움직이지 않던 것 (검토 12-08)
-			cycle.aim_done()
-		return
-	aimed_at = EnemyAttack.now_sec()
-	EnemyActions.play_sfx((_aiming[0] as Enemy).attack.data, true)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
-	_group_sfx()
-	aimed.emit(_aiming)
-
-
-## 늦춘 무리 차례: 아직 겨눌 수 있는 사람만 겨눔 시작 (예고 소리·무리 소리 한 번).
-func _aim_late(list: Array, player: Player) -> void:
-	if player == null or player.is_dead():
-		volley.clear()
-		return
-	var started: Array = []
-	for e: Enemy in list:
-		if e.formation == self and not e.health.is_dead() and why_not(e) == "" and e.attack.begin_windup(e.global_position, player):
-			started.append(e)
-	if started.is_empty():
-		return
-	_aiming.append_array(started)
-	aimed_at = EnemyAttack.now_sec()  # 다른 대형은 이 무리 겨눔에서도 volley_gap을 띄운다
-	EnemyActions.play_sfx((MetaRef.valid(started[0]) as Enemy).attack.data, true)  # 방금 겨눈 적 (begin_windup 통과)
-	_group_sfx()
-	aimed.emit(started)
-
-
-func _group_sfx() -> void:
-	if data.group_sfx != &"" and Feedback.instance:
-		Feedback.instance.play(data.group_sfx, 0.0)
+	together = false
+	volley.clear()
+	cycle.aim_now()
+	cycle.aim_done()
 
 
 ## 같이 있는 다른 대형이 겨눈 지 volley_gap초가 안 됐다 (박자 엇갈림).

@@ -13,6 +13,8 @@ static var _cache: StrideTable
 @export var contact_stride: Dictionary = {}
 ## 발이 가장 높이 뜬 run 칸 (시트 경로 → 칸 번호): 다리가 그림으로 따라갈 수 없이 빠른 돌진 동안 이 칸으로 뛰어 나간다 (MountStride).
 @export var air_frame: Dictionary = {}
+## 기마 발굽 바닥선 (시트 경로 → 칸 가운데에서 아래로 칸 px): tools/art/measure_foot_line.py --write가 만든다 (12-22 발밑 도깨비불이 말 배 높이에 뜸).
+@export var foot_line: Dictionary = {}
 
 
 static func get_default() -> StrideTable:
@@ -34,3 +36,8 @@ func contact_of(sheet: SpriteSheetSet) -> float:
 ## 이 시트의 뜬 칸 번호, 모르면 -1.
 func air_of(sheet: SpriteSheetSet) -> int:
 	return int(air_frame.get(sheet.resource_path, -1)) if sheet else -1
+
+
+## 이 시트의 발굽 바닥선(칸 가운데 기준 칸 px), 모르면 NAN.
+func foot_of(sheet: SpriteSheetSet) -> float:
+	return float(foot_line.get(sheet.resource_path, NAN)) if sheet else NAN

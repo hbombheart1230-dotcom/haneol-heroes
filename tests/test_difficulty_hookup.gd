@@ -23,6 +23,7 @@ func before_test() -> void:
 	_old_path = GameSettings.settings_path
 	_old_cleared = GameSettings.level_cleared
 	GameSettings.settings_path = GameSettings.test_path()
+	SafeConfig.remove_all(GameSettings.settings_path)  # 앞 스위트가 남긴 시험 저장(같은 경로)을 main이 읽어 영웅·진행이 바뀌던 것 (순서 오염)
 
 
 func after_test() -> void:
@@ -37,7 +38,7 @@ func after_test() -> void:
 	GameSettings.hero_id = _old_hero
 	GameSettings.settings_path = _old_path
 	GameSettings.level_cleared = _old_cleared
-	DirAccess.remove_absolute(GameSettings.test_path())
+	SafeConfig.remove_all(GameSettings.test_path())  # 백업·임시 파일까지
 
 
 func _main(id: StringName) -> Node:

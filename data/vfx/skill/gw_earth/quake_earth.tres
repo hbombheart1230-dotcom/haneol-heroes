@@ -10,3 +10,11 @@ script = ExtResource("1_ec")
 crack_tex = ExtResource("2_crack")
 slam_tex = ExtResource("3_slam")
 width_px = 40.0
+; 덜 과하게 (12-22 사용자 '3타 뇌진격 효과가 과해'): 세 번에 한 번 나오는 기술이라 획 수·남는 시간을 줄임. 갈래 끝은 모두 맞는 원 끝에 모음
+; (예전엔 0.72~1.5배로 들쭉날쭉해 원 끝이 안 읽히고 판정 밖까지 나갔다).
+branches_by_stage = PackedInt32Array(4, 4, 5, 5, 6)
+len_by_stage = PackedFloat32Array(0.96, 0.96, 0.96, 0.96, 0.96)
+len_jitter = 0.05
+fork_share = 0.25
+hold = 0.1
+dry = 0.25

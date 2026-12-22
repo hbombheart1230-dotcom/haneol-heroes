@@ -19,7 +19,7 @@
   작업은 스크립트의 `JOBS`와 `tools/bake/jobs/*.json`에 정의한다.
 - 결과: `assets/sprites/<이름>/<동작>.png`와 `SpriteSheetSet` `.tres`.
   `HeroData` / `EnemyData`의 `sprite_sheet`에 지정하면 스프라이트로, 비우면 수묵풍 코드 그림으로 그린다.
-- 사용자가 GPT로 만든 이순신 기준 그림(정면 A포즈, 정면/측면/후면)은 `assets/concept/yi_sun_sin/`에 있다 (APK 제외).
+- 옛 영웅 기준 그림(11-21 새 디자인 전, `assets/concept/yi_sun_sin/` 등)은 23에서 지웠다. 새 디자인 원본은 `assets/concept/redesign/`.
 - Meshy 연동 (`tools/ai3d/meshy_pipeline.py`):
   - 유료 플랜: API 키를 저장소 루트 `.env`의 `MESHY_API_KEY=`에 적고 `plan` → `run --yes`를 실행하면 생성 → 뼈대 → 동작 → 굽기 → 적용까지 한 번에 한다. 영웅 1명당 약 53크레딧.
   - 무료 플랜: API가 없다. 웹에서 만든 GLB를 받아 `import`로 굽기·적용한다.
@@ -43,7 +43,7 @@
 - 무기는 허리·등에 차거나 한 손에 짧게 든다 (손과 무기가 붙으면 뼈대 넣기가 어렵다)
 - 영웅마다 실루엣·대표 색을 분명히 (작은 화면에서 구분)
 - 1024px 이상 정사각에 가까운 비율
-- 예: `assets/concept/yi_sun_sin/front.png`
+- 예: `assets/concept/redesign/heroes/…`
 
 ## 다음
 

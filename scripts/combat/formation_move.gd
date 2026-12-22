@@ -8,7 +8,7 @@ extends RefCounted
 ## 대형 가운데 옮기기. 반환: 움직임을 끝낼 만큼 왔는지.
 ## walk_in이면 단계(멈춤·장전 포함)와 상관없이 영웅 쪽으로 걷는다 (화면 밖에서 줄이 뒤처지지 않게, 순간이동 아님).
 static func anchor(b: FormationBrain, delta: float, player: Node2D, walk_in: bool = false) -> bool:
-	if player == null or b.cycle.phase == FormationCycle.Phase.FORM or not (b.cycle.is_moving() or walk_in):
+	if player == null or b.cycle.phase == FormationCycle.Phase.FORM or not (b.cycle.is_moving() or walk_in or b.drum.waiting):
 		return false
 	var to := player.global_position - b.anchor
 	var dist := to.length()

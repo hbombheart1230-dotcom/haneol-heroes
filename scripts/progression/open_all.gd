@@ -8,7 +8,7 @@ extends RefCounted
 
 ## 지금 모두 열림인지. 시험판이고 설정 → 시험에서 켰을 때만.
 static func on() -> bool:
-	return GameSettings.test_open_all and TestToggles.enabled() and allowed(OS.is_debug_build())
+	return GameSettings.test_open_all and TestToggles.enabled() and allowed(OS.is_debug_build()) and not PurchaseLockTest.on()  # 잠금 시험 중엔 무시
 
 
 ## 이 빌드에서 모두 열기를 쓸 수 있나 (출시 빌드 = 디버그 아님은 늘 거짓, 시험용 강제 켬(HitRecordLog.force)이 있어도). ReleaseGate가 본다.

@@ -21,13 +21,5 @@ extends Resource
 ## 공격이 닿지 않는 몹은 마지막 박자에 영웅 쪽으로 이만큼 뛰어든다 (넉백과 같은 순간 힘, px/s).
 @export var pounce_impulse: float = 380.0
 
-@export_group("예고")
-## 박자마다 북잡이 둘레 먹 고리 (반지름 px, 그려지는 시간 초, 색). 박자마다 고리가 커진다 (ring_grow배씩).
-@export var ring_radius: float = 44.0
-@export var ring_grow: float = 1.35
-@export var ring_time: float = 0.35
-@export var beat_color: Color = Color(0.09, 0.09, 0.11, 0.7)
-## 마지막 박자: 덤비는 몹마다 발밑 고리 (적 위험 표시라 붉은 인주).
-@export var final_color: Color = Color(0.72, 0.13, 0.1, 0.85)
-@export var joiner_ring: float = 30.0
+@export_group("소리")
 @export var sfx: StringName = &"gugak_buk"

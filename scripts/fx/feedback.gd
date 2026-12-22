@@ -184,7 +184,8 @@ func _on_skill_cast(slot: SkillCaster.Slot, hits: int) -> void:
 		add_trauma(skill_trauma_for(slot, hits))
 		return
 	var bite := skill_caster.finisher_bite if skill_caster and slot == SkillCaster.Slot.TAP else null
-	add_trauma(bite.finisher_cast_trauma if bite else skill_trauma_for(slot, hits))  # 칼 박힘 마무리는 닿을 때 크게
+	if def == null or def.shake_once <= 0.0:
+		add_trauma(bite.finisher_cast_trauma if bite else skill_trauma_for(slot, hits))  # 칼 박힘 마무리는 닿을 때 크게
 	play(&"counter" if slot == SkillCaster.Slot.COUNTER else &"slash", 0.0)
 
 
@@ -326,6 +327,12 @@ static var _default_feel: CombatFeelData
 static func shake(amount: float) -> void:
 	if instance:
 		instance.add_trauma(amount)
+
+
+## 흔들림을 amount까지만 (더하지 않음, SkillDef.shake_once).
+static func shake_to(amount: float) -> void:
+	if instance:
+		instance.trauma = maxf(instance.trauma, clampf(amount, 0.0, 1.0))
 
 
 ## 적 처치: 시체를 dir 쪽으로 날리고, 정예·보스면 슬로모션.
