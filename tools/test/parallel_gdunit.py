@@ -97,12 +97,38 @@ def missing_suites(requested, found):
     return ["%s 결과 없음 (로드 실패로 빠짐? 로그에서 이 이름을 볼 것)" % s for s in requested if s not in found]
 
 
+def trace(shards, last_mem):
+    """끊겨도 어디였는지 남게: 조각마다 묶음 시작·끝과 30초마다 남은 메모리를 바로 표준 출력에."""
+    now = time.strftime("%H:%M:%S")
+    for s in shards:
+        try:
+            with open(s["log"], encoding="utf-8", errors="replace") as f:
+                f.seek(s.get("pos", 0))
+                while True:
+                    line = f.readline()
+                    if not line.endswith("\n"):
+                        break
+                    s["pos"] = f.tell()
+                    line = ANSI.sub("", line).strip()
+                    if line.startswith("Run Test Suite:") or line.startswith("Statistics:") or line.endswith(" STARTED"):
+                        print("[trace %s 조각%d] %s" % (now, s["i"], line[:200]), flush=True)
+        except OSError:
+            pass
+    if time.time() - last_mem > 30 and os.path.exists("/proc/meminfo"):
+        avail = next((l.split()[1] for l in open("/proc/meminfo") if l.startswith("MemAvailable")), "?")
+        print("[trace %s] MemAvailable %s kB" % (now, avail), flush=True)
+        return time.time()
+    return last_mem
+
+
 def run_all(a, bins, lock):
     """조각을 띄우고 끝나길 기다린다. 멈춤 요청(STOP 파일·부모 종료)이면 모두 정리하고 None."""
     shards = [start_shard(i, b[1], a) for i, b in enumerate(bins) if b[1]]
     try:
+        last_mem = 0.0
         while any(s["dur"] is None for s in shards):
             time.sleep(2)
+            last_mem = trace(shards, last_mem)
             for s in shards:
                 if s["dur"] is None and s["p"].poll() is not None:
                     s["dur"] = time.time() - s["t0"]
