@@ -84,7 +84,7 @@ enemies = {
 "life": 0.26,
 "rim_ink": 0.9,
 "slash": {
-"dry": 0.085,
+"dry": 0.11,
 "edge": Color(0.98, 0.5, 0.12, 1),
 "edge_break": 0.45,
 "edge_w": 0.4,

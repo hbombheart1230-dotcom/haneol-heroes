@@ -151,7 +151,7 @@ func test_basic_slash_is_thin_quick_outside_and_only_on_swings() -> void:
 	var c: Dictionary = _data().enemies["noryang_shimazu"]["slash"]
 	assert_float(float(c["width_px"])).is_less_equal(37.0)
 	assert_bool(c["trail"]).is_true()
-	assert_float(EnemyBladeTrail.TRAIL_SETTLE + float(c["dry"])).is_less_equal(0.121)
+	assert_float(float(c["dry"])).is_less_equal(0.121)
 	assert_bool(c["outward"]).is_true()
 	var fx := (load("res://data/enemies/noryang_shimazu.tres") as EnemyData).attack_fx
 	var swing := (CommanderBasic.table().row(&"noryang_shimazu").swings[0]).duplicate() as EnemyAttackData
@@ -160,7 +160,22 @@ func test_basic_slash_is_thin_quick_outside_and_only_on_swings() -> void:
 	assert_bool(EnemyBladeTrail.has_art(swing, fx)).is_false()
 
 
-## 멈춘 초승달이 없다: 긋는 동안에도 꼬리부터 사라지고, 맞는 부채 밖 점은 안 그린다.
+## 획 앞머리는 늘 맞는 부채 안이고 (붓 폭까지), 한쪽 끝에서 다른 쪽 끝으로 간다.
+func test_sweep_stays_inside_the_fan() -> void:
+	var w := float((_data().enemies["noryang_shimazu"]["slash"] as Dictionary)["width_px"])
+	var d: EnemyAttackData = CommanderBasic.table().row(&"noryang_shimazu").swings[0]
+	var aim := Vector2(0.6, 0.8)
+	for k in 11:
+		var p := EnemyBladeTrail.sweep_at(Vector2(10, 20), aim, d.radius, d.angle_degrees, -1.0, k * 0.1) - Vector2(10, 20)
+		assert_float(p.length() + w).is_less_equal(d.radius)
+		assert_float(absf(aim.angle_to(p))).is_less(deg_to_rad(d.angle_degrees * 0.5))
+	var a := aim.angle_to(EnemyBladeTrail.sweep_at(Vector2.ZERO, aim, d.radius, d.angle_degrees, 1.0, 0.0))
+	var b := aim.angle_to(EnemyBladeTrail.sweep_at(Vector2.ZERO, aim, d.radius, d.angle_degrees, 1.0, 1.0))
+	assert_float(a).is_greater(0.7)
+	assert_float(b).is_less(-0.7)
+
+
+## 멈춘 초승달이 없다: 긋는 동안에도 꼬리부터 사라진다.
 func test_trail_stroke_dries_from_the_tail_while_drawing() -> void:
 	var f: BladeSlashFx = auto_free(BladeSlashFx.new())
 	f.data = _data()

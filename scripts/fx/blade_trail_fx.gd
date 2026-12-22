@@ -180,6 +180,16 @@ func _sample() -> void:
 	_pts.append({"tip": tip, "base": base, "t": _clock})
 
 
+## 지금 칼끝 (세계, 뼈를 못 찾으면 INF).
+func tip_now() -> Vector2:
+	var keep := _pts.duplicate()
+	_pts.clear()
+	_sample()
+	var at: Vector2 = _pts[0]["tip"] if not _pts.is_empty() else Vector2.INF
+	_pts = keep
+	return at
+
+
 ## 3D 세계 → 3D 화면 픽셀 → 몸 그림 안 자리 → 2D 세계.
 func _to_world(p: Vector3) -> Vector2:
 	var px: Vector2 = rig.call("screen_px", p)

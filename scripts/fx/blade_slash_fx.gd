@@ -17,9 +17,8 @@ var from_top := false
 var outward := false
 var crescent := false
 ## 지나가는 획 (12-22 메인 2차 "멈춘 초승달 금지"): 점마다 제 나이로 마른다 — 칼끝이 가는 대로 앞이 그어지고 꼬리부터 사라져 서 있는 모양이 없다.
-## keep = 이 자리(세계)에 그려도 되나 (맞는 부채 안). 점 수명 = dry.
+## 자리는 부르는 쪽이 넣는다 (put, 맞는 부채 안 — 실제 칼끝은 몸 높이에 떠 있어 대부분 부채 밖이었다). 점 수명 = dry.
 var trail := false
-var keep: Callable
 var rim := Color(0, 0, 0, 0)
 var rim_px := 0.0
 var drawing := false
@@ -68,17 +67,18 @@ func _process(delta: float) -> void:
 	if trail:
 		while not _pts.is_empty() and _clock - float(_pts[0]["t"]) > life:
 			_pts.pop_front()
-		var had := _pts.size()
-		if drawing:
-			_sample()
-			if _pts.size() > had and keep.is_valid() and not bool(keep.call(_pts[-1]["tip"])):
-				_pts.pop_back()
 	elif drawing:
 		_sample()
 	elif _ended >= 0.0 and _clock - _ended >= life:
 		_pts.clear()
 		_ended = -1.0
 	VfxDecals.redraw_if(self, _pts.size() >= 2)
+
+
+## 지나가는 획의 다음 자리 (세계).
+func put(at: Vector2) -> void:
+	if drawing:
+		_pts.append({"tip": at, "base": at, "t": _clock})
 
 
 ## 마름 (1 = 젖음 → 0): 앞 40%는 그대로 머문다.

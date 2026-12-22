@@ -8,8 +8,9 @@ extends Node
 
 const META := &"enemy_blade_trail"
 const SETTLE := 0.07
-## 지나가는 획(slash.trail)은 친 뒤 더 짧게 따라가고 멈춘다 (점 수명과 합쳐 .12초 안).
-const TRAIL_SETTLE := 0.03
+## 지나가는 획(slash.trail)이 지나는 자리: 맞는 부채 반지름 · 반각의 이 몫 (붓 폭까지 부채 안).
+const SWEEP_R := 0.78
+const SWEEP_A := 0.92
 
 var e: Enemy
 var fx: BladeTrailFx
@@ -19,6 +20,7 @@ var after := 0.18
 var no_charge := false
 var slash: BladeSlashFx
 var _settle := 0.0
+var _side := 1.0
 
 
 ## 예고 시작에 부른다: 붙어 있지 않으면 붙인다 (적 id가 enemies에 있고 3D 리그가 있을 때만). 붙었으면 그 띠.
@@ -96,10 +98,12 @@ func _process(delta: float) -> void:
 	if slash:
 		var a := e.attack
 		if a.state == EnemyAttack.State.WINDUP:
-			_settle = TRAIL_SETTLE if slash.trail else SETTLE
+			_settle = 0.0 if slash.trail else SETTLE
 			if (1.0 - a.strike_progress()) * LiveAttackMotion.strike_total(a) <= swing_lead():
-				slash.begin(a.data.kind == EnemyAttackData.Kind.SLAM)
-				slash.keep = a.contains if slash.trail else Callable()  # 획은 맞는 부채 안에서만
+				if slash.trail:
+					_sweep(a)
+				else:
+					slash.begin(a.data.kind == EnemyAttackData.Kind.SLAM)
 		elif slash.drawing:
 			_settle -= delta
 			if _settle <= 0.0:
@@ -107,6 +111,23 @@ func _process(delta: float) -> void:
 		return
 	if e.attack.windup_left() <= lead:  # 칼이 실제로 도는 구간: 예고 끝 직전부터 (예고 중 나머지는 그리지 않음)
 		fx._left = maxf(fx._left, after)
+
+
+## 지나가는 획: 휘두름 동안 칼이 있는 쪽에서 반대쪽으로 맞는 부채를 쓸고 간다 (치는 순간 끝에 닿고, 꼬리부터 사라진다).
+func _sweep(a: EnemyAttack) -> void:
+	if not slash.drawing:
+		slash.begin(false)
+		var tip := slash.tip_now()
+		_side = 1.0 if tip == Vector2.INF or a.aim_dir.cross(tip - a.aim_origin) >= 0.0 else -1.0
+	var lead_s := maxf(swing_lead() - 0.03, 0.05)
+	var left := (1.0 - a.strike_progress()) * LiveAttackMotion.strike_total(a)
+	slash.put(sweep_at(a.aim_origin, a.aim_dir, a.data.radius, a.data.angle_degrees, _side, 1.0 - left / lead_s))
+
+
+## 순수: 휘두름 u(0~1)일 때 획 앞머리 자리.
+static func sweep_at(origin: Vector2, aim: Vector2, radius: float, angle_deg: float, side: float, u: float) -> Vector2:
+	var half := deg_to_rad(angle_deg) * 0.5 * SWEEP_A
+	return origin + aim.normalized().rotated(half * side * (1.0 - 2.0 * smoothstep(0.0, 1.0, clampf(u, 0.0, 1.0)))) * radius * SWEEP_R
 
 
 func skips(d: EnemyAttackData) -> bool:
