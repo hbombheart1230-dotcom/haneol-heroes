@@ -117,6 +117,8 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 		a._recover_total = a._timer
 	a._cooldown = a.data.follow_gap if a.data.follow_up and not a._skip_follow else a.data.cooldown
 	a._since_strike = 0.0
+	if a.basic:
+		a.basic.on_strike(a.age)
 	a.strikes += 1  # 친 횟수는 BossFrame 쉼이 본다
 	a.last_kind = BossPatternPicker.shape_of(a.data)
 	a.last_struck = a.data

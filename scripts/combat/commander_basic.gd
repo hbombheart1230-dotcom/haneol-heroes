@@ -17,7 +17,7 @@ static var _free_at: float = -INF
 var enemy: Enemy
 var data: CommanderBasicData
 ## 시험·시뮬 셈: 끼움·침·그만둠.
-var counts := {"plan": 0, "strike": 0, "give_up": 0}
+var counts := {"plan": 0, "strike": 0, "give_up": 0, "cap": 0}
 var _swings: Array[EnemyAttackData] = []
 var _turn := 0
 var _left := 0
@@ -25,6 +25,8 @@ var _now: EnemyAttackData = null  # 지금 차례로 끼운 칼질 (attack.data�
 var _kind := -1  # 칼질 앞 기술의 꼴 (칼질이 '바로 전 종류'를 덮지 않게 되돌린다)
 var _wait_from := 0.0
 var _after := false
+## 친 때 (공격 시계), 지난 10초만.
+var _struck: Array[float] = []
 
 
 static func table() -> CommanderBasicTable:
@@ -88,6 +90,9 @@ func take(chained: bool, whole: bool = true) -> bool:
 		_kind = a.last_kind
 	if not whole:  # 끊겼다 (휘청): 이번 차례의 칼질은 없다
 		_left = 0
+	if _left > 0 and frenzy() and crowded(_struck, a.age, data.frenzy_strike_cap):
+		_left = 0  # 천장: 칼질이 먼저 양보
+		counts["cap"] += 1
 	if _left > 0 and _may() and _plan(a):
 		return true
 	if was and a.patterns.size() <= 1:
@@ -151,6 +156,18 @@ func _plan(a: EnemyAttack) -> bool:
 ## 칼질해도 되는 때: 무력화·필살 체크·큰 박자·물러섰다 뛰어듦이 아니고, 외침도 아니다.
 func _may() -> bool:
 	return not CommanderMoves.quiet(enemy) and not BossFrenzyRoar.roaring(enemy)
+
+
+## 순수: 지난 10초에 cap번 이상 쳤나.
+static func crowded(struck: Array[float], now: float, cap: int) -> bool:
+	return cap > 0 and struck.filter(func(t: float) -> bool: return now - t <= 10.0).size() >= cap
+
+
+## 한 번 쳤다 (EnemyAttackPhase.land).
+func on_strike(now: float) -> void:
+	_struck.append(now)
+	while now - _struck[0] > 10.0:
+		_struck.pop_front()
 
 
 ## 대기 틱 (EnemyAttack.tick READY): 칼질을 기다리는데 영웅이 안 닿은 지 오래거나 할 때가 아니면 기술 차례로.

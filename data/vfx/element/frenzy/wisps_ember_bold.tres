@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FrenzyWispData" format=3]
+
+; 광폭 붓 기운 나) 조금 굵고 많은 획 (12-22 시마즈 시안)
+[ext_resource type="Script" path="res://scripts/data/frenzy_wisp_data.gd" id="1_w"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="2_t"]
+
+[resource]
+script = ExtResource("1_w")
+tex = ExtResource("2_t")
+count = 12
+width = Vector2(0.06, 0.09)
+length = Vector2(0.5, 0.78)
+release_count = 5

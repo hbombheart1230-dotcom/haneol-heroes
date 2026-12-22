@@ -14,20 +14,8 @@ extends Resource
 ## 그림 밑 먹 번짐 한 겹 (예전 세 겹 대신, 바닥에서 몸을 띄움). 알파 몫 (0 = 없음).
 @export var under_alpha: float = 0.5
 
-## 몸 기운 (12-22 main: 몸 둘레는 고리가 아니라 원소 기운 — 퍼지는 고리와 두 겹이 되지 않게). mote_tex가 있으면 aura_tex 대신 이것.
-## 0 = 치솟기 (불길: 어깨·등 둘레에서 위로 솟다 사라짐), 1 = 떼 날기 (벌: 고리 없이 몸 둘레를 제각각 흩어져 돎).
-@export var mote_tex: Texture2D
-@export_enum("치솟기", "떼 날기") var mote_mode: int = 0
-@export var mote_count: int = 10
-## 조각 길이 = 그려진 몸 키 × 이 몫, 두께 = 길이 × mote_thick (그림은 오른쪽이 앞).
-@export var mote_size: float = 0.4
-@export var mote_thick: float = 0.33
-@export var mote_alpha: float = 0.9
-## 치솟기: 뿌리에서 이 몫까지 옅음 → 진함 (몸에 녹아 붙게, 0에 가까우면 잘린 뿌리가 보인다).
-@export_range(0.01, 1.0) var mote_root: float = 0.45
-## 한 조각이 한 번 도는 빠르기 (치솟기: 초당 몇 번 솟나, 떼 날기: rad/초).
-@export var mote_rate: float = 0.9
-
+## 몸에서 피어오르는 붓 기운 (FrenzyWisps, 12-22 사용자). 비면 없음.
+@export var wisps: FrenzyWispData
 ## 광폭 동안 몸에 올라오는 원소 불빛 (12-22 사용자 '광폭 후에 원소색 입히는 것도', 알파 = 세기, 0 = 없음): 발치·가장자리에서만,
 ## 얼굴·갑옷 원래 색은 남긴다. body_glow_from = 빛이 시작되는 높이 (0 머리 ~ 1 발). 적 색을 안 바꾼다는 규칙의 예외는 광폭 대장뿐.
 @export var body_glow: Color = Color(0, 0, 0, 0)

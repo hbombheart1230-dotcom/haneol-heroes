@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="FrenzyWispData" format=3]
+
+; 광폭 붓 기운 가) 가늘고 적은 획 — 먹 바탕, 안쪽 결에 잉걸 빛 (12-22 시마즈 시안)
+[ext_resource type="Script" path="res://scripts/data/frenzy_wisp_data.gd" id="1_w"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="2_t"]
+
+[resource]
+script = ExtResource("1_w")
+tex = ExtResource("2_t")

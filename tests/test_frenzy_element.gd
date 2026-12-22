@@ -48,7 +48,7 @@ func test_only_element_bosses() -> void:
 func test_palette() -> void:
 	for boss: String in BOSSES:
 		var el := _el(boss)
-		for t: Texture2D in [el.aura_tex, el.mote_tex, el.burst_tex, el.ring_tex]:
+		for t: Texture2D in [el.aura_tex, el.burst_tex, el.ring_tex]:
 			if t == null:
 				continue
 			var img := t.get_image()
@@ -67,26 +67,15 @@ func test_palette() -> void:
 			assert_float(float(bad) / maxf(n, 1.0)).override_failure_message("%s %s" % [boss, t.resource_path]).is_less(0.02)
 
 
-## 몸 기운 시안 (12-22): 시마즈·묵포공은 몸 둘레 고리 없이 조각(불길·벌)만 — 퍼지는 고리와 두 겹이 안 되게.
-func test_body_motes_no_ring() -> void:
+## 몸 둘레: 고리도 불꽃 그림도 없고 붓 기운만 (12-22 사용자).
+func test_body_has_brush_wisps_only() -> void:
 	for boss: String in BOSSES:
 		var el := _el(boss)
-		assert_object(el.mote_tex).override_failure_message(boss).is_not_null()
 		assert_object(el.aura_tex).override_failure_message(boss).is_null()
-		assert_object(el.ring_tex).override_failure_message(boss).is_not_null()
-
-
-## 몸 기운 자리는 그려진 몸 기준: 불길은 머리 위까지 솟고, 같은 때엔 늘 같은 자리.
-func test_motes_follow_drawn_body() -> void:
-	var body := Vector2(40, 160)
-	var el := _el("shimazu")
-	var top := 0.0
-	for i in el.mote_count:
-		for k in 20:
-			var m := BossFrenzyAura.mote_at(i, k * 0.1, body, el)
-			top = minf(top, (m["pos"] as Vector2).y - float(m["len"]) * 0.5)  # 불길 끝
-	assert_float(top).is_less(-body.y)
-	assert_dict(BossFrenzyAura.mote_at(3, 1.0, body, el)).is_equal(BossFrenzyAura.mote_at(3, 1.0, body, el))  # 난수 없음
+		assert_object(el.wisps).override_failure_message(boss).is_not_null()
+		assert_bool(el.wisps.ink.get_luminance() < 0.1).is_true()  # 먹이 바탕
+		assert_float(el.wisps.ember_width).is_less(0.5)  # 원소 빛은 안쪽 결에만
+		assert_float(el.wisps.ember.g).is_greater(el.wisps.ember.r * 0.35)  # 빨강 아님
 
 
 ## 알파 무게 10%·90% 반지름 (그림 반지름 몫, 성기게 6px마다).
@@ -125,10 +114,36 @@ func test_body_glow_is_partial_and_not_red() -> void:
 	assert_float(el.body_glow_from).is_greater(0.3)
 
 
-## 불길: 뿌리는 제자리(몸에 붙음), 끝은 시간에 따라 흔들린다.
-func test_flame_root_is_fixed_and_tip_sways() -> void:
-	var moved := 0.0
+func _wisps(d: FrenzyWispData) -> FrenzyWisps:
+	var w: FrenzyWisps = auto_free(FrenzyWisps.new())
+	w.data = d
+	return w
+
+
+## 획은 몸 가장자리에서 나고, 위로 그어지고, 꼬리부터 마르고, 몸이 움직이면 뒤로 끌리고, 모일 때 가슴 쪽으로 간다.
+func test_wisps_rise_dry_drag_and_gather() -> void:
+	var d := _el("shimazu").wisps
+	var body := Vector2(60, 180)
 	for k in 20:
-		assert_float(BossFrenzyAura.lick_bend(0.0, k * 0.07, 2)).is_equal_approx(0.0, 0.0001)
-		moved = maxf(moved, absf(BossFrenzyAura.lick_bend(1.0, k * 0.07, 2)))
-	assert_float(moved).is_between(0.08, 0.2)
+		var p := FrenzyWisps.spot(body, k / 20.0, float(k % 2), fmod(k * 0.37, 1.0), fmod(k * 0.61, 1.0), d.foot_share)
+		assert_float(absf(p.x)).is_between(body.x * 0.25, body.x)
+		assert_float(p.y).is_between(-body.y * 0.8, 0.0)
+	var w := _wisps(d)
+	w._spawn(body, false)
+	var from: Vector2 = w._list[0]["head"]
+	for i in 12:
+		w._clock += 0.02
+		w.step(0.02, Vector2.ZERO, 0.0, body)
+	var up: Vector2 = w._list[0]["head"]
+	assert_float(up.y).is_less(from.y - 10.0)
+	w.step(0.0, Vector2(40, 0), 0.0, body)
+	assert_float((w._list[0]["head"] as Vector2).x).is_equal_approx(up.x - 40.0 * d.drag, 0.01)
+	var far := (w._list[0]["head"] as Vector2).distance_to(Vector2(0, -90))
+	w.step(0.0, Vector2.ZERO, 0.3, body)
+	assert_float((w._list[0]["head"] as Vector2).distance_to(Vector2(0, -90))).is_less(far)
+	w._clock += d.draw_time.y + d.dry_time + 0.1
+	w.step(0.0, Vector2.ZERO, 0.0, body)
+	w.step(0.0, Vector2.ZERO, 0.0, body)
+	assert_int(w.alive()).is_equal(0)
+	assert_float(FrenzyWisps.taper(0.0)).is_equal(0.0)
+	assert_float(FrenzyWisps.taper(1.0)).is_less(0.1)

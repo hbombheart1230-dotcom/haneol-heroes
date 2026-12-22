@@ -28,6 +28,8 @@ extends Resource
 @export var frenzy_rest_after: float = 0.2
 @export var frenzy_give_up: float = 0.3
 @export var frenzy_swings: int = 1
+## 광폭 천장: 지난 10초에 이 대장이 이만큼 쳤으면 칼질을 끼우지 않는다 (칼질이 먼저 양보, 기술은 그대로). 0 = 없음.
+@export var frenzy_strike_cap: int = 0
 
 @export_group("묶어 두기 금지")
 ## 적장 모두가 함께 쓰는 칼질 틈 (벌주기 틈 punish_gap과 같은 원칙, 따로 셈).
