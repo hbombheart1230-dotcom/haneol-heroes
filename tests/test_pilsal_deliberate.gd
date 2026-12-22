@@ -16,6 +16,7 @@ func test_hugging_the_boss_is_never_close_enough() -> void:
 		var d := _d(id)
 		assert_float(d.near_px).override_failure_message(id).is_greater(0.0)
 		assert_float(d.break_seconds).override_failure_message(id).is_greater(0.0)
+		assert_bool(d.stand_still).override_failure_message(id).is_true()
 		var far := d.min_boss_px * 0.95 if d.min_boss_px > 0.0 else 111.0 + d.hook_gap
 		var hug := HUG if id == "kurushima_hook" else 72.0 + 115.0
 		assert_float(far - hug).override_failure_message(id).is_greater_equal(d.near_px)
@@ -73,3 +74,4 @@ func test_other_answers_untouched() -> void:
 		assert_float(d.near_px).override_failure_message(id).is_equal(0.0)
 		assert_float(d.min_boss_px).override_failure_message(id).is_equal(0.0)
 		assert_bool(d.one_by_one).override_failure_message(id).is_false()
+		assert_bool(d.stand_still).override_failure_message(id).is_false()

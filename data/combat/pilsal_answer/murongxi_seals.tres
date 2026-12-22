@@ -13,6 +13,7 @@ count = 2
 one_by_one = true
 min_boss_px = 400.0
 near_px = 115.0
+stand_still = true
 break_seconds = 0.6
 hit_cap = 0.4
 mark_targets = true

@@ -48,6 +48,7 @@ hook_flight = 0.55
 land_px = 300.0
 hook_gap = 250.0
 near_px = 115.0
+stand_still = true
 land_angle = 30.0
 chain_frac = 0.05
 break_seconds = 1.1

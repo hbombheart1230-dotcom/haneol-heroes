@@ -15,6 +15,7 @@ count = 1
 far_px = 420.0
 min_boss_px = 360.0
 near_px = 115.0
+stand_still = true
 break_seconds = 0.9
 payoff_color = Color(1, 0.62, 0.25, 0.95)
 payoff_push = 150.0
