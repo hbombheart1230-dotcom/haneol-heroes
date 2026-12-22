@@ -184,6 +184,7 @@ static func load_settings(path: String = "") -> void:
 	if path == "":
 		path = settings_path
 	if save_failed_path == path and save_settings(path) != OK:
+		full_unlocked = PurchaseStore.load_state(path, null, full_unlocked)  # 구매는 따로: 읽히게 됐으면 돌려준다
 		return  # 못 쓴 새 값이 옛 파일 값에 덮이지 않게
 	var got := SafeConfig.read(path)
 	var cfg: ConfigFile = got[0]
@@ -334,6 +335,7 @@ static func remove_save_files(path: String = "") -> void:
 	SafeConfig.remove_all(path)
 	SafeConfig.remove_all(PurchaseStore.path(path))
 	save_failed_path = ""
+	PurchaseStore.pending_owned = null
 
 
 ## 효과음·음악 크기를 오디오 버스(default_bus_layout.tres: Music, SFX)에 반영. 0이면 끈다.

@@ -84,6 +84,8 @@ static func read(path: String, restore: bool = true, legacy: bool = true) -> Arr
 		return [ConfigFile.new(), Loaded.IO_ERROR]  # 살릴 수 있는지 모른다: 아무것도 옮기지 않는다
 	if main[0] == Probe.ABSENT:
 		var half: Array = _probe(tmp_path(path), false)  # 옮기는 도중 꺼짐 (확인 글까지 다 쓴 임시 파일만)
+		if half[0] == Probe.UNREADABLE:
+			return [ConfigFile.new(), Loaded.IO_ERROR]
 		if half[0] == Probe.GOOD:  # 제자리로 못 옮겨도 그 내용을 쓴다 (유일한 저장본일 수 있다; 다음 저장이 새로 쓴다)
 			DirAccess.rename_absolute(tmp_path(path), path)
 			return [half[1], Loaded.FROM_TMP]
@@ -92,8 +94,10 @@ static func read(path: String, restore: bool = true, legacy: bool = true) -> Arr
 				DirAccess.copy_absolute(backup_path(path), path)
 			return [bak[1], Loaded.FROM_BACKUP]
 		return [ConfigFile.new(), Loaded.MISSING]
-	_set_aside(path)  # 깨진 본 파일은 따로 둔다 (다음 저장이 덮어쓰지 않게)
 	var newest: Array = _probe(tmp_path(path), false)  # 확인된 임시 파일이 있으면 백업보다 새것 (본 파일 위 복사 도중 꺼짐)
+	if newest[0] == Probe.UNREADABLE:
+		return [ConfigFile.new(), Loaded.IO_ERROR]  # 더 새것일 수 있다: 아무것도 옮기지 않는다
+	_set_aside(path)  # 깨진 본 파일은 따로 둔다 (다음 저장이 덮어쓰지 않게)
 	if newest[0] == Probe.GOOD:
 		DirAccess.rename_absolute(tmp_path(path), path)
 		return [newest[1], Loaded.FROM_TMP]
