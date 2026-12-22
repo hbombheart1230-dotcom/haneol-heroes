@@ -45,6 +45,9 @@ func _one(_main: Node, e: Enemy, p: Player, _c: SkillCaster, _hand: String) -> D
 	e.attack.set_patterns([g])
 	e.attack.hold_left = 0.0
 	e.attack._cooldown = 0.0
+	for x in e.get_parent().get_children():  # 졸병에 안 맞게
+		if x is Enemy and x != e:
+			x.queue_free()
 	p.global_position = e.global_position + Vector2(0, 110)
 	var from := 110.0
 	var pushed := 0.0
@@ -53,7 +56,7 @@ func _one(_main: Node, e: Enemy, p: Player, _c: SkillCaster, _hand: String) -> D
 	for i in 420:
 		if not is_instance_valid(e) or p.is_dead():
 			break
-		if e.attack.state == EnemyAttack.State.READY and ring == 0:
+		if e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining() and ring == 0:
 			p.global_position = e.global_position + Vector2(0, 110)
 		if e.attack.data == g.follow_up and e.attack.state == EnemyAttack.State.WINDUP:
 			ring += 1

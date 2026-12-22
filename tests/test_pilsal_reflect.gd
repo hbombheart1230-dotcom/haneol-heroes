@@ -92,7 +92,7 @@ func test_the_arrow_passes_over_a_hero_beside_the_boss() -> void:
 	assert_bool(a.evaded).is_false()
 	a.traveled = _d().reflect_min_px
 	a.global_position = p.global_position
-	assert_float(a.lift()).is_equal(0.0)
+	assert_float(a.lift()).is_equal(0.0)  # 이때부터 종이빛 테두리도 켜진다 (ShotTrailLayer)
 	a.step(1.0 / 60.0)
 	assert_bool(a.evaded).is_true()
 
