@@ -72,7 +72,7 @@ func test_live_outside_attack_takes_frenzy_speed() -> void:
 	var t := BossFrenzySwap.live(e, d)
 	assert_object(t).is_not_same(d)
 	var post := BossSpeed.chosen_after()
-	assert_float(t.windup).is_equal_approx(BossSpeed.windup(d.windup, post.windup_mult, f.read_min_windup), 0.001)
+	assert_float(t.windup).is_equal_approx(BossSpeed.windup(d.windup, post.windup_mult, f.chain_min_tell if d.frame_hp_frac > 0.0 else f.read_min_windup), 0.001)
 	assert_float(t.recovery).is_equal_approx(d.recovery * post.recovery_mult, 0.001)
 	assert_object(BossFrenzySwap.live(e, d)).is_same(t)  # 같은 사본 (되돌리기 표시가 맞게)
 	assert_object(BossFrenzySwap.live(e, t)).is_same(t)  # 두 번 줄이지 않음

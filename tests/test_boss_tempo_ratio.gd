@@ -8,7 +8,9 @@ extends GdUnitTestSuite
 
 ## 목록 합 기준 (다가가기 몫 없음): 판 간격 목표 ×0.87·×0.75는 시뮬 표로. 12-22 2차 목록 합 ×0.77~0.81·×0.66~0.70.
 const FAST := 0.79
-const VFAST := 0.68
+## 12-22 광폭 몰아치기: 아주 빠르게 회복 0.58→0.40·쉬는 틈 0.66→0.35 → 목록 합 ×0.45~0.61 (예전 ×0.66~0.70). 빠르게는 그대로.
+const VFAST := 0.53
+const VFAST_TOL := 0.09
 const TOL := 0.05
 
 
@@ -48,7 +50,7 @@ func test_level_interval_ratio() -> void:
 		var v := _level_beat(d, "vfast") / n
 		print("[boss-tempo] %-22s level beat normal %.2fs fast x%.2f vfast x%.2f" % [d.id, n, f, v])
 		assert_float(f).override_failure_message("%s fast x%.2f" % [d.id, f]).is_between(FAST - TOL, FAST + TOL)
-		assert_float(v).override_failure_message("%s vfast x%.2f" % [d.id, v]).is_between(VFAST - TOL, VFAST + TOL)
+		assert_float(v).override_failure_message("%s vfast x%.2f" % [d.id, v]).is_between(VFAST - VFAST_TOL, VFAST + VFAST_TOL)
 
 
 ## 한 목록의 공격 한 번 몫 합: 예고 + max(회복, 쿨) (이어치기는 이어치기 틈).
