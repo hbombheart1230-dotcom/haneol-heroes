@@ -30,7 +30,7 @@ static func chosen(s: BossSpeedSet = null) -> BossSpeedData:
 	return _level(s, ["HH_BOSS_SPEED_PRE", "HH_BOSS_SPEED"], s.toggle_id, s.pick)
 
 
-## 광폭 뒤 단계 (12-22 스위치 '광폭 뒤 빠르기', 기본 아주 빠르게): 시뮬은 HH_BOSS_SPEED_POST, 스위치 toggle_after,
+## 광폭 뒤 단계 (12-22 스위치 '광폭 뒤 빠르기', 기본 몰아침 — 광폭 뒤 전용 단계): 시뮬은 HH_BOSS_SPEED_POST, 스위치 toggle_after,
 ## 아니면 pick_after (없으면 광폭 전과 같음).
 static func chosen_after(s: BossSpeedSet = null) -> BossSpeedData:
 	if s == null:
