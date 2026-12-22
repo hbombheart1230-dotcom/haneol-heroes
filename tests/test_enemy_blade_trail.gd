@@ -97,7 +97,7 @@ func test_trail_only_on_attacks_without_art() -> void:
 			var on := EnemyBladeTrail.has_art(x, fx)
 			arted += int(on)
 			var stroke := BossElementFx.on(fx) and fx.element_set().strike_for(int(x.kind)) != null and not (x.kind == EnemyAttackData.Kind.SLAM and x.radius <= 1.0)
-			var swing := EnemyAttackFx.pick(x, fx, EnemyFxSet.Slot.STRIKE) != null or stroke or EnemyAttackFx.pick(x, fx, EnemyFxSet.Slot.IMPACT) != null
+			var swing := EnemyAttackFx.pick(x, fx, EnemyFxSet.Slot.STRIKE) != null or stroke
 			print("[trail] %s|%s|%s|kind %d|%s" % [d.display_name, x.move_name if x.move_name != "" else "-", x.resource_name if x.resource_name != "" else x.resource_path.get_slice("::", 1), x.kind,
-				"띠 남음(그림 없음)" if not on else ("획 있음" if swing else "획 없음")])
+				"띠 남음(그림 없음)" if not on else ("휘두름 획 있음" if swing else "맞닿음 터짐만")])
 		assert_int(arted).override_failure_message(id).is_greater(0)
