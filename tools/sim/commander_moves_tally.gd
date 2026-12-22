@@ -161,7 +161,10 @@ func _hp(e: Enemy) -> void:
 		if BossBreak.broken(e):
 			bhp["broken_dealt"] = int(bhp["broken_dealt"]) + int(_bhp_last[e]) - cur
 	bhp["breaks"] = int(e.get_meta(BossBreak.COUNT, 0))
-	bhp["sweeps"] = int(e.get_meta(&"flag_sweep_count", 0))  # BossFlagSweep.COUNT (없는 가지에서도 돌게 이름으로)
+	bhp["sweeps"] = int(e.get_meta(&"flag_sweep_count", 0))
+	if e.has_meta(&"frenzy_roll_line"):  # 광폭 시점 무작위: 이 판의 시점 (FrenzyRoll.LINE)
+		bhp["line"] = float(e.get_meta(&"frenzy_roll_line"))
+	bhp["frenzy"] = BossFrenzy.on(e)  # BossFlagSweep.COUNT (없는 가지에서도 돌게 이름으로)
 	_bhp_last[e] = cur
 	if e.phase_invuln > 0.0 or not e.health.damageable:
 		bhp["invuln"] = float(bhp["invuln"]) + t
