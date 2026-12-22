@@ -66,8 +66,8 @@ func test_every_boss_reach_colour_and_way_out() -> void:
 		var rad := 22.0
 		var far := r * D.band_out + rad - (e.body_radius * e.size_mult + rad)
 		var need := 0.35 + (hero.dash_duration * far / hero.dash_distance if far <= hero.dash_distance else hero.dash_duration + (far - hero.dash_distance) / hero.move_speed)
-		print("[ring-out] %s r %.0f (몸 %.0f) 나갈 거리 %.0f 걸리는 시간 %.2f 첫 피해 %.2f 걸어서 %.2f" % [e.data.id, r, own, far, need, D.first_hit, 0.35 + far / hero.move_speed])
-		assert_float(need).override_failure_message("%s %.2f초" % [sid, need]).is_less(D.first_hit)
+		print("[ring-out] %s r %.0f (몸 %.0f) 나갈 거리 %.0f 걸리는 시간 %.2f 첫 피해 %.2f 걸어서 %.2f" % [e.data.id, r, own, far, need, D.first_hit_for(r), 0.35 + far / hero.move_speed])
+		assert_float(need).override_failure_message("%s %.2f초" % [sid, need]).is_less(D.first_hit_for(r))
 
 
 func test_no_hit_before_first_hit_time() -> void:

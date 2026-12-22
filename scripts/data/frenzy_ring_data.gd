@@ -24,6 +24,8 @@ extends Resource
 @export var hit_until: float = 0.6
 ## 외침이 시작되고 이만큼은 그림만 (초): 바로 곁에 있어도 보고 나갈 틈. 그 뒤 퍼지는 고리부터 다친다.
 @export var first_hit: float = 0.6
+## 큰 고리는 나갈 길이 머니 그만큼 늦게: min_radius를 넘는 1px마다 더할 초 (거인 셋 650~730px은 1.4~1.55초).
+@export var first_hit_per_px: float = 0.002
 ## 영웅 피해 (최대 체력 100 기준 점수)·다시 다칠 틈.
 @export var hero_damage: int = 5
 @export var grace: float = 0.6
@@ -39,6 +41,11 @@ extends Resource
 @export var splash_size: float = 110.0
 @export var splash_time: float = 0.45
 @export var splash_color: Color = Color(0.02, 0.02, 0.04, 0.85)
+
+
+## 반지름 r인 고리의 첫 피해까지 (초).
+func first_hit_for(r: float) -> float:
+	return first_hit + maxf(r - min_radius, 0.0) * first_hit_per_px
 
 
 func art_time() -> float:

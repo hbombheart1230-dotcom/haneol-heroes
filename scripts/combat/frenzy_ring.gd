@@ -22,6 +22,7 @@ var _next := 0.0
 var _grace := 0.0
 ## 외침이 시작된 뒤 지난 시간 (first_hit 전엔 그림만).
 var _age := 0.0
+var _r := 0.0
 var _tone := Color(0, 0, 0, 0)
 
 
@@ -47,6 +48,7 @@ static func ensure(e: Enemy) -> void:
 	var host := e.get_tree().get_first_node_in_group(StageHazards.GROUP) as StageHazards
 	n.player = host.player if host and host.player else MetaRef.valid(e.target) as Player
 	n._tone = tone_of(e)
+	n._r = reach(e, d)
 	e.set_meta(META, n)
 	(host if host else e.get_parent()).add_child(n)
 
@@ -125,7 +127,7 @@ static func touches(p: Dictionary, at: Vector2, rad: float, d: FrenzyRingData) -
 
 
 func _check_hero() -> void:
-	if not data.enabled or _age < data.first_hit or _grace > 0.0 or player == null or not is_instance_valid(player):
+	if not data.enabled or _age < data.first_hit_for(_r) or _grace > 0.0 or player == null or not is_instance_valid(player):
 		return
 	for p in pulses:
 		if bool(p["hit"]) or not touches(p, player.global_position, player.body_radius, data):
