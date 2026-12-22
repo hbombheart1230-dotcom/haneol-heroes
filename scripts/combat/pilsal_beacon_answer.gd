@@ -9,7 +9,7 @@ const META := &"pilsal_beacon"
 const FLY := 1100.0  # 끌려간 불화살 빠르기 (px/s)
 const BLOCK := 60.0  # 대장 몸 둘레 이만큼을 지나는 쪽은 막힌 것
 
-var data: PilsalAnswerData
+var rule: PilsalAnswerData
 var spot := Vector2.INF
 var from := Vector2.ZERO  # 불화살을 낚은 자리
 var caught_at := -1.0
@@ -26,7 +26,7 @@ static func of(e: Enemy) -> PilsalBeaconAnswer:
 static func start(e: Enemy, d: PilsalAnswerData) -> void:
 	var p := MetaRef.valid(e.target) as Player
 	var a := PilsalBeaconAnswer.new()
-	a.data = d
+	a.rule = d
 	e.set_meta(META, a)
 	e.set_meta(BossPilsalAnswer.SHOTS_LEFT, d.count)
 	e.set_meta(BossPilsalAnswer.NEXT_SHOT, EnemyAttack.now_sec() + d.shot_first)
@@ -82,7 +82,7 @@ func tick(e: Enemy) -> void:
 	var arrow := _nearest_shot(e, p.global_position)
 	if arrow == null:
 		return
-	if not toward(p.global_position, p._dash_dir, spot, data.aim_deg, e.global_position, e.body_radius * e.size_mult):
+	if not toward(p.global_position, p._dash_dir, spot, rule.aim_deg, e.global_position, e.body_radius * e.size_mult):
 		return
 	grabs += 1
 	from = arrow.global_position
@@ -98,7 +98,7 @@ func tick(e: Enemy) -> void:
 ## 가까이 온 신호 불화살 (grab_px 안), 없으면 null.
 func _nearest_shot(e: Enemy, at: Vector2) -> EnemyArrow:
 	var best: EnemyArrow = null
-	var bd := data.grab_px
+	var bd := rule.grab_px
 	var sp := e.get_parent()
 	for c in (sp.get_children() if sp else []):
 		if c is EnemyArrow and c.has_meta(BossPilsalAnswer.SHOT) and not c.is_queued_for_deletion():

@@ -19,7 +19,7 @@ var _ending := -1.0
 
 
 static func make(e: Enemy, a: PilsalBeaconAnswer) -> PilsalBeaconView:
-	if GameTime.clock.is_valid() or e.get_parent() == null or a.data.beacon_art == null:
+	if GameTime.clock.is_valid() or e.get_parent() == null or a.rule.beacon_art == null:
 		return null
 	var v := PilsalBeaconView.new()
 	v.boss = e
@@ -64,7 +64,7 @@ func _draw() -> void:
 	var a := 1.0
 	if _ending >= 0.0:
 		a = clampf(1.0 - _ending / (LINGER if _lit >= 0.0 else 0.35), 0.0, 1.0)
-	var tex := answer.data.beacon_art
+	var tex := answer.rule.beacon_art
 	var ts := tex.get_size()
 	if _lit < 0.0:
 		var pulse := 0.85 + 0.15 * sin(_t * TAU * 1.4)
@@ -79,10 +79,10 @@ func _draw() -> void:
 		var grow := 1.0 + 0.25 * clampf(1.0 - (_t - _lit) / 0.35, 0.0, 1.0)
 		var s := SIZE * grow
 		draw_texture_rect(tex, Rect2(at.x - s.x * 0.5, at.y + 24.0 - s.y, s.x, s.y), false, Color(1.15, 1.1, 1.0, a))
-	if answer.caught() and _lit < 0.0 and answer.data.shot and answer.data.shot.shot_look:  # 끌려가는 불화살
+	if answer.caught() and _lit < 0.0 and answer.rule.shot and answer.rule.shot.shot_look:  # 끌려가는 불화살
 		var u := clampf((EnemyAttack.now_sec() - answer.caught_at) / maxf(answer.lit_at - answer.caught_at, 0.01), 0.0, 1.0)
-		var look := answer.data.shot.shot_look
-		draw_set_transform(answer.from.lerp(at, u), (at - answer.from).angle(), Vector2.ONE * answer.data.shot_scale)
+		var look := answer.rule.shot.shot_look
+		draw_set_transform(answer.from.lerp(at, u), (at - answer.from).angle(), Vector2.ONE * answer.rule.shot_scale)
 		draw_texture_rect(look.art, look.art_rect, false, Color.WHITE)
 		draw_set_transform(Vector2.ZERO)
 
