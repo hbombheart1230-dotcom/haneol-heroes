@@ -281,6 +281,8 @@ static func reflected(e: Enemy) -> void:
 
 ## 우두머리에게 먹힌 답 (12-17 사용자 '나'): 금빛 '기세를 꺾었다' + 그로기, 필살 중이면 접힘. 와키 군기 셋도 (BossFlag.on_broken).
 static func break_now(e: Enemy) -> void:
+	if e.attack and e.phase_invuln <= 0.0 and not BossFrenzyRoar.roaring(e):  # 일찍 풀면 답 창만큼 걸어 둔 멈춤이 남아 그로기 뒤에도 멍하던 것 (Codex 23 중간 1)
+		e.attack.hold_left = 0.0
 	PilsalRange.clear(e)
 	BossPilsalDodge.open_groggy(e)
 	_end_chain(e)

@@ -39,6 +39,7 @@ test_mount_stride
 test_move_vfx
 test_name_only
 test_no_wall_clock_in_fight
+test_pilsal_early_solve
 test_pilsal_hindrance
 test_reach_fast
 test_reach_field_edit
