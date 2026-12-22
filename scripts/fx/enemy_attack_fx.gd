@@ -220,7 +220,7 @@ static func strike(e: Enemy) -> void:
 	var calm := BossElementFx.calm(e, fx, d)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := null if calm and fx.element_set().calm_no_impact.has(d.move_name) else BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
-	if CommanderBasic.is_basic(d) or (s == null and i == null and not BossElementFx.on(fx)):  # 평타는 칼붓(EnemyBladeTrail)만. 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
+	if CommanderBasic.is_basic(d) or (s == null and i == null and not BossElementFx.on(fx)):  # 평타는 몸동작만. 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
 		return
 	var origin := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	if d.kind == K.CONE or d.kind == K.SHOCKWAVE:
@@ -252,8 +252,7 @@ static func strike(e: Enemy) -> void:
 	elif s == null and BossElementFx.fills_slam(fx, d):  # 지금 그림이 빈 내려찍기: 원소 그림 (slam_art, 12-21 모용희)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)
 	play(BossBrush.adopt(s, fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0)  # 붓: 지금 그림이 그어지며
-	if not calm:
-		BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
+	if not calm: BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
 	BossElementFx.late(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i)  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
