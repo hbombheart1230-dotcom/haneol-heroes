@@ -8,6 +8,8 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec4 ink : source_color = vec4(0.09, 0.09, 0.11, 1.0);
 // 수명이 이 비율 아래로 내려가야 번지기 시작한다 (그 전에는 온전한 그림).
 uniform float dissolve_from = 0.5;
+// 통째 사라짐 (12-22, VfxWholeFade 층만): 잡음 갉음·먹 가장자리 없이 수명 따라 알파로 옅어짐.
+uniform bool whole_fade = false;
 // 사라지는 가장자리 폭과 먹 물들임 세기.
 uniform float edge = 0.12;
 uniform float edge_ink = 0.6;
@@ -79,6 +81,10 @@ void fragment() {
 	float life = clamp(va / max(dissolve_from, 0.001), 0.0, 1.0) * (1.0 + edge);
 	float keep = smoothstep(n, n + 0.04, life);
 	float burn = 1.0 - smoothstep(n + 0.04, n + edge, life);
+	if (whole_fade) {
+		keep = smoothstep(0.0, max(dissolve_from, 0.001), va);
+		burn = 0.0;
+	}
 	vec3 tint = tinted ? vcol.rgb : vec3(vcol.r);
 	vec3 col = mix(t.rgb * tint, ink.rgb, burn * edge_ink);
 	float alpha = t.a * keep;
