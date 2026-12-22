@@ -12,6 +12,7 @@ const LANE_PX := 165.0
 const BACK := 900.0  # 획이 시작하는 데 (줄 뒤로)
 const REACH := 760.0  # 엇갈린 줄의 반 길이
 const NEXT := 0.1  # 둘째 줄이 늦는 시간
+const TOOK := &"pilsal_shape_took"
 const CREEP := &"pilsal_shape_creep"
 const CREEP_TO := 0.62  # 밀려오는 동안 앞머리가 오는 데 (BACK의 몫): 영웅 뒤에서 멎었다가 칠 때 덮친다
 const INK := Color(0.03, 0.03, 0.05, 0.75)
@@ -43,6 +44,8 @@ static func creep(e: Enemy) -> void:
 static func play(e: Enemy, f: BossFrameData) -> void:
 	var v := MetaRef.live(e, CREEP) as PilsalShapeFx
 	e.remove_meta(CREEP)
+	if e.attack:
+		e.set_meta(TOOK, e.attack.windup_serial)
 	if v and not v.is_queued_for_deletion():
 		v._creep = 0.0
 		v._t = 0.0
@@ -51,6 +54,11 @@ static func play(e: Enemy, f: BossFrameData) -> void:
 		v = _make(e, f)
 	if v and Feedback.instance:
 		Feedback.instance.add_trauma(Feedback.instance.feel.poise_trauma * 1.4)
+
+
+## 이 타의 치는 그림을 이 획이 맡았나: 평소 타격 그림(소용돌이 등)은 위험한 곳 밖에도 떨어져 살 곳이 거짓말이 된다.
+static func took(e: Enemy) -> bool:
+	return e.attack != null and int(e.get_meta(TOOK, -1)) == e.attack.windup_serial
 
 
 static func _make(e: Enemy, f: BossFrameData) -> PilsalShapeFx:
@@ -63,8 +71,8 @@ static func _make(e: Enemy, f: BossFrameData) -> PilsalShapeFx:
 	v.exit = PilsalRange.exit_of(e)
 	v.tint = f.pilsal_blow_tint
 	v.core = f.pilsal_blow_core
-	v.z_index = -1
 	e.get_parent().add_child(v)
+	e.get_parent().move_child(v, 0)  # 몸 아래·바닥 위 (BossMark와 같은 자리; z -1은 바닥 그림에 묻혀 안 보였다)
 	v.global_position = Vector2.ZERO
 	return v
 

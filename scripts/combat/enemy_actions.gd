@@ -8,7 +8,8 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
 	play_sfx(d, false, e.formation != null)  # 휘두름·내려침·발사 소리 (E1)
-	EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
+	if not PilsalShapeFx.took(e):  # 반드시 맞는 필살의 새 모양 (반쪽·엇갈린 두 줄): 치는 획이 따로 있다
+		EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
 	TroopHitFx.strike(e)  # 졸개·정예·중장 친 순간 번쩍·먹 호·병종 그림 (겉모습만, 12-17)
 	if r == EnemyAttack.Result.FIRED:
 		fire_arrow(e)

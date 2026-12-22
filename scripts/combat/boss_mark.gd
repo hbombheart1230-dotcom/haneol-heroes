@@ -230,6 +230,8 @@ func _check_escape() -> void:
 
 func _strike() -> void:
 	struck = true
+	if _must_hidden and is_instance_valid(source) and PilsalShape.made(PilsalRange.kind_of(source)):
+		return  # 새 모양 필살: 표시는 살 곳에도 떨어지므로 그림·장판을 남기지 않는다 (치는 획은 PilsalShapeFx)
 	if data.linger > 0.0 and data.shape == BossMarkData.Shape.BAND and get_parent():  # 돌아선 물살: 띠 자리에 남는다
 		TideLinger.spawn(get_parent(), self)
 	if data.vfx:
