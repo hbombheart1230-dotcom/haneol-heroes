@@ -148,6 +148,9 @@ func test_waki_open_banner_window_closes_at_frenzy() -> void:
 	b.attack.state = EnemyAttack.State.READY
 	b.attack._cooldown = 0.0
 	b.attack.hold(1000.0)
+	var flag: Enemy = sp.spawn_at(BOSS, Vector2(200, 0))  # 와키 필살은 군기가 서 있어야 (flag_powers_pilsal)
+	flag.set_physics_process(false)
+	b.set_meta(BossFrame.PLANTS, [weakref(flag)])
 	var bb := BossBigBeat.attach(b, b.data.boss_feel.big_beat)
 	_hp(b, 0.69)
 	bb.tick(0.05)
