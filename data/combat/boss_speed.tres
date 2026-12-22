@@ -1,16 +1,17 @@
 [gd_resource type="Resource" script_class="BossSpeedSet" format=3]
 
-; 대장 빠르기 묶음 (BossSpeed, 12-17; 12-22 광폭 전/뒤 나눔): 스위치 "boss_speed_pre"·"boss_speed_post" 차례 = levels 차례 (보통 / 빠르게 / 아주 빠르게). 기본 = 광폭 전 pick 보통 · 광폭 뒤 pick_after 아주 빠르게.
+; 대장 빠르기 묶음 (BossSpeed, 12-17; 12-22 광폭 전/뒤 나눔): 스위치 "boss_speed_pre"·"boss_speed_post" 차례 = levels 차례 (보통 / 빠르게 / 아주 빠르게). 기본 = 광폭 전 pick 보통 · 광폭 뒤 pick_after 몰아침 (12-22, 광폭 뒤 스위치에만 넷째 칸).
 [ext_resource type="Script" path="res://scripts/data/boss_speed_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/boss_speed_data.gd" id="2_sd"]
 [ext_resource type="Resource" path="res://data/combat/boss_speed/normal.tres" id="3_n"]
 [ext_resource type="Resource" path="res://data/combat/boss_speed/fast.tres" id="4_f"]
 [ext_resource type="Resource" path="res://data/combat/boss_speed/vfast.tres" id="5_v"]
+[ext_resource type="Resource" path="res://data/combat/boss_speed/onslaught.tres" id="6_o"]
 
 [resource]
 script = ExtResource("1_set")
-levels = Array[ExtResource("2_sd")]([ExtResource("3_n"), ExtResource("4_f"), ExtResource("5_v")])
+levels = Array[ExtResource("2_sd")]([ExtResource("3_n"), ExtResource("4_f"), ExtResource("5_v"), ExtResource("6_o")])
 pick = ExtResource("3_n")
 toggle_id = &"boss_speed_pre"
-pick_after = ExtResource("5_v")
+pick_after = ExtResource("6_o")
 toggle_after = &"boss_speed_post"

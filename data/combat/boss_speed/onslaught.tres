@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BossSpeedData" format=3]
+
+; 대장 빠르기 '몰아침' (12-22 광폭 = 쉼 없는 몰아치기, 광폭 뒤 기본): 걷기 1.35·예고 0.72배(바닥 0.40/0.45)는 아주 빠르게와 같고,
+; 회복 0.40·쉬는 틈 0.35 (아주 빠르게 0.58·0.66), 헛친 빈틈은 0.58 (때릴 틈). 광폭 전 스위치에는 없음.
+[ext_resource type="Script" path="res://scripts/data/boss_speed_data.gd" id="1_sp"]
+
+[resource]
+script = ExtResource("1_sp")
+resource_name = "몰아침"
+id = &"onslaught"
+move_mult = 1.35
+windup_mult = 0.72
+recovery_mult = 0.4
+gap_mult = 0.35
+miss_mult = 0.58

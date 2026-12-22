@@ -52,7 +52,7 @@ static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
 	b.left = d.first if d.first >= 0.0 else d.every
 	var f := BossFrame.of(e)
 	if f:
-		b.clock = BossPilsalClock.new(f.pilsal_lines, f.pilsal_repeat)
+		b.clock = BossPilsalClock.new(f.pilsal_lines, f.pilsal_repeat, f.pilsal_frenzy_line)
 		b.left = 0.0
 	e.set_meta(META, b)
 	return b
@@ -98,6 +98,8 @@ func tick(delta: float) -> void:
 	if not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() or boss.attack == null:
 		return
 	var a := boss.attack
+	if clock and not clock.in_frenzy and BossFrenzy.on(boss):
+		clock.enter_frenzy()  # 광폭 = 쉼 없는 몰아치기 (12-22): 필살은 광폭 끝 무렵 한 번 (pilsal_frenzy_line)
 	if clock and boss.phase_invuln <= 0.0:
 		clock.tick(float(boss.health.current) / maxf(boss.health.max, 1), delta)
 	match state:

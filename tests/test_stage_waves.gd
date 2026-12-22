@@ -98,6 +98,8 @@ func _role(roles: Dictionary, enemy_id: StringName) -> String:
 	for k in roles:
 		if roles[k] == String(enemy_id):
 			return k
+	if enemy_id == &"hs_drum_signal":  # 한산 4물결 정예 자리는 북 신호수 (메인 12-22: 북잡이가 조총 줄과 같은 물결에)
+		return "captain"
 	return "?" + String(enemy_id)
 
 

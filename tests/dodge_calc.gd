@@ -121,14 +121,26 @@ static func row(e: EnemyData, d: EnemyAttackData, hero: HeroData, diff: int, dis
 	if d.kind == EnemyAttackData.Kind.SHOOT:
 		w += dist / maxf(d.projectile_speed, 1.0)  # 탄이 날아오는 시간
 	var t := DodgeGeom.exit_time(px, hero.move_speed, hero.move_accel_time)
+	var sl := swing_slow(hero)
+	var th := DodgeGeom.exit_time_hitting(px, hero.move_speed, hero.move_accel_time, sl.x, sl.y)
 	var m: Array[float] = []
+	var mh: Array[float] = []
 	for r in REACTIONS:
 		m.append(maxf(DodgeGeom.margin(w, r, t), -9.99))
+		mh.append(maxf(DodgeGeom.margin(w, r, th), -9.99))
 	var dmg := damage(e, d, hero.max_hp, diff, pilsal)
-	return {"name": label(d), "idx": idx, "kind": d.kind, "windup": w, "px": px, "exit": t, "m": m, "dmg": dmg,
+	return {"name": label(d), "idx": idx, "kind": d.kind, "windup": w, "px": px, "exit": t, "m": m, "m_hit": mh, "exit_hit": th, "dmg": dmg,
 		"hits": ceili(float(hero.max_hp) / maxf(dmg, 1.0)), "threat": px > 0.0 and dmg > 0, "floor": floor_mode(d, diff),
 		"min_range": d.min_range, "marks": d.marks != null, "draw": d.draw_name != "", "rate": 0.0, "pilsal": pilsal,
 		"repeat": d.chain_repeat}
+
+
+## 손 평타 느려짐 (초, 배): 던지는 탭(kit.ranged_taps, 세종)은 slow_for를 부르지 않는다 (auto_attack.gd manual_strike).
+static func swing_slow(hero: HeroData) -> Vector2:
+	if hero.kit and hero.kit.ranged_taps:
+		return Vector2(0.0, 1.0)
+	var at := hero.attack if hero.attack else BasicAttackData.new()
+	return Vector2(at.swing_slow_time, at.swing_move_mult)
 
 
 ## 체력 구간 목록 spans ([{span, list}])의 줄들 (같은 줄은 비율을 더함).
@@ -191,7 +203,7 @@ static func pilsal_rows(e: EnemyData, hero: HeroData, diff: int, dist: float) ->
 
 
 ## 묶음 넷. rows는 rows_for 결과, prow는 필살 줄.
-static func summary(rows: Array, prow: Array, hero: HeroData) -> Dictionary:
+static func summary(rows: Array, prow: Array, hero: HeroData, key := "m") -> Dictionary:
 	var s := {"mean": [0.0, 0.0, 0.0], "min": [INF, INF, INF], "need": [0.0, 0.0, 0.0], "n": 0}
 	var rate := 0.0
 	var hits := 0.0
@@ -209,7 +221,7 @@ static func summary(rows: Array, prow: Array, hero: HeroData) -> Dictionary:
 		if r["floor"] != "now":
 			late += k
 		for j in REACTIONS.size():
-			var m: float = r["m"][j]
+			var m: float = r[key][j]
 			s["mean"][j] += k * m
 			s["min"][j] = minf(s["min"][j], m)
 			if m < 0.0:

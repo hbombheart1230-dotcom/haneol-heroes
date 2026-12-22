@@ -18,10 +18,10 @@ static func scaled(a: EnemyAttackData, rec: float, gap: float, done: Dictionary)
 	return c
 
 
-## c(사본)의 기다림 = a(원본) × 곱. 이어치기는 부르는 쪽이 잇는다.
-static func scale_into(c: EnemyAttackData, a: EnemyAttackData, rec: float, gap: float) -> void:
+## c(사본)의 기다림 = a(원본) × 곱. 이어치기는 부르는 쪽이 잇는다. miss = 빗나간 회복 곱 (음수면 rec).
+static func scale_into(c: EnemyAttackData, a: EnemyAttackData, rec: float, gap: float, miss: float = -1.0) -> void:
 	c.recovery = a.recovery * rec
-	c.miss_recovery = a.miss_recovery * rec
+	c.miss_recovery = a.miss_recovery * (rec if miss < 0.0 else miss)
 	c.cooldown = a.cooldown * gap
 	c.follow_gap = a.follow_gap * gap
 

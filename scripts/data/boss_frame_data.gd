@@ -65,6 +65,9 @@ extends Resource
 @export var pilsal_lines: PackedFloat32Array = PackedFloat32Array([0.7, 0.35])
 ## 마지막 줄 아래에서 이 간격(초)마다 다시. 0 이하면 줄에서만.
 @export var pilsal_repeat: float = 27.0
+## 광폭 중 필살 (12-22 '광폭 = 쉼 없는 몰아치기'): 0보다 크면 광폭이 켜진 뒤 남은 줄·되풀이·걸려 있던 필살은 버리고
+## 체력 비율이 이 값 아래로 내려갈 때 마지막 한 번만 (광폭 끝 무렵 절정). 0 이하 = 예전 (줄·되풀이가 광폭 안에서도).
+@export var pilsal_frenzy_line: float = -1.0
 ## 필살 사슬 한 타 피해 = 영웅 최대 체력 × 이 값.
 @export var pilsal_hit_frac: float = 0.5
 ## 고른 난이도(0 보통·1 어려움·2 지옥, Enemy.difficulty_mode)별 필살 사슬 몫 배율 — 보통 '다 맞으면 50%'가 어려움 65·지옥 80 (사용자 12-14).
@@ -243,6 +246,9 @@ extends Resource
 @export var frenzy_invuln: float = 7.0
 ## 무적 뒤 공격을 더 미루는 초 (−1 = BossFrenzyData.enter_hold). 빠름·아주 빠름 0: 외침 2초 동안만 멈춤 (메인 12-11).
 @export var frenzy_hold_extra: float = -1.0
+## 광폭 중 단계 넘김 멈춤 (초, 우두머리·영웅 모두 치지도 맞지도 않는 한 박자 — BossStaging.on_phase). 음수 = BossFeelData.transition_hold 그대로.
+## 12-22 '광폭 = 쉼 없는 몰아치기': 광폭 안의 단계 넘김(.33)은 짧게.
+@export var frenzy_transition_hold: float = -1.0
 ## 참이면 돌아온 뒤에도 BossFrenzyData.shove_every초마다 밀고 당기기 (거짓 = 돌아온 뒤 한 번만, 19.2).
 @export var frenzy_shove_repeat: bool = false
 ## 돌아온 뒤 공격 기다림(회복·쿨·이어치기 틈, AttackWaits) 배율·이동 속도 배율. 12-22: 예고는 그대로라 기다림 0.78 ≈ 간격 × 0.85.
