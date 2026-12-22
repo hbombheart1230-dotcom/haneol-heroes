@@ -64,6 +64,25 @@ func test_drawn_shape_is_the_hit_shape() -> void:
 				assert_bool(seen).is_equal(PilsalRange.inside(kind, Vector2.ZERO, d, 170.0, p))
 
 
+## 치는 획의 먹도 위험한 곳 안에만 (살 곳에 획이 떨어지면 거짓말이 된다), 대장마다 획 자료가 있다.
+func test_strokes_stay_in_the_danger() -> void:
+	for path: String in FRAMES:
+		var f := load(path) as BossFrameData
+		assert_object(f.pilsal_blow_stroke).override_failure_message(path).is_not_null()
+		assert_object(f.pilsal_blow_stroke.body_tex).is_not_null()
+		for deg in range(0, 360, 45):
+			var d := Vector2.from_angle(deg_to_rad(deg))
+			var all := PilsalShapeFx.strokes(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit)
+			assert_int(all.size()).is_equal(2)
+			for s in all:
+				var aim: Vector2 = s["aim"]
+				for i in 11:
+					for side: float in [-1.0, 1.0]:
+						var p: Vector2 = s["a"] + aim * PilsalShapeFx.LONG * i / 10.0 + aim.orthogonal() * side * (float(s["w"]) * 0.5 + float(s["bow"]) - 1.0)
+						if f.pilsal_range_kind == PilsalRange.Kind.HALF or i in [0, 10]:
+							assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit, p)).override_failure_message("%s %d도 %s" % [path, deg, p]).is_true()
+
+
 ## 놓인 쪽은 트여 있는 한 그대로 (예고가 뒤집히지 않게), 막히면 옮긴다. 반쪽은 대장에게서 먼 쪽을 먼저 비운다.
 func test_side_is_steady_and_away_from_the_boss() -> void:
 	var s := PilsalPushPlan.Space.new()

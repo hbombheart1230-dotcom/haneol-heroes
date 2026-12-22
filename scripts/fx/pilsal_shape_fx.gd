@@ -1,31 +1,30 @@
 class_name PilsalShapeFx
 extends Node2D
-## 새 모양 필살의 치는 순간 (12-23 사용자 "그림 붙이는 거 어색해"): 붙인 낱장이 아니라 붓 획을 긋는다. 획은 PilsalShape의 위험한 곳 안에만.
-##   HALF  대장 쪽 먼 데서 줄 앞까지 밀려오는 물결·눈사태: 나란한 획 여럿이 조금씩 어긋나게 달려와 줄 앞에서 부서진다.
-##   CROSS 엇갈린 두 줄: 첫 획을 긋고 한 박자 뒤 둘째 획.
-## 색은 대장 자료 (pilsal_blow_tint·core), 바탕은 먹. 몸 아래 층.
+## 새 모양 필살의 치는 순간 (12-23 사용자 "그림 붙이는 거 어색해", 기준 = 시마즈): 큰 붓 획(ElementStrokeFx)이 길을 따라 그어지고
+## 머물다 꼬리부터 마른다. 획은 PilsalShape의 위험한 곳 안에만 — 바깥 끝이 곧 판정 끝.
+##   HALF  반쪽: 살 곳 줄과 나란한 큰 획이 줄 앞까지 밀려오고, 그 뒤를 둘째 획이 잇는다. creep이면 굳는 순간부터 천천히 (갈다합 눈사태).
+##   CROSS 엇갈린 두 줄: 낫 한 획, 한 박자 뒤 가로지르는 또 한 획.
+## 획은 BossFrameData.pilsal_blow_stroke, 몸 아래 층 (under_bodies).
 
-const LIFE := 0.75
-const DRAW := 0.18  # 한 획이 다 그어지는 시간
-const LANES := 9
-const LANE_PX := 165.0
-const BACK := 900.0  # 획이 시작하는 데 (줄 뒤로)
-const REACH := 760.0  # 엇갈린 줄의 반 길이
-const NEXT := 0.1  # 둘째 줄이 늦는 시간
 const TOOK := &"pilsal_shape_took"
 const CREEP := &"pilsal_shape_creep"
-const CREEP_TO := 0.62  # 밀려오는 동안 앞머리가 오는 데 (BACK의 몫): 영웅 뒤에서 멎었다가 칠 때 덮친다
-const INK := Color(0.03, 0.03, 0.05, 0.75)
+const LONG := 1500.0  # 획 길이 (양 끝은 화면 밖)
+const NEXT := 0.13  # 둘째 낫이 늦는 시간
+const HALF_W := 430.0  # 반쪽 획 하나의 먹 폭
+const BEHIND := 380.0  # 둘째 획이 뒤에 놓이는 거리
+const BOW := 45.0  # 획이 살짝 휜다
+## 획 그림(wind_stroke)에서 먹이 찬 폭의 몫과 그 가운데 (그림 높이 몫): 먹을 판정 폭에 맞추고 가운데에 놓으려고 잰 값.
+const INK_K := 0.6
+const INK_MID := 0.36
+const FROM := -640.0  # 밀려오기 시작하는 데 (줄 기준)
+const SLAM := 0.12  # 치는 순간 남은 길을 덮치는 시간
+const CREPT := 0.62  # 치기 전까지 온 몫
 
-var kind := 0
-var center := Vector2.ZERO
-var dir := Vector2.UP
-var exit := 280.0
-var _from := 0.0  # 획이 이미 와 있는 몫
-var tint := Color.WHITE
-var core := Color.WHITE
+var _slide := Vector2.ZERO  # 처음 비켜 있는 만큼
 var _t := 0.0
 var _creep := 0.0  # 치기까지 밀려오는 시간 (0 = 이미 침)
+var _at := 0.0  # 온 몫 (0~1)
+var _slam_from := 0.0
 var _boss: WeakRef
 
 
@@ -34,7 +33,7 @@ static func creep(e: Enemy) -> void:
 	var f := BossFrame.of(e)
 	if f == null or not f.pilsal_blow_creep or f.pilsal_range_kind != PilsalRange.Kind.HALF:
 		return
-	var v := _make(e, f)
+	var v := _make(e, f, f.pilsal_range_lock)
 	if v:
 		v._creep = maxf(f.pilsal_range_lock, 0.05)
 		v._boss = weakref(e)
@@ -49,9 +48,9 @@ static func play(e: Enemy, f: BossFrameData) -> void:
 	if v and not v.is_queued_for_deletion():
 		v._creep = 0.0
 		v._t = 0.0
-		v._from = CREEP_TO
+		v._slam_from = v._at
 	else:
-		v = _make(e, f)
+		v = _make(e, f, 0.0)
 	if v and Feedback.instance:
 		Feedback.instance.add_trauma(Feedback.instance.feel.poise_trauma * 1.4)
 
@@ -61,20 +60,55 @@ static func took(e: Enemy) -> bool:
 	return e.attack != null and int(e.get_meta(TOOK, -1)) == e.attack.windup_serial
 
 
-static func _make(e: Enemy, f: BossFrameData) -> PilsalShapeFx:
-	if not PilsalRange.active(e) or e.get_parent() == null:
+static func _make(e: Enemy, f: BossFrameData, wait: float) -> PilsalShapeFx:
+	if not PilsalRange.active(e) or e.get_parent() == null or f.pilsal_blow_stroke == null:
 		return null
 	var v := PilsalShapeFx.new()
-	v.kind = f.pilsal_range_kind
-	v.center = e.get_meta(PilsalRange.CENTER)
-	v.dir = e.get_meta(PilsalRange.DIR)
-	v.exit = PilsalRange.exit_of(e)
-	v.tint = f.pilsal_blow_tint
-	v.core = f.pilsal_blow_core
 	e.get_parent().add_child(v)
-	e.get_parent().move_child(v, 0)  # 몸 아래·바닥 위 (BossMark와 같은 자리; z -1은 바닥 그림에 묻혀 안 보였다)
+	e.get_parent().move_child(v, 0)  # 몸 아래·바닥 위 (BossMark와 같은 자리)
 	v.global_position = Vector2.ZERO
+	var d := f.pilsal_blow_stroke
+	if wait > 0.0:  # 밀려오는 동안 마르지 않게
+		d = d.duplicate() as ElementStrokeData
+		d.hold += wait
+	var dir: Vector2 = e.get_meta(PilsalRange.DIR)
+	if f.pilsal_range_kind == PilsalRange.Kind.HALF:
+		v._slide = dir * FROM
+		v.position = v._slide
+	var tier := TierLookData.tier(e.data)
+	for s in strokes(f.pilsal_range_kind, e.get_meta(PilsalRange.CENTER), dir, PilsalRange.exit_of(e)):
+		var aim: Vector2 = s["aim"]
+		var w: float = float(s["w"]) / INK_K
+		var fx := ElementStrokeFx.band(v, d, Vector2.ZERO, aim, LONG, w)
+		if fx == null:
+			continue
+		var n := -aim.orthogonal()  # 그림의 v가 커지는 쪽 (ElementStrokeFx._draw)
+		fx.position = (s["a"] as Vector2) + aim * LONG + n * w * (0.5 - INK_MID)
+		fx.twist_amp = float(s["bow"])
+		fx.delay = float(s["late"])
+		if not d.whole_fade:
+			(fx.material as ShaderMaterial).set_shader_parameter("noise_uv", StrokeReveal.data().noise_uv * 2.0)  # 큰 획: 갉는 결이 뭉툭하지 않게
+		ElementDustFx.along(v, d, fx, tier)
 	return v
+
+
+## 획들의 길 (순수, 시험용): [{a 시작, aim, w 먹 폭, bow 휨, late 늦음}]. 먹은 위험한 곳을 넘지 않는다.
+static func strokes(kind: int, c: Vector2, dir: Vector2, exit: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if kind == PilsalRange.Kind.HALF:
+		var aim := dir.orthogonal()
+		if aim.y < -0.1 or (absf(aim.y) <= 0.1 and aim.x < 0.0):
+			aim = -aim  # 위에서 아래로, 왼쪽에서 오른쪽으로 긋는다
+		for i in 2:
+			var mid := c + dir * (exit - HALF_W * 0.5 - BOW * 0.5 - BEHIND * i)
+			out.append({"a": mid - aim * LONG * 0.5, "aim": aim, "w": HALF_W, "bow": BOW * 0.5, "late": 0.05 * i})
+	elif kind == PilsalRange.Kind.CROSS:
+		for i in 2:
+			var aim := dir if i == 0 else dir.orthogonal()
+			if aim.y < 0.0:
+				aim = -aim
+			out.append({"a": c - aim * LONG * 0.5, "aim": aim, "w": exit * 2.0, "bow": 0.0, "late": NEXT * i})
+	return out
 
 
 func _process(delta: float) -> void:
@@ -83,73 +117,11 @@ func _process(delta: float) -> void:
 		var e := _boss.get_ref() as Enemy
 		if e == null or not PilsalRange.active(e):  # 치기 전에 접혔다
 			queue_free()
-		else:
-			queue_redraw()
-		return
-	if _t >= LIFE:
+			return
+		_at = CREPT * clampf(_t / _creep, 0.0, 1.0)
+	elif _slide != Vector2.ZERO:
+		var k := clampf(_t / SLAM, 0.0, 1.0)
+		_at = lerpf(_slam_from, 1.0, 1.0 - (1.0 - k) * (1.0 - k))
+	position = _slide * (1.0 - _at)
+	if get_child_count() == 0:  # 획이 다 말랐다
 		queue_free()
-		return
-	queue_redraw()
-
-
-## 획 하나가 그어진 몫 (0~1), late초 늦게.
-func _drawn(late: float) -> float:
-	var k := clampf((_t - late) / DRAW, 0.0, 1.0)
-	return 1.0 - (1.0 - k) * (1.0 - k)
-
-
-func _fade() -> float:
-	return clampf((LIFE - _t) / (LIFE - DRAW - NEXT), 0.0, 1.0)
-
-
-func _draw() -> void:
-	if kind == PilsalRange.Kind.HALF:
-		_surge()
-	else:
-		_slashes()
-
-
-## 줄마다 다른 0~1 (판마다 같은 그림: 싸움 난수를 쓰지 않는다).
-static func _off(i: int, salt: float) -> float:
-	return fposmod(sin(i * 12.9898 + salt) * 43758.5453, 1.0)
-
-
-func _surge() -> void:
-	var side := dir.orthogonal()
-	var fade := _fade() if _creep <= 0.0 else 1.0
-	for layer in 3:  # 먹 바탕 → 원소 색 → 밝은 심
-		for i in LANES:
-			var y := (i - (LANES - 1) * 0.5 + (_off(i, layer) - 0.5) * 0.5) * LANE_PX
-			var k := lerpf(_from, 1.0, _drawn(_off(i, 3.0 + layer) * 0.09))
-			if _creep > 0.0:
-				k = CREEP_TO * clampf(_t / _creep, 0.0, 1.0) * (0.9 + 0.1 * _off(i, 3.0 + layer))
-			if k <= 0.0:
-				continue
-			var from := center + side * y + dir * (exit - BACK)
-			var to := from + dir * (BACK - _off(i, 9.0 + layer) * 60.0) * k  # 줄을 넘지 않는다
-			var col: Color = [INK, tint, core][layer]
-			InkPaint.along(self, InkPaint.STROKE, from, to, LANE_PX * [1.7, 1.15, 0.32][layer], Color(col, col.a * fade))
-	if _creep > 0.0:
-		return
-	var hit := clampf((_t - DRAW) / 0.12, 0.0, 1.0)  # 줄 앞에서 부서지는 물보라·눈덩이
-	if hit > 0.0:
-		for i in LANES:
-			var y := (i - (LANES - 1) * 0.5) * LANE_PX
-			var r := LANE_PX * (0.7 + 0.5 * _off(i, 5.0)) * (0.6 + 0.4 * hit)
-			var at := center + side * y + dir * (exit - r * 0.5)
-			InkPaint.stamp(self, InkPaint.SPLAT, at, TAU * _off(i, 7.0), Vector2.ONE * r, Color(core, core.a * fade))
-
-
-func _slashes() -> void:
-	var fade := _fade()
-	for layer in 3:
-		for n in 2:
-			var along := dir if n == 0 else dir.orthogonal()
-			if along.y < 0.0:
-				along = -along  # 둘 다 위에서 아래로 벤다
-			var k := _drawn(NEXT * n)
-			if k <= 0.0:
-				continue
-			var from := center - along * REACH
-			var col: Color = [INK, tint, core][layer]
-			InkPaint.along(self, InkPaint.STROKE, from, from + along * REACH * 2.0 * k, exit * 2.0 * [0.95, 0.6, 0.16][layer], Color(col, col.a * fade))

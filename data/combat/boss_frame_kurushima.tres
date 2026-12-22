@@ -2,6 +2,7 @@
 
 ; 구루시마 필살 틀 (12-20 사용자 고름: 구루시마 필살 = 갈고리, 스위치 지움) (12-17). 범위 = 반쪽 (12-23 사용자 "원형 피하기 다 똑같네": 물결이 왼쪽이나 오른쪽 반쪽을 크게 쓸고 반대쪽만 산다), 마지막 타 겉 = 줄까지 밀려오는 붓 물결 (PilsalShapeFx): boss_frame_kurushima 그대로에 셈 막대 끔(check_time 0), 답 kurushima_hook, 못 하면 마지막 타 반드시 맞음.
 
+[ext_resource type="Resource" path="res://data/vfx/pilsal/kurushima_surge.tres" id="blow_stroke"]
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
@@ -104,6 +105,5 @@ pilsal_must_hit = true
 pilsal_range_kind = 4
 pilsal_range_exit = 225.0
 pilsal_range_prefer = PackedFloat32Array(0, 180)
-pilsal_blow_tint = Color(0.12, 0.4, 0.46, 0.9)
-pilsal_blow_core = Color(0.8, 0.93, 0.93, 0.85)
+pilsal_blow_stroke = ExtResource("blow_stroke")
 pilsal_answer = ExtResource("pa_answer")

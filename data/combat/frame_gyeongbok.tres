@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="BossFrameData" load_steps=6 format=3]
 
+[ext_resource type="Resource" path="res://data/vfx/pilsal/galdahap_avalanche.tres" id="blow_stroke"]
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
@@ -100,8 +101,7 @@ pilsal_range_kind = 4
 pilsal_range_exit = 225.0
 pilsal_range_prefer = PackedFloat32Array(90, -90)
 pilsal_blow_creep = true
-pilsal_blow_tint = Color(0.72, 0.84, 0.92, 0.9)
-pilsal_blow_core = Color(0.97, 0.99, 1, 0.95)
+pilsal_blow_stroke = ExtResource("blow_stroke")
 pilsal_answer = ExtResource("pa_answer")
 control_grace = 0.6
 control_grace_windup = 0.8

@@ -101,9 +101,8 @@ extends Resource
 @export var pilsal_range_lock: float = 0.8
 ## 새 모양 (4·5)의 바라는 쪽 (도, 화면 기준: 0 오른쪽·90 아래). 반쪽 = 살 곳 쪽, 두 줄 = 첫 줄의 방향. 막히면 다른 쪽.
 @export var pilsal_range_prefer: PackedFloat32Array = PackedFloat32Array([90.0, -90.0])
-## 새 모양의 치는 획 (PilsalShapeFx, 그림 없이 붓 획): 대장 원소 색 · 밝은 심 색.
-@export var pilsal_blow_tint: Color = Color(0.3, 0.5, 0.55, 0.85)
-@export var pilsal_blow_core: Color = Color(0.92, 0.95, 0.95, 0.9)
+## 새 모양의 치는 획 (PilsalShapeFx): 큰 붓 획 하나가 길을 따라 그어지고 머물다 마른다. 비면 획 없음.
+@export var pilsal_blow_stroke: ElementStrokeData
 ## 굳는 순간부터 느리게 밀려와 칠 때 덮친다 (갈다합 눈사태, 반쪽만). 끄면 칠 때 한 번에 쓴다 (구루시마).
 @export var pilsal_blow_creep: bool = false
 ## 마지막 타 겉 (PilsalBlowFx): 대장마다 제 그림 한 장 (오른쪽이 앞). 비면 없음.

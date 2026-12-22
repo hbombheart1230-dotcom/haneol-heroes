@@ -2,6 +2,7 @@
 
 ; 12-22: 3초 셈 막대 대신 제 답 (대숲에 낫 박기 jungnim_bamboo). 못 하면 마지막 낫이 반드시 맞고, 굳은 원 밖으로 내달으면 살기만.
 
+[ext_resource type="Resource" path="res://data/vfx/pilsal/jungnim_scythes.tres" id="blow_stroke"]
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
@@ -104,6 +105,5 @@ pilsal_must_hit = true
 pilsal_range_kind = 5
 pilsal_range_exit = 158.0
 pilsal_range_prefer = PackedFloat32Array(45)
-pilsal_blow_tint = Color(0.3, 0.46, 0.2, 0.9)
-pilsal_blow_core = Color(0.88, 0.93, 0.74, 0.9)
+pilsal_blow_stroke = ExtResource("blow_stroke")
 pilsal_answer = ExtResource("pa_answer")
