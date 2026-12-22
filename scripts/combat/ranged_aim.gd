@@ -62,7 +62,8 @@ static func target(a: AutoAttack, nodes: Array, far_range: float = 0.0) -> Node2
 	var ref := ref_dir(a.player)
 	var view := AimView.rect(a.player, d.aim_on_screen_margin)
 	# 원거리 없는 영웅은 칼 닿는 곳 안의 사슬만 먼저 (밖의 사슬을 고르면 auto_attack이 아무것도 안 친다 — 근접 판정과 같은 식 dist <= melee_range)
-	var near := CHAIN_NEAR if d.use_ranged else d.melee_range
+	# 23: 사임당처럼 칼이 먼 영웅도 곁(CHAIN_NEAR) 안에서만 — 먼 답 물체를 겨누면 칠 때마다 내딛어 저절로 끌려간다
+	var near := CHAIN_NEAR if d.use_ranged else minf(d.melee_range, CHAIN_NEAR)
 	var n := pick(nodes, from, d.ranged_range, ref, d.aim_back_penalty, false, view, near)
 	if n == null and far_range > d.ranged_range:
 		n = pick(nodes, from, far_range, ref, d.aim_back_penalty, false, view, near)

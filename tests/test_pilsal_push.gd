@@ -341,11 +341,16 @@ func test_melee_hero_hits_the_near_enemy_when_the_chain_is_out_of_reach() -> voi
 	assert_object(RangedAim.target(yi, [foe])).is_same(foe)  # 사슬이 없으면 전과 같음
 
 
-func test_ranged_hero_still_prefers_the_chain_within_240() -> void:
+## 23 (12-22): 답 물체는 곁 140px에서 친 것만 깎이므로 겨눔도 곁에서만 바뀐다 (240이면 대장을 패던 손이 저절로 끌려감).
+func test_ranged_hero_prefers_the_chain_only_up_close() -> void:
 	var sj := _aim_of("sejong")
 	var foe: Node2D = auto_free(Node2D.new())
 	var chain: Node2D = auto_free(Node2D.new())
 	chain.set_meta(PilsalChainGauge.LEFT, 1.0)
-	foe.position = Vector2(150, 0)
-	chain.position = Vector2(0, 220)
+	foe.position = Vector2(100, 0)
+	chain.position = Vector2(0, 145)
 	assert_object(RangedAim.target(sj, [foe, chain])).is_same(chain)
+	chain.position = Vector2(0, 190)
+	assert_object(RangedAim.target(sj, [foe, chain])).is_same(foe)
+	var sa := _aim_of("shin_saimdang")  # 칼 거리 230이어도 곁에서만
+	assert_object(RangedAim.target(sa, [foe, chain])).is_same(foe)
