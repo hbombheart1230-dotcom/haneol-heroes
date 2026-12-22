@@ -56,7 +56,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	tap[0] -= DT
 	var may := SimHuman.may_hit(boss, now) if boss else true
 	# 반격 창이 열린 동안은 탭하지 않는다: 게임은 그때 탭을 반격으로 바꾼다 (SkillCaster._instant_slot) — 반격 끔 칸이 진짜 0이 되게, 켬 칸은 SimSkilled가 사람 지연 뒤에 냄
-	if target and act != "walk" and not countered and not charging and may and tap[0] <= 0.0 and (not bot.caster.is_counter_open() or not SimSkilled.on) \
+	if target and act != "walk" and not (hz and BotFloorSee.moving) and not countered and not charging and may and tap[0] <= 0.0 and (not bot.caster.is_counter_open() or not SimSkilled.on) \
 			and p.global_position.distance_to(target.global_position) <= bot.tap_range:
 		tap[0] = BossSim.TAP_GAP
 		bot.caster.combo_tap()
@@ -67,7 +67,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 static func _close_in(bot: StageSim, boss: Enemy) -> void:
 	var to := boss.global_position - bot.player.global_position
 	if to.length() > bot.want:
-		bot.player.set_move_input(to.normalized())
+		bot.player.set_move_input(BotFloorSee.safe_dir(bot.player, to.normalized()) if BotHands.b("dodge") else to.normalized())
 	else:
 		bot.player.set_move_input(Vector2.ZERO)
 		bot.player.facing = to.normalized()

@@ -6,12 +6,19 @@ extends RefCounted
 ##     이제: 띠 안이면 가까운 안전한 쪽(안·밖)으로 나가고, 띠 밖에 있으면 고리가 타는 동안 띠로 들어가지 않는다 (걷는 손).
 ##     안 걷는 손(sloppy·dashfirst)은 내닫기가 있으면 내닫아 띠를 건넌다 (없으면 걷는 손처럼).
 ##  2) 불 예고 (GrassFire): 떨어질 불씨 고리(1.5초)·옮겨붙기 전 연기(1초)가 발밑이면 다른 예고처럼 본 뒤 비킨다 (옛 봇은 불이 붙은 뒤에만 나감).
-## 둘 다 '일'마다 한 번 굴린다: 놓침 = 손의 miss (놓치면 그 일은 못 본 것 — 옛 고리 피하기도 안 함), 알아채는 시간 = 손의 react 범위.
+##  3) 보이는 바닥으로 걸어 들어가지 않는다 (safe_dir): 옛 봇은 장판·타는 칸에서 나온 뒤 0.5초 만에 대장 쪽으로 곧장 되들어갔다 (갈로한 불길에 맞은 자리가 대장에서 380px
+##     = 대장에게 가는 길의 불). 이제 대장에 붙으러 걷는 한 걸음 앞이 장판·타는 칸·고리 띠면 옆으로 돌고, 돌 곳도 없으면 선다.
+##  4) 바닥을 피해 걷는 동안은 치지 않는다 (moving): 한 손가락은 끌기와 두드리기를 같이 못 하고, 연타는 걸음을 늦추고 앞으로 내딛게 해 띠 안에 남게 했다
+##     (모용희·갈로한·묵포공: 고리에 맞은 자리가 대장 바로 곁 64~187px, 한 외침에 3번 넘게).
+## 1·2는 '일'마다 한 번 굴린다: 놓침 = 손의 miss (놓치면 그 일은 못 본 것 — 옛 고리 피하기도 안 함), 알아채는 시간 = 손의 react 범위.
 ## 나머지 장치(포격 줄·사건·화약통·도화선·보이는 장판)는 예전 그대로 (StageSim._dodge_hazard).
 const VER := 3
 const MARGIN := 25.0  ## 띠에서 이만큼 더 떨어져 선다 [짐작]
 const THROUGH_MIN := 40.0  ## 띠 안쪽 안전한 곳의 반지름이 이보다 작으면 안쪽은 없다고 본다 [짐작]
 
+const AHEAD := 60.0  ## 걸어갈 쪽으로 이만큼 앞을 본다 [짐작: 몸 반지름 + 한 걸음]
+static var moving := false  ## 이 틱: 고리·불 예고 때문에 걷는 중 (BotDecision이 평타를 쉰다)
+static var _side := 0.0
 static var keep_out := false  ## 이 틱: 고리 밖에서 기다리는 중 (BotDecision이 대장에 붙기·내닫아 치기를 쉰다)
 static var c := {}
 static var _ring_on := false
@@ -23,7 +30,9 @@ static var _fire_miss := false
 
 
 static func reset() -> void:
-	c = {"ring": 0, "ring_miss": 0, "ring_dash": 0, "ring_wait": 0.0, "fire": 0, "fire_miss": 0}
+	c = {"ring": 0, "ring_miss": 0, "ring_dash": 0, "ring_wait": 0.0, "fire": 0, "fire_miss": 0, "around": 0.0, "stood": 0.0}
+	moving = false
+	_side = 0.0
 	keep_out = false
 	_ring_on = false
 	_fire_on = false
@@ -35,9 +44,36 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> bool:
 	if c.is_empty():
 		reset()
 	bot.ring_by_bot = true
-	if _ring(bot, boss, now) or _fire(bot, now):
+	moving = _ring(bot, boss, now) or _fire(bot, now)
+	if moving:
 		return true
-	return bot._extra_dodge()
+	var hz := bot._extra_dodge()
+	moving = hz and bot.floor_bot.target != null  # 보이는 장판에서 걸어 나가는 중
+	return hz
+
+
+## 대장에 붙으러 걸을 방향 dir을 바닥을 보고 고친다: 한 걸음 앞이 보이는 장판·타는 칸·고리 띠면 옆으로 (50도·90도, 한 번 고른 쪽 유지), 없으면 ZERO (선다).
+## 지금 이미 바닥 위면 그대로 (나가는 것은 SimFloor·위의 일).
+static func safe_dir(p: Player, dir: Vector2) -> Vector2:
+	if dir == Vector2.ZERO or not p.is_inside_tree() or c.is_empty():
+		return dir
+	var tree := p.get_tree()
+	var pos := p.global_position
+	if SimFloor.danger(tree, pos, p.body_radius) or not SimFloor.danger(tree, pos + dir * AHEAD, p.body_radius):
+		_side = 0.0
+		return dir
+	var sides := [_side] if _side != 0.0 else [1.0, -1.0]
+	for deg: float in [50.0, 90.0]:
+		for s: float in sides:
+			var d2 := dir.rotated(deg_to_rad(deg) * s)
+			var q := pos + d2 * AHEAD
+			if not SimFloor.danger(tree, q, p.body_radius) and SimFloor.walkable(p, q):
+				_side = s
+				c["around"] += 1.0 / 60.0
+				return d2
+	_side = 0.0
+	c["stood"] += 1.0 / 60.0
+	return Vector2.ZERO
 
 
 static func _begin(kind: StringName, n: int) -> Array:
