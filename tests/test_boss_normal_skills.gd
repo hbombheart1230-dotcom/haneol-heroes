@@ -96,19 +96,69 @@ func test_late_phase_chases_the_dodge() -> void:
 	assert_object(_find(gu, "Gu_bow").follow_up).is_not_null()
 
 
-## 3단계 이어치기 간격 (Codex 92f56993): 엔진은 경직(recovery)을 다 기다린 뒤 이어치기 예고를 시작한다 → 실제 간격 = max(recovery, follow_gap).
-## 대시로 다시 피할 틈: 근접 이어치기는 실제 0.3~0.7초, 사격 연발(옆걸음으로 피함)은 0.2초 이상. 이어치기 예고는 0.8초 이상. 빗나간 돌진은 miss_recovery가 더 길다 (틈이 넓어질 뿐).
+## 3단계 이어치기 간격 (Codex 92f56993): 엔진은 경직(recovery)을 다 기다린 뒤 이어치기 예고를 시작한다 → 실제 틈 = max(recovery, follow_gap).
+## 12-22 메인 (가): 규칙을 '실제 판 값'으로 — 대장 맞추기 곱(BossSpeed, 보통 빠르기)을 건 뒤, 한 타를 피하고 다음 타를 알아챌 시간 =
+## 타와 타 사이 실제 초 (틈 + 다음 예고) 1.0~1.8초. 옛 원본 기준 틈 0.3~0.7초(사격 0.2)는 [gap-rule] 줄에 나란히 찍는다 (전후 목록).
+## 이어치기 예고는 그 우두머리 바닥 이상 (그대로). 빗나간 돌진은 miss_recovery가 더 길다 (틈이 넓어질 뿐).
+const HIT_TO_HIT := Vector2(1.0, 1.8)
+
+
 func test_late_phase_follow_gaps_leave_room_to_dodge() -> void:
+	var s := (load(BossSpeed.PATH) as BossSpeedSet).duplicate() as BossSpeedSet
+	s.pick = load("res://data/combat/boss_speed/normal.tres") as BossSpeedData
+	s.toggle_id = &""
+	BossSpeed.set_override = s
 	for boss: String in BOSSES:
-		for a: EnemyAttackData in ((load("res://data/enemies/%s.tres" % boss) as EnemyData).phases.back() as BossPhaseData).patterns:
-			var x := a
+		var bd := load("res://data/enemies/%s.tres" % boss) as EnemyData
+		var game := BossSpeed.apply(bd)
+		var raw_list := (bd.phases.back() as BossPhaseData).patterns
+		var game_list := (game.phases.back() as BossPhaseData).patterns
+		for i in raw_list.size():
+			var x: EnemyAttackData = raw_list[i]
+			var g: EnemyAttackData = game_list[i]
 			while x.follow_up:
-				var real := maxf(x.recovery, x.follow_gap)
-				var msg := "%s %s → %s 실제 간격 %.2f" % [boss, x.resource_scene_unique_id, x.follow_up.resource_scene_unique_id, real]
-				if x.kind == EnemyAttackData.Kind.SHOOT:
-					assert_float(real).override_failure_message(msg).is_between(0.2, 0.7)
-				else:
-					assert_float(real).override_failure_message(msg).is_between(0.3, 0.7)
-				var bd := load("res://data/enemies/%s.tres" % boss) as EnemyData
+				var raw := maxf(x.recovery, x.follow_gap)
+				var gap := maxf(g.recovery, g.follow_gap)
+				var hit := gap + g.follow_up.windup
+				var lo := 0.2 if x.kind == EnemyAttackData.Kind.SHOOT else 0.3
+				var msg := "%s %s → %s 실제 틈 %.2f + 예고 %.2f = %.2f초" % [boss, x.resource_scene_unique_id, x.follow_up.resource_scene_unique_id, gap, g.follow_up.windup, hit]
+				print("[gap-rule] %s raw_gap=%.3f raw_rule=%s game_gap=%.3f hit_to_hit=%.2f game_rule=%s" % [msg.split(" 실제")[0], raw,
+					"ok" if raw >= lo and raw <= 0.7 else "FAIL", gap, hit, "ok" if hit >= HIT_TO_HIT.x and hit <= HIT_TO_HIT.y else "FAIL"])
+				assert_float(hit).override_failure_message(msg).is_between(HIT_TO_HIT.x, HIT_TO_HIT.y)
 				assert_float(x.follow_up.windup).override_failure_message(msg).is_greater_equal(UnframedBoss.min_windup(bd, x.follow_up))
 				x = x.follow_up
+				g = g.follow_up
+	BossSpeed.set_override = null
+
+
+## 보고만 (12-22 메인 전후 목록): 위 규칙이 덮지 않는 나머지 우두머리도 모든 단계 이어치기를 옛 원본 규칙·새 실제 초 규칙으로 나란히 찍는다.
+func test_report_gap_rules_all_bosses() -> void:
+	var s := (load(BossSpeed.PATH) as BossSpeedSet).duplicate() as BossSpeedSet
+	s.pick = load("res://data/combat/boss_speed/normal.tres") as BossSpeedData
+	s.toggle_id = &""
+	BossSpeed.set_override = s
+	var n := 0
+	for path in DirAccess.get_files_at("res://data/enemies"):
+		var bd := load("res://data/enemies/" + path) as EnemyData if path.ends_with(".tres") else null
+		if bd == null or not bd.is_boss or bd.boss_feel == null or bd.boss_feel.frame == null:
+			continue
+		var game := BossSpeed.apply(bd)
+		var lists := [[bd.patterns, game.patterns]]
+		for k in bd.phases.size():
+			lists.append([(bd.phases[k] as BossPhaseData).patterns, (game.phases[k] as BossPhaseData).patterns])
+		for pair in lists:
+			for i in (pair[0] as Array).size():
+				var x: EnemyAttackData = pair[0][i]
+				var g: EnemyAttackData = pair[1][i]
+				while x and x.follow_up:
+					var raw := maxf(x.recovery, x.follow_gap)
+					var lo := 0.2 if x.kind == EnemyAttackData.Kind.SHOOT else 0.3
+					var hit := maxf(g.recovery, g.follow_gap) + g.follow_up.windup
+					print("[gap-rule-all] %s %s → %s raw_gap=%.3f raw_rule=%s hit_to_hit=%.2f game_rule=%s" % [bd.id, x.resource_scene_unique_id,
+						x.follow_up.resource_scene_unique_id, raw, "ok" if raw >= lo and raw <= 0.7 else "FAIL", hit,
+						"ok" if hit >= HIT_TO_HIT.x and hit <= HIT_TO_HIT.y else "FAIL"])
+					n += 1
+					x = x.follow_up
+					g = g.follow_up
+	BossSpeed.set_override = null
+	assert_int(n).is_greater(0)

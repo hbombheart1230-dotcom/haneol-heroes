@@ -141,7 +141,9 @@ func _check_rhythm_data(boss: EnemyData) -> void:
 
 func test_combo_chains_without_range_check_after_follow_gap() -> void:
 	var b := _boss()
-	var opener: EnemyAttackData = COMMANDER.phases[0].patterns[0]
+	var opener := (COMMANDER.phases[0].patterns[0] as EnemyAttackData).duplicate() as EnemyAttackData
+	opener.recovery = 0.3  # 엔진 규칙 시험 (틈 > 회복): 12-22 피할 틈으로 데이터 틈이 .163·회복 .155가 되어 옛 값 .4·.3으로 고정
+	opener.follow_gap = 0.4
 	assert_object(opener.follow_up).is_not_null()
 	var a := b.attack
 	a.hold_left = 0.0
