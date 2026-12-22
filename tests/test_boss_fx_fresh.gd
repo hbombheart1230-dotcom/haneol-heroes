@@ -88,7 +88,7 @@ func test_glow_cap_and_ramp_by_ground() -> void:
 	assert_float(f.cap_for(4, dark)).is_equal_approx(f.glow_cap, 0.001)
 
 
-## 예고 자리 자국: 내려찍기 = 예고 자리, 충격파 = 몸, 부채꼴 = 부채꼴 가운데, 직선 = 길 따라 (≤4장).
+## 예고 자리 자국: 내려찍기 = 예고 자리, 충격파 = 몸, 부채꼴 = 부채꼴 가운데, 직선 = 길 따라 (≤6장).
 func test_mark_spots_follow_the_telegraph() -> void:
 	var d := EnemyAttackData.new()
 	d.kind = K.SLAM
@@ -107,6 +107,10 @@ func test_mark_spots_follow_the_telegraph() -> void:
 	var line := EnemyAttackFx.mark_spots(d, o, t, Vector2.RIGHT)
 	assert_int(line.size()).is_equal(EnemyAttackFx.MARK_LINE_MAX)
 	assert_float(float(line[-1]["pos"].x)).is_less(900.0)
+	for w in [60.0, 90.0, 110.0]:  # 띠 자국 지름 = 맞는 폭의 1.0~1.1배 (12-22: 1.7배로 넘치던 것)
+		d.width = w
+		for s: Dictionary in EnemyAttackFx.mark_spots(d, o, t, Vector2.RIGHT):
+			assert_float(float(s["r"]) * 2.0 * BossFxFrame.data().mark_k / w).is_between(1.0, 1.1)
 	d.kind = K.SLAM
 	d.radius = 0.0
 	assert_array(EnemyAttackFx.mark_spots(d, o, t, Vector2.DOWN)).is_empty()

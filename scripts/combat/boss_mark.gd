@@ -154,10 +154,14 @@ static func marks_for(e: Enemy) -> BossMarkData:
 	var extra: Dictionary = e.get_meta(StageKnobs.EXTRA_MARKS, {})  # 표시 얹기 성질 (StageKnobs): 공격 꼴 → 표시
 	if extra.has(int(a.data.kind)):
 		return extra[int(a.data.kind)]
-	var feel := e.data.boss_feel if e.data else null
-	if feel and feel.lane_flanks and (a.data.kind == EnemyAttackData.Kind.CHARGE or a.data.kind == EnemyAttackData.Kind.THRUST):
-		return feel.lane_flanks
-	return null
+	return flanks_for(e.data.boss_feel if e.data else null, a.data)
+
+
+## 줄 공격의 빠질 길 막기 (순수, 피할 틈 도구 tests/dodge_calc.gd도 같은 규칙): 돌진·찌르기이고 no_lane_flanks가 아니면 우두머리의 lane_flanks.
+static func flanks_for(feel: BossFeelData, d: EnemyAttackData) -> BossMarkData:
+	if feel == null or d == null or feel.lane_flanks == null or d.no_lane_flanks:
+		return null
+	return feel.lane_flanks if d.kind == EnemyAttackData.Kind.CHARGE or d.kind == EnemyAttackData.Kind.THRUST else null
 
 
 func band_len() -> float:

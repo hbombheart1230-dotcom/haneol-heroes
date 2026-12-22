@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_crescent.png" id="t_cres"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_burst.png" id="t_burst"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_ownband"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -100,9 +101,26 @@ paint_from = 0.0
 paint_out = false
 glow = 0.0
 
+[sub_resource type="Resource" id="OwnBand"]
+; 12-22 (사용자 '예고와 효과가 안 맞는다'): 뛰어 덮치기 = 띠를 따라 먹 한 획 (양옆 띠는 흩날리는 잎, BandScatterFx)
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_ownband")
+tint = Color(0.93, 0.86, 0.72, 1)
+tail_w = 0.9
+tip_w = 0.5
+tail_chase = 0.17
+grow = 1.0
+under_bodies = true
+start_k = 0.5
+draw_on = 0.18
+hold = 0.12
+dry = 0.05
+
 [resource]
 script = ExtResource("1_set")
 element = &"leaves"
+own_band = SubResource("OwnBand")
+own_band_thrust = false
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
 art_own_colour = true

@@ -55,13 +55,13 @@ func test_null_attaches_nothing() -> void:
 	assert_object(EnemyBladeTrail.ensure(null)).is_null()
 
 
-## 죽림공 뛰어 덮치기(돌진)만 칼끝 띠를 안 그린다 (12-22 메인: 곧은 주황 막대가 예고 위에 떠 보임). 다른 기술·다른 대장은 그대로.
+## 죽림공 뛰어 덮치기(돌진)·묵포공 덮치기(12-22 할퀴기 둘째 타 → 돌진 띠)만 칼끝 띠를 안 그린다 (12-22 메인: 곧은 주황 막대가 예고 위에 떠 보임). 다른 기술·다른 대장은 그대로.
 func test_no_trail_on_mantis_pounce_only() -> void:
 	var on: Array = []
 	for id: String in _data().enemies:
 		if (_data().enemies[id] as Dictionary).get("no_charge", false):
 			on.append(id)
-	assert_array(on).is_equal(["chochungdo2_mantis"])
+	assert_array(on).is_equal(["chochungdo2_mantis", "mukpodo_squirrel"])
 	var t: EnemyBladeTrail = auto_free(EnemyBladeTrail.new())
 	var d := EnemyAttackData.new()
 	d.kind = EnemyAttackData.Kind.CHARGE
