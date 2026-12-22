@@ -94,6 +94,12 @@ static func start(e: Enemy, label: String) -> float:
 				w.health.died.connect(func(_n: Node) -> void: recount_ref.call_deferred(ref))
 	if list.is_empty():
 		return 0.0
+	var stood := PackedVector2Array()
+	for w in list:
+		stood.append(w.global_position)
+		if d.near_px > 0.0:
+			PilsalHornView.make(w, e)
+	e.set_meta(PilsalFinishRush.SPOTS, stood)
 	if d.mark_targets:
 		AnswerMark.ensure(e)  # 공용 답 표식: 답 물체마다 (시마즈 북수·소다 화약통 12-18 메인)
 	return _open(e, d, label, list)
@@ -162,6 +168,12 @@ static func spots(d: PilsalAnswerData, e: Enemy, sp: EnemySpawner) -> PackedVect
 	if d.kind == PilsalAnswerData.Kind.FAR:
 		var out := PackedVector2Array()
 		var view := view_rect()
+		if d.far_spread:
+			var hero := BossFlagFar.fight_center(e)
+			for p in PilsalStampAnswer.choose(hero.lerp(e.global_position, 0.5), hero, e.global_position, d,
+					view.grow_individual(-45, -80, -45, -30)):  # 몸이 다 보이게 (화면 끝·위 글 띠에 안 걸림)
+				out.append(sp.safe_point(p, p, 40.0, 160.0))
+			return out
 		var mid := BossFlagFar.fight_center(e) if d.far_from_hero else BossFlagFar.center_of(sp, e)
 		for p in BossFlagFar.points(mid, e.global_position, d.far_px, d.count):
 			out.append(away_from(clamp_into(sp.safe_point(p, p, 40.0, 160.0), view), BossFlagFar.fight_center(e), d.hero_gap, view))  # 멀리 두되 화면 안 (12-17 영상: 280px 북수가 세로 화면 밖)
@@ -246,6 +258,8 @@ static func tick(e: Enemy) -> void:
 	PilsalHindranceRun.tick(e)
 	PilsalTargetRules.tick(e, data_of(e), e.get_meta(TARGETS, []))
 	if left(e) == 0:
+		if PilsalFinishRush.hold(e, data_of(e)):
+			return
 		e.remove_meta(UNTIL)
 		e.set_meta(OK, int(e.get_meta(OK, 0)) + 1)
 		if PilsalHookAnswer.on(e):
@@ -377,3 +391,4 @@ static func _clear(e: Enemy) -> void:
 			if not (w as Enemy).health.is_dead():
 				(w as Node).queue_free()
 	e.remove_meta(TARGETS)
+	e.remove_meta(PilsalFinishRush.AT)

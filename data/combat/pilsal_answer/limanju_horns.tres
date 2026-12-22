@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
+
+; 이만주 필살 답 '나팔 끊기' (12-22 사용자 "사임당 세종 너무 쉽고 특징이 없어", 12-17 승인 표의 나팔수 둘): 양쪽 끝에서 나팔수 둘이 사냥개를 부른다.
+; 둘 다 쓰러뜨리면 부름이 끊긴 사냥개가 이만주에게 돌아서 덮침 → 기세 꺾임 + 그로기. 못 하면 마지막 사냥 도약이 반드시 맞는다.
+; 저절로 안 풀리게 (12-22 통과 조건 5% 아래): 영웅이 나팔수 near_px 안에 있을 때 맞은 것만 센다 — 대장 곁에서 쏟는 넓은 기술·소환물·세종의 먼 글자로는 안 쓰러짐.
+; hits_by_hero = 영웅마다 필요한 타 수. 한 타에 걸리는 시간이 달라(순신 0.25 · 광개토 0.58 · 세종 0.36 · 사임당 0.43초) 붙어 치는 시간을
+; 모두 1초 안팎으로 맞춘 값 — 화력(평타 박자)이 바뀌면 다시.
+; 창 5.4초 = 세종(집 영웅)이 걸어서·평타만으로 약 0.9초 남음. 어려움(자리 옮김)·지옥(다시 부름)은 다음에.
+[ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
+[ext_resource type="Resource" path="res://data/enemies/pilsal_horn_caller.tres" id="2_horn"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/hounds_turn.png" id="3_dogs"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ground_ice.png" id="4_burst"]
+
+[resource]
+script = ExtResource("1_pa")
+kind = 2
+target = ExtResource("2_horn")
+count = 2
+far_px = 300.0
+far_spread = true
+stamp_gap = 230.0
+near_px = 135.0
+hits_by_hero = {
+&"yi_sun_sin": 5,
+&"gwanggaeto": 2,
+&"sejong": 3,
+&"shin_saimdang": 3
+}
+finish_art = ExtResource("3_dogs")
+blast_art = ExtResource("4_burst")
+blast_px = 360.0
+finish_text = "사냥개가 돌아섰다!"
+time = 5.4
+target_z = 6
+hint = "나팔수를 쓰러뜨려라"
+hint_px = 80
+mark_targets = true

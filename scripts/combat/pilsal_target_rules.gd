@@ -13,13 +13,14 @@ static func attach(w: Enemy, d: PilsalAnswerData, level: int) -> void:
 	if d.target_z > 0:  # 우두머리·먹 연기 위에 (Codex v2 '통이 보스·연기에 묻힘')
 		w.z_as_relative = false
 		w.z_index = d.target_z
-	var hits := hits_for(d, level)
+	var p := MetaRef.valid(w.target) as Player
+	var hits := hits_for(d, level, p.hero.id if p and p.hero else &"")
 	if hits > 1:  # 한 타로는 안 깨지게 체력을 넉넉히, 타 수로 센다
 		w.health.max = 1000000
 		w.health.current = w.health.max
 		w.set_meta(HITS, hits)
 		w.set_meta(HITS_MAX, hits)
-		w.health.damaged.connect(_on_hit.bind(weakref(w)))
+		w.health.damaged.connect(_on_hit.bind(weakref(w), d.near_px))
 	if level >= d.fire_from_level:
 		w.set_meta(FIRE, EnemyAttack.now_sec())
 		PilsalFireRing.make(w, d)
@@ -28,7 +29,9 @@ static func attach(w: Enemy, d: PilsalAnswerData, level: int) -> void:
 
 
 ## 순수 (시험): 난이도 단계의 타 수 (0 = 체력대로).
-static func hits_for(d: PilsalAnswerData, level: int) -> int:
+static func hits_for(d: PilsalAnswerData, level: int, hero: StringName = &"") -> int:
+	if d.hits_by_hero.has(hero):
+		return d.hits_by_hero[hero]
 	if d.hits_by_level.is_empty():
 		return 0
 	return d.hits_by_level[clampi(level, 0, d.hits_by_level.size() - 1)]
@@ -39,10 +42,22 @@ static func fire_radius(d: PilsalAnswerData, t: float) -> float:
 	return d.fire_px * clampf(t / maxf(d.fire_grow, 0.01), 0.0, 1.0)
 
 
+## 순수: 영웅이 답 물체 곁인가 (near_px 0 = 어디서든).
+static func close_enough(dist: float, near_px: float) -> bool:
+	return near_px <= 0.0 or dist <= near_px
+
+
 ## 맞을 때마다 한 타: 체력은 그대로 두고 (기다란 막대 대신) 타 수를 센다, 다 차면 깨짐.
-static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: float, _applied: int, ref: WeakRef) -> void:
+static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: float, _applied: int, ref: WeakRef, near_px: float = 0.0) -> void:
 	var w := ref.get_ref() as Enemy
 	if w == null or not is_instance_valid(w) or w.health.is_dead():
+		return
+	var p := MetaRef.valid(w.target) as Player
+	if not close_enough(p.global_position.distance_to(w.global_position) if p else INF, near_px):  # 멀리서 맞은 것은 안 셈
+		w.health.current = w.health.max
+		for c in w.get_children():
+			if c is PilsalHornView:
+				(c as PilsalHornView).too_far()
 		return
 	var n := int(w.get_meta(HITS, 1)) - 1
 	w.set_meta(HITS, n)
@@ -54,7 +69,7 @@ static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: f
 
 static func _on_died(_entity: Node, ref: WeakRef, d: PilsalAnswerData) -> void:
 	var w := ref.get_ref() as Enemy
-	if w and is_instance_valid(w) and w.get_parent():
+	if w and is_instance_valid(w) and w.get_parent() and d.finish_art == null:  # 마무리 장면이 있으면 터짐은 우두머리에게서 한 번만
 		PilsalKegBlast.play(w.get_parent(), w.global_position, d)
 
 

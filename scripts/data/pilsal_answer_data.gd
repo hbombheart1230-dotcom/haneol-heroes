@@ -40,6 +40,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP }
 @export var far_from_hero: bool = false
 ## FAR: 답 물체가 영웅에서 이만큼은 떨어지게 (화면 안 넣기 뒤, 0 = 끔). 서 있기만 해도 기본 공격에 베이지 않게.
 @export var hero_gap: float = 200.0
+## FAR: 전장 가운데 둘레 대신 영웅·우두머리에게서 stamp_gap 넘게 떨어진 자리에 서로 가장 멀리 (이만주 나팔수, 12-22).
+@export var far_spread: bool = false
 ## 답 창 (초) — 우두머리가 기를 모으며 서 있는 동안.
 @export var time: float = 4.0
 ## 난이도 단계별 답 창 (0 보통·1 어려움·2 지옥). 비었거나 모자라면 time (12-17 와키: 20·16·13).
@@ -80,6 +82,17 @@ func counter_window(level: int) -> float:
 @export_group("답 물체 규칙 (PilsalTargetRules)")
 ## 난이도 단계별로 답 물체를 깨는 데 드는 타 수 (0 보통·1 어려움·2 지옥, 0 = 체력대로). 소다 화약통 지옥 2 (12-17 메인 '두 번').
 @export var hits_by_level: PackedInt32Array = PackedInt32Array()
+## 영웅마다 드는 타 수 (있으면 난이도별보다 먼저): 평타 박자가 달라 붙어 치는 시간을 맞추는 배율 칸 (이만주 나팔수 12-22).
+@export var hits_by_hero: Dictionary[StringName, int] = {}
+## 영웅이 이 거리(px) 안에 있을 때 맞은 것만 센다 (0 = 어디서든): 대장 곁의 넓은 기술·소환물·먼 쏘기로 저절로 안 풀리게.
+@export var near_px: float = 0.0
+@export_group("푼 뒤 한 장면 (PilsalFinishRush)")
+## 답 물체 자리마다 이 그림(오른쪽이 앞)이 우두머리에게 달려든 뒤 기꺾. 비면 바로 기꺾.
+@export var finish_art: Texture2D
+@export var finish_px: float = 300.0
+@export var finish_time: float = 0.75
+@export var finish_text: String = ""
+@export_group("답 물체 규칙 (PilsalTargetRules)")
 ## 이 난이도 단계부터 답 물체 둘레에 불이 번진다 (3 = 없음, 소다 어려움 1): fire_px까지 fire_grow초에 커지고,
 ## 그 안의 영웅은 fire_tick초마다 fire_damage — 늦게 갈수록 아프다. 물체가 터지면 꺼진다.
 @export var fire_from_level: int = 3
