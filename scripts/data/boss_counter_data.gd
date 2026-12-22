@@ -12,16 +12,8 @@ extends Resource
 @export var chip_frac: float = 0.6
 ## 반격이 맞으면 휘청 (초, 공격 취소).
 @export var reel: float = 1.0
-## 고리 (붓 고리 그림)와 몸 번쩍 색. 12-17 메인 '금=기꺾만' (Codex·Claude·Gemini 검토가 우두머리 금빛 후광 지적) → 금빛에서 쇠빛 흰색.
+## '받아쳤다!' 글 색. 12-17 메인 '금=기꺾만' → 금빛에서 쇠빛 흰색.
 @export var color: Color = Color(0.9, 0.95, 1.0)
-@export var ring_radius: float = 150.0
-## 몸을 이 배율로 밝힌다 (금빛 번쩍, EnemySprite.flash_color).
+## '지금 받아쳐라' 신호 = 몸 전체를 이 배율로 밝힌다 (EnemySprite.flash_color) + 반격 단추의 시간 테. 고리·빛살·칼 획은 없다
+## (12-23: 난전에서 먼저 보이는 것은 몸 번쩍뿐이었다).
 @export var body_glow: Color = Color(1.5, 1.6, 1.8)
-## 창이 열리는 순간 '지금 받아쳐라' 흰 먹 신호 (메인 12-10, 금빛·빨강 아님): 몸에 붙은 짧은 흰 붓 고리 + 칼 쪽 흰 붓 획 번쩍.
-## 고리 반지름 = 몸 반지름 × size_mult × cue_ring_k. 0초면 끔. 시뮬에선 안 그림.
-@export var cue_color: Color = Color(1.0, 1.0, 1.0, 0.95)
-@export var cue_time: float = 0.25
-@export var cue_ring_k: float = 1.6
-## 칼 쪽 번쩍 (영웅 쪽으로 가슴 높이에서 뻗는 짧은 흰 획): 길이(몸 반지름 배율), 굵기 px.
-@export var cue_glint_len: float = 2.2
-@export var cue_glint_width: float = 14.0
