@@ -22,6 +22,7 @@ const RESULTS: Array[StringName] = [&"pilsal_answer_ok", &"boss_check_ok"]
 var _rng := RandomNumberGenerator.new()
 var _dash_in := 0.0
 var _side := 1.0
+var _lock_f := 0  # out 손: 굳기 전 마지막 프레임
 var _refl := 0  # 이번 필살에 되받아 맞힌 가장 많은 수
 var _still_hurt := 0  # 숨죽이기 창 안에서 영웅이 맞은 수 (갈다합, 0이어야 함)
 var _seen := {}  # 답 물체 id → 처음 본 프레임
@@ -168,7 +169,7 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 				armed = false
 				continue
 			if int(e.get_meta(BossBigBeat.DOWNS, 0)) > downs or bb.state == BossBigBeat.State.WAIT:
-				print("[acc-end] 되받음 %d " % _refl + "hero %s hand %s at %.2f 무력화 %d (+%d) 지금휘청 %s 묶임 %.2f 마지막칼 %s 다리 %s" % [p.hero.id, hand, at, int(e.get_meta(BossBreak.COUNT, 0)), int(e.get_meta(BossBreak.COUNT, 0)) - breaks,
+				print("[acc-end] 되받음 %d 피함 %d " % [_refl, int(e.get_meta(PilsalRange.DODGED, 0))] + "hero %s hand %s at %.2f 무력화 %d (+%d) 지금휘청 %s 묶임 %.2f 마지막칼 %s 다리 %s" % [p.hero.id, hand, at, int(e.get_meta(BossBreak.COUNT, 0)), int(e.get_meta(BossBreak.COUNT, 0)) - breaks,
 					BossBreak.broken(e), e._stun_left, e.has_meta(PilsalCounterAnswer.SERIAL), e.attack.data.move_name])
 				if hand == "know":
 					print("[acc-miss] hero %s boss %s spot %s last_left %s knock %d" % [Vector2i(p.global_position), Vector2i(e.global_position), _spot, _left, p.knock.starts])
@@ -211,6 +212,8 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 		p.set_move_input(to if off.length() > stand else Vector2.ZERO)
 	if hand == "know" and _go(e, p, c, f):
 		return
+	if hand == "out" and _out(e, p, f):
+		return
 	_dash_in -= 1.0 / 60.0
 	if _dash_in <= 0.0 and not p.is_dashing():
 		p.request_dash(to if hand != "dodge" else Vector2.from_angle(_rng.randf() * TAU))
@@ -228,6 +231,18 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 			c.cast(slot)
 		else:
 			c.combo_tap()
+
+
+## 답은 모르고 범위만 피하는 손: 굳은 뒤 0.35초에 옆으로 내닫기 한 번, 그 뒤 걷지 않는다 (12-23 시마즈 '피하기가 안 먹힘').
+func _out(e: Enemy, p: Player, f: int) -> bool:
+	if not PilsalRange.active(e):
+		return false
+	p.set_move_input(Vector2.ZERO)
+	if not e.has_meta(PilsalRange.LOCKED):
+		_lock_f = f
+	elif f - _lock_f == 21:
+		p.request_dash((e.get_meta(PilsalRange.DIR) as Vector2).orthogonal().rotated(_rng.randf_range(-0.5, 0.5)) * (1.0 if _rng.randf() < 0.5 else -1.0))
+	return true
 
 
 ## 답을 아는 손: 갈 답 물체가 있으면 true.
