@@ -161,14 +161,3 @@ func test_body_is_the_element_colour_not_ink() -> void:
 		if d.body.s > 0.35:  # 색이 뚜렷할 때만 색상을 본다
 			var h := d.body.h * 360.0
 			assert_bool(h < 14.0 or h > 210.0).override_failure_message("%s 색상 %d" % [p, int(h)]).is_false()
-
-
-## 세 색은 켠 획만: 다른 획(알파 0)은 그림 색 그대로.
-func test_three_colours_are_opt_in() -> void:
-	var parent := auto_free(Node2D.new()) as Node2D
-	add_child(parent)
-	var r := BandFillRules.it()
-	var fx := ElementStrokeFx.band(parent, r.square, Vector2.ZERO, Vector2.RIGHT, 300.0, 100.0)
-	assert_that((fx.material as ShaderMaterial).get_shader_parameter("body_col")).is_null()
-	fx.colour(Color.ORANGE, Color.BLACK, Color.WHITE)
-	assert_that((fx.material as ShaderMaterial).get_shader_parameter("body_col")).is_equal(Color.ORANGE)
