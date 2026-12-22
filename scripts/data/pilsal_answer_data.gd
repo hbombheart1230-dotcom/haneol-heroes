@@ -4,13 +4,15 @@ extends Resource
 ## BossFrameData.pilsal_answer에 건다. 필살이 걸리면 (BossBigBeat._arm) 우두머리가 time초 기를 모으는 동안 답 물체를 세우고,
 ## 다 깨면 필살 접힘 + 그로기, 시간이 지나면 남은 물체가 걷히고 마지막 칼은 피할 수 없다 (BossPilsalAnswer).
 
-enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER }
+enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP }
 ## BREAK 우두머리에게 먹히는 답 → 금빛 '기세를 꺾었다' + 그로기 · BLOCK 영웅만 살리는 답 (숨기) → 먹빛 '막아냈다', 필살 접힘, 그로기 없음 (12-17 '나').
 
 ## SEALS 몸 둘레 약점 도장 (모용희 얼음 燕) · FAR 멀리 있는 것 (시마즈 북 신호수)
 ## · HOOK 사슬 끊기 (구루시마, PilsalHookAnswer): 영웅 곁 갑판에 갈고리가 박혀 사슬(target)이 팽팽 — 쳐서 끊으면 기꺾, 못 끊으면 반드시 맞음
 ## · BANNERS 군기 (와키, BossFlag): 세울 것 없음 — 이미 꽂힌 군기가 답 물체 (필살을 모으는 동안 다 꺾으면 기꺾)
 ## · REFLECT 되받아치기 (오시와케 신호 불화살, 12-17): 기 모으는 동안 큰 탄을 영웅에게 쏘고, 내달아 몸으로 받아 (ArrowDeflect) 우두머리를 맞히면 답.
+## · STAMP 낙관 찍기 (묵포공 두루마리, PilsalStampAnswer 12-22): 둘레 두루마리 셋 위에 올라서면 찍힘 (치는 것 아님, 내닫다 지나가면 안 찍힘).
+## · LOB 떨어지는 것 되돌리기 (오이당 침, PilsalLobAnswer 12-22): 빈 자리에 떨어지는 침 밑에서 때맞춰 우두머리 쪽으로 내달으면 입으로 되날아감.
 @export var kind: Kind = Kind.NONE
 ## 세울 답 물체 (서 있기만 하는 적 자료). REFLECT는 비워도 된다.
 @export var target: EnemyData
@@ -41,6 +43,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER }
 @export var far_from_hero: bool = false
 ## FAR: 답 물체가 영웅에서 이만큼은 떨어지게 (화면 안 넣기 뒤, 0 = 끔). 서 있기만 해도 기본 공격에 베이지 않게.
 @export var hero_gap: float = 200.0
+## FAR: 전장 가운데 둘레 대신 영웅·우두머리에게서 stamp_gap 넘게 떨어진 자리에 서로 가장 멀리 (이만주 나팔수, 12-22).
+@export var far_spread: bool = false
 ## 답 창 (초) — 우두머리가 기를 모으며 서 있는 동안.
 @export var time: float = 4.0
 ## 난이도 단계별 답 창 (0 보통·1 어려움·2 지옥). 비었거나 모자라면 time (12-17 와키: 20·16·13).
@@ -51,7 +55,13 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER }
 @export var hindrance: PilsalHindranceData
 
 
-func time_for(level: int) -> float:
+## 두 번째 큰 필살부터의 답 창 (초, 0 = 처음과 같음): 첫 만남엔 안내 글을 읽을 시간을 준다 (묵포공, 12-22 메인).
+@export var time_again: float = 0.0
+
+
+func time_for(level: int, nth: int = 1) -> float:
+	if nth > 1 and time_again > 0.0:
+		return time_again
 	return time_by_level[clampi(level, 0, time_by_level.size() - 1)] if time_by_level.size() > 0 else time
 
 
@@ -77,6 +87,17 @@ func counter_window(level: int) -> float:
 @export_group("답 물체 규칙 (PilsalTargetRules)")
 ## 난이도 단계별로 답 물체를 깨는 데 드는 타 수 (0 보통·1 어려움·2 지옥, 0 = 체력대로). 소다 화약통 지옥 2 (12-17 메인 '두 번').
 @export var hits_by_level: PackedInt32Array = PackedInt32Array()
+## 영웅마다 드는 타 수 (있으면 난이도별보다 먼저): 평타 박자가 달라 붙어 치는 시간을 맞추는 배율 칸 (이만주 나팔수 12-22).
+@export var hits_by_hero: Dictionary[StringName, int] = {}
+## 영웅이 이 거리(px) 안에 있을 때 맞은 것만 센다 (0 = 어디서든): 대장 곁의 넓은 기술·소환물·먼 쏘기로 저절로 안 풀리게.
+@export var near_px: float = 0.0
+@export_group("푼 뒤 한 장면 (PilsalFinishRush)")
+## 답 물체 자리마다 이 그림(오른쪽이 앞)이 우두머리에게 달려든 뒤 기꺾. 비면 바로 기꺾.
+@export var finish_art: Texture2D
+@export var finish_px: float = 300.0
+@export var finish_time: float = 0.75
+@export var finish_text: String = ""
+@export_group("답 물체 규칙 (PilsalTargetRules)")
 ## 이 난이도 단계부터 답 물체 둘레에 불이 번진다 (3 = 없음, 소다 어려움 1): fire_px까지 fire_grow초에 커지고,
 ## 그 안의 영웅은 fire_tick초마다 fire_damage — 늦게 갈수록 아프다. 물체가 터지면 꺼진다.
 @export var fire_from_level: int = 3
@@ -121,6 +142,45 @@ func counter_window(level: int) -> float:
 @export var block_px: float = 260.0
 @export var block_time: float = 0.6
 @export var block_nudge: float = 50.0
+@export_group("떨어지는 것 되돌리기 (LOB, PilsalLobAnswer)")
+## 날아가는 시간(초) · 높이(px) · 영웅에게서 떨어질 자리까지(px, 대장을 치던 자리에선 안 밟히게) · 받는 반지름(px) · 닿기 앞 받는 시간(초) ·
+## 내닫는 방향이 우두머리 쪽인 정도(cos, 0.35 = 70도 안).
+@export var lob_flight: float = 2.4
+## 입 자리 (우두머리 발에서, px): 침이 여기서 나와 여기로 들어간다.
+@export var lob_mouth: Vector2 = Vector2(0, -430)
+@export var lob_height: float = 380.0
+@export var lob_px: float = 220.0
+## 떨어지는 자리: 우두머리 발에서 앞(화면 아래)으로 이만큼 (px, 거인 몸에 안 가리게).
+@export var lob_front: float = 280.0
+@export var lob_radius: float = 90.0
+@export var lob_early: float = 0.5
+@export var lob_dot: float = 0.35
+## 떨어질 자리에 먼저 이만큼(초) 가 있어야 되받는다 — 내닫다 스친 것은 안 셈 (12-22 재니 떠도는 사임당이 10% 저절로 풂).
+@export var lob_ready: float = 0.2
+## 놓친 자리에 서 있으면 맞는 피해.
+@export var lob_damage: int = 4
+## 되날아가는 시간 · 삼킨 뒤 기꺾까지 부푸는 시간(초).
+@export var lob_return: float = 0.5
+@export var lob_gulp: float = 0.55
+## 침 그림 (Codex image_gen, 오른쪽이 앞)과 폭(px).
+@export var lob_art: Texture2D
+@export var lob_art_px: float = 230.0
+@export_group("낙관 찍기 (STAMP, PilsalStampAnswer)")
+## 밟는 반지름(px) · 멈춰 서야 하는 시간(초) · 찍는 동안 멈칫(초) · 영웅·우두머리에게서 떨어지는 거리(px) · 다 찍은 뒤 덩굴이 옭는 시간(초).
+@export var stamp_px: float = 60.0
+@export var stamp_stand: float = 0.1
+@export var stamp_hold: float = 0.28
+@export var stamp_gap: float = 185.0
+@export var stamp_bind: float = 0.7
+## 약한 방해 (도토리): 첫 때 · 사이 · 떨어지는 시간(초) · 반지름(px). 피해는 lob_damage.
+@export var stamp_acorn_first: float = 1.0
+@export var stamp_acorn_every: float = 1.4
+@export var stamp_acorn_time: float = 0.95
+@export var stamp_acorn_px: float = 62.0
+## 닫힌·펴진 두루마리 그림 (Codex image_gen).
+@export var stamp_shut: Texture2D
+@export var stamp_open: Texture2D
 @export_group("")
 @export var hint: String = ""
 @export var hint_times: int = 2
+@export var hint_px: int = 60  ## 안내 글 크기 (짧은 글은 크게)
