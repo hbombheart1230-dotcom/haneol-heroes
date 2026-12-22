@@ -7,12 +7,14 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 출처는 두 판 같은 셈 (tests/hero_dps_spy.gd). 결과 [xcheck-scene] 줄.
 ## 두 모드: rig = 손 틀과 같게 (기술 멈춤 끔, 시간 배율 1로 고정) · game = 게임 그대로 (멈춤 켬, 배율 건드리지 않음 — 참고).
 ## 돌리기 (클라우드): gdunit.yml scripts=res://tools/sim/hero_dps_scene.gd, hh_env=HH_FIXED_FPS=60 (틱 하나 = 게임 1/60초).
-## 해룡참 문 견주기 (12-22 frame-gate): HH_XCHECK_HEROES=yi_sun_sin (영웅 줄이기), HH_XCHECK_ENGINE_CLOCK=1 = 결정 시계(EnemyAttack.clock)를
+## 해룡참 문 견주기 (12-22 frame-gate): HH_XCHECK_HEROES=yi_sun_sin (영웅 줄이기), HH_XCHECK_ECHO=1 = 순신에 노도 메아리 짝(yi_surge_finish)을 켜
+## 문이 실제로 막는지 본다 (메아리 수·막힘 수), HH_XCHECK_ENGINE_CLOCK=1 = 결정 시계(EnemyAttack.clock)를
 ## 빼고 게임의 FightClock으로 (휴대폰과 같은 길). [xcheck-gate] 줄 = 마무리(해룡참 시작) 수와 '한 마무리에 한 번' 문이 열린 수.
 
 const Spy := preload("res://tests/hero_dps_spy.gd")
 const Ap := preload("res://tools/sim/game_autopilot.gd")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const ECHO_PATH := "res://data/upgrades/synergies/yi_sun_sin_surge.tres"
 const SOLDIER_PATH := "res://data/enemies/waegun_soldier.tres"
 const FIRST := {"yi_sun_sin": "hansan_1592", "gwanggaeto": "manchuria_395", "sejong": "gyeongbokgung_1433", "shin_saimdang": "chochungdo"}
 const SEEDS := [11, 23, 37]
@@ -43,8 +45,21 @@ var _choices := 0
 ## 해룡참 문 셈: 마무리 수, 문 표시(옛 프레임·새 초 이름 둘 다)가 바뀐 수.
 const GATE_KEYS := [&"yi_storm_frame", &"yi_follow_frame", &"yi_storm_at", &"yi_follow_at"]
 var _finishers := 0
+var _echo_def: SynergyDef
+var _echo: CountEcho
 var _gate_seen := {}
 var _gate_opened := {}
+
+
+## 노도 메아리 그대로 + 낸 수 셈 (값·동작은 원래 짝 자료 그대로).
+class CountEcho extends SynergyEcho:
+	var n := 0
+
+	func on_cast(ctx: SkillContext, charge: float) -> SkillRun:
+		var r := super(ctx, charge)
+		if r:
+			n += 1
+		return r
 
 
 func plan() -> Dictionary:
@@ -128,11 +143,17 @@ func _one_dummy(id: String, s: int, mode: String) -> int:
 		if def is HaeryongSkill:
 			_finishers += 1
 	_c.skill_started.connect(on_start)
+	_echo_def = null
+	_echo = null
+	if OS.get_environment("HH_XCHECK_ECHO") == "1" and id == "yi_sun_sin":
+		_arm_echo()
 	var level: int = _m.progress.level if _m.progress else -1
 	var picked: int = _m.build.picked.size() if _m.build else -1
 	var e0: float = _m.state.elapsed
 	var step := func() -> void:
 		spy.ensure()
+		if _echo_def and not SynergyState.active.has(_echo_def):
+			SynergyState.active.append(_echo_def)
 		_step()
 	physics_frame.connect(step)
 	while _n < TICKS and is_instance_valid(_p):
@@ -143,8 +164,14 @@ func _one_dummy(id: String, s: int, mode: String) -> int:
 	physics_frame.disconnect(step)
 	_gate_tick()
 	_c.skill_started.disconnect(on_start)
-	print("[xcheck-gate] mode=%s hero=%s seed=%d engine_clock=%s finishers=%d opened=%s" % [mode, id, s,
-		OS.get_environment("HH_XCHECK_ENGINE_CLOCK") == "1", _finishers, str(_gate_opened)])
+	var echoes := _echo.n if _echo else 0
+	var blocked := {}
+	for k in _gate_opened:
+		blocked[k] = _finishers + echoes - int(_gate_opened[k])  # 해룡참 시전(마무리 + 메아리) 가운데 문이 안 열린 수
+	print("[xcheck-gate] mode=%s hero=%s seed=%d engine_clock=%s finishers=%d echoes=%d opened=%s blocked=%s" % [mode, id, s,
+		OS.get_environment("HH_XCHECK_ENGINE_CLOCK") == "1", _finishers, echoes, str(_gate_opened), str(blocked)])
+	if _echo_def:
+		SynergyState.active.erase(_echo_def)
 	var dealt: int = _d.health.max - _d.health.current if is_instance_valid(_d) else -1
 	print("[xcheck-scene] mode=%s hero=%s stage=%s seed=%d ticks=%d elapsed=%.2f total=%d spy=%d level=%d picked=%d atk=%d hp=%d extra=%d choices=%d | %s" % [
 		mode, id, _stage, s, _n, _m.state.elapsed - e0, dealt, spy.total(), level, picked,
@@ -194,6 +221,21 @@ func _reset_hand() -> void:
 	_gate_seen = {}
 	_gate_opened = {}
 	_home = _p.global_position
+
+
+## 노도 메아리 짝을 센 사본으로 켠다 (원래 짝이 이미 켜져 있으면 그것을 뺀다 — 두 번 메아리하지 않게).
+func _arm_echo() -> void:
+	var src := load(ECHO_PATH) as SynergyDef
+	var e := src.effect as SynergyEcho
+	_echo = CountEcho.new()
+	for f in ["trigger_skill", "echo_skill", "window", "echo_delay", "echo_mult", "echo_label", "color"]:
+		_echo.set(f, e.get(f))
+	_echo_def = src.duplicate() as SynergyDef
+	_echo_def.effect = _echo
+	for d in SynergyState.active.duplicate():
+		if d.id == src.id:
+			SynergyState.active.erase(d)
+	SynergyState.active.append(_echo_def)
 
 
 ## 해룡참 문 표시가 새 값이면 열린 한 번 (문이 열릴 때만 표시를 새로 쓴다).
