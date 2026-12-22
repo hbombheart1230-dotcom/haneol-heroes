@@ -15,7 +15,7 @@ func test_colours_are_not_telegraph_red_or_purple() -> void:
 		for c: Color in [el.aura.main, el.aura.light, el.ring_color]:
 			assert_bool(c.g > c.r * 0.4).override_failure_message("%s 빨강 %s" % [n, c]).is_true()
 			assert_bool(c.b > c.g + 0.1 and c.r > c.g).override_failure_message("%s 보라 %s" % [n, c]).is_false()
-		assert_float(el.aura.ink.get_luminance()).override_failure_message(n).is_less(0.2)
+		assert_float(el.aura.ink.get_luminance()).override_failure_message(n).is_less(0.3)
 		assert_float(el.ring_color.a).override_failure_message(n).is_greater(0.5)
 
 

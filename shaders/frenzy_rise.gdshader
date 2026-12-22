@@ -34,20 +34,22 @@ void fragment() {
 	// 물방울 꼴: 발치에서 벌어졌다가 머리 위로 모인다 (차오르는 동안은 낮게)
 	float hh = h / mix(0.4, 1.0, level);
 	float w = hh < 0.24 ? 0.40 + 0.36 * sqrt(hh / 0.24) : 0.76 * (1.0 - pow(clamp((hh - 0.24) / 0.76, 0.0, 1.0), 1.5));
-	COLOR = vec4(0.0);
-	if ((w - abs(x)) / 0.38 + 1.4 + 0.8 * h > 0.0 || sparks > 0.0) {  // 기운이 닿을 수 없는 자리는 잡음을 안 읽는다 (칸의 3할쯤)
-	float fine = texture(noise_tex, vec2(x * 0.85 * cells * streak + 0.2, h * 0.16 * cells - t * 0.75)).r;
-	float hair = thin ? fine : texture(noise_tex, vec2(x * 0.3 * cells * streak + 0.7, h * 0.09 * cells - t * 0.5)).r;
-	float lick = texture(noise_tex, vec2(x * 0.42 * cells + 0.1, h * 0.3 * cells - t * 0.62)).r;
-	float br = (hair + fine) * 0.5;
-	float e = (w - abs(x)) / 0.38 + (lick - 0.5) * (2.0 + 1.6 * h) + (br - 0.5) * 0.8;  // 0 = 가장자리, 안으로 커짐. lick이 위로 핥는 혀
-	float a = smoothstep(0.0, 0.42, e) * smoothstep(0.0, 0.12, h - 0.09 * x * x) * (1.0 - smoothstep(0.86, 1.0, h));
-	a *= mix(gap, 1.0, smoothstep(0.33, 0.5, br + smoothstep(0.2, 1.2, e) * 0.05));  // 마른 붓: 결 사이로 바닥이 비침
-	a *= 1.0 - 0.35 * smoothstep(1.0, 1.9, e);
-	float hot = smoothstep(0.1, 1.3, e) * 0.75 + (br - 0.5) * 2.4 - smoke;
-	vec3 col = mix(ink.rgb, main_color.rgb, smoothstep(0.12, 0.42, hot));
-	col = mix(col, light_color.rgb, smoothstep(0.72, 1.2, hot) * 0.9);
-	a *= mix(ink.a, 1.0, smoothstep(0.1, 0.4, hot));
+	float a = 0.0;
+	vec3 col = ink.rgb;
+	if ((w - abs(x)) / 0.38 + 1.4 + 0.8 * h > 0.0) {  // 기운이 닿을 수 없는 자리는 잡음을 안 읽는다
+		float fine = texture(noise_tex, vec2(x * 0.85 * cells * streak + 0.2, h * 0.16 * cells - t * 0.75)).r;
+		float hair = thin ? fine : texture(noise_tex, vec2(x * 0.3 * cells * streak + 0.7, h * 0.09 * cells - t * 0.5)).r;
+		float lick = texture(noise_tex, vec2(x * 0.42 * cells + 0.1, h * 0.3 * cells - t * 0.62)).r;
+		float br = (hair + fine) * 0.5;
+		float e = (w - abs(x)) / 0.38 + (lick - 0.5) * (2.0 + 1.6 * h) + (br - 0.5) * 0.8;  // 0 = 가장자리, 안으로 커짐. lick이 위로 핥는 혀
+		a = smoothstep(0.0, 0.42, e) * smoothstep(0.0, 0.12, h - 0.09 * x * x) * (1.0 - smoothstep(0.86, 1.0, h));
+		a *= mix(gap, 1.0, smoothstep(0.33, 0.5, br + smoothstep(0.2, 1.2, e) * 0.05));  // 마른 붓: 결 사이로 바닥이 비침
+		a *= 1.0 - 0.35 * smoothstep(1.0, 1.9, e);
+		float hot = smoothstep(0.1, 1.3, e) * 0.75 + (br - 0.5) * 2.4 - smoke;
+		col = mix(ink.rgb, main_color.rgb, smoothstep(0.12, 0.42, hot));
+		col = mix(col, light_color.rgb, smoothstep(0.72, 1.2, hot) * 0.9);
+		a *= mix(ink.a, 1.0, smoothstep(0.1, 0.4, hot));
+	}
 	if (sparks > 0.0) {
 		vec2 g = vec2(UV.x * 13.0, (h - t * 1.3) * 15.0);
 		vec2 c = floor(g);
@@ -58,5 +60,4 @@ void fragment() {
 		a = max(a, s);
 	}
 	COLOR = vec4(col, a * strength * level);
-	}
 }

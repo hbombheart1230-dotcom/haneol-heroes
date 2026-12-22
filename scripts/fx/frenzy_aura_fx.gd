@@ -10,7 +10,7 @@ const POOL := preload("res://shaders/frenzy_pool.gdshader")
 ## 스프라이트 칸에서 몸이 차지하는 몫 (너비, 키)과 칸 가운데에서 발까지.
 const BODY := Vector2(0.42, 0.72)
 const FEET := 0.36
-## 결 크기의 기준 몸 키 (와키, 세계 px): 거인은 이 배만큼 결을 촘촘히 해 나무 둥치처럼 늘어나지 않게.
+## 결 크기의 기준 몸 키 (와키, 세계 px): 거인은 결을 촘촘히 해 나무 둥치처럼 늘어나지 않게.
 const REF_H := 245.0
 
 ## 가벼운 길 (잡음 읽기 하나 줄임): 지금은 "낮음" 화질 설정이 게임에 없어 꺼져 있다 — 생기면 여기를 켠다.
@@ -65,7 +65,7 @@ func _material(sh: Shader, k: float) -> ShaderMaterial:
 	m.set_shader_parameter("sparks", data.sparks)
 	m.set_shader_parameter("smoke", data.smoke)
 	m.set_shader_parameter("thin", light)
-	m.set_shader_parameter("cells", clampf(body_of(enemy).y / REF_H, 0.8, 3.0))
+	m.set_shader_parameter("cells", clampf(pow(body_of(enemy).y / REF_H, 0.75), 0.8, 3.0))
 	m.set_shader_parameter("flow", data.flow)
 	m.set_shader_parameter("lean", data.lean)
 	m.set_shader_parameter("streak", data.streak)
