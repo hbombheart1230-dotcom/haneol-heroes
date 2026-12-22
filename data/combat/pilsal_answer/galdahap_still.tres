@@ -3,6 +3,9 @@
 ; 갈다합 필살 답 '숨죽이기' (12-22 사용자 '추천'): 셈 막대(재기에서 붙어 패는 손이 27~87% 저절로 품)를 대신한다. 사냥꾼이 움직이는 것을 쫓는 동안
 ; 손을 떼고 1.5초 이어서 가만히 있으면 눈길이 영웅을 놓친다 (갈다합은 철퇴를 듦 — 활 그림은 쓰지 않음). 자동 공격도 그동안 쉰다.
 ; 창 3.5초: 읽는 0.6초 + 1.5초 + 남는 1.4초.
+; 12-23 사용자 '기꺾 당위성' ("추천"): 영웅을 놓친 갈다합이 갈수록 크게 고함 → 세 번째 고함에 위의 눈이 무너져 갈다합에게 쏟아짐 → 기꺾.
+; 들키면 같은 눈이 영웅에게 (범위 = 위에서 밀려오는 눈사태, frame_gyeongbok pilsal_range_*). 1.5초 셈은 그대로.
+[ext_resource type="Resource" path="res://data/vfx/pilsal/galdahap_avalanche.tres" id="2_snow"]
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 
 [resource]
@@ -11,5 +14,8 @@ kind = 21
 count = 1
 time = 3.5
 stand_still = true
+still_shouts = PackedFloat32Array(0.3, 0.8, 1.3)
+still_fall = 0.45
+still_snow = ExtResource("2_snow")
 hint = "움직이지 마라"
 hint_times = 99

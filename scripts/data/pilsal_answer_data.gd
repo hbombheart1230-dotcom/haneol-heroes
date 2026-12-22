@@ -65,6 +65,11 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP, LURE,
 ## 움직이거나 치거나 내닫거나 기술을 쓰면 처음부터. 밀려난 것·저절로 나가는 공격은 어긴 것이 아니다 (저절로 나가는 공격은 아예 멈춘다).
 @export var still_from: float = 0.5
 @export var still_sec: float = 1.5
+## 12-23 '고함에 무너지는 눈': 이어서 가만히 있은 초가 이 값들을 지날 때마다 갈수록 크게 고함 (들키면 처음부터) · 다 채운 뒤 눈이 대장에게
+## 떨어지는 시간 (그 뒤 기꺾, 그동안은 움직여도 됨) · 화면 위 눈 더미의 획 (비면 그림 없음).
+@export var still_shouts: PackedFloat32Array = PackedFloat32Array()
+@export var still_fall: float = 0.0
+@export var still_snow: ElementStrokeData
 @export_group("봉화 (BEACON, PilsalBeaconAnswer)")
 ## 오시와케 (12-23): 대장이 쏘는 신호 불화살(shot)이 가까이(grab_px) 왔을 때 꺼진 봉화 쪽(±aim_deg)으로 내달으면 불화살이 끌려가 봉화에 불이 붙는다 → 답.
 ## 대장 쪽으로 내달아 되받은 것은 답이 아니다 (패다가 저절로 풀리지 않게). 봉화는 하나.
