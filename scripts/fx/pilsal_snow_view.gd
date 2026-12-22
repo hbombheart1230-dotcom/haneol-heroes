@@ -46,6 +46,7 @@ static func make(e: Enemy, a: PilsalStillAnswer) -> PilsalSnowView:
 	d.under_bodies = false
 	v._ledge = ElementStrokeFx.band(v, d, Vector2.ZERO, Vector2.RIGHT, LONG, THIN)
 	v._ledge.z_index = 0
+	v._ledge.uv = PilsalShapeFx.WALL_UV
 	v._top = Node2D.new()
 	v._top.draw.connect(v._draw_top)
 	v.add_child(v._top)
