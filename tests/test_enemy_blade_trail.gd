@@ -7,16 +7,6 @@ const ARMED := ["waegun_commander", "myeongnyang_kurushima", "noryang_shimazu", 
 	"yodong_murongxi", "jurchen_chieftain", "tsushima_pirate_chief", "four_garrisons_chief", "chochungdo2_mantis",
 	"mukpodo_squirrel"]
 
-var _was := false
-
-
-func before_test() -> void:
-	_was = BossElementSwitch.is_on()
-
-
-func after_test() -> void:
-	BossElementSwitch.set_on(_was)
-
 
 func _data() -> BladeTrailData:
 	return load(BladeTrailFx.PATH) as BladeTrailData
@@ -61,10 +51,5 @@ func test_element_colours_follow_rules() -> void:
 	assert_float(ice.s).is_less(0.2)
 
 
-func test_switch_now_attaches_nothing() -> void:
-	BossElementSwitch.set_on(false)
+func test_null_attaches_nothing() -> void:
 	assert_object(EnemyBladeTrail.ensure(null)).is_null()
-	var e: Enemy = auto_free(Enemy.new())
-	e.data = load("res://data/enemies/noryang_shimazu.tres") as EnemyData
-	assert_object(EnemyBladeTrail.ensure(e)).is_null()
-	assert_bool(e.has_meta(EnemyBladeTrail.META)).is_false()

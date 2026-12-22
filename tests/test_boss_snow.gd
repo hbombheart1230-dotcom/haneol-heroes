@@ -4,16 +4,6 @@ extends GdUnitTestSuite
 
 const KEPT := ["swing", "ring"]
 
-var _was := false
-
-
-func before_test() -> void:
-	_was = BossElementSwitch.is_on()
-
-
-func after_test() -> void:
-	BossElementSwitch.set_on(_was)
-
 
 func _fx() -> EnemyFxSet:
 	return load("res://data/vfx/enemy/galdahap_fx.tres") as EnemyFxSet
@@ -46,7 +36,6 @@ func test_set_is_snow() -> void:
 
 ## 남기는 그림: 같은 그림(갈아 끼우지 않음) + 결 — 크기·시간은 원래 그대로, 아무것도 빼지 않음.
 func test_kept_art_same_picture_drawn_on() -> void:
-	BossElementSwitch.set_on(true)
 	var fx := _fx()
 	for n in KEPT:
 		var src := _vfx(_old(n))
@@ -73,10 +62,6 @@ func test_kept_art_same_picture_drawn_on() -> void:
 func test_untouched_when_off_or_windup() -> void:
 	var fx := _fx()
 	var src := _vfx(_old("slam"))
-	BossElementSwitch.set_on(false)
-	assert_object(BossElementFx.swap_any(fx, src)).is_same(src)
-	assert_bool(BossElementFx.on(fx)).is_false()
-	BossElementSwitch.set_on(true)
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.WINDUP, src)).is_same(src)
 
 

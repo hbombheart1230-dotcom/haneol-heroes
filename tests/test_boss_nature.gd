@@ -21,15 +21,8 @@ const KEPT := [
 	["res://data/vfx/enemy/mukpo_fold.tres", "", 0],
 ]
 
-var _was := false
-
-
-func before_test() -> void:
-	_was = BossElementSwitch.is_on()
-
 
 func after_test() -> void:
-	BossElementSwitch.set_on(_was)
 	EnemyFxSet.stage_now = null
 
 
@@ -71,9 +64,6 @@ func test_oidang_moss_art() -> void:
 	v.decal = spit
 	assert_str(e.swap_art(v).decal.resource_path).contains("moss_burst")
 	var land := load("res://data/vfx/enemy/oidang_land_mud.tres") as SkillVfxData
-	BossElementSwitch.set_on(false)
-	assert_object(BossElementFx.swap_any(_fx("oidang"), land)).is_same(land)
-	BossElementSwitch.set_on(true)
 	assert_str(BossElementFx.swap_any(_fx("oidang"), land).decal.resource_path).contains("moss_land")
 
 
@@ -95,7 +85,6 @@ func test_kept_art_drawn_on() -> void:
 		var v := _kept(row)
 		assert_object(v).override_failure_message(str(row)).is_not_null()
 		assert_float(v.paint_sweep).override_failure_message(str(row)).is_greater(0.0)
-	BossElementSwitch.set_on(true)
 	var v := _kept(KEPT[0])
 	var size := v.decal_size
 	var time := v.decal_time
@@ -103,19 +92,6 @@ func test_kept_art_drawn_on() -> void:
 	assert_bool(BossBrush.sweeps(v)).is_true()
 	assert_float(v.decal_size).is_equal(size)
 	assert_float(v.decal_time).is_equal(time)
-
-
-## 스위치 지금이면 그대로: 붓 칠함으로 들이지 않고 원소 획도 없다.
-func test_untouched_when_off() -> void:
-	BossElementSwitch.set_on(false)
-	for boss in SETS:
-		assert_bool(BossBrush.on(_fx(boss))).is_false()
-		assert_bool(BossElementFx.on(_fx(boss))).is_false()
-	var fresh := SkillVfxData.new()
-	fresh.decal = (_kept(KEPT[4])).decal
-	fresh.paint_sweep = 0.86
-	assert_object(BossBrush.adopt(fresh, _fx("jungnim"))).is_same(fresh)
-	assert_bool(BossBrush.sweeps(fresh)).is_false()
 
 
 ## 예고 칸: 원소 예고 기운이 걸릴 빈 자리 (이 장 대장은 예고 그림이 없었다) — 지금이면 아무것도 그리지 않는다.

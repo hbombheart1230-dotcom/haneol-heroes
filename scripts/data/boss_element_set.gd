@@ -1,7 +1,7 @@
 class_name BossElementSet
 extends Resource
 ## 대장 한 명(과 그 진영 중장·정예)의 원소 붓 획 (12-20, 사용자 12-18 원소 표). 꼴마다 한 칸, 빈 칸은 예전 그림.
-## 스위치 '대장 원소'(BossElementSwitch)가 새로일 때만 쓴다.
+## 원소가 있는 벌에만 쓴다 (12-22 스위치 없앰 — 원소 없는 우두머리는 예전 그림 그대로).
 
 ## 원소 이름 (표시·시험용: wind, typhoon, fire …).
 @export var element: StringName = &""

@@ -34,12 +34,4 @@ items = Array[Dictionary]([{
 "prop": "pick",
 "res": "res://data/enemies/boss_modes/noryang_shimazu.tres",
 "values": [ExtResource("ba_shimazu_now"), ExtResource("ba_shimazu_drum"), ExtResource("ba_shimazu_counter")]
-}, {
-"default": 0,
-"id": &"boss_element",
-"label": "대장 원소",
-"names": ["지금", "새로"],
-"prop": "on",
-"res": "res://data/vfx/element/boss_element_switch.tres",
-"values": [false, true]
 }])

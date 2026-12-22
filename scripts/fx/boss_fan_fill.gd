@@ -1,6 +1,6 @@
 class_name BossFanFill
 extends RefCounted
-## 부채꼴 채우기 (12-20 와키 3연 베기, 스위치 '대장 원소' 새로): 지금 그림 초승달(가운데 줄, FAN_SIZE_K)은 그대로 두고, 같은 초승달을 판정 부채
+## 부채꼴 채우기 (12-20 와키 3연 베기): 지금 그림 초승달(가운데 줄, FAN_SIZE_K)은 그대로 두고, 같은 초승달을 판정 부채
 ## 반각의 몫 자리(부채 호 쪽)에 거의 나란히 놓아 옆 칸도 채운다 (영웅 쪽 FAN_SIZE_K는 건드리지 않음 — 와키 데이터 BossElementSet.fan_fill). 그림만, 판정 그대로.
 ## 옆 초승달은 본 그림에서 뒤따르는 겹(stack)을 뺀 가벼운 사본이라 그리기 호출을 덜 쓴다.
 
@@ -10,7 +10,7 @@ static var _light := {}
 ## 부채꼴 베기 한 번: s = 본 초승달(틀을 입힌 사본), 몸 origin, 겨눈 방향 aim.
 static func play(fx: Variant, d: EnemyAttackData, s: SkillVfxData, origin: Vector2, aim: Vector2, tier: int, sc: float,
 		boost: float, on_floor: bool) -> void:
-	if fx == null or fx.element_set() == null or s == null or d == null or not BossElementSwitch.is_on() or d.kind != EnemyAttackData.Kind.CONE:
+	if fx == null or fx.element_set() == null or s == null or d == null or d.kind != EnemyAttackData.Kind.CONE:
 		return
 	var el: BossElementSet = fx.element_set()
 	var offs: Array[float] = []

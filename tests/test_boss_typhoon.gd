@@ -5,16 +5,6 @@ extends GdUnitTestSuite
 const WATER := ["geyser", "atlas_sea", "slash"]
 const KEPT := ["hook_band", "hook_bite"]
 
-var _was := false
-
-
-func before_test() -> void:
-	_was = BossElementSwitch.is_on()
-
-
-func after_test() -> void:
-	BossElementSwitch.set_on(_was)
-
 
 func _fx() -> EnemyFxSet:
 	return load("res://data/vfx/enemy/kurushima_fx.tres") as EnemyFxSet
@@ -46,7 +36,6 @@ func test_set_is_typhoon() -> void:
 
 ## 물결 그림은 하나도 남지 않는다: 물기둥 → 회오리, 물결 초승달 → 말리는 한 획, 바다 아틀라스 → 뺌.
 func test_no_water_left() -> void:
-	BossElementSwitch.set_on(true)
 	var fx := _fx()
 	var whirl := BossElementFx.swap_any(fx, _vfx(_old("geyser")))
 	assert_object(whirl).is_not_null()
@@ -60,7 +49,6 @@ func test_no_water_left() -> void:
 
 ## 화포 (12-21 새 그림): 포 터짐 → 그을음 한 획 (크기·시간 = 원래 × 12-22 배율, 둘레 결), 구덩이는 뺌 (한 순간 큰 그림 1장).
 func test_cannon_new_scorch() -> void:
-	BossElementSwitch.set_on(true)
 	var fx := _fx()
 	var src := _vfx(_old("cannon"))
 	var v := BossElementFx.swap_any(fx, src)
@@ -73,7 +61,6 @@ func test_cannon_new_scorch() -> void:
 
 ## 남기는 그림: 회록으로 다시 칠한 같은 그림 + 결(paint_*) — 붓으로 그어지며 나타남. 크기·시간은 원래 × 12-22 배율.
 func test_kept_art_drawn_on() -> void:
-	BossElementSwitch.set_on(true)
 	var fx := _fx()
 	for n in ["hook_bite"]:
 		var src := _vfx(_old(n))
@@ -96,9 +83,6 @@ func test_kept_art_drawn_on() -> void:
 func test_untouched_when_off_or_windup() -> void:
 	var fx := _fx()
 	var src := _vfx(_old("geyser"))
-	BossElementSwitch.set_on(false)
-	assert_object(BossElementFx.swap_any(fx, src)).is_same(src)
-	BossElementSwitch.set_on(true)
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.WINDUP, src)).is_same(src)
 	var other := _vfx(load("res://assets/vfx/scorch.png") as Texture2D)
 	assert_object(BossElementFx.swap_any(fx, other)).is_same(other)

@@ -31,20 +31,9 @@ const WAKI_SWAP := {
 	"res://assets/vfx/enemy/waki/hook_snap.png": "res://assets/vfx/enemy/waki/wind/wind_hookbite.png",
 }
 
-var _was := false
-
-
-func before_test() -> void:
-	_was = BossElementSwitch.is_on()
-
-
-func after_test() -> void:
-	BossElementSwitch.set_on(_was)
-
 
 ## 와키 3연 베기: 옛 보라 초승달(본 + 메아리 겹) → 바람 한 획 부채, 크기·시간·색 띠는 원래 그대로.
 func test_waki_slash_to_fan_with_echo() -> void:
-	BossElementSwitch.set_on(true)
 	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
 	var src: SkillVfxData = fx.strike[3]
 	assert_str(src.decal.resource_path).contains("waki/slash.png")
@@ -58,8 +47,6 @@ func test_waki_slash_to_fan_with_echo() -> void:
 		if l.decal:
 			assert_str(l.decal.resource_path).not_contains("waki/slash.png")
 	assert_str(src.stack.layers[0].decal.resource_path).contains("waki/slash.png")  # 원본은 그대로
-	BossElementSwitch.set_on(false)
-	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, src)).is_same(src)
 
 
 ## 새 그림 5~10 (와키): 칼바람 고리·군기 조각·갈고리 띠·물림 → 바람 새 그림 (띠 waki_deep 그대로, 크기·시간 = 원래 × art_size_mul·art_life_mul). 끔이면 원래 그대로.
@@ -76,7 +63,6 @@ func test_waki_new_art_5_to_10() -> void:
 			src.decal_size = 333.0
 			src.decal_time = 0.77
 		src.ramp = load("res://data/vfx/ramp/waki_deep.tres") as VfxRamp
-		BossElementSwitch.set_on(true)
 		var v := BossElementFx.swap_any(fx, src)
 		var t: Texture2D = v.strip if src.strip else v.decal
 		assert_str(t.resource_path).override_failure_message(old_p).is_equal(WAKI_SWAP[old_p])
@@ -86,8 +72,6 @@ func test_waki_new_art_5_to_10() -> void:
 		assert_float(v.decal_size).is_equal_approx(src.decal_size * k, 0.01)
 		assert_float(v.decal_time).is_equal_approx(src.decal_time * l, 0.001)
 		assert_float(v.strip_width).is_equal_approx(src.strip_width * k, 0.01)
-		BossElementSwitch.set_on(false)
-		assert_object(BossElementFx.swap_any(fx, src)).is_same(src)
 	var e := fx.element
 	assert_float(e.art_swap[load("res://assets/vfx/enemy/waki/gale_ring.png")].paint_sweep).is_equal_approx(0.92, 0.01)
 	assert_bool(e.art_swap[load("res://assets/vfx/enemy/waki/flag_burst.png")].paint_out).is_true()
@@ -161,18 +145,13 @@ func test_new_art_weight_layers() -> void:
 			src.decal_layers = 0
 			src.ink_shadow = Color(0.06, 0.04, 0.03, 0.4)
 			src.ink_shadow_size = 1.1
-			BossElementSwitch.set_on(true)
 			var v := BossElementFx.swap_any(fx, src)
 			var name := "%s %s" % [p, (key as Texture2D).resource_path]
 			assert_int(v.decal_layers).override_failure_message(name).is_equal(1)
 			assert_float(v.ink_shadow.a).override_failure_message(name).is_greater_equal(0.449)  # Color는 float32 (0.45 → 0.44999…)
 			assert_float(v.ink_shadow_size).override_failure_message(name).is_equal_approx(1.05, 0.001)
-			BossElementSwitch.set_on(false)
-			var off := BossElementFx.swap_any(fx, src)
-			assert_object(off).is_same(src)
-			assert_int(off.decal_layers).is_equal(0)
-			assert_float(off.ink_shadow.a).is_equal_approx(0.4, 0.001)
-			assert_float(off.ink_shadow_size).is_equal_approx(1.1, 0.001)
+			assert_int(src.decal_layers).is_equal(0)  # 원본은 그대로
+			assert_float(src.ink_shadow.a).is_equal_approx(0.4, 0.001)
 			seen += 1
 		assert_int(seen).override_failure_message(p).is_equal(5)
 

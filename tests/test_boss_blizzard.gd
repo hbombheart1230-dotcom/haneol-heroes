@@ -2,16 +2,6 @@ extends GdUnitTestSuite
 ## 모용희 눈보라 (12-21 원소표): 사임당식 새 그림(회오리·장막·갈고리 띠)으로 갈아 끼우고, 칼 휘두르기 초승달은 그대로 결만.
 ## keep_art: 원소 획은 그림 위에 더함. 요동 후연 중장·정예도 같은 눈보라 (무대 원소로 빌려 씀). 스위치 지금이면 아무것도 바뀌지 않는다.
 
-var _was := false
-
-
-func before_test() -> void:
-	_was = BossElementSwitch.is_on()
-
-
-func after_test() -> void:
-	BossElementSwitch.set_on(_was)
-
 
 func _fx() -> EnemyFxSet:
 	return load("res://data/vfx/enemy/murongxi_fx.tres") as EnemyFxSet
@@ -41,7 +31,6 @@ func test_set_is_blizzard() -> void:
 
 ## 새 그림으로 갈아 끼움 — 크기·시간은 원래 그대로 (판정 끝 = 그림 끝), 결이 있음. 방패 성벽 장막만 데이터 배율 (art_size_mul·art_life_mul, 12-22 효과 볼륨).
 func test_new_art_swapped_same_size() -> void:
-	BossElementSwitch.set_on(true)
 	var fx := _fx()
 	var el := fx.element_set()
 	for pair in [["murongxi_hero/storm", "murongxi_hero/blizzard/storm_blizzard", 1.0, 1.0], ["murongxi_hero/wall", "murongxi_hero/blizzard/wall_blizzard", 1.55, 2.6],
@@ -57,14 +46,6 @@ func test_new_art_swapped_same_size() -> void:
 	var b := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, band)
 	assert_object(b.strip).is_same(_tex("murongxi_hero/blizzard/hook_blizzard"))
 	assert_float(b.strip_width).is_equal(band.strip_width)
-
-
-func test_untouched_when_off() -> void:
-	var fx := _fx()
-	var src := _vfx(_tex("murongxi_hero/storm"))
-	BossElementSwitch.set_on(false)
-	assert_object(BossElementFx.swap_any(fx, src)).is_same(src)
-	assert_bool(BossElementFx.on(fx)).is_false()
 
 
 ## 요동 후연 중장·정예: 무대 원소로 빌려 씀 (12-21 메인: 사본 벌 대신 StageTheme.element, north 벌 빌리기는 misc 가지). 부채꼴·둘레는 비움.

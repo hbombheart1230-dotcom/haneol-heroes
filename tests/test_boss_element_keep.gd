@@ -42,16 +42,6 @@ const NEW_ART := {
 	},
 }
 
-var _was := false
-
-
-func before_test() -> void:
-	_was = BossElementSwitch.is_on()
-
-
-func after_test() -> void:
-	BossElementSwitch.set_on(_was)
-
 
 func _fx(boss: String) -> EnemyFxSet:
 	return load("res://data/vfx/enemy/%s_fx.tres" % boss) as EnemyFxSet
@@ -74,13 +64,11 @@ func test_sets_keep_art() -> void:
 		assert_str(String(fx.element.element)).is_equal(SETS[boss][0])
 		assert_bool(fx.element.keep_art).override_failure_message(boss).is_true()
 		assert_object(fx.element.gather).is_not_null()
-		BossElementSwitch.set_on(true)
 		assert_bool(BossElementFx.keeps_art(fx)).is_true()
 
 
 ## 남기는 그림: 같은 텍스처·크기·시간·빛, 결만 더해짐. 사본은 한 번만.
 func test_kept_art_only_gains_grain() -> void:
-	BossElementSwitch.set_on(true)
 	for boss: String in SETS:
 		if SETS[boss][1] == "":
 			continue
@@ -100,7 +88,6 @@ func test_kept_art_only_gains_grain() -> void:
 
 ## 새 그림: 텍스처만 바뀌고 크기·시간은 원래 그림 것, 결이 있다.
 func test_new_art_swaps_texture_only() -> void:
-	BossElementSwitch.set_on(true)
 	for boss: String in NEW_ART:
 		var fx := _fx(boss)
 		for old: String in NEW_ART[boss]:
@@ -115,7 +102,6 @@ func test_new_art_swaps_texture_only() -> void:
 
 ## 시마즈 사지 고리 (12-21 art_layers): 원래 6조각으로 흩어져 끝 칸에 통째 사라지던 것 → 새 고리는 조각 없이 꼬리부터 마름. 겹 수·먹 그림자는 원래와 같음.
 func test_shimazu_siege_pieces() -> void:
-	BossElementSwitch.set_on(true)
 	var src := _vfx(load("res://assets/vfx/enemy/shimazu_hero/siege.png") as Texture2D)
 	src.piece_count = 6
 	var v := BossElementFx.swap(_fx("shimazu"), EnemyFxSet.Slot.STRIKE, src)
@@ -126,7 +112,6 @@ func test_shimazu_siege_pieces() -> void:
 
 ## 아틀라스 조각은 자리로 찾는다 (한 아틀라스에 초승달·터짐 고리 — 결이 다름).
 func test_atlas_cut_key() -> void:
-	BossElementSwitch.set_on(true)
 	var fx := _fx("shimazu")
 	var atlas := load("res://assets/vfx/enemy/shimazu_fx.png") as Texture2D
 	var cres := AtlasTexture.new()
@@ -151,14 +136,10 @@ func test_atlas_cut_key() -> void:
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, b)).is_same(b)  # 띠는 칼질 띠 그대로
 
 
-## 스위치 지금이면 그대로, 와키(그림 갈아 끼움)는 예고 그림을 건드리지 않음.
-func test_off_untouched() -> void:
-	BossElementSwitch.set_on(false)
+## 그림 그대로 벌은 keeps_art, 와키(그림 갈아 끼움)는 아님.
+func test_keeps_art_flags() -> void:
 	for boss: String in SETS:
-		var src := _vfx(load(SETS[boss][1] if SETS[boss][1] != "" else "res://assets/vfx/enemy/galohan_hero/chop.png") as Texture2D)
-		assert_object(BossElementFx.swap_any(_fx(boss), src)).is_same(src)
-		assert_bool(BossElementFx.keeps_art(_fx(boss))).is_true()  # 값은 벌의 것 — 그리는 쪽이 on()을 먼저 본다
-	BossElementSwitch.set_on(true)
+		assert_bool(BossElementFx.keeps_art(_fx(boss))).is_true()
 	var waki := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
 	assert_bool(BossElementFx.keeps_art(waki)).is_false()
 

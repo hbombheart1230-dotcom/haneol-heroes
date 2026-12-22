@@ -1,6 +1,6 @@
 class_name BossElementFx
 extends RefCounted
-## 대장 원소 그림 고르기·걸기 (12-20, 스위치 '대장 원소'): 새로이고 대장 벌에 원소(EnemyFxSet.element_set(): 제 것 또는 빌린 무대 원소)가 있으면 그 꼴의 휘두름 그림 대신
+## 대장 원소 그림 고르기·걸기 (12-20, 12-22 스위치 없앰 = 늘 새로): 대장 벌에 원소(EnemyFxSet.element_set(): 제 것 또는 빌린 무대 원소)가 있으면 그 꼴의 휘두름 그림 대신
 ## 원소 붓 획(ElementStrokeFx)을 건다. 판정·시간은 그대로 (EnemyAttackFx.strike가 정한 자리·방향을 읽기만).
 
 ## 부채꼴 연타가 번갈아 쓸리게 적마다 붙이는 표 (다음 쪽).
@@ -15,7 +15,7 @@ static func windup(e: Enemy) -> void:
 
 ## 예고 기운: 새로이고 원소에 모여드는 바람 줄이 있으면 몸 둘레에 긋고 true (부르는 쪽은 벌의 예고 그림을 뺀다).
 static func gather(e: Enemy, fx: EnemyFxSet, tier: int, size_k: float) -> bool:
-	if fx == null or fx.element_set() == null or fx.element_set().gather == null or not BossElementSwitch.is_on():
+	if fx == null or fx.element_set() == null or fx.element_set().gather == null:
 		return false
 	var f := Feedback.instance
 	if f == null or f.fx == null:
@@ -27,7 +27,7 @@ static func gather(e: Enemy, fx: EnemyFxSet, tier: int, size_k: float) -> bool:
 
 ## 원소 획을 걸었으면 true (부르는 쪽은 그 꼴의 휘두름 그림을 그리지 않는다).
 static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2, tier: int, size_k: float) -> bool:
-	if fx == null or fx.element_set() == null or d == null or not BossElementSwitch.is_on():
+	if fx == null or fx.element_set() == null or d == null:
 		return false
 	var s := fx.element_set().strike_for(int(d.kind))
 	var f := Feedback.instance
@@ -75,7 +75,7 @@ static func swap_any(fx: EnemyFxSet, v: SkillVfxData) -> SkillVfxData:
 
 
 static func on(fx: EnemyFxSet) -> bool:
-	return fx != null and fx.element_set() != null and BossElementSwitch.is_on()
+	return fx != null and fx.element_set() != null
 
 
 ## 원소 획과 같이 그릴 덩어리 그림 (지금 그림의 바람판, 없으면 null). 내려찍기는 지금 그림이 빌 때만 쓰인다 (slam_art).
@@ -92,7 +92,7 @@ static func art(fx: EnemyFxSet, d: EnemyAttackData) -> SkillVfxData:
 ## 예고 자리 바닥 자국 (BossFxFrame.mark_vfx): 새로이고 원소에 자국 그림이 있으면 그 그림으로 바꾼 판.
 static func mark(fx: EnemyFxSet, fr: BossFxFrame) -> SkillVfxData:
 	var m := fr.mark_vfx(fx) if fr else null
-	if m == null or fx.element_set() == null or fx.element_set().mark_art == null or not BossElementSwitch.is_on():
+	if m == null or fx.element_set() == null or fx.element_set().mark_art == null:
 		return m
 	var key := [fx, fx.element_set()]  # 무대 원소를 빌리는 벌은 장마다 원소가 다르다
 	var w: SkillVfxData = _marks.get(key)
