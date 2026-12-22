@@ -4,7 +4,7 @@ extends RefCounted
 ## 무력화가 아닌 우두머리급(대장·중장)은 몸에 걸린 영웅 기술을 shake_delay초 뒤 짧게 떨쳐 깬다 — 먹 튐 + 그 기술 그림·효과를 지움.
 ##   글자 고리 (OrbitGlyphs, 세종 정음진): 우두머리를 따라다니거나 우두머리 위에 펼쳐진 것.
 ##   풀벌레 (SummonCritter, 사임당): 우두머리 몸 둘레에 붙은 것 (CritterSwat 털기와 같은 '쳐 없앰' 그림).
-## 졸병에 걸린 같은 기술은 그대로. 깨진 기술 하나마다 무력화 게이지를 shake_chip만큼 깎는다 (기술의 쓸모가 남게).
+## 졸병에 걸렸어도 우두머리 몸을 덮으면 같이 깨고(12-22), 안 덮는 것은 그대로. 깨진 기술 하나마다 무력화 게이지를 shake_chip만큼 깎는다 (기술의 쓸모가 남게).
 ## BossStaging이 매 틱 부른다.
 
 const DATA := preload("res://data/combat/boss_break.tres")
@@ -18,6 +18,17 @@ static func reset() -> void:
 	_seen.clear()
 
 
+## id가 delay초 넘게 머물렀나 (처음 보면 시각을 적는다).
+static func _dwelt(id: int, now: float, delay: float) -> bool:
+	if not _seen.has(id):
+		_seen[id] = now
+		return false
+	if now - float(_seen[id]) < delay:
+		return false
+	_seen.erase(id)
+	return true
+
+
 static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 	# 우두머리급 = 대장 + 중장(boss_feel) — 사용자 12-22 "대장한테 둘러져서": 둘 다 쳐 낸다 (무력화 동안은 그대로 먹고, 풀리면 같이 부서짐)
 	if d == null or d.shake_delay < 0.0 or not (BossBreak.applies(e, d) or (d.enabled and CritterSwat.is_boss_tier(e))) \
@@ -27,30 +38,35 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 	var at := e.global_position
 	var body := e.body_radius * e.size_mult
 	var n := 0
+	var now := EnemyAttack.now_sec()
+	if _seen.size() > 256:  # 다른 데로 날아가 사라진 기록이 쌓이지 않게
+		_seen.clear()
 	for node in tree.get_nodes_in_group(OrbitGlyphs.GROUP):
 		var o := node as OrbitGlyphs
-		if o == null or o.is_queued_for_deletion() or o.age() < d.shake_delay:
+		if o == null or o.is_queued_for_deletion():
 			continue
-		var owner_ok := o.follow == e or not is_instance_valid(o.follow)  # 다른 이(졸병·영웅)를 따라가는 고리는 건드리지 않는다 (검토 12-08)
-		if owner_ok and (o.follow == e or o.global_position.distance_to(at) <= body + o.radius * d.shake_ring_k):
-			o.shatter()
-			n += 1
-	var now := EnemyAttack.now_sec()
-	if _seen.size() > 256:  # 다른 데로 날아가 사라진 풀벌레 기록이 쌓이지 않게
-		_seen.clear()
+		var on_me := is_instance_valid(o.follow) and o.follow == e
+		if is_instance_valid(o.follow) and o.follow is Player:  # 영웅 몸을 따라다니는 고리는 그대로 (대장에게 붙으면 늘 깨지니까)
+			continue
+		if on_me:
+			if o.age() >= d.shake_delay:
+				o.shatter()
+				n += 1
+		elif o.global_position.distance_to(at) <= body + o.radius * d.shake_ring_k:  # 누구에게 붙었든 대장 몸을 덮으면 (실측 12-22)
+			if _dwelt(o.get_instance_id(), now, d.shake_delay):
+				o.shatter()
+				n += 1
+		else:
+			_seen.erase(o.get_instance_id())
 	if tree.has_group(CritterSkill.GROUP):
 		for node in tree.get_nodes_in_group(CritterSkill.GROUP):
 			var c := node as SummonCritter
 			if c == null or c.is_queued_for_deletion():
 				continue
 			var id := c.get_instance_id()
-			if c.target != e or c.global_position.distance_to(at) > body + c.shake_margin:  # 이 우두머리를 무는 풀벌레만 (지나가거나 졸병을 무는 것은 그대로)
+			if c.global_position.distance_to(at) > body + c.shake_margin:  # 몸 위에 머무는 것만 (졸병을 무는 것도, 12-22), 지나가는 것은 그대로
 				_seen.erase(id)  # 벗어나면 다시 들어올 때 0.25초부터
-				continue
-			if not _seen.has(id):
-				_seen[id] = now
-			elif now - float(_seen[id]) >= d.shake_delay:
-				_seen.erase(id)
+			elif _dwelt(id, now, d.shake_delay):
 				c.swatted()
 				n += 1
 	if n <= 0:
