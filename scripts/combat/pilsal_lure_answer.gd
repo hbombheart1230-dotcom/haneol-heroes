@@ -131,12 +131,32 @@ func _shift(p: Player, now: float) -> void:
 			if p.global_position.distance_to(s) < p.global_position.distance_to(near):
 				near = s
 		shift_from = home
-		shift_to = shifted(home, near, data.lure_shift_deg, data.lure_gap, BossPilsalAnswer.view_rect(), p.global_position)
+		var view := BossPilsalAnswer.view_rect()
+		shift_to = shifted(home, near, data.lure_shift_deg, data.lure_gap, view, p.global_position)
+		if hides(shift_to, p.global_position):  # 돌아 선 자리가 저절로 숨겨 주면 반대쪽으로
+			var other := mirror(shift_to, near, home)
+			if not hides(other, p.global_position) and (view.size == Vector2.ZERO or view.has_point(other)):
+				shift_to = other
 		var sp := boss.get_parent() as EnemySpawner
 		if sp:
 			shift_to = sp.safe_point(shift_to, home, 40.0, 160.0)
 		EnemySprite.show_pose(boss, &"attack2", data.lure_shift_time)
 	home = shift_from.lerp(shift_to, ease(clampf((now - shift_at) / data.lure_shift_time, 0.0, 1.0), 0.5))
+
+
+## 순수: at을 대숲→from 줄에 거울처럼 뒤집은 자리 (반대쪽으로 돈 자리).
+static func mirror(at: Vector2, bamboo: Vector2, from: Vector2) -> Vector2:
+	var u := (from - bamboo).normalized()
+	var v := at - bamboo
+	return bamboo + u * 2.0 * v.dot(u) - v
+
+
+## 대장이 from에 서면 대숲 어느 하나가 영웅을 가려 주나.
+func hides(from: Vector2, hero: Vector2) -> bool:
+	for s in spots:
+		if blocks(from, hero, s, data):
+			return true
+	return false
 
 
 ## 순수: 대숲을 끼고 deg도 돈 자리 (대숲에서 gap만큼) — 영웅을 덮치지 않는 쪽 (190px까지는 먼 쪽이 먼저), 비슷하면 화면 안, 위쪽.

@@ -193,7 +193,7 @@ func counter_window(level: int) -> float:
 @export var lure_gap: float = 235.0
 @export var lure_px: float = 58.0
 @export var lure_behind: float = 135.0
-@export var lure_stand: float = 0.3
+@export var lure_stand: float = 0.6
 @export var lure_off_deg: float = 95.0
 ## 창의 이만큼(비율)에 대숲을 끼고 이만큼(도) 돌아 선다 — 숨은 채 기다리기만 하지 않게 (0도 = 안 돎) · 도는 시간(초).
 @export var lure_shift_at: float = 0.55

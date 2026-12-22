@@ -272,3 +272,19 @@ func test_lure_shift_makes_the_hero_move() -> void:
 	assert_float(to.distance_to(b)).is_equal_approx(d.lure_gap, 1.0)
 	assert_bool(PilsalLureAnswer.blocks(to, Vector2(305, 0), b, d)).is_false()  # 처음 숨은 자리 그대로면 안 막힘
 	assert_bool(PilsalLureAnswer.blocks(to, b + (b - to).normalized() * 70.0, b, d)).is_true()  # 따라 돌면 막힘
+
+
+func test_lure_mirror_and_hides() -> void:
+	var d := (load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData).boss_feel.frame.pilsal_answer
+	var b := Vector2(235, 0)
+	var view := Rect2(-300, -400, 600, 800)
+	var one := PilsalLureAnswer.shifted(Vector2.ZERO, b, d.lure_shift_deg, d.lure_gap, view, Vector2(305, 0))
+	var two := PilsalLureAnswer.mirror(one, b, Vector2.ZERO)
+	assert_float(two.distance_to(b)).is_equal_approx(d.lure_gap, 1.0)
+	assert_vector(two).is_equal_approx(Vector2(one.x, -one.y), Vector2.ONE)  # 반대쪽 같은 각
+	var run := PilsalLureAnswer.new()
+	run.data = d
+	run.spots = PackedVector2Array([b, Vector2(-235, 0)])
+	assert_bool(run.hides(Vector2.ZERO, Vector2(-310, 0))).is_true()  # 다른 대숲이 가려 주는 것도 봄
+	assert_bool(run.hides(Vector2.ZERO, Vector2(0, 150))).is_false()
+	assert_float(d.lure_stand).is_greater_equal(0.5)  # 뒤로 지나가는 것은 숨은 것이 아님
