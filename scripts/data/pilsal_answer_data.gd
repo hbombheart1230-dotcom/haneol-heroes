@@ -166,7 +166,7 @@ func counter_window(level: int) -> float:
 ## 12-23 '참았다 한 번' (패다가 저절로 받아쳐지던 것): 진짜 돌진의 창이 열리기 전 이 초 동안 손으로 치거나 기술을 쓰면 서두른 것 — 그 돌진엔 창이 없다.
 ## 저절로 나가는 평타·걷기·내닫기는 괜찮다. 0 = 없음 (예전 그대로).
 @export var hasty_sec: float = 0.0
-@export var hasty_text: String = "서둘렀다"
+@export var hasty_text: String = "서둘렀다 — 내달려라"
 ## 박자 띠 (PilsalCounterFill): 창 앞에 띠가 적어도 이만큼 (초) 차오른다 (가짜 다리 뒤 짧은 진짜 다리).
 @export var fill_min: float = 0.3  # astra 2차: 0.2는 가짜 뒤 진짜 차오름이 안 읽힘
 ## 가짜 다리 띠가 멎는 몫 (같은 빠르기로 오르다 멎음 = 다 안 참 = 반격하지 마라).
