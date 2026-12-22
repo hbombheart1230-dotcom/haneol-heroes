@@ -43,7 +43,7 @@ func test_no_water_left() -> void:
 	var atl := AtlasTexture.new()
 	atl.atlas = _old("atlas_sea")
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.IMPACT, _vfx(atl))).is_null()
-	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(_old("slash")))).is_null()  # 초승달은 뺌 (12-22 사용자)
+	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(_old("slash")))).is_null()  # 초승달은 뺌 (12-22)
 
 
 ## 화포 (12-21 새 그림): 포 터짐 → 그을음 한 획 (크기·시간 = 원래 × 12-22 배율, 둘레 결), 구덩이는 뺌 (한 순간 큰 그림 1장).
@@ -108,7 +108,7 @@ func test_palette() -> void:
 		assert_float(float(bad) / maxf(seen, 1.0)).override_failure_message(p).is_less(0.03)
 
 
-## 12-22 사용자 "구루시마에 아직 맞을때 칼날 큰거 나오자나": 뱃칼 베기에는 큰 초승달이 없다 — 예전 물결 그림도 기본 베기도 다시 나오지 않고,
+## 12-22 멈춰 있던 큰 초승달(판정 끝의 1.40배, 0.8초 넘게)을 뺌: 뱃칼 베기에는 큰 초승달이 없다 — 예전 물결 그림도 기본 베기도 다시 나오지 않고,
 ## 비바람 획 한 번만 짧게, 몸 아래에, 판정 끝까지.
 func test_boat_blade_is_one_quick_sweep() -> void:
 	var fx := _fx()
