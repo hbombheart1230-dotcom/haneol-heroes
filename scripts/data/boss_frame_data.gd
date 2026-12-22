@@ -246,6 +246,9 @@ extends Resource
 @export var frenzy_invuln: float = 7.0
 ## 무적 뒤 공격을 더 미루는 초 (−1 = BossFrenzyData.enter_hold). 빠름·아주 빠름 0: 외침 2초 동안만 멈춤 (메인 12-11).
 @export var frenzy_hold_extra: float = -1.0
+## 광폭 중 단계 넘김 멈춤 (초, 우두머리·영웅 모두 치지도 맞지도 않는 한 박자 — BossStaging.on_phase). 음수 = BossFeelData.transition_hold 그대로.
+## 12-22 '광폭 = 쉼 없는 몰아치기': 광폭 안의 단계 넘김(.33)은 짧게.
+@export var frenzy_transition_hold: float = -1.0
 ## 참이면 돌아온 뒤에도 BossFrenzyData.shove_every초마다 밀고 당기기 (거짓 = 돌아온 뒤 한 번만, 19.2).
 @export var frenzy_shove_repeat: bool = false
 ## 돌아온 뒤 공격 기다림(회복·쿨·이어치기 틈, AttackWaits) 배율·이동 속도 배율. 12-22: 예고는 그대로라 기다림 0.78 ≈ 간격 × 0.85.

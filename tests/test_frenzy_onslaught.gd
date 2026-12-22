@@ -94,3 +94,32 @@ func test_live_marked_attack_uses_shift() -> void:
 	assert_bool(a.has_meta(BossSpeedAfter.POST)).is_true()
 	var t := BossFrenzySwap.live(e, a)
 	assert_float(t.windup).is_equal_approx(BossSpeedAfter.shift(a).windup, 0.001)
+
+
+## 쉼 줄이기 (12-22): 헛친 빈틈(miss_recovery)은 따로 곱 (음수면 회복 곱과 같음).
+func test_waits_keep_miss_window() -> void:
+	var a := EnemyAttackData.new()
+	a.recovery = 1.0
+	a.miss_recovery = 2.0
+	a.cooldown = 1.0
+	var c := a.duplicate() as EnemyAttackData
+	AttackWaits.scale_into(c, a, 0.4, 0.35, 0.58)
+	assert_float(c.recovery).is_equal_approx(0.4, 0.001)
+	assert_float(c.miss_recovery).is_equal_approx(1.16, 0.001)
+	assert_float(c.cooldown).is_equal_approx(0.35, 0.001)
+	AttackWaits.scale_into(c, a, 0.4, 0.35)
+	assert_float(c.miss_recovery).is_equal_approx(0.8, 0.001)  # 예전 길
+	var v := load("res://data/combat/boss_speed/vfast.tres") as BossSpeedData
+	assert_float(v.miss_mult).is_greater_equal(v.recovery_mult)
+
+
+## 광폭 안 멈춤: 외침 뒤 더 쉼 0, 단계 넘김 0.6초 (틀 열다섯 모두).
+func test_frames_frenzy_holds() -> void:
+	for p in DirAccess.get_files_at("res://data/combat"):
+		if not p.ends_with(".tres") or not (p.begins_with("boss_frame") or p.begins_with("frame_")):
+			continue
+		var f := load("res://data/combat/" + p) as BossFrameData
+		if f == null:
+			continue
+		assert_float(f.frenzy_hold_extra).override_failure_message(p).is_equal(0.0)
+		assert_float(f.frenzy_transition_hold).override_failure_message(p).is_equal_approx(0.6, 0.001)
