@@ -104,6 +104,8 @@ extends Resource
 ## 새 모양의 치는 획 (PilsalShapeFx, 그림 없이 붓 획): 대장 원소 색 · 밝은 심 색.
 @export var pilsal_blow_tint: Color = Color(0.3, 0.5, 0.55, 0.85)
 @export var pilsal_blow_core: Color = Color(0.92, 0.95, 0.95, 0.9)
+## 굳는 순간부터 느리게 밀려와 칠 때 덮친다 (갈다합 눈사태, 반쪽만). 끄면 칠 때 한 번에 쓴다 (구루시마).
+@export var pilsal_blow_creep: bool = false
 ## 마지막 타 겉 (PilsalBlowFx): 대장마다 제 그림 한 장 (오른쪽이 앞). 비면 없음.
 @export var pilsal_blow_art: Texture2D
 ## 마지막 타 빛 색 (더하기, 투명이면 빛 없음). 빨강·금·보라 금지 (색 규칙).

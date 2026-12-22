@@ -120,6 +120,7 @@ static func tick(e: Enemy) -> void:
 		var v := MetaRef.live(e, VIEW) as PilsalRangeView
 		if v:
 			v.lock()
+		PilsalShapeFx.creep(e)
 		if Feedback.instance:
 			Feedback.instance.play(&"gugak_buk", 0.0, 1.1)  # 굳음: 북 한 번 (지금 내달아라)
 		var word := PilsalCounterAnswer.lock_text(e)
