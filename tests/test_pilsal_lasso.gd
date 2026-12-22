@@ -13,12 +13,12 @@ func _go(from_deg: float, by_deg: float, dist: float, a: PilsalLassoAnswer) -> v
 	for i in steps:
 		var a0 := deg_to_rad(from_deg + by_deg * i / steps)
 		var a1 := deg_to_rad(from_deg + by_deg * (i + 1) / steps)
-		a.turned = PilsalLassoAnswer.wind(a.turned, a0, a1, dist, a.data.wrap_min_px)
+		a.turned = PilsalLassoAnswer.wind(a.turned, a0, a1, dist, a.rule.wrap_min_px)
 
 
 func _answer() -> PilsalLassoAnswer:
 	var a := PilsalLassoAnswer.new()
-	a.data = _d()
+	a.rule = _d()
 	a.latched = true
 	return a
 
