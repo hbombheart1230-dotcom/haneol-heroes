@@ -7,7 +7,7 @@ extends Node2D
 const DRIFT := 130.0
 const LIFE := Vector2(0.32, 0.5)
 ## 띠 끝까지 일어나는 데 걸리는 시간(초).
-const WAVE := 0.14
+const WAVE := 0.1
 
 var tex: Texture2D
 var _size := Vector2(60, 30)
@@ -26,7 +26,7 @@ static func bits(length: float, width: float, n: int, size: Vector2, edge: float
 	var room := Vector2(maxf(length - pad * 2.0, 1.0), maxf(width - pad * 2.0, 1.0))
 	var rows := maxi(roundi(sqrt(n * room.y / room.x)), 1)
 	var cols := ceili(float(n) / rows)
-	var drift := minf(DRIFT, room.x * 0.35)  # 날아갈 자리를 남기고 시작한다 (다 띠 끝까지 가면 한 줄로 쌓여 용수철처럼 보였다)
+	var drift := minf(DRIFT, room.x * 0.25)  # 날아갈 자리를 남기고 시작한다 (다 띠 끝까지 가면 한 줄로 쌓여 용수철처럼 보였다)
 	for i in n:
 		var u := (float(i / rows) + VfxRng.f()) / cols
 		var v := (float(i % rows) + VfxRng.range_f(0.15, 0.85)) / rows
