@@ -6,6 +6,9 @@ extends Node2D
 ## 다 뻗는 데 걸리는 몫 (나머지는 가늘어지며 사라짐).
 const OPEN := 0.22
 const TILT := -0.6
+const TEX := preload("res://assets/vfx/ink_streak.png")
+## 빛살을 가로지르는 짧은 획 (긴 획 대비): 긴 획만 있으면 손에 든 칼날로 읽혔다 (첫 시안).
+const CROSS := 0.42
 
 var _e: Enemy
 var _bone := ""
@@ -14,7 +17,6 @@ var _len := 160.0
 var _w := 26.0
 var _dur := 0.25
 var _color := Color.WHITE
-var _tex: Texture2D
 var _t := 0.0
 
 
@@ -40,7 +42,6 @@ static func play(e: Enemy, parent: Node, d: BossCounterData) -> bool:
 	fx._w = br * d.weapon_cue_width
 	fx._dur = d.cue_time
 	fx._color = d.cue_color
-	fx._tex = b.tex
 	fx.z_index = 6
 	fx.rotation = TILT
 	parent.add_child(fx)
@@ -67,18 +68,23 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var s := shape(_t / maxf(_dur, 0.001))
-	if s.x <= 0.0 or s.y <= 0.0 or _tex == null:
+	if s.x <= 0.0 or s.y <= 0.0:
 		return
-	_streak(_len * s.x * 1.08, _w * s.y * 1.55, Color(0.05, 0.05, 0.07, 0.75 * _color.a))
-	_streak(_len * s.x, _w * s.y, _color)
+	var b := BrushStrip.new()
+	var ink := Color(0.05, 0.05, 0.07, 0.45 * _color.a)
+	for turn in [0.0, PI * 0.5]:
+		var l := _len * s.x * (1.0 if turn == 0.0 else CROSS)
+		_streak(b, turn, l * 1.06, _w * s.y * 1.5, ink)
+		for i in 2:  # 흰 심은 두 번: 밑의 먹 테가 비쳐 잿빛이 되지 않게
+			_streak(b, turn, l, _w * s.y, _color)
+	b.flush(self, TEX)  # 그리기 호출 1
 
 
 ## 양끝이 날카로운 붓 획 (가운데 = 무기 끝).
-func _streak(length: float, width: float, c: Color) -> void:
-	var b := BrushStrip.new()
+func _streak(b: BrushStrip, turn: float, length: float, width: float, c: Color) -> void:
+	b.cut()
 	for i in 9:
 		var u := i / 8.0
 		var w := width * 0.5 * sin(PI * u)
 		var x := (u - 0.5) * length
-		b.pair(Vector2(x, -w), Vector2(x, w), u, c, c)
-	b.flush(self, _tex)
+		b.pair(Vector2(x, -w).rotated(turn), Vector2(x, w).rotated(turn), u, c, c)
