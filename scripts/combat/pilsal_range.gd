@@ -165,5 +165,6 @@ static func clear(e: Enemy) -> void:
 	var v := MetaRef.live(e, VIEW) as PilsalRangeView
 	if v:
 		v.queue_free()
+	PilsalShapeFx.drop(e)
 	for k in [CENTER, DIR, EXIT, OUTS, LOCK_AT, LOCKED, VIEW, BLOW_AT, COUNTED]:
 		e.remove_meta(k)

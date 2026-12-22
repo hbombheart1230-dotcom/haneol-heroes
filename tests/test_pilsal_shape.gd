@@ -97,6 +97,40 @@ func test_side_is_steady_and_away_from_the_boss() -> void:
 	assert_vector(c["dir"]).is_equal_approx(Vector2.UP, Vector2.ONE * 0.001)
 
 
+## 밀려오던 눈사태는 범위가 걷히면 남지 않고, 친 뒤에는 이어받아 제 손으로 마른다. 평소 타격 그림은 그 타에만 거둔다.
+func test_creeping_avalanche_never_outlives_its_range() -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/sejong.tres")
+	add_child(p)
+	p.set_physics_process(false)
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	sp.target = p
+	add_child(sp)
+	sp.set_physics_process(false)
+	var e := sp.spawn_at(load("res://data/enemies/jurchen_chieftain.tres"), Vector2(0, -200))
+	e.set_physics_process(false)
+	var live := func() -> int:
+		return sp.get_children().filter(func(n: Node) -> bool: return n is PilsalShapeFx and not n.is_queued_for_deletion()).size()
+	PilsalRange.start(e)
+	PilsalRange.lock_now(e)
+	assert_int(live.call()).is_equal(1)
+	PilsalRange.clear(e)
+	assert_int(live.call()).is_equal(0)
+	PilsalRange.start(e)
+	PilsalRange.lock_now(e)
+	assert_bool(PilsalShapeFx.took(e)).is_false()
+	PilsalBlowFx.play(e)
+	PilsalRange.clear(e)
+	assert_int(live.call()).is_equal(1)
+	assert_bool(PilsalShapeFx.took(e)).is_true()
+	e.attack.windup_serial += 1
+	assert_bool(PilsalShapeFx.took(e)).is_false()
+
+
 ## 모든 전장·구역의 바닥 칸과 모서리·바위 곁에서: 가장 느린 광개토가 내닫기 한 번으로 살 곳에 닿는다.
 func test_a_way_out_from_everywhere() -> void:
 	var reach := _dash(_heroes()[0])

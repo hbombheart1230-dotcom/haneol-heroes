@@ -35,6 +35,7 @@ static func creep(e: Enemy) -> void:
 	var f := BossFrame.of(e)
 	if f == null or not f.pilsal_blow_creep or f.pilsal_range_kind != PilsalRange.Kind.HALF:
 		return
+	drop(e)
 	var v := _make(e, f, f.pilsal_range_lock)
 	if v:
 		v._creep = maxf(f.pilsal_range_lock, 0.05)
@@ -42,17 +43,25 @@ static func creep(e: Enemy) -> void:
 		e.set_meta(CREEP, v)
 
 
+## 밀려오던 것을 거둔다 (치기 전에 범위가 걷힘: PilsalRange.clear). 친 뒤의 획은 제 손으로 마른다.
+static func drop(e: Enemy) -> void:
+	var v := MetaRef.live(e, CREEP) as PilsalShapeFx
+	e.remove_meta(CREEP)
+	if v:
+		v.queue_free()
+
+
 static func play(e: Enemy, f: BossFrameData) -> void:
 	var v := MetaRef.live(e, CREEP) as PilsalShapeFx
 	e.remove_meta(CREEP)
-	if e.attack:
-		e.set_meta(TOOK, e.attack.windup_serial)
 	if v and not v.is_queued_for_deletion():
 		v._creep = 0.0
 		v._t = 0.0
 		v._slam_from = v._at
 	else:
 		v = _make(e, f, 0.0)
+	if v and e.attack:
+		e.set_meta(TOOK, e.attack.windup_serial)
 	if v and Feedback.instance:
 		Feedback.instance.add_trauma(Feedback.instance.feel.poise_trauma * 1.4)
 
