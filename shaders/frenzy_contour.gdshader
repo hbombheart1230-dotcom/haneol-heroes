@@ -5,18 +5,18 @@ shader_type canvas_item;
 // 길 = 위로 rise.y, 움직이면 끌림(drag) 쪽으로 휜다. 길이는 모두 세계 px. TEXTURE는 함수에 넘기지 않는다 (gl_compatibility).
 
 uniform vec2 uv_px = vec2(0.004);
-uniform vec2 rise = vec2(8.0, 40.0);
+uniform vec2 rise = vec2(6.0, 58.0);
 uniform float low_share = 0.12;
 uniform vec4 ink : source_color = vec4(0.05, 0.043, 0.047, 0.92);
 uniform vec4 ember : source_color = vec4(0.75, 0.33, 0.09, 0.85);
-uniform float grain = 0.34;
+uniform float grain = 0.21;
 uniform float flow = 1.6;
 uniform float sway = 0.08;
 uniform float seconds = 0.0;
 uniform float grow = 1.0;
 uniform vec2 drag = vec2(0.0);
 
-const int STEPS = 14;
+const int STEPS = 11;
 
 varying float fade;
 
@@ -73,9 +73,9 @@ void fragment() {
 		vec2 root = uv0 / uv_px;
 		float full = max(length(up + side), 1.0);
 		float low = mix(mix(1.0, low_share, smoothstep(0.45, 0.85, uv0.y)), 1.0, pull);
-		float n = vnoise(vec2(root.x * 0.055 + 3.0, seconds * 0.9 + root.y * 0.012));
-		float n2 = vnoise(vec2(root.x * 0.16 + 40.0, seconds * 1.7 + root.y * 0.03));
-		float len = mix(min(rise.x * grow, full), full, pow(clamp(n * 0.8 + n2 * 0.6 - 0.2, 0.0, 1.0), 1.4)) * low;
+		float n = vnoise(vec2(root.x * 0.034 + 3.0, seconds * 0.7 + root.y * 0.012));
+		float n2 = vnoise(vec2(root.x * 0.12 + 40.0, seconds * 1.6 + root.y * 0.03));
+		float len = mix(min(rise.x * grow, full), full, smoothstep(0.32, 0.95, n * 0.7 + n2 * 0.42)) * low;
 		float r = h / max(len, 1.0);
 		if (r < 1.0) {
 			vec2 b = root + vec2(sin(h * 0.11 - seconds * 4.0 + root.x * 0.03) * h * sway, 0.0);
