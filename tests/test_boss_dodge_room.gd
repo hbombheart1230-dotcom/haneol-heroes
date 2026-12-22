@@ -99,7 +99,11 @@ func test_the_gong_pushes_without_damage_into_the_ring() -> void:
 			var r := e.attack.strike(p)
 			assert_int(r).is_equal(EnemyAttack.Result.HIT)
 			EnemyActions.on_attack_result(e, r)
-			await _wait(0.35)
+			for i in 240:  # 밀릴 때 화면이 잠깐 멈춘다 (멈춘 동안은 틱이 돌아도 시간이 거의 안 감)
+				await get_tree().physics_frame
+				if not p.cc_guard.pulling():
+					break
+			await _wait(0.05)
 			var at := p.global_position.length()
 			print("[dodge-room] 징 %s %.0f → %.0f" % [id, from, at])
 			assert_int(p.health.current).is_equal(hp)
@@ -119,7 +123,9 @@ func test_one_dash_leaves_the_ring_from_anywhere() -> void:
 		var h := load("res://data/heroes/%s.tres" % id) as HeroData
 		var worst := (ring.radius - ring.ring_inner) * 0.5
 		var need := REACT + h.dash_duration * worst / h.dash_distance
-		print("[dodge-room] 고리 %s 가운데 %.0f에서 %.0f px, 여유 %.2f초" % [id, mid, worst, ring.windup - need])
+		var fast := ring.windup * 0.72  # 광폭 빠르기 (test_chain_escape가 잰 0.504 / 0.7)
+		print("[dodge-room] 고리 %s 가운데 %.0f에서 %.0f px, 여유 %.2f초 (광폭 %.2f초)" % [id, mid, worst, ring.windup - need, fast - need])
+		assert_float(fast - need).override_failure_message(id + " 광폭").is_greater(0.08)
 		assert_float(worst).override_failure_message(id).is_less(h.dash_distance)
 		assert_float(ring.windup - need).override_failure_message(id).is_greater(0.15)
 		assert_float(h.move_speed * (ring.windup - REACT)).override_failure_message(id).is_less(worst)
