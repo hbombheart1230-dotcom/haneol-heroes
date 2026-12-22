@@ -1,21 +1,18 @@
 extends GdUnitTestSuite
 ## 공격 간격이 배율대로 줄어드는가 (12-22 사용자 OK, 버그 고침: 쿨만 곱하면 회복에 가려 간격에 거의 안 닿음 → AttackWaits).
-##   대장 빠르기 단계: 빠르게 간격 ≈ 보통 × 0.87, 아주 빠르게 ≈ × 0.75 (BossSim, 피하는 봇, 같은 씨앗, 대장 맞추기 곱 끔).
+##   대장 빠르기 단계: 빠르게 간격 ≈ 보통 × 0.87, 아주 빠르게 ≈ × 0.75 (BossSim, 피하는 봇, 같은 씨앗, 대장 맞추기 곱 켬 = 실제 판).
+##   12-22 1차: 맞추기 끔이면 와키 보통 1.74초로 예고 바닥·쫓기 몫이 커 배율이 덜 닿음 → 실제 판 값으로 잼.
 ##   광폭 전/후: 간격 ≈ × 0.85 (공격 목록의 예고 + max(회복, 쿨) 합), 걷기 × 1.15.
 ## 결과는 [boss-tempo] 줄.
 
 const BOSSES := ["waegun_commander", "noryang_shimazu"]
 const YI := "res://data/heroes/yi_sun_sin.tres"
-const RUN_S := 40.0
+const RUN_S := 60.0
 const STEP := 0.5
 const FAST := 0.87
 const VFAST := 0.75
 const FRENZY := 0.85
 const TOL := 0.06
-
-
-func before_test() -> void:
-	BossSpeed.tune_override = BossTuneTable.new()
 
 
 func after_test() -> void:
