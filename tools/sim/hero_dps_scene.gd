@@ -307,14 +307,14 @@ func _face() -> void:
 		_p.facing = to.normalized()
 
 
-## 패 덧붙이기 (재기 전용, HH_XCHECK_CARDS="blade:3,haeryong_wide:1"): 판이 꾸려진 뒤 영웅 패 목록에서 id를 찾아 장수만큼 더 입는다 (순신 빠른 칼 × 해룡참 패 재기, 12-23).
+## 패 덧붙이기 (재기 전용, HH_XCHECK_CARDS=blade_3-haeryong_wide_1 (이름_장수, - 로 이음)): 판이 꾸려진 뒤 영웅 패 목록에서 id를 찾아 장수만큼 더 입는다 (순신 빠른 칼 × 해룡참 패 재기, 12-23).
 func _extra_cards(id: String) -> void:
 	var spec := OS.get_environment("HH_XCHECK_CARDS")
 	if spec == "" or id != "yi_sun_sin" or _m.build == null:
 		return
-	for part in spec.split(","):
-		var kv := part.split(":")
-		var n := int(kv[1]) if kv.size() > 1 else 1
+	for part in spec.split("-"):
+		var kv := [part.substr(0, part.rfind("_")), part.substr(part.rfind("_") + 1)]
+		var n := int(kv[1])
 		for u in _m.build.hero.upgrade_pool.upgrades:
 			if String(u.id) == kv[0]:
 				for i in n:
