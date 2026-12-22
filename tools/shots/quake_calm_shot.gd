@@ -2,7 +2,7 @@ extends SceneTree
 ## 마무리 기술 흔들림 재기 + 60fps 칸 (12-22 사용자 '3타 뇌진격 흔들림이 계속 크게'): 다 자란 영웅이 실제 연타 길(TapChain)로
 ## 평타 → 마무리를 세 바퀴 하는 동안 칸마다 화면이 밀린 거리(카메라 offset = 흔들림 + 밀침)를 잰다. 적 여섯은 안 죽고 안 움직임.
 ## --fixed-fps 60 으로. -- <출력 폴더> <영웅 id> <none|beats|after> [frames]
-## none = 패 없음, beats = 뇌진격 '타 +1' 셋, after = 여진 (0.35초 뒤 한 번 더). frames = 칸을 <출력>/clip/f_0000.png로 (칸마다 한 장).
+## none = 패 없음, beats = 뇌진격 '타 +1' 셋, after = 여진 짝 땅울림 마무리 (0.35초 뒤 한 번 더; 적은 늘 기절). frames = 칸을 <출력>/clip/f_0000.png로 (칸마다 한 장).
 ## 줄: CALM <영웅> <패> fin <n> max <px> over1 <ms> (마무리 닿은 뒤 다음 평타 전까지) · CALMSUM … shaking <몫> (한 바퀴 중 1px 넘게 흔들린 시간) draws_avg draws_max
 
 const FINS := 3
@@ -39,7 +39,7 @@ func _run() -> void:
 	if cards == "beats":
 		q.set("beats", int(q.get("beats")) + 3)
 	elif cards == "after":
-		q.set("aftershock_delay", 0.35)
+		SynergyState.active.append(load("res://data/upgrades/synergies/gwanggaeto_aftershock.tres"))  # 땅울림 마무리: 기절한 적이 있으면 0.35초 뒤 한 번 더
 	var spot := ShotStage.brazier_spot(main) + Vector2(-80, 160)
 	ShotStage.move_hero(main, spot)
 	player.grant_invulnerability(9999.0)
@@ -69,6 +69,9 @@ func _run() -> void:
 			fins.append(int(at[0])))
 	while f < end and f < 600:
 		at[0] = f
+		if cards == "after":
+			for e in foes:
+				e.stun(0.2)
 		if f % 6 == 0 and (fins.size() < FINS or f < end - 30):  # 마지막 뒤에도 평타로 이어 감
 			atk.hold_auto(9999.0)
 			TapChain.tap(caster)
