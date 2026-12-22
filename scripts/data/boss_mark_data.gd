@@ -36,6 +36,9 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 @export var scatter_tex: Texture2D
 @export var scatter_count: int = 22
 @export var scatter_size: Vector2 = Vector2(64, 32)
+## 가장자리에서 띄울 px (0 = 조각 길이의 반; 그림에 빈 둘레가 있으면 줄인다), 처음 도는 각 범위(rad).
+@export var scatter_edge: float = 0.0
+@export var scatter_turn: float = 0.4
 ## 표시가 터진 자리에 깔 장판 (비면 없음) — 초충도 침 세 덩이: 떨어진 자리마다 끈끈이 (우두머리 원거리 견제).
 @export var patch: GroundPatchData
 @export_group("빠질 길 막기 (FLANKS)")
