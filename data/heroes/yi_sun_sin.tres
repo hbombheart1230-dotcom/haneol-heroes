@@ -37,7 +37,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/tidal_blade.png" id="wave_art"]
 [ext_resource type="Resource" path="res://data/heroes/charge/yi_sun_sin.tres" id="charge_marker"]
 [ext_resource type="Texture2D" path="res://assets/vfx/tidal_crest.png" id="art_tidal_crest_1"]
-[ext_resource type="Texture2D" path="res://assets/vfx/yi/brush_blade.png" id="art_brush_blade"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/blade_streak.png" id="art_brush_blade"]
 
 [ext_resource type="Script" path="res://scripts/data/charge_scaling.gd" id="cs_charge"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="wave_band"]
@@ -251,6 +251,8 @@ vfx_impact = ExtResource("vs_counter")
 impact_art = false
 cut_w = 36.0
 blade_art = ExtResource("art_brush_blade")
+blade_art_size = Vector2(66, 12)
+blade_flicker = 0.0
 sfx_layers = Array[StringName]([&"gugak_buk", &"gugak_big"])
 sfx_layer_stages = PackedInt32Array(0, 3)
 cast_anim = &"cast_counter"
