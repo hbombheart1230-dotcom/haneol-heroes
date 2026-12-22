@@ -19,6 +19,8 @@ var _t := 0.0
 var _src := "평타"
 var _tally := {}
 var _slot_def := {}
+## 진단 (보고용): 연타 최대 수 · 마무리 수 · 기술 시작 수.
+var _dbg := {}
 ## 대장 바로 표 (영웅 자기 세 장의 우두머리 나오는 순간 경지·패).
 const OWN_STAGES := {"yi_sun_sin": ["hansan_1592", "myeongnyang_1597", "noryang_1598"],
 	"gwanggaeto": ["manchuria_395", "yodong_402", "silla_relief_400"],
@@ -51,6 +53,7 @@ func _on_hit(_a: Node, _b: int, _c: int, _d: int, _e: float, applied: int) -> vo
 
 
 func _on_skill(slot: int, def: SkillDef) -> void:
+	_dbg["started"] = int(_dbg.get("started", 0)) + 1
 	_src = String(def.id) if def and def.id != &"" else "slot%d" % slot
 	_slot_def[slot] = _src
 
@@ -143,9 +146,12 @@ func _measure(hero: HeroData, row: Dictionary = {}) -> Array:
 	var d := _enemy(dummy, p, Vector2(0, -90), 1)
 	list = [d]
 	_tally = {}
+	_dbg = {}
 	_loop(p, atk, caster, list, func() -> void: pass)
 	var dps := float(d.health.max - d.health.current) / TIME
 	var share_single := _tally.duplicate()
+	print("[hero-dps2-dbg] %s hits_needed=%d tap=%s %s" % [hero.id, caster.kit.combo_hits if caster.kit else -1,
+		caster.kit.tap.id if caster.kit and caster.kit.tap else &"none", str(_dbg)])
 	_tally = {}
 	d.free()
 	# 떼
@@ -194,7 +200,10 @@ func _loop(p: Player, atk: AutoAttack, caster: SkillCaster, list: Array, refill:
 		if tap_t <= 0.0:
 			tap_t = TAP_GAP
 			_src = "평타"
-			caster.combo_tap()
+			if caster.combo_tap() == SkillCaster.Slot.TAP:
+				_dbg["fin"] = int(_dbg.get("fin", 0)) + 1
+			_dbg["streak"] = maxi(int(_dbg.get("streak", 0)), caster.combo.streak)
+			_dbg["ok"] = int(_dbg.get("ok", 0)) + (1 if TapChain.finisher_ok(caster) else 0)
 		_src = "평타"
 		atk.tick(DT, list)
 		for c in get_children():
