@@ -123,7 +123,10 @@ static func with_speed(e: EnemyData, v: BossSpeedData, done: Dictionary = {}, fo
 
 
 ## 공격 하나에 단계 v를 건 사본 (목록 밖 공격, BossFrenzySwap). lo = 예고 바닥 (맨 공격, 몫 피해 수).
+## 대장 평타(표시 commander_basic)는 그대로 돌려준다 (예고 .70 정해 둔 값, 12-22).
 static func attack_at(a: EnemyAttackData, v: BossSpeedData, lo: Vector2) -> EnemyAttackData:
+	if a and a.has_meta(BossFrenzySwap.BASIC):
+		return a
 	return _attack(a, v, lo, {})
 
 

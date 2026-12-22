@@ -10,10 +10,12 @@ extends RefCounted
 ## 필살(큰 박자)은 일부러 빼고 그대로 (BossSpeed 머리말).
 
 const MEMO := &"frenzy_live"
+## 대장 평타 표시 (CommanderBasic.MARK, 시마즈 가지 12-22): 평타 예고 .70은 정해 둔 값 — 광폭 빠르기를 걸지 않는다 (글자 그대로 둬 그 클래스에 안 기댐).
+const BASIC := &"commander_basic"
 
 
 static func live(e: Enemy, d: EnemyAttackData) -> EnemyAttackData:
-	if e == null or d == null or not BossFrenzy.on(e) or e.has_meta(BossFrenzy.PENDING):
+	if e == null or d == null or d.has_meta(BASIC) or not BossFrenzy.on(e) or e.has_meta(BossFrenzy.PENDING):
 		return d
 	var memo: Dictionary = e.get_meta(MEMO, {})
 	if memo.has(d):

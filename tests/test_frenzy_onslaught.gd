@@ -78,6 +78,29 @@ func test_live_outside_attack_takes_frenzy_speed() -> void:
 	assert_object(BossFrenzySwap.live(e, d)).is_same(d)  # 목록을 아직 안 갈아 끼움 (외침 전)
 
 
+## 대장 평타 (표시 commander_basic, 시마즈 가지): 광폭이어도 예고·회복·쿨 그대로 — 같은 것을 돌려준다 (live·attack_at 둘 다).
+func test_commander_basic_keeps_speed() -> void:
+	var st := DodgeBuild.stage("noryang_1598")
+	var data := DodgeBuild.boss(st, DodgeBuild.home_of(st.id), 0)
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = data
+	e.set_meta(BossFrenzy.META, true)
+	var d := EnemyAttackData.new()
+	d.windup = 0.7
+	d.recovery = 0.5
+	d.cooldown = 1.0
+	d.set_meta(&"commander_basic", true)
+	var t := BossFrenzySwap.live(e, d)
+	assert_object(t).is_same(d)
+	assert_float(t.windup).is_equal(0.7)
+	assert_bool(e.has_meta(BossFrenzySwap.MEMO)).is_false()  # 사본을 만들지도 기억하지도 않음
+	var v := load("res://data/combat/boss_speed/onslaught.tres") as BossSpeedData
+	assert_object(BossSpeed.attack_at(d, v, Vector2(0.4, 0.45))).is_same(d)
+	var plain := EnemyAttackData.new()  # 표시 없는 같은 값은 줄어든다 (대조)
+	plain.windup = 0.7
+	assert_float(BossSpeed.attack_at(plain, v, Vector2(0.4, 0.45)).windup).is_less(0.7)
+
+
 ## 목록·단계 공격의 이름 짝 (버릇 읽기 _live가 e.data에서 찾은 광폭 전 사본): 목록과 같은 BossSpeedAfter.shift.
 func test_live_marked_attack_uses_shift() -> void:
 	if not BossSpeedAfter.active():
