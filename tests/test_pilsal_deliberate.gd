@@ -47,6 +47,17 @@ func test_far_spot_keeps_away_from_boss_and_rocks() -> void:
 	assert_float(by.distance_to(Vector2(0, 500))).is_greater(80.0)
 
 
+## 곧장 걸어갈 수 있는 자리를 먼저 고른다 (항아리·전장 밖을 가로지르지 않게).
+func test_far_spot_has_a_clear_walk() -> void:
+	var s := _space(Vector2.ZERO)
+	s.rocks = PackedVector3Array([Vector3(0, 330, 40)])  # 영웅과 곧은 자리 사이에 항아리
+	var hero := Vector2(0, 120)
+	assert_bool(PilsalFarSpot.clear_walk(hero, Vector2(0, 540), s)).is_false()
+	var at := PilsalFarSpot.pick(hero, Vector2.DOWN, 420.0, 360.0, Rect2(), s, hero)
+	assert_bool(at.is_finite()).is_true()
+	assert_bool(PilsalFarSpot.clear_walk(hero, at, s)).is_true()
+
+
 ## 화면에 다 안 들어가면 화면 조건만 푼다, 걸을 곳이 없으면 없음.
 func test_far_spot_falls_back_past_the_view() -> void:
 	var s := _space(Vector2.ZERO)
