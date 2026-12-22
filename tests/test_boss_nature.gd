@@ -59,7 +59,8 @@ func test_sets() -> void:
 		for k in e.art_swap:
 			var v: SkillVfxData = e.art_swap[k]
 			assert_object(v).override_failure_message("%s %s" % [boss, k]).is_not_null()
-			assert_float(v.paint_sweep).is_greater(0.0)
+			if not v.whole_fade:  # 통째 사라짐 그림(묵포공 벌 할퀴기·접기 12-22)은 곧은 칠함 앞끝 없이 그림째 나옴
+				assert_float(v.paint_sweep).is_greater(0.0)
 
 
 ## 오이당 새 이끼 그림 (12-21): 획 몸·침 터짐·착지 고리가 이끼 그림으로, 스위치 지금이면 원래 그림.
