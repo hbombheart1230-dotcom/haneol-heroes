@@ -29,7 +29,7 @@ extends Resource
 ## 무적이 끝난 뒤 이만큼(초) 더 두고 친다.
 @export var read_slack: float = 0.1
 ## 그래도 예고는 이 초보다 짧게 줄이지 않는다 (데이터 예고보다 길게 늘이지도 않음).
-@export var read_min_windup: float = 0.4
+@export var read_min_windup: float = 0.45
 ## 착지 맞춤 (12-10 '빠름', 메인 결정): 0보다 크면 읽은 이어치기는 영웅 무적(내닫기·회피 무적 가운데 지금 지키는 것)이 끝난 뒤
 ## 이 초에 내닫기 끝 자리에 떨어진다 (영웅마다 실제 무적 길이로, 데이터 예고보다 길어질 수 있음, read_min_windup 밑으로는 안).
 ## 남은 내닫기로 다시 내닫으면 피한다. 0이면 무적 끝 + read_slack 규칙 (데이터 예고 상한).

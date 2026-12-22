@@ -266,7 +266,7 @@ func _abort(a: EnemyAttack, restore: bool) -> void:
 		AttackSwap.restore(a, a.pick_next(INF))
 	BigBeatCueView.dismiss(boss)  # 접힌 필살의 푸는 법 글이 남지 않게 (늦은 타가 띄울 글보다 먼저)
 	if clock:
-		clock.pending = true  # 시작 못 한 필살은 다시 건다
+		clock.give_back()  # 시작 못 한 필살은 다시 건다 (광폭 전에 연 것이 광폭 안에서 접히면 버림)
 	PilsalLateBlow.start(boss)  # 걸린 반드시 맞는 타는 굳힌 범위에 그래도 떨어진다 (걸어 도망 막음)
 	BossPilsalAnswer.clear(boss)
 	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)

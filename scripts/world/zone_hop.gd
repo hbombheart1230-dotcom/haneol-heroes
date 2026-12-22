@@ -313,7 +313,7 @@ func _wash_layer(arena: Arena) -> ZoneWash:
 
 func _freeze_input(on: bool) -> void:
 	if not on:
-		for n: Node in _frozen:
+		for n in _frozen.keys():  # 열쇠 노드가 지워졌으면 사전을 바로 돌면 끝없이 돈다 — 목록을 떠서, 형 없이 (12-23)
 			if is_instance_valid(n):
 				n.process_mode = _frozen[n]
 		_frozen.clear()
