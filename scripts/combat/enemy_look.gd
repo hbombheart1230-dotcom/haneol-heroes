@@ -61,6 +61,7 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 			apply_color_fix(m, d, affix.rim_color if affix else d.rim_color)
 		if tier_look:
 			tier_look.apply(m, d, affix)
+		BossInk.ink_only(m, d, affix)
 		apply_flash_style(m)
 		_cache[key] = m
 	return _cache[key]
