@@ -17,6 +17,11 @@ const VARIANTS := {
 		"mukpodo_squirrel": {"앞발_할퀴기#1": {"dw": -0.25}, "앞발_할퀴기#2": {"dw": -0.25}, "도토리_벼락#2": {"dw": -0.25},
 			"도토리_벼락#3": {"dw": -0.25}},
 	},
+	## 와키·갈로한 22 원래 예고 (9e5929b2f, 22.1 바꾸기 전): 지금 데이터에서 같은 만큼 줄이고 뒤 기다림에 되돌린다. kind = 이름이 같은 활(사격) 빼기.
+	"old22": {
+		"waegun_commander": {"3연_베기#0": {"dw": -0.45}, "3연_베기#1": {"dw": -0.45}, "3연_베기#2": {"dw": -0.25}},
+		"boss_general": {"말_돌진#1": {"dw": -0.23}, "말_위_활·도끼#0": {"dw": -0.23, "kind": 3}},
+	},
 }
 
 
@@ -41,6 +46,8 @@ static func apply_list(e: EnemyData, list: Array, tune: Dictionary) -> Array:
 			var d: EnemyAttackData = links[i]
 			var key := "%s#%d" % [DodgeCalc.label(root), i]
 			var t: Dictionary = tune.get(key, {})
+			if not t.is_empty() and t.has("kind") and int(t["kind"]) != int(d.kind):
+				t = {}
 			if not t.is_empty() and not touched.has(d):
 				touched[d] = true
 				_reach(d, float(t.get("radius_mult", 1.0)))
