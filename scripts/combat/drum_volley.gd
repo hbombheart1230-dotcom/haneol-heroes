@@ -90,7 +90,35 @@ func tick(delta: float) -> int:
 		_wait = maxf(data.every - data.beat_gap * (data.beats - 1), data.beat_gap)
 	else:
 		_wait = data.beat_gap
+		if _beat == data.beats - 1:
+			_crouch()
 	return hit
+
+
+## 마지막 박자에 덤빌 수 있는 몹인가 (살아 있는 둘레 잡몹 또는 박자 정예, 대형은 대형 박자(FormationBrain 일제 사격)를 따른다).
+func _may_join(o: Enemy, on_beat: bool) -> bool:
+	if o == null or o == drummer or o.health.is_dead() or o.data == null or ((o.data.is_elite or o.data.is_boss) and not on_beat):
+		return false
+	return o.formation == null and o.global_position.distance_to(drummer.global_position) <= data.radius and not o.is_stunned() and o.attack != null
+
+
+## 마지막 박자 바로 앞 박: 닿지 않아 뛰어들 잡몹이 함께 몸을 낮춘다 (뛰어들기는 예고가 없어 갑자기 튀어나오던 것, 메인 12-22). 그림만.
+func _crouch() -> void:
+	var p := MetaRef.valid(drummer.target) as Player
+	if p == null or p.is_dead():
+		return
+	var now := FightSense.now()
+	var n := 0
+	for node in drummer.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var o := node as Enemy
+		if n >= data.max_joiners:
+			return
+		if o == null or o.data == null or o.data.fire_on_beat or not _may_join(o, false):
+			continue
+		n += 1
+		if o.global_position.distance_to(p.global_position) > o.attack.data.trigger_range and o.attack.state == EnemyAttack.State.READY:
+			o.set_meta(CommanderMoves.TELL_FROM, now)
+			o.set_meta(CommanderMoves.TELL_UNTIL, now + data.beat_gap)
 
 
 ## 마지막 박자: 둘레 잡몹이 함께 덤빈다. 덤빈 몹 수.
@@ -106,11 +134,7 @@ func strike() -> int:
 		var on_beat := o != null and o.data != null and o.data.fire_on_beat  # 박자 맞춰 쏘는 정예 (철포 대장): 잡몹 수에 안 셈
 		if n >= data.max_joiners and not on_beat:
 			continue
-		if o == null or o == drummer or o.health.is_dead() or o.data == null or ((o.data.is_elite or o.data.is_boss) and not on_beat):
-			continue
-		if o.formation:
-			continue  # 대형 몹은 대형 박자(FormationBrain 일제 사격)를 따른다
-		if o.global_position.distance_to(drummer.global_position) > data.radius or o.is_stunned() or o.attack == null:
+		if not _may_join(o, on_beat):
 			continue
 		var reach := o.global_position.distance_to(p.global_position) <= o.attack.data.trigger_range
 		if reach:

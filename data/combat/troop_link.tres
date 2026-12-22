@@ -1,11 +1,14 @@
 [gd_resource type="Resource" script_class="TroopLinkData" format=3]
-; 표시: 북 = 북 박자를 치는 적, 나팔 = 뿔나팔수, 방울 = 거란 무당, 징 = 왜 무당.
+; 표시: 북 = 북 박자를 치는 적, 나팔 = 뿔나팔수, 방울 = 거란 무당, 징 = 왜 무당, 되돌아오는 물결 = 삿갓 낭인 (밀린 졸병을 되돌려 보냄),
+; 도토리 = 도적 다라미 (무리를 함께 뒤로 뛰게 함). 객귀 두텁은 본디 북 치는 두텁이라 북.
 
 [ext_resource type="Script" path="res://scripts/data/troop_link_data.gd" id="1_link"]
 [ext_resource type="Texture2D" path="res://assets/ui/guard/mark_drum.png" id="m_drum"]
 [ext_resource type="Texture2D" path="res://assets/ui/guard/mark_horn.png" id="m_horn"]
 [ext_resource type="Texture2D" path="res://assets/ui/guard/mark_bell.png" id="m_bell"]
 [ext_resource type="Texture2D" path="res://assets/ui/guard/mark_gong.png" id="m_gong"]
+[ext_resource type="Texture2D" path="res://assets/ui/guard/mark_wave.png" id="m_wave"]
+[ext_resource type="Texture2D" path="res://assets/ui/guard/mark_acorn.png" id="m_acorn"]
 
 [resource]
 script = ExtResource("1_link")
@@ -25,7 +28,12 @@ marks = {
 &"yodong_horn": ExtResource("m_horn"),
 &"khitan_shaman": ExtResource("m_bell"),
 &"gu_khitan_shaman": ExtResource("m_bell"),
-&"silla_shaman": ExtResource("m_gong")
+&"silla_shaman": ExtResource("m_gong"),
+&"my_ronin_elite": ExtResource("m_wave"),
+&"myeong_ronin": ExtResource("m_wave"),
+&"mk_squirrel": ExtResource("m_acorn"),
+&"mk_squirrel_elite": ExtResource("m_acorn"),
+&"gu_painted_toad": ExtResource("m_drum")
 }
 lifts = {
 &"fg_driver": 38.0,
