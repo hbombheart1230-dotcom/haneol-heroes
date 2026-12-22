@@ -212,7 +212,7 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 		p.set_move_input(to if off.length() > stand else Vector2.ZERO)
 	if hand == "know" and _go(e, p, c, f):
 		return
-	if hand == "out" and _out(e, p, f):
+	if hand == "out" and _slip(e, p, f):
 		return
 	_dash_in -= 1.0 / 60.0
 	if _dash_in <= 0.0 and not p.is_dashing():
@@ -234,7 +234,7 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 
 
 ## 답은 모르고 범위만 피하는 손: 굳은 뒤 0.35초에 옆으로 내닫기 한 번, 그 뒤 걷지 않는다 (12-23 시마즈 '피하기가 안 먹힘').
-func _out(e: Enemy, p: Player, f: int) -> bool:
+func _slip(e: Enemy, p: Player, f: int) -> bool:
 	if not PilsalRange.active(e):
 		return false
 	p.set_move_input(Vector2.ZERO)
