@@ -12,6 +12,8 @@ static var WALK: bool = OS.get_environment("HH_BOT_WALK") == "1"
 static var COUNTER: bool = OS.get_environment("HH_BOT_COUNTER") == "1"
 static var DASH_ATK: bool = OS.get_environment("HH_BOT_DASHATK") == "1"
 static var PAD: bool = OS.get_environment("HH_BOT_PAD") == "1"
+## 4번을 대장에게도 (12-22 고침): 봇 aim을 대장으로 두어 SimCharge의 우두머리 규칙(칼끝 안이면 다 모음)이 돈다. HH_BOT_CHARGE_BOSS=0이면 예전(aim 없음 → 붙어 있으면 안 씀).
+static var CHARGE_BOSS: bool = OS.get_environment("HH_BOT_CHARGE_BOSS") != "0"
 
 ## 알아챔: 처음 화면에 보인 뒤 이만큼 (지금 SimHuman REACT_MIN/MAX와 같은 범위 [짐작, 선택 반응 시간 연구 범위 안]).
 const REACT_MIN := 0.25
@@ -51,5 +53,6 @@ static func parts() -> String:
 		a.append("dashatk")
 	if PAD:
 		a.append("pad")
-	a.append("miss=off,learn=off,answer=off,flag=off")
+	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
+	a.append("miss=off,learn=off,answer=off,flag=%s" % ("on" if SimAnswerWalk.FLAG_ON else "off"))
 	return "+".join(a)

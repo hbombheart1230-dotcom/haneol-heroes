@@ -53,6 +53,7 @@ static func _maybe(e: Enemy) -> void:
 		return
 	m.set_meta(&"rush_state_done", true)
 	_boss_on = true
+	BossDmgSlots.start(m, e, _seed)  # 칸별 피해·기술 수 [boss-dmg] (12-22)
 	var pl: Player = m.player
 	if BossRush.on():
 		RushSwap.on_meet(pl)
@@ -131,6 +132,7 @@ static func _hit(h: Dictionary) -> void:
 ## 판 끝 (game_autopilot): [hit-share] 한 줄 — 우두머리 만날 때 체력·맞은 피해 몫.
 static func flush(label: String) -> void:
 	BossMeetLog.end()
+	BossDmgSlots.flush()
 	if BotHands.ON:  # 손 봇 [bot] 줄 (12-22): 봇·켠 부분·시작 체력·패 한 벌
 		print(BotMetrics.line(label, _seed, ("rush-full-hp" if BossRush.armed else "wave-run") + " meet_hp=%d" % _meet_hp, _meet_build))
 	if _tree == null:

@@ -4,7 +4,7 @@ extends RefCounted
 ## 걷기를 군기·필살 답 걷기·모으기가 덮어쓰지 않게, 이동·내닫기·반격·모으기·탭을 한 곳에서 차례대로 정한다.
 ## 차례: 셈(BotMetrics) → 눈(BotEyes) → 장판·장치 걸어 나가기(_extra_dodge, 예전 그대로) → 예고 피하기(걷기/내닫기/기다림)
 ##   → 붙기(물결 = StageSim._approach 예전 그대로, 대장 = 거리 want까지) → 내닫아 치기(켰을 때, 대장전 포함) → 반격 → 모으기 → 탭.
-## 필살 답·군기 걷기는 이 실험에서 끔 (화면 밖 물체를 아는 누출, astra 2.5). HH_BOT 없으면 부르지 않는다.
+## 필살 답은 끔 (화면 밖 물체를 아는 누출, astra 2.5). 군기 꺾기는 HH_AP_FLAG=1에서만 (12-22). HH_BOT 없으면 부르지 않는다.
 
 const DT := 1.0 / 60.0
 
@@ -28,7 +28,10 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		act = _dodge(bot, seen, now)
 	var target: Enemy = boss if boss else bot._nearest(list)
 	if act == "" and not hz:
-		if boss:
+		var flag := SimAnswerWalk.flag_tick(boss, p) if boss else null  # HH_AP_FLAG=1 (12-22 메인): 살아 있는 군기를 꺾으러 감 (화면 밖은 가장자리 화살표로 앎)
+		if flag:
+			target = flag
+		elif boss:
 			_close_in(bot, boss)
 		else:
 			bot._approach(target)
@@ -40,6 +43,8 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	BotMetrics.walk_step(act == "walk", p)
 	var countered := SimSkilled.tick(bot.caster)
 	var danger := hz or act == "walk" or bot._standing_danger()
+	if BotHands.CHARGE_BOSS:
+		bot.aim = target if boss else null  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
 	var charging := not countered and bot.charge.tick(bot, list, false, DT, danger)  # 늘 부른다 (모으는 중이면 위험에 놓음)
 	(r["_tell"] as TellLog).tick(wave, list, p, charging, bot.tap_range)
 	tap[0] -= DT
