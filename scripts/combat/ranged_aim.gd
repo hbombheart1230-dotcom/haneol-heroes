@@ -4,6 +4,10 @@ extends RefCounted
 ## 값은 BasicAttackData (aim_back_penalty·throw_face_time·throw_move_mult): 0·끔이면 예전 그대로 (가장 가까운 적, 몸은 걷는 쪽).
 
 
+## 필살 사슬이 이 거리(px) 안이면 먼저 겨눈다 (12-22 재기: 사임당이 사슬 곁에서 대장을 겨눠 3대면 될 것을 9대).
+const CHAIN_NEAR := 240.0
+
+
 ## 겨누는 기준 방향: 걷는 중이면 걷는 쪽, 서 있으면 몸 방향.
 static func ref_dir(p: Player) -> Vector2:
 	if p == null:
@@ -41,6 +45,8 @@ static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, pe
 		if to.length_squared() > r2 or AuraTricks.hides(node, from) or not AimView.allows(view, node.global_position):  # 모래바람에 가린 먼 적·화면 밖 (view)
 			continue
 		var s := score(to, ref, penalty)
+		if to.length_squared() < CHAIN_NEAR * CHAIN_NEAR and node.has_meta(PilsalChainGauge.LEFT):
+			s *= 0.5  # 구루시마 사슬 곁: 옆에 선 대장보다 사슬을 먼저 친다 (멀리서는 그대로)
 		if s <= best_s:  # 같으면 뒤의 것 (Targeting.nearest와 같게: 벌점 0이면 예전과 똑같은 적)
 			best_s = s
 			best = node

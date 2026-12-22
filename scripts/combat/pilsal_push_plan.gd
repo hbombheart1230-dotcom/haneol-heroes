@@ -5,9 +5,12 @@ extends RefCounted
 ## 지키는 것: 보이는 화면 안 · 걸을 수 있는 곳 · 단단한 소품(항아리·궤짝) · 대장 몸을 지나지 않음 (Space). 넓은 데가 없으면 가장 넓은 쪽으로, 끝에서 멈춘다 (튕김 없음).
 
 const AROUND := 24
-const STEP := 10.0
-## 사슬 반대쪽에서 이만큼(도)까지 틀 수 있다. 1도 = 1.5px 손해로 셈 (곧은 반대쪽이 먼저).
-const TURNS: Array[float] = [0.0, 15.0, -15.0, 30.0, -30.0, 45.0, -45.0, 60.0, -60.0, 75.0, -75.0]
+const STEP := 20.0
+## 갈고리 거리 배: 온전한 거리로 밀 자리가 없을 때만 더 가까이 (대장이 갑판 끝에 붙고 영웅이 그 바깥 틈에 섰을 때). 짧아진 px마다 0.3 손해.
+const REACHES: Array[float] = [1.0, 0.7, 0.45]
+const SHORT_COST := 0.3
+## 사슬 반대쪽에서 이만큼(도)까지 틀 수 있다 (75도 넘게는 갑판 구석에서만). 1도 = 1.5px 손해로 셈 (곧은 반대쪽이 먼저).
+const TURNS: Array[float] = [0.0, 15.0, -15.0, 30.0, -30.0, 45.0, -45.0, 60.0, -60.0, 75.0, -75.0, 95.0, -95.0, 115.0, -115.0]
 const TURN_COST := 1.5
 const HOOK_GAP := 90.0  ## 갈고리 자리와 대장 몸 사이 (사슬 곁에 서도 대장 몸에 안 닿게)
 
@@ -65,6 +68,8 @@ static func room(from: Vector2, dir: Vector2, want: float, s: Space) -> float:
 static func best_dir(from: Vector2, away: Vector2, want: float, s: Space) -> Dictionary:
 	var best := {}
 	for t in TURNS:
+		if not best.is_empty() and float(best["score"]) >= want - absf(t) * TURN_COST:
+			break  # 더 틀어도 나아질 수 없다 (온전히 밀리는 쪽을 찾으면 바로 끝)
 		var dir := away.rotated(deg_to_rad(t))
 		var r := room(from, dir, want, s)
 		var score := r - absf(t) * TURN_COST
@@ -76,8 +81,12 @@ static func best_dir(from: Vector2, away: Vector2, want: float, s: Space) -> Dic
 ## 갈고리 자리 + 밀 쪽. view = 갈고리가 보일 사각, frac = 사슬 칠 자리(갈고리 → 대장 쪽 비율). 알맞은 자리가 없으면 빈 표.
 static func plan(hero: Vector2, land_px: float, want: float, frac: float, view: Rect2, s: Space) -> Dictionary:
 	var best := {}
-	for i in AROUND:
-		var aim := hero + Vector2.from_angle(TAU * i / AROUND) * land_px
+	for i in AROUND * REACHES.size():
+		var far := REACHES[i / AROUND]
+		var short := land_px * (1.0 - far) * SHORT_COST
+		var aim := hero + Vector2.from_angle(TAU * (i % AROUND) / AROUND) * land_px * far
+		if not best.is_empty() and want - short - 0.05 * aim.distance_to(s.boss) <= float(best["score"]):
+			continue
 		if (view.has_area() and not view.has_point(aim)) or not WalkArea.contains(s.area, aim) or s.bumps(hero, aim) \
 				or aim.distance_to(s.boss) < s.boss_r + HOOK_GAP:
 			continue
@@ -85,7 +94,7 @@ static func plan(hero: Vector2, land_px: float, want: float, frac: float, view: 
 		var c := best_dir(hero, away_from(hero, chain, Vector2.DOWN), want, s)
 		var dir: Vector2 = c["dir"]
 		var stand := chain + (hero + dir * float(c["room"]) - chain).normalized() * STAND
-		c["score"] = float(c["score"]) - 2.0 * maxf(STAND + NEARER - stand.distance_to(s.boss), 0.0) - 0.05 * aim.distance_to(s.boss)  # 비슷하면 대장 가까이 (카메라가 대장 쪽으로 당겨져 밀린 뒤에도 사슬이 보임)
+		c["score"] = float(c["score"]) - 2.0 * maxf(STAND + NEARER - stand.distance_to(s.boss), 0.0) - 0.05 * aim.distance_to(s.boss) - short  # 비슷하면 대장 가까이 (카메라가 대장 쪽으로 당겨져 밀린 뒤에도 사슬이 보임)
 		c["aim"] = aim
 		if best.is_empty() or float(c["score"]) > float(best["score"]):
 			best = c
@@ -107,5 +116,7 @@ static func space_of(e: Enemy, p: Player) -> Space:
 	s.body_r = p.body_radius
 	var sp := e.get_parent() as EnemySpawner
 	if sp and is_instance_valid(sp.pockets.obstacles):
-		s.rocks = sp.pockets.obstacles.circles
+		for c in sp.pockets.obstacles.circles:
+			if Vector2(c.x, c.y).distance_to(p.global_position) < 700.0:  # 밀 길에 닿을 만한 것만
+				s.rocks.append(c)
 	return s

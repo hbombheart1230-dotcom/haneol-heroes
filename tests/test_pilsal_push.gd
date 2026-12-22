@@ -86,6 +86,45 @@ func test_pushed_far_on_phone_and_fold() -> void:
 		assert_float(least).override_failure_message("%s" % vp).is_greater_equal(350.0)
 
 
+## 갑판 끝에 붙은 대장 바깥 틈에 서 있어도 240px 넘게, 거의 모든 자리에서 350px 넘게 (12-22 재기: 43px만 밀리던 자리).
+func test_push_at_the_deck_edge() -> void:
+	var a := _d()
+	var n := 0
+	var short := 0
+	var least := INF
+	var usec := 0
+	for boss: Vector2 in [Vector2(657, 23), Vector2(-622, 88), Vector2(648, -115), Vector2(586, 335), Vector2(-607, -214)]:
+		for r: float in [144.0, 180.0, 235.0, 320.0]:
+			for i in 16:
+				var hero := boss + Vector2.from_angle(TAU * i / 16.0) * r
+				if not WalkArea.contains(_deck, hero):
+					continue
+				var cam := _cam(hero, boss, Vector2(720, 1280))
+				var view := Rect2(cam.position + Vector2(54, cam.size.y * 0.2), cam.size - Vector2(108, cam.size.y * 0.36))
+				var t0 := Time.get_ticks_usec()
+				var p := PilsalPushPlan.plan(hero, a.land_px, a.hindrance.blast_total(), a.chain_frac, view, _space(hero, boss, cam))
+				usec = maxi(usec, Time.get_ticks_usec() - t0)
+				assert_bool(p.is_empty()).is_false()
+				n += 1
+				least = minf(least, float(p["room"]))
+				short += int(float(p["room"]) < 350.0)
+	print("[push-edge] n %d least %.0f under350 %d worst_usec %d" % [n, least, short, usec])
+	assert_float(least).is_greater_equal(200.0)
+	assert_float(float(short) / n).is_less(0.12)
+
+
+## 사슬 곁에서는 더 가까운 대장보다 사슬을 겨눈다, 멀리서는 가까운 것 그대로.
+func test_aim_prefers_the_chain_up_close() -> void:
+	var boss: Node2D = auto_free(Node2D.new())
+	var chain: Node2D = auto_free(Node2D.new())
+	chain.set_meta(PilsalChainGauge.LEFT, 1.0)
+	boss.position = Vector2(150, 0)
+	chain.position = Vector2(0, 200)
+	assert_object(RangedAim.pick([boss, chain], Vector2.ZERO, 600.0, Vector2.ZERO, 0.0)).is_same(chain)
+	chain.position = Vector2(0, 400)
+	assert_object(RangedAim.pick([boss, chain], Vector2.ZERO, 600.0, Vector2.ZERO, 0.0)).is_same(boss)
+
+
 ## HUD 밑(화면 안쪽 사각 밖)에 서 있어도 안쪽으로는 밀린다.
 func test_push_from_under_the_hud() -> void:
 	var s := PilsalPushPlan.Space.new()
