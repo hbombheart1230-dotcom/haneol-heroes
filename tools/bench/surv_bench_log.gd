@@ -36,6 +36,13 @@ func reset() -> void:
 func write(base: String) -> void:
 	if rows.is_empty():
 		return
+	var m := get_tree().current_scene
+	var sp: EnemySpawner = m.get("spawner") if m and "spawner" in m else null
+	var q: SurvivalQueue = sp.survival if sp else null
+	if q:
+		print("[bench-surv] %s cap %d recall %d frames %d spawned %d spawn_us avg %.0f max %d recalled %d killed %d" % [base.get_file(),
+			SurvivalSpawn.bench_cap, SurvivalSpawn.bench_recall, rows.size(), q.spawned, float(q.spawn_us) / maxi(q.spawned, 1),
+			q.spawn_us_max, q.recalled, q.killed])
 	var f := FileAccess.open(base + "_surv.csv", FileAccess.WRITE)
 	if f == null:
 		return
