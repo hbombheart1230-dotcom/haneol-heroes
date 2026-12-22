@@ -3,8 +3,8 @@ extends GdUnitTestSuite
 
 const DIR := "res://data/combat/pilsal_answer/"
 const FAR := ["kurushima_hook", "murongxi_seals", "soda_keg"]
-## 대장에게 붙어 패는 손이 서는 거리: 가장 큰 대장 몸(구루시마 111) + 근접 절반.
-const HUG := 190.0
+## 대장에게 붙어 패는 손이 서는 거리: 가장 큰 대장 몸(구루시마 111) + 칼이 가장 긴 사임당 230의 절반.
+const HUG := 226.0
 
 
 func _d(id: String) -> PilsalAnswerData:
@@ -17,7 +17,7 @@ func test_hugging_the_boss_is_never_close_enough() -> void:
 		assert_float(d.near_px).override_failure_message(id).is_greater(0.0)
 		assert_float(d.break_seconds).override_failure_message(id).is_greater(0.0)
 		var far := d.min_boss_px * 0.95 if d.min_boss_px > 0.0 else 111.0 + d.hook_gap
-		var hug := HUG if id == "kurushima_hook" else 72.0 + 90.0
+		var hug := HUG if id == "kurushima_hook" else 72.0 + 115.0
 		assert_float(far - hug).override_failure_message(id).is_greater_equal(d.near_px)
 
 
