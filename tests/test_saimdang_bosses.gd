@@ -116,7 +116,7 @@ func test_looks_are_their_own_files() -> void:
 	assert_str((load(SQUIRREL) as EnemyData).sprite_sheet.resource_path).is_equal("res://assets/sprites/mukpodo_squirrel/mukpodo_squirrel.tres")
 
 
-## 12-14 돌진 끝에 남는 것: 죽림공 뛰어 덮치기는 지나가며 양옆 낫질 — 제 띠(낫 그림)가 우두머리 공용 띠보다 먼저, 조금 늦게 닫힌다.
+## 12-14 돌진 끝에 남는 것: 죽림공 뛰어 덮치기는 지나가며 양옆 낫질 — 제 띠(흩날리는 잎)가 우두머리 공용 띠보다 먼저, 조금 늦게 닫힌다.
 ## 줄 앞쪽 비낀 곳·끝 너머·몸 뚫기 길은 남고, 묶기 없음.
 func test_mantis_pounce_reaps_both_sides() -> void:
 	var d := load(MANTIS) as EnemyData
@@ -125,7 +125,9 @@ func test_mantis_pounce_reaps_both_sides() -> void:
 	var m := pounce.marks
 	assert_object(m).is_not_null()
 	assert_int(m.place).is_equal(BossMarkData.Place.FLANKS)
-	assert_object(m.top_vfx).is_not_null()  # 낫 그림
+	assert_bool(m.band_fx).is_true()  # 12-23 main: 낫 그림 → 띠를 채워 흩날리는 잎 (09816863, 영상 확인)
+	assert_object(m.scatter_tex).is_not_null()
+	assert_object(m.top_vfx).is_null()  # 옛 낫 그림이 다시 붙지 않게
 	assert_float(m.strike_delay).is_between(0.2, 0.45)  # 주 공격을 내닫기로 넘긴 뒤 옆에 내려앉으면 맞음
 	assert_float(m.flank_from).is_greater(0.0)  # 우두머리 옆 비낀 길
 	assert_float(pounce.root_time).is_equal(0.0)
