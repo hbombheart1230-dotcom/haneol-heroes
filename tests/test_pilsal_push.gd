@@ -242,6 +242,7 @@ func test_gauge_on_a_real_target() -> void:
 	assert_int(PilsalChainView.crack_of(PilsalChainGauge.left(w))).is_equal(1)
 	assert_int(PilsalChainView.crack_of(1.0)).is_equal(0)
 	w.set_meta(PilsalChainGauge.LEFT, 0.01)
+	w.set_meta(PilsalChainGauge.POOL, d.hit_cap)  # 앞 대가 비운 통이 다시 찬 뒤
 	var shown: Array[int] = []
 	w.health.damaged.connect(func(_e: Node, _t: int, amount: int, _i: int, _m: float, _a: int) -> void: shown.append(amount))
 	w.health.damage(20)

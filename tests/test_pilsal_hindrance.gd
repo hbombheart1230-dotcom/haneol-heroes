@@ -35,9 +35,9 @@ func test_kurushima_typhoon_values() -> void:
 	assert_object(h.rain).is_not_null()  # 돌풍 비·물보라 (12-22 2차)
 	assert_object(h.spray).is_not_null()
 	assert_float(h.tell_at).is_equal_approx(1.0, 0.001)
-	assert_float(h.gust_at[0]).is_equal_approx(2.4, 0.001)  # 12-22 큰 밀기 뒤 달려가는 길에 (예전 1.55·2.85)
+	assert_float(h.gust_at[0]).is_equal_approx(2.35, 0.001)  # 12-22 큰 밀기 뒤 달려가는 길에 (예전 1.55·2.85)
 	assert_float(h.gust_at[1]).is_equal_approx(3.5, 0.001)
-	assert_float(h.push_px).is_equal_approx(160.0, 0.001)
+	assert_float(h.push_px).is_equal_approx(280.0, 0.001)
 	assert_float(h.dash_k).is_equal_approx(0.5, 0.001)
 	assert_bool(h.block_walk).is_true()
 	assert_int(h.follow_level).is_equal(1)  # 어려움·지옥만 따라 돎
@@ -62,7 +62,7 @@ func test_phase_timeline() -> void:
 	assert_int(PilsalHindrance.phase(h, 1.2)).is_equal(P.GATHER)  # 던지는 동안 바람이 모임
 	assert_int(PilsalHindrance.phase(h, 1.6)).is_equal(P.BLAST)  # 박히며 큰 밀기
 	assert_int(PilsalHindrance.phase(h, 1.95)).is_equal(P.LULL)
-	assert_int(PilsalHindrance.phase(h, 2.2)).is_equal(P.TELL)  # 돌풍 0.3초 전 다시 감김
+	assert_int(PilsalHindrance.phase(h, 2.15)).is_equal(P.TELL)  # 돌풍 0.3초 전 다시 감김
 	assert_int(PilsalHindrance.phase(h, 2.6)).is_equal(P.GUST)
 	assert_int(PilsalHindrance.phase(h, 3.0)).is_equal(P.LULL)
 	assert_int(PilsalHindrance.phase(h, 3.3)).is_equal(P.TELL)
