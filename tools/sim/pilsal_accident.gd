@@ -242,6 +242,18 @@ func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 		var sid := (e.get_meta(&"pilsal_still") as Object).get_instance_id()
 		if not _seen.has(sid):
 			_seen[sid] = f
+			var crowd := 0
+			var busy := 0
+			for n in e.get_parent().get_children():
+				if n is Enemy and n != e and not (n as Enemy).health.is_dead():
+					crowd += 1
+					busy += int((n as Enemy).attack != null and (n as Enemy).attack.state == EnemyAttack.State.WINDUP)
+			var warns := 0
+			for h in get_nodes_in_group(StageHazards.GROUP):
+				for k in h.get_children():
+					var clock: Variant = k.get(&"clock")
+					warns += int(clock is HazardClock and (clock as HazardClock).warning())
+			print("[acc-crowd] 창 열림: 졸병 %d 예고중 %d 사건예고 %d" % [crowd, busy, warns])
 		if f - int(_seen[sid]) < 36:
 			return false
 		_spot = "calm %.2f" % float((e.get_meta(&"pilsal_still") as Object).get("calm"))
