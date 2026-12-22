@@ -32,6 +32,9 @@ func before_test() -> void:
 
 func after_test() -> void:
 	TroopLink.override = -1
+	sp.formations.clear()
+	for c in sp.get_children():
+		c.free()
 	BossSim.reset_globals()
 
 

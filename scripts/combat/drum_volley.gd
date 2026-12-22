@@ -27,11 +27,13 @@ static func attach(e: Enemy, d: DrumVolleyData) -> DrumVolley:
 	v.add_to_group(GROUP)
 	e.add_child(v)
 	if TroopLink.signs():
-		(func() -> void:  # 나오는 중엔 부모가 자식을 못 받는다
-			if is_instance_valid(e):
-				TroopLinkLayer.of(e.get_parent())).call_deferred()
+		v._ensure_layer.call_deferred()  # 나오는 중엔 부모가 자식을 못 받는다
 		e.killed.connect(func(_k: Enemy) -> void: TroopLink.on_break(v, true), CONNECT_ONE_SHOT)
 	return v
+
+
+func _ensure_layer() -> void:
+	TroopLinkLayer.of(drummer.get_parent() if is_instance_valid(drummer) else null)
 
 
 ## e 둘레(그 북의 radius 안)에서 살아 있는 북잡이가 북을 치고 있는지 (EnemyData.fire_on_beat).
