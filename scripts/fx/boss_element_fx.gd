@@ -41,7 +41,8 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 		return not ElementStrokeFx.ring(f.fx, s, origin, e.attack.aim_dir, d.radius, d.ring_inner, tier,
 			size_k).is_empty()
 	if d.kind == EnemyAttackData.Kind.PULL:
-		return not ElementStrokeFx.twist(f.fx, s, origin, e.attack.aim_dir, d.length, d.width, tier, size_k).is_empty()
+		return not ElementStrokeFx.twist(f.fx, s, origin, e.attack.aim_dir, d.length, d.width, tier, size_k,
+			e.target if is_instance_valid(e.target) else null).is_empty()
 	if d.kind == EnemyAttackData.Kind.CHARGE and d.length > 1.0:  # 돌진: 띠 끝에서 몸 쪽으로 거꾸로 놓아 몸 → 끝으로 그어짐 (twist 길은 끝 → 원점)
 		var a := e.attack.aim_dir.normalized()
 		var tip := origin + a * d.length * s.radius_k
