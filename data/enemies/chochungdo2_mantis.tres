@@ -98,8 +98,8 @@ strike_delay = 0.3
 ; 12-22 (사용자 "예고와 효과가 안 맞는다"): 네모 띠가 맞는데 잎 고리로 터지던 것 → 띠를 채워 흩날리는 잎
 band_fx = true
 scatter_tex = ExtResource("t_leaf")
-scatter_count = 34
-scatter_size = Vector2(112, 56)
+scatter_count = 40
+scatter_size = Vector2(80, 40)
 
 [sub_resource type="Resource" id="T_pounce"]
 script = ExtResource("2_attack")

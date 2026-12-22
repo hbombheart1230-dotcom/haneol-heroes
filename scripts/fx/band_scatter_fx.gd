@@ -21,7 +21,7 @@ static func bits(length: float, width: float, n: int, size: Vector2) -> Array[Di
 	var out: Array[Dictionary] = []
 	if n <= 0 or length <= size.x or width <= size.x:
 		return out
-	var pad := size.length() * 0.5  # 돌아가도 띠 밖으로 안 나가게
+	var pad := size.x * 0.5  # 돌아가도 띠 밖으로 안 나가게 (조각은 길쭉해 대각선까지 안 봐도 됨 — 넓게 잡으면 가운데로 뭉쳤다)
 	var room := Vector2(maxf(length - pad * 2.0, 1.0), maxf(width - pad * 2.0, 1.0))
 	var rows := maxi(roundi(sqrt(n * room.y / room.x)), 1)
 	var cols := ceili(float(n) / rows)
@@ -31,8 +31,8 @@ static func bits(length: float, width: float, n: int, size: Vector2) -> Array[Di
 		var from := Vector2((u - 0.5) * room.x, (v - 0.5) * room.y)
 		var to := Vector2(minf(from.x + DRIFT * VfxRng.range_f(0.6, 1.0), room.x * 0.5),
 			clampf(from.y + VfxRng.range_f(-18.0, 18.0), -room.y * 0.5, room.y * 0.5))
-		out.append({"at": u * WAVE, "from": from, "to": to, "size": VfxRng.range_f(0.7, 1.0), "rot": VfxRng.range_f(-0.5, 0.5),
-			"spin": VfxRng.range_f(-1.4, 1.4), "life": VfxRng.range_f(LIFE.x, LIFE.y)})
+		out.append({"at": u * WAVE, "from": from, "to": to, "size": VfxRng.range_f(0.7, 1.0), "rot": VfxRng.range_f(-0.4, 0.4),
+			"spin": VfxRng.range_f(-0.8, 0.8), "life": VfxRng.range_f(LIFE.x, LIFE.y)})
 	return out
 
 
