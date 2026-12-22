@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("1_p")
 tex = ExtResource("t")
-size = Vector2(140, 30)
+size = Vector2(150, 42)
 edge = 54.0
 turn = 0.25
 count = 36
