@@ -32,12 +32,16 @@ static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
 		want = d.elite_by_level[clampi(level, 0, d.elite_by_level.size() - 1)]
 	e.set_meta(WANT, want)
 	e.set_meta(CALLED, 0)
-	var heal_time := f.frenzy_invuln if f else d.heal_time
-	if f == null and (d.heal_frac <= 0.0 or d.heal_time <= 0.0):
+	var roll := FrenzyRoll.applies(e)  # 우두머리 뽑기 광폭 (12-20): 외침 동안 refill_to까지 고르게 채움, 틀 없으면 외침 unframed_roar초
+	var heal_time := f.frenzy_invuln if f else (FrenzyRoll.data().unframed_roar if roll else d.heal_time)
+	if not roll and f == null and (d.heal_frac <= 0.0 or d.heal_time <= 0.0):
 		_call_elite(e, d)  # 채우기 없이 바로 첫 정예
 		_call_mids(e, d)
 		return
-	if f:
+	if roll:
+		e.set_meta(ROAR, {"left": heal_time, "per_s": FrenzyRoll.per_s(e.health.current, e.health.max, FrenzyRoll.data().refill_to, heal_time), "acc": 0.0})
+		e.set_meta(REFILL, {"from": e.health.percent(), "age": 0.0})
+	elif f:
 		e.set_meta(ROAR, {"left": heal_time, "per_s": 0.0, "acc": 0.0})  # 보스 틀: 채우기 없음
 	else:
 		e.set_meta(ROAR, {"left": heal_time, "per_s": d.heal_frac * e.health.max / heal_time, "acc": 0.0})

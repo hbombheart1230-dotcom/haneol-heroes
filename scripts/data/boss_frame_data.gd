@@ -243,9 +243,13 @@ extends Resource
 @export var frenzy_hold_extra: float = -1.0
 ## 참이면 돌아온 뒤에도 BossFrenzyData.shove_every초마다 밀고 당기기 (거짓 = 돌아온 뒤 한 번만, 19.2).
 @export var frenzy_shove_repeat: bool = false
-## 돌아온 뒤 공격 기다림(회복·쿨·이어치기 틈, AttackWaits) 배율·이동 속도 배율. 12-22: 예고는 그대로라 기다림 0.78 ≈ 간격 × 0.85.
-@export var frenzy_cooldown_mult: float = 0.78
-@export var frenzy_speed_mult: float = 1.15
+## 돌아온 뒤 공격 기다림(회복·쿨·이어치기 틈, AttackWaits) 배율·이동 속도 배율. 12-22 광폭 뽑기: 간격 ×0.75·걷기 ×1.35
+## (예고는 그대로라 기다림 0.62 ≈ 간격 × 0.75).
+@export var frenzy_cooldown_mult: float = 0.62
+@export var frenzy_speed_mult: float = 1.35
+## 기다림 바닥 (보통 대비): 고른 빠르기 단계 기다림 곱(gap_mult) × 광폭 기다림 곱이 이 밑으로 안 내려간다 —
+## '아주 빠르게'(0.66) × 0.62 = 0.41 → 0.45로 (두 번 곱해 너무 빠르지 않게, 12-22).
+@export var frenzy_wait_floor: float = 0.45
 ## 광폭 막대 테두리·'광폭' 글자 색 (Codex 12-09 "금빛이 상태·게이지·장식에 겹쳐 쓰임" — 금빛은 무력화만). 한지빛 먹.
 @export var frenzy_bar_color: Color = Color(0.93, 0.9, 0.84)
 ## 그로기 동안 맞음 번쩍임 세기 (1 = 그대로). 앞 절반만 번쩍 (짧게).

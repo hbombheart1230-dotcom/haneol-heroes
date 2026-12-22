@@ -19,6 +19,7 @@ static func apply(e: Enemy) -> void:
 		e.move_speed *= e.speed_mult * (e.affix.speed_mult if e.affix else 1.0)
 		e.health.max = maxi(roundi(data.max_hp * e.hp_mult * (e.affix.hp_mult if e.affix else 1.0)), 1)
 		e.health.current = e.health.max
+		FrenzyRoll.setup(e)  # 우두머리 광폭 시작 뽑기: 총량 고정 체력·문턱 멈춤 (12-22)
 		_attack(e, data)
 		var melee := data.preferred_range <= 0.0 and not data.is_boss and not data.is_elite
 		e.brain = EnemyBrain.new(Enemy.AI, data.behaviour, e._seed_id(), melee)

@@ -7,6 +7,7 @@ extends RefCounted
 
 
 static func on_damaged(e: Enemy, applied: int) -> void:
+	FrenzyRoll.hold(e)  # 광폭 전: 문턱 아래로 못 내려감 (다른 체력 문턱보다 먼저, 12-22)
 	var feel := Feedback.feel_data()
 	BossFlash.hit(e, feel.flash_time)  # 대장급은 짧게·실제 시간·끝난 뒤 쉼 (BossFlashData)
 	e._last_damage = applied

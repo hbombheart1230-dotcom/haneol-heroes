@@ -22,9 +22,15 @@ static func on(e: Enemy) -> bool:
 static func check(e: Enemy, hp_frac: float) -> bool:
 	var d := data_of(e)
 	var f := BossFrame.of(e)
-	if d == null or on(e) or (hp_frac > f.frenzy_at if f else hp_frac >= d.hp_frac):  # 문턱 "아래" (정확히 25%는 아직), 보스 틀은 frenzy_at 이하 (단계 넘김과 같은 타)
+	if d == null or on(e):
+		return false
+	if FrenzyRoll.applies(e):  # 우두머리: 싸움마다 뽑은 문턱 (10~50%, 사용자 12-20·12-22), 그 이하에서
+		if hp_frac > FrenzyRoll.line(e):
+			return false
+	elif hp_frac > f.frenzy_at if f else hp_frac >= d.hp_frac:  # 문턱 "아래" (정확히 25%는 아직), 보스 틀은 frenzy_at 이하 (단계 넘김과 같은 타)
 		return false
 	e.set_meta(META, true)
+	FrenzyRoll.on_frenzy(e)  # 이제 죽을 수 있다 (문턱 멈춤 끝)
 	GiantForm.start(e)  # 거인 변신 (BossFeelData.giant_form, 외침과 같이 조짐 → 변신 → 충격파): 공격 목록 갈아 끼우기보다 먼저 (거인 넓이)
 	if e.attack:
 		if e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining():  # 예고·회복 중인 공격은 끊지 않고 끝까지 (만주 멈춤, 메인 결정 가): READY에서 갈아 끼운다
@@ -90,9 +96,15 @@ static func phase_swapped(e: Enemy) -> void:
 static func tuned_for(e: Enemy, list: Array) -> Array:
 	var f := BossFrame.of(e)
 	if f:
-		var m := f.frenzy_cooldown_mult
+		var m := wait_mult(f.frenzy_cooldown_mult, f.frenzy_wait_floor, BossSpeed.chosen())
 		return GiantForm.reach_list(e, AttackWaits.list(list, m, m))
 	return GiantForm.reach_list(e, tune(with_skill(list, e), data_of(e), e.difficulty_mode))
+
+
+## 순수: 광폭 기다림 곱 — 고른 단계의 기다림 곱 × 이것이 floor_k 밑이면 올린다 (단계 없으면 그대로).
+static func wait_mult(m: float, floor_k: float, level: BossSpeedData) -> float:
+	var lv := level.gap_mult if level else 1.0
+	return maxf(m, floor_k / maxf(lv, 0.01))
 
 
 ## 광폭 새 기술 (BossFrenzyData.add_tag): 목록에 뽑기 묶음의 그 꼴 기술을 더한 사본 (없거나 이미 있으면 그대로).
