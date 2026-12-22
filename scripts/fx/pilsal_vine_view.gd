@@ -2,19 +2,21 @@ class_name PilsalVineView
 extends Node2D
 ## 묵포공 '덩굴 그리기' 그림 (12-23, PilsalVineAnswer): 흐린 밑그림 한 줄이 그어짐 → 걸은 마디에 젖은 먹이 차올라 짙은 풀빛으로 마르고 잎·덩굴손이 돋음
 ## → 다 이으면 줄기가 땅에서 들려 꿈틀대고 → 묵포공에게 채찍처럼 날아가 앞뒤로 세 바퀴 휘감아 죈다. 못 이으면 누렇게 시듦.
-## 모두 코드로 긋는 붓 획 (BrushRibbons, 층마다 그리기 한 번). 보라·금·빨강 없음 (도토리 예고 원만 적 예고 그대로).
+## 모두 코드로 긋는 붓 (줄기·덩굴손 BrushRibbons, 잎 VineSprouts 메시 — 층마다 그리기 두 번). 보라·금·빨강 없음 (도토리 예고 원만 적 예고 그대로).
 
 const ACORN := preload("res://assets/vfx/enemy/mukpo_hero/acorn.png")
 const PAPER := Color(0.95, 0.92, 0.8)
 const CHAR := Color(0.07, 0.08, 0.06)
-const WET := Color(0.02, 0.035, 0.03)
-const DRY := Color(0.07, 0.2, 0.08)
-const SHEEN := Color(0.32, 0.5, 0.2)
+const WET := Color(0.01, 0.015, 0.015)
+const DRY := Color(0.035, 0.1, 0.055)
+const STRAND := Color(0.08, 0.19, 0.095)  ## 줄기를 감고 도는 가는 가닥
+const SHEEN := Color(0.3, 0.46, 0.2)
 const WITHER := Color(0.36, 0.29, 0.17)
 const SKETCH_SEC := 0.55
-const LEAF_EVERY := 3
+const LEAF_EVERY := 5
+const LEAF_PX := 76.0
 const COILS := 3.0
-const COIL := Vector2(84.0, 26.0)  ## 감는 반지름 (옆, 앞뒤로 눌림)
+const COIL := Vector2(80.0, 26.0)  ## 감는 반지름 (옆, 앞뒤로 눌림)
 const COIL_H := Vector2(6.0, 150.0)  ## 감는 높이 (발 → 어깨)
 
 var a: PilsalVineAnswer
@@ -32,6 +34,8 @@ var _top: Node2D
 var _brush := BrushRibbons.new()
 var _live := PackedVector2Array()  # 살아난 뒤 마디 자리
 var _front := PackedFloat32Array()  # 1 = 몸 앞
+var _leaves: Array[MultiMeshInstance2D] = []  # 바닥(몸 뒤) · 몸 앞
+var _outlines: MultiMeshInstance2D
 
 
 static func make(ans: PilsalVineAnswer) -> PilsalVineView:
@@ -55,6 +59,9 @@ func _ready() -> void:
 	_top.z_as_relative = false
 	_top.z_index = 17  # 어둠·범위 고리 위
 	_top.draw.connect(_draw_top)
+	var n := maxi(cells.size() / LEAF_EVERY, 1)
+	_outlines = VineSprouts.leaves(self, VineSprouts.outline_mesh(), n)
+	_leaves = [VineSprouts.leaves(self, VineSprouts.leaf_mesh(), n), VineSprouts.leaves(_top, VineSprouts.leaf_mesh(), n)]
 	add_child(_top)
 
 
@@ -94,6 +101,7 @@ func _process(delta: float) -> void:
 			return
 	if _t >= _wake_at:
 		_move_live()
+	_grow_leaves()
 	queue_redraw()
 	_top.queue_redraw()
 
@@ -132,11 +140,16 @@ func _draw() -> void:
 			TelegraphPaint.circle(self, d["at"], a.data.acorn_px, k, k > 0.85, true, true, 1.7, false)
 
 
-## 흐린 밑그림: 한지빛 번진 획 위에 끊기는 숯 선. 아직 안 찬 데로 밝은 빛이 한 번씩 훑고 지나가 그을 길을 보인다.
+## 밑그림이 그어진 마디 수 (가까운 끝부터 먼 끝으로).
+func _shown() -> float:
+	return cells.size() * (1.0 - pow(1.0 - clampf(_t / SKETCH_SEC, 0.0, 1.0), 2.0))
+
+
+## 흐린 밑그림: 한지빛 번진 획 위에 굵기가 흔들리는 숯 선 (잎도 둘레만). 아직 안 찬 데로 짙은 붓기운이 한 번씩 훑고 지나가 그을 길을 보인다.
 func _sketch() -> void:
 	var f := _fade() if _end >= 0.0 else 1.0
 	var n := cells.size()
-	var shown := n * (1.0 - pow(1.0 - clampf(_t / SKETCH_SEC, 0.0, 1.0), 2.0))
+	var shown := _shown()
 	var run := fposmod(_t * 46.0, n + 26.0) - 6.0
 	var p := _hero()
 	var glow := PackedFloat32Array()
@@ -147,56 +160,96 @@ func _sketch() -> void:
 		var on := clampf(shown - i, 0.0, 1.0)
 		var lit := maxf(1.0 - absf(i - run) / 6.0, 0.0)
 		if p:
-			lit = maxf(lit, 0.8 * (1.0 - smoothstep(60.0, 190.0, cells[i].distance_to(p.global_position))))  # 발 앞 몇 마디는 밝게
+			lit = maxf(lit, 0.8 * (1.0 - smoothstep(60.0, 190.0, cells[i].distance_to(p.global_position))))  # 발 앞 몇 마디는 또렷하게
 		var full := _born[i] < INF
-		glow.append((44.0 if full else 34.0 + 10.0 * lit) * _press(i) * on)
-		c1.append(Color(PAPER, (0.62 if full else 0.3 + 0.45 * lit) * f))
-		ink.append(8.0 * on * clampf(0.75 + 0.6 * sin(i * 1.9) + 0.4 * sin(i * 0.7), 0.0, 1.0))
-		c2.append(Color(CHAR, 0.0 if full else 0.6 * f))
+		glow.append((34.0 if full else 30.0 + 12.0 * lit) * _press(i) * on)
+		c1.append(Color(PAPER, (0.5 if full else 0.42 + 0.35 * lit) * f))
+		ink.append((9.0 + 5.0 * lit) * on * (0.8 + 0.35 * sin(i * 1.9) + 0.2 * sin(i * 0.7)))
+		c2.append(Color(CHAR, 0.0 if full else (0.58 + 0.3 * lit) * f))
 	_brush.ribbon(cells, glow, c1)
 	_brush.ribbon(cells, ink, c2)
 
 
-## 찬 줄기 + 잎·덩굴손. side: -1 = 다, 0 = 몸 뒤 마디만, 1 = 몸 앞 마디만.
+## 찬 줄기 + 감는 가닥 + 덩굴손. side: -1 = 다, 0 = 몸 뒤 마디만, 1 = 몸 앞 마디만.
 func _stem(at: PackedVector2Array, side: float) -> void:
 	var f := _fade()
 	var n := at.size()
 	if n < 2:
 		return
-	var wilt := 1.0 - f if _end >= 0.0 and not _won else 0.0
+	var wilt := _wilt()
 	var live := side >= 0.0
+	var twist := PackedVector2Array()
+	var shine_at := PackedVector2Array()
 	var edge := PackedFloat32Array()
 	var body := PackedFloat32Array()
+	var strand := PackedFloat32Array()
 	var shine := PackedFloat32Array()
 	var ce := PackedColorArray()
 	var cb := PackedColorArray()
+	var ct := PackedColorArray()
 	var cs := PackedColorArray()
 	for i in n:
 		var age := _t - _born[i] if _born[i] < INF else -1.0
 		var here := age >= 0.0 and (not live or is_equal_approx(_front[i], side))
-		var grow := _back(age / 0.22) if here else 0.0
-		var w := 30.0 * _press(i) * grow * (1.0 - 0.5 * wilt) * (1.15 if live else 1.0)
+		var w := 22.0 * _press(i) * (_back(age / 0.22) if here else 0.0) * (1.0 - 0.5 * wilt) * (1.15 if live else 1.0)
 		var dry := smoothstep(0.12, 0.6, age)
+		var across := (at[mini(i + 1, n - 1)] - at[maxi(i - 1, 0)]).orthogonal().normalized()
+		twist.append(at[i] + across * w * 0.36 * sin(i * 0.8))
+		shine_at.append(at[i] - across * w * 0.18)
 		edge.append(w + (6.0 if here and live else 0.0))
 		body.append(w)
-		shine.append(w * 0.24 * dry)
-		ce.append(Color(PAPER, 0.75 * f))
+		strand.append(w * 0.32 * dry)
+		shine.append(w * 0.18 * dry)
+		ce.append(Color(PAPER, 0.7 * f))
 		cb.append(Color(WET.lerp(DRY, dry).lerp(WITHER, wilt), f))
-		cs.append(Color(SHEEN.lerp(WITHER, wilt), 0.75 * f))
+		ct.append(Color(STRAND.lerp(WITHER, wilt), f))
+		cs.append(Color(SHEEN.lerp(WITHER, wilt), 0.7 * f))
 	if live:
 		_brush.ribbon(at, edge, ce)
 	_brush.ribbon(at, body, cb)
-	_brush.ribbon(at, shine, cs)
-	for i in range(2, n - 1, LEAF_EVERY):
-		if _born[i] == INF or (live and not is_equal_approx(_front[i], side)):
+	_brush.ribbon(shine_at, shine, cs)
+	_brush.ribbon(twist, strand, ct)
+	for k in n / LEAF_EVERY:
+		var i := _leaf_cell(k)
+		if i < 2 or _born[i - 1] == INF or (live and not is_equal_approx(_front[i], side)):
 			continue
-		var age := _t - _born[i]
+		var s := 1.0 if k % 2 == 0 else -1.0
+		var dir := (at[i] - at[i - 2]).normalized().rotated(-0.8 * s + _sway(k))
+		VineSprouts.tendril(_brush, at[i - 1], dir, -s, 40.0, clampf((_t - _born[i - 1] - 0.1) / 0.4, 0.0, 1.0) * f, Color(DRY.lerp(WITHER, wilt), f))
+
+
+func _wilt() -> float:
+	return 1.0 - _fade() if _end >= 0.0 and not _won else 0.0
+
+
+func _leaf_cell(k: int) -> int:
+	return mini(k * LEAF_EVERY + 3, cells.size() - 2)
+
+
+func _sway(k: int) -> float:
+	return 0.07 * sin(_t * 2.6 + k * 1.7) + (0.3 * sin(_t * 21.0 + k * 2.0) if _t >= _wake_at else 0.0)
+
+
+## 잎: 밑그림 땐 둘레만, 줄기가 차면 톡 돋고, 휘감는 동안 몸 앞·뒤 층으로 나뉜다.
+func _grow_leaves() -> void:
+	var live := _t >= _wake_at
+	var at := _live if live else cells
+	var f := _fade()
+	var wilt := _wilt()
+	for k in _outlines.multimesh.instance_count:
+		var i := _leaf_cell(k)
+		var s := 1.0 if k % 2 == 0 else -1.0
 		var dir := (at[i + 1] - at[i - 1]).normalized()
-		var s := 1.0 if (i / LEAF_EVERY) % 2 == 0 else -1.0
-		var sway := 0.1 * sin(_t * 3.0 + i) + (0.35 * sin(_t * 21.0 + i * 2.0) if live else 0.0)
-		VineSprouts.tendril(_brush, at[i], dir.rotated(-0.8 * s + sway), -s, 34.0, clampf((age - 0.1) / 0.4, 0.0, 1.0) * f, Color(DRY.lerp(WITHER, wilt), f))
-		var big := 0.8 + 0.35 * absf(sin(i * 2.7))
-		VineSprouts.leaf(_brush, at[i] + dir.orthogonal() * s * 6.0, dir.rotated(1.05 * s + sway), 50.0 * big * (1.0 - 0.4 * wilt), _back((age - 0.14) / 0.3) if age > 0.14 else 0.0, f)
+		var root := at[i] + dir.orthogonal() * s * 5.0
+		var out := dir.rotated(1.05 * s + _sway(k))
+		var px := LEAF_PX * (0.8 + 0.3 * absf(sin(k * 2.7))) * (0.72 if live else 1.0)
+		var full := _born[i] < INF
+		VineSprouts.put(_outlines, k, root, out, px, 0.0 if full or live else clampf(_shown() - i, 0.0, 1.0) * f)
+		var age := _t - _born[i] - 0.14 if full else -1.0
+		var grow := _back(age / 0.3) * (1.0 - 0.35 * wilt) if age > 0.0 else 0.0
+		var front := live and _front[i] > 0.5
+		VineSprouts.put(_leaves[0], k, root, out, 0.0 if front else px * grow, f * (1.0 - 0.5 * wilt))
+		VineSprouts.put(_leaves[1], k, root, out, px * grow if front else 0.0, f)
 
 
 ## 살아난 뒤 마디 자리: 먼저 줄기를 따라 들썩임이 달리고, 이어 끝부터 묵포공에게 날아가 앞뒤로 휘감고 마지막에 죈다.
