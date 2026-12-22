@@ -12,7 +12,10 @@ extends RefCounted
 ##     (모용희·갈로한·묵포공: 고리에 맞은 자리가 대장 바로 곁 64~187px, 한 외침에 3번 넘게).
 ## 1·2는 '일'마다 한 번 굴린다: 놓침 = 손의 miss (놓치면 그 일은 못 본 것 — 옛 고리 피하기도 안 함), 알아채는 시간 = 손의 react 범위.
 ## 나머지 장치(포격 줄·사건·화약통·도화선·보이는 장판)는 예전 그대로 (StageSim._dodge_hazard).
-const VER := 3
+## 12-23 메인 결정: 세 번 돌려도 미리 적은 기대(소다 human 바닥 피해 10 이하)에 못 미쳐 기본은 끈다 = '봇 2판 + 바닥 셈' (ver=2). HH_BOT_FLOOR=1에서만 켠다 (ver=3).
+## 광폭 고리 피해는 봇이 실제 사람보다 많이 맞는 '알려진 부풀림'으로 표에 적는다 (문서 18절).
+static var ON: bool = OS.get_environment("HH_BOT_FLOOR") == "1"
+static var VER: int = 3 if ON else 2
 const MARGIN := 25.0  ## 띠에서 이만큼 더 떨어져 선다 [짐작]
 const THROUGH_MIN := 40.0  ## 띠 안쪽 안전한 곳의 반지름이 이보다 작으면 안쪽은 없다고 본다 [짐작]
 
@@ -47,6 +50,9 @@ static func reset() -> void:
 ## 매 틱 (BotDecision, 피하는 손만): 바닥 때문에 움직였으면 true.
 static func tick(bot: StageSim, boss: Enemy, now: float) -> bool:
 	keep_out = false
+	moving = false
+	if not ON:
+		return bot._extra_dodge()
 	if c.is_empty():
 		reset()
 	bot.ring_by_bot = true
@@ -61,7 +67,7 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> bool:
 ## 대장에 붙으러 걸을 방향 dir을 바닥을 보고 고친다: 한 걸음 앞이 보이는 장판·타는 칸·고리 띠면 옆으로 (50도·90도, 한 번 고른 쪽 유지), 없으면 ZERO (선다).
 ## 지금 이미 바닥 위면 그대로 (나가는 것은 SimFloor·위의 일).
 static func safe_dir(p: Player, dir: Vector2) -> Vector2:
-	if dir == Vector2.ZERO or not p.is_inside_tree() or c.is_empty():
+	if not ON or dir == Vector2.ZERO or not p.is_inside_tree() or c.is_empty():
 		return dir
 	var tree := p.get_tree()
 	var pos := p.global_position
