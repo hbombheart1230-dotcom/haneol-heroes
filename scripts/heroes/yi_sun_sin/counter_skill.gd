@@ -256,7 +256,7 @@ func blades(ctx: SkillContext, n: int = -1, look_k: float = 1.0) -> int:
 			pr.damage = blade_damage
 			pr.knockback = blade_push
 			pr.size_scale = 1.3
-			if blade_art:  # 작은 물결 날 (해일검기 물결 그림)
+			if blade_art:  # 가늘고 짧은 먹 검기 한 획 + 흰 붓결 심 (사용자 12-22 "물방울 덩어리 별로": 물마루 그림 뺌)
 				pr.art = blade_art
 				pr.art_size = blade_art_size * Vector2(1.0, look_k * (0.85 if count > 2 and (i == 0 or i == count - 1) else 1.0))  # 양 끝은 가늘게 (가운데 전진 강조)
 				pr.wave_style = true

@@ -29,6 +29,9 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER }
 ## 세로 화면은 옆 260px이면 화면 밖 → 구루시마 30 (옆 130·뒤 225, 화면 안이고 평타는 안 닿음, 12-17 v3).
 @export var land_angle: float = 90.0
 @export var chain_frac: float = 0.25
+## HOOK 사슬 끊는 데 '붙어서 치는 시간' (초, PilsalChainGauge). 0 = target 체력대로 · 한 대가 깎을 수 있는 몫 상한.
+@export var break_seconds: float = 0.0
+@export_range(0.05, 1.0) var hit_cap: float = 0.34
 @export var count: int = 3
 ## SEALS: 몸 그림 반지름 × ring_mult + ring_px 둘레. FAR: 전장 가운데 둘레 far_px (첫째는 우두머리 반대쪽, BossFlagFar.points).
 @export var ring_mult: float = 1.15
@@ -42,6 +45,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER }
 @export var time: float = 4.0
 ## 난이도 단계별 답 창 (0 보통·1 어려움·2 지옥). 비었거나 모자라면 time (12-17 와키: 20·16·13).
 @export var time_by_level: PackedFloat32Array = PackedFloat32Array()
+## 켜면 time_by_level을 고른 난이도로 읽는다 (끄면 똑똑함 단계 = 지도 걸음 + 난이도 덤: 2장 보통도 1이 된다).
+@export var time_by_mode: bool = false
 ## 큰 필살 답 창 동안 대장 원소가 답 가는 길을 늦춤 (12-22 설계 docs/design/boss_pilsal_hindrance.md). 비우면 없음 (지금 그대로).
 @export var hindrance: PilsalHindranceData
 

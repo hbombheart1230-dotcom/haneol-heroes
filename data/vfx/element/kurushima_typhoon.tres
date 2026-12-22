@@ -19,9 +19,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookbite.png" id="t_bite"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_crescent.png" id="t_cres"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_mark.png" id="t_mark"]
-[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/geyser.png" id="o_geyser"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/atlas_sea.png" id="o_sea"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/slash.png" id="o_slash"]
@@ -55,24 +52,26 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-width_px = 160.0
+width_px = 130.0
 radius_k = 0.95
-sweep_k = 1.0
+sweep_k = 0.95
 tail_w = 0.55
 tip_w = 0.3
 tint = Color(1, 1, 1, 0.95)
-grow = 1.2
+grow = 1.0
+under_bodies = true
+fit_edge = true
 start_k = 0.0
-draw_on = 0.24
-hold = 0.42
-dry = 0.3
+draw_on = 0.14
+hold = 0.05
+dry = 0.13
 thin_to = 0.8
 strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
 echo_delay = 0.05
 echo_width_k = 0.6
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(70, 22)
-dust_by_tier = PackedInt32Array(4, 4, 6, 6, 8)
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 3)
 dust_tint = Color(0.78, 0.84, 0.76, 0.9)
 
 [sub_resource type="Resource" id="Hook"]
@@ -162,17 +161,6 @@ decal_layers = 1
 ink_shadow = Color(0.05, 0.07, 0.05, 0.55)
 ink_shadow_size = 1.05
 
-[sub_resource type="Resource" id="V_cres"]
-script = ExtResource("3_vfx")
-decal = ExtResource("t_cres")
-paint_sweep = 0.8
-paint_from = -0.4
-glow = 0.2
-glow_color = Color(0.24, 0.3, 0.23, 1)
-decal_layers = 1
-ink_shadow = Color(0.05, 0.07, 0.05, 0.75)
-ink_shadow_size = 1.05
-
 [sub_resource type="Resource" id="V_cannon"]
 script = ExtResource("3_vfx")
 decal = ExtResource("t_cannon")
@@ -185,42 +173,6 @@ decal_layers = 1
 ink_shadow = Color(0.05, 0.07, 0.05, 0.55)
 ink_shadow_size = 1.05
 
-[sub_resource type="Resource" id="LateInk"]
-script = ExtResource("3_vfx")
-count = 0
-gold_ring = false
-decal = ExtResource("t_mark")
-decal_size = 300
-decal_grow = 1.1
-decal_time = 1.2
-decal_fade_in = 0.08
-decal_layers = 1
-art_fill = 0.9
-
-[sub_resource type="Resource" id="LateStack"]
-script = ExtResource("4_stack")
-layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
-delays = PackedFloat32Array(0.45)
-sizes = PackedFloat32Array(1.0)
-
-[sub_resource type="Resource" id="NowInk"]
-script = ExtResource("3_vfx")
-count = 0
-gold_ring = false
-decal = ExtResource("t_mark")
-decal_size = 260
-decal_grow = 1.1
-decal_time = 0.5
-decal_fade_in = 0.08
-decal_layers = 1
-art_fill = 0.9
-
-[sub_resource type="Resource" id="NowStack"]
-script = ExtResource("4_stack")
-layers = Array[ExtResource("3_vfx")]([SubResource("NowInk")])
-delays = PackedFloat32Array(0.12)
-sizes = PackedFloat32Array(1.0)
-
 [resource]
 script = ExtResource("1_set")
 element = &"typhoon"
@@ -230,30 +182,18 @@ slam = SubResource("Blast")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 art_layers = true
-fan_fill = PackedFloat32Array(0.3, 0.6)
-fan_fill_hard = PackedFloat32Array(0.25)
-fan_fill_size = 0.85
-fan_fill_tilt = 0.25
-fan_fill_reach = 1.5
-fan_late = SubResource("LateStack")
-late = SubResource("NowStack")
-late_k = 0.6
-late_moves = PackedStringArray("뱃칼 베기")
+; 12-22 (멈춰 있는 큰 초승달, 판정 끝의 1.40배): 뱃칼 초승달과 그 곁 채움·뒤 자국을 뺌 (영웅보다 큰 검은 초승달이 0.8초 넘게 머물렀다) — 비바람 획 한 번 0.32초만
 art_size_mul = {
 ExtResource("o_cannon"): 1.7,
-ExtResource("o_slash"): 1.5,
-ExtResource("o_hook"): 1.5,
-ExtResource("o_bite"): 1.4
+ExtResource("o_hook"): 1.5
 }
 art_life_mul = {
-ExtResource("o_cannon"): 1.4,
-ExtResource("o_slash"): 1.3,
-ExtResource("o_bite"): 1.3
+ExtResource("o_cannon"): 1.4
 }
 art_swap = {
 ExtResource("o_geyser"): SubResource("V_whirl"),
 ExtResource("o_sea"): null,
-ExtResource("o_slash"): SubResource("V_cres"),
+ExtResource("o_slash"): null,
 ExtResource("o_ground"): null,
 ExtResource("o_cannon"): SubResource("V_cannon"),
 ExtResource("o_hook"): SubResource("V_hook"),

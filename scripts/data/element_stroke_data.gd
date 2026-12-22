@@ -22,6 +22,10 @@ extends Resource
 @export var draw_on: float = 0.24
 ## 굵기 1.0 → grow (사임당 1.35, ease-out) — 그어지는 동안 자라 칼 닿은 박자에 가장 굵고, 그 뒤 그대로.
 @export var grow: float = 1.35
+## 켜면 부채 획을 몸 아래(기술 그림 층, CombatFeelData.skill_art_z)에 그린다 — 굵은 획이 영웅을 덮지 않게 (갈다합·모용희 12-22). 끄면 지금대로 몸 위.
+@export var under_bodies: bool = false
+## 켜면 부채 획의 바깥 가장자리가 판정 끝에서 멈춘다: 다 굵어진 폭의 반만큼 안으로 (구루시마 뱃칼 12-22). 폭은 반지름의 절반까지. 끄면 radius_k대로.
+@export var fit_edge: bool = false
 ## 나올 때 이미 칠해진 몫 (칼 닿는 순간 획이 거의 다 보이게 — 순신 정점 붓 터짐 splash_start와 같은 뜻, Codex 12-20).
 @export var start_k: float = 0.0
 @export var hold: float = 0.14

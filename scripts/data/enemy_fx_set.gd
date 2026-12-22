@@ -56,6 +56,8 @@ func element_set() -> BossElementSet:
 ## 맞는 순간 세기 배율 (단계 '지금'이면 1).
 ## 공격 제 그림(EnemyAttackData.*_vfx) 중 영웅급 단계에서만 쓰는 것 (시마즈 판자·소다 항아리 고리 등). 다른 단계면 벌 칸으로.
 @export var hero_only: Array[SkillVfxData] = []
+## 띠 표시(BossMarkData.band_fx)에 그을 띠 그림. 비면 그 적 원소의 붓 획, 그것도 없으면 벌의 돌진·찌르기·끌기 띠 (BandMarkFx).
+@export var band_vfx: SkillVfxData
 ## 군대 색 (공용 기술 그림 MoveVfxTable을 물들이는 띠, data/vfx/ramp/army_*.tres: 왜군 보라·북방 청록·초충도 풀빛 — 먹 → 짙은 색 → 색 → 옅은 색 → 흰, 빨강·금 없음).
 ## 비면 기술 그림은 회색 그대로.
 @export var move_ramp: VfxRamp

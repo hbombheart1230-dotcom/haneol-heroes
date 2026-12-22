@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_mark_snow.tres" id="hv_gal_mark"]
 [ext_resource type="Resource" path="res://data/enemies/intro/jurchen_chieftain.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
@@ -100,10 +101,12 @@ count = 7
 spread = 240.0
 radius = 70.0
 strike_delay = 0.35
+top_vfx = ExtResource("hv_gal_mark")
+top_floor = true
 
 [sub_resource type="Resource" id="Ju_ring"]
 script = ExtResource("2_attack")
-strike_vfx = ExtResource("hv_gal_ring")
+
 kind = 0
 move_name = "사냥 고리"
 move_rank = 1
@@ -190,10 +193,12 @@ script = ExtResource("bb_boss_mark_data")
 count = 8
 spread = 215.0
 radius = 65.0
+top_vfx = ExtResource("hv_gal_mark")
+top_floor = true
 
 [sub_resource type="Resource" id="Beat_ring2"]
 script = ExtResource("2_attack")
-strike_vfx = ExtResource("hv_gal_ring")
+
 kind = 0
 anim = &"attack"
 live_anim = &"l1_attack"
@@ -216,10 +221,12 @@ script = ExtResource("bb_boss_mark_data")
 count = 8
 spread = 300.0
 radius = 70.0
+top_vfx = ExtResource("hv_gal_mark")
+top_floor = true
 
 [sub_resource type="Resource" id="Beat_ring1"]
 script = ExtResource("2_attack")
-strike_vfx = ExtResource("hv_gal_ring")
+
 kind = 0
 anim = &"attack"
 live_anim = &"l1_attack"

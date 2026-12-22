@@ -90,6 +90,10 @@ func test_difficulty_not_ready_closes_after_buying_and_says_what_to_win() -> voi
 	_buy(sel)
 	assert_bool(sel.purchase_panel.visible).is_false()
 	assert_str(sel.notice).contains("보통으로 이긴 전장")
+	var hard := DifficultyList.get_default().entry(&"hard")  # 샀어도 조건 전이면 열리지 않는다
+	assert_bool(DifficultyUnlock.is_open(hard, _hero("yi_sun_sin"), _hero("yi_sun_sin"), sel.progress)).is_false()
+	sel.press(-4)
+	assert_bool(sel.purchase_panel.visible).is_false()  # 산 사람에게 구매 창은 다시 안 나온다
 
 
 func test_owner_and_rules_off_never_see_the_panel() -> void:

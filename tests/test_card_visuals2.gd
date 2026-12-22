@@ -16,6 +16,8 @@ func test_band_width_follows_hit_width() -> void:
 func test_radial_blades_have_art_inside_their_hit() -> void:
 	var c := YI.kit.counter as CounterSlashSkill
 	assert_object(c.blade_art).is_not_null()
+	assert_str(c.blade_art.resource_path).ends_with("blade_streak.png")  # 물마루 덩이 그림 금지 (12-22)
+	assert_float(c.blade_art_size.y).is_less_equal(40.0 / 3.0)  # 예전 폭(40)의 1/3 아래
 	assert_float(c.blade_art_size.y * 0.5 * 1.3).is_less_equal(12.0 * 1.3 + 22.0)  # 판정 원 + 적 몸 안
 
 

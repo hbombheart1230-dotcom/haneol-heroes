@@ -153,7 +153,7 @@ func test_new_art_weight_layers() -> void:
 			assert_int(src.decal_layers).is_equal(0)  # 원본은 그대로
 			assert_float(src.ink_shadow.a).is_equal_approx(0.4, 0.001)
 			seen += 1
-		assert_int(seen).override_failure_message(p).is_equal(5)
+		assert_int(seen).override_failure_message(p).is_equal(4 if p.contains("kurushima") else 5)  # 구루시마 뱃칼 초승달은 뺌 (12-22)
 
 
 ## 12-22 효과 볼륨: 크기·시간 배율 — 열쇠 있는 그림만, 없는 세트는 그대로.

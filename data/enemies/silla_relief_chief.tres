@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_arrow_hit.tres" id="hv_osh_hit"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_ripple_ring.tres" id="hv_ripple_ring"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Resource" path="res://data/enemies/intro/silla_relief_chief.tres" id="intro_card"]
@@ -26,7 +27,6 @@
 
 [ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_fx.tres" id="fx_oshiwake"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_wall.tres" id="hv_osh_wall"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_arrows.tres" id="hv_osh_arrows"]
 [sub_resource type="Resource" id="W_spear_read_follow"]
 script = ExtResource("2_attack")
 kind = 6
@@ -178,10 +178,12 @@ script = ExtResource("9_mark")
 count = 8
 spread = 200.0
 radius = 65.0
+top_vfx = ExtResource("hv_osh_hit")
+top_floor = true
 
 [sub_resource type="Resource" id="Beat_arrows2"]
 script = ExtResource("2_attack")
-strike_vfx = ExtResource("hv_osh_arrows")
+
 kind = 0
 anim = &"attack"
 live_anim = &"l_cast"
@@ -202,10 +204,12 @@ script = ExtResource("9_mark")
 count = 8
 spread = 290.0
 radius = 70.0
+top_vfx = ExtResource("hv_osh_hit")
+top_floor = true
 
 [sub_resource type="Resource" id="Beat_arrows1"]
 script = ExtResource("2_attack")
-strike_vfx = ExtResource("hv_osh_arrows")
+
 kind = 0
 anim = &"attack"
 live_anim = &"l_cast"

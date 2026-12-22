@@ -27,6 +27,7 @@ static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockDa
 	p._walk_vel = Vector2.ZERO
 	p._since_dash_end = 99.0
 	p.cc_guard.stop_pull()
+	p.hinder.blast.stop()  # 필살 큰 밀기·기억한 내닫기도 (일어난 뒤 이어지지 않게)
 	p.knock.start(k, away, data, edge_px(p, away, data) if k == HeroKnockData.Knock.EDGE else -1.0)
 	p.knock.hit_ids[e.get_instance_id()] = true  # 친 우두머리는 날아가는 길에서 안 맞는다 (독립 검토)
 	var tree := p.get_tree() if p.is_inside_tree() else null
@@ -108,16 +109,21 @@ static func _wall_feel(p: Player, d: HeroKnockData) -> void:
 
 ## 화면 끝까지 거리 (EDGE): 흔들림 뺀 지금 화면에서 가장자리 여백·몸 반지름·HUD 몫을 뺀 안쪽 사각형까지 dir로. 카메라가 없으면 -1.
 static func edge_px(p: Player, dir: Vector2, d: HeroKnockData) -> float:
+	var inner := inner_view(p, d)
+	return ray_to_edge(p.global_position, dir, inner) if inner.has_area() else -1.0
+
+
+## 흔들림 뺀 지금 화면에서 가장자리 여백·몸 반지름·HUD 몫을 뺀 안쪽 사각형. 카메라가 없으면 빈 사각.
+static func inner_view(p: Player, d: HeroKnockData) -> Rect2:
 	var vp := p.get_viewport() if p.is_inside_tree() else null
 	var r := CameraView.rect(vp)
 	if r.size.x <= 0.0:
-		return -1.0
+		return Rect2()
 	var f := Feedback.feel_data()
 	var top := f.hud_top_px / 1280.0 * r.size.y if f else 0.0  # HUD 몫 (720x1280 기준 화면 px → 지금 화면 비율)
 	var bottom := f.hud_bottom_px / 1280.0 * r.size.y if f else 0.0
 	var pad := d.edge_margin + p.body_radius
-	var inner := Rect2(r.position + Vector2(pad, pad + top), r.size - Vector2(pad * 2.0, pad * 2.0 + top + bottom))
-	return ray_to_edge(p.global_position, dir, inner)
+	return Rect2(r.position + Vector2(pad, pad + top), r.size - Vector2(pad * 2.0, pad * 2.0 + top + bottom))
 
 
 ## 순수 계산: from에서 dir로 사각형 rect 가장자리까지 거리 (from이 밖이거나 dir이 0이면 0).
