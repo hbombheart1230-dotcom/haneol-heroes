@@ -35,13 +35,16 @@ func _attacks(d: EnemyData) -> Array:
 ## 양옆 띠를 쓰는 대장급은 모두 그을 띠 그림이 있다.
 func test_every_flanked_commander_has_a_band_picture() -> void:
 	var fl := load("res://data/combat/lane_flanks.tres") as BossMarkData
-	assert_bool(fl.band_fx).is_true()
+	assert_bool(fl.band_fx).is_false()  # 그림이 정해질 때까지 끔 (12-22: 붓 획 줄이 빗살처럼 보임)
 	for id: String in FLANKED:
 		var d := _e(id)
 		assert_object(d.boss_feel.lane_flanks).override_failure_message(id).is_same(fl)
 		var v := BandMarkFx.pick(d.attack_fx)
 		assert_object(v).override_failure_message(id).is_not_null()
 		assert_object(v.strip_at(0.0)).override_failure_message(id).is_not_null()
+		var el := d.attack_fx.element
+		assert_bool([el.cone, el.gather, el.pull].any(func(s: ElementStrokeData) -> bool: return s != null and s.body_tex == v.strip)) \
+				.override_failure_message(id).is_true()  # 제 원소 붓 획 (돌진·올가미 그림을 나란히 놓으면 물건처럼 읽혔다)
 
 
 ## 줄들이 띠 폭을 딱 채우고 밖으로 안 나간다.

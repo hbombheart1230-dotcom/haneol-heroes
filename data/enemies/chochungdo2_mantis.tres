@@ -95,7 +95,6 @@ flank_to = 1.0
 flank_gap = 0.0
 strike_delay = 0.3
 top_vfx = ExtResource("hv_jungnim_reap")
-band_fx = true
 
 [sub_resource type="Resource" id="T_pounce"]
 script = ExtResource("2_attack")
