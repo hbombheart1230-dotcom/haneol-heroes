@@ -57,6 +57,8 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 				fx.tex = d.echo_tex
 		fx.side = p_side
 		fx.width = d.width_at(tier) * size_k * (1.0 if i == 0 else pow(d.echo_width_k, i))
+		if d.width_ref_r > 0.0:
+			fx.width *= pow(p_radius / d.width_ref_r, d.width_ref_pow)
 		if d.fit_edge:
 			fx.width = minf(fx.width, p_radius * 0.5 / maxf(d.grow, 1.0))
 			fx.radius = p_radius - fx.width * maxf(d.grow, 1.0) * 0.5
@@ -258,11 +260,12 @@ func _draw() -> void:
 		var at := point(q)
 		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 		var n := Vector2(-tan.y, tan.x) * side
-		var w := sw * profile(u) * clear_mul(at, hero_at)
+		var along := q / h if h0 > 0.0 else u  # 꼬리가 지워질 때 그림을 찌그러뜨리지 않게: 앞끝 기준 자리
+		var w := sw * profile(along) * clear_mul(at, hero_at) * (smoothstep(0.0, 0.35, u) if h0 > 0.0 else 1.0)
 		pts.append(at - n * w * 0.5)
 		pts.append(at + n * w * 0.5)
-		uvs.append(Vector2(u, 0.0))
-		uvs.append(Vector2(u, 1.0))
+		uvs.append(Vector2(along, 0.0))
+		uvs.append(Vector2(along, 1.0))
 		cols.append(data.tint)
 		cols.append(data.tint)
 		if i > 0:

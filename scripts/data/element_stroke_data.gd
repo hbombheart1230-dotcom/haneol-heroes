@@ -28,6 +28,9 @@ extends Resource
 @export var fit_edge: bool = false
 ## 켜면 부채 획이 나선 없이 판정 바깥 끝을 고르게 따라간다 (fit_edge와 함께, 와키 부채바람 12-22). 끄면 지금대로.
 @export var edge_arc: bool = false
+## 0보다 크면 부채 획 폭 × (판정 반지름 ÷ 이 값)^width_ref_pow: 큰 타일수록 굵게 (와키 부채바람 세 자락: 작게 → 중간 → 크게). 0 = 늘 같은 폭.
+@export var width_ref_r: float = 0.0
+@export var width_ref_pow: float = 1.2
 ## 0보다 크면 꼬리가 앞끝을 이 초만큼 늦게 뒤쫓는다: 획이 한 자리에 서지 않고 시작 각 → 끝 각으로 지나간다. 0 = 꼬리는 제자리.
 @export var tail_chase: float = 0.0
 ## 나올 때 이미 칠해진 몫 (칼 닿는 순간 획이 거의 다 보이게 — 순신 정점 붓 터짐 splash_start와 같은 뜻, Codex 12-20).

@@ -129,6 +129,7 @@ follow_gap = 0.268
 
 [sub_resource type="Resource" id="Duel_combo1"]
 ; 12-22 피할 틈 1장 (메인 가안): 예고 .45 → .90, 그만큼 타 사이 기다림에서 뺌 (회복 .30 → .155·틈 .40 → .163, 실판 ×2.0·×1.9 = .31) — 타와 타 사이 실제 간격 1.21초 그대로
+; 12-22 사용자 승인: 작게 → 중간 → 크게 (자료 반지름 240 → 200, 실판 ×1.1 = 220 = 거는 거리; 둘째 250·셋째 300 그대로)
 script = ExtResource("2_attack")
 resource_name = "duel_combo1"
 kind = 3
@@ -138,7 +139,7 @@ anim = &"attack"
 live_anim = &"l1_fan"
 trigger_range = 220.0
 windup = 0.9
-radius = 240.0
+radius = 200.0
 angle_degrees = 110.0
 damage = 10
 cooldown = 1.8

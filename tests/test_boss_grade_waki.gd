@@ -14,7 +14,7 @@ func test_combo_and_flag_radius_match_grade() -> void:
 			combo = p
 			break
 	assert_object(combo).is_not_null()
-	assert_float(combo.radius).is_equal(240.0)  # 12-20: 200 → 240 (둘째 250, 셋째 300)
+	assert_float(combo.radius).is_equal(200.0)  # 12-22 사용자 승인: 작게 → 중간 → 크게 (240 → 200, 둘째 250, 셋째 300)
 	var second := combo.follow_up
 	assert_float(second.radius).is_equal(250.0)
 	assert_float(second.follow_up.radius).is_equal(300.0)

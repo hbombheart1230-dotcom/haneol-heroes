@@ -59,15 +59,18 @@ func test_windup_never_holds() -> void:
 		assert_float(last).is_equal_approx(float(times[s]), 0.001)
 
 
-## 바람 획: 0.35초 안, 바깥 끝 = 판정 끝(0.95~1.0배) 내내, 시작 각에서 끝 각까지, 꼬리가 뒤쫓아 한 자리에 서지 않는다.
+## 바람 획: 0.35초 안, 바깥 끝 = 판정 끝(0.95~1.0배) 내내, 시작 각에서 끝 각까지, 앞끝이 다 간 뒤 꼬리부터 지워지고, 타마다 굵어진다.
 func test_stroke_sweeps_hit_edge() -> void:
 	var s := (load("res://data/vfx/element/waki_wind.tres") as BossElementSet).cone
 	assert_float(s.life() - s.start_age()).is_less_equal(0.35)
 	var parent: Node2D = auto_free(Node2D.new())
 	add_child(parent)
+	var last_w := 0.0
 	for d in _combo():
 		var fx := ElementStrokeFx.cone(parent, s, Vector2.ZERO, Vector2.DOWN, d.radius, d.angle_degrees, float(d.sweep_side), 3)
 		assert_int(fx.size()).is_equal(1)
+		assert_float(fx[0].width).is_greater(last_w * 1.15)
+		last_w = fx[0].width
 		var half := deg_to_rad(d.angle_degrees) * 0.5
 		for i in 11:
 			var at := fx[0].point(i / 10.0)
@@ -77,7 +80,7 @@ func test_stroke_sweeps_hit_edge() -> void:
 		assert_float(fx[0].tail()).is_equal(0.0)
 		fx[0]._t = s.draw_on
 		assert_float(fx[0].tip()).is_equal_approx(1.0, 0.001)
-		assert_float(fx[0].tail()).is_greater(0.5)
+		assert_float(fx[0].tail()).is_less(0.2)  # 부채 끝에서 끝까지 한 번은 다 보임
 		fx[0]._t = s.life()
 		assert_float(fx[0].tail()).is_equal_approx(1.0, 0.001)
 
