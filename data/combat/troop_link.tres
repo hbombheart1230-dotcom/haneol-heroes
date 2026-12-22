@@ -1,11 +1,30 @@
 [gd_resource type="Resource" script_class="TroopLinkData" format=3]
+; 표시: 북 = 북 박자를 치는 적, 나팔 = 뿔나팔수, 방울 = 거란 무당, 징 = 왜 무당.
 
 [ext_resource type="Script" path="res://scripts/data/troop_link_data.gd" id="1_link"]
 [ext_resource type="Texture2D" path="res://assets/ui/guard/mark_drum.png" id="m_drum"]
+[ext_resource type="Texture2D" path="res://assets/ui/guard/mark_horn.png" id="m_horn"]
+[ext_resource type="Texture2D" path="res://assets/ui/guard/mark_bell.png" id="m_bell"]
+[ext_resource type="Texture2D" path="res://assets/ui/guard/mark_gong.png" id="m_gong"]
 
 [resource]
 script = ExtResource("1_link")
-level = 0
 marks = {
-&"waegun_drummer": ExtResource("m_drum")
+&"waegun_drummer": ExtResource("m_drum"),
+&"ny_drum_signal": ExtResource("m_drum"),
+&"cc_beetle_drummer": ExtResource("m_drum"),
+&"mk_beetle_drummer": ExtResource("m_drum"),
+&"noryang_lantern": ExtResource("m_drum"),
+&"tsushima_sand": ExtResource("m_drum"),
+&"cc2_toad": ExtResource("m_drum"),
+&"fg_driver": ExtResource("m_drum"),
+&"fg_driver_elite": ExtResource("m_drum"),
+&"jurchen_horn": ExtResource("m_horn"),
+&"gu_jurchen_horn": ExtResource("m_horn"),
+&"fg_horn_driver": ExtResource("m_horn"),
+&"yodong_horn": ExtResource("m_horn"),
+&"khitan_shaman": ExtResource("m_bell"),
+&"gu_khitan_shaman": ExtResource("m_bell"),
+&"silla_shaman": ExtResource("m_gong")
 }
+pose_ids = PackedStringArray("waegun_drummer", "ny_drum_signal")

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 합이 보이게 (TroopLink, 메인 12-22 둘째 판): 기본은 지금 그대로. 새로 = 북잡이 머리 위 북 표시 + 한산 조총 줄이 북 첫 박에 겨누고 마지막 박에 쏨.
+## 합이 보이게 (TroopLink, 메인 12-22 둘째 판): 북잡이 머리 위 북 표시 + 한산 조총 줄이 북 첫 박에 겨누고 마지막 박에 쏨.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const DRUMMER := preload("res://data/enemies/waegun_drummer.tres")
@@ -30,7 +30,6 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	TroopLink.override = -1
 	await get_tree().process_frame  # 예고 층이 다음 틀에 붙는다 (RangedTelegraphLayer) — 그 뒤에 치움
 	sp.formations.clear()
 	for c in sp.get_children():
@@ -87,14 +86,21 @@ func _winding(b: FormationBrain) -> int:
 	return b.alive().filter(func(e: Enemy) -> bool: return e.attack.state == EnemyAttack.State.WINDUP).size()
 
 
-func test_default_is_now() -> void:
-	assert_int((load(TroopLink.PATH) as TroopLinkData).level).is_equal(TroopLinkData.Level.NOW)
-	var e := _drum().drummer
-	assert_object(BufferMark.of(e)).is_null()
+## 모든 버퍼 표시 그림이 있고, 적 id가 실제 자료와 맞는다. 북을 치는 적은 모두 표시가 있다 (옛 먹 고리를 갈음).
+func test_every_drummer_and_mark_is_real() -> void:
+	var marks := TroopLink.data().marks
+	for id: StringName in marks:
+		assert_object(marks[id]).override_failure_message("%s 그림" % id).is_not_null()
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_str(String(d.id)).is_equal(String(id))
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		if f.ends_with(".tres"):
+			var d := load("res://data/enemies/" + f) as EnemyData
+			if d and d.drum_volley:
+				assert_bool(marks.has(d.id)).override_failure_message("%s 북 표시 없음" % d.id).is_true()
 
 
 func test_mark_floats_grows_on_beat_and_snaps_in_two() -> void:
-	TroopLink.override = 1
 	var v := _drum()
 	var m := BufferMark.of(v.drummer)
 	assert_object(m).is_not_null()
@@ -115,12 +121,10 @@ func test_mark_floats_grows_on_beat_and_snaps_in_two() -> void:
 
 
 func test_soldiers_have_no_mark() -> void:
-	TroopLink.override = 1
 	assert_object(BufferMark.attach(_spawn(SOLDIER, Vector2.ZERO))).is_null()
 
 
 func test_line_aims_on_first_beat_and_fires_with_the_last() -> void:
-	TroopLink.override = 1
 	var v := _drum()
 	var b := _line_at_aim()
 	assert_bool(b.drum.mutes()).is_true()  # 북소리는 북잡이 한 곳에서만
@@ -138,7 +142,6 @@ func test_line_aims_on_first_beat_and_fires_with_the_last() -> void:
 
 
 func test_only_one_line_per_beat() -> void:
-	TroopLink.override = 1
 	var v := _drum()
 	var b := _line_at_aim()
 	var c := _line_at_aim()
@@ -159,7 +162,6 @@ func test_solo_volley_fits_between_drums() -> void:
 
 
 func test_broken_drum_drops_the_aim_and_scatters() -> void:
-	TroopLink.override = 1
 	var v := _drum()
 	var b := _line_at_aim()
 	_until(v, 1)
@@ -181,7 +183,6 @@ func test_broken_drum_drops_the_aim_and_scatters() -> void:
 
 
 func test_short_hit_stop_keeps_the_line() -> void:
-	TroopLink.override = 1
 	var v := _drum()
 	var b := _line_at_aim()
 	_until(v, 1)
@@ -193,7 +194,6 @@ func test_short_hit_stop_keeps_the_line() -> void:
 
 
 func test_waiting_line_keeps_up_with_the_hero() -> void:
-	TroopLink.override = 1
 	var v := _drum()
 	var b := _line_at_aim()
 	v._wait = 0.5  # 곧 북: 제 박자는 기다린다
@@ -209,9 +209,7 @@ func test_waiting_line_keeps_up_with_the_hero() -> void:
 	assert_float(b.anchor.distance_to(player.global_position)).is_less(far - 50.0)
 
 
-func test_now_line_ignores_the_drum() -> void:
-	TroopLink.override = 0
-	_drum()
+func test_line_without_a_drum_keeps_its_own_rhythm() -> void:
 	var b := _line_at_aim()
 	assert_int(_winding(b)).is_greater(0)
 	assert_bool(b.drum.mutes()).is_false()
@@ -247,7 +245,6 @@ func _nearest(from: PackedVector2Array, dirs: PackedVector2Array, p: Vector2) ->
 
 
 func test_only_the_drum_volley_is_one_shape() -> void:
-	TroopLink.override = 1
 	var v := _drum()
 	var b := _line_at_aim()
 	_until(v, 1)

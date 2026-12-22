@@ -1,7 +1,7 @@
 class_name DrumVolley
 extends Node
 ## 북 박자 맞춰 일제히 치기 (DrumVolleyData): 북잡이 중간 우두머리의 자식 노드 — 북잡이와 함께 지워진다.
-## 박자마다 북소리 + 커지는 먹 고리, 마지막 박자에 둘레 잡몹이 한꺼번에 겨눔을 시작한다
+## 박자마다 북소리 + 머리 위 표시가 커짐 (BufferMark), 마지막 박자에 둘레 잡몹이 한꺼번에 겨눔을 시작한다
 ## (대형 FormationBrain과 같은 EnemyAttack.begin_windup — 몹마다 제 예고가 그대로 보인다). 닿지 않는 몹은 영웅 쪽으로 뛰어든다.
 
 const GROUP := &"drum_volleys"
@@ -26,8 +26,6 @@ static func attach(e: Enemy, d: DrumVolleyData) -> DrumVolley:
 	v._wait = d.first_delay
 	v.add_to_group(GROUP)
 	e.add_child(v)
-	if BufferMark.attach(e):
-		e.killed.connect(BufferMark.snap, CONNECT_ONE_SHOT)
 	return v
 
 
@@ -69,7 +67,7 @@ func tick(delta: float) -> int:
 		_wait = maxf(_wait, data.beat_gap)
 		return 0
 	_wait -= delta
-	if not _posed and TroopLink.on() and _wait <= TroopLink.data().pose_lead:  # 북채가 내려오는 때가 박자에 맞게 먼저
+	if not _posed and _wait <= TroopLink.data().pose_lead:  # 북채가 내려오는 때가 박자에 맞게 먼저
 		_posed = true
 		TroopLink.pose(drummer)
 	if _wait > 0.0:
@@ -81,10 +79,7 @@ func tick(delta: float) -> int:
 	_posed = false
 	if _beat == 1:
 		first_at = EnemyAttack.now_sec()
-	if TroopLink.on():
-		BufferMark.beat(drummer)  # 고리 대신 머리 위 표시가 커짐
-	else:
-		_ring(drummer.global_position, data.ring_radius * pow(data.ring_grow, _beat - 1), data.beat_color)
+	BufferMark.beat(drummer)
 	var fb := Feedback.instance
 	if fb:
 		fb.play(data.sfx, 0.0, 1.0 + 0.08 * (_beat - 1))
@@ -131,13 +126,5 @@ func strike() -> int:
 			continue  # 멈춘 적은 뛰어들지도 않는다 (몸이 닿아 접촉 피해, 독립 검토)
 		else:
 			o.apply_knockback((p.global_position - o.global_position).normalized() * data.pounce_impulse)
-		if not TroopLink.on():  # 붉은 것은 예고만
-			_ring(o.global_position, data.joiner_ring, data.final_color)
 		n += 0 if on_beat else 1
 	return n
-
-
-func _ring(at: Vector2, r: float, c: Color) -> void:
-	var fb := Feedback.instance
-	if fb and fb.fx:
-		fb.fx.add_ring(at, r, data.ring_time, c)

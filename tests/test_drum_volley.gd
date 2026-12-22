@@ -131,8 +131,6 @@ func test_drum_leaves_with_drummer_and_normal_beats_without_joiners() -> void:
 	var pv := plain.get_node_or_null("DrumVolley") as DrumVolley  # 보통도 북을 친다 (철포 대장 박자, 2026-12-01 안 한1)
 	assert_object(pv).is_not_null()
 	assert_int(pv.data.max_joiners).is_equal(0)  # 보통: 잡몹은 덤비지 않는다 (성질 박자만 잡몹을 부름)
-	var d: DrumVolleyData = r[2]
-	assert_bool(d.beat_color.r < 0.5).is_true()  # 박자 고리는 먹, 붉은 인주는 마지막 덤빔(적 위험)에만
 
 
 ## 박자 한 번에 철포 대장 3연발 전체 (메인 결정 2026-12-01): 북잡이가 곁에 있어도 이어치기 2·3발은 붙잡지 않는다.

@@ -17,7 +17,7 @@ static func attach(e: Enemy) -> BufferMark:
 	var tex: Texture2D = null
 	if e and e.data:
 		tex = TroopLink.data().marks.get(e.data.id)
-	if tex == null or not TroopLink.on() or of(e) != null:
+	if tex == null or of(e) != null:
 		return of(e)
 	var m := BufferMark.new()
 	m.name = NAME
@@ -25,11 +25,18 @@ static func attach(e: Enemy) -> BufferMark:
 	m.texture = tex
 	m.z_index = TroopLink.data().mark_z
 	e.add_child(m)
+	e.killed.connect(snap, CONNECT_ONE_SHOT)
 	return m
 
 
 static func of(e: Enemy) -> BufferMark:
 	return e.get_node_or_null(NodePath(NAME)) as BufferMark if e and is_instance_valid(e) else null
+
+
+## 북이 없는 버퍼(나팔·방울·징): 제 공격을 시작할 때 커진다 (EnemyActions.on_windup).
+static func on_windup(e: Enemy) -> void:
+	if of(e) and e.get_node_or_null(^"DrumVolley") == null:
+		beat(e)
 
 
 static func beat(e: Enemy) -> void:

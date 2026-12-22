@@ -22,7 +22,7 @@ var waiting := false
 
 ## 매 틱 (FormationBrain.tick 앞): 북을 찾고, 끊겼으면 흩고, 첫 박이면 줄 전체가 겨눈다.
 func tick(b: FormationBrain, player: Player) -> void:
-	if not b.data.on_drum or not TroopLink.on():
+	if not b.data.on_drum:
 		return
 	if _on and not (is_instance_valid(_v) and _usable(_v, b)):
 		_on = false

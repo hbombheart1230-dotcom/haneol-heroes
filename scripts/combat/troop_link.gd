@@ -5,27 +5,17 @@ extends RefCounted
 
 const PATH := "res://data/combat/troop_link.tres"
 static var _data: TroopLinkData = null
-## 시험·촬영용 단계 (음수 = 자료 값, HH_TROOP_LINK 환경 변수가 있으면 그것).
-static var override := -1
 
 
 static func data() -> TroopLinkData:
 	if _data == null:
 		_data = load(PATH) as TroopLinkData
-		var env := OS.get_environment("HH_TROOP_LINK")
-		if env != "" and override < 0:
-			override = int(env)
 	return _data
-
-
-static func on() -> bool:
-	var d := data()
-	return (override if override >= 0 else int(d.level)) >= TroopLinkData.Level.NEW
 
 
 ## 북 치는 몸짓 (공격 중·맞아 멈춤이면 그대로 둔다).
 static func pose(e: Enemy) -> void:
-	if e.is_frozen() or e.is_stunned() or BossHush.holds(e) or (e.attack and e.attack.state != EnemyAttack.State.READY):
+	if not data().pose_ids.has(String(e.data.id)) or e.is_frozen() or e.is_stunned() or BossHush.holds(e) or (e.attack and e.attack.state != EnemyAttack.State.READY):
 		return
 	EnemySprite.show_pose(e, data().pose, data().pose_time)
 
