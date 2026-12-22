@@ -48,9 +48,6 @@ var enemy_tick: Callable
 var stop: Callable
 var refresh: Callable
 var methods := {}
-## 손 틀 프레임 수와 물리 프레임 문 표시 (World.frame_gates).
-var frame := 0
-var gates := {}
 var _skip := {}
 var _tick_skip := {}  # _skip + 영웅·시전기 (세계 틱에서 뺀다)
 var _n := 1
@@ -216,7 +213,6 @@ func run(seconds: float, refill: Callable = Callable()) -> void:
 		Engine.time_scale = 1.0
 		if refresh.is_valid():
 			refresh.call()
-		World.frame_gates(self, p)
 		src = "몸"
 		p._physics_process(DT)
 		_dash_back()
@@ -262,7 +258,6 @@ func solo(slot: SkillCaster.Slot, seconds: float) -> void:
 	while seconds > 0.0:
 		seconds -= DT
 		t += DT
-		World.frame_gates(self, p)
 		src = "몸"
 		p._physics_process(DT)
 		src = "평타"
