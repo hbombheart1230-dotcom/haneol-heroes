@@ -94,3 +94,12 @@ func test_palette() -> void:
 				if c.s > 0.35 and c.v > 0.25:
 					bad += 1
 		assert_float(float(bad) / maxf(seen, 1.0)).override_failure_message(p).is_less(0.03)
+
+
+## 12-22 메인: 이만주 사냥개·도약은 갈색 발톱 바닥 자국을 남기지 않음 (사용자: 바닥 자국 거슬림).
+func test_limanju_hounds_leap_leave_no_ground_mark() -> void:
+	for p in ["res://data/vfx/enemy/limanju_leap.tres", "res://data/vfx/enemy/limanju_hounds.tres"]:
+		var v := load(p) as SkillVfxData
+		assert_object(v).override_failure_message(p).is_not_null()
+		assert_object(v.ground_art).override_failure_message(p).is_null()
+		assert_float(v.ground_time).override_failure_message(p).is_less_equal(0.0)
