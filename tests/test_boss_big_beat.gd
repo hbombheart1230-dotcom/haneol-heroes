@@ -238,3 +238,33 @@ func test_stagger_that_cuts_the_beat_says_so() -> void:
 		assert_str(v.stagger_word if v else "").override_failure_message(how).is_equal(BreakSlump.DATA.cut_word if how == "cut" else "")
 		BigBeatCueView.dismiss(b)
 		b.free()
+
+
+## 틀 우두머리: 마지막 칼 예고 중에 막대가 차면 칼은 끝까지 나가고 그 뒤에 휘청한다 → 맞은 필살이니 '끊겼다'가 아니다 (게임 순서: 공격 → 무력화 → 큰 박자).
+func test_stagger_after_the_last_blow_is_not_a_cut() -> void:
+	var b: Enemy = sp.spawn_at(load("res://data/enemies/noryang_shimazu.tres"), Vector2.ZERO)
+	b.set_physics_process(false)
+	assert_bool(BossFrame.of(b).swing_through).is_true()
+	b.phase_invuln = 0.0
+	var bb := BossBigBeat.attach(b, _beat())
+	b.attack.cancel()
+	b.attack.hold_left = 0.0
+	b.attack._cooldown = 0.0
+	b.attack.data = bb.data.attack
+	bb.state = BossBigBeat.State.RUN
+	bb._started = true
+	assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
+	bb.tick(0.05)
+	BossBreak.open(b)
+	assert_bool(SwingThrough.pending(b, &"break")).is_true()
+	for i in 100:
+		b.attack.tick(0.05, b.global_position, player)
+		BossBreak.tick(b, 0.05)
+		bb.tick(0.05)
+		if bb.state == BossBigBeat.State.DOWN:
+			break
+	assert_int(bb.state).is_equal(BossBigBeat.State.DOWN)
+	assert_bool(BossBreak.broken(b)).is_true()
+	var v := BigBeatCueView.of(b)
+	assert_str(v.stagger_word if v else "").is_not_equal(BreakSlump.DATA.cut_word)
+	BigBeatCueView.dismiss(b)
