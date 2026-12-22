@@ -141,7 +141,7 @@ func test_pilsal_chain_reads_dash_too() -> void:
 	_dashed(0.2, 0.3)
 	player.global_position = Vector2(-180, 60)
 	var a := _chain_windup(b, v2)
-	assert_float(a._windup_total).is_equal_approx(0.4, 0.001)
+	assert_float(a._windup_total).is_equal_approx(0.45, 0.001)  # 읽힘 바닥 .45 (main 12-23: .40은 무적 없이 못 피함)
 	var marks := sp.get_children().filter(func(n: Node) -> bool: return n is BossMark)
 	assert_int(marks.size()).is_greater(0)  # 띠도 내닫기 끝 자리에 (ACROSS: 영웅 자리 가로)
 	var m: BossMark = marks[0]
