@@ -4,13 +4,14 @@ extends Resource
 ## BossFrameData.pilsal_answer에 건다. 필살이 걸리면 (BossBigBeat._arm) 우두머리가 time초 기를 모으는 동안 답 물체를 세우고,
 ## 다 깨면 필살 접힘 + 그로기, 시간이 지나면 남은 물체가 걷히고 마지막 칼은 피할 수 없다 (BossPilsalAnswer).
 
-enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER }
+enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB }
 ## BREAK 우두머리에게 먹히는 답 → 금빛 '기세를 꺾었다' + 그로기 · BLOCK 영웅만 살리는 답 (숨기) → 먹빛 '막아냈다', 필살 접힘, 그로기 없음 (12-17 '나').
 
 ## SEALS 몸 둘레 약점 도장 (모용희 얼음 燕) · FAR 멀리 있는 것 (시마즈 북 신호수)
 ## · HOOK 사슬 끊기 (구루시마, PilsalHookAnswer): 영웅 곁 갑판에 갈고리가 박혀 사슬(target)이 팽팽 — 쳐서 끊으면 기꺾, 못 끊으면 반드시 맞음
 ## · BANNERS 군기 (와키, BossFlag): 세울 것 없음 — 이미 꽂힌 군기가 답 물체 (필살을 모으는 동안 다 꺾으면 기꺾)
 ## · REFLECT 되받아치기 (오시와케 신호 불화살, 12-17): 기 모으는 동안 큰 탄을 영웅에게 쏘고, 내달아 몸으로 받아 (ArrowDeflect) 우두머리를 맞히면 답.
+## · LOB 떨어지는 것 되돌리기 (오이당 침, PilsalLobAnswer 12-22): 빈 자리에 떨어지는 침 밑에서 때맞춰 우두머리 쪽으로 내달으면 입으로 되날아감.
 @export var kind: Kind = Kind.NONE
 ## 세울 답 물체 (서 있기만 하는 적 자료). REFLECT는 비워도 된다.
 @export var target: EnemyData
@@ -116,6 +117,27 @@ func counter_window(level: int) -> float:
 @export var block_px: float = 260.0
 @export var block_time: float = 0.6
 @export var block_nudge: float = 50.0
+@export_group("떨어지는 것 되돌리기 (LOB, PilsalLobAnswer)")
+## 날아가는 시간(초) · 높이(px) · 영웅에게서 떨어질 자리까지(px, 대장을 치던 자리에선 안 밟히게) · 받는 반지름(px) · 닿기 앞 받는 시간(초) ·
+## 내닫는 방향이 우두머리 쪽인 정도(cos, 0.35 = 70도 안).
+@export var lob_flight: float = 2.4
+## 입 자리 (우두머리 발에서, px): 침이 여기서 나와 여기로 들어간다.
+@export var lob_mouth: Vector2 = Vector2(0, -430)
+@export var lob_height: float = 380.0
+@export var lob_px: float = 220.0
+## 떨어지는 자리: 우두머리 발에서 앞(화면 아래)으로 이만큼 (px, 거인 몸에 안 가리게).
+@export var lob_front: float = 280.0
+@export var lob_radius: float = 90.0
+@export var lob_early: float = 0.5
+@export var lob_dot: float = 0.35
+## 놓친 자리에 서 있으면 맞는 피해.
+@export var lob_damage: int = 4
+## 되날아가는 시간 · 삼킨 뒤 기꺾까지 부푸는 시간(초).
+@export var lob_return: float = 0.5
+@export var lob_gulp: float = 0.55
+## 침 그림 (Codex image_gen, 오른쪽이 앞)과 폭(px).
+@export var lob_art: Texture2D
+@export var lob_art_px: float = 230.0
 @export_group("")
 @export var hint: String = ""
 @export var hint_times: int = 2

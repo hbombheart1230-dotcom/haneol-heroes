@@ -85,6 +85,40 @@ func test_oshiwake_reflect_frame() -> void:
 	assert_float(d.shot_first + d.shot_every * (d.count - 1)).is_less(d.time)  # 마지막 발도 창 안에
 
 
+## 12-22 오이당 침 되먹이기: 셈 끔 + 반드시 맞음. 떨어질 자리는 영웅 곁이 아니고, 자리·때·방향이 다 맞아야 받는다.
+func test_oidang_lob_frame() -> void:
+	var f := (load("res://data/enemies/cc_frog.tres") as EnemyData).boss_feel.frame
+	assert_float(f.check_time).is_equal(0.0)
+	assert_bool(f.pilsal_must_hit).is_true()
+	assert_int(f.pilsal_range_kind).is_equal(PilsalRange.Kind.CIRCLE)
+	var d := f.pilsal_answer
+	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.LOB)
+	assert_object(d.lob_art).is_not_null()
+	assert_object(d.blast_art).is_not_null()
+	assert_float(d.shot_first + d.shot_every * (d.count - 1) + d.lob_flight).is_less(d.time)  # 마지막 침도 창 안에 떨어짐
+	for h: String in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:  # 걸어서 갈 수 있다 (보고 0.6초 뒤 출발)
+		var hd := load("res://data/heroes/%s.tres" % h) as HeroData
+		assert_float(d.lob_flight - 0.6 - (d.lob_px - d.lob_radius) / hd.move_speed).override_failure_message(h).is_greater(1.2)
+
+
+func test_lob_spot_and_catch() -> void:
+	var d := PilsalAnswerData.new()
+	var boss := Vector2(0, -200)
+	var view := Rect2(-260, -500, 520, 760)
+	for hero: Vector2 in [Vector2(0, -50), Vector2(-150, 0), Vector2(160, -120), Vector2(0, 150)]:  # 대장에 붙어 치는 자리들
+		for n in 3:
+			var at := PilsalLobAnswer.spot(boss, hero, n, view, d)
+			assert_float(at.distance_to(hero)).override_failure_message("%s %d %s" % [hero, n, at]).is_greater(d.lob_radius + 40.0)  # 서 있던 자리에서는 안 받아짐
+			assert_bool(view.grow(0.5).has_point(at)).is_true()
+			assert_float(at.y - boss.y).is_greater(120.0)  # 몸 앞 빈 땅
+	var at := Vector2(200, 100)
+	var to_boss := boss - at
+	assert_bool(PilsalLobAnswer.catches(at, to_boss, at, to_boss, 0.3, d)).is_true()
+	assert_bool(PilsalLobAnswer.catches(at, -to_boss, at, to_boss, 0.3, d)).is_false()  # 반대로 내달음
+	assert_bool(PilsalLobAnswer.catches(at, to_boss, at, to_boss, 1.2, d)).is_false()  # 너무 이름
+	assert_bool(PilsalLobAnswer.catches(Vector2.ZERO, to_boss, at, to_boss, 0.3, d)).is_false()  # 다른 자리
+
+
 ## 12-17 구루시마 사슬 끊기: 갈고리는 영웅 옆 260px (곁이면 자동 평타로 끊김), 사슬 칠 자리는 갈고리 쪽.
 func test_kurushima_chain() -> void:
 	assert_vector(PilsalHookAnswer.land_point(Vector2(0, -100), Vector2(0, 300), 260.0, 1.0)).is_equal_approx(Vector2(260, 300), Vector2(0.01, 0.01))
