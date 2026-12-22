@@ -64,13 +64,13 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		if d.fit_edge:
 			fx.width = minf(fx.width, p_radius * 0.5 / maxf(d.grow, 1.0))
 			fx.radius = p_radius - fx.width * maxf(d.grow, 1.0) * 0.5
-		if fx.lead > 0.0:
-			fx.width = p_radius * d.lead_width
-			fx.radius = p_radius
 		if d.edge_arc:
 			fx.spiral_in = 1.0
 			fx.spiral_out = 1.0
-			fx.lead = d.lead_bend if deg <= d.lead_deg else 0.0
+			if deg <= d.lead_deg:
+				fx.lead = d.lead_bend
+				fx.width = p_radius * d.lead_width
+				fx.radius = p_radius
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5
@@ -222,7 +222,7 @@ func clear_mul(at: Vector2, hero_at: Vector2) -> float:
 
 ## 길 따라 굵기 몫: 꼬리는 가늘게 시작, 끝은 날카롭게.
 func profile(u: float) -> float:
-	return lerpf(data.tail_w * (0.5 if lead > 0.0 else 1.0), 1.0, smoothstep(0.0, 0.35, u)) * lerpf(1.0, data.tip_w, smoothstep(0.7, 1.0, u))
+	return lerpf(data.tail_w * (0.5 if lead > 0.0 else 1.0), 1.0, smoothstep(0.0, 0.35, u)) * lerpf(1.0, maxf(data.tip_w, 0.75) if lead > 0.0 else data.tip_w, smoothstep(0.7, 1.0, u))
 
 
 ## 기다리던 예고가 끊겼나 (아직 안 나온 줄만).

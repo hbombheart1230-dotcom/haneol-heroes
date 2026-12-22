@@ -76,6 +76,7 @@ func test_stroke_sweeps_hit_edge() -> void:
 		var tip := fx[0].point(1.0)
 		if d.angle_degrees <= s.lead_deg:  # 셋째 (좁고 멀리): 몸 앞에서 맞는 끝까지 터져 나감
 			assert_float(fx[0].point(0.0).length()).is_less(d.radius * 0.1)
+			assert_float(fx[0].width).is_equal_approx(d.radius * s.lead_width, 0.5)
 			assert_float(tip.length()).is_equal_approx(d.radius, 0.5)
 			assert_float(absf(Vector2.DOWN.angle_to(tip))).is_less(half)
 		else:  # 첫째·둘째: 바깥 끝을 따라 시작 각 → 끝 각
