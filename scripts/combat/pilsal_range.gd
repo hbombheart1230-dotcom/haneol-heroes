@@ -5,12 +5,15 @@ extends RefCounted
 ## 굳을 때 영웅에서 가장 가까운 범위 끝까지 exit px — 걸어서는 못 나가고 내닫기 한 번이면 나가게 (넷 다, 셈은 boss_pilsal_plan_12-17.md):
 ## 반응 0.25초·굳은 뒤 0.8초 → 걸어서 최대 216 (순신) < 280 < 내닫기 최소 340 (광개토).
 ## 모양 (BossFrameData.pilsal_range_kind): 1 원 (영웅 둘레) · 2 돌진 띠 (우두머리→영웅 줄을 따라 긴 띠, 옆으로 나감) ·
-## 3 쓸기 띠 (그 줄을 가로지르는 띠, 앞뒤로 나감).
+## 3 쓸기 띠 (그 줄을 가로지르는 띠, 앞뒤로 나감) · 4 반쪽 · 5 엇갈린 두 줄 (12-23, 셈은 PilsalShape).
 
-enum Kind { NONE, CIRCLE, CHARGE, SWEEP }
+enum Kind { NONE, CIRCLE, CHARGE, SWEEP, HALF, CROSS }
 
 const CENTER := &"pilsal_range_center"
 const DIR := &"pilsal_range_dir"
+## 새 모양 (PilsalShape): 살 곳 끝까지 (좁은 곳에서는 틀 값보다 짧다) · 트인 살 곳들 (영웅에서 벡터, 예고 화살·봇이 봄).
+const EXIT := &"pilsal_range_exit"
+const OUTS := &"pilsal_range_outs"
 const LOCK_AT := &"pilsal_range_lock_at"
 const LOCKED := &"pilsal_range_locked"
 const VIEW := &"pilsal_range_view"
@@ -31,6 +34,8 @@ static func active(e: Enemy) -> bool:
 
 ## 순수: p가 범위 안인가 (center = 굳을 때 영웅 자리, dir = 우두머리→영웅 단위, exit = 가장 가까운 끝까지).
 static func inside(kind: int, center: Vector2, dir: Vector2, exit: float, p: Vector2) -> bool:
+	if PilsalShape.made(kind):
+		return PilsalShape.inside(kind, center, dir, exit, p)
 	var d := p - center
 	match kind:
 		Kind.CIRCLE:
@@ -52,13 +57,33 @@ static func start(e: Enemy, countdown: bool = false) -> void:
 	if kind_of(e) == Kind.NONE or active(e):
 		return
 	var p := MetaRef.valid(e.target) as Player
-	e.set_meta(CENTER, p.global_position if p else e.global_position)
-	e.set_meta(DIR, _dir(e, p))
+	e.remove_meta(DIR)
+	_put(e, p)
 	e.remove_meta(LOCKED)
 	e.remove_meta(LOCK_AT)
 	var v := PilsalRangeView.make(e)
 	if v:
 		e.set_meta(VIEW, v)
+
+
+## 영웅 자리에 놓는다 (굳기 전 매 틱).
+static func _put(e: Enemy, p: Player) -> void:
+	e.set_meta(CENTER, p.global_position if p else e.global_position)
+	var f := BossFrame.of(e)
+	if p == null or not PilsalShape.made(kind_of(e)):
+		e.set_meta(DIR, _dir(e, p))
+		return
+	var at := PilsalShape.place(f.pilsal_range_kind, p.global_position, e.global_position, f.pilsal_range_prefer, f.pilsal_range_exit,
+		e.get_meta(DIR, Vector2.ZERO), PilsalPushPlan.space_of(e, p))
+	e.set_meta(DIR, at["dir"])
+	e.set_meta(EXIT, at["exit"])
+	e.set_meta(OUTS, at["outs"])
+
+
+## 살 곳 끝까지 (px).
+static func exit_of(e: Enemy) -> float:
+	var f := BossFrame.of(e)
+	return float(e.get_meta(EXIT, f.pilsal_range_exit if f else 280.0))
 
 
 static func _dir(e: Enemy, p: Player) -> Vector2:
@@ -86,9 +111,8 @@ static func tick(e: Enemy) -> void:
 		return
 	var p := MetaRef.valid(e.target) as Player
 	if p:
-		e.set_meta(CENTER, p.global_position)
-		e.set_meta(DIR, _dir(e, p))
-	if kind_of(e) == Kind.CIRCLE and e.attack and e.attack.has_meta(BossPilsalAnswer.ATTACK_MUST) \
+		_put(e, p)
+	if (kind_of(e) == Kind.CIRCLE or PilsalShape.made(kind_of(e))) and e.attack and e.attack.has_meta(BossPilsalAnswer.ATTACK_MUST) \
 			and e.attack.data.kind != EnemyAttackData.Kind.CHARGE:  # 돌진은 제 자리에서 (갈로한 12-22: 영웅 자리에서 560px 더 달려 화면 밖까지 가던 것)
 		e.attack.aim_origin = e.get_meta(CENTER)  # 원 필살: 마지막 타의 제 예고·물보라가 범위와 같은 자리에 (걸어 나가도 거기 떨어져 맞는 것이 보임)
 	if e.has_meta(LOCK_AT) and EnemyAttack.now_sec() >= float(e.get_meta(LOCK_AT)):
@@ -128,8 +152,7 @@ static func _countdown(e: Enemy) -> void:
 static func hits(e: Enemy, p: Player) -> bool:
 	if not active(e) or p == null:
 		return true
-	var f := BossFrame.of(e)
-	var hit := inside(kind_of(e), e.get_meta(CENTER), e.get_meta(DIR), f.pilsal_range_exit if f else 280.0, p.global_position)
+	var hit := inside(kind_of(e), e.get_meta(CENTER), e.get_meta(DIR), exit_of(e), p.global_position)
 	if not hit:
 		e.set_meta(DODGED, int(e.get_meta(DODGED, 0)) + 1)
 	return hit
@@ -141,5 +164,5 @@ static func clear(e: Enemy) -> void:
 	var v := MetaRef.live(e, VIEW) as PilsalRangeView
 	if v:
 		v.queue_free()
-	for k in [CENTER, DIR, LOCK_AT, LOCKED, VIEW, BLOW_AT, COUNTED]:
+	for k in [CENTER, DIR, EXIT, OUTS, LOCK_AT, LOCKED, VIEW, BLOW_AT, COUNTED]:
 		e.remove_meta(k)

@@ -95,10 +95,15 @@ extends Resource
 ## 답(셈 포함)을 못 하면 마지막 칼이 반드시 맞는다 (12-17 사용자 "필살기가 발동되면 무조건 맞는다"). 답 자료가 있으면 늘 켜짐.
 @export var pilsal_must_hit: bool = false
 ## 반드시 맞는 타의 범위 (PilsalRange, 12-17 사용자 "범위 밖으로 내닫기로 뛰쳐나가면 살려는 드릴게"): 0 없음 (어디서든 맞음) ·
-## 1 원 · 2 돌진 띠 · 3 쓸기 띠. 굳을 때 영웅에서 가장 가까운 끝까지 exit px, 치기 lock초 전에 굳음.
+## 1 원 · 2 돌진 띠 · 3 쓸기 띠 · 4 반쪽 · 5 엇갈린 두 줄 (12-23 PilsalShape, exit = 반 너비). 굳을 때 영웅에서 가장 가까운 끝까지 exit px, 치기 lock초 전에 굳음.
 @export var pilsal_range_kind: int = 0
 @export var pilsal_range_exit: float = 280.0
 @export var pilsal_range_lock: float = 0.8
+## 새 모양 (4·5)의 바라는 쪽 (도, 화면 기준: 0 오른쪽·90 아래). 반쪽 = 살 곳 쪽, 두 줄 = 첫 줄의 방향. 막히면 다른 쪽.
+@export var pilsal_range_prefer: PackedFloat32Array = PackedFloat32Array([90.0, -90.0])
+## 새 모양의 치는 획 (PilsalShapeFx, 그림 없이 붓 획): 대장 원소 색 · 밝은 심 색.
+@export var pilsal_blow_tint: Color = Color(0.3, 0.5, 0.55, 0.85)
+@export var pilsal_blow_core: Color = Color(0.92, 0.95, 0.95, 0.9)
 ## 마지막 타 겉 (PilsalBlowFx): 대장마다 제 그림 한 장 (오른쪽이 앞). 비면 없음.
 @export var pilsal_blow_art: Texture2D
 ## 마지막 타 빛 색 (더하기, 투명이면 빛 없음). 빨강·금·보라 금지 (색 규칙).

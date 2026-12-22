@@ -1,0 +1,141 @@
+extends GdUnitTestSuite
+## 필살 마지막 타의 새 모양 (PilsalShape, 12-23): 어디 서 있어도 내닫기 한 번이면 살 곳이 있다 · 걸어서는 못 나간다 ·
+## 예고 그림과 판정이 같은 셈 · 대장 자료. 전장·구역은 모두 훑는다.
+
+const LOCK := 0.8  # 굳은 뒤 치기까지
+const REACT := 0.25
+const FRAMES := {
+	"res://data/combat/frame_gyeongbok.tres": PilsalRange.Kind.HALF,  # 갈다합 눈사태
+	"res://data/combat/boss_frame_kurushima.tres": PilsalRange.Kind.HALF,  # 구루시마 물결
+	"res://data/combat/boss_frame_chochungdo2_mantis.tres": PilsalRange.Kind.CROSS,  # 죽림공 엇갈린 낫
+}
+
+
+func _heroes() -> Array[Resource]:
+	var out: Array[Resource] = []
+	for h: String in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:
+		out.append(load("res://data/heroes/%s.tres" % h))
+	return out
+
+
+func _walk(hd: Resource) -> float:
+	return float(hd.move_speed) * (LOCK - REACT)
+
+
+func _dash(hd: Resource) -> float:
+	return float(hd.dash_distance) + float(hd.move_speed) * (LOCK - REACT - float(hd.dash_duration))
+
+
+func test_walking_is_not_enough_but_one_dash_is() -> void:
+	for path: String in FRAMES:
+		var f := load(path) as BossFrameData
+		assert_int(f.pilsal_range_kind).override_failure_message(path).is_equal(FRAMES[path])
+		assert_float(f.pilsal_range_lock).is_equal(LOCK)
+		var need := PilsalShape.outs(f.pilsal_range_kind, Vector2.UP, f.pilsal_range_exit)[0].length()
+		for hd in _heroes():
+			assert_float(_walk(hd)).override_failure_message("%s %s 걸어서 나감" % [path, hd.id]).is_less(need)
+			assert_float(_dash(hd)).override_failure_message("%s %s 내닫아도 못 나감" % [path, hd.id]).is_greater(need + 40.0)
+
+
+## 살 곳 끝은 정말 위험한 곳의 끝이다: 바로 앞은 맞고 바로 뒤는 산다. 가운데는 늘 맞는다.
+func test_outs_end_at_the_edge() -> void:
+	var c := Vector2(300, -200)
+	for kind: int in [PilsalRange.Kind.HALF, PilsalRange.Kind.CROSS]:
+		for deg in range(0, 360, 30):
+			var d := Vector2.from_angle(deg_to_rad(deg))
+			assert_bool(PilsalRange.inside(kind, c, d, 200.0, c)).is_true()
+			for o in PilsalShape.outs(kind, d, 200.0):
+				assert_bool(PilsalRange.inside(kind, c, d, 200.0, c + o * 0.98)).is_true()
+				assert_bool(PilsalRange.inside(kind, c, d, 200.0, c + o * 1.02)).is_false()
+
+
+## 그림에 쓰는 짧은 다각형도 화면 안에서는 판정과 같다.
+func test_drawn_shape_is_the_hit_shape() -> void:
+	for kind: int in [PilsalRange.Kind.HALF, PilsalRange.Kind.CROSS]:
+		var d := Vector2.from_angle(0.7)
+		var drawn := PilsalShape.zones(kind, Vector2.ZERO, d, 170.0, PilsalShape.VIEW)
+		for x in range(-700, 701, 50):
+			for y in range(-700, 701, 50):
+				var p := Vector2(x, y)
+				var seen := drawn.any(func(z: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, z))
+				assert_bool(seen).is_equal(PilsalRange.inside(kind, Vector2.ZERO, d, 170.0, p))
+
+
+## 놓인 쪽은 트여 있는 한 그대로 (예고가 뒤집히지 않게), 막히면 옮긴다. 반쪽은 대장에게서 먼 쪽을 먼저 비운다.
+func test_side_is_steady_and_away_from_the_boss() -> void:
+	var s := PilsalPushPlan.Space.new()
+	var ud := PackedFloat32Array([-90, 90])
+	var half := PilsalRange.Kind.HALF
+	var a := PilsalShape.place(half, Vector2.ZERO, Vector2(0, -100), ud, 280.0, Vector2.ZERO, s)
+	assert_vector(a["dir"]).is_equal_approx(Vector2.DOWN, Vector2.ONE * 0.001)
+	var b := PilsalShape.place(half, Vector2.ZERO, Vector2(0, 100), ud, 280.0, a["dir"], s)
+	assert_vector(b["dir"]).is_equal_approx(Vector2.DOWN, Vector2.ONE * 0.001)
+	s.area = PackedVector2Array([Vector2(-900, -900), Vector2(900, -900), Vector2(900, 200), Vector2(-900, 200)])
+	var c := PilsalShape.place(half, Vector2.ZERO, Vector2(0, 100), ud, 280.0, a["dir"], s)
+	assert_vector(c["dir"]).is_equal_approx(Vector2.UP, Vector2.ONE * 0.001)
+
+
+## 모든 전장·구역의 바닥 칸과 모서리·바위 곁에서: 가장 느린 광개토가 내닫기 한 번으로 살 곳에 닿는다.
+func test_a_way_out_from_everywhere() -> void:
+	var reach := _dash(_heroes()[0])
+	var bad := PackedStringArray()
+	var n := 0
+	var tight := 0
+	for f in DirAccess.get_files_at("res://data/stages"):
+		var st := load("res://data/stages/" + f) as StageTheme if f.ends_with(".tres") else null
+		if st == null:
+			continue
+		var fields: Array = [["무대", st.walk_area, st.map_blockers]]
+		for z in st.zones:
+			fields.append([z.title, z.walk_area if z.walk_area.size() >= 3 else st.walk_area, st.map_blockers if z.background_path == "" else z.blockers])
+		for field: Array in fields:
+			var s := PilsalPushPlan.Space.new()
+			s.area = field[1]
+			s.body_r = 22.0
+			for c: Vector3 in field[2]:
+				s.rocks.append(c)
+			if s.area.size() < 3:
+				continue
+			for p in _spots(s):
+				for path: String in FRAMES:
+					var fr := load(path) as BossFrameData
+					var at := PilsalShape.place(fr.pilsal_range_kind, p, p + Vector2(0, -120), fr.pilsal_range_prefer, fr.pilsal_range_exit, Vector2.ZERO, s)
+					n += 1
+					if float(at["exit"]) < fr.pilsal_range_exit - 0.5:
+						tight += 1
+					var ok := false
+					for o: Vector2 in at["outs"]:
+						var end := p + o.normalized() * minf(PilsalShape.free_len(p, o.normalized(), reach, s), reach)
+						ok = ok or not PilsalRange.inside(fr.pilsal_range_kind, p, at["dir"], at["exit"], end)
+					if not ok:
+						bad.append("%s %s %s %s" % [st.id, field[0], Vector2i(p), path.get_file()])
+	print("[shape-out] %d자리, 좁아서 줄인 곳 %d, 못 나가는 곳 %d" % [n, tight, bad.size()])
+	assert_int(n).is_greater(10000)
+	assert_array(bad.slice(0, 20)).override_failure_message("못 나가는 곳 %d: %s" % [bad.size(), ", ".join(bad.slice(0, 20))]).is_empty()
+
+
+## 바닥 칸 (110px) + 테두리 꼭짓점 안쪽 + 바위 둘레 여덟 쪽.
+func _spots(s: PilsalPushPlan.Space) -> PackedVector2Array:
+	var box := Rect2(s.area[0], Vector2.ZERO)
+	var mid := Vector2.ZERO
+	for v in s.area:
+		box = box.expand(v)
+		mid += v / s.area.size()
+	var out := PackedVector2Array()
+	var y := box.position.y
+	while y < box.end.y:
+		var x := box.position.x
+		while x < box.end.x:
+			out.append(Vector2(x, y))
+			x += 110.0
+		y += 110.0
+	for v in s.area:
+		out.append(WalkArea.clamp_point(s.area, v + (mid - v).normalized() * 3.0))
+	for c in s.rocks:
+		for i in 8:
+			out.append(Vector2(c.x, c.y) + Vector2.from_angle(TAU * i / 8.0) * (c.z + s.body_r + 1.0))
+	var good := PackedVector2Array()
+	for p in out:
+		if WalkArea.contains(s.area, p) and not Array(s.rocks).any(func(c: Vector3) -> bool: return p.distance_to(Vector2(c.x, c.y)) < c.z + s.body_r):
+			good.append(p)
+	return good

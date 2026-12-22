@@ -47,8 +47,7 @@ func _draw() -> void:
 	var e := boss.get_ref() as Enemy if boss else null
 	if e == null or not is_instance_valid(e) or not PilsalRange.active(e):
 		return
-	var f := BossFrame.of(e)
-	var exit := f.pilsal_range_exit if f else 280.0
+	var exit := PilsalRange.exit_of(e)
 	var c: Vector2 = e.get_meta(PilsalRange.CENTER)
 	var dir: Vector2 = e.get_meta(PilsalRange.DIR)
 	var col := COLOR
@@ -71,6 +70,29 @@ func _draw() -> void:
 			_band(c, dir, dir.orthogonal(), exit, col, wash)
 		PilsalRange.Kind.SWEEP:
 			_band(c, dir.orthogonal(), dir, exit, col, wash)
+		_:
+			if PilsalShape.made(PilsalRange.kind_of(e)):
+				_shape(PilsalRange.kind_of(e), c, dir, exit, e.get_meta(PilsalRange.OUTS, PackedVector2Array()), col, wash)
+
+
+## 새 모양 (PilsalShape.zones = 판정과 같은 다각형): 속은 옅게, 하나로 합친 둘레만 붓 획. 화살은 트인 살 곳만 가리킨다.
+func _shape(kind: int, c: Vector2, dir: Vector2, exit: float, outs: PackedVector2Array, col: Color, wash: Color) -> void:
+	var zs := PilsalShape.zones(kind, c, dir, exit, PilsalShape.VIEW)
+	for z in zs:
+		var along := z[1] - z[0]
+		draw_set_transform((z[0] + z[2]) * 0.5, along.angle(), Vector2.ONE)
+		var size := Vector2(along.length(), z[1].distance_to(z[2]))
+		InkPaint.wash_rect(self, Rect2(-size * 0.5, size), Color(wash, wash.a * 1.5))
+	draw_set_transform(Vector2.ZERO)
+	var edge := zs[0] if zs.size() == 1 else Geometry2D.merge_polygons(zs[0], zs[1])[0]
+	var w := 18.0 if _lock_t >= 0.0 else 13.0
+	var flash := _lock_t >= 0.0 and _lock_t < FLASH_T
+	for k in (3 if flash else 2):
+		var ink: Color = [Color(0.02, 0.01, 0.02, 0.55 * col.a), col, Color(ARROW_COL, 0.9 * (1.0 - _lock_t / FLASH_T))][k]
+		for i in edge.size():
+			InkPaint.along(self, InkPaint.STROKE, edge[i], edge[(i + 1) % edge.size()], w * [1.9, 1.0, 2.2][k], ink)
+	for o in outs:
+		_out_arrow(c, o.normalized(), o.length())
 
 
 ## 긴 축 along, 나가는 축 out, 반폭 exit.

@@ -169,7 +169,7 @@ func test_kurushima_chain() -> void:
 	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.HOOK)
 	assert_object(d.target).is_not_null()
 	assert_float(d.hook_at + d.hook_flight).is_less(d.time - 2.0)  # 떨어진 뒤 끊을 시간 2초 넘게
-	assert_int((load("res://data/combat/boss_frame_kurushima.tres") as BossFrameData).pilsal_range_kind).is_equal(PilsalRange.Kind.CIRCLE)  # 마지막 타가 영웅 둘레 원
+	assert_int((load("res://data/combat/boss_frame_kurushima.tres") as BossFrameData).pilsal_range_kind).is_equal(PilsalRange.Kind.HALF)  # 12-23: 물결이 화면 반쪽을 덮는다
 
 
 ## 12-17 큰·작은 필살: 보통은 첫 것만 큰 것, 어려움·지옥은 광폭 뒤 첫 것도 (한 번).
