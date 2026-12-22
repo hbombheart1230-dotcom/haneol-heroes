@@ -89,6 +89,8 @@ func counter_window(level: int) -> float:
 @export var hits_by_level: PackedInt32Array = PackedInt32Array()
 ## 영웅마다 드는 타 수 (있으면 난이도별보다 먼저): 평타 박자가 달라 붙어 치는 시간을 맞추는 배율 칸 (이만주 나팔수 12-22).
 @export var hits_by_hero: Dictionary[StringName, int] = {}
+## near_px 답: 이만큼(초) 안 맞으면 숨을 돌려 처음부터 (가장 느린 광개토 평타 0.58초의 두 배쯤, 화력이 바뀌면 다시).
+@export var breath: float = 1.1
 ## 영웅이 이 거리(px) 안에 있을 때 맞은 것만 센다 (0 = 어디서든): 대장 곁의 넓은 기술·소환물·먼 쏘기로 저절로 안 풀리게.
 @export var near_px: float = 0.0
 @export_group("푼 뒤 한 장면 (PilsalFinishRush)")
@@ -96,6 +98,9 @@ func counter_window(level: int) -> float:
 @export var finish_art: Texture2D
 @export var finish_px: float = 300.0
 @export var finish_time: float = 0.75
+## 이만큼(비율)은 영웅 쪽으로 달려들다가 홱 돌아선다 · 돌아서기 전 영웅까지 거리의 몇 할까지 오나.
+@export var finish_turn: float = 0.32
+@export var finish_lunge: float = 0.3
 @export var finish_text: String = ""
 @export_group("답 물체 규칙 (PilsalTargetRules)")
 ## 이 난이도 단계부터 답 물체 둘레에 불이 번진다 (3 = 없음, 소다 어려움 1): fire_px까지 fire_grow초에 커지고,
@@ -157,6 +162,9 @@ func counter_window(level: int) -> float:
 @export var lob_dot: float = 0.35
 ## 떨어질 자리에 먼저 이만큼(초) 가 있어야 되받는다 — 내닫다 스친 것은 안 셈 (12-22 재니 떠도는 사임당이 10% 저절로 풂).
 @export var lob_ready: float = 0.2
+## 닿은 뒤에도 받아 주는 손 지연(초) · 떨어질 자리 각도 후보 (우두머리 앞 = 0도, 발마다 좌우 번갈아).
+@export var lob_late: float = 0.06
+@export var lob_degs: PackedFloat32Array = PackedFloat32Array([25.0, -25.0, 50.0, -50.0, 5.0])
 ## 놓친 자리에 서 있으면 맞는 피해.
 @export var lob_damage: int = 4
 ## 되날아가는 시간 · 삼킨 뒤 기꺾까지 부푸는 시간(초).

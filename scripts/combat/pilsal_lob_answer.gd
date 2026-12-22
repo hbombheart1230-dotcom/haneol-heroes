@@ -8,7 +8,6 @@ extends RefCounted
 const META := &"pilsal_lob"
 ## 우두머리 meta: 삼킨 때 (몸 부풂·뒤집힘 그림, EnemySprite.pose).
 const BODY := &"pilsal_lob_body"
-const LATE := 0.06  # 닿은 뒤 이만큼은 받아 준다 (손 지연)
 
 var boss: Enemy
 var data: PilsalAnswerData
@@ -44,7 +43,7 @@ static func spot(from: Vector2, hero: Vector2, n: int, r: Rect2, d: PilsalAnswer
 	var side := 1.0 if n % 2 == 0 else -1.0
 	var best := from + Vector2(0, d.lob_front)
 	var score := INF
-	for deg: float in [25.0, -25.0, 50.0, -50.0, 5.0]:
+	for deg in d.lob_degs:
 		var p := BossPilsalAnswer.clamp_into(from + Vector2.DOWN.rotated(deg_to_rad(deg) * side) * d.lob_front, r)
 		var gap := p.distance_to(hero)
 		var bad := absf(gap - d.lob_px) + (1000.0 if gap < d.lob_px * 0.8 else 0.0) + maxf(d.lob_front * 0.55 - (p.y - from.y), 0.0) * 4.0
@@ -56,7 +55,7 @@ static func spot(from: Vector2, hero: Vector2, n: int, r: Rect2, d: PilsalAnswer
 
 ## 순수: 지금 내닫기가 되받기인가 (자리 · 때 · 방향).
 static func catches(hero: Vector2, dash: Vector2, at: Vector2, to_boss: Vector2, left: float, d: PilsalAnswerData) -> bool:
-	return left <= d.lob_early and left >= -LATE and hero.distance_to(at) <= d.lob_radius \
+	return left <= d.lob_early and left >= -d.lob_late and hero.distance_to(at) <= d.lob_radius \
 		and dash.normalized().dot(to_boss.normalized()) >= d.lob_dot
 
 
@@ -84,9 +83,10 @@ func tick() -> void:
 		if float(g["near"]) >= data.lob_ready and p.is_dashing() and catches(p.global_position, p.get_dash_direction(), g["spot"], boss.global_position - (g["spot"] as Vector2), left, data):
 			_catch(g, now)
 			return
-		if left < -LATE:
+		if left < -data.lob_late:
 			g["done"] = true
-			_view(g).splat()
+			if _view(g):
+				_view(g).splat()
 			if p.global_position.distance_to(g["spot"]) <= data.lob_radius:
 				p.apply_hit(data.lob_damage, &"pilsal_lob")
 	last = now
@@ -111,12 +111,14 @@ func _catch(g: Dictionary, now: float) -> void:
 	BossPilsalAnswer.hold_back(boss, gulp_at + data.lob_gulp + 0.3 - EnemyAttack.now_sec())
 	PilsalKegBlast.play_art(boss.get_parent(), g["spot"], data.blast_art, data.lob_radius * 2.8, 0.35, 0.0)  # 받아친 자리 튐
 	GameTime.stop(boss.get_tree(), 0.12, 0.05, 0.0, true, 0.0, &"pilsal_lob")  # 닿는 순간 한 번 멈칫 (이름 있는 큰 순간)
-	_view(g).back(mouth(boss), data.lob_return)
+	if _view(g):
+		_view(g).back(mouth(boss), data.lob_return)
 	BigBeatCueView.dismiss(boss)  # 안내 띠를 걷어 입으로 들어가는 것이 보이게
 	for x in globs:
 		if not x["done"]:
 			x["done"] = true
-			_view(x).fade()
+			if _view(x):
+				_view(x).fade()
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"e_heavy", 0.0, 1.2)
@@ -135,8 +137,9 @@ func _gulp() -> void:
 			fb.fx.add_label(mouth(boss) + Vector2(0, 60), "꿀꺽!", Color(0.96, 0.92, 0.82), 96, 1.4)
 
 
-func _view(g: Dictionary) -> PilsalLobView:
-	return g["view"] if is_instance_valid(g["view"]) else PilsalLobView.new()  # 시뮬(그림 없음)에서는 빈 것
+## 이 침의 그림 (시뮬에서는 없음).
+static func _view(g: Dictionary) -> PilsalLobView:
+	return g["view"] as PilsalLobView if is_instance_valid(g["view"]) else null
 
 
 static func clear(e: Enemy) -> void:
