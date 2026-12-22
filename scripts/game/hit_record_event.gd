@@ -4,6 +4,7 @@ extends RefCounted
 ## 칸을 새로 늘리지 않는다 (맞음·내닫기 줄은 바이트까지 그대로). 읽기만 한다 (게임 동작 같음).
 ##  - row=counter: 반격 기술(SkillCaster.Slot.COUNTER)을 쓴 한 건. tag = ok(친 적이 있음, hits>0 — 게임의 '반격 성공'과 같은 기준)
 ##    또는 miss. 4영웅 모두 SkillCaster.skill_cast 한 길. dmg 칸 = 친 수.
+##  - row=answer: 우두머리 필살 답 한 건 (HitRecordAnswer): tag 답 종류, enemy 우두머리, kind ok/part/miss, wind = 답 창이 열린 뒤 초.
 ##  - row=card: 패를 고른 한 건. tag = 패 id, kind = major(큰 변형)/pick(보통), lv = 그때 경지.
 
 
@@ -19,3 +20,10 @@ static func card_row(p: Node, now: float, wave: String, level: int, u: UpgradeDe
 	var pl := p as Player
 	return {"row": "card", "t": now, "wave": wave, "lv": level, "hero": String(pl.hero.id) if pl and pl.hero else "-",
 		"tag": String(u.id) if u else "-", "kind": "major" if major else "pick"}
+
+
+## 필살 답 한 건 (HitRecordAnswer.step 의 한 항목). wind 칸 = 답 창이 열린 뒤 초, enemy = 우두머리 id, tag = 답 종류, kind = ok/part/miss.
+static func answer_row(p: Node, now: float, wave: String, level: int, ev: Dictionary) -> Dictionary:
+	var pl := p as Player
+	return {"row": "answer", "t": now, "wave": wave, "lv": level, "hero": String(pl.hero.id) if pl and pl.hero else "-",
+		"tag": ev["tag"], "enemy": ev["enemy"], "kind": ev["kind"], "wind": ev["secs"]}

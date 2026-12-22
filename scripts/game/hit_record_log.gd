@@ -28,6 +28,8 @@ var _dirty := false
 var _pending: Array = []
 ## 이번 판 맞음 줄 수 (내닫기 줄만 있는 판은 파일을 안 쓴다: 최근 KEEP개 자리를 짧은 판이 밀어내지 않게).
 var _hits := 0
+## 우두머리마다 필살 답 기억 (HitRecordAnswer.step).
+var _answer_st := {}
 
 
 static func enabled() -> bool:
@@ -66,6 +68,7 @@ func _process(delta: float) -> void:
 		return
 	now += delta
 	record.tick(_enemies(), _main.player, view_rect(), now)
+	_poll_answers()
 
 
 func _enemies() -> Array:
@@ -116,6 +119,17 @@ func _on_dash(_dir: Vector2) -> void:
 func _on_skill_cast(slot: SkillCaster.Slot, hits: int) -> void:
 	if slot == SkillCaster.Slot.COUNTER:
 		_add_event(func(p: Player, lv: int) -> Dictionary: return HitRecordEvent.counter_row(p, now, _wave(), lv, hits))
+
+
+## 필살 답 줄 (HitRecordAnswer): 우두머리의 답 상태를 읽기만 한다.
+func _poll_answers() -> void:
+	for n in get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
+		var e := n as Enemy
+		if e == null or not is_instance_valid(e) or e.data == null:
+			continue
+		var evs := HitRecordAnswer.step(_answer_st.get_or_add(e.get_instance_id(), {}), HitRecordAnswer.snap_of(e), EnemyAttack.now_sec())
+		for ev: Dictionary in evs:
+			_add_event(func(p: Player, lv: int) -> Dictionary: return HitRecordEvent.answer_row(p, now, _wave(), lv, ev))
 
 
 func _on_card(u: UpgradeDef, major: bool) -> void:

@@ -107,7 +107,66 @@ func test_real_run_logs_counter_and_card() -> void:
 		assert_str(_col(l, "tag")).is_equal("test_card")
 		assert_str(_col(l, "kind")).is_equal("major")
 		assert_str(_col(l, "lv")).is_equal("7")
+	# 패 화면이 떠 있는 동안(트리 멈춤)에도 판 상태는 playing — 패 줄이 막히지 않는다
+	get_tree().paused = true
+	log._on_card(u, false)
+	get_tree().paused = false
+	assert_int(log.lines.size()).is_equal(n0 + 4)
 	# 맞음 없이는 파일을 안 쓴다 (반격·패 줄만 있는 판이 최근 KEEP개를 밀지 않게)
 	log.write()
 	assert_str(log.path).is_equal("")
 	main.queue_free()
+
+
+func _snap(over := {}) -> Dictionary:
+	var s := {"tag": "banners", "enemy": "waki", "answering": false, "left": 0, "ok": 0, "fail": 0, "c_ok": 0, "c_miss": 0, "c_open": -1.0}
+	s.merge(over, true)
+	return s
+
+
+## 답 창이 열리고 → 물체 하나 깨짐(part) → 다 깸(ok, 열린 뒤 초). 처음 본 상태의 옛 셈은 줄이 아니다.
+func test_answer_step_part_then_ok() -> void:
+	var st := {}
+	assert_array(HitRecordAnswer.step(st, _snap({"ok": 3}), 5.0)).is_empty()
+	assert_array(HitRecordAnswer.step(st, _snap({"ok": 3, "answering": true, "left": 3}), 10.0)).is_empty()
+	var e1 := HitRecordAnswer.step(st, _snap({"ok": 3, "answering": true, "left": 2}), 11.5)
+	assert_int(e1.size()).is_equal(1)
+	assert_str(e1[0]["kind"]).is_equal("part")
+	assert_float(e1[0]["secs"]).is_equal_approx(1.5, 0.001)
+	var e2 := HitRecordAnswer.step(st, _snap({"ok": 4}), 12.0)
+	assert_int(e2.size()).is_equal(1)
+	assert_str(e2[0]["kind"]).is_equal("ok")
+	assert_float(e2[0]["secs"]).is_equal_approx(2.0, 0.001)
+	assert_array(HitRecordAnswer.step(st, _snap({"ok": 4}), 13.0)).is_empty()  # 끝난 뒤 다시 안 적는다
+
+
+func test_answer_step_timeout_is_miss_and_small_is_ignored() -> void:
+	var st := {}
+	HitRecordAnswer.step(st, _snap(), 0.0)
+	HitRecordAnswer.step(st, _snap({"answering": true, "left": 2}), 1.0)
+	var e := HitRecordAnswer.step(st, _snap({"fail": 1}), 5.0)
+	assert_int(e.size()).is_equal(1)
+	assert_str(e[0]["kind"]).is_equal("miss")
+	assert_float(e[0]["secs"]).is_equal_approx(4.0, 0.001)
+	assert_array(HitRecordAnswer.step({}, {}, 1.0)).is_empty()  # 답 없는 우두머리
+
+
+func test_answer_step_counter_ok_and_miss() -> void:
+	var st := {}
+	HitRecordAnswer.step(st, _snap({"tag": "counter"}), 0.0)
+	var a := HitRecordAnswer.step(st, _snap({"tag": "counter", "c_ok": 1, "c_open": 2.0}), 2.4)
+	assert_str(a[0]["kind"]).is_equal("ok")
+	assert_float(a[0]["secs"]).is_equal_approx(0.4, 0.001)
+	var b := HitRecordAnswer.step(st, _snap({"tag": "counter", "c_ok": 1, "c_miss": 1}), 5.0)
+	assert_str(b[0]["kind"]).is_equal("miss")
+	assert_str(str(b[0]["secs"])).is_equal("")
+
+
+func test_answer_row_columns() -> void:
+	var l := HitRecord.line(HitRecordEvent.answer_row(null, 40.0, "boss", 6, {"tag": "banners", "enemy": "waki", "kind": "ok", "secs": 2.5}))
+	assert_int(l.split(",").size()).is_equal(HitRecord.COLUMNS.size())
+	assert_str(_col(l, "row")).is_equal("answer")
+	assert_str(_col(l, "tag")).is_equal("banners")
+	assert_str(_col(l, "enemy")).is_equal("waki")
+	assert_str(_col(l, "kind")).is_equal("ok")
+	assert_str(_col(l, "wind")).is_equal("2.50")
