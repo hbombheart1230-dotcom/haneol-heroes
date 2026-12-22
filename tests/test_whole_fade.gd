@@ -44,3 +44,18 @@ func test_stroke_whole_fade_fades_by_alpha() -> void:
 	assert_float(fx.modulate.a).is_less(0.9)
 	assert_float(float((fx.material as ShaderMaterial).get_shader_parameter("erode"))).is_equal(0.0)
 	fx.free()
+
+
+func test_art_swap_carries_whole_fade() -> void:
+	var src := SkillVfxData.new()
+	src.decal = PlaceholderTexture2D.new()
+	var to := SkillVfxData.new()
+	to.decal = PlaceholderTexture2D.new()
+	to.whole_fade = true
+	var set := BossElementSet.new()
+	set.art_swap = {src.decal: to}
+	assert_bool(set.swap_art(src).whole_fade).is_true()
+	var plain := SkillVfxData.new()
+	plain.decal = PlaceholderTexture2D.new()
+	set.art_swap = {src.decal: plain}
+	assert_bool(set.swap_art(src).whole_fade).is_false()  # 기본 = 지금
