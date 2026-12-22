@@ -10,4 +10,6 @@ script = ExtResource("1_sw")
 falls = 1
 press_time = 0.2
 shadow_flat = 1.0
+shadow_alpha = Vector2(0.08, 0.38)
+press_alpha = 0.7
 dust = ExtResource("2_dust")
