@@ -25,3 +25,9 @@ extends Resource
 ## 칼 쪽 번쩍 (영웅 쪽으로 가슴 높이에서 뻗는 짧은 흰 획): 길이(몸 반지름 배율), 굵기 px.
 @export var cue_glint_len: float = 2.2
 @export var cue_glint_width: float = 14.0
+## 고리 둘(창 고리·몸 고리) 대신 무기 끝 흰 붓 빛살을 쓰는 적 id (WeaponCueFx, 12-23 — 와키로 먼저 보고 사용자가 정하면 모두).
+## 몸 번쩍·영웅 쪽 흰 획은 그대로.
+@export var weapon_cue: PackedStringArray = PackedStringArray()
+## 빛살 길이·굵기 (몸 반지름 × 그림 배율의 배수).
+@export var weapon_cue_len: float = 3.4
+@export var weapon_cue_width: float = 0.42

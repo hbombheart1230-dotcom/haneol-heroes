@@ -11,3 +11,4 @@ cue_time = 0.25
 cue_ring_k = 1.6
 cue_glint_len = 2.2
 cue_glint_width = 14.0
+weapon_cue = PackedStringArray("waegun_commander")
