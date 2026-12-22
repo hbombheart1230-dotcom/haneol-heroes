@@ -39,6 +39,7 @@ static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: f
 	w.set_meta(POOL, r.y)
 	w.set_meta(AT, now)
 	if r.x <= 0.001:
+		w.health.current = 1  # kill()은 남은 체력을 피해 숫자로 띄운다 (12-22 영상: 끊는 순간 129630)
 		w.health.kill()
 	else:
 		w.health.current = maxi(roundi(FULL * r.x), 1)

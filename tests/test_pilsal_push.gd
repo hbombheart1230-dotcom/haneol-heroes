@@ -241,4 +241,10 @@ func test_gauge_on_a_real_target() -> void:
 	assert_float(PilsalChainGauge.left(w)).is_equal_approx(1.0 - d.hit_cap, 0.02)
 	assert_int(PilsalChainView.crack_of(PilsalChainGauge.left(w))).is_equal(1)
 	assert_int(PilsalChainView.crack_of(1.0)).is_equal(0)
+	w.set_meta(PilsalChainGauge.LEFT, 0.01)
+	var shown: Array[int] = []
+	w.health.damaged.connect(func(_e: Node, _t: int, amount: int, _i: int, _m: float, _a: int) -> void: shown.append(amount))
+	w.health.damage(20)
+	assert_bool(w.health.is_dead()).is_true()
+	assert_int(shown.max()).is_less_equal(20)  # 끊는 순간 큰 숫자가 뜨지 않게
 	assert_int(PilsalChainView.crack_of(0.3)).is_equal(2)
