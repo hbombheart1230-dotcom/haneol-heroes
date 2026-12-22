@@ -33,7 +33,7 @@ static func of(host: Node) -> TroopLinkLayer:
 ## 상한을 넘으면 그리지 않는다 (날아가는 깃 max_fly, 받음·끊김 max_marked).
 func add(kind: Kind, from: Enemy, to: Enemy) -> void:
 	var d := TroopLink.data()
-	var cap := d.max_fly if kind == Kind.FLY else d.max_marked
+	var cap := d.max_fly if kind == Kind.FLY else (d.max_break if kind == Kind.BREAK else d.max_marked)
 	if count(kind) >= cap:
 		return
 	_marks.append([kind, weakref(from), weakref(to), 0.0, to.global_position, from.global_position, to.body_radius, _dir_of(to)])

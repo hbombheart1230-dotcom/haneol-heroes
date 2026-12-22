@@ -31,4 +31,6 @@ enum Level { NOW, SIGNS, LINE_ON_BEAT }
 ## 한 번에 날아가는 깃, 받은 적 표시(영웅 가까운 순), 받은 적 다시 고르는 간격(초).
 @export var max_fly: int = 4
 @export var max_marked: int = 8
+## 끊김은 북잡이·빨라진 적·대형 줄이 함께 떨어뜨려 조금 더.
+@export var max_break: int = 14
 @export var refresh: float = 0.1

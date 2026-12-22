@@ -199,3 +199,31 @@ func test_line_does_not_wait_forever() -> void:
 		t += 0.05
 		b.tick(0.05)
 	assert_float(t).is_between(v.data.solo_after - 0.2, v.data.solo_after + 0.3)
+
+
+func test_waiting_line_keeps_up_with_the_hero() -> void:
+	TroopLink.override = 2
+	_drum()
+	var b := _line_at_aim()
+	b.tick(0.05)
+	assert_bool(b.drum.waiting).is_true()
+	player.global_position = Vector2(0, 700)
+	var far := b.anchor.distance_to(player.global_position)
+	for i in 60:
+		now += 0.05
+		b.tick(0.05)
+	assert_float(b.anchor.distance_to(player.global_position)).is_less(far - 50.0)
+
+
+func test_a_short_hit_stop_does_not_scatter_the_line() -> void:
+	TroopLink.override = 2
+	var v := _drum()
+	var b := _line_at_aim()
+	b.tick(0.05)
+	v.drummer._freeze_left = 0.1
+	b.tick(0.05)
+	assert_int(b.cycle.phase).is_equal(FormationCycle.Phase.AIM)
+	v.drummer._freeze_left = 0.0
+	v.drummer.health.kill()
+	b.tick(0.05)
+	assert_int(b.cycle.phase).is_equal(FormationCycle.Phase.RELOAD)

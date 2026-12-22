@@ -55,12 +55,13 @@ static func on_beat(v: DrumVolley, last: bool) -> void:
 		l.add(TroopLinkLayer.Kind.FLY, v.drummer, e)
 
 
-## 마지막 박자에 겨눔을 시작한 적 하나 (fly = 깃이 날아감).
-static func received(v: DrumVolley, e: Enemy, fly := true) -> void:
+## 마지막 박자에 겨눔을 시작한 적 하나 (fly = 깃이 날아감, link = 북이 끊기면 함께 끊김을 보임).
+static func received(v: DrumVolley, e: Enemy, fly := true, link := true) -> void:
 	var l := _layer(v)
 	if l == null:
 		return
-	v.linked.append(weakref(e))
+	if link:
+		v.linked.append(weakref(e))
 	if fly:
 		l.add(TroopLinkLayer.Kind.FLY, v.drummer, e)
 	l.add(TroopLinkLayer.Kind.GET, v.drummer, e)
