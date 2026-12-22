@@ -144,6 +144,14 @@ gather_r = Vector2(150, 45)
 art_own_colour = true
 art_layers = true
 move_ramp = ExtResource("r_move")
+; 정예·중장 공용 기술 그림 시간 (12-22 효과 볼륨 1회차, 영웅 같은 단계 90~130% 목표 — 진하기 아닌 머무는 시간으로)
+move_time = {
+&"지2": 0.45,
+&"칼2": 0.6,
+&"기1": 0.8,
+&"기2": 0.45,
+&"칼1": 0.85
+}
 art_swap = {
 ExtResource("o_spit"): SubResource("V_burst"),
 ExtResource("o_swipe"): SubResource("V_fan"),

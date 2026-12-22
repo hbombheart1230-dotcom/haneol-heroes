@@ -112,6 +112,11 @@ late = SubResource("LateStack")
 late_k = 0.95
 late_moves = PackedStringArray("대숲 낫질")
 move_ramp = ExtResource("r_move")
+; 정예·중장 공용 기술 그림 시간 (12-22 효과 볼륨 1회차, 영웅 같은 단계 90~130% 목표 — 진하기 아닌 머무는 시간으로)
+move_time = {
+&"지2": 0.8,
+&"기2": 0.8
+}
 art_swap = {
 ExtResource("o_reap"): SubResource("V_reap"),
 "res://assets/vfx/enemy/garden_fx.png@0,512": SubResource("V_cres"),
