@@ -106,7 +106,7 @@ func test_seal_band_stays_inside_and_skips_harmless() -> void:
 		if bc[i].is_equal_approx(seal):
 			n += 1
 			var p := bp[i]
-			var d := Vector2(p.x, p.y / TelegraphPaint.SQUASH).length()  # 납작한 원을 둥글게 되돌린 거리
+			var d := Vector2(p.x, p.y / TelegraphPaint.squash()).length()  # 납작한 원을 둥글게 되돌린 거리
 			assert_float(d).override_failure_message("seal vertex outside: %s" % p).is_less_equal(r + 0.5)
 	assert_int(n).is_greater(0)
 	# 띠 (길이 300·반폭 40) · 부채 (반지름 180·반각 0.8): 판정 모양 그대로 (그린 가장자리는 손떨림만큼 출렁여도 판정은 곧다)

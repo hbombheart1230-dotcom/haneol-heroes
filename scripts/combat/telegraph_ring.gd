@@ -7,7 +7,7 @@ extends RefCounted
 ## 모양(크기·번쩍임·바닥·적장 표시)이 같으면 묶음을 다시 쓴다 (TelegraphPaint와 같은 까닭: 매 프레임 만들면 스크립트 시간이 큼).
 ## 채움 번짐은 k(0~1)마다 달라 고리 점만 묶어 두고 색만 매 프레임 넣는다.
 
-const SQUASH := TelegraphPaint.SQUASH
+const SQUASH := TelegraphPaint.SQUASH  # 옛 눌림; 그리는 쪽은 TelegraphPaint.squash()
 const CACHE_MAX := 64
 static var _cache := {}
 
@@ -52,9 +52,10 @@ static func _annulus(pts: PackedVector2Array, cols: PackedColorArray, uvs: Packe
 	var g := TelegraphPaint.GRAIN_UV
 	var clear := Color(col, 0.0)
 	var band := r1 - r0
+	var sq := TelegraphPaint.squash()
 	for i in n + 1:
 		var t := TAU * i / n
-		var u := Vector2(cos(t), sin(t) * SQUASH)
+		var u := Vector2(cos(t), sin(t) * sq)
 		var j := i % n  # 이음매가 맞게 처음과 끝 같은 값
 		var ro := r1 * (1.0 - w.x * (0.55 * TelegraphPaint._wave(j, seed, 0.7) + 0.45 * TelegraphPaint._hash(j, seed)))  # 판정 밖으로 안 나가게 안쪽으로만 찢김
 		var ri := maxf(r0 * (1.0 - w.x * 0.5 * (TelegraphPaint._wave(j, seed + 9.0, 1.3) - 0.5) * 2.0), 0.0)  # 대장 가까운 안쪽은 덜 찢김 (Codex 12-17: 영웅 테와 다투지 않게)
@@ -63,7 +64,7 @@ static func _annulus(pts: PackedVector2Array, cols: PackedColorArray, uvs: Packe
 			var p: Vector2 = u * float(e[0])
 			pts.append(p)
 			cols.append(e[1])
-			uvs.append(g.position + (p / Vector2(box, box * SQUASH) * 0.5 + Vector2(0.5, 0.5)) * g.size)
+			uvs.append(g.position + (p / Vector2(box, box * sq) * 0.5 + Vector2(0.5, 0.5)) * g.size)
 		if i > 0:
 			var q := base + (i - 1) * 4  # 앞 마디 점 q..q+3 / 이 마디 q+4..q+7
 			for m in 3:
@@ -73,7 +74,7 @@ static func _annulus(pts: PackedVector2Array, cols: PackedColorArray, uvs: Packe
 ## 테 한 묶음: 바깥·안쪽 붓 테 (TelegraphPaint 붓 테와 같은 획·겹). 안쪽 테는 맞는 자리가 바깥이라 테 모양 그대로 (속심 = 판정 경계).
 static func _rim(c: CanvasItem, center: Vector2, inner: float, outer: float, s: TelegraphStyleData, flash: bool, seed: float) -> void:
 	var dark := s.dark_floor()
-	var key := [roundi(inner), roundi(outer), int(flash), int(dark), roundi(seed), roundi(s.rim_tint * 1000.0), TelegraphPaint._owner, int(TelegraphPaint._big)]
+	var key := [roundi(inner), roundi(outer), int(flash), int(dark), roundi(seed), roundi(s.rim_tint * 1000.0), TelegraphPaint._owner, int(TelegraphPaint._big), roundi(s.circle_squash * 100.0)]
 	var e: Array = _cache.get(key, [])
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
