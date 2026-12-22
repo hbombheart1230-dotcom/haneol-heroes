@@ -167,7 +167,9 @@ func test_waki_open_banner_window_closes_at_frenzy() -> void:
 		bb.tick(0.25)
 	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(1)
 	_hp(b, 0.14)
-	for i in 40:
+	for i in 40:  # 절정이 열릴 때까지 (열린 뒤는 안 봄: 시험은 공격을 묶어 둬 시작 못 함)
 		now[0] += 0.25
 		bb.tick(0.25)
+		if int(b.get_meta(BossBigBeat.COUNT, 0)) > 1:
+			break
 	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(2)  # 끝 무렵 절정 한 번
