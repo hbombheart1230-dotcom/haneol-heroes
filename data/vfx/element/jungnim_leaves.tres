@@ -10,6 +10,7 @@
 ; 색 = 먹 + 마른 갈색·황토 (#3A2E1E~#A88A5A) — 사임당 초충도 풀빛·보라·빨강 없음.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/element_leaves.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
@@ -107,6 +108,7 @@ art_layers = true
 late = SubResource("LateStack")
 late_k = 0.95
 late_moves = PackedStringArray("대숲 낫질")
+move_ramp = ExtResource("r_move")
 art_swap = {
 ExtResource("o_reap"): SubResource("V_reap"),
 "res://assets/vfx/enemy/garden_fx.png@0,512": SubResource("V_cres"),

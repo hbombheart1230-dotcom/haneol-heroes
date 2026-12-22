@@ -9,6 +9,7 @@
 ; 정예·중장 (12-22): 원소 없는 사임당 장 정예·중장 벌(garden_fx·garden_mid_fx, stage_element)이 이 판 무대 원소로 이 벌을 빌린다 — 정원 아틀라스 조각(초승달·터짐·띠·착지 기운)을 이끼 초승달·이끼 터짐·이끼 띠·이끼 고리로. 대장은 이 조각을 안 쓰니 대장 그대로. 등급은 틀(정예 1·중장 2, 어려움 +1)이 낮춘다.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/element_moss.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_stroke.png" id="t_band"]
@@ -139,6 +140,7 @@ gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
 art_own_colour = true
 art_layers = true
+move_ramp = ExtResource("r_move")
 art_swap = {
 ExtResource("o_spit"): SubResource("V_burst"),
 ExtResource("o_swipe"): SubResource("V_fan"),

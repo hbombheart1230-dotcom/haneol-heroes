@@ -205,3 +205,32 @@ func test_troop_garden_art_swapped() -> void:
 			assert_str(t.resource_path).override_failure_message("%s %s" % [id, v.get_scene_unique_id()]).contains(dirs[id])
 			assert_float(w.decal_size).is_equal(v.decal_size)
 			assert_float(w.decal_time).is_equal(v.decal_time)
+
+
+## 정예·중장 공용 기술 그림 (12-22): 무대 원소를 빌리는 벌은 원소 색 띠·시간 배율, 스위치 지금·대장 벌은 그대로.
+func test_troop_move_art_takes_element_ramp() -> void:
+	var st := load("res://data/stages/chochungdo.tres") as StageTheme
+	var mid := load("res://data/vfx/enemy/garden_mid_fx.tres") as EnemyFxSet
+	var d := (load("res://data/enemies/cc_mantis.tres") as EnemyData).attack
+	EnemyFxSet.stage_now = st.element
+	BossElementSwitch.set_on(true)
+	EnemyAttackFx._tinted.clear()
+	var base := MoveVfxTable.data().vfx(d.move_tag)
+	var v := EnemyAttackFx.move_pick(d, mid, EnemyAttackFx.move_slot(d))
+	assert_object(v.ramp).is_same(st.element.move_ramp)
+	assert_float(v.decal_time).is_equal_approx(base.decal_time * st.element.move_time_k(d.move_tag), 0.0001)
+	assert_object(BossElementFx.move_ramp(_fx("oidang"))).is_same(_fx("oidang").move_ramp)  # 대장 벌은 제 원소: 빌리기 아님
+	BossElementSwitch.set_on(false)
+	assert_object(EnemyAttackFx.move_pick(d, mid, EnemyAttackFx.move_slot(d)).ramp).is_same(mid.move_ramp)
+	EnemyAttackFx._tinted.clear()
+
+
+## 원소 색 띠: 원소 칸(군대 칸 뒤)이고 빨강·금으로 읽히는 색 없음 (따뜻한 색은 채도 0.3 아래).
+func test_element_ramps_rows_and_colours() -> void:
+	for n in ["moss", "leaves", "bees"]:
+		var r := load("res://data/vfx/ramp/element_%s.tres" % n) as VfxRamp
+		assert_bool(VfxRamp.ALL.has(r.resource_path)).is_true()
+		assert_int(r.slot).is_greater_equal(VfxRamp.ARMY_SLOT + 3)
+		for c in r.gradient.colors:
+			var warm := c.s > 0.3 and c.v > 0.25 and (c.h < 70.0 / 360.0 or c.h > 335.0 / 360.0)
+			assert_bool(warm).override_failure_message("%s %s" % [n, c]).is_false()

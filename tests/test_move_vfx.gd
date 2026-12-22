@@ -134,7 +134,7 @@ func test_army_ramps_have_own_rows_and_no_red_or_gold() -> void:
 		for c in r.gradient.colors:  # 빨강(예고 전용)·금(무력화 전용) 없음: 채도 있는 0~70°·335°~ 막음
 			var warm := c.s > 0.3 and c.v > 0.25 and (c.h < 70.0 / 360.0 or c.h > 335.0 / 360.0)
 			assert_bool(warm).override_failure_message("%s %s" % [a, c]).is_false()
-	assert_int(VfxRamp.ROWS).is_equal(18)  # 셰이더 ink_decal의 18.0과 같이 (20.1: 광개토 왕관 칸 + 군대 칸 셋)
+	assert_int(VfxRamp.ROWS).is_equal(24)  # 셰이더 ink_decal의 24.0과 같이 (20.1: 광개토 왕관 칸 + 군대 칸 셋, 12-22: 원소 칸 셋)
 
 
 func test_leap_with_move_skips_the_landing_ring() -> void:
