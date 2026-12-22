@@ -4,13 +4,14 @@ extends Resource
 ## BossFrameData.pilsal_answer에 건다. 필살이 걸리면 (BossBigBeat._arm) 우두머리가 time초 기를 모으는 동안 답 물체를 세우고,
 ## 다 깨면 필살 접힘 + 그로기, 시간이 지나면 남은 물체가 걷히고 마지막 칼은 피할 수 없다 (BossPilsalAnswer).
 
-enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB }
+enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP }
 ## BREAK 우두머리에게 먹히는 답 → 금빛 '기세를 꺾었다' + 그로기 · BLOCK 영웅만 살리는 답 (숨기) → 먹빛 '막아냈다', 필살 접힘, 그로기 없음 (12-17 '나').
 
 ## SEALS 몸 둘레 약점 도장 (모용희 얼음 燕) · FAR 멀리 있는 것 (시마즈 북 신호수)
 ## · HOOK 사슬 끊기 (구루시마, PilsalHookAnswer): 영웅 곁 갑판에 갈고리가 박혀 사슬(target)이 팽팽 — 쳐서 끊으면 기꺾, 못 끊으면 반드시 맞음
 ## · BANNERS 군기 (와키, BossFlag): 세울 것 없음 — 이미 꽂힌 군기가 답 물체 (필살을 모으는 동안 다 꺾으면 기꺾)
 ## · REFLECT 되받아치기 (오시와케 신호 불화살, 12-17): 기 모으는 동안 큰 탄을 영웅에게 쏘고, 내달아 몸으로 받아 (ArrowDeflect) 우두머리를 맞히면 답.
+## · STAMP 낙관 찍기 (묵포공 두루마리, PilsalStampAnswer 12-22): 둘레 두루마리 셋 위에 올라서면 찍힘 (치는 것 아님, 내닫다 지나가면 안 찍힘).
 ## · LOB 떨어지는 것 되돌리기 (오이당 침, PilsalLobAnswer 12-22): 빈 자리에 떨어지는 침 밑에서 때맞춰 우두머리 쪽으로 내달으면 입으로 되날아감.
 @export var kind: Kind = Kind.NONE
 ## 세울 답 물체 (서 있기만 하는 적 자료). REFLECT는 비워도 된다.
@@ -138,6 +139,21 @@ func counter_window(level: int) -> float:
 ## 침 그림 (Codex image_gen, 오른쪽이 앞)과 폭(px).
 @export var lob_art: Texture2D
 @export var lob_art_px: float = 230.0
+@export_group("낙관 찍기 (STAMP, PilsalStampAnswer)")
+## 밟는 반지름(px) · 멈춰 서야 하는 시간(초) · 찍는 동안 멈칫(초) · 영웅·우두머리에게서 떨어지는 거리(px) · 다 찍은 뒤 덩굴이 옭는 시간(초).
+@export var stamp_px: float = 60.0
+@export var stamp_stand: float = 0.1
+@export var stamp_hold: float = 0.28
+@export var stamp_gap: float = 185.0
+@export var stamp_bind: float = 0.7
+## 약한 방해 (도토리): 첫 때 · 사이 · 떨어지는 시간(초) · 반지름(px). 피해는 lob_damage.
+@export var stamp_acorn_first: float = 1.0
+@export var stamp_acorn_every: float = 1.4
+@export var stamp_acorn_time: float = 0.95
+@export var stamp_acorn_px: float = 62.0
+## 닫힌·펴진 두루마리 그림 (Codex image_gen).
+@export var stamp_shut: Texture2D
+@export var stamp_open: Texture2D
 @export_group("")
 @export var hint: String = ""
 @export var hint_times: int = 2

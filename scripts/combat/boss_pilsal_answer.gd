@@ -36,7 +36,8 @@ static func data_of(e: Enemy) -> PilsalAnswerData:
 	var d := f.pilsal_answer if f else null
 	if d == null or d.kind == PilsalAnswerData.Kind.NONE:
 		return null
-	if d.kind == PilsalAnswerData.Kind.HOOK or d.kind == PilsalAnswerData.Kind.BANNERS or d.kind == PilsalAnswerData.Kind.COUNTER or d.kind == PilsalAnswerData.Kind.LOB:
+	if d.kind == PilsalAnswerData.Kind.HOOK or d.kind == PilsalAnswerData.Kind.BANNERS or d.kind == PilsalAnswerData.Kind.COUNTER or d.kind == PilsalAnswerData.Kind.LOB \
+			or d.kind == PilsalAnswerData.Kind.STAMP:
 		return d
 	return d if (d.shot if d.kind == PilsalAnswerData.Kind.REFLECT else d.target) else null
 
@@ -62,6 +63,9 @@ static func start(e: Enemy, label: String) -> float:
 		return d.small_time
 	if d.kind == PilsalAnswerData.Kind.COUNTER:  # 시마즈 돌진 반격 (12-20): 처음부터 반드시 맞음, 닿기 직전 반격 (PilsalCounterAnswer)
 		return PilsalCounterAnswer.start(e, d)
+	if d.kind == PilsalAnswerData.Kind.STAMP:  # 묵포공: 둘레 두루마리에 낙관 (12-22)
+		PilsalStampAnswer.start(e, d)
+		return _open(e, d, label, list)
 	if d.kind == PilsalAnswerData.Kind.LOB:  # 오이당: 빈 자리에 떨어지는 침 (12-22)
 		PilsalLobAnswer.start(e, d)
 		return _open(e, d, label, list)
@@ -214,6 +218,9 @@ static func left(e: Enemy) -> int:
 	var lob := PilsalLobAnswer.of(e)
 	if lob:
 		return 0 if lob.won else 1
+	var st := PilsalStampAnswer.of(e)
+	if st:
+		return 0 if st.won else 1
 	var n := 0
 	for w: Variant in e.get_meta(TARGETS, []):
 		if is_instance_valid(w) and not (w as Enemy).health.is_dead():
@@ -232,6 +239,9 @@ static func tick(e: Enemy) -> void:
 	var lob := PilsalLobAnswer.of(e)
 	if lob:
 		lob.tick()
+	var st := PilsalStampAnswer.of(e)
+	if st:
+		st.tick()
 	PilsalHookAnswer.tick(e)
 	PilsalHindranceRun.tick(e)
 	PilsalTargetRules.tick(e, data_of(e), e.get_meta(TARGETS, []))
@@ -352,6 +362,7 @@ static func _clear(e: Enemy) -> void:
 	e.remove_meta(SMALL)
 	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
 	PilsalLobAnswer.clear(e)
+	PilsalStampAnswer.clear(e)
 	PilsalHindranceRun.clear(e)  # 길막기 그림·영웅 값 바로 풀기
 	PilsalHookAnswer.clear(e)  # HOOK: 갈고리·사슬 걷음 (끊기는 중이면 제 손으로)
 	for w: Variant in e.get_meta(TARGETS, []):
