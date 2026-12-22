@@ -35,7 +35,7 @@ static func held(p: Player) -> bool:
 
 ## 띠 길이·폭과 지옥의 겹치는 수를 고른 난이도로 입힌 사본 (디버프가 없으면 그대로). 원본 .tres는 안 건드린다.
 static func fit(e: EnemyData, mode: int) -> EnemyData:
-	if e == null or not _any(e):
+	if e == null or not _any(e, mode):
 		return e
 	var c := e.duplicate() as EnemyData
 	var done := {}
@@ -52,18 +52,18 @@ static func fit(e: EnemyData, mode: int) -> EnemyData:
 	return c
 
 
-static func _any(e: EnemyData) -> bool:
-	if e.patterns.any(_has):
-		return true
-	return e.phases.any(func(ph: BossPhaseData) -> bool: return ph != null and ph.patterns.any(_has))
+static func _any(e: EnemyData, mode: int) -> bool:
+	var has := func(a: EnemyAttackData) -> bool: return _changes(a, mode)
+	return e.patterns.any(has) or e.phases.any(func(ph: BossPhaseData) -> bool: return ph != null and ph.patterns.any(has))
 
 
-## 이 공격이나 그 이어치기 안에 디버프가 있나.
-static func _has(a: EnemyAttackData) -> bool:
+## 이 공격이나 그 이어치기 안에 이 난이도에서 바뀌는 디버프가 있나.
+static func _changes(a: EnemyAttackData, mode: int) -> bool:
 	for i in 8:
 		if a == null:
 			return false
-		if a.debuff:
+		var b := a.debuff
+		if b and ((mode >= 2 and b.hell_follow) or not b.length.is_empty() or not b.width.is_empty()):
 			return true
 		a = a.follow_up
 	return false
@@ -77,7 +77,7 @@ static func _fit_list(list: Array[EnemyAttackData], mode: int, done: Dictionary)
 
 
 static func _fit_one(a: EnemyAttackData, mode: int, done: Dictionary) -> EnemyAttackData:
-	if not _has(a):
+	if not _changes(a, mode):
 		return a
 	if not done.has(a):
 		if a.debuff:

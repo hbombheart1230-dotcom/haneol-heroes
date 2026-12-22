@@ -35,7 +35,8 @@ func _hooks(d: EnemyData) -> Array:
 
 func test_normal_is_the_original() -> void:
 	var u := UnframedBoss.of(HANSAN)  # 보스 틀 와키자카는 보통에도 피한 자리 이어치기만 붙은 사본 (test_boss_frame_levers)
-	assert_object(BossLevels.apply(u, 0)).is_same(u)
+	assert_object(BossDebuff.fit(u, 0)).is_same(u)
+	assert_array(BossLevels.apply(u, 0).patterns.map(func(a: EnemyAttackData) -> String: return a.move_name)).is_equal(u.patterns.map(func(a: EnemyAttackData) -> String: return a.move_name))  # 쇠사슬 둘째 베기만 보통에서 뗀 사본 (12-23)
 
 
 func test_hook_grows_by_level_without_touching_the_original() -> void:
