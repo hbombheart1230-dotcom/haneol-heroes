@@ -8,6 +8,10 @@ const PATH := "res://data/vfx/band_fill.tres"
 @export var tier_k: PackedFloat32Array = PackedFloat32Array([0.7, 0.75, 0.85, 1.0])
 ## 길이가 폭의 이 배를 넘으면 한 줄 띠: 서지 않고 한쪽 끝에서 다른 끝으로 지나간다.
 @export var lane_ratio: float = 5.0
+## 네모 띠를 베는 획: 띠 끝에서 안으로 띄우는 몫 (굵기 대비, 굵은 머리가 판정 밖으로 안 넘게), 굵기 px, 휨 (길이 대비).
+@export var slash_inset: float = 0.45
+@export var slash_width: float = 110.0
+@export var slash_bend: float = 0.1
 @export var square: ElementStrokeData
 @export var lane: ElementStrokeData
 ## 벌이 없거나 그림이 안 적힌 적 (빈 띠가 생기지 않게).

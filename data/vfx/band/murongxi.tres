@@ -7,4 +7,4 @@
 [resource]
 script = ExtResource("1_p")
 tex = ExtResource("t")
-crop = Rect2(0.3, 0.06, 0.69, 0.9)
+crop = Rect2(0.08, 0.04, 0.91, 0.93)

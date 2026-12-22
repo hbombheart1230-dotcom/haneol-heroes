@@ -92,7 +92,7 @@ func test_ranks_and_timing() -> void:
 	for s: ElementStrokeData in [r.square, r.lane]:
 		assert_float(s.start_k).is_greater(0.5)
 		assert_bool(s.under_bodies).is_true()
-		assert_float(s.life()).is_less(0.5)
+		assert_float(s.life()).is_less(0.7)
 		assert_float(s.thin_to).is_less_equal(1.0)
 	assert_float(r.lane.draw_on).is_between(0.15, 0.25)
 	assert_float(r.lane.tail_chase).is_greater(0.0)  # 지나간다
@@ -106,9 +106,30 @@ func test_line_runs_along_the_long_side_from_the_attacker() -> void:
 	assert_vector(a["a"]).is_equal(Vector2(760, 0))
 	assert_vector(a["aim"]).is_equal(Vector2.LEFT)
 	assert_float(a["len"]).is_equal(1500.0)
-	var b := BandMarkFx.line(Vector2.ZERO, Vector2.RIGHT, 253.0, 320.0, Vector2(0, -400))
-	assert_vector(b["a"]).is_equal_approx(Vector2(0, -160), Vector2(0.01, 0.01))
-	assert_float(b["w"]).is_equal(253.0)
+
+
+## 네모 띠: 쏜 적 쪽 구석에서 맞은편으로 베고, 굵기·휨까지 띠 안. 양옆 띠 둘은 서로 거울.
+func test_square_band_is_one_slash_inside_the_band() -> void:
+	var r := BandFillRules.it()
+	for s: Vector2 in [Vector2(253, 320), Vector2(341, 320)]:
+		var ends: Array[Vector2] = []
+		for side: float in [-1.0, 1.0]:
+			var c := Vector2(0, side * 230.0)
+			var l := BandMarkFx.slash(c, Vector2.RIGHT, s.x, s.y, Vector2(-200, 0), r)
+			var parent := auto_free(Node2D.new()) as Node2D
+			add_child(parent)
+			var fx := ElementStrokeFx.band(parent, r.square, l["a"], l["aim"], l["len"], l["w"])
+			fx.twist_amp = float(l["bend"])
+			ends.append(fx.global_position + fx.point(0.5))
+			for i in 21:
+				var p := i / 20.0
+				var at := fx.global_position + fx.point(p) - c
+				var n := (fx.point(minf(p + 0.01, 1.0)) - fx.point(maxf(p - 0.01, 0.0))).orthogonal().normalized() * float(l["w"]) * 0.5
+				assert_float(absf(at.x) + absf(n.x)).is_less_equal(s.x * 0.5 + 2.0)  # 굵기까지 판정 안
+				assert_float(absf(at.y) + absf(n.y)).is_less_equal(s.y * 0.5 + 2.0)
+			assert_float((l["a"] as Vector2).x).is_less(0.0)
+			assert_float(absf((l["a"] as Vector2).y)).is_less(230.0)  # 안쪽 구석에서
+		assert_vector(ends[0]).is_equal_approx(Vector2(ends[1].x, -ends[1].y), Vector2(0.1, 0.1))
 
 
 ## 획이 띠 밖으로 안 나간다 (다 굵어졌을 때도), 그림은 자른 자리 안에서만 읽는다.

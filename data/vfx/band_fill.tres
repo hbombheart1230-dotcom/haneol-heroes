@@ -8,21 +8,22 @@
 [sub_resource type="Resource" id="Square"]
 script = ExtResource("2_s")
 body_tex = ExtResource("t")
-tail_w = 0.8
-tip_w = 0.88
+tail_w = 0.75
+tip_w = 1.0
+twist_turns = 0.5
 tint = Color(1, 1, 1, 1)
 draw_on = 0.12
 start_k = 0.6
 grow = 1.1
-hold = 0.12
-dry = 0.22
+hold = 0.18
+dry = 0.3
 under_bodies = true
 
 [sub_resource type="Resource" id="Lane"]
 script = ExtResource("2_s")
 body_tex = ExtResource("t")
 tail_w = 0.6
-tip_w = 0.7
+tip_w = 0.45
 tint = Color(1, 1, 1, 1)
 draw_on = 0.2
 start_k = 0.6

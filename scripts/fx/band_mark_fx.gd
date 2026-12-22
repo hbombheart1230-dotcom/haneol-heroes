@@ -98,7 +98,7 @@ static func piece_of(fx: EnemyFxSet) -> BandPieceData:
 	return fx.band_piece if fx and fx.band_piece else BandFillRules.it().fallback
 
 
-## 띠의 긴 쪽을 따라 붓 획 하나 (12-23 사용자 '그림 붙이는 거 어색해': 낱장을 흩뿌리지 않는다). 쏜 적 쪽 끝 → 다른 끝, 폭 = 띠 폭. 그리기 호출 하나.
+## 붓 획 하나: 한 줄 띠는 긴 쪽을 따라 지나가고, 네모 띠는 구석에서 구석으로 벤다 (네모에 맞춰 늘리면 획이 뭉개져 깔개·기와처럼 보였다). (12-23 사용자 '그림 붙이는 거 어색해': 낱장을 흩뿌리지 않는다). 쏜 적 쪽 끝 → 다른 끝, 폭 = 띠 폭. 그리기 호출 하나.
 static func stroke(piece: BandPieceData, source: Enemy, pos: Vector2, dir: Vector2, length: float, width: float) -> ElementStrokeFx:
 	var f := Feedback.instance
 	if f == null or f.fx == null or piece == null or piece.tex == null or length <= 1.0 or width <= 1.0:
@@ -107,7 +107,12 @@ static func stroke(piece: BandPieceData, source: Enemy, pos: Vector2, dir: Vecto
 	var known := is_instance_valid(source)
 	var l := line(pos, dir, length, width, source.global_position if known else pos)
 	var tier := TierLookData.tier(source.data) if known else 1
-	var fx := ElementStrokeFx.band(f.fx, r.lane if r.is_lane(length, width) else r.square, l["a"], l["aim"], l["len"], float(l["w"]) * r.width_k(tier))
+	var lane := r.is_lane(length, width)
+	if not lane:
+		l = slash(pos, dir, length, width, source.global_position if known else pos, r)
+	var fx := ElementStrokeFx.band(f.fx, r.lane if lane else r.square, l["a"], l["aim"], l["len"], float(l["w"]) * r.width_k(tier))
+	if not lane:  # 살짝 휜 획 (양옆 띠는 서로 거울)
+		fx.twist_amp = float(l["bend"])
 	fx.tex = piece.tex
 	fx.uv = piece.uv()
 	fx.self_modulate = piece.tint
@@ -123,6 +128,20 @@ static func line(pos: Vector2, dir: Vector2, length: float, width: float, from: 
 		aim = -aim
 	var n := maxf(length, width)
 	return {"a": pos - aim * n * 0.5, "aim": aim, "len": n, "w": minf(length, width)}
+
+
+## 네모 띠의 획 (순수, 시험용): 쏜 적에 가까운 구석 → 맞은편 구석. 획 비율이 그림 그대로라 뭉개지지 않는다. 띠 밖으로 안 나간다.
+static func slash(pos: Vector2, dir: Vector2, length: float, width: float, from: Vector2, r: BandFillRules) -> Dictionary:
+	var x := dir.normalized()
+	var y := x.orthogonal()
+	var to := from - pos
+	var sx := 1.0 if to.dot(x) > 0.0 else -1.0
+	var sy := 1.0 if to.dot(y) > 0.0 else -1.0
+	var w := minf(r.slash_width, minf(length, width) * 0.4)
+	var half := x * sx * (length * 0.5 - w * r.slash_inset) + y * sy * (width * 0.5 - w * r.slash_inset)
+	var aim := (-half).normalized()
+	var n := half.length() * 2.0
+	return {"a": pos + half, "aim": aim, "len": n, "w": w, "bend": n * r.slash_bend * sx * sy}
 
 
 static func play(m: BossMarkData, fx: EnemyFxSet, pos: Vector2, dir: Vector2, length: float) -> void:

@@ -285,8 +285,9 @@ func _draw() -> void:
 	var sw := width * swell()
 	var hero := clear_ref.get_ref() as Node2D if clear_ref else null
 	var hero_at := to_local(hero.global_position) if is_instance_valid(hero) else Vector2.INF
-	for i in SEGS + 1:
-		var u := float(i) / SEGS
+	var segs := SEGS if line_len < 700.0 else SEGS * 3  # 긴 띠: 마디가 길면 가늘어지는 꼬리가 톱니로 꺾여 보인다
+	for i in segs + 1:
+		var u := float(i) / segs
 		var q := lerpf(h0, h, u)
 		var at := point(q)
 		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
