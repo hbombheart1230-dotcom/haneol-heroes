@@ -1400,3 +1400,11 @@ msgstr "One purchase opens everything"
 #: scripts/ui/purchase_panel.gd
 msgid "출시 기념 %s (원래 %s)"
 msgstr "launch price %s (was %s)"
+
+#: scripts/ui/stage_select_rush.gd
+msgid "대장 바로: 켬"
+msgstr "Boss rush: On"
+
+#: scripts/ui/stage_select_rush.gd
+msgid "대장 바로: 끔"
+msgstr "Boss rush: Off"
