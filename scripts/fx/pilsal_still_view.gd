@@ -1,12 +1,12 @@
 class_name PilsalStillView
 extends Node2D
-## 갈다합 숨죽이기 그림 (12-22): 활 겨눔 한 줄을 있는 먹 붓으로. 영웅이 움직이면 곧게 영웅을 물고(진하게), 가만히 있으면 갈수록 옆으로 헤매며 옅어진다 —
-## 얼마나 됐는지는 이 겨눔이 얼마나 빗나갔는지로만 보인다 (막대·고리 없음). 끊어지면 활시위 획이 튄다.
+## 갈다합 숨죽이기 그림 (12-22): 사냥꾼의 눈길 = 있는 붓 화살촉 넷. 영웅이 움직이면 바짝 물고, 가만히 있으면 갈수록 멀어져 헤매며 옅어진다 —
+## 얼마나 됐는지는 눈길이 얼마나 멀어졌는지로만 보인다 (막대·고리 없음). 대장 곁에 붙어 있어도 보인다 (12-22 영상: 대장→영웅 겨눔 줄은 붙으면 안 보였음).
 
-const WIDTH := 26.0
-const ON_HERO := Color(0.08, 0.05, 0.05, 0.92)
-const LOST := Color(0.35, 0.35, 0.36, 0.35)
-const STRAY_DEG := 62.0
+const INK := Color(0.05, 0.03, 0.03)
+const PAPER := Color(0.97, 0.93, 0.84)
+const NEAR_R := 74.0
+const FAR_R := 230.0
 const END_T := 0.5
 
 var boss: Enemy
@@ -43,7 +43,7 @@ func spotted() -> void:
 func release(cut: bool) -> void:
 	_ending = 0.0
 	_cut = cut
-	if cut and is_instance_valid(boss):  # 활시위가 끊어져 양쪽으로 튄다
+	if cut and is_instance_valid(boss):  # 사냥감을 놓쳐 휘청: 획이 양쪽으로 튄다
 		var c := _bow()
 		for s: float in [-1.0, 1.0]:
 			Feedback.vfx_stroke(c, c + Vector2(90.0 * s, -70.0), 14.0, 0.3, Color(0.96, 0.93, 0.86))
@@ -69,17 +69,24 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 영웅을 문 겨눔촉 넷: 들키면 바짝·또렷이, 가만히 있을수록 멀어지며 돌고 엉뚱한 쪽을 보고 옅어진다. 한지빛 촉 밑에 먹 테.
 func _draw() -> void:
 	var p := MetaRef.valid(boss.target) as Player if is_instance_valid(boss) else null
-	if p == null or (_ending >= 0.0 and _cut):
+	if p == null:
 		return
-	var from := _bow()
-	var to := p.global_position - from
-	var swing := sin(_t * 3.1) * deg_to_rad(STRAY_DEG) * _stray
-	var dir := to.normalized().rotated(swing)
-	var c := ON_HERO.lerp(LOST, _stray)
+	var at := p.global_position + Vector2(0, -14)
+	var fade := 1.0
+	var out := 0.0
 	if _ending >= 0.0:
-		c.a *= clampf(1.0 - _ending / END_T, 0.0, 1.0)
-	var end := from + dir * (to.length() - 34.0)
-	Ink.stroke(self, from + dir * 40.0, end, WIDTH, c)
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, end, dir.angle(), Vector2(70, 58), c)
+		fade = clampf(1.0 - _ending / END_T, 0.0, 1.0)
+		out = 160.0 * (1.0 - fade) if _cut else 0.0
+	var r := lerpf(NEAR_R, FAR_R, _stray) + out
+	for i in 4:
+		var wob := sin(_t * (2.1 + i * 0.7) + i * 1.9)
+		var ang := PI * 0.25 + i * PI * 0.5 + _stray * (_t * 0.9 + wob * 0.5)
+		var pos := at + Vector2(cos(ang), sin(ang) * 0.8) * (r + wob * 26.0 * _stray)
+		var look := ang + PI + wob * 1.5 * _stray
+		var size := Vector2(74, 60) * lerpf(1.15, 0.8, _stray)
+		var a := lerpf(1.0, 0.35, _stray) * fade
+		InkPaint.stamp(self, InkPaint.ARROW_HEAD, pos, look, size * 1.3, Color(INK, a * 0.85))
+		InkPaint.stamp(self, InkPaint.ARROW_HEAD, pos, look, size, Color(PAPER, a))
