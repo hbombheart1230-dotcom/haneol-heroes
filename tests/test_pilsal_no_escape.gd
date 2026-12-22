@@ -82,6 +82,15 @@ func test_hiding_at_the_last_moment_counts() -> void:
 		_drop()
 
 
+## 화면이나 전장이 아무리 좁아도 대숲은 선다 (없으면 피할 길이 없는 필살).
+func test_there_is_always_bamboo() -> void:
+	var d := load(DIR + "jungnim_bamboo.tres") as PilsalAnswerData
+	var tiny := PackedVector2Array([Vector2(-60, -60), Vector2(60, -60), Vector2(60, 60), Vector2(-60, 60)])
+	for r: Rect2 in [Rect2(), Rect2(-20, -20, 40, 40)]:
+		for walk: PackedVector2Array in [PackedVector2Array(), tiny]:
+			assert_int(PilsalLureAnswer.place(Vector2.ZERO, Vector2(0, 120), d, r, walk).size()).is_greater_equal(1)
+
+
 ## 숨을 자리가 전장 밖인 대숲은 고르지 않는다.
 func test_hide_spots_are_walkable() -> void:
 	var d := BossPilsalAnswer.data_of(_open(_mantis(), false, false))

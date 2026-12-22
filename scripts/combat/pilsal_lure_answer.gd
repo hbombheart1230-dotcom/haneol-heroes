@@ -42,15 +42,21 @@ static func start(e: Enemy, d: PilsalAnswerData, window: float) -> void:
 	var hero := BossFlagFar.fight_center(e)
 	var p := MetaRef.valid(e.target) as Player
 	run.area = p.walk_area if p else PackedVector2Array()
-	run.spots = choose(e.global_position, hero, d, BossPilsalAnswer.view_rect(), run.area)
-	if run.spots.is_empty():  # 설 곳이 다 전장 밖: 예전처럼 화면만 보고
-		run.spots = choose(e.global_position, hero, d, BossPilsalAnswer.view_rect())
+	run.spots = place(e.global_position, hero, d, BossPilsalAnswer.view_rect(), run.area)
 	var sp := e.get_parent() as EnemySpawner
 	for i in run.spots.size():
 		if sp:
 			run.spots[i] = sp.safe_point(run.spots[i], run.spots[i], 40.0, 120.0)
 	run.view = PilsalLureView.make(run)
 	e.set_meta(META, run)
+
+
+## 순수: 대숲을 꼭 세운다 (못 숨으면 반드시 맞는 필살이라 하나도 없으면 억울하다): 화면·전장 안 → 전장 안 → 아무 데나.
+static func place(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, r: Rect2, walk: PackedVector2Array) -> PackedVector2Array:
+	var out := choose(boss_at, hero, d, r, walk)
+	if out.is_empty():
+		out = choose(boss_at, hero, d, Rect2(), walk)
+	return out if not out.is_empty() else choose(boss_at, hero, d, Rect2())
 
 
 ## 순수: 대숲 둘 사이 (그림이 크면 한 벽으로 붙어 보이지 않게 더 멀리).
