@@ -98,3 +98,34 @@ func test_oshiwake_frame_uses_the_beacon() -> void:
 	assert_object(d.beacon_art).is_not_null()
 	# 셋째 화살도 창 안에 영웅에게 닿는다 (400px 날아옴)
 	assert_float(d.shot_first + d.shot_every * (d.count - 1) + 400.0 / d.shot.projectile_speed).is_less(d.time)
+
+
+## 답 창 동안 휘청해도 푸는 법 글은 남는다 ('휘청!'이 같은 자리에서 지우던 것, 12-23). 창 밖이면 '휘청!'.
+func test_stagger_word_keeps_the_hint() -> void:
+	var e: Enemy = _boss_with_hero()[2]
+	e.set_meta(BossPilsalAnswer.UNTIL, EnemyAttack.now_sec() + 5.0)
+	BigBeatCueView.stagger(e, _d().hint, 5.0, 60, 0.2)
+	BreakSlump.opened(e, 0.8, false)
+	assert_str(BigBeatCueView.of(e).stagger_word).is_equal(_d().hint)
+	e.remove_meta(BossPilsalAnswer.UNTIL)
+	BreakSlump.opened(e, 0.8, false)
+	assert_str(BigBeatCueView.of(e).stagger_word).is_equal(BreakSlump.DATA.plain_word)
+	BigBeatCueView.dismiss(e)
+
+
+## 타격 멈춤이 시작되는 틀에도 글 시간은 한 틀만큼만 준다.
+func test_text_time_survives_hit_stop() -> void:
+	assert_float(BigBeatCueView.real_step(1.0 / 60.0, 1.0)).is_equal_approx(1.0 / 60.0, 0.0001)
+	assert_float(BigBeatCueView.real_step(0.05 / 60.0, 0.05)).is_equal_approx(1.0 / 60.0, 0.0001)
+	assert_float(BigBeatCueView.real_step(1.0 / 60.0, 0.05)).is_less_equal(0.05)
+
+
+## 멈춤이 길게 이어져도 (배율 1·0.3·0.05·0.0005·0) 1초 글은 2초 남짓 안에 사라진다.
+func test_text_always_goes_away() -> void:
+	for scale: float in [1.0, 0.3, 0.05, 0.0005, 0.0]:
+		var left := 1.0
+		var frames := 0
+		while left > 0.0 and frames < 600:
+			left -= BigBeatCueView.real_step(scale / 60.0, scale)
+			frames += 1
+		assert_int(frames).override_failure_message("배율 %s: %d틀" % [scale, frames]).is_less(130)
