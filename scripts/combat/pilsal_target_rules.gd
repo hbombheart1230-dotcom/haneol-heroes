@@ -6,7 +6,6 @@ extends RefCounted
 const HITS := &"pilsal_rule_hits"  # 남은 타 수 (답 물체 meta)
 const HITS_MAX := &"pilsal_rule_hits_max"  # 처음 타 수 (남은 타 점 그림)
 const LAST := &"pilsal_rule_last"  # 마지막으로 센 타 시각 (near_px 답)
-const BREATH := 1.1  # 이만큼(초) 안 맞으면 숨을 돌림 (가장 느린 광개토 평타 0.58초의 두 배쯤)
 const FIRE := &"pilsal_rule_fire"  # 불 시작 시각 (답 물체 meta)
 const NEXT_BURN := &"pilsal_rule_next_burn"  # 영웅 다음 불 피해 시각 (우두머리 meta)
 
@@ -22,7 +21,7 @@ static func attach(w: Enemy, d: PilsalAnswerData, level: int) -> void:
 		w.health.current = w.health.max
 		w.set_meta(HITS, hits)
 		w.set_meta(HITS_MAX, hits)
-		w.health.damaged.connect(_on_hit.bind(weakref(w), d.near_px))
+		w.health.damaged.connect(_on_hit.bind(weakref(w), d.near_px, d.breath))
 	if level >= d.fire_from_level:
 		w.set_meta(FIRE, EnemyAttack.now_sec())
 		PilsalFireRing.make(w, d)
@@ -50,7 +49,7 @@ static func close_enough(dist: float, near_px: float) -> bool:
 
 
 ## 맞을 때마다 한 타: 체력은 그대로 두고 (기다란 막대 대신) 타 수를 센다, 다 차면 깨짐.
-static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: float, _applied: int, ref: WeakRef, near_px: float = 0.0) -> void:
+static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: float, _applied: int, ref: WeakRef, near_px: float = 0.0, breath: float = 1.1) -> void:
 	var w := ref.get_ref() as Enemy
 	if w == null or not is_instance_valid(w) or w.health.is_dead():
 		return
@@ -62,7 +61,7 @@ static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: f
 				(c as PilsalHornView).too_far()
 		return
 	var now := EnemyAttack.now_sec()
-	if near_px > 0.0 and now - float(w.get_meta(LAST, now)) > BREATH:  # 두고 갔다 오면 숨을 돌려 처음부터 (떠돌며 치는 손에 저절로 안 풀리게, 12-22 재니 광개토 7%)
+	if near_px > 0.0 and now - float(w.get_meta(LAST, now)) > breath:  # 두고 갔다 오면 숨을 돌려 처음부터 (떠돌며 치는 손에 저절로 안 풀리게, 12-22 재니 광개토 7%)
 		w.set_meta(HITS, int(w.get_meta(HITS_MAX, 1)))
 	w.set_meta(LAST, now)
 	var n := int(w.get_meta(HITS, 1)) - 1
