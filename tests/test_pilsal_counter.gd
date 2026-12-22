@@ -107,8 +107,11 @@ func test_counter_mode_frame_and_default() -> void:
 	assert_int(f.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.COUNTER)
 	assert_str(f.pilsal_answer.hint).is_not_empty()
 	var set := load("res://data/enemies/boss_modes/noryang_shimazu.tres") as BossModeSet
-	assert_int(set.modes.size()).is_equal(3)
-	assert_str(String(set.pick.id)).is_equal("now")  # 기본 지금 (사용자가 해 보고 고름)
+	assert_int(set.modes.size()).is_equal(1)
+	assert_str(String(set.pick.id)).is_equal("counter")  # 12-22 사용자: 반격으로 굳힘
+	assert_str(String(set.toggle_id)).is_empty()  # 스위치 없음
+	var c := BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData)
+	assert_object(c.boss_feel.frame).is_same(f)  # HH_BOSS_MODE 없이도 반격 틀
 
 
 ## 네 영웅 다 반격이 있고 쿨 0: 창이 열리면 반격 단추가 나가고, 그 안에 내면 받아침.

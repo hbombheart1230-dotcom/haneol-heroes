@@ -5,7 +5,7 @@ extends SceneTree
 ## 결과: <out>/f_000.png … (30fps), ffmpeg로 mp4.
 ## 무대: 광개토 = 만주, 세종 = 경복궁, 그 밖 = 한산 (HH_CLIP_STAGE=<무대 id>로 바꿈). HH_TOGGLES=id=차례,id=차례 = 시험 스위치 고름
 ## HH_CLIP_FPS=60 (--fixed-fps 60과 함께) = 초를 60칸으로, HH_CLIP_ONCE=1 = 0.4초에 한 번만 씀.
-## (TestToggles.force, 예: boss_answer_noryang_shimazu=1 → 시마즈 북수). HH_CLIP_LIVE=1 = 적이 움직이고 침 (가까운 예고 찍기). HH_CLIP_COST=1 = 끝에 그리기 호출·처리 시간. HH_CLIP_MODE=1 = 어려움 (보통은 모습 3단계가 끝, 4단계 보려면 1). HH_CLIP_DASH=<px> = dash 칸은 쓰기 직전 영웅을 그만큼 앞(위)으로
+## (TestToggles.force, 예: boss_speed=1 → 대장 빠르게). HH_CLIP_LIVE=1 = 적이 움직이고 침 (가까운 예고 찍기). HH_CLIP_COST=1 = 끝에 그리기 호출·처리 시간. HH_CLIP_MODE=1 = 어려움 (보통은 모습 3단계가 끝, 4단계 보려면 1). HH_CLIP_DASH=<px> = dash 칸은 쓰기 직전 영웅을 그만큼 앞(위)으로
 ## 옮기고 내닫기 시작을 옛 자리로 (적 반원을 가로지른 내닫기 길, 벽력돌파처럼 지나온 길 기술). 한 번에 하나씩 돌린다 (여럿을 같이 돌리면 영웅·무대가 섞여 찍힘, 바닥 색으로 확인).
 
 var stage_id: StringName = &"hansan_1592"

@@ -36,16 +36,10 @@ func test_groggy_after_dodge_by_choice() -> void:
 	assert_int(BossPilsalDodge.groggy_after_dodge(2, 0.2, 0.12)).is_equal(-1)  # 나: 일찍 — 살기만
 
 
-func test_switches_are_listed_and_default_to_now() -> void:
-	var want := {"boss_answer_noryang_shimazu": 3}  # 12-20: 대장 필살 스위치는 시마즈만 남음 (지금·북수·반격)
-	var seen := 0
+## 12-22: 대장 필살 스위치는 다 없음 (시마즈 반격으로 굳힘).
+func test_no_pilsal_switches_left() -> void:
 	for it in TestToggles.items():
-		var id := String(it.get("id", ""))
-		if want.has(id):
-			seen += 1
-			assert_int((it["names"] as Array).size()).override_failure_message(id).is_equal(int(want[id]))
-			assert_int(int(it.get("default", -1))).override_failure_message(id).is_equal(0)
-	assert_int(seen).is_equal(1)
+		assert_str(String(it.get("id", ""))).is_not_equal("boss_answer_noryang_shimazu")
 	var f := load("res://data/combat/boss_frame_vfast.tres") as BossFrameData
 	assert_float(f.flag_far_px).is_greater_equal(380.0)  # 12-17 결정 (스위치 없이 기본): 멀리 군기 · 체력 ×1
 	assert_float(f.flag_hp_mult).is_less_equal(1.0)  # 12-17 '오키': 보통 넉넉히 (필살 모으는 동안 셋을 다 꺾을 수 있게)

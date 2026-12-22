@@ -17,7 +17,7 @@ func test_clamp_into_view() -> void:
 
 
 func test_answer_frames_turn_off_the_gauge_and_must_hit() -> void:
-	for p: String in ["res://data/combat/boss_frame_murongxi.tres", "res://data/combat/boss_frame_soda.tres", "res://data/combat/boss_frame_shimazu_drum.tres"]:  # 12-20 모용희 도장·소다 화약통이 기본
+	for p: String in ["res://data/combat/boss_frame_murongxi.tres", "res://data/combat/boss_frame_soda.tres""]:  # 12-20 모용희 도장·소다 화약통이 기본 (12-22 시마즈 북수 지움)
 		var f := load(p) as BossFrameData
 		assert_float(f.check_time).override_failure_message(p).is_equal(0.0)  # 연타로 안 접힘
 		assert_bool(f.pilsal_must_hit).is_true()
@@ -28,7 +28,7 @@ func test_answer_frames_turn_off_the_gauge_and_must_hit() -> void:
 
 
 func test_default_frames_are_unchanged() -> void:
-	for p: String in ["res://data/combat/boss_frame_shimazu.tres"]:  # 시마즈만 스위치 남음 (지금/북수); 와키는 군기 답, 모용희·소다·오시와케·구루시마는 12-20 고른 답이 기본
+	for p: String in ["res://data/combat/boss_frame_shimazu.tres"]:  # 시마즈 원본 틀 (12-22 반격 설정이 덮음); 와키는 군기 답, 모용희·소다·오시와케·구루시마는 12-20 고른 답이 기본
 		var f := load(p) as BossFrameData
 		assert_object(f.pilsal_answer).override_failure_message(p).is_null()
 		assert_bool(f.pilsal_must_hit).is_false()
@@ -42,7 +42,7 @@ func test_forced_strike_only_when_marked() -> void:
 	assert_bool(a.has_meta(BossPilsalAnswer.ATTACK_MUST)).is_false()  # 한 번 쓰면 지움
 
 
-## 12-20 사용자 고름: 모용희 도장·소다 화약통·오시와케 되받기·구루시마 갈고리가 원본 자료 (스위치·설정 묶음 없음); 시마즈 북수만 설정으로.
+## 12-20 사용자 고름: 모용희 도장·소다 화약통·오시와케 되받기·구루시마 갈고리가 원본 자료 (스위치·설정 묶음 없음); 시마즈 반격만 설정으로 (12-22 굳힘).
 func test_answer_modes_pick_the_answer_frames() -> void:
 	var want := {"yodong_murongxi": PilsalAnswerData.Kind.SEALS, "tsushima_pirate_chief": PilsalAnswerData.Kind.FAR, "silla_relief_chief": PilsalAnswerData.Kind.REFLECT, "myeongnyang_kurushima": PilsalAnswerData.Kind.HOOK}
 	for id: String in want:
@@ -50,10 +50,8 @@ func test_answer_modes_pick_the_answer_frames() -> void:
 		assert_object(BossModePick.set_for(StringName(id))).override_failure_message(id).is_null()
 		assert_object(BossModePick.apply(e)).is_same(e)
 		assert_int(e.boss_feel.frame.pilsal_answer.kind).override_failure_message(id).is_equal(want[id])
-	OS.set_environment("HH_BOSS_MODE", "drum")
 	var c := BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData)
-	assert_int(c.boss_feel.frame.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.FAR)
-	OS.set_environment("HH_BOSS_MODE", "")
+	assert_int(c.boss_feel.frame.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.COUNTER)
 
 
 ## 12-17 범위 밖으로 내닫기 (사용자 "뛰쳐나가면 살려는 드릴게"): 원·돌진 띠·쓸기 띠, 가장 가까운 끝 280.
@@ -147,9 +145,8 @@ func test_away_from_hero_keeps_gap() -> void:
 	assert_float(q.distance_to(Vector2(-75, 214))).is_greater_equal(160.0)
 	assert_bool(r.grow(1.0).has_point(q)).is_true()
 	assert_vector(BossPilsalAnswer.away_from(Vector2(0, -250), Vector2(0, 200), 200.0, r)).is_equal(Vector2(0, -250))
-	var dd := load("res://data/combat/pilsal_answer/shimazu_drummers.tres") as PilsalAnswerData
+	var dd := load("res://data/combat/pilsal_answer/soda_keg.tres") as PilsalAnswerData
 	assert_bool(dd.mark_targets).is_true()
-	assert_str(dd.count_text % 1).is_equal("남은 1")
 
 
 ## 12-18 노량 영상: 무대 장치(아군 사건·불·통)가 필살 답 물체를 건드리지 않는다 (StageHazards.enemies에서 빠짐).

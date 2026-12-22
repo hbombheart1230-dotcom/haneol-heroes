@@ -21,9 +21,9 @@ func test_nearest_picks_closest() -> void:
 	assert_object(AnswerMark.nearest([] as Array[Enemy], Vector2.ZERO)).is_null()
 
 
-## 와키(군기)·소다(화약통)·시마즈(북수)가 같은 표식을 쓴다: 답 물체 대장은 mark_targets.
+## 와키(군기)·소다(화약통)가 같은 표식을 쓴다: 답 물체 대장은 mark_targets (12-22 시마즈 북수 지움).
 func test_three_bosses_share_the_mark() -> void:
-	for path in ["soda_keg", "shimazu_drummers"]:
+	for path in ["soda_keg"]:
 		var d := load("res://data/combat/pilsal_answer/%s.tres" % path) as PilsalAnswerData
 		assert_bool(d.mark_targets).override_failure_message(path).is_true()
 	assert_bool(ResourceLoader.exists("res://data/combat/answer_mark.tres")).is_true()
