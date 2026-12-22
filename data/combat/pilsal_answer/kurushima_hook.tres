@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://cd82mrqx4qmpp" path="res://assets/vfx/dash_spray.png" id="h_spray"]
 [ext_resource type="Resource" path="res://data/enemies/pilsal_chain.tres" id="2_chain"]
 
-; 큰 밀기 (12-22 사용자 22판 "사슬 반대로 크게 밀어 데미지 없이", "사슬 에너지도 높이고"): 던지는 0.55초 바람이 사슬 쪽으로 모이고, 박히는 순간
+; 큰 밀기 (12-22 사용자 22판 "사슬 반대로 크게 밀어 피해 없이", "사슬 에너지도 높이고"): 던지는 0.55초 바람이 사슬 쪽으로 모이고, 박히는 순간
 ; 영웅을 사슬 반대쪽 넓은 데로 380px / 0.3초 + 미끄러짐 40px (PilsalPushPlan이 온전히 밀 수 있는 자리에 갈고리를 놓음, land_px 260 → 210).
 ; 사슬은 체력 40 대신 붙어서 치는 시간 1.1초 (break_seconds, 한 대 상한 0.34 = 적어도 3대).
 ; 태풍 막이 (12-22 사용자 승인, docs/design/boss_pilsal_hindrance.md): 달려가는 길에 사슬 → 영웅 쪽 돌풍 둘 (2.35~2.75, 3.5~3.9), 돌풍 동안 걷기 0 ·

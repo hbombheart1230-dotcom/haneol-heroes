@@ -23,6 +23,10 @@ func test_second_cross_leaves_time_to_dash_out_in_frenzy() -> void:
 	sp.enemy_scene = load("res://scenes/enemy.tscn")
 	add_child(sp)
 	sp.set_physics_process(false)
+	var target: Node2D = auto_free(Node2D.new())
+	add_child(target)
+	sp.target = target
+	sp.horde_enabled = false
 	var data := BossSpeed.apply(load(LIVE) as EnemyData)  # 게임 StageApply와 같게 (보통 = 기본 빠르기)
 	var e: Enemy = sp.spawn_at(data, Vector2.ZERO)
 	e.set_physics_process(false)
