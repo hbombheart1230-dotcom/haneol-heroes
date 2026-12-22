@@ -102,12 +102,12 @@ func test_ride_ends_with_axe_fan() -> void:
 	var axe := ride.follow_up
 	assert_object(axe).is_not_null()
 	assert_int(int(axe.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
-	assert_float(maxf(ride.recovery, ride.follow_gap)).is_between(0.3, 0.7)  # 도착하고 바로 (빗나간 긴 빈틈은 도끼 뒤로)
+	assert_float(maxf(ride.recovery, ride.follow_gap)).is_between(0.2, 0.7)  # 도착하고 바로 (빗나간 긴 빈틈은 도끼 뒤로; 12-22 피할 틈: 회복 .30 → .212, 실판 ×1.7 = .36)
 	assert_float(ride.miss_recovery).is_equal(0.0)
 	assert_float(axe.windup).is_greater_equal(UnframedBoss.min_windup(_d(), axe))
 	assert_float(axe.root_time).is_equal(0.0)
 	assert_bool(BigHit.is_big(axe)).is_false()  # 이어지는 작은 타
-	assert_float(axe.recovery).is_greater_equal(1.0)  # 빈틈은 도끼 뒤
+	assert_float(axe.recovery).is_greater_equal(0.85)  # 빈틈은 도끼 뒤 (12-22 피할 틈: 1.1 → .858, 실판 1.24초)
 
 
 ## 활 사슬 끝은 남은 두 수(도끼 내려찍기·올가미 = 내려찍기 꼴)와 다른 꼴 — 영웅이 가까워 활을 못 쓸 때 고르기가 도끼로 돌아가도

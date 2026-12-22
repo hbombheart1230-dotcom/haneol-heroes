@@ -10,11 +10,7 @@ const FLOOR := 0.30
 
 ## 안 이름 → 우두머리 id → {열쇠: {dw, radius_mult}}.
 const VARIANTS := {
-	"prop": {
-		"waegun_commander": {"3연_베기#0": {"dw": 0.45}, "3연_베기#1": {"dw": 0.45}, "3연_베기#2": {"dw": 0.25},
-			"군기_꽂기#0": {"dw": 0.2}, "갈고리_당기기#0": {"dw": 0.2}},
-		"boss_general": {"말_돌진#0": {"dw": 0.15}, "말_돌진#1": {"dw": 0.35}, "말_위_활·도끼#0": {"dw": 0.35},
-			"도끼_내려찍기#0": {"dw": 0.15}, "올가미_낚기#0": {"dw": 0.1}},
+	"prop": {  # 와키·갈로한은 12-22 사용자 OK로 data에 들어감 (waegun_commander·boss_general.tres) — 여기엔 나머지 제안만
 		"myeongnyang_kurushima": {"뱃칼_베기#1": {"dw": -0.2}},
 		"tsushima_pirate_chief": {"해적칼_쓸기#0": {"dw": -0.2}, "해적칼_쓸기#1": {"dw": -0.2}},
 		"four_garrisons_chief": {"사냥_덫#0": {"dw": -0.25}, "칼_베기#0": {"dw": -0.3}},
@@ -22,9 +18,6 @@ const VARIANTS := {
 			"도토리_벼락#3": {"dw": -0.25}},
 		"noryang_shimazu": {"칼_베기#0": {"dw": -0.2}},
 	},
-	"waki_two": {"waegun_commander": {"3연_베기#0": {"dw": 0.64}, "3연_베기#1": {"dw": 0.64}}},
-	"waki_two_min0": {"waegun_commander": {"3연_베기#0": {"dw": 0.17}, "3연_베기#1": {"dw": 0.17}}},
-	"waki_reach": {"waegun_commander": {"3연_베기#0": {"dw": 0.25, "radius_mult": 0.8}, "3연_베기#1": {"dw": 0.25, "radius_mult": 0.8}}},
 }
 
 
