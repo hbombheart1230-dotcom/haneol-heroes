@@ -32,8 +32,11 @@ static func line(e: Enemy) -> float:
 	if e.has_meta(LINE):
 		return float(e.get_meta(LINE))
 	var v := pick(data().starts, key_of(e))
-	var env := OS.get_environment("HH_FRENZY_AT") if OS.is_debug_build() else ""  # 시뮬: 시점 고정 (0.1~0.5)
-	if env != "":
+	var env := OS.get_environment("HH_FRENZY_AT") if OS.is_debug_build() else ""  # 시뮬: 시점 고정 (0.1~0.5), seed = 판 씨앗 % 후보 수
+	if env == "seed":
+		var sp := e.get_parent() as EnemySpawner
+		v = data().starts[posmod(int(sp.rng.seed) if sp else 0, data().starts.size())]
+	elif env != "":
 		v = float(env)
 	e.set_meta(LINE, v)
 	return v
