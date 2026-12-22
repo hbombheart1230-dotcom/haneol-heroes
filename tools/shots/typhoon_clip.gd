@@ -21,6 +21,7 @@ func _run() -> void:
 	var do_dash := a.size() > 2 and a[2] == "1"
 	var hero := StringName(a[3]) if a.size() > 3 else &"yi_sun_sin"
 	var keep_aa := a.size() > 4 and a[4] == "1"  # 평타 켬: 사슬을 실제로 끊는지 (세종 12-22)
+	var stand := a.size() > 5 and a[5] == "stand"  # 걷지 않음: 밀려 사슬이 화면 밖이 되면 평타가 겨누는지 (세종 12-22 추정 확인)
 	DirAccess.make_dir_recursive_absolute(out)
 	SkillGrowthData.mode = mode
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
@@ -85,10 +86,19 @@ func _run() -> void:
 			var dist := -1.0
 			if chain != null:
 				dist = player.global_position.distance_to(chain)
-				if dist > 40.0:
+				if stand:
+					player.move_input = Vector2.ZERO
+				elif dist > 40.0:
 					player.move_input = (chain - player.global_position).normalized()
 				else:
 					player.move_input = Vector2.ZERO
+			if (f - opened) % 6 == 0 and aa:
+				var tg: Array = e.get_meta(BossPilsalAnswer.TARGETS, [])
+				var ch: Node2D = tg[0] if not tg.is_empty() and is_instance_valid(tg[0]) else null
+				if ch:
+					var view := AimView.rect(player, (aa as AutoAttack).stats().aim_on_screen_margin)
+					var pick := RangedAim.target(aa as AutoAttack, (aa as AutoAttack).enemies())
+					print("TYPH_AIM t %.2f onscreen %s picked_chain %s chain_hp %d dist %.0f view %s" % [t, AimView.allows(view, ch.global_position), pick == ch, (ch as Enemy).health.current, player.global_position.distance_to(ch.global_position), view])
 			if f - opened == 120 and e.has_meta(&"pilsal_hinder_view"):  # 2.0초 그림 점검 (12-22 줄이 안 보여서)
 				var vv: Variant = e.get_meta(&"pilsal_hinder_view")
 				if is_instance_valid(vv):
