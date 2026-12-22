@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BandFillRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/band_fill_rules.gd" id="1_r"]
+[ext_resource type="Resource" path="res://data/vfx/band/army_waegun.tres" id="fb"]
+
+[resource]
+script = ExtResource("1_r")
+fallback = ExtResource("fb")

@@ -76,10 +76,29 @@ static func lanes(pos: Vector2, dir: Vector2, length: float, width: float) -> Ar
 	return out
 
 
-static func play(m: BossMarkData, fx: EnemyFxSet, pos: Vector2, dir: Vector2, length: float) -> void:
+## 이 띠에 제 그림이 있나 (있으면 공용 조각을 안 쓴다). 벌 공용 원 표시 그림(hero_mark)은 띠엔 안 친다 — 둥글게 터져 예고와 안 맞았다.
+static func has_own(m: BossMarkData, fx: EnemyFxSet) -> bool:
+	return m.top_vfx != null or (m.hero_top_vfx != null and fx != null and fx.grade == EnemyFxSet.Grade.HERO)
+
+
+## 띠가 맞는 순간 (EnemyAttackFx.mark): 표시의 조각 → 표시의 띠 획 → 표시 제 그림(false = 부르는 쪽이 그림) → 벌의 공용 조각 → 공용 예비 조각.
+static func fill(m: BossMarkData, fx: EnemyFxSet, source: Enemy, pos: Vector2, dir: Vector2, length: float) -> bool:
 	if m.scatter_tex:
 		BandScatterFx.play(m, pos, dir, length)
-		return
+	elif m.band_fx:
+		play(m, fx, pos, dir, length)
+	elif has_own(m, fx):
+		return false
+	else:
+		BandScatterFx.fill(piece_of(fx), source, pos, dir, length, m.band_width)
+	return true
+
+
+static func piece_of(fx: EnemyFxSet) -> BandPieceData:
+	return fx.band_piece if fx and fx.band_piece else BandFillRules.it().fallback
+
+
+static func play(m: BossMarkData, fx: EnemyFxSet, pos: Vector2, dir: Vector2, length: float) -> void:
 	var dec := EnemyAttackFx.floor_layer()
 	var v := light(EnemyAttackFx.framed(pick(fx), fx))
 	if dec == null or v == null:

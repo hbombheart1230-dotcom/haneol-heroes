@@ -17,6 +17,8 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_ripple.tres" id="sw_ripple"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_gong_ring.tres" id="sw_gong"]
 [ext_resource type="Resource" path="res://data/vfx/element/oshiwake_iron.tres" id="element"]
+[ext_resource type="Resource" path="res://data/vfx/band/oshiwake.tres" id="band_piece"]
+
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
 region = Rect2(0, 0, 512, 512)
@@ -117,6 +119,7 @@ ground_art = SubResource("A_mark")
 
 [resource]
 script = ExtResource("1_set")
+band_piece = ExtResource("band_piece")
 element = ExtResource("element")
 frame = ExtResource("frame")
 frame_ramp = ExtResource("frame_ramp")

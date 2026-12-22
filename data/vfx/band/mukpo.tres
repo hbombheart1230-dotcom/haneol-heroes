@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BandPieceData" format=3]
+
+; 띠를 채우는 조각: 벌 (그 적이 이미 쓰는 그림, 12-23)
+
+[ext_resource type="Script" path="res://scripts/data/band_piece_data.gd" id="1_p"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_dust.png" id="t"]
+
+[resource]
+script = ExtResource("1_p")
+tex = ExtResource("t")
+size = Vector2(46, 46)
+edge = 26.0
+turn = 0.6
+count = 40

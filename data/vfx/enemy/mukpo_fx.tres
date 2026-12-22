@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://data/vfx/element/mukpo_bees.tres" id="element"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo_hero/ground.png" id="fresh_mark"]
+[ext_resource type="Resource" path="res://data/vfx/band/mukpo.tres" id="band_piece"]
+
 [sub_resource type="Resource" id="Quiet"]
 script = ExtResource("2_vfx")
 resource_name = "예고 빈 칸 (원소 예고 기운 자리, 지금은 안 그림)"
@@ -21,6 +23,7 @@ growth_layers = false
 
 [resource]
 script = ExtResource("1_set")
+band_piece = ExtResource("band_piece")
 frame = ExtResource("frame")
 frame_ramp = ExtResource("frame_ramp")
 ground_tint = Color(0.06, 0.06, 0.06, 0.88)

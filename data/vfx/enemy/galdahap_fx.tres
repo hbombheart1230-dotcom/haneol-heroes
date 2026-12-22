@@ -11,8 +11,11 @@
 [ext_resource type="Resource" path="res://data/vfx/element/galdahap_snow.tres" id="element"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ground.png" id="fresh_mark"]
+[ext_resource type="Resource" path="res://data/vfx/band/galdahap.tres" id="band_piece"]
+
 [resource]
 script = ExtResource("1_set")
+band_piece = ExtResource("band_piece")
 frame = ExtResource("frame")
 frame_ramp = ExtResource("frame_ramp")
 ground_tint = Color(0.04, 0.1, 0.12, 0.85)
