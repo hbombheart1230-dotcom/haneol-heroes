@@ -18,7 +18,7 @@ var _snapped := false
 
 
 static func make(e: Enemy, a: PilsalLassoAnswer) -> PilsalLassoView:
-	if GameTime.clock.is_valid() or e.get_parent() == null or a.data.rope == null:
+	if GameTime.clock.is_valid() or e.get_parent() == null or a.rule.rope == null:
 		return null
 	var v := PilsalLassoView.new()
 	v.boss = e
@@ -90,9 +90,9 @@ func _draw_front() -> void:
 		return
 	var waist := p.global_position + Vector2(0, -8)
 	if not answer.latched:  # 날아가는 올가미: 머리 위에서 돌다가 영웅에게
-		var since := _t - answer.data.lasso_at
+		var since := _t - answer.rule.lasso_at
 		var from := boss.global_position + Vector2(0, -boss.body_radius * EnemySprite.look(boss) * 1.2)
-		var u := clampf(since / answer.data.lasso_flight, 0.0, 1.0)
+		var u := clampf(since / answer.rule.lasso_flight, 0.0, 1.0)
 		var at := from + Vector2(cos(_t * 16.0) * 40.0, sin(_t * 16.0) * 14.0) if since < 0.0 else from.lerp(waist, ease(u, 0.6)) - Vector2(0, sin(u * PI) * 60.0)
 		_rope(_front, from, at)
 		_loop(at, lerpf(150.0, 100.0, u), _t * 9.0 * (1.0 - u))
@@ -105,10 +105,10 @@ func _draw_front() -> void:
 
 
 func _loop(at: Vector2, px: float, turn: float) -> void:
-	if answer.data.loop == null:
+	if answer.rule.loop == null:
 		return
 	_front.draw_set_transform(at, turn, Vector2(1.0, 0.55))
-	_front.draw_texture_rect(answer.data.loop, Rect2(-px * 0.5, -px * 0.5, px, px), false, Color(1, 1, 1, _alpha()))
+	_front.draw_texture_rect(answer.rule.loop, Rect2(-px * 0.5, -px * 0.5, px, px), false, Color(1, 1, 1, _alpha()))
 	_front.draw_set_transform(Vector2.ZERO)
 
 
@@ -133,7 +133,7 @@ func _rope(on: Node2D, a: Vector2, b: Vector2) -> void:
 
 ## 밧줄 한 도막: 띠 그림을 길이만큼 이어 붙임 (walked = 앞 도막까지의 길이 → 꼬임이 이어짐). edge = 먹 테만.
 func _strand(on: Node2D, a: Vector2, b: Vector2, walked: float, edge: bool) -> void:
-	var tex := answer.data.rope
+	var tex := answer.rule.rope
 	var span := a.distance_to(b)
 	if span < 0.5:
 		return

@@ -6,7 +6,7 @@ extends RefCounted
 
 const META := &"pilsal_lasso"
 
-var data: PilsalAnswerData
+var rule: PilsalAnswerData
 var open_at := 0.0
 var latched := false
 var turned := 0.0  # 감긴 각 (라디안, 부호 = 도는 쪽)
@@ -21,7 +21,7 @@ static func of(e: Enemy) -> PilsalLassoAnswer:
 
 static func start(e: Enemy, d: PilsalAnswerData) -> void:
 	var a := PilsalLassoAnswer.new()
-	a.data = d
+	a.rule = d
 	a.open_at = EnemyAttack.now_sec()
 	e.set_meta(META, a)
 	var p := MetaRef.valid(e.target) as Player
@@ -86,7 +86,7 @@ static func wind(now: float, a0: float, a1: float, dist: float, min_px: float) -
 
 ## 감긴 몫 0~1.
 func share() -> float:
-	return clampf(absf(turned) / deg_to_rad(maxf(data.wrap_deg, 1.0)), 0.0, 1.0)
+	return clampf(absf(turned) / deg_to_rad(maxf(rule.wrap_deg, 1.0)), 0.0, 1.0)
 
 
 func done() -> bool:
@@ -99,7 +99,7 @@ func tick(e: Enemy) -> void:
 		return
 	var off := p.global_position - e.global_position
 	if not latched:
-		if EnemyAttack.now_sec() - open_at >= data.lasso_at + data.lasso_flight:
+		if EnemyAttack.now_sec() - open_at >= rule.lasso_at + rule.lasso_flight:
 			latched = true
 			_last = off.angle()
 			start_angle = _last
@@ -110,7 +110,7 @@ func tick(e: Enemy) -> void:
 	if done():
 		return  # 다 감김: 더 안 움직인다 (이 틱에 답이 끝남)
 	var a := off.angle()
-	turned = wind(turned, _last, a, off.length(), data.wrap_min_px)
+	turned = wind(turned, _last, a, off.length(), rule.wrap_min_px)
 	_last = a
 
 

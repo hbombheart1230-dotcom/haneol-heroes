@@ -8,7 +8,7 @@ const META := &"pilsal_still"
 const MOVED := 0.1  # 이동 막대가 이만큼 넘으면 움직인 것
 const HUSH := 0.12
 
-var data: PilsalAnswerData
+var rule: PilsalAnswerData
 var open_at := 0.0
 var calm := 0.0  # 이어서 가만히 있은 초
 var broken := 0  # 들킨 수 (기록)
@@ -22,7 +22,7 @@ static func of(e: Enemy) -> PilsalStillAnswer:
 
 static func start(e: Enemy, d: PilsalAnswerData) -> void:
 	var a := PilsalStillAnswer.new()
-	a.data = d
+	a.rule = d
 	a.open_at = EnemyAttack.now_sec()
 	a._last = a.open_at
 	e.set_meta(META, a)
@@ -46,11 +46,11 @@ static func settle(now: float, delta: float, is_acting: bool) -> float:
 
 
 func share() -> float:
-	return clampf(calm / maxf(data.still_sec, 0.01), 0.0, 1.0)
+	return clampf(calm / maxf(rule.still_sec, 0.01), 0.0, 1.0)
 
 
 func done() -> bool:
-	return calm >= data.still_sec
+	return calm >= rule.still_sec
 
 
 func tick(e: Enemy) -> void:
@@ -64,7 +64,7 @@ func tick(e: Enemy) -> void:
 	var busy := acting(p)
 	if not busy:
 		p.hinder.hush(HUSH)
-	if now - open_at < data.still_from:
+	if now - open_at < rule.still_from:
 		return
 	if busy and calm > 0.25:
 		broken += 1
