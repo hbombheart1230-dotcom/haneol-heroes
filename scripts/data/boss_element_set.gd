@@ -69,6 +69,12 @@ extends Resource
 @export var late_cone_k: float = 0.0
 ## late를 깔 기술 (move_name, 12-22 죽림공 대숲 낫질만). 비면 모든 기술.
 @export var late_moves: PackedStringArray = PackedStringArray()
+## 광폭 둘레 원소 그림 (12-22 사용자 '가', FrenzyElementData): 몸 둘레·외침 획·퍼지는 고리. 비면 예전 먹 그림.
+@export var frenzy: FrenzyElementData
+## 광폭 전은 차분하게 (12-22 사용자 '광폭 전에는 깔끔하게'): 광폭·필살이 아니면 원소 획·예고 기운·옆 칸·바닥 자국을 빼고 기술마다 제 그림 한 획만.
+@export var calm_before_frenzy := false
+## 차분할 때 맞닿음 그림도 빼는 기술 (move_name: 판정이 고리가 아닌데 고리 그림인 것).
+@export var calm_no_impact: PackedStringArray = PackedStringArray()
 
 
 @export_group("정예·중장 공용 기술 그림 (12-22, 무대 원소 빌리기)")

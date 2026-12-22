@@ -74,6 +74,12 @@ static func swap_any(fx: EnemyFxSet, v: SkillVfxData) -> SkillVfxData:
 	return fx.element_set().swap_art(v) if on(fx) else v
 
 
+## 광폭 전 차분한 판인가 (12-22): 켜진 벌의 대장이 아직 광폭이 아니고, 이 공격이 필살도 아님.
+static func calm(e: Enemy, fx: EnemyFxSet, d: EnemyAttackData) -> bool:
+	return on(fx) and fx.element_set().calm_before_frenzy and e.data != null and e.data.is_boss \
+		and not BossFrenzy.on(e) and not EnemyAttackFx.is_pilsal(e, d)
+
+
 static func on(fx: EnemyFxSet) -> bool:
 	return fx != null and fx.element_set() != null
 
@@ -92,6 +98,8 @@ static func art(fx: EnemyFxSet, d: EnemyAttackData) -> SkillVfxData:
 ## 예고 자리 바닥 자국 (BossFxFrame.mark_vfx): 새로이고 원소에 자국 그림이 있으면 그 그림으로 바꾼 판.
 static func mark(fx: EnemyFxSet, fr: BossFxFrame) -> SkillVfxData:
 	var m := fr.mark_vfx(fx) if fr else null
+	if fx != null and on(fx) and fx.element_set().calm_before_frenzy:
+		return null
 	if m == null or fx.element_set() == null or fx.element_set().mark_art == null:
 		return m
 	var key := [fx, fx.element_set()]  # 무대 원소를 빌리는 벌은 장마다 원소가 다르다
@@ -138,7 +146,8 @@ static func clears_donut(fx: EnemyFxSet, d: EnemyAttackData, drawn: SkillVfxData
 
 ## 친 뒤 바닥 자국 (BossElementSet.late, 12-22 효과 볼륨): 바닥 층에 시차를 두고 깔림.
 static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2, drawn: SkillVfxData = null) -> void:
-	if not on(fx) or d == null or fx.element_set().late == null or clears_donut(fx, d, drawn):
+	if not on(fx) or d == null or fx.element_set().late == null or clears_donut(fx, d, drawn) \
+			or fx.element_set().calm_before_frenzy:  # 차분한 벌: 바닥에 남는 불은 판정이 있을 때만 (불길 GroundPatch)
 		return
 	if d.kind == EnemyAttackData.Kind.PULL:
 		_late_band(fx.element_set(), d, origin, aim)

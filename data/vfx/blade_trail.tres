@@ -83,6 +83,18 @@ enemies = {
 "lead": 0.12,
 "life": 0.26,
 "rim_ink": 0.9,
+"slash": {
+"crescent": true,
+"dry": 0.05,
+"edge": Color(0.98, 0.5, 0.12, 1),
+"edge_break": 0.45,
+"edge_w": 0.34,
+"ink": Color(0.05, 0.04, 0.05, 0.97),
+"outward": true,
+"rim": Color(0.96, 0.86, 0.68, 0.75),
+"rim_px": 5.0,
+"width_px": 30.0
+},
 "tip": Vector3(0.09, 0.388, -0.021)
 },
 "silla_relief_chief": {

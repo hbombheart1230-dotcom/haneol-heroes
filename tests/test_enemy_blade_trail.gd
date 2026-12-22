@@ -101,3 +101,59 @@ func test_trail_only_on_attacks_without_art() -> void:
 			print("[trail] %s|%s|%s|kind %d|%s" % [d.display_name, x.move_name if x.move_name != "" else "-", x.resource_name if x.resource_name != "" else x.resource_path.get_slice("::", 1), x.kind,
 				"띠 남음(그림 없음)" if not on else ("휘두름 획 있음" if swing else "맞닿음 터짐만")])
 		assert_int(arted).override_failure_message(id).is_greater(0)
+
+
+## 칼붓 한 획 (12-22): 날 방향 그대로 떨어진 칼도 폭이 남고, 내려찍기는 꼭대기부터 아래로만.
+func test_slash_path_starts_at_the_top_and_falls() -> void:
+	var pts: Array[Dictionary] = []
+	for p: Vector2 in [Vector2(0, -80), Vector2(20, -120), Vector2(10, -100), Vector2(-10, -85), Vector2(-15, -92), Vector2(5, -60), Vector2(10, -20)]:
+		pts.append({"tip": p, "base": p + Vector2(0, -40), "t": 0.0})
+	var way := BladeSlashFx.path(pts, 0.0, true)
+	assert_vector(way[0]).is_equal(Vector2(20, -120))
+	assert_vector(way[way.size() - 1]).is_equal(Vector2(10, -20))
+	for i in range(1, way.size()):
+		assert_float(way[i].y).is_greater_equal(way[i - 1].y)
+	assert_int(BladeSlashFx.path(pts, 0.0, false).size()).is_equal(pts.size())
+	assert_float(BladeSlashFx.thick(0.0)).is_less(0.3)
+	assert_float(BladeSlashFx.thick(0.9)).is_greater(0.95)
+	assert_float(BladeSlashFx.thick(1.0)).is_between(0.3, 0.6)
+
+
+## 친 뒤에는 더 자라지 않고 마른다. 새 휘두름은 새 획.
+func test_slash_stops_growing_then_dries() -> void:
+	var f: BladeSlashFx = auto_free(BladeSlashFx.new())
+	f.data = _data()
+	f.setup({"dry": 0.3})
+	f.begin(false)
+	f._pts.append({"tip": Vector2.ZERO, "base": Vector2.ONE, "t": 0.0})
+	f._pts.append({"tip": Vector2(50, 0), "base": Vector2(50, 9), "t": 0.0})
+	f._process(1.0)
+	assert_int(f.point_count()).is_equal(2)  # 긋는 동안은 마르지 않음
+	assert_float(f.wet()).is_equal(1.0)
+	f.finish()
+	f._process(0.2)
+	assert_float(f.wet()).is_between(0.01, 0.99)
+	f._process(0.2)
+	assert_int(f.point_count()).is_equal(0)
+
+
+func test_slash_only_on_shimazu() -> void:
+	var with: Array[String] = []
+	for id: String in _data().enemies:
+		if (_data().enemies[id] as Dictionary).has("slash"):
+			with.append(id)
+	with.sort()
+	assert_array(with).is_equal(["noryang_shimazu"])
+
+
+## 평타 칼붓 (12-22 메인): 옛 시안 절반 아래 굵기, 친 뒤 .12초 안에 사라짐, 폭은 몸 바깥으로. 기술엔 안 그리고 평타에만.
+func test_basic_slash_is_thin_quick_outside_and_only_on_swings() -> void:
+	var c: Dictionary = _data().enemies["noryang_shimazu"]["slash"]
+	assert_float(float(c["width_px"])).is_less_equal(37.0)
+	assert_float(EnemyBladeTrail.SETTLE + float(c["dry"])).is_less_equal(0.121)
+	assert_bool(c["outward"]).is_true()
+	var fx := (load("res://data/enemies/noryang_shimazu.tres") as EnemyData).attack_fx
+	var swing := (CommanderBasic.table().row(&"noryang_shimazu").swings[0]).duplicate() as EnemyAttackData
+	assert_bool(EnemyBladeTrail.has_art(swing, fx)).is_true()  # 표시 없는 부채꼴이면 불 획이 그린다
+	swing.set_meta(CommanderBasic.MARK, true)
+	assert_bool(EnemyBladeTrail.has_art(swing, fx)).is_false()

@@ -6,7 +6,7 @@ extends RefCounted
 ##   여럿이면 표는 하나: 하나만 붙고 나머지는 둘레를 돈다. 대장은 표를 먼저 가져간다 (12-09 '적장은 치명적').
 ## 영웅은 묶지 않는다 (pin-lock 없음): 적장 쪽 걸음만 바꾼다. 쏘는 적장·대형·기마·우두머리 내닫기·틀 걸음은 그대로.
 ## 둘레 안이어도 제 공격 사거리에 닿고 쿨이 끝났으면 그대로 친다 (EnemyAttack.tick이 먼저 돈다 — 공격을 막지 않는다).
-## 영웅이 먼저 붙으면 (기술 쉬는 중) 맞고 서 있지 않고 한 걸음 물러난다 (_back). 평타는 없다 (사용자 12-21 '가': 적장은 기술만).
+## 영웅이 먼저 붙으면 (기술 쉬는 중) 맞고 서 있지 않고 한 걸음 물러난다 (_back). 평타는 표(CommanderBasic)에 줄이 있는 적장만 (12-22, 12-21 '기술만'은 풀림).
 ## 맞아 멈춤(개별 히트스톱) 동안에도 쉬는 시계는 간다 (tick_frozen): 칼 안 시간의 10~18%가 멈춤이었다 (12-21 탐침).
 
 ## 표를 쥔 적 (instance id, 0 = 비었음)·받은 시각·받을 때의 예고 번호.
@@ -60,6 +60,9 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 		drop(e)
 		return chase
 	var a := e.attack
+	if a.basic and a.basic.stays():  # 대장 평타가 남았거나 광폭: 물러나지도 돌지도 않는다
+		drop(e)
+		return chase
 	var me := e.get_instance_id()
 	if _holder == me:
 		if a.windup_serial != _serial:

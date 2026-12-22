@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FrenzyElementData" format=3]
+
+; 광폭 둘레 원소 그림 (12-22 사용자 '가'): 시마즈 불 (주황·먹, 빨강 없음 — aura.png는 짙은 빨강 3%라 사지 고리를 몸 둘레에도). 이미 있는 원소 그림을 다시 씀.
+; 시안 12-22 (main): 몸 둘레는 고리 대신 어깨·등에서 치솟는 불길 (새 그림 flame_tongue 11개, 주황 심, 그리기 호출 하나). 퍼지는 고리만 siege_ring.
+; ring_fit = 1 / (고리 그림 알파 90% 반지름 몫) — 그림 띠 바깥이 다치는 띠 바깥(고리 반지름)에 맞음.
+[ext_resource type="Script" path="res://scripts/data/frenzy_element_data.gd" id="1_fe"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/fire_stroke.png" id="t_burst"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/siege_ring.png" id="t_ring"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/flame_tongue.png" id="t_flame"]
+
+[resource]
+script = ExtResource("1_fe")
+mote_tex = ExtResource("t_flame")
+mote_mode = 0
+mote_count = 11
+mote_size = 0.78
+mote_thick = 0.5
+mote_rate = 0.9
+mote_alpha = 1.0
+burst_tex = ExtResource("t_burst")
+burst_thick = 0.3
+ring_tex = ExtResource("t_ring")
+ring_fit = 1.14
+body_glow = Color(0.98, 0.45, 0.08, 0.45)

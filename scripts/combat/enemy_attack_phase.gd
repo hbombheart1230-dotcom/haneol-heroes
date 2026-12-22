@@ -103,6 +103,7 @@ static func windup_tick(a: EnemyAttack, delta: float, self_pos: Vector2, player:
 ## 예고가 다 찼다: 치고(사격은 FIRED) 경직으로. 반환 = 이번 타 결과.
 static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	var r := EnemyAttack.Result.FIRED if a.is_shoot() else a.strike(player)
+	a.last_hit = r == EnemyAttack.Result.HIT
 	a._end_windup()
 	a.state = EnemyAttack.State.RECOVER
 	a._timer = a.data.recovery
