@@ -27,6 +27,9 @@ static func _land(ref: WeakRef, dmg: int) -> void:
 		return
 	var e: Enemy = o
 	e.remove_meta(LATE)
+	if e.health == null or e.health.is_dead():  # 쓰러진 대장의 늦은 타는 없다
+		PilsalRange.clear(e)
+		return
 	var p := MetaRef.valid(e.target) as Player
 	PilsalBlowFx.play(e)
 	if p and not p.is_dead():

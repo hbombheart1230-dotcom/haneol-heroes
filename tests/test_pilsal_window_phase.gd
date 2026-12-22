@@ -41,7 +41,7 @@ func _bosses() -> Array[EnemyData]:
 
 
 ## 게임처럼 세운다 (BossStaging까지). 필살을 걸어 답을 기다리는 데까지.
-func _open(d: EnemyData) -> Enemy:
+func _open(d: EnemyData, flag := false) -> Enemy:
 	sp = EnemySpawner.new()
 	sp.enemy_scene = ENEMY_SCENE
 	sp.target = player
@@ -57,6 +57,10 @@ func _open(d: EnemyData) -> Enemy:
 	b.attack.state = EnemyAttack.State.READY
 	b.attack.hold_left = 0.0
 	b.attack._cooldown = 0.0
+	if flag:  # 와키 필살은 군기가 서 있어야
+		var f := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2(200, 0))
+		f.set_physics_process(false)
+		b.set_meta(BossFrame.PLANTS, [weakref(f)])
 	_arm(b)
 	return b
 
@@ -184,11 +188,13 @@ func test_frenzy_line_waits_for_the_pilsal() -> void:
 ## 그래도 접히면 (다른 까닭): 답을 못 본 칼은 안 떨어지고, 다시 걸린 필살에도 답이 있다.
 func test_a_cut_window_comes_back_with_its_answer() -> void:
 	var bad := PackedStringArray()
+	var seen := 0
 	for d in _bosses():
 		var b := _open(d)
 		if not _waiting(b):
 			_drop()
 			continue
+		seen += 1
 		var bb := BossBigBeat.of(b)
 		bb._abort(b.attack, false)
 		if b.has_meta(PilsalLateBlow.LATE):
@@ -200,7 +206,84 @@ func test_a_cut_window_comes_back_with_its_answer() -> void:
 		if not _waiting(b):
 			bad.append("%s 다시 걸린 필살에 답이 없음 (작은 필살 %s)" % [d.id, b.has_meta(BossPilsalAnswer.SMALL)])
 		_drop()
+	assert_int(seen).is_greater_equal(10)
 	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()
+
+
+## 걸어 멀리 도망가 못 시작한 필살은 예전처럼 벌한다 (시마즈: 걸리는 순간부터 반드시 맞음).
+func test_running_away_is_still_punished() -> void:
+	var b := _open(_bosses()[-1])
+	assert_bool(PilsalCounterAnswer.on(b)).is_true()
+	_step(b, 3)
+	BossBigBeat.of(b)._abort(b.attack, true, true)
+	assert_bool(b.has_meta(PilsalLateBlow.LATE)).is_true()
+	_drop()
+
+
+## 풀어서 얻은 그로기 중에 문턱을 넘어도 (세 배로 맞으니 흔함) 그로기는 끝까지 간다. 그 뒤에 단계·광폭 (독립 검토 12-23).
+func test_lines_crossed_in_the_earned_groggy_wait_too() -> void:
+	for to: float in [0.6, 0.45]:
+		var bad := PackedStringArray()
+		var seen := 0
+		for d in _bosses():
+			var b := _open(d)
+			if not _waiting(b):
+				_drop()
+				continue
+			_step(b, 6)
+			_solve(b)
+			for i in 400:
+				if b.has_meta(BossFrame.GROGGY):
+					break
+				_step(b)
+			if not b.has_meta(BossFrame.GROGGY):
+				bad.append("%s 그로기가 안 열림" % d.id)
+				_drop()
+				continue
+			seen += 1
+			var t0 := now
+			_step(b, 10)
+			_hurt_to(b, to)
+			_step(b, 10)
+			if not b.has_meta(BossFrame.GROGGY) or b.phase_invuln > 0.0 or BossFrenzyRoar.roaring(b):
+				bad.append("%s 그로기가 끊김" % d.id)
+			while b.has_meta(BossFrame.GROGGY) and now - t0 < 8.0:
+				_step(b)
+			if now - t0 < d.boss_feel.frame.groggy_time - 0.2:
+				bad.append("%s 그로기 %.1f초 (제 길이 %.1f)" % [d.id, now - t0, d.boss_feel.frame.groggy_time])
+			var went := false
+			for i in 300:
+				_step(b)
+				if (to < 0.5 and BossFrenzyRoar.roaring(b)) or (to >= 0.5 and b.phase_invuln > 0.0):
+					went = true
+					break
+			if not went and (to < 0.5 or not d.phases.is_empty()):
+				bad.append("%s 그로기 뒤에도 안 넘어감" % d.id)
+			_drop()
+		print("[window-groggy] %.2f까지: %d 대장" % [to, seen])
+		assert_int(seen).is_greater_equal(10)
+		assert_array(bad).override_failure_message("%.2f: %s" % [to, ", ".join(bad)]).is_empty()
+
+
+## 와키 (군기 창 20초, 싸우며 기다림): 광폭이 기다리지 않고 창을 접으며, 답 없는 필살로 돌아오지 않는다. 게임 길로.
+func test_waki_fight_window_closes_at_frenzy() -> void:
+	var b := _open(BossModePick.apply(load("res://data/enemies/waegun_commander.tres")), true)
+	var bb := BossBigBeat.of(b)
+	assert_int(bb.state).is_equal(BossBigBeat.State.FIGHT)
+	assert_bool(BossPilsalAnswer.answering(b)).is_true()
+	b.attack.hold(30.0)  # 평소 공격은 빼고 창만 본다
+	_step(b, 12)
+	_hurt_to(b, 0.45)
+	var roared := false
+	for i in 60:
+		_step(b)
+		roared = roared or BossFrenzyRoar.roaring(b)
+	assert_bool(roared).is_true()
+	assert_bool(BossPilsalAnswer.answering(b)).is_false()
+	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
+	assert_bool(bb.clock.pending).is_false()
+	assert_bool(b.has_meta(PilsalLateBlow.LATE)).is_false()
+	_drop()
 
 
 ## 미루는 동안 깊이 깎여도 (메인 12-23): 외침은 한 번, 마지막 절정은 외침 전에 안 걸리고 끝 무렵에 한 번만.
@@ -275,11 +358,13 @@ func _deep(roll: bool, low: float) -> void:
 ## 광폭 뒤엔 죽을 피해면 바로 죽는다: 답 창 중이어도, 미룬 단계 넘김이 있어도.
 func test_dying_in_the_window_is_immediate() -> void:
 	var bad := PackedStringArray()
+	var seen := 0
 	for d in _bosses():
 		var b := _open(d)
 		if not _waiting(b):
 			_drop()
 			continue
+		seen += 1
 		b.health.killable = true  # 광폭을 지난 대장
 		b.set_meta(BossFrenzy.META, true)
 		_step(b, 6)
@@ -291,7 +376,9 @@ func test_dying_in_the_window_is_immediate() -> void:
 		for i in 6:
 			BossStaging.of(b)._physics_process(DT)
 			now += DT
-		if b.has_meta(BossPhases.PENDING) or BossPilsalAnswer.answering(b) or b.has_meta(PilsalLateBlow.LATE):
+		if b.has_meta(BossPhases.PENDING) or BossPilsalAnswer.answering(b) or b.has_meta(PilsalLateBlow.LATE) \
+				or b.has_meta(BossPilsalAnswer.MUST_HIT) or PilsalCounterAnswer.on(b) or PilsalRange.active(b):
 			bad.append("%s 죽은 뒤 단계 %s 창 %s 늦은 타 %s" % [d.id, b.has_meta(BossPhases.PENDING), BossPilsalAnswer.answering(b), b.has_meta(PilsalLateBlow.LATE)])
 		_drop()
+	assert_int(seen).is_greater_equal(10)
 	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()

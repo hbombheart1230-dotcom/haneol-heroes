@@ -214,13 +214,14 @@ static func left(e: Enemy) -> int:
 
 ## 매 틱 (BossFrame.tick): 다 깼으면 성공, 시간이 다 됐으면 실패.
 static func tick(e: Enemy) -> void:
+	if e.health == null or e.health.is_dead():  # 필살 중에 쓰러짐: 답 물체·범위·반드시 맞음을 남기지 않는다 (12-22 검토, 12-23 창 뒤·시마즈까지)
+		if answering(e) or e.has_meta(MUST_HIT) or PilsalCounterAnswer.on(e) or PilsalRange.active(e):
+			clear(e)
+		return
 	PilsalRange.tick(e)  # 범위는 답 창 뒤 (마지막 타까지)도 따라가다 굳는다
 	PilsalCounterAnswer.tick(e)  # 반격 답은 창 없이 마지막 칼 예고 동안 (12-20)
 	BossFlagSweep.tick(e)  # 군기 다 꺾기: 미뤄 둔 기꺾 (12-22)
 	if not answering(e):
-		return
-	if e.health == null or e.health.is_dead():  # 창 안에서 쓰러짐: 답 물체·밧줄·눈길을 남기지 않는다 (12-22 검토)
-		clear(e)
 		return
 	_shoot_due(e)
 	for run: RefCounted in _runs(e):

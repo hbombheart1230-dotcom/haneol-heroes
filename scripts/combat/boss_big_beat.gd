@@ -293,7 +293,7 @@ func _abort(a: EnemyAttack, restore: bool, fled := false) -> void:
 		clock.give_back()  # 시작 못 한 필살은 다시 건다 (광폭 전에 연 것이 광폭 안에서 접히면 버림)
 	if fled or not BossPilsalAnswer.unjudged(boss):  # 답을 볼 틈도 없이 접힌 필살은 칼도 거둔다 (fled = 걸어 멀리 가 못 시작: 그대로 벌)
 		PilsalLateBlow.start(boss)  # 걸린 반드시 맞는 타는 굳힌 범위에 그래도 떨어진다 (걸어 도망 막음)
-	if clock == null or clock.pending:  # 버린 것(광폭)이 아니라 다시 걸릴 것만
+	if not fled and (clock == null or clock.pending):  # 걸어 도망한 것·버린 것(광폭)이 아니라 다시 걸릴 것만
 		BossPilsalAnswer.give_back(boss)  # 다시 걸리는 것도 답이 있는 큰 필살로
 	BossPilsalAnswer.clear(boss)
 	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)
