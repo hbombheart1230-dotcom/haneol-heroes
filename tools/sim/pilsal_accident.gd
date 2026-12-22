@@ -22,6 +22,8 @@ var _rng := RandomNumberGenerator.new()
 var _dash_in := 0.0
 var _side := 1.0
 var _seen := {}  # 답 물체 id → 처음 본 프레임
+var _spot := ""  # know: 마지막 답 물체 자리 · 남은 정도
+var _left := ""
 var _went := 0  # know: 마지막으로 내달은 답 물체 id
 
 
@@ -148,6 +150,8 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 			if _oks(e) > before:
 				return {"ok": true, "at": at}
 			if int(e.get_meta(BossBigBeat.DOWNS, 0)) > downs or bb.state == BossBigBeat.State.WAIT:
+				if hand == "know":
+					print("[acc-miss] hero %s boss %s spot %s last_left %s knock %d" % [Vector2i(p.global_position), Vector2i(e.global_position), _spot, _left, p.knock.starts])
 				return {"ok": false, "at": at}
 		_play(e, p, c, hand, f)
 		await _frame(armed)
@@ -219,6 +223,8 @@ func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 	if f - int(_seen[id]) < 27:
 		return false  # 아직 못 알아챔
 	var off := best.global_position - p.global_position
+	_spot = "%s dist %d" % [Vector2i(best.global_position), off.length()]
+	_left = "%.2f more %s" % [float(best.get_meta(&"pilsal_gauge_left", 1.0)), e.get_meta(&"pilsal_seq_more", 0)]
 	p.set_move_input(off.normalized() if off.length() > 80.0 else Vector2.ZERO)
 	if off.length() > 330.0 and _went != id and not p.is_dashing() and p.request_dash(off.normalized()):
 		_went = id
