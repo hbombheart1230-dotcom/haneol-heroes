@@ -112,6 +112,25 @@ func test_every_hero_can_walk_it() -> void:
 			assert_float(least).override_failure_message("%s %d" % [h, mode]).is_greater(1.0 if mode == 0 else 0.4)
 
 
+## 접는 폰 안쪽처럼 넓은 화면에서 영웅이 가장자리에 몰려 있어도 가장 짧은 창 안에 긋는다 (12-23 검토: 멀리서 시작해 못 긋던 자리).
+func test_wide_screen_keeps_the_vine_near() -> void:
+	var d := _data()
+	var speed := (load("res://data/heroes/shin_saimdang.tres") as HeroData).move_speed
+	var wide := Rect2(-850, -620, 1700, 1240)
+	var least := INF
+	for gx in 5:
+		for gy in 5:
+			var hero := wide.position + wide.size * Vector2(gx / 4.0, gy / 4.0)
+			for deg in range(0, 360, 90):
+				var boss := (hero + Vector2.from_angle(deg_to_rad(deg)) * 130.0).clamp(wide.position, wide.end)
+				if boss.distance_to(hero) < 60.0:
+					continue
+				var p := PilsalVinePath.make(hero, boss, d.vine_length(2), d.vine_boss_gap, wide, _space(boss))
+				least = minf(least, d.time_for(2) - _walk_it(_run(p, d), hero, speed))
+	print("[vine] 넓은 화면 지옥 가장 적게 남은 시간 %.2f초" % least)
+	assert_float(least).is_greater(0.3)
+
+
 func _walk_it(r: PilsalVineAnswer, from: Vector2, speed: float) -> float:
 	var at := from
 	var t := 0.6

@@ -101,7 +101,7 @@ func _hurt_to(b: Enemy, frac: float) -> void:
 
 
 func _solve(b: Enemy) -> void:
-	for key: StringName in [&"pilsal_lob", &"pilsal_stamp", &"pilsal_lure"]:
+	for key: StringName in [&"pilsal_lob", &"pilsal_vine", &"pilsal_lure"]:
 		if b.has_meta(key):
 			(b.get_meta(key) as RefCounted).set(&"won", true)
 			return

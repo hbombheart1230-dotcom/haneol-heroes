@@ -8,11 +8,14 @@ const RAW := 44
 const WAVES: Array[float] = [1.5, 1.0, 2.0]
 const LANE := 105.0  ## 굽이끼리 이보다 가까우면 어느 줄을 걷는지 안 읽힘
 const NEAR := Vector2(115.0, 150.0)  ## 가까운 끝까지 영웅 거리: 이만큼은 떨어지고, 이보다 멀면 손해
+## 덩굴이 자라는 넓이: 넓은 화면(접는 폰 안쪽)에서도 세로 화면만큼만, 영웅과 대장 사이에 — 가까운 끝이 멀어 못 긋던 것 (12-23 검토).
+const ROOM := Vector2(560.0, 760.0)
 const GOOD := 0.6  ## 이보다 좋으면 더 안 찾는다
 
 
 ## 덩굴 마디 자리 (STEP 간격). 첫 마디 = 영웅에게 가까운 끝.
 static func make(hero: Vector2, boss: Vector2, want: float, gap: float, view: Rect2, s: PilsalPushPlan.Space) -> PackedVector2Array:
+	view = near_view(view, hero.lerp(boss, 0.4))
 	var best := PackedVector2Array()
 	var low := INF
 	var c := view.get_center()
@@ -32,6 +35,12 @@ static func make(hero: Vector2, boss: Vector2, want: float, gap: float, view: Re
 					if low < GOOD:
 						return _near_first(best, hero)
 	return _near_first(best, hero)
+
+
+## 순수: view 안에서 ROOM만큼만, at에 가장 가깝게.
+static func near_view(view: Rect2, at: Vector2) -> Rect2:
+	var size := view.size.min(ROOM)
+	return Rect2((at - size * 0.5).clamp(view.position, view.end - size), size)
 
 
 static func _near_first(p: PackedVector2Array, hero: Vector2) -> PackedVector2Array:
@@ -93,7 +102,7 @@ static func cost(p: PackedVector2Array, hero: Vector2, boss: Vector2, gap: float
 			if p[i].distance_squared_to(p[j]) < LANE * LANE:
 				k += 1.2
 	var near := minf(p[0].distance_to(hero), p[-1].distance_to(hero))
-	return k + maxf(near - NEAR.y, 0.0) / 40.0 + maxf(NEAR.x - near, 0.0) / 10.0
+	return k + maxf(near - NEAR.y, 0.0) / 25.0 + maxf(NEAR.x - near, 0.0) / 10.0
 
 
 ## 걸을 수 없거나 화면 밖이거나 대장에게 붙은 마디 수.
