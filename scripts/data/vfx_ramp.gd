@@ -9,8 +9,8 @@ extends Resource
 
 const HEROES := 4
 ## 영웅 줄 넷 + 덧띠 칸 둘 (같은 영웅의 둘째 띠: 4 = 광개토 금빛, 5 = 광개토 왕관 쪽빛) + 군대 칸 셋 + 원소 칸 셋 (12-22 사임당 장 무대 원소:
-## 9 이끼·10 낙엽·11 벌, BossElementSet.move_ramp). 칸마다 기본·짙은 두 줄. 셰이더 ink_decal의 24.0과 같이 바꾼다.
-const SLOTS := 12
+## 9 이끼·10 낙엽·11 벌, BossElementSet.move_ramp) + 북방 원소 몫 셋 (12~14, 비어 있으면 흰 줄). 칸마다 기본·짙은 두 줄. 셰이더 ink_decal의 30.0과 같이 바꾼다.
+const SLOTS := 15
 ## 이 칸부터 군대 색 (중장·정예 공용 기술 그림을 군대 색으로 물들임, EnemyFxSet.move_ramp, 메인 12-13).
 ## 셰이더는 이 줄(ARMY_SLOT × 2 = 12)부터 띠 색만 입힌다 (영웅 겹 — 빛 심·바다색 가장자리·번쩍 — 없음).
 const ARMY_SLOT := 6
@@ -28,8 +28,8 @@ const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres", "res://data/v
 @export var gradient: Gradient
 ## 한 장 띠 그림의 몇째 줄 (0~3, 영웅마다 다르게).
 @export_range(0, 3) var row: int = 0
-## 덧띠 칸 (-1 = 영웅 줄 row 그대로, 4~5 = 같은 영웅의 둘째 띠, 6~8 = 군대 색 ARMY_SLOT~, 9~11 = 원소 색 — 군대 색처럼 띠 색만). 성장 단계·짙은 띠 여부는 row(영웅)를 따른다.
-@export_range(-1, 11) var slot: int = -1
+## 덧띠 칸 (-1 = 영웅 줄 row 그대로, 4~5 = 같은 영웅의 둘째 띠, 6~8 = 군대 색 ARMY_SLOT~, 9~14 = 원소 색 — 군대 색처럼 띠 색만). 성장 단계·짙은 띠 여부는 row(영웅)를 따른다.
+@export_range(-1, 14) var slot: int = -1
 ## 기술 모습 성장 1단계 '물듦'부터 쓰는 짙은 띠 (HeroLookGrowth, LookTier). 비면 기본 띠 그대로.
 @export var deep: Gradient
 ## 안 '다': 그림 모양대로 번지는 더하기 빛 세기 (0 = 끔). 빛 층에 그림 자체를 한 번 더 그려 그림 종류당 그리기 +1.

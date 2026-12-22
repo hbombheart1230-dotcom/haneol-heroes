@@ -71,3 +71,36 @@ func test_stage_field_exists_and_empty_by_default() -> void:
 	for p in ["res://data/stages/chochungdo.tres", "res://data/stages/chochungdo2_garden.tres", "res://data/stages/mukpodo_garden.tres"]:
 		if ResourceLoader.exists(p):
 			assert_bool(load(p) is StageTheme).is_true()
+
+
+## 공용 기술 그림 원소 색 (12-22, BossElementSet.move_ramp·move_time): 비운 값 = 지금 동작 (군대 색·시간 그대로),
+## 넣으면 빌리는 정예·중장만 원소 띠·시간 배율, 제 원소가 있는 대장 벌·스위치 지금은 그대로.
+func test_move_ramp_default_is_now() -> void:
+	var was := BossElementSwitch.is_on()
+	var mid := load("res://data/vfx/enemy/garden_mid_fx.tres") as EnemyFxSet
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.CONE
+	d.move_tag = &"칼2"
+	var base := MoveVfxTable.data().vfx(d.move_tag)
+	var el := BossElementSet.new()
+	EnemyFxSet.stage_now = el
+	BossElementSwitch.set_on(true)
+	EnemyAttackFx._tinted.clear()
+	var v := EnemyAttackFx.move_pick(d, mid, EnemyFxSet.Slot.STRIKE)
+	assert_object(v.ramp).is_same(mid.move_ramp)  # 비운 값: 군대 색 그대로
+	assert_float(v.decal_time).is_equal(base.decal_time)
+	el.move_ramp = load("res://data/vfx/ramp/element_moss.tres") as VfxRamp
+	el.move_time = {&"칼2": 0.5}
+	EnemyAttackFx._tinted.clear()
+	v = EnemyAttackFx.move_pick(d, mid, EnemyFxSet.Slot.STRIKE)
+	assert_object(v.ramp).is_same(el.move_ramp)
+	assert_float(v.decal_time).is_equal_approx(base.decal_time * 0.5, 0.0001)
+	var own := mid.duplicate() as EnemyFxSet  # 제 원소가 있는 벌(대장)은 빌리기 아님
+	own.element = el
+	assert_object(BossElementFx.move_ramp(own)).is_same(mid.move_ramp)
+	BossElementSwitch.set_on(false)
+	EnemyAttackFx._tinted.clear()
+	assert_object(EnemyAttackFx.move_pick(d, mid, EnemyFxSet.Slot.STRIKE).ramp).is_same(mid.move_ramp)
+	BossElementSwitch.set_on(was)
+	EnemyFxSet.stage_now = null
+	EnemyAttackFx._tinted.clear()
