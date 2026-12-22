@@ -45,6 +45,7 @@ band_width = 220.0
 pull_to_line = 110.0
 fold_time = 0.25
 across_offset = 70.0
+band_fx = true
 
 [sub_resource type="Resource" id="Q_claw_read_follow"]
 script = ExtResource("2_attack")

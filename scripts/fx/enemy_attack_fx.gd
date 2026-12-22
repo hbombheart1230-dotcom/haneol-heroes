@@ -241,6 +241,9 @@ static func strike(e: Enemy) -> void:
 	var sp := plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	if art_under:  # 몸 아래 큰 그림: 영웅 몸이 늘 위라 판정 맞춤 크기 묶음(keep_size)을 푼다 (영웅 기술 그림처럼)
 		sp.erase("keep_size")
+	if BossCallFx.is_call(d):  # 부르기 박자: 영웅 둘레가 아니라 대장 몸 둘레에 작게
+		sp = BossCallFx.plan(e.global_position, e.attack.aim_dir, _body(e))
+		s = BossCallFx.look(s)
 	if fx and sp.has("w"):  # 띠 폭 배율 (쇠사슬처럼 굵은 그림)
 		sp["w"] = float(sp["w"]) * fx.strip_width_k
 	if BossElementFx.strike(e, d, fx, origin, t, sc) and BossElementFx.replaces_art(d) and not BossElementFx.keeps_art(fx):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
@@ -354,15 +357,18 @@ static func phase_vfx(fx: EnemyFxSet) -> SkillVfxData:
 
 ## 우두머리 표시(BossMark)가 터질 때 (BossMarkData.top_vfx): 몸 위 층에, 원은 표시 반지름에 맞춰.
 ## source = 표시를 깐 우두머리 (그 벌의 맞는 순간 세기·영웅급 표시 그림).
-static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = null) -> void:
+static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = null, band_len: float = 0.0) -> void:
 	if m == null:
 		return
 	var fx := _fx_of(source) if is_instance_valid(source) else null
+	if m.band_fx and m.shape == BossMarkData.Shape.BAND:
+		BandMarkFx.play(m, fx, pos, dir, band_len)
+		return
 	var v := BossBrush.adopt(framed(BossElementFx.swap_any(fx, fx.swapped(fx.mark_vfx(m.top_vfx, m.hero_top_vfx))), fx), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
 	if v == null:
 		return
 	var fit := m.radius if m.shape == BossMarkData.Shape.CIRCLE else 0.0
-	play(v, {"strip": false, "pos": pos, "dir": dir, "fit": fit}, 1.0, false, fx.boost() if fx else 1.0)
+	play(v, {"strip": false, "pos": pos, "dir": dir, "fit": fit}, 1.0, m.top_floor, fx.boost() if fx else 1.0)
 
 
 ## 대장 틀(EnemyFxSet.frame)에 맞춘 사본 — 이번 난이도 등급 (보통 3단계 급, 어려움·지옥 4단계 급). 틀 없으면 그대로.
