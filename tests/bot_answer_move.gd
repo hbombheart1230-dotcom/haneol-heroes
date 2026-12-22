@@ -1,17 +1,19 @@
 class_name BotAnswerMove
 extends RefCounted
-## 손 봇의 필살 답 가운데 '치는 것이 아닌' 답 (test/23, 12-23): 낙관 찍기(STAMP, 묵포공)와 침 되먹이기(LOB, 오이당).
+## 손 봇의 필살 답 가운데 '치는 것이 아닌' 답 (test/23, 12-23): 낙관 찍기(STAMP, 묵포공)와 침 되먹이기(LOB, 오이당).  대숲 뒤 숨기(LURE, 죽림공)도.
 ## 답 물체 목록(BossPilsalAnswer.TARGETS)이 비어 있어 SimAnswerWalk로는 못 푼다 → 게임이 화면에 그리는 자리(두루마리·침 떨어질 자리)를 읽어 움직인다.
 ## 아는 손만 부른다 (BotAnswer.tick이 '아는가'와 알아보는 시간을 이미 따짐). 움직임을 맡았으면 true (그 틱엔 대장에 붙기·내닫아 치기를 하지 않는다).
 ## 값은 답 자료(PilsalAnswerData)에서 읽는다. [짐작] 표시는 사람 자료 없이 정한 값.
 
+## 대숲 뒤 자리 고르기는 답을 만든 세션의 아는 손 그대로 (tools/sim/pilsal_know_hands.gd, 다시 짜지 않음).
+const KNOW := preload("res://tools/sim/pilsal_know_hands.gd")
 const DASH_FROM := 260.0  ## 이보다 멀면 내닫아 간다 (SimAnswerWalk와 같은 값)
 const STAND := 0.5  ## 자리 반지름의 이 몫 안이면 선다 [짐작]
 const LOB_GO := 0.6  ## 받는 시간(lob_early)의 이 몫이 남았을 때 내닫는다 [짐작: 너무 이르지도 늦지도 않게]
 
 
 static func tick(boss: Enemy, p: Player, now: float) -> bool:
-	return _stamp(boss, p) or _lob(boss, p, now)
+	return _stamp(boss, p) or _lob(boss, p, now) or _lure(boss, p)
 
 
 static func _stamp(boss: Enemy, p: Player) -> bool:
@@ -60,3 +62,12 @@ static func _go(p: Player, spot: Vector2, near: float, may_dash: bool) -> bool:
 	if may_dash and d > DASH_FROM and not p.is_dashing() and p.dash.can_consume():
 		p.request_dash(to.normalized())
 	return false
+
+
+## 대숲에 낫 박기 (LURE, 죽림공 12-23): 가까운 대숲 뒤(대장 반대쪽)로 걸어가 선다.
+static func _lure(boss: Enemy, p: Player) -> bool:
+	var l := PilsalLureAnswer.of(boss)
+	if l == null or l.spots.is_empty():
+		return false
+	_go(p, KNOW._lure(l, p), 10.0, false)
+	return true
