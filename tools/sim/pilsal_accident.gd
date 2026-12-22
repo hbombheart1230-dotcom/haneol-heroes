@@ -149,6 +149,10 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 			var at := EnemyAttack.now_sec() - t0
 			if _oks(e) > before:
 				return {"ok": true, "at": at}
+			if at < 1.5 and _oks(e) == before and (int(e.get_meta(BossBigBeat.DOWNS, 0)) > downs or bb.state == BossBigBeat.State.WAIT):
+				print("[acc] 접힘 at %.2f (시작하자마자 끊긴 필살: 안 셈, 다시 건다)" % at)
+				armed = false
+				continue
 			if int(e.get_meta(BossBigBeat.DOWNS, 0)) > downs or bb.state == BossBigBeat.State.WAIT:
 				if hand == "know":
 					print("[acc-miss] hero %s boss %s spot %s last_left %s knock %d" % [Vector2i(p.global_position), Vector2i(e.global_position), _spot, _left, p.knock.starts])
