@@ -30,6 +30,8 @@ extends Resource
 @export var gather: ElementStrokeData
 ## 예고 기운 고리 (밖, 안) px — 몸 배율(size_k)을 곱한다.
 @export var gather_r := Vector2(190.0, 45.0)
+## 모여드는 가운데를 몸 발밑에서 위로 이만큼(px, size_k 곱) 올린다 (와키 12-22: 치켜든 부채로 모임, 바닥 예고와 안 겹침). 0 = 지금대로.
+@export var gather_lift: float = 0.0
 ## 켜면 모여드는 줄이 예고 끝까지 하나씩 이어 나온다 (와키 12-22). 끄면 예고 처음에 한꺼번에 (지금대로).
 @export var gather_through: bool = false
 ## 그림은 그대로 (사용자 12-21 '그림은 그대로 두고 효과만 사임당식'): 원소 획(gather·cone·ring)이 지금 그림을 빼지 않고 그 위에 더해지며,

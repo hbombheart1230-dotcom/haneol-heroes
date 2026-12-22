@@ -195,7 +195,8 @@ func point(p: float) -> Vector2:
 ## 부채 호 위의 자리 (straighten 전).
 func _arc(p: float) -> Vector2:
 	var a := dir.angle() + shift + moved(p) + side * lerpf(-half, half, p)
-	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p)
+	var k := 1.0 - pow(1.0 - p, 3.0) if data and data.cone_from > 0.0 else p  # 부채에서 나와 곧 판정 끝으로 (와키 12-22)
+	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, k)
 
 
 ## 영웅 둘레 굵기 배율: clear_r 안은 clear_k, 그 바깥 1.5배까지 부드럽게 1로 (hero_at = INF면 1).

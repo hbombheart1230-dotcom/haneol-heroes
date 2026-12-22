@@ -21,7 +21,8 @@ static func gather(e: Enemy, fx: EnemyFxSet, tier: int, size_k: float) -> bool:
 	if f == null or f.fx == null:
 		return false
 	var r := fx.element_set().gather_r * size_k
-	var out := ElementStrokeFx.ring(f.fx, fx.element_set().gather, e.global_position, e.attack.aim_dir, r.x, r.y, tier, size_k)
+	var at := e.global_position + Vector2.UP * fx.element_set().gather_lift * size_k
+	var out := ElementStrokeFx.ring(f.fx, fx.element_set().gather, at, e.attack.aim_dir, r.x, r.y, tier, size_k)
 	if fx.element_set().gather_through:
 		spread(out, e.attack)
 	return not out.is_empty()
