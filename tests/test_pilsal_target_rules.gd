@@ -27,6 +27,8 @@ func test_keg_counts_hits() -> void:
 	w.data = d.target
 	add_child(w)
 	d = d.duplicate()
+	d.break_seconds = 0.0  # 소다는 이제 치는 시간 + 곁에서만 (12-22): 여기서는 타 수 규칙만 본다
+	d.near_px = 0.0
 	d.hits_by_level = PackedInt32Array([1, 1, 2])
 	PilsalTargetRules.attach(w, d, 2)
 	w.health.damage(5)

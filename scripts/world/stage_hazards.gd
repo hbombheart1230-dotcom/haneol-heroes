@@ -64,7 +64,7 @@ func event_free(asker: Node) -> bool:
 
 ## 반드시 맞는 필살 칼 동안: 전장 사건·불씨 등 새 예고를 미룬다 (이미 시작한 예고는 끝까지, 스위치 '필살 위협', 메인 12-17).
 func must_hold() -> bool:
-	return is_inside_tree() and PilsalThreat.holds_events(get_tree())
+	return is_inside_tree() and (PilsalThreat.holds_events(get_tree()) or PilsalQuiet.asking(get_tree()))  # 숨죽이기 답 앞뒤 (갈다합 12-23)
 
 
 ## 우두머리가 큰 한 방을 겨누는 중인가 (BossHush.big_tell: 큰 박자 외침부터 쓰러짐 창 끝까지 포함).

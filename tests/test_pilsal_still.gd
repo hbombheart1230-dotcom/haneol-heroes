@@ -58,6 +58,37 @@ func test_auto_attack_rests_while_hushed() -> void:
 	assert_int(swings.size()).is_greater(0)
 
 
+## 창은 조용할 때만 열린다: 졸병이 예고 중이면 기다리고, 그동안 새 공격은 미룬다 (메인 12-23).
+func test_window_waits_for_threats_to_pass() -> void:
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	sp.target = p
+	add_child(sp)
+	sp.set_physics_process(false)
+	var boss := sp.spawn_at(load("res://data/enemies/jurchen_chieftain.tres"), Vector2(0, -200))
+	var grunt := sp.spawn_at(load("res://data/enemies/jurchen_soldier.tres"), Vector2(60, 0))
+	for e: Enemy in [boss, grunt]:
+		e.set_physics_process(false)
+	assert_bool(PilsalQuiet.wanted(boss)).is_true()
+	grunt.attack.state = EnemyAttack.State.WINDUP
+	assert_bool(PilsalQuiet.ready_to_open(boss)).is_false()
+	grunt.attack.state = EnemyAttack.State.READY
+	assert_bool(PilsalQuiet.ready_to_open(boss)).is_true()
+	assert_float(grunt.attack.hold_left).is_greater(0.0)
+	assert_bool(PilsalQuiet.quiet(grunt)).is_true()
+	assert_int(ContactRule.damage(grunt)).is_equal(0)
+	assert_bool(PilsalQuiet.quiet(boss)).is_false()
+	assert_bool(PilsalQuiet.asking(get_tree())).is_true()
+
+
+func test_other_bosses_do_not_wait() -> void:
+	var e := auto_free(load("res://scenes/enemy.tscn").instantiate()) as Enemy
+	e.data = load("res://data/enemies/yodong_murongxi.tres")
+	add_child(e)
+	assert_bool(PilsalQuiet.ready_to_open(e)).is_true()
+	assert_bool(e.has_meta(PilsalQuiet.ASK)).is_false()
+
+
 func test_galdahap_uses_stillness_not_the_bar() -> void:
 	var f := load("res://data/combat/frame_gyeongbok.tres") as BossFrameData
 	assert_float(f.check_time).is_equal(0.0)
