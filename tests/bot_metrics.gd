@@ -1,0 +1,156 @@
+class_name BotMetrics
+extends RefCounted
+## 손 봇 셈 (HH_BOT, 12-22): 요청과 실제를 나눠 센다 (astra 2.7·2.11·3.3). 판마다 [bot] 한 줄 (RushAp.flush가 부름).
+##  - 내닫기: 요청 / 실제 시작(Player.dash_started) / 거절, 피하기 내닫기와 그 밖 (dash_started 전체에서 뺌)
+##  - 걷기: 시작 / 끝까지 빠짐(예고가 끝날 때 영웅 점이 영역 밖) / 내닫기로 바꿈, 걷기 판단 여유(slack)별 성공
+##  - 회피(Player.evaded) → 반격 창 열림(SkillCaster.is_counter_open 켜지는 순간) → 반격 나감(skill_cast COUNTER)
+##  - 공격 이름별: 본 예고 수(노출 분모) · 맞을 것으로 본 수 · 맞은 수·피해 (Player.hurt를 그 틱에 끝난 예고 중 영웅 점을 품은 것에 붙임)
+##  - 대장 기술 차례 (앞 90초): 난수 분리 시험용 [bot] seq
+const SEQ_SECONDS := 90.0
+
+static var _c := {}
+static var _att := {}
+static var _seq: PackedStringArray = []
+static var _player: Player
+static var _caster: SkillCaster
+static var _boss: Enemy
+static var _boss_t0 := -1.0
+static var _boss_state := -1
+static var _open := false
+static var _dist_sum := 0.0
+static var _dist_n := 0
+## 지금 틱에 예고 중이던 모든 공격 (화면 밖 포함) → 이름 — 맞음 붙이기용.
+static var _live := {}
+
+
+static func begin(bot: BossSim) -> void:
+	_c = {"dash_req": 0, "dash_ok": 0, "dash_rej": 0, "dash_all": 0, "walk": 0, "walk_ok": 0, "walk_fb": 0, "walk_hit": 0,
+		"evade": 0, "ctr_open": 0, "ctr_cast": 0, "hits": 0, "dmg": 0, "seen": 0, "threat": 0,
+		"slack_ok": [0, 0, 0], "slack_n": [0, 0, 0]}
+	_att = {}
+	_seq = PackedStringArray()
+	_boss = null
+	_boss_t0 = -1.0
+	_boss_state = -1
+	_open = false
+	_dist_sum = 0.0
+	_dist_n = 0
+	_live = {}
+	_player = bot.player
+	_caster = bot.caster
+	_player.dash_started.connect(_dash_started)
+	_player.evaded.connect(_evaded)
+	_player.hurt.connect(_hurt)
+	_player.light_hurt.connect(_hurt)
+	_caster.skill_cast.connect(_cast)
+
+
+static func _dash_started(_d: Vector2) -> void:
+	_c["dash_all"] += 1
+
+
+static func _evaded() -> void:
+	_c["evade"] += 1
+
+
+static func _cast(slot: SkillCaster.Slot, _h: int) -> void:
+	if slot == SkillCaster.Slot.COUNTER:
+		_c["ctr_cast"] += 1
+
+
+static func _a(name: String) -> Dictionary:
+	if not _att.has(name):
+		_att[name] = {"seen": 0, "threat": 0, "walk": 0, "walk_ok": 0, "dash": 0, "hit": 0, "dmg": 0}
+	return _att[name]
+
+
+## 매 틱 (BotDecision 맨 앞): 대장 거리, 반격 창, 대장 기술 차례, 맞음 붙이기용 예고 목록.
+static func sample(list: Array, boss: Enemy, now: float) -> void:
+	for a: EnemyAttack in _live.keys():
+		if a.state != EnemyAttack.State.WINDUP:
+			_live.erase(a)
+	for e: Enemy in list:
+		if e.attack and e.attack.state == EnemyAttack.State.WINDUP and not _live.has(e.attack):
+			_live[e.attack] = BotEyes.name_of(e, e.attack)
+	if boss:
+		_boss = boss
+		if _boss_t0 < 0.0:
+			_boss_t0 = now
+		_dist_sum += _player.global_position.distance_to(boss.global_position)
+		_dist_n += 1
+		var st := int(boss.attack.state) if boss.attack else -1
+		if st == EnemyAttack.State.WINDUP and _boss_state != st and now - _boss_t0 <= SEQ_SECONDS:
+			_seq.append("%.2f:%s" % [now - _boss_t0, BotEyes.name_of(boss, boss.attack)])
+		_boss_state = st
+	var o := _caster.is_counter_open()
+	if o and not _open:
+		_c["ctr_open"] += 1
+	_open = o
+
+
+static func _hurt(amount: int) -> void:
+	var name := "other"
+	for a: EnemyAttack in _live:
+		if a.state != EnemyAttack.State.WINDUP and a.contains(_player.global_position):
+			name = _live[a]
+			break
+	_c["hits"] += 1
+	_c["dmg"] += amount
+	_a(name)["hit"] += 1
+	_a(name)["dmg"] += amount
+
+
+static func seen(name: String) -> void:
+	_c["seen"] += 1
+	_a(name)["seen"] += 1
+
+
+static func threat(name: String) -> void:
+	_c["threat"] += 1
+	_a(name)["threat"] += 1
+
+
+static func dash(name: String, started: bool) -> void:
+	_c["dash_req"] += 1
+	_c["dash_ok" if started else "dash_rej"] += 1
+	if started:
+		_a(name)["dash"] += 1
+
+
+static func walk_start(name: String) -> void:
+	_c["walk"] += 1
+	_a(name)["walk"] += 1
+
+
+static func walk_fallback() -> void:
+	_c["walk_fb"] += 1
+
+
+## 예고가 끝날 때 (BotEyes): 걸은 예고였으면 영웅 점이 영역 밖인지로 성공을 센다 (게임 판정 모양 그대로).
+static func telegraph_end(inf: Dictionary, a: EnemyAttack, p: Vector2) -> void:
+	if not bool(inf.get("walked", false)):
+		return
+	var out := not a.contains(p)
+	var b := 0 if float(inf["slack"]) < 0.15 else (1 if float(inf["slack"]) < 0.35 else 2)
+	_c["slack_n"][b] += 1
+	if out and not bool(inf.get("fell_back", false)):
+		_c["walk_ok"] += 1
+		_c["slack_ok"][b] += 1
+		_a(inf["name"])["walk_ok"] += 1
+	elif not out:
+		_c["walk_hit"] += 1
+
+
+## [bot] 줄 (판 끝).
+static func line(label: String, game_seed: int, start: String, build: String) -> String:
+	if _player == null:
+		return ""
+	var d := _c.duplicate(true)
+	d["hp_end"] = _player.health.current if is_instance_valid(_player) and _player.health else -1
+	d["hp_max"] = _player.health.max if is_instance_valid(_player) and _player.health else -1
+	d["boss_hp_left"] = _boss.health.current if is_instance_valid(_boss) and _boss.health else 0
+	d["boss_hp_max"] = _boss.health.max if is_instance_valid(_boss) and _boss.health else -1
+	d["dist_boss"] = snappedf(_dist_sum / maxi(_dist_n, 1), 0.1)
+	d["by_attack"] = _att
+	d["seq"] = _seq
+	return "[bot] %s seed %d: bot=%s parts=%s start=%s build=%s | %s" % [label, game_seed, BotHands.NAME, BotHands.parts(), start, build, JSON.stringify(d)]

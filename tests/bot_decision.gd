@@ -1,0 +1,109 @@
+class_name BotDecision
+extends RefCounted
+## 손 봇 한 틱의 마지막 입력 (HH_BOT, 12-22 astra 2.3): game_autopilot._tick의 뒤쪽(대장·물결 갈래)을 여기로 —
+## 걷기를 군기·필살 답 걷기·모으기가 덮어쓰지 않게, 이동·내닫기·반격·모으기·탭을 한 곳에서 차례대로 정한다.
+## 차례: 셈(BotMetrics) → 눈(BotEyes) → 장판·장치 걸어 나가기(_extra_dodge, 예전 그대로) → 예고 피하기(걷기/내닫기/기다림)
+##   → 붙기(물결 = StageSim._approach 예전 그대로, 대장 = 거리 want까지) → 내닫아 치기(켰을 때, 대장전 포함) → 반격 → 모으기 → 탭.
+## 필살 답·군기 걷기는 이 실험에서 끔 (화면 밖 물체를 아는 누출, astra 2.5). HH_BOT 없으면 부르지 않는다.
+
+const DT := 1.0 / 60.0
+
+
+## 반환 true (game_autopilot는 그 틱 옛 갈래를 건너뜀).
+static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictionary) -> bool:
+	BotHands.bind(bot)
+	var now := EnemyAttack.now_sec()
+	var p := bot.player
+	var boss: Enemy = null
+	for e: Enemy in list:
+		if e.data and e.data.is_boss:
+			boss = e
+	if boss:
+		bot.boss = boss
+	BotMetrics.sample(list, boss, now)
+	var seen := BotEyes.update(bot, list, now)
+	var hz := bot._extra_dodge()
+	var act := ""
+	if not hz and not p.is_dashing():
+		act = _dodge(bot, seen, now)
+	var target: Enemy = boss if boss else bot._nearest(list)
+	if act == "" and not hz:
+		if boss:
+			_close_in(bot, boss)
+		else:
+			bot._approach(target)
+		if BotHands.DASH_ATK and target:
+			bot._dash_attack(target)
+	elif act == "hold" and target:
+		p.set_move_input(Vector2.ZERO)  # 마지막에 내닫을 예고를 알아챘다: 서서 계속 친다 (예전 봇과 같은 버릇, 알아챈 뒤에만)
+		p.facing = (target.global_position - p.global_position).normalized()
+	var countered := SimSkilled.tick(bot.caster)
+	var danger := hz or act == "walk" or bot._standing_danger()
+	var charging := not countered and bot.charge.tick(bot, list, false, DT, danger)  # 늘 부른다 (모으는 중이면 위험에 놓음)
+	(r["_tell"] as TellLog).tick(wave, list, p, charging, bot.tap_range)
+	tap[0] -= DT
+	var may := SimHuman.may_hit(boss, now) if boss else true
+	if target and act != "walk" and not countered and not charging and may and tap[0] <= 0.0 \
+			and p.global_position.distance_to(target.global_position) <= bot.tap_range:
+		tap[0] = BossSim.TAP_GAP
+		bot.caster.combo_tap()
+	return true
+
+
+## 대장에 붙기 (거리 want까지 걷고, 닿으면 서서 바라봄).
+static func _close_in(bot: StageSim, boss: Enemy) -> void:
+	var to := boss.global_position - bot.player.global_position
+	if to.length() > bot.want:
+		bot.player.set_move_input(to.normalized())
+	else:
+		bot.player.set_move_input(Vector2.ZERO)
+		bot.player.facing = to.normalized()
+
+
+## 알아챈 예고들 (남은 예고 짧은 차례): "walk" 걷는 중, "dash" 이 틱 내닫음, "hold" 내닫을 때를 기다림, "" 할 일 없음.
+static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
+	var p := bot.player
+	var pos := p.global_position
+	var others: Array = seen.map(func(x: Dictionary) -> EnemyAttack: return x["a"])
+	var stay := false
+	for inf: Dictionary in seen:
+		var a: EnemyAttack = inf["a"]
+		var left := a.windup_left()
+		if not BotEyes.believes_hit(inf, pos, now):
+			stay = stay or inf["plan"] == "walk"  # 걸어 나왔다: 맞을 때까지 그 자리 (대장 쪽으로 되돌아 걷지 않음)
+			continue
+		if inf["plan"] == "":
+			BotMetrics.threat(inf["name"])
+			inf["plan"] = "dash"
+			if BotHands.WALK and BotEyes.floor_known(inf, now):  # 끝을 모르면 걷지 않는다 [짐작]
+				var c := BotWalkOut.choose(a, pos, left, p.move_speed, p.move_accel_time, true, others)
+				inf["slack"] = c["slack"]
+				if c["plan"] == "walk":
+					inf["plan"] = "walk"
+					inf["walked"] = true
+					BotMetrics.walk_start(inf["name"])
+		if inf["plan"] == "walk":
+			if left > BotWalkOut.FALLBACK_T:
+				var w := BotWalkOut.find(a, pos, others)
+				if bool(w["ok"]):
+					p.set_move_input(w["dir"])
+					return "walk"
+			inf["plan"] = "now"  # 못 나갔다: 바로 내닫기
+			inf["fell_back"] = true
+			BotMetrics.walk_fallback()
+		if inf["plan"] == "dash" and left > BossSim.REACT:
+			return "hold"  # 예전 봇과 같은 때 (예고 0.32초 남을 때) 내닫는다
+		if bool(inf.get("no_dash", false)):
+			var w2 := BotWalkOut.find(a, pos, others)  # 내닫기가 없으면 걸어서라도
+			if bool(w2["ok"]):
+				p.set_move_input(w2["dir"])
+				return "walk"
+			continue
+		var dir := SimDodge.side(a.aim_dir, pos - a.aim_origin) if a.is_shoot() else SimDodge.escape_dir(a, pos)
+		var ok := p.request_dash(BotEyes.aim(inf, dir))
+		BotMetrics.dash(inf["name"], ok)
+		if ok:
+			inf["plan"] = "dashed"
+			return "dash"
+		inf["no_dash"] = true
+	return "hold" if stay else ""
