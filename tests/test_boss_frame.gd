@@ -200,7 +200,7 @@ func test_flag_guard_while_alive() -> void:
 	var flag: Enemy = sp.spawn_at(FLAG, Vector2(120, 0))
 	flag.set_physics_process(false)
 	BossFrame.note_plant(b, flag)
-	assert_float(BossBreak.mult(b)).is_equal_approx(FRAME.armor * FRAME.guard_mult, 0.001)
+	assert_float(BossBreak.mult(b)).is_equal_approx(FRAME.armor * BossFrame.guard_for(1, FRAME), 0.001)  # 하나 남음 = .8 (12-22 남은 수로)
 	flag.health.kill()
 	assert_float(BossBreak.mult(b)).is_equal_approx(FRAME.armor, 0.001)
 	BossBreak.tick(b, 0.016)  # 배율이 바뀌면 받는 피해 배율을 새로
