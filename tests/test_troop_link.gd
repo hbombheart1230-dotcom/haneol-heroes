@@ -58,6 +58,17 @@ func _until(v: DrumVolley, n: int) -> void:
 			return
 
 
+## 첫 박 뒤 줄이 겨눔을 시작할 때까지 북과 줄을 함께 굴린다.
+func _roll(v: DrumVolley, b: FormationBrain) -> bool:
+	for i in 20:
+		now += 0.05
+		v.tick(0.05)
+		b.tick(0.05)
+		if _winding(b) > 0:
+			return true
+	return false
+
+
 ## 다 모여 겨눔 차례(AIM)에 선 조총 줄.
 func _line_at_aim() -> FormationBrain:
 	var b := FormationBrain.new(LINE, sp, Vector2(0, -300), Vector2.DOWN)
@@ -115,12 +126,15 @@ func test_line_aims_on_first_beat_and_fires_with_the_last() -> void:
 	assert_bool(b.drum.mutes()).is_true()  # 북소리는 북잡이 한 곳에서만
 	_until(v, 1)
 	b.tick(0.05)
+	assert_int(_winding(b)).is_equal(0)  # 첫 박: 무릎 꿇기
+	assert_bool((b.alive()[0] as Enemy).has_meta(&"pose")).is_true()
+	assert_bool(_roll(v, b)).is_true()
 	assert_int(_winding(b)).is_equal(LINE.count)  # 무리 차례 없이 모두 같은 순간
 	var a := (b.alive()[0] as Enemy).attack
 	var land := now + a.windup_left()
 	_until(v, v.data.beats)
-	assert_float(absf(now - land)).is_less(0.16)
-	assert_float(a._windup_total).is_equal_approx(LINE.member.attack.windup, 0.001)  # 예고 길이 그대로
+	assert_float(absf(now - land)).is_less(0.11)
+	assert_float(a._windup_total).is_equal_approx(a.data.windup, 0.001)  # 예고 길이 그대로
 
 
 func test_only_one_line_per_beat() -> void:
@@ -130,6 +144,8 @@ func test_only_one_line_per_beat() -> void:
 	var c := _line_at_aim()
 	_until(v, 1)
 	b.tick(0.05)
+	c.tick(0.05)
+	_roll(v, b)
 	c.tick(0.05)
 	assert_int(mini(_winding(b), _winding(c))).is_equal(0)
 
@@ -148,6 +164,7 @@ func test_broken_drum_drops_the_aim_and_scatters() -> void:
 	var b := _line_at_aim()
 	_until(v, 1)
 	b.tick(0.05)
+	assert_bool(_roll(v, b)).is_true()
 	v.drummer.health.kill()
 	b.tick(0.05)
 	assert_int(_winding(b)).is_equal(0)
@@ -169,6 +186,7 @@ func test_short_hit_stop_keeps_the_line() -> void:
 	var b := _line_at_aim()
 	_until(v, 1)
 	b.tick(0.05)
+	assert_bool(_roll(v, b)).is_true()
 	v.drummer._freeze_left = 0.1
 	b.tick(0.05)
 	assert_int(_winding(b)).is_equal(LINE.count)

@@ -23,7 +23,7 @@ static func attach(e: Enemy) -> BufferMark:
 	m.name = NAME
 	m._e = e
 	m.texture = tex
-	m.z_index = 6
+	m.z_index = TroopLink.data().mark_z
 	e.add_child(m)
 	return m
 
@@ -68,14 +68,16 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	var inv := Vector2.ONE / _e.global_scale.abs().max(Vector2(0.01, 0.01))
-	var off := Vector2(0, GuardIcon.head_y(_e, g))
+	var px := g.size_px * d.size_k
+	var top := GuardIcon.head_top(_e, g) * d.head_k
+	var off := Vector2(0, top - g.gap_px - px * 0.5)
 	var vp := get_viewport()
 	var ct := vp.get_canvas_transform() if vp else Transform2D.IDENTITY
 	var zoom := ct.get_scale().y
-	_off = GuardIcon.hud_nudge(off, GuardIcon.head_top(_e, g), GuardIcon.half_width(_e, g),
-		(ct * (_e.global_position + off)).y - g.size_px * 0.5 * zoom, vp.get_visible_rect().size.y if vp else 0.0, zoom, g)
+	_off = GuardIcon.hud_nudge(off, top, GuardIcon.half_width(_e, g),
+		(ct * (_e.global_position + off)).y - px * 0.5 * zoom, vp.get_visible_rect().size.y if vp else 0.0, zoom, g)
 	var k := sin(PI * (1.0 - _pulse / maxf(d.pulse_time, 0.01))) if _pulse > 0.0 else 0.0
-	var s := g.size_px / maxf(float(texture.get_width()), 1.0) * (1.0 + (d.pulse_scale - 1.0) * k)
+	var s := px / maxf(float(texture.get_width()), 1.0) * (1.0 + (d.pulse_scale - 1.0) * k)
 	scale = Vector2(s, s) * inv
 	position = _off * inv
 	modulate.a = g.alpha * _a
@@ -94,7 +96,8 @@ class Half extends Sprite2D:
 		var w := texture.get_width() * 0.5
 		region_rect = Rect2(0.0 if side < 0.0 else w, 0.0, w, texture.get_height())
 		offset = Vector2(side * w * 0.5, 0.0)
-		var s := GuardIconData.get_default().size_px / maxf(float(texture.get_width()), 1.0) * TroopLink.data().pulse_scale
+		var d := TroopLink.data()
+		var s := GuardIconData.get_default().size_px * d.size_k * d.pulse_scale / maxf(float(texture.get_width()), 1.0)
 		scale = Vector2(s, s)
 		z_index = m.z_index
 		_from = m._e.global_position + m._off

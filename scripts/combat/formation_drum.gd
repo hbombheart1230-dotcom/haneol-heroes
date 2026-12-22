@@ -1,7 +1,7 @@
 class_name FormationDrum
 extends RefCounted
 ## 대형을 북에 맞춤 (FormationData.on_drum, 설계 12-13 "북에 맞춰 철포 줄이 쏨"): 북 첫 박에 줄 전체가 같은 순간 겨누고
-## (예고 0.95초 = 첫 박 → 마지막 박) 마지막 박에 같이 쏜다. 북과 북 사이엔 제 박자로 한 번 더 (마지막 박 앞뒤 quiet초는 비움).
+## (첫 박에 무릎 꿇고, 예고가 마지막 박에 끝나게 겨눔 시작) 마지막 박에 같이 쏜다. 북과 북 사이엔 제 박자로 한 번 더 (마지막 박 앞뒤 quiet초는 비움).
 ## 장전(reload_time)은 어느 때도 줄이지 않는다. 탄 수·예고 길이·피해 그대로.
 ## 북이 끊기면(기절·쓰러짐·긴 얼음) 겨눔을 풀고 흩어졌다 다시 서서 장전부터 (제 박자). 북이 다시 울리면 다시 맞춘다.
 
@@ -14,6 +14,8 @@ var _on := false
 var _was := false
 var _seen := -INF
 var _since := -INF
+## 첫 박에 무릎 꿇은 뒤 겨눔을 시작할 시각 (0 이하 = 아님).
+var _aim_at := 0.0
 ## 박자를 기다리는 중: 그동안에도 대형 가운데가 제 거리(stop_range)까지 영웅을 따라온다 (FormationMove).
 var waiting := false
 
@@ -25,6 +27,7 @@ func tick(b: FormationBrain, player: Player) -> void:
 	if _on and not (is_instance_valid(_v) and _usable(_v, b)):
 		_on = false
 		waiting = false
+		_aim_at = 0.0
 		_v = null
 		_scatter(b)
 		return
@@ -39,8 +42,14 @@ func tick(b: FormationBrain, player: Player) -> void:
 		_seen = _v.first_at
 		if can_join(b) and not b.volley_blocked():  # 두 줄이면 한 박에 한 줄만 (다른 줄은 제 박자)
 			waiting = false
-			if b.aim_together(player):
-				TroopLink.stroke(_v.drummer.global_position + Vector2(0, -_v.drummer.body_radius * 1.6), _center(b))
+			b.cycle.aim_now()
+			var roll := _v.data.beat_gap * (_v.data.beats - 1)
+			_aim_at = _seen + maxf(roll - _windup(b), 0.0)
+			_kneel(b, _aim_at - EnemyAttack.now_sec())
+			TroopLink.stroke(_v.drummer.global_position + Vector2(0, -_v.drummer.body_radius * 1.6), _center(b))
+	if _aim_at > 0.0 and EnemyAttack.now_sec() >= _aim_at - 0.001:
+		_aim_at = 0.0
+		b.aim_together(player)
 
 
 ## 장전을 마쳤고 아무도 겨누는 중이 아니면 첫 박에 함께할 수 있다 (걷기·멈춤은 건너뛴다).
@@ -53,10 +62,12 @@ func holds(b: FormationBrain) -> bool:
 	if not _on or not is_instance_valid(_v):
 		waiting = false
 		return false
+	if _aim_at > 0.0:
+		return true  # 무릎 꿇는 중
 	var now := EnemyAttack.now_sec()
 	if not waiting:
 		_since = now
-	var ok := fits(_v.until_first(), now - _v.struck_at, _solo_len(b.data), b.data.reload_time, _v.data.beat_gap * (_v.data.beats - 1), TroopLink.data().quiet)
+	var ok := fits(_v.until_first(), now - _v.struck_at, _windup(b) + b.data.group_gap * maxi(b.data.fire_groups - 1, 0), b.data.reload_time, _v.data.beat_gap * (_v.data.beats - 1), TroopLink.data().quiet)
 	waiting = not ok and now - _since < _v.data.solo_after  # 너무 오래 못 맞추면 혼자 (박자 정예와 같은 받침)
 	return waiting
 
@@ -66,10 +77,19 @@ static func fits(until_first: float, since_last: float, solo_len: float, reload:
 	return since_last >= quiet and until_first >= solo_len + maxf(reload, quiet - roll)
 
 
-## 제 박자 한 바퀴: 첫 무리 겨눔 시작 → 마지막 무리 쏨 (초).
-static func _solo_len(d: FormationData) -> float:
-	var a := d.member.attack if d.member else null
-	return d.group_gap * maxi(d.fire_groups - 1, 0) + (a.windup if a else 0.0)
+## 구성원의 실제 예고 길이 (행동 자료의 공격·난이도별 예고까지, 초).
+static func _windup(b: FormationBrain) -> float:
+	for e: Enemy in b.alive():
+		if e.attack and e.attack.data:
+			return TellShowData.get_default().windup_for(e.attack.data, e.attack.tell_level)
+	return 0.0
+
+
+## 첫 박: 줄 전체가 같은 순간 무릎 꿇고 총을 든다 (있는 공격 동작 앞부분).
+func _kneel(b: FormationBrain, seconds: float) -> void:
+	for e: Enemy in b.alive():
+		if b.why_not(e) == "":
+			EnemySprite.show_pose(e, TroopLink.data().arm_pose, maxf(seconds, 0.05))
 
 
 func mutes() -> bool:
