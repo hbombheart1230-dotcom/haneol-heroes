@@ -43,6 +43,7 @@ func tick(b: FormationBrain, player: Player) -> void:
 		if can_join(b) and not b.volley_blocked():  # 두 줄이면 한 박에 한 줄만 (다른 줄은 제 박자)
 			waiting = false
 			b.cycle.aim_now()
+			b.aimed_at = EnemyAttack.now_sec()  # 이 박은 이 줄 몫 (무릎 꿇는 동안에도 다른 줄이 끼지 않게)
 			var roll := _v.data.beat_gap * (_v.data.beats - 1)
 			_aim_at = _seen + maxf(roll - _windup(b), 0.0)
 			_kneel(b, _aim_at - EnemyAttack.now_sec())
