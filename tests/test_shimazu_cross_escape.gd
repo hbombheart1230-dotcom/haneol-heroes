@@ -30,7 +30,12 @@ func test_second_cross_leaves_time_to_dash_out_in_frenzy() -> void:
 	var data := BossSpeed.apply(load(LIVE) as EnemyData)  # 게임 StageApply와 같게 (보통 = 기본 빠르기)
 	var e: Enemy = sp.spawn_at(data, Vector2.ZERO)
 	e.set_physics_process(false)
-	var second := _cross(BossFrenzy.tuned_for(e, data.patterns))
+	var list: Array = data.patterns
+	if _cross(list) == null:  # 십자 베기는 단계 목록에 있다 (광폭은 마지막 단계에서)
+		for ph in data.phases:
+			if _cross(ph.patterns) != null:
+				list = ph.patterns
+	var second := _cross(BossFrenzy.tuned_for(e, list))
 	assert_object(second).is_not_null()
 	var dash := 0.0
 	for id in HEROES:
