@@ -142,3 +142,17 @@ func test_clear_skips_freed_decoy() -> void:  # 19.0 노량 보통 시뮬: 풀�
 	n._clear()
 	assert_bool(last.is_queued_for_deletion()).is_true()
 	assert_int(n._decoys.size()).is_equal(0)
+
+
+## 분신이 산 채 진짜가 트리에서 빠질 때: 잔상 노드를 만들다 못 붙여 남기지 않는다 (22.1, 21.1부터 있던 누수).
+func test_leaving_tree_with_live_decoys_leaves_no_orphan() -> void:
+	player.global_position = Vector2.ZERO
+	var e := _real(Vector2(0, -200))
+	(e.get_node(String(EnemyClones.NODE)) as EnemyClones).split(Vector2.ZERO)
+	assert_int(_decoys().size()).is_equal(2)
+	var before := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	var sp := e.get_parent()
+	sp.remove_child(e)
+	e.free()
+	assert_int(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - before).override_failure_message("잔상 노드가 남음").is_equal(0)
+
