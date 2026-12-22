@@ -27,6 +27,7 @@ const FOOLS := &"pilsal_counter_fools"
 const MISSES := &"pilsal_counter_misses"
 const RUSHES := &"pilsal_counter_rushes"  # 서두른 수
 const REACT := 0.12  # 진짜 다리가 보인 뒤 이만큼은 봐준다 (페인트 뒤 짧은 띠)
+const LONG_PX := 68  # 두 마디 글 크기 (화면 너비 안)
 const HAND_FRESH := 0.1  # 이 안에 나간 손놀림이 '막 나간 것'
 const PAD := 0.5
 ## 박자 띠 (12-20 메인 ①): 다리마다 시마즈→영웅 띠에 먹이 차오른다 (PilsalCounterFill). 다 찬 때 = 창이 열리는 때.
@@ -86,11 +87,15 @@ static func start(e: Enemy, d: PilsalAnswerData) -> float:
 	e.set_meta(BossPilsalAnswer.MUST_HIT, true)
 	PilsalRange.start(e)
 	PilsalCounterFill.make(e)
+	return d.time
+
+
+## 안내 글은 마지막 칼 예고가 뜰 때 (걸릴 때 띄우면 필살 이름 외침이 같은 자리에서 곧바로 지움, 12-23 영상). 길이 굳으면 '참아라'가 잇는다.
+static func _hint(e: Enemy, d: PilsalAnswerData) -> void:
 	var n := int(e.get_meta(BossPilsalAnswer.HINTS, 0))
 	if d.hint != "" and n < d.hint_times:
 		e.set_meta(BossPilsalAnswer.HINTS, n + 1)
-		BigBeatCueView.stagger(e, d.hint, maxf(d.time, 1.2), 60, 0.2)
-	return d.time
+		BigBeatCueView.stagger(e, d.hint, maxf(e.attack._timer, 1.2), 60, 0.2)
 
 
 static func _leg(e: Enemy) -> int:
@@ -116,6 +121,7 @@ static func tick(e: Enemy) -> void:
 		if _leg(e) != Leg.REAL:
 			_pad(a)
 		_begin_fill(e, d)
+		_hint(e, d)
 	if e.has_meta(MOVE_UNTIL):
 		if now >= float(e.get_meta(MOVE_UNTIL)):
 			_next_leg(e, d)
@@ -136,10 +142,13 @@ static func tick(e: Enemy) -> void:
 		_open(e, strike_in)
 
 
-## 범위가 굳을 때 글: 아직 받아칠 수 있는 진짜 돌진이면 '참아라' (내달려라는 답과 어긋남, 12-23 영상), 아니면 '내달려라'.
+## 범위가 굳을 때 글: 아직 받아칠 수 있는 진짜 돌진이면 '참아라' (내달려라는 답과 어긋남, 12-23 영상), 서둘러 창을 잃었으면
+## 그 까닭까지 (굳는 틀과 서두른 틀이 같아 '내달려라'가 덮던 것), 아니면 '내달려라'.
 static func lock_text(e: Enemy) -> String:
 	var d := BossPilsalAnswer.data_of(e)
 	var can := on(e) and d != null and d.hasty_sec > 0.0 and _leg(e) == Leg.REAL and not e.has_meta(SPENT) and not e.has_meta(FOOLED)
+	if on(e) and d != null and d.hasty_sec > 0.0 and e.has_meta(SPENT) and not e.has_meta(FOOLED):
+		return d.hasty_text
 	return "참아라" if can else "내달려라"
 
 
@@ -161,7 +170,7 @@ static func _rush(e: Enemy, d: PilsalAnswerData) -> void:
 	e.set_meta(SPENT, true)
 	e.set_meta(RUSHES, int(e.get_meta(RUSHES, 0)) + 1)
 	_halt_fill(e)
-	BigBeatCueView.stagger(e, d.hasty_text, 0.9, 72, 0.2)
+	BigBeatCueView.stagger(e, d.hasty_text, 0.9, LONG_PX, 0.2)
 
 
 ## 다리 시작: 창 열 때(OPEN_AT)와 띠 차오름 (시작 → 창 열림). 창 없는 다리(속음·헛나감 뒤 진짜)는 안 참.
