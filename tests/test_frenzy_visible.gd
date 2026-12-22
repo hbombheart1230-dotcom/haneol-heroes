@@ -53,7 +53,11 @@ func test_roar_marks_the_refill_and_rings_the_body() -> void:
 	assert_float(float(rf["from"])).is_equal_approx(0.24, 0.01)  # 막대가 이 자리부터 채워진 몫을 밝게
 	var aura := e.get_node_or_null(^"BossFrenzyAura") as BossFrenzyAura
 	assert_object(aura).is_not_null()
-	assert_float(aura.ring_color.a).is_greater(0.0)  # 몸 금빛 고리
+	if aura.el:  # 원소 대장은 금빛 고리 대신 원소 그림 (12-22)
+		assert_float(aura.ring_color.a).is_equal(0.0)
+		assert_bool(aura.el.aura_tex != null or aura.el.mote_tex != null).is_true()
+	else:
+		assert_float(aura.ring_color.a).is_greater(0.0)  # 몸 금빛 고리
 	assert_float(aura.ring_radius).is_greater(e.body_radius)
 
 

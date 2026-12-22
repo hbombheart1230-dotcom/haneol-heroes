@@ -308,7 +308,8 @@ static func live_key(e: Enemy, anim: String, l: Live3DHeroData) -> String:
 ## (test_mount_stride 0.74·0.47). 큰 몸은 걸음이 느린 게 맞고, 0.05처럼 거의 멈춘 재생은 여전히 막는다.
 ## 3D 동작은 칸이 없어 수레바퀴 착시가 없다. 위는 다리가 흐려 보이기 전까지.
 const RUN_RATE_MIN := 0.15
-const RUN_RATE_MAX := 4.5
+## 6 (12-22): 광폭 시마즈가 걷는 시간의 30%를 4.5에 걸려 미끄러졌다.
+const RUN_RATE_MAX := 6.0
 
 
 ## 걷기 재생 빠르기를 실제 이동에 맞춘다 (run_px_per_sec가 있을 때만, 우두머리 포함). 없으면 스프라이트 속도 그대로.

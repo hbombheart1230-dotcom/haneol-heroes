@@ -102,6 +102,14 @@ clips = Array[Dictionary]([{
 "start": 0.2,
 "strike_i": 4,
 "times": [0.2, 0.5, 0.75, 0.95, 1.2, 2.0, 2.6]
+}, {
+"end": 1.83,
+"file": "res://assets/live3d/noryang_shimazu/anims/heavyhammerswing.res",
+"key": "l_cut",
+"loop": false,
+"start": 0.55,
+"strike_i": 4,
+"times": [0.55, 0.75, 0.95, 1.2, 1.6, 1.72, 1.83]
 }])
 ortho_size = 2.6
 frame = 224

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BossMarkData" load_steps=4 format=3]
+
+; 시마즈 돌진·십자 베기 양옆 띠 (12-23, 사용자 '예고와 효과가 안 맞는다'): 네모가 맞는데 불새 고리로 터지던 것 → 띠를 채우는 불길 조각 (BandScatterFx).
+; 판정·예고 값은 lane_flanks.tres와 같아야 한다 (test_mark_fx가 지킴). 그림 세 줄만 다르다.
+
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="1_bm"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/aura.png" id="t_flames"]
+
+; 그의 불길 그림(aura)에 든 불길 셋 중 하나만 오려 씀
+[sub_resource type="AtlasTexture" id="Lick"]
+atlas = ExtResource("t_flames")
+region = Rect2(100, 44, 449, 332)
+
+[resource]
+script = ExtResource("1_bm")
+shape = 1
+place = 2
+count = 2
+radius = 80.0
+band_length = 460.0
+band_width = 320.0
+flank_from = 0.3
+flank_to = 0.85
+flank_gap = 0.0
+strike_delay = 0.15
+band_fx = true
+scatter_tex = SubResource("Lick")
+scatter_count = 32
+scatter_size = Vector2(110, 81)
+scatter_edge = 46.0
+scatter_turn = 0.6

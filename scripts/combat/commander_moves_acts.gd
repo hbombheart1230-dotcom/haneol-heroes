@@ -116,7 +116,7 @@ static func small_of(a: EnemyAttack) -> EnemyAttackData:
 ## --- A 끝 무렵 피하기 --- (걸음 속도, 안 피하면 INF)
 static func _a(e: Enemy, p: Player, r: CommanderMovesRow, d: CommanderMovesData, now: float) -> Vector2:
 	var fin := CommanderMoves.cue_at(p, HERO_FIN, finisher_shown(p))
-	if not r.a_on or now < float(e.get_meta(A_NEXT, -INF)) or own_speed(e) <= 1.0:  # 못 걷는 적장(고정 거대형 구루시마 등)은 비키지 않는다
+	if not r.a_on or CommanderBasic.no_dodge(e) or now < float(e.get_meta(A_NEXT, -INF)) or own_speed(e) <= 1.0:  # 못 걷는 적장(고정 거대형 구루시마 등)은 비키지 않는다
 		return Vector2.INF
 	var area := HeroThreat.area(p)
 	var at := -1.0

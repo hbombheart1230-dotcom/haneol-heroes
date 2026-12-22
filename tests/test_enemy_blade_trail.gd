@@ -70,3 +70,41 @@ func test_no_trail_on_mantis_pounce_only() -> void:
 	assert_bool(t.skips(d)).is_true()
 	d.kind = EnemyAttackData.Kind.CONE
 	assert_bool(t.skips(d)).is_false()
+
+
+## 12-22 메인 '한 번에 획 하나': 제 그림이 있는 공격엔 칼끝 띠 없음. 띠를 끈 뒤 휘두르는 획이 하나도 없는 공격(맞닿음 터짐만)은 줄로 남긴다.
+func test_trail_only_on_attacks_without_art() -> void:
+	assert_bool(_data().enemies_only_plain).is_true()
+	assert_bool(EnemyBladeTrail.has_art(null, null)).is_false()
+	assert_bool(EnemyBladeTrail.has_art(EnemyAttackData.new(), null)).is_false()
+	for id: String in ARMED:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var fx := d.attack_fx
+		var seen: Array = []
+		var lists: Array = [d.patterns]
+		for ph: BossPhaseData in d.phases:
+			lists.append(ph.patterns)
+		if d.boss_feel and d.boss_feel.big_beat:
+			lists.append([d.boss_feel.big_beat.attack])
+		for l: Array in lists:
+			for x: EnemyAttackData in l:
+				var y := x
+				while y and not seen.has(y):
+					seen.append(y)
+					y = y.follow_up
+		var arted := 0
+		for x: EnemyAttackData in seen:
+			var on := EnemyBladeTrail.has_art(x, fx)
+			arted += int(on)
+			var stroke := BossElementFx.on(fx) and fx.element_set().strike_for(int(x.kind)) != null and not (x.kind == EnemyAttackData.Kind.SLAM and x.radius <= 1.0)
+			var swing := EnemyAttackFx.pick(x, fx, EnemyFxSet.Slot.STRIKE) != null or stroke
+			print("[trail] %s|%s|%s|kind %d|%s" % [d.display_name, x.move_name if x.move_name != "" else "-", x.resource_name if x.resource_name != "" else x.resource_path.get_slice("::", 1), x.kind,
+				"띠 남음(그림 없음)" if not on else ("휘두름 획 있음" if swing else "맞닿음 터짐만")])
+		assert_int(arted).override_failure_message(id).is_greater(0)
+
+
+## 대장 평타는 칼끝 띠도 획도 없이 몸동작만 (12-22 메인).
+func test_no_trail_on_commander_basics() -> void:
+	var swing := (CommanderBasic.table().row(&"noryang_shimazu").swings[0]).duplicate() as EnemyAttackData
+	swing.set_meta(CommanderBasic.MARK, true)
+	assert_bool(EnemyBladeTrail.has_art(swing, null)).is_true()

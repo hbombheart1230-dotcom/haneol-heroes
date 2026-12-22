@@ -11,6 +11,8 @@ const PRE := &"speed_pre_vals"
 const POST := &"speed_post_vals"
 ## 데이터 사본에: 광폭 뒤 걷기 배율 (뒤 move_mult / 전 move_mult).
 const MOVE := &"speed_after_move"
+## 옮긴 공격에: 예고가 몇 배로 짧아졌나 (앞 예고 / 뒤 예고) — 휘두르는 몸 동작 빠르기가 읽는다 (CommanderBasic.swing_speed).
+const TELL_CUT := &"speed_tell_cut"
 
 
 ## 묶음에 광폭 뒤 단계(pick_after)가 있으면 광폭 빠르기는 이 길만 (없으면 예전 틀·광폭 자료 곱 길 — 옛 시험).
@@ -66,6 +68,7 @@ static func shift(a: EnemyAttackData, memo: Dictionary = {}) -> EnemyAttackData:
 	b.remove_meta(PRE)
 	b.remove_meta(POST)
 	b.windup = maxf(a.windup + float(p["w"]) - float(q["w"]), 0.05)
+	b.set_meta(TELL_CUT, a.windup / b.windup)
 	b.recovery = a.recovery * _ratio(p["r"], q["r"])
 	b.miss_recovery = a.miss_recovery * _ratio(p["m"], q["m"])
 	b.cooldown = a.cooldown * _ratio(p["c"], q["c"])
@@ -80,6 +83,9 @@ static func _ratio(p: float, q: float) -> float:
 
 ## 외침이 끝나 돌아옴 (BossFrame.on_frenzy_return): 걷기 배율 (표시 없으면 1).
 static func move_ratio(e: Enemy) -> float:
+	var b := CommanderBasic.of(e) if e else null
+	if b and b.data.frenzy_move > 0.0:
+		return b.data.frenzy_move  # 이 대장 제 값이 뒤 단계 걷기를 갈음한다 (곱하지 않음)
 	return float(e.data.get_meta(MOVE, 1.0)) if e and e.data else 1.0
 
 
