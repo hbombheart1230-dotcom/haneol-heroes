@@ -1,8 +1,9 @@
 [gd_resource type="Resource" script_class="SkillVfxData" format=3]
 
+; 12-22 메인: 갈색 발톱 바닥 자국(ground_art ground.png) 뺌 — 사용자가 바닥 자국을 거슬려 함, 얼음과 안 어울림
+
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/leap.png" id="t_art"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ground.png" id="t_gr"]
 
 [resource]
 script = ExtResource("2_vfx")
@@ -34,8 +35,4 @@ piece_scatter = 50.0
 flicker = 0.5
 twist = 0.35
 art_fill = 0.95
-ground_time = 1.6
-ground_size = 320
-ground_color = Color(1, 1, 1, 0.6)
-ground_art = ExtResource("t_gr")
 gold_ring = false
