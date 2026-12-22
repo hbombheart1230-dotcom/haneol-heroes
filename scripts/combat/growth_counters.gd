@@ -17,7 +17,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			e.attack.late_hold = t.late_hold
 		EnemyTraitData.Kind.PUNISH_CHARGE:
 			if CommanderMoves.handles(e):
-				return  # 새로: 적장 행동 D(기 모으기 끊기)가 맡음 — 한 번만, 반응·티 뒤
+				return  # 적장: 적장 행동 D(기 모으기 끊기)가 맡음 — 한 번만, 반응·티 뒤
 			if CommanderBrain.sees(e, &"see_charge", FightSense.charging(p)):  # 적장은 사람 반응 뒤에만 (그 밖은 그대로)
 				var hurried := e.attack.state == EnemyAttack.State.READY and e.attack._cooldown > t.punish_wait
 				e.attack.hurry(t.punish_wait)

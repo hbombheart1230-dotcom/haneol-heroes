@@ -50,7 +50,7 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 		return BossFallBack.steer(e, chase)
 	var list := active(e)
 	if list.is_empty() or e.target == null or not is_instance_valid(e.target):
-		return CommanderMoves.tick(e, CommanderBrain.tick(e, chase))  # 적장 머리: 큰 기술 뒤 노리기·비켜서기 (메인 12-10) + 적장 행동 (스위치 새로, 12-20)
+		return CommanderMoves.tick(e, CommanderBrain.tick(e, chase))  # 적장 머리: 큰 기술 뒤 노리기 (메인 12-10) + 적장 행동 (12-20)
 	var out := chase
 	for t in list:
 		match t.kind:

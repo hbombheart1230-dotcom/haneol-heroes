@@ -17,9 +17,8 @@ func after_test() -> void:
 	CommanderMoves.reset()
 
 
-func _data(on: bool) -> CommanderMovesData:
+func _data() -> CommanderMovesData:
 	var d := (load(CommanderMoves.PATH) as CommanderMovesData).duplicate(true) as CommanderMovesData
-	d.on = on
 	CommanderMoves.override = d
 	return d
 
@@ -47,26 +46,24 @@ func _enemy(elite: bool, mid: bool = false, boss: bool = false, mode: int = 0) -
 	return e
 
 
-func test_tiers_and_switch() -> void:
-	_data(true)
+## 12-22 새로로 굳힘: 정예·중장·대장은 늘 적장 행동, 졸병은 아님.
+func test_tiers_commanders_only() -> void:
+	_data()
 	assert_int(CommanderMoves.tier_of(_enemy(true))).is_equal(CommanderMoves.Tier.ELITE)
 	assert_int(CommanderMoves.tier_of(_enemy(true, true))).is_equal(CommanderMoves.Tier.MID)
 	assert_int(CommanderMoves.tier_of(_enemy(false, false, true))).is_equal(CommanderMoves.Tier.BOSS)
 	assert_int(CommanderMoves.tier_of(_enemy(false))).is_equal(CommanderMoves.Tier.NONE)
 	assert_bool(CommanderMoves.handles(_enemy(true))).is_true()
+	assert_bool(CommanderMoves.handles(_enemy(true, true))).is_true()
+	assert_bool(CommanderMoves.handles(_enemy(false, false, true))).is_true()
 	assert_bool(CommanderMoves.handles(_enemy(false))).is_false()
-	_data(false)
-	assert_bool(CommanderMoves.handles(_enemy(true))).is_false()
-
-
-## 기본 = 지금 (파일 값 꺼짐): 스위치를 안 고르면 예전 적장 그대로.
-func test_default_is_now() -> void:
-	assert_bool((load(CommanderMoves.PATH) as CommanderMovesData).on).is_false()
+	assert_object(CommanderMoves.row_of(_enemy(false))).is_null()
+	assert_object(CommanderMoves.row_of(_enemy(true))).is_not_null()
 
 
 ## 행 9개. 보통은 가볍게 (C 끔, 정예 A 끔), 어려움·지옥은 세게. 대장 = 중장 값 그대로 (사용자 12-20 최종).
 func test_rows_by_tier_and_mode() -> void:
-	var d := _data(true)
+	var d := _data()
 	assert_int(d.rows.size()).is_equal(9)
 	for t in 3:
 		assert_float(d.row(t, 0).c_share).is_equal(0.0)
@@ -82,7 +79,7 @@ func test_rows_by_tier_and_mode() -> void:
 
 ## 읽기 차례: 반응 0.2~0.35 → 티 0.12~0.18 (몸 낮춤) → GO 한 번 → DONE. 정해진 값.
 func test_stage_react_tell_go() -> void:
-	_data(true)
+	_data()
 	var e := _enemy(true)
 	var at := _now
 	assert_int(CommanderMoves.stage(e, &"k", at, 0.0, 1)).is_equal(CommanderMoves.Stage.WAIT)
@@ -105,7 +102,7 @@ func test_stage_react_tell_go() -> void:
 
 ## 놓침 몫: 1이면 늘 놓침, 0이면 (예고 없을 때) 안 놓침. 대략 몫만큼.
 func test_stage_miss_share() -> void:
-	_data(true)
+	_data()
 	var e := _enemy(true)
 	assert_int(CommanderMoves.stage(e, &"k", 1.0, 1.0, 1)).is_equal(CommanderMoves.Stage.DROP)
 	var dropped := 0
@@ -117,12 +114,9 @@ func test_stage_miss_share() -> void:
 	assert_int(dropped).is_between(110, 210)
 
 
-## 벌주기 틈: 새로면 적장 모두 함께 1.2초에 하나, 지금이면 늘 됨. 시계가 되돌아가면(새 판) 막지 않음.
+## 벌주기 틈: 적장 모두 함께 1.2초에 하나. 시계가 되돌아가면(새 판) 막지 않음.
 func test_shared_punish_gap() -> void:
-	_data(false)
-	assert_bool(CommanderMoves.take_punish()).is_true()
-	assert_bool(CommanderMoves.take_punish()).is_true()
-	_data(true)
+	_data()
 	assert_bool(CommanderMoves.take_punish()).is_true()
 	_now += 0.5
 	assert_bool(CommanderMoves.take_punish()).is_false()
@@ -146,7 +140,7 @@ func test_cue_at() -> void:
 
 ## 벌주기: 쉬는 중이면 대기를 줄이고 작은 공격으로 (작은 공격이 없으면 대기만).
 func test_punish_small_swap() -> void:
-	_data(true)
+	_data()
 	var e := _enemy(true)
 	var big := e.data.attack
 	var small := _atk(0.4)
@@ -182,10 +176,10 @@ func test_hold_dir() -> void:
 	assert_float(absf(around.dot(Vector2.RIGHT))).is_less(0.001)
 
 
-## 스위치 지금이면 tick은 chase 그대로 (예전 적장).
-func test_tick_off_passthrough() -> void:
-	_data(false)
-	var e := _enemy(true)
+## 졸병은 적장 행동 없음: tick은 chase 그대로.
+func test_tick_grunt_passthrough() -> void:
+	_data()
+	var e := _enemy(false)
 	assert_vector(CommanderMoves.tick(e, Vector2(3, 4))).is_equal(Vector2(3, 4))
 
 

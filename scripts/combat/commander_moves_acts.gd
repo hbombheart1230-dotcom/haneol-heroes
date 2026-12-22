@@ -1,6 +1,6 @@
 class_name CommanderMovesActs
 extends RefCounted
-## 적장 행동 넷 (CommanderMoves가 부른다, 스위치 새로 + 적장일 때만). 수는 CommanderMovesRow·CommanderMovesData.
+## 적장 행동 넷 (CommanderMoves가 부른다, 적장일 때만). 수는 CommanderMovesRow·CommanderMovesData.
 ##   D 기 모으기 끊기: 모으기를 읽으면 대기를 d_wait로, 작은 공격이 있으면 그것으로 (d_small), 사거리 밖이면 다가감 (d_approach).
 ##   A 끝 무렵 피하기: 큰 기술 자리(HeroThreat) 또는 4타 마무리 고리(영웅 둘레)를 읽고 티 뒤 한 걸음 바깥으로 (a_px, step_time).
 ##   B 마지막 내닫기 칸 벌주기: 영웅 내닫기 칸이 0이 된 순간을 읽고 대기를 b_wait로 (작은 공격 b_small).

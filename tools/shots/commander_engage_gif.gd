@@ -1,5 +1,5 @@
 extends SceneTree
-## 적장 붙기 차례 영상 (12-21, 스위치 '적장 행동' 새로 = HH_CMD_MOVES=1): 명량 보통에서 중장 하나 + 정예 둘이 순신을 둘러싼다.
+## 적장 붙기 차례 영상 (12-21): 명량 보통에서 중장 하나 + 정예 둘이 순신을 둘러싼다.
 ## 순신은 체력을 늘 채움 (무적은 쓰지 않음 — 적장이 무적 끝을 기다림), 평타는 저절로, 3초마다 한 걸음 옮김 (멈춘 과녁이 아니게). 붙기 차례가 하는 일:
 ##   G 기술 준비 → 표 받고 파고듦 · S 예고 시작 → 놓고 빠짐 · T 못 닿고 놓음 · B 영웅이 붙어 물러남. 나머지는 영웅 칼 거리 + 둘레를 돈다.
 ## 프레임 <출력>/f_000.png… + times.txt ("<ms> <글자>"). 마지막 줄에 셈.
@@ -97,5 +97,5 @@ func _run() -> void:
 	for e in foes:
 		if is_instance_valid(e):
 			strikes += int(e.attack.windup_serial)
-	print("CMDENGAGEGIF frames %d on %s windups %d engage %s acts %s" % [shots.size(), str(CommanderMoves.on()), strikes, JSON.stringify(CommanderEngage.counts), JSON.stringify(CommanderMovesActs.counts)])
+	print("CMDENGAGEGIF frames %d on %s windups %d engage %s acts %s" % [shots.size(), "true", strikes, JSON.stringify(CommanderEngage.counts), JSON.stringify(CommanderMovesActs.counts)])
 	quit()

@@ -130,14 +130,3 @@ func test_sidestep_dir_out_of_area_away_from_hero() -> void:
 	assert_vector(CommanderSidestep.step_dir(Vector2(500, 0), Vector2.ZERO, 200.0, Vector2.ZERO)).is_equal(Vector2.ZERO)
 	var d := CommanderSidestep.step_dir(Vector2(100, 0), Vector2.ZERO, 200.0, Vector2(0, 0))
 	assert_vector(d).is_equal_approx(Vector2.RIGHT, Vector2(0.01, 0.01))
-
-
-## 보통은 비켜서지 않는다 (치는 맛), 어려움부터.
-func test_no_sidestep_on_normal() -> void:
-	var d := CommanderBrain.data()
-	assert_int(d.sidestep_from_mode).is_greater_equal(1)
-	var e := _enemy(EnemyAttackData.Kind.SLAM, true)
-	e.difficulty_mode = 0
-	var p: Player = auto_free(Player.new())
-	p.set_meta(HeroThreat.AREA, [0.0, Vector2.ZERO, 300.0, 99.0])
-	assert_vector(CommanderSidestep.steer(e, p, Vector2(5, 0), d)).is_equal(Vector2(5, 0))
