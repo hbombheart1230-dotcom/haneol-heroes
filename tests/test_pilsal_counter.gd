@@ -235,3 +235,13 @@ func test_shimazu_values() -> void:
 	assert_float(d.hasty_sec).is_between(0.3, 0.5)
 	assert_float(PilsalAnswerData.new().hasty_sec).is_equal(0.0)
 	assert_float(d.counter_window(0)).is_equal(0.5)  # 창 길이는 그대로
+
+
+## 저절로 나간 기술은 손이 아니다: cast_at이 막 찍혀도 서두른 것이 아니다 (자동 4타·내닫기 기술, 12-23 검토).
+func test_automatic_casts_are_not_hands() -> void:
+	_hero("yi_sun_sin")
+	t = 5.0
+	caster.cast_at = 5.0
+	assert_float(PilsalCounterAnswer.since_hand(player, t)).is_greater(100.0)
+	caster.combo_tap()
+	assert_float(PilsalCounterAnswer.since_hand(player, t)).is_equal(0.0)

@@ -26,6 +26,7 @@ const OKS := &"pilsal_counter_ok"
 const FOOLS := &"pilsal_counter_fools"
 const MISSES := &"pilsal_counter_misses"
 const RUSHES := &"pilsal_counter_rushes"  # 서두른 수
+const REACT := 0.12  # 진짜 다리가 보인 뒤 이만큼은 봐준다 (페인트 뒤 짧은 띠)
 const HAND_FRESH := 0.1  # 이 안에 나간 손놀림이 '막 나간 것'
 const PAD := 0.5
 ## 박자 띠 (12-20 메인 ①): 다리마다 시마즈→영웅 띠에 먹이 차오른다 (PilsalCounterFill). 다 찬 때 = 창이 열리는 때.
@@ -126,7 +127,7 @@ static func tick(e: Enemy) -> void:
 		return
 	var w := float(e.get_meta(OPEN_AT, d.counter_window(e.difficulty_mode) + d.counter_grace))
 	if leg == Leg.REAL and int(e.get_meta(WIN_LEG, -1)) != int(e.get_meta(LEG, 0)) and not e.has_meta(SPENT) and not e.has_meta(FOOLED) \
-			and hasty(strike_in - w, d.hasty_sec, since_hand(MetaRef.valid(e.target) as Player, now)):
+			and hasty(strike_in - w, minf(d.hasty_sec, now - float(e.get_meta(FILL_FROM, now)) + strike_in - w - REACT), since_hand(MetaRef.valid(e.target) as Player, now)):
 		_rush(e, d)
 	if int(e.get_meta(WIN_LEG, -1)) != int(e.get_meta(LEG, 0)) and strike_in <= w \
 			and opens(leg, e.has_meta(FOOLED), e.has_meta(SPENT)):
@@ -138,13 +139,12 @@ static func hasty(left: float, zone: float, since: float) -> bool:
 	return zone > 0.0 and left > 0.0 and left <= zone and since <= minf(HAND_FRESH, zone - left)
 
 
-## 마지막 손 평타·기술 뒤 흐른 초 (저절로 나가는 평타는 뺌).
+## 손이 마지막으로 친 뒤 흐른 초 (저절로 나가는 평타·4타·내닫기 기술은 뺌).
 static func since_hand(p: Player, now: float) -> float:
 	if p == null:
 		return INF
-	var aa := p.get_node_or_null("AutoAttack") as AutoAttack
 	var c := p.get_node_or_null("SkillCaster") as SkillCaster
-	return minf(aa._since_manual if aa else INF, now - c.cast_at if c else INF)
+	return now - c.hand_at if c else INF
 
 
 ## 서둘렀다: 이 돌진엔 창이 없다 (내닫기로 길 밖이 살 길), 차오르던 띠가 멎는다.
@@ -197,6 +197,7 @@ static func _open(e: Enemy, secs: float) -> void:
 	var caster := p.get_node_or_null("SkillCaster") as SkillCaster if p else null
 	if caster:
 		caster.open_counter(secs)
+		caster.combo.buffer(0.0)  # 기억해 둔 앞 탭이 창이 열리자마자 저절로 받아치지 않게 (12-23 검토)
 		if _leg(e) == Leg.REAL:  # 띠가 다 찬 순간: 3번 단추가 불빛으로 한 번 (페인트 창엔 없음 — 띠도 안 참)
 			caster.counter_beat_until_ms = GameTime.now_ms() + GLOW_MS  # 판 시계 (시뮬 시계가 있으면 그것, 단추 불빛과 같은 시계)
 	var fb := Feedback.instance
