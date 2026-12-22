@@ -111,3 +111,10 @@ func test_stagger_word_keeps_the_hint() -> void:
 	BreakSlump.opened(e, 0.8, false)
 	assert_str(BigBeatCueView.of(e).stagger_word).is_equal(BreakSlump.DATA.plain_word)
 	BigBeatCueView.dismiss(e)
+
+
+## 타격 멈춤이 시작되는 틀에도 글 시간은 한 틀만큼만 준다.
+func test_text_time_survives_hit_stop() -> void:
+	assert_float(BigBeatCueView.real_step(1.0 / 60.0, 1.0)).is_equal_approx(1.0 / 60.0, 0.0001)
+	assert_float(BigBeatCueView.real_step(0.05 / 60.0, 0.05)).is_equal_approx(1.0 / 60.0, 0.0001)
+	assert_float(BigBeatCueView.real_step(1.0 / 60.0, 0.05)).is_less_equal(0.05)
