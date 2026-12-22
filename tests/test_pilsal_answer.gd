@@ -119,40 +119,6 @@ func test_lob_spot_and_catch() -> void:
 	assert_bool(PilsalLobAnswer.catches(Vector2.ZERO, to_boss, at, to_boss, 0.3, d)).is_false()  # 다른 자리
 
 
-## 12-22 묵포공 낙관 찍기: 셈 끔 + 반드시 맞음, 네 영웅 모두 걸어서만 창 안에 셋 (찍는 멈칫 포함).
-func test_mukpo_stamp_frame() -> void:
-	var f := (load("res://data/enemies/mukpodo_squirrel.tres") as EnemyData).boss_feel.frame
-	assert_float(f.check_time).is_equal(0.0)
-	assert_bool(f.pilsal_must_hit).is_true()
-	var d := f.pilsal_answer
-	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.STAMP)
-	assert_object(d.stamp_shut).is_not_null()
-	assert_object(d.stamp_open).is_not_null()
-	var view := Rect2(-260, -350, 520, 700)
-	for boss_at: Vector2 in [Vector2(0, -150), Vector2(120, -60), Vector2(-100, 120)]:
-		var pts := PilsalStampAnswer.choose(boss_at * 0.35, Vector2.ZERO, boss_at, d, view)
-		assert_int(pts.size()).override_failure_message(str(boss_at)).is_equal(3)
-		var path := pts[0].length()
-		for i in 3:
-			assert_float(pts[i].length()).is_greater(d.stamp_px + 60.0)  # 서 있던 자리에서 안 찍힘
-			assert_float(pts[i].distance_to(boss_at)).is_greater(d.stamp_px + 60.0)
-			if i > 0:
-				path += pts[i].distance_to(pts[i - 1])
-		for h: String in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:
-			var hd := load("res://data/heroes/%s.tres" % h) as HeroData
-			var need := 0.6 + (path - d.stamp_px * 5.0) / hd.move_speed + (d.stamp_hold + d.stamp_stand) * 3.0
-			assert_float(d.time - need).override_failure_message("%s %s path %.0f" % [h, boss_at, path]).is_greater(0.4)
-
-
-func test_stamp_needs_standing_still_on_it() -> void:
-	var d := PilsalAnswerData.new()
-	var at := Vector2(200, 0)
-	assert_bool(PilsalStampAnswer.steps_on(at, at, false, 0.2, d)).is_true()
-	assert_bool(PilsalStampAnswer.steps_on(at, at, true, 0.2, d)).is_false()  # 내닫다 지나감
-	assert_bool(PilsalStampAnswer.steps_on(at, at, false, 0.0, d)).is_false()  # 막 올라섬
-	assert_bool(PilsalStampAnswer.steps_on(Vector2.ZERO, at, false, 1.0, d)).is_false()
-
-
 ## 12-17 구루시마 사슬 끊기: 갈고리는 영웅 옆 260px (곁이면 자동 평타로 끊김), 사슬 칠 자리는 갈고리 쪽.
 func test_kurushima_chain() -> void:
 	assert_vector(PilsalHookAnswer.land_point(Vector2(0, -100), Vector2(0, 300), 260.0, 1.0)).is_equal_approx(Vector2(260, 300), Vector2(0.01, 0.01))
@@ -197,7 +163,7 @@ func test_soda_keg_only_in_frenzy() -> void:
 
 ## 12-23 사용자 "그림 밟는 시간이 너무 짧아": 묵포공 창. 두 번째부터 짧아지되 그 난이도의 처음 창보다 길지 않다.
 func test_mukpo_window_by_mode() -> void:
-	var d: PilsalAnswerData = load("res://data/combat/pilsal_answer/mukpo_stamp.tres")
+	var d: PilsalAnswerData = load("res://data/combat/pilsal_answer/mukpo_vine.tres")
 	assert_bool(d.time_by_mode).is_true()
 	for row: Array in [[0, 7.5, 6.5], [1, 6.4, 6.4], [2, 5.4, 5.4]]:
 		assert_float(d.time_for(row[0])).is_equal_approx(row[1], 0.001)

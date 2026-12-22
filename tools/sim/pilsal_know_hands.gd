@@ -1,5 +1,5 @@
 extends RefCounted
-## 답을 아는 손 (HH_ACC_HAND=know) 가운데 답 물체 목록이 비어 있는 답 셋: 오이당 LOB · 묵포공 STAMP · 죽림공 LURE (이만주는 목록이 있어 _go 그대로).
+## 답을 아는 손 (HH_ACC_HAND=know) 가운데 답 물체 목록이 비어 있는 답 셋: 오이당 LOB · 묵포공 VINE · 죽림공 LURE (이만주는 목록이 있어 _go 그대로).
 ## 사람처럼: 답이 보이고 NOTICE 프레임 뒤에 움직이기 시작, 걷기만 (오이당은 되받는 내닫기 하나). 답하는 동안 치지 않는다.
 
 const NOTICE := 36  # 0.6초
@@ -8,9 +8,9 @@ const NOTICE := 36  # 0.6초
 ## 갈 곳이 있으면 움직이고 true. seen = 답 id → 처음 본 프레임.
 static func go(e: Enemy, p: Player, f: int, seen: Dictionary) -> bool:
 	var lob := PilsalLobAnswer.of(e)
-	var stamp := PilsalStampAnswer.of(e)
+	var vine := PilsalVineAnswer.of(e)
 	var lure := PilsalLureAnswer.of(e)
-	var run: RefCounted = lob if lob else (stamp if stamp else lure)
+	var run: RefCounted = lob if lob else (vine if vine else lure)
 	if run == null:
 		return false
 	var id := run.get_instance_id()
@@ -20,7 +20,7 @@ static func go(e: Enemy, p: Player, f: int, seen: Dictionary) -> bool:
 		return false
 	if lob:
 		return _lob(lob, e, p)
-	var at := _stamp(stamp, p) if stamp else _lure(lure, p)
+	var at := _vine(vine, p) if vine else _lure(lure, p)
 	var off := at - p.global_position
 	p.set_move_input(off.normalized() if off.length() > 10.0 else Vector2.ZERO)
 	return true
@@ -40,15 +40,15 @@ static func _lob(a: PilsalLobAnswer, e: Enemy, p: Player) -> bool:
 	return true
 
 
-static func _stamp(a: PilsalStampAnswer, p: Player) -> Vector2:
-	var best := p.global_position
-	var near := INF
-	for i in a.spots.size():
-		var d := p.global_position.distance_to(a.spots[i])
-		if not a.stamped[i] and d < near:
-			near = d
-			best = a.spots[i]
-	return best
+## 덩굴: 가까운 끝에서 시작해 아직 안 찬 가장 가까운 마디로 걷는다 (끊겨도 가까운 데부터 이어짐).
+static func _vine(a: PilsalVineAnswer, p: Player) -> Vector2:
+	if a.filled == 0:
+		return a.cells[0]
+	var best := -1
+	for i in a.cells.size():
+		if not a.inked[i] and (best < 0 or p.global_position.distance_to(a.cells[i]) < p.global_position.distance_to(a.cells[best])):
+			best = i
+	return a.cells[best] if best >= 0 else p.global_position
 
 
 ## 가까운 대숲 뒤 (대장 반대쪽). 대숲보다 대장 쪽에 있으면 대숲 옆을 지나 돌아간다.

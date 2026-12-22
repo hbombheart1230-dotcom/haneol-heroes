@@ -28,7 +28,7 @@ const SMALL := &"pilsal_answer_small"
 const BIG_FRENZY := &"pilsal_answer_big_frenzy"
 const SMALLS := &"pilsal_answer_smalls"
 const NO_TARGET: Array[PilsalAnswerData.Kind] = [PilsalAnswerData.Kind.HOOK, PilsalAnswerData.Kind.BANNERS, PilsalAnswerData.Kind.COUNTER,
-	PilsalAnswerData.Kind.LOB, PilsalAnswerData.Kind.STAMP, PilsalAnswerData.Kind.LURE]  # 세울 적 자료가 없는 답
+	PilsalAnswerData.Kind.LOB, PilsalAnswerData.Kind.VINE, PilsalAnswerData.Kind.LURE]  # 세울 적 자료가 없는 답
 const OK := &"pilsal_answer_ok"
 ## 우두머리 meta: 답 창 동안 제자리에 선다 (PilsalAnswerData.stand_still, Enemy가 걷기를 멈춤).
 const STAND := &"pilsal_answer_stand"
@@ -134,7 +134,7 @@ static func spots(d: PilsalAnswerData, e: Enemy, sp: EnemySpawner) -> PackedVect
 		var view := view_rect()
 		if d.far_spread:
 			var from := BossFlagFar.fight_center(e)
-			for p in PilsalStampAnswer.choose(from.lerp(e.global_position, 0.5), from, e.global_position, d,
+			for p in PilsalFarSpot.spread(from.lerp(e.global_position, 0.5), from, e.global_position, d,
 					view.grow_individual(-45, -80, -45, -30)):  # 몸이 다 보이게 (화면 끝·위 글 띠에 안 걸림)
 				out.append(sp.safe_point(p, p, 40.0, 160.0))
 			return out
@@ -190,9 +190,9 @@ static func ring(center: Vector2, r: float, n: int) -> PackedVector2Array:
 	return out
 
 
-## 물체 대신 제 판정으로 푸는 답 가운데 지금 도는 것 (침 · 낙관 · 대숲): won과 tick()을 갖는다.
+## 물체 대신 제 판정으로 푸는 답 가운데 지금 도는 것 (침 · 덩굴 · 대숲): won과 tick()을 갖는다.
 static func _runs(e: Enemy) -> Array:
-	return [PilsalLobAnswer.of(e), PilsalStampAnswer.of(e), PilsalLureAnswer.of(e)].filter(func(r: Variant) -> bool: return r != null)
+	return [PilsalLobAnswer.of(e), PilsalVineAnswer.of(e), PilsalLureAnswer.of(e)].filter(func(r: Variant) -> bool: return r != null)
 
 
 ## 남은 답 물체 수 (REFLECT: 되받아 맞혔으면 0, 아니면 1).
@@ -372,7 +372,7 @@ static func _clear(e: Enemy) -> void:
 	e.remove_meta(SMALL)
 	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
 	PilsalLobAnswer.clear(e)
-	PilsalStampAnswer.clear(e)
+	PilsalVineAnswer.clear(e)
 	PilsalLureAnswer.clear(e)
 	PilsalHindranceRun.clear(e)  # 길막기 그림·영웅 값 바로 풀기
 	e.remove_meta(STAND)
