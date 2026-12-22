@@ -1,0 +1,314 @@
+extends RefCounted
+## 영웅 화력 재기 틀 (tests/test_hero_dps_probe.gd에서 나눔, 보고용·결정적): 무적 영웅 하나와 적 목록을 프레임마다 손으로 돌린다.
+## 손: 0.2초 탭 연타(1번 4타 기술은 연타 끝) + 자동 평타. all_skills면 2번(내닫기 뒤)·3번(반격)·4번(기 모으기)도 쓴다:
+##  - 3번: 허수아비가 COUNTER_GAP초마다 예고된 공격을 한다고 보고, 그때 영웅이 피했다(SkillCaster.on_evade, 게임의 회피 성공 길) →
+##    COUNTER_LATE초 뒤 반격 (창이 열려 있고 쿨타임이 끝났으면). 실제 적 공격·몸 피하기는 돌리지 않는다.
+##  - 2번: 쿨타임이 끝나면 바로 (내닫기 자체·내닫기 충전은 돌리지 않는다).
+##  - 4번: 쿨타임이 끝나면 kit.full_charge_time초 동안 탭·자동 평타를 멈추고 모은 뒤 다 모아 낸다.
+## 기술이 세계(world = 시험 노드)에 붙이는 노드(WaveRake·OrbitGlyphs·SummonCritter·EnemyFling 등)도 프레임마다 그 노드의
+## _physics_process·_process를 부른다 (12-22 전 재기는 투사체만 돌려 이 노드들이 주는 피해가 0이었다).
+## 피해 출처: 적 Health.damaged 순간의 src (평타 / "N번 기술id" / 몸 / 적 차례). 기술이 붙인 노드·투사체는 붙는 순간의 src를 단다.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
+const SOLDIER_PATH := "res://data/enemies/waegun_soldier.tres"
+const DT := 1.0 / 60.0
+const TAP_GAP := 0.2
+## 떼가 다시 나오는 자리 반지름(px) (원거리 세종도 근접 영웅도 닿는 거리).
+const RING := 160.0
+const COUNTER_GAP := 6.0
+const COUNTER_LATE := 0.15
+const SLOT_NUM := {SkillCaster.Slot.TAP: 1, SkillCaster.Slot.DASH: 2, SkillCaster.Slot.COUNTER: 3, SkillCaster.Slot.CHARGE: 4}
+
+var suite: Node
+var t := 0.0
+var src := "평타"
+var tally := {}
+var slot_def := {}
+var all_skills := true
+var taps := true
+var p: Player
+var atk: AutoAttack
+var caster: SkillCaster
+var list: Array = []
+var build: RunBuild
+var kills := 0
+var stun_frames := 0
+var enemy_frames := 0
+var _kept := {}
+var _n := 1
+var _soldier: EnemyData
+var _charge_left := 0.0
+var _next_threat := 0.0
+var _counter_at := -1.0
+var _methods := {}
+
+
+func _init(p_suite: Node) -> void:
+	suite = p_suite
+
+
+## 판을 꾸린다 (부르기 전에 물리 프레임 하나를 기다릴 것). row가 있으면 대장 바로 표의 경지·패를 입는다 (보통).
+func setup(hero: HeroData, row: Dictionary = {}) -> void:
+	BossSim.reset_globals()
+	FightRng.seed_run(5)
+	t = 0.0
+	EnemyAttack.clock = func() -> float: return t
+	DashStyleRunner.clock = func() -> float: return t
+	_kept = {}
+	for c in suite.get_children():
+		_kept[c] = true
+	p = Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = hero
+	suite.add_child(p)
+	p.set_physics_process(false)
+	p.grant_invulnerability(1000.0)
+	atk = AutoAttack.new()
+	atk.name = "AutoAttack"
+	atk.player = p
+	atk.data = hero.attack
+	atk.projectile_scene = PROJECTILE_SCENE
+	atk.projectile_parent = suite
+	p.add_child(atk)
+	atk.set_physics_process(false)
+	caster = SkillCaster.new()
+	caster.player = p
+	caster.kit = hero.kit
+	caster.projectile_scene = PROJECTILE_SCENE
+	caster.world = suite
+	caster.hit_stop_enabled = false
+	caster.enemy_source = func() -> Array: return list  # list는 늘 같은 배열 (다시 넣지 말고 고칠 것)
+	suite.add_child(caster)
+	caster.set_physics_process(false)
+	slot_def = {}
+	caster.skill_started.connect(_on_skill)
+	if not row.is_empty():
+		_grow(row)
+	suite.child_entered_tree.connect(_on_child)
+	_soldier = ResourceLoader.load(SOLDIER_PATH, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
+
+
+func teardown() -> void:
+	if suite.child_entered_tree.is_connected(_on_child):
+		suite.child_entered_tree.disconnect(_on_child)
+	list.clear()
+	build = null
+	for c in suite.get_children():
+		if not _kept.has(c):
+			c.free()
+	BossSim.reset_globals()
+
+
+## 움직이지 않고 치지 않는 큰 허수아비 (한 놈).
+func dummy() -> Enemy:
+	var d := _soldier.duplicate() as EnemyData
+	d.max_hp = 1000000
+	d.move_speed = 0.0
+	d.attack = null
+	d.knockback_scale = 0.0
+	var e := enemy(d, Vector2(0, -90))
+	list.append(e)
+	return e
+
+
+## 왜군 졸병 여섯 (떼). 죽으면 refill_pack이 다시 세운다.
+func pack() -> void:
+	for i in 6:
+		list.append(enemy(_soldier, Vector2.from_angle(TAU * i / 6.0) * RING))
+
+
+func refill_pack() -> void:
+	for i in list.size():
+		var e: Enemy = list[i]
+		if not is_instance_valid(e) or e.health.is_dead():
+			kills += 1
+			if is_instance_valid(e):
+				e.free()
+			list[i] = enemy(_soldier, p.global_position + Vector2.from_angle(TAU * _n / 6.37) * RING)
+
+
+func enemy(d: EnemyData, at: Vector2) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = d
+	e.target = p
+	e.ai_seed = _n
+	_n += 1
+	suite.add_child(e)
+	e.set_physics_process(false)
+	e.global_position = at
+	e.health.damaged.connect(_on_hit)
+	return e
+
+
+func total() -> int:
+	var s := 0
+	for k in tally:
+		s += int(tally[k])
+	return s
+
+
+## seconds초를 돌린다. refill: 프레임 끝마다 (떼 다시 세우기).
+func run(seconds: float, refill: Callable = Callable()) -> void:
+	var t0 := t
+	var tap_t := 0.0
+	_charge_left = 0.0
+	_next_threat = t + COUNTER_GAP * 0.5
+	_counter_at = -1.0
+	while t - t0 < seconds:
+		t += DT
+		Engine.time_scale = 1.0
+		src = "몸"
+		p._physics_process(DT)
+		src = _runs_src()
+		caster.tick(DT, t)
+		if all_skills:
+			_skills()
+		tap_t -= DT
+		if taps and tap_t <= 0.0 and _charge_left <= 0.0:
+			tap_t = TAP_GAP
+			src = "평타"
+			caster.combo_tap()
+		src = "평타"
+		if _charge_left <= 0.0:
+			atk.tick(DT, list)
+		_tick_world()
+		src = "적 차례"
+		for e in list:
+			if is_instance_valid(e) and not e.health.is_dead():
+				e._physics_process(DT)
+				enemy_frames += 1
+				stun_frames += 1 if e.is_stunned() else 0
+		if refill.is_valid():
+			refill.call()
+
+
+## 한 기술만 (홀로 재기): slot을 한 번 내고 seconds초 동안 세계만 돌린다 (탭·자동 평타·다른 기술 없음).
+func solo(slot: SkillCaster.Slot, seconds: float) -> void:
+	all_skills = false
+	taps = false
+	if slot == SkillCaster.Slot.COUNTER:
+		caster.on_evade()
+	caster.cast(slot, 1.0 if slot == SkillCaster.Slot.CHARGE else 0.0)
+	while seconds > 0.0:
+		seconds -= DT
+		t += DT
+		src = _runs_src()
+		caster.tick(DT, t)
+		_tick_world()
+		src = "적 차례"
+		for e in list:
+			if is_instance_valid(e) and not e.health.is_dead():
+				e._physics_process(DT)
+
+
+## 3번 > 2번 > 4번 (한 프레임 하나). 모으는 동안은 다른 기술·탭·자동 평타 없음.
+func _skills() -> void:
+	if _charge_left > 0.0:
+		_charge_left -= DT
+		if _charge_left <= 0.0:
+			caster.cast(SkillCaster.Slot.CHARGE, 1.0)
+		return
+	if t >= _next_threat:  # 허수아비의 예고된 공격 → 피함
+		_next_threat += COUNTER_GAP
+		caster.on_evade()
+		_counter_at = t + COUNTER_LATE
+	if _counter_at >= 0.0 and t >= _counter_at:
+		_counter_at = -1.0
+		if caster.is_counter_open():
+			caster.cast(SkillCaster.Slot.COUNTER)
+			return
+	if caster.runs.size() > 0:
+		return
+	if caster.kit.dash and caster.is_ready(SkillCaster.Slot.DASH):
+		caster.cast(SkillCaster.Slot.DASH)
+	elif caster.kit.charge and caster.is_ready(SkillCaster.Slot.CHARGE):
+		_charge_left = maxf(caster.kit.full_charge_time, DT)
+
+
+## 시험 노드 아래 영웅·적·시전기 밖의 노드: 투사체는 맞힘까지 손으로, 나머지는 스크립트의 _physics_process·_process를 부른다.
+func _tick_world() -> void:
+	for c in suite.get_children():
+		if not is_instance_valid(c) or c.is_queued_for_deletion() or _kept.has(c) or c == p or c == caster or c is Enemy:
+			continue
+		src = String(c.get_meta(&"dps_src", "기타"))
+		if c is Projectile:
+			_tick_projectile(c as Projectile)
+			continue
+		var m := _script_methods(c)
+		if m[0] and c.is_physics_processing():
+			c.call(&"_physics_process", DT)
+		if m[1] and is_instance_valid(c) and not c.is_queued_for_deletion() and c.is_processing():
+			c.call(&"_process", DT)
+
+
+func _tick_projectile(pr: Projectile) -> void:
+	pr._physics_process(DT)
+	if pr.is_queued_for_deletion() or pr.ignore_collisions:
+		return
+	for e in list:
+		if is_instance_valid(e) and not e.health.is_dead() and not pr.has_meta(&"hit_%d" % e.get_instance_id()) \
+				and pr.hit_reach(e.global_position) <= BossSim.HURT_R:
+			pr.set_meta(&"hit_%d" % e.get_instance_id(), true)
+			pr._on_area_entered(e.get_node("HurtBox2D"))
+			if pr.ignore_collisions:
+				break
+
+
+## 노드 스크립트(와 그 부모 스크립트)가 [_physics_process, _process]를 정의하는지 (스크립트마다 한 번 본다).
+func _script_methods(c: Node) -> Array:
+	var s: Script = c.get_script()
+	if s == null:
+		return [false, false]
+	if not _methods.has(s):
+		var names := {}
+		for m in s.get_script_method_list():
+			names[m["name"]] = true
+		_methods[s] = [names.has("_physics_process"), names.has("_process")]
+	return _methods[s]
+
+
+func _on_hit(_a: Node, _b: int, _c: int, _d: int, _e: float, applied: int) -> void:
+	tally[src] = int(tally.get(src, 0)) + applied
+
+
+func _on_skill(slot: int, def: SkillDef) -> void:
+	src = "%d번 %s" % [int(SLOT_NUM.get(slot, 0)), String(def.id) if def else "?"]
+	slot_def[slot] = src
+
+
+func _on_child(n: Node) -> void:
+	if not n.has_meta(&"dps_src"):
+		n.set_meta(&"dps_src", src)  # 기술이 붙인 노드·투사체는 낸 쪽 이름을 단다
+
+
+## 이번 프레임 기술 진행의 이름: 돌고 있는 첫 진행의 슬롯 → 마지막으로 시작한 그 슬롯 기술 (없으면 평타).
+func _runs_src() -> String:
+	for r in caster.runs.list:
+		return String(slot_def.get(int(r[0]), "%d번" % int(SLOT_NUM.get(int(r[0]), 0))))
+	return "평타"
+
+
+## 대장 바로와 같은 길 (BossRush.grow + RunLevels 경지 오름): 표의 경지·패를 입힌다. 보통 난이도.
+func _grow(row: Dictionary) -> void:
+	SynergyState.level = 0
+	SkillGrowthData.mode = 0
+	SkillGrowthData.top_open = false
+	build = RunBuild.new()
+	build.begin(p, caster, atk)
+	var progress := RunProgress.new(load("res://data/runs/default_run.tres") as RunConfig)
+	progress.leveled_up.connect(_on_grow_level.bind(progress))
+	BossRush.grow(progress, build, row)
+
+
+func _on_grow_level(level: int, progress: RunProgress) -> void:
+	var r := progress.rules()
+	if r == null:
+		return
+	if r.grants_stats(level) and build.hero.level_up:
+		build.apply(build.hero.level_up)
+	build.set_level_vfx(r.vfx_bonus(level))
+	if r.top_stage_level > 0 and level >= r.top_stage_level:
+		SkillGrowthData.top_open = true
