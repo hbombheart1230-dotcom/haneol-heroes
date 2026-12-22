@@ -287,6 +287,15 @@ func _glyph_angle(i: int, n: int) -> float:
 	return base + arc_phase + TAU * s / arcs + (i % m - (mm - 1) * 0.5) * arc_step
 
 
+## 우두머리급이 떨쳐 깬다 (BossShake): 겹 줄까지 같이 지우고 끝마무리(finale)는 없다.
+func shatter() -> void:
+	for e in echoes:
+		if is_instance_valid(e):
+			e.queue_free()
+	echoes.clear()
+	queue_free()
+
+
 ## 고리를 지금 끝낸다: 끝마무리(finale)가 있으면 이 자리에서 한 번 부르고 지운다 (다 돈 때·겹침 상한으로 지울 때 같은 길).
 func end_now() -> void:
 	for e in echoes:
