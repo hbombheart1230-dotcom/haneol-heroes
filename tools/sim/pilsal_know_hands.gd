@@ -1,0 +1,67 @@
+extends RefCounted
+## 답을 아는 손 (HH_ACC_HAND=know) 가운데 답 물체 목록이 비어 있는 답 셋: 오이당 LOB · 묵포공 STAMP · 죽림공 LURE (이만주는 목록이 있어 _go 그대로).
+## 사람처럼: 답이 보이고 NOTICE 프레임 뒤에 움직이기 시작, 걷기만 (오이당은 되받는 내닫기 하나). 답하는 동안 치지 않는다.
+
+const NOTICE := 36  # 0.6초
+
+
+## 갈 곳이 있으면 움직이고 true. seen = 답 id → 처음 본 프레임.
+static func go(e: Enemy, p: Player, f: int, seen: Dictionary) -> bool:
+	var lob := PilsalLobAnswer.of(e)
+	var stamp := PilsalStampAnswer.of(e)
+	var lure := PilsalLureAnswer.of(e)
+	var run: RefCounted = lob if lob else (stamp if stamp else lure)
+	if run == null:
+		return false
+	var id := run.get_instance_id()
+	if not seen.has(id):
+		seen[id] = f
+	if f - int(seen[id]) < NOTICE:
+		return false
+	if lob:
+		return _lob(lob, e, p)
+	var at := _stamp(stamp, p) if stamp else _lure(lure, p)
+	var off := at - p.global_position
+	p.set_move_input(off.normalized() if off.length() > 10.0 else Vector2.ZERO)
+	return true
+
+
+## 아직 안 떨어진 첫 침의 자리로 가서, 떨어지기 0.3초 전에 대장 쪽으로 내닫는다.
+static func _lob(a: PilsalLobAnswer, e: Enemy, p: Player) -> bool:
+	for g in a.globs:
+		if g["done"]:
+			continue
+		var at: Vector2 = g["spot"]
+		var off := at - p.global_position
+		p.set_move_input(off.normalized() if off.length() > 15.0 else Vector2.ZERO)
+		if off.length() < 60.0 and float(g["land"]) - EnemyAttack.now_sec() < 0.3 and not p.is_dashing():
+			p.request_dash((e.global_position - at).normalized())
+		return true
+	return true
+
+
+static func _stamp(a: PilsalStampAnswer, p: Player) -> Vector2:
+	var best := p.global_position
+	var near := INF
+	for i in a.spots.size():
+		var d := p.global_position.distance_to(a.spots[i])
+		if not a.stamped[i] and d < near:
+			near = d
+			best = a.spots[i]
+	return best
+
+
+## 가까운 대숲 뒤 (대장 반대쪽). 대숲보다 대장 쪽에 있으면 대숲 옆을 지나 돌아간다.
+static func _lure(a: PilsalLureAnswer, p: Player) -> Vector2:
+	var best := a.spots[0]
+	for s in a.spots:
+		if p.global_position.distance_to(s) < p.global_position.distance_to(best):
+			best = s
+	var way := (best - a.home).normalized()
+	var rel := p.global_position - a.home
+	var side := way.orthogonal()
+	var lateral := rel.dot(side)
+	var gap := best.distance_to(a.home)
+	if rel.dot(way) < gap - 5.0 and absf(lateral) < 75.0:
+		return best + side * (95.0 if lateral >= 0.0 else -95.0)
+	return best + way * a.data.lure_behind * 0.5

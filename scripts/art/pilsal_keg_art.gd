@@ -17,7 +17,7 @@ static func draw(e: Enemy, r: float) -> void:
 	var tilt := 0.12 * sin(t * 30.0) if e.flash_left() > 0.0 else 0.0
 	e.draw_set_transform(Vector2(0, -r * 0.6), tilt, Vector2.ONE)
 	e.draw_texture_rect(TEX, Rect2(Vector2(-side * 0.5, -side * 0.6), Vector2(side, side)), false, c)
-	if int(e.get_meta(PilsalTargetRules.HITS, 0)) == 1:  # 지옥 첫 타 뒤: 먹빛 금만 (금빛·심지 불은 '곧 터짐'으로 읽혀 뺌, 12-18 메인 — 불은 터지는 순간 그림에만)
+	if int(e.get_meta(PilsalTargetRules.HITS, 0)) == 1 or PilsalChainGauge.left(e) <= 0.6:  # 지옥 첫 타 뒤: 먹빛 금만 (금빛·심지 불은 '곧 터짐'으로 읽혀 뺌, 12-18 메인 — 불은 터지는 순간 그림에만)
 		var crack := PackedVector2Array([Vector2(-0.3, -0.42), Vector2(-0.2, -0.2), Vector2(-0.2, -0.2), Vector2(-0.27, 0.0),
 			Vector2(-0.27, 0.0), Vector2(-0.18, 0.2), Vector2(-0.2, -0.2), Vector2(-0.12, -0.3)])  # 왼쪽 가 (가운데는 남은 빗금)
 		for j in range(0, crack.size(), 2):

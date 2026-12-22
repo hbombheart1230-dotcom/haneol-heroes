@@ -88,7 +88,8 @@ static func tick(e: Enemy) -> void:
 	if p:
 		e.set_meta(CENTER, p.global_position)
 		e.set_meta(DIR, _dir(e, p))
-	if kind_of(e) == Kind.CIRCLE and e.attack and e.attack.has_meta(BossPilsalAnswer.ATTACK_MUST):
+	if kind_of(e) == Kind.CIRCLE and e.attack and e.attack.has_meta(BossPilsalAnswer.ATTACK_MUST) \
+			and e.attack.data.kind != EnemyAttackData.Kind.CHARGE:  # 돌진은 제 자리에서 (갈로한 12-22: 영웅 자리에서 560px 더 달려 화면 밖까지 가던 것)
 		e.attack.aim_origin = e.get_meta(CENTER)  # 원 필살: 마지막 타의 제 예고·물보라가 범위와 같은 자리에 (걸어 나가도 거기 떨어져 맞는 것이 보임)
 	if e.has_meta(LOCK_AT) and EnemyAttack.now_sec() >= float(e.get_meta(LOCK_AT)):
 		e.set_meta(LOCKED, true)
@@ -97,7 +98,7 @@ static func tick(e: Enemy) -> void:
 			v.lock()
 		if Feedback.instance:
 			Feedback.instance.play(&"gugak_buk", 0.0, 1.1)  # 굳음: 북 한 번 (지금 내달아라)
-		BigBeatCueView.stagger(e, "내달려라", 0.8, 84, 0.2)  # 12-17 검토 둘 다: 굳을 때 무엇을 할지 글로 (빨강 아님)
+		BigBeatCueView.stagger(e, PilsalCounterAnswer.lock_text(e), 0.8, 84, 0.2)  # 12-17 검토 둘 다: 굳을 때 무엇을 할지 글로 (빨강 아님)
 
 
 ## 지금 굳힌다 (PilsalLateBlow: 접히는 필살의 늦은 타).

@@ -98,7 +98,7 @@ static func tick(e: Enemy) -> void:
 static func _aim_point(e: Enemy, p: Player, d: PilsalAnswerData, side: float) -> Vector2:
 	var view := BossPilsalAnswer.view_rect()
 	if d.hindrance and d.hindrance.blast_px > 0.0:
-		var best := PilsalPushPlan.plan(p.global_position, d.land_px, d.hindrance.blast_total(), d.chain_frac, view, PilsalPushPlan.space_of(e, p))
+		var best := PilsalPushPlan.plan_far(p.global_position, d.land_px, d.hindrance.blast_total(), d.chain_frac, view, PilsalPushPlan.space_of(e, p), d.hook_gap)
 		if not best.is_empty():
 			e.set_meta(PUSH, best["dir"])
 			return best["aim"]

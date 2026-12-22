@@ -6,8 +6,6 @@ extends Node2D
 
 const SPOTS := &"pilsal_answer_spots"  # 답 물체가 섰던 자리들 (BossPilsalAnswer.start)
 const AT := &"pilsal_finish_at"
-const TURN := 0.32  # 이만큼(비율)은 영웅 쪽으로 달려들다가 홱 돌아선다 (Codex 12-22: 돌아선 까닭이 바로 안 읽힘)
-const LUNGE := 0.3  # 돌아서기 전 영웅까지 거리의 몇 할까지 오나
 
 var data: PilsalAnswerData
 var boss: WeakRef
@@ -66,12 +64,12 @@ func _draw() -> void:
 	var to := e.global_position + Vector2(0, -60)
 	var hero := MetaRef.valid(e.target) as Node2D
 	for p in from:
-		var turn := p.lerp(hero.global_position, LUNGE) if hero else p
-		var back := k < TURN  # 아직 영웅에게 달려드는 중
-		var r := clampf((k - TURN) / (1.0 - TURN), 0.0, 1.0)
+		var turn := p.lerp(hero.global_position, data.finish_lunge) if hero else p
+		var back := k < data.finish_turn  # 아직 영웅에게 달려드는 중
+		var r := clampf((k - data.finish_turn) / (1.0 - data.finish_turn), 0.0, 1.0)
 		var aim := hero.global_position.x if back and hero else to.x
 		var side := 1.0 if aim >= (p.x if back else turn.x) else -1.0  # 그림은 오른쪽이 앞: 왼쪽으로 달리면 뒤집는다
-		var at := p.lerp(turn, ease(k / TURN, 0.5)) if back else turn.lerp(to, ease(r, 1.7)) - Vector2(0, 50.0 * sin(r * PI))
+		var at := p.lerp(turn, ease(k / data.finish_turn, 0.5)) if back else turn.lerp(to, ease(r, 1.7)) - Vector2(0, 50.0 * sin(r * PI))
 		var w := data.finish_px * lerpf(0.75, 1.1, k)
 		var h := w * data.finish_art.get_height() / data.finish_art.get_width()
 		draw_set_transform(at, 0.18 * side * (k - 0.4), Vector2(side, 1.0))
