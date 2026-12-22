@@ -21,6 +21,12 @@ const OWN := {
 	"galdahap": [["Beat_ring1", "strike_vfx", "galdahap_ring"], ["Beat_ring2", "strike_vfx", "galdahap_ring"],
 		["Beat_ring3", "strike_vfx", "galdahap_ring"]],
 }
+## 영웅급에서 실제로 그려지는 그림 (12-22 대장 원소 늘 켬: 제 칸 그림을 원소 그림으로 갈아 끼운 사본). 갈다합 고리는 그림 그대로, 나타남만.
+const DRAWN := {
+	"oshiwake_wall": "res://assets/vfx/enemy/oshiwake/iron/wall.png",
+	"oshiwake_arrows": "res://assets/vfx/enemy/oshiwake/iron/arrow_ring.png",
+	"galdahap_ring": "res://assets/vfx/enemy/galdahap_hero/ring.png",
+}
 const ART := {
 	"oshiwake": ["cut", "gong", "wall", "arrows", "ground"],
 	"galdahap": ["swing", "hook", "slam", "ring", "ground"],
@@ -84,7 +90,7 @@ func test_own_signature_and_pilsal_art_only_at_hero_grade() -> void:
 			var slot := SLOT.IMPACT if o[1] == "impact_vfx" else SLOT.STRIKE
 			assert_object(EnemyAttackFx.pick(d, fx, slot)).is_not_same(v)  # 강하게: 벌 칸으로
 			fx.grade = EnemyFxSet.Grade.HERO
-			assert_object(EnemyAttackFx.pick(d, fx, slot)).is_same(v)
+			assert_str(EnemyAttackFx.pick(d, fx, slot).decal.resource_path).override_failure_message(o[0]).is_equal(DRAWN[o[2]])
 			fx.grade = EnemyFxSet.Grade.STRONG
 		fx.grade = EnemyFxSet.Grade.HERO
 

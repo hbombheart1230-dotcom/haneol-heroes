@@ -23,6 +23,14 @@ const OWN := {
 	"limanju": [["F_hunt_leap", "impact_vfx", "limanju_leap"], ["Beat_hunt_leap", "impact_vfx", "limanju_leap"],
 		["Beat_hounds", "strike_vfx", "limanju_hounds"]],
 }
+## 영웅급에서 실제로 그려지는 그림 (12-22 대장 원소 늘 켬: 제 칸 그림을 원소 그림으로 갈아 끼운 사본).
+const DRAWN := {
+	"galohan_lasso": "res://assets/vfx/enemy/galohan/earth/lasso.png",
+	"galohan_hoof": "res://assets/vfx/enemy/galohan/earth/hoof_ring.png",
+	"murongxi_wall": "res://assets/vfx/enemy/murongxi_hero/blizzard/wall_blizzard.png",
+	"limanju_leap": "res://assets/vfx/enemy/limanju_hero/ice/leap_ice.png",
+	"limanju_hounds": "res://assets/vfx/enemy/limanju_hero/ice/hounds_ice.png",
+}
 const ART := {
 	"galohan": ["chop", "ride", "lasso", "hoof", "ground"],
 	"murongxi": ["spin", "charge", "wall", "storm", "ground"],
@@ -87,7 +95,7 @@ func test_own_signature_and_pilsal_art_only_at_hero_grade() -> void:
 			var slot := SLOT.IMPACT if o[1] == "impact_vfx" else SLOT.STRIKE
 			assert_object(EnemyAttackFx.pick(d, fx, slot)).is_not_same(v)  # 강하게: 벌 칸으로
 			fx.grade = EnemyFxSet.Grade.HERO
-			assert_object(EnemyAttackFx.pick(d, fx, slot)).is_same(v)
+			assert_str(EnemyAttackFx.pick(d, fx, slot).decal.resource_path).override_failure_message(o[0]).is_equal(DRAWN[o[2]])
 			fx.grade = EnemyFxSet.Grade.STRONG
 		fx.grade = EnemyFxSet.Grade.HERO
 	var mur := _fx("murongxi")
