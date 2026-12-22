@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="StageTheme" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="StageTheme" load_steps=35 format=3]
 
 ; 끝없는 싸움 재기 무대 (docs/design/survival_modes.md, 사용자 12-22 승인 — 폰이 버티는지 보는 데 필요한 만큼만).
 ; 4800² 넓은 벌판 하나: 그림 한 장 대신 있는 바닥 결(steppe_grass)을 1024px 칸으로 되풀이 (새 그림은 재기 뒤, Codex image_gen).
-; 졸병 = 한산 1장 왜군 (보병·조총·중갑 6:2:1). 정예·대장·물결·구역 없음. 영웅 캠페인에 넣지 않아 게임 고르기 화면엔 안 나온다.
+; 졸병 = 영웅마다 그 장 1전장 졸병 (진행표 SurvivalPlan, 상한 cap 하나에 칸마다 비율). 정예·대장·물결·구역 없음. 영웅 캠페인에 넣지 않아 게임 고르기 화면엔 안 나온다.
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/data/survival_data.gd" id="2_surv"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
@@ -10,10 +10,103 @@
 [ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="e_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="e_gunner"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_heavy.tres" id="e_heavy"]
+[ext_resource type="Script" path="res://scripts/data/survival_plan.gd" id="4_plan"]
+[ext_resource type="Script" path="res://scripts/data/survival_step.gd" id="5_step"]
+[ext_resource type="Resource" path="res://data/formations/hansan_gunner_line.tres" id="f_hansan_gunner_line"]
+[ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="e_chaser"]
+[ext_resource type="Resource" path="res://data/enemies/archer.tres" id="e_archer"]
+[ext_resource type="Resource" path="res://data/enemies/heavy.tres" id="e_gw_heavy"]
+[ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc.tres" id="f_manchuria_khitan_arc"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_soldier.tres" id="e_jurchen_soldier"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_archer.tres" id="e_jurchen_archer"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_heavy.tres" id="e_jurchen_heavy"]
+[ext_resource type="Resource" path="res://data/formations/gyeongbok_jurchen_ring.tres" id="f_gyeongbok_jurchen_ring"]
+[ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="e_cc_mouse"]
+[ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="e_cc_grasshopper"]
+[ext_resource type="Resource" path="res://data/enemies/cc_beetle.tres" id="e_cc_beetle"]
+[ext_resource type="Resource" path="res://data/formations/chochungdo_hopper_swarm.tres" id="f_chochungdo_hopper_swarm"]
+
+[sub_resource type="Resource" id="Step0"]
+script = ExtResource("5_step")
+at = 0.0
+cap_scale = 0.43
+weights = PackedFloat32Array(1, 0, 0)
+
+[sub_resource type="Resource" id="Step1"]
+script = ExtResource("5_step")
+at = 60.0
+cap_scale = 0.57
+weights = PackedFloat32Array(6, 2, 0)
+breather = 10.0
+
+[sub_resource type="Resource" id="Step2"]
+script = ExtResource("5_step")
+at = 120.0
+cap_scale = 0.71
+weights = PackedFloat32Array(6, 2, 1)
+event = 1
+
+[sub_resource type="Resource" id="Step3"]
+script = ExtResource("5_step")
+at = 180.0
+cap_scale = 0.79
+smarts_add = 1
+breather = 8.0
+
+[sub_resource type="Resource" id="Step4"]
+script = ExtResource("5_step")
+at = 240.0
+cap_scale = 0.86
+smarts_add = 1
+event = 2
+
+[sub_resource type="Resource" id="Step5"]
+script = ExtResource("5_step")
+at = 300.0
+cap_scale = 0.93
+weights = PackedFloat32Array(6, 3, 2)
+smarts_add = 2
+breather = 6.0
+
+[sub_resource type="Resource" id="Step6"]
+script = ExtResource("5_step")
+at = 360.0
+cap_scale = 1.0
+smarts_add = 2
+event = 3
+
+[sub_resource type="Resource" id="Plan_yi_sun_sin"]
+script = ExtResource("4_plan")
+hero_id = &"yi_sun_sin"
+spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_soldier"), ExtResource("e_gunner"), ExtResource("e_heavy")])
+formation = ExtResource("f_hansan_gunner_line")
+steps = Array[ExtResource("5_step")]([SubResource("Step0"), SubResource("Step1"), SubResource("Step2"), SubResource("Step3"), SubResource("Step4"), SubResource("Step5"), SubResource("Step6")])
+
+[sub_resource type="Resource" id="Plan_gwanggaeto"]
+script = ExtResource("4_plan")
+hero_id = &"gwanggaeto"
+spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_archer"), ExtResource("e_gw_heavy")])
+formation = ExtResource("f_manchuria_khitan_arc")
+steps = Array[ExtResource("5_step")]([SubResource("Step0"), SubResource("Step1"), SubResource("Step2"), SubResource("Step3"), SubResource("Step4"), SubResource("Step5"), SubResource("Step6")])
+
+[sub_resource type="Resource" id="Plan_sejong"]
+script = ExtResource("4_plan")
+hero_id = &"sejong"
+spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_archer"), ExtResource("e_jurchen_heavy")])
+formation = ExtResource("f_gyeongbok_jurchen_ring")
+steps = Array[ExtResource("5_step")]([SubResource("Step0"), SubResource("Step1"), SubResource("Step2"), SubResource("Step3"), SubResource("Step4"), SubResource("Step5"), SubResource("Step6")])
+
+[sub_resource type="Resource" id="Plan_shin_saimdang"]
+script = ExtResource("4_plan")
+hero_id = &"shin_saimdang"
+spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_grasshopper"), ExtResource("e_cc_beetle")])
+formation = ExtResource("f_chochungdo_hopper_swarm")
+steps = Array[ExtResource("5_step")]([SubResource("Step0"), SubResource("Step1"), SubResource("Step2"), SubResource("Step3"), SubResource("Step4"), SubResource("Step5"), SubResource("Step6")])
 
 [sub_resource type="Resource" id="Surv"]
 script = ExtResource("2_surv")
 cap = 24
+plans = Array[ExtResource("4_plan")]([SubResource("Plan_yi_sun_sin"), SubResource("Plan_gwanggaeto"), SubResource("Plan_sejong"), SubResource("Plan_shin_saimdang")])
 
 [resource]
 script = ExtResource("1_theme")

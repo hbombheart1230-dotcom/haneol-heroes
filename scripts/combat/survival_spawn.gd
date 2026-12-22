@@ -13,17 +13,27 @@ const TRIES := 6
 static var bench_cap: int = 0
 static var bench_recall: int = -1
 static var bench_god: bool = false
+## 마지막으로 켠 판의 줄 (시뮬 [vs-surv] 줄이 판 끝에 처치 수를 읽는다, tools/sim/surv_sim.gd).
+static var last: SurvivalQueue
 
 
 ## 무대 입히기 (StageApply.stage, 난이도 뒤): 있으면 켜고 상한을 정한다, 없으면 끈다.
-static func setup(sp: EnemySpawner, d: SurvivalData, run_seed: int) -> void:
+static func setup(sp: EnemySpawner, d: SurvivalData, run_seed: int, hero_id: StringName = &"") -> void:
 	if sp == null:
 		return
 	sp.survival_data = d
 	sp.survival = SurvivalQueue.new(run_seed) if d else null
+	var plan := d.plan_for(hero_id) if d else null
+	sp.survival_run = SurvivalDirector.new(plan) if plan else null
 	if d:
+		last = sp.survival
 		sp.horde_enabled = false
 		sp.max_alive = cap_of(d)
+	if plan and not plan.spawn_table.is_empty():  # 그 영웅 장의 졸병 (무대 표 대신)
+		sp.spawn_table = plan.spawn_table
+		sp.spawn_weights = PackedFloat32Array()
+		sp.spawn_weights.resize(plan.spawn_table.size())
+		sp.spawn_weights.fill(1.0)
 
 
 static func cap_of(d: SurvivalData) -> int:
@@ -46,15 +56,30 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 	if recall_on(d):
 		recall_far(sp, q, view, d)
 	var cap := cap_of(d)
+	var run := sp.survival_run if bench_cap <= 0 else null  # 재기 판(상한 고정)은 진행표·새 상황 없이
+	var weights := sp.spawn_weights
+	var smarts := 0
+	if run:
+		for act in run.due(sp.elapsed):
+			SurvivalEvents.run(sp, act, run.plan)
+		if run.breathing(sp.elapsed):
+			return
+		cap = run.cap_at(sp.elapsed, cap)
+		var w := run.weights_at(sp.elapsed)
+		weights = w if w.size() == sp.spawn_table.size() else weights
+		smarts = run.smarts_at(sp.elapsed)
+	sp.max_alive = cap
 	var alive := sp.alive_count()
 	var n := 0
 	while alive < cap and n < maxi(d.spawn_per_tick, 1):
-		var item := q.next(sp.spawn_table, sp.spawn_weights)
+		var item := q.next(sp.spawn_table, weights)
 		if item.is_empty():
 			return
 		var at := spawn_point(sp, q, view, d)
 		var t0 := Time.get_ticks_usec()
-		var e := sp.spawn_at(item[0], at, func(x: Enemy) -> void: x.set_meta(META, true))
+		var e := sp.spawn_at(item[0], at, func(x: Enemy) -> void:
+			x.set_meta(META, true)
+			x.difficulty_level += smarts)
 		if e == null:
 			q.put_front(item)
 			return

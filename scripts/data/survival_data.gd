@@ -16,3 +16,23 @@ extends Resource
 @export var recall_beyond: float = 1.0
 ## 한 틱에 되돌리는 최대 수 (지우기도 한꺼번에 몰리지 않게).
 @export var recall_per_tick: int = 3
+## 영웅마다 진행표 (hero_id로 고름, 없으면 첫 것). 비면 무대 졸병 표로 상한 고정 (재기 판).
+@export var plans: Array[SurvivalPlan] = []
+
+
+func plan_for(hero_id: StringName) -> SurvivalPlan:
+	for p in plans:
+		if p and p.hero_id == hero_id:
+			return p
+	return plans[0] if not plans.is_empty() else null
+
+
+## 이 무대에서 나올 수 있는 적 (3D 모델 미리 읽기, StageApply._live_candidates).
+func candidates() -> Array:
+	var out: Array = []
+	for p in plans:
+		if p:
+			out.append_array(p.spawn_table)
+			if p.formation and p.formation.member:
+				out.append(p.formation.member)
+	return out
