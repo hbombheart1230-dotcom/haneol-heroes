@@ -215,3 +215,43 @@ func test_now_line_ignores_the_drum() -> void:
 	var b := _line_at_aim()
 	assert_int(_winding(b)).is_greater(0)
 	assert_bool(b.drum.mutes()).is_false()
+
+
+## 일제 사격 한 덩어리 예고 = 탄이 지나가는 폭: 안쪽 끝은 맞는 자리, 바깥은 어느 탄에도 안 맞는 자리.
+func test_fan_edges_are_the_real_shot_width() -> void:
+	var from := PackedVector2Array()
+	var dirs := PackedVector2Array()
+	var hero := Vector2(30, 300)
+	for i in 10:
+		from.append(Vector2((i % 4) * 84.0 - 126.0, -(i / 4) * 70.0))
+		dirs.append((hero - from[i]).normalized())
+	var f := VolleyFan.extents(from, dirs, 650.0, 36.0)
+	assert_bool(f.is_empty()).is_false()
+	var side := (f["dir"] as Vector2).orthogonal()
+	for r: Array in f["rows"]:
+		var mid := (f["base"] as Vector2) + (f["dir"] as Vector2) * float(r[0])
+		assert_float(_nearest(from, dirs, mid + side * (float(r[1]) - 4.0))).is_greater(36.0)  # 바깥은 안전
+		assert_float(_nearest(from, dirs, mid + side * (float(r[2]) + 4.0))).is_greater(36.0)
+		assert_float(_nearest(from, dirs, mid + side * (float(r[1]) + 4.0))).is_less(38.0)  # 가장자리 바로 안은 맞음
+		assert_float(_nearest(from, dirs, mid + side * (float(r[2]) - 4.0))).is_less(38.0)
+
+
+func _nearest(from: PackedVector2Array, dirs: PackedVector2Array, p: Vector2) -> float:
+	var best := INF
+	for i in from.size():
+		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, from[i], from[i] + dirs[i] * 650.0)))
+	return best
+
+
+func test_only_the_drum_volley_is_one_shape() -> void:
+	TroopLink.override = 1
+	var v := _drum()
+	var b := _line_at_aim()
+	_until(v, 1)
+	b.tick(0.05)
+	assert_bool(b.together).is_false()
+	assert_bool(_roll(v, b)).is_true()
+	assert_bool(b.together).is_true()
+	v.drummer.health.kill()
+	b.tick(0.05)
+	assert_bool(b.together).is_false()

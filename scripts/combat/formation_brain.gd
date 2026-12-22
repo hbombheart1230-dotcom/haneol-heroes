@@ -26,6 +26,8 @@ var cycle: FormationCycle
 var volley := FormationVolley.new()
 ## 북에 맞춤 (FormationData.on_drum).
 var drum := FormationDrum.new()
+## 지금 겨눔이 북 첫 박에 함께 시작한 것인가 (예고를 한 덩어리로, VolleyFan).
+var together := false
 ## 자리 번호 → 적 (비면 null).
 var members: Array = []
 var _joined := 0
@@ -155,6 +157,7 @@ func tick(delta: float) -> void:
 			return not is_instance_valid(e) or (e as Enemy).attack.state != EnemyAttack.State.WINDUP):
 		fired.emit(_aiming)
 		_aiming = []
+		together = false
 		cycle.aim_done()
 	if cycle.entered != -1:
 		phase_changed.emit(cycle.entered)
@@ -267,6 +270,7 @@ func aim_together(player: Player) -> bool:
 			_aiming.append(e)
 	if _aiming.is_empty():
 		return false
+	together = true
 	cycle.aim_now()
 	aimed_at = EnemyAttack.now_sec()
 	EnemyActions.play_sfx((_aiming[0] as Enemy).attack.data, true)
@@ -277,6 +281,7 @@ func aim_together(player: Player) -> bool:
 ## 겨눔·늦춘 무리를 버리고 장전부터 (북이 끊김).
 func break_aim() -> void:
 	_aiming = []
+	together = false
 	volley.clear()
 	cycle.aim_now()
 	cycle.aim_done()
