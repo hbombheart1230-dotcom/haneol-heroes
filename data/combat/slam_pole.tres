@@ -9,5 +9,5 @@ falls = 3
 drop_color = Color(0.3, 0.22, 0.14, 1)
 pole_length = 1.5
 appear_at = 0.5
-cracks = 3
+cracks = 0
 trauma = 0.14
