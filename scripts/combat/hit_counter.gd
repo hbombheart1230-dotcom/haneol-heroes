@@ -32,7 +32,7 @@ static func on_hit(e: Enemy) -> bool:
 	var holding := a._holding
 	var slots := EnemyAttack.active_windups
 	a.cancel()
-	if not AttackSwap.counter(a, stance.on_hit_counter) or not a.begin_windup(e.global_position, p):
+	if not AttackSwap.counter(a, BossFrenzySwap.live(e, stance.on_hit_counter)) or not a.begin_windup(e.global_position, p):
 		AttackSwap.counter(a, stance)  # 자세에 매인 되돌리기 (같은 종류 문 밖 — 예고 중인 자세를 다른 공격으로 바꾸지 않게)
 		a.state = EnemyAttack.State.WINDUP
 		a._holding = holding

@@ -10,6 +10,9 @@ extends GdUnitTestSuite
 const FAST := 0.79
 const VFAST := 0.68
 const TOL := 0.05
+## 12-22 몰아침 (광폭 뒤 기본, 회복 0.40·쉬는 틈 0.35): 목록 합 ×0.45~0.61 (아주 빠르게 값을 바꿨을 때 잰 것, run 51029773201).
+const ONSLAUGHT := 0.53
+const ONSLAUGHT_TOL := 0.09
 
 
 func after_test() -> void:
@@ -46,7 +49,9 @@ func test_level_interval_ratio() -> void:
 		var n := _level_beat(d, "normal")
 		var f := _level_beat(d, "fast") / n
 		var v := _level_beat(d, "vfast") / n
-		print("[boss-tempo] %-22s level beat normal %.2fs fast x%.2f vfast x%.2f" % [d.id, n, f, v])
+		var o := _level_beat(d, "onslaught") / n
+		print("[boss-tempo] %-22s level beat normal %.2fs fast x%.2f vfast x%.2f onslaught x%.2f" % [d.id, n, f, v, o])
+		assert_float(o).override_failure_message("%s onslaught x%.2f" % [d.id, o]).is_between(ONSLAUGHT - ONSLAUGHT_TOL, ONSLAUGHT + ONSLAUGHT_TOL)
 		assert_float(f).override_failure_message("%s fast x%.2f" % [d.id, f]).is_between(FAST - TOL, FAST + TOL)
 		assert_float(v).override_failure_message("%s vfast x%.2f" % [d.id, v]).is_between(VFAST - TOL, VFAST + TOL)
 

@@ -152,6 +152,19 @@ static func exit_time(px: float, speed: float, accel: float = 0.0) -> float:
 	return px / maxf(speed, 1.0) + accel * 0.5
 
 
+## 치면서 피하기 (12-22 메인): 예고를 알아챈 순간 손 평타를 막 휘둘렀다 (가장 나쁜 때) — 처음 slow_t초는 slow_m배로 걷고
+## (Player.slow_for, auto_attack.gd manual_strike), 그 뒤 제 빠르기. 출발 가속 절반은 같게 더한다.
+static func exit_time_hitting(px: float, speed: float, accel: float, slow_t: float, slow_m: float) -> float:
+	if px <= 0.0 or slow_t <= 0.0 or slow_m >= 1.0:
+		return exit_time(px, speed, accel)
+	if is_inf(px):
+		return INF
+	var v := maxf(speed, 1.0)
+	var slow_px := v * slow_m * slow_t
+	var t := px / (v * slow_m) if px <= slow_px else slow_t + (px - slow_px) / v
+	return t + accel * 0.5
+
+
 ## 피할 틈 = 예고 − 반응 − 걸어 나가는 시간.
 static func margin(windup: float, reaction: float, exit_s: float) -> float:
 	return windup - reaction - exit_s
