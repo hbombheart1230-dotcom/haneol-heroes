@@ -1,0 +1,43 @@
+extends GdUnitTestSuite
+## 광폭 기운과 고리 원소색 (사용자 12-23): 자료 색이 예고(빨강)·보라와 헷갈리지 않고, 그림 판에서만 몸 뒤에 한 번 붙는다.
+
+const SETS := {"soda": "soda_powder", "waki": "waki_wind"}
+
+
+func _el(n: String) -> FrenzyElementData:
+	return (load("res://data/vfx/element/%s.tres" % SETS[n]) as BossElementSet).frenzy
+
+
+func test_colours_are_not_telegraph_red_or_purple() -> void:
+	for n: String in SETS:
+		var el := _el(n)
+		assert_object(el).override_failure_message(n).is_not_null()
+		for c: Color in [el.aura.main, el.aura.light, el.ring_color]:
+			assert_bool(c.g > c.r * 0.4).override_failure_message("%s 빨강 %s" % [n, c]).is_true()
+			assert_bool(c.b > c.g + 0.1 and c.r > c.g).override_failure_message("%s 보라 %s" % [n, c]).is_false()
+		assert_float(el.aura.ink.get_luminance()).override_failure_message(n).is_less(0.12)
+		assert_float(el.ring_color.a).override_failure_message(n).is_greater(0.5)
+
+
+func _enemy() -> Enemy:
+	var e: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
+	e.data = load("res://data/enemies/waegun_commander.tres")
+	add_child(e)
+	return e
+
+
+func test_attaches_behind_the_body_only_when_drawn() -> void:
+	var e := _enemy()
+	var was := GameTime.clock
+	GameTime.clock = func() -> int: return 0
+	assert_object(FrenzyAuraFx.attach(e, _el("waki").aura)).is_null()  # 시뮬: 안 붙음
+	GameTime.clock = Callable()
+	var a := FrenzyAuraFx.attach(e, _el("waki").aura)
+	assert_object(a).is_not_null()
+	assert_int(a.get_index()).is_less(e.sprite.get_index())
+	assert_int(a.get_child_count()).is_equal(1)  # 피어오름 = 그리기 호출 하나
+	var body := FrenzyAuraFx.body_of(e)
+	var r := a.get_child(0) as ColorRect
+	assert_float(r.size.y).is_greater(body.y * 1.3)  # 몸보다 크게
+	assert_object(FrenzyAuraFx.attach(e, null)).is_null()
+	GameTime.clock = was

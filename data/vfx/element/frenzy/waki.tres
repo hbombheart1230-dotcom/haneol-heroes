@@ -8,11 +8,12 @@
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_au")
 ink = Color(0.04, 0.07, 0.08, 0.85)
-main = Color(0.36, 0.72, 0.7, 0.9)
-light = Color(0.9, 0.98, 0.95, 1)
+main = Color(0.3, 0.66, 0.64, 0.95)
+light = Color(0.92, 0.99, 0.96, 1)
 flow = 1.05
-lean = 0.35
-streak = 2.2
+lean = 0.3
+streak = 1.7
+size = Vector2(3, 1.7)
 
 [resource]
 script = ExtResource("1_fe")

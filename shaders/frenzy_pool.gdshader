@@ -15,14 +15,11 @@ uniform float level = 1.0;
 
 void fragment() {
 	vec2 p = (UV - 0.5) * 2.0;
-	float r = length(p);
-	float ang = atan(p.y, p.x) / 6.28318;
 	float t = seconds * flow;
-	float n = texture(noise_tex, p * 0.2 + vec2(t * 0.07, -t * 0.05)).r;
-	float rays = texture(noise_tex, vec2(ang * 2.0, r * 0.22 - t * 0.3)).r;
-	float d = 1.0 - r / mix(0.4, 1.0, level) + (rays - 0.5) * 0.9 + (n - 0.5) * 0.5;
-	float a = smoothstep(0.05, 0.5, d);
-	vec3 col = mix(ink.rgb, main_color.rgb, smoothstep(0.15, 0.45, d));
-	col = mix(col, light_color.rgb, smoothstep(0.6, 1.05, d) * 0.7);
-	COLOR = vec4(col, a * strength * level * 0.85);
+	float n = texture(noise_tex, p * vec2(0.35, 0.35) + vec2(t * 0.07, -t * 0.05)).r;
+	float q = texture(noise_tex, p * vec2(0.9, 0.5) + vec2(-t * 0.1, t * 0.08)).r;
+	float d = 1.0 - length(p) / mix(0.4, 1.0, level) + (n - 0.5) * 0.9 + (q - 0.5) * 0.7;
+	float a = smoothstep(0.0, 0.75, d) * 0.6 * smoothstep(0.3, 0.6, n * 0.7 + q * 0.3 + 0.12) * smoothstep(1.0, 0.8, length(p));
+	vec3 col = mix(main_color.rgb, light_color.rgb, smoothstep(0.6, 1.1, d) * 0.6);
+	COLOR = vec4(col, a * strength * level);
 }
