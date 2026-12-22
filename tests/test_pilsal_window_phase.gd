@@ -370,6 +370,10 @@ func test_dying_in_the_window_is_immediate() -> void:
 		_step(b, 6)
 		if not d.phases.is_empty():
 			_hurt_to(b, (d.phases[0] as BossPhaseData).hp_frac - 0.02)
+		for i in 90:  # 뛰어오른 동안(오이당)은 안 맞는다: 내려오면
+			if b.health.damageable:
+				break
+			_step(b)
 		b.health.damage(9999999)
 		if not b.health.is_dead():
 			bad.append("%s 안 죽음 (맞을 수 있음 %s 배율 %.2f 무적 %.1f 체력 %d 죽을 수 있음 %s)" % [d.id, b.health.damageable, b._damage_mult, b.phase_invuln, b.health.current, b.health.killable])
