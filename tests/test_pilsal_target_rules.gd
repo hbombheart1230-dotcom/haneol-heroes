@@ -4,9 +4,12 @@ extends GdUnitTestSuite
 
 func test_hits_by_level() -> void:
 	var d := load("res://data/combat/pilsal_answer/soda_keg.tres") as PilsalAnswerData
-	assert_int(PilsalTargetRules.hits_for(d, 0)).is_equal(1)
-	assert_int(PilsalTargetRules.hits_for(d, 1)).is_equal(1)
-	assert_int(PilsalTargetRules.hits_for(d, 2)).is_equal(2)
+	assert_int(PilsalTargetRules.hits_for(d, 2)).is_equal(0)  # 12-22: 소다 통은 타 수가 아니라 치는 시간 (break_seconds)
+	assert_float(d.break_seconds).is_greater(0.0)
+	var h := PilsalAnswerData.new()
+	h.hits_by_level = PackedInt32Array([1, 1, 2])
+	assert_int(PilsalTargetRules.hits_for(h, 1)).is_equal(1)
+	assert_int(PilsalTargetRules.hits_for(h, 2)).is_equal(2)
 	assert_int(PilsalTargetRules.hits_for(PilsalAnswerData.new(), 2)).is_equal(0)
 
 
@@ -23,6 +26,8 @@ func test_keg_counts_hits() -> void:
 	var w := auto_free(load("res://scenes/enemy.tscn").instantiate()) as Enemy
 	w.data = d.target
 	add_child(w)
+	d = d.duplicate()
+	d.hits_by_level = PackedInt32Array([1, 1, 2])
 	PilsalTargetRules.attach(w, d, 2)
 	w.health.damage(5)
 	assert_bool(w.health.is_dead()).is_false()

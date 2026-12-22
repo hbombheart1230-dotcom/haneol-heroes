@@ -4,6 +4,7 @@ extends SceneTree
 ## 손은 답 물체·탄·창을 보지 않는다 (겨눔은 게임 자동 겨눔 그대로):
 ##   mash  = 우두머리에 붙어 탭 연타 + 기술 쏟기 + 우두머리 쪽으로 자주 내닫기
 ##   dodge = 같은 공격, 대신 둘레를 돌며 아무 쪽으로나 자주 내닫기 (피하려는 내닫기에 저절로 되받아지는지)
+##   know  = 답을 아는 손 (HH_ACC_HAND=know): 답 물체가 서고 0.45초 뒤 가장 가까운 것 곁으로 가 (멀면 내닫기 한 번) 친다. 물체가 없으면 mash처럼. 90% 위가 목표.
 ## 성공 = 큰 필살 하나가 끝나기 전에 BossPilsalAnswer.OK 또는 BossBreakCheck.OK가 는 것 (작은 필살은 걸지 않음: COUNT를 0으로 두고 건다).
 ## 영웅은 무적이 아니라 매 프레임 체력을 채운다 (무적을 길게 주면 대장이 무적 끝까지 예고를 늘려 얼어붙음, BossFrameRead.land_windup — 12-22 첫 표를 버린 까닭).
 ## 우두머리 체력은 늘 가득 (단계·광폭 없이 첫 큰 필살만 거듭).
@@ -20,6 +21,8 @@ const RESULTS: Array[StringName] = [&"pilsal_answer_ok", &"boss_check_ok"]
 var _rng := RandomNumberGenerator.new()
 var _dash_in := 0.0
 var _side := 1.0
+var _seen := {}  # 답 물체 id → 처음 본 프레임
+var _went := 0  # know: 마지막으로 내달은 답 물체 id
 
 
 func _env(name: String, fallback: String) -> String:
@@ -147,7 +150,7 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 			if int(e.get_meta(BossBigBeat.DOWNS, 0)) > downs or bb.state == BossBigBeat.State.WAIT:
 				return {"ok": false, "at": at}
 		_play(e, p, c, hand, f)
-		await process_frame
+		await _frame(armed)
 	print("[acc] 못 검: state %d pending %s blocked %s attack %d stunned %s" % [bb.state, bb.clock.pending, BossFlag.pilsal_blocked(e), e.attack.state, e.is_stunned()])
 	return {}
 
@@ -161,6 +164,11 @@ func _plant(e: Enemy) -> void:
 		if d.spawn_on_strike and a.data != d:
 			AttackSwap.to(a, d)
 			return
+
+
+## 프레임 하나 기다림 (영상 도구가 덮어 찍는다).
+func _frame(_armed: bool) -> void:
+	await process_frame
 
 
 ## 답을 모르는 손 한 프레임.
@@ -177,6 +185,8 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 		p.set_move_input((to.orthogonal() * _side + to * clampf((off.length() - stand) / 80.0, -1.0, 1.0)).normalized())
 	else:
 		p.set_move_input(to if off.length() > stand else Vector2.ZERO)
+	if hand == "know" and _go(e, p, c, f):
+		return
 	_dash_in -= 1.0 / 60.0
 	if _dash_in <= 0.0 and not p.is_dashing():
 		p.request_dash(to if hand != "dodge" else Vector2.from_angle(_rng.randf() * TAU))
@@ -192,3 +202,30 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 			c.cast(slot)
 		else:
 			TapChain.tap(c)
+
+
+## 답을 아는 손: 갈 답 물체가 있으면 true.
+func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
+	var best: Enemy = null
+	for w: Variant in e.get_meta(BossPilsalAnswer.TARGETS, []):
+		if is_instance_valid(w) and not (w as Enemy).health.is_dead():
+			if best == null or p.global_position.distance_to((w as Enemy).global_position) < p.global_position.distance_to(best.global_position):
+				best = w
+	if best == null:
+		return false
+	var id := best.get_instance_id()
+	if not _seen.has(id):
+		_seen[id] = f
+	if f - int(_seen[id]) < 27:
+		return false  # 아직 못 알아챔
+	var off := best.global_position - p.global_position
+	p.set_move_input(off.normalized() if off.length() > 80.0 else Vector2.ZERO)
+	if off.length() > 330.0 and _went != id and not p.is_dashing() and p.request_dash(off.normalized()):
+		_went = id
+	if off.length() < 140.0 and f % 4 == 0:
+		var slot := c.preview_slot()
+		if slot == SkillCaster.Slot.COUNTER or slot == SkillCaster.Slot.DASH:
+			c.cast(slot)
+		else:
+			TapChain.tap(c)
+	return true
