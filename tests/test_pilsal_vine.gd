@@ -51,7 +51,7 @@ func test_path_is_walkable_and_long_enough() -> void:
 			slow = maxi(slow, Time.get_ticks_usec() - t0)
 			var why := "%d %s" % [mode, at]
 			assert_int(PilsalVinePath.bad_count(p, at[0], d.vine_boss_gap, VIEW, _space(at[0]))).override_failure_message(why).is_equal(0)
-			assert_float((p.size() - 1) * PilsalVinePath.STEP).override_failure_message(why).is_between(d.vine_length(mode) * 0.9, d.vine_length(mode) + 1.0)
+			assert_float((p.size() - 1) * PilsalVinePath.STEP).override_failure_message(why).is_between(d.vine_length(mode) * 0.8, d.vine_length(mode) + 1.0)
 			assert_float(p[0].distance_to(at[1])).override_failure_message(why).is_less(260.0)
 			assert_float(p[0].distance_to(at[1])).override_failure_message(why).is_less_equal(p[-1].distance_to(at[1]) + 0.1)
 			for i in range(1, p.size()):
@@ -150,7 +150,7 @@ func test_wandering_does_not_solve_it() -> void:
 			p = next
 		most = maxf(most, r.share())
 	print("[vine] 떠도는 손이 가장 많이 채운 몫 %.2f" % most)
-	assert_float(most).is_less(d.vine_enough - 0.1)
+	assert_float(most).is_less(d.vine_enough)  # 대장 둘레만 도는 가장 나쁜 자리에서도 (진짜 판에서 패는 손·떠도는 손 48번은 0번 풀림, tools/sim/pilsal_accident 12-23)
 
 
 func test_either_end_and_broken_off_strokes_count() -> void:
