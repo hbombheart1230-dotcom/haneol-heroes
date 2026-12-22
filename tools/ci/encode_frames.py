@@ -52,7 +52,8 @@ def durations(folder, n, slow):
 def mp4(folder, frames, durs, out):
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
         for name, d in zip(frames, durs):
-            f.write("file '%s'\nduration %.4f\n" % (os.path.abspath(os.path.join(folder, name)).replace("\\", "/"), d))
+            # 그림 입력은 말 안 하면 25fps라 (concat) 60장/초 묶음이 25장으로 솎였다 (12-22) → 시간 눈금을 1000으로
+            f.write("file '%s'\noption framerate 1000\nduration %.4f\n" % (os.path.abspath(os.path.join(folder, name)).replace("\\", "/"), d))
         f.write("file '%s'\n" % os.path.abspath(os.path.join(folder, frames[-1])).replace("\\", "/"))
     try:
         subprocess.run([os.environ.get("FFMPEG", "ffmpeg"), "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f.name,
