@@ -2,6 +2,7 @@
 
 ; 모용희 필살 답 1 '약점 도장' (12-17). 12-22 사용자 "그냥 뚜까패다보면 얻어걸림" (재기: 붙어 패기만 해도 80~100%): 몸 둘레 셋 → 대장에게서
 ; 400px 밖에 하나만, 깨면 반대편에 하나 더 (둘). 곁(115px)에 서서 쳐야 깨짐, 마지막이 깨지면 금이 대장 발밑까지 갈라짐.
+; 12-23 사용자 "멀리 기꺾 걸리는 애들은 시간 좀 더": 6.0 → 보통 7.5 · 어려움 6.7 · 지옥 6.0.
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Resource" path="res://data/enemies/pilsal_ice_seal.tres" id="2_seal"]
 
@@ -21,6 +22,8 @@ target_z = 6
 payoff_color = Color(0.86, 0.95, 1, 0.95)
 ring_mult = 1.15
 ring_px = 46.0
-time = 6.0
+time = 7.5
+time_by_level = PackedFloat32Array(7.5, 6.7, 6)
+time_by_mode = true
 hint = "도장을 깨라"
 count_text = "남은 도장 %d"

@@ -14,6 +14,8 @@ const UNTIL := &"pilsal_answer_until"
 const MUST_HIT := &"pilsal_must_hit"
 ## EnemyAttack meta: 이번 타는 반드시 맞는다 (마지막 칼 예고 때 MUST_HIT에서 옮김, 치면 지움).
 const ATTACK_MUST := &"pilsal_must_strike"
+## 우두머리 meta: 이번 큰 필살은 범위 밖으로 내달아도 맞는다 (PilsalAnswerData.no_escape, 답을 못 했을 때).
+const SURE := &"pilsal_answer_sure"
 const TARGETS := &"pilsal_answer_targets"
 const HINTS := &"pilsal_answer_hints"
 const HINT_NOW := &"pilsal_answer_hint_now"  # 이번 창에 안내 글을 보이는 중 (남은 수 글을 다시 쓸 때 같이)
@@ -88,7 +90,8 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + win)
 	if d.stand_still:
 		e.set_meta(STAND, true)
-	PilsalRange.start(e)  # 실제 범위 예고 (영웅을 따라다님)
+	if not d.no_escape:
+		PilsalRange.start(e)  # 실제 범위 예고 (영웅을 따라다님)
 	PilsalHindranceRun.start(e)  # 원소 길막기 (구루시마 태풍 12-22, 없으면 그대로)
 	BigBeatCueView.shout(e, label)
 	var n := int(e.get_meta(HINTS, 0))
@@ -243,10 +246,11 @@ static func tick(e: Enemy) -> void:
 		PilsalPayoff.play(e, data_of(e))  # 부서진 것 → 대장 (12-22). 기꺾 뒤에: 앞이면 휘청이 밀려남을 멈춘다
 	elif EnemyAttack.now_sec() >= float(e.get_meta(UNTIL)):
 		e.remove_meta(UNTIL)
-		if not e.has_meta(SMALL):
+		var big_missed := not e.has_meta(SMALL)
+		if big_missed:
 			e.set_meta(FAIL, int(e.get_meta(FAIL, 0)) + 1)
 		_clear(e)
-		fail(e)
+		fail(e, big_missed)
 
 
 ## REFLECT: 때가 된 답 탄을 영웅에게 쏜다 (느리고 큰 신호 불화살).
@@ -315,14 +319,20 @@ static func give_back(e: Enemy) -> void:
 
 
 ## 답 실패 (답 창 끝 · 셈 실패): 마지막 칼이 반드시 맞는다 (틀이 허락할 때). 화면 어둠은 필살 하늘.
-static func fail(e: Enemy) -> void:
+static func fail(e: Enemy, big_missed := false) -> void:
 	var f := BossFrame.of(e)
 	if f == null or not (f.pilsal_must_hit or data_of(e) != null):
 		return
 	e.set_meta(MUST_HIT, true)
-	PilsalRange.start(e)
+	var d := data_of(e)
+	if big_missed and d and d.no_escape:  # 못 나가는 필살 (죽림공 12-23): 피할 범위를 안 띄운다 — 어디로 내달아도 맞는다
+		e.set_meta(SURE, true)
+	else:
+		PilsalRange.start(e)
 	BossPilsalSky.rise(e)
 	BigBeatCueView.fail(e)
+	if e.has_meta(SURE) and d.missed_text != "":
+		BigBeatCueView.stagger(e, d.missed_text, 1.4, 84, 0.2)
 
 
 ## 마지막 칼 예고 (BossPilsalDodge.on_windup): 실패했으면 이 타는 반드시 맞는다.
@@ -339,11 +349,12 @@ static func forced(a: EnemyAttack, player: Player) -> Variant:
 	var o: Object = instance_from_id(int(a.get_meta(ATTACK_MUST)))
 	a.remove_meta(ATTACK_MUST)
 	var e: Enemy = o if is_instance_valid(o) and o is Enemy else null
+	var sure := e != null and e.has_meta(SURE)
 	if e:
-		PilsalBlowFx.play(e)  # 제 그림 마지막 타 (맞든 피하든)
+		PilsalLateBlow.blow(e, player if sure else null)  # 제 그림 마지막 타 (맞든 피하든)
 	if player == null or player.is_dead():
 		return EnemyAttack.Result.MISSED
-	if e and not PilsalRange.hits(e, player):  # 굳은 범위 밖으로 내달아 나갔다: 살기만 (12-17)
+	if e and not sure and not PilsalRange.hits(e, player):  # 굳은 범위 밖으로 내달아 나갔다: 살기만 (12-17)
 		BigBeatCueView.dodged(e)
 		PilsalRange.clear(e)
 		return EnemyAttack.Result.EVADED
@@ -358,6 +369,7 @@ static func clear(e: Enemy) -> void:
 		return
 	e.remove_meta(UNTIL)
 	e.remove_meta(MUST_HIT)
+	e.remove_meta(SURE)
 	if not e.has_meta(PilsalLateBlow.LATE):  # 늦은 타가 굳힌 범위를 쓰는 중
 		PilsalRange.clear(e)
 	e.remove_meta(SHOTS_LEFT)

@@ -107,6 +107,10 @@ func time_for(level: int, nth: int = 1) -> float:
 func counter_window(level: int) -> float:
 	var w := counter_window_by_level
 	return w[clampi(level, 0, w.size() - 1)] if w.size() > 0 else 0.3
+## 큰 필살의 답을 못 하면 범위 밖으로 내달아도 맞는다 (죽림공, 사용자 12-23 "못 피하면 100퍼 맞게"). 작은 필살은 그대로 내닫기로 피한다.
+@export var no_escape: bool = false
+## no_escape: 답 창이 끝났을 때 뜨는 글 (내달려라 대신).
+@export var missed_text: String = ""
 ## 큰·작은 필살 (12-17 사용자 "응"): 큰 필살 = 답 물체가 있는 것, 작은 필살 = 같은 동작에 범위 예고 + '삼·이·일'만 (내닫기로 나가면 피했다).
 ## 큰 것: 첫 필살 (big_first) + 광폭(BossFrenzy) 뒤 첫 필살 (난이도 단계 ≥ big_frenzy_level, 0 보통·1 어려움·2 지옥, 3이면 없음).
 @export var big_first: bool = true

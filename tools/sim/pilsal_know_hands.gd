@@ -62,6 +62,6 @@ static func _lure(a: PilsalLureAnswer, p: Player) -> Vector2:
 	var side := way.orthogonal()
 	var lateral := rel.dot(side)
 	var gap := best.distance_to(a.home)
-	if rel.dot(way) < gap - 5.0 and absf(lateral) < 75.0:
-		return best + side * (95.0 if lateral >= 0.0 else -95.0)
+	if rel.dot(way) < gap - 5.0 and absf(lateral) < a.data.lure_px + 17.0:
+		return best + side * (a.data.lure_px + 37.0) * (1.0 if lateral >= 0.0 else -1.0)
 	return best + way * a.data.lure_behind * 0.5
