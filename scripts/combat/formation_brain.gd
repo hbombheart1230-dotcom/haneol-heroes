@@ -24,6 +24,8 @@ var facing: Vector2
 var cycle: FormationCycle
 ## 무리 차례 사격 (FormationData.fire_groups): 뒤 무리를 늦춰 둔다.
 var volley := FormationVolley.new()
+## 북 마지막 박자에 맞춤 (FormationData.on_drum).
+var drum := FormationDrum.new()
 ## 자리 번호 → 적 (비면 null).
 var members: Array = []
 var _joined := 0
@@ -138,12 +140,15 @@ func tick(delta: float) -> void:
 		walk.new_cycle()
 	if cycle.entered == FormationCycle.Phase.MOVE and player:
 		_face(player.global_position)
+	if drum.broke(self):
+		cycle.aim_done()  # 기다리던 차례는 버리고 장전부터 (제 박자)
 	if cycle.entered == FormationCycle.Phase.AIM:
 		_aim_wait = 0.0
-		if not volley_blocked():
+		drum.enter()
+		if not drum.holds(self) and not volley_blocked():
 			_aim_all(player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and _aiming.is_empty():
-		if not volley_blocked():  # 다른 대형 일제 사격과 엇갈릴 때까지는 기다림도 세지 않는다
+		if not drum.holds(self) and not volley_blocked():  # 다른 대형 일제 사격과 엇갈릴 때까지는 기다림도 세지 않는다
 			_aim_wait += delta
 			_aim_all(player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and volley.pending():  # 뒤 무리 차례를 기다리는 중 (앞 무리가 다 쏘았어도)
@@ -248,6 +253,7 @@ func _aim_all(player: Player) -> void:
 	aimed_at = EnemyAttack.now_sec()
 	EnemyActions.play_sfx((_aiming[0] as Enemy).attack.data, true)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
 	_group_sfx()
+	drum.aimed(_aiming)
 	aimed.emit(_aiming)
 
 
@@ -266,11 +272,12 @@ func _aim_late(list: Array, player: Player) -> void:
 	aimed_at = EnemyAttack.now_sec()  # 다른 대형은 이 무리 겨눔에서도 volley_gap을 띄운다
 	EnemyActions.play_sfx((MetaRef.valid(started[0]) as Enemy).attack.data, true)  # 방금 겨눈 적 (begin_windup 통과)
 	_group_sfx()
+	drum.aimed(started, 0)
 	aimed.emit(started)
 
 
 func _group_sfx() -> void:
-	if data.group_sfx != &"" and Feedback.instance:
+	if data.group_sfx != &"" and Feedback.instance and not drum.mutes():
 		Feedback.instance.play(data.group_sfx, 0.0)
 
 
