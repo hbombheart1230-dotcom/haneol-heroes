@@ -109,13 +109,13 @@ func test_trial_buy_opens_without_touching_real_purchase() -> void:
 	sel.purchase_panel.service.on_resumed()
 	assert_bool(FullUnlock.owned()).is_true()
 	assert_bool(GameSettings.full_unlocked).is_false()
-	PurchaseLockTest.toggle()  # 끔: 원래대로
+	assert_bool(FileAccess.get_file_as_bytes(GameSettings.settings_path) == save_before).is_true()  # 사 보기는 진행 저장을 안 씀
+	PurchaseLockTest.toggle()  # 끔: 원래대로 (난이도·연 목록을 돌려놓으며 저장)
 	assert_bool(FullUnlock.owned()).is_false()
 	assert_bool(FullUnlock.enforcing()).is_false()
 	PurchaseLockTest.toggle()  # 다시 켜면 안 산 상태
 	assert_bool(FullUnlock.owned()).is_false()
 	assert_bool(FileAccess.get_file_as_bytes(store) == store_before).is_true()
-	assert_bool(FileAccess.get_file_as_bytes(GameSettings.settings_path) == save_before).is_true()
 	assert_array(PurchaseStore.unacked).contains_exactly(["tok"])
 
 
@@ -123,6 +123,7 @@ func test_toggling_keeps_records_and_chosen_difficulty() -> void:
 	var cleared := _first_slot_won()
 	GameSettings.hero_cleared = cleared.duplicate(true)
 	GameSettings.difficulty_id = &"hard"
+	DifficultyUnlock.ensure_opened(GameSettings.level_cleared)  # 저장이 늘 넣는 빈 목록 칸
 	var records := GameSettings.level_cleared.duplicate(true)
 	PurchaseLockTest.toggle()
 	var sel := _screen(cleared)
