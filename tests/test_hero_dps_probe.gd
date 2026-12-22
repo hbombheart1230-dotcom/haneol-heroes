@@ -74,6 +74,34 @@ func test_each_skill_alone_hits_the_dummy() -> void:
 	assert_array(Array(zero)).override_failure_message("기술 피해 0: %s" % ", ".join(zero)).is_empty()
 
 
+## 허수아비 한 놈 30초만: fix면 지금 틀, 아니면 12-22 앞 틀 (TickDelay·트윈 안 돎, 진행 출처는 첫 진행 하나).
+func _single(hero: HeroData, row: Dictionary, fix: bool) -> Array:
+	BossSim.reset_globals()
+	await get_tree().physics_frame
+	var rig = Rig.new(self)
+	rig.tick_delays = fix
+	rig.per_run = fix
+	rig.setup(hero, row)
+	var d: Enemy = rig.dummy()
+	rig.run(TIME)
+	var out := [float(d.health.max - d.health.current) / TIME, rig.tally.duplicate()]
+	rig.teardown()
+	return out
+
+
+## A·B 견주기 (보고용): 맨몸 넷 + 자란 광개토(만주)를 고치기 전·뒤로.
+func test_rig_fix_before_after() -> void:
+	var cases: Array = []
+	for id: String in HEROES:
+		cases.append([id, "bare", {}])
+	cases.append(["gwanggaeto", "grown_manchuria", BossRush.table().row(&"gwanggaeto", &"manchuria_395")])
+	for c: Array in cases:
+		for fix in [false, true]:
+			var r: Array = await _single(_hero(c[0]), c[2], fix)
+			print("[hero-dps2-ab] hero=%s state=%s rig=%s dps=%.1f share=%s" % [c[0], c[1], "after" if fix else "before", r[0], _share(r[1])])
+	assert_int(cases.size()).is_equal(5)
+
+
 func test_hero_firepower_report() -> void:
 	var out := {}
 	for id: String in HEROES:
