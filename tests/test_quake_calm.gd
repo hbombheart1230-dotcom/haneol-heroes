@@ -77,6 +77,15 @@ func test_contact_finishers_shake_once() -> void:
 		fb.free()
 
 
+## 사용자가 고른 4타 흔들림 (12-23): 순신 중간 (약 10px), 사임당 줄임 (약 7px).
+func test_finisher_shake_is_what_the_user_chose() -> void:
+	var fb := _fb()
+	for c: Array in [["yi_sun_sin", 0.66, 9.0, 12.0], ["shin_saimdang", 0.5, 4.0, 7.5]]:
+		var s := (load("res://data/heroes/%s.tres" % c[0]) as HeroData).kit.tap.shake_once
+		assert_float(s).override_failure_message(c[0]).is_equal_approx(c[1], 0.001)
+		assert_float(pow(s, Feedback.feel_data().shake_exponent) * fb.max_shake).override_failure_message(c[0]).is_between(c[2], c[3])
+
+
 ## 땅 갈라짐: 획은 예전(5~9)보다 적고 0.5초 안에 사라지며, 갈래 끝은 모두 맞는 원 끝 둘레(0.88~1.02배)에 모인다.
 func test_cracks_end_at_the_hit_circle() -> void:
 	var d := _quake().earth
