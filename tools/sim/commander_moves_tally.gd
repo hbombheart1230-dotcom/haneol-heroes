@@ -37,7 +37,7 @@ var _bb_state := {}
 var fz := {"s": 0.0, "win": 0, "walk": 0.0, "walk_s": 0.0}
 ## 대장 체력 몫 (12-22 와키 싸움 길이): 최대 체력·영웅이 깎은 양, 못 깎는 초 (무적·막는 방패·먼 데 > FAR px)·무력화 초, 졸개 수 (틱 평균).
 const FAR := 500.0
-var bhp := {"max": 0, "dealt": 0, "invuln": 0.0, "guard": 0.0, "far": 0.0, "broken": 0.0, "adds": 0.0, "mult": 0.0}
+var bhp := {"max": 0, "dealt": 0, "invuln": 0.0, "guard": 0.0, "far": 0.0, "broken": 0.0, "adds": 0.0, "mult": 0.0, "broken_dealt": 0, "breaks": 0, "sweeps": 0}
 var _bhp_last := {}
 ## 대장 한 틱마다 하는 일 (state_of + 쉬는 중이면 막힌 문, 그 밖 'dash' 따라붙는 내닫기) 초.
 var boss_block := {}
@@ -158,6 +158,10 @@ func _hp(e: Enemy) -> void:
 	var cur := e.health.current
 	if _bhp_last.has(e) and cur < int(_bhp_last[e]):
 		bhp["dealt"] = int(bhp["dealt"]) + int(_bhp_last[e]) - cur
+		if BossBreak.broken(e):
+			bhp["broken_dealt"] = int(bhp["broken_dealt"]) + int(_bhp_last[e]) - cur
+	bhp["breaks"] = int(e.get_meta(BossBreak.COUNT, 0))
+	bhp["sweeps"] = int(e.get_meta(&"flag_sweep_count", 0))  # BossFlagSweep.COUNT (없는 가지에서도 돌게 이름으로)
 	_bhp_last[e] = cur
 	if e.phase_invuln > 0.0 or not e.health.damageable:
 		bhp["invuln"] = float(bhp["invuln"]) + t
