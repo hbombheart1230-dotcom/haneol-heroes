@@ -87,3 +87,12 @@ func test_card_branch_first() -> void:
 	assert_int(BotCardPick.branch_index([a, b], &"wave")).is_equal(0)
 	assert_int(BotCardPick.branch_index([a, b], &"earth")).is_equal(-1)  # 없으면 손의 고르기로
 	assert_int(BotCardPick.branch_index([a, b], &"")).is_equal(-1)
+
+
+## 봇 3판: 광폭 고리 띠 — 안쪽은 그대로, 밖은 기다림, 띠 안이면 가까운 안전한 쪽으로 (안쪽이 너무 좁으면 늘 밖으로).
+func test_ring_plan() -> void:
+	assert_str(BotFloorSee.ring_plan(100.0, 300.0, 450.0)).is_equal("in")
+	assert_str(BotFloorSee.ring_plan(500.0, 300.0, 450.0)).is_equal("out")
+	assert_str(BotFloorSee.ring_plan(320.0, 300.0, 450.0)).is_equal("go_in")
+	assert_str(BotFloorSee.ring_plan(430.0, 300.0, 450.0)).is_equal("go_out")
+	assert_str(BotFloorSee.ring_plan(35.0, 30.0, 180.0)).is_equal("go_out")

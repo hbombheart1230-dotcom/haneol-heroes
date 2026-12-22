@@ -1,0 +1,146 @@
+class_name BotFloorSee
+extends RefCounted
+## 손 봇의 바닥 눈 (봇 3판, 12-23 메인 결정): 피하는 손 모두(mash 빼고)에게 빠져 있던 두 가지 — 값은 손 표 그대로 (react·miss), 대장별 값 없음.
+##  1) 광폭 고리 (FrenzyRing): 고리는 퍼지는 물결이 아니라 대장 둘레에 0.6초마다 다시 찍히는 '띠' (바깥 반지름 r의 band_in~band_out).
+##     옛 봇은 띠 안쪽(안전)에서도 바깥으로 걸어 나갔다가 곧 대장 쪽으로 되돌아와 띠 가장자리에서 스쳤다 (소다 판당 18 피해, 맞은 자리 대장에서 360~400px).
+##     이제: 띠 안이면 가까운 안전한 쪽(안·밖)으로 나가고, 띠 밖에 있으면 고리가 타는 동안 띠로 들어가지 않는다 (걷는 손).
+##     안 걷는 손(sloppy·dashfirst)은 내닫기가 있으면 내닫아 띠를 건넌다 (없으면 걷는 손처럼).
+##  2) 불 예고 (GrassFire): 떨어질 불씨 고리(1.5초)·옮겨붙기 전 연기(1초)가 발밑이면 다른 예고처럼 본 뒤 비킨다 (옛 봇은 불이 붙은 뒤에만 나감).
+## 둘 다 '일'마다 한 번 굴린다: 놓침 = 손의 miss (놓치면 그 일은 못 본 것 — 옛 고리 피하기도 안 함), 알아채는 시간 = 손의 react 범위.
+## 나머지 장치(포격 줄·사건·화약통·도화선·보이는 장판)는 예전 그대로 (StageSim._dodge_hazard).
+const VER := 3
+const MARGIN := 25.0  ## 띠에서 이만큼 더 떨어져 선다 [짐작]
+const THROUGH_MIN := 40.0  ## 띠 안쪽 안전한 곳의 반지름이 이보다 작으면 안쪽은 없다고 본다 [짐작]
+
+static var keep_out := false  ## 이 틱: 고리 밖에서 기다리는 중 (BotDecision이 대장에 붙기·내닫아 치기를 쉰다)
+static var c := {}
+static var _ring_on := false
+static var _ring_see := INF
+static var _ring_miss := false
+static var _fire_on := false
+static var _fire_see := INF
+static var _fire_miss := false
+
+
+static func reset() -> void:
+	c = {"ring": 0, "ring_miss": 0, "ring_dash": 0, "ring_wait": 0.0, "fire": 0, "fire_miss": 0}
+	keep_out = false
+	_ring_on = false
+	_fire_on = false
+
+
+## 매 틱 (BotDecision, 피하는 손만): 바닥 때문에 움직였으면 true.
+static func tick(bot: StageSim, boss: Enemy, now: float) -> bool:
+	keep_out = false
+	if c.is_empty():
+		reset()
+	bot.ring_by_bot = true
+	if _ring(bot, boss, now) or _fire(bot, now):
+		return true
+	return bot._extra_dodge()
+
+
+static func _begin(kind: StringName, n: int) -> Array:
+	var re: Array = BotHands.P["react"]
+	return [BotRng.f(StringName(String(kind) + "_miss"), [n]) < BotHands.f("miss"), BotRng.range_f(StringName(String(kind) + "_react"), [n], float(re[0]), float(re[1]))]
+
+
+## 순수: 고리 띠와 영웅 거리 d로 할 일 — "in" 띠 안쪽 안전, "out" 띠 밖, "go_in"/"go_out" 띠 안이라 그쪽으로.
+static func ring_plan(d: float, inn: float, out: float) -> String:
+	if d <= inn:
+		return "in"
+	if d >= out:
+		return "out"
+	return "go_in" if inn > THROUGH_MIN and d - inn <= out - d else "go_out"
+
+
+static func _ring(bot: StageSim, boss: Enemy, now: float) -> bool:
+	var p := bot.player
+	var ring: FrenzyRing = null
+	if boss != null and is_instance_valid(boss) and boss.has_meta(FrenzyRing.META):
+		var m: Variant = boss.get_meta(FrenzyRing.META)
+		ring = m as FrenzyRing if is_instance_valid(m) else null
+	var on := ring != null and is_instance_valid(ring) and ring.data.enabled and (BossFrenzyRoar.roaring(boss) or not ring.pulses.is_empty())
+	if on and not _ring_on:
+		c["ring"] += 1
+		var b := _begin(&"ring", int(c["ring"]))
+		_ring_miss = b[0]
+		_ring_see = now + float(b[1])
+		c["ring_miss"] += 1 if _ring_miss else 0
+	_ring_on = on
+	if not on or _ring_miss or now < _ring_see or p.is_dashing():
+		return false
+	var r := boss.body_radius * EnemySprite.look(boss) * ring.data.scale
+	var inn := r * ring.data.band_in - p.body_radius - MARGIN
+	var out := r * ring.data.band_out + p.body_radius + MARGIN
+	var to := p.global_position - boss.global_position
+	var d := to.length()
+	var dir := to.normalized() if d > 1.0 else Vector2.DOWN
+	var dasher := not BotHands.b("walk")
+	var plan := ring_plan(d, inn, out)
+	if plan == "in":
+		return false
+	if plan == "out":
+		if dasher and inn > THROUGH_MIN and p.dash_distance >= d - inn and p.dash.can_consume() and p.request_dash(-dir):
+			c["ring_dash"] += 1  # 내닫아 띠를 건넘
+			return true
+		keep_out = true
+		c["ring_wait"] += 1.0 / 60.0
+		return false
+	var go := -dir if plan == "go_in" else dir
+	if plan == "go_out" and not SimFloor.walkable(p, boss.global_position + dir * out) and inn > THROUGH_MIN:
+		go = -dir  # 바깥이 전장 밖이면 안쪽으로
+	if dasher and p.dash.can_consume():
+		p.request_dash(go)
+	p.set_move_input(go)
+	return true
+
+
+static func _fire(bot: StageSim, now: float) -> bool:
+	var p := bot.player
+	if bot.hazards == null:
+		return false
+	var pos := p.global_position
+	for hz in bot.hazards.get_children():
+		var g := hz as GrassFire
+		if g == null or not _warned(g, pos, p.body_radius):
+			continue
+		if not _fire_on:
+			_fire_on = true
+			c["fire"] += 1
+			var b := _begin(&"fire", int(c["fire"]))
+			_fire_miss = b[0]
+			_fire_see = now + float(b[1])
+			c["fire_miss"] += 1 if _fire_miss else 0
+		if _fire_miss or now < _fire_see or p.is_dashing():
+			return false
+		var dir := _way_out(g, p, pos)
+		if dir == Vector2.ZERO:
+			return false
+		if not BotHands.b("walk") and p.dash.can_consume():
+			p.request_dash(dir)
+		p.set_move_input(dir)
+		return true
+	_fire_on = false
+	return false
+
+
+## 발밑이 곧 불붙을 자리인가: 예고 중인 불씨 둘레, 또는 연기 나는 마른 칸.
+static func _warned(g: GrassFire, pos: Vector2, rad: float) -> bool:
+	if g.armed_danger_at(pos, rad):
+		return true
+	var i := g.grid.cell_at(pos)
+	return i >= 0 and g.grid.smoking(i)
+
+
+## 가장 가까운 안 타고·예고 없는 걸을 수 있는 자리 쪽 (16방향 × 40px 걸음, 320px까지). 없으면 ZERO.
+static func _way_out(g: GrassFire, p: Player, pos: Vector2) -> Vector2:
+	var d := 40.0
+	while d <= 320.0:
+		for k in 16:
+			var dir := Vector2.RIGHT.rotated(TAU * k / 16.0)
+			var q := pos + dir * d
+			if not _warned(g, q, p.body_radius) and not g.grid.burning_at(q) and SimFloor.walkable(p, q):
+				return dir
+		d += 40.0
+	return Vector2.ZERO

@@ -74,6 +74,7 @@ static func bind(bot: BossSim) -> bool:
 	SimSkilled.reset()
 	BotEyes.reset()
 	BotAnswer.reset()
+	BotFloorSee.reset()
 	BotMetrics.begin(bot)
 	return true
 
@@ -85,6 +86,7 @@ static func parts() -> String:
 			"counter", "counter_delay", "charge", "answer", "cards"]:
 		a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
+	a.append("ver=%d" % BotFloorSee.VER)
 	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))
 	if PAD:
 		a.append("pad")

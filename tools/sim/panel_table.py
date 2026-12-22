@@ -6,6 +6,7 @@ from collections import defaultdict
 
 HANDS = ["mash", "sloppy", "human", "dashfirst", "good", "machine"]
 SEEDS = [11 + 7 * k for k in range(12)]
+FLOOR = ("stage:poison", "stage:fire", "stage:frenzy_ring")
 VS = re.compile(r'\[vs-game\] (?:game )?(\S+) miss 0% seed (\d+): (\w+) total ([\d.]+), boss_at ([\d.-]+), boss ([\d.]+), hp (-?\d+)/(\d+), taken (\d+)')
 BOT = re.compile(r'\[bot\] \S+ miss 0 seed (\d+): (.*?) \| (\{.*\})\s*$')
 DET = re.compile(r'\[vs-det-check\] seed (\d+) miss \d+: (\w+)')
@@ -82,18 +83,25 @@ def cell(games, hand, det_run=False):
     okp = lambda q: q.get('ok', 0) + q.get('c_ok', 0)
     pil_hits = sum(v.get('hit', 0) for x in b for k, v in x.get('by_attack', {}).items() if k.endswith(':필살'))
     hits = sum(x['hits'] for x in b)
+    # 바닥 틱 (늪·불길·광폭 고리, 한 번에 1~5 피해)은 따로 센다 (12-23: 소다 '분당 10~14번'의 9할이 이것이었다)
+    fl_hit = sum(v.get('hit', 0) for x in b for k, v in x.get('by_attack', {}).items() if k in FLOOR)
+    fl_dmg = sum(v.get('dmg', 0) for x in b for k, v in x.get('by_attack', {}).items() if k in FLOOR)
+    has_fl = all('floor' in x for x in b)
+    fl_fz = sum(h.get('fz', 0) for x in b for k, h in x.get('floor', {}).get('hit', {}).items() if k in FLOOR) if has_fl else 0
+    fl_pre = (fl_hit - fl_fz) if has_fl else 0
+    vers = sorted(set(re.search(r'ver=(\d+)', g['head']).group(1) if re.search(r'ver=(\d+)', g['head']) else '2' for g in gs))
     s_pre, s_fz = sum(x.get('s_pre', 0) for x in b), sum(x.get('s_fz', 0) for x in b)
     unknown = sum(v for k, v in allhit.items() if k == 'other' or k.startswith('?:') or k.endswith(':?'))
     return dict(n=n, win=sum(g['result'] == 'WIN' for g in gs), timeout=sum(g['result'] == 'TIMEOUT' for g in gs),
-        secs=mean(g['boss_s'] for g in gs), hits=hits / n, hp=mean(100.0 * g['hp'] / max(g['hpmax'], 1) for g in gs),
+        secs=mean(g['boss_s'] for g in gs), hits=(hits - fl_hit) / n, fl_dmg=fl_dmg / n, fl_hit=fl_hit / n, has_fl=has_fl, vers=vers, hp=mean(100.0 * g['hp'] / max(g['hpmax'], 1) for g in gs),
         top=[(k, 100.0 * v / tot_kill) for k, v in top], last=sorted(last.items(), key=lambda kv: -kv[1])[:2],
         win_n=sum(p.get('windows', 0) for p in ps), known=sum(p.get('known', 0) for p in ps), went=sum(p.get('went', 0) for p in ps),
         ok_blind=sum(okp(q) for q in ps if q.get('known', 0) == 0), ok_known=sum(okp(q) for q in ps if q.get('known', 0) > 0), pil_hits=pil_hits,
         bad=bad, wins=[g['result'] == 'WIN' for _, g in sorted(games.items()) if 'result' in g],
         ok=sum(p.get('ok', 0) + p.get('c_ok', 0) for p in ps), fail=sum(p.get('fail', 0) + p.get('c_miss', 0) for p in ps),
         kind=(ps[0].get('kind', '?') if ps else '?'),
-        pre_pm=60.0 * sum(x.get('hits_pre', 0) for x in b) / s_pre if s_pre > 0 else 0.0,
-        fz_pm=60.0 * sum(x.get('hits_fz', 0) for x in b) / s_fz if s_fz > 0 else None, fz_s=s_fz / n,
+        pre_pm=60.0 * (sum(x.get('hits_pre', 0) for x in b) - fl_pre) / s_pre if s_pre > 0 else 0.0,
+        fz_pm=60.0 * (sum(x.get('hits_fz', 0) for x in b) - fl_fz) / s_fz if s_fz > 0 else None, fz_s=s_fz / n,
         walk=sum(x['walk'] for x in b), walk_ok=sum(x['walk_ok'] for x in b), walk_fb=sum(x['walk_fb'] for x in b), walk_hit=sum(x['walk_hit'] for x in b), walk_nd=sum(x.get('walk_nodash', 0) for x in b), threat=sum(x['threat'] for x in b), seen=sum(x['seen'] for x in b),
         missed=sum(x.get('missed', 0) for x in b), dash=sum(x['dash_all'] for x in b) / n, panic=sum(x.get('panic', 0) for x in b),
         ctr=sum(x['ctr_cast'] for x in b) / n, ctr_open=sum(x['ctr_open'] for x in b) / n,
@@ -154,18 +162,20 @@ def main():
             table[p[1]][p[2]] = c
         if det:
             dets[(p[1], p[2])] = det
-    print("| 대장 | 손 | 판 | 이김 | 싸움 초 | 맞은 수 | 끝 체력% (지면 0) | 분당 맞음 광폭 전/후 | 무엇에 졌나 (진 판 피해 몫 위 둘) | 필살: 창 / 안 창 / 모르고 풂 / 알고 풂 / 못 풂 / 필살에 맞음 |")
-    print("|---|---|---|---|---|---|---|---|---|---|")
+    allv = sorted(set(v for boss in order for c in table[boss].values() for v in c['vers']))
+    print("봇 판: %s (2 = 첫 표의 봇, 3 = 불 예고·광폭 고리를 보는 봇). 맞은 수·분당 맞음은 큰 타만 — 바닥 틱(늪·불길·광폭 고리)은 따로 칸. '*' = 바닥 셈이 없는 옛 실행이라 분당 맞음에 바닥 틱이 섞임.\n" % " · ".join("v" + v for v in allv))
+    print("| 대장 | 손 | 판 | 이김 | 싸움 초 | 큰 타 맞은 수 | 바닥 틱 피해/판 (번) | 끝 체력% (지면 0) | 분당 큰 타 광폭 전/후 | 무엇에 졌나 (진 판 피해 몫 위 둘) | 필살: 창 / 안 창 / 모르고 풂 / 알고 풂 / 못 풂 / 필살에 맞음 |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
     for boss in order:
         for h in HANDS:
             c = table[boss].get(h)
             if not c:
                 continue
             top = " · ".join("%s %d%%" % (k, v) for k, v in c['top']) or "-"
-            fz = "%.1f / %s" % (c['pre_pm'], ("%.1f" % c['fz_pm']) if c['fz_pm'] is not None else "-")
-            print("| %s | %s | %d%s | %d%s | %.0f | %.1f | %.0f | %s | %s | %d / %d / %d / %d / %d / %d (%s) |" % (boss, h, c['n'],
+            fz = "%.1f / %s%s" % (c['pre_pm'], ("%.1f" % c['fz_pm']) if c['fz_pm'] is not None else "-", "" if c['has_fl'] else " *")
+            print("| %s | %s | %d%s | %d%s | %.0f | %.1f | %.1f (%.1f) | %.0f | %s | %s | %d / %d / %d / %d / %d / %d (%s) |" % (boss, h, c['n'],
                 (" !! " + ", ".join(c['bad'])) if c['bad'] else "", c['win'],
-                (" (끊김 %d)" % c['timeout']) if c['timeout'] else "", c['secs'], c['hits'], c['hp'], fz, top,
+                (" (끊김 %d)" % c['timeout']) if c['timeout'] else "", c['secs'], c['hits'], c['fl_dmg'], c['fl_hit'], c['hp'], fz, top,
                 c['win_n'], c['known'], c['ok_blind'], c['ok_known'], c['fail'], c['pil_hits'], c['kind']))
     print("\n## 읽기 (16.4)")
     for boss in order:

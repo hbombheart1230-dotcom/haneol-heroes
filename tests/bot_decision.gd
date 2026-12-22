@@ -24,7 +24,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	BotMetrics.sample(list, boss, now)
 	BotFloorLog.tick(bot, boss, DT)
 	var seen := BotEyes.update(bot, list, now)
-	var hz := bot._extra_dodge() if BotHands.b("dodge") else false  # 예고를 안 보는 손은 무대 장치·장판·광폭 고리도 안 비킨다 (astra 3차: 진짜 바닥)
+	var hz := BotFloorSee.tick(bot, boss, now) if BotHands.b("dodge") else false  # 예고를 안 보는 손은 무대 장치·장판·광폭 고리도 안 비킨다 (astra 3차: 진짜 바닥)
 	var act := ""
 	if not hz and not p.is_dashing():
 		act = _dodge(bot, seen, now)
@@ -33,13 +33,15 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	if act == "" and not hz:
 		if ans:
 			target = ans
-		elif boss and BotAnswer.moving:
-			pass  # 낙관·침 자리로 가는 중 (BotAnswerMove가 움직임을 맡음)
+		elif boss and (BotAnswer.moving or BotFloorSee.keep_out):
+			if not BotAnswer.moving:  # 고리가 타는 동안 띠 밖에서 기다림 (낙관·침 자리로 가는 중이면 BotAnswerMove가 움직임을 맡음)
+				p.set_move_input(Vector2.ZERO)
+				p.facing = (boss.global_position - p.global_position).normalized()
 		elif boss:
 			_close_in(bot, boss)
 		else:
 			bot._approach(target)
-		if bot.dash_attack and target and not BotAnswer.moving:
+		if bot.dash_attack and target and not BotAnswer.moving and not BotFloorSee.keep_out:
 			bot._dash_attack(target)
 	elif act == "hold" and target:
 		p.set_move_input(Vector2.ZERO)  # 마지막에 내닫을 예고를 알아챘다: 서서 계속 친다 (예전 봇과 같은 버릇, 알아챈 뒤에만)
