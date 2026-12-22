@@ -63,13 +63,31 @@ func fires() -> Array:
 
 
 ## 불 자리 (몸 가운데에서 아래로 px): 보병은 예전 그대로 몸 반지름 0.55. 기마는 말굽 바닥선 (말을 얹으며 발이 내려가 예전 자리면
-## 말 배 높이에 뜬다, 12-22) — 스프라이트 자리 + 잰 바닥선(StrideTable.foot_line, 칸 px) × 그림 배율.
+## 말 배 높이에 뜬다, 12-22) — 스프라이트 자리 + 바닥선(칸 px) × 그림 배율. 바닥선: 실시간 3D 몸이면 모델 바닥(원점)이 3D 화면에
+## 비치는 자리 (직교 카메라라 계산으로), 구운 그림이면 잰 값(StrideTable.foot_line).
 static func foot_y(e: Enemy) -> float:
-	if MountStride.is_mount(e) and e.data.sprite_sheet:
-		var line := StrideTable.get_default().foot_of(e.data.sprite_sheet)
-		if not is_nan(line):
-			return e.data.sprite_offset.y + line * EnemySprite.base_scale(e)
-	return e.body_radius * 0.55
+	if not MountStride.is_mount(e) or e.data.sprite_sheet == null:
+		return e.body_radius * 0.55
+	var l := EnemySprite3D.live_data(e.data) if EnemySprite3D.rig_of(e) else null
+	if l:  # 3D 화면 칸 px (render_scale은 화면 크기·스프라이트 배율에서 서로 지워진다)
+		return e.data.sprite_offset.y + ground_px(l) * e.data.sprite_scale * EnemySprite.look(e)
+	var line := StrideTable.get_default().foot_of(e.data.sprite_sheet)
+	if is_nan(line):
+		return e.body_radius * 0.55
+	return e.data.sprite_offset.y + line * EnemySprite.base_scale(e)
+
+
+static var _ground: Dictionary = {}  # Live3DHeroData → 바닥 칸 px
+
+
+## 3D 모델 바닥(원점)이 화면 칸 가운데에서 아래로 몇 칸 px (Live3DRig와 같은 직교 카메라: 크기 = 세로 m, 칸 = frame px).
+static func ground_px(l: Live3DHeroData) -> float:
+	if _ground.has(l):
+		return _ground[l]
+	var up := Basis.looking_at(l.cam_target - l.cam_pos, Vector3.UP).y
+	var px := l.cam_target.dot(up) / maxf(l.ortho_size, 0.001) * float(l.frame)
+	_ground[l] = px
+	return px
 
 
 ## 불 크기: 전장 등급 사다리(TierLookData)가 있으면 그 등급 값, 아니면 적 자료 값.
