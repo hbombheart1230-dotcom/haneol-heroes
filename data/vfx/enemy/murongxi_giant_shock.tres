@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/storm.png" id="t_art"]
+
+; 모용희 얼음 거인 변신 충격 (GiantFormData.shock_vfx): 눈보라 고리 옛 그림 값 그대로 — 고리 기술은 12-22 판정 맞춤으로 갈라짐.
+[resource]
+script = ExtResource("2_vfx")
+resource_name = "murongxi giant shock"
+count = 6
+aim = 0
+speed = Vector2(160, 420)
+damping = 5.0
+spawn_radius = 200.0
+life = Vector2(0.35, 0.6)
+size = Vector2(12, 24)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.0
+color = Color(0.62, 0.78, 1, 1)
+color_end = Color(0.06, 0.06, 0.08, 0)
+decal = ExtResource("t_art")
+decal_size = 860
+decal_grow = 0.9
+decal_time = 0.8
+decal_fade_in = 0.04
+decal_layers = 1
+glow = 0.0
+twist = 0.35
+art_fill = 0.95
+gold_ring = false

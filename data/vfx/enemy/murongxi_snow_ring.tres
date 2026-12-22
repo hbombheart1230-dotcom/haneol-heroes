@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="SkillVfxData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/storm.png" id="t_art"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/wall.png" id="t_art"]
 
 ; 모용희 눈보라 고리 (12-14, 철기 돌진 대신): 첫 고리가 칠 때 가운데 빈 눈보라 소용돌이 (천왕 눈보라 그림 재사용, 새 그림 없음).
-; 크기 = 첫 고리 바깥 지름(880)에 맞춤, 얼음 하늘색·짙은 먹 (빛 0, 묵직하게). 한 장 + 조각 6. 뒤 고리는 예고 번쩍임만.
+; 12-22 메인: 띠 꼴 그림(장막)을 박자마다 그 판정 바깥 끝에 맞춤 — 안쪽(안전한 곳)은 빔. 시간 0.31 × 원소 배율 2.6 = 0.8초.
 [resource]
 script = ExtResource("2_vfx")
 resource_name = "murongxi snow ring"
-count = 6
+count = 0
 aim = 0
 speed = Vector2(160, 420)
 damping = 5.0
@@ -23,10 +23,14 @@ color_end = Color(0.06, 0.06, 0.08, 0)
 decal = ExtResource("t_art")
 decal_size = 860
 decal_grow = 0.9
-decal_time = 0.8
+decal_time = 0.31
 decal_fade_in = 0.04
 decal_layers = 1
 glow = 0.0
 twist = 0.35
-art_fill = 0.95
+; 그림 끝 = 판정 끝 (12-22 메인): art_fill 1.196 = 새 그림 고리 바깥 0.92 × 벌 hit_boost 1.3
+art_fill = 1.196
+fit_to_hit = true
+fit_exact = true
+fit_uncapped = true
 gold_ring = false
