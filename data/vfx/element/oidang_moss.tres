@@ -141,6 +141,7 @@ pull = SubResource("Tongue")
 slam = SubResource("Spread")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
+no_stroke = PackedStringArray("giant_leap", "beat_leap")
 art_own_colour = true
 art_layers = true
 move_ramp = ExtResource("r_move")

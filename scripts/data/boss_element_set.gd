@@ -42,6 +42,13 @@ extends Resource
 ## 그림은 그대로 (사용자 12-21 '그림은 그대로 두고 효과만 사임당식'): 원소 획(gather·cone·ring)이 지금 그림을 빼지 않고 그 위에 더해지며,
 ## art_swap의 결만 옮기는 본(그림 없음)은 예고 그림에도 쓴다. false = 와키·구루시마처럼 획이 그림을 갈아 끼움.
 @export var keep_art := false
+@export_group("덜어 내기 (12-23 사용자 '허접한 건 과감히 잘라')")
+## 원소 획을 안 긋는 기술 (move_name, 비었으면 resource_name): 제 그림이 이미 맞는 자리를 보여 주는데 그 위에 겹치던 획.
+@export var no_stroke: PackedStringArray = PackedStringArray()
+## 잔향(BossFxFrame echo_at에 한 번 더 나오는 같은 그림)을 뺄 기술.
+@export var no_echo: PackedStringArray = PackedStringArray()
+## 끄면 당기기 뒤 길을 따라 같은 자국을 찍지 않는다.
+@export var pull_marks: bool = true
 @export_group("그림 갈아 끼우기 (12-20 구루시마: 물결 → 바람)")
 ## 지금 그림의 몸 그림(decal·strip, 아틀라스면 그 바탕 그림) → 원소 본: 본의 그림·결(paint_*)·돌기·빛 색만 옮기고
 ## 크기·시간은 원래 그림 그대로. 값이 null이면 그 그림을 뺀다 (원소 획만). 예고 그림엔 쓰지 않는다.
