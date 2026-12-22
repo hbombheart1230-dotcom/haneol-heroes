@@ -1,7 +1,8 @@
 [gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
 
-; 시마즈 필살 답 '반격' (12-20 메인): 사지 돌파 외침 → 마지막 칼 일직선 돌진. 돌진 길이 바닥에, 닿기 직전 창(보통 0.35·어려움 0.30·지옥 0.25 + 손 여유 0.05)에
+; 시마즈 필살 답 '반격' (12-20 메인): 사지 돌파 외침 → 마지막 칼 일직선 돌진. 돌진 길이 바닥에, 닿기 직전 창(보통 0.55·어려움 0.45·지옥 0.4 + 손 여유 0.05)에
 ; 반격 기술을 내면 받아침 → 기세를 꺾었다 + 그로기 + 시마즈 막힘 그림. 창 앞 반격 = 헛나감(그 돌진은 내닫기만). 어려움 페인트 한 번, 지옥 + 둘째 꺾임.
+; 12-23 사용자 "살짝 빡센데": 보통만 창 0.5 → 0.55, 창 앞 서두름 구간 0.4 → 0.2.
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Texture2D" uid="uid://cb0j7owikwsaf" path="res://assets/vfx/pilsal_shimazu_block.png" id="2_block"]
 
@@ -11,4 +12,6 @@ kind = 6
 time = 0.6
 hint = "참았다가 받아쳐라"
 hasty_sec = 0.4
+hasty_by_level = PackedFloat32Array(0.2, 0.4, 0.4)
+counter_window_by_level = PackedFloat32Array(0.55, 0.45, 0.4)
 block_art = ExtResource("2_block")

@@ -234,7 +234,12 @@ func test_shimazu_values() -> void:
 	var d := load("res://data/combat/pilsal_answer/shimazu_counter.tres") as PilsalAnswerData
 	assert_float(d.hasty_sec).is_between(0.3, 0.5)
 	assert_float(PilsalAnswerData.new().hasty_sec).is_equal(0.0)
-	assert_float(d.counter_window(0)).is_equal(0.5)  # 창 길이는 그대로
+	assert_float(d.counter_window(0)).is_equal(0.55)  # 보통만 넓힘 (사용자 23 "살짝 빡센데")
+	assert_float(d.counter_window(1)).is_equal_approx(0.45, 0.001)
+	assert_float(d.counter_window(2)).is_equal_approx(0.4, 0.001)
+	assert_float(d.hasty(0)).is_equal_approx(0.2, 0.001)
+	assert_float(d.hasty(1)).is_equal_approx(0.4, 0.001)
+	assert_float(d.hasty(2)).is_equal_approx(0.4, 0.001)
 
 
 ## 저절로 나간 기술은 손이 아니다: cast_at이 막 찍혀도 서두른 것이 아니다 (자동 4타·내닫기 기술, 12-23 검토).
@@ -247,13 +252,13 @@ func test_automatic_casts_are_not_hands() -> void:
 	assert_float(PilsalCounterAnswer.since_hand(player, t)).is_equal(0.0)
 
 
-## 굳을 때 글이 답과 같은 말을 한다: 받아칠 수 있으면 '참아라', 서둘렀으면 그 까닭까지, 다른 대장이면 '내달려라'.
+## 굳을 때 글이 답과 같은 말을 한다: 받아칠 수 있으면 '참거나 내달려라', 서둘렀으면 그 까닭까지, 다른 대장이면 '내달려라'.
 func test_lock_text_matches_the_answer() -> void:
 	var e := sp.spawn_at(BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData), Vector2.ZERO)
 	e.set_physics_process(false)
 	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("내달려라")
 	e.set_meta(PilsalCounterAnswer.ON, true)
-	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("참아라")
+	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("참거나 내달려라")
 	e.set_meta(PilsalCounterAnswer.SPENT, true)
 	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("서둘렀다 — 내달려라")
 

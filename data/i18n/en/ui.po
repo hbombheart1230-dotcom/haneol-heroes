@@ -1424,8 +1424,11 @@ msgstr "Circle wide to bind his legs"
 msgid "남은 도장 %d"
 msgstr "Seals left: %d"
 
-msgid "불화살이 오면 봉화로 내달려라"
-msgstr "Arrow near? Dash at the beacon"
+msgid "불화살로 내달아 되받아쳐라"
+msgstr "Dash into arrows to return them"
+
+msgid "되받아쳐라 %d/%d"
+msgstr "Return them %d/%d"
 
 msgid "서둘렀다 — 내달려라"
 msgstr "Too soon — dash out"
@@ -1433,8 +1436,8 @@ msgstr "Too soon — dash out"
 msgid "참았다가 받아쳐라"
 msgstr "Hold, then counter"
 
-msgid "참아라"
-msgstr "Hold..."
+msgid "참거나 내달려라"
+msgstr "Hold or dash out"
 
 msgid "휘청! 필살이 끊겼다"
 msgstr "Staggered! Ultimate broken off"

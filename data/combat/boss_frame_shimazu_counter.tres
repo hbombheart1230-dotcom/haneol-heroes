@@ -2,6 +2,8 @@
 
 ; 시마즈 필살 답 '반격' 틀 (12-20 메인): 북수 틀(셈 끔·반드시 맞음·돌진 띠 범위) 그대로에 답만 shimazu_counter —
 ; 돌진이 닿기 직전 반격 기술 = 받아침(기꺾+그로기), 내닫기로 길 밖 = 피했다. 졸개·소환 그대로.
+; 12-23 사용자 "필살 피하기가 잘 안 먹히는 듯": 굳은 뒤 옆으로 280을 나가야 했는데 내닫기 한 번(미끄러짐까지)은 광개토 233·세종 263 — 내닫기만으로는 못 나갔다.
+; 200 = 네 영웅 모두 30도 빗나간 내닫기 한 번이면 나가고, 반응 0.35초면 걸어서는 못 나감 (순신 177).
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
@@ -103,4 +105,5 @@ control_grace_windup = 0.8
 crowd_wait_big = true
 pilsal_must_hit = true
 pilsal_range_kind = 2
+pilsal_range_exit = 200.0
 pilsal_answer = ExtResource("pa_answer")

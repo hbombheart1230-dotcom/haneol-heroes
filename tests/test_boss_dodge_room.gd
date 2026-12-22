@@ -1,0 +1,125 @@
+extends GdUnitTestSuite
+## 사용자 23: 시마즈 필살 띠를 굳은 뒤 내닫기 한 번으로 정말 나가나 · 오시와케 징이 밀어낸 자리에서 나갈 틈이 있나. 네 영웅, 게임 물리로.
+
+const HEROES: Array[String] = ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
+const REACT := 0.35
+
+
+func _hero(id: String) -> Player:
+	var p := Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/%s.tres" % id)
+	add_child(p)
+	return p
+
+
+func _boss(p: Player, d: EnemyData, at: Vector2) -> Enemy:
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	sp.target = p
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	var e := sp.spawn_at(d, at)
+	e.set_physics_process(false)
+	return e
+
+
+func _wait(secs: float) -> void:
+	for i in roundi(secs * Engine.physics_ticks_per_second):
+		await get_tree().physics_frame
+
+
+func _shimazu() -> EnemyData:
+	return BossModePick.with_mode(load("res://data/enemies/noryang_shimazu.tres"), load("res://data/enemies/boss_modes/noryang_shimazu_counter.tres"))
+
+
+## 굳은 뒤: 걷기를 놓은 내닫기 한 번이 옆에서 30도 빗나가도 산다. 굳기 전에 내닫고 서 있으면 띠가 따라와 맞는다.
+func test_one_dash_after_the_lock_leaves_the_shimazu_band() -> void:
+	for id in HEROES:
+		for deg: float in [0.0, 30.0, -30.0]:
+			var p := _hero(id)
+			p.global_position = Vector2(0, 320)
+			var e := _boss(p, _shimazu(), Vector2.ZERO)
+			PilsalRange.start(e)
+			PilsalRange.lock_now(e)
+			assert_bool(e.has_meta(PilsalRange.LOCKED)).is_true()
+			p.request_dash(Vector2.RIGHT.rotated(deg_to_rad(deg)))
+			await _wait(0.4)
+			print("[dodge-room] 시마즈 %s %.0f도: 옆으로 %.0f" % [id, deg, absf(p.global_position.x)])
+			assert_bool(PilsalRange.hits(e, p)).override_failure_message("%s %.0f도 %s" % [id, deg, p.global_position]).is_false()
+			PilsalRange.clear(e)
+			e.free()
+			p.free()
+
+
+func test_a_dash_before_the_lock_is_followed() -> void:
+	var p := _hero("gwanggaeto")
+	p.global_position = Vector2(0, 320)
+	var e := _boss(p, _shimazu(), Vector2.ZERO)
+	PilsalRange.start(e)
+	p.request_dash(Vector2.RIGHT)
+	await _wait(0.4)
+	PilsalRange.tick(e)
+	PilsalRange.lock_now(e)
+	assert_bool(PilsalRange.hits(e, p)).is_true()
+	PilsalRange.clear(e)
+	p.free()
+
+
+## 반응 0.35초 뒤 걸어서만은 못 나간다 (내닫기가 답).
+func test_walking_alone_stays_in_the_band() -> void:
+	var f := _shimazu().boss_feel.frame
+	for id in HEROES:
+		var h := load("res://data/heroes/%s.tres" % id) as HeroData
+		assert_float(h.move_speed * (f.pilsal_range_lock - REACT)).override_failure_message(id).is_less(f.pilsal_range_exit)
+
+
+func _gong() -> EnemyAttackData:
+	for a in (load("res://data/enemies/silla_relief_chief.tres") as EnemyData).patterns:
+		if a.move_name == "징 울림 물결":
+			return a
+	return null
+
+
+## 징: 곁에 있으면 피해 없이 밀린다. 밀려난 자리는 (광개토가 버텨 반만 밀려도) 모두 이어지는 고리 안이다.
+func test_the_gong_pushes_without_damage_into_the_ring() -> void:
+	var g := _gong()
+	var ring := g.follow_up
+	for id in HEROES:
+		for from: float in [70.0, 150.0, 228.0]:
+			var p := _hero(id)
+			p.global_position = Vector2(0, from)
+			var e := _boss(p, load("res://data/enemies/silla_relief_chief.tres"), Vector2.ZERO)
+			e.attack.data = g
+			e.attack.aim_origin = Vector2.ZERO
+			var hp := p.health.current
+			var r := e.attack.strike(p)
+			assert_int(r).is_equal(EnemyAttack.Result.HIT)
+			EnemyActions.on_attack_result(e, r)
+			await _wait(0.35)
+			var at := p.global_position.length()
+			print("[dodge-room] 징 %s %.0f → %.0f" % [id, from, at])
+			assert_int(p.health.current).is_equal(hp)
+			assert_float(at).override_failure_message("%s %.0f → %.0f" % [id, from, at]).is_between(from + 200.0, from + 300.0)
+			assert_bool(EnemyAttackHit.in_ring(at, ring.ring_inner, ring.radius)).is_true()
+			assert_bool(EnemyAttackHit.in_ring(from + g.push_distance * 0.5, ring.ring_inner, ring.radius)).is_true()
+			e.free()
+			p.free()
+
+
+## 고리 어디서든: 반응 0.35초 뒤 내닫기 한 번이면 안쪽이나 바깥으로 나가고, 한가운데서는 걸어서 못 나간다.
+func test_one_dash_leaves_the_ring_from_anywhere() -> void:
+	var ring := _gong().follow_up
+	assert_bool(ring.strike_at_self).is_true()  # 내닫기를 읽어 예고를 줄이지 않는다
+	var mid := (ring.ring_inner + ring.radius) * 0.5
+	for id in HEROES:
+		var h := load("res://data/heroes/%s.tres" % id) as HeroData
+		var worst := (ring.radius - ring.ring_inner) * 0.5
+		var need := REACT + h.dash_duration * worst / h.dash_distance
+		print("[dodge-room] 고리 %s 가운데 %.0f에서 %.0f px, 여유 %.2f초" % [id, mid, worst, ring.windup - need])
+		assert_float(worst).override_failure_message(id).is_less(h.dash_distance)
+		assert_float(ring.windup - need).override_failure_message(id).is_greater(0.15)
+		assert_float(h.move_speed * (ring.windup - REACT)).override_failure_message(id).is_less(worst)

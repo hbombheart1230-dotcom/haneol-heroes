@@ -223,7 +223,7 @@ static func tick(e: Enemy) -> void:
 	BossFlagSweep.tick(e)  # 군기 다 꺾기: 미뤄 둔 기꺾 (12-22)
 	if not answering(e):
 		return
-	_shoot_due(e)
+	PilsalReflectAnswer.tick(e)
 	for run: RefCounted in _runs(e):
 		run.call(&"tick")
 	PilsalHookAnswer.tick(e)
@@ -247,37 +247,6 @@ static func tick(e: Enemy) -> void:
 			e.set_meta(FAIL, int(e.get_meta(FAIL, 0)) + 1)
 		_clear(e)
 		fail(e)
-
-
-## REFLECT: 때가 된 답 탄을 영웅에게 쏜다 (느리고 큰 신호 불화살).
-static func _shoot_due(e: Enemy) -> void:
-	var n := int(e.get_meta(SHOTS_LEFT, 0))
-	if n <= 0 or EnemyAttack.now_sec() < float(e.get_meta(NEXT_SHOT, INF)):
-		return
-	var d := data_of(e)
-	var p := MetaRef.valid(e.target) as Player
-	if d == null or p == null or e.get_parent() == null:
-		return
-	e.set_meta(SHOTS_LEFT, n - 1)
-	e.set_meta(NEXT_SHOT, EnemyAttack.now_sec() + d.shot_every)
-	var a := EnemyArrow.new()
-	var from := e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 0.5)
-	a.direction = (p.global_position - from).normalized()
-	a.setup(p, from, d.shot)
-	a.shooter = e
-	a.volley_key = "pilsal_answer_%d_%d" % [e.get_instance_id(), n]  # 발마다 따로 (되받기 상한에 안 걸리게)
-	a.visual_scale = d.shot_scale
-	a.set_meta(SHOT, true)
-	a.add_to_group(GROUP)
-	e.get_parent().add_child(a)
-	if Feedback.instance:
-		Feedback.instance.play(d.shot.strike_sfx if d.shot.strike_sfx != &"" else &"e_bow", 0.0, 0.8)
-
-
-## 되받은 답 탄이 우두머리를 맞혔다 (ArrowDeflect._hit).
-static func reflected(e: Enemy) -> void:
-	if answering(e) and not e.has_meta(PilsalBeaconAnswer.META):  # 봉화 답: 대장에게 되받은 것은 답이 아님
-		e.set_meta(REFLECTED, true)
 
 
 ## 우두머리에게 먹힌 답 (12-17 사용자 '나'): 금빛 '기세를 꺾었다' + 그로기, 필살 중이면 접힘. 와키 군기 셋도 (BossFlag.on_broken).
@@ -360,8 +329,7 @@ static func clear(e: Enemy) -> void:
 	e.remove_meta(MUST_HIT)
 	if not e.has_meta(PilsalLateBlow.LATE):  # 늦은 타가 굳힌 범위를 쓰는 중
 		PilsalRange.clear(e)
-	e.remove_meta(SHOTS_LEFT)
-	e.remove_meta(REFLECTED)
+	PilsalReflectAnswer.clear(e)
 	PilsalCounterAnswer.clear(e)
 	if e.attack:
 		e.attack.remove_meta(ATTACK_MUST)
