@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 		_fell += delta
 	if _left >= 0.0:
 		_left += delta
-		if not _gone and (boss.has_meta(PilsalShapeFx.CREEP) or not PilsalRange.active(boss) or _left > 4.0):  # 영웅 쪽 눈사태가 이어받았다 · 필살이 접혔다
+		if not _gone and (boss.has_meta(PilsalShapeFx.CREEP) or not PilsalRange.active(boss) or _left > 9.0):  # 영웅 쪽 눈사태가 이어받았다 · 필살이 접혔다
 			_dry(0.0, 0.25)
 	_place()
 	_top.queue_redraw()
