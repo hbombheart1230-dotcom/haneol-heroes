@@ -78,6 +78,23 @@ func test_close_enough() -> void:
 	assert_bool(PilsalChainGauge.close_enough(PilsalAnswerData.new(), w, p)).is_true()  # 규칙 없는 답은 그대로
 
 
+## 창 안에서 대장이 쓰러지면 남은 답이 걷힌다: 둘째 도장이 시체 곁에 솟지 않는다 (12-22 검토).
+func test_dead_boss_leaves_nothing_behind() -> void:
+	var b := auto_free(load("res://scenes/enemy.tscn").instantiate()) as Enemy
+	b.data = load("res://data/enemies/yodong_murongxi.tres")
+	add_child(b)
+	b.set_physics_process(false)
+	b.set_meta(BossPilsalAnswer.UNTIL, EnemyAttack.now_sec() + 5.0)
+	b.set_meta(BossPilsalAnswer.TARGETS, [])
+	b.set_meta(BossPilsalAnswer.STAND, true)
+	b.set_meta(PilsalSequence.MORE, 1)
+	b.health.current = 0
+	BossPilsalAnswer.tick(b)
+	assert_bool(BossPilsalAnswer.answering(b)).is_false()
+	assert_int(PilsalSequence.more(b)).is_equal(0)
+	assert_bool(b.has_meta(BossPilsalAnswer.STAND)).is_false()
+
+
 ## 다른 대장 답은 그대로: 새 규칙 칸이 모두 꺼져 있다.
 func test_other_answers_untouched() -> void:
 	for id in ["waki_banners", "oshiwake_fire_arrow", "shimazu_counter"]:

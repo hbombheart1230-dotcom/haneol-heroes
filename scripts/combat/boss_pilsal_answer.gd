@@ -249,6 +249,9 @@ static func tick(e: Enemy) -> void:
 	BossFlagSweep.tick(e)  # 군기 다 꺾기: 미뤄 둔 기꺾 (12-22)
 	if not answering(e):
 		return
+	if e.health == null or e.health.is_dead():  # 창 안에서 쓰러짐: 답 물체·밧줄·눈길을 남기지 않는다 (12-22 검토)
+		clear(e)
+		return
 	_shoot_due(e)
 	PilsalHookAnswer.tick(e)
 	PilsalHindranceRun.tick(e)
@@ -259,9 +262,9 @@ static func tick(e: Enemy) -> void:
 		e.set_meta(OK, int(e.get_meta(OK, 0)) + 1)
 		if PilsalHookAnswer.on(e):
 			PilsalHookAnswer.snapped(e)  # 사슬 끊김 그림 (기꺾 앞)
-		PilsalPayoff.play(e, data_of(e))  # 부서진 것 → 대장 (12-22)
 		_clear(e)
 		break_now(e)
+		PilsalPayoff.play(e, data_of(e))  # 부서진 것 → 대장 (12-22). 기꺾 뒤에: 앞이면 휘청이 밀려남을 멈춘다
 	elif EnemyAttack.now_sec() >= float(e.get_meta(UNTIL)):
 		e.remove_meta(UNTIL)
 		if not e.has_meta(SMALL):
