@@ -27,6 +27,7 @@ var _side := 1.0
 var _still_hurt := 0  # 숨죽이기 창 안에서 영웅이 맞은 수 (갈다합, 0이어야 함)
 var _locked_at := -1.0
 var _dashed_out := false
+var _out_from := Vector2.ZERO
 var _seen := {}  # 답 물체 id → 처음 본 프레임
 var _spot := ""  # know: 마지막 답 물체 자리 · 남은 정도
 var _left := ""
@@ -197,6 +198,8 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 			if int(e.get_meta(BossBigBeat.DOWNS, 0)) > downs or bb.state == BossBigBeat.State.WAIT:
 				print("[acc-end] hero %s hand %s at %.2f 무력화 %d (+%d) 지금휘청 %s 묶임 %.2f 마지막칼 %s 다리 %s" % [p.hero.id, hand, at, int(e.get_meta(BossBreak.COUNT, 0)), int(e.get_meta(BossBreak.COUNT, 0)) - breaks,
 					BossBreak.broken(e), e._stun_left, e.has_meta(PilsalCounterAnswer.SERIAL), e.attack.data.move_name])
+				if hand == "out":
+					print("[acc-out] %s hero %s boss %s" % [_spot, Vector2i(p.global_position), Vector2i(e.global_position)])
 				if hand == "know":
 					print("[acc-miss] hero %s boss %s spot %s last_left %s knock %d" % [Vector2i(p.global_position), Vector2i(e.global_position), _spot, _left, p.knock.starts])
 				return {"ok": false, "at": at}
@@ -270,6 +273,7 @@ func _get_out(e: Enemy, p: Player) -> bool:
 		_dashed_out = false
 	p.set_move_input(Vector2.ZERO)
 	if now - _locked_at < 0.25:
+		_out_from = p.global_position
 		return true
 	var outs: PackedVector2Array = e.get_meta(&"pilsal_range_outs", PackedVector2Array())
 	var way := (p.global_position - e.global_position).normalized()
@@ -280,6 +284,7 @@ func _get_out(e: Enemy, p: Player) -> bool:
 	p.set_move_input(way)
 	if not _dashed_out and p.request_dash(way):
 		_dashed_out = true
+	_spot = "내달음 %s 남은 내닫기 %s 간 거리 %.0f / 살 곳 %.0f 묶임 %s 고른 쪽 %s" % [_dashed_out, p.dash.charges if p.dash else -1, (p.global_position - _out_from).dot(way), outs[0].length() if not outs.is_empty() else 0.0, p.hinder.move_locked() if p.hinder.has_method(&"move_locked") else "?", Vector2i(way * 100.0)]
 	return true
 
 
