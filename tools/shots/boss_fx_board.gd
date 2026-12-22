@@ -209,7 +209,15 @@ func _print_vol(tag: String, m: FxVolumeMeter, d: EnemyData, mode: int) -> void:
 func _clip(on: bool, dir: String, n: Array) -> void:
 	if on:
 		if int(n[0]) % 2 == 0:
-			root.get_texture().get_image().save_png("%s/f%04d.png" % [dir, int(n[0]) / 2])
+			var k := int(n[0]) / 2
+			if OS.get_environment("HH_BOARD_MP4") == "1":  # 러너 encode_frames가 clip<n>.mp4로 (f_<번호>+times.txt, 12-22 PC 가볍게)
+				root.get_texture().get_image().save_png("%s/f_%04d.png" % [dir, k])
+				var tf := FileAccess.open(dir.path_join("times.txt"), FileAccess.READ_WRITE if FileAccess.file_exists(dir.path_join("times.txt")) else FileAccess.WRITE)
+				tf.seek_end()
+				tf.store_line("%d" % (k * 33))
+				tf.close()
+			else:
+				root.get_texture().get_image().save_png("%s/f%04d.png" % [dir, k])
 		n[0] = int(n[0]) + 1
 
 
