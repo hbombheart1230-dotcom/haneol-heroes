@@ -25,7 +25,7 @@ func _lane_attacks(d: EnemyData) -> Array:
 		for a: EnemyAttackData in l:
 			var x := a
 			while x:
-				if (x.kind == EnemyAttackData.Kind.CHARGE or x.kind == EnemyAttackData.Kind.THRUST) and not out.has(x):
+				if (x.kind == EnemyAttackData.Kind.CHARGE or x.kind == EnemyAttackData.Kind.THRUST) and not x.no_lane_flanks and not out.has(x):  # 12-22 좁은 띠(no_lane_flanks, 갈로한 활 뒤 찌르기)는 빠질 길 막기 없음
 					out.append(x)
 				x = x.follow_up
 	return out

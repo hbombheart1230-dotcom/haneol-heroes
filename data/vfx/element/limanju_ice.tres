@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ground_ice.png" id="i_ground"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/leap_ice.png" id="i_leap"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/hounds_ice.png" id="i_hounds"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice.png" id="t_ownband"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -230,6 +231,21 @@ paint_out = true
 glow = 0.15
 glow_color = Color(0.62, 0.7, 0.76, 1)
 
+[sub_resource type="Resource" id="OwnBand"]
+; 12-22 (사용자 '예고와 효과가 안 맞는다'): 먼 돌진 = 띠 끝까지 얼음 한 획 (띠 폭의 두 배로 번지던 끝 터짐 대신)
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_ownband")
+tint = Color(1, 1, 1, 1)
+tail_w = 0.9
+tip_w = 1.0
+tail_chase = 0.17
+grow = 1.0
+under_bodies = true
+start_k = 0.5
+draw_on = 0.18
+hold = 0.12
+dry = 0.05
+
 [resource]
 script = ExtResource("1_set")
 element = &"ice"
@@ -238,6 +254,7 @@ cone_art = SubResource("V_cut_full")
 ring = SubResource("Ring")
 ring_art = SubResource("V_spin_full")
 slam = SubResource("Slam")
+own_band = SubResource("OwnBand")
 gather = SubResource("Gather")
 gather_r = Vector2(140, 44)
 art_own_colour = true

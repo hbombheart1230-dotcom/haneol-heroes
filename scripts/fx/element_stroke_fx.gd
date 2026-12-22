@@ -118,6 +118,27 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 	return out
 
 
+## 곧은 띠 한 획 (12-22 덮치기·찌르기): 몸(origin) → 띠 끝으로 긋고 꼬리부터 지워진다. 끝 = 띠 끝, 폭 = 띠 폭.
+static func band(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, length: float, band_w: float) -> ElementStrokeFx:
+	if parent == null or d == null or d.body_tex == null or aim == Vector2.ZERO:
+		return null
+	var fx := ElementStrokeFx.new()
+	fx.data = d
+	fx.dir = -aim.normalized()  # 길은 끝에서 거꾸로 잰다 (point: p 0 = 몸, 1 = 띠 끝)
+	fx.line_len = length
+	fx.tex = d.body_tex
+	fx.width = band_w / maxf(d.grow, 1.0)
+	fx._t = d.start_age()
+	fx.z_index = 5
+	if d.under_bodies:
+		fx.z_as_relative = false
+		fx.z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
+	parent.add_child(fx)
+	fx.global_position = origin + aim.normalized() * length
+	fx._attach()
+	return fx
+
+
 ## 꼬인 줄 (12-20 갈고리 당기기): 판정 띠(몸 → aim × length)를 따라 strokes(tier)가닥이 서로 엇갈려 감기며 끝에서 몸으로 그어진다 (당김 쪽).
 static func twist(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vector2, length: float, band_w: float,
 		tier: int, size_k: float = 1.0, hero: Node2D = null) -> Array[ElementStrokeFx]:
