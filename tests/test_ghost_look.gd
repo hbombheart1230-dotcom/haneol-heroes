@@ -56,21 +56,25 @@ func test_main_scene_has_ghost_fire_layer() -> void:
 	assert_object(main.get_node_or_null("GhostFire") as GhostFire).is_not_null()
 
 
-## 도깨비불은 모든 불을 삼각형 목록 하나로 (마리마다 그리기 호출을 쌓지 않는다): 불 하나 = 빛무리 RING 조각 + 혀마다 두 삼각형.
+## 도깨비불은 모든 불을 삼각형 목록 하나로 (마리마다 그리기 호출을 쌓지 않는다): 불 하나 = 번짐 네모 + 혀마다 휘는 띠 (12-22 붓 불 혀).
 func test_ghost_fire_builds_one_triangle_list() -> void:
 	var gf: GhostFire = auto_free(GhostFire.new())
 	var one := gf.build_mesh([[Vector2.ZERO, 20.0, Color(0.8, 0.5, 0.7, 0.5), 0.0]], 0.3)
-	var per_pts := 1 + GhostFire.RING + gf.tongues * 6
-	var per_tris := GhostFire.RING + gf.tongues * 2
+	var per_pts := gf.per_points()
+	assert_int(per_pts).is_equal(4 + gf.tongues * (GhostFire.SEG + 1) * 2)
 	assert_int((one[0] as PackedVector2Array).size()).is_equal(per_pts)
 	assert_int((one[1] as PackedColorArray).size()).is_equal(per_pts)
-	assert_int((one[2] as PackedInt32Array).size()).is_equal(per_tris * 3)
+	assert_int((one[3] as PackedVector2Array).size()).is_equal(per_pts)  # 붓 그림 UV
+	assert_int((one[2] as PackedInt32Array).size()).is_equal(gf.per_tris() * 3)
 	var many := gf.build_mesh([[Vector2.ZERO, 20.0, Color.WHITE, 0.0], [Vector2(50, 0), 30.0, Color.WHITE, 1.0]], 0.3)
-	assert_int((many[2] as PackedInt32Array).size()).is_equal(per_tris * 3 * 2)
-	assert_int((many[2] as PackedInt32Array)[per_tris * 3]).is_equal(per_pts)  # 둘째 불 번호는 이어진다
+	assert_int((many[2] as PackedInt32Array).size()).is_equal(gf.per_tris() * 3 * 2)
+	assert_int((many[2] as PackedInt32Array)[gf.per_tris() * 3]).is_equal(per_pts)  # 둘째 불 번호는 이어진다
+	assert_object(gf.atlas).is_not_null()
+	assert_object(gf.shader).is_not_null()
 
 
-## 미리 만든 칸을 옮겨 붙여도 예전 계산(발 + 반지름 × 모양)과 같은 자리: 칸에 딱 맞는 때의 혀 끝을 식으로 확인.
+## 미리 만든 칸을 옮겨 붙여도 예전 자리 (발 + 반지름 × 모양): 번짐 가운데 = 발, 혀 끝은 예전 삼각형 혀 끝 식 (높이만 붓 끝 TIP_K배).
+## 혀 뿌리는 발보다 아래 (곧은 밑선이 번짐 속에 묻힌다).
 func test_ghost_fire_frames_match_the_formula() -> void:
 	var gf: GhostFire = auto_free(GhostFire.new())
 	var foot := Vector2(30, -40)
@@ -78,19 +82,20 @@ func test_ghost_fire_frames_match_the_formula() -> void:
 	var theta := GhostFire.CYCLE * 17 / GhostFire.FRAMES
 	var mesh := gf.build_mesh([[foot, r, Color.WHITE, theta + 0.001]], 0.0)  # 칸 경계에서 살짝 안쪽 (반올림)
 	var pts := mesh[0] as PackedVector2Array
-	assert_vector(pts[0]).is_equal_approx(foot, Vector2.ONE * 0.01)
+	assert_vector((pts[0] + pts[2]) * 0.5).is_equal_approx(foot, Vector2.ONE * 0.01)
+	var pair := (GhostFire.SEG + 1) * 2
 	for k in gf.tongues:
 		var u := (float(k) / (gf.tongues - 1)) * 2.0 - 1.0
 		var h := r * gf.height * (0.65 + 0.35 * sin(theta + k * 1.7)) * (1.0 - absf(u) * 0.45)
-		var base := foot + Vector2(u * r * 0.85, 0)
-		var tip := base + Vector2(sin(theta * 0.6 + k) * r * gf.width * 0.8, -h)
-		assert_vector(pts[1 + GhostFire.RING + k * 6 + 1]).is_equal_approx(tip, Vector2.ONE * 0.05)
+		var tip := foot + Vector2(u * r * 0.85 + sin(theta * 0.6 + k) * r * gf.width * 0.8, -h * GhostFire.TIP_K)
+		var top := (pts[4 + k * pair + pair - 2] + pts[4 + k * pair + pair - 1]) * 0.5
+		assert_vector(top).is_equal_approx(tip, Vector2.ONE * 0.05)
+		assert_float(pts[4 + k * pair].y).is_greater(foot.y)  # 뿌리는 발 아래
 	assert_int(GhostFire.frame_of(theta + GhostFire.CYCLE + 0.001)).is_equal(17)
 	var again := gf.build_mesh([[foot, r, Color.WHITE, 0.0], [foot, r, Color.RED, 0.0], [foot, r, Color.WHITE, 0.0]], 0.0)
 	var order := (again[2] as PackedInt32Array).duplicate()
 	order.sort()
 	assert_int(order[order.size() - 1]).is_equal((again[0] as PackedVector2Array).size() - 1)
-
 
 
 func test_elite_fire_color_overrides_only_the_foot_fire() -> void:
@@ -107,3 +112,20 @@ func test_new_elites_have_faction_fire_and_presence() -> void:
 		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_float(d.fire_color.a).override_failure_message(id).is_greater(0.0)
 		assert_float(d.ghost_fire_scale).override_failure_message(id).is_equal(1.6)
+
+
+## 12-22: 기마는 말굽 바닥선에 (잰 값이 모두 있고, 예전 보병 자리 0.55r보다 아래).
+func test_mount_fire_sits_on_hoof_line() -> void:
+	for id in EnemyMotionData.get_default().mount_ids:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_bool(is_nan(StrideTable.get_default().foot_of(d.sprite_sheet))).override_failure_message(id).is_false()
+		var e: Enemy = ENEMY_SCENE.instantiate()
+		e.data = d
+		add_child(auto_free(e))
+		await get_tree().process_frame
+		assert_float(GhostFire.foot_y(e)).override_failure_message(id).is_greater(e.body_radius * 0.55)
+	var foot: Enemy = ENEMY_SCENE.instantiate()
+	foot.data = load("res://data/enemies/waegun_soldier.tres")
+	add_child(auto_free(foot))
+	await get_tree().process_frame
+	assert_float(GhostFire.foot_y(foot)).is_equal_approx(foot.body_radius * 0.55, 0.001)  # 보병은 그대로

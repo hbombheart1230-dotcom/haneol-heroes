@@ -24,6 +24,10 @@ var facing: Vector2
 var cycle: FormationCycle
 ## 무리 차례 사격 (FormationData.fire_groups): 뒤 무리를 늦춰 둔다.
 var volley := FormationVolley.new()
+## 북에 맞춤 (FormationData.on_drum).
+var drum := FormationDrum.new()
+## 지금 겨눔이 북 첫 박에 함께 시작한 것인가 (예고를 한 덩어리로, VolleyFan).
+var together := false
 ## 자리 번호 → 적 (비면 null).
 var members: Array = []
 var _joined := 0
@@ -130,6 +134,7 @@ func tick(delta: float) -> void:
 		return
 	var player := MetaRef.valid(spawner.target if spawner else null) as Node2D
 	FormationWalkIn.latch_hold(self)
+	drum.tick(self, player as Player)
 	var walk_in := walk.active(self, player)
 	walk.speed = 0.0
 	var arrived := _move_anchor(delta, player, walk_in)
@@ -140,10 +145,10 @@ func tick(delta: float) -> void:
 		_face(player.global_position)
 	if cycle.entered == FormationCycle.Phase.AIM:
 		_aim_wait = 0.0
-		if not volley_blocked():
+		if not drum.holds(self) and not volley_blocked():
 			_aim_all(player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and _aiming.is_empty():
-		if not volley_blocked():  # 다른 대형 일제 사격과 엇갈릴 때까지는 기다림도 세지 않는다
+		if not drum.holds(self) and not volley_blocked():  # 다른 대형 일제 사격과 엇갈릴 때까지는 기다림도 세지 않는다
 			_aim_wait += delta
 			_aim_all(player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and volley.pending():  # 뒤 무리 차례를 기다리는 중 (앞 무리가 다 쏘았어도)
@@ -152,6 +157,7 @@ func tick(delta: float) -> void:
 			return not is_instance_valid(e) or (e as Enemy).attack.state != EnemyAttack.State.WINDUP):
 		fired.emit(_aiming)
 		_aiming = []
+		together = false
 		cycle.aim_done()
 	if cycle.entered != -1:
 		phase_changed.emit(cycle.entered)
@@ -251,6 +257,36 @@ func _aim_all(player: Player) -> void:
 	aimed.emit(_aiming)
 
 
+func is_aiming() -> bool:
+	return not _aiming.is_empty() or volley.pending()
+
+
+## 북 첫 박: 겨눌 수 있는 사람 모두 같은 순간 (무리 차례 없이). 아무도 못 겨누면 false (제 차례를 이어 간다).
+func aim_together(player: Player) -> bool:
+	if player == null or player.is_dead():
+		return false
+	for e: Enemy in alive():
+		if why_not(e) == "" and e.attack.begin_windup(e.global_position, player):
+			_aiming.append(e)
+	if _aiming.is_empty():
+		return false
+	together = true
+	cycle.aim_now()
+	aimed_at = EnemyAttack.now_sec()
+	EnemyActions.play_sfx((_aiming[0] as Enemy).attack.data, true)
+	aimed.emit(_aiming)
+	return true
+
+
+## 겨눔·늦춘 무리를 버리고 장전부터 (북이 끊김).
+func break_aim() -> void:
+	_aiming = []
+	together = false
+	volley.clear()
+	cycle.aim_now()
+	cycle.aim_done()
+
+
 ## 늦춘 무리 차례: 아직 겨눌 수 있는 사람만 겨눔 시작 (예고 소리·무리 소리 한 번).
 func _aim_late(list: Array, player: Player) -> void:
 	if player == null or player.is_dead():
@@ -270,7 +306,7 @@ func _aim_late(list: Array, player: Player) -> void:
 
 
 func _group_sfx() -> void:
-	if data.group_sfx != &"" and Feedback.instance:
+	if data.group_sfx != &"" and Feedback.instance and not drum.mutes():
 		Feedback.instance.play(data.group_sfx, 0.0)
 
 

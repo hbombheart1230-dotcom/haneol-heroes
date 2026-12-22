@@ -18,3 +18,5 @@ halt_time = 0.35
 reload_time = 2.4
 form_time = 0.5
 xp_mult = 0.45
+; 북 신호수·등불 무사의 북 첫 박에 같이 겨누고 마지막 박에 쏨 (한산과 같은 길, 메인 12-22)
+on_drum = true

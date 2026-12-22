@@ -42,6 +42,12 @@ func tick(delta: float, arrived: bool = false, ready: bool = true, walk_in: bool
 				_go(Phase.MOVE, data.move_time)
 
 
+## 바깥이 이미 겨눔을 시작했다 (북 첫 박, FormationDrum): 걷기·멈춤을 건너뛰어 겨눔 단계로.
+func aim_now() -> void:
+	phase = Phase.AIM
+	left = 0.0
+
+
 ## 모두 쐈다 (또는 겨눌 사람이 없다): 장전으로.
 func aim_done() -> void:
 	if phase == Phase.AIM:
