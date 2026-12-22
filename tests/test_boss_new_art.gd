@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 const NEW_ART := {
 	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_crescent.png": "구루시마 뱃칼 초승달",
-	"res://assets/vfx/enemy/waki/wind/wind_fan.png": "와키 3연 베기 부채",
+	"res://assets/vfx/enemy/waki/wind/wind_fan.png": "와키 부채바람 세 자락 부채",
 	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_cannon.png": "구루시마 화포 그을음",
 	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_whirl.png": "구루시마 물때 회오리",
 	"res://assets/vfx/enemy/waki/wind/wind_gale.png": "와키 칼바람 고리",
@@ -32,7 +32,7 @@ const WAKI_SWAP := {
 }
 
 
-## 와키 3연 베기: 옛 초승달(본 + 메아리 겹)은 뺀다 — 부채 칼바람 한 획만 (12-22 사용자 승인 23, 크게 멈춘 먹 초승달 대신).
+## 와키 부채바람 세 자락: 옛 초승달(본 + 메아리 겹)은 뺀다 — 부채 칼바람 한 획만 (12-22 사용자 승인 23, 크게 멈춘 먹 초승달 대신).
 func test_waki_slash_crescent_removed() -> void:
 	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
 	var src: SkillVfxData = fx.strike[3]
@@ -144,7 +144,7 @@ func test_new_art_weight_layers() -> void:
 			assert_int(src.decal_layers).is_equal(0)  # 원본은 그대로
 			assert_float(src.ink_shadow.a).is_equal_approx(0.4, 0.001)
 			seen += 1
-		assert_int(seen).override_failure_message(p).is_equal(4)  # 구루시마 뱃칼·와키 3연 베기 초승달은 뺌 (12-22)
+		assert_int(seen).override_failure_message(p).is_equal(4)  # 구루시마 뱃칼·와키 부채바람 세 자락 초승달은 뺌 (12-22)
 
 
 ## 12-22 효과 볼륨: 크기·시간 배율 — 열쇠 있는 그림만, 없는 세트는 그대로.

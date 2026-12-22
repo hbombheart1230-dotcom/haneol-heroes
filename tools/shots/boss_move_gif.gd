@@ -27,7 +27,7 @@ func _run() -> void:
 		var k := key.trim_suffix("3") if k3 else key
 		names.append(String(KEYS.get(k, k)))
 		late.append(1 if k3 else 0)
-	var dists := (a[4] if a.size() > 4 else "210+260+300").split("+")  # 기술마다 거리 (3연 베기는 발동 거리 220 안)
+	var dists := (a[4] if a.size() > 4 else "210+260+300").split("+")  # 기술마다 거리 (부채바람 세 자락는 발동 거리 220 안)
 	var dist := float(dists[0])
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()

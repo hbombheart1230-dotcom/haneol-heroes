@@ -60,8 +60,8 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		if d.fit_edge:
 			fx.width = minf(fx.width, p_radius * 0.5 / maxf(d.grow, 1.0))
 			fx.radius = p_radius - fx.width * maxf(d.grow, 1.0) * 0.5
-		if d.cone_from > 0.0:
-			fx.spiral_in = d.cone_from
+		if d.edge_arc:
+			fx.spiral_in = 1.0
 			fx.spiral_out = 1.0
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
@@ -167,6 +167,11 @@ func tip() -> float:
 	return StrokeReveal.progress(age(), data.draw_on)
 
 
+## 꼬리가 간 몫 (tail_chase만큼 늦게 앞끝을 뒤쫓음, 0이면 제자리).
+func tail() -> float:
+	return StrokeReveal.progress(age() - data.tail_chase, data.draw_on) if data.tail_chase > 0.0 else 0.0
+
+
 ## 굵기 배율 (그어지는 동안 1.0 → grow, 칼 닿은 박자(태어난 때)부터 마를 때까지 thin_to로 가늘어짐).
 func swell() -> float:
 	var s0 := data.start_age()
@@ -195,8 +200,7 @@ func point(p: float) -> Vector2:
 ## 부채 호 위의 자리 (straighten 전).
 func _arc(p: float) -> Vector2:
 	var a := dir.angle() + shift + moved(p) + side * lerpf(-half, half, p)
-	var k := 1.0 - pow(1.0 - p, 3.0) if data and data.cone_from > 0.0 else p  # 부채에서 나와 곧 판정 끝으로 (와키 12-22)
-	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, k)
+	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p)
 
 
 ## 영웅 둘레 굵기 배율: clear_r 안은 clear_k, 그 바깥 1.5배까지 부드럽게 1로 (hero_at = INF면 1).
@@ -238,7 +242,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var h := tip()
-	if h <= 0.001:
+	var h0 := tail()
+	if h - h0 <= 0.001:
 		return
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
@@ -249,7 +254,7 @@ func _draw() -> void:
 	var hero_at := to_local(hero.global_position) if is_instance_valid(hero) else Vector2.INF
 	for i in SEGS + 1:
 		var u := float(i) / SEGS
-		var q := h * u
+		var q := lerpf(h0, h, u)
 		var at := point(q)
 		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 		var n := Vector2(-tan.y, tan.x) * side

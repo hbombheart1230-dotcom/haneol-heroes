@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 와키 부채 칼바람 (12-22 사용자 승인, 시험판 23): 3연 베기를 왼손 부채로 휘두르고, 바람 한 획이 부채 끝에서 나와 판정 부채를 쓸고 사라진다.
+## 와키 부채 칼바람 (12-22 사용자 승인, 시험판 23): 부채바람 세 자락를 왼손 부채로 휘두르고, 바람 한 획이 부채 끝에서 나와 판정 부채를 쓸고 사라진다.
 ## 판정·박자·예고 값은 그대로 (test_dodge_band_ch1·test_boss_grade_waki가 지킴).
 
 const FANS := ["l1_fan", "l1_fan2"]
@@ -59,8 +59,8 @@ func test_windup_never_holds() -> void:
 		assert_float(last).is_equal_approx(float(times[s]), 0.001)
 
 
-## 바람 획: 0.35초 안, 바깥 끝 = 판정 끝을 안 넘고, 몸 가까이(부채)에서 시작.
-func test_stroke_from_fan_to_hit_edge() -> void:
+## 바람 획: 0.35초 안, 바깥 끝 = 판정 끝(0.95~1.0배) 내내, 시작 각에서 끝 각까지, 꼬리가 뒤쫓아 한 자리에 서지 않는다.
+func test_stroke_sweeps_hit_edge() -> void:
 	var s := (load("res://data/vfx/element/waki_wind.tres") as BossElementSet).cone
 	assert_float(s.life() - s.start_age()).is_less_equal(0.35)
 	var parent: Node2D = auto_free(Node2D.new())
@@ -68,11 +68,18 @@ func test_stroke_from_fan_to_hit_edge() -> void:
 	for d in _combo():
 		var fx := ElementStrokeFx.cone(parent, s, Vector2.ZERO, Vector2.DOWN, d.radius, d.angle_degrees, float(d.sweep_side), 3)
 		assert_int(fx.size()).is_equal(1)
-		assert_float(fx[0].point(0.0).length()).is_less(d.radius * 0.5)
+		var half := deg_to_rad(d.angle_degrees) * 0.5
 		for i in 11:
-			assert_float(fx[0].point(i / 10.0).length() + fx[0].width * s.grow * 0.5).is_less_equal(d.radius + 0.5)
-		# 아래를 볼 때 적의 왼쪽 = 화면 오른쪽: 1이면 거기서 시작
-		assert_float(signf(fx[0].point(0.0).x)).is_equal(float(d.sweep_side))
+			var at := fx[0].point(i / 10.0)
+			assert_float((at.length() + fx[0].width * s.grow * 0.5) / d.radius).is_between(0.95, 1.001)
+			assert_float(Vector2.DOWN.angle_to(at)).is_equal_approx(float(d.sweep_side) * lerpf(-half, half, i / 10.0), 0.01)
+		fx[0]._t = s.start_age()
+		assert_float(fx[0].tail()).is_equal(0.0)
+		fx[0]._t = s.draw_on
+		assert_float(fx[0].tip()).is_equal_approx(1.0, 0.001)
+		assert_float(fx[0].tail()).is_greater(0.5)
+		fx[0]._t = s.life()
+		assert_float(fx[0].tail()).is_equal_approx(1.0, 0.001)
 
 
 ## 모여드는 바람: 예고 끝까지 하나씩, 마지막 줄도 치기 전에 마르고, 예고가 끊기면 남은 줄은 안 나온다.
@@ -95,7 +102,7 @@ func test_gather_runs_through_windup() -> void:
 	assert_bool(lines[-1].called_off()).is_true()
 
 
-## 획은 하나: 3연 베기엔 칼끝 띠도, 친 뒤 바닥 소용돌이도 없다 (다른 기술은 그대로).
+## 획은 하나: 부채바람 세 자락엔 칼끝 띠도, 친 뒤 바닥 소용돌이도 없다 (다른 기술은 그대로).
 func test_only_one_stroke() -> void:
 	var c: Dictionary = (load(BladeTrailFx.PATH) as BladeTrailData).enemies["waegun_commander"]
 	var t: EnemyBladeTrail = auto_free(EnemyBladeTrail.new())

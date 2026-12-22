@@ -1,7 +1,7 @@
 class_name BossMoveTally
 extends RefCounted
 ## 대장 기술별 셈 (메인 12-14): 판 끝에 한 줄 — [boss-moves] <누구> <우두머리> name=<기술> starts=<쓰기 시작> hits=<쓰기 마침> chained=<같은 수 연속> blows=<모든 타> land=<맞힌 쓰기> | ...
-## 이어치기(follow_up 사슬, 예: 3연 베기)는 한 번 쓴 것: 첫 타 예고만 starts·hits·chained에 들고, 뒤따르는 타는 blows에만.
+## 이어치기(follow_up 사슬, 예: 부채바람 세 자락)는 한 번 쓴 것: 첫 타 예고만 starts·hits·chained에 들고, 뒤따르는 타는 blows에만.
 ##   starts  첫 타 예고(WINDUP)를 시작한 횟수 (예고 중 다른 수로 바뀐 것도 새 시작). 이어치기 여부는 예고 시작 때 a.is_chain_hit()로 적어 둔다
 ##   hits    첫 타 예고를 끝까지 마치고 친 횟수 (EnemyAttack.strikes가 는 틱, 친 수 = last_struck) — 끊긴 예고는 안 셈
 ##   chained 친 수(첫 타)가 바로 앞에 쓴 수와 같은 기술이었던 횟수 (우두머리가 같은 수를 두 번 연달아 고름)

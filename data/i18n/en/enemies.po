@@ -1317,8 +1317,8 @@ msgid "군기 꽂기"
 msgstr "Banner Strike"
 
 #: data/enemies/waegun_commander.tres (와키자카 ① 기본기, 도감용, 메인 12-13)
-msgid "3연 베기"
-msgstr "Triple Cut"
+msgid "부채바람 세 자락"
+msgstr "Three Fan Gusts"
 
 #: data/enemies/waegun_commander.tres (와키자카 ② 거리 기술, 도감용, 메인 12-13)
 msgid "갈고리 당기기"

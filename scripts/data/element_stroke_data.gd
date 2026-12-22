@@ -26,8 +26,10 @@ extends Resource
 @export var under_bodies: bool = false
 ## 켜면 부채 획의 바깥 가장자리가 판정 끝에서 멈춘다: 다 굵어진 폭의 반만큼 안으로 (구루시마 뱃칼 12-22). 폭은 반지름의 절반까지. 끄면 radius_k대로.
 @export var fit_edge: bool = false
-## 0보다 크면 부채 획이 이 몫의 반지름(몸 가까이, 부채 끝)에서 시작해 판정 끝까지 나선으로 뻗는다 (와키 부채 칼바람 12-22). 0 = 지금대로.
-@export var cone_from: float = 0.0
+## 켜면 부채 획이 나선 없이 판정 바깥 끝을 고르게 따라간다 (fit_edge와 함께, 와키 부채바람 12-22). 끄면 지금대로.
+@export var edge_arc: bool = false
+## 0보다 크면 꼬리가 앞끝을 이 초만큼 늦게 뒤쫓는다: 획이 한 자리에 서지 않고 시작 각 → 끝 각으로 지나간다. 0 = 꼬리는 제자리.
+@export var tail_chase: float = 0.0
 ## 나올 때 이미 칠해진 몫 (칼 닿는 순간 획이 거의 다 보이게 — 순신 정점 붓 터짐 splash_start와 같은 뜻, Codex 12-20).
 @export var start_k: float = 0.0
 @export var hold: float = 0.14

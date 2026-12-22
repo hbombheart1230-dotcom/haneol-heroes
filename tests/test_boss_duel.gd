@@ -58,7 +58,7 @@ func _combo() -> Array[EnemyAttackData]:
 	var out: Array[EnemyAttackData] = []
 	var x: EnemyAttackData = null
 	for p: EnemyAttackData in BOSS.patterns:
-		if p.resource_name == "duel_combo1":  # 4기술 (12-13): 다가서기 예고 없이 3연 베기부터
+		if p.resource_name == "duel_combo1":  # 4기술 (12-13): 다가서기 예고 없이 부채바람 세 자락부터
 			x = p
 	while x:
 		out.append(x)
@@ -88,7 +88,7 @@ func test_ring_wider_and_stronger() -> void:
 
 func test_three_hit_combo_without_dash_in() -> void:
 	var c := _combo()
-	assert_int(c.size()).is_equal(3)  # 3연 베기 (다가서기 직선 예고 뺌, 메인 12-13 결정 1)
+	assert_int(c.size()).is_equal(3)  # 부채바람 세 자락 (다가서기 직선 예고 뺌, 메인 12-13 결정 1)
 	for p: EnemyAttackData in BOSS.patterns:
 		assert_bool(p.resource_name == "duel_dash").is_false()
 	var b := _boss()
@@ -96,7 +96,7 @@ func test_three_hit_combo_without_dash_in() -> void:
 	for i in range(0, 3):
 		var h := c[i]
 		assert_int(h.kind).is_equal(EnemyAttackData.Kind.CONE)
-		assert_str(h.move_name).is_equal("3연 베기")
+		assert_str(h.move_name).is_equal("부채바람 세 자락")
 		assert_float(h.windup).is_greater_equal(0.4)
 		assert_bool(h.chain_repeat).is_true()
 		assert_int(BossFrame.hit_damage(b, h, player)).is_equal(roundi(200 * h.frame_hp_frac))
@@ -109,7 +109,7 @@ func test_three_hit_combo_without_dash_in() -> void:
 	assert_int(BossFrame.hit_damage(u, c[2], player)).is_equal(BigHit.damage(u, c[2], player))  # 틀 없으면 몫 없음
 
 
-## 받아치기 신호는 3연 베기 셋째 (신호 쓸기를 ①에 합침, 메인 12-13).
+## 받아치기 신호는 부채바람 세 자락 셋째 (신호 쓸기를 ①에 합침, 메인 12-13).
 func test_counter_cue_on_third_cut() -> void:
 	var c := _combo()
 	assert_bool(c[2].counter_cue).is_true()
@@ -161,7 +161,7 @@ func test_presence_bump_picture_only() -> void:
 	var big := DUEL.presence_scale / DUEL.size_mult
 	assert_float(BossDuelPresence.scale_for(1.0, DUEL.size_mult, DUEL)).is_equal_approx(big, 0.001)
 	assert_float(BossDuelPresence.step(b, 0.05)).is_equal(1.0)  # 쉬는 중
-	a.data = _combo()[2]  # 받아치기 신호 (3연 베기 셋째, 12-13)
+	a.data = _combo()[2]  # 받아치기 신호 (부채바람 세 자락 셋째, 12-13)
 	a.state = EnemyAttack.State.WINDUP
 	assert_float(BossDuelPresence.step(b, 0.075)).is_between(1.01, big - 0.01)  # 커지는 중
 	assert_float(BossDuelPresence.step(b, 0.1)).is_equal_approx(big, 0.001)  # 0.15초에 다 큼

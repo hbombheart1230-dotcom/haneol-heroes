@@ -3,9 +3,9 @@
 ; 12-20 등급 맞춤 (메인 '세도 돼, 맞춰'): 군기 판정 180·획 75·머묾 0.2/0.4, 칼바람 획 160(판정 안 0.62)·머묾 0.3/0.4·갈래 +1·먹 알파 1, 갈고리 90, 예고 기운 60, 4단계 급 = 굵기 ×1.3(width_by_tier)·가루 +.
 ; 와키자카 바람 (12-20, 스위치 '대장 원소' 새로): 사임당 틀 — 판정 호를 따라 바람 칼날 붓 획이 그어지고(0.24초, 1-(1-k)²)
 ; 12-21 새 그림 5~10 (art_swap, 회색 명도 → waki_deep 띠로 물듦): 칼바람 고리 gale_ring → wind_gale (12시에서 시계 방향 330°), 군기 조각 flag_burst → wind_flagburst (안 → 밖),
-; 갈고리 띠 hook_band → wind_hookband (+x, 몸 쪽 굵게), 물림 hook_snap → wind_hookbite (세 획 둘레 결). 바람 줄·띠·베임(옛 wind_stroke·streaks·cut) → wind_band 한 장. 3연 베기 부채 먹 대비: 빛 0.1 → 0.05.
+; 갈고리 띠 hook_band → wind_hookband (+x, 몸 쪽 굵게), 물림 hook_snap → wind_hookbite (세 획 둘레 결). 바람 줄·띠·베임(옛 wind_stroke·streaks·cut) → wind_band 한 장. 부채바람 세 자락 부채 먹 대비: 빛 0.1 → 0.05.
 ; 12-21 무게: art_layers 켬 — 새 그림 본마다 겹 1·같은 모양 먹 그림자 Color(0.04,0.04,0.04) 알파 0.55·크기 1.05 (작은 조각 군기 조각·물림은 알파 0.45).
-; 3연 베기: 12-22 부채 칼바람 한 획 (Cone). 예고 기운(Gather): 예고 시작에 바람 줄 4(지옥·어려움 6)갈래가 바깥에서 몸으로 휘어 모임 (보라 고리 대신). 갈고리 당기기(Hook): 판정 띠를 따라 끝에서 몸 쪽으로 몰아치는 비백 바람 줄 2(지옥·어려움 3)가닥 (살짝 휨, +0에 반쯤) (갈고리 그림 그대로). 군기 꽂기(Flag): 꽂은 자리에서 바람 4(6)갈래가 휘어 쓸려 나감 (깃발 그림 그대로). 칼바람 쓸기(Ring): 둘레를 휘감는 먹 바람 칼날 3갈래(보통)·4갈래(어려움·지옥) 나선 draw-on + 머리마다 바람 베임.
+; 부채바람 세 자락: 12-22 부채 칼바람 한 획 (Cone). 예고 기운(Gather): 예고 시작에 바람 줄 4(지옥·어려움 6)갈래가 바깥에서 몸으로 휘어 모임 (보라 고리 대신). 갈고리 당기기(Hook): 판정 띠를 따라 끝에서 몸 쪽으로 몰아치는 비백 바람 줄 2(지옥·어려움 3)가닥 (살짝 휨, +0에 반쯤) (갈고리 그림 그대로). 군기 꽂기(Flag): 꽂은 자리에서 바람 4(6)갈래가 휘어 쓸려 나감 (깃발 그림 그대로). 칼바람 쓸기(Ring): 둘레를 휘감는 먹 바람 칼날 3갈래(보통)·4갈래(어려움·지옥) 나선 draw-on + 머리마다 바람 베임.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
@@ -59,22 +59,23 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 tint = Color(1, 1, 1, 1)
 
 [sub_resource type="Resource" id="Cone"]
-; 12-22 부채 칼바람 (사용자 승인 23): 부채꼴 베기 = 왼손 부채 끝에서 시작해 판정 부채를 휙 쓸고 가는 바람 한 획 (0.35초 안). 크게 멈춘 먹 초승달(wind_fan)·옆 채움·뒤 자국 대신.
+; 12-22 부채바람 세 자락 (사용자 승인 23): 부채꼴 베기 = 바람 한 획이 판정 부채의 바깥 끝을 따라 시작 각에서 끝 각까지 쓸고 지나감 (0.32초, 꼬리가 앞끝을 뒤쫓음). 크게 멈춘 먹 초승달(wind_fan)·옆 채움·뒤 자국 대신.
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_stroke")
-width_px = 140.0
+width_px = 95.0
 sweep_k = 1.0
-cone_from = 0.55
+edge_arc = true
+tail_chase = 0.1
 tail_w = 0.7
 tip_w = 0.6
 tint = Color(1, 1, 1, 0.95)
 grow = 1.0
 under_bodies = true
 fit_edge = true
-start_k = 0.5
-draw_on = 0.18
-hold = 0.05
-dry = 0.13
+start_k = 0.35
+draw_on = 0.22
+hold = 0.04
+dry = 0.06
 thin_to = 1.0
 strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
 echo_delay = 0.05

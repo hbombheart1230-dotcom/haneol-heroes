@@ -10,7 +10,7 @@ func test_combo_and_flag_radius_match_grade() -> void:
 	var e := load("res://data/enemies/waegun_commander.tres") as EnemyData
 	var combo: EnemyAttackData
 	for p: EnemyAttackData in e.patterns:
-		if p and p.move_name == "3연 베기":
+		if p and p.move_name == "부채바람 세 자락":
 			combo = p
 			break
 	assert_object(combo).is_not_null()
