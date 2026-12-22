@@ -64,7 +64,7 @@ static func _shoot_due(e: Enemy) -> void:
 	a.direction = (p.global_position - from).normalized()
 	a.setup(p, from, d.shot)
 	a.shooter = e
-	a.volley_key = "pilsal_answer_%d_%d" % [e.get_instance_id(), n]  # 발마다 따로 (되받기 상한에 안 걸리게)
+	a.volley_key = "pilsal_answer_%d_%d" % [e.get_instance_id(), roundi(EnemyAttack.now_sec() * 1000.0)]  # 발마다 따로: 남은 발 수로 지었더니 셋째 필살부터 같은 열쇠가 되받기 상한에 걸려 안 튕겼다
 	a.visual_scale = d.shot_scale
 	a.low_from = d.reflect_min_px
 	a.set_meta(BossPilsalAnswer.SHOT, true)

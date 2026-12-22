@@ -97,6 +97,31 @@ func test_the_arrow_passes_over_a_hero_beside_the_boss() -> void:
 	assert_bool(a.evaded).is_true()
 
 
+## 필살이 거듭돼도 화살마다 열쇠가 다르다 (같으면 되받기 상한 둘에 걸려 셋째 필살부터 안 튕김).
+func test_later_finishers_can_still_be_returned() -> void:
+	var r := _boss_with_hero()
+	var e: Enemy = r[2]
+	var t := [100.0]
+	EnemyAttack.clock = func() -> float: return t[0]
+	var keys := {}
+	var shots := 0
+	for k in 4:
+		e.set_meta(BossPilsalAnswer.UNTIL, t[0] + 6.0)
+		PilsalReflectAnswer.start(e, _d())
+		for i in 60:
+			t[0] += 0.1
+			PilsalReflectAnswer.tick(e)
+		for c in r[1].get_children():
+			if c is EnemyArrow:
+				keys[(c as EnemyArrow).volley_key] = true
+				shots += 1
+				c.free()
+		BossPilsalAnswer.clear(e)
+	EnemyAttack.clock = Callable()
+	assert_int(shots).is_equal(16)
+	assert_int(keys.size()).is_equal(16)
+
+
 ## 넷째 화살도 창 안에 닿아 되돌아간다 (400px 날아옴), 필요한 수보다 늘 하나 넘게 쏜다.
 func test_every_arrow_fits_in_the_window() -> void:
 	var d := _d()
