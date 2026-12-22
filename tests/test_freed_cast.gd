@@ -17,7 +17,6 @@ const CHECKED := [
 	["scripts/combat/orbit_glyphs.gd", "follow as Enemy if follow and is_instance_valid(follow)", 1],
 	["scripts/art/live3d/live3d_library.gd", "[0] as Skeleton3D", 1],
 	["scripts/combat/formation_brain.gd", "(left[i] as Enemy)", 1],
-	["scripts/combat/formation_brain.gd", "(_aiming[0] as Enemy)", 1],
 	["scripts/combat/formation_rout.gd", "as Enemy", 5],
 	["scripts/fx/frenzy_freeze.gd", "(p[0] as Node)", 1],
 	["scripts/heroes/shin_saimdang/critter_skill.gd", "(mine[i] as SummonCritter)", 1],
