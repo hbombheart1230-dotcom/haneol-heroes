@@ -39,7 +39,9 @@ func test_three_levels_default_normal() -> void:
 	assert_int(SET.levels.size()).is_equal(3)
 	assert_str(String(SET.pick.id)).is_equal("normal")
 	assert_bool(SET.pick.plain()).is_true()
-	assert_str(String(SET.toggle_id)).is_equal("boss_speed")
+	assert_str(String(SET.toggle_id)).is_equal("boss_speed_pre")  # 12-22 광폭 전 빠르기 (새 id)
+	assert_str(String(SET.toggle_after)).is_equal("boss_speed_post")
+	assert_str(String(SET.pick_after.id)).is_equal("vfast")
 
 
 func test_normal_is_untouched() -> void:
@@ -93,7 +95,7 @@ func test_original_resource_untouched() -> void:
 func test_toggle_listed() -> void:
 	var found := false
 	for it in TestToggles.items():
-		if String(it.get("id", "")) == "boss_speed":
+		if String(it.get("id", "")) == "boss_speed_pre":
 			found = true
 			assert_int(int(it.get("default", -1))).is_equal(0)
 			assert_int((it.get("values", []) as Array).size()).is_equal(3)
@@ -146,6 +148,7 @@ func test_tune_table_entries_are_bosses_no_windup() -> void:
 func test_apply_uses_tune_then_level() -> void:
 	var n := SET.duplicate() as BossSpeedSet
 	n.pick = _lv("normal")
+	n.pick_after = null  # 광폭 뒤 표시 없이 (그 길은 test_boss_speed_after)
 	n.toggle_id = &""
 	BossSpeed.set_override = n
 	var v := BossSpeed.tune_of(WAKI)

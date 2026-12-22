@@ -74,6 +74,7 @@ static func _want(d: EnemyData, level: String) -> EnemyData:
 
 func _spawn(d: EnemyData) -> Enemy:
 	sp.boss_data = BossSpeed.apply(d)
+	sp.boss_spawned_once = false  # 조합마다 새 대장 (게임 길 그대로 spawn_boss)
 	var e := sp.spawn_boss()
 	e.set_physics_process(false)
 	e.phase_invuln = 0.0
