@@ -51,6 +51,7 @@ func _unblock(path: String) -> void:
 func _store_owned() -> bool:
 	var c := ConfigFile.new()
 	assert_int(c.load(PurchaseStore.path(GameSettings.settings_path))).is_equal(OK)
+	assert_bool(c.has_section_key("store", "owned")).is_true()
 	return bool(c.get_value("store", "owned", false))
 
 
@@ -153,6 +154,7 @@ func test_failed_refund_write_does_not_resurrect_ownership() -> void:
 	_block(tmp)
 	GameSettings.full_unlocked = false
 	PurchaseStore.source = ""
+	GameSettings.save_blocked = true  # 진행을 못 읽은 실행: 구매 파일만 쓰는 길
 	assert_int(GameSettings.save_settings()).is_not_equal(OK)
 	GameSettings.load_settings()
 	assert_bool(GameSettings.full_unlocked).is_false()
@@ -186,4 +188,32 @@ func test_unreadable_temp_with_broken_main_is_io_error() -> void:
 	assert_int(SafeConfig.read(path)[1]).is_equal(SafeConfig.Loaded.IO_ERROR)
 	assert_bool(FileAccess.file_exists(path)).is_true()
 	assert_bool(FileAccess.file_exists(SafeConfig.corrupt_path(path))).is_false()
+
+
+## Codex 12-22 2차: 백업을 못 읽어도 확인된 임시 파일이 있으면 그것을 쓴다.
+func test_checked_temp_wins_over_unreadable_backup() -> void:
+	var path := GameSettings.settings_path
+	var c := ConfigFile.new()
+	c.set_value("game", "n", 3)
+	assert_int(SafeConfig.save(c, path)).is_equal(OK)
+	DirAccess.rename_absolute(path, SafeConfig.tmp_path(path))
+	_block(SafeConfig.backup_path(path))
+	var got := SafeConfig.read(path)
+	assert_int(got[1]).is_equal(SafeConfig.Loaded.FROM_TMP)
+	assert_int((got[0] as ConfigFile).get_value("game", "n", 0)).is_equal(3)
+	_unblock(SafeConfig.backup_path(path))
+
+
+## 쓰지 못한 구매 값은 그 저장 경로에만 다시 쓴다 (다른 경로의 산 것을 덮지 않는다).
+func test_pending_purchase_value_stays_with_its_path() -> void:
+	var a := GameSettings.settings_path
+	var b := a.get_basename() + "_b.cfg"
+	PurchaseStore.source = PurchaseStore.SOURCE_PLAY
+	assert_int(PurchaseStore.save(b, true)).is_equal(OK)
+	_block(SafeConfig.tmp_path(PurchaseStore.path(a)))
+	assert_int(PurchaseStore.save(a, false)).is_not_equal(OK)
+	assert_bool(PurchaseStore.load_state(b, null, false, true)).is_true()
+	_unblock(SafeConfig.tmp_path(PurchaseStore.path(a)))
+	SafeConfig.remove_all(PurchaseStore.path(b))
+	PurchaseStore.pending_owned = null
 
