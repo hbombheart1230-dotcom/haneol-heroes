@@ -10,6 +10,8 @@ var recalled: int = 0
 var rolled: int = 0
 ## 지금 바퀴 (SurvivalSpawn, 재기 줄·기록: 몇 바퀴).
 var at_round: int = -1
+## 고를 패가 처음 바닥난 판 시각 (초, 다 익힘). 아직이면 -1.
+var cards_done_at: float = -1.0
 ## 측정 (BenchLoop): 세우기(instantiate·add_child) 걸린 시간 합·최대 (마이크로초), 이번 프레임 몫.
 var spawn_us: int = 0
 var spawn_us_max: int = 0

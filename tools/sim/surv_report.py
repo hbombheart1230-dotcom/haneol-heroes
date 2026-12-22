@@ -4,7 +4,7 @@
 import json, re, sys, statistics, pathlib
 
 SURV = re.compile(r"\[vs-surv\] hero (\S+) seed (\d+) miss (\d+) result (\S+) survived ([\d.]+) killed (-?\d+) spawned (-?\d+) "
-                  r"recalled (-?\d+) level (\d+) lv6 (\d+) lv8 (\d+) filler (\d+) round (\d+) hp ([\d.]+) dmg ([\d.]+) spd ([\d.]+)")
+                  r"recalled (-?\d+) level (\d+) lv6 (\d+) lv8 (\d+) filler (\d+) round (\d+) hp ([\d.]+) dmg ([\d.]+) spd ([\d.]+)(?: healed (\d+) maxhp (\d+) cards_done (-?[\d.]+))?")
 LV = re.compile(r"\[vs-surv-lv\] hero (\S+) seed (\d+) miss \d+: ([\d,]*)")
 DIAG = re.compile(r"\[vs-surv-diag\] hero (\S+) seed (\d+) miss \d+: aim_miss (\d+)/(\d+) near_dist (\d+) crowded ([\d.]+)")
 HITS = re.compile(r"\[vs-surv-hits\] hero (\S+) seed (\d+) miss \d+: (\{.*\})")
@@ -30,7 +30,8 @@ def main():
     games, lvs, diag, hits = {}, {}, {}, {}
     for ln in lines(sys.argv[1:]):
         if m := SURV.search(ln):
-            games.setdefault(m[1], []).append(dict(res=m[4], t=float(m[5]), kill=int(m[6]), lv=int(m[9]), lv6=int(m[10]), lv8=int(m[11]), fill=int(m[12]), rnd=int(m[13]), hp=float(m[14]), dmg=float(m[15]), spd=float(m[16])))
+            games.setdefault(m[1], []).append(dict(res=m[4], t=float(m[5]), kill=int(m[6]), lv=int(m[9]), lv6=int(m[10]), lv8=int(m[11]), fill=int(m[12]), rnd=int(m[13]), hp=float(m[14]), dmg=float(m[15]), spd=float(m[16]),
+                heal=int(m[17] or 0), maxhp=int(m[18] or 0), done=float(m[19] or -1)))
         elif m := LV.search(ln):
             ts = [float(x) for x in m[3].split(",") if x]
             lvs.setdefault(m[1], []).extend(b - a for a, b in zip([0.0] + ts, ts) if b <= 480)
@@ -41,8 +42,8 @@ def main():
             h = hits.setdefault(m[1], {})
             for k, v in json.loads(m[3]).items():
                 h[k] = h.get(k, 0) + v
-    print("| 영웅 | 판 | 가운데 | 25%~75% | 가장 긴 판 | 2분 전 짐 | 40분 안 끝남 | 끝난 바퀴 가운데 (체력·공격·속도 배율) | 가장 먼 바퀴 | 끝 경지 가운데 | 카드 간격 (8분까지) | 바닥난 패 |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| 영웅 | 판 | 가운데 | 25%~75% | 가장 긴 판 | 2분 전 짐 | 40분 안 끝남 | 끝난 바퀴 가운데 (체력·공격·속도 배율) | 가장 먼 바퀴 | 끝 경지 가운데 | 카드 간격 (8분까지) | 바닥난 패 | 회복 (최대 체력 배, 가운데) | 다 익힘 (가운데, 판 수) |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for hero, xs in sorted(games.items()):
         xs.sort(key=lambda x: x["t"])
         ts = [x["t"] for x in xs]
@@ -51,11 +52,14 @@ def main():
         mid = xs[n // 2]
         far = max(xs, key=lambda x: x["rnd"])
         gaps = lvs.get(hero, [])
-        print("| %s | %d | %s | %s~%s | %s | %d%% | %d | %d (×%.1f ×%.2f ×%.2f) | %d | %d | %s | %d |" % (
+        hx = [x["heal"] / x["maxhp"] for x in xs if x.get("maxhp")]
+        dn = sorted(x["done"] for x in xs if x.get("done", -1) >= 0)
+        print("| %s | %d | %s | %s~%s | %s | %d%% | %d | %d (×%.1f ×%.2f ×%.2f) | %d | %d | %s | %d | %s | %s |" % (
             hero, n, mm(statistics.median(ts)), mm(q[0]), mm(q[2]), mm(ts[-1]),
             round(100 * sum(1 for t in ts if t < 120) / n), sum(1 for x in xs if x["res"] == "TIMEOUT"),
             mid["rnd"], mid["hp"], mid["dmg"], mid["spd"], far["rnd"], statistics.median(x["lv"] for x in xs),
-            "%.0f초" % statistics.median(gaps) if gaps else "-", sum(x["fill"] for x in xs)))
+            "%.0f초" % statistics.median(gaps) if gaps else "-", sum(x["fill"] for x in xs),
+            "×%.1f" % statistics.median(hx) if hx else "-", "%s (%d)" % (mm(statistics.median(dn)), len(dn)) if dn else "- (0)"))
     print()
     print("| 영웅 | 겨눔 놓침 (곁에 적 있을 때) | 가까운 적 거리 중앙 | 둘러싸임 (3+ 곁) | 진 판 피해 위 셋 (적 id:공격) |")
     print("|---|---|---|---|---|")

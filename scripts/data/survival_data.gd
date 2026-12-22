@@ -20,6 +20,10 @@ extends Resource
 @export var recall_beyond: float = 1.0
 @export var recall_per_tick: int = 3
 
+## 경지 오를 때 회복 몫 (판 기본 LevelRules.level_heal 대신). 사용자: 끝없는 싸움은 회복 없음 → 0.
+## 약초 꾸러미(기본 보상 패)도 이 모드엔 없다 (RunOffers). 영웅 고유 회복(사임당 매화 반격·광개토 되찾기)은 그대로.
+@export var level_heal: float = 0.0
+
 @export_group("바퀴")
 ## 한 바퀴 길이 (초)와 끝의 숨 고르기 (새 졸병 없음, 줄은 그대로).
 @export var round_time: float = 75.0

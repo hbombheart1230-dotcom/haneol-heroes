@@ -87,3 +87,7 @@ func test_pool_covers_four_chapters() -> void:
 	assert_int(d.pool.size()).is_greater_equal(30)
 	assert_int(d.formations.size()).is_greater_equal(10)
 	assert_int(d.easy_pool.size()).is_equal(4)
+
+
+func test_no_heal_in_this_mode() -> void:
+	assert_float(_data().level_heal).is_equal(0.0)

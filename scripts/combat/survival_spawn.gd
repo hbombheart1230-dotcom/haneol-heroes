@@ -32,6 +32,19 @@ static func setup(sp: EnemySpawner, d: SurvivalData, run_seed: int) -> void:
 		sp.max_alive = cap_of(d)
 
 
+## 이 판이 끝없는 싸움인지 (Main: 생성기에 줄이 있으면).
+static func on(m: Node) -> bool:
+	var sp: EnemySpawner = m.get("spawner") if m else null
+	return sp != null and sp.survival != null
+
+
+## 패 고르기 (RunOffers): 고를 패가 처음 바닥난 시각을 줄에 적는다 (다 익힘 — 기록·시뮬).
+static func note_cards(m: Node, empty: bool) -> void:
+	var q: SurvivalQueue = m.spawner.survival
+	if empty and q.cards_done_at < 0.0:
+		q.cards_done_at = m.spawner.elapsed
+
+
 static func cap_of(d: SurvivalData) -> int:
 	return bench_cap if bench_cap > 0 else d.cap
 
