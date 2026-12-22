@@ -17,24 +17,14 @@ extends Node2D
 @export var shader: Shader = preload("res://shaders/foot_fire.gdshader")
 ## 혀 띠 반폭 (몸 반지름 배율; 그림 속 붓 획은 띠 폭의 절반쯤), 혀 불투명·번짐 불투명 (진영색 알파 배율).
 @export var tongue_half: float = 0.3
-@export var tongue_alpha: float = 0.9
+@export var tongue_alpha: float = 0.75
 @export var pool_alpha: float = 0.25
-## 혀 뿌리 벌림 (불 너비 배율, 예전 0.85)·바깥 혀 밖으로 기울기: 몸 아래 층이라 발 폭 안쪽 혀는 다리에 가린다 → 발 양옆으로 (12-22).
-@export var spread: float = 1.2
-@export var lean: float = 0.3
-## 가장자리 혀 높이 (예전 -0.45 = 가운데가 높다). 몸 아래 층에서는 가운데 혀가 몸에 가리므로 바깥 혀를 높게 (12-22 '라').
-@export var edge_lift: float = 0.25
-## 불 너비를 그려진 몸 폭에 맞춘다 (12-22 '라'): 너비 = 그림 반폭(몸 반지름 × 그림 배율) × body_wide, 기마는 × mount_wide (말 앞뒤·양옆).
-## 높이는 등급 크기(반지름 × 불 배율) 그대로라 정예 < 중장. 너비는 등급 크기 × wide_cap까지만 (이웃 불과 이어져 띠가 되지 않게). 0 = 끔.
-@export var body_wide: float = 1.0
-@export var mount_wide: float = 1.6
-@export var wide_cap: float = 1.6
 
 var _t := 0.0
 ## 혀 하나의 마디 수 (휘는 띠), 바닥 번짐 반폭·반높이 (예전 타원 1.35 × 0.51과 같은 자리).
 const SEG := 3
 const POOL := Vector2(1.5, 0.55)
-## 혀 높이 배율 (예전 삼각형 혀 끝 대비): 몸 뒤로 내려가 아랫부분이 몸에 가리므로 발 양옆·뒤로 올라오게 (12-22 메인 '1.3까지 괜찮음').
+## 혀 높이 배율 (예전 삼각형 혀 끝 대비): 붓 불꽃이 정예·중장 구분이 또렷하게 (12-22 메인 '1.3까지 괜찮음').
 const TIP_K := 1.3
 ## 아틀라스 칸 (UV): 위 절반 = 혀 (왼쪽 = 뿌리), 아래 왼쪽 64px = 번짐.
 const TONGUE_UV := Rect2(0.0, 0.0, 1.0, 0.5)
@@ -68,7 +58,7 @@ func fires() -> Array:
 			continue
 		var r := e.body_radius * _scale(e.data)
 		out.append([to_local(e.global_position) + Vector2(0, foot_y(e)), r, _color(e.data, k),
-			float(e.get_instance_id() % 997) * 0.37, wide_of(e, r)])
+			float(e.get_instance_id() % 997) * 0.37])
 	return out
 
 
@@ -85,14 +75,6 @@ static func foot_y(e: Enemy) -> float:
 	if is_nan(line):
 		return e.body_radius * 0.55
 	return e.data.sprite_offset.y + line * EnemySprite.base_scale(e)
-
-
-## 불 너비 반지름 (px): 등급 크기 r과 그려진 몸 반폭 중 큰 것, r × wide_cap까지.
-func wide_of(e: Enemy, r: float) -> float:
-	if body_wide <= 0.0:
-		return r
-	var hw := e.body_radius * EnemySprite.look(e) * body_wide * (mount_wide if MountStride.is_mount(e) else 1.0)
-	return clampf(hw, r, r * wide_cap)
 
 
 static var _ground: Dictionary = {}  # Live3DHeroData → 바닥 칸 px
@@ -158,8 +140,7 @@ func build_mesh(list: Array, t: float) -> Array:
 	for f in list:
 		var foot: Vector2 = f[0]
 		var r: float = f[1]
-		var rw: float = f[4] if f.size() > 4 else r  # 너비만 몸 폭에 (높이는 등급 크기)
-		pts.append_array(Transform2D(Vector2(rw, 0), Vector2(0, r), foot) * _shape[frame_of(t * speed + float(f[3]))])
+		pts.append_array(Transform2D(Vector2(r, 0), Vector2(0, r), foot) * _shape[frame_of(t * speed + float(f[3]))])
 		cols.append_array(_tint(f[2]))
 		uvs.append_array(_uv)
 	_grow_order(list.size())
@@ -171,7 +152,7 @@ static func frame_of(theta: float) -> int:
 
 
 func _prepare() -> void:
-	var key := [tongues, height, width, tongue_half, spread, lean, edge_lift]
+	var key := [tongues, height, width, tongue_half]
 	if key == _made:
 		return
 	_made = key
@@ -186,8 +167,8 @@ func _prepare() -> void:
 ## 혀 끝 자리 (반지름 1, 발 (0, 0)): 예전 삼각형 혀 끝과 같은 식 (높이·흔들림·가장자리 낮게).
 func tip_of(k: int, theta: float) -> Vector2:
 	var u := _u(k)
-	var h := height * (0.65 + 0.35 * sin(theta + k * 1.7)) * (1.0 + absf(u) * edge_lift)
-	return Vector2(u * spread + u * lean + sin(theta * 0.6 + k) * width * 0.8, -h)
+	var h := height * (0.65 + 0.35 * sin(theta + k * 1.7)) * (1.0 - absf(u) * 0.45)
+	return Vector2(u * 0.85 + sin(theta * 0.6 + k) * width * 0.8, -h)
 
 
 func _u(k: int) -> float:
@@ -198,7 +179,7 @@ func _u(k: int) -> float:
 func unit_shape(theta: float) -> PackedVector2Array:
 	var pts := PackedVector2Array([Vector2(-POOL.x, -POOL.y), Vector2(POOL.x, -POOL.y), Vector2(POOL.x, POOL.y), Vector2(-POOL.x, POOL.y)])
 	for k in tongues:
-		var base := Vector2(_u(k) * spread, 0.15)
+		var base := Vector2(_u(k) * 0.85, 0.15)
 		var tip := tip_of(k, theta)
 		var sway := tip.x - base.x
 		for i in SEG + 1:

@@ -79,16 +79,15 @@ func test_ghost_fire_frames_match_the_formula() -> void:
 	var gf: GhostFire = auto_free(GhostFire.new())
 	var foot := Vector2(30, -40)
 	var r := 22.0
-	var rw := 30.0  # 너비만 몸 폭 (12-22 '라')
 	var theta := GhostFire.CYCLE * 17 / GhostFire.FRAMES
-	var mesh := gf.build_mesh([[foot, r, Color.WHITE, theta + 0.001, rw]], 0.0)  # 칸 경계에서 살짝 안쪽 (반올림)
+	var mesh := gf.build_mesh([[foot, r, Color.WHITE, theta + 0.001]], 0.0)  # 칸 경계에서 살짝 안쪽 (반올림)
 	var pts := mesh[0] as PackedVector2Array
 	assert_vector((pts[0] + pts[2]) * 0.5).is_equal_approx(foot, Vector2.ONE * 0.01)
 	var pair := (GhostFire.SEG + 1) * 2
 	for k in gf.tongues:
 		var u := (float(k) / (gf.tongues - 1)) * 2.0 - 1.0
-		var h := r * gf.height * (0.65 + 0.35 * sin(theta + k * 1.7)) * (1.0 + absf(u) * gf.edge_lift)
-		var tip := foot + Vector2(u * rw * (gf.spread + gf.lean) + sin(theta * 0.6 + k) * rw * gf.width * 0.8, -h * GhostFire.TIP_K)
+		var h := r * gf.height * (0.65 + 0.35 * sin(theta + k * 1.7)) * (1.0 - absf(u) * 0.45)
+		var tip := foot + Vector2(u * r * 0.85 + sin(theta * 0.6 + k) * r * gf.width * 0.8, -h * GhostFire.TIP_K)
 		var top := (pts[4 + k * pair + pair - 2] + pts[4 + k * pair + pair - 1]) * 0.5
 		assert_vector(top).is_equal_approx(tip, Vector2.ONE * 0.05)
 		assert_float(pts[4 + k * pair].y).is_greater(foot.y)  # 뿌리는 발 아래
@@ -115,15 +114,6 @@ func test_new_elites_have_faction_fire_and_presence() -> void:
 		assert_float(d.ghost_fire_scale).override_failure_message(id).is_equal(1.6)
 
 
-## 12-22: 불은 몸 아래 층 (몸 앞을 가리지 않게) — 적 무리(EnemySpawner)보다 먼저 그리는 한 노드.
-func test_ghost_fire_draws_under_enemy_bodies() -> void:
-	var main: Node = auto_free(load("res://scenes/main.tscn").instantiate())
-	var gf := main.get_node("GhostFire") as Node2D
-	var sp := main.get_node("EnemySpawner") as Node2D
-	assert_int(gf.get_index()).is_less(sp.get_index())
-	assert_int(gf.z_index).is_less_equal(sp.z_index)
-
-
 ## 12-22: 기마는 말굽 바닥선에 (잰 값이 모두 있고, 예전 보병 자리 0.55r보다 아래).
 func test_mount_fire_sits_on_hoof_line() -> void:
 	for id in EnemyMotionData.get_default().mount_ids:
@@ -139,18 +129,3 @@ func test_mount_fire_sits_on_hoof_line() -> void:
 	add_child(auto_free(foot))
 	await get_tree().process_frame
 	assert_float(GhostFire.foot_y(foot)).is_equal_approx(foot.body_radius * 0.55, 0.001)  # 보병은 그대로
-
-
-## 12-22 '라': 너비는 그려진 몸 폭 (기마는 더 넓게), 등급 크기보다 작지 않고 상한까지만 (이웃 불과 띠가 되지 않게).
-func test_fire_width_follows_drawn_body_with_cap() -> void:
-	var gf: GhostFire = auto_free(GhostFire.new())
-	for id in ["yodong_elite_captain", "yodong_rider", "waegun_soldier"]:
-		var e: Enemy = ENEMY_SCENE.instantiate()
-		e.data = load("res://data/enemies/%s.tres" % id)
-		add_child(auto_free(e))
-		await get_tree().process_frame
-		var r := e.body_radius * 1.5
-		var w := gf.wide_of(e, r)
-		assert_float(w).override_failure_message(id).is_between(r, r * gf.wide_cap)
-	gf.body_wide = 0.0
-	assert_float(gf.wide_of(auto_free(ENEMY_SCENE.instantiate()), 9.0)).is_equal(9.0)

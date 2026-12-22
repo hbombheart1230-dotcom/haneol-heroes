@@ -129,9 +129,6 @@ player = NodePath("../Player")
 fx = NodePath("../FxLayer")
 reward_fx = NodePath("../RewardFx")
 
-[node name="GhostFire" type="Node2D" parent="."]
-script = ExtResource("73_ghost_fire")
-
 [node name="EnemySpawner" type="Node2D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("7_spawner")
 enemy_scene = ExtResource("8_enemy")
@@ -143,6 +140,9 @@ unlock_times = PackedFloat32Array(0, 10, 20)
 boss_data = ExtResource("19_boss")
 boss_time = 40.0
 elite_data = ExtResource("32_elite")
+
+[node name="GhostFire" type="Node2D" parent="."]
+script = ExtResource("73_ghost_fire")
 
 [node name="EnemyBars" type="Node2D" parent="."]
 script = ExtResource("54_bars")

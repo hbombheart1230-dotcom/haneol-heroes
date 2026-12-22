@@ -3,7 +3,7 @@ shader_type canvas_item;
 // aura_ramp와 같은 방식이되 색이 꼭짓점마다라 여러 진영 불을 한 번에 그린다. 아틀라스 아래 절반(번짐)은 진영색 그대로.
 uniform vec3 ink : source_color = vec3(0.08, 0.07, 0.09);
 uniform float mid_from = 0.05;
-uniform float mid_to = 0.22;  // 몸 뒤라 먹은 테만, 속은 진영색이 먼저 (12-22)
+uniform float mid_to = 0.35;
 // 밝은 속 빛: 진영색을 흰 쪽으로 이만큼.
 uniform float light_mix = 0.5;
 varying vec4 tint;
