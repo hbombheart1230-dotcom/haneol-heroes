@@ -92,3 +92,18 @@ func test_bot_rng_does_not_touch_fight_rng() -> void:
 			BotRng.f(&"pad", [i, k])
 		got.append(FightRng.f())
 	assert_array(got).is_equal(want)
+
+
+func test_walk_out_avoids_boss_mark() -> void:
+	var a := _circle(150.0)
+	var m: BossMark = auto_free(BossMark.new())
+	m.data = BossMarkData.new()
+	m.data.radius = 80.0
+	m.process_mode = Node.PROCESS_MODE_DISABLED  # 주인 없는 표시가 스스로 지워지지 않게 (판단만 시험)
+	add_child(m)
+	m.global_position = Vector2(0, 200)  # 아래쪽 나갈 곳에 함께 터지는 표시
+	var c := BotWalkOut.choose(a, Vector2(0, 100), 1.0, SPEED, ACCEL, true, [a], [m])
+	assert_str(c["plan"]).is_equal("walk")
+	var end := Vector2(0, 100) + (c["dir"] as Vector2) * (float(c["dist"]) + BotWalkOut.MARGIN)
+	assert_bool(m.contains(end)).is_false()
+	assert_bool(a.contains(end)).is_false()

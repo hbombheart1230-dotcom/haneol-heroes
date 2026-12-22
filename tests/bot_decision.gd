@@ -70,14 +70,15 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 	for inf: Dictionary in seen:
 		var a: EnemyAttack = inf["a"]
 		var left := a.windup_left()
-		if not BotEyes.believes_hit(inf, pos, now):
+		var mk := SimDodge._marks_of(bot, inf["e"])  # 함께 터지는 표시 (바닥에 보임 — 예고를 알아챘으면 봄)
+		if not BotEyes.believes_hit(inf, pos, now) and not SimDodge._in_marks(mk, pos):
 			stay = stay or inf["plan"] == "walk"  # 걸어 나왔다: 맞을 때까지 그 자리 (대장 쪽으로 되돌아 걷지 않음)
 			continue
 		if inf["plan"] == "":
 			BotMetrics.threat(inf["name"])
 			inf["plan"] = "dash"
 			if BotHands.WALK and BotEyes.floor_known(inf, now):  # 끝을 모르면 걷지 않는다 [짐작]
-				var c := BotWalkOut.choose(a, pos, left, p.move_speed, p.move_accel_time, true, others)
+				var c := BotWalkOut.choose(a, pos, left, p.move_speed, p.move_accel_time, true, others, mk)
 				inf["slack"] = c["slack"]
 				if c["plan"] == "walk":
 					inf["plan"] = "walk"
@@ -85,7 +86,7 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 					BotMetrics.walk_start(inf["name"])
 		if inf["plan"] == "walk":
 			if left > BotWalkOut.FALLBACK_T:
-				var w := BotWalkOut.find(a, pos, others)
+				var w := BotWalkOut.find(a, pos, others, mk)
 				if bool(w["ok"]):
 					p.set_move_input(w["dir"])
 					return "walk"
@@ -95,12 +96,14 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 		if inf["plan"] == "dash" and left > BossSim.REACT:
 			return "hold"  # 예전 봇과 같은 때 (예고 0.32초 남을 때) 내닫는다
 		if bool(inf.get("no_dash", false)):
-			var w2 := BotWalkOut.find(a, pos, others)  # 내닫기가 없으면 걸어서라도
+			var w2 := BotWalkOut.find(a, pos, others, mk)  # 내닫기가 없으면 걸어서라도
 			if bool(w2["ok"]):
 				p.set_move_input(w2["dir"])
 				return "walk"
 			continue
 		var dir := SimDodge.side(a.aim_dir, pos - a.aim_origin) if a.is_shoot() else SimDodge.escape_dir(a, pos)
+		if not a.is_shoot() and not a.contains(pos):
+			dir = _mark_escape(mk, pos, dir)
 		var ok := p.request_dash(BotEyes.aim(inf, dir))
 		BotMetrics.dash(inf["name"], ok)
 		if ok:
@@ -108,3 +111,14 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 			return "dash"
 		inf["no_dash"] = true
 	return "hold" if stay else ""
+
+
+## 표시 안에만 있을 때 내닫을 방향: 둥근 표시는 가운데에서 바깥, 띠는 옆으로.
+static func _mark_escape(marks: Array, pos: Vector2, fallback: Vector2) -> Vector2:
+	for m: BossMark in marks:
+		if is_instance_valid(m) and m.contains(pos):
+			if m.data.shape == BossMarkData.Shape.BAND:
+				return SimDodge.side(m.dir, pos - m.global_position)
+			var o := pos - m.global_position
+			return o.normalized() if o.length_squared() > 1.0 else Vector2.RIGHT
+	return fallback

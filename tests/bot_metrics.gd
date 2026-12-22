@@ -80,7 +80,7 @@ static func sample(list: Array, boss: Enemy, now: float) -> void:
 			_ended.erase(a)
 	for e: Enemy in list:
 		if e.attack and e.attack.state == EnemyAttack.State.WINDUP and not _ended.has(e.attack):
-			_live[e.attack] = BotEyes.name_of(e, e.attack)
+			_live[e.attack] = [BotEyes.name_of(e, e.attack), e]
 	if boss:
 		_boss = boss
 		_boss_max = boss.health.max if boss.health else -1
@@ -101,16 +101,21 @@ static func sample(list: Array, boss: Enemy, now: float) -> void:
 static func _hurt(amount: int) -> void:
 	var name := "other"
 	var near := INF
-	for a: EnemyAttack in _live:  # 이 틱에 예고를 끝낸 것 중 영웅 점을 품은 것, 없으면 가장 가까운 것 (~ 붙임)
-		if a.state == EnemyAttack.State.WINDUP:
+	var pos := _player.global_position
+	for a: EnemyAttack in _live:  # 막 친 예고 중 영웅 점을 품은 것 (본 공격, 아니면 그 표시 +mark), 없으면 가장 가까운 것 (~ 붙임)
+		if a.state == EnemyAttack.State.WINDUP and a.windup_left() > 0.05:
 			continue
-		if a.contains(_player.global_position):
-			name = _live[a]
+		var nm := String(_live[a][0])
+		if a.contains(pos):
+			name = nm
 			break
-		var d := a.aim_origin.distance_to(_player.global_position)
+		if _in_marks_of(_live[a][1], pos):
+			name = nm + "+mark"
+			break
+		var d := a.aim_origin.distance_to(pos)
 		if d < near:
 			near = d
-			name = "~" + String(_live[a])
+			name = "~" + nm
 	_c["hits"] += 1
 	_c["dmg"] += amount
 	_a(name)["hit"] += 1
@@ -171,3 +176,13 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["by_attack"] = _att
 	d["seq"] = _seq
 	return "[bot] %s seed %d: bot=%s parts=%s start=%s build=%s | %s" % [label, game_seed, BotHands.NAME, BotHands.parts(), start, build, JSON.stringify(d)]
+
+
+## 그 적이 놓은 표시(BossMark, 이미 터진 것 포함) 안인지.
+static func _in_marks_of(e: Variant, p: Vector2) -> bool:
+	if not is_instance_valid(e) or (e as Node).get_parent() == null:
+		return false
+	for c in (e as Node).get_parent().get_children():
+		if c is BossMark and (c as BossMark).source == e and (c as BossMark).contains(p):
+			return true
+	return false
