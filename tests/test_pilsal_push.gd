@@ -75,12 +75,23 @@ func test_pushed_far_on_phone_and_fold() -> void:
 					var end := hero + dir * float(p["room"])
 					assert_float(aim.distance_to(boss)).is_greater_equal(BOSS_R + PilsalPushPlan.HOOK_GAP - 0.01)
 					assert_float(end.distance_to(aim)).is_greater(hero.distance_to(aim) + 200.0)  # 사슬에서 확 멀어짐
+					var chain := aim.lerp(boss, a.chain_frac)
+					var stand := chain + (end - chain).normalized() * PilsalPushPlan.STAND
+					assert_float(stand.distance_to(boss)).is_greater(PilsalPushPlan.STAND + 25.0)  # 돌아온 자리에서 사슬이 대장보다 가깝다
 					var near := Geometry2D.get_closest_point_to_segment(boss, hero, end)
 					assert_float(near.distance_to(boss)).is_greater_equal(minf(BOSS_R + 26.0, hero.distance_to(boss)) - 0.01)
 					n += 1
 		print("[push-room] %s n %d least %.0f" % [vp, n, least])
 		assert_int(n).is_greater(200)
 		assert_float(least).override_failure_message("%s" % vp).is_greater_equal(350.0)
+
+
+## HUD 밑(화면 안쪽 사각 밖)에 서 있어도 안쪽으로는 밀린다.
+func test_push_from_under_the_hud() -> void:
+	var s := PilsalPushPlan.Space.new()
+	s.inner = Rect2(-300, 0, 600, 900)
+	assert_float(PilsalPushPlan.room(Vector2(0, -80), Vector2.DOWN, 420.0, s)).is_equal(420.0)
+	assert_float(PilsalPushPlan.room(Vector2(0, -80), Vector2.UP, 420.0, s)).is_equal(0.0)
 
 
 ## 단단한 소품(항아리)이 밀 길에 있으면 비켜서 민다 (12-22 재기: 항아리에 걸려 64px만 밀리던 판).
@@ -123,7 +134,7 @@ func test_blast_moves_far_and_gives_control_back() -> void:
 		if i == 5:
 			assert_bool(player.is_invulnerable()).is_false()
 	assert_float(locked * DT).is_less_equal(0.35)
-	assert_float(player.hinder.blast.moved).is_between(379.0, 421.0)  # 미끄러짐(40)은 거슬러 걸으면 준다
+	assert_float(player.hinder.blast.moved).is_between(355.0, 421.0)  # 미끄러짐(40)은 거슬러 걸으면 준다
 	assert_int(player.health.current).is_equal(hp)
 	assert_bool(player.knock.active()).is_false()  # 쓰러짐·기절 없음
 	assert_float(player.walk_velocity().length()).is_greater(0.0)

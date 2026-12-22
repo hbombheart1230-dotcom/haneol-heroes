@@ -9,6 +9,7 @@ const OPEN := &"pilsal_hinder_open"
 const VIEW := &"pilsal_hinder_view"
 const GUST := &"pilsal_hinder_gust"
 const BLASTED := &"pilsal_hinder_blast"  # 이번 창에 큰 밀기를 걸었다 (민 쪽)
+const ROOM := &"pilsal_hinder_room"  # 그때 밀 수 있던 거리 (기록·재기)
 
 
 static func data(e: Enemy) -> PilsalHindranceData:
@@ -75,6 +76,7 @@ static func _blast(e: Enemy, h: PilsalHindranceData, p: Player) -> void:
 	# 갈 수 있는 데까지만 (화면 끝·대장 몸 앞에서 멈춤): 미끄러짐 몫은 남기고 날리는 몫을 줄인다
 	var push := maxf(minf(h.blast_px, float(best["room"]) - h.blast_slide_px), 0.0)
 	e.set_meta(BLASTED, dir)
+	e.set_meta(ROOM, best["room"])
 	p.hinder.throw(dir, push, h.blast_time, h.blast_slide_px, h.blast_slide_time, Vector2(h.blast_lean_deg, h.blast_time), h.blast_lift)
 	var fb := Feedback.instance
 	if fb:
@@ -111,5 +113,5 @@ static func clear(e: Enemy) -> void:
 	var p := MetaRef.valid(e.target) as Player
 	if p and e.has_meta(OPEN):
 		p.hinder.reset()
-	for k in [OPEN, VIEW, GUST, BLASTED]:
+	for k in [OPEN, VIEW, GUST, BLASTED, ROOM]:
 		e.remove_meta(k)

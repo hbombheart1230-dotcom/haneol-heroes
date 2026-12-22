@@ -12,6 +12,11 @@ const TURN_COST := 1.5
 const HOOK_GAP := 90.0  ## 갈고리 자리와 대장 몸 사이 (사슬 곁에 서도 대장 몸에 안 닿게)
 
 
+## 돌아와 칠 때 선 자리(사슬에서 STAND px, 밀려난 쪽)에서 사슬이 대장보다 이만큼은 가깝게 (자동 겨눔이 대장을 골라 사슬이 안 맞던 것, 사임당 12-22).
+const STAND := 180.0
+const NEARER := 40.0
+
+
 ## 밀릴 수 있는 곳: 화면 안쪽 사각(빈 사각 = 제한 없음) · 걸을 수 있는 곳(비면 제한 없음) · 대장 몸 원.
 class Space extends RefCounted:
 	var inner := Rect2()
@@ -21,8 +26,9 @@ class Space extends RefCounted:
 	var body_r := 26.0
 	var rocks := PackedVector3Array()  # 막는 소품 원 (Obstacles.circles: x, y, 반지름)
 
-	func holds(p: Vector2) -> bool:
-		return (not inner.has_area() or inner.has_point(p)) and WalkArea.contains(area, p)
+	## 화면 안쪽에서 벗어난 거리 (안이면 0). HUD 밑에 서 있던 영웅도 안으로 드는 쪽은 밀린다.
+	func outside(p: Vector2) -> float:
+		return p.distance_to(p.clamp(inner.position, inner.end)) if inner.has_area() else 0.0
 
 	## from → to 걸음이 소품에 부딪히나 (이미 닿아 있어도 멀어지는 걸음은 된다).
 	func bumps(from: Vector2, to: Vector2) -> bool:
@@ -39,15 +45,18 @@ static func room(from: Vector2, dir: Vector2, want: float, s: Space) -> float:
 	var gone := 0.0
 	var near := s.boss_r + s.body_r + STEP
 	var before := from.distance_to(s.boss) if s.boss.is_finite() else INF
+	var out := s.outside(from)
 	while gone < want:
 		var to := minf(gone + STEP, want)
 		var q := from + dir * to
 		if s.bumps(from + dir * gone, q):
 			return gone
 		var d := q.distance_to(s.boss) if s.boss.is_finite() else INF
-		if not s.holds(q) or (d < near and d < before):  # 이미 대장 곁이어도 멀어지는 쪽은 된다
+		var o := s.outside(q)
+		if (o > 0.0 and o >= out) or not WalkArea.contains(s.area, q) or (d < near and d < before):  # 이미 대장 곁이어도 멀어지는 쪽은 된다
 			return gone
 		before = d
+		out = o
 		gone = to
 	return want
 
@@ -72,8 +81,10 @@ static func plan(hero: Vector2, land_px: float, want: float, frac: float, view: 
 		if (view.has_area() and not view.has_point(aim)) or not WalkArea.contains(s.area, aim) or s.bumps(hero, aim) \
 				or aim.distance_to(s.boss) < s.boss_r + HOOK_GAP:
 			continue
-		var c := best_dir(hero, away_from(hero, aim.lerp(s.boss, frac), Vector2.DOWN), want, s)
-		c["score"] = float(c["score"]) - 0.05 * aim.distance_to(s.boss)  # 비슷하면 대장 가까이 (카메라가 대장 쪽으로 당겨져 밀린 뒤에도 사슬이 보임)
+		var chain := aim.lerp(s.boss, frac)
+		var c := best_dir(hero, away_from(hero, chain, Vector2.DOWN), want, s)
+		var stand := chain + (hero + c["dir"] * float(c["room"]) - chain).normalized() * STAND
+		c["score"] = float(c["score"]) - 2.0 * maxf(STAND + NEARER - stand.distance_to(s.boss), 0.0) - 0.05 * aim.distance_to(s.boss)  # 비슷하면 대장 가까이 (카메라가 대장 쪽으로 당겨져 밀린 뒤에도 사슬이 보임)
 		c["aim"] = aim
 		if best.is_empty() or float(c["score"]) > float(best["score"]):
 			best = c

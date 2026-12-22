@@ -32,8 +32,8 @@ func _run() -> void:
 						if await r.open(self):
 							while r.step():
 								await process_frame
-						print("[chain-reach] hero %s mode %d dash %d tap %s screen %dx%d spot %d_%d pushed %.0f far %.0f bite %.2f first %.2f hits %d broke %s %.2f window %.2f slack %.2f" % [hero, mode, r.dashes, r.taps,
-							screen.x, screen.y, spot.x, spot.y, r.pushed, r.far, r.bite_t, r.first_hit, r.hits, r.result, r.end_t, real, real - r.end_t])
+						print("[chain-reach] hero %s mode %d dash %d tap %s screen %dx%d spot %d_%d pushed %.0f far %.0f bite %.2f first %.2f hits %d broke %s %.2f window %.2f slack %.2f room %.0f %s" % [hero, mode, r.dashes, r.taps,
+							screen.x, screen.y, spot.x, spot.y, r.pushed, r.far, r.bite_t, r.first_hit, r.hits, r.result, r.end_t, real, real - r.end_t, r.room, r.where])
 						await r.close(self)
 	print("[chain-reach] done")
 	quit()
