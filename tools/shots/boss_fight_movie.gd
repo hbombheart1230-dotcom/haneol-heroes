@@ -54,7 +54,9 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if _far > 0 and not paused and is_instance_valid(_boss):  # 광폭 첫 장면: 멀리(화면 밖)서 다가오는 동안 봇은 서 있다
 		_far -= 1
 		bot.player.set_move_input(Vector2.ZERO)
+		_boss.attack.hold(0.1)  # 걷기만 견준다 (기술로 다가오지 않게)
 		if bot.player.global_position.distance_to(_boss.global_position) < 170.0:
+			print("[fight-movie] far reach %.2fs" % ((240 - _far) / 60.0))
 			_far = 0
 	else:
 		super(m, bot, zh, tally, tap, miss, r)

@@ -82,7 +82,7 @@ func step(delta: float, moved: Vector2, pull: float, body: Vector2) -> void:
 		w["head"] = ((w["head"] as Vector2) - moved * data.drag).lerp(chest, minf(pull, 0.5))
 		if age < float(w["draw"]):
 			var lean := clampf(-moved.x / maxf(delta, 0.001) * 0.0012, -0.6, 0.6)
-			var ang: float = float(w["ang"]) + lean + deg_to_rad(data.sway_deg) * sin(age * TAU * data.sway_hz + float(w["seed"]))
+			var ang: float = float(w["ang"]) + lean + deg_to_rad(data.sway_deg) * sin(_clock * TAU * data.sway_hz * 0.6 + float(w["seed"]) * 0.12)  # 한 바람에 같이 휜다 (제각각 휘면 획끼리 엇갈려 나뭇가지처럼 보였다)
 			w["head"] = (w["head"] as Vector2) + Vector2.from_angle(ang) * float(w["speed"]) * delta
 			pts.append({"p": w["head"], "t": _clock})
 		while not pts.is_empty() and _clock - float(pts[0]["t"]) > data.dry_time:
@@ -105,7 +105,7 @@ func _spawn(body: Vector2, loose: bool) -> void:
 	var draw_s := VfxRng.range_f(data.draw_time.x, data.draw_time.y) * (0.6 if loose else 1.0)
 	var low := at.y > -body.y * 0.4
 	var out := signf(at.x) * (0.55 if loose else (0.02 if low else 0.22))
-	_list.append({"pts": [{"p": at, "t": _clock}], "head": at, "ang": -PI * 0.5 + out + VfxRng.range_f(-0.12, 0.12),
+	_list.append({"pts": [{"p": at, "t": _clock}], "head": at, "ang": -PI * 0.5 + out + VfxRng.range_f(-0.06, 0.06),
 		"speed": body.y * VfxRng.range_f(data.length.x, data.length.y) * (1.0 if low else data.shoulder_length) / draw_s * (data.release_speed * 0.6 if loose else 1.0),
 		"born": _clock, "draw": draw_s, "w": body.y * VfxRng.range_f(data.width.x, data.width.y), "seed": VfxRng.range_f(0.0, TAU),
 		"k": VfxRng.range_f(0.7, 1.0)})
