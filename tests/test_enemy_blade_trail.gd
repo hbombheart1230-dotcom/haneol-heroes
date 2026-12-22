@@ -150,10 +150,25 @@ func test_slash_only_on_shimazu() -> void:
 func test_basic_slash_is_thin_quick_outside_and_only_on_swings() -> void:
 	var c: Dictionary = _data().enemies["noryang_shimazu"]["slash"]
 	assert_float(float(c["width_px"])).is_less_equal(37.0)
-	assert_float(EnemyBladeTrail.SETTLE + float(c["dry"])).is_less_equal(0.121)
+	assert_bool(c["trail"]).is_true()
+	assert_float(EnemyBladeTrail.TRAIL_SETTLE + float(c["dry"])).is_less_equal(0.121)
 	assert_bool(c["outward"]).is_true()
 	var fx := (load("res://data/enemies/noryang_shimazu.tres") as EnemyData).attack_fx
 	var swing := (CommanderBasic.table().row(&"noryang_shimazu").swings[0]).duplicate() as EnemyAttackData
 	assert_bool(EnemyBladeTrail.has_art(swing, fx)).is_true()  # 표시 없는 부채꼴이면 불 획이 그린다
 	swing.set_meta(CommanderBasic.MARK, true)
 	assert_bool(EnemyBladeTrail.has_art(swing, fx)).is_false()
+
+
+## 멈춘 초승달이 없다: 긋는 동안에도 꼬리부터 사라지고, 맞는 부채 밖 점은 안 그린다.
+func test_trail_stroke_dries_from_the_tail_while_drawing() -> void:
+	var f: BladeSlashFx = auto_free(BladeSlashFx.new())
+	f.data = _data()
+	f.setup({"dry": 0.08, "trail": true})
+	f.begin(false)
+	f._pts.append({"tip": Vector2.ZERO, "base": Vector2.ONE, "t": 0.0})
+	f._pts.append({"tip": Vector2(50, 0), "base": Vector2(50, 9), "t": 0.05})
+	f._process(0.1)
+	assert_int(f.point_count()).is_equal(1)  # 먼저 그은 점만 사라짐, 아직 긋는 중
+	f._process(0.05)
+	assert_int(f.point_count()).is_equal(0)

@@ -123,3 +123,12 @@ func test_body_glow_is_partial_and_not_red() -> void:
 	assert_float(el.body_glow.a).is_between(0.2, 0.85)
 	assert_float(el.body_glow.g).is_greater(el.body_glow.r * 0.4)
 	assert_float(el.body_glow_from).is_greater(0.3)
+
+
+## 불길: 뿌리는 제자리(몸에 붙음), 끝은 시간에 따라 흔들린다.
+func test_flame_root_is_fixed_and_tip_sways() -> void:
+	var moved := 0.0
+	for k in 20:
+		assert_float(BossFrenzyAura.lick_bend(0.0, k * 0.07, 2)).is_equal_approx(0.0, 0.0001)
+		moved = maxf(moved, absf(BossFrenzyAura.lick_bend(1.0, k * 0.07, 2)))
+	assert_float(moved).is_between(0.08, 0.2)

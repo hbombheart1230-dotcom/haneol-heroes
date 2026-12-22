@@ -16,6 +16,10 @@ var from_top := false
 ## 먹 둘레의 가는 밝은 붓 결 (rim 색 · rim_px, 0 = 없음 — 어두운 갑판에서 먹이 묻히지 않게).
 var outward := false
 var crescent := false
+## 지나가는 획 (12-22 메인 2차 "멈춘 초승달 금지"): 점마다 제 나이로 마른다 — 칼끝이 가는 대로 앞이 그어지고 꼬리부터 사라져 서 있는 모양이 없다.
+## keep = 이 자리(세계)에 그려도 되나 (맞는 부채 안). 점 수명 = dry.
+var trail := false
+var keep: Callable
 var rim := Color(0, 0, 0, 0)
 var rim_px := 0.0
 var drawing := false
@@ -28,6 +32,7 @@ func setup(c: Dictionary) -> void:
 	life = float(c.get("dry", 0.3))
 	outward = bool(c.get("outward", false))
 	crescent = bool(c.get("crescent", false))
+	trail = bool(c.get("trail", false))
 	rim = c.get("rim", rim)
 	rim_px = float(c.get("rim_px", 0.0))
 	color = c.get("ink", Color(0.05, 0.05, 0.07, 0.96))
@@ -60,7 +65,15 @@ func finish() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	if drawing:
+	if trail:
+		while not _pts.is_empty() and _clock - float(_pts[0]["t"]) > life:
+			_pts.pop_front()
+		var had := _pts.size()
+		if drawing:
+			_sample()
+			if _pts.size() > had and keep.is_valid() and not bool(keep.call(_pts[-1]["tip"])):
+				_pts.pop_back()
+	elif drawing:
 		_sample()
 	elif _ended >= 0.0 and _clock - _ended >= life:
 		_pts.clear()
@@ -102,7 +115,7 @@ static func thick(s: float) -> float:
 func _draw() -> void:
 	if _pts.size() < 2 or data.tex == null:
 		return
-	var way := path(_pts, inset, from_top)
+	var way := path(BladeCrestFx.smooth(_pts) if trail else _pts, inset, from_top)
 	var n := way.size()
 	var total := 0.0
 	for i in range(1, n):
@@ -112,7 +125,7 @@ func _draw() -> void:
 	var body := sprite.global_position if is_instance_valid(sprite) else global_position
 	var side := 1.0 if (way[n - 1] - way[0]).orthogonal().dot((way[0] + way[n - 1]) * 0.5 - body) >= 0.0 else -1.0  # 원소 색 = 몸 바깥쪽
 	var w := minf(width_px, total * width_cap)
-	var a := wet()
+	var a := 1.0 if trail else wet()
 	if rim_px > 0.0 and rim.a > 0.0:
 		_strip(way, total, side, w + rim_px * 2.0, rim_px, Color(rim, rim.a * a))
 	_strip(way, total, side, w, 0.0, Color(color, color.a * a))
@@ -126,10 +139,12 @@ func _strip(way: PackedVector2Array, total: float, side: float, w: float, pad: f
 	for i in range(n - 1, -1, -1):  # 새것부터 (그림의 굵은 털 쪽이 칼끝)
 		var dir := (way[mini(i + 1, n - 1)] - way[maxi(i - 1, 0)]).normalized()
 		var u := dir.orthogonal() * side
-		var t := pow(sin(PI * clampf(gone / total, 0.0, 1.0)), 0.7) if crescent else thick(gone / total)
+		var g := clampf(gone / total, 0.0, 1.0)  # 0 = 꼬리, 1 = 칼끝
+		var t := pow(g, 0.8) * (1.0 - smoothstep(0.9, 1.0, g)) if trail else (pow(sin(PI * g), 0.7) if crescent else thick(g))
+		var cc := Color(c, c.a * smoothstep(0.0, 0.45, g)) if trail else c  # 꼬리는 마르며 옅게
 		var far := way[i] + u * (w * t - pad * t if outward else pad * t)
 		var near := far - u * w * t
-		s.pair(to_local(far), to_local(near), 1.0 - gone / total, c, c)
+		s.pair(to_local(far), to_local(near), 1.0 - gone / total, cc, cc)
 		if i > 0:
 			gone = maxf(gone - way[i].distance_to(way[i - 1]), 0.0)
 	s.flush(self, data.tex)

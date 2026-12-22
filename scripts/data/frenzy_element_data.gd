@@ -23,6 +23,8 @@ extends Resource
 @export var mote_size: float = 0.4
 @export var mote_thick: float = 0.33
 @export var mote_alpha: float = 0.9
+## 치솟기: 뿌리에서 이 몫까지 옅음 → 진함 (몸에 녹아 붙게, 0에 가까우면 잘린 뿌리가 보인다).
+@export_range(0.01, 1.0) var mote_root: float = 0.45
 ## 한 조각이 한 번 도는 빠르기 (치솟기: 초당 몇 번 솟나, 떼 날기: rad/초).
 @export var mote_rate: float = 0.9
 

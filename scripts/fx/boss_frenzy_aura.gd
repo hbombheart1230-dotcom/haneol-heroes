@@ -144,9 +144,36 @@ func _draw_motes(canvas: CanvasItem, front: bool) -> void:
 			continue
 		var m := mote_at(i, _t, half, el)
 		var ln: float = m["len"] * (1.0 + 0.25 * _flare_left / _flare_total)
+		if el.mote_mode == 0:
+			_lick(Transform2D(m["rot"], m["pos"]), ln, i, el.mote_alpha * float(m["alpha"]))
+			continue
 		_batch.stamp(Transform2D(m["rot"], m["pos"]), Rect2(Vector2(-ln, -ln * el.mote_thick) * 0.5, Vector2(ln, ln * el.mote_thick)),
 			Color(1, 1, 1, el.mote_alpha * float(m["alpha"])))
 	_batch.flush(canvas, el.mote_tex)
+
+
+## 불길 한 갈래 (12-22 메인 "딱지처럼 보임"): 그림 한 장을 길이로 잘라, 뿌리는 옅게 몸에 녹이고 끝으로 갈수록 물결치게 휜다. 같은 묶음 (그리기 호출 그대로).
+const LICK_CUTS := 7
+
+
+func _lick(xf: Transform2D, ln: float, i: int, alpha: float) -> void:
+	var wide := ln * el.mote_thick * 0.5
+	var last: Array = []
+	for k in LICK_CUTS + 1:
+		var u := float(k) / LICK_CUTS
+		var bend := lick_bend(u, _t, i) * ln
+		var c := Color(1, 1, 1, alpha * smoothstep(0.0, el.mote_root, u))
+		var x := (u - 0.5) * ln
+		var now := [xf * Vector2(x, bend - wide), xf * Vector2(x, bend + wide), u, c]
+		if k > 0:
+			_batch.tex_quad(PackedVector2Array([last[0], now[0], now[1], last[1]]), PackedColorArray([last[3], c, c, last[3]]),
+				PackedVector2Array([Vector2(last[2], 0), Vector2(u, 0), Vector2(u, 1), Vector2(last[2], 1)]))
+		last = now
+
+
+## 갈래 i가 뿌리에서 u(0~1)만큼 간 자리의 옆 휨 (길이 몫, 순수 계산): 뿌리 0, 끝으로 갈수록 크게, 물결이 뿌리 → 끝으로 흐른다.
+static func lick_bend(u: float, t: float, i: int) -> float:
+	return u * u * (0.13 * sin(t * 9.0 - u * 4.5 + i * 1.9) + 0.05 * sin(t * 15.0 - u * 8.0 + i * 0.7))
 
 
 ## 조각 i의 t초 자리·돌림·길이·진하기 (순수 계산). body: x = 몸 반 너비, y = 몸 키.

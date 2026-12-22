@@ -50,7 +50,7 @@ static func clip_time(e: Enemy, clip: Dictionary) -> float:
 	var k := BossMotion.weight(e)
 	if a.state == EnemyAttack.State.RECOVER:
 		return time_at(times, recover_index(times, s, a.recover_ratio(), k))
-	return time_at(times, windup_index(times, s, a.strike_progress(), strike_total(a), k, BossCommit.swing_mult(a.data)))
+	return time_at(times, windup_index(times, s, a.strike_progress(), strike_total(a), k, BossCommit.swing_mult(a.data) * CommanderBasic.swing_speed(e)))
 
 
 ## 실제로 칠 때까지의 전체 초 = EnemyAttack.strike_progress의 분모 (예고 + 늦게 치기 한 박자, 이어치기·사격은 박자 없음).

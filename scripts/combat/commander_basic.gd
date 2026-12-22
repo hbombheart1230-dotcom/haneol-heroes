@@ -25,8 +25,6 @@ var _now: EnemyAttackData = null  # 지금 차례로 끼운 칼질 (attack.data�
 var _kind := -1  # 칼질 앞 기술의 꼴 (칼질이 '바로 전 종류'를 덮지 않게 되돌린다)
 var _wait_from := 0.0
 var _after := false
-var _dry_serial := -1
-var _dry_from := 0.0
 
 
 static func table() -> CommanderBasicTable:
@@ -183,28 +181,6 @@ func stays() -> bool:
 	return data.stay_for_swing and waiting()
 
 
-## 광폭: 영웅 내닫기 칸이 0이면 새 공격 시작을 잠깐 미룬다 (EnemyAttack.big_defer — 다른 문이 다 열린 때만, 이어치기는 안 지남).
-## BossFairGate는 '밀친 뒤 짧은 예고'만 막아 이 일은 안 한다.
-static func no_dash_held(e: Enemy) -> bool:
-	var b := of(e)
-	return b != null and b._no_dash()
-
-
-static func _dash_empty(b: Enemy) -> bool:
-	var p := MetaRef.valid(b.target) as Player
-	return p != null and p.dash != null and p.dash.charges <= 0
-
-
-func _no_dash() -> bool:
-	if data.frenzy_no_dash_wait <= 0.0 or not frenzy() or not _dash_empty(enemy):
-		return false
-	var a := enemy.attack
-	if _dry_serial != a.windup_serial:
-		_dry_serial = a.windup_serial
-		_dry_from = a.age
-	return a.age - _dry_from < data.frenzy_no_dash_wait
-
-
 ## 광폭 대장은 끝 무렵 피하기를 안 한다 (CommanderMovesActs._a).
 static func no_dodge(e: Enemy) -> bool:
 	var b := of(e)
@@ -216,8 +192,6 @@ static func frees_trash(b: Enemy, e: Enemy) -> bool:
 	var c := of(b)
 	if c == null or not c.data.frenzy_trash_free or not c.frenzy() or e.data == null:
 		return false
-	if _dash_empty(b):
-		return false  # 영웅 내닫기 칸이 0: 졸병은 다시 숨죽인다 (걸어서 못 나가는데 덧붙이지 않게)
 	return e.data.boss_feel == null and not e.data.is_elite and not BossBigBeat.active(b)
 
 
@@ -238,3 +212,13 @@ static func trash_full(b: Enemy, e: Enemy) -> bool:
 func _speed() -> float:
 	var p := MetaRef.valid(enemy.target) as Player
 	return p.move_speed if p else 350.0
+
+
+## 몸 동작 (그림만): 광폭 대장의 3D 휘두름을 줄어든 예고와 같은 비율로 빠르게 (LiveAttackMotion·칼붓이 읽는다). 맞닿는 때는 늘 예고 끝 그대로 —
+## 휘두름이 짧아진 만큼 늦게 시작한다. 예고가 안 줄어든 공격(평타)은 swing_basic.
+static func swing_speed(e: Enemy) -> float:
+	var b := of(e)
+	if b == null or not b.frenzy() or e.attack.data == null:
+		return 1.0
+	var k := float(e.attack.data.get_meta(BossSpeedAfter.TELL_CUT, 1.0))
+	return clampf(k if k > 1.001 else b.data.frenzy_swing_basic, 1.0, b.data.frenzy_swing_max)

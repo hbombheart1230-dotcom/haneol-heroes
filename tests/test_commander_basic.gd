@@ -171,21 +171,34 @@ func test_stay_and_dodge() -> void:
 	assert_bool(CommanderBasic.no_dodge(e)).is_true()
 
 
-## 내닫기 칸이 0일 때만 광폭 새 공격을 미루고, 한 번에 frenzy_no_dash_wait초까지. 칸이 차면 바로.
-func test_waits_only_when_dashes_are_empty() -> void:
+## 광폭 걷기는 이 대장 값 하나가 뒤 단계 배율을 갈음한다 (곱해지지 않음). 0이면 뒤 단계 그대로.
+func test_frenzy_walk_replaces_the_stage_ratio() -> void:
 	var e := _boss()
-	var p: Player = auto_free(Player.new())
-	add_child(p)
-	e.target = p
-	p.dash.charges = 0
-	assert_bool(CommanderBasic.no_dash_held(e)).is_false()  # 광폭 전엔 없음
+	e.data = e.data.duplicate()
+	e.data.set_meta(BossSpeedAfter.MOVE, 1.35)
+	assert_float(BossSpeedAfter.move_ratio(e)).is_equal_approx(_row().frenzy_move, 0.001)
+	e.attack.basic = null
+	assert_float(BossSpeedAfter.move_ratio(e)).is_equal_approx(1.35, 0.001)
+
+
+## 광폭 몸 동작: 줄어든 예고와 같은 비율로만 빨라지고 (곱해지지 않음), 예고 길이·맞닿는 때는 그대로. 광폭 전·다른 적은 1.
+func test_swing_speeds_up_with_the_shorter_tell_only_in_frenzy() -> void:
+	var e := _boss()
+	var cut := (e.data.patterns[0] as EnemyAttackData).duplicate() as EnemyAttackData
+	cut.set_meta(BossSpeedAfter.PRE, BossSpeedAfter.vals(cut))
+	var post := BossSpeedAfter.vals(cut)
+	post["w"] = cut.windup * 0.72
+	cut.set_meta(BossSpeedAfter.POST, post)
+	var fast := BossSpeedAfter.shift(cut)
+	e.attack.data = fast
+	assert_float(CommanderBasic.swing_speed(e)).is_equal(1.0)
 	e.set_meta(BossFrenzy.META, true)
-	assert_bool(CommanderBasic.no_dash_held(e)).is_true()
-	p.dash.charges = 1
-	assert_bool(CommanderBasic.no_dash_held(e)).is_false()
-	p.dash.charges = 0
-	e.attack.age += _row().frenzy_no_dash_wait + 0.01
-	assert_bool(CommanderBasic.no_dash_held(e)).is_false()
+	assert_float(CommanderBasic.swing_speed(e)).is_equal_approx(cut.windup / fast.windup, 0.01)
+	e.attack.data = e.attack.basic._swings[0]
+	assert_float(CommanderBasic.swing_speed(e)).is_equal_approx(_row().frenzy_swing_basic, 0.001)
+	assert_float(e.attack.data.windup).is_equal_approx(0.7, 0.001)  # 평타 예고는 광폭 빠르기를 안 탄다
+	var times := [0.1, 0.35, 0.6, 1.0, 1.2, 1.4, 1.7]
+	assert_float(LiveAttackMotion.windup_index(times, 4, 1.0, 0.6, 1.0, 1.39)).is_equal_approx(4.0, 0.001)  # 예고 끝 = 맞닿음
 
 
 ## 광폭에서 졸병만 풀린다 (정예는 숨죽임 그대로), 광폭 전엔 아무도 안 풀린다.

@@ -8,6 +8,8 @@ extends Node
 
 const META := &"enemy_blade_trail"
 const SETTLE := 0.07
+## 지나가는 획(slash.trail)은 친 뒤 더 짧게 따라가고 멈춘다 (점 수명과 합쳐 .12초 안).
+const TRAIL_SETTLE := 0.03
 
 var e: Enemy
 var fx: BladeTrailFx
@@ -80,7 +82,7 @@ func swing_lead() -> float:
 	var s := mini(int(clip["strike_i"]), times.size() - 1)
 	if s <= 0:
 		return lead
-	var secs := (float(times[s]) - float(times[s - 1])) / maxf(BossCommit.swing_mult(a.data), 0.1)
+	var secs := (float(times[s]) - float(times[s - 1])) / maxf(BossCommit.swing_mult(a.data) * CommanderBasic.swing_speed(e), 0.1)
 	return clampf(secs, 0.0, LiveAttackMotion.strike_total(a) * 0.5) + 0.03
 
 
@@ -94,9 +96,10 @@ func _process(delta: float) -> void:
 	if slash:
 		var a := e.attack
 		if a.state == EnemyAttack.State.WINDUP:
-			_settle = SETTLE
+			_settle = TRAIL_SETTLE if slash.trail else SETTLE
 			if (1.0 - a.strike_progress()) * LiveAttackMotion.strike_total(a) <= swing_lead():
 				slash.begin(a.data.kind == EnemyAttackData.Kind.SLAM)
+				slash.keep = a.contains if slash.trail else Callable()  # 획은 맞는 부채 안에서만
 		elif slash.drawing:
 			_settle -= delta
 			if _settle <= 0.0:

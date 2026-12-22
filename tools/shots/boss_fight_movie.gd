@@ -16,6 +16,7 @@ var _boss: Enemy
 var _lines := PackedStringArray()
 var _img := 0
 var _held: Resource
+var _trail: BladeTrailData
 var _swing := 0  # 담은 평타 장 수 (z_swing_*: 휘두르기 직전 ~ 친 뒤 .2초, 원본 크기)
 
 
@@ -28,6 +29,9 @@ func _initialize() -> void:
 	for d in ["pre", "frz"]:
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [_out, d])
 	seed(11)
+	if OS.get_environment("HH_MOVIE_NOSLASH") == "1":  # 평타 획 없이 몸동작만 (견주기)
+		_trail = load(BladeTrailFx.PATH)
+		_trail.enemies.erase("noryang_shimazu")
 	var glow := OS.get_environment("HH_MOVIE_GLOW")  # 광폭 불빛 세기 견주기 (0~1, 비면 자료 값)
 	if glow != "":
 		_held = load("res://data/vfx/element/shimazu_fire.tres")

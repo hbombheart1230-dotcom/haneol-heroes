@@ -39,8 +39,6 @@ extends Resource
 @export var tight_margin: float = 0.1
 ## 여유 셈 = 예고 − 사람 반응 − 가장 나쁜 자리에서 걸어 나갈 시간.
 @export var react: float = 0.35
-## 광폭에서 영웅 내닫기 칸이 비어 있으면 새 공격(사슬 첫 타)을 이만큼(초)까지 미룬다 — 칸이 차면 바로. 칸이 있을 때 몰아치기는 그대로.
-@export var frenzy_no_dash_wait: float = 0.35
 
 @export_group("광폭 싸움 방식")
 ## 칼질이 남은 동안 물러남·둘레 돌기를 미룬다 (CommanderEngage).
@@ -51,6 +49,13 @@ extends Resource
 @export var frenzy_trash_free: bool = true
 ## 졸병이 풀린 동안 졸병 동시 예고 상한 (겹친 예고로 나갈 틈이 없어지지 않게).
 @export var frenzy_trash_cap: int = 2
+## 광폭 걷기 = 광폭 전 걷기 × 이 값. 0보다 크면 뒤 단계 걷기 배율(BossSpeedAfter, 1.35)을 갈음한다 — 곱해지지 않는다.
+## 12-22 재기: 1.35면 431px/s라 영웅(순신 393)보다 겨우 빨라 다가오는 게 안 느껴졌다.
+@export var frenzy_move: float = 0.0
+## 몸 동작 (그림만, 12-22 사용자 "광폭 전후 속도 차이를 못 느끼겠다"): 광폭 휘두름 빠르기 = 줄어든 예고 비율 (BossSpeedAfter),
+## 예고가 그대로인 평타는 frenzy_swing_basic, 위 끝 frenzy_swing_max. 판정·예고 길이는 안 바뀐다.
+@export var frenzy_swing_basic: float = 1.35
+@export var frenzy_swing_max: float = 1.6
 
 
 func rest(frenzy: bool, before: bool) -> float:

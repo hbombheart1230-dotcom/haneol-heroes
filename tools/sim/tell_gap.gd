@@ -25,6 +25,8 @@ var _tell_at := -1
 var walk := {"pre": Vector2.ZERO, "frenzy": Vector2.ZERO}
 ## 몸 움직임 나누기 (초, 거리): 쉬는 중 = 걷기 / 따라붙는 내닫기 / 한 걸음(물러남·비켜서기) / 섬(60px/s 아래). own = 몸에 걸린 걷기 빠르기(초 × px/s).
 var moves := {"pre": {}, "frenzy": {}}
+## 멀리서 영웅 쪽으로 다가오는 빠르기 (초, 거리).
+var closing := {"pre": Vector2.ZERO, "frenzy": Vector2.ZERO}
 var own := {"pre": Vector2.ZERO, "frenzy": Vector2.ZERO}
 var tell_sum := {"pre": Vector2.ZERO, "frenzy": Vector2.ZERO}
 var _plan_at := 0
@@ -68,6 +70,10 @@ func tick(list: Array, p: Player, dt: float) -> void:
 			kind = "한걸음"
 		elif v > 60.0:
 			kind = "걷기"
+			if boss.global_position.distance_to(p.global_position) > a0.data.trigger_range + 40.0:
+				kind = "멀리쫓기"
+				var gone := boss.velocity.dot((p.global_position - boss.global_position).normalized())
+				closing[key] += Vector2(dt, gone * dt)
 		var m0: Vector2 = moves[key].get(kind, Vector2.ZERO)
 		moves[key][kind] = m0 + Vector2(dt, v * dt)
 		own[key] += Vector2(dt, CommanderMovesActs.own_speed(boss) * dt)
@@ -194,6 +200,6 @@ func line(tag: String) -> String:
 			stuck_real += int(float(x[1]) < 0.0 and (not x[2] or int(x[3]) <= 0))
 			tight = minf(tight, x[1])
 		out.append("%s %s" % [key, JSON.stringify({"sec": snappedf(windows[key], 0.1), "tells": r.size(), "over2": over, "most": most,
-			"strikes": strikes[key], "own": snappedf(own[key].y / maxf(own[key].x, 0.01), 0.1), "moves": JSON.stringify(moves[key].keys().map(func(k: String) -> String: return "%s %.2f %.0f" % [k, moves[key][k].x, moves[key][k].y])), "walk_s": snappedf(walk[key].x, 0.1), "walk_px": roundi(walk[key].y), "tell_s": snappedf(tell_sum[key].x, 0.01), "tell_n": int(tell_sum[key].y), "basics": basics[key], "basic_tells": basic_tells[key], "plans": plans[key], "skips": JSON.stringify(skips[key]).replace("{", "(").replace("}", ")"), "why": JSON.stringify(spent[key].keys().map(func(k: String) -> String: return "%s %.1f" % [k, spent[key][k]])),
+			"strikes": strikes[key], "close": snappedf(closing[key].y / maxf(closing[key].x, 0.01), 0.1), "close_s": snappedf(closing[key].x, 0.1), "own": snappedf(own[key].y / maxf(own[key].x, 0.01), 0.1), "moves": JSON.stringify(moves[key].keys().map(func(k: String) -> String: return "%s %.2f %.0f" % [k, moves[key][k].x, moves[key][k].y])), "walk_s": snappedf(walk[key].x, 0.1), "walk_px": roundi(walk[key].y), "tell_s": snappedf(tell_sum[key].x, 0.01), "tell_n": int(tell_sum[key].y), "basics": basics[key], "basic_tells": basic_tells[key], "plans": plans[key], "skips": JSON.stringify(skips[key]).replace("{", "(").replace("}", ")"), "why": JSON.stringify(spent[key].keys().map(func(k: String) -> String: return "%s %.1f" % [k, spent[key][k]])),
 			"no_walk": no_walk, "stuck": stuck, "stuck_nodash": stuck_real, "tight": snappedf(tight, 0.01) if r.size() > 0 else 99})])
 	return "[tell-gap] %s | %s" % [tag, " | ".join(out)]

@@ -44,6 +44,7 @@ resource_name = "basic_combo"
 script = ExtResource("2_d")
 frenzy_trash_cap = 1
 frenzy_give_up = 0.8
+frenzy_move = 1.75
 swings = Array[ExtResource("3_a")]([SubResource("Sh_slash"), SubResource("Sh_combo")])
 
 [resource]
