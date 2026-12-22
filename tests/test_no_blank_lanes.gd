@@ -149,3 +149,26 @@ func test_stroke_stays_inside_the_band() -> void:
 	for p in _files("res://data/vfx/band"):
 		var u := (load(p) as BandPieceData).uv().abs()
 		assert_bool(Rect2(0, 0, 1, 1).grow(0.001).encloses(u)).override_failure_message(p).is_true()
+
+
+## 몸은 원소색 (먹빛이 아님), 테만 먹. 보라·붉은 몸·순신의 맑은 쪽빛 없음 (12-23 사용자 '너무 시커멓지 않니').
+func test_body_is_the_element_colour_not_ink() -> void:
+	for p in _files("res://data/vfx/band"):
+		var d := load(p) as BandPieceData
+		assert_float(d.body.v).override_failure_message(p).is_greater(0.4)
+		assert_float(d.rim.v).override_failure_message(p).is_less(0.35)
+		assert_float(d.light.v).override_failure_message(p).is_greater(0.85)
+		if d.body.s > 0.35:  # 색이 뚜렷할 때만 색상을 본다
+			var h := d.body.h * 360.0
+			assert_bool(h < 14.0 or h > 210.0).override_failure_message("%s 색상 %d" % [p, int(h)]).is_false()
+
+
+## 세 색은 켠 획만: 다른 획(알파 0)은 그림 색 그대로.
+func test_three_colours_are_opt_in() -> void:
+	var parent := auto_free(Node2D.new()) as Node2D
+	add_child(parent)
+	var r := BandFillRules.it()
+	var fx := ElementStrokeFx.band(parent, r.square, Vector2.ZERO, Vector2.RIGHT, 300.0, 100.0)
+	assert_that((fx.material as ShaderMaterial).get_shader_parameter("body_col")).is_null()
+	fx.colour(Color.ORANGE, Color.BLACK, Color.WHITE)
+	assert_that((fx.material as ShaderMaterial).get_shader_parameter("body_col")).is_equal(Color.ORANGE)

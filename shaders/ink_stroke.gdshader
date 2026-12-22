@@ -34,6 +34,14 @@ uniform float boil = 0.0;
 // 마르며 사라짐: 1이면 정점 알파가 줄 때 그냥 옅어지지 않고 잡음 낮은 곳부터 끊겨 사라진다. 0 = 끔.
 uniform float dissolve = 0.0;
 
+// --- 세 색 (12-23 사용자 '너무 시커멓지 않니'): 몸 = 원소색, 테·마르는 끝 = 가는 먹, 밝은 결 한 줄. body_col.a 0 = 끔 (그림 색 그대로). ---
+uniform vec4 body_col : source_color = vec4(0.0);
+uniform vec4 rim_col : source_color = vec4(0.07, 0.08, 0.1, 1.0);
+uniform vec4 light_col : source_color = vec4(1.0);
+// 테 두께 (그림 px), 밝은 결 문턱 (낮을수록 많다).
+uniform float rim_px = 9.0;
+uniform float light_cut = 0.62;
+
 varying vec4 vcol;
 
 void vertex() {
@@ -58,6 +66,17 @@ void fragment() {
 		float foam = e * smoothstep(crest_break - 0.06, crest_break + 0.06, fn);
 		c.rgb = mix(c.rgb, crest_color.rgb, foam * crest_color.a);
 		c.a = max(c.a, foam * vcol.a);
+	}
+	if (body_col.a > 0.0) {  // 그림은 꼴·농담만 빌리고 색은 셋으로 다시 칠한다
+		float lum = clamp(dot(c.rgb, vec3(0.333)) * 2.0, 0.0, 1.0);
+		float hair = texture(noise_tex, vec2(uv.x * 0.9, uv.y * 5.0)).r;
+		vec3 col = body_col.rgb * mix(0.62, 1.12, smoothstep(0.0, 0.55, lum * 0.7 + texture(noise_tex, vec2(uv.x * 0.5, uv.y * 1.3)).r * 0.35));
+		col = mix(col, light_col.rgb, smoothstep(light_cut, light_cut + 0.16, hair * 0.55 + lum * 0.5) * light_col.a);
+		vec2 px = TEXTURE_PIXEL_SIZE * rim_px;
+		float inner = min(min(texture(TEXTURE, uv + vec2(px.x, 0.0)).a, texture(TEXTURE, uv - vec2(px.x, 0.0)).a),
+			min(texture(TEXTURE, uv + vec2(0.0, px.y)).a, texture(TEXTURE, uv - vec2(0.0, px.y)).a));
+		float edge = (1.0 - smoothstep(0.15, 0.6, inner)) * smoothstep(0.25, 0.7, texture(noise_tex, uv * vec2(4.0, 1.7)).r);
+		c.rgb = mix(col, rim_col.rgb, edge * rim_col.a);
 	}
 	float n = texture(noise_tex, uv * noise_uv).r;
 	float u = clamp(dot(UV - vec2(0.5), normalize(axis)) + 0.5, 0.0, 1.0);

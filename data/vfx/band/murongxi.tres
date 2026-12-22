@@ -8,3 +8,6 @@
 script = ExtResource("1_p")
 tex = ExtResource("t")
 crop = Rect2(0.08, 0.04, 0.91, 0.93)
+body = Color(0.74, 0.83, 0.94, 1)
+rim = Color(0.15, 0.2, 0.28, 1)
+light = Color(1, 1, 1, 1)

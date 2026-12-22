@@ -8,5 +8,7 @@
 script = ExtResource("1_p")
 tex = ExtResource("t")
 crop = Rect2(0.04, 0.02, 0.82, 0.82)
-tint = Color(0.8, 0.83, 0.88, 1)
 slash_width = 62.0
+body = Color(0.62, 0.68, 0.74, 1)
+rim = Color(0.07, 0.08, 0.1, 1)
+light = Color(1, 1, 1, 1)

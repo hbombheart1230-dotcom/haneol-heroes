@@ -115,7 +115,7 @@ static func stroke(piece: BandPieceData, source: Enemy, pos: Vector2, dir: Vecto
 		fx.twist_amp = float(l["bend"])
 	fx.tex = piece.tex
 	fx.uv = piece.uv()
-	fx.self_modulate = piece.tint
+	fx.colour(piece.body, piece.rim, piece.light)
 	if piece.flip:  # 꼬리부터 마르게
 		(fx.material as ShaderMaterial).set_shader_parameter("axis", Vector2.LEFT)
 	return fx

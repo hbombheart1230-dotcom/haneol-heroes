@@ -8,7 +8,10 @@ extends Resource
 @export var crop: Rect2 = Rect2(0, 0, 1, 1)
 ## 굵은 머리가 왼쪽인 그림이면 켠다 (획은 왼 → 오른, 머리가 앞).
 @export var flip: bool = false
-@export var tint: Color = Color.WHITE
+## 몸(원소색·군대 색)·테(가는 먹)·밝은 결 (ElementStrokeFx.colour).
+@export var body: Color = Color(0.6, 0.6, 0.6, 1)
+@export var rim: Color = Color(0.07, 0.08, 0.1, 1)
+@export var light: Color = Color(1, 1, 1, 1)
 ## 네모 띠를 벨 때의 굵기 px: 그림의 길이·굵기 비율에 맞춘다 (가는 붓을 굵게 누르면 털벌레처럼 보였다).
 @export var slash_width: float = 110.0
 
