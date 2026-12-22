@@ -16,14 +16,14 @@ static func tick(ctx: SkillContext, en: Enemy) -> void:
 	if en == null or not is_instance_valid(en) or ctx.player == null:
 		return
 	var d := data()
-	HitImpact.on_enemy(en, ctx.player.global_position, d.tick_step, ctx.spark_color(), ctx.hit_style())
+	HitImpact.on_enemy(en, ctx.from_pos(), d.tick_step, ctx.spark_color(), ctx.hit_style())
 	var fb := Feedback.instance
 	if fb == null:
 		return
 	if d.tick_thud:
 		fb.play(HitImpact.data().thud_sfx, d.tick_gap, d.tick_pitch)
 	if d.tick_kick > 0.0 and (ctx.skill == null or ctx.skill.shake_once <= 0.0):  # 흔들림 한 번 기술: 벌레가 물 때마다 밀지 않음
-		fb.kick(en.global_position - ctx.player.global_position, d.tick_kick)
+		fb.kick(en.global_position - ctx.from_pos(), d.tick_kick)
 
 
 ## 마지막 타: 큰 멈춤 한 번 (finale_gap 안에 다시 부르면 생략 → 여러 적이 동시에 마지막 타를 맞아도 한 번), 3타급 퍽·진동.
