@@ -224,6 +224,15 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 	if e.has_meta(&"pilsal_lasso"):
 		return _circle(e, p, f)
+	if PilsalCounterAnswer.on(e):  # 돌진 반격을 아는 손: 마지막 칼 예고가 뜨면 손을 떼고, 창이 열리고 0.2초 뒤 반격 한 번
+		if not PilsalCounterAnswer._final(e):
+			return false
+		p.set_move_input(Vector2.ZERO)
+		_spot = "rush %d" % int(e.get_meta(&"pilsal_counter_rushes", 0))
+		var c0 := EnemyAttack.now_sec() - float(e.get_meta(PilsalCounterAnswer.WIN_FROM, INF))
+		if c0 >= 0.2 and c0 < 0.5 and c.preview_slot() == SkillCaster.Slot.COUNTER:
+			c.cast(SkillCaster.Slot.COUNTER)
+		return true
 	if e.has_meta(&"pilsal_beacon"):  # 봉화를 아는 손: 불화살이 190px 안에 오면 봉화 쪽으로 내닫는다. 그 전엔 대장과 봉화 사이에 안 끼게 선다
 		var b: Object = e.get_meta(&"pilsal_beacon")
 		if not _seen.has(b.get_instance_id()):

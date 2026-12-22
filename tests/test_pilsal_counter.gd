@@ -217,3 +217,21 @@ func test_hell_bend_leg_has_no_window_and_last_leg_does() -> void:
 	PilsalCounterAnswer.on_counter_cast([b])
 	assert_int(int(b.get_meta(PilsalCounterAnswer.OKS, 0))).is_equal(1)
 	assert_object(y).is_not_null()
+
+
+## 12-23 '참았다 한 번': 창이 열리기 직전 구간에 막 나간 손만 서두른 것. 그 앞에 치던 손·창이 열린 뒤는 괜찮다.
+func test_hasty_only_right_before_the_window() -> void:
+	assert_bool(PilsalCounterAnswer.hasty(0.3, 0.4, 0.02)).is_true()
+	assert_bool(PilsalCounterAnswer.hasty(0.3, 0.4, 0.3)).is_false()  # 구간 전에 친 것
+	assert_bool(PilsalCounterAnswer.hasty(0.39, 0.4, 0.05)).is_false()  # 구간에 막 들어섰는데 그 앞에 친 것
+	assert_bool(PilsalCounterAnswer.hasty(0.6, 0.4, 0.0)).is_false()  # 아직 구간 밖
+	assert_bool(PilsalCounterAnswer.hasty(0.0, 0.4, 0.0)).is_false()  # 창이 열림
+	assert_bool(PilsalCounterAnswer.hasty(0.2, 0.0, 0.0)).is_false()  # 규칙 끔
+
+
+## 쉬지 않고 두드리는 손 (가장 느린 광개토도 0.65초 안에 한 번)은 구간을 못 지나간다: 구간이 평타 간격보다 짧아도 창 안 첫 손까지 비면 창이 남는다.
+func test_shimazu_values() -> void:
+	var d := load("res://data/combat/pilsal_answer/shimazu_counter.tres") as PilsalAnswerData
+	assert_float(d.hasty_sec).is_between(0.3, 0.5)
+	assert_float(PilsalAnswerData.new().hasty_sec).is_equal(0.0)
+	assert_float(d.counter_window(0)).is_equal(0.5)  # 창 길이는 그대로

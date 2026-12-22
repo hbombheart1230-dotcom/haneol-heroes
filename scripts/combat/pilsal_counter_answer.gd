@@ -25,6 +25,8 @@ const SPENT := &"pilsal_counter_spent"
 const OKS := &"pilsal_counter_ok"
 const FOOLS := &"pilsal_counter_fools"
 const MISSES := &"pilsal_counter_misses"
+const RUSHES := &"pilsal_counter_rushes"  # 서두른 수
+const HAND_FRESH := 0.1  # 이 안에 나간 손놀림이 '막 나간 것'
 const PAD := 0.5
 ## 박자 띠 (12-20 메인 ①): 다리마다 시마즈→영웅 띠에 먹이 차오른다 (PilsalCounterFill). 다 찬 때 = 창이 열리는 때.
 ## FILL_FROM 시작 · FILL_TO 다 차는 때 (= 창 열림) · FILL_STOP 멈추는 몫 (진짜 1, 페인트·꺾임은 중간에 끊김, 창 없는 다리 0).
@@ -123,9 +125,34 @@ static func tick(e: Enemy) -> void:
 		_fake(e, d, leg)
 		return
 	var w := float(e.get_meta(OPEN_AT, d.counter_window(e.difficulty_mode) + d.counter_grace))
+	if leg == Leg.REAL and int(e.get_meta(WIN_LEG, -1)) != int(e.get_meta(LEG, 0)) and not e.has_meta(SPENT) and not e.has_meta(FOOLED) \
+			and hasty(strike_in - w, d.hasty_sec, since_hand(MetaRef.valid(e.target) as Player, now)):
+		_rush(e, d)
 	if int(e.get_meta(WIN_LEG, -1)) != int(e.get_meta(LEG, 0)) and strike_in <= w \
 			and opens(leg, e.has_meta(FOOLED), e.has_meta(SPENT)):
 		_open(e, strike_in)
+
+
+## 순수: 창까지 left초 남았는데 손이 나갔나 (since = 마지막 손놀림 뒤 초). 구간 안에서 막 나간 것만 — 구간 앞에 치던 손은 봐준다.
+static func hasty(left: float, zone: float, since: float) -> bool:
+	return zone > 0.0 and left > 0.0 and left <= zone and since <= minf(HAND_FRESH, zone - left)
+
+
+## 마지막 손 평타·기술 뒤 흐른 초 (저절로 나가는 평타는 뺌).
+static func since_hand(p: Player, now: float) -> float:
+	if p == null:
+		return INF
+	var aa := p.get_node_or_null("AutoAttack") as AutoAttack
+	var c := p.get_node_or_null("SkillCaster") as SkillCaster
+	return minf(aa._since_manual if aa else INF, now - c.cast_at if c else INF)
+
+
+## 서둘렀다: 이 돌진엔 창이 없다 (내닫기로 길 밖이 살 길), 차오르던 띠가 멎는다.
+static func _rush(e: Enemy, d: PilsalAnswerData) -> void:
+	e.set_meta(SPENT, true)
+	e.set_meta(RUSHES, int(e.get_meta(RUSHES, 0)) + 1)
+	_halt_fill(e)
+	BigBeatCueView.stagger(e, d.hasty_text, 0.9, 72, 0.2)
 
 
 ## 다리 시작: 창 열 때(OPEN_AT)와 띠 차오름 (시작 → 창 열림). 창 없는 다리(속음·헛나감 뒤 진짜)는 안 참.
