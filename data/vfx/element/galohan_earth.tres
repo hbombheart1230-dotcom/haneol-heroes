@@ -215,6 +215,21 @@ layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
 delays = PackedFloat32Array(0.1)
 sizes = PackedFloat32Array(1.0)
 
+[sub_resource type="Resource" id="OwnBand"]
+; 12-22 모양 바꾸기 (사용자 승인): 말 위 활 뒤 찌르기 = 흙 한 획, 화살처럼 끝이 날카롭게
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_earth")
+tint = Color(1, 1, 1, 1)
+tail_w = 1.0
+tip_w = 0.8
+tail_chase = 0.17
+grow = 1.0
+under_bodies = true
+start_k = 0.5
+draw_on = 0.18
+hold = 0.12
+dry = 0.05
+
 [resource]
 script = ExtResource("1_set")
 element = &"earth"
@@ -223,6 +238,7 @@ cone = SubResource("Cone")
 ring = SubResource("Ring")
 slam = SubResource("Slam")
 charge = SubResource("Charge")
+own_band = SubResource("OwnBand")
 gather = SubResource("Gather")
 late = SubResource("LateStack")
 late_k = 0.9

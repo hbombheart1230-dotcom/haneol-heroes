@@ -16,6 +16,9 @@ extends Resource
 ## 돌진 (CHARGE, 12-22 효과 볼륨: 대장 돌진이 영웅 3단계보다 좁고 짧았음): 판정 띠(몸 → aim × length) 안을 몸 쪽 → 끝으로 긋는 획
 ## (ElementStrokeFx.twist, 흔들림 폭 = 띠 폭 × twist_amp_k라 띠 밖으로 나가지 않음). 지금 그림 위에 더함. null = 예전대로.
 @export var charge: ElementStrokeData
+## 대장 제 띠 공격 (돌진 칸이 빈 CHARGE·THRUST, 12-22 모양 바꾸기): 몸 → 띠 끝으로 곧게 긋고 꼬리부터 지워지는 붓 한 획 (ElementStrokeFx.band).
+## 폭·끝 = 판정 띠. 이 원소를 빌리는 정예·중장에는 안 쓴다 (BossElementFx.own_band). null = 예전대로.
+@export var own_band: ElementStrokeData
 ## 둘레 쓸기와 같이 그릴 그림 (없으면 획만).
 @export var ring_art: SkillVfxData
 ## 부채꼴 베기의 덩어리 그림 (12-20 메인 C): '지금' 그림을 바람으로 바꾼 판 — 획과 같이 그림. null = 획만.

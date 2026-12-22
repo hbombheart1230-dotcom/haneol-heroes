@@ -73,6 +73,7 @@ enemies = {
 "lead": 0.12,
 "life": 0.26,
 "rim_ink": 0.9,
+"skip_anims": ["l_thrust"],
 "tip": Vector3(0.244, 0.596, -0.129)
 },
 "noryang_shimazu": {
