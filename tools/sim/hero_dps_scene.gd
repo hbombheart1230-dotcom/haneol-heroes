@@ -139,6 +139,7 @@ func _one_dummy(id: String, s: int, mode: String) -> int:
 	spy.install(_c)
 	spy.watch(_d)
 	_reset_hand()
+	_extra_cards(id)
 	var on_start := func(_slot: int, def: SkillDef) -> void:
 		if def is HaeryongSkill:
 			_finishers += 1
@@ -304,3 +305,19 @@ func _face() -> void:
 	var to: Vector2 = _d.global_position - _p.global_position
 	if to.length_squared() > 1.0:
 		_p.facing = to.normalized()
+
+
+## 패 덧붙이기 (재기 전용, HH_XCHECK_CARDS="blade:3,haeryong_wide:1"): 판이 꾸려진 뒤 영웅 패 목록에서 id를 찾아 장수만큼 더 입는다 (순신 빠른 칼 × 해룡참 패 재기, 12-23).
+func _extra_cards(id: String) -> void:
+	var spec := OS.get_environment("HH_XCHECK_CARDS")
+	if spec == "" or id != "yi_sun_sin" or _m.build == null:
+		return
+	for part in spec.split(","):
+		var kv := part.split(":")
+		var n := int(kv[1]) if kv.size() > 1 else 1
+		for u in _m.build.hero.upgrade_pool.upgrades:
+			if String(u.id) == kv[0]:
+				for i in n:
+					_m.build.apply(u)
+				break
+	print("[xcheck-cards] applied %s picked %s" % [spec, str(_m.build.picked)])
