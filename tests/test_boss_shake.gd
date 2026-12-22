@@ -148,3 +148,23 @@ func test_mid_boss_shakes_off_ring() -> void:
 	var ring := _ring(m, 1.0)
 	BossShake.tick(m)
 	assert_bool(ring.is_queued_for_deletion()).is_true()
+
+
+## Codex 12-22: 우두머리가 여럿(중장 셋)이면 먼 우두머리의 틱이 가까운 우두머리가 재던 머문 시간을 지우면 안 된다.
+func test_far_boss_does_not_reset_the_dwell_of_a_near_one() -> void:
+	var now := [10.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	var near: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	near.set_physics_process(false)
+	near.phase_invuln = 0.0
+	var away: Enemy = sp.spawn_at(MID, Vector2(900, 0))
+	away.set_physics_process(false)
+	away.phase_invuln = 0.0
+	var t: Enemy = sp.spawn_at(TRASH, Vector2(60, 0))
+	t.set_physics_process(false)
+	var ring := _ring(t, 1.0)
+	BossShake.tick(near)
+	BossShake.tick(away)
+	now[0] += 0.3
+	BossShake.tick(near)
+	assert_bool(ring.is_queued_for_deletion()).is_true()

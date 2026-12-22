@@ -10,6 +10,9 @@ var _left := 0.0
 var _push := Vector2.ZERO
 var _block := false
 var _dash_k := 1.0
+var blast := HeroBlast.new()  # 큰 밀기 한 번 (돌풍 hold와 따로 흐름)
+var _lean_blast := Vector2.ZERO
+var _lift := 0.0
 var _lean := Vector2.ZERO  # (기울 각도, 기울 시간) — 그림만, HeroCcReact가 돌풍 시작에 한 번 기울인다
 
 
@@ -23,15 +26,29 @@ func hold(push: Vector2, block_walk: bool, dash_k: float, seconds: float, lean :
 	_lean = lean
 
 
+## 큰 밀기 (HeroBlast). lean: 밀리는 동안 몸 기울기 (각도, 초) · lift: 몸 그림이 떠오르는 높이(px) — 그림만.
+func throw(toward: Vector2, px: float, time: float, slide_px: float, slide_time: float, lean := Vector2.ZERO, lift: float = 0.0, aim := Callable()) -> void:
+	_lean_blast = lean
+	_lift = lift
+	blast.start(toward, px, time, slide_px, slide_time, aim)
+
+
 func tick(delta: float) -> void:
+	blast.tick(delta)
 	if _left <= 0.0:
 		return
 	_left = maxf(_left - delta, 0.0)
 	if _left <= 0.0:
-		reset()
+		_drop()
 
 
+## 다 풀기 (창 닫힘·사슬 끊김·구역 넘기).
 func reset() -> void:
+	blast.stop()
+	_drop()
+
+
+func _drop() -> void:
 	_left = 0.0
 	_push = Vector2.ZERO
 	_block = false
@@ -51,9 +68,20 @@ func drift() -> Vector2:
 	return _push if _left > 0.0 else Vector2.ZERO
 
 
-## 걸려 있는 동안 몸 기울기 (각도, 초). 아니면 0.
+## 걸려 있는 동안 몸 기울기 (각도, 초). 아니면 0. 큰 밀기가 돌풍보다 먼저.
 func lean() -> Vector2:
+	if blast.phase == HeroBlast.Phase.PUSH:
+		return _lean_blast
 	return _lean if _left > 0.0 else Vector2.ZERO
+
+
+## 기우는 쪽 · 떠오르는 높이 (HeroCcReact).
+func lean_dir() -> Vector2:
+	return blast.dir if blast.phase == HeroBlast.Phase.PUSH else drift()
+
+
+func lift() -> float:
+	return _lift if blast.phase == HeroBlast.Phase.PUSH else 0.0
 
 
 func dash_mult() -> float:

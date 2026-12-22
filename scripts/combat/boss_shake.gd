@@ -10,7 +10,7 @@ extends RefCounted
 const DATA := preload("res://data/combat/boss_break.tres")
 ## 떨쳐낸 수 (시험·시뮬 기록).
 const COUNT := &"boss_shakes"
-## 붙은 풀벌레를 처음 본 시각 (instance id → 판 시각): shake_delay를 재려고.
+## 몸 위에 있는 고리·풀벌레를 처음 본 시각 ([우두머리 id, 것 id] → 판 시각): shake_delay를 재려고. 우두머리마다 따로 (여럿이면 서로 안 지움).
 static var _seen: Dictionary = {}
 
 
@@ -18,8 +18,8 @@ static func reset() -> void:
 	_seen.clear()
 
 
-## id가 delay초 넘게 머물렀나 (처음 보면 시각을 적는다).
-static func _dwelt(id: int, now: float, delay: float) -> bool:
+## id([우두머리, 것])가 delay초 넘게 머물렀나 (처음 보면 시각을 적는다).
+static func _dwelt(id: Array, now: float, delay: float) -> bool:
 	if not _seen.has(id):
 		_seen[id] = now
 		return false
@@ -53,17 +53,17 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 				o.shatter()
 				n += 1
 		elif o.global_position.distance_to(at) <= body + o.radius * d.shake_ring_k:  # 누구에게 붙었든 대장 몸을 덮으면 (실측 12-22)
-			if _dwelt(o.get_instance_id(), now, d.shake_delay):
+			if _dwelt([e.get_instance_id(), o.get_instance_id()], now, d.shake_delay):
 				o.shatter()
 				n += 1
 		else:
-			_seen.erase(o.get_instance_id())
+			_seen.erase([e.get_instance_id(), o.get_instance_id()])
 	if tree.has_group(CritterSkill.GROUP):
 		for node in tree.get_nodes_in_group(CritterSkill.GROUP):
 			var c := node as SummonCritter
 			if c == null or c.is_queued_for_deletion():
 				continue
-			var id := c.get_instance_id()
+			var id := [e.get_instance_id(), c.get_instance_id()]
 			if c.global_position.distance_to(at) > body + c.shake_margin:  # 몸 위에 머무는 것만 (졸병을 무는 것도, 12-22), 지나가는 것은 그대로
 				_seen.erase(id)  # 벗어나면 다시 들어올 때 0.25초부터
 			elif _dwelt(id, now, d.shake_delay):
