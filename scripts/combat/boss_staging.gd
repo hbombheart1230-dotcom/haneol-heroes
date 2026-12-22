@@ -151,14 +151,16 @@ func on_screen(pos: Vector2) -> bool:
 
 ## 단계 전환: 치지도 맞지도 않는 한 박자 → 강화 → 부하.
 func on_phase(ph: BossPhaseData) -> void:
+	var f := BossFrame.of(boss)
+	var hold := f.frenzy_transition_hold if f and f.frenzy_transition_hold >= 0.0 and BossFrenzy.on(boss) else feel.transition_hold  # 광폭 안 단계 넘김은 짧게 (12-22)
 	if boss.attack:
-		boss.attack.hold(feel.transition_hold)
+		boss.attack.hold(hold)
 	if feel.phase_anim != &"":
-		EnemySprite.show_pose(boss, feel.phase_anim, feel.transition_hold)  # 군령 외침
+		EnemySprite.show_pose(boss, feel.phase_anim, hold)  # 군령 외침
 	boss.phase_invuln = maxf(boss.phase_invuln, ph.invuln_time)
 	var p := MetaRef.valid(spawner.target) as Player
 	if p:
-		p.grant_invulnerability(feel.transition_hold)
+		p.grant_invulnerability(hold)
 	if feel.phase_pick:
 		_events.append([feel.pick_delay, func() -> void: spawner.breather.emit(false)])
 	_events.append([feel.summon_delay, summon.bind(ph.summon)])

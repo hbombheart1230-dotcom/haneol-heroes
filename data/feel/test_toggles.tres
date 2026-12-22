@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/combat/boss_speed/normal.tres" id="bs_normal"]
 [ext_resource type="Resource" path="res://data/combat/boss_speed/fast.tres" id="bs_fast"]
 [ext_resource type="Resource" path="res://data/combat/boss_speed/vfast.tres" id="bs_vfast"]
+[ext_resource type="Resource" path="res://data/combat/boss_speed/onslaught.tres" id="bs_onslaught"]
 
 [resource]
 script = ExtResource("1_tt")
@@ -16,13 +17,13 @@ items = Array[Dictionary]([{
 "res": "res://data/combat/boss_speed.tres",
 "values": [ExtResource("bs_normal"), ExtResource("bs_fast"), ExtResource("bs_vfast")]
 }, {
-"default": 2,
+"default": 3,
 "id": &"boss_speed_post",
 "label": "광폭 뒤 빠르기 (전과 따로, 곱하지 않음)",
-"names": ["보통", "빠르게", "아주 빠르게"],
+"names": ["보통", "빠르게", "아주 빠르게", "몰아침"],
 "prop": "pick_after",
 "res": "res://data/combat/boss_speed.tres",
-"values": [ExtResource("bs_normal"), ExtResource("bs_fast"), ExtResource("bs_vfast")]
+"values": [ExtResource("bs_normal"), ExtResource("bs_fast"), ExtResource("bs_vfast"), ExtResource("bs_onslaught")]
 }, {
 "default": 0,
 "id": &"frenzy_roll",

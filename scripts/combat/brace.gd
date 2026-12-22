@@ -49,7 +49,7 @@ static func on_hit(e: Enemy) -> void:
 		return
 	var a := e.attack
 	var before := a.data
-	if not AttackSwap.to(a, d.attack):  # 바로 전 공격과 같은 꼴이면 이번엔 거름 (같은 공격 연속 금지)
+	if not AttackSwap.to(a, BossFrenzySwap.live(e, d.attack)):  # 바로 전 공격과 같은 꼴이면 이번엔 거름 (같은 공격 연속 금지)
 		return
 	if d.unfreeze:
 		e._freeze_left = 0.0  # 멈춤을 털고
@@ -82,7 +82,7 @@ static func punish_now(e: Enemy, f: BossFrameData, atk: EnemyAttackData = null) 
 	var lock: Variant = a.get_meta(BossBigBeat.LOCK) if a.has_meta(BossBigBeat.LOCK) else null
 	a.remove_meta(BossBigBeat.LOCK)
 	var before := a.data
-	if not AttackSwap.to(a, atk) or not a.begin_windup(e.global_position, p):
+	if not AttackSwap.to(a, BossFrenzySwap.live(e, atk)) or not a.begin_windup(e.global_position, p):
 		AttackSwap.relock(a, before, lock != null)  # 잠금을 잠깐 푼 것을 되돌림
 		return false
 	e.set_meta(BEFORE, before)

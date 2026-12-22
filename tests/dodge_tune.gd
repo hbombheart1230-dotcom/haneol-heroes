@@ -17,6 +17,22 @@ const VARIANTS := {
 		"mukpodo_squirrel": {"앞발_할퀴기#1": {"dw": -0.25}, "앞발_할퀴기#2": {"dw": -0.25}, "도토리_벼락#2": {"dw": -0.25},
 			"도토리_벼락#3": {"dw": -0.25}},
 	},
+	## 12-22 영웅 차례 띠 제안 (순신 → 광개토 → 사임당 → 세종, 보통·광폭 전·반응 .35 가장 짧은 틈): 와키는 올림, 사임당·세종 여섯은 내림.
+	## 예고를 줄인 만큼 뒤 기다림에 되돌려 제 박자 그대로 (dw), "#+" = 사슬 끝 한 고리 더 (이어치기).
+	"grid": {
+		"waegun_commander": {"갈고리_당기기#0": {"dw": 0.05}, "군기_꽂기#0": {"dw": 0.02}},
+		"cc_frog": {"앞발_후려치기#1": {"dw": -0.18}, "끈끈이_침#+": {"w": 0.83, "gap": 0.35}},
+		"mukpodo_squirrel": {"앞발_할퀴기#1": {"dw": -0.25}, "앞발_할퀴기#2": {"dw": -0.25}, "앞발_할퀴기#+": {"w": 0.53, "gap": 0.25}},
+		"chochungdo2_mantis": {"대숲_낫질#1": {"dw": -0.15}, "뛰어_덮치기#0": {"dw": -0.2}, "뛰어_덮치기#+": {"w": 0.6, "gap": 0.3}},
+		"jurchen_chieftain": {"도끼_휘두르기#+": {"w": 0.5, "gap": 0.3}, "사냥_고리#0": {"dw": -0.3}},
+		"tsushima_pirate_chief": {"화약_항아리#+": {"w": 0.75, "gap": 0.4}, "올가미_던지기#0": {"dw": -0.15}},
+		"four_garrisons_chief": {"사냥_도약#0": {"dw": -0.04}, "칼_베기#+": {"w": 0.6, "gap": 0.3}},
+	},
+	## 와키·갈로한 22 원래 예고 (9e5929b2f, 22.1 바꾸기 전): 지금 데이터에서 같은 만큼 줄이고 뒤 기다림에 되돌린다. kind = 이름이 같은 활(사격) 빼기.
+	"old22": {
+		"waegun_commander": {"3연_베기#0": {"dw": -0.45}, "3연_베기#1": {"dw": -0.45}, "3연_베기#2": {"dw": -0.25}},
+		"boss_general": {"말_돌진#1": {"dw": -0.23}, "말_위_활·도끼#0": {"dw": -0.23, "kind": 3}},
+	},
 }
 
 
@@ -41,6 +57,8 @@ static func apply_list(e: EnemyData, list: Array, tune: Dictionary) -> Array:
 			var d: EnemyAttackData = links[i]
 			var key := "%s#%d" % [DodgeCalc.label(root), i]
 			var t: Dictionary = tune.get(key, {})
+			if not t.is_empty() and t.has("kind") and int(t["kind"]) != int(d.kind):
+				t = {}
 			if not t.is_empty() and not touched.has(d):
 				touched[d] = true
 				_reach(d, float(t.get("radius_mult", 1.0)))
@@ -50,7 +68,32 @@ static func apply_list(e: EnemyData, list: Array, tune: Dictionary) -> Array:
 				carry += dw
 			if carry != 0.0:
 				carry = _absorb(d, carry, i + 1 < links.size())
+		_more(root, links, tune.get("%s#+" % DodgeCalc.label(root), {}))
 	return out
+
+
+## 사슬 끝에 같은 공격 한 고리 더 (안 열쇠 "이름#+": w = 예고, gap = 앞 고리 뒤 틈). 끝 고리의 쿨은 새 고리로 옮긴다 (제 박자 + 한 고리).
+static func _more(root: EnemyAttackData, links: Array, t: Dictionary) -> void:
+	if t.is_empty() or links.is_empty():
+		return
+	var last: EnemyAttackData = links[links.size() - 1]
+	if last.has_meta(&"tune_more") or last.follow_up != null:  # 이미 붙임 (같은 사슬이 목록에 또) · 맞으면 잇는 사슬은 그대로
+		return
+	var n := last.duplicate() as EnemyAttackData
+	n.set_meta(&"tune_more", true)
+	n.follow_up = null
+	n.windup = float(t["w"])
+	n.chain_repeat = true
+	n.cooldown = last.cooldown
+	last.follow_up = n
+	last.follow_gap = float(t.get("gap", 0.3))
+	if n.has_meta(BossSpeedAfter.POST):
+		var q: Dictionary = (n.get_meta(BossSpeedAfter.PRE) as Dictionary).duplicate()
+		var p: Dictionary = (n.get_meta(BossSpeedAfter.POST) as Dictionary).duplicate()
+		p["w"] = BossSpeed.windup(n.windup, BossSpeed.chosen_after().windup_mult, 0.4)
+		q["w"] = n.windup
+		n.set_meta(BossSpeedAfter.PRE, q)
+		n.set_meta(BossSpeedAfter.POST, p)
 
 
 static func _copy(a: EnemyAttackData, memo: Dictionary) -> EnemyAttackData:

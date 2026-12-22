@@ -36,12 +36,12 @@ func _attacks(e: EnemyData) -> Array[EnemyAttackData]:
 
 
 func test_three_levels_default_normal() -> void:
-	assert_int(SET.levels.size()).is_equal(3)
+	assert_int(SET.levels.size()).is_equal(4)  # 12-22 넷째 = 몰아침 (광폭 뒤 스위치만)
 	assert_str(String(SET.pick.id)).is_equal("normal")
 	assert_bool(SET.pick.plain()).is_true()
 	assert_str(String(SET.toggle_id)).is_equal("boss_speed_pre")  # 12-22 광폭 전 빠르기 (새 id)
 	assert_str(String(SET.toggle_after)).is_equal("boss_speed_post")
-	assert_str(String(SET.pick_after.id)).is_equal("vfast")
+	assert_str(String(SET.pick_after.id)).is_equal("onslaught")  # 12-22 광폭 뒤 기본 = 몰아침
 
 
 func test_normal_is_untouched() -> void:
