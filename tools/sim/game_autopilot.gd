@@ -156,6 +156,7 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 			var t0 := Time.get_ticks_msec()
 			var r: Dictionary = await _one(st, hero, int(s), float(m))
 			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+			RushAp.flush("%s miss %d" % [lab, roundi(float(m) * 100.0)])  # 맞은 몫 (HH_AP_RUSH·HH_AP_STATE일 때만)
 			if _tr.det:  # 같은 프로세스에서 같은 씨앗을 한 번 더 — 결과 줄·상태 줄 해시가 같아야 함
 				var a := [VsTally.line("game", lab, float(m), int(s), r), _tr.digest]
 				var r2: Dictionary = await _one(st, hero, int(s), float(m))

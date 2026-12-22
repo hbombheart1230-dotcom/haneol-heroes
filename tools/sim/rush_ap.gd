@@ -8,6 +8,10 @@ extends RefCounted
 
 static var _tree: SceneTree
 static var _seed := 0
+## 맞은 피해 몫 (12-22 메인 '봇이 무엇에 맞아 지나'): 우두머리 전/뒤, "등급:적:공격" → 피해. 우두머리 나올 때 영웅 체력.
+static var _hits := {}
+static var _boss_on := false
+static var _meet_hp := -1
 
 
 static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
@@ -18,12 +22,17 @@ static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
 	HitRecordLog.force = true
 	BossRush.armed = rush
 	_seed = game_seed
-	if state and _tree == null:
+	_hits = {}
+	_boss_on = false
+	_meet_hp = -1
+	if _tree == null:
 		_tree = tree
 		tree.node_added.connect(_on_added)
 
 
 static func _on_added(n: Node) -> void:
+	if n is HitRecordLog:
+		(n as HitRecordLog).recorded.connect(_hit)
 	if n is Enemy:
 		(func() -> void: _maybe(n as Enemy)).call_deferred()  # data는 붙인 뒤 정해질 수 있어 한 틀 뒤
 
@@ -35,6 +44,11 @@ static func _maybe(e: Enemy) -> void:
 	if m == null or not ("build" in m) or m.get(&"progress") == null or bool(m.get_meta(&"rush_state_done", false)):
 		return
 	m.set_meta(&"rush_state_done", true)
+	_boss_on = true
+	var pl: Player = m.player
+	_meet_hp = pl.health.current if pl and pl.health else -1
+	if OS.get_environment("HH_AP_STATE") != "1":
+		return
 	print("[rush-state] %s seed %d: %s" % ["rush" if BossRush.on() else "real", _seed, JSON.stringify(snapshot(m), "", true)])
 
 
@@ -95,3 +109,16 @@ static func _nums(o: Object) -> Dictionary:
 		if pd["usage"] & PROPERTY_USAGE_STORAGE and (pd["type"] == TYPE_INT or pd["type"] == TYPE_FLOAT):
 			out[pd["name"]] = o.get(pd["name"])
 	return out
+
+
+static func _hit(h: Dictionary) -> void:
+	var k := "%s|%s:%s:%s" % ["boss" if _boss_on else "wave", str(h.get("rank", "")), str(h.get("enemy", "")), str(h.get("kind", h.get("cause", "")))]
+	_hits[k] = int(_hits.get(k, 0)) + int(h.get("dmg", 0))
+
+
+## 판 끝 (game_autopilot): [hit-share] 한 줄 — 우두머리 만날 때 체력·맞은 피해 몫.
+static func flush(label: String) -> void:
+	if _tree == null:
+		return
+	print("[hit-share] %s seed %d: %s" % [label, _seed, JSON.stringify({"meet_hp": _meet_hp, "hits": _hits})])
+
