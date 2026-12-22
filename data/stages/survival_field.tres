@@ -30,13 +30,13 @@
 [sub_resource type="Resource" id="Step0"]
 script = ExtResource("5_step")
 at = 0.0
-cap_scale = 0.43
+cap_scale = 0.36
 weights = PackedFloat32Array(1, 0, 0)
 
 [sub_resource type="Resource" id="Step1"]
 script = ExtResource("5_step")
 at = 60.0
-cap_scale = 0.57
+cap_scale = 0.5
 weights = PackedFloat32Array(6, 2, 0)
 breather = 10.0
 

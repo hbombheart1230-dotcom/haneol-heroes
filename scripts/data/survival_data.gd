@@ -17,7 +17,7 @@ extends Resource
 ## 한 틱에 되돌리는 최대 수 (지우기도 한꺼번에 몰리지 않게).
 @export var recall_per_tick: int = 3
 ## 이 모드 경지 굽이 (메인 12-22: 처치 → 경지 → 화력 눈덩이를 끊는다, 6분 ≈ 경지 20·8분 ≈ 25). 없으면 판 기본 (RunConfig.levels).
-## 경지 회복도 이 값 (설계: 끝없는 싸움은 회복 없음).
+## 경지 회복도 이 값 (지금은 판 기본과 같음).
 @export var level_rules: LevelRules
 ## 영웅마다 진행표 (hero_id로 고름, 없으면 첫 것). 비면 무대 졸병 표로 상한 고정 (재기 판).
 @export var plans: Array[SurvivalPlan] = []

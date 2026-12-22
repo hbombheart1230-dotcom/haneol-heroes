@@ -23,7 +23,7 @@ func test_every_hero_has_its_own_plan() -> void:
 
 func test_cap_follows_one_value() -> void:
 	var r := SurvivalDirector.new(_plan())
-	assert_int(r.cap_at(0.0, 28)).is_equal(13)  # 0.43
+	assert_int(r.cap_at(0.0, 28)).is_equal(11)  # 0.36
 	assert_int(r.cap_at(400.0, 28)).is_equal(28)
 	assert_int(r.cap_at(400.0, 20)).is_equal(20)  # 재기 뒤 cap만 바꾸면 끝 상한이 따라감
 
@@ -62,11 +62,11 @@ func test_same_plan_same_beats() -> void:
 		assert_array(a.due(i * 0.5)).is_equal(b.due(i * 0.5))
 
 
-func test_own_level_curve_without_heal() -> void:
+func test_own_level_curve() -> void:
 	var lr := (load(FIELD) as StageTheme).survival.level_rules
 	var base := load("res://data/runs/level_rules.tres") as LevelRules
 	assert_object(lr).is_not_null()
-	assert_float(lr.level_heal).is_equal(0.0)
+	assert_float(lr.level_heal).is_equal(base.level_heal)
 	for i in 9:
 		assert_int(lr.need(i + 1)).is_equal(base.need(i + 1))  # 앞 아홉 칸은 같다
 	assert_int(lr.need(20)).is_greater(base.need(20))
