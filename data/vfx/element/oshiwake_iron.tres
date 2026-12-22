@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/iron_stroke.png" id="t_iron"]
-[ext_resource type="Texture2D" path="res://assets/vfx/dash_spark.png" id="t_spark"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/spark.png" id="t_spark"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake_hero/cut.png" id="o_cut"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake_hero/gong_ring.png" id="o_gong"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake_hero/arrows.png" id="o_arrows"]
@@ -26,6 +26,9 @@
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_iron")
+body_color = Color(0.663, 0.706, 0.741, 1)
+rim_color = Color(0.090, 0.098, 0.114, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 90
 radius_k = 0.5
 tint = Color(1, 1, 1, 0.95)
@@ -47,6 +50,9 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_iron")
+body_color = Color(0.663, 0.706, 0.741, 1)
+rim_color = Color(0.090, 0.098, 0.114, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 110
 radius_k = 0.92
 tint = Color(1, 1, 1, 0.95)
@@ -73,6 +79,9 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.2)
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_iron")
+body_color = Color(0.663, 0.706, 0.741, 1)
+rim_color = Color(0.090, 0.098, 0.114, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 80
 radius_k = 0.7
 tint = Color(1, 1, 1, 0.95)
@@ -100,6 +109,9 @@ dust_by_tier = PackedInt32Array(4, 4, 6, 6, 8)
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_iron")
+body_color = Color(0.663, 0.706, 0.741, 1)
+rim_color = Color(0.090, 0.098, 0.114, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 74
 radius_k = 0.7
 tint = Color(1, 1, 1, 0.95)

@@ -23,6 +23,9 @@
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_earth")
+body_color = Color(0.420, 0.227, 0.157, 1)
+rim_color = Color(0.102, 0.055, 0.035, 1)
+light_color = Color(0.902, 0.839, 0.776, 1)
 width_px = 100
 radius_k = 0.5
 tint = Color(1, 1, 1, 0.95)
@@ -43,6 +46,9 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_earth")
+body_color = Color(0.420, 0.227, 0.157, 1)
+rim_color = Color(0.102, 0.055, 0.035, 1)
+light_color = Color(0.902, 0.839, 0.776, 1)
 width_px = 100
 radius_k = 0.92
 tint = Color(1, 1, 1, 0.95)
@@ -67,6 +73,9 @@ dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_earth")
+body_color = Color(0.420, 0.227, 0.157, 1)
+rim_color = Color(0.102, 0.055, 0.035, 1)
+light_color = Color(0.902, 0.839, 0.776, 1)
 width_px = 80
 radius_k = 0.7
 tint = Color(1, 1, 1, 0.95)
@@ -93,6 +102,9 @@ dust_by_tier = PackedInt32Array(4, 4, 6, 6, 8)
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_earth")
+body_color = Color(0.420, 0.227, 0.157, 1)
+rim_color = Color(0.102, 0.055, 0.035, 1)
+light_color = Color(0.902, 0.839, 0.776, 1)
 width_px = 84
 radius_k = 0.7
 tint = Color(1, 1, 1, 0.95)
@@ -123,6 +135,9 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.15)
 [sub_resource type="Resource" id="Charge"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
+body_color = Color(0.420, 0.227, 0.157, 1)
+rim_color = Color(0.102, 0.055, 0.035, 1)
+light_color = Color(0.902, 0.839, 0.776, 1)
 width_px = 76.0
 width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1)
 radius_k = 1.0
@@ -219,6 +234,9 @@ sizes = PackedFloat32Array(1.0)
 ; 12-22 모양 바꾸기 (사용자 승인): 말 위 활 뒤 찌르기 = 흙 한 획, 화살처럼 끝이 날카롭게
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_earth")
+body_color = Color(0.420, 0.227, 0.157, 1)
+rim_color = Color(0.102, 0.055, 0.035, 1)
+light_color = Color(0.902, 0.839, 0.776, 1)
 tint = Color(1, 1, 1, 1)
 tail_w = 1.0
 tip_w = 0.8

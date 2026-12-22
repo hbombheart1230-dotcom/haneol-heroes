@@ -26,10 +26,14 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/wall_blizzard.png" id="n_wall"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/chop_blizzard.png" id="n_chop"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/ground.png" id="t_ground"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/hook_blizzard_band.png" id="t_strip_col"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_bliz")
+body_color = Color(0.663, 0.855, 0.941, 1)
+rim_color = Color(0.047, 0.133, 0.200, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 90.0
 radius_k = 0.5
 ring_span = Vector2(1.0, 0.45)
@@ -52,6 +56,9 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_bliz")
+body_color = Color(0.663, 0.855, 0.941, 1)
+rim_color = Color(0.047, 0.133, 0.200, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 200.0
 radius_k = 0.95
 sweep_k = 1.0
@@ -75,6 +82,9 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 [sub_resource type="Resource" id="Hook"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_bliz")
+body_color = Color(0.663, 0.855, 0.941, 1)
+rim_color = Color(0.047, 0.133, 0.200, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 84.0
 radius_k = 1.0
 twist_turns = 0.35
@@ -99,6 +109,9 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_bliz")
+body_color = Color(0.663, 0.855, 0.941, 1)
+rim_color = Color(0.047, 0.133, 0.200, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 60.0
 radius_k = 0.7
 ring_span = Vector2(0.3, 1.05)
@@ -151,7 +164,7 @@ glow_color = Color(0.7, 0.76, 0.8, 1)
 
 [sub_resource type="Resource" id="V_band"]
 script = ExtResource("3_vfx")
-strip = ExtResource("t_bliz")
+strip = ExtResource("t_strip_col")
 glow = 0.0
 glow_color = Color(0.7, 0.76, 0.8, 1)
 

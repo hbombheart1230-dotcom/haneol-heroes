@@ -25,6 +25,9 @@
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
+body_color = Color(0.388, 0.678, 0.333, 1)
+rim_color = Color(0.051, 0.141, 0.075, 1)
+light_color = Color(0.949, 0.953, 0.784, 1)
 width_px = 135.0
 radius_k = 0.5
 ring_span = Vector2(1.0, 0.1)
@@ -105,6 +108,9 @@ glow = 0.0
 ; 12-22 (사용자 '예고와 효과가 안 맞는다'): 뛰어 덮치기 = 띠를 따라 먹 한 획 (양옆 띠는 흩날리는 잎, BandScatterFx)
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_ownband")
+body_color = Color(0.388, 0.678, 0.333, 1)
+rim_color = Color(0.051, 0.141, 0.075, 1)
+light_color = Color(0.949, 0.953, 0.784, 1)
 tint = Color(0.93, 0.86, 0.72, 1)
 tail_w = 0.9
 tip_w = 0.5

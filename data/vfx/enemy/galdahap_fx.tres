@@ -3,7 +3,6 @@
 ; 12-16 대장 틀: 공통 틀(boss_fx_frame.tres) + 깊은 색 띠(north_deep) + 바닥 먹(갈다합: 먹청록) — 와키·구루시마·시마즈와 같게.
 
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
-[ext_resource type="Resource" path="res://data/vfx/ramp/north_deep.tres" id="frame_ramp"]
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_hero_fx.tres" id="h_hero"]
@@ -14,7 +13,6 @@
 [resource]
 script = ExtResource("1_set")
 frame = ExtResource("frame")
-frame_ramp = ExtResource("frame_ramp")
 ground_tint = Color(0.04, 0.1, 0.12, 0.85)
 light = 0.2
 core_color = Color(1.0, 0.96, 0.9, 1)

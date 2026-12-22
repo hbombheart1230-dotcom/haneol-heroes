@@ -22,15 +22,18 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/hounds.png" id="o_hounds"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/cut_ice.png" id="i_cut"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/spin_ice.png" id="i_spin"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice.png" id="i_far"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ground_ice.png" id="i_ground"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/leap_ice.png" id="i_leap"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/hounds_ice.png" id="i_hounds"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice.png" id="t_ownband"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice_band.png" id="t_strip_col"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_ice")
+body_color = Color(0.525, 0.796, 0.839, 1)
+rim_color = Color(0.051, 0.165, 0.220, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 90.0
 radius_k = 0.5
 ring_span = Vector2(1.0, 0.1)
@@ -53,6 +56,9 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_ice")
+body_color = Color(0.525, 0.796, 0.839, 1)
+rim_color = Color(0.051, 0.165, 0.220, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 110.0
 radius_k = 0.95
 sweep_k = 1.0
@@ -76,6 +82,9 @@ dust_tint = Color(0.9, 0.95, 1, 0.9)
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_ice")
+body_color = Color(0.525, 0.796, 0.839, 1)
+rim_color = Color(0.051, 0.165, 0.220, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 60.0
 radius_k = 0.7
 ring_span = Vector2(0.3, 1.05)
@@ -104,6 +113,9 @@ dust_tint = Color(0.9, 0.95, 1, 0.9)
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_ice")
+body_color = Color(0.525, 0.796, 0.839, 1)
+rim_color = Color(0.051, 0.165, 0.220, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 60.0
 radius_k = 0.7
 ring_span = Vector2(0.55, 1.0)
@@ -202,7 +214,7 @@ glow_color = Color(0.62, 0.7, 0.76, 1)
 
 [sub_resource type="Resource" id="V_far"]
 script = ExtResource("3_vfx")
-strip = ExtResource("i_far")
+strip = ExtResource("t_strip_col")
 glow = 0.0
 
 [sub_resource type="Resource" id="V_ground"]
@@ -235,6 +247,9 @@ glow_color = Color(0.62, 0.7, 0.76, 1)
 ; 12-22 (사용자 '예고와 효과가 안 맞는다'): 먼 돌진 = 띠 끝까지 얼음 한 획 (띠 폭의 두 배로 번지던 끝 터짐 대신)
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_ownband")
+body_color = Color(0.525, 0.796, 0.839, 1)
+rim_color = Color(0.051, 0.165, 0.220, 1)
+light_color = Color(1.000, 1.000, 1.000, 1)
 tint = Color(1, 1, 1, 1)
 tail_w = 0.9
 tip_w = 1.0
