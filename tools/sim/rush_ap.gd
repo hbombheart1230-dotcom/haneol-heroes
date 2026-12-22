@@ -26,6 +26,7 @@ static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
 		return
 	HitRecordLog.force = true
 	BossRush.armed = rush
+	_ring_dmg()
 	if rush:
 		_force_row()
 		_force_cards()
@@ -185,6 +186,16 @@ static func _force_cards() -> void:
 	for k: String in (all as Dictionary):
 		if _table_hold.rows.has(k):
 			_table_hold.rows[k] = {"level": int(all[k]["level"]), "stacks": all[k]["stacks"], "seeds": 0}
+
+
+## HH_AP_RING_DMG=<수> (12-23 메인 '초대형의 고리 탓인가'): 광폭 고리의 영웅 피해만 바꾼다 (FrenzyRing.data_override — 게임 코드·자료 그대로, 0이면 안 다침).
+static func _ring_dmg() -> void:
+	var v := OS.get_environment("HH_AP_RING_DMG")
+	if v == "" or FrenzyRing.data_override != null:
+		return
+	var d := FrenzyRing.ring_data().duplicate() as FrenzyRingData
+	d.hero_damage = int(v)
+	FrenzyRing.data_override = d
 
 
 static func _build_of(m: Node) -> String:

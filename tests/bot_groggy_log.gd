@@ -6,6 +6,7 @@ extends RefCounted
 ##    그로기가 아닌 것: stagger (휘청 셈이 차서 잠깐 휘청, 피해 배율 없음)
 ##  - hp: 까닭별로 그 무력화 동안 깎인 대장 체력 몫 (최대 체력 대비, 합)
 ##  - big: 기세 칸이 찰 수 있는 큰 수가 친 수 · dash_in: 그 가운데 영웅이 칠 때 앞 읽기 창(read_window) 안에 내닫은 수 · stack: 실제로 칸이 찬 수 · broken: 무력화 중이라 안 센 수
+##  - ring: 광폭 외침 동안 [roar_s 외침 초, in_s 그 가운데 고리 바깥 반지름(r) 안에 있은 초, dmg 고리의 영웅 피해 값 (HH_AP_RING_DMG로 바꿨으면 그 값)]
 ##  - gap: 큰 수가 칠 때 '마지막 내닫기를 시작한 지 몇 초'의 합과 수 (평균 = gap[0] ÷ gap[1], 내닫은 적 없으면 안 셈)
 const NEAR := 1.0  # 까닭이 된 일(답함·마지막 칼 피함·군기)과 무력화가 열린 때 사이 (초, 예고 중이면 친 뒤로 밀리므로 넉넉히)
 
@@ -27,7 +28,7 @@ static var _last_hp := 0
 
 
 static func reset() -> void:
-	c = {"n": {}, "hp": {}, "big": 0, "dash_in": 0, "stack": 0, "broken": 0, "gap": [0.0, 0]}
+	c = {"n": {}, "hp": {}, "big": 0, "dash_in": 0, "stack": 0, "broken": 0, "gap": [0.0, 0], "ring": {"roar_s": 0.0, "in_s": 0.0, "dmg": FrenzyRing.ring_data().hero_damage, "r": 0.0}}
 	_stacks = 0
 	_count = 0
 	_strikes = 0
@@ -63,6 +64,12 @@ static func tick(boss: Enemy, p: Player, now: float) -> void:
 		return  # 쓰러졌으면 report가 닫는다 (남은 체력 전부를 그 무력화에)
 	_max = maxi(boss.health.max, 1)
 	_last_hp = maxi(boss.health.current, 0)
+	if BossFrenzyRoar.roaring(boss):  # 광폭 외침 동안 고리 바깥 반지름 안에 있은 시간 (12-23 초대형 고리 살피기)
+		var outer := boss.body_radius * EnemySprite.look(boss) * FrenzyRing.ring_data().scale
+		c["ring"]["r"] = snappedf(outer, 1.0)
+		c["ring"]["roar_s"] += 1.0 / 60.0
+		if p.global_position.distance_to(boss.global_position) <= outer:
+			c["ring"]["in_s"] += 1.0 / 60.0
 	var f := BossFrame.of(boss)
 	var st := BossMomentum.stacks(boss)
 	if st != _stacks:
