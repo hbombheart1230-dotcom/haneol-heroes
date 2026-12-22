@@ -239,6 +239,14 @@ func test_reader_known_only_after_one_second() -> void:
 	sim.free_all()
 
 
+## astra 3차: 답 물체·군기로 걷는 동안에는 내닫아 치기(공격용 내닫기)를 하지 않는다. 서서 치는 동안과 평소에는 한다.
+func test_no_dash_attack_while_walking_to_answer() -> void:
+	assert_bool(BotDecision.may_dash_attack(false, true, false)).is_false()  # 답 물체로 걷는 중
+	assert_bool(BotDecision.may_dash_attack(true, false, false)).is_false()  # 자리 지키는 답
+	assert_bool(BotDecision.may_dash_attack(false, false, true)).is_false()  # 고리 밖 기다림
+	assert_bool(BotDecision.may_dash_attack(false, false, false)).is_true()
+
+
 ## 무력화의 까닭 (12-23 메인: 기세가 손들에게 얼마나 나오나): 기세가 걸려 있으면 기세, 아니면 가까운 일, 그로기가 아니면 휘청.
 func test_groggy_source() -> void:
 	assert_str(BotGroggyLog.source(false, true, 0.0, 0.0, 0.0)).is_equal("stagger")

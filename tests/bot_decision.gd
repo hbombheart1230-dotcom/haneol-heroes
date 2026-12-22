@@ -50,7 +50,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 			_close_in(bot, boss)
 		else:
 			bot._approach(target)
-		if bot.dash_attack and target and not BotAnswer.solving and not BotFloorSee.keep_out:
+		if bot.dash_attack and target and may_dash_attack(BotAnswer.solving, BotAnswer.walking, BotFloorSee.keep_out):
 			bot._dash_attack(target)
 	elif act == "hold" and target:
 		p.set_move_input(Vector2.ZERO)  # 마지막에 내닫을 예고를 알아챘다: 서서 계속 친다 (예전 봇과 같은 버릇, 알아챈 뒤에만)
@@ -74,6 +74,11 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		tap_like_player(bot.caster)
 		BotAnswer.solve[2] += 1 if boss and BotAnswer.solving else 0
 	return true
+
+
+## 순수 (시험용): 내닫아 치기를 해도 되나 — 답을 푸는 중(자리 지킴)·답 물체나 군기로 걷는 중(astra 3차: 이동용 내닫기만, 공격용은 아님)·고리 밖 기다림이면 안 한다.
+static func may_dash_attack(solving: bool, walking: bool, keep_out: bool) -> bool:
+	return not solving and not walking and not keep_out
 
 
 ## 순수 (시험용): 엄지가 답 풀이 이동에 묶였나 — 대장전이고, 답을 풀러 움직이는 중이고, 피하는 중이 아닐 때.

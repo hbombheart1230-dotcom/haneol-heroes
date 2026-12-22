@@ -188,6 +188,8 @@ static func _reflect(boss: Enemy, p: Player) -> bool:
 
 ## 이 창을 알아보고 움직이기까지 (초): 읽어서 안 창은 안 순간부터 (글이 READ_SEC 떠 있은 뒤에야 안 창이 됨), 아니면 그 손의 react 최대 + ANSWER_READ.
 static func delay() -> float:
+	if BotHands.ANS_READER:
+		return BotProfile.READ_SEC  # 한 칸 실험: 읽는 손처럼 글 1초 뒤
 	return 0.0 if _read_now else float(BotHands.P["react"][1]) + BotProfile.ANSWER_READ
 
 
@@ -247,5 +249,5 @@ static func still_charge(boss: Enemy, charge: SimCharge, sim: BossSim, off: bool
 ## [bot] 줄 칸.
 static func report() -> Dictionary:
 	var d := seen.duplicate()
-	d.merge({"windows": windows, "known": known, "went": went, "per": per, "still_hold": still_hold, "still_release": still_release, "read_p": BotProfile.read_p(), "solve": solve})
+	d.merge({"windows": windows, "known": known, "went": went, "per": per, "still_hold": still_hold, "still_release": still_release, "read_p": BotProfile.read_p(), "solve": solve, "latch": BotAnswerMove.latch})
 	return d

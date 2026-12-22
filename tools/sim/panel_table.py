@@ -61,6 +61,11 @@ def is_pilsal(k):
     return k.endswith(':필살') or ':필살(' in k or k.startswith('stage:pilsal')
 
 
+def hands(row):
+    """그 대장에 있는 손: 표 차례, 그 뒤에 한 칸 실험 손 (손@덮어쓴 칸)."""
+    return [h for h in HANDS if h in row] + sorted(h for h in row if h not in HANDS)
+
+
 def mean(xs):
     xs = list(xs)
     return sum(xs) / len(xs) if xs else 0.0
@@ -80,8 +85,9 @@ def cell(games, hand, det_run=False):
         bad.append("겹친 줄 %d" % dup)
     if hand == 'reader':
         mix.append("reader는 읽을 확률을 밝혀 적는다 (reader70 / reader100)")
+    base, _, over = hand.partition('@')  # 한 칸만 바꾼 실험 손: '손@덮어쓴 칸' (예 dashfirst@dash_atk=full) — [bot] 줄의 over= 와 같아야 한다
     for g in gs:
-        if ("bot=%s " % ('reader' if hand in READ_P else hand)) not in g['head'] + " " or "over=none" not in g['head']:
+        if ("bot=%s " % ('reader' if base in READ_P else base)) not in g['head'] + " " or not re.search(r'over=%s(\+|$| )' % re.escape(over or 'none'), g['head']):
             bad.append("손·덮어쓰기 다름")
             break
     b = [g['bot'] for g in gs]
@@ -124,7 +130,8 @@ def cell(games, hand, det_run=False):
         win_n=sum(p.get('windows', 0) for p in ps), known=sum(p.get('known', 0) for p in ps), went=sum(p.get('went', 0) for p in ps),
         ok_blind=sum(q['per']['blind_ok'] for q in ps) if per else sum(okp(q) for q in ps if q.get('known', 0) == 0),
         ok_known=sum(q['per']['known_ok'] for q in ps) if per else sum(okp(q) for q in ps if q.get('known', 0) > 0), pil_hits=pil_hits, per=per, mix=mix,
-        fail_known=sum(q['per']['known_fail'] + q['per']['known_none'] for q in ps) if per else None,
+        fail_known=sum(q['per']['known_fail'] for q in ps) if per else None, cut_known=sum(q['per']['known_none'] for q in ps) if per else None,
+        blind=[sum(q['per'][k] for q in ps) for k in ('blind_ok', 'blind_fail', 'blind_none')] if per else None,
         still=(sum(q.get('still_hold', 0) for q in ps), sum(q.get('still_release', 0) for q in ps)),
         solve=[sum(s[i] for s in sv) for i in range(3)] if all(sv) else None, grog=grog(b),
         cut=cuts(b), bad=bad, wins=[g['result'] == 'WIN' for _, g in sorted(games.items()) if 'result' in g],
@@ -212,7 +219,7 @@ def readers(table, order):
         print("- %s: %s%s" % (boss, " → ".join("%s %s" % (h, one(r[h])) for h in ["human", "reader70", "reader100"] if h in r), note))
     print("\n## 답 풀이 틱 (걷는 틱 / 서서 기다린 틱 / 기다리며 낸 탭 — 치지 않는 답: 낙관·침·대숲·올가미·봉화)")
     for boss in order:
-        cs = ["%s %d/%d/%d" % (h, *table[boss][h]['solve']) for h in HANDS if table[boss].get(h) and table[boss][h]['solve']]
+        cs = ["%s %d/%d/%d" % (h, *table[boss][h]['solve']) for h in hands(table[boss]) if table[boss].get(h) and table[boss][h]['solve']]
         print("- %s: %s" % (boss, " | ".join(cs) if cs else "셈 없음"))
 
 
@@ -222,7 +229,7 @@ def groggy(table, order):
         return
     print("\n## 무력화 (판당 수 · 그동안 깎인 대장 체력 몫) — momentum 기세 · answer 필살 답 · dodge_last 필살 마지막 칼 피함 · banner 군기 · other · stagger 휘청(배율 없음) | 기세 칸: 큰 수 친 수/판 · 읽기 창 안 내닫기 · 칸 참 · 칠 때 내닫은 지 평균 초")
     for boss in order:
-        for h in HANDS:
+        for h in hands(table[boss]):
             g = table[boss].get(h, {}).get('grog')
             if not g:
                 continue
@@ -247,6 +254,12 @@ def selftest():
     assert not cell(games([1.0] * 12), 'reader100')['mix']
     assert cell(games([0.7] * 12), 'reader')['mix']
     assert cell(games([0.7] * 12), 'human')['bad']
+    assert cell(games([0.7] * 12), 'reader70@dash_atk=full')['bad']  # 덮어쓴 칸이 줄과 다름
+    g = games([0.7] * 12)
+    for k in SEEDS:
+        g[k]['bot']['pilsal']['per'].update(known_fail=1, known_none=2)
+    c = cell(g, 'reader70')
+    assert (c['fail_known'], c['cut_known']) == (12, 24)  # 못 풂과 끊김은 따로 (astra 3차)
     print("selftest ok")
 
 
@@ -285,20 +298,21 @@ def main():
     if mixed:
         print("**섞임 (--allow-mixed)**: " + "; ".join(mixed[:6]) + "\n")
     print("봇 판: %s (2 = 첫 표의 봇, 3 = 2 + 불 예고·광폭 고리를 보는 눈, 4 = 12-23 astra 1차로 고친 봇: 답 풀이에 사람 한계·한 엄지·mash 탭 길, 5 = 4 + astra 2차: 걷는 동안만 한 엄지·읽는 손은 1초 뒤에야 안 창, 6 = 5 + 바닥 눈). reader70·reader100 = 읽는 손 (안내 글을 70%% / 100%%로 알아들음). 맞은 수·분당 맞음은 큰 타만 — 바닥 틱(늪·불길·광폭 고리)은 따로 칸. '*' = 바닥 셈이 없는 옛 실행이라 분당 맞음에 바닥 틱이 섞임.\n" % " · ".join("v" + v for v in allv))
-    print("| 대장 | 손 | 판 | 이김 | 싸움 초 | 큰 타 맞은 수 | 바닥 틱 피해/판 (번) | 끝 체력% (지면 0) | 분당 큰 타 광폭 전/후 | 무엇에 졌나 (진 판 피해 몫 위 둘) | 필살: 창 / 안 창 / 모르고 풂 / 알고 풂 / 못 풂 / 필살에 맞음 (마지막 타·늦은 타·침·도토리·불) |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| 대장 | 손 | 판 | 이김 | 싸움 초 | 큰 타 맞은 수 | 바닥 틱 피해/판 (번) | 끝 체력% (지면 0) | 분당 큰 타 광폭 전/후 | 무엇에 졌나 (진 판 피해 몫 위 둘) | 필살: 창 / 안 창 / 모르고 풂 / 알고 풂 / 못 풂 / 필살에 맞음 (마지막 타·늦은 타·침·도토리·불) | 안 창: 풂 · 못 풂 · 판정 없이 끊김 // 모른 창: 풂 · 못 풂 · 끊김 |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for boss in order:
-        for h in HANDS:
+        for h in hands(table[boss]):
             c = table[boss].get(h)
             if not c:
                 continue
             top = " · ".join("%s %d%%" % (k, v) for k, v in c['top']) or "-"
             fz = "%.1f / %s%s" % (c['pre_pm'], ("%.1f" % c['fz_pm']) if c['fz_pm'] is not None else "-", "" if c['has_fl'] else " *")
             note = " — 읽기 효과 없음 (돌진 반격은 읽어도 할 행동이 없음)" if h in READ_P and c['kind'] == 'counter' else ""
-            print("| %s | %s | %d%s | %d%s | %.0f | %.1f | %.1f (%.1f) | %.0f | %s | %s | %d / %d / %d / %d / %d / %d (%s)%s |" % (boss, h, c['n'],
+            print("| %s | %s | %d%s | %d%s | %.0f | %.1f | %.1f (%.1f) | %.0f | %s | %s | %d / %d / %d / %d / %d / %d (%s)%s | %s |" % (boss, h, c['n'],
                 (" !! " + ", ".join(c['bad'])) if c['bad'] else "", c['win'],
                 (" (끊김 %d)" % c['timeout']) if c['timeout'] else "", c['secs'], c['hits'], c['fl_dmg'], c['fl_hit'], c['hp'], fz, top,
-                c['win_n'], c['known'], c['ok_blind'], c['ok_known'], c['fail'], c['pil_hits'], c['kind'], note))
+                c['win_n'], c['known'], c['ok_blind'], c['ok_known'], c['fail'], c['pil_hits'], c['kind'], note,
+                ("%d · %d · %d // %d · %d · %d" % (c['ok_known'], c['fail_known'], c['cut_known'], *c['blind'])) if c['per'] else "-"))
     readers(table, order)
     groggy(table, order)
     print("\n## 읽기 (16.4)")
@@ -313,7 +327,7 @@ def main():
     for boss in order:
         cs = ["%s %d/%d판 · %d/%d창%s · 휘청 %d창" % (h, q['games'], table[boss][h]['n'], q['cut'], q['n'],
             (" (" + ", ".join("%s %d" % kv for kv in sorted(q['why'].items())) + ")") if q['why'] else "", q['stag_in'])
-            for h in HANDS for q in [table[boss].get(h, {}).get('cut')] if q]
+            for h in hands(table[boss]) for q in [table[boss].get(h, {}).get('cut')] if q]
         print("- %s: %s" % (boss, " | ".join(cs) if cs else "셈 없음 (옛 실행)"))
     print("\n## 상식 시험 (16.3)")
     for boss in order:
@@ -321,8 +335,8 @@ def main():
         hp = {h: r[h]['hp'] for h in r}
         chain = [h for h in ["machine", "good", "human", "sloppy", "mash"] if h in hp]
         flips = ["%s %.0f < %s %.0f" % (a, hp[a], b2, hp[b2]) for a, b2 in zip(chain, chain[1:]) if hp[a] < hp[b2] - 10]
-        walks = " ".join("%s %d/%d·바꿈 %d·안 %d·내닫기 없어 걸음 %d(맞을 예고 %d)" % (h, r[h]['walk_ok'], r[h]['walk'], r[h]['walk_fb'], r[h]['walk_hit'], r[h]['walk_nd'], r[h]['threat']) for h in HANDS if h in r)
-        hab = " ".join("%s 내닫기 %.1f 반격 %.1f/%.1f 놓침 %d/%d 겁 %d" % (h, r[h]['dash'], r[h]['ctr'], r[h]['ctr_open'], r[h]['missed'], r[h]['seen'], r[h]['panic']) for h in HANDS if h in r)
+        walks = " ".join("%s %d/%d·바꿈 %d·안 %d·내닫기 없어 걸음 %d(맞을 예고 %d)" % (h, r[h]['walk_ok'], r[h]['walk'], r[h]['walk_fb'], r[h]['walk_hit'], r[h]['walk_nd'], r[h]['threat']) for h in hands(r))
+        hab = " ".join("%s 내닫기 %.1f 반격 %.1f/%.1f 놓침 %d/%d 겁 %d" % (h, r[h]['dash'], r[h]['ctr'], r[h]['ctr_open'], r[h]['missed'], r[h]['seen'], r[h]['panic']) for h in hands(r))
         attr = sum(r[h]['diff'] for h in r), sum(r[h]['allhits'] for h in r), sum(r[h]['unknown'] for h in r)
         print("- %s: 차례 %s | 걷기 끝까지/시작·내닫기로 바꿈·끝날 때 아직 안 %s | %s | 붙이기 어긋남 %d/%d, 모름 %d" % (boss, "지킴" if not flips else "뒤집힘: " + "; ".join(flips), walks, hab, attr[0], attr[1], attr[2]))
     for k, d in dets.items():

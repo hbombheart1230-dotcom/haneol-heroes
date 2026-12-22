@@ -17,11 +17,23 @@ const ARROW_NEAR := 190.0  ## 불화살이 이만큼 가까워 보이면 내닫�
 
 static var _seen := {}  # 열쇠 → 알아채는 때
 static var _order := {}  # 불화살 id → 본 차례 (난수 열쇠용)
+## 올가미가 걸린 순간마다 [대장까지 거리, 남은 내닫기] (12-23 갈로한 good 8/12 살피기).
+static var latch: Array = []
+
+
+## 답 풀이에 쓰는 그 손의 react 폭·방향 오차 (HH_BOT_ANS_REACT=reader면 읽는 손 = 사람 손 값).
+static func _react() -> Array:
+	return BotProfile.HANDS["reader"]["react"] if BotHands.ANS_READER else BotHands.P["react"]
+
+
+static func _aim_err() -> float:
+	return float(BotProfile.HANDS["reader"]["aim_err"]) if BotHands.ANS_READER else BotHands.f("aim_err")
 
 
 static func reset() -> void:
 	_seen = {}
 	_order = {}
+	latch = []
 	_lasso_id = 0
 	_lasso_turn = 0.0
 
@@ -29,13 +41,13 @@ static func reset() -> void:
 ## 새로 보인 것을 알아챘나 (처음 본 때 + 그 손의 react, 열쇠마다 한 번 뽑음).
 static func noticed(key: String, serial: Array, now: float) -> bool:
 	if not _seen.has(key):
-		_seen[key] = now + BotRng.range_f(&"ans_react", serial, float(BotHands.P["react"][0]), float(BotHands.P["react"][1]))
+		_seen[key] = now + BotRng.range_f(&"ans_react", serial, float(_react()[0]), float(_react()[1]))
 	return now >= float(_seen[key])
 
 
 ## 때 오차 (초, ±react 폭의 절반). 순수 계산은 err_of.
 static func t_err(serial: Array) -> float:
-	return err_of(BotRng.f(&"ans_t", serial), float(BotHands.P["react"][0]), float(BotHands.P["react"][1]))
+	return err_of(BotRng.f(&"ans_t", serial), float(_react()[0]), float(_react()[1]))
 
 
 ## 순수 (시험용): roll 0~1 → ±(react 폭 ÷ 2).
@@ -45,7 +57,7 @@ static func err_of(roll: float, react0: float, react1: float) -> float:
 
 ## 내닫는 방향 오차 (그 손의 aim_err도, 예고 피하기의 BotEyes.aim과 같은 크기).
 static func aim(dir: Vector2, serial: Array) -> Vector2:
-	return dir.rotated(deg_to_rad(BotRng.range_f(&"ans_aim", serial, -BotHands.f("aim_err"), BotHands.f("aim_err"))))
+	return dir.rotated(deg_to_rad(BotRng.range_f(&"ans_aim", serial, -_aim_err(), _aim_err())))
 
 
 static func tick(boss: Enemy, p: Player, now: float) -> bool:
@@ -135,6 +147,7 @@ static func _lasso(boss: Enemy, p: Player, now: float) -> bool:
 		_lasso_dashed = false
 		_lasso_turn = 0.0
 		_lasso_ang = (p.global_position - boss.global_position).angle()
+		latch.append([snappedf(p.global_position.distance_to(boss.global_position), 1.0), p.dash.charges])
 	var off := p.global_position - boss.global_position
 	_lasso_turn += angle_difference(_lasso_ang, off.angle())
 	_lasso_ang = off.angle()
