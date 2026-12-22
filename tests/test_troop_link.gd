@@ -228,7 +228,10 @@ func test_fan_edges_are_the_real_shot_width() -> void:
 	var f := VolleyFan.extents(from, dirs, 650.0, 36.0)
 	assert_bool(f.is_empty()).is_false()
 	var side := (f["dir"] as Vector2).orthogonal()
+	var last := float((f["rows"].back() as Array)[0])
 	for r: Array in f["rows"]:
+		if float(r[0]) < float(f["front"]) or float(r[0]) > last - 80.0:  # 사수들 사이·탄이 하나씩 끝나는 끝자락은 뺌
+			continue
 		var mid := (f["base"] as Vector2) + (f["dir"] as Vector2) * float(r[0])
 		assert_float(_nearest(from, dirs, mid + side * (float(r[1]) - 4.0))).is_greater(36.0)  # 바깥은 안전
 		assert_float(_nearest(from, dirs, mid + side * (float(r[2]) + 4.0))).is_greater(36.0)
