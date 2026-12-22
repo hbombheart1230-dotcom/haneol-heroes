@@ -22,6 +22,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	if boss:
 		bot.boss = boss
 	BotMetrics.sample(list, boss, now)
+	BotFloorLog.tick(bot, boss, DT)
 	var seen := BotEyes.update(bot, list, now)
 	var hz := bot._extra_dodge() if BotHands.b("dodge") else false  # 예고를 안 보는 손은 무대 장치·장판·광폭 고리도 안 비킨다 (astra 3차: 진짜 바닥)
 	var act := ""

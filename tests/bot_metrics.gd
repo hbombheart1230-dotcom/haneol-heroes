@@ -27,6 +27,7 @@ static var _ended := {}
 ## 적 → 마지막으로 예고한 공격 자료 (물리 틱마다 적음) — 게임 기록의 친 적에 공격 이름을 붙인다.
 static var _last_att := {}
 static var _frenzy := false
+static var _bot: BossSim
 
 
 static func begin(bot: BossSim) -> void:
@@ -47,6 +48,8 @@ static func begin(bot: BossSim) -> void:
 	_ended = {}
 	_last_att = {}
 	_frenzy = false
+	_bot = bot
+	BotFloorLog.reset()
 	_wpos = Vector2.INF
 	_wtag = ""
 	_player = bot.player
@@ -128,6 +131,7 @@ static func _hurt(amount: int) -> void:
 	if _boss_t0 >= 0.0:
 		_c["hits_fz" if _frenzy else "hits_pre"] += 1
 	_c["last_hit"] = name
+	BotFloorLog.on_hit(_player, name, amount, _boss, _frenzy, _bot != null and _bot.floor_bot.target != null)
 	_a(name)["hit"] += 1
 	_a(name)["dmg"] += amount
 
@@ -240,6 +244,7 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["boss_hp_max"] = _boss_max
 	d["dist_boss"] = snappedf(_dist_sum / maxi(_dist_n, 1), 0.1)
 	d["pilsal"] = BotAnswer.report()
+	d["floor"] = BotFloorLog.report()
 	d["by_attack"] = _att
 	d["seq"] = _seq
 	return "[bot] %s seed %d: bot=%s parts=%s start=%s build=%s | %s" % [label, game_seed, BotHands.NAME, BotHands.parts(), start, build, JSON.stringify(d)]
