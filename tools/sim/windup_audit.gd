@@ -5,7 +5,7 @@ extends RefCounted
 ## (_windup_total: 처음 쓰기 더함·내닫기 읽기 포함) / 실제로 WINDUP에 있던 시간, 그 가운데 멈춤(얼음·기절·그로기)·늦게 치기(_holding).
 ## 필살(큰 박자) 예고는 이름 앞에 big:.
 ## 쉼 까닭 (gaps): 준비(READY)·묶이지 않은 틱마다 시작을 막은 첫 문 — cd(쿨) / far(거리) / cap(동시 예고 상한) /
-## start(따라붙기·화면 밖·무리 상한) / defer(큰 한 방 미루기·못 읽는 수) / walk(걸어 들어가는 중, 문은 다 열림) / hold.
+## start(따라붙기·화면 밖·무리 상한) / defer(큰 한 방 미루기·못 읽는 수) / walk(걸어 들어가는 중, 문은 다 열림) / hop(뛰는 중) / hold.
 
 var boss: Enemy = null
 var rows := {}  ## "pre|이름" → 합계 사전
@@ -51,7 +51,9 @@ func _gap(b: Enemy, a: EnemyAttack, key: String, dt: float) -> void:
 		return
 	var p := MetaRef.valid(b.target) as Player
 	var why := "walk"
-	if a.hold_left > 0.0:
+	if b.brain and b.brain.is_hopping():
+		why = "hop"  # 뛰는 동안 겨누지 않음 (Enemy.tick hold 0.05, 거인 오이당 12-22)
+	elif a.hold_left > 0.0:
 		why = "hold"
 	elif a._cooldown > 0.0:
 		why = "cd"
