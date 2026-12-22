@@ -420,7 +420,8 @@ voice = ExtResource("vo_voice")
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_commander"
 display_name = "왜 수군 대장 · 와키자카 야스하루"
-max_hp = 2300
+; 12-22 사용자 "와키 체력 맞춰줘": 2300 → 1246 (판 최대 4801 → 2600). 뿌리는 틀 boss_frame_vfast hp_mult 1.15 (12-09 보정 남음) — 본디로 맞춤, 결과 같음
+max_hp = 1246
 xp = 0
 move_speed = 140.0
 contact_damage = 0
