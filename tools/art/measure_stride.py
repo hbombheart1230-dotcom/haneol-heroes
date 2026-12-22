@@ -163,7 +163,7 @@ def main():
         print("\t".join(str(x) for x in r[:6]))
     if "--write" in sys.argv:
         old = open(res("res://data/feel/stride_table.tres"), encoding="utf-8").read()
-        keep = "".join(x + "\n" for x in old.splitlines() if x.startswith(("contact_stride = ", "air_frame = ")))  # measure_contact_stride.py 몫은 그대로
+        keep = "".join(x + "\n" for x in old.splitlines() if x.startswith(("contact_stride = ", "air_frame = ", "foot_line = ")))  # measure_contact_stride.py·measure_foot_line.py 몫은 그대로
         body = ", ".join('"%s": %.1f' % (k, v[0]) for k, v in sorted(table.items()) if v[0] > 0.0)
         with open(res("res://data/feel/stride_table.tres"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write('[gd_resource type="Resource" script_class="StrideTable" format=3]\n\n'
