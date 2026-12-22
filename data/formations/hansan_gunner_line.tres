@@ -24,3 +24,4 @@ row_gap = 70.0
 fire_groups = 3
 group_gap = 0.55
 group_sfx = &"gugak_buk"
+on_drum = true

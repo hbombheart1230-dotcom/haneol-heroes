@@ -12,6 +12,10 @@ var _beat := 0  # 이번 묶음에서 친 박자 수 (0 = 쉬는 중)
 ## 북이 끊겼다 (북잡이 휘청·얼음): 다음 마지막 박자까지는 박자 맞춰 쏘는 정예를 붙잡지 않는다 — 끊긴 북을 기다리느라
 ## 철포 대장이 solo_after(8초)까지 서 있던 것 (한산 셋 세종 막힘 9.55초, 2026-12-03 탐침). 북을 끊으면 대장은 혼자 쏜다.
 var broken := false
+## 이번 묶음 첫 박자·마지막 박자를 친 시각 (북 맞춤 줄 FormationDrum이 본다).
+var first_at := -INF
+var struck_at := -INF
+var _posed := false
 
 
 static func attach(e: Enemy, d: DrumVolleyData) -> DrumVolley:
@@ -22,7 +26,14 @@ static func attach(e: Enemy, d: DrumVolleyData) -> DrumVolley:
 	v._wait = d.first_delay
 	v.add_to_group(GROUP)
 	e.add_child(v)
+	if BufferMark.attach(e):
+		e.killed.connect(BufferMark.snap, CONNECT_ONE_SHOT)
 	return v
+
+
+## 다음 첫 박자까지 남은 초 (묶음 도중이면 0).
+func until_first() -> float:
+	return maxf(_wait, 0.0) if _beat == 0 else 0.0
 
 
 ## e 둘레(그 북의 radius 안)에서 살아 있는 북잡이가 북을 치고 있는지 (EnemyData.fire_on_beat).
@@ -51,18 +62,29 @@ func tick(delta: float) -> int:
 	if data == null or drummer == null or drummer.health.is_dead():
 		return 0
 	if drummer.is_stunned() or drummer.is_frozen():
+		if drummer.is_stunned():
+			BufferMark.snap(drummer)  # 기절 = 북이 끊김 (다시 치면 새로 뜸)
 		_beat = 0  # 끊기면 처음부터 (반쯤 친 박자로 덤비지 않게)
 		broken = true  # 다음 마지막 박자까지 박자 정예는 혼자 쏜다
 		_wait = maxf(_wait, data.beat_gap)
 		return 0
 	_wait -= delta
+	if not _posed and TroopLink.on() and _wait <= TroopLink.data().pose_lead:  # 북채가 내려오는 때가 박자에 맞게 먼저
+		_posed = true
+		TroopLink.pose(drummer)
 	if _wait > 0.0:
 		return 0
 	if _beat + 1 >= data.beats and not EnemyAttack.volley_room():  # 마지막 박자는 상한에 자리가 날 때까지 미룸 (K5: 중장 예고 둘 + 일제 = 5~7개 보이던 것). 오래 차 있으면 박자 정예는 solo_after 뒤 혼자 쏨 (북이 끊긴 때와 같은 받침)
 		_wait = data.cap_retry
 		return 0
 	_beat += 1
-	_ring(drummer.global_position, data.ring_radius * pow(data.ring_grow, _beat - 1), data.beat_color)
+	_posed = false
+	if _beat == 1:
+		first_at = EnemyAttack.now_sec()
+	if TroopLink.on():
+		BufferMark.beat(drummer)  # 고리 대신 머리 위 표시가 커짐
+	else:
+		_ring(drummer.global_position, data.ring_radius * pow(data.ring_grow, _beat - 1), data.beat_color)
 	var fb := Feedback.instance
 	if fb:
 		fb.play(data.sfx, 0.0, 1.0 + 0.08 * (_beat - 1))
@@ -78,6 +100,7 @@ func tick(delta: float) -> int:
 
 ## 마지막 박자: 둘레 잡몹이 함께 덤빈다. 덤빈 몹 수.
 func strike() -> int:
+	struck_at = EnemyAttack.now_sec()
 	broken = false  # 북이 다시 끝까지 쳤다: 다음부터 박자 정예는 다시 박자를 기다린다
 	var p := MetaRef.valid(drummer.target) as Player
 	if p == null or p.is_dead():
@@ -108,7 +131,8 @@ func strike() -> int:
 			continue  # 멈춘 적은 뛰어들지도 않는다 (몸이 닿아 접촉 피해, 독립 검토)
 		else:
 			o.apply_knockback((p.global_position - o.global_position).normalized() * data.pounce_impulse)
-		_ring(o.global_position, data.joiner_ring, data.final_color)
+		if not TroopLink.on():  # 붉은 것은 예고만
+			_ring(o.global_position, data.joiner_ring, data.final_color)
 		n += 0 if on_beat else 1
 	return n
 

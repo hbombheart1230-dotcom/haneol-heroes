@@ -7,6 +7,7 @@ extends Node2D
 const META := &"ranged_telegraph_layer"
 
 var _b := InkBatch.new()
+var _wash := InkBatch.new()  # 일제 사격 한 덩어리의 채움 (VolleyFan)
 var _was := false
 ## 이번 프레임 예고 중인 사수 수 (재기·시험용).
 var active: int = 0
@@ -63,7 +64,21 @@ func _draw() -> void:
 	if active == 0:
 		return
 	var flash_t := Enemy.ai_data().strike_flash_time
+	var lines := {}  # 함께 겨눈 줄 → 사수들
 	for e in aiming:
+		if VolleyFan.joins(e):
+			(lines.get_or_add(e.formation, []) as Array).append(e)
+	var fanned := {}
+	for f: FormationBrain in lines:
+		var line: Array = lines[f]
+		var lead := (line[0] as Enemy).attack
+		if line.size() >= 3 and TellShowData.get_default().floor_visible(lead, lead.tell_level) \
+				and VolleyFan.paint(line, self, _wash, _b, lead.windup_ratio(), lead.is_flashing(flash_t)):
+			fanned[f] = true
+	_wash.flush(self, InkPaint.WASH_RECT)
+	for e in aiming:
+		if e.formation != null and fanned.has(e.formation) and VolleyFan.joins(e):
+			continue
 		if not TellShowData.get_default().floor_visible(e.attack, e.attack.tell_level):  # 난이도별 예고 보이기 (가·다)
 			continue
 		RangedTelegraph.paint(e, _b, to_local(e.global_position), e.attack.windup_ratio(), e.attack.is_flashing(flash_t), active)
