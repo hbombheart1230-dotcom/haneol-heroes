@@ -17,7 +17,7 @@ func test_clamp_into_view() -> void:
 
 
 func test_answer_frames_turn_off_the_gauge_and_must_hit() -> void:
-	for p: String in ["res://data/combat/boss_frame_murongxi.tres", "res://data/combat/boss_frame_soda.tres""]:  # 12-20 모용희 도장·소다 화약통이 기본 (12-22 시마즈 북수 지움)
+	for p: String in ["res://data/combat/boss_frame_murongxi.tres", "res://data/combat/boss_frame_soda.tres"]:  # 12-20 모용희 도장·소다 화약통이 기본 (12-22 시마즈 북수 지움)
 		var f := load(p) as BossFrameData
 		assert_float(f.check_time).override_failure_message(p).is_equal(0.0)  # 연타로 안 접힘
 		assert_bool(f.pilsal_must_hit).is_true()
