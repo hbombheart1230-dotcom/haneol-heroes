@@ -226,10 +226,8 @@ gather_r = Vector2(170, 84)
 keep_art = true
 slam_art = SubResource("V_chop")
 art_own_colour = true
-; 방패 성벽 (M_wall, 영웅 대비 82%): 장막 그림 키우고 오래
-art_size_mul = {
-ExtResource("o_wall"): 1.55
-}
+; 방패 성벽 (M_wall)·눈보라 고리: 장막 그림 오래만 — 크기는 판정이 정한다 (fit_exact, 배율 1.55 뺌, 12-22 메인)
+donut_clear = true
 art_life_mul = {
 ExtResource("o_wall"): 2.6
 }

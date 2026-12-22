@@ -33,8 +33,11 @@ piece_pop = 0.25
 piece_scatter = 50.0
 flicker = 0.5
 twist = 0.35
-art_fill = 0.95
-fit_to_hit = false
+; 그림 끝 = 판정 끝 (12-22 메인): art_fill 1.196 = 새 그림 고리 바깥 0.92 × 벌 hit_boost 1.3
+art_fill = 1.196
+fit_to_hit = true
+fit_exact = true
+fit_uncapped = true
 ground_time = 1.6
 ground_size = 340
 ground_color = Color(1, 1, 1, 0.6)

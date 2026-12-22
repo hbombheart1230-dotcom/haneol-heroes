@@ -69,6 +69,8 @@ static func plan(d: SkillVfxData, level: int, fit_radius: float, st: SkillStageF
 	var raw := VfxDecals.fit_size(d, level, fit_radius)
 	# 성장 단계면 단계별 상한. 판정 끝 그대로인 그림은 단계별 상한(초반 0.36) 대신 맨 위 단계 상한만 (터무니없는 반경 안전판)
 	var size := capped(raw, grow, st, view_w, d.screen_cap_for(TOP_LEVEL if exact else level, st.screen_cap))
+	if exact and d.fit_uncapped:
+		size = raw
 	var big := is_big(size, grow, st, view_w)
 	var glow_k := limit_scale(d.glow_size, size, st, view_w)
 	var flash_k := limit_scale(st.flash_scale * 1.3, size, st, view_w)
