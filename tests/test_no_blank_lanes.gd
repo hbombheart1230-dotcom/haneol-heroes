@@ -115,7 +115,7 @@ func test_square_band_is_one_slash_inside_the_band() -> void:
 		var ends: Array[Vector2] = []
 		for side: float in [-1.0, 1.0]:
 			var c := Vector2(0, side * 230.0)
-			var l := BandMarkFx.slash(c, Vector2.RIGHT, s.x, s.y, Vector2(-200, 0), r)
+			var l := BandMarkFx.slash(c, Vector2.RIGHT, s.x, s.y, Vector2(-200, 0), r, 110.0)
 			var parent := auto_free(Node2D.new()) as Node2D
 			add_child(parent)
 			var fx := ElementStrokeFx.band(parent, r.square, l["a"], l["aim"], l["len"], l["w"])

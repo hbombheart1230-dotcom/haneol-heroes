@@ -9,3 +9,4 @@ script = ExtResource("1_p")
 tex = ExtResource("t")
 crop = Rect2(0.04, 0.02, 0.82, 0.82)
 tint = Color(0.92, 0.86, 0.8, 1)
+slash_width = 62.0

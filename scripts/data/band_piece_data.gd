@@ -9,6 +9,8 @@ extends Resource
 ## 굵은 머리가 왼쪽인 그림이면 켠다 (획은 왼 → 오른, 머리가 앞).
 @export var flip: bool = false
 @export var tint: Color = Color.WHITE
+## 네모 띠를 벨 때의 굵기 px: 그림의 길이·굵기 비율에 맞춘다 (가는 붓을 굵게 누르면 털벌레처럼 보였다).
+@export var slash_width: float = 110.0
 
 
 func uv() -> Rect2:

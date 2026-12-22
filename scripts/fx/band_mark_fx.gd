@@ -109,7 +109,7 @@ static func stroke(piece: BandPieceData, source: Enemy, pos: Vector2, dir: Vecto
 	var tier := TierLookData.tier(source.data) if known else 1
 	var lane := r.is_lane(length, width)
 	if not lane:
-		l = slash(pos, dir, length, width, source.global_position if known else pos, r)
+		l = slash(pos, dir, length, width, source.global_position if known else pos, r, piece.slash_width)
 	var fx := ElementStrokeFx.band(f.fx, r.lane if lane else r.square, l["a"], l["aim"], l["len"], float(l["w"]) * r.width_k(tier))
 	if not lane:  # 살짝 휜 획 (양옆 띠는 서로 거울)
 		fx.twist_amp = float(l["bend"])
@@ -131,13 +131,13 @@ static func line(pos: Vector2, dir: Vector2, length: float, width: float, from: 
 
 
 ## 네모 띠의 획 (순수, 시험용): 쏜 적에 가까운 구석 → 맞은편 구석. 획 비율이 그림 그대로라 뭉개지지 않는다. 띠 밖으로 안 나간다.
-static func slash(pos: Vector2, dir: Vector2, length: float, width: float, from: Vector2, r: BandFillRules) -> Dictionary:
+static func slash(pos: Vector2, dir: Vector2, length: float, width: float, from: Vector2, r: BandFillRules, thick: float) -> Dictionary:
 	var x := dir.normalized()
 	var y := x.orthogonal()
 	var to := from - pos
 	var sx := 1.0 if to.dot(x) > 0.0 else -1.0
 	var sy := 1.0 if to.dot(y) > 0.0 else -1.0
-	var w := minf(r.slash_width, minf(length, width) * 0.4)
+	var w := minf(thick, minf(length, width) * 0.4)
 	var half := x * sx * (length * 0.5 - w * r.slash_inset) + y * sy * (width * 0.5 - w * r.slash_inset)
 	var aim := (-half).normalized()
 	var n := half.length() * 2.0
