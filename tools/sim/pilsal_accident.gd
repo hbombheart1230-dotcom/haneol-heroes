@@ -13,6 +13,7 @@ extends SceneTree
 ## env: HH_ACC_STAGE (전장 id, 여럿이면 - 로, 필수) · HH_ACC_HERO (id, 여럿이면 -, 빈 칸 = 넷) · HH_ACC_HAND (mash·dodge, 빈 칸 = 둘)
 ##      HH_ACC_SCENES (장면 수, 기본 3) · HH_ACC_TRIES (장면마다 필살 수, 기본 6) · HH_ACC_GROW (기술 모습 단계 더하기, 기본 2) · HH_ACC_MODE (0·1·2)
 ##      HH_ACC_AIM (봉화 쪽 봐주는 각도, 빈 칸 = 자료대로) · HH_ACC_WOBBLE (봉화를 아는 손의 내닫는 쪽이 흔들리는 표준편차, 도)
+##   out  = 답이 없는 작은 필살을 걸고, 패다가 마지막 타의 범위가 굳은 뒤 0.25초에 살 곳으로 내닫기 한 번 + 걷기 ([acc-range] = 피한 수, 12-23)
 ## 줄: [acc] 하나씩 · [acc-sum] stage boss hero hand mode ok n pct  (표: tools/sim/pilsal_accident_table.py)
 
 const HEROES := "yi_sun_sin-gwanggaeto-shin_saimdang-sejong"
@@ -24,9 +25,12 @@ var _rng := RandomNumberGenerator.new()
 var _dash_in := 0.0
 var _side := 1.0
 var _still_hurt := 0  # 숨죽이기 창 안에서 영웅이 맞은 수 (갈다합, 0이어야 함)
+var _locked_at := -1.0
+var _dashed_out := false
 var _seen := {}  # 답 물체 id → 처음 본 프레임
 var _spot := ""  # know: 마지막 답 물체 자리 · 남은 정도
 var _left := ""
+var _nth := 0  # 거는 필살 앞에 센 수 (0 = 첫 필살 = 큰 것 · 1 = 작은 필살)
 var _went := 0  # know: 마지막으로 내달은 답 물체 id
 
 
@@ -66,6 +70,7 @@ func _run() -> void:
 ## 장면 하나: 우두머리를 세우고 큰 필살을 tries번.
 func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode: int, seed_value: int) -> Dictionary:
 	var out := {"ok": 0, "n": 0, "boss": "?"}
+	_nth = 1 if hand == "out" else 0
 	SkillGrowthData.mode = mode
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	seed(seed_value)
@@ -107,6 +112,7 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 			break
 		out["n"] += 1
 		out["ok"] += 1 if r["ok"] else 0
+		print("[acc-range] stage %s hero %s hand %s 굳은 범위 밖으로 피함 %d / %d" % [stage, hero, hand, int(e.get_meta(&"pilsal_range_dodged", 0)), out["n"]])
 		print("[acc] stage %s hero %s hand %s seed %d try %d ok %s at %.2f" % [stage, hero, hand, seed_value, k, r["ok"], r["at"]])
 	if _still_hurt > 0:
 		print("[acc-hurt-sum] hero %s hand %s hits %d" % [hero, hand, _still_hurt])
@@ -168,7 +174,7 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 				breaks = int(e.get_meta(BossBreak.COUNT, 0))
 				t0 = EnemyAttack.now_sec()
 			elif bb.state == BossBigBeat.State.WAIT:
-				e.set_meta(BossBigBeat.COUNT, 0)  # 늘 첫 필살 = 큰 것
+				e.set_meta(BossBigBeat.COUNT, _nth)  # 늘 첫 필살 = 큰 것 (out 손은 작은 것)
 				e.remove_meta(BossPilsalAnswer.BIG_FRENZY)  # 광폭의 절정에만 답이 있는 대장도 늘 큰 것
 				bb.clock.pending = true
 				bb.left = 0.0
@@ -229,6 +235,8 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 		p.set_move_input(to if off.length() > stand else Vector2.ZERO)
 	if hand == "know" and _go(e, p, c, f):
 		return
+	if hand == "out" and _get_out(e, p):
+		return
 	_dash_in -= 1.0 / 60.0
 	if _dash_in <= 0.0 and not p.is_dashing():
 		p.request_dash(to if hand != "dodge" else Vector2.from_angle(_rng.randf() * TAU))
@@ -246,6 +254,30 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 			c.cast(slot)
 		else:
 			c.combo_tap()
+
+
+## 굳은 범위에서 빠져나가는 손: 굳고 0.25초 뒤 가장 트인 살 곳(pilsal_range_outs, 없는 옛 모양은 대장 반대쪽)으로 내닫기 한 번 + 걷기.
+func _get_out(e: Enemy, p: Player) -> bool:
+	if not e.has_meta(&"pilsal_range_locked"):
+		_locked_at = -1.0
+		return false
+	var now := EnemyAttack.now_sec()
+	if _locked_at < 0.0:
+		_locked_at = now
+		_dashed_out = false
+	p.set_move_input(Vector2.ZERO)
+	if now - _locked_at < 0.25:
+		return true
+	var outs: PackedVector2Array = e.get_meta(&"pilsal_range_outs", PackedVector2Array())
+	var way := (p.global_position - e.global_position).normalized()
+	if int(e.get(&"data").boss_feel.frame.pilsal_range_kind) == 2:
+		way = way.orthogonal()
+	if not outs.is_empty():
+		way = outs[0].normalized()
+	p.set_move_input(way)
+	if not _dashed_out and p.request_dash(way):
+		_dashed_out = true
+	return true
 
 
 ## 답을 아는 손: 갈 답 물체가 있으면 true.
