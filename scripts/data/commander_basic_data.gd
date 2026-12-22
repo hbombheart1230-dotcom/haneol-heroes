@@ -54,6 +54,8 @@ extends Resource
 ## 광폭 걷기 = 광폭 전 걷기 × 이 값. 0보다 크면 뒤 단계 걷기 배율(BossSpeedAfter, 1.35)을 갈음한다 — 곱해지지 않는다.
 ## 12-22 재기: 1.35면 431px/s라 영웅(순신 393)보다 겨우 빨라 다가오는 게 안 느껴졌다.
 @export var frenzy_move: float = 0.0
+## 광폭에서도 화면 밖 따라붙기 (빠르기는 광폭 전과 같게, 곱하지 않음). 화면 안에 들어오면 바로 광폭 걷기.
+@export var frenzy_catchup: bool = false
 ## 몸 동작 (그림만, 12-22 사용자 "광폭 전후 속도 차이를 못 느끼겠다"): 광폭 휘두름 빠르기 = 줄어든 예고 비율 (BossSpeedAfter),
 ## 예고가 그대로인 평타는 frenzy_swing_basic, 위 끝 frenzy_swing_max. 판정·예고 길이는 안 바뀐다.
 @export var frenzy_swing_basic: float = 1.35

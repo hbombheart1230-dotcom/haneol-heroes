@@ -176,12 +176,11 @@ func test_frenzy_walk_replaces_the_stage_ratio() -> void:
 	var e := _boss()
 	e.data = e.data.duplicate()
 	e.data.set_meta(BossSpeedAfter.MOVE, 1.35)
-	assert_float(_row().frenzy_move).is_equal(0.0)  # 지금은 안 건드림 (12-22 메인)
-	assert_float(BossSpeedAfter.move_ratio(e)).is_equal_approx(1.35, 0.001)
-	var d := _row().duplicate() as CommanderBasicData
-	d.frenzy_move = 1.75
-	e.attack.basic.data = d
 	assert_float(BossSpeedAfter.move_ratio(e)).is_equal_approx(1.75, 0.001)
+	var d := _row().duplicate() as CommanderBasicData
+	d.frenzy_move = 0.0
+	e.attack.basic.data = d
+	assert_float(BossSpeedAfter.move_ratio(e)).is_equal_approx(1.35, 0.001)
 
 
 ## 광폭 몸 동작: 줄어든 예고와 같은 비율로만 빨라지고 (곱해지지 않음), 예고 길이·맞닿는 때는 그대로. 광폭 전·다른 적은 1.
@@ -202,6 +201,19 @@ func test_swing_speeds_up_with_the_shorter_tell_only_in_frenzy() -> void:
 	assert_float(e.attack.data.windup).is_equal_approx(0.7, 0.001)  # 평타 예고는 광폭 빠르기를 안 탄다
 	var times := [0.1, 0.35, 0.6, 1.0, 1.2, 1.4, 1.7]
 	assert_float(LiveAttackMotion.windup_index(times, 4, 1.0, 0.6, 1.0, 1.39)).is_equal_approx(4.0, 0.001)  # 예고 끝 = 맞닿음
+
+
+## 광폭 화면 밖 따라붙기: 시마즈만 켜지고, 빠르기는 광폭 전 따라붙기와 같다 (광폭 걷기와 곱해지지 않음).
+func test_offscreen_catchup_in_frenzy_does_not_stack() -> void:
+	var e := _boss()
+	var c := OffscreenCatchup.get_default()
+	var calm := OffscreenCatchup.mult_for(e, c)
+	assert_bool(OffscreenCatchup.eligible(e)).is_true()
+	e.set_meta(BossFrenzy.META, true)
+	assert_bool(OffscreenCatchup.eligible(e)).is_true()
+	assert_float(OffscreenCatchup.mult_for(e, c) * BossSpeedAfter.move_ratio(e)).is_equal_approx(calm, 0.001)
+	e.attack.basic = null
+	assert_bool(OffscreenCatchup.eligible(e)).is_false()
 
 
 ## 광폭 천장: 지난 10초에 cap번 쳤으면 칼질이 양보하고 기술 차례로.

@@ -198,6 +198,12 @@ func stays() -> bool:
 	return data.stay_for_swing and waiting()
 
 
+## 광폭에서도 화면 밖이면 따라붙나 (OffscreenCatchup.eligible). 12-10에 꺼진 까닭은 '광폭은 틀 속도만'(겹쳐 곱해지지 않게)이라, 여기선 곱하지 않고 켠다.
+static func catches_up(e: Enemy) -> bool:
+	var b := of(e)
+	return b != null and b.data.frenzy_catchup
+
+
 ## 광폭 대장은 끝 무렵 피하기를 안 한다 (CommanderMovesActs._a).
 static func no_dodge(e: Enemy) -> bool:
 	var b := of(e)

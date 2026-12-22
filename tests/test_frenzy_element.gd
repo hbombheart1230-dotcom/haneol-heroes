@@ -126,7 +126,7 @@ func test_wisps_rise_dry_drag_and_gather() -> void:
 	var body := Vector2(60, 180)
 	for k in 20:
 		var p := FrenzyWisps.spot(body, k / 20.0, float(k % 2), fmod(k * 0.37, 1.0), fmod(k * 0.61, 1.0), d.foot_share)
-		assert_float(absf(p.x)).is_between(body.x * 0.6, body.x * 1.05)
+		assert_float(absf(p.x)).is_between(body.x * 0.45, body.x * 0.95)
 		assert_float(p.y).is_between(-body.y * 0.8, 0.0)
 	var w := _wisps(d)
 	w._spawn(body, false)

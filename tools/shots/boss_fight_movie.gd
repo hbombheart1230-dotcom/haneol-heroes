@@ -15,8 +15,8 @@ var _t := 0.0
 var _boss: Enemy
 var _lines := PackedStringArray()
 var _img := 0
+var _far := 0
 var _held: Resource
-var _trail: BladeTrailData
 var _swing := 0  # 담은 평타 장 수 (z_swing_*: 휘두르기 직전 ~ 친 뒤 .2초, 원본 크기)
 
 
@@ -29,9 +29,6 @@ func _initialize() -> void:
 	for d in ["pre", "frz"]:
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [_out, d])
 	seed(11)
-	if OS.get_environment("HH_MOVIE_NOSLASH") == "1":  # 평타 획 없이 몸동작만 (견주기)
-		_trail = load(BladeTrailFx.PATH)
-		_trail.enemies.erase("noryang_shimazu")
 	var glow := OS.get_environment("HH_MOVIE_GLOW")  # 광폭 불빛 세기 견주기 (0~1, 비면 자료 값)
 	if glow != "":
 		_held = load("res://data/vfx/element/shimazu_fire.tres")
@@ -39,6 +36,10 @@ func _initialize() -> void:
 		if fr and fr.get("body_glow") != null:
 			var c: Color = fr.body_glow
 			fr.body_glow = Color(c, float(glow))
+	var wisp := OS.get_environment("HH_WISP")  # 광폭 붓 기운 fine|bold (비면 자료 값)
+	if wisp != "":
+		_held = load("res://data/vfx/element/shimazu_fire.tres")
+		_held.get("frenzy").set("wisps", load("res://data/vfx/element/frenzy/wisps_ember_%s.tres" % wisp))
 	RenderingServer.frame_post_draw.connect(_grab)
 	super()
 
@@ -50,7 +51,13 @@ func _clocks() -> void:
 
 
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
-	super(m, bot, zh, tally, tap, miss, r)
+	if _far > 0 and not paused and is_instance_valid(_boss):  # 광폭 첫 장면: 멀리(화면 밖)서 다가오는 동안 봇은 서 있다
+		_far -= 1
+		bot.player.set_move_input(Vector2.ZERO)
+		if bot.player.global_position.distance_to(_boss.global_position) < 170.0:
+			_far = 0
+	else:
+		super(m, bot, zh, tally, tap, miss, r)
 	if paused or not m.state.is_playing():
 		return
 	bot.player.health.current = bot.player.health.max
@@ -69,6 +76,11 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			if BossFrenzy.on(_boss):
 				_boss.health.current = maxi(_boss.health.current, int(_boss.health.max * 0.3))
 				if not BossFrenzyRoar.roaring(_boss) and _t > 1.0 and _boss.has_meta(BossFrenzy.META) and not _boss.has_meta(BossFrenzy.PENDING):
+					var p := bot.player.global_position
+					var side := Vector2(0, -1) if p.y > 0.0 else Vector2(0, 1)
+					_boss.global_position = p + side * 900.0  # 화면 밖 (세로 반 587)
+					_boss.attack.hold(0.6)
+					_far = 240
 					_start("frz")
 			elif _t >= 1.0:
 				_t = 0.0
