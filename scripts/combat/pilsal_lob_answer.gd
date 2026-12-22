@@ -17,6 +17,7 @@ var next_at := 0.0
 var globs: Array[Dictionary] = []  # {spot, land, view, done}
 var gulp_at := INF
 var gulped := false
+var last := -1.0  # 지난 틱 시각
 var won := false
 
 
@@ -73,11 +74,14 @@ func tick() -> void:
 		return
 	if fired < data.count and now >= next_at:
 		_fire(p, now)
+	last = now if last < 0.0 else last
 	for g in globs:
 		if g["done"]:
 			continue
 		var left := float(g["land"]) - now
-		if p.is_dashing() and catches(p.global_position, p.get_dash_direction(), g["spot"], boss.global_position - (g["spot"] as Vector2), left, data):
+		if not p.is_dashing():  # 떨어질 자리에 먼저 가 있던 시간
+			g["near"] = float(g["near"]) + now - last if p.global_position.distance_to(g["spot"]) <= data.lob_radius * 1.25 else 0.0
+		if float(g["near"]) >= data.lob_ready and p.is_dashing() and catches(p.global_position, p.get_dash_direction(), g["spot"], boss.global_position - (g["spot"] as Vector2), left, data):
 			_catch(g, now)
 			return
 		if left < -LATE:
@@ -85,6 +89,7 @@ func tick() -> void:
 			_view(g).splat()
 			if p.global_position.distance_to(g["spot"]) <= data.lob_radius:
 				p.apply_hit(data.lob_damage, &"pilsal_lob")
+	last = now
 
 
 func _fire(p: Player, now: float) -> void:
@@ -93,7 +98,7 @@ func _fire(p: Player, now: float) -> void:
 	at = sp.safe_point(at, at, 40.0, 160.0) if sp else at
 	fired += 1
 	next_at = now + data.shot_every
-	globs.append({"spot": at, "land": now + data.lob_flight, "done": false, "view": PilsalLobView.make(boss, mouth(boss), at, data)})
+	globs.append({"spot": at, "land": now + data.lob_flight, "done": false, "near": 0.0, "view": PilsalLobView.make(boss, mouth(boss), at, data)})
 	EnemySprite.show_pose(boss, &"attack", 0.7)
 	if Feedback.instance:
 		Feedback.instance.play(&"mat_water", 0.0, 0.7)

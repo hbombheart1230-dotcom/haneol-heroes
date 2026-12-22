@@ -150,6 +150,8 @@ func counter_window(level: int) -> float:
 @export var lob_radius: float = 90.0
 @export var lob_early: float = 0.5
 @export var lob_dot: float = 0.35
+## 떨어질 자리에 먼저 이만큼(초) 가 있어야 되받는다 — 내닫다 스친 것은 안 셈 (12-22 재니 떠도는 사임당이 10% 저절로 풂).
+@export var lob_ready: float = 0.2
 ## 놓친 자리에 서 있으면 맞는 피해.
 @export var lob_damage: int = 4
 ## 되날아가는 시간 · 삼킨 뒤 기꺾까지 부푸는 시간(초).
