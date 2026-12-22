@@ -117,7 +117,7 @@ static func row(e: EnemyData, d: EnemyAttackData, hero: HeroData, diff: int, dis
 	if d.leap and d.leap_behind_px <= 0.0:
 		w = minf(w, d.leap_lock)  # 그림자가 따라오다 끝 leap_lock초만 멈춤
 	var mob := DodgeBuild.mobile(e)
-	var px := DodgeGeom.exit_cached(d, dist, mob, e.boss_feel.lane_flanks if e.boss_feel else null)
+	var px := DodgeGeom.exit_cached(d, dist, mob, BossMark.flanks_for(e.boss_feel, d))  # 게임과 같은 규칙 (no_lane_flanks면 없음)
 	if d.kind == EnemyAttackData.Kind.SHOOT:
 		w += dist / maxf(d.projectile_speed, 1.0)  # 탄이 날아오는 시간
 	var t := DodgeGeom.exit_time(px, hero.move_speed, hero.move_accel_time)

@@ -133,6 +133,7 @@ cooldown = 2.15
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_bow"
+no_lane_flanks = true
 
 [sub_resource type="Resource" id="Gu_bow"]
 script = ExtResource("2_attack")

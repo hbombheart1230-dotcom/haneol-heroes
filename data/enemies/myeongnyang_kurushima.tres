@@ -33,7 +33,7 @@ kind = 6
 anim = &"attack2"
 live_anim = &"l_thrust"
 trigger_range = 286.0
-windup = 0.76
+windup = 0.74
 length = 320.0
 width = 110.0
 damage = 20
@@ -42,6 +42,7 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
+no_lane_flanks = true
 
 [sub_resource type="Resource" id="K_cone_read_level"]
 script = ExtResource("lvl")
@@ -73,7 +74,7 @@ move_name = "뱃칼 베기"
 anim = &"attack2"
 live_anim = &"l_thrust"
 trigger_range = 286.0
-windup = 0.76
+windup = 0.74
 length = 320.0
 width = 110.0
 damage = 20
@@ -83,6 +84,7 @@ recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
 level_up = SubResource("K_cone_read_level")
+no_lane_flanks = true
 
 [sub_resource type="Resource" id="K_cannon_marks"]
 script = ExtResource("9_mark")
@@ -129,7 +131,7 @@ recovery = 0.5
 bypass_cap = true
 min_range = 210.0
 follow_up = SubResource("K_thrust")
-follow_gap = 0.59
+follow_gap = 0.61
 pull_distance = 260.0
 pull_time = 0.3
 resource_name = "hook"
