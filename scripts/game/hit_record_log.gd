@@ -1,6 +1,6 @@
 class_name HitRecordLog
 extends Node
-## 맞은 기록 (18.1, 시험판만; 18.3 내닫기 줄 HitRecordDash도 같은 파일, row 칸): 영웅이 맞을 때마다 한 줄 — 판 초·물결·피해·원인·친 적·공격 종류·예고(바닥·소리·길이)·
+## 맞은 기록 (18.1, 시험판만; 18.3 내닫기 줄 HitRecordDash·22.1 반격·패 줄 HitRecordEvent도 같은 파일, row 칸): 영웅이 맞을 때마다 한 줄 — 판 초·물결·피해·원인·친 적·공격 종류·예고(바닥·소리·길이)·
 ## 화면 안·가림·뒤쪽·영웅 상태·동시·경지 (칸은 HitRecord.COLUMNS). 판이 끝나거나 앱이 뒤로 가거나 장면이 바뀔 때
 ## user://hitlog/run_<날짜시각>.csv로 쓴다 (최근 KEEP개). 개인정보는 없다. 읽기만 한다 (게임 동작 같음).
 ## 디버그 빌드에서만 켜진다 (FrameLog와 같은 조건: Play 출시 빌드·headless 시험은 꺼짐, force로 강제).
@@ -51,6 +51,11 @@ func _ready() -> void:
 	var p: Player = _main.player
 	p.health.damaged.connect(_on_damaged)
 	p.dash_started.connect(_on_dash)
+	var caster := p.get_node_or_null("SkillCaster") as SkillCaster
+	if caster:
+		caster.skill_cast.connect(_on_skill_cast)
+	if _main.seal_choice:
+		_main.seal_choice.chosen.connect(_on_card)
 	_main.state.ended.connect(_on_ended)
 	if _main.settings:  # 설정을 열면 지금 판까지 파일에 담아 둔다 ("기록 보내기")
 		_main.settings.opened.connect(write)
@@ -104,6 +109,26 @@ func _on_dash(_dir: Vector2) -> void:
 		return
 	var lv: int = _main.progress.level if _main.progress else 0
 	lines.append(HitRecord.line(HitRecordDash.row(p, now, _wave(), lv, _enemies())))
+	_dirty = true
+
+
+## 반격 줄 / 패 줄 (HitRecordEvent): 내닫기 줄처럼 바로 적는다. 반격은 4영웅 공통 SkillCaster.skill_cast(COUNTER, 친 수) 한 길.
+func _on_skill_cast(slot: SkillCaster.Slot, hits: int) -> void:
+	if slot == SkillCaster.Slot.COUNTER:
+		_add_event(func(p: Player, lv: int) -> Dictionary: return HitRecordEvent.counter_row(p, now, _wave(), lv, hits))
+
+
+func _on_card(u: UpgradeDef, major: bool) -> void:
+	_add_event(func(p: Player, lv: int) -> Dictionary: return HitRecordEvent.card_row(p, now, _wave(), lv, u, major))
+
+
+func _add_event(make: Callable) -> void:
+	if not is_instance_valid(_main) or _main.state == null or not _main.state.is_playing():
+		return
+	var p := MetaRef.valid(_main.player) as Player
+	if p == null:
+		return
+	lines.append(HitRecord.line(make.call(p, _main.progress.level if _main.progress else 0)))
 	_dirty = true
 
 

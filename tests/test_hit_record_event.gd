@@ -1,0 +1,113 @@
+extends GdUnitTestSuite
+## 맞은 기록의 반격·패 줄 (22.1 후보, HitRecordEvent): 반격을 쓰면 row=counter 한 줄 (tag ok/miss), 패를 고르면 row=card 한 줄
+## (tag 패 id, lv 그때 경지). 맞음·내닫기 줄은 칸 수·차례가 그대로, 새 칸 없음.
+
+
+func before_test() -> void:
+	GameSettings.settings_path = GameSettings.test_path()
+	GameSettings.title_seen = true
+	GameSettings.opening_seen = true
+	GameSettings.intro_seen = true
+	GameSettings.tutorial_done = true
+	GameSettings.hero_picked = true
+	GameSettings.stage_picked = true
+	GameSettings.save_settings()
+	HitLog.cur = null
+
+
+func after_test() -> void:
+	HitRecordLog.force = false
+	HitLog.cur = null
+	get_tree().paused = false
+	GameTime.reset()
+
+
+func _col(line: String, name: String) -> String:
+	return line.split(",")[HitRecord.COLUMNS.find(name)]
+
+
+func test_columns_unchanged() -> void:
+	assert_int(HitRecord.COLUMNS.size()).is_equal(30)
+	assert_str(HitRecord.COLUMNS[-1]).is_equal("tell_dist")
+	assert_str(HitRecord.header()).is_equal(",".join(HitRecord.COLUMNS))
+
+
+func test_counter_row_ok_and_miss() -> void:
+	var ok := HitRecord.line(HitRecordEvent.counter_row(null, 12.5, "w2", 4, 3))
+	assert_int(ok.split(",").size()).is_equal(HitRecord.COLUMNS.size())
+	assert_str(_col(ok, "row")).is_equal("counter")
+	assert_str(_col(ok, "t")).is_equal("12.50")
+	assert_str(_col(ok, "wave")).is_equal("w2")
+	assert_str(_col(ok, "lv")).is_equal("4")
+	assert_str(_col(ok, "tag")).is_equal("ok")
+	assert_str(_col(ok, "dmg")).is_equal("3")
+	assert_str(_col(ok, "enemy")).is_equal("")
+	var miss := HitRecord.line(HitRecordEvent.counter_row(null, 1.0, "boss", 1, 0))
+	assert_str(_col(miss, "tag")).is_equal("miss")
+	assert_str(_col(miss, "dmg")).is_equal("0")
+
+
+func test_card_row() -> void:
+	var u := UpgradeDef.new()
+	u.id = &"test_card"
+	var l := HitRecord.line(HitRecordEvent.card_row(null, 30.0, "w3", 5, u, false))
+	assert_int(l.split(",").size()).is_equal(HitRecord.COLUMNS.size())
+	assert_str(_col(l, "row")).is_equal("card")
+	assert_str(_col(l, "tag")).is_equal("test_card")
+	assert_str(_col(l, "kind")).is_equal("pick")
+	assert_str(_col(l, "lv")).is_equal("5")
+	assert_str(_col(HitRecord.line(HitRecordEvent.card_row(null, 0.0, "-", 1, u, true)), "kind")).is_equal("major")
+
+
+func test_hit_and_dash_line_format_unchanged() -> void:
+	var h := {"t": 1.0, "wave": "w1", "dmg": 2, "cause": "arrow", "enemy": "archer", "rank": "grunt", "kind": "projectile",
+		"tag": "화살", "ctr": "-", "wind": 0.5, "floor": 1, "sfx": 0, "vis0": 1, "vis": 1, "hid": 0, "behind": 0, "state": "-",
+		"multi": 0, "dist": 100, "lv": 2, "near": 1, "tells": 0, "row": "hit", "hero": "yi_sun_sin", "ch": 2, "ch_max": 4}
+	assert_str(HitRecord.line(h)).is_equal(
+		"1.00,w1,2,arrow,archer,grunt,projectile,화살,-,0.50,1,0,1,1,0,0,-,0,100,2,1,0,hit,yi_sun_sin,2,4,,,,")
+
+
+## 진짜 판: skill_cast(COUNTER)·패 고르기가 줄이 된다. 반격 아닌 칸은 줄이 없다.
+func test_real_run_logs_counter_and_card() -> void:
+	HitRecordLog.force = true
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	get_tree().root.add_child(main)
+	await get_tree().process_frame
+	var log := main.get_node_or_null("HitRecordLog") as HitRecordLog
+	assert_object(log).is_not_null()
+	if log == null:
+		main.queue_free()
+		return
+	if main.waiting_pick:
+		main.begin_run()
+	for i in 5:
+		await get_tree().physics_frame
+	var p: Player = main.player
+	var caster := p.get_node("SkillCaster") as SkillCaster
+	assert_bool(main.seal_choice.chosen.is_connected(log._on_card)).is_true()
+	var n0 := log.lines.size()
+	caster.skill_cast.emit(SkillCaster.Slot.TAP, 2)
+	assert_int(log.lines.size()).is_equal(n0)
+	caster.skill_cast.emit(SkillCaster.Slot.COUNTER, 2)
+	caster.skill_cast.emit(SkillCaster.Slot.COUNTER, 0)
+	assert_int(log.lines.size()).is_equal(n0 + 2)
+	if log.lines.size() >= n0 + 2:
+		assert_str(_col(log.lines[n0], "row")).is_equal("counter")
+		assert_str(_col(log.lines[n0], "tag")).is_equal("ok")
+		assert_str(_col(log.lines[n0], "hero")).is_equal(String(p.hero.id))
+		assert_str(_col(log.lines[n0 + 1], "tag")).is_equal("miss")
+	var u := UpgradeDef.new()
+	u.id = &"test_card"
+	main.progress.level = 7
+	log._on_card(u, true)
+	assert_int(log.lines.size()).is_equal(n0 + 3)
+	if log.lines.size() >= n0 + 3:
+		var l := log.lines[n0 + 2]
+		assert_str(_col(l, "row")).is_equal("card")
+		assert_str(_col(l, "tag")).is_equal("test_card")
+		assert_str(_col(l, "kind")).is_equal("major")
+		assert_str(_col(l, "lv")).is_equal("7")
+	# 맞음 없이는 파일을 안 쓴다 (반격·패 줄만 있는 판이 최근 KEEP개를 밀지 않게)
+	log.write()
+	assert_str(log.path).is_equal("")
+	main.queue_free()
