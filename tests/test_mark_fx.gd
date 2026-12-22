@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
 ## 맞는 까닭이 보이게 (12-22 메인): 띠 표시는 띠를 따라, 원 여럿은 원마다, 부르기 박자는 대장 몸 쪽에만.
 
-const FLANKED := ["boss_general", "chochungdo2_mantis", "four_garrisons_chief", "gu_khitan_chief", "mk_mantis_chief", "mukpodo_squirrel",
-	"myeongnyang_kurushima", "my_vice_admiral", "noryang_shimazu", "ny_flagship_captain", "silla_relief_chief",
-	"tsushima_pirate_chief", "waegun_commander", "yodong_murongxi"]
+## 양옆 띠를 실제로 쓰는 대장 열 명 (EnemyData.boss_feel). 중장 넷(gu_khitan_chief 등)은 옛 Boss_feel 칸에 이름만 남았고 쓰지 않는다.
+const FLANKED := ["boss_general", "chochungdo2_mantis", "four_garrisons_chief", "mukpodo_squirrel", "myeongnyang_kurushima",
+	"noryang_shimazu", "silla_relief_chief", "tsushima_pirate_chief", "waegun_commander", "yodong_murongxi"]
 
 
 func _e(id: String) -> EnemyData:
