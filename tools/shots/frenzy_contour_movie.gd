@@ -69,15 +69,26 @@ func _run() -> void:
 		await _frame(sp, e, p, true)
 	p.set_move_input(Vector2.ZERO)
 	var a := e.attack
-	for i in 180:  # 평타 두 번
+	var struck := a.strikes
+	for i in 180:  # 평타 두 번 (부채 → 찌르기): 다른 수가 끼어들면 도로 평타로
+		var want: EnemyAttackData = a.basic._swings[i / 90]
 		if i % 90 == 0:
 			a.cancel()
-			AttackSwap.basic(a, a.basic._swings[(i / 90) % 2])
-			a.hold_left = 0.0
-			a._cooldown = 0.0
+			a.remove_meta(BossBigBeat.LOCK)
 			p.global_position = e.global_position + Vector2(-70, 110)
-		elif a.state != EnemyAttack.State.WINDUP and a.since_strike() > 0.0:
-			a.hold_left = maxf(a.hold_left, 0.1) if i % 90 > 20 else 0.0
+			struck = a.strikes
+		if a.strikes > struck:
+			if a.state != EnemyAttack.State.RECOVER:
+				a.hold_left = 0.2
+		else:
+			if a.data != want:
+				a.cancel()
+				AttackSwap.basic(a, want)
+			a.hold_left = 0.0
+			if a.state == EnemyAttack.State.READY:
+				a._cooldown = 0.0
+		if i % 90 == 80:
+			print("[contour-movie] %s kind %d struck %d" % [want.resource_name, want.kind, a.strikes - struck])
 		await _frame(sp, e, p, true)
 	var f := FileAccess.open(_out + "/f/times.txt", FileAccess.WRITE)
 	f.store_string("\n".join(_lines))

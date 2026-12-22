@@ -105,6 +105,9 @@ func test_nine_combos_follow_post_level_only() -> void:
 					assert_float(after).override_failure_message(tag + " same level").is_equal_approx(b0, b0 * TOL)
 				BossFrame.on_frenzy_return(e, d.boss_feel.frame)
 				var k := _level(post).move_mult / _level(pre).move_mult
+				var own := CommanderBasic.table().row(d.id)
+				if own and own.frenzy_move > 0.0:  # 제 광폭 걷기가 있는 대장 (시마즈 12-22): 단계 걷기를 갈음한다, 곱하지 않음
+					k = own.frenzy_move
 				assert_float(e.move_speed / walk0).override_failure_message("%s walk x%.3f want x%.3f" % [tag, e.move_speed / walk0, k]).is_equal_approx(k, k * TOL)
 				e.queue_free()
 
