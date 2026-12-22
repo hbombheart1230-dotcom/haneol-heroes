@@ -81,6 +81,39 @@ func test_room_to_circle_everywhere() -> void:
 	print("[lasso-room] spots %d farthest step back %.0f" % [n, far])
 
 
+## 못 막은 마지막 돌진은 갈로한 제자리에서 시작한다 (범위 원의 가운데 = 영웅 자리가 아니라, 12-22 검토).
+func test_final_ride_starts_from_galohan() -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	p.global_position = Vector2(0, 300)
+	var e := auto_free(load("res://scenes/enemy.tscn").instantiate()) as Enemy
+	e.data = load("res://data/enemies/boss_general.tres")
+	add_child(e)
+	e.set_physics_process(false)
+	e.target = p
+	var ride := EnemyAttackData.new()
+	ride.kind = EnemyAttackData.Kind.CHARGE
+	e.attack.data = ride
+	e.attack.aim_origin = e.global_position
+	e.attack.set_meta(BossPilsalAnswer.ATTACK_MUST, e.get_instance_id())
+	PilsalRange.start(e)
+	PilsalRange.tick(e)
+	assert_vector(e.attack.aim_origin).is_equal(e.global_position)
+	PilsalRange.clear(e)
+
+
+## 소품이 둘레를 막으면 비켜 선다.
+func test_room_avoids_solid_props() -> void:
+	var s := PilsalPushPlan.Space.new()
+	s.rocks = PackedVector3Array([Vector3(235, 0, 40), Vector3(-235, 0, 40)])
+	var to := PilsalLassoAnswer.roomy(s, Vector2.ZERO, 235.0)
+	assert_int(PilsalLassoAnswer._open(s, to, 235.0)).is_greater_equal(18)
+
+
 func test_galohan_uses_the_lasso_not_the_bar() -> void:
 	var f := load("res://data/combat/boss_frame_galohan.tres") as BossFrameData
 	assert_float(f.check_time).is_equal(0.0)

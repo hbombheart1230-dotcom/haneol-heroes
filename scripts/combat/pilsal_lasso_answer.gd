@@ -42,7 +42,7 @@ static func roomy(s: PilsalPushPlan.Space, from: Vector2, r: float) -> Vector2:
 	for ring in range(1, 9):
 		for i in 12:
 			var at := from + Vector2.from_angle(TAU * i / 12.0) * ring * 40.0
-			if not WalkArea.contains(s.area, at):
+			if not _free(s, at):
 				continue
 			var n := _open(s, at, r)
 			if n > best_n:
@@ -56,12 +56,22 @@ static func roomy(s: PilsalPushPlan.Space, from: Vector2, r: float) -> Vector2:
 const AROUND := 24
 
 
+## 설 수 있는 곳: 전장 안 · 단단한 소품 밖.
+static func _free(s: PilsalPushPlan.Space, at: Vector2) -> bool:
+	if not WalkArea.contains(s.area, at):
+		return false
+	for c in s.rocks:
+		if at.distance_to(Vector2(c.x, c.y)) < c.z + s.body_r:
+			return false
+	return true
+
+
 ## at 둘레 r에서 이어서 돌 수 있는 가장 긴 칸 수 (AROUND = 한 바퀴 다).
 static func _open(s: PilsalPushPlan.Space, at: Vector2, r: float) -> int:
 	var run := 0
 	var most := 0
 	for i in AROUND * 2:
-		if WalkArea.contains(s.area, at + Vector2.from_angle(TAU * i / AROUND) * r):
+		if _free(s, at + Vector2.from_angle(TAU * i / AROUND) * r):
 			run += 1
 			most = maxi(most, run)
 		else:
