@@ -118,3 +118,14 @@ func test_text_time_survives_hit_stop() -> void:
 	assert_float(BigBeatCueView.real_step(1.0 / 60.0, 1.0)).is_equal_approx(1.0 / 60.0, 0.0001)
 	assert_float(BigBeatCueView.real_step(0.05 / 60.0, 0.05)).is_equal_approx(1.0 / 60.0, 0.0001)
 	assert_float(BigBeatCueView.real_step(1.0 / 60.0, 0.05)).is_less_equal(0.05)
+
+
+## 멈춤이 길게 이어져도 (배율 1·0.3·0.05·0.0005·0) 1초 글은 2초 남짓 안에 사라진다.
+func test_text_always_goes_away() -> void:
+	for scale: float in [1.0, 0.3, 0.05, 0.0005, 0.0]:
+		var left := 1.0
+		var frames := 0
+		while left > 0.0 and frames < 600:
+			left -= BigBeatCueView.real_step(scale / 60.0, scale)
+			frames += 1
+		assert_int(frames).override_failure_message("배율 %s: %d틀" % [scale, frames]).is_less(130)

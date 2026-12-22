@@ -16,6 +16,7 @@ var answer: PilsalBeaconAnswer
 var _t := 0.0
 var _lit := -1.0
 var _ending := -1.0
+var _top: Node2D  # 화살 층: 대장 몸보다 위 (화면 가장자리 화살이 대장에 덮이던 것, 메인 12-23)
 
 
 static func make(e: Enemy, a: PilsalBeaconAnswer) -> PilsalBeaconView:
@@ -26,6 +27,11 @@ static func make(e: Enemy, a: PilsalBeaconAnswer) -> PilsalBeaconView:
 	v.answer = a
 	v.z_as_relative = false
 	v.z_index = 6
+	v._top = Node2D.new()
+	v._top.z_as_relative = false
+	v._top.z_index = AnswerMark.DEFAULT.top_z
+	v._top.draw.connect(v._draw_top)
+	v.add_child(v._top)
 	e.get_parent().add_child(v)
 	return v
 
@@ -57,6 +63,7 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	queue_redraw()
+	_top.queue_redraw()
 
 
 func _draw() -> void:
@@ -73,8 +80,6 @@ func _draw() -> void:
 		var cut := ts.y * UNLIT_FROM
 		var h := SIZE.y * (1.0 - UNLIT_FROM)
 		draw_texture_rect_region(tex, Rect2(at.x - SIZE.x * 0.5, at.y + 24.0 - h, SIZE.x, h), Rect2(0, cut, ts.x, ts.y - cut), Color(0.72, 0.7, 0.7, a))
-		if _ending < 0.0:
-			_point(at)
 	else:
 		var grow := 1.0 + 0.25 * clampf(1.0 - (_t - _lit) / 0.35, 0.0, 1.0)
 		var s := SIZE * grow
@@ -87,16 +92,21 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 
 
-## 봉화 위 화살, 화면 밖이면 가장자리 화살.
+func _draw_top() -> void:
+	if _lit < 0.0 and _ending < 0.0:
+		_point(answer.spot)
+
+
+## 봉화 위 화살, 화면 밖이면 가장자리 화살 (_top에 그림).
 func _point(at: Vector2) -> void:
 	var vp := get_viewport()
 	var view := (vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()).grow(-56.0)
 	if view.has_area() and not view.has_point(at):
 		var edge := BossFlagGuide.edge_point(view, view.get_center(), at)
 		var ang := (at - view.get_center()).angle()
-		InkPaint.stamp(self, InkPaint.DOT, edge, 0.0, Vector2.ONE * EDGE_PX * 1.25, Color(INK, 0.75))
-		InkPaint.stamp(self, InkPaint.ARROW_HEAD, edge, ang, Vector2(EDGE_PX, EDGE_PX * 0.8), PAPER)
+		InkPaint.stamp(_top, InkPaint.DOT, edge, 0.0, Vector2.ONE * EDGE_PX * 1.25, Color(INK, 0.75))
+		InkPaint.stamp(_top, InkPaint.ARROW_HEAD, edge, ang, Vector2(EDGE_PX, EDGE_PX * 0.8), PAPER)
 		return
 	var up := at + Vector2(0, -118.0 - 8.0 * sin(_t * TAU * 1.4))
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, up, PI * 0.5, Vector2(80, 64) * 1.25, INK)
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, up, PI * 0.5, Vector2(80, 64), PAPER)
+	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, up, PI * 0.5, Vector2(80, 64) * 1.25, INK)
+	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, up, PI * 0.5, Vector2(80, 64), PAPER)
