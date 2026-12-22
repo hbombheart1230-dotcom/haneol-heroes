@@ -7,7 +7,7 @@ extends Node2D
 const DRIFT := 130.0
 const LIFE := Vector2(0.32, 0.5)
 ## 띠 끝까지 일어나는 데 걸리는 시간(초).
-const WAVE := 0.14
+const WAVE := 0.1
 
 var tex: Texture2D
 var _size := Vector2(60, 30)
@@ -17,21 +17,23 @@ var _bits: Array[Dictionary] = []
 
 
 ## 조각 자리 (순수, 시험용): 띠 가운데 = 원점, 긴 쪽 = +x. 칸을 나눠 고르게 채우고 조금씩 흩뜨린다.
-static func bits(length: float, width: float, n: int, size: Vector2) -> Array[Dictionary]:
+## edge = 띠 가장자리에서 띄울 px (0 = 조각 길이의 반), turn = 처음 도는 각 범위(rad, PI면 아무 쪽이나).
+static func bits(length: float, width: float, n: int, size: Vector2, edge: float = 0.0, turn: float = 0.4) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if n <= 0 or length <= size.x or width <= size.x:
 		return out
-	var pad := size.x * 0.5  # 돌아가도 띠 밖으로 안 나가게 (조각은 길쭉해 대각선까지 안 봐도 됨 — 넓게 잡으면 가운데로 뭉쳤다)
+	var pad := edge if edge > 0.0 else size.x * 0.5  # 돌아가도 띠 밖으로 안 나가게 (조각은 길쭉해 대각선까지 안 봐도 됨 — 넓게 잡으면 가운데로 뭉쳤다)
 	var room := Vector2(maxf(length - pad * 2.0, 1.0), maxf(width - pad * 2.0, 1.0))
 	var rows := maxi(roundi(sqrt(n * room.y / room.x)), 1)
 	var cols := ceili(float(n) / rows)
+	var drift := minf(DRIFT, room.x * 0.25)  # 날아갈 자리를 남기고 시작한다 (다 띠 끝까지 가면 한 줄로 쌓여 용수철처럼 보였다)
 	for i in n:
 		var u := (float(i / rows) + VfxRng.f()) / cols
 		var v := (float(i % rows) + VfxRng.range_f(0.15, 0.85)) / rows
-		var from := Vector2((u - 0.5) * room.x, (v - 0.5) * room.y)
-		var to := Vector2(minf(from.x + DRIFT * VfxRng.range_f(0.6, 1.0), room.x * 0.5),
+		var from := Vector2(-room.x * 0.5 + u * (room.x - drift), (v - 0.5) * room.y)
+		var to := Vector2(from.x + drift * VfxRng.range_f(0.6, 1.0),
 			clampf(from.y + VfxRng.range_f(-18.0, 18.0), -room.y * 0.5, room.y * 0.5))
-		out.append({"at": u * WAVE, "from": from, "to": to, "size": VfxRng.range_f(0.7, 1.0), "rot": VfxRng.range_f(-0.4, 0.4),
+		out.append({"at": u * WAVE, "from": from, "to": to, "size": VfxRng.range_f(0.7, 1.0), "rot": VfxRng.range_f(-turn, turn),
 			"spin": VfxRng.range_f(-0.8, 0.8), "life": VfxRng.range_f(LIFE.x, LIFE.y)})
 	return out
 
@@ -43,7 +45,7 @@ static func play(m: BossMarkData, pos: Vector2, dir: Vector2, length: float) -> 
 	var fx := BandScatterFx.new()
 	fx.tex = m.scatter_tex
 	fx._size = m.scatter_size
-	fx._bits = bits(length, m.band_width, m.scatter_count, m.scatter_size)
+	fx._bits = bits(length, m.band_width, m.scatter_count, m.scatter_size, m.scatter_edge, m.scatter_turn)
 	fx.rotation = dir.angle()
 	fx.z_as_relative = false
 	fx.z_index = f.feel.skill_art_z  # 영웅 아래
