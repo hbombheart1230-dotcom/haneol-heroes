@@ -16,9 +16,10 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 		e._last_hit_dir = d.normalized() if d.length_squared() > 0.01 else e._last_hit_dir
 	if applied > 0 and not e.health.is_dead():
 		if not e.soft_hit:
-			e.freeze(feel.freeze_for(applied))
+			e.freeze(feel.freeze_for(applied) * BossHitTier.shake_mult(e))  # 대장: 단계마다 멈칫(떨림) 길이 (맞은 대장만)
 			if e.reaction and e.reaction.on_hit(applied, e.health.max, e._last_hit_dir, e.hit_crowd, e.hit_power) and e.sprite:
 				EnemySprite.start_hit(e)  # 멈춤 동안 첫 프레임, 멈춤 뒤 나머지 (R1)
+			BossHitTier.flinch(e)  # 대장: 단계마다 움찔 크기 (갑옷 작게, 휘청·기꺾 크게)
 			if e.reaction and e.reaction.is_staggered():
 				e._stop_charge()  # 잡몹 돌진은 맞으면 멈춘다 (정예·보스는 그대로 밀고 온다)
 			EnemyHits.on_hit(e, e.heavy_pending)  # 잡몹 예고 끊김 · 강타 멈춤·넘어짐
@@ -40,8 +41,13 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 		GuardIcon.pulse(e)  # 머리 위 방패가 뛴다 (막힌 타, 12-17)
 	HeroRally.on_enemy_damaged(e, applied)  # 되찾기: 이 적이 노리던 영웅이 맞은 몫을 쥐고 있으면 돌려준다
 	var at := GuardIcon.number_begin(e)  # 막는 동안엔 방패 옆 한 숫자에 쌓음 (몸 위에 쌓이지 않게)
-	Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, EnemyHits.number_style(applied, e.heavy_pending),
-		GuardIcon.label_bonus(e, e._bonus) if applied > 0 else HitBonus.NONE, at)  # 방패가 있으면 '막힘' 글자 없이
+	var style := EnemyHits.number_style(applied, e.heavy_pending)
+	var bonus := GuardIcon.label_bonus(e, e._bonus) if applied > 0 else HitBonus.NONE  # 방패가 있으면 '막힘' 글자 없이
+	var tier := BossHitTier.of(e)
+	if tier == BossHitTier.Tier.NONE:
+		Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, style, bonus, at)
+	else:  # 대장: 무적 튕김 / 갑옷 덜 박힘 / 휘청 박힘 / 기꺾 가장 깊게 (12-23)
+		BossHitTier.hit(e, tier, applied, e._last_hit_dir, style, bonus, at, e.heavy_pending or e.hit_power == HitReaction.Power.BIG)
 	GuardIcon.number_end(e, at)
 	update_mult(e)
 	e.queue_redraw()
