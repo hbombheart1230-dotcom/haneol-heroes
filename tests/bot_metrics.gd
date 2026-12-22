@@ -15,12 +15,14 @@ static var _player: Player
 static var _caster: SkillCaster
 static var _boss: Enemy
 static var _boss_t0 := -1.0
+static var _boss_max := -1
 static var _boss_state := -1
 static var _open := false
 static var _dist_sum := 0.0
 static var _dist_n := 0
 ## 지금 틱에 예고 중이던 모든 공격 (화면 밖 포함) → 이름 — 맞음 붙이기용.
 static var _live := {}
+static var _ended := {}
 
 
 static func begin(bot: BossSim) -> void:
@@ -31,11 +33,13 @@ static func begin(bot: BossSim) -> void:
 	_seq = PackedStringArray()
 	_boss = null
 	_boss_t0 = -1.0
+	_boss_max = -1
 	_boss_state = -1
 	_open = false
 	_dist_sum = 0.0
 	_dist_n = 0
 	_live = {}
+	_ended = {}
 	_player = bot.player
 	_caster = bot.caster
 	_player.dash_started.connect(_dash_started)
@@ -66,14 +70,20 @@ static func _a(name: String) -> Dictionary:
 
 ## 매 틱 (BotDecision 맨 앞): 대장 거리, 반격 창, 대장 기술 차례, 맞음 붙이기용 예고 목록.
 static func sample(list: Array, boss: Enemy, now: float) -> void:
-	for a: EnemyAttack in _live.keys():
-		if a.state != EnemyAttack.State.WINDUP:
+	for a: EnemyAttack in _live.keys():  # 끝난 예고는 1초 더 둔다 (쏜 탄이 늦게 닿음)
+		if a.state == EnemyAttack.State.WINDUP:
+			_ended.erase(a)
+		elif not _ended.has(a):
+			_ended[a] = now
+		elif now - float(_ended[a]) > 1.0:
 			_live.erase(a)
+			_ended.erase(a)
 	for e: Enemy in list:
-		if e.attack and e.attack.state == EnemyAttack.State.WINDUP and not _live.has(e.attack):
+		if e.attack and e.attack.state == EnemyAttack.State.WINDUP and not _ended.has(e.attack):
 			_live[e.attack] = BotEyes.name_of(e, e.attack)
 	if boss:
 		_boss = boss
+		_boss_max = boss.health.max if boss.health else -1
 		if _boss_t0 < 0.0:
 			_boss_t0 = now
 		_dist_sum += _player.global_position.distance_to(boss.global_position)
@@ -90,10 +100,17 @@ static func sample(list: Array, boss: Enemy, now: float) -> void:
 
 static func _hurt(amount: int) -> void:
 	var name := "other"
-	for a: EnemyAttack in _live:
-		if a.state != EnemyAttack.State.WINDUP and a.contains(_player.global_position):
+	var near := INF
+	for a: EnemyAttack in _live:  # 이 틱에 예고를 끝낸 것 중 영웅 점을 품은 것, 없으면 가장 가까운 것 (~ 붙임)
+		if a.state == EnemyAttack.State.WINDUP:
+			continue
+		if a.contains(_player.global_position):
 			name = _live[a]
 			break
+		var d := a.aim_origin.distance_to(_player.global_position)
+		if d < near:
+			near = d
+			name = "~" + String(_live[a])
 	_c["hits"] += 1
 	_c["dmg"] += amount
 	_a(name)["hit"] += 1
@@ -149,7 +166,7 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["hp_end"] = _player.health.current if is_instance_valid(_player) and _player.health else -1
 	d["hp_max"] = _player.health.max if is_instance_valid(_player) and _player.health else -1
 	d["boss_hp_left"] = _boss.health.current if is_instance_valid(_boss) and _boss.health else 0
-	d["boss_hp_max"] = _boss.health.max if is_instance_valid(_boss) and _boss.health else -1
+	d["boss_hp_max"] = _boss_max
 	d["dist_boss"] = snappedf(_dist_sum / maxi(_dist_n, 1), 0.1)
 	d["by_attack"] = _att
 	d["seq"] = _seq

@@ -43,7 +43,8 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	(r["_tell"] as TellLog).tick(wave, list, p, charging, bot.tap_range)
 	tap[0] -= DT
 	var may := SimHuman.may_hit(boss, now) if boss else true
-	if target and act != "walk" and not countered and not charging and may and tap[0] <= 0.0 \
+	# 반격 창이 열린 동안은 탭하지 않는다: 게임은 그때 탭을 반격으로 바꾼다 (SkillCaster._instant_slot) — 반격 끔 칸이 진짜 0이 되게, 켬 칸은 SimSkilled가 사람 지연 뒤에 냄
+	if target and act != "walk" and not countered and not charging and may and tap[0] <= 0.0 and not bot.caster.is_counter_open() \
 			and p.global_position.distance_to(target.global_position) <= bot.tap_range:
 		tap[0] = BossSim.TAP_GAP
 		bot.caster.combo_tap()
