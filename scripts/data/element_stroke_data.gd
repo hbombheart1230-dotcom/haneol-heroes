@@ -31,9 +31,9 @@ extends Resource
 ## 0보다 크면 부채 획 폭 × (판정 반지름 ÷ 이 값)^width_ref_pow: 큰 타일수록 굵게 (와키 부채바람 세 자락: 작게 → 중간 → 크게). 0 = 늘 같은 폭.
 @export var width_ref_r: float = 0.0
 @export var width_ref_pow: float = 1.2
-## 부채 각이 이 도 이하면 (좁고 먼 부채) 획이 몸 앞에서 바깥으로 뻗어 나간 뒤 바깥 끝을 쓴다: 길의 lead_k 몫까지가 뻗는 몫. 0 = 안 함.
+## 부채 각이 이 도 이하면 (좁고 먼 부채) 획이 몸 가까이(반지름의 lead_from 몫)에서 나와 완만한 나선으로 바깥 끝까지 뻗는다 (꺾이면 붓결이 찢긴다). 0 = 안 함.
 @export var lead_deg: float = 0.0
-@export var lead_k: float = 0.45
+@export var lead_from: float = 0.4
 ## 획 그림을 가로로 이 몫까지만 쓴다 (1 = 다): 그림 끝이 머리카락처럼 가늘어 획 끝이 안 보일 때 줄인다.
 @export var tex_end: float = 1.0
 ## 0보다 크면 꼬리가 앞끝을 이 초만큼 늦게 뒤쫓는다: 획이 한 자리에 서지 않고 시작 각 → 끝 각으로 지나간다. 0 = 꼬리는 제자리.

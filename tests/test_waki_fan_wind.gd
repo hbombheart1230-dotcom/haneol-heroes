@@ -78,7 +78,7 @@ func test_stroke_sweeps_hit_edge() -> void:
 			area += fx[0].point(i / 40.0).distance_to(fx[0].point((i + 1) / 40.0)) * fx[0].width
 		assert_float(area).is_greater(last_area * 1.15)  # 작게 → 중간 → 크게
 		last_area = area
-		for i in range(5 if fx[0].lead > 0.0 else 0, 11):  # 셋째(좁고 먼 부채)는 앞 몫이 몸 앞에서 뻗어 나감
+		for i in range(7 if fx[0].lead > 0.0 else 0, 11):  # 셋째(좁고 먼 부채)는 앞 몫이 몸 앞에서 뻗어 나감
 			var at := fx[0].point(i / 10.0)
 			assert_float((at.length() + fx[0].width * s.grow * 0.5) / d.radius).is_between(0.95, 1.001)
 			assert_float(absf(Vector2.DOWN.angle_to(at))).is_less_equal(half + 0.01)
