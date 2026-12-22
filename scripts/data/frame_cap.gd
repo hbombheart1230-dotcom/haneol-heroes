@@ -20,6 +20,8 @@ static func wants(headless: bool, ticks: int, refresh_hz: float) -> bool:
 ## 한번 묶으면 화면이 60 언저리로 내려와도 풀지 않는다 — 적응형 화면(폴드 7)은 우리가 60으로 그리면 화면도 60으로 내려와, 풀면 다시 120으로 올라가 2초마다 오락가락한다. 60에서 60 상한은 해가 없다.
 ## 푸는 것은 60으로 나눠지지 않는 값(약 70~99Hz)이나 130 위로 바뀔 때만.
 static var _on := false
+## 걸림·풀림 기록 (바뀔 때만, 판 기록 머리글에 실린다): "시각s on|off 화면Hz".
+static var events := PackedStringArray()
 
 const KEEP_BELOW := 70.0  ## 이 아래(60 언저리)면 묶인 채 둔다
 
@@ -40,10 +42,12 @@ static func apply() -> bool:
 	if want > 0 and not _on:
 		Engine.max_fps = want
 		_on = true
+		events.append("%.1fs on %.0fHz" % [Time.get_ticks_msec() / 1000.0, hz])
 		print("[HH framecap] 상한 %d 걸림 (화면 %.0fHz, %.1fs)" % [want, hz, Time.get_ticks_msec() / 1000.0])
 	elif want == 0 and _on:
 		Engine.max_fps = 0  # 우리가 묶은 것만 푼다 (남이 정한 상한은 건드리지 않는다)
 		_on = false
+		events.append("%.1fs off %.0fHz" % [Time.get_ticks_msec() / 1000.0, hz])
 		print("[HH framecap] 상한 풀림 (화면 %.0fHz, %.1fs)" % [hz, Time.get_ticks_msec() / 1000.0])
 	return _on
 
