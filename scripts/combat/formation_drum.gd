@@ -5,9 +5,6 @@ extends RefCounted
 ## 장전(reload_time)은 어느 때도 줄이지 않는다. 탄 수·예고 길이·피해 그대로.
 ## 북이 끊기면(기절·쓰러짐·긴 얼음) 겨눔을 풀고 흩어졌다 다시 서서 장전부터 (제 박자). 북이 다시 울리면 다시 맞춘다.
 
-## 맞아 멈춤(짧은 얼음)으로는 끊기지 않는다. 이보다 길게 얼면 끊김(초).
-const FREEZE_CUT := 0.3
-
 var _v: DrumVolley = null
 var _on := false
 ## 한 번이라도 북에 맞췄다: 이 줄은 스스로 북소리를 내지 않는다 (같은 북소리가 두 곳에서 나던 것).
@@ -129,5 +126,5 @@ static func _find(b: FormationBrain) -> DrumVolley:
 
 static func _usable(v: DrumVolley, b: FormationBrain) -> bool:
 	return v != null and v.data != null and is_instance_valid(v.drummer) and not v.drummer.health.is_dead() \
-			and not v.drummer.is_stunned() and v.drummer._freeze_left <= FREEZE_CUT \
+			and not DrumVolley.is_cut(v.drummer) \
 			and v.drummer.global_position.distance_to(b.anchor) <= v.data.radius
