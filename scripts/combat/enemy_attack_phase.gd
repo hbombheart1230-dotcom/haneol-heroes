@@ -103,6 +103,7 @@ static func windup_tick(a: EnemyAttack, delta: float, self_pos: Vector2, player:
 ## 예고가 다 찼다: 치고(사격은 FIRED) 경직으로. 반환 = 이번 타 결과.
 static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	var r := EnemyAttack.Result.FIRED if a.is_shoot() else a.strike(player)
+	a.last_hit = r == EnemyAttack.Result.HIT
 	a._end_windup()
 	a.state = EnemyAttack.State.RECOVER
 	a._timer = a.data.recovery
@@ -116,6 +117,8 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 		a._recover_total = a._timer
 	a._cooldown = a.data.follow_gap if a.data.follow_up and not a._skip_follow else a.data.cooldown
 	a._since_strike = 0.0
+	if a.basic:
+		a.basic.on_strike(a.age)
 	a.strikes += 1  # 친 횟수는 BossFrame 쉼이 본다
 	a.last_kind = BossPatternPicker.shape_of(a.data)
 	a.last_struck = a.data

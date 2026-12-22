@@ -5,6 +5,7 @@
 ; 그림마다 결: 고리 = 굵은 시작점에서 시계 방향 한 바퀴, 초승달 = 위 끝 → 아래 끝, 터짐 = 나선 (가운데 → 밖).
 ; 아직 2차(쪽빛 cut·slash·break_ring·post)는 원래 그림 + 결만 (keep_art). 판정·박자·수치·예고 모양 그대로, 반격 박자 띠(PilsalCounterFill) 손대지 않음.
 
+[ext_resource type="Resource" path="res://data/vfx/element/frenzy/shimazu.tres" id="frenzy_el"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/scorch.png" id="t_scorch"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/rush_band.png" id="t_band"]
@@ -223,6 +224,7 @@ sizes = PackedFloat32Array(1.0)
 
 [resource]
 script = ExtResource("1_set")
+frenzy = ExtResource("frenzy_el")
 element = &"fire"
 keep_art = true
 cone = SubResource("Cone")
@@ -235,6 +237,8 @@ late_cone_k = 0.36
 fan_fill = PackedFloat32Array(0.35, 0.75)
 fan_fill_hard = PackedFloat32Array(0.25, 0.6)
 gather_r = Vector2(130, 40)
+calm_before_frenzy = true
+calm_no_impact = PackedStringArray("불판자 길")
 art_own_colour = true
 art_layers = true
 art_swap = {

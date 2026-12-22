@@ -54,11 +54,24 @@ static func ensure(p_e: Enemy) -> EnemyBladeTrail:
 	return t
 
 
+## 이 공격에 제 그림이 있나 (휘두름·맞닿음 칸 또는 원소 획).
+static func has_art(d: EnemyAttackData, fx_set: EnemyFxSet) -> bool:
+	if d == null:
+		return false
+	if CommanderBasic.is_basic(d):  # 대장 평타는 몸동작만 (12-22 메인: 획은 예고 안에 뜬 칼날 조각처럼 보여 뺌)
+		return true
+	if EnemyAttackFx.pick(d, fx_set, EnemyFxSet.Slot.STRIKE) or EnemyAttackFx.pick(d, fx_set, EnemyFxSet.Slot.IMPACT):
+		return true
+	return BossElementFx.on(fx_set) and fx_set.element_set().strike_for(int(d.kind)) != null
+
+
 func _process(_delta: float) -> void:
 	if not is_instance_valid(e) or not is_instance_valid(fx) or e.attack == null:
 		return
 	if skips(e.attack.data):
 		return
+	if fx.data.enemies_only_plain and has_art(e.attack.data, e.data.attack_fx if e.data else null):
+		return  # 획은 하나: 기술 그림이 그린다
 	if e.attack.windup_left() <= lead:  # 칼이 실제로 도는 구간: 예고 끝 직전부터 (예고 중 나머지는 그리지 않음)
 		fx._left = maxf(fx._left, after)
 
