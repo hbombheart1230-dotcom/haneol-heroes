@@ -139,7 +139,7 @@ func fall_height() -> float:
 func press_k() -> float:
 	if landed < 0.0 or data.press_time <= 0.0:
 		return 0.0
-	return pow(clampf(1.0 - landed / data.press_time, 0.0, 1.0), 2.0)
+	return pow(clampf(1.0 - landed / data.press_time, 0.0, 1.0), 1.3)
 
 
 func _draw() -> void:
@@ -152,6 +152,8 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, data.shadow_squash))
 	InkPaint.wash(self, Vector2.ZERO, r * lerpf(1.0, data.press_scale, press),
 		Color(Ink.INK, lerpf(lerpf(data.shadow_alpha.x, data.shadow_alpha.y, k), data.press_alpha, press) * fade))
+	if press > 0.0:
+		InkPaint.wash(self, Vector2.ZERO, r * lerpf(1.0, data.press_scale, press), Color(Ink.INK, data.press_alpha * press * fade))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if landed >= 0.0:  # 땅 갈라짐: 닿은 자리에서 붓 꼬리 획이 사방으로 뻗는다
 		var grow := clampf(landed / maxf(data.crack_grow, 0.01), 0.0, 1.0)
@@ -163,7 +165,7 @@ func _draw() -> void:
 			InkPaint.tail(self, dir * radius * 0.25, dir, len, data.crack_width, Color(Ink.INK, data.crack_alpha * fade))
 		var puff := clampf(landed / maxf(data.hold + data.fade, 0.01), 0.0, 1.0)  # 쿵 먼지: 밝은 붓 튐이 퍼지며 옅어진다
 		InkPaint.stamp(self, InkPaint.SPLAT, Vector2.ZERO, _seed, Vector2(2.0, 2.0 * data.shadow_squash) * radius * lerpf(0.8, 1.3, puff),
-			Color(data.drop_color if data.falls == SlamWeightData.Falls.DROP else data.halo, data.dust_alpha * (1.0 - puff) * (1.0 - press)))  # 방울은 제 색으로 튄다
+			Color(data.drop_color if data.falls == SlamWeightData.Falls.DROP else data.halo, data.dust_alpha * (1.0 - puff)))  # 방울은 제 색으로 튄다
 
 
 func _draw_top() -> void:

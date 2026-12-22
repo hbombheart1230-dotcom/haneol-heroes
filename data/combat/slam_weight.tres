@@ -8,5 +8,5 @@ script = ExtResource("1_sw")
 ; 사람 적 내려찍기 (12-22 '가'): 하늘에서 쇳덩이 추가 떨어지면 도끼·창 내려치기와 뜻이 안 맞고 영웅 몸을 덮는다 →
 ; 그림자가 커지며 짙어지다 쿵 (갈라짐·돌먼지·흔들림은 그대로). 예고·판정 시간 그대로.
 falls = 1
-press_time = 0.14
+press_time = 0.2
 dust = ExtResource("2_dust")
