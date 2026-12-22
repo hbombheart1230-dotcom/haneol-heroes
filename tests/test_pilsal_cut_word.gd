@@ -17,9 +17,9 @@ func test_only_a_real_stagger_says_cut() -> void:
 				for i in 60 * 14:  # 답 창을 그냥 보내 필살 칼이 시작될 때까지
 					if BossBigBeat.started(b):
 						break
-					_step(b)
+					_alive(b)
 				if not BossBigBeat.started(b):
-					bad.append("%s 필살이 시작 안 함" % d.id)
+					bad.append("%s 필살이 시작 안 함 (상태 %d 답 %s 공격 %d 영웅 %.0f)" % [d.id, bb.state, BossPilsalAnswer.answering(b), b.attack.state, player.global_position.length()])
 					_drop()
 					continue
 				seen += 1
@@ -31,7 +31,7 @@ func test_only_a_real_stagger_says_cut() -> void:
 				var early := false
 				var moved := false
 				for i in 60 * 25:
-					_step(b)
+					_alive(b)
 					if bb.state == BossBigBeat.State.RUN and (b.phase_invuln > 0.0 or BossFrenzyRoar.roaring(b)):
 						early = true
 					said = said or _word(b) == BreakSlump.DATA.cut_word
@@ -49,6 +49,12 @@ func test_only_a_real_stagger_says_cut() -> void:
 			if stagger:
 				assert_int(words).is_greater(0)
 			assert_array(bad).override_failure_message("%.1f 휘청 %s: %s" % [to, stagger, ", ".join(bad)]).is_empty()
+
+
+## 답 없이 필살을 여러 번 맞아도 쓰러지지 않게 (쓰러지면 다음 대장이 필살을 시작하지 않는다).
+func _alive(b: Enemy) -> void:
+	player.health.current = player.health.max
+	_step(b)
 
 
 func _word(b: Enemy) -> String:
