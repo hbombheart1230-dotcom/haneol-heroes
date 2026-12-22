@@ -40,6 +40,11 @@ extends Resource
 ## 함께 겨눈 줄의 예고를 한 덩어리로 (VolleyFan). 채움 진하기 (처음, 끝), 가장자리 획 굵기 px.
 @export var fan_fill: Vector2 = Vector2(0.26, 0.5)
 @export var fan_edge: float = 11.0
+## 붓 결: 결마다 대고 떼는 길이(px, 가장 짧게~길게), 가장자리 시작 진하기, 쏘기 직전 번쩍임 때 채움 덤.
+@export var fan_head: Vector2 = Vector2(14.0, 60.0)
+@export var fan_tail: Vector2 = Vector2(60.0, 210.0)
+@export var fan_edge_start: float = 0.7
+@export var fan_flash: float = 0.12
 ## 북이 끊기면 겨눔을 풀고 이 세기로 저마다 흩어졌다 (넉백 px/s) 다시 선다.
 @export var scatter: float = 260.0
 @export var scatter_pose: float = 0.5

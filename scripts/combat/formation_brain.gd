@@ -146,13 +146,13 @@ func tick(delta: float) -> void:
 	if cycle.entered == FormationCycle.Phase.AIM:
 		_aim_wait = 0.0
 		if not drum.holds(self) and not volley_blocked():
-			_aim_all(player as Player)
+			FormationAim.all(self, player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and _aiming.is_empty():
 		if not drum.holds(self) and not volley_blocked():  # 다른 대형 일제 사격과 엇갈릴 때까지는 기다림도 세지 않는다
 			_aim_wait += delta
-			_aim_all(player as Player)
+			FormationAim.all(self, player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and volley.pending():  # 뒤 무리 차례를 기다리는 중 (앞 무리가 다 쏘았어도)
-		_aim_late(volley.due(delta), player as Player)
+		FormationAim.late(self, volley.due(delta), player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and _aiming.all(func(e: Variant) -> bool:
 			return not is_instance_valid(e) or (e as Enemy).attack.state != EnemyAttack.State.WINDUP):
 		fired.emit(_aiming)
@@ -223,59 +223,13 @@ func _layout(n: int, seed_i: int = 0) -> PackedVector2Array:
 	return FormationLayout.fit_side(data, o, facing, OffscreenCatchup.fit_width(vp))
 
 
-## 같은 순간 모두 겨눔 시작. 못 겨누는 사람(회복·기절·경직·넘어짐)이 있으면 data.aim_gather까지 기다려 다 같이,
-## 그 뒤엔 준비된 사람만. 아무도 못 겨누면 AIM에 남아 다시 (data.aim_retry까지) — 겨눔 없이 장전으로 넘어가지 않게.
-func _aim_all(player: Player) -> void:
-	_aiming = []
-	if player == null or player.is_dead():
-		cycle.aim_done()
-		return
-	var al := alive()
-	var able := al.filter(func(e: Enemy) -> bool: return why_not(e) == "")
-	if able.is_empty():
-		if _aim_wait >= data.aim_retry:  # 끝내 아무도 못 겨눴다: 이번 주기는 넘긴다
-			cycle.aim_done()
-		return
-	if able.size() < al.size() and _aim_wait < data.aim_gather:
-		return  # 남은 사람이 준비되기를 조금 기다린다
-	var now := volley.split(data, able)  # 무리 차례면 앞 무리만 지금, 나머지는 늦춰 둔다 (FormationVolley)
-	while true:
-		for e: Enemy in now:
-			if is_instance_valid(e) and e.attack.begin_windup(e.global_position, player):
-				_aiming.append(e)
-		if not _aiming.is_empty() or not volley.pending():
-			break
-		now = volley.next_group()  # 앞 무리가 아무도 못 쏨 (가림·화면 밖): 다음 무리가 바로
-	if _aiming.is_empty():
-		volley.clear()
-		if _aim_wait >= data.aim_retry:  # 끝내 아무도 못 겨눔 (모두 가림): 이번 주기는 넘긴다 — 겨눔에 갇혀 움직이지 않던 것 (검토 12-08)
-			cycle.aim_done()
-		return
-	aimed_at = EnemyAttack.now_sec()
-	EnemyActions.play_sfx((_aiming[0] as Enemy).attack.data, true)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
-	_group_sfx()
-	aimed.emit(_aiming)
-
-
 func is_aiming() -> bool:
 	return not _aiming.is_empty() or volley.pending()
 
 
-## 북 첫 박: 겨눌 수 있는 사람 모두 같은 순간 (무리 차례 없이). 아무도 못 겨누면 false (제 차례를 이어 간다).
+## 북 첫 박: 겨눌 수 있는 사람 모두 같은 순간 (FormationAim.together).
 func aim_together(player: Player) -> bool:
-	if player == null or player.is_dead():
-		return false
-	for e: Enemy in alive():
-		if why_not(e) == "" and e.attack.begin_windup(e.global_position, player):
-			_aiming.append(e)
-	if _aiming.is_empty():
-		return false
-	together = true
-	cycle.aim_now()
-	aimed_at = EnemyAttack.now_sec()
-	EnemyActions.play_sfx((_aiming[0] as Enemy).attack.data, true)
-	aimed.emit(_aiming)
-	return true
+	return FormationAim.together(self, player)
 
 
 ## 겨눔·늦춘 무리를 버리고 장전부터 (북이 끊김).
@@ -285,29 +239,6 @@ func break_aim() -> void:
 	volley.clear()
 	cycle.aim_now()
 	cycle.aim_done()
-
-
-## 늦춘 무리 차례: 아직 겨눌 수 있는 사람만 겨눔 시작 (예고 소리·무리 소리 한 번).
-func _aim_late(list: Array, player: Player) -> void:
-	if player == null or player.is_dead():
-		volley.clear()
-		return
-	var started: Array = []
-	for e: Enemy in list:
-		if e.formation == self and not e.health.is_dead() and why_not(e) == "" and e.attack.begin_windup(e.global_position, player):
-			started.append(e)
-	if started.is_empty():
-		return
-	_aiming.append_array(started)
-	aimed_at = EnemyAttack.now_sec()  # 다른 대형은 이 무리 겨눔에서도 volley_gap을 띄운다
-	EnemyActions.play_sfx((MetaRef.valid(started[0]) as Enemy).attack.data, true)  # 방금 겨눈 적 (begin_windup 통과)
-	_group_sfx()
-	aimed.emit(started)
-
-
-func _group_sfx() -> void:
-	if data.group_sfx != &"" and Feedback.instance and not drum.mutes():
-		Feedback.instance.play(data.group_sfx, 0.0)
 
 
 ## 같이 있는 다른 대형이 겨눈 지 volley_gap초가 안 됐다 (박자 엇갈림).

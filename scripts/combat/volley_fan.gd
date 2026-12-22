@@ -71,8 +71,8 @@ static func paint(line: Array, layer: Node2D, wash: InkBatch, rim: InkBatch, k: 
 		return false
 	var o := TroopLink.data()
 	var seal := TelegraphStyleData.default().seal()
-	var fill := Color(seal, lerpf(o.fan_fill.x, o.fan_fill.y, k) + (0.12 if flash else 0.0))
-	var edge := Color(seal.lightened(0.45), 1.0) if flash else Color(seal, lerpf(0.7, 1.0, k))
+	var fill := Color(seal, lerpf(o.fan_fill.x, o.fan_fill.y, k) + (o.fan_flash if flash else 0.0))
+	var edge := Color(seal.lightened(0.45), 1.0) if flash else Color(seal, lerpf(o.fan_edge_start, 1.0, k))
 	var dir: Vector2 = f["dir"]
 	var side := dir.orthogonal()
 	var base: Vector2 = f["base"]
@@ -94,8 +94,8 @@ static func paint(line: Array, layer: Node2D, wash: InkBatch, rim: InkBatch, k: 
 			var wob := ((TelegraphPaint._wave(i, 3.0, 0.45) - 0.5) * 2.0 * (1.0 - u) + (TelegraphPaint._wave(i, 11.0, 0.45) - 0.5) * 2.0 * u) * WOBBLE
 			pts.append(base + dir * t + side * (lerpf(e.x, e.y, u) + wob))
 			# 붓을 대고 떼는 자리: 결마다 들쭉날쭉 시작하고 마르며 끝난다
-			var head := 14.0 + 46.0 * TelegraphPaint._hash(c, 5.0)
-			var tail := 60.0 + 150.0 * TelegraphPaint._hash(c, 8.0)
+			var head := lerpf(o.fan_head.x, o.fan_head.y, TelegraphPaint._hash(c, 5.0))
+			var tail := lerpf(o.fan_tail.x, o.fan_tail.y, TelegraphPaint._hash(c, 8.0))
 			al.append(smoothstep(0.0, head, t - front) * smoothstep(0.0, tail, front + span - t))
 		if i > 0:
 			for c in COLS:
