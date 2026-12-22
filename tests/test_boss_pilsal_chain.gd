@@ -116,7 +116,7 @@ func test_fail_recover_keeps_longer_hold() -> void:
 	var b := _boss()
 	var bb := _armed(b)
 	b.set_meta(BossPilsalDodge.LAST_OK, false)
-	b.attack.hold_left = 2.0
+	b.attack.hold(2.0)  # 광폭 외침·단계 전환이 거는 길 그대로
 	bb._finish(b.attack)
 	assert_float(bb.left).is_equal_approx(0.6, 0.001)
 	assert_float(b.attack.hold_left).is_equal_approx(2.0, 0.001)
