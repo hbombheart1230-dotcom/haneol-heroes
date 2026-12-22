@@ -71,6 +71,7 @@ func land_delay() -> float:
 func _strike_now(ctx: SkillContext) -> SkillRun:
 	var center := ctx.player.global_position
 	var dir := aim_dir(ctx, center)
+	shake_land()  # 한 번 내리찍기에 흔들림 한 번 (여진·뒤 박자엔 없음)
 	var hits := strike(ctx, center, damage, dir)
 	if fx_beats:  # 짜인 연출 (첫 내리찍기만): 부채면 금 가르기 쪽 길, 원이면 바깥 → 안 소용돌이 (끌어당김 '안으로 모임');
 		# 맞은 적은 마지막 박자 + 끌려와 닿는 시각에 그 적의 그때 자리 몸 위 호 (FxBeatPlay가 적을 따라감)
@@ -190,7 +191,8 @@ func _ring(ctx: SkillContext, center: Vector2, scale: float, shake: float) -> vo
 	if ctx.fx and range_rings and fan == null:
 		ctx.fx.add_ring(center, radius * scale, 0.4, fx_color)
 		ctx.fx.add_ring(center, radius * 0.5 * scale, 0.25, Color(1, 1, 1))
-	ctx.shake(shake * shake_mult)
+	if shake_once <= 0.0:
+		ctx.shake(shake * shake_mult)
 
 
 class AftershockRun extends SkillRun:
