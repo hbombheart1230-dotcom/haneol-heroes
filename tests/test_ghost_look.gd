@@ -87,7 +87,7 @@ func test_ghost_fire_frames_match_the_formula() -> void:
 	for k in gf.tongues:
 		var u := (float(k) / (gf.tongues - 1)) * 2.0 - 1.0
 		var h := r * gf.height * (0.65 + 0.35 * sin(theta + k * 1.7)) * (1.0 - absf(u) * 0.45)
-		var tip := foot + Vector2(u * r * 0.85 + sin(theta * 0.6 + k) * r * gf.width * 0.8, -h * GhostFire.TIP_K)
+		var tip := foot + Vector2(u * r * (GhostFire.SPREAD + GhostFire.LEAN) + sin(theta * 0.6 + k) * r * gf.width * 0.8, -h * GhostFire.TIP_K)
 		var top := (pts[4 + k * pair + pair - 2] + pts[4 + k * pair + pair - 1]) * 0.5
 		assert_vector(top).is_equal_approx(tip, Vector2.ONE * 0.05)
 		assert_float(pts[4 + k * pair].y).is_greater(foot.y)  # 뿌리는 발 아래

@@ -17,7 +17,7 @@ extends Node2D
 @export var shader: Shader = preload("res://shaders/foot_fire.gdshader")
 ## 혀 띠 반폭 (몸 반지름 배율; 그림 속 붓 획은 띠 폭의 절반쯤), 혀 불투명·번짐 불투명 (진영색 알파 배율).
 @export var tongue_half: float = 0.3
-@export var tongue_alpha: float = 0.75
+@export var tongue_alpha: float = 0.9
 @export var pool_alpha: float = 0.25
 
 var _t := 0.0
@@ -26,6 +26,9 @@ const SEG := 3
 const POOL := Vector2(1.5, 0.55)
 ## 혀 높이 배율 (예전 삼각형 혀 끝 대비): 몸 뒤로 내려가 아랫부분이 몸에 가리므로 발 양옆·뒤로 올라오게 (12-22 메인 '1.3까지 괜찮음').
 const TIP_K := 1.3
+## 혀 뿌리 벌림 (몸 반지름 배율, 예전 0.85)·바깥 혀 밖으로 기울기: 몸 아래 층이라 발 폭 안쪽 혀는 다리에 가린다 → 발 양옆으로 (12-22).
+const SPREAD := 1.2
+const LEAN := 0.3
 ## 아틀라스 칸 (UV): 위 절반 = 혀 (왼쪽 = 뿌리), 아래 왼쪽 64px = 번짐.
 const TONGUE_UV := Rect2(0.0, 0.0, 1.0, 0.5)
 const POOL_UV := Rect2(0.0, 0.5, 0.25, 0.5)
@@ -168,7 +171,7 @@ func _prepare() -> void:
 func tip_of(k: int, theta: float) -> Vector2:
 	var u := _u(k)
 	var h := height * (0.65 + 0.35 * sin(theta + k * 1.7)) * (1.0 - absf(u) * 0.45)
-	return Vector2(u * 0.85 + sin(theta * 0.6 + k) * width * 0.8, -h)
+	return Vector2(u * SPREAD + u * LEAN + sin(theta * 0.6 + k) * width * 0.8, -h)
 
 
 func _u(k: int) -> float:
@@ -179,7 +182,7 @@ func _u(k: int) -> float:
 func unit_shape(theta: float) -> PackedVector2Array:
 	var pts := PackedVector2Array([Vector2(-POOL.x, -POOL.y), Vector2(POOL.x, -POOL.y), Vector2(POOL.x, POOL.y), Vector2(-POOL.x, POOL.y)])
 	for k in tongues:
-		var base := Vector2(_u(k) * 0.85, 0.15)
+		var base := Vector2(_u(k) * SPREAD, 0.15)
 		var tip := tip_of(k, theta)
 		var sway := tip.x - base.x
 		for i in SEG + 1:
