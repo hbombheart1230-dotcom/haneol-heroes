@@ -1,7 +1,7 @@
 extends SceneTree
 ## 동작 좌우 뒤집기 (12-22 와키 부채: 오른팔 베기 → 왼팔 부채 쓸기). 모델은 뒤집지 않는다 — 등에 진 군기·투구·문장은 제자리,
 ## 뼈의 움직임만 반대쪽 뼈로 옮긴다: 쉬는 자세에서 돌아간 만큼(온몸 좌표)을 거울에 비춰 짝 뼈의 쉬는 자세에 얹는다.
-## godot --headless --path . -s res://tools/live3d/mirror_clip.gd -- <모델 .scn> <출력 폴더> <뼈> <점 x,y,z> <동작 .res>=<새 이름> …
+## godot --headless --path . -s res://tools/live3d/mirror_clip.gd -- <모델 .scn> <출력 폴더> <뼈> <점 x:y:z> <동작 .res>=<새 이름> …
 ## 출력: <폴더>/<새 이름>.res, 줄 MIRROR(만든 것), TIP <동작> <초> 앞 <몸 기준 앞으로 뻗음> 속도 (점이 어디로 얼마나 가나, 맞닿음 시각 고르기).
 
 const STEP := 1.0 / 30.0
@@ -18,7 +18,7 @@ func _initialize() -> void:
 	skel = model.find_children("*", "Skeleton3D", true, false)[0]
 	DirAccess.make_dir_recursive_absolute(a[1])
 	var bone := a[2]
-	var p := a[3].split(",")
+	var p := a[3].split(":")
 	var point := Vector3(float(p[0]), float(p[1]), float(p[2]))
 	_pairs()
 	for spec in a.slice(4):
