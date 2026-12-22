@@ -102,7 +102,9 @@ func test_stunned_or_groggy_boss_still_releases() -> void:
 
 func test_overkill_at_the_line_is_not_counted() -> void:
 	var e := _boss()
+	e.set_meta(FrenzyRoll.LINE, 0.3)  # 뽑힌 문턱이 낮으면 (10%) 문턱 체력이 180보다 작아 셈이 달라진다: 시험은 30%로 고정
 	var fl := FrenzyRoll.floor_hp(FrenzyRoll.line(e), e.health.max)
+	assert_int(fl).is_greater(180)
 	e.health.current = fl - 180  # 문턱 위 +200에서 380짜리 한 방 → 180은 되돌려진다
 	EnemyDamage.on_damaged(e, 380)
 	assert_int(e.health.current).is_equal(fl)
