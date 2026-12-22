@@ -304,6 +304,12 @@ static func _end_chain(e: Enemy) -> void:
 		b.finish_now()
 
 
+## 다 풀었는데 마무리 장면이 답 창보다 길면: 장면이 끝날 때까지 필살 첫 칸을 시작하지 않는다 (끝 무렵에 풀면 장면 중에 사냥개가 나오던 것, 12-22).
+static func hold_back(e: Enemy, seconds: float) -> void:
+	if e and e.attack:
+		e.attack.hold(seconds)
+
+
 ## 답 실패 (답 창 끝 · 셈 실패): 마지막 칼이 반드시 맞는다 (틀이 허락할 때). 화면 어둠은 필살 하늘.
 static func fail(e: Enemy) -> void:
 	var f := BossFrame.of(e)

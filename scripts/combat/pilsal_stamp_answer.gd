@@ -118,6 +118,7 @@ func _stamp(p: Player, i: int, now: float) -> void:
 	if count() >= spots.size():
 		bind_at = now + data.stamp_hold + data.stamp_bind
 		boss.set_meta(BossPilsalAnswer.UNTIL, bind_at + 1.0)
+		BossPilsalAnswer.hold_back(boss, bind_at + 0.3 - EnemyAttack.now_sec())
 		if is_instance_valid(view):
 			view.bind(boss, data.stamp_hold, data.stamp_bind)
 
