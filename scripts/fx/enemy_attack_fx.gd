@@ -267,7 +267,8 @@ static func strike(e: Enemy) -> void:
 
 ## 예고 자리 자국 (대장 효과 새로 12-17): 빨강 예고가 꺼진 그 자리에 바닥 자국 (몸 아래 바닥 층) — 빈 땅이 남지 않게.
 ## 내려찍기 = 예고 자리, 충격파 = 몸, 부채꼴 = 부채꼴 가운데, 직선 = 길 따라 몇 장 (≤ MARK_LINE_MAX).
-const MARK_LINE_MAX := 4
+const MARK_LINE_MAX := 6
+const MARK_BAND_K := 1.05  # 띠 자국 지름 ÷ 맞는 폭 (12-22: 1.7배로 넘치던 것)
 
 
 ## link = 몸↔바닥 잇는 붓 조각 (자국 처음·끝 자리에서만, 조각 수 상한).
@@ -295,10 +296,10 @@ static func mark_spots(d: EnemyAttackData, origin: Vector2, target: Vector2, aim
 		K.CONE:
 			return [{"pos": origin + aim * d.radius * 0.5, "r": d.radius * 0.6}]
 		K.CHARGE, K.THRUST:
-			var n := clampi(int(d.length / maxf(d.width * 2.0, 1.0)), 1, MARK_LINE_MAX)
+			var n := clampi(int(d.length / maxf(d.width * 1.2, 1.0)), 1, MARK_LINE_MAX)
 			var out: Array = []
 			for i in n:
-				out.append({"pos": origin + aim * d.length * (float(i) + 0.5) / float(n), "r": maxf(d.width, 40.0)})
+				out.append({"pos": origin + aim * d.length * (float(i) + 0.5) / float(n), "r": d.width * MARK_BAND_K * 0.5 / BossFxFrame.data().mark_k})
 			return out
 	return []
 
