@@ -8,6 +8,7 @@ const DT := 1.0 / 60.0
 var player: Player
 var sp: EnemySpawner
 var now := 100.0
+var _lent: PilsalAnswerData  # 광폭 절정에만 답이 있는 대장(소다): 창 시험 동안 첫 필살도 큰 것으로 빌림
 
 
 func before_test() -> void:
@@ -25,6 +26,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	_give_back_first()
 	FrenzyRoll.override = null
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
@@ -62,6 +64,10 @@ func _open(d: EnemyData, flag := false, arm := true) -> Enemy:
 		f.set_physics_process(false)
 		b.set_meta(BossFrame.PLANTS, [weakref(f)])
 	if arm:
+		var ad := BossPilsalAnswer.data_of(b)
+		if ad and not ad.big_first:
+			_lent = ad
+			ad.big_first = true
 		_arm(b)
 	return b
 
@@ -106,6 +112,13 @@ func _solve(b: Enemy) -> void:
 	BossPilsalAnswer.break_now(b)
 
 
+func _give_back_first() -> void:
+	if _lent:
+		_lent.big_first = false
+	_lent = null
+
+
 func _drop() -> void:
+	_give_back_first()
 	sp.free()
 	EnemyAttack.active_windups = 0

@@ -125,7 +125,8 @@ func _stamp(p: Player, i: int, now: float) -> void:
 
 ## 약한 방해: 영웅 자리에 도토리 하나씩 (둥근 예고, 걸어서 비킴).
 func _acorns(p: Player, now: float) -> void:
-	if now >= acorn_at and now >= busy_until:
+	if now >= acorn_at and now >= busy_until \
+			and now + data.stamp_acorn_time <= float(boss.get_meta(BossPilsalAnswer.UNTIL, INF)):  # 창이 끝난 뒤 떨어질 것은 안 던진다 (떨어지다 사라지던 것)
 		acorn_at = now + data.stamp_acorn_every
 		var a := {"at": p.global_position, "land": now + data.stamp_acorn_time}
 		acorns.append(a)

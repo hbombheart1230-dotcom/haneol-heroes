@@ -91,14 +91,13 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP, LURE,
 @export var hindrance: PilsalHindranceData
 
 
-## 두 번째 큰 필살부터의 답 창 (초, 0 = 처음과 같음): 첫 만남엔 안내 글을 읽을 시간을 준다 (묵포공, 12-22 메인).
+## 두 번째 큰 필살부터의 답 창 (초, 0 = 처음과 같음): 첫 만남엔 안내 글을 읽을 시간을 준다 (묵포공, 12-22 메인). 그 난이도의 처음 창보다 길어지지는 않는다.
 @export var time_again: float = 0.0
 
 
 func time_for(level: int, nth: int = 1) -> float:
-	if nth > 1 and time_again > 0.0:
-		return time_again
-	return time_by_level[clampi(level, 0, time_by_level.size() - 1)] if time_by_level.size() > 0 else time
+	var t := time_by_level[clampi(level, 0, time_by_level.size() - 1)] if time_by_level.size() > 0 else time
+	return minf(time_again, t) if nth > 1 and time_again > 0.0 else t
 
 
 ## 반격 창 (초) — 난이도 단계별, 비었으면 0.3.
