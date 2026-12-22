@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 
 const LOCK := 0.8  # 굳은 뒤 치기까지
 const REACT := 0.25
+## 내닫기 하나로만 가는 거리 (끝 미끄러짐 포함, 그 뒤 안 걸음 — giant-check가 셈, 12-23).
+const DASH_ONLY := {"gwanggaeto": 233.0, "sejong": 263.0, "shin_saimdang": 287.0, "yi_sun_sin": 311.0}
 const FRAMES := {
 	"res://data/combat/frame_gyeongbok.tres": PilsalRange.Kind.HALF,  # 갈다합 눈사태
 	"res://data/combat/boss_frame_kurushima.tres": PilsalRange.Kind.HALF,  # 구루시마 물결
@@ -34,6 +36,7 @@ func test_walking_is_not_enough_but_one_dash_is() -> void:
 		var need := PilsalShape.outs(f.pilsal_range_kind, Vector2.UP, f.pilsal_range_exit)[0].length()
 		for hd in _heroes():
 			assert_float(_walk(hd)).override_failure_message("%s %s 걸어서 나감" % [path, hd.id]).is_less(need)
+			assert_float(DASH_ONLY[String(hd.id)]).override_failure_message("%s %s 내닫기만으로 못 나감" % [path, hd.id]).is_greater(need)
 			assert_float(_dash(hd)).override_failure_message("%s %s 내닫아도 못 나감" % [path, hd.id]).is_greater(need + 40.0)
 
 

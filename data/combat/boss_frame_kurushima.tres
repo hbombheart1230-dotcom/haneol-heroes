@@ -102,6 +102,7 @@ crowd_wait_big = true
 plant_scale = 1.0
 pilsal_must_hit = true
 pilsal_range_kind = 4
+pilsal_range_exit = 225.0
 pilsal_range_prefer = PackedFloat32Array(0, 180)
 pilsal_blow_tint = Color(0.12, 0.4, 0.46, 0.9)
 pilsal_blow_core = Color(0.8, 0.93, 0.93, 0.85)
