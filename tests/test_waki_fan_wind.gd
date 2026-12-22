@@ -66,16 +66,24 @@ func test_stroke_sweeps_hit_edge() -> void:
 	var parent: Node2D = auto_free(Node2D.new())
 	add_child(parent)
 	var last_w := 0.0
+	var last_area := 0.0
 	for d in _combo():
 		var fx := ElementStrokeFx.cone(parent, s, Vector2.ZERO, Vector2.DOWN, d.radius, d.angle_degrees, float(d.sweep_side), 3)
 		assert_int(fx.size()).is_equal(1)
 		assert_float(fx[0].width).is_greater(last_w * 1.15)
 		last_w = fx[0].width
 		var half := deg_to_rad(d.angle_degrees) * 0.5
-		for i in 11:
+		var area := 0.0
+		for i in 40:
+			area += fx[0].point(i / 40.0).distance_to(fx[0].point((i + 1) / 40.0)) * fx[0].width
+		assert_float(area).is_greater(last_area * 1.15)  # 작게 → 중간 → 크게
+		last_area = area
+		for i in range(5 if fx[0].lead > 0.0 else 0, 11):  # 셋째(좁고 먼 부채)는 앞 몫이 몸 앞에서 뻗어 나감
 			var at := fx[0].point(i / 10.0)
 			assert_float((at.length() + fx[0].width * s.grow * 0.5) / d.radius).is_between(0.95, 1.001)
-			assert_float(Vector2.DOWN.angle_to(at)).is_equal_approx(float(d.sweep_side) * lerpf(-half, half, i / 10.0), 0.01)
+			assert_float(absf(Vector2.DOWN.angle_to(at))).is_less_equal(half + 0.01)
+		assert_float(Vector2.DOWN.angle_to(fx[0].point(1.0))).is_equal_approx(float(d.sweep_side) * half, 0.01)
+		assert_float(Vector2.DOWN.angle_to(fx[0].point(0.0)) * float(d.sweep_side)).is_less(0.01)
 		fx[0]._t = s.start_age()
 		assert_float(fx[0].tail()).is_equal(0.0)
 		fx[0]._t = s.draw_on

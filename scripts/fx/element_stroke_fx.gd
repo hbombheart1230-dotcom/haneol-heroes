@@ -17,6 +17,8 @@ var side := 1.0
 var spiral_in := 0.86
 var spiral_out := 1.06
 var width := 64.0
+## 바깥으로 뻗어 나가는 몫 (ElementStrokeData.lead_deg, 0 = 없음).
+var lead := 0.0
 var delay := 0.0
 ## 쓸어 가는 각을 옮김 (rad, 뒤따르는 획의 엇갈린 끝).
 var shift := 0.0
@@ -65,6 +67,7 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		if d.edge_arc:
 			fx.spiral_in = 1.0
 			fx.spiral_out = 1.0
+			fx.lead = d.lead_k if deg <= d.lead_deg else 0.0
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5
@@ -201,6 +204,11 @@ func point(p: float) -> Vector2:
 
 ## 부채 호 위의 자리 (straighten 전).
 func _arc(p: float) -> Vector2:
+	if lead > 0.0:  # 좁고 먼 부채: 몸 앞 → 바깥 끝 → 끝 각 (옆 선 밖으로 안 나가게 굵기만큼 안쪽에서 시작)
+		var rk := lerpf(0.2, 1.0, StrokeReveal.ease_out(clampf(p / lead, 0.0, 1.0)))
+		var q := clampf((p - lead * 0.5) / (1.0 - lead * 0.5), 0.0, 1.0)
+		var inset := minf(width * 0.4 / (radius * rk), half) * (1.0 - q)
+		return Vector2.from_angle(dir.angle() + side * (lerpf(-half, half, q) + inset)) * radius * rk
 	var a := dir.angle() + shift + moved(p) + side * lerpf(-half, half, p)
 	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p)
 
@@ -264,8 +272,8 @@ func _draw() -> void:
 		var w := sw * profile(along) * clear_mul(at, hero_at) * (smoothstep(0.0, 0.35, u) if h0 > 0.0 else 1.0)
 		pts.append(at - n * w * 0.5)
 		pts.append(at + n * w * 0.5)
-		uvs.append(Vector2(along, 0.0))
-		uvs.append(Vector2(along, 1.0))
+		uvs.append(Vector2(along * data.tex_end, 0.0))
+		uvs.append(Vector2(along * data.tex_end, 1.0))
 		cols.append(data.tint)
 		cols.append(data.tint)
 		if i > 0:
