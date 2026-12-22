@@ -39,7 +39,7 @@ func _run() -> void:
 	var e := sp.spawn_boss()
 	player.health.max = 99999
 	player.health.current = 99999
-	var far := 250.0 if hero == &"sejong" else (140.0 if hero == &"shin_saimdang" else 30.0)  # 영웅 닿는 거리 안쪽
+	var far := 150.0 if hero == &"sejong" else (140.0 if hero == &"shin_saimdang" else 30.0)  # 영웅 닿는 거리 안쪽
 	var gap := e.body_radius * EnemySprite.look(e) + far
 	var hold := func() -> void:
 		e.global_position = Vector2(0, -60)
@@ -88,7 +88,7 @@ func _caption() -> void:
 	_label.add_theme_color_override("font_color", Color(0.95, 0.91, 0.82))
 	_label.add_theme_color_override("font_outline_color", Color(0.08, 0.07, 0.06))
 	_label.add_theme_constant_override("outline_size", 8)
-	_label.position = Vector2(16, 64)
+	_label.position = Vector2(16, 132)  # 초상·체력 줄 아래
 	layer.add_child(_label)
 	root.add_child(layer)
 
