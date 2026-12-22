@@ -16,7 +16,7 @@ func _run() -> void:
 	for id in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo", "myeongnyang_1597"]:
 		if ResourceLoader.exists("res://data/stages/%s.tres" % id):
 			stages.append(load("res://data/stages/%s.tres" % id))
-	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	var yi: HeroData = load("res://data/heroes/sejong.tres")  # 순신은 세 칸이 무료라 2장 칸 창이 없다
 	for sid in yi.campaign.ids():
 		if not stages.any(func(s: StageTheme) -> bool: return s.id == sid) and ResourceLoader.exists("res://data/stages/%s.tres" % sid):
 			stages.append(load("res://data/stages/%s.tres" % sid))
@@ -45,7 +45,7 @@ func _run() -> void:
 				if what == "stage2" or what == "bought":
 					var first: StringName = yi.campaign.ids()[0]
 					DifficultyUnlock.mark(yi.id, 0, first)
-					cleared = {"yi_sun_sin": PackedStringArray([String(first)])}
+					cleared = {"sejong": PackedStringArray([String(first)])}
 				GameSettings.hero_cleared = cleared
 				screen.open(yi, CampaignProgress.new(stages, cleared), all)
 				screen.press({"difficulty": -4, "expedition": -2, "stage2": 1, "bought": 1}[what])

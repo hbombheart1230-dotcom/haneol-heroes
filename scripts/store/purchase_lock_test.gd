@@ -8,6 +8,7 @@ extends RefCounted
 static var _path := ""
 static var _on := false
 static var _bought := false
+static var _kept := {}
 
 
 static func on() -> bool:
@@ -34,13 +35,34 @@ static func set_bought(v: bool) -> void:
 
 
 ## 설정 줄: 끔 ↔ 켬. 어느 쪽이든 시험 구매는 지운다 (다시 켜면 안 산 상태부터).
+## 켤 때 고른 난이도와 연 난이도 목록을 적어 두고 끌 때 돌려놓는다 (잠금 동안 낮춰진 선택·시험 구매로 열린 기록이 남지 않게).
+## 시험 중에 이긴 전장 기록은 그대로다.
 static func toggle() -> void:
 	if not allowed(OS.is_debug_build()):
 		return
 	_sync()
 	_on = not _on
 	_bought = false
+	if _on:
+		_kept = {"difficulty": String(GameSettings.difficulty_id), "opened": _opened()}
+	elif not _kept.is_empty():
+		_restore()
+		_kept = {}
 	_write()
+
+
+static func _opened() -> PackedStringArray:
+	return PackedStringArray(GameSettings.level_cleared.get(DifficultyUnlock.OPENED, PackedStringArray()))
+
+
+static func _restore() -> void:
+	GameSettings.difficulty_id = StringName(_kept["difficulty"])
+	var opened: PackedStringArray = _kept["opened"]
+	if opened.is_empty():
+		GameSettings.level_cleared.erase(DifficultyUnlock.OPENED)
+	else:
+		GameSettings.level_cleared[DifficultyUnlock.OPENED] = opened
+	GameSettings.save_settings()
 
 
 static func value_text() -> String:
@@ -69,12 +91,14 @@ static func _sync() -> void:
 	var ok := cfg.load(_path) == OK
 	_on = ok and bool(cfg.get_value("lock", "on", false))
 	_bought = ok and bool(cfg.get_value("lock", "bought", false))
+	_kept = cfg.get_value("lock", "kept", {}) if ok else {}
 
 
 static func _write() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("lock", "on", _on)
 	cfg.set_value("lock", "bought", _bought)
+	cfg.set_value("lock", "kept", _kept)
 	var err := cfg.save(_path)
 	if err != OK:
 		push_warning("PurchaseLockTest: 쓰기 실패 %s" % error_string(err))

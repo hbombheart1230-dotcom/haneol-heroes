@@ -7,7 +7,8 @@ var _old: Array
 
 func before_test() -> void:
 	_old = [GameSettings.full_unlocked, GameSettings.settings_path, GameSettings.level_cleared, GameSettings.difficulty_id,
-		GameSettings.test_open_all, GameSettings.hero_cleared, HitRecordLog.force, FullUnlock.rules_override]
+		GameSettings.test_open_all, GameSettings.hero_cleared, HitRecordLog.force, FullUnlock.rules_override,
+		GameSettings.tips_seen.duplicate(), PurchaseStore.unacked, GameSettings.save_failed_path]
 	HitRecordLog.force = true  # 화면 없는 시험에서도 시험판 스위치가 켜지게
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.remove_save_files()
@@ -31,6 +32,9 @@ func after_test() -> void:
 	GameSettings.hero_cleared = _old[5]
 	HitRecordLog.force = _old[6]
 	FullUnlock.rules_override = _old[7]
+	GameSettings.tips_seen = _old[8]
+	PurchaseStore.unacked = _old[9]
+	GameSettings.save_failed_path = _old[10]
 
 
 func _hero(id: String) -> HeroData:
@@ -48,14 +52,14 @@ func _screen(cleared: Dictionary = {}) -> StageSelect:
 	sel.size = Vector2(720, 1280)
 	add_child(sel)
 	var all: Array[HeroData] = [_hero("yi_sun_sin"), _hero("sejong")]
-	sel.open(_hero("yi_sun_sin"), CampaignProgress.new(stages, cleared), all)
+	sel.open(_hero("sejong"), CampaignProgress.new(stages, cleared), all)  # 순신은 세 칸이 무료: 세종으로
 	return sel
 
 
 func _first_slot_won() -> Dictionary:
-	var first: StringName = _hero("yi_sun_sin").campaign.ids()[0]
-	DifficultyUnlock.mark(&"yi_sun_sin", 0, first)
-	return {"yi_sun_sin": PackedStringArray([String(first)])}
+	var first: StringName = _hero("sejong").campaign.ids()[0]
+	DifficultyUnlock.mark(&"sejong", 0, first)
+	return {"sejong": PackedStringArray([String(first)])}
 
 
 func test_off_is_as_now() -> void:
@@ -113,7 +117,6 @@ func test_trial_buy_opens_without_touching_real_purchase() -> void:
 	assert_bool(FileAccess.get_file_as_bytes(store) == store_before).is_true()
 	assert_bool(FileAccess.get_file_as_bytes(GameSettings.settings_path) == save_before).is_true()
 	assert_array(PurchaseStore.unacked).contains_exactly(["tok"])
-	PurchaseStore.unacked = PackedStringArray()
 
 
 func test_toggling_keeps_records_and_chosen_difficulty() -> void:

@@ -50,7 +50,7 @@ func open(why: String = "", waiting: String = "", after: String = "") -> void:
 ## 시험 구매 창구는 열 때마다 새로 (앞 시험의 글·상태가 남지 않게).
 func _new_trial() -> TrialPurchaseService:
 	if _trial:
-		_trial.queue_free()
+		_trial.queue_free()  # 연 채로 다시 연 경우
 	_trial = TrialPurchaseService.new()
 	_trial.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_trial)
@@ -69,6 +69,10 @@ func _on_changed() -> void:
 
 func close() -> void:
 	hide()
+	if _trial:  # 닫힌 시험 창구는 남기지 않는다 (복귀 알림을 받지 않게)
+		_trial.queue_free()
+		_trial = null
+		service = null
 	closed.emit()
 
 
