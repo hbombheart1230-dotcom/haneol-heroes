@@ -37,7 +37,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	elif act == "hold" and target:
 		p.set_move_input(Vector2.ZERO)  # 마지막에 내닫을 예고를 알아챘다: 서서 계속 친다 (예전 봇과 같은 버릇, 알아챈 뒤에만)
 		p.facing = (target.global_position - p.global_position).normalized()
-	BotMetrics.walk_step(act == "walk", p.global_position, p.move_speed * DT)
+	BotMetrics.walk_step(act == "walk", p)
 	var countered := SimSkilled.tick(bot.caster)
 	var danger := hz or act == "walk" or bot._standing_danger()
 	var charging := not countered and bot.charge.tick(bot, list, false, DT, danger)  # 늘 부른다 (모으는 중이면 위험에 놓음)
@@ -78,8 +78,8 @@ static func _dodge(bot: StageSim, seen: Array, now: float) -> String:
 		if inf["plan"] == "":
 			BotMetrics.threat(inf["name"])
 			inf["plan"] = "dash"
-			if BotHands.WALK and BotEyes.floor_known(inf, now):  # 끝을 모르면 걷지 않는다 [짐작]
-				var c := BotWalkOut.choose(a, pos, left, p.move_speed, p.move_accel_time, true, others, mk)
+			if BotHands.WALK and BotEyes.floor_known(inf, now) and not p.walk_locked:  # 끝을 모르면·모으기 잠금이면 걷지 않는다
+				var c := BotWalkOut.choose(a, pos, left, p.move_speed * p.press_walk_mult, p.move_accel_time, true, others, mk, p._swing_left, p._swing_mult)
 				inf["slack"] = c["slack"]
 				if c["plan"] == "walk":
 					inf["plan"] = "walk"

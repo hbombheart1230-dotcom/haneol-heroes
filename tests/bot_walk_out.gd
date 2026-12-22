@@ -10,9 +10,6 @@ extends RefCounted
 const DIRS := 24
 const STEP := 6.0
 const MAX_DIST := 480.0
-## 실제 걸음 / 영웅 걷는 속도 — 시범(8eeda3e, 구루시마 2판)에서 걷는 틱의 실제 이동이 move_speed의 0.54~0.61 (휘두름 느려짐·가속·조류 등).
-## 걷기 시간 셈을 실제 걸음에 맞춘 값 [로그, 판마다 walk_px/walk_want_px로 계속 확인].
-const WALK_EFF := 0.55
 ## 경계에서 더 걸어 나가는 여유 (px) [짐작].
 const MARGIN := 10.0
 ## 걷기 판단 여유 (초) [짐작].
@@ -46,20 +43,26 @@ static func _in_any(others: Array, q: Vector2) -> bool:
 	return false
 
 
-## 걸어 나가는 데 드는 시간 (초).
-static func need_time(dist: float, speed: float, accel: float) -> float:
-	return (dist + MARGIN) / maxf(speed * WALK_EFF, 1.0) + accel
+## 걸어 나가는 데 드는 시간 (초). 게임 걷기 규칙 그대로 (PlayerMove.walk·slow_factor): 남은 휘두름 느려짐(손 평타 Player.slow_for,
+## auto_attack.gd 188 — 자동 평타는 느려짐 없음) 동안은 그 배율, 그 뒤 제 속도 + 가속. 시범의 0.55 상수(걸음 부풀림 맞춤)를 이것으로 바꿈.
+static func need_time(dist: float, speed: float, accel: float, slow_left: float = 0.0, slow_mult: float = 1.0) -> float:
+	var d := dist + MARGIN
+	var v := maxf(speed, 1.0)
+	var d_slow := v * slow_mult * slow_left
+	if slow_left > 0.0 and d <= d_slow:
+		return d / maxf(v * slow_mult, 1.0) + accel
+	return maxf(slow_left, 0.0) + (d - maxf(d_slow, 0.0)) / v + accel
 
 
 ## 순수 판단 (시험·결정 둘 다): {"plan": "walk"|"dash", "dir", "dist", "slack"}. slack = 남은 예고 − 걷기 시간.
-static func choose(a: EnemyAttack, p: Vector2, left: float, speed: float, accel: float, walk_on: bool, others: Array = [], marks: Array = []) -> Dictionary:
+static func choose(a: EnemyAttack, p: Vector2, left: float, speed: float, accel: float, walk_on: bool, others: Array = [], marks: Array = [], slow_left: float = 0.0, slow_mult: float = 1.0) -> Dictionary:
 	var out := {"plan": "dash", "dir": Vector2.ZERO, "dist": INF, "slack": -INF}
 	if not walk_on or a == null or a.is_shoot():
 		return out
 	var w := find(a, p, others, marks)
 	if not bool(w["ok"]):
 		return out
-	var slack := left - need_time(float(w["dist"]), speed, accel)
+	var slack := left - need_time(float(w["dist"]), speed, accel, slow_left, slow_mult)
 	out["dir"] = w["dir"]
 	out["dist"] = w["dist"]
 	out["slack"] = slack

@@ -152,11 +152,19 @@ static func walk_fallback(aim_moved: bool) -> void:
 
 ## 걷는 틱마다: 앞 틱 자리에서 실제로 간 거리 / 걷는 속도로 갈 거리 (걷기 셈이 걸음을 부풀리는지, astra 2.8).
 static var _wpos := Vector2.INF
-static func walk_step(walking: bool, pos: Vector2, want: float) -> void:
+static var _wtag := ""
+## 걷는 틱: 앞 틱 입력의 결과(이동)를 그 틱의 상태(휘두름 느려짐·잠금·누름·묶임·없음)별로 나눠 센다. 걸을 거리 = move_speed × 실제 물리 delta (히트스톱으로 줄어든 delta 그대로).
+static func walk_step(walking: bool, p: Player) -> void:
+	var pos := p.global_position
 	if walking and _wpos != Vector2.INF:
+		var want := p.move_speed * p.get_physics_process_delta_time()
 		_c["walk_px"] += pos.distance_to(_wpos)
 		_c["walk_want_px"] += want
+		var k := "walk_by_" + _wtag
+		var cur: Array = _c.get(k, [0, 0.0, 0.0])
+		_c[k] = [int(cur[0]) + 1, float(cur[1]) + pos.distance_to(_wpos), float(cur[2]) + want]
 	_wpos = pos if walking else Vector2.INF
+	_wtag = "locked" if p.walk_locked else ("rooted" if p.cc_guard.rooted() else ("swing" if p._swing_left > 0.0 else ("press" if p.press_walk_mult < 1.0 else "free")))
 
 
 ## 예고가 끝날 때 (BotEyes): 걸은 예고였으면 영웅 점이 영역 밖인지로 성공을 센다 (게임 판정 모양 그대로).
