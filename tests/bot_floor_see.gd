@@ -19,6 +19,9 @@ const THROUGH_MIN := 40.0  ## 띠 안쪽 안전한 곳의 반지름이 이보다
 const AHEAD := 60.0  ## 걸어갈 쪽으로 이만큼 앞을 본다 [짐작: 몸 반지름 + 한 걸음]
 static var moving := false  ## 이 틱: 고리·불 예고 때문에 걷는 중 (BotDecision이 평타를 쉰다)
 static var _side := 0.0
+## 고리 진단 (맞은 순간의 상태를 센다): 마지막 틱의 계획·대장 자리.
+static var _st := ""
+static var _boss_at := Vector2.INF
 static var keep_out := false  ## 이 틱: 고리 밖에서 기다리는 중 (BotDecision이 대장에 붙기·내닫아 치기를 쉰다)
 static var c := {}
 static var _ring_on := false
@@ -30,7 +33,10 @@ static var _fire_miss := false
 
 
 static func reset() -> void:
-	c = {"ring": 0, "ring_miss": 0, "ring_dash": 0, "ring_wait": 0.0, "fire": 0, "fire_miss": 0, "around": 0.0, "stood": 0.0}
+	c = {"ring": 0, "ring_miss": 0, "ring_dash": 0, "ring_wait": 0.0, "fire": 0, "fire_miss": 0, "around": 0.0, "stood": 0.0,
+		"ring_s": 0.0, "boss_move": 0.0, "hit_at": {}}
+	_st = ""
+	_boss_at = Vector2.INF
 	moving = false
 	_side = 0.0
 	keep_out = false
@@ -81,6 +87,14 @@ static func _begin(kind: StringName, n: int) -> Array:
 	return [BotRng.f(StringName(String(kind) + "_miss"), [n]) < BotHands.f("miss"), BotRng.range_f(StringName(String(kind) + "_react"), [n], float(re[0]), float(re[1]))]
 
 
+## 고리에 맞은 순간 (BotMetrics._hurt): 그때의 상태별 수 — off 고리 없음(늦은 판정) · miss 놓친 외침 · unseen 알아채기 전 · dashing · in/out/go_in/go_out.
+static func on_ring_hit() -> void:
+	if c.is_empty():
+		return
+	var h: Dictionary = c["hit_at"]
+	h[_st] = int(h.get(_st, 0)) + 1
+
+
 ## 순수: 고리 띠와 영웅 거리 d로 할 일 — "in" 띠 안쪽 안전, "out" 띠 밖, "go_in"/"go_out" 띠 안이라 그쪽으로.
 static func ring_plan(d: float, inn: float, out: float) -> String:
 	if d <= inn:
@@ -104,16 +118,26 @@ static func _ring(bot: StageSim, boss: Enemy, now: float) -> bool:
 		_ring_see = now + float(b[1])
 		c["ring_miss"] += 1 if _ring_miss else 0
 	_ring_on = on
-	if not on or _ring_miss or now < _ring_see or p.is_dashing():
+	_st = "off" if not on else ("miss" if _ring_miss else ("unseen" if now < _ring_see else ("dashing" if p.is_dashing() else "")))
+	if on:
+		c["ring_s"] += 1.0 / 60.0
+		c["boss_move"] += boss.global_position.distance_to(_boss_at) if _boss_at != Vector2.INF else 0.0
+		_boss_at = boss.global_position
+	else:
+		_boss_at = Vector2.INF
+	if _st != "":
 		return false
 	var r := boss.body_radius * EnemySprite.look(boss) * ring.data.scale
 	var inn := r * ring.data.band_in - p.body_radius - MARGIN
+	if inn < boss.body_radius * EnemySprite.look(boss) + p.body_radius + 10.0:
+		inn = 0.0  # 띠 안쪽이 대장 몸에 막혀 설 자리가 없다 (보통 몸집 대장) → 늘 밖으로
 	var out := r * ring.data.band_out + p.body_radius + MARGIN
 	var to := p.global_position - boss.global_position
 	var d := to.length()
 	var dir := to.normalized() if d > 1.0 else Vector2.DOWN
 	var dasher := not BotHands.b("walk")
 	var plan := ring_plan(d, inn, out)
+	_st = plan
 	if plan == "in":
 		return false
 	if plan == "out":
