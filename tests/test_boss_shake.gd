@@ -75,20 +75,51 @@ func test_trash_ring_stays_and_broken_boss_keeps_it() -> void:
 	assert_bool(on_boss.is_queued_for_deletion()).is_false()
 
 
-## 우두머리 바로 곁이라도 다른 이를 따라가는 고리(졸병·영웅 자기 고리)는 그대로 (검토 12-08).
-func test_near_rings_owned_by_others_stay() -> void:
+## 우두머리 몸을 덮은 고리는 누가 붙었든(졸병 포함) 0.25초 뒤 쳐 낸다 (실측 12-22: 졸병에게 걸려 대장을 덮는 고리). 영웅 고리는 제외,
+## 대장 몸을 안 덮는 고리는 그대로 (시험 기준 변경, 메인 승인 12-22).
+func test_rings_covering_the_boss_are_shaken_whoever_owns_them() -> void:
+	var now := [10.0]
+	EnemyAttack.clock = func() -> float: return now[0]
 	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
 	b.set_physics_process(false)
 	b.phase_invuln = 0.0
 	var t: Enemy = sp.spawn_at(TRASH, Vector2(60, 0))
 	t.set_physics_process(false)
+	var far: Enemy = sp.spawn_at(TRASH, Vector2(600, 0))
+	far.set_physics_process(false)
 	var on_trash := _ring(t, 1.0)
+	var away := _ring(far, 1.0)
 	player.global_position = Vector2(40, 0)
 	var on_hero := _ring(player, 1.0)
 	BossShake.tick(b)
-	assert_bool(on_trash.is_queued_for_deletion()).is_false()
+	assert_bool(on_trash.is_queued_for_deletion()).is_false()  # 덮은 지 0.25초 전
+	now[0] += 0.3
+	BossShake.tick(b)
+	assert_bool(on_trash.is_queued_for_deletion()).is_true()
+	assert_bool(away.is_queued_for_deletion()).is_false()
 	assert_bool(on_hero.is_queued_for_deletion()).is_false()
-	assert_int(int(b.get_meta(BossShake.COUNT, 0))).is_equal(0)
+
+
+## 풀벌레도: 졸병을 무는 벌레라도 대장 몸 위에 머물면 쳐 낸다.
+func test_critter_biting_a_minion_on_the_boss_is_swatted() -> void:
+	var now := [10.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	b.phase_invuln = 0.0
+	var t: Enemy = sp.spawn_at(TRASH, Vector2(40, 0))
+	t.set_physics_process(false)
+	var c := SummonCritter.new()
+	c.add_to_group(CritterSkill.GROUP)
+	sp.add_child(c)
+	c.set_physics_process(false)
+	c.set_process(false)
+	c.target = t
+	c.global_position = b.global_position
+	BossShake.tick(b)
+	now[0] += 0.3
+	BossShake.tick(b)
+	assert_bool(c.is_queued_for_deletion()).is_true()
 
 
 ## 사용자 12-22 "정음진 대장한테 둘러져서": 가운데 고리를 떨치면 겹·띠 줄(그림만)도 같이 부서진다.
