@@ -68,8 +68,9 @@ static func start(e: Enemy, label: String) -> float:
 		PilsalStampAnswer.start(e, d)
 		return _open(e, d, label, list)
 	if d.kind == PilsalAnswerData.Kind.LURE:  # 죽림공: 굵은 대숲 뒤로 (12-22)
-		PilsalLureAnswer.start(e, d, d.time_for(e.difficulty_level, int(e.get_meta(HINTS, 0)) + 1))
-		return _open(e, d, label, list)
+		var win := _open(e, d, label, list)
+		PilsalLureAnswer.start(e, d, win)
+		return win
 	if d.kind == PilsalAnswerData.Kind.LOB:  # 오이당: 빈 자리에 떨어지는 침 (12-22)
 		PilsalLobAnswer.start(e, d)
 		return _open(e, d, label, list)

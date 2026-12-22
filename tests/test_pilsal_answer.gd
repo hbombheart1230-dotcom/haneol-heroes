@@ -264,7 +264,10 @@ func test_lure_needs_the_bamboo_between() -> void:
 func test_lure_shift_makes_the_hero_move() -> void:
 	var d := (load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData).boss_feel.frame.pilsal_answer
 	var b := Vector2(235, 0)
-	var to := PilsalLureAnswer.shifted(Vector2.ZERO, b, d.lure_shift_deg, d.lure_gap, Rect2(-300, -400, 600, 800))
+	var to := PilsalLureAnswer.shifted(Vector2.ZERO, b, d.lure_shift_deg, d.lure_gap, Rect2(-300, -400, 600, 800), Vector2(305, 0))
+	for side: float in [-1.0, 1.0]:  # 안 숨은 영웅을 덮치지 않는다 (12-22 실패 영상)
+		var hero := Vector2(60, 230 * side)
+		assert_float(PilsalLureAnswer.shifted(Vector2.ZERO, b, d.lure_shift_deg, d.lure_gap, Rect2(-300, -400, 600, 800), hero).distance_to(hero)).is_greater(180.0)
 	assert_float(to.distance_to(b)).is_equal_approx(d.lure_gap, 1.0)
 	assert_bool(PilsalLureAnswer.blocks(to, Vector2(305, 0), b, d)).is_false()  # 처음 숨은 자리 그대로면 안 막힘
 	assert_bool(PilsalLureAnswer.blocks(to, b + (b - to).normalized() * 70.0, b, d)).is_true()  # 따라 돌면 막힘

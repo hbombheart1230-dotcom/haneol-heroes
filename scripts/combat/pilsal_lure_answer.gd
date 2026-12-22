@@ -59,7 +59,7 @@ static func choose(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, r: Rect
 		var best := 0
 		var score := -INF
 		for i in all.size():
-			var v := all[i].distance_to(hero) * -0.2
+			var v := all[i].distance_to(hero) * -0.2 + (all[i].y - boss_at.y) * 0.8  # 아래쪽 먼저: 숨은 영웅이 대숲·대장 앞에 보이게
 			for q in out:
 				v += all[i].distance_to(q)
 			if v > score:
@@ -126,7 +126,7 @@ func _shift(p: Player, now: float) -> void:
 			if p.global_position.distance_to(s) < p.global_position.distance_to(near):
 				near = s
 		shift_from = home
-		shift_to = shifted(home, near, data.lure_shift_deg, data.lure_gap, BossPilsalAnswer.view_rect())
+		shift_to = shifted(home, near, data.lure_shift_deg, data.lure_gap, BossPilsalAnswer.view_rect(), p.global_position)
 		var sp := boss.get_parent() as EnemySpawner
 		if sp:
 			shift_to = sp.safe_point(shift_to, home, 40.0, 160.0)
@@ -134,15 +134,17 @@ func _shift(p: Player, now: float) -> void:
 	home = shift_from.lerp(shift_to, ease(clampf((now - shift_at) / data.lure_shift_time, 0.0, 1.0), 0.5))
 
 
-## 순수: 대숲을 끼고 deg도 돈 자리 (대숲에서 gap만큼) — 화면 안쪽으로 도는 쪽.
-static func shifted(from: Vector2, bamboo: Vector2, deg: float, gap: float, r: Rect2) -> Vector2:
+## 순수: 대숲을 끼고 deg도 돈 자리 (대숲에서 gap만큼) — 영웅을 덮치지 않는 쪽 (190px까지는 먼 쪽이 먼저), 비슷하면 화면 안, 위쪽.
+static func shifted(from: Vector2, bamboo: Vector2, deg: float, gap: float, r: Rect2, hero: Vector2) -> Vector2:
 	var way := (from - bamboo).normalized()
 	var one := bamboo + way.rotated(deg_to_rad(deg)) * gap
 	var two := bamboo + way.rotated(deg_to_rad(-deg)) * gap
-	if r.size == Vector2.ZERO:
-		return one
-	var c := r.get_center()
-	return one if one.distance_to(c) <= two.distance_to(c) else two
+	var room := minf(one.distance_to(hero), 190.0) - minf(two.distance_to(hero), 190.0)
+	if absf(room) > 5.0:
+		return one if room > 0.0 else two
+	if r.size != Vector2.ZERO and r.has_point(one) != r.has_point(two):
+		return one if r.has_point(one) else two
+	return one if one.y <= two.y else two  # 대장은 위쪽에: 숨은 영웅을 안 가림
 
 
 func _catch(p: Player, now: float) -> void:
