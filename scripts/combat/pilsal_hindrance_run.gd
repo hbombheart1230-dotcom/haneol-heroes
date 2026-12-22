@@ -55,7 +55,7 @@ static func tick(e: Enemy) -> void:
 		if gi >= 0 and h.gust_sfx != &"" and Feedback.instance:
 			Feedback.instance.play(h.gust_sfx, 0.0, 0.6)
 	if ph == PilsalHindrance.Phase.GUST:
-		p.hinder.hold(dir * h.push_px, h.block_walk, h.dash_k, h.hold)
+		p.hinder.hold(dir * h.push_px, h.block_walk, h.dash_k, h.hold, Vector2(h.lean_deg, h.lean_time))
 
 
 ## 지키는 자리: 구루시마는 사슬 칠 자리 (갈고리를 던진 뒤부터). 그 밖은 첫 답 물체, 없으면 null (바람 없음).

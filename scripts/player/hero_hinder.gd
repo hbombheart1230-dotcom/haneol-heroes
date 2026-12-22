@@ -10,14 +10,17 @@ var _left := 0.0
 var _push := Vector2.ZERO
 var _block := false
 var _dash_k := 1.0
+var _lean := Vector2.ZERO  # (기울 각도, 기울 시간) — 그림만, HeroCcReact가 돌풍 시작에 한 번 기울인다
 
 
 ## seconds초 동안 건다 (매 틱 다시 부르면 이어짐). dash_k: 이때 시작하는 내닫기 거리 배 (1 = 그대로).
-func hold(push: Vector2, block_walk: bool, dash_k: float, seconds: float) -> void:
+## lean: (각도, 초) — 그림만 (0 = 기울지 않음).
+func hold(push: Vector2, block_walk: bool, dash_k: float, seconds: float, lean := Vector2.ZERO) -> void:
 	_left = maxf(seconds, 0.0)
 	_push = push
 	_block = block_walk
 	_dash_k = clampf(dash_k, 0.05, 1.0)
+	_lean = lean
 
 
 func tick(delta: float) -> void:
@@ -33,6 +36,7 @@ func reset() -> void:
 	_push = Vector2.ZERO
 	_block = false
 	_dash_k = 1.0
+	_lean = Vector2.ZERO
 
 
 func active() -> bool:
@@ -45,6 +49,11 @@ func walk_blocked() -> bool:
 
 func drift() -> Vector2:
 	return _push if _left > 0.0 else Vector2.ZERO
+
+
+## 걸려 있는 동안 몸 기울기 (각도, 초). 아니면 0.
+func lean() -> Vector2:
+	return _lean if _left > 0.0 else Vector2.ZERO
 
 
 func dash_mult() -> float:

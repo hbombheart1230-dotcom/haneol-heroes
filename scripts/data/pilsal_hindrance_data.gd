@@ -36,6 +36,26 @@ extends Resource
 @export var lane_min: float = 70.0
 @export var lane_max: float = 190.0
 @export var tint: Color = Color(0.72, 0.77, 0.7, 1.0)
+## 돌풍 때만: 굵은 빗줄기 (12-22 메인: 녹갈색 가닥은 해초로 읽힘 → 돌풍엔 비·물보라가 확 몰아치고 틈엔 거의 빔).
+@export var rain: Texture2D
+@export var rains: int = 16
+@export var rain_size: Vector2 = Vector2(240, 14)
+@export var rain_alpha: float = 0.6
+@export var rain_flow: float = 1100.0
+@export var rain_tint: Color = Color(0.8, 0.88, 0.96, 1.0)
+@export var rain_lane_max: float = 195.0
+## 돌풍 때만: 흰 물보라 붓 획.
+@export var spray: Texture2D
+@export var sprays: int = 4
+@export var spray_size: Vector2 = Vector2(200, 66)
+@export var spray_alpha: float = 0.9
+@export var spray_flow: float = 760.0
+## 박자별 진하기 (예고 · 틈). 돌풍 = 1.
+@export var tell_alpha: float = 0.3
+@export var lull_alpha: float = 0.04
+## 돌풍이 시작될 때 영웅 몸이 바람 쪽으로 기울었다 돌아옴 (HeroCcReact 기울기 재사용, 그림만). 0 = 끔.
+@export var lean_deg: float = 9.0
+@export var lean_time: float = 0.8
 
 
 func gust_count() -> int:

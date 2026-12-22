@@ -32,6 +32,8 @@ func test_kurushima_typhoon_values() -> void:
 	var h := _kuru()
 	assert_object(h).is_not_null()
 	assert_object(h.streak).is_not_null()
+	assert_object(h.rain).is_not_null()  # 돌풍 비·물보라 (12-22 2차)
+	assert_object(h.spray).is_not_null()
 	assert_float(h.tell_at).is_equal_approx(1.0, 0.001)
 	assert_float(h.gust_at[0]).is_equal_approx(1.55, 0.001)
 	assert_float(h.gust_at[1]).is_equal_approx(2.85, 0.001)
@@ -164,3 +166,20 @@ func test_view_alpha_by_phase() -> void:
 	assert_float(PilsalTyphoonView.target_alpha(P.GUST)).is_equal(1.0)
 	assert_float(PilsalTyphoonView.target_alpha(P.LULL)).is_less(PilsalTyphoonView.target_alpha(P.TELL))
 	assert_float(PilsalTyphoonView.target_alpha(P.NONE)).is_equal(0.0)
+	var h := _kuru()
+	assert_float(PilsalTyphoonView.target_alpha(P.LULL, h)).is_less_equal(0.1)  # 틈은 거의 빔 ('지금 가라', 12-22 2차)
+
+
+func test_wind_lean_only_while_held() -> void:
+	var hh := HeroHinder.new()
+	assert_vector(hh.lean()).is_equal(Vector2.ZERO)
+	hh.hold(Vector2(160, 0), true, 0.5, 0.12, Vector2(9.0, 0.8))
+	assert_vector(hh.lean()).is_equal(Vector2(9.0, 0.8))
+	hh.tick(0.2)
+	assert_vector(hh.lean()).is_equal(Vector2.ZERO)
+
+
+func test_answer_walk_bot_is_off_by_default() -> void:
+	assert_bool(SimAnswerWalk.ON).is_equal(OS.get_environment("HH_AP_ANSWER") == "1")
+	if not SimAnswerWalk.ON:
+		assert_object(SimAnswerWalk.tick(_boss(), player)).is_null()

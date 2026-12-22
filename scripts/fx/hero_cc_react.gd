@@ -21,6 +21,7 @@ var _t := 99.0
 var _sign := 1.0
 var _leaning := false
 var _net_a := 0.0
+var _wind_on := false  # 필살 길막기 돌풍 (HeroHinder.lean): 걸리는 순간 바람 쪽으로 한 번 기욺 (12-22 구루시마 태풍)
 
 
 func _ready() -> void:
@@ -50,6 +51,11 @@ func _process(delta: float) -> void:
 		_seen_hurt = player.hurt_beat.count
 		_stop_lean()
 		return
+	var wl := player.hinder.lean() if player.hinder else Vector2.ZERO
+	if (wl.x > 0.0) != _wind_on:
+		_wind_on = wl.x > 0.0
+		if _wind_on:
+			_start_wind(player.hinder.drift(), wl)
 	if player.hurt_beat.count != _seen_hurt:
 		_seen_hurt = player.hurt_beat.count
 		_start_hurt(player.hurt_beat.dir)
@@ -83,6 +89,15 @@ func _start(g: CcGuard) -> void:
 	_kick_px = Vector2.ZERO
 	if data.sfx != &"" and Feedback.instance:
 		Feedback.instance.play(data.sfx, 0.08, data.sfx_pitch)
+
+
+## 돌풍 시작: 바람 쪽(dir)으로 lean.x도 기울었다 lean.y초에 돌아온다 (소리 없음 — 돌풍 소리는 PilsalHindranceRun).
+func _start_wind(dir: Vector2, lean: Vector2) -> void:
+	_sign = signf(dir.x) if absf(dir.x) > 0.2 else (-signf(player.facing.x) if absf(player.facing.x) > 0.01 else 1.0)
+	_t = 0.0
+	_deg = lean.x
+	_time = maxf(lean.y, 0.05)
+	_kick_px = Vector2.ZERO
 
 
 ## 맞은 순간 움찔: 맞은 반대쪽(dir)으로 기울고 그림이 flinch_px 물러났다 돌아온다 (그림만, 밀림은 HurtBeat).

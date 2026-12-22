@@ -5,22 +5,27 @@
 ; 사슬을 쳐서 끊으면 배가 기울어 기세를 꺾었다 + 그로기. 못 끊으면 어디로 가도 마지막 타가 온 갑판을 덮어 반드시 맞는다 (피하기 답 없음).
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Script" path="res://scripts/data/pilsal_hindrance_data.gd" id="h_data"]
-[ext_resource type="Texture2D" uid="uid://b2os55ofchbjo" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rain.png" id="h_rain"]
+[ext_resource type="Texture2D" uid="uid://bdtybhrq7eggd" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="h_wind"]
+[ext_resource type="Texture2D" uid="uid://7t7fuyt7khea" path="res://assets/vfx/ink_streak.png" id="h_rain"]
+[ext_resource type="Texture2D" uid="uid://cd82mrqx4qmpp" path="res://assets/vfx/dash_spray.png" id="h_spray"]
 [ext_resource type="Resource" path="res://data/enemies/pilsal_chain.tres" id="2_chain"]
 
 ; 태풍 막이 (12-22 사용자 승인, docs/design/boss_pilsal_hindrance.md): 사슬 → 영웅 쪽 돌풍 둘 (1.55~2.35, 2.85~3.65), 돌풍 동안 걷기 0 ·
 ; 160px/s 밀림 · 내닫기 0.5배, 틈 0.5초 · 마지막 틈 1.15초. 어려움·지옥은 바람이 내닫는 쪽을 따라 돎 (최대 35도).
-; 그림: 비바람 줄 8 · 진하기 0.75 · 비 흰빛 (0.42·회록은 어두운 갑판에서 거의 안 보였음, 12-22 클립).
-; 줄 자리 옆 100~150px: 덮는 폭 404px = 보이는 너비 720의 56% (영웅 기술 큰 이펙트 상한 58% 안), 가운데 96px(13%)는 비워 영웅·사슬이 보이게.
+; 그림 (12-22 2차, 메인: 녹갈색 가닥은 해초로 읽힘·돌풍/틈 차이 약함): 돌풍엔 짙은 청회 먹 바람 획 6 + 굵은 빗줄기 16 + 흰 물보라 4가
+; 바람 쪽으로 몰아치고, 틈엔 진하기 0.04로 거의 빔. 예고는 먹 획만 0.3. 돌풍 시작에 영웅 몸이 바람 쪽으로 9도 기울었다 0.8초에 돌아옴.
+; 줄 자리 옆 100~170px (빗줄기 195): 덮는 폭 최대 406px = 보이는 너비 720의 56% (영웅 기술 큰 이펙트 상한 58% 안), 가운데 134px 이상 비움.
 [sub_resource type="Resource" id="hinder"]
 script = ExtResource("h_data")
-streak = ExtResource("h_rain")
-streaks = 8
-streak_size = Vector2(320, 104)
-streak_alpha = 0.75
-tint = Color(0.9, 0.93, 0.88, 1)
+streak = ExtResource("h_wind")
+streak_size = Vector2(330, 56)
+streak_alpha = 0.85
+flow_px = 620.0
+tint = Color(0.6, 0.7, 0.8, 1)
 lane_min = 100.0
-lane_max = 150.0
+lane_max = 170.0
+rain = ExtResource("h_rain")
+spray = ExtResource("h_spray")
 
 [resource]
 script = ExtResource("1_pa")
