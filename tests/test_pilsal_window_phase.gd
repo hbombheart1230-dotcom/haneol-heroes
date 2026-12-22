@@ -153,7 +153,8 @@ func test_lines_crossed_in_the_earned_groggy_wait_too() -> void:
 					went = true
 					slow = maxf(slow, now - end)
 					break
-			if not went and (to < 0.5 or not d.phases.is_empty()):
+			var crossed := not d.phases.is_empty() and to <= (d.phases[0] as BossPhaseData).hp_frac  # 구루시마는 50%에 한 번뿐
+			if not went and (to < 0.5 or crossed):
 				bad.append("%s 그로기 뒤에도 안 넘어감 (공격 상태 %d 이어치기 %s 필살 %d)" % [d.id, b.attack.state, b.attack.is_chaining(), BossBigBeat.of(b).state])
 			_drop()
 		print("[window-groggy] %.2f까지: %d 대장, 그로기 뒤 가장 늦게 %.1f초" % [to, seen, slow])
