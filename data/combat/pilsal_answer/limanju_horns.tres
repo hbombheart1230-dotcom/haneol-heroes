@@ -29,6 +29,7 @@ hits_by_hero = {
 finish_art = ExtResource("3_dogs")
 blast_art = ExtResource("4_burst")
 blast_px = 360.0
+finish_time = 1.0
 finish_text = "사냥개가 돌아섰다!"
 time = 5.4
 target_z = 6

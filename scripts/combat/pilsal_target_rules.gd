@@ -5,6 +5,8 @@ extends RefCounted
 
 const HITS := &"pilsal_rule_hits"  # 남은 타 수 (답 물체 meta)
 const HITS_MAX := &"pilsal_rule_hits_max"  # 처음 타 수 (남은 타 점 그림)
+const LAST := &"pilsal_rule_last"  # 마지막으로 센 타 시각 (near_px 답)
+const BREATH := 1.1  # 이만큼(초) 안 맞으면 숨을 돌림 (가장 느린 광개토 평타 0.58초의 두 배쯤)
 const FIRE := &"pilsal_rule_fire"  # 불 시작 시각 (답 물체 meta)
 const NEXT_BURN := &"pilsal_rule_next_burn"  # 영웅 다음 불 피해 시각 (우두머리 meta)
 
@@ -59,6 +61,10 @@ static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: f
 			if c is PilsalHornView:
 				(c as PilsalHornView).too_far()
 		return
+	var now := EnemyAttack.now_sec()
+	if near_px > 0.0 and now - float(w.get_meta(LAST, now)) > BREATH:  # 두고 갔다 오면 숨을 돌려 처음부터 (떠돌며 치는 손에 저절로 안 풀리게, 12-22 재니 광개토 7%)
+		w.set_meta(HITS, int(w.get_meta(HITS_MAX, 1)))
+	w.set_meta(LAST, now)
 	var n := int(w.get_meta(HITS, 1)) - 1
 	w.set_meta(HITS, n)
 	if n <= 0:
