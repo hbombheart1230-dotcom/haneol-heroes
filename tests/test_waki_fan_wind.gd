@@ -66,18 +66,16 @@ func test_stroke_sweeps_hit_edge() -> void:
 	var parent: Node2D = auto_free(Node2D.new())
 	add_child(parent)
 	var last_w := 0.0
-	var last_area := 0.0
+	var last_reach := 0.0
 	for d in _combo():
 		var fx := ElementStrokeFx.cone(parent, s, Vector2.ZERO, Vector2.DOWN, d.radius, d.angle_degrees, float(d.sweep_side), 3)
 		assert_int(fx.size()).is_equal(1)
 		assert_float(fx[0].width).is_greater(last_w * 1.15)
 		last_w = fx[0].width
 		var half := deg_to_rad(d.angle_degrees) * 0.5
-		var area := 0.0
-		for i in 40:
-			area += fx[0].point(i / 40.0).distance_to(fx[0].point((i + 1) / 40.0)) * fx[0].width
-		assert_float(area).is_greater(last_area * 1.15)  # 작게 → 중간 → 크게
-		last_area = area
+		var reach := fx[0].point(1.0).length() + fx[0].width * 0.5  # 타마다 굵고 멀리 (넓이는 아님: 셋째 60도 부채는 맞는 넓이 자체가 둘째보다 작다)
+		assert_float(reach).is_greater(last_reach * 1.15)
+		last_reach = reach
 		for i in range(7 if fx[0].lead > 0.0 else 0, 11):  # 셋째(좁고 먼 부채)는 앞 몫이 몸 앞에서 뻗어 나감
 			var at := fx[0].point(i / 10.0)
 			assert_float((at.length() + fx[0].width * s.grow * 0.5) / d.radius).is_between(0.95, 1.001)
