@@ -209,3 +209,32 @@ func test_no_arm_when_boss_cannot_start() -> void:
 		bb.tick(0.05)
 	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(0)
 	assert_float(bb.left).is_less_equal(bb.data.retry)
+
+
+## 휘청이 필살을 끊으면 까닭 글, 마지막 타까지 친 뒤 휘청하면 글 없음 (필살은 제대로 나갔다), 그로기(제대로 푼 것)도 아님.
+func test_stagger_that_cuts_the_beat_says_so() -> void:
+	for how: String in ["cut", "landed", "groggy"]:
+		var b := _boss()
+		var bb := BossBigBeat.attach(b, _beat())
+		bb.tick(5.1)
+		var t := 0.0
+		while b.attack.state != EnemyAttack.State.WINDUP and t < 2.0:
+			_run(bb, b, 0.05)
+			t += 0.05
+		assert_int(b.attack.state).is_equal(EnemyAttack.State.WINDUP)
+		if how == "landed":
+			while b.attack.state == EnemyAttack.State.WINDUP and t < 5.0:
+				_run(bb, b, 0.05)
+				t += 0.05
+			bb.tick(0.01)
+		BigBeatCueView.dismiss(b)
+		b.set_meta(BossBreak.UNTIL, EnemyAttack.now_sec() + 100.0)
+		if how == "groggy":
+			b.set_meta(BossFrame.GROGGY, true)
+		b.attack.cancel()
+		bb.tick(0.05)
+		assert_int(bb.state).is_equal(BossBigBeat.State.DOWN)
+		var v := BigBeatCueView.of(b)
+		assert_str(v.stagger_word if v else "").override_failure_message(how).is_equal(BreakSlump.DATA.cut_word if how == "cut" else "")
+		BigBeatCueView.dismiss(b)
+		b.free()

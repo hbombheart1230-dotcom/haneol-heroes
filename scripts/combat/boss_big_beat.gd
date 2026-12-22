@@ -41,6 +41,7 @@ var _cue: float = 0.0
 var clock: BossPilsalClock
 var _fight_until: float = 0.0
 var _gap_serial := -1
+var _landed := false  # 이번 필살의 마지막 타를 쳤나 (못 치고 휘청하면 필살이 끊긴 것)
 
 
 static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
@@ -136,6 +137,7 @@ func tick(delta: float) -> void:
 						_abort(a, true)
 					return
 			run_t += delta
+			_landed = _landed or (a.data.follow_up == null and in_chain(a.data) and a.state == EnemyAttack.State.RECOVER)
 			if a.state == EnemyAttack.State.READY and not a.is_chaining():
 				_finish(a)
 			elif run_t > data.max_run and a.state == EnemyAttack.State.READY:  # 다음 단계를 못 시작한 채 너무 오래
@@ -176,6 +178,7 @@ func _arm(a: EnemyAttack) -> void:
 	state = State.RUN
 	_serial = a.windup_serial
 	_started = false
+	_landed = false
 	waited = 0.0
 	boss.set_meta(COUNT, int(boss.get_meta(COUNT, 0)) + 1)
 	if clock:
@@ -245,6 +248,8 @@ func finish_now() -> void:
 
 ## 사슬 끝: 쓰러짐 창.
 func _finish(a: EnemyAttack) -> void:
+	if _started and not _landed and BossBreak.broken(boss) and not boss.has_meta(BossFrame.GROGGY):
+		BreakSlump.cut(boss)  # 답을 푼 것이 아니라 많이 때려 휘청해 끊김: 왜 끝났는지 글로 (메인 12-23)
 	a.remove_meta(LOCK)
 	a.release_cue()
 	BossPilsalAnswer.clear(boss)

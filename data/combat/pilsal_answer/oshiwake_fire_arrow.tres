@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://scripts/data/shot_look_data.gd" id="3_look"]
 [ext_resource type="Texture2D" path="res://assets/vfx/osh_arrow.png" id="4_art"]
 
-[ext_resource type="Texture2D" path="res://assets/props/hansan/brazier.png" id="beacon"]
+[ext_resource type="Texture2D" path="res://assets/props/common/brazier.png" id="beacon"]
 
 [sub_resource type="Resource" id="Look"]
 script = ExtResource("3_look")
