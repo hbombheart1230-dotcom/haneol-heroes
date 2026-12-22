@@ -24,6 +24,8 @@ var _t := 0.0
 ## 혀 하나의 마디 수 (휘는 띠), 바닥 번짐 반폭·반높이 (예전 타원 1.35 × 0.51과 같은 자리).
 const SEG := 3
 const POOL := Vector2(1.5, 0.55)
+## 혀 높이 배율 (예전 삼각형 혀 끝 대비): 몸 뒤로 내려가 아랫부분이 몸에 가리므로 발 양옆·뒤로 올라오게 (12-22 메인 '1.3까지 괜찮음').
+const TIP_K := 1.3
 ## 아틀라스 칸 (UV): 위 절반 = 혀 (왼쪽 = 뿌리), 아래 왼쪽 64px = 번짐.
 const TONGUE_UV := Rect2(0.0, 0.0, 1.0, 0.5)
 const POOL_UV := Rect2(0.0, 0.5, 0.25, 0.5)
@@ -55,9 +57,19 @@ func fires() -> Array:
 		if e.health and e.health.is_dead():
 			continue
 		var r := e.body_radius * _scale(e.data)
-		out.append([to_local(e.global_position) + Vector2(0, e.body_radius * 0.55), r, _color(e.data, k),
+		out.append([to_local(e.global_position) + Vector2(0, foot_y(e)), r, _color(e.data, k),
 			float(e.get_instance_id() % 997) * 0.37])
 	return out
+
+
+## 불 자리 (몸 가운데에서 아래로 px): 보병은 예전 그대로 몸 반지름 0.55. 기마는 말굽 바닥선 (말을 얹으며 발이 내려가 예전 자리면
+## 말 배 높이에 뜬다, 12-22) — 스프라이트 자리 + 잰 바닥선(StrideTable.foot_line, 칸 px) × 그림 배율.
+static func foot_y(e: Enemy) -> float:
+	if MountStride.is_mount(e) and e.data.sprite_sheet:
+		var line := StrideTable.get_default().foot_of(e.data.sprite_sheet)
+		if not is_nan(line):
+			return e.data.sprite_offset.y + line * EnemySprite.base_scale(e)
+	return e.body_radius * 0.55
 
 
 ## 불 크기: 전장 등급 사다리(TierLookData)가 있으면 그 등급 값, 아니면 적 자료 값.
@@ -154,7 +166,7 @@ func unit_shape(theta: float) -> PackedVector2Array:
 		var sway := tip.x - base.x
 		for i in SEG + 1:
 			var s := float(i) / SEG
-			var c := Vector2(base.x + sway * s * s, lerpf(base.y, tip.y * 1.12, s))  # 끝으로 갈수록 휘어 흔들림 (붓 끝)
+			var c := Vector2(base.x + sway * s * s, lerpf(base.y, tip.y * TIP_K, s))  # 끝으로 갈수록 휘어 흔들림 (붓 끝)
 			var hw := tongue_half * (1.0 - 0.25 * s)
 			pts.append(c - Vector2(hw, 0))
 			pts.append(c + Vector2(hw, 0))
