@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxRamp" format=3]
+
+; 원소 색 벌 (12-22): 묵포공 무대 정예·중장 공용 기술 그림 — 먹 → 탁한 호박 (채도 0.3 아래: 금으로 안 읽히게, 흰 없음)
+
+[ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
+
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.35, 0.62, 0.85, 1)
+colors = PackedColorArray(0.055, 0.047, 0.035, 1, 0.204, 0.165, 0.102, 1, 0.431, 0.392, 0.306, 1, 0.651, 0.596, 0.463, 1, 0.824, 0.776, 0.659, 1)
+
+[resource]
+script = ExtResource("1_ramp")
+gradient = SubResource("g")
+slot = 11

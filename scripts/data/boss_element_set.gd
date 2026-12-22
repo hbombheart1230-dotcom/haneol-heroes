@@ -68,6 +68,18 @@ extends Resource
 @export var late_moves: PackedStringArray = PackedStringArray()
 
 
+@export_group("정예·중장 공용 기술 그림 (12-22, 무대 원소 빌리기)")
+## 무대 원소를 빌리는 정예·중장의 공용 기술 그림(MoveVfxTable) 색 띠. 비면 군대 색(EnemyFxSet.move_ramp) 그대로.
+@export var move_ramp: VfxRamp
+## 기술 그림 시간 배율: 서랍 번호(move_tag) → 배율 (없는 번호는 1). 넘치는 기술을 줄인다 — 틀이 세운 본 그림·잔향·바닥 먹의 시간·시차,
+## 크기·판정·예고 그대로 (BossElementFx.timed).
+@export var move_time: Dictionary = {}
+
+
+func move_time_k(tag: StringName) -> float:
+	return float(move_time.get(tag, move_time.get(String(tag), 1.0)))
+
+
 ## 이 꼴의 휘두름 획 (없으면 null = 예전 그림).
 func strike_for(kind: int) -> ElementStrokeData:
 	if kind == EnemyAttackData.Kind.CONE:
@@ -90,7 +102,7 @@ var _swapped := {}  # 원래 그림 → 갈아 끼운 사본 (붙잡아 두니 i
 ## 원래 그림 v를 원소 그림으로 (art_swap에 없으면 v 그대로, 값이 null이면 null).
 const KEEP_SIZE := &"keep_size"
 const OWN_COLOUR := &"own_colour"
-const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral"]
+const GRAIN := ["paint_sweep", "paint_from", "paint_out", "paint_spiral", "whole_fade"]  # whole_fade 12-22: 원소 본이 통째 사라짐이면 갈아 끼운 그림도
 const ART := ["decal", "strip", "decal_spin", "glow_color", "glow"]
 const ART_LAYERS := ["decal_layers", "ink_shadow", "ink_shadow_size", "piece_count"]  # art_layers일 때만 (piece_count 12-21 죽림공 낫 고리: 원래 6조각으로 흩어져 새 고리가 끊겼다 다시 굵어짐)
 ## 본에 기본값과 다르게 적었을 때만 옮기는 칸 (12-22 효과 볼륨): 오래 남기기·겹. 안 적으면 원래 그림 것 (크기·시간은 원래대로).

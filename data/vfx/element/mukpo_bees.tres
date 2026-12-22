@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="BossElementSet" format=3]
 
 ; 묵포공 벌떼 (12-21, 스위치 '대장 원소' 새로): 사임당 틀 + 새 벌떼 그림 (enemy_art_rules, Codex image_gen 회색 명도 → 탁한 호박 띠로 구움).
-; 획 꼴 (12-22 다시, Codex '흙 튐처럼'): 벌 한 마리 한 마리(머리·줄무늬 배·날개 두 장)가 S자로 늘어선 띠, 앞 크게 → 뒤 작게 + 가는 비행 자취. 원소 획 몸 = bee_stroke, 가루 = 벌 한 마리 bee_dust (수 줄이고 크게).
+; 획 꼴 (12-22 다시, Codex '흙 튐처럼'): 벌 한 마리 한 마리(머리·줄무늬 배·날개 두 장)가 S자로 늘어선 띠, 앞 크게 → 뒤 작게 + 가는 비행 자취. 원소 획 몸 = bee_stroke, 가루 = 벌 한 마리 bee_dust (수 줄이고 크게; 퍼짐 벌은 빨리 흩어져 +0.3초에 영웅 위에 겹치지 않게 — 판 12-22).
 ; art_swap: 할퀴기 claw.png → bee_claw (')' 발톱 세 줄 + 끝에서 날아오르는 벌 4마리), 터짐 burst.png(도토리 터짐·단계 넘김) → bee_burst (가운데 빈 고리, 벌 12마리가 밖으로 흩어짐 — 오른쪽에 크게 몰림).
+; 12-22 메인 (가): 벌 그림·획은 whole_fade(잡음에 갉히지 않고 통째 옅어짐), 할퀴기는 결 칠함 끔(곧게 잘린 칠함 앞끝 대신 붓끝 그대로).
+; 12-22 메인: 그림 폭 접기 fold.png(톱니 초록 원판 → +0.3초 육각 조각) → bee_fold (가운데 빈, 접히는 먹 자락 고리 + 벌 6, 붓끝 갈라짐, 통째 사라짐).
 ; 도토리 그림·두루마리·접힘·먹 바닥은 그대로 결만. 예고 기운 = 벌떼 줄 3(4)갈래가 몸으로 몰려듦, 내려찍기 = 맞은 자리에서 밖으로 쏟아짐.
-; 색 = 먹 + 탁한 호박·황토 (#0E0C09~#E8D6A0) — 보라·빨강 없음.
+; 색 = 먹 + 탁한 호박·황토 (#0E0C09~#E8D6A0) — 보라·빨강 없음. 12-22 Codex 1회: +0.3초 사라질 때 흙 튐 → 벌 안 알파를 꽉 채워 통째로 사라지게, 몸·날개 밝게(검은 줄 대비).
+; 정예·중장 (12-22): 원소 없는 사임당 장 정예·중장 벌(garden_fx·garden_mid_fx, stage_element)이 이 판 무대 원소로 이 벌을 빌린다 — 정원 아틀라스 조각(초승달·터짐·띠·착지 기운)을 벌 할퀴기·벌 흩어짐·벌 띠·벌 흩어짐으로. 대장은 이 조각을 안 쓰니 대장 그대로. 등급은 틀(정예 1·중장 2, 어려움 +1)이 낮춘다.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/element_bees.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_stroke.png" id="t_band"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
@@ -15,6 +19,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo_hero/claw.png" id="o_claw"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo_hero/burst.png" id="o_burst"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_dust.png" id="t_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_fold.png" id="t_fold"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo_hero/fold.png" id="o_fold"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -32,12 +38,13 @@ start_k = 0.0
 draw_on = 0.24
 hold = 0.04
 dry = 0.14
+whole_fade = true
 thin_to = 0.6
 strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
 echo_delay = 0.07
 echo_width_k = 0.9
 dust_tex = ExtResource("t_dust")
-dust_size = Vector2(52, 52)
+dust_size = Vector2(46, 46)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 dust_tint = Color(0.96, 0.95, 0.92, 0.95)
 dust_speed = Vector2(60, 160)
@@ -59,6 +66,7 @@ start_k = 0.0
 draw_on = 0.24
 hold = 0.05
 dry = 0.18
+whole_fade = true
 travel = 0.4
 travel_time = 0.2
 travel_tail = 0.5
@@ -67,18 +75,19 @@ strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
 echo_delay = 0.07
 echo_width_k = 0.9
 dust_tex = ExtResource("t_dust")
-dust_size = Vector2(58, 58)
-dust_by_tier = PackedInt32Array(4, 4, 5, 5, 7)
+dust_size = Vector2(46, 46)
+dust_by_tier = PackedInt32Array(3, 3, 4, 4, 5)
 dust_tint = Color(0.96, 0.95, 0.92, 0.95)
-dust_speed = Vector2(100, 220)
-dust_life = Vector2(0.6, 1.0)
+dust_speed = Vector2(200, 360)
+dust_life = Vector2(0.5, 0.8)
 
 [sub_resource type="Resource" id="V_claw"]
 script = ExtResource("3_vfx")
 decal = ExtResource("t_claw")
-paint_sweep = 0.36
-paint_from = -0.19
+paint_sweep = 0.0
+paint_from = 0.0
 paint_out = false
+whole_fade = true
 glow = 0.0
 glow_color = Color(0.46, 0.38, 0.2, 1)
 
@@ -88,8 +97,27 @@ decal = ExtResource("t_burst")
 paint_sweep = 1.0
 paint_from = 0.12
 paint_out = true
+whole_fade = true
 glow = 0.0
 glow_color = Color(0.46, 0.38, 0.2, 1)
+
+[sub_resource type="Resource" id="V_fold"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_fold")
+paint_sweep = 0.0
+paint_from = 0.0
+paint_out = false
+whole_fade = true
+glow = 0.0
+glow_color = Color(0.46, 0.38, 0.2, 1)
+
+[sub_resource type="Resource" id="V_band"]
+script = ExtResource("3_vfx")
+strip = ExtResource("t_band")
+paint_sweep = 1.0
+paint_from = 0.0
+paint_out = false
+glow = 0.0
 
 [resource]
 script = ExtResource("1_set")
@@ -98,7 +126,21 @@ slam = SubResource("Spread")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
 art_own_colour = true
+move_ramp = ExtResource("r_move")
+; 정예·중장 공용 기술 그림 시간 (12-22 효과 볼륨 3회차, &"" = 서랍 번호 없는 공격, 영웅 같은 단계 90~130% 목표 — 진하기 아닌 머무는 시간으로)
+move_time = {
+&"지2": 0.58,
+&"칼2": 0.48,
+&"기1": 0.65,
+&"기2": 0.42,
+&"칼1": 0.5
+}
 art_swap = {
 ExtResource("o_claw"): SubResource("V_claw"),
-ExtResource("o_burst"): SubResource("V_burst")
+ExtResource("o_burst"): SubResource("V_burst"),
+ExtResource("o_fold"): SubResource("V_fold"),
+"res://assets/vfx/enemy/garden_fx.png@0,512": SubResource("V_claw"),
+"res://assets/vfx/enemy/garden_fx.png@512,0": SubResource("V_burst"),
+"res://assets/vfx/enemy/garden_fx.png@512,512": SubResource("V_band"),
+"res://assets/vfx/enemy/garden_fx.png@0,0": SubResource("V_burst")
 }

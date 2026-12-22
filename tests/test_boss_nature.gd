@@ -52,7 +52,8 @@ func test_sets() -> void:
 		for k in e.art_swap:
 			var v: SkillVfxData = e.art_swap[k]
 			assert_object(v).override_failure_message("%s %s" % [boss, k]).is_not_null()
-			assert_float(v.paint_sweep).is_greater(0.0)
+			if not v.whole_fade:  # 통째 사라짐 그림(묵포공 벌 할퀴기·접기 12-22)은 곧은 칠함 앞끝 없이 그림째 나옴
+				assert_float(v.paint_sweep).is_greater(0.0)
 
 
 ## 오이당 새 이끼 그림 (12-21): 획 몸·침 터짐·착지 고리가 이끼 그림으로, 스위치 지금이면 원래 그림.
@@ -166,3 +167,52 @@ func test_mukpo_bee_art() -> void:
 		var v := SkillVfxData.new()
 		v.decal = load("res://assets/vfx/enemy/mukpo_hero/" + pair[0]) as Texture2D
 		assert_str(e.swap_art(v).decal.resource_path).contains(pair[1])
+
+
+## 정예·중장 (12-22): 무대 원소가 정원 아틀라스 조각(초승달·터짐·띠·착지 기운)을 제 원소 그림으로 바꾼다 — 크기·시간은 그대로.
+func test_troop_garden_art_swapped() -> void:
+	var dirs := {"chochungdo": "oidang/moss/", "chochungdo2_garden": "jungnim/leaves/", "mukpodo_garden": "mukpo/bees/"}
+	var fx := load("res://data/vfx/enemy/garden_fx.tres") as EnemyFxSet
+	var cuts: Array[SkillVfxData] = [fx.strike[3], fx.impact[0], fx.strike[4], fx.landing]
+	for id: String in dirs:
+		var el := (load("res://data/stages/%s.tres" % id) as StageTheme).element
+		for v in cuts:
+			var w := el.swap_art(v)
+			var t: Texture2D = w.decal if w.decal else w.strip
+			assert_str(t.resource_path).override_failure_message("%s %s" % [id, v.get_scene_unique_id()]).contains(dirs[id])
+			assert_float(w.decal_size).is_equal(v.decal_size)
+			assert_float(w.decal_time).is_equal(v.decal_time)
+
+
+## 정예·중장 공용 기술 그림 (12-22): 무대 원소를 빌리는 벌은 원소 색 띠·시간 배율, 무대 원소 없음·대장 벌은 그대로.
+func test_troop_move_art_takes_element_ramp() -> void:
+	var st := load("res://data/stages/chochungdo.tres") as StageTheme
+	var mid := load("res://data/vfx/enemy/garden_mid_fx.tres") as EnemyFxSet
+	var d := EnemyAttackData.new()  # 쌍낫 낫 베기와 같은 서랍 (칼2)
+	d.kind = EnemyAttackData.Kind.CONE
+	d.move_tag = &"칼2"
+	EnemyFxSet.stage_now = st.element
+	EnemyAttackFx._tinted.clear()
+	var base := MoveVfxTable.data().vfx(d.move_tag)
+	var v := EnemyAttackFx.move_pick(d, mid, EnemyAttackFx.move_slot(d))
+	assert_object(v.ramp).is_same(st.element.move_ramp)
+	assert_float(v.decal_time).is_equal(base.decal_time)  # 색만 — 시간은 틀 뒤 BossElementFx.timed
+	var fr := BossFxFrame.tier_frame(2)
+	var sv := EnemyAttackFx.framed(v, mid, 2, fr)
+	assert_float(BossElementFx.timed(mid, d, sv).decal_time).is_equal_approx(sv.decal_time * st.element.move_time_k(d.move_tag), 0.0001)
+	assert_object(BossElementFx.move_ramp(_fx("oidang"))).is_same(_fx("oidang").move_ramp)  # 대장 벌은 제 원소: 빌리기 아님
+	EnemyFxSet.stage_now = null  # 무대 원소 없음 = 군대 색 그대로 (12-22 스위치 없앰)
+	EnemyAttackFx._tinted.clear()
+	assert_object(EnemyAttackFx.move_pick(d, mid, EnemyAttackFx.move_slot(d)).ramp).is_same(mid.move_ramp)
+	EnemyAttackFx._tinted.clear()
+
+
+## 원소 색 띠: 원소 칸(군대 칸 뒤)이고 빨강·금으로 읽히는 색 없음 (따뜻한 색은 채도 0.3 아래).
+func test_element_ramps_rows_and_colours() -> void:
+	for n in ["moss", "leaves", "bees"]:
+		var r := load("res://data/vfx/ramp/element_%s.tres" % n) as VfxRamp
+		assert_bool(VfxRamp.ALL.has(r.resource_path)).is_true()
+		assert_int(r.slot).is_greater_equal(VfxRamp.ARMY_SLOT + 3)
+		for c in r.gradient.colors:
+			var warm := c.s > 0.3 and c.v > 0.25 and (c.h < 70.0 / 360.0 or c.h > 335.0 / 360.0)
+			assert_bool(warm).override_failure_message("%s %s" % [n, c]).is_false()

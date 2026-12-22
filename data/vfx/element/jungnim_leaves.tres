@@ -1,4 +1,5 @@
 [gd_resource type="Resource" script_class="BossElementSet" format=3]
+; 정예·중장 (12-22): 원소 없는 사임당 장 정예·중장 벌(garden_fx·garden_mid_fx, stage_element)이 이 판 무대 원소로 이 벌을 빌린다 — 정원 아틀라스 조각 초승달 → 잎 초승달(leaf_crescent, 새), 터짐 → 잎 흩어짐(leaf_burst, 새), 띠 → 낙엽 띠, 착지 기운 → 잎 흩어짐. 대장은 이 조각을 안 쓰니 대장 그대로. 등급은 틀(정예 1·중장 2, 어려움 +1)이 낮춘다.
 
 ; 죽림공 낙엽 (12-21, 스위치 '대장 원소' 새로): 사임당 틀 + 새 낙엽 그림 (enemy_art_rules, Codex image_gen 회색 명도 → 마른 잎 띠로 구움).
 ; 획 꼴 = 붓을 눕혀 눌렀다 뗀 잎 꼴 획들이 한 곡선을 따라 돌며 작아짐 (흑백에서도 얼음·바람과 갈림). 원소 획 몸 = leaf_stroke.
@@ -9,6 +10,7 @@
 ; 색 = 먹 + 마른 갈색·황토 (#3A2E1E~#A88A5A) — 사임당 초충도 풀빛·보라·빨강 없음.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/element_leaves.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
@@ -16,6 +18,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_reap.png" id="t_reap"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim_hero/reap.png" id="o_reap"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_dust.png" id="t_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_crescent.png" id="t_cres"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_burst.png" id="t_burst"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -72,6 +76,30 @@ layers = Array[ExtResource("3_vfx")]([SubResource("LateLeaves")])
 delays = PackedFloat32Array(0.2)
 sizes = PackedFloat32Array(1.0)
 
+[sub_resource type="Resource" id="V_cres"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_cres")
+paint_sweep = 0.36
+paint_from = -0.19
+paint_out = false
+glow = 0.0
+
+[sub_resource type="Resource" id="V_burst"]
+script = ExtResource("3_vfx")
+decal = ExtResource("t_burst")
+paint_sweep = 1.0
+paint_from = 0.22
+paint_out = true
+glow = 0.0
+
+[sub_resource type="Resource" id="V_band"]
+script = ExtResource("3_vfx")
+strip = ExtResource("t_band")
+paint_sweep = 1.0
+paint_from = 0.0
+paint_out = false
+glow = 0.0
+
 [resource]
 script = ExtResource("1_set")
 element = &"leaves"
@@ -83,6 +111,16 @@ art_layers = true
 late = SubResource("LateStack")
 late_k = 0.95
 late_moves = PackedStringArray("대숲 낫질")
+move_ramp = ExtResource("r_move")
+; 정예·중장 공용 기술 그림 시간 (12-22 효과 볼륨 3회차, &"" = 서랍 번호 없는 공격, 영웅 같은 단계 90~130% 목표 — 진하기 아닌 머무는 시간으로)
+move_time = {
+&"지2": 0.85,
+&"기2": 0.8
+}
 art_swap = {
-ExtResource("o_reap"): SubResource("V_reap")
+ExtResource("o_reap"): SubResource("V_reap"),
+"res://assets/vfx/enemy/garden_fx.png@0,512": SubResource("V_cres"),
+"res://assets/vfx/enemy/garden_fx.png@512,0": SubResource("V_burst"),
+"res://assets/vfx/enemy/garden_fx.png@512,512": SubResource("V_band"),
+"res://assets/vfx/enemy/garden_fx.png@0,0": SubResource("V_burst")
 }
