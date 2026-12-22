@@ -77,8 +77,8 @@ static func running(e: Enemy) -> bool:
 	return b != null and (b.state == State.RUN or b.state == State.FIGHT)
 
 
-## 광폭이 기다리는 필살인가: 기 모으기부터 사슬 끝까지. 싸우며 기다리는 긴 창(와키 군기 20초, FIGHT)은 아님 — 그동안 깎은 피를
-## 외침이 도로 채워 버리므로, 거기선 광폭이 창을 접는다 (tick, 다시 걸지 않아 못 막는 칼도 없음).
+## 광폭이 기다리는 필살인가: 기 모으기부터 사슬 끝까지. 싸우며 기다리는 긴 창(와키 군기 20초, FIGHT)은 아님 — 50%에서
+## 켜질 광폭이 20초나 늦어지므로, 거기선 광폭이 창을 접는다 (tick, 다시 걸지 않아 못 막는 칼도 없음).
 static func gathering(e: Enemy) -> bool:
 	var b := of(e)
 	return b != null and b.state == State.RUN

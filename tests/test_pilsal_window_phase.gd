@@ -25,6 +25,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	FrenzyRoll.override = null
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 
@@ -202,28 +203,41 @@ func test_a_cut_window_comes_back_with_its_answer() -> void:
 	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()
 
 
-## 미루는 동안 깊이 깎여도 (메인 12-23): 광폭 전엔 죽지 않고, 외침·채우기는 한 번, 마지막 절정은 채운 뒤 끝 무렵에 한 번만.
+## 미루는 동안 깊이 깎여도 (메인 12-23): 외침은 한 번, 마지막 절정은 외침 전에 안 걸리고 끝 무렵에 한 번만.
+## 지금 게임(50% 고정, 채우기 없음)과 '무작위 광폭' 스위치(채우기 50%까지, 광폭 전엔 안 죽음) 둘 다.
 func test_deep_damage_while_frenzy_waits() -> void:
+	for roll: bool in [false, true]:
+		var o := (load(FrenzyRoll.PATH) as FrenzyRollData).duplicate() as FrenzyRollData
+		o.on = roll
+		FrenzyRoll.override = o
+		for low: float in [0.3, 0.1]:
+			_deep(roll, low)
+	FrenzyRoll.override = null
+
+
+func _deep(roll: bool, low: float) -> void:
 	var bad := PackedStringArray()
 	var seen := 0
 	for d in _bosses():
 		var b := _open(d)
 		var bb := BossBigBeat.of(b)
-		if not _waiting(b) or not FrenzyRoll.applies(b) or bb.clock.frenzy_line <= 0.0:
+		if not _waiting(b) or bb.clock.frenzy_line <= 0.0:
 			_drop()
 			continue
 		seen += 1
-		b.set_meta(FrenzyRoll.LINE, 0.5)
+		if roll:
+			b.set_meta(FrenzyRoll.LINE, 0.5)
 		_step(b, 12)
 		_hurt_to(b, 0.4)
 		_step(b, 6)
-		_hurt_to(b, bb.clock.frenzy_line - 0.05)
+		_hurt_to(b, low)
 		_step(b, 6)
-		b.health.damage(9999999)
-		if b.health.is_dead():
-			bad.append("%s 광폭 전에 죽음" % d.id)
-			_drop()
-			continue
+		if roll:
+			b.health.damage(9999999)
+			if b.health.is_dead():
+				bad.append("%s 광폭 전에 죽음" % d.id)
+				_drop()
+				continue
 		if bb.clock.climax_done or bb.clock.in_frenzy:
 			bad.append("%s 외침 전에 절정이 걸림" % d.id)
 		if not _waiting(b):
@@ -238,23 +252,23 @@ func test_deep_damage_while_frenzy_waits() -> void:
 			if was and not is_now:
 				break
 			was = is_now
-		var filled := float(b.health.current) / b.health.max
-		if roars != 1 or filled < FrenzyRoll.data().refill_to - 0.03:
-			bad.append("%s 외침 %d번 채움 %.2f" % [d.id, roars, filled])
+		var left := float(b.health.current) / b.health.max
+		if roars != 1 or (roll and left < FrenzyRoll.data().refill_to - 0.03):
+			bad.append("%s 외침 %d번 남은 체력 %.2f" % [d.id, roars, left])
 		if bb.clock.climax_done or bb.clock.pending:
-			bad.append("%s 채운 뒤인데 절정이 이미 걸림" % d.id)
-		_hurt_to(b, bb.clock.frenzy_line - 0.02)
-		bb.clock.tick(bb.clock.frenzy_line - 0.02, DT)
-		if not bb.clock.climax_done:
-			bad.append("%s 끝 무렵 절정이 없음" % d.id)
+			bad.append("%s 외침 뒤 바로 절정" % d.id)
+		var line := bb.clock.frenzy_line
+		bb.clock.tick(line - 0.02, DT)
+		if bb.clock.climax_done != (left > line):  # 외침 때 이미 15% 아래면 절정 없이 끝까지 (예전과 같음)
+			bad.append("%s 끝 무렵 절정 %s (남은 %.2f)" % [d.id, bb.clock.climax_done, left])
 		bb.clock.pending = false
-		bb.clock.tick(bb.clock.frenzy_line - 0.05, DT)
+		bb.clock.tick(line - 0.05, DT)
 		if bb.clock.pending:
 			bad.append("%s 절정이 두 번" % d.id)
 		_drop()
-	print("[window-deep] %d 대장" % seen)
-	assert_int(seen).is_greater_equal(5)
-	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()
+	print("[window-deep] 무작위 %s 깎임 %.1f: %d 대장" % [roll, low, seen])
+	assert_int(seen).is_greater_equal(8)
+	assert_array(bad).override_failure_message("무작위 %s 깎임 %.1f: %s" % [roll, low, ", ".join(bad)]).is_empty()
 
 
 ## 광폭 뒤엔 죽을 피해면 바로 죽는다: 답 창 중이어도, 미룬 단계 넘김이 있어도.
