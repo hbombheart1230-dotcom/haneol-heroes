@@ -53,7 +53,7 @@ func test_waki_triple_hit_to_hit_real_seconds() -> void:
 		assert_float(t).is_equal_approx([1.21, 1.36][i], 0.03)  # 간격 그대로 (예고만 길어짐): 2→3은 큰 마지막 타 앞 숨 고르기 (메인 12-22)
 
 
-## 갈고리에 끌린 직후 첫 부채바람 세 자락를 피할 수 있다 (예고 상수가 아니라 끌린 자리에서 피할 틈으로): 영웅마다 반응 0.35초 ≥ 0.
+## 갈고리에 끌린 직후 첫 부채바람 세 자락을 피할 수 있다 (예고 상수가 아니라 끌린 자리에서 피할 틈으로): 영웅마다 반응 0.35초 ≥ 0.
 func test_first_slash_after_pull_is_dodgeable() -> void:
 	var st := DodgeBuild.stage("hansan_1592")
 	for hero: HeroData in DodgeBuild.heroes():
