@@ -1,0 +1,397 @@
+{
+ "hansan_1592": {
+  "11": {
+   "hp": 100,
+   "level": 15,
+   "stacks": {
+    "blade": 1,
+    "counter_power": 4,
+    "haeil_fast": 1,
+    "haeryong_deep": 1,
+    "haeryong_finish": 3,
+    "haeryong_wide": 1,
+    "major_follow": 1,
+    "major_ring": 1,
+    "sign_storm": 1,
+    "swift": 1,
+    "vitality": 1
+   }
+  },
+  "18": {
+   "hp": 100,
+   "level": 16,
+   "stacks": {
+    "blade": 3,
+    "dash_breath": 1,
+    "haeil_big": 1,
+    "haeil_fast": 1,
+    "haeil_more": 1,
+    "haeryong_deep": 2,
+    "major_follow": 1,
+    "major_lance": 1,
+    "major_ring": 1,
+    "major_trail": 1,
+    "pado_more": 1,
+    "swift": 2,
+    "vitality": 3
+   }
+  },
+  "25": {
+   "hp": 90,
+   "level": 16,
+   "stacks": {
+    "haeil_fast": 4,
+    "haeil_more": 3,
+    "major_burst": 1,
+    "major_triple": 1,
+    "pado_long": 2,
+    "pado_more": 3,
+    "reward_path": 1
+   }
+  },
+  "32": {
+   "hp": 100,
+   "level": 15,
+   "stacks": {
+    "counter_power": 1,
+    "dash_breath": 3,
+    "haeryong_deep": 2,
+    "haeryong_finish": 2,
+    "haeryong_wide": 2,
+    "major_follow": 1,
+    "major_radial": 1,
+    "major_trail": 1,
+    "major_triple": 1,
+    "sign_storm": 1,
+    "swift": 1,
+    "vitality": 1
+   }
+  },
+  "39": {
+   "hp": 100,
+   "level": 16,
+   "stacks": {
+    "haeil_big": 1,
+    "haeil_fast": 1,
+    "haeil_more": 4,
+    "major_lance": 1,
+    "major_trail": 1,
+    "pado_more": 4,
+    "reward_path": 1,
+    "swift": 3,
+    "vitality": 1
+   }
+  },
+  "46": {
+   "hp": 100,
+   "level": 16,
+   "stacks": {
+    "blade": 1,
+    "haeil_more": 1,
+    "haeryong_deep": 1,
+    "major_trail": 1,
+    "major_triple": 1,
+    "pado_long": 3,
+    "pado_more": 4,
+    "reward_path": 1,
+    "vitality": 3
+   }
+  },
+  "53": {
+   "hp": 91,
+   "level": 16,
+   "stacks": {
+    "blade": 1,
+    "dash_breath": 1,
+    "haeil_big": 3,
+    "haeil_fast": 4,
+    "major_burst": 1,
+    "major_lance": 1,
+    "pado_long": 3,
+    "pado_more": 2,
+    "reward_path": 1
+   }
+  },
+  "60": {
+   "hp": 100,
+   "level": 15,
+   "stacks": {
+    "blade": 1,
+    "counter_power": 2,
+    "counter_window": 1,
+    "dash_breath": 1,
+    "haeil_big": 1,
+    "haeryong_deep": 2,
+    "haeryong_finish": 3,
+    "major_radial": 1,
+    "major_whirl": 1,
+    "sign_storm": 1,
+    "swift": 1
+   }
+  },
+  "67": {
+   "hp": 100,
+   "level": 17,
+   "stacks": {
+    "blade": 1,
+    "dash_breath": 2,
+    "haeil_big": 1,
+    "haeil_fast": 3,
+    "haeil_more": 1,
+    "major_lance": 1,
+    "major_trail": 1,
+    "pado_long": 3,
+    "pado_more": 2,
+    "reward_path": 1,
+    "vitality": 1
+   }
+  },
+  "74": {
+   "hp": 95,
+   "level": 16,
+   "stacks": {
+    "blade": 3,
+    "counter_window": 2,
+    "dash_breath": 1,
+    "haeil_fast": 1,
+    "haeil_more": 1,
+    "major_follow": 1,
+    "major_trail": 1,
+    "major_triple": 1,
+    "pado_long": 3,
+    "pado_more": 1,
+    "swift": 2
+   }
+  },
+  "81": {
+   "hp": 70,
+   "level": 16,
+   "stacks": {
+    "blade": 1,
+    "dash_breath": 2,
+    "haeil_big": 2,
+    "haeil_fast": 3,
+    "haeil_more": 1,
+    "major_burst": 1,
+    "major_triple": 1,
+    "pado_long": 2,
+    "pado_more": 1,
+    "reward_path": 1,
+    "swift": 1,
+    "vitality": 1
+   }
+  },
+  "88": {
+   "hp": 100,
+   "level": 16,
+   "stacks": {
+    "haeil_big": 2,
+    "haeil_fast": 2,
+    "haeil_more": 2,
+    "haeryong_wide": 1,
+    "major_lance": 1,
+    "major_trail": 1,
+    "pado_long": 3,
+    "pado_more": 1,
+    "reward_path": 1,
+    "swift": 2
+   }
+  }
+ },
+ "myeongnyang_1597": {
+  "11": {
+   "hp": 100,
+   "level": 17,
+   "stacks": {
+    "blade": 1,
+    "counter_window": 1,
+    "haeil_big": 4,
+    "haeil_fast": 4,
+    "haeryong_wide": 1,
+    "major_trail": 1,
+    "major_triple": 1,
+    "pado_long": 1,
+    "pado_more": 1,
+    "reward_path": 1,
+    "vitality": 1
+   }
+  },
+  "18": {
+   "hp": 100,
+   "level": 17,
+   "stacks": {
+    "blade": 3,
+    "counter_power": 1,
+    "counter_window": 2,
+    "haeil_big": 1,
+    "haeryong_deep": 2,
+    "haeryong_wide": 4,
+    "major_follow": 1,
+    "major_radial": 1,
+    "major_triple": 1,
+    "sign_storm": 1,
+    "vitality": 1
+   }
+  },
+  "25": {
+   "hp": 100,
+   "level": 17,
+   "stacks": {
+    "haeil_big": 3,
+    "haeil_fast": 4,
+    "haeil_more": 3,
+    "major_burst": 1,
+    "major_triple": 1,
+    "pado_long": 1,
+    "pado_more": 4,
+    "reward_path": 1
+   }
+  },
+  "32": {
+   "hp": 100,
+   "level": 15,
+   "stacks": {
+    "blade": 2,
+    "counter_power": 3,
+    "haeryong_deep": 2,
+    "haeryong_wide": 2,
+    "major_radial": 1,
+    "major_trail": 1,
+    "major_triple": 1,
+    "major_whirl": 1,
+    "sign_storm": 1,
+    "swift": 1,
+    "vitality": 2
+   }
+  },
+  "39": {
+   "hp": 90,
+   "level": 17,
+   "stacks": {
+    "haeil_big": 2,
+    "haeil_more": 4,
+    "major_lance": 1,
+    "major_trail": 1,
+    "pado_long": 1,
+    "pado_more": 4,
+    "reward_path": 1,
+    "swift": 3,
+    "vitality": 1
+   }
+  },
+  "46": {
+   "hp": 100,
+   "level": 16,
+   "stacks": {
+    "blade": 1,
+    "counter_power": 3,
+    "dash_breath": 1,
+    "haeryong_deep": 3,
+    "major_follow": 1,
+    "major_radial": 1,
+    "pado_long": 2,
+    "sign_storm": 1,
+    "vitality": 3
+   }
+  },
+  "53": {
+   "hp": 100,
+   "level": 17,
+   "stacks": {
+    "blade": 2,
+    "haeil_big": 1,
+    "haeil_fast": 4,
+    "haeil_more": 2,
+    "major_burst": 1,
+    "major_lance": 1,
+    "pado_long": 3,
+    "pado_more": 2,
+    "reward_path": 1
+   }
+  },
+  "60": {
+   "hp": 93,
+   "level": 16,
+   "stacks": {
+    "blade": 1,
+    "counter_power": 3,
+    "counter_window": 2,
+    "dash_breath": 2,
+    "haeryong_finish": 3,
+    "haeryong_wide": 2,
+    "major_ring": 1,
+    "major_whirl": 1,
+    "sign_storm": 1,
+    "swift": 1
+   }
+  },
+  "67": {
+   "hp": 100,
+   "level": 17,
+   "stacks": {
+    "blade": 2,
+    "dash_breath": 1,
+    "haeil_big": 1,
+    "haeil_fast": 3,
+    "haeil_more": 1,
+    "major_lance": 1,
+    "major_trail": 1,
+    "pado_long": 2,
+    "pado_more": 2,
+    "reward_path": 1,
+    "vitality": 3
+   }
+  },
+  "74": {
+   "hp": 100,
+   "level": 16,
+   "stacks": {
+    "counter_power": 1,
+    "counter_window": 2,
+    "dash_breath": 3,
+    "haeil_fast": 1,
+    "haeryong_deep": 3,
+    "haeryong_finish": 1,
+    "haeryong_wide": 1,
+    "major_burst": 1,
+    "major_follow": 1,
+    "major_ring": 1,
+    "sign_storm": 1,
+    "vitality": 2
+   }
+  },
+  "81": {
+   "hp": 100,
+   "level": 17,
+   "stacks": {
+    "blade": 2,
+    "dash_breath": 1,
+    "haeil_big": 4,
+    "haeil_fast": 1,
+    "haeil_more": 3,
+    "major_trail": 1,
+    "major_triple": 1,
+    "pado_long": 2,
+    "pado_more": 1,
+    "reward_path": 1
+   }
+  },
+  "88": {
+   "hp": 98,
+   "level": 16,
+   "stacks": {
+    "blade": 2,
+    "counter_power": 3,
+    "counter_window": 1,
+    "dash_breath": 1,
+    "haeil_more": 2,
+    "haeryong_deep": 2,
+    "haeryong_wide": 2,
+    "major_follow": 1,
+    "major_radial": 1,
+    "major_triple": 1,
+    "sign_storm": 1
+   }
+  }
+ }
+}

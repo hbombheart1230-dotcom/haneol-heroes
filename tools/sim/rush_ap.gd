@@ -26,6 +26,7 @@ static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
 	BossRush.armed = rush
 	if rush:
 		_force_row()
+		RushSwap.apply(BossRush.table() if _table_hold == null else _table_hold, game_seed)
 	_seed = game_seed
 	_hits = {}
 	_boss_on = false
@@ -51,6 +52,8 @@ static func _maybe(e: Enemy) -> void:
 	m.set_meta(&"rush_state_done", true)
 	_boss_on = true
 	var pl: Player = m.player
+	if BossRush.on():
+		RushSwap.on_meet(pl)
 	_meet_hp = pl.health.current if pl and pl.health else -1
 	_meet_build = _build_of(m)
 	if OS.get_environment("HH_AP_STATE") != "1":
