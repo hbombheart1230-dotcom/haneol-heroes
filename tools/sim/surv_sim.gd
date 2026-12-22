@@ -16,12 +16,12 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var hero := hero_path.get_file().get_basename()
 	var tag := "hero %s seed %d miss %d" % [hero, s, roundi(miss * 100.0)]
 	var t := float(r.get("total", 0.0))
-	var k := q.at_round if q else -1
+	var rk := q.at_round if q else -1
 	var sd: SurvivalData = st.survival
 	print("[vs-surv] %s result %s survived %.1f killed %d spawned %d recalled %d level %s lv6 %d lv8 %d filler %d round %d hp %.2f dmg %.2f spd %.2f healed %d maxhp %d cards_done %.0f" % [tag,
 		r.get("result", "?"), t, q.killed if q else -1, q.spawned if q else -1, q.recalled if q else -1, str(r.get("level", "?")),
-		probe.level_at_time(360.0), probe.level_at_time(480.0), probe.filler, k + 1,
-		pow(sd.hp_growth, k) if sd else 0.0, pow(sd.damage_growth, k) if sd else 0.0, pow(sd.speed_growth, k) if sd else 0.0,
+		probe.level_at_time(360.0), probe.level_at_time(480.0), probe.filler, rk + 1,
+		pow(sd.hp_growth, rk) if sd else 0.0, pow(sd.damage_growth, rk) if sd else 0.0, pow(sd.speed_growth, rk) if sd else 0.0,
 		int(r.get("healed", 0)), int(r.get("max_hp", 0)), q.cards_done_at if q else -1.0])
 	print("[vs-surv-lv] %s: %s" % [tag, ",".join(Array(probe.level_at).map(func(x: float) -> String: return "%.0f" % x))])
 	print("[vs-surv-diag] %s: aim_miss %d/%d near_dist %.0f crowded %.3f" % [tag, probe.aim_miss, probe.near_ticks,
