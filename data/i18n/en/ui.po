@@ -1408,3 +1408,6 @@ msgstr "Do not move"
 
 msgid "크게 돌아 다리를 묶어라"
 msgstr "Circle wide to bind his legs"
+
+msgid "남은 도장 %d"
+msgstr "Seals left: %d"
