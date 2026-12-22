@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
 
 ; 갈로한 필살 답 '올가미 감기' (12-22 사용자 '추천'): 셈 막대(때리기만 하면 됨 — 재기에서 붙어 패는 손이 50~97% 저절로 품)를 대신한다.
-; 올가미가 영웅에게 걸리면 밧줄을 끌고 말 둘레를 크게(200px 밖) 270도 돌아 다리에 감는다. 어느 쪽이든, 되돌아가면 그만큼만 풀림.
-; 창 5.0초: 만주 집 영웅 광개토가 걸어서만 약 3.8초 (반응 0.6 포함, 셈).
+; 올가미가 영웅에게 걸리면 밧줄을 끌고 갈로한 둘레를 (갈로한은 말에서 내려 서 있다) 크게(200px 밖) 270도 돌아 다리에 감는다. 어느 쪽이든, 되돌아가면 그만큼만 풀림.
+; 창 5.6초: 걸림 0.65 + 반응 0.45 + 걸어 나가기 0.3 + 215px 둘레 270도 3.0초 (광개토 걷기) = 4.4초.
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/rope_strip.png" id="2_rope"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/lasso.png" id="3_loop"]
@@ -11,8 +11,9 @@
 script = ExtResource("1_pa")
 kind = 20
 count = 1
-time = 5.0
+time = 5.6
+stand_still = true
 rope = ExtResource("2_rope")
 loop = ExtResource("3_loop")
-hint = "크게 돌아 말을 묶어라"
+hint = "크게 돌아 다리를 묶어라"
 payoff_push = 0.0
