@@ -18,3 +18,7 @@ extends Resource
 @export var plain_word_px: int = 60
 ## 보이는 초 (금빛 1.4초보다 짧게).
 @export var plain_word_time: float = 0.8
+## 휘청이 필살을 끊었을 때의 글.
+@export var cut_word: String = "휘청! 필살이 끊겼다"
+@export var cut_word_px: int = 56
+@export var cut_word_time: float = 1.3

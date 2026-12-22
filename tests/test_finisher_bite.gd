@@ -78,12 +78,12 @@ func test_first_contact_bites_once() -> void:
 	assert_bool(GameTime.is_stopped()).is_true()
 	assert_float(Engine.time_scale).is_equal_approx(YI.blade_bite.finisher_stop_scale, 0.001)
 	assert_array(Haptics.last).is_equal([YI.blade_bite.finisher_haptic_ms, YI.blade_bite.finisher_haptic_amp])
-	assert_float(f.trauma).is_greater_equal(YI.blade_bite.finisher_contact_trauma - 0.001)
+	assert_float(f.trauma).is_equal_approx(YI.kit.tap.shake_once, 0.001)  # 흔들림 한 번 (시안 12-22)
 	var t := f.trauma
 	GameTime.reset()
 	assert_bool(ctx.hit(e, 10)).is_true()  # 같은 발동의 다음 적: 다시 멈추지 않는다
 	assert_bool(GameTime.is_stopped()).is_false()
-	assert_float(f.trauma - t).is_less(YI.blade_bite.finisher_contact_trauma * 0.5)  # 적마다 나던 작은 흔들림(약 0.05)만
+	assert_float(f.trauma).is_less_equal(t)  # 적마다 더하지 않음
 	assert_bool(FinisherBite.skips_sweep_slow(ctx)).is_true()
 
 

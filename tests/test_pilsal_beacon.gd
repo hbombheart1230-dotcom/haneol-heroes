@@ -61,13 +61,16 @@ func test_dash_pulls_the_arrow_to_the_beacon() -> void:
 	p._dash_time_left = 0.0
 	p._since_dash_start = 5.0
 	a.tick(e)
-	_arrow(r[1], p, Vector2(0, -150))
+	var shot := _arrow(r[1], p, Vector2(0, -150))
 	e.set_meta(BossPilsalAnswer.UNTIL, EnemyAttack.now_sec() + 0.05)
 	p.dash = DashCharges.new(2, 1.0)
 	assert_bool(p.request_dash((a.spot - p.global_position).normalized())).is_true()
 	a.tick(e)
 	assert_bool(a.caught()).is_true()
 	assert_float(a.lit_at).is_less(a.caught_at + 1.0)
+	shot.global_position = p.global_position  # 같은 틀에 화살 제 충돌이 돌아도 보통 되받기는 안 나간다
+	shot.step(1.0 / 60.0)
+	assert_bool(shot.evaded).is_false()
 	assert_float(float(e.get_meta(BossPilsalAnswer.UNTIL))).is_greater(a.lit_at)  # 창 끝에 끌어도 불이 붙는다
 	assert_float(e.attack.hold_left).is_greater(a.lit_at - EnemyAttack.now_sec())  # 그동안 대장도 새 공격을 안 건다
 	PilsalBeaconAnswer.clear(e)

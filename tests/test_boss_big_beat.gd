@@ -209,3 +209,62 @@ func test_no_arm_when_boss_cannot_start() -> void:
 		bb.tick(0.05)
 	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(0)
 	assert_float(bb.left).is_less_equal(bb.data.retry)
+
+
+## 휘청이 필살을 끊으면 까닭 글, 마지막 타까지 친 뒤 휘청하면 글 없음 (필살은 제대로 나갔다), 그로기(제대로 푼 것)도 아님.
+func test_stagger_that_cuts_the_beat_says_so() -> void:
+	for how: String in ["cut", "landed", "groggy"]:
+		var b := _boss()
+		var bb := BossBigBeat.attach(b, _beat())
+		bb.tick(5.1)
+		var t := 0.0
+		while b.attack.state != EnemyAttack.State.WINDUP and t < 2.0:
+			_run(bb, b, 0.05)
+			t += 0.05
+		assert_int(b.attack.state).is_equal(EnemyAttack.State.WINDUP)
+		if how == "landed":
+			while b.attack.state == EnemyAttack.State.WINDUP and t < 5.0:
+				_run(bb, b, 0.05)
+				t += 0.05
+			bb.tick(0.01)
+		BigBeatCueView.dismiss(b)
+		b.set_meta(BossBreak.UNTIL, EnemyAttack.now_sec() + 100.0)
+		if how == "groggy":
+			b.set_meta(BossFrame.GROGGY, true)
+		b.attack.cancel()
+		bb.tick(0.05)
+		assert_int(bb.state).is_equal(BossBigBeat.State.DOWN)
+		var v := BigBeatCueView.of(b)
+		assert_str(v.stagger_word if v else "").override_failure_message(how).is_equal(BreakSlump.DATA.cut_word if how == "cut" else "")
+		BigBeatCueView.dismiss(b)
+		b.free()
+
+
+## 틀 우두머리: 마지막 칼 예고 중에 막대가 차면 칼은 끝까지 나가고 그 뒤에 휘청한다 → 맞은 필살이니 '끊겼다'가 아니다 (게임 순서: 공격 → 무력화 → 큰 박자).
+func test_stagger_after_the_last_blow_is_not_a_cut() -> void:
+	var b: Enemy = sp.spawn_at(load("res://data/enemies/noryang_shimazu.tres"), Vector2.ZERO)
+	b.set_physics_process(false)
+	assert_bool(BossFrame.of(b).swing_through).is_true()
+	b.phase_invuln = 0.0
+	var bb := BossBigBeat.attach(b, _beat())
+	b.attack.cancel()
+	b.attack.hold_left = 0.0
+	b.attack._cooldown = 0.0
+	b.attack.data = bb.data.attack
+	bb.state = BossBigBeat.State.RUN
+	bb._started = true
+	assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
+	bb.tick(0.05)
+	BossBreak.open(b)
+	assert_bool(SwingThrough.pending(b, &"break")).is_true()
+	for i in 100:
+		b.attack.tick(0.05, b.global_position, player)
+		BossBreak.tick(b, 0.05)
+		bb.tick(0.05)
+		if bb.state == BossBigBeat.State.DOWN:
+			break
+	assert_int(bb.state).is_equal(BossBigBeat.State.DOWN)
+	assert_bool(BossBreak.broken(b)).is_true()
+	var v := BigBeatCueView.of(b)
+	assert_str(v.stagger_word if v else "").is_not_equal(BreakSlump.DATA.cut_word)
+	BigBeatCueView.dismiss(b)

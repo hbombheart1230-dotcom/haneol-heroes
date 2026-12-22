@@ -20,6 +20,11 @@ static func opened(e: Enemy, secs: float, groggy: bool, d: BreakSlumpData = DATA
 	BigBeatCueView.stagger(e, d.plain_word, d.plain_word_time, d.plain_word_px)  # '기세를 꺾었다!' 자리, 한지빛 작게
 
 
+## 휘청이 필살을 끊었다: '휘청!'·푸는 법 글 대신 까닭을 한지빛으로 (금빛은 제대로 푼 '기세를 꺾었다!' 전용). 모든 대장 공용.
+static func cut(e: Enemy, d: BreakSlumpData = DATA) -> void:
+	BigBeatCueView.stagger(e, d.cut_word, d.cut_word_time, d.cut_word_px)
+
+
 ## 지금 보일 "groggy" 동작 시각 (초). 무력화 중이 아니거나 동작이 없으면 -1.
 static func time(e: Enemy, clip: Dictionary, d: BreakSlumpData = DATA) -> float:
 	if clip.is_empty() or not BossBreak.broken(e) or not e.has_meta(FROM):

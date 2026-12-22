@@ -22,7 +22,7 @@ static func tick(ctx: SkillContext, en: Enemy) -> void:
 		return
 	if d.tick_thud:
 		fb.play(HitImpact.data().thud_sfx, d.tick_gap, d.tick_pitch)
-	if d.tick_kick > 0.0:
+	if d.tick_kick > 0.0 and (ctx.skill == null or ctx.skill.shake_once <= 0.0):  # 흔들림 한 번 기술: 벌레가 물 때마다 밀지 않음
 		fb.kick(en.global_position - ctx.player.global_position, d.tick_kick)
 
 
