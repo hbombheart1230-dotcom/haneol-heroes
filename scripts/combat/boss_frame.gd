@@ -229,5 +229,5 @@ static func on_hit(e: Enemy) -> void:
 
 ## 광폭 무적이 끝났다 (BossFrenzyRoar.tick): 빨라지고, 밀고 당기기 한 번.
 static func on_frenzy_return(e: Enemy, f: BossFrameData) -> void:
-	e.move_speed *= f.frenzy_speed_mult
+	e.move_speed *= FrenzyRoll.data().post_speed_mult if FrenzyRoll.applies(e) else f.frenzy_speed_mult  # 광폭 시점 무작위면 그 값 (12-22)
 	e.set_meta(RETURNED, true)

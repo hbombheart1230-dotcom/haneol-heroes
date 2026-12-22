@@ -9,6 +9,8 @@ extends RefCounted
 const PATH := "res://data/combat/frenzy_roll.tres"
 ## 뽑은 문턱 (싸움마다 한 번).
 const LINE := &"frenzy_roll_line"
+## 이 우두머리에 무작위 광폭을 거나 (처음 읽은 스위치).
+const ON := &"frenzy_roll_on"
 
 ## 시험용.
 static var override: FrenzyRollData = null
@@ -28,10 +30,17 @@ static func data() -> FrenzyRollData:
 
 
 ## 이 적에 뽑기·채우기를 거는가 (켜짐 + 우두머리).
+## 스위치는 우두머리마다 처음 볼 때 한 번 읽어 붙여 둔다 (싸움 중 바꿔도 그 대장은 그대로). 시뮬 HH_FRENZY_AT이 있으면 켬.
 static func applies(e: Enemy) -> bool:
+	if e == null or e.data == null or not e.data.is_boss:
+		return false
+	if e.has_meta(ON):
+		return bool(e.get_meta(ON))
 	var d := data()
-	return d != null and d.on and e != null and e.data != null and e.data.is_boss and not d.starts.is_empty() \
-		and BossFrenzy.data_of(e) != null  # 광폭 자료 없는 우두머리는 문턱 멈춤도 없음 (영영 못 죽지 않게)
+	var env := OS.get_environment("HH_FRENZY_AT") != "" and OS.is_debug_build()
+	var v := d != null and (d.on or env) and not d.starts.is_empty() and BossFrenzy.data_of(e) != null  # 광폭 자료 없는 우두머리는 문턱 멈춤도 없음
+	e.set_meta(ON, v)
+	return v
 
 
 ## 광폭 문턱 (applies일 때만 부른다): 처음 볼 때 뽑아 붙여 둔다.

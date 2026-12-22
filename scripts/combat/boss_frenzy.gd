@@ -96,7 +96,8 @@ static func phase_swapped(e: Enemy) -> void:
 static func tuned_for(e: Enemy, list: Array) -> Array:
 	var f := BossFrame.of(e)
 	if f:
-		var m := wait_mult(f.frenzy_cooldown_mult, f.frenzy_wait_floor, BossSpeed.chosen())
+		var rd := FrenzyRoll.data()
+		var m := wait_mult(rd.post_wait_mult, rd.wait_floor, BossSpeed.chosen()) if FrenzyRoll.applies(e) else f.frenzy_cooldown_mult
 		return GiantForm.reach_list(e, AttackWaits.list(list, m, m))
 	return GiantForm.reach_list(e, tune(with_skill(list, e), data_of(e), e.difficulty_mode))
 

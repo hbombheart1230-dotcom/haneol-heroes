@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_fr")
-on = true
+on = false
 starts = PackedFloat32Array(0.1, 0.2, 0.3, 0.4, 0.5)
 refill_to = 0.5
 unframed_roar = 7.0
