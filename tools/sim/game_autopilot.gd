@@ -295,8 +295,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	physics_frame.connect(step)
 	while m.state.is_playing() and m.state.elapsed < _limit and is_instance_valid(p):
 		if m.is_choosing():
-			VsTally.note_cards(r, m.seal_choice.choices, 0)
-			m.seal_choice.pick(0)  # 첫 장 (시뮬 RunGrowth와 같음)
+			BotCardPick.pick(m.seal_choice, r)  # 패 고르는 손 HH_BOT_CARDS=first(기본, 첫 장)|damage|random (12-22)
 		if absf(GameTime.base - K) > 0.001 and not m.is_choosing():
 			GameTime.set_base(K)
 		await physics_frame  # 고르기·끝 판정도 틱마다 (그리기 프레임마다면 기계 따라 틱 수가 다름)

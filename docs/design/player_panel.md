@@ -157,3 +157,27 @@ env 하나로 고른다: `HH_BOT=mash|sloppy|human|good|machine|dashfirst`, 모�
   → 빠진 것 = 패 한 벌. 물결 판의 패는 봇이 늘 첫 패를 고른 것(cards=first)이라 '실제 사람 첫 판'이 아니다. 표 줄(평균 한 벌)은 와키 군기를 한 차례 안에 끝낼 만큼 세고,
   봇 첫 패 한 벌은 초당 깎기가 1/3이라 군기가 다시 꽂히며 막는 중 70%대로 늘어진다. 구루시마는 패를 넣어도 76초(물결 87초) — 늘어짐 없음, 이김만 12→6/12.
   결론: 와키는 패 한 벌에 아주 민감하다. 와키 판정은 한 벌 평균 줄이 아니라 패 한 벌의 분포(사람 고르기에 가까운 고르기 또는 실제 기록)로 재야 한다 — 다음 단계는 메인 결정.
+
+## 12. 사전 등록 — 패 고르는 손 셋 (12-22, 돌리기 전에 적음)
+까닭: 와키는 패 한 벌에 아주 민감하다 (11절 끝). 봇 첫 패(cards=first)는 사람 고르기가 아니다. 사람 고르기 기록이 오기 전, 고르는 손 셋으로 폭을 본다.
+- 스위치 `HH_BOT_CARDS=first|damage|random` (tests/bot_card_pick.gd, 비거나 모르는 값 = first). 게임 코드·데이터 손대지 않음.
+- first: 늘 첫 장 (예전 그대로).
+- random: 내놓은 패 중 고르게 하나. 주사위 = BotRng 열쇠 (&"card", [그 판 몇 번째 고르기]) — 봇의 다른 판단·게임 난수(FightRng)를 밀지 않는다
+  (고른 패가 달라 그 뒤 내놓는 패가 달라지는 것은 게임 규칙 그대로).
+- damage (데이터만으로 정의, 결과 보기 전): 패의 StatMod마다 점수, 패 점수 = 최댓값, 가장 높은 패 (같으면 앞 패).
+  - 2점: property가 damage·last_bonus_damage·beats·hit_count·cuts·extra_cuts·extra_waves·radial_blades·finish_blades·counter_follow_ratio·recut_time·path_time·leave_path_time
+    (또는 이름에 damage)이고 늘리는 쪽 / property가 melee_interval·ranged_interval·full_charge_time·cooldown이고 줄이는 쪽.
+  - 1점: radius·width·length·cone_deg·cut_len_k를 늘리는 쪽 (넓이). 0점: 그 밖.
+  - 늘림/줄임 = MUL이면 값 >1/<1, ADD면 >0/<0.
+  - 순신 표 (data/upgrades/yi_sun_sin*.tres, test_bot_card_pick이 지킴): 2점 haeil_more·haeryong_deep·pado_more·haeil_fast·counter_power·blade·reward_path·sign_storm,
+    큰 변형 major_whirl·burst·triple·radial·follow·trail·ring / 1점 haeryong_wide·pado_long·haeil_big·major_lance / 0점 haeryong_finish·counter_window·dash_breath·vitality·swift·약초·덧막기.
+- 시범: 물결 판 (HH_AP_RUSH=0), 와키 hansan_1592·구루시마 myeongnyang_1597, 손 human + 걷기 켬 + 반격 켬 (필살 답·군기 꺾기 끔), HH_AP_CLOCK=game, HH_AP_STATE=1,
+  씨앗 11+7k 12개 (세 손 같은 씨앗 — 짝 견줌), 보통. 빌드 = 이 절 커밋 (origin/test/22.1 76a9a4142 merge 위). 12씨앗 = 시범 — 순서는 말하되 '쉽다/어렵다'는 말하지 않음.
+- 잴 것 (손마다): 우두머리 만날 때 경지·패 ([rush-state] stacks, 위 점수로 2점 패 단계 합), 우두머리 싸움 초당 깎기 (cmd-moves boss_hp dealt / boss_s),
+  싸움 초, 막는 중 몫 (와키, guard/boss_s), 군기 꽂힘/꺾음, 싸움 중 맞은 수 ([vs-boss] hits), 이김, 우두머리 전에 진 판 수.
+- 기대 (결과 전):
+  1. random ≈ first (내놓는 차례가 이미 섞여 있어 첫 장 ≈ 무작위): 와키 초당 깎기 차이 ±30% 안, 싸움 초·막는 중 몫 비슷.
+  2. damage > first: 와키 초당 깎기 ≥ first의 1.5배, 싸움 초 짧고 막는 중 몫 낮음 (60% 아래). 만날 때 2점 패 단계 합이 first보다 뚜렷이 큼.
+  3. 구루시마: 세 손 모두 늘어짐 없음 (싸움 < 120초). damage가 싸움 초 가장 짧음. 이김 차이는 12씨앗으로 판정하지 않음.
+  4. 우두머리 전 죽음은 손 사이 차이 작음 (각 ≤ 2/12).
+  - 어기면: 1이 어기면 내놓는 차례에 치우침이 있다는 뜻 (첫 장이 무작위가 아님) — 그것부터 확인. 2가 어기면 '피해 먼저' 정의가 실제 대장 피해와 안 맞음 — 정의를 고치지 않고 그대로 적는다.
