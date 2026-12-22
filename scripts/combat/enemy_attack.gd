@@ -81,6 +81,8 @@ var big_defer: Callable
 var hit_damage: Callable
 ## 이 시간(초) 동안은 새 예고를 시작하지 않는다 (등장·단계 전환).
 var hold_left: float = 0.0
+var _rest_hold := 0.0  # hold_left 가운데 필살 모으기 아닌 몫 (단계 전환·광폭 외침·등장 등)
+var _cue_held := false
 var _chained: bool = false  # 이어치기 대기 중 (거리 검사 없이 나간다)
 ## 바로 전에 실제로 친 공격 종류 (-1 = 아직 없음, 끊긴 예고는 세지 않음)와 그 공격 (친 직후 Brace.on_strike가 data를 되돌려도 남는다, 시뮬 기록).
 var last_kind: int = -1
@@ -159,6 +161,22 @@ func set_patterns(p_patterns: Array) -> void:
 ## seconds초 동안 새 예고를 시작하지 않는다 (더 긴 쪽 유지).
 func hold(seconds: float) -> void:
 	hold_left = maxf(hold_left, seconds)
+	_rest_hold = maxf(_rest_hold, seconds)
+
+
+## 필살 모으기·답 창(BossBigBeat)이 거는 멈춤. 다른 까닭의 멈춤과 갈라 두어, 창이 닫히면 release_cue가 이 몫만 푼다.
+func hold_cue(seconds: float) -> void:
+	if not _cue_held:
+		_rest_hold = hold_left
+		_cue_held = true
+	hold_left = maxf(hold_left, seconds)
+
+
+## 창이 닫혔다 (풀림·실패·단계 전환·광폭·접힘, BossBigBeat._finish·_abort): 모으기 몫을 풀고 다른 멈춤만 남긴다.
+func release_cue() -> void:
+	if _cue_held:
+		_cue_held = false
+		hold_left = minf(hold_left, _rest_hold)
 
 
 func is_shoot() -> bool:
@@ -231,6 +249,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 	age += delta
 	_armor_left = maxf(_armor_left - delta, 0.0)
 	hold_left = maxf(hold_left - delta, 0.0)
+	_rest_hold = maxf(_rest_hold - delta, 0.0)
 	if player:
 		_last_dist = self_pos.distance_to(player.global_position)
 	match state:

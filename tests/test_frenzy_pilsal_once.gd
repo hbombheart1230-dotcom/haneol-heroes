@@ -1,0 +1,139 @@
+extends GdUnitTestSuite
+## 광폭에서는 필살이 끝 무렵 절정 한 번 (12-22, BossPilsalClock.enter_frenzy): 광폭 전에 연 필살이 시작 전에 접혀도
+## 되살아나지 않는다 (test/23 Codex 중간 1: _abort가 pending을 되돌려 외침 뒤 곧 한 번 + 15%에서 또 한 번).
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const BOSS := preload("res://data/enemies/waegun_commander.tres")
+
+var player: Player
+var sp: EnemySpawner
+
+
+func before_test() -> void:
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	player.set_physics_process(false)
+	player.global_position = Vector2(0, 150)
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = player
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+
+
+func after_test() -> void:
+	EnemyAttack.active_windups = 0
+	EnemyAttack.clock = Callable()
+
+
+func _beat() -> BigBeatData:
+	var d := BigBeatData.new()
+	var atk := EnemyAttackData.new()
+	atk.kind = EnemyAttackData.Kind.SHOCKWAVE
+	atk.trigger_range = 2000.0
+	atk.windup = 1.0
+	atk.radius = 120.0
+	atk.recovery = 0.4
+	atk.bypass_cap = true
+	d.attack = atk
+	d.every = 35.0
+	d.first = 5.0
+	d.cue = 0.5
+	d.down_time = 2.5
+	return d
+
+
+## 필살 시계만 단 우두머리 (틀의 답·셈 없이 시계 흐름만): 줄 80%·39%, 되풀이 27초, 광폭 절정 15%.
+func _clocked() -> Array:
+	var b: Enemy = sp.spawn_at(UnframedBoss.of(BOSS), Vector2.ZERO)
+	b.set_physics_process(false)
+	b.attack.state = EnemyAttack.State.READY
+	b.attack._cooldown = 0.0
+	b.attack.hold(1000.0)  # 예고를 시작하지 않게 (열린 채 = 외침·기 모으기 중)
+	var bb := BossBigBeat.attach(b, _beat())
+	bb.clock = BossPilsalClock.new(PackedFloat32Array([0.8, 0.39]), 27.0, 0.15)
+	bb.left = 0.0
+	return [b, bb]
+
+
+func _hp(b: Enemy, frac: float) -> void:
+	b.health.current = int(b.health.max * frac)
+
+
+func _wait(bb: BossBigBeat, secs: float) -> void:
+	var t := 0.0
+	while t < secs:
+		bb.tick(0.25)
+		t += 0.25
+
+
+func test_open_pilsal_cancelled_by_frenzy_does_not_come_back() -> void:
+	var r := _clocked()
+	var b: Enemy = r[0]
+	var bb: BossBigBeat = r[1]
+	_hp(b, 0.79)
+	bb.tick(0.05)
+	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)  # 첫 줄 필살이 열림 (아직 예고 전)
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(1)
+	_hp(b, 0.5)
+	b.set_meta(BossFrenzy.META, true)
+	b.attack.set_patterns(b.attack.patterns)  # 광폭이 공격 목록을 갈아 끼움 → 열린 필살이 접힘
+	bb.tick(0.05)
+	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
+	assert_bool(bb.clock.in_frenzy).is_true()
+	assert_bool(bb.clock.pending).is_false()  # 광폭 전 필살은 버려진 채
+	_hp(b, 0.3)
+	_wait(bb, 60.0)
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(1)  # 15% 전에는 필살 없음 (되풀이도)
+	_hp(b, 0.14)
+	_wait(bb, bb.data.retry + 1.0)
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(2)  # 끝 무렵 절정 한 번
+	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)
+
+
+func test_climax_cancelled_before_start_is_kept() -> void:
+	var r := _clocked()
+	var b: Enemy = r[0]
+	var bb: BossBigBeat = r[1]
+	_hp(b, 0.5)
+	b.set_meta(BossFrenzy.META, true)
+	bb.tick(0.05)
+	_hp(b, 0.14)
+	bb.tick(0.05)
+	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)  # 절정이 열림
+	b.attack.set_patterns(b.attack.patterns)  # 시작 전에 접힘 (단계 넘김 등)
+	bb.tick(0.05)
+	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
+	assert_bool(bb.clock.pending).is_true()  # 절정은 잃지 않는다
+	_wait(bb, bb.data.retry + 1.0)
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(2)
+	bb.clock.tick(0.05, 60.0)
+	assert_bool(bb.clock.pending).is_false()  # 그 뒤로는 없음
+
+
+## 시계만 (순수 로직): 광폭 전에 연 것은 광폭 안에서 돌려받지 않고, 광폭 전·절정은 돌려받는다.
+func test_clock_give_back() -> void:
+	var c := BossPilsalClock.new(PackedFloat32Array([0.8, 0.39]), 27.0, 0.15)
+	c.tick(0.79, 0.1)
+	c.take()
+	c.give_back()
+	assert_bool(c.pending).is_true()  # 광폭 전: 다시 건다
+	c.take()
+	c.enter_frenzy()
+	c.give_back()
+	assert_bool(c.pending).is_false()  # 광폭 전에 연 것: 버림
+	c.tick(0.5, 0.1)
+	c.tick(0.14, 0.1)
+	c.take()
+	c.give_back()
+	assert_bool(c.pending).is_true()  # 절정: 다시 건다
+	var old := BossPilsalClock.new(PackedFloat32Array([0.7]), 27.0)  # 절정 줄 없는 시계: 예전 그대로
+	old.tick(0.6, 0.1)
+	old.take()
+	old.enter_frenzy()
+	old.give_back()
+	assert_bool(old.pending).is_true()

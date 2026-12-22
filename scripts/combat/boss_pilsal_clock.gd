@@ -3,7 +3,7 @@ extends RefCounted
 ## 필살 시계 (BossFrameData.pilsal_lines·pilsal_repeat·pilsal_frenzy_line, 순수 로직): 체력 비율이 줄을 처음 넘으면 필살 하나를 걸어 두고(pending),
 ## 마지막 줄을 넘은 뒤로는 repeat초마다 또 건다. 한 번에 여러 줄을 넘어도 걸린 필살은 하나 (겹치지 않게).
 ## 광폭 (enter_frenzy, frenzy_line > 0): 남은 줄·되풀이·걸린 필살을 버리고 frenzy_line 아래에서 한 번만 (12-22 광폭 끝 절정).
-## BossBigBeat가 tick하고, 필살을 시작하면 take, 시작 전에 접히면 pending을 되돌린다.
+## BossBigBeat가 tick하고, 필살을 열면 take, 시작 전에 접히면 give_back (광폭 전에 연 것이 광폭 안에서 접히면 버린다).
 
 var lines: PackedFloat32Array
 var repeat: float = 0.0
@@ -19,6 +19,8 @@ var repeat_left: float = INF
 var in_frenzy: bool = false
 var climax_done: bool = false
 var _above: bool = false
+## 마지막으로 연 필살이 광폭 절정인가 (give_back이 본다).
+var _took_climax: bool = false
 
 
 func _init(p_lines: PackedFloat32Array = PackedFloat32Array(), p_repeat: float = 0.0, p_frenzy_line: float = -1.0) -> void:
@@ -61,3 +63,12 @@ func enter_frenzy() -> void:
 ## 걸린 필살을 시작한다 (BossBigBeat._arm).
 func take() -> void:
 	pending = false
+	_took_climax = in_frenzy
+
+
+## 연 필살이 시작 전에 접혔다 (BossBigBeat._abort): 다시 건다. 광폭 전에 연 것이 광폭 안에서 접혔으면 버린다 —
+## 광폭에서는 끝 무렵 절정 한 번뿐 (외침 뒤 곧 한 번 + 15%에 또 한 번이 되지 않게, test/23 Codex 중간 1).
+func give_back() -> void:
+	if in_frenzy and not _took_climax:
+		return
+	pending = true
