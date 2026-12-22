@@ -6,7 +6,7 @@ extends RefCounted
 ##   옮기기가 안 되면 백업이 확실할 때만 임시 파일을 본 파일 위에 복사한다. 본 파일을 읽을 수 없으면(열기 오류) 쓰지 않는다.
 ## 읽기: 파일 상태를 넷으로 가른다 — 없음 · 멀쩡 · 깨짐(문법 오류·확인 글 다름·빈 것) · 못 읽음(열기 오류 등, 내용은 모름).
 ##   못 읽음은 아무것도 옮기거나 지우지 않고 IO_ERROR (부르는 쪽은 이번 실행에 저장을 막는다).
-##   깨짐만 .corrupt로 치운다 (이미 있으면 그것은 두고 .corrupt.1로). 본 파일이 없으면 확인된 임시 파일 → 백업 순서로 살린다.
+##   깨짐만 .corrupt로 치운다 (이미 있으면 그것은 두고 .corrupt.1로). 본 파일이 없거나 깨졌으면 확인된 임시 파일 → 백업 순서로 살린다.
 ## ConfigFile은 아무 글이나 오류 없이 읽기도 해서("garbage [[[" → 빈 설정) 확인 글로 거른다. 확인 글이 없는 옛 저장은
 ##   legacy를 허락한 파일(진행)에서만, [meta] 밖 값이 있을 때만 받는다. 구매 파일은 처음부터 확인 글을 썼으므로 허락하지 않는다.
 
@@ -93,6 +93,10 @@ static func read(path: String, restore: bool = true, legacy: bool = true) -> Arr
 			return [bak[1], Loaded.FROM_BACKUP]
 		return [ConfigFile.new(), Loaded.MISSING]
 	_set_aside(path)  # 깨진 본 파일은 따로 둔다 (다음 저장이 덮어쓰지 않게)
+	var newest: Array = _probe(tmp_path(path), false)  # 확인된 임시 파일이 있으면 백업보다 새것 (본 파일 위 복사 도중 꺼짐)
+	if newest[0] == Probe.GOOD:
+		DirAccess.rename_absolute(tmp_path(path), path)
+		return [newest[1], Loaded.FROM_TMP]
 	if bak[0] == Probe.GOOD:
 		if restore:
 			DirAccess.copy_absolute(backup_path(path), path)  # 다음 실행도 이 백업을 본 파일로 읽게

@@ -57,6 +57,8 @@ static var tutorial_full_for: StringName = &""
 static var full_unlocked: bool = false
 ## 진행 파일을 읽지 못했다 (IO_ERROR): 이번 실행은 저장하지 않는다 (다음 실행에 다시 읽는다).
 static var save_blocked: bool = false
+## 마지막 저장이 실패한 진행 파일 경로 ('' = 없음): 다시 읽기 전에 먼저 쓰고, 못 쓰면 메모리 값을 지킨다.
+static var save_failed_path: String = ""
 ## 지난 load_settings가 진행 저장을 어떻게 읽었나 (SafeConfig.Loaded: 정상·없음·백업에서·깨짐).
 static var last_load: int = 0
 ## 가짜 구매 모드 (설정 "개발 수치"가 켜진 개발용, 저장): 기기·Play 없이 구매 화면을 시험한다. 출시 판에서는 쓰지 않는다.
@@ -181,6 +183,8 @@ static func mark_cleared(id: StringName) -> bool:
 static func load_settings(path: String = "") -> void:
 	if path == "":
 		path = settings_path
+	if save_failed_path == path and save_settings(path) != OK:
+		return  # 못 쓴 새 값이 옛 파일 값에 덮이지 않게
 	var got := SafeConfig.read(path)
 	var cfg: ConfigFile = got[0]
 	last_load = got[1]
@@ -317,7 +321,10 @@ static func save_settings(path: String = "") -> Error:
 		cfg.erase_section_key("store", "full_unlocked")  # 구매 파일에 옮겨 쓴 뒤에만 옛 칸을 지운다
 	cfg.set_value("store", "fake_store", fake_store)
 	var err := SafeConfig.save(cfg, path)
-	return err if err != OK else store_err
+	if err == OK and store_err != ERR_BUSY:
+		err = store_err  # ERR_BUSY(구매 모름)는 실패가 아니다
+	save_failed_path = "" if err == OK else path
+	return err
 
 
 ## 저장 파일을 모두 지운다 (본·임시·백업·깨진 것, 구매 파일까지). 시험 정리용: 본 파일만 지우면 백업이 다음 시험으로 샌다.
@@ -326,6 +333,7 @@ static func remove_save_files(path: String = "") -> void:
 		path = settings_path
 	SafeConfig.remove_all(path)
 	SafeConfig.remove_all(PurchaseStore.path(path))
+	save_failed_path = ""
 
 
 ## 효과음·음악 크기를 오디오 버스(default_bus_layout.tres: Music, SFX)에 반영. 0이면 끈다.
