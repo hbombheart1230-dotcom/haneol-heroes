@@ -152,8 +152,21 @@ func _boss(e: Enemy) -> void:
 
 
 ## 대장 체력 몫 한 틱.
+var _fb_prev := false
+var _php := -1
+
+
 func _hp(e: Enemy) -> void:
 	var t := 1.0 / 60.0
+	var pl := e.target as Player  # 도화선 폭발(FuseBlast)로 맞은 피해: hit이 켜지는 틱의 영웅 체력 줄어듦 (12-22 소다)
+	if pl and pl.health:
+		var fb := e.get_meta(FuseBlast.META) as FuseBlast if e.has_meta(FuseBlast.META) else null
+		var on := fb != null and is_instance_valid(fb) and fb.hit
+		if on and not _fb_prev:
+			bhp["blasts"] = int(bhp.get("blasts", 0)) + 1
+			bhp["blast_dmg"] = int(bhp.get("blast_dmg", 0)) + maxi(_php - pl.health.current, 0)
+		_fb_prev = on
+		_php = pl.health.current
 	bhp["max"] = maxi(int(bhp["max"]), e.health.max)
 	var cur := e.health.current
 	if _bhp_last.has(e) and cur < int(_bhp_last[e]):
