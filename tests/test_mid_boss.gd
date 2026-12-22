@@ -17,6 +17,9 @@ const MIDS := {
 	"res://data/enemies/cc_mantis.tres": ["shin_saimdang", 150.0, 240.0, "res://data/enemies/cc_frog.tres"],
 }
 
+## 실제 걸린 체력이 대장보다 큰 중장 (메인 승인 12-22): 여진 용사 · 파사보.
+const HP_OVER_BOSS := ["res://data/enemies/jurchen_elite.tres"]
+
 var player: Player
 var sp: EnemySpawner
 
@@ -94,7 +97,12 @@ func _check_data(d: EnemyData, path: String) -> void:
 	# 그 무대·주인 영웅으로 실제 걸리는 체력(BossHpScale 뒤)으로 중장 < 대장 (시험 기준 변경, 메인 12-22 — 와키 체력 사용자 승인)
 	var hero: HeroData = load("res://data/heroes/%s.tres" % MIDS[path][0])
 	var boss := load(MIDS[path][3]) as EnemyData
-	assert_int(BossHpScale.for_hero(d, hero).max_hp).override_failure_message(path).is_less(BossHpScale.for_hero(boss, hero).max_hp)
+	var own := BossHpScale.for_hero(d, hero).max_hp
+	var top := BossHpScale.for_hero(boss, hero).max_hp
+	if HP_OVER_BOSS.has(path):  # 실제 체력이 대장보다 큼 — 23 중장 점검에서 체력 조정 (고치면 이 예외를 지운다: 아직 큰지도 단언)
+		assert_int(own).override_failure_message(path).is_greater_equal(top)
+	else:
+		assert_int(own).override_failure_message(path).is_less(top)
 	var rage := 0
 	for ph: BossPhaseData in d.phases:
 		assert_int(ph.summon.size()).is_less_equal(d.boss_feel.max_minions)
