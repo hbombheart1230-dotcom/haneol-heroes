@@ -68,6 +68,7 @@ static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: f
 	var n := int(w.get_meta(HITS, 1)) - 1
 	w.set_meta(HITS, n)
 	if n <= 0:
+		w.health.current = 1  # 백만 체력이 피해 숫자로 뜨지 않게 (12-22 영상에서 999983)
 		w.health.kill()
 	else:
 		w.health.current = w.health.max  # 남은 타가 있으면 체력으로는 안 깨진다
