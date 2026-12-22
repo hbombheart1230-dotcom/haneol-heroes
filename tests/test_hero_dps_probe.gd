@@ -144,7 +144,7 @@ func _measure(hero: HeroData, row: Dictionary = {}) -> Array:
 	dummy.knockback_scale = 0.0
 	# 한 놈
 	var d := _enemy(dummy, p, Vector2(0, -90), 1)
-	list = [d]
+	list.append(d)  # 같은 배열을 고친다: enemy_source 람다는 만들 때의 list를 잡아 다시 넣으면 기술이 빈 목록을 봤다 (12-22 전 재기는 기술 피해 0)
 	_tally = {}
 	_dbg = {}
 	_loop(p, atk, caster, list, func() -> void: pass)
@@ -157,7 +157,7 @@ func _measure(hero: HeroData, row: Dictionary = {}) -> Array:
 	# 떼
 	var n := [1]
 	var kills := [0]
-	list = []
+	list.clear()
 	for i in 6:
 		list.append(_enemy(soldier, p, Vector2.from_angle(TAU * i / 6.0) * RING, n[0] + i))
 	n[0] += 6
