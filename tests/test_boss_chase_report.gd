@@ -34,13 +34,11 @@ func before_test() -> void:
 	s.pick = load(SPEED_LEVEL) as BossSpeedData
 	s.toggle_id = &""  # 시험판 스위치도 안 봄
 	BossSpeed.set_override = s
-	BossSpeed.tune_override = BossTuneTable.new()  # 대장 맞추기(12-22) 곱도 끔 — 이 시험은 따라붙기 동작만 잰다
 
 
 func after_test() -> void:
 	BossSim.reset_globals()
 	BossSpeed.set_override = null
-	BossSpeed.tune_override = null
 
 
 func _sim(id: String, old: bool) -> BossSim:

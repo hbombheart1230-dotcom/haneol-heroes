@@ -8,7 +8,6 @@ const SHIMAZU := preload("res://data/enemies/noryang_shimazu.tres")
 
 func after_test() -> void:
 	BossSpeed.set_override = null
-	BossSpeed.tune_override = null
 
 
 func _lv(id: String) -> BossSpeedData:
@@ -125,38 +124,3 @@ func test_normal_is_identity_all_bosses() -> void:
 	for path in ["res://data/enemies/waegun_commander.tres", "res://data/enemies/myeongnyang_kurushima.tres", "res://data/enemies/yodong_murongxi.tres", "res://data/enemies/noryang_shimazu.tres"]:
 		var b := load(path) as EnemyData
 		assert_object(BossSpeed.with_speed(b, _lv("normal"))).override_failure_message(path).is_same(b)
-
-
-## 대장 맞추기 (12-22): 표의 대장은 모두 있는 우두머리, 예고는 건드리지 않음 (걷기·회복·쉬는 틈만).
-func test_tune_table_entries_are_bosses_no_windup() -> void:
-	var t := BossSpeed.tune_table()
-	assert_object(t).is_not_null()
-	for id in t.tunes:
-		var v := t.of(id)
-		assert_str(String(v.id)).is_equal(String(id))
-		assert_float(v.windup_mult).override_failure_message(String(id)).is_equal(1.0)
-		var path := "res://data/enemies/%s.tres" % id
-		assert_bool(ResourceLoader.exists(path)).override_failure_message(path).is_true()
-		var e := load(path) as EnemyData
-		assert_bool(e.is_boss).override_failure_message(path).is_true()
-		assert_str(String(e.id)).is_equal(String(id))
-
-
-## 보통에서 apply = 대장 맞추기 곱만 (와키: 걷기·회복·쉬는 틈), 표를 비우면 그대로.
-func test_apply_uses_tune_then_level() -> void:
-	var n := SET.duplicate() as BossSpeedSet
-	n.pick = _lv("normal")
-	n.toggle_id = &""
-	BossSpeed.set_override = n
-	var v := BossSpeed.tune_of(WAKI)
-	assert_object(v).is_not_null()
-	var c := BossSpeed.apply(WAKI)
-	assert_float(c.move_speed).is_equal_approx(WAKI.move_speed * v.move_mult, 0.001)
-	var a0 := _attacks(WAKI)
-	var a1 := _attacks(c)
-	for i in a0.size():
-		assert_float(a1[i].recovery).is_equal_approx(a0[i].recovery * v.recovery_mult, 0.001)
-		assert_float(a1[i].cooldown).is_equal_approx(a0[i].cooldown * v.gap_mult, 0.001)
-		assert_float(a1[i].windup).is_equal_approx(a0[i].windup, 0.001)
-	BossSpeed.tune_override = BossTuneTable.new()
-	assert_object(BossSpeed.apply(WAKI)).is_same(WAKI)
