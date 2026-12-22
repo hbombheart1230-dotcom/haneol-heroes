@@ -274,3 +274,13 @@ func test_spit_leaves_an_opening() -> void:
 	var got := _swallowed(0)
 	assert_float((got[0] as Enemy).attack.hold_left).is_equal_approx(1.2, 0.05)
 	_free(got[0])
+
+
+## 삼킨 동안 몸 그림 값이 늘 멀쩡하다 (안 두드리면 NaN이 되어 대장이 사라지던 것).
+func test_belly_pose_is_finite() -> void:
+	var b := rig.boss(WAKI)
+	for last: float in [-INF, rig.now, rig.now - 0.1]:
+		b.set_meta(BossSwallow.BODY, [rig.now - 0.2, last])
+		assert_bool(BossSwallow.body(b).is_finite()).is_true()
+		assert_float(BossSwallow.body(b).y).is_between(1.0, 1.3)
+	b.remove_meta(BossSwallow.BODY)

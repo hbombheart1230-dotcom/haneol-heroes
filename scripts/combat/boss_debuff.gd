@@ -148,6 +148,11 @@ static func on_windup(e: Enemy) -> void:
 			e.set_meta(VIEW, BossSwallowView.make(e))
 
 
+## 치는 그림을 제가 그리는 디버프인가 (사슬·혀). 바닥은 대장의 치는 그림 그대로.
+static func own_art(d: EnemyAttackData) -> bool:
+	return d.debuff != null and d.debuff.kind != BossDebuffData.Kind.WET
+
+
 ## 쳤다 (EnemyActions.on_attack_result, 맞든 안 맞든): 바닥을 깔고, 안 맞았으면 그림이 헛나간다.
 static func on_result(e: Enemy, hit: bool) -> void:
 	var a := e.attack

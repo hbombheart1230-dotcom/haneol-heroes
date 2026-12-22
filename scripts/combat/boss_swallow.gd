@@ -80,4 +80,5 @@ static func body(e: Enemy) -> Vector2:
 	var swell := 0.13 * smoothstep(0.0, 0.16, now - float(m[0]))
 	var kick := now - float(m[1])
 	var shake := exp(-kick * 9.0) if kick >= 0.0 and kick < 1.0 else 0.0
-	return Vector2(0.09 * shake * sin(kick * 38.0) + 0.02 * sin(now * 19.0), 1.0 + swell + 0.09 * shake)
+	var tilt := 0.09 * shake * sin(kick * 38.0) if shake > 0.0 else 0.0  # 아직 안 두드렸으면 kick이 무한대 (sin이 NaN이 되어 몸이 사라졌다)
+	return Vector2(tilt + 0.02 * sin(now * 19.0), 1.0 + swell + 0.09 * shake)
