@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 기세 (12-11 무력화 중심 '가'): 큰 수를 아슬하게 피한 수(EVADED + 내닫기가 read_window 안) 3 → 짧은 휘청 (12-23: 그로기·금빛은 필살의 답으로만). 작은 수·늦은 내닫기는 안 셈.
-## 평소 피해 × 0.25, 그로기 × 3.0, 상한 30% (세 틀 모두).
+## 평소 피해 × 0.25, 그로기 × 1.5, 상한 20% (12-23, 세 틀 모두).
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 var BOSS: EnemyData = BossModePick.with_mode(preload("res://data/enemies/waegun_commander.tres"), preload("res://data/enemies/waki/mode_vfast.tres"))
@@ -43,8 +43,8 @@ func test_damage_numbers_all_frames() -> void:
 	for p in ["boss_frame", "boss_frame_fast", "boss_frame_vfast"]:
 		var f := load("res://data/combat/%s.tres" % p) as BossFrameData
 		assert_float(f.armor).is_equal(0.25)
-		assert_float(f.groggy_mult).is_equal(3.0)
-		assert_float(f.groggy_cap).is_equal(0.3)
+		assert_float(f.groggy_mult).is_equal(1.5)  # 12-23 사용자 '기꺾 12배는 너무 심해': 평소의 6배
+		assert_float(f.groggy_cap).is_equal(0.2)
 		assert_float(f.groggy_time).is_equal(3.2)
 		assert_int(f.momentum_stacks).is_equal(3)
 
