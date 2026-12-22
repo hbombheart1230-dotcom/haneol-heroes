@@ -28,6 +28,16 @@ func test_desired_follows_refresh_rate() -> void:
 	assert_int(FrameCap.desired(true, 60, 120.0)).is_equal(0)
 
 
+func test_once_capped_stays_capped_at_60_but_releases_at_90_or_above_130() -> void:
+	assert_int(FrameCap.desired(false, 60, 120.0, false)).is_equal(60)  # 120 → 묶음
+	assert_int(FrameCap.desired(false, 60, 60.0, true)).is_equal(60)  # 화면이 60으로 내려와도 유지
+	assert_int(FrameCap.desired(false, 60, 120.0, true)).is_equal(60)  # 다시 120
+	assert_int(FrameCap.desired(false, 60, 90.0, true)).is_equal(0)  # 90은 푼다
+	assert_int(FrameCap.desired(false, 60, 144.0, true)).is_equal(0)  # 130 위는 푼다
+	assert_int(FrameCap.desired(false, 60, 60.0, false)).is_equal(0)  # 처음부터 60이면 안 묶음
+	assert_int(FrameCap.desired(true, 60, 60.0, true)).is_equal(0)  # headless는 그대로
+
+
 func test_watch_node_attaches_and_is_cheap_headless() -> void:
 	var host: Node = auto_free(Node.new())
 	add_child(host)

@@ -16,24 +16,35 @@ static func wants(headless: bool, ticks: int, refresh_hz: float) -> bool:
 	return not headless and ticks == PhysicsCatchup.BASE_TICKS and refresh_hz >= MIN_HZ and refresh_hz <= MAX_HZ
 
 
-## 판 시작과 다시 볼 때: 120Hz 화면이면 그리기를 60으로 묶고, 120 언저리가 아니게 되면 풀어 준다 (값이 바뀔 때만 적용). 지금 묶여 있는지는 이 클래스가 안다.
+## 판 시작과 다시 볼 때: 120Hz 화면이면 그리기를 60으로 묶는다 (값이 바뀔 때만 적용). 지금 묶여 있는지는 이 클래스가 안다.
+## 한번 묶으면 화면이 60 언저리로 내려와도 풀지 않는다 — 적응형 화면(폴드 7)은 우리가 60으로 그리면 화면도 60으로 내려와, 풀면 다시 120으로 올라가 2초마다 오락가락한다. 60에서 60 상한은 해가 없다.
+## 푸는 것은 60으로 나눠지지 않는 값(약 70~99Hz)이나 130 위로 바뀔 때만.
 static var _on := false
 
-
-## 원하는 상한 (순수 계산): 묶을 판이면 CAP, 아니면 0(제한 없음).
-static func desired(headless: bool, ticks: int, refresh_hz: float) -> int:
-	return CAP if wants(headless, ticks, refresh_hz) else 0
+const KEEP_BELOW := 70.0  ## 이 아래(60 언저리)면 묶인 채 둔다
 
 
-## 화면이 바뀌었으면 상한을 맞춘다 (접었다 펴서 화면이 바뀌는 폴드, 처음 60으로 보고하다 나중에 120). 지금 묶여 있으면 참.
+## 원하는 상한 (순수 계산): 묶을 판이면 CAP, 묶여 있는 중이면 60 언저리에서는 그대로 CAP, 아니면 0(제한 없음).
+static func desired(headless: bool, ticks: int, refresh_hz: float, already_on: bool = false) -> int:
+	if wants(headless, ticks, refresh_hz):
+		return CAP
+	if already_on and not headless and ticks == PhysicsCatchup.BASE_TICKS and refresh_hz < KEEP_BELOW:
+		return CAP
+	return 0
+
+
+## 화면이 바뀌었으면 상한을 맞춘다 (접었다 펴서 화면이 바뀌는 폴드, 처음 60으로 보고 나중에 120). 지금 묶여 있으면 참.
 static func apply() -> bool:
-	var want := desired(DisplayServer.get_name() == "headless", Engine.physics_ticks_per_second, DisplayServer.screen_get_refresh_rate())
+	var hz := DisplayServer.screen_get_refresh_rate()
+	var want := desired(DisplayServer.get_name() == "headless", Engine.physics_ticks_per_second, hz, _on)
 	if want > 0 and not _on:
 		Engine.max_fps = want
 		_on = true
+		print("[HH framecap] 상한 %d 걸림 (화면 %.0fHz, %.1fs)" % [want, hz, Time.get_ticks_msec() / 1000.0])
 	elif want == 0 and _on:
 		Engine.max_fps = 0  # 우리가 묶은 것만 푼다 (남이 정한 상한은 건드리지 않는다)
 		_on = false
+		print("[HH framecap] 상한 풀림 (화면 %.0fHz, %.1fs)" % [hz, Time.get_ticks_msec() / 1000.0])
 	return _on
 
 
