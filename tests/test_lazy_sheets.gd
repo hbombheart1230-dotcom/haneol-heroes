@@ -54,7 +54,7 @@ func test_preload_collects_only_this_stage_enemies() -> void:
 		if d.sprite_sheet:
 			guests[d.sprite_sheet.resource_path] = true
 	for s: SpriteSheetSet in sheets:
-		if not guests.has(s.resource_path):
+		if not guests.has(s.resource_path) and not s.resource_path.contains("/ny_drum_signal/"):  # 북 신호수는 노량과 같은 몸 (왜군, 12-22)
 			assert_str(s.resource_path).contains("/waegun_")
 
 
