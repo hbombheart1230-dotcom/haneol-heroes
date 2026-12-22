@@ -16,10 +16,26 @@ static func wants(headless: bool, ticks: int, refresh_hz: float) -> bool:
 	return not headless and ticks == PhysicsCatchup.BASE_TICKS and refresh_hz >= MIN_HZ and refresh_hz <= MAX_HZ
 
 
-## 판 시작: 120Hz 화면이면 그리기를 60으로 묶는다 (넣으면 참).
+## 판 시작과 다시 볼 때: 120Hz 화면이면 그리기를 60으로 묶고, 120 언저리가 아니게 되면 풀어 준다 (값이 바뀔 때만 적용). 지금 묶여 있는지는 이 클래스가 안다.
+static var _on := false
+
+
+## 원하는 상한 (순수 계산): 묶을 판이면 CAP, 아니면 0(제한 없음).
+static func desired(headless: bool, ticks: int, refresh_hz: float) -> int:
+	return CAP if wants(headless, ticks, refresh_hz) else 0
+
+
+## 화면이 바뀌었으면 상한을 맞춘다 (접었다 펴서 화면이 바뀌는 폴드, 처음 60으로 보고하다 나중에 120). 지금 묶여 있으면 참.
 static func apply() -> bool:
-	var hz := DisplayServer.screen_get_refresh_rate()
-	if not wants(DisplayServer.get_name() == "headless", Engine.physics_ticks_per_second, hz):
-		return false
-	Engine.max_fps = CAP
-	return true
+	var want := desired(DisplayServer.get_name() == "headless", Engine.physics_ticks_per_second, DisplayServer.screen_get_refresh_rate())
+	if want > 0 and not _on:
+		Engine.max_fps = want
+		_on = true
+	elif want == 0 and _on:
+		Engine.max_fps = 0  # 우리가 묶은 것만 푼다 (남이 정한 상한은 건드리지 않는다)
+		_on = false
+	return _on
+
+
+static func is_on() -> bool:
+	return _on

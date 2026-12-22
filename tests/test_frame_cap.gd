@@ -19,3 +19,19 @@ func test_apply_does_nothing_headless() -> void:
 	var before := Engine.max_fps
 	assert_bool(FrameCap.apply()).is_false()
 	assert_int(Engine.max_fps).is_equal(before)
+
+
+func test_desired_follows_refresh_rate() -> void:
+	assert_int(FrameCap.desired(false, 60, 120.0)).is_equal(60)
+	assert_int(FrameCap.desired(false, 60, 60.0)).is_equal(0)  # 처음 60으로 보고 → 풀린 채
+	assert_int(FrameCap.desired(false, 60, 90.0)).is_equal(0)
+	assert_int(FrameCap.desired(true, 60, 120.0)).is_equal(0)
+
+
+func test_watch_node_attaches_and_is_cheap_headless() -> void:
+	var host: Node = auto_free(Node.new())
+	add_child(host)
+	var w := FrameCapWatch.attach(host)
+	assert_bool(w.get_parent() == host).is_true()
+	w._process(0.016)  # headless: 아무것도 안 묶는다
+	assert_bool(FrameCap.is_on()).is_false()
