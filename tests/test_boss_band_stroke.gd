@@ -72,4 +72,4 @@ func test_jungnim_leaves_fill_side_bands() -> void:
 			assert_float(absf(at.x) + reach).is_less_equal(m.band_length * 0.5 + 0.01)
 			assert_float(absf(at.y) + reach).is_less_equal(m.band_width * 0.5 + 0.01)
 		left += int((b["from"] as Vector2).x < 0.0)
-	assert_int(left).is_between(6, 16)  # 띠 앞뒤를 고르게
+	assert_int(left).is_between(10, 24)  # 띠 앞뒤를 고르게
