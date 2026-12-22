@@ -65,9 +65,28 @@ static func summon_clamp(en: Enemy, dmg: int) -> int:
 	return clampi(dmg, 0, maxi(floori(left / maxf(f.groggy_mult, 0.01)), 0))
 
 
-## 막는 상태 배율 (세운 것이 살아 있으면 guard_mult, 아니면 1).
+## 막는 상태 배율 (세운 것이 살아 있으면 guard_mult — guard_by_left가 있으면 남은 수로, 아니면 1).
 static func guard(e: Enemy, f: BossFrameData) -> float:
-	return f.guard_mult if f.guard_mult < 1.0 and guarded(e) else 1.0
+	if f.guard_mult >= 1.0 or not guarded(e):
+		return 1.0
+	return guard_for((e.get_meta(PLANTS, []) as Array).size(), f)
+
+
+## 순수: 남은 수 n의 막는 배율.
+static func guard_for(n: int, f: BossFrameData) -> float:
+	if n <= 0 or f.guard_mult >= 1.0:
+		return 1.0
+	if f.guard_by_left.is_empty():
+		return f.guard_mult
+	return f.guard_by_left[mini(n, f.guard_by_left.size() - 1)]
+
+
+## 막힘 글자·먹 튐 세기 0~1 (가장 센 막기 = 1, 12-22 남은 수로 약해짐).
+static func guard_strength(e: Enemy, f: BossFrameData) -> float:
+	var lo := f.guard_mult
+	for v in f.guard_by_left:
+		lo = minf(lo, v)
+	return clampf((1.0 - guard(e, f)) / maxf(1.0 - lo, 0.01), 0.0, 1.0)
 
 
 ## 이 우두머리가 세운 것이 하나라도 살아 있나. 죽은 것은 지운다.

@@ -24,7 +24,7 @@ static func tick(e: Enemy) -> void:
 		_tick_wake(e, a)
 	if a.veil_beyond > 0.0 or a.eat_summons_min > 0 or a.spread_px > 0.0 or a.dodge_counter:
 		AuraTricks.tick(e, a)
-	if a.field_slow_mult < 1.0 and MetaRef.valid(e.target) is Player:
+	if a.field_slow_mult < 1.0 and not e.has_meta(BossFlag.NO_SLOW) and MetaRef.valid(e.target) is Player:
 		var p := MetaRef.valid(e.target) as Player
 		if not p.is_dashing() and p.global_position.distance_to(e.global_position) <= a.radius:
 			p.slow_for(HOLD, a.field_slow_mult)
@@ -96,7 +96,7 @@ static func draw(e: Enemy) -> void:
 	if a and a.wake_attack and e.attack and e.attack.state == EnemyAttack.State.WINDUP and e.attack.data == a.wake_attack:
 		var k := e.attack.windup_ratio()  # 뿔나팔: 먹 고리가 둘레까지 퍼진다 (빨강 아님, 피해 없음)
 		InkPaint.ring(e, Vector2.ZERO, a.radius * (0.25 + 0.75 * k), Color(Ink.INK, 0.25 + 0.35 * k))
-	if a == null or a.field_slow_mult >= 1.0:
+	if a == null or a.field_slow_mult >= 1.0 or e.has_meta(BossFlag.NO_SLOW):
 		return
 	var st := InkUiStyle.default()  # 둘레(반지름)는 그대로, 겉모습만 먹 번짐 + 붓 고리
 	InkPaint.wash(e, Vector2.ZERO, a.radius, Color(Ink.INK, a.field_alpha * st.wash_alpha_mult))

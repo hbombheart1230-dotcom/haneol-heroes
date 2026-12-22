@@ -35,6 +35,10 @@ var boss_pilsal := 0
 var _bb_state := {}
 ## 광폭 뒤 몫 (12-22 광폭 전/후 간격·걷기): 싸움 초·예고 시작·걸은 거리·걸은 초. 광폭 전 = 전체 − 이것.
 var fz := {"s": 0.0, "win": 0, "walk": 0.0, "walk_s": 0.0}
+## 대장 체력 몫 (12-22 와키 싸움 길이): 최대 체력·영웅이 깎은 양, 못 깎는 초 (무적·막는 방패·먼 데 > FAR px)·무력화 초, 졸개 수 (틱 평균).
+const FAR := 500.0
+var bhp := {"max": 0, "dealt": 0, "invuln": 0.0, "guard": 0.0, "far": 0.0, "broken": 0.0, "adds": 0.0, "mult": 0.0, "broken_dealt": 0, "breaks": 0, "sweeps": 0}
+var _bhp_last := {}
 ## 대장 한 틱마다 하는 일 (state_of + 쉬는 중이면 막힌 문, 그 밖 'dash' 따라붙는 내닫기) 초.
 var boss_block := {}
 var touch_s := 0.0
@@ -116,6 +120,7 @@ func _tick() -> void:
 ## 대장 걸음·박자 셈: 예고·회복이 아닐 때 한 틱에 옮긴 거리 (밀림 포함, 순간이동 같은 큰 뜀은 뺌).
 func _boss(e: Enemy) -> void:
 	boss_s += 1.0 / 60.0
+	_hp(e)
 	var hot := e.has_meta(BossFrame.RETURNED)  # 광폭 무적이 끝나 빨라진 뒤
 	if hot:
 		fz["s"] = float(fz["s"]) + 1.0 / 60.0
@@ -144,6 +149,30 @@ func _boss(e: Enemy) -> void:
 		boss_win += 1
 		if hot:
 			fz["win"] = int(fz["win"]) + 1
+
+
+## 대장 체력 몫 한 틱.
+func _hp(e: Enemy) -> void:
+	var t := 1.0 / 60.0
+	bhp["max"] = maxi(int(bhp["max"]), e.health.max)
+	var cur := e.health.current
+	if _bhp_last.has(e) and cur < int(_bhp_last[e]):
+		bhp["dealt"] = int(bhp["dealt"]) + int(_bhp_last[e]) - cur
+		if BossBreak.broken(e):
+			bhp["broken_dealt"] = int(bhp["broken_dealt"]) + int(_bhp_last[e]) - cur
+	bhp["breaks"] = int(e.get_meta(BossBreak.COUNT, 0))
+	bhp["sweeps"] = int(e.get_meta(&"flag_sweep_count", 0))  # BossFlagSweep.COUNT (없는 가지에서도 돌게 이름으로)
+	_bhp_last[e] = cur
+	if e.phase_invuln > 0.0 or not e.health.damageable:
+		bhp["invuln"] = float(bhp["invuln"]) + t
+	elif GuardIcon.guarding(e):
+		bhp["guard"] = float(bhp["guard"]) + t
+	elif e.global_position.distance_to(_p.global_position) > FAR:
+		bhp["far"] = float(bhp["far"]) + t
+	if BossBreak.broken(e):
+		bhp["broken"] = float(bhp["broken"]) + t
+	bhp["adds"] = float(bhp["adds"]) + t * maxf(_tree.get_nodes_in_group(Enemy.GROUP).size() - 1, 0)
+	bhp["mult"] = float(bhp["mult"]) + t * e.damage_mult()
 
 
 ## 붙음 셈 (한 틱 = 1/60초 게임 시간).
@@ -216,8 +245,8 @@ func finish(label: String, miss: float, s: int) -> void:
 		_tree.physics_frame.disconnect(_step)
 	if is_instance_valid(_p) and _p.health.damaged.is_connected(_on_damaged):
 		_p.health.damaged.disconnect(_on_damaged)
-	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f touch %.1f win %d close_win %d block %s engage %s boss_s %.1f boss_walk_v %.1f boss_win %d boss_block %s boss_pilsal %d boss_fz %s" % [
-		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, touch_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts), boss_s, boss_walk / maxf(boss_walk_s, 0.001), boss_win, JSON.stringify(boss_block), boss_pilsal, JSON.stringify(_fz_line())])
+	print("[cmd-moves] %s miss %.2f seed %d on %s hits %d cmd %d rehit1 %d empty %d cmd_empty %d evaded %d countered %d acts %s close %.1f touch %.1f win %d close_win %d block %s engage %s boss_s %.1f boss_walk_v %.1f boss_win %d boss_block %s boss_pilsal %d boss_fz %s boss_hp %s" % [
+		label, miss, s, str(CommanderMoves.on()), hits, cmd, rehit1, empty, cmd_empty, evaded, countered, JSON.stringify(CommanderMovesActs.counts), close_s, touch_s, win, close_win, JSON.stringify(block), JSON.stringify(CommanderEngage.counts), boss_s, boss_walk / maxf(boss_walk_s, 0.001), boss_win, JSON.stringify(boss_block), boss_pilsal, JSON.stringify(_fz_line()), JSON.stringify(bhp)])
 
 
 ## boss_fz 줄: 광폭 뒤 몫 + 전체 걸은 초 (광폭 전 걷기 = (전체 걸음 − 뒤 걸음) / (전체 걸은 초 − 뒤 걸은 초)).

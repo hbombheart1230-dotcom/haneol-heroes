@@ -11,6 +11,8 @@ const FAST := 0.79
 const VFAST := 0.68
 const FRENZY := 0.75
 const TOL := 0.05
+## 광폭 비율: 예고가 긴 대장(갈다합·오시와케)은 기다림 곱이 덜 닿는다 (×0.90·×0.91).
+const FRENZY_TOL := 0.07
 
 
 func after_test() -> void:
@@ -81,5 +83,5 @@ func test_frenzy_interval_and_walk_ratio() -> void:
 		var walk0 := e.move_speed
 		BossFrame.on_frenzy_return(e, f)
 		print("[boss-tempo] %-22s frenzy interval x%.2f walk x%.2f" % [d.id, after / before, e.move_speed / walk0])
-		assert_float(after / before).override_failure_message("%s frenzy x%.2f" % [d.id, after / before]).is_between(FRENZY - TOL, FRENZY + TOL)
+		assert_float(after / before).override_failure_message("%s frenzy x%.2f" % [d.id, after / before]).is_between(FRENZY - FRENZY_TOL, FRENZY + FRENZY_TOL)
 		assert_float(e.move_speed / walk0).is_equal_approx(f.frenzy_speed_mult, 0.001)

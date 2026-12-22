@@ -80,6 +80,7 @@ check_cc_k = 20.0
 cc_cover = true
 plain_break_time = 1.0
 guard_mult = 0.2
+guard_by_left = PackedFloat32Array(1, 0.8, 0.5, 0.2)
 frenzy_at = 0.5
 frenzy_invuln = 2.0
 frenzy_hold_extra = 0.0
