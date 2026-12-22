@@ -70,6 +70,18 @@ static func active(e: Enemy) -> bool:
 	return b != null and b.state != State.WAIT
 
 
+## 필살을 끊으면 안 되는 동안인가: 답 창(기 모으기)부터 사슬 끝까지. 단계 넘김(BossPhases)과 광폭 갈아 끼우기(BossFrenzy)가 이동안 미룬다
+## (12-23: 창 0.2초에 66%를 넘으면 답을 못 본 채 접히고, 다시 걸린 필살은 답이 없었음).
+static func running(e: Enemy) -> bool:
+	var b := of(e)
+	return b != null and (b.state == State.RUN or b.state == State.FIGHT)
+
+
+## 미룬 단계·광폭은 필살이 끝난 뒤, 그 필살을 풀어 얻은 그로기까지 지난 뒤에.
+static func holds_back(e: Enemy) -> bool:
+	return running(e) or (e != null and is_instance_valid(e) and e.has_meta(BossFrame.GROGGY))
+
+
 ## 큰 기술 예고가 실제로 시작됐나 (외침만 하고 접힌 것은 아님 — 고정 거대형 물때 뒤집기).
 static func started(e: Enemy) -> bool:
 	var b := of(e)
@@ -269,7 +281,9 @@ func _abort(a: EnemyAttack, restore: bool) -> void:
 	BigBeatCueView.dismiss(boss)  # 접힌 필살의 푸는 법 글이 남지 않게 (늦은 타가 띄울 글보다 먼저)
 	if clock:
 		clock.give_back()  # 시작 못 한 필살은 다시 건다 (광폭 전에 연 것이 광폭 안에서 접히면 버림)
-	PilsalLateBlow.start(boss)  # 걸린 반드시 맞는 타는 굳힌 범위에 그래도 떨어진다 (걸어 도망 막음)
+	if restore or not BossPilsalAnswer.unjudged(boss):  # 답을 볼 틈도 없이 접힌 필살은 칼도 거둔다 (걸어 도망은 그대로 벌)
+		PilsalLateBlow.start(boss)  # 걸린 반드시 맞는 타는 굳힌 범위에 그래도 떨어진다 (걸어 도망 막음)
+	BossPilsalAnswer.give_back(boss)  # 다시 걸리는 것도 답이 있는 큰 필살로
 	BossPilsalAnswer.clear(boss)
 	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)
 	_skip()

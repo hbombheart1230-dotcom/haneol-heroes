@@ -36,8 +36,8 @@ static func on_damaged(e: Enemy) -> void:
 	if target != e.phase_index:
 		e.phase_index = target
 		var ph: BossPhaseData = e.data.phases[target - 1]
-		if BossStaging.of(e) and e.attack and (e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining()):
-			e.set_meta(PENDING, ph)  # 예고·회복·조합 중이면 끝까지 치게 두고 READY에서 넘긴다 (지옥 한산 막힘, 메인 결정 가)
+		if BossStaging.of(e) and e.attack and (e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining() or BossBigBeat.running(e)):
+			e.set_meta(PENDING, ph)  # 예고·회복·조합·필살(답 창부터) 중이면 끝까지 치게 두고 READY에서 넘긴다 (지옥 한산 막힘, 메인 결정 가)
 		else:
 			enter(e, ph)
 	BossFrenzy.check(e, frac)
@@ -52,7 +52,7 @@ static func tick(e: Enemy) -> void:
 	if e.health == null or e.health.is_dead():
 		e.remove_meta(PENDING)
 		return
-	if e.attack and (e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining()):
+	if e.attack and (e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining() or BossBigBeat.holds_back(e)):
 		return
 	var ph := e.get_meta(PENDING) as BossPhaseData
 	e.remove_meta(PENDING)

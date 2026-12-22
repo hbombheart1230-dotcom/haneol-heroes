@@ -298,6 +298,21 @@ static func hold_back(e: Enemy, seconds: float) -> void:
 		e.attack.hold_cue(seconds)
 
 
+## 답을 아직 못 본 큰 필살인가 (답 창이 열려 있거나, 시마즈처럼 마지막 칼 앞에서야 답하는 것).
+static func unjudged(e: Enemy) -> bool:
+	return not e.has_meta(SMALL) and (answering(e) or PilsalCounterAnswer.on(e))
+
+
+## 답을 못 본 채 접혔다 (BossBigBeat._abort): 큰 필살로 센 것을 되돌려, 다시 걸리면 또 답이 있는 큰 필살이 되게.
+static func give_back(e: Enemy) -> void:
+	if not unjudged(e):
+		return
+	var n := int(e.get_meta(BossBigBeat.COUNT, 0))
+	if n > 1:
+		e.remove_meta(BIG_FRENZY)  # 첫 필살이 아닌데 컸다 = 광폭 몫
+	e.set_meta(BossBigBeat.COUNT, maxi(n - 1, 0))
+
+
 ## 답 실패 (답 창 끝 · 셈 실패): 마지막 칼이 반드시 맞는다 (틀이 허락할 때). 화면 어둠은 필살 하늘.
 static func fail(e: Enemy) -> void:
 	var f := BossFrame.of(e)
