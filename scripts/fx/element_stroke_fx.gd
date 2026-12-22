@@ -55,9 +55,15 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 				fx.tex = d.echo_tex
 		fx.side = p_side
 		fx.width = d.width_at(tier) * size_k * (1.0 if i == 0 else pow(d.echo_width_k, i))
+		if d.fit_edge:
+			fx.width = minf(fx.width, p_radius * 0.5 / maxf(d.grow, 1.0))
+			fx.radius = p_radius - fx.width * maxf(d.grow, 1.0) * 0.5
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5
+		if d.under_bodies:
+			fx.z_as_relative = false
+			fx.z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
 		parent.add_child(fx)
 		fx.global_position = origin
 		fx._attach()
