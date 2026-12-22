@@ -141,7 +141,7 @@ static func _open(e: Enemy, d: PilsalAnswerData, label: String, list: Array[Enem
 	if d.hint != "" and n < d.hint_times:
 		e.set_meta(HINTS, n + 1)
 		e.set_meta(HINT_NOW, true)
-	_top_text(e, d, list.size(), win)
+	_top_text(e, d, list.size() + PilsalSequence.more(e), win)
 	return win
 
 
