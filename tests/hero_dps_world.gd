@@ -104,3 +104,21 @@ static func script_methods(cache: Dictionary, c: Node) -> Array:
 			names[m["name"]] = true
 		cache[s] = [names.has("_physics_process"), names.has("_process")]
 	return cache[s]
+
+
+## 물리 프레임 문 (12-22 실제 판 견주기에서 찾음): 순신 해룡참 '한 마무리에 한 번' 문은 Engine.get_physics_frames 차이로 연다
+## (haeryong_skill.gd:60 storm_blades·:80 counter_follow, FOLLOW_GAP_FRAMES). 손 틀은 판 내내 엔진 프레임이 안 늘어 문이 한 번만 열렸다
+## (실제 판 대비 순신 −39%). 손 틀 프레임으로 FOLLOW_GAP_FRAMES가 지나면 표시를 지워 게임처럼 다시 열리게 한다.
+const FRAME_GATES := [&"yi_follow_frame", &"yi_storm_frame"]
+
+
+static func frame_gates(rig, p: Node) -> void:
+	rig.frame += 1
+	for k: StringName in FRAME_GATES:
+		if not p.has_meta(k):
+			rig.gates.erase(k)
+		elif not rig.gates.has(k):
+			rig.gates[k] = rig.frame
+		elif rig.frame - int(rig.gates[k]) >= HaeryongSkill.FOLLOW_GAP_FRAMES:
+			p.remove_meta(k)
+			rig.gates.erase(k)
