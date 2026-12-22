@@ -278,7 +278,8 @@ func test_swings_keep_their_tell_in_frenzy() -> void:
 func test_thrust_starts_and_hits_only_its_lane() -> void:
 	var e := _boss()
 	e.set_physics_process(false)
-	var p: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+	var p: Player = auto_free(Player.new())
+	p.hero = load("res://data/heroes/yi_sun_sin.tres")
 	add_child(p)
 	p.set_physics_process(false)
 	e.global_position = Vector2.ZERO

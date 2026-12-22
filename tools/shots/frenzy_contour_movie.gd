@@ -45,12 +45,14 @@ func _run() -> void:
 		await _frame(sp, e, p, false)
 	e.phase_index = e.data.phases.size()
 	e.health.current = int(e.health.max * 0.45)
+	e.attack.cancel()  # 준비 때여야 외침이 바로 (예고 중이면 첫 타 뒤로 미뤄져 평타 장면에 겹쳤다)
+	e.attack._chained = false
 	BossFrenzy.check(e, 0.45)
 	e.attack.hold_left = 0.0
 	var tail := 0
 	for i in 1200:  # 외침이 끝나고 고리도 사라질 때까지
 		await _frame(sp, e, p, false)
-		tail = 0 if BossFrenzyRoar.roaring(e) else tail + 1
+		tail = 0 if BossFrenzyRoar.roaring(e) or e.has_meta(BossFrenzy.PENDING) else tail + 1
 		if tail > 80:
 			break
 	for n in get_nodes_in_group(StageHazards.GROUP):
