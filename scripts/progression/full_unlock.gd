@@ -21,13 +21,15 @@ static func rules() -> FullUnlockRules:
 
 
 static func owned() -> bool:
+	if PurchaseLockTest.on():  # 시험 구매는 따로 (진짜 기록과 섞지 않는다)
+		return GameSettings.test_bought
 	return GameSettings.full_unlocked
 
 
 ## 잠금이 지금 걸려 있나: 규칙을 켰고 아직 안 샀다.
 static func enforcing() -> bool:
 	var r := rules()
-	return r != null and r.enabled and not owned()
+	return r != null and (r.enabled or PurchaseLockTest.on()) and not owned()
 
 
 static func slot_locked(hero_id: StringName, slot_index: int) -> bool:
@@ -45,7 +47,10 @@ static func expedition_locked() -> bool:
 ## 이 난이도가 사면 바로 열리는지 (산 것으로 치고 원래 조건을 본다). 구매 창을 띄울지 정할 때.
 static func would_open(e: DifficultyData, hero: HeroData, owner: HeroData, progress: CampaignProgress) -> bool:
 	var was := GameSettings.full_unlocked
+	var was_test := GameSettings.test_bought
 	GameSettings.full_unlocked = true
+	GameSettings.test_bought = true
 	var ok := DifficultyUnlock.is_open(e, hero, owner, progress)
 	GameSettings.full_unlocked = was
+	GameSettings.test_bought = was_test
 	return ok

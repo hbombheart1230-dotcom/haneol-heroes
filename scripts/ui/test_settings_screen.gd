@@ -41,8 +41,8 @@ func _vp() -> Vector2:
 	return size if size.x > 0.0 else get_viewport_rect().size
 
 
-## 줄 수: 모두 열기 1 + 후보.
-const FIXED := 1
+## 줄 수: 모두 열기 · 구매 잠금 2 + 후보.
+const FIXED := 2
 
 
 func row_count() -> int:
@@ -70,14 +70,18 @@ func close_rect() -> Rect2:
 
 
 func label_of(i: int) -> String:
-	if i < FIXED:
+	if i == 0:
 		return "모두 열기 (영웅·전장·난이도)"
+	if i == 1:
+		return "구매 잠금 켜기 (가짜 구매)"
 	return String(TestToggles.items()[i - FIXED].get("label", ""))
 
 
 func value_of(i: int) -> String:
-	if i < FIXED:
+	if i == 0:
 		return "켬" if GameSettings.test_open_all else "끔"
+	if i == 1:
+		return PurchaseLockTest.value_text()
 	var it: Dictionary = TestToggles.items()[i - FIXED]
 	return TestToggles.value_text(it, TestToggles.chosen(it))
 
@@ -86,6 +90,8 @@ func press(i: int) -> void:
 	if i == 0:
 		GameSettings.test_open_all = not GameSettings.test_open_all  # 기록은 그대로, 열림 판정만 (OpenAll)
 		GameSettings.save_settings()
+	elif i == 1:
+		PurchaseLockTest.toggle()
 	else:
 		TestToggles.cycle(TestToggles.items()[i - FIXED])
 	queue_redraw()
