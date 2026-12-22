@@ -38,6 +38,9 @@ func test_every_flanked_commander_has_a_band_picture() -> void:
 	assert_bool(fl.band_fx).is_false()  # 그림이 정해질 때까지 끔 (12-22: 붓 획 줄이 빗살처럼 보임)
 	for id: String in FLANKED:
 		var d := _e(id)
+		if id == "noryang_shimazu":  # 12-23: 제 그림(불티)만 다르고 판정·예고 값은 공용과 같다
+			_same_but_picture(d.boss_feel.lane_flanks, fl)
+			continue
 		assert_object(d.boss_feel.lane_flanks).override_failure_message(id).is_same(fl)
 		var v := BandMarkFx.pick(d.attack_fx)
 		assert_object(v).override_failure_message(id).is_not_null()
@@ -108,3 +111,14 @@ func test_only_harmless_calls_become_signals() -> void:
 	var p := BossCallFx.plan(Vector2(5, 6), Vector2.RIGHT, 40.0)
 	assert_vector(p["pos"] as Vector2).is_equal(Vector2(5, 6))
 	assert_float(float(p["fit"])).is_equal(60.0)
+
+
+func _same_but_picture(own: BossMarkData, fl: BossMarkData) -> void:
+	for pr in fl.get_property_list():
+		var n: String = pr["name"]
+		if pr["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and pr["usage"] & PROPERTY_USAGE_STORAGE \
+				and n != "band_fx" and not n.begins_with("scatter_"):
+			assert_that(own.get(n)).override_failure_message("시마즈 양옆 띠 %s" % n).is_equal(fl.get(n))
+	assert_bool(own.band_fx).is_true()
+	assert_object(own.scatter_tex).is_not_null()
+	assert_object(own.top_vfx).is_null()
