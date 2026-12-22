@@ -131,7 +131,7 @@ static func _hurt(amount: int) -> void:
 	if _boss_t0 >= 0.0:
 		_c["hits_fz" if _frenzy else "hits_pre"] += 1
 	_c["last_hit"] = name
-	BotFloorLog.on_hit(_player, name, amount, _boss, _frenzy, _bot != null and _bot.floor_bot.target != null)
+	BotFloorLog.on_hit(_player, name, amount, _boss if is_instance_valid(_boss) else null, _frenzy, _bot != null and _bot.floor_bot.target != null)
 	_a(name)["hit"] += 1
 	_a(name)["dmg"] += amount
 

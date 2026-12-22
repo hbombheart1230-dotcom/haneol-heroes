@@ -48,7 +48,7 @@ static func tick(bot: StageSim, boss: Enemy, dt: float) -> void:
 
 
 ## 맞은 순간 (BotMetrics._hurt): 원인 이름·피해·대장까지 거리·광폭 뒤인가.
-static func on_hit(bot_player: Player, name: String, amount: int, boss: Enemy, frenzy: bool, escaping: bool) -> void:
+static func on_hit(bot_player: Player, name: String, amount: int, boss: Variant, frenzy: bool, escaping: bool) -> void:
 	if c.is_empty() or bot_player == null or not bot_player.is_inside_tree():
 		return
 	if not hit.has(name):
@@ -56,7 +56,7 @@ static func on_hit(bot_player: Player, name: String, amount: int, boss: Enemy, f
 	var h: Dictionary = hit[name]
 	h["n"] += 1
 	h["dmg"] += amount
-	h["dist"] += bot_player.global_position.distance_to(boss.global_position) if is_instance_valid(boss) else 0.0
+	h["dist"] += bot_player.global_position.distance_to((boss as Enemy).global_position) if boss != null else 0.0
 	h["fz"] += 1 if frenzy else 0
 	h["in"] += 1 if SimFloor.danger(bot_player.get_tree(), bot_player.global_position, bot_player.body_radius) else 0
 	h["esc"] += 1 if escaping else 0
