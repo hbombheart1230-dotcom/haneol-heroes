@@ -190,9 +190,13 @@ static func no_dash_held(e: Enemy) -> bool:
 	return b != null and b._no_dash()
 
 
+static func _dash_empty(b: Enemy) -> bool:
+	var p := MetaRef.valid(b.target) as Player
+	return p != null and p.dash != null and p.dash.charges <= 0
+
+
 func _no_dash() -> bool:
-	var p := MetaRef.valid(enemy.target) as Player
-	if data.frenzy_no_dash_wait <= 0.0 or not frenzy() or p == null or p.dash == null or p.dash.charges > 0:
+	if data.frenzy_no_dash_wait <= 0.0 or not frenzy() or not _dash_empty(enemy):
 		return false
 	var a := enemy.attack
 	if _dry_serial != a.windup_serial:
@@ -212,6 +216,8 @@ static func frees_trash(b: Enemy, e: Enemy) -> bool:
 	var c := of(b)
 	if c == null or not c.data.frenzy_trash_free or not c.frenzy() or e.data == null:
 		return false
+	if _dash_empty(b):
+		return false  # 영웅 내닫기 칸이 0: 졸병은 다시 숨죽인다 (걸어서 못 나가는데 덧붙이지 않게)
 	return e.data.boss_feel == null and not e.data.is_elite and not BossBigBeat.active(b)
 
 

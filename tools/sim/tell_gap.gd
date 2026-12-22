@@ -80,13 +80,16 @@ func tick(list: Array, p: Player, dt: float) -> void:
 	_was = a0.state
 	var fresh := false
 	var tells: Array = []
+	var started: Array = []
 	for e: Enemy in list:
 		if e.attack == null:
 			continue
 		var id := e.get_instance_id()
 		if e.attack.state == EnemyAttack.State.WINDUP and not e.attack.is_shoot():
 			tells.append(e.attack)
-			fresh = fresh or int(_serials.get(id, -1)) != e.attack.windup_serial
+			if int(_serials.get(id, -1)) != e.attack.windup_serial:
+				fresh = true
+				started.append(e.attack)
 			_serials[id] = e.attack.windup_serial
 	if not fresh:
 		return
@@ -95,7 +98,12 @@ func tick(list: Array, p: Player, dt: float) -> void:
 		here += int(a.contains(p.global_position))
 	if here == 0:
 		return
-	(rows[key] as Array).append([here, walk_slack(tells, p), dash_ok(tells, p), p.dash.charges, tells.size()])
+	var slack := walk_slack(tells, p)
+	if slack < 0.0 and p.dash.charges <= 0:  # 내닫기 칸 없이 막힘: 누가 새로 겨눴나
+		for a: EnemyAttack in started:
+			var w := "막힘 %s%s %s" % ["대장" if a == boss.attack else "딴적", " 이어치기" if a.is_chain_hit() else "", a.data.move_name if a.data.move_name != "" else ("평타" if a.data.has_meta(&"commander_basic") else str(a.data.resource_name))]
+			skips[key][w] = int(skips[key].get(w, 0)) + 1
+	(rows[key] as Array).append([here, slack, dash_ok(tells, p), p.dash.charges, tells.size()])
 
 
 static func _why(b: Enemy, p: Player) -> String:
