@@ -20,5 +20,5 @@ target_z = 6
 payoff_color = Color(0.86, 0.95, 1, 0.95)
 ring_mult = 1.15
 ring_px = 46.0
-time = 5.0
+time = 4.5
 hint = "도장을 깨라"
