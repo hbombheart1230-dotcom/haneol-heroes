@@ -253,8 +253,8 @@ func test_ring_art_ends_with_damage() -> void:
 	assert_float(d.art_time()).is_less(d.every)
 
 
-## 평타 둘 = 부채 하나 + 찌르기 띠 하나 (12-22 사용자): 답이 다르게 (물러나기 / 옆으로). 찌르기 여유는 순신 .12초.
-func test_one_fan_and_one_thrust() -> void:
+## 평타 둘 = 부채 하나 + 곧게 내려베는 띠 하나 (12-22 사용자): 답이 다르게 (물러나기 / 옆으로). 띠 여유는 순신 .12초.
+func test_one_fan_and_one_lane() -> void:
 	var sw := _row().swings
 	assert_int(sw.size()).is_equal(2)
 	assert_int(sw[0].kind).is_equal(EnemyAttackData.Kind.CONE)
@@ -274,8 +274,8 @@ func test_swings_keep_their_tell_in_frenzy() -> void:
 		assert_object(BossFrenzySwap.live(e, s)).is_same(s)
 
 
-## 찌르기가 게임의 시작 문(거리·쉼·동시 상한)을 지나 겨누고, 끝나면 띠 앞의 영웅은 맞고 옆으로 60px 비킨 영웅은 안 맞는다.
-func test_thrust_starts_and_hits_only_its_lane() -> void:
+## 내려베기가 게임의 시작 문(거리·쉼·동시 상한)을 지나 겨누고, 끝나면 띠 앞의 영웅은 맞고 옆으로 60px 비킨 영웅은 안 맞는다.
+func test_lane_cut_starts_and_hits_only_its_lane() -> void:
 	var e := _boss()
 	e.set_physics_process(false)
 	var p: Player = auto_free(Player.new())
