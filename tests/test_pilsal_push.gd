@@ -83,6 +83,18 @@ func test_pushed_far_on_phone_and_fold() -> void:
 		assert_float(least).override_failure_message("%s" % vp).is_greater_equal(350.0)
 
 
+## 단단한 소품(항아리)이 밀 길에 있으면 비켜서 민다 (12-22 재기: 항아리에 걸려 64px만 밀리던 판).
+func test_push_goes_around_a_jar() -> void:
+	var s := PilsalPushPlan.Space.new()
+	s.boss = Vector2(0, -300)
+	s.boss_r = BOSS_R
+	s.rocks = PackedVector3Array([Vector3(0, 90, 30)])
+	assert_float(PilsalPushPlan.room(Vector2.ZERO, Vector2.DOWN, 420.0, s)).is_less(60.0)
+	var b := PilsalPushPlan.best_dir(Vector2.ZERO, Vector2.DOWN, 420.0, s)
+	assert_float(float(b["room"])).is_equal(420.0)
+	assert_float(absf(float(b["turn"]))).is_less_equal(45.0)
+
+
 ## 실제 이동: 피해·무적 없이 380 + 40px, 조작은 0.35초 안에 돌아온다.
 func _push(frames: int) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -147,8 +159,9 @@ func test_dash_pressed_while_pushed_comes_out_after() -> void:
 ## 벽: 막히면 거기서 끝, 튕기지 않는다.
 func test_wall_stops_without_bounce() -> void:
 	_throw(Vector2.RIGHT)
-	var v := player.compute_velocity(DT)
-	player.hinder.blast.after_move(Vector2.ZERO, v * DT)
+	for i in HeroBlast.BLOCKED_MAX:
+		var v := player.compute_velocity(DT)
+		player.hinder.blast.after_move(Vector2.ZERO, v * DT)
 	assert_bool(player.hinder.blast.pushing()).is_false()
 	assert_vector(player.compute_velocity(DT)).is_equal(Vector2.ZERO)
 	assert_int(player.knock.walls).is_equal(0)

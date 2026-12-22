@@ -6,6 +6,7 @@ extends RefCounted
 ## 내닫는 중(또는 우두머리 강타에 날아가는 중)에 걸리면 그것이 끝나는 때 시작한다 — 무적 내닫기로 지워지지 않게.
 ## HeroKnock을 쓰지 않는 이유: 그쪽은 무적·쓰러짐·벽 튕김·길의 적 타격이 한 몸이라 여기선 다 빼야 한다.
 
+const BLOCKED_MAX := 3  ## 이만큼 잇달아 막혀야 벽 (둥근 소품을 스치는 한두 틱에 밀기가 끝나지 않게)
 const PENDING_MAX := 1.0  ## 이 안에 시작 못 하면 버린다 (오래 쓰러져 있던 뒤 뜬금없이 밀리지 않게)
 
 enum Phase { NONE, PENDING, PUSH, SLIDE }
@@ -22,6 +23,7 @@ var _slide_px := 0.0
 var _slide_time := 0.1
 var _t := 0.0
 var _dash: Variant = null
+var _blocked := 0
 
 
 func start(toward: Vector2, px: float, time: float, slide_px: float, slide_time: float) -> void:
@@ -34,6 +36,7 @@ func start(toward: Vector2, px: float, time: float, slide_px: float, slide_time:
 	_slide_time = maxf(slide_time, 0.02)
 	_t = 0.0
 	_dash = null
+	_blocked = 0
 	moved = 0.0
 	phase = Phase.PENDING
 
@@ -82,13 +85,14 @@ static func _ease(u: float) -> float:
 	return 1.0 - (1.0 - u) * (1.0 - u)
 
 
-## 움직인 뒤: 가려던 만큼의 0.4배도 못 갔으면 (벽·전장 끝) 거기서 끝. 튕기지 않는다.
+## 움직인 뒤: 가려던 만큼의 0.4배도 못 간 것이 이어지면 (벽·전장 끝) 거기서 끝. 튕기지 않는다.
 func after_move(went: Vector2, want: Vector2) -> void:
 	if phase != Phase.PUSH and phase != Phase.SLIDE:
 		return
 	moved += went.dot(dir)
 	var along := want.dot(dir)
-	if along > 1.0 and went.dot(dir) < along * 0.4:
+	_blocked = _blocked + 1 if along > 1.0 and went.dot(dir) < along * 0.4 else 0
+	if _blocked >= BLOCKED_MAX:
 		phase = Phase.NONE
 
 

@@ -19,7 +19,7 @@ func _run() -> void:
 			continue
 		for screen: Vector2i in [Vector2i(720, 1280), Vector2i(1170, 1280)]:
 			root.size = screen
-			for spot: Vector2 in [Vector2(0, 230), Vector2(-230, 60)]:
+			for spot: Vector2 in [Vector2(0, 230), Vector2(-230, 60), Vector2(160, -240)]:
 				for mode in 3:
 					for plan: Array in [[0, true], [1, true], [0, false]]:
 						var r := ChainRun.new()
