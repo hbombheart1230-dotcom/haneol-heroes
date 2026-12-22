@@ -7,7 +7,7 @@ const BOSS := preload("res://data/enemies/waegun_commander.tres")
 
 
 func after_test() -> void:
-	GameTime.clock = Callable()
+	EnemyAttack.clock = Callable()
 
 
 func _boss() -> Enemy:
@@ -21,7 +21,7 @@ func _boss() -> Enemy:
 func test_body_brightens_only_while_the_window_is_open() -> void:
 	var e := _boss()
 	var now := [0.0]
-	GameTime.clock = func() -> float: return now[0]
+	EnemyAttack.clock = func() -> float: return now[0]
 	assert_object(BossCounter.glow(e)).is_equal(Color.WHITE)
 	BossCounter.flash(e, 0.5)
 	assert_object(BossCounter.glow(e)).is_equal(BossCounter.DATA.body_glow)
