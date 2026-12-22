@@ -70,6 +70,14 @@ func _kill_targets(b: Enemy) -> bool:
 	return any
 
 
+## 대장과 남은 것을 바로 치운다 (다음 대장이 빈 전장에서 시작하게 — 갈다합은 둘레가 조용해야 필살을 건다).
+func _drop(_b: Enemy) -> void:
+	for c in sp.get_children():
+		if c is Enemy or c is EnemyArrow or c is BossMark or c is FuseBlast:
+			c.free()
+	EnemyAttack.active_windups = 0
+
+
 func _step(b: Enemy, bb: BossBigBeat) -> void:
 	b._physics_process(DT)
 	BossBreak.tick(b, DT)
@@ -90,9 +98,13 @@ func _gap(d: EnemyData) -> float:
 	var bb := BossBigBeat.attach(b, d.boss_feel.big_beat)
 	bb.clock.pending = true
 	bb.left = 0.0
-	bb.tick(DT)
+	for i in 60:  # 걸릴 때까지 (갈다합은 조용해지기를 잠깐 기다릴 수 있음)
+		bb.tick(DT)
+		now += DT
+		if BossPilsalAnswer.answering(b):
+			break
 	if not BossPilsalAnswer.answering(b):
-		b.queue_free()
+		_drop(b)
 		return -1.0
 	_solve(b)
 	var t := 0.0
@@ -115,22 +127,25 @@ func _gap(d: EnemyData) -> float:
 	while gap < 10.0 and b.attack.state != EnemyAttack.State.WINDUP:
 		_step(b, bb)
 		gap += DT
-	b.queue_free()
+	_drop(b)
 	return maxf(gap - cool, 0.0) if gap < 10.0 else 99.0
 
 
 func test_boss_fights_again_soon_after_an_early_solve() -> void:
 	var seen := 0
 	var late := PackedStringArray()
+	var skipped := PackedStringArray()
 	for d in _bosses():
 		var g := _gap(d)
 		print("[early-solve] %s 답 %d 창 %.1f초: 그로기 뒤 남은 멈춤 %.2f · 밀쳐내기 뒤 멍 %.2f초" % [d.id, d.boss_feel.frame.pilsal_answer.kind, d.boss_feel.frame.pilsal_answer.time, _held, g])
 		if g < 0.0:
+			skipped.append(String(d.id))
 			continue
 		seen += 1
 		if g > SOON or _held > 0.1:
 			late.append("%s 멈춤 %.2f 멍 %.2f초" % [d.id, _held, g])
 	assert_int(seen).is_greater_equal(6)  # 실제로 훑었는지
+	assert_array(skipped).override_failure_message("답 창이 안 열려 못 잰 대장: %s" % ", ".join(skipped)).is_empty()
 	assert_array(late).override_failure_message("그로기 뒤 멍한 대장: %s" % ", ".join(late)).is_empty()
 
 

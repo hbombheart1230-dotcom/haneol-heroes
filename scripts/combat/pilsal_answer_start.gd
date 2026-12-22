@@ -1,0 +1,75 @@
+class_name PilsalAnswerStart
+extends RefCounted
+## 필살 답 세우기 (BossPilsalAnswer.start에서 나눔 12-23): 답 종류마다 물체·판정을 세우고 답 창을 연다. 새 답은 여기에 갈래 하나.
+
+
+## 큰 필살이 걸렸다: 세우고 창 길이(초)를 돌려준다. 세울 수 없으면 0.
+static func begin(e: Enemy, d: PilsalAnswerData, sp: EnemySpawner, label: String) -> float:
+	var list: Array[Enemy] = []
+	if d.kind == PilsalAnswerData.Kind.COUNTER:  # 시마즈 돌진 반격 (12-20): 처음부터 반드시 맞음, 닿기 직전 반격 (PilsalCounterAnswer)
+		return PilsalCounterAnswer.start(e, d)
+	if d.kind == PilsalAnswerData.Kind.STAMP:  # 묵포공: 둘레 두루마리에 낙관 (12-22)
+		PilsalStampAnswer.start(e, d)
+		return BossPilsalAnswer.open_window(e, d, label, list)
+	if d.kind == PilsalAnswerData.Kind.LURE:  # 죽림공: 굵은 대숲 뒤로 (12-22)
+		var win := BossPilsalAnswer.open_window(e, d, label, list)
+		PilsalLureAnswer.start(e, d, win)
+		return win
+	if d.kind == PilsalAnswerData.Kind.LOB:  # 오이당: 빈 자리에 떨어지는 침 (12-22)
+		PilsalLobAnswer.start(e, d)
+		return BossPilsalAnswer.open_window(e, d, label, list)
+	if d.kind == PilsalAnswerData.Kind.REFLECT:  # 세울 것 없음: 탄을 쏜다 (tick)
+		e.set_meta(BossPilsalAnswer.SHOTS_LEFT, d.count)
+		e.set_meta(BossPilsalAnswer.NEXT_SHOT, EnemyAttack.now_sec() + d.shot_first)
+		e.remove_meta(BossPilsalAnswer.REFLECTED)
+		return BossPilsalAnswer.open_window(e, d, label, list)
+	if d.kind == PilsalAnswerData.Kind.BANNERS:  # 와키: 꽂혀 있는 군기가 답 물체 (없으면 필살이 시작되지 않음 — BossFlag.pilsal_blocked)
+		list = BossFlag.live(e)
+		if list.is_empty():
+			return 0.0
+		AnswerMark.ensure(e)  # 공용 답 표식: 산 군기 모두 (12-18 메인)
+		return BossPilsalAnswer.open_window(e, d, label, list)
+	if PilsalSpecialAnswer.is_special(d):  # 올가미 감기 (갈로한 12-22): 세울 물체 없음
+		PilsalSpecialAnswer.start(e, d)
+		return BossPilsalAnswer.open_window(e, d, label, list)
+	if PilsalHookAnswer.is_hook(d):  # hook_at초에 갈고리, 비켜서면 사슬이 답 물체 (PilsalHookAnswer)
+		PilsalHookAnswer.start(e, d)
+		return BossPilsalAnswer.open_window(e, d, label, list)
+	var hero := MetaRef.valid(e.target) as Player
+	if d.one_by_one and hero:  # 하나씩, 깨면 반대편에 다음 것 (모용희 도장 12-22)
+		list = PilsalSequence.start(e, d, sp, hero)
+	else:
+		for at in BossPilsalAnswer.spots(d, e, sp):
+			var w := sp.spawn_at(d.target, at)
+			if w:
+				dress(e, w, d)
+				list.append(w)
+	if list.is_empty():
+		return 0.0
+	var stood := PackedVector2Array()
+	for w in list:
+		stood.append(w.global_position)
+		if d.horn_calls:
+			PilsalHornView.make(w, e)
+	e.set_meta(PilsalFinishRush.SPOTS, stood)
+	if d.mark_targets:
+		AnswerMark.ensure(e)  # 공용 답 표식: 답 물체마다 (시마즈 북수·소다 화약통 12-18 메인)
+	return BossPilsalAnswer.open_window(e, d, label, list)
+
+
+## 세운 답 물체 w에 규칙을 입힌다: 그룹 · 타 수·번지는 불·터짐 (소다) · 치는 시간·곁에서만 (PilsalChainGauge) · 부서진 자리 기억 · 남은 수 글.
+static func dress(e: Enemy, w: Enemy, d: PilsalAnswerData) -> void:
+	w.add_to_group(BossPilsalAnswer.GROUP)
+	PilsalTargetRules.attach(w, d, e.difficulty_mode)
+	var p := MetaRef.valid(e.target) as Player
+	if p:
+		PilsalChainGauge.attach(w, d, p)
+	var er: WeakRef = weakref(e)
+	var wr: WeakRef = weakref(w)
+	w.health.died.connect(func(_n: Node) -> void:
+		var be := er.get_ref() as Enemy
+		var bw := wr.get_ref() as Enemy
+		if be and bw:
+			PilsalPayoff.note(be, bw.global_position)
+		if d.count_text != "":  # 쓰러질 때마다 남은 수 글 (시마즈 북수 12-18)
+			BossPilsalAnswer.recount_ref.call_deferred(er))

@@ -1,10 +1,13 @@
 [gd_resource type="Resource" script_class="BossFrameData" format=3]
 
+; 12-22: 3초 셈 막대 대신 제 답 (대숲에 낫 박기 jungnim_bamboo). 못 하면 마지막 낫이 반드시 맞고, 굳은 원 밖으로 내달으면 살기만.
+
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
 [ext_resource type="Resource" path="res://data/combat/jungnim_calls.tres" id="11_calls"]
+[ext_resource type="Resource" path="res://data/combat/pilsal_answer/jungnim_bamboo.tres" id="pa_answer"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -37,7 +40,7 @@ big_hit_frac = 0.32
 read_level = 1
 read_window = 1.0
 read_slack = 0.1
-read_min_windup = 0.4
+read_min_windup = 0.45
 brace = SubResource("Brace_boss")
 gap_mult = 0.85
 chain_min_tell = 0.45
@@ -51,7 +54,7 @@ pilsal_repeat = 27.0
 pilsal_frenzy_line = 0.15
 pilsal_hit_frac = 0.34
 pilsal_final_windup = 1.8
-check_time = 3.0
+check_time = 0.0
 check_armor = 0.4
 check_k = Dictionary[StringName, float]({
 &"gwanggaeto": 22.0,
@@ -97,3 +100,6 @@ frenzy_speed_mult = 1.15
 control_grace = 0.6
 control_grace_windup = 0.8
 crowd_wait_big = true
+pilsal_must_hit = true
+pilsal_range_kind = 1
+pilsal_answer = ExtResource("pa_answer")

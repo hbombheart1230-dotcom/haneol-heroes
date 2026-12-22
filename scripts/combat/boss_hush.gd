@@ -59,6 +59,8 @@ static func _body_r(e: Enemy) -> float:
 
 ## 적 e가 지금 새 공격을 시작하면 안 되는가.
 static func holds(e: Enemy, data: BossHushData = DATA) -> bool:
+	if is_instance_valid(e) and PilsalQuiet.quiet(e):  # 숨죽이기 답 앞뒤: 졸병·대형·북 박자까지 새 공격 없음 (갈다합 12-23)
+		return true
 	if data == null or not data.enabled or not is_instance_valid(e) or e.data == null or e.data.is_boss:
 		return false
 	if not data.include_trash and e.data.boss_feel == null and not e.data.is_elite:

@@ -17,7 +17,7 @@ extends Resource
 ## 빗나간 회복(miss_recovery, 헛친 돌진 빈틈 = 때릴 틈) 배율. 음수면 recovery_mult와 같게 (12-22 광폭 몰아치기: 쉼은 줄여도 헛친 빈틈은 지킨다).
 @export var miss_mult: float = -1.0
 ## 예고 바닥 (초): 맨 공격 / 몫 피해(frame_hp_frac) 수. 우두머리 틀(BossFrameData)이 있으면 그 read_min_windup·chain_min_tell을 쓴다.
-@export var read_floor: float = 0.4
+@export var read_floor: float = 0.45
 @export var chain_floor: float = 0.45
 
 

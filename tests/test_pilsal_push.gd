@@ -57,6 +57,7 @@ func test_pushed_far_on_phone_and_fold() -> void:
 	assert_float(a.hindrance.blast_px).is_between(350.0, 420.0)
 	for vp: Vector2 in [Vector2(720, 1280), Vector2(720, 1600), Vector2(1170, 1280)]:
 		var n := 0
+		var short := 0
 		var least := INF
 		for boss: Vector2 in [Vector2(0, -300), Vector2(0, 200), Vector2(300, 0), Vector2(-400, 400), Vector2(200, -700)]:
 			for r: float in [180.0, 230.0, 320.0, 420.0]:
@@ -67,23 +68,25 @@ func test_pushed_far_on_phone_and_fold() -> void:
 					var cam := _cam(hero, boss, vp)
 					var s := _space(hero, boss, cam)
 					var view := Rect2(cam.position + Vector2(54, cam.size.y * 0.2), cam.size - Vector2(108, cam.size.y * 0.36))
-					var p := PilsalPushPlan.plan(hero, a.land_px, want, a.chain_frac, view, s)
+					var p := PilsalPushPlan.plan_far(hero, a.land_px, want, a.chain_frac, view, s, a.hook_gap)
 					assert_bool(p.is_empty()).override_failure_message("자리 없음 %s %s %s" % [vp, boss, hero]).is_false()
 					var dir: Vector2 = p["dir"]
 					var aim: Vector2 = p["aim"]
 					least = minf(least, float(p["room"]))
+					short += int(float(p["room"]) < 350.0)
 					var end := hero + dir * float(p["room"])
 					assert_float(aim.distance_to(boss)).is_greater_equal(BOSS_R + PilsalPushPlan.HOOK_GAP - 0.01)
-					assert_float(end.distance_to(aim)).is_greater(hero.distance_to(aim) + 200.0)  # 사슬에서 확 멀어짐
+					assert_float(end.distance_to(aim)).is_greater(hero.distance_to(aim) + 120.0)  # 사슬에서 확 멀어짐
 					var chain := aim.lerp(boss, a.chain_frac)
 					var stand := chain + (end - chain).normalized() * PilsalPushPlan.STAND
 					assert_float(stand.distance_to(boss)).is_greater(PilsalPushPlan.STAND + 25.0)  # 돌아온 자리에서 사슬이 대장보다 가깝다
 					var near := Geometry2D.get_closest_point_to_segment(boss, hero, end)
 					assert_float(near.distance_to(boss)).is_greater_equal(minf(BOSS_R + 26.0, hero.distance_to(boss)) - 0.01)
 					n += 1
-		print("[push-room] %s n %d least %.0f" % [vp, n, least])
+		print("[push-room] %s n %d least %.0f under350 %d" % [vp, n, least, short])
 		assert_int(n).is_greater(200)
-		assert_float(least).override_failure_message("%s" % vp).is_greater_equal(350.0)
+		assert_float(least).override_failure_message("%s" % vp).is_greater_equal(240.0)  # 12-22: 갈고리를 대장에게서 멀리 놓으며 몇 자리는 짧아짐
+		assert_float(float(short) / n).override_failure_message("%s short %d" % [vp, short]).is_less(0.1)
 
 
 ## 갑판 끝에 붙은 대장 바깥 틈에 서 있어도 240px 넘게, 거의 모든 자리에서 350px 넘게 (12-22 재기: 43px만 밀리던 자리).
@@ -102,15 +105,15 @@ func test_push_at_the_deck_edge() -> void:
 				var cam := _cam(hero, boss, Vector2(720, 1280))
 				var view := Rect2(cam.position + Vector2(54, cam.size.y * 0.2), cam.size - Vector2(108, cam.size.y * 0.36))
 				var t0 := Time.get_ticks_usec()
-				var p := PilsalPushPlan.plan(hero, a.land_px, a.hindrance.blast_total(), a.chain_frac, view, _space(hero, boss, cam))
+				var p := PilsalPushPlan.plan_far(hero, a.land_px, a.hindrance.blast_total(), a.chain_frac, view, _space(hero, boss, cam), a.hook_gap)
 				usec = maxi(usec, Time.get_ticks_usec() - t0)
 				assert_bool(p.is_empty()).is_false()
 				n += 1
 				least = minf(least, float(p["room"]))
 				short += int(float(p["room"]) < 350.0)
 	print("[push-edge] n %d least %.0f under350 %d worst_usec %d" % [n, least, short, usec])
-	assert_float(least).is_greater_equal(200.0)
-	assert_float(float(short) / n).is_less(0.12)
+	assert_float(least).is_greater_equal(160.0)  # 12-22: 갈고리를 대장에게서 멀리 놓아 구석 한 자리는 180
+	assert_float(float(short) / n).is_less(0.35)
 
 
 ## 사슬 곁에서는 더 가까운 대장보다 사슬을 겨눈다, 멀리서는 가까운 것 그대로.
@@ -119,7 +122,8 @@ func test_aim_prefers_the_chain_up_close() -> void:
 	var chain: Node2D = auto_free(Node2D.new())
 	chain.set_meta(PilsalChainGauge.LEFT, 1.0)
 	boss.position = Vector2(150, 0)
-	chain.position = Vector2(0, 200)
+	chain.position = Vector2(0, 125)
+	boss.position = Vector2(100, 0)
 	assert_object(RangedAim.pick([boss, chain], Vector2.ZERO, 600.0, Vector2.ZERO, 0.0)).is_same(chain)
 	chain.position = Vector2(0, 400)
 	assert_object(RangedAim.pick([boss, chain], Vector2.ZERO, 600.0, Vector2.ZERO, 0.0)).is_same(boss)
@@ -286,6 +290,11 @@ func test_gauge_on_a_real_target() -> void:
 	w.data = d.target
 	add_child(w)
 	PilsalChainGauge.attach(w, d, player)
+	player.global_position = w.global_position + Vector2(d.near_px + 40.0, 0)
+	w.health.damage(500)  # 멀리서 닿은 것은 안 깎인다 (12-22)
+	assert_float(PilsalChainGauge.left(w)).is_equal(1.0)
+	assert_bool(w.health.is_dead()).is_false()
+	player.global_position = w.global_position + Vector2(60, 0)
 	w.health.damage(500)
 	assert_bool(w.health.is_dead()).is_false()
 	assert_float(PilsalChainGauge.left(w)).is_equal_approx(1.0 - d.hit_cap, 0.02)
@@ -323,20 +332,25 @@ func test_melee_hero_hits_the_near_enemy_when_the_chain_is_out_of_reach() -> voi
 	var foe: Node2D = auto_free(Node2D.new())
 	var chain: Node2D = auto_free(Node2D.new())
 	chain.set_meta(PilsalChainGauge.LEFT, 1.0)
-	foe.position = Vector2(130, 0)
+	foe.position = Vector2(110, 0)
 	chain.position = Vector2(0, 200)
 	assert_object(RangedAim.target(yi, [foe, chain])).is_same(foe)
-	chain.position = Vector2(0, 140)  # 칼 닿는 곳 안: 사슬 먼저
+	chain.position = Vector2(0, 125)  # 칼 닿는 곳 안: 사슬 먼저
 	assert_object(RangedAim.target(yi, [foe, chain])).is_same(chain)
 	chain.position = Vector2(0, 200)
 	assert_object(RangedAim.target(yi, [foe])).is_same(foe)  # 사슬이 없으면 전과 같음
 
 
-func test_ranged_hero_still_prefers_the_chain_within_240() -> void:
+## 23 (12-22): 답 물체는 곁 140px에서 친 것만 깎이므로 겨눔도 곁에서만 바뀐다 (240이면 대장을 패던 손이 저절로 끌려감).
+func test_ranged_hero_prefers_the_chain_only_up_close() -> void:
 	var sj := _aim_of("sejong")
 	var foe: Node2D = auto_free(Node2D.new())
 	var chain: Node2D = auto_free(Node2D.new())
 	chain.set_meta(PilsalChainGauge.LEFT, 1.0)
-	foe.position = Vector2(150, 0)
-	chain.position = Vector2(0, 220)
+	foe.position = Vector2(100, 0)
+	chain.position = Vector2(0, 125)
 	assert_object(RangedAim.target(sj, [foe, chain])).is_same(chain)
+	chain.position = Vector2(0, 190)
+	assert_object(RangedAim.target(sj, [foe, chain])).is_same(foe)
+	var sa := _aim_of("shin_saimdang")  # 칼 거리 230이어도 곁에서만
+	assert_object(RangedAim.target(sa, [foe, chain])).is_same(foe)

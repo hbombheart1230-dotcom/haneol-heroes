@@ -119,6 +119,8 @@ func tick(delta: float, enemy_list: Array) -> void:
 			RangedShot.release(self, enemy_list)
 	if _busy_left > 0.0 or _auto_hold > 0.0:  # 마무리 동작 중·기억한 손 탭이 나가기 전엔 자동 평타가 끼어들지 않는다
 		return
+	if player.hinder.hushed():  # 숨죽이기 (갈다합 필살 답): 손을 뗀 동안 저절로 치지 않는다
+		return
 	var from := player.global_position
 	var nearest := RangedAim.target(self, enemy_list)  # 앞쪽 우선 (aim_back_penalty 0 = 가장 가까운 적)
 	if nearest == null:
