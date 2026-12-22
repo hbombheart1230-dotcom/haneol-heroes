@@ -6,24 +6,28 @@ extends Resource
 
 @export_group("획")
 ## 한 번에 떠 있는 획 수 · 굵기 (몸 키 몫, 작은 쪽~큰 쪽) · 길이 (몸 키 몫).
-@export var count: int = 7
-@export var width: Vector2 = Vector2(0.035, 0.055)
-@export var length: Vector2 = Vector2(0.4, 0.62)
+@export var count: int = 10
+@export var width: Vector2 = Vector2(0.04, 0.065)
+@export var length: Vector2 = Vector2(0.6, 0.9)
+## 어깨 획의 길이 (발치 획의 몫) — 머리 위로 멀리 날아가지 않게.
+@export var shoulder_length: float = 0.6
 ## 그어지는 시간 · 점 하나가 마르기까지 (초). 꼬리가 먼저 마른다.
-@export var draw_time: Vector2 = Vector2(0.45, 0.7)
-@export var dry_time: float = 0.42
+@export var draw_time: Vector2 = Vector2(0.6, 0.95)
+@export var dry_time: float = 0.95
 ## 발치에서 나는 몫 (나머지는 어깨).
-@export_range(0.0, 1.0) var foot_share: float = 0.55
+@export_range(0.0, 1.0) var foot_share: float = 0.62
+## 그려진 몸의 반 너비 = 몸 키 × 이 몫 (획이 몸 가장자리에서 나게 — 판정 너비는 그림보다 훨씬 넓다).
+@export var half_k: float = 0.39
 ## 흔들림: 옆으로 휘는 각(도)과 초당 횟수.
-@export var sway_deg: float = 26.0
-@export var sway_hz: float = 0.9
+@export var sway_deg: float = 38.0
+@export var sway_hz: float = 0.75
 @export var tex: Texture2D
 
 @export_group("색")
-@export var ink: Color = Color(0.05, 0.04, 0.045, 0.92)
+@export var ink: Color = Color(0.045, 0.035, 0.04, 0.97)
 ## 획 안쪽 결에만 비치는 원소 빛: 색(알파 = 세기) · 획 굵기 대비 폭.
-@export var ember: Color = Color(0.72, 0.3, 0.07, 0.8)
-@export_range(0.0, 1.0) var ember_width: float = 0.38
+@export var ember: Color = Color(0.7, 0.31, 0.08, 0.85)
+@export_range(0.0, 1.0) var ember_width: float = 0.45
 
 @export_group("움직임")
 ## 몸이 움직일 때 뒤로 끌리는 몫 (0 = 몸에 붙음, 1 = 그 자리에 남음).

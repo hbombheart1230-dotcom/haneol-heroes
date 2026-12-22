@@ -40,7 +40,8 @@ static func attach(e: Enemy, d: FrenzyWispData) -> FrenzyWisps:
 ## 그려진 몸 (x 반 너비, y 키).
 func _body() -> Vector2:
 	var g := GuardIconData.get_default()
-	return Vector2(GuardIcon.half_width(enemy, g), -GuardIcon.head_top(enemy, g))
+	var tall := -GuardIcon.head_top(enemy, g)
+	return Vector2(tall * data.half_k, tall)
 
 
 func _process(delta: float) -> void:
@@ -104,9 +105,10 @@ func _spawn(body: Vector2, loose: bool) -> void:
 	if _spots.size() > 2:
 		_spots.pop_front()
 	var draw_s := VfxRng.range_f(data.draw_time.x, data.draw_time.y) * (0.6 if loose else 1.0)
-	var out := signf(at.x) * (0.55 if loose else 0.16)
+	var low := at.y > -body.y * 0.4
+	var out := signf(at.x) * (0.55 if loose else (0.02 if low else 0.22))
 	_list.append({"pts": [{"p": at, "t": _clock}], "head": at, "ang": -PI * 0.5 + out + VfxRng.range_f(-0.12, 0.12),
-		"speed": body.y * VfxRng.range_f(data.length.x, data.length.y) / draw_s * (data.release_speed * 0.6 if loose else 1.0),
+		"speed": body.y * VfxRng.range_f(data.length.x, data.length.y) * (1.0 if low else data.shoulder_length) / draw_s * (data.release_speed * 0.6 if loose else 1.0),
 		"born": _clock, "draw": draw_s, "w": body.y * VfxRng.range_f(data.width.x, data.width.y), "seed": VfxRng.range_f(0.0, TAU),
 		"k": VfxRng.range_f(0.7, 1.0)})
 
@@ -115,8 +117,8 @@ func _spawn(body: Vector2, loose: bool) -> void:
 static func spot(body: Vector2, which: float, side: float, x: float, y: float, foot_share: float) -> Vector2:
 	var s := -1.0 if side < 0.5 else 1.0
 	if which < foot_share:
-		return Vector2(s * body.x * lerpf(0.3, 0.95, x), -body.y * lerpf(0.02, 0.2, y))
-	return Vector2(s * body.x * lerpf(0.45, 0.9, x), -body.y * lerpf(0.6, 0.78, y))
+		return Vector2(s * body.x * lerpf(0.85, 1.2, x), -body.y * lerpf(0.0, 0.22, y))
+	return Vector2(s * body.x * lerpf(0.85, 1.08, x), -body.y * lerpf(0.5, 0.72, y))
 
 
 func _draw() -> void:

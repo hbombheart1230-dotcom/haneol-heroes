@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_w")
 tex = ExtResource("2_t")
-count = 12
-width = Vector2(0.06, 0.09)
-length = Vector2(0.5, 0.78)
+count = 16
+width = Vector2(0.065, 0.105)
+length = Vector2(0.65, 0.98)
 release_count = 5

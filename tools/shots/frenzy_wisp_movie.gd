@@ -43,18 +43,26 @@ func _run() -> void:
 	for i in 240:
 		await _frame(sp, e, p, false)
 	e.phase_index = e.data.phases.size()
-	e.health.current = int(e.health.max * 0.2)
-	BossFrenzy.check(e, 0.2)
+	e.health.current = int(e.health.max * 0.45)
+	BossFrenzy.check(e, 0.45)
 	e.attack.hold_left = 0.0
-	for i in 560:  # 외침 7초가 끝날 때까지
+	var tail := 0
+	for i in 1200:  # 외침이 끝나고 고리도 사라질 때까지
 		await _frame(sp, e, p, false)
+		tail = 0 if BossFrenzyRoar.roaring(e) else tail + 1
+		if tail > 80:
+			break
+	for n in get_nodes_in_group(StageHazards.GROUP):
+		n.queue_free()
 	sp.active = false
 	print("[wisp-movie] %s frenzy %s roaring %s" % [which, BossFrenzy.on(e), BossFrenzyRoar.roaring(e)])
+	var g := GuardIconData.get_default()
+	print("[wisp-movie] tall %.1f half %.1f zoom %s" % [-GuardIcon.head_top(e, g), GuardIcon.half_width(e, g), str(root.get_camera_2d().zoom if root.get_camera_2d() else Vector2.ONE)])
 	p.global_position = e.global_position + Vector2(0, 150)
 	for i in 120:  # 가만히
 		e.attack.hold_left = 9.0
 		e.global_position = Vector2(0, -90)
-		p.global_position = Vector2(0, 70)
+		p.global_position = Vector2(0, 110)
 		await _frame(sp, e, p, true)
 	for i in 180:  # 걷기: 영웅이 옆으로 달아난다
 		e.attack.hold_left = 9.0
@@ -84,7 +92,8 @@ func _frame(sp: EnemySpawner, e: Enemy, p: Player, shoot: bool) -> void:
 		if c is Enemy and c != e:
 			c.queue_free()
 	p.grant_invulnerability(9999.0)
-	e.health.current = maxi(e.health.current, int(e.health.max * 0.2))
+	e.health.current = int(e.health.max * 0.45)
+	(p.get_node("AutoAttack") as Node).process_mode = Node.PROCESS_MODE_DISABLED
 	if not shoot:
 		await process_frame
 		return
