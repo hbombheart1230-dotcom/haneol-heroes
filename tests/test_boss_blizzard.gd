@@ -29,18 +29,18 @@ func test_set_is_blizzard() -> void:
 	assert_object(e.slam_art.decal).is_same(_tex("murongxi_hero/blizzard/chop_blizzard"))  # 내려 베기 (지금 그림 없음)
 
 
-## 새 그림으로 갈아 끼움 — 크기·시간은 원래 그대로 (판정 끝 = 그림 끝), 결이 있음. 방패 성벽 장막만 데이터 배율 (art_size_mul·art_life_mul, 12-22 효과 볼륨).
+## 새 그림으로 갈아 끼움 — 크기·시간은 원래 그대로 (판정 끝 = 그림 끝), 결이 있음. 장막은 시간만 배율 (art_life_mul).
 func test_new_art_swapped_same_size() -> void:
 	var fx := _fx()
 	var el := fx.element_set()
-	for pair in [["murongxi_hero/storm", "murongxi_hero/blizzard/storm_blizzard", 1.0, 1.0], ["murongxi_hero/wall", "murongxi_hero/blizzard/wall_blizzard", 1.55, 2.6],
+	for pair in [["murongxi_hero/storm", "murongxi_hero/blizzard/storm_blizzard", 1.0, 1.0], ["murongxi_hero/wall", "murongxi_hero/blizzard/wall_blizzard", 1.0, 2.6],
 			["murongxi_hero/spin", "murongxi_hero/spin", 1.0, 1.0]]:
 		var v := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(_tex(pair[0])))
 		assert_object(v.decal).override_failure_message(pair[0]).is_same(_tex(pair[1]))
 		assert_float(v.decal_size).override_failure_message(pair[0]).is_equal_approx(333.0 * float(pair[2]), 0.01)
 		assert_float(v.decal_time).override_failure_message(pair[0]).is_equal_approx(0.77 * float(pair[3]), 0.001)
 		assert_float(v.paint_sweep).override_failure_message(pair[0]).is_greater(0.0)
-	assert_bool(el.art_size_mul.size() == 1 and el.art_life_mul.size() == 1).is_true()  # 배율은 방패 성벽 장막 하나뿐
+	assert_bool(el.art_size_mul.is_empty() and el.art_life_mul.size() == 1).is_true()  # 크기 배율 없음 (판정에 맞춤 12-22), 시간만 장막 하나
 	# 갈고리 당기기 띠 = 아틀라스 조각 열쇠
 	var band := (fx.strike[EnemyAttackData.Kind.PULL] as SkillVfxData)
 	var b := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, band)
@@ -75,3 +75,51 @@ func test_palette() -> void:
 				if c.s > 0.35 and c.v > 0.25:
 					bad += 1
 		assert_float(float(bad) / maxf(seen, 1.0)).override_failure_message(p).is_less(0.03)
+
+
+## 그림 끝 = 판정 끝 (12-22 메인): 방패 성벽 70, 눈보라 고리 박자마다 — 세로 화면(너비 660)에서도 상한에 깎여 안전한 안쪽으로 들어가지 않는다.
+func test_wall_and_snow_ring_fit_the_hit() -> void:
+	var fx := _fx()
+	var st := SkillStageFeel.new()
+	for c: Array in [["murongxi_wall", 70.0, 0.0], ["murongxi_snow_ring", 440.0, 260.0], ["murongxi_snow_ring", 300.0, 120.0]]:
+		var v := BossElementFx.swap(fx, EnemyFxSet.Slot.IMPACT, load("res://data/vfx/enemy/%s.tres" % c[0]) as SkillVfxData)
+		assert_object(v.decal).is_same(_tex("murongxi_hero/blizzard/wall_blizzard"))
+		var pl := FxCoverage.plan(v, 0, float(c[1]) * fx.boost(), st, 660.0)  # EnemyAttackFx.play와 같은 반지름
+		var r := float(pl["size"]) * 0.5
+		assert_float(r * 0.92).override_failure_message(str(c)).is_equal_approx(float(c[1]), 2.0)  # 고리 바깥 끝
+		assert_float(r * 0.66).override_failure_message(str(c)).is_greater_equal(float(c[2]))  # 고리 안쪽 끝은 안전한 곳 밖
+		assert_float(float(pl["grow"])).is_equal(1.0)
+
+
+func test_donut_center_kept_clear() -> void:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SHOCKWAVE
+	d.ring_inner = 260.0
+	assert_bool(BossElementFx.clears_donut(_fx(), d)).is_true()
+	assert_bool(BossElementFx.clears_donut(load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet, d)).is_false()  # 다른 대장은 그대로
+	d.ring_inner = 0.0
+	assert_bool(BossElementFx.clears_donut(_fx(), d)).is_false()
+
+
+## 제 그림이 있는 내려찍기(방패 성벽)에는 기본 내려 베기 그림을 겹치지 않는다. 없으면(내려 베기) 그대로 넣는다.
+func test_slam_art_only_when_no_own_art() -> void:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SLAM
+	assert_bool(BossElementFx.fills_slam(_fx(), d)).is_true()
+	d.impact_vfx = load("res://data/vfx/enemy/murongxi_wall.tres") as SkillVfxData
+	assert_bool(BossElementFx.fills_slam(_fx(), d)).is_false()
+
+
+## 판정 끝에 못박은 그림은 붓 커지기를 안 하고, 딸린 심·잔향도 상한에 안 깎인다 (깎이면 안전한 안쪽에 작은 고리가 하나 더 생겼다, 12-22).
+func test_pinned_ring_layers_stay_at_the_edge() -> void:
+	var fx := _fx()
+	for n in ["murongxi_wall", "murongxi_snow_ring"]:
+		var v := BossElementFx.swap(fx, EnemyFxSet.Slot.IMPACT, load("res://data/vfx/enemy/%s.tres" % n) as SkillVfxData)
+		var b := BossBrush.adopt(EnemyAttackFx.framed(v, fx, 3), fx)
+		assert_float(BossBrush.grow_of(b, 1.0)).override_failure_message(n).is_equal(1.0)
+		assert_object(b.stack).is_not_null()
+		for l in b.stack.layers:
+			if l.has_decal():
+				assert_bool(l.fit_exact and l.fit_uncapped).override_failure_message(n).is_true()
+				var pl := FxCoverage.plan(l, 0, 440.0 * fx.boost(), SkillStageFeel.new(), 660.0)
+				assert_float(float(pl["size"]) * 0.5 * 0.92).override_failure_message(n).is_equal_approx(440.0, 2.0)

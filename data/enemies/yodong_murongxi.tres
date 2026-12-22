@@ -7,7 +7,7 @@
 
 [ext_resource type="Resource" path="res://data/enemies/intro/yodong_murongxi.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_snow_ring.tres" id="hv_snow_ring"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_giant_shock.tres" id="hv_giant_shock"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_soldier.tres" id="5_soldier"]
@@ -114,7 +114,6 @@ bypass_cap = true
 strike_sfx = &"e_heavy"
 follow_up = SubResource("M_snow_b3")
 follow_gap = 0.25
-strike_vfx = ExtResource("hv_snow_ring")
 move_name = "눈보라 고리"
 
 [sub_resource type="Resource" id="M_snow_b"]
@@ -148,7 +147,6 @@ bypass_cap = true
 strike_sfx = &"e_heavy"
 follow_up = SubResource("M_snow_b")
 follow_gap = 0.25
-strike_vfx = ExtResource("hv_snow_ring")
 move_name = "눈보라 고리"
 
 [sub_resource type="Resource" id="M_hook"]
@@ -342,7 +340,7 @@ omen_shake = 0.12
 shock_shake = 0.55
 omen_vfx = ExtResource("gf_omen")
 grow_vfx = ExtResource("gf_grow")
-shock_vfx = ExtResource("hv_snow_ring")
+shock_vfx = ExtResource("hv_giant_shock")
 label = "얼음 거인"
 shock_radius = 260.0
 shock_push = 200.0
