@@ -94,6 +94,9 @@ glow_color = Color(0.46, 0.38, 0.2, 1)
 [sub_resource type="Resource" id="V_band"]
 script = ExtResource("3_vfx")
 strip = ExtResource("t_band")
+paint_sweep = 1.0
+paint_from = 0.0
+paint_out = false
 glow = 0.0
 
 [resource]
