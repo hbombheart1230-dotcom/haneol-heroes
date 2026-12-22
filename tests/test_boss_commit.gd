@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 대장 결정타 (BossCommit, 12-14 와키자카 1단계): 예고 길이는 그대로, 닿는 거리·끌기·돌진이 빠르고 멀리,
-## 사슬 끝 둘째 타 (보통 1 · 어려움 1 빠르게 · 지옥 2, 3연 베기는 보통 0), 스위치를 끄면 20.2 그대로.
+## 사슬 끝 둘째 타 (보통 1 · 어려움 1 빠르게 · 지옥 2, 부채바람 세 자락는 보통 0), 스위치를 끄면 20.2 그대로.
 
 const WAKI := "res://data/enemies/waegun_commander.tres"
 
@@ -71,9 +71,9 @@ func test_normal_hook_hits_into_three_cuts_flag_dash_from_hard() -> void:
 		assert_float(x.windup).is_greater_equal(0.45)  # 내닫기로 반응할 길이 (보스 틀 작은 수 바닥)
 		dmg += x.damage
 	var combo := 0
-	for x: EnemyAttackData in _chain(_named(src.patterns, "3연 베기")):
+	for x: EnemyAttackData in _chain(_named(src.patterns, "부채바람 세 자락")):
 		combo += x.damage
-	assert_int(dmg).is_between(combo - 3, combo + 3)  # 3타 합 ≈ 3연 베기
+	assert_int(dmg).is_between(combo - 3, combo + 3)  # 3타 합 ≈ 부채바람 세 자락
 	# 끌려온 뒤 바로 맞지 않게: 첫 돌진 예고는 끌림이 끝난 뒤 시작
 	assert_float(maxf(hook.recovery, hook.follow_gap)).is_greater_equal(hook.pull_time)
 	assert_float(hook.miss_recovery).is_equal(1.0)  # 빗나가면 원래 때릴 틈

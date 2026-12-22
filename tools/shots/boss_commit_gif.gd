@@ -4,7 +4,7 @@ extends SceneTree
 ## 영웅은 제자리 (무적·안 날아감, 갈고리 끝 베기만 끌려온 자리에 둠), 첫 타 전까지 둘 자리를 붙잡고 그 뒤 우두머리는 풀어 내딛기·돌진이 보이게.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/boss_commit_gif.gd -- <out 폴더> [무대 id] [영웅 id] [기술 키들 combo+hook+flag] [기술마다 거리 px, +로 이음]
 
-const KEYS := {"combo": "3연 베기", "hook": "갈고리 당기기", "flag": "군기 꽂기"}
+const KEYS := {"combo": "부채바람 세 자락", "hook": "갈고리 당기기", "flag": "군기 꽂기"}
 
 var main: Node
 
@@ -20,7 +20,7 @@ func _run() -> void:
 	var names := PackedStringArray()
 	for key in (a[3] if a.size() > 3 else "combo+hook+flag").split("+"):  # 입력 검사가 한글을 막아 짧은 키로
 		names.append(String(KEYS.get(key, key)))
-	var dists := (a[4] if a.size() > 4 else "210+260+300").split("+")  # 기술마다 거리 (3연 베기는 발동 거리 220 안)
+	var dists := (a[4] if a.size() > 4 else "210+260+300").split("+")  # 기술마다 거리 (부채바람 세 자락는 발동 거리 220 안)
 	var dist := float(dists[0])
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()

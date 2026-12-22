@@ -67,15 +67,10 @@ func test_palette() -> void:
 			assert_float(float(bad) / maxf(n, 1.0)).override_failure_message("%s %s" % [boss, t.resource_path]).is_less(0.02)
 
 
-## 몸 둘레: 고리도 불꽃 그림도 없고 윤곽에서 자라는 붓결만 (12-22 사용자).
-func test_body_has_contour_only() -> void:
+## 몸 둘레: 고리도 불꽃 그림도 없다 (12-22 사용자).
+func test_no_art_around_the_body() -> void:
 	for boss: String in BOSSES:
-		var el := _el(boss)
-		assert_object(el.aura_tex).override_failure_message(boss).is_null()
-		assert_object(el.contour).override_failure_message(boss).is_not_null()
-		assert_bool(el.contour.ink.get_luminance() < 0.1).is_true()  # 먹이 바탕
-		assert_float(el.contour.low_share).is_less(0.3)  # 아래쪽은 거의 없게
-		assert_float(el.contour.ember.g).is_greater(el.contour.ember.r * 0.35)  # 빨강 아님
+		assert_object(_el(boss).aura_tex).override_failure_message(boss).is_null()
 
 
 ## 알파 무게 10%·90% 반지름 (그림 반지름 몫, 성기게 6px마다).
@@ -112,28 +107,3 @@ func test_body_glow_is_partial_and_not_red() -> void:
 	assert_float(el.body_glow.a).is_between(0.2, 0.85)
 	assert_float(el.body_glow.g).is_greater(el.body_glow.r * 0.4)
 	assert_float(el.body_glow_from).is_greater(0.3)
-
-
-## 기운은 몸 윤곽에서 자란다: 보통 길이로 자라고, 움직이면 뒤로 끌리고(위 끝 있음), 치기 전 짧아지고, 치는 순간 길어졌다 돌아온다.
-func test_contour_drags_gathers_and_releases() -> void:
-	var d := _el("shimazu").contour
-	var c: FrenzyContour = auto_free(FrenzyContour.new())
-	c.data = d
-	for i in 60:
-		c.step(1.0 / 60.0, Vector2(600, 0), false, false)
-	assert_float(c.length_now()).is_equal_approx(1.0, 0.02)
-	assert_float(c._lag.x).is_between(-d.drag_max - 0.01, -d.drag_max * 0.9)
-	for i in 16:
-		c.step(1.0 / 60.0, Vector2.ZERO, true, false)
-	assert_float(c.length_now()).is_less(0.35)
-	c.step(1.0 / 60.0, Vector2.ZERO, false, true)
-	assert_float(c.length_now()).is_greater(d.release * 0.9)
-	for i in 60:
-		c.step(1.0 / 60.0, Vector2.ZERO, false, false)
-	assert_float(c.length_now()).is_equal_approx(1.0, 0.02)
-	assert_float(c._lag.length()).is_less(1.0)
-
-
-## 3D 몸이 없거나 시뮬 시계면 붙지 않는다.
-func test_contour_needs_a_live_body() -> void:
-	assert_object(FrenzyContour.attach(null, _el("shimazu").contour)).is_null()

@@ -263,7 +263,7 @@ static func strike(e: Enemy) -> void:
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
 	play(BossBrush.adopt(i, fx), ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)
-	if fr and not calm and not d.spawn_on_strike and not BossElementFx.clears_donut(fx, d, i):
+	if fr and not calm and not d.spawn_on_strike and not BossElementFx.clears_donut(fx, d, i) and not BossElementFx.no_mark(fx, d):
 		mark_telegraph(BossElementFx.mark(fx, fr), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
 
 

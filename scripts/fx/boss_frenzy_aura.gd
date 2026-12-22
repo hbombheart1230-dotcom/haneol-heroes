@@ -46,8 +46,6 @@ static func attach(e: Enemy, d: BossFrenzyData) -> BossFrenzyAura:
 		glow(e, a.el.body_glow, a.el.body_glow_from)
 	e.add_child(a)
 	e.move_child(a, 0)  # 몸 그림(자식들)보다 먼저 그린다 = 뒤에 깔린다 (z는 그대로: 바닥보다 위)
-	if a.el and not a.giant:
-		FrenzyContour.attach(e, a.el.contour)  # 몸 윤곽에서 자라는 붓결 (12-22)
 	return a
 
 

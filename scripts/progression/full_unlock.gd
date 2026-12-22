@@ -10,6 +10,8 @@ const LOCK_LABEL := "전체판에서 열림"
 static var _rules: FullUnlockRules
 ## 시험에서 규칙을 바꿔 끼운다 (null이면 파일 규칙).
 static var rules_override: FullUnlockRules = null
+## would_open이 '샀다면'을 볼 때만 참.
+static var _preview := false
 
 
 static func rules() -> FullUnlockRules:
@@ -21,8 +23,10 @@ static func rules() -> FullUnlockRules:
 
 
 static func owned() -> bool:
+	if _preview:
+		return true
 	if PurchaseLockTest.on():  # 시험 구매는 따로 (진짜 기록과 섞지 않는다)
-		return GameSettings.test_bought
+		return PurchaseLockTest.bought()
 	return GameSettings.full_unlocked
 
 
@@ -46,11 +50,9 @@ static func expedition_locked() -> bool:
 
 ## 이 난이도가 사면 바로 열리는지 (산 것으로 치고 원래 조건을 본다). 구매 창을 띄울지 정할 때.
 static func would_open(e: DifficultyData, hero: HeroData, owner: HeroData, progress: CampaignProgress) -> bool:
-	var was := GameSettings.full_unlocked
-	var was_test := GameSettings.test_bought
-	GameSettings.full_unlocked = true
-	GameSettings.test_bought = true
+	var records := GameSettings.level_cleared.duplicate(true)
+	_preview = true
 	var ok := DifficultyUnlock.is_open(e, hero, owner, progress)
-	GameSettings.full_unlocked = was
-	GameSettings.test_bought = was_test
+	_preview = false
+	GameSettings.level_cleared = records  # 미리 보기는 연 기록을 남기지 않는다
 	return ok

@@ -193,6 +193,37 @@ func test_short_hit_stop_keeps_the_line() -> void:
 	assert_int(_winding(b)).is_equal(LINE.count)
 
 
+## 북과 줄은 같은 규칙으로 끊긴다 (Codex 12-23): 짧은 맞아 멈춤은 북도 줄도 이어 가서, 마지막 박과 발사가 그대로 맞는다.
+func test_short_hit_stop_keeps_drum_and_line_together() -> void:
+	var v := _drum()
+	var b := _line_at_aim()
+	_until(v, 1)
+	b.tick(0.05)
+	v.drummer._freeze_left = 0.1
+	assert_bool(_roll(v, b)).is_true()
+	var land := now + (b.alive()[0] as Enemy).attack.windup_left()
+	assert_bool(v.broken).is_false()
+	_until(v, v.data.beats)
+	assert_float(absf(now - land)).is_less(0.11)
+
+
+## 긴 얼음은 둘 다 끊는다: 북은 처음부터, 줄은 겨눔을 푼다. 풀려 짧게 남은 동안에도 북은 처음부터 다시 센다.
+func test_long_freeze_cuts_drum_and_line_together() -> void:
+	var v := _drum()
+	var b := _line_at_aim()
+	_until(v, 1)
+	b.tick(0.05)
+	assert_bool(_roll(v, b)).is_true()
+	v.drummer._freeze_left = 0.6
+	v.tick(0.05)
+	b.tick(0.05)
+	assert_bool(v.broken).is_true()
+	assert_int(_winding(b)).is_equal(0)
+	v.drummer._freeze_left = 0.1
+	_until(v, 1)
+	assert_int(v._beat).is_equal(1)
+
+
 func test_waiting_line_keeps_up_with_the_hero() -> void:
 	var v := _drum()
 	var b := _line_at_aim()

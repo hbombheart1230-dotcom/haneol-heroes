@@ -9,7 +9,7 @@ const R35 := 1  # DodgeCalc.REACTIONS 0.35
 const CH1 := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]  # 와키·갈로한·갈다합·오이당
 ## 평균이 띠 밖인 우두머리의 이유 (무대 id → 한 줄).
 const REASONS := {
-	"hansan_1592": "3연 베기의 빠른 칼 맛 — 예고는 3연만 늘이고 깃발·갈고리 늘이기로 평균 채우기는 하지 않음 (12-22 메인 가)",
+	"hansan_1592": "부채바람 세 자락의 빠른 칼 맛 — 예고는 3연만 늘이고 깃발·갈고리 늘이기로 평균 채우기는 하지 않음 (12-22 메인 가)",
 	"manchuria_395": "1장에서 가장 빠듯 (평균 .18, 메인 12-22 받아들임) — 말 위 빠른 수(돌진·도끼·부채)의 기마 맛 — 가장 짧던 도끼·부채만 늘이고 돌진·내려찍기·올가미는 그대로 (12-22 메인 가)",
 	"chochungdo": "느린 거인 오이당 — 12-22 메인 '건드리지 않음', 가장 짧은 것은 넉넉함",
 }
@@ -38,7 +38,7 @@ func test_chapter1_min_then_mean_reason() -> void:
 			assert_bool(REASONS.has(sid)).override_failure_message("%s 평균 %.2f 띠 밖인데 이유 없음" % [sid, mean]).is_true()
 
 
-## 와키 3연 베기 타와 타 사이 실제 초 (판 그대로 맞추기 곱·결정타까지): 한 타를 피하고 다음 타를 알아챌 시간. 12-22 전과 같게 1→2 1.21초·2→3 1.36초.
+## 와키 부채바람 세 자락 타와 타 사이 실제 초 (판 그대로 맞추기 곱·결정타까지): 한 타를 피하고 다음 타를 알아챌 시간. 12-22 전과 같게 1→2 1.21초·2→3 1.36초.
 func test_waki_triple_hit_to_hit_real_seconds() -> void:
 	var st := DodgeBuild.stage("hansan_1592")
 	var b := DodgeBuild.boss(st, DodgeBuild.home_of(st.id), 0)
@@ -48,12 +48,12 @@ func test_waki_triple_hit_to_hit_real_seconds() -> void:
 		var x: EnemyAttackData = links[i]
 		var nx: EnemyAttackData = links[i + 1]
 		var t := maxf(x.recovery, x.follow_gap) + nx.windup
-		print("[dodge-hit-to-hit] 3연 베기 %d→%d 틈 %.2f + 예고 %.2f = %.2f초" % [i + 1, i + 2, maxf(x.recovery, x.follow_gap), nx.windup, t])
+		print("[dodge-hit-to-hit] 부채바람 세 자락 %d→%d 틈 %.2f + 예고 %.2f = %.2f초" % [i + 1, i + 2, maxf(x.recovery, x.follow_gap), nx.windup, t])
 		assert_float(t).is_greater_equal(1.0)
 		assert_float(t).is_equal_approx([1.21, 1.36][i], 0.03)  # 간격 그대로 (예고만 길어짐): 2→3은 큰 마지막 타 앞 숨 고르기 (메인 12-22)
 
 
-## 갈고리에 끌린 직후 첫 3연 베기를 피할 수 있다 (예고 상수가 아니라 끌린 자리에서 피할 틈으로): 영웅마다 반응 0.35초 ≥ 0.
+## 갈고리에 끌린 직후 첫 부채바람 세 자락을 피할 수 있다 (예고 상수가 아니라 끌린 자리에서 피할 틈으로): 영웅마다 반응 0.35초 ≥ 0.
 func test_first_slash_after_pull_is_dodgeable() -> void:
 	var st := DodgeBuild.stage("hansan_1592")
 	for hero: HeroData in DodgeBuild.heroes():
@@ -66,6 +66,6 @@ func test_first_slash_after_pull_is_dodgeable() -> void:
 
 func _combo(b: EnemyData) -> EnemyAttackData:
 	for p: EnemyAttackData in b.patterns:
-		if p and p.move_name == "3연 베기":
+		if p and p.move_name == "부채바람 세 자락":
 			return p
 	return null

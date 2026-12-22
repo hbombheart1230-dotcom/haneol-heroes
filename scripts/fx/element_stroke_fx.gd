@@ -17,6 +17,8 @@ var side := 1.0
 var spiral_in := 0.86
 var spiral_out := 1.06
 var width := 64.0
+## 0보다 크면 바깥으로 터져 나가는 획, 휘는 각 rad (ElementStrokeData.lead_deg, 0 = 없음).
+var lead := 0.0
 var delay := 0.0
 ## 쓸어 가는 각을 옮김 (rad, 뒤따르는 획의 엇갈린 끝).
 var shift := 0.0
@@ -28,6 +30,8 @@ var phase := 0.0
 var turns_k := 1.0
 ## 둘레를 비울 영웅 (꼬인 줄, data.clear_r > 0일 때). 매 그림마다 지금 자리를 읽는다 (당겨지며 움직임).
 var clear_ref: WeakRef
+## 늦게 나올 줄이 기다리는 공격 (BossElementFx.spread): 예고가 끊기면 나오지 않고 사라진다. null = 안 봄.
+var wait_for: WeakRef
 var _t := 0.0
 
 
@@ -55,9 +59,18 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 				fx.tex = d.echo_tex
 		fx.side = p_side
 		fx.width = d.width_at(tier) * size_k * (1.0 if i == 0 else pow(d.echo_width_k, i))
+		if d.width_ref_r > 0.0:
+			fx.width *= pow(p_radius / d.width_ref_r, d.width_ref_pow)
 		if d.fit_edge:
 			fx.width = minf(fx.width, p_radius * 0.5 / maxf(d.grow, 1.0))
 			fx.radius = p_radius - fx.width * maxf(d.grow, 1.0) * 0.5
+		if d.edge_arc:
+			fx.spiral_in = 1.0
+			fx.spiral_out = 1.0
+			if deg <= d.lead_deg:
+				fx.lead = d.lead_bend
+				fx.width = p_radius * d.lead_width
+				fx.radius = p_radius
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5
@@ -162,6 +175,11 @@ func tip() -> float:
 	return StrokeReveal.progress(age(), data.draw_on)
 
 
+## 꼬리가 간 몫 (tail_chase만큼 늦게 앞끝을 뒤쫓음, 0이면 제자리).
+func tail() -> float:
+	return StrokeReveal.progress(age() - data.tail_chase, data.draw_on) if data.tail_chase > 0.0 else 0.0
+
+
 ## 굵기 배율 (그어지는 동안 1.0 → grow, 칼 닿은 박자(태어난 때)부터 마를 때까지 thin_to로 가늘어짐).
 func swell() -> float:
 	var s0 := data.start_age()
@@ -189,6 +207,8 @@ func point(p: float) -> Vector2:
 
 ## 부채 호 위의 자리 (straighten 전).
 func _arc(p: float) -> Vector2:
+	if lead > 0.0:  # 좁고 먼 부채: 몸 앞 → 바깥 끝으로 터져 나감
+		return Vector2.from_angle(dir.angle() + side * lerpf(-lead, lead, p)) * radius * lerpf(0.06, 1.0, p)
 	var a := dir.angle() + shift + moved(p) + side * lerpf(-half, half, p)
 	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p)
 
@@ -202,11 +222,22 @@ func clear_mul(at: Vector2, hero_at: Vector2) -> float:
 
 ## 길 따라 굵기 몫: 꼬리는 가늘게 시작, 끝은 날카롭게.
 func profile(u: float) -> float:
-	return lerpf(data.tail_w, 1.0, smoothstep(0.0, 0.35, u)) * lerpf(1.0, data.tip_w, smoothstep(0.7, 1.0, u))
+	return lerpf(data.tail_w * (0.5 if lead > 0.0 else 1.0), 1.0, smoothstep(0.0, 0.35, u)) * lerpf(1.0, maxf(data.tip_w, 0.75) if lead > 0.0 else data.tip_w, smoothstep(0.7, 1.0, u))
+
+
+## 기다리던 예고가 끊겼나 (아직 안 나온 줄만).
+func called_off() -> bool:
+	if wait_for == null or age() >= 0.0:
+		return false
+	var a := wait_for.get_ref() as EnemyAttack
+	return a == null or a.state != EnemyAttack.State.WINDUP
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	if called_off():
+		queue_free()
+		return
 	var m := material as ShaderMaterial
 	if m:
 		var e := clampf((age() - data.draw_on - data.hold) / maxf(data.dry, 0.001), 0.0, 1.0)
@@ -221,7 +252,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var h := tip()
-	if h <= 0.001:
+	var h0 := tail()
+	if h - h0 <= 0.001:
 		return
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
@@ -232,15 +264,16 @@ func _draw() -> void:
 	var hero_at := to_local(hero.global_position) if is_instance_valid(hero) else Vector2.INF
 	for i in SEGS + 1:
 		var u := float(i) / SEGS
-		var q := h * u
+		var q := lerpf(h0, h, u)
 		var at := point(q)
 		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 		var n := Vector2(-tan.y, tan.x) * side
-		var w := sw * profile(u) * clear_mul(at, hero_at)
+		var along := q / h if h0 > 0.0 else u  # 꼬리가 지워질 때 그림을 찌그러뜨리지 않게: 앞끝 기준 자리
+		var w := sw * profile(along) * clear_mul(at, hero_at) * (smoothstep(0.0, 0.35, u) if h0 > 0.0 else 1.0)
 		pts.append(at - n * w * 0.5)
 		pts.append(at + n * w * 0.5)
-		uvs.append(Vector2(u, 0.0))
-		uvs.append(Vector2(u, 1.0))
+		uvs.append(Vector2(along * data.tex_end, 0.0))
+		uvs.append(Vector2(along * data.tex_end, 1.0))
 		cols.append(data.tint)
 		cols.append(data.tint)
 		if i > 0:

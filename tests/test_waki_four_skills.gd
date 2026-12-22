@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 와키자카 기술 4개 (메인 12-13, boss_4skills_12-13.md 1장·결정 1~12): 보통 = ① 3연 베기 · ② 갈고리 당기기 · ③ 군기 꽂기 · ④ 칼바람 쓸기 (필살),
+## 와키자카 기술 4개 (메인 12-13, boss_4skills_12-13.md 1장·결정 1~12): 보통 = ① 부채바람 세 자락 · ② 갈고리 당기기 · ③ 군기 꽂기 · ④ 칼바람 쓸기 (필살),
 ## 어려움·지옥은 뽑기 묶음 (3연 돌진 · 먼 돌진 충격파 · 방패 밀치기)에서 +1·+2 (4 → 5 → 6). ④는 속 빈 고리 (안쪽 140 안전, 바깥 380).
 ## 털기(버티기 털어내기)는 ①의 버릇 읽기 — 예고 ≥ 0.5초, 피해 그대로. 공정함 (BossFairGate): 끌어온 뒤 못 읽는 수 잠깐 없음,
 ## 큰 수·필살 동안 부르기 줄·철포 쏘기를 미룸. 소환 (표 2): 70% 등장 중장 = 조총 명수, 광폭 = 북잡이, 근접 부르기에 무사(heavy).
@@ -53,7 +53,7 @@ static func _skills(d: EnemyData) -> Array:
 func test_normal_has_exactly_four_named_skills() -> void:
 	var d := _waki()
 	var names := _skills(d)
-	assert_array(names).contains_exactly_in_any_order(["3연 베기", "갈고리 당기기", "군기 꽂기", "칼바람 쓸기"])
+	assert_array(names).contains_exactly_in_any_order(["부채바람 세 자락", "갈고리 당기기", "군기 꽂기", "칼바람 쓸기"])
 	assert_object(BossDraw.apply(d, 7, -1, 2, 0)).is_same(d)  # 보통: 뽑기 없음 (똑똑함 단계가 높아도)
 	var bb := d.boss_feel.big_beat
 	assert_str(bb.attack.resource_scene_unique_id).is_equal("Beat_wind_sweep")
@@ -141,11 +141,11 @@ func test_no_unread_strike_right_after_pull() -> void:
 	var b := rig.boss(d)
 	var hook: EnemyAttackData = d.patterns[1]
 	var combo := (d.patterns[0] as EnemyAttackData).duplicate() as EnemyAttackData
-	combo.windup = 0.45  # 엔진 규칙 시험: 못 읽는 수 (12-22 피할 틈으로 실제 3연 베기는 .90 — 끌린 직후 피할 수 있는지는 test_dodge_band_ch1이 피할 틈으로 단언)
+	combo.windup = 0.45  # 엔진 규칙 시험: 못 읽는 수 (12-22 피할 틈으로 실제 부채바람 세 자락는 .90 — 끌린 직후 피할 수 있는지는 test_dodge_band_ch1이 피할 틈으로 단언)
 	var flag: EnemyAttackData = d.patterns[2]
 	BossFairGate.on_control(b, hook)
 	b.attack.data = d.patterns[0]
-	assert_bool(BossFairGate.unread_held(b)).is_false()  # 실제 3연 베기 .90 ≥ 문 .8: 막지 않는다 (끌린 직후 바로 나올 수 있다)
+	assert_bool(BossFairGate.unread_held(b)).is_false()  # 실제 부채바람 세 자락 .90 ≥ 문 .8: 막지 않는다 (끌린 직후 바로 나올 수 있다)
 	b.attack.data = combo  # 예고 0.45: 못 읽는 수
 	assert_bool(b.attack.big_defer.call()).is_true()
 	assert_bool(EnemyAttackPhase.may_start(b.attack, b.global_position, rig.player)).is_false()
@@ -210,7 +210,7 @@ func test_summon_lineup_entrance_captain_frenzy_drummer_heavy_mixed() -> void:
 	assert_int(CALLS.melee_cap).is_equal(24)  # 상한·몰려오기 그대로
 
 
-## 12-13 재기 뒤 (메인 1·2): 3연 베기 셋째만 기세 칸 (갈고리는 아님), 군기 꽂기는 다시 쓰기 기다림 (판당 2~3번).
+## 12-13 재기 뒤 (메인 1·2): 부채바람 세 자락 셋째만 기세 칸 (갈고리는 아님), 군기 꽂기는 다시 쓰기 기다림 (판당 2~3번).
 func test_third_cut_fills_momentum_and_hook_does_not() -> void:
 	var d := _waki()
 	var c1: EnemyAttackData = d.patterns[0]
@@ -234,7 +234,7 @@ func test_flag_waits_before_reuse() -> void:
 	assert_array(BossPatternPicker.fresh(d.patterns, used, 20.0)).not_contains([flag])
 	assert_array(BossPatternPicker.fresh(d.patterns, used, 10.0 + flag.reuse_after)).contains([flag])
 	assert_array(BossPatternPicker.fresh([flag], used, 11.0)).contains_exactly([flag])  # 다 걸리면 그대로
-	# 같은 공격 연속 금지가 먼저: 3연 베기 뒤 가까이(갈고리 min_range 안)서 군기가 기다리면 갈고리를 가까이서라도, 군기·3연 베기 아님
+	# 같은 공격 연속 금지가 먼저: 부채바람 세 자락 뒤 가까이(갈고리 min_range 안)서 군기가 기다리면 갈고리를 가까이서라도, 군기·부채바람 세 자락 아님
 	var c3: EnemyAttackData = (d.patterns[0] as EnemyAttackData).follow_up.follow_up
 	var last := BossPatternPicker.shape_of(c3)
 	for r in [0.0, 0.5, 0.99]:

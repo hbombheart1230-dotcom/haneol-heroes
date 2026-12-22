@@ -15,6 +15,7 @@ script = ExtResource("1_link")
 marks = {
 &"waegun_drummer": ExtResource("m_drum"),
 &"ny_drum_signal": ExtResource("m_drum"),
+&"hs_drum_signal": ExtResource("m_drum"),
 &"cc_beetle_drummer": ExtResource("m_drum"),
 &"mk_beetle_drummer": ExtResource("m_drum"),
 &"noryang_lantern": ExtResource("m_drum"),
@@ -46,4 +47,4 @@ lifts = {
 &"tsushima_sand": 8.0,
 &"cc_beetle_drummer": 6.0
 }
-pose_ids = PackedStringArray("waegun_drummer", "ny_drum_signal")
+pose_ids = PackedStringArray("waegun_drummer", "ny_drum_signal", "hs_drum_signal")

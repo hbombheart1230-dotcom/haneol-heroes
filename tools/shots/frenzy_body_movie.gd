@@ -1,9 +1,8 @@
 extends SceneTree
-## 광폭 붓 기운 견주기 영상 (12-22 시마즈 시안): 광폭 대장이 가만히(2초) → 영웅을 따라 걷기(3초) → 평타 두 번(3초). 영웅은 치지 않는다.
+## 광폭 몸빛 견주기 영상 (12-22 시마즈): 광폭 대장이 가만히(2초) → 영웅을 따라 걷기(3초) → 평타 두 번(3초). 영웅은 치지 않는다.
 ## 졸병·정예는 지운다 (몸 둘레만 보이게). 60장/초, 대장 둘레를 원본 크기로 잘라 담는다.
-## HH_CONTOUR=none|on --fixed-fps 60 --resolution 720x1280 -s res://tools/shots/frenzy_contour_movie.gd -- <출력 폴더>
+## HH_GLOW=<몸빛 알파, 비면 자료 값> --fixed-fps 60 --resolution 720x1280 -s res://tools/shots/frenzy_body_movie.gd -- <출력 폴더>
 
-const DIR := "res://data/vfx/element/frenzy/"
 const BOX := Vector2i(420, 460)
 
 var _set: BossElementSet
@@ -24,9 +23,10 @@ func _run() -> void:
 	VfxRng.seed_for_test(5)
 	for t in TipList.get_default().tips:
 		GameSettings.mark_tip_seen(t.id)
-	var which := OS.get_environment("HH_CONTOUR")
+	var which := OS.get_environment("HH_GLOW")
 	_set = load("res://data/vfx/element/shimazu_fire.tres")
-	_set.frenzy.contour = null if which == "none" else load(DIR + "contour_ember.tres")
+	if which != "":
+		_set.frenzy.body_glow = Color(_set.frenzy.body_glow, float(which))
 	var main: Node = await ShotStage.open(self, &"noryang_1598", &"yi_sun_sin")
 	for i in 240:
 		await process_frame
@@ -58,7 +58,7 @@ func _run() -> void:
 	for n in get_nodes_in_group(StageHazards.GROUP):
 		n.queue_free()
 	sp.active = false
-	print("[contour-movie] %s frenzy %s roaring %s" % [which, BossFrenzy.on(e), BossFrenzyRoar.roaring(e)])
+	print("[body-movie] %s frenzy %s roaring %s" % [which, BossFrenzy.on(e), BossFrenzyRoar.roaring(e)])
 	p.global_position = e.global_position + Vector2(0, 150)
 	for i in 120:  # 가만히
 		e.attack.hold_left = 9.0
@@ -91,12 +91,12 @@ func _run() -> void:
 			if a.state == EnemyAttack.State.READY:  # 영상은 바로 겨눈다 (따라붙기·쉼 문을 기다리지 않게)
 				a.begin_windup(e.global_position, p)
 		if i % 90 == 80:
-			print("[contour-movie] %s kind %d struck %d" % [want.resource_name, want.kind, a.strikes - struck])
+			print("[body-movie] %s kind %d struck %d" % [want.resource_name, want.kind, a.strikes - struck])
 		await _frame(sp, e, p, true)
 	var f := FileAccess.open(_out + "/f/times.txt", FileAccess.WRITE)
 	f.store_string("\n".join(_lines))
 	f.close()
-	print("[contour-movie] %s frames %d strikes %d contour %s" % [which, _img, a.strikes, str(e.sprite.get_node_or_null(NodePath(FrenzyContour.NAME)) != null)])
+	print("[body-movie] %s frames %d strikes %d" % [which, _img, a.strikes])
 	quit()
 
 

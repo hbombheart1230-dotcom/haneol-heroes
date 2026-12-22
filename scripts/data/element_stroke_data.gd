@@ -26,6 +26,20 @@ extends Resource
 @export var under_bodies: bool = false
 ## 켜면 부채 획의 바깥 가장자리가 판정 끝에서 멈춘다: 다 굵어진 폭의 반만큼 안으로 (구루시마 뱃칼 12-22). 폭은 반지름의 절반까지. 끄면 radius_k대로.
 @export var fit_edge: bool = false
+## 켜면 부채 획이 나선 없이 판정 바깥 끝을 고르게 따라간다 (fit_edge와 함께, 와키 부채바람 12-22). 끄면 지금대로.
+@export var edge_arc: bool = false
+## 0보다 크면 부채 획 폭 × (판정 반지름 ÷ 이 값)^width_ref_pow: 큰 타일수록 굵게 (와키 부채바람 세 자락: 작게 → 중간 → 크게). 0 = 늘 같은 폭.
+@export var width_ref_r: float = 0.0
+@export var width_ref_pow: float = 1.2
+## 부채 각이 이 도 이하면 (좁고 먼 부채) 획이 바깥 끝을 쓸지 않고 몸 앞에서 바깥 끝까지 곧게 터져 나간다
+## (좁은 부채의 바깥 끝은 짧아 뭉치고 영웅에 가렸다). 폭 = 반지름 × lead_width, lead_bend(rad)만큼 휘두르는 쪽으로 휜다. 0 = 안 함.
+@export var lead_deg: float = 0.0
+@export var lead_width: float = 0.5
+@export var lead_bend: float = 0.2
+## 획 그림을 가로로 이 몫까지만 쓴다 (1 = 다): 그림 끝이 머리카락처럼 가늘어 획 끝이 안 보일 때 줄인다.
+@export var tex_end: float = 1.0
+## 0보다 크면 꼬리가 앞끝을 이 초만큼 늦게 뒤쫓는다: 획이 한 자리에 서지 않고 시작 각 → 끝 각으로 지나간다. 0 = 꼬리는 제자리.
+@export var tail_chase: float = 0.0
 ## 나올 때 이미 칠해진 몫 (칼 닿는 순간 획이 거의 다 보이게 — 순신 정점 붓 터짐 splash_start와 같은 뜻, Codex 12-20).
 @export var start_k: float = 0.0
 @export var hold: float = 0.14

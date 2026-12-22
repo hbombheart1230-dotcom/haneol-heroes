@@ -13,6 +13,7 @@ const ELITES := {
 	"res://data/enemies/my_ronin_elite.tres": 1.53125,
 	"res://data/enemies/gu_khitan_shaman.tres": 1.75,
 	"res://data/enemies/ny_drum_signal.tres": 1.6875,
+	"res://data/enemies/hs_drum_signal.tres": 1.6875,
 	"res://data/enemies/ny_fire_warrior.tres": 1.96875,
 	"res://data/enemies/ny_ironclad_elite.tres": 2.96875,
 	"res://data/enemies/ny_twin_blade.tres": 1.6875,

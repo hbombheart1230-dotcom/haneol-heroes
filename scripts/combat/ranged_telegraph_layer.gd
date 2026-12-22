@@ -71,7 +71,7 @@ func _draw() -> void:
 	var fanned := {}
 	for f: FormationBrain in lines:
 		var line: Array = lines[f]
-		var lead := (line[0] as Enemy).attack
+		var lead := (MetaRef.valid(line[0]) as Enemy).attack
 		if line.size() >= 3 and TellShowData.get_default().floor_visible(lead, lead.tell_level) \
 				and VolleyFan.paint(line, self, _wash, _b, lead.windup_ratio(), lead.is_flashing(flash_t)):
 			fanned[f] = true

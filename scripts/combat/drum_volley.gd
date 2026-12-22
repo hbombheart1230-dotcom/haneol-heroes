@@ -5,6 +5,8 @@ extends Node
 ## (대형 FormationBrain과 같은 EnemyAttack.begin_windup — 몹마다 제 예고가 그대로 보인다). 닿지 않는 몹은 영웅 쪽으로 뛰어든다.
 
 const GROUP := &"drum_volleys"
+## 맞아 멈춤(짧은 얼음)으로는 북이 끊기지 않는다. 이보다 길게 얼면 끊김(초).
+const FREEZE_CUT := 0.3
 var data: DrumVolleyData
 var drummer: Enemy
 var _wait := 0.0
@@ -29,6 +31,12 @@ static func attach(e: Enemy, d: DrumVolleyData) -> DrumVolley:
 	return v
 
 
+## 북이 끊기는 때: 북잡이가 기절했거나 길게 얼었다. 북·북 맞춤 줄(FormationDrum)·박자 정예가 모두 이 하나를 본다 (Codex 12-23: 짧은 멈춤에
+## 북만 처음으로 되돌아가 북소리와 발사가 어긋나던 것).
+static func is_cut(e: Enemy) -> bool:
+	return e.is_stunned() or e._freeze_left > FREEZE_CUT
+
+
 ## 다음 첫 박자까지 남은 초 (묶음 도중이면 0).
 func until_first() -> float:
 	return maxf(_wait, 0.0) if _beat == 0 else 0.0
@@ -36,7 +44,7 @@ func until_first() -> float:
 
 ## e 둘레(그 북의 radius 안)에서 살아 있는 북잡이가 북을 치고 있는지 (EnemyData.fire_on_beat).
 ## 박자를 놓쳐 마지막으로 친 뒤 solo_after초가 지났으면 그 북은 붙잡지 않는다 (혼자 쏨 — 박자에 맞춰 쏘는 모습은 그대로, 놓쳤을 때만 받침).
-## 북이 끊겼거나(broken — 북잡이가 휘청·얼음이면 쉬는 동안이라도, 다음 마지막 박자까지) 북잡이가 지금 휘청·얼음이어도 붙잡지 않는다.
+## 북이 끊겼거나(broken — 북잡이가 휘청·긴 얼음이면 쉬는 동안이라도, 다음 마지막 박자까지) 북잡이가 지금 휘청·긴 얼음이어도 붙잡지 않는다.
 static func drumming_near(e: Enemy) -> bool:
 	if e == null or not e.is_inside_tree():
 		return false
@@ -45,7 +53,7 @@ static func drumming_near(e: Enemy) -> bool:
 		var v := n as DrumVolley
 		if v and v.data and is_instance_valid(v.drummer) and not v.drummer.health.is_dead() \
 				and v.drummer.global_position.distance_to(e.global_position) <= v.data.radius \
-				and not v.broken and not v.drummer.is_stunned() and not v.drummer.is_frozen() \
+				and not v.broken and not is_cut(v.drummer) \
 				and not (v.data.solo_after > 0.0 and since >= v.data.solo_after):
 			return true
 	return false
@@ -59,7 +67,7 @@ func _physics_process(delta: float) -> void:
 func tick(delta: float) -> int:
 	if data == null or drummer == null or drummer.health.is_dead():
 		return 0
-	if drummer.is_stunned() or drummer.is_frozen():
+	if is_cut(drummer):
 		if drummer.is_stunned():
 			BufferMark.snap(drummer)  # 기절 = 북이 끊김 (다시 치면 새로 뜸)
 		_beat = 0  # 끊기면 처음부터 (반쯤 친 박자로 덤비지 않게)

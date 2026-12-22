@@ -15,6 +15,8 @@ const BTN_H := 96.0
 const WAIT_H := 100.0  # 조건 두 줄이 있을 때 창이 늘어나는 높이
 const WAIT_PX := 36  # 목록 글보다 확실히 크게 (12-22 그림 검토; 조건이 있으면 목록은 LIST_WAIT_PX)
 const LIST_WAIT_PX := 24
+const PRICE_PX := 30  # 살 사람이 먼저 찾는 값 줄은 목록 글(24·28)보다 크게 (main 12-23)
+const PRICE_ROW := 40.0
 const TEST_NOTE := "시험용: 돈이 나가지 않습니다"
 
 var service: PurchaseService
@@ -23,6 +25,7 @@ var condition: String = ""
 var after_buy: String = ""
 var _press: int = -1
 var _press_index: int = -1
+var _trial: TrialPurchaseService
 
 
 func _ready() -> void:
@@ -35,8 +38,8 @@ func open(why: String = "", waiting: String = "", after: String = "") -> void:
 	reason = Loc.t(why)  # 화면 글 언어로 (Codex 18.3)
 	condition = Loc.t(waiting)
 	after_buy = after
-	if PurchaseLockTest.on() and is_inside_tree():
-		service = TrialPurchaseService.shared_trial(get_tree())  # 진짜 창구를 갈아 끼움 (돈이 나가지 않는다)
+	if PurchaseLockTest.on():
+		service = _new_trial()  # 진짜 창구를 갈아 끼움 (돈이 나가지 않는다)
 	show()
 	if service:
 		if not service.changed.is_connected(_on_changed):
@@ -44,6 +47,17 @@ func open(why: String = "", waiting: String = "", after: String = "") -> void:
 		if service.status == PurchaseService.Status.UNAVAILABLE:
 			service.reconnect()  # 연결에 실패했던 뒤라면 창을 열 때 다시 시도
 	queue_redraw()
+
+
+## 시험 구매 창구는 열 때마다 새로 (앞 시험의 글·상태가 남지 않게).
+func _new_trial() -> TrialPurchaseService:
+	if _trial:
+		_trial.queue_free()  # 연 채로 다시 연 경우
+	_trial = TrialPurchaseService.new()
+	_trial.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_trial)
+	_trial.start()
+	return _trial
 
 
 func _on_changed() -> void:
@@ -57,6 +71,10 @@ func _on_changed() -> void:
 
 func close() -> void:
 	hide()
+	if _trial:  # 닫힌 시험 창구는 남기지 않는다 (복귀 알림을 받지 않게)
+		_trial.queue_free()
+		_trial = null
+		service = null
 	closed.emit()
 
 
@@ -67,6 +85,7 @@ func _vp() -> Vector2:
 func panel_rect() -> Rect2:
 	var vp := _vp()
 	var h := 712.0 + (WAIT_H if condition != "" else 0.0)  # 셋째 줄과 가격 줄이 겹치지 않는 높이 (12-22 그림)
+	h += PRICE_ROW * (price_rows(vp.x - 72).size() - 1)  # 값 줄이 두 줄이면 (영어)
 	return Rect2(36, vp.y * 0.5 - h * 0.5, vp.x - 72, h)
 
 
@@ -142,6 +161,15 @@ func price_line() -> String:
 	return "%s · %s" % [Loc.t(head), Loc.t("출시 기념 %s (원래 %s)") % [Loc.t(rules.launch_price_fallback), Loc.t(rules.price_fallback)]]
 
 
+## 값 줄: 한 줄에 안 들어가면(영어) 머리말과 값을 두 줄로.
+func price_rows(width: float) -> PackedStringArray:
+	var line := price_line()
+	if UiStyle.BODY_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, PRICE_PX).x <= width - 24.0:
+		return PackedStringArray([line])
+	var cut := line.split(" · ", true, 1)
+	return PackedStringArray([cut[0], cut[1].left(1).to_upper() + cut[1].substr(1)]) if cut.size() == 2 else PackedStringArray([line])
+
+
 func status_line() -> String:
 	return Loc.t(_status_key())  # 화면 글 언어로 (Codex 18.3)
 
@@ -185,11 +213,18 @@ func _draw() -> void:
 	for i in lines.size():
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, top + i * 40), "· " + Loc.t(lines[i]), LIST_WAIT_PX if condition != "" else 28,
 			UiStyle.PAPER, p.size.x - 96, Color(0, 0, 0, 0.6), 3)
-	if PurchaseLockTest.on():
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.end.y - 376), Loc.t(TEST_NOTE), 22, UiStyle.PAPER, p.size.x,
+	var price := price_rows(p.size.x)  # 사기 단추 바로 위
+	var y := p.end.y - 346.0
+	for i in price.size():
+		var row := price[price.size() - 1 - i]
+		var px := PRICE_PX if i == 0 else 24
+		while px > 18 and UiStyle.BODY_FONT.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > p.size.x - 24.0:
+			px -= 1
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, y), row, px, UiStyle.GOLD, p.size.x, Color(0, 0, 0, 0.6), 4)
+		y -= PRICE_ROW
+	if PurchaseLockTest.on():  # 값 줄 위에 작게
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, y), Loc.t(TEST_NOTE), 20, Color(UiStyle.PAPER, 0.85), p.size.x,
 			Color(0, 0, 0, 0.6), 3)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.end.y - 346), price_line(), 22, UiStyle.GOLD, p.size.x,
-		Color(0, 0, 0, 0.6), 3)
 	UiStyle.button(self, button_rect(BUY), "전체판 사기" if not FullUnlock.owned() else "열려 있음", 44, _press == BUY)
 	UiStyle.button(self, button_rect(RESTORE), "구매 복원", 30, _press == RESTORE)
 	UiStyle.button(self, button_rect(CLOSE), "닫기", 34, _press == CLOSE)

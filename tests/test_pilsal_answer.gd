@@ -85,6 +85,74 @@ func test_oshiwake_reflect_frame() -> void:
 	assert_float(d.shot_first + d.shot_every * (d.count - 1)).is_less(d.time)  # 마지막 발도 창 안에
 
 
+## 12-22 오이당 침 되먹이기: 셈 끔 + 반드시 맞음. 떨어질 자리는 영웅 곁이 아니고, 자리·때·방향이 다 맞아야 받는다.
+func test_oidang_lob_frame() -> void:
+	var f := (load("res://data/enemies/cc_frog.tres") as EnemyData).boss_feel.frame
+	assert_float(f.check_time).is_equal(0.0)
+	assert_bool(f.pilsal_must_hit).is_true()
+	assert_int(f.pilsal_range_kind).is_equal(PilsalRange.Kind.CIRCLE)
+	var d := f.pilsal_answer
+	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.LOB)
+	assert_object(d.lob_art).is_not_null()
+	assert_object(d.blast_art).is_not_null()
+	assert_float(d.shot_first + d.shot_every * (d.count - 1) + d.lob_flight).is_less(d.time)  # 마지막 침도 창 안에 떨어짐
+	for h: String in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:  # 걸어서 갈 수 있다 (보고 0.6초 뒤 출발)
+		var hd := load("res://data/heroes/%s.tres" % h) as HeroData
+		assert_float(d.lob_flight - 0.6 - (d.lob_px - d.lob_radius) / hd.move_speed).override_failure_message(h).is_greater(1.2)
+
+
+func test_lob_spot_and_catch() -> void:
+	var d := PilsalAnswerData.new()
+	var boss := Vector2(0, -200)
+	var view := Rect2(-260, -500, 520, 760)
+	for hero: Vector2 in [Vector2(0, -50), Vector2(-150, 0), Vector2(160, -120), Vector2(0, 150)]:  # 대장에 붙어 치는 자리들
+		for n in 3:
+			var at := PilsalLobAnswer.spot(boss, hero, n, view, d)
+			assert_float(at.distance_to(hero)).override_failure_message("%s %d %s" % [hero, n, at]).is_greater(d.lob_radius + 40.0)  # 서 있던 자리에서는 안 받아짐
+			assert_bool(view.grow(0.5).has_point(at)).is_true()
+			assert_float(at.y - boss.y).is_greater(120.0)  # 몸 앞 빈 땅
+	var at := Vector2(200, 100)
+	var to_boss := boss - at
+	assert_bool(PilsalLobAnswer.catches(at, to_boss, at, to_boss, 0.3, d)).is_true()
+	assert_bool(PilsalLobAnswer.catches(at, -to_boss, at, to_boss, 0.3, d)).is_false()  # 반대로 내달음
+	assert_bool(PilsalLobAnswer.catches(at, to_boss, at, to_boss, 1.2, d)).is_false()  # 너무 이름
+	assert_bool(PilsalLobAnswer.catches(Vector2.ZERO, to_boss, at, to_boss, 0.3, d)).is_false()  # 다른 자리
+
+
+## 12-22 묵포공 낙관 찍기: 셈 끔 + 반드시 맞음, 네 영웅 모두 걸어서만 창 안에 셋 (찍는 멈칫 포함).
+func test_mukpo_stamp_frame() -> void:
+	var f := (load("res://data/enemies/mukpodo_squirrel.tres") as EnemyData).boss_feel.frame
+	assert_float(f.check_time).is_equal(0.0)
+	assert_bool(f.pilsal_must_hit).is_true()
+	var d := f.pilsal_answer
+	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.STAMP)
+	assert_object(d.stamp_shut).is_not_null()
+	assert_object(d.stamp_open).is_not_null()
+	var view := Rect2(-260, -350, 520, 700)
+	for boss_at: Vector2 in [Vector2(0, -150), Vector2(120, -60), Vector2(-100, 120)]:
+		var pts := PilsalStampAnswer.choose(boss_at * 0.35, Vector2.ZERO, boss_at, d, view)
+		assert_int(pts.size()).override_failure_message(str(boss_at)).is_equal(3)
+		var path := pts[0].length()
+		for i in 3:
+			assert_float(pts[i].length()).is_greater(d.stamp_px + 60.0)  # 서 있던 자리에서 안 찍힘
+			assert_float(pts[i].distance_to(boss_at)).is_greater(d.stamp_px + 60.0)
+			if i > 0:
+				path += pts[i].distance_to(pts[i - 1])
+		for h: String in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:
+			var hd := load("res://data/heroes/%s.tres" % h) as HeroData
+			var need := 0.6 + (path - d.stamp_px * 5.0) / hd.move_speed + (d.stamp_hold + d.stamp_stand) * 3.0
+			assert_float(d.time - need).override_failure_message("%s %s path %.0f" % [h, boss_at, path]).is_greater(0.4)
+
+
+func test_stamp_needs_standing_still_on_it() -> void:
+	var d := PilsalAnswerData.new()
+	var at := Vector2(200, 0)
+	assert_bool(PilsalStampAnswer.steps_on(at, at, false, 0.2, d)).is_true()
+	assert_bool(PilsalStampAnswer.steps_on(at, at, true, 0.2, d)).is_false()  # 내닫다 지나감
+	assert_bool(PilsalStampAnswer.steps_on(at, at, false, 0.0, d)).is_false()  # 막 올라섬
+	assert_bool(PilsalStampAnswer.steps_on(Vector2.ZERO, at, false, 1.0, d)).is_false()
+
+
 ## 12-17 구루시마 사슬 끊기: 갈고리는 영웅 옆 260px (곁이면 자동 평타로 끊김), 사슬 칠 자리는 갈고리 쪽.
 func test_kurushima_chain() -> void:
 	assert_vector(PilsalHookAnswer.land_point(Vector2(0, -100), Vector2(0, 300), 260.0, 1.0)).is_equal_approx(Vector2(260, 300), Vector2(0.01, 0.01))

@@ -7,20 +7,22 @@ var _old: Array
 
 func before_test() -> void:
 	_old = [GameSettings.full_unlocked, GameSettings.settings_path, GameSettings.level_cleared, GameSettings.difficulty_id,
-		GameSettings.test_open_all, GameSettings.hero_cleared, GameSettings.test_purchase_lock, GameSettings.test_bought]
+		GameSettings.test_open_all, GameSettings.hero_cleared, HitRecordLog.force, FullUnlock.rules_override,
+		GameSettings.tips_seen.duplicate(), PurchaseStore.unacked, GameSettings.save_failed_path]
+	HitRecordLog.force = true  # 화면 없는 시험에서도 시험판 스위치가 켜지게
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.remove_save_files()
+	PurchaseLockTest.clear()
 	GameSettings.full_unlocked = false
 	GameSettings.level_cleared = {}
 	GameSettings.hero_cleared = {}
 	GameSettings.difficulty_id = &"normal"
 	GameSettings.test_open_all = false
-	GameSettings.test_purchase_lock = false
-	GameSettings.test_bought = false
 	FullUnlock.rules_override = null
 
 
 func after_test() -> void:
+	PurchaseLockTest.clear()
 	GameSettings.remove_save_files()
 	GameSettings.full_unlocked = _old[0]
 	GameSettings.settings_path = _old[1]
@@ -28,8 +30,11 @@ func after_test() -> void:
 	GameSettings.difficulty_id = _old[3]
 	GameSettings.test_open_all = _old[4]
 	GameSettings.hero_cleared = _old[5]
-	GameSettings.test_purchase_lock = _old[6]
-	GameSettings.test_bought = _old[7]
+	HitRecordLog.force = _old[6]
+	FullUnlock.rules_override = _old[7]
+	GameSettings.tips_seen = _old[8]
+	PurchaseStore.unacked = _old[9]
+	GameSettings.save_failed_path = _old[10]
 
 
 func _hero(id: String) -> HeroData:
@@ -47,14 +52,14 @@ func _screen(cleared: Dictionary = {}) -> StageSelect:
 	sel.size = Vector2(720, 1280)
 	add_child(sel)
 	var all: Array[HeroData] = [_hero("yi_sun_sin"), _hero("sejong")]
-	sel.open(_hero("yi_sun_sin"), CampaignProgress.new(stages, cleared), all)
+	sel.open(_hero("sejong"), CampaignProgress.new(stages, cleared), all)  # 순신은 세 칸이 무료: 세종으로
 	return sel
 
 
 func _first_slot_won() -> Dictionary:
-	var first: StringName = _hero("yi_sun_sin").campaign.ids()[0]
-	DifficultyUnlock.mark(&"yi_sun_sin", 0, first)
-	return {"yi_sun_sin": PackedStringArray([String(first)])}
+	var first: StringName = _hero("sejong").campaign.ids()[0]
+	DifficultyUnlock.mark(&"sejong", 0, first)
+	return {"sejong": PackedStringArray([String(first)])}
 
 
 func test_off_is_as_now() -> void:
@@ -89,36 +94,36 @@ func test_on_locks_and_all_three_places_ask() -> void:
 
 
 func test_trial_buy_opens_without_touching_real_purchase() -> void:
+	PurchaseStore.unacked = PackedStringArray(["tok"])
+	GameSettings.save_settings()
 	PurchaseLockTest.toggle()
-	var store := PurchaseStore.path(GameSettings.settings_path)
-	var before := FileAccess.get_file_as_string(store)
 	var sel := _screen(_first_slot_won())
 	sel.press(1)
+	var store := PurchaseStore.path(GameSettings.settings_path)
+	var store_before := FileAccess.get_file_as_bytes(store)
+	var save_before := FileAccess.get_file_as_bytes(GameSettings.settings_path)
 	sel.purchase_panel.service.buy()
 	assert_bool(FullUnlock.owned()).is_true()
-	assert_bool(GameSettings.test_bought).is_true()
-	assert_bool(GameSettings.full_unlocked).is_false()
+	assert_bool(PurchaseLockTest.bought()).is_true()
 	sel.purchase_panel.service.restore()
 	sel.purchase_panel.service.on_resumed()
 	assert_bool(FullUnlock.owned()).is_true()
 	assert_bool(GameSettings.full_unlocked).is_false()
-	var cfg := ConfigFile.new()
-	cfg.parse(FileAccess.get_file_as_string(store))
-	assert_bool(bool(cfg.get_value("store", "owned", false))).is_false()
-	assert_str(before).is_not_null()
-
-	PurchaseLockTest.toggle()  # 끔: 원래대로
-	assert_bool(GameSettings.test_bought).is_false()
+	assert_bool(FileAccess.get_file_as_bytes(GameSettings.settings_path) == save_before).is_true()  # 사 보기는 진행 저장을 안 씀
+	PurchaseLockTest.toggle()  # 끔: 원래대로 (난이도·연 목록을 돌려놓으며 저장)
 	assert_bool(FullUnlock.owned()).is_false()
 	assert_bool(FullUnlock.enforcing()).is_false()
 	PurchaseLockTest.toggle()  # 다시 켜면 안 산 상태
 	assert_bool(FullUnlock.owned()).is_false()
+	assert_bool(FileAccess.get_file_as_bytes(store) == store_before).is_true()
+	assert_array(PurchaseStore.unacked).contains_exactly(["tok"])
 
 
 func test_toggling_keeps_records_and_chosen_difficulty() -> void:
 	var cleared := _first_slot_won()
 	GameSettings.hero_cleared = cleared.duplicate(true)
 	GameSettings.difficulty_id = &"hard"
+	DifficultyUnlock.ensure_opened(GameSettings.level_cleared)  # 저장이 늘 넣는 빈 목록 칸
 	var records := GameSettings.level_cleared.duplicate(true)
 	PurchaseLockTest.toggle()
 	var sel := _screen(cleared)
@@ -127,8 +132,7 @@ func test_toggling_keeps_records_and_chosen_difficulty() -> void:
 	PurchaseLockTest.toggle()
 	assert_str(String(GameSettings.difficulty_id)).is_equal("hard")
 	assert_dict(GameSettings.hero_cleared).is_equal(cleared)
-	for k in records:
-		assert_array(GameSettings.level_cleared[k]).is_equal(records[k])
+	assert_dict(GameSettings.level_cleared).is_equal(records)
 
 
 func test_open_all_is_ignored_while_on_and_kept() -> void:
@@ -155,7 +159,7 @@ func test_settings_row_toggles_it() -> void:
 	assert_str(scr.value_of(1)).is_equal("끔")
 	scr.press(1)
 	assert_str(scr.value_of(1)).is_equal("켬")
-	GameSettings.test_bought = true
+	PurchaseLockTest.set_bought(true)
 	assert_str(scr.value_of(1)).is_equal("켬·샀음")
 	scr.press(1)
 	assert_str(scr.value_of(1)).is_equal("끔")

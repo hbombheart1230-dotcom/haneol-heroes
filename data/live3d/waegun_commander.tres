@@ -98,6 +98,24 @@ clips = Array[Dictionary]([{
 "start": 0.0,
 "strike_i": 4,
 "times": [0.0, 0.13, 0.27, 0.73, 1.07, 1.5, 2.0]
+}, {
+"end": 2.03,
+"file": "res://assets/live3d/waegun_commander/anims/lefthandfanslash.res",
+"key": "l1_fan",
+"loop": false,
+"start": 0.0,
+"strike_i": 11,
+"times": [0.0, 0.07, 0.13, 0.185, 0.245, 0.32, 0.42, 0.6, 0.96, 1.07, 1.21, 1.33, 1.7, 2.03],
+"wind_even": true
+}, {
+"end": 1.6,
+"file": "res://assets/live3d/waegun_commander/anims/lefthandfansweep.res",
+"key": "l1_fan2",
+"loop": false,
+"start": 0.1,
+"strike_i": 8,
+"times": [0.15, 0.28, 0.4, 0.5, 0.6, 0.72, 0.88, 1.05, 1.17, 1.37, 1.6],
+"wind_even": true
 }])
 ortho_size = 2.6
 frame = 224

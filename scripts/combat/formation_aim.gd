@@ -32,7 +32,7 @@ static func all(b: FormationBrain, player: Player) -> void:
 			b.cycle.aim_done()
 		return
 	b.aimed_at = EnemyAttack.now_sec()
-	EnemyActions.play_sfx((b._aiming[0] as Enemy).attack.data, true)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
+	EnemyActions.play_sfx((MetaRef.valid(b._aiming[0]) as Enemy).attack.data, true)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
 	_group_sfx(b)
 	b.aimed.emit(b._aiming)
 
@@ -49,7 +49,7 @@ static func together(b: FormationBrain, player: Player) -> bool:
 	b.together = true
 	b.cycle.aim_now()
 	b.aimed_at = EnemyAttack.now_sec()
-	EnemyActions.play_sfx((b._aiming[0] as Enemy).attack.data, true)
+	EnemyActions.play_sfx((MetaRef.valid(b._aiming[0]) as Enemy).attack.data, true)
 	b.aimed.emit(b._aiming)
 	return true
 

@@ -114,6 +114,8 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var move_tag: StringName = &""
 ## 대장 기술 이름 (예고 시작에 대장 머리 위 붓글씨, BossMoveName). 비우면 안 띄움. 화면 글은 한국어 (영어판은 Loc).
 @export var move_name: String = ""
+## 부채꼴 원소 획이 쓸리는 쪽 (와키 부채 12-22: 휘두르는 손과 같은 쪽): 1 = 적의 왼쪽 → 오른쪽, -1 = 오른쪽 → 왼쪽, 0 = 번갈아. 겉모습만.
+@export_range(-1, 1) var sweep_side: int = 0
 ## 이름 크기 등급: 필살은 크게, 간판 기술은 작게 (판마다 처음 몇 번만 크게, MoveNameStyle).
 enum MoveRank { NONE, SIGNATURE, PILSAL }
 @export var move_rank: MoveRank = MoveRank.NONE

@@ -16,7 +16,7 @@ func _run() -> void:
 	for id in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo", "myeongnyang_1597"]:
 		if ResourceLoader.exists("res://data/stages/%s.tres" % id):
 			stages.append(load("res://data/stages/%s.tres" % id))
-	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	var yi: HeroData = load("res://data/heroes/sejong.tres")  # 순신은 세 칸이 무료라 2장 칸 창이 없다
 	for sid in yi.campaign.ids():
 		if not stages.any(func(s: StageTheme) -> bool: return s.id == sid) and ResourceLoader.exists("res://data/stages/%s.tres" % sid):
 			stages.append(load("res://data/stages/%s.tres" % sid))
@@ -31,7 +31,7 @@ func _run() -> void:
 			for what: String in ["difficulty", "expedition", "stage2", "bought"]:
 				GameSettings.level_cleared = {}
 				GameSettings.difficulty_id = &"normal"
-				GameSettings.test_purchase_lock = false
+				PurchaseLockTest.clear()
 				PurchaseLockTest.toggle()
 				var sv := SubViewport.new()
 				sv.size = sz[1]
@@ -45,7 +45,7 @@ func _run() -> void:
 				if what == "stage2" or what == "bought":
 					var first: StringName = yi.campaign.ids()[0]
 					DifficultyUnlock.mark(yi.id, 0, first)
-					cleared = {"yi_sun_sin": PackedStringArray([String(first)])}
+					cleared = {"sejong": PackedStringArray([String(first)])}
 				GameSettings.hero_cleared = cleared
 				screen.open(yi, CampaignProgress.new(stages, cleared), all)
 				screen.press({"difficulty": -4, "expedition": -2, "stage2": 1, "bought": 1}[what])
@@ -61,12 +61,12 @@ func _run() -> void:
 				print("[lock-shot] %s %s %s panel=%s owned=%s real=%s" % [lang, sz[0], what, screen.purchase_panel.visible, FullUnlock.owned(), GameSettings.full_unlocked])
 				shots.append(sv.get_texture().get_image())
 				sv.queue_free()
-				PurchaseLockTest.toggle()
 			var w := shots[0].get_width()
 			var board := Image.create(w * 4 + 36, shots[0].get_height(), false, shots[0].get_format())
 			board.fill(Color.WHITE)
 			for i in shots.size():
 				board.blit_rect(shots[i], Rect2i(Vector2i.ZERO, shots[i].get_size()), Vector2i(i * (w + 12), 0))
 			board.save_png(dir.path_join("lock_%s_%s.png" % [lang, sz[0]]))
+	PurchaseLockTest.clear()
 	GameSettings.remove_save_files()
 	quit()

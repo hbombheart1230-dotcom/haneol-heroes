@@ -116,6 +116,7 @@ enemies = {
 "lead": 0.12,
 "life": 0.2,
 "rim_ink": 0.9,
+"skip_anims": ["l1_fan", "l1_fan2"],
 "tip": Vector3(-22.77, 67.34, 4.36)
 },
 "yodong_murongxi": {
