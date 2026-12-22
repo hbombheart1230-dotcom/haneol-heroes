@@ -32,6 +32,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	TroopLink.override = -1
+	await get_tree().process_frame  # 예고 층이 다음 틀에 붙는다 (RangedTelegraphLayer) — 그 뒤에 치움
 	sp.formations.clear()
 	for c in sp.get_children():
 		c.free()

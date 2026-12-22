@@ -1,12 +1,13 @@
 class_name TroopLinkLayer
 extends Node2D
-## '먹 깃' 한 층 (TroopLink): 신호·전해짐·받음·끊김·빨라진 발뒤꿈치 획을 붓 획 그림 한 장으로 모아 그리기 호출 하나 (없으면 0).
+## '먹 깃' 한 층 (TroopLink): 신호·전해짐·받음·끊김·빨라진 발뒤꿈치를 붓 다발 그림 한 장(link_tuft, Codex image_gen)으로 모아 그리기 호출 하나 (없으면 0).
 ## 자리: 몸 바로 위 (layer_z), 영웅 효과·예고 테·영웅 곁 예고 채움 아래. 몸 밑에 두면 큰 몸 그림에 다 가렸다 (12-22 첫 판). 받은 적 표시는 영웅 가까운 순 상한까지.
 
 enum Kind { SIGNAL, FLY, GET, BREAK }
 
 const NODE := "TroopLinkLayer"
-const TEX := InkPaint.STROKE
+## 왼쪽이 뿌리(굵은 붓 눌림), 오른쪽으로 세 가닥이 쓸림.
+const TEX := preload("res://assets/vfx/link_tuft.png")
 
 ## [종류, 보낸 적, 받는 적, 지난 초, 마지막 자리 (적이 사라져도 끝까지)]
 var _marks: Array = []
@@ -124,55 +125,46 @@ func _draw() -> void:
 		var r := float(m[6])
 		var ln := r * d.length_k
 		match m[0]:
-			Kind.SIGNAL:  # 북채 끝에서 위로 튀는 세 가닥
-				var top := at + Vector2(0, -r * (3.0 + 0.8 * k))
-				for i in 3:
-					var u := Vector2.UP.rotated((i - 1) * 0.55)
-					_stroke(top + u * r * 0.4, u, ln * (0.8 + 0.3 * k), 1.0 - k * k, d)
-			Kind.FLY:  # 버퍼 → 받는 적, 살짝 휘어 날아가는 한 가닥
+			Kind.SIGNAL:  # 북채 끝에서 위 양옆으로 튀는 두 다발
+				for i in 2:
+					var side := 1.0 if i == 0 else -1.0
+					var u := Vector2.UP.rotated(side * (0.5 + 0.25 * k))
+					_tuft(at + Vector2(side * r * 0.5, -r * 2.8) + u * r * 0.8 * k, u, ln, 1.0 - k * k, i == 1)
+			Kind.FLY:  # 버퍼 → 받는 적, 뿌리를 앞세워 살짝 휘어 날아감
 				var a := to_local(m[5]) + Vector2(0, -r * 2.6)
-				var b := at + Vector2(0, -r * 2.2)
+				var b := at + Vector2(0, -r * 2.0)
 				var bow := (b - a).orthogonal() * 0.12
 				var p0 := _curve(a, b, bow, maxf(k - 0.12, 0.0))
 				var p1 := _curve(a, b, bow, k)
 				var u := (p1 - p0).normalized() if p1.distance_squared_to(p0) > 0.01 else (b - a).normalized()
-				_stroke(p1 - u * d.fly_px, u, d.fly_px, 1.0, d, 0.2)
-			Kind.GET:  # 무기 쪽으로 튀는 두 가닥
+				_tuft(p1, -u, d.fly_px, 1.0, u.x < 0.0)
+			Kind.GET:  # 받는 적의 무기 쪽 어깨에서 겨눈 쪽으로 튐
 				var u: Vector2 = m[7]
+				_tuft(at + Vector2(0, -r * 1.3) + u * r * (1.2 + 0.8 * k), u, ln * (0.85 + 0.25 * k), 1.0 - k * k, u.x < 0.0)
+			Kind.BREAK:  # 다발이 갈라져 양옆으로 떨어짐
 				for i in 2:
-					var v := u.rotated(-0.3 + 0.6 * i)
-					_stroke(at + Vector2(0, -r * 1.3) + v * r * (1.5 + 0.7 * k), v, ln, 1.0 - k * k, d)
-			Kind.BREAK:  # 깃이 옆으로 흩어지며 떨어짐
-				for i in 3:
-					var side := float(i - 1)
-					var u := Vector2(side * 0.9, 0.7).normalized()
-					var p := at + Vector2(side * r * (1.0 + 1.4 * k), -r * 3.2 + r * 3.0 * k * k)
-					_stroke(p, u.rotated(side * k * 1.2), ln * 0.8, 1.0 - k * k, d)
+					var side := 1.0 if i == 0 else -1.0
+					var u := Vector2(side, 0.2).rotated(side * k * 1.1).normalized()
+					_tuft(at + Vector2(side * r * (0.8 + 1.2 * k), -r * 3.0 + r * 2.6 * k * k), u, ln * 0.75, 1.0 - k * k, i == 1)
 	_batch.flush(self, TEX)
 
 
-## 빨라진 발뒤꿈치: 가는 쪽 반대로 짧은 두 가닥 (적마다 다른 박자로 길어졌다 짧아짐).
+## 빨라진 발뒤꿈치: 가는 쪽 반대로 쓸리는 다발 하나 (적마다 다른 박자로 길어졌다 짧아짐).
 func _heel(e: Enemy, d: TroopLinkData) -> void:
 	var r := e.body_radius
 	var back := -e.velocity.normalized()
-	var beat := 0.75 + 0.25 * sin(_clock * 14.0 + float(e.get_instance_id() % 7))
-	var foot := to_local(e.global_position) + Vector2(0, r * 0.5) + back * r * 0.9
-	var side := back.orthogonal() * r * 0.5
-	var al := d.heel_alpha * (0.5 if _hushed else 1.0)
-	for i in 2:
-		_stroke(foot + side * (1.0 if i == 0 else -1.0), back, r * d.length_k * 0.85 * beat * (1.0 if i == 0 else 0.75), al, d)
+	var beat := 0.85 + 0.15 * sin(_clock * 14.0 + float(e.get_instance_id() % 7))
+	var foot := to_local(e.global_position) + Vector2(0, r * 0.4) + back * r * 0.6
+	_tuft(foot, back, r * d.heel_k * beat, d.heel_alpha * (0.5 if _hushed else 1.0), back.x < 0.0)
 
 
 static func _curve(a: Vector2, b: Vector2, bow: Vector2, k: float) -> Vector2:
 	return a.lerp(b, k) + bow * 4.0 * k * (1.0 - k)
 
 
-## 한 가닥: 한지빛 가장자리 위에 먹 획 (그림 한 장, 같은 묶음).
-func _stroke(from: Vector2, dir: Vector2, length: float, k: float, d: TroopLinkData, width_k := -1.0) -> void:
+## 다발 하나: 뿌리를 from에 두고 dir로 쓸린다. flip = 위아래 뒤집기 (왼쪽으로 갈 때 휘는 쪽이 같게).
+func _tuft(from: Vector2, dir: Vector2, length: float, k: float, flip: bool) -> void:
 	if k <= 0.01 or length < 2.0:
 		return
-	var w := length * (width_k if width_k > 0.0 else d.width_k)
-	var xf := Transform2D(dir.angle(), from)
-	var c := w * d.core_k
-	_batch.stamp(xf, Rect2(0.0, -w * 0.5, length, w), Color(Ink.PAPER, d.alpha * k))
-	_batch.stamp(xf, Rect2(length * 0.05, -c * 0.5, length * 0.8, c), Color(Ink.INK, d.alpha * k))
+	var h := length * TEX.get_height() / TEX.get_width()
+	_batch.stamp(Transform2D(dir.angle(), from), Rect2(0.0, -h * 0.5, length, -h if flip else h), Color(1, 1, 1, TroopLink.data().alpha * k))
