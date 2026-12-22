@@ -4,29 +4,38 @@ extends RefCounted
 
 
 static func is_special(d: PilsalAnswerData) -> bool:
-	return d != null and d.kind == PilsalAnswerData.Kind.LASSO
+	return d != null and (d.kind == PilsalAnswerData.Kind.LASSO or d.kind == PilsalAnswerData.Kind.STILL)
 
 
 static func on(e: Enemy) -> bool:
-	return e.has_meta(PilsalLassoAnswer.META)
+	return e.has_meta(PilsalLassoAnswer.META) or e.has_meta(PilsalStillAnswer.META)
 
 
 static func start(e: Enemy, d: PilsalAnswerData) -> void:
-	PilsalLassoAnswer.start(e, d)
+	if d.kind == PilsalAnswerData.Kind.STILL:
+		PilsalStillAnswer.start(e, d)
+	else:
+		PilsalLassoAnswer.start(e, d)
 
 
 static func tick(e: Enemy) -> void:
 	var a := PilsalLassoAnswer.of(e)
 	if a:
 		a.tick(e)
+	var s := PilsalStillAnswer.of(e)
+	if s:
+		s.tick(e)
 
 
 ## 남은 답 (0 = 풀림).
 static func left(e: Enemy) -> int:
 	var a := PilsalLassoAnswer.of(e)
-	return 0 if a and a.done() else 1
+	var s := PilsalStillAnswer.of(e)
+	return 0 if (a and a.done()) or (s and s.done()) else 1
 
 
 static func clear(e: Enemy) -> void:
 	if e.has_meta(PilsalLassoAnswer.META):
 		PilsalLassoAnswer.clear(e)
+	if e.has_meta(PilsalStillAnswer.META):
+		PilsalStillAnswer.clear(e)

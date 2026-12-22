@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
+
+; 갈다합 필살 답 '숨죽이기' (12-22 사용자 '추천'): 셈 막대(재기에서 붙어 패는 손이 27~87% 저절로 품)를 대신한다. 사냥꾼이 움직이는 것을 쫓는 동안
+; 손을 떼고 1.5초 이어서 가만히 있으면 겨냥을 놓치고 활시위가 끊어진다. 자동 공격도 그동안 쉰다.
+; 창 3.5초: 읽는 0.6초 + 1.5초 + 남는 1.4초.
+[ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
+
+[resource]
+script = ExtResource("1_pa")
+kind = 21
+count = 1
+time = 3.5
+hint = "움직이지 마라"
+hint_times = 99

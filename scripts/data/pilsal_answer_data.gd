@@ -55,6 +55,11 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LASSO = 20, STILL
 @export var wrap_room_px: float = 235.0
 @export var rope: Texture2D
 @export var loop: Texture2D
+@export_group("숨죽이기 (STILL, PilsalStillAnswer)")
+## 갈다합 (12-22 사용자 '추천'): 창 열고 still_from초부터 손을 떼고 still_sec초 이어서 가만히 있으면 겨냥을 놓치고 활시위가 끊어짐.
+## 움직이거나 치거나 내닫거나 기술을 쓰면 처음부터. 밀려난 것·저절로 나가는 공격은 어긴 것이 아니다 (저절로 나가는 공격은 아예 멈춘다).
+@export var still_from: float = 0.5
+@export var still_sec: float = 1.5
 @export_group("")
 @export var count: int = 3
 ## SEALS: 몸 그림 반지름 × ring_mult + ring_px 둘레. FAR: 전장 가운데 둘레 far_px (첫째는 우두머리 반대쪽, BossFlagFar.points).

@@ -212,6 +212,15 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 	if e.has_meta(&"pilsal_lasso"):
 		return _circle(e, p, f)
+	if e.has_meta(&"pilsal_still"):  # 숨죽이기를 아는 손: 0.6초 뒤 손을 뗀다
+		var sid := (e.get_meta(&"pilsal_still") as Object).get_instance_id()
+		if not _seen.has(sid):
+			_seen[sid] = f
+		if f - int(_seen[sid]) < 36:
+			return false
+		_spot = "calm %.2f" % float((e.get_meta(&"pilsal_still") as Object).get("calm"))
+		p.set_move_input(Vector2.ZERO)
+		return true
 	var best: Enemy = null
 	for w: Variant in e.get_meta(BossPilsalAnswer.TARGETS, []):
 		if is_instance_valid(w) and not (w as Enemy).health.is_dead():
