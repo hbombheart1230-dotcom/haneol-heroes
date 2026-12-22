@@ -26,20 +26,20 @@ static func of(e: Enemy) -> PilsalStampAnswer:
 
 
 static func start(e: Enemy, d: PilsalAnswerData) -> void:
-	var a := PilsalStampAnswer.new()
-	a.boss = e
-	a.data = d
-	a.last = EnemyAttack.now_sec()
-	a.acorn_at = a.last + d.stamp_acorn_first
+	var run := PilsalStampAnswer.new()
+	run.boss = e
+	run.data = d
+	run.last = EnemyAttack.now_sec()
+	run.acorn_at = run.last + d.stamp_acorn_first
 	var hero := BossFlagFar.fight_center(e)
 	var sp := e.get_parent() as EnemySpawner
-	a.spots = choose(hero.lerp(e.global_position, 0.35), hero, e.global_position, d, BossPilsalAnswer.view_rect())
-	for i in a.spots.size():
+	run.spots = choose(hero.lerp(e.global_position, 0.35), hero, e.global_position, d, BossPilsalAnswer.view_rect())
+	for i in run.spots.size():
 		if sp:
-			a.spots[i] = sp.safe_point(a.spots[i], a.spots[i], 40.0, 160.0)
-		a.stamped.append(false)
-	a.view = PilsalStampView.make(a)
-	e.set_meta(META, a)
+			run.spots[i] = sp.safe_point(run.spots[i], run.spots[i], 40.0, 160.0)
+		run.stamped.append(false)
+	run.view = PilsalStampView.make(run)
+	e.set_meta(META, run)
 
 
 ## 순수: 둘레 자리 셋 — 영웅·우두머리에게서 stamp_gap 넘게, 서로 가장 멀리.

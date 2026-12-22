@@ -68,7 +68,5 @@ ink = {
 "wash_amount": 0.19,
 "wash_cut": 0.76
 }
-run_px_per_sec = 500.4
-walk_px_per_sec = 70.7
 upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")
 skeleton_path = "SmartRigArmature/Skeleton3D"

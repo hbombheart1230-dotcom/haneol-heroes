@@ -26,11 +26,11 @@ static func of(e: Enemy) -> PilsalLobAnswer:
 
 
 static func start(e: Enemy, d: PilsalAnswerData) -> void:
-	var a := PilsalLobAnswer.new()
-	a.boss = e
-	a.data = d
-	a.next_at = EnemyAttack.now_sec() + d.shot_first
-	e.set_meta(META, a)
+	var run := PilsalLobAnswer.new()
+	run.boss = e
+	run.data = d
+	run.next_at = EnemyAttack.now_sec() + d.shot_first
+	e.set_meta(META, run)
 
 
 static func mouth(e: Enemy) -> Vector2:
@@ -86,7 +86,8 @@ func tick() -> void:
 			return
 		if left < -LATE:
 			g["done"] = true
-			_view(g).splat()
+			if _view(g):
+				_view(g).splat()
 			if p.global_position.distance_to(g["spot"]) <= data.lob_radius:
 				p.apply_hit(data.lob_damage, &"pilsal_lob")
 	last = now
@@ -111,12 +112,14 @@ func _catch(g: Dictionary, now: float) -> void:
 	BossPilsalAnswer.hold_back(boss, gulp_at + data.lob_gulp + 0.3 - EnemyAttack.now_sec())
 	PilsalKegBlast.play_art(boss.get_parent(), g["spot"], data.blast_art, data.lob_radius * 2.8, 0.35, 0.0)  # 받아친 자리 튐
 	GameTime.stop(boss.get_tree(), 0.12, 0.05, 0.0, true, 0.0, &"pilsal_lob")  # 닿는 순간 한 번 멈칫 (이름 있는 큰 순간)
-	_view(g).back(mouth(boss), data.lob_return)
+	if _view(g):
+		_view(g).back(mouth(boss), data.lob_return)
 	BigBeatCueView.dismiss(boss)  # 안내 띠를 걷어 입으로 들어가는 것이 보이게
 	for x in globs:
 		if not x["done"]:
 			x["done"] = true
-			_view(x).fade()
+			if _view(x):
+				_view(x).fade()
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"e_heavy", 0.0, 1.2)
@@ -135,8 +138,8 @@ func _gulp() -> void:
 			fb.fx.add_label(mouth(boss) + Vector2(0, 60), "꿀꺽!", Color(0.96, 0.92, 0.82), 96, 1.4)
 
 
-func _view(g: Dictionary) -> PilsalLobView:
-	return g["view"] if is_instance_valid(g["view"]) else PilsalLobView.new()  # 시뮬(그림 없음)에서는 빈 것
+static func _view(g: Dictionary) -> PilsalLobView:
+	return MetaRef.valid(g["view"]) as PilsalLobView  # 시뮬(그림 없음)·지워진 뒤면 null
 
 
 static func clear(e: Enemy) -> void:
@@ -144,8 +147,9 @@ static func clear(e: Enemy) -> void:
 	if a == null:
 		return
 	for g in a.globs:
-		if not g["done"] and is_instance_valid(g["view"]):
-			(g["view"] as PilsalLobView).fade()
+		var v := MetaRef.valid(g["view"]) as PilsalLobView
+		if v and not g["done"]:
+			v.fade()
 	e.remove_meta(META)
 
 
