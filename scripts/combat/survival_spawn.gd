@@ -7,6 +7,7 @@ extends RefCounted
 
 const META := &"survival_grunt"
 const TRIES := 6
+const RECALL_EVERY := 15
 
 ## 측정 판(tools/bench/bench_loop.gd)만 넣는다. 게임에는 이 값을 바꾸는 곳이 없다.
 ## bench_cap > 0: 화면 상한을 이 수로 고정. bench_recall 0/1: 되돌리기 끔/켬 (-1 = 데이터). bench_god: 영웅 체력을 늘 가득.
@@ -62,7 +63,7 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 	if bench_god and hero is Player and (hero as Player).health:
 		(hero as Player).health.current = (hero as Player).health.max
 	var view := _view(sp, hero)
-	if recall_on(d):
+	if recall_on(d) and Engine.get_physics_frames() % RECALL_EVERY == 0:  # 뒤처짐 훑기는 0.25초마다 (매 틱 훑을 까닭 없음)
 		recall_far(sp, q, view, d)
 	var cap := cap_of(d)
 	var run := sp.survival_run if bench_cap <= 0 else null  # 재기 판(상한 고정)은 바퀴 없이 무대 표로
@@ -72,7 +73,10 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 			_enter_round(sp, run, k)
 		for ev in run.due(sp.elapsed):
 			var form := sp.survival_load.get_res(run.round_at(ev[1])["formation"]) as FormationData
+			var keep := sp.max_alive
+			sp.max_alive = cap_of(d) + d.burst_extra - Enemy.ai_data().horde_extra_alive  # 무리는 상한을 burst_extra만큼만 잠깐 넘김
 			SurvivalEvents.run(sp, ev[0], sp.survival_scale.formation(form, ev[1], run))
+			sp.max_alive = keep
 		if run.breathing(sp.elapsed):
 			return
 		cap = maxi(ceili(cap * d.cap_scale(k)), 1)
@@ -97,7 +101,8 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 		n += 1
 
 
-## 새 바퀴: 이번 바퀴 그림을 쥐고 다음 바퀴 것을 뒤에서 읽기 시작, 생성기 표를 이번 바퀴 종류(배율 사본)로, 가중치 3·2·1.
+## 새 바퀴: 이번 바퀴 그림을 쥐고 다음 바퀴 것을 뒤에서 읽기 시작, 생성기 표를 이번 바퀴 종류(배율 사본)로.
+## 가중치는 약한(체력 낮은) 종류부터 SurvivalData.weights — 화면 수가 적어도 한 번에 여럿 쓸리게 (메인 12-22).
 ## 줄에 되돌아가 기다리는 졸병은 제 바퀴 사본 그대로 나온다.
 static func _enter_round(sp: EnemySpawner, run: SurvivalRounds, k: int) -> void:
 	sp.survival.at_round = k
@@ -107,13 +112,16 @@ static func _enter_round(sp: EnemySpawner, run: SurvivalRounds, k: int) -> void:
 	sp.survival_load.prefetch(Array(nxt["kinds"]) + [nxt["formation"]])
 	var table: Array[EnemyData] = []
 	var w := PackedFloat32Array()
-	var kinds: Array = cur["kinds"]
-	for i in kinds.size():
-		var e := sp.survival_load.get_res(kinds[i]) as EnemyData
-		if e == null:
-			continue
-		table.append(sp.survival_scale.enemy(e, k, run))
-		w.append(maxf(3.0 - i, 1.0))
+	var got: Array[EnemyData] = []
+	for p in cur["kinds"]:
+		var e := sp.survival_load.get_res(p) as EnemyData
+		if e:
+			got.append(e)
+	got.sort_custom(func(a: EnemyData, b: EnemyData) -> bool: return a.max_hp < b.max_hp or a.max_hp == b.max_hp and String(a.id) < String(b.id))
+	var dw := sp.survival_data.weights
+	for i in got.size():
+		table.append(sp.survival_scale.enemy(got[i], k, run))
+		w.append(dw[mini(i, dw.size() - 1)] if not dw.is_empty() else 1.0)
 	if not table.is_empty():
 		sp.spawn_table = table
 		sp.spawn_weights = w

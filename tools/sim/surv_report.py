@@ -42,8 +42,8 @@ def main():
             h = hits.setdefault(m[1], {})
             for k, v in json.loads(m[3]).items():
                 h[k] = h.get(k, 0) + v
-    print("| 영웅 | 판 | 가운데 | 25%~75% | 가장 긴 판 | 2분 전 짐 | 40분 안 끝남 | 끝난 바퀴 가운데 (체력·공격·속도 배율) | 가장 먼 바퀴 | 끝 경지 가운데 | 카드 간격 (8분까지) | 바닥난 패 | 회복 (최대 체력 배, 가운데) | 다 익힘 (가운데, 판 수) |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| 영웅 | 판 | 가운데 | 25%~75% | 가장 긴 판 | 2분 전 짐 | 40분 안 끝남 | 끝난 바퀴 가운데 (체력·공격·속도 배율) | 가장 먼 바퀴 | 끝 경지 가운데 | 카드 간격 (8분까지) | 바닥난 패 | 회복 (최대 체력 배, 가운데) | 다 익힘 (가운데, 판 수) | 초당 처치 (가운데) |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for hero, xs in sorted(games.items()):
         xs.sort(key=lambda x: x["t"])
         ts = [x["t"] for x in xs]
@@ -54,12 +54,13 @@ def main():
         gaps = lvs.get(hero, [])
         hx = [x["heal"] / x["maxhp"] for x in xs if x.get("maxhp")]
         dn = sorted(x["done"] for x in xs if x.get("done", -1) >= 0)
-        print("| %s | %d | %s | %s~%s | %s | %d%% | %d | %d (×%.1f ×%.2f ×%.2f) | %d | %d | %s | %d | %s | %s |" % (
+        print("| %s | %d | %s | %s~%s | %s | %d%% | %d | %d (×%.1f ×%.2f ×%.2f) | %d | %d | %s | %d | %s | %s | %.1f |" % (
             hero, n, mm(statistics.median(ts)), mm(q[0]), mm(q[2]), mm(ts[-1]),
             round(100 * sum(1 for t in ts if t < 120) / n), sum(1 for x in xs if x["res"] == "TIMEOUT"),
             mid["rnd"], mid["hp"], mid["dmg"], mid["spd"], far["rnd"], statistics.median(x["lv"] for x in xs),
             "%.0f초" % statistics.median(gaps) if gaps else "-", sum(x["fill"] for x in xs),
-            "×%.1f" % statistics.median(hx) if hx else "-", "%s (%d)" % (mm(statistics.median(dn)), len(dn)) if dn else "- (0)"))
+            "×%.1f" % statistics.median(hx) if hx else "-", "%s (%d)" % (mm(statistics.median(dn)), len(dn)) if dn else "- (0)",
+            statistics.median(x["kill"] / max(x["t"], 1.0) for x in xs)))
     print()
     print("| 영웅 | 겨눔 놓침 (곁에 적 있을 때) | 가까운 적 거리 중앙 | 둘러싸임 (3+ 곁) | 진 판 피해 위 셋 (적 id:공격) |")
     print("|---|---|---|---|---|")

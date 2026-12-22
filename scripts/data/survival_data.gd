@@ -7,12 +7,14 @@ extends Resource
 
 @export_group("화면")
 ## 화면에 동시에 있는 졸병 최대 = 폰이 버티는 끝값 (S20 재기로 정함). 수로 못 올리는 몫은 배율과 조합이 맡는다.
-@export var cap: int = 24
+@export var cap: int = 14  # S20 12-22: 12 = 17.7ms·16 = 19.8ms (만주 17.0ms), 28·32 앱 꺼짐
 ## 앞 바퀴들 상한 비율 (바퀴 0, 1, … — 넘으면 1.0). 앞 2분 누그러뜨리기.
 @export var early_cap: PackedFloat32Array = PackedFloat32Array([0.4, 0.55, 0.7, 0.85])
 ## 등장 자리: 보이는 화면(CameraView.settled_rect) 가장자리에서 바깥으로 이 거리(월드 px) 사이.
 @export var edge_min: float = 80.0
 @export var edge_max: float = 160.0
+## 무리 상황(휩쓸기·포위·떼)이 상한을 잠깐 넘겨도 되는 수 (몇 초: 넘친 동안 새 졸병은 안 섬).
+@export var burst_extra: int = 6
 ## 한 물리 틱에 새로 세우는 수 (한 프레임에 여럿을 만들면 폰에서 멈칫).
 @export var spawn_per_tick: int = 2
 ## 뒤처진 졸병 되돌리기: 보이는 화면에서 바깥으로 (화면 크기 × recall_beyond)보다 멀면 지우고 줄로 (체력 그대로, 처치 아님).
@@ -38,6 +40,8 @@ extends Resource
 ## 한 바퀴 졸병 종류 수 (그림 메모리: 한꺼번에 쥐는 종류를 묶는다). 대형 구성원은 따로 하나.
 ## 졸병 한 종류 그림 ≈ 20MB (손실 압축 = 메모리에선 RGBA 그대로), 33종 모두면 ≈ 670MB → 경로로만 들고 바퀴마다 읽는다 (SurvivalLoad).
 @export var kinds_per_round: int = 3
+## 바퀴 졸병 가중치 (체력 낮은 종류부터): 약한 적이 많아 한 번에 여럿 쓸리게.
+@export var weights: PackedFloat32Array = PackedFloat32Array([5.0, 2.0, 1.0])
 ## 네 영웅 장의 모든 졸병 (막 섞기)과 앞 바퀴용 쉬운 졸병, 사수 대형들 — 자원 경로 (무대를 읽을 때 그림을 다 끌어오지 않게).
 @export_file("*.tres") var pool: PackedStringArray = PackedStringArray()
 @export_file("*.tres") var easy_pool: PackedStringArray = PackedStringArray()
