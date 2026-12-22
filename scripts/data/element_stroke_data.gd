@@ -17,6 +17,11 @@ extends Resource
 @export var tail_w: float = 0.55
 @export var tip_w: float = 0.2
 @export var tint: Color = Color(1, 1, 1, 0.95)
+@export_group("세 색")
+## 몸 = 원소색(맑고 진하게), 테 = 가는 먹(다섯에 하나쯤), 밝은 결 한 줄 (12-23 사용자 '너무 시커멓지 않니'). body_color의 알파 0 = 끔 (그림 색 그대로).
+@export var body_color: Color = Color(0, 0, 0, 0)
+@export var rim_color: Color = Color(0.07, 0.08, 0.1, 1)
+@export var light_color: Color = Color(1, 1, 1, 1)
 @export_group("시간")
 ## 그어짐 (사임당 draw_on 0.24).
 @export var draw_on: float = 0.24

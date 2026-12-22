@@ -205,7 +205,7 @@ static func _pad(a: EnemyAttack) -> void:
 	a._windup_total += PAD
 
 
-## 반격 창을 연다: 반격 단추 + 공용 흰 받아치기 번쩍.
+## 반격 창을 연다: 반격 단추 + 공용 몸 번쩍.
 static func _open(e: Enemy, secs: float) -> void:
 	var now := EnemyAttack.now_sec()
 	e.set_meta(WIN_LEG, int(e.get_meta(LEG, 0)))
@@ -218,9 +218,7 @@ static func _open(e: Enemy, secs: float) -> void:
 		caster.combo.buffer(0.0)  # 기억해 둔 앞 탭이 창이 열리자마자 저절로 받아치지 않게 (12-23 검토)
 		if _leg(e) == Leg.REAL:  # 띠가 다 찬 순간: 3번 단추가 불빛으로 한 번 (페인트 창엔 없음 — 띠도 안 참)
 			caster.counter_beat_until_ms = GameTime.now_ms() + GLOW_MS  # 판 시계 (시뮬 시계가 있으면 그것, 단추 불빛과 같은 시계)
-	var fb := Feedback.instance
-	if fb and fb.fx:
-		BossCounter.cue_flash(e, fb.fx, p as Node2D, BossCounter.DATA)
+	BossCounter.flash(e, secs)
 
 
 ## 가짜 다리: 페인트는 조금 내딛다 멈춤, 꺾임은 영웅까지 bend_frac 달림. 움직임이 끝나면 다시 겨눔 (_next_leg).
@@ -302,7 +300,7 @@ static func blocked(e: Enemy, d: PilsalAnswerData) -> void:
 		PilsalBlockBurst.play(e.get_parent(), e.global_position + dir * br * 0.35, dir, d)
 	var fb := Feedback.instance
 	if fb and fb.fx and not GameTime.clock.is_valid():  # 맞닿은 점 흰 붓 고리 한 박자 (받아치기 신호와 같은 흰 먹, 12-20 Codex '부딪친 점이 모호')
-		fb.fx.add_ring(meet, d.block_px * 0.22 if d else 60.0, 0.15, BossCounter.DATA.cue_color)
+		fb.fx.add_ring(meet, d.block_px * 0.22 if d else 60.0, 0.15, Color(1, 1, 1, 0.95))
 	if Feedback.instance:
 		Feedback.instance.play(&"e_heavy", 0.0, 0.7)
 		Feedback.instance.play(&"mat_blade", 0.0, 0.75)
