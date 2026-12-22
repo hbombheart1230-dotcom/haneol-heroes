@@ -164,11 +164,12 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 			false, StrokeReveal.draw_on_of(d) * 0.7 if BossBrush.sweeps(d) else 0.0)  # 붓 그림: 그림자는 70% 그어진 뒤
 	LookDecor.burst(ink_shadow, d, pos, base_rot, size, dir, d.decal_time * float(pl["time"]), float(pl["grow"]))  # 기술 모습 성장
 	LookDecor.signature(pieces, d, pos, size)  # 기술 모습 성장 4단계 표지
-	if d.piece_count > 0:  # 조각으로 펼침 (한 장 통째 대신)
+	var pieced := d.piece_count > 0 and not d.whole_fade  # 통째 사라짐 그림은 조각 없이 한 장 (12-22)
+	if pieced:  # 조각으로 펼침 (한 장 통째 대신)
 		if band_radius > 0.0 and size > 0.0:
 			pl["band_k"] = d.fitted_size(band_radius) / size
 		pieces.pieces(d, pos, dir, level, size, pl)
-	for i in (0 if d.piece_count > 0 else d.layers_for(level)):
+	for i in (0 if pieced else (maxi(d.layers_for(level), 1) if d.whole_fade else d.layers_for(level))):
 		_items.append({"data": d, "pos": pos, "rot": base_rot + feel.decal_layer_turn * i,
 			"spin": d.decal_spin * (1.0 if i % 2 == 0 else -1.0), "size": size * pow(feel.decal_layer_shrink, i),
 			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": BossBrush.grow_of(d, StrikePeak.grow_of(d, float(pl["grow"]))),

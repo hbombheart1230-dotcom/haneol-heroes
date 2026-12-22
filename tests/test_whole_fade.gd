@@ -62,3 +62,18 @@ func test_art_swap_carries_whole_fade() -> void:
 	var set2 := BossElementSet.new()
 	set2.art_swap = {src2.decal: plain}
 	assert_bool(set2.swap_art(src2).whole_fade).is_false()  # 기본 = 지금
+
+
+func test_whole_fade_draws_one_sheet_not_pieces() -> void:
+	var dec := VfxDecals.new()
+	add_child(dec)
+	var d := SkillVfxData.new()
+	d.decal = PlaceholderTexture2D.new()
+	d.piece_count = 2
+	d.decal_layers = 0
+	dec.burst(d, Vector2.ZERO)
+	assert_int(dec.count()).is_equal(0)  # 기본 = 지금: 조각으로
+	d.whole_fade = true
+	dec.burst(d, Vector2.ZERO)
+	assert_int(dec.count()).is_equal(1)  # 통째 사라짐: 한 장
+	dec.queue_free()
