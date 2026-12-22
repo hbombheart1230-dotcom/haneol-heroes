@@ -116,22 +116,32 @@ func _loop(at: Vector2, px: float, turn: float) -> void:
 func _arc(on: Node2D, front: bool) -> void:
 	var pts := _wrap_points()
 	var mid := boss.global_position.y + boss.body_radius * 0.55
-	for i in pts.size() - 1:
-		var u := float(i) / maxi(pts.size() - 1, 1) * answer.share()
-		if ((pts[i].y + pts[i + 1].y) * 0.5 + u * RISE >= mid) == front:
-			_rope(on, pts[i], pts[i + 1], i)
+	for edge: bool in [true, false]:  # 먹 테를 다 깐 뒤 밧줄 (토막마다 테가 앞 토막을 끊어 보이지 않게)
+		var walked := 0.0
+		for i in pts.size() - 1:
+			var u := float(i) / maxi(pts.size() - 1, 1) * answer.share()
+			if ((pts[i].y + pts[i + 1].y) * 0.5 + u * RISE >= mid) == front:
+				_strand(on, pts[i], pts[i + 1], walked, edge)
+			walked += pts[i].distance_to(pts[i + 1])
 
 
-## 밧줄 한 도막 (띠 그림을 길이만큼 이어 붙임).
-func _rope(on: Node2D, a: Vector2, b: Vector2, index: int = 0) -> void:
+## 곧은 밧줄 (먹 테 + 밧줄).
+func _rope(on: Node2D, a: Vector2, b: Vector2) -> void:
+	_strand(on, a, b, 0.0, true)
+	_strand(on, a, b, 0.0, false)
+
+
+## 밧줄 한 도막: 띠 그림을 길이만큼 이어 붙임 (walked = 앞 도막까지의 길이 → 꼬임이 이어짐). edge = 먹 테만.
+func _strand(on: Node2D, a: Vector2, b: Vector2, walked: float, edge: bool) -> void:
 	var tex := answer.data.rope
-	var len := a.distance_to(b)
-	if len < 0.5:
+	var span := a.distance_to(b)
+	if span < 0.5:
 		return
 	var k := WIDTH / tex.get_height()
 	on.draw_set_transform(a, (b - a).angle(), Vector2.ONE)
-	var px := len / k
-	var from := Rect2(fposmod(index * px, tex.get_width()), 0, px, tex.get_height())
-	on.draw_texture_rect_region(tex, Rect2(-EDGE * 0.3, -(WIDTH + EDGE) * 0.5, len + EDGE * 0.6, WIDTH + EDGE), from, Color(0.03, 0.02, 0.02, _alpha() * 0.9))
-	on.draw_texture_rect_region(tex, Rect2(0, -WIDTH * 0.5, len + 1.0, WIDTH), from, Color(1.15, 1.1, 1.0, _alpha()))
+	var src := Rect2(fposmod(walked / k, tex.get_width()), 0, span / k, tex.get_height())
+	if edge:
+		on.draw_texture_rect_region(tex, Rect2(-2.0, -(WIDTH + EDGE) * 0.5, span + 4.0, WIDTH + EDGE), src, Color(0.03, 0.02, 0.02, _alpha() * 0.9))
+	else:
+		on.draw_texture_rect_region(tex, Rect2(-1.0, -WIDTH * 0.5, span + 2.0, WIDTH), src, Color(1.15, 1.1, 1.0, _alpha()))
 	on.draw_set_transform(Vector2.ZERO)
