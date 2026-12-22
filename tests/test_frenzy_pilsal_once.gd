@@ -113,3 +113,27 @@ func test_climax_cancelled_before_start_is_kept() -> void:
 	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(2)
 	bb.clock.tick(0.05, 60.0)
 	assert_bool(bb.clock.pending).is_false()  # 그 뒤로는 없음
+
+
+## 시계만 (순수 로직): 광폭 전에 연 것은 광폭 안에서 돌려받지 않고, 광폭 전·절정은 돌려받는다.
+func test_clock_give_back() -> void:
+	var c := BossPilsalClock.new(PackedFloat32Array([0.8, 0.39]), 27.0, 0.15)
+	c.tick(0.79, 0.1)
+	c.take()
+	c.give_back()
+	assert_bool(c.pending).is_true()  # 광폭 전: 다시 건다
+	c.take()
+	c.enter_frenzy()
+	c.give_back()
+	assert_bool(c.pending).is_false()  # 광폭 전에 연 것: 버림
+	c.tick(0.5, 0.1)
+	c.tick(0.14, 0.1)
+	c.take()
+	c.give_back()
+	assert_bool(c.pending).is_true()  # 절정: 다시 건다
+	var old := BossPilsalClock.new(PackedFloat32Array([0.7]), 27.0)  # 절정 줄 없는 시계: 예전 그대로
+	old.tick(0.6, 0.1)
+	old.take()
+	old.enter_frenzy()
+	old.give_back()
+	assert_bool(old.pending).is_true()
