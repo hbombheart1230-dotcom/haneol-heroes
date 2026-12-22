@@ -22,4 +22,4 @@ dry = 0.5
 dust_by_tier = PackedInt32Array(6, 6, 7, 8, 10)
 dust_size = Vector2(170, 85)
 dust_speed = Vector2(260, 520)
-dust_tint = Color(0.72, 0.88, 0.86, 0.9)
+dust_tint = Color(0.72, 0.9, 0.8, 0.9)
