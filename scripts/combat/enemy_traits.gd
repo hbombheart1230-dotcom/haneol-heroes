@@ -48,6 +48,8 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 		return chase
 	if BossFallBack.active(e):  # 물러섰다 다시 뛰어듦 (BossFrameCalls)
 		return BossFallBack.steer(e, chase)
+	if BossReentry.active(e):  # 빠져서 노려보는 중: 선다 (12-23)
+		return BossReentry.steer(e, chase)
 	var list := active(e)
 	if list.is_empty() or e.target == null or not is_instance_valid(e.target):
 		return CommanderMoves.tick(e, CommanderBrain.tick(e, chase))  # 적장 머리: 큰 기술 뒤 노리기 (메인 12-10) + 적장 행동 (12-20)
