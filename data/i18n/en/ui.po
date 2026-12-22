@@ -1406,5 +1406,5 @@ msgstr "Spotted!"
 msgid "움직이지 마라"
 msgstr "Do not move"
 
-msgid "크게 돌아 말을 묶어라"
-msgstr "Circle wide to bind the horse"
+msgid "크게 돌아 다리를 묶어라"
+msgstr "Circle wide to bind his legs"

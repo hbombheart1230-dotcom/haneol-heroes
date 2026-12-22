@@ -10,5 +10,6 @@ script = ExtResource("1_pa")
 kind = 21
 count = 1
 time = 3.5
+stand_still = true
 hint = "움직이지 마라"
 hint_times = 99
