@@ -5,6 +5,9 @@
 ; 그림마다 결: 고리 = 굵은 시작점에서 시계 방향 한 바퀴, 초승달 = 위 끝 → 아래 끝, 터짐 = 나선 (가운데 → 밖).
 ; 아직 2차(쪽빛 cut·slash·break_ring·post)는 원래 그림 + 결만 (keep_art). 판정·박자·수치·예고 모양 그대로, 반격 박자 띠(PilsalCounterFill) 손대지 않음.
 
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/scorch.png" id="t_scorch"]
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/rush_band.png" id="t_band"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
@@ -21,6 +24,10 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/burst.png" id="n_burst"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/crescent.png" id="n_cres"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/aura.png" id="n_aura"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/cut.png" id="n_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/slash.png" id="n_slash"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/break_ring.png" id="n_break"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/post.png" id="n_post"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -47,8 +54,8 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_fire")
-width_px = 100.0
-radius_k = 0.92
+width_px = 110.0
+radius_k = 0.68
 sweep_k = 0.95
 tail_w = 0.5
 tip_w = 0.3
@@ -56,25 +63,26 @@ tint = Color(1, 1, 1, 0.95)
 grow = 1.2
 start_k = 0.0
 draw_on = 0.24
-hold = 0.1
-dry = 0.3
+hold = 0.4
+dry = 0.42
 thin_to = 0.8
-strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+strokes_by_tier = PackedInt32Array(1, 1, 3, 3, 4)
 echo_delay = 0.07
 echo_width_k = 0.6
 dust_tex = ExtResource("t_ember")
 dust_size = Vector2(40, 40)
-dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
+dust_by_tier = PackedInt32Array(3, 3, 7, 7, 9)
 dust_speed = Vector2(60, 140)
-dust_life = Vector2(0.35, 0.6)
+dust_life = Vector2(0.45, 0.8)
 dust_tint = Color(1, 1, 1, 0.9)
+width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.25)
 
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_fire")
-width_px = 60.0
+width_px = 84.0
 radius_k = 0.7
-ring_span = Vector2(0.3, 1.0)
+ring_span = Vector2(0.25, 0.85)
 sweep_k = 1.0
 vary = 0.25
 tail_w = 0.45
@@ -83,20 +91,48 @@ tint = Color(1, 1, 1, 0.95)
 grow = 1.15
 start_k = 0.0
 draw_on = 0.24
-hold = 0.06
-dry = 0.2
+hold = 0.3
+dry = 0.4
 travel = 0.3
 travel_time = 0.2
 travel_tail = 0.5
 thin_to = 0.7
-strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
+strokes_by_tier = PackedInt32Array(3, 3, 4, 4, 5)
 echo_delay = 0.07
 echo_width_k = 0.9
 dust_tex = ExtResource("t_ember")
 dust_size = Vector2(36, 36)
-dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
+dust_by_tier = PackedInt32Array(3, 3, 6, 6, 8)
 dust_speed = Vector2(50, 120)
-dust_life = Vector2(0.35, 0.6)
+dust_life = Vector2(0.45, 0.8)
+dust_tint = Color(1, 1, 1, 0.9)
+width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.2)
+
+[sub_resource type="Resource" id="Charge"]
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 76.0
+width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1)
+radius_k = 1.0
+twist_turns = 1.3
+twist_amp_k = 0.14
+tail_w = 0.55
+tip_w = 0.35
+tint = Color(1, 1, 1, 0.95)
+grow = 1.1
+start_k = 0.0
+draw_on = 0.24
+hold = 0.55
+dry = 0.5
+thin_to = 0.85
+strokes_by_tier = PackedInt32Array(1, 1, 2, 2, 3)
+echo_delay = 0.06
+echo_width_k = 0.75
+dust_tex = ExtResource("t_ember")
+dust_size = Vector2(36, 36)
+dust_by_tier = PackedInt32Array(3, 3, 7, 7, 9)
+dust_speed = Vector2(40, 100)
+dust_life = Vector2(0.45, 0.8)
 dust_tint = Color(1, 1, 1, 0.9)
 
 [sub_resource type="Resource" id="G_sweep"]
@@ -112,21 +148,20 @@ paint_from = 0.0
 [sub_resource type="Resource" id="N_siege"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_siege")
-paint_sweep = 0.92
+paint_sweep = 1.0
 paint_from = 0.03
 
 [sub_resource type="Resource" id="N_planks"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_planks")
-paint_sweep = 0.92
+paint_sweep = 1.0
 paint_from = -0.22
 
 [sub_resource type="Resource" id="N_burst"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_burst")
-paint_sweep = 1.0
-paint_from = 0.5
-paint_spiral = 0.55
+paint_sweep = 0.75
+paint_from = 0.3
 
 [sub_resource type="Resource" id="N_cres"]
 script = ExtResource("3_vfx")
@@ -140,22 +175,76 @@ decal = ExtResource("n_aura")
 paint_sweep = 1.0
 paint_from = 0.0
 
+
+[sub_resource type="Resource" id="N_cut"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_cut")
+paint_sweep = 0.86
+paint_from = -0.43
+
+[sub_resource type="Resource" id="N_slash"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_slash")
+paint_sweep = 0.86
+paint_from = -0.43
+
+[sub_resource type="Resource" id="N_break"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_break")
+paint_sweep = 1.0
+paint_from = 0.0
+paint_out = true
+
+[sub_resource type="Resource" id="N_post"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_post")
+paint_sweep = 1.0
+paint_from = 0.0
+paint_out = true
+
+[sub_resource type="Resource" id="LateInk"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+decal = ExtResource("t_scorch")
+decal_size = 200
+decal_grow = 1.08
+decal_time = 1.4
+decal_fade_in = 0.08
+decal_layers = 1
+art_fill = 0.9
+ground_time = 0
+
+[sub_resource type="Resource" id="LateStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("LateInk")])
+delays = PackedFloat32Array(0.1)
+sizes = PackedFloat32Array(1.0)
+
 [resource]
 script = ExtResource("1_set")
 element = &"fire"
 keep_art = true
 cone = SubResource("Cone")
 slam = SubResource("Slam")
+charge = SubResource("Charge")
 gather = SubResource("Gather")
+late = SubResource("LateStack")
+late_k = 0.9
+late_cone_k = 0.36
+fan_fill = PackedFloat32Array(0.35, 0.75)
+fan_fill_hard = PackedFloat32Array(0.25, 0.6)
 gather_r = Vector2(130, 40)
+art_own_colour = true
+art_layers = true
 art_swap = {
 "res://assets/vfx/enemy/shimazu_fx.png@0,0": SubResource("N_aura"),
 "res://assets/vfx/enemy/shimazu_fx.png@512,0": SubResource("N_burst"),
 "res://assets/vfx/enemy/shimazu_fx.png@0,512": SubResource("N_cres"),
-ExtResource("o_cut"): SubResource("G_sweep"),
-ExtResource("o_slash"): SubResource("G_sweep"),
-ExtResource("o_break"): SubResource("G_round"),
+ExtResource("o_cut"): SubResource("N_cut"),
+ExtResource("o_slash"): SubResource("N_slash"),
+ExtResource("o_break"): SubResource("N_break"),
 ExtResource("o_planks"): SubResource("N_planks"),
 ExtResource("o_siege"): SubResource("N_siege"),
-ExtResource("o_post"): SubResource("G_round")
+ExtResource("o_post"): SubResource("N_post")
 }

@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 크기·시간·판정은 원래 그림 그대로, 스위치 지금이면 아무것도 바뀌지 않는다.
 
 const WATER := ["geyser", "atlas_sea", "slash"]
-const KEPT := ["hook_band", "hook_bite"]  # 화포 구덩이·포 터짐은 새로에서 뺌 (태풍 획만)
+const KEPT := ["hook_band", "hook_bite"]
 
 var _was := false
 
@@ -40,63 +40,56 @@ func test_set_is_typhoon() -> void:
 	assert_object(e.strike_for(EnemyAttackData.Kind.PULL)).is_not_null()
 	assert_object(e.strike_for(EnemyAttackData.Kind.SLAM)).is_not_null()
 	assert_object(e.gather).is_not_null()
+	assert_str(e.gather.body_tex.resource_path).contains("typhoon/typhoon_rainband")  # 12-21 비바람 띠 새 그림
+	assert_str(e.pull.body_tex.resource_path).contains("typhoon/typhoon_rainband")
 
 
-## 물결 그림은 하나도 남지 않는다: 물기둥 → 회오리, 바다 아틀라스·물결 초승달 → 뺌.
+## 물결 그림은 하나도 남지 않는다: 물기둥 → 회오리, 물결 초승달 → 말리는 한 획, 바다 아틀라스 → 뺌.
 func test_no_water_left() -> void:
 	BossElementSwitch.set_on(true)
 	var fx := _fx()
 	var whirl := BossElementFx.swap_any(fx, _vfx(_old("geyser")))
 	assert_object(whirl).is_not_null()
-	assert_str(whirl.decal.resource_path).contains("typhoon_vortex")
+	assert_str(whirl.decal.resource_path).contains("typhoon_whirl")
 	var atl := AtlasTexture.new()
 	atl.atlas = _old("atlas_sea")
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.IMPACT, _vfx(atl))).is_null()
-	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(_old("slash")))).is_null()
+	var cres := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, _vfx(_old("slash")))  # 물결 초승달 → 말리는 한 획 (12-21)
+	assert_str(cres.decal.resource_path).contains("typhoon_crescent")
 
 
-## 화포 (사용자 12-21 '다'): 원래 포 터짐 그림 그대로 — 모양·색·크기 유지, 나선으로 그어지며 나타남만.
-func test_cannon_art_kept_spiral() -> void:
+## 화포 (12-21 새 그림): 포 터짐 → 그을음 한 획 (크기·시간 = 원래 × 12-22 배율, 둘레 결), 구덩이는 뺌 (한 순간 큰 그림 1장).
+func test_cannon_new_scorch() -> void:
 	BossElementSwitch.set_on(true)
 	var fx := _fx()
-	for n in ["cannon", "cannon_ground"]:
-		var src := _vfx(_old(n))
-		src.glow = 0.6
-		src.glow_color = Color(1, 0.96, 0.9)
-		src.decal_spin = 0.4
-		var v := BossElementFx.swap_any(fx, src)
-		assert_object(v).is_not_null()
-		assert_object(v.decal).is_same(src.decal)
-		assert_float(v.glow).is_equal(0.6)
-		assert_object(v.glow_color).is_equal(Color(1, 0.96, 0.9))
-		assert_float(v.decal_spin).is_equal(0.4)
-		assert_float(v.decal_size).is_equal(src.decal_size)
-		StrokeReveal.adopt(v, BossBrush.KEY)
-		assert_bool(v.duplicate().has_meta(BossElementSet.KEEP_SIZE)).is_true()  # 겹 사본도
-		assert_float(BossBrush.grow_of(v, 1.2)).is_equal(1.2)  # 붓 커지기 대신 원래 커지기
-		assert_float(v.paint_spiral).is_greater(0.0)
-		assert_float(v.paint_sweep).is_greater(0.0)
+	var src := _vfx(_old("cannon"))
+	var v := BossElementFx.swap_any(fx, src)
+	assert_str(v.decal.resource_path).contains("typhoon_cannon")
+	assert_float(v.decal_size).is_equal_approx(333.0 * 1.4, 0.01)  # 12-22 효과 볼륨 배율
+	assert_float(v.decal_time).is_equal_approx(0.77 * 1.4, 0.001)
+	assert_float(v.paint_sweep).is_greater(0.0)
+	assert_object(BossElementFx.swap_any(fx, _vfx(_old("cannon_ground")))).is_null()
 
 
-## 남기는 그림: 회록으로 다시 칠한 같은 그림 + 결(paint_*) — 붓으로 그어지며 나타남. 크기·시간은 원래 그대로.
+## 남기는 그림: 회록으로 다시 칠한 같은 그림 + 결(paint_*) — 붓으로 그어지며 나타남. 크기·시간은 원래 × 12-22 배율.
 func test_kept_art_drawn_on() -> void:
 	BossElementSwitch.set_on(true)
 	var fx := _fx()
 	for n in ["hook_bite"]:
 		var src := _vfx(_old(n))
 		var v := BossElementFx.swap_any(fx, src)
-		assert_str(v.decal.resource_path).is_equal("res://assets/vfx/enemy/kurushima_hero/typhoon/%s.png" % n)
+		assert_str(v.decal.resource_path).is_equal("res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookbite.png")  # 12-21 새 그림
 		assert_float(v.paint_sweep).is_greater(0.0)
 		assert_bool(v.paint_out).is_true()
-		assert_float(v.decal_size).is_equal(333.0)
-		assert_float(v.decal_time).is_equal(0.77)
+		assert_float(v.decal_size).is_equal_approx(333.0 * 1.4, 0.01)  # 12-22 효과 볼륨 art_size_mul·art_life_mul
+		assert_float(v.decal_time).is_equal_approx(0.77 * 1.3, 0.001)
 		assert_object(BossElementFx.swap_any(fx, src)).is_same(v)  # 사본은 한 번만
 	var band := SkillVfxData.new()
 	band.strip = _old("hook_band")
 	band.strip_width = 150.0
 	var b := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, band)
-	assert_str(b.strip.resource_path).contains("typhoon/hook_band")
-	assert_float(b.strip_width).is_equal(150.0)
+	assert_str(b.strip.resource_path).contains("typhoon/typhoon_hookband")
+	assert_float(b.strip_width).is_equal_approx(150.0 * 1.5, 0.01)
 
 
 ## 스위치 지금·예고 칸·모르는 그림은 그대로.
@@ -115,8 +108,8 @@ func test_untouched_when_off_or_windup() -> void:
 
 ## 색: 다시 칠한 남기는 그림·새 그림에 청록·보라·빨강이 없다 (불투명한 칸의 3% 미만).
 func test_palette() -> void:
-	for p in ["typhoon/hook_band", "typhoon/hook_bite", "typhoon/typhoon_rain",
-			"typhoon/typhoon_vortex"]:
+	for p in ["typhoon/typhoon_hookband", "typhoon/typhoon_hookbite", "typhoon/typhoon_rainband",
+			"typhoon/typhoon_whirl", "typhoon/typhoon_crescent"]:
 		var img := (load("res://assets/vfx/enemy/kurushima_hero/%s.png" % p) as Texture2D).get_image()
 		img.decompress()
 		var bad := 0

@@ -7,8 +7,12 @@ extends RefCounted
 
 const PATH := "res://data/combat/boss_speed.tres"
 
+const TUNE_PATH := "res://data/combat/boss_tune.tres"
+
 ## 시험용: 다른 묶음.
 static var set_override: BossSpeedSet = null
+## 시험용: 다른 대장 맞추기 표 (빈 표 = 맞추기 끔).
+static var tune_override: BossTuneTable = null
 
 
 static func speed_set() -> BossSpeedSet:
@@ -36,11 +40,24 @@ static func chosen(s: BossSpeedSet = null) -> BossSpeedData:
 	return s.pick
 
 
-## 우두머리면 고른 단계를 건 사본, 아니면 그대로.
+## 대장 맞추기 표 (BossTuneTable, 12-22).
+static func tune_table() -> BossTuneTable:
+	if tune_override:
+		return tune_override
+	return load(TUNE_PATH) as BossTuneTable if ResourceLoader.exists(TUNE_PATH) else null
+
+
+## 이 우두머리의 맞추기 곱 (없으면 null).
+static func tune_of(e: EnemyData) -> BossSpeedData:
+	var t := tune_table()
+	return t.of(e.id) if t and e else null
+
+
+## 우두머리면 대장 맞추기 곱(12-22) 뒤 고른 단계를 건 사본, 아니면 그대로.
 static func apply(e: EnemyData) -> EnemyData:
 	if e == null or not e.is_boss:
 		return e
-	return with_speed(e, chosen())
+	return with_speed(with_speed(e, tune_of(e)), chosen())
 
 
 ## 순수 로직: e에 단계 v를 건 사본 (보통이면 e 그대로).

@@ -65,6 +65,7 @@
 [ext_resource type="Resource" path="res://data/stages/edges/mukpodo_garden.tres" id="bank"]
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [ext_resource type="Resource" path="res://data/stages/setpieces/mukpodo_ripe_grapes.tres" id="sp_setpiece"]
+[ext_resource type="Resource" path="res://data/vfx/element/mukpo_bees.tres" id="stage_element"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -247,3 +248,4 @@ occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("screen_cockscomb", "screen_cucumber", "screen_eggplant", "screen_poppy", "screen_watermelon", "rock_a", "rock_b", "inkstone")
 step_fx = ExtResource("step_fx")
+element = ExtResource("stage_element")

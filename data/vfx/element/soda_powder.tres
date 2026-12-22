@@ -18,6 +18,9 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/burst.png" id="n_burst"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/aura.png" id="n_aura"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/crescent.png" id="n_cres"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/sweep.png" id="n_sweep"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/tsushima_hero/sweep_mark.png" id="o_mark"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/sweep_mark.png" id="n_mark"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -143,21 +146,23 @@ paint_out = true
 [sub_resource type="Resource" id="N_smoke"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_smoke")
-paint_sweep = 0.92
+paint_sweep = 1.0
 paint_from = 0.0
+paint_out = true
 
 [sub_resource type="Resource" id="N_jar"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_jar")
-paint_sweep = 0.85
-paint_from = 0.28
+paint_sweep = 1.0
+paint_from = 0.1
+paint_out = true
 
 [sub_resource type="Resource" id="N_burst"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_burst")
 paint_sweep = 1.0
-paint_from = 0.5
-paint_spiral = 0.55
+paint_from = 0.1
+paint_out = true
 
 [sub_resource type="Resource" id="N_aura"]
 script = ExtResource("3_vfx")
@@ -171,6 +176,18 @@ decal = ExtResource("n_cres")
 paint_sweep = 0.55
 paint_from = -0.13
 
+[sub_resource type="Resource" id="N_sweep"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_sweep")
+paint_sweep = 0.86
+paint_from = -0.43
+
+[sub_resource type="Resource" id="N_mark"]
+script = ExtResource("3_vfx")
+decal = ExtResource("n_mark")
+paint_sweep = 0.86
+paint_from = -0.43
+
 [resource]
 script = ExtResource("1_set")
 element = &"powder"
@@ -180,11 +197,13 @@ ring = SubResource("Ring")
 slam = SubResource("Slam")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
+art_own_colour = true
 art_swap = {
 "res://assets/vfx/enemy/tsushima_fx.png@0,0": SubResource("N_aura"),
 "res://assets/vfx/enemy/tsushima_fx.png@512,0": SubResource("N_burst"),
 "res://assets/vfx/enemy/tsushima_fx.png@0,512": SubResource("N_cres"),
-ExtResource("o_sweep"): SubResource("G_sweep"),
+ExtResource("o_sweep"): SubResource("N_sweep"),
 ExtResource("o_jar"): SubResource("N_jar"),
-ExtResource("o_smoke"): SubResource("N_smoke")
+ExtResource("o_smoke"): SubResource("N_smoke"),
+ExtResource("o_mark"): SubResource("N_mark")
 }

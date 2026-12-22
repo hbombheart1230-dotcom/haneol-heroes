@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_ground.png" id="t_ground2"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/hook_blizzard.png" id="t_bliz"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/spin.png" id="o_spin"]
@@ -24,13 +25,14 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/storm_blizzard.png" id="n_storm"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/wall_blizzard.png" id="n_wall"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/chop_blizzard.png" id="n_chop"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/ground.png" id="t_ground"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_bliz")
 width_px = 90.0
 radius_k = 0.5
-ring_span = Vector2(1.0, 0.1)
+ring_span = Vector2(1.0, 0.45)
 sweep_k = 1.1
 vary = 0.3
 tail_w = 0.5
@@ -50,7 +52,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_bliz")
-width_px = 110.0
+width_px = 200.0
 radius_k = 0.95
 sweep_k = 1.0
 tail_w = 0.55
@@ -59,21 +61,21 @@ tint = Color(0.9, 0.94, 0.97, 0.95)
 grow = 1.2
 start_k = 0.0
 draw_on = 0.24
-hold = 0.12
-dry = 0.3
+hold = 0.6
+dry = 0.55
 thin_to = 0.8
-strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+strokes_by_tier = PackedInt32Array(1, 1, 2, 3, 4)
 echo_delay = 0.07
 echo_width_k = 0.6
 dust_tex = ExtResource("t_clump")
 dust_size = Vector2(34, 34)
-dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
+dust_by_tier = PackedInt32Array(4, 4, 6, 7, 10)
 dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [sub_resource type="Resource" id="Hook"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_bliz")
-width_px = 64.0
+width_px = 84.0
 radius_k = 1.0
 twist_turns = 0.35
 twist_amp_k = 0.5
@@ -83,15 +85,15 @@ tint = Color(0.9, 0.94, 0.97, 0.95)
 grow = 1.1
 start_k = 0.5
 draw_on = 0.2
-hold = 0.1
-dry = 0.2
+hold = 0.4
+dry = 0.45
 thin_to = 0.7
-strokes_by_tier = PackedInt32Array(2, 2, 2, 2, 3)
+strokes_by_tier = PackedInt32Array(2, 2, 3, 3, 4)
 echo_delay = 0.07
 echo_width_k = 0.6
 dust_tex = ExtResource("t_clump")
 dust_size = Vector2(28, 28)
-dust_by_tier = PackedInt32Array(0, 0, 3, 3, 5)
+dust_by_tier = PackedInt32Array(0, 0, 5, 6, 9)
 dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [sub_resource type="Resource" id="Slam"]
@@ -173,6 +175,46 @@ glow = 0.1
 glow_color = Color(0.7, 0.76, 0.8, 1)
 stack = SubResource("Chop_no_core")
 
+[sub_resource type="Resource" id="LateInk"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+decal = ExtResource("t_ground")
+decal_size = 300
+decal_grow = 1.12
+decal_time = 2.0
+decal_fade_in = 0.1
+decal_layers = 1
+art_fill = 0.9
+glow = 0.3
+glow_color = Color(0.82, 0.88, 0.94, 1)
+ground_time = 0
+ground_size = 250
+ground_color = Color(1, 1, 1, 0.85)
+
+[sub_resource type="Resource" id="LateInk2"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+decal = ExtResource("t_ground2")
+decal_size = 260
+decal_grow = 1.12
+decal_time = 1.6
+decal_fade_in = 0.1
+decal_layers = 1
+art_fill = 0.9
+glow = 0.3
+glow_color = Color(0.82, 0.88, 0.94, 1)
+ground_time = 0
+ground_size = 250
+ground_color = Color(1, 1, 1, 0.85)
+
+[sub_resource type="Resource" id="LateStack"]
+script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("LateInk"), SubResource("LateInk2")])
+delays = PackedFloat32Array(0.1, 0.4)
+sizes = PackedFloat32Array(1.0, 0.9)
+
 [resource]
 script = ExtResource("1_set")
 element = &"blizzard"
@@ -180,10 +222,28 @@ pull = SubResource("Hook")
 slam = SubResource("Slam")
 cone = SubResource("Cone")
 gather = SubResource("Gather")
-gather_r = Vector2(150, 44)
+gather_r = Vector2(170, 84)
 keep_art = true
 slam_art = SubResource("V_chop")
 art_own_colour = true
+; 방패 성벽 (M_wall, 영웅 대비 82%): 장막 그림 키우고 오래
+art_size_mul = {
+ExtResource("o_wall"): 1.55
+}
+art_life_mul = {
+ExtResource("o_wall"): 2.6
+}
+; 효과 볼륨 12-22: 친 뒤 바닥 자국 = 서리 갈라짐 (murongxi 원래 ground.png) — 부채 가운데
+late = SubResource("LateStack")
+late_k = 0.62
+late_moves = PackedStringArray("칼 휘두르기", "방패 성벽", "갈고리 당기기", "")
+; 눈보라 고리(SHOCKWAVE)엔 안 깖: 영웅 몸을 4칸 덮음 (메인 12-22)
+; 효과 볼륨 12-22 (칼 휘두르기 49%→): 부채 옆 칸 채우기 + 칼 휘두르기(V_spin)에 친 뒤 서리 갈라진 바닥 자국 (공용 ART_IF_SET)
+fan_fill = PackedFloat32Array(0.25, 0.6)
+fan_fill_hard = PackedFloat32Array(0.42, 0.75)
+fan_fill_size = 1.15
+fan_fill_tilt = 0.25
+fan_fill_reach = 1.5
 art_swap = {
 ExtResource("o_spin"): SubResource("V_spin"),
 ExtResource("o_storm"): SubResource("V_storm"),
