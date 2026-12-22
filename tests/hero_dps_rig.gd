@@ -3,8 +3,9 @@ extends RefCounted
 ## 손: 0.2초 탭 연타(1번 4타 기술은 연타 끝) + 자동 평타. all_skills면 2번(내닫기 뒤)·3번(반격)·4번(기 모으기)도 쓴다:
 ##  - 3번: 허수아비가 COUNTER_GAP초마다 예고된 공격을 한다고 보고, 그때 영웅이 피했다(SkillCaster.on_evade, 게임의 회피 성공 길) →
 ##    COUNTER_LATE초 뒤 반격 (창이 열려 있고 쿨타임이 끝났으면). 실제 적 공격·몸 피하기는 돌리지 않는다.
-##  - 2번: 쿨타임이 끝나면 바로 (내닫기 자체·내닫기 충전은 돌리지 않는다).
-##  - 4번: 쿨타임이 끝나면 kit.full_charge_time초 동안 탭·자동 평타를 멈추고 모은 뒤 다 모아 낸다.
+##  - 2번: 쿨타임이 끝나면 가장 가까운 적 쪽으로 내달았다고 보고(내닫기 방향·바라봄) 바로 낸다 (내닫기 몸 이동·충전은 돌리지 않는다).
+##  - 4번: 쿨타임이 끝나면 kit.full_charge_time초 동안 탭·자동 평타를 멈추고 모은 뒤 가장 가까운 적 쪽을 보고 다 모아 낸다.
+##  돌고 있는 다른 기술 진행(여진·장판 등)은 막지 않는다 (게임도 진행 중에 다른 기술을 쓸 수 있다).
 ## 기술이 세계(world = 시험 노드)에 붙이는 노드(WaveRake·OrbitGlyphs·SummonCritter·EnemyFling 등)도 프레임마다 그 노드의
 ## _physics_process·_process를 부른다 (12-22 전 재기는 투사체만 돌려 이 노드들이 주는 피해가 0이었다).
 ## 피해 출처: 적 Health.damaged 순간의 src (평타 / "N번 기술id" / 몸 / 적 차례). 기술이 붙인 노드·투사체는 붙는 순간의 src를 단다.
@@ -191,6 +192,7 @@ func solo(slot: SkillCaster.Slot, seconds: float) -> void:
 	taps = false
 	if slot == SkillCaster.Slot.COUNTER:
 		caster.on_evade()
+	_face(slot == SkillCaster.Slot.DASH)
 	caster.cast(slot, 1.0 if slot == SkillCaster.Slot.CHARGE else 0.0)
 	while seconds > 0.0:
 		seconds -= DT
@@ -209,6 +211,7 @@ func _skills() -> void:
 	if _charge_left > 0.0:
 		_charge_left -= DT
 		if _charge_left <= 0.0:
+			_face(false)
 			caster.cast(SkillCaster.Slot.CHARGE, 1.0)
 		return
 	if t >= _next_threat:  # 허수아비의 예고된 공격 → 피함
@@ -220,12 +223,29 @@ func _skills() -> void:
 		if caster.is_counter_open():
 			caster.cast(SkillCaster.Slot.COUNTER)
 			return
-	if caster.runs.size() > 0:
-		return
 	if caster.kit.dash and caster.is_ready(SkillCaster.Slot.DASH):
+		_face(true)
 		caster.cast(SkillCaster.Slot.DASH)
 	elif caster.kit.charge and caster.is_ready(SkillCaster.Slot.CHARGE):
 		_charge_left = maxf(caster.kit.full_charge_time, DT)
+
+
+## 가장 가까운 살아 있는 적 쪽을 본다. dash면 그쪽으로 막 내달은 것으로 (Player._dash_dir, 내닫기 뒤 기술이 그 방향으로 나간다).
+func _face(dash: bool) -> void:
+	var best := INF
+	var to := Vector2.ZERO
+	for e in list:
+		if is_instance_valid(e) and not e.health.is_dead():
+			var d: Vector2 = e.global_position - p.global_position
+			if d.length_squared() < best and d.length_squared() > 1.0:
+				best = d.length_squared()
+				to = d.normalized()
+	if to == Vector2.ZERO:
+		return
+	p.facing = to
+	if dash:
+		p._dash_dir = to
+		caster.dash_aim = to
 
 
 ## 시험 노드 아래 영웅·적·시전기 밖의 노드: 투사체는 맞힘까지 손으로, 나머지는 스크립트의 _physics_process·_process를 부른다.
