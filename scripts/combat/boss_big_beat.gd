@@ -110,7 +110,7 @@ func tick(delta: float) -> void:
 	if not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() or boss.attack == null:
 		return
 	var a := boss.attack
-	if clock and not clock.in_frenzy and BossFrenzy.on(boss):
+	if clock and not clock.in_frenzy and BossFrenzy.on(boss) and not boss.has_meta(BossFrenzy.PENDING):  # 외침과 같이 (미룬 동안 15% 아래로 깎여도 절정이 먼저 걸리지 않게)
 		clock.enter_frenzy()  # 광폭 = 쉼 없는 몰아치기 (12-22): 필살은 광폭 끝 무렵 한 번 (pilsal_frenzy_line)
 	if clock and boss.phase_invuln <= 0.0:
 		clock.tick(float(boss.health.current) / maxf(boss.health.max, 1), delta)

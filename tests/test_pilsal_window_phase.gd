@@ -200,3 +200,83 @@ func test_a_cut_window_comes_back_with_its_answer() -> void:
 			bad.append("%s 다시 걸린 필살에 답이 없음 (작은 필살 %s)" % [d.id, b.has_meta(BossPilsalAnswer.SMALL)])
 		_drop()
 	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()
+
+
+## 미루는 동안 깊이 깎여도 (메인 12-23): 광폭 전엔 죽지 않고, 외침·채우기는 한 번, 마지막 절정은 채운 뒤 끝 무렵에 한 번만.
+func test_deep_damage_while_frenzy_waits() -> void:
+	var bad := PackedStringArray()
+	var seen := 0
+	for d in _bosses():
+		var b := _open(d)
+		var bb := BossBigBeat.of(b)
+		if not _waiting(b) or not FrenzyRoll.applies(b) or bb.clock.frenzy_line <= 0.0:
+			_drop()
+			continue
+		seen += 1
+		b.set_meta(FrenzyRoll.LINE, 0.5)
+		_step(b, 12)
+		_hurt_to(b, 0.4)
+		_step(b, 6)
+		_hurt_to(b, bb.clock.frenzy_line - 0.05)
+		_step(b, 6)
+		b.health.damage(9999999)
+		if b.health.is_dead():
+			bad.append("%s 광폭 전에 죽음" % d.id)
+			_drop()
+			continue
+		if bb.clock.climax_done or bb.clock.in_frenzy:
+			bad.append("%s 외침 전에 절정이 걸림" % d.id)
+		if not _waiting(b):
+			bad.append("%s 깎이다 창이 끊김" % d.id)
+		_solve(b)
+		var roars := 0
+		var was := false
+		for i in 1500:
+			_step(b)
+			var is_now := BossFrenzyRoar.roaring(b)
+			roars += 1 if is_now and not was else 0
+			if was and not is_now:
+				break
+			was = is_now
+		var filled := float(b.health.current) / b.health.max
+		if roars != 1 or filled < FrenzyRoll.data().refill_to - 0.03:
+			bad.append("%s 외침 %d번 채움 %.2f" % [d.id, roars, filled])
+		if bb.clock.climax_done or bb.clock.pending:
+			bad.append("%s 채운 뒤인데 절정이 이미 걸림" % d.id)
+		_hurt_to(b, bb.clock.frenzy_line - 0.02)
+		bb.clock.tick(bb.clock.frenzy_line - 0.02, DT)
+		if not bb.clock.climax_done:
+			bad.append("%s 끝 무렵 절정이 없음" % d.id)
+		bb.clock.pending = false
+		bb.clock.tick(bb.clock.frenzy_line - 0.05, DT)
+		if bb.clock.pending:
+			bad.append("%s 절정이 두 번" % d.id)
+		_drop()
+	print("[window-deep] %d 대장" % seen)
+	assert_int(seen).is_greater_equal(5)
+	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()
+
+
+## 광폭 뒤엔 죽을 피해면 바로 죽는다: 답 창 중이어도, 미룬 단계 넘김이 있어도.
+func test_dying_in_the_window_is_immediate() -> void:
+	var bad := PackedStringArray()
+	for d in _bosses():
+		var b := _open(d)
+		if not _waiting(b):
+			_drop()
+			continue
+		b.health.killable = true  # 광폭을 지난 대장
+		b.set_meta(BossFrenzy.META, true)
+		_step(b, 6)
+		if not d.phases.is_empty():
+			_hurt_to(b, (d.phases[0] as BossPhaseData).hp_frac - 0.02)
+		b.health.damage(9999999)
+		if not b.health.is_dead():
+			bad.append("%s 안 죽음" % d.id)
+		for i in 6:
+			BossStaging.of(b)._physics_process(DT)
+			now += DT
+		if b.has_meta(BossPhases.PENDING) or BossPilsalAnswer.answering(b) or b.has_meta(PilsalLateBlow.LATE):
+			bad.append("%s 죽은 뒤 단계 %s 창 %s 늦은 타 %s" % [d.id, b.has_meta(BossPhases.PENDING), BossPilsalAnswer.answering(b), b.has_meta(PilsalLateBlow.LATE)])
+		_drop()
+	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()
