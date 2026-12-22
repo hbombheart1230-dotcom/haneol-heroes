@@ -133,6 +133,7 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 	var armed := false
 	var before := _oks(e)
 	var downs := int(e.get_meta(BossBigBeat.DOWNS, 0))
+	var breaks := 0  # 걸릴 때의 무력화 수 (막대가 다 차 접힌 필살을 가림)
 	var t0 := 0.0
 	for f in LIMIT:
 		if not is_instance_valid(e) or not is_instance_valid(p) or p.is_dead():
@@ -148,6 +149,7 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 				armed = true
 				before = _oks(e)
 				downs = int(e.get_meta(BossBigBeat.DOWNS, 0))
+				breaks = int(e.get_meta(BossBreak.COUNT, 0))
 				t0 = EnemyAttack.now_sec()
 			elif bb.state == BossBigBeat.State.WAIT:
 				e.set_meta(BossBigBeat.COUNT, 0)  # 늘 첫 필살 = 큰 것
@@ -167,6 +169,8 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 				armed = false
 				continue
 			if int(e.get_meta(BossBigBeat.DOWNS, 0)) > downs or bb.state == BossBigBeat.State.WAIT:
+				print("[acc-end] hero %s hand %s at %.2f 무력화 %d (+%d) 지금휘청 %s 묶임 %.2f 마지막칼 %s 다리 %s" % [p.hero.id, hand, at, int(e.get_meta(BossBreak.COUNT, 0)), int(e.get_meta(BossBreak.COUNT, 0)) - breaks,
+					BossBreak.broken(e), e._stun_left, e.has_meta(PilsalCounterAnswer.SERIAL), e.attack.data.move_name])
 				if hand == "know":
 					print("[acc-miss] hero %s boss %s spot %s last_left %s knock %d" % [Vector2i(p.global_position), Vector2i(e.global_position), _spot, _left, p.knock.starts])
 				return {"ok": false, "at": at}
