@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7qipf4b24yc6"
-path="res://.godot/imported/link_tuft.png-e26983e344126172211f46d93cd31ee5.ctex"
+uid="uid://bqayrr20ao6bn"
+path="res://.godot/imported/mark_drum.png-0c2a56e11f1b37c4e9a2ed3447bd8f1c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/link_tuft.png"
-dest_files=["res://.godot/imported/link_tuft.png-e26983e344126172211f46d93cd31ee5.ctex"]
+source_file="res://assets/ui/guard/mark_drum.png"
+dest_files=["res://.godot/imported/mark_drum.png-0c2a56e11f1b37c4e9a2ed3447bd8f1c.ctex"]
 
 [params]
 

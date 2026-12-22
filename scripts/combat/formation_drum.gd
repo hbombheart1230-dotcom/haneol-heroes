@@ -1,77 +1,100 @@
 class_name FormationDrum
 extends RefCounted
-## 대형을 북 마지막 박자에 맞춤 (FormationData.on_drum, TroopLinkData '나', 설계 12-13 "북에 맞춰 철포 줄이 쏨"): FormationBrain이 겨눔 차례에 holds로 묻는다.
-## 제 주기(장전 → 걷기 → 멈춤)를 다 채운 뒤에만 박자를 기다리므로 쏘는 간격은 제 박자보다 짧아지지 않는다. 예고·탄 수·피해 그대로.
-## 북이 끊기면(기절·얼음·쓰러짐) 제 박자로: 기다리던 차례는 버리고 장전부터 (끊은 순간 바로 쏘지 않는다). 북이 다시 끝까지 치면 다시 맞춘다.
+## 대형을 북에 맞춤 (FormationData.on_drum, 설계 12-13 "북에 맞춰 철포 줄이 쏨"): 북 첫 박에 줄 전체가 같은 순간 겨누고
+## (예고 0.95초 = 첫 박 → 마지막 박) 마지막 박에 같이 쏜다. 북과 북 사이엔 제 박자로 한 번 더 (마지막 박 앞뒤 quiet초는 비움).
+## 장전(reload_time)은 어느 때도 줄이지 않는다. 탄 수·예고 길이·피해 그대로.
+## 북이 끊기면(기절·쓰러짐·긴 얼음) 겨눔을 풀고 흩어졌다 다시 서서 장전부터 (제 박자). 북이 다시 울리면 다시 맞춘다.
 
-var _v: DrumVolley = null
-## 지금 북에 맞추는 중 (북잡이가 지워져 _v가 풀려도 끊김을 한 번 보이게 따로 둔다).
-var _on := false
-var _entered := 0.0
-var _open := false
-## 한 번이라도 북에 맞췄다: 이 줄은 스스로 북소리를 내지 않는다 (같은 북소리가 두 곳에서 나던 것).
-var _was := false
-## 박자를 기다리는 중: 그동안에도 대형 가운데가 제 거리(stop_range)까지 영웅을 따라온다 (FormationMove — 서서 기다리다 화면 밖에 남아 차례를 날리던 것, 12-22 잼).
-var waiting := false
-## 맞아 멈춤(짧은 얼음)으로는 줄이 흐트러지지 않는다. 이보다 길게 얼면 끊김(초).
+## 맞아 멈춤(짧은 얼음)으로는 끊기지 않는다. 이보다 길게 얼면 끊김(초).
 const FREEZE_CUT := 0.3
 
-
-func enter() -> void:
-	_entered = EnemyAttack.now_sec()
-	_open = false
-	waiting = false
-
-
-## 매 틱: 맞추던 북이 끊겼으면 흐트러짐을 보이고, 기다리던 겨눔이면 true (이번 차례를 버린다).
-func broke(b: FormationBrain) -> bool:
-	if not _on or (is_instance_valid(_v) and _usable(_v, b)):
-		return false
-	_on = false
-	waiting = false
-	_v = null
-	_scatter(b)
-	return b.cycle.phase == FormationCycle.Phase.AIM and not _open
+var _v: DrumVolley = null
+var _on := false
+## 한 번이라도 북에 맞췄다: 이 줄은 스스로 북소리를 내지 않는다 (같은 북소리가 두 곳에서 나던 것).
+var _was := false
+var _seen := -INF
+var _since := -INF
+## 박자를 기다리는 중: 그동안에도 대형 가운데가 제 거리(stop_range)까지 영웅을 따라온다 (FormationMove).
+var waiting := false
 
 
-## 겨눔을 북 때문에 미뤄야 하면 true.
-func holds(b: FormationBrain) -> bool:
-	if not b.data.on_drum or not TroopLink.line_on_beat() or _open:
-		return false
+## 매 틱 (FormationBrain.tick 앞): 북을 찾고, 끊겼으면 흩고, 첫 박이면 줄 전체가 겨눈다.
+func tick(b: FormationBrain, player: Player) -> void:
+	if not b.data.on_drum or not TroopLink.on():
+		return
+	if _on and not (is_instance_valid(_v) and _usable(_v, b)):
+		_on = false
+		waiting = false
+		_v = null
+		_scatter(b)
+		return
 	if not _on:
 		_v = _find(b)
 		if _v == null:
-			return false
+			return
 		_on = true
 		_was = true
-	if _v.struck_at >= _entered or EnemyAttack.now_sec() - _entered >= _v.data.solo_after:  # 박자가 왔거나 너무 오래 못 받음 (박자 정예와 같은 받침)
-		_open = true
+		_seen = _v.first_at
+	if _v.first_at > _seen:
+		_seen = _v.first_at
+		if can_join(b) and not b.volley_blocked():  # 두 줄이면 한 박에 한 줄만 (다른 줄은 제 박자)
+			waiting = false
+			if b.aim_together(player):
+				TroopLink.stroke(_v.drummer.global_position + Vector2(0, -_v.drummer.body_radius * 1.6), _center(b))
+
+
+## 장전을 마쳤고 아무도 겨누는 중이 아니면 첫 박에 함께할 수 있다 (걷기·멈춤은 건너뛴다).
+static func can_join(b: FormationBrain) -> bool:
+	return b.cycle.phase != FormationCycle.Phase.FORM and b.cycle.phase != FormationCycle.Phase.RELOAD and not b.is_aiming()
+
+
+## 제 박자 겨눔을 북 때문에 미뤄야 하면 true.
+func holds(b: FormationBrain) -> bool:
+	if not _on or not is_instance_valid(_v):
 		waiting = false
 		return false
-	waiting = true
-	return true
+	var now := EnemyAttack.now_sec()
+	if not waiting:
+		_since = now
+	var ok := fits(_v.until_first(), now - _v.struck_at, _solo_len(b.data), b.data.reload_time, _v.data.beat_gap * (_v.data.beats - 1), TroopLink.data().quiet)
+	waiting = not ok and now - _since < _v.data.solo_after  # 너무 오래 못 맞추면 혼자 (박자 정예와 같은 받침)
+	return waiting
+
+
+## 순수: 지금 제 박자로 쏘기 시작하면 다 쏘고 장전까지 마친 뒤 다음 첫 박에 설 수 있고, 마지막 박 앞뒤 quiet초가 비나.
+static func fits(until_first: float, since_last: float, solo_len: float, reload: float, roll: float, quiet: float) -> bool:
+	return since_last >= quiet and until_first >= solo_len + maxf(reload, quiet - roll)
+
+
+## 제 박자 한 바퀴: 첫 무리 겨눔 시작 → 마지막 무리 쏨 (초).
+static func _solo_len(d: FormationData) -> float:
+	var a := d.member.attack if d.member else null
+	return d.group_gap * maxi(d.fire_groups - 1, 0) + (a.windup if a else 0.0)
 
 
 func mutes() -> bool:
 	return _was
 
 
-## 박자에 겨눔을 시작한 구성원들: 첫 무리의 셋에게만 깃이 날아가고 나머지·뒤 무리는 받음만.
-func aimed(list: Array, fly := 3) -> void:
-	if not _on or not is_instance_valid(_v) or EnemyAttack.now_sec() - _v.struck_at > 3.0:
-		return
-	for i in list.size():
-		TroopLink.received(_v, list[i], i < fly, false)  # 줄의 끊김은 _scatter가 따로
-
-
+## 흐트러짐: 겨눔을 풀고 저마다 다른 쪽으로 밀려났다 다시 제자리로. 넘어뜨리지는 않는다 (무너짐 FormationRout은 다 모은 한 방의 몫).
 func _scatter(b: FormationBrain) -> void:
+	var d := TroopLink.data()
+	var mid := _center(b)
 	for e: Enemy in b.alive():
-		if e.attack and e.attack.state == EnemyAttack.State.READY:
-			EnemySprite.show_pose(e, &"hit", 0.35)
-	var l := TroopLinkLayer.of(b.spawner)
-	if l:
-		for e: Enemy in b.alive():
-			l.add(TroopLinkLayer.Kind.BREAK, e, e)
+		if e.attack and e.attack.state == EnemyAttack.State.WINDUP:
+			e.attack.cancel()
+		var out := (e.global_position - mid).normalized() if e.global_position.distance_squared_to(mid) > 1.0 else Vector2.UP
+		e.apply_knockback(out.rotated(0.9 if e.formation_slot % 2 == 0 else -0.9) * d.scatter)
+		EnemySprite.show_pose(e, &"hit", d.scatter_pose)
+	b.break_aim()
+
+
+static func _center(b: FormationBrain) -> Vector2:
+	var al := b.alive()
+	var c := Vector2.ZERO
+	for e: Enemy in al:
+		c += e.global_position
+	return c / al.size() if not al.is_empty() else b.anchor
 
 
 static func _find(b: FormationBrain) -> DrumVolley:

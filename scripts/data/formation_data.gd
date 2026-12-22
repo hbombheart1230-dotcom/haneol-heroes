@@ -77,7 +77,7 @@ enum Move { ADVANCE, KITE, HOLD, HOP }
 @export var group_gap: float = 0.6
 ## 무리가 겨눌 때마다 내는 소리 (비면 없음, 첫 무리는 예고 소리와 함께). 한산은 북 (gugak_buk).
 @export var group_sfx: StringName = &""
-## 켜면 북잡이(DrumVolley)가 살아 치는 동안 겨눔 차례를 북의 마지막 박자까지 기다린다 (FormationDrum, TroopLinkData '나'일 때만).
+## 켜면 북잡이(DrumVolley)가 치는 첫 박에 줄 전체가 겨누고 마지막 박에 같이 쏜다 (FormationDrum, TroopLinkData가 켜졌을 때만).
 @export var on_drum: bool = false
 ## LINE 겹줄: rows줄로 나눠 (앞 자리부터 앞줄) 뒷줄은 영웅에게서 row_gap(px)씩 멀리, 홀수 줄은 반 칸 엇갈린다. 1이면 한 줄.
 @export var rows: int = 1

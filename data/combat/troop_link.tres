@@ -1,7 +1,11 @@
 [gd_resource type="Resource" script_class="TroopLinkData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/troop_link_data.gd" id="1_link"]
+[ext_resource type="Texture2D" path="res://assets/ui/guard/mark_drum.png" id="m_drum"]
 
 [resource]
 script = ExtResource("1_link")
 level = 0
+marks = {
+&"waegun_drummer": ExtResource("m_drum")
+}

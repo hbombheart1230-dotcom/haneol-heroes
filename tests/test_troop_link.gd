@@ -1,9 +1,8 @@
 extends GdUnitTestSuite
-## 합이 보이게 '먹 깃' (TroopLink, 메인 12-22): 기본은 지금 그대로, 가 = 고리 대신 깃 (판정·겨눔 같음), 나 = 한산 조총 줄이 북 마지막 박자에.
+## 합이 보이게 (TroopLink, 메인 12-22 둘째 판): 기본은 지금 그대로. 새로 = 북잡이 머리 위 북 표시 + 한산 조총 줄이 북 첫 박에 겨누고 마지막 박에 쏨.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const DRUMMER := preload("res://data/enemies/waegun_drummer.tres")
-const CAPTAIN := preload("res://data/enemies/waegun_gunner_captain.tres")
 const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
 const LINE := preload("res://data/formations/hansan_gunner_line.tres")
 
@@ -51,10 +50,11 @@ func _drum(at := Vector2(0, -200)) -> DrumVolley:
 	return v
 
 
-func _strike(v: DrumVolley) -> void:
-	for i in 300:
+## 북을 n째 박자까지 (북잡이만 굴린다).
+func _until(v: DrumVolley, n: int) -> void:
+	for i in 400:
 		now += 0.05
-		if v.tick(0.05) >= v.data.beats:
+		if v.tick(0.05) == n:
 			return
 
 
@@ -78,113 +78,84 @@ func _winding(b: FormationBrain) -> int:
 
 func test_default_is_now() -> void:
 	assert_int((load(TroopLink.PATH) as TroopLinkData).level).is_equal(TroopLinkData.Level.NOW)
+	var e := _drum().drummer
+	assert_object(BufferMark.of(e)).is_null()
 
 
-func test_signs_do_not_change_who_winds_up() -> void:
-	var got: Array = []
-	for lv in [0, 1]:
-		TroopLink.override = lv
-		EnemyAttack.active_windups = 0
-		var v := _drum()
-		var c := _spawn(CAPTAIN, Vector2(0, -250))
-		var s := _spawn(SOLDIER, Vector2(20, 0))
-		_strike(v)
-		got.append([c.attack.state, s.attack.state])
-		for e in [v.drummer, c, s]:
-			e.free()
-	assert_array(got[1]).is_equal(got[0])
-	assert_int(got[0][0]).is_equal(EnemyAttack.State.WINDUP)
-	assert_int(got[0][1]).is_equal(EnemyAttack.State.READY)
-
-
-func test_receiver_gets_a_feather_and_stun_drops_only_the_beat() -> void:
+func test_mark_floats_grows_on_beat_and_snaps_in_two() -> void:
 	TroopLink.override = 1
 	var v := _drum()
-	var c := _spawn(CAPTAIN, Vector2(0, -250))
-	var s := _spawn(SOLDIER, Vector2(40, -200))
-	s.boost(1.3, 9.0)
-	var l := TroopLinkLayer.of(sp)
-	_strike(v)
-	assert_int(l.count(TroopLinkLayer.Kind.GET)).is_equal(1)
-	l.step(1.0)
-	assert_int(l.heel_count()).is_equal(1)
-	v.drummer._stun_left = 2.0
+	var m := BufferMark.of(v.drummer)
+	assert_object(m).is_not_null()
+	m._process(0.2)
+	assert_bool(m.visible).is_true()
+	var small := m.scale.x
+	BufferMark.beat(v.drummer)
+	m._process(TroopLink.data().pulse_time * 0.5)
+	assert_float(m.scale.x).is_greater(small * 1.2)
+	v.drummer._stun_left = 1.0
 	v.tick(0.05)
 	v.tick(0.05)
-	assert_int(l.count(TroopLinkLayer.Kind.BREAK)).is_equal(2)  # 북잡이 + 조총 명수 (빨라진 졸병은 실제로 안 끊김), 한 번만
-	assert_object(c).is_not_null()
+	assert_bool(m.is_broken()).is_true()
+	assert_int(sp.get_children().filter(func(c: Node) -> bool: return c is BufferMark.Half).size()).is_equal(2)  # 한 번만, 두 조각
+	v.drummer._stun_left = 0.0
+	_until(v, 1)
+	assert_bool(m.is_broken()).is_false()  # 다시 치면 새로 뜬다
 
 
-func test_death_drops_the_boosted_too() -> void:
+func test_soldiers_have_no_mark() -> void:
 	TroopLink.override = 1
-	var v := _drum()
-	var s := _spawn(SOLDIER, Vector2(40, -200))
-	s.boost(1.3, 9.0)
-	var l := TroopLinkLayer.of(sp)
-	TroopLink.on_break(v, true)
-	assert_int(l.count(TroopLinkLayer.Kind.BREAK)).is_equal(2)
+	assert_object(BufferMark.attach(_spawn(SOLDIER, Vector2.ZERO))).is_null()
 
 
-func test_no_receiver_no_flight() -> void:
+func test_line_aims_on_first_beat_and_fires_with_the_last() -> void:
 	TroopLink.override = 1
-	var v := _drum()
-	var l := TroopLinkLayer.of(sp)
-	for i in 80:
-		now += 0.05
-		v.tick(0.05)
-		assert_int(l.count(TroopLinkLayer.Kind.FLY)).is_equal(0)
-
-
-func test_flights_and_marks_are_capped() -> void:
-	TroopLink.override = 1
-	var v := _drum()
-	var l := TroopLinkLayer.of(sp)
-	for i in 14:
-		var s := _spawn(SOLDIER, Vector2(i * 6.0, -150))
-		s.boost(1.3, 9.0)
-		TroopLink.received(v, s)
-	assert_int(l.count(TroopLinkLayer.Kind.FLY)).is_equal(0)  # 바로 옆이면 날리지 않는다
-	for i in 6:
-		TroopLink.received(v, _spawn(SOLDIER, Vector2(i * 10.0, 200)))
-	l.step(0.01)
-	assert_int(l.count(TroopLinkLayer.Kind.FLY)).is_less_equal(TroopLink.data().max_fly)
-	assert_int(l.count(TroopLinkLayer.Kind.GET)).is_less_equal(TroopLink.data().max_marked)
-	assert_int(l.heel_count()).is_less_equal(TroopLink.data().max_marked)
-
-
-func test_line_waits_for_the_last_beat_only_at_level_two() -> void:
-	for lv in [1, 2]:
-		TroopLink.override = lv
-		EnemyAttack.active_windups = 0
-		var v := _drum()
-		var b := _line_at_aim()
-		if lv == 1:
-			assert_int(_winding(b)).is_greater(0)
-		else:
-			assert_int(_winding(b)).is_equal(0)
-			assert_bool(b.drum.mutes()).is_true()  # 북소리는 북잡이 한 곳에서만
-			_strike(v)
-			b.tick(0.05)
-			assert_int(_winding(b)).is_greater(0)
-		b.finish()
-		sp.formations.clear()
-		for e in b.alive():
-			e.free()
-		v.drummer.free()
-
-
-func test_broken_drum_sends_the_line_back_to_reload() -> void:
-	TroopLink.override = 2
 	var v := _drum()
 	var b := _line_at_aim()
-	assert_int(_winding(b)).is_equal(0)
-	v.drummer._stun_left = 2.0
-	v.tick(0.05)
+	assert_bool(b.drum.mutes()).is_true()  # 북소리는 북잡이 한 곳에서만
+	_until(v, 1)
 	b.tick(0.05)
-	assert_int(b.cycle.phase).is_equal(FormationCycle.Phase.RELOAD)  # 끊은 순간 바로 쏘지 않는다
+	assert_int(_winding(b)).is_equal(LINE.count)  # 무리 차례 없이 모두 같은 순간
+	var a := (b.alive()[0] as Enemy).attack
+	var land := now + a.windup_left()
+	_until(v, v.data.beats)
+	assert_float(absf(now - land)).is_less(0.16)
+	assert_float(a._windup_total).is_equal_approx(LINE.member.attack.windup, 0.001)  # 예고 길이 그대로
+
+
+func test_only_one_line_per_beat() -> void:
+	TroopLink.override = 1
+	var v := _drum()
+	var b := _line_at_aim()
+	var c := _line_at_aim()
+	_until(v, 1)
+	b.tick(0.05)
+	c.tick(0.05)
+	assert_int(mini(_winding(b), _winding(c))).is_equal(0)
+
+
+func test_solo_volley_fits_between_drums() -> void:
+	# until_first, since_last, solo_len, reload, roll, quiet
+	assert_bool(FormationDrum.fits(5.0, 3.0, 2.05, 2.4, 1.0, 2.0)).is_true()
+	assert_bool(FormationDrum.fits(4.0, 3.0, 2.05, 2.4, 1.0, 2.0)).is_false()  # 다음 첫 박에 장전이 안 끝남
+	assert_bool(FormationDrum.fits(8.0, 1.0, 2.05, 2.4, 1.0, 2.0)).is_false()  # 마지막 박 바로 뒤
+	assert_bool(FormationDrum.fits(0.0, 9.0, 2.05, 2.4, 1.0, 2.0)).is_false()  # 북 치는 중
+
+
+func test_broken_drum_drops_the_aim_and_scatters() -> void:
+	TroopLink.override = 1
+	var v := _drum()
+	var b := _line_at_aim()
+	_until(v, 1)
+	b.tick(0.05)
+	v.drummer.health.kill()
+	b.tick(0.05)
 	assert_int(_winding(b)).is_equal(0)
+	assert_int(b.cycle.phase).is_equal(FormationCycle.Phase.RELOAD)
+	for e: Enemy in b.alive():
+		assert_float(e.knockback.length()).is_greater(50.0)
 	var t := 0.0
-	while _winding(b) == 0 and t < 12.0:  # 끊긴 채면 제 박자로 쏜다
+	while _winding(b) == 0 and t < 12.0:  # 북이 없으면 제 박자로
 		now += 0.05
 		t += 0.05
 		b.tick(0.05)
@@ -192,22 +163,24 @@ func test_broken_drum_sends_the_line_back_to_reload() -> void:
 	assert_float(t).is_greater_equal(LINE.reload_time)
 
 
-func test_line_does_not_wait_forever() -> void:
-	TroopLink.override = 2
-	var v := _drum()  # 북을 굴리지 않음 = 박자가 끝내 안 옴
+func test_short_hit_stop_keeps_the_line() -> void:
+	TroopLink.override = 1
+	var v := _drum()
 	var b := _line_at_aim()
-	var t := 0.0
-	while _winding(b) == 0 and t < 20.0:
-		now += 0.05
-		t += 0.05
-		b.tick(0.05)
-	assert_float(t).is_between(v.data.solo_after - 0.2, v.data.solo_after + 0.3)
+	_until(v, 1)
+	b.tick(0.05)
+	v.drummer._freeze_left = 0.1
+	b.tick(0.05)
+	assert_int(_winding(b)).is_equal(LINE.count)
 
 
 func test_waiting_line_keeps_up_with_the_hero() -> void:
-	TroopLink.override = 2
-	_drum()
+	TroopLink.override = 1
+	var v := _drum()
 	var b := _line_at_aim()
+	v._wait = 0.5  # 곧 북: 제 박자는 기다린다
+	b._aiming = []
+	b.cycle.aim_now()
 	b.tick(0.05)
 	assert_bool(b.drum.waiting).is_true()
 	player.global_position = Vector2(0, 700)
@@ -218,15 +191,9 @@ func test_waiting_line_keeps_up_with_the_hero() -> void:
 	assert_float(b.anchor.distance_to(player.global_position)).is_less(far - 50.0)
 
 
-func test_a_short_hit_stop_does_not_scatter_the_line() -> void:
-	TroopLink.override = 2
-	var v := _drum()
+func test_now_line_ignores_the_drum() -> void:
+	TroopLink.override = 0
+	_drum()
 	var b := _line_at_aim()
-	b.tick(0.05)
-	v.drummer._freeze_left = 0.1
-	b.tick(0.05)
-	assert_int(b.cycle.phase).is_equal(FormationCycle.Phase.AIM)
-	v.drummer._freeze_left = 0.0
-	v.drummer.health.kill()
-	b.tick(0.05)
-	assert_int(b.cycle.phase).is_equal(FormationCycle.Phase.RELOAD)
+	assert_int(_winding(b)).is_greater(0)
+	assert_bool(b.drum.mutes()).is_false()
