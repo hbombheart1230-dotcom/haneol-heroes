@@ -72,9 +72,10 @@ func _run() -> void:
 	var struck := a.strikes
 	for i in 180:  # 평타 두 번 (부채 → 찌르기): 다른 수가 끼어들면 도로 평타로
 		var want: EnemyAttackData = a.basic._swings[i / 90]
+		e.remove_meta(BossBigBeat.META)  # 광폭 필살이 끼어들어 잠그지 않게
+		a.remove_meta(BossBigBeat.LOCK)
 		if i % 90 == 0:
 			a.cancel()
-			a.remove_meta(BossBigBeat.LOCK)
 			p.global_position = e.global_position + Vector2(-70, 110)
 			struck = a.strikes
 		if a.strikes > struck:
