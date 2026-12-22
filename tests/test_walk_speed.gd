@@ -24,15 +24,23 @@ func _player(id: String) -> Player:
 	return p
 
 
-## 1초 걸은 거리 / move_speed. tap = 탭 간격마다 손 평타 느려짐, press = 처음 0.2초 누름 배율.
-func _walk(p: Player, tap: bool, press: float) -> float:
-	var s := p.hero.attack if p.hero.attack else BasicAttackData.new()
+## 영웅의 실제 길에서 한 번 치거나 던질 때 거는 느려짐 [초, 배율]. auto = 자동 평타 (근접이면 없음).
+static func slow_of(h: HeroData, auto: bool) -> Array:
+	var s := h.attack if h.attack else BasicAttackData.new()
+	var throws := (h.kit != null and h.kit.ranged_taps) if not auto else not s.use_melee
+	if throws:
+		return [s.throw_face_time, s.throw_move_mult] if s.throw_face_time > 0.0 and s.throw_move_mult < 1.0 else [0.0, 1.0]
+	return [0.0, 1.0] if auto else [s.swing_slow_time, s.swing_move_mult]
+
+
+## 1초 걸은 거리 / move_speed. gap 초마다 sl = [초, 배율] 느려짐 (0이면 없음), press = 처음 0.2초 누름 배율.
+func _walk(p: Player, sl: Array, gap: float, press: float) -> float:
 	p.set_move_input(Vector2.RIGHT)
 	var dist := 0.0
-	var since_tap := TAP_GAP
+	var since_tap := gap
 	for i in TICKS:
-		if tap and since_tap >= TAP_GAP:
-			p.slow_for(s.swing_slow_time, s.swing_move_mult)
+		if float(sl[0]) > 0.0 and since_tap >= gap:
+			p.slow_for(float(sl[0]), float(sl[1]))
 			since_tap = 0.0
 		p.press_walk_mult = press if press < 1.0 and i * DT < 0.2 else 1.0
 		dist += p.compute_velocity(DT).length() * DT
@@ -48,17 +56,30 @@ func _press_of(id: String) -> float:
 
 func test_walk_speed_table() -> void:
 	for id: String in HEROES:
-		var free := _walk(_player(id), false, 1.0)
-		var taps := _walk(_player(id), true, 1.0)
+		var h := load("res://data/heroes/%s.tres" % id) as HeroData
+		var s := h.attack if h.attack else BasicAttackData.new()
+		var free := _walk(_player(id), [0.0, 1.0], 1.0, 1.0)
+		var sa := slow_of(h, true)
+		var auto := _walk(_player(id), sa, s.ranged_interval, 1.0)
+		var st := slow_of(h, false)
+		var taps := _walk(_player(id), st, TAP_GAP, 1.0)
 		var pr := _press_of(id)
-		var press := _walk(_player(id), false, pr)
-		var s := (load("res://data/heroes/%s.tres" % id) as HeroData).attack
-		print("[walk-speed] %s move_speed %.0f: free %.3f | auto-attack-reach = free (code: slow_for only in manual_strike, not measured here) | walk+tap(0.2s) %.3f (slow %.2fs x%.2f) | press-hold first 1s %.3f (first 0.2s x%.2f, then charge lock) " % [
-			id, _player(id).move_speed, free, taps, s.swing_slow_time if s else -1.0, s.swing_move_mult if s else -1.0, press, pr])
+		var press := _walk(_player(id), [0.0, 1.0], 1.0, pr)
+		print("[walk-speed] %s move_speed %.0f: free %.3f | auto-attack-reach %.3f (%s) | walk+tap(0.2s) %.3f (%s slow %.2fs x%.2f) | press-hold first 1s %.3f (first 0.2s x%.2f, then charge lock) " % [
+			id, h.move_speed, free, auto, "throw every %.2fs, %.2fs x%.2f" % [s.ranged_interval, sa[0], sa[1]] if float(sa[0]) > 0.0 else "melee auto: no slow",
+			taps, "throw" if h.kit and h.kit.ranged_taps else "melee", st[0], st[1], press, pr])
 		assert_float(free).is_greater(0.95)
-		assert_float(taps).is_less(free)
+		assert_float(taps).is_less_equal(free)
 
 
 func test_hand_check_yi_taps() -> void:
-	var taps := _walk(_player("yi_sun_sin"), true, 1.0)
+	var taps := _walk(_player("yi_sun_sin"), slow_of(load("res://data/heroes/yi_sun_sin.tres") as HeroData, false), TAP_GAP, 1.0)
 	assert_float(taps).is_between(0.45, 0.58)  # 손 계산 0.51 (가속·감속 몫 조금)
+
+
+## 세종 던지는 탭은 근접 휘두름 느려짐(×0.35)이 아니라 던지기 느려짐(×0.9)만 (12-22 고침: 처음 표의 0.347은 근접 길로 잘못 잼).
+func test_sejong_throw_tap_not_swing_slowed() -> void:
+	var h := load("res://data/heroes/sejong.tres") as HeroData
+	var sl := slow_of(h, false)
+	assert_float(float(sl[1])).is_equal(h.attack.throw_move_mult)
+	assert_float(_walk(_player("sejong"), sl, TAP_GAP, 1.0)).is_greater(0.85)
