@@ -50,6 +50,7 @@ static func begin(bot: BossSim) -> void:
 	_frenzy = false
 	_bot = bot
 	BotFloorLog.reset()
+	BotPilsalLog.reset()
 	_wpos = Vector2.INF
 	_wtag = ""
 	_player = bot.player
@@ -247,6 +248,7 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["dist_boss"] = snappedf(_dist_sum / maxi(_dist_n, 1), 0.1)
 	d["pilsal"] = BotAnswer.report()
 	d["floor"] = BotFloorLog.report()
+	d["pilsal_cut"] = BotPilsalLog.report()
 	d["floor_see"] = BotFloorSee.c
 	d["by_attack"] = _att
 	d["seq"] = _seq

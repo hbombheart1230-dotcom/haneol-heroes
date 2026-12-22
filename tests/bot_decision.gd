@@ -23,6 +23,7 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		bot.boss = boss
 	BotMetrics.sample(list, boss, now)
 	BotFloorLog.tick(bot, boss, DT)
+	BotPilsalLog.tick(boss, now)
 	var seen := BotEyes.update(bot, list, now)
 	if boss and BotAnswer.hands_off(boss, p, now):
 		p.set_move_input(Vector2.ZERO)

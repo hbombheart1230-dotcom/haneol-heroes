@@ -97,7 +97,7 @@ def cell(games, hand, det_run=False):
         top=[(k, 100.0 * v / tot_kill) for k, v in top], last=sorted(last.items(), key=lambda kv: -kv[1])[:2],
         win_n=sum(p.get('windows', 0) for p in ps), known=sum(p.get('known', 0) for p in ps), went=sum(p.get('went', 0) for p in ps),
         ok_blind=sum(okp(q) for q in ps if q.get('known', 0) == 0), ok_known=sum(okp(q) for q in ps if q.get('known', 0) > 0), pil_hits=pil_hits,
-        bad=bad, wins=[g['result'] == 'WIN' for _, g in sorted(games.items()) if 'result' in g],
+        cut=cuts(b), bad=bad, wins=[g['result'] == 'WIN' for _, g in sorted(games.items()) if 'result' in g],
         ok=sum(p.get('ok', 0) + p.get('c_ok', 0) for p in ps), fail=sum(p.get('fail', 0) + p.get('c_miss', 0) for p in ps),
         kind=(ps[0].get('kind', '?') if ps else '?'),
         pre_pm=60.0 * (sum(x.get('hits_pre', 0) for x in b) - fl_pre) / s_pre if s_pre > 0 else 0.0,
@@ -107,6 +107,19 @@ def cell(games, hand, det_run=False):
         ctr=sum(x['ctr_cast'] for x in b) / n, ctr_open=sum(x['ctr_open'] for x in b) / n,
         same=sum(x.get('attr_same', 0) for x in b), diff=sum(x.get('attr_diff', 0) for x in b), unknown=unknown, allhits=hits,
         hps=[round(100.0 * g['hp'] / max(g['hpmax'], 1)) for _, g in sorted(games.items()) if 'result' in g])
+
+
+def cuts(b):
+    """큰 필살이 판정(답함·못 함) 없이 닫힌 창 (BotPilsalLog, 12-23). 셈이 없는 옛 실행이면 None."""
+    if not all('pilsal_cut' in x for x in b):
+        return None
+    why = defaultdict(int)
+    for x in b:
+        for k, v in x['pilsal_cut'].get('why', {}).items():
+            why[k] += v
+    full = sum(1 for x in b for q in x['pilsal_cut'].get('cuts', []) if q[2] == 'stagger' and q[5] >= 0.9 or q[2] == 'stagger' and q[6] > 0)
+    return dict(games=sum(1 for x in b if x['pilsal_cut'].get('cut', 0) > 0), n=sum(x['pilsal_cut'].get('n', 0) for x in b),
+        cut=sum(x['pilsal_cut'].get('cut', 0) for x in b), why=dict(why), stag_in=sum(x['pilsal_cut'].get('stag_in', 0) for x in b), full=full)
 
 
 def read(c, drop=-1):
@@ -185,6 +198,12 @@ def main():
             "" if not votes else (" (한 씨앗 빼도 같음)" if steady else " (한 씨앗 빼면 바뀜)"), "·".join(votes), hp4,
             ("%d/%d" % (table[boss]['mash']['win'], table[boss]['mash']['n'])) if table[boss].get('mash') else "-",
             ("%d/%d" % (table[boss]['machine']['win'], table[boss]['machine']['n'])) if table[boss].get('machine') else "-"))
+    print("\n## 큰 필살이 판정 없이 끝남 (끊긴 판 / 판 · 끊긴 창 / 큰 창 · 까닭 · 창 동안 휘청이 난 창)")
+    for boss in order:
+        cs = ["%s %d/%d판 · %d/%d창%s · 휘청 %d창" % (h, q['games'], table[boss][h]['n'], q['cut'], q['n'],
+            (" (" + ", ".join("%s %d" % kv for kv in sorted(q['why'].items())) + ")") if q['why'] else "", q['stag_in'])
+            for h in HANDS for q in [table[boss].get(h, {}).get('cut')] if q]
+        print("- %s: %s" % (boss, " | ".join(cs) if cs else "셈 없음 (옛 실행)"))
     print("\n## 상식 시험 (16.3)")
     for boss in order:
         r = table[boss]
