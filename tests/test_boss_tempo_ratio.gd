@@ -6,10 +6,11 @@ extends GdUnitTestSuite
 ##   실제 판 단계 비율은 12×3단계 시뮬 표로 본다.
 ## 결과는 [boss-tempo] 줄.
 
-const FAST := 0.87
-const VFAST := 0.75
+## 목록 합 기준 (다가가기 몫 없음): 판 간격 목표 ×0.87·×0.75는 시뮬 표로. 12-22 2차 목록 합 ×0.77~0.81·×0.66~0.70.
+const FAST := 0.79
+const VFAST := 0.68
 const FRENZY := 0.75
-const TOL := 0.06
+const TOL := 0.05
 
 
 func after_test() -> void:
