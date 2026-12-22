@@ -29,6 +29,7 @@ static var last_load: SafeConfig.Loaded = SafeConfig.Loaded.MISSING
 static var unknown: bool = false
 ## 쓰지 못한 소유 (null = 없음): 다시 읽을 때 먼저 쓰고, 못 쓰면 옛 파일 대신 이 값을 믿는다 (환불 뒤 살아나지 않게).
 static var pending_owned: Variant = null
+static var pending_path: String = ""
 
 
 ## 진행 저장 경로에 딸린 구매 저장 경로.
@@ -39,7 +40,7 @@ static func path(settings: String) -> String:
 ## 읽은 소유를 돌려준다. legacy = 읽은 settings.cfg (옛 [store] full_unlocked를 옮길 때), current = 지금 소유.
 ## release: 출시 판인지 (시험은 true를 넘겨 업데이트 상황을 본다).
 static func load_state(settings: String, legacy: ConfigFile, current: bool, release: bool = not OS.is_debug_build()) -> bool:
-	if pending_owned != null and save(settings, pending_owned) != OK:
+	if pending_owned != null and pending_path == settings and save(settings, pending_owned) != OK:
 		return pending_owned
 	var got := _read(settings)
 	var cfg: ConfigFile = got[0]
@@ -90,7 +91,11 @@ static func save(settings: String, owned: bool) -> Error:
 	cfg.set_value("store", "unacked", unacked)
 	cfg.set_value("store", "recheck", needs_recheck)
 	var err := SafeConfig.save(cfg, path(settings))
-	pending_owned = null if err == OK else owned
+	if err != OK:
+		pending_owned = owned
+		pending_path = settings
+	elif pending_path == settings:
+		pending_owned = null
 	if err != OK:
 		push_warning("PurchaseStore: 구매 파일 쓰기 실패 %s (다음 기회에 다시)" % error_string(err))
 	return err
