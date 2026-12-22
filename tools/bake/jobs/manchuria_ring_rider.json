@@ -1,0 +1,206 @@
+{
+  "name": "manchuria_ring_rider",
+  "model": "res://assets/models/horse_riders/biryeo_soldier_horse/model.scn",
+  "ortho_size": 2.64,
+  "frame": 192,
+  "stride_m": 1.677,
+  "_stride_m": "한 질주 바퀴(0.5833 s)에 몸이 가는 m = 디딘 발굽 2.875 m/s (요동 기병 run_px 191.7 ÷ 160/2.4) × 0.5833, 말 몸은 4군6진 그대로라 두 고리 기마 같음",
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true,
+      "src": "idle",
+      "from": "res://assets/models/horse_riders/biryeo_soldier_horse/anims/horse_idle.res"
+    },
+    {
+      "key": "run",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": true,
+      "src": "run",
+      "from": "res://assets/models/horse_riders/biryeo_soldier_horse/anims/horse_run.res",
+      "start": 0.0,
+      "end": 0.5833
+    },
+    {
+      "key": "attack",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "start": 0.1,
+      "end": 1.1,
+      "src": "attack",
+      "from": "res://assets/models/horse_riders/biryeo_soldier_horse/anims/horse_attack.res"
+    },
+    {
+      "key": "hit",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false,
+      "src": "hit",
+      "from": "res://assets/models/horse_riders/biryeo_soldier_horse/anims/horse_hit.res"
+    },
+    {
+      "key": "down",
+      "frames": 8,
+      "fps": 10.0,
+      "loop": false,
+      "start": 0.55,
+      "end": 6.3,
+      "src": "down",
+      "from": "res://assets/models/horse_riders/biryeo_soldier_horse/anims/horse_down.res"
+    },
+    {
+      "key": "fly",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": false,
+      "start": 0.05,
+      "end": 0.45,
+      "src": "fly",
+      "from": "res://assets/models/horse_riders/biryeo_soldier_horse/anims/horse_fly.res"
+    },
+    {
+      "key": "death",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "start": 0.5,
+      "end": 1.6,
+      "src": "death",
+      "from": "res://assets/models/horse_riders/biryeo_soldier_horse/anims/horse_death.res"
+    }
+  ],
+  "_note": "12-22 기마 4종: 거란 고리 기마(졸병) 시트 = 4군6진 말 몸에 앉힌 비려 병사(horse_rider.gd, 굽기 전용이라 APK 밖 assets/models). 칸 192·정사영은 원래 px/m 그대로.",
+  "live3d_horse_rider": {
+    "horse_job": "fg_rider",
+    "out": "biryeo_soldier_horse",
+    "dir": "res://assets/models/horse_riders/biryeo_soldier_horse",
+    "rider_data": "khitan_shaman",
+    "sheet_enemy": "manchuria_ring_rider",
+    "clips": {
+      "fly": {
+        "anim": "Idle_HitReact_Left"
+      },
+      "down": {
+        "anim": "Death",
+        "rider": "idle"
+      },
+      "death": {
+        "anim": "Death",
+        "rider": "idle"
+      }
+    },
+    "seat": [
+      -0.023,
+      0.99,
+      0.19
+    ],
+    "scale": 0.89,
+    "ankle": [
+      0.27,
+      0.58,
+      0.15
+    ],
+    "cut": {
+      "human_w": 0.5,
+      "cx": 0.0,
+      "margin": 0.0,
+      "barrel": [
+        [
+          0.45,
+          0.13
+        ],
+        [
+          0.5,
+          0.2
+        ],
+        [
+          0.55,
+          0.228
+        ],
+        [
+          0.6,
+          0.25
+        ],
+        [
+          0.7,
+          0.258
+        ],
+        [
+          0.75,
+          0.255
+        ],
+        [
+          0.8,
+          0.233
+        ],
+        [
+          0.85,
+          0.22
+        ],
+        [
+          0.9,
+          0.202
+        ],
+        [
+          0.95,
+          0.17
+        ],
+        [
+          1.0,
+          0.17
+        ],
+        [
+          1.1,
+          0.17
+        ]
+      ],
+      "zones": [
+        {
+          "z": [
+            0.0,
+            0.52
+          ],
+          "y": [
+            0.4,
+            1.06
+          ],
+          "outside": true
+        },
+        {
+          "z": [
+            -0.05,
+            0.28
+          ],
+          "y": [
+            1.04,
+            2.0
+          ]
+        },
+        {
+          "z": [
+            -0.65,
+            -0.05
+          ],
+          "y": [
+            1.08,
+            2.0
+          ],
+          "any": true
+        }
+      ]
+    },
+    "_note": "down·death: 기수는 쉬는 윗몸으로 말과 함께 넘어진다 (원래 쓰러짐 동작은 다리를 앉힌 채라 치마가 가시처럼 늘어남, 12-22 판)"
+  }
+}

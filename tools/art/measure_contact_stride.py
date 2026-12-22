@@ -98,6 +98,16 @@ def gallop_stride(name):
     return sweep / float(g.get("stance", 0.4)) * float(j["frame"]) / float(j["ortho_size"])
 
 
+def known_stride(name):
+    """굽기 작업에 "stride_m"(한 run 바퀴에 몸이 가는 m, 3D 질주의 디딘 발굽 빠르기 × 바퀴 길이)이 있으면 칸 px로. 없으면 0."""
+    p = os.path.join(ms.res("res://tools/bake/jobs"), name + ".json")
+    if not os.path.exists(p):
+        return 0.0
+    import json
+    j = json.load(open(p, encoding="utf-8"))
+    return float(j.get("stride_m", 0.0)) * float(j["frame"]) / float(j["ortho_size"])
+
+
 ## 실시간 3D로 옮기는 그냥 정예 30종 (elite-3d 세션 12-14, 미끄러짐도 그쪽 담당): 이 적들만 쓰는 시트는 재지 않는다.
 THREE_D = set("""waegun_captain gu_khitan_centurion gu_jurchen_bow my_gun_leader my_raid_warrior my_ronin_elite gu_khitan_shaman
 ny_drum_signal ny_fire_warrior ny_ironclad_elite ny_twin_blade fg_horn_driver gu_yan_wall_archer elite_warrior_captain gu_jurchen_horn
@@ -139,6 +149,9 @@ def main():
         gs = gallop_stride(sheet.split("/")[-2])
         if not ok and gs > 0 and max(r, l) > 0 and abs(max(r, l) - gs) <= AGREE * max(r, l, gs):
             ok, val = True, gs  # 절차 질주: 식 값 (잰 한쪽과 15% 안이면)
+        sm = known_stride(sheet.split("/")[-2])
+        if sm > 0:
+            ok, val = True, sm  # 3D 질주를 구운 시트: 3D에서 잰 디딘 발굽 거리 (칸이 적어 픽셀 잇기가 못 믿음, 12-22 고리 기마)
         if ok:
             good[sheet] = val
             air[sheet] = air_frame(s)
