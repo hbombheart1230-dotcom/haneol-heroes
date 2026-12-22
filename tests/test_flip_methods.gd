@@ -94,7 +94,7 @@ func test_quake_earth_grows_by_branches_and_length() -> void:
 			lens.append((p["pts"] as PackedVector2Array)[-1].length())
 		else:
 			assert_float(float(p["at"])).is_greater(0.0)  # 곁가지는 본 갈래가 거기 닿은 뒤
-	assert_float(lens.max() - lens.min()).is_greater(20.0)  # 고르지 않은 길이
+	assert_float(lens.max() - lens.min()).is_greater(15.0)  # 고르지 않은 길이 (12-23 main: 뇌진격 '나'가 끝을 맞는 원에 모아 20 → 15)
 
 
 func _mains(paths: Array) -> int:
