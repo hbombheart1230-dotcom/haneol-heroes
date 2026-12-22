@@ -29,11 +29,13 @@ var bank: EdgeBank
 var hazards: StageHazards
 ## 화면 가장자리 먹 비네트 (HUD 아래, 무대 vignette가 0이면 숨김).
 var vignette: Vignette
+var _base_rect := Rect2()  # 장면에 둔 전장 사각 (큰 지도 무대가 바꿨다가 되돌림)
 ## 지도 밖 바닥 (카메라가 전장 끝에서 보는 곳)을 덮는 여유.
 const OUTSIDE := 2000.0
 
 
 func _ready() -> void:
+	_base_rect = rect
 	var mat := ShaderMaterial.new()
 	mat.shader = HANJI
 	# 잡음은 엔진 기본 NoiseTexture2D로 한 번만 만든다 (셰이더에서 매 픽셀 계산하지 않음).
@@ -99,9 +101,19 @@ func apply_theme(t: StageTheme) -> void:
 	var tex: Texture2D = null
 	if t.background_path != "" and ResourceLoader.exists(t.background_path):
 		tex = load(t.background_path) as Texture2D
+	var tiled := tex == null and t.floor_tile != null and t.background_rect.has_area()  # 큰 지도: 결 되풀이 (끝없는 싸움 12-22)
+	if tiled:
+		tex = t.floor_tile
+	rect = t.background_rect if tiled else _base_rect  # 소품·부서지는 것·테두리가 큰 지도 전체에 (지금 전장은 그대로)
+	if border:
+		border.rect = rect
+		border.queue_redraw()
 	if map:
 		map.grade(t.floor_value, t.floor_saturation, t.look)
 		map.texture = tex
+		map.tile_px = t.floor_tile_px if tiled else 0.0
+		map.tint = t.floor_base if tiled else Color.WHITE
+		map.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED if tiled else CanvasItem.TEXTURE_REPEAT_PARENT_NODE
 		map.rect = t.background_rect if t.background_rect.has_area() else rect
 		if map.material:
 			(map.material as ShaderMaterial).set_shader_parameter("map_px", map.rect.size)
@@ -179,6 +191,8 @@ func _draw() -> void:
 class MapLayer extends Node2D:
 	var texture: Texture2D
 	var rect: Rect2
+	var tile_px: float = 0.0  ## 0보다 크면 texture를 이 크기 칸으로 rect 전체에 되풀이 (그리기 한 번)
+	var tint: Color = Color.WHITE
 
 	func grade(value: float, sat: float, look: StageLook = null) -> void:
 		var plain := not look.grades_floor() if look else is_equal_approx(value, 1.0) and is_equal_approx(sat, 1.0)
@@ -203,7 +217,12 @@ class MapLayer extends Node2D:
 		material = m
 
 	func _draw() -> void:
-		if texture:
+		if texture and tile_px > 0.0:
+			var k := tile_px / maxf(texture.get_width(), 1.0)
+			draw_set_transform(rect.position, 0.0, Vector2(k, k))
+			draw_texture_rect(texture, Rect2(Vector2.ZERO, rect.size / k), true, tint)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		elif texture:
 			draw_texture_rect(texture, rect, false)
 
 

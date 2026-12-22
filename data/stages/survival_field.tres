@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="StageTheme" load_steps=8 format=3]
+
+; 끝없는 싸움 재기 무대 (docs/design/survival_modes.md, 사용자 12-22 승인 — 폰이 버티는지 보는 데 필요한 만큼만).
+; 4800² 넓은 벌판 하나: 그림 한 장 대신 있는 바닥 결(steppe_grass)을 1024px 칸으로 되풀이 (새 그림은 재기 뒤, Codex image_gen).
+; 졸병 = 한산 1장 왜군 (보병·조총·중갑 6:2:1). 정예·대장·물결·구역 없음. 영웅 캠페인에 넣지 않아 게임 고르기 화면엔 안 나온다.
+[ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/data/survival_data.gd" id="2_surv"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
+[ext_resource type="Texture2D" path="res://assets/textures/grain/steppe_grass.png" id="t_floor"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="e_soldier"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="e_gunner"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_heavy.tres" id="e_heavy"]
+
+[sub_resource type="Resource" id="Surv"]
+script = ExtResource("2_surv")
+cap = 24
+
+[resource]
+script = ExtResource("1_theme")
+id = &"survival_field"
+year_label = ""
+title = "끝없는 싸움"
+subtitle = "끝없이 밀려오는 망령 졸병"
+hero_hint = "순신"
+spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_soldier"), ExtResource("e_gunner"), ExtResource("e_heavy")])
+spawn_weights = PackedFloat32Array(6, 2, 1)
+unlock_times = PackedFloat32Array(0, 0, 0)
+floor_base = Color(0.62, 0.6, 0.5, 1)
+floor_stain = Color(0.25, 0.22, 0.16, 1)
+vignette = 0.3
+camera_zoom = 1.09
+survival = SubResource("Surv")
+background_rect = Rect2(-2400, -2400, 4800, 4800)
+floor_tile = ExtResource("t_floor")
+floor_tile_px = 1024.0
+walk_area = PackedVector2Array(-1650, -2300, 1650, -2300, 2300, -1650, 2300, 1650, 1650, 2300, -1650, 2300, -2300, 1650, -2300, -1650)
+grass_per_mpx = 4.0
+rock_per_mpx = 1.0
+picture_props_per_mpx = 0.0
+clear_radius = 300.0
+seed = 4800

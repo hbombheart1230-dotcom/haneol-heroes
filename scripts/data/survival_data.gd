@@ -1,0 +1,18 @@
+class_name SurvivalData
+extends Resource
+## 끝없는 싸움 (docs/design/survival_modes.md, 사용자 12-22 승인): 무대(StageTheme.survival)에 넣으면 물결·시간 등장 대신
+## 가상 대기줄(SurvivalQueue)에서 졸병을 화면 가장자리 바로 밖에 세운다. 비면 지금 무대 그대로.
+## 지금은 폰 재기에 필요한 만큼만 (진행표·기록·고르기 화면은 재기 결과 뒤).
+
+## 화면에 동시에 있는 졸병 최대 (난이도 추가 없음 — 재기로 정한다).
+@export var cap: int = 24
+## 등장 자리: 보이는 화면(CameraView.settled_rect) 가장자리에서 바깥으로 이 거리(월드 px) 사이.
+@export var edge_min: float = 80.0
+@export var edge_max: float = 160.0
+## 한 물리 틱에 새로 세우는 수 (한 프레임에 여럿을 만들면 폰에서 멈칫 — EnemySpawner.group_spread와 같은 까닭).
+@export var spawn_per_tick: int = 2
+## 뒤처진 졸병 되돌리기: 보이는 화면에서 바깥으로 (화면 크기 × recall_beyond)보다 멀면 지우고 줄로 (체력 그대로, 처치 아님).
+@export var recall: bool = true
+@export var recall_beyond: float = 1.0
+## 한 틱에 되돌리는 최대 수 (지우기도 한꺼번에 몰리지 않게).
+@export var recall_per_tick: int = 3

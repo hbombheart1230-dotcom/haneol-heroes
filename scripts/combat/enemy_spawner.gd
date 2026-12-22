@@ -66,6 +66,9 @@ var _announced: int = -1
 
 ## 물결 모드 (무대 데이터 StageTheme.waves). null이면 시간 따라 계속 나오는 지금 방식.
 var waves: WaveRunner
+## 끝없는 싸움 (StageTheme.survival, SurvivalSpawn.setup): 있으면 물결·시간 등장 대신 가상 대기줄. null이면 지금 그대로.
+var survival: SurvivalQueue
+var survival_data: SurvivalData
 ## 예고 중인 등장 자리 수 (화면 최대에 센다).
 var _warnings: int = 0
 ## 살아 있는 대형 머리들 (FormationSpawn).
@@ -327,6 +330,8 @@ func tick(delta: float) -> void:
 	FormationSpawn.tick_all(self, delta)
 	if waves:
 		SpawnWaves.tick(self, delta)  # 물결 모드
+	elif survival:
+		SurvivalSpawn.tick(self, delta)  # 끝없는 싸움 (가상 대기줄)
 	else:
 		SpawnTimed.tick(self, delta)  # 시간 따라 계속 나오는 등장
 

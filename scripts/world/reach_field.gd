@@ -7,6 +7,9 @@ extends RefCounted
 ## 엔진 AStarGrid2D는 두 점 사이 길만 주고 이어진 덩어리를 안 줘서, 칸 훑기(BFS)를 짧게 직접 한다. 난수를 쓰지 않는다.
 
 const CELL := 16.0
+## 칸이 이보다 많으면 칸을 두 배로 (큰 지도 '끝없는 싸움' 4800², 12-22): 지금 전장(약 2만 칸)은 그대로 16px.
+## S20 출시 엔진 한 장 120~200ms(지금 전장) — 16px 그대로면 4800²는 약 9만 칸이라 몇 배 걸린다 (일꾼 스레드라 멈칫은 아님).
+const MAX_CELLS := 40000
 
 var _origin := Vector2.ZERO
 var _w: int = 0
@@ -18,6 +21,7 @@ var _free := PackedByteArray()
 var _circles := PackedVector3Array()
 var _poly := PackedVector2Array()
 var _hero_r: float = 0.0
+var _px: float = CELL  ## 이 지도의 칸 크기 (cell_px)
 
 
 ## circles = 막는 원 (x, y, 반지름), poly = 걸을 곳 (비면 rect), hero_r = 영웅 몸 반지름.
@@ -31,8 +35,9 @@ static func build(circles: PackedVector3Array, poly: PackedVector2Array, rect: R
 	if not box.has_area():
 		return f
 	f._origin = box.position
-	f._w = int(ceil(box.size.x / CELL)) + 1
-	f._h = int(ceil(box.size.y / CELL)) + 1
+	f._px = cell_px(box)
+	f._w = int(ceil(box.size.x / f._px)) + 1
+	f._h = int(ceil(box.size.y / f._px)) + 1
 	var free := PackedByteArray()
 	free.resize(f._w * f._h)
 	for j in f._h:
@@ -47,7 +52,7 @@ static func build(circles: PackedVector3Array, poly: PackedVector2Array, rect: R
 				if f._center(i, j).distance_to(Vector2(c.x, c.y)) < r:
 					free[j * f._w + i] = 0
 	f._main = _largest(free, f._w, f._h)
-	f._reach = _grow(f._main, f._w, f._h, grow_steps(hero_r))
+	f._reach = _grow(f._main, f._w, f._h, grow_steps(hero_r, f._px))
 	f._free = free
 	f._circles = circles.duplicate()
 	f._poly = poly.duplicate()
@@ -56,8 +61,16 @@ static func build(circles: PackedVector3Array, poly: PackedVector2Array, rect: R
 
 
 ## 덩어리를 넓히는 칸 수 (몸 반지름 + 한 칸).
-static func grow_steps(hero_r: float) -> int:
-	return int(ceil(hero_r / CELL)) + 1
+static func grow_steps(hero_r: float, px: float = CELL) -> int:
+	return int(ceil(hero_r / px)) + 1
+
+
+## 상자 크기에 맞는 칸 크기: MAX_CELLS 안이면 CELL, 넘으면 두 배씩.
+static func cell_px(box: Rect2) -> float:
+	var px := CELL
+	while (box.size.x / px + 1.0) * (box.size.y / px + 1.0) > MAX_CELLS:
+		px *= 2.0
+	return px
 
 
 ## p가 주머니 안인지 (걸을 곳 안인데 영웅이 닿지 못하는 곳). 칸이 없으면 false.
@@ -89,11 +102,11 @@ func out_of_pocket(p: Vector2) -> Vector2:
 
 
 func _center(i: int, j: int) -> Vector2:
-	return _origin + Vector2((i + 0.5) * CELL, (j + 0.5) * CELL)
+	return _origin + Vector2((i + 0.5) * _px, (j + 0.5) * _px)
 
 
 func _cell(p: Vector2) -> Vector2i:
-	return Vector2i(floori((p.x - _origin.x) / CELL), floori((p.y - _origin.y) / CELL))
+	return Vector2i(floori((p.x - _origin.x) / _px), floori((p.y - _origin.y) / _px))
 
 
 ## 이어진 덩어리(4방향) 중 가장 큰 것만 1. (같은 크기면 먼저 찾은 것.) 칸 하나마다 이웃 배열을 새로 만들지 않고

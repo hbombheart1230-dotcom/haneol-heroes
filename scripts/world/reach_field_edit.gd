@@ -12,6 +12,7 @@ static func without(f: ReachField, c: Vector3) -> ReachField:
 		return null
 	var g := ReachField.new()
 	g._origin = f._origin
+	g._px = f._px
 	g._w = f._w
 	g._h = f._h
 	g._free = f._free.duplicate()
@@ -108,7 +109,7 @@ static func _grow_into(g: ReachField, cells: PackedInt32Array) -> void:
 	for k in cells:
 		g._reach[k] = 1
 		seen[k] = true
-	for _step in ReachField.grow_steps(g._hero_r):
+	for _step in ReachField.grow_steps(g._hero_r, g._px):
 		var next := PackedInt32Array()
 		for k in front:
 			var x := k % w
