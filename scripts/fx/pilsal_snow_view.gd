@@ -87,7 +87,8 @@ func _land() -> void:
 		ElementDustFx.along(self, _ledge.data, _ledge, 4, 1.2)
 	var fb := Feedback.instance
 	if fb:
-		fb.play(&"e_explode", 0.0, 0.7)
+		fb.play(&"gugak_kill", 0.0, 0.8)
+		fb.play_db(&"e_heavy", 3.0, 0.65)
 		fb.add_trauma(0.75)
 
 
