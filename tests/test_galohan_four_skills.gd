@@ -102,7 +102,7 @@ func test_ride_ends_with_axe_fan() -> void:
 	var axe := ride.follow_up
 	assert_object(axe).is_not_null()
 	assert_int(int(axe.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
-	assert_float(maxf(ride.recovery, ride.follow_gap)).is_between(0.2, 0.7)  # 도착하고 바로 (빗나간 긴 빈틈은 도끼 뒤로; 12-22 피할 틈: 회복 .30 → .212, 실판 ×1.7 = .36)
+	assert_float(maxf(ride.recovery, ride.follow_gap)).is_between(0.3, 0.7)  # 도착하고 바로 (빗나간 긴 빈틈은 도끼 뒤로)
 	assert_float(ride.miss_recovery).is_equal(0.0)
 	assert_float(axe.windup).is_greater_equal(UnframedBoss.min_windup(_d(), axe))
 	assert_float(axe.root_time).is_equal(0.0)

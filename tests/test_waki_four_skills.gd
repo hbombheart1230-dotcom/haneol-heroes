@@ -140,9 +140,12 @@ func test_no_unread_strike_right_after_pull() -> void:
 	var d := _waki()
 	var b := rig.boss(d)
 	var hook: EnemyAttackData = d.patterns[1]
-	var combo: EnemyAttackData = d.patterns[0]
+	var combo := (d.patterns[0] as EnemyAttackData).duplicate() as EnemyAttackData
+	combo.windup = 0.45  # 엔진 규칙 시험: 못 읽는 수 (12-22 피할 틈으로 실제 3연 베기는 .90 — 끌린 직후 피할 수 있는지는 test_dodge_band_ch1이 피할 틈으로 단언)
 	var flag: EnemyAttackData = d.patterns[2]
 	BossFairGate.on_control(b, hook)
+	b.attack.data = d.patterns[0]
+	assert_bool(BossFairGate.unread_held(b)).is_false()  # 실제 3연 베기 .90 ≥ 문 .8: 막지 않는다 (끌린 직후 바로 나올 수 있다)
 	b.attack.data = combo  # 예고 0.45: 못 읽는 수
 	assert_bool(b.attack.big_defer.call()).is_true()
 	assert_bool(EnemyAttackPhase.may_start(b.attack, b.global_position, rig.player)).is_false()

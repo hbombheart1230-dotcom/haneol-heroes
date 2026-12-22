@@ -184,18 +184,18 @@ func test_follow_if_hit_skips_chain_on_miss() -> void:
 
 func test_combo_breath_gap_and_lunge_on_last_hit_only() -> void:
 	# 12-15 사용자 "와키 부채꼴류 공격 텀 짧다" → C안: 예고는 그대로, 타 사이 0.40·수 사이 1.8초, 내딛기는 마지막 타에만
-	# 12-22 피할 틈 1장 띠 (사용자 OK): 예고 .45 → .64를 타 사이 틈에서 뺌 (틈 .40 → .30 = 이어치기 규칙 아래 끝) — 타와 타 사이 간격은 그대로, 수 사이 쿨 1.8 → 1.6 (홑공격 규칙 아래 끝)
+	# 12-22 피할 틈 1장 띠 (사용자 OK): 예고 .45 → .90을 타 사이 기다림에서 뺌 (틈 .40 → .163, 실판 ×1.9 = .31) — 타와 타 사이 실제 간격(1.21초)은 그대로 (test_dodge_band_ch1이 실제 초로 단언), 수 사이 쿨 1.8 → 1.645
 	var src := _waki()
 	var combo := _chain(BossCommit.apply(src, 0).patterns[0])
 	assert_int(combo.size()).is_equal(3)
 	for i in 2:
 		var x: EnemyAttackData = combo[i]
-		assert_float(x.follow_gap).is_equal_approx(0.3, 0.001)
+		assert_float(x.follow_gap).is_equal_approx(0.163, 0.001)
 		assert_float(x.commit.lunge_px).is_equal(0.0)
 		assert_float(x.radius).is_equal_approx((_chain(src.patterns[0])[i] as EnemyAttackData).radius * 1.1, 0.01)  # 사거리는 그대로 1.1배
 	var last: EnemyAttackData = combo[2]
 	assert_float(last.commit.lunge_px).is_equal_approx(60.0, 0.01)
-	assert_float(last.cooldown).is_equal_approx(1.6, 0.001)
+	assert_float(last.cooldown).is_equal_approx(1.645, 0.001)
 	assert_float(last.windup).is_equal((_chain(src.patterns[0])[2] as EnemyAttackData).windup)  # 예고 그대로
 
 

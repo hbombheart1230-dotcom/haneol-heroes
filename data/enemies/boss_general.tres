@@ -27,7 +27,6 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 
 [sub_resource type="Resource" id="Gu_chop"]
-; 12-22 피할 틈 1장 띠: 예고 .95 → 1.18, 회복 1.1 → .90·쿨 1.7 → 1.6 (실판 1.59 → 1.36)
 script = ExtResource("2_attack")
 drop_weight = ExtResource("sw_weight")
 kind = 0
@@ -37,11 +36,11 @@ momentum_big = true
 anim = &"attack"
 live_anim = &"l1_attack"
 trigger_range = 300.0
-windup = 1.18
+windup = 0.95
 radius = 110.0
 damage = 25
-cooldown = 1.6
-recovery = 0.9
+cooldown = 1.7
+recovery = 1.1
 bypass_cap = true
 kite_while_aiming = 0.8
 
@@ -68,7 +67,7 @@ push_by_level = PackedFloat32Array(1, 1.19, 1.38)
 charge_time_by_level = PackedFloat32Array(1, 1, 0.8)
 
 [sub_resource type="Resource" id="Gu_fan"]
-; 12-22 피할 틈 1장 띠: 예고 .50 → .73, 회복 1.1 → .90·쿨 1.8 → 1.6 (실판 1.59 → 1.36)
+; 12-22 피할 틈 1장: 예고 .50 → .73, 회복 1.1 → .90·쿨 1.8 → 1.6 (실판 1.59 → 1.36)
 script = ExtResource("2_attack")
 kind = 3
 move_name = "말 위 활·도끼"
@@ -85,7 +84,7 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 
 [sub_resource type="Resource" id="Gu_ride_axe"]
-; 12-22 피할 틈 1장 띠: 예고 .50 → .73, 회복 1.1 → .90·쿨 1.8 → 1.6 (홑공격 규칙 아래 끝; 실판 1.59 → 1.36)
+; 12-22 피할 틈 1장: 예고 .50 → .73, 회복 1.1 → .90·쿨 1.8 → 1.6 (실판 1.59 → 1.36, 제 박자 그대로)
 script = ExtResource("2_attack")
 kind = 3
 anim = &"attack"
@@ -101,21 +100,20 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 
 [sub_resource type="Resource" id="Gu_ride1"]
-; 12-22 피할 틈 1장 띠: 예고 .80 → .95, 회복 .30 → .212 (실판 ×1.7: .51 → .36)
 script = ExtResource("2_attack")
 kind = 4
 move_name = "말 돌진"
 anim = &"run"
 live_anim = &"l1_attack2"
 trigger_range = 320.0
-windup = 0.95
+windup = 0.8
 length = 300.0
 width = 100.0
 charge_time = 0.3
 miss_overshoot = 40.0
 damage = 20
 cooldown = 1.8
-recovery = 0.212
+recovery = 0.3
 bypass_cap = true
 level_up = SubResource("Ride_level")
 follow_up = SubResource("Gu_ride_axe")
@@ -161,7 +159,6 @@ follow_up = SubResource("Gu_bow2")
 follow_gap = 0.3
 
 [sub_resource type="Resource" id="Gu_lasso"]
-; 12-22 피할 틈 1장 띠: 느린 큰 수 예고 .90 → 1.5, 쿨 3.0 → 2.294 (실판 2.55 → 1.95)
 script = ExtResource("2_attack")
 impact_vfx = ExtResource("hv_galohan_lasso")
 resource_name = "lasso_snare"
@@ -171,10 +168,10 @@ move_rank = 1
 anim = &"attack2"
 live_anim = &"l1_attack2"
 trigger_range = 460.0
-windup = 1.5
+windup = 0.9
 radius = 130.0
 damage = 12
-cooldown = 2.294
+cooldown = 3.0
 recovery = 1.0
 bypass_cap = true
 root_time = 0.8

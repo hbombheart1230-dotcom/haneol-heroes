@@ -1,13 +1,19 @@
 extends GdUnitTestSuite
-## 피할 틈 1장 띠 (12-22 사용자 OK): 보통·광폭 전·반응 0.35초, 주인 영웅 기준. 평균 +.30~+.45, 가장 짧은 공격 ≥ 0.
-## 계산은 DodgeCalc (봇 없이 데이터·실제 판정, tests/test_dodge_base). 결과는 [dodge-band] 줄.
-## 알려진 띠 밖 (할 일): 오이당 (chochungdo) 평균 +.27로 띠 바로 아래 — 12-22 메인 '건드리지 않음', 띠 단언에서 뺀다 (몰래 건너뛰기 아님).
-##   2·3장 띠(+.20~+.35 · ≥ −.10 / +.10~+.25 · ≥ −.20)는 제안 표만 (DodgeTune "prop").
+## 피할 틈 1장 띠 (12-22 사용자 OK, 메인 (가) 뜻 — docs/design/dodge_band.md): 보통·광폭 전·반응 0.35초, 주인 영웅 기준.
+## 첫 줄 = 가장 짧은 공격 ≥ 장 값 (1장 0). 평균(+.30~+.45)은 참고: 띠 밖이어도 가장 짧은 것이 지켜지면 통과하되,
+## 띠 밖인 우두머리는 REASONS에 이유 한 줄이 있어야 한다. 계산은 DodgeCalc (봇 없이 데이터·실제 판정). 결과는 [dodge-band] 줄.
 
-const BAND := Vector2(0.30, 0.45)
+const MIN_CH1 := 0.0
+const BAND := Vector2(0.30, 0.45)  # 평균 참고 띠
 const R35 := 1  # DodgeCalc.REACTIONS 0.35
-const CH1 := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433"]  # 와키·갈로한·갈다합
-const TODO_OUT := ["chochungdo"]  # 오이당: 띠 밖 알려짐, 보고만
+const CH1 := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]  # 와키·갈로한·갈다합·오이당
+## 평균이 띠 밖인 우두머리의 이유 (무대 id → 한 줄).
+const REASONS := {
+	"hansan_1592": "3연 베기의 빠른 칼 맛 — 예고는 3연만 늘이고 깃발·갈고리 늘이기로 평균 채우기는 하지 않음 (12-22 메인 가)",
+	"manchuria_395": "말 위 빠른 수(돌진·도끼·부채)의 기마 맛 — 가장 짧던 도끼·부채만 늘이고 돌진·내려찍기·올가미는 그대로 (12-22 메인 가)",
+	"chochungdo": "느린 거인 오이당 — 12-22 메인 '건드리지 않음', 가장 짧은 것은 넉넉함",
+}
+const PULLED_GAP := 26.0  # 끌린 영웅은 우두머리 몸에 닿아 멈춘다 (EnemyActions: 몸 둘레 합, Player.body_radius 26)
 
 
 func _line(sid: String) -> Dictionary:
@@ -21,16 +27,46 @@ func _line(sid: String) -> Dictionary:
 	return s
 
 
-func test_chapter1_band() -> void:
+func test_chapter1_min_then_mean_reason() -> void:
 	for sid: String in CH1:
 		var s := _line(sid)
 		var mean: float = s["mean"][R35]
 		var lo: float = s["min"][R35]
-		assert_float(mean).override_failure_message("%s 평균 %.2f" % [sid, mean]).is_between(BAND.x, BAND.y)
-		assert_float(lo).override_failure_message("%s 가장 짧은 %.2f" % [sid, lo]).is_greater_equal(0.0)
+		assert_float(lo).override_failure_message("%s 가장 짧은 %.2f" % [sid, lo]).is_greater_equal(MIN_CH1)
+		if mean < BAND.x or mean > BAND.y:
+			print("[dodge-band-reason] stage=%s mean=%.2f %s" % [sid, mean, REASONS.get(sid, "")])
+			assert_bool(REASONS.has(sid)).override_failure_message("%s 평균 %.2f 띠 밖인데 이유 없음" % [sid, mean]).is_true()
 
 
-func test_known_out_of_band_reported() -> void:
-	for sid: String in TODO_OUT:
-		var s := _line(sid)
-		assert_bool(is_nan(float(s["mean"][R35]))).is_false()  # 계산은 된다 — 띠 단언만 뺀다 (할 일)
+## 와키 3연 베기 타와 타 사이 실제 초 (판 그대로 맞추기 곱·결정타까지): 한 타를 피하고 다음 타를 알아챌 시간. 12-22 전 1→2 1.21초.
+func test_waki_triple_hit_to_hit_real_seconds() -> void:
+	var st := DodgeBuild.stage("hansan_1592")
+	var b := DodgeBuild.boss(st, DodgeBuild.home_of(st.id), 0)
+	var links := DodgeCalc.chain(_combo(b))
+	assert_int(links.size()).is_equal(3)
+	for i in 2:
+		var x: EnemyAttackData = links[i]
+		var nx: EnemyAttackData = links[i + 1]
+		var t := maxf(x.recovery, x.follow_gap) + nx.windup
+		print("[dodge-hit-to-hit] 3연 베기 %d→%d 틈 %.2f + 예고 %.2f = %.2f초" % [i + 1, i + 2, maxf(x.recovery, x.follow_gap), nx.windup, t])
+		assert_float(t).is_greater_equal(1.0)
+		if i == 0:
+			assert_float(t).is_equal_approx(1.21, 0.03)  # 간격 그대로 (예고만 길어짐)
+
+
+## 갈고리에 끌린 직후 첫 3연 베기를 피할 수 있다 (예고 상수가 아니라 끌린 자리에서 피할 틈으로): 영웅마다 반응 0.35초 ≥ 0.
+func test_first_slash_after_pull_is_dodgeable() -> void:
+	var st := DodgeBuild.stage("hansan_1592")
+	for hero: HeroData in DodgeBuild.heroes():
+		var b := DodgeBuild.boss(st, hero, 0)
+		var dist := b.body_radius + PULLED_GAP
+		var r := DodgeCalc.row(b, _combo(b), hero, 0, dist, 0, false)
+		print("[dodge-after-pull] hero=%s dist=%.0f windup=%.2f exit=%.2f m35=%.2f" % [hero.id, dist, r["windup"], r["exit"], r["m"][R35]])
+		assert_float(r["m"][R35]).override_failure_message("%s 끌린 뒤 첫 타 %.2f" % [hero.id, r["m"][R35]]).is_greater_equal(0.0)
+
+
+func _combo(b: EnemyData) -> EnemyAttackData:
+	for p: EnemyAttackData in b.patterns:
+		if p and p.move_name == "3연 베기":
+			return p
+	return null
