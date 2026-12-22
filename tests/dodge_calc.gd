@@ -126,7 +126,7 @@ static func row(e: EnemyData, d: EnemyAttackData, hero: HeroData, diff: int, dis
 		m.append(maxf(DodgeGeom.margin(w, r, t), -9.99))
 	var dmg := damage(e, d, hero.max_hp, diff, pilsal)
 	return {"name": label(d), "idx": idx, "kind": d.kind, "windup": w, "px": px, "exit": t, "m": m, "dmg": dmg,
-		"hits": ceili(float(hero.max_hp) / maxf(dmg, 1.0)), "threat": px > 0.0, "floor": floor_mode(d, diff),
+		"hits": ceili(float(hero.max_hp) / maxf(dmg, 1.0)), "threat": px > 0.0 and dmg > 0, "floor": floor_mode(d, diff),
 		"min_range": d.min_range, "marks": d.marks != null, "draw": d.draw_name != "", "rate": 0.0, "pilsal": pilsal,
 		"repeat": d.chain_repeat}
 
@@ -160,6 +160,20 @@ static func rows_for(e: EnemyData, spans: Array, hero: HeroData, diff: int, dist
 					by_key[key] = r
 					out.append(r)
 	return out
+
+
+## 제 박자: 체력 구간 몫으로 고른 공격 한 바퀴 평균 (예고 + 기다림, 초).
+static func beat(e: EnemyData, spans: Array, dist: float, diff: int) -> float:
+	var total := 0.0
+	var s := 0.0
+	for sp in spans:
+		var w := weights(e, sp["list"], dist, diff)
+		var mean := 0.0
+		for a in w:
+			mean += float(w[a]) * cycle(chain(a), diff)
+		s += float(sp["span"]) * mean
+		total += float(sp["span"])
+	return s / total if total > 0.0 else 0.0
 
 
 ## 필살 사슬 줄 (boss_feel.big_beat).

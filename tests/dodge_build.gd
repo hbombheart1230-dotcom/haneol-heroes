@@ -138,14 +138,16 @@ static func phase_lists(e: EnemyData) -> Array:
 
 
 ## 체력 구간 [lo, hi]만 남긴 구간별 목록 (넓이 = 그 구간 몫). post = 광폭 뒤 목록으로.
-static func span_lists(e: EnemyData, lo: float, hi: float, post: bool, diff: int) -> Array:
+## tune: 제안 시험 (DodgeTune.apply_list, 광폭 전 목록에 걸고 광폭 뒤는 그 사본에서).
+static func span_lists(e: EnemyData, lo: float, hi: float, post: bool, diff: int, tune: Dictionary = {}) -> Array:
 	var out: Array = []
 	for p in phase_lists(e):
 		var a := maxf(float(p["lo"]), lo)
 		var b := minf(float(p["hi"]), hi)
 		if b - a <= 0.001:
 			continue
-		out.append({"span": b - a, "list": frenzy_list(e, p["list"], diff) if post else p["list"]})
+		var list := DodgeTune.apply_list(e, p["list"], tune)
+		out.append({"span": b - a, "list": frenzy_list(e, list, diff) if post else list})
 	return out
 
 

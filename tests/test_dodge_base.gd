@@ -133,3 +133,37 @@ func _boss_report(hid: String) -> void:
 				var far := DodgeCalc.rows_for(b, DodgeBuild.span_lists(b, DodgeBuild.FRENZY_LINE, 1.0, false, 0), hero, 0, FAR)
 				print("[dodge-far] hero=%s stage=%s boss=%s dist=%.0f%s" % [hid, sid, b.id, FAR, DodgeCalc.fmt(DodgeCalc.summary(far, [], hero))])
 	assert_int(n).is_equal(DodgeBuild.STAGES.size() * 6)
+
+
+## 제안 시험 (DodgeTune, data/는 그대로): 안마다 그 우두머리를 주인 영웅으로 지금/안 나란히 — [dodge-tune] 묶음 + beat(제 박자),
+## [dodge-tune-attack] 안의 공격 줄 (보통 광폭 전만).
+func test_tune_proposals() -> void:
+	var stages := {}
+	for sid in DodgeBuild.STAGES:
+		var st := DodgeBuild.stage(sid)
+		stages[String(st.boss.id)] = st
+	var seen := {}
+	var n := 0
+	for variant: String in DodgeTune.VARIANTS:
+		for bid: String in DodgeTune.VARIANTS[variant]:
+			var st: StageTheme = stages[bid]
+			var hero := DodgeBuild.home_of(st.id)
+			for v in (["now", variant] if not seen.has(bid) else [variant]):
+				for diff in 3:
+					var b := DodgeBuild.boss(st, hero, diff)
+					var dist := DodgeBuild.stand(hero, b)
+					var tune := DodgeTune.of(v, b.id)
+					for post in [false, true]:
+						var lo := 0.0 if post else DodgeBuild.FRENZY_LINE
+						var hi := DodgeBuild.FRENZY_LINE if post else 1.0
+						var spans := DodgeBuild.span_lists(b, lo, hi, post, diff, tune)
+						var rows := DodgeCalc.rows_for(b, spans, hero, diff, dist)
+						var head := "variant=%s stage=%s boss=%s hero=%s diff=%d frenzy=%s beat=%.2f" % [v, st.id, bid, hero.id, diff,
+							"post" if post else "pre", DodgeCalc.beat(b, spans, dist, diff)]
+						print("[dodge-tune] %s%s" % [head, DodgeCalc.fmt(DodgeCalc.summary(rows, [], hero))])
+						n += 1
+						if diff == 0:
+							for r in rows:
+								print("[dodge-tune-attack] %s %s" % [head, DodgeCalc.fmt_row(r)])
+			seen[bid] = true
+	assert_int(n).is_greater(0)
