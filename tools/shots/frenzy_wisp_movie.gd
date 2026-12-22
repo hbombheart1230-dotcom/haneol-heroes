@@ -4,7 +4,7 @@ extends SceneTree
 ## HH_WISP=none|fine|bold --fixed-fps 60 --resolution 720x1280 -s res://tools/shots/frenzy_wisp_movie.gd -- <출력 폴더>
 
 const DIR := "res://data/vfx/element/frenzy/"
-const BOX := Vector2i(540, 600)
+const BOX := Vector2i(420, 460)
 
 var _set: BossElementSet
 var _img := 0
@@ -36,6 +36,7 @@ func _run() -> void:
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	sp.active = true
 	var e := sp.spawn_boss()
+	e.remove_meta(BossBigBeat.META)  # 필살 없이 (몸 둘레만)
 	for c in sp.breather.get_connections():
 		sp.breather.disconnect(c["callable"])
 	e.global_position = Vector2(0, -90)
@@ -56,8 +57,6 @@ func _run() -> void:
 		n.queue_free()
 	sp.active = false
 	print("[wisp-movie] %s frenzy %s roaring %s" % [which, BossFrenzy.on(e), BossFrenzyRoar.roaring(e)])
-	var g := GuardIconData.get_default()
-	print("[wisp-movie] tall %.1f half %.1f zoom %s" % [-GuardIcon.head_top(e, g), GuardIcon.half_width(e, g), str(root.get_camera_2d().zoom if root.get_camera_2d() else Vector2.ONE)])
 	p.global_position = e.global_position + Vector2(0, 150)
 	for i in 120:  # 가만히
 		e.attack.hold_left = 9.0
@@ -99,7 +98,7 @@ func _frame(sp: EnemySpawner, e: Enemy, p: Player, shoot: bool) -> void:
 		return
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
-	var at := e.get_global_transform_with_canvas().origin * Vector2(img.get_size()) / root.get_visible_rect().size - Vector2(0, 60)
+	var at := e.get_global_transform_with_canvas().origin * Vector2(img.get_size()) / root.get_visible_rect().size - Vector2(0, 70)
 	var tl := Vector2i(at) - BOX / 2
 	tl = tl.clamp(Vector2i.ZERO, img.get_size() - BOX)
 	img.get_region(Rect2i(tl, BOX)).save_png("%s/f/f_%03d.png" % [_out, _img])

@@ -16,8 +16,8 @@ extends Resource
 @export var dry_time: float = 0.95
 ## 발치에서 나는 몫 (나머지는 어깨).
 @export_range(0.0, 1.0) var foot_share: float = 0.62
-## 그려진 몸의 반 너비 = 몸 키 × 이 몫 (획이 몸 가장자리에서 나게 — 판정 너비는 그림보다 훨씬 넓다).
-@export var half_k: float = 0.39
+## 눈에 보이는 몸 (반 너비, 키) = 몸 반지름 × 그림 배율 × 이 값. 그림 칸 높이(GuardIcon.head_top)는 빈 둘레까지라 세 배쯤 크다 (12-22 재 봄).
+@export var body_k: Vector2 = Vector2(0.56, 1.42)
 ## 흔들림: 옆으로 휘는 각(도)과 초당 횟수.
 @export var sway_deg: float = 38.0
 @export var sway_hz: float = 0.75

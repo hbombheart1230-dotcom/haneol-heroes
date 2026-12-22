@@ -37,11 +37,9 @@ static func attach(e: Enemy, d: FrenzyWispData) -> FrenzyWisps:
 	return n
 
 
-## 그려진 몸 (x 반 너비, y 키).
+## 눈에 보이는 몸 (x 반 너비, y 키).
 func _body() -> Vector2:
-	var g := GuardIconData.get_default()
-	var tall := -GuardIcon.head_top(enemy, g)
-	return Vector2(tall * data.half_k, tall)
+	return data.body_k * enemy.body_radius * EnemySprite.look(enemy)
 
 
 func _process(delta: float) -> void:
