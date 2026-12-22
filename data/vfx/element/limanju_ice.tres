@@ -257,6 +257,7 @@ slam = SubResource("Slam")
 own_band = SubResource("OwnBand")
 gather = SubResource("Gather")
 gather_r = Vector2(140, 44)
+mark_cone = false
 art_own_colour = true
 art_swap = {
 ExtResource("o_cut"): SubResource("V_cut"),
