@@ -37,6 +37,7 @@ twist = 0.35
 art_fill = 1.196
 fit_to_hit = true
 fit_exact = true
+fit_uncapped = true
 ground_time = 1.6
 ground_size = 340
 ground_color = Color(1, 1, 1, 0.6)

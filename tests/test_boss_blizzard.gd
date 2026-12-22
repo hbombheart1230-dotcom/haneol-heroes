@@ -108,3 +108,18 @@ func test_slam_art_only_when_no_own_art() -> void:
 	assert_bool(BossElementFx.fills_slam(_fx(), d)).is_true()
 	d.impact_vfx = load("res://data/vfx/enemy/murongxi_wall.tres") as SkillVfxData
 	assert_bool(BossElementFx.fills_slam(_fx(), d)).is_false()
+
+
+## 판정 끝에 못박은 그림은 붓 커지기를 안 하고, 딸린 심·잔향도 상한에 안 깎인다 (깎이면 안전한 안쪽에 작은 고리가 하나 더 생겼다, 12-22).
+func test_pinned_ring_layers_stay_at_the_edge() -> void:
+	var fx := _fx()
+	for n in ["murongxi_wall", "murongxi_snow_ring"]:
+		var v := BossElementFx.swap(fx, EnemyFxSet.Slot.IMPACT, load("res://data/vfx/enemy/%s.tres" % n) as SkillVfxData)
+		var b := BossBrush.adopt(EnemyAttackFx.framed(v, fx, 3), fx)
+		assert_float(BossBrush.grow_of(b, 1.0)).override_failure_message(n).is_equal(1.0)
+		assert_object(b.stack).is_not_null()
+		for l in b.stack.layers:
+			if l.has_decal():
+				assert_bool(l.fit_exact and l.fit_uncapped).override_failure_message(n).is_true()
+				var pl := FxCoverage.plan(l, 0, 440.0 * fx.boost(), SkillStageFeel.new(), 660.0)
+				assert_float(float(pl["size"]) * 0.5 * 0.92).override_failure_message(n).is_equal_approx(440.0, 2.0)
