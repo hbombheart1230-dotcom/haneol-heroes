@@ -220,7 +220,10 @@ func test_troop_move_art_takes_element_ramp() -> void:
 	var base := MoveVfxTable.data().vfx(d.move_tag)
 	var v := EnemyAttackFx.move_pick(d, mid, EnemyAttackFx.move_slot(d))
 	assert_object(v.ramp).is_same(st.element.move_ramp)
-	assert_float(v.decal_time).is_equal_approx(base.decal_time * st.element.move_time_k(d.move_tag), 0.0001)
+	assert_float(v.decal_time).is_equal(base.decal_time)  # 색만 — 시간은 틀 뒤 BossElementFx.timed
+	var fr := BossFxFrame.tier_frame(2)
+	var sv := EnemyAttackFx.framed(v, mid, 2, fr)
+	assert_float(BossElementFx.timed(mid, d, sv).decal_time).is_equal_approx(sv.decal_time * st.element.move_time_k(d.move_tag), 0.0001)
 	assert_object(BossElementFx.move_ramp(_fx("oidang"))).is_same(_fx("oidang").move_ramp)  # 대장 벌은 제 원소: 빌리기 아님
 	BossElementSwitch.set_on(false)
 	assert_object(EnemyAttackFx.move_pick(d, mid, EnemyAttackFx.move_slot(d)).ramp).is_same(mid.move_ramp)
