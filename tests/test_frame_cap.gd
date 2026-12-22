@@ -45,3 +45,20 @@ func test_watch_node_attaches_and_is_cheap_headless() -> void:
 	assert_bool(w.get_parent() == host).is_true()
 	w._process(0.016)  # headless: 아무것도 안 묶는다
 	assert_bool(FrameCap.is_on()).is_false()
+
+
+func test_transition_only_when_state_changes() -> void:
+	assert_int(FrameCap.transition(false, 60)).is_equal(1)  # 걸림
+	assert_int(FrameCap.transition(true, 60)).is_equal(0)  # 이미 걸림: 그대로
+	assert_int(FrameCap.transition(true, 0)).is_equal(-1)  # 풀림
+	assert_int(FrameCap.transition(false, 0)).is_equal(0)
+
+
+func test_values_come_from_data_file() -> void:
+	var d := FrameCap.data()
+	assert_int(d.cap).is_equal(60)
+	assert_float(d.min_hz).is_equal(100.0)
+	assert_float(d.max_hz).is_equal(130.0)
+	assert_float(d.keep_below_hz).is_equal(70.0)
+	assert_int(d.watch_ms).is_equal(2000)
+	assert_bool(load(FrameCap.PATH) is FrameCap).is_true()
