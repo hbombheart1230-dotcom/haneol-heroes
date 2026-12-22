@@ -167,7 +167,7 @@ func price_rows(width: float) -> PackedStringArray:
 	if UiStyle.BODY_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, PRICE_PX).x <= width - 24.0:
 		return PackedStringArray([line])
 	var cut := line.split(" · ", true, 1)
-	return PackedStringArray([cut[0], cut[1]]) if cut.size() == 2 else PackedStringArray([line])
+	return PackedStringArray([cut[0], cut[1].left(1).to_upper() + cut[1].substr(1)]) if cut.size() == 2 else PackedStringArray([line])
 
 
 func status_line() -> String:
