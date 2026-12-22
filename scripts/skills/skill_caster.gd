@@ -42,6 +42,8 @@ var _cd := {Slot.TAP: 0.0, Slot.DASH: 0.0, Slot.CHARGE: 0.0, Slot.COUNTER: 0.0}
 var _counter_left: float = 0.0
 ## 박자 띠가 다 찬 순간 단추 불빛이 끝나는 때 (Time ms, 그림만 — PilsalCounterAnswer, SkillButtonDrawer).
 var counter_beat_until_ms: int = 0
+## 손이 마지막으로 친 때 (EnemyAttack.now_sec): 탭·기술 단추만. 저절로 나가는 평타·4타·내닫기 기술은 아니다 (cast_at은 그것까지 센다) — 시마즈 '서둘렀다'.
+var hand_at: float = -INF
 ## 진행 중인 기술 (SkillRuns).
 var runs := SkillRuns.new()
 ## 탭 연타 상태와 손 평타를 낼 자동 공격 (영웅의 AutoAttack).
@@ -184,10 +186,12 @@ func preview_slot() -> Slot:
 
 ## 스킬 버튼 누름·뗌 (SkillFlow). 누름 반환: 이 터치를 스킬 손가락으로 받았으면 true.
 func on_press(index: int, time: float) -> bool:
+	hand_at = EnemyAttack.now_sec()
 	return SkillFlow.on_press(self, index, time)
 
 
 func on_release(index: int, time: float) -> Slot:
+	hand_at = EnemyAttack.now_sec()
 	return SkillFlow.on_release(self, index, time)
 
 
@@ -231,6 +235,7 @@ func is_gesture_charging() -> bool:
 
 ## 제자리 탭 하나 (TapChain): 평타 한 타, 연계가 찼으면 tap 기술 마무리, 너무 빠르면 잠깐 기억.
 func combo_tap() -> Slot:
+	hand_at = EnemyAttack.now_sec()
 	return TapChain.tap(self)
 
 
