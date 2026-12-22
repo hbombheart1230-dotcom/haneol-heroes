@@ -1,8 +1,39 @@
 [gd_resource type="Resource" script_class="BandFillRules" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/band_fill_rules.gd" id="1_r"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t"]
 [ext_resource type="Resource" path="res://data/vfx/band/army_waegun.tres" id="fb"]
+
+[sub_resource type="Resource" id="Square"]
+script = ExtResource("2_s")
+body_tex = ExtResource("t")
+tail_w = 0.8
+tip_w = 0.88
+tint = Color(1, 1, 1, 1)
+draw_on = 0.12
+start_k = 0.6
+grow = 1.1
+hold = 0.12
+dry = 0.22
+under_bodies = true
+
+[sub_resource type="Resource" id="Lane"]
+script = ExtResource("2_s")
+body_tex = ExtResource("t")
+tail_w = 0.6
+tip_w = 0.7
+tint = Color(1, 1, 1, 1)
+draw_on = 0.2
+start_k = 0.6
+tail_chase = 0.16
+grow = 1.1
+hold = 0.04
+dry = 0.16
+under_bodies = true
 
 [resource]
 script = ExtResource("1_r")
+square = SubResource("Square")
+lane = SubResource("Lane")
 fallback = ExtResource("fb")

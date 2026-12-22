@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 빈 띠 없음 (12-23): 띠(양옆 띠·한 줄 띠)가 맞는 순간 늘 무언가 띠를 채운다. 새 적·새 띠를 만들어도 여기서 걸린다.
+## 빈 띠 없음 (12-23): 띠(양옆 띠·한 줄 띠)가 맞는 순간 늘 붓 획 하나가 띠를 따라 그어진다. 새 적·새 띠를 만들어도 여기서 걸린다.
 ## 화면으로 26개를 찍어 보니 23개가 예고가 꺼진 뒤 아무것도 안 보였고 3개는 띠 가운데에 둥글게 터졌다.
 
 const NO_RING := ["ring", "gale", "storm", "flood", "geyser", "whirl", "post.png", "fold"]
@@ -36,7 +36,7 @@ func _bands(root: Resource) -> Array[BossMarkData]:
 	return out
 
 
-## 벌마다 조각 하나 (둥근 그림이 아님).
+## 벌마다 획 하나 (둥근 그림이 아님).
 func test_every_set_names_a_piece() -> void:
 	var n := 0
 	for p in _files("res://data/vfx/enemy"):
@@ -46,7 +46,6 @@ func test_every_set_names_a_piece() -> void:
 		n += 1
 		assert_object(s.band_piece).override_failure_message(p).is_not_null()
 		assert_object(s.band_piece.tex).override_failure_message(p).is_not_null()
-		assert_int(s.band_piece.count).override_failure_message(p).is_greater(0)
 	assert_int(n).is_greater_equal(18)
 
 
@@ -84,50 +83,48 @@ func test_circle_art_never_used_for_lanes() -> void:
 		assert_bool(BandMarkFx.has_own(m, fx)).override_failure_message(s).is_false()
 
 
-## 등급: 대장 > 중장 > 정예, 한 줄 띠와 네모 띠 모두.
-func test_fewer_pieces_for_lower_ranks() -> void:
+## 등급: 대장 > 중장 > 정예 굵기, 띠 폭은 안 넘는다. 두 붓 모두 피해 순간 이미 반 넘게 그어져 있다 (영웅은 띠 가운데).
+func test_ranks_and_timing() -> void:
 	var r := BandFillRules.it()
-	for s: Vector2 in [Vector2(253, 320), Vector2(1500, 100)]:
-		var n: Array[int] = []
-		for t in [1, 2, 3]:
-			n.append(r.count_for(r.fallback, s.x, s.y, t))
-		assert_int(n[1]).is_greater(n[0])
-		assert_int(n[2]).is_greater(n[1])
-	assert_bool(r.is_lane(1500.0, 220.0)).is_true()  # 그림 폭 접기도 훑음
+	assert_float(r.width_k(3)).is_equal(1.0)
+	assert_float(r.width_k(2)).is_less(r.width_k(3))
+	assert_float(r.width_k(1)).is_less(r.width_k(2))
+	for s: ElementStrokeData in [r.square, r.lane]:
+		assert_float(s.start_k).is_greater(0.5)
+		assert_bool(s.under_bodies).is_true()
+		assert_float(s.life()).is_less(0.5)
+		assert_float(s.thin_to).is_less_equal(1.0)
+	assert_float(r.lane.draw_on).is_between(0.15, 0.25)
+	assert_float(r.lane.tail_chase).is_greater(0.0)  # 지나간다
+	assert_bool(r.is_lane(1500.0, 220.0)).is_true()
 	assert_bool(r.is_lane(341.0, 320.0)).is_false()
 
 
-## 모든 조각이 띠 안에: 네모 띠와 한 줄 띠. 한 줄 띠는 시작 끝 → 다른 끝 차례로 일고, 맞는 순간 앞이 영웅(가운데) 가까이.
-func test_pieces_stay_inside_and_sweep_across() -> void:
+## 획의 길 = 띠의 긴 쪽 끝에서 끝, 쏜 적 쪽에서 시작.
+func test_line_runs_along_the_long_side_from_the_attacker() -> void:
+	var a := BandMarkFx.line(Vector2(10, 0), Vector2.RIGHT, 1500.0, 100.0, Vector2(900, 0))
+	assert_vector(a["a"]).is_equal(Vector2(760, 0))
+	assert_vector(a["aim"]).is_equal(Vector2.LEFT)
+	assert_float(a["len"]).is_equal(1500.0)
+	var b := BandMarkFx.line(Vector2.ZERO, Vector2.RIGHT, 253.0, 320.0, Vector2(0, -400))
+	assert_vector(b["a"]).is_equal_approx(Vector2(0, -160), Vector2(0.01, 0.01))
+	assert_float(b["w"]).is_equal(253.0)
+
+
+## 획이 띠 밖으로 안 나간다 (다 굵어졌을 때도), 그림은 자른 자리 안에서만 읽는다.
+func test_stroke_stays_inside_the_band() -> void:
 	var r := BandFillRules.it()
+	for s: ElementStrokeData in [r.square, r.lane]:
+		var parent := auto_free(Node2D.new()) as Node2D
+		add_child(parent)
+		var fx := ElementStrokeFx.band(parent, s, Vector2.ZERO, Vector2.RIGHT, 320.0, 253.0)
+		var t := 0.0
+		while t < s.life():
+			fx._t = t
+			assert_float(fx.width * fx.swell()).is_less_equal(253.01)
+			t += 0.02
+		for p: float in [0.0, 1.0]:
+			assert_float((fx.global_position + fx.point(p)).x).is_equal_approx(320.0 * p, 0.01)
 	for p in _files("res://data/vfx/band"):
-		var d := load(p) as BandPieceData
-		for b in BandScatterFx.bits(253.0, 320.0, d.count, d.size, d.edge, d.turn):
-			for at: Vector2 in [b["from"], b["to"]]:
-				assert_float(absf(at.x)).override_failure_message(p).is_less_equal(126.6 - d.edge)
-				assert_float(absf(at.y)).override_failure_message(p).is_less_equal(160.1 - d.edge)
-		var size := BandScatterFx.lane_size(d.size, 100.0)
-		assert_float(size.y).override_failure_message(p).is_less_equal(60.1)
-		var last := -1.0
-		for b in BandScatterFx.lane_bits(1500.0, 100.0, 60, size, r):
-			assert_float(absf((b["from"] as Vector2).y) + size.y * 0.5).override_failure_message(p).is_less_equal(50.1)
-			assert_float((b["to"] as Vector2).x + size.x * 0.5).override_failure_message(p).is_less_equal(750.1)
-			assert_float((b["from"] as Vector2).x).is_greater(last if last != -1.0 else -INF)
-			last = (b["from"] as Vector2).x
-	assert_float(r.lane_sweep).is_between(0.15, 0.25)
-	assert_float(BandScatterFx.HEAD).is_between(0.05, BandScatterFx.WAVE)  # 네모 띠도 맞는 칸에 이미 보임
-	assert_float(r.lane_sweep * (0.5 - r.lane_head_start)).is_less(0.034)  # 두 칸 안에 가운데
-
-
-## 한 화면 상한: 여러 줄이 겹쳐도 넘지 않되 새 띠가 비지는 않는다.
-func test_cap_on_screen() -> void:
-	var r := BandFillRules.it()
-	assert_int(r.cap).is_between(150, 300)
-	assert_int(r.least).is_greater_equal(8)
-	var fx: BandScatterFx = BandScatterFx.new()
-	fx._bits = BandScatterFx.lane_bits(1500.0, 100.0, 30, Vector2(60, 30), r)
-	var was := BandScatterFx.alive
-	add_child(fx)
-	assert_int(BandScatterFx.alive).is_equal(was + 30)
-	fx.free()
-	assert_int(BandScatterFx.alive).is_equal(was)
+		var u := (load(p) as BandPieceData).uv().abs()
+		assert_bool(Rect2(0, 0, 1, 1).grow(0.001).encloses(u)).override_failure_message(p).is_true()

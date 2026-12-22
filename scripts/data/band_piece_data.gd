@@ -1,16 +1,15 @@
 class_name BandPieceData
 extends Resource
-## 띠가 맞는 순간 띠를 채우는 조각 하나 (12-23 '띠가 맞는데 아무것도 안 보임'). 벌(EnemyFxSet.band_piece)마다 한 가지, 그 적이 이미 쓰는 그림에서.
-## 수·시간·상한은 공용 (BandFillRules). 고리·보라·붉은 채움 없음.
+## 띠가 맞는 순간 띠를 따라 긋는 붓 획 그림 (12-23 '띠가 맞는데 아무것도 안 보임' → 같은 날 '그림 붙이는 거 어색해': 낱장 조각 흩뿌리기를
+## 획 하나로). 벌(EnemyFxSet.band_piece)마다 한 가지, 있는 붓 획 그림에서. 시간·굵기는 공용 (BandFillRules). 고리·보라 없음.
 
 @export var tex: Texture2D
-## 조각 크기(px, 가로 = 나아가는 쪽). 한 줄 띠처럼 좁으면 폭에 맞춰 줄인다.
-@export var size: Vector2 = Vector2(100, 60)
-## 네모 띠 가장자리에서 띄울 px (조각이 밖으로 안 나가게).
-@export var edge: float = 44.0
-## 처음 도는 각 범위(rad). 한 줄 띠에서는 거의 안 돈다.
-@export var turn: float = 0.45
-## 네모 띠(320×253) 하나를 채우는 대장급 수.
-@export var count: int = 32
-## 그림의 굵은 머리가 왼쪽이면 켠다: 한 줄 띠를 훑을 때 머리가 앞서게 돌린다.
-@export var head_left: bool = false
+## 그림에서 먹이 찬 자리 (UV): 가는 꼬리·빈 테두리를 빼야 획이 띠를 채운다.
+@export var crop: Rect2 = Rect2(0, 0, 1, 1)
+## 굵은 머리가 왼쪽인 그림이면 켠다 (획은 왼 → 오른, 머리가 앞).
+@export var flip: bool = false
+@export var tint: Color = Color.WHITE
+
+
+func uv() -> Rect2:
+	return Rect2(crop.end.x, crop.position.y, -crop.size.x, crop.size.y) if flip else crop

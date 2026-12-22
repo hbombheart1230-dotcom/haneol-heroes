@@ -14,9 +14,6 @@ const HEAD := 0.07
 var tex: Texture2D
 var _size := Vector2(60, 30)
 var _t := 0.0
-## 다 끝나는 때(초), 그림을 통째로 돌리는 각 (머리가 왼쪽인 조각).
-var _over := WAVE + LIFE.y
-var _turn := 0.0
 ## {at, from, to, size, rot, spin, life}
 var _bits: Array[Dictionary] = []
 
@@ -43,60 +40,6 @@ static func bits(length: float, width: float, n: int, size: Vector2, edge: float
 	return out
 
 
-## 한 줄 띠: 시작 끝(-x)에서 다른 끝(+x)으로 훑고 지나간다. 앞이 닿는 순간 일어 앞으로 조금 쏠려 가며 곧 옅어진다. size = 띠 폭에 맞춘 크기.
-static func lane_bits(length: float, width: float, n: int, size: Vector2, r: BandFillRules) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if n <= 0 or length <= size.x:
-		return out
-	var half_y := maxf(width * 0.5 - size.y * 0.5, 0.0)
-	var row := VfxRng.f()
-	var room := length - size.x
-	var drift := minf(r.lane_drift, room * 0.25)
-	for i in n:
-		var u := (i + VfxRng.f()) / n
-		row = fposmod(row + 0.618, 1.0)  # 폭을 고루 쓴다 (막 뽑으면 가운데 한 줄 밧줄처럼 뭉쳤다)
-		var y := half_y * (row * 2.0 - 1.0)
-		var from := Vector2(-room * 0.5 + u * (room - drift), y)
-		out.append({"at": u * r.lane_sweep, "from": from, "to": from + Vector2(drift * VfxRng.range_f(0.6, 1.0), 0.0), "size": VfxRng.range_f(0.75, 1.0),
-			"rot": VfxRng.range_f(-0.06, 0.06), "spin": 0.0, "life": VfxRng.range_f(r.lane_life.x, r.lane_life.y)})
-	return out
-
-
-## 한 줄 띠에 맞춘 크기: 높이가 띠 폭의 0.6배를 안 넘게.
-static func lane_size(size: Vector2, width: float) -> Vector2:
-	return size * minf(1.0, width * 0.6 / maxf(size.y, 1.0))
-
-
-## 살아 있는 조각 수 (한 화면 상한 BandFillRules.cap).
-static var alive := 0
-
-
-## 공용 조각으로 띠를 채운다: 네모 띠는 고르게, 한 줄 띠는 쏜 적이 있는 쪽 끝에서부터 훑고 지나간다.
-static func fill(piece: BandPieceData, source: Enemy, pos: Vector2, dir: Vector2, length: float, width: float) -> BandScatterFx:
-	var f := Feedback.instance
-	if f == null or f.fx == null or piece == null or piece.tex == null or length <= 1.0:
-		return null
-	var r := BandFillRules.it()
-	var tier := TierLookData.tier(source.data) if is_instance_valid(source) else 1
-	var n := mini(r.count_for(piece, length, width, tier), maxi(r.cap - alive, r.least))
-	var fx := BandScatterFx.new()
-	fx.tex = piece.tex
-	if r.is_lane(length, width):
-		if is_instance_valid(source) and (source.global_position - pos).dot(dir) > 0.0:
-			dir = -dir
-		fx._size = lane_size(piece.size, width)
-		fx._bits = lane_bits(length, width, n, fx._size, r)
-		fx._t = r.lane_sweep * r.lane_head_start
-		fx._over = r.lane_sweep + r.lane_life.y
-		fx._turn = PI if piece.head_left else 0.0
-	else:
-		var k := minf(1.0, length / (piece.size.x * r.short_k))  # 짧은 띠는 조각을 줄이고 더 많이 (그대로면 가운데 한 줄만 참)
-		fx._size = piece.size * k
-		fx._bits = bits(length, width, roundi(n / k), fx._size, piece.edge * k, piece.turn)
-	fx._put(f, pos, dir)
-	return fx
-
-
 static func play(m: BossMarkData, pos: Vector2, dir: Vector2, length: float) -> BandScatterFx:
 	var f := Feedback.instance
 	if f == null or f.fx == null or m == null or m.scatter_tex == null:
@@ -111,24 +54,16 @@ static func play(m: BossMarkData, pos: Vector2, dir: Vector2, length: float) -> 
 
 func _put(f: Feedback, pos: Vector2, dir: Vector2) -> void:
 	rotation = dir.angle()
-	_t = maxf(_t, HEAD)
+	_t = HEAD
 	z_as_relative = false
 	z_index = f.feel.skill_art_z  # 영웅·적 아래
 	f.fx.add_child(self)
 	global_position = pos
 
 
-func _enter_tree() -> void:
-	alive += _bits.size()
-
-
-func _exit_tree() -> void:
-	alive -= _bits.size()
-
-
 func _process(delta: float) -> void:
 	_t += delta
-	if _t >= _over:
+	if _t >= WAVE + LIFE.y:
 		queue_free()
 	queue_redraw()
 
@@ -140,6 +75,6 @@ func _draw() -> void:
 			continue
 		var go := 1.0 - pow(1.0 - k, 2.0)
 		var s: Vector2 = _size * float(b["size"]) * lerpf(1.0, 0.75, k)
-		draw_set_transform((b["from"] as Vector2).lerp(b["to"], go), _turn + float(b["rot"]) + float(b["spin"]) * go)
+		draw_set_transform((b["from"] as Vector2).lerp(b["to"], go), float(b["rot"]) + float(b["spin"]) * go)
 		draw_texture_rect(tex, Rect2(-s * 0.5, s), false, Color(1, 1, 1, minf(k * 8.0, 1.0) * (1.0 - smoothstep(0.55, 1.0, k))))
 	draw_set_transform(Vector2.ZERO)

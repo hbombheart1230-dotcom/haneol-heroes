@@ -1,18 +1,11 @@
 [gd_resource type="Resource" script_class="BandPieceData" format=3]
 
-; 띠를 채우는 조각: 북방 기운 (그 적이 이미 쓰는 그림, 12-23)
-
+; 띠를 따라 긋는 획: 북방 먹 획 (있는 그림, 12-23)
 [ext_resource type="Script" path="res://scripts/data/band_piece_data.gd" id="1_p"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/north_fx.png" id="t"]
-
-[sub_resource type="AtlasTexture" id="Piece"]
-atlas = ExtResource("t")
-region = Rect2(519, 520, 499, 108)
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t"]
 
 [resource]
 script = ExtResource("1_p")
-tex = SubResource("Piece")
-size = Vector2(130, 30)
-edge = 50.0
-turn = 0.35
-count = 34
+tex = ExtResource("t")
+crop = Rect2(0.04, 0.02, 0.82, 0.82)
+tint = Color(0.59, 0.84, 0.9, 1)

@@ -1,18 +1,10 @@
 [gd_resource type="Resource" script_class="BandPieceData" format=3]
 
-; 띠를 채우는 조각: 쇠 칼날 (그 적이 이미 쓰는 그림, 12-23)
-
+; 띠를 따라 긋는 획: 쇠 붓 획 (있는 그림, 12-23)
 [ext_resource type="Script" path="res://scripts/data/band_piece_data.gd" id="1_p"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/gong_ring.png" id="t"]
-
-[sub_resource type="AtlasTexture" id="Piece"]
-atlas = ExtResource("t")
-region = Rect2(465, 416, 277, 93)
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/iron_stroke.png" id="t"]
 
 [resource]
 script = ExtResource("1_p")
-tex = SubResource("Piece")
-size = Vector2(112, 38)
-edge = 44.0
-turn = 0.4
-count = 34
+tex = ExtResource("t")
+crop = Rect2(0.03, 0.28, 0.94, 0.46)

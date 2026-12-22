@@ -56,7 +56,7 @@ func element_set() -> BossElementSet:
 ## 맞는 순간 세기 배율 (단계 '지금'이면 1).
 ## 공격 제 그림(EnemyAttackData.*_vfx) 중 영웅급 단계에서만 쓰는 것 (시마즈 판자·소다 항아리 고리 등). 다른 단계면 벌 칸으로.
 @export var hero_only: Array[SkillVfxData] = []
-## 띠 표시(양옆 띠·한 줄 띠)에 제 그림이 없을 때 띠를 채우는 조각 (12-23: 띠가 맞는데 아무것도 안 보였다). 모든 벌에 있어야 한다 (test_no_blank_lanes).
+## 띠 표시(양옆 띠·한 줄 띠)에 제 그림이 없을 때 띠를 따라 긋는 붓 획 (12-23: 띠가 맞는데 아무것도 안 보였다). 모든 벌에 있어야 한다 (test_no_blank_lanes).
 @export var band_piece: BandPieceData
 ## 띠 표시(BossMarkData.band_fx)에 그을 띠 그림. 비면 그 적 원소의 붓 획, 그것도 없으면 벌의 돌진·찌르기·끌기 띠 (BandMarkFx).
 @export var band_vfx: SkillVfxData

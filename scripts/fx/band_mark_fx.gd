@@ -76,12 +76,12 @@ static func lanes(pos: Vector2, dir: Vector2, length: float, width: float) -> Ar
 	return out
 
 
-## 이 띠에 제 그림이 있나 (있으면 공용 조각을 안 쓴다). 벌 공용 원 표시 그림(hero_mark)은 띠엔 안 친다 — 둥글게 터져 예고와 안 맞았다.
+## 이 띠에 제 그림이 있나 (있으면 공용 획을 안 긋는다). 벌 공용 원 표시 그림(hero_mark)은 띠엔 안 친다 — 둥글게 터져 예고와 안 맞았다.
 static func has_own(m: BossMarkData, fx: EnemyFxSet) -> bool:
 	return m.top_vfx != null or (m.hero_top_vfx != null and fx != null and fx.grade == EnemyFxSet.Grade.HERO)
 
 
-## 띠가 맞는 순간 (EnemyAttackFx.mark): 표시의 조각 → 표시의 띠 획 → 표시 제 그림(false = 부르는 쪽이 그림) → 벌의 공용 조각 → 공용 예비 조각.
+## 띠가 맞는 순간 (EnemyAttackFx.mark): 표시의 조각 → 표시의 띠 획 → 표시 제 그림(false = 부르는 쪽이 그림) → 벌의 띠 획 하나 (없으면 예비 획).
 static func fill(m: BossMarkData, fx: EnemyFxSet, source: Enemy, pos: Vector2, dir: Vector2, length: float) -> bool:
 	if m.scatter_tex:
 		BandScatterFx.play(m, pos, dir, length)
@@ -90,12 +90,39 @@ static func fill(m: BossMarkData, fx: EnemyFxSet, source: Enemy, pos: Vector2, d
 	elif has_own(m, fx):
 		return false
 	else:
-		BandScatterFx.fill(piece_of(fx), source, pos, dir, length, m.band_width)
+		stroke(piece_of(fx), source, pos, dir, length, m.band_width)
 	return true
 
 
 static func piece_of(fx: EnemyFxSet) -> BandPieceData:
 	return fx.band_piece if fx and fx.band_piece else BandFillRules.it().fallback
+
+
+## 띠의 긴 쪽을 따라 붓 획 하나 (12-23 사용자 '그림 붙이는 거 어색해': 낱장을 흩뿌리지 않는다). 쏜 적 쪽 끝 → 다른 끝, 폭 = 띠 폭. 그리기 호출 하나.
+static func stroke(piece: BandPieceData, source: Enemy, pos: Vector2, dir: Vector2, length: float, width: float) -> ElementStrokeFx:
+	var f := Feedback.instance
+	if f == null or f.fx == null or piece == null or piece.tex == null or length <= 1.0 or width <= 1.0:
+		return null
+	var r := BandFillRules.it()
+	var known := is_instance_valid(source)
+	var l := line(pos, dir, length, width, source.global_position if known else pos)
+	var tier := TierLookData.tier(source.data) if known else 1
+	var fx := ElementStrokeFx.band(f.fx, r.lane if r.is_lane(length, width) else r.square, l["a"], l["aim"], l["len"], float(l["w"]) * r.width_k(tier))
+	fx.tex = piece.tex
+	fx.uv = piece.uv()
+	fx.self_modulate = piece.tint
+	if piece.flip:  # 꼬리부터 마르게
+		(fx.material as ShaderMaterial).set_shader_parameter("axis", Vector2.LEFT)
+	return fx
+
+
+## 획의 길 (순수, 시험용): {a 시작, aim 방향, len, w} — 긴 쪽을 따라, from(쏜 적)에 가까운 끝에서.
+static func line(pos: Vector2, dir: Vector2, length: float, width: float, from: Vector2) -> Dictionary:
+	var aim := dir.normalized() if length >= width else dir.normalized().orthogonal()
+	if (from - pos).dot(aim) > 0.0:
+		aim = -aim
+	var n := maxf(length, width)
+	return {"a": pos - aim * n * 0.5, "aim": aim, "len": n, "w": minf(length, width)}
 
 
 static func play(m: BossMarkData, fx: EnemyFxSet, pos: Vector2, dir: Vector2, length: float) -> void:
