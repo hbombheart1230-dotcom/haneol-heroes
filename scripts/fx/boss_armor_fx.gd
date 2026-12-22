@@ -21,5 +21,9 @@ static func on_blocked_hit(e: Enemy) -> void:
 	_last = now
 	_n += 1
 	var p := e.global_position + Vector2(float(_n % 3 - 1) * 30.0, -e.body_radius * EnemySprite.look(e) * 0.9)  # 난수 안 씀
-	fb.fx.add_label(p, Loc.t("막힘"), BLOCK_COLOR, -1, 0.7)
-	fb.fx.add_spark(p + Vector2(0, -28), BLOCK_COLOR)
+	var f := BossFrame.of(e)
+	var k := BossFrame.guard_strength(e, f) if f else 1.0  # 남은 군기가 적을수록 약하게 (12-22)
+	var c := Color(BLOCK_COLOR, BLOCK_COLOR.a * (0.35 + 0.65 * k))
+	fb.fx.add_label(p, Loc.t("막힘"), c, -1, 0.7)
+	if k >= 0.5:
+		fb.fx.add_spark(p + Vector2(0, -28), c)

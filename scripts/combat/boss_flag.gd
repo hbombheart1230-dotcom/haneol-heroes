@@ -11,6 +11,8 @@ const BROKEN := &"boss_flag_broken"
 const NO_CREDIT := &"kill_no_credit"
 ## 우두머리마다 마지막 막힘 먹 튐 시각 (초, 틈 BossArmorFx.GAP).
 const BLOCK_AT := &"boss_flag_block_at"
+## 이 군기 둘레는 영웅을 늦추지 않음 (우두머리가 꽂은 것, 12-22 사용자 '응 고쳐' — EnemyAura).
+const NO_SLOW := &"boss_flag_no_slow"
 
 
 static func data_of(e: Enemy) -> BossFlagData:
@@ -24,11 +26,18 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 		return
 	var n := int(e.get_meta(PLANTED, 0)) + 1
 	e.set_meta(PLANTED, n)
+	BossFlagSweep.on_plant(e, live(e).size() - 1)  # 다 꺾기 한 판 (12-22): 살아 있던 게 없으면 새로
+	if e.data and e.data.is_boss:
+		w.set_meta(NO_SLOW, true)  # 와키가 꽂은 군기 둘레는 영웅을 늦추지 않는다 (12-22, 아군 빨라짐은 그대로)
 	if BossFrame.of(e).flag_far_px > 0.0:
 		BossFlagGuide.track(e, w)  # 멀리 군기: 와키까지 줄 + 화면 밖이면 가장자리 붓 화살표
 	w.killed.connect(func(fw: Enemy) -> void:
 		if not fw.has_meta(NO_CREDIT):  # 영웅이 꺾었을 때만 (정리·적 화살은 아님)
-			on_broken(e))
+			on_broken(e)
+		elif is_instance_valid(e):
+			BossFlagSweep.on_gone(e, false)
+		if is_instance_valid(e) and e.health and not e.health.is_dead():
+			EnemyDamage.update_mult(e))  # 남은 수로 막는 배율이 바뀐다
 	var d := data_of(e)
 	if d:
 		var f := BossFrame.of(e)
@@ -44,7 +53,7 @@ static func on_broken(e: Enemy) -> void:
 		return
 	e.set_meta(BROKEN, int(e.get_meta(BROKEN, 0)) + 1)
 	var d := data_of(e)
-	if d:
+	if not BossFlagSweep.on_gone(e, true) and d:  # 다 꺾었으면 기꺾 + 그로기 (게이지 깎기와 두 번 걸리지 않게)
 		BossBreak.cut_share(e, d.break_cut)
 	BossPilsalAnswer.recount_ref.call_deferred(weakref(e))  # 남은 군기 수 글 (12-18), 꺾인 군기가 빠진 뒤 — 약한 참조 (그 사이 우두머리가 풀리면 형 변환 오류, 20.12 레인)
 	# 군기가 필살의 힘 (flag_powers_pilsal): 모으는 중에 다 꺾으면 답 (BossPilsalAnswer.tick → 기꺾), 그 밖엔 필살만 막힘 (pilsal_blocked).
@@ -77,9 +86,10 @@ static func on_blocked_hit(e: Enemy) -> void:
 		return
 	e.set_meta(BLOCK_AT, now)
 	var c := e.global_position + Vector2(0, -e.body_radius * e.size_mult * 0.6)
-	var n := d.block_strokes
+	var k := BossFrame.guard_strength(e, BossFrame.of(e))  # 남은 군기가 적을수록 약하게 (12-22)
+	var n := maxi(roundi(d.block_strokes * k), 1)
 	for i in n:
 		var dir := Vector2.from_angle(-PI * 0.5 + (float(i) - (n - 1) * 0.5) * 0.7)
 		var a := c + dir * d.block_stroke_px * 0.3
 		Feedback.vfx_stroke(a, a + dir * d.block_stroke_px * (0.7 + 0.3 * float(i % 2)), d.block_stroke_width * (1.0 - 0.2 * float(i % 2)),
-			d.block_stroke_life, d.block_color)
+			d.block_stroke_life, Color(d.block_color, d.block_color.a * (0.35 + 0.65 * k)))

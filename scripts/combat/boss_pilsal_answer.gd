@@ -218,6 +218,7 @@ static func left(e: Enemy) -> int:
 static func tick(e: Enemy) -> void:
 	PilsalRange.tick(e)  # 범위는 답 창 뒤 (마지막 타까지)도 따라가다 굳는다
 	PilsalCounterAnswer.tick(e)  # 반격 답은 창 없이 마지막 칼 예고 동안 (12-20)
+	BossFlagSweep.tick(e)  # 군기 다 꺾기: 미뤄 둔 기꺾 (12-22)
 	if not answering(e):
 		return
 	_shoot_due(e)

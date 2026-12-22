@@ -161,6 +161,8 @@ extends Resource
 @export_group("막는 상태")
 ## 세운 것이 살아 있는 동안 받는 체력 피해 배율. 1 이상이면 끔.
 @export var guard_mult: float = 0.2
+## 남은 군기 수로 막는 배율 (12-22 사용자 '응 고쳐'): [없음, 하나, 둘, 셋 이상] — 비면 guard_mult 하나. 와키 틀 1 / .8 / .5 / .2.
+@export var guard_by_left: PackedFloat32Array = PackedFloat32Array()
 ## 깃발 A (메인 12-13, BossFlag): 군기 알림·막힘 먹 튐·꺾으면 게이지 깎기. 비면 끔.
 @export var flag: BossFlagData
 ## 군기 멀리 여럿 (12-17 사용자 "깃발은 그냥 녹아버려 … 멀리 여러개 둬서 골치아프게", 시험판 스위치, BossFlagFar):
