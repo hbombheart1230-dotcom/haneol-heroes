@@ -72,7 +72,7 @@ static func tick(boss: Enemy, p: Player, now: float, move: bool) -> Enemy:
 	if not move:
 		return null
 	if obj and _knows_now and now - _open_at >= float(BotHands.P["react"][1]) + BotProfile.ANSWER_READ:
-		if _reflect(boss, p) and not _went_now:
+		if not boss.has_meta(&"pilsal_beacon") and _reflect(boss, p) and not _went_now:
 			_went_now = true
 			went += 1
 		if BotAnswerMove.tick(boss, p, now):
@@ -119,6 +119,14 @@ static func _read(boss: Enemy) -> void:
 	seen["small"] = int(boss.get_meta(BossPilsalAnswer.SMALLS, 0))
 	seen["c_ok"] = int(boss.get_meta(PilsalCounterAnswer.OKS, 0))
 	seen["c_miss"] = int(boss.get_meta(PilsalCounterAnswer.MISSES, 0)) + int(boss.get_meta(PilsalCounterAnswer.FOOLS, 0))
+
+
+## 숨죽이기 창에서 손을 뗄 때인가 (아는 손, 알아본 뒤): BotDecision이 맨 앞에서 묻고, 참이면 그 틱은 아무 입력도 안 한다 (셈은 여기서 이어 감).
+static func hands_off(boss: Enemy, p: Player, now: float) -> bool:
+	if not BotAnswerMove.still(boss):
+		return false
+	tick(boss, p, now, false)
+	return _open and _knows_now and now - _open_at >= float(BotHands.P["react"][1]) + BotProfile.ANSWER_READ
 
 
 ## [bot] 줄 칸.
