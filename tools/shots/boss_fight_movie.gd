@@ -93,7 +93,7 @@ func _grab() -> void:
 		_swing += 1
 	if n % EVERY == 0:
 		var img := root.get_texture().get_image()
-		if n in BIG:
+		if n in BIG or (_mode == "frz" and n < 160 and n % 20 == 5):
 			img.save_png("%s/z_%s_%03d.png" % [_out, _mode, n])
 		img.resize(324, 576, Image.INTERPOLATE_BILINEAR)
 		img.save_png("%s/%s/f_%03d.png" % [_out, _mode, _img])

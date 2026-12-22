@@ -21,4 +21,5 @@ burst_tex = ExtResource("t_burst")
 burst_thick = 0.3
 ring_tex = ExtResource("t_ring")
 ring_fit = 1.14
-body_glow = Color(0.98, 0.45, 0.08, 0.45)
+body_glow = Color(0.98, 0.45, 0.08, 0.24)
+body_glow_from = 0.6
