@@ -5,6 +5,7 @@ extends RefCounted
 ## 치는 답이 아니다. 붙어서 치는 영웅은 대숲 뒤일 수 없고, 지나가다 겹친 것은 안 셈 (lure_stand초 숨어 있어야). 그림은 PilsalLureView.
 
 const META := &"pilsal_lure"
+const APART := 230.0  # 대숲 둘 사이 (px)
 
 var boss: Enemy
 var data: PilsalAnswerData
@@ -50,18 +51,22 @@ static func start(e: Enemy, d: PilsalAnswerData, window: float) -> void:
 ## 순수: 대숲 자리 — 대장 둘레 lure_gap, 뒤에 설 자리까지 화면 안, 처음부터 영웅을 가려 주지 않는 곳, 서로 가장 멀리.
 static func choose(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, r: Rect2) -> PackedVector2Array:
 	var off := d.lure_off_deg
-	var all := _open_spots(boss_at, hero, d, r, off)
-	while all.size() < d.count * 3 and off > 40.0:  # 전장 구석: 자리가 모자라면 조금씩 가까운 쪽도
+	var out := _pick(boss_at, hero, d, _open_spots(boss_at, hero, d, r, off))
+	while off > 40.0 and (out.size() < d.count or (out.size() > 1 and out[0].distance_to(out[1]) < APART)):  # 전장 구석: 모자라거나 붙으면 영웅 쪽도 조금씩
 		off -= 15.0
-		all = _open_spots(boss_at, hero, d, r, off)
+		out = _pick(boss_at, hero, d, _open_spots(boss_at, hero, d, r, off))
+	return out
+
+
+static func _pick(boss_at: Vector2, hero: Vector2, d: PilsalAnswerData, all: PackedVector2Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	while out.size() < d.count and not all.is_empty():
 		var best := 0
 		var score := -INF
 		for i in all.size():
-			var v := all[i].distance_to(hero) * -0.2 + (all[i].y - boss_at.y) * 0.8  # 아래쪽 먼저: 숨은 영웅이 대숲·대장 앞에 보이게
+			var v := all[i].distance_to(hero) * -0.2 + (all[i].y - boss_at.y) * 0.4  # 아래쪽 먼저: 숨은 영웅이 대숲·대장 앞에 보이게
 			for q in out:
-				v += all[i].distance_to(q)
+				v += all[i].distance_to(q) - (1000.0 if all[i].distance_to(q) < APART else 0.0)  # 둘이 붙어 한 벽으로 보이지 않게
 			if v > score:
 				score = v
 				best = i
