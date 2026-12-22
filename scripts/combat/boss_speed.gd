@@ -21,23 +21,40 @@ static func speed_set() -> BossSpeedSet:
 	return load(PATH) as BossSpeedSet if ResourceLoader.exists(PATH) else null
 
 
-## 고른 단계: 시뮬 짝 측정은 HH_BOSS_SPEED=<id>, 시험판은 스위치 차례, 아니면 pick (보통).
+## 광폭 전 단계: 시뮬은 HH_BOSS_SPEED_PRE (없으면 HH_BOSS_SPEED)=<id>, 시험판은 스위치 '광폭 전 빠르기' 차례, 아니면 pick (보통).
 static func chosen(s: BossSpeedSet = null) -> BossSpeedData:
 	if s == null:
 		s = speed_set()
 	if s == null:
 		return null
-	var env := OS.get_environment("HH_BOSS_SPEED") if OS.is_debug_build() else ""
-	if env != "":
-		for l in s.levels:
-			if l and String(l.id) == env:
-				return l
-	if s.toggle_id != &"" and TestToggles.enabled():
+	return _level(s, ["HH_BOSS_SPEED_PRE", "HH_BOSS_SPEED"], s.toggle_id, s.pick)
+
+
+## 광폭 뒤 단계 (12-22 스위치 '광폭 뒤 빠르기', 기본 아주 빠르게): 시뮬은 HH_BOSS_SPEED_POST, 스위치 toggle_after,
+## 아니면 pick_after (없으면 광폭 전과 같음).
+static func chosen_after(s: BossSpeedSet = null) -> BossSpeedData:
+	if s == null:
+		s = speed_set()
+	if s == null:
+		return null
+	return _level(s, ["HH_BOSS_SPEED_POST"], s.toggle_after, s.pick_after if s.pick_after else chosen(s))
+
+
+static func _level(s: BossSpeedSet, envs: Array, toggle: StringName, fallback: BossSpeedData) -> BossSpeedData:
+	if OS.is_debug_build():
+		for k in envs:
+			var env := OS.get_environment(k)
+			if env == "":
+				continue
+			for l in s.levels:
+				if l and String(l.id) == env:
+					return l
+	if toggle != &"" and TestToggles.enabled():
 		for it in TestToggles.items():
-			if StringName(String(it.get("id", ""))) == s.toggle_id:
+			if StringName(String(it.get("id", ""))) == toggle:
 				var i := TestToggles.chosen(it)
-				return s.levels[i] if i < s.levels.size() else s.pick
-	return s.pick
+				return s.levels[i] if i < s.levels.size() else fallback
+	return fallback
 
 
 ## 대장 맞추기 표 (BossTuneTable, 12-22).
@@ -53,16 +70,27 @@ static func tune_of(e: EnemyData) -> BossSpeedData:
 	return t.of(e.id) if t and e else null
 
 
-## 우두머리면 대장 맞추기 곱(12-22) 뒤 고른 단계를 건 사본, 아니면 그대로.
+## 우두머리면 대장 맞추기 곱(12-22) 뒤 광폭 전 단계를 건 사본, 아니면 그대로. 광폭 뒤 단계가 다르면
+## 같은 맞추기 사본에서 뒤 단계 값도 셈해 공격마다 표시 (BossSpeedAfter — 광폭 때 그 값으로 옮김).
 static func apply(e: EnemyData) -> EnemyData:
 	if e == null or not e.is_boss:
 		return e
-	return with_speed(with_speed(e, tune_of(e)), chosen())
+	var t := with_speed(e, tune_of(e))
+	var pre := chosen()
+	var post := chosen_after()
+	if post == null or post == pre:
+		return with_speed(t, pre)
+	var pre_done := {}
+	var post_done := {}
+	var c := with_speed(t, pre, pre_done, true)
+	with_speed(t, post, post_done, true)
+	BossSpeedAfter.mark(c, pre_done, post_done, post.move_mult / maxf(pre.move_mult if pre else 1.0, 0.01))
+	return c
 
 
-## 순수 로직: e에 단계 v를 건 사본 (보통이면 e 그대로).
-static func with_speed(e: EnemyData, v: BossSpeedData) -> EnemyData:
-	if e == null or v == null or v.plain():
+## 순수 로직: e에 단계 v를 건 사본 (보통이면 e 그대로, force면 보통도 사본). done = 원본 공격 → 사본.
+static func with_speed(e: EnemyData, v: BossSpeedData, done: Dictionary = {}, force := false) -> EnemyData:
+	if e == null or v == null or (v.plain() and not force):
 		return e
 	var c := e.duplicate() as EnemyData
 	c.move_speed = e.move_speed * v.move_mult
@@ -75,7 +103,6 @@ static func with_speed(e: EnemyData, v: BossSpeedData) -> EnemyData:
 			c.boss_feel.chase_dash.speed = e.boss_feel.chase_dash.speed * v.move_mult
 		fr = e.boss_feel.frame
 	var lo := Vector2(fr.read_min_windup, fr.chain_min_tell) if fr else Vector2(v.read_floor, v.chain_floor)
-	var done := {}
 	var pats: Array[EnemyAttackData] = []
 	for p in e.patterns:
 		pats.append(_attack(p, v, lo, done))

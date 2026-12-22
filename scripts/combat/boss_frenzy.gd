@@ -91,21 +91,19 @@ static func phase_swapped(e: Enemy) -> void:
 			_roar(e, d)  # 단계가 광폭 사본을 걸었다: 외침·채우기는 여기서
 
 
-## 광폭 공격 목록 사본: 보스 틀이면 기다림(회복·쿨·이어치기 틈, AttackWaits — 12-22 쿨만으론 간격에 안 닿음)을
-## frenzy_cooldown_mult배, 아니면 새 기술 + tune.
+## 광폭 공격 목록 사본. 12-22 사용자 '광폭 뒤 빠르기' (곱해지지 않게): 대장 빠르기 묶음이 있으면 빠르기는 오직
+## BossSpeedAfter (본디 × 맞추기 × 뒤 단계)로 옮기고, 틀 frenzy_cooldown_mult·광폭 자료 쿨·회복·예고 곱(능력치 띠 광폭 공속 포함)은 1.
+## 이어치기·새 기술·피해·거인 넓이처럼 빠르기가 아닌 광폭 변화는 그대로. 묶음이 없으면 (시험) 예전 길.
 static func tuned_for(e: Enemy, list: Array) -> Array:
 	var f := BossFrame.of(e)
+	var after := BossSpeedAfter.active()
+	if after:
+		list = BossSpeedAfter.list_for(list)
 	if f:
-		var rd := FrenzyRoll.data()
-		var m := wait_mult(rd.post_wait_mult, rd.wait_floor, BossSpeed.chosen()) if FrenzyRoll.applies(e) else f.frenzy_cooldown_mult
-		return GiantForm.reach_list(e, AttackWaits.list(list, m, m))
-	return GiantForm.reach_list(e, tune(with_skill(list, e), data_of(e), e.difficulty_mode))
-
-
-## 순수: 광폭 기다림 곱 — 고른 단계의 기다림 곱 × 이것이 floor_k 밑이면 올린다 (단계 없으면 그대로).
-static func wait_mult(m: float, floor_k: float, level: BossSpeedData) -> float:
-	var lv := level.gap_mult if level else 1.0
-	return maxf(m, floor_k / maxf(lv, 0.01))
+		var m := 1.0 if after else f.frenzy_cooldown_mult
+		return GiantForm.reach_list(e, AttackWaits.list(list, m, m) if m != 1.0 else list)
+	var d := data_of(e)
+	return GiantForm.reach_list(e, tune(with_skill(list, e), BossSpeedAfter.speed_free(d) if after else d, e.difficulty_mode))
 
 
 ## 광폭 새 기술 (BossFrenzyData.add_tag): 목록에 뽑기 묶음의 그 꼴 기술을 더한 사본 (없거나 이미 있으면 그대로).

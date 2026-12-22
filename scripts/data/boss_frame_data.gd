@@ -246,7 +246,7 @@ extends Resource
 ## 참이면 돌아온 뒤에도 BossFrenzyData.shove_every초마다 밀고 당기기 (거짓 = 돌아온 뒤 한 번만, 19.2).
 @export var frenzy_shove_repeat: bool = false
 ## 돌아온 뒤 공격 기다림(회복·쿨·이어치기 틈, AttackWaits) 배율·이동 속도 배율. 12-22: 예고는 그대로라 기다림 0.78 ≈ 간격 × 0.85.
-## 광폭 시점 스위치 '무작위'면 FrenzyRollData.post_wait_mult·post_speed_mult가 대신한다.
+## 12-22 '광폭 뒤 빠르기' 스위치가 있으면 (BossSpeedAfter.active) 이 둘은 1 — 뒤 빠르기는 그 단계 하나로 (곱해지지 않게).
 @export var frenzy_cooldown_mult: float = 0.78
 @export var frenzy_speed_mult: float = 1.15
 ## 광폭 막대 테두리·'광폭' 글자 색 (Codex 12-09 "금빛이 상태·게이지·장식에 겹쳐 쓰임" — 금빛은 무력화만). 한지빛 먹.

@@ -10,10 +10,12 @@ const B := preload("res://data/combat/boss_frenzy_b.tres")
 
 func before_test() -> void:
 	FrenzyRoll.override = FrenzyRoll.legacy()  # 고정 문턱 전제 (광폭 뽑기 12-22는 test_frenzy_roll)
+	BossSpeed.set_override = BossSpeedAfter.legacy_set()  # 틀·광폭 자료 빠르기 곱 길 (12-22 광폭 뒤 빠르기는 test_boss_speed_after)
 
 
 func after_test() -> void:
 	FrenzyRoll.override = null
+	BossSpeed.set_override = null
 	BossSim.reset_globals()
 
 

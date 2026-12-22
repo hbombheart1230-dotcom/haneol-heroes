@@ -20,10 +20,18 @@ items = Array[Dictionary]([{
 "values": [false, true]
 }, {
 "default": 0,
-"id": &"boss_speed",
-"label": "대장 빠르기 (모든 대장)",
+"id": &"boss_speed_pre",
+"label": "광폭 전 빠르기 (모든 대장)",
 "names": ["보통", "빠르게", "아주 빠르게"],
 "prop": "pick",
+"res": "res://data/combat/boss_speed.tres",
+"values": [ExtResource("bs_normal"), ExtResource("bs_fast"), ExtResource("bs_vfast")]
+}, {
+"default": 2,
+"id": &"boss_speed_post",
+"label": "광폭 뒤 빠르기 (전과 따로, 곱하지 않음)",
+"names": ["보통", "빠르게", "아주 빠르게"],
+"prop": "pick_after",
 "res": "res://data/combat/boss_speed.tres",
 "values": [ExtResource("bs_normal"), ExtResource("bs_fast"), ExtResource("bs_vfast")]
 }, {
@@ -37,7 +45,7 @@ items = Array[Dictionary]([{
 }, {
 "default": 0,
 "id": &"frenzy_roll",
-"label": "광폭 시점 (모든 대장)",
+"label": "광폭 시점 (속도는 안 바뀜)",
 "names": ["지금", "무작위"],
 "prop": "on",
 "res": "res://data/combat/frenzy_roll.tres",

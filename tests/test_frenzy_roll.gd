@@ -20,9 +20,6 @@ func after_test() -> void:
 func test_data_defaults() -> void:
 	var d := load(FrenzyRoll.PATH) as FrenzyRollData
 	assert_bool(d.on).is_false()  # 스위치 기본 = 지금 (12-22)
-	assert_float(d.post_wait_mult).is_equal_approx(0.62, 0.0001)
-	assert_float(d.post_speed_mult).is_equal_approx(1.35, 0.0001)
-	assert_float(d.wait_floor).is_equal_approx(0.45, 0.0001)
 	var want := [0.1, 0.2, 0.3, 0.4, 0.5]
 	assert_int(d.starts.size()).is_equal(want.size())
 	for i in want.size():
@@ -127,76 +124,3 @@ func test_lines_deterministic_per_key() -> void:
 	var starts := FrenzyRoll.data().starts
 	for k in 50:
 		assert_float(FrenzyRoll.pick(starts, hash(["noryang_shimazu", k, 11]))).is_equal(FrenzyRoll.pick(starts, hash(["noryang_shimazu", k, 11])))
-
-
-## 광폭 기다림 바닥: 단계 기다림 × 광폭 곱 ≥ 0.45 (보통 0.62 그대로, 아주 빠르게 0.66 → 0.68).
-func test_wait_floor() -> void:
-	var lv := BossSpeedData.new()
-	assert_float(BossFrenzy.wait_mult(0.62, 0.45, null)).is_equal_approx(0.62, 0.0001)
-	lv.gap_mult = 1.0
-	assert_float(BossFrenzy.wait_mult(0.62, 0.45, lv)).is_equal_approx(0.62, 0.0001)
-	lv.gap_mult = 0.66
-	assert_float(BossFrenzy.wait_mult(0.62, 0.45, lv) * 0.66).is_equal_approx(0.45, 0.0001)
-
-
-## 지금(스위치 끔)이면 틀 값 그대로 — 22 속도 맞추기와 같은 광폭 목록·걷기, 체력 그대로.
-func test_now_switch_keeps_frame_values() -> void:
-	FrenzyRoll.override = FrenzyRoll.legacy()
-	BossSpeed.set_override = null
-	var e: Enemy = auto_free(Enemy.new())
-	e.data = SHIMAZU
-	e.move_speed = 100.0
-	e.health = auto_free(Health.new()) as Health
-	e.health.max = 1000
-	e.health.current = 1000
-	FrenzyRoll.setup(e)
-	assert_int(e.health.max).is_equal(1000)
-	assert_bool(e.health.killable).is_true()
-	var f := SHIMAZU.boss_feel.frame
-	var got := BossFrenzy.tuned_for(e, SHIMAZU.patterns)
-	var want := GiantForm.reach_list(e, AttackWaits.list(SHIMAZU.patterns, f.frenzy_cooldown_mult, f.frenzy_cooldown_mult))
-	for i in got.size():
-		assert_float((got[i] as EnemyAttackData).recovery).is_equal((want[i] as EnemyAttackData).recovery)
-		assert_float((got[i] as EnemyAttackData).cooldown).is_equal((want[i] as EnemyAttackData).cooldown)
-	BossFrame.on_frenzy_return(e, f)
-	assert_float(e.move_speed).is_equal_approx(100.0 * f.frenzy_speed_mult, 0.001)
-
-
-## 무작위 + 아주 빠르게: 광폭 뒤 기다림 곱이 바닥(단계 gap × 곱 ≥ 0.45)을 지킨다.
-func test_random_with_vfast_keeps_floor() -> void:
-	var s := (load(BossSpeed.PATH) as BossSpeedSet).duplicate() as BossSpeedSet
-	s.pick = load("res://data/combat/boss_speed/vfast.tres") as BossSpeedData
-	s.toggle_id = &""
-	BossSpeed.set_override = s
-	var d := FrenzyRoll.data()
-	var m := BossFrenzy.wait_mult(d.post_wait_mult, d.wait_floor, BossSpeed.chosen())
-	assert_float(m * s.pick.gap_mult).is_greater_equal(d.wait_floor - 0.0001)
-	BossSpeed.set_override = null
-
-
-static func _beat(list: Array) -> float:
-	var t := 0.0
-	for p in list:
-		var a := p as EnemyAttackData
-		while a:
-			t += a.windup + maxf(a.recovery, a.follow_gap if a.follow_up else a.cooldown)
-			a = a.follow_up
-	return t
-
-
-## 무작위 광폭 뒤 목록 간격 ≈ × 0.75 (보통 단계), 걷기 × 1.35 — 틀이 있는 대장 모두.
-func test_random_post_interval_and_walk() -> void:
-	for path in DirAccess.get_files_at("res://data/enemies"):
-		if not path.ends_with(".tres"):
-			continue
-		var d := load("res://data/enemies/" + path) as EnemyData
-		if d == null or not d.is_boss or d.boss_feel == null or d.boss_feel.frame == null or d.boss_feel.frenzy == null:
-			continue
-		var e: Enemy = auto_free(Enemy.new())
-		e.data = d
-		e.move_speed = 100.0
-		var k := _beat(BossFrenzy.tuned_for(e, d.patterns)) / _beat(d.patterns)
-		assert_float(k).override_failure_message("%s x%.2f" % [d.id, k]).is_between(0.68, 0.82)
-		BossFrame.on_frenzy_return(e, d.boss_feel.frame)
-		assert_float(e.move_speed).is_equal_approx(135.0, 0.01)
-

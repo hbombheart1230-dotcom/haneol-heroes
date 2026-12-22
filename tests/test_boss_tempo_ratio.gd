@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 공격 간격이 배율대로 줄어드는가 (12-22 사용자 OK, 버그 고침: 쿨만 곱하면 회복에 가려 간격에 거의 안 닿음 → AttackWaits).
 ##   대장 빠르기 단계: 빠르게 간격 ≈ 보통 × 0.87, 아주 빠르게 ≈ × 0.75 (대장 맞추기 곱 켬 = 실제 판).
-##   광폭 전/후: 간격 ≈ × 0.85 (공격 목록의 예고 + max(회복, 쿨) 합), 걷기 × 1.15. 광폭 시점 '무작위'면 × 0.75·× 1.35 (test_frenzy_roll).
+##   광폭 뒤 빠르기는 test_boss_speed_after (12-22, 본디 × 맞추기 × 뒤 단계 하나).
 ##   12-22 2차: BossSim 판 간격은 다가가기·사거리 몫이 커 대장마다 ×0.61~×1.00으로 들쭉날쭉 → 시험은 공격 목록 합으로 결정적으로,
 ##   실제 판 단계 비율은 12×3단계 시뮬 표로 본다.
 ## 결과는 [boss-tempo] 줄.
@@ -9,10 +9,7 @@ extends GdUnitTestSuite
 ## 목록 합 기준 (다가가기 몫 없음): 판 간격 목표 ×0.87·×0.75는 시뮬 표로. 12-22 2차 목록 합 ×0.77~0.81·×0.66~0.70.
 const FAST := 0.79
 const VFAST := 0.68
-const FRENZY := 0.85
 const TOL := 0.05
-## 광폭 비율: 예고가 긴 대장(갈다합·오시와케)은 기다림 곱이 덜 닿는다 (×0.90·×0.91).
-const FRENZY_TOL := 0.07
 
 
 func after_test() -> void:
@@ -63,25 +60,3 @@ static func _beat(list: Array) -> float:
 			s += a.windup + maxf(a.recovery, a.follow_gap if a.follow_up else a.cooldown)
 			a = a.follow_up
 	return s
-
-
-func test_frenzy_interval_and_walk_ratio() -> void:
-	_pin("normal")
-	for path in DirAccess.get_files_at("res://data/enemies"):
-		if not path.ends_with(".tres"):
-			continue
-		var d := load("res://data/enemies/" + path) as EnemyData
-		if d == null or not d.is_boss or d.boss_feel == null or d.boss_feel.frame == null:
-			continue
-		var e: Enemy = auto_free(Enemy.new())
-		e.data = d
-		e.move_speed = maxf(d.move_speed, 100.0)
-		e.attack = EnemyAttack.new(d.patterns[0] if not d.patterns.is_empty() else d.attack)
-		var f := d.boss_feel.frame
-		var before := _beat(d.patterns)
-		var after := _beat(BossFrenzy.tuned_for(e, d.patterns))
-		var walk0 := e.move_speed
-		BossFrame.on_frenzy_return(e, f)
-		print("[boss-tempo] %-22s frenzy interval x%.2f walk x%.2f" % [d.id, after / before, e.move_speed / walk0])
-		assert_float(after / before).override_failure_message("%s frenzy x%.2f" % [d.id, after / before]).is_between(FRENZY - FRENZY_TOL, FRENZY + FRENZY_TOL)
-		assert_float(e.move_speed / walk0).is_equal_approx(f.frenzy_speed_mult, 0.001)
