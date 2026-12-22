@@ -28,6 +28,9 @@ var slow_time: float = 0.0
 var shooter: Object
 ## 0보다 크면 이만큼 날아가 빗나간 채면 그 자리에 꽂힌다 (EnemyAttackData.stick_on_miss, StuckBlade).
 var stick_at: float = -1.0
+## 필살 답 탄 (PilsalReflectAnswer): 이만큼 날 때까지는 높이 떠서 영웅 위로 지나간다 (못 맞히고 못 되받음). 0 = 처음부터 낮음.
+var low_from: float = 0.0
+const HIGH_PX := 120.0
 
 
 func setup(p_target: Player, origin: Vector2, data: EnemyAttackData) -> void:
@@ -56,9 +59,12 @@ func step(delta: float) -> bool:
 	var move := direction * speed * delta
 	global_position += move
 	traveled += move.length()
-	if is_inside_tree() and ShotCover.blocks(get_tree(), global_position, radius):
+	var answer := has_meta(BossPilsalAnswer.SHOT)  # 답 탄은 제 방패·졸병에 막히지 않는다 (12-23: 되받을 것이 안 와서 아는 손도 39%)
+	if low_from > 0.0:
+		queue_redraw()
+	if not answer and is_inside_tree() and ShotCover.blocks(get_tree(), global_position, radius):
 		return true  # 방패 뒤로 숨음 (엄폐)
-	if target and is_instance_valid(target) and not target.is_dead() \
+	if traveled >= low_from and target and is_instance_valid(target) and not target.is_dead() \
 			and global_position.distance_to(target.global_position) <= radius + player_radius + _catch():
 		if target.is_dashing():
 			if not evaded:
@@ -70,7 +76,7 @@ func step(delta: float) -> bool:
 			VolleyBeat.note_hit(volley_key)
 			on_hit()
 			return true
-	if FriendlyFire.check(self):  # 적끼리 맞기: 날아가다 다른 적 몸에 닿으면 (FriendlyFireData)
+	if not answer and FriendlyFire.check(self):  # 적끼리 맞기: 날아가다 다른 적 몸에 닿으면 (FriendlyFireData)
 		return true
 	if stick_at > 0.0 and traveled >= stick_at:
 		StuckBlade.plant(MetaRef.valid(shooter) as Enemy, global_position, direction, get_parent())
@@ -99,13 +105,21 @@ func _physics_process(delta: float) -> void:
 
 ## 그림 한 장 (쇠 화살촉·나무 대·양쪽 깃털·먹 꼬리, InkPaint.ARROW). 촉 끝이 옛 그림 끝(+20)과 비슷하게 오고 몸통은 뒤로 길다. 판정(radius)과는 별개로 겉모습만.
 func _draw() -> void:
+	var up := Vector2.UP.rotated(-rotation) * lift()
+	if up != Vector2.ZERO:
+		draw_set_transform(up)
 	if not is_equal_approx(visual_scale, 1.0):  # 탄 자리(그림 오른쪽 끝)를 기준으로 키운다
 		var tip_x := look.texture_rect().end.x if look else 24.0  # 촉 끝은 제자리, 몸통만 뒤로 늘어난다
-		draw_set_transform(Vector2(tip_x * (1.0 - visual_scale), 0.0), 0.0, Vector2.ONE * visual_scale)
+		draw_set_transform(up + Vector2(tip_x * (1.0 - visual_scale), 0.0), 0.0, Vector2.ONE * visual_scale)
 	if look:  # 조총 탄: 불빛 꼬리 + 납탄 한 장 (ShotLookData.texture, 화살처럼 그림 한 장)
 		draw_texture_rect(look.texture(), look.texture_rect(), false)
 		return
 	draw_texture_rect(InkPaint.ARROW, Rect2(-96.0, -15.0, 120.0, 30.0), false)
+
+
+## 지금 뜬 높이 (px): low_from까지 서서히 내려온다.
+func lift() -> float:
+	return HIGH_PX * (1.0 - clampf(traveled / low_from, 0.0, 1.0)) if low_from > 0.0 else 0.0
 
 
 ## 내닫는 영웅이면 닿는 거리 덤 (ArrowDeflectData.dash_catch_px, 12-09 A).
