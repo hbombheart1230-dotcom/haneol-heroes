@@ -69,8 +69,8 @@ func test_galohan_bow_follow_is_a_thrust_band() -> void:
 	assert_bool(_has_clip("boss_general", &"l1_attack2")).is_true()
 
 
-## 구루시마: (a) 갈고리 뒤 뱃칼과 그 피함 읽기 → 찌르기 띠 320×110 예고 .70 (l_thrust) — 갈고리 뒤는 새 칸 K_thrust (홑 뱃칼과 칸을 나눔).
-## (b) 홑 뱃칼 → 180° 반원 쓸기 예고 .90, 회복 1.0 → .95 (쿨 1.6 그대로), 닿는 거리 = 반지름 − 20 (전 306 → 286과 같은 셈).
+## 구루시마: (a) 갈고리 뒤 뱃칼과 그 피함 읽기 → 찌르기 띠 320×110 예고 .76 (l_thrust, 12-22 리드 .70 → .76: 치면서 여유 .10) — 갈고리 뒤는 새 칸 K_thrust (홑 뱃칼과 칸을 나눔).
+## (b) 홑 뱃칼 → 180° 반원 쓸기 예고 .90, 회복 1.0 → .95, 쿨 1.6 → 1.55 (박자 2.45초 그대로), 닿는 거리 = 반지름 − 20 (전 306 → 286과 같은 셈).
 ##     반지름 280 (안 260에서 올림): 실제 몸 판정 = 111 × boss_size_mult 1.6 = 178이라 260이면 몸 밖 82px — test_giant_threats 규칙(몸 밖 100px 넘게).
 func test_kurushima_blade_after_hook_is_a_thrust_and_lone_blade_a_half_circle() -> void:
 	var d := _boss("myeongnyang_kurushima")
@@ -84,21 +84,22 @@ func test_kurushima_blade_after_hook_is_a_thrust_and_lone_blade_a_half_circle() 
 	assert_float(cone.trigger_range).is_equal_approx(260.0, 0.01)
 	assert_float(cone.windup).is_equal_approx(0.9, 0.001)
 	assert_float(cone.recovery).is_equal_approx(0.95, 0.001)
-	assert_float(cone.cooldown).is_equal_approx(1.6, 0.001)
+	assert_float(cone.cooldown).is_equal_approx(1.55, 0.001)
+	assert_float(_beat(cone)).is_equal_approx(0.85 + 1.6, 0.001)  # 전 뱃칼 박자
 	assert_str(String(cone.live_anim)).is_equal("l_slash")
 	var t := hook.follow_up
 	assert_object(t).is_not_same(cone)
 	var read: EnemyAttackData = t.level_up.follow_by_level[1]
 	assert_object(cone.level_up.follow_by_level[1]).is_same(read)
 	for a: EnemyAttackData in [t, read]:
-		_band(a, EnemyAttackData.Kind.THRUST, 320.0, 110.0, 0.7)
+		_band(a, EnemyAttackData.Kind.THRUST, 320.0, 110.0, 0.76)
 		assert_str(String(a.live_anim)).is_equal("l_thrust")
 		assert_int(a.damage).is_equal(20)
 		assert_float(a.frame_hp_frac).is_equal_approx(0.12, 0.001)
 		assert_bool(d.sprite_sheet.has_anim(a.anim)).is_true()
 	assert_bool(_has_clip("myeongnyang_kurushima", &"l_thrust")).is_true()
 	assert_bool(_has_clip("myeongnyang_kurushima", &"l_slash")).is_true()
-	# 박자: 갈고리 → 뱃칼 1.35초 그대로 (틈 .35 → .65 = 회복 .50 넘어 틈이 정함), 갈고리 사슬 합 3.85초 그대로
+	# 박자: 갈고리 → 뱃칼 1.35초 그대로 (틈 .35 → .59 = 회복 .50 넘어 틈이 정함), 갈고리 사슬 합 3.85초 그대로
 	assert_float(maxf(hook.recovery, hook.follow_gap) + t.windup).is_equal_approx(1.35, 0.001)
 	assert_float(_beat(hook) + _beat(t)).is_equal_approx(3.85, 0.001)
 	# 180°는 몸 뒤로 안 넘음: 지름선 뒤(겨눈 쪽 반대)는 판정 밖
