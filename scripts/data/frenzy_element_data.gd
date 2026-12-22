@@ -14,6 +14,9 @@ extends Resource
 ## 그림 밑 먹 번짐 한 겹 (예전 세 겹 대신, 바닥에서 몸을 띄움). 알파 몫 (0 = 없음).
 @export var under_alpha: float = 0.5
 
+## 몸 뒤에서 크게 일렁이는 원소 기운 (FrenzyAuraFx, 12-23 사용자). 비면 없음.
+@export var aura: FrenzyAuraData
+
 ## 광폭 동안 몸에 올라오는 원소 불빛 (12-22 사용자 '광폭 후에 원소색 입히는 것도', 알파 = 세기, 0 = 없음): 발치·가장자리에서만,
 ## 얼굴·갑옷 원래 색은 남긴다. body_glow_from = 빛이 시작되는 높이 (0 머리 ~ 1 발). 적 색을 안 바꾼다는 규칙의 예외는 광폭 대장뿐.
 @export var body_glow: Color = Color(0, 0, 0, 0)
@@ -27,6 +30,8 @@ extends Resource
 @export var burst_thick: float = 0.3
 
 @export_group("퍼지는 고리")
+## 고리 색 (12-23 사용자 "광폭 고리 원소색은?"): 먹 고리 위에 이 색 붓 고리를 겹쳐 긋는다. 알파 0 = 안 씀. ring_tex가 있으면 그쪽.
+@export var ring_color: Color = Color(0, 0, 0, 0)
 ## 고리 그림 (FxLayer 고리 대신). 그림 지름 = 고리 바깥 반지름 × 2 × ring_fit — 그림 띠 바깥(알파 90%)이 다치는 띠 바깥에 맞게.
 @export var ring_tex: Texture2D
 @export var ring_fit: float = 1.1

@@ -77,6 +77,9 @@ func _spawn() -> void:
 			fb.fx.add_ring(boss.global_position, r, data.art_time(), Color.WHITE, false, false, el.ring_tex, 2.0 * el.ring_fit)
 			return
 		fb.fx.add_ring(boss.global_position, r, data.art_time(), data.color)
+		if el and el.ring_color.a > 0.0:  # 먹 바탕 위 원소색 획 (자리·퍼짐·시간 같음, 12-23)
+			fb.fx.add_ring(boss.global_position, r, data.art_time(), el.ring_color)
+			return
 		if data.edge_color.a > 0.0:
 			fb.fx.add_ring(boss.global_position, r * data.edge_scale, data.art_time(), data.edge_color, false, true)
 

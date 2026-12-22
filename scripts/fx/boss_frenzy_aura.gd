@@ -44,6 +44,7 @@ static func attach(e: Enemy, d: BossFrenzyData) -> BossFrenzyAura:
 		a.ring_color = Color(0, 0, 0, 0)  # 금빛 고리 없앰 (원소 대장만)
 		a.giant = is_instance_valid(MetaRef.live(e, GiantAura.META))
 		glow(e, a.el.body_glow, a.el.body_glow_from)
+		FrenzyAuraFx.attach(e, a.el.aura)
 	e.add_child(a)
 	e.move_child(a, 0)  # 몸 그림(자식들)보다 먼저 그린다 = 뒤에 깔린다 (z는 그대로: 바닥보다 위)
 	return a
