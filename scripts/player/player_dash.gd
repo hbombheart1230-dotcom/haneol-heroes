@@ -10,6 +10,8 @@ static func request(p: Player, direction: Vector2) -> bool:
 		return false
 	if p.bite.hold_dash(direction, p.dash.can_consume()):  # 칼이 박혀 멈춘 중: 풀릴 때 바로 (BladeBite)
 		return true
+	if p.hinder.blast.hold_dash(direction):  # 필살 큰 밀기 중: 풀리는 순간 (HeroBlast)
+		return true
 	var chained := p.is_dashing() or (p.hero != null and p.hero.dash_dir != null and p._since_dash_end < p.hero.dash_dir.chain_gap)
 	if p.is_dashing():
 		# 연속 대시: 충전이 남아 있으면 지금 대시를 끊고 즉시 새 방향으로 (기다리지 않음, 실기기 피드백).
@@ -30,6 +32,7 @@ static func request(p: Player, direction: Vector2) -> bool:
 	p._dash_tk = 1.0
 	ThrowHold.clear(p, true)  # 대시가 휘두름을 끊으면 느려짐·던지기 몸 돌림도 끝 (대시 뒤에 남지 않게)
 	p._glide_left = 0.0
+	p.hinder.blast.stop()  # 큰 밀기 끝 미끄러짐이 내닫기 뒤에 다시 흐르지 않게 (밀리는 중엔 위에서 기억만 하고 돌아감)
 	p._since_dash_start = 0.0
 	p._dash_start_pos = p.global_position
 	p._shoved.clear()

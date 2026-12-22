@@ -332,6 +332,7 @@ func halt() -> void:
 	_recoil_left = 0.0
 	cc_guard.stop_pull()
 	knock.stop()
+	hinder.blast.stop()
 	ThrowHold.clear(self)  # 구역 넘기: 던질 때 돌린 몸·느려짐도 새 구역으로 가져가지 않는다
 	_walk_vel = Vector2.ZERO  # 걷던 속도도: 몸무게 그림(MoveBody)·걸음 먼지가 새 자리로 이어지지 않게
 	var view := get_node_or_null("PlayerView") as PlayerView
@@ -368,6 +369,7 @@ func _physics_process(delta: float) -> void:
 	elif arena_rect.has_area():
 		global_position = global_position.clamp(arena_rect.position, arena_rect.end)
 	HeroKnockRun.after_move(self, global_position - before, want)  # 날아가다 벽·길의 적
+	hinder.blast.after_move(global_position - before, want)
 	if _arrive_pending:
 		_dash_arrived()
 

@@ -55,7 +55,7 @@ func _process(delta: float) -> void:
 	if (wl.x > 0.0) != _wind_on:
 		_wind_on = wl.x > 0.0
 		if _wind_on:
-			_start_wind(player.hinder.drift(), wl)
+			_start_wind(player.hinder.lean_dir(), wl, player.hinder.lift())
 	if player.hurt_beat.count != _seen_hurt:
 		_seen_hurt = player.hurt_beat.count
 		_start_hurt(player.hurt_beat.dir)
@@ -92,12 +92,12 @@ func _start(g: CcGuard) -> void:
 
 
 ## 돌풍 시작: 바람 쪽(dir)으로 lean.x도 기울었다 lean.y초에 돌아온다 (소리 없음 — 돌풍 소리는 PilsalHindranceRun).
-func _start_wind(dir: Vector2, lean: Vector2) -> void:
+func _start_wind(dir: Vector2, lean: Vector2, lift: float = 0.0) -> void:
 	_sign = signf(dir.x) if absf(dir.x) > 0.2 else (-signf(player.facing.x) if absf(player.facing.x) > 0.01 else 1.0)
 	_t = 0.0
 	_deg = lean.x
 	_time = maxf(lean.y, 0.05)
-	_kick_px = Vector2.ZERO
+	_kick_px = Vector2(0.0, -lift)  # 큰 밀기: 날리듯 떠올랐다 내려옴
 
 
 ## 맞은 순간 움찔: 맞은 반대쪽(dir)으로 기울고 그림이 flinch_px 물러났다 돌아온다 (그림만, 밀림은 HurtBeat).

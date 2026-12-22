@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 			camera.position_smoothing_speed = hold  # 화면 끝 밀침: 화면이 멈춰 있어 끝에 부딪히는 것이 보이게 (끝나면 follow_return_rate로 돌아옴)
 		else:
 			camera.position_smoothing_speed = follow_speed(camera.position_smoothing_speed,
-				player != null and (player.is_dashing() or player.knock.flying()), feel, delta)  # 날아가는 영웅도 놓치지 않게
+				player != null and (player.is_dashing() or player.knock.flying() or player.hinder.blast.pushing()), feel, delta)  # 날아가는 영웅도 놓치지 않게
 
 
 ## 카메라 따라가기 빠르기 (순수 계산): 대시 중엔 바로 dash_follow_speed, 끝나면 follow_return_rate로 평소 값까지.
