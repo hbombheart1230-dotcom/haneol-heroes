@@ -121,7 +121,7 @@ static func sample(list: Array, boss: Enemy, now: float) -> void:
 static func _hurt(amount: int) -> void:
 	var pos := _player.global_position
 	var live: Array = []  # 옛 짐작 (견줌용, BotAttr.guess)
-	for a: EnemyAttack in _live:
+	for a: EnemyAttack in _live.keys():  # 풀린 열쇠를 for-in으로 돌면 엔진이 처음으로 되돌아 끝없이 돈다 (12-23 씨앗 67 멈춤)
 		live.append({"name": String(_live[a][0]), "ended": not (a.state == EnemyAttack.State.WINDUP and a.windup_left() > 0.05),
 			"has": a.contains(pos), "mark": _in_marks_of(_live[a][1], pos), "dist": a.aim_origin.distance_to(pos)})
 	var name := real_name(_player.hit_log.final_cause if _player.hit_log else &"", _player.hit_log.src if _player.hit_log else null, pos)
@@ -152,7 +152,7 @@ static func real_name(cause: StringName, src: Object, pos: Vector2) -> String:
 
 static func _struck_mark(pos: Vector2) -> BossMark:
 	var best: BossMark = null
-	for e: Variant in _last_att:
+	for e: Variant in _last_att.keys():  # 같은 이유로 열쇠 목록 사본 위에서
 		if not is_instance_valid(e) or (e as Node).get_parent() == null:
 			continue
 		for c in (e as Node).get_parent().get_children():
