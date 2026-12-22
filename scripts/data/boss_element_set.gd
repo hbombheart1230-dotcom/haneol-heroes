@@ -63,6 +63,17 @@ extends Resource
 @export var late_moves: PackedStringArray = PackedStringArray()
 
 
+@export_group("정예·중장 공용 기술 그림 (12-22, 무대 원소 빌리기)")
+## 무대 원소를 빌리는 정예·중장의 공용 기술 그림(MoveVfxTable) 색 띠. 비면 군대 색(EnemyFxSet.move_ramp) 그대로.
+@export var move_ramp: VfxRamp
+## 공용 기술 그림 시간 배율: 서랍 번호(move_tag) → 배율 (없는 번호는 1). 넘치는 기술을 줄인다 — 크기·판정 그대로, 그림이 남는 시간만.
+@export var move_time: Dictionary = {}
+
+
+func move_time_k(tag: StringName) -> float:
+	return float(move_time.get(tag, move_time.get(String(tag), 1.0)))
+
+
 ## 이 꼴의 휘두름 획 (없으면 null = 예전 그림).
 func strike_for(kind: int) -> ElementStrokeData:
 	if kind == EnemyAttackData.Kind.CONE:

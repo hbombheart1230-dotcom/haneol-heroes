@@ -56,14 +56,19 @@ static func move_pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot)
 		return null
 	var t := MoveVfxTable.data()
 	var v := t.vfx(d.move_tag) if t else null
-	if v == null or fx == null or fx.move_ramp == null:
+	var ramp := BossElementFx.move_ramp(fx)  # 무대 원소를 빌리는 정예·중장은 원소 색·시간 (12-22), 아니면 군대 색
+	var tk := BossElementFx.move_time_k(fx, d.move_tag)
+	if v == null or ramp == null:
 		return v
 	var by_ramp: Dictionary = _tinted.get_or_add(v, {})  # 그림·띠 자체를 열쇠로 (붙잡아 두니 id가 다시 쓰일 일 없음)
-	var kept: SkillVfxData = by_ramp.get(fx.move_ramp)
+	var key: Variant = ramp if tk == 1.0 else [ramp, tk]
+	var kept: SkillVfxData = by_ramp.get(key)
 	if kept == null:
 		kept = v.duplicate() as SkillVfxData
-		kept.ramp = fx.move_ramp
-		by_ramp[fx.move_ramp] = kept
+		kept.ramp = ramp
+		for f in ["decal_time", "strip_time", "ground_time"]:
+			kept.set(f, float(kept.get(f)) * tk)
+		by_ramp[key] = kept
 	return kept
 
 
