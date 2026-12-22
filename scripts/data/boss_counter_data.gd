@@ -14,19 +14,6 @@ extends Resource
 @export var reel: float = 1.0
 ## '받아쳤다!' 글 색. 12-17 메인 '금=기꺾만' → 금빛에서 쇠빛 흰색.
 @export var color: Color = Color(0.9, 0.95, 1.0)
-## 몸을 이 배율로 밝힌다 (금빛 번쩍, EnemySprite.flash_color).
+## '지금 받아쳐라' 신호 = 몸 전체를 이 배율로 밝힌다 (EnemySprite.flash_color) + 반격 단추의 시간 테. 고리·빛살·칼 획은 없다
+## (12-23: 난전에서 먼저 보이는 것은 몸 번쩍뿐이었다).
 @export var body_glow: Color = Color(1.5, 1.6, 1.8)
-## 창이 열리는 순간 '지금 받아쳐라' 신호 (WeaponCueFx, 12-23 사용자 '고리는 맞는 것이 고리일 때만'): 무기 끝의 한지빛 빛살 + 영웅 쪽 짧은 획.
-## 고리는 없다. 0초면 끔. 시뮬에선 안 그림. 받아칠 수 있는 순간에만 쓴다.
-@export var cue_color: Color = Color(1.0, 0.98, 0.92, 0.95)
-@export var cue_time: float = 0.25
-## 칼 쪽 번쩍 (영웅 쪽으로 가슴 높이에서 뻗는 짧은 흰 획): 길이(몸 반지름 배율), 굵기 px.
-@export var cue_glint_len: float = 2.2
-@export var cue_glint_width: float = 14.0
-## 빛살 길이·굵기 (몸 반지름 × 그림 배율의 배수), 길이 하한·상한 px (거인에서 너무 커지지 않게, 작은 몸에서도 보이게).
-@export var weapon_cue_len: float = 3.4
-@export var weapon_cue_width: float = 0.42
-@export var weapon_cue_min: float = 150.0
-@export var weapon_cue_max: float = 260.0
-## 신호 자리: 적 id → {bone, tip}. 없으면 칼끝 띠(blade_trail.tres)의 끝, 그것도 없으면 오른손.
-@export var cue_points: Dictionary = {}

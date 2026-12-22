@@ -6,9 +6,3 @@
 script = ExtResource("1_bc")
 chip_frac = 0.3
 min_interval = 3.0
-cue_time = 0.25
-cue_glint_len = 2.2
-cue_glint_width = 14.0
-cue_points = {
-"waegun_commander": {"bone": "LeftHand", "tip": Vector3(-4.6, 2.5, 33.3)}
-}

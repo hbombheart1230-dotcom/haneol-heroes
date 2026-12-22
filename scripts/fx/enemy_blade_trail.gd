@@ -63,17 +63,5 @@ func _process(_delta: float) -> void:
 		fx._left = maxf(fx._left, after)
 
 
-## 그 적 3D 몸의 뼈 + 끝 점이 지금 있는 세계 자리 (무기 끝 신호 WeaponCueFx). 리그·뼈가 없으면 null.
-static func point(p_e: Enemy, bone: String, tip: Vector3) -> Variant:
-	var rig := EnemySprite3D.rig_of(p_e) if is_instance_valid(p_e) else null
-	if not is_instance_valid(rig) or p_e.sprite == null:
-		return null
-	var pivot := MetaRef.valid(rig.get("pivot")) as Node
-	var found: Array = pivot.find_children("*", "Skeleton3D", true, false) if pivot else []
-	var skel := found[0] as Skeleton3D if not found.is_empty() else null
-	var i := skel.find_bone(bone) if skel else -1
-	return BladeTrailFx.world_of(rig, p_e.sprite, skel.global_transform * skel.get_bone_global_pose(i) * tip) if i >= 0 else null
-
-
 func skips(d: EnemyAttackData) -> bool:
 	return d != null and ((no_charge and d.kind == EnemyAttackData.Kind.CHARGE) or skip_anims.has(String(d.live_anim)))

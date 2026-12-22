@@ -182,10 +182,6 @@ func _sample() -> void:
 
 ## 3D 세계 → 3D 화면 픽셀 → 몸 그림 안 자리 → 2D 세계.
 func _to_world(p: Vector3) -> Vector2:
-	return world_of(rig, sprite, p)
-
-
-static func world_of(rig: Node, sprite: AnimatedSprite2D, p: Vector3) -> Vector2:
 	var px: Vector2 = rig.call("screen_px", p)
 	var vp := MetaRef.valid(rig.get("viewport")) as SubViewport
 	var vs := Vector2(vp.size) if vp else Vector2.ZERO
