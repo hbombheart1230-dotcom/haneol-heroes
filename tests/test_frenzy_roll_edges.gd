@@ -90,9 +90,14 @@ func test_stunned_or_groggy_boss_still_releases() -> void:
 	var e := _boss()
 	assert_bool(e.attack.begin_windup(e.global_position, player)).is_true()
 	_cross(e)
-	BossBreak.open(e)  # 무력화가 예고를 끊는다
-	BossFrenzy.tick(e)  # 끊긴 공격은 READY: 다음 틱에 갈아 끼우고 외침
-	assert_bool(e.health.killable).is_true()
+	BossBreak.open(e)  # 예고 중 깨짐은 친 뒤에 열린다 (SwingThrough): 예고는 끝까지 간다
+	BossFrenzy.tick(e)
+	assert_bool(e.health.killable).is_false()  # 아직 휘두르는 중: 그대로 기다림
+	e.attack.cancel()  # 휘두름이 끝나 무력화가 열리며 공격이 끊긴 것과 같은 상태 (READY)
+	e._stun_left = 3.0  # 기절해 있어도
+	BossFrenzy.tick(e)
+	assert_bool(e.has_meta(BossFrenzy.PENDING)).is_false()
+	assert_bool(e.health.killable).is_true()  # 다음 틱에 갈아 끼우고 외침 → 풀림
 
 
 func test_overkill_at_the_line_is_not_counted() -> void:
