@@ -32,6 +32,9 @@ extends Resource
 @export var erode_from: float = 0.6
 ## 터짐 먹 튐 알파 (연기 규칙 ≤0.45).
 @export var splat_alpha: float = 0.45
+## 터짐 먹 튐 지름 상한 px (거인도 같음)·사라질 때까지 초 (사용자 12-22: 몸 위 큰 칼획은 뺐다).
+@export var splat_max: float = 90.0
+@export var splat_time: float = 0.25
 ## 칼자국 줄을 그리는 적 상한 (붐비는 싸움의 그리기 비용, 넘으면 쌓이기는 하되 안 그림).
 @export var max_drawn: int = 10
 
