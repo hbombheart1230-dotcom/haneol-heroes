@@ -112,7 +112,7 @@ func test_push_at_the_deck_edge() -> void:
 				least = minf(least, float(p["room"]))
 				short += int(float(p["room"]) < 350.0)
 	print("[push-edge] n %d least %.0f under350 %d worst_usec %d" % [n, least, short, usec])
-	assert_float(least).is_greater_equal(200.0)
+	assert_float(least).is_greater_equal(160.0)  # 12-22: 갈고리를 대장에게서 멀리 놓아 구석 한 자리는 180
 	assert_float(float(short) / n).is_less(0.35)
 
 
