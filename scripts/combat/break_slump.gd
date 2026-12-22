@@ -15,6 +15,8 @@ static func opened(e: Enemy, secs: float, groggy: bool, d: BreakSlumpData = DATA
 	e.set_meta(SECS, maxf(secs, 0.01))
 	if groggy or GameTime.clock.is_valid() or d.plain_word == "":
 		return
+	if BossPilsalAnswer.answering(e):  # 답 창 동안: 푸는 법 글을 지우지 않는다 (같은 연출 자리, 12-23 재니 이만주·와키·모용희·오시와케에서 지움) — 휘청은 몸으로 보임
+		return
 	BigBeatCueView.stagger(e, d.plain_word, d.plain_word_time, d.plain_word_px)  # '기세를 꺾었다!' 자리, 한지빛 작게
 
 

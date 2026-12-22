@@ -98,3 +98,16 @@ func test_oshiwake_frame_uses_the_beacon() -> void:
 	assert_object(d.beacon_art).is_not_null()
 	# 셋째 화살도 창 안에 영웅에게 닿는다 (400px 날아옴)
 	assert_float(d.shot_first + d.shot_every * (d.count - 1) + 400.0 / d.shot.projectile_speed).is_less(d.time)
+
+
+## 답 창 동안 휘청해도 푸는 법 글은 남는다 ('휘청!'이 같은 자리에서 지우던 것, 12-23). 창 밖이면 '휘청!'.
+func test_stagger_word_keeps_the_hint() -> void:
+	var e: Enemy = _boss_with_hero()[2]
+	e.set_meta(BossPilsalAnswer.UNTIL, EnemyAttack.now_sec() + 5.0)
+	BigBeatCueView.stagger(e, _d().hint, 5.0, 60, 0.2)
+	BreakSlump.opened(e, 0.8, false)
+	assert_str(BigBeatCueView.of(e).stagger_word).is_equal(_d().hint)
+	e.remove_meta(BossPilsalAnswer.UNTIL)
+	BreakSlump.opened(e, 0.8, false)
+	assert_str(BigBeatCueView.of(e).stagger_word).is_equal(BreakSlump.DATA.plain_word)
+	BigBeatCueView.dismiss(e)

@@ -39,7 +39,7 @@ func _frame(armed: bool) -> void:
 	await process_frame
 	if not armed:
 		return
-	_t += 1.0 / 60.0 / maxf(Engine.time_scale, 0.001)
+	_t += 1.0 / 60.0  # 고정 60틀: 타격 멈춤 중에도 진짜 시간은 한 틀에 1/60초 (배율로 나누면 부풂)
 	var w := _word()
 	if w != _now:
 		_cut()
