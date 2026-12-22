@@ -16,9 +16,9 @@ extends Node2D
 @export var atlas: Texture2D = preload("res://assets/vfx/enemy/foot_fire/foot_fire_atlas.png")
 @export var shader: Shader = preload("res://shaders/foot_fire.gdshader")
 ## 혀 띠 반폭 (몸 반지름 배율; 그림 속 붓 획은 띠 폭의 절반쯤), 혀 불투명·번짐 불투명 (진영색 알파 배율).
-@export var tongue_half: float = 0.42
+@export var tongue_half: float = 0.3
 @export var tongue_alpha: float = 0.75
-@export var pool_alpha: float = 0.3
+@export var pool_alpha: float = 0.25
 
 var _t := 0.0
 ## 혀 하나의 마디 수 (휘는 띠), 바닥 번짐 반폭·반높이 (예전 타원 1.35 × 0.51과 같은 자리).
@@ -167,7 +167,7 @@ func _unit_uv() -> PackedVector2Array:
 	for k in tongues:
 		var flip := k % 2 == 1  # 가닥마다 그림을 뒤집어 같은 획이 줄지어 보이지 않게
 		for i in SEG + 1:
-			var x := lerpf(0.02, 0.97, float(i) / SEG) * TONGUE_UV.size.x
+			var x := lerpf(0.02, 0.8, float(i) / SEG) * TONGUE_UV.size.x  # 붓 끝 옅은 꼬리는 빼고 살 있는 쪽만
 			uv.append(Vector2(x, TONGUE_UV.end.y if flip else 0.0))
 			uv.append(Vector2(x, 0.0 if flip else TONGUE_UV.end.y))
 	return uv
