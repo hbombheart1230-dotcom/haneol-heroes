@@ -47,5 +47,5 @@ static func _land(ref: WeakRef, dmg: int, sure := false) -> void:
 static func blow(e: Enemy, at_hero: Player) -> void:
 	if at_hero:
 		e.set_meta(PilsalRange.CENTER, at_hero.global_position)
-		e.set_meta(PilsalRange.DIR, (at_hero.global_position - e.global_position).normalized())
+		e.set_meta(PilsalRange.DIR, Vector2.from_angle(PI / 4))  # 작은 필살의 엇갈린 두 줄과 같은 쪽 (선 자리에 따라 안 돌아가게)
 	PilsalBlowFx.play(e)
