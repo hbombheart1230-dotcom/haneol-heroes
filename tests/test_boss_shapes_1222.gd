@@ -53,7 +53,7 @@ func test_mukpo_claw_second_hit_is_a_pounce_band() -> void:
 ## 활 → 둘째 타 틈은 이미 바닥(.30)이라 +.05, 사슬 합은 둘째 타 쿨 2.20 → 2.15로 그대로.
 func test_galohan_bow_follow_is_a_thrust_band() -> void:
 	var d := _boss("boss_general")
-	for list: Array in [d.patterns, (d.phases[0] as BossPhaseData).patterns, (d.phases[1] as BossPhaseData).patterns]:
+	for list: Array in [(d.phases[0] as BossPhaseData).patterns, (d.phases[1] as BossPhaseData).patterns, d.boss_feel.extra_phase.patterns]:  # 바탕 묶음엔 활 없음 (말 돌진 칸)
 		var bow: EnemyAttackData = null
 		for a: EnemyAttackData in list:
 			if a.kind == EnemyAttackData.Kind.SHOOT:
@@ -70,7 +70,8 @@ func test_galohan_bow_follow_is_a_thrust_band() -> void:
 
 
 ## 구루시마: (a) 갈고리 뒤 뱃칼과 그 피함 읽기 → 찌르기 띠 320×110 예고 .70 (l_thrust) — 갈고리 뒤는 새 칸 K_thrust (홑 뱃칼과 칸을 나눔).
-## (b) 홑 뱃칼 → 180° 반원 쓸기 반지름 260 예고 .90, 회복 1.0 → .95 (쿨 1.6 그대로), 닿는 거리 = 반지름 − 20 (전 306 → 286과 같은 셈).
+## (b) 홑 뱃칼 → 180° 반원 쓸기 예고 .90, 회복 1.0 → .95 (쿨 1.6 그대로), 닿는 거리 = 반지름 − 20 (전 306 → 286과 같은 셈).
+##     반지름 280 (안 260에서 올림): 실제 몸 판정 = 111 × boss_size_mult 1.6 = 178이라 260이면 몸 밖 82px — test_giant_threats 규칙(몸 밖 100px 넘게).
 func test_kurushima_blade_after_hook_is_a_thrust_and_lone_blade_a_half_circle() -> void:
 	var d := _boss("myeongnyang_kurushima")
 	var cone: EnemyAttackData = d.patterns[0]
@@ -79,8 +80,8 @@ func test_kurushima_blade_after_hook_is_a_thrust_and_lone_blade_a_half_circle() 
 	assert_str(hook.move_name).is_equal("뱃전 갈고리")
 	assert_int(int(cone.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
 	assert_float(cone.angle_degrees).is_equal_approx(180.0, 0.01)
-	assert_float(cone.radius).is_equal_approx(260.0, 0.01)
-	assert_float(cone.trigger_range).is_equal_approx(240.0, 0.01)
+	assert_float(cone.radius).is_equal_approx(280.0, 0.01)
+	assert_float(cone.trigger_range).is_equal_approx(260.0, 0.01)
 	assert_float(cone.windup).is_equal_approx(0.9, 0.001)
 	assert_float(cone.recovery).is_equal_approx(0.95, 0.001)
 	assert_float(cone.cooldown).is_equal_approx(1.6, 0.001)
@@ -104,7 +105,7 @@ func test_kurushima_blade_after_hook_is_a_thrust_and_lone_blade_a_half_circle() 
 	var at := EnemyAttack.new(cone)
 	at.aim_origin = Vector2.ZERO
 	at.aim_dir = Vector2.RIGHT
-	assert_bool(EnemyAttackHit.contains(at, Vector2(1.0, 250.0))).is_true()
+	assert_bool(EnemyAttackHit.contains(at, Vector2(1.0, 270.0))).is_true()
 	assert_bool(EnemyAttackHit.contains(at, Vector2(-5.0, 200.0))).is_false()
-	assert_bool(EnemyAttackHit.contains(at, Vector2(255.0, 0.0))).is_true()
-	assert_bool(EnemyAttackHit.contains(at, Vector2(265.0, 0.0))).is_false()
+	assert_bool(EnemyAttackHit.contains(at, Vector2(275.0, 0.0))).is_true()
+	assert_bool(EnemyAttackHit.contains(at, Vector2(285.0, 0.0))).is_false()
