@@ -4,11 +4,14 @@ extends RefCounted
 ## 공격 이름(BossMoveTally.key_of)별로 셈한다 — 데이터 예고(a.data.windup) / 난이도 보이기(TellShowData) / 시작 때 실제 타이머
 ## (_windup_total: 처음 쓰기 더함·내닫기 읽기 포함) / 실제로 WINDUP에 있던 시간, 그 가운데 멈춤(얼음·기절·그로기)·늦게 치기(_holding).
 ## 필살(큰 박자) 예고는 이름 앞에 big:.
+## 쉼 까닭 (gaps): 준비(READY)·묶이지 않은 틱마다 시작을 막은 첫 문 — cd(쿨) / far(거리) / cap(동시 예고 상한) /
+## start(따라붙기·화면 밖·무리 상한) / defer(큰 한 방 미루기·못 읽는 수) / walk(걸어 들어가는 중, 문은 다 열림) / hold.
 
 var boss: Enemy = null
 var rows := {}  ## "pre|이름" → 합계 사전
 var _serial := -1
 var _cur: Dictionary = {}
+var gaps := {"pre": {}, "frenzy": {}}
 
 
 func tick(b: Enemy, dt: float) -> void:
@@ -29,6 +32,8 @@ func tick(b: Enemy, dt: float) -> void:
 				"tell": TellShowData.get_default().windup_for(a.data, a.tell_level), "total": a._windup_total,
 				"chain": a._chain_hit, "late": a.late_hold if not a._chain_hit and not a.is_shoot() else 0.0,
 				"act": 0.0, "pause": 0.0, "held": 0.0}
+	if a.state == EnemyAttack.State.READY and not roar:
+		_gap(b, a, "frenzy" if fr else "pre", dt)
 	if _cur.is_empty():
 		return
 	if a.state != EnemyAttack.State.WINDUP:
@@ -39,6 +44,26 @@ func tick(b: Enemy, dt: float) -> void:
 		_cur["pause"] += dt
 	elif a._holding:
 		_cur["held"] += dt
+
+
+func _gap(b: Enemy, a: EnemyAttack, key: String, dt: float) -> void:
+	if b.is_frozen() or b.is_stunned() or BossBreak.broken(b) or BossBigBeat.active(b):
+		return
+	var p := MetaRef.valid(b.target) as Player
+	var why := "walk"
+	if a.hold_left > 0.0:
+		why = "hold"
+	elif a._cooldown > 0.0:
+		why = "cd"
+	elif p and not a._chained and b.global_position.distance_to(p.global_position) > a.data.trigger_range + a._walkup():
+		why = "far"
+	elif not a.data.bypass_cap and not a.data.volley and EnemyAttack.active_windups + WindupReserve.slots() >= EnemyAttack.max_concurrent:
+		why = "cap"
+	elif a.start_check.is_valid() and not bool(a.start_check.call(b.global_position)):
+		why = "start"
+	elif not a._chained and a.big_defer.is_valid() and bool(a.big_defer.call()):
+		why = "defer"
+	gaps[key][why] = float(gaps[key].get(why, 0.0)) + dt
 
 
 func _close() -> void:
@@ -62,4 +87,4 @@ func _close() -> void:
 func line(stage: String, seed_no: int) -> String:
 	_close()
 	var bid := String(boss.data.id) if boss and is_instance_valid(boss) and boss.data else "?"
-	return "[windup-audit] %s" % JSON.stringify({"stage": stage, "seed": seed_no, "boss": bid, "rows": rows})
+	return "[windup-audit] %s" % JSON.stringify({"stage": stage, "seed": seed_no, "boss": bid, "rows": rows, "gaps": gaps})
