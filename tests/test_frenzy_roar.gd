@@ -12,6 +12,7 @@ var player: Player
 
 
 func before_test() -> void:
+	FrenzyRoll.override = FrenzyRoll.legacy()  # 고정 문턱 전제 (광폭 뽑기 12-22는 test_frenzy_roll)
 	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -28,6 +29,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	FrenzyRoll.override = null
 	BossBreak.DATA.set("enabled", true)
 	BossSim.reset_globals()
 

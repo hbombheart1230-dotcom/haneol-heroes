@@ -14,6 +14,13 @@ const LINE := &"frenzy_roll_line"
 static var override: FrenzyRollData = null
 
 
+## 시험용: 예전 길 (고정 문턱·채우기 없음) — 고정 문턱을 전제한 옛 시험이 쓴다.
+static func legacy() -> FrenzyRollData:
+	var d := FrenzyRollData.new()
+	d.on = false
+	return d
+
+
 static func data() -> FrenzyRollData:
 	if override:
 		return override
@@ -37,7 +44,7 @@ static func line(e: Enemy) -> float:
 		var sp := e.get_parent() as EnemySpawner
 		v = data().starts[posmod(int(sp.rng.seed) if sp else 0, data().starts.size())]
 	elif env != "":
-		v = float(env)
+		v = env.to_float()
 	e.set_meta(LINE, v)
 	return v
 

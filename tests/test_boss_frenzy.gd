@@ -8,7 +8,12 @@ const A := preload("res://data/combat/boss_frenzy_a.tres")
 const B := preload("res://data/combat/boss_frenzy_b.tres")
 
 
+func before_test() -> void:
+	FrenzyRoll.override = FrenzyRoll.legacy()  # 고정 문턱 전제 (광폭 뽑기 12-22는 test_frenzy_roll)
+
+
 func after_test() -> void:
+	FrenzyRoll.override = null
 	BossSim.reset_globals()
 
 

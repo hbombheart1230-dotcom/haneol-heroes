@@ -12,7 +12,10 @@ func after_test() -> void:
 func test_data_defaults() -> void:
 	var d := FrenzyRoll.data()
 	assert_bool(d.on).is_true()
-	assert_array(Array(d.starts)).is_equal([0.1, 0.2, 0.3, 0.4, 0.5])
+	var want := [0.1, 0.2, 0.3, 0.4, 0.5]
+	assert_int(d.starts.size()).is_equal(want.size())
+	for i in want.size():
+		assert_float(d.starts[i]).is_equal_approx(want[i], 0.0001)
 	assert_float(d.refill_to).is_equal_approx(0.5, 0.0001)
 
 
