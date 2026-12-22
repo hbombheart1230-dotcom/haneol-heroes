@@ -33,17 +33,17 @@ static func attach(e: Enemy, rig: Node) -> FuseArt:
 		old._keg = null
 		old._make_back()
 		return old
-	var a := FuseArt.new()
-	a.name = "FuseArt"
-	a.data = d
-	a.enemy = e
+	var art := FuseArt.new()
+	art.name = "FuseArt"
+	art.data = d
+	art.enemy = e
 	var names := PackedStringArray(d.orbit_bones)
 	names.append(d.top_bone)
-	a.bones = Live3DBonePoints.new(rig, names)
-	e.add_child(a)
-	a._make_back()
-	e.set_meta(META, a)
-	return a
+	art.bones = Live3DBonePoints.new(rig, names)
+	e.add_child(art)
+	art._make_back()
+	e.set_meta(META, art)
+	return art
 
 
 ## 몸 뒤 칸을 만든다 (없거나 풀렸을 때).
