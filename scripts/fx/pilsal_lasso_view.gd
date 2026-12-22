@@ -75,7 +75,7 @@ func _wrap_points() -> PackedVector2Array:
 
 
 func _hero() -> Player:
-	return MetaRef.valid(boss.target) as Player
+	return MetaRef.valid(boss.target) as Player if is_instance_valid(boss) else null  # 밧줄이 걷히는 0.9초 안에 대장이 사라질 수 있음
 
 
 ## 뒤쪽 반 (몸 뒤).
