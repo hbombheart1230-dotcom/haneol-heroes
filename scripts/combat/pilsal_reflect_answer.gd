@@ -2,6 +2,7 @@ class_name PilsalReflectAnswer
 extends RefCounted
 ## 필살 답 REFLECT (오시와케 신호 불화살): 기 모으는 동안 느리고 큰 불화살을 count발 쏜다. 내달아 몸으로 받으면 튕겨내기(ArrowDeflect)로
 ## 되날아가고, 그렇게 reflect_need번 우두머리를 맞히면 답이다 (사용자 23 "두세 개 정도": 한 발이면 패다가 저절로 풀렸다).
+## 불화살은 높이 떠서 나와 reflect_min_px부터 낮아진다: 대장에게 붙어 패는 손 위로는 지나가고, 물러난 손만 되받는다 (붙어 패기 저절로 39%).
 ## 풀림은 BossPilsalAnswer.REFLECTED로 알린다 (left가 읽음).
 
 const HITS := &"pilsal_reflect_hits"
@@ -65,6 +66,7 @@ static func _shoot_due(e: Enemy) -> void:
 	a.shooter = e
 	a.volley_key = "pilsal_answer_%d_%d" % [e.get_instance_id(), n]  # 발마다 따로 (되받기 상한에 안 걸리게)
 	a.visual_scale = d.shot_scale
+	a.low_from = d.reflect_min_px
 	a.set_meta(BossPilsalAnswer.SHOT, true)
 	a.add_to_group(BossPilsalAnswer.GROUP)
 	e.get_parent().add_child(a)

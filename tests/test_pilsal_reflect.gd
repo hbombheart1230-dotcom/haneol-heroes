@@ -73,6 +73,30 @@ func test_the_count_is_shown() -> void:
 	BigBeatCueView.dismiss(e)
 
 
+## 높이 뜬 동안은 붙어 있는 영웅 위로 지나가고 (내닫아도 못 되받음), 낮아지면 되받아진다. 제 방패·졸병은 답 탄을 막지 않는다.
+func test_the_arrow_passes_over_a_hero_beside_the_boss() -> void:
+	var r := _boss_with_hero()
+	var p: Player = r[0]
+	var a := EnemyArrow.new()
+	a.setup(p, p.global_position, _d().shot)
+	a.shooter = r[2]
+	a.low_from = _d().reflect_min_px
+	a.set_meta(BossPilsalAnswer.SHOT, true)
+	r[1].add_child(a)
+	a.set_physics_process(false)
+	a.direction = Vector2.DOWN
+	p.dash = DashCharges.new(2, 1.0)
+	p.request_dash(Vector2.DOWN)
+	assert_float(a.lift()).is_equal_approx(EnemyArrow.HIGH_PX, 0.1)
+	assert_bool(a.step(1.0 / 60.0)).is_false()
+	assert_bool(a.evaded).is_false()
+	a.traveled = _d().reflect_min_px
+	a.global_position = p.global_position
+	assert_float(a.lift()).is_equal(0.0)
+	a.step(1.0 / 60.0)
+	assert_bool(a.evaded).is_true()
+
+
 ## 넷째 화살도 창 안에 닿아 되돌아간다 (400px 날아옴), 필요한 수보다 늘 하나 넘게 쏜다.
 func test_every_arrow_fits_in_the_window() -> void:
 	var d := _d()

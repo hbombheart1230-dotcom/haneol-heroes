@@ -24,6 +24,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP, LURE,
 @export var shot_scale: float = 2.2
 ## REFLECT: 되받아 우두머리를 맞혀야 하는 수 (난이도 0 보통·1 어려움·2 지옥, 비었으면 하나).
 @export var reflect_by_level: PackedInt32Array = PackedInt32Array()
+## REFLECT: 탄이 이만큼 날 때까지 높이 떠서 영웅 위로 지나간다 (px, 0 = 처음부터 되받을 수 있음).
+@export var reflect_min_px: float = 0.0
 ## HOOK: 창 열고 hook_at초에 영웅 옆으로 갈고리를 던진다 · 날아가는 시간 · 영웅에게서 옆으로 떨어질 거리(px, 걸어가 쳐야 하게) ·
 ## 사슬 칠 자리 (갈고리 → 우두머리 쪽 비율).
 @export var hook_at: float = 1.0

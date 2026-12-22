@@ -1424,8 +1424,8 @@ msgstr "Circle wide to bind his legs"
 msgid "남은 도장 %d"
 msgstr "Seals left: %d"
 
-msgid "불화살로 내달아 되받아쳐라"
-msgstr "Dash into arrows to return them"
+msgid "물러나 불화살을 되받아쳐라"
+msgstr "Step back, dash into arrows"
 
 msgid "되받아쳐라 %d/%d"
 msgstr "Return them %d/%d"
