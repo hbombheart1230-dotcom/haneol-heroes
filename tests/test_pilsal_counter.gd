@@ -245,3 +245,14 @@ func test_automatic_casts_are_not_hands() -> void:
 	assert_float(PilsalCounterAnswer.since_hand(player, t)).is_greater(100.0)
 	caster.combo_tap()
 	assert_float(PilsalCounterAnswer.since_hand(player, t)).is_equal(0.0)
+
+
+## 굳을 때 글이 답과 같은 말을 한다: 받아칠 수 있으면 '참아라', 서둘렀거나 다른 대장이면 '내달려라'.
+func test_lock_text_matches_the_answer() -> void:
+	var e := sp.spawn_at(BossModePick.apply(load("res://data/enemies/noryang_shimazu.tres") as EnemyData), Vector2.ZERO)
+	e.set_physics_process(false)
+	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("내달려라")
+	e.set_meta(PilsalCounterAnswer.ON, true)
+	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("참아라")
+	e.set_meta(PilsalCounterAnswer.SPENT, true)
+	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("내달려라")

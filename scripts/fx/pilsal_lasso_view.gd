@@ -85,8 +85,10 @@ func _draw() -> void:
 
 
 func _draw_front() -> void:
+	if not is_instance_valid(boss):  # 풀린 대장을 먼저 거른다 (대장이 사라진 틀에 한 번 더 그림)
+		return
 	var p := _hero()
-	if not is_instance_valid(boss) or p == null:
+	if p == null:
 		return
 	var waist := p.global_position + Vector2(0, -8)
 	if not answer.latched:  # 날아가는 올가미: 머리 위에서 돌다가 영웅에게

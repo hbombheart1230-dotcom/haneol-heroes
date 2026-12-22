@@ -136,6 +136,13 @@ static func tick(e: Enemy) -> void:
 		_open(e, strike_in)
 
 
+## 범위가 굳을 때 글: 아직 받아칠 수 있는 진짜 돌진이면 '참아라' (내달려라는 답과 어긋남, 12-23 영상), 아니면 '내달려라'.
+static func lock_text(e: Enemy) -> String:
+	var d := BossPilsalAnswer.data_of(e)
+	var can := on(e) and d != null and d.hasty_sec > 0.0 and _leg(e) == Leg.REAL and not e.has_meta(SPENT) and not e.has_meta(FOOLED)
+	return "참아라" if can else "내달려라"
+
+
 ## 순수: 창까지 left초 남았는데 손이 나갔나 (since = 마지막 손놀림 뒤 초). 구간 안에서 막 나간 것만 — 구간 앞에 치던 손은 봐준다.
 static func hasty(left: float, zone: float, since: float) -> bool:
 	return zone > 0.0 and left > 0.0 and left <= zone and since <= minf(HAND_FRESH, zone - left)
