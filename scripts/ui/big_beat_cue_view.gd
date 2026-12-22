@@ -223,11 +223,11 @@ static func _fx_dim(on: bool) -> void:
 			ci.modulate.a = FX_DIM if on else 1.0
 
 
-## 순수: 이 틀의 진짜 초. 타격 멈춤이 막 시작된 틀은 delta가 아직 멈추기 전 값이라, 배율로 나누면 글이 한 번에 0.3초 넘게 줄었다 (12-23 영상) → 한 틀 상한.
+## 순수: 이 틀의 진짜 초. 타격 멈춤이 막 시작된 틀은 delta가 아직 멈추기 전 값이라, 배율로 나누면 글이 한 번에 0.3초 넘게 줄었다 (12-23 영상) → 멈춤 중엔 한 틀 상한.
 static func real_step(delta: float, time_scale: float) -> float:
 	if delta <= 0.0:  # 세상이 완전히 멈춤 (배율 0): 그래도 글은 흘러 사라진다
 		return 1.0 / 60.0
-	return minf(delta / maxf(time_scale, 0.001), MAX_STEP)
+	return delta if time_scale >= 1.0 else minf(delta / maxf(time_scale, 0.001), MAX_STEP)
 
 
 func _process(delta: float) -> void:

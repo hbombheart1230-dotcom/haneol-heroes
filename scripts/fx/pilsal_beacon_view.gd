@@ -99,8 +99,7 @@ func _draw_top() -> void:
 
 ## 봉화 위 화살, 화면 밖이면 가장자리 화살 (_top에 그림).
 func _point(at: Vector2) -> void:
-	var vp := get_viewport()
-	var view := (vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()).grow(-56.0)
+	var view := BossPilsalAnswer.view_rect()  # 위 글 띠·아래 단추 띠를 뺀 안쪽 (화살이 내닫기 점·기술 단추에 덮이던 것, 12-23 영상)
 	if view.has_area() and not view.has_point(at):
 		var edge := BossFlagGuide.edge_point(view, view.get_center(), at)
 		var ang := (at - view.get_center()).angle()
