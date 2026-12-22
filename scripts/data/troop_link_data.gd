@@ -15,13 +15,13 @@ enum Level { NOW, SIGNS, LINE_ON_BEAT }
 @export_group("깃")
 ## 순간마다 보이는 시간(초).
 @export var signal_time: float = 0.32
-@export var fly_time: float = 0.28
+@export var fly_time: float = 0.34
 @export var get_time: float = 0.45
 @export var break_time: float = 0.6
 ## 깃 길이 = 몸 반지름 × 이 배율 (높이는 그림 비율대로). 날아가는 깃은 fly_px.
-@export var length_k: float = 3.0
+@export var length_k: float = 3.4
 @export var heel_k: float = 2.2
-@export var fly_px: float = 100.0
+@export var fly_px: float = 135.0
 ## 진하기 (발뒤꿈치 깃은 heel_alpha). 한지빛 테는 그림에 있다 (어두운 바닥에서도 읽히게).
 @export var alpha: float = 0.95
 @export var heel_alpha: float = 0.8

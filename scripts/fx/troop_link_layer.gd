@@ -129,7 +129,7 @@ func _draw() -> void:
 				for i in 2:
 					var side := 1.0 if i == 0 else -1.0
 					var u := Vector2.UP.rotated(side * (0.5 + 0.25 * k))
-					_tuft(at + Vector2(side * r * 0.5, -r * 2.8) + u * r * 0.8 * k, u, ln, 1.0 - k * k, i == 1)
+					_tuft(at + Vector2(side * r * 0.6, -r * 3.3) + u * r * 0.8 * k, u, ln, 1.0 - k * k, i == 1)
 			Kind.FLY:  # 버퍼 → 받는 적, 뿌리를 앞세워 살짝 휘어 날아감
 				var a := to_local(m[5]) + Vector2(0, -r * 2.6)
 				var b := at + Vector2(0, -r * 2.0)
@@ -140,7 +140,7 @@ func _draw() -> void:
 				_tuft(p1, -u, d.fly_px, 1.0, u.x < 0.0)
 			Kind.GET:  # 받는 적의 무기 쪽 어깨에서 겨눈 쪽으로 튐
 				var u: Vector2 = m[7]
-				_tuft(at + Vector2(0, -r * 1.3) + u * r * (1.2 + 0.8 * k), u, ln * (0.85 + 0.25 * k), 1.0 - k * k, u.x < 0.0)
+				_tuft(at + Vector2(0, -r * 1.5) + u * r * (1.6 + 0.8 * k), u, ln * (0.85 + 0.25 * k), 1.0 - k * k, u.x < 0.0)
 			Kind.BREAK:  # 다발이 갈라져 양옆으로 떨어짐
 				for i in 2:
 					var side := 1.0 if i == 0 else -1.0
