@@ -252,3 +252,25 @@ func test_data_keeps_the_rules() -> void:
 	assert_float(BossDebuffData.at(a.debuff.seconds, 0)).is_less_equal(1.0)  # 보통은 1초 안팎
 	assert_str(a.debuff.word).is_not_empty()
 	assert_object(WAKI.boss_feel.frenzy_pull.debuff).is_not_null()
+
+
+## 오이당 혀로 삼키기: 보통 1초 안, 지옥만 뱉은 뒤 크게 뛰어내림 (예고 1.3초), 모든 단계에 같은 수.
+func test_oidang_swallow_data() -> void:
+	var d := load("res://data/enemies/cc_frog.tres") as EnemyData
+	var a: EnemyAttackData = d.patterns.filter(func(x: EnemyAttackData) -> bool: return x.debuff != null)[0]
+	assert_int(a.debuff.kind).is_equal(BossDebuffData.Kind.SWALLOW)
+	assert_float(BossDebuffData.at(a.debuff.seconds, 0)).is_less_equal(1.0)
+	assert_float(a.windup).is_greater_equal(0.9)
+	assert_str(a.debuff.word).is_equal("두드려라!")
+	assert_object(a.follow_up).is_null()
+	var hell: EnemyAttackData = BossDebuff.fit(d, 2).patterns[d.patterns.find(a)]
+	assert_bool(hell.follow_up.leap).is_true()
+	assert_float(hell.follow_up.windup).is_greater_equal(1.3)
+	assert_object(BossDebuff.fit(d, 1).patterns[d.patterns.find(a)].follow_up).is_null()
+
+
+## 뱉은 뒤 이어지는 수가 없으면 대장은 빈틈을 보인다.
+func test_spit_leaves_an_opening() -> void:
+	var got := _swallowed(0)
+	assert_float((got[0] as Enemy).attack.hold_left).is_equal_approx(1.2, 0.05)
+	_free(got[0])

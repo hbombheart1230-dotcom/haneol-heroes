@@ -53,22 +53,40 @@ static func fit(e: EnemyData, mode: int) -> EnemyData:
 
 
 static func _any(e: EnemyData) -> bool:
-	for a in e.patterns:
-		if a and a.debuff:
+	if e.patterns.any(_has):
+		return true
+	return e.phases.any(func(ph: BossPhaseData) -> bool: return ph != null and ph.patterns.any(_has))
+
+
+## 이 공격이나 그 이어치기 안에 디버프가 있나.
+static func _has(a: EnemyAttackData) -> bool:
+	for i in 8:
+		if a == null:
+			return false
+		if a.debuff:
 			return true
-	for ph in e.phases:
-		if ph and ph.patterns.any(func(a: EnemyAttackData) -> bool: return a != null and a.debuff != null):
-			return true
+		a = a.follow_up
 	return false
 
 
 static func _fit_list(list: Array[EnemyAttackData], mode: int, done: Dictionary) -> Array[EnemyAttackData]:
 	var out: Array[EnemyAttackData] = []
 	for a in list:
-		if a and a.debuff and not done.has(a):
-			done[a] = fit_attack(a, mode)
-		out.append(done.get(a, a))
+		out.append(_fit_one(a, mode, done))
 	return out
+
+
+static func _fit_one(a: EnemyAttackData, mode: int, done: Dictionary) -> EnemyAttackData:
+	if not _has(a):
+		return a
+	if not done.has(a):
+		if a.debuff:
+			done[a] = fit_attack(a, mode)
+		else:  # 사슬 뒤쪽에 디버프가 있는 수
+			var c := a.duplicate() as EnemyAttackData
+			c.follow_up = _fit_one(a.follow_up, mode, done)
+			done[a] = c
+	return done[a]
 
 
 static func fit_attack(a: EnemyAttackData, mode: int) -> EnemyAttackData:

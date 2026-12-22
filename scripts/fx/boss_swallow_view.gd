@@ -21,6 +21,7 @@ var _far := Vector2.ZERO
 var _serial := 0
 var _mouth := Vector2.ZERO
 var _brush := BrushRibbons.new()
+var _pose := []  # 영웅 그림의 원래 [자리, 크기]
 
 
 static func make(e: Enemy) -> BossSwallowView:
@@ -76,6 +77,10 @@ func _show(on: bool) -> void:
 	var v := p.get_node_or_null("PlayerView") as CanvasItem if p else null
 	if v:
 		v.visible = on
+		if on and not _pose.is_empty():
+			v.position = _pose[0]
+			v.scale = _pose[1]
+			_pose.clear()
 
 
 func _process(delta: float) -> void:
@@ -86,10 +91,24 @@ func _process(delta: float) -> void:
 			or (phase == Phase.WAIT and (e.attack == null or e.attack.state != EnemyAttack.State.WINDUP or e.attack.windup_serial != _serial) and _t > 0.05):
 		queue_free()
 		return
+	if phase == Phase.GULP:
+		_carry(clampf(_t / _gulp, 0.0, 1.0))
 	if phase == Phase.GULP and _t >= _gulp:
 		_go(Phase.IN)
 		_show(false)
 	queue_redraw()
+
+
+## 혀끝에 말려 입까지: 판정 자리는 대장 발밑으로 미끄러지고, 그림만 입 높이로 떠오르며 작아진다.
+func _carry(k: float) -> void:
+	var p := hero.get_ref() as Player if hero else null
+	var v := p.get_node_or_null("PlayerView") as Node2D if p else null
+	if v == null:
+		return
+	if _pose.is_empty():
+		_pose = [v.position, v.scale]
+	v.position = (_pose[0] as Vector2) + _mouth * k * k
+	v.scale = (_pose[1] as Vector2) * lerpf(1.0, 0.4, k * k)
 
 
 func _draw() -> void:
@@ -100,7 +119,7 @@ func _draw() -> void:
 	_brush.clear()
 	if phase == Phase.GULP or (phase == Phase.OUT and _dir == Vector2.ZERO):  # 혀
 		var p := hero.get_ref() as Player if hero else null
-		var tip := p.global_position + Vector2(0, -30) if phase == Phase.GULP and p else from.lerp(_far, 1.0 - clampf(_t / 0.2, 0.0, 1.0))
+		var tip := p.global_position + Vector2(0, -30) + _mouth * pow(clampf(_t / _gulp, 0.0, 1.0), 2.0) if phase == Phase.GULP and p else from.lerp(_far, 1.0 - clampf(_t / 0.2, 0.0, 1.0))
 		_tongue(from, tip)
 	elif phase == Phase.OUT:  # 뱉는 침 획
 		var k := clampf(_t / FADE, 0.0, 1.0)

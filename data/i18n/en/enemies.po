@@ -1405,6 +1405,10 @@ msgid "연못 넘치기"
 msgstr "Pond Overflow"
 
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "혀로 삼키기"
+msgstr "Tongue Swallow"
+
+#: data/enemies/cc2_old_frog.tres
 msgid "혀 낚아채기"
 msgstr "Tongue Snatch"
 

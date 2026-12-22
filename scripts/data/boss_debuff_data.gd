@@ -37,8 +37,13 @@ enum Kind { TETHER, SWALLOW, WET }
 @export var spit_px: float = 260.0
 @export var spit_time: float = 0.3
 @export var spit_safe: float = 0.5
-## 대장 발에서 입까지 (px).
+## 대장 발에서 입까지 (px, 그림만 — 영웅은 대장 발밑에 붙들려 있다 거기서 뱉어진다).
 @export var mouth: Vector2 = Vector2(0, -60)
+## 뱉은 뒤 대장 빈틈 (초, 이어지는 수가 없을 때만).
+@export var open_after: float = 1.2
+## 이 난이도부터 떨어질 자리에 이 장판을 깐다 (3 = 없음).
+@export var spit_patch: GroundPatchData
+@export var spit_patch_from: int = 1
 @export_group("미끄러운 바닥 (WET)")
 ## 걷던 빠르기가 다 죽는 데 걸리는 시간(초): 미끄러지는 거리 = 걷기 × 이 값 ÷ 2 (0.32 = 약 60px, 0.53 = 약 100px).
 @export var slip: PackedFloat32Array = PackedFloat32Array([0.32, 0.53, 0.53])
