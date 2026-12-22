@@ -29,5 +29,5 @@ extends Resource
 ## 몸 번쩍·영웅 쪽 흰 획은 그대로.
 @export var weapon_cue: PackedStringArray = PackedStringArray()
 ## 빛살 길이·굵기 (몸 반지름 × 그림 배율의 배수).
-@export var weapon_cue_len: float = 2.8
-@export var weapon_cue_width: float = 0.3
+@export var weapon_cue_len: float = 3.4
+@export var weapon_cue_width: float = 0.42

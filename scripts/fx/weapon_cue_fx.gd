@@ -18,6 +18,8 @@ var _w := 26.0
 var _dur := 0.25
 var _color := Color.WHITE
 var _t := 0.0
+## 흰 심을 더해 빛나게 그리는 자식 (어두운 전장·밤 빛 아래에서도 잿빛이 안 됨). 먹 테는 이 노드가 먼저 그린다.
+var _core: Node2D
 
 
 ## 이 적이 고리 없는 신호를 쓰면 무기 끝에 번쩍이고 true (3D 리그·무기 끝이 없으면 false = 예전 고리).
@@ -44,6 +46,12 @@ static func play(e: Enemy, parent: Node, d: BossCounterData) -> bool:
 	fx._color = d.cue_color
 	fx.z_index = 6
 	fx.rotation = TILT
+	fx._core = Node2D.new()
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	fx._core.material = add
+	fx._core.draw.connect(fx._draw_core)
+	fx.add_child(fx._core)
 	parent.add_child(fx)
 	fx.global_position = at
 	return true
@@ -64,20 +72,27 @@ func _process(delta: float) -> void:
 	if at != null:
 		global_position = at
 	queue_redraw()
+	_core.queue_redraw()
 
 
 func _draw() -> void:
+	_rays(self, 1.06, 1.5, Color(0.05, 0.05, 0.07, 0.45 * _color.a), 1)
+
+
+func _draw_core() -> void:
+	_rays(_core, 1.0, 1.0, _color, 2)
+
+
+## 긴 획 + 가로 획 (그리기 호출 1). times = 겹쳐 그리는 수 (흰 심을 또렷이).
+func _rays(canvas: CanvasItem, len_k: float, width_k: float, c: Color, times: int) -> void:
 	var s := shape(_t / maxf(_dur, 0.001))
 	if s.x <= 0.0 or s.y <= 0.0:
 		return
 	var b := BrushStrip.new()
-	var ink := Color(0.05, 0.05, 0.07, 0.45 * _color.a)
 	for turn in [0.0, PI * 0.5]:
-		var l := _len * s.x * (1.0 if turn == 0.0 else CROSS)
-		_streak(b, turn, l * 1.06, _w * s.y * 1.5, ink)
-		for i in 2:  # 흰 심은 두 번: 밑의 먹 테가 비쳐 잿빛이 되지 않게
-			_streak(b, turn, l, _w * s.y, _color)
-	b.flush(self, TEX)  # 그리기 호출 1
+		for i in times:
+			_streak(b, turn, _len * s.x * (1.0 if turn == 0.0 else CROSS) * len_k, _w * s.y * width_k, c)
+	b.flush(canvas, TEX)
 
 
 ## 양끝이 날카로운 붓 획 (가운데 = 무기 끝).
