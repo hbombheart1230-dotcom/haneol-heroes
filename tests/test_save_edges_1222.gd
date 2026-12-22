@@ -30,11 +30,22 @@ func after_test() -> void:
 
 func _clean() -> void:
 	var p := GameSettings.settings_path
-	for d: String in [SafeConfig.tmp_path(p), PurchaseStore.path(p)]:
-		if DirAccess.dir_exists_absolute(d):
-			DirAccess.remove_absolute(d)
+	for d: String in [SafeConfig.tmp_path(p), PurchaseStore.path(p), SafeConfig.tmp_path(PurchaseStore.path(p))]:
+		_unblock(d)
 	GameSettings.remove_save_files()
 	GameSettings.save_blocked = false
+
+
+## 그 자리를 안 빈 폴더로 막는다 (빈 폴더는 SafeConfig가 지운다).
+func _block(path: String) -> void:
+	DirAccess.make_dir_absolute(path)
+	FileAccess.open(path + "/x", FileAccess.WRITE).close()
+
+
+func _unblock(path: String) -> void:
+	if DirAccess.dir_exists_absolute(path):
+		DirAccess.remove_absolute(path + "/x")
+		DirAccess.remove_absolute(path)
 
 
 func _store_owned() -> bool:
@@ -107,12 +118,14 @@ func test_reload_after_failed_save_keeps_memory() -> void:
 	var path := GameSettings.settings_path
 	GameSettings.cleared_stages = PackedStringArray(["a"])
 	assert_int(GameSettings.save_settings()).is_equal(OK)
-	DirAccess.make_dir_absolute(SafeConfig.tmp_path(path))  # 쓰기 실패 (공간 부족 흉내)
+	_block(SafeConfig.tmp_path(path))  # 쓰기 실패 (공간 부족 흉내)
 	GameSettings.cleared_stages = PackedStringArray(["a", "b"])
 	assert_int(GameSettings.save_settings()).is_not_equal(OK)
 	GameSettings.load_settings()  # 판을 다시 열며 다시 읽음
 	assert_array(Array(GameSettings.cleared_stages)).contains_exactly(["a", "b"])
-	DirAccess.remove_absolute(SafeConfig.tmp_path(path))
+	GameSettings.load_settings()  # 거듭 실패해도 그대로
+	assert_array(Array(GameSettings.cleared_stages)).contains_exactly(["a", "b"])
+	_unblock(SafeConfig.tmp_path(path))
 	GameSettings.load_settings()  # 쓸 수 있게 되면 먼저 쓰고 읽는다
 	GameSettings.cleared_stages = PackedStringArray()
 	GameSettings.load_settings()
@@ -128,3 +141,49 @@ func test_old_save_without_checksum_still_loads() -> void:
 	GameSettings.load_settings()
 	assert_int(GameSettings.last_load).is_equal(SafeConfig.Loaded.OK)
 	assert_array(Array(GameSettings.cleared_stages)).contains_exactly(["hansan_1592"])
+
+
+## Codex 12-22: 구매 쓰기만 실패한 환불 — 다시 읽어도 옛 '가짐'이 살아나지 않는다.
+func test_failed_refund_write_does_not_resurrect_ownership() -> void:
+	var path := GameSettings.settings_path
+	PurchaseStore.source = PurchaseStore.SOURCE_PLAY
+	GameSettings.full_unlocked = true
+	assert_int(GameSettings.save_settings()).is_equal(OK)
+	var tmp := SafeConfig.tmp_path(PurchaseStore.path(path))
+	_block(tmp)
+	GameSettings.full_unlocked = false
+	PurchaseStore.source = ""
+	assert_int(GameSettings.save_settings()).is_not_equal(OK)
+	GameSettings.load_settings()
+	assert_bool(GameSettings.full_unlocked).is_false()
+	_unblock(tmp)
+	GameSettings.load_settings()
+	assert_bool(GameSettings.full_unlocked).is_false()
+	assert_bool(_store_owned()).is_false()
+
+
+## 진행 저장이 계속 실패해도 구매 파일이 읽히게 되면 산 것은 돌아온다.
+func test_progress_write_failure_does_not_block_purchase_recovery() -> void:
+	var path := GameSettings.settings_path
+	_buy_then_fail_to_read()
+	_block(SafeConfig.tmp_path(path))
+	assert_int(GameSettings.save_settings()).is_not_equal(OK)
+	GameSettings.load_settings()
+	assert_bool(GameSettings.full_unlocked).is_true()
+
+
+## 본 파일이 깨지고 임시 파일을 지금 못 읽으면: 백업으로 가지 않고 못 읽음 (아무것도 옮기지 않는다).
+func test_unreadable_temp_with_broken_main_is_io_error() -> void:
+	var path := GameSettings.settings_path
+	var c := ConfigFile.new()
+	c.set_value("game", "n", 1)
+	assert_int(SafeConfig.save(c, path)).is_equal(OK)
+	assert_int(SafeConfig.save(c, path)).is_equal(OK)  # 백업
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("[game\nn=")
+	f.close()
+	_block(SafeConfig.tmp_path(path))
+	assert_int(SafeConfig.read(path)[1]).is_equal(SafeConfig.Loaded.IO_ERROR)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+	assert_bool(FileAccess.file_exists(SafeConfig.corrupt_path(path))).is_false()
+
