@@ -101,9 +101,6 @@ func _radial(t: Texture2D) -> Vector2:
 	return Vector2(lo, 1.0)
 
 
-## 광폭 불빛: 약하게만 (원래 갑옷·얼굴 색이 남게), 빨강 아님. 밝은 붓 테는 없다 (12-22 사용자 '흰색 오라 빼자').
-func test_body_glow_is_partial_and_not_red() -> void:
-	var el := _el("shimazu")
-	assert_float(el.body_glow.a).is_between(0.2, 0.85)
-	assert_float(el.body_glow.g).is_greater(el.body_glow.r * 0.4)
-	assert_float(el.body_glow_from).is_greater(0.3)
+## 시마즈 광폭 몸빛은 꺼 둔다 (12-23 메인: 붉은 갑옷이 갈색으로 뭉개짐) — 갑옷 제 색 그대로.
+func test_shimazu_keeps_armour_colours() -> void:
+	assert_float(_el("shimazu").body_glow.a).is_equal(0.0)
