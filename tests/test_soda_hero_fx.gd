@@ -43,7 +43,9 @@ func test_jar_and_smoke_rings_and_names() -> void:
 	assert_bool(BossMoveName.is_big_beat(b)).is_true()
 	var fx := load("res://data/vfx/enemy/tsushima_fx.tres") as EnemyFxSet
 	assert_int(fx.grade).is_equal(EnemyFxSet.Grade.HERO)  # 기본 영웅급 (메인 12-14 '영웅급으로 올려 전부')
-	assert_object(EnemyAttackFx.pick(_attack("T_jar"), fx, EnemyFxSet.Slot.IMPACT)).is_same(load(JAR))
+	# 12-22 대장 원소 늘 켬: 제 칸 그림이 화약 그림으로 갈아 끼워져 나온다
+	assert_str(EnemyAttackFx.pick(_attack("T_jar"), fx, EnemyFxSet.Slot.IMPACT).decal.resource_path).is_equal("res://assets/vfx/enemy/soda/powder/jar_ring.png")
+	assert_str(EnemyAttackFx.pick(b, fx, EnemyFxSet.Slot.IMPACT).decal.resource_path).is_equal("res://assets/vfx/enemy/soda/powder/smoke_ring.png")
 	assert_object(fx.hero_slot(EnemyFxSet.Slot.STRIKE, int(EnemyAttackData.Kind.CONE))).is_not_null()  # ① 해적칼 쓸기
 	assert_object(fx.hero_slot(EnemyFxSet.Slot.STRIKE, int(EnemyAttackData.Kind.THRUST)).strip).is_not_null()  # ② 올가미 줄
 	fx.grade = EnemyFxSet.Grade.STRONG

@@ -118,7 +118,7 @@ func test_ring_telegraph_one_batch_per_layer() -> void:
 	assert_int(pts.size()).is_equal(2 * 33 * 4)  # 마디마다 점 넷 (바깥 번짐·바깥·안·안 번짐, 예고 고리 붓결 12-17 — 붓결 꺼도 같은 꼴, 번짐 0)
 	assert_int(idx.size()).is_equal(2 * 32 * 18)  # 마디마다 띠 셋 × 삼각형 둘
 	for p in pts:
-		var r := Vector2(p.x, p.y / TelegraphRing.SQUASH).length()
+		var r := Vector2(p.x, p.y / TelegraphPaint.squash()).length()
 		assert_float(r).is_between(139.0, 381.0)  # 속은 비어 있다
 	for u in uvs:
 		assert_bool(TelegraphPaint.GRAIN_UV.grow(0.001).has_point(u)).is_true()

@@ -60,7 +60,9 @@ func test_hero_grade_charge_art() -> void:
 	assert_object(EnemyAttackFx.pick(_attack("S_planks"), fx, SLOT.IMPACT)).is_not_same(load(PLANKS))
 	assert_object(EnemyAttackFx.pick(_attack("Beat_break1"), fx, SLOT.IMPACT)).is_not_same(load(SIEGE))
 	fx.grade = EnemyFxSet.Grade.HERO
-	assert_object(EnemyAttackFx.pick(_attack("Beat_break1"), fx, SLOT.IMPACT)).is_same(load(SIEGE))
+	# 12-22 대장 원소 늘 켬: 제 칸 그림이 불 그림으로 갈아 끼워져 나온다
+	assert_str(EnemyAttackFx.pick(_attack("Beat_break1"), fx, SLOT.IMPACT).decal.resource_path).is_equal("res://assets/vfx/enemy/shimazu/fire/siege_ring.png")
+	assert_str(EnemyAttackFx.pick(_attack("S_planks"), fx, SLOT.IMPACT).decal.resource_path).is_equal("res://assets/vfx/enemy/shimazu/fire/planks_ring.png")
 
 
 func test_planks_own_ring_and_names() -> void:

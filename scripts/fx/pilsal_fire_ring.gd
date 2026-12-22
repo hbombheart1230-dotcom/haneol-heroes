@@ -24,18 +24,26 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 바닥 그림 꼴 (세로 눌림, 아래로 민 px): 예고 둥글게(가, 12-22)면 판정(둥근 원, PilsalTargetRules)대로 (1, 0), 아니면 예전 납작 (0.55, 6).
+static func floor_shape() -> Vector2:
+	return Vector2(1.0, 0.0) if TelegraphPaint.squash() >= 1.0 else Vector2(0.55, 6.0)
+
+
 func _draw() -> void:
 	var r := PilsalTargetRules.fire_radius(d, _t)
 	if r < 4.0:
 		return
-	draw_set_transform(Vector2(0, 6), 0.0, Vector2(1.0, 0.55))  # 바닥에 납작
+	var fl := floor_shape()
+	var flat := fl.x
+	var low := fl.y
+	draw_set_transform(Vector2(0, low), 0.0, Vector2(1.0, flat))
 	InkPaint.wash(self, Vector2.ZERO, r * 1.05, SCORCH)
 	draw_set_transform(Vector2.ZERO)
 	var n := clampi(int(r / 18.0), 6, 14)
 	var c := 46.0  # 불꽃 키 (grass_fire._draw_flames와 같은 붓 혀: 굵은 바깥 + 가는 속)
 	for i in n:
 		var a := TAU * float(i) / n + _t * 0.4
-		var base := Vector2(cos(a) * r, sin(a) * r * 0.55 + 6.0)
+		var base := Vector2(cos(a) * r, sin(a) * r * flat + low)
 		for k in 2:
 			var f := 0.7 + 0.3 * sin(_t * 9.0 + i * 1.7 + k * 2.1)
 			var b := base + Vector2((k - 0.5) * c * 0.35, 0)
