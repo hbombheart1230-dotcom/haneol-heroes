@@ -5,8 +5,7 @@ extends GdUnitTestSuite
 func _fb() -> Feedback:
 	var fb := Feedback.new()
 	fb.sfx_enabled = false
-	add_child(fb)
-	auto_free(fb)
+	add_child(auto_free(fb))
 	return fb
 
 
@@ -52,8 +51,30 @@ func test_other_sources_are_silent() -> void:
 ## 다른 기술은 그대로 (기본 0).
 func test_off_by_default() -> void:
 	assert_float(SkillDef.new().shake_once).is_equal(0.0)
-	for id in ["yi_sun_sin", "sejong", "shin_saimdang"]:
-		assert_float((load("res://data/heroes/%s.tres" % id) as HeroData).kit.tap.shake_once).override_failure_message(id).is_equal(0.0)
+	assert_float((load("res://data/heroes/sejong.tres") as HeroData).kit.tap.shake_once).is_equal(0.0)
+
+
+## 순신 해룡참·사임당 풀벌레 (시안 12-22): 처음 닿을 때 한 번, 같은 발동의 둘째 닿음은 안 흔들고, 멈칫·소리 값은 그대로.
+func test_contact_finishers_shake_once() -> void:
+	for id in ["yi_sun_sin", "shin_saimdang"]:
+		var hero := load("res://data/heroes/%s.tres" % id) as HeroData
+		assert_bool(hero.kit.tap.shake_on_contact).override_failure_message(id).is_true()
+		var fb := _fb()
+		var p := Player.new()
+		var e := Enemy.new()
+		var ctx := SkillContext.new()
+		ctx.skill = hero.kit.tap
+		ctx.player = p
+		ctx.hit_stop_enabled = false
+		ctx.finisher_bite = FinisherBite.for_hero(hero)
+		FinisherBite.on_contact(ctx, e)
+		assert_float(fb.trauma).override_failure_message(id).is_equal_approx(hero.kit.tap.shake_once, 0.001)
+		fb.trauma = 0.0
+		FinisherBite.on_contact(ctx, e)
+		assert_float(fb.trauma).is_equal(0.0)
+		p.free()
+		e.free()
+		fb.free()
 
 
 ## 땅 갈라짐: 획은 예전(5~9)보다 적고 0.5초 안에 사라지며, 갈래 끝은 모두 맞는 원 끝 둘레(0.88~1.02배)에 모인다.

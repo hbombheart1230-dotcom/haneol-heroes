@@ -18,6 +18,8 @@ static func on_contact(ctx: SkillContext, en: Enemy) -> bool:
 	if fb:
 		if ctx.skill == null or ctx.skill.shake_once <= 0.0:  # 흔들림 한 번 기술은 땅에 닿을 때 제가 흔든다
 			fb.add_trauma(b.finisher_contact_trauma, en.global_position - ctx.player.global_position)
+		elif ctx.skill.shake_on_contact:
+			ctx.skill.shake_land()
 		if b.finisher_contact_sfx != &"":
 			fb.play(b.finisher_contact_sfx, 0.0)
 		fb.haptic(b.finisher_haptic_ms, b.finisher_haptic_amp)
