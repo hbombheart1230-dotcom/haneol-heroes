@@ -54,3 +54,17 @@ func test_off_by_default() -> void:
 	assert_float(SkillDef.new().shake_once).is_equal(0.0)
 	for id in ["yi_sun_sin", "sejong", "shin_saimdang"]:
 		assert_float((load("res://data/heroes/%s.tres" % id) as HeroData).kit.tap.shake_once).override_failure_message(id).is_equal(0.0)
+
+
+## 땅 갈라짐: 획은 예전(5~9)보다 적고 0.5초 안에 사라지며, 갈래 끝은 모두 맞는 원 끝 둘레(0.88~1.02배)에 모인다.
+func test_cracks_end_at_the_hit_circle() -> void:
+	var d := _quake().earth
+	assert_float(d.draw + d.hold + d.dry).is_less_equal(0.5)
+	for stage in 5:
+		assert_int(d.branches_by_stage[stage]).is_less(EarthCrackData.new().branches_by_stage[stage])
+		for s in 6:
+			for p: Dictionary in QuakeEarthFx.plan(d, stage, 200.0, s):
+				if float(p["at"]) > 0.0:
+					continue  # 곁가지
+				var pts: PackedVector2Array = p["pts"]
+				assert_float(pts[pts.size() - 1].length()).is_between(150.0, 204.0)
