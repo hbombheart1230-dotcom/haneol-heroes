@@ -83,7 +83,8 @@ static func plan(hero: Vector2, land_px: float, want: float, frac: float, view: 
 			continue
 		var chain := aim.lerp(s.boss, frac)
 		var c := best_dir(hero, away_from(hero, chain, Vector2.DOWN), want, s)
-		var stand := chain + (hero + c["dir"] * float(c["room"]) - chain).normalized() * STAND
+		var dir: Vector2 = c["dir"]
+		var stand := chain + (hero + dir * float(c["room"]) - chain).normalized() * STAND
 		c["score"] = float(c["score"]) - 2.0 * maxf(STAND + NEARER - stand.distance_to(s.boss), 0.0) - 0.05 * aim.distance_to(s.boss)  # 비슷하면 대장 가까이 (카메라가 대장 쪽으로 당겨져 밀린 뒤에도 사슬이 보임)
 		c["aim"] = aim
 		if best.is_empty() or float(c["score"]) > float(best["score"]):
