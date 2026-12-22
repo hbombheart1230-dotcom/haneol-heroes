@@ -1399,3 +1399,6 @@ msgstr "launch price %s (was %s)"
 
 msgid "가까이서"
 msgstr "Get closer"
+
+msgid "남은 도장 %d"
+msgstr "Seals left: %d"
