@@ -41,6 +41,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LASSO = 20, STILL
 @export var hook_gap: float = 0.0
 ## 답 물체를 하나씩: 깨면 대장 반대편에 다음 것이 솟는다 (count개까지, PilsalSequence).
 @export var one_by_one: bool = false
+## 답 창 동안 대장이 제자리에 선다 (영웅을 따라 걷지 않음 — 따라오면 멀리 둔 답 물체·둘레 돌기가 뜻이 없어진다).
+@export var stand_still: bool = false
 ## 답이 풀리는 순간 (PilsalPayoff): 부서진 것 → 대장으로 달리는 획 색 (a 0 = 없음) · 대장이 밀려나는 거리(px).
 @export var payoff_color: Color = Color(0, 0, 0, 0)
 @export var payoff_push: float = 0.0

@@ -28,6 +28,8 @@ const SMALL := &"pilsal_answer_small"
 const BIG_FRENZY := &"pilsal_answer_big_frenzy"
 const SMALLS := &"pilsal_answer_smalls"
 const OK := &"pilsal_answer_ok"
+## 우두머리 meta: 답 창 동안 제자리에 선다 (PilsalAnswerData.stand_still, Enemy가 걷기를 멈춤).
+const STAND := &"pilsal_answer_stand"
 const FAIL := &"pilsal_answer_fail"
 
 
@@ -132,6 +134,8 @@ static func _open(e: Enemy, d: PilsalAnswerData, label: String, list: Array[Enem
 	e.set_meta(TARGETS, list)
 	var win := d.time_for(e.difficulty_mode if d.time_by_mode else e.difficulty_level)
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + win)
+	if d.stand_still:
+		e.set_meta(STAND, true)
 	PilsalRange.start(e)  # 실제 범위 예고 (영웅을 따라다님)
 	PilsalHindranceRun.start(e)  # 원소 길막기 (구루시마 태풍 12-22, 없으면 그대로)
 	BigBeatCueView.shout(e, label)
@@ -374,6 +378,7 @@ static func _clear(e: Enemy) -> void:
 	e.remove_meta(SMALL)
 	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
 	PilsalHindranceRun.clear(e)  # 길막기 그림·영웅 값 바로 풀기
+	e.remove_meta(STAND)
 	PilsalSequence.clear(e)
 	PilsalSpecialAnswer.clear(e)
 	PilsalHookAnswer.clear(e)  # HOOK: 갈고리·사슬 걷음 (끊기는 중이면 제 손으로)
