@@ -137,3 +137,39 @@ func test_clock_give_back() -> void:
 	old.enter_frenzy()
 	old.give_back()
 	assert_bool(old.pending).is_true()
+
+
+## 와키 실제 설정 (군기 답: 창 동안 싸우기 State.FIGHT): 창이 열린 채 광폭에 들면 창이 접히고, 광폭 동안 필살은 15%에서 한 번.
+func test_waki_open_banner_window_closes_at_frenzy() -> void:
+	var now := [100.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	var b: Enemy = sp.spawn_at(BossModePick.apply(BOSS), Vector2.ZERO)  # 게임 길: 와키 기본 = 아주 빠름 틀(군기 답)
+	b.set_physics_process(false)
+	b.attack.state = EnemyAttack.State.READY
+	b.attack._cooldown = 0.0
+	b.attack.hold(1000.0)
+	var flag: Enemy = sp.spawn_at(BOSS, Vector2(200, 0))  # 와키 필살은 군기가 서 있어야 (flag_powers_pilsal)
+	flag.set_physics_process(false)
+	b.set_meta(BossFrame.PLANTS, [weakref(flag)])
+	var bb := BossBigBeat.attach(b, b.data.boss_feel.big_beat)
+	_hp(b, 0.69)
+	bb.tick(0.05)
+	assert_int(bb.state).is_equal(BossBigBeat.State.FIGHT)  # 군기 창이 열리고 싸우며 기다림
+	assert_bool(BossPilsalAnswer.answering(b)).is_true()
+	_hp(b, 0.5)
+	b.set_meta(BossFrenzy.META, true)
+	bb.tick(0.05)
+	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
+	assert_bool(BossPilsalAnswer.answering(b)).is_false()
+	_hp(b, 0.3)
+	for i in 240:  # 창이 끝났을 시간을 한참 넘겨도 되살아나지 않음
+		now[0] += 0.25
+		bb.tick(0.25)
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(1)
+	_hp(b, 0.14)
+	for i in 40:  # 절정이 열릴 때까지 (열린 뒤는 안 봄: 시험은 공격을 묶어 둬 시작 못 함)
+		now[0] += 0.25
+		bb.tick(0.25)
+		if int(b.get_meta(BossBigBeat.COUNT, 0)) > 1:
+			break
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(2)  # 끝 무렵 절정 한 번

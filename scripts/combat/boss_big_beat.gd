@@ -100,6 +100,9 @@ func tick(delta: float) -> void:
 	var a := boss.attack
 	if clock and not clock.in_frenzy and BossFrenzy.on(boss):
 		clock.enter_frenzy()  # 광폭 = 쉼 없는 몰아치기 (12-22): 필살은 광폭 끝 무렵 한 번 (pilsal_frenzy_line)
+		if clock.in_frenzy and (state == State.FIGHT or (state == State.RUN and not _started)):
+			_abort(a, true)  # 광폭 전에 연 답 창은 접는다 (와키 군기처럼 싸우며 기다리던 창이 광폭 뒤 다시 걸리던 것, Codex 23)
+			return
 	if clock and boss.phase_invuln <= 0.0:
 		clock.tick(float(boss.health.current) / maxf(boss.health.max, 1), delta)
 	match state:
