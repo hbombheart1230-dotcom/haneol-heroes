@@ -28,6 +28,7 @@ static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
 	BossRush.armed = rush
 	if rush:
 		_force_row()
+		_force_cards()
 		RushSwap.apply(BossRush.table() if _table_hold == null else _table_hold, game_seed)
 	_seed = game_seed
 	_hits = {}
@@ -164,7 +165,31 @@ static func _force_row() -> void:
 	push_error("[bot] HH_AP_RUSH_ROW %s: 줄 없음" % want)
 
 
+## HH_AP_RUSH_CARDS=speed3 (12-23 메인: 순신·세종 대장은 표를 두 번 — 고정 패와 '빠른 평타 세 장' 패): 대장 바로의 패 한 벌을
+## tools/sim/rush_speed3.json의 줄로 바꾼다 (메모리만, 표 파일 그대로). 그 줄 = 고정 패에서 빠른 평타를 3장으로 올리고 그만큼
+## 막기 → 발놀림 → (평타 빠르기·4타 기술·큰 패가 아닌 것 가운데 단계가 많은 것) 차례로 뺀 것 — 장 수와 경지는 같다. 줄이 없는 영웅·전장은 그대로.
+const CARDS_PATH := "res://tools/sim/rush_%s.json"
+
+
+static func _force_cards() -> void:
+	var want := OS.get_environment("HH_AP_RUSH_CARDS")
+	if want == "":
+		return
+	var f := FileAccess.open(CARDS_PATH % want, FileAccess.READ)
+	var all: Variant = JSON.parse_string(f.get_as_text()) if f else null
+	if not (all is Dictionary):
+		push_error("[bot] HH_AP_RUSH_CARDS %s: 파일 못 읽음" % want)
+		return
+	if _table_hold == null:
+		_table_hold = BossRush.table()
+	for k: String in (all as Dictionary):
+		if _table_hold.rows.has(k):
+			_table_hold.rows[k] = {"level": int(all[k]["level"]), "stacks": all[k]["stacks"], "seeds": 0}
+
+
 static func _build_of(m: Node) -> String:
 	var pr: RunProgress = m.progress
 	var row := OS.get_environment("HH_AP_RUSH_ROW")
+	if OS.get_environment("HH_AP_RUSH_CARDS") != "":
+		row = (row if row != "" else "own") + "+" + OS.get_environment("HH_AP_RUSH_CARDS")
 	return "L%d row=%s %s" % [pr.level, row if row != "" else "own", JSON.stringify(_sorted(pr.stacks))]

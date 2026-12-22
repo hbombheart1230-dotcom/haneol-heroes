@@ -6,7 +6,7 @@
 import json, os, re, sys
 from collections import defaultdict
 
-HANDS = ["mash", "sloppy", "human", "reader70", "reader100", "dashfirst", "good", "machine"]
+HANDS = ["mash", "sloppy", "human", "reader70", "reader100", "dashfirst", "dashsave", "good", "machine"]  # 12-23부터 표는 human·reader·dashfirst·dashsave·good (mash·machine은 달라고 할 때만)
 READ_P = {"reader70": 0.7, "reader100": 1.0}  # 읽는 손은 읽을 확률마다 다른 손 (astra 2차): runs.tsv 손 칸에 reader70 / reader100으로 적는다
 SEEDS = [11 + 7 * k for k in range(12)]
 FLOOR = ("stage:poison", "stage:fire", "stage:frenzy_ring")
@@ -187,7 +187,7 @@ def read(c, drop=-1):
     return '알맞음'
 
 
-FOUR = ["sloppy", "human", "dashfirst", "good"]
+FOUR = ["human", "reader70", "dashfirst", "dashsave", "good"]  # 판정에 쓰는 손 (12-23 메인: 다섯, 이름은 옛 그대로)
 
 
 def _vote(votes):
@@ -319,7 +319,7 @@ def main():
     for boss in order:
         v, votes, steady = verdict(table[boss])
         hp4 = mean(table[boss][h]['hp'] for h in FOUR if table[boss].get(h))
-        print("- %s: **%s**%s (sloppy·human·dashfirst·good = %s) · 손 넷 끝 체력 평균 %.0f%% · mash 이김 %s · machine 이김 %s" % (boss, v,
+        print("- %s: **%s**%s (human·reader70·dashfirst·dashsave·good = %s) · 판정 손 끝 체력 평균 %.0f%% · mash 이김 %s · machine 이김 %s" % (boss, v,
             "" if not votes else (" (한 씨앗 빼도 같음)" if steady else " (한 씨앗 빼면 바뀜)"), "·".join(votes), hp4,
             ("%d/%d" % (table[boss]['mash']['win'], table[boss]['mash']['n'])) if table[boss].get('mash') else "-",
             ("%d/%d" % (table[boss]['machine']['win'], table[boss]['machine']['n'])) if table[boss].get('machine') else "-"))

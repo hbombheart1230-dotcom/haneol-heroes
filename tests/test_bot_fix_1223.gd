@@ -239,6 +239,18 @@ func test_reader_known_only_after_one_second() -> void:
 	sim.free_all()
 
 
+## 내닫기를 아끼는 손 (dashsave): dashfirst와 내닫아 치기 칸만 다르다 (가득 찼을 때만).
+func test_dashsave_is_dashfirst_keeping_dashes() -> void:
+	assert_bool(BotProfile.has("dashsave")).is_true()
+	var s := BotProfile.of("dashsave")
+	var d := BotProfile.of("dashfirst")
+	for k: String in d:
+		if k != "dash_atk":
+			assert_that(s[k]).override_failure_message(k).is_equal(d[k])
+	assert_str(s["dash_atk"]).is_equal("full")
+	assert_str(d["dash_atk"]).is_equal("spam")
+
+
 ## astra 3차: 답 물체·군기로 걷는 동안에는 내닫아 치기(공격용 내닫기)를 하지 않는다. 서서 치는 동안과 평소에는 한다.
 func test_no_dash_attack_while_walking_to_answer() -> void:
 	assert_bool(BotDecision.may_dash_attack(false, true, false)).is_false()  # 답 물체로 걷는 중

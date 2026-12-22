@@ -76,14 +76,24 @@ const HANDS := {
 		"counter": 1.0, "counter_delay": [0.20, 0.35], "charge": true, "answer": "after_fail", "cards": "random"},
 }
 
+## 내닫기를 아끼는 손 (dashsave, 메인 12-23) = dashfirst와 모두 같고 내닫아 치기만 '가득 찼을 때만' — 피할 내닫기를 남긴다.
+## '숙련자'가 아니다: dashfirst(헤픈 끝)와 나란히 두어 대장이 내닫기 낭비를 얼마나 벌하는지 본다 (player_panel.md 21절).
+static func _dashsave() -> Dictionary:
+	var d: Dictionary = (HANDS["dashfirst"] as Dictionary).duplicate(true)
+	d["dash_atk"] = "full"
+	return d
+
+
 ## 실력 차례 (상식 시험 1: 끝 체력이 이 차례로 내려가야 한다). machine은 good 위, dashfirst는 human과 같은 실력대 (버릇만 다름).
 const SKILL_ORDER := ["good", "human", "sloppy", "mash"]
 
 
 ## 이름 → 칸 (모르는 이름은 human). 돌려준 사전은 고쳐도 표에 닿지 않는다.
 static func of(hand: String) -> Dictionary:
+	if hand == "dashsave":
+		return _dashsave()
 	return (HANDS.get(hand, HANDS["human"]) as Dictionary).duplicate(true)
 
 
 static func has(hand: String) -> bool:
-	return HANDS.has(hand)
+	return HANDS.has(hand) or hand == "dashsave"
