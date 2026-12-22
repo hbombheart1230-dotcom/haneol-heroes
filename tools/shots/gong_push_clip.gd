@@ -53,6 +53,8 @@ func _one(_main: Node, e: Enemy, p: Player, _c: SkillCaster, _hand: String) -> D
 	var pushed := 0.0
 	var ring := 0
 	var hp := 0
+	var ring_at := INF
+	var went := false
 	for i in 420:
 		if not is_instance_valid(e) or p.is_dead():
 			break
@@ -61,9 +63,11 @@ func _one(_main: Node, e: Enemy, p: Player, _c: SkillCaster, _hand: String) -> D
 		if e.attack.data == g.follow_up and e.attack.state == EnemyAttack.State.WINDUP:
 			ring += 1
 			if ring == 1:
+				ring_at = EnemyAttack.now_sec()
 				hp = p.health.current
 				pushed = p.global_position.distance_to(e.global_position) - from
-			if dash and ring == 21:
+			if dash and not went and EnemyAttack.now_sec() - ring_at >= 0.35:
+				went = true
 				p.request_dash((p.global_position - e.global_position).normalized())
 		await _shot()
 		if ring > 0 and e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining():
