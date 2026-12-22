@@ -255,3 +255,25 @@ func test_only_the_drum_volley_is_one_shape() -> void:
 	v.drummer.health.kill()
 	b.tick(0.05)
 	assert_bool(b.together).is_false()
+
+
+## 북에 맞추는 줄: 한산·노량 조총 줄 (노량은 북 신호수가 치는 2물결, 메인 12-22). 노량 북 신호수에도 같은 길로 맞는다.
+func test_noryang_line_follows_the_signal_drum() -> void:
+	var line := load("res://data/formations/noryang_gunner_line.tres") as FormationData
+	assert_bool(line.on_drum).is_true()
+	var e := _spawn(load("res://data/enemies/ny_drum_signal.tres") as EnemyData, Vector2(0, -200))
+	var v := e.get_node("DrumVolley") as DrumVolley
+	v.set_physics_process(false)
+	var b := FormationBrain.new(line, sp, Vector2(0, -300), Vector2.DOWN)
+	for i in line.count:
+		b.join(_spawn(line.member, b.slot_point(i)), i)
+	sp.formations.append(b)
+	for i in 400:
+		now += 0.05
+		b.tick(0.05)
+		if b.cycle.phase == FormationCycle.Phase.AIM:
+			break
+	_until(v, 1)
+	b.tick(0.05)
+	assert_bool(_roll(v, b)).is_true()
+	assert_int(_winding(b)).is_equal(line.count)
