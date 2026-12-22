@@ -126,9 +126,11 @@ static func tick(e: Enemy) -> void:
 		_fake(e, d, leg)
 		return
 	var w := float(e.get_meta(OPEN_AT, d.counter_window(e.difficulty_mode) + d.counter_grace))
-	if leg == Leg.REAL and int(e.get_meta(WIN_LEG, -1)) != int(e.get_meta(LEG, 0)) and not e.has_meta(SPENT) and not e.has_meta(FOOLED) \
-			and hasty(strike_in - w, minf(d.hasty_sec, now - float(e.get_meta(FILL_FROM, now)) + strike_in - w - REACT), since_hand(MetaRef.valid(e.target) as Player, now)):
-		_rush(e, d)
+	if leg == Leg.REAL and int(e.get_meta(WIN_LEG, -1)) != int(e.get_meta(LEG, 0)) and not e.has_meta(SPENT) and not e.has_meta(FOOLED):
+		var hero := MetaRef.valid(e.target) as Player
+		var fill := now - float(e.get_meta(FILL_FROM, now)) + strike_in - w  # 이 다리의 띠가 차오르는 길이
+		if hasty(strike_in - w, minf(d.hasty_sec, fill - REACT), since_hand(hero, now)):
+			_rush(e, d)
 	if int(e.get_meta(WIN_LEG, -1)) != int(e.get_meta(LEG, 0)) and strike_in <= w \
 			and opens(leg, e.has_meta(FOOLED), e.has_meta(SPENT)):
 		_open(e, strike_in)
