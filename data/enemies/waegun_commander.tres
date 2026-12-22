@@ -104,7 +104,7 @@ chain_repeat = true
 commit = SubResource("Commit_combo")
 
 [sub_resource type="Resource" id="Duel_combo2"]
-; 12-22 피할 틈 1장: 첫 타와 같게 (예고 .45 → .90, 회복 .155·틈 .163)
+; 12-22 피할 틈 1장: 예고 .45 → .90, 회복 .155·틈 .40 → .268 (실판 .51 — 2→3타 1.36초 그대로: 큰 마지막 타 앞 숨 고르기, 메인 12-22)
 script = ExtResource("2_attack")
 resource_name = "duel_combo2"
 kind = 3
@@ -123,7 +123,7 @@ bypass_cap = true
 chain_repeat = true
 commit = SubResource("Commit_combo_step")
 follow_up = SubResource("Duel_combo3")
-follow_gap = 0.163
+follow_gap = 0.268
 
 [sub_resource type="Resource" id="Duel_combo1"]
 ; 12-22 피할 틈 1장 (메인 가안): 예고 .45 → .90, 그만큼 타 사이 기다림에서 뺌 (회복 .30 → .155·틈 .40 → .163, 실판 ×2.0·×1.9 = .31) — 타와 타 사이 실제 간격 1.21초 그대로

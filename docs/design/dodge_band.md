@@ -16,4 +16,4 @@
 - 어려움 · 지옥의 손잡이는 예고 길이가 아니라 바닥 예고 숨기기 (늦게 보임 · 몸짓만).
 - 이어치기 규칙은 실제 판 값으로: 타와 타 사이 실제 초 1.0 ~ 1.8 (`test_boss_normal_skills`). 끌린 직후 첫 타는 피할 틈으로 단언 (`test_dodge_band_ch1`).
 
-1장 시험: `tests/test_dodge_band_ch1.gd`. 2·3장은 제안 표만 (`tests/dodge_tune.gd` "prop").
+1장 시험: `tests/test_dodge_band_ch1.gd`. 12-22 결과: 와키 평균 .27 (3연 베기 빠른 칼 맛), 갈로한 평균 .18 = **1장에서 가장 빠듯** (기마 빠른 수 맛), 둘 다 메인이 받아들임. 2·3장은 제안 표만 (`tests/dodge_tune.gd` "prop").
