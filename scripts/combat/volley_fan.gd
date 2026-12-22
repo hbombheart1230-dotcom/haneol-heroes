@@ -78,27 +78,37 @@ static func paint(line: Array, layer: Node2D, wash: InkBatch, rim: InkBatch, k: 
 	for i in n:
 		var a: Array = rows[i]
 		var b: Array = rows[i + 1]
+		if float(b[0]) <= float(f["front"]):
+			continue  # 사수들 사이는 비운다 (무릎 꿇은 줄이 보이게)
 		var a0 := base + dir * float(a[0])
 		var b0 := base + dir * float(b[0])
 		var q := PackedVector2Array([a0 + side * float(a[1]), b0 + side * float(b[1]), b0 + side * float(b[2]), a0 + side * float(a[2])])
-		if float(b[0]) > float(f["front"]):  # 사수들 사이는 채우지 않는다 (무릎 꿇은 줄이 보이게), 가장자리만
-			var v0 := g.position.y + g.size.y * float(i) / n
-			var v1 := g.position.y + g.size.y * float(i + 1) / n
-			wash.tex_quad(q, PackedColorArray([fill, fill, fill, fill]),
-				PackedVector2Array([Vector2(g.position.x, v0), Vector2(g.position.x, v1), Vector2(g.end.x, v1), Vector2(g.end.x, v0)]))
-		_edge(rim, q[0], q[1], side, o.fan_edge, edge, i, n)
-		_edge(rim, q[3], q[2], side, o.fan_edge, edge, i, n)
+		var out := lerpf(1.0, 0.35, smoothstep(0.7, 1.0, float(i + 1) / n))  # 끝자락은 붓이 마르듯 옅게
+		var c := Color(fill, fill.a * out)
+		var v0 := g.position.y + g.size.y * float(i) / n
+		var v1 := g.position.y + g.size.y * float(i + 1) / n
+		wash.tex_quad(q, PackedColorArray([c, c, c, c]),
+			PackedVector2Array([Vector2(g.position.x, v0), Vector2(g.position.x, v1), Vector2(g.end.x, v1), Vector2(g.end.x, v0)]))
+		var ec := Color(edge, edge.a * out)
+		_edge(rim, q[0], q[1], side, o.fan_edge, ec, i, 3.0)
+		_edge(rim, q[3], q[2], side, o.fan_edge, ec, i, 11.0)
 	return true
 
 
-## 가장자리 한 토막: 한지 밑획 위에 인주 붓 획 (붓 그림 가로로 이어짐).
-static func _edge(b: InkBatch, a: Vector2, z: Vector2, side: Vector2, w: float, col: Color, i: int, n: int) -> void:
-	var u0 := float(i) / n
-	var u1 := float(i + 1) / n
-	for pass_i in 2:
-		var ww := w * (1.7 if pass_i == 0 else 1.0)
-		var c := Color(Ink.PAPER, 0.75 * col.a) if pass_i == 0 else col
-		var h0 := side * ww * 0.5 * (0.75 + 0.5 * TelegraphPaint._wave(i, 3.0, 0.5))
-		var h1 := side * ww * 0.5 * (0.75 + 0.5 * TelegraphPaint._wave(i + 1, 3.0, 0.5))
-		b.tex_quad(PackedVector2Array([a - h0, z - h1, z + h1, a + h0]), PackedColorArray([c, c, c, c]),
-			PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)]))
+## 가장자리 한 토막: 한지 밑획 위에 인주 마른 붓 획 (토막마다 굵기가 출렁이고 군데군데 마름 — RangedTelegraph 조준선과 같은 결).
+static func _edge(b: InkBatch, a: Vector2, z: Vector2, side: Vector2, w: float, col: Color, i: int, seed: float) -> void:
+	var cuts := 3
+	for j in cuts:
+		var m := i * cuts + j
+		var p0 := a.lerp(z, float(j) / cuts)
+		var p1 := a.lerp(z, float(j + 1) / cuts)
+		var dry := 0.25 if TelegraphPaint._wave(m, seed + 31.0, 0.33) < 0.18 else 1.0
+		var h0 := 0.45 + 1.1 * TelegraphPaint._wave(m, seed, 0.5)
+		var h1 := 0.45 + 1.1 * TelegraphPaint._wave(m + 1, seed, 0.5)
+		var u0 := float(m % 24) / 24.0
+		var u1 := u0 + 1.0 / 24.0
+		for under in [true, false]:
+			var ww: float = w * (0.85 if under else 0.5)
+			var c := Color(Ink.PAPER, 0.6 * col.a * dry) if under else Color(col, col.a * dry)
+			b.tex_quad(PackedVector2Array([p0 - side * ww * h0, p1 - side * ww * h1, p1 + side * ww * h1, p0 + side * ww * h0]),
+				PackedColorArray([c, c, c, c]), PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)]))

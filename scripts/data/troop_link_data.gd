@@ -37,8 +37,8 @@ enum Level { NOW, NEW }
 @export var quiet: float = 2.0
 ## 함께 겨눈 줄의 예고를 한 덩어리로 (VolleyFan). 채움 진하기 (처음, 끝), 가장자리 획 굵기 px.
 @export var fan: bool = false
-@export var fan_fill: Vector2 = Vector2(0.14, 0.34)
-@export var fan_edge: float = 9.0
+@export var fan_fill: Vector2 = Vector2(0.26, 0.5)
+@export var fan_edge: float = 11.0
 ## 북이 끊기면 겨눔을 풀고 이 세기로 저마다 흩어졌다 (넉백 px/s) 다시 선다.
 @export var scatter: float = 260.0
 @export var scatter_pose: float = 0.5
