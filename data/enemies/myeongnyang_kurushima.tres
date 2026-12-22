@@ -42,6 +42,7 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
+no_lane_flanks = true
 
 [sub_resource type="Resource" id="K_cone_read_level"]
 script = ExtResource("lvl")
@@ -83,6 +84,7 @@ recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
 level_up = SubResource("K_cone_read_level")
+no_lane_flanks = true
 
 [sub_resource type="Resource" id="K_cannon_marks"]
 script = ExtResource("9_mark")

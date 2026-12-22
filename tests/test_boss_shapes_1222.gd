@@ -110,3 +110,50 @@ func test_kurushima_blade_after_hook_is_a_thrust_and_lone_blade_a_half_circle() 
 	assert_bool(EnemyAttackHit.contains(at, Vector2(-5.0, 200.0))).is_false()
 	assert_bool(EnemyAttackHit.contains(at, Vector2(275.0, 0.0))).is_true()
 	assert_bool(EnemyAttackHit.contains(at, Vector2(285.0, 0.0))).is_false()
+
+
+## 우두머리가 쓸 수 있는 줄 공격 (돌진·찌르기): 바탕·단계·지옥·뽑기, 이어치기·피함 읽기까지.
+static func _lines(d: EnemyData) -> Array[EnemyAttackData]:
+	var lists: Array = [d.patterns]
+	for ph in d.phases:
+		lists.append((ph as BossPhaseData).patterns)
+	if d.boss_feel.extra_phase:
+		lists.append(d.boss_feel.extra_phase.patterns)
+	if d.boss_feel.draw_pool:
+		lists.append(d.boss_feel.draw_pool.skills)
+	var seen: Array[EnemyAttackData] = []
+	var todo: Array = []
+	for l in lists:
+		todo.append_array(l)
+	while not todo.is_empty():
+		var a: EnemyAttackData = todo.pop_back()
+		if a == null or seen.has(a):
+			continue
+		seen.append(a)
+		todo.append(a.follow_up)
+		if a.level_up:
+			todo.append_array(a.level_up.follow_by_level)
+	return seen.filter(func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.CHARGE or a.kind == EnemyAttackData.Kind.THRUST)
+
+
+## 바꾼 좁은 띠에는 빠질 길 막기(lane_flanks, 양옆 320 띠)가 안 붙는다 — 사용자가 고른 것은 좁은 띠 (12-22 리드).
+## 원래 줄 공격은 그대로 붙는다. 묵포공·구루시마는 원래 줄 공격이 없다 (줄 공격 = 바꾼 띠뿐).
+func test_new_bands_get_no_lane_flanks_old_lines_keep_them() -> void:
+	var want_old := {"mukpodo_squirrel": 0, "boss_general": 1, "myeongnyang_kurushima": 0}
+	for id: String in want_old:
+		var d := _boss(id)
+		assert_object(d.boss_feel.lane_flanks).override_failure_message(id).is_not_null()
+		var olds := 0
+		var news := 0
+		for a: EnemyAttackData in _lines(d):
+			if a.no_lane_flanks:
+				news += 1
+				assert_object(BossMark.flanks_for(d.boss_feel, a)).override_failure_message("%s 새 띠" % id).is_null()
+			else:
+				olds += 1
+				assert_object(BossMark.flanks_for(d.boss_feel, a)).override_failure_message("%s 원래 줄" % id).is_same(d.boss_feel.lane_flanks)
+		assert_int(news).override_failure_message(id).is_greater(0)
+		if want_old[id] > 0:
+			assert_int(olds).override_failure_message(id).is_greater_equal(want_old[id])
+		else:
+			assert_int(olds).override_failure_message(id).is_equal(0)

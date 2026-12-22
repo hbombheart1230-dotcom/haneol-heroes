@@ -60,6 +60,7 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_heavy"
+no_lane_flanks = true
 
 [sub_resource type="Resource" id="Q_claw_read_level"]
 script = ExtResource("lvl")
@@ -83,6 +84,7 @@ momentum_big = true
 bypass_cap = true
 strike_sfx = &"e_heavy"
 level_up = SubResource("Q_claw_read_level")
+no_lane_flanks = true
 
 [sub_resource type="Resource" id="Q_claw"]
 script = ExtResource("2_attack")
@@ -123,6 +125,7 @@ strike_sfx = &"e_heavy"
 chain_repeat = true
 follow_up = SubResource("Q_claw_b")
 follow_gap = 0.5
+no_lane_flanks = true
 
 [sub_resource type="Resource" id="Q_fold"]
 script = ExtResource("2_attack")
