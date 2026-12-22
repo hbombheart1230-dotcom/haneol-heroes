@@ -39,8 +39,12 @@ extends SkillDef
 @export_group("갈래 간판 · 검기 폭풍 (칼 갈래 6장, 사용자 12-13 '추천' 2)")
 ## 0보다 크면 해룡참마다 반격의 사방 검기(CounterSlashSkill.blades)를 이 수만큼 쏜다 (검기 피해·그림은 반격 데이터).
 @export var finish_blades: int = 0
-## 이어 베기 사이 최소 간격 (물리 틱): 노도 메아리 같은 다시 쓰기가 한 번 더 내지 않게.
+## 이어 베기·검기 폭풍 사이 최소 간격 (FinisherOnce): 노도 메아리 같은 다시 쓰기가 한 번 더 내지 않게.
+## 게임은 물리 틱 45 (예전 그대로), 결정 시계가 있는 시뮬·시험은 0.75초 (= 60틱의 45).
 const FOLLOW_GAP_FRAMES := 45
+const FOLLOW_GAP := 0.75
+const STORM_KEY := &"yi_storm_at"
+const FOLLOW_KEY := &"yi_follow_at"
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -57,10 +61,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 func storm_blades(ctx: SkillContext) -> int:
 	if finish_blades <= 0 or ctx == null or ctx.player == null or ctx.player.hero == null or ctx.player.hero.kit == null:
 		return 0
-	var now := Engine.get_physics_frames()  # 한 마무리에 한 번 (노도 메아리가 해룡참을 다시 써도 두 번 안 나감, 검토 12-13)
-	if ctx.player.has_meta(&"yi_storm_frame") and now - int(ctx.player.get_meta(&"yi_storm_frame")) < FOLLOW_GAP_FRAMES:
+	if not FinisherOnce.open(ctx.player, STORM_KEY, FOLLOW_GAP, FOLLOW_GAP_FRAMES):  # 한 마무리에 한 번 (노도 메아리가 해룡참을 다시 써도 두 번 안 나감, 검토 12-13)
 		return 0
-	ctx.player.set_meta(&"yi_storm_frame", now)
 	var caster := ctx.player.get_node_or_null("SkillCaster") as SkillCaster if ctx.player.is_inside_tree() else null
 	var c := caster.def_of(SkillCaster.Slot.COUNTER) as CounterSlashSkill if caster else ctx.player.hero.kit.counter as CounterSlashSkill
 	if c == null:
@@ -77,10 +79,8 @@ func counter_follow(ctx: SkillContext) -> bool:
 	var c := caster.def_of(SkillCaster.Slot.COUNTER) as CounterSlashSkill if caster else null
 	if c == null or c.cone_deg <= 0.0:
 		return false
-	var now := Engine.get_physics_frames()  # 한 번의 마무리에 한 번 (노도 메아리가 해룡참을 다시 써도 이어 베기는 두 번 안 나감, 검토 12-08)
-	if ctx.player.has_meta(&"yi_follow_frame") and now - int(ctx.player.get_meta(&"yi_follow_frame")) < FOLLOW_GAP_FRAMES:
+	if not FinisherOnce.open(ctx.player, FOLLOW_KEY, FOLLOW_GAP, FOLLOW_GAP_FRAMES):  # 한 번의 마무리에 한 번 (노도 메아리가 해룡참을 다시 써도 이어 베기는 두 번 안 나감, 검토 12-08)
 		return false
-	ctx.player.set_meta(&"yi_follow_frame", now)
 	var ratio := counter_follow_ratio
 	TickDelay.after(ctx.player, counter_follow_delay, func() -> void:
 		if not (is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead()):
