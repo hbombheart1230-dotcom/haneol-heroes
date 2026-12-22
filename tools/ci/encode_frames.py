@@ -73,6 +73,18 @@ def gif(folder, frames, durs, out):
     images[0].save(out, save_all=True, append_images=images[1:], duration=[max(int(d * 1000), 20) for d in durs], loop=0)
 
 
+def real_fps(path, want):
+    """mp4에 실제로 든 장 수·초당 장 수 (찍은 장 수와 다르면 알림 — 25fps로 솎인 것을 60fps로 알던 일, 12-22)."""
+    try:
+        out = subprocess.run([os.environ.get("FFPROBE", "ffprobe"), "-v", "error", "-select_streams", "v:0", "-count_packets",
+                              "-show_entries", "stream=nb_read_packets:format=duration", "-of", "default=nw=1:nk=1", path],
+                             check=True, capture_output=True, text=True).stdout.split()
+        n, secs = int(out[0]), float(out[1])
+    except Exception as e:
+        return " · 실제 fps 못 잼 (%s)" % e
+    return " · 실제 %d장 %.2f초 = %.1ffps%s" % (n, secs, n / max(secs, 0.001), "" if n >= want else " ⚠ 장이 %d개 빠짐" % (want - n))
+
+
 def shrink_gif(path):
     with Image.open(path) as src:
         if src.width <= GIF_W:
@@ -136,7 +148,7 @@ def encode(root, raw_dir, keep, slow):
         except Exception as e:  # 하나가 깨져도 나머지는 만들고, 깨진 것은 원본이 남는다
             failed.append("%s: %s" % (name, e))
             continue
-        done.append("%s: 프레임 %d장 -> %s.mp4 · %s.gif" % (rel, len(frames), name, name))
+        done.append("%s: 프레임 %d장 -> %s.mp4 · %s.gif%s" % (rel, len(frames), name, name, real_fps(base + ".mp4", len(frames))))
         if not keep:
             dest = os.path.join(raw_dir, name)
             os.makedirs(dest, exist_ok=True)
