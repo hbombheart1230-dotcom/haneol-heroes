@@ -140,7 +140,7 @@ func test_flights_and_marks_are_capped() -> void:
 	var v := _drum()
 	var l := TroopLinkLayer.of(sp)
 	for i in 14:
-		var s := _spawn(SOLDIER, Vector2(i * 10.0, -150))
+		var s := _spawn(SOLDIER, Vector2(i * 6.0, -150))
 		s.boost(1.3, 9.0)
 		TroopLink.received(v, s)
 	assert_int(l.count(TroopLinkLayer.Kind.FLY)).is_equal(0)  # 바로 옆이면 날리지 않는다
