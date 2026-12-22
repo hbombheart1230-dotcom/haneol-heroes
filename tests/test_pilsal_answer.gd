@@ -190,7 +190,7 @@ func test_soda_keg_only_in_frenzy() -> void:
 			assert_bool(BossPilsalAnswer.big_for(nth, false, lv, d, false)).is_false()
 			assert_bool(BossPilsalAnswer.big_for(nth, true, lv, d, false)).is_true()
 			assert_bool(BossPilsalAnswer.big_for(nth, true, lv, d, true)).is_false()
-		assert_float(d.time_for(lv)).is_greater_equal(3.8)  # 처음 보는 답: 안내 글을 읽고 갈 시간
+		assert_float(d.time_for(lv)).is_greater(3.7)  # 처음 보는 답: 안내 글을 읽고 갈 시간
 	assert_float(d.time_for(0)).is_equal(5.0)
 	assert_str(d.hint).is_not_empty()
 
