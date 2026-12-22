@@ -59,6 +59,16 @@ func test_oshiwake_second_ripple_in_the_hit_band() -> void:
 	assert_bool(BossElementFx.clears_donut(e.attack_fx, d)).is_true()
 
 
+## 도넛 가운데엔 무대 원소의 바닥 자국도 안 깐다 (거란 무당 방울 울림: 만주 흙 할퀸 자국이 안전한 가운데에 남았다).
+func test_donut_with_shared_ring_clears_center() -> void:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SHOCKWAVE
+	d.ring_inner = 160.0
+	var ring := MoveVfxTable.data().vfx(&"지2")
+	assert_bool(BossElementFx.clears_donut(null, d, ring)).is_true()
+	assert_bool(BossElementFx.clears_donut(null, d, SkillVfxData.new())).is_false()  # 다른 그림의 도넛은 그대로
+
+
 ## 같은 서랍 그림이라도 꽉 찬 원 기술에는 그대로 (북 박자 등은 이번에 안 바꿈).
 func test_full_circles_untouched() -> void:
 	var d := EnemyAttackData.new()

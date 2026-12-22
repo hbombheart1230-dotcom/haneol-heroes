@@ -137,8 +137,8 @@ static func clears_donut(fx: EnemyFxSet, d: EnemyAttackData, drawn: SkillVfxData
 
 
 ## 친 뒤 바닥 자국 (BossElementSet.late, 12-22 효과 볼륨): 바닥 층에 시차를 두고 깔림.
-static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2) -> void:
-	if not on(fx) or d == null or fx.element_set().late == null or clears_donut(fx, d):
+static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2, drawn: SkillVfxData = null) -> void:
+	if not on(fx) or d == null or fx.element_set().late == null or clears_donut(fx, d, drawn):
 		return
 	if d.kind == EnemyAttackData.Kind.PULL:
 		_late_band(fx.element_set(), d, origin, aim)
