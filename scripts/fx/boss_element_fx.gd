@@ -21,8 +21,21 @@ static func gather(e: Enemy, fx: EnemyFxSet, tier: int, size_k: float) -> bool:
 	if f == null or f.fx == null:
 		return false
 	var r := fx.element_set().gather_r * size_k
-	return not ElementStrokeFx.ring(f.fx, fx.element_set().gather, e.global_position, e.attack.aim_dir, r.x, r.y, tier,
-		size_k).is_empty()
+	var out := ElementStrokeFx.ring(f.fx, fx.element_set().gather, e.global_position, e.attack.aim_dir, r.x, r.y, tier, size_k)
+	if fx.element_set().gather_through:
+		spread(out, e.attack)
+	return not out.is_empty()
+
+
+## 모여드는 줄을 예고 끝까지 고르게 나눠 하나씩 (와키 12-22: 예고 처음 0.4초에 몰려 나머지가 멈춰 보였다). 마지막 줄이 치기 전에 다 마른다.
+## 예고가 끊기면(무력화 등) 아직 안 나온 줄은 나오지 않는다.
+static func spread(lines: Array[ElementStrokeFx], a: EnemyAttack) -> void:
+	if lines.size() < 2 or a == null:
+		return
+	var span := maxf(a.windup_left() - lines[0].data.life(), 0.0)
+	for i in lines.size():
+		lines[i].delay = span * i / (lines.size() - 1)
+		lines[i].wait_for = weakref(a)
 
 
 ## 원소 획을 걸었으면 true (부르는 쪽은 그 꼴의 휘두름 그림을 그리지 않는다).
@@ -34,7 +47,7 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 	if s == null or f == null or f.fx == null:
 		return false
 	if d.kind == EnemyAttackData.Kind.CONE:
-		var side := next_side(e)
+		var side := float(d.sweep_side) if d.sweep_side != 0 else next_side(e)
 		return not ElementStrokeFx.cone(f.fx, s, origin, e.attack.aim_dir, d.radius, d.angle_degrees, side, tier,
 			size_k).is_empty()
 	if d.kind == EnemyAttackData.Kind.SHOCKWAVE:

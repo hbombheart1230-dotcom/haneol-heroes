@@ -32,21 +32,12 @@ const WAKI_SWAP := {
 }
 
 
-## 와키 3연 베기: 옛 보라 초승달(본 + 메아리 겹) → 바람 한 획 부채, 크기·시간·색 띠는 원래 그대로.
-func test_waki_slash_to_fan_with_echo() -> void:
+## 와키 3연 베기: 옛 초승달(본 + 메아리 겹)은 뺀다 — 부채 칼바람 한 획만 (12-22 사용자 승인 23, 크게 멈춘 먹 초승달 대신).
+func test_waki_slash_crescent_removed() -> void:
 	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
 	var src: SkillVfxData = fx.strike[3]
 	assert_str(src.decal.resource_path).contains("waki/slash.png")
-	var v := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, src)
-	assert_str(v.decal.resource_path).contains("wind_fan")
-	assert_float(v.decal_size).is_equal(src.decal_size)
-	assert_float(v.decal_time).is_equal(src.decal_time)
-	assert_object(v.ramp).is_same(src.ramp)
-	assert_float(v.paint_sweep).is_greater(0.0)
-	for l in v.stack.layers:
-		if l.decal:
-			assert_str(l.decal.resource_path).not_contains("waki/slash.png")
-	assert_str(src.stack.layers[0].decal.resource_path).contains("waki/slash.png")  # 원본은 그대로
+	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, src)).is_null()
 
 
 ## 새 그림 5~10 (와키): 칼바람 고리·군기 조각·갈고리 띠·물림 → 바람 새 그림 (띠 waki_deep 그대로, 크기·시간 = 원래 × art_size_mul·art_life_mul). 끔이면 원래 그대로.

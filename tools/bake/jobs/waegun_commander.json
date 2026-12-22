@@ -168,6 +168,46 @@
       "strike_i": 4
     },
     {
+      "key": "l1_fan",
+      "from": "res://assets/live3d/waegun_commander/anims/lefthandfanslash.res",
+      "strike_i": 8,
+      "times": [
+        0.0,
+        0.12,
+        0.17,
+        0.21,
+        0.25,
+        0.29,
+        0.34,
+        0.41,
+        0.53,
+        0.9,
+        1.23
+      ],
+      "wind_even": true
+    },
+    {
+      "key": "l1_fan2",
+      "from": "res://assets/live3d/waegun_commander/anims/lefthandfansweep.res",
+      "start": 0.1,
+      "end": 1.6,
+      "strike_i": 8,
+      "times": [
+        0.55,
+        0.62,
+        0.7,
+        0.79,
+        0.87,
+        0.94,
+        1.0,
+        1.05,
+        1.17,
+        1.37,
+        1.6
+      ],
+      "wind_even": true
+    },
+    {
       "key": "l1_slam",
       "src": "Charged_Ground_Slam",
       "from": "res://assets/live3d/waegun_commander/anims/web_chargedgroundslam.res",

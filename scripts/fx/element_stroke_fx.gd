@@ -28,6 +28,8 @@ var phase := 0.0
 var turns_k := 1.0
 ## 둘레를 비울 영웅 (꼬인 줄, data.clear_r > 0일 때). 매 그림마다 지금 자리를 읽는다 (당겨지며 움직임).
 var clear_ref: WeakRef
+## 늦게 나올 줄이 기다리는 공격 (BossElementFx.spread): 예고가 끊기면 나오지 않고 사라진다. null = 안 봄.
+var wait_for: WeakRef
 var _t := 0.0
 
 
@@ -58,6 +60,9 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		if d.fit_edge:
 			fx.width = minf(fx.width, p_radius * 0.5 / maxf(d.grow, 1.0))
 			fx.radius = p_radius - fx.width * maxf(d.grow, 1.0) * 0.5
+		if d.cone_from > 0.0:
+			fx.spiral_in = d.cone_from
+			fx.spiral_out = 1.0
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5
@@ -205,8 +210,19 @@ func profile(u: float) -> float:
 	return lerpf(data.tail_w, 1.0, smoothstep(0.0, 0.35, u)) * lerpf(1.0, data.tip_w, smoothstep(0.7, 1.0, u))
 
 
+## 기다리던 예고가 끊겼나 (아직 안 나온 줄만).
+func called_off() -> bool:
+	if wait_for == null or age() >= 0.0:
+		return false
+	var a := wait_for.get_ref() as EnemyAttack
+	return a == null or a.state != EnemyAttack.State.WINDUP
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	if called_off():
+		queue_free()
+		return
 	var m := material as ShaderMaterial
 	if m:
 		var e := clampf((age() - data.draw_on - data.hold) / maxf(data.dry, 0.001), 0.0, 1.0)

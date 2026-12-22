@@ -50,6 +50,8 @@ static func clip_time(e: Enemy, clip: Dictionary) -> float:
 	var k := BossMotion.weight(e)
 	if a.state == EnemyAttack.State.RECOVER:
 		return time_at(times, recover_index(times, s, a.recover_ratio(), k))
+	if bool(clip.get("wind_even", false)):  # 버팀 없이 끝까지 이어지는 예고 (와키 부채가 바람을 모음, 12-22): 빠르기는 times 간격으로
+		k = 0.0
 	return time_at(times, windup_index(times, s, a.strike_progress(), strike_total(a), k, BossCommit.swing_mult(a.data)))
 
 

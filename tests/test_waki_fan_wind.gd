@@ -1,0 +1,103 @@
+extends GdUnitTestSuite
+## 와키 부채 칼바람 (12-22 사용자 승인, 시험판 23): 3연 베기를 왼손 부채로 휘두르고, 바람 한 획이 부채 끝에서 나와 판정 부채를 쓸고 사라진다.
+## 판정·박자·예고 값은 그대로 (test_dodge_band_ch1·test_boss_grade_waki가 지킴).
+
+const FANS := ["l1_fan", "l1_fan2"]
+
+
+func _combo() -> Array[EnemyAttackData]:
+	var e := load("res://data/enemies/waegun_commander.tres") as EnemyData
+	for p: EnemyAttackData in e.patterns:
+		if p and p.resource_name == "duel_combo1":
+			return [p, p.follow_up, p.follow_up.follow_up]
+	return []
+
+
+func _live() -> Live3DHeroData:
+	return load("res://data/live3d/waegun_commander.tres") as Live3DHeroData
+
+
+func _tip_x(skel: Skeleton3D, anim: Animation, t: float) -> float:
+	var g := {}
+	for i in skel.get_bone_count():
+		var l := skel.get_bone_rest(i)
+		var r := anim.find_track(NodePath("%s:%s" % [_live().skeleton_path, skel.get_bone_name(i)]), Animation.TYPE_ROTATION_3D)
+		if r >= 0:
+			l.basis = Basis(anim.rotation_track_interpolate(r, t))
+		var par := skel.get_bone_parent(i)
+		g[i] = l if par < 0 else (g[par] as Transform3D) * l
+	return ((g[skel.find_bone("LeftHand")] as Transform3D) * Vector3(-0.19, 46.96, 1.46)).x
+
+
+## 세 타 모두 부채 동작, 쓸리는 쪽 = 부채가 실제로 지나가는 쪽 (모델 왼쪽 = +x).
+func test_combo_swings_fan_and_stroke_follows_hand() -> void:
+	var c := _combo()
+	assert_int(c.size()).is_equal(3)
+	var model: Node = auto_free((load(_live().model_path) as PackedScene).instantiate())
+	var skel := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	for d in c:
+		assert_bool(FANS.has(String(d.live_anim))).is_true()
+		var clip := _live().clip(String(d.live_anim))
+		var at := float(clip["times"][int(clip["strike_i"])])
+		var anim := load(String(clip["file"])) as Animation
+		var moved := _tip_x(skel, anim, at + 0.05) - _tip_x(skel, anim, at - 0.05)
+		assert_float(signf(moved)).override_failure_message(d.resource_name).is_equal(-float(d.sweep_side))
+
+
+## 예고 내내 부채가 움직인다: 버팀 없이 곧게 이어지고 (wind_even), 칸 시각은 늘 앞으로.
+func test_windup_never_holds() -> void:
+	for k: String in FANS:
+		var clip := _live().clip(k)
+		assert_bool(bool(clip.get("wind_even", false))).is_true()
+		var times: Array = clip["times"]
+		var s := int(clip["strike_i"])
+		var last := -1.0
+		for i in 19:
+			var t := LiveAttackMotion.time_at(times, LiveAttackMotion.windup_index(times, s, i / 18.0, 0.9, 0.0))
+			assert_float(t).override_failure_message("%s %d" % [k, i]).is_greater(last)
+			last = t
+		assert_float(last).is_equal_approx(float(times[s]), 0.001)
+
+
+## 바람 획: 0.35초 안, 바깥 끝 = 판정 끝을 안 넘고, 몸 가까이(부채)에서 시작.
+func test_stroke_from_fan_to_hit_edge() -> void:
+	var s := (load("res://data/vfx/element/waki_wind.tres") as BossElementSet).cone
+	assert_float(s.life() - s.start_age()).is_less_equal(0.35)
+	var parent: Node2D = auto_free(Node2D.new())
+	add_child(parent)
+	for d in _combo():
+		var fx := ElementStrokeFx.cone(parent, s, Vector2.ZERO, Vector2.DOWN, d.radius, d.angle_degrees, float(d.sweep_side), 3)
+		assert_int(fx.size()).is_equal(1)
+		assert_float(fx[0].point(0.0).length()).is_less(d.radius * 0.5)
+		for i in 11:
+			assert_float(fx[0].point(i / 10.0).length() + fx[0].width * s.grow * 0.5).is_less_equal(d.radius + 0.5)
+		# 아래를 볼 때 적의 왼쪽 = 화면 오른쪽: 1이면 거기서 시작
+		assert_float(signf(fx[0].point(0.0).x)).is_equal(float(d.sweep_side))
+
+
+## 모여드는 바람: 예고 끝까지 하나씩, 마지막 줄도 치기 전에 마르고, 예고가 끊기면 남은 줄은 안 나온다.
+func test_gather_runs_through_windup() -> void:
+	var el := load("res://data/vfx/element/waki_wind.tres") as BossElementSet
+	assert_bool(el.gather_through).is_true()
+	var parent: Node2D = auto_free(Node2D.new())
+	add_child(parent)
+	var lines := ElementStrokeFx.ring(parent, el.gather, Vector2.ZERO, Vector2.DOWN, 190.0, 45.0, 3)
+	var a := EnemyAttack.new()
+	a.state = EnemyAttack.State.WINDUP
+	a._windup_total = 0.9
+	a._timer = 0.9
+	BossElementFx.spread(lines, a)
+	assert_float(lines[0].delay).is_equal(0.0)
+	assert_float(lines[-1].delay).is_greater(0.4)
+	assert_float(lines[-1].delay + el.gather.life()).is_less_equal(0.901)
+	assert_bool(lines[-1].called_off()).is_false()
+	a.state = EnemyAttack.State.READY
+	assert_bool(lines[-1].called_off()).is_true()
+
+
+## 3연 베기의 띠는 왼손 부채, 다른 기술은 처음 손.
+func test_trail_moves_to_fan_hand() -> void:
+	var c: Dictionary = (load(BladeTrailFx.PATH) as BladeTrailData).enemies["waegun_commander"]
+	for k: String in FANS:
+		assert_str(String(c["hands"][k]["bone"])).is_equal("LeftHand")
+	assert_str(String(c["bone"])).is_equal("RightHand")
