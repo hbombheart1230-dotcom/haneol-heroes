@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 전체판 잠금을 켠 상태(enforcing)에서 세 곳 — 전장 칸·원정 단추·난이도 단추 — 무료 이용자가 누를 때 (메인 12-07 (가)):
-##  ① 열림 조건을 아직 못 채운 곳 → 여는 조건 글 (구매 창 없음)
+##  ① 열림 조건을 아직 못 채운 잠긴 전장 칸 → 여는 조건 글 (구매 창 없음). 원정·난이도 단추는 조건 전에도 창 + 조건 (사용자 12-22)
 ##  ② 조건은 채웠지만 사야 하는 곳 → 구매 창 ("구매 안내는 다음 단계가 열릴 차례에")
 ## 한국어·영어 둘 다: 영어면 알림·구매 창 글에 한글이 남지 않는다 (Codex 18.3: 구매 화면 글).
 
@@ -58,7 +58,18 @@ func _select(hero: HeroData, cleared: Dictionary) -> StageSelect:
 	return sel
 
 
-## ① 조건 글: 구매 창이 안 뜨고 알림 줄에 조건. ② 구매 창: 뜨고 까닭 줄이 있다. 영어면 둘 다 한글 없음.
+## 조건 전 원정·난이도 (사용자 12-22 "보통을 깨야 어려움할수 있다 하지만 구매는 할수있게"): 구매 창 + 조건 글.
+func _asks_waiting(sel: StageSelect, what: String, english: bool) -> void:
+	var panel := sel.purchase_panel
+	assert_bool(panel.visible).override_failure_message("%s: no purchase panel" % what).is_true()
+	assert_str(panel.condition).override_failure_message("%s: no condition" % what).is_not_empty()
+	if english:
+		for line in [panel.reason, panel.condition, panel.price_line()]:
+			assert_object(RegEx.create_from_string(HANGUL).search(line)).override_failure_message("%s: %s" % [what, line]).is_null()
+	panel.close()
+
+
+## ① 조건 글 (잠긴 전장 칸): 구매 창이 안 뜨고 알림 줄에 조건. ② 구매 창: 뜨고 까닭 줄이 있다. 영어면 둘 다 한글 없음.
 func _says(sel: StageSelect, what: String, english: bool) -> void:
 	assert_bool(sel.purchase_panel.visible).override_failure_message("%s: purchase panel" % what).is_false()
 	assert_str(sel.notice).override_failure_message("%s: no reason" % what).is_not_empty()
@@ -93,7 +104,7 @@ func _all_three(english: bool) -> void:
 	# 원정 단추: 순신
 	sel = _select(yi, {})
 	assert_bool(sel.press(-2)).is_false()
-	_says(sel, "expedition before 1장", english)
+	_asks_waiting(sel, "expedition before 1장", english)
 	assert_str(sel.progress.expedition_reason(yi)).is_not_equal(Loc.t(FullUnlock.LOCK_LABEL))  # 조건 글이 먼저
 	sel = _select(yi, {"yi_sun_sin": PackedStringArray([yi0])})
 	assert_bool(sel.press(-2)).is_false()
@@ -103,7 +114,7 @@ func _all_three(english: bool) -> void:
 	sel = _select(yi, {})
 	sel.notice = ""
 	sel.press(-4)
-	_says(sel, "difficulty before 보통", english)
+	_asks_waiting(sel, "difficulty before 보통", english)
 	DifficultyUnlock.mark(yi.id, 0, StringName(yi0))
 	sel = _select(yi, {"yi_sun_sin": PackedStringArray([yi0])})
 	sel.press(-4)
