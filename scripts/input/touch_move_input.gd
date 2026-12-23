@@ -26,6 +26,9 @@ var walk_push_radius: float = 0.0
 var onset_judge: bool = false
 var onset_lookback: float = 0.13
 var onset_ratio: float = 0.3
+## 멈췄다 튕기기의 속도 기준은 이 배수 아래로 내리지 않는다 (아주 민감 0.65는 거리만). 튕김은 짧아도 빠르고, 천천히 밀기는 길어도 느리다:
+## 시작점부터 잰 빠르기로 보므로 짧은 튕김(45px)은 그대로 되고, 느린 밀기(약 500px/s)가 내닫기로 새지 않는다. 0이면 끔.
+var rest_speed_floor: float = 0.0
 ## 플릭 판정: 최근 flick_window 초 안의 이동 거리·속도. 손가락 상태에 따라 기준이 다르다
 ## (실기기 피드백: "처음 터치 후 튕기기는 잘 안 되고, 이동 중 방향 전환은 너무 쉽게 대시된다").
 var flick_window: float = 0.10
@@ -314,8 +317,12 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	# 직전 구간 속도 (실제 이동 경로 길이 기준: 방향을 꺾어도 작아지지 않음).
 	var prev_speed := _speed_before(base)
 	var rest_prev := prev_speed
+	var rest_pace := speed
 	if onset_judge:  # 튕김이 0.1초보다 길면 제 앞부분이 직전 속도로 세어진다: 멈춰 있다가 움직이기 시작한 때 앞을 본다
-		rest_prev = minf(prev_speed, _speed_before(TouchTrail.point_at(_samples, FlickOnset.find(_samples, delta / dist, time, onset_lookback, 0.0, rest_speed))))
+		var began := TouchTrail.point_at(_samples, FlickOnset.find(_samples, delta / dist, time, onset_lookback, 0.0, rest_speed))
+		rest_prev = minf(prev_speed, _speed_before(began))
+		if time - float(began[0]) >= 0.03:
+			rest_pace = maxf(speed, _current.distance_to(began[1]) / (time - float(began[0])))  # 멈춰 있던 앞부분을 뺀 빠르기
 	var turned := time - _last_flick_time <= chain_window and (delta / dist).dot(_last_flick_dir) < chain_max_dot
 	var retouch := _retouch_chain and time - _last_flick_time <= retouch_chain_window + 0.3
 	var chained := (turned or retouch) and not aiming
@@ -347,7 +354,9 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 		need_speed = chain_min_speed
 	var scale := flick_scale if easy and not chained else move_flick_scale  # 멈췄다 튕기기만 flick_scale (easy는 조준 중 아님)
 	need_dist *= scale
-	need_speed *= scale
+	need_speed *= maxf(scale, rest_speed_floor) if easy and not chained else scale
+	if easy and not chained:
+		speed = rest_pace
 	var check := {"dist": dist, "speed": speed, "need": need_speed, "prev": prev_speed, "result": ""}
 	var reason := ""
 	if dist < need_dist:

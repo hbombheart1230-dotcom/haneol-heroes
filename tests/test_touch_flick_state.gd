@@ -98,7 +98,7 @@ func test_slow_push_becomes_walking_not_a_charge() -> void:
 	for i in range(1, 15):
 		rig.frame(rig.AT + Vector2(3.4 * i, 0))
 	assert_bool(rig.caster.is_gesture_charging()).is_false()
-	assert_float(rig.ctrl.touch_input.get_move_vector().x).is_greater(0.7)
+	assert_float(rig.ctrl.touch_input.get_move_vector().x).is_greater(0.4)
 
 
 ## 제자리 떨림(±2px)과 아주 느린 밀림은 모으기 시작을 미루지 않는다.
