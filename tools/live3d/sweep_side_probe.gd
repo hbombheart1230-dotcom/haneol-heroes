@@ -18,6 +18,10 @@ func _initialize() -> void:
 		while n != model and n is Node3D:
 			xf = (n as Node3D).transform * xf
 			n = n.get_parent()
+		var hp := "res://data/heroes/%s.tres" % id
+		var sheet: SpriteSheetSet = (load(hp) as HeroData).sprite_sheet if ResourceLoader.exists(hp) else null
+		if sheet == null:
+			_bones(id, sk)
 		for c in d.clips:
 			var times: Array = c.get("times", [])
 			var file := String(c.get("file", ""))
@@ -25,6 +29,10 @@ func _initialize() -> void:
 				continue
 			var s := int(c.get("strike_i", 4 if times.size() >= 6 else times.size() - 2))
 			var t := float(times[s])
+			if sheet:  # 영웅: 시트의 맞닿는 칸 (3D 구간도 같은 칸 시각표)
+				if not sheet.has_anim(String(c["key"])):
+					continue
+				t = float(times[mini(sheet.strike_frame(String(c["key"])), times.size() - 1)])
 			var anim := load(file) as Animation
 			var line := "SWEEP %s %s strike %.2f" % [id, c["key"], t]
 			for hand in ["RightHand", "LeftHand"]:
@@ -38,3 +46,34 @@ func _initialize() -> void:
 			print(line)
 		model.free()
 	quit()
+
+
+## 맞은 몸을 돌릴 뼈가 있나 (Live3DBodyBend): 척추 셋·목·머리와, 척추 아래에 묶인 살갗 몫 (작으면 돌려도 안 보인다).
+static func _bones(id: String, sk: Skeleton3D) -> void:
+	var have := PackedStringArray()
+	for b in ["Hips", "Spine02", "Spine01", "Spine", "neck", "Head"]:
+		if sk.find_bone(b) >= 0:
+			have.append(b)
+	var root := sk.find_bone("Spine02")
+	var up := 0.0
+	var all := 0.0
+	for m: MeshInstance3D in sk.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null or m.skin == null:
+			continue
+		for si in m.mesh.get_surface_count():
+			var arr := m.mesh.surface_get_arrays(si)
+			var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+			var w: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+			for i in range(0, bones.size(), 7):
+				if w[i] <= 0.0:
+					continue
+				var b := m.skin.get_bind_bone(bones[i])
+				if b < 0:
+					b = sk.find_bone(m.skin.get_bind_name(bones[i]))
+				all += w[i]
+				while b >= 0:
+					if b == root:
+						up += w[i]
+						break
+					b = sk.get_bone_parent(b)
+	print("BONES %s %s skin_above_waist %.2f of %d bones" % [id, " ".join(have), up / maxf(all, 0.001), sk.get_bone_count()])
