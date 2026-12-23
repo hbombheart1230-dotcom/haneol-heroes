@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="StageTheme" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="StageTheme" load_steps=16 format=3]
 
 ; 끝없는 싸움 무대 (docs/design/survival_modes.md, 사용자 12-22 "말 그대로 무한, 막 조합해서 뺑뺑이, 죽을 때까지").
 ; 4800² 넓은 벌판 하나: 있는 바닥 결(steppe_grass)을 1024px 칸으로 되풀이 (새 그림은 재기 뒤, Codex image_gen).
+; 길잡이: 네 영웅 전장의 흔적(깃발·창·수레·바위·용 깃발·화로·석등·부러진 기둥)을 드문드문 (있는 그림, 화면 한 장에 하나꼴 아래, 막지 않음 — 12-23).
 ; 졸병 = 네 영웅 장의 모든 졸병을 바퀴마다 섞어 뽑음 (SurvivalData.pool; 무대 spawn_table은 재기 판 상한 고정용 기본 졸병 하나).
 ; 영웅 캠페인에 넣지 않아 게임 고르기 화면엔 안 나온다.
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
@@ -9,6 +10,15 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 [ext_resource type="Texture2D" path="res://assets/textures/grain/steppe_grass.png" id="t_floor"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="g12"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/flags.png" id="p_flags"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/spears.png" id="p_spears"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/cart.png" id="p_cart"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/rocks_big.png" id="p_rocks"]
+[ext_resource type="Texture2D" path="res://assets/props/hansan/banner_dragon.png" id="p_banner"]
+[ext_resource type="Texture2D" path="res://assets/props/common/brazier.png" id="p_brazier"]
+[ext_resource type="Texture2D" path="res://assets/props/gyeongbokgung/stone_lantern.png" id="p_lantern"]
+[ext_resource type="Texture2D" path="res://assets/props/gyeongbokgung/pillar_broken.png" id="p_pillar"]
+[ext_resource type="Texture2D" path="res://assets/props/chochungdo/rock_a.png" id="p_rock_a"]
 
 [sub_resource type="Resource" id="Surv"]
 script = ExtResource("2_surv")
@@ -38,6 +48,7 @@ floor_tile_px = 1024.0
 walk_area = PackedVector2Array(-1650, -2300, 1650, -2300, 2300, -1650, 2300, 1650, 1650, 2300, -1650, 2300, -2300, 1650, -2300, -1650)
 grass_per_mpx = 4.0
 rock_per_mpx = 1.0
-picture_props_per_mpx = 0.0
+prop_textures = Array[Texture2D]([ExtResource("p_flags"), ExtResource("p_spears"), ExtResource("p_cart"), ExtResource("p_rocks"), ExtResource("p_banner"), ExtResource("p_brazier"), ExtResource("p_lantern"), ExtResource("p_pillar"), ExtResource("p_rock_a")])
+picture_props_per_mpx = 0.5
 clear_radius = 300.0
 seed = 4800
