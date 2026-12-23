@@ -90,6 +90,8 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + win)
 	if d.stand_still:
 		e.set_meta(STAND, true)
+	if d.fire_run_time > 0.0:
+		FuseBlast.relight(e)  # 불이 달려가 터뜨릴 통이 늘 있게 (소다)
 	if not d.no_escape:
 		PilsalRange.start(e)  # 실제 범위 예고 (영웅을 따라다님)
 	PilsalHindranceRun.start(e)  # 원소 길막기 (구루시마 태풍 12-22, 없으면 그대로)

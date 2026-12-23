@@ -264,6 +264,7 @@ func reflect_need(level: int) -> int:
 @export var lure_stuck: float = 0.75
 ## 0보다 크면: 박힌 뒤 이 초 안에 대숲을 손으로 한 번 쳐야 (lure_cut_px 안) 대나무가 lure_fall_time초에 쓰러져 덮치고 기꺾 (사용자 12-23 '당위성').
 ## 안 치면 낫을 빼고 이어 싸운다 (기꺾도 벌도 없음). 0 = 박히면 곧 기꺾.
+## (답 창 + 덤 0.6 + lure_dash + 이것 + lure_fall_time은 BossBigBeat가 못 시작한 필살을 접는 답 창 + max_wait(4초)보다 짧아야 한다.)
 @export var lure_cut_time: float = 0.0
 @export var lure_cut_px: float = 230.0
 @export var lure_fall_time: float = 0.65
