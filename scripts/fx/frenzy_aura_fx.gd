@@ -21,7 +21,7 @@ const GIANT_STRENGTH := 0.85
 const GIANT_JAG := 0.85
 const GIANT_FLOW := 1.5
 ## 윤곽에서 솟는 거리 (몸 키의 몫: 사람, 거인), 칸 너비 (스프라이트 칸의 몫)와 그 상한(세계 px, 세로 화면 너비 660쯤).
-const REACH := Vector2(0.72, 0.5)
+const REACH := Vector2(0.95, 0.6)
 const WIDE := 1.2
 const MAX_W := 560.0
 ## 끌림: 움직이는 빠르기 × 이 초만큼 끝이 뒤로 휜다 (솟는 거리의 TRAIL_MAX까지), 따라가는 빠르기(1/초 — 두세 틀 늦게).
@@ -226,7 +226,7 @@ func _follow(delta: float) -> void:
 	_root_mat.set_shader_parameter("my", _uv(inv * Vector2(0, _rect.size.y), ts, sp) - o)
 	_root_mat.set_shader_parameter("trail", _trail / _rect.size)
 	var foot_y := -_rect.position.y / _rect.size.y
-	_root_mat.set_shader_parameter("foot", Vector3(0.5, foot_y, _body.x * 0.85 / _rect.size.x))
+	_root_mat.set_shader_parameter("foot", Vector3(0.5, foot_y, _body.x * 0.7 / _rect.size.x))
 	for m in _mats:
 		m.set_shader_parameter("trail", _trail / _rect.size)
 		m.set_shader_parameter("torso", Vector3(foot_y - _body.y / _rect.size.y, foot_y, 0.5))

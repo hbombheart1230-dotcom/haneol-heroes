@@ -41,22 +41,22 @@ float hash(vec2 p) {
 void fragment() {
 	float t = seconds * flow;
 	vec2 p = UV * span;
-	float sway = texture(noise_tex, vec2(p.x * 0.35 + 0.3, p.y * 0.4 + t * 0.35)).r - 0.5;
+	float sway = texture(noise_tex, vec2(p.x * 0.13 + 0.3, p.y * 0.11 + t * 0.3)).r - 0.5;
 	vec2 fd = texture(field, UV).rg;
 	if (!front) {  // 옆이 곧은 금으로 서지 않게 가장자리를 흔든다 (뿌리는 제자리)
 		float loose = smoothstep(0.98, 0.7, fd.x);
-		fd = texture(field, UV + vec2(sway * 0.42 / span.x, 0.0) * loose).rg;
+		fd = texture(field, UV + vec2(sway * 0.55 / span.x, 0.0) * loose).rg;
 	}
 	float f = fd.x;
 	if (f < 0.012 || (front && fd.y < 0.3)) {
 		COLOR = vec4(0.0);
 	} else {
 		float s = 1.0 - f;
-		float x = p.x - trail.x * span.x * s * s * 0.8 + sway * 0.3 * smoothstep(0.05, 0.8, s) - lean * s * s * 0.5;
+		float x = p.x - trail.x * span.x * s * s * 0.8 + sway * 0.65 * smoothstep(0.05, 0.9, s) - lean * s * s * 0.5;
 		float k = streak * cells;
-		float fine = texture(noise_tex, vec2(x * 1.1 * k + 0.2, p.y * 0.22 * cells + t * 0.9)).r;
-		float hair = thin ? fine : texture(noise_tex, vec2(x * 0.48 * k + 0.7, p.y * 0.12 * cells + t * 0.55)).r;
-		float lick = texture(noise_tex, vec2(x * 0.9 * cells + 0.1, p.y * 0.42 * cells + t * 0.75)).r;
+		float fine = texture(noise_tex, vec2(x * 1.15 * k + 0.2, p.y * 0.067 * cells + t * 0.95)).r;
+		float hair = thin ? fine : texture(noise_tex, vec2(x * 0.41 * k + 0.7, p.y * 0.036 * cells + t * 0.6)).r;
+		float lick = texture(noise_tex, vec2(x * 0.68 * cells + 0.1, p.y * 0.124 * cells + t * 0.8)).r;
 		float br = mix(fine, hair, 0.55);
 		float wisp = 1.0 - tongue;
 		if (front) {
@@ -69,7 +69,7 @@ void fragment() {
 			COLOR = vec4(mix(main_color.rgb, light_color.rgb, smoothstep(0.62, 0.72, br)),
 				max(line * max(shoulder, hem) * 0.6, wrap * 0.6) * strength * level * smoothstep(0.3, 0.8, fd.y));
 		} else {
-			float top = texture(noise_tex, vec2(x * 0.42 * cells + 0.5, p.y * 0.03 + t * 0.12)).r;
+			float top = texture(noise_tex, vec2(x * 0.42 * cells + 0.5, p.y * 0.012 + t * 0.12)).r;
 			float hold = max(shell, burst * burst);
 			float len = clamp(0.62 + (top - 0.5) * 2.4 * jag + 0.38 * hold, 0.3, 1.05) * mix(rest, 1.0, hold) * mix(0.3, 1.0, level);
 			float e = (len - s) / 0.24 + (lick - 0.5) * 3.2 * tongue * smoothstep(0.05, 0.5, s) * (1.0 - 0.3 * shell) + (br - 0.5) * 1.6;

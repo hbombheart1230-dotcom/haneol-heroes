@@ -57,7 +57,7 @@ void fragment() {
 	}
 	float f = clamp(1.0 - hit, 0.0, 1.0);
 	float up = foot.y - UV.y;  // 발밑 땅에서 솟는 짧은 줄기 (고리·원이 아니라 가로로 스러지는 띠)
-	float g = smoothstep(1.0, 0.25, abs(UV.x - foot.x) / foot.z) * smoothstep(-0.018, 0.0, up);
-	f = max(f, g * clamp(1.0 - up / (reach * 0.42), 0.0, 1.0));
+	float g = smoothstep(1.0, 0.25, abs(UV.x - foot.x) / foot.z) * smoothstep(-0.012, 0.012, up);
+	f = max(f, g * clamp(0.93 - up / (reach * 0.5), 0.0, 1.0));
 	COLOR = vec4(f, here, 0.0, 1.0);
 }

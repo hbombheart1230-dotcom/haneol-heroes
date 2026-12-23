@@ -7,7 +7,7 @@ extends "res://tools/shots/frenzy_turn_movie.gd"
 
 const PER := 5
 const NEAR := 80
-const DIFF := 0.07
+const DIFF := 0.04
 
 var _got := {"stand": [], "walk": [], "swing": []}
 var _hip: PackedFloat32Array = []
@@ -70,6 +70,10 @@ func _frame() -> Image:
 
 func _measure(pose: String) -> void:
 	paused = true
+	var layers := root.find_children("*", "CanvasLayer", true, false).filter(func(n: CanvasLayer) -> bool: return n.visible)
+	for n: CanvasLayer in layers:  # HUD·번쩍임이 몸을 덮으면 틈으로 잘못 센다
+		n.visible = false
+	await process_frame
 	var on := await _frame()
 	var parts := _aura_nodes()
 	var was := parts.map(func(n: CanvasItem) -> bool: return n.visible)
@@ -79,6 +83,8 @@ func _measure(pose: String) -> void:
 	var off := await _frame()
 	for i in parts.size():
 		(parts[i] as CanvasItem).visible = was[i]
+	for n: CanvasLayer in layers:
+		n.visible = true
 	var body := _body_mask(on.get_size())
 	paused = false
 	if body.is_empty():
@@ -106,7 +112,8 @@ func _measure(pose: String) -> void:
 	for x in range(x0, x1, 3):
 		for y in range(box.position.y, box.end.y):
 			if body[y * w + x] == 1:
-				ups.append(_reach(aura, w, h, Vector2i(x, y), Vector2i(0, -1)))
+				if y > 40:  # 화면 위로 나간 몸은 뺀다
+					ups.append(_reach(aura, w, h, Vector2i(x, y), Vector2i(0, -1)))
 				break
 	var sides := []
 	for y in range(box.position.y + int(box.size.y * 0.25), box.end.y - int(box.size.y * 0.15), 4):
@@ -114,7 +121,7 @@ func _measure(pose: String) -> void:
 			var x: int = box.position.x if dir == 1 else box.end.x - 1
 			while x >= box.position.x and x < box.end.x and body[y * w + x] == 0:
 				x += dir
-			if x >= box.position.x and x < box.end.x:
+			if x > 40 and x < w - 40 and x >= box.position.x and x < box.end.x:
 				sides.append(_reach(aura, w, h, Vector2i(x, y), Vector2i(-dir, 0)))
 	var foot := 0
 	var fn := 0
