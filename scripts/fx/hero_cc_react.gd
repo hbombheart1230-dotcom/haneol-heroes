@@ -63,7 +63,7 @@ func _process(delta: float) -> void:
 			_start_wind(player.hinder.lean_dir(), wl, player.hinder.lift())
 	if player.hurt_beat.count != _seen_hurt:
 		_seen_hurt = player.hurt_beat.count
-		_start_hurt(player.hurt_beat.dir, player.hurt_beat.style)
+		_start_hurt(player.hurt_beat.look_dir, player.hurt_beat.style)
 	if not data.show:
 		_seen = g.taken
 		_tick_lean(delta)
@@ -95,8 +95,7 @@ func _start(g: CcGuard) -> void:
 	_unpose()
 	_style = HeroBlow.Style.PLAIN
 	_dir = dir
-	var src := g.source() as Node2D
-	_drag = g.pulling() and src != null  # 끌기·밀치기 둘 다 (오시와케 징: 뒤로 젖혀진 채 밀림)
+	_drag = g.pulling()  # 끌기·밀치기 둘 다 (오시와케 징: 뒤로 젖혀진 채 밀림)
 	if data.sfx != &"" and Feedback.instance:
 		Feedback.instance.play(data.sfx, 0.08, data.sfx_pitch)
 
@@ -151,7 +150,7 @@ func _tick_lean(delta: float) -> void:
 		return
 	_t += delta
 	if _drag:
-		if player.cc_guard.pulling():
+		if player.cc_guard.pulling() and not player.is_dead():  # 쓰러지면 끌림 시계가 멈춘다 → 기운 채 남지 않게
 			_t = minf(_t, _time * 0.5)
 		else:
 			_drag = false

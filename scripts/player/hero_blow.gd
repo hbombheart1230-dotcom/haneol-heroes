@@ -53,6 +53,8 @@ static func small_style(src: Object, cause: StringName, from_above: bool) -> int
 	var e := src as Enemy
 	if cause != &"attack" or e == null or not is_instance_valid(e) or e.attack == null or e.attack.data == null or not BigHit.applies_to(e):
 		return Style.PLAIN
+	if e.attack.windup_left() > 0.0:  # 지금 치는 그 공격이 아니다 (그림자 분신·몸통 닿기가 같은 적 이름으로 친 것)
+		return Style.PLAIN
 	if e.attack.data.hurt_style != Style.PLAIN:
 		return e.attack.data.hurt_style
 	if sweeps(e.attack.data):

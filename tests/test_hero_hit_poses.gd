@@ -54,6 +54,7 @@ func _boss(at: Vector2, kind: EnemyAttackData.Kind, damage: int, aim: Vector2, s
 	a.sweep_side = side
 	e.attack.data = a
 	e.attack.aim_dir = aim
+	e.attack.state = EnemyAttack.State.WINDUP  # 치는 순간: 예고가 다 참 (남은 초 0)
 	e.attack.hit_damage = func(_x: EnemyAttackData, _p: Player) -> int: return damage
 	return e
 
@@ -179,6 +180,33 @@ func test_launch_hangs_spread_at_the_top() -> void:
 	assert_float(high * DT).is_greater(_d().launch_time * 0.55)  # 포물선이면 절반
 
 
+## 끌려가다 쓰러지면 기운 몸이 돌아온다 (쓰러진 뒤엔 끌림 시계가 멈춤, 독립 검토 12-23). 실제 밀림은 예전처럼 적 반대쪽.
+func test_drag_lean_ends_on_death_and_push_stays_away() -> void:
+	var p := _player()
+	var r: HeroCcReact = auto_free(HeroCcReact.new())
+	r.player = p
+	r.data = HeroCcFeelData.new()
+	r.data.net_tex = null
+	add_child(r)
+	r._process(DT)
+	var e := _boss(p.global_position + Vector2(-150, 0), EnemyAttackData.Kind.PULL, 8, Vector2.RIGHT)
+	p.apply_control(e, Vector2(-100, 0), 0.5)
+	for i in 20:
+		r._process(DT)
+	assert_float(absf(r.lean())).is_greater(0.05)  # 끌리는 동안 기운 채
+	p.health.damage(p.health.current)
+	for i in 20:
+		r._process(DT)
+	assert_float(r.lean()).is_equal(0.0)
+	var q := _player()
+	var s := _boss(q.global_position + Vector2(0, -100), EnemyAttackData.Kind.CONE, 8, Vector2.DOWN, 1)
+	HitLog.cur = s
+	q.apply_hit(8)
+	HitLog.cur = null
+	assert_vector(q.hurt_beat.dir).is_equal_approx(Vector2.DOWN, Vector2.ONE * 0.001)
+	assert_float(q.hurt_beat.look_dir.x).is_less(-0.4)
+
+
 ## 적장에게 맞은 첫 순간 영웅을 효과 위로: 친 적이 위(뒤)에 있을 때만, 졸병·장판은 아님.
 func test_drawn_over_effects_only_behind_the_hero() -> void:
 	var over := []
@@ -244,6 +272,9 @@ func test_other_hits_keep_the_plain_flinch() -> void:
 	assert_int(HeroBlow.small_style(e, &"arrow", false)).is_equal(HeroBlow.Style.PLAIN)
 	e.attack.data.hurt_style = HeroBlow.Style.SLAM  # 자료가 정하면 그것 (시마즈 내려베기: 띠 모양이지만 위에서)
 	assert_int(HeroBlow.small_style(e, &"attack", false)).is_equal(HeroBlow.Style.SLAM)
+	e.attack._timer = 0.3  # 아직 겨누는 중인데 맞음 = 이 공격이 아니다 (그림자 분신)
+	assert_int(HeroBlow.small_style(e, &"attack", false)).is_equal(HeroBlow.Style.PLAIN)
+	e.attack._timer = 0.0
 	e.data.is_boss = false
 	assert_int(HeroBlow.small_style(e, &"attack", false)).is_equal(HeroBlow.Style.PLAIN)  # 졸병은 예전 그대로
 

@@ -145,6 +145,8 @@ func _update_sprite(delta: float) -> void:
 		rig.set_facing(_knock_pose.face, 10.0)  # 바로 그쪽
 		rig.play_body(String(_knock_pose.anim), false, _knock_pose.time, 0.0)
 		_update_upper(delta, String(_knock_pose.anim))
+		if _blend:
+			_blend.visible = false  # 2D 겹침 그림은 끈다 (아래와 같은 까닭)
 		return
 	rig.set_facing(_shown_facing if _shown_facing.length_squared() > 0.0001 else player.facing, delta)  # 칠 때 적 보기 (FaceTarget, 부모가 돌린 그림 방향)
 	rig.play_body(cur, restart, seek, speed)

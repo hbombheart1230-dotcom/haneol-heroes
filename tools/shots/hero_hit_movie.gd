@@ -6,7 +6,7 @@ extends SceneTree
 ##   장면 = <자료 파일>:<공격 id>:<거리 px>:<영웅이 서는 쪽 도(0 = 대장 오른쪽, 90 = 아래)>. 자료 파일은 data/ 아래 .tres 이름 (/ 대신 점)
 
 const AT := [0, 1, 3, 5, 8, 11, 15, 19, 24, 30, 36, 44, 54, 64, 72, 80]
-const CELL := 200
+const CELL := 320
 
 var player: Player
 var boss: Enemy
@@ -122,7 +122,7 @@ func _scene(spec: String, out: String, home: Vector2) -> void:
 			await RenderingServer.frame_post_draw
 			var img := root.get_texture().get_image()
 			img.convert(Image.FORMAT_RGBA8)
-			var c := Vector2i(player.get_global_transform_with_canvas().origin * Vector2(img.get_size()) / root.get_visible_rect().size) - Vector2i(CELL / 2, CELL * 3 / 5)
+			var c := Vector2i(player.get_global_transform_with_canvas().origin * Vector2(img.get_size()) / root.get_visible_rect().size) - Vector2i(CELL / 2, CELL * 7 / 10)
 			c = c.clamp(Vector2i.ZERO, img.get_size() - Vector2i(CELL, CELL))
 			sheet.blit_rect(img, Rect2i(c, Vector2i(CELL, CELL)), Vector2i((n % 8) * CELL, (n / 8) * CELL))
 			n += 1

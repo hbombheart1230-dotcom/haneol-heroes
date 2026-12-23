@@ -99,11 +99,6 @@ func break_push() -> void:
 		_pull_left = 0.0
 
 
-## 마지막으로 제어를 건 것 (없거나 사라졌으면 null).
-func source() -> Object:
-	return instance_from_id(_source) if _source != 0 and is_instance_id_valid(_source) else null
-
-
 ## 지금 끌리는 쪽 (단위 벡터, 끌리지 않으면 0).
 func pull_dir() -> Vector2:
 	return _pull_vel.normalized() if _pull_left > 0.0 else Vector2.ZERO
