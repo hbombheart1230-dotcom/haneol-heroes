@@ -17,6 +17,10 @@ static func windup(e: Enemy) -> void:
 static func gather(e: Enemy, fx: EnemyFxSet, tier: int, size_k: float) -> bool:
 	if fx == null or fx.element_set() == null or fx.element_set().gather == null:
 		return false
+	if fx.element != null and fx.element.stream != null:
+		if e.attack.data.leap:
+			BeeStream.start(e, fx.element.stream)
+		return true
 	var f := Feedback.instance
 	if f == null or f.fx == null:
 		return false
@@ -48,6 +52,8 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 	var band := own_band(fx, d)
 	if band != null and f != null and f.fx != null:
 		return ElementStrokeFx.band(f.fx, band, origin, e.attack.aim_dir, d.length, d.width) != null
+	if d.kind == EnemyAttackData.Kind.CONE and fx.element != null and fx.element.claws != null and f != null and f.fx != null:
+		return ClawRake.play(f.fx, fx.element.claws, origin, e.attack.aim_dir, d.radius, d.angle_degrees, float(d.sweep_side) if d.sweep_side != 0 else next_side(e)) != null
 	if s == null or f == null or f.fx == null:
 		return false
 	if d.kind == EnemyAttackData.Kind.CONE:

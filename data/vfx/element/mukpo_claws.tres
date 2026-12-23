@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="ClawRakeData" format=3]
+
+; 묵포공 앞발 할퀴기 발톱 네 줄 (12-23): 값은 기본대로.
+[ext_resource type="Script" path="res://scripts/data/claw_rake_data.gd" id="1_cr"]
+
+[resource]
+script = ExtResource("1_cr")
