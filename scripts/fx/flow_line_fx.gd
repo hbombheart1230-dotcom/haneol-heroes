@@ -14,7 +14,7 @@ static func line(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2,
 	fx.data = d
 	fx._len = length
 	fx._r = length
-	fx._w = minf(maxf(width * d.thick, 6.0), d.thick_max)
+	fx._w = maxf(width * d.thick, 6.0)
 	fx.rotation = aim.angle()
 	fx._dress(parent, origin, length)
 	return fx
