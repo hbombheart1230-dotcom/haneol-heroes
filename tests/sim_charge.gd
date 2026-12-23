@@ -30,6 +30,13 @@ func holding() -> bool:
 
 ## 판(run)이 끝날 때: 쥐고 있던 모으기를 놓지 않고 그만둔다 (다음 판이 IDLE이면 tick을 안 불러 영웅이 모으는 자세로 묶여 있던 것,
 ## test_boss_chase_report kite gap, 통합 2026-12-01).
+## 쥔 손가락을 뗀다 (사람이 떼는 것과 같은 길: 모은 만큼 나간다). 숨죽이기 창에서 아는 손이 쓴다.
+func release(sim: BossSim) -> void:
+	if holding():
+		sim.caster.gesture_up(FINGER, sim._t)
+		_hold_left = -1.0
+
+
 func stop(sim: BossSim) -> void:
 	if holding():
 		sim.caster.gesture_cancel(FINGER)
