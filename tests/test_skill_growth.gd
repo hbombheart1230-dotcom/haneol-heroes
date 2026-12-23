@@ -39,13 +39,13 @@ func test_scaled_def_scales_hit_by_stage() -> void:
 	var h: HeroData = load("res://data/heroes/yi_sun_sin.tres")
 	var d := (h.kit.tap as SkillDef).duplicate() as SkillDef
 	var r0 := float(d.get("radius"))
-	d.vfx_level = 0
+	d.vfx_level = 0  # 시험 기준 변경 (12-23): 해룡참은 기술별 판정 배율 growth_size를 쓴다 → 기대값은 judge_size(d)
 	var s0 := _g().scaled_def(d)
-	assert_float(float(s0.get("radius"))).is_equal_approx(r0 * _g().size_at(0), 0.01)
+	assert_float(float(s0.get("radius"))).is_equal_approx(r0 * _g().judge_size(d), 0.01)
 	assert_object(s0).is_not_same(d)  # 사본 (원본 수치는 그대로)
 	assert_float(float(d.get("radius"))).is_equal_approx(r0, 0.001)
 	d.vfx_level = 9
-	assert_float(float(_g().scaled_def(d).get("radius"))).is_equal_approx(r0 * _g().size_at(9), 0.01)
+	assert_float(float(_g().scaled_def(d).get("radius"))).is_equal_approx(r0 * _g().judge_size(d), 0.01)
 
 
 func test_skill_without_growth_is_untouched() -> void:
