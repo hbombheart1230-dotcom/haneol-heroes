@@ -107,7 +107,7 @@ func _fight(dir: String, hero: String) -> void:
 	caster.apply_kit(main.build.hero.kit)
 	_lines.append("hero %s cards %d side_mode %s card_free %s" % [hero, n, SideMode.of(main), CardFree.on])
 	for i in 360:  # 졸병이 화면에 찰 때까지
-		await process_frame
+		await _step(main, dir, hero)
 	for name: String in ["tap", "dash", "charge", "counter"]:
 		var slot: int = {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}[name]
 		player.facing = Vector2.UP
@@ -119,7 +119,7 @@ func _fight(dir: String, hero: String) -> void:
 		for k in 3:  # 세 순간: 터진 직후·한창·끝 무렵
 			var t0 := Time.get_ticks_msec()
 			while Time.get_ticks_msec() - t0 < 220:
-				await process_frame
+				await _step(main, dir, hero)
 				peak = maxi(peak, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(dir.path_join("fight_%s_%s_%d.png" % [hero, name, k]))
@@ -130,12 +130,30 @@ func _fight(dir: String, hero: String) -> void:
 				reach.append("%s=%d" % [p, roundi(float(sk.get(p)))])
 		_lines.append("%s draw_max=%d stage=%d %s" % [name, peak, SkillGrowthData.get_default().stage_of(sk.vfx_level), " ".join(reach)])
 		for k in 120:
-			await process_frame
+			await _step(main, dir, hero)
 	var f := FileAccess.open(dir.path_join("fight_%s.txt" % hero), FileAccess.WRITE)
 	if f:
 		f.store_string("\n".join(_lines) + "\n")
 	print("\n".join(_lines))
 	main.queue_free()
 	for i in 5:
-		await process_frame
+		await _step(main, dir, hero)
 	quit()
+
+
+var _card_shot := false
+
+
+## 한 프레임. 패 고르기가 뜨면 한 번만 찍고 (범위 패의 "가장 넓음" 글이 보인다) 첫 장을 골라 닫는다 — 싸움 사진이 가려지지 않게.
+func _step(main: Node, dir: String, hero: String) -> void:
+	await process_frame
+	if not main.is_choosing():
+		return
+	if not _card_shot:
+		_card_shot = true
+		for i in 20:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(dir.path_join("fight_%s_cards.png" % hero))
+	if main.is_choosing():
+		main.seal_choice.pick(0)
