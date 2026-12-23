@@ -243,7 +243,8 @@ sizes = PackedFloat32Array(1.0)
 script = ExtResource("5_trim")
 soft_px = 120.0
 powder = Color(0.93, 0.98, 1, 0.5)
-moves = PackedStringArray("칼 휘두르기", "read_push")
+all_cones = true
+strokes = false
 
 [resource]
 script = ExtResource("1_set")
@@ -274,7 +275,6 @@ trim = SubResource("Trim")
 late_cone = SubResource("PushStack")
 mark_cone = false
 ; 획(갈고리 띠)은 끝이 바늘처럼 가늘어 둘 다 뺌. 밀어내기는 온 둘레(360°)가 맞으니 눈 회오리 하나를 판정 원에 맞춰 깖 — 뒤쪽도 맞는다는 것이 보이게.
-no_stroke = PackedStringArray("칼 휘두르기", "read_push")
 late_cone_k = 1.0
 art_swap = {
 ExtResource("o_spin"): SubResource("V_spin"),

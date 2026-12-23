@@ -206,7 +206,10 @@ paint_from = -0.43
 script = ExtResource("5_trim")
 soft_px = 120.0
 powder = Color(0.92, 0.94, 0.97, 0.5)
-moves = PackedStringArray("칼 베기", "read_push", "징 울림 물결")
+moves = PackedStringArray("징 울림 물결")
+all_cones = true
+strokes = false
+push_moves = PackedStringArray("read_push")
 
 [resource]
 script = ExtResource("1_set")
@@ -220,7 +223,6 @@ slam = SubResource("Slam")
 gather = SubResource("Gather")
 ; 12-23 덩어리 손질 (칼 베기·밀어내기·징 울림 물결, 갈다합 도끼와 같게): 옆 칸 칼깃(fan_fill)과 쇠 획을 빼고 그림 한 장만, 영웅 뒤에. 판정 밖은 옅게, 친 뒤 자국 없음.
 trim = SubResource("Trim")
-no_stroke = PackedStringArray("칼 베기", "read_push", "징 울림 물결")
 gather_r = Vector2(130, 40)
 art_own_colour = true
 ; 도넛(둘째 물결 310~480) 가운데엔 바닥 자국 안 깖 (12-22)

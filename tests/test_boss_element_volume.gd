@@ -80,7 +80,7 @@ func test_oshiwake_single_pictures() -> void:
 		if a.move_name in ["칼 베기", "징 울림 물결"]:
 			assert_object(ArtTrim.trims(fx, a)).override_failure_message(a.move_name).is_not_null()
 			assert_bool(BossElementFx.no_mark(fx, a)).override_failure_message(a.move_name).is_true()
-			assert_bool(s.no_stroke.has(a.move_name)).is_true()
+			assert_bool(ArtTrim.strokeless(s, a)).is_true()
 		if a.move_name == "징 울림 물결":
 			gong += 1
 			var v := EnemyAttackFx.pick(a, fx, EnemyFxSet.Slot.STRIKE)

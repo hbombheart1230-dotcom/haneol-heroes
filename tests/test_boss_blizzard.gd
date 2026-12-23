@@ -141,13 +141,13 @@ func test_cone_moves_are_trimmed() -> void:
 	d.angle_degrees = 160.0
 	d.move_name = "칼 휘두르기"
 	assert_object(ArtTrim.trims(fx, d)).is_not_null()
-	assert_bool(s.no_stroke.has(BossElementFx.move_id(d))).is_true()
+	assert_bool(ArtTrim.strokeless(s, d)).is_true()
 	assert_that(BossElementFx.late_pos(s, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)).is_null()
 	d.move_name = ""
 	d.resource_name = "read_push"
 	d.angle_degrees = 360.0
 	assert_object(ArtTrim.trims(fx, d)).is_not_null()
-	assert_bool(s.no_stroke.has(BossElementFx.move_id(d))).is_true()
+	assert_bool(ArtTrim.strokeless(s, d)).is_true()
 	assert_that(BossElementFx.late_pos(s, d, Vector2(5, 6), Vector2.ZERO, Vector2.RIGHT)).is_equal(Vector2(5, 6))  # 몸 가운데
 	var st := BossElementFx.late_stack(s, d)
 	assert_int(st.layers.size()).is_equal(1)

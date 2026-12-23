@@ -137,7 +137,8 @@ script = ExtResource("4_stack")
 [sub_resource type="Resource" id="Trim"]
 script = ExtResource("5_trim")
 soft_px = 120.0
-moves = PackedStringArray("도끼 휘두르기", "swing_follow", "도끼 내려찍기", "slam_follow")
+moves = PackedStringArray("도끼 내려찍기", "slam_follow")
+all_cones = true
 
 [sub_resource type="Resource" id="V_swing_full"]
 script = ExtResource("3_vfx")

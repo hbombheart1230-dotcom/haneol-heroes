@@ -10,10 +10,19 @@ const USED := &"art_trim_used"
 
 static var _now: VfxDecals
 static var _used := 0
+static var _pushing := false
+## 한 번 치는 동안(휘두름·맞닿음·뒤 자국)은 같은 층: [공격 id, 틀, 층].
+static var _same: Array = [0, -1, null]
+const TWEEN := &"art_trim_push"
 
 
 static func on() -> bool:
 	return _now != null
+
+
+## 밀어내는 기술을 그리는 중인가: 그림이 그어지지 않고 온전히 나와 밀려 나간다 (EnemyAttackFx.boosted).
+static func pushing() -> bool:
+	return _pushing
 
 
 static func layer_or(dec: VfxDecals) -> VfxDecals:
@@ -29,16 +38,53 @@ static func trims(fx: EnemyFxSet, d: EnemyAttackData) -> ArtTrimData:
 
 ## 이 원소 벌이 손질하는 기술인가.
 static func listed(s: BossElementSet, d: EnemyAttackData) -> bool:
-	return s.trim != null and (s.trim.moves.is_empty() or s.trim.moves.has(BossElementFx.move_id(d)))
+	return s.trim != null and ((s.trim.all_cones and d.kind == EnemyAttackData.Kind.CONE) or s.trim.moves.has(BossElementFx.move_id(d)))
+
+
+## 손질하며 원소 획도 안 긋는 기술인가.
+static func strokeless(s: BossElementSet, d: EnemyAttackData) -> bool:
+	return listed(s, d) and not s.trim.strokes
+
+
+## 층 전체를 공격 자리(at)를 가운데로 키운다: 그림도 흩어지는 가루도 몸에서 바깥으로 — 맞은 영웅이 날아가는 쪽. 새 층·새 셰이더 없음.
+static func _push(dec: VfxDecals, t: ArtTrimData, at: Vector2, on_push: bool) -> void:
+	if dec == null:
+		return
+	var old: Tween = dec.get_meta(TWEEN) if dec.has_meta(TWEEN) else null
+	if old:
+		old.kill()
+		dec.remove_meta(TWEEN)
+	dec.transform = Transform2D.IDENTITY
+	if not on_push:
+		return
+	var grow := func(k: float) -> void: dec.transform = about(at, k)
+	grow.call(t.push_from)
+	var tw := dec.create_tween()
+	tw.tween_method(grow, t.push_from, 1.0, t.push_time).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	tw.tween_method(grow, 1.0, t.push_out, t.push_fly).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	dec.set_meta(TWEEN, tw)
+
+
+## at을 가운데로 k배 (순수, 시험용).
+static func about(at: Vector2, k: float) -> Transform2D:
+	return Transform2D(Vector2(k, 0), Vector2(0, k), at * (1.0 - k))
 
 
 ## 이 공격의 그림 그리기를 감싼다: 손질하는 기술이면 그동안 EnemyAttackFx.play가 제 층에 그린다.
 static func wrap(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, atk: EnemyAttack, draw: Callable) -> void:
 	var t := trims(fx, d)
 	if t:
-		_now = _layer(t, area(d, origin, atk.target_point, atk.aim_dir))
+		var a := area(d, origin, atk.target_point, atk.aim_dir)
+		_pushing = t.push_moves.has(BossElementFx.move_id(d))
+		if _same[0] == atk.get_instance_id() and _same[1] == Engine.get_process_frames() and is_instance_valid(_same[2]):
+			_now = _same[2]
+		else:
+			_now = _layer(t, a)
+			_push(_now, t, a["at"], _pushing)
+			_same = [atk.get_instance_id(), Engine.get_process_frames(), _now]
 	draw.call()
 	_now = null
+	_pushing = false
 
 
 ## 판정 (순수, 시험용): {at 가운데, r 반지름, aim, half 반각(라디안, PI = 원)}. 띠는 r = 0 (손질 안 함).

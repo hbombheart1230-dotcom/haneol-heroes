@@ -150,3 +150,59 @@ func test_axe_slam_fills_the_circle_and_clears() -> void:
 		assert_float(maxf(v.decal_time, v.stack.layers[0].decal_time)).is_less(1.0)
 	assert_int(n).is_greater(0)
 	assert_object(BossElementFx.late_stack(s, _move(EnemyAttackData.Kind.SLAM, "사냥 고리"))).is_same(s.late)
+
+
+## 부채꼴은 이름이 없어도 (이어 치기·어려움 뽑기) 손질한다. 네 대장 모두.
+func test_unnamed_cones_are_trimmed_too() -> void:
+	for b: String in ["galdahap", "murongxi", "oshiwake", "limanju"]:
+		var fx := load("res://data/vfx/enemy/%s_fx.tres" % b) as EnemyFxSet
+		assert_object(ArtTrim.trims(fx, _move(EnemyAttackData.Kind.CONE, ""))).override_failure_message(b).is_not_null()
+		assert_object(ArtTrim.trims(fx, _move(EnemyAttackData.Kind.SLAM, ""))).override_failure_message(b).is_null()
+
+
+## 이만주 칼 베기: 얼음 칼날 한 장이 겨눈 쪽으로 (정반대로 그려지던 것), 획 없음.
+func test_limanju_blade_faces_the_hero() -> void:
+	var fx := load("res://data/vfx/enemy/limanju_fx.tres") as EnemyFxSet
+	var d := _move(EnemyAttackData.Kind.CONE, "칼 베기", 230.0)
+	var v := EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.STRIKE)
+	assert_float(v.decal_angle_deg).is_equal(180.0)
+	assert_str(v.decal.resource_path).contains("cut_ice")
+	assert_int(v.piece_count + v.stack.layers.size()).is_equal(0)
+	assert_bool(ArtTrim.strokeless(fx.element, d)).is_true()
+
+
+## 밀어내기: 같은 그림이 공격 자리를 가운데로 커지며 밀려 나가 흩어진다. 다 쓰고 다음 타가 쓰면 제자리로. 한 번 치는 동안은 한 층.
+func test_push_moves_the_layer_outward() -> void:
+	var was := Feedback.instance
+	var fb := _feedback()
+	var fx := load("res://data/vfx/enemy/oshiwake_fx.tres") as EnemyFxSet
+	var t := fx.element.trim
+	var at := Vector2(100, 50)
+	var d := _move(EnemyAttackData.Kind.CONE, "", 230.0)
+	d.resource_name = "read_push"
+	var atk := EnemyAttack.new(d)
+	atk.aim_dir = Vector2.RIGHT
+	var got: Array = []
+	for i in 3:
+		ArtTrim.wrap(fx, d, at, atk, func() -> void:
+			assert_bool(ArtTrim.pushing()).is_true()
+			got.append(ArtTrim.layer_or(null)))
+	assert_bool(ArtTrim.pushing()).is_false()
+	assert_object(got[0]).is_same(got[2])
+	var dec := got[0] as VfxDecals
+	assert_float(dec.scale.x).is_equal_approx(t.push_from, 0.001)
+	assert_vector(dec.transform * at).is_equal_approx(at, Vector2(0.01, 0.01))  # 몸 자리는 그대로
+	var tw: Tween = dec.get_meta(ArtTrim.TWEEN)
+	var far := Vector2(300, 50)
+	var last := (dec.transform * far).x
+	for i in 14:
+		tw.custom_step(0.05)
+		var x := (dec.transform * far).x
+		assert_float(x).is_greater_equal(last)  # 늘 바깥으로
+		last = x
+	assert_float(dec.scale.x).is_greater(1.1)
+	var cut := EnemyAttack.new(_move(EnemyAttackData.Kind.CONE, "칼 베기", 230.0))
+	cut.aim_dir = Vector2.RIGHT
+	ArtTrim.wrap(fx, cut.data, at, cut, func() -> void: assert_bool(ArtTrim.pushing()).is_false())
+	assert_float(dec.scale.x).is_equal(1.0)
+	Feedback.instance = was

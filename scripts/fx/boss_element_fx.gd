@@ -45,7 +45,7 @@ static func spread(lines: Array[ElementStrokeFx], a: EnemyAttack) -> void:
 
 ## 원소 획을 걸었으면 true (부르는 쪽은 그 꼴의 휘두름 그림을 그리지 않는다).
 static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2, tier: int, size_k: float) -> bool:
-	if fx == null or fx.element_set() == null or d == null or fx.element_set().no_stroke.has(move_id(d)):
+	if fx == null or fx.element_set() == null or d == null or fx.element_set().no_stroke.has(move_id(d)) or ArtTrim.strokeless(fx.element_set(), d):
 		return false
 	var s := fx.element_set().strike_for(int(d.kind))
 	var f := Feedback.instance
@@ -232,7 +232,7 @@ static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Ve
 	if d.radius <= 0.0 or late_stack(fx.element_set(), d) == null:
 		return
 	var pos: Variant = late_pos(fx.element_set(), d, origin, target, aim)
-	var dec := EnemyAttackFx.floor_layer() if pos != null else null
+	var dec := ArtTrim.layer_or(EnemyAttackFx.floor_layer()) if pos != null else null
 	if dec != null:
 		var k := fx.element_set().late_k
 		if d.kind == EnemyAttackData.Kind.CONE and fx.element_set().late_cone_k > 0.0:

@@ -142,13 +142,13 @@ static var _boosted := {}
 static func boosted(v: SkillVfxData, k: float, keep_size: bool = false) -> SkillVfxData:
 	if v == null or k <= 1.0:
 		return v
-	var key := "%d:%.3f:%s" % [v.get_instance_id(), k, keep_size]
+	var key := "%d:%.3f:%s:%s" % [v.get_instance_id(), k, keep_size, ArtTrim.pushing()]
 	var kept: SkillVfxData = _boosted.get(key)
 	if kept:
-		BossBrush.like(kept, v)
+		if not ArtTrim.pushing(): BossBrush.like(kept, v)  # 밀어내기 그림은 그어지지 않고 온전히
 		return kept
 	var b := v.duplicate() as SkillVfxData
-	BossBrush.like(b, v)
+	if not ArtTrim.pushing(): BossBrush.like(b, v)
 	b.decal_layers = maxi(v.decal_layers, 1) + (0 if ArtTrim.on() else 1)  # 손질한 그림은 한 장만 (12-23)
 	b.glow = v.glow * k
 	b.decal_size = v.decal_size * (1.0 if keep_size else k)
@@ -254,7 +254,7 @@ static func strike(e: Enemy) -> void:
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)
 	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(BossElementFx.drop_echo(fx, d, s), fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0))  # 붓: 지금 그림이 그어지며
 	BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
-	BossElementFx.late(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i)  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
+	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: BossElementFx.late(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i))  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
 	if own and fx and fx.landing and d.impact_vfx == null and move_pick(d, fx, EnemyFxSet.Slot.IMPACT) == null:
