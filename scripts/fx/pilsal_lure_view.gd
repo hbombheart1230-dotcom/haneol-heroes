@@ -50,7 +50,7 @@ func finish(won: bool) -> void:
 ## 벴다: 비스듬한 획 하나가 대숲을 가로지르고, 벤 자리 위 줄기들이 넘어간다.
 func fell() -> void:
 	_fall_t = 0.0
-	PilsalBambooFall.play(a.boss, spots[_bite] + Vector2(0, 18 - _size().y * (1.0 - SNAP_Y)), data.lure_art_px, data.lure_fall_time)
+	PilsalBambooFall.play(a.boss, spots[_bite] + Vector2(0, 18 - _size().y * (1.0 - SNAP_Y)), data.lure_art_px, data.lure_fall_time, data.payoff_push)
 
 
 func _size() -> Vector2:

@@ -16,7 +16,8 @@ const STIFF := Vector2(0.95, 0.2)  # 곧은 자리로 당기는 힘: 밑동 → 
 const BOUNCE := 9.0  # 닿을 때 끝이 튀는 px
 const STEP := 1.0 / 60.0
 const INK := Color(0.05, 0.07, 0.04)
-const GREEN := Color(0.42, 0.52, 0.27)
+const GREEN := Color(0.6, 0.7, 0.4)  # 어두운 대밭 바닥에서도 뜨게
+const SIDE := 135.0  # 대장 위 줄기는 벤 선을 따라 옆으로 이만큼 미끄러진 뒤 비스듬히 가로질러 덮친다
 const PAPER := Color(0.97, 0.94, 0.86)
 
 var boss: WeakRef
@@ -24,13 +25,14 @@ var base := Vector2.ZERO  # 벤 자리
 var art_px := 248.0
 var time := 0.65
 var aim := Vector2.RIGHT
+var over := Vector2.ZERO  # 대장이 밀려나 멎을 자리의 가슴 (첫 줄기가 이 위를 지난다)
 var _t := 0.0
 var _ropes: Array[VerletRope] = []
 var _hit := [false, false, false]
 var _debt := 0.0
 
 
-static func play(e: Enemy, cut: Vector2, px: float, secs: float) -> void:
+static func play(e: Enemy, cut: Vector2, px: float, secs: float, push: float = 0.0) -> void:
 	if GameTime.clock.is_valid() or e == null or e.get_parent() == null:
 		return
 	var n := PilsalBambooFall.new()
@@ -40,6 +42,7 @@ static func play(e: Enemy, cut: Vector2, px: float, secs: float) -> void:
 	n.time = secs
 	var to := e.global_position - cut
 	n.aim = sideways(to)
+	n.over = e.global_position + to.normalized() * push + Vector2(0, -e.body_radius * EnemySprite.look(e) * 0.35)
 	e.get_parent().add_child(n)
 	n.global_position = Vector2.ZERO
 
@@ -108,6 +111,13 @@ func lands_at(i: int) -> float:
 ## 휘지 않은 막대의 밑·끝.
 func rod(i: int) -> PackedVector2Array:
 	var k := tilt(_t, lands_at(i))
+	if i == 0:  # 대장 것: 옆으로 미끄러지며 넘어가 그의 몸을 비스듬히 가로지른다
+		var side := -1.0 if over.x >= base.x else 1.0
+		var at := base + Vector2(side * SIDE * minf(_t / (time * 0.75), 1.0), art_px * 0.3 * k)
+		var land := base + Vector2(side * SIDE, art_px * 0.3)
+		var flat := (over - land).normalized() * LENGTHS[0]
+		var up := Vector2(0, -LENGTHS[0])
+		return PackedVector2Array([at, at + up.slerp(flat, k)])
 	var dir := aim.rotated(TURNS[i])
 	var way := 1.0 if dir.x >= 0.0 else -1.0
 	var slide := (18.0 + 34.0 * minf(_t / 0.18, 1.0)) * (0.3 if i == 0 else 1.0)  # 벤 선(오른쪽 위로 비스듬)을 따라 미끄러짐
@@ -119,7 +129,7 @@ func _draw() -> void:
 	var fade := clampf((time + STAY - _t) / 0.4, 0.0, 1.0)
 	for i in [1, 2, 0]:  # 대장 위 줄기를 맨 나중에
 		if i < _ropes.size():
-			_stem(_ropes[i].points, 17.0 if i == 0 else 14.0, i, fade)
+			_stem(_ropes[i].points, 20.0 if i == 0 else 16.0, i, fade)
 	_slash()
 
 

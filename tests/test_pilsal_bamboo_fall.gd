@@ -6,6 +6,7 @@ func _fall() -> PilsalBambooFall:
 	var n: PilsalBambooFall = auto_free(PilsalBambooFall.new())
 	n.base = Vector2(100, 100)
 	n.aim = PilsalBambooFall.sideways(Vector2(0, -95))
+	n.over = Vector2(100, -150)
 	return n
 
 
@@ -37,3 +38,23 @@ func test_stems_bend_then_come_to_rest() -> void:
 		n.advance()
 	for i in 3:
 		assert_float(n._ropes[i].points[6].distance_to(n.rod(i)[1])).override_failure_message("줄기 %d" % i).is_less(3.0)  # 멎음
+
+
+## 대장 것 하나만 그의 몸 위를 지난다: 어느 쪽에 서 있어도 첫 줄기는 가슴에서 25px 안, 나머지는 90px 넘게 비켜 눕는다.
+func test_only_one_stem_lands_on_him() -> void:
+	for way: Vector2 in [Vector2(0, -1), Vector2(0, 1), Vector2(-1, 0), Vector2(1, 0), Vector2(0.7, -0.7), Vector2(-0.7, 0.7)]:
+		var n: PilsalBambooFall = auto_free(PilsalBambooFall.new())
+		n.base = Vector2.ZERO
+		n.aim = PilsalBambooFall.sideways(way * 95.0)
+		n.over = way * 205.0 + Vector2(0, -30)
+		for i in 120:
+			n.advance()
+		var hits := 0
+		for i in 3:
+			var e := n.rod(i)
+			var d := Geometry2D.get_closest_point_to_segment(n.over, e[0], e[1]).distance_to(n.over)
+			print("[bamboo] %s 줄기 %d: %.0fpx" % [way, i, d])
+			if i == 0:
+				assert_float(d).override_failure_message(str(way)).is_less(25.0)
+			hits += int(d < 60.0)
+		assert_int(hits).override_failure_message(str(way)).is_equal(1)
