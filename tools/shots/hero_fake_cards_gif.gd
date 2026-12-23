@@ -1,7 +1,7 @@
 extends SceneTree
 ## 헛패 다섯 고침 미리보기 (12-23): 카드를 쌓은 영웅이 그 기술을 한 번 쓰는 동안의 프레임 → <출력 폴더>/f_000.png…, times.txt.
 ## 졸병 여럿 + 정예 하나 (움직이지 않음, 거의 안 죽음). 표시: s = 기술 시작, h = 적이 피해를 입음.
-## godot --path . --resolution 720x1280 -s res://tools/shots/hero_fake_cards_gif.gd -- <출력 폴더> <pado|quake|sundial|critter> [slow=0.3]
+## godot --path . --resolution 720x1280 -s res://tools/shots/hero_fake_cards_gif.gd -- <출력 폴더> <pado|quake|sundial|sundial_long|critter> [slow=0.3]
 
 const CROP := Vector2i(720, 720)
 const SECONDS := 3.4
@@ -9,6 +9,7 @@ const CASES := {
 	"pado": {"hero": &"yi_sun_sin", "card": &"pado_long", "n": 2},
 	"quake": {"hero": &"gwanggaeto", "card": &"quake_daze", "n": 2},
 	"sundial": {"hero": &"sejong", "card": &"sundial_dmg", "n": 3},
+	"sundial_long": {"hero": &"sejong", "card": &"sundial_long", "n": 2},
 	"critter": {"hero": &"shin_saimdang", "card": &"critter_dmg", "n": 3},
 }
 
@@ -102,7 +103,7 @@ func _cast(which: String, caster: SkillCaster, player: Player) -> void:
 	match which:
 		"pado":
 			player.request_dash(Vector2.RIGHT)
-		"sundial":
+		"sundial", "sundial_long":
 			caster.on_evade()
 			caster.cast(SkillCaster.Slot.COUNTER)
 		_:
