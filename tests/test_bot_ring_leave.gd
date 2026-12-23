@@ -56,7 +56,7 @@ func _roll(r: float, react: float, speed: float, dash_px: float, arena: Rect2, h
 
 
 func test_taught_hands_only() -> void:
-	assert_array(BotRingLeave.HANDS).contains_exactly(["human", "reader", "dashsave", "good"])
+	assert_array(BotRingLeave.HANDS).contains_exactly(["human", "newcomer", "reader", "dashsave", "good"])
 	assert_bool(BotRingLeave.HANDS.has("dashfirst")).is_false()  # 낭비하는 손은 그대로
 
 
