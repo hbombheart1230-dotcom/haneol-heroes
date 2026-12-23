@@ -125,3 +125,31 @@ func test_single_card_is_taken_only_in_side_modes() -> void:
 	assert_bool(CardAuto.take(m, [u, u], false)).is_false()
 	assert_bool(CardAuto.take(m, [], false)).is_false()
 	assert_str(CardAuto.line(u)).contains("잔칼")
+
+
+## 큰 벌판의 소품은 칸별 자식이 그린다 (화면 밖 칸은 엔진이 안 그림), 지금 전장들은 예전처럼 한 노드.
+func test_big_field_props_are_drawn_per_cell() -> void:
+	var st := load(FIELD) as StageTheme
+	var big: StageProps = auto_free(StageProps.new())
+	add_child(big)
+	big.setup(st, st.background_rect)
+	assert_int(big.cells.size()).is_greater(8)
+	var n := 0
+	for c in big.cells:
+		n += (c.get("list") as Array).size()
+		for it in c.get("list") as Array:
+			assert_float(((it[0] as Vector2) - (c.get("list")[0][0] as Vector2)).length()).is_less_equal(StageProps.CELL * 1.5)
+	assert_int(n).is_equal(big.items.size())
+	var seen := 0  # 화면 한 장(660×1174)에 그림 소품이 두셋 (벌판 여러 곳의 평균)
+	var views := 0
+	for x in range(-1500, 1501, 750):
+		for y in range(-1500, 1501, 750):
+			views += 1
+			for it in big.items:
+				if int(it[1]) == 2 and Rect2(x - 330, y - 587, 660, 1174).has_point(it[0]):
+					seen += 1
+	assert_float(float(seen) / views).is_between(1.8, 3.5)
+	var small: StageProps = auto_free(StageProps.new())
+	add_child(small)
+	small.setup(load("res://data/stages/hansan_1592.tres"), Rect2(-1130, -1841, 2258, 3386))
+	assert_int(small.cells.size()).is_equal(0)

@@ -34,7 +34,7 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 			"%s · %s" % [Loc.t(hud.stage.year_label), Loc.t(hud.stage.title)], 22, Color(UiStyle.PAPER, 0.7), w)
 	if not victory and hud.player:  # 쓰러짐: 마지막 한 방 (16.1 안 '다') + 가장 많이 맞은 것
 		var y := panel.position.y + 292
-		for line in [DefeatHint.final_line(hud.player.hit_log), DefeatHint.cause_line(hud.player.hit_log)]:
+		for line in [DefeatHint.final_line(hud.player.hit_log), "" if side else DefeatHint.cause_line(hud.player.hit_log)]:  # 곁 모드: 둘째 줄 자리는 기록 줄 (겹쳤다, 12-23 촬영)
 			if line != "":
 				UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, y), line, 24, UiStyle.PAPER, w)
 				y += 36

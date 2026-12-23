@@ -8,3 +8,11 @@ extends RefCounted
 ## 판을 차릴 때마다 StageApply가 정한다 (보통 전장 = 끔). 보통 전장의 규칙은 이 값이 꺼져 있으면 예전 그대로다.
 
 static var on := false
+## 범위 끝 (SkillGrowthData.free_* : 반지름 340·길이 700, '가장 넓음', 띠 끝 옅게)을 곁 모드가 아닌 판에도 켜는 줄 (12-23 메인, 영웅 균형 쪽이 켠다).
+## 지금은 아무도 안 켠다 = 보통 전장은 예전 그대로. 패 규칙(위)과는 따로다.
+static var cap_all := false
+
+
+## 이 판에서 맞는 범위의 끝이 걸리는지 (곁 모드이거나 cap_all).
+static func range_capped() -> bool:
+	return on or cap_all
