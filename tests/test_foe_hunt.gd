@@ -182,32 +182,33 @@ func test_later_rounds_mix_all_twelve_without_repeats() -> void:
 		assert_array(FoeHunt.stages).is_equal(again)
 
 
-## 바퀴 배율: 첫 바퀴는 그대로, 그 뒤 곱으로. 예고 시간은 안 바뀐다.
+## 바퀴 배율: 첫 바퀴는 그대로, 그 뒤 곱으로. 우두머리가 쫓는 속도와 필살에도 닿고, 예고 시간은 안 바뀐다.
 func test_rounds_scale_numbers_but_not_warnings() -> void:
 	var m := _bare("yi_sun_sin")
 	var d := FoeHunt.data()
 	FoeHunt.start(m, _hero("yi_sun_sin"))
-	var src := _stage(&"noryang_1598").boss
-	for r in 4:
-		FoeHunt.stage_index = r * 3
-		var sp: EnemySpawner = auto_free(EnemySpawner.new())
-		sp.boss_data = src
-		sp.elite_data = _stage(&"noryang_1598").elite
-		sp.data_scaler = func(e: EnemyData) -> EnemyData: return e
-		sp.elite_scaler = func(e: EnemyData) -> EnemyData: return e
-		sp.band_scaler = func(e: EnemyData, _n: bool) -> EnemyData: return e
-		FoeHunt.scale(sp)
-		if r == 0:
-			assert_object(sp.boss_data).is_same(src)
-			continue
-		assert_int(sp.boss_data.max_hp).is_equal(roundi(src.max_hp * pow(d.hp_growth, r)))
-		assert_float(sp.boss_data.move_speed).is_equal_approx(src.move_speed * pow(d.speed_growth, r), 0.01)
-		for i in src.patterns.size():
-			assert_float(sp.boss_data.patterns[i].windup).is_equal(src.patterns[i].windup)
-			assert_int(sp.boss_data.patterns[i].damage).is_equal(roundi(src.patterns[i].damage * pow(d.damage_growth, r)))
-		assert_int((sp.data_scaler.call(src) as EnemyData).max_hp).is_equal(sp.boss_data.max_hp)
-		assert_int((sp.band_scaler.call(src, true) as EnemyData).max_hp).is_equal(src.max_hp)  # 두 번 곱하지 않는다
-		assert_int((sp.band_scaler.call(src, false) as EnemyData).max_hp).is_equal(sp.boss_data.max_hp)
+	assert_dict(FoeHunt.round_mult()).is_empty()
+	for sid: StringName in [&"noryang_1598", &"tsushima_1419", &"hansan_1592"]:
+		var src := _stage(sid).boss
+		var base := StatBands.scaled(src, sid, 0)
+		for r in [1, 3]:
+			FoeHunt.stage_index = r * 3
+			var got := StatBands.scaled(src, sid, 0, false, FoeHunt.round_mult())
+			var why := "%s %d" % [sid, r]
+			assert_float(float(got.max_hp) / base.max_hp).override_failure_message(why).is_equal_approx(pow(d.hp_growth, r), 0.01)
+			assert_float(got.move_speed / base.move_speed).override_failure_message(why).is_equal_approx(pow(d.speed_growth, r), 0.01)
+			if base.boss_feel.chase_speed > 0.0:
+				assert_float(got.boss_feel.chase_speed / base.boss_feel.chase_speed).override_failure_message(why).is_equal_approx(pow(d.speed_growth, r), 0.01)
+			if base.boss_feel.big_beat and base.boss_feel.big_beat.attack:
+				assert_float(float(got.boss_feel.big_beat.attack.damage)).override_failure_message(why).is_equal_approx(base.boss_feel.big_beat.attack.damage * pow(d.damage_growth, r), 2.0)
+				assert_float(got.boss_feel.big_beat.attack.windup).is_equal(base.boss_feel.big_beat.attack.windup)
+			for i in base.patterns.size():
+				assert_float(got.patterns[i].windup).is_equal(base.patterns[i].windup)
+				assert_float(got.patterns[i].cooldown).is_equal(base.patterns[i].cooldown)
+				assert_float(float(got.patterns[i].damage)).override_failure_message(why).is_equal_approx(base.patterns[i].damage * pow(d.damage_growth, r), 2.0)
+			var again := StatBands.scaled(got, sid, 0, true, FoeHunt.round_mult())  # 이미 받은 공격은 두 번 곱하지 않는다
+			assert_int(again.max_hp).is_equal(got.max_hp)
+			assert_int(again.patterns[0].damage).is_equal(got.patterns[0].damage)
 
 
 ## 곁 모드 뼈대와 맞물림: 켜면 이 판이 사냥 판으로 읽히고, 결과 값이 기록 자료의 이름과 맞는다.

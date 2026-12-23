@@ -36,7 +36,7 @@ func test_live_riders_use_mounted_model_and_horse_clips() -> void:
 	assert_object(horse).is_not_null()
 	var mat := horse.mesh.surface_get_material(0) as BaseMaterial3D
 	assert_int(mat.cull_mode).is_equal(BaseMaterial3D.CULL_DISABLED)  # 잘린 틈으로 배경이 비치지 않게
-	assert_str(mat.albedo_texture.resource_path).is_equal("res://assets/live3d/fg_rider/albedo.png")  # 원래 말 텍스처
+	assert_str(mat.albedo_texture.resource_path).is_equal("res://assets/live3d/yodong_rider_horse/horse_albedo.png")  # 원래 말 그림을 줄인 그물에 다시 구운 것 (12-23)
 	m.free()
 
 

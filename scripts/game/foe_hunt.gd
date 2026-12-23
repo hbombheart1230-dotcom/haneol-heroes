@@ -118,26 +118,14 @@ static func stage_for(st: StageTheme) -> StageTheme:
 	return h if h else st
 
 
-## 이번 바퀴의 배율을 생성기에 입힌다 (StageApply.difficulty 끝). 첫 바퀴·사냥이 아닌 판은 그대로.
-## 체력·공격·걷는 속도만 — 예고 시간·기꺾·필살 푸는 시간은 그대로 (SurvivalScale과 같은 길).
-static func scale(sp: EnemySpawner) -> void:
+## 이번 바퀴의 적 배율 (첫 바퀴·사냥이 아닌 판은 빈 값 = 그대로). StageApply가 능력치 배율 표(StatBands)와 같이 곱한다 —
+## 우두머리가 쫓는 속도·필살·표시·성질 공격까지 닿게. 예고 시간·기꺾·필살 푸는 시간은 그대로.
+static func round_mult() -> Dictionary:
 	var r := round_index() if on() else 0
-	if r <= 0 or sp == null:
-		return
+	if r <= 0:
+		return {}
 	var d := data()
-	var curve := SurvivalScale.curve(pow(d.hp_growth, r), pow(d.damage_growth, r), pow(d.speed_growth, r))
-	sp.boss_data = curve.scaled(sp.boss_data, 1)
-	sp.elite_data = curve.scaled(sp.elite_data, 1)
-	sp.data_scaler = _wrap(sp.data_scaler, curve)
-	sp.elite_scaler = _wrap(sp.elite_scaler, curve)
-	var band := sp.band_scaler
-	sp.band_scaler = func(e: EnemyData, only_new: bool) -> EnemyData:  # only_new = 이미 배율을 받은 적에 붙은 공격만: 두 번 곱하지 않는다
-		var b: EnemyData = band.call(e, only_new)
-		return b if only_new else curve.scaled(b, 1)
-
-
-static func _wrap(old: Callable, curve: DifficultyCurve) -> Callable:
-	return func(e: EnemyData) -> EnemyData: return curve.scaled(old.call(e), 1)
+	return {"hp": pow(d.hp_growth, r), "damage": pow(d.damage_growth, r), "move": pow(d.speed_growth, r)}
 
 
 ## 판 시작 (Main.begin_run): 넘겨받은 것을 입히고 칸 진행을 붙인다. 사냥이 아니면 false.

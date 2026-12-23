@@ -6,6 +6,9 @@ extends RefCounted
 ## 빗나가 사라질 때 = 먹으로 풀림. 적의 번쩍임·젖혀짐·경직·공격 끊기·피해 숫자는 피해를 받는 쪽(Enemy)이 근접과 똑같이 처리한다.
 ## AutoAttack.projectile_fired에 붙는다 (AutoAttack._ready 한 줄). Feedback이 없으면 그림·소리 없이 밀림만 (테스트 안전).
 
+## 탄 meta: 사라질 때 아무 그림도 내지 않는다 (스스로 흐려진 글자, RangedShot.fade_out).
+const QUIET := &"ranged_quiet"
+
 static var _layer: RangedFxLayer
 static var _glow_mat: CanvasItemMaterial
 
@@ -165,4 +168,4 @@ static func on_gone(p: Projectile, col: Color) -> void:
 
 
 static func should_fizzle(p: Projectile) -> bool:
-	return p != null and not p.get_meta(&"ranged_burst", false) and p._age >= p.lifetime
+	return p != null and not p.has_meta(QUIET) and not p.get_meta(&"ranged_burst", false) and p._age >= p.lifetime

@@ -27,6 +27,11 @@ static func bonus_of(en: Enemy) -> float:
 	return sum
 
 
+## 맞은 숫자를 금빛으로 크게 보일 적인지 (12-23): 받는 피해 늘림 표가 살아 있는 큰 적(정예·중장·대장)만 — 떼에서 금빛 숫자가 넘치지 않게.
+static func shows_number(en: Enemy) -> bool:
+	return bonus_of(en) > 0.0 and CritterSwat.is_boss_tier(en)
+
+
 static func adjust(en: Enemy, dmg: int) -> int:
 	var b := bonus_of(en)
 	return dmg if b <= 0.0 else maxi(roundi(dmg * (1.0 + b)), dmg)

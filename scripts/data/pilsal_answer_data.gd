@@ -53,6 +53,18 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 ## 답이 풀리는 순간 (PilsalPayoff): 부서진 것 → 대장으로 달리는 획 색 (a 0 = 없음) · 대장이 밀려나는 거리(px).
 @export var payoff_color: Color = Color(0, 0, 0, 0)
 @export var payoff_push: float = 0.0
+## 기꺾인 대장이 영웅 쪽으로 무너져 온다 (PilsalSlumpIn, 12-23): 몸 끝과 영웅 사이가 이 값(px)을 넘으면 그 안으로, slump_time초에. 0 = 제자리.
+@export var slump_gap: float = 110.0
+@export var slump_time: float = 0.4
+## 무너져 오는 길의 졸병을 옆으로 미는 세기 (0 = 안 밂).
+@export var slump_shove: float = 320.0
+## 미끄러지지 않고 비틀거리며 온다 (메인 12-23): 두 걸음 — 첫 걸음이 길의 slump_step_share를 시간의 slump_step_time 몫에, slump_pause 몫 멈칫, 나머지.
+## 몸은 걸음마다 좌우로 slump_lean_deg도 기울다가 마지막에 앞으로 slump_dip(라디안) 숙이며 무너진다 (SlumpStagger, 3D 몸만). 걸음마다 발밑 흙 튐.
+@export var slump_step_share: float = 0.6
+@export var slump_step_time: float = 0.45
+@export var slump_pause: float = 0.15
+@export var slump_lean_deg: float = 8.0
+@export var slump_dip: float = 0.35
 @export_group("올가미 감기 (LASSO, PilsalLassoAnswer)")
 ## 갈로한 (12-22 사용자 '추천'): 창 열고 lasso_at초에 올가미가 날아 lasso_flight초에 영웅에게 걸림 → 밧줄에 걸린 채 대장에게서 wrap_min_px 넘게 떨어져
 ## 어느 쪽으로든 wrap_deg도 돌면 다리에 감겨 넘어짐. 되돌아가면 돌아간 만큼만 풀린다. 붙어 있으면(안쪽) 감기지도 풀리지도 않는다.

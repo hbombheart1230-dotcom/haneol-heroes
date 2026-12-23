@@ -58,7 +58,7 @@ static func on_enemy(e: Enemy, from: Vector2, step: int, color: Color, style_ove
 		l.add(p, dir, step, color, style)
 	var fb := Feedback.instance
 	if fb and fb.kill_fx:
-		fb.kill_fx.drops(p, dir, HitImpactData.at_i(d.drops, step, 4))
+		HitSpread.put(e, fb.kill_fx.drops.bind(p, dir, HitImpactData.at_i(d.drops, step, 4)))
 
 
 ## 휘두름(또는 기술 명중) 한 번: 퍽 소리 (타마다 음높이) + 짧은 진동.

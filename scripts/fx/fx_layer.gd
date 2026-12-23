@@ -102,6 +102,12 @@ func drop(rec: Dictionary) -> void:
 
 ## 피해 숫자 (B6): 위로 떠오르며 사라진다. style 0 = 보통 먹색, 1 = 큰 피해 인장색, 2 = 3타째 강타 금빛·가장 크게.
 ## scale·alpha: 크기·옅기 배율 (대장 칠 때 단계, BossHitTier — 갑옷은 작고 옅게, 휘청·기꺾은 크게).
+## 받는 피해가 늘어난 적을 칠 때의 숫자 (금빛, 크게).
+const NUMBER_EXPOSED := 3
+const EXPOSED_COLOR := Color(1.0, 0.84, 0.3, 1.0)
+const EXPOSED_SCALE := 1.35
+
+
 func add_number(pos: Vector2, amount: int, style: int = 0, scale: float = 1.0, alpha: float = 1.0) -> void:
 	var d := Feedback.feel_data().impact_data()
 	if stack_key != 0 and _stack(stack_key, amount):
@@ -110,6 +116,9 @@ func add_number(pos: Vector2, amount: int, style: int = 0, scale: float = 1.0, a
 		return  # 떼거리에서 숫자가 화면을 덮지 않게
 	var col := d.number_color_heavy if style == 2 else (d.number_color_big if style == 1 else d.number_color)
 	var size := d.number_size_heavy if style == 2 else (d.number_size_big if style == 1 else d.number_size)
+	if style == NUMBER_EXPOSED:
+		col = EXPOSED_COLOR
+		size = roundi(maxf(d.number_size_big, d.number_size) * EXPOSED_SCALE)
 	if scale != 1.0:
 		size = maxi(roundi(size * scale), 1)
 	if alpha != 1.0:
@@ -226,15 +235,20 @@ static func layer_of(kind: String) -> int:
 
 
 func _draw() -> void:
+	for list in _by_layer:
+		list.clear()
+	for f in _fx:  # 겹마다 다시 훑지 않고 한 번에 나눠 담는다 (12-23)
+		_by_layer[layer_of(f["kind"])].append(f)
 	for layer in 4:
-		for f in _fx:
-			if layer_of(f["kind"]) == layer:
-				_draw_record(f)
+		for f: Dictionary in _by_layer[layer]:
+			_draw_record(f)
 	if not numbers_hidden:
 		for outline in [true, false]:
-			for f in _fx:
-				if f["kind"] == "number":
-					_draw_number(f, outline)
+			for f: Dictionary in _by_layer[4]:
+				_draw_number(f, outline)
+
+
+var _by_layer: Array[Array] = [[], [], [], [], []]
 
 
 func _draw_number(f: Dictionary, outline: bool) -> void:

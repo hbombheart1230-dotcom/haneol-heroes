@@ -22,7 +22,9 @@ func _blade(b: RunBuild) -> UpgradeDef:
 func _cycle(b: RunBuild) -> float:
 	var a := b.hero.attack
 	var gap: float = a.melee_interval * ComboSteps.at(a.step_gap_mults, 4, b.hero.kit.tap_min_gap_mult)
-	return gap * float(b.hero.kit.combo_hits + 1) + b.hero.kit.finisher_recover
+	var t: float = gap * float(b.hero.kit.combo_hits + 1) + b.hero.kit.finisher_recover
+	# 빠른 칼은 평타만: 마무리는 앞 마무리에서 quick_min_cycle 안엔 다시 안 나감 (메인 12-23 dff1327f)
+	return maxf(t, b.hero.kit.quick_min_cycle) if b.hero.kit.quick_cards > 0.0 else t
 
 
 func test_zero_cards_is_unchanged() -> void:
@@ -36,7 +38,7 @@ func test_each_card_adds_afterglow_and_cycle_gets_shorter_but_not_too_short() ->
 	var c0 := prev
 	for k in range(1, 4):
 		b.apply(_blade(b))
-		assert_float(b.hero.kit.finisher_recover).is_equal_approx(BASE_RECOVER + 0.09 * k, 0.0001)
+		assert_float(b.hero.kit.finisher_recover).is_equal_approx(BASE_RECOVER, 0.0001)  # 여운 0 (메인 12-23 af14c084)
 		var now := _cycle(b)
 		assert_float(now).is_less(prev)  # 여전히 빠른 칼은 빠르다
 		prev = now

@@ -27,6 +27,7 @@ static func hold(e: Enemy, d: PilsalAnswerData) -> bool:
 		e.set_meta(AT, now + d.fire_run_time)
 		e.set_meta(BossPilsalAnswer.UNTIL, now + d.fire_run_time + 1.0)
 		BossPilsalAnswer.hold_back(e, d.fire_run_time + 0.3)
+		PilsalSlumpIn.go(e, d, d.fire_run_time)  # 불길과 함께 영웅 쪽으로 밀려온다 (12-23)
 		_begin(e, d)
 		return true
 	if now < float(e.get_meta(AT)):
@@ -42,7 +43,7 @@ static func _begin(e: Enemy, d: PilsalAnswerData) -> void:
 	var n := PilsalFireRun.new()
 	n.boss = weakref(e)
 	n.time = d.fire_run_time
-	n.pts = trail(e.get_meta(PilsalPayoff.AT, e.global_position + Vector2(0, 200)), e.global_position)
+	n.pts = trail(e.get_meta(PilsalPayoff.AT, e.global_position + Vector2(0, 200)), PilsalSlumpIn.dest(e))
 	e.get_parent().add_child(n)
 	n.global_position = Vector2.ZERO
 	BigBeatCueView.dismiss(e)

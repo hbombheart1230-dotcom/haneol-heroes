@@ -22,6 +22,7 @@ static func hold(e: Enemy, d: PilsalAnswerData) -> bool:
 		e.set_meta(AT, now + d.finish_time)
 		e.set_meta(BossPilsalAnswer.UNTIL, now + d.finish_time + 1.0)
 		BossPilsalAnswer.hold_back(e, d.finish_time + 0.3)
+		PilsalSlumpIn.go(e, d, d.finish_time)  # 사냥개에 몰려 영웅 쪽으로 (12-23)
 		_begin(e, d)
 		return true
 	if now < float(e.get_meta(AT)):

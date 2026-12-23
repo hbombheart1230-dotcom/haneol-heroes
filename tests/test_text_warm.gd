@@ -101,3 +101,33 @@ func test_formation_rout_label_is_warmed() -> void:
 	var list := FxWarmup.warm_texts(null, null, 0.0)
 	var d := FormationRout.DATA
 	assert_bool(_has(list, d.label, d.label_size, Feedback.feel_data().impact_data().number_outline)).is_true()
+
+
+## 필살 답 글 (12-23): 전장마다 그 대장 자료의 안내 글이 띄우는 크기·테두리로 예열에 있다 — 글은 자료에서 읽어 바뀌어도 따라간다.
+func test_every_boss_answer_text_is_warmed() -> void:
+	var found := 0
+	for file in DirAccess.get_files_at("res://data/stages"):
+		if not file.trim_suffix(".remap").ends_with(".tres"):
+			continue
+		var stage := load("res://data/stages/" + file.trim_suffix(".remap")) as StageTheme
+		if stage == null or stage.boss == null or stage.boss.boss_feel == null:
+			continue
+		var list := BossTextWarm.texts(TextWarm.bosses(stage))
+		for t: Array in list:
+			assert_int(int(t[2])).is_greater(0)
+		var feel := stage.boss.boss_feel
+		if feel.big_beat and feel.big_beat.label != "":
+			assert_bool(_has(list, Loc.t(feel.big_beat.label), BigBeatCueView.LINE_PX, 10)).override_failure_message(file).is_true()
+		var a := feel.frame.pilsal_answer if feel.frame else null
+		if a and a.hint != "":
+			found += 1
+			assert_bool(_has(list, Loc.t(a.hint), a.hint_px, 12)).override_failure_message(file).is_true()
+	assert_int(found).is_greater_equal(8)
+
+
+## 군기 알림은 톡 커졌다 가라앉는 두 크기 모두 (BossFlagPrompt).
+func test_flag_prompt_sizes_are_warmed() -> void:
+	var list := BossTextWarm.texts(TextWarm.bosses(load(STAGE) as StageTheme))
+	var d := BossFlagData.new()
+	for px in [d.prompt_px, d.prompt_px + d.prompt_pop_step_px]:
+		assert_bool(_has(list, "깃발을 꺾어라", px, d.prompt_outline)).is_true()

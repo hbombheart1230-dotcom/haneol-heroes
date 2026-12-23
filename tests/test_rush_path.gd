@@ -66,6 +66,30 @@ func test_mixed_is_the_table_unchanged() -> void:
 		assert_int(m.progress.level).is_equal((got[0] as RunProgress).level)
 
 
+## 손으로 켠 판(또는 HH_AP_RUSH_EXTRA)은 실제 판처럼 대장 직전 한 장이 더 있다: 갈래면 그 갈래, 섞어서면 표에 없던 패.
+func test_the_extra_card_before_the_boss() -> void:
+	for k: String in BossRush.table().rows:
+		var h := load("res://data/heroes/%s.tres" % k.get_slice("/", 0)) as HeroData
+		for way: StringName in [RushPath.MIXED, h.upgrade_pool.branches[0].id, h.upgrade_pool.branches[1].id]:
+			var row: Dictionary = BossRush.table().rows[k]
+			var both: Array[Dictionary] = []
+			for on: bool in [false, true]:
+				RushPath.extra = on
+				var got := _wear(k, &"" if way == RushPath.MIXED else way)
+				RushPath.wear_extra(got[0], got[1], RushPath.extra_cards(got[0], row), way)
+				both.append((got[0] as RunProgress).stacks)
+			RushPath.extra = false
+			var added := both[1].keys().filter(func(id: Variant) -> bool: return int(both[1][id]) > int(both[0].get(id, 0)))
+			var why := "%s %s 더한 패 %s" % [k, way, added]
+			print("[rush-extra] ", why)
+			assert_int(added.size()).override_failure_message(why).is_equal(1)
+			assert_int(RushPath.counts(h, {"stacks": both[1]}).x).override_failure_message(why).is_equal(RushPath.counts(h, {"stacks": both[0]}).x + 1)
+			var u := BossRush.find(h, added[0])
+			assert_bool(BranchLock.blocks(h.upgrade_pool, u, both[0])).override_failure_message(why).is_false()
+			if way == RushPath.MIXED:
+				assert_int(int(both[0].get(u.id, 0))).override_failure_message(why).is_equal(0)
+
+
 class MainStub extends Node:
 	var build: RunBuild
 	var progress: RunProgress
@@ -170,6 +194,6 @@ func test_by_hand_opens_the_tables_number_of_screens() -> void:
 	while main.is_choosing() and n < 60:
 		main.seal_choice.pick(0)
 		n += 1
-	assert_int(n).is_equal(want.x + want.y)
+	assert_int(n).is_equal(want.x + want.y + 1)  # 표의 장 수 + 대장 직전 한 장
 	assert_int(main.progress.pending).is_equal(0)
 	assert_bool(get_tree().paused).is_false()
