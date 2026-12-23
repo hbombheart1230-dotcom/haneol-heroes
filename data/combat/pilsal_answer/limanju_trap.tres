@@ -15,3 +15,4 @@ call_delay = 0.4
 finish_text = "제 덫에 걸렸다!"
 hint = "덫 앞으로 꾀어, 뛰어들 때 내달아라"
 hint_px = 50
+slump_gap = 0.0
