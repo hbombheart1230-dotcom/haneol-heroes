@@ -93,6 +93,8 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 		e.set_meta(STAND, true)
 	e.set_meta(RANGE_FOR, e.get_meta(UNTIL))
 	_show_range(e, d)
+	if d.fire_run_time > 0.0:
+		FuseBlast.relight(e)  # 불이 달려가 터뜨릴 통이 늘 있게 (소다)
 	PilsalHindranceRun.start(e)  # 원소 길막기 (구루시마 태풍 12-22, 없으면 그대로)
 	BigBeatCueView.shout(e, label)
 	var n := int(e.get_meta(HINTS, 0))
@@ -242,13 +244,15 @@ static func tick(e: Enemy) -> void:
 	_show_range(e, data_of(e))
 	for run: RefCounted in _runs(e):
 		run.call(&"tick")
+	if not answering(e):  # 답이 스스로 놓아줌 (let_go)
+		return
 	PilsalHookAnswer.tick(e)
 	PilsalHindranceRun.tick(e)
 	PilsalTargetRules.tick(e, data_of(e), e.get_meta(TARGETS, []))
 	PilsalSequence.tick(e)
 	PilsalSpecialAnswer.tick(e)
 	if left(e) == 0:
-		if PilsalFinishRush.hold(e, data_of(e)):
+		if PilsalFinishRush.hold(e, data_of(e)) or PilsalFireRun.hold(e, data_of(e)):
 			return
 		e.remove_meta(UNTIL)
 		e.set_meta(OK, int(e.get_meta(OK, 0)) + 1)
@@ -266,10 +270,24 @@ static func tick(e: Enemy) -> void:
 		fail(e, big_missed)
 
 
+## 답도 벌도 없이 필살을 접는다 (죽림공이 낫을 빼고 이어감, 12-23): 기꺾·반드시 맞는 타·쓰러짐 창 없음.
+static func let_go(e: Enemy) -> void:
+	var b := BossBigBeat.of(e)
+	if b:
+		b.fold()
+	else:
+		clear(e)
+
+
 ## 우두머리에게 먹힌 답 (12-17 사용자 '나'): 금빛 '기세를 꺾었다' + 그로기, 필살 중이면 접힘. 와키 군기 셋도 (BossFlag.on_broken).
 static func break_now(e: Enemy) -> void:
 	PilsalRange.clear(e)
+	var d := data_of(e)
+	e.set_meta(BossFrameCalls.DELAY, d.call_delay if d else 0.0)  # 무너지는 장면 뒤에 졸병 (BossFrameCalls.on_groggy)
 	BossPilsalDodge.open_groggy(e)
+	e.remove_meta(BossFrameCalls.DELAY)
+	PilsalIceSink.on_break(e)  # 모용희: 금 간 얼음이 꺼져 허리까지 빠짐 (그림만)
+	PilsalPolePin.on_break(e)  # 와키: 꺾은 깃대가 옷자락을 박음 (그림만)
 	_end_chain(e)
 
 
@@ -380,3 +398,4 @@ static func _clear(e: Enemy) -> void:
 				(w as Node).queue_free()
 	e.remove_meta(TARGETS)
 	e.remove_meta(PilsalFinishRush.AT)
+	e.remove_meta(PilsalFireRun.AT)

@@ -5,6 +5,8 @@ extends RefCounted
 ## 체력 문턱 대형(BossCalls)·주기 부르기·광폭 부르기와 따로, 같이 일어난다.
 
 const ENTERED := &"frame_calls_entered"
+## 그로기를 여는 동안만: 외침·무리를 늦출 초 (BossPilsalAnswer.break_now ← PilsalAnswerData.call_delay).
+const DELAY := &"frame_calls_delay"
 ## 먹 번짐 중인(아직 안 선) 근접 수 (생성기 메타, 상한에 같이 셈).
 const PENDING := &"frame_rush_pending"
 ## 부른 철포 줄 (생성기 메타): 구성원이 다 사라질 때까지 센다 (흩어지는 중 겹침 막기).
@@ -26,14 +28,18 @@ static func on_groggy(e: Enemy) -> void:
 	var sp := e.get_parent() as EnemySpawner if e else null
 	if c == null or sp == null or not sp.active:
 		return
-	_shout(e, c)
+	var wait := float(e.get_meta(DELAY, 0.0))
+	if wait <= 0.0:
+		_shout(e, c)
 	wave(e, sp, c, func(b: Enemy) -> void:
+		if wait > 0.0:
+			_shout(b, c)  # 늦춘 부르기: 외침도 무리와 함께
 		rush(b, sp, c.groggy_melee, c.groggy_melee_count, c)
 		if c.groggy_gunners and gunner_lines(sp, c.groggy_gunners) < c.groggy_gunner_lines_max:
 			var line := _line(sp, c.groggy_gunners)
 			if line:
 				line.fired.connect(func(_m: Array) -> void: leave(sp, line, c.groggy_gunner_leave), CONNECT_ONE_SHOT)
-				line.broken.connect(func() -> void: _ended(line, sp, c), CONNECT_ONE_SHOT))
+				line.broken.connect(func() -> void: _ended(line, sp, c), CONNECT_ONE_SHOT), EnemyAttack.now_sec() + wait)
 
 
 ## 쏘기 전에 다 쓰러짐 (FormationBrain.broken): 쏜 뒤 물러남 연결을 풀고 생성기 대형 목록에서도 바로 뺀다 (상한에서 빠짐).
@@ -56,15 +62,15 @@ static func leave(sp: EnemySpawner, line: FormationBrain, secs: float) -> void:
 	sp.formations.erase(line)  # 생성기 대형 목록에서 바로 뺌 (구성원은 흩어질 때까지 대형 자리 — 혼자 겨누지 않음)
 
 
-## 무리 한 물결을 공용 부르기 줄에 (BossCalls 대형·광폭 부르기와 같은 줄): 앞 묶음에서 wave_gap초가 지나야 서고, 선 뒤 wave_gap초 줄을 쉰다.
-static func wave(e: Enemy, sp: EnemySpawner, c: BossFrameCallsData, run: Callable) -> void:
+## 무리 한 물결을 공용 부르기 줄에 (BossCalls 대형·광폭 부르기와 같은 줄): 앞 묶음에서 wave_gap초가 지나야 서고, 선 뒤 wave_gap초 줄을 쉰다. from_sec = 이 시각 앞엔 안 선다.
+static func wave(e: Enemy, sp: EnemySpawner, c: BossFrameCallsData, run: Callable, from_sec: float = -INF) -> void:
 	var who: WeakRef = weakref(e)
 	var q := CallQueue.of(sp)
 	q.push(func() -> bool:
 		var b := who.get_ref() as Enemy
 		if b == null or b.health.is_dead() or not sp.active:
 			return true
-		if sp.finale_playing() or BossCalls.choosing(sp) or q.since() < c.wave_gap:
+		if sp.finale_playing() or BossCalls.choosing(sp) or q.since() < c.wave_gap or EnemyAttack.now_sec() < from_sec:
 			return false
 		run.call(b)
 		sp.set_meta(WAVE_AT, EnemyAttack.now_sec())

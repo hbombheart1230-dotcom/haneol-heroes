@@ -273,7 +273,8 @@ func test_elite_affix_applies_and_splitting_splits() -> void:
 			armored = a
 	var tough := sp.spawn_at(d, Vector2(-300, 0), func(en: Enemy) -> void: en.affix = armored)
 	tough._update_damage_mult()
-	assert_float(tough.damage_mult()).is_equal_approx(armored.damage_taken_mult, 0.001)
+	# 고롱개는 쉬는 동안 앞면 방패(front_guard_mult)도 든다: 정면 타 = 갑옷 변종 × 앞면 방패 (12-23)
+	assert_float(tough.damage_mult()).is_equal_approx(armored.damage_taken_mult * d.behaviour.front_guard_mult, 0.001)
 
 
 func test_horde_and_splits_respect_extra_cap() -> void:
@@ -303,7 +304,8 @@ func test_no_split_after_run_ends() -> void:
 	assert_int(sp.alive_count()).is_equal(n - 1)
 
 
-func test_volley_shooters_ignore_windup_cap() -> void:
+func test_volley_shooters_wait_for_windup_cap() -> void:
+	# 9f187333c (12-13): 일제 사격도 동시 예고 상한 안 — 차 있으면 기다리고, 자리가 나면 쏜다
 	var d := EnemyAttackData.new()
 	d.kind = EnemyAttackData.Kind.SHOOT
 	d.volley = true
@@ -317,6 +319,9 @@ func test_volley_shooters_ignore_windup_cap() -> void:
 	EnemyAttack.active_windups = EnemyAttack.max_concurrent
 	var atk := EnemyAttack.new(d)  # ai 없음 = 박자 제한 없음
 	atk.tick(0.016, Vector2(100, 0), p)
+	assert_int(atk.state).is_equal(EnemyAttack.State.READY)
+	EnemyAttack.active_windups = EnemyAttack.max_concurrent - 1
+	atk.tick(1.0, Vector2(100, 0), p)
 	assert_int(atk.state).is_equal(EnemyAttack.State.WINDUP)
 	atk.cancel()
 	EnemyAttack.active_windups = was

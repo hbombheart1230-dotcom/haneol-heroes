@@ -29,11 +29,18 @@ static func gate(e: Enemy, data: BossHushData = DATA) -> bool:
 ## 멈춘 적이 서서 기다릴 거리 (영웅까지, px). 멈추지 않았거나 keep_off 0이면 0.
 ## 공격 닿는 거리 안쪽으로 잡아 풀리면 바로 칠 수 있다. 접촉 감지 원은 영웅 ContactSensor (없으면 SENSOR_R).
 static func keep_dist(e: Enemy, data: BossHushData = DATA) -> float:
-	if data == null or data.keep_off <= 0.0 or not e.has_meta(HUSHED) or not holds(e, data):
+	if data == null or (data.keep_off <= 0.0 and data.aside_dist <= 0.0) or not e.has_meta(HUSHED):
 		return 0.0
-	var d := _sensor_r(MetaRef.valid(e.target) as Player) + _body_r(e) + data.keep_off
-	if e.attack and e.attack.data:
-		d = minf(d, e.attack.data.trigger_range - data.keep_inside)
+	var w := why(e, data)
+	if w == Why.NONE:
+		return 0.0
+	var d := 0.0
+	if data.keep_off > 0.0:
+		d = _sensor_r(MetaRef.valid(e.target) as Player) + _body_r(e) + data.keep_off
+		if e.attack and e.attack.data:
+			d = minf(d, e.attack.data.trigger_range - data.keep_inside)
+	if w == Why.BIG:  # 광폭 전 큰 한 방: 비켜서서 길을 연다 (12-23)
+		d = maxf(d, data.aside_dist)
 	return d
 
 
@@ -57,27 +64,69 @@ static func _body_r(e: Enemy) -> float:
 	return e.body_radius * e.size_mult
 
 
+## 멈추는 까닭: QUIET 숨죽이기 답 · CONTROL 디버프 뒤 쉼 · BIG 광폭 전 큰 한 방 (비켜서기) · BIG_FRENZY 광폭 큰 한 방 (풀리지 않은 적).
+enum Why { NONE, QUIET, CONTROL, BIG, BIG_FRENZY }
+
+## 풀린 졸병 예고 수 세기: 물리 걸음마다 한 번만 세어 나눠 쓴다 (적마다 무리 전체를 돌지 않게, S20).
+## 같은 걸음 안에서 누가 예고를 시작하면 (EnemyAttack.active_windups가 바뀜) 다시 센다 — 둘이 함께 시작하지 않게.
+static var _tell_frame := -1
+static var _tell_windups := -1
+static var _tells := 0
+
+
 ## 적 e가 지금 새 공격을 시작하면 안 되는가.
 static func holds(e: Enemy, data: BossHushData = DATA) -> bool:
+	return why(e, data) != Why.NONE
+
+
+## 적 e가 지금 새 공격을 시작하면 안 되는 까닭 (NONE = 시작해도 됨).
+static func why(e: Enemy, data: BossHushData = DATA) -> Why:
 	if is_instance_valid(e) and PilsalQuiet.quiet(e):  # 숨죽이기 답 앞뒤: 졸병·대형·북 박자까지 새 공격 없음 (갈다합 12-23)
-		return true
+		return Why.QUIET
 	if data == null or not data.enabled or not is_instance_valid(e) or e.data == null or e.data.is_boss:
-		return false
+		return Why.NONE
 	if not data.include_trash and e.data.boss_feel == null and not e.data.is_elite:
-		return false
+		return Why.NONE
 	for n in e.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
 		var b := n as Enemy
 		if b == null or b == e or not b.data or not b.data.is_boss or b.health == null or b.health.is_dead():
 			continue
 		if data.radius > 0.0 and b.global_position.distance_to(e.global_position) > data.radius:
 			continue
-		if BossDebuff.quiet(b):  # 디버프가 영웅을 붙든 동안: 부하는 새로 덤비지 않는다 (12-23)
-			return true
+		if (data.control_rest and BossFairGate.resting(b)) or BossDebuff.quiet(b):
+			return Why.CONTROL  # 끌기·묶기·디버프로 붙든 동안과 그 뒤 쉼: 다른 적도 새 공격 없음 (12-23)
 		if big_tell(b, data):
-			if CommanderBasic.frees_trash(b, e) and not CommanderBasic.trash_full(b, e):
+			if not BossFrenzy.on(b):
+				return Why.BIG
+			if frees_trash(b, e, data) and not trash_full(e, data):
 				continue  # 광폭: 졸병은 같이 덤빈다 (동시 상한 안에서, 필살 동안은 숨죽임)
-			return true
-	return false
+			return Why.BIG_FRENZY
+	return Why.NONE
+
+
+## 광폭 틀 우두머리 b의 큰 한 방 동안 졸병 e는 숨죽이지 않나 (필살 동안은 숨죽임). 시마즈 대장 평타 값(CommanderBasic)도 그대로 본다.
+static func frees_trash(b: Enemy, e: Enemy, data: BossHushData = DATA) -> bool:
+	if e.data == null or e.data.boss_feel != null or e.data.is_elite or BossBigBeat.active(b):
+		return false
+	return (data.frenzy_trash_free and BossFrame.of(b) != null and BossFrenzy.on(b)) or CommanderBasic.frees_trash(b, e)
+
+
+## 풀린 졸병의 동시 예고가 상한인가 (지금 예고 중인 다른 졸병 수). 걸음마다 한 번만 센다.
+static func trash_full(e: Enemy, data: BossHushData = DATA) -> bool:
+	if data.frenzy_trash_cap <= 0:
+		return false
+	var f := Engine.get_physics_frames()
+	if f != _tell_frame or EnemyAttack.active_windups != _tell_windups:
+		_tell_frame = f
+		_tell_windups = EnemyAttack.active_windups
+		_tells = 0
+		for x in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+			var o := x as Enemy
+			if o == null or o.attack == null or o.data == null or o.data.is_boss or o.data.is_elite or o.data.boss_feel:
+				continue
+			_tells += int(o.attack.state == EnemyAttack.State.WINDUP)
+	var mine := int(e.attack != null and e.attack.state == EnemyAttack.State.WINDUP)
+	return _tells - mine >= data.frenzy_trash_cap
 
 
 ## 우두머리 b가 큰 한 방을 겨누는 중인가 (또는 친 뒤 tail초 안).

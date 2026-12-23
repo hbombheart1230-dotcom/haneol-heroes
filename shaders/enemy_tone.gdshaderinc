@@ -25,3 +25,36 @@ vec3 enemy_tone(vec3 body, vec3 src, float a) {
 	body += tone_high * smoothstep(0.45, 0.8, bl);
 	return clamp(body + tone_lift, 0.0, 1.0);
 }
+
+// 맞은 데만 번쩍 (BossHitSpot, 12-23): 대장 몸에서 맞은 자리 둘레만 한지빛으로 밝아졌다 마른다. 가장자리는 붓처럼 거칠게.
+// hit_spot.xy = 스프라이트 안 자리(px, VERTEX와 같은 칸), z = 반지름(px), hit_glow = 세기 (0 = 끔).
+uniform vec3 hit_spot = vec3(0.0);
+uniform float hit_glow = 0.0;
+uniform vec4 hit_color : source_color = vec4(0.96, 0.92, 0.83, 1.0);
+
+float hs_h(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float hs_n(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hs_h(i), hs_h(i + vec2(1.0, 0.0)), f.x), mix(hs_h(i + vec2(0.0, 1.0)), hs_h(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// 가장자리는 붓 결 (메인 12-23 "모래알 같은 점 말고 붓 자국처럼"): 비스듬한 한 방향으로 길게 늘인 결이 테두리를 들쭉날쭉하게 하고,
+// 바깥쪽은 털이 갈라진 마른 붓처럼 결 사이가 빈다.
+float hit_spot_amount(vec2 local) {
+	if (hit_glow <= 0.0 || hit_spot.z <= 0.0) {
+		return 0.0;
+	}
+	float len = length(local - hit_spot.xy);
+	vec2 along = vec2(dot(local, vec2(0.89, 0.45)) * 0.035, dot(local, vec2(-0.45, 0.89)) * 0.3);
+	float n = hs_n(along);
+	float bristle = hs_n(along * vec2(1.6, 2.3) + vec2(7.0, 3.0));
+	float r = hit_spot.z * (0.62 + 0.5 * n);
+	float body_k = 1.0 - smoothstep(r * 0.5, r, len);
+	float dry = mix(1.0, smoothstep(0.3, 0.55, bristle), smoothstep(r * 0.3, r * 0.9, len));
+	return body_k * dry * hit_glow;
+}
