@@ -152,3 +152,52 @@ func test_hard_feints_and_hell_hides_a_shut_trap() -> void:
 	assert_int(D.feint_from[1]).is_less(D.leaps)
 	assert_int(D.fakes[2]).is_greater(0)
 	assert_float(PilsalTrapAnswer.longest(D, 2)).is_less(12.0)
+
+
+## 사냥 덫 = 표시마다 쇠덫, 사냥 도약 = 얼음 송곳과 길 (메인 12-23). 옛 그림은 안 그린다.
+func test_skill_art_is_jaws_and_spikes() -> void:
+	var seen := 0
+	for m in _marks(LIMANJU, {}):
+		assert_bool(m.jaws).is_true()
+		seen += 1
+	assert_int(seen).is_equal(2)
+	var el := LIMANJU.attack_fx.element_set()
+	assert_bool(el.spike_leaps.has("사냥 도약")).is_true()
+	assert_bool(el.spike_leaps.has("beat_hunt_leap")).is_true()
+
+
+func _marks(r: Resource, seen: Dictionary) -> Array[BossMarkData]:
+	var out: Array[BossMarkData] = []
+	if r == null or seen.has(r):
+		return out
+	seen[r] = true
+	if r is BossMarkData and (r as BossMarkData).top_vfx:
+		out.append(r)
+	for pr in r.get_property_list():
+		if not (int(pr["usage"]) & PROPERTY_USAGE_STORAGE):
+			continue
+		var v: Variant = r.get(pr["name"])
+		for x: Variant in (v if v is Array else [v]):
+			if x is Resource and not (x is Script) and not (x is Texture2D):
+				out.append_array(_marks(x, seen))
+	return out
+
+
+## 기술 덫: 치면 맞물리고, 예고가 끊기면 다물리지 않고 사라진다.
+func test_skill_trap_snaps_or_fades() -> void:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var on := [true]
+	var a := TrapSnapFx.lay(host, Vector2.ZERO, 95.0, func() -> bool: return on[0])
+	var b := TrapSnapFx.lay(host, Vector2(200, 0), 95.0, func() -> bool: return on[0])
+	if a == null:  # 시계를 쥔 판에서는 그림이 없다
+		return
+	a._process(0.5)
+	assert_float(a._open()).is_greater(0.9)
+	a.snap()
+	a._process(0.06)
+	assert_float(a._open()).is_less(0.2)
+	on[0] = false
+	b._process(0.01)
+	b._process(0.3)
+	assert_bool(b.is_queued_for_deletion()).is_true()

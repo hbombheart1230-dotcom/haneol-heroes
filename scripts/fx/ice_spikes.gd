@@ -50,7 +50,7 @@ func _draw() -> void:
 			var out := Vector2(cos(a), sin(a) * 0.55)
 			var root := out * r * (0.72 - 0.38 * ring) * (0.9 + 0.15 * sin(i * 5.3))
 			var front := 0.75 + 0.35 * maxf(out.dot(lean), -0.4)
-			var tip := root + (out * 0.55 + lean * 0.35 + Vector2(0.0, -1.0)) * r * (0.55 + 0.2 * ring) * front * tall
+			var tip := root + (out * 0.55 + lean * 0.35 + Vector2(0.0, -1.0)) * r * (0.72 + 0.24 * ring) * front * tall
 			var w := r * 0.24 * (1.0 - 0.15 * ring)
 			for lay: Array in [[1.0, DARK], [0.62, BODY], [0.22, LIGHT]]:
 				_brush.ribbon(PackedVector2Array([root, root.lerp(tip, 0.4), tip]), PackedFloat32Array([w * float(lay[0]) * 0.75, w * float(lay[0]), 0.0]),
