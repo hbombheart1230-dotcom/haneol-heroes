@@ -262,7 +262,7 @@ value = 1.0
 script = ExtResource("2_up")
 id = &"vitality"
 title = "막기"
-description = "먹 고리가 공격을 한 번 막아 준다
+description = "붓 방패가 공격을 한 번 막아 준다
 숨 고르기마다 다시 찬다"
 icon = ExtResource("icon_vitality")
 color = Color(0.72, 0.13, 0.1, 1)

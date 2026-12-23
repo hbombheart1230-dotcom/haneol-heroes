@@ -83,7 +83,8 @@ func _playing() -> bool:
 
 func _badge_key() -> Array:
 	return [player.health.current if player and player.health else 0, state.kills if state else 0, _playing(),
-		roundi(player.rally.pool) if player else 0]  # 되찾기 몫이 줄면 다시 그림 (광개토 G안)
+		roundi(player.rally.pool) if player else 0,  # 되찾기 몫이 줄면 다시 그림 (광개토 G안)
+		badge.guard_count() if player else Vector2i.ZERO]  # 막기 수
 
 
 func _status_key() -> Array:
