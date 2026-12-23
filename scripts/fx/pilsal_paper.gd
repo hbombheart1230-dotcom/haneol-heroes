@@ -9,8 +9,9 @@ extends Node2D
 const DATA := preload("res://data/combat/pilsal_paper.tres")
 const FACE := preload("res://shaders/pilsal_paper.gdshader")
 const INK := preload("res://shaders/pilsal_paper_ink.gdshader")
-const STATIONS := 37
-const CROSS := 5
+const STATIONS := 73  ## 줄을 따라 점 수
+const CROSS := 5  ## 폭이 휘는 마디 (셰이더와 같음)
+const ROWS := 15  ## 면 그물의 폭 방향 칸: 마디보다 잘게 (큰 얼룩을 점에서 읽으므로)
 const REACH := Rect2(-3000, -3000, 6000, 6000)  ## 그물 자리는 셰이더가 옮기므로 잘리지 않게 넉넉히
 const LATE_SLAM := 0.05  ## 셈보다 먼저 치면 이만큼에 마저 내리친다
 
@@ -236,13 +237,13 @@ static func meshes() -> Array[ArrayMesh]:
 static func _face_mesh() -> ArrayMesh:
 	var pts := PackedVector2Array()
 	var idx := PackedInt32Array()
-	var n := CROSS + 1
+	var n := ROWS + 1
 	for side in 3:
 		for i in DATA.lands.size():
 			var base := pts.size()
 			for m in STATIONS:
 				for j in n:
-					pts.append(Vector2(m * 2.0 / (STATIONS - 1) - 1.0 + side * 4.0, float(j) / CROSS + i * 4.0))
+					pts.append(Vector2(m * 2.0 / (STATIONS - 1) - 1.0 + side * 4.0, float(j) / ROWS + i * 4.0))
 					if m > 0 and j > 0:
 						var k := base + m * n + j
 						idx.append_array([k - n - 1, k - n, k, k - n - 1, k, k - 1])
