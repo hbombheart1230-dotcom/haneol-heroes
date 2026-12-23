@@ -97,7 +97,9 @@ extends Resource
 ## 반드시 맞는 타의 범위 (PilsalRange, 12-17 사용자 "범위 밖으로 내닫기로 뛰쳐나가면 살려는 드릴게"): 0 없음 (어디서든 맞음) ·
 ## 1 원 · 2 돌진 띠 · 3 쓸기 띠. 굳을 때 영웅에서 가장 가까운 끝까지 exit px, 치기 lock초 전에 굳음.
 @export var pilsal_range_kind: int = 0
-@export var pilsal_range_exit: float = 280.0
+## 280 → 200 (사용자 23 "필살 피하기가 잘 안 먹히는 듯"): 내닫기 한 번이 실제로 가는 거리는 순신 311 · 사임당 287 · 세종 263 · 광개토 233
+## (끝 미끄러짐까지) — 280이면 세종·광개토는 내닫기만으로 못 나갔다. 새 모양도 광개토 233에서 30도 빗나감(202)을 보고 정한다.
+@export var pilsal_range_exit: float = 200.0
 @export var pilsal_range_lock: float = 0.8
 ## 마지막 타 겉 (PilsalBlowFx): 대장마다 제 그림 한 장 (오른쪽이 앞). 비면 없음.
 @export var pilsal_blow_art: Texture2D
