@@ -8,6 +8,12 @@
 | TETHER | 줄에 걸려 계속 끌림 | 내닫기 한 번 → 대장이 비틀 | `BossTether`, 그림 `BossChainView` |
 | SWALLOW | 뱃속에 갇힘, 안 다침 | 두드릴수록 빨리 뱉음 | `BossSwallow`, 그림 `BossSwallowView` |
 | WET | 친 띠가 미끄러운 바닥으로 남음 | 나오거나 내닫기로 건넘 | `SlipField` |
+| WET + `spread_width` | 물이 띠에서 넓게 번짐, 마른 자리 `dry_spots`개 | 마른 자리로, 내닫기는 그대로 | `WetDeck` (구루시마) |
+| WET + `round_floor` | 내려찍은 자리(SLAM)에서 얼음이 둥글게 번짐 | 얼음 밖으로 | `IceSheet` (이만주) |
+| BLIND | 화면 가장자리부터 하얘져 앞이 좁아짐 (`clear_px`) | 바람을 등지면 `back_px`만큼 넓어짐 | `Whiteout` (모용희) |
+
+바닥·눈보라(WET·BLIND)는 맞지 않아도 깔리고, 필살이 시작되거나 대장이 쓰러지면 곧 걷힌다. 광폭 새 기술(`data/enemies/frenzy_skill/`)의 공격에도 그대로 건다.
+BLIND 동안에는 어려움·지옥의 예고 숨기기(`TellShowData`)를 풀어 모든 예고가 처음부터 보인다. 봇이 읽는 곳은 `BossDebuff.floor_of(대장)`.
 
 느려지는 바닥·독 바닥은 새로 만들지 않는다: 있는 `patch`(GroundPatchData)를 쓴다.
 
