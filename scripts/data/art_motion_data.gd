@@ -13,6 +13,9 @@ extends Resource
 @export var lift: float = 0.0
 ## 흩어지기 시작하는 남은 수명 몫 (클수록 일찍). 0 = 그림의 보통 값 (절반).
 @export var scatter_from: float = 0.0
+## 판정 밖에서 옅어지는 거리와 진하기 (0 = 손질 자료의 값): 바깥으로 나가는 그림은 더 빨리 옅어져야 맞는 범위가 안 헷갈린다.
+@export var soft_px: float = 0.0
+@export var outside: float = 0.35
 
 
 func scale_at(t: float) -> float:

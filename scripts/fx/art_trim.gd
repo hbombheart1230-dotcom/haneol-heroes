@@ -58,6 +58,9 @@ static func _move(dec: VfxDecals, at: Vector2, m: ArtMotionData) -> void:
 	var early := m.scatter_from if m and m.scatter_from > 0.0 else dec.feel.decal_dissolve_from
 	for x in materials(dec):
 		x.set_shader_parameter("dissolve_from", early)
+		if m and m.soft_px > 0.0:
+			x.set_shader_parameter("area_soft", m.soft_px)
+			x.set_shader_parameter("area_out", m.outside)
 	if m == null:
 		return
 	var step := func(t: float) -> void: dec.transform = about(at, m.scale_at(t)).translated(Vector2(0, -m.lift_at(t)))
