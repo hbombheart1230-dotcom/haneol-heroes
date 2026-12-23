@@ -260,3 +260,14 @@ func test_cap_all_caps_range_without_card_free_rules() -> void:
 	assert_bool(CardFree.on).is_false()
 	CardFree.cap_all = false
 	assert_float(g.free_cap(sk, &"radius")).is_equal(INF)
+
+
+## 보통 전장도 끝 상한이 켜지는지 (자료 cap_normal) + 낙뢰가 화면 밖 적을 안 고르는지.
+func test_stage_apply_data_turns_cap_on_for_normal() -> void:
+	var g := SkillGrowthData.get_default()
+	assert_bool(g.cap_normal).is_true()
+	CardFree.on = false
+	CardFree.cap_all = g.cap_normal
+	assert_bool(CardFree.range_capped()).is_true()
+	assert_bool(CardFree.on).is_false()
+	CardFree.cap_all = false
