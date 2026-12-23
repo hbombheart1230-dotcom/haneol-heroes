@@ -39,6 +39,8 @@ var _cancel_wait := -1.0
 var _cancel_index := -1
 var _cancel_time := 0.0
 var _focused := true
+## 손가락 기록 (시험판만, TouchLog.attach가 넣는다).
+var touch_log: TouchLog
 ## 판이 멈춘 동안 온 누름·뗌 (광폭 멈춤이 풀릴 때 resume_after_pause가 넣는다).
 var pause_log := PauseTouchLog.new()
 ## 멈춘 동안의 기록을 넣는 중 (그 뗌은 튕김으로 읽지 않는다: 멈춘 동안 옮긴 손이 한 번에 뛴 것처럼 보인다).
@@ -57,7 +59,13 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if handle_event(event, Time.get_ticks_usec() / 1_000_000.0):
+	var now := Time.get_ticks_usec() / 1_000_000.0
+	var check := touch_input.last_check
+	var used := handle_event(event, now)
+	if touch_log:
+		touch_log.note(event, now, "모음" if _is_charging() else ("쥠" if touch_input.is_active() else "-"),
+			{} if is_same(check, touch_input.last_check) else touch_input.last_check)
+	if used:
 		get_viewport().set_input_as_handled()
 
 
