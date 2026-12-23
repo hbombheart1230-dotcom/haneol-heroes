@@ -244,8 +244,7 @@ static func tick(e: Enemy) -> void:
 	_show_range(e, data_of(e))
 	for run: RefCounted in _runs(e):
 		run.call(&"tick")
-	if not answering(e):  # 답이 스스로 놓아줌 (let_go)
-		return
+	if not answering(e): return  # 답이 스스로 놓아줌 (let_go)
 	PilsalHookAnswer.tick(e)
 	PilsalHindranceRun.tick(e)
 	PilsalTargetRules.tick(e, data_of(e), e.get_meta(TARGETS, []))
