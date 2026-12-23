@@ -13,6 +13,7 @@ const LEVELS := [1, 2, 3]
 var caster: SkillCaster
 var ctrl: TouchController
 var _old_path := ""
+var _keep: Array = []
 
 
 func before_test() -> void:
@@ -35,6 +36,7 @@ func before_test() -> void:
 	caster.set_physics_process(false)
 	ctrl = auto_free(TouchController.new())  # 나무에 안 넣음 (설정 파일 안 읽음). player 없음 = 내닫기 판정만 센다
 	ctrl.skill_caster = caster
+	_keep = get_children()
 
 
 func after_test() -> void:
@@ -45,7 +47,7 @@ func after_test() -> void:
 func _reset(px_per_mm: float) -> void:
 	ctrl.cancel_all()
 	for c in get_children():  # 나간 기술이 남긴 것
-		if c != caster and c != caster.player:
+		if c not in _keep:
 			c.free()
 	ctrl.touch_input = TouchMoveInput.new()
 	ctrl.touch_input.apply(ctrl.move_data)
@@ -76,6 +78,8 @@ func _play(frames: Array) -> Dictionary:
 			out["dash"] += int(ctrl.last_flick_time != flick)
 			out["tap"] += int(caster.gesture.last_tap != tap)
 		caster.input.update(t)
+		if ctrl.has_method(&"note_frame"):
+			ctrl.call(&"note_frame", t)
 		held = held + t - prev if caster.is_gesture_charging() else 0.0
 		prev = t
 	return out
