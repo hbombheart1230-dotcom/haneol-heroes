@@ -58,7 +58,7 @@ func _run() -> void:
 		for round in 2:
 			for on: bool in [false, true]:
 				HitSpread.on = on
-				for label: String in SLOTS:
+				for label: String in (["dash", "charge"] if count > 12 else SLOTS.keys()):  # 많으면 오래 걸려 둘만
 					await _scene(label + ("_나눔" if on else "_그대로"), SLOTS[label])
 		quit()
 		return
