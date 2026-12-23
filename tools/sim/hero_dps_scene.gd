@@ -49,6 +49,7 @@ var _echo_def: SynergyDef
 var _echo: CountEcho
 var _gate_seen := {}
 var _gate_opened := {}
+var _swarm: Array[Enemy] = []
 
 
 ## 노도 메아리 그대로 + 낸 수 셈 (값·동작은 원래 짝 자료 그대로).
@@ -69,7 +70,7 @@ func plan() -> Dictionary:
 func _run() -> void:
 	print("[xcheck-scene] start fixed-fps %s" % OS.get_environment("HH_FIXED_FPS"))
 	var only := OS.get_environment("HH_XCHECK_HEROES")
-	for mode in ["rig", "game"]:
+	for mode in (OS.get_environment("HH_XCHECK_MODES").split(",") if OS.get_environment("HH_XCHECK_MODES") != "" else ["rig", "game"]):
 		for id: String in FIRST:
 			if only != "" and not only.split(",").has(id):
 				continue
@@ -138,6 +139,7 @@ func _one_dummy(id: String, s: int, mode: String) -> int:
 	var spy = Spy.new()
 	spy.install(_c)
 	spy.watch(_d)
+	_make_swarm(spy)
 	_reset_hand()
 	_extra_cards(id)
 	var on_start := func(_slot: int, def: SkillDef) -> void:
@@ -203,7 +205,7 @@ func _dummy(s: int) -> Enemy:
 ## 허수아비 말고 다른 적이 생기면 지운다 (센 수는 extra).
 func _clear_others() -> void:
 	for n in get_nodes_in_group(Enemy.GROUP):
-		if n != _d and is_instance_valid(n) and not n.is_queued_for_deletion():
+		if n != _d and not _swarm.has(n) and is_instance_valid(n) and not n.is_queued_for_deletion():
 			_extra += 1
 			n.queue_free()
 
@@ -307,17 +309,50 @@ func _face() -> void:
 		_p.facing = to.normalized()
 
 
-## 패 덧붙이기 (재기 전용, HH_XCHECK_CARDS=blade_3-haeryong_wide_1 (이름_장수, - 로 이음)): 판이 꾸려진 뒤 영웅 패 목록에서 id를 찾아 장수만큼 더 입는다 (순신 빠른 칼 × 해룡참 패 재기, 12-23).
+## 졸병 떼 (재기 전용, HH_XCHECK_SWARM=N): 허수아비 곁에 안 죽는 졸병 N마리를 영웅 앞 부채꼴로 세운다 (움직임·밀림 없음). 피해는 모두 spy 몫에 더해진다 (해룡참 몫·온 피해 표, 12-23).
+func _make_swarm(spy) -> void:
+	_swarm.clear()
+	var n := int(OS.get_environment("HH_XCHECK_SWARM"))
+	for i in n:
+		var d := (ResourceLoader.load(SOLDIER_PATH, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData).duplicate() as EnemyData
+		d.max_hp = 1000000
+		d.move_speed = 0.0
+		d.attack = null
+		d.knockback_scale = 0.0
+		var e: Enemy = ENEMY_SCENE.instantiate()
+		e.data = d
+		e.target = _p
+		_m.add_child(e)
+		var a := deg_to_rad(-90.0 + (float(i) / maxf(n - 1, 1) - 0.5) * 130.0)
+		e.global_position = _p.global_position + Vector2.from_angle(a) * (70.0 + float(i % 3) * 55.0)
+		spy.watch(e)
+		_swarm.append(e)
+
+
+## 패 덧붙이기 (재기 전용, HH_XCHECK_CARDS=blade_3-haeryong_wide_1 (이름_장수, - 로 이음), 영웅마다 HH_XCHECK_CARDS_<영웅 id>가 있으면 그것): 판이 꾸려진 뒤 영웅 패 목록(큰 패 포함)에서 id를 찾아 장수만큼 더 입는다 (12-23).
 func _extra_cards(id: String) -> void:
-	var spec := OS.get_environment("HH_XCHECK_CARDS")
-	if spec == "" or id != "yi_sun_sin" or _m.build == null:
+	var spec := OS.get_environment("HH_XCHECK_CARDS_" + id)
+	if spec == "" and id == "yi_sun_sin":
+		spec = OS.get_environment("HH_XCHECK_CARDS")
+	if spec == "" or _m.build == null:
 		return
 	for part in spec.split("-"):
 		var kv := [part.substr(0, part.rfind("_")), part.substr(part.rfind("_") + 1)]
 		var n := int(kv[1])
-		for u in _m.build.hero.upgrade_pool.upgrades:
-			if String(u.id) == kv[0]:
-				for i in n:
-					_m.build.apply(u)
-				break
-	print("[xcheck-cards] applied %s picked %s" % [spec, str(_m.build.picked)])
+		var done := false
+		for pool: UpgradePool in [_m.build.hero.upgrade_pool, _m.build.hero.major_pool]:
+			if pool == null or done:
+				continue
+			for u in pool.upgrades:
+				if String(u.id) == kv[0]:
+					for i in n:
+						_m.build.apply(u)
+					done = true
+					break
+		if not done:
+			print("[xcheck-cards] NOT FOUND %s" % kv[0])
+	var reach := -1.0
+	var tap := SkillGrowthData.get_default().scaled_def(_c.kit.tap)  # 실제 닿는 끝 (모습 단계 배율 포함)
+	if tap is HaeryongSkill:
+		reach = (tap as HaeryongSkill).fan_reach() + (tap as HaeryongSkill).ring_edge_px
+	print("[xcheck-cards] applied %s picked %s tap_level=%d reach=%.0f" % [spec, str(_m.build.picked), _c.kit.tap.vfx_level, reach])
