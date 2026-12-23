@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="FlowPaletteData" format=3]
 
-; 구루시마 바다 초록 (노트 boss_fx_colours_12-23: 심 #f7fbf7 · 몸 #3a7350 · 테 #0a1a10). 마른 자리는 마른 나무빛 (ash_light).
+; 구루시마의 젖은 갑판: 짙은 청록 물 (메인 12-24 '풀밭으로 보임' → 초록 기를 줄임). 마른 자리는 마른 나무빛 (ash_light).
 [ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
 
 [resource]
 script = ExtResource("1_p")
-hot = Color(0.969, 0.984, 0.969, 1)
-core = Color(0.525, 0.702, 0.58, 1)
-body = Color(0.227, 0.451, 0.314, 1)
-deep = Color(0.11, 0.29, 0.188, 1)
+hot = Color(0.96, 0.985, 0.98, 1)
+core = Color(0.55, 0.74, 0.76, 1)
+body = Color(0.07, 0.33, 0.38, 1)
+deep = Color(0.03, 0.16, 0.2, 1)
 ash_dark = Color(0.43, 0.36, 0.27, 1)
-ash_light = Color(0.87, 0.76, 0.56, 1)
-ink = Color(0.039, 0.102, 0.063, 1)
+ash_light = Color(0.95, 0.85, 0.66, 1)
+ink = Color(0.02, 0.07, 0.09, 1)
