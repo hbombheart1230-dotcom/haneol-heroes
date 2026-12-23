@@ -7,6 +7,7 @@
 
 [resource]
 script = ExtResource("1_pa")
+call_delay = 1.2
 kind = 5
 time = 20.0
 time_by_level = PackedFloat32Array(20, 16, 13)

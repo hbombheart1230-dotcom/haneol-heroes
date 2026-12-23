@@ -269,7 +269,10 @@ static func let_go(e: Enemy) -> void:
 ## 우두머리에게 먹힌 답 (12-17 사용자 '나'): 금빛 '기세를 꺾었다' + 그로기, 필살 중이면 접힘. 와키 군기 셋도 (BossFlag.on_broken).
 static func break_now(e: Enemy) -> void:
 	PilsalRange.clear(e)
+	var d := data_of(e)
+	e.set_meta(BossFrameCalls.DELAY, d.call_delay if d else 0.0)  # 무너지는 장면 뒤에 졸병 (BossFrameCalls.on_groggy)
 	BossPilsalDodge.open_groggy(e)
+	e.remove_meta(BossFrameCalls.DELAY)
 	PilsalIceSink.on_break(e)  # 모용희: 금 간 얼음이 꺼져 허리까지 빠짐 (그림만)
 	PilsalPolePin.on_break(e)  # 와키: 꺾은 깃대가 옷자락을 박음 (그림만)
 	_end_chain(e)

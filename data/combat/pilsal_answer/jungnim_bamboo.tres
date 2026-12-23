@@ -12,6 +12,7 @@
 
 [resource]
 script = ExtResource("1_pa")
+call_delay = 1.2
 kind = 9
 count = 2
 lure_stand_art = ExtResource("2_stand")

@@ -18,3 +18,6 @@ extends Resource
 ## 피격 무적·밀쳐내기 없이 (서 있으면 계속 닳는다). 내닫기 중엔 안 걸림. 사용자 2026-12-02 "독은 풀고" (초충도 어려움·지옥).
 @export var hurt_frac: float = 0.0
 @export var hurt_every: float = 0.5
+@export_group("불길 (12-23 소다)")
+## 켜면 물든 원과 둘레 고리 대신 땅 위 낮은 불길 (그림 없이 엔진이 그림, FlowFlames): 불줄기의 두 끝이 판정 원의 끝이라 고리 없이도 자리가 보인다.
+@export var flame: FlowFlamesData

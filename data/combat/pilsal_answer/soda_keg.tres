@@ -13,6 +13,7 @@
 
 [resource]
 script = ExtResource("1_pa")
+call_delay = 1.2
 kind = 2
 target = ExtResource("2_keg")
 count = 1

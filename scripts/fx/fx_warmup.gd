@@ -40,6 +40,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		layer.textures = found["textures"]
 		layer.hero_id = String(hero.id) if hero else ""
 		layer.words = found["words"]
+		layer.flow = found["flow"]
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
 		parent.add_child(layer)
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
@@ -87,9 +88,9 @@ static func lazy_paths() -> PackedStringArray:
 
 
 ## 자원 그래프를 따라가며 모은다: textures (Texture2D), vfx (SkillVfxData), sheets ([시트, 칸 수(Vector2i), 장 수]),
-## words (기술 이름 — 컷인 글씨). 순수 계산 (그리기·만들기 없음).
+## words (기술 이름 — 컷인 글씨), flow (그림 없이 그리는 효과의 셰이더 — 이 판 대장이 쓰는 것만, 12-23). 순수 계산 (그리기·만들기 없음).
 static func collect(start: Array) -> Dictionary:
-	var found := {"textures": [], "vfx": [], "sheets": [], "words": PackedStringArray()}
+	var found := {"textures": [], "vfx": [], "sheets": [], "words": PackedStringArray(), "flow": []}
 	var seen := {}
 	for r in start:
 		_walk(r, found, seen, 0)
@@ -122,6 +123,9 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		return
 	if r is SkillVfxData:
 		found["vfx"].append(r)
+	var sh := flow_shader(r)
+	if sh and not found["flow"].has(sh):
+		found["flow"].append(sh)
 	if r is SkillDef and String((r as SkillDef).display_name) != "":
 		found["words"].append(String((r as SkillDef).display_name))
 	for p in r.get_property_list():
@@ -135,6 +139,17 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 			found["sheets"].append([val, g, cnt])
 		if val is Resource or val is Array or val is Dictionary:
 			_walk(val, found, seen, depth + 1)
+
+
+## 그림 없이 그리는 효과 자료가 쓰는 셰이더 (아니면 null).
+static func flow_shader(r: Resource) -> Shader:
+	if r is FlowRibbonData:
+		return FlowRibbonFx.SHADER
+	if r is FlowBurstData:
+		return FlowBurstFx.SHADER
+	if r is FlowFlamesData:
+		return FlowFlames.SHADER
+	return FlowPieceFx.SHADER if r is FlowPieceData else null
 
 
 ## 처음 쓸 때 CPU가 하던 일을 지금: 시트 자르기, 입자 그림, 잡음 재질.
