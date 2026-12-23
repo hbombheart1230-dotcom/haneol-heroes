@@ -238,7 +238,8 @@ func touch_up(index: int, pos: Vector2, time: float, judge: bool = true) -> Vect
 func _resume(index: int, pos: Vector2, time: float) -> bool:
 	var l := _lift
 	_lift = {}
-	if l.is_empty() or time - float(l["time"]) > bridge_time:
+	var gap := time - float(l.get("time", -INF))
+	if gap > bridge_time or gap + frame_gap > bridge_time + 0.018:  # 느린 프레임에선 진짜 틈이 더 길 수 있다: 빠른 두 번 톡을 잇지 않게
 		return false
 	var from: Vector2 = l["pos"]
 	var ahead: Vector2 = from + (l["vel"] as Vector2) * bridge_time * 1.5

@@ -5,6 +5,9 @@ extends RefCounted
 ##   제자리 꾹 누르기 → 충전   → 끌면 조준만 (걷지 않음) → 떼면 charge, 튕기면(내닫기) 모으기 취소 + 내닫기
 ##   tap_slop 이상 움직이면 그 누름은 이동이므로 스킬 없음
 
+## 이은 누름은 다시 닿고 이만큼(초) 더 누르고 있어야 모으기: 아주 빠른 두 번 톡을 이었더라도 둘째 톡은 톡으로 남는다.
+const RESUME_REST := 0.1
+
 var origin: Vector2 = Vector2.ZERO
 ## 마지막 제스처 탭(제자리 짧게 떼기) 시각 — 연타 중 보호 (SkillKit.gesture_mash_window).
 var last_tap: float = -INF
@@ -31,6 +34,7 @@ func resume(c: SkillCaster, index: int, pos: Vector2, time: float) -> void:
 	var from := origin
 	if not cut.is_empty() and down(c, index, pos, time):
 		c.input.resume(cut)
+		c.input.start_no_sooner(time + RESUME_REST)
 		origin = from
 
 

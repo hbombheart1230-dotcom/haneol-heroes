@@ -176,7 +176,8 @@ func test_bench(timeout := 1800000) -> void:
 		var total := _table(line, n)
 		# 쓸 만한 바닥: 60 프레임·끊김 없음·S20·보통에서 톡·톡톡은 늘 톡이고 내닫기가 아니다.
 		for kind: String in ["톡", "톡톡", "꾹"]:
-			assert_int(total[[1, kind, "S20", 60.0, false]]).override_failure_message(kind).is_equal(0)
+			for level: int in LEVELS:
+				assert_int(total[[level, kind, "S20", 60.0, false]]).override_failure_message("%s 감도 %d" % [kind, level]).is_equal(0)
 
 
 ## 칸마다 [touch-cell] 묶음|감도|손짓|화면|fps|끊김|마찰|나쁜 수|손짓 수. 반환: 마찰을 합친 나쁜 수.

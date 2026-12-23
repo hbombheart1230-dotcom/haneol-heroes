@@ -139,3 +139,21 @@ func test_hold_across_a_contact_gap_charges_on_time() -> void:
 	for i in 9:  # 처음부터 0.38초
 		rig.frame(null)
 	assert_bool(rig.caster.is_gesture_charging()).is_true()
+
+
+## 아주 빠른 두 번 톡(틈 35ms)은 이어졌더라도 두 번 톡: 아주 민감에서도 둘째가 모으기로 먹히지 않는다.
+func test_very_fast_double_tap_stays_two_taps() -> void:
+	InputSensitivity.unpin()
+	GameSettings.charge_start = 3
+	rig.ctrl.touch_input.apply(rig.ctrl.move_data)
+	var taps := 0
+	for i in 2:
+		rig.touch(rig.AT, true)
+		for k in 5:
+			rig.frame(null)
+		assert_bool(rig.caster.is_gesture_charging()).is_false()
+		rig.touch(rig.AT, false)
+		taps += int(rig.caster.gesture.last_tap == rig.t)
+		rig.t += 0.035
+	InputSensitivity.pin_normal()
+	assert_int(taps).is_equal(2)
