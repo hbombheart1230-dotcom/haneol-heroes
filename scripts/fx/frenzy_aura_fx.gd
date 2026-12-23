@@ -226,7 +226,7 @@ func _follow(delta: float) -> void:
 	_root_mat.set_shader_parameter("my", _uv(inv * Vector2(0, _rect.size.y), ts, sp) - o)
 	_root_mat.set_shader_parameter("trail", _trail / _rect.size)
 	var foot_y := -_rect.position.y / _rect.size.y
-	_root_mat.set_shader_parameter("foot", Vector3(0.5, foot_y, _body.x * 0.42 / _rect.size.x))
+	_root_mat.set_shader_parameter("foot", Vector3(0.5, foot_y, _body.x * 0.85 / _rect.size.x))
 	for m in _mats:
 		m.set_shader_parameter("trail", _trail / _rect.size)
 		m.set_shader_parameter("torso", Vector3(foot_y - _body.y / _rect.size.y, foot_y, 0.5))
