@@ -15,6 +15,8 @@ const BOSS_LIMIT := 300.0  # 230 → 300 (main 12-23): 기꺾을 필살의 답�
 ## 명량 끝까지 12씨앗 보통 세로, 반드시 이김·우두머리전 시간 적음): 칼바람(반경 250) + 고친 봇 682b69e8 → miss 0% 12/12 승 평균 89.9초.
 ## 이 뼈대 판은 성장 없는 영웅 대 체력 1803 우두머리라 200초 안에 못 끝냄 (hp 372~554 남음, 칼바람 전엔 먼 물결로 잡음).
 const INFO_ONLY := ["myeongnyang_1597/yi_sun_sin"]
+## 노량만 360초 (메인 12-23): 순신 해룡참 조정으로 씨앗 23이 300초에 대장 체력 318 남음. 360에서도 안 끝나면 진짜 빨강.
+const LONG_LIMIT := {"noryang_1598": 360.0}
 ## 주인 영웅별 [hero 파일, 붙는 거리, 탭 거리] (StageSim.HEROES와 같은 값).
 var _rows: PackedStringArray = []
 var _problems: PackedStringArray = []
@@ -83,7 +85,7 @@ func test_boss_fight_runs_to_an_end(timeout := 900000) -> void:
 			sim.use_hero("res://data/heroes/%s.tres" % h[0], h[1], h[2])
 			var hero := ResourceLoader.load("res://data/heroes/%s.tres" % h[0], "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
 			await sim.setup(BossHpScale.for_hero(st.boss, hero), s)
-			var r := sim.run(BossSim.Bot.DODGE, BOSS_LIMIT)
+			var r := sim.run(BossSim.Bot.DODGE, float(LONG_LIMIT.get(id, BOSS_LIMIT)))
 			print("[v05-smoke] boss ", BossSim.line("%s seed %d" % [id, s], r))
 			sim.free_all()
 			if not (r["won"] or r["lost"]):
