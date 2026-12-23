@@ -82,6 +82,8 @@ var _full_push_time: float = -INF
 var _was_full := false
 ## 최근 샘플 [time, position] 목록 (flick_window 동안만 유지).
 var _samples: Array = []
+## 마지막 튕김 바로 앞 상태 (undo_flick이 되돌린다).
+var _before_flick: Dictionary = {}
 
 
 func is_active() -> bool:
@@ -141,10 +143,19 @@ func touch_down(index: int, pos: Vector2, time: float) -> bool:
 
 
 ## 반환: 플릭이 발생하면 방향(단위벡터), 아니면 Vector2.ZERO. aiming: 기술을 모으며 조준 중 (charge_min_* 기준).
-func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false) -> Vector2:
+## judge = false: 자리만 따라가고 튕김은 보지 않는다 (손짓으로 모으는 중 = 떼기 전까지 조준만). 그동안의 빠른 끌기가 다음 내닫기 기준을
+## 낮추거나 앵커를 손가락으로 옮겨 조준 방향이 뒤집히지 않게, 모으기가 풀린 뒤 튕김은 그 자리부터 새로 잰다.
+func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false, judge: bool = true) -> Vector2:
 	if index != _move_index:
 		return Vector2.ZERO
 	_current = pos
+	if not judge:
+		_samples.clear()
+		_push_sample(time, pos)
+		var off := _current - _anchor
+		if off.length() > anchor_follow_radius:
+			_anchor = _current - off.normalized() * anchor_follow_radius
+		return Vector2.ZERO
 	_push_sample(time, pos)
 	var held := _anchor  # 따라붙기 전 앵커 (바깥으로 멀어졌는지 재는 기준)
 	var offset := _current - _anchor
@@ -159,6 +170,8 @@ func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false) -> 
 	if offset.length() > anchor_follow_radius:
 		_anchor = _current - offset.normalized() * anchor_follow_radius
 	var dir := _detect_flick(time, false, aiming, held)
+	if dir != Vector2.ZERO:
+		_before_flick.merge({"anchor": _anchor, "samples": _samples.duplicate(), "since": _full_since, "push": _full_push_time, "full": _was_full})
 	if dir != Vector2.ZERO and reanchor_after_flick:
 		_anchor = _current
 		_full_since = INF  # 내닫은 뒤엔 걷던 기억도 새로
@@ -170,14 +183,31 @@ func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false) -> 
 
 
 ## 반환: 손을 떼는 순간의 플릭 방향 또는 Vector2.ZERO. 이동은 멈춘다.
-func touch_up(index: int, pos: Vector2, time: float) -> Vector2:
+func touch_up(index: int, pos: Vector2, time: float, judge: bool = true) -> Vector2:
 	if index != _move_index:
 		return Vector2.ZERO
 	_current = pos
 	_push_sample(time, pos)
-	var dir := _detect_flick(time, true)
+	var dir := _detect_flick(time, true) if judge else Vector2.ZERO
 	reset()
 	return dir
+
+
+## 방금 튕김이 내닫기로 이어지지 않았다 (충전 없음 등): 없던 일로 한다. 연속·다시 잡기의 쉬운 기준이 열리지 않고,
+## 앵커도 그대로라 손가락을 민 쪽으로 걷는다. 같은 손가락의 튕김 사이 간격(flick_cooldown)만 남긴다 (한 튕김이 매 이벤트 다시 부탁하지 않게).
+func undo_flick() -> void:
+	if _before_flick.is_empty():
+		return
+	_last_flick_time = _before_flick["time"]
+	_last_flick_dir = _before_flick["dir"]
+	_retouch_chain = _before_flick["retouch"]
+	if is_active() and _before_flick.has("anchor"):
+		_anchor = _before_flick["anchor"]
+		_samples = _before_flick["samples"]
+		_full_since = _before_flick["since"]
+		_full_push_time = _before_flick["push"]
+		_was_full = _before_flick["full"]
+	_before_flick = {}
 
 
 ## 앱 포커스 상실 등으로 터치가 취소될 때.
@@ -251,6 +281,7 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 			check["result"] = reason + ("" if easy else " (이동 중)")
 			last_check = check
 		return Vector2.ZERO
+	_before_flick = {"time": _last_flick_time, "dir": _last_flick_dir, "retouch": _retouch_chain}
 	_last_flick_time = time
 	_stroke_flick_time = time
 	_retouch_chain = false

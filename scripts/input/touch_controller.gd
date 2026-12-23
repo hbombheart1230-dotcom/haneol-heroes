@@ -98,11 +98,11 @@ func _on_drag(index: int, pos: Vector2, time: float) -> bool:
 		return true
 	if index != touch_input.get_move_index():
 		return false
+	var held := _aim_only()  # 이 끌기가 모으기를 풀어도(M1 멀리 끌기) 그 끌기 자체는 내닫기가 아니다
 	if skill_caster:
 		skill_caster.gesture_move(index, pos, time)
-	var flick := touch_input.touch_move(index, pos, time, skill_caster != null and skill_caster.is_charging())  # 모으며 조준 중엔 세게 튕겨야 내닫기
-	if _is_charging() and not _charge_flick_dashes():
-		flick = Vector2.ZERO  # 손짓으로 모으기가 시작된 뒤엔 손가락이 움직여도(미끄러져도) 떼기 전까지 조준만 (시험판 5 광개토)
+	var judge := not held and not _aim_only()  # 손짓으로 모으기가 시작된 뒤엔 손가락이 움직여도(미끄러져도) 떼기 전까지 조준만 (시험판 5 광개토)
+	var flick := touch_input.touch_move(index, pos, time, skill_caster != null and skill_caster.is_charging(), judge)  # 모으며 조준 중엔 세게 튕겨야 내닫기
 	if flick != Vector2.ZERO and skill_caster and skill_caster.is_charging():
 		skill_caster.cancel_input()  # 모으기 취소는 내닫기나 손 떼기로만: 튕기면 모으기를 버리고 내닫는다
 	_on_flick(flick, time)
@@ -126,7 +126,7 @@ func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
 	if index != touch_input.get_move_index():
 		return false
 	if canceled:
-		var keep := _is_charging() and not _charge_flick_dashes() and _focused
+		var keep := _aim_only() and _focused
 		touch_input.reset()
 		if skill_caster and keep:  # 가장자리로 미끄러짐 등: 앱 전환이 아니면 잠깐 뒤 손 떼기처럼 낸다
 			_cancel_wait = move_data.cancel_release_wait if move_data else 0.15
@@ -136,16 +136,16 @@ func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
 			skill_caster.gesture_cancel(index)
 		return true
 	var charging := _is_charging()
-	var flick := touch_input.touch_up(index, pos, time)
+	var flick := touch_input.touch_up(index, pos, time, not charging)
 	if _replaying:
 		flick = Vector2.ZERO
 	if not charging:
 		if flick != Vector2.ZERO and skill_caster and skill_caster.is_charging():
 			skill_caster.cancel_input()  # 버튼으로 모으는 중 이동 손가락 내닫기 = 모으기 취소
 		_on_flick(flick, time)  # 대시를 먼저 시작해야 아래에서 대시 연계로 판정된다
-	elif flick != Vector2.ZERO:
-		dash_note = "모으기 놓음 (손 떼기는 늘 발동, 취소는 끄는 중 튕기기)"
-	if flick == Vector2.ZERO:
+	else:
+		dash_note = "모으기 놓음 (손 떼기는 늘 발동)"
+	if flick == Vector2.ZERO and not charging:
 		_note_check()
 	if skill_caster:
 		if charging:
@@ -190,6 +190,11 @@ func _charge_flick_dashes() -> bool:
 	return move_data != null and move_data.charge_flick_dashes
 
 
+## 손짓으로 모으는 중이라 끌기가 조준일 뿐인지.
+func _aim_only() -> bool:
+	return _is_charging() and not _charge_flick_dashes()
+
+
 func _is_charging() -> bool:
 	return skill_caster != null and skill_caster.is_gesture_charging()
 
@@ -201,6 +206,8 @@ func _on_flick(dir: Vector2, time: float) -> void:
 	last_flick_time = time
 	if player:
 		var ok := player.request_dash(dir)
+		if not ok:
+			touch_input.undo_flick()  # 나가지 않은 내닫기가 다음 튕김 기준을 낮추지 않게
 		dash_note = "대시 %s (%dpx·%d/s)" % ["성공" if ok else "막힘: 충전 없음",
 			roundi(float(touch_input.last_check.get("dist", 0))), roundi(float(touch_input.last_check.get("speed", 0)))]
 

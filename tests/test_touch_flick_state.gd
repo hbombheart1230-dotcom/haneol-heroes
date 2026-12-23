@@ -1,0 +1,79 @@
+extends GdUnitTestSuite
+## 나가지 않은 튕김이 다음 판정을 바꾸지 않는다 (12-23 손맛 연구): 충전 없는 내닫기, 모으는 중 빠른 조준, 모으기를 푼 멀리 끌기(M1).
+
+const Rig := preload("res://tests/charge_cancel_rig.gd")
+
+var rig: Rig
+
+
+func before_test() -> void:
+	rig = auto_free(Rig.new())
+	add_child(rig)
+	rig.setup("yi_sun_sin")
+
+
+func _flick(by: Vector2, seconds: float) -> void:
+	rig.touch(rig.AT, true)
+	for i in range(1, 5):
+		rig.t += seconds / 5.0
+		var e := InputEventScreenDrag.new()
+		e.position = rig.AT + by * i / 5.0
+		rig.ctrl.handle_event(e, rig.t)
+	rig.t += seconds / 5.0
+	rig.touch(rig.AT + by, false)
+
+
+## 충전 0에서 막힌 튕김 → 0.3초 뒤 다시 잡아 46px/60ms 밀기는 내닫기가 아니다 (예전엔 '다시 튕기기' 45px 기준이 열려 내달았다).
+func test_refused_dash_does_not_open_the_easy_chain() -> void:
+	rig.player.dash.charges = 0
+	_flick(Vector2(90, 0), 0.07)
+	assert_bool(rig.player.is_dashing()).is_false()
+	rig.player.dash.charges = 2
+	rig.t += 0.3
+	_flick(Vector2(47, 0), 0.06)
+	assert_bool(rig.player.is_dashing()).is_false()
+
+
+## 나간 내닫기 뒤의 다시 튕기기는 그대로 쉽다.
+func test_successful_dash_still_opens_the_easy_chain() -> void:
+	_flick(Vector2(90, 0), 0.07)
+	assert_int(rig.player.dash.charges).is_equal(rig.player.dash.max_charges - 1)
+	rig.t += 0.3
+	_flick(Vector2(50, 0), 0.06)
+	assert_int(rig.player.dash.charges).is_equal(rig.player.dash.max_charges - 2)
+
+
+## 막힌 튕김은 앵커를 옮기지 않는다: 손을 댄 채면 민 쪽으로 걷는다.
+func test_refused_dash_keeps_walking_that_way() -> void:
+	rig.player.dash.charges = 0
+	rig.touch(rig.AT, true)
+	for i in range(1, 6):
+		rig.frame(rig.AT + Vector2(20.0 * i, 0))
+	assert_float(rig.ctrl.touch_input.get_move_vector().x).is_greater(0.9)
+
+
+## 모으는 중 휙 겨눈 뒤 손가락이 조금 되돌아와도 조준은 그대로 (예전엔 버린 튕김이 앵커를 손가락 자리로 옮겨 조준이 뒤집혔다).
+func test_fast_aim_while_charging_keeps_the_aim_anchor() -> void:
+	assert_bool(rig.hold_to_charge()).is_true()
+	for i in range(1, 4):
+		rig.frame(rig.AT + Vector2(60.0 * i, 0))
+	rig.frame(rig.AT + Vector2(160, 0))
+	assert_float(rig.ctrl.touch_input.get_move_vector().x).is_greater(0.5)
+	assert_bool(rig.caster.is_gesture_charging()).is_true()
+
+
+## 첫 마디 전 멀리 끌기(M1)는 모으기를 풀고 걷기일 뿐, 그 끌기가 내닫기까지 되지는 않는다. 풀린 뒤 새로 튕기면 내닫는다.
+func test_far_drag_before_first_mark_cancels_without_a_dash() -> void:
+	rig.touch(rig.AT, true)
+	while not rig.caster.is_gesture_charging():
+		rig.frame(null)
+	for i in range(1, 6):
+		rig.frame(rig.AT + Vector2(22.0 * i, 0))
+	assert_bool(rig.caster.is_gesture_charging()).is_false()
+	assert_bool(rig.player.is_dashing()).is_false()
+	assert_float(rig.ctrl.touch_input.get_move_vector().x).is_greater(0.9)
+	for i in 20:
+		rig.frame(null)
+	for i in range(1, 7):
+		rig.frame(rig.AT + Vector2(110, -40.0 * i))
+	assert_bool(rig.player.is_dashing()).is_true()
