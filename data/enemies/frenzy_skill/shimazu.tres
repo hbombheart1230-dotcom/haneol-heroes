@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="BossFrenzySkillData" format=3]
+
+; 시마즈 (순신) 광폭 새 기술 "십자 베기": 33% 단계에 있던 것을 광폭 시작으로 옮김 (12-23). 광폭 목록의 어깨 밀어 돌진 자리에 들어간다 — 기술 수는 그대로.
+; 예고 .8 / .8초가 그대로 나온다 (예전 광폭 .576 / .468). 걸어서 비킬 틈 .31 / .10초 (예전 .08 / −.23). 피해·쉬는 틈은 예전 광폭 값과 같다 (쿨 .35배·회복 .4배 뒤).
+; 어려움·지옥은 부채 뒤 찌르기 한 번 더. 그림은 지금 불 획 그대로 (획 칸 비움).
+[ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+
+[sub_resource type="Resource" id="Wide"]
+script = ExtResource("2_atk")
+kind = 3
+move_name = "십자 베기"
+anim = &"attack2"
+live_anim = &"l_combo"
+trigger_range = 260.0
+windup = 0.8
+radius = 250.0
+angle_degrees = 150.0
+damage = 16
+cooldown = 0.8
+recovery = 0.35
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="Cross"]
+script = ExtResource("2_atk")
+kind = 6
+move_name = "십자 베기"
+anim = &"attack2"
+live_anim = &"l_slash"
+trigger_range = 300.0
+windup = 0.8
+length = 340.0
+width = 100.0
+damage = 20
+cooldown = 1.0
+recovery = 0.2
+bypass_cap = true
+strike_sfx = &"e_swing"
+no_lane_flanks = true
+follow_gap = 0.3
+move_rank = 1
+follow_up = SubResource("Wide")
+
+[sub_resource type="Resource" id="Again"]
+script = ExtResource("2_atk")
+kind = 6
+move_name = "십자 베기"
+anim = &"attack2"
+live_anim = &"l_slash"
+trigger_range = 300.0
+windup = 0.8
+length = 340.0
+width = 100.0
+damage = 20
+cooldown = 1.0
+recovery = 0.35
+bypass_cap = true
+strike_sfx = &"e_swing"
+no_lane_flanks = true
+
+[sub_resource type="Resource" id="Wide_hard"]
+script = ExtResource("2_atk")
+kind = 3
+move_name = "십자 베기"
+anim = &"attack2"
+live_anim = &"l_combo"
+trigger_range = 260.0
+windup = 0.8
+radius = 250.0
+angle_degrees = 150.0
+damage = 16
+cooldown = 0.8
+recovery = 0.35
+bypass_cap = true
+strike_sfx = &"e_swing"
+follow_gap = 0.35
+follow_up = SubResource("Again")
+
+[sub_resource type="Resource" id="Cross_hard"]
+script = ExtResource("2_atk")
+kind = 6
+move_name = "십자 베기"
+anim = &"attack2"
+live_anim = &"l_slash"
+trigger_range = 300.0
+windup = 0.8
+length = 340.0
+width = 100.0
+damage = 20
+cooldown = 1.0
+recovery = 0.2
+bypass_cap = true
+strike_sfx = &"e_swing"
+no_lane_flanks = true
+follow_gap = 0.3
+move_rank = 1
+follow_up = SubResource("Wide_hard")
+
+[resource]
+script = ExtResource("1_data")
+attack = SubResource("Cross")
+harder = Array[ExtResource("2_atk")]([SubResource("Cross_hard")])
+swap_out = "어깨 밀어 돌진"

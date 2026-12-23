@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="9_mark"]
+[ext_resource type="Resource" path="res://data/enemies/draw/mukpo/stem_slide.tres" id="s_slide"]
 
 [sub_resource type="Resource" id="Grapes"]
 script = ExtResource("9_mark")
@@ -40,23 +41,6 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 draw_name = "꼬리 휘두르기"
 
-[sub_resource type="Resource" id="Q_pounce_tail"]
-script = ExtResource("2_attack")
-kind = 0
-anim = &"attack2"
-live_anim = &"l_leap"
-trigger_range = 260.0
-windup = 0.95
-radius = 120.0
-damage = 25
-cooldown = 1.7
-recovery = 0.35
-bypass_cap = true
-strike_sfx = &"e_heavy"
-follow_up = SubResource("Q_tail")
-follow_gap = 0.35
-draw_name = "덮치고 꼬리"
-
 [sub_resource type="Resource" id="Q_grapes"]
 script = ExtResource("2_attack")
 kind = 0
@@ -78,7 +62,7 @@ draw_name = "포도알"
 
 [resource]
 script = ExtResource("1_pool")
-skills = Array[ExtResource("2_attack")]([SubResource("Q_tail"), SubResource("Q_grapes"), SubResource("Q_pounce_tail")])
+skills = Array[ExtResource("2_attack")]([SubResource("Q_tail"), SubResource("Q_grapes"), ExtResource("s_slide")])
 draws_by_level = PackedInt32Array(0, 1, 2)
 draws_by_mode = PackedInt32Array(0, 1, 2)
 max_control = 1
