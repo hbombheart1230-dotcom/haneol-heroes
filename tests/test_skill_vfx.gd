@@ -56,7 +56,7 @@ func test_forward_aim_stays_in_spread() -> void:
 	d.spread_deg = 40.0
 	v.burst(d, Vector2.ZERO, Vector2.RIGHT)
 	for p in v._parts:
-		assert_float(absf((p["vel"] as Vector2).angle())).is_less_equal(deg_to_rad(20.0) + 0.001)
+		assert_float(absf((p.vel as Vector2).angle())).is_less_equal(deg_to_rad(20.0) + 0.001)
 
 
 func test_glyphs_cycle() -> void:
@@ -64,7 +64,7 @@ func test_glyphs_cycle() -> void:
 	var d := _vfx(SkillVfxData.Shape.GLYPH, 3)
 	d.glyphs = "ㄱㄴ"
 	v.burst(d, Vector2.ZERO)
-	assert_array(v._parts.map(func(p: Dictionary) -> String: return p["glyph"])).is_equal(["ㄱ", "ㄴ", "ㄱ"])
+	assert_array(v._parts.map(func(p: SkillVfx.Part) -> String: return p.glyph)).is_equal(["ㄱ", "ㄴ", "ㄱ"])
 
 
 func test_gravity_pulls_down() -> void:
@@ -168,6 +168,6 @@ func test_accent_every_marks_one_in_n_across_bursts() -> void:
 		v.burst(d, Vector2.ZERO)
 	var acc := 0
 	for p in v._parts:
-		if p["acc"]:
+		if p.acc:
 			acc += 1
 	assert_int(acc).is_equal(3)  # 12개 중 3개

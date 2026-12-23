@@ -111,6 +111,32 @@ static func quad_run(n: int) -> PackedInt32Array:
 	return _run.slice(0, n * 6)
 
 
+## 마디마다 두 점(a, b)인 띠에서 첫 점 i인 한 칸: a0-b0-b1, a0-b1-a1 (네모 조각 하나와 같은 두 세모).
+static var _ribbon_cache: Dictionary = {}
+
+
+static func ribbon_idx(i: int) -> PackedInt32Array:
+	var got: Variant = _ribbon_cache.get(i)
+	if got == null:
+		got = PackedInt32Array([i, i + 1, i + 3, i, i + 3, i + 2])
+		if _ribbon_cache.size() < _CACHE_MAX:
+			_ribbon_cache[i] = got
+	return got
+
+
+## 같은 띠를 세로 칸으로: a0-a1-b1, a0-b1-b0 (먹 털기 획 조각과 같은 두 세모).
+static var _ladder_cache: Dictionary = {}
+
+
+static func ladder_idx(i: int) -> PackedInt32Array:
+	var got: Variant = _ladder_cache.get(i)
+	if got == null:
+		got = PackedInt32Array([i, i + 2, i + 3, i, i + 3, i + 1])
+		if _ladder_cache.size() < _CACHE_MAX:
+			_ladder_cache[i] = got
+	return got
+
+
 ## 가운데 c와 둘레 n점의 부채꼴 삼각형.
 func _fan_indices(c: int, n: int) -> void:
 	var key := c * 1024 + n
