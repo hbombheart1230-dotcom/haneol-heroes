@@ -25,12 +25,49 @@ static func begin(m: Node) -> bool:
 	if not on() or sp == null or sp.waves == null or m.player == null or m.run_config == null or m.run_config.stage == null:
 		return false
 	var t := table()
-	grow(m.progress, m.build, t.row(m.player.hero.id, m.run_config.stage.id) if t else {})
+	var row := t.row(m.player.hero.id, m.run_config.stage.id) if t else {}
+	var way := RushPath.way_for(m.player.hero)
+	if (row.get("stacks", {}) as Dictionary).is_empty():  # 원정 조합: 표에 패가 없어 고를 길도 없다
+		dress(m, row, RushPath.MIXED)
+	elif way != &"" and way != RushPath.HAND or not RushPath.ask:
+		dress(m, row, way)
+	else:
+		_later.call_deferred(m, row, way)  # 묻거나 고르는 창은 장면이 다 선 뒤 (멈춤은 그 창이 건다)
 	for c in m.get_children():
 		if c is ZoneHop:
 			(c as ZoneHop).jump_last()  # 구역이 여럿인 전장: 우두머리 구역에 바로
 	sp.waves.jump_to_boss()
 	return true
+
+
+## 고른 길로 갖춰 입는다 (RushPath). 안 골랐으면 섞어서 = 표 그대로.
+static func dress(m: Node, row: Dictionary, way: StringName) -> void:
+	if way == RushPath.HAND:
+		RushPath.by_hand(m, row)
+	elif RushPath.branch(m.build.hero, way):
+		RushPath.grow(m.progress, m.build, row, way)
+	else:
+		grow(m.progress, m.build, row)
+
+
+## 싸움 전 한 화면: 아직 안 골랐으면 묻고(RushPathAsk), 고른 뒤 입는다.
+static func _later(m: Node, row: Dictionary, way: StringName) -> void:
+	if not is_instance_valid(m) or not m.is_inside_tree():
+		return
+	if way != &"":
+		dress(m, row, way)
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 6  # 패 화면(5) 위
+	m.add_child(layer)
+	var ask := RushPathAsk.new()
+	layer.add_child(ask)
+	ask.answered.connect(func(i: int) -> void:
+		RushPath.picked = ask.ways[i]
+		Feedback.ui()
+		dress(m, row, RushPath.picked)
+		layer.queue_free(), CONNECT_ONE_SHOT)
+	ask.ask(m.build.hero)
 
 
 ## 경지를 표까지 올리고 (오를 때마다 게임과 같은 능력치·기술 모습·회복) 표의 패를 입힌다. 남은 고르기는 버린다.
