@@ -112,6 +112,8 @@ extends Resource
 @export var pilsal_blow_stroke: ElementStrokeData
 ## 치기 이만큼(초) 전부터 긋는다: 칠 때 붓끝이 영웅 자리를 지나게 (한꺼번에 나타나지 않게). 0.3보다 크면 고른 빠르기로 느리게 (갈다합 눈사태).
 @export var pilsal_blow_early: float = 0.0
+## 6 (가로지르는 띠): 획 앞을 달리는 떼의 몸 (PilsalHerd, 그 적의 걸음 그림). 비면 획만.
+@export var pilsal_herd: EnemyData
 ## 마지막 타 겉 (PilsalBlowFx): 대장마다 제 그림 한 장 (오른쪽이 앞). 비면 없음.
 @export var pilsal_blow_art: Texture2D
 ## 마지막 타 빛 색 (더하기, 투명이면 빛 없음). 빨강·금·보라 금지 (색 규칙).

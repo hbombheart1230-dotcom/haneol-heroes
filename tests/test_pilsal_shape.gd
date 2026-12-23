@@ -196,6 +196,27 @@ func test_hopping_bosses_land_with_the_lock() -> void:
 	EnemyAttack.clock = Callable()
 
 
+## 말 떼는 저마다의 빠르기로 달리되 띠를 안 벗어나고, 겹쳐 뭉치지 않고, 1.2초 안에 다 지나간다.
+func test_herd_keeps_its_lane_and_its_room() -> void:
+	var h: PilsalHerd = auto_free(PilsalHerd.new())
+	h.half = 174.0
+	h.pace = 2150.0
+	h.gather()
+	var speeds := {}
+	for i in 72:
+		h.step(1.0 / 60.0)
+		for a in h.at.size():
+			assert_float(absf(h.at[a].y)).is_less_equal(174.0)
+		if i == 20:
+			for a in h.at.size():
+				speeds[roundi(h.vel[a].x / 20.0)] = true
+				for b in range(a + 1, h.at.size()):
+					assert_float(h.at[a].distance_to(h.at[b])).override_failure_message("%d %d" % [a, b]).is_greater(30.0)
+	assert_int(speeds.size()).is_greater_equal(3)
+	for p in h.at:
+		assert_float(p.x).is_greater(h.far)
+
+
 ## 모든 전장·구역의 바닥 칸과 모서리·바위 곁에서: 가장 느린 광개토가 내닫기 한 번으로 살 곳에 닿는다.
 func test_a_way_out_from_everywhere() -> void:
 	var reach := _dash(_heroes()[0])

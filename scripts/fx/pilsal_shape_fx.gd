@@ -15,6 +15,7 @@ const RIDE_PX := 460.0
 const NEXT := 0.13  # 둘째 낫이 늦는 시간
 const SCYTHE_W := 0.8  # 낫 먹 폭 (줄 너비의 몫)
 const HALF_W := 360.0  # 물살의 먹 폭
+const LANE_FAR := 860.0  # 가로지르는 띠의 끝 (화면 밖)
 const EDGE := 26.0  # 줄 앞에 남기는 틈: 갈라진 획 가장자리가 살 곳에 안 닿게
 const SLOW := 0.3  # 이보다 일찍 긋기 시작하면 고른 빠르기로 느리게 (눈사태)
 ## 획 그림에서 먹이 찬 폭의 몫과 그 가운데 (그림 높이 몫): 먹을 판정 폭에 맞추고 가운데에 놓으려고 잰 값.
@@ -89,6 +90,9 @@ static func _make(e: Enemy, f: BossFrameData, wait: float) -> PilsalShapeFx:
 		fx.delay = wait + float(s["late"])
 		if wait <= 0.0:
 			ElementDustFx.along(v, f.pilsal_blow_stroke, fx, tier)
+		if f.pilsal_herd and f.pilsal_range_kind == PilsalRange.Kind.LANE:  # 말은 저마다 달리고, 흙먼지 획이 뒤따른다
+			PilsalHerd.make(v, f.pilsal_herd, e.get_meta(PilsalRange.CENTER), (e.get_meta(PilsalRange.DIR) as Vector2) * side, PilsalRange.exit_of(e) - EDGE,
+				LANE_FAR * 2.0 / f.pilsal_blow_stroke.draw_on, LANE_FAR, wait)
 	return v
 
 
@@ -107,7 +111,7 @@ static func strokes(kind: int, c: Vector2, dir: Vector2, exit: float, size: floa
 			out.append({"path": path, "w": HALF_W, "late": 0.0})
 		PilsalRange.Kind.LANE:
 			var path := PackedVector2Array()
-			for q: Vector2 in [Vector2(-860, 14), Vector2(-380, -10), Vector2(120, 12), Vector2(860, -6)]:
+			for q: Vector2 in [Vector2(-LANE_FAR, 14), Vector2(-380, -10), Vector2(120, 12), Vector2(LANE_FAR, -6)]:
 				path.append(c + dir * q.x * side + across * q.y)
 			out.append({"path": path, "w": exit * 2.0 - EDGE * 2.0, "late": 0.0})
 		PilsalRange.Kind.CROSS:
