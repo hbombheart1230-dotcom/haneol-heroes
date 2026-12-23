@@ -103,7 +103,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	var h := en.get_node_or_null("Health") as Health
 	if h == null or not h.is_alive():
 		return false
-	HitBlow.from_skill(self)
+	HitBlow.from_skill(self, en)
 	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
 	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
 	BossSkillBreak.mark(en, break_kind)  # 틀 우두머리: 기술 종류별 무력화 몫

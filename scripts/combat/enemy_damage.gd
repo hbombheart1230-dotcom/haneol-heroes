@@ -15,7 +15,7 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 	if e.target and is_instance_valid(e.target):
 		var d := e.global_position - e.target.global_position
 		e._last_hit_dir = d.normalized() if d.length_squared() > 0.01 else e._last_hit_dir
-	var away := HitBlow.away_of(e.global_position, e._last_hit_dir)  # 불려 온 영웅이 쳤으면 그 자리에서
+	var away := HitBlow.away_of(e.global_position, e._last_hit_dir) if HitBlow.mine(e) else e._last_hit_dir  # 불려 온 영웅이 쳤으면 그 자리에서
 	if applied > 0 and not e.health.is_dead():
 		if not e.soft_hit:
 			e.freeze(feel.freeze_for(applied) * BossHitTier.shake_mult(e, applied))  # 대장: 단계마다 멈칫(떨림) 길이 (맞은 대장만)
