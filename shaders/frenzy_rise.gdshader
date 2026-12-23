@@ -87,6 +87,8 @@ void fragment() {
 			float g = ground * smoothstep(0.0, 0.4, tip) * low * mix(0.2, 1.0, smoothstep(0.42, 0.56, br)) * 0.8;
 			e = g > a * low ? clamp(tip * 2.5, 0.35, 1.2) : e;
 			a = max(a * low, g);
+			float rim = min(UV.x, 1.0 - UV.x) * span.x;  // 칸 끝에 닿기 전에 결 따라 스러진다 (거인이 곧은 금으로 잘리지 않게)
+			a *= smoothstep(0.03, 0.26, min(rim, UV.y * span.y) * (0.5 + br));
 			float core = smoothstep(0.2, 1.6, e) * 0.55 + (br - 0.5) * 2.6 + 0.3 * burst;
 			vec3 col = mix(deep_color.rgb, main_color.rgb, smoothstep(-0.05, 0.3, core));
 			col = mix(col, light_color.rgb, smoothstep(0.45, 0.9, core));
