@@ -97,7 +97,9 @@ extends Resource
 ## 반드시 맞는 타의 범위 (PilsalRange, 12-17 사용자 "범위 밖으로 내닫기로 뛰쳐나가면 살려는 드릴게"): 0 없음 (어디서든 맞음) ·
 ## 1 원 · 2 돌진 띠 · 3 쓸기 띠 · 4 반쪽 · 5 엇갈린 두 줄 (12-23 PilsalShape, exit = 반 너비). 굳을 때 영웅에서 가장 가까운 끝까지 exit px, 치기 lock초 전에 굳음.
 @export var pilsal_range_kind: int = 0
-@export var pilsal_range_exit: float = 280.0
+## 280 → 200 (사용자 23 "필살 피하기가 잘 안 먹히는 듯"): 내닫기 한 번이 실제로 가는 거리는 순신 311 · 사임당 287 · 세종 263 · 광개토 233
+## (끝 미끄러짐까지) — 280이면 세종·광개토는 내닫기만으로 못 나갔다. 새 모양도 광개토 233에서 30도 빗나감(202)을 보고 정한다.
+@export var pilsal_range_exit: float = 200.0
 @export var pilsal_range_lock: float = 0.8
 ## 새 모양 (4·5)의 바라는 쪽 (도, 화면 기준: 0 오른쪽·90 아래). 반쪽 = 살 곳 쪽, 두 줄 = 첫 줄의 방향. 막히면 다른 쪽.
 @export var pilsal_range_prefer: PackedFloat32Array = PackedFloat32Array([90.0, -90.0])
