@@ -195,7 +195,7 @@ func _advance() -> void:
 	rope.drag(STEP, head, tail, feet() + Vector2(0, 2), ground, 0.35)
 	if answer.latched and _end < 0.0 and speed > 120.0 and _t - last_dust > 0.055 and not rope.touching.is_empty():
 		last_dust = _t
-		_puff(rope.points[rope.touching[VfxRng.randi() % rope.touching.size()]], 34.0, 0.5)
+		_puff(rope.points[rope.touching[VfxRng.range_i(0, rope.touching.size() - 1)]], 34.0, 0.5)
 
 
 ## 올가미 고리의 가운데: 머리 위에서 돌다가 허리로.
