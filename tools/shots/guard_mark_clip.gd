@@ -5,8 +5,9 @@ extends SceneTree
 ## 줄 [cost] (그리기 호출 전후) · [guard] 막은 때.
 
 const FPS := 30
-const W := 432
-const H := 768
+const CROP := Rect2i(0, 0, 720, 900)  # 위 띠부터 영웅까지
+const W := 480
+const H := 600
 
 var _left: Array[Image] = []
 
@@ -104,7 +105,7 @@ func _pass(on: bool, hero: StringName, stage: StringName, n: int, out: String) -
 	tag.add_theme_font_size_override("font_size", 54)
 	tag.add_theme_constant_override("outline_size", 12)
 	tag.add_theme_color_override("font_outline_color", Color.BLACK)
-	tag.position = Vector2(280, 1010)
+	tag.position = Vector2(280, 740)
 	var layer := CanvasLayer.new()
 	layer.layer = 90
 	layer.add_child(tag)
@@ -127,6 +128,7 @@ func _pass(on: bool, hero: StringName, stage: StringName, n: int, out: String) -
 		was = g.remaining()
 		draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 		var img := root.get_texture().get_image()
+		img = img.get_region(Rect2i(CROP.position * img.get_width() / 720, CROP.size * img.get_width() / 720))
 		img.resize(W, H, Image.INTERPOLATE_BILINEAR)
 		img.convert(Image.FORMAT_RGB8)
 		if out == "":
@@ -137,8 +139,6 @@ func _pass(on: bool, hero: StringName, stage: StringName, n: int, out: String) -
 		both.blit_rect(_left[f], Rect2i(0, 0, W, H), Vector2i.ZERO)
 		both.blit_rect(img, Rect2i(0, 0, W, H), Vector2i(W + 8, 0))
 		both.save_png("%s/f_%03d.png" % [out, f])
-		if f % 20 == 10:
-			both.save_png("%s/../still_%03d.png" % [out, f])
 	print("[cost] new %s draws mean %.1f" % [on, draws / n])
 	main.queue_free()
 	for i in 10:
