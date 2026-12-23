@@ -150,7 +150,7 @@ static func tick(c: SkillCaster, delta: float, time: float) -> void:
 		player.last_evade_big = false  # 반격 시간이 닫히면 큰 회피 표시도 끝 (사임당 매화 회복 조건)
 	c.dash_auto.tick(c, delta)
 	if c.kit:
-		c.combo.tick(delta, c.kit.combo_window)
+		c.combo.tick(delta, c.kit.combo_window, TapChain.saves_finisher(c))
 		TapChain.flush(c)
 		TapChain.auto_finish(c)  # 4타 자동 (AutoFinishData)
 	# 선입력: 버튼을 누른 채(탭 판정 전) 대시가 시작되거나 반격 시간이 열리면 그 기술로 (반격 우선, Codex e593772 지적).

@@ -16,9 +16,12 @@ var _buffer: float = 0.0
 var auto_left: float = 0.0
 
 
-func tick(delta: float, window: float) -> void:
-	_since += delta
+## hold: 찬 연타를 아껴 두는 중 (보이는 적 없음, TapChain.saves_finisher): 연계 시간·자동 넷째 기다림이 흐르지 않는다.
+func tick(delta: float, window: float, hold: bool = false) -> void:
 	_buffer = maxf(_buffer - delta, 0.0)
+	if hold:
+		return
+	_since += delta
 	auto_left = maxf(auto_left - delta, 0.0)
 	if _since > window:
 		streak = 0
@@ -39,6 +42,13 @@ func on_hit(hits_needed: int, d: BasicAttackData) -> int:
 	streak = 1 if streak >= maxi(hits_needed, 1) else streak + 1
 	step = ComboSteps.next_step(step, d)
 	_since = 0.0
+	_buffer = 0.0
+	return step
+
+
+## 보이는 적이 없는 데서 찬 연타로 친 탭: 던지는 동작만 한 번, 찬 연타(streak)는 그대로 남는다.
+func on_air_hit(d: BasicAttackData) -> int:
+	step = ComboSteps.next_step(step, d)
 	_buffer = 0.0
 	return step
 

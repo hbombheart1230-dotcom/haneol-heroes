@@ -42,6 +42,7 @@ func _env(name: String, fallback: String) -> String:
 
 
 func _initialize() -> void:
+	AimKeepData.get_default().on = OS.get_environment("HH_AIM_KEEP_OFF") != "1"  # 짝 측정 '전'
 	_run()
 
 
