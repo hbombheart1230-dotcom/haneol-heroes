@@ -15,7 +15,7 @@ light = Color(1, 0.78, 0.42, 1)
 sparks = 0.0
 flow = 1.6
 lean = 0.12
-streak = 3.4
+streak = 2.4
 tongue = 0.2
 
 [resource]

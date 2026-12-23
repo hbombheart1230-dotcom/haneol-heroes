@@ -36,10 +36,10 @@ func test_attaches_behind_the_body_only_when_drawn() -> void:
 	var a := FrenzyAuraFx.attach(e, _el("waki").aura)
 	assert_object(a).is_not_null()
 	assert_int(a.get_index()).is_less(e.sprite.get_index())
-	assert_int(a.get_child_count()).is_equal(1)  # 그리기 호출 하나 (바닥 빛 끔)
-	assert_int(a._front.get_parent().get_index()).is_greater(e.sprite.get_index())  # 무적 껍질은 몸 앞
+	assert_int(a.get_child_count()).is_equal(2)  # 뿌리 지도(작은 화면) + 몸 뒤 기운
+	assert_int(a._front.get_parent().get_index()).is_greater(e.sprite.get_index())  # 가는 획은 몸 앞
 	var body := FrenzyAuraFx.body_of(e)
-	var r := a.get_child(0) as ColorRect
+	var r := a._back
 	assert_float(r.size.y).is_greater(body.y * 1.3)  # 몸보다 크게
 	assert_object(FrenzyAuraFx.attach(e, null)).is_null()
 	GameTime.clock = was
@@ -76,7 +76,7 @@ func test_follows_from_the_floor_layer() -> void:
 	assert_object(a.get_parent()).is_same(host)
 	e.global_position = Vector2(120, -40)
 	a._process(0.016)
-	assert_vector(a.global_position).is_equal_approx(e.global_position + a._feet, Vector2(0.1, 0.1))
+	assert_float(a.global_position.x).is_equal_approx(e.global_position.x, 0.1)  # 늦지 않고 바로 (12-23 "살짝 뜬다")
 	e.free()
 	await get_tree().process_frame
 	assert_bool(is_instance_valid(a)).is_false()
@@ -116,5 +116,40 @@ func test_giant_peaks_and_refit() -> void:
 	var h0 := a._back.size.y
 	e.size_mult *= 2.0
 	a._process(0.016)
-	assert_float(a._back.size.y).is_greater(h0 * 1.3)  # 몸은 2배지만 거인 칸은 몸 키 대비 낮다 (GIANT_SIZE.y 1.45 < size.y)
+	assert_float(a._back.size.y).is_greater(h0 * 1.3)  # 몸은 2배지만 거인 칸은 몸 키 대비 낮다 (REACH)
+	GameTime.clock = was
+
+
+## 뿌리는 몸 그림에서: 칸 → 몸 그림 자리 셈이 맞고 (몸 가운데가 그림 가운데), 뒤집힌 몸도.
+func test_field_maps_onto_the_drawn_body() -> void:
+	var was := GameTime.clock
+	GameTime.clock = Callable()
+	var e := _enemy()
+	e.set_physics_process(false)
+	var a := FrenzyAuraFx.attach(e, _el("waki").aura)
+	for flip in [false, true]:
+		e.sprite.flip_h = flip
+		a._follow(0.016)
+		var q: Vector2 = (e.sprite.global_position - a.global_position - a._rect.position) / a._rect.size  # 몸 그림 가운데의 칸 자리
+		var uv: Vector2 = a._root_mat.get_shader_parameter("o") + q.x * a._root_mat.get_shader_parameter("mx") + q.y * a._root_mat.get_shader_parameter("my")
+		assert_vector(uv).is_equal_approx(Vector2(0.5, 0.5), Vector2(0.02, 0.02))
+		assert_bool((a._root_mat.get_shader_parameter("mx") as Vector2).x < 0.0).is_equal(flip)
+	GameTime.clock = was
+
+
+## 끌림: 움직이면 끝이 뒤로 휘고 (두세 틀 안에), 멈추면 곧 위로.
+func test_tips_trail_behind_and_settle() -> void:
+	var was := GameTime.clock
+	GameTime.clock = Callable()
+	var e := _enemy()
+	e.set_physics_process(false)
+	var a := FrenzyAuraFx.attach(e, _el("waki").aura)
+	for i in 6:
+		e.global_position.x += 5.0  # 오른쪽 초당 300px
+		a._follow(1.0 / 60.0)
+	assert_float(a._trail.x).is_less(-20.0)
+	assert_float(a._trail.length()).is_less_equal(a._reach * FrenzyAuraFx.TRAIL_MAX + 0.1)
+	for i in 20:
+		a._follow(1.0 / 60.0)
+	assert_float(absf(a._trail.x)).is_less(2.0)
 	GameTime.clock = was
