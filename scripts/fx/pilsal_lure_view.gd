@@ -74,12 +74,24 @@ func _draw() -> void:
 	for i in spots.size():
 		InkPaint.wash(self, spots[i], data.lure_art_px * 0.7, Color(0.03, 0.05, 0.03, 0.7 * f))
 		if _bite < 0 and a.caught < 0 and is_instance_valid(a.boss):
-			var hide := spots[i] + (spots[i] - a.home).normalized() * data.lure_behind * 0.5
+			var way := (spots[i] - a.home).normalized()
+			var hide := spots[i] + way * data.lure_behind * 0.5
 			var on := a.hid == i
-			InkPaint.stamp(self, InkPaint.BRUSH_RING, hide, _t * 0.4, Vector2.ONE * 118.0, Color(0.02, 0.03, 0.02, f))
-			InkPaint.stamp(self, InkPaint.BRUSH_RING, hide, _t * 0.4, Vector2.ONE * 100.0, Color(m.color, (1.0 if on else 0.75 + 0.15 * sin(_t * TAU * 2.0)) * f))
+			_shade(spots[i], way, on, f)
+			InkPaint.stamp(self, InkPaint.BRUSH_RING, hide, _t * 0.4, Vector2.ONE * (data.lure_px * 1.72 + 18.0), Color(0.02, 0.03, 0.02, f))
+			InkPaint.stamp(self, InkPaint.BRUSH_RING, hide, _t * 0.4, Vector2.ONE * data.lure_px * 1.72, Color(m.color, (1.0 if on else 0.75 + 0.15 * sin(_t * TAU * 2.0)) * f))
 		if p == null or p.global_position.y >= spots[i].y:
 			_bamboo(self, i, f)
+
+
+## 대숲이 막아 주는 곳 (판정 그대로: 뒤로 lure_behind, 옆으로 lure_px): 먹 그늘 + 양옆 한지빛 붓 획 — 어느 쪽이 숨을 곳인지 멀리서도.
+func _shade(at: Vector2, way: Vector2, on: bool, f: float) -> void:
+	var out := way.orthogonal() * data.lure_px
+	draw_set_transform(at, way.angle(), Vector2.ONE)
+	InkPaint.wash_rect(self, Rect2(20.0, -data.lure_px, data.lure_behind - 20.0, data.lure_px * 2.0), Color(0.02, 0.04, 0.03, (0.75 if on else 0.55) * f))
+	draw_set_transform(Vector2.ZERO)
+	for s: float in [1.0, -1.0]:
+		InkPaint.along(self, InkPaint.STROKE, at + out * s + way * 20.0, at + out * s + way * data.lure_behind, 16.0, Color(AnswerMark.DEFAULT.color, (0.95 if on else 0.65) * f))
 
 
 ## 몸 위: 겨눔 획 · 영웅을 가려 주는 앞쪽 대숲 (옅게) · 박힌 대숲 (대장 몸 위, 물린 것이 보이게).
@@ -91,16 +103,16 @@ func _draw_top() -> void:
 		if i == _bite:
 			_bamboo(_top, i, f)
 		elif p and p.global_position.y < spots[i].y:
-			_bamboo(_top, i, f * (0.6 if p.global_position.distance_to(spots[i]) < 130.0 else 1.0))
+			_bamboo(_top, i, f * (0.6 if p.global_position.distance_to(spots[i]) < data.lure_art_px * 0.8 else 1.0))
 	if p and _bite < 0 and a.caught < 0 and is_instance_valid(a.boss):
 		var from := a.home + Vector2(0, -20)
 		var to := p.global_position
 		var hid := a.hid >= 0
 		if hid:
-			to = spots[a.hid] - (spots[a.hid] - from).normalized() * 52.0
+			to = spots[a.hid] - (spots[a.hid] - from).normalized() * data.lure_px * 0.9
 		InkPaint.along(_top, InkPaint.STROKE, from, to, 30.0, Color(AIM, 0.75 * f), 0.15)
 		if hid:  # 대숲이 막음: 획이 대숲 앞에서 끊기고 그 끝을 가로막는 한지빛 붓 획
-			var bar := (to - from).normalized().orthogonal() * 62.0
+			var bar := (to - from).normalized().orthogonal() * data.lure_px
 			InkPaint.along(_top, InkPaint.STROKE, to - bar * 1.1, to + bar * 1.1, 40.0, Color(0.02, 0.03, 0.02, 0.9 * f))
 			InkPaint.along(_top, InkPaint.STROKE, to - bar, to + bar, 26.0, Color(m.color, f))
 

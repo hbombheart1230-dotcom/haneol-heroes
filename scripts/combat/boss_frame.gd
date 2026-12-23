@@ -155,7 +155,7 @@ static func check_k(e: Enemy, f: BossFrameData, cc: bool = false) -> float:
 static func open_break(e: Enemy, f: BossFrameData) -> float:
 	var momentum := e.has_meta(BossMomentum.GROGGY_NEXT)
 	e.remove_meta(BossMomentum.GROGGY_NEXT)
-	if BossBreakCheck.checking(e) or BossPilsalDodge.opening(e) or momentum:  # 체크 안에 깸 / 필살 마지막 칼을 피함 / 기세를 꺾음
+	if BossBreakCheck.checking(e) or BossPilsalDodge.opening(e) or momentum:  # 체크 안에 깸 / 필살 마지막 칼을 피함 / 그림 도구가 건 그로기 (GROGGY_NEXT)
 		e.set_meta(GROGGY, true)
 		e.set_meta(HP0, e.health.current)
 		return f.groggy_time

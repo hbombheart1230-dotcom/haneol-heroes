@@ -42,9 +42,9 @@ func test_forced_strike_only_when_marked() -> void:
 	assert_bool(a.has_meta(BossPilsalAnswer.ATTACK_MUST)).is_false()  # 한 번 쓰면 지움
 
 
-## 12-20 사용자 고름: 모용희 도장·소다 화약통·오시와케 봉화(12-23, 예전 되받기)·구루시마 갈고리가 원본 자료 (스위치·설정 묶음 없음); 시마즈 반격만 설정으로 (12-22 굳힘).
+## 12-20 사용자 고름: 모용희 도장·소다 화약통·오시와케 되받기·구루시마 갈고리가 원본 자료 (스위치·설정 묶음 없음); 시마즈 반격만 설정으로 (12-22 굳힘).
 func test_answer_modes_pick_the_answer_frames() -> void:
-	var want := {"yodong_murongxi": PilsalAnswerData.Kind.SEALS, "tsushima_pirate_chief": PilsalAnswerData.Kind.FAR, "silla_relief_chief": PilsalAnswerData.Kind.BEACON, "myeongnyang_kurushima": PilsalAnswerData.Kind.HOOK}
+	var want := {"yodong_murongxi": PilsalAnswerData.Kind.SEALS, "tsushima_pirate_chief": PilsalAnswerData.Kind.FAR, "silla_relief_chief": PilsalAnswerData.Kind.REFLECT, "myeongnyang_kurushima": PilsalAnswerData.Kind.HOOK}
 	for id: String in want:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_object(BossModePick.set_for(StringName(id))).override_failure_message(id).is_null()
@@ -79,7 +79,7 @@ func test_oshiwake_reflect_frame() -> void:
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
 	var d := f.pilsal_answer
-	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.BEACON)  # 12-23 되받기 → 봉화
+	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.REFLECT)
 	assert_int(d.shot.kind).is_equal(EnemyAttackData.Kind.SHOOT)
 	assert_float(d.shot.projectile_speed).is_less(400.0)
 	assert_float(d.shot_first + d.shot_every * (d.count - 1)).is_less(d.time)  # 마지막 발도 창 안에
@@ -191,7 +191,7 @@ func test_soda_keg_only_in_frenzy() -> void:
 			assert_bool(BossPilsalAnswer.big_for(nth, true, lv, d, false)).is_true()
 			assert_bool(BossPilsalAnswer.big_for(nth, true, lv, d, true)).is_false()
 		assert_float(d.time_for(lv)).is_greater(3.7)  # 처음 보는 답: 안내 글을 읽고 갈 시간
-	assert_float(d.time_for(0)).is_equal(5.0)
+	assert_float(d.time_for(0)).is_equal(6.0)
 	assert_str(d.hint).is_not_empty()
 
 
@@ -269,7 +269,7 @@ func test_jungnim_lure_frame() -> void:
 			var hero := boss_at + Vector2.from_angle(deg_to_rad(deg)) * 120.0
 			var pts := PilsalLureAnswer.choose(boss_at, hero, d, view)
 			assert_int(pts.size()).override_failure_message("%s %d" % [boss_at, deg]).is_equal(2)
-			assert_float(pts[0].distance_to(pts[1])).override_failure_message("%s %d" % [boss_at, deg]).is_greater(PilsalLureAnswer.APART - 1.0)  # 둘로 보이게
+			assert_float(pts[0].distance_to(pts[1])).override_failure_message("%s %d" % [boss_at, deg]).is_greater(d.lure_art_px * 0.95)  # 둘로 보이게
 			for p in pts:
 				assert_bool(PilsalLureAnswer.blocks(boss_at, hero, p, d)).is_false()  # 처음부터 막아 주지 않는다
 
