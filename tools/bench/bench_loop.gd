@@ -6,18 +6,24 @@ extends "res://tools/sim/game_autopilot.gd"
 ##   stages=hansan_1592,manchuria_395  difficulty=normal|hard|hell  runs=3 (전장 묶음을 몇 번)  limit=420 (판 최대 초)  miss=0.0
 ##   aura=0|1|2 (광폭 기운 끔·가벼운 길·다, FrenzyAuraFx.SWITCH — S20 견주기)
 ##   tog=oidang_fx/0;move_fx/1 (시험 스위치 id/차례, 저장 안 함 — 비용 나눠 재기)  split=1 (프레임 시간 나눠 재기, BenchSplit)
+##   끝없는 싸움 (12-22): stages=survival_field@12,survival_field@16 … (@ 뒤 = 화면 상한 고정)  surv_recall=1|0 (뒤처진 졸병 되돌리기)
+##   surv_god=1 (영웅 안 죽음). 판마다 <이름>_surv.csv (SurvBenchLog). limit=90이면 상한마다 90초.
 ## 판마다 FrameLog 파일을 user://bench/NN_<전장>_<난이도>.csv로 옮겨 적고, 끝나면 user://bench/done을 만든다.
 
 const CFG := "user://bench.cfg"
 const BossEntryTrace := preload("res://tools/bench/boss_entry_trace.gd")
 const BenchSeg := preload("res://tools/bench/bench_seg.gd")
+const SurvBenchLog := preload("res://tools/bench/surv_bench_log.gd")
 const OUT := "user://bench"
 const DEFAULTS := {"stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo", "difficulty": "normal",
-	"runs": "1", "limit": "420", "miss": "0.0", "tog": "", "split": "0", "fixed": "0", "aura": ""}
+	"runs": "1", "limit": "420", "miss": "0.0", "tog": "", "split": "0", "fixed": "0", "aura": "",
+	"surv_recall": "1", "surv_god": "1"}
 
 var _cfg: Dictionary = {}
 var _trace: RefCounted  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
 var _seg: RefCounted  # 물결·우두머리 구간별 프레임 (초충도 끊김 12-14)
+var _surv: Node  # 끝없는 싸움 프레임 줄 (12-22)
+var _label := ""  # 판 이름 (전장 id, 끝없는 싸움이면 id@상한)
 
 
 static func parse_cfg(text: String, args: PackedStringArray = []) -> Dictionary:
@@ -45,6 +51,8 @@ func _initialize() -> void:
 	_limit = float(_cfg["limit"])
 	_trace = BossEntryTrace.new(self)  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
 	_seg = BenchSeg.new(self, _cfg["split"] == "1")
+	_surv = SurvBenchLog.new()
+	root.add_child(_surv)
 	_run()
 
 
@@ -68,12 +76,18 @@ func _run() -> void:
 	print("[bench] start %s debug_build=%s" % [str(_cfg), OS.is_debug_build()])
 	for round_i in maxi(int(_cfg["runs"]), 1):
 		for stage in stages:
-			var st := load("res://data/stages/%s.tres" % stage) as StageTheme
+			var spec := stage.split("@")  # 끝없는 싸움: id@상한
+			var st := load("res://data/stages/%s.tres" % spec[0]) as StageTheme
 			if st == null:
 				print("[bench] 없는 전장: %s" % stage)
 				continue
 			n += 1
-			_stage = stage
+			_stage = spec[0]
+			_label = stage
+			SurvivalSpawn.bench_cap = int(spec[1]) if spec.size() > 1 else 0
+			SurvivalSpawn.bench_recall = int(_cfg["surv_recall"]) if st.survival else -1
+			SurvivalSpawn.bench_god = st.survival != null and _cfg["surv_god"] == "1"
+			_surv.call("reset")
 			_trace.set("stage", stage)
 			var started := Time.get_unix_time_from_system()
 			var f0 := [Engine.get_physics_frames(), Engine.get_process_frames()]
@@ -81,6 +95,7 @@ func _run() -> void:
 			await _wait(2)  # 끝난 그 프레임(마무리·쓰러짐)까지 FrameLog가 적은 뒤 (process_frame은 노드 _process보다 먼저 온다)
 			var kept := _keep_log(n, started, r)
 			_seg.call("flush", n, stage, OUT.path_join("%02d_%s_%s" % [n, stage, _cfg["difficulty"]]))
+			_surv.call("write", OUT.path_join("%02d_%s_%s" % [n, stage, _cfg["difficulty"]]))
 			var lab := "%s/%s" % [stage, String(StageSim.hero_of(st)).get_file().get_basename()]  # 영웅도 (vs_compare 칸, 12-20)
 			print("[bench] run %d %s → %s" % [n, kept, VsTally.line("game", lab, miss, 11 + 12 * round_i, r)])
 			# 같은 씨앗 같은 판 확인용: 물리 틱 수 = 그리기 프레임 수면 --fixed-fps가 걸린 것 (틱 수가 같은 두 빌드 = 같은 판 길이)
@@ -105,12 +120,12 @@ func _keep_log(n: int, started: float, r: Dictionary) -> String:
 	log.write()  # 시간 초과로 끝난 판도 남게
 	if log.path == "":
 		return ""
-	var name := "%02d_%s_%s.csv" % [n, _stage, _cfg["difficulty"]]
+	var name := "%02d_%s_%s.csv" % [n, _label, _cfg["difficulty"]]
 	var f := FileAccess.open(OUT.path_join(name), FileAccess.WRITE)
 	if f == null:
 		return ""
 	f.store_string("# bench start_unix=%d end_unix=%d stage=%s run=%d end=%s\n" % [int(started),
-		int(Time.get_unix_time_from_system()), _stage, n, r.get("result", "?")])
+		int(Time.get_unix_time_from_system()), _label, n, r.get("result", "?")])
 	f.store_string(FileAccess.get_file_as_string(log.path))
 	f.close()
 	return name
