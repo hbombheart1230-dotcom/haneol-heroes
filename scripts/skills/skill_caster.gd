@@ -235,6 +235,8 @@ func is_gesture_charging() -> bool:
 
 ## 제자리 탭 하나 (TapChain): 평타 한 타, 연계가 찼으면 tap 기술 마무리, 너무 빠르면 잠깐 기억.
 func combo_tap() -> Slot:
+	if player and player.hinder.struggle():
+		return Slot.NONE
 	hand_at = EnemyAttack.now_sec()
 	return TapChain.tap(self)
 

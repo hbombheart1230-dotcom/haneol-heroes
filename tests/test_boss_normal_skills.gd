@@ -72,9 +72,9 @@ func test_skill_shapes_follow_the_control_rules() -> void:
 		var a: EnemyAttackData = pair[0]
 		assert_int(a.kind).is_equal(EnemyAttackData.Kind.PULL)
 		assert_float(a.pull_distance).is_between(1.0, _limit(pair[1] as EnemyData))
-		if a == hook:  # 와키 갈고리: 맞았을 때만 갈고리 끝 베기 3타 (메인 12-14), 빗나가면 홑공격과 같은 틈
+		if a == hook:  # 와키 쇠사슬: 걸렸을 때만 사슬 끝 베기 (12-23, 보통 한 번·어려움부터 두 번), 빗나가면 홑공격과 같은 틈
 			assert_bool(a.follow_if_hit).is_true()
-			assert_str(a.follow_up.move_name).is_equal("갈고리 끝 베기")
+			assert_str(a.follow_up.move_name).is_equal("사슬 끝 베기")
 			assert_float(a.miss_recovery).is_greater_equal(1.0)
 		else:
 			assert_object(a.follow_up).is_null()  # 1단계 홑공격

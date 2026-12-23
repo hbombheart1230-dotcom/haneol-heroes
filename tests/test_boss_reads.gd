@@ -39,7 +39,8 @@ func test_normal_untouched() -> void:
 			var ids := _ids(e.active_traits(level, 9, 0))
 			assert_bool(ids.has(&"boss_dash_punish") or ids.has(&"boss_habit")).override_failure_message("%s 보통 %d" % [p, level]).is_false()
 		var u := UnframedBoss.of(e)  # 보스 틀(와키자카)은 피한 자리 이어치기를 보통부터 (test_boss_frame_levers) — 공용 규칙은 틀 없이
-		assert_object(BossLevels.apply(u, 0)).is_same(u)
+		if not BossLevels._has_gate_above(u, 0):  # 와키 쇠사슬 (12-23): 둘째 베기를 보통에서 뗀 사본
+			assert_object(BossLevels.apply(u, 0)).is_same(u)
 		for a: EnemyAttackData in e.patterns:
 			assert_bool(a.follow_if_evaded).is_false()
 
