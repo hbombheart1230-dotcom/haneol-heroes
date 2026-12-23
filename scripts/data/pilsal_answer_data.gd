@@ -88,6 +88,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, STAMP, LURE,
 @export var time: float = 4.0
 ## 난이도 단계별 답 창 (0 보통·1 어려움·2 지옥). 비었거나 모자라면 time (12-17 와키: 20·16·13).
 @export var time_by_level: PackedFloat32Array = PackedFloat32Array()
+## 답 창이 이만큼(초) 남았을 때부터 마지막 타의 범위 예고를 띄운다.
+@export var range_lead: float = 1.5
 ## 켜면 time_by_level을 고른 난이도로 읽는다 (끄면 똑똑함 단계 = 지도 걸음 + 난이도 덤: 2장 보통도 1이 된다).
 @export var time_by_mode: bool = false
 ## 큰 필살 답 창 동안 대장 원소가 답 가는 길을 늦춤 (12-22 설계 docs/design/boss_pilsal_hindrance.md). 비우면 없음 (지금 그대로).
