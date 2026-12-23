@@ -8,6 +8,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ##   tog=oidang_fx/0;move_fx/1 (시험 스위치 id/차례, 저장 안 함 — 비용 나눠 재기)  split=1 (프레임 시간 나눠 재기, BenchSplit)
 ##   끝없는 싸움 (12-22): stages=survival_field@12,survival_field@16 … (@ 뒤 = 화면 상한 고정)  surv_recall=1|0 (뒤처진 졸병 되돌리기)
 ##   surv_god=1 (영웅 안 죽음). 판마다 <이름>_surv.csv (SurvBenchLog). limit=90이면 상한마다 90초.
+##   surv_cards=1 (판 시작에 모든 패를 끝까지 — 곁 모드에서 가장 무거운 판, tools/sim/all_cards.gd, 12-23).
 ## 판마다 FrameLog 파일을 user://bench/NN_<전장>_<난이도>.csv로 옮겨 적고, 끝나면 user://bench/done을 만든다.
 
 const CFG := "user://bench.cfg"
@@ -17,7 +18,7 @@ const SurvBenchLog := preload("res://tools/bench/surv_bench_log.gd")
 const OUT := "user://bench"
 const DEFAULTS := {"stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo", "difficulty": "normal",
 	"runs": "1", "limit": "420", "miss": "0.0", "tog": "", "split": "0", "fixed": "0", "aura": "",
-	"surv_recall": "1", "surv_god": "1"}
+	"surv_recall": "1", "surv_god": "1", "surv_cards": "0"}
 
 var _cfg: Dictionary = {}
 var _trace: RefCounted  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
@@ -87,6 +88,10 @@ func _run() -> void:
 			SurvivalSpawn.bench_cap = int(spec[1]) if spec.size() > 1 else 0
 			SurvivalSpawn.bench_recall = int(_cfg["surv_recall"]) if st.survival else -1
 			SurvivalSpawn.bench_god = st.survival != null and _cfg["surv_god"] == "1"
+			if st.survival and _cfg["surv_cards"] == "1" and root.get_node_or_null("AllCards") == null:  # 모든 패 끝까지 (가장 무거운 판)
+				var ac: Node = load("res://tools/sim/all_cards.gd").new()
+				ac.name = "AllCards"
+				root.add_child(ac)
 			_surv.call("reset")
 			_trace.set("stage", stage)
 			var started := Time.get_unix_time_from_system()

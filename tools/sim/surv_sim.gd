@@ -2,15 +2,21 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 끝없는 싸움 버틴 시간 (메인 12-22: 끝없는 바퀴, 가운데 6~10분·2분 전 짐 10% 이하·40분 안에 끝남). game_autopilot 판 + 판마다 [vs-surv] 줄들.
 ## Actions: scripts=res://tools/sim/surv_sim.gd, hh_env HH_AP_STAGE=survival_field,HH_AP_HERO=<영웅 id>,HH_AP_LIMIT=2400,
 ##   HH_HUMAN=1,HH_AP_LEARNED=1,HH_AP_PORTRAIT=1,HH_AP_SEED_BASE=…,HH_AP_SEED_N=12,HH_AP_MISS=0.2
+##   HH_AP_ALLCARDS=1이면 판 시작에 모든 패를 끝까지 (가장 무거운 판, tools/sim/all_cards.gd).
 ## 줄 모으기: tools/sim/surv_report.py (영웅별 버틴 시간·경지·카드 간격·진 까닭).
 
 const SurvProbe := preload("res://tools/sim/surv_probe.gd")
+const AllCards := preload("res://tools/sim/all_cards.gd")
 
 
 func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	SurvivalSpawn.last = null
 	var probe := SurvProbe.new()
 	root.add_child(probe)
+	if OS.get_environment("HH_AP_ALLCARDS") == "1" and root.get_node_or_null("AllCards") == null:
+		var ac := AllCards.new()
+		ac.name = "AllCards"
+		root.add_child(ac)
 	var r: Dictionary = await super(st, hero_path, s, miss)
 	var q := SurvivalSpawn.last
 	var hero := hero_path.get_file().get_basename()
