@@ -26,12 +26,13 @@ static func apply(model: Node3D, d: Live3DHeroData) -> void:
 		return
 
 
-## v: 부푼 정도 (0 = 원래 몸, 1 = 다 부풂).
-static func set_puff(model: Node3D, d: Live3DHeroData, v: float) -> void:
+## v: 부푼 정도 (0 = 원래 몸, 1 = 다 부풂) · dim: 배만 어둡게 누르는 몫 (치기 직전 번쩍임에 하얗게 날아가지 않게).
+static func set_puff(model: Node3D, d: Live3DHeroData, v: float, dim: float = 1.0) -> void:
 	var m := model.get_meta(META, null) as ShaderMaterial if model else null
 	if m == null:
 		return
 	m.set_shader_parameter("puff", v)
+	m.set_shader_parameter("dim", dim)
 	if v <= 0.0:
 		return
 	for f in model.find_children("*", "Skeleton3D", true, false):
@@ -51,6 +52,7 @@ static func set_puff(model: Node3D, d: Live3DHeroData, v: float) -> void:
 		var hi := sk.get_bone_global_pose(neck).origin
 		var tall := lo.distance_to(hi)
 		m.set_shader_parameter("front", fwd)
+		m.set_shader_parameter("up", (hi - lo - fwd * (hi - lo).dot(fwd)).normalized())
 		m.set_shader_parameter("ball", tall * d.belly_ball)
 		m.set_shader_parameter("mid", lo.lerp(hi, d.belly_at.x) + fwd * tall * d.belly_at.y)
 		return

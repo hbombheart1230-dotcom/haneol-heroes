@@ -6,7 +6,8 @@ extends Node2D
 
 const BODY := &"boss_fling_body"  # 우두머리 meta: 친 때 (-1 = 부푸는 중)
 const GUST := preload("res://shaders/belly_gust.gdshader")
-const LIFE := 0.5
+const LIFE := 0.8
+const FLASH_DIM := 0.66  ## 치기 직전 번쩍일 때 배 밝기 (몸 번쩍임 1.6배를 거의 되돌림)
 const PUFF := 1.0
 
 var boss: WeakRef
@@ -36,7 +37,7 @@ static func make(e: Enemy) -> BossFlingView:
 	v._gust.z_as_relative = false
 	v._gust.z_index = 6
 	e.set_meta(BODY, -1.0)
-	EnemySprite.show_pose(e, &"idle", e.attack.windup_left() + 0.3)  # 배를 내밀고 마주 선다 (휘두르는 동작은 몸을 돌려 배가 안 보였다)
+	EnemySprite.show_pose(e, &"idle", e.attack.windup_left() + LIFE)  # 배를 내밀고 마주 선다 (휘두르는 동작은 몸을 돌려 배가 안 보였다)
 	return v
 
 
@@ -95,7 +96,10 @@ func _process(delta: float) -> void:
 		return
 	global_position = e.global_position
 	if rig:
-		rig.set_puff(PUFF * swell(e.attack.windup_ratio() if _hit < 0.0 else 1.0, _t - _hit if _hit >= 0.0 else -1.0))
+		if not BossBreak.broken(e) and not e.is_stunned():
+			rig.play_body("idle", false, 0.0, 0.0)  # 숨 쉬는 동작이 몸을 돌리지 않게: 마주 선 채 배만 움직인다
+		var lit := _hit < 0.0 and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_level, Enemy.ai_data().strike_flash_time))
+		rig.set_puff(PUFF * swell(e.attack.windup_ratio() if _hit < 0.0 else 1.0, _t - _hit if _hit >= 0.0 else -1.0), FLASH_DIM if lit else 1.0)
 	if _hit >= 0.0:
 		(_gust.material as ShaderMaterial).set_shader_parameter("t", _t - _hit)
 
@@ -109,10 +113,13 @@ func _exit_tree() -> void:
 			rig.set_puff(0.0)
 
 
-## 순수: 배 크기 0~1.3 — 예고 k 동안 세 번 꿀렁이며 커지고, 친 뒤 since초엔 확 튀어나왔다 꺼진다.
+## 순수: 배 크기 0~1.3 — 예고 k 동안 세 번 꿀렁이며 커지고, 친 뒤 since초엔 확 튀어나왔다가 두 번 출렁이며 꺼진다 (끊기지 않게 한 곡선).
 static func swell(k: float, since: float) -> float:
 	if since >= 0.0:
-		return 1.0 + 0.32 * sin(minf(since / 0.12, 1.0) * PI) - smoothstep(0.1, 0.36, since)
+		if since < 0.07:
+			return 1.0 + 0.28 * sin(since / 0.07 * PI * 0.5)
+		var u := since - 0.07
+		return 1.28 * exp(-5.0 * u) * (0.66 + 0.34 * cos(u * 21.0)) * (1.0 - smoothstep(0.45, 0.7, u))
 	var step := k * 3.0
 	return clampf((floorf(step) + smoothstep(0.0, 0.55, fposmod(step, 1.0))) / 3.0, 0.0, 1.0) + 0.05 * sin(k * 40.0) * k
 

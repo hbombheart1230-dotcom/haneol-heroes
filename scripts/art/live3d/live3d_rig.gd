@@ -156,8 +156,8 @@ func set_body(tilt: Vector2, twist: float, bend: float, knee: float, spread: flo
 
 
 ## 배를 부풀린다 (오이당 배 튕기기, 0 = 끔).
-func set_puff(v: float) -> void:
-	Live3DBelly.set_puff(pivot.get_child(0) as Node3D, data, v)
+func set_puff(v: float, dim: float = 1.0) -> void:
+	Live3DBelly.set_puff(pivot.get_child(0) as Node3D, data, v, dim)
 
 
 ## 뼈 굽히기를 처음 쓸 때 붙인다. 뼈대가 없으면 false.
