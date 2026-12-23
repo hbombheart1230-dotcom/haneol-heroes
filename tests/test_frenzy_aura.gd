@@ -76,7 +76,7 @@ func test_follows_from_the_floor_layer() -> void:
 	assert_object(a.get_parent()).is_same(host)
 	e.global_position = Vector2(120, -40)
 	a._process(0.016)
-	assert_float(a.global_position.x).is_equal_approx(e.global_position.x, 0.1)  # 늦지 않고 바로 (12-23 "살짝 뜬다")
+	assert_float(a.global_position.x).is_equal_approx(e.global_position.x + a._hip().x, 0.1)  # 늦지 않고 바로 (12-23 "살짝 뜬다")
 	e.free()
 	await get_tree().process_frame
 	assert_bool(is_instance_valid(a)).is_false()
