@@ -34,6 +34,7 @@ static func _aim_err() -> float:
 static func reset() -> void:
 	_seen = {}
 	_order = {}
+	BotVineTrace.reset()
 	latch = []
 	_lasso_id = 0
 	_lasso_turn = 0.0
@@ -62,7 +63,7 @@ static func aim(dir: Vector2, serial: Array) -> Vector2:
 
 
 static func tick(boss: Enemy, p: Player, now: float) -> bool:
-	return _stamp(boss, p) or _lob(boss, p, now) or _lure(boss, p) or _lasso(boss, p, now) or _beacon(boss, p, now) or _reflect(boss, p, now)
+	return _stamp(boss, p) or BotVineTrace.tick(boss, p, now) or _lob(boss, p, now) or _lure(boss, p) or _lasso(boss, p, now) or _beacon(boss, p, now) or _reflect(boss, p, now)
 
 
 static func _stamp(boss: Enemy, p: Player) -> bool:
