@@ -19,17 +19,16 @@ extends SceneTree
 const HEROES := "yi_sun_sin-gwanggaeto-shin_saimdang-sejong"
 const LIMIT := 60 * 120  # 필살 하나를 기다리는 가장 긴 프레임 (와키: 군기 꽂기 + 답 창 20초)
 const KnowHands := preload("res://tools/sim/pilsal_know_hands.gd")
+const OutHand := preload("res://tools/sim/pilsal_out_hand.gd")
 const RESULTS: Array[StringName] = [&"pilsal_answer_ok", &"boss_check_ok"]
 
 var _rng := RandomNumberGenerator.new()
+var _out := OutHand.new()  # out 손
 var _dash_in := 0.0
 var _side := 1.0
 var _lock_f := 0  # out 손: 굳기 전 마지막 프레임
 var _refl := 0  # 이번 필살에 되받아 맞힌 가장 많은 수
 var _still_hurt := 0  # 숨죽이기 창 안에서 영웅이 맞은 수 (갈다합, 0이어야 함)
-var _locked_at := -1.0
-var _dashed_out := false
-var _out_from := Vector2.ZERO
 var _seen := {}  # 답 물체 id → 처음 본 프레임
 var _spot := ""  # know: 마지막 답 물체 자리 · 남은 정도
 var _left := ""
@@ -200,7 +199,8 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 				print("[acc-end] 되받음 %d 피함 %d " % [_refl, int(e.get_meta(PilsalRange.DODGED, 0))] + "hero %s hand %s at %.2f 무력화 %d (+%d) 지금휘청 %s 묶임 %.2f 마지막칼 %s 다리 %s" % [p.hero.id, hand, at, int(e.get_meta(BossBreak.COUNT, 0)), int(e.get_meta(BossBreak.COUNT, 0)) - breaks,
 					BossBreak.broken(e), e._stun_left, e.has_meta(PilsalCounterAnswer.SERIAL), e.attack.data.move_name])
 				if hand == "out":
-					print("[acc-out] %s hero %s boss %s" % [_spot, Vector2i(p.global_position), Vector2i(e.global_position)])
+					print("[acc-trace]%s" % _out.trace)
+					print("[acc-out] %s hero %s boss %s" % [_out.said, Vector2i(p.global_position), Vector2i(e.global_position)])
 				if hand == "know":
 					print("[acc-miss] hero %s boss %s spot %s last_left %s knock %d" % [Vector2i(p.global_position), Vector2i(e.global_position), _spot, _left, p.knock.starts])
 				return {"ok": false, "at": at}
@@ -242,7 +242,7 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 		p.set_move_input(to if off.length() > stand else Vector2.ZERO)
 	if hand == "know" and _go(e, p, c, f):
 		return
-	if hand == "out" and _get_out(e, p):
+	if hand == "out" and _out.go(e, p):
 		return
 	if hand == "slip" and _slip(e, p, f):
 		return
@@ -263,32 +263,6 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 			c.cast(slot)
 		else:
 			c.combo_tap()
-
-
-## 굳은 범위에서 빠져나가는 손: 굳고 0.25초 뒤 가장 트인 살 곳(pilsal_range_outs, 없는 옛 모양은 대장 반대쪽)으로 내닫기 한 번 + 걷기.
-func _get_out(e: Enemy, p: Player) -> bool:
-	if not e.has_meta(&"pilsal_range_locked"):
-		_locked_at = -1.0
-		return false
-	var now := EnemyAttack.now_sec()
-	if _locked_at < 0.0:
-		_locked_at = now
-		_dashed_out = false
-	p.set_move_input(Vector2.ZERO)
-	if now - _locked_at < 0.25:
-		_out_from = p.global_position
-		return true
-	var outs: PackedVector2Array = e.get_meta(&"pilsal_range_outs", PackedVector2Array())
-	var way := (p.global_position - e.global_position).normalized()
-	if int(e.get(&"data").boss_feel.frame.pilsal_range_kind) == 2:
-		way = way.orthogonal()
-	if not outs.is_empty():
-		way = outs[0].normalized()
-	p.set_move_input(way)
-	if not _dashed_out and p.request_dash(way):
-		_dashed_out = true
-	_spot = "내달음 %s 남은 내닫기 %s 간 거리 %.0f / 살 곳 %.0f 묶임 %s 고른 쪽 %s" % [_dashed_out, p.dash.charges if p.dash else -1, (p.global_position - _out_from).dot(way), outs[0].length() if not outs.is_empty() else 0.0, p.hinder.move_locked() if p.hinder.has_method(&"move_locked") else "?", Vector2i(way * 100.0)]
-	return true
 
 
 ## 답은 모르고 범위만 피하는 손: 굳은 뒤 0.35초에 옆으로 내닫기 한 번, 그 뒤 걷지 않는다 (12-23 시마즈 '피하기가 안 먹힘').
