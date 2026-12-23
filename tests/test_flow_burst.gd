@@ -41,9 +41,9 @@ func test_who_uses_the_samples() -> void:
 		var s := load("res://data/vfx/element/" + f.trim_suffix(".remap")) as BossElementSet
 		if s:
 			n += s.bursts.size() + int(s.cone_flow != null)
-	assert_int(n).is_equal(1)  # 소다 쓸기만 (항아리·갈다합 도끼는 사용자가 고를 때까지 지금 그림, 12-23)
+	assert_int(n).is_equal(2)  # 소다 쓸기와 섞은 항아리 (갈다합 도끼는 지금 그림을 손질, test_art_trim)
 	assert_object((load("res://data/vfx/element/galdahap_snow.tres") as BossElementSet).cone_flow).is_null()
-	assert_dict((load("res://data/vfx/element/soda_powder.tres") as BossElementSet).bursts).is_empty()
+	assert_object((load("res://data/vfx/element/soda_powder.tres") as BossElementSet).bursts["화약 항아리"]).is_same(load("res://data/vfx/flow/soda_jar_mix.tres"))
 
 
 ## 섞은 항아리 (12-23): 셰이더 불덩이 없이 이미 있는 폭발 그림의 속 하나를 0.24초, 판정 원 안에서.
