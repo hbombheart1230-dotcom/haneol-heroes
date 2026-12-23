@@ -3,7 +3,6 @@ extends SkeletonModifier3D
 ## 모델 공간 축으로 돌려서 뼈대마다 다른 뼈 축을 몰라도 된다. 모델은 +Z를 본다.
 
 const SPINE: Array[StringName] = [&"Spine02", &"Spine01", &"Spine"]
-const PUFF_AT: Array[float] = [0.75, 1.0, 0.9, 0.45]  ## 골반 · 배 · 명치 · 가슴이 부푸는 몫
 const HEAD: Array[StringName] = [&"neck", &"Head"]
 const LEGS := [[&"LeftUpLeg", &"LeftLeg", &"LeftFoot"], [&"RightUpLeg", &"RightLeg", &"RightFoot"]]
 
@@ -24,8 +23,6 @@ var _lean := Vector3.ZERO
 var _lean_twist := 0.0
 var _dip := 0.0
 var _head := 0.0
-## 배가 부푼 정도 (set_puff): 척추 뼈만 앞·옆으로 불리고 팔·목·머리는 제자리. 1 = 두 배쯤.
-var puff := 0.0
 var _inv := Basis.IDENTITY
 var _x := Vector3.RIGHT
 var _y := Vector3.UP
@@ -71,13 +68,8 @@ func set_lean(lean: Vector3, p_twist: float, dip: float, head: float) -> void:
 	_wake()
 
 
-func set_puff(v: float) -> void:
-	puff = v
-	_wake()
-
-
 func _wake() -> void:
-	active = puff != 0.0 or twist != 0.0 or bend != 0.0 or knee != 0.0 or spread != 0.0 or _lean != Vector3.ZERO or _dip != 0.0
+	active = twist != 0.0 or bend != 0.0 or knee != 0.0 or spread != 0.0 or _lean != Vector3.ZERO or _dip != 0.0
 
 
 func _process_modification_with_delta(_delta: float) -> void:
@@ -96,36 +88,6 @@ func _process_modification_with_delta(_delta: float) -> void:
 		_sway(sk)
 	if spread > 0.0:
 		_star(sk)
-	if puff != 0.0:
-		_inflate(sk)
-
-
-## 배 부풀리기: 척추 셋에 (가운데가 가장 크게) 앞뒤·좌우 배율을 주고 앞으로 내민다. 자식 뼈는 원래 자리로 되돌려 몸통 살만 늘어난다.
-func _inflate(sk: Skeleton3D) -> void:
-	var hips := sk.find_bone(&"Hips")
-	var neck := sk.find_bone(&"neck")
-	if hips < 0 or neck < 0:
-		return
-	var tall := sk.get_bone_global_pose(hips).origin.distance_to(sk.get_bone_global_pose(neck).origin)
-	var axes := Basis(_x, _y, _inv * Vector3.BACK)
-	var kept := {}
-	var spine: Array[int] = []
-	for b: StringName in [&"Hips", SPINE[0], SPINE[1], SPINE[2]]:  # 뿌리에서 위로
-		var i := sk.find_bone(b)
-		if i >= 0:
-			spine.append(i)
-			kept[i] = sk.get_bone_global_pose(i)
-			for c in sk.get_bone_children(i):
-				kept[c] = sk.get_bone_global_pose(c)
-	for n in spine.size():
-		var k := puff * PUFF_AT[mini(n, 3)]
-		var g: Transform3D = kept[spine[n]]
-		g.basis = axes * Basis.from_scale(Vector3(1.0 + 0.75 * k, 1.0 + 0.2 * k, 1.0 + 0.95 * k)) * axes.inverse() * g.basis
-		g.origin += axes.z * tall * 0.2 * k
-		sk.set_bone_global_pose(spine[n], g)
-	for c: int in kept:
-		if not spine.has(c):
-			sk.set_bone_global_pose(c, kept[c])
 
 
 ## 윗몸이 척추 셋에 나눠 넘어가고 (어깨는 그쪽으로 돌고) 머리는 조금 더.

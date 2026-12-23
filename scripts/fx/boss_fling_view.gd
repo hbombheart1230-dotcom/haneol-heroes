@@ -1,13 +1,13 @@
 class_name BossFlingView
 extends Node2D
-## 오이당 배 튕기기 그림 (BossFling, 27): 예고 동안 제 배가 꿀렁꿀렁 부풀고 (3D 몸통 뼈를 불림, Live3DRig.set_puff — 부푼 만큼이 곧 남은 때),
+## 오이당 배 튕기기 그림 (BossFling, 27): 예고 동안 제 배가 꿀렁꿀렁 부풀고 (3D 몸의 살을 공처럼 밂, Live3DBelly — 부푼 만큼이 곧 남은 때),
 ## 치는 순간 출렁 튕기며 겨눈 쪽으로 바람 줄기가 뻗는다. 튕긴 영웅 쪽 줄기는 날아간 데까지. 고리도 덧그린 공도 없다.
 ## 바람은 셰이더 하나, 꼭짓점은 처음 한 번, 틀마다 값만. 몸 전체의 출렁임은 body() (EnemySprite.pose).
 
 const BODY := &"boss_fling_body"  # 우두머리 meta: 친 때 (-1 = 부푸는 중)
 const GUST := preload("res://shaders/belly_gust.gdshader")
 const LIFE := 0.5
-const PUFF := 1.35
+const PUFF := 1.0
 
 var boss: WeakRef
 var _serial := 0
@@ -122,7 +122,7 @@ static func body(e: Enemy) -> Vector3:
 	var at := float(e.get_meta(BODY))
 	if at < 0.0:
 		var s := swell(e.attack.windup_ratio(), -1.0) if e.attack else 0.0
-		return Vector3(0.0, 1.0 + 0.2 * s, 1.0 + 0.08 * s)
+		return Vector3(0.0, 1.0 + 0.05 * s, 1.0 + 0.03 * s)
 	var t := maxf(EnemyAttack.now_sec() - at, 0.0)
 	var q := exp(-7.0 * t) * cos(t * 25.0)
-	return Vector3(0.03 * sin(t * 25.0) * exp(-6.0 * t), 1.0 + 0.2 * q, 1.0 - 0.13 * q)
+	return Vector3(0.03 * sin(t * 25.0) * exp(-6.0 * t), 1.0 + 0.12 * q, 1.0 - 0.1 * q)

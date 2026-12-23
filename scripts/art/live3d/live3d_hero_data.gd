@@ -93,3 +93,6 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 	return d
 ## 상태별 몸 재질 (12-20: 모용희 얼음 거인·소다 불타는 배, Live3DStateLook). 비면 원래 재질.
 @export var state_look: Live3DStateLookData
+## 부푸는 배 (Live3DBelly, 27 오이당): 다 부푼 공의 반지름 ÷ 골반~목 길이 (0 = 없음), 가운데 자리 (골반→목 몫, 앞으로 내민 몫).
+@export var belly_ball: float = 0.0
+@export var belly_at: Vector2 = Vector2(0.4, 0.15)

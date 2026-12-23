@@ -61,6 +61,7 @@ clips = Array[Dictionary]([{
 "times": [0.1, 0.4, 0.7, 1.0, 1.17, 1.4, 1.6]
 }])
 ortho_size = 2.7
+belly_ball = 1.1
 frame = 224
 render_scale = 2.0
 run_px_per_sec = 89.9
