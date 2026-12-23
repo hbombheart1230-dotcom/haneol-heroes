@@ -7,6 +7,13 @@ const AT := &"pilsal_payoff_at"  # 우두머리 meta: 마지막에 부서진 답
 const BENDS := 6
 
 
+## 대장이 지금 그려지는 층. 영웅 앞에 선 대장은 층이 높아진다 (HeroOcclusion): 같은 층의 나중 자식은 그의 위, 대장이 뒤면(0) 영웅의 아래.
+static func layer_of(e: Enemy) -> int:
+	if e == null or not is_instance_valid(e):
+		return 0
+	return e.z_index + (e.sprite.z_index if is_instance_valid(e.sprite) else 0)
+
+
 static func note(e: Enemy, at: Vector2) -> void:
 	e.set_meta(AT, at)
 

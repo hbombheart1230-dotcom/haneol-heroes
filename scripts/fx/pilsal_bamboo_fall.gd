@@ -69,15 +69,8 @@ static func tip(dir: Vector2, length: float, k: float) -> Vector2:
 	return Vector2(0, -length * cos(a)) + Vector2(dir.x, dir.y * FLAT) * length * sin(a)
 
 
-## 대장의 층을 따라간다: 영웅 앞에 선 대장은 층이 높아져(HeroOcclusion) 줄기가 그 뒤로 숨었다. 같은 층이면 나중에 붙은 줄기가 위.
-func _follow_layer() -> void:
-	var e := boss.get_ref() as Enemy if boss else null
-	if e and is_instance_valid(e):
-		z_index = e.z_index + (e.sprite.z_index if is_instance_valid(e.sprite) else 0)
-
-
 func _process(delta: float) -> void:
-	_follow_layer()
+	z_index = PilsalPayoff.layer_of(boss.get_ref() as Enemy if boss else null)  # 대장이 앞 층에 서도 줄기가 그의 위로
 	_debt = minf(_debt + delta, 0.1)
 	while _debt >= STEP:  # 늘 같은 걸음으로 (프레임이 느려도 같은 휨)
 		_debt -= STEP

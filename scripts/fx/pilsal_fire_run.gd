@@ -43,7 +43,6 @@ static func _begin(e: Enemy, d: PilsalAnswerData) -> void:
 	n.boss = weakref(e)
 	n.time = d.fire_run_time
 	n.pts = trail(e.get_meta(PilsalPayoff.AT, e.global_position + Vector2(0, 200)), e.global_position)
-	# 층은 그대로 (0): 생성기 끝 자식이라 적보다 위, 영웅보다 아래 (12-23 영상: 영웅을 덮던 것)
 	e.get_parent().add_child(n)
 	n.global_position = Vector2.ZERO
 	BigBeatCueView.dismiss(e)
@@ -92,6 +91,7 @@ func _process(delta: float) -> void:
 	if _t >= time + COOL:
 		queue_free()
 		return
+	z_index = PilsalPayoff.layer_of(boss.get_ref() as Enemy if boss else null)  # 거인이 통 앞에 서면 몸 뒤에 통째로 가려졌다 (12-23 영상). 그가 뒤면 영웅 아래
 	_update()
 
 
