@@ -92,8 +92,9 @@ var flick_scale: float = 1.0
 ## move_flick_scale: 그 밖의 기준(이동 중·꺾어 잇기·다시 잡기·조준, 조준 바깥 거리)에 곱한다.
 ## 아주 민감은 멈춤만 더 낮추고 이쪽은 민감 그대로 둬서 걷다 꺾기·대시 뒤 다시 잡아 걷기가 대시로 새지 않게 한다.
 var move_flick_scale: float = 1.0
-## 걷다가 튕기며 떼는 순간만의 이동 중 기준 배수 (연속·모으다 푼 직후는 아님).
-var move_release_scale: float = 1.0
+## 걷다가 튕기기의 거리·속도에 더 곱하는 배수 (모으다 푼 직후는 아님).
+var walk_dist_scale: float = 1.0
+var walk_speed_scale: float = 1.0
 
 var _move_index: int = -1
 var _anchor: Vector2 = Vector2.ZERO
@@ -354,11 +355,12 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 		need_dist = chain_min_distance
 		need_speed = chain_min_speed
 	var scale := flick_scale if easy and not chained else move_flick_scale  # 멈췄다 튕기기만 flick_scale (easy는 조준 중 아님)
-	if releasing and not easy and time - _aimed_at > flick_window * 2.0:
-		scale = move_release_scale
 	need_dist *= scale
 	need_speed *= maxf(scale, rest_speed_floor) if easy and not chained else scale
-	if easy and not chained:
+	if not easy and time - _aimed_at > flick_window * 2.0:
+		need_dist *= walk_dist_scale
+		need_speed *= walk_speed_scale
+	elif easy and not chained:
 		speed = rest_pace
 	elif retouch and regrip_floor > 0.0:
 		speed = rest_pace
