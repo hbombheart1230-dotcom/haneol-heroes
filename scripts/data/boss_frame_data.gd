@@ -74,6 +74,9 @@ extends Resource
 @export var pilsal_frenzy_repeat: float = 27.0
 ## 필살이 끝난 뒤 다음 필살을 여는 데까지 적어도 이만큼(초). 걸린 필살은 사라지지 않고 기다린다.
 @export var pilsal_min_gap: float = 15.0
+## 외침이 끝난 뒤 걸려 있던 필살이 기다리는 몫 (pilsal_min_gap × 이 값, 15 × 0.4 = 6초) · 와키 필살용 군기 꽂기를 광폭 새 기술이 덮지 않는 초.
+@export var pilsal_frenzy_hold: float = 0.4
+@export var pilsal_plant_hold: float = 0.3
 ## 필살 사슬 한 타 피해 = 영웅 최대 체력 × 이 값.
 @export var pilsal_hit_frac: float = 0.5
 ## 고른 난이도(0 보통·1 어려움·2 지옥, Enemy.difficulty_mode)별 필살 사슬 몫 배율 — 보통 '다 맞으면 50%'가 어려움 65·지옥 80 (사용자 12-14).

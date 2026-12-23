@@ -7,10 +7,12 @@ extends RefCounted
 ## 필살이 끝나면 (rest) min_gap초는 다음 것을 열지 않는다 — 걸린 것은 그대로 기다린다 (ready).
 ## BossBigBeat가 tick하고, ready면 열고 take, 시작 전에 접히면 give_back, 끝나면 rest.
 
-## 광폭이 켜진 뒤 걸려 있던 필살을 미루는 몫 (min_gap × 이 값).
-const FRENZY_HOLD := 0.4
 
 var lines: PackedFloat32Array
+## 외침 뒤 걸려 있던 필살이 기다리는 몫 (min_gap × 이 값, BossFrameData.pilsal_frenzy_hold).
+var frenzy_hold: float = 0.4
+## take한 필살이 아직 끝나지 않았나 (give_back이 그것만 되돌린다).
+var _taken := false
 var repeat: float = 0.0
 ## 광폭 중 절정 줄 (0 이하 = 광폭에도 줄·되풀이 그대로).
 var frenzy_line: float = -1.0
@@ -92,6 +94,7 @@ func ready() -> bool:
 
 ## 필살이 끝났다 (BossBigBeat._finish): min_gap초 쉰다.
 func rest() -> void:
+	_taken = false
 	gap_left = min_gap
 
 
@@ -100,7 +103,7 @@ func enter_frenzy() -> void:
 	if frenzy_line <= 0.0 or in_frenzy:
 		return
 	in_frenzy = true
-	gap_left = maxf(gap_left, min_gap * FRENZY_HOLD)  # 외침 뒤 곧장 필살로 광폭을 먹지 않게: 걸려 있던 것은 조금 뒤에
+	gap_left = maxf(gap_left, min_gap * frenzy_hold)  # 외침 뒤 곧장 필살로 광폭을 먹지 않게: 걸려 있던 것은 조금 뒤에
 	crossed = lines.size()
 	repeat_left = INF
 
@@ -109,9 +112,13 @@ func enter_frenzy() -> void:
 func take() -> void:
 	pending = owed > 0
 	owed = maxi(owed - 1, 0)
+	_taken = true
 	_took_climax = in_frenzy
 
 
 ## 연 필살이 시작 전에 접혔다 (BossBigBeat._abort): 다시 건다 (광폭 전에 연 것이 광폭 안에서 접혀도 — 걸어 둔 필살은 사라지지 않는다).
 func give_back() -> void:
+	if _taken and pending:  # 가져간 뒤에도 하나가 걸려 있었다 (owed에서 올라온 것): 되돌리는 것이 그것에 묻히지 않게
+		owed += 1
+	_taken = false
 	pending = true
