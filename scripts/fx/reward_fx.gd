@@ -49,6 +49,10 @@ static func warm_texts(hero: HeroData) -> Array:
 ## 먹었다: pos에서 터지고 title(크게)·sub(작게)가 떠오른다.
 func pickup(pos: Vector2, color: Color, title: String, sub: String = "", sfx: StringName = &"_") -> void:
 	sound(reward_sfx if sfx == &"_" else sfx)
+	if title != "":  # 연달아 고르면 앞의 이름이 같은 자리에 겹친다: 새 글이 뜨면 앞 글은 거둔다 (고리·빛줄기는 그대로)
+		for f in _fx:
+			if f.kind == "burst" and f.pos.distance_to(pos) < 60.0:
+				f.title = ""
 	_fx.append({"kind": "burst", "pos": pos, "color": color, "t": 0.0, "dur": maxf(burst_time, text_time),
 		"title": title, "sub": sub})
 

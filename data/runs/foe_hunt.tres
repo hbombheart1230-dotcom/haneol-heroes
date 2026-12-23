@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="FoeHuntData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/foe_hunt_data.gd" id="1_hunt"]
+
+[resource]
+script = ExtResource("1_hunt")

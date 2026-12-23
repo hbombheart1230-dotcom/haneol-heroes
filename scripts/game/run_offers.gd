@@ -9,7 +9,7 @@ static func on_enemy_killed(m: Node, e: Enemy) -> void:
 	m.state.add_kill()
 	if e.data and e.data.is_boss:
 		m.state.boss_retreated = e.data.defeat_retreat
-		BossStaging.finish(e, func() -> void: HeroVictory.play(m, m.player, m.state.boss_defeated))  # 처치 연출 → 영웅 승리 동작 → 승리
+		BossStaging.finish(e, func() -> void: HeroVictory.play(m, m.player, FoeHunt.after_boss(m)))  # 처치 연출 → 영웅 승리 동작 → 승리
 	if e.data == null or not m.state.is_playing():
 		return
 	if e.data.is_elite:
@@ -95,9 +95,21 @@ static func offer_next(m: Node) -> void:
 		if pool:
 			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool:
 				return UpgradeEffect.useful(build, u) and not build.card_capped(u, 1))  # 상한에 닿은 헛된 패, 한 장만 더해도 난이도 맨 위 단계를 넘기는 패는 빼고
-			choices = FillerCards.top_up(choices, count, m.rng)  # 패가 모자라거나 바닥나면 기본 보상 패 (12-15 '나')
+			if CardFree.on and choices.is_empty() and build.hero.major_pool:  # 곁 모드: 일반 패를 다 익혔으면 남은 큰 변형 (모든 패 끝까지, 12-23)
+				var rest := FormPick.roll(build.hero.major_pool, m.rng, progress.stacks, count, pool)
+				if not rest.is_empty():
+					if not CardAuto.take(m, rest, true):
+						seal.open(rest, player.global_position, true, progress.stacks)
+					return
+			if SurvivalSpawn.on(m):  # 끝없는 싸움: 기본 보상 패(약초 꾸러미 = 회복) 없음, 다 익히면 고르기 창 없이 계속 싸움 (메인 12-22)
+				SurvivalSpawn.note_cards(m, choices.is_empty())
+			elif CardFree.on and choices.is_empty():
+				pass  # 적장 사냥: 다 익혔으면 창 없이 이어 간다 (기본 보상 패로 채우지 않음)
+			else:
+				choices = FillerCards.top_up(choices, count, m.rng)  # 패가 모자라거나 바닥나면 기본 보상 패 (12-15 '나')
 		if not choices.is_empty():
-			seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
+			if not CardAuto.take(m, choices, false):
+				seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
 			return
 		progress.pending = 0
 
@@ -157,6 +169,11 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 	if u is FillerCard:
 		(u as FillerCard).use(m.player)  # 기본 보상: 판 안에서 바로 (체력·덧막기)
 	if major:
+		if CardFree.on and m.major_pending <= 0:  # 곁 모드: 경지 오름 몫으로 낸 큰 변형 → 그 몫을 쓴다 (한 번에 줄줄이 나오지 않게)
+			if m.levels.gains.is_empty():
+				progress.pending = maxi(progress.pending - 1, 0)
+			else:
+				m.levels.consume()
 		m.major_pending = maxi(m.major_pending - 1, 0)
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 	else:

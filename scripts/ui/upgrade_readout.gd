@@ -54,6 +54,8 @@ static func lines(u: UpgradeDef, build: RunBuild, steps: int) -> Array[Dictionar
 		if obj is SkillDef:
 			said[obj] = said.get(obj, []) + [m.property]
 		if is_equal_approx(a, b):
+			if is_equal_approx(b, SkillGrowthData.get_default().free_cap(obj, m.property)):  # 곁 모드: 범위가 끝에 닿았다 (다른 몫은 그대로 붙는다)
+				out.append({"label": d.label(m.property), "text": "가장 넓음"})
 			continue
 		var line := _line(d, obj, m.property, cur, a, b)
 		var sl := d.shared_label(m.property)

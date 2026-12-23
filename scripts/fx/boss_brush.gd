@@ -94,10 +94,12 @@ static func on(fx: EnemyFxSet) -> bool:
 static func adopt(v: SkillVfxData, fx: EnemyFxSet) -> SkillVfxData:
 	if v == null or not on(fx):
 		return v
-	StrokeReveal.adopt(v, KEY)
+	if not v.at_once:
+		StrokeReveal.adopt(v, KEY)
 	if v.stack:
 		for l in v.stack.layers:
-			StrokeReveal.adopt(l, KEY)
+			if not l.at_once:
+				StrokeReveal.adopt(l, KEY)
 	return v
 
 
