@@ -36,13 +36,10 @@ static func flush(p: Player) -> void:
 	_now = {}
 	if hits.size() > 1 + NEAR and p:
 		var order := order_of(hits.map(func(h: Array) -> Vector2: return h[0]), p.global_position, RangedAim.ref_dir(p))
-		var rest := order.slice(1 + NEAR)
-		var per := ceili(rest.size() / float(LATER))
-		for k in rest.size():
-			var f := k / per
-			while _late.size() <= f:
-				_late.append([])
-			_late[f].append_array(hits[rest[k]][1])
+		while _late.size() < LATER:
+			_late.append([])
+		for i: int in order.slice(1 + NEAR):  # 덜 찬 틀에: 매 틀 맞는 기술(낙뢰)은 앞에서 미룬 것이 이미 있다
+			(_late[0] if _late[0].size() <= _late[1].size() else _late[1]).append_array(hits[i][1])
 		hits = order.slice(0, 1 + NEAR).map(func(i: int) -> Array: return hits[i])
 	for h: Array in hits:
 		_run(h[1])
@@ -50,15 +47,17 @@ static func flush(p: Player) -> void:
 
 ## 순수: 낼 차례 (번호). 첫째 = 겨눈 적 (영웅이 보는 앞쪽을 두 배로 치는 거리), 그 뒤는 영웅에게 가까운 차례.
 static func order_of(at: Array, from: Vector2, ref: Vector2) -> Array:
-	var ids := range(at.size())
-	ids.sort_custom(func(a: int, b: int) -> bool: return from.distance_squared_to(at[a]) < from.distance_squared_to(at[b]))
-	var aimed: int = ids[0]
+	var near: Array[Vector2] = []  # (거리², 번호): 엔진 정렬로 (비교 함수를 부르지 않게)
+	var aimed := 0
 	var best := INF
-	for i: int in ids:
+	for i in at.size():
+		near.append(Vector2(from.distance_squared_to(at[i]), i))
 		var s := RangedAim.score(at[i] - from, ref, 2.0)
 		if s < best:
 			best = s
 			aimed = i
+	near.sort()
+	var ids := near.map(func(v: Vector2) -> int: return int(v.y))
 	ids.erase(aimed)
 	ids.push_front(aimed)
 	return ids
