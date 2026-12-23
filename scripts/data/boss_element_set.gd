@@ -54,6 +54,8 @@ extends Resource
 @export var no_echo: PackedStringArray = PackedStringArray()
 ## 끄면 당기기 뒤 길을 따라 같은 자국을 찍지 않는다.
 @export var pull_marks: bool = true
+## 지금 그림 손질 (ArtTrim): 판정 밖 옅게, 고운 가루로 사라짐, 같은 그림 한 장만. null = 그대로.
+@export var trim: ArtTrimData
 @export_group("그림 갈아 끼우기 (12-20 구루시마: 물결 → 바람)")
 ## 지금 그림의 몸 그림(decal·strip, 아틀라스면 그 바탕 그림) → 원소 본: 본의 그림·결(paint_*)·돌기·빛 색만 옮기고
 ## 크기·시간은 원래 그림 그대로. 값이 null이면 그 그림을 뺀다 (원소 획만). 예고 그림엔 쓰지 않는다.

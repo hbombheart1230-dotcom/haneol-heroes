@@ -47,10 +47,19 @@ uniform float reveal_paint = 0.0;
 uniform bool reveal_radial = true;
 uniform bool reveal_paper_first = false;
 
+// 판정 밖 옅게 (12-23, ArtTrim 층만 켬): area = 판정 가운데 xy·반지름·반각 (세계 px, 반각 3.1 이상 = 원).
+uniform bool area_on = false;
+uniform vec4 area = vec4(0.0);
+uniform vec2 area_dir = vec2(1.0, 0.0);
+uniform float area_out = 0.35;
+uniform float area_soft = 70.0;
+
 varying vec4 vcol;
+varying vec2 world_pos;
 
 void vertex() {
 	vcol = COLOR;
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 
 void fragment() {
@@ -135,6 +144,15 @@ void fragment() {
 			alpha *= smoothstep(th, th + 0.2, pr);
 			col = mix(col, ink.rgb, reveal_front_ink * (1.0 - smoothstep(th + 0.2, th + 0.45, pr)) * step(0.001, pr));
 		}
+	}
+	if (area_on) {
+		vec2 p = world_pos - area.xy;
+		float r = length(p);
+		float away = r - area.z;
+		if (area.w < 3.1) {
+			away = max(away, (acos(clamp(dot(p / max(r, 0.001), area_dir), -1.0, 1.0)) - area.w) * r);
+		}
+		alpha *= mix(1.0, area_out, smoothstep(0.0, area_soft, away));
 	}
 	COLOR = vec4(col, alpha);
 }

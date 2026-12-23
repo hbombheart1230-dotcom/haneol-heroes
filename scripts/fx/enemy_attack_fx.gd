@@ -113,7 +113,7 @@ static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, tar
 ## boost = 맞는 순간 세기 (EnemyFxSet.boost(): 단계 지금이면 1): 1보다 크면 크기 × boost, 한 겹 더, 빛 × boost (boosted).
 static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = false, boost: float = 1.0,
 		min_r: float = 0.0) -> void:
-	var dec := floor_layer() if on_floor else layer()
+	var dec := ArtTrim.layer_or(floor_layer() if on_floor else layer())
 	if v == null or p.is_empty() or dec == null:
 		return
 	var k := maxf(boost, 1.0)
@@ -149,7 +149,7 @@ static func boosted(v: SkillVfxData, k: float, keep_size: bool = false) -> Skill
 		return kept
 	var b := v.duplicate() as SkillVfxData
 	BossBrush.like(b, v)
-	b.decal_layers = maxi(v.decal_layers, 1) + 1
+	b.decal_layers = maxi(v.decal_layers, 1) + (0 if ArtTrim.on() else 1)  # 손질한 그림은 한 장만 (12-23)
 	b.glow = v.glow * k
 	b.decal_size = v.decal_size * (1.0 if keep_size else k)
 	_boosted[key] = b
@@ -251,7 +251,7 @@ static func strike(e: Enemy) -> void:
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)  # 덩어리는 지금 그림의 바람판 (없으면 획만)
 	elif s == null and BossElementFx.fills_slam(fx, d):  # 지금 그림이 빈 내려찍기: 원소 그림 (slam_art, 12-21 모용희)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)
-	play(BossBrush.adopt(BossElementFx.drop_echo(fx, d, s), fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0)  # 붓: 지금 그림이 그어지며
+	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(BossElementFx.drop_echo(fx, d, s), fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0))  # 붓: 지금 그림이 그어지며
 	BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
 	BossElementFx.late(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i)  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
