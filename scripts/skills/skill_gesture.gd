@@ -156,6 +156,7 @@ static func link_slot(c: SkillCaster) -> SkillCaster.Slot:
 
 ## 플릭(대시) 등으로 이 제스처를 스킬 없이 끝낸다.
 func cancel(c: SkillCaster, index: int) -> void:
+	_cut = []  # 이을 누름이 아니다 (앞선 톡의 시각이 남아 곧바로 모으기가 되지 않게)
 	if c.input.is_from(SkillInput.Source.GESTURE) and c.input.index == index:
 		c.input.reset()
 

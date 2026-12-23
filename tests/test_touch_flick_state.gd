@@ -110,3 +110,32 @@ func test_tremble_does_not_delay_the_charge() -> void:
 		if start == 0.0 and rig.caster.is_gesture_charging():
 			start = rig.t
 	assert_float(start).is_between(0.34, 0.375)
+
+
+## 톡 → 튕겨 떼기 → 30ms 만에 다시 닿음(끊김): 앞선 톡의 누른 시각을 잇지 않는다 (곧바로 모으기가 되지 않음).
+func test_bridge_after_a_flick_does_not_reuse_an_old_tap() -> void:
+	rig.ctrl.touch_input.apply(rig.ctrl.move_data)
+	rig.touch(rig.AT, true)
+	rig.t += 0.06
+	rig.touch(rig.AT, false)
+	rig.t += 0.5
+	_flick(Vector2(90, 0), 0.07)
+	rig.t += 0.03
+	rig.touch(rig.AT + Vector2(100, 0), true)
+	assert_bool(rig.ctrl.touch_input.bridged).is_true()
+	rig.tick()
+	assert_bool(rig.caster.is_gesture_charging()).is_false()
+
+
+## 누르고 있다가 30ms 끊겨도 처음 누른 때부터 이어 세어 모으기가 제때 시작한다.
+func test_hold_across_a_contact_gap_charges_on_time() -> void:
+	rig.ctrl.touch_input.apply(rig.ctrl.move_data)
+	rig.touch(rig.AT, true)
+	for i in 12:
+		rig.frame(null)
+	rig.touch(rig.AT, false)
+	rig.t += 0.03
+	rig.touch(rig.AT + Vector2(3, 2), true)
+	for i in 9:  # 처음부터 0.38초
+		rig.frame(null)
+	assert_bool(rig.caster.is_gesture_charging()).is_true()
