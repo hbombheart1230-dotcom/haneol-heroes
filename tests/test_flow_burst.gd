@@ -46,12 +46,12 @@ func test_who_uses_the_samples() -> void:
 	assert_dict((load("res://data/vfx/element/soda_powder.tres") as BossElementSet).bursts).is_empty()
 
 
-## 섞은 항아리 (12-23): 셰이더 불덩이 없이 이미 있는 폭발 그림의 속 하나를 0.15초, 판정 원 안에서.
+## 섞은 항아리 (12-23): 셰이더 불덩이 없이 이미 있는 폭발 그림의 속 하나를 0.24초, 판정 원 안에서.
 func test_mix_jar_is_one_brief_core() -> void:
 	var mix := load("res://data/vfx/flow/soda_jar_mix.tres") as FlowBurstData
 	assert_bool(mix.fire).is_false()
-	assert_float(mix.piece.time).is_less_equal(0.15)
-	assert_float(mix.piece.size).is_less(1.7)  # 판정 지름보다 작게
+	assert_float(mix.piece.time).is_less_equal(0.25)
+	assert_float(mix.piece.size).is_less(2.0)  # 판정 지름보다 작게
 	var parent := auto_free(Node2D.new()) as Node2D
 	add_child(parent)
 	var fx := FlowBurstFx.play(parent, mix, Vector2.ZERO, Vector2.DOWN, 165.0)

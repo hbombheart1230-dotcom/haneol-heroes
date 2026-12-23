@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FlowBurstData" format=3]
 
-; 소다 화약 항아리, 섞은 것 (12-23): 터지는 0.15초만 화약통 폭발 그림의 밝은 속을 작게 얹고 안쪽부터 찢는다. 이어 사금파리와 낮은 불줄기(장판 flame). 새 그림 없음, 셰이더 불덩이 없음.
+; 소다 화약 항아리, 섞은 것 (12-23): 터지는 0.24초만 화약통 폭발 그림의 속을 소다의 불색으로 얹고 안쪽부터 찢는다 (불줄기가 붙을 때까지 안 비게). 이어 사금파리와 낮은 불줄기(장판 flame). 새 그림 없음, 셰이더 불덩이 없음.
 [ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="1_b"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
 [ext_resource type="Script" path="res://scripts/data/flow_piece_data.gd" id="2_p"]
@@ -9,11 +9,11 @@
 [sub_resource type="Resource" id="Core"]
 script = ExtResource("2_p")
 art = ExtResource("3_art")
-part_half = Vector2(0.27, 0.27)
-own_colour = true
-gain = 1.4
-size = 1.5
+part_half = Vector2(0.3, 0.3)
+gain = 1.15
+size = 1.85
 wait = 0.0
+time = 0.24
 
 [resource]
 script = ExtResource("1_b")
