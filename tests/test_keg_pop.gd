@@ -57,15 +57,20 @@ func test_cracks_grow_with_hits() -> void:
 func test_the_keg_is_dressed_and_troops_step_back() -> void:
 	var b := _open(SODA)
 	var keg: Enemy = (b.get_meta(BossPilsalAnswer.TARGETS) as Array)[0]
-	assert_float(float(keg.get_meta(RangedAim.AIM_FIRST, 0.0))).is_equal(0.0)  # 머문 뒤부터 (aim_first_dwell)
+	assert_float(KEG.aim_first_dwell).is_equal(0.0)  # 메인 12-24 '가': 바로 먼저 겨눈다 (머문 뒤부터는 느려지기만 했다)
+	assert_float(float(keg.get_meta(RangedAim.AIM_FIRST, 0.0))).is_equal(KEG.aim_first_px)
+	# 머문 뒤부터 거는 길 (aim_first_dwell > 0, 지금 쓰는 답 없음)은 사본으로 본다
+	var slow := KEG.duplicate() as PilsalAnswerData
+	slow.aim_first_dwell = 0.25
+	keg.remove_meta(RangedAim.AIM_FIRST)
 	var targets: Array = [keg]
-	var by := keg.global_position + Vector2(KEG.aim_first_px - 10.0, 0)
-	PilsalChainGauge.dwell(targets, by, KEG, 10.0)
-	PilsalChainGauge.dwell(targets, by, KEG, 10.0 + KEG.aim_first_dwell - 0.05)
+	var by := keg.global_position + Vector2(slow.aim_first_px - 10.0, 0)
+	PilsalChainGauge.dwell(targets, by, slow, 10.0)
+	PilsalChainGauge.dwell(targets, by, slow, 10.2)
 	assert_bool(keg.has_meta(RangedAim.AIM_FIRST)).is_false()  # 지나가는 손은 안 걸림
-	PilsalChainGauge.dwell(targets, by, KEG, 10.0 + KEG.aim_first_dwell)
-	assert_float(float(keg.get_meta(RangedAim.AIM_FIRST, 0.0))).is_equal(KEG.aim_first_px)  # 일부러 간 손
-	PilsalChainGauge.dwell(targets, by + Vector2(40, 0), KEG, 11.0)
+	PilsalChainGauge.dwell(targets, by, slow, 10.25)
+	assert_float(float(keg.get_meta(RangedAim.AIM_FIRST, 0.0))).is_equal(slow.aim_first_px)
+	PilsalChainGauge.dwell(targets, by + Vector2(40, 0), slow, 11.0)
 	assert_bool(keg.has_meta(RangedAim.AIM_FIRST)).is_false()  # 벗어나면 처음부터
 	var mob := sp.spawn_at(load("res://data/enemies/tsushima_wako.tres"), keg.global_position + Vector2(60, 0))
 	mob.set_physics_process(false)
