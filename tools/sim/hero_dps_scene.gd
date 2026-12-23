@@ -349,8 +349,8 @@ func _extra_cards(id: String) -> void:
 					break
 		if not done:
 			print("[xcheck-cards] NOT FOUND %s" % kv[0])
-	var reach := -1.0
-	var tap := SkillGrowthData.get_default().scaled_def(_c.kit.tap)  # 실제 닿는 끝 (모습 단계 배율 포함)
-	if tap is HaeryongSkill:
-		reach = (tap as HaeryongSkill).fan_reach() + (tap as HaeryongSkill).ring_edge_px
-	print("[xcheck-cards] applied %s picked %s tap_level=%d reach=%.0f" % [spec, str(_m.build.picked), _c.kit.tap.vfx_level, reach])
+	var reaches := []  # 슬롯마다 실제 닿는 끝 (모습 단계 배율·패 포함, PlayerReach — 반경 없는 기술은 0)
+	for slot in [&"tap", &"dash", &"charge", &"counter"]:
+		var def = _c.kit.get(slot)
+		reaches.append("%s=%.0f" % [slot, PlayerReach.tap_radius(def) if def else 0.0])  # 성장 배율은 tap_radius가 건다
+	print("[xcheck-cards] applied %s picked %s tap_level=%d reach(%s)" % [spec, str(_m.build.picked), _c.kit.tap.vfx_level, " ".join(reaches)])
