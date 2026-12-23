@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_mark_snow.tres" id="hv_gal_mark"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_slam.tres" id="hv_gal_slam"]
 [ext_resource type="Resource" path="res://data/enemies/intro/jurchen_chieftain.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
@@ -28,6 +29,8 @@
 [ext_resource type="Resource" path="res://data/enemies/frenzy_skill/galdahap.tres" id="fz_skill"]
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
+resource_name = "slam_follow"
+impact_vfx = ExtResource("hv_gal_slam")
 drop_weight = ExtResource("sw_weight")
 kind = 0
 anim = &"attack"
@@ -42,6 +45,7 @@ bypass_cap = true
 
 [sub_resource type="Resource" id="Ju_slam"]
 script = ExtResource("2_attack")
+impact_vfx = ExtResource("hv_gal_slam")
 drop_weight = ExtResource("sw_weight")
 kind = 0
 move_name = "도끼 내려찍기"
@@ -59,6 +63,7 @@ bypass_cap = true
 
 [sub_resource type="Resource" id="Ju_slam2"]
 script = ExtResource("2_attack")
+impact_vfx = ExtResource("hv_gal_slam")
 drop_weight = ExtResource("sw_weight")
 kind = 0
 move_name = "도끼 내려찍기"
@@ -126,6 +131,7 @@ strike_sfx = &"e_bow"
 ; 이어치기 (메인 12-23 '갈다합 너무 쉬움'): 휘두른 뒤 반대로 한 번 더 (시마즈 십자 베기 뒤 타와 같은 틀, 같은 피해·같은 넓이)
 [sub_resource type="Resource" id="Ju_swing_follow"]
 script = ExtResource("2_attack")
+resource_name = "swing_follow"
 sweep_side = 1
 kind = 3
 anim = &"attack"

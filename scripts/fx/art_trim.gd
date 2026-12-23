@@ -24,7 +24,12 @@ static func trims(fx: EnemyFxSet, d: EnemyAttackData) -> ArtTrimData:
 	var s := fx.element_set() if fx else null
 	if s == null or s.trim == null or d == null or (area(d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)["r"] as float) <= 1.0:
 		return null
-	return s.trim if s.trim.moves.is_empty() or s.trim.moves.has(BossElementFx.move_id(d)) else null
+	return s.trim if listed(s, d) else null
+
+
+## 이 원소 벌이 손질하는 기술인가.
+static func listed(s: BossElementSet, d: EnemyAttackData) -> bool:
+	return s.trim != null and (s.trim.moves.is_empty() or s.trim.moves.has(BossElementFx.move_id(d)))
 
 
 ## 이 공격의 그림 그리기를 감싼다: 손질하는 기술이면 그동안 EnemyAttackFx.play가 제 층에 그린다.

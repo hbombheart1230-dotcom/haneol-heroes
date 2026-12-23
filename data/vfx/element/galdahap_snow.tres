@@ -137,7 +137,7 @@ script = ExtResource("4_stack")
 [sub_resource type="Resource" id="Trim"]
 script = ExtResource("5_trim")
 soft_px = 120.0
-moves = PackedStringArray("도끼 휘두르기")
+moves = PackedStringArray("도끼 휘두르기", "swing_follow", "도끼 내려찍기", "slam_follow")
 
 [sub_resource type="Resource" id="V_swing_full"]
 script = ExtResource("3_vfx")
@@ -245,8 +245,10 @@ gather_r = Vector2(130, 40)
 ; 눈발 획은 영웅 뒤로, 판정 밖은 옅게(trim), 까만 조각 대신 고운 눈가루로 사라짐.
 no_echo = PackedStringArray("도끼 휘두르기")
 trim = SubResource("Trim")
+; 도끼 내려찍기 (12-23): 제 그림 galdahap_slam 하나. 눈발 획은 안 그음 (고리로 읽혔다 — 내려찍기는 원을 채움).
+no_stroke = PackedStringArray("도끼 내려찍기", "slam_follow")
 mark_cone = false
-late_moves = PackedStringArray("도끼 내려찍기", "사냥 고리", "활 고리", "")
+late_moves = PackedStringArray("사냥 고리", "활 고리", "")
 pull_marks = false
 art_own_colour = true
 art_life_mul = {

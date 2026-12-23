@@ -15,11 +15,11 @@ func _move(kind: EnemyAttackData.Kind, name: String, r: float = 220.0) -> EnemyA
 	return d
 
 
-func test_only_the_axe_swing_is_trimmed() -> void:
+func test_only_listed_moves_are_trimmed() -> void:
 	var t := ArtTrim.trims(_fx(), _move(EnemyAttackData.Kind.CONE, "도끼 휘두르기"))
 	assert_object(t).is_not_null()
 	assert_float(t.outside).is_equal_approx(0.35, 0.001)
-	assert_object(ArtTrim.trims(_fx(), _move(EnemyAttackData.Kind.SLAM, "도끼 내려찍기"))).is_null()
+	assert_object(ArtTrim.trims(_fx(), _move(EnemyAttackData.Kind.SLAM, "사냥 고리"))).is_null()
 	assert_object(ArtTrim.trims(load("res://data/vfx/enemy/tsushima_fx.tres") as EnemyFxSet, _move(EnemyAttackData.Kind.CONE, "도끼 휘두르기"))).is_null()
 
 
@@ -123,4 +123,27 @@ func test_one_picture_no_lump_behind_the_hero() -> void:
 		assert_int(n).is_equal(0)  # 눈 덩이가 영웅 위(z 5)에 떴다
 	assert_bool(s.mark_cone).is_false()
 	assert_bool(s.late_moves.has("도끼 휘두르기")).is_false()
-	assert_bool(s.late_moves.has("도끼 내려찍기")).is_true()
+
+
+## 내려찍기 (12-23): 원을 채우는 터짐 한 벌이 판정 끝까지, 1초 안에. 이어 치기까지 같은 손질, 획·남는 자국 없음. 사냥 고리는 그대로.
+func test_axe_slam_fills_the_circle_and_clears() -> void:
+	var fx := _fx()
+	var s := fx.element
+	var n := 0
+	var todo: Array = (load("res://data/enemies/jurchen_chieftain.tres") as EnemyData).patterns.duplicate()
+	while not todo.is_empty():
+		var a: EnemyAttackData = todo.pop_back()
+		if a.follow_up:
+			todo.append(a.follow_up)
+		if a.move_name != "도끼 내려찍기" and a.resource_name != "slam_follow":
+			continue
+		n += 1
+		assert_object(ArtTrim.trims(fx, a)).is_not_null()
+		assert_object(BossElementFx.late_stack(s, a)).is_null()
+		assert_bool(s.no_stroke.has(BossElementFx.move_id(a)) and BossElementFx.no_mark(fx, a)).is_true()
+		var v := EnemyAttackFx.pick(a, fx, EnemyFxSet.Slot.IMPACT)
+		assert_str(v.resource_name).is_equal("galdahap slam burst")
+		assert_float(v.fitted_size(a.radius * fx.boost()) * 0.5 * 0.92).is_equal_approx(a.radius, 2.0)  # 그림 끝 = 판정 끝
+		assert_float(maxf(v.decal_time, v.stack.layers[0].decal_time)).is_less(1.0)
+	assert_int(n).is_greater(0)
+	assert_object(BossElementFx.late_stack(s, _move(EnemyAttackData.Kind.SLAM, "사냥 고리"))).is_same(s.late)
