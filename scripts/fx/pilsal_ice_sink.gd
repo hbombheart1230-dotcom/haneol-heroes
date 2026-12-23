@@ -24,6 +24,7 @@ var _back: Node2D
 var _front_ink := StrokeBatch.new()  # 앞·뒤 칸마다 그리기 한 번
 var _back_ink := StrokeBatch.new()
 var last_calls := 0
+var _given := 0.0  # 몸 그림에 마지막으로 준 깊이
 
 
 static func of(e: Enemy) -> PilsalIceSink:
@@ -35,7 +36,10 @@ static func depth(e: Enemy) -> float:
 	if not e.has_meta(META):
 		return 0.0
 	var n := of(e)
-	return n.sunk() if n else 0.0
+	if n == null or EnemySprite3D.rig_of(e) == null:  # 3D 그림이 아니면 물 아래를 가릴 수 없다: 내리지 않음
+		return 0.0
+	n._given = n.sunk()
+	return n._given
 
 
 ## 도장 하나가 깨졌다.
@@ -110,15 +114,19 @@ func sunk() -> float:
 	return _tall(e) * frac * k_now() if e else 0.0
 
 
-## 몸 그림이 보이는 키 (px).
+## 몸 그림이 보이는 키 (px). 거대해진 몸(GiantForm)도 허리까지.
 static func _tall(e: Enemy) -> float:
-	return e.data.look_size * 2.0 if e.data and e.data.look_size > 0.0 else e.body_radius * 4.0
+	var big := EnemySprite.look(e) / maxf(CommanderSize.look(e.data), 0.01)
+	return (e.data.look_size * 2.0 if e.data and e.data.look_size > 0.0 else e.body_radius * 4.0) * big
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	var e := _boss()
 	if e == null or e.health == null or e.health.is_dead():
+		if e and is_instance_valid(e.sprite):  # 쓰러진 대장은 자세를 더 안 고친다 (EnemyRetreat): 내린 만큼 되돌려 땅 위에서 물러나게
+			e.sprite.position.y -= _given
+		_given = 0.0
 		queue_free()
 		return
 	z_index = PilsalPayoff.layer_of(e)

@@ -58,3 +58,49 @@ func test_it_flies_from_the_flag_and_sticks() -> void:
 	pin.advance()
 	assert_float(pin._freed).is_greater(0.0)
 	_drop()
+
+
+## 다른 대장이 세운 것(모용희 방패 성벽)을 부순 뒤 필살을 풀어도 깃대는 없다 (독립 검토 12-23).
+func test_things_other_bosses_plant_send_no_pole() -> void:
+	var b := _open(load("res://data/enemies/yodong_murongxi.tres") as EnemyData)
+	var wall := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2(200, 0))
+	BossFlag.on_plant(b, wall)
+	wall.killed.emit(wall)
+	assert_bool(b.has_meta(PilsalPolePin.FROM)).is_false()
+	BossPilsalAnswer.break_now(b)
+	assert_int(_pins()).is_equal(0)
+	_drop()
+
+
+## 와키 군기를 영웅이 꺾으면 자리가 남고, 영웅 손이 아니면 지워진다.
+func test_only_the_heros_own_break_marks_the_flag() -> void:
+	var b := _waki()
+	var one := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2(200, 0))
+	var two := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2(-200, 0))
+	BossFlag.on_plant(b, one)
+	BossFlag.on_plant(b, two)
+	one.killed.emit(one)
+	assert_bool(b.has_meta(PilsalPolePin.FROM)).is_true()
+	two.set_meta(BossFlag.NO_CREDIT, true)
+	two.killed.emit(two)
+	assert_bool(b.has_meta(PilsalPolePin.FROM)).is_false()
+	_drop()
+
+
+## 박힌 채 쓰러지면 옷자락이 바로 풀린다 (물러나는 몸을 따라 늘어나지 않게).
+func test_dying_lets_the_robe_go() -> void:
+	var b := _waki()
+	b.set_meta(PilsalPolePin.FROM, Vector2(300, -80))
+	BossPilsalAnswer.break_now(b)
+	var pin: PilsalPolePin = null
+	for c in sp.get_children():
+		if c is PilsalPolePin:
+			pin = c
+	pin.set_process(false)
+	for i in 30:
+		pin.advance()
+	assert_float(pin._freed).is_equal(-1.0)
+	b.health.current = 0
+	pin.advance()
+	assert_float(pin._freed).is_greater(0.0)
+	_drop()

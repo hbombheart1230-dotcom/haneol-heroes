@@ -27,7 +27,12 @@ func test_each_seal_cracks_the_ice_and_the_last_one_drops_him() -> void:
 	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()  # 예전과 같은 순간
 	assert_float(n.fell_at).is_greater_equal(0.0)
 	n._t = n.fell_at + 0.5
-	assert_float(PilsalIceSink.depth(b)).is_greater(25.0)
+	_rig(b)
+	var deep := PilsalIceSink.depth(b)
+	assert_float(deep).is_greater(25.0)
+	b.art_mult *= 1.5
+	assert_float(PilsalIceSink.depth(b)).is_equal_approx(deep * 1.5, 0.5)  # 거대해져도 허리까지
+	b.art_mult /= 1.5
 	n.free()
 	assert_float(PilsalIceSink.depth(b)).is_equal(0.0)  # 남지 않는다
 	_drop()
@@ -47,3 +52,27 @@ func test_only_his_answer_has_ice() -> void:
 		if f.ends_with(".tres"):
 			var d := load("res://data/combat/pilsal_answer/" + f) as PilsalAnswerData
 			assert_bool(d.ice_sink > 0.0).override_failure_message(f).is_equal(f == "murongxi_seals.tres")
+
+
+## 3D 그림이 없는 시험 환경에서도 빠지게.
+func _rig(b: Enemy) -> void:
+	if EnemySprite3D.rig_of(b) == null:
+		b.set_meta(EnemySprite3D.META, auto_free(Node.new()))
+
+
+## 빠진 채 쓰러지면 내렸던 몸을 되돌린다 (물러나는 동안 자세를 더 안 고침).
+func test_dying_in_the_water_puts_the_body_back() -> void:
+	var b := _murong()
+	_break_seal(b)
+	_step(b, 3)
+	_break_seal(b)
+	_step(b, 2)
+	var n := PilsalIceSink.of(b)
+	n._t = n.fell_at + 0.5
+	_rig(b)
+	b.sprite.position.y = 100.0 + PilsalIceSink.depth(b)
+	b.health.current = 0
+	n._process(0.016)
+	assert_float(b.sprite.position.y).is_equal_approx(100.0, 0.01)
+	assert_bool(n.is_queued_for_deletion()).is_true()
+	_drop()

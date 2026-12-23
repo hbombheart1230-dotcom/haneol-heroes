@@ -33,10 +33,11 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 		BossFlagGuide.track(e, w)  # 멀리 군기: 와키까지 줄 + 화면 밖이면 가장자리 붓 화살표
 	w.killed.connect(func(fw: Enemy) -> void:
 		if not fw.has_meta(NO_CREDIT):  # 영웅이 꺾었을 때만 (정리·적 화살은 아님)
-			if is_instance_valid(e):
+			if is_instance_valid(e) and BossFlagSweep.applies(e):  # 군기가 필살의 힘인 와키만 (다른 대장이 세운 방패·판자·사냥개도 이 길로 온다)
 				e.set_meta(PilsalPolePin.FROM, fw.global_position)  # 마지막 것이면 이 깃대가 날아가 옷자락을 박는다
 			on_broken(e)
 		elif is_instance_valid(e):
+			e.remove_meta(PilsalPolePin.FROM)  # 마지막이 영웅 손이 아니면 옛 깃대가 날지 않게
 			BossFlagSweep.on_gone(e, false)
 		if is_instance_valid(e) and e.health and not e.health.is_dead():
 			EnemyDamage.update_mult(e))  # 남은 수로 막는 배율이 바뀐다

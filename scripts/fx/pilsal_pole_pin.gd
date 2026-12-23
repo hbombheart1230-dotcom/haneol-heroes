@@ -111,7 +111,7 @@ func advance() -> void:
 		if Feedback.instance:
 			Feedback.instance.play(&"e_heavy", 0.0, 1.25)
 			Feedback.instance.add_trauma(0.45, Vector2(0, 1))
-	if _freed < 0.0 and _landed and (e == null or not BossBreak.broken(e)):
+	if _freed < 0.0 and _landed and (e == null or e.health == null or e.health.is_dead() or not BossBreak.broken(e)):
 		_freed = _t  # 기꺾 끝: 옷자락을 잡아챈다
 		_pole.jolt(Vector2(-side * 34.0, -8.0))
 	var ends := rod()
