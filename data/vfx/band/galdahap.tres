@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BandPieceData" format=3]
+
+; 띠를 따라 긋는 획: 눈보라 붓 획 (있는 그림, 12-23)
+[ext_resource type="Script" path="res://scripts/data/band_piece_data.gd" id="1_p"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice.png" id="t"]
+
+[resource]
+script = ExtResource("1_p")
+tex = ExtResource("t")
+crop = Rect2(0.08, 0.04, 0.91, 0.93)
+body = Color(0.827, 0.886, 0.914, 1)
+rim = Color(0.133, 0.196, 0.227, 1)
+light = Color(1.000, 1.000, 1.000, 1)

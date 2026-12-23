@@ -24,7 +24,7 @@ const OWN := {
 ## 벌의 hero_mark는 대장마다 하나라서 표시마다 제 그림을 단다 (모든 단계에 보임 — 영웅급만으로 묶으려면 공용 EnemyAttackFx.mark 손질, 메인에 알림).
 const MARKS := {
 	"oidang": [["Beat_flood_marks", "oidang_flood"]],
-	"mukpo": [["Fold", "mukpo_fold"], ["Acorns", "mukpo_acorn"], ["Beat_acorn_marks", "mukpo_acorn"]],
+	"mukpo": [["Acorns", "mukpo_acorn"], ["Beat_acorn_marks", "mukpo_acorn"]],
 }
 ## 영웅급에서 실제로 그려지는 그림 (12-22 대장 원소 늘 켬: 제 칸 그림을 원소 그림으로 갈아 끼운 사본).
 const DRAWN := {

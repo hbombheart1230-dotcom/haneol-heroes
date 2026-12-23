@@ -23,7 +23,6 @@
 [ext_resource type="Resource" path="res://data/combat/boss_frame_chochungdo2_mantis.tres" id="frame"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_fx.tres" id="fx_jungnim"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_reap.tres" id="hv_jungnim_reap"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_dust.png" id="t_leaf"]
 
 [sub_resource type="Resource" id="T_claw_read_follow"]
 script = ExtResource("2_attack")
@@ -95,11 +94,7 @@ flank_from = 0.2
 flank_to = 1.0
 flank_gap = 0.0
 strike_delay = 0.3
-; 12-22 (사용자 "예고와 효과가 안 맞는다"): 네모 띠가 맞는데 잎 고리로 터지던 것 → 띠를 채워 흩날리는 잎
-band_fx = true
-scatter_tex = ExtResource("t_leaf")
-scatter_count = 40
-scatter_size = Vector2(80, 40)
+; 12-23: 흩날리는 잎(같은 낱장을 줄 맞춰 찍은 무늬로 보임) → 벌의 대나무 초록 획 하나 (BandMarkFx.stroke)
 
 [sub_resource type="Resource" id="T_pounce"]
 script = ExtResource("2_attack")

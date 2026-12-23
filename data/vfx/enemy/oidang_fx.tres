@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://data/vfx/element/oidang_moss.tres" id="element"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/ground.png" id="fresh_mark"]
+[ext_resource type="Resource" path="res://data/vfx/band/oidang.tres" id="band_piece"]
+
 [sub_resource type="Resource" id="Quiet"]
 script = ExtResource("2_vfx")
 resource_name = "예고 빈 칸 (원소 예고 기운 자리, 지금은 안 그림)"
@@ -21,6 +23,7 @@ growth_layers = false
 
 [resource]
 script = ExtResource("1_set")
+band_piece = ExtResource("band_piece")
 frame = ExtResource("frame")
 ground_tint = Color(0.04, 0.11, 0.08, 0.85)
 light = 0.0

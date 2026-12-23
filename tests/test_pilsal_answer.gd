@@ -54,7 +54,7 @@ func test_answer_modes_pick_the_answer_frames() -> void:
 	assert_int(c.boss_feel.frame.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.COUNTER)
 
 
-## 12-17 범위 밖으로 내닫기 (사용자 "뛰쳐나가면 살려는 드릴게"): 원·돌진 띠·쓸기 띠, 가장 가까운 끝 280.
+## 12-17 범위 밖으로 내닫기 (사용자 "뛰쳐나가면 살려는 드릴게"): 원·돌진 띠·쓸기 띠, (가장 가까운 끝은 대장 틀 값, 네 영웅이 나가는지는 test_boss_dodge_room).
 func test_pilsal_range_shapes() -> void:
 	var c := Vector2(100, 100)
 	var dn := Vector2.DOWN
@@ -64,13 +64,6 @@ func test_pilsal_range_shapes() -> void:
 	assert_bool(PilsalRange.inside(PilsalRange.Kind.CHARGE, c, dn, 280.0, c + Vector2(300, 0))).is_false()  # 옆으로 나가면 밖
 	assert_bool(PilsalRange.inside(PilsalRange.Kind.SWEEP, c, dn, 280.0, c + Vector2(900, 0))).is_true()
 	assert_bool(PilsalRange.inside(PilsalRange.Kind.SWEEP, c, dn, 280.0, c + Vector2(0, -300))).is_false()
-	# 넷 다: 굳은 뒤 0.8초, 반응 0.25초 — 걸어서는 280 못 감, 내닫기 한 번이면 감
-	for h: String in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:
-		var hd: Resource = load("res://data/heroes/%s.tres" % h)
-		var walk: float = hd.move_speed * (0.8 - 0.25)
-		var dash: float = hd.dash_distance + hd.move_speed * (0.8 - 0.25 - hd.dash_duration)
-		assert_float(walk).override_failure_message(h).is_less(280.0)
-		assert_float(dash).override_failure_message(h).is_greater(280.0)
 
 
 ## 12-17 오시와케 되받기: 셈 끔 + 반드시 맞음 + 불화살 답, 쏘는 탄은 느리고 크게.

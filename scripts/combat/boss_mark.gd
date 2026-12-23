@@ -232,7 +232,7 @@ func _strike() -> void:
 	struck = true
 	if data.linger > 0.0 and data.shape == BossMarkData.Shape.BAND and get_parent():  # 돌아선 물살: 띠 자리에 남는다
 		TideLinger.spawn(get_parent(), self)
-	if data.vfx:
+	if data.vfx and data.shape != BossMarkData.Shape.BAND:  # 띠는 가운데 한 점 터짐 대신 띠를 채운다 (BandMarkFx.fill, 12-23)
 		Feedback.vfx_burst(data.vfx, global_position, dir)
 	EnemyAttackFx.mark(data, global_position, dir, source if is_instance_valid(source) else null, 0.0 if _must_hidden else band_len())  # 지휘관 붓 그림 (겉모습만)
 	if is_instance_valid(source):  # 장판에 있던 풀벌레도 (주인 공격과 같은 한 방)

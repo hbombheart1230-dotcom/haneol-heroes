@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_fx.png" id="3_atlas"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/ground.png" id="fresh_mark"]
+[ext_resource type="Resource" path="res://data/vfx/band/murongxi.tres" id="band_piece"]
+
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
 region = Rect2(0, 0, 512, 512)
@@ -113,6 +115,7 @@ ground_art = SubResource("A_mark")
 
 [resource]
 script = ExtResource("1_set")
+band_piece = ExtResource("band_piece")
 frame = ExtResource("frame")
 ground_tint = Color(0.07, 0.1, 0.15, 0.85)
 light = 1.0

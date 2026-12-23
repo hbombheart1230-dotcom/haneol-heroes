@@ -65,6 +65,8 @@ var _hurt_cd: float = 0.0
 var _hurt_total: float = 0.0
 ## 회피 성공 등으로 얻은 추가 무적 남은 시간(초).
 var _skill_invuln: float = 0.0
+## 제자리 기술(칼바람)이 선 동안만 주는 무적: 떠나면 이것만 끝난다 (YiStormRun.leave).
+var stand_invuln: float = 0.0
 ## 잠깐 단단해짐 (받는 피해 배율, 광개토 벽력돌파 끌어모으기 뒤).
 var brace := HeroBrace.new()
 ## 되찾기 (HeroData.rally, 광개토 G안 12-13): 맞은 몫 일부를 때려서 되찾는다.
@@ -191,7 +193,7 @@ func is_dashing() -> bool:
 
 ## 대시 중, 피격 직후, 회피 무적 중이면 피해를 받지 않는다.
 func is_invulnerable() -> bool:
-	return is_dashing() or _hurt_cd > 0.0 or _skill_invuln > 0.0 or knock.invulnerable()
+	return is_dashing() or _hurt_cd > 0.0 or skill_invuln_left() > 0.0 or knock.invulnerable()
 
 
 ## 추가 무적 부여 (더 긴 쪽 유지).
@@ -200,7 +202,7 @@ func grant_invulnerability(seconds: float) -> void:
 
 
 func skill_invuln_left() -> float:
-	return _skill_invuln
+	return maxf(_skill_invuln, stand_invuln)
 
 
 func hurt_time_left() -> float:
@@ -308,6 +310,7 @@ func compute_velocity(delta: float) -> Vector2:
 	_since_dash_start += delta
 	since_strike += delta
 	_skill_invuln = maxf(_skill_invuln - delta, 0.0)
+	stand_invuln = maxf(stand_invuln - delta, 0.0)
 	_face_hold = maxf(_face_hold - delta, 0.0)
 	look_hold = maxf(look_hold - delta, 0.0)
 	brace.tick(delta)

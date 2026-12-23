@@ -21,6 +21,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/scorch.png" id="fresh_mark"]
 [ext_resource type="Resource" path="res://data/vfx/flipbook/waki_gale_cue.tres" id="flip_gale"]
 [ext_resource type="Resource" path="res://data/vfx/element/waki_wind.tres" id="element"]
+[ext_resource type="Resource" path="res://data/vfx/band/waki.tres" id="band_piece"]
+
 [sub_resource type="AtlasTexture" id="A_band"]
 atlas = ExtResource("3_atlas")
 region = Rect2(512, 512, 512, 128)
@@ -375,6 +377,7 @@ stack = SubResource("S_gale_flip")
 
 [resource]
 script = ExtResource("1_set")
+band_piece = ExtResource("band_piece")
 frame = ExtResource("frame")
 ground_tint = Color(0.13, 0.11, 0.09, 0.78)
 light = 0.5

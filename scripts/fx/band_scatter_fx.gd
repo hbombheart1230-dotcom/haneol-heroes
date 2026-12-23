@@ -8,6 +8,8 @@ const DRIFT := 130.0
 const LIFE := Vector2(0.32, 0.5)
 ## 띠 끝까지 일어나는 데 걸리는 시간(초).
 const WAVE := 0.1
+## 맞는 순간 이미 일어난 몫(초): 피해와 그림이 같은 칸에 보이게 (0이면 첫 칸이 비었다).
+const HEAD := 0.07
 
 var tex: Texture2D
 var _size := Vector2(60, 30)
@@ -46,12 +48,17 @@ static func play(m: BossMarkData, pos: Vector2, dir: Vector2, length: float) -> 
 	fx.tex = m.scatter_tex
 	fx._size = m.scatter_size
 	fx._bits = bits(length, m.band_width, m.scatter_count, m.scatter_size, m.scatter_edge, m.scatter_turn)
-	fx.rotation = dir.angle()
-	fx.z_as_relative = false
-	fx.z_index = f.feel.skill_art_z  # 영웅 아래
-	f.fx.add_child(fx)
-	fx.global_position = pos
+	fx._put(f, pos, dir)
 	return fx
+
+
+func _put(f: Feedback, pos: Vector2, dir: Vector2) -> void:
+	rotation = dir.angle()
+	_t = HEAD
+	z_as_relative = false
+	z_index = f.feel.skill_art_z  # 영웅·적 아래
+	f.fx.add_child(self)
+	global_position = pos
 
 
 func _process(delta: float) -> void:
