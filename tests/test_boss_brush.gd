@@ -65,13 +65,13 @@ func test_fan_front_runs_around() -> void:
 	BossBrush.adopt(v, _waki())
 	var ci := RenderingServer.canvas_item_create()
 	BossBrush.fan(ci, v.decal, v, Vector2.ZERO, 400.0, 0.0, 0.3, Color.WHITE)
-	var part := BossBrush._pts.size()
+	var part := BossBrush._idx.size()
 	assert_int(part).is_greater(0)
 	assert_int(part).is_less(BossBrush.SEGS * 6)
-	assert_float(BossBrush._cols[1].a).is_equal_approx(1.0, 0.001)  # 꼬리 (처음 칠한 자리)
-	assert_float(BossBrush._cols[part - 2].a).is_less(0.5)  # 앞끝 = 먹만
+	assert_float(BossBrush._cols[BossBrush._idx[1]].a).is_equal_approx(1.0, 0.001)  # 꼬리 (처음 칠한 자리)
+	assert_float(BossBrush._cols[BossBrush._idx[part - 2]].a).is_less(0.5)  # 앞끝 = 먹만
 	BossBrush.fan(ci, v.decal, v, Vector2.ZERO, 400.0, 0.0, 1.0, Color.WHITE)
-	assert_int(BossBrush._pts.size()).is_equal(BossBrush.SEGS * 6)
+	assert_int(BossBrush._idx.size()).is_equal(BossBrush.SEGS * 6)
 	RenderingServer.free_rid(ci)
 
 
@@ -83,13 +83,13 @@ func test_fan_runs_outward() -> void:
 	var ci := RenderingServer.canvas_item_create()
 	BossBrush.fan(ci, v.decal, v, Vector2.ZERO, 400.0, 0.0, 0.3, Color.WHITE)
 	var far := 0.0
-	for p in BossBrush._pts:
-		far = maxf(far, p.length())
+	for i in BossBrush._idx:
+		far = maxf(far, BossBrush._pts[i].length())
 	assert_float(far).is_less(400.0 * BossBrush.REACH * 0.99)
 	BossBrush.fan(ci, v.decal, v, Vector2.ZERO, 400.0, 0.0, 1.0, Color.WHITE)
 	far = 0.0
-	for p in BossBrush._pts:
-		far = maxf(far, p.length())
+	for i in BossBrush._idx:
+		far = maxf(far, BossBrush._pts[i].length())
 	assert_float(far).is_equal_approx(400.0 * BossBrush.REACH, 1.0)
 	RenderingServer.free_rid(ci)
 
@@ -140,3 +140,65 @@ func test_frame_layers_keep_grain() -> void:
 	v.set_meta(BossElementSet.KEEP_SIZE, true)  # 그림 그대로 둔 것은 겹도 원래 크기
 	BossFxFrame._grain(to, v)
 	assert_bool(to.has_meta(BossElementSet.KEEP_SIZE)).is_true()
+
+
+## 부채를 한 번만 만들어 두어도 (12-23 세종 유성 끊김) 틀마다 다 셈하던 때와 세모·색이 같다: 바깥·둘레·나선·겨눈 결.
+func test_cached_fan_matches_direct_math() -> void:
+	var ci := RenderingServer.canvas_item_create()
+	for c: Array in [[true, 0.0, 0.12, INF], [false, 0.0, 0.1, INF], [false, 0.4, 0.0, INF], [false, 0.0, 0.0, 1.1]]:
+		var v: SkillVfxData = load("res://data/vfx/skill/sejong_meteor.tres").duplicate()
+		v.paint_out = c[0]
+		v.paint_spiral = c[1]
+		v.paint_from = c[2]
+		for k: float in [0.0, 0.2, 0.55, 1.0]:
+			BossBrush.fan(ci, v.decal, v, Vector2(30, -20), 420.0, 0.7, k, Color(0.5, 0.6, 0.1), c[3])
+			var want := _direct(v, Vector2(30, -20), 420.0, 0.7, k, c[3])
+			assert_int(BossBrush._idx.size()).is_equal(want.size())
+			var got := {}
+			for i in BossBrush._idx:
+				got[_key(BossBrush._pts[i], BossBrush._cols[i].a)] = true
+			var miss := want.filter(func(w: Array) -> bool: return not _has_near(got, w[0], w[1]))
+			assert_int(miss.size()).override_failure_message("%s k=%s: %d" % [c, k, miss.size()]).is_equal(0)
+	RenderingServer.free_rid(ci)
+
+
+## 예전 길 (12-20): 네모마다 꼭짓점 여섯을 바로 셈. 반환: [[자리, 알파], ...].
+func _direct(d: SkillVfxData, pos: Vector2, size: float, rot: float, k: float, aim: float) -> Array:
+	var band := float(StrokeReveal.paint_of(d).get("band", 0.15))
+	var front := k * (1.0 + band)
+	var out := d.paint_out
+	var from := rot + deg_to_rad(d.decal_angle_deg) if out or aim == INF else aim
+	if not out:
+		from += d.paint_from * TAU
+	var span := TAU if out else d.paint_sweep * TAU
+	var mix := 1.0 if out else clampf(d.paint_spiral, 0.0, 1.0)
+	var segs := 32 if out else BossBrush.SEGS
+	var rings := BossBrush.OUT_RINGS if mix > 0.0 else 1
+	var list: Array = []
+	for j in segs:
+		for q in rings:
+			var f0 := float(j) / segs
+			var f1 := float(j + 1) / segs
+			var r0 := size * BossBrush.REACH * q / rings
+			var r1 := size * BossBrush.REACH * (q + 1) / rings
+			if BossBrush._u(mix, f0, r0 / size, d.paint_from) >= front:
+				continue
+			for p: Array in [[f0, r0], [f0, r1], [f1, r1], [f0, r0], [f1, r1], [f1, r0]]:
+				var u := BossBrush._u(mix, p[0], float(p[1]) / size, d.paint_from)
+				list.append([pos + Vector2.from_angle(from + span * float(p[0])) * float(p[1]), clampf((front - u) / band, 0.0, 1.0)])
+	return list
+
+
+func _key(p: Vector2, a: float) -> Vector3i:
+	return Vector3i(roundi(p.x), roundi(p.y), roundi(a * 50.0))
+
+
+## 반올림 경계는 옆 칸까지 본다.
+func _has_near(got: Dictionary, p: Vector2, a: float) -> bool:
+	var k := _key(p, a)
+	for x in [0, -1, 1]:
+		for y in [0, -1, 1]:
+			for z in [0, -1, 1]:
+				if got.has(k + Vector3i(x, y, z)):
+					return true
+	return false

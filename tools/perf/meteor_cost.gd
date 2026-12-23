@@ -1,10 +1,11 @@
 extends SceneTree
 ## 세종 유성만 되풀이하는 짧은 장면 (사용자 12-23 '유성이 좀 끊긴다'): 틀마다 그리기 호출·삼각형·스크립트 시간을 재서
 ## 까닭을 가른다. 패 없음 / 유성 패 전부(큰 별·거듭 별·유성우·떠도는 별) × 적 0 / 12, 그리고 칠함(BossBrush.fan)을 끈 견줌.
-## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/perf/meteor_cost.gd -- <출력 이름> [clip]
+## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/perf/meteor_cost.gd -- <출력 이름> [clip|attr]
+##   attr: 패 전부·적 12에서 별이 터지는 가운데(24·30틀)를 얼리고, 스크립트마다 다시 그리게만 해서 _draw 값을 가른다 ([meteor-attr]).
 ##   clip: 재지 않고 같은 씨로 패 없음 한 번·패 전부 한 번을 <출력 이름>/f_000.png …로 찍는다 (앞뒤 나란히 놓기).
 ## 줄: [meteor] <장면> <때> draws=평균/최대 prims=평균/최대 script=평균/최대ms phys=평균/최대ms (때: idle, fall, burst, after)
-##   [meteor-first] 판에서 첫 유성과 그 뒤 · [meteor-fan] BossBrush.fan 한 번 · [meteor-stop] 멈춤 기록
+##   [meteor-first] 판에서 첫 유성과 그 뒤 · [meteor-stop] 멈춤 기록
 
 const ENEMIES := ["res://data/enemies/waegun_soldier.tres", "res://data/enemies/waegun_gunner.tres"]
 const CARDS := {&"meteor_dmg": 3, &"meteor_wide": 2, &"orbit_stars": 1, &"major_shower": 1}
@@ -59,6 +60,12 @@ func _run() -> void:
 		for i in CLIP * 2:
 			times.store_line("%d f" % roundi(i * 1000.0 / 60.0))
 		times.close()
+		quit()
+		return
+	if args.has("attr"):
+		_take_cards()
+		for at: int in [18, 24, 30]:
+			await _attr(at)
 		quit()
 		return
 	GameTime.tracing = true
@@ -153,6 +160,58 @@ func _say(label: String, when: String, rows: Array) -> void:
 			top[i] = maxf(top[i], float(r[i]))
 	print("[meteor] %s %s draws=%.0f/%.0f prims=%.0f/%.0f script=%.2f/%.2fms phys=%.2f/%.2fms" % [label, when,
 		sum[0], top[0], sum[1], top[1], sum[2], top[2], sum[3], top[3]])
+
+
+## at틀에 처리를 다 멈추고, 묶음(그리는 노드의 스크립트, 없으면 부모 스크립트)마다 8틀씩 다시 그리게 해 늘어난 스크립트 ms.
+func _attr(at: int) -> void:
+	_crowd(12)
+	await _frames(60)
+	for c in 2:
+		_cast()
+		await _frames(at if c == 1 else SPAN)
+	var modes := {}
+	for n in main.find_children("*", "Node", true, false):
+		modes[n] = n.process_mode
+		n.process_mode = Node.PROCESS_MODE_DISABLED
+	await _frames(4)
+	var groups := {}
+	for n in main.find_children("*", "CanvasItem", true, false):
+		if (n as CanvasItem).is_visible_in_tree():
+			var k := _key(n)
+			if not groups.has(k):
+				groups[k] = []
+			groups[k].append(n)
+	var still := await _redraw_ms([])
+	var gains: Array = []
+	for k: String in groups:
+		gains.append([await _redraw_ms(groups[k]) - still, "%s(x%d)" % [k, groups[k].size()]])
+	gains.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	print("[meteor-attr] f=%d still=%.2f | %s" % [at, still, " ".join(gains.slice(0, 14).map(func(g: Array) -> String: return "%s=%.2f" % [g[1], g[0]]))])
+	for n in modes:
+		if is_instance_valid(n):
+			n.process_mode = modes[n]
+	for e in spawner.get_children():
+		if e is Enemy:
+			e.queue_free()
+	await _frames(120)
+	ShotStage.move_hero(main, spot)
+
+
+func _redraw_ms(list: Array) -> float:
+	var sum := 0.0
+	for i in 8:
+		for n in list:
+			(n as CanvasItem).queue_redraw()
+		sum += float((await _sample())[2]) / 8.0
+	return sum
+
+
+func _key(n: Node) -> String:
+	var sc: Script = n.get_script()
+	if sc == null and n.get_parent():
+		sc = n.get_parent().get_script()
+		return "%s의 자식" % (sc.get_global_name() if sc else n.get_parent().name)
+	return String(sc.get_global_name()) if sc and sc.get_global_name() != &"" else String(n.name)
 
 
 func _clip(out: String, from: int) -> void:
