@@ -141,6 +141,7 @@ func _update_sprite(delta: float) -> void:
 	_widen(flying)
 	if flying:
 		rig.set_flip(_knock_pose.flip, kd.waist)
+		rig.set_body(Vector2.ZERO, 0.0, _knock_pose.bend, 0.0)
 		rig.set_facing(_knock_pose.face, 10.0)  # 바로 그쪽
 		rig.play_body(String(_knock_pose.anim), false, _knock_pose.time, 0.0)
 		_update_upper(delta, String(_knock_pose.anim))
@@ -165,6 +166,7 @@ func _widen(on: bool) -> void:
 	rig.widen(live.wide_view if on else 1.0)
 	if not on:
 		rig.set_flip(0.0, 0.0)
+		rig.set_body(Vector2.ZERO, 0.0, 0.0, 0.0)
 	for c in get_children():  # 그림 크기를 재어 그리는 것(본체·테두리)은 새 칸 크기로 다시
 		if c is CanvasItem:
 			(c as CanvasItem).queue_redraw()

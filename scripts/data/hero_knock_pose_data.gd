@@ -14,6 +14,9 @@ const PATH := "res://data/feel/hero_knock_pose.tres"
 @export var push_curve: PackedVector2Array
 ## 발로 버티는 밀림 (화면 끝·잡아 던지기): 접힌 채 밀리다 편다.
 @export var feet_curve: PackedVector2Array
+## 찔려 밀리는 동안(발로 버티는 밀림 포함) 허리를 더 접는 각(도)과 접혀 있는 구간의 끝 (날기 진행, 그 뒤 풀리며 눕는다).
+@export var push_bend: float = 48.0
+@export var push_bend_until: float = 0.75
 ## 벽에 튕겨 떨어지는 동안의 fly 시각 (처음, 끝).
 @export var bounce_span: Vector2 = Vector2(0.45, 0.72)
 ## 착지 뒤 자리 잡는 시간(초), 누운 자세의 시각 (fly, fall).

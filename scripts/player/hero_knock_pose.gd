@@ -8,11 +8,14 @@ var time := 0.0
 var face := Vector2.DOWN
 ## 뒤로 재주넘은 각 (라디안, 뒤로 = -).
 var flip := 0.0
+## 허리를 더 접는 각 (라디안).
+var bend := 0.0
 
 
 ## 지금 자세를 정한다. 쓸 자세가 없으면 (안 날거나 붙잡힌 중) false.
 func update(k: HeroKnock, d: HeroKnockPoseData) -> bool:
 	flip = 0.0
+	bend = 0.0
 	if not k.active() or k.held():
 		return false
 	face = -k.fly_dir()
@@ -25,6 +28,8 @@ func update(k: HeroKnock, d: HeroKnockPoseData) -> bool:
 
 func _fly(k: HeroKnock, d: HeroKnockPoseData) -> void:
 	var u := k.progress()
+	if k.on_feet() or (k.kind == HeroKnockData.Knock.PUSH and not k.bounced()):
+		bend = deg_to_rad(d.push_bend) * smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(d.push_bend_until - 0.15, d.push_bend_until, u))
 	if k.on_feet():
 		anim = d.fall_anim
 		time = HeroKnockPoseData.sample(d.feet_curve, u)
