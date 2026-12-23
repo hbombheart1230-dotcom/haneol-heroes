@@ -90,6 +90,8 @@ var _last_flick_dir: Vector2 = Vector2.ZERO
 var _full_since: float = INF
 var _full_push_time: float = -INF
 var _was_full := false
+## 마지막으로 튕김을 보지 않고 자리만 따라간 시각 (모으며 조준).
+var _aimed_at := -INF
 ## 최근 샘플 [time, position, 앞 샘플과의 간격이 이 안이면 계속 움직이던 중] 목록 (판정에 쓰는 동안만 유지).
 var _samples: Array = []
 ## 마지막 튕김 바로 앞 상태 (undo_flick이 되돌린다).
@@ -145,6 +147,7 @@ func touch_down(index: int, pos: Vector2, time: float) -> bool:
 	_full_push_time = -INF
 	_full_since = INF
 	_was_full = false
+	_aimed_at = -INF
 	_retouch_chain = time - _last_flick_time <= retouch_chain_window
 	_move_index = index
 	_anchor = pos
@@ -156,13 +159,13 @@ func touch_down(index: int, pos: Vector2, time: float) -> bool:
 
 ## 반환: 플릭이 발생하면 방향(단위벡터), 아니면 Vector2.ZERO. aiming: 기술을 모으며 조준 중 (charge_min_* 기준).
 ## judge = false: 자리만 따라가고 튕김은 보지 않는다 (손짓으로 모으는 중 = 떼기 전까지 조준만). 그동안의 빠른 끌기가 다음 내닫기 기준을
-## 낮추거나 앵커를 손가락으로 옮겨 조준 방향이 뒤집히지 않게, 모으기가 풀린 뒤 튕김은 그 자리부터 새로 잰다.
+## 낮추거나 앵커를 손가락으로 옮겨 조준 방향이 뒤집히지 않게. 모으기가 풀린 직후(판정 두 구간)는 이동 중 기준으로 잰다.
 func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false, judge: bool = true) -> Vector2:
 	if index != _move_index:
 		return Vector2.ZERO
 	_current = pos
 	if not judge:
-		_samples.clear()
+		_aimed_at = time
 		_push_sample(time, pos)
 		var off := _current - _anchor
 		if off.length() > anchor_follow_radius:
@@ -282,6 +285,7 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	# 이번 튕김 안에서 처음 최고 속도 거리를 넘은 것(멈춰 있다가 바로 튕김)은 걷기가 아니다: 판정 두 구간보다 먼저부터 밀고 있었어야.
 	var walking := rest_ignores_full_push and time - _full_push_time <= flick_window * 2.0
 	walking = walking and _full_since <= time - flick_window * 2.0
+	walking = walking or time - _aimed_at <= flick_window * 2.0
 	var easy := ((prev_speed < rest_speed and not walking) or chained) and not aiming
 	var need_dist := rest_min_distance if easy else move_min_distance
 	var need_speed := rest_min_speed if easy else move_min_speed

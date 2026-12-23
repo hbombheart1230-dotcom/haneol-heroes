@@ -77,3 +77,36 @@ func test_far_drag_before_first_mark_cancels_without_a_dash() -> void:
 	for i in range(1, 7):
 		rig.frame(rig.AT + Vector2(110, -40.0 * i))
 	assert_bool(rig.player.is_dashing()).is_true()
+
+
+## 쉬었다(0.3초) 튕기는 도중에 모으기 시작 시간(0.35초)이 지나도 모으기로 잡히지 않고 내닫는다.
+func test_flick_across_the_charge_start_still_dashes() -> void:
+	rig.touch(rig.AT, true)
+	for i in 19:
+		rig.frame(null)
+	for i in range(1, 7):  # 0.1초에 84px, 봐주는 거리(28px) 안에서 시작 시간을 지난다
+		rig.frame(rig.AT + Vector2(14.0 * i, 0))
+	assert_bool(rig.caster.is_gesture_charging()).is_false()
+	assert_bool(rig.player.is_dashing()).is_true()
+
+
+## 천천히 밀기 시작한 손가락(200px/s)은 모으기가 아니라 걷기.
+func test_slow_push_becomes_walking_not_a_charge() -> void:
+	rig.touch(rig.AT, true)
+	for i in 16:
+		rig.frame(null)
+	for i in range(1, 15):
+		rig.frame(rig.AT + Vector2(3.4 * i, 0))
+	assert_bool(rig.caster.is_gesture_charging()).is_false()
+	assert_float(rig.ctrl.touch_input.get_move_vector().x).is_greater(0.7)
+
+
+## 제자리 떨림(±2px)과 아주 느린 밀림은 모으기 시작을 미루지 않는다.
+func test_tremble_does_not_delay_the_charge() -> void:
+	rig.touch(rig.AT, true)
+	var start := 0.0
+	for i in 40:
+		rig.frame(rig.AT + Vector2(2.0 if i % 2 == 0 else -2.0, i * 0.3))
+		if start == 0.0 and rig.caster.is_gesture_charging():
+			start = rig.t
+	assert_float(start).is_between(0.34, 0.375)
