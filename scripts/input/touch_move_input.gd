@@ -60,6 +60,9 @@ var retouch_min_speed: float = 600.0
 ## 손가락이 움직이는 동안 터치 이벤트 간격의 상한(초). 이보다 긴 공백은 "정지"로 본다.
 ## Android 터치 샘플링은 보통 60~240Hz(4~17ms).
 var max_event_gap: float = 0.05
+## 이 이벤트 앞 프레임의 길이(초, TouchController가 넣는다). Godot 안드로이드는 이벤트 시각을 주지 않아 우리가 재는 시각 = 프레임이 꺼낸 때:
+## 느린 프레임 하나에 끌기 여러 개가 하나로 합쳐져 온다. 그 공백은 멈춤이 아니다. 0 = 모름 (예전과 같음).
+var frame_gap: float = 0.0
 ## 한 손가락에서 연속 플릭 사이 최소 간격(초).
 var flick_cooldown: float = 0.12
 ## 플릭 직후 앵커를 손가락 위치로 재설정해 대시 후 이동이 튀지 않게 한다.
@@ -87,7 +90,7 @@ var _last_flick_dir: Vector2 = Vector2.ZERO
 var _full_since: float = INF
 var _full_push_time: float = -INF
 var _was_full := false
-## 최근 샘플 [time, position] 목록 (flick_window 동안만 유지).
+## 최근 샘플 [time, position, 앞 샘플과의 간격이 이 안이면 계속 움직이던 중] 목록 (판정에 쓰는 동안만 유지).
 var _samples: Array = []
 ## 마지막 튕김 바로 앞 상태 (undo_flick이 되돌린다).
 var _before_flick: Dictionary = {}
@@ -234,8 +237,8 @@ func reset() -> void:
 ## 판정 구간 2개(현재 + 직전) 분량의 샘플과, 그 이전 기준점 1개를 남긴다.
 ## 터치 이벤트는 손가락이 움직일 때만 오므로, 정지 후 첫 이동 이벤트도 기준점과 비교할 수 있어야 한다.
 func _push_sample(time: float, pos: Vector2) -> void:
-	_samples.append([time, pos])
-	while _samples.size() >= 2 and float(_samples[1][0]) <= time - flick_window * (2.5 if onset_judge else 2.0):
+	_samples.append([time, pos, maxf(max_event_gap, frame_gap + 0.02 if frame_gap > 0.0 else 0.0)])
+	while _samples.size() >= 2 and float(_samples[1][0]) <= time - flick_window * (2.5 if onset_judge else 2.0) - frame_gap:
 		_samples.pop_front()
 
 
@@ -244,8 +247,12 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 		return Vector2.ZERO
 	if _samples.size() < 2:
 		return Vector2.ZERO
-	var base := _point_at(time - flick_window)
+	# 느린 프레임 안에서 튕기고 뗐다: 손은 이미 멎어 창 끝이 비었으니 그만큼 앞까지 본다.
+	var late := frame_gap if releasing and frame_gap > max_event_gap else 0.0
+	var base := _point_at(time - flick_window - late)
 	var dt := time - float(base[0])
+	if late > 0.0:
+		dt = minf(dt, flick_window)
 	if dt <= 0.0:
 		return Vector2.ZERO
 	var delta: Vector2 = _current - (base[1] as Vector2)
@@ -256,7 +263,7 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	# 직전 구간 속도 (실제 이동 경로 길이 기준: 방향을 꺾어도 작아지지 않음).
 	var start := base
 	if onset_judge:
-		start = _point_at(FlickOnset.find(_samples, delta / dist, time, onset_lookback, max_event_gap, onset_ratio, rest_speed))
+		start = _point_at(FlickOnset.find(_samples, delta / dist, time, onset_lookback, onset_ratio, rest_speed))
 	var prev := _point_at(float(start[0]) - flick_window)
 	var prev_dt := float(start[0]) - float(prev[0])
 	var prev_speed := _path_length(prev, start) / prev_dt if prev_dt > 0.0 else 0.0
@@ -334,10 +341,11 @@ func _point_at(t: float) -> Array:
 			continue
 		var s1: Array = _samples[i + 1]
 		var t1 := float(s1[0])
-		if t1 - t0 <= max_event_gap:
+		var gap := float(s1[2])
+		if t1 - t0 <= gap:
 			var w := clampf((t - t0) / maxf(t1 - t0, 0.000001), 0.0, 1.0)
 			return [t, (s0[1] as Vector2).lerp(s1[1] as Vector2, w)]
-		return [maxf(t, t1 - max_event_gap), s0[1]]
+		return [maxf(t, t1 - gap), s0[1]]
 	return _samples[_samples.size() - 1]
 
 

@@ -39,6 +39,8 @@ var _cancel_wait := -1.0
 var _cancel_index := -1
 var _cancel_time := 0.0
 var _focused := true
+## 마지막 _process 시각(초).
+var _frame_at := -INF
 ## 손가락 기록 (시험판만, TouchLog.attach가 넣는다).
 var touch_log: TouchLog
 ## 판이 멈춘 동안 온 누름·뗌 (광폭 멈춤이 풀릴 때 resume_after_pause가 넣는다).
@@ -69,8 +71,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _process(_delta: float) -> void:
+	note_frame(Time.get_ticks_usec() / 1_000_000.0)
+
+
+## 프레임이 이벤트를 다 꺼낸 뒤 (다음 이벤트까지가 그 프레임 길이). 시험은 직접 부른다.
+func note_frame(time: float) -> void:
+	_frame_at = time
+
+
 ## 테스트에서 시간을 직접 넣어 호출할 수 있다. 반환: 이벤트를 처리했으면 true.
 func handle_event(event: InputEvent, time: float) -> bool:
+	var gap := time - _frame_at
+	touch_input.frame_gap = gap if gap >= 0.0 and gap <= 0.3 else 0.0  # 더 길면 멈춤(일시정지)이었다
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:

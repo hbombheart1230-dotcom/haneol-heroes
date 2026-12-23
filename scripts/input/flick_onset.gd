@@ -8,14 +8,14 @@ extends RefCounted
 const MIN_DT := 0.004
 
 
-## samples = [[시각, 자리], ...]. dir = 튕기는 쪽. now에서 lookback초 앞까지만 본다.
+## samples = [[시각, 자리, 이어짐 간격], ...]. dir = 튕기는 쪽. now에서 lookback초 앞까지만 본다.
 ## 이어지는 구간의 dir 쪽 속도가 max(floor_speed, 꼭대기 × ratio)보다 느려지는 곳이 시작점. 반환: 시각.
-static func find(samples: Array, dir: Vector2, now: float, lookback: float, max_gap: float, ratio: float, floor_speed: float) -> float:
+static func find(samples: Array, dir: Vector2, now: float, lookback: float, ratio: float, floor_speed: float) -> float:
 	var peak := 0.0
 	var speeds: PackedFloat32Array = []
 	for i in range(1, samples.size()):
 		var dt := maxf(float(samples[i][0]) - float(samples[i - 1][0]), MIN_DT)
-		var v := ((samples[i][1] as Vector2) - (samples[i - 1][1] as Vector2)).dot(dir) / minf(dt, max_gap)
+		var v := ((samples[i][1] as Vector2) - (samples[i - 1][1] as Vector2)).dot(dir) / minf(dt, samples[i][2])
 		speeds.append(v)
 		if float(samples[i][0]) > now - lookback:
 			peak = maxf(peak, v)
@@ -26,6 +26,6 @@ static func find(samples: Array, dir: Vector2, now: float, lookback: float, max_
 			return now - lookback
 		if speeds[i - 1] < limit:
 			return t1
-		if t1 - float(samples[i - 1][0]) > max_gap:
-			return t1 - max_gap  # 이벤트가 없던 동안은 멈춰 있었다
+		if t1 - float(samples[i - 1][0]) > float(samples[i][2]):
+			return t1 - float(samples[i][2])  # 이벤트가 없던 동안은 멈춰 있었다
 	return maxf(float(samples[0][0]), now - lookback)

@@ -80,6 +80,7 @@ func _reset() -> void:
 	ctrl.touch_input.apply(ctrl.move_data)
 	_poke(ctrl.touch_input)
 	ctrl.last_flick_time = -INF
+	ctrl.note_frame(-INF)
 	caster.gesture.last_tap = -INF
 
 
@@ -106,8 +107,7 @@ func _play(frames: Array) -> Dictionary:
 			out["dash"] += int(ctrl.last_flick_time != flick)
 			out["tap"] += int(caster.gesture.last_tap != tap)
 		caster.input.update(t)
-		if ctrl.has_method(&"note_frame"):
-			ctrl.call(&"note_frame", t)
+		ctrl.note_frame(t)
 		held = held + t - prev if caster.is_gesture_charging() else 0.0
 		prev = t
 	return out
