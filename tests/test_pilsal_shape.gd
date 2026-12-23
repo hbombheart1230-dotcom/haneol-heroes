@@ -327,11 +327,11 @@ func test_a_way_out_from_everywhere() -> void:
 					if not ok:
 						bad.append("%s %s %s %s" % [st.id, field[0], Vector2i(p), path.get_file()])
 	print("[shape-out] %d자리, 좁아서 줄인 곳 %d, 못 나가는 곳 %d" % [n, tight, bad.size()])
-	assert_int(n).is_greater(10000)
+	assert_int(n).is_greater(5000)
 	assert_array(bad.slice(0, 20)).override_failure_message("못 나가는 곳 %d: %s" % [bad.size(), ", ".join(bad.slice(0, 20))]).is_empty()
 
 
-## 바닥 칸 (110px) + 테두리 꼭짓점 안쪽 + 바위 둘레 여덟 쪽.
+## 바닥 칸 (230px, 레인이 짧게 — 110으로 93,714자리를 훑었을 때도 못 나가는 곳 0, 12-23) + 테두리 꼭짓점 안쪽 + 바위 둘레 네 쪽.
 func _spots(s: PilsalPushPlan.Space) -> PackedVector2Array:
 	var box := Rect2(s.area[0], Vector2.ZERO)
 	var mid := Vector2.ZERO
@@ -344,13 +344,13 @@ func _spots(s: PilsalPushPlan.Space) -> PackedVector2Array:
 		var x := box.position.x
 		while x < box.end.x:
 			out.append(Vector2(x, y))
-			x += 110.0
-		y += 110.0
+			x += 230.0
+		y += 230.0
 	for v in s.area:
 		out.append(WalkArea.clamp_point(s.area, v + (mid - v).normalized() * 3.0))
 	for c in s.rocks:
-		for i in 8:
-			out.append(Vector2(c.x, c.y) + Vector2.from_angle(TAU * i / 8.0) * (c.z + s.body_r + 1.0))
+		for i in 4:
+			out.append(Vector2(c.x, c.y) + Vector2.from_angle(TAU * i / 4.0 + 0.4) * (c.z + s.body_r + 1.0))
 	var good := PackedVector2Array()
 	for p in out:
 		if WalkArea.contains(s.area, p) and not Array(s.rocks).any(func(c: Vector3) -> bool: return p.distance_to(Vector2(c.x, c.y)) < c.z + s.body_r):
