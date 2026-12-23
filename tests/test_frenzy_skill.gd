@@ -53,10 +53,8 @@ func test_first_attack_after_the_roar_is_the_skill_with_its_name() -> void:
 		for mode in 3:
 			var b := _open(d, false, false)
 			b.difficulty_mode = mode
-			var serial := 0
 			_roar_out(b)
-			serial = b.attack.windup_serial
-			var at := _until(b, 2.0, func() -> bool: return b.attack.windup_serial > serial)
+			var at := _until(b, 2.0, func() -> bool: return b.attack.state == EnemyAttack.State.WINDUP)
 			var a := b.attack
 			var why := "%s 난이도%d" % [d.id, mode]
 			print("[frenzy-skill] %s: 포효 뒤 %.2f초 '%s' 예고 %.2f" % [why, at, a.data.move_name, a._windup_total])
@@ -165,8 +163,9 @@ func test_a_phase_change_does_not_lose_the_first_one() -> void:
 func test_gives_up_the_first_one_when_the_hero_stays_away() -> void:
 	var b := _open(load(SHIMAZU), false, false)
 	player.global_position = Vector2(0, 2500)
+	b.move_speed = 0.0  # 포효 동안에도 걸어온다
 	_roar_out(b)
-	player.global_position = Vector2(0, 2500)
+	assert_bool(BossFrenzySkill.alone(b)).is_true()
 	var wait := b.data.boss_feel.frenzy_skill.first_wait
 	for i in ceili((wait + 0.5) / DT):
 		BossFrenzySkill.tick(b, DT)
