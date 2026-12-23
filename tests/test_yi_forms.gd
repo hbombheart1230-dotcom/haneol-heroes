@@ -60,7 +60,7 @@ func test_every_skill_has_two_forms_with_distinct_targets() -> void:
 	var pool := HERO.major_pool
 	for slot in [&"tap", &"dash", &"charge", &"counter"]:
 		var forms := pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.form_of == slot)
-		assert_int(forms.size()).is_equal(2)
+		assert_int(forms.size()).is_equal(3 if slot == &"counter" else (1 if slot == &"tap" else 2))  # 12-23: 이어 베기는 해룡참(tap)에서 울돌목(counter)으로 옮김
 		for u: UpgradeDef in forms:
 			assert_int(u.max_stacks).is_equal(1)
 			for m in u.mods:
@@ -71,10 +71,12 @@ func test_every_skill_has_two_forms_with_distinct_targets() -> void:
 func test_roll_offers_both_forms_of_one_open_skill_then_closes_the_other() -> void:
 	var pool := HERO.major_pool
 	var offer := FormPick.roll(pool, _rng(), {}, 3)
-	assert_int(offer.size()).is_equal(2)
-	assert_str(String(offer[0].form_of)).is_equal(String(offer[1].form_of))
+	assert_int(offer.size()).is_between(1, 3)  # 한 기술의 형 전부 (해룡참 1 · 파도격 2 · 칼바람 2 · 울돌목 3)
+	for o in offer:
+		assert_str(String(o.form_of)).is_equal(String(offer[0].form_of))
 	var stacks := {offer[0].id: 1}
-	assert_bool(FormPick.closed(pool, offer[1], stacks)).is_true()
+	for i in range(1, offer.size()):
+		assert_bool(FormPick.closed(pool, offer[i], stacks)).is_true()
 	assert_bool(FormPick.closed(pool, offer[0], stacks)).is_false()
 	for i in 20:  # 고른 칸은 다시 안 뜬다
 		for u in FormPick.roll(pool, _rng(), stacks, 3):

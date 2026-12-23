@@ -26,10 +26,10 @@ func test_other_skill_keeps_common_size() -> void:
 	assert_float(G.judge_size(d)).is_equal_approx(G.size_at(6), 0.001)
 
 
-func test_three_cards_stage3_reach_about_305() -> void:
+func test_stage3_reach_without_cards_is_224() -> void:
 	var d := _tap().duplicate() as HaeryongSkill
 	d.vfx_level = 6
 	var c := G.scaled_def(d) as HaeryongSkill
 	var reach := c.fan_reach()
-	assert_float(reach).is_between(225.0, 330.0)
+	assert_float(reach).is_between(224.0, 330.0)  # 패 없이 3단계 = 224px (170 × 1.2 × 1.1)
 	assert_float(reach).is_less(d.fan_reach() * 1.3)
