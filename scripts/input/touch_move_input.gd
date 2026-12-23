@@ -89,11 +89,9 @@ var flick_scale: float = 1.0
 ## move_flick_scale: 그 밖의 기준(이동 중·꺾어 잇기·다시 잡기·조준, 조준 바깥 거리)에 곱한다.
 ## 아주 민감은 멈춤만 더 낮추고 이쪽은 민감 그대로 둬서 걷다 꺾기·대시 뒤 다시 잡아 걷기가 대시로 새지 않게 한다.
 var move_flick_scale: float = 1.0
-## 멈췄다 튕기기의 속도 기준 배수 (시작점부터 잰 빠르기로 본다). 음수면 flick_scale. 아주 민감은 거리만 더 짧고 속도는 덜 낮다:
-## 튕김은 짧아도 빠르고, 천천히 밀기는 길어도 느리다.
-var rest_speed_scale: float = -1.0
-## 다시 잡아 튕기기(retouch)의 속도 기준 배수, 시작점부터 잰 빠르기로 본다. 음수면 예전 (move_flick_scale, 창 평균).
-var regrip_speed_scale: float = -1.0
+## 천천히 밀기 가려내기 (멈췄다 튕기기 / 다시 잡아 튕기기): 이보다(px/초²) 완만하게 빨라졌으면 튕김이 아니라 밀기. 약하고 짧은 튕김도 밀기보다는 가파르다. 0이면 끔 (감도 표: 아주 민감만).
+var rest_rise: float = 0.0
+var regrip_rise: float = 0.0
 ## 걷다가 튕기기: 이보다 가파르게(px/초²) 빨라졌으면 짧아도(sharp_dist px) 내닫기. 방향 전환은 길어도 완만하고 튕김은 짧아도 가파르다. 0이면 끔.
 var sharp_rise: float = 0.0
 var sharp_dist: float = 60.0
@@ -322,11 +320,6 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	var speed := dist / dt
 	# 직전 구간 속도 (실제 이동 경로 길이 기준: 방향을 꺾어도 작아지지 않음).
 	var prev_speed := _speed_before(base)
-	var rest_pace := speed
-	if onset_judge:  # 멈춰 있던 앞부분을 뺀 빠르기 (멈췄다 튕기기의 속도 기준에)
-		var began := TouchTrail.point_at(_samples, FlickOnset.find(_samples, delta / dist, time, flick_window, 0.0, rest_speed))
-		if time - float(began[0]) >= MIN_BURST:
-			rest_pace = maxf(speed, _current.distance_to(began[1]) / (time - float(began[0])))
 	var turned := time - _last_flick_time <= chain_window and (delta / dist).dot(_last_flick_dir) < chain_max_dot
 	var retouch := _retouch_chain and time - _last_flick_time <= retouch_chain_window + 0.3
 	var chained := (turned or retouch) and not aiming
@@ -358,24 +351,24 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 		need_speed = chain_min_speed
 	var scale := flick_scale if easy and not chained else move_flick_scale  # 멈췄다 튕기기만 flick_scale (easy는 조준 중 아님)
 	need_dist *= scale
-	if easy and not chained:
-		speed = rest_pace
-		need_speed *= rest_speed_scale if rest_speed_scale >= 0.0 else scale
-	elif retouch and not aiming and regrip_speed_scale >= 0.0:
-		speed = rest_pace
-		need_speed *= regrip_speed_scale
-	elif sharp_rise > 0.0 and not easy and not aiming and time - _aimed_at > flick_window * 2.0 \
+	need_speed *= scale
+	var gentle := false
+	if easy and not aiming:
+		var rise := rest_rise if not chained else (regrip_rise if retouch else 0.0)
+		gentle = rise > 0.0 and not TouchTrail.has_gap(_samples, max_event_gap) \
+				and TouchTrail.peak_rise(_samples, time, flick_window * 1.5, SHARP_WIN) < rise
+	elif sharp_rise > 0.0 and not aiming and time - _aimed_at > flick_window * 2.0 \
 			and dist >= sharp_dist and TouchTrail.peak_rise(_samples, time, flick_window, SHARP_WIN) >= sharp_rise:
 		need_dist = sharp_dist
 		need_speed = 0.0
-	else:
-		need_speed *= scale
 	var check := {"dist": dist, "speed": speed, "need": need_speed, "prev": prev_speed, "result": ""}
 	var reason := ""
 	if dist < need_dist:
 		reason = "거리 부족"
 	elif speed < need_speed:
 		reason = "속도 부족"
+	elif gentle:
+		reason = "천천히 밀기"
 	elif not easy and flick_burst_ratio > 0.0 and speed < prev_speed * flick_burst_ratio:
 		reason = "급가속 부족"
 	elif aiming and _current.distance_to(held) - (base[1] as Vector2).distance_to(held) < charge_min_outward * move_flick_scale:

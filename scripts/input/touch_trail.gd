@@ -65,5 +65,10 @@ static func peak_rise(samples: Array, now: float, span: float, win: float) -> fl
 	return best
 
 
+## 느린 프레임에 합쳐진 끌기가 섞였나 (가파름을 믿을 수 없다).
+static func has_gap(samples: Array, normal: float) -> bool:
+	return samples.any(func(q: Array) -> bool: return float(q[2]) > normal + 0.001)
+
+
 static func _at(samples: Array, t: float) -> Vector2:
 	return point_at(samples, t)[1]

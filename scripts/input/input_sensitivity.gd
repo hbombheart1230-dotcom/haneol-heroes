@@ -36,8 +36,8 @@ static func apply(t: TouchMoveInput) -> void:
 	var i := normal() if pinned else _clamp(GameSettings.dash_sense)
 	t.flick_scale = DATA.flick_scale[i]
 	t.move_flick_scale = DATA.move_scale[i]
-	t.rest_speed_scale = DATA.rest_speed_scale[i]
-	t.regrip_speed_scale = DATA.regrip_speed_scale[i]
+	t.rest_rise = DATA.rest_rise[i]
+	t.regrip_rise = DATA.regrip_rise[i]
 
 
 ## 손짓 모으기 시작 시간에 더할 초 (보통 0).

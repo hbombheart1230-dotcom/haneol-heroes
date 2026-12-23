@@ -52,16 +52,14 @@ func test_short_burst_after_walking_dashes() -> void:
 	assert_bool(_go(Vector2(2500, 0), 4.0 * DT)).is_true()
 
 
-## 아주 민감: 짧은 튕김(60ms에 48px)은 내닫기, 천천히 밀기(500px/s)는 걷기.
+## 아주 민감: 짧고 약한 튕김(0.1초에 56px)은 내닫기, 더 멀리 가도 천천히 미는 손가락(0.45초에 190px)은 걷기.
 func test_very_high_tells_a_short_flick_from_a_slow_push() -> void:
-	_sense(3)
-	input.touch_down(0, at, t)
-	t += 0.1
-	assert_bool(_go(Vector2(800, 0), 4.0 * DT)).is_true()
-	before_test()
-	_sense(3)
-	input.touch_down(0, at, t)
-	assert_bool(_go(Vector2(500, 0), 0.3)).is_false()
+	for flick in [true, false]:
+		before_test()
+		_sense(3)
+		input.touch_down(0, at, t)
+		t += 0.1
+		assert_bool(_curve(Vector2(56.0 if flick else 190.0, 0), 0.1 if flick else 0.45)).is_equal(flick)
 
 
 ## 느린 프레임(0.1초)에 합쳐진 끌기는 멈췄다 튄 것이 아니다: 걷던 손가락(600px/s)은 그대로 걷는다.
