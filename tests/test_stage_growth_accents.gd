@@ -39,6 +39,8 @@ func test_sundial_edge_grows_by_stage_to_today() -> void:
 	var s := hero.kit.counter as SundialSkill
 	var g := SkillGrowthData.get_default()
 	var was := SkillGrowthData.top_open
+	var mode_was := SkillGrowthData.mode  # 앞 시험이 남긴 난이도(보통 = 3단계까지)에 기대지 않게
+	SkillGrowthData.mode = -1
 	SkillGrowthData.top_open = true
 	var last := 0.0
 	for st in [1, 2, 3, 4]:
@@ -50,6 +52,7 @@ func test_sundial_edge_grows_by_stage_to_today() -> void:
 		last = px
 	assert_float(last).is_equal_approx(s.edge_thick, 0.01)  # 4단계 = 지금 두께
 	SkillGrowthData.top_open = was
+	SkillGrowthData.mode = mode_was
 
 
 func test_uldolmok_stage3_crest_not_smaller_than_stage2() -> void:

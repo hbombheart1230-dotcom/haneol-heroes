@@ -41,6 +41,18 @@ const PATH := "res://data/feel/skill_growth.tres"
 	"star_burst_radius", "min_radius", "max_radius", "width", "length", "line_width", "splash_radius", "fall_size",
 	"critter_size", "min_scale", "max_scale", "steer_radius", "bite_radius", "glyph_hit_radius", "touch_radius", "trail_slow_radius", "gather_radius"])
 
+@export_group("곁 모드 범위 끝 (사용자 12-23)")
+## 곁 모드(끝없는 싸움·적장 사냥, CardFree.on)에서만: 모든 패를 끝까지 익혀도 맞는 범위의 끝은 보이는 화면까지.
+## 둥근 것·부채 = 영웅에서 닿는 끝(반지름 × 그 기술의 닿는 배율)이 이 값까지. 0이면 끔.
+@export var free_radius_cap: float = 340.0
+@export var free_radius_props: PackedStringArray = PackedStringArray(["radius", "outer_radius", "end_burst_radius", "star_burst_radius",
+	"min_radius", "max_radius", "splash_radius"])
+## 긴 것(파도격 등)의 길이는 이 값까지. 0이면 끔.
+@export var free_length_cap: float = 700.0
+@export var free_length_props: PackedStringArray = PackedStringArray(["length"])
+## 그림 띠의 끝 이만큼(px)을 옅게 (화면 안에서 끝나는 띠가 네모로 잘려 보이지 않게, StripTip). 0이면 끔.
+@export var free_tip_fade: float = 60.0
+
 @export_group("발동 연출")
 ## 발동 순간 화면 흔들림 (단계별, 0이면 없음).
 @export var cast_shake: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.08, 0.16, 0.16])
@@ -75,7 +87,7 @@ func stage_of(level: int) -> int:
 ## 이번 난이도의 맨 위 단계 (상한 없으면 마지막 단계).
 func mode_cap() -> int:
 	var top := stage_from.size() - 1
-	if mode < 0 or max_stage_by_mode.is_empty():
+	if mode < 0 or max_stage_by_mode.is_empty() or CardFree.on:  # 곁 모드: 난이도와 상관없이 맨 위 단계까지
 		return top
 	return clampi(max_stage_by_mode[mini(mode, max_stage_by_mode.size() - 1)], 0, top)
 
@@ -146,14 +158,14 @@ func on_cast(d: SkillDef) -> void:
 		Feedback.instance.play(cast_sfx[s], 0.0)
 
 
-## 발동할 기술: 성장 단계면 판정 크기 속성을 단계 배율로 키운(줄인) 사본, 아니면 그대로.
+## 발동할 기술: 성장 단계면 판정 크기 속성을 단계 배율로 키운(줄인) 사본, 아니면 그대로. 곁 모드면 범위 끝까지만 (free_cap).
 func scaled_def(d: SkillDef) -> SkillDef:
 	if not applies(d):
-		return d
+		return _free_capped(d, d)
 	var k := judge_size(d)
 	var top := is_top(d)
 	if is_equal_approx(k, 1.0) and not top:
-		return d
+		return _free_capped(d, d)
 	var c := d.duplicate() as SkillDef
 	for n in hit_props:
 		if not (n in c):
@@ -163,6 +175,29 @@ func scaled_def(d: SkillDef) -> SkillDef:
 			c.set(n, float(v) * k)
 	if top:
 		add_top(c)
+	return _free_capped(c, d)
+
+
+## 곁 모드에서 이 속성 값의 끝 (그 밖이면 INF). d = 그 기술 (부채처럼 반지름보다 멀리 닿으면 그만큼 줄여 잡는다).
+func free_cap(d: Object, prop: StringName) -> float:
+	if not CardFree.range_capped():
+		return INF
+	if free_length_cap > 0.0 and String(prop) in free_length_props:
+		return free_length_cap
+	if free_radius_cap > 0.0 and String(prop) in free_radius_props:
+		return free_radius_cap / maxf(float(d.call(&"reach_scale")) if d and d.has_method(&"reach_scale") else 1.0, 0.01)
+	return INF
+
+
+## c의 범위 속성을 끝까지만 (넘는 것이 있을 때만 사본 — src와 같은 것이면 새로 뜬다).
+func _free_capped(c: SkillDef, src: SkillDef) -> SkillDef:
+	if not CardFree.range_capped() or c == null:
+		return c
+	for n in free_radius_props + free_length_props:
+		if n in c and typeof(c.get(n)) == TYPE_FLOAT and float(c.get(n)) > free_cap(c, StringName(n)):
+			if c == src:
+				c = src.duplicate() as SkillDef
+			c.set(n, free_cap(c, StringName(n)))
 	return c
 
 

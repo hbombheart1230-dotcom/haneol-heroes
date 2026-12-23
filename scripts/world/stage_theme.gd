@@ -34,6 +34,10 @@ func entry_line(hero_name: String) -> String:
 @export_file("*.png") var background_path: String = ""
 ## 지도를 그릴 월드 영역. 걸어 다닐 부분이 전장(Arena.rect)에 맞게 만든다.
 @export var background_rect: Rect2 = Rect2()
+## 큰 지도 (끝없는 싸움 12-22): 그림 한 장 대신 이 결 그림을 background_rect 전체에 되풀이 (floor_base 빛으로 입힘).
+## background_path가 있으면 쓰지 않는다. 비면 지금 그대로. 되풀이 한 칸 크기(월드 px).
+@export var floor_tile: Texture2D
+@export var floor_tile_px: float = 1024.0
 ## 흩뿌리는 소품을 전장 가장자리에서 이만큼 띄운다 (지도 가장자리 그림과 겹치지 않게).
 @export var prop_inset: float = 0.0
 ## 지도에 그려진 막히는 것들 (월드 x, y, 반지름). tools/art/make_backgrounds.py가 원본 픽셀에서 옮긴다.
@@ -103,6 +107,8 @@ func entry_line(hero_name: String) -> String:
 @export_group("물결·보스 (하데스 슬라이스)")
 ## 있으면 시간 따라 계속 나오는 대신 물결 모드 (WaveSetData). 없으면 지금 방식 그대로.
 @export var waves: WaveSetData
+## 있으면 끝없는 싸움 (SurvivalData, 12-22): 물결·시간 등장 대신 가상 대기줄에서 화면 가장자리 밖으로. 비면 지금 그대로.
+@export var survival: SurvivalData
 ## 구역 건너뛰기 (ZoneHop, 하데스의 섬 건너뛰기): 둘 이상이면 구역마다 물결을 나눠 치르고 내닫아 다음 구역으로. 비면 한 곳에서.
 @export var zones: Array[ZoneData] = []
 ## 건너뛰기 연출 값 (비면 data/stages/zones/zone_hop_feel.tres).

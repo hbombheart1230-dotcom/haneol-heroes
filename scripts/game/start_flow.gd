@@ -60,6 +60,7 @@ func next() -> void:
 		main.story_intro.finished.connect(_on_hero_story_finished.bind(player.hero.id), CONNECT_ONE_SHOT)
 		main.story_intro.open(player.hero.story)
 	elif wants_stage_list():
+		FoeHunt.stop()  # 목록으로 돌아오면 사냥은 끝
 		_hold()
 		var sel: StageSelect = main.stage_select
 		sel.stage_picked.connect(_on_stage_picked, CONNECT_ONE_SHOT)
