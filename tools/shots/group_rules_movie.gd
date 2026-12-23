@@ -112,18 +112,23 @@ const HOP_TAIL := 3.8
 var _hop_seen := 0
 var _hop_quit := -1.0
 var _was_active := false
+var _hop_far := 0.0
 
 
 func _hop_watch(bot: StageSim) -> void:
 	var want := int(OS.get_environment("HH_HOP_CLIP")) if OS.get_environment("HH_HOP_CLIP") != "" else 0
 	var active := _boss.has_meta(&"boss_reentry")
 	var dist := _boss.global_position.distance_to(bot.player.global_position)
+	if active:
+		_hop_far = maxf(_hop_far, dist)
 	if active and not _was_active:
 		_hop_seen += 1
+		_hop_far = dist
 		print("[grp-movie] hop %d at %.2fs dist %.0f" % [_hop_seen, _f / 60.0, dist])
 		if want > 0 and _hop_seen == want:
 			_hop_quit = HOP_TAIL
 	elif _was_active and not active:
+		print("[grp-movie] farthest while away %.0f" % _hop_far)
 		print("[grp-movie] enter at %.2fs dist %.0f hold %.2f skill %d dash %d state %d" % [_f / 60.0, dist, _boss.attack.hold_left,
 			int(_boss.get_meta(&"boss_reentry_skill", 0)), int(_boss.get_meta(&"boss_reentry_dash", 0)), _boss.attack.state])
 	_was_active = active

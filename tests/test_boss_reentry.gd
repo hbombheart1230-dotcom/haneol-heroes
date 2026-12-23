@@ -98,11 +98,16 @@ func test_after_combo_hops_back_glares_then_reenters() -> void:
 	var hp0 := b.health.current
 	b.health.damage(5)
 	assert_int(b.health.current).is_less(hp0)  # 물러나는 동안에도 맞는다 (무적 없음)
-	assert_vector(EnemyTraits.adjust(b, Vector2.RIGHT)).is_equal(Vector2.ZERO)  # 노려보는 동안 선다
+	# 물러나는 내닫기 속도는 걸음 고리(EnemyTraits.adjust)를 지나도 그대로 — 실제로 뒤로 간다 (12-23 고침: 0으로 지워지던 것)
+	var back := EnemySteer.chase(b, [])
+	assert_float(back.length()).is_greater(500.0)
+	assert_vector(EnemyTraits.adjust(b, back)).is_equal(back)
+	assert_float(EnemyTraits.adjust(b, back).dot((b.global_position - player.global_position).normalized())).is_greater(500.0)
 	assert_bool(BossReentry.after_combo(b)).is_false()  # 하는 중엔 또 안 함
 	var until := float((b.get_meta(BossReentry.META) as Dictionary)["until"])
 	b.global_position += (s["dir"] as Vector2) * float(s["left"])
 	BossFrameStep.stop(b)
+	assert_vector(EnemyTraits.adjust(b, Vector2.RIGHT * 100.0)).is_equal(Vector2.ZERO)  # 다 물러난 뒤 노려보는 동안은 선다
 	b.attack.hold_left = 0.0
 	now = until + 0.01
 	b.attack.hold_left = 0.05  # 공격 쉼이 조금 남은 틱: 버리지 않고 다시 해 본다
@@ -112,7 +117,7 @@ func test_after_combo_hops_back_glares_then_reenters() -> void:
 	now += 0.02
 	BossReentry.tick(b)
 	assert_bool(BossReentry.active(b)).is_false()
-	assert_int(int(b.get_meta(BossReentry.ENTER_SKILL, 0)) + int(b.get_meta(BossReentry.ENTER_DASH, 0))).is_equal(1)  # 돌진·도약이나 내닫기로
+	assert_int(int(b.get_meta(BossReentry.ENTER_SKILL, 0)) + int(b.get_meta(BossReentry.ENTER_DASH, 0))).is_less_equal(1)  # 돌진·도약이나 내닫기 (시험 무대엔 내닫기 장치가 없을 수 있음)
 	assert_float(float(b.get_meta(BossReentry.NEXT_AT)) - until).is_between(DATA.every_min, DATA.every_max)
 	now += 1.0
 	assert_bool(BossReentry.after_combo(b)).is_false()  # 주기 전

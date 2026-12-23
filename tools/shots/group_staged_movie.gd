@@ -9,6 +9,7 @@ const INTRO := 330
 const PRE_S := 16.0
 const FRZ_S := 16.0
 const TRASH := 10
+const EVERY_S := 3.5
 
 var main: Node
 var sp: EnemySpawner
@@ -16,6 +17,8 @@ var player: Player
 var boss: Enemy
 var _f := 0
 var _telling := {}
+var _big: EnemyAttackData
+var _forced := 0
 
 
 func _initialize() -> void:
@@ -46,20 +49,34 @@ func _run() -> void:
 		_f += 1
 	for i in TRASH:
 		sp.spawn_at(trash_data, player.global_position + Vector2.RIGHT.rotated(TAU * i / TRASH) * 260.0)
+	_big = _pick_big()
+	print("[staged] big move %s windup %.2f" % [_big.resource_name if _big else "-", _big.windup if _big else 0.0])
 	await _segment("pre", PRE_S, 0.62)
-	var guard := 0
-	while not boss.has_meta(&"frenzy") and guard < 1800:  # 체력을 깎아 광폭으로
-		guard += 1
-		if guard % 30 == 0:
-			boss.health.current = maxi(boss.health.current - int(boss.health.max * 0.05), 1)
-			boss.health.damage(1)
-		await _step(0.0)
-	guard = 0
-	while (BossFrenzyRoar.roaring(boss) or boss.has_meta(&"frenzy_pending")) and guard < 900:
-		guard += 1
-		await _step(0.12)
-	await _segment("frz", FRZ_S, 0.12)
+	boss.set_meta(&"frenzy", true)  # 광폭 표시만 켠다 (외침·절정 필살 없이: 큰 예고 때 졸병이 어떻게 하는지만 본다)
+	await _segment("frz", FRZ_S, 0.62)
 	quit()
+
+
+## 필살 사슬 밖의 큰 한 방 하나 (쏘기 아님). 없으면 null.
+func _pick_big() -> EnemyAttackData:
+	var all: Array = boss.data.patterns.duplicate()
+	if boss.data.boss_feel and boss.data.boss_feel.draw_pool:
+		all.append_array(boss.data.boss_feel.draw_pool.skills)
+	var bb := BossBigBeat.of(boss)
+	for p: EnemyAttackData in all:
+		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT and not (bb and bb.in_chain(p)):
+			return p
+	return null
+
+
+## EVERY_S초마다 대장이 그 큰 한 방을 겨누게 한다 (쉬는 중일 때만).
+func _force_big(i: int) -> void:
+	if _big == null or i % int(EVERY_S * 60.0) != 30 or boss.attack == null or boss.attack.state != EnemyAttack.State.READY:
+		return
+	boss.attack.hold_left = 0.0
+	boss.attack.data = _big
+	if boss.attack.begin_windup(boss.global_position, player):
+		_forced += 1
 
 
 func _step(floor_k: float) -> void:
@@ -84,7 +101,9 @@ func _segment(name: String, secs: float, floor_k: float) -> void:
 	var peak := 0
 	var near_sum := 0  # 큰 예고 동안 영웅 110px 안 졸병 수 (틱마다 더함)
 	var nearest_sum := 0.0
+	_forced = 0
 	for i in int(secs * 60.0):
+		_force_big(i)
 		await _step(floor_k)
 		var big := BossHush.big_tell(boss)
 		var now_tells := 0
@@ -112,6 +131,6 @@ func _segment(name: String, secs: float, floor_k: float) -> void:
 			big_ticks += 1
 			peak = maxi(peak, now_tells)
 			nearest_sum += nearest
-	print("[staged] %s ends at %.2fs: big_tell %.1fs trash_dist_avg %.0f nearest_avg %.0f within110_avg %.2f trash_tell_starts %d trash_tells_peak %d boss_strikes %d" % [name, _f / 60.0,
+	print("[staged] %s ends at %.2fs: big_tell %.1fs trash_dist_avg %.0f nearest_avg %.0f within110_avg %.2f trash_tell_starts %d trash_tells_peak %d boss_strikes %d forced %d" % [name, _f / 60.0,
 		big_ticks / 60.0, dist_sum / maxf(dist_n, 1), nearest_sum / maxf(big_ticks, 1), float(near_sum) / maxf(big_ticks, 1), starts, peak,
-		boss.attack.strikes if boss.attack else -1])
+		boss.attack.strikes if boss.attack else -1, _forced])

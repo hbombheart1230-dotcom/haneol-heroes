@@ -138,9 +138,10 @@ static func start(e: Enemy, d: BossReentryData = null) -> bool:
 	return true
 
 
-## 걸음 (EnemyTraits.adjust 맨 앞): 노려보는 동안은 선다 (물러나는 내닫기는 EnemySteer가 BossFrameStep에서 먼저 가져간다).
-static func steer(_e: Enemy, _chase: Vector2) -> Vector2:
-	return Vector2.ZERO
+## 걸음 (EnemyTraits.adjust 맨 앞): 물러나는 내닫기 중이면 그 속도 그대로 (EnemySteer가 BossFrameStep에서 가져온 chase), 다 물러났으면 서서 노려본다.
+## (12-23 고침: 늘 0을 돌려줘 물러나는 내닫기까지 지워 대장이 제자리에 서 있던 것 — 모용희 영상 기록 거리 20 → 26.)
+static func steer(e: Enemy, chase: Vector2) -> Vector2:
+	return chase if e.has_meta(BossFrameStep.STEP) else Vector2.ZERO
 
 
 static func _advance(e: Enemy, d: BossReentryData, now: float) -> void:
