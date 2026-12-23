@@ -334,6 +334,11 @@ func test_range_shows_only_near_the_end_of_the_window() -> void:
 			b.health.current = b.health.max
 		if BossPilsalAnswer.answering(b) and float(b.get_meta(BossPilsalAnswer.UNTIL)) == end and not PilsalRange.active(b):
 			bad.append("%s 끝 무렵에도 안 떴다" % d.id)
+		if BossPilsalAnswer.answering(b) and PilsalRange.active(b):  # 다 풀고 마무리 장면을 기다리느라 창 끝이 늘었다: 예고를 걷는다
+			b.set_meta(BossPilsalAnswer.UNTIL, end + 1.0)
+			BossPilsalAnswer._show_range(b, ad)
+			if PilsalRange.active(b):
+				bad.append("%s 풀었는데 예고가 남음" % d.id)
 		_drop()
 	assert_int(seen).is_greater_equal(8)
 	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()
