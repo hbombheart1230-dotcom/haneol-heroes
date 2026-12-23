@@ -75,3 +75,20 @@ func test_every_tell_shows_inside_the_blizzard() -> void:
 	a.windup_serial += 1
 	assert_bool(Whiteout.keeps_tell(a)).is_false()
 	_drop()
+
+
+## 둘이 겹쳤다 하나만 걷혀도 켜져 있고, 장면에서 빠지면 (판이 바뀜) 풀지 않아도 꺼진다 (통합 검토 12-24).
+func test_tell_rule_counts_every_blizzard_and_ends_with_the_scene() -> void:
+	var b := _open(load(MURONG), false, false)
+	var a := b.attack
+	var one := _veil(b)
+	var two := _veil(b)
+	one.free()
+	a.windup_serial += 1
+	assert_bool(Whiteout.keeps_tell(a)).is_true()
+	two.get_parent().remove_child(two)
+	a.windup_serial += 1
+	assert_bool(Whiteout.keeps_tell(a)).is_false()
+	two.free()
+	assert_int(Whiteout._up).is_equal(0)
+	_drop()

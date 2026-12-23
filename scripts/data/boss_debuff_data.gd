@@ -57,6 +57,9 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
 @export_group("미끄러운 바닥 (WET)")
 ## 걷던 빠르기가 다 죽는 데 걸리는 시간(초): 미끄러지는 거리 = 걷기 × 이 값 ÷ 2 (0.32 = 약 60px, 0.53 = 약 100px).
 @export var slip: PackedFloat32Array = PackedFloat32Array([0.32, 0.53, 0.53])
+## 넓은 바닥이 덮이는 때 (초): 물마루가 띠 끝까지 가는 시간 · 옆으로(얼음은 둥글게) 다 번지는 시간.
+@export var sweep_time: float = 0.34
+@export var spread_time: float = 0.4
 ## 넓은 바닥 (WetDeck 물 · IceSheet 얼음): 친 띠에서 양옆으로 이 폭까지 번진다 (px, 0 = 친 띠만). 색은 palette.
 @export var spread_width: float = 0.0
 ## 띠가 아니라 내려찍은 자리(SLAM)에서 둥글게 번진다: 언 바닥 (IceSheet). spread_width = 다 번진 지름.
@@ -80,6 +83,10 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
 ## 영웅 둘레 또렷한 반지름 (px) · 바람을 등졌을 때 더 넓어지는 몫 (px). 색은 palette.
 @export var clear_px: PackedFloat32Array = PackedFloat32Array([150.0, 125.0, 115.0])
 @export var back_px: float = 170.0
+## 다 덮이는 시간(초) · 바람을 등졌다고 보는 문턱 (바라보는 쪽과 바람의 내적) · 또렷한 반지름이 따라가는 빠르기 (1/초).
+@export var rise_time: float = 0.45
+@export var back_dot: float = 0.35
+@export var clear_ease: float = 5.0
 
 
 static func at(a: PackedFloat32Array, mode: int) -> float:

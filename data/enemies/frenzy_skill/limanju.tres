@@ -32,6 +32,7 @@ slip = PackedFloat32Array(0.4, 0.55, 0.6)
 hell_follow = SubResource("Rush")
 word = "얼음 밖으로!"
 spread_width = 680.0
+spread_time = 0.42
 round_floor = true
 palette = ExtResource("ice")
 

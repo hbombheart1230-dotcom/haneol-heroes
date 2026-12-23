@@ -5,7 +5,6 @@ extends SlipField
 ## 그림은 셰이더 하나 (ice_sheet.gdshader): 꼭짓점은 처음 한 번, 틀마다 값 둘만.
 
 const SHADER := preload("res://shaders/ice_sheet.gdshader")
-const GROW_TIME := 0.42
 ## 보이는 모난 가장자리보다 미끄러지는 자리가 이만큼 안쪽 (px): 끝에 걸친 발은 안 미끄러진다.
 const INSIDE := 22.0
 
@@ -19,14 +18,14 @@ func settle(_area: PackedVector2Array) -> void:
 	var m := data.palette.material(SHADER)
 	m.set_shader_parameter("hit", length)
 	m.set_shader_parameter("reach", reach)
-	m.set_shader_parameter("grow", GROW_TIME)
+	m.set_shader_parameter("grow", data.spread_time)
 	material = m
 	IceSpikes.burst(get_parent(), global_position, length)
 
 
 ## 지금까지 번진 반지름 (그림과 같은 셈).
 func radius_now() -> float:
-	return lerpf(length * 0.5, reach, 1.0 - pow(1.0 - clampf(_t / GROW_TIME, 0.0, 1.0), 3.0)) - INSIDE
+	return lerpf(length * 0.5, reach, 1.0 - pow(1.0 - clampf(_t / data.spread_time, 0.0, 1.0), 3.0)) - INSIDE
 
 
 func covers(at: Vector2) -> bool:
