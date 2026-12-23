@@ -270,6 +270,7 @@ static func let_go(e: Enemy) -> void:
 static func break_now(e: Enemy) -> void:
 	PilsalRange.clear(e)
 	BossPilsalDodge.open_groggy(e)
+	PilsalIceSink.on_break(e)  # 모용희: 금 간 얼음이 꺼져 허리까지 빠짐 (그림만)
 	PilsalPolePin.on_break(e)  # 와키: 꺾은 깃대가 옷자락을 박음 (그림만)
 	_end_chain(e)
 

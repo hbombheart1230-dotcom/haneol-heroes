@@ -155,6 +155,8 @@ func reflect_need(level: int) -> int:
 @export var finish_text: String = ""
 ## 0보다 크면 (소다 화약통, PilsalFireRun): 답 물체가 터진 자리에서 불이 바닥을 타고 이 초 동안 대장에게 달려가 그가 지닌 화약통까지 터뜨린 뒤 기꺾.
 @export var fire_run_time: float = 0.0
+## 0보다 크면 (모용희 도장, PilsalIceSink): 답 물체가 깨질 때마다 대장 발밑 얼음에 금이 가고, 다 깨면 그림 키의 이 몫만큼 빠진다 (그림만).
+@export var ice_sink: float = 0.0
 @export_group("답 물체 규칙 (PilsalTargetRules)")
 ## 이 난이도 단계부터 답 물체 둘레에 불이 번진다 (3 = 없음, 소다 어려움 1): fire_px까지 fire_grow초에 커지고,
 ## 그 안의 영웅은 fire_tick초마다 fire_damage — 늦게 갈수록 아프다. 물체가 터지면 꺼진다.
