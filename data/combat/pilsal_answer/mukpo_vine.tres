@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
+
+; 묵포공 필살 답 '덩굴 그리기' (12-23 사용자 "좋아!", 전엔 두루마리 셋 밟기 — "단순해, 와키 깃발의 축소판이야"):
+; 바닥에 흐린 덩굴 밑그림 한 줄. 그 선을 따라 걸으면 지나간 데가 먹으로 차오르고 잎이 돋는다. 끝까지 채우면 덩굴이 살아나 묵포공을 휘감음 → 기꺾 + 그로기.
+; 어느 끝에서 시작해도, 끊었다 이어도 된다. 내닫기로 건너뛴 데는 안 채워진다. 그동안 묵포공은 영웅 자리에 도토리를 하나씩 던짐 (약함).
+; 창 보통 7.5 · 어려움 6.4 · 지옥 5.4초, 두 번째부터 6.5까지. 길이는 사임당(356px/초)이 알아채고 0.6초, 다가가 걷고 1.5초쯤 남게 (난이도마다).
+[ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
+
+[resource]
+script = ExtResource("1_pa")
+kind = 8
+stand_still = true
+vine_len_by_mode = PackedFloat32Array(1500, 1300, 1080)
+vine_width = 50.0
+vine_boss_gap = 190.0
+time = 7.5
+time_by_level = PackedFloat32Array(7.5, 6.4, 5.4)
+time_by_mode = true
+time_again = 6.5
+hint = "덩굴을 따라 그려라"
+hint_px = 92
