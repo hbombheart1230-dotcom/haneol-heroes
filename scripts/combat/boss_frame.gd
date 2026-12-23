@@ -160,7 +160,18 @@ static func open_break(e: Enemy, f: BossFrameData) -> float:
 		e.set_meta(HP0, e.health.current)
 		return f.groggy_time
 	e.remove_meta(GROGGY)
-	return f.plain_break_time
+	return f.frenzy_break_time if raging(e) else f.plain_break_time
+
+
+## 광폭 외침이 끝나 돌아온 뒤인가.
+static func raging(e: Enemy) -> bool:
+	return e.has_meta(RETURNED)
+
+
+## 무력화 게이지가 몇 배로 큰가 (깎는 몫을 이 값으로 나눈다 — 묶임·군기 몫은 게이지 크기의 비율이라 크기만 키우면 안 먹음). 필살 앞 체크 동안은 1.
+static func gauge_mult(e: Enemy) -> float:
+	var f := of(e)
+	return maxf(f.frenzy_gauge_mult, 0.01) if f and raging(e) and not BossBreakCheck.checking(e) else 1.0
 
 
 ## 받은 피해 뒤 (BossBreak.on_damage): 그로기가 최대 체력의 groggy_cap만큼 깎였으면 일찍 끝낸다.
@@ -206,6 +217,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	BossFrenzyMark.tick(e)  # 광폭 외침 동안 먹 고리
 	BossHitSpot.tick(e)  # 맞은 데만 번쩍: 마름 (12-23)
 	Brace.restore_if_dropped(e)  # 버티기 털기가 끊겼으면 원래 공격으로
+	BossDebuff.tick(e)  # 걸어 둔 디버프 (쇠사슬 끌기 등)
 	BossPilsalAnswer.tick(e)  # 필살 답 창 (12-17): 다 깼나·시간 끝났나
 	BossPilsalDodge.tick(e, f)  # 필살 마지막 칼: 늦은 다시 겨눔·피하기 판정 자리
 	BossFrameStep.tick(e, f)  # 회복 끝에 옆으로 비켜 섬

@@ -29,6 +29,7 @@ var _top: Node2D
 ## 주인 공격이 답 못 한 '반드시 맞는' 마지막 칼이라 감춘 표시 (PilsalThreat.hides_tell): 그림도 피해도 없음 — 주 공격이 반드시 맞으니
 ## 보이지 않는 띠가 따로 깎지 않게 (메인 12-17 '피할 모양이 거짓말하지 않게'). 그 공격 meta는 칠 때 지워져 예고 중 붙잡아 둔다.
 var _must_hidden: bool = false
+var paper: FoldPaper  # 접히는 종이 폭 (fold_paper)
 
 
 ## 공격 예고 시작 때 (EnemyActions.on_windup): 그 공격의 marks대로 표시들을 놓는다. 남은 예고 시간에 함께 터진다.
@@ -78,6 +79,8 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		parent.add_child(m)
 		parent.move_child(m, 0)
 		m.global_position = p
+		if d.fold_paper:
+			m.paper = FoldPaper.attach(m)
 		m._was_inside = m.player != null and m.contains(m.player.global_position)
 		out.append(m)
 	if d.place == BossMarkData.Place.FLANKS and not leaves_way(a, out, MetaRef.valid(e.target) as Player, parent as EnemySpawner):
@@ -236,7 +239,10 @@ func _strike() -> void:
 		TideLinger.spawn(get_parent(), self)
 	if data.vfx and data.shape != BossMarkData.Shape.BAND:  # 띠는 가운데 한 점 터짐 대신 띠를 채운다 (BandMarkFx.fill, 12-23)
 		Feedback.vfx_burst(data.vfx, global_position, dir)
-	EnemyAttackFx.mark(data, global_position, dir, source if is_instance_valid(source) else null, 0.0 if _must_hidden else band_len())  # 지휘관 붓 그림 (겉모습만)
+	if is_instance_valid(paper):
+		paper.fold()
+	else:
+		EnemyAttackFx.mark(data, global_position, dir, source if is_instance_valid(source) else null, 0.0 if _must_hidden else band_len())  # 지휘관 붓 그림 (겉모습만)
 	if is_instance_valid(source):  # 장판에 있던 풀벌레도 (주인 공격과 같은 한 방)
 		CritterSwat.swat(source, contains)
 	if data.patch and get_parent():  # 떨어진 자리 장판 (초충도 침 덩이). 주인 = 이 표시 (우두머리 장판 상한 cap을 서로 빼앗지 않게)

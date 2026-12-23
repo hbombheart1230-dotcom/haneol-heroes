@@ -6,10 +6,15 @@
 ; 내려베기 (12-22 사용자 띠, 12-23 메인 동작): 곧게 내려가르는 띠 260×100 예고 .60초, 옆으로 걸어 나갈 여유 순신 .12초 — 옆으로 비키는 답.
 ;   동작 heavyhammerswing: Codex는 FAIL(대각선처럼 읽힘·끝에 망토 뭉침), 메인이 장면별로 보고 넘김 (12-23: 싸움 크기에서 안 보임).
 ; 예고 .70초 · 부채 180px 100°: 가장 나쁜 자리에서 걸어 나갈 여유 순신 .15초 · 가장 느린 영웅 .12초 (3장 띠 .10~.25).
+; 오시와케(신라 구원 우두머리) 평타 하나 (12-23 사용자 "쉬움"): 칼 베기 모습(l_slash)으로 시마즈 부채와 같은 값, 광폭엔 평타 없음(0) — 광폭 난이도는 그대로.
 ; 광폭 평타 0 (12-23 사용자 23의 시마즈 "살짝 빡세다"): 23.1이 23보다 더 어려워지지 않게 — 광폭 동안은 기술만, 평타는 광폭 전에만. 되돌리려면 1.
 [ext_resource type="Script" path="res://scripts/data/commander_basic_table.gd" id="1_t"]
 [ext_resource type="Script" path="res://scripts/data/commander_basic_data.gd" id="2_d"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="3_a"]
+[ext_resource type="Resource" path="res://data/vfx/flow/shimazu_basic.tres" id="f_sh"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_basic.tres" id="f_os"]
+[ext_resource type="Resource" path="res://data/vfx/flow/shimazu_cut.tres" id="f_shc"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_cut.tres" id="f_osc"]
 
 [sub_resource type="Resource" id="Sh_slash"]
 script = ExtResource("3_a")
@@ -43,6 +48,33 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 resource_name = "basic_cut"
 
+[sub_resource type="Resource" id="Os_slash"]
+script = ExtResource("3_a")
+kind = 3
+anim = &"attack2"
+live_anim = &"l_slash"
+trigger_range = 170.0
+windup = 0.7
+radius = 180.0
+angle_degrees = 100.0
+damage = 8
+cooldown = 0.8
+recovery = 0.2
+bypass_cap = true
+strike_sfx = &"e_swing"
+resource_name = "basic_slash"
+
+; 오시와케 새 평타 줄은 보류(enabled=false, 메인 12-23): 24의 싸움 길이·난이도 표가 나온 뒤 필요하면 켠다. 켜면 부채가 아니라 짧은 찌르기 띠로.
+; 기술 칼 베기 칼붓(skill_flow)은 두 대장 모두 꺼 둠 (skill_moves 비움, 메인 12-23): 시마즈 기술 효과는 사용자가 '제일 자연스럽다' 한 것이라 그대로, 오시와케는 원소 조각과 겹쳐 갈다합 세 칸(지금/그래픽/섞음) 선택 뒤 정한다. 켜려면 skill_moves에 &"칼 베기".
+[sub_resource type="Resource" id="Oshiwake"]
+script = ExtResource("2_d")
+enabled = false
+frenzy_swings = 0
+flow = ExtResource("f_os")
+skill_flow = ExtResource("f_osc")
+skill_moves = Array[StringName]([])
+swings = Array[ExtResource("3_a")]([SubResource("Os_slash")])
+
 [sub_resource type="Resource" id="Shimazu"]
 script = ExtResource("2_d")
 frenzy_trash_cap = 1
@@ -51,10 +83,14 @@ frenzy_strike_cap = 10
 frenzy_swings = 0
 frenzy_move = 1.75
 frenzy_catchup = true
+flow = ExtResource("f_sh")
+skill_flow = ExtResource("f_shc")
+skill_moves = Array[StringName]([])
 swings = Array[ExtResource("3_a")]([SubResource("Sh_slash"), SubResource("Sh_cut")])
 
 [resource]
 script = ExtResource("1_t")
 rows = Dictionary[StringName, ExtResource("2_d")]({
-&"noryang_shimazu": SubResource("Shimazu")
+&"noryang_shimazu": SubResource("Shimazu"),
+&"silla_relief_chief": SubResource("Oshiwake")
 })

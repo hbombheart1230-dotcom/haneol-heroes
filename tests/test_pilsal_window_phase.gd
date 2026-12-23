@@ -162,7 +162,7 @@ func test_lines_crossed_in_the_earned_groggy_wait_too() -> void:
 		assert_array(bad).override_failure_message("%.2f: %s" % [to, ", ".join(bad)]).is_empty()
 
 
-## 와키 (군기 창 20초, 싸우며 기다림): 광폭이 기다리지 않고 창을 접으며, 답 없는 필살로 돌아오지 않는다. 게임 길로.
+## 와키 (군기 창 20초, 싸우며 기다림): 광폭이 기다리지 않고 창을 접는다. 접힌 필살은 외침 뒤 조금 있다가 다시 걸린다 (12-23). 게임 길로.
 func test_waki_fight_window_closes_at_frenzy() -> void:
 	var b := _open(BossModePick.apply(load("res://data/enemies/waegun_commander.tres")), true)
 	var bb := BossBigBeat.of(b)
@@ -178,7 +178,8 @@ func test_waki_fight_window_closes_at_frenzy() -> void:
 	assert_bool(roared).is_true()
 	assert_bool(BossPilsalAnswer.answering(b)).is_false()
 	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
-	assert_bool(bb.clock.pending).is_false()
+	assert_bool(bb.clock.pending).is_true()  # 12-23 '필살 늘려': 접힌 창은 사라지지 않고 다시 걸린다 (답이 있는 큰 것으로)
+	assert_bool(bb.clock.ready()).is_false()  # 다만 외침 뒤 곧장은 아님
 	assert_bool(b.has_meta(PilsalLateBlow.LATE)).is_false()
 	_drop()
 
@@ -235,8 +236,11 @@ func _deep(roll: bool, low: float) -> void:
 		var left := float(b.health.current) / b.health.max
 		if roars != 1 or (roll and left < FrenzyRoll.data().refill_to - 0.03):
 			bad.append("%s 외침 %d번 남은 체력 %.2f" % [d.id, roars, left])
-		if bb.clock.climax_done or bb.clock.pending:
+		if bb.clock.climax_done or bb.clock.ready():  # 걸려 있던 줄 필살은 남지만 (12-23) 외침 뒤 곧장 열리지는 않는다
 			bad.append("%s 외침 뒤 바로 절정" % d.id)
+		bb.clock.pending = false
+		bb.clock.owed = 0
+		bb.clock.frenzy_repeat = 0.0  # 아래는 절정 한 번만 본다 (되풀이는 test_frenzy_onslaught)
 		var line := bb.clock.frenzy_line
 		bb.clock.tick(left, DT)  # 외침이 끝난 뒤의 틱 (외침 무적 동안엔 시계가 안 감)
 		bb.clock.tick(line - 0.02, DT)

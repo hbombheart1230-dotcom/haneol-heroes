@@ -114,3 +114,49 @@ func test_hit_number_size_by_tier() -> void:
 	assert_int(fb.fx.number_count()).is_equal(n0)
 	BossHitTier.hit(b, T.ARMOR, 10, Vector2.RIGHT, 0, 0, Vector2.INF, false)
 	assert_int(fb.fx.number_count()).is_equal(n0 + 1)
+
+
+## 움찔 배율은 타마다 기준 값에서 새로 (검토 12-23): 여러 번 맞아도 쌓이지 않고, 무적 때 열 번 튕긴 뒤 풀려 한 번 맞으면 그대로 움찔한다.
+func test_flinch_does_not_pile_up_or_die_after_invuln() -> void:
+	var b := _spawn(BOSS)
+	var re := b.reaction
+	var base := re.data.heavy_flinch_scale * (re.weight.flinch_mult * re.weight.power_mult(HitReaction.Power.LIGHT) if re.weight else 1.0)
+	var want := base * BossHitTier.DATA.armor.flinch_mult * re.data.lean_px
+	assert_float(want).is_greater(0.0)
+	for i in 6:
+		BossHitTier.flinch(b, 5)
+		re.on_hit(5, b.health.max, Vector2.RIGHT)
+		assert_float(re.lean_offset().length()).override_failure_message("타 %d" % i).is_equal_approx(want, 0.001)
+	b.phase_invuln = 2.0
+	for i in 10:  # 무적: 피해 0인 타는 움찔을 새로 시작하지도, 하던 움찔을 지우지도 않는다
+		BossHitTier.flinch(b, 0)
+		assert_bool(re.on_hit(0, b.health.max, Vector2.RIGHT)).is_false()
+	assert_float(re.lean_offset().length()).is_equal_approx(want, 0.001)
+	b.phase_invuln = 0.0
+	BossHitTier.flinch(b, 5)
+	re.on_hit(5, b.health.max, Vector2.RIGHT)
+	assert_float(re.lean_offset().length()).is_equal_approx(want, 0.001)
+	BossBreak.open(b)  # 휘청: 더 크게, 그 뒤 갑옷으로 돌아오면 다시 작게
+	BossHitTier.flinch(b, 5)
+	re.on_hit(5, b.health.max, Vector2.RIGHT)
+	assert_float(re.lean_offset().length()).is_greater(want)
+	var t := _spawn(TRASH)  # 잡몹: 배율 1 그대로
+	BossHitTier.flinch(t, 5)
+	assert_float(t.reaction.flinch_mult).is_equal(1.0)
+
+
+## 무적 타는 맞은 것으로 세지 않는다 (연타 수 = Feedback.hit_serial, 몸 번쩍 없음). 무적 단계인데 피해가 들어간 타는 갑옷으로 친다.
+func test_bounce_is_not_counted_as_a_hit() -> void:
+	var b := _spawn(BOSS)
+	b.phase_invuln = 2.0
+	assert_int(BossHitTier.for_hit(b, 0)).is_equal(T.BOUNCE)
+	var n := Feedback.hit_serial
+	for i in 5:
+		BossHitTier.hit(b, BossHitTier.for_hit(b, 0), 0, Vector2.RIGHT, -1, 0, Vector2.INF, true)
+	assert_int(Feedback.hit_serial).is_equal(n)
+	assert_bool(BossHitTier.body_flash(b, 0, true)).is_false()
+	assert_float(BossHitTier.shake_mult(b, 0)).is_equal(BossHitTier.DATA.bounce.shake_mult)
+	assert_int(BossHitTier.for_hit(b, 7)).is_equal(T.ARMOR)  # 무적이 먼저 풀린 틈에 들어간 피해
+	assert_float(BossHitTier.shake_mult(b, 7)).is_equal(BossHitTier.DATA.armor.shake_mult)
+	BossHitTier.hit(b, BossHitTier.for_hit(b, 7), 7, Vector2.RIGHT, -1, 0, Vector2.INF, false)
+	assert_int(Feedback.hit_serial).is_equal(n + 1)

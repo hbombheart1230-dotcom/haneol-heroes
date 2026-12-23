@@ -51,6 +51,8 @@ extends Resource
 @export var chain_min_tell: float = 0.45
 
 @export_group("자리 옮기기 (12-10 적장 이빨)")
+## 영웅이 이보다(px) 멀면 비켜 서지도 물러나지도 않고 바로 뒤쫓는다 (0 = 늘 비켜 섬). 와키가 1,200px 달아난 영웅에게서 또 물러났다 (12-23).
+@export var step_within: float = 420.0
 ## 공격 회복이 끝나면 영웅 옆·뒤로 이만큼(px) 비켜 선다 (BossFrameStep, 무력화·체크·광폭 외침 밖).
 @export var step_px: float = 180.0
 ## 비켜 서는 빠르기 = 이동 속도 × 이 값.
@@ -68,6 +70,13 @@ extends Resource
 ## 광폭 중 필살 (12-22 '광폭 = 쉼 없는 몰아치기'): 0보다 크면 광폭이 켜진 뒤 남은 줄·되풀이·걸려 있던 필살은 버리고
 ## 체력 비율이 이 값 아래로 내려갈 때 마지막 한 번만 (광폭 끝 무렵 절정). 0 이하 = 예전 (줄·되풀이가 광폭 안에서도).
 @export var pilsal_frenzy_line: float = -1.0
+## 광폭 절정 뒤 이 간격(초)마다 또 (싸움이 길어질 때). 0 이하 = 절정 한 번만.
+@export var pilsal_frenzy_repeat: float = 27.0
+## 필살이 끝난 뒤 다음 필살을 여는 데까지 적어도 이만큼(초). 걸린 필살은 사라지지 않고 기다린다.
+@export var pilsal_min_gap: float = 15.0
+## 외침이 끝난 뒤 걸려 있던 필살이 기다리는 몫 (pilsal_min_gap × 이 값, 15 × 0.4 = 6초) · 와키 필살용 군기 꽂기를 광폭 새 기술이 덮지 않는 초.
+@export var pilsal_frenzy_hold: float = 0.4
+@export var pilsal_plant_hold: float = 0.3
 ## 필살 사슬 한 타 피해 = 영웅 최대 체력 × 이 값.
 @export var pilsal_hit_frac: float = 0.5
 ## 고른 난이도(0 보통·1 어려움·2 지옥, Enemy.difficulty_mode)별 필살 사슬 몫 배율 — 보통 '다 맞으면 50%'가 어려움 65·지옥 80 (사용자 12-14).
@@ -185,6 +194,10 @@ extends Resource
 @export var check_feint_speed: float = 2.5
 ## 체크 밖 무력화 (휘청, 초).
 @export var plain_break_time: float = 1.0
+## 광폭 (외침이 끝난 뒤, 사용자 12-23 '추천'): 휘청이 덜 자주 (게이지 × 이 값)·더 짧게 (초). 필살 답·체크로 얻은 그로기는 그대로.
+## 열두 대장 모두 이 기본값 하나 — 대장 틀 .tres에는 적지 않는다.
+@export var frenzy_gauge_mult: float = 1.5
+@export var frenzy_break_time: float = 0.6
 
 @export_group("막는 상태")
 ## 세운 것이 살아 있는 동안 받는 체력 피해 배율. 1 이상이면 끔.
@@ -280,7 +293,7 @@ extends Resource
 ## 12-22 '광폭 뒤 빠르기' 스위치가 있으면 (BossSpeedAfter.active) 이 둘은 1 — 뒤 빠르기는 그 단계 하나로 (곱해지지 않게).
 @export var frenzy_cooldown_mult: float = 0.78
 @export var frenzy_speed_mult: float = 1.15
-## 광폭 도화선 폭발 (등 화약통, 다 타면 둘레 폭발 되풀이 — FuseBlast, 12-21 소다). 없으면 없음.
+## 광폭 도화선 폭발 (등 화약통, 다 타면 둘레 폭발 되풀이 — FuseBlast, 12-21 소다). 12-23 소다에서 뺌: 지금 거는 대장 없음.
 @export var frenzy_fuse: FuseBlastData
 ## 광폭 막대 테두리·'광폭' 글자 색 (Codex 12-09 "금빛이 상태·게이지·장식에 겹쳐 쓰임" — 금빛은 무력화만). 한지빛 먹.
 @export var frenzy_bar_color: Color = Color(0.93, 0.9, 0.84)

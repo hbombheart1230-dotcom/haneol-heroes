@@ -29,8 +29,9 @@ const REFLECTED := &"pilsal_answer_reflected"
 const SMALL := &"pilsal_answer_small"
 const BIG_FRENZY := &"pilsal_answer_big_frenzy"
 const SMALLS := &"pilsal_answer_smalls"
+const BIGS := &"pilsal_answer_bigs"
 const NO_TARGET: Array[PilsalAnswerData.Kind] = [PilsalAnswerData.Kind.HOOK, PilsalAnswerData.Kind.BANNERS, PilsalAnswerData.Kind.COUNTER,
-	PilsalAnswerData.Kind.LOB, PilsalAnswerData.Kind.STAMP, PilsalAnswerData.Kind.LURE]  # 세울 적 자료가 없는 답
+	PilsalAnswerData.Kind.LOB, PilsalAnswerData.Kind.VINE, PilsalAnswerData.Kind.LURE]  # 세울 적 자료가 없는 답
 const OK := &"pilsal_answer_ok"
 ## 우두머리 meta: 답 창 동안 제자리에 선다 (PilsalAnswerData.stand_still, Enemy가 걷기를 멈춤).
 const STAND := &"pilsal_answer_stand"
@@ -72,17 +73,23 @@ static func start(e: Enemy, label: String) -> float:
 
 ## 이번 필살이 큰 것인가 (COUNT = 이번이 몇 번째, BossBigBeat._arm이 먼저 셈).
 static func big(e: Enemy, d: PilsalAnswerData) -> bool:
-	if d.big_first and int(e.get_meta(BossBigBeat.COUNT, 1)) <= 1:
-		return true
-	if BossFrenzy.on(e) and e.difficulty_level >= d.big_frenzy_level and not e.has_meta(BIG_FRENZY):
+	if d.big_first and int(e.get_meta(BossBigBeat.COUNT, 1)) <= d.big_count:
+		return _note_big(e)
+	if BossFrenzy.on(e) and e.difficulty_level >= d.big_frenzy_level and (d.big_frenzy_every or not e.has_meta(BIG_FRENZY)):
 		e.set_meta(BIG_FRENZY, true)
-		return true
+		return _note_big(e)
 	return false
+
+
+## 기록: 답 창이 선 큰 필살 수 (봇 표·시험).
+static func _note_big(e: Enemy) -> bool:
+	e.set_meta(BIGS, int(e.get_meta(BIGS, 0)) + 1)
+	return true
 
 
 ## 순수 (시험): 몇 번째·광폭·난이도로 큰 것인가 (광폭 큰 것은 한 번만이라 frenzy_used).
 static func big_for(nth: int, frenzy: bool, level: int, d: PilsalAnswerData, frenzy_used: bool) -> bool:
-	return (d.big_first and nth <= 1) or (frenzy and level >= d.big_frenzy_level and not frenzy_used)
+	return (d.big_first and nth <= d.big_count) or (frenzy and level >= d.big_frenzy_level and (d.big_frenzy_every or not frenzy_used))
 
 
 static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Array[Enemy]) -> float:
@@ -151,7 +158,7 @@ static func spots(d: PilsalAnswerData, e: Enemy, sp: EnemySpawner) -> PackedVect
 		var view := view_rect()
 		if d.far_spread:
 			var from := BossFlagFar.fight_center(e)
-			for p in PilsalStampAnswer.choose(from.lerp(e.global_position, 0.5), from, e.global_position, d,
+			for p in PilsalFarSpot.spread(from.lerp(e.global_position, 0.5), from, e.global_position, d,
 					view.grow_individual(-45, -80, -45, -30)):  # 몸이 다 보이게 (화면 끝·위 글 띠에 안 걸림)
 				out.append(sp.safe_point(p, p, 40.0, 160.0))
 			return out
@@ -207,9 +214,9 @@ static func ring(center: Vector2, r: float, n: int) -> PackedVector2Array:
 	return out
 
 
-## 물체 대신 제 판정으로 푸는 답 가운데 지금 도는 것 (침 · 낙관 · 대숲): won과 tick()을 갖는다.
+## 물체 대신 제 판정으로 푸는 답 가운데 지금 도는 것 (침 · 덩굴 · 대숲): won과 tick()을 갖는다.
 static func _runs(e: Enemy) -> Array:
-	return [PilsalLobAnswer.of(e), PilsalStampAnswer.of(e), PilsalLureAnswer.of(e)].filter(func(r: Variant) -> bool: return r != null)
+	return [PilsalLobAnswer.of(e), PilsalVineAnswer.of(e), PilsalLureAnswer.of(e)].filter(func(r: Variant) -> bool: return r != null)
 
 
 ## 남은 답 물체 수 (REFLECT: 되받아 맞혔으면 0, 아니면 1).
@@ -313,7 +320,8 @@ static func give_back(e: Enemy) -> void:
 	if not unjudged(e):
 		return
 	var n := int(e.get_meta(BossBigBeat.COUNT, 0))
-	if n > 1 or not data_of(e).big_first:
+	e.set_meta(BIGS, maxi(int(e.get_meta(BIGS, 0)) - 1, 0))  # unjudged = 답 창이 섰던 큰 것
+	if n > data_of(e).big_count or not data_of(e).big_first:
 		e.remove_meta(BIG_FRENZY)  # 첫 필살이라 큰 것이 아니다 = 광폭 몫 (소다는 첫 필살도 작은 것, 12-23)
 	e.set_meta(BossBigBeat.COUNT, maxi(n - 1, 0))
 
@@ -384,7 +392,7 @@ static func _clear(e: Enemy) -> void:
 	e.remove_meta(RANGE_FOR)
 	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
 	PilsalLobAnswer.clear(e)
-	PilsalStampAnswer.clear(e)
+	PilsalVineAnswer.clear(e)
 	PilsalLureAnswer.clear(e)
 	PilsalHindranceRun.clear(e)  # 길막기 그림·영웅 값 바로 풀기
 	e.remove_meta(STAND)

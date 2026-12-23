@@ -2,6 +2,7 @@
 
 [ext_resource type="Resource" path="res://data/enemies/intro/cc_frog.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
+[ext_resource type="Script" path="res://scripts/data/boss_debuff_data.gd" id="debuff"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/cc_frog/cc_frog.tres" id="3_sheet"]
@@ -14,11 +15,9 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_aura_data.gd" id="9_aura"]
 [ext_resource type="Resource" path="res://data/enemies/draw/oidang_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_slime.tres" id="10_slime"]
-[ext_resource type="Resource" path="res://data/enemies/patch/cc_mud.tres" id="mud"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_poison_mud.tres" id="pmud"]
-[ext_resource type="Resource" path="res://data/enemies/patch/cc_poison_mud_hell.tres" id="pmud_hell"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mk_script"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_slime_blob.tres" id="slime_blob"]
 [ext_resource type="Resource" path="res://data/combat/slam_spit.tres" id="sw_spit"]
@@ -36,18 +35,44 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/ground.png" id="mud_ring"]
 [ext_resource type="Resource" path="res://data/enemies/giant_stomp_opening.tres" id="stomp_open"]
 
-[sub_resource type="Resource" id="Mud_level"]
-script = ExtResource("lvl")
-patch_by_level = [null, ExtResource("pmud"), ExtResource("pmud_hell")]
+[sub_resource type="Resource" id="Fr_spit_leap"]
+script = ExtResource("2_attack")
+resource_name = "giant_leap"
+move_name = "혀로 삼키기"
+kind = 0
+anim = &"attack2"
+live_anim = &"l1_attack2"
+trigger_range = 2000.0
+windup = 1.3
+radius = 190.0
+damage = 16
+cooldown = 2.0
+recovery = 1.4
+bypass_cap = true
+strike_sfx = &"e_heavy"
+leap = true
+leap_lock = 0.45
+leap_follow_speed = 340.0
+leap_land_vfx = ExtResource("land_mud")
+leap_shadow_grow = 0.45
+
+
+[sub_resource type="Resource" id="Swallow"]
+script = ExtResource("debuff")
+kind = 1
+seconds = PackedFloat32Array(0.8, 1.2, 1.4)
+hell_follow = SubResource("Fr_spit_leap")
+word = "두드려라!"
+word_px = 110
+mouth = Vector2(0, -320)
+spit_patch = ExtResource("pmud")
 
 [sub_resource type="Resource" id="Fr_tongue_far"]
 script = ExtResource("2_attack")
 resource_name = "read_pull"
 kind = 5
-move_name = "혀 낚아채기"
+move_name = "혀로 삼키기"
 move_rank = 1
-patch = ExtResource("mud")
-patch_at_mouth = true
 anim = &"attack"
 live_anim = &"l1_attack"
 trigger_range = 580.0
@@ -61,8 +86,10 @@ recovery = 1.0
 bypass_cap = true
 pull_distance = 260.0
 pull_time = 0.3
+miss_recovery = 1.0
+follow_if_hit = true
+debuff = SubResource("Swallow")
 min_range = 220.0
-level_up = SubResource("Mud_level")
 
 [sub_resource type="Resource" id="Fr_cone_b"]
 script = ExtResource("2_attack")

@@ -39,3 +39,27 @@ static func _scan(from: Vector2, dir: Vector2, px: float, min_boss: float, view:
 						and (not view.has_area() or view.has_point(at)) and (not walker.is_finite() or clear_walk(walker, at, s)):
 					return at
 	return Vector2.INF
+
+
+## 순수: 둘레 자리 count개 — 영웅·우두머리에게서 spread_gap 넘게, 서로 가장 멀리.
+static func spread(center: Vector2, hero: Vector2, boss_at: Vector2, d: PilsalAnswerData, r: Rect2) -> PackedVector2Array:
+	var all := PackedVector2Array()
+	for i in 16:
+		var p := BossPilsalAnswer.clamp_into(center + Vector2.from_angle(TAU * i / 16.0) * d.far_px, r)
+		if p.distance_to(hero) >= d.spread_gap and p.distance_to(boss_at) >= d.spread_gap:
+			all.append(p)
+	var out := PackedVector2Array()
+	while out.size() < d.count and not all.is_empty():
+		var best := 0
+		var score := -INF
+		for i in all.size():
+			var near := INF
+			for q in out:
+				near = minf(near, all[i].distance_to(q))
+			var v := near if not out.is_empty() else -absf(all[i].distance_to(hero) - d.far_px)
+			if v > score:
+				score = v
+				best = i
+		out.append(all[best])
+		all.remove_at(best)
+	return out

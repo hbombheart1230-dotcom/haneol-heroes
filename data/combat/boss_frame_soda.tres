@@ -2,7 +2,7 @@
 
 ; 소다 필살 틀 (12-20 사용자 고름: 소다 필살 = 화약통, 스위치 지움) '화약통' (12-17): boss_frame_soda 그대로에 셈 막대 끔(check_time 0), 범위 원 280, 답 soda_keg (곁 화약통을 터뜨리면 기꺾 + 그로기),
 ; 못 하면 마지막 타 반드시 맞음 (범위 밖으로 내달아 나가면 피했다).
-; 12-21 사용자 '도화선' (배 조각 변신 대체): 광폭이 켜지면 등 화약통 도화선에 불 → 6초 뒤 둘레 330 폭발 (큰 수 + 날아감), 1.5초 채우고 5.5초마다 되풀이 (frenzy_fuse).
+; 12-23 사용자: 광폭의 도화선 폭발(12-21)은 뺌 — 영웅 몸에 붙는 심지(디버프)가 대신한다. 등 화약통 그림(data/live3d)은 그대로.
 
 [ext_resource type="Resource" path="res://data/vfx/pilsal/soda_fire.tres" id="blow_stroke"]
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
@@ -11,9 +11,6 @@
 [ext_resource type="Resource" path="res://data/combat/soda_calls.tres" id="9_calls"]
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
 [ext_resource type="Resource" path="res://data/combat/pilsal_answer/soda_keg.tres" id="pa_answer"]
-[ext_resource type="Script" path="res://scripts/data/fuse_blast_data.gd" id="fb_script"]
-[ext_resource type="Texture2D" path="res://assets/vfx/soda_keg_blast.png" id="fb_art"]
-[ext_resource type="Texture2D" path="res://assets/live3d/tsushima_chief/keg_back.png" id="fb_keg"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -38,22 +35,6 @@ streak_gap = 0.75
 cooldown = 4.0
 attack = SubResource("Greed_shrug")
 
-[sub_resource type="Resource" id="Fuse_hit"]
-script = ExtResource("2_atk")
-resource_name = "fuse_blast"
-kind = 2
-move_name = "화약통 폭발"
-radius = 330.0
-damage = 30
-hero_knock = 2
-
-[sub_resource type="Resource" id="Fuse"]
-script = ExtResource("fb_script")
-radius = 330.0
-hit = SubResource("Fuse_hit")
-blast_art = ExtResource("fb_art")
-keg_art = ExtResource("fb_keg")
-
 [resource]
 script = ExtResource("1_bf")
 armor = 0.25
@@ -71,9 +52,9 @@ step_speed_mult = 1.5
 step_back = 0.4
 step_stuck = 0.2
 hold_scale = 0.5
-pilsal_lines = PackedFloat32Array(0.8, 0.39)
+pilsal_lines = PackedFloat32Array(0.8, 0.6)
 pilsal_repeat = 27.0
-pilsal_frenzy_line = 0.15
+pilsal_frenzy_line = 0.25
 pilsal_hit_frac = 0.35
 pilsal_final_windup = 1.8
 check_time = 0.0
@@ -131,4 +112,3 @@ pilsal_range_prefer = PackedFloat32Array(0, 180)
 pilsal_lock_text = "등 뒤로 내달려라"
 pilsal_blow_stroke = ExtResource("blow_stroke")
 pilsal_answer = ExtResource("pa_answer")
-frenzy_fuse = SubResource("Fuse")

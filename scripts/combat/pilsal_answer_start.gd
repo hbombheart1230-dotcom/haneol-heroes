@@ -8,8 +8,8 @@ static func begin(e: Enemy, d: PilsalAnswerData, sp: EnemySpawner, label: String
 	var list: Array[Enemy] = []
 	if d.kind == PilsalAnswerData.Kind.COUNTER:  # 시마즈 돌진 반격 (12-20): 처음부터 반드시 맞음, 닿기 직전 반격 (PilsalCounterAnswer)
 		return PilsalCounterAnswer.start(e, d)
-	if d.kind == PilsalAnswerData.Kind.STAMP:  # 묵포공: 둘레 두루마리에 낙관 (12-22)
-		PilsalStampAnswer.start(e, d)
+	if d.kind == PilsalAnswerData.Kind.VINE:  # 묵포공: 덩굴 밑그림을 따라 걸어 먹으로 (12-23)
+		PilsalVineAnswer.start(e, d)
 		return BossPilsalAnswer.open_window(e, d, label, list)
 	if d.kind == PilsalAnswerData.Kind.LURE:  # 죽림공: 굵은 대숲 뒤로 (12-22)
 		var win := BossPilsalAnswer.open_window(e, d, label, list)
@@ -70,7 +70,7 @@ static func dress(e: Enemy, w: Enemy, d: PilsalAnswerData) -> void:
 		var bw := wr.get_ref() as Enemy
 		if be and bw:
 			PilsalPayoff.note(be, bw.global_position)
-			if d.ice_sink > 0.0:
+			if d.ice_sink:
 				PilsalIceSink.crack(be, d.ice_sink)
 		if d.count_text != "":  # 쓰러질 때마다 남은 수 글 (시마즈 북수 12-18)
 			BossPilsalAnswer.recount_ref.call_deferred(er))

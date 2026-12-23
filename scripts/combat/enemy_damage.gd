@@ -17,10 +17,10 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 		e._last_hit_dir = d.normalized() if d.length_squared() > 0.01 else e._last_hit_dir
 	if applied > 0 and not e.health.is_dead():
 		if not e.soft_hit:
-			e.freeze(feel.freeze_for(applied) * BossHitTier.shake_mult(e))  # 대장: 단계마다 멈칫(떨림) 길이 (맞은 대장만)
+			e.freeze(feel.freeze_for(applied) * BossHitTier.shake_mult(e, applied))  # 대장: 단계마다 멈칫(떨림) 길이 (맞은 대장만)
+			BossHitTier.flinch(e, applied)  # 대장: 단계마다 움찔 크기 (갑옷 작게, 휘청·기꺾 크게) — on_hit 앞에서 이 타의 배율만
 			if e.reaction and e.reaction.on_hit(applied, e.health.max, e._last_hit_dir, e.hit_crowd, e.hit_power) and e.sprite:
 				EnemySprite.start_hit(e)  # 멈춤 동안 첫 프레임, 멈춤 뒤 나머지 (R1)
-			BossHitTier.flinch(e)  # 대장: 단계마다 움찔 크기 (갑옷 작게, 휘청·기꺾 크게)
 			if e.reaction and e.reaction.is_staggered():
 				e._stop_charge()  # 잡몹 돌진은 맞으면 멈춘다 (정예·보스는 그대로 밀고 온다)
 			EnemyHits.on_hit(e, e.heavy_pending)  # 잡몹 예고 끊김 · 강타 멈춤·넘어짐
@@ -44,7 +44,7 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 	var at := GuardIcon.number_begin(e)  # 막는 동안엔 방패 옆 한 숫자에 쌓음 (몸 위에 쌓이지 않게)
 	var style := EnemyHits.number_style(applied, e.heavy_pending)
 	var bonus := GuardIcon.label_bonus(e, e._bonus) if applied > 0 else HitBonus.NONE  # 방패가 있으면 '막힘' 글자 없이
-	var tier := BossHitTier.of(e)
+	var tier := BossHitTier.for_hit(e, applied)
 	if tier == BossHitTier.Tier.NONE:
 		Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, style, bonus, at)
 	else:  # 대장: 무적 튕김 / 갑옷 덜 박힘 / 휘청 박힘 / 기꺾 가장 깊게 (12-23)

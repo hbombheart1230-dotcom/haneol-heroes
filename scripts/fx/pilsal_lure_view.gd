@@ -5,6 +5,7 @@ extends Node2D
 
 const AIM := Color(0.78, 0.13, 0.1)
 
+var _ink := InkBatch.new()  # 밑동 그림 조각
 var a: PilsalLureAnswer
 var data: PilsalAnswerData
 var spots := PackedVector2Array()
@@ -168,7 +169,9 @@ func _stump(i: int, f: float) -> void:
 	for k in pts.size():
 		uvs.append(Vector2(pts[k].x / s.x + 0.5, 1.0 + pts[k].y / s.y))
 		pts[k] += at
-	draw_colored_polygon(pts, Color(1, 1, 1, f), uvs, tex)
+	var c := Color(1, 1, 1, f)
+	_ink.tex_quad(pts, PackedColorArray([c, c, c, c]), uvs)  # 대숲 그림을 비스듬히 오려 붙임
+	_ink.flush(self, tex)
 
 
 func _bamboo(c: CanvasItem, i: int, f: float) -> void:

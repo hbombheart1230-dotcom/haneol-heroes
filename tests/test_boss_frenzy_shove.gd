@@ -31,7 +31,7 @@ func test_chapter1_bosses_have_push_and_pull() -> void:
 		assert_int(int(f.frenzy_pull.kind)).override_failure_message(b).is_equal(int(EnemyAttackData.Kind.PULL))
 		if f.frame:  # 기술 4개 (12-13): 광폭 밀기 없음 (밀치기는 어려움·지옥 뽑기로). 와키자카 광폭 끌기 = ② 갈고리, 갈로한은 올가미 던지기 그대로
 			assert_object(f.frenzy_push).is_null()
-			var want := {"waegun_commander": "갈고리 당기기", "jurchen_chieftain": ""}  # 갈다합은 갈고리 창 뽑기 파일 (이름표 없음), 갈로한·오이당은 제 끌기 그대로
+			var want := {"waegun_commander": "쇠사슬 끌기", "jurchen_chieftain": ""}  # 갈다합은 갈고리 창 뽑기 파일 (이름표 없음), 갈로한·오이당은 제 끌기 그대로
 			if want.has(b):
 				assert_str(f.frenzy_pull.move_name).override_failure_message(b).is_equal(want[b])
 		else:

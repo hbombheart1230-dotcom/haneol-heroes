@@ -60,7 +60,7 @@ func test_limanju_horns_frame() -> void:
 		assert_int(PilsalTargetRules.hits_for(d, 0, StringName(h))).override_failure_message(h).is_between(2, 6)
 	var view := Rect2(-215, -270, 430, 590)  # far_spread 안쪽 여백 뺀 화면
 	for boss_at: Vector2 in [Vector2(0, -130), Vector2(110, 0), Vector2(-90, 100)]:  # 영웅이 대장에 붙어 치는 자리
-		var pts := PilsalStampAnswer.choose(boss_at * 0.5, Vector2.ZERO, boss_at, d, view)
+		var pts := PilsalFarSpot.spread(boss_at * 0.5, Vector2.ZERO, boss_at, d, view)
 		assert_int(pts.size()).override_failure_message(str(boss_at)).is_equal(2)
 		for p in pts:
 			assert_float(p.length()).is_greater(d.near_px)  # 대장 곁에서는 나팔수가 안 맞음
