@@ -123,7 +123,8 @@ func test_step_count_and_flow() -> void:
 	assert_int(FoeHunt.steps_won(w, false)).is_equal(2)
 	assert_int(FoeHunt.steps_won(w, true)).is_equal(3)
 	FoeHunt.advance({"level": 7})
-	assert_str(String(GameSettings.stage_id)).is_equal("myeongnyang_1597")
+	GameSettings.stage_id = &"hansan_1592"  # 장면을 새로 열면 저장된 전장이 되돌아온다: 그래도 둘째 전장
+	assert_str(String(RunPick.run_stage_id(null_main()))).is_equal("myeongnyang_1597")
 	assert_int(FoeHunt.steps_won(null, false)).is_equal(3)
 	FoeHunt.again()  # 다시 하기는 첫 칸부터, 들고 간 것 없이
 	assert_int(FoeHunt.stage_index).is_equal(0)

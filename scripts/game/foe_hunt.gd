@@ -92,6 +92,10 @@ static func after_boss(m: Node) -> Callable:
 	return run.boss_down if run else m.state.boss_defeated
 
 
+static func stage_id() -> StringName:
+	return stages[stage_index] if stage_index < stages.size() else &""
+
+
 static func is_last_stage() -> bool:
 	return stage_index >= stages.size() - 1
 

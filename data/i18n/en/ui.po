@@ -1496,3 +1496,7 @@ msgstr "Elites Down"
 #: data/runs/foe_hunt.tres
 msgid "중장 끝"
 msgstr "Captains Down"
+
+#: scripts/ui/wave_track_drawer.gd
+msgid "칸 %d/%d"
+msgstr "Step %d/%d"
