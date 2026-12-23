@@ -34,6 +34,9 @@ drops_size = 0.75
 drops_spread = 0.3
 number_scale = 0.8
 number_alpha = 0.7
+spot_radius = 34.0
+spot_time = 0.06
+spot_glow = 0.45
 
 [sub_resource type="Resource" id="stagger"]
 script = ExtResource("2_row")
@@ -49,6 +52,9 @@ drops_speed = 1.5
 drops_spread = 0.4
 number_scale = 1.25
 heavy_trauma = 0.05
+spot_radius = 58.0
+spot_time = 0.1
+spot_glow = 0.95
 
 [sub_resource type="Resource" id="groggy"]
 script = ExtResource("2_row")
@@ -63,6 +69,9 @@ drops_speed = 1.7
 drops_spread = 0.5
 number_scale = 1.45
 heavy_trauma = 0.08
+spot_radius = 72.0
+spot_time = 0.11
+spot_glow = 1.0
 
 [resource]
 script = ExtResource("1_data")

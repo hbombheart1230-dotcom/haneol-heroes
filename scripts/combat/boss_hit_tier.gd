@@ -71,6 +71,7 @@ static func hit(e: Enemy, t: Tier, amount: int, dir: Vector2, style: int, bonus:
 		return
 	_turn += 1
 	var pos := e.global_position
+	BossHitSpot.hit(e, r, dir, DATA)  # 맞은 데만 번쩍 (매 타)
 	if fb.fx:
 		if r.number_scale > 0.0 and (amount > 0 or t != Tier.BOUNCE):
 			fb.fx.add_number(pos if number_at == Vector2.INF else number_at, amount,
@@ -99,3 +100,11 @@ static func _sound(fb: Feedback, r: BossHitTierRow, amount: int, heavy: bool) ->
 static func _quiet(p: AudioStreamPlayer, db: float) -> void:
 	if p and db != 0.0:
 		p.volume_db += db
+
+
+## 이 타에 몸 전체 번쩍(BossFlash)을 켜나: 틀 대장은 큰 타(강타·큰 피해)에만, 그 밖의 적은 늘 (예전 그대로).
+static func body_flash(e: Enemy, amount: int, heavy: bool, d: BossHitTierData = DATA) -> bool:
+	if not d.body_flash_big_only or of(e) == Tier.NONE:
+		return true
+	var feel := Feedback.feel_data()
+	return heavy or (feel != null and amount >= feel.big_hit_damage)

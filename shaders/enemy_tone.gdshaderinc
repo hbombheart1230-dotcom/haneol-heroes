@@ -25,3 +25,20 @@ vec3 enemy_tone(vec3 body, vec3 src, float a) {
 	body += tone_high * smoothstep(0.45, 0.8, bl);
 	return clamp(body + tone_lift, 0.0, 1.0);
 }
+
+// 맞은 데만 번쩍 (BossHitSpot, 12-23): 대장 몸에서 맞은 자리 둘레만 한지빛으로 밝아졌다 마른다. 가장자리는 붓처럼 거칠게.
+// hit_spot.xy = 스프라이트 안 자리(px, VERTEX와 같은 칸), z = 반지름(px), hit_glow = 세기 (0 = 끔).
+uniform vec3 hit_spot = vec3(0.0);
+uniform float hit_glow = 0.0;
+uniform vec4 hit_color : source_color = vec4(0.96, 0.92, 0.83, 1.0);
+
+float hit_spot_amount(vec2 local) {
+	if (hit_glow <= 0.0 || hit_spot.z <= 0.0) {
+		return 0.0;
+	}
+	vec2 d = local - hit_spot.xy;
+	vec2 q = floor(local * 0.35);
+	float n = fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453);  // 붓 가장자리 거칠기
+	float r = hit_spot.z * (0.78 + 0.44 * n);
+	return (1.0 - smoothstep(r * 0.45, r, length(d))) * hit_glow;
+}

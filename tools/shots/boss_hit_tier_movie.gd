@@ -23,7 +23,8 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var stage := StringName(a[0]) if a.size() > 0 else &"noryang_1598"
 	var hero := StringName(a[1]) if a.size() > 1 else &"yi_sun_sin"
-	if a.size() > 2 and a[2] == "old":
+	var mode := a[2] if a.size() > 2 else "new"  # new | old | both (지금 → 새로 이어서, 한 영상)
+	if mode == "old":
 		_neutral()
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)
@@ -57,13 +58,22 @@ func _run() -> void:
 		hold.call()
 	print("[tier-movie] start_frame %d boss %s hero %s tier %d" % [INTRO + 120, e.data.id, hero, BossHitTier.of(e)])
 	_caption()
-	var plan := [[ARMOR_S, 0], [STAGGER_S, 1], [GROGGY_S, 2]]
+	var plan := [[ARMOR_S, 0, ""], [STAGGER_S, 1, ""], [GROGGY_S, 2, ""]]
+	if mode == "both":
+		plan = [[2.5, 0, "지금"], [2.0, 1, "지금"], [2.5, 2, "지금"], [2.5, 0, "새로"], [2.0, 1, "새로"], [2.5, 2, "새로"]]
+		_keep = _values()
+		_neutral()
 	for seg: Array in plan:
 		var frames := int(float(seg[0]) * 60.0)
 		var draws := 0
 		var peak := 0
 		var hits0 := Feedback.hit_serial
-		_label.text = NAMES[int(seg[1])]
+		if String(seg[2]) == "새로" and not _keep.is_empty():
+			_restore()
+			for i in 40:  # 기꺾이 풀리길 잠깐 기다림 (칸 사이)
+				await process_frame
+				hold.call()
+		_label.text = NAMES[int(seg[1])] if String(seg[2]) == "" else "%s · %s" % [seg[2], NAMES[int(seg[1])]]
 		for i in frames:
 			if int(seg[1]) == 1 and i % 60 == 0:
 				BossBreak.open(e)  # 휘청 (셈 밖)
@@ -74,6 +84,7 @@ func _run() -> void:
 			var d := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 			draws += d
 			peak = maxi(peak, d)
+		print("[tier-movie] %s spots %d " % [seg[2], int(e.get_meta(&"boss_hit_spots", 0))])
 		print("[tier-movie] %s tier %d draws_avg %.1f draws_max %d hits %d" % [NAMES[int(seg[1])], BossHitTier.of(e), float(draws) / frames, peak, Feedback.hit_serial - hits0])
 	quit()
 
@@ -93,9 +104,36 @@ func _caption() -> void:
 	root.add_child(layer)
 
 
-## old: 네 단계를 예전 손맛으로 (배율 1, 평소 소리, 덧소리 없음).
+const KEYS := ["body", "extra", "shake_mult", "flinch_mult", "drops_mult", "drops_glance_deg", "drops_size", "drops_speed", "drops_spread",
+	"number_scale", "number_alpha", "heavy_trauma", "spot_glow"]
+var _keep := {}
+
+
+## 지금 값 사본 (both: 예전으로 돌린 뒤 되살리려고).
+func _values() -> Dictionary:
+	var d := BossHitTier.DATA
+	var out := {"big_only": d.body_flash_big_only}
+	for r: BossHitTierRow in [d.bounce, d.armor, d.stagger, d.groggy]:
+		var row := {}
+		for k: String in KEYS:
+			row[k] = r.get(k)
+		out[r] = row
+	return out
+
+
+func _restore() -> void:
+	var d := BossHitTier.DATA
+	d.body_flash_big_only = _keep["big_only"]
+	for r: BossHitTierRow in [d.bounce, d.armor, d.stagger, d.groggy]:
+		for k: String in KEYS:
+			r.set(k, _keep[r][k])
+	_keep = {}
+
+
+## old: 네 단계를 예전 손맛으로 (배율 1, 평소 소리, 덧소리 없음, 맞은 데 번쩍 없음, 몸 전체 번쩍은 매 타).
 func _neutral() -> void:
 	var d := BossHitTier.DATA
+	d.body_flash_big_only = false
 	for r: BossHitTierRow in [d.bounce, d.armor, d.stagger, d.groggy]:
 		r.body = true
 		r.extra = [] as Array[StringName]
@@ -106,3 +144,7 @@ func _neutral() -> void:
 		r.number_scale = 1.0
 		r.number_alpha = 1.0
 		r.heavy_trauma = 0.0
+		r.drops_size = 1.0
+		r.drops_speed = 1.0
+		r.drops_spread = -1.0
+		r.spot_glow = 0.0

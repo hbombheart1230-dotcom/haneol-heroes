@@ -9,7 +9,8 @@ extends RefCounted
 static func on_damaged(e: Enemy, applied: int) -> void:
 	applied = FrenzyRoll.hold(e, applied)  # 광폭 전: 문턱 아래로 못 내려감, 되돌린 만큼 맞은 피해도 줆 (다른 체력 문턱보다 먼저, 12-22)
 	var feel := Feedback.feel_data()
-	BossFlash.hit(e, feel.flash_time)  # 대장급은 짧게·실제 시간·끝난 뒤 쉼 (BossFlashData)
+	if BossHitTier.body_flash(e, applied, e.heavy_pending or e.hit_power == HitReaction.Power.BIG):  # 틀 대장: 몸 전체 번쩍은 큰 타에만, 나머지는 맞은 데만 (12-23)
+		BossFlash.hit(e, feel.flash_time)  # 대장급은 짧게·실제 시간·끝난 뒤 쉼 (BossFlashData)
 	e._last_damage = applied
 	if e.target and is_instance_valid(e.target):
 		var d := e.global_position - e.target.global_position

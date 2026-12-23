@@ -41,3 +41,9 @@ extends Resource
 @export_group("화면")
 ## 4타·기술이 닿았을 때만 화면 흔들림 더함 (0 = 없음).
 @export var heavy_trauma: float = 0.0
+
+@export_group("맞은 데만 번쩍 (BossHitSpot)")
+## 맞은 자리 둘레 반지름 (px, 화면), 마르는 시간 (초), 세기 (0~1, 0 = 없음).
+@export var spot_radius: float = 0.0
+@export var spot_time: float = 0.08
+@export var spot_glow: float = 0.0
