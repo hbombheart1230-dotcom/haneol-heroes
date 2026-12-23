@@ -60,7 +60,7 @@ func fade() -> void:
 
 func _go(m: Mode, s: float) -> void:
 	if not is_inside_tree():
-		free.call_deferred()  # 그림 없는 판의 빈 것
+		call_deferred("free")  # 그림 없는 판의 빈 것 (free.call_deferred()는 S20 내보내기에서 파싱 오류 "Identifier free not declared")
 		return
 	mode = m
 	secs = s
