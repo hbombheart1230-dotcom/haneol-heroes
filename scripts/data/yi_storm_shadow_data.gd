@@ -5,12 +5,12 @@ extends Resource
 @export_group("먹빛")
 ## 몸 먹색, 붓결 사이 옅은 쪽빛, 몸 바깥 끊긴 옅은 붓 테 (어두운 바닥·적 무리 속에서도 꼴이 읽히게, 알파 = 세기).
 @export var deep: Color = Color(0.045, 0.055, 0.15, 0.94)
-@export var wash: Color = Color(0.2, 0.26, 0.56, 1.0)
+@export var wash: Color = Color(0.12, 0.17, 0.4, 1.0)
 @export var rim: Color = Color(0.74, 0.81, 0.95, 0.65)
 @export var rim_px: float = 2.4
 ## 옷 농담이 비치는 몫 (순신 두정갑·전립이 읽히게), 칼날 옅은 줄 세기.
-@export_range(0.0, 1.0) var detail: float = 0.9
-@export_range(0.0, 1.0) var blade: float = 0.6
+@export_range(0.0, 1.0) var detail: float = 0.6
+@export_range(0.0, 1.0) var blade: float = 0.5
 ## 붓 가장자리: 흔들리는 폭(그림 px), 마른 붓처럼 끊기는 몫 0~1.
 @export var edge_px: float = 3.0
 @export_range(0.0, 1.0) var fray: float = 0.45
