@@ -1,0 +1,25 @@
+class_name CommanderBasicFx
+extends RefCounted
+## 대장 평타 그래픽 쓸기 (12-23 메인, 25용): 칼끝을 따라가는 띠는 칼이 몸 가까이에서 돌고 맞는 곳이 그 앞이라 안 맞았다 (12-22에 뺀 까닭).
+## 대신 맞는 판정을 따라 그림 없이 엔진이 그리는 한 획 (FlowRibbonFx 부채 / FlowLineFx 곧은 줄). 평타 칼질이 닿는 순간 (EnemyAttackFx.strike).
+## 값은 CommanderBasicData.flow(평타)·skill_flow(이미 있는 칼 베기) (대장마다 자료), 비어 있으면 안 그린다. 기술보다 가늘고 짧다 (폭 0.47배, 총 0.25초).
+
+
+## 평타 칼질 d가 닿았다: 줄에 flow가 있으면 판정 모양대로 그리고 true.
+static func strike(e: Enemy, d: EnemyAttackData) -> bool:
+	var f := Feedback.instance
+	var t := CommanderBasic.table()
+	var row := t.raw(e.data.id) if t and e.data else null
+	var flow: FlowRibbonData = null
+	if row:
+		flow = row.flow if CommanderBasic.is_basic(d) else (row.skill_flow if row.skill_moves.has(StringName(d.move_name)) else null)
+	if flow == null or f == null or f.fx == null or e.attack == null:
+		return false
+	var aim := e.attack.aim_dir
+	if d.kind == EnemyAttackData.Kind.CONE:
+		var side := float(d.sweep_side) if d.sweep_side != 0 else -1.0
+		return FlowRibbonFx.cone(f.fx, flow, e.global_position, aim, d.radius, d.angle_degrees, side) != null
+	if d.kind == EnemyAttackData.Kind.THRUST:
+		var origin := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
+		return FlowLineFx.line(f.fx, flow, origin, aim, d.length, d.width) != null
+	return false

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FlowRibbonData" format=3]
+
+; 오시와케 평타 쓸기 (12-23 메인): 시마즈와 같은 얇고 짧은 틀, 은빛 쇠 색.
+[ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="1_f"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_f")
+palette = ExtResource("pal")
+draw = 0.08
+hold = 0.0
+dry = 0.17
+start_k = 0.3
+flow_speed = 1.5
+thick = 0.14
+lick_k = 0.5
+glow_k = 0.9
+ink_k = 0.85
+trace = 0.17
+trace_a = 0.3
