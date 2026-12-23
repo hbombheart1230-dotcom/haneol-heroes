@@ -46,7 +46,7 @@ func test_every_stage_field_matches_the_old_build() -> void:
 						free[j * r._w + i] = 0
 		var main := _old_largest(free, r._w, r._h)
 		assert_that(r._main).override_failure_message(f).is_equal(main)
-		assert_that(r._reach).override_failure_message(f).is_equal(_old_grow(main, r._w, r._h, int(ceil(Enemy.ai_data().pocket_hero_r / ReachField.CELL)) + 1))
+		assert_that(r._reach).override_failure_message(f).is_equal(_old_grow(main, r._w, r._h, int(ceil(Enemy.ai_data().pocket_hero_r / r._px)) + 1))  # 칸 크기는 지도마다 (큰 지도 32, 지금 전장 16)
 		n += 1
 	assert_int(n).is_greater_equal(4)
 

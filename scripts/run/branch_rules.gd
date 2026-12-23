@@ -20,7 +20,7 @@ static func on_branches(pool: UpgradePool, stacks: Dictionary) -> Array[BranchDe
 	for br in pool.branches:
 		if br == null or br.rule == null or br.rule.effect == null:
 			continue
-		if d.lock_on:
+		if d.lock_on and not CardFree.on:  # 곁 모드: 잠금이 없으니 일반 패 수로 두 갈래 다
 			if br.id == l:
 				out.append(br)
 		elif BranchReward.count(pool, br, stacks) >= d.rule_at:

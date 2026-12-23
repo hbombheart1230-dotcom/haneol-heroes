@@ -17,6 +17,72 @@ static var _pts := PackedVector2Array()
 static var _uvs := PackedVector2Array()
 static var _cols := PackedColorArray()
 static var _idx := PackedInt32Array()
+## 결마다 한 번만 만든 부채 (Vector4(바퀴, 섞기, 시작 몫, 조각 수) → Grain). 그림 자원 수만큼만 는다.
+static var _grains: Dictionary = {}
+
+
+## 부채 하나의 안 변하는 몫 (지름 1, 돌림 0): 꼭짓점·결 위 자리·세모. 틀마다 다시 셈하지 않는다 (12-23 세종 유성 끊김:
+## 별 다섯이 겹치면 틀마다 꼭짓점 칠천 개를 새로 셈해 PC에서 8~10ms).
+class Grain:
+	var segs := 0
+	var rings := 0
+	var pts := PackedVector2Array()  # 고리 q마다 segs + 1개
+	var u := PackedFloat32Array()  # 꼭짓점마다 결 위 자리 (_u)
+	var idx := PackedInt32Array()  # 네모 (q × segs + j)마다 세모 둘
+	var by_ring := false  # 바깥 결: u가 고리마다 하나
+
+	func _init(p_segs: int, p_rings: int, span: float, mix: float, inner: float) -> void:
+		segs = p_segs
+		rings = p_rings
+		by_ring = mix >= 1.0
+		for q in rings + 1:
+			var r := REACH * q / rings
+			for j in segs + 1:
+				var f := float(j) / segs
+				pts.append(Vector2.from_angle(span * f) * r)
+				u.append(BossBrush._u(mix, f, r, inner))
+		var w := segs + 1
+		for q in rings:
+			for j in segs:
+				var v := q * w + j
+				idx.append_array(PackedInt32Array([v, v + w, v + w + 1, v, v + w + 1, v + 1]))
+
+	## 앞끝이 아직 안 닿은 네모는 뺀 세모들.
+	func reached(front: float) -> PackedInt32Array:
+		var w := segs + 1
+		if by_ring:
+			var n := 0
+			while n < rings and u[n * w] < front:
+				n += 1
+			return idx if n == rings else idx.slice(0, n * segs * 6)
+		var out := PackedInt32Array()
+		for q in rings:
+			var n := 0
+			while n < segs and u[q * w + n] < front:  # 한 고리에서 u는 둘레를 따라 커지기만 한다
+				n += 1
+			out.append_array(idx.slice(q * segs * 6, (q * segs + n) * 6))
+		return out
+
+	## 꼭짓점마다 색 (알파 = 앞끝이 지난 만큼).
+	func paint(out: PackedColorArray, col: Color, front: float, band: float) -> void:
+		if by_ring:
+			var row := PackedColorArray()
+			row.resize(segs + 1)
+			for q in rings + 1:
+				row.fill(Color(col.r, col.g, col.b, clampf((front - u[q * (segs + 1)]) / band, 0.0, 1.0)))
+				out.append_array(row)
+			return
+		for v in u:
+			out.append(Color(col.r, col.g, col.b, clampf((front - v) / band, 0.0, 1.0)))
+
+
+static func _grain(segs: int, rings: int, span: float, mix: float, inner: float) -> Grain:
+	var key := Vector4(span, mix, inner, segs)
+	var g: Grain = _grains.get(key)
+	if g == null:
+		g = Grain.new(segs, rings, span, mix, inner)
+		_grains[key] = g
+	return g
 
 
 ## 이 벌의 그림을 붓으로 그리는가.
@@ -28,10 +94,12 @@ static func on(fx: EnemyFxSet) -> bool:
 static func adopt(v: SkillVfxData, fx: EnemyFxSet) -> SkillVfxData:
 	if v == null or not on(fx):
 		return v
-	StrokeReveal.adopt(v, KEY)
+	if not v.at_once:
+		StrokeReveal.adopt(v, KEY)
 	if v.stack:
 		for l in v.stack.layers:
-			StrokeReveal.adopt(l, KEY)
+			if not l.at_once:
+				StrokeReveal.adopt(l, KEY)
 	return v
 
 
@@ -96,36 +164,16 @@ static func fan(ci: RID, tex: Texture2D, d: SkillVfxData, pos: Vector2, size: fl
 	var mix := 1.0 if out else clampf(d.paint_spiral, 0.0, 1.0)  # 0 둘레, 1 바깥, 사이 = 나선
 	var segs := SEGS if not out else 32
 	var rings := OUT_RINGS if mix > 0.0 else 1
-	var reach := size * REACH
-	_pts.resize(0)
-	_uvs.resize(0)
-	_cols.resize(0)
-	for j in segs:
-		var f0 := float(j) / segs
-		var f1 := float(j + 1) / segs
-		if mix <= 0.0 and f0 >= front:
-			break
-		for q in rings:
-			var r0 := reach * q / rings
-			var r1 := reach * (q + 1) / rings
-			var u_in := _u(mix, f0, r0 / size, d.paint_from)
-			if mix > 0.0 and u_in >= front:
-				break
-			var c := [[f0, r0], [f0, r1], [f1, r1], [f0, r0], [f1, r1], [f1, r0]]
-			for p in c:
-				var off := Vector2.from_angle(from + span * float(p[0])) * float(p[1])
-				var u := _u(mix, float(p[0]), float(p[1]) / size, d.paint_from)
-				_pts.append(pos + off)
-				_uvs.append(off.rotated(-rot) / size + Vector2(0.5, 0.5))
-				_cols.append(Color(col.r, col.g, col.b, clampf((front - u) / band, 0.0, 1.0)))
-	if _pts.is_empty():
+	var g := _grain(segs, rings, span, mix, d.paint_from)
+	_idx = g.reached(front)
+	if _idx.is_empty():
 		return
-	if _idx.size() != _pts.size():
-		_idx.resize(_pts.size())
-		for i in _idx.size():
-			_idx[i] = i
-	RenderingServer.canvas_item_add_triangle_array(ci, _idx, _pts, _cols, _uvs, PackedInt32Array(), PackedFloat32Array(),
-		tex.get_rid())
+	_pts = Transform2D(from, Vector2(size, size), 0.0, pos) * g.pts
+	_uvs = Transform2D(from - rot, Vector2(0.5, 0.5)) * g.pts
+	_cols.resize(0)
+	g.paint(_cols, col, front, band)
+	RenderingServer.canvas_item_add_triangle_array(ci, _idx, _pts, _cols, _uvs,
+		PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
 
 ## 결 위 자리 (0 = 먼저, 1 = 나중): 둘레면 각 몫 f, 바깥이면 반지름 몫 r(그림 지름 대비)이 inner → 0.5(그림 끝)로,

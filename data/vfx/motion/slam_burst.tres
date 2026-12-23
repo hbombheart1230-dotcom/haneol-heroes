@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ArtMotionData" format=3]
+
+; 내려찍기 (12-23 메인): 첫 칸에 판정의 75%로 나와 0.1초에 105%까지 확 벌어지고, 바로 바깥으로 튀며 떴다 떨어진다.
+[ext_resource type="Script" path="res://scripts/data/art_motion_data.gd" id="1_m"]
+
+[resource]
+script = ExtResource("1_m")
+from = 0.75
+open = 1.05
+open_time = 0.1
+out = 1.45
+fly = 0.5
+lift = 34.0
+scatter_from = 0.9

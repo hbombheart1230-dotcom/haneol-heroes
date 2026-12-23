@@ -66,6 +66,12 @@ var _announced: int = -1
 
 ## 물결 모드 (무대 데이터 StageTheme.waves). null이면 시간 따라 계속 나오는 지금 방식.
 var waves: WaveRunner
+## 끝없는 싸움 (StageTheme.survival, SurvivalSpawn.setup): 있으면 물결·시간 등장 대신 가상 대기줄. null이면 지금 그대로.
+var survival: SurvivalQueue
+var survival_data: SurvivalData
+var survival_run: SurvivalRounds  # 끝없는 바퀴 (졸병 모음이 없으면 상한 고정·무대 표)
+var survival_scale: SurvivalScale
+var survival_load: SurvivalLoad
 ## 예고 중인 등장 자리 수 (화면 최대에 센다).
 var _warnings: int = 0
 ## 살아 있는 대형 머리들 (FormationSpawn).
@@ -219,7 +225,7 @@ func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra
 	e.target = target
 	e.difficulty_level = difficulty_level
 	e.difficulty_mode = difficulty_mode
-	e.wave_number = waves.index + 1 if waves else 0
+	e.wave_number = waves.number() if waves else 0
 	e.stage_traits = ReadMoves.for_id(stage_traits, d.id)
 	var p := pick_spawn_position(target.global_position) if at == Vector2.INF else at
 	p = bounded(p)
@@ -278,6 +284,8 @@ func finale_playing() -> bool:
 
 ## 물결 모드에서 처치 경험치 배율 (아니면 1).
 func xp_mult() -> float:
+	if waves and waves.phase == WaveRunner.Phase.BOSS and waves.data.boss_xp_mult >= 0.0:
+		return waves.data.boss_xp_mult
 	return waves.data.xp_mult if waves else 1.0
 
 
@@ -327,6 +335,8 @@ func tick(delta: float) -> void:
 	FormationSpawn.tick_all(self, delta)
 	if waves:
 		SpawnWaves.tick(self, delta)  # 물결 모드
+	elif survival:
+		SurvivalSpawn.tick(self, delta)  # 끝없는 싸움 (가상 대기줄)
 	else:
 		SpawnTimed.tick(self, delta)  # 시간 따라 계속 나오는 등장
 

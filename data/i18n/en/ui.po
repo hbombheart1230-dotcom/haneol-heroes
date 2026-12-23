@@ -1415,14 +1415,17 @@ msgstr "Boss rush: Off"
 msgid "가까이서"
 msgstr "Get closer"
 
+msgid "막았다"
+msgstr "Blocked"
+
 msgid "들켰다"
 msgstr "Spotted!"
 
 msgid "움직이지 마라"
 msgstr "Do not move"
 
-msgid "크게 돌아 다리를 묶어라"
-msgstr "Circle wide to bind his legs"
+msgid "빙 돌아 다리를 묶어라"
+msgstr "Circle him to bind his legs"
 
 msgid "남은 도장 %d"
 msgstr "Seals left: %d"
@@ -1474,3 +1477,89 @@ msgstr "To the side already hit"
 
 msgid "접히지 않는 틈으로"
 msgstr "Into the gap"
+
+#: data/runs/foe_hunt.tres
+msgid "정예"
+msgstr "Elites"
+
+#: data/runs/foe_hunt.tres
+msgid "중장"
+msgstr "Captains"
+
+#: data/runs/foe_hunt.tres
+msgid "대장"
+msgstr "Commander"
+
+#: data/runs/foe_hunt.tres
+msgid "%s 바퀴 · %s 적장"
+msgstr "%s Round · %s Foe"
+
+#: data/runs/foe_hunt.tres
+msgid "%s 적장"
+msgstr "%s Foe"
+
+#: data/runs/foe_hunt.tres
+msgid "다음은 %s · 이쪽으로 내닫기"
+msgstr "Next: %s · Dash this way"
+
+#: data/runs/foe_hunt.tres
+msgid "정예 끝"
+msgstr "Elites Down"
+
+#: data/runs/foe_hunt.tres
+msgid "중장 끝"
+msgstr "Captains Down"
+
+#: scripts/ui/wave_track_drawer.gd
+msgid "적장 %d"
+msgstr "Foe %d"
+
+#: data/runs/foe_hunt.tres
+msgid "%d번째"
+msgstr "No. %d"
+
+#: data/runs/foe_hunt.tres
+msgid "%s에서 쓰러짐"
+msgstr "Fell at %s"
+
+msgid "가장 넓음"
+msgstr "Widest"
+
+msgid "익힘"
+msgstr "Learned"
+
+#: scripts/game/boss_no_cards.gd
+msgid "내닫기 한 칸"
+msgstr "+1 dash"
+
+#: scripts/game/boss_no_cards.gd
+msgid "부르기 다시 찼다"
+msgstr "Call ready again"
+
+#: scripts/ui/stage_select_rush.gd
+msgid "패: %s"
+msgstr "Cards: %s"
+
+#: scripts/ui/stage_select_rush.gd
+msgid "싸움 전에"
+msgstr "ask first"
+
+#: scripts/game/rush_path.gd
+msgid "섞어서"
+msgstr "Mixed"
+
+#: scripts/game/rush_path.gd
+msgid "직접 고르기"
+msgstr "Pick myself"
+
+#: scripts/ui/rush_path_ask.gd
+msgid "대장과 바로 싸운다"
+msgstr "Straight to the boss"
+
+#: scripts/ui/rush_path_ask.gd
+msgid "어떤 패로 싸울까?"
+msgstr "Which cards?"
+
+#: scripts/ui/rush_path_ask.gd
+msgid "전장 고르기의 단추로 바꿀 수 있다"
+msgstr "Change it with the button on the stage list"

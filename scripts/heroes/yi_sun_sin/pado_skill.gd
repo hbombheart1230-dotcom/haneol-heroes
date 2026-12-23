@@ -25,6 +25,10 @@ extends SkillDef
 @export_group("갈래 변형 · 물길 따라 (물결 갈래, 카드 개편 4a)")
 ## 남은 물길(YiWaterPath, 해일검기 물길 패)마다 그 길 위 적을 한 번 친다: 피해 = 이 파도격 한 번 총 피해 × 이 비율.
 @export var path_follow_ratio: float = 0.6
+@export_group("긴 물길 · 다시 한 번 (12-23 헛패 고침: 길이 덤 대신)")
+## 0보다 크면 지나간 길을 echo_delay초 뒤 한 번 더 벤다 (피해 = 한 번 총 피해 × 이 비율). 이름에 ratio라 성장 배율이 다시 키우지 않는다.
+@export var echo_ratio: float = 0.0
+@export var echo_delay: float = 0.5
 @export_group("형 · 물길 남김 (사용자 12-13 '추천' 1)")
 ## 0보다 크면 파도격이 지나간 띠에 이 초만큼 물길(YiWaterPath)을 남긴다 — 다음 파도격마다 남은 물길이 다시 친다 (물길 따라).
 @export var leave_path_time: float = 0.0
@@ -71,9 +75,30 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	run.strike()
 	run.hits += YiWaterPath.strike_all(ctx, roundi(damage_per_hit * hit_count * path_follow_ratio),
 		vfx_impact.strip if vfx_impact else null, hit_band_k)
+	if echo_ratio > 0.0:
+		_echo(ctx, a, b)
 	if leave_path_time > 0.0:  # 형 '되짚어 베기': 지금 친 띠를 기억 (이번 타는 위에서 이미 쳤으니 다음 파도격부터)
 		YiWaterPath.leave(ctx, a, b, width, leave_path_time, leave_path_tex)
 	return run
+
+
+## 긴 물길: 지나간 띠를 echo_delay초 뒤 한 번 더 (적마다 한 번, 가벼운 벰). 반환: 예약했는지 (시험).
+func _echo(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
+	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return false
+	var dmg := maxi(roundi(damage_per_hit * hit_count * echo_ratio), 1)
+	var w := width
+	var tex: Texture2D = vfx_impact.strip if vfx_impact else null
+	TickDelay.after(ctx.player, echo_delay, func() -> void:
+		if not (is_instance_valid(ctx.player) and ctx.player.is_inside_tree()):
+			return
+		if tex:
+			YiSwingStroke.strip(ctx, tex, a, b, w * hit_band_k, 0.35, 0.08)  # 되짚어 베기와 같은 한 줄 띠
+		var first := true
+		for en in ctx.enemies_near_segment(a, b, w * 0.5):
+			if ctx.hit(en, dmg, first):
+				first = false)
+	return true
 
 
 ## 마지막 타 물기둥 (pillar_vfx, 비면 그림 없이 흔들림·소리만 — 12-18 '칼질 우선'). 반환: 그림이 솟았는지 (시험).

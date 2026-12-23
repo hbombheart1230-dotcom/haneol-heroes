@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 그림 없음 (12-23): 기술의 맞닿음 칸에 넣으면 벌의 공용 맞닿음 그림을 겹쳐 그리지 않는다.
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+
+[resource]
+script = ExtResource("1_vfx")
+resource_name = "no picture"
+count = 0
+gold_ring = false

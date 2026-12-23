@@ -25,8 +25,8 @@ msgid "뇌진격 · 혼절"
 msgstr "Thunderquake · Daze"
 
 #: data/upgrades/gwanggaeto.tres:description
-msgid "기절 +0.3초"
-msgstr "Stun +0.3s"
+msgid "띄운 시간 +0.3초\n(뜨지 않는 큰 적은 기절 +0.3초)\n맞은 적이 2초간 받는 피해 +15%"
+msgstr "Airtime +0.3s\n(big enemies that stay down: stun +0.3s)\nHit enemies take +15% damage for 2s"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "뇌진격 · 끌어모음"
@@ -105,8 +105,8 @@ msgid "내닫기 충전 시간 -20%"
 msgstr "Dash charge time -20%"
 
 #: data/upgrades/gwanggaeto.tres:description data/upgrades/sejong.tres:description
-msgid "먹 고리가 공격을 한 번 막아 준다\n숨 고르기마다 다시 찬다"
-msgstr "An ink ring blocks one attack\nRefills at every Breather"
+msgid "붓 방패가 공격을 한 번 막아 준다\n숨 고르기마다 다시 찬다"
+msgstr "A brush shield blocks one attack\nRefills at every Breather"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "대검 · 빠른 칼"
@@ -221,16 +221,16 @@ msgid "해시계 · 긴 그림자"
 msgstr "Sundial · Long Shadow"
 
 #: data/upgrades/sejong.tres:description
-msgid "느려짐 +0.5초"
-msgstr "Slow +0.5s"
+msgid "느려짐 +0.5초\n느려진 내내 받는 피해 +10%"
+msgstr "Slow +0.5s\nTakes +10% damage while slowed"
 
 #: data/upgrades/sejong.tres:title
 msgid "해시계 · 짧은 멈춤"
 msgstr "Sundial · Brief Halt"
 
 #: data/upgrades/sejong.tres:description
-msgid "느려진 적이 잠깐 멈춘다"
-msgstr "Slowed enemies freeze briefly"
+msgid "느려진 적이 잠깐 멈추고\n멈춘 뒤 1.5초간 받는 피해 +20%\n(멈추지 않는 큰 적도 같다)"
+msgstr "Slowed enemies freeze briefly\nand take +20% damage for 1.5s after\n(big enemies too)"
 
 #: data/upgrades/sejong.tres:title
 msgid "문자탄 · 빠른 글자"
@@ -297,8 +297,8 @@ msgid "풀벌레 · 오래 사는 벌레"
 msgstr "Insects · Long-Lived"
 
 #: data/upgrades/shin_saimdang.tres:description
-msgid "풀벌레가 1.5초 더 머문다"
-msgstr "Insects stay 1.5s longer"
+msgid "풀벌레가 두 입 더 물고, 더 아프게\n(무는 힘 +25%, 대장에게도, 1.5초 더 머문다)"
+msgstr "Insects bite twice more, and harder\n(+25% bite damage, bosses too, stay 1.5s longer)"
 
 #: data/upgrades/shin_saimdang.tres:title
 msgid "풀벌레 · 한 입 더"
@@ -429,8 +429,8 @@ msgid "해룡참 · 겹물결"
 msgstr "Dragon Cleave · Twin Wave"
 
 #: data/upgrades/yi_sun_sin.tres:description
-msgid "같은 자리를 한 번 더 벤다"
-msgstr "Slashes the same spot once more"
+msgid "뒤따르는 물결이 한 번 더 벤다\n(피해 절반)"
+msgstr "A following wave slashes once more\n(half damage)"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "해룡참 · 날려 보냄"
@@ -449,8 +449,8 @@ msgid "파도격 · 긴 물길"
 msgstr "Tide Strike · Long Current"
 
 #: data/upgrades/yi_sun_sin.tres:description
-msgid "길이 +25%, 폭 +15%"
-msgstr "Length +25%, width +15%"
+msgid "길이 +10%, 폭 +15%\n지나간 길을 곧 한 번 더 약하게 벤다"
+msgstr "Length +10%, width +15%\nCuts the path again soon, lightly"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "칼바람 · 넓은 바람"
@@ -884,8 +884,8 @@ msgid "덧막기"
 msgstr "Extra Block"
 
 #: data/upgrades/filler_cards.tres:description
-msgid "먹 고리 막기를 2번 더 두른다\n다음 숨 고르기까지"
-msgstr "2 more ink-ring blocks\nUntil the next Breather"
+msgid "붓 방패를 2개 더 세운다\n다음 숨 고르기까지"
+msgstr "2 more brush shields\nUntil the next Breather"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "벽력돌파 · 벼락 길"

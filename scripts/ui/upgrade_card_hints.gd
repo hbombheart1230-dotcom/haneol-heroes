@@ -119,7 +119,7 @@ static func rule_line(u: UpgradeDef, pool: UpgradePool) -> String:
 	if t == null or t.line == "":
 		return ""
 	var pair := [Loc.t(br.rule.title), Loc.t(t.line)]
-	return Loc.t("%s · %s") % pair if BranchRules.is_on(br) else Loc.t("잠기면 %s · %s") % pair
+	return Loc.t("%s · %s") % pair if BranchRules.is_on(br) or CardFree.on else Loc.t("잠기면 %s · %s") % pair  # 곁 모드: 잠금이 없다
 
 
 ## 짝의 한쪽인데 상대 패를 아직 하나도 못 가졌을 때 (짝이 맞는 패·이미 맞은 짝은 아님).
@@ -147,7 +147,7 @@ static func major_numbers(u: UpgradeDef) -> PackedStringArray:
 
 ## 형 (FormPick): "고르면 <같은 기술 다른 형> 닫힘". 형 규칙을 끄면 빈 줄.
 static func form_line(u: UpgradeDef, pool: UpgradePool) -> String:
-	if u == null or u.form_of == &"" or not UpgradeFormsData.get_default().forms_on:
+	if u == null or u.form_of == &"" or not UpgradeFormsData.get_default().forms_on or CardFree.on:  # 곁 모드: 형이 닫히지 않는다
 		return ""
 	var names := PackedStringArray()
 	for o in FormPick.siblings(pool, u):

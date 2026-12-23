@@ -86,6 +86,7 @@ func open(h: HeroData, p: CampaignProgress, all_heroes: Array[HeroData] = []) ->
 				break
 	show()
 	queue_redraw()
+	StageSelectSide.on_open(self)
 
 
 func is_open() -> bool:
@@ -141,7 +142,7 @@ func _refresh_seals() -> void:
 func card_rect(i: int) -> Rect2:
 	var vp := _vp()
 	var n := maxi(slot_count(), 1)
-	var top := vp.y - 190.0 - n * CARD_H - (n - 1) * GAP
+	var top := vp.y - 190.0 - StageSelectSide.lift() - n * CARD_H - (n - 1) * GAP  # 곁 모드 단추 줄만큼 위로
 	return Rect2(24, top + i * (CARD_H + GAP), vp.x - 48, CARD_H)
 
 
@@ -180,8 +181,10 @@ func what_at(pos: Vector2) -> int:
 		return -1
 	if DifficultyPick.rect(_vp()).has_point(pos):
 		return -4
-	if StageSelectRush.shown() and StageSelectRush.rect(_vp()).has_point(pos):
-		return -5  # 대장 바로 (시험판)
+	if StageSelectRush.what_at(pos, _vp(), not expedition) != -99:
+		return StageSelectRush.what_at(pos, _vp(), not expedition)  # 대장 바로 -5, 그 패의 길 -7 (시험판)
+	if StageSelectSide.shown(self) and StageSelectSide.rect(_vp()).has_point(pos):
+		return StageSelectSide.WHAT
 	if expedition_rect().has_point(pos) and not expedition:
 		return -2
 	if expedition and (head_rect().has_point(pos) or next_rect().has_point(pos)):
@@ -197,6 +200,8 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 		return purchase_panel.handle_touch(index, pos, pressed)
 	if scroll and scroll.visible:
 		return scroll.handle_touch(pressed)
+	if StageSelectSide.busy(self):
+		return StageSelectSide.panel(self).handle_touch(pos, pressed)
 	if pressed:
 		_press_index = index
 		_press_what = what_at(pos)
@@ -260,6 +265,12 @@ func press(w: int) -> bool:
 			return true
 		-5:
 			StageSelectRush.press()
+			return true
+		-7:
+			StageSelectRush.press_path()
+			return true
+		StageSelectSide.WHAT:
+			StageSelectSide.press(self)
 			return true
 		-3:
 			view_hero = others[(others.find(view_hero) + 1) % others.size()]
@@ -325,7 +336,7 @@ func _draw() -> void:
 	var vp := _vp()
 	DifficultyLook.backdrop(self, vp, DifficultyLook.of_level(DifficultyList.get_default().level_of(
 		DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, view_hero, progress))))  # 난이도마다 바탕 (12-08)
-	_draw_head()
+	StageSelectHead.draw(self)
 	if PurchaseLockTest.on():  # 시험판 출시판처럼 표시
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 30), ReleaseLookMode.badge(), 18, Color(UiStyle.PAPER, 0.6), vp.x, Color(0, 0, 0, 0.6), 3)
 	var top := card_rect(0).position.y
@@ -343,28 +354,12 @@ func _draw() -> void:
 			seal_of(i), _press_what == -10 - i, DifficultyLook.stamp_ink(DifficultyLook.of_level(shown_level(i))), shown_level(i))
 	StageCardLowered.draw_cards(self, self)
 	StageSelectExpedition.draw(self)
+	StageSelectSide.draw(self, vp)
 	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4, hero, view_hero, progress)
-	StageSelectRush.draw(self, vp, _press_what == -5)
+	StageSelectRush.draw(self, vp, _press_what, hero, not expedition)
 	if _notice_left > 0.0:
 		var a := clampf(_notice_left, 0.0, 1.0)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 24), notice, 24, Color(UiStyle.PAPER, a), vp.x)
-
-
-func _draw_head() -> void:
-	var h := view_hero if expedition else hero
-	draw_circle(HEAD, HEAD_R + 8.0, UiStyle.LACQUER)
-	if h.portrait:
-		if _head_pts.is_empty():
-			_build_head()
-		draw_circle(HEAD, HEAD_R, h.body_color.darkened(0.55))
-		draw_polygon(_head_pts, PackedColorArray([Color.WHITE]), _head_uvs, h.portrait)
-	draw_arc(HEAD, HEAD_R + 8.0, 0.0, TAU, 48, UiStyle.GOLD, 2.5)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(184, 140), h.display_name, 58, UiStyle.GOLD, -1)
-	if expedition:
-		UiStyle.button(self, next_rect(), "▶ 다음 영웅의 전장", NEXT_PX, _press_what == -3)
-	else:
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(188, 178), growth_line(), 22, Color(UiStyle.PAPER, 0.8), -1, Color(0, 0, 0, 0.6), 3)
-	UiStyle.button(self, change_rect(), change_label(), CHANGE_PX)
 
 
 ## 아래 줄 왼쪽 단추 글: 영웅 고르기 화면으로 (원정 보기에서는 내 전장으로).
@@ -377,13 +372,6 @@ func growth_line() -> String:
 	if _growth == null:
 		_growth = HeroGrowth.load_default()
 	return _growth.line(HeroGrowth.points(GameSettings.hero_cleared, hero.id)) if hero else ""
-
-
-func _build_head() -> void:
-	for i in 40:
-		var d := Vector2.from_angle(TAU * i / 40.0)
-		_head_pts.append(HEAD + d * HEAD_R)
-		_head_uvs.append(Vector2(0.5, 0.5) + d * 0.5)
 
 
 ## 지금 누르고 있는 곳 (StageSelect.press 번호, 없으면 -99): 나눈 그리기가 눌림 모양에 쓴다.

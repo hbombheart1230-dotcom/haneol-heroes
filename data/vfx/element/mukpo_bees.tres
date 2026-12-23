@@ -9,6 +9,7 @@
 ; 색 = 먹 + 탁한 호박·황토 (#0E0C09~#E8D6A0) — 보라·빨강 없음. 12-22 Codex 1회: +0.3초 사라질 때 흙 튐 → 벌 안 알파를 꽉 채워 통째로 사라지게, 몸·날개 밝게(검은 줄 대비).
 ; 정예·중장 (12-22): 원소 없는 사임당 장 정예·중장 벌(garden_fx·garden_mid_fx, stage_element)이 이 판 무대 원소로 이 벌을 빌린다 — 정원 아틀라스 조각(초승달·터짐·띠·착지 기운)을 벌 할퀴기·벌 흩어짐·벌 띠·벌 흩어짐으로. 대장은 이 조각을 안 쓰니 대장 그대로. 등급은 틀(정예 1·중장 2, 어려움 +1)이 낮춘다.
 
+[ext_resource type="Script" path="res://scripts/data/art_trim_data.gd" id="5_trim"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_bees.tres" id="r_move"]
 [ext_resource type="Resource" path="res://data/vfx/element/mukpo_bee_stream.tres" id="bee_stream"]
@@ -138,8 +139,16 @@ draw_on = 0.18
 hold = 0.12
 dry = 0.05
 
+[sub_resource type="Resource" id="Trim"]
+script = ExtResource("5_trim")
+soft_px = 60.0
+powder = Color(1, 0.86, 0.5, 0.4)
+moves = PackedStringArray("tail_swipe")
+
 [resource]
 script = ExtResource("1_set")
+; 꼬리 휘두르기만 손질 (12-23). 앞발 할퀴기는 그대로.
+trim = SubResource("Trim")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.93, 0.68, 0.22, 1)
 element = &"bees"
