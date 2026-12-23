@@ -31,6 +31,7 @@ func _rig(cap: int = 4) -> SurvivalData:
 	var d := SurvivalData.new()
 	d.cap = cap
 	d.spawn_per_tick = 2
+	d.pack_max = 0  # 이 묶음은 하나씩 나오는 옛 길 (무리는 test_survival_packs)
 	SurvivalSpawn.setup(sp, d, 77)
 	return d
 

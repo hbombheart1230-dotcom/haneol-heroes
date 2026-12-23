@@ -50,6 +50,8 @@ const PATH := "res://data/feel/skill_growth.tres"
 ## 긴 것(파도격 등)의 길이는 이 값까지. 0이면 끔.
 @export var free_length_cap: float = 700.0
 @export var free_length_props: PackedStringArray = PackedStringArray(["length"])
+## 그림 띠의 끝 이만큼(px)을 옅게 (화면 안에서 끝나는 띠가 네모로 잘려 보이지 않게, StripTip). 0이면 끔.
+@export var free_tip_fade: float = 60.0
 
 @export_group("발동 연출")
 ## 발동 순간 화면 흔들림 (단계별, 0이면 없음).

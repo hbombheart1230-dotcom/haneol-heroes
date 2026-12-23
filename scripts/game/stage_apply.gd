@@ -56,6 +56,7 @@ static func stage(m, st: StageTheme) -> void:
 	difficulty(m, st)
 	SurvivalSpawn.setup(m.spawner, st.survival, BossDraw.seed_of(m))  # 끝없는 싸움 (없으면 끔 = 지금 그대로)
 	CardFree.on = SideMode.of(m) != &""  # 곁 모드 판만 패 가림 없음 (보통 전장은 늘 끔)
+	StripTip.px = SkillGrowthData.get_default().free_tip_fade if CardFree.on else 0.0
 	_levels(m, st)
 	EnemySprite3D.warm(_live_candidates(st))  # 3D 적 모델은 판 시작에 뒤에서 읽어 둔다 (우두머리 등장 멈칫 없게)
 	if m.spawner:

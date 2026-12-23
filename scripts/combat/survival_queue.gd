@@ -19,6 +19,11 @@ var frame_spawns: int = 0
 var frame_spawn_us: int = 0
 var frame_recalls: int = 0
 
+## 지금 나오는 무리: 남은 수, 방향 (라디안), 가장자리 밖 거리 비율.
+var pack_left: int = 0
+var pack_angle: float = 0.0
+var pack_frac: float = 0.0
+
 var _rng := RandomNumberGenerator.new()
 var _back: Array = []  # [[EnemyData, 체력], ...] 되돌린 졸병 (먼저 나온다)
 
@@ -78,6 +83,23 @@ func angle() -> float:
 
 func frac() -> float:
 	return _rng.randf()
+
+
+## 다음 무리의 크기 (lo~hi)를 정하고 새 방향을 잡는다.
+func start_pack(lo: int, hi: int) -> void:
+	pack_left = _rng.randi_range(mini(lo, hi), maxi(lo, hi))
+	pack_angle = angle()
+	pack_frac = frac()
+
+
+## 다음 무리가 몇일지 미리 (빈자리가 그만큼 나야 나온다): 씨앗을 쓰지 않게 작은 쪽으로.
+static func pack_need(lo: int, hi: int) -> int:
+	return maxi(mini(lo, hi), 1)
+
+
+## 무리 안 흩어짐 (반지름 r 안의 점).
+func scatter(r: float) -> Vector2:
+	return Vector2.from_angle(_rng.randf() * TAU) * r * sqrt(_rng.randf())
 
 
 func on_spawned(us: int) -> void:

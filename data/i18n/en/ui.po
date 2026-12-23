@@ -1468,3 +1468,9 @@ msgstr "To the side already hit"
 
 msgid "접히지 않는 틈으로"
 msgstr "Into the gap"
+
+msgid "가장 넓음"
+msgstr "Widest"
+
+msgid "익힘"
+msgstr "Learned"
