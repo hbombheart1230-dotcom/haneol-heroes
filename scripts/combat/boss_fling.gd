@@ -4,8 +4,8 @@ extends RefCounted
 ## 날아가는 동안 걷지는 못하고, 내닫기 한 번이면 그 자리에서 바로 서며 (그 쪽으로 내달음) 대장이 비틀거린다. 쓰러짐·기절·벽 튕김 없음 — 막히면 거기서 끝.
 ## 처음 빠르고 끝에서 느려진다. 빠져나올 내닫기 한 칸은 늘 있다.
 
-const HOLD := 0.05  ## 매 틱 다시 거는 값이 남는 시간 (걸 이가 없으면 저절로 풀림)
-const STUCK := 3  ## 이만큼 잇달아 막히면 벽
+const HOLD := 0.05  ## 매 틱 다시 거는 값이 남는 시간 — 조정값이 아니라 걸 이가 사라지면 풀리는 안전 장치 (BossTether.HOLD와 같음)
+const STUCK := 3  ## 이만큼 잇달아 막혀야 벽 — 소품을 스치는 한두 틱을 거르는 문턱 (HeroBlast.BLOCKED_MAX와 같음)
 
 var d: BossDebuffData
 var way := Vector2.DOWN

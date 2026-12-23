@@ -95,13 +95,14 @@ func test_numbers() -> void:
 
 ## 예고의 몸: 세 번, 갈수록 깊고 짧게, 끝 0.15초는 꽉 눌린 채 멈춤. 친 뒤 두 번 출렁이고, 뚝 바뀌는 칸이 없다 (1/60초마다).
 func test_the_body_presses_three_times_holds_and_springs() -> void:
+	var d := (load(FROG) as EnemyData).boss_feel.frenzy_skill.attack.debuff
 	for total: float in [1.2, 1.5]:
 		var lows: Array[Vector2] = []
 		var before := 0.0
 		var rising := false
 		var n := roundi(total * 60.0)
 		for i in n + 1:
-			var s := BossFlingView.squeeze(float(i) / n, total)
+			var s := BossFlingView.squeeze(float(i) / n, total, d)
 			assert_float(absf(s - before)).override_failure_message("%.1f 칸 %d" % [total, i]).is_less(0.16)
 			if s < before - 0.0001 and not rising:
 				lows.append(Vector2(float(i) / n * total, before))
@@ -109,22 +110,22 @@ func test_the_body_presses_three_times_holds_and_springs() -> void:
 			elif s > before + 0.0001:
 				rising = false
 			before = s
-			if float(i) / n * total >= total - BossFlingView.HOLD:
+			if float(i) / n * total >= total - d.press_hold:
 				assert_float(s).is_greater(0.99)
 		assert_int(lows.size()).is_equal(2)  # 되오르는 골 둘 + 마지막 멈춤
 		assert_float(lows[0].y).is_less(lows[1].y)
 		assert_float(lows[1].x - lows[0].x).is_less(lows[0].x * 1.8)
-		assert_int(BossFlingView.presses(0.05, total)).is_equal(0)
-		assert_int(BossFlingView.presses(1.0, total)).is_equal(3)
-	assert_float(BossFlingView.spring(0.0)).is_equal_approx(-1.0, 0.001)  # 멈춤에서 그대로 이어진다
-	assert_float(BossFlingView.spring(BossFlingView.LIFE)).is_equal_approx(0.0, 0.01)
+		assert_int(BossFlingView.presses(0.05, total, d)).is_equal(0)
+		assert_int(BossFlingView.presses(1.0, total, d)).is_equal(3)
+	assert_float(BossFlingView.spring(0.0, d)).is_equal_approx(-1.0, 0.001)  # 멈춤에서 그대로 이어진다
+	assert_float(BossFlingView.spring(d.spring_time, d)).is_equal_approx(0.0, 0.01)
 	var turns := 0
-	var was := BossFlingView.spring(0.08)
+	var was := BossFlingView.spring(0.08, d)
 	for i in range(1, 44):
-		var v := BossFlingView.spring(0.08 + i / 60.0)
+		var v := BossFlingView.spring(0.08 + i / 60.0, d)
 		assert_float(absf(v - was)).is_less(0.4)
 		if signf(v) != signf(was) and absf(v - was) > 0.02:
 			turns += 1
 		was = v
 	assert_int(turns).is_greater_equal(3)  # 두 번 출렁
-	assert_float(BossFlingView.shape(-1.0).y).is_less(0.75)
+	assert_float(BossFlingView.shape(-1.0, d).y).is_less(0.75)
