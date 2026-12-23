@@ -13,11 +13,17 @@ const FRAMES := {
 	"res://data/combat/boss_frame_galohan.tres": PilsalRange.Kind.LANE,  # 갈로한 말 떼
 	"res://data/combat/boss_frame_cc_frog.tres": PilsalRange.Kind.POCKET,  # 오이당 곁
 	"res://data/combat/boss_frame_soda.tres": PilsalRange.Kind.FAN,  # 소다 등 뒤
+	"res://data/combat/boss_frame_murongxi.tres": PilsalRange.Kind.PAIR,  # 모용희 잔잔한 자리 둘
+	"res://data/combat/boss_frame_limanju.tres": PilsalRange.Kind.RAYS,  # 이만주 얼음 금 셋
+	"res://data/combat/frame_silla.tres": PilsalRange.Kind.TWICE,  # 오시와케 두 번 오는 화살 비
+	"res://data/combat/boss_frame_mukpodo_squirrel.tres": PilsalRange.Kind.FOLD,  # 묵포공 화폭 접기
 }
+const BARE := ["murongxi", "limanju", "frame_silla", "mukpodo"]  # 치는 그림은 새 도구가 나오면 (메인 12-23)
 ## 모양마다 빗나가도 되는 각 (내닫기만 · 이어 걸으면): 나갈 틈의 넓이가 다르다.
 const CROOKED := {
 	PilsalRange.Kind.HALF: Vector2(30, 30), PilsalRange.Kind.LANE: Vector2(30, 30), PilsalRange.Kind.CROSS: Vector2(8, 20),
 	PilsalRange.Kind.POCKET: Vector2(20, 24), PilsalRange.Kind.FAN: Vector2(25, 40),
+	PilsalRange.Kind.PAIR: Vector2(20, 22), PilsalRange.Kind.RAYS: Vector2(15, 25), PilsalRange.Kind.TWICE: Vector2(30, 30), PilsalRange.Kind.FOLD: Vector2(30, 30),
 }
 
 
@@ -90,6 +96,8 @@ func test_drawn_shape_is_the_hit_shape() -> void:
 func test_strokes_stay_in_the_danger() -> void:
 	for path: String in FRAMES:
 		var f := load(path) as BossFrameData
+		if BARE.any(func(b: String) -> bool: return path.contains(b)):
+			continue
 		assert_object(f.pilsal_blow_stroke).override_failure_message(path).is_not_null()
 		assert_object(f.pilsal_blow_stroke.body_tex).is_not_null()
 		for deg in range(0, 360, 45):
@@ -207,6 +215,48 @@ func test_hopping_bosses_land_with_the_lock() -> void:
 		assert_vector(e.global_position).override_failure_message(id).is_equal_approx(PilsalHop.goal(e, f), Vector2.ONE)
 		assert_float(EnemyLeap.lift(e)).is_equal(0.0)
 		PilsalRange.clear(e)
+	EnemyAttack.clock = Callable()
+
+
+## 두 번 떨어지는 필살: 굳고 0.35초 뒤 살 곳 쪽에 먼저 (거기 있으면 약하게 다침), 그 뒤로는 살고, 칠 때는 영웅 쪽 반이 맞는다.
+func test_first_fall_then_that_side_is_safe() -> void:
+	var now := [10.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/gwanggaeto.tres")
+	add_child(p)
+	p.set_physics_process(false)
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	sp.target = p
+	add_child(sp)
+	sp.set_physics_process(false)
+	var e := sp.spawn_at(load("res://data/enemies/silla_relief_chief.tres"), Vector2(0, -150))
+	e.set_physics_process(false)
+	for early: bool in [false, true]:
+		p.global_position = Vector2.ZERO
+		p.health.current = p.health.max
+		PilsalRange.start(e)
+		PilsalRange.lock_now(e)
+		var out := (e.get_meta(PilsalRange.OUTS) as PackedVector2Array)[0] * 1.3
+		if early:
+			p.global_position = out
+		for i in 26:
+			now[0] += 1.0 / 60.0
+			PilsalRange.tick(e)
+		assert_bool(e.has_meta(PilsalRange.FELL)).is_true()
+		assert_int(p.health.current).is_equal(p.health.max) if not early else assert_int(p.health.current).is_less(p.health.max)
+		assert_bool(PilsalRange.hits(e, p)).is_equal(not early)
+		p.global_position = out
+		var hp := p.health.current
+		PilsalRange.tick(e)
+		assert_int(p.health.current).is_equal(hp)
+		assert_bool(PilsalRange.hits(e, p)).is_false()
+		PilsalRange.clear(e)
+		assert_bool(e.has_meta(PilsalRange.FELL)).is_false()
 	EnemyAttack.clock = Callable()
 
 

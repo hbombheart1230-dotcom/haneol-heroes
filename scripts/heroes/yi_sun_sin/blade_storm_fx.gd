@@ -5,20 +5,26 @@ extends RefCounted
 
 
 ## 칼질 동안 몸이 부채 안을 번쩍이며 벤다 (BodyMotion.blink, 멈칫 없이 — 큰 멈춤은 첫 칼·마지막 칼만).
-static func body(ctx: SkillContext, s: BladeStormSkill, dir: Vector2, total: float) -> void:
+## live: 거짓이면 영웅 몸은 그만 번쩍인다 (떠남 → 그림자 YiStormShadow가 이어 벤다).
+static func body(ctx: SkillContext, s: BladeStormSkill, dir: Vector2, total: float, live := Callable()) -> void:
 	var m := s.look.body_motion if s.look else null
 	if m == null or ctx.player == null or m.blink_step <= 0.0:
 		return
-	var half := deg_to_rad(s.cone_deg) * 0.35
-	var dirs: Array[Vector2] = []
-	for k in maxi(floori(total / m.blink_step), 1):
-		dirs.append(dir if s.look and s.look.flurry else dir.rotated([-half, half, 0.0][k % 3]))  # 환영검무식: 앞만 보고 제자리
 	if s.look:
 		StageLookFx.play_growth(s.look.accents, s.vfx_level, ctx.player.global_position, dir, s.radius)
 	var keep := s.body_motion
 	s.body_motion = m
-	BodyMotion.blink(ctx.player, s, dirs, false)
+	BodyMotion.blink(ctx.player, s, body_dirs(s, m, dir, total), false, live)
 	s.body_motion = keep
+
+
+## 칼질 동안 몸이 번쩍일 쪽들 (blink_step초마다 하나, 영웅·그림자 공통).
+static func body_dirs(s: BladeStormSkill, m: BodyMotionData, dir: Vector2, total: float) -> Array[Vector2]:
+	var half := deg_to_rad(s.cone_deg) * 0.35
+	var dirs: Array[Vector2] = []
+	for k in maxi(floori(total / m.blink_step), 1):
+		dirs.append(dir if s.look and s.look.flurry else dir.rotated([-half, half, 0.0][k % 3]))  # 환영검무식: 앞만 보고 제자리
+	return dirs
 
 
 ## 잔 칼에 맞은 적 하나: tick_every 칼마다, 그 칼의 첫 적에게만 접점 섬광·퍽 (SkillMultiHit). 맞은 적마다 찍으면

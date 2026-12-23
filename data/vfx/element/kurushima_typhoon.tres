@@ -12,12 +12,12 @@
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rainband.png" id="t_rain"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rainband_c.png" id="t_rain"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_whirl.png" id="t_vortex"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_cannon.png" id="t_cannon"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookband.png" id="t_hook"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_spray.png" id="t_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/sea_stroke.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookbite.png" id="t_bite"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/geyser.png" id="o_geyser"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/atlas_sea.png" id="o_sea"]
@@ -193,6 +193,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.2, 0.58, 0.46, 1)
 element = &"typhoon"
 cone = SubResource("Cone")
 pull = SubResource("Hook")

@@ -31,8 +31,10 @@ extends SkillDef
 @export var final_launch: float = 0.0  # 0보다 크면 넉백 대신 날리기 px (ComboSteps.push_out은 둘 중 하나)
 ## 잔 칼에 맞은 적을 묶는 시간 = 칼 간격 × 이 값 (Enemy.stun: 우두머리는 무력화 게이지, 정예는 거듭 짧게 — EnemyStatus).
 @export var hold_gaps: float = 2.5
-## 칼질 동안 무적·제자리 (마지막 칼 뒤 이만큼 더).
+## 칼질 동안 무적·제자리 (마지막 칼 뒤 이만큼 더). 도중에 떠나면 둘 다 끝난다.
 @export var invuln_tail: float = 0.1
+## 시전 뒤 새로 이만큼(이동 입력 길이 0~1) 넘게 움직이면 영웅은 떠나고 그림자가 이어 벤다 (YiStormRun, 사용자 12-23). 0이면 끔.
+@export var leave_input: float = 0.1
 ## 큰 변형 · 세 갈래 / 4단계 '하나 더': 끝 해일을 양옆으로 더 (쌍으로 퍼짐). 더한 해일만 피해 (총 피해 비교는 한 줄기 기준).
 @export var extra_waves: int = 0
 @export var spread_degrees: float = 24.0
@@ -66,13 +68,12 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var dmg := charge_scaling.damage_at(min_damage, max_damage, c) if charge_scaling else roundi(lerpf(min_damage, max_damage, c))
 	var small := maxi(roundi(dmg * (1.0 - final_share) / float(n - 1)), 1)
 	var last := maxi(dmg - small * (n - 1), 1)
-	ctx.player.grant_invulnerability(total + invuln_tail)
-	ctx.player.stand_left = maxf(ctx.player.stand_left, total + invuln_tail)
+	var run := YiStormRun.begin(ctx, self, center, dir, total)  # 무적·제자리, 도중에 떠나면 그림자
 	ctx.player.facing = dir
 	_swing = YiSwingStroke.on()  # 사임당 방식 시제품 (12-18): 정리판 그림 그대로, 칼질 박자대로 그어지며 자람
 	var flurry := look != null and look.flurry
 	var at := cut_times(n, total)
-	BladeStormFx.body(ctx, self, dir, total)
+	BladeStormFx.body(ctx, self, dir, total, func() -> bool: return not run.left)
 	if _swing:  # 12-20 사임당식 전부: 칼줄마다 판정 순간이 정점이 되게 미리 그어지기 시작 (0.24초, 여러 칼이 겹쳐 그어짐)
 		for k in n - 1:
 			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k])
@@ -86,8 +87,6 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		var cone := ctx.enemies_in_radius(center, radius * 1.1).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position))
 		play_beats(center, dir, radius, func(p: float) -> Vector2: return center + dir * lerpf(30.0, radius, p),
 			FxBeatPlay.hits_of(cone, 0.0))
-	var run := StormRun.new()
-	run.player = ctx.player
 	run.hits = _cut(ctx, center, dir, 0, n, gap, small)
 	run.announce_hits = run.hits  # 누르는 순간 알림 (예전 instant와 같이), 끝날 때 다시 알리지 않는다
 	for i in range(1, n):
@@ -97,34 +96,10 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 				return
 			if kk == n - 1:
 				_final(ctx, center, dir, last, c)
-				run.finished = true
+				run.done()
 			else:
 				run.hits += _cut(ctx, center, dir, kk, n, gap, small))
 	return run
-
-
-## 칼질 진행 (늦은 칼은 영웅 아래 TickDelay가 친다): 구역 넘기 전 (ZoneHop → SkillCaster.cancel_runs) 그만두면
-## 남은 칼·마지막 칼·끝 해일을 버리고 제자리 묶임도 푼다 (Codex 19.0: 넘은 뒤 새 구역에서 치지 않게).
-class StormRun extends SkillRun:
-	var player: Player
-
-	func cancel() -> bool:
-		if finished:
-			return false
-		finished = true
-		cancelled = true
-		_release()
-		return true
-
-	func tick(_delta: float) -> bool:
-		if not finished and (not is_instance_valid(player) or player.is_dead()):
-			finished = true
-			_release()  # 쓰러지면 제자리 묶임도 푼다 (Codex 19.0 둘째: 죽은 동안 묶임이 남아 다음 판·되살리기에 묶인 채 시작)
-		return finished
-
-	func _release() -> void:
-		if is_instance_valid(player):
-			player.stand_left = 0.0
 
 
 ## 충전 c의 칼 수 (첫 칼 + 잔 칼 + 마지막 큰 칼).

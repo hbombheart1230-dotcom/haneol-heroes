@@ -128,8 +128,8 @@ func test_art_colours_and_hollow_centres() -> void:
 						hue += c.h * 360.0
 						tinted += 1
 			assert_int(bad).override_failure_message("%s/%s" % [b, n]).is_equal(0)
-			if b == "limanju" and tinted > 0:  # 흙빛 갈색: 금색(44°)으로 가지 않음
-				assert_float(hue / tinted).override_failure_message(n).is_less(32.0)
+			if b == "limanju" and tinted > 0 and n != "hounds":  # 푸른 얼음 (12-23 사용자 '다 너무 시커멓지 않니', 사냥개는 제 털빛)
+				assert_float(hue / tinted).override_failure_message(n).is_between(170.0, 215.0)
 			if HOLLOW.has(n):
 				assert_float(img.get_pixel(48, 48).a).override_failure_message("%s/%s" % [b, n]).is_less(0.05)
 

@@ -1450,3 +1450,15 @@ msgstr "Dash behind him"
 
 msgid "개구리 곁으로"
 msgstr "Get close to the frog"
+
+msgid "잔잔한 곳으로"
+msgstr "Into the calm"
+
+msgid "금 사이로"
+msgstr "Between the cracks"
+
+msgid "먼저 떨어진 쪽으로"
+msgstr "To the side already hit"
+
+msgid "접히지 않는 틈으로"
+msgstr "Into the gap"

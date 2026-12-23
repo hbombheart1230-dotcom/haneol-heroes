@@ -5,14 +5,15 @@ extends RefCounted
 ## 굳을 때 영웅에서 가장 가까운 범위 끝까지 exit px — 걸어서는 못 나가고 내닫기 한 번이면 나가게 (넷 다, 셈은 boss_pilsal_plan_12-17.md):
 ## 반응 0.25초·굳은 뒤 0.8초 → 걸어서 최대 216 (순신) < 280 < 내닫기 최소 340 (광개토).
 ## 모양 (BossFrameData.pilsal_range_kind): 1 원 (영웅 둘레) · 2 돌진 띠 (우두머리→영웅 줄을 따라 긴 띠, 옆으로 나감) ·
-## 3 쓸기 띠 (그 줄을 가로지르는 띠, 앞뒤로 나감) · 4 반쪽 · 5 엇갈린 두 줄 · 6 가로지르는 띠 · 7 한 자리만 삶 · 8 등 뒤만 삶 (12-23, 셈은 PilsalShape).
+## 3 쓸기 띠 (그 줄을 가로지르는 띠, 앞뒤로 나감) · 4 반쪽 · 5 엇갈린 두 줄 · 6 가로지르는 띠 · 7 한 자리만 삶 · 8 등 뒤만 삶 · 9 두 자리만 삶 · 10 금 셋 · 11 두 번 떨어짐 · 12 접힘 (12-23, 셈은 PilsalShape).
 
-enum Kind { NONE, CIRCLE, CHARGE, SWEEP, HALF, CROSS, LANE, POCKET, FAN }
+enum Kind { NONE, CIRCLE, CHARGE, SWEEP, HALF, CROSS, LANE, POCKET, FAN, PAIR, RAYS, TWICE, FOLD }
 
 const CENTER := &"pilsal_range_center"
 const DIR := &"pilsal_range_dir"
 ## 새 모양 (PilsalShape): 살 곳 끝까지 (좁은 곳에서는 틀 값보다 짧다) · 트인 살 곳들 (영웅에서 벡터, 예고 화살·봇이 봄).
 const EXIT := &"pilsal_range_exit"
+const FELL := &"pilsal_range_fell"  # 11: 살 곳 쪽에 먼저 떨어졌다 (이제 거기가 산다)
 const OUTS := &"pilsal_range_outs"
 const LOCK_AT := &"pilsal_range_lock_at"
 const LOCKED := &"pilsal_range_locked"
@@ -118,6 +119,7 @@ static func tick(e: Enemy) -> void:
 	_countdown(e)
 	if e.has_meta(LOCKED):
 		PilsalHop.tick(e)  # 늦은 타: 바로 굳었으면 마저 뛴다
+		_first_fall(e)
 		return
 	var p := MetaRef.valid(e.target) as Player
 	if p:
@@ -136,6 +138,20 @@ static func tick(e: Enemy) -> void:
 			Feedback.instance.play(&"gugak_buk", 0.0, 1.1)  # 굳음: 북 한 번 (지금 내달아라)
 		var word := PilsalCounterAnswer.lock_text(e)
 		BigBeatCueView.stagger(e, word, 0.8, 84 if word.length() < 6 else PilsalCounterAnswer.LONG_PX, 0.2)  # 12-17 검토 둘 다: 굳을 때 무엇을 할지 글로 (빨강 아님)
+
+
+## 두 번 떨어지는 필살 (11, 오시와케): 굳고 pilsal_range_first초 뒤 살 곳 쪽에 먼저 떨어진다. 그때 거기 있으면 다치고 (끝타보다 약하게), 그 뒤로는 산다.
+static func _first_fall(e: Enemy) -> void:
+	var f := BossFrame.of(e)
+	if f == null or f.pilsal_range_kind != Kind.TWICE or e.has_meta(FELL) or EnemyAttack.now_sec() < float(e.get_meta(LOCK_AT)) + f.pilsal_range_first:
+		return
+	e.set_meta(FELL, true)
+	var p := MetaRef.valid(e.target) as Player
+	if p and not p.is_dead() and not inside(Kind.HALF, e.get_meta(CENTER), e.get_meta(DIR), exit_of(e), p.global_position):
+		p.apply_hit(maxi(roundi(p.health.max * f.pilsal_first_frac), 1), &"pilsal_first")
+	if Feedback.instance:
+		Feedback.instance.play(&"e_bow", 0.0, 0.7)
+		Feedback.instance.add_trauma(Feedback.instance.feel.poise_trauma)
 
 
 ## 지금 굳힌다 (PilsalLateBlow: 접히는 필살의 늦은 타).
@@ -178,5 +194,5 @@ static func clear(e: Enemy) -> void:
 		v.queue_free()
 	PilsalShapeFx.drop(e)
 	PilsalHop.clear(e)
-	for k in [CENTER, DIR, EXIT, OUTS, LOCK_AT, LOCKED, VIEW, BLOW_AT, COUNTED]:
+	for k in [CENTER, DIR, EXIT, OUTS, FELL, LOCK_AT, LOCKED, VIEW, BLOW_AT, COUNTED]:
 		e.remove_meta(k)

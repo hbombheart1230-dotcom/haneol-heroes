@@ -90,19 +90,25 @@ extends Resource
 ##   0 피하기만 (지금) · 1 가: 피한 뒤 pilsal_answer_time초 안에 우두머리를 쳐야 (평타·기술·3번 반격 — 피하기는 살기만)
 ##   2 나: 딱 맞춰 피하기 — 칼이 닿기 pilsal_just_time초 안에 내닫기를 시작했을 때만 (일찍 피하면 살기만).
 @export var pilsal_groggy_need: int = 0
+## 마지막 칼을 피해서 기꺾(그로기)이 열리나 (12-23 사용자 "피하기만 했는데 기꺾?", 메인: 기꺾은 답으로만).
+## 거짓(기본) = 피하면 살기만 — 위 pilsal_groggy_need의 받아치기 창·딱 맞춤 길도 열리지 않는다. 와키 기꺾은 군기를 다 꺾었을 때만.
+@export var pilsal_dodge_groggy: bool = false
 ## 우두머리마다 제 필살 답 (12-17, BossPilsalAnswer): 비면 지금 규칙 (셈 또는 피하기).
 @export var pilsal_answer: PilsalAnswerData
 ## 답(셈 포함)을 못 하면 마지막 칼이 반드시 맞는다 (12-17 사용자 "필살기가 발동되면 무조건 맞는다"). 답 자료가 있으면 늘 켜짐.
 @export var pilsal_must_hit: bool = false
 ## 반드시 맞는 타의 범위 (PilsalRange, 12-17 사용자 "범위 밖으로 내닫기로 뛰쳐나가면 살려는 드릴게"): 0 없음 (어디서든 맞음) ·
-## 1 원 · 2 돌진 띠 · 3 쓸기 띠 · 4 반쪽 · 5 엇갈린 두 줄 (12-23 PilsalShape, exit = 반 너비) · 6 가로지르는 띠 · 7 한 자리만 삶 · 8 등 뒤만 삶 (7·8은 대장이 범위에 맞춰 뛰어 앉음). 굳을 때 영웅에서 가장 가까운 끝까지 exit px, 치기 lock초 전에 굳음.
+## 1 원 · 2 돌진 띠 · 3 쓸기 띠 · 4 반쪽 · 5 엇갈린 두 줄 (12-23 PilsalShape, exit = 반 너비) · 6 가로지르는 띠 · 7 한 자리만 삶 · 8 등 뒤만 삶 (7·8은 대장이 범위에 맞춰 뛰어 앉음) · 9 두 자리만 삶 · 10 금 셋 (exit = 반 너비) · 11 두 번 떨어짐 · 12 접힘. 굳을 때 영웅에서 가장 가까운 끝까지 exit px, 치기 lock초 전에 굳음.
 @export var pilsal_range_kind: int = 0
 ## 280 → 200 (사용자 23 "필살 피하기가 잘 안 먹히는 듯"): 내닫기 한 번이 실제로 가는 거리는 순신 311 · 사임당 287 · 세종 263 · 광개토 233
 ## (끝 미끄러짐까지) — 280이면 세종·광개토는 내닫기만으로 못 나갔다. 새 모양도 광개토 233에서 30도 빗나감(202)을 보고 정한다.
 @export var pilsal_range_exit: float = 200.0
 @export var pilsal_range_lock: float = 0.8
-## 살 곳의 크기: 7 = 반지름 (px), 8 = 등 뒤 반각 (도).
+## 살 곳의 크기: 7·9 = 반지름 (px), 8 = 등 뒤 반각 (도), 12 = 틈의 반 너비 (px).
 @export var pilsal_range_size: float = 0.0
+## 11: 굳고 이만큼(초) 뒤 살 곳 쪽에 먼저 떨어짐 · 그때 거기 있으면 받는 피해 (최대 체력 몫).
+@export var pilsal_range_first: float = 0.35
+@export var pilsal_first_frac: float = 0.12
 ## 굳는 순간의 글 (비면 '내달려라'): 갈 곳이 '밖'이 아닌 모양에.
 @export var pilsal_lock_text: String = ""
 ## 7·8: 굳기 전 이만큼(초) 동안 뛰어 굳는 순간 내려앉는다 · 뛰는 높이 (px).
