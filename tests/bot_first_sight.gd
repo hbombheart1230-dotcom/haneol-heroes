@@ -4,7 +4,8 @@ extends RefCounted
 ## 그 판에서 처음 만났을 때와 두 번째에 '쪽이나 때를 잘못 짚을' 확률이 더 붙고, 세 번째부터는 그 손의 평소 값이다.
 ## 잘못 짚은 예고는 그 예고를 놓친 것과 같이 다룬다 (안 피함 — 범위 밖이면 안 맞는다). 필살 범위는 살 곳을 못 읽고 예전처럼 예고에서 멀어지기만 한다.
 ## 값은 메인이 준 시작값 [짐작 — 사람 기록 없음]. 사용자 12-23 (빌드 25 보통): "쉬워지지 않았어 … 적당해 거의", 소다는 살 곳을 알기 전까지만 어렵다.
-## 졸개·정예·중장의 수에는 붙이지 않는다 (대장의 수만 — 봇 10판까지와 같은 행동).
+## 붙는 수 (메인 12-24): 필살 범위 모양 · 뽑기 기술 · 광폭 새 기술 · 디버프 예고. 대장의 평소 기술과 졸개·정예·중장의 수에는 붙이지 않는다
+## (1차 확인에서 평소 기술까지 붙였더니 판당 4~6번 잘못 짚어 시마즈 human 7/12·소다 2/12 — 24 표보다 뚜렷이 낮았다).
 
 ## 손 → [처음, 두 번째] 더 붙는 확률. 없는 손은 사람 손 값, 기계·마구 치는 손은 0.
 const TABLE := {"human": [0.45, 0.20], "reader": [0.30, 0.10], "good": [0.15, 0.05], "dashsave": [0.15, 0.05], "machine": [0.0, 0.0], "mash": [0.0, 0.0]}
@@ -46,3 +47,14 @@ static func wrong(name: String, serial: Array) -> bool:
 		return false
 	c["wrong"] += 1
 	return true
+
+
+## 처음 보면 잘못 짚기 쉬운 수인가: 뽑기 기술 (draw_name) · 디버프를 거는 수 · 광폭 새 기술이 도는 동안의 수. 없는 빌드에서도 읽히게 이름으로 읽는다.
+static func named(e: Enemy, d: EnemyAttackData) -> bool:
+	if e == null or d == null or e.data == null or not e.data.is_boss:
+		return false
+	if d.draw_name != "" or (&"debuff" in d and d.get(&"debuff") != null):
+		return true
+	var run: Object = e.get_meta(&"frenzy_skill_run") as Object if e.has_meta(&"frenzy_skill_run") else null
+	return run != null and int(run.get(&"state")) == 2  # BossFrenzySkill.State.RUN
+

@@ -83,6 +83,20 @@ func test_counter_only_when_the_band_is_full() -> void:
 	assert_vector(BotVineTrace.acorn_dir(null, null, 1.0)).is_equal(Vector2.ZERO)
 
 
+func test_only_drawn_debuff_and_frenzy_moves_count() -> void:
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = EnemyData.new()
+	e.data.is_boss = true
+	var plain := EnemyAttackData.new()
+	var drawn := EnemyAttackData.new()
+	drawn.draw_name = "뽑은 수"
+	assert_bool(BotFirstSight.named(e, plain)).is_false()
+	assert_bool(BotFirstSight.named(e, drawn)).is_true()
+	e.data.is_boss = false
+	assert_bool(BotFirstSight.named(e, drawn)).is_false()
+	assert_bool(BotFirstSight.named(null, drawn)).is_false()
+
+
 func test_trap_stands_by_the_trap() -> void:
 	assert_vector(BotTrapLure.walk_to(Vector2.ZERO, Vector2(50, 0))).is_equal(Vector2.ZERO)
 	assert_vector(BotTrapLure.walk_to(Vector2.ZERO, Vector2(300, 0))).is_equal(Vector2.RIGHT)
