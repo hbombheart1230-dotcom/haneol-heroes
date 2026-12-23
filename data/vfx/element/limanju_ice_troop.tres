@@ -5,7 +5,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ice_flurry.png" id="t_ice"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ice_flurry_c.png" id="t_ice"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ice_shard.png" id="t_shard"]
 
 [sub_resource type="Resource" id="Gather"]

@@ -14,13 +14,13 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_stroke.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_stroke_c.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_reap.png" id="t_reap"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim_hero/reap.png" id="o_reap"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_crescent.png" id="t_cres"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_burst.png" id="t_burst"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_ownband"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/bamboo_stroke.png" id="t_ownband"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
