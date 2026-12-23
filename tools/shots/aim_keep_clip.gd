@@ -24,6 +24,7 @@ func _run() -> void:
 	var n := roundi((float(a[3]) if a.size() > 3 else 11.0) * FPS)
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
+	GameSettings.tips_seen = PackedStringArray(["walk_filled"])  # 처음 한 번 안내가 왼쪽만 가리지 않게
 	await _pass(false, hero, stage, n, "")
 	await _pass(true, hero, stage, n, out)
 	var t := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
