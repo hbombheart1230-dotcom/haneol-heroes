@@ -143,6 +143,7 @@ frenzy_ring = Color(0.93, 0.68, 0.22, 1)
 element = &"bees"
 stream = ExtResource("bee_stream")
 claws = ExtResource("claws")
+mark_cone = false
 slam = SubResource("Spread")
 own_band = SubResource("OwnBand")
 gather = SubResource("Gather")

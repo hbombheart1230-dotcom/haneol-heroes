@@ -53,7 +53,7 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 	if band != null and f != null and f.fx != null:
 		return ElementStrokeFx.band(f.fx, band, origin, e.attack.aim_dir, d.length, d.width) != null
 	if d.kind == EnemyAttackData.Kind.CONE and fx.element != null and fx.element.claws != null and f != null and f.fx != null:
-		return ClawRake.play(f.fx, fx.element.claws, origin, e.attack.aim_dir, d.radius, d.angle_degrees, float(d.sweep_side) if d.sweep_side != 0 else next_side(e)) != null
+		return not ClawRake.play(f.fx, fx.element.claws, origin, e.attack.aim_dir, d.radius, d.angle_degrees, float(d.sweep_side) if d.sweep_side != 0 else next_side(e)).is_empty()
 	if s == null or f == null or f.fx == null:
 		return false
 	if d.kind == EnemyAttackData.Kind.CONE:

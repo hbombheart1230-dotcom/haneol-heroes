@@ -21,16 +21,13 @@ func test_bees_circle_outside_the_tell() -> void:
 func test_claws_stay_in_the_fan() -> void:
 	var claw := SQUIRREL.patterns[0]
 	assert_str(claw.move_name).is_equal("앞발 할퀴기")
-	var c: ClawRake = auto_free(ClawRake.new())
-	c.d = ClawRakeData.new()
-	c.radius = claw.radius
-	c.half = deg_to_rad(claw.angle_degrees) * 0.5
-	assert_int(c.d.radii.size()).is_equal(4)
+	var d: ClawRakeData = SQUIRREL.attack_fx.element.claws
+	assert_int(d.radii.size()).is_equal(4)
+	assert_float(d.sweep).is_less_equal(1.0)
 	for i in 4:
-		for s in 11:
-			var p := c.at(i, s / 10.0)
-			assert_float(p.length() + c.d.width * 0.5).is_less_equal(claw.radius + 0.01)
-			assert_float(absf(p.angle())).is_less_equal(c.half)
+		var span := ClawRake.reach(d, i, claw.radius)
+		assert_float(span.y).is_greater(span.x)  # 바깥으로 비껴 나간다
+		assert_float(span.y * claw.radius + d.width * 0.5).is_less_equal(claw.radius + 0.01)
 
 
 func test_only_the_boss_uses_them() -> void:

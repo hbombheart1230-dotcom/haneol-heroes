@@ -2,8 +2,8 @@ class_name AcornFall
 extends Node2D
 ## 묵포공 도토리 벼락 (12-23 사용자 "그림이 아닌 그래픽으로"): 큰 도토리 하나와 작은 것 몇이 하늘에서 떨어져, 판정이 터지는 바로 그때 닿고,
 ## 튀고, 옆으로 구르다 멈춘 뒤 사라진다. 도토리는 픽셀마다 비춰 그린 입체라 (acorn.gdshader) 구르는 대로 깍정이와 빛이 돈다.
-## 움직임은 높이 하나와 바닥 두 방향의 물리 (고정 걸음), 구름은 간 거리 ÷ 반지름. 닿는 순간만 짧은 붓 획. 판정·예고는 BossMark 그대로.
-## 그리기: 바닥 그늘·바닥 도토리 한 번 + 공중 도토리 한 번 + 획 한 번.
+## 움직임은 높이 하나와 바닥 두 방향의 물리 (고정 걸음), 구름은 간 거리 ÷ 반지름. 닿는 순간만 짧은 붓 획 하나. 판정·예고는 BossMark 그대로.
+## 그리기: 바닥 그늘·바닥 도토리 한 번 + 공중 도토리 한 번 + 떨어지는 획 한 번 + 닿는 획 한 번.
 
 const DATA := preload("res://data/combat/acorn_fall.tres")
 const SHADER := preload("res://shaders/acorn.gdshader")
@@ -73,7 +73,6 @@ var nuts: Array[Nut] = []
 var _t := 0.0
 var _left := 0.0  # 아직 안 쓴 시간 (고정 걸음)
 var _dropping := false
-var _lean := VfxRng.f() * TAU  # 획마다 다른 휨
 var _due := 0.0  # 지난번에 본 터지기까지 남은 시간
 var _hit_t := INF
 var _radius := 70.0
@@ -153,6 +152,8 @@ func land() -> void:
 	b.vz = minf(b.vz, -900.0)
 	_hit_t = 0.0
 	mark = null
+	var way := Vector2(signf(b.kick.x) if b.kick.x != 0.0 else 1.0, clampf(b.kick.y / 400.0, -0.35, 0.35)).normalized()
+	ElementStrokeFx.band(get_parent(), d.hit, global_position - way * d.hit_px.x * 0.4 + Vector2(0.0, b.size * 0.4), way, d.hit_px.x, d.hit_px.y)
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"mat_blunt", 0.05, 0.75)
@@ -220,7 +221,7 @@ func _place() -> void:
 	a.visible_instance_count = an
 
 
-## 떨어지는 큰 것 뒤의 빠른 획, 닿는 순간 옆으로 낮게 튀는 먹 획들 (먹 위에 밝은 결). 획 하나하나가 짧고 굵게 났다가 끝부터 마른다.
+## 떨어지는 큰 것 뒤의 빠른 획.
 func _draw() -> void:
 	_brush.clear()
 	if _dropping and mark != null and nuts[0].z > 4.0:
@@ -229,24 +230,4 @@ func _draw() -> void:
 		for lay: Array in [[1.0, Color(d.ink, 0.6)], [0.4, Color(d.flash, 0.75)]]:
 			var w: float = u.size * 1.1 * float(lay[0])
 			_brush.ribbon(PackedVector2Array([head, head + Vector2(0, -d.streak * 0.4), head + Vector2(0, -d.streak)]), PackedFloat32Array([w, w * 0.7, 0.0]), PackedColorArray([lay[1], lay[1], Color(lay[1], 0.0)]))
-	var k := _hit_t / d.hit_time
-	if k < 1.0:
-		var go := 1.0 - pow(1.0 - k, 3.0)
-		var w0 := d.hit_width * (1.0 - k * k)
-		for lay: Array in [[1.0, d.ink], [0.36, d.flash]]:
-			var pts := PackedVector2Array()  # 도토리 앞쪽 바닥을 쓸고 나가는 굵은 한 획
-			var wide := PackedFloat32Array()
-			var col := PackedColorArray()
-			for i in 15:
-				var s := i / 14.0
-				var r := _radius * lerpf(0.8, 1.75, go) * (1.0 + 0.12 * sin(s * 7.0 + _lean))
-				pts.append(Vector2.from_angle(lerpf(PI * 1.06, -0.06 * PI, s)) * Vector2(r, r * 0.52) + Vector2(0.0, 12.0))
-				wide.append(w0 * float(lay[0]) * pow(sin(PI * lerpf(0.02, 0.98, s)), 0.8))
-				col.append(lay[1])
-			_brush.ribbon(pts, wide, col)
-			for i in d.splash:  # 튀어 오른 흙먹 몇 점
-				var ang := lerpf(-0.94, -0.06, (i + 0.5) / d.splash) * PI + 0.1 * sin(i * 5.1 + _lean)
-				var way := Vector2(cos(ang), sin(ang) * 0.75)
-				var a := way * _radius * lerpf(1.0, 2.1 + 0.5 * sin(i * 2.7), go)
-				_brush.ribbon(PackedVector2Array([a, a + way * 20.0, a + way * 54.0 * (1.0 - k * 0.6)]), PackedFloat32Array([w0 * 0.12, w0 * 0.5 * float(lay[0]), 0.0]), PackedColorArray([lay[1], lay[1], lay[1]]))
 	_brush.flush(self)

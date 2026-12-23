@@ -1,7 +1,22 @@
 [gd_resource type="Resource" script_class="AcornFallData" format=3]
 
-; 묵포공 도토리 벼락 (12-23, '그림이 아닌 그래픽'): 값은 기본대로.
+; 묵포공 도토리 벼락 (12-23, '그림이 아닌 그래픽'): 닿는 획 = 덮치기와 같은 호박 붓 한 획.
 [ext_resource type="Script" path="res://scripts/data/acorn_fall_data.gd" id="1_af"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_st"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/honey_stroke.png" id="t_ink"]
+
+[sub_resource type="Resource" id="Hit"]
+script = ExtResource("2_st")
+body_tex = ExtResource("t_ink")
+tint = Color(0.94, 0.92, 0.88, 1)
+tail_w = 0.8
+tip_w = 0.35
+grow = 1.0
+under_bodies = true
+draw_on = 0.12
+hold = 0.12
+dry = 0.3
 
 [resource]
 script = ExtResource("1_af")
+hit = SubResource("Hit")
