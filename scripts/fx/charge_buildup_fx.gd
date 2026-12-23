@@ -125,7 +125,7 @@ func _process(delta: float) -> void:
 				fade()
 		State.FADE:
 			_fade_t += dt
-			sky_a = _fade_from * clampf(1.0 - _fade_t / maxf(data.fade_time, 0.001), 0.0, 1.0)
+			sky_a = _fade_from * (1.0 - pow(clampf(_fade_t / maxf(data.fade_time, 0.001), 0.0, 1.0), 2.0))  # 쾅의 빛이 다 보이고 나서 밝아진다
 			if sky_a <= 0.0 and _flash_left <= 0.0:
 				queue_free()
 				return

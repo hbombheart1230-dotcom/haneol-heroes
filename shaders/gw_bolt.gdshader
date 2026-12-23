@@ -12,7 +12,7 @@ uniform vec4 gold : source_color = vec4(1.0, 0.93, 0.3, 1.0);
 uniform vec4 deep : source_color = vec4(1.0, 0.66, 0.1, 1.0);
 uniform vec4 hot : source_color = vec4(1.0, 0.99, 0.9, 1.0);
 uniform vec4 ink : source_color = vec4(0.05, 0.035, 0.02, 1.0);
-uniform vec4 half_px = vec4(9.0, 34.0, 4.0, 5.0);  // 종류마다 줄기 반 굵기
+uniform vec4 half_px = vec4(9.5, 46.0, 3.6, 5.0);  // 종류마다 줄기 반 굵기
 uniform float fall = 0.06;  // 하늘에서 땅까지
 
 varying flat vec4 inst;
@@ -93,19 +93,23 @@ void fragment() {
 	float rim = smoothstep(b + line + 0.9, b + line - 0.9, d) * smoothstep(0.12, 0.3, n2 + 0.25);
 	vec3 col = mix(deep.rgb, gold.rgb, smoothstep(b, b * 0.35, d));
 	float at = u * ext;
-	if (core < 0.5) {  // 가: 금빛 몸 안에 가는 먹 결 (끊겼다 이어짐)
-		float mid = (n1 - 0.5) * b * 1.1;
-		float vein = smoothstep(b * 0.2 + 0.5, b * 0.08, abs(at - mid)) * smoothstep(0.42, 0.56, n2) * step(3.0, body);
-		col = mix(col, ink.rgb, vein * 0.85);
-		col = mix(col, hot.rgb, tip * 0.7);
+	float flash = t < 0.0 ? 0.0 : exp(-t * 26.0);
+	if (core < 0.5) {  // 가: 금빛 몸 안에 길게 흐르는 먹 결 둘 (붓이 갈라진 자국, 굵은 줄기만)
+		float n3 = texture(noise_tex, vec2(along * 0.45 + seed * 1.7, 0.83)).r;
+		float a1 = (n3 - 0.5) * b * 2.4 + b * 0.32;
+		float a2 = (n1 - 0.5) * b * 1.2 - b * 0.42;
+		float vein = smoothstep(b * 0.13 + 0.4, b * 0.03, abs(at - a1)) * smoothstep(0.36, 0.5, n3)
+			+ smoothstep(b * 0.09 + 0.4, b * 0.02, abs(at - a2)) * smoothstep(0.52, 0.62, n1);
+		col = mix(col, hot.rgb, max(tip * 0.7, flash * 0.75) * smoothstep(b, b * 0.3, d));
+		col = mix(col, ink.rgb, min(vein, 1.0) * 0.9 * smoothstep(3.0, 6.0, body) * (1.0 - flash * 0.7));
 	} else {  // 나: 가운데만 뜨겁게
-		float c = smoothstep(b * 0.62, b * 0.18, d);
+		float c = smoothstep(b * mix(0.6, 0.95, flash), b * 0.16, d);
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - smoothstep(ext * 0.6, ext, d));
 	float cover = max(fill, rim) * show * smoothstep(0.0, 0.3, lit);
 	vec3 paint = mix(ink.rgb, col, fill) * cover;
-	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * 0.55;
+	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);
 	paint += gold.rgb * tip * fill * show * 0.5;
 	COLOR = vec4(paint, cover);
 }

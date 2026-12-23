@@ -29,6 +29,11 @@ func _run() -> void:
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	sp.max_alive = 999
 	sp.waves.phase = WaveRunner.Phase.BOSS
+	for n in main.find_children("*", "Node", true, false):
+		if n is StageHazards or n is BattleEvent or n is AllyShow:  # 삼족오 같은 무대 장면이 가리지 않게
+			n.process_mode = Node.PROCESS_MODE_DISABLED
+			if n is AllyShow:
+				(n as CanvasItem).visible = false
 	for i in 200:
 		await process_frame
 	var spot := ShotStage.brazier_spot(main) + Vector2(0, 220)

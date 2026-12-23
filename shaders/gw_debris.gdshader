@@ -13,8 +13,8 @@ uniform vec4 gold : source_color = vec4(1.0, 0.93, 0.3, 1.0);
 uniform vec4 deep : source_color = vec4(1.0, 0.6, 0.08, 1.0);
 uniform vec4 hot : source_color = vec4(1.0, 0.99, 0.9, 1.0);
 uniform vec4 ink : source_color = vec4(0.05, 0.035, 0.025, 1.0);
-uniform vec4 soil : source_color = vec4(0.42, 0.29, 0.17, 1.0);
-uniform vec4 soil_light : source_color = vec4(0.86, 0.66, 0.36, 1.0);
+uniform vec4 soil : source_color = vec4(0.5, 0.33, 0.17, 1.0);
+uniform vec4 soil_light : source_color = vec4(1.0, 0.78, 0.42, 1.0);
 uniform float gravity = 1500.0;
 
 varying flat float age;
@@ -59,8 +59,8 @@ void fragment() {
 	float k = age / max(life, 0.01);
 	if (stones) {
 		float n = texture(noise_tex, at * 0.23 + 0.4).r;
-		vec3 c = shade < 0.05 ? ink.rgb : mix(soil.rgb * 0.55, soil_light.rgb, clamp(shade + (n - 0.5) * 0.5, 0.0, 1.0));
-		c += deep.rgb * (1.0 - smoothstep(0.0, 0.22, age)) * step(0.05, shade) * 0.55;  // 막 튀어나온 돌은 벼락 빛을 받는다
+		vec3 c = shade < 0.05 ? ink.rgb : mix(soil.rgb * 0.7, soil_light.rgb, clamp(shade + (n - 0.5) * 0.5, 0.0, 1.0));
+		c += deep.rgb * (1.0 - smoothstep(0.05, 0.45, age)) * step(0.05, shade) * 0.55;  // 막 튀어나온 돌은 벼락 빛을 받는다
 		float a = 1.0 - smoothstep(0.72, 1.0, k);
 		COLOR = vec4(c * a, a);
 	} else {

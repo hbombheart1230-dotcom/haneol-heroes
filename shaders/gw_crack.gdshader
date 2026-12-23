@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 광개토 낙뢰가 땅에 남기는 갈라짐 (GwStorm, 27): 가운데에서 밖으로 벌어지고, 틈으로 금빛이 새어 나오다 식어 먹 금만 남고, 끝부터 아문다.
+// z = 2는 벼락이 땅을 비추는 빛 웅덩이 (네모 한 장, w = 수명).
 // 그물·INSTANCE_CUSTOM은 gw_bolt와 같다 (UV.y = 가운데 0 → 끝 1, z = 0 작은 벼락 · 1 큰 벼락, w = 수명 초).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
@@ -10,7 +11,7 @@ uniform vec4 gold : source_color = vec4(1.0, 0.9, 0.3, 1.0);
 uniform vec4 deep : source_color = vec4(1.0, 0.5, 0.06, 1.0);
 uniform vec4 hot : source_color = vec4(1.0, 0.98, 0.86, 1.0);
 uniform vec4 ink : source_color = vec4(0.05, 0.035, 0.025, 1.0);
-uniform vec2 half_px = vec2(0.03, 0.05);  // 반경에 대한 반 굵기 (작은 · 큰)
+uniform vec2 half_px = vec2(0.03, 0.062);  // 반경에 대한 반 굵기 (작은 · 큰)
 
 varying flat vec4 inst;
 varying flat float age;
@@ -30,12 +31,20 @@ void vertex() {
 	body = mix(half_px.x, half_px.y, big) * COLOR.b * (0.4 + 0.6 * open);
 	ext = body * 3.2 + mix(0.02, 0.05, big) * COLOR.b;
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
+	if (inst.z > 1.5) {
+		n = vec2(0.0);
+	}
 	VERTEX = abs(set - inst.y) < 0.5 && age < inst.w ? VERTEX + n * u * ext : vec2(0.0);
 }
 
 void fragment() {
 	float big = step(0.5, inst.z);
 	float k = age / max(inst.w, 0.01);
+	if (inst.z > 1.5) {
+		float r = length(vec2(u, s * 2.0 - 1.0));
+		float g = pow(max(1.0 - r, 0.0), 2.2) * pow(max(1.0 - k, 0.0), 1.6) * (age < 0.035 ? 1.0 : (age < 0.055 ? 0.4 : 0.8));
+		COLOR = vec4(mix(deep.rgb, gold.rgb, 0.55) * g * 0.75, 0.0);
+	} else {
 	float seed = inst.y * 0.43 + 0.17;
 	float grow = 1.0 - pow(1.0 - min(age / mix(0.07, 0.14, big), 1.0), 3.0);
 	float show = smoothstep(grow + 0.02, grow - 0.02, s);
@@ -54,4 +63,5 @@ void fragment() {
 	float glow = exp(-max(d - b, 0.0) / (body * 0.9 + 0.004)) * (1.0 - smoothstep(ext * 0.55, ext, d));
 	paint += mix(deep.rgb, gold.rgb, 0.4) * glow * (1.0 - fill) * show * heat * mix(0.35, 0.7, big);
 	COLOR = vec4(paint, cover);
+	}
 }

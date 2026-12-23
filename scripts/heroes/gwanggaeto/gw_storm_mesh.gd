@@ -19,7 +19,7 @@ static func of(kind: StringName) -> ArrayMesh:
 	return m
 
 
-const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1}
+const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1}
 
 
 static func _make(kind: StringName) -> ArrayMesh:
@@ -39,11 +39,13 @@ static func _make(kind: StringName) -> ArrayMesh:
 			&"crack":
 				_crack(b, VfxRng.range_i(4, 5), 3, 0.75)
 			&"big_crack":
-				_crack(b, 9, 4, 1.0)
+				_crack(b, 11, 4, 0.8)
 			&"spark":
 				_sparks(b, 15)
 			&"stone":
-				_stones(b, 30)
+				_stones(b, 40)
+			&"glow":
+				b.quad(Color(0.5, 0.5, 1.0, 1.0), true)
 	return b.commit()
 
 
@@ -62,14 +64,14 @@ static func jag(a: Vector2, b: Vector2, amp: float, deep: int) -> PackedVector2A
 			out.append(p.lerp(q, VfxRng.range_f(0.38, 0.62)) + side * push * k)
 		out.append(pts[-1])
 		pts = out
-		k *= 0.52
+		k *= 0.5
 	return pts
 
 
 ## 하늘에서 땅(0,0)까지 줄기 하나 + 끝이 뾰족한 잔가지 n개 (가지마다 더 작은 가지 하나).
 static func _bolt(b: Ribbons, height: float, thick: float, n: int, lean: float = 0.0) -> void:
 	var top := Vector2(VfxRng.range_f(-90.0, 90.0) + lean, -height)
-	var trunk := jag(top, Vector2.ZERO, 0.075, 5)
+	var trunk := jag(top, Vector2.ZERO, 0.11, 5)
 	b.ribbon(trunk, thick * 0.8, thick, 0.0, 1.0, 1.0)
 	for i in n:
 		var at := VfxRng.range_i(int(trunk.size() * (0.5 + 0.38 * i / n)), int(trunk.size() * (0.62 + 0.3 * (i + 1) / n)) - 1)
@@ -87,13 +89,26 @@ static func _bolt(b: Ribbons, height: float, thick: float, n: int, lean: float =
 
 ## 큰 기둥: 굵은 줄기 + 휘감기는 곁줄기 둘 + 잔가지.
 static func _big(b: Ribbons) -> void:
-	_bolt(b, 1300.0, 1.0, 6)
+	var trunk := jag(Vector2(VfxRng.range_f(-60.0, 60.0), -1300.0), Vector2.ZERO, 0.045, 5)
+	b.ribbon(trunk, 1.0, 1.0, 0.0, 1.0, 1.0)
+	for i in 7:  # 옆으로 뻗는 가는 가지: 기둥에서 확실히 떨어져 나간다
+		var at := int(trunk.size() * (0.42 + 0.08 * i))
+		if at >= trunk.size() - 1:
+			break
+		var way := 1.0 if i % 2 == 0 else -1.0
+		var dir := Vector2.DOWN.rotated(-way * deg_to_rad(VfxRng.range_f(48.0, 78.0)))
+		var length := VfxRng.range_f(150.0, 260.0)
+		var s0 := float(at) / (trunk.size() - 1)
+		var limb := jag(trunk[at], trunk[at] + dir * length, 0.17, 4)
+		b.ribbon(limb, 0.2, 0.0, s0, minf(s0 + length / 1300.0, 1.0), 0.0)
+		var mid := limb.size() / 2
+		b.ribbon(jag(limb[mid], limb[mid] + dir.rotated(way * 0.7) * length * 0.5, 0.18, 3), 0.11, 0.0, s0 + 0.08, minf(s0 + 0.2, 1.0), 0.0)
 	for w in [-1.0, 1.0]:
 		var pts := PackedVector2Array()
 		var n := 9
 		for i in n + 1:
 			var k := float(i) / n
-			var off: float = sin(k * PI * 3.0 + (0.0 if w < 0.0 else PI)) * 62.0 * (1.0 - k * 0.75) + VfxRng.range_f(-14.0, 14.0)
+			var off: float = sin(k * PI * 3.0 + (0.0 if w < 0.0 else PI)) * 96.0 * (1.0 - k * 0.6) + VfxRng.range_f(-14.0, 14.0)
 			pts.append(Vector2(off * (0.0 if i == n else 1.0), -1300.0 * (1.0 - k)))
 		var fine := PackedVector2Array()
 		for i in n:
@@ -101,7 +116,7 @@ static func _big(b: Ribbons) -> void:
 			seg.remove_at(seg.size() - 1)
 			fine.append_array(seg)
 		fine.append(pts[n])
-		b.ribbon(fine, 0.3, 0.34, 0.0, 1.0, 1.0)
+		b.ribbon(fine, 0.13, 0.13, 0.0, 1.0, 0.0)
 
 
 ## 땅 갈라짐: 반경 1 안에 n갈래, 갈래마다 곁가지. reach_min = 짧은 갈래의 몫.
@@ -174,10 +189,10 @@ class Ribbons:
 				var v := _p.size() - 4
 				_i.append_array(PackedInt32Array([v, v + 1, v + 3, v, v + 3, v + 2]))
 
-	func quad(c: Color) -> void:
+	func quad(c: Color, centred: bool = false) -> void:
 		var v := _p.size()
 		for at: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 1)]:
-			_p.append(at)
+			_p.append(Vector2(at.x, at.y * 2.0 - 1.0) if centred else at)
 			_u.append(Vector2(at.x + 4.0 * set_no, at.y))
 			_c.append(c)
 		_i.append_array(PackedInt32Array([v, v + 1, v + 2, v, v + 2, v + 3]))

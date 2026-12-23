@@ -27,6 +27,7 @@ var _big: GwStormLayer
 var _arcs: GwStormLayer
 var _crawl: GwStormLayer
 var _cracks: GwStormLayer
+var _glow: GwStormLayer
 var _big_cracks: GwStormLayer
 var _sparks: GwStormLayer
 var _stones: GwStormLayer
@@ -53,6 +54,7 @@ func _ready() -> void:
 	_over = Node2D.new()
 	add_child(_over)
 	var hot := {"core": 1.0 if look == &"na" else 0.0}
+	_glow = _layer(_under, &"glow", CRACK, 14, {})
 	_cracks = _layer(_under, &"crack", CRACK, 24, hot)
 	_big_cracks = _layer(_under, &"big_crack", CRACK, 3, hot)
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
@@ -69,7 +71,7 @@ func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: 
 
 func _process(delta: float) -> void:
 	_now += delta
-	for l: GwStormLayer in [_cracks, _big_cracks, _crawl, _stones, _bolts, _arcs, _big, _sparks]:
+	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _crawl, _stones, _bolts, _arcs, _big, _sparks]:
 		l.tick(_now)
 
 
@@ -87,17 +89,24 @@ func fall(at: Vector2, left: float, big: bool, faint: bool = false) -> void:
 ## 맞은 순간: 불꽃 튐 + 가는 갈라짐 (reach = 판정 끝 px).
 func land(at: Vector2, reach: float, faint: bool = false) -> void:
 	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, 0.55 if faint else 0.8, 0.8)
+	_light(at, reach * (1.1 if faint else 1.7), 0.2)
 	_sparks.put(_at(at), _now, 0.0, _pick(&"spark"), 0.7 if faint else 1.0, 0.26, 0.26)
 
 
 ## 큰 벼락이 맞은 순간: 크게 갈라지는 땅, 솟는 흙·돌, 사방 불꽃, 땅을 기는 전기.
 func land_big(at: Vector2, reach: float) -> void:
-	_big_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 1.15, 0.0, at), _now, 0.0, _pick(&"big_crack"), 1.0, 1.6, 1.6)
+	_light(at, reach * 3.2, 0.75)
+	_big_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 1.35, 0.0, at), _now, 0.0, _pick(&"big_crack"), 1.0, 1.6, 1.6)
 	_stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
 	for i in 3:
 		_sparks.put(_at(at), _now, 0.0, (i + _count) % int(GwStormMesh.SETS[&"spark"]), 1.9 - 0.3 * i, 0.42, 0.42)
 	for i in int(GwStormMesh.SETS[&"crawl"]):
 		_crawl.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * VfxRng.range_f(1.0, 1.3), 0.0, at), _now, 0.0, i, 2.0, VfxRng.f(), 0.8)
+
+
+## 벼락이 땅을 비추는 빛.
+func _light(at: Vector2, r: float, life: float) -> void:
+	_glow.put(Transform2D(0.0, Vector2(r, r * SQUASH), 0.0, at), _now, 0.0, 0, 2.0, life, life)
 
 
 ## 적에서 적으로 건너뛰는 사슬.
