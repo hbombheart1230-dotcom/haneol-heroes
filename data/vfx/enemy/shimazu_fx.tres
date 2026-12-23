@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
 [ext_resource type="Texture2D" path="res://assets/vfx/scorch.png" id="fresh_mark"]
 [ext_resource type="Resource" path="res://data/vfx/element/shimazu_fire.tres" id="element"]
+[ext_resource type="Resource" path="res://data/vfx/band/shimazu.tres" id="band_piece"]
+
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
 region = Rect2(0, 0, 512, 512)
@@ -111,6 +113,7 @@ ground_art = SubResource("A_mark")
 
 [resource]
 script = ExtResource("1_set")
+band_piece = ExtResource("band_piece")
 frame = ExtResource("frame")
 ground_tint = Color(0.1, 0.16, 0.32, 0.9)
 light = 0.6

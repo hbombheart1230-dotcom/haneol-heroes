@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="YiStormShadowData" format=3]
+; 칼바람 그림자 (사용자 12-23 '시전 중에 이동하면 그림자는 그냥 계속 남아서 썰게'): 짙은 쪽빛 먹 그림자, 막타 뒤 붓결로 흩어짐.
+
+[ext_resource type="Script" path="res://scripts/data/yi_storm_shadow_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")

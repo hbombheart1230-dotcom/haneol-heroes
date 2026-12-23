@@ -40,6 +40,15 @@ var rout: FormationRout
 var break_kind: int = 0
 ## 같이 싸우는 영웅 부르기(HomeSummonCast)의 기술: 틀 우두머리 갑옷 없이 (BossFrame.SUMMON).
 var summon: bool = false
+## 기술이 나가는 자리를 고정 (칼바람: 영웅이 떠나고 그림자가 시전 자리에서 이어 벨 때). INF = 영웅 자리.
+var origin := Vector2.INF
+## 그만둔 기술: 미리 걸어 둔 붓 획(YiSwingStroke·YiSweepStroke)도 더 긋지 않는다.
+var stopped: bool = false
+
+
+## 치는 쪽의 자리: 맞음 방향·밀침·탄이 나가는 곳 (보통 영웅, origin이 있으면 그 자리).
+func from_pos() -> Vector2:
+	return origin if origin != Vector2.INF else player.global_position
 
 
 ## 히트스톱: 아주 짧게 게임 시간을 거의 멈춘다 (엔진 기본 time_scale + 실시간 타이머, GameTime 공용).
@@ -119,8 +128,8 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	elif stop and not defer_stop and hit_stop_enabled and player and player.is_inside_tree():
 		SkillHitStop.request(player.get_tree(), dmg)
 	if stop and player:  # 한 번에 끊어 치는 명중: 닿는 자리 섬광·튐 줄기 + 퍽 소리 (평타와 같은 한 타 충격)
-		HardHit.on_hit(player, en, player.global_position)  # 단단한 적: 묵직함 (영웅 데이터, 피해 그대로)
-		HitImpact.on_enemy(en, player.global_position, HitImpact.data().skill_step, spark_color(), hit_style())
+		HardHit.on_hit(player, en, from_pos())  # 단단한 적: 묵직함 (영웅 데이터, 피해 그대로)
+		HitImpact.on_enemy(en, from_pos(), HitImpact.data().skill_step, spark_color(), hit_style())
 		if not _thud_done:  # 퍽 소리·진동은 발동 한 번에 한 번 (기술 소리 층과 겹쳐 한꺼번에 울리지 않게)
 			_thud_done = true
 			HitImpact.on_swing(HitImpact.data().skill_step)
@@ -132,7 +141,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	if fx:
 		fx.add_spark(en.global_position, spark_color())  # 흰 불꽃 대신 영웅색 (밝은 바닥에서 묻히지 않게)
 	if skill and skill.vfx_hit and player and first_fx:
-		var dir := en.global_position - player.global_position
+		var dir := en.global_position - from_pos()
 		Feedback.vfx_burst(skill.vfx_hit, en.global_position, dir, skill.vfx_level)
 		if stop:  # 한 번에 끊어 치는 명중만 (계속 닿는 장판·글자는 자국·밀림 없음)
 			SkillStageFx.on_hit(skill.vfx_hit, en.global_position, dir, dmg, skill.vfx_level, skill.hit_layer_sfx, skill.shake_once > 0.0)
@@ -288,7 +297,7 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 	if skill and skill.element != &"":
 		p.set_meta(&"element", skill.element)  # 날아가는 길에 무대 장치 반응 (물결이 불을 끈다)
 	p.action_applied.connect(func(hb: HurtBox2D) -> void: on_projectile_hit(p, hb))  # 기술 탄도 맞을 때마다 타격감
-	p.global_position = player.global_position
+	p.global_position = from_pos()
 	var parent := world if world else player.get_parent()
 	parent.add_child(p)
 	SkillArtLayer.place(p, fx)  # 그림 탄(해일검기 물결 등)은 적 아래 층

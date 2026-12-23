@@ -224,6 +224,7 @@ sizes = PackedFloat32Array(1.0)
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(1.0, 0.56, 0.15, 1)
 frenzy = ExtResource("frenzy_el")
 element = &"fire"
 keep_art = true

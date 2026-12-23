@@ -90,6 +90,9 @@ extends Resource
 ##   0 피하기만 (지금) · 1 가: 피한 뒤 pilsal_answer_time초 안에 우두머리를 쳐야 (평타·기술·3번 반격 — 피하기는 살기만)
 ##   2 나: 딱 맞춰 피하기 — 칼이 닿기 pilsal_just_time초 안에 내닫기를 시작했을 때만 (일찍 피하면 살기만).
 @export var pilsal_groggy_need: int = 0
+## 마지막 칼을 피해서 기꺾(그로기)이 열리나 (12-23 사용자 "피하기만 했는데 기꺾?", 메인: 기꺾은 답으로만).
+## 거짓(기본) = 피하면 살기만 — 위 pilsal_groggy_need의 받아치기 창·딱 맞춤 길도 열리지 않는다. 와키 기꺾은 군기를 다 꺾었을 때만.
+@export var pilsal_dodge_groggy: bool = false
 ## 우두머리마다 제 필살 답 (12-17, BossPilsalAnswer): 비면 지금 규칙 (셈 또는 피하기).
 @export var pilsal_answer: PilsalAnswerData
 ## 답(셈 포함)을 못 하면 마지막 칼이 반드시 맞는다 (12-17 사용자 "필살기가 발동되면 무조건 맞는다"). 답 자료가 있으면 늘 켜짐.
@@ -172,7 +175,7 @@ extends Resource
 @export var flag: BossFlagData
 ## 군기 멀리 여럿 (12-17 사용자 "깃발은 그냥 녹아버려 … 멀리 여러개 둬서 골치아프게", 시험판 스위치, BossFlagFar):
 ## far_px > 0이면 군기 꽂기가 영웅 발밑 대신 전장 가운데 둘레 far_px에 flag_count개를 고르게 (우두머리 반대쪽부터) 꽂고,
-## 군기 체력 × flag_hp_mult. 살아 있는 군기가 하나라도 있으면 막는 상태 (note_plant 그대로). 0이면 끔 (지금).
+## 군기 체력 × flag_hp_mult (1 아래면 무르게, 0 이하는 그대로). 살아 있는 군기가 하나라도 있으면 막는 상태 (note_plant 그대로). far_px 0이면 끔.
 @export var flag_far_px: float = 0.0
 @export var flag_count: int = 3
 @export var flag_hp_mult: float = 1.0
@@ -189,7 +192,7 @@ extends Resource
 @export var swing_through: bool = true
 
 @export_group("기세 (12-11 무력화 중심 '가')")
-## 큰 수(BigHit.is_big, 필살 사슬 밖)를 아슬하게 피한 수가 이만큼 차면 '기세를 꺾었다' + 그로기 (BossMomentum). 0이면 끔.
+## 큰 수(BigHit.is_big, 필살 사슬 밖)를 아슬하게 피한 수가 이만큼 차면 짧은 휘청 (BossMomentum, 12-23: 그로기·금빛 글은 필살의 답으로만). 0이면 끔.
 ## 아슬하게 = 친 결과가 회피(EVADED: 칠 때 칼 안에서 내닫기 무적 / 칼 안에서 막 빠져나감)이고 내닫기가 칠 때 앞 read_window초 안에 시작.
 @export var momentum_stacks: int = 3
 

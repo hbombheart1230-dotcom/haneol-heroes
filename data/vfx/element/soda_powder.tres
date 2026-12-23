@@ -190,6 +190,7 @@ paint_from = -0.43
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.96, 0.45, 0.13, 1)
 element = &"powder"
 keep_art = true
 cone = SubResource("Cone")

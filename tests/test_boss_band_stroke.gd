@@ -52,8 +52,8 @@ func test_borrowers_and_own_charge_unchanged() -> void:
 	assert_object(BossElementFx.own_band(galo, _atk(EnemyAttackData.Kind.CHARGE, 300.0, 100.0))).is_null()
 
 
-## 죽림공: 낫 움켜잡기(찌르기)는 제 그림 그대로, 덮치기 양옆 띠는 잎이 띠 안에서만 흩날린다 (고리 아님).
-func test_jungnim_leaves_fill_side_bands() -> void:
+## 죽림공: 낫 움켜잡기(찌르기)는 제 그림 그대로, 덮치기 양옆 띠는 대나무 초록 획 하나 (고리도 낱장도 아님).
+func test_jungnim_side_bands_are_one_stroke() -> void:
 	var fx := load("res://data/vfx/enemy/jungnim_fx.tres") as EnemyFxSet
 	assert_object(BossElementFx.own_band(fx, _atk(EnemyAttackData.Kind.THRUST, 400.0, 80.0))).is_null()
 	var m: BossMarkData = null
@@ -61,15 +61,7 @@ func test_jungnim_leaves_fill_side_bands() -> void:
 		if p and p.move_name == "뛰어 덮치기":
 			m = p.marks
 	assert_object(m).is_not_null()
-	assert_bool(m.band_fx).is_true()
-	assert_object(m.top_vfx).is_null()
-	var bits := BandScatterFx.bits(m.band_length, m.band_width, m.scatter_count, m.scatter_size)
-	assert_int(bits.size()).is_equal(m.scatter_count)
-	var reach := m.scatter_size.x * 0.5
-	var left := 0
-	for b in bits:
-		for at: Vector2 in [b["from"], b["to"]]:
-			assert_float(absf(at.x) + reach).is_less_equal(m.band_length * 0.5 + 0.01)
-			assert_float(absf(at.y) + reach).is_less_equal(m.band_width * 0.5 + 0.01)
-		left += int(((b["from"] as Vector2) + (b["to"] as Vector2)).x < 0.0)  # 날아가는 길의 가운데로 (시작은 일부러 뒤쪽)
-	assert_int(left).is_between(12, 28)  # 띠 앞뒤를 고르게
+	assert_bool(m.band_fx).is_false()
+	assert_object(m.scatter_tex).is_null()  # 12-23: 잎 낱장 → 획 하나
+	assert_bool(BandMarkFx.has_own(m, fx)).is_false()
+	assert_object(BandMarkFx.piece_of(fx)).is_same(load("res://data/vfx/band/jungnim.tres"))
