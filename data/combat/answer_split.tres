@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="AnswerSplitData" format=3]
+
+; 답 물건 나눠 치기 (12-23 메인): 한 번의 넓은 베기에서 겨눈 답 물건 하나는 온 피해, 나머지 답 물건은 35%.
+[ext_resource type="Script" path="res://scripts/data/answer_split_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+share = 0.35

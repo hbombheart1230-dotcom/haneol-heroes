@@ -147,9 +147,10 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		var path := (func(p: float) -> Vector2: return center + head.point(p)) if head else Callable()
 		FxBeatPlay.play(fx_beats, vfx_level, center, dir, reach + ring_edge_px, path, FxBeatPlay.hits_of(targets, 0.0, delays))
 	FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, dir, reach + ring_edge_px)  # 정점 여러 장 (스위치 '여러 장 효과')
+	var shared := AnswerSplit.shares(targets, center, dir)  # 답 물건은 겨눈 하나만 온 피해 (12-23)
 	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)
-		return ctx.hit(en, damage), dragon.sweep_time if dragon else fan.wave_time, delays)
+		return ctx.hit(en, AnswerSplit.dmg(shared, en, damage)), dragon.sweep_time if dragon else fan.wave_time, delays)
 
 
 ## 파도가 dist(px)에 닿는 시각: 몸 앞 near_share(닿는 끝 대비) 안은 누르는 순간, 그 너머는 끝까지 wave_time에 걸쳐.
@@ -198,7 +199,9 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 			YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level))
 		else:
 			HaeryongLook.get_default().shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level))
-		for en in BeatHits.alive(fan_targets(ctx, center, dir)):
+		var hits := BeatHits.alive(fan_targets(ctx, center, dir))
+		var shared := AnswerSplit.shares(hits, center, dir)  # 덧타도 같은 규칙 (12-23)
+		for en in hits:
 			if push > 0.0:
 				ComboSteps.push_out(en, center, 0.0, push)
-			ctx.hit(en, dmg, stop))
+			ctx.hit(en, AnswerSplit.dmg(shared, en, dmg), stop))
