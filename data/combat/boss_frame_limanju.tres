@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
 [ext_resource type="Resource" path="res://data/combat/limanju_calls.tres" id="9_calls"]
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
-[ext_resource type="Resource" path="res://data/combat/pilsal_answer/limanju_horns.tres" id="pa_answer"]
+[ext_resource type="Resource" path="res://data/combat/pilsal_answer/limanju_trap.tres" id="pa_answer"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")

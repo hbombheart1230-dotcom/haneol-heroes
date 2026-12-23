@@ -4,7 +4,7 @@ extends Resource
 ## BossFrameData.pilsal_answer에 건다. 필살이 걸리면 (BossBigBeat._arm) 우두머리가 time초 기를 모으는 동안 답 물체를 세우고,
 ## 다 깨면 필살 접힘 + 그로기, 시간이 지나면 남은 물체가 걷히고 마지막 칼은 피할 수 없다 (BossPilsalAnswer).
 
-enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, LASSO = 20, STILL = 21 }
+enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, LASSO = 20, STILL = 21, TRAP = 22 }
 ## BREAK 우두머리에게 먹히는 답 → 금빛 '기세를 꺾었다' + 그로기 · BLOCK 영웅만 살리는 답 (숨기) → 먹빛 '막아냈다', 필살 접힘, 그로기 없음 (12-17 '나').
 
 ## SEALS 몸 둘레 약점 도장 (모용희 얼음 燕) · FAR 멀리 있는 것 (시마즈 북 신호수)
@@ -12,6 +12,7 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 ## · BANNERS 군기 (와키, BossFlag): 세울 것 없음 — 이미 꽂힌 군기가 답 물체 (필살을 모으는 동안 다 꺾으면 기꺾)
 ## · REFLECT 되받아치기 (오시와케 신호 불화살, 12-17): 기 모으는 동안 큰 탄을 영웅에게 쏘고, 내달아 몸으로 받아 (ArrowDeflect) 우두머리를 맞히면 답.
 ## · VINE 덩굴 그리기 (묵포공, PilsalVineAnswer 12-23): 바닥의 흐린 덩굴 밑그림을 따라 걸으면 먹이 차오름, 끝까지 채우면 덩굴이 대장을 휘감음 (내닫기로 건너뛴 데는 안 참).
+## · TRAP 제 덫에 걸리게 (이만주, PilsalTrapAnswer 12-23): 바닥의 덫을 저와 대장 사이에 두고 서 있으면 덮치던 대장이 제 덫을 밟음.
 ## · LOB 떨어지는 것 되돌리기 (오이당 침, PilsalLobAnswer 12-22): 빈 자리에 떨어지는 침 밑에서 때맞춰 우두머리 쪽으로 내달으면 입으로 되날아감.
 @export var kind: Kind = Kind.NONE
 ## 세울 답 물체 (서 있기만 하는 적 자료). REFLECT는 비워도 된다.
@@ -265,6 +266,8 @@ func reflect_need(level: int) -> int:
 @export var acorn_every: float = 1.4
 @export var acorn_time: float = 0.95
 @export var acorn_px: float = 62.0
+@export_group("제 덫 (TRAP, PilsalTrapAnswer)")
+@export var trap: HuntTrapData
 @export_group("대숲에 낫 박기 (LURE, PilsalLureAnswer)")
 ## 대장에게서 대숲까지 · 겨눔 줄을 막는 반 너비 · 대숲 뒤 숨는 깊이(px) · 숨어 있어야 하는 시간(초) · 처음 영웅 쪽에서 비켜 세우는 각(도).
 @export var lure_gap: float = 235.0

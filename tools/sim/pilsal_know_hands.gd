@@ -1,5 +1,5 @@
 extends RefCounted
-## 답을 아는 손 (HH_ACC_HAND=know) 가운데 답 물체 목록이 비어 있는 답 셋: 오이당 LOB · 묵포공 VINE · 죽림공 LURE (이만주는 목록이 있어 _go 그대로).
+## 답을 아는 손 (HH_ACC_HAND=know) 가운데 답 물체 목록이 비어 있는 답 넷: 오이당 LOB · 묵포공 VINE · 죽림공 LURE · 이만주 TRAP.
 ## 사람처럼: 답이 보이고 NOTICE 프레임 뒤에 움직이기 시작, 걷기만 (오이당은 되받는 내닫기 하나). 답하는 동안 치지 않는다.
 
 const NOTICE := 36  # 0.6초
@@ -10,6 +10,9 @@ static func go(e: Enemy, p: Player, f: int, seen: Dictionary) -> bool:
 	var lob := PilsalLobAnswer.of(e)
 	var vine := PilsalVineAnswer.of(e)
 	var lure := PilsalLureAnswer.of(e)
+	var trap := PilsalTrapAnswer.of(e)
+	if trap:
+		return _trap(trap, p, f, seen)
 	var run: RefCounted = lob if lob else (vine if vine else lure)
 	if run == null:
 		return false
@@ -27,6 +30,22 @@ static func go(e: Enemy, p: Player, f: int, seen: Dictionary) -> bool:
 		return _lob(lob, e, p)
 	var at := _vine(vine, p) if vine else _lure(lure, p)
 	var off := at - p.global_position
+	p.set_move_input(off.normalized() if off.length() > 10.0 else Vector2.ZERO)
+	return true
+
+
+## 이만주: 이번 노림에 설 자리로 걷고, 서면 가만히. 자리가 굳으면(덫이 안 막음) 옆으로 비켜 걷는다.
+static func _trap(a: PilsalTrapAnswer, p: Player, f: int, seen: Dictionary) -> bool:
+	var id := "%d_%d" % [a.get_instance_id(), a.tries]
+	if not seen.has(id):
+		seen[id] = f
+	if f - int(seen[id]) < (NOTICE if a.tries == 0 else 21):
+		p.set_move_input(Vector2.ZERO)
+		return true
+	var to := a.stand_spot(p.global_position)
+	if a.locked:
+		to = p.global_position + (p.global_position - a.home).orthogonal().normalized() * 100.0
+	var off := to - p.global_position
 	p.set_move_input(off.normalized() if off.length() > 10.0 else Vector2.ZERO)
 	return true
 
