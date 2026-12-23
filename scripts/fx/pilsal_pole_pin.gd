@@ -1,7 +1,8 @@
 class_name PilsalPolePin
 extends Node2D
 ## 와키 기꺾의 까닭 (사용자 12-23 '당위성'): 마지막 군기를 꺾으면 그 깃대가 돌며 날아가 와키의 옷자락을 갑판에 박고, 기꺾 동안 박힌 채 떤다.
-## 기꺾이 끝나면 옷자락을 잡아채 깃대가 뽑혀 쓰러진다. 판정·시간은 그대로 (그림만). 모두 움직이는 붓 획 — 깃대·찢긴 깃발·옷자락이 저마다 줄(VerletRope)이다.
+## 기꺾이 끝나면 옷자락을 잡아채 깃대가 뽑혀 쓰러진다. 판정·시간은 그대로 (그림만). 모두 움직이는 붓 획 — 깃대·옷자락이 저마다 줄(VerletRope)이다.
+## 깃발 천은 두 번 그려 보고 뺐다 (찢긴 천 = 낫, 온전한 천 = 나무처럼 보임, 메인 12-23).
 
 const FROM := &"pilsal_pole_from"  # 우두머리 meta: 마지막에 꺾인 군기 자리
 const FLY := 0.32
@@ -14,12 +15,7 @@ const FADE := 0.35
 const STEP := 1.0 / 60.0
 const INK := Color(0.05, 0.05, 0.07)
 const WOOD := Color(0.5, 0.36, 0.22)
-const CLOTH := Color(0.4, 0.29, 0.2)  # 그의 군기 천 (waegun_flag의 FlagArt와 같은 밤색 · 한지빛 초승달)
-const CREST := Color(0.93, 0.89, 0.8, 0.95)
 const ROBE := Color(0.62, 0.1, 0.12)  # 그의 붉은 전포
-const FLAG_W := 92.0  # 깃폭 (가로대 길이)
-const FLAG_H := 150.0
-const DROPS := 4  # 깃폭을 이루는 세로 줄 수
 const HEM_W := 62.0  # 옷자락이 몸에서 나오는 폭 (박힌 자리에선 한 점)
 
 var boss: WeakRef
@@ -29,7 +25,6 @@ var side := 1.0
 var _t := 0.0
 var _debt := 0.0
 var _pole: StiffRope
-var _flags: Array[VerletRope] = []  # 깃폭의 세로 줄 (깃대 쪽부터, 첫 줄은 깃대에 매임)
 var _ink := StrokeBatch.new()  # 그림마다 한 번에
 var last_calls := 0
 var _hem := VerletRope.new()
@@ -61,14 +56,6 @@ func setup(e: Enemy, from: Vector2) -> void:
 	pin = e.global_position + Vector2(side * (e.body_radius * e.size_mult + 34.0), 26.0)
 	var ends := rod()
 	_pole = StiffRope.make(ends[0], ends[1], 6, Vector2(0.97, 0.22))
-	for k in DROPS:
-		var drop := VerletRope.new()
-		drop.gravity = Vector2(0, 760.0)
-		drop.damping = 0.93
-		drop.pin_tail = k == 0
-		var ends_k := _drop_ends(k)
-		drop.reset(ends_k[0], ends_k[1], 5)
-		_flags.append(drop)
 	_hem.gravity = Vector2(0, 420.0)
 	_hem.damping = 0.9
 	_hem.pin_tail = true
@@ -129,12 +116,6 @@ func advance() -> void:
 		_pole.jolt(Vector2(-side * 34.0, -8.0))
 	var ends := rod()
 	_pole.follow(STEP, ends[0], ends[1])
-	for k in _flags.size():
-		var tie := _drop_ends(k)
-		if k > 0:  # 바닷바람에 부푼다 (깃대에서 먼 줄일수록)
-			for i in range(1, 5):
-				_flags[k].push(i, Vector2(side * (0.3 + 0.5 * sin(_t * 6.0 - k * 0.9 + i * 0.5)) * k / DROPS, 0.0))
-		_flags[k].step(STEP, tie[0], tie[1])
 	if _landed and _freed < 0.0:
 		var tug := maxf(sin(_t * TAU * 0.9), 0.0)  # 숨 몰아쉴 때마다 팽팽해지며 깃대를 흔든다
 		_hem.set_length(hip().distance_to(pin) * (1.05 - 0.05 * tug))
@@ -143,29 +124,12 @@ func advance() -> void:
 		_hem.step(STEP, hip(), pin)
 
 
-## 깃폭 k번째 세로 줄의 위(가로대)·아래 자리. 첫 줄은 깃대를 따라 매여 있다.
-func _drop_ends(k: int) -> PackedVector2Array:
-	var top := on_pole(0.97)
-	var down := (on_pole(0.97 - FLAG_H / LEN) - top).normalized()
-	var bar := Vector2(-down.y, down.x) * (1.0 if Vector2(-down.y, down.x).x * side >= 0.0 else -1.0)
-	var at := top + bar * FLAG_W * float(k) / (DROPS - 1)
-	return PackedVector2Array([at, at + down * FLAG_H])
-
-
-## 휜 깃대 위 u(0 밑 ~ 1 끝) 자리.
-func on_pole(u: float) -> Vector2:
-	var x := clampf(u, 0.0, 1.0) * (_pole.points.size() - 1)
-	var i := mini(int(x), _pole.points.size() - 2)
-	return _pole.points[i].lerp(_pole.points[i + 1], x - i)
-
-
 func _draw() -> void:
 	if _pole == null:
 		return
 	var f := 1.0 if _freed < 0.0 else 1.0 - clampf((_t - _freed - OUT) / FADE, 0.0, 1.0)
 	if _landed and _freed < 0.0:
 		_robe()
-	_banner(f)
 	_ribbon(_pole.points, 20.0, 13.0, WOOD, f)
 	if _landed:  # 박힌 자리: 갑판에 갈라진 짧은 획 둘
 		var open := clampf((_t - FLY) / 0.08, 0.0, 1.0)
@@ -173,22 +137,6 @@ func _draw() -> void:
 			var way := Vector2(cos(a), sin(a) * 0.45)
 			_ink.along(InkPaint.STROKE, pin, pin + way * 62.0 * open, 9.0, Color(INK, 0.85 * f))
 	last_calls = _ink.flush(self)
-
-
-## 온전한 깃폭: 세로 줄마다 넓은 붓 획(먹 테두리 → 천)이 겹쳐 한 폭이 되고, 가운데 초승달 문장이 천을 따라 기운다.
-func _banner(f: float) -> void:
-	var w := FLAG_W / (DROPS - 1) * 1.45
-	for pass_i in 2:
-		for k in DROPS:
-			var pts := _flags[k].points
-			for i in pts.size() - 1:
-				_ink.along(InkPaint.STREAK, pts[i], pts[i + 1], w * (1.35 if pass_i == 0 else 1.0), Color(INK if pass_i == 0 else CLOTH.lightened(0.05 * (k % 2)), f), 0.16)
-	var top := _drop_ends(0)[0]
-	var bar := _drop_ends(DROPS - 1)[0]
-	_ink.along(InkPaint.STREAK, top - (bar - top) * 0.05, bar + (bar - top) * 0.1, 11.0, Color(INK, f))
-	var mid := (_flags[1].points[2] + _flags[2].points[2]) * 0.5
-	var hang := (_flags[1].points[3] - _flags[1].points[1]).angle() - PI * 0.5
-	_ink.rect(InkPaint.CRESCENT, mid, hang - 0.5, Rect2(-27, -22, 54, 44), Color(CREST, CREST.a * f))
 
 
 ## 옷자락: 몸에서 넓게 나와 박힌 한 점으로 모이는 붓 획 다섯 (주름).
