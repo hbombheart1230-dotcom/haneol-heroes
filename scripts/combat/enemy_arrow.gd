@@ -115,8 +115,8 @@ func _draw() -> void:
 		draw_set_transform(up + Vector2(tip_x * (1.0 - visual_scale), 0.0), 0.0, Vector2.ONE * visual_scale)
 	var now_ok := low_from > 0.0 and traveled >= low_from  # 필살 답 불화살: 내달아 받을 수 있는 높이 → 환하게 (메인 12-24)
 	if now_ok:
-		InkPaint.along(self, InkPaint.STROKE, Vector2(-104, 0), Vector2(14, 0), 40.0, Color(1.0, 0.86, 0.45, 0.75))
-		InkPaint.along(self, InkPaint.STROKE, Vector2(-90, 0), Vector2(10, 0), 20.0, Color(1.0, 0.98, 0.88, 0.95))
+		InkPaint.along(self, InkPaint.STROKE, Vector2(-128, 0), Vector2(12, 0), 17.0, Color(1.0, 0.86, 0.45, 0.75))
+		InkPaint.along(self, InkPaint.STROKE, Vector2(-104, 0), Vector2(9, 0), 9.0, Color(1.0, 0.98, 0.88, 0.95))
 	if look:  # 조총 탄: 불빛 꼬리 + 납탄 한 장 (ShotLookData.texture, 화살처럼 그림 한 장)
 		draw_texture_rect(look.texture(), look.texture_rect(), false)
 		return

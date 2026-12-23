@@ -111,7 +111,7 @@ func _note_soon(g: Dictionary, p: Player, left: float) -> void:
 			g["soon"] = true
 	elif g["soon"]:
 		g["told"] = true
-		PilsalWhy.say(data, (g["spot"] as Vector2) + Vector2(0, 150))  # 빈 땅 쪽
+		PilsalWhy.say(data, (g["spot"] as Vector2) + PilsalWhy.BELOW)  # 빈 땅 쪽
 
 
 func _fire(p: Player, now: float) -> void:

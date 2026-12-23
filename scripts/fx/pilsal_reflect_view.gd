@@ -58,7 +58,7 @@ func _draw() -> void:
 		for i in 15:
 			var u := i / 14.0
 			arc.append(at + Vector2.from_angle(mid + lerpf(-HALF, HALF, u) * show) * radius)
-			wide.append((26.0 if pass_i == 0 else 17.0) * sin(PI * lerpf(0.06, 0.94, u)))
+			wide.append((38.0 if pass_i == 0 else 27.0) * sin(PI * lerpf(0.06, 0.94, u)))
 			c.append(Color(INK, 0.5 * show) if pass_i == 0 else Color(col, (0.75 + 0.2 * _ok) * show))
 		_brush.ribbon(arc, wide, c)
 	if _ok < 1.0:
@@ -67,8 +67,8 @@ func _draw() -> void:
 			var run := fposmod(_t * 1.5 + k * 0.12, 1.0)
 			var a := at + dir * lerpf(radius * 0.52, radius * 0.72, run)
 			var f := sin(PI * run) * (1.0 - _ok)
-			_dab(a, a + dir * 46.0, 20.0, Color(INK, 0.5 * f))
-			_dab(a, a + dir * 44.0, 12.0, Color(col, 0.9 * f))
+			_dab(a, a + dir * 62.0, 34.0, Color(INK, 0.5 * f))
+			_dab(a, a + dir * 58.0, 23.0, Color(col, 0.9 * f))
 	_brush.flush(self)
 
 

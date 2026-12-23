@@ -4,6 +4,7 @@ extends RefCounted
 ## 글은 자료에만 있고 글자 예열(BossTextWarm)도 거기서 읽는다. 시뮬에서는 없음.
 
 const PX := 70
+const BELOW := Vector2(0, 170)  ## 영웅·자리 아래 빈 땅에 (대장 몸 앞에서 묻히지 않게)
 const COLOR := Color(0.98, 0.95, 0.86)
 
 

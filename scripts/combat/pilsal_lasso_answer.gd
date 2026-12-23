@@ -144,7 +144,7 @@ func _too_close(p: Player, dist: float, step: float) -> void:
 	if _wasted < WASTE:
 		return
 	_wasted = -WASTE  # 다음 글은 두 배 돌고 나서
-	PilsalWhy.say(rule, p.global_position + Vector2(0, 90))
+	PilsalWhy.say(rule, p.global_position + PilsalWhy.BELOW)
 
 
 ## 순수: 다리에 조인 겹 (1/3마다 하나).

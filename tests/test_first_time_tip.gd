@@ -13,6 +13,7 @@ func before_test() -> void:
 	GameSettings.settings_path = GameSettings.test_path()  # 시험이 진짜 저장 파일을 건드리지 않게
 	GameSettings.tips_seen = PackedStringArray()
 	GameSettings.tips_enabled = true
+	BigBeatCueView._word = null  # 앞 시험이 남긴 필살 답 글에 비켜 주지 않게
 
 
 func after_test() -> void:

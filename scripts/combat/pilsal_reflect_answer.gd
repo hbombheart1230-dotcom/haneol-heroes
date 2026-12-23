@@ -36,7 +36,7 @@ static func passes_over(a: EnemyArrow) -> void:
 	if a.has_meta(OVER) or not a.has_meta(BossPilsalAnswer.SHOT) or a.global_position.distance_to(a.target.global_position) > OVER_PX:
 		return
 	a.set_meta(OVER, true)
-	PilsalWhy.say(BossPilsalAnswer.data_of(MetaRef.valid(a.shooter) as Enemy), a.target.global_position + Vector2(0, 90))
+	PilsalWhy.say(BossPilsalAnswer.data_of(MetaRef.valid(a.shooter) as Enemy), a.target.global_position + PilsalWhy.BELOW)
 
 
 ## 되받은 답 탄이 우두머리를 맞혔다 (ArrowDeflect._hit).
