@@ -1,0 +1,44 @@
+class_name SlumpLook
+extends RefCounted
+## 기꺾인 대장이 무너져 온 자리가 화면 끝에 걸리면 카메라가 잠깐 둘 사이로 (메인 12-23): IN초에 옮기고 HOLD초 뒤 OUT초에 돌아온다.
+## 그림만 (시뮬·카메라 없는 판에서는 안 함). 거인은 GiantFrame이 이미 화면을 맞추므로 건드리지 않는다.
+
+const MAX := 130.0
+const IN := 0.3
+const HOLD := 1.2
+const OUT := 0.5
+const TWEEN := &"slump_look_tween"
+const BASE := &"slump_look_base"
+
+
+## 순수: 몸(body)이 화면(view) 안에 다 들게 카메라를 옮길 양 (limit까지).
+static func shift(view: Rect2, body: Rect2, limit: float) -> Vector2:
+	var d := Vector2.ZERO
+	d.x = minf(body.position.x - view.position.x, 0.0) + maxf(body.end.x - view.end.x, 0.0)
+	d.y = minf(body.position.y - view.position.y, 0.0) + maxf(body.end.y - view.end.y, 0.0)
+	return d.limit_length(limit)
+
+
+static func frame(e: Enemy, to: Vector2) -> void:
+	var fb := Feedback.instance
+	if GameTime.clock.is_valid() or fb == null or fb.camera == null or fb.camera.get_node_or_null(GiantFrame.NODE):
+		return
+	var cam := fb.camera
+	var view := CameraView.rect(cam.get_viewport())
+	if not view.has_area():
+		return
+	var r := e.body_radius * e.size_mult
+	var need := shift(view.grow_individual(-30.0, -view.size.y * 0.16, -30.0, -view.size.y * 0.1), Rect2(to - Vector2(r, r * 2.0), Vector2(r * 2.0, r * 2.3)), MAX)
+	if need.length() < 4.0:
+		return
+	var old: Variant = cam.get_meta(TWEEN, null)
+	if old is Tween and (old as Tween).is_valid():
+		(old as Tween).kill()
+		cam.position = cam.get_meta(BASE, cam.position)
+	var base := cam.position
+	cam.set_meta(BASE, base)
+	var tw := cam.create_tween()
+	tw.tween_property(cam, "position", base + need, IN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(HOLD)
+	tw.tween_property(cam, "position", base, OUT).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	cam.set_meta(TWEEN, tw)

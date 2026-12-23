@@ -53,8 +53,9 @@ static func on_break(e: Enemy) -> PilsalPolePin:
 func setup(e: Enemy, from: Vector2) -> void:
 	boss = weakref(e)
 	start = from
-	side = 1.0 if from.x >= e.global_position.x else -1.0
-	pin = e.global_position + Vector2(side * (e.body_radius * e.size_mult + 34.0), 26.0)
+	var at := PilsalSlumpIn.dest(e)  # 무너져 오는 중이면 설 자리에 박는다
+	side = 1.0 if from.x >= at.x else -1.0
+	pin = at + Vector2(side * (e.body_radius * e.size_mult + 34.0), 26.0)
 	var ends := rod()
 	_pole = StiffRope.make(ends[0], ends[1], 6, Vector2(0.97, 0.22))
 	_hem.gravity = Vector2(0, 420.0)

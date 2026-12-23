@@ -7,6 +7,8 @@ extends RefCounted
 static func damage(e: Enemy) -> int:
 	if e == null:
 		return 0
+	if PilsalSlumpIn.sliding(e):  # 기꺾여 무너져 오는 대장: 지나가며 치지 않는다
+		return 0
 	if PilsalQuiet.quiet(e):  # 숨죽이기 창: 곁의 졸병에 닿아도 안 다침
 		return 0
 	if e.data and e.data.contact_only_attacking and not attacking(e):
