@@ -110,6 +110,11 @@ func test_lob_spot_and_catch() -> void:
 	assert_bool(PilsalLobAnswer.catches(at, -to_boss, at, to_boss, 0.3, d)).is_false()  # 반대로 내달음
 	assert_bool(PilsalLobAnswer.catches(at, to_boss, at, to_boss, 1.2, d)).is_false()  # 너무 이름
 	assert_bool(PilsalLobAnswer.catches(Vector2.ZERO, to_boss, at, to_boss, 0.3, d)).is_false()  # 다른 자리
+	# 너무 일러: 자리·방향이 맞을 때만 (12-23)
+	assert_bool(PilsalLobAnswer.too_soon(at, to_boss, at, to_boss, 1.0, d)).is_true()
+	assert_bool(PilsalLobAnswer.too_soon(at, to_boss, at, to_boss, d.lob_early - 0.1, d)).is_false()
+	assert_bool(PilsalLobAnswer.too_soon(at, -to_boss, at, to_boss, 1.0, d)).is_false()
+	assert_bool(PilsalLobAnswer.too_soon(Vector2.ZERO, to_boss, at, to_boss, 1.0, d)).is_false()
 
 
 ## 12-17 구루시마 사슬 끊기: 갈고리는 영웅 옆 260px (곁이면 자동 평타로 끊김), 사슬 칠 자리는 갈고리 쪽.
@@ -175,7 +180,7 @@ func test_waki_window_by_level() -> void:
 	assert_bool(d.fight_while_open).is_true()  # 긴 창 동안 와키가 싸운다 (12-17 시뮬 20초 멈춤)
 	assert_bool(PilsalAnswerData.new().fight_while_open).is_false()
 	assert_float(d.fight_gap_mult).is_equal(1.6)  # 창 동안 덜 자주 (12-18 Codex '싸움이 답을 가림')
-	assert_str(d.count_text % 2).is_equal("남은 군기 2")
+	assert_str(d.count_text % 2).is_equal("남은 깃발 2")
 	assert_float(PilsalAnswerData.new().fight_gap_mult).is_equal(1.0)
 
 
@@ -290,3 +295,35 @@ func test_time_left_counts_the_whole_chain() -> void:
 	assert_float(PilsalTime.chain_left(mid, s.RECOVER, 0.3, 0.5, 1.8)).is_equal_approx(0.5 + 1.8, 0.001)
 	assert_float(PilsalTime.chain_left(last, s.WINDUP, 0.7, 0.0, 1.8)).is_equal_approx(0.7, 0.001)
 	assert_float(PilsalTime.chain_left(last, s.READY, 0.0, 0.0, 0.0)).is_equal_approx(1.0, 0.001)
+
+
+## 답 물체 여백은 한 곳 (AnswerView, 12-24): 화면 아래 22%(기술 단추·내닫기 칸)와 위 20%를 비운다. 전장 끝에 다가서도.
+func test_answer_objects_keep_off_the_buttons() -> void:
+	var r := AnswerView.inset(Rect2(0, 0, 720, 1280))
+	assert_float(r.end.y).is_equal_approx(1280.0 * 0.78, 0.1)
+	assert_float(r.position.y).is_equal_approx(256.0, 0.1)
+	var w := AnswerView.reach_in(Rect2(-1000, -1500, 2000, 3000), Vector2(360, 640))
+	assert_float(w.end.y).is_equal_approx(1500.0 - 1280.0 * 0.22, 0.1)
+	assert_bool(AnswerView.reach_in(Rect2(-1e7, -1e7, 2e7, 2e7), Vector2(360, 640)).has_area()).is_false()  # 한계 없음
+	var s := PilsalPushPlan.Space.new()
+	s.boss = Vector2(0, 800)
+	var at := PilsalFarSpot.pick(s.boss, Vector2.DOWN, 400.0, 380.0, Rect2(), s, Vector2.INF, w)
+	assert_bool(w.has_point(at)).is_true()
+	# 화면 안에 자리가 없으면 단추에 걸리는 띠를 피해 옆으로
+	var screen := Rect2(-360, -640, 720, 1280)
+	var strip := AnswerView.strip_of(screen)
+	assert_bool(strip.has_point(Vector2(0, 400))).is_true()
+	s.boss = Vector2.ZERO
+	var side := PilsalFarSpot.pick(s.boss, Vector2.DOWN, 400.0, 380.0, Rect2(-10, -10, 20, 20), s, Vector2.INF, Rect2(-2000, -2000, 4000, 4000), strip)
+	assert_bool(side.is_finite()).is_true()
+	assert_bool(strip.has_point(side)).is_false()
+
+
+## 글은 '이렇게 움직여라' (12-24). 구루시마 안내는 칠 사슬이 박힌 뒤에.
+func test_words_say_what_to_do() -> void:
+	var want := {"kurushima_hook": "사슬 곁에 가서 쳐라", "waki_banners": "화살표를 따라가 깃발을 쳐라", "murongxi_seals": "도장 곁에 가서 쳐라",
+		"galdahap_still": "손을 떼고 가만히 있어라", "oshiwake_fire_arrow": "물러나 불화살로 내달아라", "shimazu_counter": "길이 다 차오르면 쳐라"}
+	for id: String in want:
+		assert_str((load("res://data/combat/pilsal_answer/%s.tres" % id) as PilsalAnswerData).hint).is_equal(want[id])
+	assert_str((load("res://data/combat/pilsal_answer/waki_banners.tres") as PilsalAnswerData).missed_text).is_not_empty()
+	assert_str((load("res://data/combat/pilsal_answer/mukpo_vine.tres") as PilsalAnswerData).missed_text).is_not_empty()

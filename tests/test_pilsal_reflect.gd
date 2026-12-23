@@ -69,7 +69,7 @@ func test_the_count_is_shown() -> void:
 	e.set_meta(PilsalReflectAnswer.COUNT_AT, EnemyAttack.now_sec() - 0.01)
 	e.set_meta(BossPilsalAnswer.NEXT_SHOT, INF)
 	PilsalReflectAnswer.tick(e)
-	assert_str(BigBeatCueView.of(e).stagger_word).is_equal("되받아쳐라 0/2")
+	assert_str(BigBeatCueView.of(e).stagger_word).is_equal(d.hint + "\n되받아쳐라 0/2")  # 푸는 법은 창 끝까지 (12-24)
 	BigBeatCueView.dismiss(e)
 
 

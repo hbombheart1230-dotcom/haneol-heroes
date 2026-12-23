@@ -8,6 +8,8 @@ extends RefCounted
 const HITS := &"pilsal_reflect_hits"
 const COUNT_AT := &"pilsal_reflect_count_at"  # 푸는 법 글 뒤 수 글로 바꾸는 때
 const HINT_SEC := 1.8
+const OVER := &"pilsal_reflect_over"
+const OVER_PX := 60.0
 
 
 ## 답 창을 연 뒤 (푸는 법 글이 이미 떠 있으면 HINT_SEC초 뒤 수 글로).
@@ -16,6 +18,7 @@ static func start(e: Enemy, d: PilsalAnswerData) -> void:
 	e.set_meta(BossPilsalAnswer.NEXT_SHOT, EnemyAttack.now_sec() + d.shot_first)
 	e.remove_meta(BossPilsalAnswer.REFLECTED)
 	e.set_meta(HITS, 0)
+	PilsalReflectView.make(e, d.reflect_min_px)
 	if e.has_meta(BossPilsalAnswer.HINT_NOW):
 		e.set_meta(COUNT_AT, EnemyAttack.now_sec() + HINT_SEC)
 	else:
@@ -26,6 +29,14 @@ static func tick(e: Enemy) -> void:
 	if e.has_meta(COUNT_AT) and EnemyAttack.now_sec() >= float(e.get_meta(COUNT_AT)):
 		_show(e, BossPilsalAnswer.data_of(e))
 	_shoot_due(e)
+
+
+## 아직 높이 뜬 불화살이 영웅 위로 지나간다: 너무 가까워서 못 받는 것 (EnemyArrow.step, 발마다 한 번).
+static func passes_over(a: EnemyArrow) -> void:
+	if a.has_meta(OVER) or not a.has_meta(BossPilsalAnswer.SHOT) or a.target.is_dashing() or a.global_position.distance_to(a.target.global_position) > OVER_PX:
+		return
+	a.set_meta(OVER, true)
+	PilsalWhy.say(BossPilsalAnswer.data_of(MetaRef.valid(a.shooter) as Enemy), a.target.global_position + PilsalWhy.BELOW)
 
 
 ## 되받은 답 탄이 우두머리를 맞혔다 (ArrowDeflect._hit).
@@ -45,7 +56,9 @@ static func _show(e: Enemy, d: PilsalAnswerData) -> void:
 	e.remove_meta(COUNT_AT)
 	var secs := float(e.get_meta(BossPilsalAnswer.UNTIL, 0.0)) - EnemyAttack.now_sec()
 	if d and secs > 0.0:
-		BigBeatCueView.stagger(e, Loc.t("되받아쳐라 %d/%d") % [int(e.get_meta(HITS, 0)), d.reflect_need(e.difficulty_mode)], secs, 76, 0.2)
+		var word := Loc.t("되받아쳐라 %d/%d") % [int(e.get_meta(HITS, 0)), d.reflect_need(e.difficulty_mode)]
+		var teach := e.has_meta(BossPilsalAnswer.HINT_NOW)  # 처음 몇 번은 푸는 법을 창 끝까지 같이 (12-24: 1.8초 뒤 수만 남아 어떻게인지 사라짐)
+		BigBeatCueView.stagger(e, Loc.t(d.hint) + "\n" + word if teach else word, secs, d.hint_px if teach else 76, 0.2)
 
 
 ## 때가 된 답 탄을 영웅에게 쏜다.

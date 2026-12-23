@@ -67,7 +67,7 @@ func test_pushed_far_on_phone_and_fold() -> void:
 						continue
 					var cam := _cam(hero, boss, vp)
 					var s := _space(hero, boss, cam)
-					var view := Rect2(cam.position + Vector2(54, cam.size.y * 0.2), cam.size - Vector2(108, cam.size.y * 0.36))
+					var view := AnswerView.inset(cam)
 					var p := PilsalPushPlan.plan_far(hero, a.land_px, want, a.chain_frac, view, s, a.hook_gap)
 					assert_bool(p.is_empty()).override_failure_message("자리 없음 %s %s %s" % [vp, boss, hero]).is_false()
 					var dir: Vector2 = p["dir"]
@@ -103,7 +103,7 @@ func test_push_at_the_deck_edge() -> void:
 				if not WalkArea.contains(_deck, hero):
 					continue
 				var cam := _cam(hero, boss, Vector2(720, 1280))
-				var view := Rect2(cam.position + Vector2(54, cam.size.y * 0.2), cam.size - Vector2(108, cam.size.y * 0.36))
+				var view := AnswerView.inset(cam)
 				var t0 := Time.get_ticks_usec()
 				var p := PilsalPushPlan.plan_far(hero, a.land_px, a.hindrance.blast_total(), a.chain_frac, view, _space(hero, boss, cam), a.hook_gap)
 				usec = maxi(usec, Time.get_ticks_usec() - t0)

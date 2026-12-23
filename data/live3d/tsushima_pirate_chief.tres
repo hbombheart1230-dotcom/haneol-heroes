@@ -1,8 +1,6 @@
 [gd_resource type="Resource" script_class="Live3DHeroData" format=3]
 
 [ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_5wins"]
-[ext_resource type="Script" path="res://scripts/art/live3d/live3d_attach_data.gd" id="att_script"]
-[ext_resource type="Texture2D" path="res://assets/live3d/tsushima_chief/keg_back.png" id="keg_tex"]
 [ext_resource type="Script" path="res://scripts/data/ember_crack_data.gd" id="ember_script"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/fire/aura_tongue.png" id="aura_lick"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/fire/aura_frenzy.png" id="aura_frenzy"]
@@ -10,13 +8,6 @@
 [ext_resource type="Script" path="res://scripts/data/aura_slot.gd" id="aura_slot_script"]
 [ext_resource type="Script" path="res://scripts/data/aura_stroke_set.gd" id="aura_set_script"]
 [ext_resource type="Script" path="res://scripts/data/giant_aura_data.gd" id="aura_script"]
-
-[sub_resource type="Resource" id="Keg"]
-script = ExtResource("att_script")
-bone = "Spine02"
-texture = ExtResource("keg_tex")
-height = 0.6
-offset = Vector3(0.2, 0.05, -0.3)
 
 [sub_resource type="Resource" id="Embers"]
 script = ExtResource("ember_script")
@@ -272,6 +263,5 @@ ink = {
 }
 turn_speed = 6.0
 run_px_per_sec = 98.8
-attachments = Array[ExtResource("att_script")]([SubResource("Keg")])
 ember_cracks = SubResource("Embers")
 upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

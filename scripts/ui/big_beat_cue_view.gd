@@ -32,6 +32,7 @@ var shout_only := false
 const SHOUT_TIME := 1.3
 ## 셈 밖 휘청 글 (12-15 연구): 금빛 '기세를 꺾었다!' 자리에 한지빛 작은 글만 (가장자리 먹·당김 없음). 비면 보통 연출.
 var stagger_word := ""
+static var _word: WeakRef  # 마지막 띠 글
 var stagger_y := 0.62  # 화면 높이 비율 (12-17: 필살 셈·안내는 위 띠 0.2 — 영웅을 가리지 않게)
 ## 필살 범위 밖으로 피함 (12-17 사용자 '내닫기로 뛰쳐나가면 살려는 드릴게'): 작은 먹빛 '피했다' — 금빛은 기꺾 전용.
 var done_dodge := false
@@ -91,6 +92,7 @@ static func stagger(b: Enemy, text: String, secs: float, px: int, y: float = 0.6
 		return
 	var v := _make(b, 0.0, "")
 	v.stagger_word = text
+	_word = weakref(v)
 	v.stagger_px = px
 	v.stagger_y = y
 	v._done = secs
@@ -150,6 +152,12 @@ static func fail(b: Enemy) -> void:
 
 
 ## 체크가 접혔다 (BossBreakCheck.cancel — 단계 넘김·광폭 외침): 실패 북·흔들림 없이 조용히 걷는다.
+## 필살 답 글이 떠 있나 (처음 안내 띠 FirstTimeTip이 겹치지 않게 비켜 준다, 메인 12-24).
+static func word_up() -> bool:
+	var v := _word.get_ref() as BigBeatCueView if _word else null
+	return v != null and v.is_inside_tree() and v.stagger_word != "" and v._done > 0.0
+
+
 static func dismiss(b: Enemy) -> void:
 	var v := of(b)
 	if v:
@@ -249,8 +257,10 @@ func _draw() -> void:
 	var vp := get_viewport_rect().size
 	if stagger_word != "":
 		var sa := clampf(_done / 0.3, 0.0, 1.0)
-		InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - stagger_px * 1.25, vp.x * 0.7, stagger_px * 1.8), Color(0.02, 0.02, 0.04, 0.8 * sa))
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y), Loc.t(stagger_word), stagger_px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
+		var lines := Loc.t(stagger_word).split("\n")  # 긴 안내는 두 줄로 (글을 줄이지 않고 크게, 12-23)
+		InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - stagger_px * 1.25, vp.x * 0.7, stagger_px * (1.8 + 1.15 * (lines.size() - 1))), Color(0.02, 0.02, 0.04, 0.8 * sa))
+		for i in lines.size():
+			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y + stagger_px * 1.15 * i), lines[i], stagger_px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
 		return
 	var k := clampf(_t / 0.25, 0.0, 1.0)
 	var ink := Color(EDGE_INK, EDGE_INK.a * k)

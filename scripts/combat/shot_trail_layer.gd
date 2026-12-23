@@ -121,6 +121,11 @@ func _paint_shot(a: EnemyArrow, d: ShotTrailData) -> void:
 	_b.wash(p + Vector2(0.0, d.shadow_drop), Vector2(d.shadow_len * 0.5, d.shadow_width * 0.5) * k, dir.angle(), d.shadow_color)
 	if a.lift() > 0.0:  # 아직 높이 뜬 답 탄: 땅엔 그림자만 — 종이빛 테두리(받아칠 수 있음)는 낮아진 뒤에
 		return
+	if a.low_from > 0.0:  # 필살 답 불화살: 이제 내달아 받을 수 있다 — 넓은 종이빛 대신 뜨거운 금빛 줄기와 흰 심 (메인 12-24)
+		var pulse := 1.0 + 0.12 * sin(a.traveled * 0.09)
+		_b.wash(p - dir * d.halo_len * 0.45 * k, Vector2(d.halo_len * 0.85, d.halo_width * 0.42 * pulse) * k, dir.angle(), Color(1.0, 0.76, 0.24, 0.95))
+		_b.wash(p - dir * d.halo_len * 0.30 * k, Vector2(d.halo_len * 0.62, d.halo_width * 0.2) * k, dir.angle(), Color(1.0, 0.98, 0.88, 1.0))
+		return
 	_b.wash(p - dir * d.halo_len * 0.35 * k, Vector2(d.halo_len * 0.65, d.halo_width * 0.5) * k, dir.angle(), d.halo_color)
 	if tail > 2.0:
 		_b.tail(p, p - dir * tail, d.trail_width * k, d.trail_color)
