@@ -30,7 +30,7 @@ static func can_step(e: Enemy, in_check: bool = false) -> bool:
 	if a == null or a.state != EnemyAttack.State.READY or a.is_chaining():
 		return false
 	if BossBreak.broken(e) or e.is_stunned() or (not in_check and BossBreakCheck.checking(e)) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
-			or (not in_check and BossBigBeat.active(e)):
+			or (not in_check and (BossBigBeat.active(e) or BossFrenzySkill.alone(e))):  # 포효 뒤 첫 광폭 기술보다 먼저 빠지지 않는다 (12-23)
 		return false
 	var p := MetaRef.valid(e.target) as Player
 	return p != null and not p.is_dead()

@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="BossFrenzySkillData" format=3]
+
+; 묵포공 (사임당) 광폭 새 기술 "덮치고 꼬리": 덮칠 때는 밖으로, 꼬리는 바깥만 쓸어 안(120px)이 안전. 걸어서 비킬 틈 .25 / .24초.
+; 어려움·지옥은 꼬리 뒤 다시 덮침. 뽑기 mukpo_pool에서 가져와 꼬리 가운데를 비운 것 (한 대 체력 14%).
+[ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="3_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_tail"]
+
+[sub_resource type="Resource" id="Tail"]
+script = ExtResource("2_atk")
+kind = 2
+move_name = "덮치고 꼬리"
+anim = &"attack2"
+live_anim = &"l_spin"
+trigger_range = 300.0
+windup = 0.85
+radius = 300.0
+ring_inner = 120.0
+damage = 10
+cooldown = 2.0
+recovery = 1.4
+frame_hp_frac = 0.14
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="Pounce"]
+script = ExtResource("2_atk")
+kind = 0
+move_name = "덮치고 꼬리"
+anim = &"attack2"
+live_anim = &"l_leap"
+trigger_range = 260.0
+windup = 0.95
+radius = 120.0
+damage = 10
+cooldown = 1.7
+recovery = 0.35
+frame_hp_frac = 0.14
+bypass_cap = true
+strike_sfx = &"e_heavy"
+follow_gap = 0.4
+move_rank = 1
+follow_up = SubResource("Tail")
+
+[sub_resource type="Resource" id="Again"]
+script = ExtResource("2_atk")
+kind = 0
+move_name = "덮치고 꼬리"
+anim = &"attack2"
+live_anim = &"l_leap"
+trigger_range = 260.0
+windup = 0.95
+radius = 120.0
+damage = 10
+cooldown = 1.7
+recovery = 1.4
+frame_hp_frac = 0.14
+bypass_cap = true
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="Tail_hard"]
+script = ExtResource("2_atk")
+kind = 2
+move_name = "덮치고 꼬리"
+anim = &"attack2"
+live_anim = &"l_spin"
+trigger_range = 300.0
+windup = 0.85
+radius = 300.0
+ring_inner = 120.0
+damage = 10
+cooldown = 2.0
+recovery = 0.35
+frame_hp_frac = 0.14
+bypass_cap = true
+strike_sfx = &"e_swing"
+follow_gap = 0.4
+follow_up = SubResource("Again")
+
+[sub_resource type="Resource" id="Pounce_hard"]
+script = ExtResource("2_atk")
+kind = 0
+move_name = "덮치고 꼬리"
+anim = &"attack2"
+live_anim = &"l_leap"
+trigger_range = 260.0
+windup = 0.95
+radius = 120.0
+damage = 10
+cooldown = 1.7
+recovery = 0.35
+frame_hp_frac = 0.14
+bypass_cap = true
+strike_sfx = &"e_heavy"
+follow_gap = 0.4
+move_rank = 1
+follow_up = SubResource("Tail_hard")
+
+[sub_resource type="Resource" id="Slam_stroke"]
+script = ExtResource("3_stroke")
+body_tex = ExtResource("t_tail")
+body_color = Color(0.878, 0.627, 0.165, 1)
+rim_color = Color(0.478, 0.290, 0.047, 0.75)
+light_color = Color(1.000, 0.957, 0.784, 1)
+tint = Color(1, 1, 1, 1)
+tail_w = 0.85
+tip_w = 0.35
+tex_end = 0.96
+twist_turns = 0.5
+grow = 1.1
+start_k = 0.3
+draw_on = 0.16
+tail_chase = 0.3
+hold = 0.3
+dry = 0.08
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Tail_stroke"]
+script = ExtResource("3_stroke")
+body_tex = ExtResource("t_tail")
+body_color = Color(0.878, 0.627, 0.165, 1)
+rim_color = Color(0.478, 0.290, 0.047, 0.75)
+light_color = Color(1.000, 0.957, 0.784, 1)
+tint = Color(1, 1, 1, 1)
+width_px = 262.0
+radius_k = 0.3
+ring_span = Vector2(0.27, 0.32)
+sweep_k = 0.96
+tex_end = 0.94
+tail_w = 0.4
+tip_w = 0.5
+grow = 1.05
+under_bodies = true
+start_k = 0.12
+draw_on = 0.34
+tail_chase = 0.34
+hold = 0.3
+dry = 0.08
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 1)
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[resource]
+script = ExtResource("1_data")
+attack = SubResource("Pounce")
+harder = Array[ExtResource("2_atk")]([SubResource("Pounce_hard")])
+slam = SubResource("Slam_stroke")
+ring = SubResource("Tail_stroke")

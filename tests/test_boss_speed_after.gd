@@ -97,11 +97,11 @@ func test_nine_combos_follow_post_level_only() -> void:
 				assert_bool(BossFrenzy.check(e, 0.01)).override_failure_message(tag + " check").is_true()
 				assert_bool(e.has_meta(BossFrenzy.PENDING)).is_false()
 				var after := _beat(e.attack.patterns)
-				var want := _beat(GiantForm.reach_list(e, _want(d, post).patterns))  # 거인 변신 (모용희: 예고 덧붙임·밟기)은 빠르기가 아닌 광폭 변화라 기대에도 같이
+				var want := _beat(BossFrenzySkill.swapped(GiantForm.reach_list(e, _want(d, post).patterns), e.data, 0))  # 거인 변신 (모용희: 예고 덧붙임·밟기)·바꿔 넣은 새 기술 (시마즈 십자 베기 12-23)은 빠르기가 아닌 광폭 변화라 기대에도 같이
 				print("[speed-after] %-22s pre %-6s post %-6s beat %.2f -> %.2f (want %.2f)" % [d.id, pre, post, before, after, want])
 				assert_float(after).override_failure_message("%s after %.2f want %.2f" % [tag, after, want]).is_equal_approx(want, want * TOL)
 				if pre == post:
-					var b0 := _beat(GiantForm.reach_list(e, _want(d, pre).patterns))
+					var b0 := _beat(BossFrenzySkill.swapped(GiantForm.reach_list(e, _want(d, pre).patterns), e.data, 0))
 					assert_float(after).override_failure_message(tag + " same level").is_equal_approx(b0, b0 * TOL)
 				BossFrame.on_frenzy_return(e, d.boss_feel.frame)
 				var k := _level(post).move_mult / _level(pre).move_mult

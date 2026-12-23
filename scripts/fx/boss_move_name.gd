@@ -45,7 +45,7 @@ static func show(e: Enemy, d: EnemyAttackData) -> void:
 	if fb == null or fb.fx == null:
 		return
 	var im := Feedback.feel_data().impact_data()
-	var dur_mult := STYLE.time / maxf(im.number_time * 1.3, 0.01)
+	var dur_mult := BossFrenzySkill.name_secs(e, d, STYLE.time) / maxf(im.number_time * 1.3, 0.01)
 	var k := STYLE.signature_offset_k if d.move_rank == EnemyAttackData.MoveRank.SIGNATURE else STYLE.offset_k
 	var pos := e.global_position + k * e.body_radius * e.size_mult
 	if fb.fx.is_inside_tree():  # 대장이 화면 위쪽이면 이름이 체력 막대 밑·화면 밖으로 → 윗줄(HUD) 아래로 내려 붙인다 (12-14)

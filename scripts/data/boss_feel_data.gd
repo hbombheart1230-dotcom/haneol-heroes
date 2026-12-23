@@ -122,6 +122,8 @@ extends Resource
 ## 광폭 밀고 당기기 (BossFrenzyShove, BossFrenzyData.shove_every): 붙은 영웅을 밀어내는 기술·멀리 있는 영웅을 끌어오는 기술. 비면 그쪽은 안 함.
 @export var frenzy_push: EnemyAttackData
 @export var frenzy_pull: EnemyAttackData
+## 광폭 새 기술 하나 (BossFrenzySkill, 사용자 12-23): 포효가 끝나면 맨 먼저 혼자, 이름과 함께. 비면 없음.
+@export var frenzy_skill: BossFrenzySkillData
 ## 거인 변신 (GiantForm, 12-16 요동 모용희 50% 얼음 거인): 광폭 외침과 같이 조짐 → 변신 → 충격파, 그 뒤 공격은 거인 넓이. 비면 없음.
 @export var giant_form: GiantFormData
 

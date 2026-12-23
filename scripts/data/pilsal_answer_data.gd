@@ -123,7 +123,11 @@ func reflect_need(level: int) -> int:
 ## 큰·작은 필살 (12-17 사용자 "응"): 큰 필살 = 답 물체가 있는 것, 작은 필살 = 같은 동작에 범위 예고 + '삼·이·일'만 (내닫기로 나가면 피했다).
 ## 큰 것: 첫 필살 (big_first) + 광폭(BossFrenzy) 뒤 첫 필살 (난이도 단계 ≥ big_frenzy_level, 0 보통·1 어려움·2 지옥, 3이면 없음).
 @export var big_first: bool = true
-@export var big_frenzy_level: int = 1
+@export var big_frenzy_level: int = 0
+## 12-23 사용자 "필살 늘려": 처음 이 수만큼의 필살이 큰 것 (big_first일 때, 광폭 전 줄 둘) — 그 뒤 되풀이는 작은 것, 광폭 첫 것은 위 규칙으로 또 큰 것.
+@export var big_count: int = 2
+## 광폭 안의 필살은 되풀이까지 모두 큰 것 (소다 12-23: 큰 것이 광폭의 화약통뿐이라 광폭이 길어지면 27초마다 또).
+@export var big_frenzy_every: bool = false
 ## 작은 필살의 모으기 (초, 마지막 칼 예고 앞).
 @export var small_time: float = 1.6
 ## 답 창 동안 우두머리가 평소처럼 싸운다 (12-17 메인: 와키 20초 창에 대장이 안 쳐 시뮬 20초 멈춤·긴장 빠짐).

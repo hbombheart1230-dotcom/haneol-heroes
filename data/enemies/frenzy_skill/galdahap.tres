@@ -1,0 +1,175 @@
+[gd_resource type="Resource" script_class="BossFrenzySkillData" format=3]
+
+; 갈다합 (세종) 광폭 새 기술 "왕복 돌진": 갔다가 등 뒤로 돌아온다. 목책은 돌아올 때만 선다 (갈 때부터 서면 빠질 길이 좁다). 걸어서 비킬 틈 .40 / .20초.
+; 어려움·지옥은 끝에 내려찍기. 뽑기 far_back을 가져온 것 (한 대 체력 14%).
+[ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="3_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_snow"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
+[ext_resource type="Resource" path="res://data/enemies/gyeongbok_palisade.tres" id="path_wall"]
+
+[sub_resource type="Resource" id="Back"]
+script = ExtResource("2_atk")
+kind = 4
+move_name = "왕복 돌진"
+anim = &"run"
+live_anim = &"l1_attack2"
+trigger_range = 460.0
+windup = 0.7
+length = 450.0
+width = 100.0
+charge_time = 0.28
+slide_px = 60.0
+damage = 10
+cooldown = 2.0
+recovery = 1.2
+frame_hp_frac = 0.14
+bypass_cap = true
+chain_repeat = true
+no_lane_flanks = true
+miss_recovery = 1.6
+path_walls = ExtResource("path_wall")
+path_wall_count = 3
+path_wall_life = 3.0
+
+[sub_resource type="Resource" id="Go"]
+script = ExtResource("2_atk")
+kind = 4
+move_name = "왕복 돌진"
+anim = &"run"
+live_anim = &"l1_attack2"
+trigger_range = 460.0
+windup = 0.9
+length = 450.0
+width = 100.0
+charge_time = 0.28
+slide_px = 60.0
+damage = 10
+cooldown = 2.0
+recovery = 0.3
+frame_hp_frac = 0.14
+bypass_cap = true
+chain_repeat = true
+no_lane_flanks = true
+follow_gap = 0.4
+move_rank = 1
+follow_up = SubResource("Back")
+
+[sub_resource type="Resource" id="Slam"]
+script = ExtResource("2_atk")
+kind = 0
+move_name = "왕복 돌진"
+anim = &"attack"
+live_anim = &"l1_attack"
+trigger_range = 340.0
+windup = 0.95
+radius = 130.0
+damage = 10
+cooldown = 2.0
+recovery = 1.3
+frame_hp_frac = 0.14
+bypass_cap = true
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="Back_hard"]
+script = ExtResource("2_atk")
+kind = 4
+move_name = "왕복 돌진"
+anim = &"run"
+live_anim = &"l1_attack2"
+trigger_range = 460.0
+windup = 0.7
+length = 450.0
+width = 100.0
+charge_time = 0.28
+slide_px = 60.0
+damage = 10
+cooldown = 2.0
+recovery = 0.3
+frame_hp_frac = 0.14
+bypass_cap = true
+chain_repeat = true
+no_lane_flanks = true
+follow_gap = 0.4
+follow_up = SubResource("Slam")
+path_walls = ExtResource("path_wall")
+path_wall_count = 3
+path_wall_life = 3.0
+
+[sub_resource type="Resource" id="Go_hard"]
+script = ExtResource("2_atk")
+kind = 4
+move_name = "왕복 돌진"
+anim = &"run"
+live_anim = &"l1_attack2"
+trigger_range = 460.0
+windup = 0.9
+length = 450.0
+width = 100.0
+charge_time = 0.28
+slide_px = 60.0
+damage = 10
+cooldown = 2.0
+recovery = 0.3
+frame_hp_frac = 0.14
+bypass_cap = true
+chain_repeat = true
+no_lane_flanks = true
+follow_gap = 0.4
+move_rank = 1
+follow_up = SubResource("Back_hard")
+
+[sub_resource type="Resource" id="Line"]
+script = ExtResource("3_stroke")
+body_tex = ExtResource("t_snow")
+body_color = Color(0.827, 0.886, 0.914, 1)
+rim_color = Color(0.133, 0.196, 0.227, 0.75)
+light_color = Color(1.000, 1.000, 1.000, 1)
+tint = Color(1, 1, 1, 1)
+tail_w = 0.95
+tip_w = 0.7
+tex_end = 0.9
+grow = 1.1
+under_bodies = true
+start_k = 0.15
+draw_on = 0.28
+hold = 0.3
+dry = 0.4
+strokes_by_tier = PackedInt32Array(1, 1, 3, 3, 3)
+dust_by_tier = PackedInt32Array(8, 8, 14, 18, 20)
+dust_speed = Vector2(120, 300)
+dust_life = Vector2(0.4, 0.7)
+dust_tex = ExtResource("t_clump")
+dust_size = Vector2(52, 52)
+dust_tint = Color(0.953, 0.973, 0.984, 0.95)
+
+[sub_resource type="Resource" id="Slam_stroke"]
+script = ExtResource("3_stroke")
+body_tex = ExtResource("t_snow")
+body_color = Color(0.827, 0.886, 0.914, 1)
+rim_color = Color(0.133, 0.196, 0.227, 0.75)
+light_color = Color(1.000, 1.000, 1.000, 1)
+tint = Color(1, 1, 1, 1)
+tail_w = 0.85
+tip_w = 0.35
+tex_end = 0.96
+twist_turns = 0.5
+grow = 1.1
+start_k = 0.3
+draw_on = 0.16
+tail_chase = 0.3
+hold = 0.3
+dry = 0.08
+dust_by_tier = PackedInt32Array(4, 4, 8, 8, 10)
+dust_tex = ExtResource("t_clump")
+dust_size = Vector2(52, 52)
+dust_tint = Color(0.953, 0.973, 0.984, 0.95)
+
+[resource]
+script = ExtResource("1_data")
+attack = SubResource("Go")
+harder = Array[ExtResource("2_atk")]([SubResource("Go_hard")])
+first_range = 620.0
+line = SubResource("Line")
+slam = SubResource("Slam_stroke")

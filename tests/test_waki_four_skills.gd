@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 와키자카 기술 4개 (메인 12-13, boss_4skills_12-13.md 1장·결정 1~12): 보통 = ① 부채바람 세 자락 · ② 갈고리 당기기 · ③ 군기 꽂기 · ④ 칼바람 쓸기 (필살),
-## 어려움·지옥은 뽑기 묶음 (3연 돌진 · 먼 돌진 충격파 · 방패 밀치기)에서 +1·+2 (4 → 5 → 6). ④는 속 빈 고리 (안쪽 140 안전, 바깥 380).
+## 어려움·지옥은 뽑기 묶음 (가로지르는 바람 · 먼 돌진 충격파 · 방패 밀치기)에서 +1·+2 (4 → 5 → 6). ④는 속 빈 고리 (안쪽 140 안전, 바깥 380).
 ## 털기(버티기 털어내기)는 ①의 버릇 읽기 — 예고 ≥ 0.5초, 피해 그대로. 공정함 (BossFairGate): 끌어온 뒤 못 읽는 수 잠깐 없음,
 ## 큰 수·필살 동안 부르기 줄·철포 쏘기를 미룸. 소환 (표 2): 70% 등장 중장 = 조총 명수, 광폭 = 북잡이, 근접 부르기에 무사(heavy).
 
@@ -75,7 +75,7 @@ func test_hard_and_hell_draw_one_and_two_from_pool() -> void:
 	var pool := d.boss_feel.draw_pool
 	assert_bool(pool.announce).is_false()  # 이름은 데이터에만
 	var pool_names: Array = pool.skills.map(func(a: EnemyAttackData) -> String: return a.draw_name)
-	assert_array(pool_names).contains_exactly_in_any_order(["3연 돌진", "먼 돌진 충격파", "방패 밀치기"])
+	assert_array(pool_names).contains_exactly_in_any_order(["가로지르는 바람", "먼 돌진 충격파", "방패 밀치기"])  # 3연 돌진은 광폭 새 기술로 (12-23)
 	for s in 12:
 		for lv in [1, 2, 4]:  # 똑똑함 단계와 무관하게 난이도로
 			assert_int(_skills(BossDraw.apply(d, s, -1, lv, 1)).size()).is_equal(5)
