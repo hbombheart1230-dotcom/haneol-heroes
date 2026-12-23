@@ -76,6 +76,11 @@ static func _fit_list(list: Array[EnemyAttackData], mode: int, done: Dictionary)
 	return out
 
 
+## 목록 밖에서 끼우는 기술(광폭 새 기술, BossFrenzySkill)의 사슬도 같은 길로 난이도를 입힌다.
+static func fit_chain(a: EnemyAttackData, mode: int) -> EnemyAttackData:
+	return _fit_one(a, mode, {}) if a else null
+
+
 static func _fit_one(a: EnemyAttackData, mode: int, done: Dictionary) -> EnemyAttackData:
 	if not _changes(a, mode):
 		return a
@@ -112,6 +117,8 @@ static func busy(e: Enemy) -> bool:
 		return true
 	if not is_instance_valid(e) or MetaRef.live(e, FIELD) == null:
 		return false
+	if floor_of(e) is Whiteout:
+		return true
 	var p := MetaRef.valid(e.target) as Player
 	return p != null and p.hinder.slipping()
 
@@ -150,7 +157,7 @@ static func on_windup(e: Enemy) -> void:
 
 ## 치는 그림을 제가 그리는 디버프인가 (사슬·혀). 바닥은 대장의 치는 그림 그대로.
 static func own_art(d: EnemyAttackData) -> bool:
-	return d.debuff != null and d.debuff.kind != BossDebuffData.Kind.WET
+	return d.debuff != null and not laid(d.debuff)
 
 
 ## 쳤다 (EnemyActions.on_attack_result, 맞든 안 맞든): 바닥을 깔고, 안 맞았으면 그림이 헛나간다.
@@ -159,9 +166,12 @@ static func on_result(e: Enemy, hit: bool) -> void:
 	var b := a.data.debuff
 	if b == null:
 		return
-	if b.kind == BossDebuffData.Kind.WET:
+	if laid(b):
 		e.set_meta(SERIAL, int(e.get_meta(SERIAL, 0)) + 1)
-		e.set_meta(FIELD, SlipField.lay(e, b, a.aim_origin, a.aim_dir, a.data.length, a.data.width))
+		if b.round_floor:
+			e.set_meta(FIELD, SlipField.lay(e, b, a.target_point, a.aim_dir, a.data.radius, a.data.radius))
+		else:
+			e.set_meta(FIELD, SlipField.lay(e, b, a.aim_origin, a.aim_dir, a.data.length, a.data.width))
 		return
 	var v := MetaRef.live(e, VIEW)
 	if v and not hit:
@@ -171,7 +181,7 @@ static func on_result(e: Enemy, hit: bool) -> void:
 ## 맞았다 (EnemyActions.control): 걸면 true. 이미 걸린 것이 있거나 버팀 중이면 피해만.
 static func land(e: Enemy, d: EnemyAttackData, p: Player) -> bool:
 	var b := d.debuff
-	if b.kind == BossDebuffData.Kind.WET:
+	if laid(b):
 		return false  # 바닥은 on_result가 깐다
 	var secs := BossDebuffData.at(b.seconds, e.difficulty_mode)
 	if p.is_dead() or held(p) or of(e) != null or p.cc_guard.active() or not p.cc_guard.take(e, secs, Feedback.feel_data().cc_guard_time):
@@ -185,13 +195,28 @@ static func land(e: Enemy, d: EnemyAttackData, p: Player) -> bool:
 	var told := d.duplicate() as EnemyAttackData  # 공정함 문(BossFairGate)·먹 끌린 자국이 읽는 끌림 시간 = 진짜 걸린 시간
 	told.pull_time = secs
 	BossPresence.on_control(e, told, p)
-	var n := int(e.get_meta(TIMES, 0))
-	if b.word != "" and n < b.word_times:
-		e.set_meta(TIMES, n + 1)
-		BigBeatCueView.stagger(e, b.word, maxf(secs, 0.8), b.word_px, 0.2)
+	say(e, b, secs)
 	hold_boss(e, secs - BossDebuffData.at(b.overlap, e.difficulty_mode))
 	run.call(&"start", e, b, p, secs)
 	return true
+
+
+## 위 띠에 벗어나는 법 한마디 (판마다 처음 word_times번).
+static func say(e: Enemy, b: BossDebuffData, secs: float) -> void:
+	var n := int(e.get_meta(TIMES, 0)) if is_instance_valid(e) else b.word_times
+	if b.word != "" and n < b.word_times:
+		e.set_meta(TIMES, n + 1)
+		BigBeatCueView.stagger(e, b.word, maxf(secs, 0.8), b.word_px, 0.2)
+
+
+## 영웅을 붙드는 것이 아니라 친 뒤 전장에 깔리는 디버프인가 (젖은 바닥 · 눈보라): 맞지 않아도 온다.
+static func laid(b: BossDebuffData) -> bool:
+	return b.kind == BossDebuffData.Kind.WET or b.kind == BossDebuffData.Kind.BLIND
+
+
+## 지금 깔린 바닥 (없으면 null) — 봇·시험이 읽는 한 곳: covers(자리) · nearest_dry(자리) · left.
+static func floor_of(e: Enemy) -> SlipField:
+	return MetaRef.live(e, FIELD) as SlipField if is_instance_valid(e) else null
 
 
 ## 붙들고 있는 동안 대장은 버티고 선다: 다음 수의 예고는 secs초 뒤에.

@@ -34,6 +34,9 @@ func _run() -> void:
 	SkillGrowthData.mode = mode
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var p := main.get_node("Player") as Player
+	for c in main.get_children():
+		if c is ZoneHop:
+			(c as ZoneHop).jump_last()  # 우두머리 구역 바닥에서 (27)
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	sp.active = true
 	for c in sp.breather.get_connections():
@@ -46,8 +49,9 @@ func _run() -> void:
 		data.fan = null
 		data.slam = null
 		data.ring = null
-	e.global_position = Vector2(0, -90)
-	p.global_position = Vector2(0, 90)
+	if e.data.boss_feel.fixed_giant == null:  # 고정 거대형은 제자리에
+		e.global_position = Vector2(0, -90)
+	p.global_position = e.global_position + Vector2(0, 180)
 	for i in 240:
 		await _idle(e, p)
 	e.phase_index = e.data.phases.size()
@@ -57,7 +61,7 @@ func _run() -> void:
 	e.health.current = int(e.health.max * 0.5)
 	BossFrenzy.check(e, 0.5)
 	for i in 1500:
-		p.global_position = e.global_position + Vector2(0, 170)
+		p.global_position = e.global_position + Vector2(0, 330 if e.data.boss_feel.fixed_giant else 170)
 		await _idle(e, p)
 		if e.has_meta(BossFrame.RETURNED):
 			break
@@ -89,7 +93,9 @@ func _film(e: Enemy, p: Player) -> void:
 			print("FSKILL %.2f초 예고 '%s' %.2f 새 기술 %s 거리 %.0f" % [at, a.data.move_name, a._windup_total, BossFrenzySkill.is_move(a.data), e.global_position.distance_to(p.global_position)])
 		told += 1.0 / 60.0
 		var out := a.state == EnemyAttack.State.WINDUP and told >= REACT and a.contains(p.global_position)
-		p.set_move_input(way if out else Vector2.ZERO)
+		var wet := BossDebuff.floor_of(e)
+		p.set_move_input(way if out else (_on_wet(wet, p) if wet else Vector2.ZERO))
+		_wet = _wet + 1.0 / 60.0 if wet else 0.0
 		_since += 1.0 / 60.0
 		if a.strikes != strikes:
 			strikes = a.strikes
@@ -116,6 +122,27 @@ func _film(e: Enemy, p: Player) -> void:
 	_draws.sort()
 	_hot.sort()
 	print("FSKILL 그리기 %s 중간 %d 최대 %d · 친 뒤 .7초 중간 %d 최대 %d" % [e.data.id, _draws[_draws.size() / 2], _draws[-1], _hot[_hot.size() / 2] if _hot else 0, _hot[-1] if _hot else 0])
+
+
+var _wet := 0.0
+
+
+## 미끄러운 바닥 (27): 반 초 서 있다가 0.7초 가로질러 걷고, 손을 떼 밀려가고, 그다음 가장 가까운 마른 자리로 내닫는다.
+func _on_wet(f: SlipField, p: Player) -> Vector2:
+	if f is Whiteout:  # 눈보라: 1초 대장을 보고 서 있다가 바람을 등지고 걷는다
+		return f.dir * 0.6 if _wet > 1.1 and _wet < 2.0 else Vector2.ZERO
+	if _wet < 0.5:
+		return Vector2.ZERO
+	var s := signf((p.global_position - f.global_position).dot(f.dir.orthogonal()))
+	if _wet < 1.1:
+		return -f.dir.orthogonal() * (s if s != 0.0 else 1.0)
+	if _wet > 1.6 and f is IceSheet and not p.is_dashing() and f.covers(p.global_position):
+		p.request_dash((p.global_position - f.global_position).normalized())
+	if _wet > 1.6 and f is WetDeck and not p.is_dashing():
+		var to := (f as WetDeck).nearest_dry(p.global_position)
+		if to != Vector2.INF and to.distance_to(p.global_position) > 70.0:
+			p.request_dash((to - p.global_position).normalized())
+	return Vector2.ZERO
 
 
 ## 걸어서 가장 빨리 나가는 방향 (16방향, 8px씩).

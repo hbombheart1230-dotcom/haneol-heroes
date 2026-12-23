@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 모용희 하늘빛 눈보라 (노트 boss_fx_colours_12-23: 심 흰빛 · 밝음 #e0f4fc · 몸 #a9daf0 · 테 #0c2233).
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 1, 1, 1)
+core = Color(0.878, 0.957, 0.988, 1)
+body = Color(0.663, 0.855, 0.941, 1)
+deep = Color(0.435, 0.706, 0.847, 1)
+ash_dark = Color(0.6, 0.72, 0.8, 1)
+ash_light = Color(0.94, 0.98, 1, 1)
+ink = Color(0.047, 0.133, 0.2, 1)

@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="art_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
 [ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy_skill/kurushima.tres" id="fz_skill"]
 [ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/draw/kurushima_pool.tres" id="draw_pool"]
@@ -212,6 +213,7 @@ big_beat = SubResource("BigBeat")
 frame = ExtResource("frame")
 fixed_giant = SubResource("Giant")
 frenzy = ExtResource("frenzy")
+frenzy_skill = ExtResource("fz_skill")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 onscreen_free = PackedStringArray("cannon")

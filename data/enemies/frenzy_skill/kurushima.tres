@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="BossFrenzySkillData" format=3]
+
+; 구루시마 (순신) 광폭 새 기술 "갑판 덮는 파도" (27, 사용자 12-23): 파도 띠를 옆으로 비키면 갑판이 젖어 걷기만 미끄럽다. 마른 자리 셋, 내닫기는 그대로.
+; 보통 2.2초 약하게 · 어려움 3.2초 · 지옥은 젖은 동안 화포 한 발 (예고 1.5초). 필살이 시작되면 마른다.
+[ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_debuff_data.gd" id="3_debuff"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="4_mark"]
+[ext_resource type="Resource" path="res://data/vfx/flow/sea_palette.tres" id="sea"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon.tres" id="fx_cannon"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_hero_cannon.tres" id="fx_hero_cannon"]
+
+[sub_resource type="Resource" id="Cannon_marks"]
+script = ExtResource("4_mark")
+count = 1
+spread = 0.0
+radius = 120.0
+top_vfx = ExtResource("fx_cannon")
+hero_top_vfx = ExtResource("fx_hero_cannon")
+
+[sub_resource type="Resource" id="Cannon"]
+script = ExtResource("2_atk")
+kind = 0
+move_name = "화포 한 방"
+anim = &"shout"
+live_anim = &"l_cast"
+trigger_range = 1200.0
+windup = 1.5
+radius = 120.0
+damage = 18
+cooldown = 2.4
+recovery = 1.0
+bypass_cap = true
+marks = SubResource("Cannon_marks")
+resource_name = "cannon"
+
+[sub_resource type="Resource" id="Wet"]
+script = ExtResource("3_debuff")
+kind = 2
+seconds = PackedFloat32Array(2.2, 3.2, 3.4)
+slip = PackedFloat32Array(0.34, 0.5, 0.53)
+hell_follow = SubResource("Cannon")
+word = "마른 자리로!"
+spread_width = 940.0
+palette = ExtResource("sea")
+dry_spots = 3
+dry_radius = 95.0
+
+[sub_resource type="Resource" id="Wave"]
+script = ExtResource("2_atk")
+kind = 6
+move_name = "갑판 덮는 파도"
+move_rank = 1
+anim = &"shout"
+live_anim = &"l_ground"
+trigger_range = 1000.0
+windup = 1.1
+length = 1000.0
+width = 230.0
+damage = 10
+frame_hp_frac = 0.12
+cooldown = 2.4
+recovery = 1.2
+miss_recovery = 1.6
+bypass_cap = true
+no_lane_flanks = true
+debuff = SubResource("Wet")
+
+[resource]
+script = ExtResource("1_data")
+attack = SubResource("Wave")
+first_range = 1400.0
+every = 11.0

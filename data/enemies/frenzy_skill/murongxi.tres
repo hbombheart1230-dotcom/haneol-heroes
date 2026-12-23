@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="BossFrenzySkillData" format=3]
+
+; 모용희 (광개토) 광폭 새 기술 "눈보라 장막" (27, 사용자 12-23): 앞으로 크게 휘두른 뒤 눈보라가 가장자리부터 덮어 앞이 좁아진다. 바람을 등지면 넓어진다.
+; 예고·대장·영웅 둘레는 늘 또렷. 보통 2초 약하게 · 어려움 3초 · 지옥은 좁은 동안 내려찍기 한 번 (예고 1.1초). 필살이 시작되면 걷힌다.
+[ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_debuff_data.gd" id="3_debuff"]
+[ext_resource type="Resource" path="res://data/vfx/flow/blizzard_palette.tres" id="snow"]
+
+[sub_resource type="Resource" id="Chop"]
+script = ExtResource("2_atk")
+kind = 0
+move_name = "칼 내려찍기"
+anim = &"attack"
+live_anim = &"l_slash"
+trigger_range = 900.0
+windup = 1.1
+radius = 130.0
+damage = 10
+frame_hp_frac = 0.12
+cooldown = 2.4
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="Veil"]
+script = ExtResource("3_debuff")
+kind = 3
+seconds = PackedFloat32Array(2.4, 3.2, 3.6)
+clear_px = PackedFloat32Array(150, 125, 115)
+back_px = 170.0
+hell_follow = SubResource("Chop")
+word = "바람을 등져라!"
+palette = ExtResource("snow")
+
+[sub_resource type="Resource" id="Gust"]
+script = ExtResource("2_atk")
+kind = 3
+move_name = "눈보라 장막"
+move_rank = 1
+anim = &"shout"
+live_anim = &"l_ground"
+trigger_range = 420.0
+windup = 1.0
+radius = 360.0
+angle_degrees = 90.0
+damage = 10
+frame_hp_frac = 0.12
+cooldown = 2.4
+recovery = 1.2
+bypass_cap = true
+no_lane_flanks = true
+strike_sfx = &"e_swing"
+debuff = SubResource("Veil")
+
+[resource]
+script = ExtResource("1_data")
+attack = SubResource("Gust")
+first_range = 700.0
+every = 11.0
