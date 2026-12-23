@@ -184,3 +184,27 @@ func test_a_leftover_mode_never_leaks_into_a_normal_stage() -> void:
 	assert_bool(GameSettings.stage_picked).is_false()
 	m.spawner.survival = SurvivalQueue.new()  # 끝없는 싸움 전장은 켜 둔 값이 없어도 그 모드 (시뮬·재기)
 	assert_that(SideMode.of(m)).is_equal(SideMode.ENDLESS)
+
+
+class StageMain extends Node:
+	var stages: Array[StageTheme] = []
+	var player: Node = null
+
+
+## 끝없는 싸움 전장은 캠페인 목록에 없다: 모드를 켜고 고른 판에만 목록에 들어가 그 전장이 열린다 (안 그러면 영웅 1장으로 되돌아감).
+## 모드가 꺼져 있으면 목록을 건드리지 않는다.
+func test_side_stage_joins_the_list_only_for_its_run() -> void:
+	var m: StageMain = auto_free(StageMain.new())
+	GameSettings.stage_id = &"survival_field"
+	GameSettings.stage_picked = true
+	SideMode.ensure_stage(m.stages)  # 꺼짐
+	assert_int(m.stages.size()).is_equal(0)
+	SideMode.active = SideMode.ENDLESS
+	GameSettings.stage_id = &"hansan_1592"  # 그 모드의 전장이 아님
+	SideMode.ensure_stage(m.stages)
+	assert_int(m.stages.size()).is_equal(0)
+	GameSettings.stage_id = &"survival_field"
+	assert_that(RunPick.run_stage_id(m)).is_equal(&"survival_field")
+	assert_int(m.stages.size()).is_equal(1)
+	assert_that(RunPick.run_stage_id(m)).is_equal(&"survival_field")
+	assert_int(m.stages.size()).is_equal(1)  # 다시 불러도 한 번만

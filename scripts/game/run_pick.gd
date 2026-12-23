@@ -16,6 +16,7 @@ static func playable_heroes(m: Node) -> Array[HeroData]:
 ## 이번 판 무대: 영웅의 무대 순서에서 지금 차례 (GameSettings.stage_picked는 테스트·디버그용 강제 지정).
 static func run_stage_id(m: Node) -> StringName:
 	var stages: Array[StageTheme] = m.stages
+	SideMode.ensure_stage(stages)  # 곁 모드 전장은 캠페인 목록(main.tscn)에 없다: 고른 판에만 넣는다
 	if GameSettings.stage_picked and HeroRoute.index_of(stages, GameSettings.stage_id) >= 0:
 		return GameSettings.stage_id
 	var hero: HeroData = m.player.hero if m.player else null

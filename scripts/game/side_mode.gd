@@ -82,6 +82,22 @@ static func stop() -> void:
 	active = &""
 
 
+## 켜 둔 모드가 고른 전장(GameSettings.stage_id)을 이번 판의 전장 목록에 넣는다 (RunPick이 판마다 부른다).
+## 곁 모드 전장은 영웅 캠페인에 없어 목록에도 없다 — 안 넣으면 그 영웅의 1장으로 되돌아간다 (12-23 촬영에서 잡음).
+## 모드가 꺼져 있거나 그 모드의 전장이 아니면 아무것도 안 한다 (보통 전장 그대로).
+static func ensure_stage(stages: Array[StageTheme]) -> void:
+	var d := data(active)
+	var id := GameSettings.stage_id
+	if d == null or not GameSettings.stage_picked or id == &"" or HeroRoute.index_of(stages, id) >= 0:
+		return
+	if d.stage_id != id and not d.stage_by_hero.values().has(String(id)) and d.flow_script == "":
+		return
+	var p := "res://data/stages/%s.tres" % id
+	var st := load(p) as StageTheme if ResourceLoader.exists(p) else null
+	if st:
+		stages.append(st)
+
+
 ## 결과 화면 "다시 하기": 곁 모드 판이면 덤 패(다시 하기 패) 없이 같은 모드로. 제 흐름이 있으면 그 흐름을 처음부터.
 static func replay(main: Node) -> void:
 	var mode := of(main)
