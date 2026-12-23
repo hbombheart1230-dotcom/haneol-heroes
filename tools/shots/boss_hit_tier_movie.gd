@@ -33,6 +33,9 @@ func _run() -> void:
 	for i in 120:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
+	var empty: Array[StageHazardData] = []
+	for h in get_nodes_in_group(StageHazards.GROUP):  # 무대 장치(노량 불바닥·불화살)는 뺀다: 두 칸이 같은 바닥에서
+		(h as StageHazards).setup(empty)
 	var player := main.get_node("Player") as Player
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	sp.active = true
