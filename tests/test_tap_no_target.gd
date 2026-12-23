@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 겨눌 적이 없을 때 평타 (사용자 12-23 "사정거리에 적이 없으면 엄한 데다 쏴", 세종):
 ##   자동 = 안 나감. 손 탭 = 화면 안 가장 가까운 적 쪽, 아무도 없으면 걷는 쪽(서 있으면 보는 쪽)으로 꼭 나감.
-##   땅속에 숨은 몸·화면에 안 보이는 적은 겨누지 않는다.
+##   땅속에 숨은 몸은 겨누지 않는다. (화면 여백 40은 그대로: 0은 소다 전장 승 24 → 15/36, 12-23)
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
@@ -128,19 +128,3 @@ func test_hidden_body_is_not_a_target() -> void:
 		assert_array(winds).override_failure_message(id).is_empty()
 		var seen := _enemy(Vector2(0, 70))
 		assert_object(RangedAim.target(a, [e, seen])).override_failure_message(id).is_same(seen)
-
-
-## 화면 바로 밖(사거리 안) 적: 보이지 않으니 세종 자동 평타가 나가지 않고, 화면 안으로 들어오면 나간다.
-func test_auto_ignores_an_enemy_just_off_screen() -> void:
-	var cam: Camera2D = auto_free(Camera2D.new())
-	add_child(cam)
-	cam.make_current()
-	await get_tree().process_frame
-	var v := CameraView.settled_rect(get_viewport())
-	var a := _attack("sejong", Vector2.RIGHT, Vector2(v.end.x - 200.0, v.get_center().y))
-	var e := _enemy(Vector2(v.end.x + 25.0, v.get_center().y))
-	_run(a, [e])
-	assert_array(winds).is_empty()
-	e.global_position.x = v.end.x - 25.0
-	_run(a, [e])
-	assert_int(shots.size()).is_greater(0)
