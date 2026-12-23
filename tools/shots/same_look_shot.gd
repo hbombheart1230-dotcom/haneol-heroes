@@ -1,9 +1,10 @@
 extends SceneTree
 ## 효과를 가볍게 고친 앞뒤 견줌 (12-23): 같은 씨·흔들림 없이 기술을 한 번 내고 정한 틀마다 영웅 둘레를 잘라 한 줄로 붙인다.
 ## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/same_look_shot.gd -- <출력 폴더> <영웅:기술:틀-틀-틀-틀> [...]
-## 기술: tap dash charge counter, hit = 평타. 보기: gwanggaeto:charge:20-26-32-40 — 영웅은 한 번에 하나만 (첫 것).
+## 기술: tap dash charge counter, hit = 평타, stroke = 대장 원소 붓획 (세 대장의 획을 둘레에 한꺼번에). 보기: gwanggaeto:charge:20-26-32-40 — 영웅은 한 번에 하나만 (첫 것).
 
 const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
+const STROKES := ["res://data/vfx/pilsal/kurushima_surge.tres", "res://data/vfx/pilsal/jungnim_scythes.tres", "res://data/vfx/pilsal/galohan_stampede.tres"]
 const CROP := Vector2i(540, 560)
 
 
@@ -44,7 +45,11 @@ func _run() -> void:
 		VfxRng.seed_for_test(9)
 		seed(9)
 		SkillGrowthData.top_open = true
-		if part[1] != "hit":
+		if part[1] == "stroke":
+			for k in STROKES.size():
+				var at := spot + Vector2(-120 + 120 * k, -60 + 120 * (k % 2))
+				ElementStrokeFx.cone(player.get_parent(), load(STROKES[k]), at, Vector2.RIGHT.rotated(k * 1.3), 170.0, 120.0, 1.0 if k % 2 == 0 else -1.0, 2)
+		elif part[1] != "hit":
 			var slot: int = SLOTS[part[1]]
 			caster.def_of(slot).vfx_level = 9
 			caster.reset_cooldown(slot)
