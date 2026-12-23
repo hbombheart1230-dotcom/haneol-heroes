@@ -33,7 +33,7 @@ static func tick(e: Enemy) -> void:
 
 ## 아직 높이 뜬 불화살이 영웅 위로 지나간다: 너무 가까워서 못 받는 것 (EnemyArrow.step, 발마다 한 번).
 static func passes_over(a: EnemyArrow) -> void:
-	if a.has_meta(OVER) or not a.has_meta(BossPilsalAnswer.SHOT) or a.global_position.distance_to(a.target.global_position) > OVER_PX:
+	if a.has_meta(OVER) or not a.has_meta(BossPilsalAnswer.SHOT) or a.target.is_dashing() or a.global_position.distance_to(a.target.global_position) > OVER_PX:
 		return
 	a.set_meta(OVER, true)
 	PilsalWhy.say(BossPilsalAnswer.data_of(MetaRef.valid(a.shooter) as Enemy), a.target.global_position + PilsalWhy.BELOW)
