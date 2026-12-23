@@ -63,6 +63,16 @@ func test_banner_says_which_step() -> void:
 	assert_str(b.title()).is_equal("첫째 물결")
 
 
+func test_more_picks_per_break_without_touching_the_shared_rules() -> void:
+	var src := (load("res://data/runs/default_run.tres") as RunConfig).levels
+	var was := src.picks_per_break
+	var l := FoeHuntRun.levels_for(src, FoeHunt.data())
+	assert_int(l.picks_per_break).is_equal(FoeHunt.data().picks_per_break)
+	assert_int(l.plan(12, true).size()).is_equal(FoeHunt.data().last_break_picks)
+	assert_int(src.picks_per_break).is_equal(was)
+	assert_float(l.level_heal).is_equal(src.level_heal)
+
+
 func test_source_stage_is_untouched() -> void:
 	var st := _stage(&"hansan_1592")
 	FoeHuntPlan.stage(st, FoeHunt.data(), 0)

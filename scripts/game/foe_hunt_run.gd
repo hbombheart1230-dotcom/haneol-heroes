@@ -20,9 +20,19 @@ static func attach(m: Node) -> FoeHuntRun:
 	r.main = m
 	r._base = m.build.order.size()
 	m.add_child(r)
+	if m.run_config and m.run_config.levels:  # 이 판 몫 사본 (Main이 run_config를 판마다 복사한다)
+		m.run_config.levels = levels_for(m.run_config.levels, FoeHunt.data())
 	FoeHuntCarry.give(m, FoeHunt.carry)
 	r._arrive()
 	return r
+
+
+static func levels_for(src: LevelRules, d: FoeHuntData) -> LevelRules:
+	var l := src.duplicate() as LevelRules
+	l.picks_per_break = d.picks_per_break
+	l.cards_per_break = d.cards_per_break
+	l.last_break_picks = d.last_break_picks
+	return l
 
 
 static func of(m: Node) -> FoeHuntRun:

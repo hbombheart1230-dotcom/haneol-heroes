@@ -10,6 +10,10 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var heal: float = 0.2
 ## 전장 차례마다 처치 경험치에 곱하는 값: 물결이 여섯에서 둘로 줄어든 만큼 (모자라면 마지막 값).
 @export var xp_scale: PackedFloat32Array = PackedFloat32Array([5.0, 2.0, 2.0])
+## 숨 고르기의 패 고르기 (LevelRules와 같은 뜻): 숨 고르기가 여섯에서 둘로 줄어, 전장 규칙 그대로면 적립한 패를 거의 버린다.
+@export var picks_per_break: int = 3
+@export var cards_per_break: int = 6
+@export var last_break_picks: int = 5
 ## 전체판이 아니면 앞에서부터 이만큼의 전장만 (전장 하나 = 칸 셋).
 @export var free_stages: int = 1
 ## 전장을 넘어갈 때 먹이 덮이고 걷히는 시간(초).
