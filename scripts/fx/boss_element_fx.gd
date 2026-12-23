@@ -187,6 +187,8 @@ static func own_band(fx: EnemyFxSet, d: EnemyAttackData) -> ElementStrokeData:
 
 ## 예고 자리 자국을 안 까나: 부채꼴은 mark_cone을 끈 벌, 띠는 제 띠 획이 있는 벌 (자국 원이 띠 밖으로 넘쳤음).
 static func no_mark(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
+	if ArtTrim.trims(fx, d):  # 손질한 기술은 친 뒤 아무것도 안 남긴다 (12-23)
+		return true
 	return (on(fx) and d != null and d.kind == EnemyAttackData.Kind.CONE and not fx.element_set().mark_cone) or own_band(fx, d) != null \
 		or (on(fx) and d != null and d.kind == EnemyAttackData.Kind.PULL and not fx.element_set().pull_marks)
 
