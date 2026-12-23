@@ -1,14 +1,14 @@
 extends "res://tools/shots/boss_fight_movie.gd"
 ## 광폭 전 → 외침 → 광폭 뒤를 끊지 않고 담는 싸움 영상 (12-23 광폭 기운 시안). 봇이 싸우고, 2.5초 뒤 대장 체력을 문턱 아래로 내린다.
-## HH_TURN_STAGE·HH_TURN_HERO, HH_AURA=rise|ground|none (비면 자료 값), HH_AURA_THIN=1 (가벼운 길), HH_AP_RUSH=1.
+## HH_TURN_STAGE·HH_TURN_HERO, HH_AURA=rise|glow|none (비면 자료 값), HH_TURN_BOSS=<적 id> (전장은 그대로 두고 대장만 바꿈: 밝은 전장 보기), HH_AURA_THIN=1 (가벼운 길), HH_AP_RUSH=1.
 ## → <출력>/turn/f_*.png + times.txt, [turn-movie] 줄에 광폭 시작·외침 끝 낱장 번호.
 
 const PRE := 150
 const AFTER := 330
 const LIMIT := 1300
-const FX := {"hansan_1592": "waki_wind", "tsushima_1419": "soda_powder", "noryang_1598": "shimazu_fire"}
 
-var _set: Resource
+var _sets: Array = []
+var _stage_res: Resource
 var _lit := -1
 var _calm := -1
 
@@ -22,13 +22,18 @@ func plan() -> Dictionary:
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(OS.get_cmdline_user_args()[0] + "/turn")
-	_set = load("res://data/vfx/element/%s.tres" % FX[OS.get_environment("HH_TURN_STAGE")])
-	var el: Resource = _set.get("frenzy")
+	var who := OS.get_environment("HH_TURN_BOSS")
+	if who != "":
+		_stage_res = load("res://data/stages/%s.tres" % OS.get_environment("HH_TURN_STAGE"))
+		_stage_res.set("boss", load("res://data/enemies/%s.tres" % who))
 	var how := OS.get_environment("HH_AURA")
-	if how == "none":
-		_set.set("frenzy", null)
-	elif how != "":
-		el.get("aura").set("method", ["rise", "ground"].find(how))
+	for f in ["waki_wind", "soda_powder"]:
+		var s: Resource = load("res://data/vfx/element/%s.tres" % f)
+		_sets.append(s)
+		if how == "none":
+			s.set("frenzy", null)
+		elif how != "":
+			s.get("frenzy").get("aura").set("floor_glow", 0.8 if how == "glow" else 0.0)
 	FrenzyAuraFx.light = OS.get_environment("HH_AURA_THIN") == "1"
 	super()
 

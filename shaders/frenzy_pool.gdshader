@@ -12,6 +12,8 @@ uniform float lean = 0.0;
 uniform float streak = 1.6;
 uniform float seconds = 0.0;
 uniform float level = 1.0;
+uniform float shell = 0.0;
+uniform float burst = 0.0;
 
 void fragment() {
 	vec2 p = (UV - 0.5) * 2.0;

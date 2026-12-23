@@ -5,6 +5,9 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: data/combat/boss_frenzy.tres:label data/combat/boss_frenzy_a.tres:label
+msgid "무적"
+msgstr "Immune"
+
 msgid "광폭"
 msgstr "Frenzy"
 

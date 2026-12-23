@@ -34,9 +34,26 @@ func test_attaches_behind_the_body_only_when_drawn() -> void:
 	var a := FrenzyAuraFx.attach(e, _el("waki").aura)
 	assert_object(a).is_not_null()
 	assert_int(a.get_index()).is_less(e.sprite.get_index())
-	assert_int(a.get_child_count()).is_equal(1)  # 피어오름 = 그리기 호출 하나
+	assert_int(a.get_child_count()).is_equal(1)  # 그리기 호출 하나 (바닥 빛 끔)
+	assert_int(a._front.get_parent().get_index()).is_greater(e.sprite.get_index())  # 무적 껍질은 몸 앞
 	var body := FrenzyAuraFx.body_of(e)
 	var r := a.get_child(0) as ColorRect
 	assert_float(r.size.y).is_greater(body.y * 1.3)  # 몸보다 크게
 	assert_object(FrenzyAuraFx.attach(e, null)).is_null()
 	GameTime.clock = was
+
+
+## 무적 동안 두껍게, 풀리는 순간 한 번 걷히고 얇아진다.
+func test_shell_fills_then_bursts_once() -> void:
+	var a: FrenzyAuraFx = auto_free(FrenzyAuraFx.new())
+	a.data = _el("waki").aura
+	for i in 30:
+		a.step(1.0 / 60.0, true)
+	assert_float(a.shell).is_equal(1.0)
+	assert_float(a.burst).is_equal(0.0)
+	a.step(1.0 / 60.0, false)
+	assert_float(a.burst).is_greater(0.9)
+	assert_float(a.shell).is_equal(0.0)
+	for i in 60:
+		a.step(1.0 / 60.0, false)
+	assert_float(a.burst).is_equal(0.0)

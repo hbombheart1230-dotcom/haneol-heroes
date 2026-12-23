@@ -1,29 +1,33 @@
 class_name FrenzyAuraData
 extends Resource
-## 광폭 기운 (사용자 12-23 "그림 같은 거 말고 기나 오라 같은 걸로"): 몸 뒤에서 크게 일렁이는 원소 기운. 그림 낱장 없이 셰이더·코드 획만 (FrenzyAuraFx).
-## 멀리서도 '저놈 화났다'가 먼저 보이게 몸보다 크게. 몸·얼굴 색은 덮지 않는다 (몸 그림 뒤). 빨강(예고)·보라 안 됨.
-
-enum Method { RISE, GROUND }
-
-## 만드는 법: 몸 뒤에서 피어오르는 기운 · 바닥 빛 웅덩이와 낮게 일렁이는 공기 (붓 가닥은 풀잎처럼 보여 뺌, 12-23).
-@export var method: Method = Method.RISE
+## 광폭 기운 (사용자 12-23 "그림 같은 거 말고 기나 오라 같은 걸로", "간지를 잊지 말라고"): 몸 뒤에서 크고 거세게 솟는 원소 기운. 그림 낱장 없이 셰이더만 (FrenzyAuraFx).
+## 원소색이 몸, 먹은 가는 테만. 몸·얼굴 색은 덮지 않는다. 빨강 채움(예고)·보라·싸우는 영웅의 기술 색 안 됨.
 
 @export_group("색")
-@export var ink: Color = Color(0.05, 0.045, 0.05, 0.9)
-@export var main: Color = Color(0.9, 0.45, 0.1, 0.9)
-@export var light: Color = Color(1.0, 0.8, 0.45, 1.0)
-## 전체 진하기, 튀는 불티(0 = 없음).
-@export var strength: float = 0.9
+@export var ink: Color = Color(0.12, 0.07, 0.04, 0.9)
+@export var deep: Color = Color(0.6, 0.27, 0.06)
+@export var main: Color = Color(0.97, 0.44, 0.1)
+@export var light: Color = Color(1.0, 0.8, 0.42)
+@export var strength: float = 1.0
+## 튀는 불티 (0 = 없음).
 @export var sparks: float = 0.0
-## 먹 몫: 0 = 원소색이 주, 0.4 = 먹 연기에 원소색 결.
-@export var smoke: float = 0.0
 
 @export_group("꼴")
-## 기운 칸 = 그려진 몸 너비·키 × 이 값 (보이는 기운은 이 칸의 6~8할).
-@export var size: Vector2 = Vector2(3.0, 1.6)
-## 위로 흐르는 빠르기 (칸/초), 옆으로 쏠림(바람), 결 촘촘함.
-@export var flow: float = 0.7
+## 기운 칸 = 그려진 몸 너비·키 × 이 값.
+@export var size: Vector2 = Vector2(3.3, 1.85)
+## 위로 흐르는 빠르기, 옆으로 쏠림(바람), 결 촘촘함.
+@export var flow: float = 1.0
 @export var lean: float = 0.0
 @export var streak: float = 1.6
 ## 광폭이 시작되고 다 차오르기까지 (초).
-@export var ramp: float = 0.6
+@export var ramp: float = 0.35
+## 발밑에 번지는 원소빛 (0 = 없음, 그리기 호출 하나 더).
+@export_range(0.0, 1.0) var floor_glow: float = 0.0
+
+@export_group("무적 껍질")
+## 무적(광폭 외침·단계 무적) 동안 두껍게 감쌌다가 풀리는 순간 위로 확 걷히는 시간 (초).
+@export var burst_time: float = 0.45
+## 무적인 대장을 칠 때 튕겨 나가는 짧은 붓 획: 수·길이 px·사이 (초).
+@export var bounce_strokes: int = 3
+@export var bounce_px: float = 84.0
+@export var bounce_gap: float = 0.08
