@@ -36,7 +36,6 @@ const OK := &"pilsal_answer_ok"
 ## 우두머리 meta: 답 창 동안 제자리에 선다 (PilsalAnswerData.stand_still, Enemy가 걷기를 멈춤).
 const STAND := &"pilsal_answer_stand"
 const FAIL := &"pilsal_answer_fail"
-const RANGE_FOR := &"pilsal_answer_range_for"  # 범위 예고를 띄울 창 끝
 
 
 static func data_of(e: Enemy) -> PilsalAnswerData:
@@ -100,8 +99,8 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 		e.set_meta(STAND, true)
 	if d.fire_run_time > 0.0:
 		FuseBlast.relight(e)  # 불이 달려가 터뜨릴 통이 늘 있게 (소다)
-	e.set_meta(RANGE_FOR, e.get_meta(UNTIL))
-	_show_range(e, d)
+	e.set_meta(PilsalRange.RANGE_FOR, e.get_meta(UNTIL))
+	PilsalRange.near_end(e, d)
 	PilsalHindranceRun.start(e)  # 원소 길막기 (구루시마 태풍 12-22, 없으면 그대로)
 	BigBeatCueView.shout(e, label)
 	var n := int(e.get_meta(HINTS, 0))
@@ -111,17 +110,6 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 		e.set_meta(HINT_NOW, true)
 	_top_text(e, d, list.size() + PilsalSequence.more(e), win)
 	return win
-
-
-## 큰 필살의 범위 예고는 답 창의 끝 무렵에만 (메인 12-23: 창 내내 영웅을 따라다녀 답 — 덩굴 밑그림·밧줄 — 을 가렸다). 창 끝이 늘었으면 (다 풀고 마무리 장면 중) 걷는다.
-static func _show_range(e: Enemy, d: PilsalAnswerData) -> void:
-	if d.no_escape or not e.has_meta(RANGE_FOR):
-		return
-	var end := float(e.get_meta(UNTIL, INF))
-	if end != float(e.get_meta(RANGE_FOR)):
-		PilsalRange.clear(e)
-	elif not PilsalRange.active(e) and end - EnemyAttack.now_sec() <= d.range_lead:
-		PilsalRange.start(e)
 
 
 ## 위 띠 글: 안내(처음 몇 번) + 남은 답 물체 수 (count_text). 답 창 내내 (12-17 검토: 1초 만에 사라지고 영웅을 가림).
@@ -248,7 +236,7 @@ static func tick(e: Enemy) -> void:
 	if not answering(e):
 		return
 	PilsalReflectAnswer.tick(e)
-	_show_range(e, data_of(e))
+	PilsalRange.near_end(e, data_of(e))
 	for run: RefCounted in _runs(e):
 		run.call(&"tick")
 	if not answering(e):  # 답이 스스로 놓아줌 (let_go)
@@ -389,7 +377,7 @@ static func clear(e: Enemy) -> void:
 
 static func _clear(e: Enemy) -> void:
 	e.remove_meta(SMALL)
-	e.remove_meta(RANGE_FOR)
+	e.remove_meta(PilsalRange.RANGE_FOR)
 	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
 	PilsalLobAnswer.clear(e)
 	PilsalVineAnswer.clear(e)
