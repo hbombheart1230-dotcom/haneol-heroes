@@ -280,6 +280,7 @@ static func break_now(e: Enemy) -> void:
 	e.set_meta(BossFrameCalls.DELAY, d.call_delay if d else 0.0)  # 무너지는 장면 뒤에 졸병 (BossFrameCalls.on_groggy)
 	BossPilsalDodge.open_groggy(e)
 	e.remove_meta(BossFrameCalls.DELAY)
+	PilsalSlumpIn.go(e, d)  # 멀면 영웅 쪽으로 무너져 온다 (12-23)
 	PilsalIceSink.on_break(e)  # 모용희: 금 간 얼음이 꺼져 허리까지 빠짐 (그림만)
 	PilsalPolePin.on_break(e)  # 와키: 꺾은 깃대가 옷자락을 박음 (그림만)
 	_end_chain(e)

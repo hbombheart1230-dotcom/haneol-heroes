@@ -26,7 +26,7 @@ static func play(e: Enemy, d: PilsalAnswerData) -> void:
 	e.remove_meta(AT)
 	if d.payoff_color.a > 0.0:
 		crack(at, e.global_position, d.payoff_color)
-	if d.payoff_push > 0.0:
+	if d.payoff_push > 0.0 and not e.has_meta(PilsalSlumpIn.MOVED):  # 영웅 쪽으로 무너져 오는 중이면 반대로 밀지 않는다
 		var away := (e.global_position - at).normalized() if e.global_position.distance_to(at) > 1.0 else Vector2.UP
 		e._charge_to(e.global_position + away * d.payoff_push, 0.28)
 		var fb := Feedback.instance
