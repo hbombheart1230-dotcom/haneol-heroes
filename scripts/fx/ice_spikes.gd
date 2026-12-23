@@ -11,6 +11,9 @@ const BODY := Color(0.33, 0.73, 0.88)
 const LIGHT := Color(0.9, 0.97, 1.0)
 
 var r := 100.0
+var ink := DARK
+var body := BODY
+var light := LIGHT
 var lean := Vector2.ZERO  # 쏠리는 쪽 (도약이 온 방향)
 var _t := 0.0
 var _brush := BrushRibbons.new()
@@ -27,6 +30,13 @@ static func burst(parent: Node, at: Vector2, radius: float, way: Vector2 = Vecto
 		parent.move_child(s, 0)
 	s.global_position = at
 	return s
+
+
+## 다른 원소의 색으로 (죽림공 풀칼).
+func paint(p: FlowPaletteData) -> void:
+	ink = p.ink
+	body = p.body
+	light = p.core
 
 
 func _process(delta: float) -> void:
@@ -52,7 +62,7 @@ func _draw() -> void:
 			var front := 0.75 + 0.35 * maxf(out.dot(lean), -0.4)
 			var tip := root + (out * 0.55 + lean * 0.35 + Vector2(0.0, -1.0)) * r * (0.72 + 0.24 * ring) * front * tall
 			var w := r * 0.24 * (1.0 - 0.15 * ring)
-			for lay: Array in [[1.0, DARK], [0.62, BODY], [0.22, LIGHT]]:
+			for lay: Array in [[1.0, ink], [0.62, body], [0.22, light]]:
 				_brush.ribbon(PackedVector2Array([root, root.lerp(tip, 0.4), tip]), PackedFloat32Array([w * float(lay[0]) * 0.75, w * float(lay[0]), 0.0]),
 					PackedColorArray([Color(lay[1], fade), Color(lay[1], fade), Color(lay[1], fade)]))
 	_brush.flush(self)

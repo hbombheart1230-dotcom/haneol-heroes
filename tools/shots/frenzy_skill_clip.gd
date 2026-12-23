@@ -61,6 +61,8 @@ func _run() -> void:
 	e.health.current = int(e.health.max * 0.5)
 	BossFrenzy.check(e, 0.5)
 	for i in 1500:
+		if e.data.boss_feel.fixed_giant == null:  # 물러서다 전장 끝까지 가면 화면 끝에 잘린다
+			e.global_position = Vector2(0, -90)
 		p.global_position = e.global_position + Vector2(0, 330 if e.data.boss_feel.fixed_giant else 170)
 		await _idle(e, p)
 		if e.has_meta(BossFrame.RETURNED):
@@ -131,6 +133,13 @@ var _wet := 0.0
 func _on_wet(f: SlipField, p: Player) -> Vector2:
 	if f is Whiteout:  # 눈보라: 1초 대장을 보고 서 있다가 바람을 등지고 걷는다
 		return f.dir * 0.6 if _wet > 1.1 and _wet < 2.0 else Vector2.ZERO
+	if f is VenomGrass:  # 독풀: 0.9초 풀 속으로 걸어 들어가 서 있다가 대장 쪽으로 베며 걷는다
+		var to := (f.boss.global_position - p.global_position).normalized()
+		if _wet < 0.9:
+			return (f.global_position - p.global_position).normalized() if p.global_position.distance_to(f.global_position) > 60.0 else Vector2.ZERO
+		if fmod(_wet, 0.28) < 1.0 / 60.0:
+			(p.get_node(^"SkillCaster") as SkillCaster).combo_tap()
+		return to if p.global_position.distance_to(f.boss.global_position) > 130.0 else Vector2.ZERO
 	if _wet < 0.5:
 		return Vector2.ZERO
 	var s := signf((p.global_position - f.global_position).dot(f.dir.orthogonal()))

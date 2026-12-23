@@ -1595,3 +1595,11 @@ msgstr "Blizzard veil"
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "바람을 등져라!"
 msgstr "Turn your back to the wind!"
+
+#: data/enemies/frenzy_skill/jungnim.tres
+msgid "독풀 돋우기"
+msgstr "Venom grass"
+
+#: data/enemies/frenzy_skill/jungnim.tres
+msgid "풀을 베어라!"
+msgstr "Cut the grass!"

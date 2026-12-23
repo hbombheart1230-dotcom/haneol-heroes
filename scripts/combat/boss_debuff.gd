@@ -119,8 +119,7 @@ static func busy(e: Enemy) -> bool:
 		return false
 	if floor_of(e) is Whiteout:
 		return true
-	var p := MetaRef.valid(e.target) as Player
-	return p != null and p.hinder.slipping()
+	return floor_of(e).holds()
 
 
 ## 이 대장 때문에 다른 큰 수와 부하가 기다려야 하나.
@@ -211,7 +210,7 @@ static func say(e: Enemy, b: BossDebuffData, secs: float) -> void:
 
 ## 영웅을 붙드는 것이 아니라 친 뒤 전장에 깔리는 디버프인가 (젖은 바닥 · 눈보라): 맞지 않아도 온다.
 static func laid(b: BossDebuffData) -> bool:
-	return b.kind == BossDebuffData.Kind.WET or b.kind == BossDebuffData.Kind.BLIND
+	return b.kind == BossDebuffData.Kind.WET or b.kind == BossDebuffData.Kind.BLIND or b.kind == BossDebuffData.Kind.GRASS
 
 
 ## 지금 깔린 바닥 (없으면 null) — 봇·시험이 읽는 한 곳: covers(자리) · nearest_dry(자리) · left.

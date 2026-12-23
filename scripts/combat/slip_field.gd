@@ -27,7 +27,7 @@ static func lay(e: Enemy, b: BossDebuffData, from: Vector2, aim: Vector2, long: 
 	var host := e.get_parent()
 	if host == null:
 		return null
-	var f: SlipField = Whiteout.new() if b.kind == BossDebuffData.Kind.BLIND else SlipField.new() if b.spread_width <= 0.0 else IceSheet.new() if b.round_floor else WetDeck.new()
+	var f: SlipField = Whiteout.new() if b.kind == BossDebuffData.Kind.BLIND else VenomGrass.new() if b.kind == BossDebuffData.Kind.GRASS else SlipField.new() if b.spread_width <= 0.0 else IceSheet.new() if b.round_floor else WetDeck.new()
 	f.boss = e
 	f.data = b
 	f.player = MetaRef.valid(e.target) as Player
@@ -63,12 +63,24 @@ func _physics_process(delta: float) -> void:
 	if left <= 0.0:
 		queue_free()
 		return
-	if is_instance_valid(player) and not player.is_dead() and not player.is_dashing() and not BossDebuff.held(player) and covers(player.global_position):
-		player.hinder.slip(HOLD, slip)
-		if not _told:  # 처음 밟은 순간 벗어나는 법 한마디
-			_told = true
-			BossDebuff.say(boss, data, 1.0)
+	if is_instance_valid(player) and not player.is_dead() and not player.is_dashing() and not BossDebuff.held(player):
+		_touch(delta)
 	_look()
+
+
+## 내닫지도 붙들리지도 않은 영웅에게 하는 일: 밟았으면 미끄러진다.
+func _touch(_delta: float) -> void:
+	if not covers(player.global_position):
+		return
+	player.hinder.slip(HOLD, slip)
+	if not _told:  # 처음 밟은 순간 벗어나는 법 한마디
+		_told = true
+		BossDebuff.say(boss, data, 1.0)
+
+
+## 지금 영웅이 이 바닥에 걸려 있나 (다른 큰 수·부하가 기다린다, BossDebuff.busy).
+func holds() -> bool:
+	return is_instance_valid(player) and player.hinder.slipping()
 
 
 ## 틀마다 겉모습 (넓은 바닥은 셰이더 값만 — WetDeck).
