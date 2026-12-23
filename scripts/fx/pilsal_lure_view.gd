@@ -13,9 +13,14 @@ var _bite := -1
 var _bite_t := 0.0
 var _end := -1.0
 var _fall_t := -1.0  # 벤 뒤 지난 초
-var _landed := false
+var _landed := 0  # 닿은 대 수
 var _down := Vector2.ZERO  # 대나무가 덮치는 자리 (대장 몸)
 const LEAF := preload("res://assets/vfx/enemy/jungnim/leaves/leaf_burst.png")
+## 선 대숲 그림에서 굵은 대 하나씩 (텍스처 px) · 대장 위에 눕는 자리·각 · 하나씩 떨어지는 틈 (초).
+const CULMS: Array[Rect2] = [Rect2(62, 122, 94, 318), Rect2(262, 122, 94, 318), Rect2(163, 134, 86, 318)]
+const LIE: Array[Vector2] = [Vector2(-14, 18), Vector2(20, -52), Vector2(0, -14)]
+const TURN: Array[float] = [1.32, 1.86, 1.5]
+const GAP := 0.11
 const SNAP_Y := 0.6  # 꺾인 그림에서 갈라진 자리 (위에서부터의 몫)
 var _top: Node2D
 
@@ -69,9 +74,12 @@ func _process(delta: float) -> void:
 		_bite_t += delta
 	if _fall_t >= 0.0:
 		_fall_t += delta
-		if not _landed and _fall_t >= data.lure_fall_time:
-			_landed = true
-			PilsalKegBlast.play_art(get_parent(), _down, LEAF, data.lure_art_px * 1.7, 0.6, 0.0)
+		if _landed < CULMS.size() and _fall_t >= _culm_end(_landed):
+			_landed += 1
+			var last := _landed == CULMS.size()
+			PilsalKegBlast.play_art(get_parent(), a.boss.global_position if is_instance_valid(a.boss) else _down, LEAF, data.lure_art_px * (2.0 if last else 1.1), 0.6 if last else 0.35, 0.0 if last else 0.3)
+			if Feedback.instance and not last:
+				Feedback.instance.play(&"e_heavy", 0.0, 1.1 + 0.15 * _landed)
 	if _end >= 0.0:
 		_end -= delta
 		if _end < 0.0:
@@ -153,28 +161,42 @@ func _cut_here(i: int, f: float) -> void:
 	InkPaint.along(_top, InkPaint.STROKE, at - half, at + half, 17.0, Color(AnswerMark.DEFAULT.color, (0.7 + 0.3 * k) * f))
 
 
-## 벤 뒤: 밑동은 서 있고, 윗동이 갈라진 자리에서 떨어져 나와 대장 위에 가로로 눕는다 (처음엔 천천히, 끝에 확).
+## 벤 뒤: 밑동은 서 있고, 굵은 대 셋이 튀어 올랐다가 하나씩 대장을 가로로 내리덮는다. 덮은 뒤엔 대장 몸을 따라간다 (밀려나도 위에 얹힌 채).
 func _falling(i: int, f: float) -> void:
 	var tex := data.lure_snag
-	if tex == null:
-		return
-	var s := _size()
-	var th := float(tex.get_height())
-	var tw := float(tex.get_width())
-	var side := -1.0 if a.home.x > spots[i].x else 1.0
-	var base := spots[i] + Vector2(0, 18)
-	_top.draw_set_transform(base, 0.0, Vector2(side, 1.0))
-	_top.draw_texture_rect_region(tex, Rect2(-s.x * 0.5, -s.y * (1.0 - SNAP_Y), s.x, s.y * (1.0 - SNAP_Y)), Rect2(0, th * SNAP_Y, tw, th * (1.0 - SNAP_Y)), Color(1, 1, 1, f))
-	var k := clampf(_fall_t / data.lure_fall_time, 0.0, 1.0)
-	var go := k * k * k
-	var bounce := sin(clampf((_fall_t - data.lure_fall_time) / 0.18, 0.0, 1.0) * PI) * 14.0 if k >= 1.0 else 0.0
-	var from := base + Vector2(0, -s.y * (1.0 - SNAP_Y))
-	var at := from.lerp(_down + Vector2(0, 6.0), go) - Vector2(0, sin(k * PI) * 40.0 + bounce)
-	var turn := (1.0 if _down.x >= spots[i].x else -1.0) * lerpf(0.0, PI * 0.47, go)
-	_top.draw_set_transform(at, turn, Vector2(side, 1.0))
-	var h := s.y * SNAP_Y
-	_top.draw_texture_rect_region(tex, Rect2(-s.x * 0.5, lerpf(-h, -h * 0.5, go), s.x, h), Rect2(0, 0, tw, th * SNAP_Y), Color(1, 1, 1, f))
+	if tex:
+		var s := _size()
+		var tw := float(tex.get_width())
+		var th := float(tex.get_height())
+		_top.draw_set_transform(spots[i] + Vector2(0, 18), 0.0, Vector2(-1.0 if a.home.x > spots[i].x else 1.0, 1.0))
+		_top.draw_texture_rect_region(tex, Rect2(-s.x * 0.5, -s.y * (1.0 - SNAP_Y), s.x, s.y * (1.0 - SNAP_Y)), Rect2(0, th * SNAP_Y, tw, th * (1.0 - SNAP_Y)), Color(1, 1, 1, f))
+	var boss_at := a.boss.global_position if a and is_instance_valid(a.boss) else _down
+	var from := spots[i] + Vector2(0, 18 - _size().y * (1.0 - SNAP_Y))
+	for n in CULMS.size():
+		var src: Rect2 = CULMS[n]
+		var px := src.size * (data.lure_art_px * 1.55 / 425.0)
+		var k := _culm_k(n)
+		var go := k * k
+		var start := from + Vector2((n - 1) * 46.0, -px.y * 0.5)
+		var at := start.lerp(boss_at + LIE[n], go) - Vector2(0, sin(minf(k * 1.25, 1.0) * PI) * 110.0)
+		var over := clampf((_fall_t - _culm_end(n)) / 0.16, 0.0, 1.0)
+		at.y -= sin(over * PI) * 16.0  # 떨어져 한 번 튐
+		var turn := lerpf((n - 1) * 0.12, TURN[n] * (1.0 if boss_at.x >= spots[i].x else -1.0), go)
+		_top.draw_set_transform(at + Vector2(9, 12), turn, Vector2.ONE)
+		_top.draw_texture_rect_region(data.lure_stand_art, Rect2(-px * 0.5, px), src, Color(0, 0, 0, 0.45 * f))  # 먹 그림자
+		_top.draw_set_transform(at, turn, Vector2.ONE)
+		_top.draw_texture_rect_region(data.lure_stand_art, Rect2(-px * 0.5, px), src, Color(1, 1, 1, f))
 	_top.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## n번째 대가 떨어진 몫 (0~1)과 닿는 때(초): 끝에서부터 GAP씩 앞당겨, 마지막 것이 lure_fall_time에 닿는다.
+func _culm_end(n: int) -> float:
+	return data.lure_fall_time - GAP * (CULMS.size() - 1 - n)
+
+
+func _culm_k(n: int) -> float:
+	var lead := data.lure_fall_time - GAP * (CULMS.size() - 1)
+	return clampf((_fall_t - (_culm_end(n) - lead)) / lead, 0.0, 1.0)
 
 
 func _bamboo(c: CanvasItem, i: int, f: float) -> void:

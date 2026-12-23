@@ -243,6 +243,7 @@ func _bite(now: float) -> void:
 	elif cut_at == INF:
 		if _cut(now):
 			cut_at = now
+			PilsalPayoff.note(boss, spots[caught])  # 덮친 대나무에 밀려남 (payoff_push)
 			BigBeatCueView.dismiss(boss)
 			if is_instance_valid(view):
 				view.fell()
@@ -254,7 +255,8 @@ func _bite(now: float) -> void:
 		won = true
 		if Feedback.instance:
 			Feedback.instance.play(&"e_heavy", 0.0, 0.6)
-			Feedback.instance.add_trauma(0.7, (boss.global_position - spots[caught]).normalized())
+			Feedback.instance.add_trauma(0.8, (boss.global_position - spots[caught]).normalized())
+		GameTime.stop(boss.get_tree(), 0.12, 0.05, 0.0, true, 0.0, &"pilsal_bamboo")
 
 
 ## 박힌 대숲을 벴나: 박힌 뒤 손으로 친 것 한 번 (대숲 곁 lure_cut_px 안). 저절로 나가는 평타는 안 셈.

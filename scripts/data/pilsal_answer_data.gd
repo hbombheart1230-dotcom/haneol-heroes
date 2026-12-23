@@ -264,7 +264,7 @@ func reflect_need(level: int) -> int:
 ## 안 치면 낫을 빼고 이어 싸운다 (기꺾도 벌도 없음). 0 = 박히면 곧 기꺾.
 @export var lure_cut_time: float = 0.0
 @export var lure_cut_px: float = 230.0
-@export var lure_fall_time: float = 0.45
+@export var lure_fall_time: float = 0.65
 @export var cut_text: String = ""
 ## 선·물린 대숲 그림 (Codex image_gen)과 폭(px).
 @export var lure_stand_art: Texture2D
