@@ -166,7 +166,7 @@ func test_a_lean_already_playing_hushes_when_a_windup_starts() -> void:
 	e.attack._cooldown = 0.0
 	e.attack.begin_windup(e.global_position, player)
 	GameTime.reset_all()
-	Engine.time_scale = 1.0  # 때린 타의 느려짐(앞 스위트가 남긴 Feedback)을 풀고
+	Engine.time_scale = 1.0  # 앞 스위트(test_boss_debuff)가 남긴 느려짐을 풀고
 	await get_tree().physics_frame  # 물리 delta는 지난 물리 틱 값이라 한 틱 돌려야 1/60이 된다 (빨강 때 0.00083)
 	await get_tree().physics_frame
 	for i in 8:
