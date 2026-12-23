@@ -110,6 +110,7 @@ func test_context_impact_and_hit_use_skill_vfx() -> void:
 	e.set_physics_process(false)
 	e.global_position = Vector2(60, 0)
 	assert_bool(ctx.hit(e, 1)).is_true()
+	HitSpread.flush(p)  # 맞음 입자는 그 틀의 그리기 직전에 (Feedback._process)
 	assert_int(f.skill_vfx.count()).is_equal(8)
 	# 기술이 없으면 (테스트용 컨텍스트) 이펙트 없음
 	ctx.skill = null
