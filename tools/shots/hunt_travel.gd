@@ -49,7 +49,7 @@ func _run() -> void:
 		await _wait(5)
 	var lv := int(m.progress.level) if is_instance_valid(m) else -1
 	var cards := _sum(m.progress.stacks) if is_instance_valid(m) else -1
-	var hp := float(m.player.health.current) / m.player.health.max if is_instance_valid(m) else -1.0
+	var hp: float = float(m.player.health.current) / m.player.health.max if is_instance_valid(m) else -1.0
 	await _wait(18)
 	await _shot("5_cover", 0)
 	await _until(func() -> bool: return is_instance_valid(current_scene) and current_scene.get_instance_id() != id and current_scene.get("state") != null, 600)
