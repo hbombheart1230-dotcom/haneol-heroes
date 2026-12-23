@@ -297,8 +297,8 @@ msgid "풀벌레 · 오래 사는 벌레"
 msgstr "Insects · Long-Lived"
 
 #: data/upgrades/shin_saimdang.tres:description
-msgid "풀벌레가 두 입 더 물고, 더 아프게\n(무는 힘 +25%, 대장에게도, 1.5초 더 머문다)"
-msgstr "Insects bite twice more, and harder\n(+25% bite damage, bosses too, stay 1.5s longer)"
+msgid "풀벌레가 두 입 더 물고, 마지막에 톡 터진다\n(마지막 한 입에 톡 터져 먹물이 튄다, 1.5초 더 머문다)"
+msgstr "Insects bite twice more, and pop on the last bite\n(the last bite bursts in an ink splash, stay 1.5s longer)"
 
 #: data/upgrades/shin_saimdang.tres:title
 msgid "풀벌레 · 한 입 더"

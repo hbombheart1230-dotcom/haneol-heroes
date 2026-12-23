@@ -44,6 +44,9 @@ var shake_margin: float = 40.0
 var shake_every: float = 0.0
 ## 털리거나 맞아 사라질 때 먹물 튀김 (CritterSkill.swat_vfx, 없으면 그냥 사라짐).
 var swat_vfx: SkillVfxData
+## 마지막 한 입에 톡 터지는 피해·반경 (CritterSkill.pop_ratio, 0 = 안 터짐). 터질 때 먹물 튀김은 swat_vfx를 쓴다.
+var pop_dmg: int = 0
+var pop_radius: float = 60.0
 ## 0보다 크면 물 때 문 적 둘레 이 반경 안 다른 적도 같은 한 입 (CritterSkill.bite_radius).
 var bite_radius: float = 0.0
 ## 지나간 자리 느림 (꼬리 점을 찍을 때 그 자리 반경 안 적), 우두머리급은 물 때 멈칫 대신 느림 (CritterSkill).
@@ -234,6 +237,8 @@ func _physics_process(delta: float) -> void:
 			if boss_bite_slow < 1.0 and boss_soft and CritterSwat.is_boss_tier(t):
 				t.slow(boss_bite_slow, boss_bite_slow_time)  # 우두머리급: 멈칫 대신 느림
 			_bite_area(t)
+			if pop_dmg > 0 and bites > 0 and hits >= bites:
+				_pop(t)
 			ctx.impact(t.global_position)  # 문 자리에 매화 꽃잎
 			if bite_vfx:
 				Feedback.vfx_burst(bite_vfx, t.global_position, t.global_position - global_position, 0)  # 작은 먹 꽃
@@ -242,6 +247,17 @@ func _physics_process(delta: float) -> void:
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()
 	queue_redraw()
+
+
+## 마지막 한 입에 톡 터짐: 문 적 둘레 pop_radius 안 살아 있는 적 모두(대장 포함)에게 pop_dmg, 먹물 한 번 튐. 반환: 맞힌 수 (시험).
+func _pop(t: Enemy) -> int:
+	var n := 0
+	for en in ctx.enemies_in_radius(t.global_position, pop_radius):
+		if en.health.is_alive() and ctx.hit(en, pop_dmg, false):
+			n += 1
+	if swat_vfx:
+		Feedback.vfx_burst(swat_vfx, t.global_position, Vector2.ZERO, 0, pop_radius)
+	return n
 
 
 ## 지나간 자리 느림: 이 자리 반경 안 살아 있는 적을 잠깐 느리게 (피해 없음). 반환: 느리게 한 수 (시험).
