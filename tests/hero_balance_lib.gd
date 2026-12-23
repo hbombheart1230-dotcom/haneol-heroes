@@ -70,9 +70,12 @@ static func make(suite: Node, id: String, row: Dictionary, sd: int, gap: float, 
 static func fight(suite: Node, id: String, row: Dictionary, target: String, sd: int, gap: float, extra: Dictionary = {}) -> Dictionary:
 	var rig = await make(suite, id, row, sd, gap, extra)
 	var uses := {}
+	var casts: Array = []
 	rig.caster.skill_started.connect(func(slot: int, def: SkillDef) -> void:
 		var k := "%d:%s" % [int(Rig.SLOT_NUM.get(slot, 0)), String(def.id) if def else "?"]
-		uses[k] = int(uses.get(k, 0)) + 1)
+		uses[k] = int(uses.get(k, 0)) + 1
+		if int(Rig.SLOT_NUM.get(slot, 0)) == 1:
+			casts.append(rig.t))
 	var out := {}
 	if target == "boss":
 		var d: Enemy = rig.dummy()
@@ -89,6 +92,7 @@ static func fight(suite: Node, id: String, row: Dictionary, target: String, sd: 
 		rig.run(TIME, rig.refill_pack)
 		out["dps"] = float(rig.total()) / TIME
 		out["kills"] = float(rig.kills) / TIME
+	out["casts"] = casts
 	out["tally"] = rig.tally.duplicate()
 	out["uses"] = uses
 	out["hp"] = rig.p.health.max
@@ -126,10 +130,37 @@ static func spread_refill(rig) -> void:
 ## 빠른 칼 0~3장 × 손 간격 0.13·0.2초·자동 평타 (대장). 한 바퀴 초 ≈ 30 ÷ (1번 기술 쓴 수), 해룡참 수는 uses의 1번.
 static func blade(suite: Node, id: String) -> void:
 	var base := {"level": CARD_BASE_LEVEL, "stacks": {}}
+	var deck := {}  # HH_BAL_DECK="card-n.card-n": 모든 짜임에 깔아 두는 패 (겹물결·거듭 베기)
+	for tok in OS.get_environment("HH_BAL_DECK").split(".", false):
+		var kv := tok.rsplit("-", true, 1)
+		deck[kv[0]] = int(kv[1])
 	for gap: float in [0.13, 0.2, 0.0]:
 		for n in 4:
 			for sd: int in seeds():
-				line("blade", id, "blade_x%d" % n, "boss", sd, gap, await fight(suite, id, base, "boss", sd, gap, {"blade": n} if n > 0 else {}))
+				var extra := deck.duplicate()
+				if n > 0:
+					extra["blade"] = n
+				var r: Dictionary = await fight(suite, id, base, "boss", sd, gap, extra)
+				line("blade", id, "blade_x%d" % n, "boss", sd, gap, r)
+				print("[bal-draw] gap=%.2f n=%d seed=%d share=%.3f" % [gap, n, sd, draw_share(r["casts"], int(deck.get("haeryong_deep", 0)) + 1)])
+
+
+## 해룡참 그림(먹 용 무리)이 떠 있는 시간의 몫: 한 번 = 첫 용 0.45초 + 덧타 용(번호 n·0.10초 뒤 시작, 모두 0.45초 안에 끝남) → 합집합 ÷ 30초.
+static func draw_share(casts: Array, beats: int) -> float:
+	var spans: Array = []
+	for t0: float in casts:
+		spans.append([t0, t0 + 0.45])
+		for k in range(1, beats):
+			spans.append([t0 + 0.1 * k, t0 + 0.45])
+	spans.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var tot := 0.0
+	var end := -1.0
+	for sp: Array in spans:
+		var lo := maxf(float(sp[0]), end)
+		if float(sp[1]) > lo:
+			tot += float(sp[1]) - lo
+		end = maxf(end, float(sp[1]))
+	return tot / TIME
 
 
 static func src_text(t: Dictionary) -> String:
