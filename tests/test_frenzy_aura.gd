@@ -116,5 +116,5 @@ func test_giant_peaks_and_refit() -> void:
 	var h0 := a._back.size.y
 	e.size_mult *= 2.0
 	a._process(0.016)
-	assert_float(a._back.size.y).is_greater(h0 * 1.8)
+	assert_float(a._back.size.y).is_greater(h0 * 1.5)  # 몸은 2배지만 거인 칸은 몸 키 대비 낮다 (GIANT_SIZE.y 1.6 < size.y)
 	GameTime.clock = was
