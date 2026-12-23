@@ -4,6 +4,7 @@
 ; 모양·색·크기 그대로, 나타나는 방식만 붓 결로 — 초승달·방패벽은 한 끝 → 다른 끝, 징 고리는 둘레를 따라, 터짐·화살 고리는 안 → 밖. 그 위에 쇠 획을 더함 (keep_art).
 ; 쇠 획 = 와키 바람 획을 쇠빛(먹 → 쇠 회색 → 흰 반사)으로 다시 칠한 사본, 곧게 폄(straighten). 불똥 = dash_spark (주황 점). 금·놋쇠·보라·빨강 없음.
 ; 판정·박자·수치·예고 모양 그대로.
+[ext_resource type="Resource" path="res://data/vfx/motion/push.tres" id="mo_push"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
@@ -209,7 +210,9 @@ powder = Color(0.92, 0.94, 0.97, 0.5)
 moves = PackedStringArray("징 울림 물결")
 all_cones = true
 strokes = false
-push_moves = PackedStringArray("read_push")
+motions = {
+"read_push": ExtResource("mo_push")
+}
 
 [resource]
 script = ExtResource("1_set")

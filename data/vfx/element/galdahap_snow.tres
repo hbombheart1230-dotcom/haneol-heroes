@@ -9,6 +9,7 @@
 
 ; art_own_colour (misc 12-21): 새 그림(갈아 끼운 그림)만 제 색. 남기는 원래 그림 본은 그림 없이 결만 옮겨 틀 띠 색 그대로.
 
+[ext_resource type="Resource" path="res://data/vfx/motion/slam_burst.tres" id="mo_slam"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
@@ -139,6 +140,10 @@ script = ExtResource("5_trim")
 soft_px = 120.0
 moves = PackedStringArray("도끼 내려찍기", "slam_follow")
 all_cones = true
+motions = {
+"도끼 내려찍기": ExtResource("mo_slam"),
+"slam_follow": ExtResource("mo_slam")
+}
 
 [sub_resource type="Resource" id="V_swing_full"]
 script = ExtResource("3_vfx")

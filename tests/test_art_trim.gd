@@ -171,12 +171,12 @@ func test_limanju_blade_faces_the_hero() -> void:
 	assert_bool(ArtTrim.strokeless(fx.element, d)).is_true()
 
 
-## 밀어내기: 같은 그림이 공격 자리를 가운데로 커지며 밀려 나가 흩어진다. 다 쓰고 다음 타가 쓰면 제자리로. 한 번 치는 동안은 한 층.
+## 밀어내기: 같은 그림이 공격 자리를 가운데로 커지며 밀려 나가 흩어진다. 다음 타가 쓰면 제자리로. 한 번 치는 동안은 한 층.
 func test_push_moves_the_layer_outward() -> void:
 	var was := Feedback.instance
-	var fb := _feedback()
+	_feedback()
 	var fx := load("res://data/vfx/enemy/oshiwake_fx.tres") as EnemyFxSet
-	var t := fx.element.trim
+	var m: ArtMotionData = fx.element.trim.motions["read_push"]
 	var at := Vector2(100, 50)
 	var d := _move(EnemyAttackData.Kind.CONE, "", 230.0)
 	d.resource_name = "read_push"
@@ -190,14 +190,13 @@ func test_push_moves_the_layer_outward() -> void:
 	assert_bool(ArtTrim.pushing()).is_false()
 	assert_object(got[0]).is_same(got[2])
 	var dec := got[0] as VfxDecals
-	assert_float(dec.scale.x).is_equal_approx(t.push_from, 0.001)
+	assert_float(dec.scale.x).is_equal_approx(m.from, 0.001)
 	assert_vector(dec.transform * at).is_equal_approx(at, Vector2(0.01, 0.01))  # 몸 자리는 그대로
 	var tw: Tween = dec.get_meta(ArtTrim.TWEEN)
-	var far := Vector2(300, 50)
-	var last := (dec.transform * far).x
+	var last := 0.0
 	for i in 14:
 		tw.custom_step(0.05)
-		var x := (dec.transform * far).x
+		var x := (dec.transform * Vector2(300, 50)).x
 		assert_float(x).is_greater_equal(last)  # 늘 바깥으로
 		last = x
 	assert_float(dec.scale.x).is_greater(1.1)
@@ -206,3 +205,20 @@ func test_push_moves_the_layer_outward() -> void:
 	ArtTrim.wrap(fx, cut.data, at, cut, func() -> void: assert_bool(ArtTrim.pushing()).is_false())
 	assert_float(dec.scale.x).is_equal(1.0)
 	Feedback.instance = was
+
+
+## 내려찍기: 75%로 나와 0.1초에 105%, 그 뒤 쉬지 않고 바깥으로, 떴다 떨어진다. 이어 치기도.
+func test_slam_opens_fast_then_flies() -> void:
+	var t := _fx().element.trim
+	for n: String in ["도끼 내려찍기", "slam_follow"]:
+		var m: ArtMotionData = t.motions[n]
+		assert_float(m.scale_at(0.0)).is_equal_approx(0.75, 0.001)
+		assert_float(m.scale_at(0.1)).is_equal_approx(1.05, 0.001)
+		var last := 0.0
+		for i in 12:
+			var k := m.scale_at(i * 0.05)
+			assert_float(k).is_greater(last)
+			last = k
+		assert_float(m.lift_at(0.1)).is_equal_approx(0.0, 0.01)
+		assert_float(m.lift_at(0.1 + m.fly * 0.5)).is_equal_approx(m.lift, 0.01)
+		assert_float(m.lift_at(0.1 + m.fly)).is_equal_approx(0.0, 0.01)

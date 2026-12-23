@@ -15,11 +15,6 @@ extends Resource
 @export var all_cones: bool = false
 ## 끄면 손질하는 기술에 원소 획을 긋지 않는다 (그림 한 장만).
 @export var strokes: bool = true
-@export_group("밀어내는 움직임 (12-23)")
-## 이 기술은 같은 그림이 몸에서 바깥으로 밀려 나가며 흩어진다 (칼 베기와 구별되게). 부채꼴이면 그쪽으로, 온 둘레면 사방으로.
-@export var push_moves: PackedStringArray = PackedStringArray()
-## 처음 크기 (공격 자리를 가운데로 한 배율) → push_time초에 제 크기 → 흩어지며 push_out배까지 push_fly초.
-@export var push_from: float = 0.3
-@export var push_time: float = 0.3
-@export var push_out: float = 1.6
-@export var push_fly: float = 0.5
+@export_group("움직임 (12-23)")
+## 기술(move_name, 비었으면 resource_name) → ArtMotionData: 이 기술은 그림이 그어지지 않고 온전히 나와 움직인다. 없으면 제자리.
+@export var motions: Dictionary = {}

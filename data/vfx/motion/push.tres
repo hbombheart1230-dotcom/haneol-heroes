@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ArtMotionData" format=3]
+
+; 밀어내기 (12-23, 오시와케·모용희 공용): 몸 가까이에서 나와 멈추지 않고 밀려 나가며, 맞은 영웅이 날아가는 쪽으로 흩어진다.
+[ext_resource type="Script" path="res://scripts/data/art_motion_data.gd" id="1_m"]
+
+[resource]
+script = ExtResource("1_m")
+from = 0.3
+open = 1.0
+open_time = 0.3
+out = 1.6
+fly = 0.5
+scatter_from = 0.6
