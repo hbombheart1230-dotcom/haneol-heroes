@@ -31,12 +31,17 @@ static func tier_of(e: EnemyData) -> StatBandRow.Tier:
 
 ## 전장 stage, 고른 난이도 difficulty(0 보통·1 어려움·2 지옥)의 배율을 입힌 사본.
 ## only_new: 이미 배율을 받은 데이터에 나중에 붙은 공격만 (중간 우두머리 뽑기·성질 — EnemySpawner.spawn_elite). 체력·이동은 그대로.
-static func scaled(e: EnemyData, stage: StringName, difficulty: int, only_new := false) -> EnemyData:
+## extra: 표에 더 곱할 배율 {"hp", "damage", "move"} (적장 사냥의 바퀴). 비면 표 그대로.
+static func scaled(e: EnemyData, stage: StringName, difficulty: int, only_new := false, extra: Dictionary = {}) -> EnemyData:
 	if e == null:
 		return e
 	var b := bands()
 	var t := tier_of(e)
 	var m := b.mult(stage, difficulty, t)
+	if not extra.is_empty():
+		m = m.duplicate()
+		for k in extra:
+			m[k] = float(m[k]) * float(extra[k])
 	var fz := b.mult(stage, difficulty, StatBandRow.Tier.FRENZY) if t == StatBandRow.Tier.BOSS and not only_new else {}
 	var frenzy_on := not fz.is_empty() and not EnemyStatBands.is_one(fz) and e.boss_feel and e.boss_feel.frenzy
 	if EnemyStatBands.is_one(m) and not frenzy_on:
