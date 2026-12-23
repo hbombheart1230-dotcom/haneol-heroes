@@ -421,8 +421,8 @@ msgid "해룡참 · 넓은 물결"
 msgstr "Dragon Cleave · Wide Wave"
 
 #: data/upgrades/yi_sun_sin.tres:description
-msgid "베기 범위 +25%"
-msgstr "Slash area +25%"
+msgid "베기 범위 +12%"
+msgstr "Slash area +12%"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "해룡참 · 겹물결"

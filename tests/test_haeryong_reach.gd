@@ -10,6 +10,7 @@ func _tap() -> HaeryongSkill:
 
 
 func test_judge_size_uses_own_table() -> void:
+	SkillGrowthData.mode = -1  # 앞 스위트가 남긴 난이도 상한(3단계)이면 5단계가 1.1로 재짐
 	var d := _tap().duplicate() as HaeryongSkill
 	var want := [0.9, 0.95, 1.0, 1.1, 1.15]
 	for s in 5:
