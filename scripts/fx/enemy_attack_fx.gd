@@ -219,11 +219,8 @@ static func strike(e: Enemy) -> void:
 	var fx := _fx_of(e)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
-	if CommanderBasic.is_basic(d):  # 평타는 제 그림 없이 엔진이 그리는 가는 한 획만 (CommanderBasicFx, 12-23)
-		CommanderBasicFx.strike(e, d)
-		return
-	CommanderBasicFx.strike(e, d)  # 이미 있는 가까운 베기에 입히는 길 (skill_moves, 지금은 꺼 둠)
-	if s == null and i == null and not BossElementFx.on(fx):  # 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
+	CommanderBasicFx.strike(e, d)  # 평타 = 엔진이 그리는 가는 한 획, 가까운 베기 = 입힘(skill_moves, 지금 꺼 둠) (12-23)
+	if CommanderBasic.is_basic(d) or (s == null and i == null and not BossElementFx.on(fx)):  # 평타는 여기까지. 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
 		return
 	var origin := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	if d.kind == K.CONE or d.kind == K.SHOCKWAVE:
