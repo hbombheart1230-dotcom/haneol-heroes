@@ -1,0 +1,96 @@
+extends PilsalWindowRig
+## 배 튕기기 (BossFling, 오이당 광폭 27): 멀리 날아가고, 내달으면 바로 서며 대장이 비틀, 막히면 거기서 끝, 삼키기·필살과 안 겹친다.
+
+const FROG := "res://data/enemies/cc_frog.tres"
+
+
+func _hit(b: Enemy, mode: int = 0) -> BossFling:
+	b.difficulty_mode = mode
+	b.attack.data = BossDebuff.fit_chain(b.data.boss_feel.frenzy_skill.attack_for(mode), mode)
+	b.attack.state = EnemyAttack.State.RECOVER
+	player.global_position = b.global_position + Vector2(0, 220)
+	assert_bool(BossDebuff.land(b, b.attack.data, player)).is_true()
+	return BossDebuff.of(b) as BossFling
+
+
+## 한 틱: 영웅을 진짜 속도대로 옮긴다 (walls = 못 움직임).
+func _fly(b: Enemy, walls := false) -> void:
+	now += DT
+	var v := player.compute_velocity(DT)
+	if not walls:
+		player.global_position += v * DT
+	BossDebuff.tick(b)
+
+
+func test_flung_far_and_lands_on_his_feet() -> void:
+	for mode in 3:
+		var b := _open(load(FROG), false, false)
+		player.cc_guard = CcGuard.new()
+		var f := _hit(b, mode)
+		var from := player.global_position
+		player.move_input = Vector2.UP  # 걸어 버텨도 날아간다
+		for i in 90:
+			if BossDebuff.of(b) == null:
+				break
+			_fly(b)
+		assert_object(BossDebuff.of(b)).is_null()
+		assert_float(player.global_position.distance_to(from)).is_between(f.px * 0.85, f.px * 1.1)
+		assert_float(player.global_position.y).is_greater(from.y)
+		assert_bool(player.knock.active()).is_false()
+		assert_bool(player.hinder.walk_blocked()).is_false()
+		assert_float(b._stun_left).is_equal(0.0)
+		player.move_input = Vector2.ZERO
+		_drop()
+
+
+func test_a_dash_in_the_air_stands_him_up_and_reels_the_boss() -> void:
+	var b := _open(load(FROG), false, false)
+	player.cc_guard = CcGuard.new()
+	player.dash.charges = 0
+	_hit(b)
+	assert_int(player.dash.charges).is_equal(1)  # 빠져나올 한 칸은 늘 있다
+	for i in 10:
+		_fly(b)
+	var at := player.global_position
+	assert_bool(player.request_dash(Vector2.UP)).is_true()
+	_fly(b)
+	assert_object(BossDebuff.of(b)).is_null()
+	assert_float(player.hinder.lift()).is_equal(0.0)
+	assert_float(player.global_position.y).is_less(at.y)
+	assert_int(int(b.get_meta(BossDebuff.BROKEN, 0))).is_equal(1)
+	_drop()
+
+
+func test_a_wall_ends_the_flight() -> void:
+	var b := _open(load(FROG), false, false)
+	player.cc_guard = CcGuard.new()
+	_hit(b)
+	for i in 8:
+		_fly(b, true)
+	assert_object(BossDebuff.of(b)).is_null()
+	_drop()
+
+
+## 삼켜져 있으면 못 걸고, 필살 동안엔 시작하지 않는다.
+func test_never_over_a_swallow_or_the_pilsal() -> void:
+	var b := _open(load(FROG), false, false)
+	player.cc_guard = CcGuard.new()
+	_hit(b)
+	assert_bool(BossDebuff.land(b, b.attack.data, player)).is_false()
+	BossDebuff.clear(b)
+	BossBigBeat.of(b).state = BossBigBeat.State.FIGHT
+	assert_bool(BossDebuff.defers(b)).is_true()
+	_drop()
+
+
+func test_numbers() -> void:
+	var s := (load(FROG) as EnemyData).boss_feel.frenzy_skill
+	for mode in 3:
+		var a := BossDebuff.fit_chain(s.attack_for(mode), mode)
+		assert_float(a.windup).is_greater_equal(0.9)
+		assert_float(a.frame_hp_frac).is_less_equal(0.06)  # 피해보다 자리
+		assert_object(a.follow_up).is_equal(a.debuff.hell_follow if mode == 2 else null)
+		assert_float(BossDebuffData.at(a.debuff.seconds, mode)).is_between(0.6, 0.9)
+	assert_float(BossFlingView.swell(0.0, -1.0)).is_equal_approx(0.0, 0.01)
+	assert_float(BossFlingView.swell(0.99, -1.0)).is_greater(0.9)
+	assert_float(BossFlingView.swell(0.3, -1.0)).is_less(BossFlingView.swell(0.7, -1.0))

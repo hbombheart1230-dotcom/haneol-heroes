@@ -14,6 +14,7 @@ var blast := HeroBlast.new()  # 큰 밀기 한 번 (돌풍 hold와 따로 흐름
 var _lean_blast := Vector2.ZERO
 var _hush := 0.0  # 저절로 나가는 공격을 쉬는 남은 초
 var _lift := 0.0
+var _air := 0.0
 ## 삼켜짐 (BossSwallow 12-23): 손을 아예 못 쓰는 동안. carry = 그동안 끌려 들어가는 속도(px/s), struggles = 그동안 두드린 수 (이어서 셈).
 var carry := Vector2.ZERO
 var struggles := 0
@@ -32,6 +33,13 @@ func hold(push: Vector2, block_walk: bool, dash_k: float, seconds: float, lean :
 	_block = block_walk
 	_dash_k = clampf(dash_k, 0.05, 1.0)
 	_lean = lean
+	_air = 0.0
+
+
+## 튕겨 날아감 (BossFling 27): 매 틱 다시 거는 밀림 + 떠오른 몸. 걷기는 없고 내닫기는 그대로 먹는다 (내달으면 거는 쪽이 푼다).
+func fling(push: Vector2, seconds: float, lean: Vector2, lift_px: float) -> void:
+	hold(push, true, 1.0, seconds, lean)
+	_air = lift_px
 
 
 ## 큰 밀기 (HeroBlast). lean: 밀리는 동안 몸 기울기 (각도, 초) · lift: 몸 그림이 떠오르는 높이(px) — 그림만.
@@ -109,6 +117,7 @@ func _drop() -> void:
 	_block = false
 	_dash_k = 1.0
 	_lean = Vector2.ZERO
+	_air = 0.0
 
 
 func active() -> bool:
@@ -136,7 +145,7 @@ func lean_dir() -> Vector2:
 
 
 func lift() -> float:
-	return _lift if blast.phase == HeroBlast.Phase.PUSH else 0.0
+	return _lift if blast.phase == HeroBlast.Phase.PUSH else (_air if _left > 0.0 else 0.0)
 
 
 func dash_mult() -> float:

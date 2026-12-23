@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://scripts/data/fixed_giant_data.gd" id="giant_script"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/ground.png" id="mud_ring"]
 [ext_resource type="Resource" path="res://data/enemies/giant_stomp_opening.tres" id="stomp_open"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy_skill/oidang.tres" id="fz_skill"]
 
 [sub_resource type="Resource" id="Fr_spit_leap"]
 script = ExtResource("2_attack")
@@ -391,6 +392,7 @@ frame = ExtResource("frame")
 fixed_giant = SubResource("Giant")
 frenzy = ExtResource("frenzy")
 frenzy_pull = ExtResource("fz_pull")
+frenzy_skill = ExtResource("fz_skill")
 finale_time = 3.9
 finale_slow_time = 1.65
 finale_slow_back = 0.75

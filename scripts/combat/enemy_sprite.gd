@@ -240,6 +240,10 @@ static func pose(e: Enemy, shake_px: float) -> void:
 		var full := BossSwallow.body(e)
 		turn += full.x
 		size *= full.y
+	if e.has_meta(BossFlingView.BODY):  # 오이당 배 튕기기: 부풀었다 출렁 (27)
+		var belly := BossFlingView.body(e)
+		turn += belly.x
+		size *= Vector2(belly.y, belly.z)
 	var tied := PilsalLassoBody.pose(e)  # 갈로한: 올가미에 휘청·넘어짐 (12-23)
 	turn += tied.x
 	size.x *= tied.y

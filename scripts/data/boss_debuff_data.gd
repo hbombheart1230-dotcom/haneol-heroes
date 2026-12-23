@@ -9,7 +9,8 @@ extends Resource
 ## WET 미끄러운 바닥 (SlipField): 친 띠가 젖어 남는다. 느려지지 않고 서려 해도 밀려 나감. 내닫기로 건너거나 나오면 끝. 맞지 않아도 깔린다.
 ## BLIND 앞이 좁아짐 (Whiteout): 화면 가장자리부터 하얘지고 영웅 둘레만 또렷하다. 바람을 등지면 넓어진다. 맞지 않아도 온다.
 ## GRASS 독풀 (VenomGrass): 풀 포기가 번져 설 자리가 준다. 서 있으면 조금씩 닳고, 평타·기술로 베면 사라진다. 맞지 않아도 돋는다.
-enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS }
+## FLING 튕겨 날림 (BossFling): 대장 반대쪽으로 멀리 날아간다. 날아가는 동안 내달으면 바로 서고 대장이 비틀거린다 (break_reel).
+enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
 
 @export var kind: Kind = Kind.TETHER
 ## 걸려 있는 시간 · WET은 바닥이 남는 시간 (초).
@@ -64,6 +65,11 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS }
 @export var dry_spots: int = 0
 @export var dry_radius: float = 90.0
 
+@export_group("튕겨 날림 (FLING)")
+## 날아가는 거리 (px, seconds초 동안) · 몸 기울기(도)와 뜨는 높이(px, 그림만).
+@export var fling_px: PackedFloat32Array = PackedFloat32Array([420.0, 560.0, 640.0])
+@export var fling_tilt: float = 34.0
+@export var fling_lift: float = 84.0
 @export_group("독풀 (GRASS)")
 ## 비워 두는 길 수 (첫째는 늘 대장 쪽) · hurt_every초마다 닳는 최대 체력 몫. 번지는 지름은 spread_width.
 @export var lanes: PackedFloat32Array = PackedFloat32Array([2.0, 1.0, 1.0])

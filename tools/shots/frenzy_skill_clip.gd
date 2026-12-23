@@ -1,6 +1,7 @@
 extends SceneTree
 ## 광폭 새 기술 영상 (12-23): 포효가 끝나는 순간부터 8초. 영웅은 예고를 보고 0.35초 뒤 걸어서만 비킨다 (내닫기·무적 없음) — 맞으면 줄에 남는다.
 ## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/frenzy_skill_clip.gd -- <out> <전장 id> <영웅 id> [난이도 0|1|2] [old]
+## eat = 비키지 않고 맞음 · eatdash = 맞고 0.25초 뒤 대장 쪽으로 내달음 (배 튕기기 27) · bare = 깔린 바닥 그림을 숨김 (그리기 전/후 견주기)
 ## old = 새 붓 획 없이 (그 대장의 지금 그림, 그리기 호출 견주기). f_000.png + times.txt, 친 뒤 .10초 원본 z_*.png. 줄: FSKILL
 
 const SECS := 8.0
@@ -94,7 +95,15 @@ func _film(e: Enemy, p: Player) -> void:
 			way = _exit_dir(a, p.global_position)
 			print("FSKILL %.2f초 예고 '%s' %.2f 새 기술 %s 거리 %.0f" % [at, a.data.move_name, a._windup_total, BossFrenzySkill.is_move(a.data), e.global_position.distance_to(p.global_position)])
 		told += 1.0 / 60.0
-		var out := a.state == EnemyAttack.State.WINDUP and told >= REACT and a.contains(p.global_position)
+		var how := OS.get_cmdline_user_args()[-1]
+		var fling := BossDebuff.of(e) as BossFling
+		if how == "eatdash" and fling and fling.gone >= 0.25 and not p.is_dashing():
+			p.request_dash((e.global_position - p.global_position).normalized())
+		if how == "bare" and BossDebuff.floor_of(e):
+			BossDebuff.floor_of(e).hide()
+		if fling or not BossFrenzySkill.is_move(a.data):
+			how = ""
+		var out := not how.begins_with("eat") and a.state == EnemyAttack.State.WINDUP and told >= REACT and a.contains(p.global_position)
 		var wet := BossDebuff.floor_of(e)
 		p.set_move_input(way if out else (_on_wet(wet, p) if wet else Vector2.ZERO))
 		_wet = _wet + 1.0 / 60.0 if wet else 0.0
