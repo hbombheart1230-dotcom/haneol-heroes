@@ -101,6 +101,10 @@ func test_climax_cancelled_before_start_is_kept() -> void:
 	_hp(b, 0.5)
 	b.set_meta(BossFrenzy.META, true)
 	bb.tick(0.05)
+	bb.clock.pending = false  # 광폭 전 줄 것·외침 뒤 미룸은 여기서 안 본다 (절정만)
+	bb.clock.owed = 0
+	bb.clock.gap_left = 0.0
+	var n0 := int(b.get_meta(BossBigBeat.COUNT, 0))
 	_hp(b, 0.14)
 	bb.tick(0.05)
 	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)  # 절정이 열림
@@ -109,8 +113,8 @@ func test_climax_cancelled_before_start_is_kept() -> void:
 	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
 	assert_bool(bb.clock.pending).is_true()  # 절정은 잃지 않는다
 	_wait(bb, bb.data.retry + 1.0)
-	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(2)
-	bb.clock.tick(0.05, bb.clock.frenzy_repeat - 2.0)
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(n0 + 2)  # 절정 + 접힌 뒤 다시 연 것
+	bb.clock.tick(0.05, bb.clock.frenzy_repeat - 12.0)
 	assert_bool(bb.clock.pending).is_false()  # 되풀이 전에는 없음
 
 
