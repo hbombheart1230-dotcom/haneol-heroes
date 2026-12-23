@@ -6,7 +6,8 @@ shader_type canvas_item;
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec4 deep : source_color = vec4(0.045, 0.055, 0.15, 0.94);
 uniform vec4 wash : source_color = vec4(0.15, 0.19, 0.42, 1.0);
-uniform vec4 rim : source_color = vec4(0.5, 0.57, 0.78, 0.5);
+uniform vec4 rim : source_color = vec4(0.74, 0.81, 0.95, 0.9);
+uniform float rim_px = 3.0;
 uniform float edge_px = 4.0;
 uniform float fray = 0.65;
 uniform vec2 stroke = vec2(0.88, -0.47);
@@ -30,10 +31,17 @@ void fragment() {
 	float inner = min(min(texture(TEXTURE, uv + vec2(o.x, 0.0)).a, texture(TEXTURE, uv - vec2(o.x, 0.0)).a),
 		min(texture(TEXTURE, uv + vec2(0.0, o.y)).a, texture(TEXTURE, uv - vec2(0.0, o.y)).a));
 	float edge = 1.0 - smoothstep(0.1, 0.8, inner);
-	vec3 col = mix(deep.rgb, wash.rgb, smoothstep(0.5, 0.78, hair) * 0.7);
-	col = mix(col, rim.rgb, edge * rim.a * smoothstep(0.42, 0.62, blot));
+	vec3 col = mix(deep.rgb, wash.rgb, smoothstep(0.48, 0.74, hair) * 0.75);
 	a *= 1.0 - edge * fray * smoothstep(0.42, 0.62, hair);
+	// 몸 바깥 붓 테: 끊긴 한 획 (안쪽 먹을 가리지 않아 무리 속에서도 베는 꼴이 남는다)
+	vec2 r = TEXTURE_PIXEL_SIZE * rim_px * (0.6 + 0.9 * blot);
+	float near = max(max(texture(TEXTURE, uv + vec2(r.x, 0.0)).a, texture(TEXTURE, uv - vec2(r.x, 0.0)).a),
+		max(texture(TEXTURE, uv + vec2(0.0, r.y)).a, texture(TEXTURE, uv - vec2(0.0, r.y)).a));
+	near = max(near, max(texture(TEXTURE, uv + r * 0.7).a, texture(TEXTURE, uv - r * 0.7).a));
+	float line = smoothstep(0.3, 0.7, near) * (1.0 - a) * rim.a * smoothstep(0.3, 0.42, blot);
+	float ink = a * deep.a;
+	float all = max(ink + line * (1.0 - ink), 0.0001);
+	col = (col * ink + rim.rgb * line * (1.0 - ink)) / all;
 	float gone = (1.0 - life) * 1.15;
-	a *= smoothstep(gone - 0.15, gone, mix(hair, blot, 0.25));
-	COLOR = vec4(col, a * deep.a);
+	COLOR = vec4(col, all * smoothstep(gone - 0.15, gone, mix(hair, blot, 0.25)));
 }

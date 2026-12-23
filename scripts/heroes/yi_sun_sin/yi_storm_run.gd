@@ -23,7 +23,7 @@ var _stick_let_go := false
 ## 새 칼질을 연다. 앞 칼질(그림자)이 아직 베고 있으면 그것부터 끝낸다 (그림자는 하나, 쿨타임은 돌려주지 않음).
 static func begin(c: SkillContext, s: BladeStormSkill, at: Vector2, d: Vector2, sec: float) -> YiStormRun:
 	var p := c.player
-	var old := p.get_meta(META, null) as YiStormRun
+	var old := p.get_meta(META) as YiStormRun if p.has_meta(META) else null  # 없는 이름표를 바로 읽으면 엔진이 오류 줄을 낸다
 	if old:
 		old.cancel()
 	c.origin = Vector2.INF
@@ -121,5 +121,5 @@ func _close() -> void:
 		return
 	if player.dash_started.is_connected(_on_dash):
 		player.dash_started.disconnect(_on_dash)
-	if player.get_meta(META, null) == self:
+	if player.has_meta(META) and player.get_meta(META) == self:
 		player.remove_meta(META)

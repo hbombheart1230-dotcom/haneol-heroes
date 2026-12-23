@@ -73,7 +73,7 @@ static func _material(d: YiStormShadowData) -> ShaderMaterial:
 		_mat = ShaderMaterial.new()
 		_mat.shader = SHADER
 	_mat.set_shader_parameter("noise_tex", InkNoise.texture())
-	for k: StringName in [&"deep", &"wash", &"rim", &"edge_px", &"fray", &"stroke"]:
+	for k: StringName in [&"deep", &"wash", &"rim", &"rim_px", &"edge_px", &"fray", &"stroke"]:
 		_mat.set_shader_parameter(k, d.get(k))
 	return _mat
 

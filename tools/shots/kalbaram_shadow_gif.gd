@@ -98,27 +98,33 @@ func _act(sc: String, t: float, step: int) -> int:
 		return step
 	if sc == "dash":
 		if step == 1:
-			player.request_dash(Vector2(0.9, 0.45))
+			player.request_dash(Vector2(0.75, 0.66))
 			return 2
 		if step == 2 and since > 0.45:
-			player.request_dash(Vector2(-0.75, 0.66))
+			player.request_dash(Vector2.LEFT)
 			return 3
 		return step
 	if step == 1:
 		stick = AT
 		_touch(true)
+		stick = AT + Vector2(44, 0)  # 같은 프레임에 바로 끈다: 누름 판정은 실제 시계라 느린 러너에선 다음 프레임이 이미 '꾹'
+		_drag()
 		return 2
 	if since < 1.5:
 		var want := AT + Vector2.from_angle(clampf(since * 2.6 - 0.2, 0.0, PI)) * 60.0
 		stick = stick.move_toward(want, 22.0)
-		var e := InputEventScreenDrag.new()
-		e.index = 0
-		e.position = stick
-		ctrl.handle_event(e, Time.get_ticks_usec() / 1_000_000.0)
+		_drag()
 	elif step == 2:
 		_touch(false)
 		return 3
 	return step
+
+
+func _drag() -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = 0
+	e.position = stick
+	ctrl.handle_event(e, Time.get_ticks_usec() / 1_000_000.0)
 
 
 func _touch(on: bool) -> void:
@@ -149,7 +155,7 @@ func _reset() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var d: EnemyData = st.waves.waves[0].enemies[0]
 	for i in 6:
-		var e := spawner.spawn_at(d, home + Vector2.from_angle(lerpf(-PI * 0.88, -PI * 0.12, i / 5.0)) * (190.0 + 45.0 * (i % 2)))
+		var e := spawner.spawn_at(d, home + Vector2.from_angle(lerpf(-PI * 0.88, -PI * 0.12, i / 5.0)) * (225.0 + 55.0 * (i % 2)))
 		if e:
 			e.speed_mult = 0.0
 			e.health.max = 99999
