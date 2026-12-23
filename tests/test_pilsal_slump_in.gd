@@ -103,3 +103,30 @@ func test_camera_shift_is_pure() -> void:
 	assert_vector(SlumpLook.shift(view, Rect2(350, 100, 100, 200), 130.0)).is_equal(Vector2(50, 0))
 	assert_vector(SlumpLook.shift(view, Rect2(-40, -30, 100, 200), 130.0)).is_equal(Vector2(-40, -30))
 	assert_float(SlumpLook.shift(view, Rect2(900, 100, 100, 200), 130.0).length()).is_equal_approx(130.0, 0.01)
+
+
+## 두 걸음: 첫 걸음이 길의 60%를 시간의 45%에, 멈칫, 나머지 — 다 합쳐 주어진 시간.
+func test_two_steps_pure() -> void:
+	var d := PilsalAnswerData.new()
+	var s := PilsalSlumpIn.steps(Vector2.ZERO, Vector2(100, 0), 0.4, d)
+	assert_int(s.size()).is_equal(3)
+	assert_float(s[0].x).is_equal_approx(60.0, 0.01)
+	assert_float(s[0].z).is_equal_approx(0.18, 0.001)
+	assert_float(s[1].x).is_equal(s[0].x)  # 멈칫: 자리 그대로
+	assert_float(s[2].x).is_equal_approx(100.0, 0.01)
+	assert_float(s[0].z + s[1].z + s[2].z).is_equal_approx(0.4, 0.001)
+
+
+## 비틀거림: 첫 걸음 끝에 한쪽, 둘째 걸음에 반대쪽, 끝에서는 옆 기울임 없이 앞으로 숙임. 걸음마다 한 번 닿음.
+func test_stagger_pose_pure() -> void:
+	assert_vector(SlumpStagger.pose(0.0, 0.45, 0.15)).is_equal(Vector2.ZERO)
+	assert_float(SlumpStagger.pose(0.45, 0.45, 0.15).x).is_equal_approx(1.0, 0.001)
+	assert_float(SlumpStagger.pose(0.55, 0.45, 0.15).x).is_equal(1.0)  # 멈칫 동안 그대로
+	assert_float(SlumpStagger.pose(0.8, 0.45, 0.15).x).is_equal_approx(-1.0, 0.001)  # 반대쪽
+	assert_float(SlumpStagger.pose(0.8, 0.45, 0.15).y).is_equal_approx(0.0, 0.001)
+	var end := SlumpStagger.pose(1.0, 0.45, 0.15)
+	assert_float(end.x).is_equal_approx(0.0, 0.001)
+	assert_float(end.y).is_equal_approx(1.0, 0.001)  # 앞으로 무너짐
+	assert_int(SlumpStagger.landed(0.4, 0.5, 0.45)).is_equal(1)
+	assert_int(SlumpStagger.landed(0.5, 0.9, 0.45)).is_equal(0)
+	assert_int(SlumpStagger.landed(0.9, 1.1, 0.45)).is_equal(1)

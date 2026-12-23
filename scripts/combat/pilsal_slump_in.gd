@@ -40,11 +40,30 @@ static func go(e: Enemy, d: PilsalAnswerData, secs: float = 0.0) -> bool:
 	if to.distance_to(from) < 1.0:
 		return false
 	var t := secs if secs > 0.0 else d.slump_time
-	e._charge_to(to, t)
+	e._stop_charge()  # 두 걸음: 한 걸음 → 멈칫 → 나머지 (미끄러짐이 아니라 비틀거림)
+	var tw := e.create_tween()
+	var legs := steps(from, to, t, d)
+	for i in legs.size():
+		if legs[i].z <= 0.0:
+			continue
+		if i == 1:
+			tw.tween_interval(legs[i].z)
+		else:
+			tw.tween_property(e, "global_position", Vector2(legs[i].x, legs[i].y), legs[i].z).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	e._charge_tw = tw
+	SlumpStagger.start(e, to - from, t, d)
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + t)
 	e.set_meta(TO, to)
 	clear_path(e, from, to, body, d.slump_shove)
 	return true
+
+
+## 순수: 두 걸음의 (닿을 자리 x·y, 걸리는 초 z) 셋 — 첫 걸음 · 멈칫 (자리 그대로) · 둘째 걸음.
+static func steps(from: Vector2, to: Vector2, secs: float, d: PilsalAnswerData) -> Array[Vector3]:
+	var mid := from.lerp(to, clampf(d.slump_step_share, 0.0, 1.0))
+	var a := secs * clampf(d.slump_step_time, 0.0, 1.0)
+	var b := secs * clampf(d.slump_pause, 0.0, 1.0 - d.slump_step_time)
+	return [Vector3(mid.x, mid.y, a), Vector3(mid.x, mid.y, b), Vector3(to.x, to.y, maxf(secs - a - b, 0.01))]
 
 
 ## 무너져 오는 길의 졸병을 옆으로 민다 (죽이지 않음). 민 수.
