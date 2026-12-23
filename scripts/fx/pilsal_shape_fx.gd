@@ -122,10 +122,10 @@ static func strokes(kind: int, c: Vector2, dir: Vector2, exit: float, size: floa
 					aim = -aim
 				out.append({"path": PackedVector2Array([c - aim * 625.0, c, c + aim * 625.0]), "w": exit * 2.0 * SCYTHE_W, "late": NEXT * i})
 		PilsalRange.Kind.POCKET:  # 살 곳 둘레를 감아 나가는 한 획
-			var at := c + dir * (exit + size)
+			var at := c + dir * (exit + size + PilsalShape.POCKET_LONG * 0.5)
 			var path := PackedVector2Array()
 			for i in 17:
-				path.append(at + (-dir).rotated(TAU * 1.5 * i / 16.0 - PI * 0.6) * lerpf(size + 130.0, size + 470.0, i / 16.0))
+				path.append(at + (-dir).rotated(TAU * 1.5 * i / 16.0 - PI * 0.6) * lerpf(size + 195.0, size + 500.0, i / 16.0))
 			out.append({"path": path, "w": 230.0, "late": 0.0})
 		PilsalRange.Kind.FAN:  # 등 뒤 한쪽 끝에서 앞을 지나 다른 쪽 끝까지 둥글게
 			var tip := c + dir * exit

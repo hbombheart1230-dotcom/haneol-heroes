@@ -18,6 +18,8 @@ extends RefCounted
 ## 다각형 반 길이 (판정: 전장보다 넉넉히) · 그림용 (화면보다 넉넉히).
 const FAR := 4000.0
 const VIEW := 1200.0
+## 오이당: 살 곳이 내닫는 쪽으로 이만큼 길다 (손을 안 뗀 순신이 곁을 지나쳐 맞던 것, 12-23 재기).
+const POCKET_LONG := 130.0
 ## 소다: 꼭짓점에서 영웅 쪽으로 이만큼 앞에 선다 (꼭짓점은 등 뒤).
 const FAN_STAND := 65.0
 ## 소다: 발이 영웅보다 이만큼 위에 (그림 앞뒤 차례): 큰 몸이 영웅과 등 뒤 살 곳을 덮지 않고 영웅이 앞에 보이게 (12-23 영상).
@@ -40,7 +42,7 @@ static func hops(kind: int) -> bool:
 
 ## 뛰어 앉을 자리 (범위 가운데에서).
 static func stand(kind: int, dir: Vector2, exit: float, size: float) -> Vector2:
-	return dir * (exit + size) if kind == PilsalRange.Kind.POCKET else dir * (exit - FAN_STAND) + FAN_BACK
+	return dir * (exit + size + POCKET_LONG * 0.5) if kind == PilsalRange.Kind.POCKET else dir * (exit - FAN_STAND) + FAN_BACK
 
 
 ## 위험한 다각형들. far = 반 길이.
@@ -70,9 +72,9 @@ static func zones(kind: int, c: Vector2, dir: Vector2, exit: float, far: float =
 		PilsalRange.Kind.LANE:
 			return [_quad(c, dir, far, exit)]
 		PilsalRange.Kind.POCKET:  # 바깥 원과 살 곳 원을 틈 없는 다리로 이은 한 다각형
-			var hole := arc(c + dir * (exit + size), dir, PI, size)
+			var hole := capsule(c + dir * (exit + size), dir, size)
 			hole.reverse()
-			var out := arc(c + dir * (exit + size), dir, PI, far)
+			var out := capsule(c + dir * (exit + size), dir, far)
 			out.append_array(hole)
 			return [out]
 		PilsalRange.Kind.FAN:
@@ -102,6 +104,15 @@ static func arc(at: Vector2, dir: Vector2, half: float, r: float, n: int = 36) -
 	var pts := PackedVector2Array()
 	for i in n + 1:
 		pts.append(at + dir.rotated(lerpf(-half, half, float(i) / n)) * r)
+	return pts
+
+
+## 길쭉한 원: at 둘레 반지름 r을 dir 쪽으로 POCKET_LONG만큼 늘인 둘레 (끝점 = 첫점).
+static func capsule(at: Vector2, dir: Vector2, r: float, n: int = 36) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in n + 1:
+		var a := lerpf(-PI, PI, float(i) / n)
+		pts.append(at + dir.rotated(a) * r + (dir * POCKET_LONG if absf(a) < PI * 0.5 else Vector2.ZERO))
 	return pts
 
 
@@ -135,7 +146,7 @@ static func edges(kind: int, c: Vector2, dir: Vector2, exit: float, size: float 
 				out.append(PackedVector2Array([v + a * VIEW, v, v + b * VIEW]))
 			return out
 		PilsalRange.Kind.POCKET:
-			return [arc(c + dir * (exit + size), dir, PI, size, 16)]
+			return [capsule(c + dir * (exit + size), dir, size, 18)]
 		PilsalRange.Kind.FAN:
 			var tip := c + dir * exit
 			var h := deg_to_rad(size)

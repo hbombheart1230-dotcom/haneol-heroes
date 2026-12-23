@@ -124,7 +124,7 @@ func _wash_around(kind: int, c: Vector2, dir: Vector2, exit: float, size: float,
 	var r0 := size if pocket else 0.0
 	var rings: Array[PackedVector2Array] = []
 	for r: float in [r0, r0 + 70.0, PilsalShape.VIEW * 1.5]:
-		rings.append(PilsalShape.arc(at, dir if pocket else -dir, half, r))
+		rings.append(PilsalShape.capsule(at, dir, r) if pocket else PilsalShape.arc(at, -dir, half, r))
 	for k in 2:
 		for i in rings[0].size() - 1:
 			var n := b.points.size()
