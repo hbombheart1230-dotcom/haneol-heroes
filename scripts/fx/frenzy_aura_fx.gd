@@ -9,7 +9,7 @@ const NAME := "FrenzyAuraFx"
 const RISE := preload("res://shaders/frenzy_rise.gdshader")
 const FIELD := preload("res://shaders/frenzy_field.gdshader")
 ## 뿌리 지도의 크기 (작은 화면 하나, 몸 윤곽에서 오른 만큼).
-const FIELD_SIZE := Vector2i(96, 128)
+const FIELD_SIZE := Vector2i(112, 160)
 ## 스프라이트 칸에서 몸이 차지하는 몫 (너비, 키)과 칸 가운데에서 발까지.
 const BODY := Vector2(0.42, 0.72)
 const FEET := 0.36
@@ -144,7 +144,9 @@ func _fit() -> void:
 		m.set_shader_parameter("strength", data.strength * lerpf(1.0, GIANT_STRENGTH, g))
 		m.set_shader_parameter("flow", lerpf(data.flow, GIANT_FLOW, g))
 		m.set_shader_parameter("cells", lerpf(1.0, 1.35, g))
+		m.set_shader_parameter("foot", _body.x * 0.62 / w)
 	_root_mat.set_shader_parameter("reach", _reach / _rect.size.y)
+	_root_mat.set_shader_parameter("soft", _reach * 0.048 / w)
 
 
 func _quad(host: Node) -> ColorRect:
@@ -226,7 +228,6 @@ func _follow(delta: float) -> void:
 	_root_mat.set_shader_parameter("my", _uv(inv * Vector2(0, _rect.size.y), ts, sp) - o)
 	_root_mat.set_shader_parameter("trail", _trail / _rect.size)
 	var foot_y := -_rect.position.y / _rect.size.y
-	_root_mat.set_shader_parameter("foot", Vector3(0.5, foot_y, _body.x * 0.7 / _rect.size.x))
 	for m in _mats:
 		m.set_shader_parameter("trail", _trail / _rect.size)
 		m.set_shader_parameter("torso", Vector3(foot_y - _body.y / _rect.size.y, foot_y, 0.5))
