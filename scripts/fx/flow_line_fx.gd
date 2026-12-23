@@ -22,4 +22,4 @@ static func line(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2,
 
 ## 길 s (0 몸 쪽 ~ 1 바깥 끝), 폭 v (0 ~ 1): 바깥 가장자리가 v=1.
 func at(s: float, v: float) -> Vector2:
-	return Vector2(s * _len, (v - 0.5) * _w * 2.0)
+	return Vector2(s * _len, (v - 0.5) * _w)  # 두께 = _w 하나 (부채 띠처럼 안쪽 끝이 아니라 줄 가운데가 판정 길)
