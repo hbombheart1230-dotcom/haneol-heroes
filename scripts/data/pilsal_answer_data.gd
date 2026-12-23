@@ -284,5 +284,8 @@ func reflect_need(level: int) -> int:
 @export var lure_art_px: float = 165.0
 @export_group("")
 @export var hint: String = ""
+## 이 답으로 기꺾이 열리면 "막아라!" 외침과 졸병 부르기를 이 초만큼 늦춘다: 무너지는 장면(깃대·얼음·대나무·덩굴·불)을 먼저 보고 북적임 (메인 12-23).
+## 부르는 수·기꺾 길이는 그대로. 0 = 바로 (예전).
+@export var call_delay: float = 0.0
 @export var hint_times: int = 2
 @export var hint_px: int = 60  ## 안내 글 크기 (짧은 글은 크게)

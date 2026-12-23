@@ -14,7 +14,8 @@ const OUT := 0.6  # 뽑혀 쓰러지는 초
 const FADE := 0.35
 const STEP := 1.0 / 60.0
 const INK := Color(0.05, 0.05, 0.07)
-const WOOD := Color(0.5, 0.36, 0.22)
+const WOOD := Color(0.8, 0.62, 0.4)  # 졸병·갑판 위에서 읽히게 밝은 나무 (메인 12-23)
+const HIT := Color(0.96, 0.92, 0.82)
 const ROBE := Color(0.62, 0.1, 0.12)  # 그의 붉은 전포
 const HEM_W := 62.0  # 옷자락이 몸에서 나오는 폭 (박힌 자리에선 한 점)
 
@@ -130,12 +131,17 @@ func _draw() -> void:
 	var f := 1.0 if _freed < 0.0 else 1.0 - clampf((_t - _freed - OUT) / FADE, 0.0, 1.0)
 	if _landed and _freed < 0.0:
 		_robe()
-	_ribbon(_pole.points, 20.0, 13.0, WOOD, f)
+	_ribbon(_pole.points, 28.0, 19.0, WOOD, f)
 	if _landed:  # 박힌 자리: 갑판에 갈라진 짧은 획 둘
 		var open := clampf((_t - FLY) / 0.08, 0.0, 1.0)
 		for a: float in [0.25, PI - 0.4]:
 			var way := Vector2(cos(a), sin(a) * 0.45)
 			_ink.along(InkPaint.STROKE, pin, pin + way * 62.0 * open, 9.0, Color(INK, 0.85 * f))
+	var since := _t - FLY
+	if since >= 0.0 and since < 0.16:  # 꽂히는 순간 짧은 획 하나: 깃대를 따라 땅으로 내리긋고 사라짐
+		var way := (_pole.points[1] - pin).normalized()
+		var k := since / 0.16
+		_ink.along(InkPaint.STROKE, pin + way * 150.0 * (1.0 - k * 0.6) + Vector2(side * 24.0, 0.0), pin + Vector2(side * 24.0, 6.0), 20.0 * (1.0 - 0.5 * k), Color(HIT, 1.0 - k * k))
 	last_calls = _ink.flush(self)
 
 

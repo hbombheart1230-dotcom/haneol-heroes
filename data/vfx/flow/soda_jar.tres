@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="FlowBurstData" format=3]
+
+; 소다 화약 항아리 (12-23): 불은 쓸기와 같은 색, 튀는 것은 사금파리 여섯과 불티 셋.
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="1_b"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_b")
+palette = ExtResource("pal")

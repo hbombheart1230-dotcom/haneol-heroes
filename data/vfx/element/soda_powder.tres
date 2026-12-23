@@ -5,7 +5,9 @@
 ; 화약 획 = 와키 바람 획을 화약빛(먹 연기 → 잿빛 → 불꽃 주황 가장자리)으로 다시 칠한 사본. 불티 = parts/ember_1. 보라·빨강 없음.
 ; 기술 그림만 — 몸 분위기(옷자락 불·그을린 바닥)는 거인 세션 몫이라 건드리지 않음. 판정·박자·수치·예고 모양 그대로.
 
+; 12-23 (사용자 "추가 효과 그림들 너무 다 덩어리들이잖아"): 해적칼 쓸기 = 초승달 그림·긁힌 자국 없이 엔진이 그리는 불의 띠 하나 (cone_flow, FlowRibbonFx).
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_sweep.tres" id="flow_sweep"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/powder_stroke.png" id="t_powder"]
@@ -18,7 +20,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/burst.png" id="n_burst"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/aura.png" id="n_aura"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/crescent.png" id="n_cres"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/sweep.png" id="n_sweep"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/tsushima_hero/sweep_mark.png" id="o_mark"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/sweep_mark.png" id="n_mark"]
 
@@ -176,12 +177,6 @@ decal = ExtResource("n_cres")
 paint_sweep = 0.55
 paint_from = -0.13
 
-[sub_resource type="Resource" id="N_sweep"]
-script = ExtResource("3_vfx")
-decal = ExtResource("n_sweep")
-paint_sweep = 0.86
-paint_from = -0.43
-
 [sub_resource type="Resource" id="N_mark"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_mark")
@@ -193,7 +188,9 @@ script = ExtResource("1_set")
 frenzy_ring = Color(0.96, 0.45, 0.13, 1)
 element = &"powder"
 keep_art = true
+mark_cone = false
 cone = SubResource("Cone")
+cone_flow = ExtResource("flow_sweep")
 ring = SubResource("Ring")
 slam = SubResource("Slam")
 gather = SubResource("Gather")
@@ -203,7 +200,7 @@ art_swap = {
 "res://assets/vfx/enemy/tsushima_fx.png@0,0": SubResource("N_aura"),
 "res://assets/vfx/enemy/tsushima_fx.png@512,0": SubResource("N_burst"),
 "res://assets/vfx/enemy/tsushima_fx.png@0,512": SubResource("N_cres"),
-ExtResource("o_sweep"): SubResource("N_sweep"),
+ExtResource("o_sweep"): null,
 ExtResource("o_jar"): SubResource("N_jar"),
 ExtResource("o_smoke"): SubResource("N_smoke"),
 ExtResource("o_mark"): SubResource("N_mark")
