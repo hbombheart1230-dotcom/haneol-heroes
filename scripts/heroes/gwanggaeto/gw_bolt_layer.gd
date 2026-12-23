@@ -101,8 +101,12 @@ func _rec(pts: PackedVector2Array, kinks: PackedFloat32Array, w: float, color: C
 	var ks := PackedFloat32Array()
 	for i in sm.size():
 		ks.append(lens[i] / lens[lens.size() - 1] if lens[lens.size() - 1] > 0.0 else 0.0)
-	var rec := {"pts": sm, "len": lens, "kinks": kinks, "ks": ks if ks.size() == kinks.size() else PackedFloat32Array(), "w": w, "color": color, "a": a, "sh": sh, "shw": shw,
+	var rec := {"pts": sm, "len": lens, "at": ks, "kinks": kinks, "ks": ks if ks.size() == kinks.size() else PackedFloat32Array(), "w": w, "color": color, "a": a, "sh": sh, "shw": shw,
 		"draw": maxf(draw, 0.001), "life": maxf(life, 0.01), "grow": grow, "t": t}
+	var thick := PackedFloat32Array()  # 마디마다 굵기 배율: 안 변하니 한 번만 (12-23 틀마다 네 겹 × 마디로 다시 셈하던 것)
+	for v in ks:
+		thick.append(tip(v) * profile(rec, v))
+	rec["thick"] = thick
 	_items.append(rec)
 	return rec
 
@@ -151,99 +155,112 @@ func _draw() -> void:
 	var glow_w := st.bolt_glow_width if st else 1.0
 	var glow_a := st.bolt_glow_alpha if st else 0.4
 	var core_w := st.bolt_core_width if st else 0.2
-	# 겹마다 모든 줄기를 한 묶음으로: 먹 그림자 · 번진 빛 · 붓 몸 · 흰 붓 심 (FxLayer "bolt"와 같은 차례·폭)
-	var layers := [[InkPaint.EDGE, "sh"], [InkPaint.STREAK, "glow"], [InkPaint.EDGE, "body"], [InkPaint.STREAK, "core"]]
-	for L in layers:
-		var pts := PackedVector2Array()
-		var cols := PackedColorArray()
-		var uvs := PackedVector2Array()
-		for it in _items:
-			var lk := look(it)
-			var w := float(it["w"]) * float(lk[4])
-			var c: Color = lk[2]
-			var ba := float(lk[3])
-			var width := 0.0
-			var col := Color()
-			match L[1]:
-				"sh":
-					var sh: Color = it["sh"]
-					if sh.a <= 0.0:
-						continue
-					width = w * body_w * 2.2 * float(it["shw"])
-					var base_a := float(it["a"])  # 먹 뼈대는 줄기 진하기가 낮아도 남는다 (마르는 몫만 따른다)
-					col = Color(sh, sh.a * (ba / base_a * maxf(base_a, INK_FLOOR) if base_a > 0.0 else 0.0))
-				"glow":
-					width = w * glow_w * 1.6
-					col = Color(c, ba * glow_a)
-				"body":
-					width = w * body_w * 2.2
-					var body_a := float(it["a"])
-					col = Color(c, ba / body_a * maxf(body_a, BODY_FLOOR) if body_a > 0.0 else 0.0)
-				"core":
-					width = w * core_w * 2.4 * (GRAIN_W if INK_GRAIN else CORE_W)
-					col = Color(INK, ba * GRAIN_A) if INK_GRAIN else Color(1, 1, 1, ba * CORE_A)
-			if L[1] == "core" and INK_GRAIN:  # 먹 줄무늬: 금 획 안쪽으로 줄기 끝까지 (붓끝에서는 빠진다)
-				_strip(pts, cols, uvs, it, maxf(float(lk[0]), GRAIN_SPAN.x), minf(float(lk[1]), GRAIN_SPAN.y), width, col, true)
-				continue
-			if L[1] == "core":  # 흰 심은 꺾이는 점에만 끊어서
-				var ks: PackedFloat32Array = it["ks"]
-				for j in range(1, ks.size() - 1):
-					_strip(pts, cols, uvs, it, maxf(float(lk[0]), ks[j] - CORE_SPAN), minf(float(lk[1]), ks[j] + CORE_SPAN),
-						width, col, true)
-				continue
-			_strip(pts, cols, uvs, it, float(lk[0]), float(lk[1]), width, col, L[0] == InkPaint.STREAK)
-		if pts.is_empty():
+	# 겹마다 모든 줄기를 한 묶음으로: 먹 그림자 · 번진 빛 · 붓 몸 · 흰 붓 심 (FxLayer "bolt"와 같은 차례·폭).
+	# 앞의 세 겹은 굵기·색만 다르므로 줄기의 자리(_spine)는 한 번만 셈한다.
+	for b in _bufs:
+		b.clear()
+	for it in _items:
+		var lk := look(it)
+		var w := float(it["w"]) * float(lk[4])
+		var c: Color = lk[2]
+		var ba := float(lk[3])
+		var base_a := float(it["a"])
+		var s0 := float(lk[0])
+		var s1 := float(lk[1])
+		if _spine(it, s0, s1):
+			var sh: Color = it["sh"]
+			if sh.a > 0.0:  # 먹 뼈대는 줄기 진하기가 낮아도 남는다 (마르는 몫만 따른다)
+				_emit(_bufs[0], w * body_w * 2.2 * float(it["shw"]),
+					Color(sh, sh.a * (ba / base_a * maxf(base_a, INK_FLOOR) if base_a > 0.0 else 0.0)), false)
+			_emit(_bufs[1], w * glow_w * 1.6, Color(c, ba * glow_a), true)
+			_emit(_bufs[2], w * body_w * 2.2, Color(c, ba / base_a * maxf(base_a, BODY_FLOOR) if base_a > 0.0 else 0.0), false)
+		var width := w * core_w * 2.4 * (GRAIN_W if INK_GRAIN else CORE_W)
+		if INK_GRAIN:  # 먹 줄무늬: 금 획 안쪽으로 줄기 끝까지 (붓끝에서는 빠진다)
+			if _spine(it, maxf(s0, GRAIN_SPAN.x), minf(s1, GRAIN_SPAN.y)):
+				_emit(_bufs[3], width, Color(INK, ba * GRAIN_A), true)
 			continue
-		var idx := PackedInt32Array()
-		idx.resize(pts.size())
-		for i in idx.size():
-			idx[i] = i
-		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
-			PackedFloat32Array(), (L[0] as Texture2D).get_rid())
+		var ks: PackedFloat32Array = it["ks"]
+		for j in range(1, ks.size() - 1):  # 흰 심은 꺾이는 점에만 끊어서
+			if _spine(it, maxf(s0, ks[j] - CORE_SPAN), minf(s1, ks[j] + CORE_SPAN)):
+				_emit(_bufs[3], width, Color(1, 1, 1, ba * CORE_A), true)
+	for i in _bufs.size():
+		var b := _bufs[i]
+		if not b.idx.is_empty():
+			RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), b.idx, b.pts, b.cols, b.uvs, PackedInt32Array(),
+				PackedFloat32Array(), (InkPaint.EDGE if i % 2 == 0 else InkPaint.STREAK).get_rid())
 
 
-## 줄기 it의 s0~s1 몫을 붓끝 굵기로 삼각형 띠로 넣는다. streak = 빛·심 그림(가운데 몸 부분만 u로).
-static func _strip(pts: PackedVector2Array, cols: PackedColorArray, uvs: PackedVector2Array, it: Dictionary,
-		s0: float, s1: float, width: float, col: Color, streak: bool) -> void:
-	if col.a <= 0.0 or width <= 0.0 or s1 - s0 <= 0.0005:
-		return
+## 한 겹에 모으는 띠 (마디마다 왼·오른 두 점).
+class Buf:
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+
+	func clear() -> void:
+		pts.clear()
+		cols.clear()
+		uvs.clear()
+		idx.clear()
+
+
+var _bufs: Array[Buf] = [Buf.new(), Buf.new(), Buf.new(), Buf.new()]
+var _sp := PackedVector2Array()  # 보이는 마디 자리
+var _sn := PackedVector2Array()  # 그 자리의 옆 방향 × 굵기 배율 × 0.5
+var _ss := PackedFloat32Array()  # 그 자리의 전체 몫
+
+
+## 줄기 it의 s0~s1 몫의 자리를 _sp·_sn·_ss에 채운다. 반환: 보이는 것이 있는지.
+func _spine(it: Dictionary, s0: float, s1: float) -> bool:
+	if s1 - s0 <= 0.0005:
+		return false
 	var src: PackedVector2Array = it["pts"]
 	var lens: PackedFloat32Array = it["len"]
 	var total := lens[lens.size() - 1]
 	if total <= 0.0:
-		return
-	# 보이는 마디 점과 그 점의 전체 몫
-	var vp := PackedVector2Array()
-	var vs := PackedFloat32Array()
+		return false
+	var at: PackedFloat32Array = it["at"]
+	var thick: PackedFloat32Array = it["thick"]
+	_sp.clear()
+	_sn.clear()
+	_ss.clear()
 	var a := s0 * total
 	var b := s1 * total
-	vp.append(_at(src, lens, a))
-	vs.append(s0)
+	var tk := PackedFloat32Array([tip(s0) * profile(it, s0)])
+	_sp.append(_at(src, lens, a))
+	_ss.append(s0)
 	for i in range(1, src.size() - 1):
 		if lens[i] > a and lens[i] < b:
-			vp.append(src[i])
-			vs.append(lens[i] / total)
-	vp.append(_at(src, lens, b))
-	vs.append(s1)
-	var prev_l := Vector2.ZERO
-	var prev_r := Vector2.ZERO
-	var prev_u := 0.0
-	for i in vp.size():
-		var dir := (vp[mini(i + 1, vp.size() - 1)] - vp[maxi(i - 1, 0)]).normalized()
-		var n := Vector2(-dir.y, dir.x)
-		var hw := width * 0.5 * tip(vs[i]) * profile(it, vs[i])
-		var l := vp[i] + n * hw
-		var r := vp[i] - n * hw
-		var u := lerpf(0.12, 0.45, vs[i]) if streak else vs[i]
+			_sp.append(src[i])
+			_ss.append(at[i])
+			tk.append(thick[i])
+	_sp.append(_at(src, lens, b))
+	_ss.append(s1)
+	tk.append(tip(s1) * profile(it, s1))
+	var last := _sp.size() - 1
+	for i in last + 1:
+		_sn.append((_sp[mini(i + 1, last)] - _sp[maxi(i - 1, 0)]).normalized().orthogonal() * (-0.5 * tk[i]))
+	return true
+
+
+## _spine의 자리를 굵기 width·색 col인 띠로 b에 넣는다. streak = 빛·심 그림(가운데 몸 부분만 u로).
+func _emit(b: Buf, width: float, col: Color, streak: bool) -> void:
+	if col.a <= 0.0 or width <= 0.0:
+		return
+	var v := b.pts.size()
+	for i in _sp.size():
+		var p := _sp[i]
+		var n := _sn[i] * width
+		var u := lerpf(0.12, 0.45, _ss[i]) if streak else _ss[i]
+		b.pts.append(p + n)
+		b.pts.append(p - n)
+		b.uvs.append(Vector2(u, 0))
+		b.uvs.append(Vector2(u, 1))
+		b.cols.append(col)
+		b.cols.append(col)
 		if i > 0:
-			pts.append_array(PackedVector2Array([prev_l, prev_r, r, prev_l, r, l]))
-			uvs.append_array(PackedVector2Array([Vector2(prev_u, 0), Vector2(prev_u, 1), Vector2(u, 1),
-				Vector2(prev_u, 0), Vector2(u, 1), Vector2(u, 0)]))
-			for k in 6:
-				cols.append(col)
-		prev_l = l
-		prev_r = r
-		prev_u = u
+			b.idx.append_array(InkBatch.ribbon_idx(v))
+			v += 2
 
 
 ## 붓끝 굵기 배율 (s = 위 0 → 아래 1). 순수 (시험).

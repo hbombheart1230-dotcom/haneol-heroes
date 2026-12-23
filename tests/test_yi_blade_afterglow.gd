@@ -36,7 +36,7 @@ func test_each_card_adds_afterglow_and_cycle_gets_shorter_but_not_too_short() ->
 	var c0 := prev
 	for k in range(1, 4):
 		b.apply(_blade(b))
-		assert_float(b.hero.kit.finisher_recover).is_equal_approx(BASE_RECOVER + 0.09 * k, 0.0001)
+		assert_float(b.hero.kit.finisher_recover).is_equal_approx(BASE_RECOVER, 0.0001)  # 여운 0 (메인 12-23 af14c084)
 		var now := _cycle(b)
 		assert_float(now).is_less(prev)  # 여전히 빠른 칼은 빠르다
 		prev = now

@@ -159,6 +159,8 @@ func test_canvas_drag_moves_the_scroll() -> void:
 
 ## 조준 표시는 성장 배율이 든 사본으로 그린다 (발동과 같은 SkillGrowthData.scaled_def): 원 반경·선 폭 = 판정.
 func test_aim_shape_uses_grown_values() -> void:
+	CardFree.on = false  # 앞 스위트의 전장 차리기가 남긴 화면 끝 상한(340) 없이 자란 값을 잼
+	CardFree.cap_all = false
 	for id in HEROES:
 		var d: SkillDef = (load("res://data/heroes/%s.tres" % id) as HeroData).kit.charge.duplicate()
 		d.vfx_level = 6  # 큰 단계 (판정 1.3배)

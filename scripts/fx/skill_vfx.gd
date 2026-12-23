@@ -8,9 +8,23 @@ const SHADER := preload("res://shaders/ink_vfx.gdshader")
 const GLYPH_STRIP_PATH := "res://data/vfx/glyph_strip.tres"
 static var _strip: GlyphStripData
 
+## 입자 하나 (사전 대신 제 칸을 가진 객체: 틀마다 백여 개 × 글자 열쇠 열 번 찾던 것, 12-23).
+class Part:
+	var data: SkillVfxData
+	var pos := Vector2.ZERO
+	var vel := Vector2.ZERO
+	var t := 0.0
+	var life := 1.0
+	var size := 0.0
+	var rot := 0.0
+	var spin := 0.0
+	var glyph := ""
+	var acc := false
+	var tex: Texture2D
+
+
 var feel: CombatFeelData
-## {data, pos, vel, t, life, size, rot, spin, glyph}
-var _parts: Array[Dictionary] = []
+var _parts: Array[Part] = []
 var _glyph_i: int = 0
 var _accent_i: int = 0  # SkillVfxData.accent_every 셈 (모든 터짐에 걸쳐)
 
@@ -51,11 +65,18 @@ func burst(data: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level:
 		if data.accent_every > 0:
 			acc = _accent_i % data.accent_every == 0
 			_accent_i += 1
-		_parts.append({"data": data, "pos": pos + Vector2.from_angle(VfxRng.f() * TAU) * VfxRng.f() * data.spawn_radius,
-			"vel": v, "t": 0.0, "life": VfxRng.range_f(data.life.x, data.life.y),
-			"size": VfxRng.range_f(data.size.x, data.size.y) * size_k, "rot": VfxRng.f() * TAU,
-			"spin": VfxRng.range_f(-data.spin, data.spin), "glyph": glyph, "acc": acc,
-			"tex": data.part_art[i % data.part_art.size()] if not data.part_art.is_empty() else null})
+		var p := Part.new()
+		p.data = data
+		p.pos = pos + Vector2.from_angle(VfxRng.f() * TAU) * VfxRng.f() * data.spawn_radius
+		p.vel = v
+		p.life = VfxRng.range_f(data.life.x, data.life.y)
+		p.size = VfxRng.range_f(data.size.x, data.size.y) * size_k
+		p.rot = VfxRng.f() * TAU
+		p.spin = VfxRng.range_f(-data.spin, data.spin)
+		p.glyph = glyph
+		p.acc = acc
+		p.tex = data.part_art[i % data.part_art.size()] if not data.part_art.is_empty() else null
+		_parts.append(p)
 	while _parts.size() > maxi(feel.max_vfx_particles, 0):
 		_parts.pop_front()
 
@@ -77,16 +98,14 @@ func step(delta: float) -> void:
 	var i := _parts.size() - 1
 	while i >= 0:
 		var p := _parts[i]
-		p["t"] = float(p["t"]) + delta
-		if float(p["t"]) >= float(p["life"]):
+		p.t += delta
+		if p.t >= p.life:
 			_parts.remove_at(i)
 		else:
-			var d: SkillVfxData = p["data"]
-			var v: Vector2 = p["vel"]
-			v = v * maxf(1.0 - d.damping * delta, 0.0) + Vector2(0, d.gravity * delta)
-			p["vel"] = v
-			p["pos"] = (p["pos"] as Vector2) + v * delta
-			p["rot"] = float(p["rot"]) + float(p["spin"]) * delta
+			var d := p.data
+			p.vel = p.vel * maxf(1.0 - d.damping * delta, 0.0) + Vector2(0, d.gravity * delta)
+			p.pos += p.vel * delta
+			p.rot += p.spin * delta
 		i -= 1
 
 
@@ -95,34 +114,34 @@ func _draw() -> void:
 	var brushes: Dictionary = {}
 	var clear := BossClearView.bodies(self)  # 우두머리 몸을 덮은 조각은 옅게 (BossClearView, 우두머리 싸움에만)
 	for p in _parts:
-		var d: SkillVfxData = p["data"]
-		var k := float(p["t"]) / float(p["life"])
-		var s := float(p["size"]) * lerpf(1.0, d.size_end, k)
+		var d := p.data
+		var k := p.t / p.life
+		var s := p.size * lerpf(1.0, d.size_end, k)
 		var col := d.color.lerp(d.color_end, k)
-		if p.get("acc", false):
+		if p.acc:
 			col = d.accent_color.lerp(Color(d.accent_color, 0.0), k)
 		if not clear.is_empty():
-			col.a *= BossClearView.body_alpha(p["pos"], s, float(p["t"]), clear, BossInk.data())
-		var rot := float(p["rot"])
+			col.a *= BossClearView.body_alpha(p.pos, s, p.t, clear, BossInk.data())
+		var rot := p.rot
 		if d.shape == SkillVfxData.Shape.GLYPH:  # 글자는 똑바로 시작해 천천히 돈다
-			rot = float(p["spin"]) * float(p["t"])
+			rot = p.spin * p.t
 		var scale := Vector2.ONE
 		if d.align_to_velocity:
-			rot = (p["vel"] as Vector2).angle()
+			rot = p.vel.angle()
 			scale = Vector2(d.stretch, 1.0)
-		draw_set_transform(p["pos"], rot, scale)
-		if d.shape == SkillVfxData.Shape.GLYPH and p["glyph"] != "":
+		draw_set_transform(p.pos, rot, scale)
+		if d.shape == SkillVfxData.Shape.GLYPH and p.glyph != "":
 			var st := strip()
-			var reg := st.region(p["glyph"]) if st else Rect2()
+			var reg := st.region(p.glyph) if st else Rect2()
 			if reg.size.x > 0.0:  # 구운 글자 칸 (같은 글꼴·자리, 한 장이라 묶임)
 				var c := s * st.cell_k
 				draw_texture_rect_region(st.tex, Rect2(-c * 0.5, -c * 0.5, c, c), reg, col)
 			else:
 				var fs := int(maxf(s, 8.0))
-				draw_string(UiStyle.TITLE_FONT, Vector2(-s * 0.5, s * 0.35), p["glyph"], HORIZONTAL_ALIGNMENT_LEFT,
+				draw_string(UiStyle.TITLE_FONT, Vector2(-s * 0.5, s * 0.35), p.glyph, HORIZONTAL_ALIGNMENT_LEFT,
 					-1, fs, col)
-		elif p["tex"] != null:  # 부품 그림 조각 (색은 그림 그대로 투명도만 따라감, part_tint면 color로 물들임)
-			var tex: Texture2D = p["tex"]
+		elif p.tex != null:  # 부품 그림 조각 (색은 그림 그대로 투명도만 따라감, part_tint면 color로 물들임)
+			var tex := p.tex
 			var h := s * tex.get_height() / maxf(tex.get_width(), 1.0)
 			draw_texture_rect(tex, Rect2(-s * 0.5, -h * 0.5, s, h), false, col if d.part_tint else Color(1, 1, 1, col.a))
 		else:  # 붓 그림 조각을 color로 물들여 (코드 도형 대신, VfxBrushParts)
