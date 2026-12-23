@@ -32,6 +32,8 @@ static func strike(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	if not inside and player.dashed_within(EnemyAttack.escape_window) and contains(a, player.dash_start_position()) and not into_block(a, player):
 		player.register_evade(a.is_big_hit())
 		return EnemyAttack.Result.EVADED
+	if inside and a.data.damage <= 0 and a.data.push_distance > 0.0:  # 피해 없이 밀기만 (오시와케 징 12-23): 0 피해는 맞음으로 안 쳐서 안 밀렸다
+		return EnemyAttack.Result.MISSED if player.is_invulnerable() else EnemyAttack.Result.HIT
 	if inside:
 		return EnemyAttack.Result.HIT if player.apply_hit(a.damage_for(player)) else EnemyAttack.Result.MISSED
 	return EnemyAttack.Result.MISSED

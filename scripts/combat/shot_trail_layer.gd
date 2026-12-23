@@ -119,6 +119,8 @@ func _paint_shot(a: EnemyArrow, d: ShotTrailData) -> void:
 	var k := maxf(a.visual_scale, 1.0)
 	var tail := minf(d.trail_len, a.traveled)  # 막 나온 탄은 지나온 만큼만
 	_b.wash(p + Vector2(0.0, d.shadow_drop), Vector2(d.shadow_len * 0.5, d.shadow_width * 0.5) * k, dir.angle(), d.shadow_color)
+	if a.lift() > 0.0:  # 아직 높이 뜬 답 탄: 땅엔 그림자만 — 종이빛 테두리(받아칠 수 있음)는 낮아진 뒤에
+		return
 	_b.wash(p - dir * d.halo_len * 0.35 * k, Vector2(d.halo_len * 0.65, d.halo_width * 0.5) * k, dir.angle(), d.halo_color)
 	if tail > 2.0:
 		_b.tail(p, p - dir * tail, d.trail_width * k, d.trail_color)
