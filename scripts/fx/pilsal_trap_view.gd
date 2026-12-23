@@ -6,8 +6,8 @@ extends Node2D
 ## 물리면 덫의 앞줄이 이만주 발 위로 다물려, 기꺾이 끝날 때까지 물고 있다. 그리기: 바닥 한 묶음 + 위 한 묶음 (+ 붉은 원).
 
 const HELD_MAX := 6.0
-const LOOK := 0.4  # 기울이는 몫 · 가장 많이(px)
-const LOOK_MAX := Vector2(120, 90)
+const LOOK := 0.5  # 기울이는 몫 · 가장 많이(px)
+const LOOK_MAX := Vector2(120, 150)
 
 var a: PilsalTrapAnswer
 var d: HuntTrapData
@@ -20,6 +20,7 @@ var _was := -1
 var _end := -1.0
 var _held := -1.0
 var _bit := -1
+var _foot := Vector2.ZERO  # 물린 발 자리
 var _boss: WeakRef
 var _brush := BrushRibbons.new()
 var _top: Node2D
@@ -58,6 +59,7 @@ func go() -> void:
 func bite(i: int, way: Vector2) -> void:
 	_snap[i] = _t
 	_bit = i
+	_foot = a.traps[i]["at"]
 	IceSpikes.burst(get_parent(), a.traps[i]["at"], d.jaw_px * 1.5, way)
 
 
@@ -96,7 +98,7 @@ func _process(delta: float) -> void:
 			_held = -1.0
 			_end = 0.5
 			if e:
-				IceSpikes.burst(get_parent(), a.traps[_bit]["at"], d.jaw_px)
+				IceSpikes.burst(get_parent(), _at(_bit), d.jaw_px)
 	if _end >= 0.0:
 		_end -= delta
 		if _end < 0.0:
@@ -123,6 +125,16 @@ func _exit_tree() -> void:
 		Feedback.instance.look = Vector2.ZERO
 
 
+## 덫 자리. 물린 덫은 발에 매달려 간다 (기꺾 때 몸이 밀려나도 발을 놓지 않게).
+func _at(i: int) -> Vector2:
+	if i == _bit:
+		var e := _boss.get_ref() as Enemy
+		if e and _end < 0.0:
+			_foot = e.global_position
+		return _foot
+	return a.traps[i]["at"]
+
+
 func _open(i: int) -> float:
 	if a.traps[i]["fake"]:
 		return 0.04
@@ -141,7 +153,7 @@ func _draw() -> void:
 	var f := _fade()
 	var on := a.lit()
 	for i in a.traps.size():
-		var at: Vector2 = a.traps[i]["at"]
+		var at := _at(i)
 		var hot := _lit[i]
 		TrapJaws.frost(_brush, at, d.jaw_px * (1.0 + 0.25 * hot), d, clampf(_t / 0.4, 0.0, 1.0), (0.4 if a.traps[i]["fake"] else 1.0) * f)
 		if _held >= 0.0 and i != _bit:
@@ -204,5 +216,5 @@ func _draw_top() -> void:
 	if _bit < 0:
 		return
 	_brush.clear()
-	TrapJaws.row(_brush, a.traps[_bit]["at"], d.jaw_px, _open(_bit), 1.0, d, 0.6 * exp(-(_t - _snap[_bit]) * 3.0), _fade())
+	TrapJaws.row(_brush, _at(_bit), d.jaw_px, _open(_bit), 1.0, d, 0.6 * exp(-(_t - _snap[_bit]) * 3.0), _fade())
 	_brush.flush(_top)
