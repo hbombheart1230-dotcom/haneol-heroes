@@ -13,7 +13,7 @@ uniform vec3 front = vec3(0.0, 0.0, 1.0);
 uniform vec3 up = vec3(0.0, 1.0, 0.0);
 uniform float ball = 1.0;         // 다 부푼 반지름
 uniform float dim = 1.0;          // 번쩍이는 동안 배를 눌러 하얗게 날아가지 않게
-uniform vec4 skin_col : source_color = vec4(0.80, 0.75, 0.55, 1.0);
+uniform vec4 skin_col : source_color = vec4(0.84, 0.80, 0.63, 1.0);
 uniform vec4 low_col : source_color = vec4(0.42, 0.47, 0.24, 1.0);
 uniform vec4 ink_col : source_color = vec4(0.07, 0.07, 0.05, 1.0);
 
@@ -60,19 +60,20 @@ void fragment() {
 		vec2 p = vec2(dot(d, cross(up, front)), dot(d, up));
 		vec3 nv = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(d, 0.0)).xyz);
 		float round_k = smoothstep(0.15, 0.6, push_v);
-		NORMAL = normalize(mix(NORMAL, nv, round_k));
-		float fuzz = noise2(vec2(atan(p.y, p.x) * 7.0, 3.0)) * 0.6 + noise2(vec2(atan(p.y, p.x) * 23.0, 9.0)) * 0.4 - 0.5;
+		NORMAL = normalize(mix(NORMAL, nv, round_k * near));
+		float fuzz = noise2(p * 5.0 + 3.0) * 0.7 + noise2(p * 19.0) * 0.3 - 0.5;
 		float bare = at - mix(1.02, 0.42, smoothstep(0.05, 0.85, puff)) + fuzz * 0.07;  // 0 위 = 맨배
-		float skin = smoothstep(-0.012, 0.012, bare);
+		float near = 1.0 - smoothstep(1.06, 1.16, length(off_v) / max(ball * puff, 0.001));  // 공보다 멀리 있는 옷·손은 제 그림 그대로
+		float skin = smoothstep(-0.012, 0.012, bare) * near;
 		float g = noise2(p * 9.0) * 0.6 + noise2(p * 31.0) * 0.4;
 		vec3 s = mix(skin_col.rgb, low_col.rgb, smoothstep(0.1, 0.95, -p.y * 0.75 + (1.0 - at) * 0.8 + (g - 0.5) * 0.3));
-		s = mix(s, low_col.rgb, smoothstep(0.74, 0.8, noise2(p * 17.0 + 4.0)) * 0.45);  // 점
+		s = mix(s, low_col.rgb, smoothstep(0.55, 0.85, noise2(p * 8.0 + 4.0)) * smoothstep(0.95, 0.5, at) * 0.5);  // 점
 		float tight = smoothstep(0.35, 0.8, puff);
 		float ink = max(max(fold(p, -0.44, 0.42, 0.42, 0.022), fold(p, -0.6, 0.36, 0.26, 0.016)), fold(p, 0.4, -0.3, 0.3, 0.014)) * tight * 0.75;
 		s = mix(s, ink_col.rgb, ink);
 		c = mix(c, s, skin);
-		float line = (1.0 - smoothstep(0.012, 0.034 + 0.02 * fuzz, abs(bare))) * smoothstep(0.1, 0.3, puff);  // 벌어진 옷깃 먹선
-		float side = (1.0 - smoothstep(0.16, 0.34 + 0.1 * fuzz, dot(nv, VIEW))) * round_k * step(-0.02, bare);  // 옆 끝 먹선
+		float line = (1.0 - smoothstep(0.012, 0.034 + 0.02 * fuzz, abs(bare))) * smoothstep(0.1, 0.3, puff) * near;  // 벌어진 옷깃 먹선
+		float side = (1.0 - smoothstep(0.16, 0.34 + 0.1 * fuzz, dot(nv, VIEW))) * round_k * step(-0.02, bare) * near;  // 옆 끝 먹선
 		float l = max(line, side);
 		c = mix(c, ink_col.rgb, l);
 		shine = mix(spec, 0.35 * (1.0 - l), skin);

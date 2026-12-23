@@ -51,6 +51,13 @@ static func set_puff(model: Node3D, d: Live3DHeroData, v: float, dim: float = 1.
 		var lo := sk.get_bone_global_pose(hips).origin
 		var hi := sk.get_bone_global_pose(neck).origin
 		var tall := lo.distance_to(hi)
+		if model.has_meta(&"belly_try"):  # 도구 (belly_puff_shot): 자리·크기 견주기
+			var y: Vector3 = model.get_meta(&"belly_try")
+			m.set_shader_parameter("front", fwd)
+			m.set_shader_parameter("up", (hi - lo - fwd * (hi - lo).dot(fwd)).normalized())
+			m.set_shader_parameter("ball", tall * y.z)
+			m.set_shader_parameter("mid", lo.lerp(hi, y.x) + fwd * tall * y.y)
+			return
 		m.set_shader_parameter("front", fwd)
 		m.set_shader_parameter("up", (hi - lo - fwd * (hi - lo).dot(fwd)).normalized())
 		m.set_shader_parameter("ball", tall * d.belly_ball)
