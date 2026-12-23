@@ -9,12 +9,9 @@ extends RefCounted
 
 signal flicked(direction: Vector2)
 
-## 시작점부터 잰 빠르기는 튕김이 이만큼(초) 이어진 뒤에만 믿는다 (두 이벤트의 튐으로 재지 않게).
-const MIN_BURST := 0.03
-## 이은 닿음은 새로 이만큼(px, 톡의 흔들림 허용과 같음) 움직여야 튕김이 된다: 그 자리 톡이 앞 손짓의 거리로 내닫지 않게.
-const BRIDGE_MIN_MOVE := 14.0
-## 가파름을 재는 이어진 두 구간의 길이(초, 60프레임 두 장씩).
-const SHARP_WIN := 0.033
+## TouchMoveData에서 이름 그대로 옮겨 오는 튕김 판정 값 (손맛 연구 12-23).
+const FLICK_VALUES: Array[StringName] = [&"walk_push_radius", &"onset_judge", &"onset_ratio", &"min_burst", &"sharp_rise", &"sharp_dist",
+	&"rise_window", &"late_run", &"bridge_time", &"bridge_radius", &"bridge_min_move"]
 
 ## 이 거리(px) 미만 드래그는 이동 0.
 var dead_zone: float = 12.0
@@ -32,6 +29,10 @@ var walk_push_radius: float = 0.0
 ## 끄면 예전 (창 0.1초 평균만).
 var onset_judge: bool = false
 var onset_ratio: float = 0.3
+## 시작점부터 잰 빠르기는 튕김이 이만큼(초) 이어진 뒤에만 믿는다 (두 이벤트의 튐으로 재지 않게).
+var min_burst: float = 0.03
+## 가파름을 재는 이어진 두 구간의 길이(초, 60프레임 두 장씩).
+var rise_window: float = 0.033
 ## 플릭 판정: 최근 flick_window 초 안의 이동 거리·속도. 손가락 상태에 따라 기준이 다르다
 ## (실기기 피드백: "처음 터치 후 튕기기는 잘 안 되고, 이동 중 방향 전환은 너무 쉽게 대시된다").
 var flick_window: float = 0.10
@@ -71,6 +72,8 @@ var max_event_gap: float = 0.05
 ## 뗌은 늘 바로 처리한다 (기다리지 않음). 0이면 끔.
 var bridge_time: float = 0.0
 var bridge_radius: float = 40.0
+## 이은 닿음은 새로 이만큼(px, 톡의 흔들림 허용과 같음) 움직여야 튕김이 된다: 그 자리 톡이 앞 손짓의 거리로 내닫지 않게.
+var bridge_min_move: float = 14.0
 ## 이번 누름이 앞 튕김을 이은 것인지, 이은 자리.
 var bridged := false
 var _bridge_from := Vector2.ZERO
@@ -159,10 +162,8 @@ func apply(d: TouchMoveData) -> void:
 	curve_exponent = d.curve_exponent
 	anchor_follow_radius = d.anchor_follow_radius
 	rest_ignores_full_push = d.rest_ignores_full_push
-	walk_push_radius = d.walk_push_radius
-	onset_judge = d.onset_judge
-	sharp_rise = d.sharp_rise
-	bridge_time = d.bridge_time
+	for k: StringName in FLICK_VALUES:
+		set(k, d.get(k))
 
 
 ## 반환: 이 터치가 이동 손가락으로 채택됐으면 true.
@@ -301,7 +302,7 @@ func _push_sample(time: float, pos: Vector2) -> void:
 func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, held := Vector2.ZERO) -> Vector2:
 	if time - _stroke_flick_time < flick_cooldown:
 		return Vector2.ZERO
-	if _samples.size() < 2 or (bridged and _current.distance_to(_bridge_from) < BRIDGE_MIN_MOVE):
+	if _samples.size() < 2 or (bridged and _current.distance_to(_bridge_from) < bridge_min_move):
 		return Vector2.ZERO
 	# 느린 프레임 안에서 튕기고 뗐다: 손은 이미 멎어 창 끝이 비었으니 그만큼 앞까지 본다.
 	var late := frame_gap if releasing and frame_gap > max_event_gap else 0.0
@@ -333,7 +334,7 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 		var start := TouchTrail.point_at(_samples, FlickOnset.find(_samples, delta / dist, time, flick_window, onset_ratio, rest_speed))
 		var burst: Vector2 = _current - (start[1] as Vector2)
 		var burst_dt := time - float(start[0])
-		if burst_dt >= MIN_BURST and burst.length() / burst_dt > speed:
+		if burst_dt >= min_burst and burst.length() / burst_dt > speed:
 			delta = burst
 			dist = burst.length()
 			speed = dist / burst_dt
@@ -356,9 +357,9 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	if easy and not aiming:
 		var rise := rest_rise if not chained else (regrip_rise if retouch else 0.0)
 		gentle = rise > 0.0 and not TouchTrail.has_gap(_samples, max_event_gap + 0.02) \
-				and TouchTrail.peak_rise(_samples, time, flick_window * 1.5, SHARP_WIN) < rise
+				and TouchTrail.peak_rise(_samples, time, flick_window * 1.5, rise_window) < rise
 	elif sharp_rise > 0.0 and not aiming and time - _aimed_at > flick_window * 2.0 \
-			and dist >= sharp_dist and TouchTrail.peak_rise(_samples, time, flick_window, SHARP_WIN) >= sharp_rise:
+			and dist >= sharp_dist and TouchTrail.peak_rise(_samples, time, flick_window, rise_window) >= sharp_rise:
 		need_dist = sharp_dist
 		need_speed = 0.0
 	var check := {"dist": dist, "speed": speed, "need": need_speed, "prev": prev_speed, "result": ""}
