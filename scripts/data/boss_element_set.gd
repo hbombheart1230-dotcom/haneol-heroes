@@ -47,8 +47,6 @@ extends Resource
 @export_group("제 힘으로 움직이는 것 (12-23 사용자 '그림이 아닌 그래픽으로')")
 ## 있으면 대장의 예고 기운을 안 긋고, 솟기·뛰기 예고에만 벌 한 줄기가 난다 (BeeStream). 이 원소를 빌리는 정예·중장은 예전대로.
 @export var stream: BeeStreamData
-## 있으면 대장의 부채꼴 베기를 발톱 줄로 긋는다 (ClawRake).
-@export var claws: ClawRakeData
 @export_group("그래픽 터짐 (12-23)")
 ## 기술(move_name, 비었으면 resource_name) → FlowBurstData: 이 기술은 맞닿음 그림·원소 획·바닥 자국 대신 엔진이 그리는 터짐만.
 @export var bursts: Dictionary = {}
