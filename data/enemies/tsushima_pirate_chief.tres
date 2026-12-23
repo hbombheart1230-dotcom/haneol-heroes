@@ -117,6 +117,7 @@ resource_name = "read_far"
 [sub_resource type="Resource" id="T_jar"]
 script = ExtResource("2_attack")
 hero_knock = 3
+hero_knock = 3
 kind = 0
 move_name = "화약 항아리"
 move_rank = 1

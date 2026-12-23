@@ -12,6 +12,7 @@ const MIN_FOLLOW_GAP := 0.3
 
 
 static func apply(e: EnemyData, level: int) -> EnemyData:
+	e = BossDebuff.fit(e, level)  # 디버프 기술의 난이도별 띠·지옥의 겹치는 수 (12-23)
 	e = BossCommit.apply(e, level)  # 대장 결정타 먼저: 둘째 타가 붙은 사슬엔 읽기 이어치기가 붙지 않는다 (BossCommit)
 	var rl := read_level(e, level)
 	var gm := gap_mult(e)

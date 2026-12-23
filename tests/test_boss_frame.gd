@@ -98,7 +98,9 @@ func test_pilsal_clock_lines_and_repeat() -> void:
 	c.tick(0.3, 0.3)
 	assert_bool(c.pending).is_true()  # 27초마다
 	var d := BossPilsalClock.new(PackedFloat32Array([0.7, 0.35]), 27.0)
-	d.tick(0.2, 0.1)  # 두 줄을 한꺼번에: 하나만
+	d.tick(0.2, 0.1)  # 두 줄을 한꺼번에: 겹치지 않고 하나씩 (12-23: 줄마다 하나, 사라지지 않게)
+	assert_bool(d.pending).is_true()
+	d.take()
 	assert_bool(d.pending).is_true()
 	d.take()
 	d.tick(0.2, 0.1)

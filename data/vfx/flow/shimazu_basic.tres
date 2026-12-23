@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FlowRibbonData" format=3]
+
+; 시마즈 평타 쓸기·내려베기 (12-23 메인): 기술(소다 쓸기)보다 가늘고(폭 0.47배) 짧게 — 0.08초에 긋고 0.17초에 마름(총 0.25초). 그림 없이 엔진이 그림.
+[ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="1_f"]
+[ext_resource type="Resource" path="res://data/vfx/flow/shimazu_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_f")
+palette = ExtResource("pal")
+draw = 0.08
+hold = 0.0
+dry = 0.17
+start_k = 0.3
+flow_speed = 1.5
+thick = 0.14
+lick_k = 0.5
+glow_k = 0.9
+ink_k = 0.85
+trace = 0.17
+trace_a = 0.3

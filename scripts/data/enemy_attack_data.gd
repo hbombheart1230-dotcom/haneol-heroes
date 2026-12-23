@@ -192,6 +192,8 @@ enum LeapStyle { JUMP, BURROW }
 ## PULL: 맞은 플레이어를 적 쪽으로 끌어오는 거리(px)와 시간(초).
 @export var pull_distance: float = 0.0
 @export var pull_time: float = 0.25
+## 맞으면 한동안 거는 디버프 (대장 디버프 기술 12-23, BossDebuff): 있으면 위의 한 번 끌기·밀기·묶기 대신. 비면 없음.
+@export var debuff: BossDebuffData
 ## 맞은 영웅을 이 적에게서 바깥으로 미는 거리(px, 0이면 없음). 시간은 pull_time. 종류와 상관없이 (충격파 밀쳐내기).
 @export var push_distance: float = 0.0
 ## 맞은 영웅을 날리나·띄우나 (HeroKnockData.Knock 번호): 규칙대로(우두머리 큰 한 방, 종류별) / 없음 / 날아감 / 뜸 / 화면 끝 / 내려찍힘(눌려 눕기) / 밀려남(찔려 뒤로).

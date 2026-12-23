@@ -35,7 +35,8 @@ func _hooks(d: EnemyData) -> Array:
 
 func test_normal_is_the_original() -> void:
 	var u := UnframedBoss.of(HANSAN)  # 보스 틀 와키자카는 보통에도 피한 자리 이어치기만 붙은 사본 (test_boss_frame_levers)
-	assert_object(BossLevels.apply(u, 0)).is_same(u)
+	assert_object(BossDebuff.fit(u, 0)).is_same(u)
+	assert_array(BossLevels.apply(u, 0).patterns.map(func(a: EnemyAttackData) -> String: return a.move_name)).is_equal(u.patterns.map(func(a: EnemyAttackData) -> String: return a.move_name))  # 쇠사슬 둘째 베기만 보통에서 뗀 사본 (12-23)
 
 
 func test_hook_grows_by_level_without_touching_the_original() -> void:
@@ -127,19 +128,16 @@ func test_gyeong_weight_adds_wall_pairs() -> void:
 			assert_int(a.path_wall_cap).is_greater_equal(a.path_wall_count * 2)
 
 
-## 초충도 독: 어려움부터 늪이 독 늪 (틱 피해), 보통은 그대로 느려짐만.
-func test_frog_mud_turns_to_poison() -> void:
+## 초충도 독 (12-23 혀로 삼키기): 어려움부터 뱉어진 자리에 독 늪, 보통은 빈 땅.
+func test_frog_spits_into_poison_from_hard() -> void:
 	var f := preload("res://data/enemies/cc_frog.tres")
-	for a: EnemyAttackData in f.patterns:
-		if a.patch_at_mouth:
-			assert_float(a.patch.hurt_frac).is_equal(0.0)
-	var hell := BossLevels.apply(f, 2)
 	var n := 0
-	for a: EnemyAttackData in hell.patterns:
-		if a.patch_at_mouth:
-			assert_float(a.patch.hurt_frac).is_greater(0.0)
+	for a: EnemyAttackData in f.patterns:
+		if a.debuff:
+			assert_int(a.debuff.spit_patch_from).is_equal(1)
+			assert_float(a.debuff.spit_patch.hurt_frac).is_greater(0.0)
 			n += 1
-	assert_int(n).is_greater(0)
+	assert_int(n).is_equal(1)
 
 
 ## 독 늪 (hurt_frac): 밟고 있으면 hurt_every초마다 최대 체력 비율만큼 깎인다. 무적이 걸리지 않는다 (풀불 화상처럼).

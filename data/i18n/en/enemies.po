@@ -1328,6 +1328,14 @@ msgstr "Three Fan Gusts"
 msgid "갈고리 당기기"
 msgstr "Hook Pull"
 
+#: data/enemies/waegun_commander.tres (와키자카 ② 거리 기술, 12-23)
+msgid "쇠사슬 끌기"
+msgstr "Chain Drag"
+
+#: data/enemies/waegun_commander.tres (쇠사슬 끌기 뒤)
+msgid "사슬 끝 베기"
+msgstr "Chain-End Cut"
+
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "물때 포격"
 msgstr "Tide Barrage"
@@ -1397,6 +1405,10 @@ msgid "연못 넘치기"
 msgstr "Pond Overflow"
 
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "혀로 삼키기"
+msgstr "Tongue Swallow"
+
+#: data/enemies/cc2_old_frog.tres
 msgid "혀 낚아채기"
 msgstr "Tongue Snatch"
 
@@ -1547,3 +1559,15 @@ msgstr "Saddle Bow & Axe"
 #: data/enemies/jurchen_chieftain.tres (갈다합 ② 사냥 고리 간판, 12-14 갈고리 창 대신)
 msgid "사냥 고리"
 msgstr "Hunting Ring"
+
+#: data/enemies/frenzy_skill/waki.tres (와키자카 광폭 새 기술, 12-23)
+msgid "바람 타고 세 번"
+msgstr "Riding the Wind"
+
+#: data/enemies/frenzy_skill/galdahap.tres (갈다합 광폭 새 기술, 12-23)
+msgid "왕복 돌진"
+msgstr "There and Back"
+
+#: data/enemies/frenzy_skill/mukpo.tres (묵포공 광폭 새 기술, 12-23)
+msgid "덮치고 꼬리"
+msgstr "Pounce and Tail"

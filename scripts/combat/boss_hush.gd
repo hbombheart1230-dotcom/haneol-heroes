@@ -93,8 +93,8 @@ static func why(e: Enemy, data: BossHushData = DATA) -> Why:
 			continue
 		if data.radius > 0.0 and b.global_position.distance_to(e.global_position) > data.radius:
 			continue
-		if data.control_rest and BossFairGate.resting(b):
-			return Why.CONTROL  # 끌기·묶기 뒤 쉼: 다른 적도 새 공격 없음 (12-23)
+		if (data.control_rest and BossFairGate.resting(b)) or BossDebuff.quiet(b):
+			return Why.CONTROL  # 끌기·묶기·디버프로 붙든 동안과 그 뒤 쉼: 다른 적도 새 공격 없음 (12-23)
 		if big_tell(b, data):
 			if not BossFrenzy.on(b):
 				return Why.BIG
@@ -106,7 +106,7 @@ static func why(e: Enemy, data: BossHushData = DATA) -> Why:
 
 ## 광폭 틀 우두머리 b의 큰 한 방 동안 졸병 e는 숨죽이지 않나 (필살 동안은 숨죽임). 시마즈 대장 평타 값(CommanderBasic)도 그대로 본다.
 static func frees_trash(b: Enemy, e: Enemy, data: BossHushData = DATA) -> bool:
-	if e.data == null or e.data.boss_feel != null or e.data.is_elite or BossBigBeat.active(b):
+	if e.data == null or e.data.boss_feel != null or e.data.is_elite or BossBigBeat.active(b) or BossFrenzySkill.quiet(b):  # 포효 뒤 첫 광폭 기술도 혼자
 		return false
 	return (data.frenzy_trash_free and BossFrame.of(b) != null and BossFrenzy.on(b)) or CommanderBasic.frees_trash(b, e)
 
@@ -131,8 +131,8 @@ static func trash_full(e: Enemy, data: BossHushData = DATA) -> bool:
 
 ## 우두머리 b가 큰 한 방을 겨누는 중인가 (또는 친 뒤 tail초 안).
 static func big_tell(b: Enemy, data: BossHushData = DATA) -> bool:
-	if BossBigBeat.active(b):
-		return true  # 큰 박자: 외침부터 쓰러짐 창 끝까지 (BigBeatData)
+	if BossBigBeat.active(b) or BossFrenzySkill.running(b) or BossFrenzySkill.quiet(b):
+		return true  # 큰 박자·광폭 새 기술: 외침부터 쓰러짐 창 끝까지 (BigBeatData)
 	var a := b.attack
 	if a == null or a.data == null or not BigHit.applies_to(b):
 		return false

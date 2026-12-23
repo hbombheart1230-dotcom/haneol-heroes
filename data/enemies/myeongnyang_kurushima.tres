@@ -168,6 +168,7 @@ top_vfx = ExtResource("fx_k_cannon")
 [sub_resource type="Resource" id="Beat_tide_cannon"]
 script = ExtResource("2_attack")
 hero_knock = 3
+hero_knock = 3
 kind = 0
 anim = &"shout"
 live_anim = &"l_cast"

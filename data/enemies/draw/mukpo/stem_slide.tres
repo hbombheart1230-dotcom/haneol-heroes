@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+; 묵포공 어려움+ 뽑기 (12-23): '덮치고 꼬리'가 광폭 새 기술로 옮겨 간 빈자리. 옛 줄기 미끄러져 내려오기(mukpodo_squirrel/trunk_slide)에
+; 3D 몸짓을 채우고 옆 띠를 뺀 사본 (걸어서 비킬 수 있게).
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+kind = 4
+anim = &"attack2"
+live_anim = &"charge"
+trigger_range = 700.0
+windup = 0.9
+length = 620.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+bypass_cap = true
+damage = 20
+cooldown = 3.4
+recovery = 0.3
+min_range = 320.0
+no_lane_flanks = true
+draw_name = "줄기 미끄러져 내려오기"
+draw_tags = PackedStringArray("dive")

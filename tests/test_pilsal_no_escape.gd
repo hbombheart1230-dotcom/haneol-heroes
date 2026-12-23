@@ -12,7 +12,7 @@ func _mantis() -> EnemyData:
 func _miss_far_away(small: bool) -> float:
 	var b := _open(_mantis(), false, false)
 	if small:
-		b.set_meta(BossBigBeat.COUNT, 1)
+		b.set_meta(BossBigBeat.COUNT, BossPilsalAnswer.data_of(b).big_count)  # 큰 것(답 창)을 다 쓴 뒤
 	_arm(b)
 	assert_bool(b.has_meta(BossPilsalAnswer.SMALL)).is_equal(small)
 	var last: EnemyAttackData = b.data.boss_feel.big_beat.attack

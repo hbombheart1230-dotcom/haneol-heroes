@@ -1,13 +1,13 @@
 [gd_resource type="Resource" script_class="BossFrameData" format=3]
 
-; 12-22: 3초 셈 막대 대신 제 답 (낙관 찍기 mukpo_stamp). 답을 못 하면 마지막 도토리가 반드시 맞고, 굳은 원 밖으로 내달으면 살기만.
+; 12-22: 3초 셈 막대 대신 제 답 (덩굴 그리기 mukpo_vine). 답을 못 하면 마지막 도토리가 반드시 맞고, 굳은 원 밖으로 내달으면 살기만.
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
 [ext_resource type="Resource" path="res://data/combat/mukpo_calls.tres" id="11_calls"]
-[ext_resource type="Resource" path="res://data/combat/pilsal_answer/mukpo_stamp.tres" id="pa_answer"]
+[ext_resource type="Resource" path="res://data/combat/pilsal_answer/mukpo_vine.tres" id="pa_answer"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -49,9 +49,9 @@ step_speed_mult = 1.5
 step_back = 0.4
 step_stuck = 0.2
 hold_scale = 0.5
-pilsal_lines = PackedFloat32Array(0.8, 0.39)
+pilsal_lines = PackedFloat32Array(0.8, 0.6)
 pilsal_repeat = 27.0
-pilsal_frenzy_line = 0.15
+pilsal_frenzy_line = 0.25
 pilsal_hit_frac = 0.34
 pilsal_final_windup = 1.8
 check_time = 0.0

@@ -38,7 +38,7 @@ func _need(d: EnemyAttackData, body: float, hero: HeroData) -> float:
 
 ## 읽혔을 때 가장 짧은 예고 (BossFrameRead.aim: 몫 피해 수는 chain_min_tell 바닥도).
 func _shortest(d: EnemyAttackData, f: BossFrameData) -> float:
-	if f == null or f.read_window <= 0.0 or d.strike_at_self:
+	if f == null or f.read_window <= 0.0 or d.strike_at_self or BossFrenzySkill.is_move(d):  # 광폭 새 기술은 읽혀도 안 줄어든다
 		return d.windup
 	return minf(maxf(f.read_min_windup, f.chain_min_tell) if d.frame_hp_frac > 0.0 else f.read_min_windup, d.windup)
 
@@ -50,6 +50,44 @@ func _boss_at(st: StageTheme, hero: HeroData, diff: int, seed_n: int) -> EnemyDa
 	b = BossSpeed.apply(BossLevels.apply(b, diff))
 	var curve := load(DodgeBuild.CURVE) as DifficultyCurve
 	return StatBands.scaled(curve.scaled(b, DodgeBuild.tier(st.id, false)), st.id, diff)
+
+
+## 광폭 새 기술 (12-23): 무적도 내닫기도 없이 걸어서 나갈 수 있나 — 모든 타, 모든 난이도, 띠·원·부채 안 가장 나쁜 자리, 주인 영웅.
+## 여유 = 예고 − 반응 .35 − 걸어 나가는 시간. 이어지는 타의 예고는 .45초 아래로 안 간다.
+func test_frenzy_skills_can_be_walked_out() -> void:
+	var seen := 0
+	for sid: String in DodgeBuild.STAGES:
+		var b := DodgeBuild.stage(sid).boss
+		var s := b.boss_feel.frenzy_skill
+		if s == null:
+			continue
+		var hero := DodgeBuild.home_of(DodgeBuild.stage(sid).id)
+		var body := b.body_radius * (b.boss_feel.duel.size_mult if b.boss_feel.duel else Enemy.ai_data().boss_size_mult)
+		for diff in 3:
+			var links := DodgeCalc.chain(s.attack_for(diff))
+			for i in links.size():
+				var d: EnemyAttackData = links[i]
+				var tell := TellShowData.get_default().windup_for(d, diff)
+				var room := _walk_room(d, body, hero, tell)
+				print("[frenzy-walk] %s 난이도%d %d타 %s 예고 %.2f 여유 %+.3f" % [b.id, diff, i + 1, d.move_name, tell, room])
+				assert_float(room).override_failure_message("%s 난이도%d %d타 여유 %+.3f" % [b.id, diff, i + 1, room]).is_greater(0.05)
+				assert_float(tell).is_greater_equal(0.45)
+				seen += 1
+	assert_int(seen).is_greater_equal(30)
+
+
+func _walk_room(d: EnemyAttackData, body: float, hero: HeroData, tell: float) -> float:
+	var line := d.kind in [EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST]
+	var reach := d.length if line else (d.trigger_range if d.kind == EnemyAttackData.Kind.SLAM else d.radius)
+	var worst := INF
+	var at := body + 22.0
+	while at < reach:
+		var spot := Vector2(at, 0.0)
+		var a := DodgeGeom.place(d, Vector2.ZERO, spot, false)
+		if a:
+			worst = minf(worst, DodgeGeom.margin(tell, REACT, DodgeGeom.exit_time(DodgeGeom.exit_px(a, [], spot), hero.move_speed, hero.move_accel_time)))
+		at += 12.0
+	return worst
 
 
 func test_normal() -> void:

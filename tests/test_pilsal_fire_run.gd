@@ -2,6 +2,17 @@ extends PilsalWindowRig
 ## 소다 기꺾 당위성 (사용자 12-23): 화약통이 터지면 불이 0.5초 넘게 바닥을 달려 소다의 통까지 터뜨린 뒤에 기꺾. 판정·보상은 그대로.
 
 
+## 도화선 폭발은 소다 광폭에서 빠졌다 (광폭 새 기술, 12-23): 통과 도화선이 같이 도는 코드는 시험 자료로 본다.
+func _fuse(b: Enemy) -> FuseBlast:
+	BossFrame.of(b).frenzy_fuse = load("res://tests/data/soda_fuse.tres")
+	return FuseBlast.start(b)
+
+
+func after_test() -> void:
+	(load("res://data/combat/boss_frame_soda.tres") as BossFrameData).frenzy_fuse = null
+	super.after_test()
+
+
 func _soda() -> Enemy:
 	var b := _open(load("res://data/enemies/tsushima_pirate_chief.tres") as EnemyData)
 	assert_bool(_waiting(b)).is_true()
@@ -44,7 +55,7 @@ func test_blowing_it_at_the_last_moment_still_counts() -> void:
 ## 도는 화약통이 먼저 터진 것으로: 불이 닿을 때 피해 없이 다시 채우기로 넘어가고, 그 뒤 도화선이 돌아도 밀린 폭발이 나오지 않는다.
 func test_the_carried_keg_starts_over() -> void:
 	var b := _soda()
-	var f := FuseBlast.start(b)
+	var f := _fuse(b)
 	f.set_physics_process(false)
 	f.t = 5.5  # 붉은 예고 중이던 통
 	var keg: Enemy = (b.get_meta(BossPilsalAnswer.TARGETS) as Array)[0]
@@ -64,7 +75,7 @@ func test_the_carried_keg_starts_over() -> void:
 ## 다시 채우는 중에 화약통 필살이 열리면 새 통에 곧바로 불이 붙는다 (터질 통이 늘 있게).
 func test_the_keg_is_there_when_the_finisher_opens() -> void:
 	var b := _soda()
-	var f := FuseBlast.start(b)
+	var f := _fuse(b)
 	f.t = f.data.first_burn + 0.4
 	assert_bool(bool(f.state().lit)).is_false()
 	FuseBlast.relight(b)

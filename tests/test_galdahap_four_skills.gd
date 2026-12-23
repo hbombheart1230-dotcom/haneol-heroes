@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 갈다합 기술 4개 (메인 12-13 북방2, 본보기 와키자카): ① 도끼 휘두르기 (부채꼴) · ② 사냥 고리 (간판, 12-14 갈고리 창 대신 —
 ## 와키 갈고리와 같은 수였음: 영웅 자리 원 + 둘레 화살 고리, 고리는 늦게) · ③ 도끼 내려찍기 (원) · ④ 활 고리를 조여라 (필살, 고리).
 ## 갈고리 창은 어려움+ 버릇 읽기(멀리 서 있기 벌)에만 남음. 단계 66·33%는 같은 셋 (2단계부터 ③에 1타),
-## 대장별 틀 frame_gyeongbok, 광폭 밀기 없음, 어려움·지옥은 뽑기 셋 (왕복 돌진·먼 돌진·돌진 내려찍기) +1·+2.
+## 대장별 틀 frame_gyeongbok, 광폭 밀기 없음, 어려움·지옥은 뽑기 셋 (목책 세우기·먼 돌진·돌진 내려찍기) +1·+2.
 
 const BOSS := "res://data/enemies/jurchen_chieftain.tres"
 
@@ -85,16 +85,16 @@ func test_frame_frenzy_and_draws() -> void:
 	assert_object(f.smarts_follow).is_null()  # 어려움·지옥 더함은 뽑기뿐 (와키와 같음)
 	var pool := f.draw_pool
 	var names := pool.skills.map(func(a: EnemyAttackData) -> String: return a.draw_name)
-	assert_array(names).contains_exactly_in_any_order(["왕복 돌진", "먼 돌진", "돌진 내려찍기"])
+	assert_array(names).contains_exactly_in_any_order(["목책 세우기", "먼 돌진", "돌진 내려찍기"])  # 왕복 돌진은 광폭 새 기술로 (12-23)
 	assert_int(BossDraw.draws_on(pool, 3, 0)).is_equal(0)
 	assert_int(BossDraw.draws_on(pool, 3, 1)).is_equal(1)
 	assert_int(BossDraw.draws_on(pool, 3, 2)).is_equal(2)
 
 
-## 뽑기 돌진 셋 (옛 갈다합 돌진을 그대로 옮김): 미끄러져 멈춤 + 길 양옆 목책, 왕복·돌진 내려찍기는 이어치기 (검토 49115713365).
+## 뽑기 돌진 둘 (옛 갈다합 돌진을 그대로 옮김): 미끄러져 멈춤 + 길 양옆 목책, 돌진 내려찍기는 이어치기 (검토 49115713365).
 func test_drawn_charges_keep_slide_and_path_walls() -> void:
 	var pool := _d().boss_feel.draw_pool
-	for a: EnemyAttackData in pool.skills:
+	for a: EnemyAttackData in pool.skills.filter(func(x: EnemyAttackData) -> bool: return x.draw_name != "목책 세우기"):
 		assert_int(a.kind).override_failure_message(a.draw_name).is_equal(EnemyAttackData.Kind.CHARGE)
 		assert_float(a.slide_px).override_failure_message(a.draw_name).is_greater(0.0)
 		assert_object(a.path_walls).override_failure_message(a.draw_name).is_not_null()
