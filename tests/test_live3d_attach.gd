@@ -7,11 +7,9 @@ const SODA_3D := "res://data/live3d/tsushima_pirate_chief.tres"
 const SODA := "res://data/enemies/tsushima_pirate_chief.tres"
 
 
-func test_soda_data_has_embers_and_body_keg() -> void:
+func test_soda_data_has_embers_and_no_back_keg() -> void:
 	var l := load(SODA_3D) as Live3DHeroData
-	assert_int(l.attachments.size()).is_equal(1)  # 배 조각 대신 화약통 하나 (12-22 '둥둥 떠다녀' → 뼈에 붙음)
-	var fd := load("res://tests/data/soda_fuse.tres") as FuseBlastData
-	assert_object(l.attachments[0].texture).is_same(fd.keg_art)  # FuseArt가 이 그림으로 통 판을 찾는다
+	assert_int(l.attachments.size()).is_equal(0)  # 12-23 사용자 "짊어지는 게 아니고 도는 건데": 등짐 통을 뗐다 (통은 광폭부터 도는 것 하나)
 	var c := l.ember_cracks
 	assert_object(c).is_not_null()
 	assert_int(c.bones.size()).is_equal(c.offsets.size())

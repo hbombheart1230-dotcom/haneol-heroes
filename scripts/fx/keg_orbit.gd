@@ -14,6 +14,8 @@ static func turns(tau: float, span: float, w0: float, w1: float) -> float:
 
 ## 이번 주기 불 붙은 뒤 지난 초(x)와 주기 길이(y) — FuseBlastData.state_at 결과에서.
 static func burn_clock(d: FuseBlastData, st: Dictionary) -> Vector2:
+	if st.has("tau"):  # 그림만 도는 통 (picture_only): 켜진 뒤 지난 초 그대로
+		return Vector2(float(st.tau), maxf(d.first_burn, 0.01))
 	var span := d.first_burn if int(st.cycle) == 0 else d.burn
 	return Vector2(span * (1.0 - float(st.frac)), span)
 

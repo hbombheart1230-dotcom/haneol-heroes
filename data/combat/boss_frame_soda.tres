@@ -3,6 +3,8 @@
 ; 소다 필살 틀 (12-20 사용자 고름: 소다 필살 = 화약통, 스위치 지움) '화약통' (12-17): boss_frame_soda 그대로에 셈 막대 끔(check_time 0), 범위 원 280, 답 soda_keg (곁 화약통을 터뜨리면 기꺾 + 그로기),
 ; 못 하면 마지막 타 반드시 맞음 (범위 밖으로 내달아 나가면 피했다).
 ; 12-23 사용자: 광폭의 도화선 폭발(12-21)은 뺌 — 영웅 몸에 붙는 심지(디버프)가 대신한다. 등 화약통 그림(data/live3d)은 그대로.
+; 12-23 사용자 "소다 화약통 아직도 짊어지고 있어 광폭전에 … 통은 도는건데 짊어지는게 아니고": 등 판을 뗐다. 통은 광폭의 외침부터 몸 둘레를 도는 것 하나 (Orbit_keg, 그림만 —
+;   터지지 않음·판정 없음·시뮬에 없음). 필살 화약통이 터지면 불이 이 통으로 달려와 터지고 (PilsalFireRun) 기꺾, 통은 기꺾이 끝나고 1.5초 뒤 돌아온다.
 
 [ext_resource type="Resource" path="res://data/vfx/pilsal/soda_fire.tres" id="blow_stroke"]
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
@@ -11,6 +13,16 @@
 [ext_resource type="Resource" path="res://data/combat/soda_calls.tres" id="9_calls"]
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
 [ext_resource type="Resource" path="res://data/combat/pilsal_answer/soda_keg.tres" id="pa_answer"]
+[ext_resource type="Script" path="res://scripts/data/fuse_blast_data.gd" id="fb_script"]
+[ext_resource type="Texture2D" path="res://assets/live3d/tsushima_chief/keg_back.png" id="fb_keg"]
+
+[sub_resource type="Resource" id="Orbit_keg"]
+script = ExtResource("fb_script")
+picture_only = true
+refill = 1.5
+keg_art = ExtResource("fb_keg")
+orbit_w0 = 0.45
+orbit_w1 = 0.45
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -96,6 +108,7 @@ plain_break_time = 1.0
 guard_mult = 1.0
 plant_scale = 1.0
 frenzy_at = 0.5
+frenzy_fuse = SubResource("Orbit_keg")
 frenzy_invuln = 7.0
 frenzy_hold_extra = 0.0
 frenzy_transition_hold = 0.6

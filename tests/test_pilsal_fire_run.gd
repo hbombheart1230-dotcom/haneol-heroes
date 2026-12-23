@@ -4,12 +4,23 @@ extends PilsalWindowRig
 
 ## 도화선 폭발은 소다 광폭에서 빠졌다 (광폭 새 기술, 12-23): 통과 도화선이 같이 도는 코드는 시험 자료로 본다.
 func _fuse(b: Enemy) -> FuseBlast:
-	BossFrame.of(b).frenzy_fuse = load("res://tests/data/soda_fuse.tres")
+	var f := BossFrame.of(b)
+	if _own == null:
+		_own = f.frenzy_fuse  # 소다 제 것 (그림만 도는 통, 12-23): 끝나면 돌려놓는다
+	var old := FuseBlast.of(b)
+	if old:
+		b.remove_meta(FuseBlast.META)
+		old.free()
+	f.frenzy_fuse = load("res://tests/data/soda_fuse.tres")
 	return FuseBlast.start(b)
 
 
+var _own: FuseBlastData
+
+
 func after_test() -> void:
-	(load("res://data/combat/boss_frame_soda.tres") as BossFrameData).frenzy_fuse = null
+	if _own:
+		(load("res://data/combat/boss_frame_soda.tres") as BossFrameData).frenzy_fuse = _own
 	super.after_test()
 
 
