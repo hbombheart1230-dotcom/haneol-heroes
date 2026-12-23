@@ -90,6 +90,9 @@ extends Resource
 ##   0 피하기만 (지금) · 1 가: 피한 뒤 pilsal_answer_time초 안에 우두머리를 쳐야 (평타·기술·3번 반격 — 피하기는 살기만)
 ##   2 나: 딱 맞춰 피하기 — 칼이 닿기 pilsal_just_time초 안에 내닫기를 시작했을 때만 (일찍 피하면 살기만).
 @export var pilsal_groggy_need: int = 0
+## 마지막 칼을 피해서 기꺾(그로기)이 열리나 (12-23 사용자 "피하기만 했는데 기꺾?", 메인: 기꺾은 답으로만).
+## 거짓(기본) = 피하면 살기만 — 위 pilsal_groggy_need의 받아치기 창·딱 맞춤 길도 열리지 않는다. 와키 기꺾은 군기를 다 꺾었을 때만.
+@export var pilsal_dodge_groggy: bool = false
 ## 우두머리마다 제 필살 답 (12-17, BossPilsalAnswer): 비면 지금 규칙 (셈 또는 피하기).
 @export var pilsal_answer: PilsalAnswerData
 ## 답(셈 포함)을 못 하면 마지막 칼이 반드시 맞는다 (12-17 사용자 "필살기가 발동되면 무조건 맞는다"). 답 자료가 있으면 늘 켜짐.
