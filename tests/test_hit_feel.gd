@@ -107,6 +107,7 @@ func test_hit_freezes_only_that_enemy_and_drops_ink() -> void:
 	assert_bool(other.is_frozen()).is_false()
 	assert_float(Engine.time_scale).is_equal(1.0)  # 게임 전체는 안 멈춤
 	assert_vector(e.last_hit_dir()).is_equal_approx(Vector2.RIGHT, Vector2(0.01, 0.01))
+	HitSpread.flush(p)  # 먹은 그 틀의 그리기 직전에 (Feedback._process)
 	assert_int(f.kill_fx.drop_count()).is_equal(f.feel.hit_drops)
 	# 멈칫 중엔 넉백이 있어도 움직이지 않고, 끝나면 이어진다
 	e.apply_knockback(Vector2(300, 0))
