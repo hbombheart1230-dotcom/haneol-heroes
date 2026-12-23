@@ -6,7 +6,7 @@
 ; 12-23 사용자 "화약통은 광폭되고 나오게": 광폭 전 필살은 모두 통 없는 작은 필살 (내닫기로 피함), 광폭의 절정 한 번만 통이 있는 큰 필살 (모든 난이도).
 ; 12-23 사용자 "멀리 기꺾 걸리는 애들은 시간 좀 더": 보통 6.0 · 어려움 5.2 · 지옥 4.4.
 ; 절정에서 처음 보는 답이라 창을 3.8 → 보통 5.0 · 어려움 4.4 · 지옥 3.8초 (안내 글도 그동안 떠 있음).
-; 12-23 사용자 "기꺾 당위성": 통이 터지면 불이 바닥을 타고 소다에게 달려가 (0.6초) 몸 둘레를 돌던 화약통까지 터짐 → 기꺾 (주황 금 한 줄 대신).
+; 12-23 사용자 "기꺾 당위성": 통이 터지면 불이 바닥을 타고 소다에게 달려가 (0.75초) 몸 둘레를 돌던 화약통까지 터짐 → 기꺾 (주황 금 한 줄 대신).
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Resource" path="res://data/enemies/pilsal_powder_keg.tres" id="2_keg"]
 [ext_resource type="Texture2D" path="res://assets/vfx/soda_keg_blast.png" id="3_blast"]
@@ -21,7 +21,7 @@ min_boss_px = 360.0
 near_px = 115.0
 stand_still = true
 break_seconds = 0.9
-fire_run_time = 0.6
+fire_run_time = 0.75
 payoff_push = 150.0
 far_from_hero = true
 time = 6.0
