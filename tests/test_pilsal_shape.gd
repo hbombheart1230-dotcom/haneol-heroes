@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 예고 그림과 판정이 같은 셈 · 대장 자료. 전장·구역은 모두 훑는다.
 
 const LOCK := 0.8  # 굳은 뒤 치기까지
-const REACT := 0.25
+const REACT := 0.35
 ## 내닫기 하나로만 가는 거리 (끝 미끄러짐 포함, 그 뒤 안 걸음 — giant-check가 셈, 12-23).
 const DASH_ONLY := {"gwanggaeto": 233.0, "sejong": 263.0, "shin_saimdang": 287.0, "yi_sun_sin": 311.0}
 const FRAMES := {
@@ -36,8 +36,22 @@ func test_walking_is_not_enough_but_one_dash_is() -> void:
 		var need := PilsalShape.outs(f.pilsal_range_kind, Vector2.UP, f.pilsal_range_exit)[0].length()
 		for hd in _heroes():
 			assert_float(_walk(hd)).override_failure_message("%s %s 걸어서 나감" % [path, hd.id]).is_less(need)
-			assert_float(DASH_ONLY[String(hd.id)]).override_failure_message("%s %s 내닫기만으로 못 나감" % [path, hd.id]).is_greater(need)
+			assert_float(DASH_ONLY[String(hd.id)]).override_failure_message("%s %s 내닫기만으로 못 나감" % [path, hd.id]).is_greater(need + 30.0)
 			assert_float(_dash(hd)).override_failure_message("%s %s 내닫아도 못 나감" % [path, hd.id]).is_greater(need + 40.0)
+
+
+## 빗나간 내닫기도 산다: 반쪽은 30도 (이어 걷지 않아도), 엇갈린 두 줄은 8도 (이어 걸으면 20도).
+func test_a_crooked_dash_still_gets_out() -> void:
+	for path: String in FRAMES:
+		var f := load(path) as BossFrameData
+		var half: bool = FRAMES[path] == PilsalRange.Kind.HALF
+		for hd in _heroes():
+			for o in PilsalShape.outs(f.pilsal_range_kind, Vector2.UP, f.pilsal_range_exit):
+				for side: float in [-1.0, 1.0]:
+					var only := o.normalized().rotated(deg_to_rad(side * (30.0 if half else 8.0))) * float(DASH_ONLY[String(hd.id)])
+					var on := o.normalized().rotated(deg_to_rad(side * (30.0 if half else 20.0))) * _dash(hd)
+					for end: Vector2 in [only, on]:
+						assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, Vector2.UP, f.pilsal_range_exit, end)).override_failure_message("%s %s %s" % [path, hd.id, end]).is_false()
 
 
 ## 살 곳 끝은 정말 위험한 곳의 끝이다: 바로 앞은 맞고 바로 뒤는 산다. 가운데는 늘 맞는다.

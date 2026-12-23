@@ -55,6 +55,46 @@ func test_one_dash_after_the_lock_leaves_the_shimazu_band() -> void:
 			p.free()
 
 
+## 필살 범위가 있는 모든 대장 (게임에서 쓰는 틀).
+func _ranged_bosses() -> Array[EnemyData]:
+	var out: Array[EnemyData] = []
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		var d := load("res://data/enemies/" + f) as EnemyData if f.ends_with(".tres") else null
+		if d and d.is_boss and d.boss_feel and d.boss_feel.frame:
+			d = BossModePick.apply(d)
+			if d.boss_feel.frame.pilsal_range_kind > 0:
+				out.append(d)
+	return out
+
+
+## 네 영웅 × 모든 대장: 굳고 0.35초 뒤 내닫기 한 번이 (걷기 없이) 칠 때까지 끝나고 밖에 선다. 띠는 30도 빗나가도.
+func test_every_hero_can_dash_out_of_every_finisher() -> void:
+	var bosses := _ranged_bosses()
+	print("[dodge-room] 필살 범위 대장 %d" % bosses.size())
+	assert_int(bosses.size()).is_greater_equal(12)
+	var bad := PackedStringArray()
+	for d in bosses:
+		var f := d.boss_feel.frame
+		for id in HEROES:
+			var p := _hero(id)
+			p.global_position = Vector2(0, 320)
+			var e := _boss(p, d, Vector2.ZERO)
+			PilsalRange.start(e)
+			PilsalRange.lock_now(e)
+			var out := Vector2.RIGHT.rotated(deg_to_rad(30.0)) if f.pilsal_range_kind == PilsalRange.Kind.CHARGE else Vector2.DOWN
+			var outs: PackedVector2Array = e.get_meta(PilsalRange.OUTS, PackedVector2Array())
+			if not outs.is_empty():  # 새 모양: 예고 화살이 가리키는 살 곳 쪽 (반쪽은 30도, 틈이 좁은 두 줄은 8도 빗나가도)
+				out = outs[0].normalized().rotated(deg_to_rad(30.0 if f.pilsal_range_kind == PilsalRange.Kind.HALF else 8.0))
+			p.request_dash(out)
+			await _wait(f.pilsal_range_lock - REACT - 0.02)
+			if PilsalRange.hits(e, p):
+				bad.append("%s %s: %.0f 갔는데 끝 %.0f" % [d.id, id, p.global_position.distance_to(Vector2(0, 320)), f.pilsal_range_exit])
+			PilsalRange.clear(e)
+			e.free()
+			p.free()
+	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()
+
+
 func test_a_dash_before_the_lock_is_followed() -> void:
 	var p := _hero("gwanggaeto")
 	p.global_position = Vector2(0, 320)
