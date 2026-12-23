@@ -30,3 +30,16 @@ func test_seg_line_format() -> void:
 	var s := [4, 130.0, 1, 2, ms]
 	assert_str(seg.line(3, "chochungdo", "w6 b1", s)).is_equal(
 		"[benchseg] 3 chochungdo w6 b1 frames 4 sec 0.1 avg 32.5 p95 60.0 slow50 1 slow33 2 per_min50 461.5")
+
+
+## 광폭 기운을 잴 때만 우두머리 칸을 셋으로 나눈다 (평소 줄은 예전 그대로 b0·b1).
+func test_boss_part_splits_frenzy_only_when_asked() -> void:
+	var seg := preload("res://tools/bench/bench_seg.gd")
+	var e: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
+	e.data = load("res://data/enemies/tsushima_pirate_chief.tres")
+	add_child(e)
+	assert_int(seg.boss_part([], true)).is_equal(0)
+	assert_int(seg.boss_part([e], true)).is_equal(1)
+	e.phase_invuln = 1.0
+	assert_int(seg.boss_part([e], false)).is_equal(1)
+	assert_int(seg.boss_part([e], true)).is_equal(2)

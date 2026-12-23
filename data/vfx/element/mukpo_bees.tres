@@ -23,6 +23,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo_hero/fold.png" id="o_fold"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/honey_stroke.png" id="t_ink"]
 
+[ext_resource type="Resource" path="res://data/vfx/element/frenzy/mukpo.tres" id="frenzy_el"]
+
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
@@ -137,6 +139,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.93, 0.68, 0.22, 1)
 element = &"bees"
 slam = SubResource("Spread")

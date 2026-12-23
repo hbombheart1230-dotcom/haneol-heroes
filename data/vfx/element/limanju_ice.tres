@@ -27,6 +27,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/hounds_ice.png" id="i_hounds"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice_band.png" id="t_ownband"]
 
+[ext_resource type="Resource" path="res://data/vfx/element/frenzy/limanju.tres" id="frenzy_el"]
+
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_ice")
@@ -247,6 +249,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.5, 0.8, 0.98, 1)
 element = &"ice"
 cone = SubResource("Cone")

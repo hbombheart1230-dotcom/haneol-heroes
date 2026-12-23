@@ -10,6 +10,8 @@ const BenchSplit := preload("res://tools/bench/bench_split.gd")
 var tree: SceneTree
 ## 프레임 시간 나눠 재기 (bench.cfg split=1일 때만, BenchSplit — 감시 노드·우선순위를 바꿔 조금 무겁다).
 var split: RefCounted
+## 광폭 기운을 잴 때만 (bench.cfg aura=): 우두머리 칸을 b1 광폭 전 · b2 무적 껍질 · b3 광폭으로 나눈다.
+var frenzy_cut := false
 var _last := 0
 var _t0 := 0
 var _seg := {}  # 열쇠 "w%d b%d" → PackedFloat32Array 대신 Array (값 복사 피함): [frames, sum_ms, slow50, slow33, ms 목록]
@@ -37,7 +39,7 @@ func _on_frame() -> void:
 	if _last > 0:
 		var ms := (now - _last) / 1000.0
 		var sp = m.spawner
-		var key := "w%d b%d" % [sp.waves.index + 1 if sp.waves else 0, int(not tree.get_nodes_in_group(Enemy.BOSS_GROUP).is_empty())]
+		var key := "w%d b%d" % [sp.waves.index + 1 if sp.waves else 0, boss_part(tree.get_nodes_in_group(Enemy.BOSS_GROUP), frenzy_cut)]
 		var s: Array = _seg.get_or_add(key, [0, 0.0, 0, 0, []])
 		s[0] += 1
 		s[1] += ms
@@ -45,10 +47,22 @@ func _on_frame() -> void:
 		s[3] += int(ms > 33.4)
 		(s[4] as Array).append(ms)
 		if split:
-			split.call("cut", true, (now - _t0) / 1e6, ms, sp.alive_count(), 0, 0, key.ends_with("b1"))
+			split.call("cut", true, (now - _t0) / 1e6, ms, sp.alive_count(), 0, 0, not key.ends_with("b0"))
 	elif split:
 		split.call("cut", false, 0.0, 0.0, 0, 0, 0, false)
 	_last = now
+
+
+## 0 우두머리 없음 · 1 있음 (cut이면 1 광폭 전 · 2 무적 껍질 · 3 광폭).
+static func boss_part(bosses: Array, cut: bool) -> int:
+	if bosses.is_empty():
+		return 0
+	var e := bosses[0] as Enemy
+	if not cut or e == null:
+		return 1
+	if FrenzyAuraFx.guarded(e):
+		return 2
+	return 3 if BossFrenzy.on(e) else 1
 
 
 ## 판 하나가 끝났을 때 (BenchLoop._run): 구간별 줄을 찍고 비운다. base가 있으면 나눠 잰 것을 base_split.csv·_drawby.csv로.

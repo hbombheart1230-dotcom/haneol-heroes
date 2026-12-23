@@ -157,7 +157,7 @@ def run(a) -> int:
         if not APK.exists():
             raise SystemExit(f"{APK} 없음: 먼저 build")
         print(adb.run("install", "-r", str(APK)).strip())  # uninstall은 하지 않는다
-    cfg = f"stages={a.stages}\ndifficulty={a.difficulty}\nruns={a.runs}\nlimit={a.limit}\ntog={a.tog}\nsplit={int(a.split)}\n"
+    cfg = f"stages={a.stages}\ndifficulty={a.difficulty}\nruns={a.runs}\nlimit={a.limit}\ntog={a.tog}\nsplit={int(a.split)}\naura={a.aura}\n"
     adb.run("shell", "am", "force-stop", BENCH_PKG)
     # 측정용 앱 안의 지난 기록을 먼저 지운다 (앱이 켜지다 죽어도 지난 것을 이번 것으로 꺼내지 않게)
     adb.run("shell", f"run-as {BENCH_PKG} sh -c 'rm -rf files/bench && mkdir -p files/bench && cat > files/bench.cfg'",
@@ -328,6 +328,7 @@ def main() -> None:
     r.add_argument("--no-install", action="store_true")
     r.add_argument("--split", action="store_true", help="프레임 시간 나눠 재기 (bench_split_report.py로 표)")
     r.add_argument("--tog", default="", help="시험 스위치 id/차례;… (예: oidang_fx/0)")
+    r.add_argument("--aura", default="", help="광폭 기운 0 끔 · 1 가벼운 길 · 2 다 (주면 우두머리 칸을 b1 광폭 전 · b2 무적 · b3 광폭으로 나눔)")
     p = sub.add_parser("pull")
     p.add_argument("--package", default=GAME_PKG)
     p.add_argument("--dir", default="files/framelog")
