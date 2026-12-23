@@ -46,7 +46,7 @@ func test_whole_inside_hurts_outside_is_safe() -> void:
 	assert_bool(FrenzyRing.touches(_p(D.life * D.hit_until + 0.01), Vector2(60, 0), 20.0, D)).is_false()  # 옅어진 고리
 
 
-## 열두 대장: 반지름은 적어도 260 (큰 몸은 그대로), 고리 색은 저마다 원소색 (빨강 예고·보라 아님), 외침이 시작될 때 바로 곁에 있어도
+## 열두 대장: 반지름은 300~420 (초대형 줄이고 보통 키움), 고리 색은 저마다 원소색 (빨강 예고·보라 아님), 외침이 시작될 때 바로 곁에 있어도
 ## 보고(반응 .35초) 내닫아 첫 피해 전에 고리 밖으로 나간다.
 func test_every_boss_reach_colour_and_way_out() -> void:
 	for sid: String in DodgeBuild.STAGES:
@@ -58,7 +58,7 @@ func test_every_boss_reach_colour_and_way_out() -> void:
 		e.set_physics_process(false)
 		var own := e.body_radius * EnemySprite.look(e) * D.scale
 		var r := FrenzyRing.reach(e, D)
-		assert_float(r).override_failure_message(sid).is_equal_approx(maxf(own, 260.0), 0.01)
+		assert_float(r).override_failure_message(sid).is_equal_approx(clampf(own, 300.0, 420.0), 0.01)
 		var c := FrenzyRing.tone_of(e)
 		assert_float(c.a).override_failure_message("%s 색 없음" % sid).is_equal(1.0)
 		assert_bool(c.g > c.r * 0.4).override_failure_message("%s 빨강" % sid).is_true()

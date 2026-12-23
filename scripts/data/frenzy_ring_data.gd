@@ -14,7 +14,9 @@ extends Resource
 @export var art_life: float = 0.0
 ## 고리 바깥 반지름 = 몸 반지름 × 크기 × scale, 적어도 min_radius px (사용자 12-23 "작은 대장들 고리 범위도 넓히고"). 처음 grow초에 grow_from 몫에서 다 퍼진다 (FxLayer 고리와 같게).
 @export var scale: float = 2.6
-@export var min_radius: float = 260.0
+@export var min_radius: float = 300.0
+## 반지름 상한 (사용자 12-23 "초대형은 줄이고 보통은 키우고 중간쯤에서 만나": 거인 셋 650~730px이던 것). 0 = 없음.
+@export var max_radius: float = 420.0
 @export var grow: float = 0.12
 @export var grow_from: float = 0.35
 ## 다치는 자리 (바깥 반지름 몫, 안쪽~바깥쪽). 0 = 안쪽 전부 (사용자 12-23 "안에 있어도 들어가야 하는데").
@@ -24,7 +26,7 @@ extends Resource
 @export var hit_until: float = 0.6
 ## 외침이 시작되고 이만큼은 그림만 (초): 바로 곁에 있어도 보고 나갈 틈. 그 뒤 퍼지는 고리부터 다친다.
 @export var first_hit: float = 0.6
-## 큰 고리는 나갈 길이 머니 그만큼 늦게: min_radius를 넘는 1px마다 더할 초 (거인 셋 650~730px은 1.4~1.55초).
+## 큰 고리는 나갈 길이 머니 그만큼 늦게: min_radius를 넘는 1px마다 더할 초 (거인 셋 420px은 0.84초).
 @export var first_hit_per_px: float = 0.002
 ## 영웅 피해 (최대 체력 100 기준 점수)·다시 다칠 틈.
 @export var hero_damage: int = 5
