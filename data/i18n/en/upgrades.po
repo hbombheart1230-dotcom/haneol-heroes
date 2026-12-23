@@ -651,12 +651,12 @@ msgid "4초 안에 파도격을 쓰면\n칼바람이 벤 길을 한 번 더 벤�
 msgstr "Tide Strike within 4s\ncuts the Gale's path once more"
 
 #: data/upgrades/yi_sun_sin.tres:title
-msgid "해룡참 · 이어 베기"
-msgstr "Dragon Cleave · Follow-up Cuts"
+msgid "울돌목 · 이어 베기"
+msgstr "Uldolmok · Follow-up Cuts"
 
 #: data/upgrades/yi_sun_sin.tres:description
-msgid "4타 마무리 뒤에 반격처럼\n순간이동하며 세 번 벤다"
-msgstr "After the 4-hit finisher, blink\nand cut three times like a Counter"
+msgid "반격에 성공하면\n이어서 세 번 더 벤다"
+msgstr "When a Counter lands,\ncut three more times"
 
 #: data/upgrades/yi_sun_sin_major.tres:title
 msgid "파도격 · 되짚어 베기"
@@ -687,8 +687,8 @@ msgid "해룡참 · 검기 폭풍"
 msgstr "Dragon Cleave · Blade Storm"
 
 #: data/upgrades/yi_sun_sin.tres:description
-msgid "해룡참마다\n앞으로 곧은 검기 여덟 줄"
-msgstr "Every Dragon Cleave sends\neight straight blade lines ahead"
+msgid "세 번째 해룡참마다\n앞으로 곧은 검기 여덟 줄"
+msgstr "Every third Dragon Cleave sends\neight straight blade lines ahead"
 
 #: data/upgrades/branch_rules/yi_sun_sin_tide.tres
 msgid "물살"

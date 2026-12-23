@@ -24,12 +24,13 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	var last := last_target(targets, delays)
 	if f.bite_at_apex and bite:
 		ctx.finisher_bite = null  # 칼 박힘은 마지막 판정(정점)에서 한 번
+	var shared := AnswerSplit.shares(targets, center, dir)  # 답 물건은 겨눈 하나만 온 피해 (12-23)
 	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
 		if en == last:
 			if f.bite_at_apex and bite:
 				ctx.finisher_bite = bite
 		ComboSteps.push_out(en, center, s.launch_px, s.knockback)
-		return ctx.hit(en, s.damage), f.hit_window, delays)
+		return ctx.hit(en, AnswerSplit.dmg(shared, en, s.damage)), f.hit_window, delays)
 
 
 ## 맞는 시각: 몸 앞(near_share 안)은 바로, 그 너머는 붓끝·용 머리가 그 각도를 지날 때 — 모두 hit_window 안.
