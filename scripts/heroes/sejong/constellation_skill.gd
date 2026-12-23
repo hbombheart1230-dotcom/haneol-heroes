@@ -14,12 +14,10 @@ extends SkillDef
 ## 화면 안으로 당길 때 별자리 모양(별 사이 간격)을 지킨다: 별마다 가장자리에 붙이지 않고, 세종 쪽으로 별자리 전체를 같은 비율로 줄인다.
 ## false면 예전처럼 별마다 가장자리에 붙임 — 세로 화면에서 별이 우두머리 위로 몰려 부르기 몫이 커지던 것 (사용자 결정 2026-12-02).
 @export var view_keep_shape: bool = false
-## 모양 지키며 줄일 때 가장 작은 비율: 세종이 화면 가장자리(벽 앞)에 서 있어도 별자리가 한 점으로 오그라들지 않게 (검토).
-## 이보다 더 줄여야 하는 별만 예전처럼 가장자리에 붙인다.
+## 모양 지키며 줄일 때 가장 작은 비율: 세종이 화면 가장자리(벽 앞)에 서 있어도 별자리가 한 점으로 오그라들지 않게 (검토). 더 줄여야 하는 별만 가장자리에.
 @export_range(0.0, 1.0) var view_min_scale: float = 0.4
 ## true면 화면 상자 밖 별은 당기지 않고 버린다 (가장자리에 붙인 별이 세로 화면에서 우두머리 위로 몰려 부르기 몫이 커지던 것,
-## 메인 결정 2026-12-02). 겨눈 마지막 별(keep_last)은 그대로, 다 버려지면 세종에 가장 가까운 별 하나를 가장자리에 남긴다.
-## 마지막 별이 버려지면 다 모은 큰 별도 없다 (부르기는 겨눈 적이 없어 마지막 별이 화면 밖일 수 있다).
+## 메인 결정 2026-12-02). 겨눈 마지막 별(keep_last)은 그대로, 다 버려지면 세종에 가장 가까운 별 하나를 가장자리에 남긴다. 마지막 별이 버려지면 다 모은 큰 별도 없다 (부르기는 겨눈 적이 없어 마지막 별이 화면 밖일 수 있다).
 @export var view_drop_outside: bool = false
 ## 0보다 크면 끌어 겨눌 때 끝점 거리를 끈 세기(ChargeAim.power 0~1)로 고른다: steer_min_reach~steer_max_reach px
 ## (사용자 14.1 "사정거리가 짧아 — 끌어서 조정하게, 결정권을 길게"). 화면 안쪽(aim_view_margin)에서 자른다. 끌지 않으면 예전 자동.
@@ -262,6 +260,7 @@ func _is_full(charge: float) -> bool:
 func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake: WaveRake = null) -> int:
 	var hits := 0
 	var pl := WaveRake.plan(damage, twinkle_hits, twinkle_last_weight, 0.0, 0.0) if rake else []
+	ctx.blow_flight = p - prev  # 별 줄이 그어지는 쪽 (끝나면 지움)
 	for en in ctx.enemies_near_segment(prev, p, line_width * 0.5):
 		if struck.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
@@ -272,6 +271,7 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 		elif ctx.hit(en, damage):
 			struck[en.get_instance_id()] = true
 			hits += 1
+	ctx.blow_flight = Vector2.ZERO
 	if star_burst_radius > 0.0:
 		for en in ctx.enemies_in_radius(p, star_burst_radius):
 			if ctx.hit(en, roundi(damage * 0.5), not shower):  # 유성우면 멈춤은 큰 별·선 끝 한 번만
@@ -318,7 +318,7 @@ class StarChainRun extends SkillRun:
 		origin = prev
 		charge = p_charge
 		if p_skill.twinkle_hits > 1:
-			rake = BeatHits.open(p_ctx, prev, p_skill.twinkle_interval, false, p_skill.twinkle_sfx)
+			rake = BeatHits.open(p_ctx, prev, p_skill.twinkle_interval, false, p_skill.twinkle_sfx); rake.along = true  # 별 줄이 가는 쪽으로
 			rake.schedule_fx(p_skill.star_step * p_pts.size() + 0.02, Callable())  # 별이 다 박힐 때까지 열어 둔다
 		if p_skill.shower:
 			shower = StarShower.new(p_skill, p_ctx, p_charge)

@@ -30,6 +30,7 @@
 
 [sub_resource type="Resource" id="S_cut"]
 script = ExtResource("2_attack")
+sweep_side = 1
 kind = 3
 move_name = "칼 베기"
 counter_cue = true
@@ -242,6 +243,7 @@ radius = 80.0
 
 [sub_resource type="Resource" id="Beat_break1"]
 script = ExtResource("2_attack")
+hero_knock = 3
 kind = 0
 move_name = "사지 돌파"
 move_rank = 2

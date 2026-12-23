@@ -266,7 +266,9 @@ func _strike() -> void:
 	if player.is_dashing():
 		player.register_evade(big)
 		return
+	player.hurt_beat.from_above = data.shape == BossMarkData.Shape.CIRCLE  # 떨어진 포탄·돌: 무릎이 꺾인다 (그림만)
 	hit = player.apply_hit(damage, &"mark")
+	player.hurt_beat.from_above = false
 	if hit and data.pull_to_line > 0.0:  # 그림 폭 접기 (맞았을 때만 — 막기·무적이면 끌지 않음, 제어 규칙) (묵포도도 다람쥐): 띠 안 영웅을 가운데 접힌 선으로
 		BossFold.pull(self)
 

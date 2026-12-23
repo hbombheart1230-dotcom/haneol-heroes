@@ -92,6 +92,14 @@ clips = Array[Dictionary]([{
 "key": "jump_leap",
 "loop": false,
 "start": 0.49
+}, {
+"file": "res://assets/live3d/shin_saimdang/anims/behitflyup.res",
+"key": "knock_fly",
+"loop": false
+}, {
+"file": "res://assets/live3d/shin_saimdang/anims/dyingbackwards.res",
+"key": "knock_fall",
+"loop": false
 }])
 ortho_size = 2.3
 ink = {

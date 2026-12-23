@@ -21,6 +21,7 @@ static func strike(a: AutoAttack, from: Vector2, enemy_list: Array) -> void:
 			en.heavy_pending = heavy
 			en.hit_power = HitReaction.Power.HEAVY if heavy else HitReaction.Power.LIGHT
 			en.hit_crowd = hits.size()  # 여럿을 한 번에 베면 경직이 짧다
+		HitBlow.set_side(HitBlow.of_step(d, a.chain_step), from)  # 이 타의 칼 쪽: 맞은 적장의 몸·쓰러진 잡몹 그림
 		if h:
 			var prev_from := HeroRally.from
 			HeroRally.from = a.player  # 되찾기: 영웅이 준 피해만 센다 (안에서 다른 피해가 나도 앞 값으로 되돌림)
@@ -35,6 +36,7 @@ static func strike(a: AutoAttack, from: Vector2, enemy_list: Array) -> void:
 			HitImpact.on_enemy(en, from, a.chain_step, d.swing_color)  # 닿는 자리 섬광·튐 줄기 (한 타 충격)
 			if heavy:
 				HardHit.on_hit(a.player, en, from)  # 단단한 적에 3타: 묵직함 (영웅 데이터, 피해 그대로)
+		HitBlow.clear()
 	if not hits.is_empty():
 		HitImpact.on_swing(a.chain_step)  # 퍽 소리 (타마다 음높이) + 짧은 진동
 		ImpactFx.melee_hit(from + a._swing_dir * d.melee_range * 0.5, a._swing_dir, d, heavy)  # 무기 소리·강타 흔들림

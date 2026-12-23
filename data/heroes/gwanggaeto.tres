@@ -72,6 +72,7 @@ mid_freeze_scale = 0.8
 
 [sub_resource type="Resource" id="Attack_gw"]
 script = ExtResource("2_attack")
+step_blows = PackedInt32Array(1, -1, 2)
 melee_pull = ExtResource("melee_pull")
 air_relift = true
 air_slam = true
@@ -115,6 +116,7 @@ melee_hit_sfx = &"w_spear"
 heavy_hit_sfx = &"w_heavy"
 [sub_resource type="Resource" id="Skill_quake"]
 script = ExtResource("4_quake")
+blow = 2
 split_art = ExtResource("quake_split_art")
 growth = true
 top_plus_props = PackedStringArray("beats")
@@ -201,6 +203,7 @@ cast_lead = 0.06
 
 [sub_resource type="Resource" id="Skill_bolt"]
 script = ExtResource("6_bolt")
+blow = 2
 fx_beats = ExtResource("gw_skill_beats")
 counter_tags = PackedStringArray("auto", "big")
 growth = true
@@ -249,6 +252,7 @@ buildup = ExtResource("cb_bolt")
 
 [sub_resource type="Resource" id="Skill_conq"]
 script = ExtResource("7_conq")
+blow = 2
 counter_tags = PackedStringArray("linger", "big")
 growth = true
 top_plus_props = PackedStringArray("beats")

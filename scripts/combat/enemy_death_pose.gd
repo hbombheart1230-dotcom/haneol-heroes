@@ -86,6 +86,7 @@ static func phase_at(elapsed_ms: int, fall_ms: int, rest_ms: int, fade_ms: int) 
 
 ## 남은 몸은 움직이지도, 치지도, 맞지도 않는다.
 func _still(e: Enemy) -> void:
+	EnemyHitLean.clear(e)  # 맞아 넘어간 채 굳지 않게
 	e.set_physics_process(false)
 	e.velocity = Vector2.ZERO
 	e.collision_layer = 0

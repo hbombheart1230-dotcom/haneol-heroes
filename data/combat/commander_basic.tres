@@ -18,6 +18,7 @@
 
 [sub_resource type="Resource" id="Sh_slash"]
 script = ExtResource("3_a")
+sweep_side = -1
 kind = 3
 anim = &"attack2"
 live_anim = &"l_combo"
@@ -35,6 +36,7 @@ resource_name = "basic_slash"
 [sub_resource type="Resource" id="Sh_cut"]
 script = ExtResource("3_a")
 kind = 6
+hurt_style = 3
 anim = &"attack2"
 live_anim = &"l_cut"
 trigger_range = 220.0
@@ -50,6 +52,7 @@ resource_name = "basic_cut"
 
 [sub_resource type="Resource" id="Os_slash"]
 script = ExtResource("3_a")
+sweep_side = 1
 kind = 3
 anim = &"attack2"
 live_anim = &"l_slash"

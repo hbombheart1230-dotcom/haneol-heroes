@@ -91,6 +91,7 @@ no_lane_flanks = true
 
 [sub_resource type="Resource" id="Q_claw"]
 script = ExtResource("2_attack")
+sweep_side = -1
 kind = 3
 move_name = "앞발 할퀴기"
 counter_cue = true

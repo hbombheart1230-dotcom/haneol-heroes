@@ -171,6 +171,7 @@ class BurstRun extends SkillRun:
 		ctx = p_ctx
 		a = p_a
 		b = p_b
+		ctx.blow_flight = b - a  # 붓이 그어진 쪽
 		left = p_skill.duration
 
 	func tick(delta: float) -> bool:

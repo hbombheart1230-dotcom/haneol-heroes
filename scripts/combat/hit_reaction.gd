@@ -19,6 +19,8 @@ var _age: float = INF
 ## 맞은 방향 (때린 쪽 → 적)과 움찔 크기 배율.
 var _dir: Vector2 = Vector2.ZERO
 var _k: float = 1.0
+## 적장(대장·중장·정예)의 몸 기울기 (EnemyHitLean이 처음 맞을 때 만든다). 있으면 예전 젖힘·기울기 대신 이것.
+var lean: HitLean
 ## 맞는 쪽이 타마다 정하는 움찔 배율 (대장 네 단계, BossHitTier.flinch): on_hit이 기준 값에 한 번 곱한다 (쌓이지 않음). 1 = 그대로.
 var flinch_mult: float = 1.0
 ## 무게 등급 (EnemyData.hit_weight, 없으면 예전 그대로)과 눌림 크기 배율.
@@ -123,6 +125,8 @@ func tick(delta: float) -> void:
 	else:
 		_down_guard = maxf(_down_guard - delta, 0.0)
 	_age += delta
+	if lean:
+		lean.tick(delta)
 
 
 ## 넘어뜨리기 (잡몹만, 일어난 직후는 아님). 넘어졌으면 true.
@@ -170,7 +174,7 @@ func is_staggered() -> bool:
 
 ## 그림이 아직 반응 중 (넘어짐·맞는 동작·눌림·젖힘): 매 걸음 다시 골라야 한다.
 func is_moving() -> bool:
-	return down_left > 0.0 or anim_left > 0.0 or _age < maxf(data.squash_time, lean_time())
+	return down_left > 0.0 or anim_left > 0.0 or _age < maxf(data.squash_time, lean_time()) or (lean != null and lean.active())
 
 
 func shows_hit_anim() -> bool:
@@ -185,11 +189,15 @@ func squash_mult() -> Vector2:
 
 ## 그림 오프셋 (맞은 방향으로 젖혀짐).
 func lean_offset() -> Vector2:
+	if lean:
+		return lean.step()
 	return _dir * data.lean_px * _k * _fade(lean_time())
 
 
 ## 그림 기울기(라디안): 맞은 방향 쪽으로 넘어가듯.
 func tilt() -> float:
+	if lean:
+		return 0.0
 	var side := 1.0 if _dir.x >= 0.0 else -1.0
 	return deg_to_rad(data.tilt_deg) * _k * side * _fade(lean_time())
 

@@ -101,6 +101,7 @@ melee_hit_sfx = &"w_scroll"
 heavy_hit_sfx = &"w_heavy"
 [sub_resource type="Resource" id="Skill_tap"]
 script = ExtResource("s0")
+blow = 1
 counter_tags = PackedStringArray("auto", "attach")
 growth = true
 top_plus_props = PackedStringArray("glyphs")
@@ -146,6 +147,7 @@ cast_lead = -1.0
 ; 12-20 유성 사임당식: 맞을 때 흰 섬광 원판(HitImpact)이 무리 위에 겹쳐 적을 가림 → none (먹 방울만, 붓 그림이 타격을 맡음, 광개토 지진 12-18 선례). 판정·피해 그대로.
 [sub_resource type="Resource" id="Skill_dash"]
 script = ExtResource("s1")
+blow = 2
 orbit_art = ExtResource("t_orbit_star")
 counter_tags = PackedStringArray("auto")
 growth = true
@@ -180,6 +182,7 @@ flow_time = 0.24
 
 [sub_resource type="Resource" id="Skill_charge"]
 script = ExtResource("s2")
+blow = 2
 counter_tags = PackedStringArray("big")
 growth = true
 top_plus_props = PackedStringArray("max_stars")
@@ -268,6 +271,7 @@ cast_lead = 0.05
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("s3")
+blow = 1
 counter_tags = PackedStringArray("big")
 growth = true
 top_plus_props = PackedStringArray("sweeps")

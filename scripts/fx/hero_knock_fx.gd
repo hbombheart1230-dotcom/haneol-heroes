@@ -1,7 +1,7 @@
 class_name HeroKnockFx
 extends Node2D
 ## 영웅 날아감·뜸 그림 (HeroKnock 상태를 보고, 값은 HeroKnockData): 날아가는 길 먹 자취(붓 획), 벽 박힘 먹 튐, 착지 먹 먼지,
-## 몸 띄우기(그림자는 땅에 — PlayerViewDraw가 위로 옮긴 몫을 뜬 것으로 본다)와 쓰러진 자세(날아간 쪽으로 눕기 → 일어남).
+## 몸 띄우기·내려찍힌 몸 눌림(그림자는 땅에 — PlayerViewDraw가 위로 옮긴 몫을 뜬 것으로 본다)와 쓰러진 자세(날아간 쪽으로 눕기 → 일어남).
 ## PlayerGroundFx 아래(영웅 몸 아래 칸)에 붙는다 → 실제 판에서만. 그림만 — 판정·이동은 HeroKnock/HeroKnockRun.
 ## 그리기: 자취 획 몇 개 + 튐·먼지 한 장씩, 날거나 자국이 남은 동안만 (평소엔 그리지 않음).
 
@@ -14,6 +14,8 @@ var _last_stamp := Vector2.INF
 var _lift := 0.0  # 지금 PlayerView.position.y에서 빼 둔 몫
 var _rot := 0.0  # 지금 PlayerView.rotation에 둔 몫
 var _rise := 99.0
+var _sq := Vector2.ONE  # 지금 PlayerView.scale에 둔 눌림
+var _st := Vector2.ZERO  # 지금 PlayerView에 둔 늘어남 (쪽 × (배 - 1), 0 = 없음)
 var _side := 1.0
 var _top: Node2D
 
@@ -32,6 +34,8 @@ func _view() -> Node2D:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_EXIT_TREE:
 		_pose(0.0, 0.0)
+		_squash(Vector2.ONE)
+		_stretch(Vector2.ZERO)
 
 
 func _process(delta: float) -> void:
@@ -49,12 +53,12 @@ func _process(delta: float) -> void:
 		_add(wall, k.dir().angle(), 1, data.edge_splat_mult if edge else 1.0, edge)  # 화면 끝·밀치기 꽝: 먹 튐은 소품 위 칸 (몸 아래면 가려짐)
 		if edge:
 			_add(wall, 0.0, 2, data.edge_splat_mult * 0.8)  # 화면 끝 꽝: 먹 튐 아래로 먹물이 번진다 (두 단계)
-	if now.z != _seen.z:
+	if now.z != _seen.z and k.kind != HeroKnockData.Knock.SLAM:  # 내려찍힘의 먼지는 눌리는 순간에
 		_add(player.global_position, 0.0, 2)
 		if k.kind == HeroKnockData.Knock.LAUNCH:
 			Feedback.shake(data.land_shake)
 	_seen = now
-	if k.flying() and (k.kind == HeroKnockData.Knock.FLY or k.kind == HeroKnockData.Knock.EDGE) and (_last_stamp == Vector2.INF or player.global_position.distance_to(_last_stamp) >= data.trail_gap):
+	if k.flying() and (k.kind == HeroKnockData.Knock.FLY or k.kind == HeroKnockData.Knock.EDGE or k.kind == HeroKnockData.Knock.PUSH) and (_last_stamp == Vector2.INF or player.global_position.distance_to(_last_stamp) >= data.trail_gap):
 		_last_stamp = player.global_position
 		_add(player.global_position, k.dir().angle(), 0)
 	_tick_pose(k, delta)
@@ -66,11 +70,19 @@ func _on_start(k: HeroKnock) -> void:
 	_rise = 99.0
 	var dx := k.dir().x
 	_side = signf(dx) if absf(dx) > 0.15 else 1.0
+	if k.kind == HeroKnockData.Knock.SLAM:
+		_add(player.global_position, 0.0, 2)
+		Feedback.shake(data.land_shake)
 
 
 ## 몸: 날기 동안 띄움, 쓰러진 동안 날아간 쪽으로 눕고, 일어날 때 rise_time초에 돌아온다.
 func _tick_pose(k: HeroKnock, delta: float) -> void:
 	var lie := deg_to_rad(data.edge_tilt_deg if k.kind == HeroKnockData.Knock.EDGE else data.down_deg) * _side  # 화면 끝: 눕지 않고 휘청
+	var v := _view()
+	if v != null and v.has_method(&"knock_posed") and bool(v.call(&"knock_posed")):
+		lie = 0.0  # 3D 몸은 제 동작으로 눕는다 (HeroKnockPose)
+		_stretch(stretch_at(k, data))
+	_squash(squash_at(k, data))
 	if k.active():
 		var u := k.progress()
 		var rot := lie * smoothstep(0.55, 1.0, u) if k.flying() else lie
@@ -82,6 +94,48 @@ func _tick_pose(k: HeroKnock, delta: float) -> void:
 	else:
 		_rise = 99.0
 		_pose(0.0, 0.0)
+
+
+## 날아가는 쪽 × (늘어난 배 - 1) (순수 계산): 첫 stretch_time초 그대로, 그 뒤 stretch_fade초에 풀린다. 벽에 튕기면 없음.
+static func stretch_at(k: HeroKnock, d: HeroKnockData) -> Vector2:
+	if not k.flying() or k.held() or k.bounced() or k.kind != HeroKnockData.Knock.FLY or d.stretch <= 1.0:
+		return Vector2.ZERO
+	var u := clampf((k.since_start() - d.stretch_time) / maxf(d.stretch_fade, 0.001), 0.0, 1.0)
+	return k.fly_dir() * (d.stretch - 1.0) * (1.0 - u)
+
+
+## 그 쪽으로만 늘인다 (넓이는 그대로 = 가로지르는 쪽은 가늘게).
+func _stretch(s: Vector2) -> void:
+	var v := _view()
+	if s == _st or v == null:
+		return
+	_st = s
+	if s == Vector2.ZERO:
+		v.transform = Transform2D(0.0, v.position)
+		return
+	var a := s.angle()
+	var k := 1.0 + s.length()
+	var m := Transform2D(a, Vector2.ZERO) * Transform2D(0.0, Vector2(k, 1.0 / k), 0.0, Vector2.ZERO) * Transform2D(-a, Vector2.ZERO)
+	m.origin = v.position
+	v.transform = m
+
+
+## 내려찍힌 몸 크기 (발 자리 고정, 순수 계산): 맞자마자 납작, squash_hold초 버티고 squash_pop까지 튀었다가 제 크기로.
+static func squash_at(k: HeroKnock, d: HeroKnockData) -> Vector2:
+	if not k.active() or k.kind != HeroKnockData.Knock.SLAM:
+		return Vector2.ONE
+	var t := k.since_start() - d.squash_hold
+	if t < d.squash_back:
+		return d.squash.lerp(d.squash_pop, smoothstep(0.0, d.squash_back, t))
+	return d.squash_pop.lerp(Vector2.ONE, smoothstep(0.0, d.pop_back, t - d.squash_back))
+
+
+func _squash(s: Vector2) -> void:
+	var v := _view()
+	if s == _sq or v == null:
+		return
+	v.scale *= s / _sq
+	_sq = s
 
 
 ## PlayerView에 더하고 빼서 건다 (몸 움직임·구역 넘기·움찔이 같은 자리를 써도 틀어지지 않게).

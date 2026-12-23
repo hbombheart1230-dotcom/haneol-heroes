@@ -122,6 +122,7 @@ func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 ## 잔 칼 한 번: 부채 안 적을 묶고 (넉백 없음) 작은 몫, 멈춤은 첫 칼만 (가운데는 흘려 다다닥).
 func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
 	var hits := 0
+	ctx.blow_side = -1  # 보이는 획이 모두 오른쪽 → 왼쪽 (BladeStormFx._flurry_cut): 몸도 그쪽으로 거듭
 	for en in ctx.enemies_in_radius(center, radius):
 		if not in_cone(center, dir, en.global_position):
 			continue
@@ -184,6 +185,7 @@ func _hold(en: Enemy, k: int, gap: float, n: int) -> void:
 
 ## 마지막 큰 칼: 엇갈린 두 칼 + 크게 날림 + 큰 멈춤 한 번, 화면 안에서 부서지는 짧은 해일 (세 갈래면 양옆으로 더).
 func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float) -> void:
+	ctx.blow_side = 0  # 엇갈린 두 칼: 곧게 뒤로
 	for en in ctx.enemies_in_radius(center, radius * 1.1):
 		if not in_cone(center, dir, en.global_position):
 			continue

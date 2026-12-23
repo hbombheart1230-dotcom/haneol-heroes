@@ -190,6 +190,7 @@ class TrailRun extends SkillRun:
 		ctx = p_ctx
 		a = p_a
 		b = p_b
+		ctx.blow_flight = b - a  # 내달린 쪽
 		left = p_skill.delay
 
 	## 구역 넘기 전 (ZoneHop → SkillCaster.cancel_runs)·영웅이 쓰러지면: 아직 안 친 천둥과 끌린 적 묶기를 버린다
