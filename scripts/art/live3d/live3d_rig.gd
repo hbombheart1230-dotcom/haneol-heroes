@@ -143,13 +143,13 @@ func set_flip(angle: float, waist: float) -> void:
 	_place()
 
 
-## 온몸을 화면의 tilt 쪽으로 기운다 (길이 = 라디안, 발은 제자리) + 윗몸 돌리기·허리 접기·무릎 꺾기 (라디안).
-func set_body(tilt: Vector2, twist: float, bend: float, knee: float) -> void:
+## 온몸을 화면의 tilt 쪽으로 기운다 (길이 = 라디안, 발은 제자리) + 윗몸 돌리기·허리 접기·무릎 꺾기 (라디안) + 팔다리 펴기 0~1.
+func set_body(tilt: Vector2, twist: float, bend: float, knee: float, spread: float = 0.0) -> void:
 	if tilt != _tilt:
 		_tilt = tilt
 		_place()
 	if _bend == null:
-		if twist == 0.0 and bend == 0.0 and knee == 0.0:
+		if twist == 0.0 and bend == 0.0 and knee == 0.0 and spread == 0.0:
 			return
 		var model := pivot.get_child(0) as Node3D
 		for f in model.find_children("*", "Skeleton3D", true, false):
@@ -157,7 +157,7 @@ func set_body(tilt: Vector2, twist: float, bend: float, knee: float) -> void:
 			break
 		if _bend == null:
 			return
-	_bend.set_bend(twist, bend, knee)
+	_bend.set_bend(twist, bend, knee, spread)
 
 
 ## 지금 보는 쪽에서 화면의 v 쪽으로 도는 방향 (+1/-1, 같은 줄이면 0).

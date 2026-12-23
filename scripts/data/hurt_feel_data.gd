@@ -23,19 +23,23 @@ const PATH := "res://data/feel/hurt_feel.tres"
 ## 나갔다 돌아오는 시간(초). 맞은 순간의 흰 번쩍·먹 튐이 걷힌 뒤에도 보이게 길다.
 @export var blow_time: float = 0.42
 ## 쓸기: 윗몸이 칼 가는 쪽으로 돌아가는 각(도)·온몸이 그쪽으로 기우는 각(도)·물러나는 px.
-@export var sweep_twist: float = 65.0
-@export var sweep_tilt: float = 20.0
-@export var sweep_px: float = 12.0
+@export var sweep_twist: float = 98.0
+@export var sweep_tilt: float = 30.0
+@export var sweep_px: float = 18.0
 ## 찌르기: 허리가 접히는 각(도)·뒤로 기우는 각(도)·물러나는 px.
-@export var thrust_bend: float = 42.0
-@export var thrust_tilt: float = 16.0
-@export var thrust_px: float = 16.0
+@export var thrust_bend: float = 63.0
+@export var thrust_tilt: float = 24.0
+@export var thrust_px: float = 24.0
 ## 내려찍기: 무릎이 꺾이는 각(도)·숙이는 각(도).
-@export var slam_knee: float = 48.0
-@export var slam_bend: float = 26.0
+@export var slam_knee: float = 70.0
+@export var slam_bend: float = 39.0
 ## 충격파: 발이 뜨는 px·뒤로 기우는 각(도).
-@export var rise_px: float = 12.0
-@export var rise_tilt: float = 14.0
+@export var rise_px: float = 18.0
+@export var rise_tilt: float = 21.0
+## 적장에게 맞은 첫 이만큼(초) 동안 영웅을 이 층에 그린다: 번쩍 먹 튐·원소 획(FxLayer 5 + 획 5) 위로 몸이 보이게 (효과 크기·자리는 그대로).
+## 친 적이 영웅보다 앞(화면 아래)에 서 있으면 안 올린다 — 적 몸에 가리는 규칙 그대로.
+@export var over_fx_time: float = 0.15
+@export var over_fx_z: int = 11
 
 static var _cached: HurtFeelData
 

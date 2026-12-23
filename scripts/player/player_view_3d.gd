@@ -141,7 +141,7 @@ func _update_sprite(delta: float) -> void:
 	_widen(flying)
 	if flying:
 		rig.set_flip(_knock_pose.flip, kd.waist)
-		rig.set_body(Vector2.ZERO, 0.0, _knock_pose.bend, 0.0)
+		rig.set_body(Vector2.ZERO, 0.0, _knock_pose.bend, 0.0, _knock_pose.spread)
 		rig.set_facing(_knock_pose.face, 10.0)  # 바로 그쪽
 		rig.play_body(String(_knock_pose.anim), false, _knock_pose.time, 0.0)
 		_update_upper(delta, String(_knock_pose.anim))

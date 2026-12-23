@@ -15,6 +15,7 @@ var _lift := 0.0  # 지금 PlayerView.position.y에서 빼 둔 몫
 var _rot := 0.0  # 지금 PlayerView.rotation에 둔 몫
 var _rise := 99.0
 var _sq := Vector2.ONE  # 지금 PlayerView.scale에 둔 눌림
+var _st := Vector2.ZERO  # 지금 PlayerView에 둔 늘어남 (쪽 × (배 - 1), 0 = 없음)
 var _side := 1.0
 var _top: Node2D
 
@@ -34,6 +35,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_EXIT_TREE:
 		_pose(0.0, 0.0)
 		_squash(Vector2.ONE)
+		_stretch(Vector2.ZERO)
 
 
 func _process(delta: float) -> void:
@@ -79,6 +81,7 @@ func _tick_pose(k: HeroKnock, delta: float) -> void:
 	var v := _view()
 	if v != null and v.has_method(&"knock_posed") and bool(v.call(&"knock_posed")):
 		lie = 0.0  # 3D 몸은 제 동작으로 눕는다 (HeroKnockPose)
+		_stretch(stretch_at(k, data))
 	_squash(squash_at(k, data))
 	if k.active():
 		var u := k.progress()
@@ -93,12 +96,38 @@ func _tick_pose(k: HeroKnock, delta: float) -> void:
 		_pose(0.0, 0.0)
 
 
-## 내려찍힌 몸 크기 (발 자리 고정, 순수 계산): 맞자마자 납작, squash_hold초 버티고 squash_back초에 제 크기로.
+## 날아가는 쪽 × (늘어난 배 - 1) (순수 계산): 첫 stretch_time초 그대로, 그 뒤 stretch_fade초에 풀린다. 벽에 튕기면 없음.
+static func stretch_at(k: HeroKnock, d: HeroKnockData) -> Vector2:
+	if not k.flying() or k.held() or k.bounced() or k.kind != HeroKnockData.Knock.FLY or d.stretch <= 1.0:
+		return Vector2.ZERO
+	var u := clampf((k.since_start() - d.stretch_time) / maxf(d.stretch_fade, 0.001), 0.0, 1.0)
+	return k.fly_dir() * (d.stretch - 1.0) * (1.0 - u)
+
+
+## 그 쪽으로만 늘인다 (넓이는 그대로 = 가로지르는 쪽은 가늘게).
+func _stretch(s: Vector2) -> void:
+	var v := _view()
+	if s == _st or v == null:
+		return
+	_st = s
+	if s == Vector2.ZERO:
+		v.transform = Transform2D(0.0, v.position)
+		return
+	var a := s.angle()
+	var k := 1.0 + s.length()
+	var m := Transform2D(a, Vector2.ZERO) * Transform2D(0.0, Vector2(k, 1.0 / k), 0.0, Vector2.ZERO) * Transform2D(-a, Vector2.ZERO)
+	m.origin = v.position
+	v.transform = m
+
+
+## 내려찍힌 몸 크기 (발 자리 고정, 순수 계산): 맞자마자 납작, squash_hold초 버티고 squash_pop까지 튀었다가 제 크기로.
 static func squash_at(k: HeroKnock, d: HeroKnockData) -> Vector2:
 	if not k.active() or k.kind != HeroKnockData.Knock.SLAM:
 		return Vector2.ONE
-	var u := clampf((k.since_start() - d.squash_hold) / maxf(d.squash_back, 0.001), 0.0, 1.0)
-	return d.squash.lerp(Vector2.ONE, u * u * (3.0 - 2.0 * u))
+	var t := k.since_start() - d.squash_hold
+	if t < d.squash_back:
+		return d.squash.lerp(d.squash_pop, smoothstep(0.0, d.squash_back, t))
+	return d.squash_pop.lerp(Vector2.ONE, smoothstep(0.0, d.pop_back, t - d.squash_back))
 
 
 func _squash(s: Vector2) -> void:

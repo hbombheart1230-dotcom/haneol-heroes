@@ -46,6 +46,10 @@ enum Knock { AUTO, NONE, FLY, LAUNCH, EDGE, SLAM, PUSH }
 @export var fly_lift: float = 22.0
 ## 날아가는 시간 가운데 공중에 떠 있는 몫 (그 뒤는 땅에 닿아 미끄러진다, 그림만).
 @export var fly_air: float = 0.62
+## 날아가는 첫 stretch_time초 동안 몸이 날아가는 쪽으로 늘어나는 배 (만화처럼, 가로지르는 쪽은 그만큼 가늘게). 1 = 없음.
+@export var stretch: float = 1.2
+@export var stretch_time: float = 0.12
+@export var stretch_fade: float = 0.06
 ## 벽: 날아가다 막히면 (원래 갈 거리의 wall_block 비율 미만으로 갔으면) 박힘 멈춤 → 반대로 bounce_px를 bounce_time초에.
 @export var wall_block: float = 0.4
 @export var wall_stop: float = 0.06
@@ -57,16 +61,24 @@ enum Knock { AUTO, NONE, FLY, LAUNCH, EDGE, SLAM, PUSH }
 @export var launch_px: float = 50.0
 @export var launch_time: float = 0.6
 @export var launch_height: float = 120.0
+## 꼭대기에 머무는 정도 (2 = 포물선, 클수록 빨리 솟고 오래 떠 있다 — 전체 시간·높이는 그대로, 그림만).
+@export var launch_hang: float = 3.2
 @export var land_shake: float = 0.35
 
 @export_group("내려찍힘")
 ## 눌렸다가 누울 때까지(초)와 누워 있는 시간(초). 합은 뜸(launch_time + down_time)과 같게 — 못 움직이는·무적 시간이 안 늘게.
-@export var slam_time: float = 0.4
-@export var slam_down: float = 0.95
-## 납작하게 눌린 채 버티는 시간(초)과 눌린 크기 (발 자리 고정: 가로, 세로). 그 뒤 squash_back초에 제 크기로.
-@export var squash_hold: float = 0.1
-@export var squash_back: float = 0.12
-@export var squash: Vector2 = Vector2(1.4, 0.38)
+@export var slam_time: float = 0.5
+@export var slam_down: float = 0.85
+## 누운 채 친 적 반대쪽으로 미끄러지는 거리(px)와 시간(초) — 예전 뜸(launch_px)만큼 적에게서 떨어지게.
+@export var slam_px: float = 50.0
+@export var slam_skid: float = 0.25
+## 납작하게 눌린 채 버티는 시간(게임 초 — 맞는 순간 멈춤 stop초가 앞에 더해져 눈에는 0.16초)과 눌린 크기 (발 자리 고정: 가로, 세로).
+## 그 뒤 squash_back초에 squash_pop까지 튀어 올랐다가 pop_back초에 제 크기로.
+@export var squash_hold: float = 0.06
+@export var squash_back: float = 0.08
+@export var squash: Vector2 = Vector2(1.7, 0.35)
+@export var squash_pop: Vector2 = Vector2(0.84, 1.2)
+@export var pop_back: float = 0.12
 
 @export_group("화면 끝 밀침 (EDGE)")
 ## 지금 화면(흔들림 뺀 카메라 영역) 가장자리에서 이만큼(px) 안쪽 + 영웅 몸 반지름까지 민다. 위·아래는 HUD 몫(CombatFeelData)을 더 뺀다.

@@ -111,6 +111,8 @@ func lift() -> float:
 	var u := progress()
 	if kind == HeroKnockData.Knock.FLY and _d.fly_air > 0.0:
 		u = minf(u / _d.fly_air, 1.0)  # 먼저 땅에 닿고 나머지는 미끄러진다
+	if kind == HeroKnockData.Knock.LAUNCH:
+		return _height * (1.0 - pow(absf(2.0 * u - 1.0), _d.launch_hang))  # 빨리 솟아 꼭대기에 머문다
 	return 4.0 * _height * u * (1.0 - u)
 
 
@@ -159,7 +161,8 @@ func step(delta: float) -> Vector2:
 		_down_left -= delta
 		if _down_left <= 0.0:
 			_stand()
-		return Vector2.ZERO
+			return Vector2.ZERO
+		return _skid(delta)
 	if phase != Phase.FLY or delta <= 0.0:
 		return Vector2.ZERO
 	if _hold_left > 0.0:  # 붙잡힘: 아직 날지 않는다
@@ -175,6 +178,15 @@ func step(delta: float) -> Vector2:
 		else:
 			_land()
 	return v
+
+
+## 내려찍혀 누운 채 미끄러지는 이번 프레임 속도 (처음 빠르고 끝에서 선다).
+func _skid(delta: float) -> Vector2:
+	if kind != HeroKnockData.Knock.SLAM or _d.slam_px <= 0.0 or delta <= 0.0:
+		return Vector2.ZERO
+	var a := clampf((_since_land - delta) / maxf(_d.slam_skid, 0.001), 0.0, 1.0)
+	var b := clampf(_since_land / maxf(_d.slam_skid, 0.001), 0.0, 1.0)
+	return _dir * _d.slam_px * (_s(b) - _s(a)) / delta
 
 
 ## 날아가다 막혔다 (벽·전장 끝): 한 번만 반대로 살짝 튕긴다. 튕겼으면 true (부르는 쪽이 박힘 멈춤·흔들림).

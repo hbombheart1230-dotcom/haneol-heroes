@@ -96,7 +96,7 @@ func _start(g: CcGuard) -> void:
 	_style = HeroBlow.Style.PLAIN
 	_dir = dir
 	var src := g.source() as Node2D
-	_drag = g.pulling() and src != null and dir.dot(src.global_position - player.global_position) > 0.0
+	_drag = g.pulling() and src != null  # 끌기·밀치기 둘 다 (오시와케 징: 뒤로 젖혀진 채 밀림)
 	if data.sfx != &"" and Feedback.instance:
 		Feedback.instance.play(data.sfx, 0.08, data.sfx_pitch)
 

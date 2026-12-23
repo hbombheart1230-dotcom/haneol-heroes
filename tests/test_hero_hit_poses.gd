@@ -75,11 +75,12 @@ func _knock(p: Player, e: Enemy) -> Array:
 	return [t, pos.length(), top]
 
 
-func test_slam_does_not_lift_and_stays() -> void:
+func test_slam_does_not_lift_and_skids_away() -> void:
 	var p := _player()
 	var r := _knock(p, _boss(p.global_position + Vector2(0, -80), EnemyAttackData.Kind.SLAM, _big(), Vector2.DOWN))
 	assert_float(r[2]).is_equal(0.0)
-	assert_float(r[1]).is_equal_approx(0.0, 0.01)
+	assert_float(r[1]).is_equal_approx(_d().slam_px, 1.0)  # 누운 채 예전 뜸만큼 적에게서 떨어진다
+	assert_float(_d().slam_time + _d().slam_down).is_equal_approx(_d().launch_time + _d().down_time, 0.001)
 
 
 func test_slam_squashes_flat_then_recovers() -> void:
@@ -95,9 +96,12 @@ func test_slam_squashes_flat_then_recovers() -> void:
 	assert_float(v.scale.y).is_less(0.5)
 	assert_float(v.scale.x).is_greater(1.2)
 	assert_float(v.position.y).is_equal(0.0)
+	var tall := 0.0
 	for i in 20:
 		p.compute_velocity(DT)
 		fx._process(DT)
+		tall = maxf(tall, v.scale.y)
+	assert_float(tall).is_greater(1.1)  # 튀어 올랐다가
 	assert_vector(v.scale).is_equal_approx(Vector2.ONE, Vector2.ONE * 0.01)
 
 
@@ -136,6 +140,59 @@ func test_charge_and_thrust_directions() -> void:
 	HeroKnockRun.try_start(t, t.attack.data, q)
 	assert_vector(q.knock.dir()).is_equal_approx(Vector2.RIGHT, Vector2.ONE * 0.001)
 	assert_int(q.knock.kind).is_equal(HeroKnockData.Knock.PUSH)
+
+
+## 날아가는 첫 순간만 날아가는 쪽으로 늘어나고, 벽에 튕기면 없다. 끝나면 그림 변환이 남지 않는다.
+func test_flight_stretch_is_short() -> void:
+	var p := _player()
+	p.knock.start(HeroKnockData.Knock.FLY, Vector2.RIGHT, _d())
+	p.compute_velocity(DT)
+	assert_float(HeroKnockFx.stretch_at(p.knock, _d()).x).is_equal_approx(_d().stretch - 1.0, 0.001)
+	for i in ceili((_d().stretch_time + _d().stretch_fade) / DT) + 1:
+		p.compute_velocity(DT)
+	assert_vector(HeroKnockFx.stretch_at(p.knock, _d())).is_equal(Vector2.ZERO)
+	var fx: HeroKnockFx = auto_free(HeroKnockFx.new())
+	fx.player = p
+	add_child(fx)
+	var v := p.get_node("PlayerView") as Node2D
+	fx._stretch(Vector2(0.1, 0.1))
+	assert_bool(v.transform.is_equal_approx(Transform2D.IDENTITY)).is_false()
+	fx._stretch(Vector2.ZERO)
+	assert_bool(v.transform.is_equal_approx(Transform2D.IDENTITY)).is_true()
+
+
+## 솟구침: 꼭대기에서 재주는 끝났고 팔다리를 활짝 편다. 예전 포물선보다 오래 높이 있다.
+func test_launch_hangs_spread_at_the_top() -> void:
+	var p := _player()
+	var pose := HeroKnockPose.new()
+	p.knock.start(HeroKnockData.Knock.LAUNCH, Vector2.DOWN, _d())
+	p.knock.turn = HeroKnock.Turn.FLIP
+	var high := 0
+	while p.knock.flying():
+		if p.knock.lift() > _d().launch_height * 0.75:
+			high += 1
+		if absf(p.knock.progress() - 0.5) < 0.03:
+			pose.update(p.knock, HeroKnockPoseData.get_default())
+			assert_float(pose.spread).is_greater(0.95)
+			assert_float(pose.flip).is_equal_approx(-TAU, 0.01)
+		p.compute_velocity(DT)
+	assert_float(high * DT).is_greater(_d().launch_time * 0.55)  # 포물선이면 절반
+
+
+## 적장에게 맞은 첫 순간 영웅을 효과 위로: 친 적이 위(뒤)에 있을 때만, 졸병·장판은 아님.
+func test_drawn_over_effects_only_behind_the_hero() -> void:
+	var over := []
+	for y: float in [-100.0, 100.0]:
+		var p := _player()
+		var e := _boss(p.global_position + Vector2(0, y), EnemyAttackData.Kind.CONE, 8, Vector2.DOWN, 1)
+		HitLog.cur = e
+		p.apply_hit(8)
+		HitLog.cur = null
+		over.append(p.hurt_beat.over_left > 0.0)
+	assert_array(over).is_equal([true, false])
+	var q := _player()
+	q.apply_hit(8)
+	assert_float(q.hurt_beat.over_left).is_equal(0.0)
 
 
 func test_push_and_slam_keep_the_landing_dash() -> void:

@@ -13,6 +13,8 @@ var flinch_k := 1.0
 var style := 0
 ## 위에서 떨어진 표시(포탄·돌)에 맞는 중 (BossMark가 맞히기 앞뒤로 켜고 끈다).
 var from_above := false
+## 영웅을 효과 위로 그릴 남은 초 (HurtFeelData.over_fx_time, PlayerSpriteLook이 줄인다).
+var over_left := 0.0
 var _last_ms := -1000000
 
 
@@ -42,6 +44,8 @@ func fire(p: Player, src: Object, now_ms: int, d: HurtFeelData = null) -> bool:
 	var poise: HurtPoiseData = p.hero.hurt_poise if p.hero else null  # 안 밀림 (광개토 G안 12-13)
 	flinch_k = poise.flinch_mult if poise else 1.0
 	count += 1
+	var by := src as Node2D if is_instance_valid(src) else null
+	over_left = d.over_fx_time if style != HeroBlow.Style.PLAIN and by != null and by.global_position.y <= p.global_position.y else 0.0
 	var tree := p.get_tree() if p.is_inside_tree() else null
 	if d.stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, p):  # 멈춤 끈 쪽(시뮬·도우미)은 안 멈춤
 		GameTime.stop_world(tree, d.stop, d.stop_scale, 0.0, false, 0.0, &"hero_hurt")

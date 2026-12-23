@@ -18,6 +18,9 @@ static func apply(v: PlayerView, delta: float, feel: CombatFeelData) -> void:
 		v._sprite.modulate = mod
 	var cur := v.current_anim()
 	var z := feel.cast_over_fx_z if v._over_fx and cur == v._oneshot and v._oneshot_left > 0.0 else 0
+	if v.player.hurt_beat.over_left > 0.0:  # 적장에게 맞은 첫 순간: 몸이 먹 튐·불 획에 안 묻히게
+		v.player.hurt_beat.over_left -= delta
+		z = maxi(z, HurtFeelData.get_default().over_fx_z)
 	if v.z_index != z:
 		v.z_index = z
 	var speed := v.run_anim_speed() if cur == "run" else (feel.idle_anim_speed if cur == "idle" 		else (v._oneshot_speed if cur == v._oneshot else 1.0))

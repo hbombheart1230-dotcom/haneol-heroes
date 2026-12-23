@@ -10,12 +10,15 @@ var face := Vector2.DOWN
 var flip := 0.0
 ## 허리를 더 접는 각 (라디안).
 var bend := 0.0
+## 팔다리를 활짝 편 정도 0~1.
+var spread := 0.0
 
 
 ## 지금 자세를 정한다. 쓸 자세가 없으면 (안 날거나 붙잡힌 중) false.
 func update(k: HeroKnock, d: HeroKnockPoseData) -> bool:
 	flip = 0.0
 	bend = 0.0
+	spread = 0.0
 	if not k.active() or k.held():
 		return false
 	face = -k.fly_dir()
@@ -48,10 +51,14 @@ func _fly(k: HeroKnock, d: HeroKnockPoseData) -> void:
 		HeroKnockData.Knock.LAUNCH:
 			anim = d.fly_anim
 			time = HeroKnockPoseData.sample(d.launch_curve, u)
+			spread = smoothstep(d.spread_in.x, d.spread_in.y, u) * (1.0 - smoothstep(d.spread_out.x, d.spread_out.y, u))
 		_:
 			anim = d.fly_anim
 			time = HeroKnockPoseData.sample(d.fly_curve, u)
-	var t := smoothstep(d.turn_span.x, d.turn_span.y, u)
+	var span := d.launch_turn_span if k.kind == HeroKnockData.Knock.LAUNCH else d.turn_span
+	var t := smoothstep(span.x, span.y, u)
+	if k.turn == HeroKnock.Turn.SPIN:
+		t = 1.0 - pow(1.0 - clampf(remap(u, span.x, span.y, 0.0, 1.0), 0.0, 1.0), d.spin_ease)
 	if k.turn == HeroKnock.Turn.FLIP:
 		flip = -TAU * d.flip_turns * t
 	elif k.turn == HeroKnock.Turn.SPIN:

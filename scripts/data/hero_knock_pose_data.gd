@@ -29,7 +29,13 @@ const PATH := "res://data/feel/hero_knock_pose.tres"
 ## 공중에서 도는 바퀴 수와 그 구간 (날기 진행).
 @export var spin_turns: float = 1.0
 @export var flip_turns: float = 1.0
-@export var turn_span: Vector2 = Vector2(0.04, 0.6)
+@export var turn_span: Vector2 = Vector2(0.02, 0.6)
+## 옆으로 빙글은 처음이 빠르다 (1 = 고르게, 클수록 처음에 몰아서).
+@export var spin_ease: float = 2.2
+## 솟구침: 재주는 솟는 동안 끝내고, 꼭대기에서 팔다리를 활짝 편 채 머문다 (퍼지는 구간 처음·끝, 접히는 구간 처음·끝 — 날기 진행).
+@export var launch_turn_span: Vector2 = Vector2(0.02, 0.36)
+@export var spread_in: Vector2 = Vector2(0.22, 0.36)
+@export var spread_out: Vector2 = Vector2(0.72, 0.92)
 ## 재주넘는 축 높이 (m, 허리).
 @export var waist: float = 0.9
 

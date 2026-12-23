@@ -142,6 +142,7 @@ strike_sfx = &"e_swing"
 ; 반대로 한 번 더는 일부러 잇는 연속이라 chain_repeat (리듬 시험의 '종류 다름' 규칙에서 빠지는 기존 길, 메인 12-23)
 [sub_resource type="Resource" id="Ju_swing"]
 script = ExtResource("2_attack")
+sweep_side = -1
 kind = 3
 move_name = "도끼 휘두르기"
 anim = &"attack2"
