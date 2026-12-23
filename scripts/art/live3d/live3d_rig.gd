@@ -154,6 +154,13 @@ func set_body(tilt: Vector2, twist: float, bend: float, knee: float, spread: flo
 	_bend.set_bend(twist, bend, knee, spread)
 
 
+## 배를 부풀린다 (오이당 배 튕기기, 0 = 끔).
+func set_puff(v: float) -> void:
+	if _bend == null and (v == 0.0 or not _attach_bend()):
+		return
+	_bend.set_puff(v)
+
+
 ## 뼈 굽히기를 처음 쓸 때 붙인다. 뼈대가 없으면 false.
 func _attach_bend() -> bool:
 	var model := pivot.get_child(0) as Node3D

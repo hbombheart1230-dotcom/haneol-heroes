@@ -79,7 +79,8 @@ func _process(delta: float) -> void:
 		return
 	if g.taken != _seen:
 		_seen = g.taken
-		_start(g)
+		if not _flung:
+			_start(g)
 	_tick_lean(delta)
 	var want := 1.0 if g.rooted() else 0.0
 	var a := move_toward(_net_a, want, delta / NET_FADE) if want < _net_a else want
