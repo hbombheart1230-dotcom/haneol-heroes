@@ -11,6 +11,8 @@ signal flicked(direction: Vector2)
 
 ## 시작점부터 잰 빠르기는 튕김이 이만큼(초) 이어진 뒤에만 믿는다 (두 이벤트의 튐으로 재지 않게).
 const MIN_BURST := 0.03
+## 이은 닿음은 새로 이만큼(px, 톡의 흔들림 허용과 같음) 움직여야 튕김이 된다: 그 자리 톡이 앞 손짓의 거리로 내닫지 않게.
+const BRIDGE_MIN_MOVE := 14.0
 
 ## 이 거리(px) 미만 드래그는 이동 0.
 var dead_zone: float = 12.0
@@ -65,12 +67,14 @@ var retouch_min_speed: float = 600.0
 ## 손가락이 움직이는 동안 터치 이벤트 간격의 상한(초). 이보다 긴 공백은 "정지"로 본다.
 ## Android 터치 샘플링은 보통 60~240Hz(4~17ms).
 var max_event_gap: float = 0.05
-## 닿음 끊김 잇기 (필름 들뜸·얇은 닿음): 뗀 뒤 이 시간(초) 안에 손가락이 가던 자리 bridge_radius(px) 안을 다시 누르면 같은 손짓으로 잇는다.
-## 뗌은 늘 바로 처리한다 (기다리지 않음 = 톡·떼기가 늦어지지 않는다). 사람이 뗐다 다시 누르는 틈은 60ms가 넘는다. 0이면 끔.
+## 닿음 끊김 잇기 (필름 들뜸·얇은 닿음): 뗀 뒤 이 시간(초) 안에 손가락이 가던 자리 bridge_radius(px) 안을 다시 누르면 '튕김 거리·빠르기'만
+## 앞 손짓에서 이어 잰다. 누름 자체는 늘 새 누름이다: 톡·모으기·걷기 자리는 처음부터 (진짜 다시 누름이었어도 잃는 것이 없다).
+## 뗌은 늘 바로 처리한다 (기다리지 않음). 0이면 끔.
 var bridge_time: float = 0.0
 var bridge_radius: float = 40.0
-## 이번 누름이 앞 손짓을 이은 것인지.
+## 이번 누름이 앞 튕김을 이은 것인지, 이은 자리.
 var bridged := false
+var _bridge_from := Vector2.ZERO
 ## 이 이벤트 앞 프레임의 길이(초, TouchController가 넣는다). Godot 안드로이드는 이벤트 시각을 주지 않아 우리가 재는 시각 = 프레임이 꺼낸 때:
 ## 느린 프레임 하나에 끌기 여러 개가 하나로 합쳐져 온다. 그 공백은 멈춤이 아니다. 0 = 모름 (예전과 같음).
 var frame_gap: float = 0.0
@@ -158,10 +162,10 @@ func apply(d: TouchMoveData) -> void:
 func touch_down(index: int, pos: Vector2, time: float) -> bool:
 	if _move_index != -1:
 		return false
-	bridged = _resume(index, pos, time)
-	if bridged:
-		return true
-	_stroke_flick_time = -INF
+	var before := _bridge(pos, time)
+	bridged = not before.is_empty()
+	_bridge_from = pos
+	_stroke_flick_time = before.get("stroke", -INF)
 	_full_push_time = -INF
 	_full_since = INF
 	_was_full = false
@@ -170,7 +174,7 @@ func touch_down(index: int, pos: Vector2, time: float) -> bool:
 	_move_index = index
 	_anchor = pos
 	_current = pos
-	_samples.clear()
+	_samples = before.get("samples", [])
 	_push_sample(time, pos)
 	return true
 
@@ -184,6 +188,7 @@ func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false, jud
 	_current = pos
 	if not judge:
 		_aimed_at = time
+		_samples.clear()  # 조준한(또는 M1로 모으기를 푼) 움직임은 여기서 끝: 이어지는 끌기·뗌이 같은 거리로 내닫지 않게
 		_push_sample(time, pos)
 		var off := _current - _anchor
 		if off.length() > anchor_follow_radius:
@@ -226,37 +231,23 @@ func touch_up(index: int, pos: Vector2, time: float, judge: bool = true) -> Vect
 	_current = pos
 	_push_sample(time, pos)
 	var dir := _detect_flick(time, true) if judge else Vector2.ZERO
-	var lift := {} if not judge or bridge_time <= 0.0 else {"time": time, "pos": pos, "vel": TouchTrail.velocity(_samples), "anchor": _anchor if dir == Vector2.ZERO else pos,
-		"samples": _samples.duplicate() if dir == Vector2.ZERO else _samples.slice(-1), "stroke": _stroke_flick_time,
-		"retouch": _retouch_chain, "since": _full_since, "push": _full_push_time, "full": _was_full}
+	var lift := {} if not judge or bridge_time <= 0.0 else {"time": time, "pos": pos, "vel": TouchTrail.velocity(_samples),
+		"samples": _samples.duplicate() if dir == Vector2.ZERO else _samples.slice(-1), "stroke": _stroke_flick_time}
 	reset()
 	_lift = lift
 	return dir
 
 
-## 끊긴 손짓을 잇는다. 이었으면 true.
-func _resume(index: int, pos: Vector2, time: float) -> bool:
+## 방금 뗀 손짓을 잇는 누름이면 그 손짓, 아니면 빈 것.
+func _bridge(pos: Vector2, time: float) -> Dictionary:
 	var l := _lift
 	_lift = {}
 	var gap := time - float(l.get("time", -INF))
-	if gap > bridge_time or gap + frame_gap > bridge_time + 0.018:  # 느린 프레임에선 진짜 틈이 더 길 수 있다: 빠른 두 번 톡을 잇지 않게
-		return false
+	if gap > bridge_time or gap + frame_gap > bridge_time + 0.018:  # 느린 프레임에선 진짜 틈이 더 길 수 있다
+		return {}
 	var from: Vector2 = l["pos"]
 	var ahead: Vector2 = from + (l["vel"] as Vector2) * bridge_time * 1.5
-	if pos.distance_to(Geometry2D.get_closest_point_to_segment(pos, from, ahead)) > bridge_radius:
-		return false
-	_move_index = index
-	_anchor = l["anchor"]
-	_current = pos
-	_samples = l["samples"]
-	_stroke_flick_time = l["stroke"]
-	_retouch_chain = l["retouch"]
-	_full_since = l["since"]
-	_full_push_time = l["push"]
-	_was_full = l["full"]
-	_push_sample(time, pos)
-	return true
-
+	return l if pos.distance_to(Geometry2D.get_closest_point_to_segment(pos, from, ahead)) <= bridge_radius else {}
 
 
 ## 방금 튕김이 내닫기로 이어지지 않았다 (충전 없음 등): 없던 일로 한다. 연속·다시 잡기의 쉬운 기준이 열리지 않고,
@@ -303,7 +294,7 @@ func _push_sample(time: float, pos: Vector2) -> void:
 func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, held := Vector2.ZERO) -> Vector2:
 	if time - _stroke_flick_time < flick_cooldown:
 		return Vector2.ZERO
-	if _samples.size() < 2:
+	if _samples.size() < 2 or (bridged and _current.distance_to(_bridge_from) < BRIDGE_MIN_MOVE):
 		return Vector2.ZERO
 	# 느린 프레임 안에서 튕기고 뗐다: 손은 이미 멎어 창 끝이 비었으니 그만큼 앞까지 본다.
 	var late := frame_gap if releasing and frame_gap > max_event_gap else 0.0

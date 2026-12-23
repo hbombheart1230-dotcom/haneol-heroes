@@ -18,11 +18,14 @@ static func find(rows: Array) -> PackedStringArray:
 	var up: Array = []
 	var miss: Array = []  # [뗀 시각, 방향, 까닭, 거리]
 	var slow := 0
+	var refused := 0
 	for r: Array in rows:
 		if float(r[1]) > SLOW:
 			slow += 1
 		var at := Vector2(r[4], r[5])
 		var hit := String(r[7]) == "플릭"
+		if hit and String(r[12]) == "막힘":
+			refused += 1
 		if r[2] == "d":
 			if not up.is_empty() and up[3] == r[3] and float(r[0]) - float(up[0]) <= GAP and at.distance_to(Vector2(up[4], up[5])) <= NEAR:
 				out.append("끊김? %.0fms 틈 %.0fms 거리 %.0fpx 상태 %s" % [r[0], float(r[0]) - float(up[0]), at.distance_to(Vector2(up[4], up[5])), up[6]])
@@ -46,6 +49,8 @@ static func find(rows: Array) -> PackedStringArray:
 				miss = [r[0], (at - from).normalized(), s["why"], s["dist"]]
 			up = r
 			down.erase(r[3])
+	if refused > 0:
+		out.append("튕김은 읽었지만 막힌 내닫기(충전 없음 등) %d번" % refused)
 	if slow > 0:
 		out.append("느린 프레임(%.0fms 넘음) 뒤 이벤트 %d개" % [SLOW, slow])
 	return out

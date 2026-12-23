@@ -99,7 +99,10 @@ func _on_down(index: int, raw: Vector2, time: float) -> bool:
 	if not touch_input.is_active():  # 쥔 손가락이 있으면 그 손가락의 단위 그대로
 		touch_unit = TouchUnit.of(viewport_size())
 	var pos := raw / touch_unit
-	drop_pending_release()  # 새 누름: 기다리던 취소 발동은 버린다 (옛 타이머가 새 누름을 풀지 않게, Codex 541a9e29)
+	if _cancel_wait >= 0.0:  # 새 누름: 기다리던 취소 발동은 지금 낸다 (터치 취소 = 손 떼기; 옛 타이머가 새 누름을 풀지 않게도, Codex 541a9e29)
+		_cancel_wait = -1.0
+		if skill_caster:
+			skill_caster.gesture_up(_cancel_index, _cancel_time)
 	if skill_caster and skill_caster.input.is_down() and skill_caster.input.index == index:
 		skill_caster.cancel_input()  # 같은 손가락이 또 눌림 = 그 손 뗌을 놓쳤다 (판이 멈춘 동안 뗌): 옛 모으기를 내지 않고 버린다 (18.2 보고)
 	if skill_caster and skill_caster.player and skill_caster.player.hinder.struggle():  # 삼켜짐: 어느 손가락이든 누를 때마다 두드림 한 번 (걷는 손가락 자리만 잡아 둔다)
@@ -115,10 +118,7 @@ func _on_down(index: int, raw: Vector2, time: float) -> bool:
 	if not touch_input.touch_down(index, pos, time):
 		return false
 	if gestures_enabled and skill_caster:
-		if touch_input.bridged:
-			skill_caster.gesture.resume(skill_caster, index, pos, time)  # 닿음이 잠깐 끊겼을 뿐: 누른 시각부터 이어 센다
-		else:
-			skill_caster.gesture_down(index, pos, time)
+		skill_caster.gesture_down(index, pos, time)
 	return true
 
 
@@ -134,6 +134,8 @@ func _on_drag(index: int, pos: Vector2, time: float) -> bool:
 	var flick := touch_input.touch_move(index, pos, time, skill_caster != null and skill_caster.is_charging(), judge)  # 모으며 조준 중엔 세게 튕겨야 내닫기
 	if flick != Vector2.ZERO and skill_caster and skill_caster.is_charging():
 		skill_caster.cancel_input()  # 모으기 취소는 내닫기나 손 떼기로만: 튕기면 모으기를 버리고 내닫는다
+	if flick != Vector2.ZERO and skill_caster:
+		skill_caster.gesture_cancel(index)  # 이은 닿음에서 튕기면 새 누름이 아직 판정 중일 수 있다: 뗄 때 톡까지 나가지 않게
 	_on_flick(flick, time)
 	return true
 
@@ -235,6 +237,7 @@ func _on_flick(dir: Vector2, time: float) -> void:
 	last_flick_time = time
 	if player:
 		var ok := player.request_dash(dir)
+		touch_input.last_check["dash"] = "나감" if ok else "막힘"  # 손가락 기록 (TouchLog)
 		if not ok:
 			touch_input.undo_flick()  # 나가지 않은 내닫기가 다음 튕김 기준을 낮추지 않게
 		dash_note = "대시 %s (%dpx·%d/s)" % ["성공" if ok else "막힘: 충전 없음",
@@ -268,7 +271,7 @@ func _notification(what: int) -> void:
 		_focused = true
 
 
-## 기다리던 취소 발동과 그 모으기를 버린다 (구역 넘기 ZoneHop·새 누름). 기다리는 것이 없으면 아무것도 안 한다.
+## 기다리던 취소 발동과 그 모으기를 버린다 (구역 넘기 ZoneHop·광폭 멈춤·고르기 화면). 기다리는 것이 없으면 아무것도 안 한다.
 func drop_pending_release() -> void:
 	if _cancel_wait < 0.0:
 		return

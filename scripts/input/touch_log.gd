@@ -11,11 +11,11 @@ const DIR := "user://touchlog"
 const KEEP := 5
 ## 고리 버퍼 줄 수 (60Hz로 계속 끌어도 2분, 약 500KB).
 const MAX_ROWS := 8000
-const COLUMNS := "ms,frame_ms,ev,id,x,y,state,verdict,dist,speed,need,prev"
+const COLUMNS := "ms,frame_ms,ev,id,x,y,state,verdict,dist,speed,need,prev,dash"
 
 static var dir := DIR
 
-## [시각 ms, 앞 프레임부터 지난 ms, 종류 d/m/u/c, 손가락, x, y, 상태, 판정, 거리, 속도, 필요 속도, 직전 속도]
+## [시각 ms, 앞 프레임부터 지난 ms, 종류 d/m/u/c, 손가락, x, y, 상태, 판정, 거리, 속도, 필요 속도, 직전 속도, 내닫기 나감/막힘]
 var rows: Array = []
 var path := ""
 var _at := 0
@@ -50,7 +50,7 @@ func _process(_delta: float) -> void:
 func note(event: InputEvent, time: float, state: String, check: Dictionary) -> void:
 	var ms := time * 1000.0
 	var row := [ms, ms - _frame_ms if _frame_ms > 0.0 else 0.0, "m", 0, 0.0, 0.0, state, check.get("result", ""),
-		check.get("dist", 0.0), check.get("speed", 0.0), check.get("need", 0.0), check.get("prev", 0.0)]
+		check.get("dist", 0.0), check.get("speed", 0.0), check.get("need", 0.0), check.get("prev", 0.0), check.get("dash", "")]
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
 		row[2] = "d" if t.pressed else ("c" if t.canceled else "u")
@@ -100,7 +100,7 @@ func write() -> void:
 		f.store_line("# " + s)
 	f.store_line(COLUMNS)
 	for r: Array in all:
-		f.store_line("%.1f,%.1f,%s,%d,%.1f,%.1f,%s,%s,%.0f,%.0f,%.0f,%.0f" % r)
+		f.store_line("%.1f,%.1f,%s,%d,%.1f,%.1f,%s,%s,%.0f,%.0f,%.0f,%.0f,%s" % r)
 	f.close()
 	_dirty = false
 	_prune()
