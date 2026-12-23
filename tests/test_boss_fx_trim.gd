@@ -17,10 +17,12 @@ func _move(kind: int, name: String, res := "") -> EnemyAttackData:
 	return d
 
 
-## 갈다합 도끼 휘두르기: 틀의 잔향만 빠지고 본 그림과 밝은 심은 그대로. 다른 기술은 같은 객체.
+## 갈다합 도끼 휘두르기: 틀의 잔향만 빠지고 본 그림과 밝은 심은 그대로 (no_echo 길). 다른 기술은 같은 객체.
 func test_echo_dropped_only_for_listed_move() -> void:
 	var fx := _fx("jurchen_chieftain")
-	var v := fx.frame.staged_for(BossElementFx.art(fx, _move(EnemyAttackData.Kind.CONE, "")), 3, fx)
+	var art := SkillVfxData.new()  # 틀이 겹을 세우는 보통 그림 (갈다합 도끼 그림은 12-23부터 한 장뿐 — test_art_trim)
+	art.decal = load("res://assets/vfx/enemy/galdahap_hero/swing.png")
+	var v := fx.frame.staged_for(art, 3, fx)
 	assert_int(v.stack.layers.size()).is_equal(2)
 	var out := BossElementFx.drop_echo(fx, _move(EnemyAttackData.Kind.CONE, "도끼 휘두르기"), v)
 	assert_int(out.stack.layers.size()).is_equal(1)

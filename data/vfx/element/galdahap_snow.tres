@@ -134,6 +134,7 @@ script = ExtResource("4_stack")
 
 [sub_resource type="Resource" id="Trim"]
 script = ExtResource("5_trim")
+soft_px = 120.0
 moves = PackedStringArray("도끼 휘두르기")
 
 [sub_resource type="Resource" id="V_swing_full"]
@@ -153,7 +154,7 @@ color_end = Color(0.06, 0.06, 0.08, 0)
 decal = ExtResource("o_swing")
 decal_size = 560
 decal_grow = 1.1
-decal_time = 0.65
+decal_time = 0.85
 decal_fade_in = 0.04
 decal_align = true
 decal_layers = 1
@@ -166,7 +167,7 @@ piece_count = 0
 stack = SubResource("NoStack")
 flicker = 0.5
 twist = 0.35
-art_fill = 0.85
+art_fill = 0.77
 gold_ring = false
 
 [sub_resource type="Resource" id="V_ring"]

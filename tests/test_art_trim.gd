@@ -34,13 +34,11 @@ func test_area_is_the_hit_area() -> void:
 
 ## 감싼 동안만 제 층에 그리고, 끝나면 늘 쓰던 층으로. 다른 적의 그림 재질은 건드리지 않는다.
 func test_draws_on_its_own_layer_only_while_wrapped() -> void:
-	var fb := auto_free(Feedback.new()) as Feedback
-	add_child(fb)
-	if fb.fx == null:
-		fb.fx = auto_free(Node2D.new())
-		fb.add_child(fb.fx)
 	var was := Feedback.instance
-	Feedback.instance = fb
+	var fb := auto_free(Feedback.new()) as Feedback
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	add_child(fb)
 	var atk := EnemyAttack.new(_move(EnemyAttackData.Kind.CONE, "도끼 휘두르기"))
 	atk.aim_dir = Vector2.RIGHT
 	var seen: Array = []
