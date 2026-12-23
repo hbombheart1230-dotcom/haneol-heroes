@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ElementStrokeData" format=3]
+
+; 소다 필살 마지막 타 (12-23): 등 뒤만 빼고 뻗는 화약 불길. 획 그림은 원소색이 몸 (tools/art/pilsal_strokes.py).
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/pilsal/powder.png" id="t_body"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+
+[resource]
+script = ExtResource("1_s")
+body_tex = ExtResource("t_body")
+tint = Color(1, 1, 1, 1)
+tail_w = 0.6
+tip_w = 0.4
+under_bodies = true
+grow = 1.0
+tex_end = 0.92
+twist_turns = 0.5
+dust_tex = ExtResource("t_dust")
+draw_on = 0.32
+hold = 0.35
+dry = 0.5
+dust_by_tier = PackedInt32Array(6, 6, 7, 8, 10)
+dust_size = Vector2(170, 85)
+dust_speed = Vector2(260, 520)
+dust_tint = Color(1, 0.72, 0.42, 0.9)

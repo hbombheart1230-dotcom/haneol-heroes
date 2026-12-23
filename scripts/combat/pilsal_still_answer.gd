@@ -14,6 +14,9 @@ var calm := 0.0  # 이어서 가만히 있은 초
 var broken := 0  # 들킨 수 (기록)
 var _last := 0.0
 var _view: PilsalStillView
+var _snow: PilsalSnowView
+var shouts := 0  # 이번에 이어서 가만히 있는 동안 고함 수
+var fall_at := INF  # 눈이 대장에게 닿는 때 (다 가만히 있은 뒤)
 
 
 static func of(e: Enemy) -> PilsalStillAnswer:
@@ -27,6 +30,7 @@ static func start(e: Enemy, d: PilsalAnswerData) -> void:
 	a._last = a.open_at
 	e.set_meta(META, a)
 	a._view = PilsalStillView.make(e, a)
+	a._snow = PilsalSnowView.make(e, a)
 
 
 ## 손이 무엇을 하고 있나: 걷기 · 내닫기 · 손 평타 · 기술 단추·제스처 누름. 밀림·날아감·저절로 나간 공격은 아니다.
@@ -49,13 +53,30 @@ func share() -> float:
 	return clampf(calm / maxf(rule.still_sec, 0.01), 0.0, 1.0)
 
 
-func done() -> bool:
+## 다 가만히 있었나 (눈이 무너지기 시작).
+func settled() -> bool:
 	return calm >= rule.still_sec
+
+
+## 풀렸나: 무너진 눈이 대장에게 닿았다.
+func done() -> bool:
+	return settled() and EnemyAttack.now_sec() >= fall_at
+
+
+## 순수: 이어서 가만히 있은 초에 고함을 몇 번 질렀어야 하나.
+static func shouts_by(at: float, when: PackedFloat32Array) -> int:
+	var n := 0
+	for w in when:
+		n += int(at >= w)
+	return n
 
 
 func tick(e: Enemy) -> void:
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or done():
+		return
+	if settled():  # 눈이 떨어지는 동안: 답은 끝났으니 움직여도 된다. 주변은 아직 조용히
+		PilsalQuiet.calm(e)
 		return
 	var now := EnemyAttack.now_sec()
 	var dt := now - _last
@@ -71,10 +92,31 @@ func tick(e: Enemy) -> void:
 		if is_instance_valid(_view):
 			_view.spotted()
 	calm = settle(calm, dt, busy)
+	_shout(e)
+	if settled():
+		fall_at = now + rule.still_fall
+		if rule.still_fall > 0.0:
+			e.set_meta(BossPilsalAnswer.UNTIL, fall_at + 1.0)
+			BossPilsalAnswer.hold_back(e, rule.still_fall + 0.3)
+			if is_instance_valid(_snow):
+				_snow.fall(rule.still_fall)
+
+
+## 놓친 사냥감을 찾아 두리번거리며 고함: 이어서 가만히 있을수록 커진다. 들키면 처음부터.
+func _shout(e: Enemy) -> void:
+	var n := shouts_by(calm, rule.still_shouts)
+	if n > shouts:
+		if e.data and e.data.boss_feel:
+			EnemySprite.show_pose(e, e.data.boss_feel.phase_anim, 0.4)
+		if is_instance_valid(_snow):
+			_snow.shout(n)
+	shouts = n
 
 
 static func clear(e: Enemy) -> void:
 	var a := of(e)
 	if a and is_instance_valid(a._view):
-		a._view.release(a.done())
+		a._view.release(a.settled())
+	if a and is_instance_valid(a._snow):
+		a._snow.release(a.done())
 	e.remove_meta(META)

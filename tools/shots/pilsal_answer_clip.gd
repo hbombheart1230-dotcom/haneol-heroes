@@ -1,6 +1,6 @@
 extends "res://tools/sim/pilsal_accident.gd"
 ## 필살 답 영상 (12-22): 한 대장의 큰 필살 하나를 정한 손(know = 답을 아는 손, mash = 붙어 패기만)으로. 도구 pilsal_accident와 같은 판·같은 손.
-## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/pilsal_answer_clip.gd -- <out 폴더> <전장 id> <영웅 id> <know|mash> [cut]
+## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/pilsal_answer_clip.gd -- <out 폴더> <전장 id> <영웅 id> <know|mash|out> [cut]
 ## cut = 필살 칼이 시작되면 무력화 막대를 거의 채워 둔다: 손의 진짜 타격이 휘청을 내 필살이 끊기는 장면 (23.1 '필살이 끊겼다' 글).
 ## f_000.png + times.txt, 끝난 뒤 1.8초 더 (HH_CLIP_TAIL = 프레임 수). 줄: ACLIP
 

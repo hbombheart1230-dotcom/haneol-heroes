@@ -69,6 +69,11 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 ## 움직이거나 치거나 내닫거나 기술을 쓰면 처음부터. 밀려난 것·저절로 나가는 공격은 어긴 것이 아니다 (저절로 나가는 공격은 아예 멈춘다).
 @export var still_from: float = 0.5
 @export var still_sec: float = 1.5
+## 12-23 '고함에 무너지는 눈': 이어서 가만히 있은 초가 이 값들을 지날 때마다 갈수록 크게 고함 (들키면 처음부터) · 다 채운 뒤 눈이 대장에게
+## 떨어지는 시간 (그 뒤 기꺾, 그동안은 움직여도 됨) · 화면 위 눈 더미의 획 (비면 그림 없음).
+@export var still_shouts: PackedFloat32Array = PackedFloat32Array()
+@export var still_fall: float = 0.0
+@export var still_snow: ElementStrokeData
 @export_group("")
 @export var count: int = 3
 ## SEALS: 몸 그림 반지름 × ring_mult + ring_px 둘레. FAR: 전장 가운데 둘레 far_px (첫째는 우두머리 반대쪽, BossFlagFar.points).
@@ -86,6 +91,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 @export var time: float = 4.0
 ## 난이도 단계별 답 창 (0 보통·1 어려움·2 지옥). 비었거나 모자라면 time (12-17 와키: 20·16·13).
 @export var time_by_level: PackedFloat32Array = PackedFloat32Array()
+## 답 창이 이만큼(초) 남았을 때부터 마지막 타의 범위 예고를 띄운다.
+@export var range_lead: float = 1.5
 ## 켜면 time_by_level을 고른 난이도로 읽는다 (끄면 똑똑함 단계 = 지도 걸음 + 난이도 덤: 2장 보통도 1이 된다).
 @export var time_by_mode: bool = false
 ## 큰 필살 답 창 동안 대장 원소가 답 가는 길을 늦춤 (12-22 설계 docs/design/boss_pilsal_hindrance.md). 비우면 없음 (지금 그대로).

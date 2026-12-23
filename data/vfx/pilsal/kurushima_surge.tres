@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ElementStrokeData" format=3]
+
+; 구루시마 필살 마지막 타 (12-23, 기준 = 시마즈: 이어진 큰 획 하나가 그어지고 머물다 마름): 화면 반쪽을 쓰는 물살 한 획. 획 그림은 원소색이 몸, 먹은 테·마르는 끝에만 (tools/art/pilsal_strokes.py, 사용자 "너무 시커멓지 않니").
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/pilsal/surge.png" id="t_body"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+
+[resource]
+script = ExtResource("1_s")
+body_tex = ExtResource("t_body")
+tint = Color(1, 1, 1, 1)
+tail_w = 0.7
+tip_w = 0.55
+under_bodies = true
+grow = 1.0
+tex_end = 0.92
+twist_turns = 0.5
+dust_tex = ExtResource("t_dust")
+draw_on = 0.5
+hold = 0.35
+dry = 0.6
+dust_by_tier = PackedInt32Array(6, 6, 7, 8, 10)
+dust_size = Vector2(170, 85)
+dust_speed = Vector2(260, 520)
+dust_tint = Color(0.72, 0.9, 0.8, 0.9)
