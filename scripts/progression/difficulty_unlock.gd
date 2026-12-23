@@ -117,6 +117,23 @@ static func ensure_opened(level_cleared: Dictionary) -> void:
 		level_cleared[OPENED] = PackedStringArray()
 
 
+## 시험판 정리 (12-23): 옛 저장에서 '전장 통째'로 열린 단계 기록 — LEGACY와 OPENED의 "영웅|전장|단계" 열쇠 (칸 열쇠는 "…|칸"이라 남김) — 를 지운다.
+## 그러면 열림은 칸마다 이긴 기록에서 다시 세어진다 (한산 보통만 깼으면 명량 어려움은 닫힘). 출시 때는 새 저장뿐이라 쓸 일 없음. 지운 열쇠 수.
+static func drop_whole_open() -> int:
+	var n := 0
+	if GameSettings.level_cleared.has(LEGACY):
+		n += PackedStringArray(GameSettings.level_cleared[LEGACY]).size()
+		GameSettings.level_cleared.erase(LEGACY)
+	var keep := PackedStringArray()
+	for k in PackedStringArray(GameSettings.level_cleared.get(OPENED, PackedStringArray())):
+		if k.count("|") == 2:
+			n += 1
+		else:
+			keep.append(k)
+	GameSettings.level_cleared[OPENED] = keep
+	return n
+
+
 ## 고른 id가 닫혀 있으면 열린 단계 중 가장 높은 것 (없으면 첫 단계). stage_id를 주면 그 칸 기준 (판 시작).
 static func effective_id(id: StringName, hero: HeroData, owner: HeroData, progress: CampaignProgress,
 		list: DifficultyList = null, stage_id: StringName = &"") -> StringName:

@@ -1,6 +1,6 @@
 class_name TestSettingsScreen
 extends Control
-## 시험판 설정 (18.1, 설정 화면 아래 '시험' 단추로 연다 — 디버그 빌드만): 모두 열기(OpenAll) (맞은 까닭 표시 HitCue는 12-15에 뺌) +
+## 시험판 설정 (18.1, 설정 화면 아래 '시험' 단추로 연다 — 디버그 빌드만): 열림 한 줄 세 단계(ReleaseLookMode: 모두 열기 → 출시판처럼 안 삼/삼, 12-23) + 옛 열림 기록 지우기 +
 ## 손맛 비교 스위치(TestToggles, data/feel/test_toggles.tres 후보마다 한 줄, 누르면 다음 값). 고른 값은 다음 판 시작에 적용·저장.
 ## 설정 화면의 자식이라 열려 있는 동안 설정 화면은 입력을 받지 않는다 (CreditsScreen과 같은 틀).
 
@@ -11,6 +11,7 @@ const ROW_STEP := 86.0
 const TOP := 176.0  # 부제(160) 바로 밑 — 줄이 20개(모두 열기 더함)여도 줄 높이 44 이상
 
 var _press_index := -1
+var _cleared_legacy := false
 
 
 func _ready() -> void:
@@ -22,6 +23,7 @@ func _ready() -> void:
 
 func open() -> void:
 	_press_index = -1
+	_cleared_legacy = false
 	show()
 	queue_redraw()
 
@@ -41,8 +43,9 @@ func _vp() -> Vector2:
 	return size if size.x > 0.0 else get_viewport_rect().size
 
 
-## 줄 수: 모두 열기 · 구매 잠금 2 + 후보.
+## 줄 수: 열림(세 단계) · 옛 열림 기록 지우기 2 + 후보.
 const FIXED := 2
+const WIDE_VALUE := 340.0  # 열림 줄 값 단추는 '출시판처럼 (안 삼)'이 들어가게 넓게
 
 
 func row_count() -> int:
@@ -61,7 +64,8 @@ func row_step() -> float:
 
 func value_rect(i: int) -> Rect2:
 	var r := row_rect(i)
-	return Rect2(r.end.x - 200.0, r.position.y + 6.0, 200.0, r.size.y - 12.0)
+	var w := WIDE_VALUE if i == 0 else 200.0
+	return Rect2(r.end.x - w, r.position.y + 6.0, w, r.size.y - 12.0)
 
 
 func close_rect() -> Rect2:
@@ -71,27 +75,28 @@ func close_rect() -> Rect2:
 
 func label_of(i: int) -> String:
 	if i == 0:
-		return "모두 열기 (영웅·전장·난이도)"
+		return "열림"
 	if i == 1:
-		return "구매 잠금 켜기 (가짜 구매)"
+		return "옛 열림 기록 지우기"
 	return String(TestToggles.items()[i - FIXED].get("label", ""))
 
 
 func value_of(i: int) -> String:
 	if i == 0:
-		return "켬" if GameSettings.test_open_all else "끔"
+		return ReleaseLookMode.text()
 	if i == 1:
-		return PurchaseLockTest.value_text()
+		return "지움" if _cleared_legacy else "지우기"
 	var it: Dictionary = TestToggles.items()[i - FIXED]
 	return TestToggles.value_text(it, TestToggles.chosen(it))
 
 
 func press(i: int) -> void:
 	if i == 0:
-		GameSettings.test_open_all = not GameSettings.test_open_all  # 기록은 그대로, 열림 판정만 (OpenAll)
-		GameSettings.save_settings()
+		ReleaseLookMode.cycle()  # 기록은 그대로, 열림 판정만 (OpenAll·PurchaseLockTest)
 	elif i == 1:
-		PurchaseLockTest.toggle()
+		DifficultyUnlock.drop_whole_open()  # 옛 저장의 '전장 통째' 열림만 지우고 칸마다 연 것은 이긴 기록에서 다시 센다
+		GameSettings.save_settings()
+		_cleared_legacy = true
 	else:
 		TestToggles.cycle(TestToggles.items()[i - FIXED])
 	queue_redraw()
