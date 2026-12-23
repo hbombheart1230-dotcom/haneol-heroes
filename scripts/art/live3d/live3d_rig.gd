@@ -58,7 +58,6 @@ func setup(d: Live3DHeroData, durations: Dictionary, model: Node3D = null) -> vo
 		model = (load(d.model_path) as PackedScene).instantiate()
 	pivot.add_child(model)
 	Live3DAttach.apply(model, d)  # 뼈에 붙이는 그림 판 (소다 등 배 조각, 12-20)
-	Live3DBelly.apply(model, d)  # 부푸는 배 (오이당, 27)
 	Live3DStateLook.apply(model, d)  # 상태별 몸 재질 (얼음 거인·불타는 배, 12-20)
 	if not d.rigid.is_empty():  # 무기 손뼈 고정 (시험: 굽기 도구 것을 그대로, 실제 전환 땐 가져오기 단계로)
 		load("res://tools/bake/rigid_weapon.gd").apply(model, d.rigid)
@@ -153,11 +152,6 @@ func set_body(tilt: Vector2, twist: float, bend: float, knee: float, spread: flo
 	if _bend == null and ((twist == 0.0 and bend == 0.0 and knee == 0.0 and spread == 0.0) or not _attach_bend()):
 		return
 	_bend.set_bend(twist, bend, knee, spread)
-
-
-## 배를 부풀린다 (오이당 배 튕기기, 0 = 끔).
-func set_puff(v: float, dim: float = 1.0) -> void:
-	Live3DBelly.set_puff(pivot.get_child(0) as Node3D, data, v, dim)
 
 
 ## 뼈 굽히기를 처음 쓸 때 붙인다. 뼈대가 없으면 false.

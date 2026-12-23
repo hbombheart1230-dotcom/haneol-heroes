@@ -99,8 +99,10 @@ func _film(e: Enemy, p: Player) -> void:
 		var fling := BossDebuff.of(e) as BossFling
 		if how == "eatdash" and fling and fling.gone >= 0.25 and not p.is_dashing():
 			p.request_dash((e.global_position - p.global_position).normalized())
-		if how == "bare" and BossDebuff.floor_of(e):
-			BossDebuff.floor_of(e).hide()
+		if how.ends_with("bare"):  # bare · eatbare: 바닥·디버프 그림만 숨김
+			for n: Node in [BossDebuff.floor_of(e), MetaRef.live(e, BossDebuff.VIEW)]:
+				if n is CanvasItem:
+					(n as CanvasItem).hide()
 		if fling or not BossFrenzySkill.is_move(a.data):
 			how = ""
 		var out := not how.begins_with("eat") and a.state == EnemyAttack.State.WINDUP and told >= REACT and a.contains(p.global_position)

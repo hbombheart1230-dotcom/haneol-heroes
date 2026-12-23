@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossFrenzySkillData" format=3]
 
-; 오이당 (사임당 1장) 광폭 새 기술 "배 튕기기" (27, 메인 12-24): 배를 크게 부풀렸다 튕겨 멀리 날린다. 아픈 것보다 자리를 잃는 것이 벌.
+; 오이당 (사임당 1장) 광폭 새 기술 "배 튕기기" (27, 메인 12-24): 온몸을 꾹꾹 눌렀다 배로 들이받아 멀리 날린다. 아픈 것보다 자리를 잃는 것이 벌.
 ; 날아가는 동안 내달으면 바로 서고 오이당이 비틀. 보통 420px · 어려움 560 · 지옥 640 + 날아간 데로 뛰어듦 한 번 (예고 1.3초).
 [ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
