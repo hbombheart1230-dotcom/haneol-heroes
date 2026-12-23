@@ -65,13 +65,14 @@ strike_sfx = &"e_swing"
 resource_name = "basic_slash"
 
 ; 오시와케 새 평타 줄은 보류(enabled=false, 메인 12-23): 24의 싸움 길이·난이도 표가 나온 뒤 필요하면 켠다. 켜면 부채가 아니라 짧은 찌르기 띠로.
+; 기술 칼 베기 칼붓(skill_flow)은 두 대장 모두 꺼 둠 (skill_moves 비움, 메인 12-23): 시마즈 기술 효과는 사용자가 '제일 자연스럽다' 한 것이라 그대로, 오시와케는 원소 조각과 겹쳐 갈다합 세 칸(지금/그래픽/섞음) 선택 뒤 정한다. 켜려면 skill_moves에 &"칼 베기".
 [sub_resource type="Resource" id="Oshiwake"]
 script = ExtResource("2_d")
 enabled = false
 frenzy_swings = 0
 flow = ExtResource("f_os")
 skill_flow = ExtResource("f_osc")
-skill_moves = Array[StringName]([&"칼 베기"])
+skill_moves = Array[StringName]([])
 swings = Array[ExtResource("3_a")]([SubResource("Os_slash")])
 
 [sub_resource type="Resource" id="Shimazu"]
@@ -84,7 +85,7 @@ frenzy_move = 1.75
 frenzy_catchup = true
 flow = ExtResource("f_sh")
 skill_flow = ExtResource("f_shc")
-skill_moves = Array[StringName]([&"칼 베기"])
+skill_moves = Array[StringName]([])
 swings = Array[ExtResource("3_a")]([SubResource("Sh_slash"), SubResource("Sh_cut")])
 
 [resource]

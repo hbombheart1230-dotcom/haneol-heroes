@@ -351,12 +351,12 @@ func test_flow_line_runs_along_the_lane() -> void:
 	assert_float(fx.at(1.0, 1.0).y).is_less_equal(40.0)
 
 
-## 칼붓은 새 평타가 아니라 이미 있는 가까운 베기(칼 베기)에 입힌다 (12-23 메인): 두 대장 모두 그 이름의 기술이 실제로 있고 부채다. 오시와케 평타 줄이 꺼져도 그림은 그린다.
+## 기술 칼 베기 칼붓(길)은 자료로 남기되 꺼 둔다 (12-23 메인): 두 대장 모두 그 이름의 기술이 실제로 있고 부채이며, skill_flow는 있고 skill_moves는 비었다 → 안 그린다.
 func test_skill_flow_lands_on_existing_cut() -> void:
 	for id: StringName in [&"noryang_shimazu", &"silla_relief_chief"]:
 		var row := CommanderBasic.table().raw(id)
 		assert_object(row.skill_flow).override_failure_message(String(id)).is_not_null()
-		assert_array(row.skill_moves).is_equal([&"칼 베기"])
+		assert_array(row.skill_moves).is_empty()  # 꺼 둠. 켜려면 [&"칼 베기"]
 		var data := load("res://data/enemies/%s.tres" % id) as EnemyData
 		var cut: EnemyAttackData = null
 		for p: EnemyAttackData in data.patterns:
