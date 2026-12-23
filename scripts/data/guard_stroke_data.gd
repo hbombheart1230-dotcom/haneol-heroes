@@ -19,6 +19,11 @@ const PATH := "res://data/feel/guard_stroke.tres"
 @export var fade_time: float = 0.22
 ## 글 높이 (발에서 위로 px): 머리 위.
 @export var word_up: float = 118.0
+## 획이 처음 나타나는 크기 (1까지 커짐), 그리는 층 (몸·적 위, 맞음 섬광 20 아래).
+@export var start_scale: float = 0.55
+@export var draw_z: int = 6
+@export var sfx: StringName = &"confirm_big"
+@export var trauma: float = 0.25
 @export var word: String = "막았다"
 @export var word_color: Color = Color(0.97, 0.94, 0.86)
 @export_group("남은 수 (초상 옆, 체력 띠 바로 위)")

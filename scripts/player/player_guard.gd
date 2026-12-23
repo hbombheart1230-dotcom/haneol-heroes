@@ -75,14 +75,15 @@ func consume() -> bool:
 	GuardStroke.block_at(player, hit_side(player))
 	player.grant_invulnerability(Feedback.feel_data().guard_invuln_time)
 	if Feedback.instance:
-		Feedback.instance.play(&"confirm_big", 0.0)
-		Feedback.instance.add_trauma(0.25)
+		var d := GuardStrokeData.get_default()
+		Feedback.instance.play(d.sfx, 0.0)
+		Feedback.instance.add_trauma(d.trauma)
 	return true
 
 
-## 맞은 쪽 (영웅 → 친 적): 지금 치고 있는 적(HitLog.cur), 모르면 보는 쪽.
+## 맞은 쪽 (영웅 → 친 적): 바로 이번 타의 적(HitLog.fresh), 모르거나 옛 기록이면 보는 쪽.
 static func hit_side(p: Player) -> Vector2:
-	var src := MetaRef.valid(HitLog.cur) as Node2D
+	var src := HitLog.fresh() as Node2D
 	var to := src.global_position - p.global_position if src and src.is_inside_tree() else p.facing
 	return to.normalized() if to.length_squared() > 1.0 or src == null else p.facing
 

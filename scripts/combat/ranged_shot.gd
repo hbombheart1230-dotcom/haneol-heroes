@@ -28,8 +28,11 @@ static func release(a: AutoAttack, enemy_list: Array) -> void:
 	var from := a.player.global_position
 	var ref := RangedAim.ref_dir(a.player)
 	var view := AimView.rect(a.player, d.aim_on_screen_margin)  # 화면 안만 (세종 12-16, -1 = 끔)
-	var nearest := RangedAim.pick(enemy_list, from, d.ranged_range, ref, d.aim_back_penalty, true, view)  # 막 죽은 적 빼고 (Codex 88d3160)
-	if nearest == null and a.shot_manual and d.manual_aim_far > d.ranged_range:
+	var kept := AimKeep.mode(d) == AimKeep.Mode.FULL  # 붙잡은 적 그대로, 던지는 사이 죽었으면 새로
+	var nearest: Node2D = a.keep.choose(a, enemy_list, d.manual_aim_far if a.shot_manual else 0.0) if kept \
+		else RangedAim.pick(enemy_list, from, d.ranged_range, ref, d.aim_back_penalty, true, view)  # 막 죽은 적 빼고 (Codex 88d3160)
+	a.keep.commit(a.player, d, nearest)
+	if not kept and nearest == null and a.shot_manual and d.manual_aim_far > d.ranged_range:
 		nearest = RangedAim.pick(enemy_list, from, d.manual_aim_far, ref, 0.0, true, view)  # 손 탭은 먼 적까지 (던질 때 겨눈 manual_aim_far와 같게 — 시험판 6: 던지고 탄 0발)
 	if nearest == null:
 		if a.shot_manual:  # 손 탭은 겨눌 적이 없어도 나간다: 걷는 쪽, 서 있으면 보는 쪽 (사용자 12-23 — 던지는 동작만 하고 글자가 안 나갔다)
@@ -77,3 +80,15 @@ static func spawn(a: AutoAttack, from: Vector2, dir: Vector2, d: BasicAttackData
 	var parent := a.projectile_parent if a.projectile_parent else a.player.get_parent()
 	parent.add_child(p)
 	a.projectile_fired.emit(p)
+	if a.aimless and AimKeep.mode(d) == AimKeep.Mode.FULL:
+		fade_out(p)
+
+
+## 보이는 적 없이 앞으로 던진 글자: 화면 끝까지 가지 않고 날다가 먹으로 흐려진다 (땅에 부딪히는 그림·먹 튐 없음, 사용자 12-23 "땅 치는 거").
+## 쏜 뒤에 부른다 (RangedFeel이 빠르기·수명을 고친 다음).
+static func fade_out(p: Projectile) -> void:
+	var k := AimKeepData.get_default()
+	p.to_edge = false
+	p.harm_time = p.lifetime * k.air_fade_from
+	p.fade_ink = k.air_ink
+	p.set_meta(RangedFeel.QUIET, true)
