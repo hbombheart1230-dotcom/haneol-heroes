@@ -14,6 +14,7 @@ kind = 21
 count = 1
 time = 3.5
 stand_still = true
+range_lead = 1.0
 still_shouts = PackedFloat32Array(0.3, 0.8, 1.3)
 still_fall = 0.45
 still_snow = ExtResource("2_snow")

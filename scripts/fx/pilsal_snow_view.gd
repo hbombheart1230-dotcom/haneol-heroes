@@ -107,8 +107,8 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(_ledge) or not is_instance_valid(boss):
 		queue_free()
 		return
-	if _fall > 0.0 and not _landed:
-		_fell += delta
+	if _fall > 0.0 and not _landed:  # 싸움 시계로: 타격 멈춤이 끼어도 닿는 순간과 기꺾이 같은 때
+		_fell = _fall - maxf(answer.fall_at - EnemyAttack.now_sec(), 0.0)
 	if _left >= 0.0:
 		_left += delta
 		if not _gone and (boss.has_meta(PilsalShapeFx.CREEP) or not PilsalRange.active(boss) or _left > 9.0):  # 영웅 쪽 눈사태가 이어받았다 · 필살이 접혔다
