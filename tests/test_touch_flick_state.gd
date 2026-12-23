@@ -225,3 +225,38 @@ func test_very_fast_double_tap_stays_two_taps() -> void:
 		rig.t += 0.035
 	InputSensitivity.pin_normal()
 	assert_int(taps).is_equal(2)
+
+
+## 봐주는 거리(28px) 안에서 1.5초 내내 떨거나 맴도는 손가락(뻑뻑한 필름)도 모으기가 된다: 미룸은 모두 합쳐 gesture_still_max까지만
+## (클라우드 검토 12-23: 0.05초씩 끝없이 미뤄져 모으기도 걷기도 안 됐다).
+func test_restless_finger_inside_the_slop_still_charges() -> void:
+	for how in 3:
+		before_test()
+		rig.touch(rig.AT, true)
+		var from := rig.t
+		var start := 0.0
+		for i in range(1, 91):
+			var s := i * rig.DT
+			var off := Vector2.ZERO
+			match how:
+				0:  # 반지름 10px로 초당 세 바퀴 넘게 맴돌기
+					off = Vector2.from_angle(s * TAU * 3.5) * 10.0 - Vector2(10, 0)
+				1:  # 좌우로 떨기 ±9px
+					off = Vector2(sin(s * TAU * 5.0) * 9.0, 0)
+				2:  # 크게 맴돌기 (봐주는 거리에 닿을 듯)
+					off = Vector2.from_angle(s * TAU * 2.0) * 13.0 - Vector2(13, 0)
+			rig.frame(rig.AT + off * minf(s / 0.3, 1.0))  # 처음 0.12초의 좁은 허용(14px)은 안 넘게 서서히 (넘으면 바로 걷기)
+			if start == 0.0 and rig.caster.is_gesture_charging():
+				start = rig.t - from
+		assert_float(start).override_failure_message("손짓 %d 시작 %.2f" % [how, start]).is_between(0.34, 0.63)
+
+
+## 계속 한쪽으로 미는 손가락은 그 전에 봐주는 거리를 벗어나 걷기가 된다.
+func test_steady_push_leaves_the_slop_before_the_limit() -> void:
+	rig.touch(rig.AT, true)
+	for i in 18:
+		rig.frame(null)
+	for i in range(1, 16):
+		rig.frame(rig.AT + Vector2(2.7 * i, 0))  # 160px/s
+	assert_bool(rig.caster.is_gesture_charging()).is_false()
+	assert_float(rig.ctrl.touch_input.get_move_vector().x).is_greater(0.2)

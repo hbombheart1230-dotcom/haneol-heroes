@@ -72,6 +72,9 @@ extends Resource
 ## 제자리 떨림은 이보다 훨씬 느리다. 0이면 끔.
 @export var gesture_still_speed: float = 150.0
 @export var gesture_still_time: float = 0.05
+## 그렇게 미루는 것은 모두 합쳐 이만큼(초)까지: 허용(28px) 안에서 떨거나 맴도는 손가락은 그 뒤 모으기로 본다.
+## 한쪽으로 미는 손가락은 그 전에 허용을 벗어나 걷기가 된다 (150px/초면 0.19초).
+@export var gesture_still_max: float = 0.25
 ## 모으는 중 첫 마디(ChargeScaling 1칸)가 차기 전에 누른 곳에서 이 거리(px) 넘게 끌면 모으기를 버리고 걷는다
 ## (사용자 12-13 M1 "이동하려 했는데 써짐"). 첫 마디가 찬 뒤엔 멀리 끌어도 조준만 (다 모은 조준이 풀리지 않게). 0이면 끔.
 @export var gesture_charge_cancel_drag: float = 90.0
