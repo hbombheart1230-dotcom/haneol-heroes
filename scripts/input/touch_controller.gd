@@ -23,6 +23,8 @@ const GROUP := &"touch_controller"
 @export var skill_button_hit_scale: float = 1.3
 ## 버튼 켜기/끄기 토글 영역 (화면 오른쪽 위 기준 크기).
 
+## 손가락 px → 전화기 px (TouchUnit, 누를 때마다 화면 모양에서). touch_input·손짓은 모두 나눈 자리를 받는다.
+var touch_unit := 1.0
 var touch_input := TouchMoveInput.new()
 ## 손가락 → 이동 연결 값 (조금만 밀어도 빨리, 방향 전환 쉽게). 비면 TouchMoveInput 기본값.
 @export var move_data: TouchMoveData = preload("res://data/input/touch_move.tres")
@@ -65,23 +67,26 @@ func handle_event(event: InputEvent, time: float) -> bool:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
 			return _on_down(touch.index, touch.position, time)
-		return _on_up(touch.index, touch.position, time, touch.canceled)
+		return _on_up(touch.index, touch.position / touch_unit, time, touch.canceled)
 	if event is InputEventScreenDrag:
 		var drag := event as InputEventScreenDrag
-		return _on_drag(drag.index, drag.position, time)
+		return _on_drag(drag.index, drag.position / touch_unit, time)
 	return false
 
 
-func _on_down(index: int, pos: Vector2, time: float) -> bool:
+func _on_down(index: int, raw: Vector2, time: float) -> bool:
+	if not touch_input.is_active():  # 쥔 손가락이 있으면 그 손가락의 단위 그대로
+		touch_unit = TouchUnit.of(viewport_size())
+	var pos := raw / touch_unit
 	drop_pending_release()  # 새 누름: 기다리던 취소 발동은 버린다 (옛 타이머가 새 누름을 풀지 않게, Codex 541a9e29)
 	if skill_caster and skill_caster.input.is_down() and skill_caster.input.index == index:
 		skill_caster.cancel_input()  # 같은 손가락이 또 눌림 = 그 손 뗌을 놓쳤다 (판이 멈춘 동안 뗌): 옛 모으기를 내지 않고 버린다 (18.2 보고)
 	if skill_caster and skill_caster.player and skill_caster.player.hinder.struggle():  # 삼켜짐: 어느 손가락이든 누를 때마다 두드림 한 번 (걷는 손가락 자리만 잡아 둔다)
-		if not is_on_skill_button(pos):
+		if not is_on_skill_button(raw):
 			touch_input.touch_down(index, pos, time)
 		return true
 	# 버튼 위에서 시작한 터치는 (스킬이 받지 않더라도) 이동 손가락이 되지 않는다.
-	if is_on_skill_button(pos):
+	if is_on_skill_button(raw):
 		skill_caster.on_press(index, time)
 		return true
 	touch_input.flick_scale = InputSensitivity.flick_scale()  # 설정 "내닫기 감도" (판 중에 바꿔도 다음 누름부터)

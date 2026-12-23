@@ -7,11 +7,19 @@ const Strokes := preload("res://tests/touch_strokes.gd")
 const HERO := preload("res://data/heroes/yi_sun_sin.tres")
 ## 뷰포트 px/mm (720x1280, expand): S20 6.2형 20:9 = 720/64.6mm, 폴드 7 바깥 6.5형 21:9 = 720/65.0mm, 안쪽 8.0형 2184x1968 = 1280/150.8mm.
 const SCREENS := {"S20": 11.15, "폴드 밖": 11.08, "폴드 안": 8.49}
+## 화면마다 뷰포트 크기 (TouchUnit이 모양을 본다).
+const VIEW := {"S20": Vector2(720, 1600), "폴드 밖": Vector2(720, 1680), "폴드 안": Vector2(1153, 1280)}
 const FPS := [30.0, 60.0, 120.0]
 const LEVELS := [1, 2, 3]
 
+class ScreenCtrl extends TouchController:
+	var view := Vector2(720, 1280)
+	func viewport_size() -> Vector2:
+		return view
+
+
 var caster: SkillCaster
-var ctrl: TouchController
+var ctrl: ScreenCtrl
 var _old_path := ""
 var _keep: Array = []
 
@@ -34,7 +42,7 @@ func before_test() -> void:
 	caster.enemy_source = func() -> Array: return []
 	add_child(caster)
 	caster.set_physics_process(false)
-	ctrl = auto_free(TouchController.new())  # 나무에 안 넣음 (설정 파일 안 읽음). player 없음 = 내닫기 판정만 센다
+	ctrl = auto_free(ScreenCtrl.new())  # 나무에 안 넣음 (설정 파일 안 읽음). player 없음 = 내닫기 판정만 센다
 	ctrl.skill_caster = caster
 	_keep = get_children()
 
@@ -44,7 +52,7 @@ func after_test() -> void:
 	InputSensitivity.pin_normal()
 
 
-func _reset(px_per_mm: float) -> void:
+func _reset() -> void:
 	ctrl.cancel_all()
 	for c in get_children():  # 나간 기술이 남긴 것
 		if c not in _keep:
@@ -111,9 +119,31 @@ func _cell(kind: String, screen: String, fps: float, hitch: bool, friction: int,
 		rng.seed = hash([kind, friction, i])  # 같은 손짓을 화면·프레임·감도마다 그대로
 		var stroke := Strokes.make(kind, friction, rng)
 		rng.seed = hash([kind, friction, i, 7])
-		_reset(SCREENS[screen])
+		_reset()
+		ctrl.view = VIEW[screen]
 		bad += int(_bad(Strokes.KINDS[kind], _play(Strokes.deliver(stroke, fps, hitch, SCREENS[screen], rng))))
 	return bad
+
+
+## 같은 mm 손짓은 화면이 달라도 같은 걷기 값·같은 내닫기 판정 (전화기 화면은 값이 예전 그대로 = 단위 1).
+func test_same_thumb_travel_reads_the_same_on_every_screen() -> void:
+	assert_float(TouchUnit.of(VIEW["S20"])).is_equal(1.0)
+	assert_float(TouchUnit.of(VIEW["폴드 밖"])).is_equal(1.0)
+	assert_float(TouchUnit.of(Vector2(720, 1280))).is_equal(1.0)
+	for mm: float in [3.0, 6.5, 7.5]:  # 7.5mm를 0.1초에: 예전 안쪽 화면은 64px이라 내닫지 못했다
+		var got: Array = []
+		for screen: String in SCREENS:
+			_reset()
+			ctrl.view = VIEW[screen]
+			var at := Vector2(300, 700)
+			ctrl.handle_event(_event(0, at), 1.0)
+			ctrl.handle_event(_event(1, at + Vector2(mm * 0.5 * SCREENS[screen], 0)), 1.05)
+			var push := ctrl.touch_input.get_move_vector().x
+			ctrl.handle_event(_event(1, at + Vector2(mm * SCREENS[screen], 0)), 1.095)
+			got.append([push, ctrl.last_flick_time > 0.0])
+		for g: Array in got:
+			assert_float(g[0]).is_equal_approx(got[0][0], 0.02)
+			assert_bool(g[1]).is_equal(mm > 6.4)
 
 
 func test_bench(timeout := 1800000) -> void:
