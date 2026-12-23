@@ -5,7 +5,8 @@ extends "res://tools/sim/pilsal_accident.gd"
 ## env는 pilsal_accident와 같다 (HH_ACC_STAGE · HH_ACC_HERO · HH_ACC_SCENES · HH_ACC_TRIES · HH_ACC_MODE), 손은 늘 know.
 ## 줄: [gr] stage hero boss solved open groggy dist0 dist_open dist_04 len first last hits reach speed dash  (표: tools/sim/groggy_reach_table.py)
 
-const REACT := 0.25  # 풀린 것을 알아채는 시간
+const REACT := 0.25  # 풀린 것을 알아채는 시간 (HH_GR_REACT로 바꿈)
+## HH_GR_STAND=1: 사람처럼 — 답 물체를 다 깬 뒤 보상 장면(사냥개·불길) 동안 그 자리에 서서 본다 (know 손은 그동안 이미 대장에게 걸어간다).
 
 var _stage := ""
 
@@ -18,6 +19,13 @@ func _run() -> void:
 func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode: int, seed_value: int) -> Dictionary:
 	_stage = String(stage)
 	return await super(stage, hero, hand, tries, mode, seed_value)
+
+
+func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
+	if OS.get_environment("HH_GR_STAND") == "1" and (e.has_meta(PilsalFireRun.AT) or e.has_meta(PilsalFinishRush.AT)):
+		p.set_move_input(Vector2.ZERO)
+		return
+	super(e, p, c, hand, f)
 
 
 func _oks(e: Enemy) -> int:
@@ -69,7 +77,7 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 			dist_04 = d
 		e.health.current = e.health.max
 		p.health.current = p.health.max
-		if now < REACT:
+		if now < float(_env("HH_GR_REACT", str(REACT))):
 			p.set_move_input(Vector2.ZERO)
 		else:
 			_play(e, p, c, "mash", f)
