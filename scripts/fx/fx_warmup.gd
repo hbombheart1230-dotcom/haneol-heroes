@@ -146,7 +146,7 @@ static func flow_shader(r: Resource) -> Shader:
 	if r is FlowRibbonData:
 		return FlowRibbonFx.SHADER
 	if r is FlowBurstData:
-		return FlowBurstFx.SHADER
+		return FlowBurstFx.SHADER if (r as FlowBurstData).fire else null
 	if r is FlowFlamesData:
 		return FlowFlames.SHADER
 	return FlowPieceFx.SHADER if r is FlowPieceData else null

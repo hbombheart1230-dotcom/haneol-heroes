@@ -220,7 +220,9 @@ func test_summoned_hero_joins_the_warmup() -> void:
 ## 그림 없이 그리는 효과의 셰이더도 판 시작에 데운다 — 그 대장이 나오는 무대에서만 (12-23).
 func test_flow_shaders_are_warmed_only_where_used() -> void:
 	var soda: Array = FxWarmup.collect([_stage("tsushima_1419")])["flow"]
-	assert_array(soda).contains([FlowRibbonFx.SHADER, FlowBurstFx.SHADER, FlowFlames.SHADER])
+	assert_array(soda).contains([FlowRibbonFx.SHADER, FlowFlames.SHADER])  # 쓸기와 불길 바닥
+	assert_array(soda).not_contains([FlowBurstFx.SHADER])  # 항아리는 지금 그림 (12-23)
+	assert_array(FxWarmup.collect([load("res://data/vfx/flow/soda_floor.tres"), load("res://data/vfx/flow/soda_jar.tres")])["flow"]).contains([FlowFlames.SHADER, FlowBurstFx.SHADER])
 	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).is_empty()
 	assert_array(FxWarmup.collect([load("res://data/vfx/flow/galdahap_axe_mix.tres")])["flow"]).contains([FlowRibbonFx.SHADER, FlowPieceFx.SHADER])
 	var layer := FxWarmupLayer.new()

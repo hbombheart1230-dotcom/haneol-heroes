@@ -3,6 +3,10 @@ extends Resource
 ## 그림 없이 엔진이 그리는 터짐 한 벌 (12-23, FlowBurstFx + shaders/flow_burst). 원소마다 이 자료와 색(FlowPaletteData)만 새로.
 
 @export var palette: FlowPaletteData
+## 셰이더 불덩이를 그리나. 끄면 그림 조각과 튀는 조각만 (불혀가 낙엽처럼 보였다, 메인 12-23).
+@export var fire: bool = true
+## 터지는 순간만 얹는 그림 조각 하나.
+@export var piece: FlowPieceData
 @export_group("시간 (초)")
 @export var pop: float = 0.024
 ## 하얗게 밝은 덩어리가 떠 있는 초.

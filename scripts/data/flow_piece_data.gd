@@ -6,6 +6,9 @@ extends Resource
 ## 쓰는 부분의 가운데와 반 폭 (그림의 몫 0~1).
 @export var part_at: Vector2 = Vector2(0.5, 0.5)
 @export var part_half: Vector2 = Vector2(0.5, 0.5)
+## 그림의 제 색을 그대로 (아니면 원소의 색 벌로 다시 입힘).
+@export var own_colour: bool = false
+@export var gain: float = 1.0
 ## 크기 = 판정 반지름의 몫 (작게).
 @export var size: float = 0.6
 ## 나오기까지, 떠 있는 시간 (초).

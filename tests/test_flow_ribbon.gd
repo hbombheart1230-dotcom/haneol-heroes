@@ -84,3 +84,12 @@ func test_mix_piece_is_small_and_brief() -> void:
 	assert_float(p.position.length() + 220.0 * mix.piece.size * 0.5).is_less(220.0 * 1.12)  # 판정 끝 둘레에서 뜯겨 끝난다
 	p._process(mix.piece.time)
 	assert_bool(p.is_queued_for_deletion()).is_true()
+
+
+## 판정 밖은 옅은 가루만 (12-23): 몸 그물의 끝은 그대로 판정 끝이고, 가루를 쓰는 자료만 그물이 넓어진다.
+func test_halo_only_where_asked() -> void:
+	assert_float(SODA.halo).is_equal(0.0)
+	assert_float((load("res://data/vfx/flow/galdahap_axe_mix.tres") as FlowRibbonData).halo).is_greater(0.0)
+	assert_object((load("res://data/vfx/element/galdahap_snow.tres") as BossElementSet).cone_flow).is_null()  # 아직 게임은 지금 그림
+	var m := _fx().material as ShaderMaterial
+	assert_float((m.get_shader_parameter("halo") as Vector2).y).is_equal(0.0)
