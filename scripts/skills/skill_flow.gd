@@ -27,7 +27,7 @@ static func on_release(c: SkillCaster, index: int, time: float) -> SkillCaster.S
 	if c.player == null or c.player.is_dead():
 		c.input.reset()
 		return SkillCaster.Slot.NONE
-	if c.player.hinder.struggle():  # 삼켜짐: 떼는 것마다 두드림 한 번, 모으던 것은 버린다
+	if c.player.hinder.struggle():  # 삼켜짐: 삼켜지기 전에 누르던 것을 떼는 것도 두드림 한 번, 모으던 것은 버린다
 		c.input.reset()
 		return SkillCaster.Slot.NONE
 	var src := c.input.source

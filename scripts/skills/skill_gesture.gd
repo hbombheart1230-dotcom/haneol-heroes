@@ -116,7 +116,7 @@ func dash_release(c: SkillCaster) -> bool:
 
 ## 지금 손을 떼면 나갈 내닫기 연계 기술 (반격 시간이면 반격, 대시 중·직후면 dash 기술), 없으면 NONE.
 static func link_slot(c: SkillCaster) -> SkillCaster.Slot:
-	if c.player == null or c.player.is_dead():
+	if c.player == null or c.player.is_dead() or c.player.hinder.locked():
 		return SkillCaster.Slot.NONE
 	if c.is_counter_open() and c._dash_link():
 		return SkillCaster.Slot.COUNTER
