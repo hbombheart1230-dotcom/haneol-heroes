@@ -1,7 +1,7 @@
 extends SceneTree
 ## 광폭 기운만 보기 (메인 12-24): 졸병·기술·글 없이 대장 하나가 서기 → 걷기 (오른쪽·왼쪽) → 크게 휘두르기 → 서기.
 ## godot --rendering-driver opengl3 --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/aura_alone.gd -- <출력>
-## HH_ALONE = 대장 id:전장 id:휘두르기 동작 (예: noryang_shimazu:noryang_1598:l_combo). → <출력>/turn/f_*.png (720×720)
+## HH_ALONE = 대장 id.전장 id.휘두르기 동작 (예: noryang_shimazu.noryang_1598.l_combo). → <출력>/turn/f_*.png (720×720)
 
 const STAND := 110
 const WALK := 80
@@ -19,7 +19,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var p := OS.get_environment("HH_ALONE").split(":")
+	var p := OS.get_environment("HH_ALONE").split(".")
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
 	var st := load("res://data/stages/%s.tres" % p[1]) as StageTheme
 	var world := Node2D.new()
