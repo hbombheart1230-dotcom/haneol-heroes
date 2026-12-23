@@ -39,6 +39,7 @@ static func ensure(p_e: Enemy) -> EnemyBladeTrail:
 	f.share = float(c.get("blade_share", d.blade_share))
 	f.life = float(c.get("life", d.life))
 	f.set_meta(&"bone_name", String(c.get("bone", "RightHand")))
+	f._fresh(c.get("fresh", {}))  # 순신 새 판과 같은 획 재질(ink_stroke) + 밝은 심 (대장 평타, 12-23)
 	f.name = "BladeTrailFx"
 	var t := EnemyBladeTrail.new()
 	t.name = "EnemyBladeTrail"
@@ -58,8 +59,8 @@ static func ensure(p_e: Enemy) -> EnemyBladeTrail:
 static func has_art(d: EnemyAttackData, fx_set: EnemyFxSet) -> bool:
 	if d == null:
 		return false
-	if CommanderBasic.is_basic(d):  # 대장 평타는 몸동작만 (12-22 메인: 획은 예고 안에 뜬 칼날 조각처럼 보여 뺌)
-		return true
+	if CommanderBasic.is_basic(d):  # 대장 평타는 제 그림이 없다 → 칼끝 띠가 그린다 (12-23 메인: 12-22에 빼 몸동작만이던 문을 다시 엶. 띠는 실제 휘두르는 구간만이라 예고 안에 뜨지 않는다)
+		return false
 	if EnemyAttackFx.pick(d, fx_set, EnemyFxSet.Slot.STRIKE) or EnemyAttackFx.pick(d, fx_set, EnemyFxSet.Slot.IMPACT):
 		return true
 	return BossElementFx.on(fx_set) and fx_set.element_set().strike_for(int(d.kind)) != null

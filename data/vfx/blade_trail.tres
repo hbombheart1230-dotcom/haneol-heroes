@@ -77,6 +77,21 @@ enemies = {
 "tip": Vector3(0.244, 0.596, -0.129)
 },
 "noryang_shimazu": {
+"fresh": {
+"crest_color": Color(1, 1, 0.92, 0.95),
+"glint_px": 0.0,
+"inner": Color(0.45, 0.06, 0.03, 0.97),
+"outer": Color(0.98, 0.4, 0.12, 0.95),
+"overshoot": 0.2,
+"stroke": {
+"boil": 0.025,
+"crest_break": 0.5,
+"crest_color": Color(1, 0.96, 0.85, 0.95),
+"crest_w": 0.4,
+"dissolve": 1.0,
+"step_fps": 12.0
+}
+},
 "after": 0.26,
 "blade_share": 0.7,
 "bone": "Bone_028",
@@ -88,6 +103,21 @@ enemies = {
 "tip": Vector3(0.09, 0.388, -0.021)
 },
 "silla_relief_chief": {
+"fresh": {
+"crest_color": Color(1, 1, 0.92, 0.95),
+"glint_px": 0.0,
+"inner": Color(0.2, 0.22, 0.25, 0.97),
+"outer": Color(0.76, 0.79, 0.82, 0.95),
+"overshoot": 0.2,
+"stroke": {
+"boil": 0.025,
+"crest_break": 0.5,
+"crest_color": Color(1, 0.96, 0.85, 0.95),
+"crest_w": 0.4,
+"dissolve": 1.0,
+"step_fps": 12.0
+}
+},
 "after": 0.18,
 "blade_share": 0.45,
 "bone": "RightHand",

@@ -40,9 +40,9 @@ func _solo(d: EnemyAttackData) -> EnemyAttackData:
 	return c
 
 
-## 표에는 시마즈만, 다른 대장·정예·중장은 기술만.
-func test_only_shimazu() -> void:
-	assert_array(CommanderBasic.table().rows.keys()).is_equal([&"noryang_shimazu"])
+## 표에는 시마즈·오시와케만 (12-23), 다른 대장·정예·중장은 기술만.
+func test_only_shimazu_and_oshiwake() -> void:
+	assert_array(CommanderBasic.table().rows.keys()).is_equal([&"noryang_shimazu", &"silla_relief_chief"])
 	assert_object(_boss().attack.basic).is_not_null()
 	var o: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
 	o.data = load("res://data/enemies/waegun_soldier.tres")
@@ -312,3 +312,17 @@ func test_no_swings_in_frenzy() -> void:
 	f.set_meta(BossFrenzy.META, true)
 	_landed(f, _solo(f.data.patterns[1]))
 	assert_bool(CommanderBasic.is_basic(f.attack.data)).is_false()
+
+
+## 오시와케 평타 (12-23): 부채 하나, 걸어서 피할 여유는 시마즈 부채와 같은 범위, 큰 한 방 문턱 아래, 광폭엔 평타 없음, 3D 칼 베기 동작에 맞닿는 칸이 있다.
+func test_oshiwake_basic_row() -> void:
+	var d := CommanderBasic.table().row(&"silla_relief_chief")
+	assert_int(d.swings.size()).is_equal(1)
+	var s: EnemyAttackData = d.swings[0]
+	assert_int(s.kind).is_equal(EnemyAttackData.Kind.CONE)
+	assert_float(CommanderBasicData.walk_margin(s, 393.0, d.react)).is_between(0.10, 0.25)
+	assert_float(CommanderBasicData.walk_margin(s, SLOWEST, d.react)).is_between(0.10, 0.25)
+	assert_int(d.damage_at(2)).is_less(BigHitData.get_default().min_damage)  # 지옥 값까지
+	assert_int(d.frenzy_swings).is_equal(0)
+	var l := load("res://data/live3d/silla_relief_chief.tres") as Live3DHeroData
+	assert_bool(l != null and l.clip(String(s.live_anim)).has("strike_i")).is_true()

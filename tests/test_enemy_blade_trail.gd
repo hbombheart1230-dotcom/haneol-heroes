@@ -103,8 +103,10 @@ func test_trail_only_on_attacks_without_art() -> void:
 		assert_int(arted).override_failure_message(id).is_greater(0)
 
 
-## 대장 평타는 칼끝 띠도 획도 없이 몸동작만 (12-22 메인).
-func test_no_trail_on_commander_basics() -> void:
-	var swing := (CommanderBasic.table().row(&"noryang_shimazu").swings[0]).duplicate() as EnemyAttackData
-	swing.set_meta(CommanderBasic.MARK, true)
-	assert_bool(EnemyBladeTrail.has_art(swing, null)).is_true()
+## 대장 평타는 칼끝 띠가 그린다 (12-23 메인: 12-22에 닫은 문을 다시 엶 — 평타에는 제 그림이 없다).
+func test_commander_basics_leave_the_trail_open() -> void:
+	for id: StringName in [&"noryang_shimazu", &"silla_relief_chief"]:
+		for s: EnemyAttackData in CommanderBasic.table().row(id).swings:
+			var swing := s.duplicate() as EnemyAttackData
+			swing.set_meta(CommanderBasic.MARK, true)
+			assert_bool(EnemyBladeTrail.has_art(swing, null)).override_failure_message(String(id)).is_false()
