@@ -11,6 +11,6 @@ open = 1.0
 open_time = 0.24
 out = 1.7
 fly = 0.5
-scatter_from = 1.0
+scatter_from = 0.85
 soft_px = 45.0
 outside = 0.25

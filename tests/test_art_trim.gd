@@ -222,3 +222,20 @@ func test_slam_opens_fast_then_flies() -> void:
 		assert_float(m.lift_at(0.1)).is_equal_approx(0.0, 0.01)
 		assert_float(m.lift_at(0.1 + m.fly * 0.5)).is_equal_approx(m.lift, 0.01)
 		assert_float(m.lift_at(0.1 + m.fly)).is_equal_approx(0.0, 0.01)
+
+
+## 묵포공 꼬리 휘두르기: 온 둘레가 맞으니 그림도 몸 가운데에서 판정 원까지 한 바퀴 (앞쪽 발톱만 나오던 것). 할퀴기는 그대로.
+func test_mukpo_tail_shows_the_whole_circle() -> void:
+	var fx := load("res://data/vfx/enemy/mukpo_fx.tres") as EnemyFxSet
+	var tail: EnemyAttackData = null
+	for a: EnemyAttackData in load("res://data/enemies/draw/mukpo_pool.tres").skills:
+		if a.resource_name == "tail_swipe":
+			tail = a
+	assert_float(tail.angle_degrees).is_equal(360.0)
+	var v := EnemyAttackFx.pick(tail, fx, EnemyFxSet.Slot.STRIKE)
+	assert_str(v.resource_name).is_equal("mukpo tail")
+	assert_bool(v.at_body).is_true()
+	var fit := float(EnemyAttackFx.plan(EnemyFxSet.Slot.STRIKE, tail, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)["fit"])
+	assert_float(v.fitted_size(fit * fx.boost()) * 0.5 * 0.95).is_equal_approx(tail.radius, 3.0)  # 그림 끝 = 판정 끝
+	assert_object(ArtTrim.trims(fx, tail)).is_not_null()
+	assert_object(ArtTrim.trims(fx, _move(EnemyAttackData.Kind.CONE, "앞발 할퀴기"))).is_null()

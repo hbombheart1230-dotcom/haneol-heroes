@@ -241,8 +241,8 @@ static func strike(e: Enemy) -> void:
 	if BossElementFx.burst(e, d, fx): return  # 그림 없이 엔진이 그리는 터짐 (12-23)
 	var art_under := fx != null and fx.art_under_bodies
 	var sp := plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
-	if art_under:  # 몸 아래 큰 그림: 영웅 몸이 늘 위라 판정 맞춤 크기 묶음(keep_size)을 푼다 (영웅 기술 그림처럼)
-		sp.erase("keep_size")
+	if art_under: sp.erase("keep_size")  # 몸 아래 큰 그림: 영웅 몸이 늘 위라 판정 맞춤 크기 묶음(keep_size)을 푼다 (영웅 기술 그림처럼)
+	if s and s.at_body: sp["pos"] = origin  # 온 둘레 부채꼴: 겨눈 쪽이 아니라 몸 가운데 (12-23 묵포공 꼬리)
 	if BossCallFx.is_call(d):  # 부르기 박자: 영웅 둘레가 아니라 대장 몸 둘레에 작게
 		sp = BossCallFx.plan(e.global_position, e.attack.aim_dir, _body(e))
 		s = BossCallFx.look(s)
