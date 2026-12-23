@@ -64,7 +64,7 @@ func test_live_soda_gets_embers() -> void:
 	assert_bool(e.has_meta(EmberCracks.META)).is_true()
 	assert_bool(e.has_meta(FuseArt.META)).is_true()  # 도화선 그림 (광폭 전에도 붙어 있음)
 	var rig: Node = e.get_meta(&"live3d_rig")
-	assert_object(FuseArt.find_keg(rig, FuseBlast.data_of(e).keg_art)).is_not_null()  # 통은 뼈에 붙은 3D 판
+	assert_object(FuseArt.find_keg(rig, FuseBlast.data_of(e).keg_art)).is_null()  # 등짐 통 판은 없다 (12-23 "짊어지는 게 아니고")
 	var back := e.get_node_or_null("FuseArtBack")
 	assert_object(back).is_not_null()  # 도는 통 뒤 반 바퀴 칸
 	assert_int(back.get_index()).is_less(e.sprite.get_index())  # 몸 그림보다 먼저 = 몸에 가려짐 (12-22)
