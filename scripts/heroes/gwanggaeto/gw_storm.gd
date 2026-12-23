@@ -77,22 +77,22 @@ func _process(delta: float) -> void:
 func fall(at: Vector2, left: float, big: bool, faint: bool = false) -> void:
 	var early := FALL - clampf(left, 0.0, FALL)
 	if big:
-		_big.put(_at(at), _now, early, _set(&"big"), 1.0, 0.0, 0.55)
+		_big.put(_at(at), _now, early, _pick(&"big"), 1.0, 0.0, 0.55)
 		return
 	var main := not faint and _count % MAIN_EVERY == 0
 	_count += 1
-	_bolts.put(_at(at), _now, early, _set(&"bolt"), 0.0, 1.0 if main else VfxRng.f() * 0.99, 0.24)
+	_bolts.put(_at(at), _now, early, _pick(&"bolt"), 0.0, 1.0 if main else VfxRng.f() * 0.99, 0.24)
 
 
 ## 맞은 순간: 불꽃 튐 + 가는 갈라짐 (reach = 판정 끝 px).
 func land(at: Vector2, reach: float, faint: bool = false) -> void:
-	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH), 0.0, at), _now, 0.0, _set(&"crack"), 0.0, 0.55 if faint else 0.8, 0.8)
-	_sparks.put(_at(at), _now, 0.0, _set(&"spark"), 0.7 if faint else 1.0, 0.26, 0.26)
+	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, 0.55 if faint else 0.8, 0.8)
+	_sparks.put(_at(at), _now, 0.0, _pick(&"spark"), 0.7 if faint else 1.0, 0.26, 0.26)
 
 
 ## 큰 벼락이 맞은 순간: 크게 갈라지는 땅, 솟는 흙·돌, 사방 불꽃, 땅을 기는 전기.
 func land_big(at: Vector2, reach: float) -> void:
-	_big_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 1.15, 0.0, at), _now, 0.0, _set(&"big_crack"), 1.0, 1.6, 1.6)
+	_big_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 1.15, 0.0, at), _now, 0.0, _pick(&"big_crack"), 1.0, 1.6, 1.6)
 	_stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
 	for i in 3:
 		_sparks.put(_at(at), _now, 0.0, (i + _count) % int(GwStormMesh.SETS[&"spark"]), 1.9 - 0.3 * i, 0.42, 0.42)
@@ -103,7 +103,7 @@ func land_big(at: Vector2, reach: float) -> void:
 ## 적에서 적으로 건너뛰는 사슬.
 func arc(a: Vector2, b: Vector2) -> void:
 	var d := b - a
-	_arcs.put(Transform2D(d, d.orthogonal() * -1.0, a), _now, FALL * 0.5, _set(&"arc"), 3.0, VfxRng.f(), 0.26)
+	_arcs.put(Transform2D(d, d.orthogonal() * -1.0, a), _now, FALL * 0.5, _pick(&"arc"), 3.0, VfxRng.f(), 0.26)
 
 
 ## 좌우를 뒤집어 같은 벌도 달라 보이게.
@@ -111,5 +111,5 @@ func _at(at: Vector2) -> Transform2D:
 	return Transform2D(Vector2(1.0 if VfxRng.f() < 0.5 else -1.0, 0.0), Vector2.DOWN, at)
 
 
-func _set(kind: StringName) -> int:
+func _pick(kind: StringName) -> int:
 	return VfxRng.range_i(0, int(GwStormMesh.SETS[kind]) - 1)
