@@ -1498,7 +1498,7 @@ msgid "중장 끝"
 msgstr "Captains Down"
 
 #: scripts/ui/wave_track_drawer.gd
-msgid "%d째 칸"
+msgid "%d번째 칸"
 msgstr "Step %d"
 
 #: data/runs/foe_hunt.tres
