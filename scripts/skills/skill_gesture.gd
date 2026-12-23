@@ -27,7 +27,7 @@ func move(c: SkillCaster, index: int, pos: Vector2, time: float) -> void:
 	if not c.input.is_from(SkillInput.Source.GESTURE) or c.input.index != index:
 		return
 	if c.input.state == SkillInput.State.PRESSED and _moving(c, pos, time):
-		c.input.start_no_sooner(time + c.kit.gesture_still_time)
+		c.input.start_no_sooner(time + c.kit.gesture_still_time, c.kit.gesture_still_max)
 	c.input.update(time)
 	if c.input.state == SkillInput.State.PRESSED and pos.distance_to(origin) > slop(c, time):
 		c.input.reset()
