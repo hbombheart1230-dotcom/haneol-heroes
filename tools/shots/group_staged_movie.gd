@@ -82,10 +82,13 @@ func _segment(name: String, secs: float, floor_k: float) -> void:
 	var dist_n := 0
 	var starts := 0
 	var peak := 0
+	var near_sum := 0  # 큰 예고 동안 영웅 110px 안 졸병 수 (틱마다 더함)
+	var nearest_sum := 0.0
 	for i in int(secs * 60.0):
 		await _step(floor_k)
 		var big := BossHush.big_tell(boss)
 		var now_tells := 0
+		var nearest := 999.0
 		for o in get_nodes_in_group(Enemy.GROUP):
 			var e := o as Enemy
 			if e == null or e == boss or e.attack == null or e.data == null or e.data.is_boss or e.data.is_elite or e.data.boss_feel:
@@ -100,10 +103,15 @@ func _segment(name: String, secs: float, floor_k: float) -> void:
 			else:
 				_telling.erase(id)
 			if big:
-				dist_sum += e.global_position.distance_to(player.global_position)
+				var dd := e.global_position.distance_to(player.global_position)
+				dist_sum += dd
 				dist_n += 1
+				near_sum += int(dd < 110.0)
+				nearest = minf(nearest, dd)
 		if big:
 			big_ticks += 1
 			peak = maxi(peak, now_tells)
-	print("[staged] %s ends at %.2fs: big_tell %.1fs trash_dist_avg %.0f trash_tell_starts %d trash_tells_peak %d boss_strikes %d" % [name, _f / 60.0,
-		big_ticks / 60.0, dist_sum / maxf(dist_n, 1), starts, peak, boss.attack.strikes if boss.attack else -1])
+			nearest_sum += nearest
+	print("[staged] %s ends at %.2fs: big_tell %.1fs trash_dist_avg %.0f nearest_avg %.0f within110_avg %.2f trash_tell_starts %d trash_tells_peak %d boss_strikes %d" % [name, _f / 60.0,
+		big_ticks / 60.0, dist_sum / maxf(dist_n, 1), nearest_sum / maxf(big_ticks, 1), float(near_sum) / maxf(big_ticks, 1), starts, peak,
+		boss.attack.strikes if boss.attack else -1])

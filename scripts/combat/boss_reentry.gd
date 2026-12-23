@@ -37,7 +37,8 @@ static func handles(e: Enemy, d: BossReentryData = null) -> bool:
 	d = d if d else data()
 	if d == null or not d.enabled or e == null or e.data == null or not e.data.is_boss or BossFrame.of(e) == null:
 		return false
-	return FixedGiant.of(e) == null and not (String(e.data.id) in d.skip_ids)
+	var giant := e.data.boss_feel != null and e.data.boss_feel.fixed_giant != null  # 자료로 본다 (붙이기 전에도 같게)
+	return not giant and FixedGiant.of(e) == null and not (String(e.data.id) in d.skip_ids)
 
 
 ## 빠져서 노려보는 중 (물러나는 내닫기 포함).

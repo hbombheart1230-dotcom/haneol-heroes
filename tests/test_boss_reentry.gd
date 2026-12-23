@@ -69,11 +69,12 @@ func test_handles_all_but_fixed_giants() -> void:
 		assert_bool(BossFrame.of(b) != null).override_failure_message(sid + " 틀").is_true()
 		if not BossReentry.handles(b):
 			out.append(sid)
-			assert_bool(FixedGiant.of(b) != null).override_failure_message(sid + " 빠진 까닭").is_true()
+			assert_bool(b.data.boss_feel.fixed_giant != null).override_failure_message(sid + " 빠진 까닭").is_true()
 		b.remove_from_group(Enemy.BOSS_GROUP)
 		b.queue_free()
 	print("[reentry] 빠진 대장: ", out)
-	assert_int(out.size()).is_less_equal(4)
+	assert_array(out).contains(["myeongnyang_1597"])  # 구루시마: 못 걷는 거인
+	assert_int(out.size()).is_between(1, 3)
 	var skip := DATA.duplicate() as BossReentryData
 	skip.skip_ids = PackedStringArray([String(_boss("noryang_1598").data.id)])
 	assert_bool(BossReentry.handles(_boss("noryang_1598"), skip)).is_false()
