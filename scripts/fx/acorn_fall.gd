@@ -73,6 +73,7 @@ var nuts: Array[Nut] = []
 var _t := 0.0
 var _left := 0.0  # 아직 안 쓴 시간 (고정 걸음)
 var _dropping := false
+var _lean := VfxRng.f() * TAU  # 획마다 다른 휨
 var _due := 0.0  # 지난번에 본 터지기까지 남은 시간
 var _hit_t := INF
 var _radius := 70.0
@@ -124,6 +125,7 @@ func _layer(n: int) -> MultiMeshInstance2D:
 func drop(left: float) -> void:
 	_dropping = true
 	_due = left
+	_left = 0.0
 	for i in d.small_count + 1:
 		var u := Nut.new()
 		u.big = i == 0
@@ -230,14 +232,21 @@ func _draw() -> void:
 	var k := _hit_t / d.hit_time
 	if k < 1.0:
 		var go := 1.0 - pow(1.0 - k, 3.0)
-		for lay: Array in [[1.0, d.ink], [0.38, d.flash]]:
-			for i in d.splash:
-				var s := (i + 0.5) / d.splash
-				var ang := lerpf(-PI * 0.97, PI * 0.03, s) + 0.12 * sin(i * 5.1)  # 위쪽 반으로 (바닥에 눌린 부채)
-				var way := Vector2(cos(ang), sin(ang) * 0.5)
-				var far := _radius * (1.15 + 0.5 * absf(sin(i * 2.7)))
-				var a := way * far * lerpf(0.25, go, clampf(k * 1.6, 0.0, 1.0)) + Vector2(0.0, 14.0)
-				var b := way * far * (0.3 + go) + Vector2(0.0, 14.0)
-				var w: float = d.hit_width * float(lay[0]) * (1.0 - k * k) * (0.7 + 0.5 * absf(sin(i * 1.9)))
-				_brush.ribbon(PackedVector2Array([a, a.lerp(b, 0.35), b]), PackedFloat32Array([w * 0.35, w, 0.0]), PackedColorArray([lay[1], lay[1], lay[1]]))
+		var w0 := d.hit_width * (1.0 - k * k)
+		for lay: Array in [[1.0, d.ink], [0.36, d.flash]]:
+			var pts := PackedVector2Array()  # 도토리 앞쪽 바닥을 쓸고 나가는 굵은 한 획
+			var wide := PackedFloat32Array()
+			var col := PackedColorArray()
+			for i in 15:
+				var s := i / 14.0
+				var r := _radius * lerpf(0.8, 1.75, go) * (1.0 + 0.12 * sin(s * 7.0 + _lean))
+				pts.append(Vector2.from_angle(lerpf(PI * 1.06, -0.06 * PI, s)) * Vector2(r, r * 0.52) + Vector2(0.0, 12.0))
+				wide.append(w0 * float(lay[0]) * pow(sin(PI * lerpf(0.02, 0.98, s)), 0.8))
+				col.append(lay[1])
+			_brush.ribbon(pts, wide, col)
+			for i in d.splash:  # 튀어 오른 흙먹 몇 점
+				var ang := lerpf(-0.94, -0.06, (i + 0.5) / d.splash) * PI + 0.1 * sin(i * 5.1 + _lean)
+				var way := Vector2(cos(ang), sin(ang) * 0.75)
+				var a := way * _radius * lerpf(1.0, 2.1 + 0.5 * sin(i * 2.7), go)
+				_brush.ribbon(PackedVector2Array([a, a + way * 20.0, a + way * 54.0 * (1.0 - k * 0.6)]), PackedFloat32Array([w0 * 0.12, w0 * 0.5 * float(lay[0]), 0.0]), PackedColorArray([lay[1], lay[1], lay[1]]))
 	_brush.flush(self)

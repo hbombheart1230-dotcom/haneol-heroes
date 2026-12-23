@@ -9,6 +9,7 @@ const DATA := preload("res://data/combat/pilsal_paper.tres")
 const SHADER := preload("res://shaders/fold_paper.gdshader")
 const STATIONS := 19
 const CROSS := 5
+const SETTLE := 0.7  ## 닿은 뒤 이만큼이면 잠잠하다
 const LATE_SLAM := 0.05  ## 셈보다 먼저 치면 이만큼에 마저 내리친다
 
 enum Phase { COME, SHUT, LEAVE }
@@ -26,6 +27,8 @@ var _covering := false
 var _bend := PackedFloat32Array()  # 폭마다 굽음
 var _bend_v := PackedFloat32Array()
 var _was := PackedFloat32Array()
+var _at: Array[PackedVector2Array] = []  # 장 × 폭: 자리 · 면의 각 (_bake)
+var _ang: Array[PackedFloat32Array] = []
 var _face: Node2D
 var _shade: Node2D
 var _brush := BrushRibbons.new()
@@ -120,8 +123,30 @@ func _process(delta: float) -> void:
 				phase = Phase.LEAVE
 				_after = 0.0
 	_flex(delta)
-	for c in get_children():
-		(c as CanvasItem).queue_redraw()
+	if _bake():
+		for c in get_children():
+			(c as CanvasItem).queue_redraw()
+
+
+## 움직이는 폭만 자리를 새로 셈한다 (닿고 잠잠해진 폭은 그대로 둔다). 바뀐 것이 있으면 true.
+func _bake() -> bool:
+	var n := d.lands.size()
+	_at.resize(3 * n)
+	_ang.resize(3 * n)
+	var moved := false
+	for i in n:
+		var rest := phase != Phase.LEAVE and _t > d.lands[i] * _lock + SETTLE
+		if not _shown(i) or (rest and not _at[i].is_empty()):
+			continue
+		moved = true
+		for side in 3:
+			var at := PackedVector2Array()
+			var ang := PackedFloat32Array()
+			for m in STATIONS:
+				rib(side, i, m * 2.0 / (STATIONS - 1) - 1.0, at, ang)
+			_at[side * n + i] = at
+			_ang[side * n + i] = ang
+	return moved
 
 
 ## 폭 i가 넘어간 각 (0 = 바깥쪽 바닥에 누움, PI = 줄 쪽으로 넘어와 누움). t = 굳은 뒤 (초).
@@ -222,10 +247,10 @@ func _draw_face() -> void:
 		for i in d.lands.size():
 			if not _shown(i):
 				continue
-			var at := PackedVector2Array()
-			var ang := PackedFloat32Array()
-			for m in STATIONS:
-				rib(side, i, m * 2.0 / (STATIONS - 1) - 1.0, at, ang)
+			var at := _at[side * d.lands.size() + i]
+			var ang := _ang[side * d.lands.size() + i]
+			if at.is_empty():
+				continue
 			var base := pts.size()
 			for m in STATIONS:
 				for j in n:
@@ -265,7 +290,7 @@ func _draw_shade() -> void:
 	_brush.flush(_shade)
 
 
-## 종이에 그려진 먹 넝쿨 (종이와 함께 휜다) · 접힌 끝의 먹 테 · 치는 순간 줄에서 바깥으로 튀는 짧은 획.
+## 종이에 그려진 먹 넝쿨 (종이와 함께 휜다) · 접힌 끝의 먹 테.
 func _draw_ink(c: CanvasItem) -> void:
 	_brush.clear()
 	var n := CROSS + 1
@@ -273,10 +298,9 @@ func _draw_ink(c: CanvasItem) -> void:
 		for i in d.lands.size():
 			if not _shown(i):
 				continue
-			var at := PackedVector2Array()
-			var ang := PackedFloat32Array()
-			for m in STATIONS:
-				rib(side, i, m * 2.0 / (STATIONS - 1) - 1.0, at, ang)
+			var at := _at[side * d.lands.size() + i]
+			if at.is_empty():
+				continue
 			_vine(at, side + i)
 			for lay: Array in [[6.0, d.ink], [2.4, d.gold]]:
 				var line := PackedVector2Array()
@@ -287,8 +311,6 @@ func _draw_ink(c: CanvasItem) -> void:
 					wide.append(lay[0])
 					col.append(lay[1])
 				_brush.ribbon(line, wide, col)
-		if phase == Phase.SHUT and _after < 0.26:
-			_burst(side)
 	_brush.flush(c)
 
 
@@ -305,8 +327,8 @@ func _vine(at: PackedVector2Array, turn_of: int) -> void:
 	var line := PackedVector2Array()
 	var wide := PackedFloat32Array()
 	var col := PackedColorArray()
-	for i in 37:
-		var s := i / 36.0
+	for i in 73:
+		var s := i / 72.0
 		line.append(_on(at, s, 0.5 + 0.2 * sin(s * 27.0 + turn_of * 1.7)))
 		wide.append(7.0 + 3.0 * sin(s * 41.0))
 		col.append(Color(d.ink, 0.85))
@@ -320,15 +342,3 @@ func _vine(at: PackedVector2Array, turn_of: int) -> void:
 			var dr := way * (0.3 - 0.08 * absf(blade - 1))
 			_brush.ribbon(PackedVector2Array([_on(at, s, r), _on(at, s + ds * 0.6, r + dr * 0.55), _on(at, s + ds, r + dr)]),
 				PackedFloat32Array([4.0, 22.0, 0.0]), PackedColorArray([Color(d.ink, 0.8), Color(d.ink, 0.72), Color(d.ink, 0.6)]))
-
-
-## 종이가 바닥을 친 자리: 줄 안쪽(위험한 쪽)에서 비껴 튀는 짧은 먹 획.
-func _burst(side: int) -> void:
-	var k := _after / 0.26
-	var out := out_of(side)
-	for i in 16:
-		var s := (i - 7.5) / 7.5
-		var at := s * 420.0 if side == 2 else (s + 1.0) * 420.0 - d.length * 0.5
-		var root := line_of(side) + along_of(side) * at + out * (14.0 + 70.0 * sqrt(k) * (0.5 + 0.5 * absf(sin(i * 2.3))))
-		var way := (out + along_of(side) * signf(s) * 0.7).normalized()
-		_brush.ribbon(PackedVector2Array([root, root + way * 26.0, root + way * 58.0 * (1.0 - k * 0.5)]), PackedFloat32Array([2.0, 13.0 * (1.0 - k), 0.0]), PackedColorArray([d.ink, d.ink, d.ink]))

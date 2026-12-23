@@ -26,9 +26,9 @@ extends Resource
 @export var fade: float = 0.35
 ## 떨어질 때 뒤에 끌리는 획의 길이(px). 닿는 순간 튀는 획: 시간(초) · 굵기(px) · 수 · 색.
 @export var streak: float = 190.0
-@export var hit_time: float = 0.26
-@export var hit_width: float = 34.0
-@export var splash: int = 9
+@export var hit_time: float = 0.3
+@export var hit_width: float = 46.0
+@export var splash: int = 6
 @export var ink: Color = Color(0.07, 0.055, 0.04)
 @export var flash: Color = Color(1.0, 0.93, 0.72)
 @export var shake: float = 0.28
