@@ -68,8 +68,8 @@ func test_waki_new_art_5_to_10() -> void:
 	assert_bool(e.art_swap[load("res://assets/vfx/enemy/waki/flag_burst.png")].paint_out).is_true()
 	assert_bool(e.art_swap[load("res://assets/vfx/enemy/waki/hook_snap.png")].paint_out).is_false()
 	for s in [e.ring, e.gather, e.pull, e.slam]:  # 바람 줄·띠는 wind_band 한 장
-		assert_str(s.body_tex.resource_path).ends_with("wind/wind_band.png")
-	assert_str(e.ring.cut_tex.resource_path).ends_with("wind/wind_band.png")
+		assert_str(s.body_tex.resource_path).ends_with("wind/wind_band_c.png")
+	assert_str(e.ring.cut_tex.resource_path).ends_with("wind/wind_band_c.png")
 
 
 ## 점검표 잴 몫: 덮음 ≤ 0.40, 먹(밝기 < 0.25) ≥ 25%, 빛(≥ 0.6) 3~15%, 보라·빨강 3% 미만.

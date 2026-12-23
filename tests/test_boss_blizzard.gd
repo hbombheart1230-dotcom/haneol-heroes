@@ -44,7 +44,7 @@ func test_new_art_swapped_same_size() -> void:
 	# 갈고리 당기기 띠 = 아틀라스 조각 열쇠
 	var band := (fx.strike[EnemyAttackData.Kind.PULL] as SkillVfxData)
 	var b := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, band)
-	assert_object(b.strip).is_same(_tex("murongxi_hero/blizzard/hook_blizzard"))
+	assert_object(b.strip).is_same(_tex("murongxi_hero/blizzard/hook_blizzard_band"))
 	assert_float(b.strip_width).is_equal(band.strip_width)
 
 
