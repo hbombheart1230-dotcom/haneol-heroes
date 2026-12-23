@@ -32,6 +32,14 @@ const FROM := -640.0  # 밀려오기 시작하는 데 (줄 기준)
 const SLAM := 0.12  # 치는 순간 남은 길을 덮치는 시간
 const CREPT := 0.62  # 치기 전까지 온 몫
 
+const CREST_W := 105.0  # 눈사태 앞머리 물마루의 먹 폭
+const CLODS := 22  # 앞머리에서 튀는 눈덩이
+const BEHIND_FADE := 0.55  # 지나간 자리의 획은 옅게
+
+var _crest: ElementStrokeFx  # 앞머리 거친 획 (눈사태만)
+var _clods: Node2D
+var _front := Vector2.ZERO  # 줄 위 가운데 (밀려오기 전 자리 기준)
+var _along := Vector2.RIGHT
 var _slide := Vector2.ZERO  # 처음 비켜 있는 만큼
 var _t := 0.0
 var _creep := 0.0  # 치기까지 밀려오는 시간 (0 = 이미 침)
@@ -115,8 +123,44 @@ static func _make(e: Enemy, f: BossFrameData, wait: float) -> PilsalShapeFx:
 		fx.delay = float(s["late"])
 		if not d.whole_fade:
 			(fx.material as ShaderMaterial).set_shader_parameter("noise_uv", StrokeReveal.data().noise_uv * 2.0)  # 큰 획: 갉는 결이 뭉툭하지 않게
+		if f.pilsal_blow_creep and float(s["late"]) > 0.0:
+			fx.self_modulate.a = BEHIND_FADE
 		ElementDustFx.along(v, d, fx, tier)
+	if f.pilsal_blow_creep and f.pilsal_range_kind == PilsalRange.Kind.HALF:
+		v._add_crest(d, e.get_meta(PilsalRange.CENTER), dir, PilsalRange.exit_of(e))
 	return v
+
+
+## 눈사태 앞머리 (메인 12-23 '가장 밋밋'): 흰 물마루 같은 거친 획 하나와 그 앞뒤로 구르는 눈덩이 (붓점, _draw_clods). 줄을 넘지 않는다.
+func _add_crest(d: ElementStrokeData, c: Vector2, dir: Vector2, exit: float) -> void:
+	_along = dir.orthogonal()
+	_front = c + dir * exit
+	var w := CREST_W / INK_K
+	_crest = ElementStrokeFx.band(self, d, Vector2.ZERO, _along, LONG, w)
+	if _crest:
+		_crest.position = _front - dir * (CREST_W * 0.5 + 14.0) + _along * LONG * 0.5 - _along.orthogonal() * w * (0.5 - INK_MID)
+		_crest.twist_amp = 16.0
+		_crest.turns_k = 5.0  # 물마루처럼 울퉁불퉁
+		_crest.self_modulate = Color(1.25, 1.25, 1.25)
+	_clods = Node2D.new()  # 획들 위에
+	_clods.draw.connect(_draw_clods)
+	add_child(_clods)
+
+
+func _draw_clods() -> void:
+	var fade := 1.0 if _creep > 0.0 else clampf(1.0 - _t / 0.7, 0.0, 1.0)
+	var back := -_slide.normalized()  # 밀려가는 쪽
+	for i in CLODS:
+		var u := fposmod(sin(i * 12.9898) * 43758.5453, 1.0)
+		var v := fposmod(sin(i * 78.233) * 24634.6345, 1.0)
+		var beat := fposmod(_t * (1.6 + v) + u, 1.0)  # 튀어 올랐다 떨어지기를 되풀이
+		var at := _front + _along * lerpf(-620.0, 620.0, (i + u) / CLODS) - back * (18.0 + 95.0 * v * (1.0 - beat))
+		var r := lerpf(13.0, 34.0, v) * (0.75 + 0.5 * sin(PI * beat))
+		var up := Vector2(0, -46.0 * sin(PI * beat))
+		_clods.draw_set_transform(at + up, TAU * (u + _t * (0.4 + v)), Vector2.ONE)
+		_clods.draw_texture_rect(InkPaint.DOT, Rect2(-r * 1.15, -r * 1.15, r * 2.3, r * 2.3), false, Color(0.42, 0.55, 0.66, 0.7 * fade))
+		_clods.draw_texture_rect(InkPaint.DOT, Rect2(-r, -r, r * 2.0, r * 2.0), false, Color(1, 1, 1, fade))
+	_clods.draw_set_transform(Vector2.ZERO)
 
 
 ## 획들의 길 (순수, 시험용): [{a 시작, aim, w 먹 폭, bow 휨, late 늦음}]. 먹은 위험한 곳을 넘지 않는다.
@@ -163,5 +207,7 @@ func _process(delta: float) -> void:
 		var k := clampf(_t / SLAM, 0.0, 1.0)
 		_at = lerpf(_slam_from, 1.0, 1.0 - (1.0 - k) * (1.0 - k))
 	position = _slide * (1.0 - _at)
-	if get_child_count() == 0:  # 획이 다 말랐다
+	if _clods:
+		_clods.queue_redraw()
+	if get_child_count() <= int(_clods != null):  # 획이 다 말랐다
 		queue_free()

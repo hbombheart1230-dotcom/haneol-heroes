@@ -146,6 +146,12 @@ func _draw_top() -> void:
 				var to := at + Vector2((26.0 if (i + j) % 2 == 0 else -30.0), THICK * 0.3) * clampf(k * 4.0 - j, 0.0, 1.0)
 				InkPaint.along(_top, InkPaint.STROKE, at, to, 26.0 - 4.0 * j, INK, 0.1)
 				InkPaint.along(_top, InkPaint.STROKE, at + Vector2(5, 0), to + Vector2(5, 0), 7.0, SNOW, 0.1)
+				if j == 1 or j == 2:  # 가지: 얼음 금은 갈라지며 번진다
+					var side := 1.0 if (i + j) % 2 == 0 else -1.0
+					var tip := to + Vector2(side * (46.0 + 14.0 * j), 26.0 - 16.0 * (j - 1)) * clampf(k * 4.0 - j, 0.0, 1.0)
+					InkPaint.along(_top, InkPaint.STROKE, to, tip, 13.0, INK, 0.1)
+					InkPaint.along(_top, InkPaint.STROKE, to + Vector2(3, 0), tip + Vector2(3, 0), 4.0, SNOW, 0.1)
+					InkPaint.along(_top, InkPaint.STROKE, to.lerp(tip, 0.55), to.lerp(tip, 0.55) + Vector2(side * 12.0, 30.0) * clampf(k * 4.0 - j, 0.0, 1.0), 8.0, INK, 0.1)
 				at = to
 	var age := _t - _cry
 	if age < CRY and _fall <= 0.0:

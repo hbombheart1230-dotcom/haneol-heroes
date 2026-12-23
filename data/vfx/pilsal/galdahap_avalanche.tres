@@ -12,6 +12,7 @@ tint = Color(1, 1, 1, 1)
 tail_w = 0.95
 tip_w = 0.95
 under_bodies = true
+whole_fade = true
 grow = 1.0
 tex_end = 0.92
 twist_turns = 0.5
