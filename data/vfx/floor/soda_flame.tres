@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BandPieceData" format=3]
+
+; 소다 불길 바닥의 획 (12-23): 시마즈 돌진의 불 획 그림 그대로 (제 색 = body 알파 0). 짙은 속이 주황 바닥에서 또렷하다.
+[ext_resource type="Script" path="res://scripts/data/band_piece_data.gd" id="1_p"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/rush_band.png" id="t"]
+
+[resource]
+script = ExtResource("1_p")
+tex = ExtResource("t")
+crop = Rect2(0.03, 0.04, 0.96, 0.93)
+body = Color(0, 0, 0, 0)

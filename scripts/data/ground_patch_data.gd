@@ -18,3 +18,16 @@ extends Resource
 ## 피격 무적·밀쳐내기 없이 (서 있으면 계속 닳는다). 내닫기 중엔 안 걸림. 사용자 2026-12-02 "독은 풀고" (초충도 어려움·지옥).
 @export var hurt_frac: float = 0.0
 @export var hurt_every: float = 0.5
+@export_group("불길 획 (12-23 소다)")
+## 켜면 물든 원과 둘레 고리 대신 땅에 누운 불길 붓 획 몇: 획의 두 끝이 판정 원의 끝이라 고리 없이도 자리가 보인다. null = 예전 원.
+@export var flame_piece: BandPieceData
+@export var flame_stroke: ElementStrokeData
+## 획마다 (가운데에서 위아래 자리, 길이 = 그 높이에서 원 폭의 몫) — 반지름 1 기준.
+@export var flame_rows: PackedVector2Array = PackedVector2Array()
+## 굵기·휨 (반지름의 몫), 늦게 나오는 초 (터짐이 먼저 보이게), 일렁임 세기.
+@export var flame_width: float = 0.42
+@export var flame_bend: float = 0.12
+@export var flame_delay: float = 0.2
+@export var flame_boil: float = 0.05
+## 획마다 가운데를 축으로 돌림(°) ± (가로줄처럼 쌓이지 않게; 원의 현이라 돌려도 원 안).
+@export var flame_turn: float = 16.0

@@ -113,12 +113,17 @@ static func stroke(piece: BandPieceData, source: Enemy, pos: Vector2, dir: Vecto
 	var fx := ElementStrokeFx.band(f.fx, r.lane if lane else r.square, l["a"], l["aim"], l["len"], float(l["w"]) * r.width_k(tier))
 	if not lane:  # 살짝 휜 획 (양옆 띠는 서로 거울)
 		fx.twist_amp = float(l["bend"])
+	dress(fx, piece)
+	return fx
+
+
+## 획에 이 조각의 붓(자른 자리)과 세 색을 입힌다 (띠·장판 공용).
+static func dress(fx: ElementStrokeFx, piece: BandPieceData) -> void:
 	fx.tex = piece.tex
 	fx.uv = piece.uv()
 	fx.colour(piece.body, piece.rim, piece.light)
 	if piece.flip:  # 꼬리부터 마르게
 		(fx.material as ShaderMaterial).set_shader_parameter("axis", Vector2.LEFT)
-	return fx
 
 
 ## 획의 길 (순수, 시험용): {a 시작, aim 방향, len, w} — 긴 쪽을 따라, from(쏜 적)에 가까운 끝에서.

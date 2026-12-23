@@ -36,7 +36,37 @@ static func lay(parent: Node, d: GroundPatchData, at: Vector2, p: Player, src: O
 	parent.move_child(g, 0)  # 몸 아래: 같은 z에서 먼저 그린다 (z -1이면 전장 바닥 Arena 밑에 깔려 안 보인다)
 	g.global_position = at
 	g.add_to_group(GROUP)
+	if d.flame_piece and d.flame_stroke:
+		g._light()
 	return g
+
+
+## 획 자리 (순수, 시험용): [{a, aim, len}] — 원의 가로 현을 번갈아 오가며, 두 끝이 원 안.
+static func rows(radius: float, spec: PackedVector2Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i in spec.size():
+		var y := spec[i].x * radius
+		var half := sqrt(maxf(radius * radius - y * y, 1.0))
+		var side := 1.0 if i % 2 == 0 else -1.0
+		out.append({"a": Vector2(-half * side, y), "aim": Vector2(side, 0.0), "len": half * 2.0 * spec[i].y})
+	return out
+
+
+## 불길 획을 깐다 (겉모습만): 장판이 사라질 때까지 머물고 마른다.
+func _light() -> void:
+	var s := data.flame_stroke.duplicate() as ElementStrokeData
+	s.hold = maxf(data.duration - data.flame_delay - s.draw_on - s.dry, 0.0)
+	for r in rows(data.radius, data.flame_rows):
+		var turn := deg_to_rad(VfxRng.range_f(-data.flame_turn, data.flame_turn))
+		var fx := ElementStrokeFx.band(self, s, global_position + (r["a"] as Vector2).rotated(turn), (r["aim"] as Vector2).rotated(turn), r["len"],
+			data.radius * data.flame_width)
+		if fx == null:
+			continue
+		fx.twist_amp = data.radius * data.flame_bend * (r["aim"] as Vector2).x
+		fx.delay = data.flame_delay
+		BandMarkFx.dress(fx, data.flame_piece)
+		(fx.material as ShaderMaterial).set_shader_parameter("boil", data.flame_boil)
+		(fx.material as ShaderMaterial).set_shader_parameter("step_fps", 9.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -56,6 +86,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if data.flame_piece:
+		return
 	var k := clampf((data.duration - _age) / maxf(data.fade, 0.001), 0.0, 1.0)
 	var st := InkUiStyle.default()
 	InkPaint.wash(self, Vector2.ZERO, data.radius, Color(data.color, data.alpha * k * st.wash_alpha_mult))
