@@ -15,8 +15,16 @@ const LEVELS := [1, 2, 3]
 
 class ScreenCtrl extends TouchController:
 	var view := Vector2(720, 1280)
+	## 누를 때 감도 표가 넣은 값 위에 덮을 견주기 값 (표는 const라 컴파일 때 값이 굳어 표를 바꿔서는 안 먹는다).
+	var after_down := {}
 	func viewport_size() -> Vector2:
 		return view
+	func _on_down(index: int, raw: Vector2, time: float) -> bool:
+		var used := super(index, raw, time)
+		for k: String in after_down:
+			if k in touch_input:
+				touch_input.set(k, after_down[k])
+		return used
 
 
 var caster: SkillCaster
@@ -24,7 +32,6 @@ var ctrl: ScreenCtrl
 var _old_path := ""
 var _keep: Array = []
 var _sets := {}
-var _sense := {}  # 감도 표의 처음 값
 ## HH_TOUCH_SEED: 값을 고를 때 안 쓴 손짓으로 다시 재기.
 var _seed := int(OS.get_environment("HH_TOUCH_SEED"))
 
@@ -50,13 +57,9 @@ func before_test() -> void:
 	ctrl = auto_free(ScreenCtrl.new())  # 나무에 안 넣음 (설정 파일 안 읽음). player 없음 = 내닫기 판정만 센다
 	ctrl.skill_caster = caster
 	_keep = get_children()
-	for k: StringName in [&"rest_speed_scale", &"regrip_speed_scale"]:
-		_sense[k] = InputSensitivity.DATA.get(k)
 
 
 func after_test() -> void:
-	for k: StringName in _sense:
-		InputSensitivity.DATA.set(k, _sense[k])
 	GameSettings.settings_path = _old_path
 	InputSensitivity.pin_normal()
 
@@ -68,10 +71,7 @@ func _use_set(line: String) -> void:
 	for kv in line.split("..", false):
 		if "-" in kv:
 			_sets[kv.get_slice("-", 0)] = float(kv.get_slice("-", 1))
-	for k: StringName in [&"rest_speed_scale", &"regrip_speed_scale"]:  # 아주 민감 칸만: rest3-0.85, regrip3-1.1
-		var row: PackedFloat32Array = _sense[k].duplicate()
-		row[3] = _sets.get(String(k).get_slice("_", 0) + "3", row[3])
-		InputSensitivity.DATA.set(k, row)
+	ctrl.after_down = _sets
 	ctrl.move_data = DATA.duplicate()
 	_poke(ctrl.move_data)
 
@@ -89,7 +89,6 @@ func _reset() -> void:
 			c.free()
 	ctrl.touch_input = TouchMoveInput.new()
 	ctrl.touch_input.apply(ctrl.move_data)
-	_poke(ctrl.touch_input)
 	ctrl.last_flick_time = -INF
 	if ctrl.has_method(&"note_frame"):
 		ctrl.call(&"note_frame", -INF)
