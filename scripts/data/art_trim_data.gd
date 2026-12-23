@@ -19,7 +19,7 @@ extends Resource
 ## 이 기술은 같은 그림이 몸에서 바깥으로 밀려 나가며 흩어진다 (칼 베기와 구별되게). 부채꼴이면 그쪽으로, 온 둘레면 사방으로.
 @export var push_moves: PackedStringArray = PackedStringArray()
 ## 처음 크기 (공격 자리를 가운데로 한 배율) → push_time초에 제 크기 → 흩어지며 push_out배까지 push_fly초.
-@export var push_from: float = 0.55
-@export var push_time: float = 0.16
-@export var push_out: float = 1.3
-@export var push_fly: float = 0.6
+@export var push_from: float = 0.3
+@export var push_time: float = 0.3
+@export var push_out: float = 1.6
+@export var push_fly: float = 0.5

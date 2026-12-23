@@ -60,8 +60,8 @@ static func _push(dec: VfxDecals, t: ArtTrimData, at: Vector2, on_push: bool) ->
 	var grow := func(k: float) -> void: dec.transform = about(at, k)
 	grow.call(t.push_from)
 	var tw := dec.create_tween()
-	tw.tween_method(grow, t.push_from, 1.0, t.push_time).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	tw.tween_method(grow, 1.0, t.push_out, t.push_fly).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_method(grow, t.push_from, 1.0, t.push_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_method(grow, 1.0, t.push_out, t.push_fly)  # 멈추지 않고 계속
 	dec.set_meta(TWEEN, tw)
 
 
