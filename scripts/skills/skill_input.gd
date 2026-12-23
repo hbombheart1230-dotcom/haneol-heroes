@@ -45,6 +45,17 @@ func consume() -> void:
 		state = State.CONSUMED
 
 
+## [누른 시각, 시작 시간]: 닿음이 잠깐 끊긴 누름을 이을 때 (SkillGesture.resume).
+func press_state() -> Array:
+	return [_press_time, _threshold]
+
+
+func resume(s: Array) -> void:
+	if state == State.PRESSED:
+		_press_time = s[0]
+		_threshold = s[1]
+
+
 ## 아직 판정 중이면 모으기 시작을 빨라야 at으로 미룬다 (손가락이 움직이는 동안은 모으기가 아니다). 누른 시각은 그대로.
 func start_no_sooner(at: float) -> void:
 	if state == State.PRESSED:

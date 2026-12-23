@@ -115,7 +115,10 @@ func _on_down(index: int, raw: Vector2, time: float) -> bool:
 	if not touch_input.touch_down(index, pos, time):
 		return false
 	if gestures_enabled and skill_caster:
-		skill_caster.gesture_down(index, pos, time)
+		if touch_input.bridged:
+			skill_caster.gesture.resume(skill_caster, index, pos, time)  # 닿음이 잠깐 끊겼을 뿐: 누른 시각부터 이어 센다
+		else:
+			skill_caster.gesture_down(index, pos, time)
 	return true
 
 

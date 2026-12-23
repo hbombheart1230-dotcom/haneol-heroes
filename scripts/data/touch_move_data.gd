@@ -20,6 +20,8 @@ extends Resource
 @export var walk_push_radius: float = 0.0
 ## 튕기기를 시작점부터 잰다 (FlickOnset). 끄면 예전 0.1초 창.
 @export var onset_judge: bool = false
+## 닿음이 이 시간(초) 안으로 끊겼다 이어지면 같은 손짓으로 본다 (TouchMoveInput.bridge_time). 0이면 끔.
+@export var bridge_time: float = 0.0
 ## 손짓(제자리 꾹)으로 모으는 중 세게 튕기면 모으기를 버리고 내닫기 (2026-11-24 결정). 끄면(기본, 사용자 2026-11-30 시험판 5:
 ## "모으기가 시작된 뒤에는 손가락이 움직여도 떼기 전까지 조준, 취소 안 됨") 튕겨도 조준만, 기기가 터치를 취소해도 손 떼기처럼 발동.
 @export var charge_flick_dashes: bool = false

@@ -10,6 +10,8 @@ var origin: Vector2 = Vector2.ZERO
 var last_tap: float = -INF
 ## 판정 중 최근 자리 [시각, 자리] (gesture_still_time보다 오래된 것은 하나만).
 var _trail: Array = []
+## 마지막 뗌이 판정 중 누름이었으면 그 [누른 시각, 시작 시간] (resume).
+var _cut: Array = []
 
 
 func down(c: SkillCaster, index: int, pos: Vector2, time: float) -> bool:
@@ -21,6 +23,15 @@ func down(c: SkillCaster, index: int, pos: Vector2, time: float) -> bool:
 	origin = pos
 	_trail = [[time, pos]]
 	return true
+
+
+## 끊겼다 이어진 닿음 (TouchMoveInput.bridged): 판정 중이던 누름이면 처음 누른 시각부터 이어 센다. 이미 이동이던 손짓이면 걷기만 잇는다.
+func resume(c: SkillCaster, index: int, pos: Vector2, time: float) -> void:
+	var cut := _cut
+	var from := origin
+	if not cut.is_empty() and down(c, index, pos, time):
+		c.input.resume(cut)
+		origin = from
 
 
 func move(c: SkillCaster, index: int, pos: Vector2, time: float) -> void:
@@ -73,11 +84,13 @@ static func pending(c: SkillCaster, index: int) -> bool:
 
 
 func up(c: SkillCaster, index: int, time: float) -> SkillCaster.Slot:
+	_cut = []
 	if not c.input.is_from(SkillInput.Source.GESTURE) or c.input.index != index:
 		return SkillCaster.Slot.NONE
 	c.input.update(time)
 	if c.input.state == SkillInput.State.PRESSED:
 		last_tap = time
+		_cut = c.input.press_state()
 	elif c.input.state == SkillInput.State.CHARGING and too_short(c, time):
 		c.input.reset()  # 첫 마디 전에 뗌: 모으기는 안 나가고 재사용 대기도 그대로
 		var linked := link_slot(c)  # 내닫기 연계 안이면 예전처럼 파도격·반격 (시작 0.35 < 연계 0.45, 검토 12-08)
