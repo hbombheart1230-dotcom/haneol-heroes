@@ -106,7 +106,7 @@ func test_quake_daze_adds_airtime_not_just_stun() -> void:
 
 func test_damage_mark_adds_and_expires() -> void:
 	var e := _enemy(Vector2.ZERO)
-	assert_int(DamageMark.adjust(e, 100)).is_equal(2.0)
+	assert_int(DamageMark.adjust(e, 100)).is_equal(100)
 	assert_bool(DamageMark.put(e, 0.1, 2.0)).is_true()
 	assert_bool(DamageMark.put(e, 0.05, 5.0)).is_true()
 	assert_float(DamageMark.bonus_of(e)).is_equal_approx(0.15, 0.0001)  # 표는 더한다
