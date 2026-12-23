@@ -40,7 +40,11 @@ func _run() -> void:
 	_e.health.damage(1)
 	print("[soda-keg] frenzy %s blast %s art %s data %s sim_clock %s" % [BossFrenzy.on(_e), FuseBlast.of(_e) != null,
 		_e.has_meta(FuseArt.META), FuseBlast.data_of(_e) != null, GameTime.clock.is_valid()])
-	await _hold(40, 1.0)
+	for i in 900:  # 광폭의 외침이 실제로 시작될 때까지 (필살·예고 중이면 미뤄진다)
+		if FuseBlast.of(_e) != null:
+			break
+		await _hold(1, 1.0)
+	await _hold(10, 1.0)
 	await _snap("03_roar")
 	await _hold(260, 1.0)  # 외침·무적이 지나고
 	for i in 4:
