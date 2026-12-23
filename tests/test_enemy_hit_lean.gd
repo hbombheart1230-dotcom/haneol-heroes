@@ -110,7 +110,7 @@ func test_invulnerable_does_not_lean() -> void:
 	e.phase_invuln = 2.0
 	EnemyDamage.update_mult(e)
 	_hit(e, 1, HitReaction.Power.BIG)
-	assert_vector(_peak(e)).is_equal(Vector2.ZERO)
+	assert_bool(e.reaction.lean == null or not e.reaction.lean.active()).is_true()
 
 
 ## 그림만: 자리·속도·공격 상태·남은 예고가 그대로.

@@ -54,6 +54,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/bee.png" id="t_flower_bee"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
+step_blows = PackedInt32Array(-1, 1, -1)
 swing_move_mult = 0.55
 melee_interval = 0.66
 melee_range = 230.0
