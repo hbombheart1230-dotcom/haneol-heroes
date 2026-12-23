@@ -9,6 +9,7 @@ const LEFT := &"pilsal_gauge_left"  # 남은 정도 1 → 0 (답 물체 meta, Pi
 const POOL := &"pilsal_gauge_pool"
 const AT := &"pilsal_gauge_at"
 const TING_AT := &"pilsal_gauge_ting"
+const NEAR_SINCE := &"pilsal_gauge_near_since"  # 영웅이 먼저 겨눌 거리 안에 든 시각 (dwell)
 const FULL := 1000000
 
 
@@ -54,6 +55,23 @@ static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: f
 		w.health.current = 0  # kill()을 부르지 않는다: 이 신호 뒤에 Health._damage가 스스로 died를 낸다 (부르면 두 번 쓰러져 처치도 둘)
 	else:
 		w.health.current = maxi(roundi(FULL * r.x), 1)
+
+
+## 답 창 동안 매 틱 (PilsalTargetRules.tick): 영웅이 답 물체의 aim_first_px 안에 aim_first_dwell초 머물면 먼저 겨눌 표시를 달고, 벗어나면 뗀다.
+static func dwell(targets: Array, hero: Vector2, d: PilsalAnswerData, now: float) -> void:
+	if d.aim_first_px <= 0.0 or d.aim_first_dwell <= 0.0:
+		return
+	for x: Variant in targets:
+		var w := x as Enemy
+		if not is_instance_valid(w):
+			continue
+		if w.global_position.distance_to(hero) > d.aim_first_px:
+			w.remove_meta(NEAR_SINCE)
+			w.remove_meta(RangedAim.AIM_FIRST)
+		elif not w.has_meta(NEAR_SINCE):
+			w.set_meta(NEAR_SINCE, now)
+		elif now - float(w.get_meta(NEAR_SINCE)) >= d.aim_first_dwell:
+			w.set_meta(RangedAim.AIM_FIRST, d.aim_first_px)
 
 
 ## 순수: 이 타가 깎는 몫의 배율 — 곁이면 1, 멀면 그 영웅의 far_share (없으면 0 = '팅').

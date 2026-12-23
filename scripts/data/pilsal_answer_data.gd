@@ -46,6 +46,9 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 ## 답 물체가 영웅에게서 이만큼(px) 안이면 평타 겨눔이 다른 적보다 먼저 고른다 (0 = 예전 그대로: RangedAim.CHAIN_NEAR 안에서 점수 절반).
 ## 대장 몸 둘레에 서는 답 물체(도장)에는 쓰지 않는다 — 대장을 패던 손이 저절로 푼다 (12-22 모용희 63%).
 @export var aim_first_px: float = 0.0
+## 먼저 겨눔은 영웅이 그 거리 안에 이만큼(초) 머문 뒤부터 (0 = 바로). 지나가며 내닫는 손은 안 걸리고 일부러 간 손은 그대로
+## (12-24 재기: 바로 걸면 돌며 내닫는 손이 0/24 → 3/24로 저절로 풀었다).
+@export var aim_first_dwell: float = 0.0
 ## near_px 밖에서 맞혀도 세는 영웅과 그 몫 (세종 0.5 = 제 평타 거리에서 절반). 없는 영웅은 '팅'.
 @export var far_share: Dictionary[StringName, float] = {}
 ## 답 창이 열릴 때 답 물체에서 이만큼(px) 안의 졸병을 한 번 밀어낸다 (0 = 안 밂).

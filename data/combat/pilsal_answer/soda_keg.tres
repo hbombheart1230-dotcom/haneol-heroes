@@ -23,6 +23,7 @@ far_px = 420.0
 min_boss_px = 360.0
 near_px = 150.0
 aim_first_px = 150.0
+aim_first_dwell = 0.25
 far_share = Dictionary[StringName, float]({
 &"sejong": 0.5
 })

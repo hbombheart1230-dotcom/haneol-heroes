@@ -57,7 +57,16 @@ func test_cracks_grow_with_hits() -> void:
 func test_the_keg_is_dressed_and_troops_step_back() -> void:
 	var b := _open(SODA)
 	var keg: Enemy = (b.get_meta(BossPilsalAnswer.TARGETS) as Array)[0]
-	assert_float(float(keg.get_meta(RangedAim.AIM_FIRST, 0.0))).is_equal(KEG.aim_first_px)
+	assert_float(float(keg.get_meta(RangedAim.AIM_FIRST, 0.0))).is_equal(0.0)  # 머문 뒤부터 (aim_first_dwell)
+	var targets: Array = [keg]
+	var by := keg.global_position + Vector2(KEG.aim_first_px - 10.0, 0)
+	PilsalChainGauge.dwell(targets, by, KEG, 10.0)
+	PilsalChainGauge.dwell(targets, by, KEG, 10.0 + KEG.aim_first_dwell - 0.05)
+	assert_bool(keg.has_meta(RangedAim.AIM_FIRST)).is_false()  # 지나가는 손은 안 걸림
+	PilsalChainGauge.dwell(targets, by, KEG, 10.0 + KEG.aim_first_dwell)
+	assert_float(float(keg.get_meta(RangedAim.AIM_FIRST, 0.0))).is_equal(KEG.aim_first_px)  # 일부러 간 손
+	PilsalChainGauge.dwell(targets, by + Vector2(40, 0), KEG, 11.0)
+	assert_bool(keg.has_meta(RangedAim.AIM_FIRST)).is_false()  # 벗어나면 처음부터
 	var mob := sp.spawn_at(load("res://data/enemies/tsushima_wako.tres"), keg.global_position + Vector2(60, 0))
 	mob.set_physics_process(false)
 	var far := sp.spawn_at(load("res://data/enemies/tsushima_wako.tres"), keg.global_position + Vector2(300, 0))

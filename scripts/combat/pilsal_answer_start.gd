@@ -60,7 +60,7 @@ static func begin(e: Enemy, d: PilsalAnswerData, sp: EnemySpawner, label: String
 ## 세운 답 물체 w에 규칙을 입힌다: 그룹 · 타 수·번지는 불·터짐 (소다) · 치는 시간·곁에서만 (PilsalChainGauge) · 부서진 자리 기억 · 남은 수 글.
 static func dress(e: Enemy, w: Enemy, d: PilsalAnswerData) -> void:
 	w.add_to_group(BossPilsalAnswer.GROUP)
-	if d.aim_first_px > 0.0:
+	if d.aim_first_px > 0.0 and d.aim_first_dwell <= 0.0:  # 머문 뒤부터면 PilsalChainGauge.dwell이 건다
 		w.set_meta(RangedAim.AIM_FIRST, d.aim_first_px)
 	AnswerSplit.tag(w)  # 넓은 베기 한 번에 하나만 온 피해 (AnswerSplit, 12-23)
 	PilsalTargetRules.attach(w, d, e.difficulty_mode)
