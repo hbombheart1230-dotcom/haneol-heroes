@@ -45,9 +45,9 @@ func test_linger() -> void:
 			assert_float(s.hold + s.dry).override_failure_message(boss).is_greater_equal(0.6)
 
 
-## 칼 베기 옆 칸 채우기 (시마즈·오시와케): 보통 + 어려움 한 겹 더.
+## 칼 베기 옆 칸 채우기 (시마즈): 보통 + 어려움 한 겹 더. 오시와케는 12-23 덩어리 손질로 한 장만 (아래 시험).
 func test_cut_fan_fill() -> void:
-	for boss: String in ["shimazu", "oshiwake"]:
+	for boss: String in ["shimazu"]:
 		var e := _el(boss)
 		assert_int(e.fan_fill.size()).override_failure_message(boss).is_greater(0)
 		assert_int(e.fan_fill_hard.size()).override_failure_message(boss).is_greater(0)
@@ -66,3 +66,26 @@ func test_late_inside_judgement() -> void:
 		assert_float(e.late_k * big).override_failure_message(boss).is_less_equal(1.0)
 		assert_float(e.late_cone_k * big).override_failure_message(boss).is_less_equal(EnemyAttackFx.FAN_CENTER_K)
 		assert_float(e.late_cone_k).is_greater(0.0)
+
+
+## 오시와케 손질 (12-23): 칼 베기·밀어내기 = 칼깃 한 장이 겨눈 쪽으로, 징 울림 = 퍼지는 쇳조각 물결 한 장이 판정 원에. 획·겹·자국 없음.
+func test_oshiwake_single_pictures() -> void:
+	var fx := load("res://data/vfx/enemy/oshiwake_fx.tres") as EnemyFxSet
+	var s := fx.element_set()
+	var cut := fx.hero.strike[EnemyAttackData.Kind.CONE] as SkillVfxData
+	assert_float(cut.decal_angle_deg).is_equal(125.0)
+	assert_int(cut.piece_count + cut.stack.layers.size() + s.fan_fill.size() + s.fan_fill_hard.size()).is_equal(0)
+	var gong := 0
+	for a: EnemyAttackData in (load("res://data/enemies/silla_relief_chief.tres") as EnemyData).patterns:
+		if a.move_name in ["칼 베기", "징 울림 물결"]:
+			assert_object(ArtTrim.trims(fx, a)).override_failure_message(a.move_name).is_not_null()
+			assert_bool(BossElementFx.no_mark(fx, a)).override_failure_message(a.move_name).is_true()
+			assert_bool(ArtTrim.strokeless(s, a)).is_true()
+		if a.move_name == "징 울림 물결":
+			gong += 1
+			var v := EnemyAttackFx.pick(a, fx, EnemyFxSet.Slot.STRIKE)
+			assert_str(v.decal.resource_path).is_equal("res://assets/vfx/enemy/oshiwake/iron/ground_burst.png")
+			assert_int(v.stack.layers.size()).is_equal(0)
+			assert_float(v.fitted_size(a.radius * fx.boost()) * 0.5 * 0.92).is_equal_approx(a.radius, 2.0)  # 그림 끝 = 판정 끝
+			assert_bool(EnemyAttackFx.pick(a, fx, EnemyFxSet.Slot.IMPACT).has_decal()).is_false()  # 공용 맞닿음(단검) 없음
+	assert_int(gong).is_greater(0)

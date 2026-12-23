@@ -15,11 +15,11 @@ func _move(kind: EnemyAttackData.Kind, name: String, r: float = 220.0) -> EnemyA
 	return d
 
 
-func test_only_the_axe_swing_is_trimmed() -> void:
+func test_only_listed_moves_are_trimmed() -> void:
 	var t := ArtTrim.trims(_fx(), _move(EnemyAttackData.Kind.CONE, "도끼 휘두르기"))
 	assert_object(t).is_not_null()
 	assert_float(t.outside).is_equal_approx(0.35, 0.001)
-	assert_object(ArtTrim.trims(_fx(), _move(EnemyAttackData.Kind.SLAM, "도끼 내려찍기"))).is_null()
+	assert_object(ArtTrim.trims(_fx(), _move(EnemyAttackData.Kind.SLAM, "사냥 고리"))).is_null()
 	assert_object(ArtTrim.trims(load("res://data/vfx/enemy/tsushima_fx.tres") as EnemyFxSet, _move(EnemyAttackData.Kind.CONE, "도끼 휘두르기"))).is_null()
 
 
@@ -123,4 +123,160 @@ func test_one_picture_no_lump_behind_the_hero() -> void:
 		assert_int(n).is_equal(0)  # 눈 덩이가 영웅 위(z 5)에 떴다
 	assert_bool(s.mark_cone).is_false()
 	assert_bool(s.late_moves.has("도끼 휘두르기")).is_false()
-	assert_bool(s.late_moves.has("도끼 내려찍기")).is_true()
+
+
+## 내려찍기 (12-23): 원을 채우는 터짐 한 벌이 판정 끝까지, 1초 안에. 이어 치기까지 같은 손질, 획·남는 자국 없음. 사냥 고리는 그대로.
+func test_axe_slam_fills_the_circle_and_clears() -> void:
+	var fx := _fx()
+	var s := fx.element
+	var n := 0
+	var todo: Array = (load("res://data/enemies/jurchen_chieftain.tres") as EnemyData).patterns.duplicate()
+	while not todo.is_empty():
+		var a: EnemyAttackData = todo.pop_back()
+		if a.follow_up:
+			todo.append(a.follow_up)
+		if a.move_name != "도끼 내려찍기" and a.resource_name != "slam_follow":
+			continue
+		n += 1
+		assert_object(ArtTrim.trims(fx, a)).is_not_null()
+		assert_object(BossElementFx.late_stack(s, a)).is_null()
+		assert_bool(s.no_stroke.has(BossElementFx.move_id(a)) and BossElementFx.no_mark(fx, a)).is_true()
+		var v := EnemyAttackFx.pick(a, fx, EnemyFxSet.Slot.IMPACT)
+		assert_str(v.resource_name).is_equal("galdahap slam burst")
+		assert_float(v.fitted_size(a.radius * fx.boost()) * 0.5 * 0.92 / a.radius).is_between(1.0, 1.3)  # 판정을 다 채우고, 튀는 끝만 밖으로 (옅게)
+		assert_bool(v.at_once and v.stack.layers[0].at_once).is_true()
+		BossBrush.adopt(v, fx)
+		assert_bool(StrokeReveal.owns(v) or StrokeReveal.owns(v.stack.layers[0])).is_false()  # 첫 칸에 온전히
+		assert_float(maxf(v.decal_time, v.stack.layers[0].decal_time)).is_less(1.0)
+	assert_int(n).is_greater(0)
+	assert_object(BossElementFx.late_stack(s, _move(EnemyAttackData.Kind.SLAM, "사냥 고리"))).is_same(s.late)
+
+
+## 부채꼴은 이름이 없어도 (이어 치기·어려움 뽑기) 손질한다. 네 대장 모두.
+func test_unnamed_cones_are_trimmed_too() -> void:
+	for b: String in ["galdahap", "murongxi", "oshiwake", "limanju"]:
+		var fx := load("res://data/vfx/enemy/%s_fx.tres" % b) as EnemyFxSet
+		assert_object(ArtTrim.trims(fx, _move(EnemyAttackData.Kind.CONE, ""))).override_failure_message(b).is_not_null()
+		assert_object(ArtTrim.trims(fx, _move(EnemyAttackData.Kind.SLAM, ""))).override_failure_message(b).is_null()
+
+
+## 이만주 칼 베기: 얼음 칼날 한 장이 겨눈 쪽으로 (정반대로 그려지던 것), 획 없음.
+func test_limanju_blade_faces_the_hero() -> void:
+	var fx := load("res://data/vfx/enemy/limanju_fx.tres") as EnemyFxSet
+	var d := _move(EnemyAttackData.Kind.CONE, "칼 베기", 230.0)
+	var v := EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.STRIKE)
+	assert_float(v.decal_angle_deg).is_equal(180.0)
+	assert_str(v.decal.resource_path).contains("cut_ice")
+	assert_int(v.piece_count + v.stack.layers.size()).is_equal(0)
+	assert_bool(ArtTrim.strokeless(fx.element, d)).is_true()
+
+
+## 밀어내기: 같은 그림이 공격 자리를 가운데로 커지며 밀려 나가 흩어진다. 다음 타가 쓰면 제자리로. 한 번 치는 동안은 한 층.
+func test_push_moves_the_layer_outward() -> void:
+	var was := Feedback.instance
+	_feedback()
+	var fx := load("res://data/vfx/enemy/oshiwake_fx.tres") as EnemyFxSet
+	var m: ArtMotionData = fx.element.trim.motions["read_push"]
+	var at := Vector2(100, 50)
+	var d := _move(EnemyAttackData.Kind.CONE, "", 230.0)
+	d.resource_name = "read_push"
+	var atk := EnemyAttack.new(d)
+	atk.aim_dir = Vector2.RIGHT
+	var got: Array = []
+	for i in 3:
+		ArtTrim.wrap(fx, d, at, atk, func() -> void:
+			assert_bool(ArtTrim.pushing()).is_true()
+			got.append(ArtTrim.layer_or(null)))
+	assert_bool(ArtTrim.pushing()).is_false()
+	assert_object(got[0]).is_same(got[2])
+	var dec := got[0] as VfxDecals
+	assert_float(dec.scale.x).is_equal_approx(m.from, 0.001)
+	assert_vector(dec.transform * at).is_equal_approx(at, Vector2(0.01, 0.01))  # 몸 자리는 그대로
+	var tw: Tween = dec.get_meta(ArtTrim.TWEEN)
+	var last := 0.0
+	for i in 14:
+		tw.custom_step(0.05)
+		var x := (dec.transform * Vector2(300, 50)).x
+		assert_float(x).is_greater_equal(last)  # 늘 바깥으로
+		last = x
+	assert_float(dec.scale.x).is_greater(1.1)
+	var cut := EnemyAttack.new(_move(EnemyAttackData.Kind.CONE, "칼 베기", 230.0))
+	cut.aim_dir = Vector2.RIGHT
+	ArtTrim.wrap(fx, cut.data, at, cut, func() -> void: assert_bool(ArtTrim.pushing()).is_false())
+	assert_float(dec.scale.x).is_equal(1.0)
+	Feedback.instance = was
+
+
+## 내려찍기: 75%로 나와 0.1초에 105%, 그 뒤 쉬지 않고 바깥으로, 떴다 떨어진다. 이어 치기도.
+func test_slam_opens_fast_then_flies() -> void:
+	var t := _fx().element.trim
+	for n: String in ["도끼 내려찍기", "slam_follow"]:
+		var m: ArtMotionData = t.motions[n]
+		assert_float(m.scale_at(0.0)).is_equal_approx(0.75, 0.001)
+		assert_float(m.scale_at(0.1)).is_equal_approx(1.05, 0.001)
+		var last := 0.0
+		for i in 12:
+			var k := m.scale_at(i * 0.05)
+			assert_float(k).is_greater(last)
+			last = k
+		assert_float(m.lift_at(0.1)).is_equal_approx(0.0, 0.01)
+		assert_float(m.lift_at(0.1 + m.fly * 0.5)).is_equal_approx(m.lift, 0.01)
+		assert_float(m.lift_at(0.1 + m.fly)).is_equal_approx(0.0, 0.01)
+
+
+## 묵포공 꼬리 휘두르기: 온 둘레가 맞으니 그림도 몸 가운데에서 판정 원까지 한 바퀴 (앞쪽 발톱만 나오던 것). 할퀴기는 그대로.
+func test_mukpo_tail_shows_the_whole_circle() -> void:
+	var fx := load("res://data/vfx/enemy/mukpo_fx.tres") as EnemyFxSet
+	var tail: EnemyAttackData = null
+	for a: EnemyAttackData in load("res://data/enemies/draw/mukpo_pool.tres").skills:
+		if a.resource_name == "tail_swipe":
+			tail = a
+	assert_float(tail.angle_degrees).is_equal(360.0)
+	var v := EnemyAttackFx.pick(tail, fx, EnemyFxSet.Slot.STRIKE)
+	assert_str(v.resource_name).is_equal("mukpo tail")
+	assert_bool(v.at_body).is_true()
+	assert_float(v.fitted_size(tail.radius) * 0.5 * 0.95).is_equal_approx(tail.radius, 1.0)  # 그림 끝 = 판정 끝
+	assert_object(ArtTrim.trims(fx, tail)).is_not_null()
+	assert_object(ArtTrim.trims(fx, _move(EnemyAttackData.Kind.CONE, "앞발 할퀴기"))).is_null()
+
+
+## 온 둘레(360°)가 맞는 부채꼴 기술은 그림도 몸 가운데의 둥근 그림 (한쪽으로 74px 밀리거나 앞쪽 초승달만 나와 뒤가 안전해 보이던 것, 12-23).
+## 새 기술도 걸리게 자료를 모두 훑는다. 갈로한 = 몸 둘레를 도는 획, 모용희 = 판정 원 회오리(late_cone)라 뺀다.
+func test_full_circle_cones_draw_on_the_body() -> void:
+	var skip := ["boss_general", "galohan_pool", "yodong_murongxi", "murongxi_four_pool"]
+	var seen := 0
+	for path in _files("res://data/enemies"):
+		if skip.has(path.get_file().get_basename()) or not FileAccess.get_file_as_string(path).contains("angle_degrees = 360"):
+			continue
+		var todo: Array = [load(path)]
+		var done := {}
+		while not todo.is_empty():
+			var r: Resource = todo.pop_back()
+			if r == null or done.has(r):
+				continue
+			done[r] = true
+			var a := r as EnemyAttackData
+			if a and a.kind == EnemyAttackData.Kind.CONE and a.angle_degrees >= 360.0:
+				seen += 1
+				var v := EnemyAttackFx.pick(a, null, EnemyFxSet.Slot.STRIKE)
+				assert_object(v).override_failure_message(path).is_not_null()
+				if v:
+					assert_bool(v.at_body and v.fit_exact and v.fit_uncapped).override_failure_message(path).is_true()
+			for p in r.get_property_list():
+				if not (int(p["usage"]) & PROPERTY_USAGE_STORAGE):
+					continue
+				var x: Variant = r.get(p["name"])
+				for y: Variant in (x if x is Array else [x]):
+					if y is EnemyAttackData or y is EnemyTraitData or y is BossPhaseData:
+						todo.append(y)
+	assert_int(seen).is_greater(10)
+
+
+func _files(dir: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in DirAccess.get_files_at(dir):
+		if f.trim_suffix(".remap").ends_with(".tres"):
+			out.append(dir.path_join(f.trim_suffix(".remap")))
+	for d in DirAccess.get_directories_at(dir):
+		out.append_array(_files(dir.path_join(d)))
+	return out

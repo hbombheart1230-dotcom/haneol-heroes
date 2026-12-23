@@ -95,6 +95,8 @@ extends Resource
 @export var late_k: float = 1.0
 ## 부채꼴만 따로 (12-22 시마즈·갈로한): 부채 가운데(반지름 × FAN_CENTER_K) 원이 몸 뒤로 넘지 않게 작게. 0 = late_k 그대로.
 @export var late_cone_k: float = 0.0
+## 부채꼴 뒤에만 다른 자국 (12-23 덩어리 손질): 빈 VfxStackData = 부채꼴 뒤엔 안 깖. null = late 그대로.
+@export var late_cone: VfxStackData
 ## late를 깔 기술 (move_name, 12-22 죽림공 대숲 낫질만). 비면 모든 기술.
 @export var late_moves: PackedStringArray = PackedStringArray()
 ## 광폭 둘레 원소 그림 (12-22 사용자 '가', FrenzyElementData): 몸 둘레·외침 획·퍼지는 고리. 비면 예전 먹 그림.

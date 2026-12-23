@@ -10,6 +10,7 @@
 
 ; art_own_colour (misc 12-21): 회청 사본·새 그림은 제 색 그대로 (북방 틀 띠로 다시 칠하지 않음).
 
+[ext_resource type="Script" path="res://scripts/data/art_trim_data.gd" id="5_trim"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
@@ -247,6 +248,13 @@ draw_on = 0.18
 hold = 0.12
 dry = 0.05
 
+[sub_resource type="Resource" id="Trim"]
+script = ExtResource("5_trim")
+soft_px = 120.0
+powder = Color(0.9, 0.97, 1, 0.5)
+all_cones = true
+strokes = false
+
 [resource]
 script = ExtResource("1_set")
 frenzy = ExtResource("frenzy_el")
@@ -261,6 +269,8 @@ own_band = SubResource("OwnBand")
 gather = SubResource("Gather")
 gather_r = Vector2(140, 44)
 mark_cone = false
+; 12-23 덩어리 손질: 부채꼴은 얼음 칼날 한 장만 (limanju_hero_fx V_cut), 영웅 뒤, 판정 밖은 옅게.
+trim = SubResource("Trim")
 art_own_colour = true
 art_swap = {
 ExtResource("o_cut"): SubResource("V_cut"),

@@ -134,7 +134,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"length"
 op = 1
-value = 1.25
+value = 1.1
 
 [sub_resource type="Resource" id="Mod_pado_long_1"]
 script = ExtResource("3_mod")
@@ -143,17 +143,25 @@ property = &"width"
 op = 1
 value = 1.15
 
+[sub_resource type="Resource" id="Mod_pado_long_2"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"echo_ratio"
+op = 0
+value = 1.3
+
 [sub_resource type="Resource" id="Up_pado_long"]
 script = ExtResource("2_up")
 id = &"pado_long"
 title = "파도격 · 긴 물길"
-description = "길이 +25%, 폭 +15%"
+description = "길이 +10%, 폭 +15%
+지나간 길을 곧 한 번 더 약하게 벤다"
 icon = ExtResource("icon_pado_long")
 color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 2
 weight = 1.0
 branch = &"wave"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_pado_long_0"), SubResource("Mod_pado_long_1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_pado_long_0"), SubResource("Mod_pado_long_1"), SubResource("Mod_pado_long_2")])
 
 [sub_resource type="Resource" id="Mod_haeil_big_v0"]
 script = ExtResource("3_mod")
@@ -297,13 +305,13 @@ property = &"ranged_interval"
 op = 1
 value = 0.83
 
-; 해룡참 여운 (사용자 12-23 '가'): 빨라진 칼 한 장마다 마무리를 친 뒤 다음 1타가 이만큼 늦게 시작 — 박자(3타→4타)는 그대로, 빨라진 몫에만 붙는다 (0장 = 지금 그대로)
+; 빠른 칼 (12-23 메인): 빨라진 몸이 마무리 뒤 막힘도 장마다 10%씩 줄인다 (0장 = 지금 그대로, 곱셈이라 0장은 안 바뀐다)
 [sub_resource type="Resource" id="Mod_blade_v2"]
 script = ExtResource("3_mod")
 target = &"kit"
 property = &"finisher_recover"
-op = 0
-value = 0.09
+op = 1
+value = 0.9
 
 [sub_resource type="Resource" id="Up_blade"]
 script = ExtResource("2_up")

@@ -44,6 +44,16 @@ func ribbon(at: PackedVector2Array, wide: PackedFloat32Array, col: PackedColorAr
 			_idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
 
 
+func points() -> PackedVector2Array:
+	return _pts
+
+
+## from번째 점부터 자리를 k배 하고 by만큼 옮긴다 (한 번 만든 그물에 자리 부호를 넣을 때, PilsalPaper).
+func recode(from: int, k: Vector2, by: Vector2) -> void:
+	for i in range(from, _pts.size()):
+		_pts[i] = _pts[i] * k + by
+
+
 func flush(c: CanvasItem) -> void:
 	if not _idx.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), _idx, _pts, _cols, _uvs, PackedInt32Array(), PackedFloat32Array(), TEX.get_rid())

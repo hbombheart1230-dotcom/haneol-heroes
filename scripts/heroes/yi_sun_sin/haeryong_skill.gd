@@ -174,7 +174,12 @@ func wave_delay(dist: float) -> float:
 
 
 func fan_reach() -> float:
-	return radius * (fan.reach_mult if fan else 1.0)
+	return radius * reach_scale()
+
+
+## 반지름보다 얼마나 멀리 닿나 (부채 파도, SkillGrowthData.free_cap이 본다).
+func reach_scale() -> float:
+	return fan.reach_mult if fan else 1.0
 
 
 ## 부채 쪽: 반격 부채와 같은 규칙 (SkillAim.cone_dir).

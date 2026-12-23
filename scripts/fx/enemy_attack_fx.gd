@@ -142,13 +142,13 @@ static var _boosted := {}
 static func boosted(v: SkillVfxData, k: float, keep_size: bool = false) -> SkillVfxData:
 	if v == null or k <= 1.0:
 		return v
-	var key := "%d:%.3f:%s" % [v.get_instance_id(), k, keep_size]
+	var key := "%d:%.3f:%s:%s" % [v.get_instance_id(), k, keep_size, ArtTrim.pushing()]
 	var kept: SkillVfxData = _boosted.get(key)
 	if kept:
-		BossBrush.like(kept, v)
+		if not ArtTrim.pushing(): BossBrush.like(kept, v)  # 밀어내기 그림은 그어지지 않고 온전히
 		return kept
 	var b := v.duplicate() as SkillVfxData
-	BossBrush.like(b, v)
+	if not ArtTrim.pushing(): BossBrush.like(b, v)
 	b.decal_layers = maxi(v.decal_layers, 1) + (0 if ArtTrim.on() else 1)  # 손질한 그림은 한 장만 (12-23)
 	b.glow = v.glow * k
 	b.decal_size = v.decal_size * (1.0 if keep_size else k)
@@ -241,8 +241,8 @@ static func strike(e: Enemy) -> void:
 	if BossElementFx.burst(e, d, fx): return  # 그림 없이 엔진이 그리는 터짐 (12-23)
 	var art_under := fx != null and fx.art_under_bodies
 	var sp := plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
-	if art_under:  # 몸 아래 큰 그림: 영웅 몸이 늘 위라 판정 맞춤 크기 묶음(keep_size)을 푼다 (영웅 기술 그림처럼)
-		sp.erase("keep_size")
+	if art_under: sp.erase("keep_size")  # 몸 아래 큰 그림: 영웅 몸이 늘 위라 판정 맞춤 크기 묶음(keep_size)을 푼다 (영웅 기술 그림처럼)
+	if s and s.at_body: sp.merge({"pos": origin, "fit": d.radius, "keep_size": true}, true)  # 온 둘레 부채꼴: 겨눈 쪽이 아니라 몸 가운데, 그림 끝 = 판정 끝 (12-23)
 	if BossCallFx.is_call(d):  # 부르기 박자: 영웅 둘레가 아니라 대장 몸 둘레에 작게
 		sp = BossCallFx.plan(e.global_position, e.attack.aim_dir, _body(e))
 		s = BossCallFx.look(s)
@@ -254,7 +254,7 @@ static func strike(e: Enemy) -> void:
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)
 	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(BossElementFx.drop_echo(fx, d, s), fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0))  # 붓: 지금 그림이 그어지며
 	BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
-	BossElementFx.late(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i)  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
+	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: BossElementFx.late(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i))  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
 	if own and fx and fx.landing and d.impact_vfx == null and move_pick(d, fx, EnemyFxSet.Slot.IMPACT) == null:
@@ -262,7 +262,7 @@ static func strike(e: Enemy) -> void:
 	if own and not ip.is_empty():  # 몸 아래라 몸보다 넓게 (덩치 큰 머구리 장군은 판정 반지름보다 몸이 큼)
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
-	play(BossBrush.adopt(i, fx), ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)
+	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(i, fx), ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0))
 	if fr and not d.spawn_on_strike and not BossElementFx.clears_donut(fx, d, i) and not BossElementFx.no_mark(fx, d):
 		mark_telegraph(BossElementFx.mark(fx, fr), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
 

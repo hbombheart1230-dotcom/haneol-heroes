@@ -2,8 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/spin.png" id="t_spin"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/charge.png" id="t_charge"]
+
+; 12-23 덩어리 손질 (갈다합 도끼와 같게): 같은 초승달을 한 장만 (번쩍 겹·잔향·조각 흩기 없음).
+; decal_angle_deg: 그림의 불룩한 쪽이 왼쪽 위(-135°)라, 겨눈 쪽에서 135° 빗나가 그려지던 것 (겹쳐 있어 안 보였음).
+[sub_resource type="Resource" id="NoStack"]
+script = ExtResource("4_stack")
 
 [sub_resource type="Resource" id="V_spin"]
 script = ExtResource("2_vfx")
@@ -22,19 +28,22 @@ color_end = Color(0.06, 0.06, 0.08, 0)
 decal = ExtResource("t_spin")
 decal_size = 500
 decal_grow = 1.1
-decal_time = 0.65
+decal_time = 0.85
 decal_fade_in = 0.04
 decal_align = true
+decal_angle_deg = -135.0
 decal_layers = 1
 glow = 0.15
 glow_color = Color(0.62, 0.78, 1, 1)
 glow_size = 0.8
-piece_count = 4
-piece_pop = 0.25
-piece_scatter = 50.0
+piece_count = 0
+stack = SubResource("NoStack")
 flicker = 0.5
 twist = 0.35
-art_fill = 0.85
+; 여섯 장이던 무게를 한 장으로: 화면 상한 대신 판정에 맞춘 크기로 (밖은 trim이 옅게)
+art_fill = 0.78
+fit_exact = true
+fit_uncapped = true
 gold_ring = false
 
 [sub_resource type="Resource" id="V_charge"]
