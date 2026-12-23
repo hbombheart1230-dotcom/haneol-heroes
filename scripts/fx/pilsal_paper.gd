@@ -118,7 +118,7 @@ func _process(delta: float) -> void:
 				z_index = 0
 			if _after >= d.held:
 				phase = Phase.LEAVE
-						_after = 0.0
+				_after = 0.0
 	_flex(delta)
 	for c in get_children():
 		(c as CanvasItem).queue_redraw()
