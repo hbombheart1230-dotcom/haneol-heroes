@@ -19,7 +19,7 @@
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="lt_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="lt_lead_shot"]
-[ext_resource type="Resource" path="res://data/combat/slam_weight_boss.tres" id="sw_weight"]
+[ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 [ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok/hook_spear.tres" id="fz_pull"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="bb_boss_mark_data"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
@@ -116,8 +116,8 @@ trigger_range = 540.0
 windup = 1.1
 radius = 110.0
 damage = 14
-cooldown = 1.5
-recovery = 0.7
+cooldown = 1.6
+recovery = 0.9
 bypass_cap = true
 marks = SubResource("Ju_ring_marks")
 strike_sfx = &"e_bow"
@@ -135,10 +135,11 @@ radius = 220.0
 angle_degrees = 110.0
 damage = 16
 cooldown = 1.8
-recovery = 0.7
+recovery = 0.9
 bypass_cap = true
 strike_sfx = &"e_swing"
 
+; 반대로 한 번 더는 일부러 잇는 연속이라 chain_repeat (리듬 시험의 '종류 다름' 규칙에서 빠지는 기존 길, 메인 12-23)
 [sub_resource type="Resource" id="Ju_swing"]
 script = ExtResource("2_attack")
 kind = 3
@@ -156,6 +157,7 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 follow_up = SubResource("Ju_swing_follow")
 follow_gap = 0.65
+chain_repeat = true
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")

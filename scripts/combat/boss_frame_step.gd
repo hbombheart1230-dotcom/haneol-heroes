@@ -54,7 +54,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 ## 비켜서기 시작.
 static func start(e: Enemy, f: BossFrameData) -> void:
 	var p := MetaRef.valid(e.target) as Player
-	if p == null:
+	if p == null or BossReentry.after_combo(e):  # 주기가 찼으면 옆걸음 대신 빠졌다가 다시 들어온다 (12-23)
 		return
 	var duel := BossDuelData.of_data(e.data)
 	var to_hero := p.global_position - e.global_position
@@ -71,11 +71,12 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 
 
 ## 무력화 체크 셈의 내닫기 (BossCheckWindows): off만큼 speed 배율로 (체크 중에도 이어짐).
-static func dash(e: Enemy, off: Vector2, speed: float) -> void:
+## in_check가 거짓이면 평소 비켜서기처럼 체크·큰 박자에 그만둔다 (BossReentry 물러남).
+static func dash(e: Enemy, off: Vector2, speed: float, in_check: bool = true) -> void:
 	if off.length_squared() < 1.0:
 		return
 	e.set_meta(STEP, {"dir": off.normalized(), "left": off.length(), "last": e.global_position, "stuck": 0.0, "speed": speed,
-		"check": true})
+		"check": in_check})
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
 
 

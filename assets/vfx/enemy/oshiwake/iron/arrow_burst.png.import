@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bm2rjqy5s6yjh"
-path="res://.godot/imported/wave_band_sd.png-176dc4d941bb2bdf1912526d11104baf.ctex"
+uid="uid://b0ggi32jnug03"
+path="res://.godot/imported/arrow_burst.png-058f546c438a95a4451e1d1596a8e392.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/wave_band_sd.png"
-dest_files=["res://.godot/imported/wave_band_sd.png-176dc4d941bb2bdf1912526d11104baf.ctex"]
+source_file="res://assets/vfx/enemy/oshiwake/iron/arrow_burst.png"
+dest_files=["res://.godot/imported/arrow_burst.png-058f546c438a95a4451e1d1596a8e392.ctex"]
 
 [params]
 

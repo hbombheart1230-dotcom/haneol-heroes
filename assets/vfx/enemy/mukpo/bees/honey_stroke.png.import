@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0d82235vv8"
-path="res://.godot/imported/haeryong_body_ink_sd.png-f7477ec609eeffb2ff4cf0b3dc496837.ctex"
+uid="uid://bdhh4e4u52ndy"
+path="res://.godot/imported/honey_stroke.png-3a54576e3696e6d240f283c8b938c7c5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/yi/haeryong_body_ink_sd.png"
-dest_files=["res://.godot/imported/haeryong_body_ink_sd.png-f7477ec609eeffb2ff4cf0b3dc496837.ctex"]
+source_file="res://assets/vfx/enemy/mukpo/bees/honey_stroke.png"
+dest_files=["res://.godot/imported/honey_stroke.png-3a54576e3696e6d240f283c8b938c7c5.ctex"]
 
 [params]
 

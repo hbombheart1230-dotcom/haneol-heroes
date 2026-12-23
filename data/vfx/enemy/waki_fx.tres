@@ -16,7 +16,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/flag_ground.png" id="t_ground"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/gale_ring.png" id="t_ring"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/gale_crescent.png" id="t_cut"]
-[ext_resource type="Resource" path="res://data/vfx/ramp/waki_deep.tres" id="ramp_wae"]
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/scorch.png" id="fresh_mark"]
@@ -64,7 +63,6 @@ decal_layers = 1
 flicker = 0.8
 twist = 0.6
 art_fill = 0.62
-ramp = ExtResource("ramp_wae")
 gold_ring = false
 
 [sub_resource type="Resource" id="S_slash"]
@@ -106,7 +104,6 @@ piece_scatter = 50.0
 flicker = 0.6
 twist = 0.4
 art_fill = 0.62
-ramp = ExtResource("ramp_wae")
 ink_shadow = Color(0.06, 0.04, 0.03, 0.4)
 ink_shadow_size = 1.1
 gold_ring = false
@@ -132,7 +129,6 @@ glow = 0.15
 glow_color = Color(0.38, 0.29, 0.21, 1)
 ink_shadow = Color(0.06, 0.04, 0.03, 0.4)
 ink_shadow_size = 1.1
-ramp = ExtResource("ramp_wae")
 gold_ring = false
 
 [sub_resource type="Resource" id="G_snap"]
@@ -160,7 +156,6 @@ decal_layers = 1
 flicker = 0.8
 twist = 0.6
 art_fill = 0.88
-ramp = ExtResource("ramp_wae")
 gold_ring = false
 
 [sub_resource type="Resource" id="S_snap"]
@@ -198,7 +193,6 @@ piece_count = 4
 flicker = 0.6
 twist = 0.6
 art_fill = 0.88
-ramp = ExtResource("ramp_wae")
 ink_shadow = Color(0.06, 0.04, 0.03, 0.4)
 ink_shadow_size = 1.1
 gold_ring = false
@@ -228,7 +222,6 @@ decal_layers = 1
 flicker = 0.8
 twist = 0.6
 art_fill = 0.9
-ramp = ExtResource("ramp_wae")
 gold_ring = false
 
 [sub_resource type="Resource" id="S_flag"]
@@ -269,7 +262,6 @@ piece_scatter = 60.0
 flicker = 0.7
 twist = 0.5
 art_fill = 0.9
-ramp = ExtResource("ramp_wae")
 ink_shadow = Color(0.06, 0.04, 0.03, 0.4)
 ink_shadow_size = 1.1
 gold_ring = false
@@ -304,7 +296,6 @@ piece_sweep = 0.12
 flicker = 0.7
 twist = 0.3
 art_fill = 0.55
-ramp = ExtResource("ramp_wae")
 ink_shadow = Color(0.06, 0.04, 0.03, 0.4)
 ink_shadow_size = 1.1
 gold_ring = false
@@ -353,7 +344,6 @@ piece_scatter = 70.0
 flicker = 0.8
 twist = 1.0
 art_fill = 0.95
-ramp = ExtResource("ramp_wae")
 ink_shadow = Color(0.06, 0.04, 0.03, 0.4)
 ink_shadow_size = 1.1
 gold_ring = false
@@ -389,13 +379,11 @@ stack = SubResource("S_gale_flip")
 script = ExtResource("1_set")
 band_piece = ExtResource("band_piece")
 frame = ExtResource("frame")
-frame_ramp = ExtResource("ramp_wae")
 ground_tint = Color(0.13, 0.11, 0.09, 0.78)
 light = 0.5
 core_color = Color(0.85, 0.95, 1, 1)
 mark_art = ExtResource("fresh_mark")
 link_color = Color(0.82, 0.92, 1, 0.9)
-lit_ramp = ExtResource("ramp_wae")
 phase = SubResource("V_flag")
 hit_boost = 1.15
 element = ExtResource("element")

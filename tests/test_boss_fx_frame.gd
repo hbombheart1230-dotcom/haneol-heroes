@@ -116,16 +116,14 @@ func test_ground_tint_is_deep_not_red_or_gold() -> void:
 		assert_bool(red or gold).override_failure_message(n).is_false()
 
 
-## 12-16: 대장 열둘 모두 틀을 걸고, 깊은 색 띠는 흰 없이 (와키와 같은 army_deep 짙은 줄).
-func test_all_twelve_bosses_framed_with_deep_band() -> void:
+## 대장 열둘 모두 틀을 걸고, 어두운 색 띠는 안 씌운다 (12-23 사용자 '다 너무 시커멓지 않니': 그림을 원소색으로 물들임). 소다는 새 그림을 만드는 중이라 그대로.
+func test_all_twelve_bosses_framed_without_dark_band() -> void:
 	assert_int(SETS.size()).is_equal(12)
 	for n in SETS:
 		var fx := _fxset(n)
 		assert_object(fx.frame).override_failure_message(n).is_not_null()
-		if n in ["kurushima_fx", "shimazu_fx"]:  # 제 그림 색 띠를 따로 둔 둘
-			continue
-		assert_object(fx.frame_ramp).override_failure_message(n).is_not_null()
-		assert_bool(fx.frame_ramp.army_deep).override_failure_message(n).is_true()
+		if n != "tsushima_fx":
+			assert_object(fx.frame_ramp).override_failure_message(n).is_null()
 
 
 ## 짙은 줄: 밝은 끝도 흰이 아니고, 빨강·금·짙은 보라가 없다 (사용자 12-14·12-15 색 규칙).

@@ -4,7 +4,7 @@
 ; 그림·크기·길이 = 20.14 정리판 (053e19c2), 그 위에 사임당 시간 층만 — 그어짐(brush_draw 0.24초) → 정점 → 꼬리부터 마름.
 ; 부풂 없음 (brush_grow 1.0), 머묾 늘리기 없음 (brush_after·brush_node_extra 0, 띠는 정리판 수명 clean_life), 먹 용 몸 길이 그대로 (dragon_body_keep 0),
 ; 12-21 사용자 '사임당식 세부를 넣어 개선' (해룡참·울돌목·파도격 모양·크기·길이 그대로): 먹 밑칠 없음 (그림자 층이라 비낀 어두운 판으로 보였음, 12-21 촬영),
-; 먹 용 몸 값 순위로 칠함 (dragon_rank), 그림은 명도 3단·가장자리 번짐 판 (*_sd.png). 막타 = 일필휘지 한 획 (swing_final_brush, 해일 덩어리 없음).
+; 12-23 사용자 "되돌려": 그림 색은 20.18 (쪽빛 + 흰 물마루), 명도 3단 판과 값 순위 칠함(dragon_rank) 끔. 막타 = 일필휘지 한 획 (swing_final_brush, 해일 덩어리 없음).
 ; 해룡참 정점 박자 = 빈 묶음 (jeongri/haeryong: 흰 물 터짐·물방울·몸 위 쪽빛 호 모두 뺌).
 [ext_resource type="Script" path="res://scripts/data/yi_finisher_frame.gd" id="1_fr"]
 [ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin_clean.tres" id="2_dr"]
@@ -25,6 +25,6 @@ brush_grow = 1.0
 dragon_body_keep = 0.0
 paint_ink = Color(0.02, 0.06, 0.12, 0)
 paint_ink_size = 1.0
-dragon_rank = true
+dragon_rank = false
 brush_node_extra = 0.0
 clean_life = true

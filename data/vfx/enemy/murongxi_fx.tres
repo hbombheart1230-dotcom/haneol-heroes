@@ -2,7 +2,6 @@
 
 ; 12-16 대장 틀: 공통 틀(boss_fx_frame.tres) + 깊은 색 띠(north_deep) + 바닥 먹(모용희: 눈보라 먹 쪽빛) — 와키·구루시마·시마즈와 같게.
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
-[ext_resource type="Resource" path="res://data/vfx/ramp/north_deep.tres" id="frame_ramp"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_hero_fx.tres" id="h_hero"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_wall.tres" id="h_wall"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_storm.tres" id="h_storm"]
@@ -118,7 +117,6 @@ ground_art = SubResource("A_mark")
 script = ExtResource("1_set")
 band_piece = ExtResource("band_piece")
 frame = ExtResource("frame")
-frame_ramp = ExtResource("frame_ramp")
 ground_tint = Color(0.07, 0.1, 0.15, 0.85)
 light = 1.0
 core_color = Color(0.82, 0.93, 1.0, 1)

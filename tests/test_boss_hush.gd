@@ -261,9 +261,13 @@ func test_hushed_melee_waits_outside_contact() -> void:
 	var t := _other(TRASH)
 	t.global_position = player.global_position + Vector2(30, 0)  # 붙어 있음
 	assert_bool(BossHush.gate(t)).is_true()
+	var near := BossHushData.new()  # 비켜서기 끈 값: 예전 keep_off 거리
+	near.keep_off = BossHush.DATA.keep_off
+	var d0 := BossHush.keep_dist(t, near)
+	assert_float(d0).is_greater(BossHush.SENSOR_R)
+	assert_float(d0).is_less(t.attack.data.trigger_range)  # 풀리면 바로 칠 수 있는 거리
 	var d := BossHush.keep_dist(t)
-	assert_float(d).is_greater(BossHush.SENSOR_R)
-	assert_float(d).is_less(t.attack.data.trigger_range)  # 풀리면 바로 칠 수 있는 거리
+	assert_float(d).is_equal_approx(BossHush.DATA.aside_dist, 0.01)  # 12-23 비켜서기: 광폭 전 큰 한 방엔 영웅에게서 140px
 	var dir := EnemySteer.chase(t, [])
 	assert_float(dir.dot(player.global_position - t.global_position)).is_less(0.0)  # 물러선다
 	b.attack.cancel()

@@ -11,17 +11,10 @@ const NEW_ART := {
 	"res://assets/vfx/enemy/waki/wind/wind_flagburst.png": "와키 군기 조각",
 	"res://assets/vfx/enemy/waki/wind/wind_hookband.png": "와키 갈고리 띠",
 	"res://assets/vfx/enemy/waki/wind/wind_hookbite.png": "와키 갈고리 물림",
-	"res://assets/vfx/enemy/waki/wind/wind_band.png": "와키 바람 띠",
+	"res://assets/vfx/enemy/waki/wind/wind_band_c.png": "와키 바람 띠",
 	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookband.png": "구루시마 갈고리 띠",
 	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookbite.png": "구루시마 갈고리 물림",
-	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rainband.png": "구루시마 비바람 띠",
-}
-## 빛 몫 아래 끝 예외: 회록으로 구워 그린 구루시마 띠·물림은 밝은 끝이 #B8C2B4(밝기 ~0.74)라 빛(≥ 0.6)이 2.5~2.9% (12-21 잼).
-## 그림은 고치지 않는 일감이라 이 셋만 2%로 본다.
-const LIGHT_MIN := {
-	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookband.png": 0.02,
-	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookbite.png": 0.02,
-	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rainband.png": 0.02,
+	"res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rainband_c.png": "구루시마 비바람 띠",
 }
 ## 12-21 새 그림 5~10 (와키): 원래 그림 → 새 그림.
 const WAKI_SWAP := {
@@ -68,8 +61,8 @@ func test_waki_new_art_5_to_10() -> void:
 	assert_bool(e.art_swap[load("res://assets/vfx/enemy/waki/flag_burst.png")].paint_out).is_true()
 	assert_bool(e.art_swap[load("res://assets/vfx/enemy/waki/hook_snap.png")].paint_out).is_false()
 	for s in [e.ring, e.gather, e.pull, e.slam]:  # 바람 줄·띠는 wind_band 한 장
-		assert_str(s.body_tex.resource_path).ends_with("wind/wind_band.png")
-	assert_str(e.ring.cut_tex.resource_path).ends_with("wind/wind_band.png")
+		assert_str(s.body_tex.resource_path).ends_with("wind/wind_band_c.png")
+	assert_str(e.ring.cut_tex.resource_path).ends_with("wind/wind_band_c.png")
 
 
 ## 점검표 잴 몫: 덮음 ≤ 0.40, 먹(밝기 < 0.25) ≥ 25%, 빛(≥ 0.6) 3~15%, 보라·빨강 3% 미만.
@@ -98,8 +91,10 @@ func test_new_art_checklist() -> void:
 				bad += int(c.s > 0.35 and c.v > 0.25 and (c.h < 0.06 or c.h > 0.7))
 		var name: String = NEW_ART[p]
 		assert_float(float(seen) / total).override_failure_message(name + " 덮음").is_less_equal(0.40)
-		assert_float(float(dark) / solid).override_failure_message(name + " 먹").is_greater_equal(0.25)
-		assert_float(float(light) / solid).override_failure_message(name + " 빛").is_between(LIGHT_MIN.get(p, 0.03), 0.15)
+		# 12-23 사용자 '다 너무 시커멓지 않니': 먹은 테·시작·끝에만. 와키는 흰빛이 몸인 은바람, 구루시마는 어두운 바다 초록에 흰 물마루
+		var white: bool = p.contains("/waki/")
+		assert_float(float(dark) / solid).override_failure_message(name + " 먹").is_less_equal(0.1 if white else 0.4)
+		assert_float(float(light) / solid).override_failure_message(name + " 빛").is_between(0.5 if white else 0.03, 0.95 if white else 0.2)
 		assert_float(float(bad) / solid).override_failure_message(name + " 보라·빨강").is_less(0.03)
 
 

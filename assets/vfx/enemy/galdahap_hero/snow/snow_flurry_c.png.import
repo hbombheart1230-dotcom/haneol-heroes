@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3l1g1rf4o3tp"
-path="res://.godot/imported/haeryong_head_ink_sd.png-2f2c0e8becd3b39b8fd645e79f9be4fc.ctex"
+uid="uid://bfn8gysa4l70m"
+path="res://.godot/imported/snow_flurry_c.png-d38425d13e7b765f1e98f4984a309060.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/yi/haeryong_head_ink_sd.png"
-dest_files=["res://.godot/imported/haeryong_head_ink_sd.png-2f2c0e8becd3b39b8fd645e79f9be4fc.ctex"]
+source_file="res://assets/vfx/enemy/galdahap_hero/snow/snow_flurry_c.png"
+dest_files=["res://.godot/imported/snow_flurry_c.png-d38425d13e7b765f1e98f4984a309060.ctex"]
 
 [params]
 

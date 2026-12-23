@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cp823pqysnccx"
-path="res://.godot/imported/sea_dragon_ring_sd.png-1710f982fdc73e30f0ba584e4c5d32c6.ctex"
+uid="uid://bskq3rikfov67"
+path="res://.godot/imported/typhoon_rainband_c.png-da8dbb0044e5e9cccee6044fbe33e705.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/sea_dragon_ring_sd.png"
-dest_files=["res://.godot/imported/sea_dragon_ring_sd.png-1710f982fdc73e30f0ba584e4c5d32c6.ctex"]
+source_file="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rainband_c.png"
+dest_files=["res://.godot/imported/typhoon_rainband_c.png-da8dbb0044e5e9cccee6044fbe33e705.ctex"]
 
 [params]
 

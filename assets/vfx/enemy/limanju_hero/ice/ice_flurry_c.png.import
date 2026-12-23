@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://r0sxleenco20"
-path="res://.godot/imported/wave_sd.png-e005cf22037c5adf00d623a353c0f740.ctex"
+uid="uid://bqbmh10dgc0cj"
+path="res://.godot/imported/ice_flurry_c.png-0206c976aff70bfec21b442848a5f1e8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/wave_sd.png"
-dest_files=["res://.godot/imported/wave_sd.png-e005cf22037c5adf00d623a353c0f740.ctex"]
+source_file="res://assets/vfx/enemy/limanju_hero/ice/ice_flurry_c.png"
+dest_files=["res://.godot/imported/ice_flurry_c.png-0206c976aff70bfec21b442848a5f1e8.ctex"]
 
 [params]
 
