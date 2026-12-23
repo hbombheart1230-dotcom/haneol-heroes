@@ -91,13 +91,16 @@ func _leave() -> void:
 	t.tween_callback(go)
 
 
-## 글은 한 번에 하나: 구역 이름이 떠 있는 동안 칸 알림을 미루고, 패를 고르기 시작하면 '정예 끝' 띠를 거둔다
+## 글은 한 번에 하나: 구역 이름·처음 안내가 떠 있는 동안 칸 알림을 미루고, 패를 고르기 시작하면 '정예 끝' 띠를 거둔다
 ## (고른 패 이름이 같은 자리에 떠오른다).
 func _one_text_at_a_time() -> void:
 	if main.hud == null:
 		return
 	var view := _view()
-	main.hud.banner_hold = view != null and view.title_showing()
+	var tip := FirstTimeTip.instance if is_instance_valid(FirstTimeTip.instance) else null
+	main.hud.banner_hold = (view != null and view.title_showing()) or (tip != null and tip.is_showing())
+	if tip:
+		tip.wait = main.hud.stage_title_alpha() > 0.0 or main.hud.wave_banner_busy()
 	if main.seal_choice and main.seal_choice.is_open():
 		main.hud.drop_wave_clear()
 
