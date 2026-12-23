@@ -19,6 +19,17 @@ extends Resource
 @export var keep_off: float = 0.0
 ## 기다리는 거리는 공격 닿는 거리(trigger_range)보다 이만큼(px) 안쪽까지만 (풀리면 바로 칠 수 있게).
 @export var keep_inside: float = 4.0
+## 비켜서기 (12-23 사용자 '추천', 적이 함께 싸우는 규칙 7장 1번): 광폭 전 우두머리의 큰 한 방 동안 멈춘 근접 적은 영웅에게서
+## 이만큼(px, 영웅 중심부터) 물러나 둘러선다 — 빨간 예고와 대장 몸을 가리지 않게. keep_off보다 멀면 이쪽 (trigger_range로 줄이지 않음).
+## 0 = 끔 (keep_off만). 광폭·디버프 쉼·숨죽이기 답 동안은 keep_off 그대로.
+@export var aside_dist: float = 0.0
+## 디버프 뒤 모두 쉼 (7장 1번): 틀 우두머리의 끌기·밀치기·묶기가 영웅에 걸린 뒤 (끌려가는·묶인 시간 + BossFrameData.control_grace)
+## 다른 적도 새 공격을 시작하지 않는다 (우두머리 자신의 쉼 BossFairGate와 같은 시계).
+@export var control_rest: bool = true
+## 광폭에는 졸병도 덤빈다 (7장 2번, 틀 우두머리 모두): 광폭 우두머리의 큰 한 방 동안 졸병(중간·정예 아님)은 숨죽이지 않는다. 필살 동안은 그대로 숨죽임.
+@export var frenzy_trash_free: bool = true
+## 그동안 졸병 동시 예고 상한 (졸병 예고와 대장 큰 한 방은 하나씩만 겹치게). 0 = 상한 없음.
+@export var frenzy_trash_cap: int = 1
 
 ## 안 '가' (사용자 2026-12-02): 우두머리가 큰 한 방 예고를 시작하려 할 때 다른 적 예고가 이미 떠 있으면 그것이 끝날 때까지
 ## 최대 defer_max초 미룬다 (넘으면 그냥 시작). 미루는 동안 우두머리는 평소처럼 걷는다 (준비 상태 그대로). 0이면 끔.
