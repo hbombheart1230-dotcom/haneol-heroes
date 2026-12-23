@@ -33,6 +33,8 @@ const PATH := "res://data/combat/ally_call.tres"
 @export var refill_delay: float = 2.8
 ## 다 쓴 단추의 흐림 (1 = 그대로).
 @export var spent_alpha: float = 0.35
+## 누르거나 다시 찼을 때 번쩍임 시간(초).
+@export var flash_time: float = 0.35
 @export var hint_time: float = 4.0
 @export var font_px: int = 24
 @export var ready_sfx: StringName = &"confirm_kill"
