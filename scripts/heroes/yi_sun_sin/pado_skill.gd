@@ -127,6 +127,7 @@ class PadoRun extends SkillRun:
 		ctx = p_ctx
 		a = p_a
 		b = p_b
+		ctx.blow_flight = b - a  # 물결이 밀고 가는 쪽
 		left = p_skill.hit_count
 
 	func strike() -> void:

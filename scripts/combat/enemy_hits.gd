@@ -65,6 +65,7 @@ static func parry_stagger(e: Enemy, seconds: float, cooldown: float = 0.0, from 
 	if armored:
 		if e.reaction:
 			e.reaction.jolt(dir)
+			EnemyHitLean.on_hit(e, 1, dir)
 		return false
 	var now := EnemyAttack.now_sec()
 	if now < float(e.get_meta(&"parry_cd_until", -INF)):

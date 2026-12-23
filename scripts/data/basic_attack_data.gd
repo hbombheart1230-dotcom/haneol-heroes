@@ -47,6 +47,9 @@ extends Resource
 @export var heavy_pool_color: Color = Color(0.25, 0.2, 0.32, 1)
 ## 타별 넉백 배율 (1타부터, 3타 강타는 heavy_knockback_mult와 곱). 1·2타를 "툭 밀리고 멈춤"으로 (약 35px).
 @export var step_knockback_mults: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0])
+## 타별로 칼이 지나가는 쪽 (HitBlow: 1 = 치는 쪽에서 왼쪽 → 오른쪽, -1 = 반대, 0 = 곧게, 2 = 내려침). 맞은 적장의 몸이 그쪽으로 넘어간다.
+## 3D 동작에서 칼 든 손이 가는 쪽을 잰 값 (tools/live3d/sweep_side_probe.gd, 12-23).
+@export var step_blows: PackedInt32Array = PackedInt32Array()
 
 @export_group("연타 흐름 (타별, 1타부터)")
 ## 손 평타(탭) 간격 배율: 이 타를 치기 전 최소 간격 = 평타 간격 × 값 (빠름·빠름·묵직). 비면 kit.tap_min_gap_mult.

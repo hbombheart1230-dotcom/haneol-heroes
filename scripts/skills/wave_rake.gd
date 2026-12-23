@@ -209,6 +209,8 @@ func _strike(i: int) -> bool:
 	var amount := dmg[k]
 	if keep_cast_mult and en._damage_mult > 0.0:
 		amount = roundi(amount * _mult[i] / en._damage_mult)
+	if ctx.skill == null or ctx.skill.blow == 0:
+		ctx.blow_flight = dv  # 긁고 가는 쪽 (위에서 내리치는 기술은 그대로)
 	var ok := ctx.hit(en, amount, false)
 	FxLayer.stack_key = 0
 	if not ok:

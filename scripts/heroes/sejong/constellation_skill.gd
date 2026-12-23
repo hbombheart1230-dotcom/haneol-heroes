@@ -262,6 +262,7 @@ func _is_full(charge: float) -> bool:
 func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake: WaveRake = null) -> int:
 	var hits := 0
 	var pl := WaveRake.plan(damage, twinkle_hits, twinkle_last_weight, 0.0, 0.0) if rake else []
+	ctx.blow_flight = p - prev  # 별 줄이 그어지는 쪽
 	for en in ctx.enemies_near_segment(prev, p, line_width * 0.5):
 		if struck.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
@@ -273,6 +274,7 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 			struck[en.get_instance_id()] = true
 			hits += 1
 	if star_burst_radius > 0.0:
+		ctx.blow_flight = Vector2.ZERO
 		for en in ctx.enemies_in_radius(p, star_burst_radius):
 			if ctx.hit(en, roundi(damage * 0.5), not shower):  # 유성우면 멈춤은 큰 별·선 끝 한 번만
 				hits += 1

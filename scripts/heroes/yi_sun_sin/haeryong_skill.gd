@@ -104,6 +104,7 @@ func counter_follow(ctx: SkillContext) -> bool:
 ## 부채 파도: 누르는 순간 부채 안 적을 정하고, 파도가 닿는 거리 순서로 wave_time 안에 벤다.
 func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	var dir := fan_dir(ctx, center)
+	ctx.blow_side = int(InkDragonFx.sweep_side(dir, deg_to_rad(fan.deg) * 0.5))  # 용(칼끝)이 휘감는 쪽
 	var reach := fan_reach()
 	if BodyMotion.owns(ctx.player, self):  # 집 소환·다른 영웅 몸으로 쓸 때는 몸을 내딛지 않는다 (HomeSummonCast)
 		BodyMotion.lunge(ctx.player, self, dir)

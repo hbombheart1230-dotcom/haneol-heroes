@@ -162,6 +162,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 	var n := 0
 	var hit_en: Array = []
 	var half := deg_to_rad(cone_deg) * 0.5
+	ctx.blow_side = 1 if k % 2 == 0 else -1  # 칼자국과 같은 쪽 (번갈아 좌우)
 	for en in ctx.enemies_in_radius(center, radius):
 		if absf(dir.angle_to(en.global_position - center)) > half + 0.15:
 			continue

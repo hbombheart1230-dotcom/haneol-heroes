@@ -24,6 +24,7 @@ var _tilt := Vector2.ZERO
 var _flip := 0.0
 var _waist := 0.9
 var _bend: Node
+var _spine := -1  # 돌릴 척추가 있나 (-1 = 아직 안 봄)
 
 
 ## 모델 장면을 읽어 만든다. 못 읽거나(깨진 파일) 3D 노드가 아니면 null (부르는 쪽이 구운 그림으로 남는다, Codex fc6f2286).
@@ -148,16 +149,41 @@ func set_body(tilt: Vector2, twist: float, bend: float, knee: float, spread: flo
 	if tilt != _tilt:
 		_tilt = tilt
 		_place()
-	if _bend == null:
-		if twist == 0.0 and bend == 0.0 and knee == 0.0 and spread == 0.0:
-			return
-		var model := pivot.get_child(0) as Node3D
-		for f in model.find_children("*", "Skeleton3D", true, false):
-			_bend = BodyBend.attach(model, f)
-			break
-		if _bend == null:
-			return
+	if _bend == null and ((twist == 0.0 and bend == 0.0 and knee == 0.0 and spread == 0.0) or not _attach_bend()):
+		return
 	_bend.set_bend(twist, bend, knee, spread)
+
+
+## 뼈 굽히기를 처음 쓸 때 붙인다. 뼈대가 없으면 false.
+func _attach_bend() -> bool:
+	var model := pivot.get_child(0) as Node3D
+	for f in model.find_children("*", "Skeleton3D", true, false):
+		_bend = BodyBend.attach(model, f)
+		return true
+	return false
+
+
+## 척추 뼈로 윗몸을 기울일 수 있는 몸인가 (맞은 적장, EnemyHitLean).
+func can_lean() -> bool:
+	if _spine < 0:
+		_spine = 0
+		for f in pivot.find_children("*", "Skeleton3D", true, false):
+			_spine = int(BodyBend.has_spine(f))
+			break
+	return _spine == 1
+
+
+## 맞은 적장의 윗몸: 화면의 v 쪽(길이 = 라디안)으로 척추·머리가 넘어가고 어깨가 그쪽으로 돈다, dip = 앞으로 숙임. 0이면 끈다.
+func set_lean(v: Vector2, dip: float, twist_share: float, head_share: float) -> void:
+	var a := v.length()
+	if _bend == null and ((a == 0.0 and dip == 0.0) or not _attach_bend()):
+		return
+	var to := Vector3.ZERO
+	var twist := 0.0
+	if a > 0.0:
+		to = Basis(Vector3.UP, -_yaw) * (Vector3(v.x, 0.0, v.y) / a)
+		twist = a * twist_share * sin(angle_difference(_yaw, target_yaw(v)))
+	_bend.set_lean(Vector3.UP.cross(to) * a, twist, dip, head_share)
 
 
 ## 지금 보는 쪽에서 화면의 v 쪽으로 도는 방향 (+1/-1, 같은 줄이면 0).
@@ -190,6 +216,7 @@ func reset_for_reuse() -> void:
 	_upper = ""
 	_upper_w = 0.0
 	tree.set("parameters/layer/blend_amount", 0.0)
+	set_lean(Vector2.ZERO, 0.0, 0.0, 0.0)
 	park()
 
 

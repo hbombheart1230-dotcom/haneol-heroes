@@ -44,6 +44,9 @@ var summon: bool = false
 var origin := Vector2.INF
 ## 그만둔 기술: 미리 걸어 둔 붓 획(YiSwingStroke·YiSweepStroke)도 더 긋지 않는다.
 var stopped: bool = false
+## 지금 타가 지나가는 쪽 (HitBlow): 번갈아 베는 기술은 blow_side, 줄·날아가는 기술은 blow_flight. 비면 SkillDef.blow.
+var blow_side: int = 0
+var blow_flight: Vector2 = Vector2.ZERO
 
 
 ## 치는 쪽의 자리: 맞음 방향·밀침·탄이 나가는 곳 (보통 영웅, origin이 있으면 그 자리).
@@ -100,6 +103,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	var h := en.get_node_or_null("Health") as Health
 	if h == null or not h.is_alive():
 		return false
+	HitBlow.from_skill(self)
 	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
 	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
 	BossSkillBreak.mark(en, break_kind)  # 틀 우두머리: 기술 종류별 무력화 몫
@@ -120,6 +124,10 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
 	if stop and player and not AirJuggle.flying(en):  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData) — 띄워진 몸은 그대로
 		EnemyFling.maybe(self, en, dmg, player)
+	if player:
+		HitBlow.from_skill(self)  # 피해 안에서 다른 타가 났으면 다시
+		HitBlow.bend_launch(en, from_pos())  # 이번 타가 날린 잡몹은 칼 쪽으로
+	HitBlow.clear()
 	BossCounter.on_skill_hit(en, skill, player)  # 금빛 창 안의 반격 → 무력화 크게
 	if rout:
 		rout.note(self, en)

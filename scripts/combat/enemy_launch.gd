@@ -47,6 +47,17 @@ func dir() -> Vector2:
 	return _dir
 
 
+## 이번 걸음에 막 시작했나 (아직 한 프레임도 안 감).
+func fresh() -> bool:
+	return _t == 0.0
+
+
+## 날아가는 쪽만 튼다 (거리·시간·높이 그대로).
+func turn(dir: Vector2) -> void:
+	if _t >= 0.0 and dir.length_squared() > 0.0001:
+		_dir = dir.normalized()
+
+
 ## 뜸을 그만둔다 (기절하면 내려앉는다, Codex b61bcce3): 지금 높이에서 떨어진다. instant면 바로 바닥 (죽은 몸 — 물리가 멈춘다).
 ## 미끄러짐은 그대로.
 func drop_lift(instant: bool = false) -> void:

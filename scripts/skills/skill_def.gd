@@ -22,6 +22,8 @@ extends Resource
 ## 그 길에 띠를 깐다, HeroLine), "linger" = 남는 영역(DamageZone)을 남기는 기술 (무쇠 무사가 그 위에서 발 구른다).
 ## 새 영웅·기술은 태그만 달면 노량 중간 셋이 알아본다.
 @export var counter_tags: PackedStringArray = PackedStringArray()
+## 이 기술이 지나가는 쪽 (HitBlow: 1 = 왼쪽 → 오른쪽, -1 = 반대, 0 = 곧게 바깥으로, 2 = 위에서 내려침). 타마다·겨눔마다 달라지는 기술은 ctx.blow_*로 덮는다.
+@export_range(-1, 2) var blow: int = 0
 @export_group("시전 동작")
 ## 영웅 시트의 시전 동작 이름 (비거나 시트에 없으면 연타 1타 "attack"). 피해는 지금처럼 누르는 순간 나가므로,
 ## 동작은 맞닿는 칸(시트 strike_frames) cast_lead초 앞에서 시작해 칼이 닿는 그림이 피해와 거의 같이 보인다.

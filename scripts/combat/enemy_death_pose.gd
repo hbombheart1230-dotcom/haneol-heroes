@@ -102,6 +102,7 @@ func _still(e: Enemy) -> void:
 		e.sprite.rotation = 0.0
 		e.sprite.modulate = Color.WHITE
 	if _rig:
+		_rig.set_lean(Vector2.ZERO, 0.0, 0.0, 0.0)  # 맞아 넘어간 채 굳지 않게
 		_rig.widen((_rig.data as Live3DHeroData).wide_view)  # 누운 몸이 3D 칸 밖으로 잘리지 않게
 		if e.sprite:  # 스프라이트는 화면 크기가 바뀐 것을 모른다 (옛 크기 사각형에 그려 확대·잘림) → 칸을 다시 단다
 			var an := e.sprite.animation

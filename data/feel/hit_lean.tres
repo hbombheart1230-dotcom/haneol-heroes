@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="HitLeanData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hit_lean_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/data/hit_lean_row.gd" id="2_r"]
+
+; 맞은 적장의 몸 (메인 12-23 표): 평소 어깨만, 휘청 윗몸이 넘어갔다 천천히, 기꺾 머리·몸통이 꺾이고 되흔들림 (꿇은·묶인 몸이라 발은 제자리).
+
+[sub_resource type="Resource" id="armor"]
+script = ExtResource("2_r")
+basic_deg = 4.0
+big_deg = 7.0
+basic_step = 0.0
+big_step = 8.0
+basic_back = 0.2
+big_back = 0.32
+
+[sub_resource type="Resource" id="stagger"]
+script = ExtResource("2_r")
+basic_deg = 11.0
+big_deg = 15.0
+basic_step = 4.0
+big_step = 14.0
+basic_back = 0.42
+big_back = 0.6
+
+[sub_resource type="Resource" id="groggy"]
+script = ExtResource("2_r")
+basic_deg = 12.0
+big_deg = 18.0
+basic_step = 0.0
+big_step = 0.0
+basic_back = 0.35
+big_back = 0.7
+sway = 1.5
+
+[sub_resource type="Resource" id="mid"]
+script = ExtResource("2_r")
+basic_deg = 5.6
+big_deg = 10.0
+basic_step = 2.0
+big_step = 11.0
+basic_back = 0.24
+big_back = 0.38
+
+[sub_resource type="Resource" id="elite"]
+script = ExtResource("2_r")
+basic_deg = 5.6
+big_deg = 10.0
+basic_step = 2.0
+big_step = 11.0
+basic_back = 0.22
+big_back = 0.34
+
+[resource]
+script = ExtResource("1_d")
+armor = SubResource("armor")
+stagger = SubResource("stagger")
+groggy = SubResource("groggy")
+mid = SubResource("mid")
+elite = SubResource("elite")
+; 척추에 묶인 살갗이 12%뿐이라 돌려도 안 보인다 (tools/live3d/sweep_side_probe.gd BONES 줄)
+flat_ids = PackedStringArray("fg_driver_elite")

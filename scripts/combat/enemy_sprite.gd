@@ -221,7 +221,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var gt := EnemyGait.pose(e)  # 달리기 몸무게 — 밀림(gt[2])은 영웅 키 기준 세계 px라 그려진 크기(look)만 곱한다 (TEX_RATIO는 배율만 바꾸고 자리는 세계 px, 3D 대장도 같음)
 	sq *= (rp[0] as Vector2) * (gt[0] as Vector2)
 	size *= (rp[0] as Vector2) * (gt[0] as Vector2)
-	var turn: float = (r.tilt() if r else 0.0) + float(bm[2]) + gp.y + float(rp[1]) + float(gt[1])
+	var turn: float = (r.tilt() if r else 0.0) + EnemyHitLean.apply(e) + float(bm[2]) + gp.y + float(rp[1]) + float(gt[1])
 	if r and ((e.launch and e.launch.active()) or AirJuggle.flying(e)) and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
 		turn += r.launch_spin(_fly_progress(e), e.launch.dir().x if e.launch.active() else e.last_hit_dir().x)
 	if r and r.is_down() and not e.data.sprite_sheet.has_anim("down"):
