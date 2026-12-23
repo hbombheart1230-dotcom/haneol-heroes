@@ -88,6 +88,13 @@ func _physics_process(delta: float) -> void:
 	TelegraphTop.redraw(self, _top)
 
 
+## 바깥 불이 통에 붙어 먼저 터졌다 (PilsalFireRun, 필살 답): 판정 없이 그림만, 통은 다시 채우기부터 — 판정은 필살의 기꺾이 맡는다.
+func set_off() -> void:
+	var s := state()
+	if bool(s.lit):
+		t += float(s.left) + 0.001
+
+
 func _strike() -> void:
 	blasts += 1
 	hit = false

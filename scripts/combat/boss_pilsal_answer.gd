@@ -237,7 +237,7 @@ static func tick(e: Enemy) -> void:
 	PilsalSequence.tick(e)
 	PilsalSpecialAnswer.tick(e)
 	if left(e) == 0:
-		if PilsalFinishRush.hold(e, data_of(e)):
+		if PilsalFinishRush.hold(e, data_of(e)) or PilsalFireRun.hold(e, data_of(e)):
 			return
 		e.remove_meta(UNTIL)
 		e.set_meta(OK, int(e.get_meta(OK, 0)) + 1)
@@ -377,3 +377,4 @@ static func _clear(e: Enemy) -> void:
 				(w as Node).queue_free()
 	e.remove_meta(TARGETS)
 	e.remove_meta(PilsalFinishRush.AT)
+	e.remove_meta(PilsalFireRun.AT)
