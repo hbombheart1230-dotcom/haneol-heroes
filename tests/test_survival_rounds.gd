@@ -91,3 +91,21 @@ func test_pool_covers_four_chapters() -> void:
 
 func test_no_heal_in_this_mode() -> void:
 	assert_float(_data().level_heal).is_equal(0.0)
+
+
+## 바퀴 배율이 무리 동작의 돌격에도 닿고, 예고 시간은 그대로 (12-23).
+func test_round_scale_reaches_group_moves() -> void:
+	var st := load("res://data/stages/survival_field.tres") as StageTheme
+	var rounds := SurvivalRounds.new(st.survival, 1)
+	var e := load("res://data/enemies/jurchen_heavy.tres") as EnemyData
+	var c := SurvivalScale.new().enemy(e, 8, rounds)
+	var n := 0
+	for p in e.behaviour.get_property_list():
+		var a: Variant = e.behaviour.get(p["name"])
+		if a is EnemyAttackData and (a as EnemyAttackData).damage > 0:
+			var b := c.behaviour.get(p["name"]) as EnemyAttackData
+			assert_float(float(b.damage)).is_equal_approx((a as EnemyAttackData).damage * rounds.damage(8), 1.0)
+			assert_float(b.windup).is_equal((a as EnemyAttackData).windup)
+			n += 1
+	assert_int(n).is_greater(0)
+	assert_int(c.max_hp).is_equal(roundi(e.max_hp * rounds.hp(8)))
