@@ -41,6 +41,8 @@ extends SkillDef
 @export var finish_blades: int = 0
 ## 검기 폭풍은 해룡참 몇 번에 한 번 (12-23 사용자 승인 '세 번에 한 번'). 센 수는 영웅 meta. 한 번 전엔 칼끝에 '검기 1/3' 작은 글.
 @export var storm_every: int = 3
+@export var storm_label_size: int = 22
+@export var storm_label_color: Color = Color(0.92, 0.86, 0.6)  # 금빛 (큰 패 카드 색과 같게)
 ## 이어 베기·검기 폭풍 사이 최소 간격 (FinisherOnce): 노도 메아리 같은 다시 쓰기가 한 번 더 내지 않게.
 ## 게임은 물리 틱 45 (예전 그대로), 결정 시계가 있는 시뮬·시험은 0.75초 (= 60틱의 45).
 const FOLLOW_GAP_FRAMES := 45
@@ -72,7 +74,7 @@ func storm_blades(ctx: SkillContext) -> int:
 	if n < every:  # 아직 아님: 센 수를 보인다
 		ctx.player.set_meta(STORM_COUNT, n)
 		if ctx.fx:
-			ctx.fx.add_label(ctx.player.global_position + Vector2(0, -60), "검기 %d/%d" % [n, every], Color(0.92, 0.86, 0.6), 22, 0.7)
+			ctx.fx.add_label(ctx.player.global_position + Vector2(0, -60), "검기 %d/%d" % [n, every], storm_label_color, storm_label_size, 0.7)
 		return 0
 	ctx.player.set_meta(STORM_COUNT, 0)
 	var caster := ctx.player.get_node_or_null("SkillCaster") as SkillCaster if ctx.player.is_inside_tree() else null
