@@ -31,6 +31,8 @@ var finale: bool = true
 var heavy_ticks: bool = false
 ## 비어 있지 않으면 적마다 마지막 타가 들어간 뒤 on_last.call(enemy) (살아 있을 때: 마지막 타에 크게 날리기 등).
 var on_last: Callable
+## 맞은 몸이 이 긁기의 쪽(적마다 넣은 dir)으로 밀리나 (별 줄처럼 dir이 진짜 가는 쪽일 때만 — 나눠 치는 기술은 dir이 가운데에서 바깥이라 끈다).
+var along: bool = false
 ## true면 적마다 맡긴 순간(schedule)의 받는 피해 배율(경직 처벌·반격·뒤치기, Enemy._damage_mult)로 모든 타를 친다:
 ## 한 번에 치던 기술을 나눠도 판정은 누른 순간 하나 (회피 직후 반격이 처벌 창을 놓치지 않게). 그 사이 무적(배율 0)이면 0.
 var keep_cast_mult: bool = false
@@ -209,9 +211,11 @@ func _strike(i: int) -> bool:
 	var amount := dmg[k]
 	if keep_cast_mult and en._damage_mult > 0.0:
 		amount = roundi(amount * _mult[i] / en._damage_mult)
-	if ctx.skill == null or ctx.skill.blow == 0:
-		ctx.blow_flight = dv  # 긁고 가는 쪽 (위에서 내리치는 기술은 그대로)
+	var was := ctx.blow_flight
+	if along:
+		ctx.blow_flight = dv
 	var ok := ctx.hit(en, amount, false)
+	ctx.blow_flight = was
 	FxLayer.stack_key = 0
 	if not ok:
 		return false

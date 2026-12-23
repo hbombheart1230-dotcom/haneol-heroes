@@ -15,9 +15,10 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 	if e.target and is_instance_valid(e.target):
 		var d := e.global_position - e.target.global_position
 		e._last_hit_dir = d.normalized() if d.length_squared() > 0.01 else e._last_hit_dir
-	var away := e._last_hit_dir
+	var away := HitBlow.away_of(e.global_position, e._last_hit_dir)  # 불려 온 영웅이 쳤으면 그 자리에서
 	if e.reaction and e.reaction.tier == HitReaction.Tier.TRASH:  # 잡몹: 넘어지고 날아가는 쪽은 영웅 반대쪽 + 칼 쪽 (12-23)
-		e._last_hit_dir = HitBlow.body_dir(away, HitLeanData.get_default().trash_weight)
+		if HitBlow.side != 0 or HitBlow.flight != Vector2.ZERO:
+			e._last_hit_dir = HitBlow.body_dir(away, HitLeanData.get_default().trash_weight)
 	if applied > 0 and not e.health.is_dead():
 		if not e.soft_hit:
 			e.freeze(feel.freeze_for(applied) * BossHitTier.shake_mult(e, applied))  # 대장: 단계마다 멈칫(떨림) 길이 (맞은 대장만)

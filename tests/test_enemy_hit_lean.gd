@@ -142,7 +142,7 @@ func test_fast_hits_blend_and_stay_under_the_cap() -> void:
 	var seen := {}
 	for i in 60:
 		if i % 4 == 0:
-			l.hit(Vector2.RIGHT if (i / 4) % 2 == 0 else Vector2.LEFT, row, true, 1.0, false, true, d)
+			l.hit(Vector2.RIGHT if (i / 4) % 2 == 0 else Vector2.LEFT, row, true, 1.0, false, d)
 			assert_float(l.value().distance_to(last)).is_less_equal(deg_to_rad(row.big_deg) * 2.0 * d.snap + 0.001)
 		l.tick(DT)
 		last = l.value()
@@ -155,9 +155,49 @@ func test_fast_hits_blend_and_stay_under_the_cap() -> void:
 	assert_vector(l.value()).is_equal(Vector2.ZERO)
 
 
+## 넘어가 있는 동안 예고가 시작되면 곧 줄고 발(그림)은 제자리 (독립 검토 12-23).
+func test_a_lean_already_playing_hushes_when_a_windup_starts() -> void:
+	var e := _spawn(SHIMAZU)
+	_hit(e, 1, HitReaction.Power.BIG)
+	e.reaction.tick(DT * 3)
+	var before := e.reaction.lean.value().length()
+	e.attack.hold_left = 0.0
+	e.attack._cooldown = 0.0
+	e.attack.begin_windup(e.global_position, player)
+	for i in 8:
+		EnemyHitLean.apply(e)
+	assert_float(e.reaction.lean.value().length()).is_less(before * 0.4)
+	assert_vector(e.reaction.lean.step()).is_equal(Vector2.ZERO)
+
+
+## 피하기 성공 움찔도 무적이면 없다. 광폭 멈춤·물러남에 바로 선다.
+func test_parry_on_invulnerable_and_clear() -> void:
+	var e := _spawn(SHIMAZU)
+	e.phase_invuln = 1.0
+	EnemyHits.parry_stagger(e, 0.3, 0.0, player.global_position)
+	assert_bool(e.reaction.lean == null).is_true()
+	e.phase_invuln = 0.0
+	EnemyDamage.update_mult(e)
+	_hit(e, 1)
+	EnemyHitLean.clear(e)
+	assert_bool(e.reaction.lean == null).is_true()
+
+
+## 잡몹을 치는 쪽으로 되던지지 않고, 내려치는 기술은 날리는 쪽을 안 바꾼다.
+func test_flight_never_throws_trash_back_and_down_keeps_the_burst() -> void:
+	HitBlow.set_flight(Vector2.DOWN)
+	assert_float(HitBlow.body_dir(Vector2.UP, 0.5).y).is_less(0.0)
+	HitBlow.clear()
+	var e := _spawn(TRASH)
+	HitBlow.set_side(HitBlow.DOWN)
+	e.launch.start(Vector2(0.5, -1.0), 100.0)
+	HitBlow.bend_launch(e, player.global_position)
+	assert_vector(e.launch.dir()).is_equal_approx(Vector2(0.5, -1.0).normalized(), Vector2.ONE * 0.001)
+
+
 func test_down_blow_dips_and_giants_move_less() -> void:
 	var l := HitLean.new()
-	l.hit(Vector2.UP, _d().stagger, false, 1.0, true, true, _d())
+	l.hit(Vector2.UP, _d().stagger, false, 1.0, true, _d())
 	l.tick(DT * 4)
 	assert_float(l.dip()).is_greater(0.05)
 	assert_float(_d().giant_deg).is_less(1.0)

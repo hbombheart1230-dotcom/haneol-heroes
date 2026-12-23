@@ -13,17 +13,20 @@ var _in := 0.05
 var _back := 0.3
 var _sway := 0.0
 var _t := INF
+## 제 예고·치는 순간엔 줄여 보인다 (EnemyHitLean이 매번 정함): 기울기 배율, 반걸음 배율. 이미 넘어가 있던 몸도 예고가 시작되면 같이 준다.
+var gate := 1.0
+var feet := 1.0
 
 
-## dir = 밀리는 쪽, k = 세기 배율 (거인·바쁨), down = 내려침, feet = 반걸음도 (예고 중이면 false), slow = 돌아오는 시간 배율.
-func hit(dir: Vector2, row: HitLeanRow, big: bool, k: float, down: bool, feet: bool, d: HitLeanData, slow: float = 1.0) -> void:
+## dir = 밀리는 쪽, k = 세기 배율 (거인·3타), down = 내려침, slow = 돌아오는 시간 배율.
+func hit(dir: Vector2, row: HitLeanRow, big: bool, k: float, down: bool, d: HitLeanData, slow: float = 1.0) -> void:
 	var a := deg_to_rad(minf((row.big_deg if big else row.basic_deg) * k, d.cap_deg))
 	var peak := Vector2.ZERO if down else dir * a
-	var dip := a * d.dip_share if down else 0.0
-	var step := dir * (row.big_step if big else row.basic_step) if feet and not down else Vector2.ZERO
-	_from = value().lerp(peak, d.snap)
-	_from_step = self.step().lerp(step, d.snap)
-	_from_dip = lerpf(self.dip(), dip, d.snap)
+	var dip := minf(a * d.dip_share, deg_to_rad(d.cap_deg)) if down else 0.0
+	var step := dir * (row.big_step if big else row.basic_step) if not down else Vector2.ZERO
+	_from = _at(_from, _peak).lerp(peak, d.snap)
+	_from_step = _at(_from_step, _peak_step).lerp(step, d.snap)
+	_from_dip = lerpf(_at(Vector2(_from_dip, 0.0), Vector2(_peak_dip, 0.0)).x, dip, d.snap)
 	_peak = peak
 	_peak_step = step
 	_peak_dip = dip
@@ -37,23 +40,30 @@ func tick(delta: float) -> void:
 	_t += delta
 
 
+## 바쁘면 busy_mult로, 아니면 1로 — 한 걸음에 확 튀지 않게 옮긴다 (now면 바로).
+func hush(on: bool, busy_mult: float, step: float, now: bool = false) -> void:
+	var g := busy_mult if on else 1.0
+	gate = g if now else move_toward(gate, g, step)
+	feet = 0.0 if on else (1.0 if now else move_toward(feet, 1.0, step))
+
+
 func active() -> bool:
 	return _t < _in + _back
 
 
 ## 화면 쪽 × 라디안.
 func value() -> Vector2:
-	return _at(_from, _peak)
+	return _at(_from, _peak) * gate
 
 
 ## 몸 그림이 옮겨 간 px (자리·판정은 그대로).
 func step() -> Vector2:
-	return _at(_from_step, _peak_step)
+	return _at(_from_step, _peak_step) * feet
 
 
 ## 앞으로 숙인 각 (라디안, 내려침).
 func dip() -> float:
-	return _at(Vector2(_from_dip, 0.0), Vector2(_peak_dip, 0.0)).x
+	return _at(Vector2(_from_dip, 0.0), Vector2(_peak_dip, 0.0)).x * gate
 
 
 func _at(from: Vector2, peak: Vector2) -> Vector2:

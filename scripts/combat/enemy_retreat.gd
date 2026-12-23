@@ -41,6 +41,7 @@ static func offset(k: float, px: float) -> float:
 
 
 func _still(e: Enemy) -> void:
+	EnemyHitLean.clear(e)  # 맞아 넘어간 채 달아나지 않게
 	e.set_physics_process(false)
 	e.velocity = Vector2.ZERO
 	e.collision_layer = 0
