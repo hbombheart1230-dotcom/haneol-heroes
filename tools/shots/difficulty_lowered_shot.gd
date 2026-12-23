@@ -17,6 +17,7 @@ func _shot(sv: SubViewport, path: String) -> void:
 
 func _run() -> void:
 	var dir: String = OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else "user://"
+	DirAccess.make_dir_recursive_absolute(dir)
 	var fold: bool = OS.get_cmdline_user_args().has("fold")
 	HitRecordLog.force = true
 	GameSettings.settings_path = GameSettings.test_path()
