@@ -40,6 +40,7 @@ func _process(delta: float) -> void:
 	if e == null or not is_instance_valid(e) or not PilsalRange.active(e):
 		queue_free()
 		return
+	visible = PilsalRange.shown(e)
 	queue_redraw()
 
 

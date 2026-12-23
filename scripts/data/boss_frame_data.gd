@@ -104,6 +104,8 @@ extends Resource
 ## (끝 미끄러짐까지) — 280이면 세종·광개토는 내닫기만으로 못 나갔다. 새 모양도 광개토 233에서 30도 빗나감(202)을 보고 정한다.
 @export var pilsal_range_exit: float = 200.0
 @export var pilsal_range_lock: float = 0.8
+## 마지막 타까지 이만큼(초) 남았을 때부터 범위 예고를 보인다 (작은 필살의 '삼'과 함께).
+@export var pilsal_range_show: float = 3.0
 ## 살 곳의 크기: 7 = 반지름 (px), 8 = 등 뒤 반각 (도), 9·12 = 골목의 반 너비 (px).
 @export var pilsal_range_size: float = 0.0
 ## 11: 굳고 이만큼(초) 뒤 살 곳 쪽에 먼저 떨어짐 · 그때 거기 있으면 받는 피해 (최대 체력 몫).
