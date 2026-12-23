@@ -132,6 +132,15 @@ func test_normal_choice_marks_nothing() -> void:
 	assert_str(StageCardLowered.line(sel)).is_empty()
 
 
+## 단추가 구매 잠금 등으로 보통으로 보이면 패도 낮춰졌다고 하지 않는다 (단추와 같은 기준).
+func test_button_normal_marks_nothing() -> void:
+	GameSettings.difficulty_id = &"hard"
+	ReleaseLookMode.set_mode(ReleaseLookMode.Mode.LAUNCH_NOT_BOUGHT)
+	var sel := _select(_won_first_normal())
+	assert_int(StageCardLowered.chosen_level(sel)).is_equal(0)
+	assert_array(StageCardLowered.cards(sel)).is_empty()
+
+
 func test_hint_uses_josa() -> void:
 	assert_str(StageCardLowered.hint("명량", 0)).is_equal("명량은 보통부터 열립니다")
 	assert_str(StageCardLowered.hint("한산", 0)).is_equal("한산은 보통부터 열립니다")

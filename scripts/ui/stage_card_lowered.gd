@@ -6,15 +6,14 @@ extends RefCounted
 ## 규칙(열림 판정)은 건드리지 않고 보여 주기만 한다. 붉은 먹은 쓰지 않는다 (적 위험 전용).
 
 
-## 고른 단계(단추에 보이는 쪽)의 level. 단추도 같은 기준으로 그리므로 "전장 어디서든 열렸으면" 열린 단계가 아니라 고른 값 그대로.
-static func chosen_level(list: DifficultyList) -> int:
-	return maxi(list.level_of(GameSettings.difficulty_id), 0)
+## 단추에 보이는 단계의 level (단추는 전장 어느 칸에서든 열렸으면 열림으로 본다 — 구매 잠금 등으로 단추가 보통이면 보통).
+static func chosen_level(sel: StageSelect) -> int:
+	return StageClearShown.level_of(sel.hero, sel.view_hero, sel.progress, &"")
 
 
-## 이 패의 실제로 뛸 level이 고른 level보다 낮은가 (shown = StageClearShown.level_of).
-static func lowered(shown: int, list: DifficultyList = null) -> bool:
-	var l := list if list else DifficultyList.get_default()
-	return l != null and shown < chosen_level(l)
+## 이 패의 실제로 뛸 level이 단추에 보이는 level보다 낮은가 (shown = StageClearShown.level_of).
+static func lowered(shown: int, chosen: int) -> bool:
+	return shown < chosen
 
 
 ## 실제로 뛸 단계 이름 ("보통").
@@ -29,9 +28,10 @@ static func level_title(shown: int, list: DifficultyList = null) -> String:
 ## 낮춰 뛰는 패 번호들 (보이는 패만: 출전·이김).
 static func cards(sel: StageSelect) -> Array[int]:
 	var out: Array[int] = []
+	var chosen := chosen_level(sel)
 	for i in sel.slot_count():
 		var st := sel.shown_state(i)
-		if (st == CampaignProgress.State.OPEN or st == CampaignProgress.State.CLEARED) and lowered(sel.shown_level(i)):
+		if (st == CampaignProgress.State.OPEN or st == CampaignProgress.State.CLEARED) and lowered(sel.shown_level(i), chosen):
 			out.append(i)
 	return out
 
@@ -51,12 +51,12 @@ static func line(sel: StageSelect) -> String:
 	return hint(st.title if st and st.title != "" else slot.title, sel.shown_level(l[0]))
 
 
-## 패 오른쪽 아래 작은 자물쇠 + "<단계>부터" (상태 도장·단추 아래).
+## 패 오른쪽 위 작은 자물쇠 + "<단계>부터" (상태 도장·단추 위).
 static func draw(c: CanvasItem, r: Rect2, shown: int) -> void:
 	var line := Loc.t("%s부터") % level_title(shown)
 	var w := UiStyle.BODY_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 	var x := r.end.x - 80.0 - (w + 18.0) * 0.5
-	var y := r.end.y - 18.0
+	var y := r.position.y + 30.0  # 패 오른쪽 위: 아래 칸 줄·점과 안 겹치고, 이김 도장·출전 단추 위
 	DifficultyPick.lock_icon(c, Vector2(x + 6.0, y - 6.0), Color(UiStyle.PAPER, 0.75))
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x + 18.0, y), line, 18, Color(UiStyle.PAPER, 0.8), -1, Color(0, 0, 0, 0.7), 3)
 
