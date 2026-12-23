@@ -90,5 +90,5 @@ func _draw() -> void:
 		var grow := k.mark_edge_px if pass_i == 0 else 0.0
 		for i in 2:
 			var at := foot + Vector2(ln * (0.16 if i == 1 else -0.08), k.mark_gap * i)
-			var size := Vector2(ln * (0.72 if i == 1 else 1.0) + grow * 2.0, k.mark_thick + grow * 2.0)
+			var size := Vector2(ln * (0.72 if i == 1 else 1.0) + grow * 2.0, ln * k.mark_thick_k + grow * 2.0)
 			InkPaint.stamp(self, InkPaint.STROKE, at, tilt, size, k.mark_edge if pass_i == 0 else k.mark_ink)
