@@ -355,7 +355,7 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	var gentle := false
 	if easy and not aiming:
 		var rise := rest_rise if not chained else (regrip_rise if retouch else 0.0)
-		gentle = rise > 0.0 and not TouchTrail.has_gap(_samples, max_event_gap) \
+		gentle = rise > 0.0 and not TouchTrail.has_gap(_samples, max_event_gap + 0.02) \
 				and TouchTrail.peak_rise(_samples, time, flick_window * 1.5, SHARP_WIN) < rise
 	elif sharp_rise > 0.0 and not aiming and time - _aimed_at > flick_window * 2.0 \
 			and dist >= sharp_dist and TouchTrail.peak_rise(_samples, time, flick_window, SHARP_WIN) >= sharp_rise:
