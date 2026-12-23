@@ -6,6 +6,8 @@ extends RefCounted
 
 const H := 64.0
 const GAP := 12.0
+## 단추 줄과 아래 줄 사이: 난이도 잠김 안내 한 줄(DifficultyPick)이 거기 뜬다 — 겹치지 않게 그만큼 띄운다.
+const BELOW := 26.0
 const PX := 30
 ## StageSelect.press 번호.
 const WHAT := -6
@@ -18,11 +20,11 @@ static func shown(sel: Control) -> bool:
 
 ## 전장 패를 위로 미는 높이 (단추 줄이 들어갈 자리). 준비된 모드가 없으면 0 = 지금 그대로.
 static func lift() -> float:
-	return H + GAP if not SideMode.shown().is_empty() else 0.0
+	return H + BELOW if not SideMode.shown().is_empty() else 0.0
 
 
 static func rect(vp: Vector2) -> Rect2:
-	return Rect2(24.0, vp.y - 150.0 - GAP - H, vp.x - 48.0, H)
+	return Rect2(24.0, vp.y - 150.0 - BELOW - H, vp.x - 48.0, H)
 
 
 static func label() -> String:
