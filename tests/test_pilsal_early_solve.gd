@@ -13,6 +13,7 @@ var _held := 0.0
 
 
 func before_test() -> void:
+	BossSim.reset_globals()  # 앞 스위트가 남긴 상태(공격권·예고 수·멈춤)로 첫 대장의 멍한 시간이 길게 재지던 것 (12-23)
 	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
