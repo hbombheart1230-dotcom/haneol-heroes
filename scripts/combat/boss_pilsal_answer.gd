@@ -33,6 +33,7 @@ const OK := &"pilsal_answer_ok"
 ## 우두머리 meta: 답 창 동안 제자리에 선다 (PilsalAnswerData.stand_still, Enemy가 걷기를 멈춤).
 const STAND := &"pilsal_answer_stand"
 const FAIL := &"pilsal_answer_fail"
+const RANGE_FOR := &"pilsal_answer_range_for"  # 범위 예고를 띄울 창 끝
 
 
 static func data_of(e: Enemy) -> PilsalAnswerData:
@@ -88,7 +89,8 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + win)
 	if d.stand_still:
 		e.set_meta(STAND, true)
-	PilsalRange.start(e)  # 실제 범위 예고 (영웅을 따라다님)
+	e.set_meta(RANGE_FOR, e.get_meta(UNTIL))
+	_show_range(e, d)
 	PilsalHindranceRun.start(e)  # 원소 길막기 (구루시마 태풍 12-22, 없으면 그대로)
 	BigBeatCueView.shout(e, label)
 	var n := int(e.get_meta(HINTS, 0))
@@ -98,6 +100,14 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 		e.set_meta(HINT_NOW, true)
 	_top_text(e, d, list.size() + PilsalSequence.more(e), win)
 	return win
+
+
+## 큰 필살의 범위 예고는 답 창의 끝 무렵에만 (메인 12-23: 창 내내 영웅을 따라다녀 답 — 덩굴 밑그림·밧줄 — 을 가렸다). 짧은 창은 처음부터.
+## 창 끝이 늘었으면 (다 풀고 마무리 장면을 기다리는 중) 안 띄운다.
+static func _show_range(e: Enemy, d: PilsalAnswerData) -> void:
+	var end := float(e.get_meta(UNTIL, INF))
+	if not PilsalRange.active(e) and end == float(e.get_meta(RANGE_FOR, -1.0)) and end - EnemyAttack.now_sec() <= d.range_lead:
+		PilsalRange.start(e)
 
 
 ## 위 띠 글: 안내(처음 몇 번) + 남은 답 물체 수 (count_text). 답 창 내내 (12-17 검토: 1초 만에 사라지고 영웅을 가림).
@@ -224,6 +234,8 @@ static func tick(e: Enemy) -> void:
 	if not answering(e):
 		return
 	_shoot_due(e)
+	if not e.has_meta(SMALL):
+		_show_range(e, data_of(e))
 	for run: RefCounted in _runs(e):
 		run.call(&"tick")
 	PilsalHookAnswer.tick(e)
@@ -370,6 +382,7 @@ static func clear(e: Enemy) -> void:
 
 static func _clear(e: Enemy) -> void:
 	e.remove_meta(SMALL)
+	e.remove_meta(RANGE_FOR)
 	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
 	PilsalLobAnswer.clear(e)
 	PilsalStampAnswer.clear(e)

@@ -3,7 +3,7 @@ extends RefCounted
 ## 무력화 체크를 받아치기 창으로 (BossFrameData.check_window_*, 사용자·메인 12-10 "3 2 1 동안 붙어서 계속 치면 됨" → "마구 치면 풀림"):
 ##   A 기 모으기가 시작되면 우두머리가 영웅 반대쪽으로 check_backdash_px 뒤로 내닫아 거리를 벌린다 (화면 안으로 꺾음, BossFrameStep 길).
 ##   B 셈 동안 평소 맞음은 게이지를 안 깎는다. 뒤로 내닫기가 끝난 뒤 영웅이 check_window_reach 안으로 다가오면 우두머리가 칼을 들어 받는다:
-##     작은 헛몸짓 + 흰 받아치기 창 check_window_time초 (흰 먹 고리 + 칼 획 BossCounter.cue_flash, 반격 단추 열림). 셈마다 최대
+##     작은 헛몸짓 + 흰 받아치기 창 check_window_time초 (몸 번쩍 BossCounter.flash, 반격 단추 열림). 셈마다 최대
 ##     check_window_count개, 창 사이 check_window_gap초, 셈 시작 min_at초 뒤부터. 영웅이 안 오면 fallback_at초에 하나.
 ##     창 안 맞음만 × check_k × check_window_k_mult.
 ##   잠금: 창 밖에서 일부러 친 맞음(손 탭·기술, 자동 평타 아님)은 다음 창을 잠근다 — 잠긴 창도 열리지만 깎기 0, 흰 신호 대신 먹빛 표시.
@@ -126,10 +126,8 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	if f.check_feint_px > 0.0 and p:  # 칼을 들어 받는 작은 헛몸짓 (창이 열린 때를 몸으로)
 		var side := 1.0 if i % 2 == 0 else -1.0
 		BossFrameStep.dash(e, BossFrameStep.step_dir(p.global_position - e.global_position, side, 0.3) * f.check_feint_px, f.check_feint_speed)
-	var fb := Feedback.instance
-	if fb and fb.fx:
-		if not locked:  # 잠긴 창은 표시 없음 (사용자 20.11 "회색 X … 그냥 꺼버려", 12-17 — 먹빛 고리·엇갈린 획 뺌)
-			BossCounter.cue_flash(e, fb.fx, p, BossCounter.DATA)  # 흰 먹 신호 (금빛 아님)
+	if not locked:  # 잠긴 창은 표시 없음 (사용자 20.11 "회색 X … 그냥 꺼버려", 12-17 — 먹빛 고리·엇갈린 획 뺌)
+		BossCounter.flash(e, f.check_window_time)
 	var caster := p.get_node_or_null("SkillCaster") as SkillCaster if p and not locked else null
 	if caster:
 		caster.open_counter(f.check_window_time)
