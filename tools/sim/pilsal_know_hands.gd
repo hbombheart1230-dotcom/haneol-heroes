@@ -18,6 +18,11 @@ static func go(e: Enemy, p: Player, f: int, seen: Dictionary) -> bool:
 		seen[id] = f
 	if f - int(seen[id]) < NOTICE:
 		return false
+	if lure and lure.caught >= 0:  # 낫이 박혔다: 0.4초 뒤 대숲을 한 번 친다
+		p.set_move_input(Vector2.ZERO)
+		if lure.bitten and lure.cut_at == INF and EnemyAttack.now_sec() - lure.bite_at > 0.4:
+			(p.get_node("SkillCaster") as SkillCaster).combo_tap()
+		return true
 	if lob:
 		return _lob(lob, e, p)
 	var at := _stamp(stamp, p) if stamp else _lure(lure, p)

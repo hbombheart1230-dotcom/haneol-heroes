@@ -294,6 +294,19 @@ func _struck() -> bool:
 	return _landed or (_last_wind and f != null and f.swing_through)
 
 
+## 벌도 상도 없이 접고 평소 싸움으로 (BossPilsalAnswer.let_go).
+func fold() -> void:
+	var a := boss.attack
+	a.remove_meta(LOCK)
+	a.release_cue()
+	BossPilsalAnswer.clear(boss)
+	if in_chain(a.data) and not a.patterns.is_empty():
+		AttackSwap.restore(a, a.pick_next(INF))
+	state = State.WAIT
+	left = 0.0 if clock else data.every
+	waited = 0.0
+
+
 ## 사슬 끝: 쓰러짐 창.
 func _finish(a: EnemyAttack) -> void:
 	if _started and not _struck() and BossBreak.broken(boss) and not boss.has_meta(BossFrame.GROGGY):
