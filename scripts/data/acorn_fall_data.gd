@@ -19,14 +19,16 @@ extends Resource
 @export var small_kick: Vector2 = Vector2(140.0, 420.0)
 @export_group("크기와 끝")
 ## 도토리 반길이(px): 큰 것 · 작은 것 (처음~끝 사이).
-@export var big: float = 40.0
-@export var small: Vector2 = Vector2(13.0, 20.0)
+@export var big: float = 54.0
+@export var small: Vector2 = Vector2(14.0, 23.0)
 ## 닿은 뒤 이만큼(초) 머물다 fade초에 사라진다.
 @export var stay: float = 1.5
 @export var fade: float = 0.35
-## 닿는 순간의 획: 시간(초) · 굵기(px) · 색.
-@export var hit_time: float = 0.18
-@export var hit_width: float = 26.0
+## 떨어질 때 뒤에 끌리는 획의 길이(px). 닿는 순간 튀는 획: 시간(초) · 굵기(px) · 수 · 색.
+@export var streak: float = 190.0
+@export var hit_time: float = 0.26
+@export var hit_width: float = 34.0
+@export var splash: int = 9
 @export var ink: Color = Color(0.07, 0.055, 0.04)
 @export var flash: Color = Color(1.0, 0.93, 0.72)
 @export var shake: float = 0.28

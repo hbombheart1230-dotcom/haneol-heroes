@@ -73,6 +73,7 @@ var nuts: Array[Nut] = []
 var _t := 0.0
 var _left := 0.0  # 아직 안 쓴 시간 (고정 걸음)
 var _dropping := false
+var _due := 0.0  # 지난번에 본 터지기까지 남은 시간
 var _hit_t := INF
 var _radius := 70.0
 var _ground: MultiMeshInstance2D
@@ -122,6 +123,7 @@ func _layer(n: int) -> MultiMeshInstance2D:
 ## 떨어뜨리기 시작: left초 뒤 큰 것이 가운데에 닿게.
 func drop(left: float) -> void:
 	_dropping = true
+	_due = left
 	for i in d.small_count + 1:
 		var u := Nut.new()
 		u.big = i == 0
@@ -169,10 +171,17 @@ func _process(delta: float) -> void:
 		if _hit_t > d.stay + d.fade:
 			queue_free()
 			return
-	_left = minf(_left + delta, 0.1)
+	var dt := delta
+	if mark != null and _dropping:  # 닿을 때를 판정의 시계에 맞춘다 (멈칫·느려짐에도 어긋나지 않게)
+		dt = clampf(_due - mark.time_left(), 0.0, 0.1)
+		_due = mark.time_left()
+	_left = minf(_left + dt, 0.1)
 	while _left >= STEP and _dropping:
 		_left -= STEP
 		for u in nuts:
+			if u.big and mark != null and u.z + u.vz * STEP <= 2.0:  # 큰 것은 판정이 터질 때만 닿는다 (land)
+				u.z = 2.0
+				continue
 			u.step(STEP, d)
 	_place()
 	queue_redraw()
@@ -195,7 +204,7 @@ func _place() -> void:
 	for u in nuts:
 		if u.wait > 0.0:
 			continue
-		var high := u.z > AIR
+		var high := u.z > AIR and not u.touched  # 튄 뒤엔 몸 뒤로 (대장 몸 위에 얹혀 보이지 않게)
 		var mm := a if high else g
 		var i := an if high else gn
 		mm.set_instance_transform_2d(i, Transform2D(0.0, Vector2.ONE * u.size * 2.5, 0.0, u.at + Vector2(0.0, -u.z)))
@@ -209,23 +218,26 @@ func _place() -> void:
 	a.visible_instance_count = an
 
 
-## 닿는 순간: 도토리 밑에서 양옆으로 갈라져 튀는 휜 획 둘 (먹 위에 밝은 결).
+## 떨어지는 큰 것 뒤의 빠른 획, 닿는 순간 옆으로 낮게 튀는 먹 획들 (먹 위에 밝은 결). 획 하나하나가 짧고 굵게 났다가 끝부터 마른다.
 func _draw() -> void:
-	var k := _hit_t / d.hit_time
-	if k >= 1.0:
-		return
 	_brush.clear()
-	var r := _radius * (0.45 + 0.75 * sqrt(k))
-	for side: float in [-1.0, 1.0]:
-		for lay: Array in [[1.0, d.ink], [0.42, d.flash]]:
-			var pts := PackedVector2Array()
-			var wide := PackedFloat32Array()
-			var cols := PackedColorArray()
-			for i in 9:
-				var s := i / 8.0
-				var ang := lerpf(0.5, -0.55, s) * side + (0.0 if side > 0.0 else PI)
-				pts.append(Vector2.from_angle(ang) * Vector2(1.15, 0.7) * r + Vector2(0.0, 12.0))
-				wide.append(d.hit_width * float(lay[0]) * (1.0 - k) * sin(PI * lerpf(0.05, 1.0, s)))
-				cols.append(lay[1])
-			_brush.ribbon(pts, wide, cols)
+	if _dropping and mark != null and nuts[0].z > 4.0:
+		var u := nuts[0]
+		var head := u.at + Vector2(0.0, -u.z - u.size * 0.5)
+		for lay: Array in [[1.0, Color(d.ink, 0.6)], [0.4, Color(d.flash, 0.75)]]:
+			var w: float = u.size * 1.1 * float(lay[0])
+			_brush.ribbon(PackedVector2Array([head, head + Vector2(0, -d.streak * 0.4), head + Vector2(0, -d.streak)]), PackedFloat32Array([w, w * 0.7, 0.0]), PackedColorArray([lay[1], lay[1], Color(lay[1], 0.0)]))
+	var k := _hit_t / d.hit_time
+	if k < 1.0:
+		var go := 1.0 - pow(1.0 - k, 3.0)
+		for lay: Array in [[1.0, d.ink], [0.38, d.flash]]:
+			for i in d.splash:
+				var s := (i + 0.5) / d.splash
+				var ang := lerpf(-PI * 0.97, PI * 0.03, s) + 0.12 * sin(i * 5.1)  # 위쪽 반으로 (바닥에 눌린 부채)
+				var way := Vector2(cos(ang), sin(ang) * 0.5)
+				var far := _radius * (1.15 + 0.5 * absf(sin(i * 2.7)))
+				var a := way * far * lerpf(0.25, go, clampf(k * 1.6, 0.0, 1.0)) + Vector2(0.0, 14.0)
+				var b := way * far * (0.3 + go) + Vector2(0.0, 14.0)
+				var w: float = d.hit_width * float(lay[0]) * (1.0 - k * k) * (0.7 + 0.5 * absf(sin(i * 1.9)))
+				_brush.ribbon(PackedVector2Array([a, a.lerp(b, 0.35), b]), PackedFloat32Array([w * 0.35, w, 0.0]), PackedColorArray([lay[1], lay[1], lay[1]]))
 	_brush.flush(self)
