@@ -8,6 +8,7 @@ extends SceneTree
 const Rig := preload("res://scripts/art/live3d/live3d_rig.gd")
 const CELL := 200
 const PER := 8
+const OFF_MAX := 0.045  ## 겉이 이보다 더 어긋나면 덜 줄인다 (몸 넓이의 몫)
 const POSES := [["idle", Vector2.DOWN, 0.2], ["idle", Vector2.RIGHT, 0.2], ["run", Vector2(-1, 1), 0.25], ["attack", Vector2.DOWN, 0.5], ["attack", Vector2.LEFT, 0.8]]
 
 
@@ -39,10 +40,26 @@ func _run() -> void:
 		if before < least:
 			was.free()
 			continue
-		var now := (load(path) as PackedScene).instantiate() as Node3D
-		for m: Node in [now] + now.find_children("*", "MeshInstance3D", true, false):
-			if m is MeshInstance3D and m.mesh is ArrayMesh:
-				m.mesh = reduce(m.mesh, float(target) / before)
+		var first: Array = await _shots(users[path], was)
+		var now: Node3D
+		var second: Array
+		var off := 0.0
+		var tone := 0.0
+		for k: float in [1.0, 1.7, 3.0]:  # 겉이 어긋나면 덜 줄인다
+			now = (load(path) as PackedScene).instantiate() as Node3D
+			for m: Node in [now] + now.find_children("*", "MeshInstance3D", true, false):
+				if m is MeshInstance3D and m.mesh is ArrayMesh:
+					m.mesh = reduce(m.mesh, minf(target * k / before, 1.0))
+			second = await _shots(users[path], now.duplicate())
+			off = 0.0
+			tone = 0.0
+			for i in POSES.size():
+				var r := _differ(first[i], second[i])
+				off = maxf(off, r.x)
+				tone = maxf(tone, r.y)
+			print("  %s ×%.1f 세모 %d 실루엣 %.2f%% 색 %.1f" % [id, k, _tris(now), off * 100.0, tone])
+			if off <= OFF_MAX:
+				break
 		var after := _tris(now)
 		var pack := PackedScene.new()
 		pack.pack(now)
@@ -55,14 +72,9 @@ func _run() -> void:
 			sheet = Image.create(CELL * POSES.size() * 2, CELL * PER, false, Image.FORMAT_RGBA8)
 			sheet.fill(Color(0.9, 0.88, 0.83))
 			row = 0
-		var off := 0.0
-		var tone := 0.0
-		var shots: Array = [await _shots(users[path], was), await _shots(users[path], now)]
+		var shots: Array = [first, second]
 		for k in POSES.size():
 			var pair: Array = [shots[0][k], shots[1][k]]
-			var r := _differ(pair[0], pair[1])
-			off = maxf(off, r.x)
-			tone = maxf(tone, r.y)
 			for j in 2:
 				var im: Image = pair[j].duplicate()
 				im.resize(CELL, CELL, Image.INTERPOLATE_LANCZOS)
@@ -91,7 +103,7 @@ static func _verts(ps: PackedScene) -> int:
 	var n := ps.instantiate()
 	var t := 0
 	for m: Node in [n] + n.find_children("*", "MeshInstance3D", true, false):
-		if m is MeshInstance3D and m.mesh:
+		if m is MeshInstance3D and m.mesh is ArrayMesh:
 			for s in m.mesh.get_surface_count():
 				t += m.mesh.surface_get_array_len(s)
 	n.free()
@@ -102,24 +114,61 @@ static func _verts(ps: PackedScene) -> int:
 static func reduce(mesh: ArrayMesh, ratio: float) -> ArrayMesh:
 	var im := ImporterMesh.new()
 	for s in mesh.get_surface_count():
-		im.add_surface(mesh.surface_get_primitive_type(s), mesh.surface_get_arrays(s), [], {}, mesh.surface_get_material(s), mesh.surface_get_name(s),
+		im.add_surface(mesh.surface_get_primitive_type(s), weld(mesh.surface_get_arrays(s)), [], {}, mesh.surface_get_material(s), mesh.surface_get_name(s),
 			mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
 	im.generate_lods(60.0, 25.0, [])
 	var out := ArrayMesh.new()
 	out.resource_name = mesh.resource_name
 	for s in mesh.get_surface_count():
-		var arr := mesh.surface_get_arrays(s)
+		var arr := im.get_surface_arrays(s)
 		var pick: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 		var want := pick.size() * ratio
 		for l in im.get_surface_lod_count(s):
 			var li := im.get_surface_lod_indices(s, l)
-			if li.size() >= 3 and absf(log(li.size() / want)) < absf(log(pick.size() / want)):
+			if li.size() >= want * 0.8 and li.size() < pick.size():
 				pick = li
 		var keep := mesh.surface_get_format(s) & (Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS | Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 		out.add_surface_from_arrays(mesh.surface_get_primitive_type(s), _compact(arr, pick), [], {}, keep)
 		out.surface_set_material(s, mesh.surface_get_material(s))
 		out.surface_set_name(s, mesh.surface_get_name(s))
 	return out
+
+
+## 같은 자리·같은 그림 자리인데 갈라진 꼭짓점을 하나로 (법선만 달라 갈라진 모델은 이어진 면이 없어 줄지 않는다). 법선은 평균.
+static func weld(arr: Array) -> Array:
+	var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uv: Variant = arr[Mesh.ARRAY_TEX_UV]
+	var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var box := AABB(pos[0], Vector3.ZERO)
+	for p in pos:
+		box = box.expand(p)
+	var q := 40000.0 / maxf(box.get_longest_axis_size(), 0.000001)
+	var first := {}
+	var to := PackedInt32Array()
+	to.resize(pos.size())
+	var sum := nor.duplicate()
+	for i in pos.size():
+		var key := [Vector3i(((pos[i] - box.position) * q).round()), Vector2i(((uv as PackedVector2Array)[i] * 4096.0).round()) if uv != null else Vector2i.ZERO]
+		var at: int = first.get(key, -1)
+		if at < 0:
+			first[key] = i
+			at = i
+		else:
+			sum[at] += nor[i]
+		to[i] = at
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(pos.size()))
+	var out := PackedInt32Array()
+	for i in range(0, idx.size(), 3):
+		var a := to[idx[i]]
+		var b := to[idx[i + 1]]
+		var c := to[idx[i + 2]]
+		if a != b and b != c and a != c:
+			out.append_array([a, b, c])
+	for i in sum.size():
+		sum[i] = sum[i].normalized()
+	var made := arr.duplicate()
+	made[Mesh.ARRAY_NORMAL] = sum
+	return _compact(made, out)
 
 
 static func _compact(arr: Array, idx: PackedInt32Array) -> Array:
