@@ -53,8 +53,10 @@ enum Kind { TETHER, SWALLOW, WET }
 @export_group("미끄러운 바닥 (WET)")
 ## 걷던 빠르기가 다 죽는 데 걸리는 시간(초): 미끄러지는 거리 = 걷기 × 이 값 ÷ 2 (0.32 = 약 60px, 0.53 = 약 100px).
 @export var slip: PackedFloat32Array = PackedFloat32Array([0.32, 0.53, 0.53])
-## 넓은 바닥 (WetDeck): 친 띠에서 양옆으로 이 폭까지 번진다 (px, 0 = 친 띠만). 색은 palette.
+## 넓은 바닥 (WetDeck 물 · IceSheet 얼음): 친 띠에서 양옆으로 이 폭까지 번진다 (px, 0 = 친 띠만). 색은 palette.
 @export var spread_width: float = 0.0
+## 띠가 아니라 내려찍은 자리(SLAM)에서 둥글게 번진다: 언 바닥 (IceSheet). spread_width = 다 번진 지름.
+@export var round_floor: bool = false
 @export var palette: FlowPaletteData
 ## 젖지 않고 남는 자리 수(3까지)와 반지름 (px).
 @export var dry_spots: int = 0

@@ -134,6 +134,8 @@ func _on_wet(f: SlipField, p: Player) -> Vector2:
 	var s := signf((p.global_position - f.global_position).dot(f.dir.orthogonal()))
 	if _wet < 1.1:
 		return -f.dir.orthogonal() * (s if s != 0.0 else 1.0)
+	if _wet > 1.6 and f is IceSheet and not p.is_dashing() and f.covers(p.global_position):
+		p.request_dash((p.global_position - f.global_position).normalized())
 	if _wet > 1.6 and f is WetDeck and not p.is_dashing():
 		var to := (f as WetDeck).nearest_dry(p.global_position)
 		if to != Vector2.INF and to.distance_to(p.global_position) > 70.0:

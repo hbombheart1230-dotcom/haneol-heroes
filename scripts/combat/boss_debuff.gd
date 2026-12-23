@@ -166,7 +166,10 @@ static func on_result(e: Enemy, hit: bool) -> void:
 		return
 	if b.kind == BossDebuffData.Kind.WET:
 		e.set_meta(SERIAL, int(e.get_meta(SERIAL, 0)) + 1)
-		e.set_meta(FIELD, SlipField.lay(e, b, a.aim_origin, a.aim_dir, a.data.length, a.data.width))
+		if b.round_floor:
+			e.set_meta(FIELD, SlipField.lay(e, b, a.target_point, a.aim_dir, a.data.radius, a.data.radius))
+		else:
+			e.set_meta(FIELD, SlipField.lay(e, b, a.aim_origin, a.aim_dir, a.data.length, a.data.width))
 		return
 	var v := MetaRef.live(e, VIEW)
 	if v and not hit:

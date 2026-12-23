@@ -27,7 +27,7 @@ static func lay(e: Enemy, b: BossDebuffData, from: Vector2, aim: Vector2, long: 
 	var host := e.get_parent()
 	if host == null:
 		return null
-	var f: SlipField = WetDeck.new() if b.spread_width > 0.0 else SlipField.new()
+	var f: SlipField = SlipField.new() if b.spread_width <= 0.0 else IceSheet.new() if b.round_floor else WetDeck.new()
 	f.boss = e
 	f.data = b
 	f.player = MetaRef.valid(e.target) as Player
@@ -39,10 +39,14 @@ static func lay(e: Enemy, b: BossDebuffData, from: Vector2, aim: Vector2, long: 
 	host.add_child(f)
 	host.move_child(f, 0)  # 몸 아래
 	f.global_position = from
-	if f is WetDeck:
-		var sp := host as EnemySpawner
-		(f as WetDeck).settle(sp.walk_area if sp else PackedVector2Array())
+	var sp := host as EnemySpawner
+	f.settle(sp.walk_area if sp else PackedVector2Array())
 	return f
+
+
+## 놓인 뒤 한 번 (넓은 바닥들이 제 모양을 정한다).
+func settle(_area: PackedVector2Array) -> void:
+	pass
 
 
 func covers(at: Vector2) -> bool:

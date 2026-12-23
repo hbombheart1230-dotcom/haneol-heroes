@@ -1579,3 +1579,11 @@ msgstr "Deck-sweeping wave"
 #: data/enemies/frenzy_skill/kurushima.tres
 msgid "마른 자리로!"
 msgstr "Get to dry deck!"
+
+#: data/enemies/frenzy_skill/limanju.tres
+msgid "땅 얼리기"
+msgstr "Ground freeze"
+
+#: data/enemies/frenzy_skill/limanju.tres
+msgid "얼음 밖으로!"
+msgstr "Off the ice!"

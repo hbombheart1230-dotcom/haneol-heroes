@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 이만주 푸른 얼음 (노트 boss_fx_colours_12-23: 심 흰빛 · 몸 #86cbd6 · 테 #0d2a38). 물(sea_palette)보다 밝고 차갑게.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 1, 1, 1)
+core = Color(0.82, 0.94, 0.96, 1)
+body = Color(0.5, 0.8, 0.9, 1)
+deep = Color(0.22, 0.5, 0.62, 1)
+ash_dark = Color(0.45, 0.6, 0.68, 1)
+ash_light = Color(0.9, 0.96, 0.98, 1)
+ink = Color(0.051, 0.165, 0.22, 1)

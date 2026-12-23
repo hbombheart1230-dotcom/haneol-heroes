@@ -104,3 +104,35 @@ func test_the_frenzy_wave_lays_the_floor() -> void:
 	_drop()
 	FrenzyRoll.override = null
 	BossSim.reset_globals()
+
+
+## 이만주 "땅 얼리기": 내려찍은 자리에서 둥글게 번지고, 밖은 안 미끄럽고, 필살이 시작되면 걷힌다. 지옥만 먼 돌진이 겹친다.
+func test_ice_spreads_from_the_slam_and_clears_for_the_pilsal() -> void:
+	var d := load("res://data/enemies/four_garrisons_chief.tres") as EnemyData
+	var b := _open(d, false, false)
+	for mode in 3:
+		var a := BossDebuff.fit_chain(d.boss_feel.frenzy_skill.attack_for(mode), mode)
+		assert_float(a.windup).is_greater_equal(0.9)
+		assert_object(a.follow_up).is_equal(a.debuff.hell_follow if mode == 2 else null)
+	var s := BossFrenzySkill.built(d.boss_feel.frenzy_skill, b)
+	b.attack.data = s
+	b.attack.target_point = Vector2(100, 200)
+	BossDebuff.on_result(b, false)
+	var f := BossDebuff.floor_of(b) as IceSheet
+	assert_object(f).is_not_null()
+	f.set_physics_process(false)
+	assert_vector(f.global_position).is_equal(Vector2(100, 200))
+	var small := f.radius_now()
+	for i in 40:
+		f._physics_process(DT)
+	assert_float(f.radius_now()).is_greater(small + 100.0)
+	assert_bool(f.covers(Vector2(100, 500))).is_true()
+	assert_bool(f.covers(Vector2(100, 545))).is_false()
+	player.global_position = Vector2(100, 300)
+	f._physics_process(DT)
+	assert_bool(player.hinder.slipping()).is_true()
+	BossBigBeat.of(b).state = BossBigBeat.State.FIGHT
+	f._physics_process(DT)
+	assert_float(f.left).is_less_equal(SlipField.DRY * 0.5)
+	f.free()
+	_drop()
