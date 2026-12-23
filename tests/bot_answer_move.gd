@@ -61,7 +61,7 @@ static func aim(dir: Vector2, serial: Array) -> Vector2:
 
 
 static func tick(boss: Enemy, p: Player, now: float) -> bool:
-	return _stamp(boss, p) or _lob(boss, p, now) or _lure(boss, p) or _lasso(boss, p, now) or _beacon(boss, p, now)
+	return _stamp(boss, p) or _lob(boss, p, now) or _lure(boss, p) or _lasso(boss, p, now) or _beacon(boss, p, now) or _reflect(boss, p, now)
 
 
 static func _stamp(boss: Enemy, p: Player) -> bool:
@@ -187,6 +187,47 @@ static func _beacon(boss: Enemy, p: Player, now: float) -> bool:
 			continue
 		if (n as Node2D).global_position.distance_to(pos) < ARROW_NEAR - (n as EnemyArrow).speed * t_err(k):
 			p.request_dash(aim((spot - pos).normalized(), k))
+	return true
+
+
+## 되받아치기 (REFLECT, 오시와케 — 빌드 24: 불화살 넷 가운데 둘(어려움부터 셋)을 내달아 받아 대장에게 되날린다). 글 '물러나 불화살을 되받아쳐라'.
+## 불화살은 높이 떠서 나와 내려온다 (보임): 대장 곁에서는 머리 위로 지나가니 REFLECT_BACK까지 물러나 서고, 알아챈 불화살이 낮아져 가까워 보이면
+## (때 오차만큼 이르거나 늦게) 화살 쪽으로 (방향 오차) 내닫는다. 받은 뒤엔 다시 물러난다. 내닫기가 없으면 그 발은 못 받는다.
+const REFLECT_BACK := 380.0  ## 대장에게서 이만큼 물러난다 [짐작: 화살이 다 내려온 것이 보이는 거리 + 내닫아 마주 나갈 몫]
+const LOW_LOOK := 15.0  ## 화살이 이보다 낮게 보이면 받을 수 있다고 본다 (px) [짐작]
+
+
+## 순수 (시험용): 이 불화살에 지금 내닫을까 — 낮아졌고 near 안.
+static func reflect_due(dist: float, lift: float, near: float) -> bool:
+	return lift <= LOW_LOOK and dist <= near
+
+
+static func _reflect(boss: Enemy, p: Player, now: float) -> bool:
+	var d := BossPilsalAnswer.data_of(boss)
+	if d == null or d.kind != PilsalAnswerData.Kind.REFLECT or boss.has_meta(&"pilsal_beacon") or not boss.is_inside_tree():
+		return false
+	var pos := p.global_position
+	for n in boss.get_tree().get_nodes_in_group(BossPilsalAnswer.GROUP):
+		var a := n as EnemyArrow
+		if a == null or a.evaded or p.is_dashing():
+			continue
+		var id := a.get_instance_id()
+		if not _order.has(id):
+			_order[id] = _order.size()
+		var k := [BotAnswer.windows, int(_order[id])]
+		if not noticed("arrow%d" % id, k, now):
+			continue
+		var lift: float = a.call(&"lift") if a.has_method(&"lift") else 0.0
+		if reflect_due(a.global_position.distance_to(pos), lift, ARROW_NEAR - a.speed * t_err(k)) and p.dash.can_consume():
+			p.request_dash(aim((a.global_position - pos).normalized(), k))
+			return true
+	var to := pos - boss.global_position
+	if to.length() < REFLECT_BACK:
+		var pd := BotRingLeave.pick_dir(to.normalized() if to.length() > 1.0 else Vector2.DOWN, func(v: Vector2) -> bool: return SimFloor.walkable(p, pos + v * BotRingLeave.STEP), 0.0)
+		p.set_move_input(pd[0])
+	else:
+		p.set_move_input(Vector2.ZERO)
+		p.facing = -to.normalized()
 	return true
 
 

@@ -290,3 +290,11 @@ func test_pilsal_cut_phase_wait() -> void:
 	sim.boss.phase_invuln = 0.0
 	sim.boss.remove_meta(BossPhases.PENDING)
 	sim.free_all()
+
+
+func test_reflect_dashes_only_at_a_low_near_arrow() -> void:
+	# 오시와케 되받아치기 (빌드 24): 높이 뜬 화살·먼 화살에는 내닫지 않는다 (보이는 높이와 거리만 본다)
+	assert_bool(BotAnswerMove.reflect_due(150.0, 0.0, BotAnswerMove.ARROW_NEAR)).is_true()
+	assert_bool(BotAnswerMove.reflect_due(150.0, 80.0, BotAnswerMove.ARROW_NEAR)).is_false()  # 아직 머리 위
+	assert_bool(BotAnswerMove.reflect_due(260.0, 0.0, BotAnswerMove.ARROW_NEAR)).is_false()  # 아직 멀다
+	assert_bool(BotAnswerMove.REFLECT_BACK > BotAnswerMove.ARROW_NEAR).is_true()
