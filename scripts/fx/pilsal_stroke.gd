@@ -17,7 +17,7 @@ static func along_path(parent: Node, d: ElementStrokeData, path: PackedVector2Ar
 	fx.width = ink / ink_k / maxf(d.grow, 1.0)
 	fx.pts = smooth(path)
 	fx.pts = shifted(fx.pts, ink / ink_k * (0.5 - mid))  # 먹이 그림 한가운데가 아니어도 길의 가운데에 오게
-	fx.line_len = length_of(fx.pts)
+	fx.line_len = maxf(length_of(fx.pts), 0.001)  # 0이면 부모가 보통 호로 그린다 (point()를 안 봄)
 	fx._t = d.start_age()
 	fx.z_index = 5
 	if d.under_bodies:

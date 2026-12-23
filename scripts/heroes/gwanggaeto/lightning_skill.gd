@@ -67,9 +67,15 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	ChargeRelease.play(ctx, self, charge, center, ctx.player.facing)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
 	var r := search_radius
+	var cap := SkillGrowthData.get_default().free_radius_cap
+	var capped := CardFree.range_capped() and cap > 0.0
+	if capped:  # 화면 안 적만 (끝 상한)
+		r = minf(r, cap - aim_edge_px)
 	if charge_aim and ctx.aim_steered:  # 끌어서 잡은 자리가 가운데
 		center += aim(ctx) * steer_reach
 		r = steer_radius
+		if capped:
+			r = minf(r, maxf(cap - aim_edge_px - steer_reach, 40.0))
 	# 죽어서 지워지기 전인 적은 빼고 고른다 (벼락이 헛되이 쓰이지 않게, Codex f7fa7cd).
 	var targets: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, r):

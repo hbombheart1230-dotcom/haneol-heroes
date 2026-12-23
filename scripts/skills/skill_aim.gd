@@ -40,7 +40,8 @@ static func target(ctx: SkillContext, prefer_attacker: bool = false) -> Enemy:
 		if prefer_attacker and en.attack and en.attack.is_busy() and d2 < busy_d2:
 			busy_d2 = d2
 			busy = en
-	return busy if busy else best
+	var kept := AimKeep.skill_target(ctx.player, search)  # 치던 적이 있으면 그 적 (세종 12-23)
+	return busy if busy else (kept if kept else best)
 
 
 ## 떨어질 자리: 겨눈 적 자리 (사거리 상한에서 자름), 적이 없으면 바라보는 방향 기본 거리.

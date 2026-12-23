@@ -141,6 +141,7 @@ static var hero_unlock_pending: String = ""
 
 ## 판 중 "전장 나가기"·결과 "전장 목록": 판을 버리고 그 영웅의 전장 목록으로 (첫 화면·영웅 고르기는 건너뜀).
 static func back_to_stage_list() -> void:
+	SideMode.stop()  # 곁 모드 판을 나감: 다음 판은 보통 전장
 	stage_picked = false
 	want_stage_list = true
 

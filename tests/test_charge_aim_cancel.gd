@@ -176,20 +176,47 @@ func test_real_release_during_the_wait_casts_once_now() -> void:
 		assert_int(r.casts.size()).override_failure_message("%s casts %s" % [id, r.casts]).is_equal(1)
 
 
-## 기다리는 동안 새로 누르면 옛 기다림은 버린다: 옛 타이머가 새 누름을 풀지 않는다.
-func test_new_press_during_the_wait_drops_the_old_release() -> void:
+## 기다리는 동안 새로 누르면 모은 기술은 그 순간 손 떼기처럼 한 번 나간다 (터치 취소 = 손 떼기, 사용자 11-30; 12-23 바꿈: 예전 시험은
+## '버린다'였는데 모은 기술이 통째로 사라졌다). 옛 타이머는 끝나므로 새 누름을 풀지 않고, 새 누름은 새로 모은다.
+func test_new_press_during_the_wait_fires_the_old_release_now() -> void:
 	for id in HEROES:
 		r.setup(id)
 		_hold_to_charge()
 		r.cancel_touch(AT)
-		r.frame(null)
+		for i in 6:  # 0.1초
+			r.frame(null)
+		assert_array(r.casts).is_empty()
 		r.touch(AT, true)  # 같은 index로 새 누름
+		assert_int(r.casts.count(SkillCaster.Slot.CHARGE)).override_failure_message(id).is_equal(1)
 		for i in 60:  # 모으기 시작 + 첫 마디 (12-08)
 			r.frame(null)
-		assert_array(r.casts).override_failure_message("%s: old wait fired" % id).is_empty()
+		assert_int(r.casts.count(SkillCaster.Slot.CHARGE)).override_failure_message("%s: old wait fired again" % id).is_equal(1)
 		assert_bool(r.caster.is_gesture_charging()).override_failure_message("%s: new press should charge" % id).is_true()
-		r.touch(AT, false)
-		assert_int(r.casts.count(SkillCaster.Slot.CHARGE)).is_equal(1)  # 새 모으기만 한 번
+
+
+## 앱 전환이 낀 취소는 새 누름에도 나가지 않는다: 기다림(0.15초) 안에 포커스를 잃었다 돌아와도, 알림·취소·멈춤이 어느 차례로 와도.
+func test_press_after_an_app_switch_never_fires_the_dropped_charge() -> void:
+	var out := Node.NOTIFICATION_APPLICATION_FOCUS_OUT
+	var back := Node.NOTIFICATION_APPLICATION_FOCUS_IN
+	var pause := Node.NOTIFICATION_APPLICATION_PAUSED
+	var resume := Node.NOTIFICATION_APPLICATION_RESUMED
+	var cancel := 0
+	for order: Array in [[cancel, out, back], [out, cancel, back], [out, back, cancel], [cancel, pause, resume], [pause, cancel, resume],
+			[cancel, out, pause, resume, back], [cancel, out]]:
+		for id in HEROES:
+			r.setup(id)
+			_hold_to_charge()
+			for what: int in order:
+				if what == cancel:
+					r.cancel_touch(AT)
+				else:
+					r.ctrl._notification(what)
+				r.frame(null)
+			r.touch(AT, true)
+			assert_array(r.casts).override_failure_message("%s %s" % [id, order]).is_empty()
+			for i in 15:  # 옛 타이머도 남지 않는다 (새 누름은 아직 첫 마디 전)
+				r.frame(null)
+			assert_array(r.casts).override_failure_message("%s %s: 늦게" % [id, order]).is_empty()
 
 
 ## 예전 결정(2026-11-24)으로 되돌리는 값 charge_flick_dashes = true: 세게 튕기면 모으기를 버리고 내닫는다.

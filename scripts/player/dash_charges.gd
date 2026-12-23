@@ -48,6 +48,15 @@ func try_consume() -> bool:
 	return true
 
 
+## 덤으로 한 칸 (정예를 잡은 보상). 이미 가득이면 false.
+func give() -> bool:
+	if is_full():
+		return false
+	charges += 1
+	charges_changed.emit(charges)
+	return true
+
+
 func update(delta: float) -> void:
 	if is_full():
 		_progress = 0.0

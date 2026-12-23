@@ -56,7 +56,7 @@ func test_forward_aim_stays_in_spread() -> void:
 	d.spread_deg = 40.0
 	v.burst(d, Vector2.ZERO, Vector2.RIGHT)
 	for p in v._parts:
-		assert_float(absf((p["vel"] as Vector2).angle())).is_less_equal(deg_to_rad(20.0) + 0.001)
+		assert_float(absf((p.vel as Vector2).angle())).is_less_equal(deg_to_rad(20.0) + 0.001)
 
 
 func test_glyphs_cycle() -> void:
@@ -64,7 +64,7 @@ func test_glyphs_cycle() -> void:
 	var d := _vfx(SkillVfxData.Shape.GLYPH, 3)
 	d.glyphs = "ㄱㄴ"
 	v.burst(d, Vector2.ZERO)
-	assert_array(v._parts.map(func(p: Dictionary) -> String: return p["glyph"])).is_equal(["ㄱ", "ㄴ", "ㄱ"])
+	assert_array(v._parts.map(func(p: SkillVfx.Part) -> String: return p.glyph)).is_equal(["ㄱ", "ㄴ", "ㄱ"])
 
 
 func test_gravity_pulls_down() -> void:
@@ -74,10 +74,10 @@ func test_gravity_pulls_down() -> void:
 	d.gravity = 300.0
 	d.life = Vector2(2, 2)
 	v.burst(d, Vector2.ZERO)
-	var y0: float = (v._parts[0]["pos"] as Vector2).y
+	var y0: float = v._parts[0].pos.y
 	for i in 10:
 		v.step(0.05)
-	assert_float((v._parts[0]["pos"] as Vector2).y).is_greater(y0)
+	assert_float(v._parts[0].pos.y).is_greater(y0)
 
 
 func test_bolt_points_are_stored_once() -> void:
@@ -110,6 +110,7 @@ func test_context_impact_and_hit_use_skill_vfx() -> void:
 	e.set_physics_process(false)
 	e.global_position = Vector2(60, 0)
 	assert_bool(ctx.hit(e, 1)).is_true()
+	HitSpread.flush(p)  # 맞음 입자는 그 틀의 그리기 직전에 (Feedback._process)
 	assert_int(f.skill_vfx.count()).is_equal(8)
 	# 기술이 없으면 (테스트용 컨텍스트) 이펙트 없음
 	ctx.skill = null
@@ -168,6 +169,6 @@ func test_accent_every_marks_one_in_n_across_bursts() -> void:
 		v.burst(d, Vector2.ZERO)
 	var acc := 0
 	for p in v._parts:
-		if p["acc"]:
+		if p.acc:
 			acc += 1
 	assert_int(acc).is_equal(3)  # 12개 중 3개

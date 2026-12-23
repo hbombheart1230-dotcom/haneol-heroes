@@ -22,6 +22,14 @@ func after_test() -> void:
 			n.free()
 
 
+func _seen_foe() -> Enemy:
+	var e: Enemy = preload("res://scenes/enemy.tscn").instantiate()
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = Vector2(1000, 0)
+	return e
+
+
 func _setup(id: String) -> void:
 	var kept := id.ends_with(":kept")
 	var hero: HeroData = load("res://data/heroes/%s.tres" % id.get_slice(":", 0))
@@ -52,7 +60,8 @@ func _setup(id: String) -> void:
 		caster.kit.combo_finisher_free = false
 	caster.projectile_scene = PROJECTILE_SCENE
 	caster.world = self
-	caster.enemy_source = func() -> Array: return []
+	var seen := _seen_foe()  # 보이지만 닿지 않는 적: 아무도 없으면 세종·사임당은 넷째를 아낀다 (AimKeep, test_aim_keep_air)
+	caster.enemy_source = func() -> Array: return [seen]
 	caster.hit_stop_enabled = false
 	add_child(caster)
 	caster.set_physics_process(false)

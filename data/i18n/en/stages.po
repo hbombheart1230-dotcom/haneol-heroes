@@ -451,3 +451,9 @@ msgstr "Ambush in the Flames"
 #: data/stages/looks/yodong_snow.tres:
 msgid "목저성 눈보라"
 msgstr "Mokjeo Blizzard"
+
+msgid "끝없는 싸움"
+msgstr "Endless Battle"
+
+msgid "적장 사냥"
+msgstr "Commander Hunt"

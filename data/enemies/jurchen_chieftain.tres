@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_mark_snow.tres" id="hv_gal_mark"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_slam.tres" id="hv_gal_slam"]
 [ext_resource type="Resource" path="res://data/enemies/intro/jurchen_chieftain.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
@@ -19,7 +20,7 @@
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="lt_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="lt_lead_shot"]
-[ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
+[ext_resource type="Resource" path="res://data/combat/slam_weight_snow.tres" id="sw_weight"]
 [ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok/hook_spear.tres" id="fz_pull"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="bb_boss_mark_data"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
@@ -28,6 +29,8 @@
 [ext_resource type="Resource" path="res://data/enemies/frenzy_skill/galdahap.tres" id="fz_skill"]
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
+resource_name = "slam_follow"
+impact_vfx = ExtResource("hv_gal_slam")
 drop_weight = ExtResource("sw_weight")
 kind = 0
 anim = &"attack"
@@ -42,6 +45,7 @@ bypass_cap = true
 
 [sub_resource type="Resource" id="Ju_slam"]
 script = ExtResource("2_attack")
+impact_vfx = ExtResource("hv_gal_slam")
 drop_weight = ExtResource("sw_weight")
 kind = 0
 move_name = "도끼 내려찍기"
@@ -59,6 +63,7 @@ bypass_cap = true
 
 [sub_resource type="Resource" id="Ju_slam2"]
 script = ExtResource("2_attack")
+impact_vfx = ExtResource("hv_gal_slam")
 drop_weight = ExtResource("sw_weight")
 kind = 0
 move_name = "도끼 내려찍기"

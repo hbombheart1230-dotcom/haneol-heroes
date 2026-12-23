@@ -83,7 +83,8 @@ value = 1.0
 script = ExtResource("2_up")
 id = &"haeryong_deep"
 title = "해룡참 · 겹물결"
-description = "같은 자리를 한 번 더 벤다"
+description = "뒤따르는 물결이 한 번 더 벤다
+(피해 절반)"
 icon = ExtResource("icon_haeryong_deep")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
@@ -134,7 +135,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"length"
 op = 1
-value = 1.25
+value = 1.1
 
 [sub_resource type="Resource" id="Mod_pado_long_1"]
 script = ExtResource("3_mod")
@@ -143,17 +144,25 @@ property = &"width"
 op = 1
 value = 1.15
 
+[sub_resource type="Resource" id="Mod_pado_long_2"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"echo_ratio"
+op = 0
+value = 1.3
+
 [sub_resource type="Resource" id="Up_pado_long"]
 script = ExtResource("2_up")
 id = &"pado_long"
 title = "파도격 · 긴 물길"
-description = "길이 +25%, 폭 +15%"
+description = "길이 +10%, 폭 +15%
+지나간 길을 곧 한 번 더 약하게 벤다"
 icon = ExtResource("icon_pado_long")
 color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 2
 weight = 1.0
 branch = &"wave"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_pado_long_0"), SubResource("Mod_pado_long_1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_pado_long_0"), SubResource("Mod_pado_long_1"), SubResource("Mod_pado_long_2")])
 
 [sub_resource type="Resource" id="Mod_haeil_big_v0"]
 script = ExtResource("3_mod")
@@ -275,7 +284,7 @@ value = 1.0
 script = ExtResource("2_up")
 id = &"vitality"
 title = "막기"
-description = "먹 고리가 공격을 한 번 막아 준다
+description = "붓 방패가 공격을 한 번 막아 준다
 숨 고르기마다 다시 찬다"
 icon = ExtResource("icon_vitality")
 color = Color(0.72, 0.13, 0.1, 1)
@@ -297,13 +306,13 @@ property = &"ranged_interval"
 op = 1
 value = 0.83
 
-; 해룡참 여운 (사용자 12-23 '가'): 빨라진 칼 한 장마다 마무리를 친 뒤 다음 1타가 이만큼 늦게 시작 — 박자(3타→4타)는 그대로, 빨라진 몫에만 붙는다 (0장 = 지금 그대로)
+; 빠른 칼 (12-23 메인): 평타만 빨라진다. 해룡참은 패가 없을 때의 박자(kit.quick_min_cycle) 안에는 다시 나가지 않고, 남는 탭은 평타 (0장 = 그대로)
 [sub_resource type="Resource" id="Mod_blade_v2"]
 script = ExtResource("3_mod")
 target = &"kit"
-property = &"finisher_recover"
+property = &"quick_cards"
 op = 0
-value = 0.09
+value = 1.0
 
 [sub_resource type="Resource" id="Up_blade"]
 script = ExtResource("2_up")

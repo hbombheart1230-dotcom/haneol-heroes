@@ -90,7 +90,9 @@ func test_meshes_are_built_once_and_coded() -> void:
 	assert_object(PilsalPaper.meshes()[0]).is_same(PilsalPaper.meshes()[0])
 	assert_int(PilsalPaper.DATA.lands.size()).is_equal(4)
 	assert_str(FileAccess.get_file_as_string("res://shaders/pilsal_paper.gdshaderinc")).contains("const int LAST = 3;")
+	var tris := 0
 	for mesh in PilsalPaper.meshes():
+		tris += (mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		var seen := {}
 		for p: Vector2 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 			var side := floori((p.x + 2.0) / 4.0)
@@ -99,3 +101,4 @@ func test_meshes_are_built_once_and_coded() -> void:
 			assert_float(p.y - i * 4.0).is_between(-0.1, 1.1)
 			seen[Vector2i(side, i)] = true
 		assert_int(seen.size()).is_equal(12)
+	assert_int(tris).is_less(10000)  # 폰에서 한 틀에 그리는 조각 (S20 12-23)

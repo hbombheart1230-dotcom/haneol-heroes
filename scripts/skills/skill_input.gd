@@ -17,6 +17,8 @@ var source: Source = Source.BUTTON
 var index: int = -1
 var _press_time: float = 0.0
 var _threshold: float = 0.2
+## 이번 누름의 원래 시작 시간 (미루기 전).
+var _first_threshold: float = 0.2
 
 
 func is_down() -> bool:
@@ -36,6 +38,7 @@ func press(p_index: int, time: float, p_source: Source = Source.BUTTON, threshol
 	state = State.PRESSED
 	_press_time = time
 	_threshold = hold_threshold if threshold < 0.0 else threshold
+	_first_threshold = _threshold
 	return true
 
 
@@ -43,6 +46,13 @@ func press(p_index: int, time: float, p_source: Source = Source.BUTTON, threshol
 func consume() -> void:
 	if state != State.IDLE:
 		state = State.CONSUMED
+
+
+## 아직 판정 중이면 모으기 시작을 빨라야 at으로 미룬다 (손가락이 움직이는 동안은 모으기가 아니다). 누른 시각은 그대로.
+## 미룸은 원래 시작 시간 + most초까지만: 계속 떠는 손가락도 끝내 모으기가 된다.
+func start_no_sooner(at: float, most: float) -> void:
+	if state == State.PRESSED:
+		_threshold = maxf(_threshold, minf(at - _press_time, _first_threshold + most))
 
 
 ## 반환: 이번 호출에서 충전 상태로 들어갔으면 true.

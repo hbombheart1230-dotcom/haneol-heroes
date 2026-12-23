@@ -95,7 +95,9 @@ func _draw() -> void:
 				continue
 			draw_set_transform(a, d.angle(), Vector2.ONE)
 			var ts := Vector2(tex.get_size())
-			draw_texture_rect_region(tex, Rect2(0.0, -w * 0.5, d.length() * g, w), Rect2(Vector2.ZERO, Vector2(ts.x * g, ts.y)), col)
+			for cu in StripTip.cuts(0.0, 1.0, d.length() * g, d.length()):  # 곁 모드: 띠 끝을 옅게
+				draw_texture_rect_region(tex, Rect2(d.length() * g * cu[0], -w * 0.5, d.length() * g * (cu[1] - cu[0]), w),
+					Rect2(ts.x * g * cu[0], 0.0, ts.x * g * (cu[1] - cu[0]), ts.y), Color(col, col.a * cu[2]))
 		else:
 			var s := float(it["size"]) * lerpf(1.0, float(it["grow"]), 1.0 - pow(1.0 - k, 2.0))
 			draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)

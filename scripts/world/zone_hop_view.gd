@@ -45,6 +45,11 @@ func show_arrow(on: bool, at: Vector2, dir: Vector2, text: String, feel: ZoneHop
 	queue_redraw()
 
 
+## 구역 이름이 떠 있는 중인가.
+func title_showing() -> bool:
+	return _screen != null and _screen.title_left > 0.0
+
+
 ## 구역 이름을 secs초 띄운다.
 func title(s: String, secs: float) -> void:
 	_screen.title = Loc.t(s)

@@ -2,7 +2,7 @@ class_name PilsalLassoAnswer
 extends RefCounted
 ## 필살 답 LASSO (갈로한 '올가미 감기', 12-22 사용자): 갈로한이 올가미를 영웅에게 걸고 끌어당길 힘을 모은다. 영웅은 밧줄을 끌고 갈로한 둘레를
 ## 크게 돌아 (어느 쪽이든) 다리에 감아 넘어뜨린다. 때리는 것은 아무 도움이 안 된다 — 붙어 패는 손(200px 안)은 감기지 않는다.
-## 감긴 정도는 막대·고리 없이 다리에 감기는 밧줄로만 보인다 (PilsalLassoView). 난수 없음.
+## 감긴 정도는 막대 없이 1/3마다 다리에 조이는 고리 한 겹 + 휘청(PilsalLassoBody)과 땅의 달릴 길로 보인다 (PilsalLassoView). 난수 없음.
 
 const META := &"pilsal_lasso"
 
@@ -11,6 +11,7 @@ var open_at := 0.0
 var latched := false
 var turned := 0.0  # 감긴 각 (라디안, 부호 = 도는 쪽)
 var start_angle := 0.0
+var open_side := 1.0  # 달릴 길을 그어 보일 쪽 (더 멀리 돌 수 있는 쪽, 답은 어느 쪽이든)
 var _last := 0.0
 var _view: PilsalLassoView
 
@@ -24,12 +25,14 @@ static func start(e: Enemy, d: PilsalAnswerData) -> void:
 	a.rule = d
 	a.open_at = EnemyAttack.now_sec()
 	e.set_meta(META, a)
+	PilsalLassoBody.start(e)
 	var p := MetaRef.valid(e.target) as Player
 	if p == null:
 		return
 	var to := roomy(PilsalPushPlan.space_of(e, p), e.global_position, d.wrap_room_px)
 	if to.distance_to(e.global_position) > 4.0:
 		e._charge_to(to, 0.45)  # 끝에 붙어 있으면 둘레를 돌 수 있는 데로 물러선다
+	a.open_side = roomy_side(PilsalPushPlan.space_of(e, p), to, (p.global_position - to).angle(), d.wrap_room_px, p.velocity)
 	a._view = PilsalLassoView.make(e, a)
 
 
@@ -79,6 +82,17 @@ static func _open(s: PilsalPushPlan.Space, at: Vector2, r: float) -> int:
 	return mini(most, AROUND)
 
 
+## 순수: from_angle에서 막히지 않고 더 멀리 돌 수 있는 쪽 (+1 = 각이 느는 쪽). 같으면 지금 가던 쪽.
+static func roomy_side(s: PilsalPushPlan.Space, at: Vector2, from_angle: float, r: float, going: Vector2) -> float:
+	var run := {1.0: 0, -1.0: 0}
+	for way: float in run:
+		while run[way] < AROUND and _free(s, at + Vector2.from_angle(from_angle + way * TAU * (run[way] + 1) / AROUND) * r):
+			run[way] += 1
+	if run[1.0] != run[-1.0]:
+		return 1.0 if run[1.0] > run[-1.0] else -1.0
+	return -1.0 if going.dot(Vector2.from_angle(from_angle).orthogonal()) > 0.0 else 1.0
+
+
 ## 순수: 한 틱 뒤 감긴 각. 안쪽(dist < min_px)이면 그대로.
 static func wind(now: float, a0: float, a1: float, dist: float, min_px: float) -> float:
 	return now if dist < min_px else now + wrapf(a1 - a0, -PI, PI)
@@ -112,10 +126,23 @@ func tick(e: Enemy) -> void:
 	var a := off.angle()
 	turned = wind(turned, _last, a, off.length(), rule.wrap_min_px)
 	_last = a
+	var b := PilsalLassoBody.of(e)
+	if b and b.wrap(layers(share()), off.x) and is_instance_valid(_view):
+		_view.tug(b.tugs)
+
+
+## 순수: 다리에 조인 겹 (1/3마다 하나).
+static func layers(part: float) -> int:
+	return clampi(floori(part * 3.0 + 0.001), 0, 3)
 
 
 static func clear(e: Enemy) -> void:
 	var a := of(e)
+	var b := PilsalLassoBody.of(e)
+	if b and a and a.done():
+		b.fall()
+	else:
+		e.remove_meta(PilsalLassoBody.META)
 	if a and is_instance_valid(a._view):
 		a._view.release(a.done())
 	e.remove_meta(META)

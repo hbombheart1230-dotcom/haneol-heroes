@@ -123,3 +123,36 @@ func test_pinned_ring_layers_stay_at_the_edge() -> void:
 				assert_bool(l.fit_exact and l.fit_uncapped).override_failure_message(n).is_true()
 				var pl := FxCoverage.plan(l, 0, 440.0 * fx.boost(), SkillStageFeel.new(), 660.0)
 				assert_float(float(pl["size"]) * 0.5 * 0.92).override_failure_message(n).is_equal_approx(440.0, 2.0)
+
+
+## 칼 휘두르기·밀어내기 손질 (12-23): 초승달 한 장이 겨눈 쪽으로, 옆 칸 초승달·갈고리 획·뒤에 남는 서리 없음. 밀어내기는 온 둘레가 맞으니 회오리 하나가 판정 원에.
+func test_cone_moves_are_trimmed() -> void:
+	var fx := _fx()
+	var s := fx.element_set()
+	var spin := fx.hero.strike[EnemyAttackData.Kind.CONE] as SkillVfxData
+	assert_int(spin.piece_count).is_equal(0)
+	assert_float(spin.decal_angle_deg).is_equal(-135.0)  # 불룩한 쪽이 겨눈 쪽으로
+	assert_int(spin.stack.layers.size()).is_equal(0)
+	assert_int(s.fan_fill.size() + s.fan_fill_hard.size()).is_equal(0)
+	assert_bool(s.mark_cone).is_false()
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.CONE
+	d.radius = 210.0
+	d.angle_degrees = 160.0
+	d.move_name = "칼 휘두르기"
+	assert_object(ArtTrim.trims(fx, d)).is_not_null()
+	assert_bool(ArtTrim.strokeless(s, d)).is_true()
+	assert_that(BossElementFx.late_pos(s, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)).is_null()
+	d.move_name = ""
+	d.resource_name = "read_push"
+	d.angle_degrees = 360.0
+	assert_object(ArtTrim.trims(fx, d)).is_not_null()
+	assert_bool(ArtTrim.strokeless(s, d)).is_true()
+	assert_that(BossElementFx.late_pos(s, d, Vector2(5, 6), Vector2.ZERO, Vector2.RIGHT)).is_equal(Vector2(5, 6))  # 몸 가운데
+	var st := BossElementFx.late_stack(s, d)
+	assert_int(st.layers.size()).is_equal(1)
+	assert_float(st.layers[0].fitted_size(d.radius * s.late_cone_k) * 0.5 * st.layers[0].art_fill).is_equal_approx(210.0, 0.5)  # 그림 끝 = 판정 끝
+	assert_float(st.layers[0].decal_time).is_less(1.0)
+	d.kind = EnemyAttackData.Kind.SLAM
+	d.resource_name = ""
+	assert_object(BossElementFx.late_stack(s, d)).is_same(s.late)

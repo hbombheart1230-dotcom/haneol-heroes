@@ -8,7 +8,14 @@ extends RefCounted
 static func tap(c: SkillCaster) -> SkillCaster.Slot:
 	var atk := c.auto_attack()
 	var can := atk != null and atk.can_manual(c.tap_gap())
-	match c.combo.decide(c.kit.combo_hits, can, finisher_ok(c)):
+	if saves_finisher(c):  # 보이는 적이 없다: 동작은 나가고 넷째 기술은 아낀다
+		if can:
+			atk.manual_strike(c.combo.on_air_hit(atk.stats()), c.kit.ranged_taps)
+		else:
+			c.combo.buffer(c.kit.tap_buffer)
+		return SkillCaster.Slot.NONE
+	var early := _too_early(c)
+	match c.combo.decide(c.kit.combo_hits, can, finisher_ok(c) and not early):
 		TapCombo.Action.FINISH:
 			if not ComboSteps.finisher_ready(atk, c.kit.finisher_after_strike):
 				c.combo.buffer(c.kit.finisher_buffer)  # 3타가 닿을 때까지 기억 (F1)
@@ -16,6 +23,7 @@ static func tap(c: SkillCaster) -> SkillCaster.Slot:
 					atk.hold_auto(c.kit.finisher_buffer)
 				return SkillCaster.Slot.NONE
 			c.combo.on_finish()
+			c.combo.finish_at = EnemyAttack.now_sec()
 			var locked := atk != null and atk.lock.active()
 			if locked:  # 마무리도 연타 대상 쪽으로
 				var to := atk.lock.target.global_position - c.player.global_position
@@ -37,7 +45,10 @@ static func tap(c: SkillCaster) -> SkillCaster.Slot:
 			c.combo_count.emit(c.kit.combo_hits + 1)  # 마무리 = combo_hits + 1타 (광개토 3타)
 			return SkillCaster.Slot.TAP
 		TapCombo.Action.HIT:
+			var keep := c.combo.streak >= c.kit.combo_hits  # 박자 앞이라 평타로 돌린 탭은 마무리 자리를 지킨다
 			atk.manual_strike(c.combo.on_hit(c.kit.combo_hits, atk.stats()), c.kit.ranged_taps)
+			if keep and early:
+				c.combo.streak = c.kit.combo_hits
 			_arm(c)  # 4타 자동: 손으로 찬 3타도 마무리를 기다린다
 		TapCombo.Action.BUFFERED:  # 마무리 동작 중이면 풀릴 때까지 한 번 기억 (자동 평타가 먼저 먹지 않게)
 			var keep := c.kit.tap_buffer + (atk.busy_left() if atk else 0.0)
@@ -52,9 +63,22 @@ static func finisher_ok(c: SkillCaster) -> bool:
 	return c.kit != null and c.kit.tap != null and (c.kit.combo_finisher_free or c.is_ready(SkillCaster.Slot.TAP))
 
 
+## 빠른 칼: 앞 마무리로부터 박자(quick_min_cycle) 안이면 마무리 대신 평타 (카드 0장이면 늘 거짓).
+static func _too_early(c: SkillCaster) -> bool:
+	return c.kit != null and c.kit.quick_cards > 0.0 and c.combo.streak >= c.kit.combo_hits and EnemyAttack.now_sec() - c.combo.finish_at < c.kit.quick_min_cycle
+
+
 ## 다음 탭이 마무리인 상태 (1·2·3을 이었고 낼 수 있음) — 준비 표시도 이것만 본다 (표시가 뜨면 반드시 마무리).
 static func finisher_armed(c: SkillCaster) -> bool:
-	return c.kit != null and c.combo.streak >= c.kit.combo_hits and finisher_ok(c)
+	return c.kit != null and c.combo.streak >= c.kit.combo_hits and finisher_ok(c) and not _too_early(c) and not saves_finisher(c)
+
+
+## 1·2·3은 찼는데 보이는 적이 하나도 없어 넷째 기술을 아끼는 중인가 (AimKeep 끝까지 = 세종·사임당). 적이 보이면 바로 나간다.
+static func saves_finisher(c: SkillCaster) -> bool:
+	if c.kit == null or c.player == null or c.combo.streak < c.kit.combo_hits or not c.enemy_source.is_valid():
+		return false
+	var atk := c.auto_attack()
+	return atk != null and AimKeep.mode(atk.stats()) == AimKeep.Mode.FULL and AimKeep.nobody_seen(c.player, atk.stats(), c.enemy_source.call())
 
 
 ## 마무리 뒤 평타를 막는 시간(초): kit.finisher_recover, 음수면 마무리 시전 동작 길이 (그림이 없으면 0).
@@ -183,6 +207,7 @@ static func foe_in_reach(c: SkillCaster) -> Enemy:
 	var view := AimView.rect(c.player, c.kit.target_on_screen_margin)  # 화면 안만 (세종 12-16)
 	var best: Enemy = null
 	var best_d := INF
+	var kept := AimKeep.skill_target(c.player, INF)
 	for e in c.enemy_source.call():
 		var en := e as Enemy
 		if en == null or not is_instance_valid(en) or en.health == null or en.health.is_dead():
@@ -190,6 +215,8 @@ static func foe_in_reach(c: SkillCaster) -> Enemy:
 		if (en.data and not en.data.auto_target) or not AimView.allows(view, en.global_position):
 			continue
 		var dist := en.global_position.distance_to(at) - en.body_radius * en.size_mult
+		if dist <= reach and en == kept:
+			return en  # 치던 적이 닿으면 그 적 쪽으로
 		if dist <= reach and dist < best_d:
 			best = en
 			best_d = dist

@@ -68,3 +68,11 @@ func test_the_keg_is_dressed_and_troops_step_back() -> void:
 	assert_vector(far.knockback).is_equal(Vector2.ZERO)
 	assert_bool(mob.health.is_dead()).is_false()
 	_drop()
+
+
+## 한 번 잡은 적을 계속 치는 겨눔(AimKeep, 26)과 만나는 곳: 답 물체는 붙잡지 않고, 예전 규칙이 고르면 붙잡은 적보다 먼저 친다.
+func test_keg_is_a_thing_the_keep_rule_lets_through() -> void:
+	var b := _open(SODA)
+	var keg: Enemy = (b.get_meta(BossPilsalAnswer.TARGETS) as Array)[0]
+	assert_bool(AimKeep.is_thing(keg)).is_true()
+	_drop()

@@ -66,6 +66,7 @@ func test_hud_nudge_moves_down_and_aside_only_near_top() -> void:
 
 
 func test_number_goes_to_body_when_not_guarding() -> void:
+	FxLayer.stack_key = 0  # 앞 묶음의 시험이 남긴 값에 걸리지 않게 (12-23: 묶음 차례가 바뀌자 7이 남아 실패)
 	var plain := _enemy(false, false, 0.0)
 	assert_vector(GuardIcon.number_begin(plain)).is_equal(Vector2.INF)
 	assert_int(FxLayer.stack_key).is_equal(0)
