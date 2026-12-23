@@ -22,7 +22,7 @@ func _enter_tree() -> void:
 	rotation = dir.angle()
 
 
-## 마른 자리를 정하고 갑판 밖을 잘라 낸다 (놓인 뒤 한 번).
+## 마른 자리(갑판 안)와 그릴 네모를 정한다 (놓인 뒤 한 번).
 func settle(area: PackedVector2Array) -> void:
 	wide = maxf(data.spread_width, width)
 	var at := clampf(to_local(player.global_position).x if is_instance_valid(player) else length * 0.5, NEAR, maxf(length - 200.0, NEAR))
@@ -34,14 +34,6 @@ func settle(area: PackedVector2Array) -> void:
 			s = to_local(WalkArea.clamp_point(area, world))
 		spots.append(Vector3(s.x, s.y, data.dry_radius))
 	_poly = PackedVector2Array([Vector2(-30, -wide * 0.5 - 40), Vector2(length, -wide * 0.5 - 40), Vector2(length, wide * 0.5 + 40), Vector2(-30, wide * 0.5 + 40)])
-	if area.size() >= 3:
-		var local := PackedVector2Array()
-		for v in area:
-			local.append(to_local(v))
-		var cut := Geometry2D.intersect_polygons(_poly, local)
-		if not cut.is_empty():
-			cut.sort_custom(func(a: PackedVector2Array, b: PackedVector2Array) -> bool: return a.size() > b.size())
-			_poly = cut[0]
 	if GameTime.clock.is_valid() or data.palette == null:  # 시뮬: 그림 없음
 		return
 	var m := data.palette.material(SHADER)
