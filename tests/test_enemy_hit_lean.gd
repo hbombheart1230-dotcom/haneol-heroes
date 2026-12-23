@@ -13,6 +13,7 @@ var sp: EnemySpawner
 
 
 func before_test() -> void:
+	BossSim.reset_globals()  # 앞 스위트가 남긴 시계·예고 수가 있으면 예고를 못 걸거나 기울기 시간이 어긋남 (12-24, 같은 목록에서만 빨강)
 	GameTime.reset_all()
 	HitBlow.clear()
 	player = auto_free(Player.new())
