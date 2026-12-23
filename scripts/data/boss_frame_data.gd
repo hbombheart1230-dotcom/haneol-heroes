@@ -51,6 +51,8 @@ extends Resource
 @export var chain_min_tell: float = 0.45
 
 @export_group("자리 옮기기 (12-10 적장 이빨)")
+## 영웅이 이보다(px) 멀면 비켜 서지도 물러나지도 않고 바로 뒤쫓는다 (0 = 늘 비켜 섬). 와키가 1,200px 달아난 영웅에게서 또 물러났다 (12-23).
+@export var step_within: float = 420.0
 ## 공격 회복이 끝나면 영웅 옆·뒤로 이만큼(px) 비켜 선다 (BossFrameStep, 무력화·체크·광폭 외침 밖).
 @export var step_px: float = 180.0
 ## 비켜 서는 빠르기 = 이동 속도 × 이 값.

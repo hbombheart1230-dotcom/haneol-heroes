@@ -1328,6 +1328,14 @@ msgstr "Three Fan Gusts"
 msgid "갈고리 당기기"
 msgstr "Hook Pull"
 
+#: data/enemies/waegun_commander.tres (와키자카 ② 거리 기술, 12-23)
+msgid "쇠사슬 끌기"
+msgstr "Chain Drag"
+
+#: data/enemies/waegun_commander.tres (쇠사슬 끌기 뒤)
+msgid "사슬 끝 베기"
+msgstr "Chain-End Cut"
+
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "물때 포격"
 msgstr "Tide Barrage"
@@ -1397,6 +1405,10 @@ msgid "연못 넘치기"
 msgstr "Pond Overflow"
 
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "혀로 삼키기"
+msgstr "Tongue Swallow"
+
+#: data/enemies/cc2_old_frog.tres
 msgid "혀 낚아채기"
 msgstr "Tongue Snatch"
 

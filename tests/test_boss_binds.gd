@@ -54,7 +54,7 @@ func test_data_per_boss() -> void:
 			assert_object(a.path_walls).is_not_null()
 	for a: EnemyAttackData in _attacks(FROG):
 		if a.kind == EnemyAttackData.Kind.PULL:
-			assert_bool(a.patch_at_mouth and a.patch != null).is_true()  # 초충도: 끌어온 입 앞 늪
+			assert_bool((a.patch_at_mouth and a.patch != null) or a.debuff != null).is_true()  # 초충도: 끌어온 입 앞 늪, 혀로 삼키기는 뱉은 자리에 (12-23)
 
 
 func _charger() -> Enemy:
@@ -108,7 +108,7 @@ func test_mud_lands_at_the_mouth() -> void:
 	var e: Enemy = sp.spawn_at(FROG, Vector2.ZERO)
 	e.set_physics_process(false)
 	player.global_position = Vector2(0, 500)
-	for a: EnemyAttackData in _attacks(FROG):
+	for a: EnemyAttackData in _attacks(preload("res://data/enemies/cc2_old_frog.tres")):  # 늪을 깔던 혀 (오이당은 12-23 삼키기로)
 		if a.patch_at_mouth:
 			var at := BossBinds.patch_point(e, a)
 			assert_float(at.y).is_greater(0.0)  # 영웅 쪽

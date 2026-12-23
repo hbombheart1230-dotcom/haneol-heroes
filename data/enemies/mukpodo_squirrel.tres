@@ -43,6 +43,7 @@ count = 1
 band_length = 1500.0
 band_width = 220.0
 pull_to_line = 110.0
+fold_paper = true
 fold_time = 0.25
 across_offset = 70.0
 

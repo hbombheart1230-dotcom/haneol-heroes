@@ -93,8 +93,8 @@ static func why(e: Enemy, data: BossHushData = DATA) -> Why:
 			continue
 		if data.radius > 0.0 and b.global_position.distance_to(e.global_position) > data.radius:
 			continue
-		if data.control_rest and BossFairGate.resting(b):
-			return Why.CONTROL  # 끌기·묶기 뒤 쉼: 다른 적도 새 공격 없음 (12-23)
+		if (data.control_rest and BossFairGate.resting(b)) or BossDebuff.quiet(b):
+			return Why.CONTROL  # 끌기·묶기·디버프로 붙든 동안과 그 뒤 쉼: 다른 적도 새 공격 없음 (12-23)
 		if big_tell(b, data):
 			if not BossFrenzy.on(b):
 				return Why.BIG

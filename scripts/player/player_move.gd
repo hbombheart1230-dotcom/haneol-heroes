@@ -12,6 +12,8 @@ static func walk(p: Player, delta: float) -> Vector2:
 	var want := Vector2.ZERO if p.walk_locked else p.move_input * p.move_speed * p.press_walk_mult
 	var speeding_up := want.length() >= p._walk_vel.length() - 0.01
 	var t := p.move_accel_time if speeding_up else p.move_decel_time
+	if p.hinder.slipping():  # 젖은 바닥: 서거나 돌아서려 해도 걷던 쪽으로 밀려 나간다 (12-23)
+		t = maxf(t, p.hinder.slip_time)
 	if t <= 0.0:
 		p._walk_vel = want
 	else:

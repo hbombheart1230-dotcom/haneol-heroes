@@ -49,37 +49,27 @@ func test_unframed_boss_without_commit_unchanged() -> void:
 	assert_object(BossCommit.apply(other, 2)).is_same(other)
 
 
-func test_normal_hook_hits_into_three_cuts_flag_dash_from_hard() -> void:
+func test_chain_catch_leads_to_cuts_flag_dash_from_hard() -> void:
 	var src := _waki()
 	var c := BossCommit.apply(src, 0)
 	assert_object(c).is_not_same(src)
-	var hook := _named(c.patterns, "갈고리 당기기")
-	var hsrc := _named(src.patterns, "갈고리 당기기")
+	var hook := _named(c.patterns, "쇠사슬 끌기")
+	var hsrc := _named(src.patterns, "쇠사슬 끌기")
 	assert_float(hook.windup).is_equal(hsrc.windup)  # 예고는 그대로
 	assert_float(hook.length).is_equal_approx(hsrc.length * 1.2, 0.01)
-	assert_float(hook.pull_time).is_equal_approx(hsrc.pull_time * 0.6, 0.001)
-	assert_bool(hook.follow_if_hit).is_true()  # 갈고리 끝 베기는 맞았을 때만
+	assert_bool(hook.follow_if_hit).is_true()  # 사슬 끝 베기는 걸렸을 때만
 	var hc := _chain(hook)
-	assert_int(hc.size()).is_equal(4)  # 갈고리 + 돌진 베기 3 (보통엔 둘째 타 더 없음)
-	var dmg := 0
-	for i in range(1, 4):
+	assert_int(hc.size()).is_equal(3)  # 쇠사슬 + 베기 둘 (보통은 BossLevels가 둘째를 뗀다)
+	for i in range(1, 3):
 		var x: EnemyAttackData = hc[i]
-		assert_str(x.move_name).is_equal("갈고리 끝 베기")
-		assert_int(x.kind).is_equal(EnemyAttackData.Kind.CONE)  # 베기 (줄 공격이 아니라 빠질 길 막기 띠 없음 — 끌려온 뒤 옆 내닫기가 열려 있게)
+		assert_str(x.move_name).is_equal("사슬 끝 베기")
+		assert_int(x.kind).is_equal(EnemyAttackData.Kind.CONE)
 		assert_float(x.commit.lunge_px).is_equal_approx(100.0, 0.01)  # 짧게 치고 들어감 (12-15 반쯤 되돌림 180 → 100)
 		assert_float(x.commit.lunge_time).is_less_equal(0.1)
-		assert_float(x.windup).is_greater_equal(0.45)  # 내닫기로 반응할 길이 (보스 틀 작은 수 바닥)
-		dmg += x.damage
-	var combo := 0
-	for x: EnemyAttackData in _chain(_named(src.patterns, "부채바람 세 자락")):
-		combo += x.damage
-	assert_int(dmg).is_between(combo - 3, combo + 3)  # 3타 합 ≈ 부채바람 세 자락
-	# 끌려온 뒤 바로 맞지 않게: 첫 돌진 예고는 끌림이 끝난 뒤 시작
-	assert_float(maxf(hook.recovery, hook.follow_gap)).is_greater_equal(hook.pull_time)
+		assert_float(x.windup).is_greater_equal(0.6)
 	assert_float(hook.miss_recovery).is_equal(1.0)  # 빗나가면 원래 때릴 틈
-	assert_float(hook.follow_gap).is_equal_approx(0.6, 0.001)  # 12-15 "예고 보고도 못 피해": 끌린 뒤·베기 사이 틈 0.6초
-	assert_float(hc[1].follow_gap).is_equal_approx(0.6, 0.001)
-	assert_float(hc[2].follow_gap).is_equal_approx(0.6, 0.001)
+	assert_int(_chain(_named(BossLevels.apply(src, 0).patterns, "쇠사슬 끌기")).size()).is_equal(2)  # 보통: 베기 한 번
+	assert_int(_chain(_named(BossLevels.apply(src, 1).patterns, "쇠사슬 끌기")).size()).is_equal(3)  # 어려움: 두 번
 	assert_int(_chain(_named(c.patterns, "군기 꽂기")).size()).is_equal(1)  # 12-15: 보통은 깃발 뒤 돌진 없음
 	var flag := _named(BossCommit.apply(src, 1).patterns, "군기 꽂기")  # 어려움부터 돌진 베기
 	var fx: EnemyAttackData = _chain(flag)[1]
@@ -107,9 +97,9 @@ func test_combo_reach_up_extra_only_from_hard() -> void:
 	assert_float((hell[4] as EnemyAttackData).windup).is_equal_approx(0.42, 0.001)
 
 
-func test_hell_hook_two_extras_and_same_copy_across_phases() -> void:
+func test_hell_chain_has_two_cuts_and_same_copy_across_phases() -> void:
 	var c := BossCommit.apply(_waki(), 2)
-	assert_int(_chain(_named(c.patterns, "갈고리 당기기")).size()).is_equal(6)  # 갈고리 + 끝 베기 3 + 지옥 둘 더
+	assert_int(_chain(_named(c.patterns, "쇠사슬 끌기")).size()).is_equal(3)  # 쇠사슬 + 끝 베기 둘 (12-23: 지옥은 끌리는 동안 겹침, 더 붙는 타 없음)
 	assert_object(c.phases[0].patterns[0]).is_same(c.patterns[0])  # 같은 공격은 같은 사본
 
 
@@ -144,7 +134,7 @@ func test_read_follow_chain_gets_no_extra() -> void:
 
 func test_levels_keep_commit_chain_and_skip_read_follow() -> void:
 	var c := BossLevels.apply(_waki(), 2)
-	var hook := _named(c.patterns, "갈고리 당기기")
+	var hook := _named(c.patterns, "쇠사슬 끌기")
 	assert_object(hook.follow_up).is_not_null()
 	assert_bool(hook.follow_if_evaded).is_false()
 

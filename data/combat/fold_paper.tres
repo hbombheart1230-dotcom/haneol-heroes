@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="FoldPaperData" format=3]
+
+; 묵포공 그림 폭 접기 (12-23, '그림이 아닌 그래픽' 견본): 값은 기본대로.
+[ext_resource type="Script" path="res://scripts/data/fold_paper_data.gd" id="1_fp"]
+
+[resource]
+script = ExtResource("1_fp")

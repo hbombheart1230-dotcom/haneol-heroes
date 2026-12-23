@@ -61,6 +61,8 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 @export_group("그림 폭 접기 (BossFold, 묵포도도)")
 ## 0보다 크면 띠(BAND)가 칠 때 띠 안 영웅을 띠 가운데 선 쪽으로 이만큼(px)까지 끌어온다 (제어: 버팀 CcGuard 규칙 그대로, 내닫기 중이면 회피).
 @export var pull_to_line: float = 0.0
+## 켜면 띠 자리에 진짜 종이 폭이 펼쳐져 있다가 칠 때 접힌 선으로 접힌다 (FoldPaper, 12-23) — 띄우는 그림(top_vfx·hero_top_vfx) 대신. 판정·예고는 그대로.
+@export var fold_paper: bool = false
 ## 끌려가는 시간(초).
 @export var fold_time: float = 0.2
 ## ACROSS 띠의 가운데(접힌 선)를 예고 자리(영웅)에서 보스 쪽으로 이만큼(px) 옮긴다 (0이면 영웅 자리). 접기는 영웅이 띠 바깥쪽에 걸리게 해 선으로 끌려오게.
