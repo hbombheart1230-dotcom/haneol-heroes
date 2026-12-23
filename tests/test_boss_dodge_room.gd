@@ -166,3 +166,30 @@ func test_one_dash_leaves_the_ring_from_anywhere() -> void:
 		assert_float(worst).override_failure_message(id).is_less(h.dash_distance)
 		assert_float(ring.windup - need).override_failure_message(id).is_greater(0.15)
 		assert_float(h.move_speed * (ring.windup - REACT)).override_failure_message(id).is_less(worst)
+
+
+## 고리는 큰 수다 (메인 12-23: 밀려난 뒤 안 내닫으면 아프게): 최대 체력 32%, 내닫기로 피하면 기세 칸, 예고 동안 무리가 숨죽인다. 첫 울림은 아님.
+func test_the_ring_is_the_big_hit() -> void:
+	var p := _hero("gwanggaeto")
+	p.global_position = Vector2(0, 350)
+	var e := _boss(p, load("res://data/enemies/silla_relief_chief.tres"), Vector2.ZERO)
+	var gong := _gong()
+	var ring := gong.follow_up
+	assert_bool(BigHit.is_big(gong)).is_false()
+	assert_bool(BossMomentum.big(e, gong)).is_false()
+	assert_bool(BossMomentum.big(e, ring)).is_true()
+	assert_bool(BossHush.chain_has_big(gong)).is_true()  # 징부터 고리 끝까지 무리가 새 예고를 멈춘다
+	assert_int(BossFrame.hit_damage(e, ring, p)).is_equal(roundi(p.health.max * 0.32))
+	for who: Array in [[gong, false], [ring, true]]:  # 큰 수 예고 중에만 (BossFairGate: 부르기·무리가 기다림)
+		e.attack.data = who[0]
+		e.attack.state = EnemyAttack.State.WINDUP
+		assert_bool(BossFairGate.big_now(e)).is_equal(who[1])
+	e.attack.aim_origin = Vector2.ZERO  # 고리에서 내닫아 나감 → 기세 한 칸
+	e.attack.last_struck = ring
+	p.request_dash(Vector2.DOWN)
+	await _wait(0.2)
+	var r := e.attack.strike(p)
+	assert_int(r).is_equal(EnemyAttack.Result.EVADED)
+	BossMomentum.on_strike(e, r)
+	assert_int(BossMomentum.stacks(e)).is_equal(1)
+	p.free()

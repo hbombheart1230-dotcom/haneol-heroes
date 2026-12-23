@@ -89,6 +89,8 @@ extends Resource
 @export var late_moves: PackedStringArray = PackedStringArray()
 ## 광폭 둘레 원소 그림 (12-22 사용자 '가', FrenzyElementData): 몸 둘레·외침 획·퍼지는 고리. 비면 예전 먹 그림.
 @export var frenzy: FrenzyElementData
+## 광폭 외침 고리 색 (FrenzyRing, 12-23 사용자 "광폭 고리 원소색은?"): 원소색이 몸이고 먹은 가는 테만. 알파 0 = 예전 먹 고리.
+@export var frenzy_ring: Color = Color(0, 0, 0, 0)
 ## 광폭 전은 차분하게 (12-22 사용자 '광폭 전에는 깔끔하게'): 광폭·필살이 아니면 예고 때 몸 둘레에 도는 기운만 뺀다.
 ## 맞는 순간의 획·바닥 자국은 늘 다 나온다 (12-23: 다 뺐더니 돌진 길이 비어 보였다 — 23에서 사용자가 "제일 자연스럽다"고 한 획).
 @export var calm_before_frenzy := false

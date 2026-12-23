@@ -137,6 +137,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.93, 0.68, 0.22, 1)
 element = &"bees"
 slam = SubResource("Spread")
 own_band = SubResource("OwnBand")
