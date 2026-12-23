@@ -3,10 +3,8 @@ extends RefCounted
 ## 평타가 빈 데를 치나 (자동 조작 전용, 읽기만 — 사용자 12-23 "세종이 사정거리에 적이 없으면 엄한 데다 쏜다").
 ## 쏜 순간(근접은 휘두르기 시작)마다 손·자동 / 연타 번호 / 까닭:
 ##   ok 눈에 보이고 맞는 적이 탄 길 쪽에 있음 · edge 겨눈 적이 지금 화면에 안 보임(발·몸 가운데가 다 밖) · hidden 땅속·뛴 몸 · rise 솟는 중
-##   · invuln 무적 · none 사거리 안에 아무도 없음. 그리고 그 탄이 끝날 때까지 맞힌 수.
+##   · invuln 무적 · none 사거리 안에 아무도 없음(근접) · free 겨눈 적 없이 앞으로(탄). 그리고 그 탄이 끝날 때까지 맞힌 수.
 ## dry = 던지는 동작만 하고 손에서 아무것도 안 나간 탭. 판마다 [aim-tally] 한 줄 (JSON).
-
-const LOOK := {"edge": 0, "hidden": 0, "rise": 0, "invuln": 0, "ok": 0, "none": 0}
 
 var rows := {}
 var out_px: Array[float] = []  # edge: 화면 밖으로 나간 거리
@@ -59,8 +57,10 @@ func judge(from: Vector2, dir: Vector2, reach: float) -> Array:
 		if s < best_s:
 			best_s = s
 			best = e
-	if best == null:
-		return [null, "none"]
+	return why_of(best) if best else [null, "none"]
+
+
+func why_of(best: Enemy) -> Array:
 	if EnemyLeap.is_hidden(best):
 		return [best, "hidden"]
 	if SpawnEntry.rising(best):
@@ -79,7 +79,8 @@ func judge(from: Vector2, dir: Vector2, reach: float) -> Array:
 func _on_fired(pr: Projectile) -> void:
 	_windup = false
 	var d := _a.stats()
-	var j := judge(_p.global_position, pr.direction, maxf(d.ranged_range, d.manual_aim_far if _man else 0.0))
+	var aim := RangedAim.target(_a, _a.enemies(), d.manual_aim_far if _man else 0.0) as Enemy  # 게임이 고르는 그 적 (놓는 순간과 같은 식)
+	var j := why_of(aim) if aim else [null, "free"]  # free = 겨눈 적 없이 앞으로 (탭만)
 	var row := _row(_man, j[1])
 	row["n"] += 1
 	var off := -1.0
