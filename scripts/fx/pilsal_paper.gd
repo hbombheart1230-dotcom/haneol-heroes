@@ -1,9 +1,9 @@
 class_name PilsalPaper
 extends Node2D
-## 묵포공 필살의 마지막 타 (12-23, 판정 PilsalRange.Kind.FOLD): 굳은 순간부터 두 줄 바깥에서 커다란 그림 폭이 한 폭씩 접혀 넘어온다 — 탁, 탁,
-## 마지막 폭은 영웅 머리 위에 서서 그늘을 드리우다가 치는 바로 그때 줄까지 내리친다. 두 줄 사이의 틈만 바닥이 남는다.
-## 종이가 닿는 줄 = PilsalShape.edges와 같은 셈 (exit, exit + size × 2). 어느 때도 종이는 틈 안으로 넘어오지 않는다 (마디마다 줄에서 멈춤).
-## 치기 전에는 몸과 예고(z 2) 아래. 수치는 PilsalPaperData. 그물은 폭마다 STATIONS × CROSS, 두 줄을 한 번에 그린다.
+## 묵포공 필살의 마지막 타 (12-23, 판정 PilsalRange.Kind.FOLD): 굳은 순간부터 커다란 그림 폭 셋이 한 폭씩 접혀 넘어온다 — 탁, 탁, 마지막 폭은
+## 머리 위에 서서 그늘을 드리우다가 치는 바로 그때 줄까지 내리친다. 하나는 영웅이 있던 쪽에서 골목 어귀까지, 둘은 골목 양옆에서. 골목만 바닥이 남는다.
+## 종이가 닿는 줄 = PilsalShape.edges와 같은 셈 (어귀 exit, 양옆 size). 어느 때도 종이는 골목 안으로 넘어오지 않는다 (마디마다 줄에서 멈춤).
+## 치기 전에는 몸과 예고(z 2) 아래. 수치는 PilsalPaperData. 그물은 폭마다 STATIONS × CROSS, 셋을 한 번에 그린다.
 
 const DATA := preload("res://data/combat/pilsal_paper.tres")
 const SHADER := preload("res://shaders/fold_paper.gdshader")
@@ -14,8 +14,9 @@ const LATE_SLAM := 0.05  ## 셈보다 먼저 치면 이만큼에 마저 내리�
 enum Phase { COME, SHUT, LEAVE }
 
 var d: PilsalPaperData = DATA
-var dir := Vector2.DOWN  # 틈이 있는 쪽
-var gaps := PackedFloat32Array([185.0, 405.0])  # 가운데에서 두 줄까지
+var dir := Vector2.DOWN  # 골목이 뻗는 쪽
+var exit := 185.0  # 가운데에서 어귀까지
+var size := 110.0  # 골목 반 너비
 var phase := Phase.COME
 var _boss: WeakRef
 var _lock := 0.8  # 굳은 때부터 치는 때까지
@@ -37,8 +38,8 @@ static func make(e: Enemy, lock: float) -> PilsalPaper:
 	v._boss = weakref(e)
 	v._lock = maxf(lock, 0.05)
 	v.dir = e.get_meta(PilsalRange.DIR)
-	var exit := PilsalRange.exit_of(e)
-	v.gaps = PackedFloat32Array([exit, exit + PilsalRange.size_of(e) * 2.0])
+	v.exit = PilsalRange.exit_of(e)
+	v.size = PilsalRange.size_of(e)
 	e.get_parent().add_child(v)
 	e.get_parent().move_child(v, 0)  # 몸 아래·바닥 위
 	v.global_position = e.get_meta(PilsalRange.CENTER)
@@ -159,20 +160,39 @@ func _gone() -> float:
 	return pow(clampf(_after / d.leave, 0.0, 1.0), 1.7) if phase == Phase.LEAVE else 0.0
 
 
-## 폭 i의 자리들: s = 줄을 따라 -1~1, 폭 방향 CROSS + 1점. [자리, 면의 각]을 채운다. side 0 = 가까운 줄, 1 = 먼 줄.
+## 종이 장 셋 (0·1 골목 양옆, 2 영웅이 있던 쪽 — 맨 위에 덮인다): 접혀 닿는 줄의 가운데 · 줄에서 멀어지는 쪽.
+func line_of(side: int) -> Vector2:
+	return dir * exit if side == 2 else dir * (exit + d.length * 0.5) + out_of(side) * size
+
+
+func out_of(side: int) -> Vector2:
+	return -dir if side == 2 else dir.orthogonal() * (1.0 if side == 0 else -1.0)
+
+
+func along_of(side: int) -> Vector2:
+	return dir.orthogonal() if side == 2 else dir
+
+
+## 줄을 따라 접힘이 번지는 차례 (0 먼저 ~ 1 나중): 영웅 앞 · 골목 어귀부터.
+func late(side: int, s: float) -> float:
+	return absf(s) if side == 2 else (s + 1.0) * 0.5
+
+
+## 폭 i의 자리들: s = 줄을 따라 -1~1, 폭 방향 CROSS + 1점. [자리, 면의 각]을 채운다.
 func rib(side: int, i: int, s: float, at: PackedVector2Array, ang: PackedFloat32Array) -> void:
-	var out := -dir if side == 0 else dir  # 틈에서 멀어지는 쪽
+	var out := out_of(side)
+	var far := late(side, s)
 	var hinge := d.panel * (d.lands.size() - i)
-	var th := turn(i, _t - absf(s) * d.spread * _lock * (0.0 if phase != Phase.COME and i < d.lands.size() - 1 else 1.0))
+	var th := turn(i, _t - far * d.spread * _lock * (0.0 if phase != Phase.COME and i < d.lands.size() - 1 else 1.0))
 	var pull := _gone() * d.panel * (d.lands.size() + 1.5)
-	var root := dir * gaps[side]
-	var along := dir.orthogonal() * s * d.length * 0.5
+	var root := line_of(side)
+	var along := along_of(side) * s * d.length * 0.5
 	var deep := hinge
 	var high := 0.0
 	var step := d.panel / CROSS
 	var run := 0.0
 	if phase == Phase.SHUT and i == d.lands.size() - 1:
-		run = d.wave * sin(absf(s) * 16.0 - _after * 30.0) * exp(-d.calm * _after)
+		run = d.wave * sin(far * 16.0 - _after * 30.0) * exp(-d.calm * _after)
 	for j in CROSS + 1:
 		var a := clampf(th + (_bend[i] + run) * (float(j) / CROSS - 0.2) * 1.4, -0.1, PI + 0.3)
 		if j > 0:
@@ -180,7 +200,7 @@ func rib(side: int, i: int, s: float, at: PackedVector2Array, ang: PackedFloat32
 			high = maxf(high + sin(a) * step, 0.0)
 		var p := root + out * (deep + pull) + Vector2(0.0, -high * d.lift)
 		var u := (p - root).dot(out)
-		if u < 0.0:  # 틈 안으로는 넘어오지 않는다
+		if u < 0.0:  # 골목 안으로는 넘어오지 않는다
 			p -= out * u
 		at.append(p + along)
 		ang.append(a)
@@ -197,8 +217,8 @@ func _draw_face() -> void:
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
 	var n := CROSS + 1
-	for side in 2:
-		var out := -dir if side == 0 else dir
+	for side in 3:
+		var out := out_of(side)
 		for i in d.lands.size():
 			if not _shown(i):
 				continue
@@ -235,11 +255,11 @@ func _draw_shade() -> void:
 		return
 	var a := turn(i, _t)
 	var deep := d.panel * (1.0 - clampf(a / d.hang, 0.0, 1.0) * 0.96)
-	for side in 2:
-		var out := -dir if side == 0 else dir
-		var mid := dir * gaps[side] + out * (d.panel + deep) * 0.5
+	for side in 3:
+		var out := out_of(side)
+		var mid := line_of(side) + out * (d.panel + deep) * 0.5
 		var w := d.panel - deep
-		var o := dir.orthogonal() * d.length * 0.5
+		var o := along_of(side) * d.length * 0.5
 		var c := Color(0.0, 0.0, 0.0, 0.34)
 		_brush.ribbon(PackedVector2Array([mid - o, mid, mid + o]), PackedFloat32Array([w, w, w]), PackedColorArray([c, c, c]))
 	_brush.flush(_shade)
@@ -249,7 +269,7 @@ func _draw_shade() -> void:
 func _draw_ink(c: CanvasItem) -> void:
 	_brush.clear()
 	var n := CROSS + 1
-	for side in 2:
+	for side in 3:
 		for i in d.lands.size():
 			if not _shown(i):
 				continue
@@ -305,9 +325,10 @@ func _vine(at: PackedVector2Array, turn_of: int) -> void:
 ## 종이가 바닥을 친 자리: 줄 안쪽(위험한 쪽)에서 비껴 튀는 짧은 먹 획.
 func _burst(side: int) -> void:
 	var k := _after / 0.26
-	var out := -dir if side == 0 else dir
+	var out := out_of(side)
 	for i in 16:
 		var s := (i - 7.5) / 7.5
-		var root := dir * gaps[side] + dir.orthogonal() * s * 420.0 + out * (14.0 + 70.0 * sqrt(k) * (0.5 + 0.5 * absf(sin(i * 2.3))))
-		var way := (out + dir.orthogonal() * signf(s) * 0.7).normalized()
+		var at := s * 420.0 if side == 2 else (s + 1.0) * 420.0 - d.length * 0.5
+		var root := line_of(side) + along_of(side) * at + out * (14.0 + 70.0 * sqrt(k) * (0.5 + 0.5 * absf(sin(i * 2.3))))
+		var way := (out + along_of(side) * signf(s) * 0.7).normalized()
 		_brush.ribbon(PackedVector2Array([root, root + way * 26.0, root + way * 58.0 * (1.0 - k * 0.5)]), PackedFloat32Array([2.0, 13.0 * (1.0 - k), 0.0]), PackedColorArray([d.ink, d.ink, d.ink]))
