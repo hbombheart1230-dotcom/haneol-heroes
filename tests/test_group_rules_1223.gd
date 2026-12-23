@@ -166,6 +166,11 @@ func test_one_trash_tell_at_a_time_in_frenzy() -> void:
 	assert_bool(BossHush.holds(c)).is_false()
 	var two := BossHushData.new()
 	two.frenzy_trash_cap = 0
+	var basic := CommanderBasic.of(b)  # 시마즈 대장 평타 쪽 상한도 같이 본다 (검토 12-23에 되살림): 둘 다 0이어야 상한 없음
+	if basic:
+		assert_bool(BossHush.holds(c, two)).is_true()  # 그쪽 상한(1)이 아직 막는다
+		basic.data = basic.data.duplicate()
+		basic.data.frenzy_trash_cap = 0
 	a.attack.state = EnemyAttack.State.WINDUP
 	EnemyAttack.active_windups += 1
 	assert_bool(BossHush.holds(c, two)).is_false()  # 상한 0 = 없음
