@@ -102,12 +102,15 @@ func _fight(dir: String, hero: String) -> void:
 		if player:
 			player.grant_invulnerability(9999.0)
 	var caster := player.get_node("SkillCaster") as SkillCaster
-	var n := AllCards.learn(main.build, main.progress.stacks)
+	var idle0 := await _idle(main, dir, hero)
+	var skip := (OS.get_cmdline_user_args()[3] if OS.get_cmdline_user_args().size() > 3 else "").split("+", false)  # 끌 큰 변형 id들 (그리는 양 표), nomajor = 전부
+	var n := _learn(main.build, main.progress.stacks, skip)
 	SkillGrowthData.top_open = true
 	caster.apply_kit(main.build.hero.kit)
-	_lines.append("hero %s cards %d side_mode %s card_free %s" % [hero, n, SideMode.of(main), CardFree.on])
 	for i in 360:  # 졸병이 화면에 찰 때까지
 		await _step(main, dir, hero)
+	_lines.append("hero %s cards %d skip %s side_mode %s card_free %s idle_draw %d idle_after %d" % [hero, n, "+".join(skip), SideMode.of(main),
+		CardFree.on, idle0, await _idle(main, dir, hero)])
 	for name: String in ["tap", "dash", "charge", "counter"]:
 		var slot: int = {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}[name]
 		player.facing = Vector2.UP
@@ -135,9 +138,6 @@ func _fight(dir: String, hero: String) -> void:
 	if f:
 		f.store_string("\n".join(_lines) + "\n")
 	print("\n".join(_lines))
-	main.queue_free()
-	for i in 5:
-		await _step(main, dir, hero)
 	quit()
 
 
@@ -147,7 +147,7 @@ var _card_shot := false
 ## 한 프레임. 패 고르기가 뜨면 한 번만 찍고 (범위 패의 "가장 넓음" 글이 보인다) 첫 장을 골라 닫는다 — 싸움 사진이 가려지지 않게.
 func _step(main: Node, dir: String, hero: String) -> void:
 	await process_frame
-	if not main.is_choosing():
+	if not is_instance_valid(main) or not main.is_choosing():
 		return
 	if not _card_shot:
 		_card_shot = true
@@ -157,3 +157,31 @@ func _step(main: Node, dir: String, hero: String) -> void:
 		root.get_texture().get_image().save_png(dir.path_join("fight_%s_cards.png" % hero))
 	if main.is_choosing():
 		main.seal_choice.pick(0)
+
+
+## 기술을 안 쓸 때 60프레임의 가장 많은 draw call (바닥·적·화면 글).
+func _idle(main: Node, dir: String, hero: String) -> int:
+	var peak := 0
+	for i in 60:
+		await _step(main, dir, hero)
+		peak = maxi(peak, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+	return peak
+
+
+## AllCards.learn과 같되 skip의 큰 변형은 건너뛴다 (nomajor = 큰 변형 전부).
+func _learn(build: RunBuild, stacks: Dictionary, skip: PackedStringArray) -> int:
+	if skip.is_empty():
+		return AllCards.learn(build, stacks)
+	var n := 0
+	for pool: UpgradePool in [build.hero.upgrade_pool, build.hero.major_pool]:
+		if pool == null or (pool == build.hero.major_pool and skip.has("nomajor")):
+			continue
+		for u in pool.upgrades:
+			if u == null or skip.has(String(u.id)):
+				continue
+			var top := BranchLock.top(build.hero.upgrade_pool, u, stacks) if pool == build.hero.upgrade_pool else u.max_stacks
+			while int(stacks.get(u.id, 0)) < top and not build.card_capped(u, 1):
+				build.apply(u)
+				stacks[u.id] = int(stacks.get(u.id, 0)) + 1
+				n += 1
+	return n
