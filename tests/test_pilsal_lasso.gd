@@ -175,3 +175,24 @@ func test_slack_rope_lies_on_the_ground() -> void:
 	for i in 120:
 		r.drag(1.0 / 60.0, a, b, Vector2(0, 2), Vector2(230, 2), 0.35)
 	assert_int(r.touching.size()).is_equal(0)
+
+
+## 창 동안 카메라는 둘 사이 가운데 (메인 12-24). 갈로한은 넘어진 자리에 그대로.
+func test_camera_goes_midway_and_he_stays_down() -> void:
+	assert_vector(PilsalMidCam.at(Vector2(100, 0), Vector2(100, -240), 1.0)).is_equal(Vector2(0, -120))
+	assert_vector(PilsalMidCam.at(Vector2(100, 0), Vector2(100, -240), 0.0)).is_equal(Vector2.ZERO)
+	assert_float(_d().slump_gap).is_equal(0.0)
+
+
+## 답 창 카메라 → 기꺾 카메라로 이어받으면 하나만 남고, 돌아갈 자리는 영웅.
+func test_groggy_camera_takes_over() -> void:
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	assert_bool(PilsalMidCam.hand_over(cam)).is_false()
+	var n := PilsalMidCam.new()
+	n.name = PilsalMidCam.NODE
+	n.cam = cam
+	n.set_process(false)
+	cam.add_child(n)
+	assert_bool(PilsalMidCam.hand_over(cam)).is_true()
+	assert_object(cam.get_node_or_null(PilsalMidCam.NODE)).is_null()
