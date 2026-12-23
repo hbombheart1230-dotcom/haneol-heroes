@@ -10,7 +10,7 @@ extends RefCounted
 ## random = BotRng 열쇠 (&"card", [이 판 몇 번째 고르기]) — 다른 봇 판단·게임 난수(FightRng)를 밀지 않는다.
 
 const HIT_PROPS := [&"damage", &"last_bonus_damage", &"beats", &"hit_count", &"cuts", &"extra_cuts", &"extra_waves",
-	&"radial_blades", &"finish_blades", &"counter_follow_ratio", &"recut_time", &"path_time", &"leave_path_time"]
+	&"radial_blades", &"finish_blades", &"counter_follow_ratio", &"follow_after_ratio", &"recut_time", &"path_time", &"leave_path_time"]
 const RATE_PROPS := [&"melee_interval", &"ranged_interval", &"full_charge_time", &"cooldown"]
 const AREA_PROPS := [&"radius", &"width", &"length", &"cone_deg", &"cut_len_k"]
 
