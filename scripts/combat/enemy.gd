@@ -379,7 +379,7 @@ func _on_died(_entity: Node) -> void:
 	AuraTricks.on_owner_died(self)  # 몰이꾼이면 흩어 둔 간격 되돌림
 	launch.drop_lift(true); AirJuggle.on_died(self)  # 끌려·띄워져 뜬 채 죽으면 바로 내려앉는다 (죽은 몸은 물리가 멈춰 떨어지지 못함, Codex e4ada372)
 	var posed := EnemyRetreat.begin(self) or EnemyFling.kill(self) or EnemyDeathPose.begin(self)  # 살아남은 장수는 물러나 흩어짐, 죽는 동작이 있으면 쓰러졌다 사라진다
-	Feedback.enemy_died(self, _last_hit_dir, _last_damage, posed)
+	Feedback.enemy_died(self, HitBlow.corpse_dir(self), _last_damage, posed)
 	killed.emit(self)
 	if not posed:
 		queue_free()

@@ -1,7 +1,7 @@
 class_name HitBlow
 extends RefCounted
 ## 영웅의 이번 타가 어느 쪽으로 지나가나 (12-23): 때리는 쪽이 피해 직전에 넣고 바로 지운다 (HitLog.cur과 같은 방식).
-## 맞은 적장의 몸(EnemyHitLean)과 잡몹이 날아가는 쪽이 읽는다. 모르면 예전처럼 영웅 반대쪽.
+## 맞은 적장의 몸(EnemyHitLean)과 쓰러진 잡몹 그림이 읽는다 (그림만). 모르면 예전처럼 영웅 반대쪽.
 
 ## 쪽 값 (BasicAttackData.step_blows · SkillDef.blow): 1 = 치는 쪽에서 왼쪽 → 오른쪽, -1 = 반대, 0 = 곧게 (찌르기·모름), DOWN = 내려침.
 const DOWN := 2
@@ -68,12 +68,10 @@ static func body_dir(away: Vector2, weight: float) -> Vector2:
 	return (out * (1.0 - weight) + HeroBlow.blade_dir(out, side) * weight).normalized()
 
 
-## 잡몹을 이번 타가 막 바깥으로 날렸으면 그 쪽만 칼 쪽으로 튼다 (거리·시간 그대로). 끌어당기기·이미 날던 몸은 그대로.
-static func bend_launch(en: Enemy, from: Vector2) -> void:
-	if (absi(side) != 1 and flight == Vector2.ZERO) or en == null or en.launch == null or not en.launch.fresh() \
-			or en.reaction == null or en.reaction.tier != HitReaction.Tier.TRASH:
-		return
-	var away := en.global_position - from
-	if away.length_squared() < 1.0 or en.launch.dir().dot(away.normalized()) < 0.7:
-		return
-	en.launch.turn(body_dir(away, HitLeanData.get_default().trash_weight))
+## 이번 타에 쓰러진 잡몹의 그림(날아가는 시체·먹 튐)이 가는 쪽: 칼 쪽을 섞는다. 산 적의 밀림·날림과, 길의 산 적을 치는 처치 날림(EnemyFling)은
+## 예전처럼 영웅 반대쪽 — 싸움이 바뀌지 않게 (메인 12-23).
+static func corpse_dir(e: Enemy) -> Vector2:
+	var out := e.last_hit_dir()
+	if (side == 0 and flight == Vector2.ZERO) or e.reaction == null or e.reaction.tier != HitReaction.Tier.TRASH:
+		return out
+	return body_dir(away_of(e.global_position, out), HitLeanData.get_default().trash_weight)

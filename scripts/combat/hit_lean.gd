@@ -26,7 +26,11 @@ func hit(dir: Vector2, row: HitLeanRow, big: bool, k: float, down: bool, d: HitL
 	var peak := Vector2.ZERO if down else dir * a
 	var dip := minf(a * d.dip_share, deg_to_rad(d.cap_deg)) if down else 0.0
 	var step := dir * (row.big_step if big else row.basic_step) if not down else Vector2.ZERO
-	_from = _at(_from, _peak).lerp(peak, d.snap)
+	var cur := _at(_from, _peak)
+	if cur.dot(peak) > 0.0 and cur.length() > peak.length() * (1.0 - d.repeat_dip):  # 같은 쪽 거듭: 조금 되돌아왔다 다시
+		_from = peak * (1.0 - d.repeat_dip)
+	else:
+		_from = cur.lerp(peak, d.snap)
 	_from_step = _at(_from_step, _peak_step).lerp(step, d.snap)
 	_from_dip = lerpf(_at(Vector2(_from_dip, 0.0), Vector2(_peak_dip, 0.0)).x, dip, d.snap)
 	_peak = peak

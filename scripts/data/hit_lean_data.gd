@@ -12,7 +12,7 @@ const PATH := "res://data/feel/hit_lean.tres"
 @export var elite: HitLeanRow
 
 @export_group("쪽")
-## 칼 가는 쪽을 섞는 몫 (0 = 영웅 반대쪽만, 1 = 칼 쪽만): 적장 몸 / 잡몹이 날아가는 쪽.
+## 칼 가는 쪽을 섞는 몫 (0 = 영웅 반대쪽만, 1 = 칼 쪽만): 적장 몸 / 쓰러진 잡몹 그림.
 @export_range(0.0, 1.0) var blade_weight: float = 0.8
 @export_range(0.0, 1.0) var trash_weight: float = 0.5
 
@@ -20,6 +20,8 @@ const PATH := "res://data/feel/hit_lean.tres"
 ## 맞은 그 순간 지금 자세에서 새 쪽으로 바로 가는 몫과, 나머지를 가는 시간(초).
 @export_range(0.0, 1.0) var snap: float = 0.45
 @export var in_time: float = 0.05
+## 같은 쪽으로 이어 맞을 때 (칼바람): 새 타마다 이 몫만큼 되돌아왔다 다시 넘어간다 — 넘어간 채 굳지 않고 거듭 맞는 것이 읽히게.
+@export_range(0.0, 1.0) var repeat_dip: float = 0.35
 ## 3타(연계 마지막 강타) 배율.
 @export var heavy_mult: float = 1.35
 ## 제 예고·치는 순간·필살 동안: 이 배로 줄이고 발(그림)은 제자리. strike_guard = 친 뒤 이만큼(초)까지 치는 순간.

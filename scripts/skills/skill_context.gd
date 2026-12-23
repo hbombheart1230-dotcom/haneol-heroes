@@ -124,9 +124,6 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
 	if stop and player and not AirJuggle.flying(en):  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData) — 띄워진 몸은 그대로
 		EnemyFling.maybe(self, en, dmg, player)
-	if player:
-		HitBlow.from_skill(self)  # 피해 안에서 다른 타가 났으면 다시
-		HitBlow.bend_launch(en, from_pos())  # 이번 타가 날린 잡몹은 칼 쪽으로
 	HitBlow.clear()
 	BossCounter.on_skill_hit(en, skill, player)  # 금빛 창 안의 반격 → 무력화 크게
 	if rout:
