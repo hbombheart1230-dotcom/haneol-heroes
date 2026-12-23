@@ -101,7 +101,8 @@ func drop(rec: Dictionary) -> void:
 
 
 ## 피해 숫자 (B6): 위로 떠오르며 사라진다. style 0 = 보통 먹색, 1 = 큰 피해 인장색, 2 = 3타째 강타 금빛·가장 크게.
-func add_number(pos: Vector2, amount: int, style: int = 0) -> void:
+## scale·alpha: 크기·옅기 배율 (대장 칠 때 단계, BossHitTier — 갑옷은 작고 옅게, 휘청·기꺾은 크게).
+func add_number(pos: Vector2, amount: int, style: int = 0, scale: float = 1.0, alpha: float = 1.0) -> void:
 	var d := Feedback.feel_data().impact_data()
 	if stack_key != 0 and _stack(stack_key, amount):
 		return
@@ -109,6 +110,10 @@ func add_number(pos: Vector2, amount: int, style: int = 0) -> void:
 		return  # 떼거리에서 숫자가 화면을 덮지 않게
 	var col := d.number_color_heavy if style == 2 else (d.number_color_big if style == 1 else d.number_color)
 	var size := d.number_size_heavy if style == 2 else (d.number_size_big if style == 1 else d.number_size)
+	if scale != 1.0:
+		size = maxi(roundi(size * scale), 1)
+	if alpha != 1.0:
+		col = Color(col, col.a * alpha)
 	_fx.append({"kind": "number", "pos": pos + Vector2(VfxRng.range_f(-10, 10), 0), "text": str(amount), "size": size,
 		"t": 0.0, "rt": 0.0, "dur": d.number_time, "color": col})
 

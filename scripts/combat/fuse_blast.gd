@@ -88,6 +88,21 @@ func _physics_process(delta: float) -> void:
 	TelegraphTop.redraw(self, _top)
 
 
+## 바깥 불이 통에 붙어 먼저 터졌다 (PilsalFireRun, 필살 답): 판정 없이 그림만, 통은 다시 채우기부터 — 판정은 필살의 기꺾이 맡는다.
+func set_off() -> void:
+	var s := state()
+	if bool(s.lit):
+		t += float(s.left) + 0.001
+
+
+## 통을 다시 채우는 중이면 곧바로 새 통에 불 (화약통 필살이 열릴 때, 12-23 검토: 다섯 번에 한 번쯤 터질 통이 없었다). 남은 시간은 burn초 그대로라 불리하지 않다.
+static func relight(e: Enemy) -> void:
+	var n := of(e)
+	if n and not bool(n.state().lit):
+		var r := fposmod(n.t - n.data.first_burn, maxf(n.data.refill + n.data.burn, 0.01))
+		n.t += n.data.refill - r + 0.001
+
+
 func _strike() -> void:
 	blasts += 1
 	hit = false

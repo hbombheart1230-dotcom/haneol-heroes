@@ -1,21 +1,21 @@
 shader_type canvas_item;
-// 그림 없이 그리는 쓸기 (12-23 사용자 '이제 그림이 아닌 그래픽으로', FlowRibbonFx): 판정 부채를 따라 도는 띠 그물 위에서 잡음만으로 불의 꼴·결·끝을 만든다.
-// UV.x = 길 (0 꼬리 → 1 끝), UV.y = 폭 (0 안 → 1 밖 = 판정 끝). 결은 쓸고 가는 쪽으로 흐르고, 하얀 심 → 노랑 → 몸 → 짙은 끝 → 얇은 먹, 꼬리부터 삭아 재가 된다.
-// 색·빠르기·거칠기는 모두 FlowRibbonData (물·눈·흙·독도 값만 바꿔 쓴다). 화면 읽기 없음, 그리기 한 번.
-
+// 그림 없이 그리는 큰 베기 (12-23 사용자 '이제 그림이 아닌 그래픽으로', FlowRibbonFx): 판정 부채를 안쪽 깊이까지 채우는 띠 그물 위에서 잡음만으로 한 획을 만든다.
+// 한 획 안에 먹에 가까운 몸 → 원소색 → 하얀 결이 다 있고(강약), 안쪽과 꼬리는 혀로 갈라져 비친다. 처음에 확 나가 끝에서 눌러앉고, 삭은 뒤 쓸린 결이 바닥에 남았다 마른다.
+// UV.x = 길 (0 꼬리 → 1 끝), UV.y = 폭 (0 안 → 1 밖 = 판정 끝). 값은 FlowRibbonData, 색은 FlowPaletteData. 화면 읽기 없음, 그리기 한 번.
 #include "res://shaders/flow_common.gdshaderinc"
 
 uniform float head = 1.0;    // 끝이 간 몫
 uniform float burn = 0.0;    // 삭은 몫
-uniform float cooled = 0.0;  // 그어진 뒤 식은 몫
+uniform float trace_t = 0.0; // 남은 결이 마른 몫
 uniform float flow = 0.0;    // 결이 흘러간 길이
-uniform float aspect = 8.0;  // 길이 : 폭
+uniform float aspect = 3.0;  // 길이 : 폭
 uniform float hair_k = 1.0;    // 붓털 촘촘함
-uniform float tongue_k = 1.0;  // 불혀 (안쪽 가장자리가 갈라지는 세기)
-uniform float gap_k = 1.0;     // 마른 붓 틈
-uniform float lick_k = 0.0;    // 바깥 불혀: 가장자리를 조금 물리고 두세 군데만 판정 끝까지 뻗는다
-uniform float ink_k = 0.85;
-uniform float glow_k = 1.0;    // 밝은 심의 몫
+uniform float cover = 0.0;     // 채움 더하기 (+ = 꽉 찬 물, - = 성긴 바람)
+uniform float glow_k = 1.0;    // 밝은 결
+uniform float dark = 0.0;      // 몸을 짙게
+uniform float ink_k = 0.8;     // 짙은 테
+uniform float powder_k = 0.0;  // 바깥 끝에서 흩날리는 가루
+uniform float trace_a = 0.8;   // 남는 결의 진하기
 varying vec4 vcol;
 
 void vertex() {
@@ -25,27 +25,40 @@ void vertex() {
 void fragment() {
 	float s = UV.x;
 	float v = UV.y;
-	float hair = n(vec2(s * aspect * 0.055 * hair_k - flow * 0.22 + seed, v * 1.15 * hair_k + seed));
-	float wisp = n(vec2(s * aspect * 0.16 - flow * 0.5, v * 0.42 + 0.5 + seed));
-	float tongue = n(vec2(s * aspect * 0.10 - flow * 0.36 + 0.3, v * 0.55 + 0.2 + seed));
+	float x = s * aspect;
 	float q = s / max(head, 0.01);
-	float env = smoothstep(0.0, 0.42, q) * (1.0 - 0.72 * smoothstep(0.80, 1.0, q));  // 꼬리는 가늘게, 끝은 뾰족
-	float inner = 0.98 - env * 0.98;
-	float f = (v - inner) / max(1.0 - inner, 0.06);
-	float fc = clamp(f, 0.0, 1.0);
-	float gap = mix(1.0, smoothstep(0.30, 0.62, hair + fc * 0.42 + 0.06 - 0.30 * burn), gap_k);
-	float rag = (tongue - 0.5) * 1.7 * tongue_k * (1.0 - fc * 0.8) + (hair - 0.5) * 0.7;
-	float room = 0.16 * lick_k * (1.0 - smoothstep(0.48, 0.66, soft_n(vec2(s * aspect * 0.075 - flow * 0.16 + seed * 2.0, seed + 0.3))));
-	float shape = min(f + rag * 0.55 + 0.02, (1.0 - room - v) * 7.0 + (hair - 0.42) * 1.6);
-	shape = min(shape, (head - s) * 9.0 + (hair - 0.5) * 2.2);
-	shape = min(shape, q * 6.0 + (hair - 0.62) * 2.2);
-	float keep = hair * 0.55 + wisp * 0.45 + 0.02 - (burn * 1.62 - 0.62 * q - 0.10 * fc);
-	float alpha = smoothstep(0.0, 0.12, shape) * smoothstep(-0.02, 0.07, keep) * (0.12 + 0.88 * gap) * step(0.02, gap);
-	float heat = 0.62 * smoothstep(0.25, 0.95, f) + 0.30 * (1.0 - clamp((head - s) * 1.5, 0.0, 1.0)) + (hair - 0.5) * 0.75 + (wisp - 0.5) * 0.25
-			- burn * 0.75 - 0.16 * cooled - 0.10;
-	vec3 c = heat_col(heat * glow_k + 0.06);
-	c = mix(c, mix(ash_dark.rgb, ash_light.rgb, smoothstep(0.35, 0.65, hair)), smoothstep(0.25, 0.8, burn + (0.5 - f) * 0.5 + (wisp - 0.5) * 0.5) * smoothstep(0.0, 0.25, burn));
-	float rim = max(1.0 - smoothstep(0.05, 0.26, min(shape, keep * 2.2 + 0.08)), (1.0 - smoothstep(0.35, 0.8, gap)) * 0.85);
-	c = mix(c, ink_col.rgb, rim * ink_k);
-	COLOR = vec4(c, alpha) * vcol;
+	float wx = soft_n(vec2(x * 0.10 - flow * 0.15 + seed * 4.0, v * 0.5 + seed)) - 0.5;  // 결을 휘게
+	float a1 = soft_n(vec2(x * 0.060 - flow * 0.16 + seed + wx * 0.04, v * 0.62 + wx * 0.12 + seed * 2.0));
+	float a2 = n(vec2(x * 0.034 - flow * 0.10 + seed * 3.0 + wx * 0.03, (v * 1.55 + wx * 0.16) * hair_k + seed));
+	float a3 = n(vec2(x * 0.022 - flow * 0.07 + seed * 5.0, (v * 3.3 + wx * 0.18) * hair_k + seed * 3.0));
+	float wisp = soft_n(vec2(x * 0.10 - flow * 0.22, v * 0.4 + 0.5 + seed));
+	// 채움: 바깥 가운데가 두껍고 안쪽·꼬리·앞으로 갈수록 성겨 혀가 된다
+	float b = 0.52 + cover + 0.30 * smoothstep(0.55, 0.80, v) - 1.0 * (1.0 - smoothstep(0.0, 0.60, v)) - 0.95 * pow(1.0 - smoothstep(0.0, 0.50, q), 1.4)
+			- 0.30 * smoothstep(0.90, 1.0, q) - 0.16 * smoothstep(0.90, 1.0, v);
+	float f = b + (a1 - 0.5) * 1.25 + (a2 - 0.5) * 1.05 + (a3 - 0.5) * 0.45;
+	f = min(f, (1.0 - v) * 9.0 + (a2 - 0.42) * 1.2);
+	f = min(f, (head - s) * 9.0 + (a2 - 0.5) * 1.4);
+	f = min(f, q * 7.0 + (a2 - 0.6) * 2.0);
+	float keep = a2 * 0.55 + wisp * 0.45 + 0.02 - (burn * 1.55 - 0.58 * q - 0.10 * v);
+	float alpha = smoothstep(0.0, 0.07, f) * smoothstep(-0.02, 0.06, keep);
+	// 농담
+	float fr = (q - 0.80) / 0.17;
+	float front = exp(-fr * fr) * smoothstep(0.25, 0.75, v);
+	float tone = 0.15 - dark + (a2 - 0.5) * 0.95 + (a3 - 0.5) * 1.05 + (a1 - 0.5) * 0.75 - 0.10 * (1.0 - smoothstep(0.0, 0.4, f)) - burn * 0.06
+			+ glow_k * (0.85 * front * smoothstep(0.34, 0.62, a2 * 0.6 + a3 * 0.4) + 0.42 * smoothstep(0.80, 0.95, v) * smoothstep(0.36, 0.60, a1));
+	vec3 c = mix(ink_col.rgb, heat_col(tone), smoothstep(0.02, 0.22, tone));
+	c = mix(c, ink_col.rgb, (1.0 - smoothstep(0.02, 0.12, min(f, keep * 1.5 + 0.06))) * ink_k);
+	c = mix(c, mix(ash_dark.rgb, ash_light.rgb, a2), smoothstep(0.35, 0.95, burn + (wisp - 0.5) * 0.6) * 0.7);
+	// 바닥에 쓸린 결: 획이 삭는 동안 드러나 trace 동안 마른다
+	float line = a3 * 0.6 + a2 * 0.4;
+	float ta = smoothstep(0.53, 0.58, line) * smoothstep(0.05, 0.25, v) * (1.0 - smoothstep(0.93, 1.0, v)) * smoothstep(0.0, 0.12, s) * step(s, head)
+			* smoothstep(0.1, 0.5, burn) * (1.0 - smoothstep(0.35, 1.0, trace_t + (a2 - 0.5) * 0.5)) * trace_a;
+	vec4 o = over(vec4(0.0), mix(ink_col.rgb, ash_light.rgb, smoothstep(0.54, 0.62, a3)), ta);
+	o = over(o, c, alpha);
+	if (powder_k > 0.0) {
+		float fk = smoothstep(0.67, 0.72, n(vec2(x * 0.5 - flow * 0.9 + seed, v * 1.9 - flow * 0.3)));
+		o = over(o, hot_col.rgb, fk * smoothstep(0.45, 0.9, v) * (1.0 - smoothstep(0.96, 1.0, v)) * step(s, head) * smoothstep(0.05, 0.3, q)
+				* (1.0 - smoothstep(0.7, 1.0, burn)) * powder_k * (1.0 - alpha));
+	}
+	COLOR = o * vcol;
 }

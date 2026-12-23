@@ -1,13 +1,28 @@
 [gd_resource type="Resource" script_class="FlowRibbonData" format=3]
 
-; 소다 해적칼 쓸기 (12-23 사용자 '그림이 아닌 그래픽으로'): 주황 불, 잿빛으로 삭음. 불의 값은 자료의 기본값 그대로.
+; 소다 해적칼 쓸기 (12-23): 녹은 쇠 같은 불. 짙은 몸 속에 하얀 결, 끝에서 불티와 불똥이 튄다.
 [ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="1_f"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="3_b"]
+
+[sub_resource type="Resource" id="Debris"]
+script = ExtResource("3_b")
+palette = ExtResource("pal")
+shards = 8
+sparks = 2
+shard_px = Vector2(6, 13)
+shard_color = Color(0.894, 0.333, 0.102, 1)
+shard_edge = Color(1.000, 0.682, 0.259, 1)
+shard_dark = Color(0.227, 0.110, 0.063, 1)
+spread = 0.9
+reach = Vector2(0.25, 1.0)
+up = Vector2(150, 290)
+gravity = 900.0
+bounce = 0.35
+shard_life = 0.95
+trail_time = 0.12
 
 [resource]
 script = ExtResource("1_f")
 palette = ExtResource("pal")
-hold = 0.03
-dry = 0.7
-lick_k = 1.0
-glow_k = 0.92
+debris = SubResource("Debris")

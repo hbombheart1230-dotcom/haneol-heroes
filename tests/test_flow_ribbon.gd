@@ -15,7 +15,7 @@ func test_mesh_is_the_hit_fan() -> void:
 	for i in 21:
 		var s := i / 20.0
 		assert_float(fx.at(s, 1.0).length()).is_equal_approx(310.0, 0.01)
-		assert_float(fx.at(s, 0.0).length()).is_greater(310.0 - SODA.thick_max - 0.01)
+		assert_float(fx.at(s, 0.0).length()).is_equal_approx(310.0 * (1.0 - SODA.thick), 0.01)
 		assert_float(absf(rad_to_deg(fx.at(s, 1.0).angle()))).is_less_equal(70.01)
 	assert_float(rad_to_deg(fx.at(0.0, 1.0).angle())).is_equal_approx(-70.0, 0.01)
 	assert_float(rad_to_deg(_fx(-1.0).at(0.0, 1.0).angle())).is_equal_approx(70.0, 0.01)
@@ -25,9 +25,10 @@ func test_mesh_is_the_hit_fan() -> void:
 func test_draws_then_holds_then_burns() -> void:
 	assert_float(FlowRibbonFx.at_time(SODA, 0.0).x).is_greater(0.25)  # 맞는 칸에 이미 보인다
 	assert_float(FlowRibbonFx.at_time(SODA, SODA.draw).x).is_equal(1.0)
-	assert_float(FlowRibbonFx.at_time(SODA, SODA.draw + SODA.hold).y).is_equal(0.0)
+	assert_float(FlowRibbonFx.at_time(SODA, SODA.draw * 0.5).x).is_greater(0.95)  # 처음에 확, 끝에서 눌러앉음
+	assert_float(FlowRibbonFx.at_time(SODA, SODA.draw * 0.8).y).is_equal(0.0)
 	assert_float(FlowRibbonFx.at_time(SODA, SODA.life()).y).is_equal_approx(1.0, 0.001)
-	assert_float(SODA.life()).is_between(0.7, 1.2)
+	assert_float(SODA.life()).is_between(0.9, 1.3)  # 맞은 뒤가 1초 가까이 남는다
 
 
 func test_no_picture_file() -> void:
@@ -43,12 +44,43 @@ func test_soda_sweep_uses_it() -> void:
 	assert_object((load("res://data/vfx/enemy/tsushima_fx.tres") as EnemyFxSet).element.cone_flow).is_same(SODA)
 
 
-## 결은 끝까지 앞으로만 흐르고, 다 그어지면 머물지 않고 곧 꼬리부터 삭기 시작한다 (메인 12-23).
-func test_flows_forward_and_starts_burning_at_once() -> void:
-	var fx := _fx()
+## 결은 끝까지 앞으로만 흐르고, 획이 삭은 뒤에도 쓸린 결이 남는다. 대장의 베기는 판정 부채를 깊이 채운다.
+func test_flow_trace_and_depth() -> void:
 	var last := -1.0
-	for i in 40:
-		fx._process(0.02)
-		assert_float(fx._flow).is_greater(last)
-		last = fx._flow
-	assert_float(FlowRibbonFx.at_time(SODA, SODA.draw + 0.1).y).is_greater(0.0)
+	for i in 60:
+		var k := FlowRibbonFx.at_time(SODA, i * 0.02)
+		assert_float(k.w).is_greater(last)
+		last = k.w
+	assert_float(FlowRibbonFx.at_time(SODA, SODA.draw + SODA.dry).z).is_less(0.8)
+	for f: String in ["soda_sweep", "galdahap_axe"]:
+		var d := load("res://data/vfx/flow/%s.tres" % f) as FlowRibbonData
+		assert_float(d.thick).is_greater_equal(0.5)
+		assert_int(d.debris.shards + d.debris.sparks).is_between(6, 10)
+
+
+## 끝에서 튀는 조각은 칼이 멈출 때 나오고 띠의 끝 쪽에 있다.
+func test_debris_bursts_where_the_blade_stops() -> void:
+	for side: float in [1.0, -1.0]:
+		var fx := _fx(side)
+		var s := fx.get_child(0) as FlowShards
+		assert_float(s.wait).is_greater(0.05)
+		assert_float(s.position.distance_to(fx.at(1.0, 0.7))).is_less(80.0)
+
+
+## 섞은 것 (12-23): 그림 조각은 하나, 잠깐, 작게 — 주인공은 띠. 이미 있는 그림만 쓴다.
+func test_mix_piece_is_small_and_brief() -> void:
+	var mix := load("res://data/vfx/flow/galdahap_axe_mix.tres") as FlowRibbonData
+	assert_object((load("res://data/vfx/flow/galdahap_axe.tres") as FlowRibbonData).piece).is_null()
+	assert_float(mix.piece.time).is_less_equal(0.15)
+	assert_float(mix.piece.size).is_less_equal(0.8)
+	assert_str(mix.piece.art.resource_path).is_equal("res://assets/vfx/enemy/galdahap_hero/slam.png")
+	var parent := auto_free(Node2D.new()) as Node2D
+	add_child(parent)
+	var fx := FlowRibbonFx.cone(parent, mix, Vector2.ZERO, Vector2.DOWN, 220.0, 110.0, 1.0)
+	var p := fx.get_child(0) as FlowPieceFx
+	assert_bool(p.visible).is_false()
+	p._process(mix.piece.wait + 0.01)
+	assert_bool(p.visible).is_true()
+	assert_float(p.position.length() + 220.0 * mix.piece.size * 0.5).is_less(220.0 * 1.12)  # 판정 끝 둘레에서 뜯겨 끝난다
+	p._process(mix.piece.time)
+	assert_bool(p.is_queued_for_deletion()).is_true()

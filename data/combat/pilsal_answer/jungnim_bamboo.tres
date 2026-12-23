@@ -12,11 +12,14 @@
 
 [resource]
 script = ExtResource("1_pa")
+call_delay = 1.2
 kind = 9
 count = 2
 lure_stand_art = ExtResource("2_stand")
 lure_snag = ExtResource("3_snag")
-finish_text = "낫이 대숲에 박혔다!"
+lure_cut_time = 2.0
+payoff_push = 110.0
+cut_text = "지금 베어라!"
 time = 5.0
 time_again = 4.5
 no_escape = true

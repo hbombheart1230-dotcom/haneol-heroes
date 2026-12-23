@@ -11,6 +11,9 @@ var player: Player
 
 
 func before_test() -> void:
+	for n in get_tree().get_nodes_in_group(Enemy.GROUP):  # 앞 스위트가 남긴 적이 서로 밀어내기(EnemySteer.peers)로 미끄럼을 바꾸던 것 (12-23)
+		n.remove_from_group(Enemy.GROUP)
+		n.queue_free()
 	AttackTokens.clear()  # 앞 스위트(test_stage_data의 main)가 쥔 채 지워진 공격권이 남으면, 이 적은 공격권 없이 둘레 고리로 느려져 미끄럼이 짧게 재진다 (18.1 순서 의존)
 	player = auto_free(Player.new())
 	var h := Health.new()
@@ -84,7 +87,7 @@ func test_enemy_overshoots_on_ice() -> void:
 		over.append(far - x0)
 		e.free()
 	assert_float(over[0]).is_less(6.0)
-	assert_float(over[1]).is_greater(over[0] + 20.0)
+	assert_float(over[1]).override_failure_message("지나침 맨땅 %.1f · 얼음 %.1f (다른 적 %d, 공격권 빈 뒤)" % [over[0], over[1], get_tree().get_node_count_in_group(Enemy.GROUP)]).is_greater(over[0] + 20.0)
 
 
 ## 맞아서 밀리면 얼음 위에서 더 멀리.

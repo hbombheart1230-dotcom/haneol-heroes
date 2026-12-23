@@ -28,9 +28,10 @@ func _execute(context :GdUnitExecutionContext) -> void:
 		# settings as left by before(), restored after every test case so tests can't leak changes into each other
 		var before_hook_settings_snapshot := context.create_settings_snapshot()
 
-		for test_case_index in context.test_suite.get_child_count():
-			# iterate only over test cases
-			var test_case := context.test_suite.get_child(test_case_index) as _TestCase
+		# HH_CASE_SNAPSHOT (haneol patch 12-23): iterate a snapshot of the test cases. Game code that moves a node to
+		# index 0 of the suite (move_child) shifted the indexes, so some cases ran twice and the last ones never ran.
+		var cases := context.test_suite.get_children().filter(func(c: Node) -> bool: return c is _TestCase)
+		for test_case: _TestCase in cases:
 			if not is_instance_valid(test_case):
 				continue
 			context.test_suite.set_active_test_case(test_case.test_name())

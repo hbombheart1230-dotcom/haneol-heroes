@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="BossHitTierData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_hit_tier_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/boss_hit_tier_row.gd" id="2_row"]
+
+; 대장을 칠 때 네 단계 손맛 (12-23 사용자 "무력화 아닐 때, 무적보다는 약하게, 칼 안 박히는 느낌 줄 수 있어?").
+; 평소를 죽이기보다 휘청·기꺾을 올려 차이를 낸다. 소리는 있는 것만 (sfx_bank), 그림 없음.
+; bounce (무적) 값은 임시 — 광폭 기운 일(element-misc)이 함께 다듬는다.
+
+[sub_resource type="Resource" id="bounce"]
+script = ExtResource("2_row")
+body = false
+heavy_body = false
+layer_pitch = 0.0
+extra = Array[StringName]([&"mat_blade"])
+extra_pitch = 0.6
+extra_db = -3.0
+extra_gap = 0.12
+shake_mult = 0.0
+flinch_mult = 0.0
+drops_mult = 0.0
+number_scale = 0.0
+
+[sub_resource type="Resource" id="armor"]
+script = ExtResource("2_row")
+body = false
+layer_pitch = 1.2
+layer_db = -3.0
+shake_mult = 0.7
+flinch_mult = 0.5
+number_scale = 0.8
+number_alpha = 0.7
+spot_radius = 36.0
+spot_time = 0.07
+spot_hold = 0.06
+spot_glow = 0.6
+
+[sub_resource type="Resource" id="stagger"]
+script = ExtResource("2_row")
+extra = Array[StringName]([&"thud", &"mat_blunt"])
+extra_pitch = 0.85
+extra_db = -2.0
+extra_gap = 0.08
+shake_mult = 1.6
+flinch_mult = 1.5
+number_scale = 1.25
+heavy_trauma = 0.05
+spot_radius = 56.0
+spot_time = 0.1
+spot_hold = 0.09
+spot_glow = 0.8
+
+[sub_resource type="Resource" id="groggy"]
+script = ExtResource("2_row")
+extra = Array[StringName]([&"e_heavy", &"thud", &"gugak_buk"])
+extra_pitch = 0.75
+extra_gap = 0.1
+shake_mult = 2.2
+flinch_mult = 2.0
+number_scale = 1.45
+heavy_trauma = 0.08
+spot_radius = 60.0
+spot_time = 0.11
+spot_hold = 0.09
+spot_glow = 1.0
+
+[resource]
+script = ExtResource("1_data")
+bounce = SubResource("bounce")
+armor = SubResource("armor")
+stagger = SubResource("stagger")
+groggy = SubResource("groggy")

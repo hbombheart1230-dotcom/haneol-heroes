@@ -41,6 +41,6 @@ func test_who_uses_the_samples() -> void:
 		var s := load("res://data/vfx/element/" + f.trim_suffix(".remap")) as BossElementSet
 		if s:
 			n += s.bursts.size() + int(s.cone_flow != null)
-	assert_int(n).is_equal(3)  # 소다 쓸기·항아리, 갈다합 도끼
-	assert_str((load("res://data/vfx/element/galdahap_snow.tres") as BossElementSet).cone_flow.palette.resource_path).contains("snow")
+	assert_int(n).is_equal(2)  # 소다 쓸기·항아리 (갈다합 도끼는 지금 그림이 더 세 되돌림, 12-23)
+	assert_object((load("res://data/vfx/element/galdahap_snow.tres") as BossElementSet).cone_flow).is_null()
 	assert_object((load("res://data/vfx/element/soda_powder.tres") as BossElementSet).bursts["화약 항아리"]).is_same(JAR)

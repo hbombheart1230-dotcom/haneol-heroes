@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="FlowPaletteData" format=3]
 
-; 소다 화약: 하얀 심은 얇게 → 밝은 주황 → 주황 → 구운 주황 끝 (노랑은 세종의 금빛이라 줄임, 메인 12-23), 연기는 잿빛.
+; 소다 화약: 하얀 심 → 밝은 주황 → 주황 → 구운 주황 끝 (노랑은 세종의 금빛이라 줄임, 메인 12-23), 연기는 잿빛.
 [ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
 
 [resource]
 script = ExtResource("1_p")
-hot = Color(1, 0.92, 0.8, 1)
-core = Color(1, 0.62, 0.24, 1)
-body = Color(0.93, 0.36, 0.09, 1)
-deep = Color(0.66, 0.26, 0.07, 1)
+hot = Color(1.000, 0.969, 0.902, 1)
+core = Color(1.000, 0.682, 0.259, 1)
+body = Color(0.894, 0.333, 0.102, 1)
+deep = Color(0.541, 0.227, 0.078, 1)

@@ -19,7 +19,7 @@ static func play(parent: Node, d: FlowBurstData, at: Vector2, aim: Vector2, radi
 	fx._r = radius
 	var m := d.palette.material(SHADER)
 	m.set_shader_parameter("lean", aim.normalized())
-	for k: String in ["pop", "burn_from", "burn_time", "smoke_from", "smoke_time", "smoke_a", "shade_a", "spike_k", "rough"]:
+	for k: String in ["pop", "burn_from", "burn_time", "smoke_from", "smoke_time", "smoke_a", "shade_a", "spike_k", "rough", "flash", "rim_w"]:
 		m.set_shader_parameter(k, d.get(k))
 	fx.material = m
 	fx.z_as_relative = false

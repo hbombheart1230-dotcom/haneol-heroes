@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="FlowRibbonData" format=3]
+
+; 갈다합 도끼, 섞은 것 (12-23 사용자 '적당히 섞어 보기도 해야 할 듯'): galdahap_axe + 부딪치는 순간 내려찍기 그림(slam)의 튐 부분 하나 0.15초. 새 그림 없음.
+[ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="1_f"]
+[ext_resource type="Resource" path="res://data/vfx/flow/snow_palette.tres" id="pal"]
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="3_b"]
+[ext_resource type="Script" path="res://scripts/data/flow_piece_data.gd" id="4_p"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/slam.png" id="5_art"]
+
+[sub_resource type="Resource" id="Debris"]
+script = ExtResource("3_b")
+palette = ExtResource("pal")
+shards = 8
+sparks = 2
+shard_px = Vector2(8, 18)
+shard_color = Color(0.863, 0.922, 0.957, 1)
+shard_edge = Color(1.000, 1.000, 1.000, 1)
+shard_dark = Color(0.169, 0.290, 0.353, 1)
+spread = 0.9
+reach = Vector2(0.25, 1.0)
+up = Vector2(150, 290)
+gravity = 900.0
+bounce = 0.35
+shard_life = 0.95
+trail_time = 0.05
+
+[sub_resource type="Resource" id="Piece"]
+script = ExtResource("4_p")
+art = ExtResource("5_art")
+part_at = Vector2(0.384, 0.852)
+part_half = Vector2(0.1855, 0.1855)
+size = 0.8
+wait = 0.05
+at = Vector2(0.7, 0.62)
+
+[resource]
+script = ExtResource("1_f")
+palette = ExtResource("pal")
+thick = 0.86
+dark = 0.13
+glow_k = 0.85
+powder_k = 0.9
+debris = SubResource("Debris")
+piece = SubResource("Piece")
