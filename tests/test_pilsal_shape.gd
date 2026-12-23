@@ -354,6 +354,7 @@ func _spots(s: PilsalPushPlan.Space) -> PackedVector2Array:
 			out.append(Vector2(c.x, c.y) + Vector2.from_angle(TAU * i / 4.0 + 0.4) * (c.z + s.body_r + 1.0))
 	var good := PackedVector2Array()
 	for p in out:
-		if WalkArea.contains(s.area, p) and not Array(s.rocks).any(func(c: Vector3) -> bool: return p.distance_to(Vector2(c.x, c.y)) < c.z + s.body_r):
-			good.append(p)
+		if WalkArea.contains(s.area, p) and not Array(s.rocks).any(func(c: Vector3) -> bool: return p.distance_to(Vector2(c.x, c.y)) < c.z + s.body_r) \
+				and range(24).any(func(i: int) -> bool: return PilsalShape.free_len(p, Vector2.from_angle(TAU * i / 24.0), 40.0, s) >= 40.0):
+			good.append(p)  # 어느 쪽으로도 40px을 못 가는 틈 (한산 아래 끝 바위와 난간 사이 한 점)은 걸어 들어갈 수도 없다
 	return good
