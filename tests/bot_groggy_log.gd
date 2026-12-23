@@ -21,6 +21,7 @@ static var _dodge := 0
 static var _dodge_at := -INF
 static var _flags := 0
 static var _flag_at := -INF
+static var _ms_at := -INF  ## 마지막 기세 휘청 (빌드 24)
 static var _src := ""
 static var _hp0 := 0
 static var _max := 1
@@ -39,7 +40,13 @@ static func reset() -> void:
 	_ans_at = -INF
 	_dodge_at = -INF
 	_flag_at = -INF
+	_ms_at = -INF
 	_src = ""
+
+
+## 순수 (시험용): 기세가 짧은 휘청으로 쓰였나 — 기세 휘청이 방금(0.5초 안) 났다 (빌드 24부터. 23에는 그 휘청이 없어 늘 false).
+static func spent(stag_ago: float) -> bool:
+	return stag_ago <= 0.5
 
 
 ## 순수 (시험용): 그로기가 열린 순간의 까닭 — 기세가 걸려 있으면 기세, 아니면 가장 가까운 일.
@@ -74,12 +81,16 @@ static func tick(boss: Enemy, p: Player, now: float) -> void:
 	c["debuff"] = [int(boss.get_meta(&"boss_debuff_landed", 0)), int(boss.get_meta(&"boss_debuff_broken", 0))]
 	c["held_s"] = snappedf(float(c.get("held_s", 0.0)) + (1.0 / 60.0 if p.has_meta(&"boss_debuffed") and boss.has_meta(&"boss_debuff") else 0.0), 0.01)
 	c["fz_skill"] = int(boss.get_meta(&"frenzy_skill_count", 0))
-	c["mom_stag"] = int(boss.get_meta(&"momentum_staggers", 0))  # 빌드 24: 기세가 차면 짧은 휘청 (BossMomentum.COUNT — 23에는 없어 0)
+	var ms := int(boss.get_meta(&"momentum_staggers", 0))  # 빌드 24: 기세가 차면 짧은 휘청 (BossMomentum.COUNT — 23에는 없어 0)
+	if ms > int(c.get("mom_stag", 0)):
+		_ms_at = now
+		_mom_due = false  # 기세는 그 휘청에 쓰였다: 다음 그로기를 기세로 적지 않는다 (12-23 commander-attack: 답으로 연 그로기가 기세로 적히던 것)
+	c["mom_stag"] = ms
 	var f := BossFrame.of(boss)
 	var st := BossMomentum.stacks(boss)
 	if st != _stacks:
 		c["stack"] += 1
-		_mom_due = _mom_due or st < _stacks  # 다 차서 0으로: 다음 그로기는 기세
+		_mom_due = _mom_due or (st < _stacks and not spent(now - _ms_at))  # 다 차서 0으로: 다음 그로기는 기세 (휘청으로 쓰였으면 아님)
 		_stacks = st
 	var ans := int(boss.get_meta(BossPilsalAnswer.OK, 0)) + int(boss.get_meta(BossBreakCheck.OK, 0)) + int(boss.get_meta(PilsalCounterAnswer.OKS, 0))
 	if ans > _ans or BossBreakCheck.checking(boss):

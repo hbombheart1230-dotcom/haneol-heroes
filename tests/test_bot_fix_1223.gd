@@ -267,6 +267,8 @@ func test_groggy_source() -> void:
 	assert_str(BotGroggyLog.source(true, false, 9.0, 0.2, 9.0)).is_equal("dodge_last")
 	assert_str(BotGroggyLog.source(true, false, 9.0, 9.0, 0.9)).is_equal("banner")
 	assert_str(BotGroggyLog.source(true, false, 9.0, 9.0, 9.0)).is_equal("other")
+	assert_bool(BotGroggyLog.spent(0.1)).is_true()  # 기세가 휘청으로 쓰였으면 다음 그로기는 기세가 아니다 (빌드 24)
+	assert_bool(BotGroggyLog.spent(INF)).is_false()
 	var sim := _scene()
 	await sim.setup(_elite(), 11)
 	BotGroggyLog.reset()
