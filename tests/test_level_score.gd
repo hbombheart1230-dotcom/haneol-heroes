@@ -30,8 +30,8 @@ func test_plan_limits_picks_and_merges_extra_cards() -> void:
 	assert_array(RULES.plan(4, false)).is_equal([1, 2])  # 셋을 쓰고 하나는 합침, 넷째는 다음으로
 	assert_int(LevelRules.used(RULES.plan(4, false))).is_equal(3)
 	assert_array(RULES.plan(0, false)).is_equal([1])  # 최소 보장
-	assert_array(RULES.plan(5, true)).is_equal([2, 2, 1])  # 보스 직전엔 전부
-	assert_int(LevelRules.used(RULES.plan(8, true))).is_equal(8)
+	assert_array(RULES.plan(5, true)).is_equal([2, 2, 2])  # 보스 직전엔 전부 + 싸움 중 몫 한 장 (boss_extra_cards, 12-23)
+	assert_int(LevelRules.used(RULES.plan(8, true))).is_equal(8 + RULES.boss_extra_cards)
 
 
 func test_vfx_and_stats_rise_every_other_level() -> void:
