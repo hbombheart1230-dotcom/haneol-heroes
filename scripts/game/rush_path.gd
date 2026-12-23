@@ -13,11 +13,14 @@ const HAND := &"hand"
 static var picked: StringName = &""
 ## 싸움 전에 물을지: 전장 고르기의 단추로 켠 판만 (봇·시험은 BossRush.armed만 켜므로 묻지 않는다).
 static var ask := false
+## 대장 직전에 미리 주는 한 장(LevelRules.boss_extra_cards)을 더할지: 손으로 켠 판(ask)은 늘 실제 판처럼, 봇·시험은 이것을 켤 때만 (HH_AP_RUSH_EXTRA).
+static var extra := false
 
 
 static func reset() -> void:
 	picked = &""
 	ask = false
+	extra = false
 
 
 ## 이 영웅이 고를 수 있는 길 (화면 차례).
@@ -94,10 +97,34 @@ static func grow(progress: RunProgress, build: RunBuild, row: Dictionary, way: S
 		_wear(progress, build, u)
 
 
+## 실제 판이 대장 직전에 더 받는 장 수 (안 켠 봇·시험 판, 표에 패가 없는 원정 조합은 0 = 표 그대로).
+static func extra_cards(progress: RunProgress, row: Dictionary) -> int:
+	var r := progress.rules()
+	return maxi(r.boss_extra_cards, 0) if r and (ask or extra) and not (row.get("stacks", {}) as Dictionary).is_empty() else 0
+
+
+## 그 몫을 입힌다: 고른 갈래면 그 갈래의 다음 패, 섞어서면 표에 없는 패 하나 (잠긴 갈래·공용 가운데, 모두 있으면 가장 덜 고른 것).
+static func wear_extra(progress: RunProgress, build: RunBuild, n: int, way: StringName) -> void:
+	var pool: UpgradePool = build.hero.upgrade_pool
+	for i in n:
+		var lane := way if branch(build.hero, way) else BranchLock.locked(pool, progress.stacks)
+		var u := _next(pool, build, progress.stacks, lane) if branch(build.hero, way) else _unseen(pool, build, progress.stacks, lane)
+		if u:
+			_wear(progress, build, u)
+
+
+static func _unseen(pool: UpgradePool, build: RunBuild, stacks: Dictionary, lane: StringName) -> UpgradeDef:
+	for u in pool.upgrades:
+		if u and u.weight > 0.0 and int(stacks.get(u.id, 0)) <= 0 and not _is_reward(pool, u) and not BranchLock.blocks(pool, u, stacks) \
+				and UpgradeEffect.useful(build, u) and not build.card_capped(u, 1):
+			return u
+	return _next(pool, build, stacks, lane)
+
+
 ## 직접 고르기: 경지만 올리고, 표의 장 수만큼 고르는 창을 차례로 연다 (큰 패 먼저, RunOffers의 길 그대로).
 static func by_hand(m: Node, row: Dictionary) -> void:
 	BossRush.grow(m.progress, m.build, {"level": row.get("level", 1)})
-	var n := counts(m.build.hero, row)
+	var n := counts(m.build.hero, row) + Vector2i(extra_cards(m.progress, row), 0)
 	var gains: Array[int] = []
 	for i in n.x:
 		gains.append(1)
