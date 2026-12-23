@@ -162,3 +162,88 @@ func test_stage_setup_turns_it_on_only_for_side_modes() -> void:
 	m.spawner.survival = SurvivalQueue.new()
 	assert_bool(SideMode.of(m) != &"").is_true()
 	SideMode.active = &""
+
+
+func _skills(h: HeroData) -> Array[SkillDef]:
+	var out: Array[SkillDef] = []
+	for k: StringName in [&"tap", &"dash", &"charge", &"counter"]:
+		var sk := h.kit.get(k) as SkillDef
+		if sk:
+			out.append(sk.duplicate() as SkillDef)
+	return out
+
+
+## 곁 모드의 범위 끝 (사용자 12-23): 모든 패로 아무리 커져도 둥근 것·부채는 영웅에서 340, 긴 것은 700까지. 범위가 아닌 값은 그대로.
+## 보통 전장(꺼짐)은 예전 배율 그대로.
+func test_side_mode_reach_ends_at_the_screen() -> void:
+	var g := SkillGrowthData.get_default()
+	SkillGrowthData.mode = -1
+	for h: HeroData in HEROES:
+		for sk in _skills(h):
+			sk.vfx_level = 9
+			for n in g.free_radius_props + g.free_length_props:
+				if n in sk and typeof(sk.get(n)) == TYPE_FLOAT and float(sk.get(n)) > 0.0:
+					sk.set(n, float(sk.get(n)) * 4.0)  # 범위 패를 끝까지 쌓은 꼴
+			CardFree.on = false
+			var normal := g.scaled_def(sk)
+			CardFree.on = true
+			var side := g.scaled_def(sk)
+			var k := float(side.call(&"reach_scale")) if side.has_method(&"reach_scale") else 1.0
+			for p in sk.get_property_list():
+				var n := String(p["name"])
+				if not (p["usage"] & PROPERTY_USAGE_STORAGE) or typeof(sk.get(n)) != TYPE_FLOAT:
+					continue
+				var why := "%s %s.%s" % [h.id, sk.id, n]
+				if n in g.free_radius_props:
+					assert_float(float(side.get(n)) * k).override_failure_message(why).is_less_equal(g.free_radius_cap + 0.01)
+				elif n in g.free_length_props:
+					assert_float(float(side.get(n))).override_failure_message(why).is_less_equal(g.free_length_cap + 0.01)
+				else:
+					assert_float(float(side.get(n))).override_failure_message(why).is_equal(float(normal.get(n)))  # 횟수·피해·자국은 그대로
+			assert_bool(normal == side).is_false()
+	CardFree.on = false
+
+
+## 보통 전장: 범위 끝이 걸리지 않는다 (같은 기술을 같은 값으로).
+func test_normal_stage_reach_is_not_capped() -> void:
+	var g := SkillGrowthData.get_default()
+	assert_float(g.free_cap(HEROES[0].kit.tap, &"radius")).is_equal(INF)
+	var sk := HEROES[0].kit.charge.duplicate() as SkillDef
+	sk.set("radius", 5000.0)
+	sk.vfx_level = 0
+	assert_float(float(g.scaled_def(sk).get("radius"))).is_equal(5000.0 * g.size_at(0))
+
+
+## 범위만 넓히는 패는 끝에 닿으면 헛패 → 뽑기에서 빠진다 (UpgradeEffect.useful). 다른 몫도 있는 패는 남고 글에 "가장 넓음".
+func test_range_cards_at_the_end_are_not_offered() -> void:
+	var g := SkillGrowthData.get_default()
+	var seen := 0
+	var mixed := 0
+	for h0: HeroData in HEROES:
+		var build := RunBuild.new()
+		build.hero = h0.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
+		for u in build.hero.upgrade_pool.upgrades:
+			if u == null or u.mods.is_empty():
+				continue
+			var range_mods := u.mods.filter(func(m: StatMod) -> bool:
+				return String(m.property) in g.free_radius_props or String(m.property) in g.free_length_props)
+			if range_mods.is_empty():
+				continue
+			for m: StatMod in range_mods:  # 그 범위를 이미 끝 너머로
+				var obj := build.target_of(m.target)
+				if obj and m.property in obj and float(obj.get(m.property)) > 0.0:
+					obj.set(m.property, 5000.0)
+			CardFree.on = false
+			assert_bool(UpgradeEffect.useful(build, u)).override_failure_message("%s %s (보통 전장)" % [h0.id, u.id]).is_true()
+			CardFree.on = true
+			if range_mods.size() == u.mods.size():
+				seen += 1
+				assert_bool(UpgradeEffect.useful(build, u)).override_failure_message("%s %s" % [h0.id, u.id]).is_false()
+			else:
+				mixed += 1
+				assert_bool(UpgradeEffect.useful(build, u)).override_failure_message("%s %s (다른 몫이 있다)" % [h0.id, u.id]).is_true()
+				var texts := UpgradeReadout.lines(u, build, 1).map(func(l: Dictionary) -> String: return String(l.get("text", "")))
+				assert_bool(texts.has("가장 넓음")).override_failure_message("%s %s 글 %s" % [h0.id, u.id, texts]).is_true()
+			CardFree.on = false
+	print("[card-free] 범위만 넓히는 패 %d장, 범위 + 다른 몫 %d장" % [seen, mixed])
+	assert_int(seen + mixed).is_greater(0)

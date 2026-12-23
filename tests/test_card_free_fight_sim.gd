@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 곁 모드에서 처음 함께 켜지는 조합 (사용자 12-23 "둘다 다 끝까지"): 네 영웅이 모든 패를 끝까지 익힌 채 (두 갈래·두 갈래 규칙·모든 큰 변형·순신은 형 여덟)
 ## 대장 하나와 졸병 떼에 30초씩 싸운다. 패 적용이 모두 되고 (없는 칸 없음), 기술 네 칸이 다 나가고, 판이 끝까지 돈다.
-## 결과는 [card-free] 줄: 맞는 범위(단계 배율 뒤)가 화면을 넘는 기술 칸도 여기 적는다 (메인 12-23 4번, 보고용).
+## 결과는 [card-free] 줄: 맞는 범위가 곁 모드 끝(반지름 340·길이 700)에 걸려 줄어든 칸을 "앞→뒤"로 적는다 (메인 12-23, 보고용).
 
 const HEROES := {
 	"yi_sun_sin": [90.0, 170.0],
@@ -57,18 +57,27 @@ func _learn_all(build: RunBuild) -> int:
 	return bad
 
 
-## 맞는 범위 속성 (단계 배율 뒤) 가운데 화면 긴 쪽 절반(half.y)을 넘는 것: "칸.속성=값".
-func _beyond(hero: HeroData, half: Vector2) -> PackedStringArray:
+## 맞는 범위 (단계 배율 뒤, 영웅에서 닿는 끝): 곁 모드 끝(SkillGrowthData.free_cap) 앞 → 뒤. "칸.속성 앞→뒤" 줄들, 끝을 넘는 것이 남으면 실패.
+func _reach(hero: HeroData) -> PackedStringArray:
 	var out := PackedStringArray()
 	var g := SkillGrowthData.get_default()
 	for k: StringName in SLOTS:
 		var sk := hero.kit.get(k) as SkillDef
 		if sk == null:
 			continue
-		var c := g.scaled_def(sk)
-		for n in g.hit_props:
-			if n in c and typeof(c.get(n)) == TYPE_FLOAT and float(c.get(n)) > half.y:
-				out.append("%s.%s=%d" % [k, n, roundi(float(c.get(n)))])
+		CardFree.on = false
+		var before := g.scaled_def(sk)
+		CardFree.on = true
+		var after := g.scaled_def(sk)
+		var rs := float(after.call(&"reach_scale")) if after.has_method(&"reach_scale") else 1.0
+		for n in g.free_radius_props + g.free_length_props:
+			if not (n in sk) or typeof(sk.get(n)) != TYPE_FLOAT or float(sk.get(n)) <= 0.0:
+				continue
+			var m := rs if n in g.free_radius_props else 1.0
+			var lim := g.free_radius_cap if n in g.free_radius_props else g.free_length_cap
+			assert_float(float(after.get(n)) * m).override_failure_message("%s %s.%s" % [hero.id, k, n]).is_less_equal(lim + 0.01)
+			if not is_equal_approx(float(before.get(n)), float(after.get(n))):
+				out.append("%s.%s %d→%d" % [k, n, roundi(float(before.get(n)) * m), roundi(float(after.get(n)) * m)])
 	return out
 
 
@@ -99,9 +108,10 @@ func _fight(hero: String) -> void:
 	sim.player.health.max = 1000000
 	sim.player.health.current = 1000000
 	var half := SpawnPlace.view_half(sim.spawner)
+	var reach := _reach(build.hero)
 	var r := sim.run(BossSim.Bot.DODGE, SECONDS)
-	print("[card-free] %s time %.1f stages %s casts %s rules %d synergies %d max_minions %d beyond_screen [%s] half %s" % [hero, float(r["time"]),
-		str(stages), str(sim.casts), pool.branches.size(), SynergyState.active.size(), int(r["max_minions"]), ", ".join(_beyond(build.hero, half)), str(half)])
+	print("[card-free] %s time %.1f stages %s casts %s rules %d synergies %d max_minions %d reach_capped [%s] half %s" % [hero, float(r["time"]),
+		str(stages), str(sim.casts), pool.branches.size(), SynergyState.active.size(), int(r["max_minions"]), ", ".join(reach), str(half)])
 	assert_float(float(r["time"])).override_failure_message("%s: 판이 일찍 끝남" % hero).is_greater_equal(SECONDS - 0.5)
 	for k: StringName in SLOTS:
 		if k != &"tap" and build.hero.kit.get(k) != null:
