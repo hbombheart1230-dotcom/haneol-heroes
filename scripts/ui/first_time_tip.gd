@@ -21,6 +21,7 @@ var wait := false
 var list: TipList
 var current: TipData
 var _left := 0.0
+var _yielding := false  # 필살 답 글에 비켜 주는 중
 var _queue: Array[TipData] = []
 
 
@@ -84,6 +85,11 @@ func is_showing() -> bool:
 func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
+	if BigBeatCueView.word_up():  # 필살 답 글과 겹치면 둘 다 안 읽힌다: 새로 안 띄우고, 뜬 것은 숨겼다가 이어서 (메인 12-24)
+		_yielding = true
+		queue_redraw()
+		return
+	_yielding = false
 	if _left > 0.0:
 		_left = maxf(_left - delta, 0.0)
 	elif not wait and not _queue.is_empty() and not SceneBeat.busy() and not (blocked.is_valid() and bool(blocked.call())):  # 원인 장면이 끝난 뒤 (SceneBeat)
@@ -99,7 +105,7 @@ func _process(delta: float) -> void:
 
 ## 0~1 진하기 (끝 fade_time 동안 흐려진다).
 func alpha() -> float:
-	if _left <= 0.0 or current == null:
+	if _left <= 0.0 or current == null or _yielding:
 		return 0.0
 	return clampf(_left / maxf(fade_time, 0.001), 0.0, 1.0)
 

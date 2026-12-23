@@ -53,5 +53,5 @@ land_angle = 30.0
 chain_frac = 0.05
 break_seconds = 1.1
 hit_cap = 0.34
-hint = "사슬을 끊어라"
+hint = "사슬 곁에 가서 쳐라"
 hindrance = SubResource("hinder")

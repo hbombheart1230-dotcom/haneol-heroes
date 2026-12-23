@@ -44,7 +44,7 @@ func test_soda_frame_is_keg() -> void:
 	var f := (load("res://data/enemies/tsushima_pirate_chief.tres") as EnemyData).boss_feel.frame
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
-	assert_str(f.pilsal_answer.hint).is_equal("화약통을 터뜨려라")
+	assert_str(f.pilsal_answer.hint).is_equal("화약통 곁에 가서 쳐라")
 
 
 ## 12-22 이만주 나팔 끊기: 셈 끔 + 반드시 맞음, 영웅마다 타 수가 자료에, 붙어 치는 시간이 비슷하고 집 영웅(세종)이 걸어서 약 0.9초 남음.

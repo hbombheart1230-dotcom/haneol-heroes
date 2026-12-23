@@ -62,6 +62,8 @@ func step(delta: float) -> bool:
 	var answer := has_meta(BossPilsalAnswer.SHOT)  # 답 탄은 제 방패·졸병에 막히지 않는다 (12-23: 되받을 것이 안 와서 아는 손도 39%)
 	if low_from > 0.0:
 		queue_redraw()
+		if traveled < low_from and is_instance_valid(target):
+			PilsalReflectAnswer.passes_over(self)
 	if not answer and is_inside_tree() and ShotCover.blocks(get_tree(), global_position, radius):
 		return true  # 방패 뒤로 숨음 (엄폐)
 	if traveled >= low_from and target and is_instance_valid(target) and not target.is_dead() \

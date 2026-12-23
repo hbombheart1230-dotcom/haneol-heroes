@@ -34,5 +34,5 @@ big_frenzy_every = true
 fire_from_level = 1
 target_z = 6
 blast_art = ExtResource("3_blast")
-hint = "화약통을 터뜨려라"
+hint = "화약통 곁에 가서 쳐라"
 mark_targets = true

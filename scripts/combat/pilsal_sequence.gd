@@ -9,7 +9,7 @@ const LAST := &"pilsal_seq_last"  # 마지막에 선 자리
 
 static func start(e: Enemy, d: PilsalAnswerData, sp: EnemySpawner, p: Player) -> Array[Enemy]:
 	var s := PilsalPushPlan.space_of(e, p)
-	var at := PilsalFarSpot.pick(e.global_position, p.global_position - e.global_position, d.min_boss_px, d.min_boss_px * 0.95, BossPilsalAnswer.view_rect(), s, p.global_position)
+	var at := PilsalFarSpot.pick(e.global_position, p.global_position - e.global_position, d.min_boss_px, d.min_boss_px * 0.95, BossPilsalAnswer.view_rect(), s, p.global_position, AnswerView.reach(), AnswerView.strip())
 	var list: Array[Enemy] = []
 	var w := _spawn(e, d, sp, at if at.is_finite() else p.global_position)
 	if w:
@@ -46,7 +46,7 @@ static func tick(e: Enemy) -> void:
 		return
 	e.set_meta(MORE, more(e) - 1)
 	var from: Vector2 = e.get_meta(LAST, p.global_position)
-	var at := PilsalFarSpot.pick(e.global_position, e.global_position - from, d.min_boss_px, d.min_boss_px * 0.95, Rect2(), PilsalPushPlan.space_of(e, p), p.global_position)
+	var at := PilsalFarSpot.pick(e.global_position, e.global_position - from, d.min_boss_px, d.min_boss_px * 0.95, AnswerView.reach(), PilsalPushPlan.space_of(e, p), p.global_position)
 	var w := _spawn(e, d, sp, at if at.is_finite() else from)
 	if w:
 		if d.payoff_color.a > 0.0:  # 깨진 자리 → 다음 자리로 금이 달려간다 (어디로 가야 하는지)
