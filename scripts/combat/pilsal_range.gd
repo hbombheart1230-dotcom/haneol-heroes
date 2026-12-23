@@ -73,7 +73,10 @@ static func _put(e: Enemy, p: Player) -> void:
 	if p == null or not PilsalShape.made(kind_of(e)):
 		e.set_meta(DIR, _dir(e, p))
 		return
-	var at := PilsalShape.place(f.pilsal_range_kind, p.global_position, e.global_position, f.pilsal_range_prefer, f.pilsal_range_exit,
+	var like := f.pilsal_range_prefer
+	if e.has_meta(PilsalHop.FROM):  # 이미 뛰었다: 내려앉을 쪽을 바꾸지 않는다 (막히지 않는 한)
+		like = PackedFloat32Array([rad_to_deg((e.get_meta(DIR) as Vector2).angle())])
+	var at := PilsalShape.place(f.pilsal_range_kind, p.global_position, e.global_position, like, f.pilsal_range_exit,
 		e.get_meta(DIR, Vector2.ZERO), PilsalPushPlan.space_of(e, p), f.pilsal_range_size)
 	e.set_meta(DIR, at["dir"])
 	e.set_meta(EXIT, at["exit"])

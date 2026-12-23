@@ -119,6 +119,9 @@ func test_side_is_steady_and_away_from_the_boss() -> void:
 	s.area = PackedVector2Array([Vector2(-900, -900), Vector2(900, -900), Vector2(900, 200), Vector2(-900, 200)])
 	var c := PilsalShape.place(half, Vector2.ZERO, Vector2(0, 100), ud, 280.0, a["dir"], s)
 	assert_vector(c["dir"]).is_equal_approx(Vector2.UP, Vector2.ONE * 0.001)
+	s.area = PackedVector2Array()
+	var side := PilsalShape.place(half, Vector2.ZERO, Vector2(0, 100), ud, 280.0, Vector2.RIGHT, s)  # 막혀서 옆으로 갔던 것은 바라는 쪽이 트이면 돌아온다
+	assert_float(absf((side["dir"] as Vector2).y)).is_greater(0.99)
 
 
 ## 밀려오던 눈사태는 범위가 걷히면 남지 않고, 친 뒤에는 이어받아 제 손으로 마른다. 평소 타격 그림은 그 타에만 거둔다.

@@ -140,8 +140,6 @@ static func free_len(from: Vector2, dir: Vector2, want: float, s: PilsalPushPlan
 ## 어디로도 exit까지 못 가면 (아주 좁은 곳) 갈 수 있는 만큼으로 줄인다: 살 곳은 늘 있다.
 static func place(kind: int, hero: Vector2, boss: Vector2, prefer: PackedFloat32Array, exit: float, now: Vector2, s: PilsalPushPlan.Space, size: float = 0.0) -> Dictionary:
 	var dirs: Array[Vector2] = []
-	if now != Vector2.ZERO:
-		dirs.append(now)
 	var liked: Array[Vector2] = []
 	for deg in prefer:
 		liked.append(Vector2.from_angle(deg_to_rad(deg)))
@@ -151,7 +149,11 @@ static func place(kind: int, hero: Vector2, boss: Vector2, prefer: PackedFloat32
 		liked.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.dot(hero - boss) > b.dot(hero - boss) + 0.01)
 	elif kind == PilsalRange.Kind.FAN:  # 가까운 쪽에 뛰어내린다
 		liked.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.dot(boss - hero) > b.dot(boss - hero) + 0.01)
+	if now != Vector2.ZERO and liked.any(func(a: Vector2) -> bool: return a.dot(now) > 0.99):
+		dirs.append(now)
 	dirs.append_array(liked)
+	if now != Vector2.ZERO:  # 막혀서 고른 다른 쪽은, 바라는 쪽이 트이면 양보한다
+		dirs.append(now)
 	var first := liked[0]
 	for i in int(360.0 / TURN):
 		dirs.append(first.rotated(deg_to_rad(TURN * (ceili(i * 0.5) * (1 if i % 2 == 1 else -1)))))
