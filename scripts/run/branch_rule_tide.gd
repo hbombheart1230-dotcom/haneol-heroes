@@ -58,7 +58,7 @@ func push(ctx: SkillContext, en: Enemy, dmg: int) -> bool:
 	if dmg < min_damage:
 		return false
 	var m := float(v(&"dist_mult")) * minf(1.0 + dist_per_card * level(), dist_max_mult)
-	return slide(en, ctx.player.global_position, dmg, ctx.player, m, false)
+	return slide(en, ctx.from_pos(), dmg, ctx.player, m, false)
 
 
 ## en을 from에서 바깥으로 미끄러뜨린다 (간격·동시 상한 지킴). chained = 연쇄로 밀린 것 (다시 안 번짐).

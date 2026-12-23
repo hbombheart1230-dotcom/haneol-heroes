@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/garden_fx.png" id="3_atlas"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/army_garden.tres" id="4_ramp"]
+[ext_resource type="Resource" path="res://data/vfx/band/army_garden.tres" id="band_piece"]
 
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
@@ -124,6 +125,7 @@ ground_art = SubResource("A_mark")
 
 [resource]
 script = ExtResource("1_set")
+band_piece = ExtResource("band_piece")
 move_ramp = ExtResource("4_ramp")
 landing = SubResource("V_land")
 windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])

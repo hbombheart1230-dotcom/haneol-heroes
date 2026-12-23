@@ -12,14 +12,14 @@
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_moss.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_stroke.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_band.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_burst.png" id="t_burst"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_land.png" id="t_land"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_fan.png" id="t_fan"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/spit.png" id="o_spit"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/swipe.png" id="o_swipe"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/ground.png" id="o_ground"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_spray.png" id="t_dust"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")

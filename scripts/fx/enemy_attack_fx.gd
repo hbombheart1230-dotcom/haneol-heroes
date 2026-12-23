@@ -217,9 +217,8 @@ static func strike(e: Enemy) -> void:
 	var d := e.attack.data
 	PilsalCam.boss_strike(e, d)  # 대장 필살 마지막 칼: 짧게 당김 (PilsalCamData, 예고 안 가림)
 	var fx := _fx_of(e)
-	var calm := BossElementFx.calm(e, fx, d)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
-	var i := null if calm and fx.element_set().calm_no_impact.has(d.move_name) else BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
+	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
 	if CommanderBasic.is_basic(d) or (s == null and i == null and not BossElementFx.on(fx)):  # 평타는 몸동작만. 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
 		return
 	var origin := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
@@ -247,12 +246,12 @@ static func strike(e: Enemy) -> void:
 		s = BossCallFx.look(s)
 	if fx and sp.has("w"):  # 띠 폭 배율 (쇠사슬처럼 굵은 그림)
 		sp["w"] = float(sp["w"]) * fx.strip_width_k
-	if not calm and BossElementFx.strike(e, d, fx, origin, t, sc) and BossElementFx.replaces_art(d) and not BossElementFx.keeps_art(fx):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
+	if BossElementFx.strike(e, d, fx, origin, t, sc) and BossElementFx.replaces_art(d) and not BossElementFx.keeps_art(fx):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)  # 덩어리는 지금 그림의 바람판 (없으면 획만)
 	elif s == null and BossElementFx.fills_slam(fx, d):  # 지금 그림이 빈 내려찍기: 원소 그림 (slam_art, 12-21 모용희)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)
 	play(BossBrush.adopt(BossElementFx.drop_echo(fx, d, s), fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0)  # 붓: 지금 그림이 그어지며
-	if not calm: BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
+	BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
 	BossElementFx.late(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i)  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
@@ -262,7 +261,7 @@ static func strike(e: Enemy) -> void:
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
 	play(BossBrush.adopt(i, fx), ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)
-	if fr and not calm and not d.spawn_on_strike and not BossElementFx.clears_donut(fx, d, i) and not BossElementFx.no_mark(fx, d):
+	if fr and not d.spawn_on_strike and not BossElementFx.clears_donut(fx, d, i) and not BossElementFx.no_mark(fx, d):
 		mark_telegraph(BossElementFx.mark(fx, fr), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
 
 
@@ -363,8 +362,7 @@ static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = nu
 	if m == null:
 		return
 	var fx := _fx_of(source) if is_instance_valid(source) else null
-	if m.band_fx and m.shape == BossMarkData.Shape.BAND:
-		BandMarkFx.play(m, fx, pos, dir, band_len)
+	if m.shape == BossMarkData.Shape.BAND and BandMarkFx.fill(m, fx, source, pos, dir, band_len):  # 띠는 늘 띠를 채운다 (12-23)
 		return
 	var v := BossBrush.adopt(framed(BossElementFx.swap_any(fx, fx.swapped(fx.mark_vfx(m.top_vfx, m.hero_top_vfx))), fx), fx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
 	if v == null:

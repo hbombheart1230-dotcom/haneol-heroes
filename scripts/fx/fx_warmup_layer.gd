@@ -10,6 +10,7 @@ const ENEMY_RIM := preload("res://shaders/enemy_rim.gdshader")
 const ENEMY_LIVE := preload("res://shaders/enemy_live.gdshader")  # 3D 우두머리 (등장 순간 첫 컴파일 방지)
 const INK_STROKE := preload("res://shaders/ink_stroke.gdshader")  # 붓 획 그어짐 (StrokeReveal, 12-16)
 const SHOCKWAVE := preload("res://shaders/shockwave.gdshader")  # 맞는 순간 일렁임 (화면 읽기, 12-16)
+const INK_SHADOW := preload("res://shaders/ink_shadow.gdshader")  # 순신 칼바람 그림자 (첫 떠남에 컴파일하지 않게, 12-23)
 ## 거의 안 보이는 불투명도 (0이면 그리기에서 빠질 수 있다).
 const ALPHA := 0.012
 
@@ -65,7 +66,7 @@ static func materials() -> Array:
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	var out: Array = [null, add]
-	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, INK_STROKE, SHOCKWAVE]:
+	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, INK_STROKE, SHOCKWAVE, INK_SHADOW]:
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		out.append(m)

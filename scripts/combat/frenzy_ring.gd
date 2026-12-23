@@ -53,9 +53,10 @@ static func ensure(e: Enemy) -> void:
 	(host if host else e.get_parent()).add_child(n)
 
 
-## 고리 바깥 반지름 (순수 계산): 몸 × 크기 × scale, 적어도 min_radius.
+## 고리 바깥 반지름 (순수 계산): 몸 × 크기 × scale, min_radius ~ max_radius.
 static func reach(e: Enemy, d: FrenzyRingData) -> float:
-	return maxf(e.body_radius * EnemySprite.look(e) * d.scale, d.min_radius)
+	var r := maxf(e.body_radius * EnemySprite.look(e) * d.scale, d.min_radius)
+	return minf(r, d.max_radius) if d.max_radius > 0.0 else r
 
 
 ## 대장 원소색 (없으면 투명 = 예전 먹 고리).

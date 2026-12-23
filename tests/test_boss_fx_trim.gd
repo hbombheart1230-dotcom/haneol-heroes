@@ -49,11 +49,9 @@ func test_pull_marks_off_for_galdahap_only() -> void:
 
 ## 대장 내려찍기: 부챗살 갈라짐 없음, 땅 눌림·먼지·흔들림은 그대로.
 func test_boss_slam_has_no_spokes() -> void:
-	var w := load("res://data/combat/slam_weight_boss.tres") as SlamWeightData
-	var base := load("res://data/combat/slam_weight.tres") as SlamWeightData
+	var w := load("res://data/combat/slam_weight.tres") as SlamWeightData
 	assert_int(w.cracks).is_equal(0)
-	assert_int(base.cracks).is_greater(0)  # 정예·중장은 아직 그대로
-	assert_float(w.press_time).is_equal(base.press_time)
-	assert_object(w.dust).is_same(base.dust)
-	assert_float(w.trauma).is_equal(base.trauma)
+	assert_float(w.press_time).is_greater(0.0)
+	assert_object(w.dust).is_not_null()
+	assert_float(w.trauma).is_greater(0.0)
 	assert_int((load("res://data/combat/slam_pole.tres") as SlamWeightData).cracks).is_equal(0)

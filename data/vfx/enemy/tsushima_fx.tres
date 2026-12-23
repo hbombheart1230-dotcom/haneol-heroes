@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_phase.tres" id="p_phase"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/soda_powder.tres" id="element"]
+[ext_resource type="Resource" path="res://data/vfx/band/tsushima.tres" id="band_piece"]
+
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
 region = Rect2(0, 0, 512, 512)
@@ -102,6 +104,7 @@ gold_ring = false
 
 [resource]
 script = ExtResource("1_set")
+band_piece = ExtResource("band_piece")
 element = ExtResource("element")
 frame = ExtResource("frame")
 frame_ramp = ExtResource("frame_ramp")

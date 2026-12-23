@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="2_stack"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/burst.png" id="t_art"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/arrow_burst.png" id="t_art"]
 
 ; 오시와케 화살 비 (12-22 메인): 표시 원마다 꽂히는 쇳조각 하나 — 예전엔 원들 사이 빈 곳에 고리 하나가 그려져 예고와 정반대였다.
 ; art_fill = 그림 바깥 0.9 × 벌 hit_boost 1.3 → 그림 끝 = 원 끝. 뒤따르는 겹 없음 (원 여덟이라 그리기를 아낌).
