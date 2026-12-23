@@ -16,6 +16,7 @@ func before_test() -> void:
 	GameSettings.hero_cleared = {}
 	GameSettings.level_cleared = {}
 	GameSettings.test_open_all = false
+	PurchaseLockTest.clear()
 	GameSettings.hero_unlock_pending = ""
 	HitRecordLog.force = false
 	HeroUnlock.rules_override = null
@@ -25,6 +26,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	PurchaseLockTest.clear()
 	GameSettings.remove_save_files()
 	GameSettings.heroes_all_open = _saved[0]
 	GameSettings.hero_cleared = _saved[1]
@@ -115,11 +117,19 @@ func test_screen_row_toggles() -> void:
 	var s: TestSettingsScreen = auto_free(TestSettingsScreen.new())
 	add_child(s)
 	s.size = Vector2(720, 1280)
-	assert_str(s.label_of(0)).contains("모두 열기")
-	assert_str(s.value_of(0)).is_equal("끔")
+	assert_str(s.label_of(0)).is_equal("열림")
+	assert_str(s.value_of(0)).is_equal("출시판처럼 (삼)")  # 둘 다 끔 = 예전 기본(기록만 보고 사야 하는 것도 열림)
 	s.press(0)
 	assert_bool(GameSettings.test_open_all).is_true()
-	assert_str(s.value_of(0)).is_equal("켬")
+	assert_str(s.value_of(0)).is_equal("모두 열기")
 	assert_float(s.row_rect(s.row_count() - 1).end.y).is_less_equal(s.close_rect().position.y)
-	s.press(0)
+	s.press(0)  # 모두 열기 → 출시판처럼 (안 삼)
 	assert_bool(GameSettings.test_open_all).is_false()
+	assert_bool(PurchaseLockTest.on()).is_true()
+	assert_str(s.value_of(0)).is_equal("출시판처럼 (안 삼)")
+	s.press(0)  # → 출시판처럼 (삼)
+	assert_bool(PurchaseLockTest.bought()).is_true()
+	assert_str(s.value_of(0)).is_equal("출시판처럼 (삼)")
+	s.press(0)  # → 모두 열기 (잠금은 꺼짐)
+	assert_bool(PurchaseLockTest.on()).is_false()
+	assert_bool(GameSettings.test_open_all).is_true()
