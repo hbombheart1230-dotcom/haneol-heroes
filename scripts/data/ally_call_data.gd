@@ -28,6 +28,11 @@ const PATH := "res://data/combat/ally_call.tres"
 @export var tap_max_time: float = 0.45
 ## 다 찼을 때 단추 위 한 줄 (장면 이름은 BattleEventData.call_name).
 @export var ready_text: String = "%s · 눌러 부르기"
+## 대장이 나타나 다시 찼을 때 단추 위 한 줄 (대장 등장 띠·카드와 겹치지 않게 refill_delay초 뒤).
+@export var refill_text: String = "아군이 다시 왔다"
+@export var refill_delay: float = 2.8
+## 다 쓴 단추의 흐림 (1 = 그대로).
+@export var spent_alpha: float = 0.35
 @export var hint_time: float = 4.0
 @export var font_px: int = 24
 @export var ready_sfx: StringName = &"confirm_kill"

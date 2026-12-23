@@ -7,6 +7,8 @@ var fill_s := 0.0
 var used := 0
 ## 낮은 체력 덤(refill)을 이미 줬나: 판마다 한 번.
 var bonus_given := false
+## 대장이 나타날 때 다시 채움을 이미 줬나: 판마다 한 번.
+var boss_given := false
 
 
 func _init(d: AllyCallData = null) -> void:
@@ -54,3 +56,20 @@ func refill() -> bool:
 	used -= 1
 	fill_s = need()
 	return true
+
+
+## 대장이 나타났다 (판마다 한 번): 이미 썼으면 바로 다시 찬다. 안 썼으면 그대로 하나만 (쌓이지 않는다). 다시 찼으면 true.
+func boss_refill() -> bool:
+	if boss_given:
+		return false
+	boss_given = true
+	if left() > 0 or used == 0:
+		return false
+	used -= 1
+	fill_s = need()
+	return true
+
+
+## 다 썼나 (단추는 사라지지 않고 흐려진다).
+func spent() -> bool:
+	return left() == 0
