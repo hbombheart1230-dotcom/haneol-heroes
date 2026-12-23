@@ -83,5 +83,11 @@ func test_counter_only_when_the_band_is_full() -> void:
 	assert_vector(BotVineTrace.acorn_dir(null, null, 1.0)).is_equal(Vector2.ZERO)
 
 
+func test_trap_stands_by_the_trap() -> void:
+	assert_vector(BotTrapLure.walk_to(Vector2.ZERO, Vector2(50, 0))).is_equal(Vector2.ZERO)
+	assert_vector(BotTrapLure.walk_to(Vector2.ZERO, Vector2(300, 0))).is_equal(Vector2.RIGHT)
+	assert_bool(BotTrapLure.STAND < 120.0).is_true()  # 게임의 '곁'(lure 120)보다 안쪽에 선다
+
+
 func test_version_is_eleven() -> void:
 	assert_int(BotFloorSee.VER).is_equal(12 if BotFloorSee.ON else 11)
