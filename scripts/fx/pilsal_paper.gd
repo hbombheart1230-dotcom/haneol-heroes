@@ -70,6 +70,7 @@ func _ready() -> void:
 	var top := Node2D.new()
 	top.draw.connect(_draw_ink.bind(top))
 	add_child(top)
+	_bake()  # 첫 그리기가 첫 틱보다 먼저 올 수 있다
 
 
 ## 치는 순간 (PilsalShapeFx.play). hit = 영웅이 접힌 종이 밑에 있다 (잠깐 덮는다).

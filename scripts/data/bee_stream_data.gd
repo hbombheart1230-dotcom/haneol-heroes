@@ -5,8 +5,8 @@ extends Resource
 @export_group("줄기")
 ## 벌 수 · 줄기를 따라 벌 사이(px) · 벌 크기(px) · 줄기에서 벗어나는 폭(px, 앞 → 꼬리).
 @export var count: int = 46
-@export var gap: float = 12.0
-@export var size: Vector2 = Vector2(22.0, 30.0)
+@export var gap: float = 14.0
+@export var size: Vector2 = Vector2(27.0, 38.0)
 @export var wander: Vector2 = Vector2(6.0, 20.0)
 ## 앞머리 빠르기(px/초) · 방향을 트는 힘(1/초) · 예고 원 밖으로 도는 틈(px).
 @export var speed: float = 760.0
