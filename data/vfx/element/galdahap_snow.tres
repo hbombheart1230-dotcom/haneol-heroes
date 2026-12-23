@@ -10,7 +10,6 @@
 ; art_own_colour (misc 12-21): 새 그림(갈아 끼운 그림)만 제 색. 남기는 원래 그림 본은 그림 없이 결만 옮겨 틀 띠 색 그대로.
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
-[ext_resource type="Resource" path="res://data/vfx/flow/galdahap_axe.tres" id="flow_axe"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
@@ -128,6 +127,40 @@ paint_from = -0.43
 glow = 0.15
 glow_color = Color(0.7, 0.74, 0.78, 1)
 
+[sub_resource type="Resource" id="V_swing_full"]
+script = ExtResource("3_vfx")
+count = 4
+aim = 0
+speed = Vector2(160, 420)
+damping = 5.0
+spawn_radius = 40.0
+life = Vector2(0.35, 0.6)
+size = Vector2(12, 24)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.0
+color = Color(0.7, 0.74, 0.78, 1)
+color_end = Color(0.06, 0.06, 0.08, 0)
+decal = ExtResource("o_swing")
+decal_size = 560
+decal_grow = 1.1
+decal_time = 0.65
+decal_fade_in = 0.04
+decal_align = true
+decal_layers = 1
+paint_sweep = 0.86
+paint_from = -0.43
+glow = 0.15
+glow_color = Color(0.7, 0.74, 0.78, 1)
+glow_size = 0.8
+piece_count = 4
+piece_pop = 0.25
+piece_scatter = 50.0
+flicker = 0.5
+twist = 0.35
+art_fill = 0.85
+gold_ring = false
+
 [sub_resource type="Resource" id="V_ring"]
 script = ExtResource("3_vfx")
 paint_sweep = 1.0
@@ -192,9 +225,7 @@ element = &"snow"
 pull = SubResource("Hook")
 slam = SubResource("Slam")
 cone = SubResource("Cone")
-cone_flow = ExtResource("flow_axe")
-mark_cone = false
-late_moves = PackedStringArray("도끼 내려찍기", "사냥 고리", "활 고리", "")
+cone_art = SubResource("V_swing_full")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 no_echo = PackedStringArray("도끼 휘두르기")
