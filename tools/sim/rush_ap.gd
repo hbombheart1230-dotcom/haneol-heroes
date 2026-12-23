@@ -4,6 +4,7 @@ extends RefCounted
 ##  - HH_AP_RUSH=1: 판마다 대장 바로를 켠다 (BossRush.armed, 시험판처럼 TestToggles 켬) → 물결 없이 우두머리 싸움.
 ##  - HH_AP_STATE=1: 우두머리가 나오는 순간 영웅 판 안 상태를 [rush-state] 한 줄(JSON)로 — 실제 판과 대장 바로를 같은 줄로 견준다.
 ##  - HH_AP_RUSH_PATH=갈래: 대장 바로의 패 길 (RushPath) — 갈래 id (예: wave) 또는 1·2 = 그 영웅의 첫째·둘째 갈래. 비우면 섞어서 (표 그대로).
+##  - HH_AP_RUSH_EXTRA=1: 대장 바로에 대장 직전 한 장을 더한다 (사람이 단추로 여는 판과 같게). 비우면 표 그대로.
 ##  - 둘 중 하나라도 켜면 시험판 스위치(HitRecordLog.force)를 켠다 (실제 판도 같은 시험판 조건이 되게).
 ## 시험 판만 (게임 코드는 그대로).
 
@@ -18,6 +19,7 @@ static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
 		return
 	HitRecordLog.force = true
 	BossRush.armed = rush
+	RushPath.extra = OS.get_environment("HH_AP_RUSH_EXTRA") == "1"
 	RushPath.picked = path_of(OS.get_environment("HH_AP_RUSH_PATH"), GameSettings.hero_id)
 	_seed = game_seed
 	if state and _tree == null:
