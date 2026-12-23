@@ -27,12 +27,12 @@ void fragment() {
 	float x = s * aspect;
 	float q = s / max(head, 0.01);
 	float wx = soft_n(vec2(x * 0.10 - flow * 0.15 + seed * 4.0, v * 0.5 + seed)) - 0.5;  // 결을 휘게
-	float a1 = soft_n(vec2(x * 0.115 - flow * 0.30 + seed + wx * 0.10, v * 1.25 + wx * 0.30 + seed * 2.0));
-	float a2 = n(vec2(x * 0.085 - flow * 0.24 + seed * 3.0 + wx * 0.08, (v * 2.9 + wx * 0.55) * hair_k + seed));
-	float a3 = n(vec2(x * 0.06 - flow * 0.16 + seed * 5.0, (v * 5.2 + wx * 0.6) * hair_k + seed * 3.0));
-	float wisp = soft_n(vec2(x * 0.20 - flow * 0.45, v * 0.7 + 0.5 + seed));
+	float a1 = soft_n(vec2(x * 0.060 - flow * 0.16 + seed + wx * 0.04, v * 0.62 + wx * 0.12 + seed * 2.0));
+	float a2 = n(vec2(x * 0.034 - flow * 0.10 + seed * 3.0 + wx * 0.03, (v * 1.55 + wx * 0.16) * hair_k + seed));
+	float a3 = n(vec2(x * 0.022 - flow * 0.07 + seed * 5.0, (v * 3.3 + wx * 0.18) * hair_k + seed * 3.0));
+	float wisp = soft_n(vec2(x * 0.10 - flow * 0.22, v * 0.4 + 0.5 + seed));
 	// 채움: 바깥 가운데가 두껍고 안쪽·꼬리·앞으로 갈수록 성겨 혀가 된다
-	float b = 0.60 + cover + 0.26 * smoothstep(0.55, 0.80, v) - 1.0 * (1.0 - smoothstep(0.0, 0.60, v)) - 0.95 * pow(1.0 - smoothstep(0.0, 0.50, q), 1.4)
+	float b = 0.52 + cover + 0.30 * smoothstep(0.55, 0.80, v) - 1.0 * (1.0 - smoothstep(0.0, 0.60, v)) - 0.95 * pow(1.0 - smoothstep(0.0, 0.50, q), 1.4)
 			- 0.30 * smoothstep(0.90, 1.0, q) - 0.16 * smoothstep(0.90, 1.0, v);
 	float f = b + (a1 - 0.5) * 1.25 + (a2 - 0.5) * 1.05 + (a3 - 0.5) * 0.45;
 	f = min(f, (1.0 - v) * 9.0 + (a2 - 0.42) * 1.2);
@@ -43,8 +43,8 @@ void fragment() {
 	// 농담
 	float fr = (q - 0.80) / 0.17;
 	float front = exp(-fr * fr) * smoothstep(0.25, 0.75, v);
-	float tone = 0.30 + (a2 - 0.5) * 1.25 + (a3 - 0.5) * 0.85 + (a1 - 0.5) * 0.55 - 0.10 * (1.0 - smoothstep(0.0, 0.4, f)) - burn * 0.06
-			+ glow_k * (0.62 * front * smoothstep(0.34, 0.62, a2 * 0.6 + a3 * 0.4) + 0.42 * smoothstep(0.80, 0.95, v) * smoothstep(0.36, 0.60, a1));
+	float tone = 0.15 + (a2 - 0.5) * 0.95 + (a3 - 0.5) * 1.05 + (a1 - 0.5) * 0.75 - 0.10 * (1.0 - smoothstep(0.0, 0.4, f)) - burn * 0.06
+			+ glow_k * (0.85 * front * smoothstep(0.34, 0.62, a2 * 0.6 + a3 * 0.4) + 0.42 * smoothstep(0.80, 0.95, v) * smoothstep(0.36, 0.60, a1));
 	vec3 c = mix(ink_col.rgb, heat_col(tone), smoothstep(0.02, 0.22, tone));
 	c = mix(c, ink_col.rgb, (1.0 - smoothstep(0.02, 0.12, min(f, keep * 1.5 + 0.06))) * ink_k);
 	c = mix(c, mix(ash_dark.rgb, ash_light.rgb, a2), smoothstep(0.35, 0.95, burn + (wisp - 0.5) * 0.6) * 0.7);

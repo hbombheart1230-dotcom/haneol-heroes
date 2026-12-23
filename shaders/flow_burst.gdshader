@@ -32,13 +32,13 @@ void fragment() {
 	// 큰 혀 대여섯: 각을 따라 느리게 오르내리는 마루. 바깥으로 갈수록 한쪽으로 휜다.
 	float b = 0.63 * r * (seed < 0.5 ? 1.0 : -1.0);
 	vec2 bent = vec2(dir.x * cos(b) - dir.y * sin(b), dir.x * sin(b) + dir.y * cos(b));
-	float lob = soft_n(bent * 0.40 + vec2(seed * 3.1, seed * 5.3));
-	float lob2 = soft_n(bent * 0.66 + vec2(seed * 7.0, seed * 2.0));
+	float lob = soft_n(bent * 0.21 + vec2(seed * 3.1, seed * 5.3));
+	float lob2 = soft_n(bent * 0.36 + vec2(seed * 7.0, seed * 2.0));
 	float ridge = smoothstep(0.36, 0.70, lob * 0.72 + lob2 * 0.28) * spike_k;
 	float len = clamp(0.40 + 0.46 * ridge + 0.24 * side * side, 0.0, 1.0);
 	vec2 g = p / (1.0 + 0.22 * clamp(t / 0.6, 0.0, 1.0));
-	float big = soft_n(g * 0.30 + vec2(seed, seed * 1.3));
-	float mid = soft_n(g * 0.62 + vec2(0.4 + seed, seed));
+	float big = soft_n(g * 0.16 + vec2(seed, seed * 1.3));
+	float mid = soft_n(g * 0.34 + vec2(0.4 + seed, seed));
 	float e = (0.46 + 0.54 * (1.0 - exp(-t / pop))) * (1.0 + 0.04 * clamp(t / 0.4, 0.0, 1.0));
 	float reach = max(e * len * 0.985, 0.02);
 	float q = r / reach;
@@ -51,8 +51,8 @@ void fragment() {
 	float k = t - smoke_from;
 	if (k > 0.0) {
 		vec2 s = p / (1.0 + 0.55 * (1.0 - exp(-k * 3.2))) - vec2(0.0, 0.10 * k);
-		float p1 = soft_n(s * 0.50 + vec2(seed + 0.6, seed));
-		float p2 = soft_n(s * 1.1 + vec2(0.2, seed));
+		float p1 = soft_n(s * 0.27 + vec2(seed + 0.6, seed));
+		float p2 = soft_n(s * 0.60 + vec2(0.2, seed));
 		float puff = p1 * 0.62 + p2 * 0.38 + 0.20 * side - 0.06 - abs(length(s) - 0.36) * 0.45;
 		float thr = 0.49 + 0.40 * pow(clamp(k / smoke_time, 0.0, 1.0), 1.3);
 		float am = smoothstep(thr, thr + 0.10, puff) * (1.0 - smoothstep(0.86, 0.99, r));
