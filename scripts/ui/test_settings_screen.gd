@@ -94,6 +94,8 @@ func press(i: int) -> void:
 	if i == 0:
 		ReleaseLookMode.cycle()  # 기록은 그대로, 열림 판정만 (OpenAll·PurchaseLockTest)
 	elif i == 1:
+		if not SaveBackup.ensure(GameSettings.settings_path):  # 디스크 파일 그대로 사본 (먼저 저장하지 않음). 복사 실패면 지우지 않는다
+			return
 		DifficultyUnlock.drop_whole_open()  # 옛 저장의 '전장 통째' 열림만 지우고 칸마다 연 것은 이긴 기록에서 다시 센다
 		GameSettings.save_settings()
 		_cleared_legacy = true

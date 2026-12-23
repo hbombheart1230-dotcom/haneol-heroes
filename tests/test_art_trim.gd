@@ -32,31 +32,84 @@ func test_area_is_the_hit_area() -> void:
 	assert_float(ArtTrim.area(_move(EnemyAttackData.Kind.PULL, "x"), Vector2.ZERO, Vector2.ZERO, Vector2.DOWN)["r"]).is_equal(0.0)
 
 
-## 감싼 동안만 제 층에 그리고, 끝나면 늘 쓰던 층으로. 다른 적의 그림 재질은 건드리지 않는다.
-func test_draws_on_its_own_layer_only_while_wrapped() -> void:
-	var was := Feedback.instance
+func _feedback() -> Feedback:
 	var fb := auto_free(Feedback.new()) as Feedback
 	fb.fx = auto_free(FxLayer.new())
 	add_child(fb.fx)
 	add_child(fb)
-	var atk := EnemyAttack.new(_move(EnemyAttackData.Kind.CONE, "도끼 휘두르기"))
+	return fb
+
+
+func _picture() -> SkillVfxData:
+	var v := SkillVfxData.new()
+	v.decal = load("res://assets/vfx/enemy/galdahap_hero/swing.png")
+	v.decal_time = 0.85
+	v.gold_ring = false
+	return v
+
+
+## r 반지름의 도끼 한 번. 그린 층을 돌려준다.
+func _swing(base: VfxDecals, r: float, draw: bool = true) -> VfxDecals:
+	var atk := EnemyAttack.new(_move(EnemyAttackData.Kind.CONE, "도끼 휘두르기", r))
 	atk.aim_dir = Vector2.RIGHT
-	var seen: Array = []
+	var got: Array = []
+	ArtTrim.wrap(_fx(), atk.data, Vector2(5, 6), atk, func() -> void:
+		var dec := ArtTrim.layer_or(base)
+		got.append(dec)
+		if draw:
+			dec.burst(_picture(), Vector2.ZERO, Vector2.RIGHT, 0, r))
+	return got[0]
+
+
+func _radius(dec: VfxDecals) -> float:
+	var r := -1.0
+	for m in ArtTrim.materials(dec):
+		var a: Vector4 = m.get_shader_parameter("area")
+		if r >= 0.0:
+			assert_float(a.z).is_equal(r)  # 한 층의 재질은 모두 같은 판정
+		r = a.z
+	return r
+
+
+## 감싼 동안만 제 층에 그리고, 끝나면 늘 쓰던 층으로. 다른 그림의 재질은 건드리지 않는다. 재질은 첫 그리기 전에 이미 다 있다.
+func test_draws_on_its_own_layer_only_while_wrapped() -> void:
+	var was := Feedback.instance
+	var fb := _feedback()
 	var base := VfxDecals.new(fb.feel)
-	for i in 3:
-		ArtTrim.wrap(_fx(), atk.data, Vector2(5, 6), atk, func() -> void: seen.append(ArtTrim.layer_or(base)))
+	var a := _swing(base, 220.0, false)
 	assert_bool(ArtTrim.on()).is_false()
 	assert_object(ArtTrim.layer_or(base)).is_same(base)
-	assert_object(seen[0]).is_not_same(base)
-	assert_object(seen[0]).is_not_same(seen[1])  # 번갈아
-	assert_object(seen[0]).is_same(seen[2])
-	var mats := ArtTrim.materials(seen[0])
-	assert_int(mats.size()).is_greater(2)
-	for m in mats:
-		assert_that(m.get_shader_parameter("area")).is_equal(Vector4(5, 6, 220, deg_to_rad(55.0)))
+	assert_object(a).is_not_same(base)
+	assert_int(a.z_index).is_equal(fb.feel.skill_art_z)
+	var before := ArtTrim.materials(a)
+	assert_int(before.size()).is_greater(2)
+	assert_float(_radius(a)).is_equal(220.0)
+	_swing(base, 220.0)
+	assert_array(ArtTrim.materials(a)).contains_exactly(before)  # 그린 뒤에 늦게 생기는 재질 없음
 	for m in ArtTrim.materials(base):
 		assert_that(m.get_shader_parameter("area_on")).is_null()
-	assert_int((seen[0] as VfxDecals).z_index).is_equal(fb.feel.skill_art_z)
+	base.free()
+	Feedback.instance = was
+
+
+## 그림이 떠 있는 층은 다른 타가 못 쓴다 (연달아 넷까지). 비면 다시 쓰고, 판정은 그때 새로 적힌다.
+func test_live_pictures_keep_their_own_area() -> void:
+	var was := Feedback.instance
+	var fb := _feedback()
+	var base := VfxDecals.new(fb.feel)
+	var used: Array[VfxDecals] = []
+	for i in ArtTrim.LAYERS:
+		var d := _swing(base, 200.0 + i * 10.0)
+		assert_bool(used.has(d)).is_false()
+		used.append(d)
+	for i in used.size():
+		assert_float(_radius(used[i])).is_equal(200.0 + i * 10.0)  # 앞 타의 판정이 그대로
+	assert_object(_swing(base, 300.0)).is_same(used[0])  # 넷이 다 차면 가장 먼저 쓴 층
+	used[2].step(5.0)  # 그림이 다 사라짐
+	assert_bool(ArtTrim.idle(used[2])).is_true()
+	assert_object(_swing(base, 310.0)).is_same(used[2])
+	assert_float(_radius(used[2])).is_equal(310.0)
+	assert_float(_radius(used[1])).is_equal(210.0)
 	base.free()
 	Feedback.instance = was
 

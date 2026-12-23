@@ -107,6 +107,7 @@ static func note_plant(e: Enemy, w: Enemy) -> void:
 	var f := of(e)
 	if f == null or w == null or f.guard_mult >= 1.0:
 		return
+	AnswerSplit.tag(w)  # 한 번의 넓은 베기가 답 물건을 여럿 못 쓸게 (12-23)
 	var list: Array = e.get_meta(PLANTS, [])
 	list.append(weakref(w))
 	e.set_meta(PLANTS, list)

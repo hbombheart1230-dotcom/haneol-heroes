@@ -39,11 +39,17 @@ extends SkillDef
 @export_group("갈래 간판 · 검기 폭풍 (칼 갈래 6장, 사용자 12-13 '추천' 2)")
 ## 0보다 크면 해룡참마다 반격의 사방 검기(CounterSlashSkill.blades)를 이 수만큼 쏜다 (검기 피해·그림은 반격 데이터).
 @export var finish_blades: int = 0
+## 검기 폭풍은 해룡참 몇 번에 한 번 (12-23 사용자 승인 '세 번에 한 번'). 센 수는 영웅 meta. 한 번 전엔 칼끝에 '검기 1/3' 작은 글.
+@export var storm_every: int = 3
+@export var storm_label_size: int = 22
+@export var storm_label_color: Color = Color(0.92, 0.86, 0.6)  # 금빛 (큰 패 카드 색과 같게)
 ## 이어 베기·검기 폭풍 사이 최소 간격 (FinisherOnce): 노도 메아리 같은 다시 쓰기가 한 번 더 내지 않게.
 ## 게임은 물리 틱 45 (예전 그대로), 결정 시계가 있는 시뮬·시험은 0.75초 (= 60틱의 45).
 const FOLLOW_GAP_FRAMES := 45
 const FOLLOW_GAP := 0.75
 const STORM_KEY := &"yi_storm_at"
+const STORM_COUNT := &"yi_storm_n"  # 영웅 meta: 지금까지 센 해룡참 수 (검기 폭풍은 storm_every번에 한 번)
+const RECUT_GEN := &"yi_recut_gen"  # 영웅 meta: 거듭 베기 자리 번호 (새로 베면 앞 자리 예약이 사라진다)
 const FOLLOW_KEY := &"yi_follow_at"
 
 
@@ -63,6 +69,14 @@ func storm_blades(ctx: SkillContext) -> int:
 		return 0
 	if not FinisherOnce.open(ctx.player, STORM_KEY, FOLLOW_GAP, FOLLOW_GAP_FRAMES):  # 한 마무리에 한 번 (노도 메아리가 해룡참을 다시 써도 두 번 안 나감, 검토 12-13)
 		return 0
+	var every := maxi(storm_every, 1)
+	var n := int(ctx.player.get_meta(STORM_COUNT, 0)) + 1
+	if n < every:  # 아직 아님: 센 수를 보인다
+		ctx.player.set_meta(STORM_COUNT, n)
+		if ctx.fx:
+			ctx.fx.add_label(ctx.player.global_position + Vector2(0, -60), "검기 %d/%d" % [n, every], storm_label_color, storm_label_size, 0.7)
+		return 0
+	ctx.player.set_meta(STORM_COUNT, 0)
 	var caster := ctx.player.get_node_or_null("SkillCaster") as SkillCaster if ctx.player.is_inside_tree() else null
 	var c := caster.def_of(SkillCaster.Slot.COUNTER) as CounterSlashSkill if caster else ctx.player.hero.kit.counter as CounterSlashSkill
 	if c == null:
@@ -147,9 +161,10 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		var path := (func(p: float) -> Vector2: return center + head.point(p)) if head else Callable()
 		FxBeatPlay.play(fx_beats, vfx_level, center, dir, reach + ring_edge_px, path, FxBeatPlay.hits_of(targets, 0.0, delays))
 	FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, dir, reach + ring_edge_px)  # 정점 여러 장 (스위치 '여러 장 효과')
+	var shared := AnswerSplit.shares(targets, center, dir)  # 답 물건은 겨눈 하나만 온 피해 (12-23)
 	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)
-		return ctx.hit(en, damage), dragon.sweep_time if dragon else fan.wave_time, delays)
+		return ctx.hit(en, AnswerSplit.dmg(shared, en, damage)), dragon.sweep_time if dragon else fan.wave_time, delays)
 
 
 ## 파도가 dist(px)에 닿는 시각: 몸 앞 near_share(닿는 끝 대비) 안은 누르는 순간, 그 너머는 끝까지 wave_time에 걸쳐.
@@ -182,23 +197,29 @@ func recut(ctx: SkillContext, center: Vector2, dir: Vector2) -> int:
 	if recut_time <= 0.0 or recut_interval <= 0.0 or ctx == null or not is_instance_valid(ctx.player):
 		return 0
 	var n := floori(recut_time / recut_interval + 0.001)
+	var gen := int(ctx.player.get_meta(RECUT_GEN, 0)) + 1  # 12-23 사용자 승인: 한 자리에만 — 새로 베면 앞 자리의 남은 벰은 사라진다
+	ctx.player.set_meta(RECUT_GEN, gen)
 	for i in n:
-		_fan_cut(ctx, center, dir, recut_interval * (i + 1), recut_damage, 0.0, false)
+		_fan_cut(ctx, center, dir, recut_interval * (i + 1), recut_damage, 0.0, false, gen)
 	return n
 
 
 ## 부채 다시 베기 한 번 (겹물결·거듭 베기 공용): delay초 뒤 그때 부채 안 적. 그림: 정리판·사임당식은 칼끝 용 다시 (물마루 없음).
-func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool) -> void:
+func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1) -> void:
 	TickDelay.after(ctx.player, delay, func() -> void:
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 			return
+		if gen >= 0 and int(ctx.player.get_meta(RECUT_GEN, 0)) != gen:
+			return  # 더 새로 벤 자리가 있다
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
 		if dragon:  # 12-18 '칼질 우선': 다시 벨 때도 칼끝 용만 (물마루 뺌)
 			YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level))
 		else:
 			HaeryongLook.get_default().shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level))
-		for en in BeatHits.alive(fan_targets(ctx, center, dir)):
+		var hits := BeatHits.alive(fan_targets(ctx, center, dir))
+		var shared := AnswerSplit.shares(hits, center, dir)  # 덧타도 같은 규칙 (12-23)
+		for en in hits:
 			if push > 0.0:
 				ComboSteps.push_out(en, center, 0.0, push)
-			ctx.hit(en, dmg, stop))
+			ctx.hit(en, AnswerSplit.dmg(shared, en, dmg), stop))

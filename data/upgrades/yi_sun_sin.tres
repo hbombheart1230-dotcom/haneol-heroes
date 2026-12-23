@@ -25,18 +25,19 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/blade.png" id="icon_blade"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/swift.png" id="icon_swift"]
 
+; 넓은 물결 (12-23 메인): 곱 1.25 → 더하기 +12%씩 (기본 반경 170의 12% = 20.4px, 세 장 1.36배). 뜻은 조금 더 넓게.
 [sub_resource type="Resource" id="Mod_haeryong_wide_0"]
 script = ExtResource("3_mod")
 target = &"tap"
 property = &"radius"
-op = 1
-value = 1.25
+op = 0
+value = 20.4
 
 [sub_resource type="Resource" id="Up_haeryong_wide"]
 script = ExtResource("2_up")
 id = &"haeryong_wide"
 title = "해룡참 · 넓은 물결"
-description = "베기 범위 +25%"
+description = "베기 범위 +12%"
 icon = ExtResource("icon_haeryong_wide")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
@@ -366,7 +367,7 @@ script = ExtResource("2_up")
 vfx_level_gain = 3
 id = &"sign_storm"
 title = "해룡참 · 검기 폭풍"
-description = "해룡참마다
+description = "세 번째 해룡참마다
 앞으로 곧은 검기 여덟 줄"
 icon = ExtResource("icon_sign_storm")
 color = Color(0.92, 0.86, 0.6, 1)
