@@ -20,7 +20,7 @@ extends Resource
 ## 길어지게(체력)보다 아프게(공격) 하는 쪽으로 (메인 12-23: 한 판이 30분은 길다).
 ## 바퀴(아홉 칸)마다 적의 체력·공격·걷는 속도에 곱하는 값, 한도 없음. 첫 바퀴는 그대로 (예고 시간은 안 바뀐다).
 @export var hp_growth: float = 1.45
-@export var damage_growth: float = 1.6
+@export var damage_growth: float = 2.5
 @export var speed_growth: float = 1.08
 ## 전장을 넘어갈 때 먹이 덮이고 걷히는 시간(초).
 @export var cover_time: float = 0.45
