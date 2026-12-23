@@ -92,9 +92,10 @@ var flick_scale: float = 1.0
 ## move_flick_scale: 그 밖의 기준(이동 중·꺾어 잇기·다시 잡기·조준, 조준 바깥 거리)에 곱한다.
 ## 아주 민감은 멈춤만 더 낮추고 이쪽은 민감 그대로 둬서 걷다 꺾기·대시 뒤 다시 잡아 걷기가 대시로 새지 않게 한다.
 var move_flick_scale: float = 1.0
-## 걷다가 튕기기의 거리·속도에 더 곱하는 배수 (모으다 푼 직후는 아님).
-var walk_dist_scale: float = 1.0
-var walk_speed_scale: float = 1.0
+## 걷다가 튕기기: 가장 빠른 순간(0.03초)이 이 빠르기(px/초)를 넘으면 짧아도(sharp_dist px) 내닫기. 방향 전환은 길어도 순간 빠르기가 낮고,
+## 튕김은 짧아도 뾰족하다. 0이면 끔.
+var sharp_speed: float = 0.0
+var sharp_dist: float = 60.0
 
 var _move_index: int = -1
 var _anchor: Vector2 = Vector2.ZERO
@@ -358,8 +359,9 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	need_dist *= scale
 	need_speed *= maxf(scale, rest_speed_floor) if easy and not chained else scale
 	if not easy and time - _aimed_at > flick_window * 2.0:
-		need_dist *= walk_dist_scale
-		need_speed *= walk_speed_scale
+		if sharp_speed > 0.0 and dist >= sharp_dist and TouchTrail.peak_speed(_samples, time, flick_window, MIN_BURST) >= sharp_speed:
+			need_dist = sharp_dist
+			need_speed = 0.0
 	elif easy and not chained:
 		speed = rest_pace
 	elif retouch and regrip_floor > 0.0:

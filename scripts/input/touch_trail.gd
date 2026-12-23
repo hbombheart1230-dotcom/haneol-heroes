@@ -48,3 +48,17 @@ static func velocity(samples: Array) -> Vector2:
 	var from := point_at(samples, float(last[0]) - 0.03)
 	var dt := float(last[0]) - float(from[0])
 	return ((last[1] as Vector2) - (from[1] as Vector2)) / dt if dt > 0.004 else Vector2.ZERO
+
+
+## 마지막 span초 안에서 가장 빨랐던 win초의 빠르기 (px/초).
+static func peak_speed(samples: Array, now: float, span: float, win: float) -> float:
+	var best := 0.0
+	for i in range(samples.size() - 1, 0, -1):
+		var t := float(samples[i][0])
+		if t < now - span:
+			break
+		var from := point_at(samples, t - win)
+		var dt := t - float(from[0])
+		if dt >= win * 0.9:
+			best = maxf(best, (samples[i][1] as Vector2).distance_to(from[1]) / dt)
+	return best
