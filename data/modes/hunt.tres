@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SideModeData" format=3]
+
+; 적장 사냥 (12-23): 정예 → 중장 → 대장을 차례로. 전체판, 앞 3칸 맛보기. 기록 = 이긴 칸 수 → 짧은 시간.
+; 칸 흐름이 준비될 때까지 ready = false (들어가는 화면에 안 보임). 여는 전장은 흐름을 만드는 쪽이 적는다.
+[ext_resource type="Script" path="res://scripts/data/side_mode_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hunt"
+title = "적장 사냥"
+blurb = "정예, 중장, 대장을 차례로 꺾는다."
+ready = false
+free = false
+free_steps = 3
+order_keys = PackedStringArray("n", "t")
+order_sign = PackedInt32Array(1, -1)
+line = "이긴 적장 {n}   ·   {t}"
+clock_keys = PackedStringArray("t")
+end_title = "사냥 끝"

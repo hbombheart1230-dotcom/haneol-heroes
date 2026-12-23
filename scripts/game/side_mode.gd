@@ -1,0 +1,100 @@
+class_name SideMode
+extends RefCounted
+## 곁 모드 (12-23): 끝없는 싸움(&"endless") · 적장 사냥(&"hunt"). 들어가는 화면·기록·결과·잠금의 한 곳.
+## 판 안 흐름은 모드마다 따로: 끝없는 싸움 = SurvivalSpawn (전장의 survival 자료), 적장 사냥 = active를 보고 제 흐름이 켠다.
+## 판이 끝나면 finish(main, values)를 한 번 — 기록(SideRecords)과 결과 화면 값(hud.side_result)을 채운다.
+## 평소 기록(이긴 전장·연패·가르침 패·으뜸 다섯, RunEnd.record)에는 넣지 않는다.
+
+const ENDLESS := &"endless"
+const HUNT := &"hunt"
+const ORDER: Array[StringName] = [ENDLESS, HUNT]
+const DIR := "res://data/modes/"
+
+## 지금 판의 모드 (평소 판은 &""). 들어가는 화면이 켜고 (start), 전장 목록으로 돌아가면 끈다 (stop).
+static var active: StringName = &""
+static var _cache := {}
+
+
+static func data(mode: StringName) -> SideModeData:
+	if not _cache.has(mode):
+		var p := DIR + String(mode) + ".tres"
+		_cache[mode] = load(p) as SideModeData if ResourceLoader.exists(p) else null
+	return _cache[mode]
+
+
+## 들어가는 화면에 보일 패 (준비된 것만, 차례대로).
+static func shown() -> Array[SideModeData]:
+	var out: Array[SideModeData] = []
+	for m in ORDER:
+		var d := data(m)
+		if d and d.ready:
+			out.append(d)
+	return out
+
+
+## 이 판의 모드: 켜 둔 것, 없어도 끝없는 싸움 전장이면 그것 (시뮬·재기가 전장을 바로 열 때).
+static func of(main: Node) -> StringName:
+	if active != &"":
+		return active
+	return ENDLESS if main and SurvivalSpawn.on(main) else &""
+
+
+## 모드 통째로 잠겼나 (전체판이 없고 맛보기도 없음).
+static func locked(mode: StringName) -> bool:
+	var d := data(mode)
+	return d != null and FullUnlock.enforcing() and not d.free and d.free_steps <= 0
+
+
+## 이 칸(0부터)이 잠겼나: 전체판이 없으면 앞 free_steps칸까지만.
+static func step_locked(mode: StringName, step: int) -> bool:
+	var d := data(mode)
+	return d != null and FullUnlock.enforcing() and not d.free and step >= d.free_steps
+
+
+## 이 모드로 판 열기를 건다 (부른 쪽이 판을 다시 시작한다). 준비 안 됐거나 잠겼거나 전장이 없으면 false.
+static func start(mode: StringName, hero: HeroData) -> bool:
+	var d := data(mode)
+	var st := d.stage_for(hero.id) if d and hero else &""
+	if d == null or not d.ready or locked(mode) or st == &"":
+		return false
+	active = mode
+	GameSettings.stage_id = st
+	GameSettings.stage_picked = true
+	GameSettings.want_stage_list = false
+	GameSettings.replay_start = false
+	return true
+
+
+static func stop() -> void:
+	active = &""
+
+
+## 판이 끝났다 (모드 흐름이 한 번 부른다). values는 모드 자료의 order_keys·keep_keys 값 + 덤 ("locked": 잠긴 칸에서 멈춤, "note": 한 줄 더).
+## 반환 = hud.side_result에 넣은 것: {"mode", "values", "new", "best", "before"}.
+static func finish(main: Node, values: Dictionary) -> Dictionary:
+	var mode := of(main)
+	var d := data(mode)
+	if d == null:
+		return {}
+	var hero: HeroData = main.player.hero if main and main.player else null
+	var guide: bool = main != null and main.get("tutorial_director") != null
+	var out := {"new": false, "best": {}, "before": {}} if hero == null or guide else SideRecords.submit(d, hero.id, values)
+	out["mode"] = mode
+	out["values"] = values.duplicate()
+	if main and main.get("hud"):
+		main.hud.side_result = out
+	if bool(out["new"]):
+		GameSettings.save_settings()
+	return out
+
+
+## 판 끝 (RunEnd.record 맨 앞): 곁 모드 판이면 평소 기록 대신 여기서 끝낸다 → true.
+## 끝없는 싸움은 값을 여기서 모아 finish. 적장 사냥은 제 흐름이 finish를 부른다 (안 불렀으면 빈 결과).
+static func on_run_end(main: Node) -> bool:
+	var mode := of(main)
+	if mode == &"":
+		return false
+	if mode == ENDLESS:
+		var q := SurvivalSpawn.last
+		finish(main, {"t": float(main.state.elapsed), "k": q.killed if q else int(main.state.kills), "r": maxi(q.at_round, 0) if q else 0})
+	return true
