@@ -13,6 +13,9 @@ extends Resource
 ## 여는 전장. 영웅마다 다르면 stage_by_hero (영웅 id → 전장 id)에 적는다 (없는 영웅은 stage_id).
 @export var stage_id: StringName
 @export var stage_by_hero: Dictionary = {}
+## 제 흐름이 있는 모드 (적장 사냥): 그 스크립트 경로. static start(main, hero) — 들어가는 화면이 부르고 StartFlow.next()로 잇는다 (전장·난이도는 흐름이 정함),
+## static result(main) -> Dictionary — 판 끝에 SideMode가 불러 기록·결과에 쓴다. 비면 stage_id 전장을 그냥 연다.
+@export var flow_script: String = ""
 @export_group("잠금")
 ## 전체판 없이도 다 열리나. 아니면 앞 free_steps칸까지만 맛보기 (0 = 맛보기 없음).
 @export var free: bool = true
@@ -23,6 +26,8 @@ extends Resource
 @export var order_sign: PackedInt32Array = PackedInt32Array()
 ## 견주지는 않지만 같이 남기는 값 (예: 끝난 바퀴).
 @export var keep_keys: PackedStringArray = PackedStringArray()
+## 기록을 난이도마다 따로 두나 (values의 "difficulty" 0~2). 아니면 영웅마다 하나.
+@export var by_difficulty: bool = false
 ## 결과 화면·기록 줄 글: {값 이름} 자리에 값이 들어간다. 초인 값은 clock_keys에 적으면 "3:52" 꼴.
 @export var line: String = ""
 @export var clock_keys: PackedStringArray = PackedStringArray()

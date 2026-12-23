@@ -55,14 +55,22 @@ static func step_locked(mode: StringName, step: int) -> bool:
 static func start(mode: StringName, hero: HeroData) -> bool:
 	var d := data(mode)
 	var st := d.stage_for(hero.id) if d and hero else &""
-	if d == null or not d.ready or locked(mode) or st == &"":
+	if d == null or not d.ready or locked(mode) or (st == &"" and flow(mode) == null):
 		return false
 	active = mode
+	if st == &"":  # 제 흐름이 전장·난이도를 정한다 (부른 쪽이 flow(mode).start(main, hero) → StartFlow.next())
+		return true
 	GameSettings.stage_id = st
 	GameSettings.stage_picked = true
 	GameSettings.want_stage_list = false
 	GameSettings.replay_start = false
 	return true
+
+
+## 제 흐름 스크립트 (SideModeData.flow_script: static start(main, hero) · result(main)). 없으면 null.
+static func flow(mode: StringName) -> Script:
+	var d := data(mode)
+	return load(d.flow_script) as Script if d and d.flow_script != "" and ResourceLoader.exists(d.flow_script) else null
 
 
 static func stop() -> void:
@@ -89,7 +97,7 @@ static func finish(main: Node, values: Dictionary) -> Dictionary:
 
 
 ## 판 끝 (RunEnd.record 맨 앞): 곁 모드 판이면 평소 기록 대신 여기서 끝낸다 → true.
-## 끝없는 싸움은 값을 여기서 모아 finish. 적장 사냥은 제 흐름이 finish를 부른다 (안 불렀으면 빈 결과).
+## 끝없는 싸움은 값을 여기서 모으고, 제 흐름이 있는 모드(적장 사냥)는 그 흐름의 result(main)을 받아 finish.
 static func on_run_end(main: Node) -> bool:
 	var mode := of(main)
 	if mode == &"":
@@ -97,4 +105,6 @@ static func on_run_end(main: Node) -> bool:
 	if mode == ENDLESS:
 		var q := SurvivalSpawn.last
 		finish(main, {"t": float(main.state.elapsed), "k": q.killed if q else int(main.state.kills), "r": maxi(q.at_round, 0) if q else 0})
+	elif flow(mode):
+		finish(main, flow(mode).result(main))
 	return true

@@ -14,24 +14,31 @@ static func _root() -> Dictionary:
 	return r[ROOT]
 
 
-static func key(mode: StringName, hero_id: StringName) -> String:
-	return "%s/%s" % [mode, hero_id]
+## 난이도마다 따로 두는 모드는 difficulty(0~2)를 붙인다 (-1 = 영웅마다 하나).
+static func key(mode: StringName, hero_id: StringName, difficulty: int = -1) -> String:
+	return "%s/%s" % [mode, hero_id] if difficulty < 0 else "%s/%s/%d" % [mode, hero_id, difficulty]
+
+
+static func _level(d: SideModeData, difficulty: int) -> int:
+	return maxi(difficulty, 0) if d and d.by_difficulty else -1
 
 
 ## 이 영웅의 가장 좋은 기록 (사본, 없으면 {}).
-static func best(mode: StringName, hero_id: StringName) -> Dictionary:
-	var v: Variant = _root().get(key(mode, hero_id), {})
+static func best(mode: StringName, hero_id: StringName, difficulty: int = 0) -> Dictionary:
+	var v: Variant = _root().get(key(mode, hero_id, _level(SideMode.data(mode), difficulty)), {})
 	return (v as Dictionary).duplicate() if v is Dictionary else {}
 
 
 ## 판 끝: 더 좋으면 바꿔 넣는다 (저장은 부른 쪽). 반환 {"new": 새 기록인가, "best": 넣은 뒤 가장 좋은 기록, "before": 그 전 것}.
 static func submit(d: SideModeData, hero_id: StringName, values: Dictionary) -> Dictionary:
-	var before := best(d.id, hero_id)
+	var level := _level(d, int(values.get("difficulty", 0)))
+	var v: Variant = _root().get(key(d.id, hero_id, level), {})
+	var before: Dictionary = (v as Dictionary).duplicate() if v is Dictionary else {}
 	var now := d.kept(values)
 	var out := {"new": false, "best": before, "before": before}
 	if not RunRecords.recording or hero_id == &"" or now.is_empty() or not d.better(now, before):
 		return out
-	_root()[key(d.id, hero_id)] = now
+	_root()[key(d.id, hero_id, level)] = now
 	out["new"] = true
 	out["best"] = now.duplicate()
 	return out
