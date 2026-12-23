@@ -153,6 +153,7 @@ major_labels = {
 &"extra_cuts": "베기 +%s",
 &"freeze_time": "멈춤 %s초",
 &"counter_follow_ratio": "이어 베기 ×%s",
+&"follow_after_ratio": "반격 뒤 이어 베기 ×%s",
 &"leave_path_time": "되짚어 베기 %s초",
 &"radius": "닿는 거리 +%s",
 &"cone_deg": "베는 폭 +%s도",

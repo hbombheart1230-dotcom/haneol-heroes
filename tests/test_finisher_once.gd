@@ -40,6 +40,7 @@ func test_gate_reopens_every_finisher_on_a_hand_clock() -> void:
 	ctx.player = _player()
 	var s: HaeryongSkill = (load(HERO_PATH) as HeroData).kit.tap.duplicate()
 	s.finish_blades = 8
+	s.storm_every = 1  # 문 시험: 매번 나가게 (세 번에 한 번은 test_yi_three_cards)
 	var fired := 0
 	for i in 6:
 		fired += 1 if s.storm_blades(ctx) > 0 else 0

@@ -60,7 +60,7 @@ func test_every_skill_has_two_forms_with_distinct_targets() -> void:
 	var pool := HERO.major_pool
 	for slot in [&"tap", &"dash", &"charge", &"counter"]:
 		var forms := pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.form_of == slot)
-		assert_int(forms.size()).is_equal(2)
+		assert_int(forms.size()).is_equal(3 if slot == &"counter" else (1 if slot == &"tap" else 2))  # 12-23: 이어 베기는 해룡참(tap)에서 울돌목(counter)으로 옮김
 		for u: UpgradeDef in forms:
 			assert_int(u.max_stacks).is_equal(1)
 			for m in u.mods:
@@ -71,10 +71,12 @@ func test_every_skill_has_two_forms_with_distinct_targets() -> void:
 func test_roll_offers_both_forms_of_one_open_skill_then_closes_the_other() -> void:
 	var pool := HERO.major_pool
 	var offer := FormPick.roll(pool, _rng(), {}, 3)
-	assert_int(offer.size()).is_equal(2)
-	assert_str(String(offer[0].form_of)).is_equal(String(offer[1].form_of))
+	assert_int(offer.size()).is_between(1, 3)  # 한 기술의 형 전부 (해룡참 1 · 파도격 2 · 칼바람 2 · 울돌목 3)
+	for o in offer:
+		assert_str(String(o.form_of)).is_equal(String(offer[0].form_of))
 	var stacks := {offer[0].id: 1}
-	assert_bool(FormPick.closed(pool, offer[1], stacks)).is_true()
+	for i in range(1, offer.size()):
+		assert_bool(FormPick.closed(pool, offer[i], stacks)).is_true()
 	assert_bool(FormPick.closed(pool, offer[0], stacks)).is_false()
 	for i in 20:  # 고른 칸은 다시 안 뜬다
 		for u in FormPick.roll(pool, _rng(), stacks, 3):
@@ -171,6 +173,7 @@ func test_storm_sign_fires_counter_blades_from_haeryong() -> void:
 	var s: HaeryongSkill = HERO.kit.tap.duplicate()
 	assert_int(s.storm_blades(ctx)).is_equal(0)
 	s.finish_blades = 8
+	s.storm_every = 1  # (세 번에 한 번은 test_yi_three_cards)
 	assert_int(s.storm_blades(ctx)).is_equal(8)
 	assert_int(s.storm_blades(ctx)).is_equal(0)  # 같은 마무리를 메아리가 다시 써도 한 번만
 
@@ -182,7 +185,8 @@ func test_card_lines_show_closed_and_locked() -> void:
 	var b := RunBuild.new()
 	b.begin(p, null, null, false)
 	var whirl: UpgradeDef = b.hero.major_pool.upgrades[0]
-	assert_str(UpgradeCardHints.form_line(whirl, b.hero.major_pool)).contains("이어 베기 닫힘")
+	var ring: UpgradeDef = b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"major_ring")[0]
+	assert_str(UpgradeCardHints.form_line(ring, b.hero.major_pool)).contains("이어 베기")  # 12-23: 이어 베기는 울돌목 큰 패
 	var blade_card: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"counter_window")[0]
 	var stacks := {&"pado_more": 3, &"pado_long": 1}
 	assert_str(UpgradeCardHints.branch_line(blade_card, b.hero.upgrade_pool, stacks, 1)).contains("닫힘")
