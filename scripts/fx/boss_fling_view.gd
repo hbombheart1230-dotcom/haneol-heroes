@@ -10,8 +10,8 @@ const GUST := preload("res://shaders/belly_gust.gdshader")
 const DUST := preload("res://shaders/press_dust.gdshader")
 const LIFE := 0.8  ## 출렁임이 다 가라앉는 때 (초)
 const HOLD := 0.15  ## 치기 직전 꽉 눌린 채 멈추는 시간 (초)
-const PRESS: Array[Vector2] = [Vector2(0.44, 0.42), Vector2(0.33, 0.7), Vector2(0.23, 1.0)]  ## 누름마다 (걸리는 몫, 깊이)
-const EASE_UP := 0.42  ## 누름 사이에 되오르는 몫 (깊이 가운데)
+const PRESS: Array[Vector2] = [Vector2(0.44, 0.55), Vector2(0.33, 0.78), Vector2(0.23, 1.0)]  ## 누름마다 (걸리는 몫, 깊이)
+const EASE_UP := 0.68  ## 누름 사이에 되오르는 몫 (깊이 가운데)
 const WIDE := Vector2(0.2, 0.1)  ## 가로: 다 눌렸을 때 퍼짐 · 다 늘어났을 때 좁아짐
 const TALL := Vector2(0.3, 0.17)  ## 세로: 눌림 · 늘어남
 const BUMP := 74.0  ## 들이받으며 앞으로 나가는 거리 (px, 그림만)
@@ -42,12 +42,13 @@ static func make(e: Enemy) -> BossFlingView:
 	v._r = e.attack.data.radius
 	v._half = deg_to_rad(e.attack.data.angle_degrees) * 0.5
 	v._gust = _quad(v, b.palette.material(GUST), v._r + BossDebuffData.at(b.fling_px, e.difficulty_mode) + 30.0)
-	v._dust = _quad(v, b.palette.material(DUST), 330.0)
+	v._dust = _quad(v, b.palette.material(DUST), 440.0)
 	v._total = e.attack.windup_left()
 	host.add_child(v)
-	host.move_child(v, 0)  # 먼지는 몸 아래 바닥에
 	v.global_position = e.global_position
 	v._dust.visible = false
+	v._dust.z_as_relative = false
+	v._dust.z_index = 6  # 거인 발밑 그늘 위, 발 앞으로 (그늘 밑에 깔려 안 보였다)
 	v._gust.visible = false
 	v._gust.z_as_relative = false
 	v._gust.z_index = 6

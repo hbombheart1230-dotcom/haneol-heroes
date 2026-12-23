@@ -21,18 +21,18 @@ void fragment() {
 		float h = hash(q);
 		float u = clamp((t - 0.03 * hash(q + 3.0)) / 0.34, 0.0, 1.0);
 		float ease = 1.0 - (1.0 - u) * (1.0 - u) * (1.0 - u);
-		float from = 92.0 + 26.0 * h + 70.0 * ease * ease;
-		float to = 100.0 + (90.0 + 85.0 * h) * ease * (0.55 + 0.45 * power);
+		float from = 118.0 + 30.0 * h + 120.0 * ease * ease;
+		float to = 126.0 + (150.0 + 130.0 * h) * ease * (0.5 + 0.5 * power);
 		float k = clamp((x - from) / max(to - from, 1.0), 0.0, 1.0);
-		float lane = -22.0 + 11.0 * float(i) + 6.0 * (h - 0.5);
-		float y = lane - (16.0 + 26.0 * h) * k * k * ease * power - 5.0 * sin(k * 5.0 + h * 6.0);  // 끝이 말려 오른다
+		float lane = -34.0 + 15.0 * float(i) + 8.0 * (h - 0.5);
+		float y = lane - (26.0 + 40.0 * h) * k * k * ease * power - 5.0 * sin(k * 5.0 + h * 6.0);  // 끝이 말려 오른다
 		float g = n(vec2(x / 330.0 - t * 0.9, UV.y / 90.0 + h));
-		float wide = (7.0 + 9.0 * h) * (0.5 + 0.5 * power) * smoothstep(0.0, 0.25, k) * (1.0 - pow(k, 4.0)) * step(from, x) * step(x, to);
-		float d = abs(UV.y - y) + (g - 0.5) * 9.0;
+		float wide = (12.0 + 15.0 * h) * (0.5 + 0.5 * power) * smoothstep(0.0, 0.25, k) * (1.0 - pow(k, 4.0)) * step(from, x) * step(x, to);
+		float d = abs(UV.y - y) + (g - 0.5) * 14.0;
 		float body = (1.0 - smoothstep(wide * 0.6, wide + 1.5, d)) * step(0.5, wide);
 		float hair = smoothstep(gone * 0.9, gone * 0.9 + 0.25, g + 0.2);  // 털이 갈라지며 사라진다
-		o = over(o, mix(ash_dark.rgb, deep_col.rgb, 0.4 * h), body * hair * 0.8);
-		o = over(o, mix(ash_light.rgb, body_col.rgb, 0.35 * h), (1.0 - smoothstep(wide * 0.2, wide * 0.55 + 0.8, d + 1.5)) * step(1.0, wide) * hair * 0.75);
+		o = over(o, mix(ash_dark.rgb, deep_col.rgb, 0.4 * h), body * hair * 0.92);
+		o = over(o, mix(ash_light.rgb, body_col.rgb, 0.35 * h), (1.0 - smoothstep(wide * 0.2, wide * 0.55 + 0.8, d + 1.5)) * step(1.0, wide) * hair * 0.9);
 	}
 	COLOR = vec4(o.rgb, o.a * (1.0 - smoothstep(0.4, 0.55, t)));
 }
