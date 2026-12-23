@@ -14,10 +14,10 @@ const FEET := 0.36
 const REF_H := 245.0
 ## 몸 키가 기준의 이 배(시작, 다 됨)면 거인: 들쭉날쭉한 봉우리에 칸도 더 넓고 높게, 더 빠르게.
 const GIANT := Vector2(1.35, 1.7)
-const GIANT_SIZE := Vector2(2.1, 1.3)
-## 거인 진하기 ×, 무적이 풀린 뒤 남는 키: 화면 절반을 덮어 불바닥·예고가 묻히지 않게 (메인 12-23).
+const GIANT_SIZE := Vector2(2.1, 1.45)
+## 거인 진하기 ×, 무적이 풀린 뒤 남는 키: 화면 절반을 덮어 불바닥·예고가 묻히지 않게 (메인 12-23). 1.3 × 0.68은 몸보다 낮아 광폭이 안 보였다: 풀린 뒤에도 머리 위로 남게 (1.45 × 0.82 = 1.19).
 const GIANT_STRENGTH := 0.8
-const GIANT_REST := 0.68
+const GIANT_REST := 0.82
 ## 칸 너비는 이 px(세계)를 안 넘는다: 세로 화면 너비가 660쯤이라 양옆 바닥이 남게.
 const MAX_W := 480.0
 const GIANT_FLOW := 1.5
