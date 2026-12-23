@@ -248,7 +248,7 @@ func test_first_fall_then_that_side_is_safe() -> void:
 			now[0] += 1.0 / 60.0
 			PilsalRange.tick(e)
 		assert_bool(e.has_meta(PilsalRange.FELL)).is_true()
-		assert_int(p.health.current).is_equal(p.health.max) if not early else assert_int(p.health.current).is_less(p.health.max)
+		assert_bool(p.health.current < p.health.max).is_equal(early)
 		assert_bool(PilsalRange.hits(e, p)).is_equal(not early)
 		p.global_position = out
 		var hp := p.health.current
