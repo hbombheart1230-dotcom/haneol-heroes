@@ -74,6 +74,16 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
 @export var fling_px: PackedFloat32Array = PackedFloat32Array([420.0, 560.0, 640.0])
 @export var fling_tilt: float = 34.0
 @export var fling_lift: float = 84.0
+## 예고의 몸 (BossFlingView, 그림만): 누름마다 (걸리는 몫, 깊이 0~1) · 누름 사이에 되오르는 몫 · 치기 직전 꽉 눌린 채 멈추는 시간(초).
+@export var press: PackedVector2Array = PackedVector2Array([Vector2(0.44, 0.55), Vector2(0.33, 0.78), Vector2(0.23, 1.0)])
+@export var press_up: float = 0.68
+@export var press_hold: float = 0.15
+## 다 눌렸을 때 · 다 늘어났을 때의 가로·세로 바뀌는 몫 · 들이받으며 나가는 거리(px) · 출렁임이 가라앉는 때(초) · 발밑 먼지가 남는 시간(초).
+@export var press_shape: Vector2 = Vector2(0.2, 0.3)
+@export var spring_shape: Vector2 = Vector2(0.1, 0.17)
+@export var bump_px: float = 74.0
+@export var spring_time: float = 0.8
+@export var dust_time: float = 0.55
 @export_group("독풀 (GRASS)")
 ## 비워 두는 길 수 (첫째는 늘 대장 쪽) · hurt_every초마다 닳는 최대 체력 몫. 번지는 지름은 spread_width.
 @export var lanes: PackedFloat32Array = PackedFloat32Array([2.0, 1.0, 1.0])
