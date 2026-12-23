@@ -5,14 +5,13 @@
 ; 화약 획 = 와키 바람 획을 화약빛(먹 연기 → 잿빛 → 불꽃 주황 가장자리)으로 다시 칠한 사본. 불티 = parts/ember_1. 보라·빨강 없음.
 ; 기술 그림만 — 몸 분위기(옷자락 불·그을린 바닥)는 거인 세션 몫이라 건드리지 않음. 판정·박자·수치·예고 모양 그대로.
 
-; 12-23 (사용자 "추가 효과 그림들 너무 다 덩어리들이잖아"): 해적칼 쓸기 = 초승달 그림·긁힌 자국 없이 칼 길을 따라 그어지는 획 하나 (시마즈 기준: 이어진 획, 머묾 0.3, 마름 0.4).
+; 12-23 (사용자 "추가 효과 그림들 너무 다 덩어리들이잖아"): 해적칼 쓸기 = 초승달 그림·긁힌 자국 없이 엔진이 그리는 불의 띠 하나 (cone_flow, FlowRibbonFx).
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_sweep.tres" id="flow_sweep"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_jar.tres" id="flow_jar"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/powder_stroke.png" id="t_powder"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_blade"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_1.png" id="t_spark"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/tsushima_hero/sweep.png" id="o_sweep"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/tsushima_hero/jar_ring.png" id="o_jar"]
@@ -47,26 +46,27 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
-body_tex = ExtResource("t_blade")
-width_px = 38.0
-tint = Color(1, 1, 1, 1)
-draw_on = 0.2
-start_k = 0.35
-sweep_k = 1.0
-tail_w = 0.35
-tip_w = 0.4
-grow = 1.15
-hold = 0.3
-dry = 0.4
+body_tex = ExtResource("t_powder")
+width_px = 90
+radius_k = 0.92
+tint = Color(1, 1, 1, 0.95)
+draw_on = 0.24
+sweep_k = 0.95
+tail_w = 0.5
+tip_w = 0.3
+grow = 1.2
+hold = 0.1
+dry = 0.3
 thin_to = 0.8
-under_bodies = true
-fit_edge = true
-edge_arc = true
-strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 1)
-dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
-body_color = Color(0.922, 0.38, 0.102, 1)
-rim_color = Color(0.239, 0.231, 0.231, 1)
-light_color = Color(1, 0.82, 0.502, 1)
+echo_width_k = 0.6
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+echo_delay = 0.07
+dust_tex = ExtResource("t_spark")
+dust_size = Vector2(34, 34)
+dust_speed = Vector2(50, 130)
+dust_life = Vector2(0.35, 0.6)
+dust_tint = Color(1, 1, 1, 0.9)
+dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
