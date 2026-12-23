@@ -4,6 +4,8 @@ extends Node2D
 ## 그림 없이 세모들로 만들어 한 번에 그린다 (조각·꼬리·그림자 모두 그리기 한 번).
 
 var d: FlowBurstData
+## 늦게 튀는 초 (무기가 멈출 때).
+var wait := 0.0
 var _t := 0.0
 ## {dir, reach, up, size, spin, rr(꼭짓점 몫), spark}
 var _bits: Array[Dictionary] = []
@@ -34,6 +36,9 @@ static func at(b: Dictionary, data: FlowBurstData, t: float) -> Vector3:
 
 
 func _process(delta: float) -> void:
+	wait -= delta
+	if wait > 0.0:
+		return
 	_t += delta
 	queue_redraw()
 
@@ -42,7 +47,7 @@ func _draw() -> void:
 	var pts := PackedVector2Array()
 	var cols := PackedColorArray()
 	var fade := 1.0 - smoothstep(d.shard_life * 0.76, d.shard_life, _t)
-	if fade <= 0.0:
+	if fade <= 0.0 or wait > 0.0:
 		return
 	for b in _bits:
 		if not b["spark"]:

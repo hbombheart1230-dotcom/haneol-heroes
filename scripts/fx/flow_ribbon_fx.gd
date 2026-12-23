@@ -12,7 +12,6 @@ var _half := 1.0
 var _side := 1.0
 var _w := 60.0
 var _t := 0.0
-var _flow := 0.0
 
 
 ## 부채꼴 (EnemyAttackData CONE): origin = 몸, aim = 겨눈 쪽, side = 쓸고 가는 쪽(±1).
@@ -24,9 +23,16 @@ static func cone(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2,
 	fx._r = radius
 	fx._half = deg_to_rad(deg) * 0.5
 	fx._side = side
-	fx._w = minf(radius * d.thick, d.thick_max)
+	fx._w = radius * d.thick
 	fx.rotation = aim.angle()
 	fx._dress(parent, origin, radius * fx._half * 2.0)
+	if d.debris:  # 무기가 멈추는 끝: 가던 쪽과 안쪽 사이로 튄다
+		var out := fx.at(0.96, 0.5).normalized().rotated(fx.rotation)
+		var s := FlowShards.make(d.debris, out.orthogonal() * -side - out * 0.8, radius * 0.42)
+		s.position = fx.at(0.94, 0.62)
+		s.rotation = -fx.rotation
+		s.wait = 0.09
+		fx.add_child(s)
 	return fx
 
 
@@ -34,7 +40,7 @@ func _dress(parent: Node, at_pos: Vector2, length: float) -> void:
 	var d := data
 	var m := d.palette.material(SHADER)
 	m.set_shader_parameter("aspect", length / _w)
-	for k: String in ["hair_k", "tongue_k", "gap_k", "lick_k", "tip_k", "powder_k", "ink_k", "glow_k"]:
+	for k: String in ["hair_k", "cover", "glow_k", "ink_k", "powder_k", "trace_a"]:
 		m.set_shader_parameter(k, d.get(k))
 	material = m
 	z_as_relative = false
@@ -44,10 +50,12 @@ func _dress(parent: Node, at_pos: Vector2, length: float) -> void:
 	_step()
 
 
-## 그 순간의 값 (순수, 시험용): x 끝이 간 몫, y 삭은 몫, z 식은 몫.
-static func at_time(d: FlowRibbonData, t: float) -> Vector3:
-	return Vector3(lerpf(d.start_k, 1.0, StrokeReveal.ease_out(clampf(t / maxf(d.draw, 0.001), 0.0, 1.0))),
-		clampf((t - d.draw - d.hold) / maxf(d.dry, 0.001), 0.0, 1.0), clampf((t - d.draw) / 0.3, 0.0, 1.0))
+## 그 순간의 값 (순수, 시험용): x 끝이 간 몫 (확 나가 눌러앉음), y 삭은 몫, z 남은 결이 마른 몫, w 결이 흐른 길이.
+static func at_time(d: FlowRibbonData, t: float) -> Vector4:
+	var go := (1.0 - exp(-t / d.settle)) / (1.0 - exp(-d.draw / d.settle)) if t < d.draw else 1.0
+	var after := t - d.draw * 0.85 - d.hold
+	return Vector4(lerpf(d.start_k, 1.0, go), clampf(after / maxf(d.dry, 0.001), 0.0, 1.0), clampf(after / maxf(d.trace, 0.001), 0.0, 1.0),
+		d.flow_speed * (0.16 * (1.0 - exp(-t / 0.06)) + t * 0.55))
 
 
 ## 띠 그물의 점 (순수, 시험용): 길 s (0~1), 폭 v (0 안 ~ 1 밖).
@@ -60,7 +68,6 @@ func _process(delta: float) -> void:
 	if _t >= data.life():
 		queue_free()
 		return
-	_flow += delta * data.flow_speed * (1.0 - 0.6 * at_time(data, _t).y)  # 쌓는다: 곱하면 삭을 때 결이 거꾸로 흐른다
 	_step()
 
 
@@ -69,8 +76,8 @@ func _step() -> void:
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("head", k.x)
 	m.set_shader_parameter("burn", k.y)
-	m.set_shader_parameter("cooled", k.z)
-	m.set_shader_parameter("flow", _flow)
+	m.set_shader_parameter("trace_t", k.z)
+	m.set_shader_parameter("flow", k.w)
 
 
 func _draw() -> void:
