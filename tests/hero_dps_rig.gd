@@ -26,6 +26,8 @@ var suite: Node
 var t := 0.0
 var src := "평타"
 var tally := {}
+## 손 탭 간격(초): 기본 0.2 (게임 손 틀). 더 빠른 손을 보려면 줄인다 (최소 간격 kit.tap_min_gap_mult은 그대로 걸림).
+var tap_gap: float = TAP_GAP
 var slot_def := {}
 var all_skills := true
 var taps := true
@@ -222,7 +224,7 @@ func run(seconds: float, refill: Callable = Callable()) -> void:
 			_skills()
 		tap_t -= DT
 		if taps and tap_t <= 0.0 and _charge_left <= 0.0:
-			tap_t = TAP_GAP
+			tap_t = tap_gap
 			src = "평타"
 			caster.combo_tap()
 		src = "평타"
