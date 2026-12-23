@@ -160,6 +160,8 @@ func _process(delta: float) -> void:
 	if mark != null and (not is_instance_valid(mark) or mark.is_queued_for_deletion()):
 		queue_free()  # 예고가 끊김
 		return
+	if mark != null and mark._must_hidden and is_instance_valid(mark.source) and PilsalShape.made(PilsalRange.kind_of(mark.source)):
+		return  # 새 모양 필살: 살 곳에도 떨어질 것이라 안 떨어뜨린다 (종이가 친다)
 	if not _dropping and mark != null and mark.time_left() <= d.fall_time:
 		drop(mark.time_left())
 	if _hit_t < INF:
