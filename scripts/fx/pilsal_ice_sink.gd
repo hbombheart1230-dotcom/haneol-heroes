@@ -20,6 +20,9 @@ var fell_at := -1.0
 var rose_at := -1.0
 var _t := 0.0
 var _back: Node2D
+var _front_ink := StrokeBatch.new()  # 앞·뒤 칸마다 그리기 한 번
+var _back_ink := StrokeBatch.new()
+var last_calls := 0
 
 
 static func of(e: Enemy) -> PilsalIceSink:
@@ -180,10 +183,11 @@ func _draw_back() -> void:
 					break
 				var to := p[k].lerp(p[k + 1], minf(on - k, 1.0))
 				var w := (13.0 - 2.4 * k) * (1.0 + 0.2 * s)
-				InkPaint.along(_back, InkPaint.STROKE, c + p[k], c + to, w, Color(INK, 0.85 * f), 0.08)
-				InkPaint.along(_back, InkPaint.STROKE, c + p[k] + Vector2(1.5, 2.5), c + to + Vector2(1.5, 2.5), w * 0.4, Color(ICE, 0.9 * f), 0.08)
+				_back_ink.along(InkPaint.STROKE, c + p[k], c + to, w, Color(INK, 0.85 * f), 0.08)
+				_back_ink.along(InkPaint.STROKE, c + p[k] + Vector2(1.5, 2.5), c + to + Vector2(1.5, 2.5), w * 0.4, Color(ICE, 0.9 * f), 0.08)
 	var k := clampf(k_now() * 1.6, 0.0, 1.0)
 	if fell_at < 0.0 or k <= 0.0:
+		last_calls = _back_ink.flush(_back)
 		return
 	var wide := r * 2.1 * k
 	for i in 7:  # 물: 가로로 쓸어 놓은 짙은 획 (위아래는 짧고 가운데가 길다)
@@ -191,7 +195,8 @@ func _draw_back() -> void:
 		var half := wide * sqrt(maxf(1.0 - v * v * 0.8, 0.0))
 		var y := v * wide * 0.42
 		var sway := 7.0 * sin(_t * 3.1 + i * 1.3)
-		InkPaint.along(_back, InkPaint.STROKE, c + Vector2(-half + sway, y), c + Vector2(half + sway, y), wide * 0.3, Color(WATER, 0.94 * f), 0.05)
+		_back_ink.along(InkPaint.STROKE, c + Vector2(-half + sway, y), c + Vector2(half + sway, y), wide * 0.3, Color(WATER, 0.94 * f), 0.05)
+	last_calls = _back_ink.flush(_back)
 
 
 ## 몸 앞: 허리를 두른 물결 획과 솟은 얼음 조각 획, 꺼질 때 튀는 물방울 획.
@@ -208,17 +213,18 @@ func _draw() -> void:
 		var y := 3.0 + 11.0 * i
 		var half := r * (1.05 + 0.28 * i) * k
 		var sway := 6.0 * sin(_t * 4.0 + i * 2.0)
-		InkPaint.along(self, InkPaint.STROKE, c + Vector2(-half + sway, y), c + Vector2(half + sway, y + 2.0), 12.0 - 2.0 * i, Color(WATER.lightened(0.12 * i), 0.95 * k))
-		InkPaint.along(self, InkPaint.STROKE, c + Vector2(-half * 0.7 + sway, y - 3.0), c + Vector2(half * 0.55 + sway, y - 2.0), 4.0, Color(ICE, 0.75 * k))
+		_front_ink.along(InkPaint.STROKE, c + Vector2(-half + sway, y), c + Vector2(half + sway, y + 2.0), 12.0 - 2.0 * i, Color(WATER.lightened(0.12 * i), 0.95 * k))
+		_front_ink.along(InkPaint.STROKE, c + Vector2(-half * 0.7 + sway, y - 3.0), c + Vector2(half * 0.55 + sway, y - 2.0), 4.0, Color(ICE, 0.75 * k))
 	for i in 7:  # 깨진 얼음 가장자리: 바깥으로 들린 짧은 획
 		var a := lerpf(-0.15, PI + 0.15, float(i) / 6.0)
 		var at := c + Vector2(cos(a), sin(a) * 0.42) * r * 2.0
 		var up := Vector2(cos(a) * 0.55, -1.0).normalized() * (20.0 + 9.0 * float((i * 5) % 3)) * k
-		InkPaint.along(self, InkPaint.STROKE, at + Vector2(0, 6.0), at + up, 15.0, Color(INK, 0.8 * k))
-		InkPaint.along(self, InkPaint.STROKE, at + Vector2(0, 4.0), at + up * 0.92, 9.0, Color(ICE, k))
+		_front_ink.along(InkPaint.STROKE, at + Vector2(0, 6.0), at + up, 15.0, Color(INK, 0.8 * k))
+		_front_ink.along(InkPaint.STROKE, at + Vector2(0, 4.0), at + up * 0.92, 9.0, Color(ICE, k))
 	_splash(c, r, _t - fell_at - DROP * 0.6)
 	if rose_at >= 0.0:
 		_splash(c, r * 0.8, _t - rose_at)
+	last_calls += _front_ink.flush(self)
 
 
 func _splash(c: Vector2, r: float, t: float) -> void:
@@ -229,4 +235,4 @@ func _splash(c: Vector2, r: float, t: float) -> void:
 		var v := Vector2.from_angle(a) * (430.0 + 90.0 * float((i * 7) % 4))
 		var at := c + Vector2(cos(a) * r, 0.0) + v * t + Vector2(0, 1500.0 * t * t * 0.5)
 		var way := (v + Vector2(0, 1500.0 * t)).normalized()
-		InkPaint.along(self, InkPaint.STROKE, at - way * 22.0, at + way * 8.0, 9.0 * (1.0 - t), Color(ICE, 0.95 * (1.0 - t / 0.65)))
+		_front_ink.along(InkPaint.STROKE, at - way * 22.0, at + way * 8.0, 9.0 * (1.0 - t), Color(ICE, 0.95 * (1.0 - t / 0.65)))

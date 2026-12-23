@@ -60,3 +60,19 @@ func test_only_one_stem_lands_on_him() -> void:
 				assert_float(d).override_failure_message("%s 줄기 %d" % [way, i]).is_greater(90.0)
 			hits += int(d < 60.0)
 		assert_int(hits).override_failure_message(str(way)).is_equal(1)
+
+
+## 획이 수십 개여도 그리기 호출은 그림 수만큼 (메인 12-23: 5 안).
+func test_strokes_are_drawn_in_a_few_calls() -> void:
+	var n := _fall()
+	add_child(n)
+	n.set_process(false)
+	var calls := [-1]
+	n.draw.connect(func() -> void: calls[0] = n.last_calls)
+	for i in 12:
+		n.advance()
+	n.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	print("[bamboo] 그리기 호출 %d" % calls[0])
+	assert_int(calls[0]).is_between(1, 5)
