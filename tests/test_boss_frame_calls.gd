@@ -318,7 +318,7 @@ func test_payoff_break_calls_after_the_scene() -> void:
 
 ## 다섯만 늦춘다 (와키·모용희·죽림공·묵포공·소다), 그로기 3.2초의 반을 안 넘게.
 func test_only_the_five_payoffs_wait() -> void:
-	var five := ["waki_banners", "murongxi_seals", "jungnim_bamboo", "mukpo_vine", "soda_keg"]
+	var five := ["waki_banners", "murongxi_seals", "jungnim_bamboo", "mukpo_vine", "soda_keg", "limanju_trap"]  # 당위성 있는 기꺾 (덫은 26)
 	for f in DirAccess.get_files_at("res://data/combat/pilsal_answer"):
 		if f.ends_with(".tres"):
 			var d := load("res://data/combat/pilsal_answer/" + f) as PilsalAnswerData
