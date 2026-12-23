@@ -22,6 +22,8 @@ extends Resource
 ## 시계로 낀 것이 이 초 안에 못 시작하면 접고, retry초 뒤 다시 본다.
 @export var give_up: float = 2.5
 @export var retry: float = 1.0
+## 기술 이름이 떠 있는 초 (다른 간판 기술은 MoveNameStyle.time .8 — 처음 보는 기술이라 더 오래).
+@export var name_time: float = 1.3
 @export_group("붓 획 (비면 그 대장의 지금 그림)")
 ## 붓 그림(wind_stroke)은 제 폭의 절반쯤만, 한쪽으로 치우쳐 칠해져 있다: 띠·원 획의 폭 × band_fill, 폭 × band_shift만큼 옮겨 판정을 꽉 채운다.
 @export var band_fill: float = 1.7

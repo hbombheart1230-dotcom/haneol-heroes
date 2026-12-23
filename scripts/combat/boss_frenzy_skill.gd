@@ -73,6 +73,12 @@ static func is_move(d: EnemyAttackData) -> bool:
 	return d != null and d.has_meta(MARK)
 
 
+## 이름 글이 떠 있을 초 (BossMoveName): 이 기술의 머리면 자료 값, 아니면 secs 그대로.
+static func name_secs(e: Enemy, d: EnemyAttackData, secs: float) -> float:
+	var s := data_of(e)
+	return s.name_time if s and is_move(d) else secs
+
+
 ## 매 물리 틱 (BossStaging, 광폭 밀고 당기기보다 먼저).
 static func tick(e: Enemy, delta: float) -> void:
 	var d := data_of(e)
