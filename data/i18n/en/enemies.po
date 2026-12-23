@@ -1571,3 +1571,11 @@ msgstr "There and Back"
 #: data/enemies/frenzy_skill/mukpo.tres (묵포공 광폭 새 기술, 12-23)
 msgid "덮치고 꼬리"
 msgstr "Pounce and Tail"
+
+#: data/enemies/frenzy_skill/kurushima.tres
+msgid "갑판 덮는 파도"
+msgstr "Deck-sweeping wave"
+
+#: data/enemies/frenzy_skill/kurushima.tres
+msgid "마른 자리로!"
+msgstr "Get to dry deck!"

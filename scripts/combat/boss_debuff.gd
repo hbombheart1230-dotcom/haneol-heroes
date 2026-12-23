@@ -76,6 +76,11 @@ static func _fit_list(list: Array[EnemyAttackData], mode: int, done: Dictionary)
 	return out
 
 
+## 목록 밖에서 끼우는 기술(광폭 새 기술, BossFrenzySkill)의 사슬도 같은 길로 난이도를 입힌다.
+static func fit_chain(a: EnemyAttackData, mode: int) -> EnemyAttackData:
+	return _fit_one(a, mode, {}) if a else null
+
+
 static func _fit_one(a: EnemyAttackData, mode: int, done: Dictionary) -> EnemyAttackData:
 	if not _changes(a, mode):
 		return a
@@ -185,13 +190,23 @@ static func land(e: Enemy, d: EnemyAttackData, p: Player) -> bool:
 	var told := d.duplicate() as EnemyAttackData  # 공정함 문(BossFairGate)·먹 끌린 자국이 읽는 끌림 시간 = 진짜 걸린 시간
 	told.pull_time = secs
 	BossPresence.on_control(e, told, p)
-	var n := int(e.get_meta(TIMES, 0))
-	if b.word != "" and n < b.word_times:
-		e.set_meta(TIMES, n + 1)
-		BigBeatCueView.stagger(e, b.word, maxf(secs, 0.8), b.word_px, 0.2)
+	say(e, b, secs)
 	hold_boss(e, secs - BossDebuffData.at(b.overlap, e.difficulty_mode))
 	run.call(&"start", e, b, p, secs)
 	return true
+
+
+## 위 띠에 벗어나는 법 한마디 (판마다 처음 word_times번).
+static func say(e: Enemy, b: BossDebuffData, secs: float) -> void:
+	var n := int(e.get_meta(TIMES, 0)) if is_instance_valid(e) else b.word_times
+	if b.word != "" and n < b.word_times:
+		e.set_meta(TIMES, n + 1)
+		BigBeatCueView.stagger(e, b.word, maxf(secs, 0.8), b.word_px, 0.2)
+
+
+## 지금 깔린 바닥 (없으면 null) — 봇·시험이 읽는 한 곳: covers(자리) · nearest_dry(자리) · left.
+static func floor_of(e: Enemy) -> SlipField:
+	return MetaRef.live(e, FIELD) as SlipField if is_instance_valid(e) else null
 
 
 ## 붙들고 있는 동안 대장은 버티고 선다: 다음 수의 예고는 secs초 뒤에.

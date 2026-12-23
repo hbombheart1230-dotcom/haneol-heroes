@@ -12,12 +12,14 @@ const SHINE := Color(0.72, 0.84, 0.88)
 
 var data: BossDebuffData
 var player: Player
+var boss: Enemy
 var dir := Vector2.DOWN
 var length := 480.0
 var width := 150.0
 var left := 3.0
 var slip := 0.32
 var _t := 0.0
+var _told := false
 var _brush := BrushRibbons.new()
 
 
@@ -25,7 +27,8 @@ static func lay(e: Enemy, b: BossDebuffData, from: Vector2, aim: Vector2, long: 
 	var host := e.get_parent()
 	if host == null:
 		return null
-	var f := SlipField.new()
+	var f: SlipField = WetDeck.new() if b.spread_width > 0.0 else SlipField.new()
+	f.boss = e
 	f.data = b
 	f.player = MetaRef.valid(e.target) as Player
 	f.dir = aim.normalized() if aim.length_squared() > 0.01 else Vector2.DOWN
@@ -36,6 +39,9 @@ static func lay(e: Enemy, b: BossDebuffData, from: Vector2, aim: Vector2, long: 
 	host.add_child(f)
 	host.move_child(f, 0)  # 몸 아래
 	f.global_position = from
+	if f is WetDeck:
+		var sp := host as EnemySpawner
+		(f as WetDeck).settle(sp.walk_area if sp else PackedVector2Array())
 	return f
 
 
@@ -48,11 +54,21 @@ func covers(at: Vector2) -> bool:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	left -= delta
+	if not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() or BossBigBeat.active(boss):  # 대장이 쓰러졌거나 필살이 시작됨: 곧 마른다 (필살과 안 겹침)
+		left = minf(left, DRY * 0.5)
 	if left <= 0.0:
 		queue_free()
 		return
 	if is_instance_valid(player) and not player.is_dead() and not player.is_dashing() and not BossDebuff.held(player) and covers(player.global_position):
 		player.hinder.slip(HOLD, slip)
+		if not _told:  # 처음 밟은 순간 벗어나는 법 한마디
+			_told = true
+			BossDebuff.say(boss, data, 1.0)
+	_look()
+
+
+## 틀마다 겉모습 (넓은 바닥은 셰이더 값만 — WetDeck).
+func _look() -> void:
 	queue_redraw()
 
 

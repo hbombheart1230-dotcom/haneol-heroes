@@ -228,7 +228,7 @@ func _unlock(a: EnemyAttack) -> void:
 
 ## 이 대장·난이도의 기술 사본: 타마다 표시, 피해는 그 대장 공격이 받은 단계·띠 배율 그대로.
 static func built(d: BossFrenzySkillData, e: Enemy) -> EnemyAttackData:
-	return _copy(d.attack_for(e.difficulty_mode), scale_of(e.data), 0)
+	return _copy(BossDebuff.fit_chain(d.attack_for(e.difficulty_mode), e.difficulty_mode), scale_of(e.data), 0)
 
 
 ## 이 우두머리 데이터에 입혀진 피해 배율 (단계 곱 × 띠, 띠) — 목록의 첫 공격에서 읽는다.
@@ -264,5 +264,5 @@ static func swapped(list: Array, data: EnemyData, mode: int) -> Array:
 			out.append(p)
 		elif not hit:
 			hit = true
-			out.append(_copy(d.attack_for(mode), scale_of(data), 0))
+			out.append(_copy(BossDebuff.fit_chain(d.attack_for(mode), mode), scale_of(data), 0))
 	return out if hit else list
