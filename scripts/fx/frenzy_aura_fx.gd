@@ -178,6 +178,15 @@ func _process(delta: float) -> void:
 	_front.visible = shell > 0.01 or burst > 0.01
 
 
+## 재기용 (tools/shots/aura_root_probe): 몸 앞에 그리는 칸, 기운 뿌리의 세계 x.
+func parts() -> Array:
+	return [_over] if is_instance_valid(_over) else []
+
+
+func root_x() -> float:
+	return global_position.x
+
+
 ## 그려진 몸의 가운데 (원점에서 옆으로 몇 px): 3D 자세는 원점에서 비껴 서서 (구루시마) 골반 뼈를 따라간다. 3D가 아니면 0.
 func _hip_x() -> float:
 	if not _hips.ready() or _hips.ids[0] < 0:
