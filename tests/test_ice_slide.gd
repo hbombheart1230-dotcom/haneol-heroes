@@ -11,6 +11,7 @@ var player: Player
 
 
 func before_test() -> void:
+	BossSim.reset_globals()  # 앞 스위트가 남긴 멈춤·예고·필살 상태면 적이 안 달려 지나침이 3px로 재지던 것 (12-23)
 	for n in get_tree().get_nodes_in_group(Enemy.GROUP):  # 앞 스위트가 남긴 적이 서로 밀어내기(EnemySteer.peers)로 미끄럼을 바꾸던 것 (12-23)
 		n.remove_from_group(Enemy.GROUP)
 		n.queue_free()

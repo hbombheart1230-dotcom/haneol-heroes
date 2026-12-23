@@ -93,6 +93,13 @@ func size_at(level: int) -> float:
 	return _f(size, level, 1.0)
 
 
+## 판정 크기 배율: 기술이 growth_size를 가지면 그 단계 값, 아니면 공통 size.
+func judge_size(d: SkillDef) -> float:
+	if d != null and not d.growth_size.is_empty():
+		return d.growth_size[mini(stage_of(d.vfx_level), d.growth_size.size() - 1)]
+	return size_at(d.vfx_level)
+
+
 func count_at(level: int) -> float:
 	return _f(count, level, 1.0)
 
@@ -143,7 +150,7 @@ func on_cast(d: SkillDef) -> void:
 func scaled_def(d: SkillDef) -> SkillDef:
 	if not applies(d):
 		return d
-	var k := size_at(d.vfx_level)
+	var k := judge_size(d)
 	var top := is_top(d)
 	if is_equal_approx(k, 1.0) and not top:
 		return d

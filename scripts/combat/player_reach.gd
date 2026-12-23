@@ -31,5 +31,5 @@ static func tap_radius(d: SkillDef) -> float:
 	elif d is QuakeSkill:
 		r = (d as QuakeSkill).reach()  # 앞 금 가르기도 같음
 	if SkillGrowthData.applies(d):
-		r *= SkillGrowthData.get_default().size_at(d.vfx_level)
+		r *= SkillGrowthData.get_default().judge_size(d)
 	return r

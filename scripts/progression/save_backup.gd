@@ -18,6 +18,14 @@ static func make(path: String) -> bool:
 	return DirAccess.copy_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(copy)) == OK
 
 
+## 지워도 되나: 사본이 있거나 방금 만들었으면 true, 원본 파일이 아직 없으면 (잃을 것이 없어) true, 복사에 실패했으면 false — 부른 쪽은 지우기를 멈춘다.
+## 저장 파일을 먼저 다시 쓰지 않는다: 사본은 늘 디스크의 지우기 전 그대로여야 한다 (12-23 검토).
+static func ensure(path: String) -> bool:
+	if not FileAccess.file_exists(path) or FileAccess.file_exists(path_of(path)):
+		return true
+	return make(path)
+
+
 static func remove(path: String) -> void:
 	if FileAccess.file_exists(path_of(path)):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path_of(path)))

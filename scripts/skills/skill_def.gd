@@ -79,6 +79,9 @@ extends Resource
 @export var fx_beats: FxBeatSeq
 ## 켜면 강화 단계(SkillGrowthData)에 따라 판정·그림이 같이 커진다 (기본은 작게, 큰 강화/만렙은 크고 화려하게).
 @export var growth: bool = false
+## 비어 있지 않으면 이 기술의 '판정' 크기 배율을 단계마다 이 값으로 (SkillGrowthData.size 대신, 12-23 해룡참: 범위만 눌러 화면을 다 쓸지 않게).
+## 그림 크기(size_mult)는 그대로. 기술이 그림을 판정 끝에 맞춰 그리면 보이는 끝 = 맞는 끝이다.
+@export var growth_size: PackedFloat32Array = PackedFloat32Array()
 ## 4단계 '하나 더' (사용자 2026-12-07, 3→4단계 크기 ×1.12만으로는 안 느껴짐): 맨 위 단계면 이 칸들에 top_plus를 더한다
 ## (SkillGrowthData.scaled_def — int 칸은 +top_plus, PackedInt32Array는 끝 칸 +top_plus, String은 top_plus_text를 덧붙임).
 ## 한 번 치는 피해 숫자는 그대로 (개수만).
