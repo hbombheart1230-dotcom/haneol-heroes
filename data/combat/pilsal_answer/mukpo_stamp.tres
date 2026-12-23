@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("1_pa")
-call_delay = 1.2
+call_delay = 0.4
 kind = 8
 count = 3
 far_px = 250.0

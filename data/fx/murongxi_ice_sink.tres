@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PilsalIceSinkData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/pilsal_ice_sink_data.gd" id="1_ice"]
+
+[resource]
+script = ExtResource("1_ice")
+depth = 0.16
+drop_time = 0.26
+rise_time = 0.4
