@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 시마즈 기술 4개 (메인 12-14, B틀): ① 칼 베기 · ② 어깨 밀어 돌진 (1·2단계 1·2연, 3단계는 십자 베기 12-14) · 간판 불판자 길 · 필살 사지 돌파 + 무력화 막대 (제 틀).
+## 시마즈 기술 4개 (메인 12-14, B틀): ① 칼 베기 · ② 어깨 밀어 돌진 (1단계 1연, 그 뒤 2연 — 광폭이면 십자 베기로 바뀜 12-23) · 간판 불판자 길 · 필살 사지 돌파 + 무력화 막대 (제 틀).
 ## 필살 = 영웅 자리 원 + 둘레 표시 6 (틈 있음, 포위 뚫기) → 뚫고 나가는 돌진 한 번 (wae_4skills_impact). 철포는 조총병 몫 (부르기).
 
 const BOSS := "res://data/enemies/noryang_shimazu.tres"
@@ -30,15 +30,15 @@ func test_four_named_skills_in_every_phase() -> void:
 	var d := _d()
 	assert_array(_named(d.patterns).keys()).contains_exactly_in_any_order(NAMES)
 	assert_array(_named(d.phases[0].patterns).keys()).contains_exactly_in_any_order(NAMES)
-	for ph: BossPhaseData in [d.phases[1], d.boss_feel.extra_phase]:  # 3단계·지옥: 3연 돌진 → 십자 베기 (12-14 '앞으로 달리기 많아')
-		assert_array(_named(ph.patterns).keys()).contains_exactly_in_any_order(["칼 베기", "십자 베기", "불판자 길"])
+	for ph: BossPhaseData in [d.phases[1], d.boss_feel.extra_phase]:  # 십자 베기는 33% 대신 광폭 시작에 (12-23)
+		assert_array(_named(ph.patterns).keys()).contains_exactly_in_any_order(NAMES)
 	assert_str(d.boss_feel.big_beat.label).is_equal("사지 돌파")
 	for l: Array in [d.patterns] + d.phases.map(func(p: BossPhaseData) -> Array: return p.patterns):
 		for a: EnemyAttackData in l:
 			assert_int(int(a.kind)).override_failure_message(a.move_name).is_not_equal(int(EnemyAttackData.Kind.SHOOT))
 
 
-## 꼴 = 피하는 법: 부채꼴(뒤·옆) · 직선(옆) · 원+판자(밖으로) · 고리(틈으로 뚫기). 돌진은 1→2연, 3단계는 제자리 십자 베기.
+## 꼴 = 피하는 법: 부채꼴(뒤·옆) · 직선(옆) · 원+판자(밖으로) · 고리(틈으로 뚫기). 돌진은 1→2연, 광폭은 제자리 십자 베기.
 func test_shapes_and_rules() -> void:
 	var d := _d()
 	var n := _named(d.patterns)
@@ -48,7 +48,7 @@ func test_shapes_and_rules() -> void:
 	assert_bool(cut.momentum_big).is_true()  # 그로기 경로 (와키 4기술 교훈)
 	assert_int(_chain(n["어깨 밀어 돌진"])).is_equal(1)
 	assert_int(_chain(_named(d.phases[0].patterns)["어깨 밀어 돌진"])).is_equal(2)
-	var cross: EnemyAttackData = _named(d.phases[1].patterns)["십자 베기"]  # 제자리: 내려 베기(줄) → 가로 베기(부채꼴) = 十
+	var cross: EnemyAttackData = d.boss_feel.frenzy_skill.attack  # 제자리: 내려 베기(줄) → 가로 베기(부채꼴) = 十
 	assert_int(int(cross.kind)).is_equal(int(EnemyAttackData.Kind.THRUST))  # 칼 베기(부채꼴)와 다른 꼴 — 같은 꼴 연속 금지에 안 걸림
 	assert_int(int(cross.follow_up.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
 	assert_float(cross.follow_up.angle_degrees).is_greater_equal(140.0)

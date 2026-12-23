@@ -169,6 +169,10 @@ extends Resource
 @export var check_feint_speed: float = 2.5
 ## 체크 밖 무력화 (휘청, 초).
 @export var plain_break_time: float = 1.0
+## 광폭 (외침이 끝난 뒤, 사용자 12-23 '추천'): 휘청이 덜 자주 (게이지 × 이 값)·더 짧게 (초). 필살 답·체크로 얻은 그로기는 그대로.
+## 열두 대장 모두 이 기본값 하나 — 대장 틀 .tres에는 적지 않는다.
+@export var frenzy_gauge_mult: float = 1.5
+@export var frenzy_break_time: float = 0.6
 
 @export_group("막는 상태")
 ## 세운 것이 살아 있는 동안 받는 체력 피해 배율. 1 이상이면 끔.
@@ -264,7 +268,7 @@ extends Resource
 ## 12-22 '광폭 뒤 빠르기' 스위치가 있으면 (BossSpeedAfter.active) 이 둘은 1 — 뒤 빠르기는 그 단계 하나로 (곱해지지 않게).
 @export var frenzy_cooldown_mult: float = 0.78
 @export var frenzy_speed_mult: float = 1.15
-## 광폭 도화선 폭발 (등 화약통, 다 타면 둘레 폭발 되풀이 — FuseBlast, 12-21 소다). 없으면 없음.
+## 광폭 도화선 폭발 (등 화약통, 다 타면 둘레 폭발 되풀이 — FuseBlast, 12-21 소다). 12-23 소다에서 뺌: 지금 거는 대장 없음.
 @export var frenzy_fuse: FuseBlastData
 ## 광폭 막대 테두리·'광폭' 글자 색 (Codex 12-09 "금빛이 상태·게이지·장식에 겹쳐 쓰임" — 금빛은 무력화만). 한지빛 먹.
 @export var frenzy_bar_color: Color = Color(0.93, 0.9, 0.84)

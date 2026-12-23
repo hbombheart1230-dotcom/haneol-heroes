@@ -24,6 +24,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_fx.tres" id="fx_mukpo"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_acorn.tres" id="hv_mukpo_acorn"]
 [ext_resource type="Resource" path="res://data/enemies/tone/mukpodo_squirrel.tres" id="tone_mukpo"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy_skill/mukpo.tres" id="fz_skill"]
 
 [sub_resource type="Resource" id="Acorns"]
 script = ExtResource("9_mark")
@@ -271,6 +272,7 @@ break_gauge_mult = 1.5
 big_beat = SubResource("BigBeat")
 frame = ExtResource("frame")
 frenzy = ExtResource("frenzy")
+frenzy_skill = ExtResource("fz_skill")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 finale_slow_time = 1.65

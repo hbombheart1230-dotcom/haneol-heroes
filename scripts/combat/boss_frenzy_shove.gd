@@ -20,7 +20,7 @@ static func tick(e: Enemy, target: Node2D) -> void:
 	var d := BossFrenzy.data_of(e)
 	if d == null or (d.shove_every <= 0.0 and d.shove_enter_mult <= 0.0) or not BossFrenzy.on(e) or e.has_meta(BossFrenzy.PENDING) or e.attack == null:
 		return
-	if e.health == null or e.health.is_dead() or target == null:
+	if e.health == null or e.health.is_dead() or target == null or BossFrenzySkill.holds_first(e):  # 포효 뒤 첫 자리는 광폭 새 기술 (12-23)
 		return
 	var pl := MetaRef.valid(target) as Player
 	if BossBreak.broken(e) or e.is_stunned() or (pl and pl.health and pl.health.is_dead()):

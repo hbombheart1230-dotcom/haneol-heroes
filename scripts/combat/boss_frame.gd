@@ -160,7 +160,18 @@ static func open_break(e: Enemy, f: BossFrameData) -> float:
 		e.set_meta(HP0, e.health.current)
 		return f.groggy_time
 	e.remove_meta(GROGGY)
-	return f.plain_break_time
+	return f.frenzy_break_time if raging(e) else f.plain_break_time
+
+
+## 광폭 외침이 끝나 돌아온 뒤인가.
+static func raging(e: Enemy) -> bool:
+	return e.has_meta(RETURNED)
+
+
+## 무력화 게이지가 몇 배로 큰가 (깎는 몫을 이 값으로 나눈다 — 묶임·군기 몫은 게이지 크기의 비율이라 크기만 키우면 안 먹음). 필살 앞 체크 동안은 1.
+static func gauge_mult(e: Enemy) -> float:
+	var f := of(e)
+	return maxf(f.frenzy_gauge_mult, 0.01) if f and raging(e) and not BossBreakCheck.checking(e) else 1.0
 
 
 ## 받은 피해 뒤 (BossBreak.on_damage): 그로기가 최대 체력의 groggy_cap만큼 깎였으면 일찍 끝낸다.

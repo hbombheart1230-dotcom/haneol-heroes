@@ -200,11 +200,12 @@ func test_waki_plants_first_when_the_pilsal_is_blocked() -> void:
 	assert_bool(bb.clock.pending).is_true()  # 걸린 채
 	assert_object(b.attack.data).is_same(plant)  # 다음 공격 = 군기 꽂기
 	assert_int(int(b.get_meta(BossFlag.PLANTS_FOR, 0))).is_equal(1)
+	assert_bool(BossFlag.planting_for_pilsal(b)).is_true()  # 광폭 새 기술이 이 꽂기를 덮지 않는다
 	bb.tick(0.05)
 	assert_int(int(b.get_meta(BossFlag.PLANTS_FOR, 0))).is_equal(1)  # 한 번만 센다
 	var flag: Enemy = sp.spawn_at(BOSS, Vector2(200, 0))
 	flag.set_physics_process(false)
 	b.set_meta(BossFrame.PLANTS, [weakref(flag)])
 	BossFlag.on_plant(b, flag)
-	assert_bool(b.has_meta(BossFlag.PLANT_FOR)).is_false()
+	assert_bool(BossFlag.planting_for_pilsal(b)).is_false()
 	assert_bool(BossFlag.pilsal_blocked(b)).is_false()

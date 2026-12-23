@@ -61,7 +61,8 @@ static func on_broken(e: Enemy) -> void:
 
 
 ## 필살을 위해 군기 꽂기로 바꿔 둔 동안 · 그렇게 한 수 (기록).
-const PLANT_FOR := &"flag_plant_for_pilsal"
+const PLANT_FOR := &"flag_plant_for_pilsal"  # 이때까지 (EnemyAttack.now_sec)
+const PLANT_HOLD := 0.3
 const PLANTS_FOR := &"flag_plants_for_pilsal"
 
 ## 군기가 필살의 힘인데 살아 있는 군기가 없다 → 필살을 시작하지 못한다 (BossBigBeat._can_start, 다시 꽂을 때까지).
@@ -79,12 +80,17 @@ static func plant_for_pilsal(e: Enemy) -> bool:
 	var plant := plant_attack(e)
 	if plant == null:
 		return false
-	if a.data != plant and not AttackSwap.to(a, plant):
-		return false
-	if not e.has_meta(PLANT_FOR):
-		e.set_meta(PLANT_FOR, true)
+	if a.data != plant:
+		if not AttackSwap.to(a, plant):
+			return false
 		e.set_meta(PLANTS_FOR, int(e.get_meta(PLANTS_FOR, 0)) + 1)
+	e.set_meta(PLANT_FOR, EnemyAttack.now_sec() + PLANT_HOLD)  # 매 틱 다시 불려 이어진다 (안 불리면 저절로 풀림)
 	return true
+
+
+## 필살을 위해 군기 꽂기를 끼워 둔 동안인가 (광폭 새 기술이 덮지 않는다).
+static func planting_for_pilsal(e: Enemy) -> bool:
+	return e.has_meta(PLANT_FOR) and EnemyAttack.now_sec() < float(e.get_meta(PLANT_FOR))
 
 
 ## 군기 꽂기 공격 (세울 적이 있는 공격): 지금 목록 먼저, 없으면 자료의 기본 목록.

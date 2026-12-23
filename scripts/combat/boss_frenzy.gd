@@ -122,7 +122,7 @@ static func tuned_for(e: Enemy, list: Array) -> Array:
 		list = BossSpeedAfter.list_for(list)
 	if f:
 		var m := 1.0 if after else f.frenzy_cooldown_mult
-		return GiantForm.reach_list(e, AttackWaits.list(list, m, m) if m != 1.0 else list)
+		return BossFrenzySkill.swapped(GiantForm.reach_list(e, AttackWaits.list(list, m, m) if m != 1.0 else list), e.data, e.difficulty_mode)
 	var d := data_of(e)
 	return GiantForm.reach_list(e, tune(with_skill(list, e), BossSpeedAfter.speed_free(d) if after else d, e.difficulty_mode))
 
