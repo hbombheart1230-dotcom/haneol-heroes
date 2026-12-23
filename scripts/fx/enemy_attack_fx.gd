@@ -220,7 +220,10 @@ static func strike(e: Enemy) -> void:
 	var calm := BossElementFx.calm(e, fx, d)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := null if calm and fx.element_set().calm_no_impact.has(d.move_name) else BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
-	if CommanderBasic.is_basic(d) or (s == null and i == null and not BossElementFx.on(fx)):  # 평타는 몸동작만. 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
+	if CommanderBasic.is_basic(d):  # 평타는 제 그림 없이 엔진이 그리는 가는 한 획만 (CommanderBasicFx, 12-23)
+		CommanderBasicFx.strike(e, d)
+		return
+	if s == null and i == null and not BossElementFx.on(fx):  # 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
 		return
 	var origin := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	if d.kind == K.CONE or d.kind == K.SHOCKWAVE:

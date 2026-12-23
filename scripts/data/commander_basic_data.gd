@@ -7,6 +7,9 @@ extends Resource
 ## 끄면 이 대장은 예전처럼 기술만 (아래 광폭 값도 모두 안 건다).
 @export var enabled: bool = true
 
+## 평타 칼질이 닿을 때 그리는 한 획 (CommanderBasicFx, 12-23): 그림 없이 엔진이 그림. 비면 몸동작만.
+@export var flow: FlowRibbonData
+
 @export_group("칼질")
 ## 번갈아 쓰는 칼질 (EnemyAttackData, 피해는 damage_by_level이 덮는다). 큰 한 방 문턱(BigHitData.min_damage) 아래여야 숨죽임을 안 부른다.
 @export var swings: Array[EnemyAttackData] = []

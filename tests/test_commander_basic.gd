@@ -326,3 +326,24 @@ func test_oshiwake_basic_row() -> void:
 	assert_int(d.frenzy_swings).is_equal(0)
 	var l := load("res://data/live3d/silla_relief_chief.tres") as Live3DHeroData
 	assert_bool(l != null and l.clip(String(s.live_anim)).has("strike_i")).is_true()
+
+
+## 평타 그래픽 쓸기 (12-23 메인): 그림 없이, 기술 쓸기(소다)보다 가늘고(폭 0.5배 이하), 총 0.25초 안에 마름. 두 대장 모두 자료가 있다.
+func test_basic_flow_thin_and_short() -> void:
+	var soda := load("res://data/vfx/flow/soda_sweep.tres") as FlowRibbonData
+	for id: StringName in [&"noryang_shimazu", &"silla_relief_chief"]:
+		var f := CommanderBasic.table().row(id).flow
+		assert_object(f).override_failure_message(String(id)).is_not_null()
+		assert_float(f.life()).is_less_equal(0.25 + 0.001)
+		assert_float(f.thick).is_less_equal(soda.thick * 0.5)
+		assert_object(f.palette).is_not_null()
+
+
+## 곧은 줄 쓸기(내려베기): 몸 쪽 끝 0, 바깥 끝 = 판정 길이, 두께는 폭의 몫.
+func test_flow_line_runs_along_the_lane() -> void:
+	var fx: FlowLineFx = auto_free(FlowLineFx.line(self, CommanderBasic.table().row(&"noryang_shimazu").flow, Vector2.ZERO, Vector2.RIGHT, 260.0, 100.0))
+	assert_object(fx).is_not_null()
+	assert_vector(fx.at(0.0, 0.5)).is_equal_approx(Vector2(0, 0), Vector2(0.01, 0.01))
+	assert_vector(fx.at(1.0, 0.5)).is_equal_approx(Vector2(260, 0), Vector2(0.01, 0.01))
+	assert_float(fx.at(1.0, 1.0).y).is_greater(0.0)
+	assert_float(fx.at(1.0, 1.0).y).is_less_equal(40.0)

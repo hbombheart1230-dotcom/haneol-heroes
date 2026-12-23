@@ -1,7 +1,7 @@
 extends SceneTree
 ## 대장 평타 칼붓 gif (12-23): 시마즈·오시와케 앞에 순신이 무적으로 서 있고 적장이 기술과 평타를 쓴다 (싸움 크기).
 ## 프레임 <출력>/f_000.png… + times.txt ("<ms> <공격 이름>" — 그 칸에 새로 시작한 적장 공격, 평타는 앞에 *).
-## godot --path . --resolution 330x587 -s res://tools/shots/commander_basic_gif.gd -- <출력 폴더> [shimazu|oshiwake] [초] [난이도 0~2]
+## godot --path . --resolution 330x587 --fixed-fps 60 -s res://tools/shots/commander_basic_gif.gd -- <출력 폴더> [shimazu|oshiwake] [초] [난이도 0~2]
 
 const BOSSES := {
 	"shimazu": ["noryang_1598", "res://data/enemies/noryang_shimazu.tres"],
@@ -17,7 +17,7 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0] if a.size() > 0 else "user://commander_basic_gif"
 	var who: String = a[1] if a.size() > 1 else "shimazu"
-	var secs := float(a[2]) if a.size() > 2 else 14.0
+	var secs := float(a[2]) if a.size() > 2 else 8.0
 	var mode := int(a[3]) if a.size() > 3 else 0
 	var cfg: Array = BOSSES[who]
 	DirAccess.make_dir_recursive_absolute(out)
@@ -31,6 +31,8 @@ func _run() -> void:
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(99999.0)
+	player.get_node("AutoAttack").set_physics_process(false)  # 영웅은 치지 않고 서 있는다 (순신 획과 안 섞이게, 12-23)
+	player.get_node("SkillCaster").set_physics_process(false)
 	sp.active = false
 	for c in sp.get_children():
 		if c is Enemy:
@@ -69,7 +71,7 @@ func _run() -> void:
 		last = name
 		FxLayer.numbers_hidden = false
 		await RenderingServer.frame_post_draw
-		if n % 2 == 0 or tag != "":
+		if true:  # 매 칸 (--fixed-fps 60이면 영상이 60fps)
 			shots.append(root.get_texture().get_image())
 			lines.append("%d %s" % [now, tag])
 		n += 1

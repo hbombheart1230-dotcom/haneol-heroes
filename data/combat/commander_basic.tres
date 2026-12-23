@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://scripts/data/commander_basic_table.gd" id="1_t"]
 [ext_resource type="Script" path="res://scripts/data/commander_basic_data.gd" id="2_d"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="3_a"]
+[ext_resource type="Resource" path="res://data/vfx/flow/shimazu_basic.tres" id="f_sh"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_basic.tres" id="f_os"]
 
 [sub_resource type="Resource" id="Sh_slash"]
 script = ExtResource("3_a")
@@ -63,6 +65,7 @@ resource_name = "basic_slash"
 [sub_resource type="Resource" id="Oshiwake"]
 script = ExtResource("2_d")
 frenzy_swings = 0
+flow = ExtResource("f_os")
 swings = Array[ExtResource("3_a")]([SubResource("Os_slash")])
 
 [sub_resource type="Resource" id="Shimazu"]
@@ -73,6 +76,7 @@ frenzy_strike_cap = 10
 frenzy_swings = 0
 frenzy_move = 1.75
 frenzy_catchup = true
+flow = ExtResource("f_sh")
 swings = Array[ExtResource("3_a")]([SubResource("Sh_slash"), SubResource("Sh_cut")])
 
 [resource]
