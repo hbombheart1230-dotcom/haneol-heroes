@@ -11,7 +11,6 @@ static var _marks := {}
 ## 예고 시작 (EnemyAttackFx.windup): 칼끝 붓 띠를 붙여 둔다 (휘두르는 구간에만 그림).
 static func windup(e: Enemy) -> void:
 	EnemyBladeTrail.ensure(e)
-	FlowRibbonFx.noise()  # 결 잡음을 치기 전에 만들어 둔다 (한 번)
 
 
 ## 예고 기운: 새로이고 원소에 모여드는 바람 줄이 있으면 몸 둘레에 긋고 true (부르는 쪽은 벌의 예고 그림을 뺀다).

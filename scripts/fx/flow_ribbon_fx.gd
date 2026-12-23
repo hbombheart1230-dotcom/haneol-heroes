@@ -6,28 +6,12 @@ extends Node2D
 const SHADER := preload("res://shaders/flow_ribbon.gdshader")
 const SEGS := 40
 
-static var _noise: NoiseTexture2D
-
 var data: FlowRibbonData
 var _r := 100.0
 var _half := 1.0
 var _side := 1.0
 var _w := 60.0
 var _t := 0.0
-
-
-## 결 잡음 (엔진 기본). 딴 실에서 만들어지니 예고 때 미리 부른다 (BossElementFx.windup).
-static func noise() -> NoiseTexture2D:
-	if _noise == null:
-		var f := FastNoiseLite.new()
-		f.frequency = 0.036
-		f.fractal_octaves = 2
-		_noise = NoiseTexture2D.new()
-		_noise.width = 256
-		_noise.height = 256
-		_noise.seamless = true
-		_noise.noise = f
-	return _noise
 
 
 ## 부채꼴 (EnemyAttackData CONE): origin = 몸, aim = 겨눈 쪽, side = 쓸고 가는 쪽(±1).
@@ -43,7 +27,7 @@ static func cone(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2,
 	fx.rotation = aim.angle()
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
-	m.set_shader_parameter("noise_tex", noise())
+	m.set_shader_parameter("noise_tex", InkNoise.texture())  # 판 시작에 만든 공용 잡음 (새로 만들면 S20이 첫 공격에 멈칫)
 	m.set_shader_parameter("aspect", radius * fx._half * 2.0 / fx._w)
 	m.set_shader_parameter("seed", VfxRng.f())
 	for k: String in ["core", "body", "deep", "ash", "ink"]:

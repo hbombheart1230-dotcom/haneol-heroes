@@ -27,7 +27,7 @@ void vertex() {
 }
 
 float n(vec2 p) {
-	return texture(noise_tex, p).r;
+	return texture(noise_tex, p * 1.8).r;  // 공용 잡음(InkNoise)은 결이 굵어 1.8배로 읽는다
 }
 
 void fragment() {
