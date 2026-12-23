@@ -178,7 +178,7 @@ extends Resource
 @export var flag: BossFlagData
 ## 군기 멀리 여럿 (12-17 사용자 "깃발은 그냥 녹아버려 … 멀리 여러개 둬서 골치아프게", 시험판 스위치, BossFlagFar):
 ## far_px > 0이면 군기 꽂기가 영웅 발밑 대신 전장 가운데 둘레 far_px에 flag_count개를 고르게 (우두머리 반대쪽부터) 꽂고,
-## 군기 체력 × flag_hp_mult. 살아 있는 군기가 하나라도 있으면 막는 상태 (note_plant 그대로). 0이면 끔 (지금).
+## 군기 체력 × flag_hp_mult (1 아래면 무르게, 0 이하는 그대로). 살아 있는 군기가 하나라도 있으면 막는 상태 (note_plant 그대로). far_px 0이면 끔.
 @export var flag_far_px: float = 0.0
 @export var flag_count: int = 3
 @export var flag_hp_mult: float = 1.0
@@ -195,7 +195,7 @@ extends Resource
 @export var swing_through: bool = true
 
 @export_group("기세 (12-11 무력화 중심 '가')")
-## 큰 수(BigHit.is_big, 필살 사슬 밖)를 아슬하게 피한 수가 이만큼 차면 '기세를 꺾었다' + 그로기 (BossMomentum). 0이면 끔.
+## 큰 수(BigHit.is_big, 필살 사슬 밖)를 아슬하게 피한 수가 이만큼 차면 짧은 휘청 (BossMomentum, 12-23: 그로기·금빛 글은 필살의 답으로만). 0이면 끔.
 ## 아슬하게 = 친 결과가 회피(EVADED: 칠 때 칼 안에서 내닫기 무적 / 칼 안에서 막 빠져나감)이고 내닫기가 칠 때 앞 read_window초 안에 시작.
 @export var momentum_stacks: int = 3
 
