@@ -39,7 +39,7 @@ func _pose() -> String:
 	if _boss.sprite == null or not _boss.sprite.visible or BossBigBeat.active(_boss):
 		return ""
 	var st: int = _boss.attack.state if _boss.attack else 0
-	if st == EnemyAttack.State.WINDUP or st == EnemyAttack.State.RECOVERY:
+	if st == EnemyAttack.State.WINDUP or st == EnemyAttack.State.RECOVER:
 		return "swing"
 	return "walk" if _boss.velocity.length() > 40.0 else "stand"
 
