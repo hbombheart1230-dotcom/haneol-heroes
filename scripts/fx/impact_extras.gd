@@ -68,7 +68,7 @@ static func on_hit(ctx: SkillContext, en: Node2D) -> void:
 	if now - _win_at > int(d.hit_window * 1000.0):
 		_win_at = now
 		_win_n = 0
-	var dir := (en.global_position - ctx.player.global_position).normalized()
+	var dir := (en.global_position - ctx.from_pos()).normalized()
 	var world := ctx.world if ctx.world else ctx.player.get_parent()
 	if _win_n < d.hit_max_per_window and d.part_tex:
 		_win_n += 1

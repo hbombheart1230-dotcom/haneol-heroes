@@ -56,7 +56,7 @@ static func maybe(ctx: Object, en: Enemy, amount: int, p: Player, d: EnemyFlingD
 	var k := _weight(en)
 	if k < 0.3:  # 무거운 졸병은 안 날아간다
 		return false
-	var dir := en.global_position - p.global_position
+	var dir: Vector2 = en.global_position - ((ctx as SkillContext).from_pos() if ctx is SkillContext and (ctx as SkillContext).player else p.global_position)
 	dir = dir.normalized() if dir.length_squared() > 0.01 else p.facing
 	_last = now
 	if ctx:
