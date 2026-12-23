@@ -185,6 +185,8 @@ func test_other_hits_keep_the_plain_flinch() -> void:
 	assert_int(HeroBlow.small_style(null, &"mark", false)).is_equal(HeroBlow.Style.PLAIN)
 	var e := _boss(Vector2(0, -100), EnemyAttackData.Kind.CONE, 8, Vector2.DOWN, 1)
 	assert_int(HeroBlow.small_style(e, &"arrow", false)).is_equal(HeroBlow.Style.PLAIN)
+	e.attack.data.hurt_style = HeroBlow.Style.SLAM  # 자료가 정하면 그것 (시마즈 내려베기: 띠 모양이지만 위에서)
+	assert_int(HeroBlow.small_style(e, &"attack", false)).is_equal(HeroBlow.Style.SLAM)
 	e.data.is_boss = false
 	assert_int(HeroBlow.small_style(e, &"attack", false)).is_equal(HeroBlow.Style.PLAIN)  # 졸병은 예전 그대로
 

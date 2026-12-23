@@ -196,6 +196,8 @@ enum LeapStyle { JUMP, BURROW }
 @export var push_distance: float = 0.0
 ## 맞은 영웅을 날리나·띄우나 (HeroKnockData.Knock 번호): 규칙대로(우두머리 큰 한 방, 종류별) / 없음 / 날아감 / 뜸 / 화면 끝 / 내려찍힘(눌려 눕기) / 밀려남(찔려 뒤로).
 @export_enum("규칙대로", "없음", "날아감", "뜸", "화면 끝", "내려찍힘", "밀려남") var hero_knock: int = 0
+## 큰 한 방이 아닐 때 맞은 영웅의 작은 몸짓 (HeroBlow.Style 번호, 그림만): 규칙대로(종류별) / 쓸기 / 찌르기 / 내려찍기 / 솟구침. 띠 모양이지만 내려베는 칼처럼 종류와 동작이 다를 때.
+@export_enum("규칙대로", "쓸기", "찌르기", "내려찍기", "솟구침") var hurt_style: int = 0
 ## 타격 순간 예고 자리(target_point)에 남는 느리게 장판 (끈끈이 침, GroundPatch). 비면 없음.
 @export var patch: GroundPatchData
 ## 0보다 크면 장판을 한 자리 대신 줄(돌진·찌르기) 길이를 따라 이만큼 나눠 깐다 (시마즈 돌진 뒤 불판자 자국, 12-14). 상한은 patch.cap.
