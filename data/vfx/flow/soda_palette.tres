@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 소다 화약: 하얀 심 → 노랑 → 주황 → 갈색 끝, 연기는 잿빛 (기본값 그대로).
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")

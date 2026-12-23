@@ -31,9 +31,9 @@ func test_draws_then_holds_then_burns() -> void:
 
 
 func test_no_picture_file() -> void:
-	for p in SODA.get_property_list():
+	for p in SODA.palette.get_property_list() + SODA.get_property_list():
 		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
-			assert_bool(SODA.get(p["name"]) is Texture2D).is_false()
+			assert_str(String(p["class_name"])).is_not_equal("Texture2D")
 	var names: Array = FlowRibbonFx.SHADER.get_shader_uniform_list().map(func(u: Dictionary) -> String: return String(u["name"]))
 	assert_array(names).contains(["head", "burn", "flow", "noise_tex"])  # 읽히는 셰이더
 	assert_object((_fx().material as ShaderMaterial).get_shader_parameter("noise_tex")).is_same(InkNoise.texture())  # 새 잡음을 안 만든다

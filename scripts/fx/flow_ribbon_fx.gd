@@ -16,7 +16,7 @@ var _t := 0.0
 
 ## 부채꼴 (EnemyAttackData CONE): origin = 몸, aim = 겨눈 쪽, side = 쓸고 가는 쪽(±1).
 static func cone(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float) -> FlowRibbonFx:
-	if parent == null or d == null or radius <= 1.0:
+	if parent == null or d == null or d.palette == null or radius <= 1.0:
 		return null
 	var fx := FlowRibbonFx.new()
 	fx.data = d
@@ -25,13 +25,8 @@ static func cone(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2,
 	fx._side = side
 	fx._w = minf(radius * d.thick, d.thick_max)
 	fx.rotation = aim.angle()
-	var m := ShaderMaterial.new()
-	m.shader = SHADER
-	m.set_shader_parameter("noise_tex", InkNoise.texture())  # 판 시작에 만든 공용 잡음 (새로 만들면 S20이 첫 공격에 멈칫)
+	var m := d.palette.material(SHADER)
 	m.set_shader_parameter("aspect", radius * fx._half * 2.0 / fx._w)
-	m.set_shader_parameter("seed", VfxRng.f())
-	for k: String in ["core", "body", "deep", "ash", "ink"]:
-		m.set_shader_parameter(k + "_col", d.get(k))
 	for k: String in ["hair_k", "tongue_k", "gap_k", "ink_k", "glow_k"]:
 		m.set_shader_parameter(k, d.get(k))
 	fx.material = m

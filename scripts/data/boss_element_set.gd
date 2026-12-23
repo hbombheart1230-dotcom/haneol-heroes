@@ -44,6 +44,9 @@ extends Resource
 ## 그림은 그대로 (사용자 12-21 '그림은 그대로 두고 효과만 사임당식'): 원소 획(gather·cone·ring)이 지금 그림을 빼지 않고 그 위에 더해지며,
 ## art_swap의 결만 옮기는 본(그림 없음)은 예고 그림에도 쓴다. false = 와키·구루시마처럼 획이 그림을 갈아 끼움.
 @export var keep_art := false
+@export_group("그래픽 터짐 (12-23)")
+## 기술(move_name, 비었으면 resource_name) → FlowBurstData: 이 기술은 맞닿음 그림·원소 획·바닥 자국 대신 엔진이 그리는 터짐만.
+@export var bursts: Dictionary = {}
 @export_group("덜어 내기 (12-23 사용자 '허접한 건 과감히 잘라')")
 ## 원소 획을 안 긋는 기술 (move_name, 비었으면 resource_name): 제 그림이 이미 맞는 자리를 보여 주는데 그 위에 겹치던 획.
 @export var no_stroke: PackedStringArray = PackedStringArray()

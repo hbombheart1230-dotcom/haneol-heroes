@@ -3,12 +3,7 @@ extends Resource
 ## 그림 없이 엔진이 그리는 쓸기 한 벌 (12-23, FlowRibbonFx + shaders/flow_ribbon). 원소마다 이 자료만 새로 만든다 (물·눈·흙·독).
 
 @export_group("색")
-@export var core: Color = Color(1, 0.89, 0.63)
-@export var body: Color = Color(0.92, 0.38, 0.1)
-@export var deep: Color = Color(0.66, 0.2, 0.03)
-## 삭으며 남는 빛 (불 = 재, 물 = 거품, 눈 = 흰 가루).
-@export var ash: Color = Color(0.56, 0.54, 0.525)
-@export var ink: Color = Color(0.18, 0.15, 0.14)
+@export var palette: FlowPaletteData
 @export var ink_k: float = 0.85
 @export var glow_k: float = 1.0
 @export_group("시간 (초)")

@@ -72,6 +72,16 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 	return false
 
 
+## 이 기술이 그래픽 터짐(BossElementSet.bursts)을 쓰면 그리고 true — 부르는 쪽은 다른 그림을 그리지 않는다. 쏠리는 쪽 = 던져진 쪽.
+static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
+	var f := Feedback.instance
+	if not on(fx) or f == null or f.fx == null or not fx.element_set().bursts.has(move_id(d)):
+		return false
+	var at := e.attack.target_point if d.kind == EnemyAttackData.Kind.SLAM and not EnemyAttackFx.lands_on_self(d) else e.global_position
+	var aim := at - e.global_position
+	return FlowBurstFx.play(f.fx, fx.element_set().bursts[move_id(d)], at, aim if aim.length() > 1.0 else Vector2.DOWN, d.radius) != null
+
+
 ## 덜어 내기 목록에서 찾는 이름 (move_name, 비었으면 resource_name).
 static func move_id(d: EnemyAttackData) -> String:
 	return d.move_name if d.move_name != "" else String(d.resource_name)
