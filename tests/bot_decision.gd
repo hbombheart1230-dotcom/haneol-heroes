@@ -33,10 +33,16 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		p.set_move_input(Vector2.ZERO)
 		BotMetrics.walk_step(false, p)
 		return true
-	var hz := BotFloorSee.tick(bot, boss, now) if BotHands.b("dodge") else false  # 예고를 안 보는 손은 무대 장치·장판·광폭 고리도 안 비킨다 (astra 3차: 진짜 바닥)
-	var act := ""
-	if not hz and not p.is_dashing():
-		act = _dodge(bot, seen, now)
+	# 9판: 굳은 필살 범위(새 모양)에서 살 곳으로 나가는 것이 먼저 — 고리·장판보다 (맞으면 가장 크다). 그 틱은 바닥 판단을 쉰다.
+	var act := BotPilsalOut.tick(bot, boss, now) if BotHands.b("dodge") and not p.is_dashing() else ""
+	var hz := false
+	if act != "":
+		BotFloorSee.keep_out = false
+		BotFloorSee.moving = false
+	elif BotHands.b("dodge"):
+		hz = BotFloorSee.tick(bot, boss, now)  # 예고를 안 보는 손은 무대 장치·장판·광폭 고리도 안 비킨다 (astra 3차: 진짜 바닥)
+	if act == "" and not hz and not p.is_dashing():
+		act = _dodge(bot, BotPilsalOut.keep(seen, boss), now)
 	var target: Enemy = boss if boss else bot._nearest(list)
 	var ans := BotAnswer.tick(boss, p, now, act == "" and not hz) if boss else null  # 답 물체·군기 (아는 손만, 피할 일이 없을 때만 움직임)
 	if act == "" and not hz:

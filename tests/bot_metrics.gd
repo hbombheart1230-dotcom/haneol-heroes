@@ -260,6 +260,7 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["groggy"] = BotGroggyLog.report(not (is_instance_valid(_boss) and _boss.health and not _boss.health.is_dead()))
 	d["floor_see"] = BotFloorSee.c
 	d["ring_leave"] = BotRingLeave.c
+	d["pilsal_out"] = BotPilsalOut.c
 	d["by_attack"] = _att
 	d["seq"] = _seq
 	return "[bot] %s seed %d: bot=%s parts=%s start=%s build=%s | %s" % [label, game_seed, BotHands.NAME, BotHands.parts(), start, build, JSON.stringify(d)]

@@ -15,7 +15,7 @@ extends RefCounted
 ## 12-23 메인 결정: 세 번 돌려도 미리 적은 기대(소다 human 바닥 피해 10 이하)에 못 미쳐 기본은 끈다 = '봇 2판 + 바닥 셈' (ver=2). HH_BOT_FLOOR=1에서만 켠다 (ver=3).
 ## 광폭 고리 피해는 봇이 실제 사람보다 많이 맞는 '알려진 부풀림'으로 표에 적는다 (문서 18절).
 static var ON: bool = OS.get_environment("HH_BOT_FLOOR") == "1"
-static var VER: int = 8 if ON else 7  # 7 = 6 + 광폭 고리를 사람처럼 비킴 (BotRingLeave: human·reader·dashsave·good, 12-23), 8 = 7 + 바닥 눈 (HH_BOT_FLOOR=1). 6 = 5 + astra 3차 (답 물체·군기로 걷는 동안 내닫아 치기 없음 — 아는 손만 달라짐). 5 = astra 1차·2차 (걷는 동안만 한 엄지, 읽는 손 1초 뒤 앎). 4 = astra 1차만, 2·3 = 그 앞 봇
+static var VER: int = 10 if ON else 9  # 9 = 7 + 필살의 그려진 범위(빌드 25 새 모양)를 읽고 살 곳으로 나감 (BotPilsalOut, 12-23), 10 = 9 + 바닥 눈. (8 = 7 + 바닥 눈이었다.) 7 = 6 + 광폭 고리를 사람처럼 비킴 (BotRingLeave: human·reader·dashsave·good, 12-23), 8 = 7 + 바닥 눈 (HH_BOT_FLOOR=1). 6 = 5 + astra 3차 (답 물체·군기로 걷는 동안 내닫아 치기 없음 — 아는 손만 달라짐). 5 = astra 1차·2차 (걷는 동안만 한 엄지, 읽는 손 1초 뒤 앎). 4 = astra 1차만, 2·3 = 그 앞 봇
 const MARGIN := 25.0  ## 띠에서 이만큼 더 떨어져 선다 [짐작]
 const THROUGH_MIN := 40.0  ## 띠 안쪽 안전한 곳의 반지름이 이보다 작으면 안쪽은 없다고 본다 [짐작]
 
@@ -46,6 +46,7 @@ static func reset() -> void:
 	_ring_on = false
 	_fire_on = false
 	BotRingLeave.reset()
+	BotPilsalOut.reset()
 
 
 ## 매 틱 (BotDecision, 피하는 손만): 바닥 때문에 움직였으면 true.

@@ -123,5 +123,5 @@ func test_adds_outside_the_ring_are_fought() -> void:
 	assert_int(BotRingLeave.pick_spot(PackedVector2Array([Vector2(100, 0), Vector2(350, 0)]), Vector2.ZERO, Vector2(450, 0), safe)).is_equal(-1)  # 고리 안·가장자리 졸개는 외침이 끝난 뒤에
 
 
-func test_version_is_seven() -> void:
-	assert_int(BotFloorSee.VER).is_equal(8 if BotFloorSee.ON else 7)
+func test_version_is_nine() -> void:
+	assert_int(BotFloorSee.VER).is_equal(10 if BotFloorSee.ON else 9)
