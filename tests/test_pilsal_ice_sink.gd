@@ -27,7 +27,7 @@ func test_each_seal_cracks_the_ice_and_the_last_one_drops_him() -> void:
 	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()  # 예전과 같은 순간
 	assert_float(n.fell_at).is_greater_equal(0.0)
 	n._t = n.fell_at + 0.5
-	assert_float(PilsalIceSink.depth(b)).is_greater(60.0)
+	assert_float(PilsalIceSink.depth(b)).is_greater(25.0)
 	n.free()
 	assert_float(PilsalIceSink.depth(b)).is_equal(0.0)  # 남지 않는다
 	_drop()

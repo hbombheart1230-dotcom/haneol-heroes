@@ -1,7 +1,7 @@
 class_name PilsalIceSink
 extends Node2D
 ## 모용희 기꺾의 까닭 (사용자 12-23 '당위성'): 도장이 그의 발밑 얼음을 받치고 있었다. 하나 깰 때마다 발밑에 금이 뻗고, 다 깨면 얼음이 꺼져
-## 허리까지 빠진 채 기꺾 동안 출렁이다, 끝나면 솟구쳐 나온다. 판정·시간은 그대로 (그림만). 모두 붓 획 — 새 그림 없음.
+## (기꺾 자세가 이미 웅크림) 허리까지 빠진 채 기꺾 동안 출렁이다, 끝나면 솟구쳐 나온다. 판정·시간은 그대로 (그림만). 모두 붓 획 — 새 그림 없음.
 ## 빠짐 = 몸 그림을 내리고(depth, EnemySprite) 물 높이 아래를 안 그린다(enemy_live 셰이더 water_uv). 물은 몸 뒤 칸, 깨진 얼음 가장자리는 몸 앞.
 
 const META := &"pilsal_ice_sink"
@@ -9,12 +9,13 @@ const DROP := 0.26  # 꺼지는 초
 const RISE := 0.4
 const CRACK_ON := 0.16  # 금 한 벌이 뻗는 초
 const RAYS := 5
+const SHARDS: Array[Vector3] = [Vector3(-0.2, 34, 0.9), Vector3(0.55, 20, 1.6), Vector3(1.75, 14, -1.2), Vector3(2.45, 27, -1.5), Vector3(3.3, 40, -0.7)]
 const INK := Color(0.05, 0.08, 0.12)
 const WATER := Color(0.06, 0.13, 0.19)
 const ICE := Color(0.9, 0.97, 1.0)
 
 var boss: WeakRef
-var frac := 0.34  # 빠지는 깊이 (그림 키의 몫)
+var frac := 0.16  # 빠지는 깊이 (그림 키의 몫)
 var stages: Array[float] = []  # 금 벌마다 시작한 때
 var fell_at := -1.0
 var rose_at := -1.0
@@ -189,7 +190,7 @@ func _draw_back() -> void:
 	if fell_at < 0.0 or k <= 0.0:
 		last_calls = _back_ink.flush(_back)
 		return
-	var wide := r * 2.1 * k
+	var wide := r * 1.75 * k
 	for i in 7:  # 물: 가로로 쓸어 놓은 짙은 획 (위아래는 짧고 가운데가 길다)
 		var v := lerpf(-1.0, 1.0, float(i) / 6.0)
 		var half := wide * sqrt(maxf(1.0 - v * v * 0.8, 0.0))
@@ -209,18 +210,21 @@ func _draw() -> void:
 		return
 	var c := e.global_position + Vector2(0, 4.0)
 	var r := e.body_radius * e.size_mult
-	for i in 3:  # 허리 둘레 물결
-		var y := 3.0 + 11.0 * i
-		var half := r * (1.05 + 0.28 * i) * k
-		var sway := 6.0 * sin(_t * 4.0 + i * 2.0)
-		_front_ink.along(InkPaint.STROKE, c + Vector2(-half + sway, y), c + Vector2(half + sway, y + 2.0), 12.0 - 2.0 * i, Color(WATER.lightened(0.12 * i), 0.95 * k))
-		_front_ink.along(InkPaint.STROKE, c + Vector2(-half * 0.7 + sway, y - 3.0), c + Vector2(half * 0.55 + sway, y - 2.0), 4.0, Color(ICE, 0.75 * k))
-	for i in 7:  # 깨진 얼음 가장자리: 바깥으로 들린 짧은 획
-		var a := lerpf(-0.15, PI + 0.15, float(i) / 6.0)
-		var at := c + Vector2(cos(a), sin(a) * 0.42) * r * 2.0
-		var up := Vector2(cos(a) * 0.55, -1.0).normalized() * (20.0 + 9.0 * float((i * 5) % 3)) * k
-		_front_ink.along(InkPaint.STROKE, at + Vector2(0, 6.0), at + up, 15.0, Color(INK, 0.8 * k))
-		_front_ink.along(InkPaint.STROKE, at + Vector2(0, 4.0), at + up * 0.92, 9.0, Color(ICE, k))
+	for i in 2:  # 몸을 감싸고 퍼지는 물결: 앞쪽 반 바퀴를 끊긴 붓 획으로
+		var grow := fposmod(_t * 0.7 + 0.5 * i, 1.0)
+		var rx := r * lerpf(0.95, 1.6, grow) * k
+		for h in 5:
+			if (h + i) % 3 == 2:
+				continue  # 끊긴 데
+			var a0 := lerpf(0.12, PI - 0.12, h / 5.0)
+			var from := c + Vector2(cos(a0) * rx, sin(a0) * rx * 0.36)
+			var to := c + Vector2(cos(a0 + 0.62) * rx, sin(a0 + 0.62) * rx * 0.36)
+			_front_ink.along(InkPaint.STROKE, from, to, 6.0, Color(ICE, 0.7 * k * (1.0 - grow)), 0.1)
+	for s: Vector3 in SHARDS:  # 들린 얼음 조각: 고르지 않게 다섯 (x 각, y 길이, z 기울기)
+		var at := c + Vector2(cos(s.x), sin(s.x) * 0.42) * r * 1.65
+		var up := Vector2(s.z, -1.0).normalized() * s.y * k
+		_front_ink.along(InkPaint.BAR_FILL, at + Vector2(0, 5.0), at + up, 21.0, Color(INK, 0.85 * k))
+		_front_ink.along(InkPaint.BAR_FILL, at + Vector2(0, 3.0), at + up * 0.9, 14.0, Color(ICE.darkened(0.12), k))
 	_splash(c, r, _t - fell_at - DROP * 0.6)
 	if rose_at >= 0.0:
 		_splash(c, r * 0.8, _t - rose_at)
