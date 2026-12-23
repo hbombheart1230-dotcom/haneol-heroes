@@ -306,9 +306,10 @@ func _draw_dash_pips(cv: CanvasItem) -> void:
 func _draw_touch_debug(c: CanvasItem) -> void:
 	var t := controller.touch_input
 	if t.is_active():
-		c.draw_arc(t.get_anchor(), t.full_speed_radius, 0, TAU, 32, Color(Ink.INK, 0.12), 2.0)
-		c.draw_circle(t.get_anchor(), 6, Color(Ink.INK, 0.25))
-		c.draw_circle(t.get_current(), 10, Color(Ink.INK, 0.3))
+		var u := controller.touch_unit  # 손가락 px로 되돌림
+		c.draw_arc(t.get_anchor() * u, t.full_speed_radius * u, 0, TAU, 32, Color(Ink.INK, 0.12), 2.0)
+		c.draw_circle(t.get_anchor() * u, 6, Color(Ink.INK, 0.25))
+		c.draw_circle(t.get_current() * u, 10, Color(Ink.INK, 0.3))
 	var font := get_theme_default_font()
 	var enemies := get_tree().get_nodes_in_group(Enemy.GROUP).size()
 	var info := "초당 %d장 · 적 %d" % [Engine.get_frames_per_second(), enemies]

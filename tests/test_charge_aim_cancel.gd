@@ -176,20 +176,33 @@ func test_real_release_during_the_wait_casts_once_now() -> void:
 		assert_int(r.casts.size()).override_failure_message("%s casts %s" % [id, r.casts]).is_equal(1)
 
 
-## 기다리는 동안 새로 누르면 옛 기다림은 버린다: 옛 타이머가 새 누름을 풀지 않는다.
-func test_new_press_during_the_wait_drops_the_old_release() -> void:
+## 기다리는 동안 새로 누르면 모은 기술은 그 순간 손 떼기처럼 한 번 나간다 (터치 취소 = 손 떼기, 사용자 11-30; 12-23 바꿈: 예전 시험은
+## '버린다'였는데 모은 기술이 통째로 사라졌다). 옛 타이머는 끝나므로 새 누름을 풀지 않고, 새 누름은 새로 모은다.
+func test_new_press_during_the_wait_fires_the_old_release_now() -> void:
 	for id in HEROES:
 		r.setup(id)
 		_hold_to_charge()
 		r.cancel_touch(AT)
-		r.frame(null)
+		for i in 6:  # 0.1초
+			r.frame(null)
+		assert_array(r.casts).is_empty()
 		r.touch(AT, true)  # 같은 index로 새 누름
+		assert_int(r.casts.count(SkillCaster.Slot.CHARGE)).override_failure_message(id).is_equal(1)
 		for i in 60:  # 모으기 시작 + 첫 마디 (12-08)
 			r.frame(null)
-		assert_array(r.casts).override_failure_message("%s: old wait fired" % id).is_empty()
+		assert_int(r.casts.count(SkillCaster.Slot.CHARGE)).override_failure_message("%s: old wait fired again" % id).is_equal(1)
 		assert_bool(r.caster.is_gesture_charging()).override_failure_message("%s: new press should charge" % id).is_true()
-		r.touch(AT, false)
-		assert_int(r.casts.count(SkillCaster.Slot.CHARGE)).is_equal(1)  # 새 모으기만 한 번
+
+
+## 앱 전환(포커스 잃음) 뒤의 새 누름은 버린 모으기를 되살리지 않는다.
+func test_press_after_focus_loss_does_not_fire_the_dropped_charge() -> void:
+	r.setup(HEROES[0])
+	_hold_to_charge()
+	r.cancel_touch(AT)
+	r.ctrl._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	r.ctrl._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	r.touch(AT, true)
+	assert_array(r.casts).is_empty()
 
 
 ## 예전 결정(2026-11-24)으로 되돌리는 값 charge_flick_dashes = true: 세게 튕기면 모으기를 버리고 내닫는다.
