@@ -14,7 +14,10 @@ const FEET := 0.36
 const REF_H := 245.0
 ## 몸 키가 기준의 이 배(시작, 다 됨)면 거인: 들쭉날쭉한 봉우리에 칸도 더 넓고 높게, 더 빠르게.
 const GIANT := Vector2(1.35, 1.7)
-const GIANT_SIZE := Vector2(2.1, 1.6)
+const GIANT_SIZE := Vector2(2.1, 1.3)
+## 거인 진하기 ×, 무적이 풀린 뒤 남는 키: 화면 절반을 덮어 불바닥·예고가 묻히지 않게 (메인 12-23).
+const GIANT_STRENGTH := 0.8
+const GIANT_REST := 0.68
 ## 칸 너비는 이 px(세계)를 안 넘는다: 세로 화면 너비가 660쯤이라 양옆 바닥이 남게.
 const MAX_W := 480.0
 const GIANT_FLOW := 1.5
@@ -121,6 +124,8 @@ func _fit() -> void:
 		c.pivot_offset = Vector2(c.size.x * 0.5, c.size.y)
 	for m in _mats:
 		m.set_shader_parameter("jag", g)
+		m.set_shader_parameter("strength", data.strength * lerpf(1.0, GIANT_STRENGTH, g))
+		m.set_shader_parameter("rest", lerpf(data.rest, GIANT_REST, g))
 		m.set_shader_parameter("flow", lerpf(data.flow, GIANT_FLOW, g))
 		m.set_shader_parameter("cells", clampf(pow(b.y / REF_H, 0.6), 0.8, 3.0))
 
