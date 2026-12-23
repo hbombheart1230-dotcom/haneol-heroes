@@ -4,6 +4,7 @@ extends Node2D
 ## 판정(시각)은 hold가, 그림은 노드가 (시뮬에서는 시각만). 자리는 PilsalPayoff.AT (마지막에 부서진 답 물체).
 
 const AT := &"pilsal_fire_run_at"
+const HOT := preload("res://assets/vfx/enemy/element/fire_stroke.png")
 const EMBER := preload("res://assets/vfx/enemy/shimazu/fire/fire_stroke.png")
 const STEPS := 28  # 길 마디
 const COOL := 0.9  # 닿은 뒤 탄 자국이 식는 시간
@@ -14,6 +15,7 @@ var pts := PackedVector2Array()
 var _t := 0.0
 var _ink: Line2D
 var _fire: Line2D
+var _hot: Line2D  # 획 속의 밝은 심 (잉걸 획만으로는 검은 가지처럼 보였음)
 
 
 ## 답 물체를 다 터뜨렸다 (BossPilsalAnswer.tick): 불이 닿을 때까지 true. 이 장면이 없는 답이면 늘 false.
@@ -91,7 +93,11 @@ func _process(delta: float) -> void:
 ## 도화선을 따라 달리는 불 획 하나 (12-23 '덩어리 말고 이어진 선'): 굵은 쪽이 불머리, 꼬리는 통 자리까지 가늘게 이어진다. 먹 획이 밑에 깔린다.
 func _ready() -> void:
 	_ink = _line(InkPaint.STROKE, 62.0, Color(0.03, 0.02, 0.02, 0.85))
-	_fire = _line(EMBER, 78.0, Color.WHITE)
+	_fire = _line(EMBER, 78.0, Color(1.5, 1.25, 1.1))
+	_hot = _line(HOT, 40.0, Color(1.0, 0.72, 0.34))
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_hot.material = add
 
 
 func _line(tex: Texture2D, w: float, col: Color) -> Line2D:
@@ -121,9 +127,11 @@ func _burnt() -> PackedVector2Array:
 func _update() -> void:
 	var line := _burnt()
 	var cool := clampf((_t - time) / COOL, 0.0, 1.0)
-	for l: Line2D in [_ink, _fire]:
+	for l: Line2D in [_ink, _fire, _hot]:
 		l.visible = line.size() >= 2
 		l.points = line
 	_fire.width = 78.0 * (1.0 + 0.07 * sin(_t * 41.0)) * (1.0 - 0.6 * cool)
 	_fire.modulate = Color(1.0, 1.0 - 0.45 * cool, 1.0 - 0.6 * cool, 1.0 - cool)
 	_ink.modulate.a = 1.0 - cool
+	_hot.width = 46.0 * (1.0 + 0.16 * sin(_t * 53.0))
+	_hot.modulate.a = clampf(1.0 - cool * 3.0, 0.0, 1.0)  # 심이 먼저 식고 잉걸이 남는다
