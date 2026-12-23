@@ -5,8 +5,8 @@ extends Resource
 ## 붓 (그림·긋는 시간·마르는 시간).
 @export var stroke: ElementStrokeData
 ## 줄마다 반지름 (부채 반지름의 몫, 바깥부터) · 굵기(px) · 그 줄이 늦는 시간(초).
-@export var radii: PackedFloat32Array = PackedFloat32Array([0.88, 0.7, 0.52, 0.35])
-@export var width: float = 46.0
+@export var radii: PackedFloat32Array = PackedFloat32Array([0.88, 0.69, 0.5, 0.32])
+@export var width: float = 66.0
 @export var stagger: float = 0.018
 ## 부채 각의 이 몫을 긋고, 안쪽에서 바깥으로 이만큼(제 반지름의 몫) 비껴 나간다.
 @export var sweep: float = 0.94
