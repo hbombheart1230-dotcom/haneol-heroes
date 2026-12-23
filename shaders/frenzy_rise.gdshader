@@ -45,9 +45,9 @@ void fragment() {
 	float e = (w - abs(x)) / 0.36 + (lick - 0.5) * (2.2 + 2.2 * h) * (1.0 - 0.35 * shell) + (br - 0.5) * 0.9 + 0.35 * shell;  // 0 = 가장자리. lick이 위로 핥는 혀
 	float a = smoothstep(0.0, 0.22, e) * smoothstep(0.0, 0.14, h - 0.13 * x * x + (br - 0.5) * 0.12) * edge;
 	a *= mix(0.5 + 0.35 * shell, 1.0, smoothstep(0.33, 0.47, br + smoothstep(0.1, 0.9, e) * 0.09));  // 마른 붓 결
-	float core = smoothstep(0.35, 1.7, e) * 0.62 + (br - 0.5) * 2.6 + 0.1 * shell + 0.3 * burst;
+	float core = smoothstep(0.35, 1.7, e) * 0.62 + (br - 0.5) * 2.6 + 0.3 * burst;
 	vec3 col = mix(deep_color.rgb, main_color.rgb, smoothstep(0.0, 0.35, core));
-	col = mix(col, light_color.rgb, smoothstep(0.42, 0.9, core));
+	col = mix(col, light_color.rgb, smoothstep(0.5, 0.95, core));
 	col = mix(col, ink.rgb, (1.0 - smoothstep(0.14, 0.38, e)) * ink.a);
 	if (front) {
 		a *= smoothstep(0.5, 0.62, br) * smoothstep(0.62, 0.3, h) * 0.8 * max(shell, burst);

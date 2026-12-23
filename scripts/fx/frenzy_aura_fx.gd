@@ -36,6 +36,7 @@ static func attach(e: Enemy, d: FrenzyAuraData) -> FrenzyAuraFx:
 	n.name = NAME
 	n.enemy = e
 	n.data = d
+	n.z_index = -1  # 다른 적·영웅 모두의 몸 아래 (큰 기운이 뒤에 선 졸병을 가리지 않게)
 	e.add_child(n)
 	e.move_child(n, 0)  # 몸 뒤 (바닥 위)
 	n._build()
