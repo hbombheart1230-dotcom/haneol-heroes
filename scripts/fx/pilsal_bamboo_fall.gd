@@ -31,6 +31,8 @@ var _t := 0.0
 var _ropes: Array[VerletRope] = []
 var _hit := [false, false, false, false]
 var _debt := 0.0
+var last_calls := 0  # 지난 틀 그리기 호출 (시험)
+var _ink := StrokeBatch.new()  # 그림마다 한 번에 (그리기 호출 3)
 var _turns: Array[float] = []
 
 
@@ -150,6 +152,7 @@ func _draw() -> void:
 		if i < _ropes.size():
 			_stem(_ropes[i].points, 30.0 if i == 0 else 26.0, i, fade)
 	_slash()
+	last_calls = _ink.flush(self)
 
 
 ## 비스듬한 한 획: 왼쪽 아래에서 오른쪽 위로 확 그어지고, 잠깐 머물다 가늘어지며 마른다.
@@ -162,26 +165,25 @@ func _slash() -> void:
 	var a := base - half
 	var b := a.lerp(base + half, on)
 	var w := 1.0 - off
-	InkPaint.along(self, InkPaint.STROKE, a, b, 58.0 * w, Color(INK, 0.9 * w))
-	InkPaint.along(self, InkPaint.STROKE, a, b, 26.0 * w, Color(PAPER, w))
+	_ink.along(InkPaint.STROKE, a, b, 58.0 * w, Color(INK, 0.9 * w))
+	_ink.along(InkPaint.STROKE, a, b, 26.0 * w, Color(PAPER, w))
 
 
 ## 대나무 한 줄기 (묵죽): 마디마다 끊어 그은 초록 획 + 먹 밑획 + 마디 먹 점, 끝 쪽에 잎 몇 획.
 func _stem(pts: PackedVector2Array, w: float, seed_i: int, f: float) -> void:
 	var n := pts.size() - 1
 	for i in n:
-		InkPaint.along(self, InkPaint.STREAK, pts[i] + Vector2(5, 9), pts[i + 1] + Vector2(5, 9), w * 1.4, Color(0, 0, 0, 0.26 * f), 0.05)
+		_ink.along(InkPaint.STREAK, pts[i] + Vector2(5, 9), pts[i + 1] + Vector2(5, 9), w * 1.4, Color(0, 0, 0, 0.26 * f), 0.05)
 	for i in n:
 		var a := pts[i]
 		var b := pts[i + 1]
 		var l := a.distance_to(b)
 		var thin := w * (1.0 - 0.5 * float(i) / n)
-		draw_set_transform(a, (b - a).angle(), Vector2.ONE)
-		draw_texture_rect(InkPaint.BAR_FILL, Rect2(0, -thin * 0.72, l * 0.985, thin * 1.44), false, Color(INK, f))
-		draw_texture_rect(InkPaint.BAR_FILL, Rect2(1.5, -thin * 0.46, l * 0.985 - 3.0, thin * 0.86), false, Color(GREEN.lightened(0.06 * (i % 2)), f))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var ang := (b - a).angle()
+		_ink.rect(InkPaint.BAR_FILL, a, ang, Rect2(0, -thin * 0.72, l * 0.985, thin * 1.44), Color(INK, f))
+		_ink.rect(InkPaint.BAR_FILL, a, ang, Rect2(1.5, -thin * 0.46, l * 0.985 - 3.0, thin * 0.86), Color(GREEN.lightened(0.06 * (i % 2)), f))
 		var out := (b - a).orthogonal().normalized() * thin * 0.95
-		InkPaint.along(self, InkPaint.STROKE, b - out, b + out, 5.0, Color(INK, f))
+		_ink.along(InkPaint.STROKE, b - out, b + out, 5.0, Color(INK, f))
 	for i in 5:  # 잎: 끝 쪽 마디에서 뻗는 짧은 획
 		var u := (0.62 + 0.09 * i) * n
 		var k := mini(int(u), n - 1)
@@ -189,5 +191,5 @@ func _stem(pts: PackedVector2Array, w: float, seed_i: int, f: float) -> void:
 		var at := pts[k].lerp(pts[k + 1], u - k)
 		var side := 1.0 if (i + seed_i) % 2 == 0 else -1.0
 		var leaf := dir.rotated(side * (0.55 + 0.12 * i)) * (54.0 - 5.0 * i)
-		InkPaint.along(self, InkPaint.STROKE, at, at + leaf, 15.0, Color(INK, 0.9 * f))
-		InkPaint.along(self, InkPaint.STROKE, at + leaf * 0.08, at + leaf * 0.92, 8.0, Color(GREEN, f))
+		_ink.along(InkPaint.STROKE, at, at + leaf, 15.0, Color(INK, 0.9 * f))
+		_ink.along(InkPaint.STROKE, at + leaf * 0.08, at + leaf * 0.92, 8.0, Color(GREEN, f))
