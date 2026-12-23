@@ -24,7 +24,7 @@ const OWN := {
 ## 벌의 hero_mark는 대장마다 하나라서 표시마다 제 그림을 단다 (모든 단계에 보임 — 영웅급만으로 묶으려면 공용 EnemyAttackFx.mark 손질, 메인에 알림).
 const MARKS := {
 	"oidang": [["Beat_flood_marks", "oidang_flood"]],
-	"mukpo": [["Fold", "mukpo_fold"], ["Acorns", "mukpo_acorn"], ["Beat_acorn_marks", "mukpo_acorn"]],
+	"mukpo": [["Acorns", "mukpo_acorn"], ["Beat_acorn_marks", "mukpo_acorn"]],
 }
 ## 영웅급에서 실제로 그려지는 그림 (12-22 대장 원소 늘 켬: 제 칸 그림을 원소 그림으로 갈아 끼운 사본).
 const DRAWN := {
@@ -153,21 +153,19 @@ func test_art_colours_and_hollow_centres() -> void:
 			var bad := 0
 			var in_band := 0
 			var tinted := 0
-			var want: Vector2 = {"oidang": Vector2(85, 170), "jungnim": Vector2(85, 170), "mukpo": Vector2(15, 40)}[b]
+			var want: Vector2 = {"oidang": Vector2(60, 110), "jungnim": Vector2(85, 170), "mukpo": Vector2(15, 50)}[b]
 			for y in img.get_height():
 				for x in img.get_width():
 					var c := img.get_pixel(x, y)
 					if c.a < 0.3:
 						continue
-					if c.r > 0.6 and c.r > c.g * 1.6 and c.r > c.b * 1.4:
-						bad += 1  # 빨강
-					elif c.r > 0.66 and c.g > 0.47 and c.b < 0.35:
-						bad += 1  # 금색
+					if c.r > 0.6 and c.r > c.g * 1.6 and c.r > c.b * 1.4 and (c.h * 360.0 < 20.0 or c.h * 360.0 > 330.0):
+						bad += 1  # 빨강 (꿀빛·연두는 됨: 사임당과 싸우는 대장이라 금빛 영웅과 안 겹침)
 					if c.s > 0.25 and c.v > 0.25:
 						tinted += 1
 						in_band += 1 if c.h * 360.0 >= want.x and c.h * 360.0 <= want.y else 0
 			assert_int(bad).override_failure_message("%s/%s" % [b, n]).is_equal(0)
-			# 대장 고유색 (boss_colors_12-13): 연못 연두·대나무 초록은 노랑(60°) 쪽이 아니라 푸른 초록 쪽, 묵포공은 먹 밤빛 (12-15 사용자 '적장 보라 바꿔': 보라는 사임당 몫).
+			# 대장 고유색 (12-23 사용자 '다 너무 시커멓지 않니'): 오이당 연둣빛, 죽림공 대나무 초록, 묵포공 꿀빛. 보라는 사임당 몫.
 			# 색 화소가 있어야 하고 (먹만은 아님), 그 대부분이 제 색 띠 안 (평균이 아니라 비율: 0°/360° 둘레에서 안 틀어짐)
 			assert_int(tinted).override_failure_message("%s/%s" % [b, n]).is_greater(0)
 			assert_float(float(in_band) / tinted).override_failure_message("%s/%s" % [b, n]).is_greater_equal(0.8)

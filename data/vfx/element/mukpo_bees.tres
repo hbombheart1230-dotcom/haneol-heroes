@@ -21,7 +21,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_fold.png" id="t_fold"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo_hero/fold.png" id="o_fold"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_ink"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/honey_stroke.png" id="t_ink"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -137,6 +137,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.93, 0.68, 0.22, 1)
 element = &"bees"
 slam = SubResource("Spread")
 own_band = SubResource("OwnBand")

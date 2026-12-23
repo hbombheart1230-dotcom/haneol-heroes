@@ -44,7 +44,7 @@ func test_new_art_swapped_same_size() -> void:
 	# 갈고리 당기기 띠 = 아틀라스 조각 열쇠
 	var band := (fx.strike[EnemyAttackData.Kind.PULL] as SkillVfxData)
 	var b := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, band)
-	assert_object(b.strip).is_same(_tex("murongxi_hero/blizzard/hook_blizzard"))
+	assert_object(b.strip).is_same(_tex("murongxi_hero/blizzard/hook_blizzard_band"))
 	assert_float(b.strip_width).is_equal(band.strip_width)
 
 
@@ -59,7 +59,7 @@ func test_troops_share_blizzard() -> void:
 	assert_object(th.element.gather).is_not_null()
 
 
-## 색: 새 그림에 보라·빨강·짙은 파랑 없음 (채도 높은 칸 3% 미만).
+## 색 (12-23 사용자 '다 너무 시커멓지 않니'): 하늘빛 눈보라 — 색 있는 칸은 모두 하늘색 띠(180~220°) 안, 보라·빨강 없음.
 func test_palette() -> void:
 	for p in ["storm_blizzard", "wall_blizzard", "hook_blizzard", "chop_blizzard"]:
 		var img := _tex("murongxi_hero/blizzard/" + p).get_image()
@@ -72,7 +72,7 @@ func test_palette() -> void:
 				if c.a < 0.3:
 					continue
 				seen += 1
-				if c.s > 0.35 and c.v > 0.25:
+				if c.s > 0.35 and c.v > 0.25 and (c.h * 360.0 < 180.0 or c.h * 360.0 > 220.0):
 					bad += 1
 		assert_float(float(bad) / maxf(seen, 1.0)).override_failure_message(p).is_less(0.03)
 

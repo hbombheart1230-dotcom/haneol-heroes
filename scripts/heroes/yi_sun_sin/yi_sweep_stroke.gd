@@ -49,7 +49,7 @@ static func spawn(ctx: SkillContext, l: BladeStormLook, s: BladeStormSkill, p_ce
 		fx.add_child(n)
 	else:
 		TickDelay.after(ctx.player, delay, func() -> void:
-			if is_instance_valid(fx):
+			if is_instance_valid(fx) and not ctx.stopped:
 				fx.add_child(n)
 			else:
 				n.free())

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="AcornFallData" format=3]
+
+; 묵포공 도토리 벼락 (12-23, '그림이 아닌 그래픽'): 값은 기본대로.
+[ext_resource type="Script" path="res://scripts/data/acorn_fall_data.gd" id="1_af"]
+
+[resource]
+script = ExtResource("1_af")

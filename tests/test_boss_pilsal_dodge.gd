@@ -173,7 +173,8 @@ func test_final_keeps_windup_and_reaims_late() -> void:
 	assert_float(a.aim_dir.dot(Vector2(250, 100).normalized())).is_greater(0.99)
 
 
-func test_dodge_opens_groggy() -> void:
+## 12-23 (사용자 "피하기만 했는데 기꺾?"): 마지막 칼을 피하면 살기만 — 기꺾도 받아치기 창도 열리지 않는다 (기꺾은 답으로만).
+func test_dodge_only_survives() -> void:
 	var b := _boss()
 	_armed(b)
 	var a := _final_windup(b)
@@ -185,10 +186,15 @@ func test_dodge_opens_groggy() -> void:
 	assert_int(r).is_equal(EnemyAttack.Result.EVADED)
 	a.state = EnemyAttack.State.RECOVER
 	BossPilsalDodge.on_strike(b, r)
-	assert_bool(BossBreak.broken(b)).is_true()
-	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()
-	assert_float(b._stun_left).is_equal_approx(FRAME.groggy_time, 0.01)
+	assert_bool(FRAME.pilsal_dodge_groggy).is_false()
+	assert_bool(preload("res://data/combat/boss_frame_vfast.tres").pilsal_dodge_groggy).is_false()  # 지금 와키 틀
+	assert_bool(BossBreak.broken(b)).is_false()
+	assert_bool(b.has_meta(BossFrame.GROGGY)).is_false()
+	assert_bool(b.has_meta(BossPilsalDodge.ANSWER_BY)).is_false()  # 받아치기 창 없음
 	assert_int(int(b.get_meta(BossPilsalDodge.OKS))).is_equal(1)
+	assert_int(int(b.get_meta(BossPilsalDodge.SURVIVES))).is_equal(1)
+	BossPilsalDodge.on_hit(b)  # 그 뒤 대장을 쳐도 기꺾 없음
+	assert_bool(BossBreak.broken(b)).is_false()
 	assert_int(player.health.current).is_equal(200)
 
 

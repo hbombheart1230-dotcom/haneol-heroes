@@ -90,7 +90,7 @@ static func start(e: Enemy, d: PilsalAnswerData) -> float:
 	return d.time
 
 
-## 안내 글은 마지막 칼 예고가 뜰 때 (걸릴 때 띄우면 필살 이름 외침이 같은 자리에서 곧바로 지움, 12-23 영상). 길이 굳으면 '참아라'가 잇는다.
+## 안내 글은 마지막 칼 예고가 뜰 때 (걸릴 때 띄우면 필살 이름 외침이 같은 자리에서 곧바로 지움, 12-23 영상). 길이 굳으면 '참거나 내달려라'가 잇는다.
 static func _hint(e: Enemy, d: PilsalAnswerData) -> void:
 	var n := int(e.get_meta(BossPilsalAnswer.HINTS, 0))
 	if d.hint != "" and n < d.hint_times:
@@ -135,21 +135,21 @@ static func tick(e: Enemy) -> void:
 	if leg == Leg.REAL and int(e.get_meta(WIN_LEG, -1)) != int(e.get_meta(LEG, 0)) and not e.has_meta(SPENT) and not e.has_meta(FOOLED):
 		var hero := MetaRef.valid(e.target) as Player
 		var fill := now - float(e.get_meta(FILL_FROM, now)) + strike_in - w  # 이 다리의 띠가 차오르는 길이
-		if hasty(strike_in - w, minf(d.hasty_sec, fill - REACT), since_hand(hero, now)):
+		if hasty(strike_in - w, minf(d.hasty(e.difficulty_mode), fill - REACT), since_hand(hero, now)):
 			_rush(e, d)
 	if int(e.get_meta(WIN_LEG, -1)) != int(e.get_meta(LEG, 0)) and strike_in <= w \
 			and opens(leg, e.has_meta(FOOLED), e.has_meta(SPENT)):
 		_open(e, strike_in)
 
 
-## 범위가 굳을 때 글: 아직 받아칠 수 있는 진짜 돌진이면 '참아라' (내달려라는 답과 어긋남, 12-23 영상), 서둘러 창을 잃었으면
+## 범위가 굳을 때 글: 아직 받아칠 수 있는 진짜 돌진이면 '참거나 내달려라', 서둘러 창을 잃었으면
 ## 그 까닭까지 (굳는 틀과 서두른 틀이 같아 '내달려라'가 덮던 것), 아니면 '내달려라'.
 static func lock_text(e: Enemy) -> String:
 	var d := BossPilsalAnswer.data_of(e)
 	var can := on(e) and d != null and d.hasty_sec > 0.0 and _leg(e) == Leg.REAL and not e.has_meta(SPENT) and not e.has_meta(FOOLED)
 	if on(e) and d != null and d.hasty_sec > 0.0 and e.has_meta(SPENT) and not e.has_meta(FOOLED):
 		return d.hasty_text
-	return "참아라" if can else "내달려라"
+	return "참거나 내달려라" if can else "내달려라"  # 내닫기도 살 길인데 '참아라'만 떠서 몰랐다 (사용자 23)
 
 
 ## 순수: 창까지 left초 남았는데 손이 나갔나 (since = 마지막 손놀림 뒤 초). 구간 안에서 막 나간 것만 — 구간 앞에 치던 손은 봐준다.

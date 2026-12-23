@@ -41,6 +41,8 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 @export var scatter_turn: float = 0.4
 ## 표시가 터진 자리에 깔 장판 (비면 없음) — 초충도 침 세 덩이: 떨어진 자리마다 끈끈이 (우두머리 원거리 견제).
 @export var patch: GroundPatchData
+## 있으면 이 자리로 진짜 도토리가 떨어져 튀고 구르다 멈춘다 (AcornFall, 12-23) — 띄우는 그림 대신. 판정·예고는 그대로.
+@export var fall: AcornFallData
 @export_group("빠질 길 막기 (FLANKS)")
 ## 줄 길이(공격 length)의 flank_from~flank_to 구간에만 (0 = 우두머리, 1 = 줄 끝). 앞쪽을 비워 두면 우두머리 옆으로 비껴 들어가는 길이 남는다.
 @export var flank_from: float = 0.3
@@ -61,6 +63,8 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 @export_group("그림 폭 접기 (BossFold, 묵포도도)")
 ## 0보다 크면 띠(BAND)가 칠 때 띠 안 영웅을 띠 가운데 선 쪽으로 이만큼(px)까지 끌어온다 (제어: 버팀 CcGuard 규칙 그대로, 내닫기 중이면 회피).
 @export var pull_to_line: float = 0.0
+## 켜면 띠 자리에 진짜 종이 폭이 펼쳐져 있다가 칠 때 접힌 선으로 접힌다 (FoldPaper, 12-23) — 띄우는 그림(top_vfx·hero_top_vfx) 대신. 판정·예고는 그대로.
+@export var fold_paper: bool = false
 ## 끌려가는 시간(초).
 @export var fold_time: float = 0.2
 ## ACROSS 띠의 가운데(접힌 선)를 예고 자리(영웅)에서 보스 쪽으로 이만큼(px) 옮긴다 (0이면 영웅 자리). 접기는 영웅이 띠 바깥쪽에 걸리게 해 선으로 끌려오게.

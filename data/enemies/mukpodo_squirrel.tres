@@ -2,6 +2,7 @@
 
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Resource" path="res://data/enemies/intro/mukpodo_squirrel.tres" id="intro_card"]
+[ext_resource type="Resource" path="res://data/combat/acorn_fall.tres" id="acorn_fall"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
@@ -23,7 +24,6 @@
 [ext_resource type="Resource" path="res://data/combat/boss_frame_mukpodo_squirrel.tres" id="frame"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_fx.tres" id="fx_mukpo"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_acorn.tres" id="hv_mukpo_acorn"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_fold.tres" id="hv_mukpo_fold"]
 [ext_resource type="Resource" path="res://data/enemies/tone/mukpodo_squirrel.tres" id="tone_mukpo"]
 
 [sub_resource type="Resource" id="Acorns"]
@@ -33,16 +33,18 @@ count = 3
 spread = 200.0
 radius = 70.0
 strike_delay = 1.2
+fall = ExtResource("acorn_fall")
 
 [sub_resource type="Resource" id="Fold"]
 script = ExtResource("9_mark")
-hero_top_vfx = ExtResource("hv_mukpo_fold")
+; 12-23: 접는 띠(220×1500) 한가운데에 벌 고리로 터지던 것 → 벌의 공용 조각이 띠를 따라 훑음 (BandMarkFx.fill)
 shape = 1
 place = 1
 count = 1
 band_length = 1500.0
 band_width = 220.0
 pull_to_line = 110.0
+fold_paper = true
 fold_time = 0.25
 across_offset = 70.0
 
@@ -207,6 +209,7 @@ hero_top_vfx = ExtResource("hv_mukpo_acorn")
 count = 5
 spread = 200.0
 radius = 80.0
+fall = ExtResource("acorn_fall")
 
 [sub_resource type="Resource" id="Beat_acorn2"]
 script = ExtResource("2_attack")

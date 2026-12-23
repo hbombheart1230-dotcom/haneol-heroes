@@ -76,10 +76,75 @@ static func lanes(pos: Vector2, dir: Vector2, length: float, width: float) -> Ar
 	return out
 
 
-static func play(m: BossMarkData, fx: EnemyFxSet, pos: Vector2, dir: Vector2, length: float) -> void:
+## 이 띠에 제 그림이 있나 (있으면 공용 획을 안 긋는다). 벌 공용 원 표시 그림(hero_mark)은 띠엔 안 친다 — 둥글게 터져 예고와 안 맞았다.
+static func has_own(m: BossMarkData, fx: EnemyFxSet) -> bool:
+	return m.top_vfx != null or (m.hero_top_vfx != null and fx != null and fx.grade == EnemyFxSet.Grade.HERO)
+
+
+## 띠가 맞는 순간 (EnemyAttackFx.mark): 표시의 조각 → 표시의 띠 획 → 표시 제 그림(false = 부르는 쪽이 그림) → 벌의 띠 획 하나 (없으면 예비 획).
+static func fill(m: BossMarkData, fx: EnemyFxSet, source: Enemy, pos: Vector2, dir: Vector2, length: float) -> bool:
 	if m.scatter_tex:
 		BandScatterFx.play(m, pos, dir, length)
-		return
+	elif m.band_fx:
+		play(m, fx, pos, dir, length)
+	elif has_own(m, fx):
+		return false
+	else:
+		stroke(piece_of(fx), source, pos, dir, length, m.band_width)
+	return true
+
+
+static func piece_of(fx: EnemyFxSet) -> BandPieceData:
+	return fx.band_piece if fx and fx.band_piece else BandFillRules.it().fallback
+
+
+## 붓 획 하나: 한 줄 띠는 긴 쪽을 따라 지나가고, 네모 띠는 구석에서 구석으로 벤다 (네모에 맞춰 늘리면 획이 뭉개져 깔개·기와처럼 보였다). (12-23 사용자 '그림 붙이는 거 어색해': 낱장을 흩뿌리지 않는다). 쏜 적 쪽 끝 → 다른 끝, 폭 = 띠 폭. 그리기 호출 하나.
+static func stroke(piece: BandPieceData, source: Enemy, pos: Vector2, dir: Vector2, length: float, width: float) -> ElementStrokeFx:
+	var f := Feedback.instance
+	if f == null or f.fx == null or piece == null or piece.tex == null or length <= 1.0 or width <= 1.0:
+		return null
+	var r := BandFillRules.it()
+	var known := is_instance_valid(source)
+	var l := line(pos, dir, length, width, source.global_position if known else pos)
+	var tier := TierLookData.tier(source.data) if known else 1
+	var lane := r.is_lane(length, width)
+	if not lane:
+		l = slash(pos, dir, length, width, source.global_position if known else pos, r, piece.slash_width)
+	var fx := ElementStrokeFx.band(f.fx, r.lane if lane else r.square, l["a"], l["aim"], l["len"], float(l["w"]) * r.width_k(tier))
+	if not lane:  # 살짝 휜 획 (양옆 띠는 서로 거울)
+		fx.twist_amp = float(l["bend"])
+	fx.tex = piece.tex
+	fx.uv = piece.uv()
+	fx.colour(piece.body, piece.rim, piece.light)
+	if piece.flip:  # 꼬리부터 마르게
+		(fx.material as ShaderMaterial).set_shader_parameter("axis", Vector2.LEFT)
+	return fx
+
+
+## 획의 길 (순수, 시험용): {a 시작, aim 방향, len, w} — 긴 쪽을 따라, from(쏜 적)에 가까운 끝에서.
+static func line(pos: Vector2, dir: Vector2, length: float, width: float, from: Vector2) -> Dictionary:
+	var aim := dir.normalized() if length >= width else dir.normalized().orthogonal()
+	if (from - pos).dot(aim) > 0.0:
+		aim = -aim
+	var n := maxf(length, width)
+	return {"a": pos - aim * n * 0.5, "aim": aim, "len": n, "w": minf(length, width)}
+
+
+## 네모 띠의 획 (순수, 시험용): 쏜 적에 가까운 구석 → 맞은편 구석. 획 비율이 그림 그대로라 뭉개지지 않는다. 띠 밖으로 안 나간다.
+static func slash(pos: Vector2, dir: Vector2, length: float, width: float, from: Vector2, r: BandFillRules, thick: float) -> Dictionary:
+	var x := dir.normalized()
+	var y := x.orthogonal()
+	var to := from - pos
+	var sx := 1.0 if to.dot(x) > 0.0 else -1.0
+	var sy := 1.0 if to.dot(y) > 0.0 else -1.0
+	var w := minf(thick, minf(length, width) * 0.4)
+	var half := x * sx * (length * 0.5 - w * r.slash_inset) + y * sy * (width * 0.5 - w * r.slash_inset)
+	var aim := (-half).normalized()
+	var n := half.length() * 2.0
+	return {"a": pos + half, "aim": aim, "len": n, "w": w, "bend": n * r.slash_bend * sx * sy}
+
+
+static func play(m: BossMarkData, fx: EnemyFxSet, pos: Vector2, dir: Vector2, length: float) -> void:
 	var dec := EnemyAttackFx.floor_layer()
 	var v := light(EnemyAttackFx.framed(pick(fx), fx))
 	if dec == null or v == null:

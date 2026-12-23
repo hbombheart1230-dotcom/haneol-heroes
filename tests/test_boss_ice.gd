@@ -57,7 +57,7 @@ func test_kept_art_same_picture_drawn_on() -> void:
 	band.strip = _old("far")
 	band.strip_width = 140.0
 	var b := BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, band)
-	assert_object(b.strip).is_same(_ice("far"))
+	assert_object(b.strip).is_same(load("res://assets/vfx/enemy/limanju_hero/ice/far_ice_band.png"))
 	assert_float(b.strip_width).is_equal(140.0)
 
 
@@ -78,7 +78,7 @@ func test_troops_share_ice() -> void:
 	assert_object(th.element.gather).is_not_null()
 
 
-## 색: 얼음 그림·회청 사본에 갈색·보라·빨강이 없고, 순신 쪽빛처럼 짙은 파랑도 없다 (채도 높은 칸 3% 미만).
+## 색 (12-23 사용자 '다 너무 시커멓지 않니'): 푸른 얼음 — 색 있는 칸은 모두 얼음색 띠(170~215°) 안, 갈색·보라·빨강 없음.
 func test_palette() -> void:
 	for p in ["ice/ice_flurry", "ice/ice_shard", "ice/spin_ice", "ice/cut_ice", "ice/far_ice", "ice/ground_ice", "ice/leap_ice", "ice/hounds_ice"]:
 		var img := (load("res://assets/vfx/enemy/limanju_hero/%s.png" % p) as Texture2D).get_image()
@@ -91,7 +91,7 @@ func test_palette() -> void:
 				if c.a < 0.3:
 					continue
 				seen += 1
-				if c.s > 0.35 and c.v > 0.25:
+				if c.s > 0.35 and c.v > 0.25 and (c.h * 360.0 < 170.0 or c.h * 360.0 > 215.0):
 					bad += 1
 		assert_float(float(bad) / maxf(seen, 1.0)).override_failure_message(p).is_less(0.03)
 

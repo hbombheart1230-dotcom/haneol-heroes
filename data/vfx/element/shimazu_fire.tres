@@ -224,6 +224,7 @@ sizes = PackedFloat32Array(1.0)
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(1.0, 0.56, 0.15, 1)
 frenzy = ExtResource("frenzy_el")
 element = &"fire"
 keep_art = true
@@ -238,7 +239,6 @@ fan_fill = PackedFloat32Array(0.35, 0.75)
 fan_fill_hard = PackedFloat32Array(0.25, 0.6)
 gather_r = Vector2(130, 40)
 calm_before_frenzy = true
-calm_no_impact = PackedStringArray("불판자 길")
 art_own_colour = true
 art_layers = true
 art_swap = {

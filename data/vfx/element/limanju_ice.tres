@@ -13,7 +13,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ice_flurry.png" id="t_ice"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ice_flurry_c.png" id="t_ice"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ice_shard.png" id="t_shard"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/cut.png" id="o_cut"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/far.png" id="o_far"]
@@ -22,11 +22,10 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/hounds.png" id="o_hounds"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/cut_ice.png" id="i_cut"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/spin_ice.png" id="i_spin"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice.png" id="i_far"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ground_ice.png" id="i_ground"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/leap_ice.png" id="i_leap"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/hounds_ice.png" id="i_hounds"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice.png" id="t_ownband"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice_band.png" id="t_ownband"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -202,7 +201,7 @@ glow_color = Color(0.62, 0.7, 0.76, 1)
 
 [sub_resource type="Resource" id="V_far"]
 script = ExtResource("3_vfx")
-strip = ExtResource("i_far")
+strip = ExtResource("t_ownband")
 glow = 0.0
 
 [sub_resource type="Resource" id="V_ground"]
@@ -248,6 +247,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.5, 0.8, 0.98, 1)
 element = &"ice"
 cone = SubResource("Cone")
 cone_art = SubResource("V_cut_full")

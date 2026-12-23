@@ -45,7 +45,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	if r == EnemyAttack.Result.HIT and MetaRef.valid(e.target) is Player:
 		control(e, d, MetaRef.valid(e.target) as Player)
 	BossPilsalDodge.on_strike(e, r)  # 필살: 잡기 → 붙잡아 던지기 (제어 뒤에 덮어씀), 마지막 칼 → 피하기 판정
-	BossMomentum.on_strike(e, r)  # 큰 수를 아슬하게 피함: 기세 칸 (다 차면 그로기)
+	BossMomentum.on_strike(e, r)  # 큰 수를 아슬하게 피함: 기세 칸 (다 차면 짧은 휘청)
 	GiantOpening.on_strike(e, d)  # 거인 발 구르기 뒤 빈틈 (받는 피해 배율, 맞든 빗나가든)
 
 

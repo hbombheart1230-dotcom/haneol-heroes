@@ -2,7 +2,6 @@
 
 ; 12-16 대장 틀: 공통 틀(boss_fx_frame.tres) + 깊은 색 띠(north_deep) + 바닥 먹(이만주: 먹 짙은 녹청) — 와키·구루시마·시마즈와 같게.
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
-[ext_resource type="Resource" path="res://data/vfx/ramp/north_deep.tres" id="frame_ramp"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_trap.tres" id="h_trap"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_spin.tres" id="h_spin"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/limanju_hero_fx.tres" id="h_hero"]
@@ -15,6 +14,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_fx.png" id="3_atlas"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ground.png" id="fresh_mark"]
+[ext_resource type="Resource" path="res://data/vfx/band/limanju.tres" id="band_piece"]
+
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
 region = Rect2(0, 0, 512, 512)
@@ -115,8 +116,8 @@ ground_art = SubResource("A_mark")
 
 [resource]
 script = ExtResource("1_set")
+band_piece = ExtResource("band_piece")
 frame = ExtResource("frame")
-frame_ramp = ExtResource("frame_ramp")
 ground_tint = Color(0.05, 0.12, 0.1, 0.85)
 light = 0.2
 core_color = Color(1, 0.97, 0.92, 1)

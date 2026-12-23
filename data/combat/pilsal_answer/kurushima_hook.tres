@@ -5,7 +5,7 @@
 ; 사슬을 쳐서 끊으면 배가 기울어 기세를 꺾었다 + 그로기. 못 끊으면 어디로 가도 마지막 타가 온 갑판을 덮어 반드시 맞는다 (피하기 답 없음).
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Script" path="res://scripts/data/pilsal_hindrance_data.gd" id="h_data"]
-[ext_resource type="Texture2D" uid="uid://bdtybhrq7eggd" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="h_wind"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/sea_stroke.png" id="h_wind"]
 [ext_resource type="Texture2D" uid="uid://7t7fuyt7khea" path="res://assets/vfx/ink_streak.png" id="h_rain"]
 [ext_resource type="Texture2D" uid="uid://cd82mrqx4qmpp" path="res://assets/vfx/dash_spray.png" id="h_spray"]
 [ext_resource type="Resource" path="res://data/enemies/pilsal_chain.tres" id="2_chain"]

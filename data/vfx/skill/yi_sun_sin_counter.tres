@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SkillVfxData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/wave_sd.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/vfx/wave.png" id="2_tex"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_1.png" id="art_ember_1_2"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_2.png" id="art_ember_2_3"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_3.png" id="art_ember_3_4"]
