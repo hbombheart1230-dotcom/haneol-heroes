@@ -11,7 +11,7 @@ const META := &"frenzy_skill_run"
 const MARK := &"frenzy_skill_move"
 ## 지난 기록 (시험·시뮬): 끝까지 친 횟수.
 const ALONE_MAX := 12.0
-const QUIET_LEAD := 1.0
+const QUIET_LEAD := 1.5
 const COUNT := &"frenzy_skill_count"
 
 ## 대장 디버프(BossDebuff, 다른 가지)가 도는 동안 우두머리에 붙는 표 — 이름만 본다.
@@ -137,7 +137,16 @@ func _may_arm(a: EnemyAttack) -> bool:
 		return first
 	if boss.has_meta(DEBUFF) or EnemyAttack.now_sec() < float(boss.get_meta(BossFairGate.GRACE, -INF)):  # 디버프·끌기·묶기가 영웅을 붙든 동안
 		return false
-	return not BossBreak.broken(boss) and not boss.is_stunned() and not boss.has_meta(Brace.BEFORE)
+	return not BossBreak.broken(boss) and not boss.is_stunned() and not boss.has_meta(Brace.BEFORE) and (first or not mate_telling(boss))
+
+
+## 정예·중장이 지금 겨누는 중인가 (두 큰 수가 겹치지 않게, 시계로 나오는 것만 기다린다).
+static func mate_telling(e: Enemy) -> bool:
+	for c in e.get_parent().get_children() if e.get_parent() else []:
+		var o := c as Enemy
+		if o and o != e and o.data and (o.data.boss_feel or o.data.is_elite) and o.attack and o.attack.state == EnemyAttack.State.WINDUP:
+			return true
+	return false
 
 
 func _arm(a: EnemyAttack) -> void:
@@ -164,7 +173,9 @@ func _begin(a: EnemyAttack) -> void:
 ## 사슬이 끝났다. 한 타도 못 치고 끊겼으면 (기절 등) 첫 번째는 다시 건다.
 func _done(a: EnemyAttack) -> void:
 	_unlock(a)
-	if a.data == _now or (is_move(a.data) and data.swap_out == ""):  # 끊긴 채 끝났으면 이 기술이 평소 공격으로 남지 않게
+	if data.swap_out != "" and a.last_struck and is_move(a.last_struck):
+		_vary(a)
+	if a.data == _now or is_move(a.data):  # 끊긴 채 끝났으면 이 기술이 평소 공격으로 남지 않게 · 바꿔 넣은 것이 잇달아 뽑히지 않게
 		AttackSwap.restore(a, a.pick_next(INF))
 	state = State.WAIT
 	if first and a.strikes == _strikes:
@@ -172,6 +183,13 @@ func _done(a: EnemyAttack) -> void:
 	boss.set_meta(COUNT, int(boss.get_meta(COUNT, 0)) + 1)
 	first = false
 	left = data.every
+
+
+## 바꿔 넣은 기술 뒤에는 그 머리의 꼴을 '바로 전 종류'로 (끝 타 꼴로 두면 같은 꼴인 칼 베기가 막혀 십자 베기만 되풀이됐다, 12-23).
+func _vary(a: EnemyAttack) -> void:
+	a.last_kind = BossPatternPicker.shape_of(_head)
+	if a.basic:
+		a.basic._kind = a.last_kind
 
 
 func _drop(a: EnemyAttack) -> void:

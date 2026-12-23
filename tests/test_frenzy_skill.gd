@@ -124,6 +124,12 @@ func test_later_ones_come_by_the_clock_but_never_with_the_finisher() -> void:
 	assert_int(r.state).is_equal(BossFrenzySkill.State.WAIT)
 	b.remove_meta(BossFrenzySkill.DEBUFF)
 	b.attack.last_kind = -1
+	var mate := sp.spawn_at(load("res://data/enemies/waegun_elite.tres"), Vector2(300, 0))
+	mate.set_physics_process(false)
+	mate.attack.state = EnemyAttack.State.WINDUP  # 정예가 겨누는 동안도
+	BossFrenzySkill.tick(b, DT)
+	assert_int(r.state).is_equal(BossFrenzySkill.State.WAIT)
+	mate.attack.state = EnemyAttack.State.READY
 	BossFrenzySkill.tick(b, DT)
 	assert_int(r.state).is_equal(BossFrenzySkill.State.ARMED)
 	var other: EnemyAttackData = b.attack.patterns[1]
@@ -189,6 +195,28 @@ func test_shimazu_swaps_the_shoulder_charge_for_the_cross() -> void:
 	assert_int(cross.damage).is_equal(20)
 	assert_int(cross.follow_up.damage).is_equal(16)
 	assert_object(cross.follow_up.follow_up).is_null()
+
+
+## 십자 베기가 잇달아 되풀이되지 않는다 (끝 타가 부채꼴이라 칼 베기가 막히던 것).
+func test_shimazu_does_not_repeat_the_cross() -> void:
+	var b := _open(load(SHIMAZU), false, false)
+	_roar_out(b)
+	var heads: Array[String] = []
+	var serial := b.attack.windup_serial - 1
+	for i in 1500:
+		var a := b.attack
+		if a.windup_serial != serial and a.state == EnemyAttack.State.WINDUP:
+			serial = a.windup_serial
+			if not a.is_chain_hit() and not CommanderBasic.is_basic(a.data):
+				heads.append(a.data.move_name)
+		_step(b)
+		BossBigBeat.of(b).clock.pending = false
+	print("[frenzy-skill] 시마즈 차례 ", heads)
+	assert_int(heads.size()).is_greater(4)
+	assert_int(heads.count("십자 베기")).is_greater(1)
+	for i in range(1, heads.size()):
+		assert_bool(heads[i] == "십자 베기" and heads[i - 1] == "십자 베기").override_failure_message(str(heads)).is_false()
+	_drop()
 
 
 func _name(a: EnemyAttackData) -> String:
