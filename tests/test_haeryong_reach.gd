@@ -1,0 +1,35 @@
+extends GdUnitTestSuite
+## 해룡참 판정 크기 (12-23 사용자 "해룡참 완전 사기"): 모습 단계 배율이 판정에 걸리는 몫만 눌러 화면을 다 쓸지 않게.
+## 기술의 growth_size (0.9/0.95/1.0/1.1/1.15)가 공통 size (0.75/0.88/1.0/1.3/1.45) 대신 판정에 곱해진다. 다른 기술은 그대로.
+
+const G := preload("res://data/feel/skill_growth.tres")
+
+
+func _tap() -> HaeryongSkill:
+	return (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.tap as HaeryongSkill
+
+
+func test_judge_size_uses_own_table() -> void:
+	var d := _tap().duplicate() as HaeryongSkill
+	var want := [0.9, 0.95, 1.0, 1.1, 1.15]
+	for s in 5:
+		d.vfx_level = G.stage_from[s]
+		var top := G.top_open
+		G.top_open = true
+		assert_float(G.judge_size(d)).is_equal_approx(want[s], 0.001)
+		G.top_open = top
+
+
+func test_other_skill_keeps_common_size() -> void:
+	var d := (load("res://data/heroes/gwanggaeto.tres") as HeroData).kit.tap.duplicate() as SkillDef
+	d.vfx_level = 6
+	assert_float(G.judge_size(d)).is_equal_approx(G.size_at(6), 0.001)
+
+
+func test_three_cards_stage3_reach_about_305() -> void:
+	var d := _tap().duplicate() as HaeryongSkill
+	d.vfx_level = 6
+	var c := G.scaled_def(d) as HaeryongSkill
+	var reach := c.fan_reach()
+	assert_float(reach).is_between(225.0, 330.0)
+	assert_float(reach).is_less(d.fan_reach() * 1.3)
