@@ -132,3 +132,26 @@ func test_recorded_state_is_named_and_cycle_skips_nothing() -> void:
 		seen.append(ReleaseLookMode.current())
 	assert_array(seen).is_equal([ReleaseLookMode.Mode.OPEN_ALL, ReleaseLookMode.Mode.LAUNCH_NOT_BOUGHT,
 			ReleaseLookMode.Mode.LAUNCH_BOUGHT, ReleaseLookMode.Mode.OPEN_ALL, ReleaseLookMode.Mode.LAUNCH_NOT_BOUGHT])
+
+
+## 단추(press 1): 사본은 지우기 전 디스크 파일 그대로 (메모리 값으로 덮어 쓴 것이 아님), 지운 뒤 저장은 바뀐다.
+func test_press_clear_copies_disk_file_before_saving() -> void:
+	var ids := _hero("yi_sun_sin").campaign.ids()
+	_load_old({}, {"yi_sun_sin": PackedStringArray([String(ids[0])])})
+	GameSettings.save_settings()
+	var disk_before := FileAccess.get_file_as_string(GameSettings.settings_path)
+	GameSettings.level_cleared["~marker_only_in_memory"] = PackedStringArray(["x"])  # 디스크에 없는 메모리 값
+	var s: TestSettingsScreen = auto_free(TestSettingsScreen.new())
+	add_child(s)
+	s.press(1)
+	var copy := SaveBackup.path_of(GameSettings.settings_path)
+	assert_bool(FileAccess.file_exists(copy)).is_true()
+	assert_str(FileAccess.get_file_as_string(copy)).is_equal(disk_before)
+	assert_str(FileAccess.get_file_as_string(copy)).not_contains("marker_only_in_memory")
+	assert_str(FileAccess.get_file_as_string(GameSettings.settings_path)).is_not_equal(disk_before)
+
+
+func test_ensure_is_true_without_source_and_false_on_copy_failure() -> void:
+	assert_bool(SaveBackup.ensure(GameSettings.settings_path)).is_true()  # 파일 없음: 잃을 것 없음
+	assert_bool(SaveBackup.ensure("user://no_such_dir_xyz/none.cfg")).is_true()
+	assert_bool(FileAccess.file_exists(SaveBackup.path_of("user://no_such_dir_xyz/none.cfg"))).is_false()
