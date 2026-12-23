@@ -207,7 +207,7 @@ static func say(e: Enemy, b: BossDebuffData, secs: float) -> void:
 	var n := int(e.get_meta(TIMES, 0)) if is_instance_valid(e) else b.word_times
 	if b.word != "" and n < b.word_times:
 		e.set_meta(TIMES, n + 1)
-		BigBeatCueView.stagger(e, b.word, maxf(secs, 0.8), b.word_px, 0.2)
+		BigBeatCueView.stagger(e, b.word, maxf(secs, 0.8), b.word_px, b.word_y)
 
 
 ## 영웅을 붙드는 것이 아니라 친 뒤 전장에 깔리는 디버프인가 (젖은 바닥 · 눈보라): 맞지 않아도 온다.

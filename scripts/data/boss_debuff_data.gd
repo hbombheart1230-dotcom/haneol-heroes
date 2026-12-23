@@ -26,6 +26,7 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
 @export var word: String = ""
 @export var word_times: int = 2
 @export var word_px: int = 84
+@export var word_y: float = 0.2  ## 화면 높이의 몫
 @export_group("계속 끌기 (TETHER)")
 ## 끌려가는 거리(px, 가만히 있을 때) · 걸린 동안 걷기 배율 (반대로 걸으면 그만큼 덜 끌림) · 끊었을 때 대장이 비틀거리는 시간(초).
 @export var pull_px: PackedFloat32Array = PackedFloat32Array([200.0, 340.0, 440.0])

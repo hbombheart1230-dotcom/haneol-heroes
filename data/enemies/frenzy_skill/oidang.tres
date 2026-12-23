@@ -38,6 +38,7 @@ hell_follow = SubResource("Leap")
 break_reel = 0.8
 word = "날아갈 때 내달아라!"
 word_px = 72
+word_y = 0.74
 palette = ExtResource("moss")
 
 [sub_resource type="Resource" id="Belly"]
