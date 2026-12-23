@@ -13,6 +13,8 @@ signal flicked(direction: Vector2)
 const MIN_BURST := 0.03
 ## 이은 닿음은 새로 이만큼(px, 톡의 흔들림 허용과 같음) 움직여야 튕김이 된다: 그 자리 톡이 앞 손짓의 거리로 내닫지 않게.
 const BRIDGE_MIN_MOVE := 14.0
+## 가파름을 재는 이어진 두 구간의 길이(초, 60프레임 두 장씩).
+const SHARP_WIN := 0.033
 
 ## 이 거리(px) 미만 드래그는 이동 0.
 var dead_zone: float = 12.0
@@ -30,9 +32,6 @@ var walk_push_radius: float = 0.0
 ## 끄면 예전 (창 0.1초 평균만).
 var onset_judge: bool = false
 var onset_ratio: float = 0.3
-## 멈췄다 튕기기의 속도 기준은 이 배수 아래로 내리지 않는다 (아주 민감 0.65는 거리만). 튕김은 짧아도 빠르고, 천천히 밀기는 길어도 느리다:
-## 시작점부터 잰 빠르기로 보므로 짧은 튕김(45px)은 그대로 되고, 느린 밀기(약 500px/s)가 내닫기로 새지 않는다. 0이면 끔.
-var rest_speed_floor: float = 0.0
 ## 플릭 판정: 최근 flick_window 초 안의 이동 거리·속도. 손가락 상태에 따라 기준이 다르다
 ## (실기기 피드백: "처음 터치 후 튕기기는 잘 안 되고, 이동 중 방향 전환은 너무 쉽게 대시된다").
 var flick_window: float = 0.10
@@ -79,9 +78,7 @@ var _bridge_from := Vector2.ZERO
 ## 느린 프레임 하나에 끌기 여러 개가 하나로 합쳐져 온다. 그 공백은 멈춤이 아니다. 0 = 모름 (예전과 같음).
 var frame_gap: float = 0.0
 ## 느린 프레임 안에서 뗀 손짓을 더 앞까지 보는 것은, 그 프레임 앞에 움직이던 시간이 이보다(초) 짧을 때만 (튕김은 짧다).
-var late_run: float = INF
-## 다시 잡아 튕기기(retouch)의 속도 기준 배수 바닥, 시작점부터 잰 빠르기로 본다. 0이면 예전.
-var regrip_floor: float = 0.0
+var late_run: float = 0.07
 ## 한 손가락에서 연속 플릭 사이 최소 간격(초).
 var flick_cooldown: float = 0.12
 ## 플릭 직후 앵커를 손가락 위치로 재설정해 대시 후 이동이 튀지 않게 한다.
@@ -92,11 +89,14 @@ var flick_scale: float = 1.0
 ## move_flick_scale: 그 밖의 기준(이동 중·꺾어 잇기·다시 잡기·조준, 조준 바깥 거리)에 곱한다.
 ## 아주 민감은 멈춤만 더 낮추고 이쪽은 민감 그대로 둬서 걷다 꺾기·대시 뒤 다시 잡아 걷기가 대시로 새지 않게 한다.
 var move_flick_scale: float = 1.0
-## 걷다가 튕기기: 가장 빠른 순간(0.03초)이 이 빠르기(px/초)를 넘으면 짧아도(sharp_dist px) 내닫기. 방향 전환은 길어도 순간 빠르기가 낮고,
-## 튕김은 짧아도 뾰족하다. 0이면 끔.
-var sharp_speed: float = 0.0
-var sharp_dist: float = 60.0
+## 멈췄다 튕기기의 속도 기준 배수 (시작점부터 잰 빠르기로 본다). 음수면 flick_scale. 아주 민감은 거리만 더 짧고 속도는 덜 낮다:
+## 튕김은 짧아도 빠르고, 천천히 밀기는 길어도 느리다.
+var rest_speed_scale: float = -1.0
+## 다시 잡아 튕기기(retouch)의 속도 기준 배수, 시작점부터 잰 빠르기로 본다. 음수면 예전 (move_flick_scale, 창 평균).
+var regrip_speed_scale: float = -1.0
+## 걷다가 튕기기: 이보다 가파르게(px/초²) 빨라졌으면 짧아도(sharp_dist px) 내닫기. 방향 전환은 길어도 완만하고 튕김은 짧아도 가파르다. 0이면 끔.
 var sharp_rise: float = 0.0
+var sharp_dist: float = 60.0
 
 var _move_index: int = -1
 var _anchor: Vector2 = Vector2.ZERO
@@ -163,7 +163,7 @@ func apply(d: TouchMoveData) -> void:
 	rest_ignores_full_push = d.rest_ignores_full_push
 	walk_push_radius = d.walk_push_radius
 	onset_judge = d.onset_judge
-	rest_speed_floor = d.rest_speed_floor
+	sharp_rise = d.sharp_rise
 	bridge_time = d.bridge_time
 
 
@@ -358,17 +358,18 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 		need_speed = chain_min_speed
 	var scale := flick_scale if easy and not chained else move_flick_scale  # 멈췄다 튕기기만 flick_scale (easy는 조준 중 아님)
 	need_dist *= scale
-	need_speed *= maxf(scale, rest_speed_floor) if easy and not chained else scale
-	if not easy and not aiming and time - _aimed_at > flick_window * 2.0:
-		if sharp_speed > 0.0 and dist >= sharp_dist and TouchTrail.peak_speed(_samples, time, flick_window, MIN_BURST) >= sharp_speed \
-				and (sharp_rise <= 0.0 or TouchTrail.peak_rise(_samples, time, flick_window, 0.033) >= sharp_rise):
-			need_dist = sharp_dist
-			need_speed = 0.0
-	elif easy and not chained:
+	if easy and not chained:
 		speed = rest_pace
-	elif retouch and regrip_floor > 0.0:
+		need_speed *= rest_speed_scale if rest_speed_scale >= 0.0 else scale
+	elif retouch and not aiming and regrip_speed_scale >= 0.0:
 		speed = rest_pace
-		need_speed *= maxf(regrip_floor / scale, 1.0)
+		need_speed *= regrip_speed_scale
+	elif sharp_rise > 0.0 and not easy and not aiming and time - _aimed_at > flick_window * 2.0 \
+			and dist >= sharp_dist and TouchTrail.peak_rise(_samples, time, flick_window, SHARP_WIN) >= sharp_rise:
+		need_dist = sharp_dist
+		need_speed = 0.0
+	else:
+		need_speed *= scale
 	var check := {"dist": dist, "speed": speed, "need": need_speed, "prev": prev_speed, "result": ""}
 	var reason := ""
 	if dist < need_dist:

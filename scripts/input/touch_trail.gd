@@ -50,20 +50,6 @@ static func velocity(samples: Array) -> Vector2:
 	return ((last[1] as Vector2) - (from[1] as Vector2)) / dt if dt > 0.004 else Vector2.ZERO
 
 
-## 마지막 span초 안에서 가장 빨랐던 win초의 빠르기 (px/초).
-static func peak_speed(samples: Array, now: float, span: float, win: float) -> float:
-	var best := 0.0
-	for i in range(samples.size() - 1, 0, -1):
-		var t := float(samples[i][0])
-		if t < now - span:
-			break
-		var from := point_at(samples, t - win)
-		var dt := t - float(from[0])
-		if dt >= win * 0.9:
-			best = maxf(best, (samples[i][1] as Vector2).distance_to(from[1]) / dt)
-	return best
-
-
 ## 마지막 span초 안에서 가장 가파르게 빨라진 정도 (px/초²): 이어진 두 win초의 빠르기(벡터) 차이. 튕김은 짧아도 가파르고, 방향 전환은 길어도 완만하다.
 static func peak_rise(samples: Array, now: float, span: float, win: float) -> float:
 	var best := 0.0
@@ -72,7 +58,10 @@ static func peak_rise(samples: Array, now: float, span: float, win: float) -> fl
 		if t < now - span:
 			break
 		var mid: Vector2 = _at(samples, t - win)
-		best = maxf(best, ((samples[i][1] as Vector2) - mid * 2.0 + _at(samples, t - win * 2.0)).length() / (win * win))
+		var last: Vector2 = (samples[i][1] as Vector2) - mid
+		var before := mid - _at(samples, t - win * 2.0)
+		if last.length_squared() > before.length_squared():  # 멈추는 쪽은 세지 않는다
+			best = maxf(best, (last - before).length() / (win * win))
 	return best
 
 

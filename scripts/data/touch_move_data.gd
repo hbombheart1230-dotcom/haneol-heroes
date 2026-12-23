@@ -20,8 +20,8 @@ extends Resource
 @export var walk_push_radius: float = 0.0
 ## 튕기기 시작점부터 잰 빠르기도 본다 (FlickOnset). 끄면 예전 0.1초 창 평균만.
 @export var onset_judge: bool = false
-## 멈췄다 튕기기 속도 기준의 감도 배수 바닥 (TouchMoveInput.rest_speed_floor): 0.8이면 보통·민감은 그대로, 아주 민감(0.65)은 거리만 더 짧게. 0이면 끔.
-@export var rest_speed_floor: float = 0.0
+## 걷다가 가파르게(px/초²) 튕기면 짧아도 내닫기 (TouchMoveInput.sharp_rise). 0이면 끔.
+@export var sharp_rise: float = 0.0
 ## 닿음이 이 시간(초) 안으로 끊겼다 이어지면 같은 손짓으로 본다 (TouchMoveInput.bridge_time). 0이면 끔.
 @export var bridge_time: float = 0.0
 ## 손짓(제자리 꾹)으로 모으는 중 세게 튕기면 모으기를 버리고 내닫기 (2026-11-24 결정). 끄면(기본, 사용자 2026-11-30 시험판 5:

@@ -24,6 +24,8 @@ var ctrl: ScreenCtrl
 var _old_path := ""
 var _keep: Array = []
 var _sets := {}
+## HH_TOUCH_SEED: 값을 고를 때 안 쓴 손짓으로 다시 재기.
+var _seed := int(OS.get_environment("HH_TOUCH_SEED"))
 
 
 func before_test() -> void:
@@ -151,9 +153,9 @@ func _cell(kind: String, screen: String, fps: float, hitch: bool, friction: int,
 	var bad := 0
 	for i in n:
 		var rng := RandomNumberGenerator.new()
-		rng.seed = hash([kind, friction, i])  # 같은 손짓을 화면·프레임·감도마다 그대로
+		rng.seed = hash([kind, friction, i + _seed])  # 같은 손짓을 화면·프레임·감도마다 그대로
 		var stroke := Strokes.make(kind, friction, rng)
-		rng.seed = hash([kind, friction, i, 7])
+		rng.seed = hash([kind, friction, i + _seed, 7])
 		_reset()
 		ctrl.view = VIEW[screen]
 		bad += int(_bad(Strokes.KINDS[kind], _play(Strokes.deliver(stroke, fps, hitch, SCREENS[screen], rng))))
