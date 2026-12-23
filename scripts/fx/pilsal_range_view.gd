@@ -88,6 +88,8 @@ func _shape(kind: int, c: Vector2, dir: Vector2, exit: float, size: float, outs:
 			InkPaint.wash_rect(self, Rect2(-box * 0.5, box), fill)
 		draw_set_transform(Vector2.ZERO)
 	var w := 18.0 if _lock_t >= 0.0 else 13.0
+	if kind == PilsalRange.Kind.POCKET:  # 둥근 붉은 테는 '맞는 원'으로 읽힌다: 살 곳은 한지빛 테로
+		col = Color(ARROW_COL, col.a)
 	var flash := _lock_t >= 0.0 and _lock_t < FLASH_T
 	for k in (3 if flash else 2):
 		var ink: Color = [Color(0.02, 0.01, 0.02, 0.55 * col.a), col, Color(ARROW_COL, 0.9 * (1.0 - _lock_t / FLASH_T))][k]

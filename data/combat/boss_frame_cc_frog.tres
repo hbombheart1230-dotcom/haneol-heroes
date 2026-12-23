@@ -105,6 +105,7 @@ pilsal_must_hit = true
 pilsal_range_kind = 7
 pilsal_range_exit = 185.0
 pilsal_range_size = 140.0
+pilsal_lock_text = "개구리 곁으로"
 pilsal_range_prefer = PackedFloat32Array(-90, 90, 180, 0)
 pilsal_blow_stroke = ExtResource("blow_stroke")
 pilsal_answer = ExtResource("pa_answer")

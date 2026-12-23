@@ -15,6 +15,8 @@ const FAR := 4000.0
 const VIEW := 1200.0
 ## 소다: 꼭짓점에서 영웅 쪽으로 이만큼 앞에 선다 (꼭짓점은 등 뒤).
 const FAN_STAND := 65.0
+## 소다: 발이 영웅보다 이만큼 위에 (그림 앞뒤 차례): 큰 몸이 영웅과 등 뒤 살 곳을 덮지 않고 영웅이 앞에 보이게 (12-23 영상).
+const FAN_BACK := Vector2(0, -40)
 ## 살 곳 줄을 넘어 이만큼 더 갈 수 있어야 트인 쪽.
 const PAST := 40.0
 const STEP := 20.0
@@ -33,7 +35,7 @@ static func hops(kind: int) -> bool:
 
 ## 뛰어 앉을 자리 (범위 가운데에서).
 static func stand(kind: int, dir: Vector2, exit: float, size: float) -> Vector2:
-	return dir * (exit + size if kind == PilsalRange.Kind.POCKET else exit - FAN_STAND)
+	return dir * (exit + size) if kind == PilsalRange.Kind.POCKET else dir * (exit - FAN_STAND) + FAN_BACK
 
 
 ## 위험한 다각형들. far = 반 길이.
@@ -85,7 +87,7 @@ static func edges(kind: int, c: Vector2, dir: Vector2, exit: float, size: float 
 				out.append(PackedVector2Array([v + a * VIEW, v, v + b * VIEW]))
 			return out
 		PilsalRange.Kind.POCKET:
-			return [arc(c + dir * (exit + size), dir, PI, size)]
+			return [arc(c + dir * (exit + size), dir, PI, size, 16)]
 		PilsalRange.Kind.FAN:
 			var tip := c + dir * exit
 			var h := deg_to_rad(size)
@@ -147,6 +149,8 @@ static func place(kind: int, hero: Vector2, boss: Vector2, prefer: PackedFloat32
 		liked.append((boss - hero).normalized() if boss.distance_to(hero) > 1.0 else Vector2.UP)
 	if kind == PilsalRange.Kind.HALF:
 		liked.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.dot(hero - boss) > b.dot(hero - boss) + 0.01)
+	elif kind == PilsalRange.Kind.FAN:  # 가까운 쪽에 뛰어내린다
+		liked.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.dot(boss - hero) > b.dot(boss - hero) + 0.01)
 	dirs.append_array(liked)
 	var first := liked[0]
 	for i in int(360.0 / TURN):

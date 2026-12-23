@@ -103,6 +103,8 @@ extends Resource
 @export var pilsal_range_lock: float = 0.8
 ## 살 곳의 크기: 7 = 반지름 (px), 8 = 등 뒤 반각 (도).
 @export var pilsal_range_size: float = 0.0
+## 굳는 순간의 글 (비면 '내달려라'): 갈 곳이 '밖'이 아닌 모양에.
+@export var pilsal_lock_text: String = ""
 ## 7·8: 굳기 전 이만큼(초) 동안 뛰어 굳는 순간 내려앉는다 · 뛰는 높이 (px).
 @export var pilsal_hop_time: float = 0.55
 @export var pilsal_hop_px: float = 240.0
