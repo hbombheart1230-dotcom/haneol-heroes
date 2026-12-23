@@ -33,13 +33,13 @@ static func path_label(h: HeroData) -> String:
 	return Loc.t("패: %s") % (Loc.t(RushPath.title(h, way)) if way != &"" else Loc.t("싸움 전에"))
 
 
-## 누른 곳의 StageSelect.press 번호 (-5 켬·끔, -7 패의 길, 아니면 -99).
-static func what_at(pos: Vector2, vp: Vector2) -> int:
+## 누른 곳의 StageSelect.press 번호 (-5 켬·끔, -7 패의 길, 아니면 -99). own = 내 전장 보기 (원정은 표에 패가 없어 길도 없다).
+static func what_at(pos: Vector2, vp: Vector2, own: bool = true) -> int:
 	if not shown():
 		return -99
 	if rect(vp).has_point(pos):
 		return -5
-	return -7 if BossRush.armed and path_rect(vp).has_point(pos) else -99
+	return -7 if own and BossRush.armed and path_rect(vp).has_point(pos) else -99
 
 
 static func press_path() -> void:
@@ -47,10 +47,10 @@ static func press_path() -> void:
 	Feedback.ui()
 
 
-static func draw(c: CanvasItem, vp: Vector2, what: int, h: HeroData) -> void:
+static func draw(c: CanvasItem, vp: Vector2, what: int, h: HeroData, own: bool = true) -> void:
 	if not shown():
 		return
 	UiStyle.button(c, rect(vp), label(), 30, what == -5 or BossRush.armed)
-	if BossRush.armed:
+	if own and BossRush.armed:
 		var s := path_label(h)
 		UiStyle.button(c, path_rect(vp), s, UiStyle.fit_px(UiStyle.TITLE_FONT, s, 26, path_rect(vp).size.x - 24.0, 18), what == -7)

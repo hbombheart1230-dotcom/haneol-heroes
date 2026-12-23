@@ -90,6 +90,7 @@ func test_buttons_only_in_the_test_build() -> void:
 	assert_int(StageSelectRush.what_at(on_path, vp)).is_equal(-99)  # 헤드리스 = 릴리스처럼
 	HitRecordLog.force = true
 	assert_int(StageSelectRush.what_at(on_path, vp)).is_equal(-7)
+	assert_int(StageSelectRush.what_at(on_path, vp, false)).is_equal(-99)  # 원정 보기: 다음 영웅 단추 자리
 	assert_int(StageSelectRush.what_at(StageSelectRush.rect(vp).get_center(), vp)).is_equal(-5)
 	RushPath.picked = &"wave"
 	StageSelectRush.press_path()

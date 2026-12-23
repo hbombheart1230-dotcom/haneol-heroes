@@ -27,7 +27,9 @@ static func begin(m: Node) -> bool:
 	var t := table()
 	var row := t.row(m.player.hero.id, m.run_config.stage.id) if t else {}
 	var way := RushPath.way_for(m.player.hero)
-	if way != &"" and way != RushPath.HAND or not RushPath.ask:
+	if (row.get("stacks", {}) as Dictionary).is_empty():  # 원정 조합: 표에 패가 없어 고를 길도 없다
+		dress(m, row, RushPath.MIXED)
+	elif way != &"" and way != RushPath.HAND or not RushPath.ask:
 		dress(m, row, way)
 	else:
 		_later.call_deferred(m, row, way)  # 묻거나 고르는 창은 장면이 다 선 뒤 (멈춤은 그 창이 건다)
