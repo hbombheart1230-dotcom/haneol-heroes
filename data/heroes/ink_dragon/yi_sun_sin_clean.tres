@@ -2,8 +2,8 @@
 
 ; 순신 4타 틀 '정리판 A' (12-18): 손그림 해룡 하나 (새로 그림 그대로) — 휘감기를 판정 모음 시간(0.15초)에, 쌍둥이·물마루·터짐 없음.
 [ext_resource type="Script" path="res://scripts/data/ink_dragon_data.gd" id="1_dr"]
-[ext_resource type="Texture2D" path="res://assets/vfx/yi/haeryong_head_ink_sd.png" id="2_head"]
-[ext_resource type="Texture2D" path="res://assets/vfx/yi/haeryong_body_ink_sd.png" id="3_body"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/haeryong_head_ink.png" id="2_head"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/haeryong_body_ink.png" id="3_body"]
 
 [resource]
 resource_name = "해룡참 먹 용 (정리판 A)"

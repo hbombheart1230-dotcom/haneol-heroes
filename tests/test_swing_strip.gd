@@ -35,16 +35,16 @@ func test_final_peaks_on_final_hit() -> void:
 	assert_float(f.swing_final.ink_peak).is_equal(0.0)
 
 
-## 12-21 사임당 세부: 먹 밑칠(그림자 판) 없음, 크기 그대로, 먹 용은 값 순위로 칠함, 세 기술 그림은 명도 3단 판 (_sd).
+## 12-21 사임당 세부: 먹 밑칠(그림자 판) 없음, 크기 그대로, 세 기술 그림 색은 20.18 판 (12-23 사용자 "되돌려": 명도 3단 판은 흰 물마루가 사라져 탁했음).
 func test_saimdang_detail_keeps_size() -> void:
 	var f := YiFinisherFrame.get_default()
 	assert_float(f.paint_ink_size).is_equal(1.0)
 	assert_float(f.paint_ink.a).is_equal(0.0)  # 먹 그림자 판 없음 (12-21 촬영: 비낀 어두운 판)
-	assert_bool(f.dragon_rank).is_true()
+	assert_bool(f.dragon_rank).is_false()
 	assert_float(f.brush_grow).is_equal(1.0)
-	assert_str(f.clean_dragon.body_tex.resource_path).ends_with("_sd.png")
-	assert_str((load("res://data/vfx/skill/yi_sun_sin_pado.tres") as SkillVfxData).strip.resource_path).ends_with("_sd.png")
-	assert_str((load("res://data/vfx/skill/yi_sun_sin_counter.tres") as SkillVfxData).decal.resource_path).ends_with("_sd.png")
+	assert_str(f.clean_dragon.body_tex.resource_path).ends_with("haeryong_body_ink.png")
+	assert_str((load("res://data/vfx/skill/yi_sun_sin_pado.tres") as SkillVfxData).strip.resource_path).ends_with("/wave_band.png")
+	assert_str((load("res://data/vfx/skill/yi_sun_sin_counter.tres") as SkillVfxData).decal.resource_path).ends_with("/wave.png")
 
 
 ## 나눔 규칙 (12-18): 칠해짐은 맞기 직전까지(판정 = 다 그은 순간), 맞은 뒤엔 꼬리부터 조각조각 끊겨 마름.
