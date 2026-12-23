@@ -55,6 +55,8 @@ theme/custom_font="res://assets/fonts/DeogonPrincess.ttf"
 
 ; 영웅 그림: true = 3D가 준비된 영웅(data/live3d/<id>.tres)은 실시간 3D, 나머지는 구운 그림. false = 모두 구운 그림 (docs/research/live3d_spike.md)
 art/live3d=true
+; 광폭 기운 (FrenzyAuraFx): 2 = 다, 1 = 가벼운 길 (잡음 읽기 하나 줄임), 0 = 끔
+fx/frenzy_aura=2
 
 [input_devices]
 

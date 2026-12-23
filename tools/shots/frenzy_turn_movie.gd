@@ -34,7 +34,8 @@ func _initialize() -> void:
 			s.set("frenzy", null)
 		elif how != "":
 			s.get("frenzy").get("aura").set("floor_glow", 0.8 if how == "glow" else 0.0)
-	FrenzyAuraFx.light = OS.get_environment("HH_AURA_THIN") == "1"
+	if OS.get_environment("HH_AURA_THIN") == "1":
+		ProjectSettings.set_setting(FrenzyAuraFx.SWITCH, 1)
 	super()
 
 

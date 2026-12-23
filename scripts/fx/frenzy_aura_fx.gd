@@ -12,9 +12,13 @@ const BODY := Vector2(0.42, 0.72)
 const FEET := 0.36
 ## 결 크기의 기준 몸 키 (와키, 세계 px): 거인은 결을 촘촘히 해 나무 둥치처럼 늘어나지 않게.
 const REF_H := 245.0
+## 몸 키가 기준의 이 배(시작, 다 됨)면 거인: 들쭉날쭉한 봉우리에 칸도 더 넓고 높게, 더 빠르게.
+const GIANT := Vector2(1.35, 1.7)
+const GIANT_SIZE := Vector2(3.6, 1.8)
+const GIANT_FLOW := 1.5
 
-## 가벼운 길 (잡음 읽기 하나 줄임): 지금은 "낮음" 화질 설정이 게임에 없어 꺼져 있다 — 생기면 여기를 켠다.
-static var light := false
+## 켜고 끄기 (프로젝트 설정 hh/fx/frenzy_aura): 2 = 다, 1 = 가벼운 길 (잡음 읽기 하나 줄임, 눈으로 구별 안 됨), 0 = 끔 (S20 견주기용).
+const SWITCH := "hh/fx/frenzy_aura"
 
 var enemy: Enemy
 var data: FrenzyAuraData
@@ -24,6 +28,8 @@ var _clock := 0.0
 var _body := Vector2.ZERO
 var _feet := Vector2.ZERO
 var _mats: Array[ShaderMaterial] = []
+var _pool: ColorRect
+var _over: Node2D
 var _back: ColorRect
 var _front: ColorRect
 var _bounced := -1.0
@@ -31,7 +37,7 @@ var _turn := 0
 
 
 static func attach(e: Enemy, d: FrenzyAuraData) -> FrenzyAuraFx:
-	if e == null or d == null or e.sprite == null or GameTime.clock.is_valid():
+	if e == null or d == null or e.sprite == null or GameTime.clock.is_valid() or mode() <= 0:
 		return null
 	var n := FrenzyAuraFx.new()
 	n.name = NAME
@@ -50,11 +56,20 @@ static func attach(e: Enemy, d: FrenzyAuraData) -> FrenzyAuraFx:
 	return n
 
 
-## 그려진 몸: 너비·키 (세계 px).
+static func mode() -> int:
+	return int(ProjectSettings.get_setting(SWITCH, 2))
+
+
+## 거인인 정도 (0 사람 ~ 1 거인, 순수 계산).
+static func giant_of(body_h: float) -> float:
+	return smoothstep(GIANT.x, GIANT.y, body_h / REF_H)
+
+
+## 그려진 몸: 너비·키 (세계 px). 맞을 때 눌리는 배율은 빼고 쉬는 크기로.
 static func body_of(e: Enemy) -> Vector2:
 	var s := e.sprite
 	var t := s.sprite_frames.get_frame_texture(s.animation, 0) if s.sprite_frames and s.sprite_frames.has_animation(s.animation) else null
-	var cell := (t.get_size().y if t else 224.0) * absf(s.scale.y)
+	var cell := (t.get_size().y if t else 224.0) * EnemySprite.base_scale(e)
 	return BODY * cell
 
 
@@ -64,32 +79,47 @@ static func guarded(e: Enemy) -> bool:
 
 
 func _build() -> void:
-	_body = body_of(enemy)
-	var b := _body
-	_feet = Vector2(0, enemy.sprite.position.y + b.y / BODY.y * FEET)
-	global_position = enemy.global_position + _feet
 	if data.floor_glow > 0.0:
-		_quad(self, POOL, Rect2(-b.x * 2.2, -b.x * 0.9, b.x * 4.4, b.x * 1.8)).set_shader_parameter("strength", data.floor_glow)
-	var r := Rect2(-b.x * data.size.x * 0.5, -b.y * data.size.y, b.x * data.size.x, b.y * (data.size.y + 0.08))
-	_quad(self, RISE, r)
-	_back = get_child(-1)
-	_back.pivot_offset = Vector2(r.size.x * 0.5, r.size.y)
-	var over := Node2D.new()  # 무적 껍질: 몸 그림 바로 위
-	over.position = _feet
-	enemy.add_child(over)
-	enemy.move_child(over, enemy.sprite.get_index() + 1)
+		_pool = _quad(self, POOL)
+		(_pool.material as ShaderMaterial).set_shader_parameter("strength", data.floor_glow)
+	_back = _quad(self, RISE)
+	_over = Node2D.new()  # 무적 껍질: 몸 그림 바로 위
+	enemy.add_child(_over)
+	enemy.move_child(_over, enemy.sprite.get_index() + 1)
 	tree_exiting.connect(func() -> void:
-		if is_instance_valid(over):
-			over.queue_free())
-	_quad(over, RISE, r).set_shader_parameter("front", true)
-	_front = over.get_child(0)
-	_front.pivot_offset = _back.pivot_offset
+		if is_instance_valid(_over):
+			_over.queue_free())
+	_front = _quad(_over, RISE)
+	(_front.material as ShaderMaterial).set_shader_parameter("front", true)
+	_fit()
 	shell = 1.0 if guarded(enemy) else 0.0
 	if not enemy.health.damaged.is_connected(_on_hit):
 		enemy.health.damaged.connect(_on_hit)
 
 
-func _quad(host: Node, sh: Shader, r: Rect2) -> ShaderMaterial:
+## 지금 몸 크기에 맞춘다: 붙을 때와 몸이 바뀔 때 (모용희 얼음 거인 변신 등).
+func _fit() -> void:
+	_body = body_of(enemy)
+	var b := _body
+	var g := giant_of(b.y)
+	_feet = Vector2(0, enemy.sprite.position.y + b.y / BODY.y * FEET)
+	global_position = enemy.global_position + _feet
+	_over.position = _feet
+	if _pool:
+		_pool.position = Vector2(-b.x * 2.2, -b.x * 0.9)
+		_pool.size = Vector2(b.x * 4.4, b.x * 1.8)
+	var size := data.size.lerp(GIANT_SIZE, g)
+	for c: ColorRect in [_back, _front]:
+		c.position = Vector2(-b.x * size.x * 0.5, -b.y * size.y)
+		c.size = Vector2(b.x * size.x, b.y * (size.y + 0.08))
+		c.pivot_offset = Vector2(c.size.x * 0.5, c.size.y)
+	for m in _mats:
+		m.set_shader_parameter("jag", g)
+		m.set_shader_parameter("flow", lerpf(data.flow, GIANT_FLOW, g))
+		m.set_shader_parameter("cells", clampf(pow(b.y / REF_H, 0.6), 0.8, 3.0))
+
+
+func _quad(host: Node, sh: Shader) -> ColorRect:
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	m.set_shader_parameter("noise_tex", InkNoise.texture())
@@ -99,20 +129,16 @@ func _quad(host: Node, sh: Shader, r: Rect2) -> ShaderMaterial:
 	m.set_shader_parameter("light_color", data.light)
 	m.set_shader_parameter("strength", data.strength)
 	m.set_shader_parameter("sparks", data.sparks)
-	m.set_shader_parameter("thin", light)
-	m.set_shader_parameter("cells", clampf(pow(_body.y / REF_H, 0.6), 0.8, 3.0))
-	m.set_shader_parameter("flow", data.flow)
+	m.set_shader_parameter("thin", mode() == 1)
 	m.set_shader_parameter("lean", data.lean)
 	m.set_shader_parameter("streak", data.streak)
 	m.set_shader_parameter("level", 0.0)
 	_mats.append(m)
 	var c := ColorRect.new()  # 칸 하나 = 그리기 호출 하나 (UV 0~1)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.position = r.position
-	c.size = r.size
 	c.material = m
 	host.add_child(c)
-	return m
+	return c
 
 
 func _process(delta: float) -> void:
@@ -122,6 +148,8 @@ func _process(delta: float) -> void:
 			_front.visible = false
 		return
 	_clock += delta
+	if absf(body_of(enemy).y / maxf(_body.y, 1.0) - 1.0) > 0.03:
+		_fit()
 	global_position = enemy.global_position + _feet
 	step(delta, guarded(enemy))
 	var level := smoothstep(0.0, 1.0, clampf(_clock / maxf(data.ramp, 0.01), 0.0, 1.0))

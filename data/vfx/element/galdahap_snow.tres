@@ -23,6 +23,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ring.png" id="o_ring"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/hook.png" id="o_hook"]
 
+[ext_resource type="Resource" path="res://data/vfx/element/frenzy/galdahap.tres" id="frenzy_el"]
+
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_snow")
@@ -221,6 +223,7 @@ sizes = PackedFloat32Array(1.0, 0.9)
 
 [resource]
 script = ExtResource("1_set")
+frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.95, 0.97, 1.0, 1)
 element = &"snow"
 pull = SubResource("Hook")

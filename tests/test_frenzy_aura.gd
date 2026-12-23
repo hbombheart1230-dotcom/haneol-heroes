@@ -1,7 +1,9 @@
 extends GdUnitTestSuite
 ## 광폭 기운과 고리 원소색 (사용자 12-23): 자료 색이 예고(빨강)·보라와 헷갈리지 않고, 그림 판에서만 몸 뒤에 한 번 붙는다.
 
-const SETS := {"soda": "soda_powder", "waki": "waki_wind"}
+const SETS := {"soda": "soda_powder", "waki": "waki_wind", "shimazu": "shimazu_fire", "kurushima": "kurushima_typhoon", "galohan": "galohan_earth",
+	"murongxi": "murongxi_blizzard", "oshiwake": "oshiwake_iron", "limanju": "limanju_ice", "galdahap": "galdahap_snow", "oidang": "oidang_moss",
+	"jungnim": "jungnim_leaves", "mukpo": "mukpo_bees"}
 
 
 func _el(n: String) -> FrenzyElementData:
@@ -78,4 +80,34 @@ func test_follows_from_the_floor_layer() -> void:
 	e.free()
 	await get_tree().process_frame
 	assert_bool(is_instance_valid(a)).is_false()
+	GameTime.clock = was
+
+
+## 전장 우두머리 열둘 모두 기운이 있어 노란 고리(광폭 표시)가 남지 않는다.
+func test_every_stage_boss_has_an_aura_and_no_gold_ring() -> void:
+	var was := GameTime.clock
+	GameTime.clock = Callable()
+	for sid: String in DodgeBuild.STAGES:
+		var e: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
+		e.data = DodgeBuild.stage(sid).boss
+		add_child(e)
+		var a := BossFrenzyAura.attach(e, BossFrenzy.data_of(e))
+		assert_object(a.el).override_failure_message(sid).is_not_null()
+		assert_object(a.el.aura).override_failure_message(sid).is_not_null()
+		assert_float(a.ring_color.a).override_failure_message(sid).is_equal(0.0)
+	GameTime.clock = was
+
+
+## 거인은 봉우리, 사람은 그대로. 몸이 커지면 (거인 변신) 기운도 따라 커진다.
+func test_giant_peaks_and_refit() -> void:
+	assert_float(FrenzyAuraFx.giant_of(FrenzyAuraFx.REF_H)).is_equal(0.0)
+	assert_float(FrenzyAuraFx.giant_of(FrenzyAuraFx.REF_H * 1.9)).is_equal(1.0)
+	var was := GameTime.clock
+	GameTime.clock = Callable()
+	var e := _enemy()
+	var a := FrenzyAuraFx.attach(e, _el("murongxi").aura)
+	var h0 := a._back.size.y
+	e.size_mult *= 2.0
+	a._process(0.016)
+	assert_float(a._back.size.y).is_greater(h0 * 1.8)
 	GameTime.clock = was

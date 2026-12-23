@@ -23,6 +23,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/crescent.png" id="n_cres"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/cut.png" id="n_cut"]
 
+[ext_resource type="Resource" path="res://data/vfx/element/frenzy/oshiwake.tres" id="frenzy_el"]
+
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_iron")
@@ -201,6 +203,7 @@ paint_from = -0.43
 
 [resource]
 script = ExtResource("1_set")
+frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.8, 0.83, 0.87, 1)
 element = &"iron"
 keep_art = true

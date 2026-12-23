@@ -77,6 +77,9 @@ func _process(delta: float) -> void:
 	var alive := hp != null and not hp.is_dead() and not enemy.has_meta(EnemyDeathPose.META)
 	var frac := float(hp.current) / maxf(hp.max, 1) if hp else 1.0
 	var tg := targets(alive, BossFrenzy.on(enemy), GiantForm.progress(enemy), GiantForm.of(enemy) != null, frac, data.c_hp)
+	var el := BossFrenzyAura.element_of(enemy)
+	if el and el.aura:  # 광폭 원소 기운(FrenzyAuraFx)이 대신한다: 그림 낱장 획(A)을 겹치지 않는다 (12-23)
+		tg.y = 0.0
 	var step := delta / maxf(data.fade, 0.01)
 	b_level = move_toward(b_level, tg.x, step)
 	a_level = move_toward(a_level, tg.y, step)
