@@ -10,6 +10,11 @@ extends Resource
 ## 평타 칼질이 닿을 때 그리는 한 획 (CommanderBasicFx, 12-23): 그림 없이 엔진이 그림. 비면 몸동작만.
 @export var flow: FlowRibbonData
 
+## 이미 있는 가까운 베기(기술)에 입히는 한 획 (12-23 메인: 새 평타를 더하지 않고 있는 칼 베기에 칼붓). 기술 값 그대로(평타 틀보다 굵고 길게).
+@export var skill_flow: FlowRibbonData
+## skill_flow를 입히는 기술 이름 (EnemyAttackData.move_name).
+@export var skill_moves: Array[StringName] = []
+
 @export_group("칼질")
 ## 번갈아 쓰는 칼질 (EnemyAttackData, 피해는 damage_by_level이 덮는다). 큰 한 방 문턱(BigHitData.min_damage) 아래여야 숨죽임을 안 부른다.
 @export var swings: Array[EnemyAttackData] = []

@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="3_a"]
 [ext_resource type="Resource" path="res://data/vfx/flow/shimazu_basic.tres" id="f_sh"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_basic.tres" id="f_os"]
+[ext_resource type="Resource" path="res://data/vfx/flow/shimazu_cut.tres" id="f_shc"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_cut.tres" id="f_osc"]
 
 [sub_resource type="Resource" id="Sh_slash"]
 script = ExtResource("3_a")
@@ -62,10 +64,14 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 resource_name = "basic_slash"
 
+; 오시와케 새 평타 줄은 보류(enabled=false, 메인 12-23): 24의 싸움 길이·난이도 표가 나온 뒤 필요하면 켠다. 켜면 부채가 아니라 짧은 찌르기 띠로.
 [sub_resource type="Resource" id="Oshiwake"]
 script = ExtResource("2_d")
+enabled = false
 frenzy_swings = 0
 flow = ExtResource("f_os")
+skill_flow = ExtResource("f_osc")
+skill_moves = Array[StringName]([&"칼 베기"])
 swings = Array[ExtResource("3_a")]([SubResource("Os_slash")])
 
 [sub_resource type="Resource" id="Shimazu"]
@@ -77,6 +83,8 @@ frenzy_swings = 0
 frenzy_move = 1.75
 frenzy_catchup = true
 flow = ExtResource("f_sh")
+skill_flow = ExtResource("f_shc")
+skill_moves = Array[StringName]([&"칼 베기"])
 swings = Array[ExtResource("3_a")]([SubResource("Sh_slash"), SubResource("Sh_cut")])
 
 [resource]

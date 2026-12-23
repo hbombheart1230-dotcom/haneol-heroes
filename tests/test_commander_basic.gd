@@ -316,7 +316,9 @@ func test_no_swings_in_frenzy() -> void:
 
 ## 오시와케 평타 (12-23): 부채 하나, 걸어서 피할 여유는 시마즈 부채와 같은 범위, 큰 한 방 문턱 아래, 광폭엔 평타 없음, 3D 칼 베기 동작에 맞닿는 칸이 있다.
 func test_oshiwake_basic_row() -> void:
-	var d := CommanderBasic.table().row(&"silla_relief_chief")
+	var d := CommanderBasic.table().raw(&"silla_relief_chief")  # 보류 중이라 row()는 null
+	assert_object(CommanderBasic.table().row(&"silla_relief_chief")).is_null()
+	assert_bool(d.enabled).is_false()
 	assert_int(d.swings.size()).is_equal(1)
 	var s: EnemyAttackData = d.swings[0]
 	assert_int(s.kind).is_equal(EnemyAttackData.Kind.CONE)
@@ -332,7 +334,7 @@ func test_oshiwake_basic_row() -> void:
 func test_basic_flow_thin_and_short() -> void:
 	var soda := load("res://data/vfx/flow/soda_sweep.tres") as FlowRibbonData
 	for id: StringName in [&"noryang_shimazu", &"silla_relief_chief"]:
-		var f := CommanderBasic.table().row(id).flow
+		var f := CommanderBasic.table().raw(id).flow
 		assert_object(f).override_failure_message(String(id)).is_not_null()
 		assert_float(f.life()).is_less_equal(0.25 + 0.001)
 		assert_float(f.thick).is_less_equal(soda.thick * 0.5)
@@ -341,9 +343,25 @@ func test_basic_flow_thin_and_short() -> void:
 
 ## 곧은 줄 쓸기(내려베기): 몸 쪽 끝 0, 바깥 끝 = 판정 길이, 두께는 폭의 몫.
 func test_flow_line_runs_along_the_lane() -> void:
-	var fx: FlowLineFx = auto_free(FlowLineFx.line(self, CommanderBasic.table().row(&"noryang_shimazu").flow, Vector2.ZERO, Vector2.RIGHT, 260.0, 100.0))
+	var fx: FlowLineFx = auto_free(FlowLineFx.line(self, CommanderBasic.table().raw(&"noryang_shimazu").flow, Vector2.ZERO, Vector2.RIGHT, 260.0, 100.0))
 	assert_object(fx).is_not_null()
 	assert_vector(fx.at(0.0, 0.5)).is_equal_approx(Vector2(0, 0), Vector2(0.01, 0.01))
 	assert_vector(fx.at(1.0, 0.5)).is_equal_approx(Vector2(260, 0), Vector2(0.01, 0.01))
 	assert_float(fx.at(1.0, 1.0).y).is_greater(0.0)
 	assert_float(fx.at(1.0, 1.0).y).is_less_equal(40.0)
+
+
+## 칼붓은 새 평타가 아니라 이미 있는 가까운 베기(칼 베기)에 입힌다 (12-23 메인): 두 대장 모두 그 이름의 기술이 실제로 있고 부채다. 오시와케 평타 줄이 꺼져도 그림은 그린다.
+func test_skill_flow_lands_on_existing_cut() -> void:
+	for id: StringName in [&"noryang_shimazu", &"silla_relief_chief"]:
+		var row := CommanderBasic.table().raw(id)
+		assert_object(row.skill_flow).override_failure_message(String(id)).is_not_null()
+		assert_array(row.skill_moves).is_equal([&"칼 베기"])
+		var data := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var cut: EnemyAttackData = null
+		for p: EnemyAttackData in data.patterns:
+			if p.move_name == "칼 베기":
+				cut = p
+		assert_object(cut).override_failure_message(String(id)).is_not_null()
+		assert_int(cut.kind).is_equal(EnemyAttackData.Kind.CONE)
+		assert_float(row.skill_flow.thick).is_greater(row.flow.thick)

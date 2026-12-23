@@ -223,6 +223,7 @@ static func strike(e: Enemy) -> void:
 	if CommanderBasic.is_basic(d):  # 평타는 제 그림 없이 엔진이 그리는 가는 한 획만 (CommanderBasicFx, 12-23)
 		CommanderBasicFx.strike(e, d)
 		return
+	CommanderBasicFx.strike(e, d)  # 이미 있는 가까운 베기(칼 베기)에는 기술 틀 그대로 한 획을 더 입힌다 (skill_moves)
 	if s == null and i == null and not BossElementFx.on(fx):  # 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
 		return
 	var origin := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
