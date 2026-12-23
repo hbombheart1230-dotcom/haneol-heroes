@@ -16,8 +16,8 @@ extends Resource
 @export var move_scale: PackedFloat32Array = PackedFloat32Array([1.25, 1.0, 0.8, 0.8])
 ## 천천히 밀기 가려내기 (TouchMoveInput.rest_rise·regrip_rise, px/초²): 거리 기준이 짧은 아주 민감에서만 — 튕김은 그대로 쉽고,
 ## 천천히 미는 손가락·내닫고 다시 잡아 걷는 손가락이 내닫지 않게 (손맛 연구 12-23). 0이면 끔.
-@export var rest_rise: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 9000.0])
-@export var regrip_rise: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 11000.0])
+@export var rest_rise: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 13000.0])
+@export var regrip_rise: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 15000.0])
 ## 기 모으기 시작: 영웅 기술 묶음(SkillKit)의 손짓 모으기 시작 시간(gesture_hold_threshold·gesture_mash_hold_threshold)에 더하는 초.
 ## 아주 민감 −0.17 = 0.35·0.55 → 0.18·0.38. 기술 단추 모으기 시작·다 모으는 시간은 그대로.
 @export var hold_offset: PackedFloat32Array = PackedFloat32Array([0.10, 0.0, -0.10, -0.17])
