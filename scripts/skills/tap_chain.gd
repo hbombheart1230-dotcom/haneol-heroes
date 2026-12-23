@@ -60,7 +60,7 @@ static func finisher_armed(c: SkillCaster) -> bool:
 ## 마무리 뒤 평타를 막는 시간(초): kit.finisher_recover, 음수면 마무리 시전 동작 길이 (그림이 없으면 0).
 static func recover(c: SkillCaster) -> float:
 	if c.kit.finisher_recover >= 0.0:
-		return c.kit.finisher_recover + (c.kit.quick_recover_secs if c.kit.quick_recover_cards > 0.0 else 0.0)
+		return c.kit.finisher_recover
 	var sheet := c.player.hero.sprite_sheet if c.player and c.player.hero else null
 	if sheet == null:
 		return 0.0

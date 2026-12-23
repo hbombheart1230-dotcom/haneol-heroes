@@ -154,11 +154,12 @@ func test_critter_card_also_hits_harder() -> void:
 	assert_float((p["damage"] as StatMod).value).is_equal(1.25)
 
 
-## 빠른 칼 여운은 장 수와 상관없이 총 한 번 (12-23): 0장 = 예전, 1장·3장 = 같은 값.
-func test_blade_recover_is_once_not_per_card() -> void:
-	var u := _card("yi", "yi_sun_sin", &"blade")
-	var p := _props(u)
-	assert_bool(p.has("finisher_recover")).is_false()
-	assert_float((p["quick_recover_cards"] as StatMod).value).is_greater(0.0)
-	var kit := SkillKit.new()
-	assert_float(kit.quick_recover_secs).is_equal(0.09)
+## 빠른 칼: 마무리 뒤 막힘이 장마다 10% 줄고(곱), 0장일 때는 그대로 (12-23).
+func test_blade_cuts_finisher_recover_per_card_not_at_zero() -> void:
+	var p := _props(_card("yi", "yi_sun_sin", &"blade"))
+	assert_bool(p.has("quick_recover_cards")).is_false()
+	var m: StatMod = p["finisher_recover"]
+	assert_int(m.op).is_equal(1)
+	assert_float(m.value).is_equal(0.9)
+	var kit := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit
+	assert_float(kit.finisher_recover).is_equal(0.25)  # 0장 = 안 바뀜

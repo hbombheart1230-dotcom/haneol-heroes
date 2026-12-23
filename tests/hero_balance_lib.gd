@@ -51,6 +51,7 @@ static func make(suite: Node, id: String, row: Dictionary, sd: int, gap: float, 
 	await suite.get_tree().physics_frame
 	var rig = Rig.new(suite)
 	rig.tap_gap = gap
+	rig.all_skills = OS.get_environment("HH_BAL_SOLO") == ""  # 1이면 1번(탭)만: 한 바퀴 초를 깨끗하게
 	rig.taps = gap > 0.0  # 간격 0 = 자동 평타만 (12-23 빠른 칼 재기)
 	rig.setup(hero_of(id), row)
 	FightRng.seed_run(sd)
