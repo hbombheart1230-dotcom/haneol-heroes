@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ElementStrokeData" format=3]
+
+; 이만주 도약이 지나온 길 한 획 (12-23).
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="1_st"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice_band.png" id="t"]
+
+[resource]
+script = ExtResource("1_st")
+body_tex = ExtResource("t")
+tint = Color(0.92, 0.96, 1, 0.95)
+tail_w = 0.5
+tip_w = 0.9
+tail_chase = 0.14
+grow = 1.0
+under_bodies = true
+start_k = 0.35
+draw_on = 0.14
+hold = 0.1
+dry = 0.12

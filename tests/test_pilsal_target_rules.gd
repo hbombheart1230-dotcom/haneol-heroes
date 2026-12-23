@@ -47,12 +47,9 @@ func test_soda_frame_is_keg() -> void:
 	assert_str(f.pilsal_answer.hint).is_equal("화약통 곁에 가서 쳐라")
 
 
-## 12-22 이만주 나팔 끊기: 셈 끔 + 반드시 맞음, 영웅마다 타 수가 자료에, 붙어 치는 시간이 비슷하고 집 영웅(세종)이 걸어서 약 0.9초 남음.
+## (12-23부터 안 쓰는 답 — 자료만 남김) 12-22 이만주 나팔 끊기: 셈 끔 + 반드시 맞음, 영웅마다 타 수가 자료에, 붙어 치는 시간이 비슷하고 집 영웅(세종)이 걸어서 약 0.9초 남음.
 func test_limanju_horns_frame() -> void:
-	var f := (load("res://data/enemies/four_garrisons_chief.tres") as EnemyData).boss_feel.frame
-	assert_float(f.check_time).is_equal(0.0)
-	assert_bool(f.pilsal_must_hit).is_true()
-	var d := f.pilsal_answer
+	var d := load("res://data/combat/pilsal_answer/limanju_horns.tres") as PilsalAnswerData
 	assert_object(d.target).is_not_null()
 	assert_float(d.target.move_speed).is_equal(0.0)
 	assert_object(d.finish_art).is_not_null()

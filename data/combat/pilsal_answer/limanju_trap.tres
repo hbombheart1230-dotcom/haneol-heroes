@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
+
+; 이만주 필살 답 '덫으로 꾀어 내닫아 피하기' (12-23 사용자 "이만주 답이랑 소다 답이랑 너무 비슷해 이만주를 좀 바꿔줘 개성있게", "그냥 서있는건 1장이랑 겹쳐").
+; 이만주가 물러나 세 번 덮친다. 벌어진 덫 곁에서 꾀다가 뛰어들 때 내달아 빠지면 이만주가 제 덫을 밟아 기꺾 (PilsalTrapAnswer, docs/design/limanju_trap_answer.md).
+; 앞 답 '나팔 끊기'는 limanju_horns.tres에 그대로 남겨 둠. 창 길이는 PilsalTrapAnswer.longest가 정한다 (time은 글 띠가 머무는 시간).
+[ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
+[ext_resource type="Resource" path="res://data/combat/limanju_trap.tres" id="2_trap"]
+
+[resource]
+script = ExtResource("1_pa")
+kind = 22
+trap = ExtResource("2_trap")
+time = 9.0
+call_delay = 0.4
+finish_text = "제 덫에 걸렸다!"
+hint = "덫 앞으로 꾀어, 뛰어들 때 내달아라"
+hint_px = 50
+slump_gap = 0.0
