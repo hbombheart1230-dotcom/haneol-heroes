@@ -2,6 +2,7 @@
 
 ; 대마도 소다 거인 (12-16): 불타는 배 갑판 조각 — 발 구르기 둘레에 떨어져 타는 판자. 밟으면 조금 느려지고 0.5초마다 최대 체력 1.5% 화상 (명량 불길 바닥과 같은 값). 색은 그을린 붉은 갈색 (모래 바닥 위 주황은 묻힘 — Codex 검토).
 [ext_resource type="Script" path="res://scripts/data/ground_patch_data.gd" id="1_patch"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_floor.tres" id="2_f"]
 
 [resource]
 script = ExtResource("1_patch")
@@ -14,3 +15,4 @@ alpha = 0.55
 fade = 0.5
 hurt_frac = 0.015
 hurt_every = 0.5
+flame = ExtResource("2_f")

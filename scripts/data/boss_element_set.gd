@@ -7,6 +7,8 @@ extends Resource
 @export var element: StringName = &""
 ## 부채꼴 베기 (CONE): 판정 호를 따라 휘어 쓸리는 획.
 @export var cone: ElementStrokeData
+## 부채꼴 베기를 그림 없이 엔진이 그리는 불·물결 (12-23, FlowRibbonFx). 있으면 cone 획 대신.
+@export var cone_flow: FlowRibbonData
 ## 둘레 쓸기 (SHOCKWAVE, 12-20 칼바람 쓸기): 둘레를 휘감는 바람 칼날 여러 갈래 (나선, ElementStrokeFx.ring).
 @export var ring: ElementStrokeData
 ## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokeFx.twist). 갈고리 그림은 그대로.
@@ -42,6 +44,9 @@ extends Resource
 ## 그림은 그대로 (사용자 12-21 '그림은 그대로 두고 효과만 사임당식'): 원소 획(gather·cone·ring)이 지금 그림을 빼지 않고 그 위에 더해지며,
 ## art_swap의 결만 옮기는 본(그림 없음)은 예고 그림에도 쓴다. false = 와키·구루시마처럼 획이 그림을 갈아 끼움.
 @export var keep_art := false
+@export_group("그래픽 터짐 (12-23)")
+## 기술(move_name, 비었으면 resource_name) → FlowBurstData: 이 기술은 맞닿음 그림·원소 획·바닥 자국 대신 엔진이 그리는 터짐만.
+@export var bursts: Dictionary = {}
 @export_group("덜어 내기 (12-23 사용자 '허접한 건 과감히 잘라')")
 ## 원소 획을 안 긋는 기술 (move_name, 비었으면 resource_name): 제 그림이 이미 맞는 자리를 보여 주는데 그 위에 겹치던 획.
 @export var no_stroke: PackedStringArray = PackedStringArray()

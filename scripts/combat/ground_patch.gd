@@ -36,6 +36,8 @@ static func lay(parent: Node, d: GroundPatchData, at: Vector2, p: Player, src: O
 	parent.move_child(g, 0)  # 몸 아래: 같은 z에서 먼저 그린다 (z -1이면 전장 바닥 Arena 밑에 깔려 안 보인다)
 	g.global_position = at
 	g.add_to_group(GROUP)
+	if d.flame:
+		FlowFlames.light(g, d.flame, d.radius, d.duration)
 	return g
 
 
@@ -56,6 +58,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if data.flame:
+		return
 	var k := clampf((data.duration - _age) / maxf(data.fade, 0.001), 0.0, 1.0)
 	var st := InkUiStyle.default()
 	InkPaint.wash(self, Vector2.ZERO, data.radius, Color(data.color, data.alpha * k * st.wash_alpha_mult))
