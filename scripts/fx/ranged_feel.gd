@@ -63,7 +63,7 @@ static func on_fired(a: AutoAttack, p: Projectile) -> void:
 		if fb.kill_fx:
 			fb.kill_fx.drops(p.global_position, dir, HitImpactData.at_i(d.muzzle_drops, step, 2))
 	var px := HitImpactData.at_f(d.recoil_px, step, 0.0)
-	if a and a.player and px > 0.0:
+	if a and a.player and px > 0.0 and not a.aimless:
 		a.player.apply_recoil(-dir * px, d.recoil_time)  # 쏜 반대쪽으로 살짝 (근접 lunge의 반대)
 	p.action_applied.connect(func(hb: HurtBox2D) -> void: on_hit(p, hb, step, col))
 	p.tree_exiting.connect(func() -> void: on_gone(p, col))

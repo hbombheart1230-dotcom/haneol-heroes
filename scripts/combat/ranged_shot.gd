@@ -34,9 +34,10 @@ static func release(a: AutoAttack, enemy_list: Array) -> void:
 	if nearest == null:
 		if a.shot_manual:  # 손 탭은 겨눌 적이 없어도 나간다: 걷는 쪽, 서 있으면 보는 쪽 (사용자 12-23 — 던지는 동작만 하고 글자가 안 나갔다)
 			var ahead := ref.normalized() if ref.length_squared() > 0.0001 else a._release_dir
-			RangedAim.on_throw(a.player, ahead, d)
 			a.shot_manual = false  # 겨눈 적이 없는 한 발: 연타 글씨는 안 띄운다
+			a.aimless = true  # 반동도 없음: 걷는 쪽으로 쏘니 반동이 걸음을 거꾸로 밀었다 (12-23 재기)
 			spawn_step(a, from, ahead, d)
+			a.aimless = false
 		return
 	var to := nearest.global_position - from
 	var dir := to.normalized() if to.length_squared() > 1.0 else a._release_dir

@@ -91,6 +91,19 @@ func test_tap_without_target_follows_the_walk_not_the_old_aim() -> void:
 	assert_float(shots[0].y).is_greater(0.99)
 
 
+## 겨눈 적 없는 한 발은 걸음을 거꾸로 밀지 않는다 (걷는 쪽으로 쏘니 반동 = 뒤). 겨눈 한 발의 반동은 그대로.
+func test_tap_without_target_does_not_push_the_walk_back() -> void:
+	for foes: Array in [[], [_enemy(Vector2(0, 400))]]:
+		var a := _attack("sejong")
+		a.player.set_move_input(Vector2.DOWN)
+		a.manual_strike(1, true, foes)
+		for i in 60:
+			if shots.is_empty():
+				a.tick(1.0 / 60.0, foes)
+		assert_int(shots.size()).is_equal(1)
+		assert_bool(a.player._recoil_left > 0.0).is_equal(not foes.is_empty())
+
+
 ## 사거리(600) 밖이면 화면 안 가장 가까운 적: 뒤 700이 앞 1000보다 먼저 (예전엔 앞쪽 우선 벌점으로 먼 앞 적).
 func test_tap_out_of_range_goes_to_the_nearest() -> void:
 	var a := _attack("sejong")

@@ -49,6 +49,7 @@ var last_manual: bool = false
 ## 지금 닿을 칼·놓을 탄이 손 평타인지 (닿기·놓기가 늦게 와도: 연타 글씨).
 var swing_manual: bool = false
 var shot_manual: bool = false
+var aimless: bool = false  # 겨눈 적 없이 나가는 손 탭 한 발 (RangedShot.release)
 ## 연타 대상 고정 (HeroData.combo_lock): 1타가 맞힌 몹을 연타 동안 겨냥.
 var lock := ComboLock.new()
 ## 연타 흐름: 마지막으로 칼이 닿은 뒤 흐른 시간 (캔슬 구간), 이번 원거리 연타 번호와 손에 든 탄의 번호·동작.
