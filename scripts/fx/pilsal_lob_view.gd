@@ -146,7 +146,7 @@ func _path() -> void:
 			if under:
 				col.append(Color(PATH_INK, lerpf(0.4, 0.95, maxf(_dark, _lit))))
 			else:
-				col.append(Color(AnswerMark.DEFAULT.color.lerp(Color.WHITE, _lit), lerpf(lerpf(0.38, 0.72, _dark), 1.0, _lit)))
+				col.append(Color(AnswerMark.DEFAULT.color.lerp(Color.WHITE, _lit), lerpf(lerpf(0.55, 0.8, _dark), 1.0, _lit)))
 		_brush.ribbon(at, wide, col, h * 130.0)
 	_brush.flush(_mark)
 
