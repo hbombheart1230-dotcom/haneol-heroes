@@ -26,10 +26,12 @@ float vnoise(vec2 p) {
 }
 
 varying vec4 v_mod;
+varying vec2 hs_local;  // 맞은 데만 번쩍 (BossHitSpot): 스프라이트 안 자리
 varying float flash_v;  // vertex()에서 쓰기 전에 선언 (뒤에 두면 'Unknown identifier' 컴파일 실패)
 
 void vertex() {
 	v_mod = COLOR;
+	hs_local = VERTEX;
 	float fl = step(1.5, COLOR.a);  // 번쩍임은 modulate 알파에 실어 온다 (2 + 양, EnemySprite.FLASH_BASE). 그 동안 알파는 1.
 	flash_v = fl * clamp(COLOR.a - 2.0, 0.0, 1.0);
 	v_mod = vec4(COLOR.rgb, mix(COLOR.a, 1.0, fl));
@@ -166,6 +168,7 @@ void fragment() {
 		rbody = mix(rbody, glow_color.rgb * (0.55 + 0.9 * lum(rbody)), amt);
 	}
 	rbody = mix(rbody, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
+	rbody = mix(rbody, hit_color.rgb, hit_spot_amount(hs_local));
 	float g = ghost_color.a;
 	float foot = smoothstep(1.0 - ghost_fade - 0.12, 1.0, UV.y) * g;
 	rbody = mix(rbody, ghost_color.rgb * 1.2, foot * 0.6);

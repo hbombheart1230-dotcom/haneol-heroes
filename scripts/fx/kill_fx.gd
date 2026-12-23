@@ -50,12 +50,14 @@ func launch(pos: Vector2, dir: Vector2, last_damage: int, tex: Texture2D, sprite
 
 
 ## 먹물 방울: dir 쪽으로 부채꼴로 튄다.
-func drops(pos: Vector2, dir: Vector2, n: int, color: Color = Ink.INK) -> void:
+## size·speed = 방울 굵기·빠르기 배율, spread = 퍼지는 각(rad, 0 미만이면 자료 값) — 대장 단계 손맛 (BossHitTier: 휘청은 굵은 먹이 뒤로 뿜음).
+func drops(pos: Vector2, dir: Vector2, n: int, color: Color = Ink.INK, size: float = 1.0, speed: float = 1.0, spread: float = -1.0) -> void:
 	var base := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.UP
+	var sp := _b.drop_spread if spread < 0.0 else spread
 	for i in n:
-		var v := base.rotated(VfxRng.range_f(-_b.drop_spread, _b.drop_spread)) * _rand(_b.drop_speed)
+		var v := base.rotated(VfxRng.range_f(-sp, sp)) * _rand(_b.drop_speed) * speed
 		_drops.append({"pos": pos + Vector2(0, -_b.drop_lift), "vel": v, "t": 0.0, "life": _rand(_b.drop_life),
-			"r": _rand(_b.drop_radius), "color": color, "seed": VfxRng.f() * 10.0})
+			"r": _rand(_b.drop_radius) * size, "color": color, "seed": VfxRng.f() * 10.0})
 	while _drops.size() > maxi(feel.max_drops, 0):
 		_drops.pop_front()
 
