@@ -22,6 +22,11 @@ static func on_control(e: Enemy, d: EnemyAttackData) -> void:
 	e.set_meta(GRACE, EnemyAttack.now_sec() + maxf(d.pull_time, d.root_time) + f.control_grace)  # 끌려가는/묶인 시간 + 쉼
 
 
+## 끌기·밀치기·묶기 뒤 쉼 중인가 (끌려가는·묶인 시간 + control_grace): 다른 적도 이동안 새 공격을 시작하지 않는다 (BossHush, 12-23).
+static func resting(e: Enemy) -> bool:
+	return e != null and e.has_meta(GRACE) and EnemyAttack.now_sec() < float(e.get_meta(GRACE))
+
+
 ## 우두머리 e가 지금 공격 예고를 미뤄야 하나 (EnemyAttack.big_defer 문, 이어치기 다음 타는 이 문을 지나지 않는다).
 static func unread_held(e: Enemy) -> bool:
 	if e == null or e.attack == null or e.attack.data == null or not e.has_meta(GRACE):

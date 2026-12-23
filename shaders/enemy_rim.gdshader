@@ -139,6 +139,7 @@ void fragment() {
 	body = mix(body, mix(tinted, kept, color_fix), tint_mix * (1.0 - red_keep) * (1.0 - 0.5 * color_fix));
 	body += vec3(1.0, 0.82, 0.6) * warm_fill * color_fix * (1.0 - smoothstep(0.08, 0.45, lb));  // 그림자 검은 구멍 없게
 	body = mix(body, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
+	body = mix(body, hit_color.rgb, hit_spot_amount(cell_v));  // 맞은 데만 번쩍 (BossHitSpot)
 	float g = ghost_color.a;
 	// 칸 안 세로 위치 (0 위, 1 아래): 칸 크기(cell_px)가 있으면 칸 안 자리로 바로 (칸 가운데가 0; 큰 칸 동작도 몸은 가운데 cell_px), 없으면 그림 전체 기준.
 	float y = clamp(cell_px > 0.0 ? (cell_v.y + cell_px * 0.5) / cell_px : (UV.y - lo.y) / max(hi.y - lo.y, 1e-5), 0.0, 1.0);

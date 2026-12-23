@@ -204,10 +204,12 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	if guarded(e):
 		BossGuardTether.tick(e)  # 군기 → 우두머리 먹 줄 (막는 원인)
 	BossFrenzyMark.tick(e)  # 광폭 외침 동안 먹 고리
+	BossHitSpot.tick(e)  # 맞은 데만 번쩍: 마름 (12-23)
 	Brace.restore_if_dropped(e)  # 버티기 털기가 끊겼으면 원래 공격으로
 	BossPilsalAnswer.tick(e)  # 필살 답 창 (12-17): 다 깼나·시간 끝났나
 	BossPilsalDodge.tick(e, f)  # 필살 마지막 칼: 늦은 다시 겨눔·피하기 판정 자리
 	BossFrameStep.tick(e, f)  # 회복 끝에 옆으로 비켜 섬
+	BossReentry.tick(e)  # 빠졌다가 다시 들어오기: 노려봄 끝·영웅 읽기 (12-23)
 	BossGroggyBurst.tick(e, f)  # 그로기 끝 밀쳐내기: 걸 틈이 나면 예고
 	var m := hp_mult(e, f)
 	if not is_equal_approx(m, float(e.get_meta(LAST_MULT, -1.0))):
