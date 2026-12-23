@@ -14,10 +14,10 @@ func test_judge_size_uses_own_table() -> void:
 	var want := [0.9, 0.95, 1.0, 1.1, 1.15]
 	for s in 5:
 		d.vfx_level = G.stage_from[s]
-		var top := G.top_open
-		G.top_open = true
+		var top := SkillGrowthData.top_open
+		SkillGrowthData.top_open = true
 		assert_float(G.judge_size(d)).is_equal_approx(want[s], 0.001)
-		G.top_open = top
+		SkillGrowthData.top_open = top
 
 
 func test_other_skill_keeps_common_size() -> void:
