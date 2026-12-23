@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="BossFrameData" load_steps=6 format=3]
 
+[ext_resource type="Resource" path="res://data/vfx/pilsal/galdahap_avalanche.tres" id="blow_stroke"]
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
@@ -96,7 +97,10 @@ frenzy_transition_hold = 0.6
 frenzy_cooldown_mult = 0.85
 frenzy_speed_mult = 1.15
 pilsal_must_hit = true
-pilsal_range_kind = 1
+pilsal_range_kind = 4
+pilsal_range_prefer = PackedFloat32Array(90)
+pilsal_blow_early = 0.8
+pilsal_blow_stroke = ExtResource("blow_stroke")
 pilsal_answer = ExtResource("pa_answer")
 control_grace = 0.6
 control_grace_windup = 0.8

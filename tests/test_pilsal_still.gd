@@ -100,3 +100,42 @@ func test_galdahap_uses_stillness_not_the_bar() -> void:
 	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.STILL)
 	assert_float(d.time - 0.6 - d.still_sec).is_greater_equal(1.0)  # 읽고 나서 한 번은 어겨도 다시 할 틈
 	assert_float(d.still_from).is_less_equal(0.6)
+	assert_float(d.time - d.still_sec - d.still_from).is_greater(0.9)
+
+
+## 12-23 고함에 무너지는 눈: 고함 셋이 1.5초 안에, 갈수록. 다 채우면 눈이 떨어진 뒤에야 풀린다.
+func test_three_shouts_then_the_snow_falls() -> void:
+	var d := (load("res://data/combat/frame_gyeongbok.tres") as BossFrameData).pilsal_answer
+	assert_int(d.still_shouts.size()).is_equal(3)
+	assert_float(d.still_shouts[2]).is_less(d.still_sec)
+	assert_object(d.still_snow).is_not_null()
+	assert_int(PilsalStillAnswer.shouts_by(0.0, d.still_shouts)).is_equal(0)
+	assert_int(PilsalStillAnswer.shouts_by(0.9, d.still_shouts)).is_equal(2)
+	assert_int(PilsalStillAnswer.shouts_by(d.still_sec, d.still_shouts)).is_equal(3)
+	var now := [50.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	sp.target = p
+	add_child(sp)
+	sp.set_physics_process(false)
+	var e := sp.spawn_at(load("res://data/enemies/jurchen_chieftain.tres"), Vector2(0, -200))
+	e.set_physics_process(false)
+	p.dash = DashCharges.new(2, 1.0)
+	PilsalStillAnswer.start(e, d)
+	var a := PilsalStillAnswer.of(e)
+	var t := 0.0
+	while not a.settled() and t < 5.0:
+		now[0] += 1.0 / 60.0
+		t += 1.0 / 60.0
+		a.tick(e)
+	assert_float(t).is_equal_approx(d.still_from + d.still_sec, 0.1)  # 셈은 그대로
+	assert_int(a.shouts).is_equal(3)
+	assert_bool(a.done()).is_false()
+	assert_float(float(e.get_meta(BossPilsalAnswer.UNTIL)) - now[0]).is_greater(d.still_fall)  # 떨어지기 전에 창이 안 닫힌다
+	p.set_move_input(Vector2.RIGHT)  # 떨어지는 동안은 움직여도 된다
+	now[0] += d.still_fall + 0.01
+	a.tick(e)
+	assert_bool(a.done()).is_true()
+	PilsalStillAnswer.clear(e)
+	EnemyAttack.clock = Callable()

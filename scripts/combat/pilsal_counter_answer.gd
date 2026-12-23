@@ -149,6 +149,9 @@ static func lock_text(e: Enemy) -> String:
 	var can := on(e) and d != null and d.hasty_sec > 0.0 and _leg(e) == Leg.REAL and not e.has_meta(SPENT) and not e.has_meta(FOOLED)
 	if on(e) and d != null and d.hasty_sec > 0.0 and e.has_meta(SPENT) and not e.has_meta(FOOLED):
 		return d.hasty_text
+	var f := BossFrame.of(e)
+	if not can and f and f.pilsal_lock_text != "":
+		return f.pilsal_lock_text
 	return "참거나 내달려라" if can else "내달려라"  # 내닫기도 살 길인데 '참아라'만 떠서 몰랐다 (사용자 23)
 
 

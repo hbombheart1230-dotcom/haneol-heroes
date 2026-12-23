@@ -2,13 +2,13 @@
 
 ; 12-22: 3초 셈 막대 대신 제 답 (침 되받기 oidang_spit). 답을 못 하면 마지막 혀가 반드시 맞고, 굳은 범위(원) 밖으로 내달으면 살기만.
 
+[ext_resource type="Resource" path="res://data/vfx/pilsal/oidang_flood.tres" id="blow_stroke"]
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
 [ext_resource type="Resource" path="res://data/combat/oidang_calls.tres" id="11_calls"]
 [ext_resource type="Resource" path="res://data/combat/pilsal_answer/oidang_spit.tres" id="pa_answer"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/spit.png" id="blow_art"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -102,7 +102,10 @@ control_grace = 0.6
 control_grace_windup = 0.8
 crowd_wait_big = true
 pilsal_must_hit = true
-pilsal_range_kind = 1
+pilsal_range_kind = 7
+pilsal_range_exit = 185.0
+pilsal_range_size = 140.0
+pilsal_lock_text = "개구리 곁으로"
+pilsal_range_prefer = PackedFloat32Array(-90, 90, 180, 0)
+pilsal_blow_stroke = ExtResource("blow_stroke")
 pilsal_answer = ExtResource("pa_answer")
-pilsal_blow_art = ExtResource("blow_art")
-pilsal_blow_light = Color(0.5, 0.75, 0.35, 0.6)
