@@ -367,7 +367,7 @@ script = ExtResource("2_up")
 vfx_level_gain = 3
 id = &"sign_storm"
 title = "해룡참 · 검기 폭풍"
-description = "해룡참마다
+description = "세 번째 해룡참마다
 앞으로 곧은 검기 여덟 줄"
 icon = ExtResource("icon_sign_storm")
 color = Color(0.92, 0.86, 0.6, 1)

@@ -25,6 +25,9 @@ extends SkillDef
 ## 벨 동안 무적 (12-22 사용자 '가'): 몸 번쩍(BodyMotion.blink)은 그림만이라 보이는 자리와 맞는 자리가 달라 억울했음.
 ## 첫 벰 ~ 마지막 벰(cuts × cut_gap) + 이 꼬리초. 칼바람 invuln_tail과 같은 방식, 제자리 고정은 없음. 음수면 무적 없음.
 @export var invuln_tail: float = 0.1
+## 0보다 크면 반격에 성공했을 때(첫 벰이 적을 맞힘) 이어서 세 번 더 벤다 (울돌목 · 이어 베기, 12-23 사용자 승인: 해룡참에서 옮김).
+## 피해는 반격 피해 × 이 비율. 이름에 ratio라 성장 배율이 다시 키우지 않는다.
+@export var follow_after_ratio: float = 0.0
 ## 부채 터짐 그림(vfx_impact) 자리·크기 = 반경 × 이 비율 (앞으로 얼마나, 판정 반경 얼마에 맞춤).
 ## 0.5·0.5면 그림 뒤 끝이 몸 한가운데라 첫 0.4초 몸을 덮었다 (사용자 2026-12-08 '튀는 효과를 몸에서 떼고') → 앞으로 밀고 줄여 몸 밖에서 시작.
 @export var impact_ahead: float = 0.5
@@ -99,6 +102,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	else:
 		push_warning("CounterSlashSkill: 부채 없음 (원 갈래는 12-18에 지움)")
 	blades(ctx)
+	if follow_after_ratio > 0.0 and hits > 0:
+		_follow_after(ctx)
 	return SkillRun.instant(hits)  # 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
 
 
@@ -124,6 +129,28 @@ func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
 				if is_instance_valid(ctx.player):
 					cut.call())
 	return first
+
+
+## 반격 성공 뒤 이어 베기: 첫 벰들이 끝난 다음(cuts × cut_gap + 0.2초) 가볍게 세 번 (그림은 칼자국·순간이동만, 한산 해룡참 이어 베기와 같은 꼴).
+func _follow_after(ctx: SkillContext) -> void:
+	if not (ctx.player and ctx.player.is_inside_tree()):
+		return
+	var d := duplicate() as CounterSlashSkill
+	d.follow_after_ratio = 0.0  # 이어 벰이 다시 이어 베지 않게
+	d.vfx_hit = null
+	d.light_follow = true
+	var fc := SkillContext.new()
+	fc.player = ctx.player
+	fc.world = ctx.world
+	fc.fx = ctx.fx
+	fc.projectile_scene = ctx.projectile_scene
+	fc.enemy_source = ctx.enemy_source
+	fc.hit_stop_enabled = ctx.hit_stop_enabled
+	fc.skill = d
+	var ratio := follow_after_ratio
+	TickDelay.after(ctx.player, float(cuts) * cut_gap + 0.2, func() -> void:
+		if is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead():
+			d.follow_cuts(fc, ratio))
 
 
 ## 벨 동안 무적 시간: 첫 벰 ~ 마지막 벰 + 꼬리. 순수 계산.

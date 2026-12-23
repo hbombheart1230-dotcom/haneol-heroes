@@ -171,6 +171,7 @@ func test_storm_sign_fires_counter_blades_from_haeryong() -> void:
 	var s: HaeryongSkill = HERO.kit.tap.duplicate()
 	assert_int(s.storm_blades(ctx)).is_equal(0)
 	s.finish_blades = 8
+	s.storm_every = 1  # (세 번에 한 번은 test_yi_three_cards)
 	assert_int(s.storm_blades(ctx)).is_equal(8)
 	assert_int(s.storm_blades(ctx)).is_equal(0)  # 같은 마무리를 메아리가 다시 써도 한 번만
 
@@ -182,7 +183,8 @@ func test_card_lines_show_closed_and_locked() -> void:
 	var b := RunBuild.new()
 	b.begin(p, null, null, false)
 	var whirl: UpgradeDef = b.hero.major_pool.upgrades[0]
-	assert_str(UpgradeCardHints.form_line(whirl, b.hero.major_pool)).contains("이어 베기 닫힘")
+	var ring: UpgradeDef = b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"major_ring")[0]
+	assert_str(UpgradeCardHints.form_line(ring, b.hero.major_pool)).contains("이어 베기")  # 12-23: 이어 베기는 울돌목 큰 패
 	var blade_card: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"counter_window")[0]
 	var stacks := {&"pado_more": 3, &"pado_long": 1}
 	assert_str(UpgradeCardHints.branch_line(blade_card, b.hero.upgrade_pool, stacks, 1)).contains("닫힘")
