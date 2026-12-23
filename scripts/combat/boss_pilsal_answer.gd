@@ -99,8 +99,8 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 		e.set_meta(STAND, true)
 	if d.fire_run_time > 0.0:
 		FuseBlast.relight(e)  # 불이 달려가 터뜨릴 통이 늘 있게 (소다)
-	if not d.no_escape:
-		PilsalRange.start(e)  # 실제 범위 예고 (영웅을 따라다님)
+	e.set_meta(PilsalRange.RANGE_FOR, e.get_meta(UNTIL))
+	PilsalRange.near_end(e, d)
 	PilsalHindranceRun.start(e)  # 원소 길막기 (구루시마 태풍 12-22, 없으면 그대로)
 	BigBeatCueView.shout(e, label)
 	var n := int(e.get_meta(HINTS, 0))
@@ -236,6 +236,7 @@ static func tick(e: Enemy) -> void:
 	if not answering(e):
 		return
 	PilsalReflectAnswer.tick(e)
+	PilsalRange.near_end(e, data_of(e))
 	for run: RefCounted in _runs(e):
 		run.call(&"tick")
 	if not answering(e):  # 답이 스스로 놓아줌 (let_go)
@@ -376,6 +377,7 @@ static func clear(e: Enemy) -> void:
 
 static func _clear(e: Enemy) -> void:
 	e.remove_meta(SMALL)
+	e.remove_meta(PilsalRange.RANGE_FOR)
 	e.remove_meta(SHOTS_LEFT)  # REFLECT: 더 쏘지 않는다
 	PilsalLobAnswer.clear(e)
 	PilsalVineAnswer.clear(e)

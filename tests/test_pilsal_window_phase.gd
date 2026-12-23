@@ -311,3 +311,38 @@ func test_soda_keg_stands_only_at_the_climax_and_comes_back() -> void:
 		if i == 0:
 			bb._abort(b.attack, false)
 	_drop()
+
+
+## 큰 필살의 범위 예고는 답 창 끝 무렵(range_lead)에만 뜨고, 못 풀면 그대로 마지막 타까지 간다 (메인 12-23: 답을 가리지 않게).
+func test_range_shows_only_near_the_end_of_the_window() -> void:
+	var bad := PackedStringArray()
+	var seen := 0
+	for d in _bosses():
+		var b := _open(d)
+		var ad := BossPilsalAnswer.data_of(b)
+		if not BossPilsalAnswer.answering(b) or b.has_meta(BossPilsalAnswer.SMALL) or PilsalRange.kind_of(b) == PilsalRange.Kind.NONE \
+				or ad.no_escape:  # 못 나가는 필살은 범위를 아예 안 띄운다 (test_pilsal_no_escape)
+			_drop()
+			continue
+		seen += 1
+		var end := float(b.get_meta(BossPilsalAnswer.UNTIL))
+		if PilsalRange.active(b) != (end - now <= ad.range_lead):
+			bad.append("%s 열자마자 %s" % [d.id, PilsalRange.active(b)])
+		for i in 60 * 25:
+			if not BossPilsalAnswer.answering(b) or end - now <= ad.range_lead - 0.1:
+				break
+			if PilsalRange.active(b) and end - now > ad.range_lead + 0.05:
+				bad.append("%s %.1f초 남았는데 떴다" % [d.id, end - now])
+				break
+			_step(b)
+			b.health.current = b.health.max
+		if BossPilsalAnswer.answering(b) and float(b.get_meta(BossPilsalAnswer.UNTIL)) == end and not PilsalRange.active(b):
+			bad.append("%s 끝 무렵에도 안 떴다" % d.id)
+		if BossPilsalAnswer.answering(b) and PilsalRange.active(b):  # 다 풀고 마무리 장면을 기다리느라 창 끝이 늘었다: 예고를 걷는다
+			b.set_meta(BossPilsalAnswer.UNTIL, end + 1.0)
+			PilsalRange.near_end(b, ad)
+			if PilsalRange.active(b):
+				bad.append("%s 풀었는데 예고가 남음" % d.id)
+		_drop()
+	assert_int(seen).is_greater_equal(8)
+	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()

@@ -4,6 +4,7 @@
 ; 못 하면 마지막 타 반드시 맞음 (범위 밖으로 내달아 나가면 피했다).
 ; 12-23 사용자: 광폭의 도화선 폭발(12-21)은 뺌 — 영웅 몸에 붙는 심지(디버프)가 대신한다. 등 화약통 그림(data/live3d)은 그대로.
 
+[ext_resource type="Resource" path="res://data/vfx/pilsal/soda_fire.tres" id="blow_stroke"]
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
@@ -104,5 +105,10 @@ control_grace = 0.6
 control_grace_windup = 0.8
 crowd_wait_big = true
 pilsal_must_hit = true
-pilsal_range_kind = 1
+pilsal_range_kind = 8
+pilsal_range_exit = 182.0
+pilsal_range_size = 78.0
+pilsal_range_prefer = PackedFloat32Array(0, 180)
+pilsal_lock_text = "등 뒤로 내달려라"
+pilsal_blow_stroke = ExtResource("blow_stroke")
 pilsal_answer = ExtResource("pa_answer")

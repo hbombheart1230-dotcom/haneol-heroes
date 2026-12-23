@@ -83,7 +83,7 @@ func test_oidang_lob_frame() -> void:
 	var f := (load("res://data/enemies/cc_frog.tres") as EnemyData).boss_feel.frame
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
-	assert_int(f.pilsal_range_kind).is_equal(PilsalRange.Kind.CIRCLE)
+	assert_int(f.pilsal_range_kind).is_equal(PilsalRange.Kind.POCKET)  # 12-23: 개구리 곁만 산다
 	var d := f.pilsal_answer
 	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.LOB)
 	assert_object(d.lob_art).is_not_null()
@@ -128,7 +128,7 @@ func test_kurushima_chain() -> void:
 	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.HOOK)
 	assert_object(d.target).is_not_null()
 	assert_float(d.hook_at + d.hook_flight).is_less(d.time - 2.0)  # 떨어진 뒤 끊을 시간 2초 넘게
-	assert_int((load("res://data/combat/boss_frame_kurushima.tres") as BossFrameData).pilsal_range_kind).is_equal(PilsalRange.Kind.CIRCLE)  # 마지막 타가 영웅 둘레 원
+	assert_int((load("res://data/combat/boss_frame_kurushima.tres") as BossFrameData).pilsal_range_kind).is_equal(PilsalRange.Kind.HALF)  # 12-23: 물결이 화면 반쪽을 덮는다
 
 
 ## 12-23 사용자 "필살 늘려": 처음 둘(광폭 전 줄 둘) + 광폭 첫 것이 큰 것 — 모든 난이도 같은 수. 그 뒤 되풀이는 작은 것.
@@ -271,3 +271,22 @@ func test_lure_mirror_and_hides() -> void:
 	assert_bool(run.hides(Vector2.ZERO, Vector2(-310, 0))).is_true()  # 다른 대숲이 가려 주는 것도 봄
 	assert_bool(run.hides(Vector2.ZERO, Vector2(0, 150))).is_false()
 	assert_float(d.lure_stand).is_greater_equal(0.5)  # 뒤로 지나가는 것은 숨은 것이 아님
+
+
+## 12-23 사슬이 긴 필살: 마지막 타까지 남은 시간은 앞 타들의 예고와 쉼을 모두 더한 것. '삼·이·일'과 범위 예고가 이것을 본다.
+func test_time_left_counts_the_whole_chain() -> void:
+	var last := EnemyAttackData.new()
+	last.windup = 1.0
+	var mid := EnemyAttackData.new()
+	mid.windup = 1.2
+	mid.recovery = 0.3
+	mid.follow_gap = 0.5
+	mid.follow_up = last
+	var head := mid.duplicate() as EnemyAttackData
+	head.follow_up = mid
+	var s := EnemyAttack.State
+	assert_float(PilsalTime.chain_left(head, s.READY, 0.0, 1.6, 1.8)).is_equal_approx(1.6 + 1.2 + 0.5 + 1.2 + 0.5 + 1.8, 0.001)
+	assert_float(PilsalTime.chain_left(head, s.WINDUP, 0.4, 0.0, 1.8)).is_equal_approx(0.4 + 0.5 + 1.2 + 0.5 + 1.8, 0.001)
+	assert_float(PilsalTime.chain_left(mid, s.RECOVER, 0.3, 0.5, 1.8)).is_equal_approx(0.5 + 1.8, 0.001)
+	assert_float(PilsalTime.chain_left(last, s.WINDUP, 0.7, 0.0, 1.8)).is_equal_approx(0.7, 0.001)
+	assert_float(PilsalTime.chain_left(last, s.READY, 0.0, 0.0, 0.0)).is_equal_approx(1.0, 0.001)

@@ -12,14 +12,18 @@ extends SceneTree
 ## godot --headless --path . --fixed-fps 60 -s res://tools/sim/pilsal_accident.gd
 ## env: HH_ACC_STAGE (전장 id, 여럿이면 - 로, 필수) · HH_ACC_HERO (id, 여럿이면 -, 빈 칸 = 넷) · HH_ACC_HAND (mash·dodge, 빈 칸 = 둘)
 ##      HH_ACC_SCENES (장면 수, 기본 3) · HH_ACC_TRIES (장면마다 필살 수, 기본 6) · HH_ACC_GROW (기술 모습 단계 더하기, 기본 2) · HH_ACC_MODE (0·1·2)
+##   out  = 답이 없는 작은 필살을 걸고, 패다가 마지막 타의 범위가 굳은 뒤 0.25초에 살 곳으로 내닫기 한 번 + 걷기 ([acc-range] = 피한 수, 12-23)
+##   slip = 답은 모르고 범위만 피하는 손: 굳은 뒤 0.35초에 옆으로 내닫기 한 번, 그 뒤 걷지 않는다 (큰 필살)
 ## 줄: [acc] 하나씩 · [acc-sum] stage boss hero hand mode ok n pct  (표: tools/sim/pilsal_accident_table.py)
 
 const HEROES := "yi_sun_sin-gwanggaeto-shin_saimdang-sejong"
 const LIMIT := 60 * 120  # 필살 하나를 기다리는 가장 긴 프레임 (와키: 군기 꽂기 + 답 창 20초)
 const KnowHands := preload("res://tools/sim/pilsal_know_hands.gd")
+const OutHand := preload("res://tools/sim/pilsal_out_hand.gd")
 const RESULTS: Array[StringName] = [&"pilsal_answer_ok", &"boss_check_ok"]
 
 var _rng := RandomNumberGenerator.new()
+var _out_hand := OutHand.new()  # out 손
 var _dash_in := 0.0
 var _side := 1.0
 var _lock_f := 0  # out 손: 굳기 전 마지막 프레임
@@ -28,6 +32,7 @@ var _still_hurt := 0  # 숨죽이기 창 안에서 영웅이 맞은 수 (갈다�
 var _seen := {}  # 답 물체 id → 처음 본 프레임
 var _spot := ""  # know: 마지막 답 물체 자리 · 남은 정도
 var _left := ""
+var _nth := 0  # 거는 필살 앞에 센 수 (0 = 첫 필살 = 큰 것 · 1 = 작은 필살)
 var _went := 0  # know: 마지막으로 내달은 답 물체 id
 
 
@@ -67,6 +72,7 @@ func _run() -> void:
 ## 장면 하나: 우두머리를 세우고 큰 필살을 tries번.
 func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode: int, seed_value: int) -> Dictionary:
 	var out := {"ok": 0, "n": 0, "boss": "?"}
+	_nth = 1 if hand == "out" else 0
 	SkillGrowthData.mode = mode
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	seed(seed_value)
@@ -105,6 +111,7 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 			break
 		out["n"] += 1
 		out["ok"] += 1 if r["ok"] else 0
+		print("[acc-range] stage %s hero %s hand %s 굳은 범위 밖으로 피함 %d / %d" % [stage, hero, hand, int(e.get_meta(&"pilsal_range_dodged", 0)), out["n"]])
 		print("[acc] stage %s hero %s hand %s seed %d try %d ok %s at %.2f" % [stage, hero, hand, seed_value, k, r["ok"], r["at"]])
 	if _still_hurt > 0:
 		print("[acc-hurt-sum] hero %s hand %s hits %d" % [hero, hand, _still_hurt])
@@ -170,7 +177,7 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 				breaks = int(e.get_meta(BossBreak.COUNT, 0))
 				t0 = EnemyAttack.now_sec()
 			elif bb.state == BossBigBeat.State.WAIT:
-				e.set_meta(BossBigBeat.COUNT, 0)  # 늘 첫 필살 = 큰 것
+				e.set_meta(BossBigBeat.COUNT, _nth)  # 늘 첫 필살 = 큰 것 (out 손은 작은 것)
 				e.remove_meta(BossPilsalAnswer.BIG_FRENZY)  # 광폭의 절정에만 답이 있는 대장도 늘 큰 것
 				bb.clock.pending = true
 				bb.left = 0.0
@@ -191,6 +198,9 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 			if int(e.get_meta(BossBigBeat.DOWNS, 0)) > downs or bb.state == BossBigBeat.State.WAIT:
 				print("[acc-end] 되받음 %d 피함 %d " % [_refl, int(e.get_meta(PilsalRange.DODGED, 0))] + "hero %s hand %s at %.2f 무력화 %d (+%d) 지금휘청 %s 묶임 %.2f 마지막칼 %s 다리 %s" % [p.hero.id, hand, at, int(e.get_meta(BossBreak.COUNT, 0)), int(e.get_meta(BossBreak.COUNT, 0)) - breaks,
 					BossBreak.broken(e), e._stun_left, e.has_meta(PilsalCounterAnswer.SERIAL), e.attack.data.move_name])
+				if hand == "out":
+					print("[acc-trace]%s" % _out_hand.trace)
+					print("[acc-out] %s hero %s boss %s" % [_out_hand.said, Vector2i(p.global_position), Vector2i(e.global_position)])
 				if hand == "know":
 					print("[acc-miss] hero %s boss %s spot %s last_left %s knock %d" % [Vector2i(p.global_position), Vector2i(e.global_position), _spot, _left, p.knock.starts])
 				return {"ok": false, "at": at}
@@ -232,7 +242,9 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 		p.set_move_input(to if off.length() > stand else Vector2.ZERO)
 	if hand == "know" and _go(e, p, c, f):
 		return
-	if hand == "out" and _slip(e, p, f):
+	if hand == "out" and _out_hand.go(e, p):
+		return
+	if hand == "slip" and _slip(e, p, f):
 		return
 	_dash_in -= 1.0 / 60.0
 	if _dash_in <= 0.0 and not p.is_dashing():

@@ -8,7 +8,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
 	play_sfx(d, false, e.formation != null)  # 휘두름·내려침·발사 소리 (E1)
-	if not BossDebuff.own_art(d):  # 사슬·혀는 제 그림이 있다 (옛 갈고리·혀 획이 그 위를 덮지 않게)
+	if not PilsalShapeFx.took(e) and not BossDebuff.own_art(d):  # 필살의 새 모양은 치는 획이 따로, 사슬·혀는 제 그림이 있다 (옛 획이 덮지 않게)
 		EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
 	TroopHitFx.strike(e)  # 졸개·정예·중장 친 순간 번쩍·먹 호·병종 그림 (겉모습만, 12-17)
 	if r == EnemyAttack.Result.FIRED:
@@ -16,6 +16,9 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	elif d.kind == EnemyAttackData.Kind.CHARGE:
 		var extra := (d.miss_overshoot if r != EnemyAttack.Result.HIT else 0.0) + d.slide_px  # 끝에서 늘 미끄러짐 (경복궁 추장)
 		var end := e.attack.charge_end() + e.attack.aim_dir * extra
+		if PilsalShapeFx.took(e) and e.has_meta(PilsalShapeFx.RIDE):  # 말 떼와 함께 띠를 따라 (갈로한 필살)
+			end = e.get_meta(PilsalShapeFx.RIDE)
+			e.remove_meta(PilsalShapeFx.RIDE)
 		var stop := charge_stop(e, end) if e.data and e.data.boss_feel else end
 		e.attack.last_charge_clipped = stop.distance_to(end) > 1.0  # 벽에 막혔으면 이어 달리는 돌진은 꺾임 제한 없이 다시 겨눈다
 		MountStride.note_charge(e, stop, d.charge_time)  # 기마 다리 재생을 돌진 빠르기에 맞추려고 (그림만)
