@@ -106,7 +106,7 @@ static func why(e: Enemy, data: BossHushData = DATA) -> Why:
 
 ## 광폭 틀 우두머리 b의 큰 한 방 동안 졸병 e는 숨죽이지 않나 (필살 동안은 숨죽임). 시마즈 대장 평타 값(CommanderBasic)도 그대로 본다.
 static func frees_trash(b: Enemy, e: Enemy, data: BossHushData = DATA) -> bool:
-	if e.data == null or e.data.boss_feel != null or e.data.is_elite or BossBigBeat.active(b):
+	if e.data == null or e.data.boss_feel != null or e.data.is_elite or BossBigBeat.active(b) or BossFrenzySkill.quiet(b):  # 포효 뒤 첫 광폭 기술도 혼자
 		return false
 	return (data.frenzy_trash_free and BossFrame.of(b) != null and BossFrenzy.on(b)) or CommanderBasic.frees_trash(b, e)
 

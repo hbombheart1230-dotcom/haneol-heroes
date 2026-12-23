@@ -59,6 +59,7 @@ static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
 		b.clock = BossPilsalClock.new(f.pilsal_lines, f.pilsal_repeat, f.pilsal_frenzy_line)
 		b.clock.frenzy_repeat = f.pilsal_frenzy_repeat
 		b.clock.min_gap = f.pilsal_min_gap
+		b.clock.frenzy_hold = f.pilsal_frenzy_hold
 		b.left = 0.0
 	e.set_meta(META, b)
 	return b

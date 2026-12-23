@@ -177,3 +177,22 @@ func test_frames_frenzy_holds() -> void:
 			continue
 		assert_float(f.frenzy_hold_extra).override_failure_message(p).is_equal(0.0)
 		assert_float(f.frenzy_transition_hold).override_failure_message(p).is_equal_approx(0.6, 0.001)
+
+
+## 둘이 걸린 채 (하나는 owed) 하나를 가져갔다가 접히면 둘 다 남는다 (검토 12-23: 되돌린 것이 걸려 있던 것에 묻혀 하나가 빠지던 것).
+func test_give_back_keeps_the_owed_one() -> void:
+	var c := BossPilsalClock.new()
+	c.pending = true
+	c.owed = 1
+	c.take()
+	assert_bool(c.pending).is_true()
+	assert_int(c.owed).is_equal(0)
+	c.give_back()
+	assert_bool(c.pending).is_true()
+	assert_int(c.owed).is_equal(1)
+	c.give_back()  # 거듭 불려도 더 늘지 않는다
+	assert_int(c.owed).is_equal(1)
+	c.take()
+	c.rest()  # 끝까지 간 것은 되돌릴 것이 없다
+	c.give_back()
+	assert_int(c.owed).is_equal(0)
