@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FuseBlastData" format=3]
+
+; 도화선 폭발 시험 자료 (FuseBlast·FuseArt): 소다 광폭에서 뺀 12-21 값 그대로 (12-23). 게임에는 쓰는 대장이 없다.
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/fuse_blast_data.gd" id="fb_script"]
+[ext_resource type="Texture2D" path="res://assets/vfx/soda_keg_blast.png" id="fb_art"]
+[ext_resource type="Texture2D" path="res://assets/live3d/tsushima_chief/keg_back.png" id="fb_keg"]
+
+[sub_resource type="Resource" id="Fuse_hit"]
+script = ExtResource("2_atk")
+resource_name = "fuse_blast"
+kind = 2
+move_name = "화약통 폭발"
+radius = 330.0
+damage = 30
+hero_knock = 2
+
+[resource]
+script = ExtResource("fb_script")
+radius = 330.0
+hit = SubResource("Fuse_hit")
+blast_art = ExtResource("fb_art")
+keg_art = ExtResource("fb_keg")

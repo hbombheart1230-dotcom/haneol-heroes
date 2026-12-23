@@ -334,14 +334,3 @@ func test_breaking_free_stops_the_overlapping_cut() -> void:
 	assert_int(b.attack.state).is_equal(EnemyAttack.State.READY)
 	assert_object(b.attack.data).is_not_same(_chain().debuff.hell_follow)
 	assert_float(b._stun_left).is_greater(1.0)
-
-
-## 달아나는 영웅에게는 헛던지지 않고 뒤쫓는다 (서 있거나 다가오면 던진다).
-func test_no_chain_at_a_hero_running_out_of_reach() -> void:
-	rig.player.global_position = Vector2(0, 430)
-	var b := rig.boss(WAKI)
-	b.target = rig.player
-	b.attack.data = _chain()
-	for row: Array in [[Vector2.ZERO, false], [Vector2(0, -290), false], [Vector2(0, 290), true]]:
-		rig.player.velocity = row[0]
-		assert_bool(BossDebuff.outrun(b)).is_equal(row[1])

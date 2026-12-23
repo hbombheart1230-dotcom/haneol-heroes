@@ -30,7 +30,7 @@ static func can_step(e: Enemy, in_check: bool = false) -> bool:
 	if a == null or a.state != EnemyAttack.State.READY or a.is_chaining():
 		return false
 	if BossBreak.broken(e) or e.is_stunned() or (not in_check and BossBreakCheck.checking(e)) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
-			or (not in_check and BossBigBeat.active(e)):
+			or (not in_check and (BossBigBeat.active(e) or BossFrenzySkill.alone(e))):  # 포효 뒤 첫 광폭 기술보다 먼저 빠지지 않는다 (12-23)
 		return false
 	var p := MetaRef.valid(e.target) as Player
 	return p != null and not p.is_dead()
@@ -54,7 +54,9 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 ## 비켜서기 시작.
 static func start(e: Enemy, f: BossFrameData) -> void:
 	var p := MetaRef.valid(e.target) as Player
-	if p == null or BossReentry.after_combo(e):  # 주기가 찼으면 옆걸음 대신 빠졌다가 다시 들어온다 (12-23)
+	if p == null or (f.step_within > 0.0 and p.global_position.distance_to(e.global_position) > f.step_within):  # 이미 멀리 달아났다: 물러서지 않고 뒤쫓는다
+		return
+	if BossReentry.after_combo(e):  # 주기가 찼으면 옆걸음 대신 빠졌다가 다시 들어온다 (12-23)
 		return
 	var duel := BossDuelData.of_data(e.data)
 	var to_hero := p.global_position - e.global_position

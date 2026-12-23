@@ -37,18 +37,24 @@ static func row(t: Tier, d: BossHitTierData = DATA) -> BossHitTierRow:
 
 
 ## 맞은 대장의 멈칫(떨림) 길이 배율 (대장이 아니면 1).
-static func shake_mult(e: Enemy) -> float:
-	var r := row(of(e))
+static func shake_mult(e: Enemy, amount: int = 0) -> float:
+	var r := row(for_hit(e, amount))
 	return r.shake_mult if r else 1.0
 
 
-## 움찔 배율을 방금 시작한 맞는 반응에 건다 (HitReaction.on_hit 뒤).
-static func flinch(e: Enemy) -> void:
-	var r := row(of(e))
-	if r == null or e.reaction == null:
+## 이 타의 단계: 무적 단계라도 피해가 들어갔으면 (외침 끝자락 등 무적이 먼저 풀린 틈) 튕김이 아니라 갑옷 — 맞은 것으로 센 타가
+## 숫자·맞는 소리 없이 지나가지 않게. 피해 0인 무적 타는 맞은 셈(Feedback.hit_serial·연타 수)에 안 든다.
+static func for_hit(e: Enemy, amount: int) -> Tier:
+	var t := of(e)
+	return Tier.ARMOR if t == Tier.BOUNCE and amount > 0 else t
+
+
+## 이 타의 움찔 배율을 정한다 (HitReaction.on_hit 앞): 타마다 기준 값에서 새로 셈 (곱이 쌓이지 않음, 검토 12-23).
+static func flinch(e: Enemy, amount: int) -> void:
+	if e.reaction == null:
 		return
-	e.reaction._k *= r.flinch_mult
-	e.reaction._sq_k *= r.flinch_mult
+	var r := row(for_hit(e, amount))
+	e.reaction.flinch_mult = r.flinch_mult if r else 1.0
 
 
 ## 순수: 먹 방울 수 (0배면 없음, 그 밖에는 적어도 하나).
@@ -110,7 +116,10 @@ static func _quiet(p: AudioStreamPlayer, db: float) -> void:
 
 ## 이 타에 몸 전체 번쩍(BossFlash)을 켜나: 틀 대장은 큰 타(강타·큰 피해)에만, 그 밖의 적은 늘 (예전 그대로).
 static func body_flash(e: Enemy, amount: int, heavy: bool, d: BossHitTierData = DATA) -> bool:
-	if not d.body_flash_big_only or of(e) == Tier.NONE:
+	var t := for_hit(e, amount)
+	if t == Tier.BOUNCE:
+		return false  # 무적 튕김: 둔한 소리 하나만 (몸 번쩍 없음)
+	if not d.body_flash_big_only or t == Tier.NONE:
 		return true
 	var feel := Feedback.feel_data()
 	return heavy or (feel != null and amount >= feel.big_hit_damage)

@@ -9,3 +9,8 @@ extends Resource
 func row(id: StringName) -> CommanderBasicData:
 	var d: CommanderBasicData = rows.get(id)
 	return d if d and d.enabled and not d.swings.is_empty() else null
+
+
+## 끈(enabled=false) 줄도 칼붓 값은 읽는다: 평타는 보류여도 있는 기술 베기 그림은 그린다.
+func raw(id: StringName) -> CommanderBasicData:
+	return rows.get(id)

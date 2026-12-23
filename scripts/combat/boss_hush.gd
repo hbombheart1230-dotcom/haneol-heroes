@@ -98,7 +98,7 @@ static func why(e: Enemy, data: BossHushData = DATA) -> Why:
 		if big_tell(b, data):
 			if not BossFrenzy.on(b):
 				return Why.BIG
-			if frees_trash(b, e, data) and not trash_full(e, data):
+			if frees_trash(b, e, data) and not trash_full(e, data) and not CommanderBasic.trash_full(b, e):  # 상한 둘 다 (틀 공통 + 시마즈 대장 평타 값)
 				continue  # 광폭: 졸병은 같이 덤빈다 (동시 상한 안에서, 필살 동안은 숨죽임)
 			return Why.BIG_FRENZY
 	return Why.NONE
@@ -131,8 +131,8 @@ static func trash_full(e: Enemy, data: BossHushData = DATA) -> bool:
 
 ## 우두머리 b가 큰 한 방을 겨누는 중인가 (또는 친 뒤 tail초 안).
 static func big_tell(b: Enemy, data: BossHushData = DATA) -> bool:
-	if BossBigBeat.active(b):
-		return true  # 큰 박자: 외침부터 쓰러짐 창 끝까지 (BigBeatData)
+	if BossBigBeat.active(b) or BossFrenzySkill.running(b) or BossFrenzySkill.quiet(b):
+		return true  # 큰 박자·광폭 새 기술: 외침부터 쓰러짐 창 끝까지 (BigBeatData)
 	var a := b.attack
 	if a == null or a.data == null or not BigHit.applies_to(b):
 		return false

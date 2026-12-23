@@ -7,6 +7,8 @@ extends RefCounted
 const ENTERED := &"frame_calls_entered"
 ## 그로기를 여는 동안만: 외침·무리를 늦출 초 (BossPilsalAnswer.break_now ← PilsalAnswerData.call_delay).
 const DELAY := &"frame_calls_delay"
+## 외친 수 (우두머리 메타, 시험·기록).
+const SHOUTS := &"frame_calls_shouts"
 ## 먹 번짐 중인(아직 안 선) 근접 수 (생성기 메타, 상한에 같이 셈).
 const PENDING := &"frame_rush_pending"
 ## 부른 철포 줄 (생성기 메타): 구성원이 다 사라질 때까지 센다 (흩어지는 중 겹침 막기).
@@ -32,8 +34,8 @@ static func on_groggy(e: Enemy) -> void:
 	if wait <= 0.0:
 		_shout(e, c)
 	wave(e, sp, c, func(b: Enemy) -> void:
-		if wait > 0.0:
-			_shout(b, c)  # 늦춘 부르기: 외침도 무리와 함께
+		if wait > 0.0 and BossBreak.broken(b):  # 늦춘 부르기: 외침도 무리와 함께. 그새 일어섰으면 외침은 없이 무리만 (수는 그대로)
+			_shout(b, c)
 		rush(b, sp, c.groggy_melee, c.groggy_melee_count, c)
 		if c.groggy_gunners and gunner_lines(sp, c.groggy_gunners) < c.groggy_gunner_lines_max:
 			var line := _line(sp, c.groggy_gunners)
@@ -198,6 +200,7 @@ static func harass(d: EnemyData, k: float) -> EnemyData:
 
 
 static func _shout(e: Enemy, c: BossFrameCallsData) -> void:
+	e.set_meta(SHOUTS, int(e.get_meta(SHOUTS, 0)) + 1)
 	if e.data and e.data.voice:
 		e.data.voice.say(e, &"call")
 	var fb := Feedback.instance

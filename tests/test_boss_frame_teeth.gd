@@ -272,3 +272,14 @@ func test_step_dir_pure() -> void:
 	assert_float(absf(d.dot(Vector2.DOWN))).is_less(0.001)
 	assert_float(d.length()).is_equal_approx(1.0, 0.001)
 	assert_float(BossFrameStep.step_dir(Vector2(0, 100), -1.0, 0.4).dot(Vector2.DOWN)).is_less(0.0)
+
+
+## 이미 멀리 달아난 영웅에게서는 비켜 서지도 물러나지도 않는다 (12-23).
+func test_no_step_when_the_hero_is_already_far() -> void:
+	var b := _boss()
+	player.global_position = b.global_position + Vector2(0, FRAME.step_within + 60.0)
+	BossFrameStep.start(b, FRAME)
+	assert_bool(b.has_meta(BossFrameStep.STEP)).is_false()
+	player.global_position = b.global_position + Vector2(0, 120.0)
+	BossFrameStep.start(b, FRAME)
+	assert_bool(b.has_meta(BossFrameStep.STEP)).is_true()

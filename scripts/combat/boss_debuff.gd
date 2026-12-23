@@ -16,7 +16,6 @@ const LANDED := &"boss_debuff_landed"  # 기록 (시험·영상): 걸린 수 · 
 const BROKEN := &"boss_debuff_broken"
 const SERIAL := &"boss_debuff_serial"
 const QUIET := &"boss_debuff_quiet"
-const OUTRUN_SLACK := 60.0  # 이만큼은 빗나가도 던져 본다 (영웅이 멈출 수도 있으니)
 const QUIET_MAX := 1.6  # 바닥 위에 오래 서 있어도 싸움이 멈추지 않게
 
 
@@ -127,22 +126,12 @@ static func defers(e: Enemy) -> bool:
 	var a := e.attack
 	if a == null or a.data == null:
 		return false
-	if a.data.debuff and (BossBigBeat.active(e) or BossPilsalAnswer.answering(e) or held(MetaRef.valid(e.target) as Player) or outrun(e)):
+	if a.data.debuff and (BossBigBeat.active(e) or BossPilsalAnswer.answering(e) or held(MetaRef.valid(e.target) as Player)):
 		for d in a.patterns:  # 필살 창 내내 기다리느라 대장이 멈춰 서지 않게 다른 수로 (와키는 20초 창 동안 싸운다)
 			if d.debuff == null and AttackSwap.to(a, d):
 				break
 		return true
 	return (a.data.debuff != null or BigHit.is_big(a.data)) and quiet(e)
-
-
-## 달아나는 영웅에게 던져도 예고가 끝날 때면 사슬이 안 닿나: 그러면 안 던지고 뒤쫓는다 (헛던지고 멈춰 서다 1,400px까지 벌어지던 것).
-static func outrun(e: Enemy) -> bool:
-	var d := e.attack.data
-	var p := MetaRef.valid(e.target) as Player
-	if p == null or d.debuff == null or d.debuff.kind != BossDebuffData.Kind.TETHER or p.is_dashing():
-		return false
-	var gap := p.global_position - e.global_position
-	return gap.length() + maxf(p.velocity.dot(gap.normalized()), 0.0) * d.windup > d.length + OUTRUN_SLACK
 
 
 # --- 걸고 풀기 ---

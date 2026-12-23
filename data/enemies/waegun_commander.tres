@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://data/combat/boss_duel.tres" id="duel"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waki_fx.tres" id="fx_waki"]
 [ext_resource type="Script" path="res://scripts/data/strike_commit_data.gd" id="sc_commit"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy_skill/waki.tres" id="fz_skill"]
 
 [sub_resource type="Resource" id="Commit_lunge"]
 script = ExtResource("sc_commit")
@@ -359,6 +360,7 @@ duel = ExtResource("duel")
 finale_subtitle = "적장 퇴각"
 frenzy = ExtResource("frenzy")
 frenzy_pull = SubResource("Frenzy_hook")
+frenzy_skill = ExtResource("fz_skill")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 finale_slow_time = 1.65

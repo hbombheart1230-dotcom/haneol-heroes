@@ -2,6 +2,9 @@ extends PilsalWindowRig
 ## 모용희 기꺾 당위성 (사용자 12-23): 도장 하나마다 발밑 금, 다 깨면 허리까지 빠진 채 기꺾. 판정·시간은 그대로.
 
 
+const ICE := preload("res://data/fx/murongxi_ice_sink.tres")
+
+
 func _murong() -> Enemy:
 	return _open(load("res://data/enemies/yodong_murongxi.tres") as EnemyData)
 
@@ -39,11 +42,11 @@ func test_each_seal_cracks_the_ice_and_the_last_one_drops_him() -> void:
 
 
 func test_it_drops_fast_bobs_and_comes_out() -> void:
-	assert_float(PilsalIceSink.sink_k(-1.0, -1.0)).is_equal(0.0)
-	assert_float(PilsalIceSink.sink_k(PilsalIceSink.DROP * 0.5, -1.0)).is_less(0.35)
-	assert_float(PilsalIceSink.sink_k(PilsalIceSink.DROP, -1.0)).is_greater(1.0)
-	assert_float(PilsalIceSink.sink_k(2.5, -1.0)).is_between(0.95, 1.05)
-	assert_float(PilsalIceSink.sink_k(3.2, PilsalIceSink.RISE)).is_equal(0.0)
+	assert_float(PilsalIceSink.sink_k(ICE, -1.0, -1.0)).is_equal(0.0)
+	assert_float(PilsalIceSink.sink_k(ICE, ICE.drop_time * 0.5, -1.0)).is_less(0.35)
+	assert_float(PilsalIceSink.sink_k(ICE, ICE.drop_time, -1.0)).is_greater(1.0)
+	assert_float(PilsalIceSink.sink_k(ICE, 2.5, -1.0)).is_between(0.95, 1.05)
+	assert_float(PilsalIceSink.sink_k(ICE, 3.2, ICE.rise_time)).is_equal(0.0)
 
 
 ## 다른 대장의 답 물체는 얼음과 상관없다.
@@ -51,7 +54,7 @@ func test_only_his_answer_has_ice() -> void:
 	for f in DirAccess.get_files_at("res://data/combat/pilsal_answer"):
 		if f.ends_with(".tres"):
 			var d := load("res://data/combat/pilsal_answer/" + f) as PilsalAnswerData
-			assert_bool(d.ice_sink > 0.0).override_failure_message(f).is_equal(f == "murongxi_seals.tres")
+			assert_bool(d.ice_sink != null).override_failure_message(f).is_equal(f == "murongxi_seals.tres")
 
 
 ## 3D 그림이 없는 시험 환경에서도 빠지게.

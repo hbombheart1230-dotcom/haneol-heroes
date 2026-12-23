@@ -135,7 +135,11 @@ func reflect_need(level: int) -> int:
 ## 큰·작은 필살 (12-17 사용자 "응"): 큰 필살 = 답 물체가 있는 것, 작은 필살 = 같은 동작에 범위 예고 + '삼·이·일'만 (내닫기로 나가면 피했다).
 ## 큰 것: 첫 필살 (big_first) + 광폭(BossFrenzy) 뒤 첫 필살 (난이도 단계 ≥ big_frenzy_level, 0 보통·1 어려움·2 지옥, 3이면 없음).
 @export var big_first: bool = true
-@export var big_frenzy_level: int = 1
+@export var big_frenzy_level: int = 0
+## 12-23 사용자 "필살 늘려": 처음 이 수만큼의 필살이 큰 것 (big_first일 때, 광폭 전 줄 둘) — 그 뒤 되풀이는 작은 것, 광폭 첫 것은 위 규칙으로 또 큰 것.
+@export var big_count: int = 2
+## 광폭 안의 필살은 되풀이까지 모두 큰 것 (소다 12-23: 큰 것이 광폭의 화약통뿐이라 광폭이 길어지면 27초마다 또).
+@export var big_frenzy_every: bool = false
 ## 작은 필살의 모으기 (초, 마지막 칼 예고 앞).
 @export var small_time: float = 1.6
 ## 답 창 동안 우두머리가 평소처럼 싸운다 (12-17 메인: 와키 20초 창에 대장이 안 쳐 시뮬 20초 멈춤·긴장 빠짐).
@@ -167,8 +171,8 @@ func reflect_need(level: int) -> int:
 @export var finish_text: String = ""
 ## 0보다 크면 (소다 화약통, PilsalFireRun): 답 물체가 터진 자리에서 불이 바닥을 타고 이 초 동안 대장에게 달려가 그가 지닌 화약통까지 터뜨린 뒤 기꺾.
 @export var fire_run_time: float = 0.0
-## 0보다 크면 (모용희 도장, PilsalIceSink): 답 물체가 깨질 때마다 대장 발밑 얼음에 금이 가고, 다 깨면 그림 키의 이 몫만큼 빠진다 (그림만).
-@export var ice_sink: float = 0.0
+## 있으면 (모용희 도장, PilsalIceSink): 답 물체가 깨질 때마다 대장 발밑 얼음에 금이 가고, 다 깨면 허리까지 빠진다 (그림만, 맞춤 값은 이 자료).
+@export var ice_sink: PilsalIceSinkData
 @export_group("답 물체 규칙 (PilsalTargetRules)")
 ## 이 난이도 단계부터 답 물체 둘레에 불이 번진다 (3 = 없음, 소다 어려움 1): fire_px까지 fire_grow초에 커지고,
 ## 그 안의 영웅은 fire_tick초마다 fire_damage — 늦게 갈수록 아프다. 물체가 터지면 꺼진다.
@@ -290,7 +294,8 @@ func reflect_need(level: int) -> int:
 @export_group("")
 @export var hint: String = ""
 ## 이 답으로 기꺾이 열리면 "막아라!" 외침과 졸병 부르기를 이 초만큼 늦춘다: 무너지는 장면(깃대·얼음·대나무·덩굴·불)을 먼저 보고 북적임 (메인 12-23).
-## 부르는 수·기꺾 길이는 그대로. 0 = 바로 (예전).
+## 부르는 수·기꺾 길이는 그대로. 0 = 바로 (예전). 값 = 기꺾이 열린 뒤 남은 장면: 와키 1.2 (깃대 0.32 날아와 떪) · 모용희 0.9 (꺼짐·물 튐 0.81) ·
+## 소다 0.9 (터짐 0.75) · 죽림공 0.8 (밀림 0.28 + 줄기 떪) · 묵포공 0.4 (덩굴은 기꺾 앞에 감기고 0.35에 걷힘).
 @export var call_delay: float = 0.0
 @export var hint_times: int = 2
 @export var hint_px: int = 60  ## 안내 글 크기 (짧은 글은 크게)
