@@ -10,8 +10,6 @@ const Rig := preload("res://scripts/art/live3d/live3d_rig.gd")
 const FROM := {
 	"behitflyup": ["jurchen_soldier", "behitflyup"],
 	"dyingbackwards": ["jurchen_soldier", "dyingbackwards"],
-	"falldown": ["my_raid_warrior", "falldown"],
-	"falldown_e": ["fg_forest_brave", "falldown"],
 }
 const OWN := ["hitreaction", "dead"]
 const CELL := 230
@@ -49,10 +47,23 @@ func _move(hero: String, src_id: String, clip: String, path: String) -> String:
 	var anim := (load("res://assets/live3d/%s/anims/%s.res" % [src_id, clip]) as Animation).duplicate(true) as Animation
 	var res := Retarget.retarget(anim, String(sr.get_path_to(src)), src, Retarget._model_xf(sr, src), dst, Retarget._model_xf(dr, dst), 30.0, true)
 	Pack._repath(res, String(dr.get_path_to(dst)))
+	_flatten(res, dst, Retarget._model_xf(dr, dst))
 	print("RETARGET %s %s err %d tracks %d len %.2f" % [hero, clip, ResourceSaver.save(res, path, ResourceSaver.FLAG_COMPRESS), res.get_track_count(), res.length])
 	sr.free()
 	dr.free()
 	return path
+
+
+## 엉덩이가 선 키보다 높이 뜬 몫을 뺀다: 뜨는 높이는 게임이 그림 자리로 준다 (HeroKnock.lift — 그림자가 땅에 남고 3D 칸 위로 안 잘림).
+static func _flatten(a: Animation, sk: Skeleton3D, xf: Transform3D) -> void:
+	var up := (xf.basis.inverse() * Vector3.UP).normalized()
+	var stand := sk.get_bone_rest(sk.find_bone("Hips")).origin.dot(up)
+	for t in a.get_track_count():
+		if a.track_get_type(t) != Animation.TYPE_POSITION_3D:
+			continue
+		for k in a.track_get_key_count(t):
+			var v: Vector3 = a.track_get_key_value(t, k)
+			a.track_set_key_value(t, k, v - up * maxf(v.dot(up) - stand, 0.0))
 
 
 func _strip(hero: String, files: Dictionary, n: int, path: String) -> void:

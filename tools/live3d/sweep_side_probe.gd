@@ -1,10 +1,10 @@
 extends SceneTree
-## 부채꼴 공격마다 칼 든 손이 맞닿는 순간 어느 쪽으로 가는지 잰다 (12-23, EnemyAttackData.blow_side를 정할 때).
+## 부채꼴 공격마다 칼 든 손이 맞닿는 순간 어느 쪽으로 가는지 잰다 (12-23, EnemyAttackData.sweep_side를 정할 때).
 ## 적이 화면 아래를 볼 때 손이 화면 오른쪽(= 적의 왼쪽)으로 가면 -1, 왼쪽(= 적의 오른쪽)으로 가면 1 (sweep_side와 같은 약속).
 ## godot --headless --path . -s res://tools/live3d/sweep_side_probe.gd -- <live3d id>...
 
 const Probe := preload("res://tools/live3d/strike_probe.gd")
-const SPAN := 0.1
+const SPAN := 0.2  # 넓게: 0.1이면 앞으로 뻗는 칸만 잡혀 가로 몫이 0으로 나오는 동작이 있다 (3연 베기 첫 타)
 
 
 func _initialize() -> void:
