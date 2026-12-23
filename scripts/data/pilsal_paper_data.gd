@@ -5,8 +5,8 @@ extends Resource
 @export_group("접힘")
 ## 한 폭의 너비(px) · 줄마다 폭 수 · 굳은 때부터 치는 때까지를 1로 볼 때 폭마다 접히기 시작하고 닿는 때 (바깥 폭부터, 마지막 = 치는 순간).
 @export var panel: float = 240.0
-@export var starts: PackedFloat32Array = PackedFloat32Array([0.0, 0.2, 0.42])
-@export var lands: PackedFloat32Array = PackedFloat32Array([0.3, 0.56, 1.0])
+@export var starts: PackedFloat32Array = PackedFloat32Array([0.0, 0.14, 0.29, 0.46])
+@export var lands: PackedFloat32Array = PackedFloat32Array([0.22, 0.4, 0.6, 1.0])
 ## 마지막 폭은 이 각(라디안)까지 서서 머리 위에 머물다가 끝의 이 몫 동안 내리친다.
 @export var hang: float = 1.75
 @export var slam: float = 0.16

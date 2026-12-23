@@ -10,7 +10,7 @@ extends Resource
 @export var wander: Vector2 = Vector2(6.0, 20.0)
 ## 앞머리 빠르기(px/초) · 방향을 트는 힘(1/초) · 예고 원 밖으로 도는 틈(px).
 @export var speed: float = 760.0
-@export var steer: float = 7.0
+@export var steer: float = 13.0
 @export var clear: float = 34.0
 @export_group("흩어짐")
 ## 떨어지는 순간 밖으로 터져 나가는 빠르기(px/초) · 느려짐(1/초) · 사라지는 시간(초).
