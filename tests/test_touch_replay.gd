@@ -49,12 +49,12 @@ func before_test() -> void:
 	ctrl.skill_caster = caster
 	_keep = get_children()
 	if "move_release_scale" in InputSensitivity.DATA:
-		_release = InputSensitivity.DATA.move_release_scale
+		_release = InputSensitivity.DATA.get(&"move_release_scale")
 
 
 func after_test() -> void:
 	if not _release.is_empty():
-		InputSensitivity.DATA.move_release_scale = _release
+		InputSensitivity.DATA.set(&"move_release_scale", _release)
 	GameSettings.settings_path = _old_path
 	InputSensitivity.pin_normal()
 
@@ -68,7 +68,7 @@ func _use_set(line: String) -> void:
 			_sets[kv.get_slice("-", 0)] = float(kv.get_slice("-", 1))
 	# release_same-1: 아주 민감의 '떼는 순간' 배수를 끔 (이동 중 배수 그대로)
 	if "move_release_scale" in InputSensitivity.DATA:
-		InputSensitivity.DATA.move_release_scale = InputSensitivity.DATA.move_scale if _sets.has("release_same") else _release
+		InputSensitivity.DATA.set(&"move_release_scale", InputSensitivity.DATA.move_scale if _sets.has("release_same") else _release)
 	ctrl.move_data = DATA.duplicate()
 	_poke(ctrl.move_data)
 
