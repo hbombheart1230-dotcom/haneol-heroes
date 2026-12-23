@@ -4,7 +4,9 @@ extends Resource
 
 @export var palette: FlowPaletteData
 @export_group("시간 (초)")
-@export var pop: float = 0.026
+@export var pop: float = 0.024
+## 하얗게 밝은 덩어리가 떠 있는 초.
+@export var flash: float = 0.06
 @export var burn_from: float = 0.1
 @export var burn_time: float = 0.42
 @export var smoke_from: float = 0.1
@@ -12,6 +14,8 @@ extends Resource
 @export_group("꼴")
 @export var spike_k: float = 1.0
 @export var rough: float = 1.0
+## 짙은 테 두께 (바닥과 떼는 선).
+@export var rim_w: float = 0.1
 @export var smoke_a: float = 0.78
 ## 터지는 동안만 밑에 깔리는 그늘 (바닥에 남지 않는다).
 @export var shade_a: float = 0.42

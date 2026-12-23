@@ -14,6 +14,8 @@ uniform float hair_k = 1.0;    // 붓털 촘촘함
 uniform float tongue_k = 1.0;  // 불혀 (안쪽 가장자리가 갈라지는 세기)
 uniform float gap_k = 1.0;     // 마른 붓 틈
 uniform float lick_k = 0.0;    // 바깥 불혀: 가장자리를 조금 물리고 두세 군데만 판정 끝까지 뻗는다
+uniform float tip_k = 0.28;    // 그어지는 끝의 굵기 몫 (1 = 뭉툭, 무거운 도끼)
+uniform float powder_k = 0.0;  // 바깥 끝에서 흩날리는 가루 (눈·흙), 판정 끝 안에서
 uniform float ink_k = 0.85;
 uniform float glow_k = 1.0;    // 밝은 심의 몫
 varying vec4 vcol;
@@ -29,7 +31,7 @@ void fragment() {
 	float wisp = n(vec2(s * aspect * 0.16 - flow * 0.5, v * 0.42 + 0.5 + seed));
 	float tongue = n(vec2(s * aspect * 0.10 - flow * 0.36 + 0.3, v * 0.55 + 0.2 + seed));
 	float q = s / max(head, 0.01);
-	float env = smoothstep(0.0, 0.42, q) * (1.0 - 0.72 * smoothstep(0.80, 1.0, q));  // 꼬리는 가늘게, 끝은 뾰족
+	float env = smoothstep(0.0, 0.42, q) * (1.0 - (1.0 - tip_k) * smoothstep(0.80, 1.0, q));  // 꼬리는 가늘게, 끝은 뾰족
 	float inner = 0.98 - env * 0.98;
 	float f = (v - inner) / max(1.0 - inner, 0.06);
 	float fc = clamp(f, 0.0, 1.0);
@@ -47,5 +49,12 @@ void fragment() {
 	c = mix(c, mix(ash_dark.rgb, ash_light.rgb, smoothstep(0.35, 0.65, hair)), smoothstep(0.25, 0.8, burn + (0.5 - f) * 0.5 + (wisp - 0.5) * 0.5) * smoothstep(0.0, 0.25, burn));
 	float rim = max(1.0 - smoothstep(0.05, 0.26, min(shape, keep * 2.2 + 0.08)), (1.0 - smoothstep(0.35, 0.8, gap)) * 0.85);
 	c = mix(c, ink_col.rgb, rim * ink_k);
+	if (powder_k > 0.0) {  // 띠를 조금 물린 바깥 자리와 삭는 꼬리에서 결을 따라 날리는 가루
+		float fleck = smoothstep(0.66, 0.72, n(vec2(s * aspect * 0.42 - flow * 0.9 + seed, v * 1.7 - flow * 0.25)));
+		float zone = smoothstep(0.55, 0.90, v) * (1.0 - smoothstep(0.96, 1.0, v)) * step(s, head) * smoothstep(0.05, 0.3, q);
+		float pa = fleck * zone * powder_k * (1.0 - smoothstep(0.75, 1.0, burn));
+		c = mix(c, hot_col.rgb, pa * (1.0 - alpha));
+		alpha = max(alpha, pa);
+	}
 	COLOR = vec4(c, alpha) * vcol;
 }

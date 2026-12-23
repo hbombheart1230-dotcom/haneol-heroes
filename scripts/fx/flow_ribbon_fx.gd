@@ -34,7 +34,7 @@ func _dress(parent: Node, at_pos: Vector2, length: float) -> void:
 	var d := data
 	var m := d.palette.material(SHADER)
 	m.set_shader_parameter("aspect", length / _w)
-	for k: String in ["hair_k", "tongue_k", "gap_k", "lick_k", "ink_k", "glow_k"]:
+	for k: String in ["hair_k", "tongue_k", "gap_k", "lick_k", "tip_k", "powder_k", "ink_k", "glow_k"]:
 		m.set_shader_parameter(k, d.get(k))
 	material = m
 	z_as_relative = false

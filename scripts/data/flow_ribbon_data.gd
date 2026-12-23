@@ -23,6 +23,10 @@ extends Resource
 @export var gap_k: float = 1.0
 ## 바깥 가장자리에서 불규칙하게 뻗는 혀 (0 = 매끈). 뻗은 혀의 끝이 판정 끝.
 @export var lick_k: float = 0.0
+## 그어지는 끝의 굵기 몫 (0.28 = 칼처럼 뾰족, 0.6 = 도끼처럼 무겁게).
+@export var tip_k: float = 0.28
+## 바깥 끝에서 흩날리는 가루 (눈·흙).
+@export var powder_k: float = 0.0
 
 
 func life() -> float:
