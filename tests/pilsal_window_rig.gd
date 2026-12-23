@@ -76,6 +76,7 @@ func _arm(b: Enemy) -> void:
 	var bb := BossBigBeat.of(b)
 	bb.state = BossBigBeat.State.WAIT
 	bb.clock.pending = true
+	bb.clock.gap_left = 0.0  # 필살 사이 쉼(pilsal_min_gap)은 여기서 안 본다
 	bb.left = 0.0
 	for i in 90:
 		bb.tick(DT)

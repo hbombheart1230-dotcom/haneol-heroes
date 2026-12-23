@@ -56,6 +56,8 @@ func _clocked() -> Array:
 	b.attack.hold(1000.0)  # 예고를 시작하지 않게 (열린 채 = 외침·기 모으기 중)
 	var bb := BossBigBeat.attach(b, _beat())
 	bb.clock = BossPilsalClock.new(PackedFloat32Array([0.8, 0.39]), 27.0, 0.15)
+	bb.clock.min_gap = 15.0
+	bb.clock.frenzy_repeat = 27.0
 	bb.left = 0.0
 	return [b, bb]
 
@@ -159,15 +161,13 @@ func test_waki_open_banner_window_closes_at_frenzy() -> void:
 	bb.tick(0.05)
 	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
 	assert_bool(BossPilsalAnswer.answering(b)).is_false()
+	assert_bool(bb.clock.pending).is_true()  # 12-23 '필살 늘려': 접힌 군기 필살은 사라지지 않는다
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(0)  # 답을 못 본 채 접힘: 센 것을 되돌림
 	_hp(b, 0.3)
-	for i in 240:  # 창이 끝났을 시간을 한참 넘겨도 되살아나지 않음
+	for i in 80:  # 외침 뒤 조금 있다가 다시 열림 (군기 답이 있는 큰 것으로)
 		now[0] += 0.25
 		bb.tick(0.25)
-	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(1)
-	_hp(b, 0.14)
-	for i in 40:  # 절정이 열릴 때까지 (열린 뒤는 안 봄: 시험은 공격을 묶어 둬 시작 못 함)
-		now[0] += 0.25
-		bb.tick(0.25)
-		if int(b.get_meta(BossBigBeat.COUNT, 0)) > 1:
+		if int(b.get_meta(BossBigBeat.COUNT, 0)) > 0:
 			break
-	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(2)  # 끝 무렵 절정 한 번
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(1)
+	assert_bool(b.has_meta(BossPilsalAnswer.SMALL)).is_false()

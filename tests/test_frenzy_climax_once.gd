@@ -13,6 +13,8 @@ func test_one_climax_per_frenzy_even_from_below_the_line() -> void:
 			var bb := BossBigBeat.of(b)
 			b.set_meta(BossBigBeat.COUNT, 1)  # 첫 필살은 지났다
 			bb.clock.pending = false
+			bb.clock.owed = 0
+			bb.clock.frenzy_repeat = 0.0  # 절정만 본다 (27초 되풀이는 test_frenzy_onslaught)
 			seen += 1
 			_hurt_to(b, from)
 			for i in 1200:  # 외침이 켜졌다 끝날 때까지
