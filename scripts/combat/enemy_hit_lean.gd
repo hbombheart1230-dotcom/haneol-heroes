@@ -78,7 +78,7 @@ static func apply(e: Enemy) -> float:
 	if not boned(e, rig):
 		return l.value().x
 	var d := HitLeanData.get_default()
-	rig.call(&"set_lean", l.value(), l.dip(), d.twist_share, d.head_share)
+	rig.call(&"set_lean", l.value(), l.dip(), d.twist_share, d.head_share, l.body)
 	if l.active():
 		e.set_meta(ON, true)
 	else:

@@ -16,6 +16,8 @@ var _t := INF
 ## 제 예고·치는 순간엔 줄여 보인다 (EnemyHitLean이 매번 정함): 기울기 배율, 반걸음 배율. 이미 넘어가 있던 몸도 예고가 시작되면 같이 준다.
 var gate := 1.0
 var feet := 1.0
+## 온몸이 같이 기우는 몫 (이번 타의 줄).
+var body := 0.0
 
 
 ## dir = 밀리는 쪽, k = 세기 배율 (거인·3타), down = 내려침, slow = 돌아오는 시간 배율.
@@ -33,6 +35,7 @@ func hit(dir: Vector2, row: HitLeanRow, big: bool, k: float, down: bool, d: HitL
 	_in = maxf(d.in_time, 0.001)
 	_back = maxf((row.big_back if big else row.basic_back) * slow, 0.01)
 	_sway = row.sway if big else 0.0
+	body = row.body_share
 	_t = 0.0
 
 

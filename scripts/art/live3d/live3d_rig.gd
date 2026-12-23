@@ -174,7 +174,11 @@ func can_lean() -> bool:
 
 
 ## 맞은 적장의 윗몸: 화면의 v 쪽(길이 = 라디안)으로 척추·머리가 넘어가고 어깨가 그쪽으로 돈다, dip = 앞으로 숙임. 0이면 끈다.
-func set_lean(v: Vector2, dip: float, twist_share: float, head_share: float) -> void:
+func set_lean(v: Vector2, dip: float, twist_share: float, head_share: float, body_share: float = 0.0) -> void:
+	var t := v * body_share  # 온몸은 발을 축으로
+	if t != _tilt:
+		_tilt = t
+		_place()
 	var a := v.length()
 	if _bend == null and ((a == 0.0 and dip == 0.0) or not _attach_bend()):
 		return

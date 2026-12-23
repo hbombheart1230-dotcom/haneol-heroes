@@ -8,7 +8,8 @@
 [sub_resource type="Resource" id="armor"]
 script = ExtResource("2_r")
 basic_deg = 4.0
-big_deg = 7.0
+big_deg = 8.0
+body_share = 0.6
 basic_step = 0.0
 big_step = 8.0
 basic_back = 0.2
@@ -16,8 +17,9 @@ big_back = 0.32
 
 [sub_resource type="Resource" id="stagger"]
 script = ExtResource("2_r")
-basic_deg = 12.0
-big_deg = 16.0
+basic_deg = 13.0
+big_deg = 19.0
+body_share = 0.7
 basic_step = 4.0
 big_step = 14.0
 basic_back = 0.42
@@ -25,8 +27,9 @@ big_back = 0.6
 
 [sub_resource type="Resource" id="groggy"]
 script = ExtResource("2_r")
-basic_deg = 13.0
-big_deg = 20.0
+basic_deg = 18.0
+big_deg = 27.0
+body_share = 0.15
 basic_step = 0.0
 big_step = 0.0
 basic_back = 0.35
@@ -35,8 +38,9 @@ sway = 1.5
 
 [sub_resource type="Resource" id="mid"]
 script = ExtResource("2_r")
-basic_deg = 5.6
-big_deg = 10.0
+basic_deg = 7.0
+big_deg = 13.0
+body_share = 0.8
 basic_step = 2.0
 big_step = 11.0
 basic_back = 0.24
@@ -44,8 +48,9 @@ big_back = 0.38
 
 [sub_resource type="Resource" id="elite"]
 script = ExtResource("2_r")
-basic_deg = 5.6
-big_deg = 10.0
+basic_deg = 7.0
+big_deg = 13.0
+body_share = 0.8
 basic_step = 2.0
 big_step = 11.0
 basic_back = 0.22
@@ -53,7 +58,8 @@ big_back = 0.34
 
 [resource]
 script = ExtResource("1_d")
-cap_deg = 22.0
+cap_deg = 28.0
+head_share = 0.9
 armor = SubResource("armor")
 stagger = SubResource("stagger")
 groggy = SubResource("groggy")
