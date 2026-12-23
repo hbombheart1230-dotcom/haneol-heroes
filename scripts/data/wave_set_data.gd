@@ -3,6 +3,8 @@ extends Resource
 ## 무대 하나의 물결 구성 (StageTheme.waves). 물결을 다 깨면 보스.
 
 @export var waves: Array[WaveData] = []
+## 우두머리의 물결 번호 (0 = 마지막 물결 것, WaveData.number와 같은 뜻).
+@export var boss_number: int = 0
 ## 화면에 동시에 있는 적 최대 (예고 중인 자리 포함). 난이도 단계만큼 더해진다.
 @export var max_alive: int = 8
 ## 살아 있는 적이 이 수 이하가 되면 남은 적이 이어서 나온다.

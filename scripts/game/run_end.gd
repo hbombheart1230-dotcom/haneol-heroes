@@ -12,6 +12,9 @@ static func record(main: Node, won: bool) -> void:
 	var hero: HeroData = main.player.hero if main.player else null
 	if st == null or hero == null or BossRush.on():  # 대장 바로 판 (시험판)은 기록·이김·연패에 넣지 않는다
 		return
+	if FoeHunt.on():  # 적장 사냥은 제 기록만 (전장 이김·연패에 안 섞는다)
+		FoeHunt.finish(main)
+		return
 	var level: int = main.progress.level if main.progress else 0
 	var difficulty: int = maxi(int(main.run_config.difficulty_level), 0) if main.run_config else 0
 	var was_open := HeroUnlock.open_ids(main.heroes)
@@ -76,6 +79,8 @@ static func press(main: Node, action: StringName) -> bool:
 			if main.run_config and main.run_config.stage:
 				GameSettings.stage_id = main.run_config.stage.id
 				GameSettings.stage_picked = true
+			if FoeHunt.on():
+				FoeHunt.again()  # 첫 칸부터
 			GameSettings.want_stage_list = false
 			GameSettings.replay_start = true  # 다시 하기로 시작한 판: 첫 물결 전에 패를 고른다 (RunConfig.replay_picks)
 		&"list":

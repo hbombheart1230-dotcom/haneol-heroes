@@ -64,6 +64,8 @@ static func step_of(heroes: Array, id: StringName) -> int:
 
 ## 고른 난이도(GameSettings.difficulty_id)가 이번 판 전장에서 닫혀 있으면 열린 것 중 가장 높은 것 (DifficultyUnlock).
 static func open_difficulty_id(m: Node) -> StringName:
+	if FoeHunt.on() and FoeHunt.difficulty_id != &"":  # 적장 사냥: 첫 전장에서 정한 난이도로 끝까지
+		return FoeHunt.difficulty_id
 	var hero: HeroData = m.player.hero if m.player else null
 	var id := run_stage_id(m) if m.player else &""
 	var owner := DifficultyUnlock.owner_of(m.heroes, id)

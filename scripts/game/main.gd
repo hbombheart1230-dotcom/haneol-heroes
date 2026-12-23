@@ -150,7 +150,7 @@ func _apply_difficulty() -> void:
 ## 이번 판 시작: 무대 적용, 성장 준비, 멈춤 풀기, 무대 곡.
 func begin_run() -> void:
 	_apply_difficulty()
-	StageApply.stage(self, stage_by_id(run_stage_id()))
+	StageApply.stage(self, FoeHunt.stage_for(stage_by_id(run_stage_id())))
 	LookTier.refresh(heroes, player.hero if player else null)  # 기술 모습 성장 단계 (첫 깸 수)
 	if hud:
 		hud.look_line = ""
@@ -168,7 +168,7 @@ func begin_run() -> void:
 	get_tree().paused = false
 	music_cue(&"stage")  # 다시 시작하면 무대 곡으로 (같으면 이어서)
 	var hero_id: StringName = player.hero.id if player and player.hero else &""
-	if tutorial and GameSettings.tutorial_enabled and not GameSettings.tutorial_done and not GameSettings.tutorial_seen(hero_id):
+	if tutorial and not FoeHunt.on() and GameSettings.tutorial_enabled and not GameSettings.tutorial_done and not GameSettings.tutorial_seen(hero_id):
 		var shown := tutorial.for_returning(not GameSettings.tutorial_seen_heroes.is_empty() and GameSettings.tutorial_full_for != hero_id)  # 두 번째 영웅부터는 그 영웅만 다른 기술만
 		if GameSettings.tutorial_full_for == hero_id:
 			GameSettings.tutorial_full_for = &""
@@ -184,6 +184,9 @@ func begin_run() -> void:
 			if tutorial_overlay and coach_screen.is_open():  # 아래 조작 안내 띠가 밝힌 기술 단추 위로 비친다: 닫힐 때까지 감춤
 				tutorial_overlay.modulate.a = 0.0
 				coach_screen.closed.connect(func() -> void: tutorial_overlay.modulate.a = 1.0, CONNECT_ONE_SHOT)
+	if FoeHunt.begin(self):  # 적장 사냥: 넘겨받은 것을 입고, 덤·가르침 패 없이
+		GameSettings.replay_start = false
+		return
 	if tutorial_director == null and BossRush.begin(self):  # 대장 바로 (시험판): 우두머리 기다림에서, 덤·가르침 패 없이
 		GameSettings.replay_start = false
 		return

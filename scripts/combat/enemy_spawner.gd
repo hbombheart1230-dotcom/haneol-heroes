@@ -219,7 +219,7 @@ func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra
 	e.target = target
 	e.difficulty_level = difficulty_level
 	e.difficulty_mode = difficulty_mode
-	e.wave_number = waves.index + 1 if waves else 0
+	e.wave_number = waves.number() if waves else 0
 	e.stage_traits = ReadMoves.for_id(stage_traits, d.id)
 	var p := pick_spawn_position(target.global_position) if at == Vector2.INF else at
 	p = bounded(p)
