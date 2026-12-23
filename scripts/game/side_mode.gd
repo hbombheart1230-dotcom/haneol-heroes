@@ -32,11 +32,14 @@ static func shown() -> Array[SideModeData]:
 	return out
 
 
-## 이 판의 모드: 켜 둔 것, 없어도 끝없는 싸움 전장이면 그것 (시뮬·재기가 전장을 바로 열 때).
+## 이 판의 모드. 켜 둔 값(active)만 믿지 않고 판을 본다 — 도중에 그만두거나 다른 길로 보통 전장에 들어가 active가 남아도
+## 그 판이 곁 모드로 잘못 읽히지 않게 (메인 12-23): 끝없는 싸움 = 전장이 그 자료를 가졌나 (시뮬·재기가 전장을 바로 열어도 됨),
+## 제 흐름이 있는 모드(적장 사냥) = 켜 뒀고 그 흐름이 on(main)이라고 하나.
 static func of(main: Node) -> StringName:
-	if active != &"":
-		return active
-	return ENDLESS if main and SurvivalSpawn.on(main) else &""
+	if main and SurvivalSpawn.on(main):
+		return ENDLESS
+	var f := flow(active) if active != &"" and active != ENDLESS else null
+	return active if f and main and bool(f.on(main)) else &""
 
 
 ## 모드 통째로 잠겼나 (전체판이 없고 맛보기도 없음).

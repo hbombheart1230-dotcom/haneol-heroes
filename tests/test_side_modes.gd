@@ -162,3 +162,25 @@ func test_locks() -> void:
 	assert_bool(SideMode.step_locked(SideMode.HUNT, 3)).is_true()
 	GameSettings.full_unlocked = true
 	assert_bool(SideMode.step_locked(SideMode.HUNT, 3)).is_false()
+
+
+class FakeMain extends Node:
+	var spawner: EnemySpawner
+	var hud: Node = null
+	var player: Node = null
+
+
+## 켜 둔 모드가 남아도 (도중에 그만둠 등) 보통 전장 판은 보통 판이다: 곁 모드로 읽히지 않고 평소 기록 길로 간다 (메인 12-23).
+func test_a_leftover_mode_never_leaks_into_a_normal_stage() -> void:
+	var m: FakeMain = auto_free(FakeMain.new())
+	m.spawner = auto_free(EnemySpawner.new())
+	for stale: StringName in [SideMode.ENDLESS, SideMode.HUNT, &"none"]:
+		SideMode.active = stale
+		assert_that(SideMode.of(m)).override_failure_message(String(stale)).is_equal(&"")
+		assert_bool(SideMode.on_run_end(m)).override_failure_message(String(stale)).is_false()
+	SideMode.active = SideMode.ENDLESS
+	GameSettings.back_to_stage_list()  # 판 중 "전장 나가기"·결과 "전장 목록"
+	assert_that(SideMode.active).is_equal(&"")
+	assert_bool(GameSettings.stage_picked).is_false()
+	m.spawner.survival = SurvivalQueue.new()  # 끝없는 싸움 전장은 켜 둔 값이 없어도 그 모드 (시뮬·재기)
+	assert_that(SideMode.of(m)).is_equal(SideMode.ENDLESS)
