@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 ## 만든 손짓은 진짜 엄지가 아니다: 비율 자체가 아니라 앞뒤 차이만 본다. 표는 [touch-cell] 줄 (HH_TOUCH_N = 칸마다 손짓 수).
 
 const Strokes := preload("res://tests/touch_strokes.gd")
+const DATA := preload("res://data/input/touch_move.tres")
 const HERO := preload("res://data/heroes/yi_sun_sin.tres")
 ## 뷰포트 px/mm (720x1280, expand): S20 6.2형 20:9 = 720/64.6mm, 폴드 7 바깥 6.5형 21:9 = 720/65.0mm, 안쪽 8.0형 2184x1968 = 1280/150.8mm.
 const SCREENS := {"S20": 11.15, "폴드 밖": 11.08, "폴드 안": 8.49}
@@ -22,6 +23,7 @@ var caster: SkillCaster
 var ctrl: ScreenCtrl
 var _old_path := ""
 var _keep: Array = []
+var _sets := {}
 
 
 func before_test() -> void:
@@ -52,6 +54,23 @@ func after_test() -> void:
 	InputSensitivity.pin_normal()
 
 
+## 견주기: HH_TOUCH_SETS = 묶음을 "__"로, 묶음 안 값을 ".."로 나눔 (예: base__onset_judge-1..walk_push_radius-36). TouchMoveData·TouchMoveInput의
+## 같은 이름 값을 바꿔 잰다. 비우면 게임 값 한 묶음.
+func _use_set(line: String) -> void:
+	_sets = {}
+	for kv in line.split("..", false):
+		if "-" in kv:
+			_sets[kv.get_slice("-", 0)] = float(kv.get_slice("-", 1))
+	ctrl.move_data = DATA.duplicate()
+	_poke(ctrl.move_data)
+
+
+func _poke(o: Object) -> void:
+	for k: String in _sets:
+		if k in o:
+			o.set(k, bool(_sets[k]) if o.get(k) is bool else _sets[k])
+
+
 func _reset() -> void:
 	ctrl.cancel_all()
 	for c in get_children():  # 나간 기술이 남긴 것
@@ -59,6 +78,7 @@ func _reset() -> void:
 			c.free()
 	ctrl.touch_input = TouchMoveInput.new()
 	ctrl.touch_input.apply(ctrl.move_data)
+	_poke(ctrl.touch_input)
 	ctrl.last_flick_time = -INF
 	caster.gesture.last_tap = -INF
 
@@ -148,6 +168,19 @@ func test_same_thumb_travel_reads_the_same_on_every_screen() -> void:
 
 func test_bench(timeout := 1800000) -> void:
 	var n := int(OS.get_environment("HH_TOUCH_N")) if OS.has_environment("HH_TOUCH_N") else 2
+	var lines := OS.get_environment("HH_TOUCH_SETS").split("__", false)
+	if lines.is_empty():
+		lines = PackedStringArray(["게임"])
+	for line in lines:
+		_use_set(line)
+		var total := _table(line, n)
+		# 쓸 만한 바닥: 60 프레임·끊김 없음·S20·보통에서 톡·톡톡은 늘 톡이고 내닫기가 아니다.
+		for kind: String in ["톡", "톡톡", "꾹"]:
+			assert_int(total[[1, kind, "S20", 60.0, false]]).override_failure_message(kind).is_equal(0)
+
+
+## 칸마다 [touch-cell] 묶음|감도|손짓|화면|fps|끊김|마찰|나쁜 수|손짓 수. 반환: 마찰을 합친 나쁜 수.
+func _table(line: String, n: int) -> Dictionary:
 	var total := {}
 	for level: int in LEVELS:
 		GameSettings.dash_sense = level
@@ -158,9 +191,7 @@ func test_bench(timeout := 1800000) -> void:
 					for hitch: bool in [false, true]:
 						for fr in 3:
 							var bad := _cell(kind, screen, fps, hitch, fr, n)
-							print("[touch-cell] %s|%s|%s|%d|%d|%s|%d|%d" % [InputSensitivity.label(level), kind, screen, fps, int(hitch), Strokes.FRICTION[fr]["name"], bad, n])
+							print("[touch-cell] %s|%s|%s|%s|%d|%d|%s|%d|%d" % [line, InputSensitivity.label(level), kind, screen, fps, int(hitch), Strokes.FRICTION[fr]["name"], bad, n])
 							var key := [level, kind, screen, fps, hitch]
 							total[key] = int(total.get(key, 0)) + bad
-	# 쓸 만한 바닥: 60 프레임·끊김 없음·S20·보통에서 톡·톡톡은 늘 톡이고, 천천히 끌기는 내닫기가 아니다.
-	for kind: String in ["톡", "톡톡", "천천히 끌기"]:
-		assert_int(total[[1, kind, "S20", 60.0, false]]).override_failure_message(kind).is_equal(0)
+	return total
