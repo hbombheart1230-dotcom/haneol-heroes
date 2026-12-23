@@ -5,8 +5,6 @@ extends SlipField
 ## 그림은 셰이더 하나 (wet_deck.gdshader): 꼭짓점은 처음 한 번, 틀마다 값 둘만.
 
 const SHADER := preload("res://shaders/wet_deck.gdshader")
-const SWEEP_TIME := 0.34
-const SPREAD_TIME := 0.4
 ## 마른 자리의 차례: x = 영웅이 있던 자리에서 띠를 따라 떨어진 px, y = 쪽 (1·-1).
 const SPOTS: Array[Vector2] = [Vector2(-40.0, 1.0), Vector2(90.0, -1.0), Vector2(290.0, 1.0)]
 ## 마른 자리는 띠 시작(대장 발)에서 이만큼은 떨어진다 (px).
@@ -38,7 +36,7 @@ func settle(area: PackedVector2Array) -> void:
 		return
 	var m := data.palette.material(SHADER)
 	for k: String in ["len", "band", "wide", "sweep", "spread"]:
-		m.set_shader_parameter(k, {"len": length, "band": width * 0.5, "wide": wide * 0.5, "sweep": SWEEP_TIME, "spread": SPREAD_TIME}[k])
+		m.set_shader_parameter(k, {"len": length, "band": width * 0.5, "wide": wide * 0.5, "sweep": data.sweep_time, "spread": data.spread_time}[k])
 	for i in spots.size():
 		m.set_shader_parameter(["dry_a", "dry_b", "dry_c"][i], spots[i])
 	material = m
@@ -46,8 +44,8 @@ func settle(area: PackedVector2Array) -> void:
 
 ## 젖은 폭: 물마루가 지난 뒤부터 옆으로 번진다 (그림과 같은 셈).
 func half_at(x: float) -> float:
-	var age := _t - clampf(x / maxf(length, 1.0), 0.0, 1.0) * SWEEP_TIME
-	return lerpf(width, wide, smoothstep(0.0, 1.0, clampf(age / SPREAD_TIME, 0.0, 1.0))) * 0.5 if age > 0.0 else 0.0
+	var age := _t - clampf(x / maxf(length, 1.0), 0.0, 1.0) * data.sweep_time
+	return lerpf(width, wide, smoothstep(0.0, 1.0, clampf(age / data.spread_time, 0.0, 1.0))) * 0.5 if age > 0.0 else 0.0
 
 
 func covers(at: Vector2) -> bool:
