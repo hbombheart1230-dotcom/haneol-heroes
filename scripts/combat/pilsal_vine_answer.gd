@@ -95,7 +95,7 @@ func _wake(p: Player, now: float) -> void:
 	bind_at = now + data.vine_wake + data.vine_bind
 	acorns.clear()
 	p.grant_invulnerability(data.vine_wake)  # 다 그은 순간 떨어지던 것에 벌받지 않게
-	boss.set_meta(BossPilsalAnswer.UNTIL, bind_at + 1.0)
+	boss.set_meta(BossPilsalAnswer.UNTIL, bind_at + 2.0)  # 휘감는 동안 창이 넉넉히 남게 (끝 1.5초에 뜨는 붉은 범위가 안 나오게)
 	BossPilsalAnswer.hold_back(boss, bind_at + 0.3 - EnemyAttack.now_sec())
 	if is_instance_valid(view):
 		view.wake(data.vine_wake, data.vine_bind)
