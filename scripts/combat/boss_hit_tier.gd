@@ -79,7 +79,7 @@ static func hit(e: Enemy, t: Tier, amount: int, dir: Vector2, style: int, bonus:
 	if fb.kill_fx:
 		var n := drops(fb.feel.drops_for(amount), r.drops_mult)
 		if n > 0:
-			fb.kill_fx.drops(pos, drop_dir(dir, r.drops_glance_deg, _turn), n)
+			fb.kill_fx.drops(pos, drop_dir(dir, r.drops_glance_deg, _turn), n, Ink.INK, r.drops_size, r.drops_speed, r.drops_spread)
 	_sound(fb, r, amount, heavy)
 	if heavy and amount > 0 and r.heavy_trauma > 0.0:
 		fb.add_trauma(r.heavy_trauma, dir)

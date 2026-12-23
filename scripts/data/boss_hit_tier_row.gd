@@ -28,6 +28,10 @@ extends Resource
 @export var drops_mult: float = 1.0
 ## 맞은 방향에서 옆으로 비끼는 각도 (도, 좌우 번갈아). 0 = 맞은 쪽 뒤로 뿜음.
 @export var drops_glance_deg: float = 0.0
+## 방울 굵기·빠르기 배율, 퍼지는 각 (rad, 0 미만 = 평소 값). 휘청·기꺾은 굵은 먹이 맞은 쪽 뒤로 좁게 뿜는다 (메인 12-23 "낱장으로도 보이게").
+@export var drops_size: float = 1.0
+@export var drops_speed: float = 1.0
+@export var drops_spread: float = -1.0
 
 @export_group("숫자")
 ## 피해 숫자 크기·옅기 배율 (크기 0 = 숫자 없음).

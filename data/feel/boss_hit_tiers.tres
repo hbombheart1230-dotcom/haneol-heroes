@@ -28,8 +28,10 @@ layer_pitch = 1.2
 layer_db = -3.0
 shake_mult = 0.7
 flinch_mult = 0.5
-drops_mult = 0.6
-drops_glance_deg = 70.0
+drops_mult = 0.4
+drops_glance_deg = 80.0
+drops_size = 0.75
+drops_spread = 0.3
 number_scale = 0.8
 number_alpha = 0.7
 
@@ -41,7 +43,10 @@ extra_db = -2.0
 extra_gap = 0.08
 shake_mult = 1.6
 flinch_mult = 1.5
-drops_mult = 1.6
+drops_mult = 3.0
+drops_size = 1.9
+drops_speed = 1.5
+drops_spread = 0.4
 number_scale = 1.25
 heavy_trauma = 0.05
 
@@ -52,7 +57,10 @@ extra_pitch = 0.75
 extra_gap = 0.1
 shake_mult = 2.2
 flinch_mult = 2.0
-drops_mult = 2.2
+drops_mult = 3.6
+drops_size = 2.2
+drops_speed = 1.7
+drops_spread = 0.5
 number_scale = 1.45
 heavy_trauma = 0.08
 

@@ -75,6 +75,13 @@ func test_rows_climb() -> void:
 	assert_bool(d.armor.heavy_body).is_true()  # 결정타 소리는 그대로
 	assert_float(d.armor.drops_glance_deg).is_greater(0.0)  # 옆으로 비껴 나감
 	assert_float(d.stagger.drops_glance_deg).is_equal(0.0)  # 맞은 쪽 뒤로
+	# 12-23 메인 "낱장으로도 보이게": 평소는 가늘게 몇 점, 휘청부터 굵고 빠른 먹이 좁게 뿜음
+	assert_float(d.armor.drops_size).is_less(1.0)
+	assert_float(d.stagger.drops_size).is_greater_equal(1.8)
+	assert_float(d.stagger.drops_speed).is_greater(1.0)
+	assert_float(d.stagger.drops_spread).is_between(0.0, 0.6)
+	assert_float(d.stagger.drops_mult / d.armor.drops_mult).is_greater_equal(5.0)
+	assert_float(d.groggy.drops_size).is_greater(d.stagger.drops_size)
 	assert_bool(d.stagger.body and d.groggy.body).is_true()
 	assert_float(d.bounce.number_scale).is_equal(0.0)  # 무적: 숫자 없음
 	assert_float(d.bounce.flinch_mult).is_equal(0.0)
