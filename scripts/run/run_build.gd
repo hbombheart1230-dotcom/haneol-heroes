@@ -120,7 +120,7 @@ static func cards_of(sk: SkillDef) -> int:
 ## 세지 않는 큰 변형은 해당 없음.
 func card_capped(u: UpgradeDef, steps: int) -> bool:
 	var g := SkillGrowthData.get_default()
-	if u == null or not (u.max_stacks > 1 or g.count_major_cards):
+	if u == null or CardFree.on or not (u.max_stacks > 1 or g.count_major_cards):  # 곁 모드: 기술당 패 상한 없음
 		return false
 	if hero and BranchLock.lifts_cap(hero.upgrade_pool, u, picked):  # 잠긴 갈래로 몰면 기술당 패 상한을 넘는다
 		return false

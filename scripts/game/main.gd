@@ -341,7 +341,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state.is_playing() or _end_time < restart_delay or (hud and hud.result_hold):
 		return
 	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
-		RunEnd.press(self, RunEnd.action_at(get_viewport().get_visible_rect().size, (event as InputEventScreenTouch).position))
+		RunEnd.press(self, RunEnd.action_at(get_viewport().get_visible_rect().size, (event as InputEventScreenTouch).position, hud))
 
 
 func restart() -> void:

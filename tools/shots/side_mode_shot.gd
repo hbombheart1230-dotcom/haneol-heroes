@@ -1,0 +1,159 @@
+extends SceneTree
+## 곁 모드 촬영 (메인 12-23): ui = 전장 고르기의 단추 줄 · 펼친 모드 칸 · 결과 화면 (새 기록 / 으뜸 기록),
+## fight = 끝없는 싸움 벌판에서 영웅이 모든 패를 끝까지 익힌 채 (순신은 형 여덟) 기술 네 칸을 차례로 쓴 순간 + 그리는 양.
+## godot --path . --rendering-driver opengl3 --resolution 720x1280 -s res://tools/shots/side_mode_shot.gd -- <ui|fight> <출력 폴더> [영웅 id]
+
+const AllCards := preload("res://tools/sim/all_cards.gd")
+
+var sv: SubViewport
+var _lines: PackedStringArray = []
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	var dir: String = args[1] if args.size() > 1 else "user://"
+	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
+	if args.size() > 0 and args[0] == "fight":
+		_fight(dir, args[2] if args.size() > 2 else "yi_sun_sin")
+	else:
+		_ui(dir)
+
+
+func _shot(path: String) -> void:
+	for i in 6:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	sv.get_texture().get_image().save_png(path)
+
+
+func _ui(dir: String) -> void:
+	sv = SubViewport.new()
+	sv.size = Vector2i(720, 1280)
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(sv)
+	GameSettings.run_records = {}
+	GameSettings.hero_clears = {}
+	GameSettings.hero_cleared = {}
+	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	var all: Array[HeroData] = []
+	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		all.append(load("res://data/heroes/%s.tres" % id))
+	var real: Array[StageTheme] = []
+	for id in yi.campaign.ids():
+		if ResourceLoader.exists("res://data/stages/%s.tres" % id):
+			real.append(load("res://data/stages/%s.tres" % id))
+	var sel := StageSelect.new()
+	sel.size = Vector2(720, 1280)
+	sv.add_child(sel)
+	await process_frame
+	sel.open(yi, CampaignProgress.new(real, {}), all)
+	await _shot(dir.path_join("side_1_stage_list.png"))
+	sel.press(StageSelectSide.WHAT)
+	await _shot(dir.path_join("side_2_panel_first_time.png"))
+	RunRecords.recording = true
+	SideRecords.submit(SideMode.data(SideMode.ENDLESS), yi.id, {"t": 343.8, "k": 931, "r": 5})
+	StageSelectSide.panel(sel).open(yi)
+	await _shot(dir.path_join("side_3_panel_with_record.png"))
+	SideMode.data(SideMode.HUNT).ready = true  # 적장 사냥이 준비됐을 때의 모습 (지금 판에는 안 보인다)
+	StageSelectSide.panel(sel).hide()
+	await _shot(dir.path_join("side_4_stage_list_two_modes.png"))
+	StageSelectSide.panel(sel).open(yi)
+	await _shot(dir.path_join("side_5_panel_two_modes.png"))
+	SideMode.data(SideMode.HUNT).ready = false
+	sel.free()
+	var hud := Hud.new()
+	hud.size = Vector2(720, 1280)
+	sv.add_child(hud)
+	var st := GameState.new()
+	st.result = GameState.Result.DEFEAT
+	st.elapsed = 402.0
+	st.kills = 1140
+	hud.state = st
+	hud.stage = load("res://data/stages/survival_field.tres")
+	hud.side_result = {"mode": SideMode.ENDLESS, "values": {"t": 402.0, "k": 1140, "r": 6}, "new": true, "best": {"t": 402.0, "k": 1140, "r": 6}, "before": {}}
+	await _shot(dir.path_join("side_6_result_new_record.png"))
+	hud.side_result = {"mode": SideMode.ENDLESS, "values": {"t": 251.0, "k": 702, "r": 4}, "new": false, "best": {"t": 402.0, "k": 1140, "r": 6}, "before": {}}
+	await _shot(dir.path_join("side_7_result.png"))
+	GameSettings.run_records = {}
+	quit()
+
+
+func _fight(dir: String, hero: String) -> void:
+	GameSettings.title_seen = true
+	GameSettings.intro_seen = true
+	GameSettings.opening_seen = true
+	GameSettings.tutorial_done = true
+	GameSettings.hero_picked = true
+	GameSettings.stage_picked = true
+	GameSettings.want_stage_list = false
+	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
+	GameSettings.hero_id = StringName(hero)
+	GameSettings.stage_id = &"survival_field"
+	GameSettings.tutorial_enabled = false
+	GameSettings.story_enabled = false
+	GameSettings.save_settings()
+	SideMode.active = SideMode.ENDLESS
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	var player: Player = null
+	for i in 240:
+		await process_frame
+		player = main.get_node_or_null("Player") as Player
+		if player:
+			player.grant_invulnerability(9999.0)
+	var caster := player.get_node("SkillCaster") as SkillCaster
+	var n := AllCards.learn(main.build, main.progress.stacks)
+	SkillGrowthData.top_open = true
+	caster.apply_kit(main.build.hero.kit)
+	_lines.append("hero %s cards %d side_mode %s card_free %s" % [hero, n, SideMode.of(main), CardFree.on])
+	for i in 360:  # 졸병이 화면에 찰 때까지
+		await _step(main, dir, hero)
+	for name: String in ["tap", "dash", "charge", "counter"]:
+		var slot: int = {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}[name]
+		player.facing = Vector2.UP
+		caster.aim.active = true
+		caster.aim.dir = Vector2.UP
+		caster.reset_cooldown(slot)
+		caster.cast(slot, 1.0)
+		var peak := 0
+		for k in 3:  # 세 순간: 터진 직후·한창·끝 무렵
+			var t0 := Time.get_ticks_msec()
+			while Time.get_ticks_msec() - t0 < 220:
+				await _step(main, dir, hero)
+				peak = maxi(peak, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(dir.path_join("fight_%s_%s_%d.png" % [hero, name, k]))
+		var sk := SkillGrowthData.get_default().scaled_def(caster.def_of(slot))
+		var reach := PackedStringArray()
+		for p in ["radius", "outer_radius", "max_radius", "length"]:
+			if p in sk and typeof(sk.get(p)) == TYPE_FLOAT and float(sk.get(p)) > 0.0:
+				reach.append("%s=%d" % [p, roundi(float(sk.get(p)))])
+		_lines.append("%s draw_max=%d stage=%d %s" % [name, peak, SkillGrowthData.get_default().stage_of(sk.vfx_level), " ".join(reach)])
+		for k in 120:
+			await _step(main, dir, hero)
+	var f := FileAccess.open(dir.path_join("fight_%s.txt" % hero), FileAccess.WRITE)
+	if f:
+		f.store_string("\n".join(_lines) + "\n")
+	print("\n".join(_lines))
+	main.queue_free()
+	for i in 5:
+		await _step(main, dir, hero)
+	quit()
+
+
+var _card_shot := false
+
+
+## 한 프레임. 패 고르기가 뜨면 한 번만 찍고 (범위 패의 "가장 넓음" 글이 보인다) 첫 장을 골라 닫는다 — 싸움 사진이 가려지지 않게.
+func _step(main: Node, dir: String, hero: String) -> void:
+	await process_frame
+	if not main.is_choosing():
+		return
+	if not _card_shot:
+		_card_shot = true
+		for i in 20:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(dir.path_join("fight_%s_cards.png" % hero))
+	if main.is_choosing():
+		main.seal_choice.pick(0)

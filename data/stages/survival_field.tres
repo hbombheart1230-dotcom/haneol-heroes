@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="StageTheme" load_steps=16 format=3]
+
+; 끝없는 싸움 무대 (docs/design/survival_modes.md, 사용자 12-22 "말 그대로 무한, 막 조합해서 뺑뺑이, 죽을 때까지").
+; 4800² 넓은 벌판 하나: 있는 바닥 결(steppe_grass)을 1024px 칸으로 되풀이 (새 그림은 재기 뒤, Codex image_gen).
+; 길잡이: 네 영웅 전장의 흔적(깃발·창·수레·바위·용 깃발·화로·석등·부러진 기둥)을 드문드문 (있는 그림, 화면 한 장에 하나꼴 아래, 막지 않음 — 12-23).
+; 졸병 = 네 영웅 장의 모든 졸병을 바퀴마다 섞어 뽑음 (SurvivalData.pool; 무대 spawn_table은 재기 판 상한 고정용 기본 졸병 하나).
+; 영웅 캠페인에 넣지 않아 게임 고르기 화면엔 안 나온다.
+[ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/data/survival_data.gd" id="2_surv"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
+[ext_resource type="Texture2D" path="res://assets/textures/grain/steppe_grass.png" id="t_floor"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="g12"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/flags.png" id="p_flags"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/spears.png" id="p_spears"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/cart.png" id="p_cart"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/rocks_big.png" id="p_rocks"]
+[ext_resource type="Texture2D" path="res://assets/props/hansan/banner_dragon.png" id="p_banner"]
+[ext_resource type="Texture2D" path="res://assets/props/common/brazier.png" id="p_brazier"]
+[ext_resource type="Texture2D" path="res://assets/props/gyeongbokgung/stone_lantern.png" id="p_lantern"]
+[ext_resource type="Texture2D" path="res://assets/props/gyeongbokgung/pillar_broken.png" id="p_pillar"]
+[ext_resource type="Texture2D" path="res://assets/props/chochungdo/rock_a.png" id="p_rock_a"]
+
+[sub_resource type="Resource" id="Surv"]
+script = ExtResource("2_surv")
+cap = 14
+pool = PackedStringArray("res://data/enemies/cc_mouse.tres", "res://data/enemies/cc_grasshopper.tres", "res://data/enemies/cc_beetle.tres", "res://data/enemies/cc2_mouse.tres", "res://data/enemies/cc2_hopper_a.tres", "res://data/enemies/cc2_beetle.tres", "res://data/enemies/fg_soldier.tres", "res://data/enemies/fg_hunt_archer.tres", "res://data/enemies/fg_heavy.tres", "res://data/enemies/jurchen_soldier.tres", "res://data/enemies/jurchen_archer.tres", "res://data/enemies/jurchen_heavy.tres", "res://data/enemies/waegun_soldier.tres", "res://data/enemies/waegun_gunner.tres", "res://data/enemies/waegun_heavy.tres", "res://data/enemies/chaser.tres", "res://data/enemies/archer.tres", "res://data/enemies/heavy.tres", "res://data/enemies/mk_mouse.tres", "res://data/enemies/mk_hopper.tres", "res://data/enemies/mk_beetle.tres", "res://data/enemies/myeong_ashigaru.tres", "res://data/enemies/noryang_ashigaru.tres", "res://data/enemies/noryang_gunner.tres", "res://data/enemies/silla_wae_soldier.tres", "res://data/enemies/silla_wae_archer.tres", "res://data/enemies/silla_wae_heavy.tres", "res://data/enemies/tsushima_wako_c.tres", "res://data/enemies/tsushima_archer.tres", "res://data/enemies/tsushima_wako_heavy.tres", "res://data/enemies/yodong_soldier.tres", "res://data/enemies/yodong_bowman.tres", "res://data/enemies/yodong_heavy.tres")
+easy_pool = PackedStringArray("res://data/enemies/waegun_soldier.tres", "res://data/enemies/chaser.tres", "res://data/enemies/jurchen_soldier.tres", "res://data/enemies/cc_mouse.tres")
+formations = PackedStringArray("res://data/formations/chochungdo_hopper_swarm.tres", "res://data/formations/cc2_hopper_swarm.tres", "res://data/formations/four_garrisons_hunt_ring.tres", "res://data/formations/gyeongbok_jurchen_ring.tres", "res://data/formations/hansan_gunner_line.tres", "res://data/formations/manchuria_khitan_arc.tres", "res://data/formations/manchuria_khitan_arc_wide.tres", "res://data/formations/mk_hopper_swarm.tres", "res://data/formations/myeong_gunner_cross.tres", "res://data/formations/noryang_gunner_line.tres", "res://data/formations/silla_wae_arc.tres", "res://data/formations/silla_wa_archer_arc.tres", "res://data/formations/tsushima_archer_line.tres", "res://data/formations/yodong_bowman_arc.tres")
+
+[resource]
+script = ExtResource("1_theme")
+id = &"survival_field"
+year_label = ""
+title = "끝없는 싸움"
+subtitle = "죽을 때까지 끝없이 밀려오는 망령 졸병"
+hero_hint = "순신"
+spawn_table = Array[ExtResource("3_enemy")]([ExtResource("g12")])
+spawn_weights = PackedFloat32Array(1)
+unlock_times = PackedFloat32Array(0)
+floor_base = Color(0.62, 0.6, 0.5, 1)
+floor_stain = Color(0.25, 0.22, 0.16, 1)
+vignette = 0.3
+camera_zoom = 1.09
+survival = SubResource("Surv")
+background_rect = Rect2(-2400, -2400, 4800, 4800)
+floor_tile = ExtResource("t_floor")
+floor_tile_px = 1024.0
+walk_area = PackedVector2Array(-1650, -2300, 1650, -2300, 2300, -1650, 2300, 1650, 1650, 2300, -1650, 2300, -2300, 1650, -2300, -1650)
+grass_per_mpx = 4.0
+rock_per_mpx = 1.0
+prop_textures = Array[Texture2D]([ExtResource("p_flags"), ExtResource("p_spears"), ExtResource("p_cart"), ExtResource("p_rocks"), ExtResource("p_banner"), ExtResource("p_brazier"), ExtResource("p_lantern"), ExtResource("p_pillar"), ExtResource("p_rock_a")])
+picture_props_per_mpx = 0.5
+clear_radius = 300.0
+seed = 4800

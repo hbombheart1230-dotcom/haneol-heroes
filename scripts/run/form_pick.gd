@@ -19,7 +19,7 @@ static func taken(pool: UpgradePool, slot: StringName, stacks: Dictionary) -> Up
 
 ## 이 큰 변형이 닫혔나 (같은 칸의 다른 형을 이미 골랐다). 규칙을 끄면 닫히지 않는다.
 static func closed(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> bool:
-	if u == null or u.form_of == &"" or not UpgradeFormsData.get_default().forms_on:
+	if u == null or u.form_of == &"" or not UpgradeFormsData.get_default().forms_on or CardFree.on:  # 곁 모드: 한 칸의 형을 다 익힌다
 		return false
 	var t := taken(pool, u.form_of, stacks)
 	return t != null and t != u
@@ -42,8 +42,8 @@ static func open_slots(pool: UpgradePool, stacks: Dictionary, lock_pool: Upgrade
 	if pool == null:
 		return out
 	for u in pool.upgrades:
-		if u and u.form_of != &"" and not out.has(u.form_of) and taken(pool, u.form_of, stacks) == null \
-				and not shut(lock_pool, u, stacks):
+		if u and u.form_of != &"" and not out.has(u.form_of) and not shut(lock_pool, u, stacks) \
+				and (int(stacks.get(u.id, 0)) <= 0 if CardFree.on else taken(pool, u.form_of, stacks) == null):  # 곁 모드: 안 익힌 형이 남은 칸
 			out.append(u.form_of)
 	return out
 
@@ -61,7 +61,7 @@ static func roll(pool: UpgradePool, rng: RandomNumberGenerator, stacks: Dictiona
 	if not slots.is_empty():
 		var slot := slots[rng.randi_range(0, slots.size() - 1)]
 		for u in pool.upgrades:
-			if u and u.form_of == slot and not shut(lock_pool, u, stacks):
+			if u and u.form_of == slot and not shut(lock_pool, u, stacks) and (not CardFree.on or int(stacks.get(u.id, 0)) <= 0):
 				out.insert(rng.randi_range(0, out.size()), u)  # 형 순서도 굴린다 (늘 예전 형이 왼쪽이지 않게, 첫 장 고르는 시뮬도 둘 다)
 	for u in pool.upgrades:  # 형이 아닌 큰 변형 (있으면)
 		if out.size() >= count:

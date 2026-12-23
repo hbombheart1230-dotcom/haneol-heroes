@@ -26,6 +26,8 @@ var result_hold := false
 var look_line: String = ""
 ## 이긴 판 기록 (RunRecords.submit 결과 + stage·level, RunEnd가 넣는다). 비면 결과 화면 기록 띠 없음.
 var run_record: Dictionary = {}
+## 곁 모드 판의 결과 (SideMode.finish: mode·values·new·best·before). 비면 평소 판.
+var side_result: Dictionary = {}
 var look_at_ms: int = 0
 ## 같이 싸우기 단추 (쓰러짐 화면 안내가 읽는다, MainWiring이 붙인다).
 var summon_button: HomeSummonButton

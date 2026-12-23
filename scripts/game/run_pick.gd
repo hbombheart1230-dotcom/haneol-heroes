@@ -18,6 +18,7 @@ static func run_stage_id(m: Node) -> StringName:
 	var stages: Array[StageTheme] = m.stages
 	if FoeHunt.on():  # 저장 파일을 거치지 않는다: 장면을 새로 열 때마다 stage_id가 저장된 값으로 되돌아온다 (TouchController)
 		return FoeHunt.stage_id()
+	SideMode.ensure_stage(stages)  # 곁 모드 전장은 캠페인 목록(main.tscn)에 없다: 고른 판에만 넣는다
 	if GameSettings.stage_picked and HeroRoute.index_of(stages, GameSettings.stage_id) >= 0:
 		return GameSettings.stage_id
 	var hero: HeroData = m.player.hero if m.player else null
