@@ -155,7 +155,7 @@ static func check_k(e: Enemy, f: BossFrameData, cc: bool = false) -> float:
 static func open_break(e: Enemy, f: BossFrameData) -> float:
 	var momentum := e.has_meta(BossMomentum.GROGGY_NEXT)
 	e.remove_meta(BossMomentum.GROGGY_NEXT)
-	if BossBreakCheck.checking(e) or BossPilsalDodge.opening(e) or momentum:  # 체크 안에 깸 / 필살 마지막 칼을 피함 / 기세를 꺾음
+	if BossBreakCheck.checking(e) or BossPilsalDodge.opening(e) or momentum:  # 체크 안에 깸 / 필살 마지막 칼을 피함 / 그림 도구가 건 그로기 (GROGGY_NEXT)
 		e.set_meta(GROGGY, true)
 		e.set_meta(HP0, e.health.current)
 		return f.groggy_time
@@ -208,6 +208,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	BossPilsalAnswer.tick(e)  # 필살 답 창 (12-17): 다 깼나·시간 끝났나
 	BossPilsalDodge.tick(e, f)  # 필살 마지막 칼: 늦은 다시 겨눔·피하기 판정 자리
 	BossFrameStep.tick(e, f)  # 회복 끝에 옆으로 비켜 섬
+	BossReentry.tick(e)  # 빠졌다가 다시 들어오기: 노려봄 끝·영웅 읽기 (12-23)
 	BossGroggyBurst.tick(e, f)  # 그로기 끝 밀쳐내기: 걸 틈이 나면 예고
 	var m := hp_mult(e, f)
 	if not is_equal_approx(m, float(e.get_meta(LAST_MULT, -1.0))):

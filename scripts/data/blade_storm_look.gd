@@ -53,6 +53,8 @@ extends Resource
 @export var final_shake: float = 0.0
 ## 몸: 순간이동 벰 (BodyMotionData BLINK). 비면 제자리.
 @export var body_motion: BodyMotionData
+## 도중에 떠나면 시전 자리에 남아 이어 베는 그림자 (YiStormShadow). 비면 그림자 그림 없음 (칼은 그대로).
+@export var shadow: YiStormShadowData
 
 @export_group("환영검무식 연속 베기 (12-19 사용자 '칼바람은 고정 상태로 칼질만', 참고 느낌·구조만)")
 ## 켜면 칼마다 짧고 곧은 칼줄 하나를 명중 순간부터 flurry_draw초에 칠한다 (미리 칠하지 않아 한 줄씩 탁탁).

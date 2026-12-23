@@ -97,6 +97,31 @@ def missing_suites(requested, found):
     return ["%s 결과 없음 (로드 실패로 빠짐? 로그에서 이 이름을 볼 것)" % s for s in requested if s not in found]
 
 
+CASE_STAGE = "addons/gdUnit4/src/core/execution/stages/GdUnitTestSuiteExecutionStage.gd"
+
+
+def short_suites(requested, logs, root):
+    """선언한 시험보다 적게 돈 스위트 (12-23: 조용히 빠지던 것). 패치(HH_CASE_SNAPSHOT) 전 코드는 알려진 빠짐이 있어 알림만."""
+    ran = collections.defaultdict(set)
+    bad = []
+    for log in logs:
+        txt = ANSI.sub("", open(log, encoding="utf-8", errors="replace").read())
+        for m in re.finditer(r"res://tests/(\S+?)\.gd > (test_\w+)\S* (?:PASSED|FAILED|ERROR|SKIPPED)", txt):
+            ran[m.group(1)].add(m.group(2))
+        bad += ["문법 오류: %s" % m.group(0).strip()[:160] for m in re.finditer(r"(?:Parse|Compile) Error:[^\n]*", txt)][:3]
+    for s in requested:
+        path = os.path.join(root, "tests", s + ".gd")
+        if not os.path.isfile(path):
+            continue
+        declared = set(re.findall(r"(?m)^func (test_\w+)\s*\(", open(path, encoding="utf-8").read()))
+        if len(ran.get(s, set()) & declared) < len(declared):
+            bad.append("%s: 선언 %d개 가운데 %d개만 돎 (%s …)" % (s, len(declared), len(ran.get(s, set()) & declared),
+                       ", ".join(sorted(declared - ran.get(s, set()))[:3])))
+    stage = os.path.join(root, CASE_STAGE)
+    strict = os.path.isfile(stage) and "HH_CASE_SNAPSHOT" in open(stage, encoding="utf-8").read()
+    return bad, strict
+
+
 def run_all(a, bins, lock):
     """조각을 띄우고 끝나길 기다린다. 멈춤 요청(STOP 파일·부모 종료)이면 모두 정리하고 None."""
     shards = [start_shard(i, b[1], a) for i, b in enumerate(bins) if b[1]]
@@ -200,6 +225,12 @@ def main():
             suite_t[k] += v
         print("  조각 %d: 스위트 %d (예상 %.0fs) 시험 %d 걸린 %.0fs 종료코드 %d  %s" % (
             s["i"], len(bins[s["i"]][1]), bins[s["i"]][0], n, s["dur"], s["p"].returncode, s["log"]))
+    short, strict = short_suites([n for s in res for n in bins[s["i"]][1]], [s["log"] for s in res], ROOT)
+    if strict:
+        failed += short
+    else:
+        for line in short:
+            print("  알림(패치 전 코드라 실패로 안 침):", line)
     print("시험 %d개 (실패 %d), 시험 시간 합 %.0fs, 결정적 시뮬 줄 %d" % (total, len(failed), sum(suite_t.values()), len(sim_lines)))
     for f in sorted(failed):
         print("  실패:", f)

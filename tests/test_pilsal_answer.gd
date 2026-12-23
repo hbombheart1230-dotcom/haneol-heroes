@@ -42,9 +42,9 @@ func test_forced_strike_only_when_marked() -> void:
 	assert_bool(a.has_meta(BossPilsalAnswer.ATTACK_MUST)).is_false()  # 한 번 쓰면 지움
 
 
-## 12-20 사용자 고름: 모용희 도장·소다 화약통·오시와케 봉화(12-23, 예전 되받기)·구루시마 갈고리가 원본 자료 (스위치·설정 묶음 없음); 시마즈 반격만 설정으로 (12-22 굳힘).
+## 12-20 사용자 고름: 모용희 도장·소다 화약통·오시와케 되받기·구루시마 갈고리가 원본 자료 (스위치·설정 묶음 없음); 시마즈 반격만 설정으로 (12-22 굳힘).
 func test_answer_modes_pick_the_answer_frames() -> void:
-	var want := {"yodong_murongxi": PilsalAnswerData.Kind.SEALS, "tsushima_pirate_chief": PilsalAnswerData.Kind.FAR, "silla_relief_chief": PilsalAnswerData.Kind.BEACON, "myeongnyang_kurushima": PilsalAnswerData.Kind.HOOK}
+	var want := {"yodong_murongxi": PilsalAnswerData.Kind.SEALS, "tsushima_pirate_chief": PilsalAnswerData.Kind.FAR, "silla_relief_chief": PilsalAnswerData.Kind.REFLECT, "myeongnyang_kurushima": PilsalAnswerData.Kind.HOOK}
 	for id: String in want:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_object(BossModePick.set_for(StringName(id))).override_failure_message(id).is_null()
@@ -54,7 +54,7 @@ func test_answer_modes_pick_the_answer_frames() -> void:
 	assert_int(c.boss_feel.frame.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.COUNTER)
 
 
-## 12-17 범위 밖으로 내닫기 (사용자 "뛰쳐나가면 살려는 드릴게"): 원·돌진 띠·쓸기 띠, 가장 가까운 끝 280.
+## 12-17 범위 밖으로 내닫기 (사용자 "뛰쳐나가면 살려는 드릴게"): 원·돌진 띠·쓸기 띠, (가장 가까운 끝은 대장 틀 값, 네 영웅이 나가는지는 test_boss_dodge_room).
 func test_pilsal_range_shapes() -> void:
 	var c := Vector2(100, 100)
 	var dn := Vector2.DOWN
@@ -64,13 +64,6 @@ func test_pilsal_range_shapes() -> void:
 	assert_bool(PilsalRange.inside(PilsalRange.Kind.CHARGE, c, dn, 280.0, c + Vector2(300, 0))).is_false()  # 옆으로 나가면 밖
 	assert_bool(PilsalRange.inside(PilsalRange.Kind.SWEEP, c, dn, 280.0, c + Vector2(900, 0))).is_true()
 	assert_bool(PilsalRange.inside(PilsalRange.Kind.SWEEP, c, dn, 280.0, c + Vector2(0, -300))).is_false()
-	# 넷 다: 굳은 뒤 0.8초, 반응 0.25초 — 걸어서는 280 못 감, 내닫기 한 번이면 감
-	for h: String in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:
-		var hd: Resource = load("res://data/heroes/%s.tres" % h)
-		var walk: float = hd.move_speed * (0.8 - 0.25)
-		var dash: float = hd.dash_distance + hd.move_speed * (0.8 - 0.25 - hd.dash_duration)
-		assert_float(walk).override_failure_message(h).is_less(280.0)
-		assert_float(dash).override_failure_message(h).is_greater(280.0)
 
 
 ## 12-17 오시와케 되받기: 셈 끔 + 반드시 맞음 + 불화살 답, 쏘는 탄은 느리고 크게.
@@ -79,7 +72,7 @@ func test_oshiwake_reflect_frame() -> void:
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
 	var d := f.pilsal_answer
-	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.BEACON)  # 12-23 되받기 → 봉화
+	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.REFLECT)
 	assert_int(d.shot.kind).is_equal(EnemyAttackData.Kind.SHOOT)
 	assert_float(d.shot.projectile_speed).is_less(400.0)
 	assert_float(d.shot_first + d.shot_every * (d.count - 1)).is_less(d.time)  # 마지막 발도 창 안에
@@ -191,7 +184,7 @@ func test_soda_keg_only_in_frenzy() -> void:
 			assert_bool(BossPilsalAnswer.big_for(nth, true, lv, d, false)).is_true()
 			assert_bool(BossPilsalAnswer.big_for(nth, true, lv, d, true)).is_false()
 		assert_float(d.time_for(lv)).is_greater(3.7)  # 처음 보는 답: 안내 글을 읽고 갈 시간
-	assert_float(d.time_for(0)).is_equal(5.0)
+	assert_float(d.time_for(0)).is_equal(6.0)
 	assert_str(d.hint).is_not_empty()
 
 
@@ -269,7 +262,7 @@ func test_jungnim_lure_frame() -> void:
 			var hero := boss_at + Vector2.from_angle(deg_to_rad(deg)) * 120.0
 			var pts := PilsalLureAnswer.choose(boss_at, hero, d, view)
 			assert_int(pts.size()).override_failure_message("%s %d" % [boss_at, deg]).is_equal(2)
-			assert_float(pts[0].distance_to(pts[1])).override_failure_message("%s %d" % [boss_at, deg]).is_greater(PilsalLureAnswer.APART - 1.0)  # 둘로 보이게
+			assert_float(pts[0].distance_to(pts[1])).override_failure_message("%s %d" % [boss_at, deg]).is_greater(d.lure_art_px * 0.95)  # 둘로 보이게
 			for p in pts:
 				assert_bool(PilsalLureAnswer.blocks(boss_at, hero, p, d)).is_false()  # 처음부터 막아 주지 않는다
 

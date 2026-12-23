@@ -5,6 +5,7 @@
 ; 저절로 안 풀리게 (12-22 통과 조건 5% 아래): 영웅이 나팔수 near_px 안에 있을 때 맞은 것만 센다 — 대장 곁에서 쏟는 넓은 기술·소환물·세종의 먼 글자로는 안 쓰러짐.
 ; hits_by_hero = 영웅마다 필요한 타 수. 한 타에 걸리는 시간이 달라(순신 0.25 · 광개토 0.58 · 세종 0.36 · 사임당 0.43초) 붙어 치는 시간을
 ; 모두 1초 안팎으로 맞춘 값 — 화력(평타 박자)이 바뀌면 다시.
+; 12-23 사용자 "멀리 기꺾 걸리는 애들은 시간 좀 더": 5.4 → 보통 7.0 · 어려움 6.2 · 지옥 5.4.
 ; 창 5.4초 = 세종(집 영웅)이 걸어서·평타만으로 약 0.9초 남음. 어려움(자리 옮김)·지옥(다시 부름)은 다음에.
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Resource" path="res://data/enemies/pilsal_horn_caller.tres" id="2_horn"]
@@ -32,7 +33,9 @@ blast_art = ExtResource("4_burst")
 blast_px = 360.0
 finish_time = 1.0
 finish_text = "사냥개가 돌아섰다!"
-time = 5.4
+time = 7.0
+time_by_level = PackedFloat32Array(7, 6.2, 5.4)
+time_by_mode = true
 target_z = 6
 hint = "나팔수를 쓰러뜨려라"
 hint_px = 80

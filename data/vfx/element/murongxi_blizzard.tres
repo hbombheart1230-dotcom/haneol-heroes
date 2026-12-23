@@ -17,7 +17,7 @@
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_ground.png" id="t_ground2"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/hook_blizzard.png" id="t_bliz"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/hook_blizzard_band.png" id="t_bliz"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/spin.png" id="o_spin"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/storm.png" id="o_storm"]
@@ -217,6 +217,7 @@ sizes = PackedFloat32Array(1.0, 0.9)
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.66, 0.86, 1.0, 1)
 element = &"blizzard"
 pull = SubResource("Hook")
 slam = SubResource("Slam")

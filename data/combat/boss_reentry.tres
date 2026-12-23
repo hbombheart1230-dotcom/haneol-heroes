@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="BossReentryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_reentry_data.gd" id="1_re"]
+
+[resource]
+script = ExtResource("1_re")
