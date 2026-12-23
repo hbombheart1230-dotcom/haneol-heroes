@@ -16,3 +16,5 @@ thick = 0.14
 lick_k = 0.5
 glow_k = 0.9
 ink_k = 0.85
+trace = 0.17
+trace_a = 0.3
