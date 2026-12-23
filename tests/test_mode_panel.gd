@@ -53,11 +53,14 @@ func _tap(sel: StageSelect, pos: Vector2) -> void:
 
 ## 단추 글: 준비된 모드가 하나면 그 이름, 둘이면 둘 다 (메인 12-23).
 func test_button_reads_every_ready_mode() -> void:
+	var was: bool = SideMode.data(SideMode.HUNT).ready
+	SideMode.data(SideMode.HUNT).ready = false
 	assert_str(StageSelectSide.label()).is_equal("끝없는 싸움")
 	SideMode.data(SideMode.HUNT).ready = true
 	assert_str(StageSelectSide.label()).is_equal("끝없는 싸움 · 적장 사냥")
 	var r := StageSelectSide.rect(VIEW)
 	assert_int(UiStyle.fit_px(UiStyle.TITLE_FONT, StageSelectSide.label(), StageSelectSide.PX, r.size.x - 32.0, 18)).is_greater_equal(24)
+	SideMode.data(SideMode.HUNT).ready = was
 
 
 ## 단추 줄은 전장 패와 아래 줄 사이에 있고 서로 겹치지 않는다. 패는 그만큼 위로, 위쪽 이름·성장 줄을 덮지 않는다.
