@@ -52,6 +52,14 @@ func test_clock_keeps_pending_through_frenzy_and_owes_each_line() -> void:
 	assert_bool(c.pending).is_false()
 	c.tick(0.29, 0.1)
 	assert_bool(c.pending).is_true()  # 그리고 광폭 절정
+	var late := BossPilsalClock.new(PackedFloat32Array([0.8, 0.6]), 27.0, 0.25)
+	late.tick(0.59, 0.1)
+	late.take()
+	late.enter_frenzy()  # 둘째 줄 것이 걸린 채 광폭
+	late.tick(0.5, 0.1)
+	late.tick(0.24, 0.1)  # 그것이 아직 안 열렸는데 절정 줄: 묻히지 않고 둘
+	assert_bool(late.pending).is_true()
+	assert_int(late.owed).is_equal(1)
 
 
 func test_clock_without_frenzy_line_is_old() -> void:

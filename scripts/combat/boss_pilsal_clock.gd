@@ -78,6 +78,8 @@ func tick(hp_frac: float, delta: float, hits: int = -1) -> void:
 
 func _climax() -> void:
 	climax_done = true
+	if pending:
+		owed += 1  # 광폭 전 줄 것이 아직 걸려 있으면 (늦게 열리는 대장: 갈다합의 조용해지기 기다림) 절정이 그것에 묻히지 않게 뒤에 하나 더
 	pending = true
 	if frenzy_repeat > 0.0:
 		repeat_left = frenzy_repeat
