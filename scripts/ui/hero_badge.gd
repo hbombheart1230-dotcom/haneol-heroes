@@ -88,6 +88,7 @@ func draw(c: CanvasItem, kills: int) -> void:
 	var x := 20.0
 	var hp_r := Rect2(x, ORIGIN.y + R + 18, R * 2 + 30, HP_H)
 	_draw_health(c, hp_r)
+	_draw_guard(c, hp_r)
 	if progress == null:
 		return
 	_draw_cards(c, Vector2(x, hp_r.end.y + 8))
@@ -148,6 +149,24 @@ func _draw_health(c: CanvasItem, r: Rect2) -> void:
 	big.draw(c, r)  # 큰 한 방: 깎인 몫 (꺼져 있으면 아무것도 안 그림)
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x + 6, r.end.y - 2), "%d" % player.health.current, 16,
 		Ink.PAPER, -1, Color(0, 0, 0, 0.8), 3)
+
+
+## 남은 막기 [남음, 자리 수] (PlayerGuard). 막기가 없으면 [0, 0].
+func guard_count() -> Vector2i:
+	var g := player.get_node_or_null(^"Guard") as PlayerGuard if player else null
+	return Vector2i(g.remaining(), maxi(g.cap(), g.remaining())) if g else Vector2i.ZERO
+
+
+## 막기: 체력 띠 오른쪽에 작은 붓 방패, 남은 만큼 또렷하게·쓴 자리는 옅게 (숨 고르기에 다시 참). 같은 그림이라 그리기 한 묶음.
+func _draw_guard(c: CanvasItem, r: Rect2) -> void:
+	var n := guard_count()
+	var d := GuardStrokeData.get_default()
+	if n.y <= 0 or d.icon == null:
+		return
+	for i in n.y:
+		var at := Vector2(r.end.x + d.icon_from + d.icon_gap * i, r.get_center().y)
+		c.draw_texture_rect(d.icon, Rect2(at - Vector2.ONE * d.icon_px * 0.5, Vector2.ONE * d.icon_px), false,
+			Color(1, 1, 1, 1.0 if i < n.x else d.spent_alpha))
 
 
 ## 붓 획으로 그릴 가장 짧은 몫 (높이 배): 이보다 짧으면 붓머리가 찌그러지니 먹 번짐 (BigHitFeel·InkPaint.fill_part와 같은 0.8).

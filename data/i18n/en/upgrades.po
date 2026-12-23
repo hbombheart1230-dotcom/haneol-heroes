@@ -105,8 +105,8 @@ msgid "내닫기 충전 시간 -20%"
 msgstr "Dash charge time -20%"
 
 #: data/upgrades/gwanggaeto.tres:description data/upgrades/sejong.tres:description
-msgid "먹 고리가 공격을 한 번 막아 준다\n숨 고르기마다 다시 찬다"
-msgstr "An ink ring blocks one attack\nRefills at every Breather"
+msgid "붓 방패가 공격을 한 번 막아 준다\n숨 고르기마다 다시 찬다"
+msgstr "A brush shield blocks one attack\nRefills at every Breather"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "대검 · 빠른 칼"
@@ -884,8 +884,8 @@ msgid "덧막기"
 msgstr "Extra Block"
 
 #: data/upgrades/filler_cards.tres:description
-msgid "먹 고리 막기를 2번 더 두른다\n다음 숨 고르기까지"
-msgstr "2 more ink-ring blocks\nUntil the next Breather"
+msgid "붓 방패를 2개 더 세운다\n다음 숨 고르기까지"
+msgstr "2 more brush shields\nUntil the next Breather"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "벽력돌파 · 벼락 길"

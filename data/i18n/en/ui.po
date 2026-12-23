@@ -1415,6 +1415,9 @@ msgstr "Boss rush: Off"
 msgid "가까이서"
 msgstr "Get closer"
 
+msgid "막았다"
+msgstr "Blocked"
+
 msgid "들켰다"
 msgstr "Spotted!"
 
