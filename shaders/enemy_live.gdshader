@@ -66,6 +66,8 @@ uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
 // 알파 = 세기 (0 = 없음, 이 갈래를 건너뜀), glow_from = 빛이 시작되는 높이 (UV.y, 0 머리 ~ 1 발). 얼굴·가슴 원래 색은 남는다.
 uniform vec4 glow_color : source_color = vec4(0.0);
 uniform float glow_from = 0.45;
+// 얼음에 빠짐 (PilsalIceSink, 모용희 기꺾 12-23): 이 높이(UV.y) 아래는 물속이라 안 그린다. 1보다 크면 없음.
+uniform float water_uv = 2.0;
 #include "res://shaders/enemy_tone.gdshaderinc"
 
 // 표본 자리 p가 화면(0~1) 안이면 알파 a, 밖이면 0. TEXTURE는 함수에 넘기지 않는다 (gl_compatibility).
@@ -180,5 +182,5 @@ void fragment() {
 	float ib = ink_band * v_mod.a;
 	rim = vec4(mix(rim.rgb, ink_rgb, ib / max(max(rim.a, ib), 1e-4)), max(rim.a, ib));
 	COLOR = mix(rim, rcol, ra);
-	COLOR.a = max(rcol.a, rim.a);
+	COLOR.a = max(rcol.a, rim.a) * step(UV.y + (vnoise(cell * 0.12) - 0.5) * 0.02, water_uv);
 }

@@ -29,6 +29,12 @@ func _shot() -> void:
 
 func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dictionary:
 	_filming = true
+	var d := BossPilsalAnswer.data_of(e)
+	var slack := float(_env("HH_CLIP_WINDOW", "1"))  # 러너는 반 빠르기로 찍혀 손이 늦다: 답 창을 이만큼 늘려 찍는다 (영상만)
+	if d and slack != 1.0:
+		d.time *= slack
+		for i in d.time_by_level.size():
+			d.time_by_level[i] *= slack
 	_boss = e
 	var r: Dictionary = await super(main, e, p, c, hand)
 	_filming = false

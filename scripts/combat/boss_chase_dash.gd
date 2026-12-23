@@ -24,6 +24,8 @@ var _stuck: float = 0.0
 var _cooldown: float = 0.0
 var _luck: float = 0.0
 var _hit_done := false
+var _forced := false
+var _stop_once := 0.0
 ## 몇 번 내달렸나 (시뮬 보고·시험).
 var dashes: int = 0
 ## 예고를 시작할 때마다 1씩 (등 뒤 알림 BehindTell이 새 예고를 가린다, EnemyAttack.windup_serial과 같은 쓰임). 판정에는 안 쓴다.
@@ -108,17 +110,37 @@ static func interrupt(e: Enemy) -> void:
 		c._stop()
 
 
+## 빠졌다가 다시 들어오기 (BossReentry): 쉼·문턱·걸러내기 없이 다음 틱에 예고를 시작한다. 지금 못 하면 false.
+## stop_px: 이번 한 번만 영웅과 이만큼 남기고 멈춘다 (0 이하면 데이터 stop_dist).
+func go_now(stop_px: float = 0.0) -> bool:
+	var stop := stop_px if stop_px > 0.0 else data.stop_dist
+	if state != State.IDLE or not allowed() or _dist() <= stop + data.min_dist:
+		return false
+	_forced = true
+	_stop_once = stop_px
+	return true
+
+
+func _stop_dist() -> float:
+	return _stop_once if _stop_once > 0.0 else data.stop_dist
+
+
 func tick(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	match state:
 		State.IDLE:
-			if _cooldown > 0.0 or not allowed() or _dist() <= threshold():
-				return
-			_luck += data.chance
-			if _luck < 1.0:
-				_cooldown = data.cooldown  # 이번엔 걸렀다: 한 번 쉬고 다시 본다
-				return
-			_luck -= 1.0
+			if _forced:
+				_forced = false
+				if not allowed():
+					return
+			else:
+				if _cooldown > 0.0 or not allowed() or _dist() <= threshold():
+					return
+				_luck += data.chance
+				if _luck < 1.0:
+					_cooldown = data.cooldown  # 이번엔 걸렀다: 한 번 쉬고 다시 본다
+					return
+				_luck -= 1.0
 			state = State.WINDUP
 			windup_serial += 1
 			EnemyAttack.windups_started += 1  # 모든 예고 시작 합계 (알림이 훑을지 정한다)
@@ -153,7 +175,7 @@ func tick(delta: float) -> void:
 			_last = boss.global_position
 			_stuck = _stuck + delta if moved < 0.5 else 0.0  # 벽·장애물에 막혀 안 움직이는 시간 (느려짐은 막힘 아님)
 			_contact()
-			if _left <= 0.5 or _stuck >= data.stuck_grace or _dist() <= data.stop_dist:
+			if _left <= 0.5 or _stuck >= data.stuck_grace or _dist() <= _stop_dist():
 				_stop()
 
 
@@ -165,7 +187,7 @@ func _aim() -> void:
 	var to := p.global_position - boss.global_position
 	if to.length_squared() > 1.0:
 		dir = to.normalized()
-	travel = clampf(to.length() - data.stop_dist, 0.0, data.max_dist)
+	travel = clampf(to.length() - _stop_dist(), 0.0, data.max_dist)
 
 
 func _stop() -> void:
@@ -174,6 +196,7 @@ func _stop() -> void:
 	elif state == State.WINDUP:
 		_cooldown = minf(data.cooldown, 1.0)  # 그만둔 예고는 짧게 쉬고 다시
 	state = State.IDLE
+	_stop_once = 0.0
 	TelegraphTop.redraw(self, _top)
 
 

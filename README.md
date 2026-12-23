@@ -219,7 +219,7 @@ Claude 개발 스킬: 프로젝트 범위 플러그인 `godot@awesome-gamedev-ag
 
 | 자산 | 버전 | 라이선스 | 출처 |
 |---|---|---|---|
-| gdUnit4 | 6.2.3 | MIT (`addons/gdUnit4/LICENSE`) | https://github.com/godot-gdunit-labs/gdUnit4 |
+| gdUnit4 | 6.2.3 | MIT (`addons/gdUnit4/LICENSE`) | https://github.com/godot-gdunit-labs/gdUnit4 — 패치 12-23 `GdUnitTestSuiteExecutionStage.gd` (HH_CASE_SNAPSHOT): 시험 목록을 떠서 돎 (게임 코드의 move_child로 번호가 밀려 일부가 두 번 돌고 뒤 시험이 빠지던 것) |
 | Godot Google Play Billing (전체판 구매, `addons/GodotGooglePlayBilling/`, Play 결제 라이브러리 `billing-ktx:9.1.0`을 gradle이 받음) | 3.3.0 (`godot-google-play-billing.zip` 43,050바이트, sha256 `20d75623…88b18568`, 2026-12-07 받음) | MIT (`addons/GodotGooglePlayBilling/LICENSE`) | https://github.com/godot-sdk-integrations/godot-google-play-billing/releases/tag/3.3.0 — 패치 없음, 그대로 넣음. 편집기 플러그인 켬(내보내기 때 aar를 붙인다), gradle 내보내기("Android Play (AAB)")에서만 들어가고 시험 APK(gradle 끔)에는 없다 → 가짜 구매·구매 없음으로 동작 |
 | (임시 효과음) | — | 자체 합성 (`scripts/fx/sfx_synth.gd`) | 엔진 AudioStreamWAV. 정식 효과음은 아트·사운드 단계에서 교체 |
 | KayKit Character Pack: Adventurers (Knight·Barbarian, 임시 캐릭터) | 1.0 | CC0 (`assets/models/kaykit/LICENSE.txt`) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 (Kay Lousberg) |
