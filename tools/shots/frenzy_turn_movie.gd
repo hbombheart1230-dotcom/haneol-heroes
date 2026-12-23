@@ -1,6 +1,6 @@
 extends "res://tools/shots/boss_fight_movie.gd"
 ## 광폭 전 → 외침 → 광폭 뒤를 끊지 않고 담는 싸움 영상 (12-23 광폭 기운 시안). 봇이 싸우고, 2.5초 뒤 대장 체력을 문턱 아래로 내린다.
-## HH_TURN_STAGE·HH_TURN_HERO, HH_AURA=rise|glow|none (비면 자료 값), HH_TURN_BOSS=<적 id> (전장은 그대로 두고 대장만 바꿈: 밝은 전장 보기), HH_AURA_THIN=1 (가벼운 길), HH_AP_RUSH=1.
+## HH_TURN_STAGE·HH_TURN_HERO, HH_AURA=none (기운 끔), HH_TURN_BOSS=<적 id> (전장은 그대로 두고 대장만 바꿈: 밝은 전장 보기), HH_AURA_THIN=1 (가벼운 길), HH_AP_RUSH=1.
 ## → <출력>/turn/f_*.png + times.txt, [turn-movie] 줄에 광폭 시작·외침 끝 낱장 번호.
 
 const PRE := 150
@@ -32,8 +32,6 @@ func _initialize() -> void:
 		_sets.append(s)
 		if how == "none":
 			s.set("frenzy", null)
-		elif how != "":
-			s.get("frenzy").get("aura").set("floor_glow", 0.8 if how == "glow" else 0.0)
 	if OS.get_environment("HH_AURA_THIN") == "1":
 		ProjectSettings.set_setting(FrenzyAuraFx.SWITCH, 1)
 	super()

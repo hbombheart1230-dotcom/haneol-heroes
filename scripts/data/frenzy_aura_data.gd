@@ -13,8 +13,6 @@ extends Resource
 @export var sparks: float = 0.0
 
 @export_group("꼴")
-## 기운 칸 = 그려진 몸 너비·키 × 이 값.
-@export var size: Vector2 = Vector2(3.3, 1.85)
 ## 위로 흐르는 빠르기, 옆으로 쏠림(바람), 결 촘촘함.
 @export var flow: float = 1.0
 @export var lean: float = 0.0
@@ -22,11 +20,11 @@ extends Resource
 ## 혀: 1 = 핥는 혀 (불꽃·물살 꼴), 0에 가까우면 위로 스러지는 가는 기운 줄기.
 @export_range(0.0, 1.0) var tongue := 1.0
 ## 무적 껍질이 풀린 뒤 남는 키 (껍질일 때를 1로): 풀리는 순간이 또렷하게.
-@export_range(0.3, 1.0) var rest := 0.8
+@export_range(0.3, 1.0) var rest := 0.68
+## 자리마다 솟는 키가 다른 정도.
+@export_range(0.0, 1.0) var jag: float = 0.6
 ## 광폭이 시작되고 다 차오르기까지 (초).
 @export var ramp: float = 0.35
-## 발밑에 번지는 원소빛 (0 = 없음, 그리기 호출 하나 더).
-@export_range(0.0, 1.0) var floor_glow: float = 0.0
 
 @export_group("무적 껍질")
 ## 무적(광폭 외침·단계 무적) 동안 두껍게 감쌌다가 풀리는 순간 위로 확 걷히는 시간 (초).
