@@ -87,6 +87,7 @@ static func mark_art(d: SkillVfxData) -> SkillVfxData:
 		c.count = 0
 		c.stage_look = null
 		c.stack = null
+		c.ground_time = 0.0
 		_marks[d.get_instance_id()] = c
 	return c
 

@@ -205,12 +205,12 @@ cast_lead = 0.06
 [sub_resource type="Resource" id="Skill_bolt"]
 script = ExtResource("6_bolt")
 blow = 2
-fx_beats = ExtResource("gw_skill_beats")
 counter_tags = PackedStringArray("auto", "big")
 growth = true
 top_plus_props = PackedStringArray("max_bolts")
 icon = ExtResource("i_lightning")
 id = &"lightning"
+hit_style = 6
 display_name = "낙뢰"
 air_hold = true
 last_radius_mult = 1.5

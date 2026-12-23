@@ -1,0 +1,111 @@
+shader_type canvas_item;
+render_mode blend_premul_alpha;
+// 광개토 낙뢰의 번개 (GwStorm, 27): 갈래 그물은 한 번만 만들고, 꽂힘·깜빡임·사라짐은 여기서 나이로만 정한다.
+// 한 번에 먹 테(덮음)와 금빛 번짐(더함)을 그린다: 덮는 몫만 알파에, 빛은 색에만.
+// 그물: UV.x = 옆 (-1~1) + 4 × 갈래 벌, UV.y = 꼭대기 0 → 땅 1, COLOR.rg = 옆 방향(×2), b = 굵기 몫, a = 잔가지 0 / 줄기 1.
+// INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬), w = 씨앗.
+
+uniform sampler2D noise_tex : repeat_enable, filter_linear;
+uniform float now = 0.0;
+uniform float core = 0.0;  // 0 = 가 (금빛 몸에 먹 결), 1 = 나 (뜨거운 심)
+uniform vec4 gold : source_color = vec4(1.0, 0.93, 0.3, 1.0);
+uniform vec4 deep : source_color = vec4(1.0, 0.66, 0.1, 1.0);
+uniform vec4 hot : source_color = vec4(1.0, 0.99, 0.9, 1.0);
+uniform vec4 ink : source_color = vec4(0.05, 0.035, 0.02, 1.0);
+uniform vec4 half_px = vec4(9.0, 34.0, 4.0, 5.0);  // 종류마다 줄기 반 굵기
+uniform float fall = 0.06;  // 하늘에서 땅까지
+
+varying flat vec4 inst;
+varying flat float age;
+varying float u;
+varying float s;
+varying float body;
+varying float ext;
+varying float trunk;
+
+float kind_of(float z) {
+	return floor(z + 0.5);
+}
+
+// 맞은 뒤 밝기: 번쩍 → 꺼질 듯 → 다시 번쩍 → 사라짐.
+float light_at(float k, float t) {
+	if (t < 0.0) {
+		return 1.0;
+	}
+	if (k < 0.5) {
+		return t < 0.034 ? 1.0 : (t < 0.055 ? 0.22 : max(0.85 * (1.0 - (t - 0.055) / 0.085), 0.0));
+	}
+	if (k < 1.5) {
+		float f = t < 0.1 ? 1.0 : (t < 0.13 ? 0.35 : (t < 0.2 ? 1.0 : (t < 0.225 ? 0.3 : 0.8 * (1.0 - (t - 0.225) / 0.2))));
+		return max(f, 0.0);
+	}
+	return max(1.0 - t / 0.2, 0.0);
+}
+
+void vertex() {
+	inst = INSTANCE_CUSTOM;
+	age = mod(now - inst.x + 8.0, 4.0);
+	float k = kind_of(inst.z);
+	float set = floor((UV.x + 2.0) / 4.0);
+	u = UV.x - set * 4.0;
+	s = UV.y;
+	trunk = COLOR.a;
+	float on = step(abs(set - inst.y), 0.5);
+	float lit = light_at(k, age - fall);
+	if (k > 1.5 && k < 2.5) {
+		lit = 1.0;
+	}
+	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : half_px.w);
+	if (k < 0.5) {
+		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
+	}
+	body = base * COLOR.b * mix(0.45, 1.0, lit) * (age > fall && age < fall + 0.035 ? 1.3 : 1.0);
+	ext = body * 2.6 + 12.0 * (k < 1.5 && k > 0.5 ? 2.2 : 1.0) * (0.35 + 0.65 * COLOR.b);
+	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
+	if (k > 1.5) {
+		n /= max(length(MODEL_MATRIX[0].xy), 0.001);  // 길이 1 그물을 늘려 놓는 것 (기는 전기·사슬): 굵기는 px 그대로
+	}
+	VERTEX = on > 0.5 && lit > 0.0 ? VERTEX + n * u * ext : vec2(0.0);
+}
+
+void fragment() {
+	float k = kind_of(inst.z);
+	float seed = fract(inst.w) * 7.13 + inst.y * 0.37;
+	float t = age - fall;
+	float lit = light_at(k, t);
+	float head = clamp(age / fall, 0.0, 1.0);
+	float show = smoothstep(head + 0.004, head - 0.004, s);
+	float tip = t < 0.0 ? exp(-abs(head - s) * 26.0) : 0.0;  // 꽂히는 앞끝이 가장 밝다
+	if (k > 1.5 && k < 2.5) {  // 땅을 기는 전기: 짧은 토막이 밖으로 달려가며 지직인다
+		float run = age * 1.9 - fract(inst.w * 5.3) * 0.35;
+		show = smoothstep(run, run - 0.06, s) * smoothstep(run - 0.55, run - 0.35, s);
+		float beat = fract(sin(dot(vec2(floor(age * 24.0), inst.w * 91.7), vec2(12.99, 78.23))) * 43758.5);
+		lit = step(0.35, beat) * max(1.0 - age / 0.75, 0.0);
+		tip = 0.0;
+	}
+	float along = s * (k > 0.5 && k < 1.5 ? 6.0 : 4.0);
+	float n1 = texture(noise_tex, vec2(along * 1.3 + seed, seed * 0.7)).r;
+	float n2 = texture(noise_tex, vec2(along * 4.7 - seed, seed + 0.31)).r;
+	float d = abs(u) * ext;
+	float b = body * (0.55 + 0.5 * n1 + 0.35 * n2);  // 붓 가장자리: 굵기가 결대로 들쭉날쭉
+	float fill = smoothstep(b + 0.9, b - 0.9, d);
+	float line = (k > 0.5 && k < 1.5 ? 6.0 : 3.2) * smoothstep(0.0, 0.5, body / half_px.x + 0.2);
+	float rim = smoothstep(b + line + 0.9, b + line - 0.9, d) * smoothstep(0.12, 0.3, n2 + 0.25);
+	vec3 col = mix(deep.rgb, gold.rgb, smoothstep(b, b * 0.35, d));
+	float at = u * ext;
+	if (core < 0.5) {  // 가: 금빛 몸 안에 가는 먹 결 (끊겼다 이어짐)
+		float mid = (n1 - 0.5) * b * 1.1;
+		float vein = smoothstep(b * 0.2 + 0.5, b * 0.08, abs(at - mid)) * smoothstep(0.42, 0.56, n2) * step(3.0, body);
+		col = mix(col, ink.rgb, vein * 0.85);
+		col = mix(col, hot.rgb, tip * 0.7);
+	} else {  // 나: 가운데만 뜨겁게
+		float c = smoothstep(b * 0.62, b * 0.18, d);
+		col = mix(col, hot.rgb, max(c, tip * 0.8));
+	}
+	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - smoothstep(ext * 0.6, ext, d));
+	float cover = max(fill, rim) * show * smoothstep(0.0, 0.3, lit);
+	vec3 paint = mix(ink.rgb, col, fill) * cover;
+	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * 0.55;
+	paint += gold.rgb * tip * fill * show * 0.5;
+	COLOR = vec4(paint, cover);
+}

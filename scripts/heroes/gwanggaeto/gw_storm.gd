@@ -1,0 +1,115 @@
+class_name GwStorm
+extends Node2D
+## 광개토 낙뢰 그림 (27, 사용자 "그래픽 개선 좀 강력하게"): 멈춘 그림 없이 그물 + 셰이더 + 던진 물체 셈으로만. 판정·피해·박자·반경은 LightningSkill 그대로.
+## 한 순간 한 박자 — 작은 벼락은 하늘에서 0.06초에 꽂혀 한 번 깜빡이고 사라지며 (셋에 하나만 뚜렷, 나머지는 가늘게) 불꽃 몇 줄기와 가는 갈라짐만 남긴다.
+## 끝 큰 벼락이 주인공: 화면 위에서 끝까지 굵은 기둥 → 땅이 사방으로 갈라지며 틈으로 금빛 → 흙·돌이 튀고 → 잔전기가 땅을 기며 꺼진다.
+## 층: 땅(갈라짐·기는 전기)은 적 아래, 번개·불꽃·돌은 적 위. 겹마다 그리기 한 번 (벼락 수와 무관).
+## FxLayer의 자식 하나 (세계 좌표). 시간은 게임 시간이라 멈칫 동안 기둥도 가장 밝은 채 멈춰 선다.
+
+const NAME := &"GwStorm"
+const BOLT := preload("res://shaders/gw_bolt.gdshader")
+const CRACK := preload("res://shaders/gw_crack.gdshader")
+const DEBRIS := preload("res://shaders/gw_debris.gdshader")
+## 하늘에서 땅까지 (초). 셰이더 fall과 같다: 맞기 이만큼 앞서 놓으면 맞는 순간 땅에 닿는다.
+const FALL := 0.06
+const MAIN_EVERY := 3  ## 작은 벼락 몇에 하나를 뚜렷하게
+const SQUASH := 0.62  ## 땅 그림을 바닥에 눕히는 비율 (VfxGround와 같게)
+
+## 그림 안: ga = 금빛 몸에 먹 결, na = 가운데만 뜨거운 심.
+static var look := &"ga"
+
+var _now := 0.0
+var _count := 0
+var _under: Node2D
+var _over: Node2D
+var _bolts: GwStormLayer
+var _big: GwStormLayer
+var _arcs: GwStormLayer
+var _crawl: GwStormLayer
+var _cracks: GwStormLayer
+var _big_cracks: GwStormLayer
+var _sparks: GwStormLayer
+var _stones: GwStormLayer
+
+
+## fx(FxLayer)에 붙은 것 (없으면 만든다).
+static func of(fx: Node) -> GwStorm:
+	if fx == null or not fx.is_inside_tree():
+		return null
+	var s := fx.get_node_or_null(NodePath(NAME)) as GwStorm
+	if s == null:
+		s = GwStorm.new()
+		s.name = NAME
+		fx.add_child(s)
+	return s
+
+
+func _ready() -> void:
+	var f := Feedback.instance
+	_under = Node2D.new()
+	_under.z_as_relative = false
+	_under.z_index = f.feel.skill_art_z if f and f.feel else 0
+	add_child(_under)
+	_over = Node2D.new()
+	add_child(_over)
+	var hot := {"core": 1.0 if look == &"na" else 0.0}
+	_cracks = _layer(_under, &"crack", CRACK, 24, hot)
+	_big_cracks = _layer(_under, &"big_crack", CRACK, 3, hot)
+	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
+	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
+	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
+	_arcs = _layer(_over, &"arc", BOLT, 12, hot)
+	_big = _layer(_over, &"big", BOLT, 3, hot)
+	_sparks = _layer(_over, &"spark", DEBRIS, 20, hot)
+
+
+func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: Dictionary) -> GwStormLayer:
+	return GwStormLayer.make(parent, GwStormMesh.of(kind), shader, cap, uniforms)
+
+
+func _process(delta: float) -> void:
+	_now += delta
+	for l: GwStormLayer in [_cracks, _big_cracks, _crawl, _stones, _bolts, _arcs, _big, _sparks]:
+		l.tick(_now)
+
+
+## 맞기까지 left초 남았을 때 하늘에서 꽂기 시작 (left < FALL이면 그만큼 건너뛴다).
+func fall(at: Vector2, left: float, big: bool, faint: bool = false) -> void:
+	var early := FALL - clampf(left, 0.0, FALL)
+	if big:
+		_big.put(_at(at), _now, early, _set(&"big"), 1.0, 0.0, 0.55)
+		return
+	var main := not faint and _count % MAIN_EVERY == 0
+	_count += 1
+	_bolts.put(_at(at), _now, early, _set(&"bolt"), 0.0, 1.0 if main else VfxRng.f() * 0.99, 0.24)
+
+
+## 맞은 순간: 불꽃 튐 + 가는 갈라짐 (reach = 판정 끝 px).
+func land(at: Vector2, reach: float, faint: bool = false) -> void:
+	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH), 0.0, at), _now, 0.0, _set(&"crack"), 0.0, 0.55 if faint else 0.8, 0.8)
+	_sparks.put(_at(at), _now, 0.0, _set(&"spark"), 0.7 if faint else 1.0, 0.26, 0.26)
+
+
+## 큰 벼락이 맞은 순간: 크게 갈라지는 땅, 솟는 흙·돌, 사방 불꽃, 땅을 기는 전기.
+func land_big(at: Vector2, reach: float) -> void:
+	_big_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 1.15, 0.0, at), _now, 0.0, _set(&"big_crack"), 1.0, 1.6, 1.6)
+	_stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
+	for i in 3:
+		_sparks.put(_at(at), _now, 0.0, (i + _count) % int(GwStormMesh.SETS[&"spark"]), 1.9 - 0.3 * i, 0.42, 0.42)
+	for i in int(GwStormMesh.SETS[&"crawl"]):
+		_crawl.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * VfxRng.range_f(1.0, 1.3), 0.0, at), _now, 0.0, i, 2.0, VfxRng.f(), 0.8)
+
+
+## 적에서 적으로 건너뛰는 사슬.
+func arc(a: Vector2, b: Vector2) -> void:
+	var d := b - a
+	_arcs.put(Transform2D(d, d.orthogonal() * -1.0, a), _now, FALL * 0.5, _set(&"arc"), 3.0, VfxRng.f(), 0.26)
+
+
+## 좌우를 뒤집어 같은 벌도 달라 보이게.
+func _at(at: Vector2) -> Transform2D:
+	return Transform2D(Vector2(1.0 if VfxRng.f() < 0.5 else -1.0, 0.0), Vector2.DOWN, at)
+
+
+func _set(kind: StringName) -> int:
+	return VfxRng.range_i(0, int(GwStormMesh.SETS[kind]) - 1)
