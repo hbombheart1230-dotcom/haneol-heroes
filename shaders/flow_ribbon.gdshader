@@ -34,13 +34,13 @@ void fragment() {
 	float wx = soft_n(vec2(x * 0.10 - flow * 0.15 + seed * 4.0, v * 0.5 + seed)) - 0.5;  // 결을 휘게
 	float vo = v;
 	float fray = smoothstep(0.62, 1.0, q);
-	v += uneven * ((soft_n(vec2(seed * 7.0, v * 0.55 + seed)) - 0.5) * 0.34 + fray * fray * (soft_n(vec2(seed * 3.0 + 0.4, v * 0.62 + seed * 2.0)) - 0.5) * 0.62);
+	v += uneven * ((soft_n(vec2(seed * 7.0, v * 0.55 + seed)) - 0.5) * 0.13 + fray * fray * (soft_n(vec2(seed * 3.0 + 0.4, v * 0.62 + seed * 2.0)) - 0.5) * 0.22);
 	float a1 = soft_n(vec2(x * 0.060 - flow * 0.16 + seed + wx * 0.04, v * 0.62 + wx * 0.12 + seed * 2.0));
 	float a2 = n(vec2(x * 0.034 - flow * 0.10 + seed * 3.0 + wx * 0.03, (v * 1.55 + wx * 0.16) * hair_k + seed));
 	float a3 = n(vec2(x * 0.022 - flow * 0.07 + seed * 5.0, (v * 3.3 + wx * 0.18) * hair_k + seed * 3.0));
 	float wisp = soft_n(vec2(x * 0.10 - flow * 0.22, v * 0.4 + 0.5 + seed));
 	float fine = smoothstep(0.42, 0.62, soft_n(vec2(seed * 5.0 + 0.2, v * 0.8 + seed * 4.0)));  // 가는 털이 모인 줄과 굵은 줄
-	a3 = 0.5 + (a3 - 0.5) * (1.0 - uneven * 0.88 * (1.0 - fine));
+	a3 = 0.5 + (a3 - 0.5) * (1.0 - uneven * (0.45 + 0.47 * (1.0 - fine)));
 	a2 = 0.5 + (a2 - 0.5) * (1.0 + uneven * 0.25 * (1.0 - fine));
 	float lock = n(vec2(x * 0.012 + seed * 2.0, v * 1.1 + seed * 6.0));  // 가닥마다 다른 길이
 	v = vo;

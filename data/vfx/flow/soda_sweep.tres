@@ -8,6 +8,7 @@
 [sub_resource type="Resource" id="Debris"]
 script = ExtResource("3_b")
 palette = ExtResource("pal")
+fire = false
 shards = 8
 sparks = 2
 shard_px = Vector2(6, 13)

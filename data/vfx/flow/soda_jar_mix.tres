@@ -9,9 +9,10 @@
 [sub_resource type="Resource" id="Core"]
 script = ExtResource("2_p")
 art = ExtResource("3_art")
-part_half = Vector2(0.23, 0.23)
+part_half = Vector2(0.27, 0.27)
 own_colour = true
-size = 1.15
+gain = 1.4
+size = 1.5
 wait = 0.0
 
 [resource]

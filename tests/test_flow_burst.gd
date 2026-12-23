@@ -51,7 +51,7 @@ func test_mix_jar_is_one_brief_core() -> void:
 	var mix := load("res://data/vfx/flow/soda_jar_mix.tres") as FlowBurstData
 	assert_bool(mix.fire).is_false()
 	assert_float(mix.piece.time).is_less_equal(0.15)
-	assert_float(mix.piece.size).is_less(1.4)
+	assert_float(mix.piece.size).is_less(1.7)  # 판정 지름보다 작게
 	var parent := auto_free(Node2D.new()) as Node2D
 	add_child(parent)
 	var fx := FlowBurstFx.play(parent, mix, Vector2.ZERO, Vector2.DOWN, 165.0)

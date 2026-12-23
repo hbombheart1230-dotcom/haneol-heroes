@@ -7,3 +7,4 @@
 [resource]
 script = ExtResource("1_f")
 palette = ExtResource("pal")
+rise = 0.16
