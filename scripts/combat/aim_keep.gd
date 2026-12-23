@@ -87,7 +87,7 @@ func choose(a: AutoAttack, nodes: Array, far: float) -> Node2D:
 		n = first(a, nodes, d.ranged_range, true)
 	if n == null and far > d.ranged_range:
 		n = first(a, nodes, far, false)  # 사거리 밖은 가장 가까운 적 (사용자 12-23)
-	return n
+	return n if n or old is Enemy else old  # Enemy가 아닌 것(시험용 마디)은 예전 규칙
 
 
 ## 첫 대상: 앞쪽 우선 점수 × 등급 값이 가장 낮은 보이는 적 (답 물체 빼고).
