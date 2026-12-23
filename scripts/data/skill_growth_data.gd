@@ -75,7 +75,7 @@ func stage_of(level: int) -> int:
 ## 이번 난이도의 맨 위 단계 (상한 없으면 마지막 단계).
 func mode_cap() -> int:
 	var top := stage_from.size() - 1
-	if mode < 0 or max_stage_by_mode.is_empty():
+	if mode < 0 or max_stage_by_mode.is_empty() or CardFree.on:  # 곁 모드: 난이도와 상관없이 맨 위 단계까지
 		return top
 	return clampi(max_stage_by_mode[mini(mode, max_stage_by_mode.size() - 1)], 0, top)
 
