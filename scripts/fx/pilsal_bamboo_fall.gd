@@ -1,19 +1,19 @@
 class_name PilsalBambooFall
 extends Node2D
-## 죽림공 기꺾의 까닭 (사용자 12-23): 비스듬한 획 하나가 대숲을 가로질러 그어지고 (주인공), 벤 자리 위의 길고 가는 대나무 줄기 셋이
-## 벤 선을 따라 미끄러져 넘어간다 — 하나만 대장 위에 걸치고 둘은 옆 바닥에. 묵죽처럼 붓 획으로만 그린다 (그림 조각 없음).
+## 죽림공 기꺾의 까닭 (사용자 12-23): 비스듬한 획 하나가 대숲을 가로질러 그어지고 (주인공), 벤 자리 위의 길고 가는 대나무 줄기 넷이
+## 벤 선을 따라 미끄러져 넘어간다 — 하나만 대장 위에 걸치고 나머지는 옆 바닥에. 묵죽처럼 붓 획으로만 그린다 (그림 조각 없음).
 ## 넘어감은 진짜 넘어지는 막대처럼: 밑을 축으로 서 있던 줄기가 바닥 쪽으로 점점 빨리 눕는다 (화면 = 위로 선 길이 + 바닥으로 누운 길이).
 ## 줄기는 뻣뻣한 베를레 줄(VerletRope, 구루시마 사슬과 같은 것): 넘어가며 끝이 뒤처져 휘고, 닿으면 튕겨 떨다 멎는다.
 ## 적 그림보다 뒤에 붙고(생성기 끝 자식) 영웅보다는 먼저 그려져 영웅을 안 가린다.
 
-const LENGTHS: Array[float] = [390.0, 430.0, 350.0]
-const TURNS: Array[float] = [0.0, 1.15, -1.25]  # 대장 쪽에서 벌어진 각 (첫 줄기만 대장 쪽)
+const LENGTHS: Array[float] = [400.0, 430.0, 350.0, 380.0]
+const TURNS: Array[float] = [0.0, 1.05, -1.15, 1.75]  # 대장 쪽에서 벌어진 각 (첫 줄기만 대장 쪽)
 const GAP := 0.07  # 줄기마다 닿는 때가 조금씩 다름 (대장 것이 마지막)
 const FLAT := 0.62  # 바닥으로 누운 길이의 세로 눌림
 const STAY := 1.5
 const JOINTS := 7  # 마디 여섯
 const STIFF := Vector2(0.95, 0.12)  # 곧은 자리로 당기는 힘: 밑동 → 끝 (작을수록 휘고 떨림)
-const CLEAR := 95.0  # 옆 줄기 둘은 그의 몸에서 이만큼은 비켜 눕는다 (px)
+const CLEAR := 95.0  # 옆 줄기들은 그의 몸에서 이만큼은 비켜 눕는다 (px)
 const BOUNCE := 9.0  # 닿을 때 끝이 튀는 px
 const STEP := 1.0 / 60.0
 const INK := Color(0.05, 0.07, 0.04)
@@ -29,7 +29,7 @@ var aim := Vector2.RIGHT
 var over := Vector2.ZERO  # 대장이 밀려나 멎을 자리의 가슴 (첫 줄기가 이 위를 지난다)
 var _t := 0.0
 var _ropes: Array[VerletRope] = []
-var _hit := [false, false, false]
+var _hit := [false, false, false, false]
 var _debt := 0.0
 var _turns: Array[float] = []
 
@@ -140,15 +140,15 @@ func _rod_at(i: int, k: float, slid: float) -> PackedVector2Array:
 	var dir := aim.rotated(turn_of(i))
 	var way := 1.0 if dir.x >= 0.0 else -1.0
 	var slide := (18.0 + 34.0 * slid) * (0.3 if i == 0 else 1.0)  # 벤 선(오른쪽 위로 비스듬)을 따라 미끄러짐
-	var foot := base + Vector2((i - 1) * 30.0, 0.0) + Vector2(slide, -slide * 0.42) * way + Vector2(0, art_px * 0.3 * k)
+	var foot := base + Vector2((i - 1.5) * 34.0, 0.0) + Vector2(slide, -slide * 0.42) * way + Vector2(0, art_px * 0.3 * k)
 	return PackedVector2Array([foot, foot + tip(dir, LENGTHS[i], k)])
 
 
 func _draw() -> void:
 	var fade := clampf((time + STAY - _t) / 0.4, 0.0, 1.0)
-	for i in [1, 2, 0]:  # 대장 위 줄기를 맨 나중에
+	for i in [3, 1, 2, 0]:  # 대장 위 줄기를 맨 나중에
 		if i < _ropes.size():
-			_stem(_ropes[i].points, 20.0 if i == 0 else 16.0, i, fade)
+			_stem(_ropes[i].points, 30.0 if i == 0 else 26.0, i, fade)
 	_slash()
 
 

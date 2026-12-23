@@ -13,7 +13,8 @@ var _bite := -1
 var _bite_t := 0.0
 var _end := -1.0
 var _fall_t := -1.0  # 벤 뒤 지난 초
-const SNAP_Y := 0.6  # 꺾인 그림에서 갈라진 자리 (위에서부터의 몫)
+const SNAP_Y := 0.6  # 베는 높이 (선 대숲 그림 위에서부터의 몫)
+const SLOPE := 0.43  # 베는 획의 기울기 (PilsalBambooFall._slash와 같음)
 var _top: Node2D
 
 
@@ -54,8 +55,8 @@ func fell() -> void:
 
 
 func _size() -> Vector2:
-	var tex := data.lure_snag
-	var w := data.lure_art_px * 1.2
+	var tex := data.lure_stand_art
+	var w := data.lure_art_px
 	return Vector2(w, w * tex.get_height() / tex.get_width()) if tex else Vector2(w, w)
 
 
@@ -153,30 +154,34 @@ func _cut_here(i: int, f: float) -> void:
 	InkPaint.along(_top, InkPaint.STROKE, at - half, at + half, 17.0, Color(AnswerMark.DEFAULT.color, (0.7 + 0.3 * k) * f))
 
 
-## 벤 뒤: 밑동만 남는다 (윗동은 PilsalBambooFall의 가는 줄기들이 이어받는다).
+## 벤 뒤: 선 대숲 그림의 밑동만, 획이 지나간 비스듬한 선으로 잘려 남는다 (윗동은 PilsalBambooFall의 줄기들이 이어받는다).
 func _stump(i: int, f: float) -> void:
-	var tex := data.lure_snag
+	var tex := data.lure_stand_art
 	if tex == null:
 		return
 	var s := _size()
-	var tw := float(tex.get_width())
-	var th := float(tex.get_height())
-	draw_set_transform(spots[i] + Vector2(0, 18), 0.0, Vector2(-1.0 if a.home.x > spots[i].x else 1.0, 1.0))
-	draw_texture_rect_region(tex, Rect2(-s.x * 0.5, -s.y * (1.0 - SNAP_Y), s.x, s.y * (1.0 - SNAP_Y)), Rect2(0, th * SNAP_Y, tw, th * (1.0 - SNAP_Y)), Color(1, 1, 1, f))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var cut := -s.y * (1.0 - SNAP_Y)
+	var lean := s.x * 0.5 * SLOPE
+	var at := spots[i] + Vector2(0, 18)
+	var pts := PackedVector2Array([Vector2(-s.x * 0.5, cut + lean), Vector2(s.x * 0.5, cut - lean), Vector2(s.x * 0.5, 0), Vector2(-s.x * 0.5, 0)])
+	var uvs := PackedVector2Array()
+	for k in pts.size():
+		uvs.append(Vector2(pts[k].x / s.x + 0.5, 1.0 + pts[k].y / s.y))
+		pts[k] += at
+	draw_colored_polygon(pts, Color(1, 1, 1, f), uvs, tex)
 
 
 func _bamboo(c: CanvasItem, i: int, f: float) -> void:
 	if i == _bite and c == self:
 		return
-	var bit := i == _bite
+	var bit := i == _bite and data.lure_cut_time <= 0.0  # 베는 답은 벨 때까지 선 그림 그대로 (기울면 토막 뭉치로 보임, 12-23)
 	var tex := data.lure_snag if bit else data.lure_stand_art
 	if tex == null:
 		return
 	var w := data.lure_art_px * (1.2 if bit else 1.0)
 	var h := w * tex.get_height() / tex.get_width()
 	var side := -1.0 if bit and a.home.x > spots[i].x else 1.0  # 그림은 왼쪽에서 물린 것
-	var shake := sin(_bite_t * TAU * 9.0) * 0.07 * maxf(1.0 - _bite_t / 0.6, 0.15) if bit else sin(_t * 1.7 + i) * 0.012
+	var shake := sin(_bite_t * TAU * 9.0) * 0.07 * maxf(1.0 - _bite_t / 0.6, 0.15) if bit else sin(_t * 1.7 + i) * 0.012 + (sin(_bite_t * TAU * 11.0) * 0.02 * maxf(1.0 - _bite_t / 0.5, 0.0) if i == _bite else 0.0)
 	c.draw_set_transform(spots[i] + Vector2(0, 18), shake, Vector2(side, 1.0))
 	c.draw_texture_rect(tex, Rect2(-w * 0.5, -h, w, h), false, Color(1, 1, 1, f))
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -36,7 +36,7 @@ func test_stems_bend_then_come_to_rest() -> void:
 	assert_float(bent).is_less(200.0)
 	for i in 60:
 		n.advance()
-	for i in 3:
+	for i in PilsalBambooFall.LENGTHS.size():
 		assert_float(n._ropes[i].points[6].distance_to(n.rod(i)[1])).override_failure_message("줄기 %d" % i).is_less(3.0)  # 멎음
 
 
@@ -50,7 +50,7 @@ func test_only_one_stem_lands_on_him() -> void:
 		for i in 120:
 			n.advance()
 		var hits := 0
-		for i in 3:
+		for i in PilsalBambooFall.LENGTHS.size():
 			var e := n.rod(i)
 			var d := Geometry2D.get_closest_point_to_segment(n.over, e[0], e[1]).distance_to(n.over)
 			print("[bamboo] %s 줄기 %d: %.0fpx" % [way, i, d])
