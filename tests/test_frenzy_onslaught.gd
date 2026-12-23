@@ -43,7 +43,7 @@ func test_clock_keeps_pending_through_frenzy_and_owes_each_line() -> void:
 	c.enter_frenzy()
 	assert_bool(c.pending).is_true()  # 걸어 둔 필살은 광폭이 와도 사라지지 않는다
 	assert_bool(c.ready()).is_false()  # 다만 외침 뒤 곧장은 아님
-	c.tick(0.5, 15.0 * BossPilsalClock.FRENZY_HOLD + 0.1)
+	c.tick(0.5, 15.0 * c.frenzy_hold + 0.1)
 	assert_bool(c.ready()).is_true()
 	c.take()
 	assert_bool(c.pending).is_true()  # 밀린 둘째 줄 것
@@ -177,3 +177,22 @@ func test_frames_frenzy_holds() -> void:
 			continue
 		assert_float(f.frenzy_hold_extra).override_failure_message(p).is_equal(0.0)
 		assert_float(f.frenzy_transition_hold).override_failure_message(p).is_equal_approx(0.6, 0.001)
+
+
+## 둘이 걸린 채 (하나는 owed) 하나를 가져갔다가 접히면 둘 다 남는다 (검토 12-23: 되돌린 것이 걸려 있던 것에 묻혀 하나가 빠지던 것).
+func test_give_back_keeps_the_owed_one() -> void:
+	var c := BossPilsalClock.new()
+	c.pending = true
+	c.owed = 1
+	c.take()
+	assert_bool(c.pending).is_true()
+	assert_int(c.owed).is_equal(0)
+	c.give_back()
+	assert_bool(c.pending).is_true()
+	assert_int(c.owed).is_equal(1)
+	c.give_back()  # 거듭 불려도 더 늘지 않는다
+	assert_int(c.owed).is_equal(1)
+	c.take()
+	c.rest()  # 끝까지 간 것은 되돌릴 것이 없다
+	c.give_back()
+	assert_int(c.owed).is_equal(0)

@@ -90,7 +90,7 @@ func test_open_pilsal_cancelled_by_frenzy_comes_back() -> void:
 	assert_bool(bb.clock.in_frenzy).is_true()
 	assert_bool(bb.clock.pending).is_true()  # 걸린 채 남는다
 	assert_bool(bb.clock.ready()).is_false()  # 외침 뒤 곧장은 아님
-	_wait(bb, bb.clock.min_gap * BossPilsalClock.FRENZY_HOLD + bb.data.retry + 1.0)
+	_wait(bb, bb.clock.min_gap * bb.clock.frenzy_hold + bb.data.retry + 1.0)
 	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)  # 다시 열림
 
 

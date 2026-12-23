@@ -10,8 +10,6 @@ const META := &"frenzy_skill_run"
 ## 이 기술의 타 표시 (사슬 차례, 0부터): 예고를 줄이거나 꺾지 않는다 (BossFrameRead·BossHell), 제 붓 획 (BossFrenzySkillFx).
 const MARK := &"frenzy_skill_move"
 ## 지난 기록 (시험·시뮬): 끝까지 친 횟수.
-const ALONE_MAX := 12.0
-const QUIET_LEAD := 1.5
 const COUNT := &"frenzy_skill_count"
 
 ## 대장 디버프(BossDebuff, 다른 가지)가 도는 동안 우두머리에 붙는 표 — 이름만 본다.
@@ -44,17 +42,20 @@ static func of(e: Enemy) -> BossFrenzySkill:
 	return e.get_meta(META) as BossFrenzySkill
 
 
-## 포효가 끝난 뒤 첫 번째가 끝날 때까지 (다른 적은 새로 치지도 나오지도 않는다). 사슬이 화면 밖 등으로 멎어도 ALONE_MAX초까지만.
+## 포효가 끝난 뒤 첫 번째가 끝날 때까지 (다른 적은 새로 치지도 나오지도 않는다). 사슬이 화면 밖 등으로 멎어도 alone_max초까지만.
 static func alone(e: Enemy) -> bool:
 	var r := of(e)
-	return r != null and r.first and r._waited < ALONE_MAX and not BossFrenzyRoar.roaring(e) and e.health != null and not e.health.is_dead()
+	return r != null and r.first and r._waited < r.data.alone_max and not BossFrenzyRoar.roaring(e) and e.health != null and not e.health.is_dead()
 
 
-## 다른 적이 새로 겨누지 않는 동안: 포효가 끝나기 QUIET_LEAD초 전부터 (그 전에 날린 화살이 첫 기술과 겹치지 않게) 첫 번째가 끝날 때까지.
+## 다른 적이 새로 겨누지 않는 동안: 포효가 끝나기 quiet_lead초 전부터 (그 전에 날린 화살이 첫 기술과 겹치지 않게) 첫 번째가 끝날 때까지.
 static func quiet(e: Enemy) -> bool:
 	if alone(e):
 		return true
-	return BossFrenzyRoar.roaring(e) and holds_first(e) and float((e.get_meta(BossFrenzyRoar.ROAR) as Dictionary)["left"]) <= QUIET_LEAD
+	if not BossFrenzyRoar.roaring(e) or not holds_first(e):
+		return false
+	var roar: Variant = e.get_meta(BossFrenzyRoar.ROAR, null)
+	return roar is Dictionary and float((roar as Dictionary).get("left", INF)) <= data_of(e).quiet_lead
 
 
 ## 광폭 첫 자리는 이 기술 몫인가 (BossFrenzyShove가 뒤로 미룬다).

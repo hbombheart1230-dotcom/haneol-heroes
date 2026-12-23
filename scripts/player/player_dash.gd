@@ -48,6 +48,15 @@ static func request(p: Player, direction: Vector2) -> bool:
 	return true
 
 
+## 내닫기를 그 자리에서 끊는다 (삼켜짐): 끝 미끄러짐·도착 효과 없이, 끝났다고만 알린다.
+static func cut(p: Player) -> void:
+	if not p.is_dashing():
+		return
+	p._dash_time_left = 0.0
+	p._since_dash_end = 0.0
+	p.dash_ended.emit()
+
+
 ## 대시 중 한 틱의 속도. 마지막 틱은 남은 시간만큼만 가고 대시를 끝낸다 (도착 효과는 이동 뒤 _physics_process에서).
 static func step(p: Player, delta: float) -> Vector2:
 	var step_t := minf(delta, p._dash_time_left)

@@ -15,6 +15,7 @@ const DIR := &"pilsal_range_dir"
 const EXIT := &"pilsal_range_exit"
 const FELL := &"pilsal_range_fell"  # 11: 살 곳 쪽에 먼저 떨어졌다 (이제 거기가 산다)
 const OUTS := &"pilsal_range_outs"
+const RANGE_FOR := &"pilsal_answer_range_for"  # 범위 예고를 띄울 창 끝
 const LOCK_AT := &"pilsal_range_lock_at"
 const LOCKED := &"pilsal_range_locked"
 const VIEW := &"pilsal_range_view"
@@ -84,6 +85,17 @@ static func _put(e: Enemy, p: Player) -> void:
 	e.set_meta(DIR, at["dir"])
 	e.set_meta(EXIT, at["exit"])
 	e.set_meta(OUTS, at["outs"])
+
+
+## 큰 필살의 범위 예고는 답 창의 끝 무렵에만 (메인 12-23: 창 내내 영웅을 따라다녀 답 — 덩굴 밑그림·밧줄 — 을 가렸다). 창 끝이 늘었으면 (다 풀고 마무리 장면 중) 걷는다.
+static func near_end(e: Enemy, d: PilsalAnswerData) -> void:
+	if d.no_escape or not e.has_meta(RANGE_FOR):
+		return
+	var end := float(e.get_meta(BossPilsalAnswer.UNTIL, INF))
+	if end != float(e.get_meta(RANGE_FOR)):
+		clear(e)
+	elif not active(e) and end - EnemyAttack.now_sec() <= d.range_lead:
+		start(e)
 
 
 ## 살 곳 끝까지 (px).

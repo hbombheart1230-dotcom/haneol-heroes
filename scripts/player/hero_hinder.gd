@@ -15,7 +15,6 @@ var _lean_blast := Vector2.ZERO
 var _hush := 0.0  # 저절로 나가는 공격을 쉬는 남은 초
 var _lift := 0.0
 ## 삼켜짐 (BossSwallow 12-23): 손을 아예 못 쓰는 동안. carry = 그동안 끌려 들어가는 속도(px/s), struggles = 그동안 두드린 수 (이어서 셈).
-const LOCK := 0.06
 var carry := Vector2.ZERO
 var struggles := 0
 var _lock := 0.0
@@ -51,9 +50,9 @@ func hushed() -> bool:
 	return _hush > 0.0 or locked()
 
 
-## 손을 못 쓰게 붙든다 (매 틱 다시 부르면 이어지고, 부를 이가 없으면 LOCK초 뒤 저절로 풀린다).
-func lock(vel: Vector2) -> void:
-	_lock = LOCK
+## 손을 못 쓰게 붙든다 (매 틱 다시 부르면 이어지고, 부를 이가 없으면 keep초 뒤 저절로 풀린다 — BossDebuffData.lock_keep).
+func lock(vel: Vector2, keep: float) -> void:
+	_lock = keep
 	carry = vel
 
 

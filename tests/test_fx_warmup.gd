@@ -101,7 +101,7 @@ func test_layer_draws_then_frees_itself() -> void:
 	assert_object(layer).is_not_null()
 	var bursts := layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()
 	assert_int(bursts).is_equal(2)  # 먹 튀김 입자 두 갈래 (휘두를 때·맞을 때, 12-16); 꽃잎은 사임당 판만 (아래)
-	assert_int(layer.get_child_count() - bursts).is_equal(FxWarmupLayer.materials().size())
+	assert_int(layer.get_child_count() - bursts - layer.flow.size()).is_equal(FxWarmupLayer.materials().size())  # 그림 없이 그리는 효과 셰이더는 이 판이 쓰는 만큼 자식이 더 (12-23, 평타 획도 그 자료)
 	assert_float(layer.modulate.a).is_less(0.05)
 	for i in layer.frames + 2:
 		layer._process(0.016)
@@ -220,7 +220,9 @@ func test_summoned_hero_joins_the_warmup() -> void:
 ## 그림 없이 그리는 효과의 셰이더도 판 시작에 데운다 — 그 대장이 나오는 무대에서만 (12-23).
 func test_flow_shaders_are_warmed_only_where_used() -> void:
 	var soda: Array = FxWarmup.collect([_stage("tsushima_1419")])["flow"]
-	assert_array(soda).contains([FlowRibbonFx.SHADER, FlowBurstFx.SHADER, FlowFlames.SHADER])
+	assert_array(soda).contains([FlowRibbonFx.SHADER, FlowFlames.SHADER])  # 쓸기와 불길 바닥
+	assert_array(soda).not_contains([FlowBurstFx.SHADER])  # 항아리는 지금 그림 (12-23)
+	assert_array(FxWarmup.collect([load("res://data/vfx/flow/soda_floor.tres"), load("res://data/vfx/flow/soda_jar.tres")])["flow"]).contains([FlowFlames.SHADER, FlowBurstFx.SHADER])
 	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).is_empty()
 	assert_array(FxWarmup.collect([load("res://data/vfx/flow/galdahap_axe_mix.tres")])["flow"]).contains([FlowRibbonFx.SHADER, FlowPieceFx.SHADER])
 	var layer := FxWarmupLayer.new()
