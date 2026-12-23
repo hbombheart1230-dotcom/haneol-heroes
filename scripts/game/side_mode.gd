@@ -137,7 +137,7 @@ static func on_run_end(main: Node) -> bool:
 		return false
 	if mode == ENDLESS:
 		var q := SurvivalSpawn.last
-		finish(main, {"t": float(main.state.elapsed), "k": q.killed if q else int(main.state.kills), "r": maxi(q.at_round, 0) if q else 0})
+		finish(main, {"t": float(main.state.elapsed), "k": q.killed if q else int(main.state.kills), "r": maxi(q.at_round, 0) + 1 if q else 0})  # 몇째 바퀴에서 쓰러졌나 (첫 바퀴 = 1, 12-23 사진에 "0바퀴")
 	elif flow(mode):
 		finish(main, flow(mode).result(main))
 	return true
