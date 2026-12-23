@@ -110,7 +110,7 @@ func test_tap_out_of_range_goes_to_the_nearest() -> void:
 	var list := [_enemy(Vector2(-700, 0)), _enemy(Vector2(1000, 0))]
 	a.manual_strike(1, true, list)
 	_run(a, list)
-	assert_int(shots.size()).is_equal(1)
+	assert_int(shots.size()).is_greater_equal(1)  # 손으로 친 먼 적은 붙잡혀 자동 평타도 이어 친다 (AimKeep)
 	assert_float(shots[0].x).is_less(-0.9)
 
 

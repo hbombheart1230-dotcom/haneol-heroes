@@ -86,6 +86,7 @@ lunge_px = PackedFloat32Array(26, 31, 39)
 melee_interval = 0.7
 chain_first_step = 2
 melee_range = 175.0
+aim_keep = 1
 melee_arc_degrees = 100.0
 melee_damage = 21
 use_ranged = false
