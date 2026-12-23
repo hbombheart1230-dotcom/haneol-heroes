@@ -319,7 +319,7 @@ func test_payoff_break_calls_after_the_scene() -> void:
 	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(1)
 
 
-## 다섯만 늦춘다 (와키·모용희·죽림공·묵포공·소다).
+## 다섯만 늦춘다 (와키·모용희·죽림공·묵포공·소다), 그로기 3.2초의 반을 안 넘게.
 func test_only_the_five_payoffs_wait() -> void:
 	var five := ["waki_banners", "murongxi_seals", "jungnim_bamboo", "mukpo_stamp", "soda_keg"]
 	for f in DirAccess.get_files_at("res://data/combat/pilsal_answer"):
@@ -327,3 +327,4 @@ func test_only_the_five_payoffs_wait() -> void:
 			var d := load("res://data/combat/pilsal_answer/" + f) as PilsalAnswerData
 			if d:
 				assert_bool(d.call_delay > 0.0).override_failure_message(f).is_equal(five.has(f.get_basename()))
+				assert_float(d.call_delay).is_less(1.6)
