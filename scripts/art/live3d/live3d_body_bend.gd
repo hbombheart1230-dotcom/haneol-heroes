@@ -3,6 +3,7 @@ extends SkeletonModifier3D
 ## 모델 공간 축으로 돌려서 뼈대마다 다른 뼈 축을 몰라도 된다. 모델은 +Z를 본다.
 
 const SPINE: Array[StringName] = [&"Spine02", &"Spine01", &"Spine"]
+const PUFF_AT: Array[float] = [0.75, 1.0, 0.9, 0.45]  ## 골반 · 배 · 명치 · 가슴이 부푸는 몫
 const HEAD: Array[StringName] = [&"neck", &"Head"]
 const LEGS := [[&"LeftUpLeg", &"LeftLeg", &"LeftFoot"], [&"RightUpLeg", &"RightLeg", &"RightFoot"]]
 
@@ -109,7 +110,7 @@ func _inflate(sk: Skeleton3D) -> void:
 	var axes := Basis(_x, _y, _inv * Vector3.BACK)
 	var kept := {}
 	var spine: Array[int] = []
-	for b in SPINE:
+	for b: StringName in [&"Hips", SPINE[0], SPINE[1], SPINE[2]]:  # 뿌리에서 위로
 		var i := sk.find_bone(b)
 		if i >= 0:
 			spine.append(i)
@@ -117,7 +118,7 @@ func _inflate(sk: Skeleton3D) -> void:
 			for c in sk.get_bone_children(i):
 				kept[c] = sk.get_bone_global_pose(c)
 	for n in spine.size():
-		var k := puff * (1.0 if n == 1 else 0.7)
+		var k := puff * PUFF_AT[mini(n, 3)]
 		var g: Transform3D = kept[spine[n]]
 		g.basis = axes * Basis.from_scale(Vector3(1.0 + 0.75 * k, 1.0 + 0.2 * k, 1.0 + 0.95 * k)) * axes.inverse() * g.basis
 		g.origin += axes.z * tall * 0.2 * k

@@ -7,7 +7,7 @@ extends Node2D
 const BODY := &"boss_fling_body"  # 우두머리 meta: 친 때 (-1 = 부푸는 중)
 const GUST := preload("res://shaders/belly_gust.gdshader")
 const LIFE := 0.5
-const PUFF := 1.0
+const PUFF := 1.35
 
 var boss: WeakRef
 var _serial := 0
@@ -36,6 +36,7 @@ static func make(e: Enemy) -> BossFlingView:
 	v._gust.z_as_relative = false
 	v._gust.z_index = 6
 	e.set_meta(BODY, -1.0)
+	EnemySprite.show_pose(e, &"idle", e.attack.windup_left() + 0.3)  # 배를 내밀고 마주 선다 (휘두르는 동작은 몸을 돌려 배가 안 보였다)
 	return v
 
 
@@ -101,7 +102,7 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	var e := boss.get_ref() as Enemy if boss else null
-	if e:
+	if e and (MetaRef.live(e, BossDebuff.VIEW) == self or MetaRef.live(e, BossDebuff.VIEW) == null):  # 새 예고가 이미 제 그림을 걸었으면 그대로
 		e.remove_meta(BODY)
 		var rig := EnemySprite3D.rig_of(e)
 		if rig:
