@@ -2,7 +2,7 @@ extends "res://tools/sim/pilsal_accident.gd"
 ## 답 물체를 '일부러 가서 칠 때' 무슨 일이 생기나 (사용자 12-23 "소다 화약통 겁나 안터져"): 답을 아는 손(know)으로, 졸병이 있는 채.
 ## 창이 열린 뒤 답 물체 곁(near_px)에 닿기까지 · 닿은 뒤 다 깰 때까지 · 답 물체가 맞은 것 가운데 센 것 / '팅'(멀어서 안 셈) ·
 ## 그동안 다른 적·대장이 맞은 수 (자동 겨눔이 딴 데로 간 몫) · 처음부터 다시 된 횟수 (타 수 규칙의 숨 돌림).
-## env는 pilsal_accident와 같다, 손은 늘 know. 줄: [ah] … (표: tools/sim/answer_hit_table.py)
+## env는 pilsal_accident와 같다, 손은 늘 know. HH_AH_CROWD=n: 창이 열릴 때 답 물체마다 둘레 70~110px에 졸병 n (HH_AH_MOB = 적 자료 이름, 기본 tsushima_wako). 줄: [ah] … (표: tools/sim/answer_hit_table.py)
 
 const SEEN := &"answer_hit_seen"
 
@@ -48,6 +48,7 @@ func _watch() -> void:
 	var targets: Array = _b.get_meta(BossPilsalAnswer.TARGETS, [])
 	if float(_c["open"]) < 0.0:
 		_c["open"] = now
+		_crowd(targets)
 		for x in get_nodes_in_group(Enemy.GROUP):
 			if x != _b and not targets.has(x):
 				_c["mobs"] += 1
@@ -77,3 +78,16 @@ func _watch() -> void:
 		en.health.damaged.connect(func(_n: Node, _ty: int, _a: int, _i: int, _m: float, applied: int) -> void:
 			if applied > 0 and is_instance_valid(_b) and BossPilsalAnswer.answering(_b):
 				_c[key] += 1)
+
+
+## 졸병이 한창인 판: 답 물체 둘레에 세운다 (난수 없음).
+func _crowd(targets: Array) -> void:
+	var n := int(_env("HH_AH_CROWD", "0"))
+	var sp := _b.get_parent() as EnemySpawner
+	var mob := load("res://data/enemies/%s.tres" % _env("HH_AH_MOB", "tsushima_wako")) as EnemyData
+	if n <= 0 or sp == null or mob == null:
+		return
+	for w: Variant in targets:
+		if is_instance_valid(w):
+			for i in n:
+				sp.spawn_at(mob, (w as Enemy).global_position + Vector2.from_angle(TAU * i / n + 0.4) * (70.0 + 40.0 * (i % 2)))
