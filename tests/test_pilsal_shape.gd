@@ -16,8 +16,9 @@ const FRAMES := {
 	"res://data/combat/boss_frame_murongxi.tres": PilsalRange.Kind.PAIR,  # 모용희 잔잔한 자리 둘
 	"res://data/combat/boss_frame_limanju.tres": PilsalRange.Kind.RAYS,  # 이만주 얼음 금 셋
 	"res://data/combat/frame_silla.tres": PilsalRange.Kind.TWICE,  # 오시와케 두 번 오는 화살 비
+	"res://data/combat/boss_frame_mukpodo_squirrel.tres": PilsalRange.Kind.FOLD,  # 묵포공 화폭 접기
 }
-const BARE := ["murongxi", "limanju", "frame_silla"]  # 치는 그림은 새 도구가 나오면 (메인 12-23)
+const BARE := ["murongxi", "limanju", "frame_silla", "mukpodo"]  # 치는 그림은 새 도구가 나오면 (메인 12-23)
 ## 모양마다 빗나가도 되는 각 (내닫기만 · 이어 걸으면): 나갈 틈의 넓이가 다르다.
 const CROOKED := {
 	PilsalRange.Kind.HALF: Vector2(30, 30), PilsalRange.Kind.LANE: Vector2(30, 30), PilsalRange.Kind.CROSS: Vector2(8, 20),
