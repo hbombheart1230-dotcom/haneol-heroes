@@ -23,7 +23,6 @@
 [ext_resource type="Resource" path="res://data/combat/boss_frame_mukpodo_squirrel.tres" id="frame"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_fx.tres" id="fx_mukpo"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_acorn.tres" id="hv_mukpo_acorn"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_fold.tres" id="hv_mukpo_fold"]
 [ext_resource type="Resource" path="res://data/enemies/tone/mukpodo_squirrel.tres" id="tone_mukpo"]
 
 [sub_resource type="Resource" id="Acorns"]
@@ -36,7 +35,7 @@ strike_delay = 1.2
 
 [sub_resource type="Resource" id="Fold"]
 script = ExtResource("9_mark")
-hero_top_vfx = ExtResource("hv_mukpo_fold")
+; 12-23: 접는 띠(220×1500) 한가운데에 벌 고리로 터지던 것 → 벌의 공용 조각이 띠를 따라 훑음 (BandMarkFx.fill)
 shape = 1
 place = 1
 count = 1

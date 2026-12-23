@@ -85,10 +85,11 @@ func test_full_chain_standing_grabbed_then_hit() -> void:
 	assert_int(player.health.current).is_less_equal(200 - 10 - roundi(200 * FRAME.pilsal_hit_frac))
 
 
-func test_full_chain_late_dash_opens_groggy() -> void:
+## 12-23: 늦게 내닫아 피해도 살기만 (기꺾은 답으로만).
+func test_full_chain_late_dash_only_survives() -> void:
 	var b := _run_chain(true)
 	assert_int(int(b.get_meta(BossPilsalDodge.OKS, 0))).is_equal(1)
-	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()
+	assert_bool(b.has_meta(BossFrame.GROGGY)).is_false()
 
 
 ## 메인 12-11: 마지막 칼을 맞으면 휘청 없이 fail_recover초(0.6)만, 피했으면 휘청(down_time) + 그로기.

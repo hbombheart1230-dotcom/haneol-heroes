@@ -61,8 +61,8 @@ check_k = Dictionary[StringName, float]({
 })
 check_k_default = 20.0
 groggy_time = 3.2
-groggy_mult = 3.0
-groggy_cap = 0.3
+groggy_mult = 1.5
+groggy_cap = 0.2
 momentum_stacks = 3
 calls = ExtResource("9_calls")
 skill_break = ExtResource("10_sb")

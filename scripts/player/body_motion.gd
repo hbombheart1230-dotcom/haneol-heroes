@@ -105,7 +105,8 @@ static func lunge(p: Player, def: SkillDef, dir: Vector2) -> void:
 
 ## 순간이동 세 벰 (CounterSlashSkill이 벰마다 쪽을 넘긴다): 벰 k는 k × blink_step초 뒤 그 쪽 blink_px 앞에 번쩍 + anims[k],
 ## 마지막 벰 뒤 blink_return초에 제자리.
-static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = true) -> void:
+## live: 거짓이 되면 남은 벰을 버린다 (칼바람 도중 떠남 — stop과 같이).
+static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = true, live := Callable()) -> void:
 	var m := def.body_motion if def else null
 	var view := view_of(p)
 	if m == null or m.kind != BodyMotionData.Kind.BLINK or view == null or not p.is_inside_tree() or dirs.is_empty():
@@ -113,13 +114,13 @@ static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = 
 	for k in dirs.size():
 		var d := dirs[k].normalized()
 		_at(p, m.blink_step * k, func() -> void:
-			if is_instance_valid(view):
+			if is_instance_valid(view) and (not live.is_valid() or live.call()):
 				_blink_beat(view, m, k, stops)
 				move(view, d * m.blink_px, m)
 				look(view, d, m.blink_step + 0.1)
 				_play(view, m, k, m.blink_step, def.hero_over_fx, def.cast_lead))
 	_at(p, m.blink_step * dirs.size() + m.blink_return, func() -> void:
-		if is_instance_valid(view):
+		if is_instance_valid(view) and (not live.is_valid() or live.call()):
 			if m.blink_ghost and ghost_fx(view):
 				ghost_fx(view).leave_at(p.global_position + offset(view), String(m.anims[(dirs.size() - 1) % m.anims.size()]) if not m.anims.is_empty() else "", m.blink_ghost_color, m.blink_ghost_life)
 			move(view, Vector2.ZERO, m))
@@ -134,6 +135,17 @@ static func _blink_beat(view: PlayerView, m: BodyMotionData, k: int, stops: bool
 			fx.leave_at(p.global_position + offset(view), String(m.anims[(k - 1) % m.anims.size()]) if not m.anims.is_empty() else "", m.blink_ghost_color, m.blink_ghost_life)
 	if stops and m.blink_hold > 0.0 and p.is_inside_tree():  # 멈춤 끈 시전(시뮬·같이 싸우는 영웅)은 멈칫 없음
 		GameTime.stop(p.get_tree(), m.blink_hold, m.blink_hold_scale, 0.0, true, 0.0, &"blink")
+
+
+## 몸 동작을 지금 그만둔다: 옮긴 몫을 되돌리고 (붓 자국 없이) 벰 자세·돌린 몸도 끝 → 걷기·내닫기 그림이 바로 나온다.
+static func stop(view: PlayerView) -> void:
+	if view == null:
+		return
+	move(view, Vector2.ZERO)
+	view.body_look_left = 0.0
+	view._oneshot_left = 0.0
+	view._hold_left = 0.0
+	view._over_fx = false
 
 
 static func ghost_fx(view: PlayerView) -> DashLookFx:

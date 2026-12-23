@@ -187,6 +187,9 @@ static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) ->
 	if not ok or e.has_meta(BossPilsalAnswer.MUST_HIT):  # 답 못 한 필살을 범위 밖으로 피함 = 살기만 (12-17, '피했다'는 PilsalRange)
 		return
 	var f := frame(e)
+	if f and not f.pilsal_dodge_groggy:  # 피하기는 살기만 (12-23): 기꺾은 답으로만, 받아치기 창도 없음
+		e.set_meta(SURVIVES, int(e.get_meta(SURVIVES, 0)) + 1)
+		return
 	var dash_age := EnemyAttack.now_sec() - float(e.get_meta(DASH_AT, -INF))
 	match groggy_after_dodge(f.pilsal_groggy_need if f else 0, dash_age, f.pilsal_just_time if f else 0.0):
 		1:  # 가: 받아치기 창

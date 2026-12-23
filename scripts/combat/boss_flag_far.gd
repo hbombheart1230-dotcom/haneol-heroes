@@ -46,9 +46,9 @@ static func center_of(sp: EnemySpawner, e: Enemy) -> Vector2:
 	return e.global_position
 
 
-## 꽂힌 군기를 질기게 (체력 × mult).
+## 꽂힌 군기 체력 × mult (1보다 크면 질기게, 작으면 무르게 — 12-23 와키 군기 150 → 90). 0 이하·1은 그대로.
 static func sturdy(w: Enemy, mult: float) -> void:
-	if w == null or w.health == null or mult <= 1.0:
+	if w == null or w.health == null or mult <= 0.0 or is_equal_approx(mult, 1.0):
 		return
 	w.health.max = maxi(roundi(w.health.max * mult), 1)
 	w.health.current = w.health.max

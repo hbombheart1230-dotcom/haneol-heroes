@@ -3,7 +3,6 @@
 ; 12-16 대장 틀: 공통 틀(boss_fx_frame.tres) + 깊은 색 띠(garden_deep) + 바닥 먹(오이당: 물 먹 녹색) — 와키·구루시마·시마즈와 같게.
 
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
-[ext_resource type="Resource" path="res://data/vfx/ramp/garden_deep.tres" id="frame_ramp"]
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_hero_fx.tres" id="h_hero"]
@@ -11,6 +10,8 @@
 [ext_resource type="Resource" path="res://data/vfx/element/oidang_moss.tres" id="element"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/ground.png" id="fresh_mark"]
+[ext_resource type="Resource" path="res://data/vfx/band/oidang.tres" id="band_piece"]
+
 [sub_resource type="Resource" id="Quiet"]
 script = ExtResource("2_vfx")
 resource_name = "예고 빈 칸 (원소 예고 기운 자리, 지금은 안 그림)"
@@ -22,8 +23,8 @@ growth_layers = false
 
 [resource]
 script = ExtResource("1_set")
+band_piece = ExtResource("band_piece")
 frame = ExtResource("frame")
-frame_ramp = ExtResource("frame_ramp")
 ground_tint = Color(0.04, 0.11, 0.08, 0.85)
 light = 0.0
 core_color = Color(0.9, 1.0, 0.75, 1)

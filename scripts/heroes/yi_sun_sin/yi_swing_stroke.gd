@@ -112,4 +112,6 @@ static func _later(ctx: SkillContext, delay: float, fn: Callable) -> void:
 	if delay <= 0.0:
 		fn.call()
 	elif is_instance_valid(ctx.player):
-		TickDelay.after(ctx.player, delay, fn)
+		TickDelay.after(ctx.player, delay, func() -> void:
+			if not ctx.stopped:
+				fn.call())

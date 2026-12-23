@@ -136,7 +136,7 @@ func step(delta: float) -> bool:
 func _hit(en: Enemy) -> void:
 	hit_done = true
 	if has_meta(BossPilsalAnswer.SHOT):
-		BossPilsalAnswer.reflected(en)  # 필살 답: 되받은 불화살이 우두머리를 맞힘
+		PilsalReflectAnswer.hit(en)  # 필살 답: 되받은 불화살이 우두머리를 맞힘
 	var dmg := DeflectChain.damage_on(en, damage, data)  # 졸병은 한 방 (12-09 A)
 	if ctx and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 		ctx.hit(en, dmg, false)  # 영웅 공격으로 (피해 숫자·짝패), 멈춤 없음
