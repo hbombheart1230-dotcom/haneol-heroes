@@ -98,6 +98,13 @@ func test_every_stage_boss_has_an_aura_and_no_gold_ring() -> void:
 	GameTime.clock = was
 
 
+## 시마즈는 불꽃 꼴이 아니라 가는 기운 줄기 (12-22 사용자 "불덩이는 부자연스러워"). 열둘 모두 무적이 풀리면 낮아진다.
+func test_shimazu_is_not_flames_and_all_drop_after_the_shell() -> void:
+	assert_float(_el("shimazu").aura.tongue).is_less(0.4)
+	for k: String in SETS:
+		assert_float(_el(k).aura.rest).override_failure_message(k).is_less_equal(0.85)
+
+
 ## 거인은 봉우리, 사람은 그대로. 몸이 커지면 (거인 변신) 기운도 따라 커진다.
 func test_giant_peaks_and_refit() -> void:
 	assert_float(FrenzyAuraFx.giant_of(FrenzyAuraFx.REF_H)).is_equal(0.0)

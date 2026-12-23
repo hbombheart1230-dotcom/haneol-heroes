@@ -22,6 +22,10 @@ uniform float burst = 0.0;
 // 결 크기를 몸 크기와 무관하게: 거인이면 칸이 커진 만큼 결을 촘촘히.
 uniform float cells = 1.0;
 uniform float jag = 0.0;
+// 혀 (1 = 불꽃처럼 핥는 혀, 0에 가까우면 먹 테 없이 위로 스러지는 가는 기운 줄기 — 시마즈).
+uniform float tongue = 1.0;
+// 껍질이 풀린 뒤 남는 키 (껍질일 때를 1로).
+uniform float rest = 0.8;
 uniform bool thin = false;
 // 몸 앞에 겹치는 껍질 한 장 (무적 동안만): 허리 아래로 성긴 결만 — 얼굴·가슴은 남긴다.
 uniform bool front = false;
@@ -31,7 +35,8 @@ float hash(vec2 p) {
 }
 
 void fragment() {
-	float h = 1.0 - UV.y;
+	float h = (1.0 - UV.y) / mix(rest, 1.0, max(shell, burst * burst));
+	float wisp = 1.0 - tongue;
 	float x = (UV.x - 0.5) * 2.0;
 	float edge = smoothstep(1.0, 0.88, abs(x)) * smoothstep(1.0, 0.8, h);  // 칸 끝에서 잘려 보이지 않게
 	float t = seconds * flow;
@@ -45,7 +50,7 @@ void fragment() {
 	float hair = thin ? fine : texture(noise_tex, vec2(x * (0.3 - 0.1 * jag) * cells * streak + 0.7, h * 0.07 * cells - t * 0.6)).r;
 	float lick = texture(noise_tex, vec2(x * 0.5 * cells + 0.1, h * 0.24 * cells - t * 0.8)).r;
 	float br = mix(fine, hair, 0.5 + 0.12 * jag);
-	float e = (w - abs(x)) / 0.36 + (lick - 0.5) * (2.2 + 2.2 * h) * (1.0 - 0.35 * shell) + (br - 0.5) * 0.9 + 0.35 * shell;  // 0 = 가장자리. lick이 위로 핥는 혀
+	float e = (w - abs(x)) / 0.36 + (lick - 0.5) * (2.2 + 2.2 * h) * tongue * (1.0 - 0.35 * shell) + (br - 0.5) * 0.9 + 0.35 * shell;  // 0 = 가장자리. lick이 위로 핥는 혀
 	if (jag > 0.0) {
 		float n1 = texture(noise_tex, vec2(x * 0.31 + 0.15, h * 0.05 - t * 0.16)).r;
 		float n2 = texture(noise_tex, vec2(x * 0.83 + 0.55, h * 0.09 - t * 0.34)).r;
@@ -53,12 +58,13 @@ void fragment() {
 		float k = (top * mix(0.4, 1.0, level) - h) * 4.6 + (fine - 0.5) * 3.4 * smoothstep(0.3, 0.9, h) + (lick - 0.5) * 1.4 + 0.5 * shell;
 		e = mix(e, min(e + 0.25, k), jag);
 	}
-	float a = smoothstep(0.0, 0.22, e) * smoothstep(0.0, 0.14, h - 0.13 * x * x + (br - 0.5) * 0.12) * edge;
+	float a = smoothstep(0.0, 0.22 + 0.9 * wisp, e) * smoothstep(0.0, 0.14, h - 0.13 * x * x + (br - 0.5) * 0.12) * edge;
 	a *= mix(0.5 + 0.35 * shell, 1.0, smoothstep(0.33, 0.47, br + smoothstep(0.1, 0.9, e) * 0.09));  // 마른 붓 결
+	a *= (1.0 - 0.75 * wisp * smoothstep(0.25, 0.95, h)) * (1.0 - 0.8 * wisp * (1.0 - smoothstep(0.40, 0.52, br)));
 	float core = smoothstep(0.35, 1.7, e) * 0.62 + (br - 0.5) * (2.6 - 0.6 * jag) + 0.3 * burst;
 	vec3 col = mix(deep_color.rgb, main_color.rgb, smoothstep(0.0, 0.35, core));
 	col = mix(col, light_color.rgb, smoothstep(0.5, 0.95, core));
-	col = mix(col, ink.rgb, (1.0 - smoothstep(0.14, 0.38, e)) * ink.a);
+	col = mix(col, ink.rgb, (1.0 - smoothstep(0.14, 0.38, e)) * ink.a * tongue);
 	if (front) {
 		a *= smoothstep(0.5, 0.62, br) * smoothstep(0.62, 0.3, h) * 0.8 * max(shell, burst);
 	}

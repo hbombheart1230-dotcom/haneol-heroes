@@ -19,6 +19,10 @@ extends Resource
 @export var flow: float = 1.0
 @export var lean: float = 0.0
 @export var streak: float = 1.6
+## 혀: 1 = 핥는 혀 (불꽃·물살 꼴), 0에 가까우면 위로 스러지는 가는 기운 줄기.
+@export_range(0.0, 1.0) var tongue := 1.0
+## 무적 껍질이 풀린 뒤 남는 키 (껍질일 때를 1로): 풀리는 순간이 또렷하게.
+@export_range(0.3, 1.0) var rest := 0.8
 ## 광폭이 시작되고 다 차오르기까지 (초).
 @export var ramp: float = 0.35
 ## 발밑에 번지는 원소빛 (0 = 없음, 그리기 호출 하나 더).

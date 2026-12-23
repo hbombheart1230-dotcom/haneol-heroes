@@ -14,7 +14,7 @@ const FEET := 0.36
 const REF_H := 245.0
 ## 몸 키가 기준의 이 배(시작, 다 됨)면 거인: 들쭉날쭉한 봉우리에 칸도 더 넓고 높게, 더 빠르게.
 const GIANT := Vector2(1.35, 1.7)
-const GIANT_SIZE := Vector2(3.6, 1.8)
+const GIANT_SIZE := Vector2(2.7, 1.7)
 const GIANT_FLOW := 1.5
 
 ## 켜고 끄기 (프로젝트 설정 hh/fx/frenzy_aura): 2 = 다, 1 = 가벼운 길 (잡음 읽기 하나 줄임, 눈으로 구별 안 됨), 0 = 끔 (S20 견주기용).
@@ -132,6 +132,8 @@ func _quad(host: Node, sh: Shader) -> ColorRect:
 	m.set_shader_parameter("thin", mode() == 1)
 	m.set_shader_parameter("lean", data.lean)
 	m.set_shader_parameter("streak", data.streak)
+	m.set_shader_parameter("tongue", data.tongue)
+	m.set_shader_parameter("rest", data.rest)
 	m.set_shader_parameter("level", 0.0)
 	_mats.append(m)
 	var c := ColorRect.new()  # 칸 하나 = 그리기 호출 하나 (UV 0~1)
