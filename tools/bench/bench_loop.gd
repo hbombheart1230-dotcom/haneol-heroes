@@ -55,6 +55,7 @@ func _run() -> void:
 		if p.size() == 2:
 			print("[bench] tog %s=%s %s" % [p[0], p[1], load("res://scripts/game/test_toggles.gd").call("force", StringName(p[0]), int(p[1]))])
 	if _cfg["aura"] != "":
+		_seg.set("frenzy_cut", true)
 		ProjectSettings.set_setting("hh/fx/frenzy_aura", int(_cfg["aura"]))
 		print("[bench] aura %s" % _cfg["aura"])
 	DirAccess.make_dir_recursive_absolute(OUT)
