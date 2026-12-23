@@ -44,11 +44,42 @@ static func fused() -> EnemyData:
 	return d
 
 
-## 사용자 12-23: 광폭의 도화선 폭발은 뺌 (영웅 몸에 붙는 심지 디버프가 대신).
-func test_soda_no_longer_lights_a_fuse_in_frenzy() -> void:
-	assert_object(_frenzy(_boss(SODA))).is_null()
+## 사용자 12-23: 광폭의 도화선 폭발은 뺌 (영웅 몸에 붙는 심지 디버프가 대신). 소다의 통은 광폭부터 그림만 돈다 ("도는 건데 짊어지는 게 아니고").
+func test_no_boss_blasts_by_fuse_and_soda_keg_only_orbits() -> void:
 	for sid: String in DodgeBuild.STAGES:
-		assert_object(DodgeBuild.stage(sid).boss.boss_feel.frame.frenzy_fuse).override_failure_message(sid).is_null()
+		var fd := DodgeBuild.stage(sid).boss.boss_feel.frame.frenzy_fuse
+		assert_bool(fd == null or fd.picture_only).override_failure_message(sid).is_true()
+	var e := _boss(SODA)
+	assert_object(FuseBlast.of(e)).is_null()  # 광폭 전에는 통이 없다
+	assert_int((load("res://data/live3d/tsushima_pirate_chief.tres") as Live3DHeroData).attachments.size()).is_equal(0)  # 등짐 통 없음
+	var fb := _frenzy(e)
+	assert_object(fb).is_not_null()
+	assert_bool(fb.data.picture_only).is_true()
+	assert_float(fb.data.orbit_w0).is_equal(fb.data.orbit_w1)  # 고르게 돈다
+	player.global_position = Vector2(40, 0)
+	var hp := player.health.current
+	_run(fb, 20.0)
+	assert_int(fb.blasts).is_equal(0)  # 터지지 않는다
+	assert_int(player.health.current).is_equal(hp)
+	assert_bool(fb.telling()).is_false()
+	assert_vector(fb.flee_dir(player.global_position, 20.0)).is_equal(Vector2.ZERO)
+	assert_bool(bool(fb.state().lit)).is_true()
+	assert_float(KegOrbit.burn_clock(fb.data, fb.state()).x).is_equal_approx(fb.t, 0.001)
+	fb.set_off()  # 필살 답의 불이 닿았다: 사라졌다가
+	assert_bool(bool(fb.state().lit)).is_false()
+	_run(fb, fb.data.refill + 0.1)  # refill초 뒤 돌아온다
+	assert_bool(bool(fb.state().lit)).is_true()
+	fb.set_off()
+	FuseBlast.relight(e)  # 다음 화약통 필살이 열리면 곧바로
+	assert_bool(bool(fb.state().lit)).is_true()
+
+
+## 그림만 도는 통은 시뮬에 없다 (싸움이 안 바뀜).
+func test_picture_only_keg_is_not_in_sims() -> void:
+	var e := _boss(SODA)
+	GameTime.clock = func() -> float: return 0.0
+	assert_object(_frenzy(e)).is_null()
+	GameTime.clock = Callable()
 
 
 func _boss(d: EnemyData = null) -> Enemy:

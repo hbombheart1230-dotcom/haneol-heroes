@@ -19,6 +19,7 @@ var acorn_at := 0.0
 var acorns: Array[Dictionary] = []  # {at, land}
 var view: PilsalVineView
 var _was := Vector2.INF
+var _told_at := -INF
 
 
 static func of(e: Enemy) -> PilsalVineAnswer:
@@ -82,6 +83,8 @@ func tick() -> void:
 	var at := p.global_position
 	if p.is_dashing() or p.hinder.blast.pushing() or p.knock.active():  # 걸은 것만: 내닫기·날아감은 안 그어진다
 		_was = Vector2.INF
+		if p.is_dashing():
+			_dashed(p, now)
 		return
 	var before := int(share() * PLUCKS)
 	if walk(_was if _was.is_finite() and _was.distance_to(at) < 60.0 else at, at) > 0 and int(share() * PLUCKS) > before and Feedback.instance:
@@ -89,6 +92,17 @@ func tick() -> void:
 	_was = at
 	if not cells.is_empty() and share() >= data.vine_enough:
 		_wake(p, now)
+
+
+## 아직 안 찬 줄 위를 내달았다: 왜 안 그어지는지 (메인 12-24, 2초에 한 번).
+func _dashed(p: Player, now: float) -> void:
+	if now < _told_at + 2.0:
+		return
+	for i in cells.size():
+		if not inked[i] and cells[i].distance_to(p.global_position) <= data.vine_width:
+			_told_at = now
+			PilsalWhy.say(data, p.global_position + PilsalWhy.BELOW)
+			return
 
 
 func _wake(p: Player, now: float) -> void:

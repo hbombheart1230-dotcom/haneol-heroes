@@ -1,6 +1,7 @@
 class_name FuseArt
 extends Node2D
-## 광폭 화약통 그림 (FuseBlastData 그림·돌기 칸). 광폭 전 통은 3D 모델 등 뼈에 붙은 판 (Live3DHeroData.attachments, 12-22).
+## 광폭 화약통 그림 (FuseBlastData 그림·돌기 칸). 광폭 전 통은 3D 모델 등 뼈에 붙은 판 (Live3DHeroData.attachments, 12-22)
+## — 소다는 12-23에 등 판을 뗐다 ("짊어지는 게 아니고 도는 건데"): 광폭 전에는 통이 없고, 광폭부터 그림만 돈다 (picture_only).
 ## 광폭이 켜지면 그 판을 숨기고 통이 어깨 높이로 몸 둘레를 돈다 (12-22 사용자 '나' — 이기어검술 같은 귀신 대장, KegOrbit):
 ## 도화선이 탈수록 빨라지고 (0.5 → 2바퀴/초), 마지막 tell초 머리 위로 솟아 거기서 터짐 그림 (FuseBlast.blast_at). 판정은 FuseBlast 그대로.
 ## 통 뒤 먹 꼬리 (붓 잔상), 몸 앞 반 바퀴는 밝게 · 뒤 반 바퀴는 몸 뒤 칸에 그려 몸에 가려진다 (몸 밖으로 비어져 나온 부분만 보임).
@@ -13,6 +14,7 @@ var data: FuseBlastData
 var enemy: Enemy
 var bones: Live3DBonePoints
 var _keg: Sprite3D
+var _sought: bool = false  # 등 판을 찾아 봤나 (없는 대장은 프레임마다 다시 찾지 않게)
 var _was_lit: bool = false
 var _lit_at: float = -1.0
 var _clock: float = 0.0
@@ -31,6 +33,7 @@ static func attach(e: Enemy, rig: Node) -> FuseArt:
 	if is_instance_valid(old):
 		old.bones.rebind(rig)
 		old._keg = null
+		old._sought = false
 		old._make_back()
 		return old
 	var art := FuseArt.new()
@@ -72,8 +75,9 @@ func _process(delta: float) -> void:
 	var lit := blast != null and bool(blast.state().lit)
 	if lit and not _was_lit:
 		_lit_at = _clock
-	if not is_instance_valid(_keg):
+	if not is_instance_valid(_keg) and not _sought:
 		_keg = find_keg(bones.rig, data.keg_art)
+		_sought = bones.ready()
 	if _keg:
 		_keg.visible = blast == null  # 광폭 동안 등 판은 숨고 도는 통이 대신한다
 	if lit or _was_lit:

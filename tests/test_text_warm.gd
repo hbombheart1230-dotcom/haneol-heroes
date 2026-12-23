@@ -122,6 +122,8 @@ func test_every_boss_answer_text_is_warmed() -> void:
 		if a and a.hint != "":
 			found += 1
 			assert_bool(_has(list, Loc.t(a.hint), a.hint_px, 12)).override_failure_message(file).is_true()
+			if a.why_text != "":
+				assert_bool(_has(list, Loc.t(a.why_text), PilsalWhy.PX, Feedback.feel_data().impact_data().number_outline)).override_failure_message(file).is_true()
 	assert_int(found).is_greater_equal(8)
 
 

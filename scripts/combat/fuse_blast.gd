@@ -17,6 +17,8 @@ var t: float = 0.0
 var blasts: int = 0
 var hit: bool = false
 var _top: Node2D
+## 그림만 (picture_only): 통이 다시 보일 시각 (t 기준).
+var _back_at: float = 0.0
 
 
 static func data_of(e: Enemy) -> FuseBlastData:
@@ -32,7 +34,7 @@ static func of(e: Enemy) -> FuseBlast:
 static func start(e: Enemy) -> FuseBlast:
 	var d := data_of(e)
 	var parent := e.get_parent() as Node2D if e else null
-	if d == null or parent == null or of(e) != null:
+	if d == null or parent == null or of(e) != null or (d.picture_only and GameTime.clock.is_valid()):
 		return null
 	var n := FuseBlast.new()
 	n.name = "FuseBlast"
@@ -48,6 +50,8 @@ static func start(e: Enemy) -> FuseBlast:
 
 ## 지금 상태 (FuseBlastData.state_at).
 func state() -> Dictionary:
+	if data.picture_only:  # 터지지 않는 통: 불 붙은 채 돈다 (left는 예고·지지직·솟기에 안 걸리게 멀리)
+		return {"cycle": 0, "lit": t >= _back_at, "left": 9999.0, "frac": 1.0, "tau": t}
 	return data.state_at(t)
 
 
@@ -58,6 +62,8 @@ func telling() -> bool:
 
 
 func paused() -> bool:
+	if data.picture_only:
+		return BossBreak.broken(source)  # 필살 동안에도 돈다 — 답의 불이 이 통으로 달려온다
 	return (data.pause_when_broken and BossBreak.broken(source)) or BossBigBeat.running(source)  # 필살 답의 화약통과 겹치지 않게 (12-23)
 
 
@@ -81,7 +87,7 @@ func _physics_process(delta: float) -> void:
 	if not paused():
 		var t0 := t
 		t += delta
-		if data.blasts_between(t0, t) > 0:
+		if not data.picture_only and data.blasts_between(t0, t) > 0:
 			_strike()
 	elif telling():  # 붉은 예고 중에 멈췄다: 다시 갈 때 예고를 처음부터 (다 찬 예고가 갑자기 터지지 않게)
 		t -= data.tell - float(state().left) + 0.001
@@ -91,14 +97,18 @@ func _physics_process(delta: float) -> void:
 ## 바깥 불이 통에 붙어 먼저 터졌다 (PilsalFireRun, 필살 답): 판정 없이 그림만, 통은 다시 채우기부터 — 판정은 필살의 기꺾이 맡는다.
 func set_off() -> void:
 	var s := state()
-	if bool(s.lit):
+	if data.picture_only:
+		_back_at = t + data.refill
+	elif bool(s.lit):
 		t += float(s.left) + 0.001
 
 
 ## 통을 다시 채우는 중이면 곧바로 새 통에 불 (화약통 필살이 열릴 때, 12-23 검토: 다섯 번에 한 번쯤 터질 통이 없었다). 남은 시간은 burn초 그대로라 불리하지 않다.
 static func relight(e: Enemy) -> void:
 	var n := of(e)
-	if n and not bool(n.state().lit):
+	if n and n.data.picture_only:
+		n._back_at = minf(n._back_at, n.t)
+	elif n and not bool(n.state().lit):
 		var r := fposmod(n.t - n.data.first_burn, maxf(n.data.refill + n.data.burn, 0.01))
 		n.t += n.data.refill - r + 0.001
 

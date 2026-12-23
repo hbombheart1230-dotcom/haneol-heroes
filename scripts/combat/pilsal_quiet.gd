@@ -69,7 +69,7 @@ static func threatened(e: Enemy) -> bool:
 	if sp == null:
 		return false
 	for c in sp.get_children():
-		if c is EnemyArrow or c is FuseBlast or (c is BossMark and not (c as BossMark).struck):
+		if c is EnemyArrow or (c is FuseBlast and not (c as FuseBlast).data.picture_only) or (c is BossMark and not (c as BossMark).struck):
 			return true
 		var en := c as Enemy
 		if en and en != e and en.health and not en.health.is_dead() and (en.is_charging() or (en.attack and en.attack.state == EnemyAttack.State.WINDUP)):

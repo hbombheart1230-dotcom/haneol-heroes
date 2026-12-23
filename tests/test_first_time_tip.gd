@@ -13,6 +13,7 @@ func before_test() -> void:
 	GameSettings.settings_path = GameSettings.test_path()  # 시험이 진짜 저장 파일을 건드리지 않게
 	GameSettings.tips_seen = PackedStringArray()
 	GameSettings.tips_enabled = true
+	BigBeatCueView._word = null  # 앞 시험이 남긴 필살 답 글에 비켜 주지 않게
 
 
 func after_test() -> void:
@@ -214,3 +215,28 @@ func test_walk_signals_from_the_hero_reach_the_tip_in_a_real_run() -> void:
 	GameSettings.hero_id = saved[3]
 	GameSettings.tutorial_enabled = saved[4]
 	GameSettings.tutorial_done = saved[5]
+
+
+## 필살 답 글이 떠 있는 동안: 새 안내는 기다리고, 떠 있던 안내는 숨었다가 남은 시간을 이어서 보인다 (메인 12-24).
+func test_tips_wait_for_the_answer_text() -> void:
+	var t := _tip()
+	t.on_event(&"summon_ready")
+	t._process(0.016)
+	assert_float(t.alpha()).is_greater(0.0)
+	var left := t._left
+	var word: BigBeatCueView = auto_free(BigBeatCueView.new())
+	word.stagger_word = "빙 돌아 다리를 묶어라"
+	word._done = 3.0
+	word.set_process(false)
+	add_child(word)
+	BigBeatCueView._word = weakref(word)
+	t.on_event(&"pair_candidate")
+	t._process(1.0)
+	assert_float(t.alpha()).is_equal(0.0)
+	assert_float(t._left).is_equal(left)
+	assert_bool(GameSettings.tips_seen.has("pair_candidate")).is_false()
+	word._done = 0.0  # 글이 걷힘
+	t._process(0.016)
+	assert_float(t.alpha()).is_greater(0.0)
+	assert_str(String(t.current.id)).is_equal("summon_ready")
+	BigBeatCueView._word = null

@@ -19,6 +19,14 @@ static func shift(view: Rect2, body: Rect2, limit: float) -> Vector2:
 	return d.limit_length(limit)
 
 
+## 돌던 카메라를 멈추고 쉬는 자리로.
+static func drop(cam: Camera2D) -> void:
+	var old: Variant = cam.get_meta(TWEEN, null)
+	if old is Tween and (old as Tween).is_valid():
+		(old as Tween).kill()
+		cam.position = cam.get_meta(BASE, cam.position)
+
+
 static func frame(e: Enemy, to: Vector2) -> void:
 	var fb := Feedback.instance
 	if GameTime.clock.is_valid() or fb == null or fb.camera == null or fb.camera.get_node_or_null(GiantFrame.NODE):
@@ -29,16 +37,15 @@ static func frame(e: Enemy, to: Vector2) -> void:
 		return
 	var r := e.body_radius * e.size_mult
 	var need := shift(view.grow_individual(-30.0, -view.size.y * 0.16, -30.0, -view.size.y * 0.1), Rect2(to - Vector2(r, r * 2.0), Vector2(r * 2.0, r * 2.3)), MAX)
-	if need.length() < 4.0:
+	var took := PilsalMidCam.hand_over(cam)  # 답 창 동안 가운데로 가 있던 카메라 (12-24): 거기서 이어받아 끝나면 영웅에게
+	if need.length() < 4.0 and not took:
 		return
-	var old: Variant = cam.get_meta(TWEEN, null)
-	if old is Tween and (old as Tween).is_valid():
-		(old as Tween).kill()
-		cam.position = cam.get_meta(BASE, cam.position)
-	var base := cam.position
+	drop(cam)
+	var from := cam.position
+	var base := Vector2.ZERO if took else from
 	cam.set_meta(BASE, base)
 	var tw := cam.create_tween()
-	tw.tween_property(cam, "position", base + need, IN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(cam, "position", from + need, IN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(HOLD)
 	tw.tween_property(cam, "position", base, OUT).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	cam.set_meta(TWEEN, tw)

@@ -14,7 +14,6 @@ light = Color(1, 1, 0.98, 1)
 flow = 1.25
 lean = 0.32
 streak = 1.6
-size = Vector2(3.3, 1.85)
 
 [resource]
 script = ExtResource("1_fe")

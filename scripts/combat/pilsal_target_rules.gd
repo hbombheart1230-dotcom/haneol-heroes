@@ -77,6 +77,7 @@ static func tick(e: Enemy, d: PilsalAnswerData, targets: Array) -> void:
 	if d == null or p == null or p.is_dead():
 		return
 	var now := EnemyAttack.now_sec()
+	PilsalChainGauge.dwell(targets, p.global_position, d, now)
 	if now < float(e.get_meta(NEXT_BURN, 0.0)):
 		return
 	for w: Variant in targets:

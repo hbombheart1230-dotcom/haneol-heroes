@@ -30,7 +30,10 @@ static func spot(boss: Vector2, hero: Vector2, body: float, gap: float, poly: Pa
 ## 기꺾이 열렸다 (BossPilsalAnswer.break_now) / 보상 장면이 시작됐다 (hold, secs = 장면 길이): 멀면 무너져 온다. 옮겼으면 true.
 static func go(e: Enemy, d: PilsalAnswerData, secs: float = 0.0) -> bool:
 	var p := MetaRef.valid(e.target) as Node2D
-	if d == null or p == null or d.slump_gap <= 0.0:
+	if d == null or p == null:
+		return false
+	if d.slump_gap <= 0.0:  # 제자리에 쓰러지는 대장 (갈로한: 밧줄에 묶인 그 자리) — 카메라만
+		SlumpLook.frame(e, e.global_position)
 		return false
 	var sp := e.get_parent() as EnemySpawner
 	var body := e.body_radius * e.size_mult

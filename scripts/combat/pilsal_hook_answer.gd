@@ -88,6 +88,7 @@ static func tick(e: Enemy) -> void:
 			PilsalChainGauge.attach(w, d, p)  # 체력이 아니라 치는 시간 (12-22)
 			var list: Array[Enemy] = [w]
 			e.set_meta(BossPilsalAnswer.TARGETS, list)
+		BossPilsalAnswer._top_text(e, d, 1, float(e.get_meta(BossPilsalAnswer.UNTIL, now)) - now)  # 안내는 칠 것이 생긴 지금부터
 		if v:
 			v.bite(w)
 		if Feedback.instance:

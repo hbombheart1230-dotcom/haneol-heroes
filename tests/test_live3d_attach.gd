@@ -7,11 +7,9 @@ const SODA_3D := "res://data/live3d/tsushima_pirate_chief.tres"
 const SODA := "res://data/enemies/tsushima_pirate_chief.tres"
 
 
-func test_soda_data_has_embers_and_body_keg() -> void:
+func test_soda_data_has_embers_and_no_back_keg() -> void:
 	var l := load(SODA_3D) as Live3DHeroData
-	assert_int(l.attachments.size()).is_equal(1)  # 배 조각 대신 화약통 하나 (12-22 '둥둥 떠다녀' → 뼈에 붙음)
-	var fd := load("res://tests/data/soda_fuse.tres") as FuseBlastData
-	assert_object(l.attachments[0].texture).is_same(fd.keg_art)  # FuseArt가 이 그림으로 통 판을 찾는다
+	assert_int(l.attachments.size()).is_equal(0)  # 12-23 사용자 "짊어지는 게 아니고 도는 건데": 등짐 통을 뗐다 (통은 광폭부터 도는 것 하나)
 	var c := l.ember_cracks
 	assert_object(c).is_not_null()
 	assert_int(c.bones.size()).is_equal(c.offsets.size())
@@ -66,7 +64,7 @@ func test_live_soda_gets_embers() -> void:
 	assert_bool(e.has_meta(EmberCracks.META)).is_true()
 	assert_bool(e.has_meta(FuseArt.META)).is_true()  # 도화선 그림 (광폭 전에도 붙어 있음)
 	var rig: Node = e.get_meta(&"live3d_rig")
-	assert_object(FuseArt.find_keg(rig, FuseBlast.data_of(e).keg_art)).is_not_null()  # 통은 뼈에 붙은 3D 판
+	assert_object(FuseArt.find_keg(rig, FuseBlast.data_of(e).keg_art)).is_null()  # 등짐 통 판은 없다 (12-23 "짊어지는 게 아니고")
 	var back := e.get_node_or_null("FuseArtBack")
 	assert_object(back).is_not_null()  # 도는 통 뒤 반 바퀴 칸
 	assert_int(back.get_index()).is_less(e.sprite.get_index())  # 몸 그림보다 먼저 = 몸에 가려짐 (12-22)
