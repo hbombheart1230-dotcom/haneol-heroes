@@ -88,7 +88,7 @@ static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		return true
 	if on(fx) and fx.element_set().spike_leaps.has(move_id(d)) and not GameTime.clock.is_valid():
 		var land := e.global_position
-		var way := land - (e.get_meta(LEAP_FROM, land) as Vector2)
+		var way: Vector2 = land - (e.get_meta(LEAP_FROM, land) as Vector2)
 		LeapTrail.play(e.get_parent(), land - way.limit_length(300.0), land)
 		return IceSpikes.burst(e.get_parent(), land, d.radius * 0.95, way.normalized()) != null
 	if not on(fx) or f == null or f.fx == null or not fx.element_set().bursts.has(move_id(d)):

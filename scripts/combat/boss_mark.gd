@@ -86,7 +86,7 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		if d.fall:
 			m.acorns = AcornFall.attach(m)
 		if d.jaws:
-			var ref := weakref(m)
+			var ref: WeakRef = weakref(m)
 			m.jaws = TrapSnapFx.lay(parent, p, d.radius, func() -> bool: return ref.get_ref() != null and not (ref.get_ref() as BossMark).struck)
 		m._was_inside = m.player != null and m.contains(m.player.global_position)
 		out.append(m)
