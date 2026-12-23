@@ -9,6 +9,9 @@ extends RefCounted
 
 signal flicked(direction: Vector2)
 
+## 시작점부터 잰 빠르기는 튕김이 이만큼(초) 이어진 뒤에만 믿는다 (두 이벤트의 튐으로 재지 않게).
+const MIN_BURST := 0.03
+
 ## 이 거리(px) 미만 드래그는 이동 0.
 var dead_zone: float = 12.0
 ## 이 거리(px)에서 이동 강도 1.0.
@@ -21,10 +24,9 @@ var curve_exponent: float = 1.0
 var rest_ignores_full_push: bool = false
 ## 앵커에서 이만큼(px) 넘게 밀고 있으면 걷는 중으로 본다 (rest_ignores_full_push). 0이면 full_speed_radius.
 var walk_push_radius: float = 0.0
-## 튕기기 시작점(FlickOnset)부터 재기: 직전 속도 = 시작점 앞 flick_window초, 속도 = 창 전체와 시작점부터 가운데 빠른 쪽.
-## 끄면 예전 (창 0.1초만).
+## 튕기기 시작점(FlickOnset)부터 잰 빠르기도 본다: 걷다가 짧고 빠르게 튕기면 앞의 느린 끌기를 빼고, 멈췄다 튕기면 멈춰 있던 앞부분을 뺀다.
+## 끄면 예전 (창 0.1초 평균만).
 var onset_judge: bool = false
-var onset_lookback: float = 0.13
 var onset_ratio: float = 0.3
 ## 멈췄다 튕기기의 속도 기준은 이 배수 아래로 내리지 않는다 (아주 민감 0.65는 거리만). 튕김은 짧아도 빠르고, 천천히 밀기는 길어도 느리다:
 ## 시작점부터 잰 빠르기로 보므로 짧은 튕김(45px)은 그대로 되고, 느린 밀기(약 500px/s)가 내닫기로 새지 않는다. 0이면 끔.
@@ -148,6 +150,7 @@ func apply(d: TouchMoveData) -> void:
 	rest_ignores_full_push = d.rest_ignores_full_push
 	walk_push_radius = d.walk_push_radius
 	onset_judge = d.onset_judge
+	rest_speed_floor = d.rest_speed_floor
 	bridge_time = d.bridge_time
 
 
@@ -292,7 +295,7 @@ func _speed_before(at: Array) -> float:
 ## 터치 이벤트는 손가락이 움직일 때만 오므로, 정지 후 첫 이동 이벤트도 기준점과 비교할 수 있어야 한다.
 func _push_sample(time: float, pos: Vector2) -> void:
 	_samples.append([time, pos, maxf(max_event_gap, frame_gap + 0.02 if frame_gap > 0.0 else 0.0)])
-	while _samples.size() >= 2 and float(_samples[1][0]) <= time - flick_window * (2.5 if onset_judge else 2.0) - frame_gap:
+	while _samples.size() >= 2 and float(_samples[1][0]) <= time - flick_window * 2.0 - frame_gap:
 		_samples.pop_front()
 
 
@@ -316,13 +319,11 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	var speed := dist / dt
 	# 직전 구간 속도 (실제 이동 경로 길이 기준: 방향을 꺾어도 작아지지 않음).
 	var prev_speed := _speed_before(base)
-	var rest_prev := prev_speed
 	var rest_pace := speed
-	if onset_judge:  # 튕김이 0.1초보다 길면 제 앞부분이 직전 속도로 세어진다: 멈춰 있다가 움직이기 시작한 때 앞을 본다
-		var began := TouchTrail.point_at(_samples, FlickOnset.find(_samples, delta / dist, time, onset_lookback, 0.0, rest_speed))
-		rest_prev = minf(prev_speed, _speed_before(began))
-		if time - float(began[0]) >= 0.03:
-			rest_pace = maxf(speed, _current.distance_to(began[1]) / (time - float(began[0])))  # 멈춰 있던 앞부분을 뺀 빠르기
+	if onset_judge:  # 멈춰 있던 앞부분을 뺀 빠르기 (멈췄다 튕기기의 속도 기준에)
+		var began := TouchTrail.point_at(_samples, FlickOnset.find(_samples, delta / dist, time, flick_window, 0.0, rest_speed))
+		if time - float(began[0]) >= MIN_BURST:
+			rest_pace = maxf(speed, _current.distance_to(began[1]) / (time - float(began[0])))
 	var turned := time - _last_flick_time <= chain_window and (delta / dist).dot(_last_flick_dir) < chain_max_dot
 	var retouch := _retouch_chain and time - _last_flick_time <= retouch_chain_window + 0.3
 	var chained := (turned or retouch) and not aiming
@@ -331,12 +332,12 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	var walking := rest_ignores_full_push and time - _full_push_time <= flick_window * 2.0
 	walking = walking and _full_since <= time - flick_window * 2.0
 	walking = walking or time - _aimed_at <= flick_window * 2.0
-	var easy := ((rest_prev < rest_speed and not walking) or chained) and not aiming
+	var easy := ((prev_speed < rest_speed and not walking) or chained) and not aiming
 	if onset_judge and not easy:  # 걷다가 짧고 빠르게 튕김: 앞의 느린 끌기를 뺀 빠르기
 		var start := TouchTrail.point_at(_samples, FlickOnset.find(_samples, delta / dist, time, flick_window, onset_ratio, rest_speed))
 		var burst: Vector2 = _current - (start[1] as Vector2)
 		var burst_dt := time - float(start[0])
-		if burst_dt >= 0.03 and burst.length() / burst_dt > speed:
+		if burst_dt >= MIN_BURST and burst.length() / burst_dt > speed:
 			delta = burst
 			dist = burst.length()
 			speed = dist / burst_dt
