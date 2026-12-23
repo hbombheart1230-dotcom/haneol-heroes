@@ -43,7 +43,7 @@ func test_clock_keeps_pending_through_frenzy_and_owes_each_line() -> void:
 	c.enter_frenzy()
 	assert_bool(c.pending).is_true()  # 걸어 둔 필살은 광폭이 와도 사라지지 않는다
 	assert_bool(c.ready()).is_false()  # 다만 외침 뒤 곧장은 아님
-	c.tick(0.5, 15.0 * BossPilsalClock.FRENZY_HOLD + 0.1)
+	c.tick(0.5, 15.0 * c.frenzy_hold + 0.1)
 	assert_bool(c.ready()).is_true()
 	c.take()
 	assert_bool(c.pending).is_true()  # 밀린 둘째 줄 것
