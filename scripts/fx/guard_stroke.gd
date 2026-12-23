@@ -1,7 +1,8 @@
 class_name GuardStroke
 extends Node2D
 ## 막은 순간 (GuardStrokeData): 맞은 쪽 앞에 휜 붓 획 하나가 가로막고 "막았다" 한 번. 고리 없음.
-## 한 번만 그리고(같은 붓 그림 둘 = 그리기 한 묶음) 늘어남·옅어짐은 크기·투명도로만 (매 프레임 다시 그림 없음). 시뮬엔 없음.
+## 한 번만 그리고(같은 붓 그림 둘 = 그리기 한 묶음) 늘어남·옅어짐은 크기·투명도로만 (매 프레임 다시 그림 없음). 시뮬(GameTime.clock)엔 없음
+## — 실제 판의 코드는 그 시계를 넣지 않는다 (시험·도구만, test_guard_mark가 지킴).
 
 const NAME := "GuardStroke"
 
@@ -29,8 +30,8 @@ static func add(p: Player, dir: Vector2) -> GuardStroke:
 	g._dir = dir.normalized() if dir.length_squared() > 0.0001 else Vector2.UP
 	g.position = Vector2(0.0, -d.body_up) + g._dir * d.out_px
 	g.rotation = g._dir.angle()  # 그림은 오른쪽으로 부푼다 → 맞은 쪽으로
-	g.z_index = 6  # 몸·적 위, 맞음 섬광(20) 아래
-	g.scale = Vector2(0.55, 0.55)
+	g.z_index = d.draw_z
+	g.scale = Vector2.ONE * d.start_scale
 	p.add_child(g)
 	var tw := g.create_tween()
 	tw.tween_property(g, ^"scale", Vector2.ONE, d.draw_time).set_ease(Tween.EASE_OUT)

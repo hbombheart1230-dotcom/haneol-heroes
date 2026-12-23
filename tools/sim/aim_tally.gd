@@ -100,8 +100,8 @@ func _on_fired(pr: Projectile) -> void:
 		var to: Vector2 = (j[0] as Enemy).global_position - pr.global_position
 		off = absf(to.cross(pr.direction))
 	var ok: bool = j[1] == "ok"
-	var bin := "%d" % (int(aim.global_position.distance_to(pr.global_position) / 200.0) * 200) if ok else ""
-	var ref := weakref(aim) if ok else null
+	var bin: String = "%d" % (int(aim.global_position.distance_to(pr.global_position) / 200.0) * 200) if ok else ""
+	var ref: WeakRef = weakref(aim) if ok else null
 	if ok:
 		if not far.has(bin):
 			far[bin] = [0, 0, 0]
