@@ -154,7 +154,7 @@ recovery = 0.2
 bypass_cap = true
 strike_sfx = &"e_swing"
 follow_up = SubResource("Ju_swing_follow")
-follow_gap = 0.62
+follow_gap = 0.65
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
