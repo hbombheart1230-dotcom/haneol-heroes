@@ -182,8 +182,8 @@ func test_army_behaviours_in_data() -> void:
 	assert_bool(kinds.has(EnemyAttackData.Kind.PULL)).is_true()
 
 
-func test_frog_tongue_pulls_player() -> void:
-	var fr := _enemy("res://data/enemies/cc_frog.tres", Vector2(400, 0))
+func test_frog_tongue_pulls_player() -> void:  # 혀로 끄는 개구리 (오이당은 12-23 삼키기로, test_boss_debuff)
+	var fr := _enemy("res://data/enemies/cc2_old_frog.tres", Vector2(400, 0))
 	var p: Player = auto_free(Player.new())
 	add_child(p)
 	fr.target = p

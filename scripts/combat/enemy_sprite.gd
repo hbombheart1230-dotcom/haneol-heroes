@@ -236,6 +236,10 @@ static func pose(e: Enemy, shake_px: float) -> void:
 		var gulp := PilsalLobAnswer.body(e)
 		turn += gulp.x
 		size *= gulp.y
+	if e.has_meta(BossSwallow.BODY):  # 영웅을 삼킨 동안 불룩, 두드리면 들썩 (12-23)
+		var full := BossSwallow.body(e)
+		turn += full.x
+		size *= full.y
 	var off := e.data.sprite_offset * look(e) * presence
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
 	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + AirLook.height(e) + EnemyLeap.lift(e) - FixedGiant.sink(e) + gp.x

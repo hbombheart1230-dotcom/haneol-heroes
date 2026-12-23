@@ -1,0 +1,53 @@
+class_name BossDebuffData
+extends Resource
+## 대장 디버프 기술 (12-23 사용자 "좋아! 굿", EnemyAttackData.debuff): 이 공격이 영웅에게 한동안 거는 방해. 실행은 BossDebuff.
+## 대장을 더하는 법과 규칙: docs/design/boss_debuffs.md.
+## 배열 순번 = 고른 난이도 (0 보통 · 1 어려움 · 2 지옥, 짧으면 마지막 값, 비면 0 = 공격 값 그대로).
+
+## TETHER 계속 끌기 (BossTether): 줄에 걸려 대장 쪽으로 끌린다. 걷기·공격은 되고, 내닫기 한 번이면 끊기며 대장이 비틀거린다.
+## SWALLOW 삼킴 (BossSwallow): 뱃속에 들어가 손을 못 쓴다 (안 다침). 두드릴수록 빨리 뱉고, 뱉은 뒤에도 잠깐 안 다침.
+## WET 미끄러운 바닥 (SlipField): 친 띠가 젖어 남는다. 느려지지 않고 서려 해도 밀려 나감. 내닫기로 건너거나 나오면 끝. 맞지 않아도 깔린다.
+enum Kind { TETHER, SWALLOW, WET }
+
+@export var kind: Kind = Kind.TETHER
+## 걸려 있는 시간 · WET은 바닥이 남는 시간 (초).
+@export var seconds: PackedFloat32Array = PackedFloat32Array([0.9, 1.3, 1.5])
+## 공격 띠 길이·폭 (px, 예고·판정·바닥이 함께). 비면 공격 자료 그대로.
+@export var length: PackedFloat32Array = PackedFloat32Array()
+@export var width: PackedFloat32Array = PackedFloat32Array()
+## 지옥에서만 겹치는 정해진 수 하나 (이어치기 대신 들어감). 비면 원래 이어치기. 예고는 이 공격 자료의 windup 그대로 (0.9초 이상).
+@export var hell_follow: EnemyAttackData
+## 풀리기 이만큼(초) 앞서 이어지는 수의 예고를 연다 (0 = 다 풀린 뒤). 지옥 칸만 쓴다.
+@export var overlap: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0])
+## 걸린 순간 위 띠 글 (판마다 처음 word_times번) · 크기.
+@export var word: String = ""
+@export var word_times: int = 2
+@export var word_px: int = 84
+@export_group("계속 끌기 (TETHER)")
+## 끌려가는 거리(px, 가만히 있을 때) · 걸린 동안 걷기 배율 (반대로 걸으면 그만큼 덜 끌림) · 끊었을 때 대장이 비틀거리는 시간(초).
+@export var pull_px: PackedFloat32Array = PackedFloat32Array([200.0, 340.0, 440.0])
+@export var walk_mult: float = 0.5
+@export var break_reel: float = 1.2
+@export_group("삼킴 (SWALLOW)")
+## 입까지 끌려 들어가는 시간 · 한 번 두드리면 줄어드는 시간 · 아무리 두드려도 뱃속에 있는 가장 짧은 시간(초).
+@export var gulp: float = 0.16
+@export var tap_cut: float = 0.1
+@export var least: float = 0.4
+## 뱉어 날아가는 거리(px)·시간(초) · 뱉은 뒤 안 다치는 시간(초).
+@export var spit_px: float = 260.0
+@export var spit_time: float = 0.3
+@export var spit_safe: float = 0.5
+## 대장 발에서 입까지 (px, 그림만 — 영웅은 대장 발밑에 붙들려 있다 거기서 뱉어진다).
+@export var mouth: Vector2 = Vector2(0, -60)
+## 뱉은 뒤 대장 빈틈 (초, 이어지는 수가 없을 때만).
+@export var open_after: float = 1.2
+## 이 난이도부터 떨어질 자리에 이 장판을 깐다 (3 = 없음).
+@export var spit_patch: GroundPatchData
+@export var spit_patch_from: int = 1
+@export_group("미끄러운 바닥 (WET)")
+## 걷던 빠르기가 다 죽는 데 걸리는 시간(초): 미끄러지는 거리 = 걷기 × 이 값 ÷ 2 (0.32 = 약 60px, 0.53 = 약 100px).
+@export var slip: PackedFloat32Array = PackedFloat32Array([0.32, 0.53, 0.53])
+
+
+static func at(a: PackedFloat32Array, mode: int) -> float:
+	return a[clampi(mode, 0, a.size() - 1)] if a.size() > 0 else 0.0
