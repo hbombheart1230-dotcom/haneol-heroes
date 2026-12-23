@@ -51,6 +51,7 @@ follow_by_level_gap = 0.4
 
 [sub_resource type="Resource" id="K_cone"]
 script = ExtResource("2_attack")
+sweep_side = 1
 kind = 3
 move_name = "뱃칼 베기"
 anim = &"attack2"
@@ -166,6 +167,8 @@ top_vfx = ExtResource("fx_k_cannon")
 
 [sub_resource type="Resource" id="Beat_tide_cannon"]
 script = ExtResource("2_attack")
+hero_knock = 3
+hero_knock = 3
 kind = 0
 anim = &"shout"
 live_anim = &"l_cast"

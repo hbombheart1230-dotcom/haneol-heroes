@@ -22,6 +22,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/leaf_burst.png" id="t_burst"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/bamboo_stroke.png" id="t_ownband"]
 
+[ext_resource type="Resource" path="res://data/vfx/element/frenzy/jungnim.tres" id="frenzy_el"]
+
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
@@ -118,6 +120,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.36, 0.7, 0.38, 1)
 element = &"leaves"
 own_band = SubResource("OwnBand")

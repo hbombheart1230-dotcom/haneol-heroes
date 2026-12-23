@@ -20,6 +20,8 @@ var data: OcclusionData
 ## 지금 영웅을 덮고 있는 적들 (다음 프레임에 풀어 줄 것).
 ## 거인 뒤 정예·중장 테두리 [거인, 이름표] (다음 틀에 안 그리면 지운다).
 var foe_marks: Array = []
+## 지금 큰 적 몸이 영웅을 가리고 있나 (맞는 순간 영웅을 효과 위로 올릴 때 이 규칙을 깨지 않게, PlayerSpriteLook).
+static var hero_covered := false
 var covering: Array = []  # 형 없음: 다음 프레임 전에 적이 풀릴 수 있다 (꺼낼 때 MetaRef.valid)
 
 
@@ -59,6 +61,7 @@ func _process(_delta: float) -> void:
 	for e in now:
 		_cover(e, hero)
 	covering = now
+	hero_covered = not now.is_empty()
 	_layers(foes, hero, now)
 
 

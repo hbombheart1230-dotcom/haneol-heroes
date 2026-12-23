@@ -55,7 +55,7 @@ func test_roar_marks_the_refill_and_rings_the_body() -> void:
 	assert_object(aura).is_not_null()
 	if aura.el:  # 원소 대장은 금빛 고리 대신 원소 그림 (12-22)
 		assert_float(aura.ring_color.a).is_equal(0.0)
-		assert_bool(aura.el.aura_tex != null or aura.el.mote_tex != null).is_true()
+		assert_bool(aura.el.aura != null or aura.el.ring_tex != null).is_true()
 	else:
 		assert_float(aura.ring_color.a).is_greater(0.0)  # 몸 금빛 고리
 	assert_float(aura.ring_radius).is_greater(e.body_radius)

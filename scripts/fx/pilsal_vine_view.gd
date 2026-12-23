@@ -42,6 +42,11 @@ var _front := PackedFloat32Array()  # 1 = 몸 앞
 var _leaves: Array[MultiMeshInstance2D] = []  # 바닥(몸 뒤) · 몸 앞
 var _outlines: MultiMeshInstance2D
 
+var _vel := PackedVector2Array()  # 묶인 마디의 출렁임
+var _kicks := -1
+var _dt := 0.0
+const STRUGGLE := 0.62  ## 묶인 채 몸을 뒤트는 사이 (초)
+
 
 static func make(ans: PilsalVineAnswer) -> PilsalVineView:
 	var host := ans.boss.get_parent()
@@ -97,6 +102,7 @@ func finish(won: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	_dt = minf(delta, 0.025)
 	_t += delta
 	for d in _drops.duplicate():
 		d["t"] += delta
@@ -300,7 +306,7 @@ func _move_live() -> void:
 	var k1 := clampf((_t - _wake_at - _wake_sec) / maxf(_bind_sec, 0.01), 0.0, 1.0)
 	var tight := lerpf(1.18, 0.86, _back((k1 - 0.78) / 0.22)) if k1 > 0.78 else 1.18
 	if _held >= 0.0:
-		tight += 0.045 * sin(_t * 9.0) * absf(sin(_t * 2.1))  # 묶인 채 버둥댐
+		_struggle(n)
 	tight += 1.5 * ease(_burst, 0.4)  # 떨쳐 냄
 	for i in n:
 		var u := float(i) / n
@@ -312,8 +318,26 @@ func _move_live() -> void:
 		var h := lerpf(COIL_H.x, COIL_H.y, u)
 		var ring := e.global_position + Vector2(cos(ang) * COIL.x, sin(ang) * COIL.y) * tight * (1.0 - 0.18 * u) + Vector2(0, -h)
 		var fly := smoothstep(0.0, 1.0, (k1 - u * 0.42) / 0.36)
-		_live[i] = ground.lerp(ring, fly) + side * 70.0 * sin(PI * fly) * (1.0 - u)
+		var to := ground.lerp(ring, fly) + side * 70.0 * sin(PI * fly) * (1.0 - u)
+		_live[i] = to if _held < 0.0 else _spring(i, to, u)
 		_front[i] = 1.0 if (fly > 0.02 and fly < 0.9) or (fly >= 0.9 and sin(ang) > -0.1) else 0.0
+
+
+## 묶인 채 버둥댐: STRUGGLE초마다 몸을 좌우로 뒤틀면 줄기가 채이고, 마디마다 제 용수철로 출렁이다 잦아든다 (끝으로 갈수록 느슨해 늦게 따라온다).
+func _struggle(n: int) -> void:
+	_vel.resize(n)
+	if int(_held / STRUGGLE) == _kicks:
+		return
+	_kicks = int(_held / STRUGGLE)
+	var way := Vector2(1.0 if _kicks % 2 == 0 else -1.0, -0.35)
+	for i in n:
+		_vel[i] += way * lerpf(120.0, 420.0, float(i) / n)
+
+
+func _spring(i: int, to: Vector2, u: float) -> Vector2:
+	var k := lerpf(620.0, 170.0, u)
+	_vel[i] += ((to - _live[i]) * k - _vel[i] * 2.0 * sqrt(k) * 0.2) * _dt
+	return _live[i] + _vel[i] * _dt
 
 
 ## 두 끝의 붓끝 자국: 한지빛 번짐 위에 먹 한 점, 아직 안 그은 끝만 숨쉰다 — 어디서 시작할지.

@@ -4,6 +4,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 측정용 앱(com.haneol.heroes.bench, tools/bench/bench_phone.py build)의 main_loop_type으로만 쓴다. 게임에는 들어가지 않는다.
 ## 설정: user://bench.cfg (줄마다 key=value) 또는 PC에서 `-- key=value`:
 ##   stages=hansan_1592,manchuria_395  difficulty=normal|hard|hell  runs=3 (전장 묶음을 몇 번)  limit=420 (판 최대 초)  miss=0.0
+##   aura=0|1|2 (광폭 기운 끔·가벼운 길·다, FrenzyAuraFx.SWITCH — S20 견주기)
 ##   tog=oidang_fx/0;move_fx/1 (시험 스위치 id/차례, 저장 안 함 — 비용 나눠 재기)  split=1 (프레임 시간 나눠 재기, BenchSplit)
 ## 판마다 FrameLog 파일을 user://bench/NN_<전장>_<난이도>.csv로 옮겨 적고, 끝나면 user://bench/done을 만든다.
 
@@ -12,7 +13,7 @@ const BossEntryTrace := preload("res://tools/bench/boss_entry_trace.gd")
 const BenchSeg := preload("res://tools/bench/bench_seg.gd")
 const OUT := "user://bench"
 const DEFAULTS := {"stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo", "difficulty": "normal",
-	"runs": "1", "limit": "420", "miss": "0.0", "tog": "", "split": "0", "fixed": "0"}
+	"runs": "1", "limit": "420", "miss": "0.0", "tog": "", "split": "0", "fixed": "0", "aura": ""}
 
 var _cfg: Dictionary = {}
 var _trace: RefCounted  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
@@ -53,6 +54,10 @@ func _run() -> void:
 		var p := kv.split("/")
 		if p.size() == 2:
 			print("[bench] tog %s=%s %s" % [p[0], p[1], load("res://scripts/game/test_toggles.gd").call("force", StringName(p[0]), int(p[1]))])
+	if _cfg["aura"] != "":
+		_seg.set("frenzy_cut", true)
+		ProjectSettings.set_setting("hh/fx/frenzy_aura", int(_cfg["aura"]))
+		print("[bench] aura %s" % _cfg["aura"])
 	DirAccess.make_dir_recursive_absolute(OUT)
 	for old in DirAccess.get_files_at(OUT):
 		DirAccess.remove_absolute(OUT.path_join(old))

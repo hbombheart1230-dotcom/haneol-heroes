@@ -30,6 +30,7 @@ var _top: Node2D
 ## 보이지 않는 띠가 따로 깎지 않게 (메인 12-17 '피할 모양이 거짓말하지 않게'). 그 공격 meta는 칠 때 지워져 예고 중 붙잡아 둔다.
 var _must_hidden: bool = false
 var paper: FoldPaper  # 접히는 종이 폭 (fold_paper)
+var acorns: AcornFall  # 떨어지는 도토리 (fall)
 
 
 ## 공격 예고 시작 때 (EnemyActions.on_windup): 그 공격의 marks대로 표시들을 놓는다. 남은 예고 시간에 함께 터진다.
@@ -81,6 +82,8 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		m.global_position = p
 		if d.fold_paper:
 			m.paper = FoldPaper.attach(m)
+		if d.fall:
+			m.acorns = AcornFall.attach(m)
 		m._was_inside = m.player != null and m.contains(m.player.global_position)
 		out.append(m)
 	if d.place == BossMarkData.Place.FLANKS and not leaves_way(a, out, MetaRef.valid(e.target) as Player, parent as EnemySpawner):
@@ -167,6 +170,13 @@ static func flanks_for(feel: BossFeelData, d: EnemyAttackData) -> BossMarkData:
 	return feel.lane_flanks if d.kind == EnemyAttackData.Kind.CHARGE or d.kind == EnemyAttackData.Kind.THRUST else null
 
 
+## 터지기까지 남은 시간 (초, 떨어지는 것 그림 — AcornFall). 예고가 끊겼으면 INF.
+func time_left() -> float:
+	if _fire_left >= 0.0:
+		return _fire_left
+	return source.attack.windup_left() + data.strike_delay if owner_ok() else INF
+
+
 func band_len() -> float:
 	return length if length > 0.0 else data.band_length
 
@@ -241,6 +251,8 @@ func _strike() -> void:
 		Feedback.vfx_burst(data.vfx, global_position, dir)
 	if is_instance_valid(paper):
 		paper.fold()
+	elif is_instance_valid(acorns):
+		acorns.land()
 	else:
 		EnemyAttackFx.mark(data, global_position, dir, source if is_instance_valid(source) else null, 0.0 if _must_hidden else band_len())  # 지휘관 붓 그림 (겉모습만)
 	if is_instance_valid(source):  # 장판에 있던 풀벌레도 (주인 공격과 같은 한 방)
@@ -254,7 +266,9 @@ func _strike() -> void:
 	if player.is_dashing():
 		player.register_evade(big)
 		return
+	player.hurt_beat.from_above = data.shape == BossMarkData.Shape.CIRCLE  # 떨어진 포탄·돌: 무릎이 꺾인다 (그림만)
 	hit = player.apply_hit(damage, &"mark")
+	player.hurt_beat.from_above = false
 	if hit and data.pull_to_line > 0.0:  # 그림 폭 접기 (맞았을 때만 — 막기·무적이면 끌지 않음, 제어 규칙) (묵포도도 다람쥐): 띠 안 영웅을 가운데 접힌 선으로
 		BossFold.pull(self)
 

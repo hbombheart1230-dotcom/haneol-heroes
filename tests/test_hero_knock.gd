@@ -57,7 +57,9 @@ func _run(p: Player, seconds: float) -> Vector2:
 func test_rules_and_override() -> void:
 	var d := _d()
 	assert_int(d.knock_for(_atk(EnemyAttackData.Kind.CHARGE), true, true)).is_equal(HeroKnockData.Knock.FLY)
-	assert_int(d.knock_for(_atk(EnemyAttackData.Kind.SLAM), true, true)).is_equal(HeroKnockData.Knock.LAUNCH)
+	assert_int(d.knock_for(_atk(EnemyAttackData.Kind.SLAM), true, true)).is_equal(HeroKnockData.Knock.SLAM)  # 내려찍기는 안 뜬다 (12-23)
+	assert_int(d.knock_for(_atk(EnemyAttackData.Kind.SHOCKWAVE), true, true)).is_equal(HeroKnockData.Knock.LAUNCH)
+	assert_int(d.knock_for(_atk(EnemyAttackData.Kind.THRUST), true, true)).is_equal(HeroKnockData.Knock.PUSH)
 	assert_int(d.knock_for(_atk(EnemyAttackData.Kind.CHARGE), false, true)).is_equal(HeroKnockData.Knock.NONE)  # 우두머리만
 	assert_int(d.knock_for(_atk(EnemyAttackData.Kind.CHARGE), true, false)).is_equal(HeroKnockData.Knock.NONE)  # 큰 한 방만
 	assert_int(d.knock_for(_atk(EnemyAttackData.Kind.SHOOT), true, true)).is_equal(HeroKnockData.Knock.NONE)

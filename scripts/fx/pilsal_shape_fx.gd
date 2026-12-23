@@ -11,6 +11,7 @@ extends Node2D
 const TOOK := &"pilsal_shape_took"
 const RIDE := &"pilsal_shape_ride"  # 우두머리 meta: 돌진이 끝날 자리 (LANE, EnemyActions)
 const CREEP := &"pilsal_shape_creep"
+const PAPER := &"pilsal_shape_paper"  # FOLD: 접혀 넘어오는 종이 (PilsalPaper)
 const RIDE_PX := 460.0
 const NEXT := 0.13  # 둘째 낫이 늦는 시간
 const SCYTHE_W := 0.8  # 낫 먹 폭 (줄 너비의 몫)
@@ -30,6 +31,12 @@ var _boss: WeakRef  # 치기 전에만: 필살이 접히면 거둔다
 ## 굳은 순간 (PilsalRange.tick): 미리 긋는 대장이면 칠 때에 맞춰 긋기를 걸어 둔다. 칠 때 play가 이어받는다.
 static func creep(e: Enemy) -> void:
 	var f := BossFrame.of(e)
+	if f and f.pilsal_range_kind == PilsalRange.Kind.FOLD:
+		drop(e)
+		var paper := PilsalPaper.make(e, f.pilsal_range_lock)
+		if paper:
+			e.set_meta(PAPER, paper)
+		return
 	if f == null or f.pilsal_blow_early <= 0.0 or not PilsalShape.made(f.pilsal_range_kind):
 		return
 	drop(e)
@@ -45,9 +52,21 @@ static func drop(e: Enemy) -> void:
 	e.remove_meta(CREEP)
 	if v:
 		v.queue_free()
+	var paper := MetaRef.live(e, PAPER) as PilsalPaper
+	e.remove_meta(PAPER)
+	if paper:
+		paper.let_go()  # 이미 친 종이는 제 손으로 걷힌다
 
 
 static func play(e: Enemy, f: BossFrameData) -> void:
+	if f.pilsal_range_kind == PilsalRange.Kind.FOLD:
+		var paper := MetaRef.live(e, PAPER) as PilsalPaper
+		if paper:
+			var p := MetaRef.valid(e.target) as Player
+			paper.land(p != null and PilsalRange.inside(PilsalRange.Kind.FOLD, e.get_meta(PilsalRange.CENTER), e.get_meta(PilsalRange.DIR), PilsalRange.exit_of(e), p.global_position, PilsalRange.size_of(e)))
+		if e.attack:
+			e.set_meta(TOOK, e.attack.windup_serial)
+		return
 	var v := MetaRef.live(e, CREEP) as PilsalShapeFx
 	e.remove_meta(CREEP)
 	if v and not v.is_queued_for_deletion():

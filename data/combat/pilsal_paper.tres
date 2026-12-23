@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="PilsalPaperData" format=3]
+
+; 묵포공 필살 마지막 타의 접히는 종이 (12-23): 값은 기본대로.
+[ext_resource type="Script" path="res://scripts/data/pilsal_paper_data.gd" id="1_pp"]
+
+[resource]
+script = ExtResource("1_pp")

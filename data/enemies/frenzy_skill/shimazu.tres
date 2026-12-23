@@ -11,6 +11,7 @@
 
 [sub_resource type="Resource" id="Wide"]
 script = ExtResource("2_atk")
+sweep_side = -1
 kind = 3
 move_name = "십자 베기"
 anim = &"attack2"
@@ -27,6 +28,8 @@ strike_sfx = &"e_swing"
 
 [sub_resource type="Resource" id="Cross"]
 script = ExtResource("2_atk")
+hero_knock = 2
+sweep_side = 1
 kind = 6
 move_name = "십자 베기"
 anim = &"attack2"
@@ -47,6 +50,8 @@ follow_up = SubResource("Wide")
 
 [sub_resource type="Resource" id="Again"]
 script = ExtResource("2_atk")
+hero_knock = 2
+sweep_side = 1
 kind = 6
 move_name = "십자 베기"
 anim = &"attack2"
@@ -64,6 +69,7 @@ no_lane_flanks = true
 
 [sub_resource type="Resource" id="Wide_hard"]
 script = ExtResource("2_atk")
+sweep_side = -1
 kind = 3
 move_name = "십자 베기"
 anim = &"attack2"
@@ -82,6 +88,8 @@ follow_up = SubResource("Again")
 
 [sub_resource type="Resource" id="Cross_hard"]
 script = ExtResource("2_atk")
+hero_knock = 2
+sweep_side = 1
 kind = 6
 move_name = "십자 베기"
 anim = &"attack2"

@@ -1,12 +1,27 @@
 [gd_resource type="Resource" script_class="FrenzyElementData" format=3]
 
 ; 광폭 둘레 원소 그림 (12-22 사용자 '가'): 시마즈 불 (주황·먹, 빨강 없음 — aura.png는 짙은 빨강 3%라 사지 고리를 몸 둘레에도). 이미 있는 원소 그림을 다시 씀.
-; 몸 둘레 (12-22 사용자 "불덩이는 부자연스러워"): 불꽃 그림도 기운도 몸빛도 없음 — 몸빛 .24는 붉은 갑옷을 갈색으로 뭉갰고 .10은 없는 것과 구별이 안 됐다 (12-23)
+; 몸 둘레 (12-22 사용자 "불덩이는 부자연스러워"): 불꽃 그림·몸빛 없음, 12-23부터 셰이더 기운 (불덩이 꼴이 아니라 가는 주황 결) — 몸빛 .24는 붉은 갑옷을 갈색으로 뭉갰고 .10은 없는 것과 구별이 안 됐다 (12-23)
 [ext_resource type="Script" path="res://scripts/data/frenzy_element_data.gd" id="1_fe"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="t_burst"]
+[ext_resource type="Script" path="res://scripts/data/frenzy_aura_data.gd" id="2_au"]
+
+[sub_resource type="Resource" id="Aura"]
+script = ExtResource("2_au")
+ink = Color(0.13, 0.07, 0.04, 1)
+deep = Color(0.7, 0.32, 0.08, 1)
+main = Color(0.96, 0.5, 0.1, 1)
+light = Color(1, 0.78, 0.42, 1)
+sparks = 0.0
+flow = 1.6
+lean = 0.12
+streak = 3.4
+tongue = 0.2
 
 [resource]
 script = ExtResource("1_fe")
+aura = SubResource("Aura")
+under_alpha = 0.0
 burst_tint = Color(0.05, 0.04, 0.045, 0.9)
 burst_tex = ExtResource("t_burst")
 burst_thick = 0.12

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="BeeStreamData" format=3]
+
+; 묵포공 덩굴 숨기의 벌 줄기 (12-23): 값은 기본대로.
+[ext_resource type="Script" path="res://scripts/data/bee_stream_data.gd" id="1_bs"]
+
+[resource]
+script = ExtResource("1_bs")

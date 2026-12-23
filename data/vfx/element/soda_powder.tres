@@ -24,6 +24,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/tsushima_hero/sweep_mark.png" id="o_mark"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/sweep_mark.png" id="n_mark"]
 
+[ext_resource type="Resource" path="res://data/vfx/element/frenzy/soda.tres" id="frenzy_el"]
+
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_powder")
@@ -186,6 +188,7 @@ paint_from = -0.43
 
 [resource]
 script = ExtResource("1_set")
+frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.96, 0.45, 0.13, 1)
 element = &"powder"
 keep_art = true

@@ -113,7 +113,8 @@ static func _frenzy(c: CanvasItem, r: Rect2, b: Enemy, pct: float, fill: Color) 
 	for pass_i in 2:  # 붓 획 그림은 속이 반쯤 비쳐 두 번 겹쳐야 전과 같이 밝다
 		_brush_frame(c, glow, Color(gc, 0.55 + 0.45 * k), d.bar_glow_width * (1.9 - 0.4 * pass_i))
 	if d.label != "":
-		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.end.x - 120.0, r.position.y - 16), d.label, 46,
+		var word := "무적" if b.phase_invuln > 0.0 or BossFrenzyRoar.roaring(b) else d.label  # 안 박히는 동안은 까닭을 막대에 내내 (사용자 12-23)
+		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.end.x - 120.0, r.position.y - 16), word, 46,
 			Color(gc, 0.75 + 0.25 * k), 120.0, Color(0, 0, 0, 0.95), 10)
 	if b.has_meta(BossFrenzyRoar.REFILL):
 		var rf: Dictionary = b.get_meta(BossFrenzyRoar.REFILL)

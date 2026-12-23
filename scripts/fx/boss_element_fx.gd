@@ -17,6 +17,10 @@ static func windup(e: Enemy) -> void:
 static func gather(e: Enemy, fx: EnemyFxSet, tier: int, size_k: float) -> bool:
 	if fx == null or fx.element_set() == null or fx.element_set().gather == null:
 		return false
+	if fx.element != null and fx.element.stream != null:
+		if e.attack.data.leap:
+			BeeStream.start(e, fx.element.stream)
+		return true
 	var f := Feedback.instance
 	if f == null or f.fx == null:
 		return false

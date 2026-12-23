@@ -9,6 +9,7 @@
 
 [sub_resource type="Resource" id="Tail"]
 script = ExtResource("2_atk")
+sweep_side = 1
 kind = 2
 move_name = "덮치고 꼬리"
 anim = &"attack2"
@@ -61,6 +62,7 @@ strike_sfx = &"e_heavy"
 
 [sub_resource type="Resource" id="Tail_hard"]
 script = ExtResource("2_atk")
+sweep_side = 1
 kind = 2
 move_name = "덮치고 꼬리"
 anim = &"attack2"

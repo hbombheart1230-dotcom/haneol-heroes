@@ -27,6 +27,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/hook_band.png" id="o_hook"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/hook_bite.png" id="o_bite"]
 
+[ext_resource type="Resource" path="res://data/vfx/element/frenzy/kurushima.tres" id="frenzy_el"]
+
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_rain")
@@ -193,6 +195,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.2, 0.58, 0.46, 1)
 element = &"typhoon"
 cone = SubResource("Cone")
