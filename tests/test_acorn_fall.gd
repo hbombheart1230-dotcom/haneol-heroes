@@ -40,7 +40,7 @@ func test_rolling_turns_as_far_as_it_goes() -> void:
 	u.touched = true
 	u.size = 20.0
 	u.vel = Vector2(200, 0)
-	u.axis = Vector3(0, -1, 0)
+	u.axis = Vector3(1, 0, 0)  # 가는 쪽으로 누운 도토리 (가로지른 것은 제 축으로만 돈다)
 	u.step(DT, d)
 	assert_float(u.spin.length() * 20.0 * 0.62).is_equal_approx(u.vel.length(), 0.5)
 	assert_float(u.axis.z).is_not_equal(0.0)  # 축이 앞뒤로 넘어간다

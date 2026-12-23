@@ -4,16 +4,16 @@ extends "res://tools/sim/pilsal_accident.gd"
 ## cut = 필살 칼이 시작되면 무력화 막대를 거의 채워 둔다: 손의 진짜 타격이 휘청을 내 필살이 끊기는 장면 (23.1 '필살이 끊겼다' 글).
 ## f_000.png + times.txt, 끝난 뒤 1.8초 더 (HH_CLIP_TAIL = 프레임 수). 줄: ACLIP
 
-var _out := ""
+var _folder := ""
 var _n := 0
 var _times: FileAccess
 
 
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
-	_out = a[0]
-	DirAccess.make_dir_recursive_absolute(_out)
-	_times = FileAccess.open(_out + "/times.txt", FileAccess.WRITE)
+	_folder = a[0]
+	DirAccess.make_dir_recursive_absolute(_folder)
+	_times = FileAccess.open(_folder + "/times.txt", FileAccess.WRITE)
 	var got: Dictionary = await _scene(StringName(a[1]), StringName(a[2]), a[3], 1, 0, 1000)
 	_times.close()
 	print("ACLIP stage %s hero %s hand %s ok %s frames %d" % [a[1], a[2], a[3], got["ok"], _n])
@@ -22,7 +22,7 @@ func _run() -> void:
 
 func _shot() -> void:
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("%s/f_%03d.png" % [_out, _n])
+	root.get_texture().get_image().save_png("%s/f_%03d.png" % [_folder, _n])
 	_times.store_line("%d f" % roundi(_n * 1000.0 / 60.0))
 	_n += 1
 
