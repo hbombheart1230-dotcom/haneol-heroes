@@ -235,7 +235,12 @@ static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Ve
 		var k := fx.element_set().late_k
 		if d.kind == EnemyAttackData.Kind.CONE and fx.element_set().late_cone_k > 0.0:
 			k = fx.element_set().late_cone_k
-		VfxStack.play(fx.element_set().late, dec, pos, aim, d.radius * k)
+		VfxStack.play(late_stack(fx.element_set(), d), dec, pos, aim, d.radius * k)
+
+
+## 이 기술 뒤에 깔 자국 (부채꼴은 late_cone이 있으면 그것).
+static func late_stack(s: BossElementSet, d: EnemyAttackData) -> VfxStackData:
+	return s.late_cone if s.late_cone and d.kind == EnemyAttackData.Kind.CONE else s.late
 
 
 ## late 자리 (안 깔면 null): late_moves에 없는 기술·그 밖 모양은 null. 온 둘레(360°) 부채꼴은 몸 자리 (12-22 죽림공 대숲 낫질).

@@ -123,3 +123,28 @@ func test_pinned_ring_layers_stay_at_the_edge() -> void:
 				assert_bool(l.fit_exact and l.fit_uncapped).override_failure_message(n).is_true()
 				var pl := FxCoverage.plan(l, 0, 440.0 * fx.boost(), SkillStageFeel.new(), 660.0)
 				assert_float(float(pl["size"]) * 0.5 * 0.92).override_failure_message(n).is_equal_approx(440.0, 2.0)
+
+
+## 칼 휘두르기·밀어내기 손질 (12-23): 초승달 한 장, 획은 영웅 뒤 하나, 옆 칸 초승달·뒤에 남는 자국 없음. 내려찍기 자국은 그대로.
+func test_cone_moves_are_trimmed() -> void:
+	var fx := _fx()
+	var s := fx.element_set()
+	var spin := fx.hero.strike[EnemyAttackData.Kind.CONE] as SkillVfxData
+	assert_int(spin.piece_count).is_equal(0)
+	assert_int(spin.stack.layers.size()).is_equal(0)
+	assert_int(s.fan_fill.size() + s.fan_fill_hard.size()).is_equal(0)
+	assert_bool(s.cone.under_bodies).is_true()
+	assert_bool(s.mark_cone).is_false()
+	for i in s.cone.strokes_by_tier.size():
+		assert_int(s.cone.strokes_by_tier[i]).is_equal(1)
+		assert_int(s.cone.dust_by_tier[i]).is_equal(0)
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.CONE
+	d.radius = 210.0
+	d.angle_degrees = 360.0
+	d.resource_name = "read_push"
+	assert_object(ArtTrim.trims(fx, d)).is_not_null()
+	assert_int(BossElementFx.late_stack(s, d).layers.size()).is_equal(0)
+	assert_float(ArtTrim.area(d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)["half"]).is_greater(3.1)  # 온 둘레 = 원
+	d.kind = EnemyAttackData.Kind.SLAM
+	assert_object(BossElementFx.late_stack(s, d)).is_same(s.late)
