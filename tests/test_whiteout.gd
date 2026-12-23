@@ -61,3 +61,17 @@ func test_difficulty_steps() -> void:
 	var d := s.attack.debuff
 	assert_float(BossDebuffData.at(d.seconds, 0)).is_less_equal(2.5)
 	assert_float(BossDebuffData.at(d.clear_px, 0)).is_greater(BossDebuffData.at(d.clear_px, 2))
+
+
+## 지옥에서 바닥 예고를 숨기는 규칙도 눈보라 속에서는 풀린다. 한 번 보인 예고는 끝까지, 다음 예고부터 다시 원래 규칙.
+func test_every_tell_shows_inside_the_blizzard() -> void:
+	var b := _open(load(MURONG), false, false)
+	var a := b.attack
+	assert_bool(Whiteout.keeps_tell(a)).is_false()
+	var f := _veil(b)
+	assert_bool(Whiteout.keeps_tell(a)).is_true()
+	f.free()
+	assert_bool(Whiteout.keeps_tell(a)).is_true()
+	a.windup_serial += 1
+	assert_bool(Whiteout.keeps_tell(a)).is_false()
+	_drop()

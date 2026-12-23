@@ -12,10 +12,26 @@ const EASE := 5.0  ## 또렷한 반지름이 따라가는 빠르기 (1/초)
 const BOSS_CLEAR := 1.9  ## 대장 둘레: 몸 반지름의 배
 const TELL_PAD := 30.0
 
+## 눈보라 속에서 뜬 예고: 끝까지 보인다 (공격 meta, 그 예고의 차례).
+const TOLD := &"whiteout_tell"
+
+static var _live: WeakRef
+
 var clear := 230.0
 
 
+## 어려움·지옥은 바닥 예고를 늦게만 보이거나 숨긴다 (TellShowData). 앞이 좁은 동안에는 그 규칙을 풀어 모든 예고를 처음부터 다 보인다
+## (메인 12-24 "예고가 안 보이면 디버프가 아니라 억울함"). 한 번 보인 예고는 눈보라가 걷혀도 끝까지.
+static func keeps_tell(a: EnemyAttack) -> bool:
+	var w := _live.get_ref() as Whiteout if _live else null
+	if w and not w.is_queued_for_deletion():
+		a.set_meta(TOLD, a.windup_serial)
+		return true
+	return int(a.get_meta(TOLD, -1)) == a.windup_serial
+
+
 func settle(_area: PackedVector2Array) -> void:
+	_live = weakref(self)
 	clear = 700.0  # 넓은 데서 좁아진다
 	if GameTime.clock.is_valid() or data.palette == null:  # 시뮬: 그림 없음
 		return
