@@ -74,7 +74,7 @@ void fragment() {
 		vec2 px = TEXTURE_PIXEL_SIZE * rim_px;
 		float inner = min(min(texture(TEXTURE, uv + vec2(px.x, 0.0)).a, texture(TEXTURE, uv - vec2(px.x, 0.0)).a),
 			min(texture(TEXTURE, uv + vec2(0.0, px.y)).a, texture(TEXTURE, uv - vec2(0.0, px.y)).a));
-		float edge = (1.0 - smoothstep(0.15, 0.6, inner)) * smoothstep(0.25, 0.7, texture(noise_tex, uv * vec2(4.0, 1.7)).r);
+		float edge = (1.0 - smoothstep(0.15, 0.6, inner)) * smoothstep(0.38, 0.58, texture(noise_tex, uv * vec2(0.9, 0.5) + 0.37).r);  // 길게 끊긴 먹 (잦게 끊으면 바느질 자국처럼 보였다)
 		c.rgb = mix(col, rim_col.rgb, edge * rim_col.a);
 	}
 	float n = texture(noise_tex, uv * noise_uv).r;
