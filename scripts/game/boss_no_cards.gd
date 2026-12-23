@@ -14,7 +14,7 @@ const SEEN := &"boss_cards_seen"
 
 ## 지금 대장과 싸우는 중인가 (살아 있는 대장이 있나).
 static func fighting(m: Node) -> bool:
-	var sp := m.get("spawner") as EnemySpawner if m else null
+	var sp := MetaRef.valid(m.get("spawner") if m else null) as EnemySpawner
 	return sp != null and living_boss(sp)
 
 
