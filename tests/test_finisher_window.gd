@@ -26,6 +26,7 @@ func _finisher_damage(blades: int, gap: float) -> float:
 			card = u
 	for i in blades:
 		rig.build.apply(card)
+	rig.dummy()  # 허수아비를 먼저 세운다
 	rig.run(TIME)
 	var fin := 0.0
 	for k in rig.tally:
