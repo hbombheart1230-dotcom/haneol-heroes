@@ -32,4 +32,4 @@ static func tap_radius(d: SkillDef) -> float:
 		r = (d as QuakeSkill).reach()  # 앞 금 가르기도 같음
 	if SkillGrowthData.applies(d):
 		r *= SkillGrowthData.get_default().judge_size(d)
-	return minf(r, SkillGrowthData.get_default().free_radius_cap) if CardFree.on and SkillGrowthData.get_default().free_radius_cap > 0.0 else r
+	return minf(r, SkillGrowthData.get_default().free_radius_cap) if CardFree.range_capped() and SkillGrowthData.get_default().free_radius_cap > 0.0 else r

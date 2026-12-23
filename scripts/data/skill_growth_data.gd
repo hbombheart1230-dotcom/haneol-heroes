@@ -180,7 +180,7 @@ func scaled_def(d: SkillDef) -> SkillDef:
 
 ## 곁 모드에서 이 속성 값의 끝 (그 밖이면 INF). d = 그 기술 (부채처럼 반지름보다 멀리 닿으면 그만큼 줄여 잡는다).
 func free_cap(d: Object, prop: StringName) -> float:
-	if not CardFree.on:
+	if not CardFree.range_capped():
 		return INF
 	if free_length_cap > 0.0 and String(prop) in free_length_props:
 		return free_length_cap
@@ -191,7 +191,7 @@ func free_cap(d: Object, prop: StringName) -> float:
 
 ## c의 범위 속성을 끝까지만 (넘는 것이 있을 때만 사본 — src와 같은 것이면 새로 뜬다).
 func _free_capped(c: SkillDef, src: SkillDef) -> SkillDef:
-	if not CardFree.on or c == null:
+	if not CardFree.range_capped() or c == null:
 		return c
 	for n in free_radius_props + free_length_props:
 		if n in c and typeof(c.get(n)) == TYPE_FLOAT and float(c.get(n)) > free_cap(c, StringName(n)):

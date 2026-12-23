@@ -246,3 +246,17 @@ func test_range_cards_at_the_end_are_not_offered() -> void:
 			CardFree.on = false
 	print("[card-free] 범위만 넓히는 패 %d장, 범위 + 다른 몫 %d장" % [seen, mixed])
 	assert_int(seen + mixed).is_greater(0)
+
+
+## 범위 끝만 따로 켜는 줄 (CardFree.cap_all): 패 규칙은 보통 전장 그대로 (갈래 잠금·상한), 맞는 범위만 끝까지.
+func test_cap_all_caps_range_without_card_free_rules() -> void:
+	var g := SkillGrowthData.get_default()
+	var sk := HEROES[0].kit.charge.duplicate() as SkillDef
+	sk.set("radius", 5000.0)
+	CardFree.on = false
+	CardFree.cap_all = true
+	assert_bool(CardFree.range_capped()).is_true()
+	assert_float(float(g.scaled_def(sk).get("radius")) * (float(sk.call(&"reach_scale")) if sk.has_method(&"reach_scale") else 1.0)).is_less_equal(g.free_radius_cap + 0.01)
+	assert_bool(CardFree.on).is_false()
+	CardFree.cap_all = false
+	assert_float(g.free_cap(sk, &"radius")).is_equal(INF)
