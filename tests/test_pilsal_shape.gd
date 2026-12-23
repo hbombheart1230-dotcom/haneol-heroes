@@ -68,6 +68,17 @@ func test_a_crooked_dash_still_gets_out() -> void:
 						assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, Vector2.UP, f.pilsal_range_exit, end, f.pilsal_range_size)).override_failure_message("%s %s %s" % [path, hd.id, end]).is_false()
 
 
+## 살 곳이 '저 너머'가 아니라 '자리'인 모양은 지나치지도 않는다: 내닫고 손을 안 떼도 (가장 멀리 가는 순신, 반응 0.25초) 그 안이다.
+## (12-23 재기: 묵포공 틈 220에서 순신·사임당이 달리던 손으로 지나쳐 36번에 16번 맞았다)
+func test_a_held_dash_does_not_overshoot() -> void:
+	for path: String in FRAMES:
+		var f := load(path) as BossFrameData
+		for hd in _heroes():
+			var far := float(hd.dash_distance) + float(hd.move_speed) * (LOCK - 0.25 - float(hd.dash_duration)) + 15.0
+			for o in PilsalShape.outs(f.pilsal_range_kind, Vector2.UP, f.pilsal_range_exit):
+				assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, Vector2.UP, f.pilsal_range_exit, o.normalized() * far, f.pilsal_range_size)).override_failure_message("%s %s %.0f" % [path, hd.id, far]).is_false()
+
+
 ## 살 곳 끝은 정말 위험한 곳의 끝이다: 바로 앞은 맞고 바로 뒤는 산다. 가운데는 늘 맞는다.
 func test_outs_end_at_the_edge() -> void:
 	var c := Vector2(300, -200)
@@ -105,14 +116,14 @@ func test_strokes_stay_in_the_danger() -> void:
 			var all := PilsalShapeFx.strokes(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit, f.pilsal_range_size)
 			assert_int(all.size()).is_equal(2 if f.pilsal_range_kind == PilsalRange.Kind.CROSS else 1)  # 큰 획 하나 (낫만 둘)
 			for st in all:
-				var path := PilsalStroke.smooth(st["path"], 48)
+				var line := PilsalStroke.smooth(st["path"], 48)
 				for i in range(1, 48):
 					if f.pilsal_range_kind == PilsalRange.Kind.CROSS and i > 6 and i < 42:
 						continue  # 엇갈리는 가운데: 한 줄의 폭이 다른 줄 위에 있다
-					var n := (path[i + 1] - path[i - 1]).normalized().orthogonal()
+					var n := (line[i + 1] - line[i - 1]).normalized().orthogonal()
 					for side: float in [-1.0, 1.0]:
-						var p := path[i] + n * side * float(st["w"]) * 0.5
-						assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit, p, f.pilsal_range_size)).override_failure_message("%s %d도 %d %s" % [path[i], deg, i, p]).is_true()
+						var p := line[i] + n * side * float(st["w"]) * 0.5
+						assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit, p, f.pilsal_range_size)).override_failure_message("%s %d도 %d %s" % [line[i], deg, i, p]).is_true()
 
 
 ## 놓인 쪽은 트여 있는 한 그대로 (예고가 뒤집히지 않게), 막히면 옮긴다. 반쪽은 대장에게서 먼 쪽을 먼저 비운다.
