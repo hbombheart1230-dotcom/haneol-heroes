@@ -182,6 +182,8 @@ func manual_strike(step: int, ranged: bool, enemy_list: Array = []) -> void:
 	last_manual = true
 	if ranged:
 		ranged_step = step
+		if nearest == null:
+			to = RangedAim.ref_dir(player)  # 겨눌 적이 없으면 걷는 쪽, 서 있으면 보는 쪽 (앞서 던지며 붙잡은 옛 방향 말고, 12-23)
 		_fire(from, to.normalized() if to.length_squared() > 0.0001 else player.facing, to if nearest else Vector2.ZERO)
 		ranged_step = 0
 	else:

@@ -19,7 +19,7 @@ static func spawn_step(a: AutoAttack, from: Vector2, dir: Vector2, d: BasicAttac
 		spawn(a, from, dir.rotated(off), dd)
 
 
-## 손을 떠나는 순간: 가장 가까운 적으로 다시 겨눈다. 그사이 적이 다 사라졌으면 던지지 않는다.
+## 손을 떠나는 순간: 가장 가까운 적으로 다시 겨눈다. 그사이 적이 다 사라졌으면 자동 평타는 던지지 않는다 (손 탭은 앞으로).
 static func release(a: AutoAttack, enemy_list: Array) -> void:
 	var d := a._release_data
 	a._release_data = null
@@ -30,8 +30,13 @@ static func release(a: AutoAttack, enemy_list: Array) -> void:
 	var view := AimView.rect(a.player, d.aim_on_screen_margin)  # 화면 안만 (세종 12-16, -1 = 끔)
 	var nearest := RangedAim.pick(enemy_list, from, d.ranged_range, ref, d.aim_back_penalty, true, view)  # 막 죽은 적 빼고 (Codex 88d3160)
 	if nearest == null and a.shot_manual and d.manual_aim_far > d.ranged_range:
-		nearest = RangedAim.pick(enemy_list, from, d.manual_aim_far, ref, d.aim_back_penalty, true, view)  # 손 탭은 먼 적까지 (던질 때 겨눈 manual_aim_far와 같게 — 시험판 6: 던지고 탄 0발)
+		nearest = RangedAim.pick(enemy_list, from, d.manual_aim_far, ref, 0.0, true, view)  # 손 탭은 먼 적까지 (던질 때 겨눈 manual_aim_far와 같게 — 시험판 6: 던지고 탄 0발)
 	if nearest == null:
+		if a.shot_manual:  # 손 탭은 겨눌 적이 없어도 나간다: 걷는 쪽, 서 있으면 보는 쪽 (사용자 12-23 — 던지는 동작만 하고 글자가 안 나갔다)
+			var ahead := ref.normalized() if ref.length_squared() > 0.0001 else a._release_dir
+			RangedAim.on_throw(a.player, ahead, d)
+			a.shot_manual = false  # 겨눈 적이 없는 한 발: 연타 글씨는 안 띄운다
+			spawn_step(a, from, ahead, d)
 		return
 	var to := nearest.global_position - from
 	var dir := to.normalized() if to.length_squared() > 1.0 else a._release_dir

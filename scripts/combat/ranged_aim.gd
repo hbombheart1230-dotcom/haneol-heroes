@@ -35,7 +35,7 @@ static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, pe
 	var r2 := max_range * max_range
 	for n in nodes:
 		var node := n as Node2D
-		if node == null or not is_instance_valid(node):
+		if node == null or not is_instance_valid(node) or (node is Enemy and EnemyLeap.is_hidden(node as Enemy)):  # 땅속·뛴 몸은 겨누지 않음 (Targeting과 같게 — 여기만 빠져 빈 땅을 쳤다, 12-23)
 			continue
 		if alive_only:
 			if node.is_queued_for_deletion():
@@ -66,7 +66,7 @@ static func target(a: AutoAttack, nodes: Array, far_range: float = 0.0) -> Node2
 	var near := CHAIN_NEAR if d.use_ranged else minf(d.melee_range, CHAIN_NEAR)
 	var n := pick(nodes, from, d.ranged_range, ref, d.aim_back_penalty, false, view, near)
 	if n == null and far_range > d.ranged_range:
-		n = pick(nodes, from, far_range, ref, d.aim_back_penalty, false, view, near)
+		n = pick(nodes, from, far_range, ref, 0.0, false, view, near)  # 사거리 안에 없으면 화면 안 가장 가까운 적 (사용자 12-23)
 	return n
 
 
