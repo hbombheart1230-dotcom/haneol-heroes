@@ -3,6 +3,7 @@ extends Node2D
 ## 죽림공 기꺾의 까닭 (사용자 12-23): 비스듬한 획 하나가 대숲을 가로질러 그어지고 (주인공), 벤 자리 위의 길고 가는 대나무 줄기 셋이
 ## 벤 선을 따라 미끄러져 넘어간다 — 하나만 대장 위에 걸치고 둘은 옆 바닥에. 묵죽처럼 붓 획으로만 그린다 (그림 조각 없음).
 ## 넘어감은 진짜 넘어지는 막대처럼: 밑을 축으로 서 있던 줄기가 바닥 쪽으로 점점 빨리 눕는다 (화면 = 위로 선 길이 + 바닥으로 누운 길이).
+## 줄기는 뻣뻣한 베를레 줄(VerletRope, 구루시마 사슬과 같은 것): 넘어가며 끝이 뒤처져 휘고, 닿으면 튕겨 떨다 멎는다.
 ## 적 그림보다 뒤에 붙고(생성기 끝 자식) 영웅보다는 먼저 그려져 영웅을 안 가린다.
 
 const LENGTHS: Array[float] = [390.0, 430.0, 350.0]
@@ -10,6 +11,10 @@ const TURNS: Array[float] = [0.0, 1.15, -1.25]  # 대장 쪽에서 벌어진 각
 const GAP := 0.07  # 줄기마다 닿는 때가 조금씩 다름 (대장 것이 마지막)
 const FLAT := 0.62  # 바닥으로 누운 길이의 세로 눌림
 const STAY := 1.5
+const JOINTS := 7  # 마디 여섯
+const STIFF := Vector2(0.95, 0.2)  # 곧은 자리로 당기는 힘: 밑동 → 끝 (작을수록 휘고 떨림)
+const BOUNCE := 9.0  # 닿을 때 끝이 튀는 px
+const STEP := 1.0 / 60.0
 const INK := Color(0.05, 0.07, 0.04)
 const GREEN := Color(0.42, 0.52, 0.27)
 const PAPER := Color(0.97, 0.94, 0.86)
@@ -20,6 +25,9 @@ var art_px := 248.0
 var time := 0.65
 var aim := Vector2.RIGHT
 var _t := 0.0
+var _ropes: Array[VerletRope] = []
+var _hit := [false, false, false]
+var _debt := 0.0
 
 
 static func play(e: Enemy, cut: Vector2, px: float, secs: float) -> void:
@@ -57,25 +65,61 @@ static func tip(dir: Vector2, length: float, k: float) -> Vector2:
 
 
 func _process(delta: float) -> void:
-	_t += delta
+	_debt = minf(_debt + delta, 0.1)
+	while _debt >= STEP:  # 늘 같은 걸음으로 (프레임이 느려도 같은 휨)
+		_debt -= STEP
+		advance()
 	if _t >= time + STAY:
 		queue_free()
 		return
 	queue_redraw()
 
 
+## 한 걸음 (1/60초): 줄기마다 곧은 막대 자리로 당기며 따라가게 한다.
+func advance() -> void:
+	_t += STEP
+	for i in LENGTHS.size():
+		var ends := rod(i)
+		if _ropes.size() <= i:
+			var fresh := VerletRope.new()
+			fresh.gravity = Vector2.ZERO  # 넘어지는 빠르기는 tilt가 맡는다
+			fresh.damping = 0.93
+			fresh.reset(ends[0], ends[1], JOINTS)
+			_ropes.append(fresh)
+		var rope := _ropes[i]
+		rope.set_length(ends[0].distance_to(ends[1]))
+		rope.step(STEP, ends[0], ends[1])
+		for k in JOINTS:
+			var u := float(k) / (JOINTS - 1)
+			rope.points[k] = rope.points[k].lerp(ends[0].lerp(ends[1], u), lerpf(STIFF.x, STIFF.y, u))
+		if not _hit[i] and _t >= lands_at(i):
+			_hit[i] = true
+			for k in range(2, JOINTS):
+				rope.push(k, Vector2(0, -BOUNCE * float(k) / (JOINTS - 1)))
+			if Feedback.instance and i > 0:
+				Feedback.instance.play(&"e_heavy", 0.0, 1.5)
+
+
+## i번째 줄기가 닿는 때 (대장 것이 마지막).
+func lands_at(i: int) -> float:
+	return time - (0.0 if i == 0 else GAP * i)
+
+
+## 휘지 않은 막대의 밑·끝.
+func rod(i: int) -> PackedVector2Array:
+	var k := tilt(_t, lands_at(i))
+	var dir := aim.rotated(TURNS[i])
+	var way := 1.0 if dir.x >= 0.0 else -1.0
+	var slide := (18.0 + 34.0 * minf(_t / 0.18, 1.0)) * (0.3 if i == 0 else 1.0)  # 벤 선(오른쪽 위로 비스듬)을 따라 미끄러짐
+	var foot := base + Vector2((i - 1) * 30.0, 0.0) + Vector2(slide, -slide * 0.42) * way + Vector2(0, art_px * 0.3 * k)
+	return PackedVector2Array([foot, foot + tip(dir, LENGTHS[i], k)])
+
+
 func _draw() -> void:
 	var fade := clampf((time + STAY - _t) / 0.4, 0.0, 1.0)
 	for i in [1, 2, 0]:  # 대장 위 줄기를 맨 나중에
-		var secs := time - (0.0 if i == 0 else GAP * i)
-		var k := tilt(_t, secs)
-		var dir := aim.rotated(TURNS[i])
-		var slip := Vector2(1.0, -0.42) * (18.0 + 34.0 * minf(_t / 0.18, 1.0)) * (0.3 if i == 0 else 1.0)  # 벤 선을 따라 미끄러짐
-		var foot := base + Vector2((i - 1) * 30.0, 0.0) + slip * (1.0 if dir.x >= 0.0 else -1.0) * Vector2(1.0, 1.0 if dir.x < 0.0 else -1.0)
-		foot = foot.lerp(foot + Vector2(0, art_px * 0.3), k)  # 밑도 바닥으로 떨어진다
-		var over := clampf((_t - secs) / 0.14, 0.0, 1.0)
-		var end := foot + tip(dir, LENGTHS[i], k) + Vector2(0, -sin(over * PI) * 12.0)
-		_stem(foot, end, 17.0 if i == 0 else 14.0, i, fade)
+		if i < _ropes.size():
+			_stem(_ropes[i].points, 17.0 if i == 0 else 14.0, i, fade)
 	_slash()
 
 
@@ -94,24 +138,26 @@ func _slash() -> void:
 
 
 ## 대나무 한 줄기 (묵죽): 마디마다 끊어 그은 초록 획 + 먹 밑획 + 마디 먹 점, 끝 쪽에 잎 몇 획.
-func _stem(from: Vector2, to: Vector2, w: float, seed_i: int, f: float) -> void:
-	var len := from.distance_to(to)
-	var dir := (to - from) / maxf(len, 1.0)
-	var out := dir.orthogonal()
-	InkPaint.along(self, InkPaint.STREAK, from + Vector2(5, 9), to + Vector2(5, 9), w * 1.5, Color(0, 0, 0, 0.28 * f))
-	var n := 6
+func _stem(pts: PackedVector2Array, w: float, seed_i: int, f: float) -> void:
+	var n := pts.size() - 1
 	for i in n:
-		var a := from + dir * len * (float(i) / n)
-		var b := from + dir * len * (float(i + 1) / n - 0.012)
-		var thin := w * (1.0 - 0.5 * float(i) / n)
-		draw_set_transform(a, dir.angle(), Vector2.ONE)
+		InkPaint.along(self, InkPaint.STREAK, pts[i] + Vector2(5, 9), pts[i + 1] + Vector2(5, 9), w * 1.4, Color(0, 0, 0, 0.26 * f), 0.05)
+	for i in n:
+		var a := pts[i]
+		var b := pts[i + 1]
 		var l := a.distance_to(b)
-		draw_texture_rect(InkPaint.BAR_FILL, Rect2(0, -thin * 0.72, l, thin * 1.44), false, Color(INK, f))
-		draw_texture_rect(InkPaint.BAR_FILL, Rect2(1.5, -thin * 0.46, l - 3.0, thin * 0.86), false, Color(GREEN.lightened(0.06 * (i % 2)), f))
+		var thin := w * (1.0 - 0.5 * float(i) / n)
+		draw_set_transform(a, (b - a).angle(), Vector2.ONE)
+		draw_texture_rect(InkPaint.BAR_FILL, Rect2(0, -thin * 0.72, l * 0.985, thin * 1.44), false, Color(INK, f))
+		draw_texture_rect(InkPaint.BAR_FILL, Rect2(1.5, -thin * 0.46, l * 0.985 - 3.0, thin * 0.86), false, Color(GREEN.lightened(0.06 * (i % 2)), f))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		InkPaint.along(self, InkPaint.STROKE, b - out * thin * 0.95, b + out * thin * 0.95, 5.0, Color(INK, f))
+		var out := (b - a).orthogonal().normalized() * thin * 0.95
+		InkPaint.along(self, InkPaint.STROKE, b - out, b + out, 5.0, Color(INK, f))
 	for i in 5:  # 잎: 끝 쪽 마디에서 뻗는 짧은 획
-		var at := from + dir * len * (0.62 + 0.09 * i)
+		var u := (0.62 + 0.09 * i) * n
+		var k := mini(int(u), n - 1)
+		var dir := (pts[k + 1] - pts[k]).normalized()
+		var at := pts[k].lerp(pts[k + 1], u - k)
 		var side := 1.0 if (i + seed_i) % 2 == 0 else -1.0
 		var leaf := dir.rotated(side * (0.55 + 0.12 * i)) * (54.0 - 5.0 * i)
 		InkPaint.along(self, InkPaint.STROKE, at, at + leaf, 15.0, Color(INK, 0.9 * f))
