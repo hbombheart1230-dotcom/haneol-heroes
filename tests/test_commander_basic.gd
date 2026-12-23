@@ -322,7 +322,7 @@ func test_oshiwake_basic_row() -> void:
 	assert_int(s.kind).is_equal(EnemyAttackData.Kind.CONE)
 	assert_float(CommanderBasicData.walk_margin(s, 393.0, d.react)).is_between(0.10, 0.25)
 	assert_float(CommanderBasicData.walk_margin(s, SLOWEST, d.react)).is_between(0.10, 0.25)
-	assert_int(d.damage_at(2)).is_less(BigHitData.get_default().min_damage)  # 지옥 값까지
+	assert_int(d.damage_at(2)).is_less(BigHit.DATA.min_damage)  # 지옥 값까지
 	assert_int(d.frenzy_swings).is_equal(0)
 	var l := load("res://data/live3d/silla_relief_chief.tres") as Live3DHeroData
 	assert_bool(l != null and l.clip(String(s.live_anim)).has("strike_i")).is_true()
