@@ -25,8 +25,8 @@ msgid "뇌진격 · 혼절"
 msgstr "Thunderquake · Daze"
 
 #: data/upgrades/gwanggaeto.tres:description
-msgid "띄운 시간 +0.3초\n(뜨지 않는 큰 적은 기절 +0.3초)\n맞은 적이 2초간 받는 피해 +10%"
-msgstr "Airtime +0.3s\n(big enemies that stay down: stun +0.3s)\nHit enemies take +10% damage for 2s"
+msgid "띄운 시간 +0.3초\n(뜨지 않는 큰 적은 기절 +0.3초)\n맞은 적이 2초간 받는 피해 +15%"
+msgstr "Airtime +0.3s\n(big enemies that stay down: stun +0.3s)\nHit enemies take +15% damage for 2s"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "뇌진격 · 끌어모음"
@@ -297,8 +297,8 @@ msgid "풀벌레 · 오래 사는 벌레"
 msgstr "Insects · Long-Lived"
 
 #: data/upgrades/shin_saimdang.tres:description
-msgid "풀벌레가 한 입 더 문다\n(대장에게도, 1.5초 더 머문다)"
-msgstr "Insects bite once more\n(bosses too, stay 1.5s longer)"
+msgid "풀벌레가 두 입 더 문다\n(대장에게도, 1.5초 더 머문다)"
+msgstr "Insects bite twice more\n(bosses too, stay 1.5s longer)"
 
 #: data/upgrades/shin_saimdang.tres:title
 msgid "풀벌레 · 한 입 더"

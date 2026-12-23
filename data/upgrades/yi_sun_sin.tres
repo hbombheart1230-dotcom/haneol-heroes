@@ -148,7 +148,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"echo_ratio"
 op = 0
-value = 0.8
+value = 1.3
 
 [sub_resource type="Resource" id="Up_pado_long"]
 script = ExtResource("2_up")

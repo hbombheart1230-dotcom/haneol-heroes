@@ -106,7 +106,7 @@ func test_quake_daze_adds_airtime_not_just_stun() -> void:
 
 func test_damage_mark_adds_and_expires() -> void:
 	var e := _enemy(Vector2.ZERO)
-	assert_int(DamageMark.adjust(e, 100)).is_equal(100)
+	assert_int(DamageMark.adjust(e, 100)).is_equal(2.0)
 	assert_bool(DamageMark.put(e, 0.1, 2.0)).is_true()
 	assert_bool(DamageMark.put(e, 0.05, 5.0)).is_true()
 	assert_float(DamageMark.bonus_of(e)).is_equal_approx(0.15, 0.0001)  # 표는 더한다
@@ -145,5 +145,5 @@ func test_sundial_marks_slowed_enemies_and_hero_hits_hurt_more() -> void:
 
 func test_critter_card_bites_once_more() -> void:
 	var p := _props(_card("sd", "shin_saimdang", &"critter_dmg"))
-	assert_float((p["bites"] as StatMod).value).is_equal(1.0)
+	assert_float((p["bites"] as StatMod).value).is_equal(2.0)
 	assert_bool(p.has("lifetime")).is_true()

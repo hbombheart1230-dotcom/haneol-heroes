@@ -64,13 +64,13 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"bites"
 op = 0
-value = 1.0
+value = 2.0
 
 [sub_resource type="Resource" id="Up_critter_dmg"]
 script = ExtResource("2_up")
 id = &"critter_dmg"
 title = "풀벌레 · 오래 사는 벌레"
-description = "풀벌레가 한 입 더 문다
+description = "풀벌레가 두 입 더 문다
 (대장에게도, 1.5초 더 머문다)"
 icon = ExtResource("icon_critter_dmg")
 color = Color(0.85, 0.4, 0.55, 1)
