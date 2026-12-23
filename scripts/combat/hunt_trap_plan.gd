@@ -36,7 +36,7 @@ static func perch(boss: Vector2, hero: Vector2, traps: PackedVector2Array, d: Hu
 			var k := p.distance_to(boss) * 0.25 + maxf(p.y - hero.y, 0.0) * 0.35 + (d.perch - r) * 0.8  # 위쪽 먼저: 큰 몸이 영웅을 안 가림
 			k += maxf(absf(p.x - hero.x) - SIDE, 0.0)  # 세로 화면: 옆으로 멀면 잘린다
 			for t in traps:
-				k += maxf(d.lane - off_lane(t, hero, p), 0.0) * 2.0 + (200.0 if p.distance_to(t) < 90.0 else 0.0)
+				k += maxf(d.lane - off_lane(t, hero, p), 0.0) * 2.0 + maxf(d.boss_gap - p.distance_to(t), 0.0) * 1.5
 			if k < low:
 				low = k
 				best = p
