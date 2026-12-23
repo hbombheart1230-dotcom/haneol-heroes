@@ -78,7 +78,8 @@ static func grow(progress: RunProgress, build: RunBuild, row: Dictionary, way: S
 	for id in stacks:
 		var u := BossRush.find(h, StringName(id))
 		if u and (_is_major(h, u) or u.branch == &"" or (u.branch == way and not _is_reward(pool, u))):
-			base[id] = stacks[id]
+			base[id] = int(stacks[id])
+	_leave_room(pool, base, want.x, way)
 	BossRush.grow(progress, build, {"level": row.get("level", 1), "stacks": base})
 	while counts(h, {"stacks": progress.stacks}).x < want.x:
 		var u := _next(pool, build, progress.stacks, way)
@@ -104,6 +105,24 @@ static func by_hand(m: Node, row: Dictionary) -> void:
 	m.major_pending = n.y
 	m.break_picks = n.x + n.y
 	RunOffers.offer_next(m)
+
+
+## 표가 이미 이 갈래로 꽉 찼는데 갈래 변형이 없으면 (표를 잰 뒤 생긴 규칙 등), 가장 겹친 패 한 단계를 비워 그 변형이 들어갈 자리를 낸다.
+static func _leave_room(pool: UpgradePool, base: Dictionary, want: int, way: StringName) -> void:
+	var n := 0
+	var mine := 0
+	var top: Variant = null
+	for id in base:
+		for u in pool.upgrades:
+			if u and u.id == StringName(id):
+				n += int(base[id])
+				if u.branch == way:
+					mine += int(base[id])
+					if top == null or int(base[id]) > int(base[top]):
+						top = id
+	for br in pool.branches:
+		if br and br.id == way and br.reward and n >= want and mine > br.reward_at:
+			base[top] = int(base[top]) - 1
 
 
 static func _wear(progress: RunProgress, build: RunBuild, u: UpgradeDef) -> void:

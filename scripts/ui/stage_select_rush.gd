@@ -22,10 +22,10 @@ static func press() -> void:
 	Feedback.ui()
 
 
-## 바로 아래 단추 (켰을 때만): 기억한 패의 길. 누르면 잊는다 = 다음 싸움 전에 다시 고름.
+## 바로 위 단추 (켰을 때만, 톱니와 "대장 바로" 사이 — 아래는 첫 전장 패를 가린다): 기억한 패의 길. 누르면 잊는다 = 다음 싸움 전에 다시 고름.
 static func path_rect(vp: Vector2) -> Rect2:
 	var r := rect(vp)
-	return Rect2(r.position + Vector2(0, r.size.y + 10.0), r.size)
+	return Rect2(r.position.x, r.position.y - 62.0, r.size.x, 54.0)
 
 
 static func path_label(h: HeroData) -> String:
@@ -53,4 +53,4 @@ static func draw(c: CanvasItem, vp: Vector2, what: int, h: HeroData) -> void:
 	UiStyle.button(c, rect(vp), label(), 30, what == -5 or BossRush.armed)
 	if BossRush.armed:
 		var s := path_label(h)
-		UiStyle.button(c, path_rect(vp), s, UiStyle.fit_px(UiStyle.TITLE_FONT, s, 28, path_rect(vp).size.x - 24.0, 18), what == -7)
+		UiStyle.button(c, path_rect(vp), s, UiStyle.fit_px(UiStyle.TITLE_FONT, s, 26, path_rect(vp).size.x - 24.0, 18), what == -7)
