@@ -55,25 +55,24 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_bliz")
-width_px = 120.0
-radius_k = 0.8
+width_px = 200.0
+radius_k = 0.95
 sweep_k = 1.0
-tail_w = 0.85
-tip_w = 0.8
+tail_w = 0.55
+tip_w = 0.3
 tint = Color(0.9, 0.94, 0.97, 0.95)
-grow = 1.1
+grow = 1.2
 start_k = 0.0
 draw_on = 0.24
-hold = 0.3
-dry = 0.3
+hold = 0.6
+dry = 0.55
 thin_to = 0.8
-strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 1)
+strokes_by_tier = PackedInt32Array(1, 1, 2, 3, 4)
 echo_delay = 0.07
 echo_width_k = 0.6
 dust_tex = ExtResource("t_clump")
 dust_size = Vector2(34, 34)
-dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
-under_bodies = true
+dust_by_tier = PackedInt32Array(4, 4, 6, 7, 10)
 dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [sub_resource type="Resource" id="Hook"]
@@ -219,8 +218,26 @@ layers = Array[ExtResource("3_vfx")]([SubResource("LateInk"), SubResource("LateI
 delays = PackedFloat32Array(0.1, 0.4)
 sizes = PackedFloat32Array(1.0, 0.9)
 
-[sub_resource type="Resource" id="NoLate"]
+[sub_resource type="Resource" id="PushWhirl"]
+script = ExtResource("3_vfx")
+count = 0
+gold_ring = false
+decal = ExtResource("n_storm")
+decal_grow = 1.0
+decal_time = 0.8
+decal_fade_in = 0.05
+decal_spin = 0.8
+twist = 0.35
+glow = 0.0
+fit_exact = true
+fit_uncapped = true
+art_fill = 0.95
+
+[sub_resource type="Resource" id="PushStack"]
 script = ExtResource("4_stack")
+layers = Array[ExtResource("3_vfx")]([SubResource("PushWhirl")])
+delays = PackedFloat32Array(0.0)
+sizes = PackedFloat32Array(1.0)
 
 [sub_resource type="Resource" id="Trim"]
 script = ExtResource("5_trim")
@@ -249,15 +266,16 @@ ExtResource("o_wall"): 2.6
 ; 효과 볼륨 12-22: 친 뒤 바닥 자국 = 서리 갈라짐 (murongxi 원래 ground.png) — 부채 가운데
 late = SubResource("LateStack")
 late_k = 0.62
-late_moves = PackedStringArray("칼 휘두르기", "방패 성벽", "갈고리 당기기", "")
+late_moves = PackedStringArray("방패 성벽", "갈고리 당기기", "")
 ; 눈보라 고리(SHOCKWAVE)엔 안 깖: 영웅 몸을 4칸 덮음 (메인 12-22)
 ; 효과 볼륨 12-22 (칼 휘두르기 49%→): 부채 옆 칸 채우기 + 칼 휘두르기(V_spin)에 친 뒤 서리 갈라진 바닥 자국 (공용 ART_IF_SET)
-; 12-23 덩어리 손질 (칼 휘두르기·밀어내기, 갈다합 도끼와 같게): 옆 칸 초승달 넷(fan_fill)과 부채꼴 뒤 서리 자국을 빼고 초승달 한 장 + 둘레를 도는 획 하나, 둘 다 영웅 뒤. 판정 밖은 옅게.
+; 12-23 덩어리 손질 (칼 휘두르기·밀어내기, 갈다합 도끼와 같게): 옆 칸 초승달 넷(fan_fill)과 부채꼴 뒤 서리 자국을 빼고 초승달 한 장만, 영웅 뒤에. 판정 밖은 옅게.
 trim = SubResource("Trim")
-late_cone = SubResource("NoLate")
+late_cone = SubResource("PushStack")
 mark_cone = false
-; 획은 밀어내기(온 둘레 360°)에만: 뒤쪽도 맞는다는 것을 고른 굵기로 한 바퀴. 칼 휘두르기는 초승달만.
-no_stroke = PackedStringArray("칼 휘두르기")
+; 획(갈고리 띠)은 끝이 바늘처럼 가늘어 둘 다 뺌. 밀어내기는 온 둘레(360°)가 맞으니 눈 회오리 하나를 판정 원에 맞춰 깖 — 뒤쪽도 맞는다는 것이 보이게.
+no_stroke = PackedStringArray("칼 휘두르기", "read_push")
+late_cone_k = 1.0
 art_swap = {
 ExtResource("o_spin"): SubResource("V_spin"),
 ExtResource("o_storm"): SubResource("V_storm"),

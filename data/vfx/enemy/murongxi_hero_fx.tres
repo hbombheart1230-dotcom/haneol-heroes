@@ -40,7 +40,10 @@ piece_count = 0
 stack = SubResource("NoStack")
 flicker = 0.5
 twist = 0.35
-art_fill = 0.85
+; 여섯 장이던 무게를 한 장으로: 화면 상한 대신 판정에 맞춘 크기로 (밖은 trim이 옅게)
+art_fill = 0.78
+fit_exact = true
+fit_uncapped = true
 gold_ring = false
 
 [sub_resource type="Resource" id="V_charge"]
