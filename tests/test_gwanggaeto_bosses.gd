@@ -131,6 +131,7 @@ func test_silla_frame_has_no_flag_traps_and_its_own_calls() -> void:
 	assert_int(c.frenzy_mid_slot).is_equal(1)  # elite_group 1째 = 궁대장
 	assert_bool(BigHit.is_big(d.patterns[0])).is_false()  # ① 칼 베기는 작은 수
 	assert_bool(BigHit.is_big(d.patterns[1])).is_false()  # ② 징 울림 물결: 첫 울림은 피해 없이 밀기만 (기준 변경 12-23 사용자 "한 번 밀치고 … 내닫기로 피하게끔"), 피해는 이어지는 고리에서
+	assert_bool(BigHit.is_big(d.patterns[1].follow_up)).is_true()  # 고리가 큰 수 (밀려난 뒤 안 내닫으면 아프게, 메인 12-23)
 
 
 ## 징 울림 물결 (기준 변경 12-23, 사용자 "원형 고리 스킬은 광개토한테 너무 꿀이야. 한 번 밀치고 스킬 걸어 내닫기로 피하게끔"):
