@@ -37,6 +37,12 @@ enum Kind { TETHER, SWALLOW, WET }
 @export var spit_px: float = 260.0
 @export var spit_time: float = 0.3
 @export var spit_safe: float = 0.5
+## 떨어진 뒤 미끄러짐 (px, 초) · 날아가는 동안 몸 기울기(도)와 뜨는 높이(px, 그림만).
+@export var spit_slide: Vector2 = Vector2(30.0, 0.12)
+@export var spit_tilt: float = 20.0
+@export var spit_lift: float = 46.0
+## 손을 못 쓰게 붙드는 것을 매 틱 이만큼(초)씩 이어 간다: 붙들던 대장이 사라지면 이 뒤에 저절로 풀린다.
+@export var lock_keep: float = 0.06
 ## 대장 발에서 입까지 (px, 그림만 — 영웅은 대장 발밑에 붙들려 있다 거기서 뱉어진다).
 @export var mouth: Vector2 = Vector2(0, -60)
 ## 뱉은 뒤 대장 빈틈 (초, 이어지는 수가 없을 때만).

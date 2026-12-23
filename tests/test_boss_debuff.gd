@@ -311,7 +311,7 @@ func test_every_finger_press_counts_once() -> void:
 	c.player = rig.player
 	tc.skill_caster = c
 	var h := rig.player.hinder
-	h.lock(Vector2.ZERO)
+	h.lock(Vector2.ZERO, 0.06)
 	var n := h.struggles
 	assert_bool(tc._on_down(0, Vector2(200, 900), 1.0)).is_true()
 	assert_bool(tc._on_down(1, Vector2(500, 900), 1.1)).is_true()  # 엄지를 댄 채 다른 손가락으로
@@ -334,3 +334,24 @@ func test_breaking_free_stops_the_overlapping_cut() -> void:
 	assert_int(b.attack.state).is_equal(EnemyAttack.State.READY)
 	assert_object(b.attack.data).is_not_same(_chain().debuff.hell_follow)
 	assert_float(b._stun_left).is_greater(1.0)
+
+
+## 내닫거나 날아가던 중에 삼켜지면 거기서 끝난다: 뱉은 뒤 남은 내닫기·날기가 이어지지 않는다 (검토 12-23).
+func test_swallow_cuts_a_dash_and_a_knock() -> void:
+	var p := rig.player
+	for how in 2:
+		p.hinder.reset()
+		if how == 0:
+			assert_bool(p.request_dash(Vector2.RIGHT)).is_true()
+		else:
+			p.knock.start(HeroKnockData.Knock.FLY, Vector2.LEFT, HeroKnockData.new())
+		var b := rig.boss(WAKI)
+		var d := _swallow().debuff
+		BossSwallow.new().start(b, d, p, 0.8)
+		assert_bool(p.is_dashing()).is_false()
+		assert_bool(p.knock.active()).is_false()
+		assert_bool(p.hinder.locked()).is_true()
+		p.hinder.unlock()
+		p.move_input = Vector2.ZERO
+		assert_float(p.compute_velocity(DT).length()).is_less(1.0)  # 이어 달리지 않는다
+		b.free()

@@ -19,11 +19,13 @@ func start(e: Enemy, data: BossDebuffData, p: Player, secs: float) -> void:
 	in_at = now + d.gulp
 	until = now + secs
 	least_at = now + minf(d.least, secs)
-	p.hinder.blast.stop()
+	PlayerDash.cut(p)  # 내닫거나 날아가던 중이면 여기서 끝: 뱉은 뒤에 이어 달리거나 이어 날지 않게 (검토 12-23)
+	p.halt()
+	p.cc_guard.free_root()
 	_seen = p.hinder.struggles
 	_opens = e.attack == null or e.attack.data.follow_up == null
 	e.set_meta(BODY, [in_at, -INF])
-	p.hinder.lock((e.global_position - p.global_position) / maxf(d.gulp, 0.02))
+	p.hinder.lock((e.global_position - p.global_position) / maxf(d.gulp, 0.02), d.lock_keep)
 	var v := MetaRef.live(e, BossDebuff.VIEW) as BossSwallowView
 	if v:
 		v.gulp(p, d.gulp)
@@ -36,7 +38,7 @@ func inside() -> bool:
 
 func tick(e: Enemy, p: Player) -> bool:
 	var now := EnemyAttack.now_sec()
-	p.hinder.lock(Vector2.ZERO if inside() else (e.global_position - p.global_position) / maxf(in_at - now, 0.02))
+	p.hinder.lock(Vector2.ZERO if inside() else (e.global_position - p.global_position) / maxf(in_at - now, 0.02), d.lock_keep)
 	if p.hinder.struggles != _seen:  # 두드림: 들썩이며 빨리 뱉음
 		until = maxf(until - d.tap_cut * (p.hinder.struggles - _seen), least_at)
 		_seen = p.hinder.struggles
@@ -59,7 +61,7 @@ func clear(e: Enemy, p: Player) -> void:
 		p.grant_invulnerability(d.spit_time + d.spit_safe)
 		if not p.is_dead():
 			to = spit_dir(e, p, d.spit_px)
-			p.hinder.throw(to, d.spit_px, d.spit_time, 30.0, 0.12, Vector2(20.0, d.spit_time), 46.0)
+			p.hinder.throw(to, d.spit_px, d.spit_time, d.spit_slide.x, d.spit_slide.y, Vector2(d.spit_tilt, d.spit_time), d.spit_lift)
 			if d.spit_patch and e.difficulty_mode >= d.spit_patch_from and e.get_parent():
 				GroundPatch.lay(e.get_parent(), d.spit_patch, p.global_position + to * (d.spit_px + d.spit_patch.radius * 0.8), p, e)  # 떨어진 데가 장판 끝에 걸치게
 	var v := MetaRef.live(e, BossDebuff.VIEW) as BossSwallowView

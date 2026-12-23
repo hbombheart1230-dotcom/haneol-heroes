@@ -10,6 +10,7 @@
 [sub_resource type="Resource" id="Debris"]
 script = ExtResource("3_b")
 palette = ExtResource("pal")
+fire = false
 shards = 8
 sparks = 2
 shard_px = Vector2(8, 18)
@@ -37,8 +38,10 @@ at = Vector2(0.7, 0.62)
 script = ExtResource("1_f")
 palette = ExtResource("pal")
 thick = 0.86
-dark = 0.13
+dark = 0.06
 glow_k = 0.85
 powder_k = 0.9
+uneven = 0.7
+halo = 0.42
 debris = SubResource("Debris")
 piece = SubResource("Piece")

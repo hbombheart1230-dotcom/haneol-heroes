@@ -16,8 +16,10 @@ static func make(d: FlowPieceData, palette: FlowPaletteData, radius: float) -> F
 	var m := palette.material(SHADER)
 	m.set_shader_parameter("part_at", d.part_at)
 	m.set_shader_parameter("part_half", d.part_half)
+	m.set_shader_parameter("own_colour", 1.0 if d.own_colour else 0.0)
+	m.set_shader_parameter("gain", d.gain)
 	fx.material = m
-	fx.visible = false
+	fx.visible = d.wait <= 0.0
 	return fx
 
 
