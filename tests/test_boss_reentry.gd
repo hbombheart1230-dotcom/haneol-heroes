@@ -105,6 +105,11 @@ func test_after_combo_hops_back_glares_then_reenters() -> void:
 	BossFrameStep.stop(b)
 	b.attack.hold_left = 0.0
 	now = until + 0.01
+	b.attack.hold_left = 0.05  # 공격 쉼이 조금 남은 틱: 버리지 않고 다시 해 본다
+	BossReentry.tick(b)
+	assert_bool(BossReentry.active(b)).is_true()
+	b.attack.hold_left = 0.0
+	now += 0.02
 	BossReentry.tick(b)
 	assert_bool(BossReentry.active(b)).is_false()
 	assert_int(int(b.get_meta(BossReentry.ENTER_SKILL, 0)) + int(b.get_meta(BossReentry.ENTER_DASH, 0))).is_equal(1)  # 돌진·도약이나 내닫기로

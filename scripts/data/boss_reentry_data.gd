@@ -46,3 +46,5 @@ extends Resource
 @export var enter_slack: float = 40.0
 ## 제 기술이 없어 따라붙는 내닫기로 들어올 때 영웅과 남기는 거리 (px, 평소 stop_dist 220 대신 — 물러난 거리가 그보다 짧아서).
 @export var enter_dash_stop: float = 110.0
+## 노려봄이 끝난 틱에 들어오지 못하면 (공격 쉼이 조금 남음 등) 이만큼(초)은 틱마다 다시 해 본다.
+@export var enter_retry: float = 0.3

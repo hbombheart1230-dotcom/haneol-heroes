@@ -48,6 +48,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if _boss == null:
 		return
 	_count(bot)
+	_hop_watch(bot)
 	_t += 1.0 / 60.0
 	match _mode:
 		"wait":
@@ -104,3 +105,31 @@ func _report() -> void:
 	print("[grp-movie] %s ends at %.2fs: reentries %d (skill %d, dash %d) strikes %d trash_tells_in_big %d" % [_mode, _f / 60.0,
 		int(_boss.get_meta(&"boss_reentries", 0)) - _hops0, int(_boss.get_meta(&"boss_reentry_skill", 0)),
 		int(_boss.get_meta(&"boss_reentry_dash", 0)), (_boss.attack.strikes if _boss.attack else 0) - _strikes0, _trash_tells])
+
+
+## HH_HOP_CLIP=N: N번째(1부터) 빠짐을 본 뒤 HOP_TAIL초에 끝낸다 (영상 끝 5초 = 빠짐 1초 전 ~ 다시 들어와 침). 틱마다 기록.
+const HOP_TAIL := 3.8
+var _hop_seen := 0
+var _hop_quit := -1.0
+var _was_active := false
+
+
+func _hop_watch(bot: StageSim) -> void:
+	var want := int(OS.get_environment("HH_HOP_CLIP")) if OS.get_environment("HH_HOP_CLIP") != "" else 0
+	var active := _boss.has_meta(&"boss_reentry")
+	var dist := _boss.global_position.distance_to(bot.player.global_position)
+	if active and not _was_active:
+		_hop_seen += 1
+		print("[grp-movie] hop %d at %.2fs dist %.0f" % [_hop_seen, _f / 60.0, dist])
+		if want > 0 and _hop_seen == want:
+			_hop_quit = HOP_TAIL
+	elif _was_active and not active:
+		print("[grp-movie] enter at %.2fs dist %.0f hold %.2f skill %d dash %d state %d" % [_f / 60.0, dist, _boss.attack.hold_left,
+			int(_boss.get_meta(&"boss_reentry_skill", 0)), int(_boss.get_meta(&"boss_reentry_dash", 0)), _boss.attack.state])
+	_was_active = active
+	if _hop_quit >= 0.0:
+		_hop_quit -= 1.0 / 60.0
+		if _hop_quit < 0.0:
+			print("[grp-movie] clip ends at %.2fs strikes %d" % [_f / 60.0, _boss.attack.strikes])
+			BossSim.reset_globals()
+			quit()

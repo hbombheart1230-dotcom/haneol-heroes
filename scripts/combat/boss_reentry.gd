@@ -149,10 +149,12 @@ static func _advance(e: Enemy, d: BossReentryData, now: float) -> void:
 	if gone:  # 무력화·필살·외침이 끼어듦: 그만둔다 (다시 들어오기 없음)
 		_end(e, now)
 		return
-	if now < float((e.get_meta(META) as Dictionary)["until"]):
+	var until := float((e.get_meta(META) as Dictionary)["until"])
+	if now < until:
 		return
-	_end(e, now)
-	enter(e, d)
+	# 다시 들어오기: 그 틱에 못 하면 (공격 쉼이 조금 남음 등) enter_retry초까지 다시 해 본다
+	if enter(e, d) or now >= until + d.enter_retry:
+		_end(e, now)
 
 
 static func _end(e: Enemy, now: float) -> void:
@@ -161,19 +163,28 @@ static func _end(e: Enemy, now: float) -> void:
 
 
 ## 다시 들어오기: 제 돌진·도약 가운데 닿는 것을 끼우고 (예고 그대로), 없으면 따라붙는 내닫기를 바로.
-static func enter(e: Enemy, d: BossReentryData) -> void:
+## 들어오는 길을 잡았으면 (또는 영웅이 이미 코앞이라 들어올 것이 없으면) true.
+static func enter(e: Enemy, d: BossReentryData) -> bool:
 	var a := e.attack
 	var p := MetaRef.valid(e.target) as Player
-	if a == null or p == null or a.state != EnemyAttack.State.READY or a.is_chaining():
-		return
+	if a == null or p == null:
+		return true
+	if a.state != EnemyAttack.State.READY or a.is_chaining():
+		return a.state != EnemyAttack.State.READY  # 이미 무언가 치기 시작함 = 끝
+	if a.hold_left > 0.0:
+		return false
 	var pick := entry_of(a.patterns, p.global_position.distance_to(e.global_position), d,
 		FightSense.roll(e._seed_id(), int(e.get_meta(COUNT, 0)) * 3), BossBigBeat.of(e))
 	if pick and (a.data == pick or AttackSwap.to(a, pick)):
 		e.set_meta(ENTER_SKILL, int(e.get_meta(ENTER_SKILL, 0)) + 1)
-		return
+		return true
 	var c := MetaRef.live(e, BossChaseDash.META) as BossChaseDash
-	if c and c.go_now(d.enter_dash_stop):
+	if c == null:
+		return true
+	if c.go_now(d.enter_dash_stop):
 		e.set_meta(ENTER_DASH, int(e.get_meta(ENTER_DASH, 0)) + 1)
+		return true
+	return p.global_position.distance_to(e.global_position) <= d.enter_dash_stop + c.data.min_dist  # 영웅이 따라와 코앞: 들어올 것 없음
 
 
 ## 들어올 기술 고르기 (순수): 목록에서 돌진·찌르기 종류나 도약이고, 닿는 거리가 (dist - enter_slack) 이상이며, 필살 사슬이 아닌 것 가운데 k(0~1)번째.
