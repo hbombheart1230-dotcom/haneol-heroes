@@ -206,17 +206,24 @@ property = &"slow_time"
 op = 0
 value = 0.5
 
+[sub_resource type="Resource" id="Mod_sundial_long_1"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"expose_steady"
+op = 0
+value = 0.05
+
 [sub_resource type="Resource" id="Up_sundial_long"]
 script = ExtResource("2_up")
 id = &"sundial_long"
 title = "해시계 · 긴 그림자"
-description = "느려짐 +0.5초"
+description = "느려짐 +0.5초\n느려진 내내 받는 피해 +5%"
 icon = ExtResource("icon_sundial_long")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 2
 weight = 1.0
 branch = &"letter"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_long_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_long_0"), SubResource("Mod_sundial_long_1")])
 
 [sub_resource type="Resource" id="Mod_sundial_dmg_v0"]
 script = ExtResource("3_mod")
@@ -225,17 +232,24 @@ property = &"freeze_time"
 op = 0
 value = 0.25
 
+[sub_resource type="Resource" id="Mod_sundial_dmg_v1"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"expose_bonus"
+op = 0
+value = 0.1
+
 [sub_resource type="Resource" id="Up_sundial_dmg"]
 script = ExtResource("2_up")
 id = &"sundial_dmg"
 title = "해시계 · 짧은 멈춤"
-description = "느려진 적이 잠깐 멈춘다"
+description = "느려진 적이 잠깐 멈추고\n멈춘 동안 받는 피해 +10%\n(멈추지 않는 큰 적은 느려진 동안)"
 icon = ExtResource("icon_sundial_dmg")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 3
 weight = 1.0
 branch = &"letter"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_dmg_v0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_dmg_v0"), SubResource("Mod_sundial_dmg_v1")])
 
 [sub_resource type="Resource" id="Mod_vitality_v0"]
 script = ExtResource("3_mod")

@@ -16,6 +16,10 @@ extends SkillDef
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
+## 12-23 헛패 고침 (느려짐·멈춤만으로는 피해가 안 늘었다): 느려진 적이 받는 영웅 기술 피해 늘림 (DamageMark).
+## 짧은 멈춤 = expose_bonus: 멈춘 동안 (멈추지 않는 큰 적은 느려진 동안) 세게. 긴 그림자 = expose_steady: 느려진 내내 약하게.
+@export var expose_bonus: float = 0.0
+@export var expose_steady: float = 0.0
 @export_group("숏폼 연출 (사용자 2026-12-05 해시계 A+C, 그림·소리만)")
 ## A: 눈금마다 떠오르는 글자 (차례대로, 비면 끔 — 게임 붓 글꼴에 한자가 없어 한글 읽기로, 검토), 판 반경 대비 자리, 색·크기·남는 시간 배율.
 @export var zodiac: String = ""
@@ -52,6 +56,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		en.slow(slow_factor, slow_time)
 		if freeze_time > 0.0:
 			en.stun(freeze_time)
+		DamageMark.put(en, expose_bonus, en._stun_left if freeze_time > 0.0 and en._stun_left > 0.0 else slow_time)
+		DamageMark.put(en, expose_steady, slow_time)
 		targets.append(en)
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	if pulse_ripple:

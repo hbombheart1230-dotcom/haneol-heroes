@@ -25,8 +25,8 @@ msgid "뇌진격 · 혼절"
 msgstr "Thunderquake · Daze"
 
 #: data/upgrades/gwanggaeto.tres:description
-msgid "기절 +0.3초"
-msgstr "Stun +0.3s"
+msgid "띄운 시간 +0.3초\n(뜨지 않는 큰 적은 기절 +0.3초)"
+msgstr "Airtime +0.3s\n(big enemies that stay down: stun +0.3s)"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "뇌진격 · 끌어모음"
@@ -221,16 +221,16 @@ msgid "해시계 · 긴 그림자"
 msgstr "Sundial · Long Shadow"
 
 #: data/upgrades/sejong.tres:description
-msgid "느려짐 +0.5초"
-msgstr "Slow +0.5s"
+msgid "느려짐 +0.5초\n느려진 내내 받는 피해 +5%"
+msgstr "Slow +0.5s\nTakes +5% damage while slowed"
 
 #: data/upgrades/sejong.tres:title
 msgid "해시계 · 짧은 멈춤"
 msgstr "Sundial · Brief Halt"
 
 #: data/upgrades/sejong.tres:description
-msgid "느려진 적이 잠깐 멈춘다"
-msgstr "Slowed enemies freeze briefly"
+msgid "느려진 적이 잠깐 멈추고\n멈춘 동안 받는 피해 +10%\n(멈추지 않는 큰 적은 느려진 동안)"
+msgstr "Slowed enemies freeze briefly\nand take +10% damage while frozen\n(big enemies that do not freeze: while slowed)"
 
 #: data/upgrades/sejong.tres:title
 msgid "문자탄 · 빠른 글자"
@@ -297,8 +297,8 @@ msgid "풀벌레 · 오래 사는 벌레"
 msgstr "Insects · Long-Lived"
 
 #: data/upgrades/shin_saimdang.tres:description
-msgid "풀벌레가 1.5초 더 머문다"
-msgstr "Insects stay 1.5s longer"
+msgid "풀벌레가 한 입 더 문다\n(대장에게도, 1.5초 더 머문다)"
+msgstr "Insects bite once more\n(bosses too, stay 1.5s longer)"
 
 #: data/upgrades/shin_saimdang.tres:title
 msgid "풀벌레 · 한 입 더"
@@ -449,8 +449,8 @@ msgid "파도격 · 긴 물길"
 msgstr "Tide Strike · Long Current"
 
 #: data/upgrades/yi_sun_sin.tres:description
-msgid "길이 +25%, 폭 +15%"
-msgstr "Length +25%, width +15%"
+msgid "길이 +10%, 폭 +15%\n지나간 길을 곧 한 번 더 약하게 벤다"
+msgstr "Length +10%, width +15%\nCuts the path again soon, lightly"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "칼바람 · 넓은 바람"

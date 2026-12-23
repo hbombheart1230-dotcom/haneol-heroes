@@ -6,6 +6,8 @@ extends SkillDef
 @export var radius: float = 180.0
 @export var damage: int = 30
 @export var stun_time: float = 0.5
+## 띄운 시간 덤(초, 12-23 '혼절' 고침): 띄운 졸병이 이만큼 더 뜬다 (기절은 공중이 대신해 졸병에겐 안 먹혔다). 큰 적은 안 떠서 stun_time이 그대로 먹는다.
+@export var air_extra_time: float = 0.0
 ## 우두머리에게는 기절을 이만큼만 (1 = 그대로). 광개토는 4타 마무리·반격마다 기절을 다시 걸어, 공격 속도 패가 겹치면
 ## 우두머리가 싸움의 절반을 휘청였다 (0.4.5 우두머리 균형 seeds6, 37~52%). 잡몹·정예 기절은 그대로.
 @export var boss_stun_mult: float = 1.0
@@ -156,7 +158,16 @@ func _move(en: Enemy, center: Vector2) -> void:
 			ComboSteps.pull_in(en, center, pull_px, pull_stop_px, pull_time)
 	else:
 		ComboSteps.push_out(en, center, launch_px, knockback)
-	AirJuggle.launch(en, air_launch_px)  # 띄워서 패기: 끌려 모인 잡몹이 땅 충격에 곧장 위로 (기절 대신 공중, 끌림은 멈춤)
+	AirJuggle.launch(en, air_px())  # 띄워서 패기: 끌려 모인 잡몹이 땅 충격에 곧장 위로 (기절 대신 공중, 끌림은 멈춤)
+
+
+## 띄우는 높이(px): 덤 시간만큼 더 오래 뜨게 (공중 시간 = 2 × √(2h/g) → h = g × (t0 + 덤)² / 8).
+func air_px() -> float:
+	if air_extra_time <= 0.0 or air_launch_px <= 0.0:
+		return air_launch_px
+	var g := AirJuggleData.get_default().gravity()
+	var t0 := 2.0 * sqrt(2.0 * air_launch_px / g)
+	return g * pow(t0 + air_extra_time, 2.0) / 8.0
 
 
 ## 끌어모음: 맞는 원 바깥 gather_px 안의 산 적 (맞은 적 빼고)을 피해 없이 당긴다.
