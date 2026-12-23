@@ -229,6 +229,19 @@ func _enter(dir: String, i: int) -> void:
 		main = current_scene if current_scene else main
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(dir.path_join("enter_3_run.png"))
+	if OS.get_cmdline_user_args().size() > 3 and OS.get_cmdline_user_args()[3] == "result":  # 가만히 서서 쓰러질 때까지 (패는 첫 장) → 진짜 결과 화면
+		var n := 0
+		while n < 20000 and (main.state.is_playing() or main.is_choosing()):
+			n += 1
+			await process_frame
+			main = current_scene if current_scene else main
+			if main.is_choosing():
+				main.seal_choice.pick(0)
+		for k in 240:  # 쓰러지는 연출 뒤 결과 판
+			await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(dir.path_join("enter_4_result_%s.png" % (d.id if d else &"x")))
+		out.append("result after %d frames elapsed %.0f" % [n, main.state.elapsed])
 	var st: StageTheme = main.run_config.stage if main.get("run_config") else null
 	out.append("after: list_visible %s side_mode %s stage %s playing %s enemies %d" % [main.stage_select.visible, SideMode.of(main),
 		st.id if st else &"?", main.state.is_playing(), main.get_tree().get_nodes_in_group(Enemy.GROUP).size()])
