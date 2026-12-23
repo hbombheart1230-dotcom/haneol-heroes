@@ -50,6 +50,11 @@ static func teardown() -> void:
 	_bars.clear()
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
+	GameTime.reset_all()  # 끌기·묶기의 멈춤(BossPresence.on_control, 0.05배)을 여기서 푼다: 남기면 엔진의 물리 틀 길이가 느린 채 다음 스위트로 넘어간다 (12-24)
+	var tree := Engine.get_main_loop() as SceneTree
+	for n in tree.root.get_children():  # 위 띠 글 층: 게임에선 장면과 함께 지워지지만 시험엔 장면이 없어 뿌리에 남는다
+		if n is CanvasLayer and n.get_child_count() > 0 and n.get_child(0) is BigBeatCueView:
+			n.free()
 
 
 func boss(d: EnemyData = BOSS) -> Enemy:
