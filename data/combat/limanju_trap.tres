@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="HuntTrapData" format=3]
 
-; 이만주 '제 덫에 걸리게' (12-23): 값은 기본대로 (docs/design/limanju_trap_answer.md).
+; 이만주 '덫으로 꾀어 내닫아 피하기' (12-23): 값은 기본대로 (docs/design/limanju_trap_answer.md).
 [ext_resource type="Script" path="res://scripts/data/hunt_trap_data.gd" id="1_ht"]
 
 [resource]

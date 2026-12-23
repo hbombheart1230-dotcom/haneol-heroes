@@ -38,16 +38,6 @@ static func frost(b: BrushRibbons, at: Vector2, r: float, d: HuntTrapData, grow:
 		b.ribbon(PackedVector2Array([at + way * r * 0.2, at + (way * 0.6 + bend) * long, at + way * long]), PackedFloat32Array([9.0, 6.0, 0.0]), _tint(3, Color(d.steel.lerp(d.frost, 0.55), 0.5 * fade)))
 
 
-## 가짜 눈더미: 이빨 없는 둥근 둔덕.
-static func mound(b: BrushRibbons, at: Vector2, r: float, d: HuntTrapData, fade: float) -> void:
-	for lay: Array in [[1.0, 0.0, 26.0, d.steel.lerp(d.frost, 0.45)], [0.72, -12.0, 24.0, d.steel.lerp(d.frost, 0.75)], [0.42, -24.0, 20.0, d.frost]]:
-		var pts := PackedVector2Array()
-		for i in 9:
-			var a := PI * i / 8.0
-			pts.append(at + Vector2(-cos(a) * r * float(lay[0]), float(lay[1]) + 10.0 - sin(a) * r * 0.3))
-		b.ribbon(pts, PackedFloat32Array([6.0, 16.0, float(lay[2]), float(lay[2]), float(lay[2]), float(lay[2]), float(lay[2]), 16.0, 4.0]), _tint(9, Color(lay[3], 0.95 * fade)))
-
-
 ## 다물리는 움직임: 닫히기 시작한 뒤 t초의 벌어진 정도 (콱 닫히고 조금 튀었다 멎는다).
 static func snap(t: float) -> float:
 	if t <= 0.0:

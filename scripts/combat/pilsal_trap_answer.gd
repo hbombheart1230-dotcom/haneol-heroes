@@ -1,9 +1,10 @@
 class_name PilsalTrapAnswer
 extends RefCounted
-## 필살 답 TRAP (이만주 '제 덫에 걸리게', 12-23 사용자 "이만주를 좀 바꿔줘 개성있게"): 이만주가 물러나 영웅을 노리다 덮치기를 leaps번.
-## 영웅이 열린 덫을 저와 이만주 사이에 두고 서 있으면 (HuntTrapPlan.blocks, stand초 이어) 덮치다 제 덫을 밟고 고꾸라져 기꺾.
-## 아니면 굳은 자리에 떨어진다 (비켜서면 안 맞음). 다 놓치면 창이 끝나고 마지막 사냥 도약이 반드시 맞는다. 난수 없음. 그림은 PilsalTrapView.
-## 봇·도구는 stand_spot()과 leap_at만 읽는다.
+## 필살 답 TRAP (이만주 '덫으로 꾀어 내닫아 피하기', 사용자 12-23): 이만주가 물러나 영웅을 노리다 덮치기를 leaps번. 뛸 때 자리가 굳는다.
+## 영웅이 벌어진 덫 곁에 arm초 서 있으면 덫이 밝아지고, 밝은 채 뛰어들게 한 뒤 내달아 빠지면 이만주가 그 덫을 밟고 고꾸라져 기꺾.
+## 못 빠지면 맞고 덫도 안 물린다. 덫 없는 데로 꾀면 그냥 피한 것. 다 놓치면 창이 끝나고 마지막 사냥 도약이 반드시 맞는다.
+## 어려움부터는 뛰기 전에 몸만 움찔 내민다 (붉은 원·'지금!' 없음). 난수 없음. 그림은 PilsalTrapView.
+## 봇·도구는 lure_spot() · escape() · leaping() · leap_at만 읽는다.
 
 const META := &"pilsal_trap"
 enum Step { HOP, AIM, LEAP, REST, CAUGHT }
@@ -11,20 +12,20 @@ enum Step { HOP, AIM, LEAP, REST, CAUGHT }
 var boss: Enemy
 var data: PilsalAnswerData
 var d: HuntTrapData
-var traps: Array[Dictionary] = []  # {at, fake, shut (다시 열리는 때)}
+var traps: Array[Dictionary] = []  # {at, fake}
 var step := Step.HOP
 var from := Vector2.ZERO  # 이번 걸음의 처음 자리
-var home := Vector2.ZERO  # 노리는 자리 · 떨어질 자리
+var home := Vector2.ZERO  # 노리는 자리
 var t0 := 0.0
 var t1 := 0.0
 var leap_at := INF
 var aim_to := Vector2.ZERO  # 굳은 자리
-var locked := false
-var hid := -1
-var hid_for := 0.0
-var caught := -1
+var near := -1  # 영웅 곁의 덫
+var near_for := 0.0
+var armed := -1  # 뛰는 순간 밝았던 덫
+var feint_at := INF
 var tries := 0
-var extra := false  # 지옥의 잇따른 도약
+var bitten := false
 var won := false
 var last := 0.0
 var view: PilsalTrapView
@@ -36,8 +37,8 @@ static func of(e: Enemy) -> PilsalTrapAnswer:
 
 ## 셋을 다 놓칠 때까지 걸리는 시간 (초).
 static func longest(d: HuntTrapData, mode: int) -> float:
-	var one := d.hop_time + d.leap_time + d.rest + d.stand + float(HuntTrapData.at(d.again, mode)) + (d.leap_time + d.rest if float(HuntTrapData.at(d.again, mode)) > 0.0 else 0.0)
-	return one * d.leaps + float(HuntTrapData.at(d.first_aim, mode)) + float(HuntTrapData.at(d.aim, mode)) * (d.leaps - 1)
+	var feints := maxi(d.leaps - int(HuntTrapData.at(d.feint_from, mode)), 0)
+	return (d.hop_time + d.leap_time + d.rest) * d.leaps + float(HuntTrapData.at(d.first_aim, mode)) + float(HuntTrapData.at(d.aim, mode)) * (d.leaps - 1) + d.feint_time * feints
 
 
 static func start(e: Enemy, a: PilsalAnswerData) -> void:
@@ -53,51 +54,58 @@ static func start(e: Enemy, a: PilsalAnswerData) -> void:
 	var fakes := int(HuntTrapData.at(run.d.fakes, e.difficulty_mode))
 	var spots := HuntTrapPlan.place(run.home, hero, run.d.count, run.d, r, s)
 	for i in spots.size():
-		run.traps.append({"at": spots[i], "fake": i > 0 and i >= spots.size() - fakes, "shut": 0.0})  # 첫째는 늘 진짜
+		run.traps.append({"at": spots[i], "fake": i > 0 and i >= spots.size() - fakes})  # 첫째는 늘 진짜
 	var now := EnemyAttack.now_sec()
 	run.last = now
 	run._begin(Step.HOP, run.d.hop_time)
 	run.view = PilsalTrapView.make(run)
 	e.set_meta(META, run)
-	e.set_meta(BossPilsalAnswer.UNTIL, now + longest(run.d, e.difficulty_mode) + 2.0)
-	e.remove_meta(PilsalRange.RANGE_FOR)  # 마지막 도약의 범위는 셋을 다 놓친 뒤에 (노리는 획과 겹치지 않게)
-	BossPilsalAnswer.hold_back(e, longest(run.d, e.difficulty_mode) + 2.0)
+	var most := longest(run.d, e.difficulty_mode) + 2.0
+	e.set_meta(BossPilsalAnswer.UNTIL, now + most)
+	e.remove_meta(PilsalRange.RANGE_FOR)  # 마지막 도약의 범위는 셋을 다 놓친 뒤에 (덮칠 자리와 겹치지 않게)
+	BossPilsalAnswer.hold_back(e, most)
 
 
 func mode() -> int:
 	return boss.difficulty_mode
 
 
-func open(i: int) -> bool:
-	return not traps[i]["fake"] and EnemyAttack.now_sec() >= float(traps[i]["shut"])
-
-
+## 벌어진 진짜 덫 자리.
 func live() -> PackedVector2Array:
 	var out := PackedVector2Array()
-	for i in traps.size():
-		if open(i):
-			out.append(traps[i]["at"])
+	for t in traps:
+		if not t["fake"]:
+			out.append(t["at"])
 	return out
 
 
-## 지금 가서 서면 되는 자리 (가장 가까운 열린 진짜 덫 뒤). 없으면 영웅 자리.
-func stand_spot(hero: Vector2) -> Vector2:
-	var p := MetaRef.valid(boss.target) as Player
-	if hid >= 0 or p == null:
-		return hero
-	var s := PilsalPushPlan.space_of(boss, p)
-	var r := BossPilsalAnswer.view_rect()
+## 지금 밝은 덫 (-1 = 없음).
+func lit() -> int:
+	return armed if step == Step.LEAP or step == Step.CAUGHT else (near if near_for >= d.arm else -1)
+
+
+func leaping() -> bool:
+	return step == Step.LEAP
+
+
+## 꾀러 갈 자리: 가장 가까운 진짜 덫.
+func lure_spot(hero: Vector2) -> Vector2:
 	var best := hero
 	var low := INF
 	for at in live():
-		var w := HuntTrapPlan.walk(home, hero, at, d, r, s)
-		if w < low:
-			low = w
-			best = HuntTrapPlan.stand_at(home, at, d)
+		if hero.distance_to(at) < low:
+			low = hero.distance_to(at)
+			best = at
 	return best
 
 
-## 노림이 찬 몫 0~1 (그림: 획이 자란다).
+## 내달아 빠질 쪽.
+func escape(hero: Vector2) -> Vector2:
+	var p := MetaRef.valid(boss.target) as Player
+	return HuntTrapPlan.escape(hero, boss.global_position, d.leap_r + 60.0, BossPilsalAnswer.view_rect(), PilsalPushPlan.space_of(boss, p)) if p else Vector2.DOWN
+
+
+## 이번 걸음이 찬 몫 0~1.
 func share() -> float:
 	return clampf((EnemyAttack.now_sec() - t0) / maxf(t1 - t0, 0.01), 0.0, 1.0)
 
@@ -116,144 +124,135 @@ func tick() -> void:
 	last = now
 	if p == null:
 		return
-	_step_on(p, now)
 	match step:
 		Step.HOP:
-			_fly(home, d.lift * 0.6)
+			_fly(home, d.lift * 0.5, false)
 			if now >= t1:
-				_land(false)
-				_begin(Step.AIM, float(HuntTrapData.at(d.first_aim if tries == 0 else d.aim, mode())))
-				leap_at = t1
-				hid_for = 0.0
-				EnemySprite.show_pose(boss, &"l_leap", 0.2)
+				_down()
+				_aim_begin(p)
 		Step.AIM:
-			boss.global_position = home
-			_aim(p, now, dt)
+			_stand(p, dt)
+			boss.global_position = home + _lunge(p, now)
+			if now >= leap_at:
+				_leap(p)
 		Step.LEAP:
-			var to: Vector2 = traps[caught]["at"] if caught >= 0 else aim_to
-			_fly(to, d.lift * (0.55 if caught >= 0 else 1.0))
+			_fly(traps[armed]["at"] if armed >= 0 else aim_to, d.lift, true)
 			if now >= t1:
-				_land(true)
-				if caught >= 0:
-					_bite(p)
-				else:
-					_miss(p)
+				_down()
+				_land(p)
 		Step.REST:
 			if now < t1:
-				return
-			if extra:
-				_lock(p.global_position, float(HuntTrapData.at(d.again, mode())))
 				return
 			if tries >= d.leaps:
 				boss.set_meta(BossPilsalAnswer.UNTIL, now)  # 다 놓쳤다: 마지막 사냥 도약으로
 				boss.attack.hold_left = 0.2  # 남겨 둔 쉼을 거둔다
 				return
-			var s := PilsalPushPlan.space_of(boss, p)
-			home = HuntTrapPlan.perch(boss.global_position, p.global_position, live(), d, BossPilsalAnswer.view_rect(), s)
+			home = HuntTrapPlan.perch(boss.global_position, p.global_position, live(), d, BossPilsalAnswer.view_rect(), PilsalPushPlan.space_of(boss, p))
 			_begin(Step.HOP, d.hop_time)
 		Step.CAUGHT:
 			if now >= t1:
 				won = true
 
 
-## 노림: 덫이 가려 주면 그대로 두고, 아니면 끝 lock초에 자리가 굳는다.
-func _aim(p: Player, now: float, dt: float) -> void:
-	if locked:
-		if now >= leap_at:
-			_begin(Step.LEAP, d.leap_time)
-			EnemySprite.show_pose(boss, &"slam", d.leap_time + 0.2)
-		return
-	var was := hid
-	hid = -1
+func _aim_begin(p: Player) -> void:
+	var secs := float(HuntTrapData.at(d.first_aim if tries == 0 else d.aim, mode()))
+	feint_at = INF
+	if tries >= int(HuntTrapData.at(d.feint_from, mode())):
+		feint_at = EnemyAttack.now_sec() + secs
+		secs += d.feint_time
+	_begin(Step.AIM, secs)
+	leap_at = t1
+	near = -1
+	near_for = 0.0
+	armed = -1
+	if p.dash.charges < 1:  # 빠질 내닫기 한 칸은 늘 있게
+		p.dash.charges = 1
+
+
+## 덫 곁에 서 있나 (이어서 센다).
+func _stand(p: Player, dt: float) -> void:
+	var was := near
+	near = -1
 	for i in traps.size():
-		if open(i) and HuntTrapPlan.blocks(home, p.global_position, traps[i]["at"], d):
-			hid = i
-			break
-	hid_for = hid_for + dt if hid >= 0 and hid == was else 0.0
-	if hid >= 0:
-		if now >= leap_at and hid_for >= d.stand:  # 덫을 사이에 두고 서 있다: 제 덫으로
-			caught = hid
-			p.grant_invulnerability(d.leap_time + d.fall)
-			_begin(Step.LEAP, d.leap_time)
-			EnemySprite.show_pose(boss, &"slam", d.leap_time + 0.1)
-			if Feedback.instance:
-				Feedback.instance.play(&"e_swing", 0.0, 0.8)
-	elif now >= leap_at - d.lock:
-		_lock(p.global_position, d.lock)
+		if not traps[i]["fake"] and p.global_position.distance_to(traps[i]["at"]) <= d.lure:
+			near = i
+	near_for = near_for + dt if near >= 0 and near == was else 0.0
 
 
-func _lock(at: Vector2, secs: float) -> void:
+## 움찔: 몸만 영웅 쪽으로 내밀었다 거둔다.
+func _lunge(p: Player, now: float) -> Vector2:
+	var k := (now - feint_at) / (d.feint_time * 0.6)
+	if k < 0.0 or k >= 1.0:
+		boss.remove_meta(PilsalHop.LIFT)
+		return Vector2.ZERO
+	if k < 0.12 and Feedback.instance and not boss.has_meta(PilsalHop.LIFT):
+		Feedback.instance.play(&"e_swing", 0.0, 1.3)
+		EnemySprite.show_pose(boss, &"l_leap", d.feint_time * 0.6)
+	boss.set_meta(PilsalHop.LIFT, 26.0 * sin(PI * k))
+	return (p.global_position - home).normalized() * d.feint_px * sin(PI * k)
+
+
+## 뛴다: 자리가 굳고, 그때 밝은 덫이 이빨을 기다린다.
+func _leap(p: Player) -> void:
+	armed = near if near_for >= d.arm else -1
 	var sp := boss.get_parent() as EnemySpawner
-	aim_to = WalkArea.clamp_point(sp.walk_area, at) if sp and sp.walk_area.size() >= 3 else at
-	locked = true
-	hid = -1
-	home = boss.global_position
-	if step != Step.AIM:
-		_begin(Step.AIM, secs)
-	leap_at = EnemyAttack.now_sec() + secs
+	aim_to = WalkArea.clamp_point(sp.walk_area, p.global_position) if sp and sp.walk_area.size() >= 3 else p.global_position
+	_begin(Step.LEAP, d.leap_time)
+	EnemySprite.show_pose(boss, &"slam", d.leap_time + 0.15)
+	if is_instance_valid(view):
+		view.go()
+	BigBeatCueView.stagger(boss, "지금!", 0.5, 110, 0.2)
 	if Feedback.instance:
-		Feedback.instance.play(&"gugak_buk", 0.0, 1.2)
+		Feedback.instance.play(&"gugak_buk", 0.0, 1.25)
 
 
-func _fly(to: Vector2, high: float) -> void:
+func _fly(to: Vector2, high: float, hard: bool) -> void:
 	var k := share()
-	boss.global_position = from.lerp(to, k * k * (3.0 - 2.0 * k) if step == Step.HOP else pow(k, 1.4))
+	boss.global_position = from.lerp(to, pow(k, 1.3) if hard else k * k * (3.0 - 2.0 * k))
 	boss.set_meta(PilsalHop.LIFT, PilsalHop.height(k, high))
 
 
-func _land(hard: bool) -> void:
+func _down() -> void:
 	boss.remove_meta(PilsalHop.LIFT)
-	locked = false
-	if hard and is_instance_valid(view):
-		view.landed(from, boss.global_position)
-	if hard and Feedback.instance:
-		Feedback.instance.play(&"e_heavy", 0.0, 0.8)
-		Feedback.instance.add_trauma(0.35)
 
 
-## 헛디뎠다: 떨어진 자리에 남아 있으면 다친다.
-func _miss(p: Player) -> void:
-	if p.global_position.distance_to(aim_to) <= d.leap_r and not p.is_dashing():
+## 떨어졌다: 영웅이 아직 그 안이면 맞고, 빠졌고 덫이 밝았으면 물린다.
+func _land(p: Player) -> void:
+	var fb := Feedback.instance
+	if fb:
+		fb.play(&"e_heavy", 0.0, 0.8)
+		fb.add_trauma(0.4)
+	var hit := p.global_position.distance_to(aim_to) <= d.leap_r and not p.is_dashing()
+	if is_instance_valid(view):
+		view.landed(from, boss.global_position, not hit and armed >= 0)
+	if not hit and armed >= 0:
+		_bite(p)
+		return
+	if hit:
 		p.apply_hit(maxi(roundi(p.health.max * d.leap_frac), 1), &"pilsal_leap")
-	var more := float(HuntTrapData.at(d.again, mode())) > 0.0
-	extra = more and not extra
-	if not extra:
-		tries += 1
+	armed = -1
+	tries += 1
 	_begin(Step.REST, d.rest)
 
 
-## 덫이 다물렸다: 영웅 앞에서 고꾸라진다.
+## 덫이 다물렸다: 그 자리에서 고꾸라진다.
 func _bite(p: Player) -> void:
+	bitten = true
 	_begin(Step.CAUGHT, d.fall)
 	boss.set_meta(BossPilsalAnswer.UNTIL, t1 + 1.0)
 	BossPilsalAnswer.hold_back(boss, d.fall + 0.3)
+	p.grant_invulnerability(d.fall)
 	EnemySprite.show_pose(boss, &"hit", d.fall)
 	BigBeatCueView.dismiss(boss)
 	BigBeatCueView.stagger(boss, data.finish_text, d.fall + 0.2, 84, 0.2)
 	if is_instance_valid(view):
-		view.bite(caught, (p.global_position - boss.global_position).normalized())
+		view.bite(armed, (p.global_position - boss.global_position).normalized())
 	GameTime.stop(boss.get_tree(), 0.13, 0.05, 0.0, true, 0.0, &"pilsal_trap")
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"slash", 0.0, 0.6)
 		fb.play(&"gugak_buk", 0.0, 0.7)
 		fb.add_trauma(0.6)
-
-
-## 영웅이 열린 덫을 밟았다 (내닫는 중·안 다치는 중엔 아님): 조금 다치고 잠깐 느려지고, 그 덫은 잠깐 닫힌다.
-func _step_on(p: Player, now: float) -> void:
-	if step == Step.CAUGHT or p.is_dashing() or p.is_invulnerable() or p.knock.active():
-		return
-	for i in traps.size():
-		if open(i) and p.global_position.distance_to(traps[i]["at"]) <= d.step_r:
-			traps[i]["shut"] = now + d.step_shut
-			p.apply_hit(maxi(roundi(p.health.max * d.step_frac), 1), &"pilsal_trap")
-			p.slow_for(d.step_slow.y, d.step_slow.x)
-			if is_instance_valid(view):
-				view.snap(i)
-			if Feedback.instance:
-				Feedback.instance.play(&"slash", 0.0, 0.8)
-			return
 
 
 static func clear(e: Enemy) -> void:

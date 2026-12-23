@@ -34,19 +34,21 @@ static func go(e: Enemy, p: Player, f: int, seen: Dictionary) -> bool:
 	return true
 
 
-## 이만주: 이번 노림에 설 자리로 걷고, 서면 가만히. 자리가 굳으면(덫이 안 막음) 옆으로 비켜 걷는다.
+## 이만주: 가장 가까운 덫 곁으로 걸어가 서 있다가, 뛰어들면 0.25초 뒤 트인 쪽으로 내닫는다 (움찔에는 안 속는다).
 static func _trap(a: PilsalTrapAnswer, p: Player, f: int, seen: Dictionary) -> bool:
-	var id := "%d_%d" % [a.get_instance_id(), a.tries]
+	var id := "%d_%d_%s" % [a.get_instance_id(), a.tries, a.leaping()]
 	if not seen.has(id):
 		seen[id] = f
-	if f - int(seen[id]) < (NOTICE if a.tries == 0 else 21):
+	var since := f - int(seen[id])
+	if a.leaping():
 		p.set_move_input(Vector2.ZERO)
+		if since == 15:
+			p.request_dash(a.escape(p.global_position))
 		return true
-	var to := a.stand_spot(p.global_position)
-	if a.locked:
-		to = p.global_position + (p.global_position - a.home).orthogonal().normalized() * 100.0
-	var off := to - p.global_position
-	p.set_move_input(off.normalized() if off.length() > 10.0 else Vector2.ZERO)
+	if a.tries == 0 and since < NOTICE:
+		return false
+	var off := a.lure_spot(p.global_position) - p.global_position
+	p.set_move_input(off.normalized() if off.length() > 40.0 else Vector2.ZERO)
 	return true
 
 

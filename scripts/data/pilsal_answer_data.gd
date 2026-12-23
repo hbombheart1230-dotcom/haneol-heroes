@@ -12,7 +12,7 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 ## · BANNERS 군기 (와키, BossFlag): 세울 것 없음 — 이미 꽂힌 군기가 답 물체 (필살을 모으는 동안 다 꺾으면 기꺾)
 ## · REFLECT 되받아치기 (오시와케 신호 불화살, 12-17): 기 모으는 동안 큰 탄을 영웅에게 쏘고, 내달아 몸으로 받아 (ArrowDeflect) 우두머리를 맞히면 답.
 ## · VINE 덩굴 그리기 (묵포공, PilsalVineAnswer 12-23): 바닥의 흐린 덩굴 밑그림을 따라 걸으면 먹이 차오름, 끝까지 채우면 덩굴이 대장을 휘감음 (내닫기로 건너뛴 데는 안 참).
-## · TRAP 제 덫에 걸리게 (이만주, PilsalTrapAnswer 12-23): 바닥의 덫을 저와 대장 사이에 두고 서 있으면 덮치던 대장이 제 덫을 밟음.
+## · TRAP 제 덫에 걸리게 (이만주, PilsalTrapAnswer 12-23): 벌어진 덫 곁에서 꾀다가 뛰어들 때 내달아 빠지면 대장이 제 덫을 밟음.
 ## · LOB 떨어지는 것 되돌리기 (오이당 침, PilsalLobAnswer 12-22): 빈 자리에 떨어지는 침 밑에서 때맞춰 우두머리 쪽으로 내달으면 입으로 되날아감.
 @export var kind: Kind = Kind.NONE
 ## 세울 답 물체 (서 있기만 하는 적 자료). REFLECT는 비워도 된다.

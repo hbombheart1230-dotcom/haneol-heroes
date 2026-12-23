@@ -1,10 +1,10 @@
 extends "res://tests/pilsal_window_rig.gd"
-## 이만주 필살 답 '제 덫에 걸리게' (12-23): 늘 되는 자리가 있고, 덫을 사이에 두고 서 있을 때만 걸리고, 지나가다가는 안 걸린다.
+## 이만주 필살 답 '덫으로 꾀어 내닫아 피하기' (12-23): 덫 곁에서 꾀고 뛰어들 때 빠져야만 풀린다. 서 있기만, 지나가기만, 덫 없는 데서 피하기만으로는 안 풀린다.
 
 const LIMANJU := preload("res://data/enemies/four_garrisons_chief.tres")
 const D := preload("res://data/combat/limanju_trap.tres")
 const VIEW := Rect2(-240, -330, 480, 620)
-const SLOWEST := 342.0  # 광개토
+const S := PilsalTrapAnswer.Step
 
 
 func _space(boss: Vector2) -> PilsalPushPlan.Space:
@@ -19,110 +19,136 @@ func test_frame_uses_the_trap() -> void:
 	assert_int(f.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.TRAP)
 	assert_bool(f.pilsal_must_hit).is_true()
 	assert_float(f.check_time).is_equal(0.0)
-	assert_str(f.pilsal_answer.hint).is_equal("덫을 사이에 두고 서라")
+	assert_str(f.pilsal_answer.hint).is_equal("덫 앞으로 꾀어, 뛰어들 때 내달아라")
 
 
-func test_blocks_only_when_the_trap_is_between_and_close() -> void:
-	var at := Vector2(200, 0)
-	assert_bool(HuntTrapPlan.blocks(Vector2.ZERO, Vector2(300, 0), at, D)).is_true()
-	assert_bool(HuntTrapPlan.blocks(Vector2.ZERO, Vector2(120, 0), at, D)).is_false()  # 덫 앞
-	assert_bool(HuntTrapPlan.blocks(Vector2.ZERO, Vector2(560, 0), at, D)).is_false()  # 너무 멀면 뛰어넘음
-	assert_bool(HuntTrapPlan.blocks(Vector2.ZERO, Vector2(250, 180), at, D)).is_false()  # 길 밖
-	assert_bool(HuntTrapPlan.blocks(Vector2.ZERO, Vector2(-300, 0), at, D)).is_false()
-	assert_bool(HuntTrapPlan.blocks(Vector2.ZERO, HuntTrapPlan.stand_at(Vector2.ZERO, at, D), at, D)).is_true()
-
-
-## 어디서 시작해도: 덫 셋, 서로 떨어지고, 처음부터 끼지 않고, 가장 느린 영웅도 첫 노림 안에 설 수 있다.
-func test_there_is_always_a_reachable_trap() -> void:
-	var far := 0.0
+## 어디서 시작해도: 덫 둘 이상, 하나는 가깝고, 이만주를 쫓아가는 길에는 없다.
+func test_traps_are_near_but_never_on_the_way_to_him() -> void:
+	var least := 9
 	for boss: Vector2 in [Vector2(0, -150), Vector2(150, -60), Vector2(-170, 120), Vector2(0, 0), Vector2(60, 200), Vector2(-200, -250)]:
 		for deg in range(0, 360, 45):
 			var hero := (boss + Vector2.from_angle(deg_to_rad(deg)) * 110.0).clamp(VIEW.position, VIEW.end)
 			var why := "%s %d" % [boss, deg]
-			var s := _space(boss)
-			var home := HuntTrapPlan.perch(boss, hero, PackedVector2Array(), D, VIEW, s)
+			var home := HuntTrapPlan.perch(boss, hero, PackedVector2Array(), D, VIEW, _space(boss))
 			assert_float(home.distance_to(hero)).override_failure_message(why).is_greater(200.0)
-			var traps := HuntTrapPlan.place(home, hero, 3, D, VIEW, s)
+			var traps := HuntTrapPlan.place(home, hero, 3, D, VIEW, _space(boss))
+			least = mini(least, traps.size())
 			assert_int(traps.size()).override_failure_message(why).is_greater_equal(2)
-			var near := INF
+			assert_float(traps[0].distance_to(hero)).override_failure_message(why).is_less_equal(D.walk_max)
 			for i in traps.size():
-				assert_bool(HuntTrapPlan.blocks(home, hero, traps[i], D)).override_failure_message(why).is_false()
-				assert_float(traps[i].distance_to(hero)).override_failure_message(why).is_greater_equal(D.hero_gap)
+				assert_float(HuntTrapPlan.off_lane(traps[i], hero, home)).override_failure_message(why).is_greater_equal(D.lane)
 				for j in i:
 					assert_float(traps[i].distance_to(traps[j])).override_failure_message(why).is_greater_equal(D.apart)
-				near = minf(near, HuntTrapPlan.walk(home, hero, traps[i], D, VIEW, s))
-			assert_float(near).override_failure_message(why).is_less_equal(D.walk_max)
-			far = maxf(far, near)
-			assert_float(0.6 + near / SLOWEST + D.stand).override_failure_message(why).is_less(D.first_aim[2])
-			var again := HuntTrapPlan.perch(hero + Vector2(40, 0), hero, traps, D, VIEW, s)  # 헛디딘 뒤에도
-			var next := INF
-			for t in traps:
-				next = minf(next, HuntTrapPlan.walk(again, hero, t, D, VIEW, s))
-			assert_float(next).override_failure_message("다음 " + why).is_less_equal(D.walk_max)
-	print("[trap] 가장 먼 첫 자리 %.0f px" % far)
+	print("[trap] 가장 적은 덫 %d" % least)
 
 
-func _until(b: Enemy, step: int, most: int = 600) -> void:
-	for i in most:
-		var a := PilsalTrapAnswer.of(b)
-		if a == null or a.step == step:
-			return
-		_step(b)
+## 걸어서는 못 나가고 내닫기 한 번이면 나간다 (네 영웅).
+func test_only_a_dash_gets_out() -> void:
+	for h: String in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		var hero := load("res://data/heroes/%s.tres" % h) as HeroData
+		assert_float(hero.move_speed * (D.leap_time - 0.25)).override_failure_message(h).is_less(D.leap_r)
+		assert_float(hero.dash_distance).override_failure_message(h).is_greater(D.leap_r + 20.0)
 
 
-func test_standing_behind_a_trap_breaks_him() -> void:
-	var b := _open(LIMANJU)
+func _to(b: Enemy, step: int, most: int = 900) -> PilsalTrapAnswer:
 	var a := PilsalTrapAnswer.of(b)
-	assert_object(a).is_not_null()
-	_until(b, PilsalTrapAnswer.Step.AIM)
-	player.global_position = a.stand_spot(player.global_position)
-	for i in 400:
+	for i in most:
+		if PilsalTrapAnswer.of(b) == null or a.step == step:
+			break
+		_step(b)
+	return a
+
+
+## 덫 곁에서 꾀고 away만큼 빠진다.
+func _lure(b: Enemy, at: Vector2, away: float) -> PilsalTrapAnswer:
+	var a := _to(b, S.AIM)
+	player.global_position = at
+	_to(b, S.LEAP)
+	_step(b, 15)
+	player.global_position = at + Vector2(0, away)
+	for i in 60:
+		if a.step != S.LEAP:
+			break
+		_step(b)
+	return a
+
+
+func test_lure_then_dash_springs_his_own_trap() -> void:
+	var b := _open(LIMANJU)
+	var at := PilsalTrapAnswer.of(b).live()[0]
+	var hp := player.health.current
+	var a := _lure(b, at + Vector2(30, 0), 220.0)
+	assert_int(a.step).is_equal(S.CAUGHT)
+	assert_vector(b.global_position).is_equal_approx(at, Vector2.ONE)
+	for i in 120:
 		if b.has_meta(BossFrame.GROGGY):
 			break
 		_step(b)
 	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()
 	assert_int(int(b.get_meta(BossPilsalAnswer.OK, 0))).is_equal(1)
-	assert_float(b.global_position.distance_to(player.global_position)).is_less(260.0)  # 영웅 앞에서 고꾸라진다
+	assert_int(player.health.current).is_equal(hp)
 	assert_bool(b.has_meta(PilsalHop.LIFT)).is_false()
 	_drop()
 
 
-## 셋을 다 놓치면 마지막 타가 반드시 맞는 필살로 넘어간다 (멍하니 기다리지 않는다).
+## 안 피하면 맞고 덫도 안 물린다 · 덫 없는 데로 꾀면 피하기만 한 것.
+func test_staying_is_hit_and_luring_elsewhere_only_dodges() -> void:
+	var b := _open(LIMANJU)
+	var at := PilsalTrapAnswer.of(b).live()[0]
+	var hp := player.health.current
+	var a := _lure(b, at, 0.0)
+	assert_int(a.step).is_equal(S.REST)
+	assert_int(player.health.current).is_less(hp)
+	assert_int(a.tries).is_equal(1)
+	hp = player.health.current
+	var bare := at + (at - a.live()[1]).normalized() * 260.0
+	a = _lure(b, bare, 220.0)
+	assert_int(a.step).is_equal(S.REST)
+	assert_int(player.health.current).is_equal(hp)
+	assert_int(a.tries).is_equal(2)
+	_drop()
+
+
+## 스쳐 지나간 덫은 안 밝아지고 안 문다. 밟아도 영웅은 멀쩡하다.
+func test_passing_by_does_not_arm() -> void:
+	var b := _open(LIMANJU)
+	var a := _to(b, S.AIM)
+	while now < a.leap_at - 0.15:
+		_step(b)
+	var hp := player.health.current
+	player.global_position = a.live()[0]
+	_to(b, S.LEAP)
+	assert_int(a.armed).is_equal(-1)
+	assert_int(player.health.current).is_equal(hp)
+	_drop()
+
+
 func test_three_misses_lead_to_the_last_leap() -> void:
 	var b := _open(LIMANJU)
 	var a := PilsalTrapAnswer.of(b)
 	var t := 0
 	while PilsalTrapAnswer.of(b) and t < 1200:
-		player.global_position = b.global_position + (Vector2(0, 90) if a.hid < 0 else Vector2(0, -90))  # 붙어 있는 영웅
+		player.global_position = Vector2(4000, 4000)  # 덫과 아주 먼 데
 		_step(b)
 		t += 1
 	assert_int(a.tries).is_equal(D.leaps)
 	assert_bool(b.has_meta(BossPilsalAnswer.MUST_HIT)).is_true()
 	assert_float(b.attack.hold_left).is_less(0.6)
-	assert_float(t * DT).is_less_equal(PilsalTrapAnswer.longest(D, 0) + 0.1)
+	assert_float(t * DT).is_less_equal(PilsalTrapAnswer.longest(D, 0) + 0.2)
 	_drop()
 
 
-func test_passing_behind_does_not_count_and_stepping_hurts_a_little() -> void:
+## 노림이 시작될 때 내닫기 한 칸은 늘 있다.
+func test_a_dash_is_always_there() -> void:
 	var b := _open(LIMANJU)
-	var a := PilsalTrapAnswer.of(b)
-	_until(b, PilsalTrapAnswer.Step.AIM)
-	while now < a.leap_at - 0.2:
-		_step(b)
-	player.global_position = a.stand_spot(player.global_position)
-	_step(b, 6)  # 0.1초만 지나감
-	assert_int(a.caught).is_equal(-1)
-	var hp := player.health.current
-	player.global_position = a.live()[0]
-	_step(b)
-	var lost := hp - player.health.current
-	assert_float(float(lost) / player.health.max).is_between(0.02, 0.08)
-	assert_bool(a.open(0) and a.open(1) and a.traps.size() == 3 and a.open(2)).is_false()  # 밟힌 덫은 잠깐 닫힌다
+	player.dash.charges = 0
+	_to(b, S.AIM)
+	assert_int(player.dash.charges).is_greater_equal(1)
 	_drop()
 
 
-func test_hard_has_a_fake_and_hell_leaps_again() -> void:
-	assert_int(D.fakes[0]).is_equal(0)
-	assert_int(D.fakes[1]).is_greater(0)
-	assert_float(D.again[2]).is_greater(D.lock)  # 비켜설 틈
-	assert_float(PilsalTrapAnswer.longest(D, 0)).is_less(12.0)
+func test_hard_feints_and_hell_hides_a_shut_trap() -> void:
+	assert_int(D.feint_from[0]).is_greater_equal(D.leaps)
+	assert_int(D.feint_from[1]).is_less(D.leaps)
+	assert_int(D.fakes[2]).is_greater(0)
+	assert_float(PilsalTrapAnswer.longest(D, 2)).is_less(12.0)

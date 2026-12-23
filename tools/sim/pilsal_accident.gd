@@ -4,6 +4,7 @@ extends SceneTree
 ## 손은 답 물체·탄·창을 보지 않는다 (겨눔은 게임 자동 겨눔 그대로):
 ##   mash  = 우두머리에 붙어 탭 연타 + 기술 쏟기 + 우두머리 쪽으로 자주 내닫기
 ##   dodge = 같은 공격, 대신 둘레를 돌며 아무 쪽으로나 자주 내닫기 (피하려는 내닫기에 저절로 되받아지는지)
+##   near  = 답을 모른 채 덫 둘레(이만주)를 돌아다니며 졸병과 싸우고, 붉은 원이 뜨면 0.3초 뒤 아무 쪽으로나 내닫는 손 (12-23 메인 걱정거리)
 ##   know  = 답을 아는 손 (HH_ACC_HAND=know): 답 물체가 서고 0.45초 뒤 가장 가까운 것 곁으로 가 (멀면 내닫기 한 번) 친다. 물체가 없으면 mash처럼. 90% 위가 목표.
 ## 성공 = 큰 필살 하나가 끝나기 전에 BossPilsalAnswer.OK 또는 BossBreakCheck.OK가 는 것 (작은 필살은 걸지 않음: COUNT를 0으로 두고 건다).
 ## 영웅은 무적이 아니라 매 프레임 체력을 채운다 (무적을 길게 주면 대장이 무적 끝까지 예고를 늘려 얼어붙음, BossFrameRead.land_windup — 12-22 첫 표를 버린 까닭).
@@ -33,6 +34,8 @@ var _seen := {}  # 답 물체 id → 처음 본 프레임
 var _spot := ""  # know: 마지막 답 물체 자리 · 남은 정도
 var _left := ""
 var _nth := 0  # 거는 필살 앞에 센 수 (0 = 첫 필살 = 큰 것 · 1 = 작은 필살)
+var _roam_to := Vector2.INF
+var _leap_f := 0
 var _went := 0  # know: 마지막으로 내달은 답 물체 id
 
 
@@ -242,6 +245,8 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 		p.set_move_input(to if off.length() > stand else Vector2.ZERO)
 	if hand == "know" and _go(e, p, c, f):
 		return
+	if hand == "near" and _roam(e, p, c, f):
+		return
 	if hand == "out" and _out_hand.go(e, p):
 		return
 	if hand == "slip" and _slip(e, p, f):
@@ -263,6 +268,25 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 			c.cast(slot)
 		else:
 			c.combo_tap()
+
+
+## 덫 둘레를 떠도는 손: 1.2초마다 덫 하나의 160px 안 아무 데로 걷고, 닿는 졸병을 친다. 뛰어들면 0.3초 뒤 아무 쪽으로 내닫는다.
+func _roam(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
+	var a := PilsalTrapAnswer.of(e)
+	if a == null or a.live().is_empty():
+		return false
+	if f % 72 == 0 or _roam_to == Vector2.INF:
+		var all := a.live()
+		_roam_to = all[_rng.randi() % all.size()] + Vector2.from_angle(_rng.randf() * TAU) * 160.0 * sqrt(_rng.randf())
+	var off := _roam_to - p.global_position
+	p.set_move_input(off.normalized() if off.length() > 20.0 else Vector2.ZERO)
+	_leap_f = _leap_f + 1 if a.leaping() else 0
+	if _leap_f == 18:
+		p.request_dash(Vector2.from_angle(_rng.randf() * TAU))
+	if f % 4 == 0:
+		c.set(&"hand_at", EnemyAttack.now_sec())
+		c.combo_tap()
+	return true
 
 
 ## 답은 모르고 범위만 피하는 손: 굳은 뒤 0.35초에 옆으로 내닫기 한 번, 그 뒤 걷지 않는다 (12-23 시마즈 '피하기가 안 먹힘').
