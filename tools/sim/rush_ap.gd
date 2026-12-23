@@ -3,6 +3,7 @@ extends RefCounted
 ## 대장 바로 견주기 (12-15, 사용자 "대장 바로가 실제 판보다 약하다"): 진짜 게임 판 자동 조작(game_autopilot)에서
 ##  - HH_AP_RUSH=1: 판마다 대장 바로를 켠다 (BossRush.armed, 시험판처럼 TestToggles 켬) → 물결 없이 우두머리 싸움.
 ##  - HH_AP_STATE=1: 우두머리가 나오는 순간 영웅 판 안 상태를 [rush-state] 한 줄(JSON)로 — 실제 판과 대장 바로를 같은 줄로 견준다.
+##  - HH_AP_RUSH_PATH=갈래: 대장 바로의 패 길 (RushPath) — 갈래 id (예: wave) 또는 1·2 = 그 영웅의 첫째·둘째 갈래. 비우면 섞어서 (표 그대로).
 ##  - 둘 중 하나라도 켜면 시험판 스위치(HitRecordLog.force)를 켠다 (실제 판도 같은 시험판 조건이 되게).
 ## 시험 판만 (게임 코드는 그대로).
 
@@ -17,10 +18,24 @@ static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
 		return
 	HitRecordLog.force = true
 	BossRush.armed = rush
+	RushPath.picked = path_of(OS.get_environment("HH_AP_RUSH_PATH"), GameSettings.hero_id)
 	_seed = game_seed
 	if state and _tree == null:
 		_tree = tree
 		tree.node_added.connect(_on_added)
+
+
+## 환경 값 → 길 이름 (1·2는 그 영웅의 갈래 차례). 모르는 값이면 멈추게 크게 알린다.
+static func path_of(v: String, hero_id: StringName) -> StringName:
+	if v == "":
+		return &""
+	var h := load("res://data/heroes/%s.tres" % hero_id) as HeroData
+	var ways := RushPath.ways(h)
+	var way: StringName = ways[int(v) - 1] if v in ["1", "2"] else StringName(v)
+	if way == RushPath.HAND or not ways.has(way):
+		push_error("[rush-path] %s: 없는 길 %s" % [hero_id, v])
+		return &""
+	return way
 
 
 static func _on_added(n: Node) -> void:

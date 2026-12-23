@@ -240,11 +240,14 @@ static func pose(e: Enemy, shake_px: float) -> void:
 		var full := BossSwallow.body(e)
 		turn += full.x
 		size *= full.y
+	var tied := PilsalLassoBody.pose(e)  # 갈로한: 올가미에 휘청·넘어짐 (12-23)
+	turn += tied.x
+	size.x *= tied.y
 	var off := e.data.sprite_offset * look(e) * presence
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
 	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + AirLook.height(e) + EnemyLeap.lift(e) - FixedGiant.sink(e) - PilsalIceSink.depth(e) + gp.x
 	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * look(e) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
-	at += off.rotated(float(roar[0])) - off  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
+	at += off.rotated(float(roar[0]) + tied.x) - off + PilsalLassoBody.foot_shift(e, absf(off.y))  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)
 	# 같은 값은 다시 쓰지 않는다 (쓸 때마다 변환·그리기 알림)
 	if e.sprite.scale != size:

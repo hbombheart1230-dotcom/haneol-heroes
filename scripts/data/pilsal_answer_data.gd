@@ -56,15 +56,13 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 @export var payoff_push: float = 0.0
 @export_group("올가미 감기 (LASSO, PilsalLassoAnswer)")
 ## 갈로한 (12-22 사용자 '추천'): 창 열고 lasso_at초에 올가미가 날아 lasso_flight초에 영웅에게 걸림 → 밧줄에 걸린 채 대장에게서 wrap_min_px 넘게 떨어져
-## 어느 쪽으로든 wrap_deg도 돌면 말 다리에 감겨 넘어짐. 되돌아가면 돌아간 만큼만 풀린다. 붙어 있으면(안쪽) 감기지도 풀리지도 않는다.
+## 어느 쪽으로든 wrap_deg도 돌면 다리에 감겨 넘어짐. 되돌아가면 돌아간 만큼만 풀린다. 붙어 있으면(안쪽) 감기지도 풀리지도 않는다.
 @export var lasso_at: float = 0.25
 @export var lasso_flight: float = 0.4
-@export var wrap_deg: float = 270.0
+@export var wrap_deg: float = 240.0
 @export var wrap_min_px: float = 200.0
 ## 돌 자리: 시작할 때 이 반지름 둘레가 전장 안에 들도록 대장이 물러선다 (끝에 붙어 있을 때).
 @export var wrap_room_px: float = 235.0
-@export var rope: Texture2D
-@export var loop: Texture2D
 @export_group("숨죽이기 (STILL, PilsalStillAnswer)")
 ## 갈다합 (12-22 사용자 '추천'): 창 열고 still_from초부터 손을 떼고 still_sec초 이어서 가만히 있으면 겨냥을 놓치고 활시위가 끊어짐.
 ## 움직이거나 치거나 내닫거나 기술을 쓰면 처음부터. 밀려난 것·저절로 나가는 공격은 어긴 것이 아니다 (저절로 나가는 공격은 아예 멈춘다).

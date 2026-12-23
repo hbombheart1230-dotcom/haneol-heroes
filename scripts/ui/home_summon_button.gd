@@ -50,14 +50,20 @@ func _ready() -> void:
 
 ## 영웅 피가 처음 25% 아래로 (LowHpRefill): 쿨 중이면 바로 다 참 + 빛남 한 번(소리 한 번), 이미 찼으면 빛남만. 단추가 안 보이는 판은 조용히.
 func on_low_hp() -> void:
+	fill_now()
+
+
+## 바로 한 번 채움 (피 25%, 대장 싸움 중 정예 처치 = BossNoCards). 쿨 중이던 것이 실제로 찼으면 true.
+func fill_now() -> bool:
 	if not rules.active():
-		return
+		return false
 	var refilled := LowHpRefill.apply(rules, null)["summon"] as bool
 	if not shown():
-		return
+		return refilled
 	_flash = 0.35
 	if refilled and Feedback.instance:
 		Feedback.instance.play(&"confirm_kill", 0.1)
+	return refilled
 
 
 ## 판이 시작된 뒤 한 번: 주인 영웅 찾기.
