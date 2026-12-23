@@ -3,6 +3,8 @@ extends Resource
 ## 무대 하나의 물결 구성 (StageTheme.waves). 물결을 다 깨면 보스.
 
 @export var waves: Array[WaveData] = []
+## 우두머리의 물결 번호 (0 = 마지막 물결 것, WaveData.number와 같은 뜻).
+@export var boss_number: int = 0
 ## 화면에 동시에 있는 적 최대 (예고 중인 자리 포함). 난이도 단계만큼 더해진다.
 @export var max_alive: int = 8
 ## 살아 있는 적이 이 수 이하가 되면 남은 적이 이어서 나온다.
@@ -23,6 +25,8 @@ extends Resource
 @export var boss_delay: float = 1.5
 ## 처치 경험치 배율 (적이 적은 만큼, 강화 횟수가 지금과 비슷하게).
 @export var xp_mult: float = 3.5
+## 우두머리 싸움 동안의 처치 경험치 배율 (음수 = xp_mult 그대로).
+@export var boss_xp_mult: float = -1.0
 ## 숨 고르기(물결 끝·보스 단계)마다 강화를 한 번만 고른다 (하데스식: 연달아 여러 번 고르지 않는다).
 @export var one_pick_per_break: bool = true
 ## RunConfig.levels가 없을 때만: 그 한 번이 올려 주는 단계 수 (있으면 적립 카드 계획 LevelRules.plan을 따른다).

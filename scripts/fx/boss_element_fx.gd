@@ -45,7 +45,7 @@ static func spread(lines: Array[ElementStrokeFx], a: EnemyAttack) -> void:
 
 ## 원소 획을 걸었으면 true (부르는 쪽은 그 꼴의 휘두름 그림을 그리지 않는다).
 static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2, tier: int, size_k: float) -> bool:
-	if fx == null or fx.element_set() == null or d == null or fx.element_set().no_stroke.has(move_id(d)):
+	if fx == null or fx.element_set() == null or d == null or fx.element_set().no_stroke.has(move_id(d)) or ArtTrim.strokeless(fx.element_set(), d):
 		return false
 	var s := fx.element_set().strike_for(int(d.kind))
 	var f := Feedback.instance
@@ -187,6 +187,8 @@ static func own_band(fx: EnemyFxSet, d: EnemyAttackData) -> ElementStrokeData:
 
 ## 예고 자리 자국을 안 까나: 부채꼴은 mark_cone을 끈 벌, 띠는 제 띠 획이 있는 벌 (자국 원이 띠 밖으로 넘쳤음).
 static func no_mark(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
+	if ArtTrim.trims(fx, d):  # 손질한 기술은 친 뒤 아무것도 안 남긴다 (12-23)
+		return true
 	return (on(fx) and d != null and d.kind == EnemyAttackData.Kind.CONE and not fx.element_set().mark_cone) or own_band(fx, d) != null \
 		or (on(fx) and d != null and d.kind == EnemyAttackData.Kind.PULL and not fx.element_set().pull_marks)
 
@@ -227,15 +229,22 @@ static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Ve
 			return
 		_late_band(fx.element_set(), d, origin, aim)
 		return
-	if d.radius <= 0.0:
+	if d.radius <= 0.0 or late_stack(fx.element_set(), d) == null:
 		return
 	var pos: Variant = late_pos(fx.element_set(), d, origin, target, aim)
-	var dec := EnemyAttackFx.floor_layer() if pos != null else null
+	var dec := ArtTrim.layer_or(EnemyAttackFx.floor_layer()) if pos != null else null
 	if dec != null:
 		var k := fx.element_set().late_k
 		if d.kind == EnemyAttackData.Kind.CONE and fx.element_set().late_cone_k > 0.0:
 			k = fx.element_set().late_cone_k
-		VfxStack.play(fx.element_set().late, dec, pos, aim, d.radius * k)
+		VfxStack.play(late_stack(fx.element_set(), d), dec, pos, aim, d.radius * k)
+
+
+## 이 기술 뒤에 깔 자국 (부채꼴은 late_cone이 있으면 그것). 손질한 기술(ArtTrim)은 late_cone 말고는 안 깐다 (null).
+static func late_stack(s: BossElementSet, d: EnemyAttackData) -> VfxStackData:
+	if s.late_cone and d.kind == EnemyAttackData.Kind.CONE:
+		return s.late_cone
+	return null if ArtTrim.listed(s, d) else s.late
 
 
 ## late 자리 (안 깔면 null): late_moves에 없는 기술·그 밖 모양은 null. 온 둘레(360°) 부채꼴은 몸 자리 (12-22 죽림공 대숲 낫질).

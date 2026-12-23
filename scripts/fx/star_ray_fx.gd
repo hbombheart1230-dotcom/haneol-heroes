@@ -12,11 +12,16 @@ static var _layer: StarRayFx
 var data: StarRayData = DATA
 var _rays: Array[PackedFloat32Array] = []  # [x, y, 각, 길이, 폭 몫, 나이]
 var _sparks: Array[PackedFloat32Array] = []  # [x, y, vx, vy, 크기, 수명, 나이, 위상]
-var _b := InkBatch.new()
+## 빛살 네모들: 먹 그림자 점·색, 빛 점·색, 그림 좌표 (둘이 같다). 그릴 때 먹 뒤에 빛을 이어 붙여 한 번에.
+var _ink_p := PackedVector2Array()
+var _ink_c := PackedColorArray()
+var _ray_p := PackedVector2Array()
+var _ray_c := PackedColorArray()
+var _uv := PackedVector2Array()
 var _bs := InkBatch.new()
-var _pts := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
-var _uvs := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
-var _cols := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
+## 빛살 하나의 그림 좌표 (두 조각: 0~0.5, 0.5~1).
+static var _ray_uv := PackedVector2Array([Vector2(0, 0), Vector2(0.5, 0), Vector2(0.5, 1), Vector2(0, 1),
+	Vector2(0.5, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0.5, 1)])
 
 
 ## 별 터짐 그림: 코드 빛살·부스러기 (판정과 무관, 그림만).
@@ -100,11 +105,19 @@ func step(delta: float) -> void:
 func _draw() -> void:
 	var feel := Feedback.instance.feel if Feedback.instance else null
 	var stroke: Texture2D = feel.stroke_art if feel else null
-	if stroke:
-		for pass_i in 2:  # 먹 그림자 → 빛살
-			for r in _rays:
-				_ray(r, pass_i == 0)
-		_b.flush(self, stroke)
+	if stroke and not _rays.is_empty():
+		_ink_p.clear()
+		_ink_c.clear()
+		_ray_p.clear()
+		_ray_c.clear()
+		_uv.clear()
+		for r in _rays:
+			_ray(r)
+		_ink_p.append_array(_ray_p)  # 먹 그림자 → 빛살
+		_ink_c.append_array(_ray_c)
+		_uv.append_array(_uv.duplicate())
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), InkBatch.quad_run(_ink_p.size() / 4), _ink_p, _ink_c, _uv,
+			PackedInt32Array(), PackedFloat32Array(), stroke.get_rid())
 	if EXTRAS.fleck_tex:
 		for s in _sparks:
 			var k := s[6] / s[5]
@@ -115,7 +128,8 @@ func _draw() -> void:
 
 
 ## 빛살 하나 (두 조각: 안쪽 가늘게 → 가운데 굵게 → 끝 뾰족): 뻗기(바깥 끝이 빠르게, 끝 살짝 넘침) → 끊기(안쪽 끝이 바깥으로 따라가며 날아감).
-func _ray(r: PackedFloat32Array, ink: bool) -> void:
+## 먹 그림자와 빛은 굵기·색만 달라 자리는 한 번만 셈한다 (12-23).
+func _ray(r: PackedFloat32Array) -> void:
 	var d := data
 	var t := r[5]
 	var g := clampf(t / maxf(d.grow, 0.001), 0.0, 1.0)
@@ -124,29 +138,35 @@ func _ray(r: PackedFloat32Array, ink: bool) -> void:
 	var e := 1.0 - pow(1.0 - b, 2.0)
 	var o := Vector2(r[0], r[1])
 	var dir := Vector2.from_angle(r[2])
-	var outer := r[3] * (out_k + d.drift_k * e)
 	var inner := r[3] * (0.12 + 0.95 * e)  # 가운데는 처음부터 비움 (밑의 적이 보이게)
-	outer = maxf(outer, inner + 1.0)
-	var w := d.width_px * r[4] * (1.0 - 0.6 * e) * (d.ink_width_k if ink else 1.0) * 0.5
-	var col := d.ink_color if ink else (d.ray_color.lightened(d.primary_light) if r[4] > 1.5 else d.ray_color)
-	col.a *= 1.0 - b * b
-	for i in 4:
-		_cols[i] = col
-	var side := dir.orthogonal()
+	var outer := maxf(r[3] * (out_k + d.drift_k * e), inner + 1.0)
+	var side := dir.orthogonal() * d.width_px * r[4] * (1.0 - 0.6 * e) * 0.5
+	var fade := 1.0 - b * b
 	var p0 := o + dir * inner
 	var pm := o + dir * lerpf(inner, outer, 0.35)
 	var p1 := o + dir * outer
-	_seg(p0, pm, side, w * 0.3, w, 0.0, 0.5)
-	_seg(pm, p1, side, w, w * 0.08, 0.5, 1.0)
+	var ray := d.ray_color.lightened(d.primary_light) if r[4] > 1.5 else d.ray_color
+	_segs(_ink_p, p0, pm, p1, side * d.ink_width_k)
+	_fill(_ink_c, Color(d.ink_color, d.ink_color.a * fade))
+	_segs(_ray_p, p0, pm, p1, side)
+	_fill(_ray_c, Color(ray, ray.a * fade))
+	_uv.append_array(_ray_uv)
 
 
-func _seg(a: Vector2, c: Vector2, side: Vector2, wa: float, wc: float, u0: float, u1: float) -> void:
-	_pts[0] = a - side * wa
-	_pts[1] = c - side * wc
-	_pts[2] = c + side * wc
-	_pts[3] = a + side * wa
-	_uvs[0] = Vector2(u0, 0)
-	_uvs[1] = Vector2(u1, 0)
-	_uvs[2] = Vector2(u1, 1)
-	_uvs[3] = Vector2(u0, 1)
-	_b.tex_quad(_pts, _cols, _uvs)
+## 두 조각의 네 점씩 (굵기 몫 0.3 → 1 → 0.08).
+static func _segs(into: PackedVector2Array, p0: Vector2, pm: Vector2, p1: Vector2, side: Vector2) -> void:
+	var s0 := side * 0.3
+	var s1 := side * 0.08
+	into.append(p0 - s0)
+	into.append(pm - side)
+	into.append(pm + side)
+	into.append(p0 + s0)
+	into.append(pm - side)
+	into.append(p1 - s1)
+	into.append(p1 + s1)
+	into.append(pm + side)
+
+
+static func _fill(into: PackedColorArray, c: Color) -> void:
+	for i in 8:
+		into.append(c)

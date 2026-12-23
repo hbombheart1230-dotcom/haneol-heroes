@@ -9,15 +9,16 @@ static func on_enemy_killed(m: Node, e: Enemy) -> void:
 	m.state.add_kill()
 	if e.data and e.data.is_boss:
 		m.state.boss_retreated = e.data.defeat_retreat
-		BossStaging.finish(e, func() -> void: HeroVictory.play(m, m.player, m.state.boss_defeated))  # 처치 연출 → 영웅 승리 동작 → 승리
+		BossStaging.finish(e, func() -> void: HeroVictory.play(m, m.player, FoeHunt.after_boss(m)))  # 처치 연출 → 영웅 승리 동작 → 승리
 	if e.data == null or not m.state.is_playing():
 		return
-	if e.data.is_elite:
+	var in_boss := BossNoCards.fighting(m)  # 대장 싸움 중엔 창을 안 연다 (12-23)
+	if e.data.is_elite and (not in_boss or BossNoCards.keeps_major(m)):
 		m.major_pending += 1
 	if e.data.is_elite or e.data.boss_feel != null:  # 중간 우두머리 쓰러짐을 다 본 뒤에 패·안내 (SceneBeat)
 		SceneBeat.hold(Feedback.feel_data().elite_beat)
 	m.levels.on_kill(e, m.spawner.xp_mult() if m.spawner else 1.0)
-	if not m.is_choosing() and not one_pick(m) and (m.spawner == null or m.spawner.can_offer()):  # 물결 싸움 중엔 물결 끝까지 쌓아 둔다
+	if not in_boss and not m.is_choosing() and not one_pick(m) and (m.spawner == null or m.spawner.can_offer()):  # 물결 싸움 중엔 물결 끝까지 쌓아 둔다
 		offer_after_beat(m)
 
 
@@ -31,6 +32,9 @@ static func on_breather(m: Node, slowmo: bool) -> void:
 			if m.hud and m.spawner and m.spawner.waves:
 				m.hud.on_wave_clear(m.spawner.waves.index)
 			HurtVignette.spread_all(m.get_tree(), f.wave_end_beat, f.wave_end_ink)
+	if m.state.is_playing() and BossNoCards.fighting(m):
+		BossNoCards.on_breather(m)
+		return
 	if m.state.is_playing() and not m.is_choosing():
 		var last: bool = m.spawner != null and m.spawner.waves != null and m.spawner.waves.phase == WaveRunner.Phase.BOSS_WAIT
 		m.break_picks = m.levels.plan_break(last) + m.major_pending  # 적립 카드: 한 번에 최대 2번 (넘치면 합침), 보스 직전엔 전부. 큰 변형은 따로
@@ -73,7 +77,7 @@ static func offer_next(m: Node) -> void:
 	var player: Player = m.player
 	var build: RunBuild = m.build
 	var progress: RunProgress = m.progress
-	if seal == null or player == null or build.hero == null:
+	if seal == null or player == null or build.hero == null or BossNoCards.fighting(m):  # 대장 싸움 중엔 어느 길로도 안 연다
 		return
 	var count: int = m.run_config.choice_count if m.run_config else 3
 	var one := one_pick(m)
@@ -95,9 +99,21 @@ static func offer_next(m: Node) -> void:
 		if pool:
 			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool:
 				return UpgradeEffect.useful(build, u) and not build.card_capped(u, 1))  # 상한에 닿은 헛된 패, 한 장만 더해도 난이도 맨 위 단계를 넘기는 패는 빼고
-			choices = FillerCards.top_up(choices, count, m.rng)  # 패가 모자라거나 바닥나면 기본 보상 패 (12-15 '나')
+			if CardFree.on and choices.is_empty() and build.hero.major_pool:  # 곁 모드: 일반 패를 다 익혔으면 남은 큰 변형 (모든 패 끝까지, 12-23)
+				var rest := FormPick.roll(build.hero.major_pool, m.rng, progress.stacks, count, pool)
+				if not rest.is_empty():
+					if not CardAuto.take(m, rest, true):
+						seal.open(rest, player.global_position, true, progress.stacks)
+					return
+			if SurvivalSpawn.on(m):  # 끝없는 싸움: 기본 보상 패(약초 꾸러미 = 회복) 없음, 다 익히면 고르기 창 없이 계속 싸움 (메인 12-22)
+				SurvivalSpawn.note_cards(m, choices.is_empty())
+			elif CardFree.on and choices.is_empty():
+				pass  # 적장 사냥: 다 익혔으면 창 없이 이어 간다 (기본 보상 패로 채우지 않음)
+			else:
+				choices = FillerCards.top_up(choices, count, m.rng)  # 패가 모자라거나 바닥나면 기본 보상 패 (12-15 '나')
 		if not choices.is_empty():
-			seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
+			if not CardAuto.take(m, choices, false):
+				seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
 			return
 		progress.pending = 0
 
@@ -157,6 +173,11 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 	if u is FillerCard:
 		(u as FillerCard).use(m.player)  # 기본 보상: 판 안에서 바로 (체력·덧막기)
 	if major:
+		if CardFree.on and m.major_pending <= 0:  # 곁 모드: 경지 오름 몫으로 낸 큰 변형 → 그 몫을 쓴다 (한 번에 줄줄이 나오지 않게)
+			if m.levels.gains.is_empty():
+				progress.pending = maxi(progress.pending - 1, 0)
+			else:
+				m.levels.consume()
 		m.major_pending = maxi(m.major_pending - 1, 0)
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 	else:

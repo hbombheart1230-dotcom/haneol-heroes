@@ -9,8 +9,10 @@ const PATTERNS := ["create_timer(", "Time.get_ticks"]
 const FREE_DIRS := ["res://scripts/fx/", "res://scripts/ui/"]
 ## 판 결과에 안 닿거나, 시계 자체이거나, 알고 두는 것 (sim_parity_gaps_12-03 표 번호).
 const ALLOWED := {
+	"res://scripts/input/touch_log.gd": "시험판 손가락 기록의 프레임 시간·파일 이름 (읽기만, 판 결과에 안 닿음, 12-23)",
 	"res://scripts/combat/boss_flag.gd": "막는 상태 맞음 먹 획 간격 (그림만, 시뮬 시계가 있으면 안 탐)",
 	"res://scripts/combat/boss_calls.gd": "대형 부르기 다시 시도 (#9, 드묾 — 알고 둠)",
+	"res://scripts/combat/survival_spawn.gd": "끝없는 싸움 졸병 하나 세우는 데 든 시간 재기 (재기 기록 SurvivalQueue.spawn_us만, 판 결과에 안 닿음, 12-22)",
 	"res://scripts/combat/boss_staging.gd": "처치 연출 끝 (연출, 시뮬은 판이 끝남)",
 	"res://scripts/combat/stop_shake.gd": "큰 순간 멈춤 떨림 — 몸 그림 offset만 (판정·자리 그대로), 시뮬 시계가 있으면 안 탐 (12-17)",
 	"res://scripts/combat/enemy_art.gd": "그림 흔들림",

@@ -353,9 +353,10 @@ func _draw_strip(s: Dictionary) -> void:
 			continue
 		var swell := 1.0 + st.strip_head_swell * (1.0 - k) * head
 		var ww := w * (sw.profile((u0 + u1) * 0.5 * k) * lerpf(0.45, 1.0, alpha) * sw.head_cap((u0 + u1) * 0.5) if sw else swell * lerpf(0.75, 1.0, head))
-		draw_texture_rect_region(tex, Rect2(shown * u0, -ww * 0.5, shown * (u1 - u0) + 1.0, ww),
-			Rect2(tw * (1.0 - k) + tw * k * u0, 0.0, tw * k * (u1 - u0), tex.get_height()),
-			data.ink_color(br, alpha) if data else Color(br, 0.0, 0.0, alpha))
+		for c in StripTip.cuts(u0, u1, shown, d.length()):  # 곁 모드: 띠 끝을 옅게 (그 밖엔 토막 하나 = 예전 그대로)
+			draw_texture_rect_region(tex, Rect2(shown * c[0], -ww * 0.5, shown * (c[1] - c[0]) + 1.0, ww),
+				Rect2(tw * (1.0 - k) + tw * k * c[0], 0.0, tw * k * (c[1] - c[0]), tex.get_height()),
+				data.ink_color(br, alpha * c[2]) if data else Color(br, 0.0, 0.0, alpha * c[2]))
 
 
 func _draw_glow() -> void:

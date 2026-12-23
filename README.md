@@ -362,6 +362,8 @@ Claude 개발 스킬: 프로젝트 범위 플러그인 `godot@awesome-gamedev-ag
 | 전투 효과 그림 `assets/vfx/` (붓 6장 줄 제외) | 2026-11~12 | OpenAI 생성물(사용자 GPT·코덱스) + 저장소 코드 생성 (OpenAI 이용약관: 출력물 사용자 소유) | `tools/vfx/`, `tools/art/` |
 | 영웅 4인 구운 그림·실시간 3D (`assets/sprites/`·`assets/live3d/`의 yi_sun_sin·gwanggaeto·sejong·shin_saimdang) | 2026-11-22~ | Meshy 유료 플랜 산출물 — Meshy 약관 (원본 .glb는 저장소에 없음). 2026-11-24 뒤 받은 것의 유료 증빙: TODO 사용자 확인 | 원화 사용자 GPT, `tools/ai3d/heroes/*.json`, `tools/bake/jobs/*.json` |
 | 1장 적 구운 그림·3D (왜군·비려·여진·초충도 `assets/sprites/`·`assets/live3d/`) | 2026-11-19~ | Meshy 유료 플랜 산출물 — Meshy 약관 (원본 .glb는 저장소에 없음). 2026-11-24 뒤 받은 것의 유료 증빙: TODO 사용자 확인 | `tools/bake/jobs/*.json` |
+| 위 3D 몸(`assets/live3d/*/model.scn`) 34개 패치: 세모 줄임 | 2026-12-23 | 원본 약관 그대로 | `tools/live3d/decimate_models.gd` (Godot 안의 meshoptimizer): 몸 하나 최대 30.6만 → 5만 아래(기마 7.4만), 모양·뼈대·재질 그대로. 나머지 여섯은 아래 줄, 요동 궁수는 원래대로 (줄이면 활 안쪽 면에 어두운 줄) |
+| 위 3D 몸 가운데 여섯 (소다 `tsushima_chief`·정예 다람쥐 `mk_squirrel`·`myeong_shadow`·`noryang_ninja`·`noryang_ironclad`·요동 기마 `yodong_rider_horse`) 패치: 세모 줄임 + 그림 다시 굽기 | 2026-12-23 | 원본 약관 그대로 (새로 그린 그림 없음, 원래 그림의 색만 옮김) | `tools/live3d/rebake_prep.gd`(이어 줄이고 새 그림 자리를 펴기, 엔진 meshoptimizer·xatlas) → `tools/live3d/rebake_albedo.py`(numpy·scipy: 원래 겉면의 색 옮기기). 5.4~37.6만 → 1.6~4.8만. 되돌리기: `git checkout 73c462b1 -- assets/live3d/<모델>` (기마는 model.scn만) |
 | 임시 아이콘 `icon.svg` | — | 저장소 직접 그림 | — |
 | 0.5 전장 노래 (`assets/audio/music/v05/`, `common/` — `common/`은 아직 안 써서 내보내기에서 뺌) | 2026-12-01 | Suno 유료 플랜 산출물 — Suno 약관 — 만들 때 유료·내려받은 방법: TODO 사용자 확인 | 곡 번호 `build/music_src/v05/suno_ids.txt` (깃 제외) |
 | 0.5 전장 지도 `assets/backgrounds/` (요동 1구역 줄 제외) | 2026-11-30 | 사용자 생성 그림. 도구(명량 3장은 만든 이 포함): TODO 사용자 확인 | 원본 `assets/concept/stages/maps/` |

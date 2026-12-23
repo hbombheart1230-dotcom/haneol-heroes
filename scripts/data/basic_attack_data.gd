@@ -104,6 +104,8 @@ extends Resource
 ## 점수 = 거리 × (1 + 이 값 × (1 − cos θ) / 2), θ = 걷는 쪽(서 있으면 몸 방향)과 적 사이 각. 바로 뒤 적은 거리 × (1 + 이 값).
 ## 0이면 끔 = 예전처럼 가장 가까운 적 (다른 영웅 그대로). 사거리 판정은 실제 거리.
 @export var aim_back_penalty: float = 0.0
+## 겨눈 적 붙잡기 (AimKeep, 숫자는 data/feel/aim_keep.tres): 0 없음, 1 칼 닿는 곳에서만, 2 끝까지 (빈 곳엔 넷째 기술도 아낌).
+@export_enum("없음", "칼 닿는 곳만", "끝까지") var aim_keep: int = 0
 ## 던지는 순간 몸을 탄 쪽으로 돌려 두는 시간(초, 0이면 끔 = 몸은 걷는 쪽). 사용자 안 1 (Hades처럼 쏘는 쪽을 본다).
 @export var throw_face_time: float = 0.0
 ## 그동안 걷기 속도 배율 (1 = 그대로).

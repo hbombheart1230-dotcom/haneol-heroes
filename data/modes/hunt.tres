@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SideModeData" format=3]
+
+; 적장 사냥 (12-23): 정예 → 중장 → 대장을 차례로, 끝없이 (사용자 12-23 "적장전도 무한"). 전체판, 앞 3칸 맛보기. 기록 = 이긴 칸 수(한도 없음) → 짧은 시간.
+; 칸 흐름 = flow_script (FoeHunt).
+; 판 끝 값 = 흐름의 result(main): n 이긴 칸 · t 초 · difficulty 0~2 (+ 덤 locked · note). 기록은 영웅 × 난이도마다.
+[ext_resource type="Script" path="res://scripts/data/side_mode_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hunt"
+title = "적장 사냥"
+blurb = "정예, 중장, 대장이 끝없이 차례로 온다."
+flow_script = "res://scripts/game/foe_hunt.gd"
+ready = true
+free = false
+free_steps = 3
+order_keys = PackedStringArray("n", "t")
+order_sign = PackedInt32Array(1, -1)
+by_difficulty = true
+line = "이긴 적장 {n}   ·   {t}"
+clock_keys = PackedStringArray("t")
+end_title = "사냥 끝"

@@ -146,13 +146,22 @@ func _draw() -> void:
 	var vp := _vp()
 	var k := clampf(_age / 0.25, 0.0, 1.0)
 	draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, dim * k))
-	var y := vp.y * 0.44  # 전장 이름 띠(위 30% 언저리) 아래
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y), DefeatLesson.HEADLINE, 34, Color(UiStyle.PAPER, k), vp.x, Color(0, 0, 0, 0.9 * k), 6)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, y + 72), DefeatLesson.QUESTION, 50, Color(UiStyle.GOLD, k), vp.x, Color(0, 0, 0, 0.9 * k), 8)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + 128), Loc.t("연달아 진 만큼, %d장까지") % max_n, 26, Color(UiStyle.PAPER, 0.8 * k), vp.x,
-		Color(0, 0, 0, 0.9 * k), 5)
+	_draw_head(vp, k)
 	for i in max_n + 1:
 		_draw_button(button_rect(i), label_of(i), i == _press_button, k)
+
+
+func _draw_head(vp: Vector2, k: float) -> void:
+	_draw_lines(vp, k, DefeatLesson.HEADLINE, DefeatLesson.QUESTION, Loc.t("연달아 진 만큼, %d장까지") % max_n)
+
+
+## 물음 세 줄: 머리말, 큰 물음, 작은 한 줄.
+func _draw_lines(vp: Vector2, k: float, head: String, question: String, note: String) -> void:
+	var y := vp.y * 0.44  # 전장 이름 띠(위 30% 언저리) 아래
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y), head, 34, Color(UiStyle.PAPER, k), vp.x, Color(0, 0, 0, 0.9 * k), 6)
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, y + 72), question, 50, Color(UiStyle.GOLD, k), vp.x, Color(0, 0, 0, 0.9 * k), 8)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + 128), note, 26, Color(UiStyle.PAPER, 0.8 * k), vp.x,
+		Color(0, 0, 0, 0.9 * k), 5)
 
 
 ## 붓 단추: 먹 번짐 바탕 + 아래 금빛 붓 획, 한지색 글 (누르는 동안 금빛).

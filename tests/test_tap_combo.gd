@@ -159,6 +159,11 @@ func test_buffered_tap_yields_to_counter() -> void:
 ## 세종: 탭 = 글자 던지기 연사, 넷째 = 정음진.
 func test_sejong_taps_throw_then_finish() -> void:
 	_setup(SEJONG)
+	var seen: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())  # 보이는 적이 있어야 넷째가 나간다 (AimKeep)
+	add_child(seen)
+	seen.set_physics_process(false)
+	seen.global_position = Vector2(1000, 0)
+	caster.enemy_source = func() -> Array: return [seen]
 	assert_bool(SEJONG.kit.ranged_taps).is_true()
 	for i in 3:
 		_tap()

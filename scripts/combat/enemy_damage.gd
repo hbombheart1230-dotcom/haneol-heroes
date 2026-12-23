@@ -45,10 +45,12 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 	HeroRally.on_enemy_damaged(e, applied)  # 되찾기: 이 적이 노리던 영웅이 맞은 몫을 쥐고 있으면 돌려준다
 	var at := GuardIcon.number_begin(e)  # 막는 동안엔 방패 옆 한 숫자에 쌓음 (몸 위에 쌓이지 않게)
 	var style := EnemyHits.number_style(applied, e.heavy_pending)
+	if applied > 0 and DamageMark.shows_number(e):
+		style = FxLayer.NUMBER_EXPOSED  # 더 아프게 맞는 중: 금빛 큰 숫자 (12-23)
 	var bonus := GuardIcon.label_bonus(e, e._bonus) if applied > 0 else HitBonus.NONE  # 방패가 있으면 '막힘' 글자 없이
 	var tier := BossHitTier.for_hit(e, applied)
 	if tier == BossHitTier.Tier.NONE:
-		Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, style, bonus, at)
+		Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, style, bonus, at, e)
 	else:  # 대장: 무적 튕김 / 갑옷 덜 박힘 / 휘청 박힘 / 기꺾 가장 깊게 (12-23)
 		BossHitTier.hit(e, tier, applied, e._last_hit_dir, style, bonus, at, e.heavy_pending or e.hit_power == HitReaction.Power.BIG)
 	GuardIcon.number_end(e, at)

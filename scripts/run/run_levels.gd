@@ -54,18 +54,25 @@ func _on_level_up(level: int) -> void:
 
 ## 숨 고르기 하나의 고르기 계획을 세운다. 반환: 고르기 횟수. last = 보스 직전 숨 고르기.
 func plan_break(last: bool) -> int:
-	feed.new_wave()
+	breathe()
 	var r := rules()
 	if r == null:
 		gains = []
 		return 1
+	gains = r.plan(main.progress.pending, last)
+	main.progress.pending = maxi(main.progress.pending - LevelRules.used(gains), 0)
+	return gains.size()
+
+
+## 숨 고르기 때 패와 상관없이 하는 일: 점수 상한을 새로 세고, 막기를 다시 채운다 (대장 단계 넘김은 이것만, BossNoCards).
+func breathe() -> void:
+	feed.new_wave()
+	if rules() == null:
+		return
 	var hero := MetaRef.valid(main.player) as Node
 	var guard := hero.get_node_or_null(PlayerGuard.NODE_NAME) as PlayerGuard if hero else null
 	if guard:
 		guard.refill()  # 막기: 숨 고르기마다 다시 찬다
-	gains = r.plan(main.progress.pending, last)
-	main.progress.pending = maxi(main.progress.pending - LevelRules.used(gains), 0)
-	return gains.size()
 
 
 ## 지금 고르기가 올리는 단계 수 (계획이 없으면 무대 기본값 fallback).

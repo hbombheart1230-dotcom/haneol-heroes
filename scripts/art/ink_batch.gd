@@ -70,35 +70,87 @@ static func _blob_unit(seed: float, rough: float, squash: float) -> PackedVector
 	return out
 
 
-## count개 같은 색.
+## count개 같은 색. (네 점은 바로 넣고, 여럿은 채운 배열 하나를 붙인다 — 하나씩 적던 것 12-23)
 func _colors(color: Color, count: int) -> void:
-	var k := colors.size()
-	colors.resize(k + count)
-	for j in count:
-		colors[k + j] = color
+	if count == 4:
+		colors.append(color)
+		colors.append(color)
+		colors.append(color)
+		colors.append(color)
+		return
+	var fill := PackedColorArray()
+	fill.resize(count)
+	fill.fill(color)
+	colors.append_array(fill)
+
+
+## 첫 점 번호 → 그 네모·부채꼴의 세모 차례 (늘 같은 값이라 한 번만 만든다, 12-23: 맞은 자리마다 붓 그림 수십 장이라
+## 여섯 칸을 하나씩 적는 것이 기술 틀에서 맞음 효과의 3할이었다).
+static var _quad_cache: Dictionary = {}
+static var _fan_cache: Dictionary = {}
 
 
 ## 네 점(i..i+3) 사각형: 0-1-2, 0-2-3.
 func _quad_indices(i: int) -> void:
-	var k := indices.size()
-	indices.resize(k + 6)
-	indices[k] = i
-	indices[k + 1] = i + 1
-	indices[k + 2] = i + 2
-	indices[k + 3] = i
-	indices[k + 4] = i + 2
-	indices[k + 5] = i + 3
+	var got: Variant = _quad_cache.get(i)
+	if got == null:
+		got = PackedInt32Array([i, i + 1, i + 2, i, i + 2, i + 3])
+		if _quad_cache.size() < _CACHE_MAX:
+			_quad_cache[i] = got
+	indices.append_array(got)
+
+
+## 네모 n개가 차례로 놓인 세모 차례 (0..4n-1): 네모만 모은 그리기가 틀마다 다시 적지 않게.
+static var _run := PackedInt32Array()
+
+
+static func quad_run(n: int) -> PackedInt32Array:
+	while _run.size() < n * 6:
+		var i := _run.size() / 6 * 4
+		_run.append_array(PackedInt32Array([i, i + 1, i + 2, i, i + 2, i + 3]))
+	return _run.slice(0, n * 6)
+
+
+## 마디마다 두 점(a, b)인 띠에서 첫 점 i인 한 칸: a0-b0-b1, a0-b1-a1 (네모 조각 하나와 같은 두 세모).
+static var _ribbon_cache: Dictionary = {}
+
+
+static func ribbon_idx(i: int) -> PackedInt32Array:
+	var got: Variant = _ribbon_cache.get(i)
+	if got == null:
+		got = PackedInt32Array([i, i + 1, i + 3, i, i + 3, i + 2])
+		if _ribbon_cache.size() < _CACHE_MAX:
+			_ribbon_cache[i] = got
+	return got
+
+
+## 같은 띠를 세로 칸으로: a0-a1-b1, a0-b1-b0 (먹 털기 획 조각과 같은 두 세모).
+static var _ladder_cache: Dictionary = {}
+
+
+static func ladder_idx(i: int) -> PackedInt32Array:
+	var got: Variant = _ladder_cache.get(i)
+	if got == null:
+		got = PackedInt32Array([i, i + 2, i + 3, i, i + 3, i + 1])
+		if _ladder_cache.size() < _CACHE_MAX:
+			_ladder_cache[i] = got
+	return got
 
 
 ## 가운데 c와 둘레 n점의 부채꼴 삼각형.
 func _fan_indices(c: int, n: int) -> void:
-	var k := indices.size()
-	indices.resize(k + n * 3)
-	for i in n:
-		indices[k] = c
-		indices[k + 1] = c + 1 + i
-		indices[k + 2] = c + 1 + (i + 1) % n
-		k += 3
+	var key := c * 1024 + n
+	var got: Variant = _fan_cache.get(key)
+	if got == null:
+		var fan := PackedInt32Array()
+		for i in n:
+			fan.append(c)
+			fan.append(c + 1 + i)
+			fan.append(c + 1 + (i + 1) % n)
+		got = fan
+		if _fan_cache.size() < _CACHE_MAX:
+			_fan_cache[key] = fan
+	indices.append_array(got)
 
 
 ## 네 점 사각형 (draw_colored_polygon(네 점)과 같다: 0-1-2, 0-2-3).
@@ -163,22 +215,30 @@ func tex_quad(pts: PackedVector2Array, cols: PackedColorArray, quad_uvs: PackedV
 	_quad_indices(i)
 
 
+## stamp의 그림 좌표 넷: 그대로 · 좌우 뒤집음 · 위아래 뒤집음 · 둘 다.
+static var _corner_uv: Array[PackedVector2Array] = [
+	PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]),
+	PackedVector2Array([Vector2(1, 0), Vector2(0, 0), Vector2(0, 1), Vector2(1, 1)]),
+	PackedVector2Array([Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]),
+	PackedVector2Array([Vector2(1, 1), Vector2(0, 1), Vector2(0, 0), Vector2(1, 0)])]
+
+
 ## 그림 한 장을 xf 자리의 rect에 (draw_set_transform + draw_texture_rect와 같다: 음수 크기는 엔진처럼 자리는 두고 그림만 뒤집음).
 func stamp(xf: Transform2D, rect: Rect2, color: Color) -> void:
-	var p := rect.position
 	var s := rect.size.abs()
-	var u0 := 1.0 if rect.size.x < 0.0 else 0.0
-	var v0 := 1.0 if rect.size.y < 0.0 else 0.0
+	var a := xf * rect.position
+	var x := xf.x * s.x
+	var y := xf.y * s.y
 	var i := points.size()
-	points.append(xf * p)
-	points.append(xf * Vector2(p.x + s.x, p.y))
-	points.append(xf * (p + s))
-	points.append(xf * Vector2(p.x, p.y + s.y))
-	uvs.append(Vector2(u0, v0))
-	uvs.append(Vector2(1.0 - u0, v0))
-	uvs.append(Vector2(1.0 - u0, 1.0 - v0))
-	uvs.append(Vector2(u0, 1.0 - v0))
-	_colors(color, 4)
+	points.append(a)
+	points.append(a + x)
+	points.append(a + x + y)
+	points.append(a + y)
+	uvs.append_array(_corner_uv[(1 if rect.size.x < 0.0 else 0) + (2 if rect.size.y < 0.0 else 0)])
+	colors.append(color)
+	colors.append(color)
+	colors.append(color)
+	colors.append(color)
 	_quad_indices(i)
 
 

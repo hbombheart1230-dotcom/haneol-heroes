@@ -11,6 +11,13 @@ var out_px: Array[float] = []  # edge: 화면 밖으로 나간 거리
 var miss_px: Array[float] = []  # ok인데 못 맞힌 탄: 겨눈 적과 탄 길 거리 (쏜 순간)
 var taps := 0
 var dry := 0
+## 겨눔 셈 (12-23 붙잡기 전후): 대장·중간 우두머리가 산 동안 [타 수, 그를 겨눈 타 수, 맞은 탄, 대장에 맞은 탄], 겨눔이 산 적에서 다른 적으로 바뀐 수, 모든 타.
+var boss_n := [0, 0, 0, 0]
+var switches := 0
+## 보이는 적을 겨눈 탄 (12-23 빈 탄 까닭): 거리 칸(200px마다) → [쏨, 빗맞음, 그 가운데 나는 동안 겨눈 적이 죽음].
+var far := {}
+var aims := 0
+var _last: Enemy
 var _a: AutoAttack
 var _p: Player
 var _windup := false
@@ -79,7 +86,12 @@ func why_of(best: Enemy) -> Array:
 func _on_fired(pr: Projectile) -> void:
 	_windup = false
 	var d := _a.stats()
+	pr.action_applied.connect(func(hb: HurtBox2D) -> void:
+		if _boss_alive() and hb and hb.get_parent() is Enemy:
+			boss_n[2] += 1
+			boss_n[3] += 1 if AimKeep.rank(hb.get_parent() as Enemy) >= 2 else 0)
 	var aim := RangedAim.target(_a, _a.enemies(), d.manual_aim_far if _man else 0.0) as Enemy  # 게임이 고르는 그 적 (놓는 순간과 같은 식)
+	_note(aim)
 	var j := why_of(aim) if aim else [null, "free"]  # free = 겨눈 적 없이 앞으로 (탭만)
 	var row := _row(_man, j[1])
 	row["n"] += 1
@@ -88,17 +100,49 @@ func _on_fired(pr: Projectile) -> void:
 		var to: Vector2 = (j[0] as Enemy).global_position - pr.global_position
 		off = absf(to.cross(pr.direction))
 	var ok: bool = j[1] == "ok"
+	var bin: String = "%d" % (int(aim.global_position.distance_to(pr.global_position) / 200.0) * 200) if ok else ""
+	var ref: WeakRef = weakref(aim) if ok else null
+	if ok:
+		if not far.has(bin):
+			far[bin] = [0, 0, 0]
+		far[bin][0] += 1
 	pr.tree_exiting.connect(func() -> void:
 		if pr.hits == 0:
 			row["miss"] += 1
 			if ok:
-				miss_px.append(off))
+				miss_px.append(off)
+				far[bin][1] += 1
+				var t := ref.get_ref() as Enemy
+				if t == null or t.health.is_dead():
+					far[bin][2] += 1)
 
 
 var _melee_row: Dictionary
 
 
+func _boss_alive() -> bool:
+	for b in _p.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
+		if b is Enemy and AimKeep.rank(b as Enemy) >= 2 and not (b as Enemy).health.is_dead() and not EnemyLeap.is_hidden(b as Enemy):
+			return true
+	return false
+
+
+func _note(aim: Enemy) -> void:
+	if aim == null:
+		return
+	aims += 1
+	if is_instance_valid(_last) and _last != aim and _last.health and not _last.health.is_dead() and not EnemyLeap.is_hidden(_last):
+		switches += 1
+	_last = aim
+	if _boss_alive():
+		boss_n[0] += 1
+		boss_n[1] += 1 if AimKeep.rank(aim) >= 2 else 0
+
+
 func _on_melee(dir: Vector2) -> void:
+	var on := RangedAim.target(_a, _a.enemies()) as Enemy
+	if on and on.global_position.distance_to(_p.global_position) <= _a.stats().melee_range + 40.0:
+		_note(on)
 	_melee_row = _row(_a.last_manual, judge(_p.global_position, dir, _a.stats().ranged_range)[1])
 	_melee_row["n"] += 1
 
@@ -123,6 +167,10 @@ func line() -> String:
 	for k: String in keys:
 		o[k] = [rows[k]["n"], rows[k]["miss"]]
 	o["taps"] = taps
+	o["boss_aim"] = boss_n
+	o["switches"] = switches
+	o["aims"] = aims
+	o["far"] = far
 	o["dry"] = dry
 	o["edge_px"] = [mid_of(out_px), snappedf(out_px.max(), 0.1) if not out_px.is_empty() else -1.0]
 	o["ok_miss_off_px"] = mid_of(miss_px)

@@ -15,3 +15,4 @@ picks_per_break = 2
 cards_per_break = 3
 last_break_picks = 3
 min_cards_per_break = 1
+boss_extra_cards = 1

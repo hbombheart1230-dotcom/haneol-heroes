@@ -9,6 +9,7 @@
 
 ; art_own_colour (misc 12-21): 새 그림(갈아 끼운 그림)만 제 색. 남기는 원래 그림 본은 그림 없이 결만 옮겨 틀 띠 색 그대로.
 
+[ext_resource type="Resource" path="res://data/vfx/motion/slam_burst.tres" id="mo_slam"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
@@ -137,7 +138,12 @@ script = ExtResource("4_stack")
 [sub_resource type="Resource" id="Trim"]
 script = ExtResource("5_trim")
 soft_px = 120.0
-moves = PackedStringArray("도끼 휘두르기")
+moves = PackedStringArray("도끼 내려찍기", "slam_follow")
+all_cones = true
+motions = {
+"도끼 내려찍기": ExtResource("mo_slam"),
+"slam_follow": ExtResource("mo_slam")
+}
 
 [sub_resource type="Resource" id="V_swing_full"]
 script = ExtResource("3_vfx")
@@ -245,8 +251,10 @@ gather_r = Vector2(130, 40)
 ; 눈발 획은 영웅 뒤로, 판정 밖은 옅게(trim), 까만 조각 대신 고운 눈가루로 사라짐.
 no_echo = PackedStringArray("도끼 휘두르기")
 trim = SubResource("Trim")
+; 도끼 내려찍기 (12-23): 제 그림 galdahap_slam 하나. 눈발 획은 안 그음 (고리로 읽혔다 — 내려찍기는 원을 채움).
+no_stroke = PackedStringArray("도끼 내려찍기", "slam_follow")
 mark_cone = false
-late_moves = PackedStringArray("도끼 내려찍기", "사냥 고리", "활 고리", "")
+late_moves = PackedStringArray("사냥 고리", "활 고리", "")
 pull_marks = false
 art_own_colour = true
 art_life_mul = {

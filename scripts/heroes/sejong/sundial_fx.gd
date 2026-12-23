@@ -61,7 +61,8 @@ func _draw() -> void:
 	if art == null or _age >= skill.mark_time:
 		return
 	var a := clampf(minf(_age / 0.12, (skill.mark_time - _age) / 0.25), 0.0, 1.0)
-	var w := skill.mark_size
+	var boost := 1.0 + minf(0.5, (skill.expose_bonus + skill.expose_steady) * 1.5)  # 받는 피해가 늘어난 표는 더 크고 또렷하게 (12-23)
+	var w := skill.mark_size * boost
 	var h := w * art.get_height() / maxf(art.get_width(), 1.0)
 	for wr in _marks:
 		var en: Enemy = MetaRef.valid(wr.get_ref()) as Enemy
@@ -69,7 +70,7 @@ func _draw() -> void:
 			continue
 		var p := to_local(en.global_position) + Vector2(0, -skill.mark_lift)
 		draw_set_transform(p, _age * skill.mark_spin, Vector2.ONE)  # 시계 바늘이 천천히 돈다
-		draw_texture_rect(art, Rect2(0.0, -h * 0.5, w, h), false, Color(skill.mark_color, skill.mark_color.a * a))
+		draw_texture_rect(art, Rect2(0.0, -h * 0.5, w, h), false, Color(skill.mark_color, minf(skill.mark_color.a * boost, 1.0) * a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

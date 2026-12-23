@@ -16,6 +16,8 @@ const FONT_PX := 30
 @export var band_height: float = 116.0
 ## 지금 안내를 막아야 하는지 (조작 안내 중 등). Main이 붙일 때 정한다.
 var blocked: Callable = Callable()
+## 다른 큰 글이 떠 있는 동안 줄 선 안내를 미룬다 (버리지 않음, 적장 사냥).
+var wait := false
 var list: TipList
 var current: TipData
 var _left := 0.0
@@ -84,7 +86,7 @@ func _process(delta: float) -> void:
 		return
 	if _left > 0.0:
 		_left = maxf(_left - delta, 0.0)
-	elif not _queue.is_empty() and not SceneBeat.busy() and not (blocked.is_valid() and bool(blocked.call())):  # 원인 장면이 끝난 뒤 (SceneBeat)
+	elif not wait and not _queue.is_empty() and not SceneBeat.busy() and not (blocked.is_valid() and bool(blocked.call())):  # 원인 장면이 끝난 뒤 (SceneBeat)
 		current = _queue.pop_front()
 		if GameSettings.tips_seen.has(String(current.id)) or not GameSettings.tips_enabled:  # 줄 서 있는 사이 취소·끔
 			current = null

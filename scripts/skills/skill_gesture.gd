@@ -8,6 +8,8 @@ extends RefCounted
 var origin: Vector2 = Vector2.ZERO
 ## 마지막 제스처 탭(제자리 짧게 떼기) 시각 — 연타 중 보호 (SkillKit.gesture_mash_window).
 var last_tap: float = -INF
+## 판정 중 최근 자리 [시각, 자리] (gesture_still_time보다 오래된 것은 하나만).
+var _trail: Array = []
 
 
 func down(c: SkillCaster, index: int, pos: Vector2, time: float) -> bool:
@@ -17,18 +19,32 @@ func down(c: SkillCaster, index: int, pos: Vector2, time: float) -> bool:
 		return false
 	c.knock_release.drop(c)  # 새 누름: 날며 뗀 옛 모으기는 버린다 (마지막 입력이 이긴다, 흩어짐으로 보임)
 	origin = pos
+	_trail = [[time, pos]]
 	return true
 
 
 func move(c: SkillCaster, index: int, pos: Vector2, time: float) -> void:
 	if not c.input.is_from(SkillInput.Source.GESTURE) or c.input.index != index:
 		return
+	if c.input.state == SkillInput.State.PRESSED and _moving(c, pos, time):
+		c.input.start_no_sooner(time + c.kit.gesture_still_time, c.kit.gesture_still_max)
 	c.input.update(time)
 	if c.input.state == SkillInput.State.PRESSED and pos.distance_to(origin) > slop(c, time):
 		c.input.reset()
 	elif c.input.state == SkillInput.State.CHARGING and far_before_stage(c, pos, time):
 		c.scatter.burst(c)  # M1 (12-13): 첫 마디 전 멀리 끌기 = 이동하려던 것 → 모으기를 버리고 걷는다
 		c.input.reset()
+
+
+## 판정 중 손가락이 움직이고 있는지: 최근 gesture_still_time초 넘게 앞 자리부터의 빠르기 (이벤트 하나의 떨림에 흔들리지 않게).
+func _moving(c: SkillCaster, pos: Vector2, time: float) -> bool:
+	_trail.append([time, pos])
+	while _trail.size() > 2 and time - float(_trail[1][0]) >= c.kit.gesture_still_time:
+		_trail.pop_front()
+	var from: Array = _trail[0]
+	var since := maxf(float(from[0]), float(_trail[1][0]) - 0.02)  # 멈춘 동안은 이벤트가 없다: 그 다음 이벤트 바로 앞에 움직이기 시작했다
+	var v := pos.distance_to(from[1]) / maxf(time - since, c.kit.gesture_still_time)
+	return c.kit.gesture_still_speed > 0.0 and v > c.kit.gesture_still_speed
 
 
 ## M1: 첫 마디(ChargeScaling 1칸)가 차기 전에 누른 곳에서 gesture_charge_cancel_drag 넘게 끌었는지.

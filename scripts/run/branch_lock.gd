@@ -9,7 +9,7 @@ extends RefCounted
 ## 잠긴 갈래 id (없으면 빈 이름). 규칙을 끄면 늘 빈 이름.
 static func locked(pool: UpgradePool, stacks: Dictionary) -> StringName:
 	var rules := UpgradeFormsData.get_default()
-	if pool == null or not rules.lock_on or pool.branches.size() < 2:
+	if pool == null or not rules.lock_on or pool.branches.size() < 2 or CardFree.on:  # 곁 모드: 잠기지 않는다
 		return &""
 	var best: BranchDef = null
 	var best_n := -1
@@ -51,7 +51,7 @@ static func weight(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> floa
 static func top(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> int:
 	if u == null:
 		return 0
-	if u.max_stacks <= 1 or u.branch == &"" or locked(pool, stacks) != u.branch:
+	if u.max_stacks <= 1 or u.branch == &"" or (locked(pool, stacks) != u.branch and not CardFree.on):  # 곁 모드: 두 갈래 다 끝까지
 		return u.max_stacks
 	return u.max_stacks + maxi(UpgradeFormsData.get_default().lock_extra_stacks, 0)
 

@@ -4,9 +4,11 @@
 ; 모양·색·크기 그대로, 나타나는 방식만 붓 결로 — 초승달·방패벽은 한 끝 → 다른 끝, 징 고리는 둘레를 따라, 터짐·화살 고리는 안 → 밖. 그 위에 쇠 획을 더함 (keep_art).
 ; 쇠 획 = 와키 바람 획을 쇠빛(먹 → 쇠 회색 → 흰 반사)으로 다시 칠한 사본, 곧게 폄(straighten). 불똥 = dash_spark (주황 점). 금·놋쇠·보라·빨강 없음.
 ; 판정·박자·수치·예고 모양 그대로.
+[ext_resource type="Resource" path="res://data/vfx/motion/push.tres" id="mo_push"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Script" path="res://scripts/data/art_trim_data.gd" id="5_trim"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/iron_stroke_c.png" id="t_iron"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/spark.png" id="t_spark"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake_hero/cut.png" id="o_cut"]
@@ -201,6 +203,17 @@ decal = ExtResource("n_cut")
 paint_sweep = 0.86
 paint_from = -0.43
 
+[sub_resource type="Resource" id="Trim"]
+script = ExtResource("5_trim")
+soft_px = 120.0
+powder = Color(0.92, 0.94, 0.97, 0.5)
+moves = PackedStringArray("징 울림 물결")
+all_cones = true
+strokes = false
+motions = {
+"read_push": ExtResource("mo_push")
+}
+
 [resource]
 script = ExtResource("1_set")
 frenzy = ExtResource("frenzy_el")
@@ -211,8 +224,8 @@ cone = SubResource("Cone")
 ring = SubResource("Ring")
 slam = SubResource("Slam")
 gather = SubResource("Gather")
-fan_fill = PackedFloat32Array(0.55)
-fan_fill_hard = PackedFloat32Array(0.3)
+; 12-23 덩어리 손질 (칼 베기·밀어내기·징 울림 물결, 갈다합 도끼와 같게): 옆 칸 칼깃(fan_fill)과 쇠 획을 빼고 그림 한 장만, 영웅 뒤에. 판정 밖은 옅게, 친 뒤 자국 없음.
+trim = SubResource("Trim")
 gather_r = Vector2(130, 40)
 art_own_colour = true
 ; 도넛(둘째 물결 310~480) 가운데엔 바닥 자국 안 깖 (12-22)

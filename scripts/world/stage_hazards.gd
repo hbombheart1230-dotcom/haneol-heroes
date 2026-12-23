@@ -86,7 +86,7 @@ func note_event_strike(rest: float) -> void:
 func wave_at_least(w: int) -> bool:
 	if w < 0 or spawner == null or spawner.waves == null:
 		return true
-	return spawner.waves.index >= w
+	return spawner.waves.number() - 1 >= w
 
 
 func hazard_count() -> int:

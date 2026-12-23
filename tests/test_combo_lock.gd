@@ -70,7 +70,11 @@ func test_lock_keeps_first_target_through_the_chain() -> void:
 	assert_float(a._swing_dir.x).is_greater(0.5)  # 여전히 처음 몹 쪽
 	_swing(a, 3, list)
 	assert_object(a.lock.target).is_same(first)
-	_swing(a, 1, list)  # 새 연타 = 평소대로 가장 가까운 몹
+	_swing(a, 1, list)  # 새 연타도 칼 닿는 곳의 치던 몹 (AimKeep, 사용자 12-23)
+	assert_float(a._swing_dir.x).is_greater(0.5)
+	AimKeepData.get_default().on = false  # 끄면 예전처럼 가장 가까운 몹
+	_swing(a, 1, list)
+	AimKeepData.get_default().on = true
 	assert_float(a._swing_dir.x).is_less(0.0)
 
 

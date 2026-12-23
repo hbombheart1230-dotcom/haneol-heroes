@@ -8,6 +8,8 @@ extends HitBox2D
 @export var lifetime: float = 0.8
 ## 이 초가 지나면 판정을 끄고 남은 시간 동안 옅어지며 그림만 남는다 (물결이 빠져나가는 꼬리, 메인 12-10). 0 이하 = 끝까지 판정.
 @export var harm_time: float = 0.0
+## 옅어지며 물드는 색 (harm_time 뒤, 흰색 = 색 그대로): 빈 곳에 던진 글자가 먹으로 풀림.
+var fade_ink := Color.WHITE
 ## 참이면 lifetime이 다 돼도 화면 안에 있는 동안 계속 난다 (기본 원거리 탄, ScreenCull).
 @export var to_edge: bool = false
 @export var damage: int = 10
@@ -123,7 +125,8 @@ func _physics_process(delta: float) -> void:
 		if not ignore_collisions:
 			ignore_collisions = true
 			set_deferred("monitoring", false)
-		modulate.a = clampf(1.0 - (_age - harm_time) / maxf(lifetime - harm_time, 0.001), 0.0, 1.0)
+		var left := clampf(1.0 - (_age - harm_time) / maxf(lifetime - harm_time, 0.001), 0.0, 1.0)
+		modulate = Color(fade_ink.lerp(Color.WHITE, left * left), left)
 	if wake:
 		_wake_left -= delta
 		if _wake_left <= 0.0:

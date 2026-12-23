@@ -128,6 +128,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(sh)
 	if r is BossFrameData and (r as BossFrameData).pilsal_range_kind == PilsalRange.Kind.FOLD:  # 접히는 종이: 셰이더 둘과 그물 (12-23)
 		found["flow"].append_array([PilsalPaper.FACE, PilsalPaper.INK].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
+	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO and not found["flow"].has(RopeStrand.SHADER):  # 밧줄 (12-23)
+		found["flow"].append(RopeStrand.SHADER)
 	if r is SkillDef and String((r as SkillDef).display_name) != "":
 		found["words"].append(String((r as SkillDef).display_name))
 	for p in r.get_property_list():

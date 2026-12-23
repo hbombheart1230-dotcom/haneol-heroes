@@ -74,13 +74,15 @@ func test_chase_eases_toward_want() -> void:
 ## 영웅이 적 뒤로 넘어가면: 얼음 위 적은 한동안 원래 쪽으로 더 미끄러져 간다 (지나침), 맨땅 적은 곧장 돌아선다.
 func test_enemy_overshoots_on_ice() -> void:
 	var over := []
+	var why := []  # 덜 달리는 까닭을 잡으려는 값 (12-23 순서에 따라 3~16px)
 	for on in [false, true]:
 		sp.ice = IceFloorData.new() if on else null
-		var e := _foe(Vector2(0, 0))
-		player.global_position = Vector2(600, 0)
+		var e := _foe(Vector2(0, 90000))  # 멀리: 앞 스위트가 남긴 벽·몸에 걸려 덜 미끄러지던 것으로 보임
+		player.global_position = Vector2(600, 90000)
 		_run(e, 1.0)  # 오른쪽으로 달림
-		player.global_position = Vector2(-600, 0)  # 등 뒤로
+		player.global_position = Vector2(-600, 90000)  # 등 뒤로
 		var x0 := e.global_position.x
+		why.append("달림 %.0f 속도 %.0f×%.2f 돌기 %.2f" % [x0, e.move_speed, e.speed_scale(), e._detour_left])
 		var far := x0
 		for i in int(0.6 / DT):
 			e._physics_process(DT)
@@ -88,7 +90,7 @@ func test_enemy_overshoots_on_ice() -> void:
 		over.append(far - x0)
 		e.free()
 	assert_float(over[0]).is_less(6.0)
-	assert_float(over[1]).override_failure_message("지나침 맨땅 %.1f · 얼음 %.1f (다른 적 %d, 공격권 빈 뒤)" % [over[0], over[1], get_tree().get_node_count_in_group(Enemy.GROUP)]).is_greater(over[0] + 20.0)
+	assert_float(over[1]).override_failure_message("지나침 맨땅 %.1f · 얼음 %.1f (다른 적 %d) %s" % [over[0], over[1], get_tree().get_node_count_in_group(Enemy.GROUP), why]).is_greater(over[0] + 20.0)
 
 
 ## 맞아서 밀리면 얼음 위에서 더 멀리.
