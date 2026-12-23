@@ -133,7 +133,7 @@ static func _arm(c: SkillCaster) -> void:
 	if _auto_on(c) and c.combo.streak >= c.kit.combo_hits:
 		c.combo.auto_left = AutoFinishData.get_default().wait
 		var atk := c.auto_attack()
-		if atk:  # 마무리를 기다리는 동안 자동 평타는 새 칼을 시작하지 않는다 (닿은 뒤 마무리가 나갈 틈을 비움, 위와 같은 까닭)
+		if atk and finisher_ok(c):  # 마무리를 기다리는 동안 자동 평타는 새 칼을 시작하지 않는다 (닿은 뒤 마무리가 나갈 틈을 비움, 위와 같은 까닭)
 			atk.hold_auto(c.kit.finisher_buffer)
 
 
@@ -155,6 +155,8 @@ static func auto_finish(c: SkillCaster) -> bool:
 		return false  # 3타가 아직 닿지(던지는 영웅은 손을 떠나지) 않음: 기다림
 	var foe := foe_in_reach(c)
 	if foe == null:
+		if atk and not c.combo.has_buffer():
+			atk.hold_auto(0.0)  # 3타는 닿았는데 마무리가 닿을 적이 없다 (죽음·멀어짐): 기다리던 쉼을 바로 푼다 (12-23 검토)
 		return false  # 허공에 터지지 않게 (기다리다 auto_left가 다하면 없음)
 	c.combo.auto_left = 0.0
 	if atk and atk.lock.active():

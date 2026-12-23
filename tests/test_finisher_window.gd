@@ -54,3 +54,32 @@ func test_every_hero_max_speed_cards_keep_finisher() -> void:
 		var three: float = await _finisher_damage(3, 0.2, hc[0], hc[1])
 		print("[finisher-window] hero=%s card=%s finisher damage x1=%.0f x3=%.0f" % [hc[0], hc[1], one, three])
 		assert_float(three).override_failure_message("%s: 공속 패 3장 마무리 %.0f < 1장 %.0f의 절반" % [hc[0], three, one]).is_greater_equal(one * 0.5)
+
+
+## 3타는 닿았는데 마무리가 닿을 적이 없으면 (죽음·멀어짐) 자동 평타 쉼이 바로 풀린다 — 타마다 0.5초씩 쉬지 않게 (12-23 검토).
+## 기억해 둔 손 탭의 쉼은 그대로, 마무리를 못 내는 때에는 처음부터 안 쉰다. 네 영웅.
+func test_auto_hold_released_when_nothing_to_finish() -> void:
+	for id: String in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		await get_tree().physics_frame
+		var rig = Rig.new(self)
+		rig.setup(ResourceLoader.load("res://data/heroes/%s.tres" % id, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData)
+		var c: SkillCaster = rig.caster
+		var atk := c.auto_attack()
+		c.auto_finish_on = true
+		c.combo.streak = c.kit.combo_hits
+		TapChain._arm(c)
+		assert_float(atk._auto_hold).override_failure_message("%s 기다림" % id).is_greater(0.0)
+		atk._melee_left = -1.0
+		atk._release_left = -1.0
+		atk._since_strike = 1.0
+		c.combo.buffer(0.3)  # 손 탭을 기억한 동안은 그 쉼을 지킨다
+		assert_bool(TapChain.auto_finish(c)).is_false()
+		assert_float(atk._auto_hold).override_failure_message("%s 손 탭 쉼" % id).is_greater(0.0)
+		c.combo.buffer(0.0)
+		assert_bool(TapChain.auto_finish(c)).is_false()  # 적 없음
+		assert_float(atk._auto_hold).override_failure_message("%s 안 풀림" % id).is_equal(0.0)
+		c.kit = c.kit.duplicate() as SkillKit
+		c.kit.tap = null  # 마무리를 못 내는 때
+		TapChain._arm(c)
+		assert_float(atk._auto_hold).override_failure_message("%s 못 내는데 쉼" % id).is_equal(0.0)
+		rig.teardown()
