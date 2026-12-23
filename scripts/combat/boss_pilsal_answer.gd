@@ -268,6 +268,7 @@ static func let_go(e: Enemy) -> void:
 static func break_now(e: Enemy) -> void:
 	PilsalRange.clear(e)
 	BossPilsalDodge.open_groggy(e)
+	PilsalPolePin.on_break(e)  # 와키: 꺾은 깃대가 옷자락을 박음 (그림만)
 	_end_chain(e)
 
 

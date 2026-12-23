@@ -33,6 +33,8 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 		BossFlagGuide.track(e, w)  # 멀리 군기: 와키까지 줄 + 화면 밖이면 가장자리 붓 화살표
 	w.killed.connect(func(fw: Enemy) -> void:
 		if not fw.has_meta(NO_CREDIT):  # 영웅이 꺾었을 때만 (정리·적 화살은 아님)
+			if is_instance_valid(e):
+				e.set_meta(PilsalPolePin.FROM, fw.global_position)  # 마지막 것이면 이 깃대가 날아가 옷자락을 박는다
 			on_broken(e)
 		elif is_instance_valid(e):
 			BossFlagSweep.on_gone(e, false)
