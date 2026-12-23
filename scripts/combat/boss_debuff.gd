@@ -174,7 +174,7 @@ static func land(e: Enemy, d: EnemyAttackData, p: Player) -> bool:
 	if b.kind == BossDebuffData.Kind.WET:
 		return false  # 바닥은 on_result가 깐다
 	var secs := BossDebuffData.at(b.seconds, e.difficulty_mode)
-	if p.is_dead() or held(p) or of(e) != null or not p.cc_guard.take(e, secs, Feedback.feel_data().cc_guard_time):
+	if p.is_dead() or held(p) or of(e) != null or p.cc_guard.active() or not p.cc_guard.take(e, secs, Feedback.feel_data().cc_guard_time):
 		on_result(e, false)
 		return false
 	var run: RefCounted = BossSwallow.new() if b.kind == BossDebuffData.Kind.SWALLOW else BossTether.new()
@@ -224,8 +224,12 @@ static func clear(e: Enemy) -> void:
 	run.call(&"clear", e, p)
 
 
-## 영웅이 제 힘으로 빠져나왔다: 이어지는 수 없이 대장이 reel초 비틀.
+## 영웅이 제 힘으로 빠져나왔다: 이어지는 수 없이 대장이 reel초 비틀. 지옥의 겹치는 수가 이미 예고 중이면 그것도 끊긴다.
 static func broke_free(e: Enemy, reel: float) -> void:
 	e.set_meta(BROKEN, int(e.get_meta(BROKEN, 0)) + 1)
-	e.attack._skip_follow = true
+	var a := e.attack
+	a._skip_follow = true
+	if a.state == EnemyAttack.State.WINDUP:
+		a.cancel()
+		AttackSwap.restore(a, a.pick_next(INF))
 	BossReel.reel(e, reel)

@@ -10,6 +10,7 @@ var until := 0.0
 var least_at := 0.0
 var in_at := 0.0
 var _seen := 0
+var _opens := true  # 이어지는 수가 없어 뱉은 뒤 빈틈을 보인다 (건 공격으로 정함 — 뱉을 땐 공격이 이미 다음 것으로 바뀌어 있다)
 
 
 func start(e: Enemy, data: BossDebuffData, p: Player, secs: float) -> void:
@@ -20,6 +21,7 @@ func start(e: Enemy, data: BossDebuffData, p: Player, secs: float) -> void:
 	least_at = now + minf(d.least, secs)
 	p.hinder.blast.stop()
 	_seen = p.hinder.struggles
+	_opens = e.attack == null or e.attack.data.follow_up == null
 	e.set_meta(BODY, [in_at, -INF])
 	p.hinder.lock((e.global_position - p.global_position) / maxf(d.gulp, 0.02))
 	var v := MetaRef.live(e, BossDebuff.VIEW) as BossSwallowView
@@ -50,7 +52,7 @@ func tick(e: Enemy, p: Player) -> bool:
 func clear(e: Enemy, p: Player) -> void:
 	var to := Vector2.DOWN
 	e.remove_meta(BODY)
-	if e.attack and e.attack.data.follow_up == null:
+	if e.attack and _opens:
 		e.attack.hold(d.open_after)
 	if p:
 		p.hinder.unlock()

@@ -186,7 +186,8 @@ func _swallowed(taps: int) -> Array:
 	while BossDebuff.of(b) and t < 5.0:
 		if taps > 0 and int(t * 60.0) % 6 == 0:
 			taps -= 1
-			assert_bool(rig.player.request_dash(Vector2.DOWN)).is_false()  # 뱃속: 손짓은 두드림으로만
+			assert_bool(rig.player.request_dash(Vector2.DOWN)).is_false()  # 뱃속: 내닫기는 안 나간다
+			rig.player.hinder.struggle()
 		_step(b)
 		assert_bool(rig.player.is_invulnerable()).is_true()
 		rig.player.apply_hit(50)
@@ -284,3 +285,52 @@ func test_belly_pose_is_finite() -> void:
 		assert_bool(BossSwallow.body(b).is_finite()).is_true()
 		assert_float(BossSwallow.body(b).y).is_between(1.0, 1.3)
 	b.remove_meta(BossSwallow.BODY)
+
+
+## 뱉은 뒤 빈틈은 건 공격으로 정한다: 뱉는 순간 공격이 이미 다음 수로 바뀌어 있어도 (검토 12-23).
+func test_opening_is_decided_by_the_swallow_itself() -> void:
+	for chained: bool in [false, true]:
+		rig.player.global_position = Vector2(0, 300)
+		var b := rig.boss(WAKI)
+		var a := _swallow()
+		a.follow_up = WAKI.patterns[0] if chained else null
+		b.attack.data = a
+		b.attack.state = EnemyAttack.State.RECOVER
+		EnemyActions.control(b, a, rig.player)
+		b.attack.data = WAKI.patterns[0]  # 부채바람: 제 이어치기가 있다
+		BossDebuff.clear(b)
+		assert_bool(b.attack.hold_left > 1.0).override_failure_message(str(chained)).is_equal(not chained)
+		_free(b)
+		rig.player.hinder.reset()
+
+
+## 화면 두드림: 어느 손가락이든 누를 때마다 한 번, 반격·내닫기 연계가 열려 있어도 먹힌다 (검토 12-23).
+func test_every_finger_press_counts_once() -> void:
+	var tc: TouchController = auto_free(TouchController.new())
+	var c: SkillCaster = auto_free(SkillCaster.new())
+	c.player = rig.player
+	tc.skill_caster = c
+	var h := rig.player.hinder
+	h.lock(Vector2.ZERO)
+	var n := h.struggles
+	assert_bool(tc._on_down(0, Vector2(200, 900), 1.0)).is_true()
+	assert_bool(tc._on_down(1, Vector2(500, 900), 1.1)).is_true()  # 엄지를 댄 채 다른 손가락으로
+	assert_int(h.struggles - n).is_equal(2)
+	assert_int(SkillGesture.link_slot(c)).is_equal(SkillCaster.Slot.NONE)
+	h.unlock()
+
+
+## 지옥: 겹친 베기가 예고 중일 때 사슬을 끊으면 그 베기도 안 나온다.
+func test_breaking_free_stops_the_overlapping_cut() -> void:
+	var b := _caught(2)
+	b.attack.set_patterns(WAKI.patterns)
+	b.attack.data = _chain().debuff.hell_follow
+	b.attack.state = EnemyAttack.State.WINDUP
+	EnemyAttack.active_windups = 1
+	b.attack._timer = 0.5
+	rig.player._dash_time_left = 0.1
+	_step(b)
+	rig.player._dash_time_left = 0.0
+	assert_int(b.attack.state).is_equal(EnemyAttack.State.READY)
+	assert_object(b.attack.data).is_not_same(_chain().debuff.hell_follow)
+	assert_float(b._stun_left).is_greater(1.0)
