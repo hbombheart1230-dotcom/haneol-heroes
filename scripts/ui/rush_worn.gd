@@ -36,7 +36,11 @@ static func entries(h: HeroData, stacks: Dictionary) -> Array[Dictionary]:
 	order.append(&"")
 	for b: StringName in order:
 		for pool: UpgradePool in [h.upgrade_pool, h.major_pool]:
-			for u in (pool.upgrades if pool else []):
+			var cards: Array = pool.upgrades.duplicate() if pool else []
+			for br in (pool.branches if pool else []):
+				if br and br.reward:
+					cards.append(br.reward)  # 갈래 변형은 더미 밖에 있다
+			for u in cards:
 				var n := int(stacks.get(u.id, 0)) if u else 0
 				if n > 0 and u.branch == b and not out.any(func(e: Dictionary) -> bool: return e["id"] == u.id):
 					out.append({"id": u.id, "icon": u.icon, "title": Loc.t(u.title).split(" · ")[-1], "count": n, "color": u.color,

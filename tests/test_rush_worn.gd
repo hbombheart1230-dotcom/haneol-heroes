@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 ##    정말 다른지, 입은 패마다 값이 하나라도 바뀌는지(안 먹는 패)를 잰다. 표는 [rush-table] 줄로 나온다.
 
 const HEROES := ["yi_sun_sin/hansan_1592", "gwanggaeto/manchuria_395", "sejong/four_garrisons_1443", "shin_saimdang/chochungdo"]
-const TARGETS: Array[StringName] = [&"tap", &"dash", &"charge", &"counter", &"kit", &"hero"]
+const TARGETS: Array[StringName] = [&"tap", &"dash", &"charge", &"counter", &"kit", &"hero", &"attack"]
 
 
 func after_test() -> void:
