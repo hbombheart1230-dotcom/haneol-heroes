@@ -238,6 +238,23 @@ def groggy(table, order):
             print("- %s %s: %s | 큰 수 %.1f · 창 안 내닫기 %.1f · 칸 참 %.1f · 평균 %.2f초" % (boss, h, src or "없음", g['big'] / n, g['dash_in'] / n, g['stack'] / n, g['gap'][0] / max(g['gap'][1], 1)))
 
 
+def spread(table, order):
+    """손 사이 벌어짐 (12-23 메인: 사용자는 한 가지 손일 뿐 — 판정은 한 손이 아니라 벌어짐으로): 다섯 손의 이김·끝 체력의 가장 낮은 손~높은 손."""
+    print("\n## 손 사이 벌어짐 (human·reader70·dashfirst·dashsave·good)")
+    print("| 대장 | 이김 가장 적은 손 ~ 많은 손 | 벌어짐 (판) | dashfirst 빼고 | 끝 체력% 낮은 손 ~ 높은 손 |")
+    print("|---|---|---|---|---|")
+    for boss in order:
+        r = [(h, table[boss][h]) for h in FOUR if table[boss].get(h)]
+        if len(r) < 2:
+            continue
+        lo, hi = min(r, key=lambda x: x[1]['win']), max(r, key=lambda x: x[1]['win'])
+        r2 = [x for x in r if x[0] != 'dashfirst']
+        lo2, hi2 = min(r2, key=lambda x: x[1]['win']), max(r2, key=lambda x: x[1]['win'])
+        hl, hh = min(r, key=lambda x: x[1]['hp']), max(r, key=lambda x: x[1]['hp'])
+        print("| %s | %s %d ~ %s %d | %d | %d (%s %d ~ %s %d) | %s %.0f ~ %s %.0f |" % (boss, lo[0], lo[1]['win'], hi[0], hi[1]['win'], hi[1]['win'] - lo[1]['win'],
+            hi2[1]['win'] - lo2[1]['win'], lo2[0], lo2[1]['win'], hi2[0], hi2[1]['win'], hl[0], hl[1]['hp'], hh[0], hh[1]['hp']))
+
+
 def selftest():
     """섞임 거부 시험 (가짜 판): reader70 칸에 100% 판이 끼면 거부, 손 이름 reader만으로는 거부, 맞으면 통과."""
     def games(ps):
@@ -313,6 +330,7 @@ def main():
                 (" (끊김 %d)" % c['timeout']) if c['timeout'] else "", c['secs'], c['hits'], c['fl_dmg'], c['fl_hit'], c['hp'], fz, top,
                 c['win_n'], c['known'], c['ok_blind'], c['ok_known'], c['fail'], c['pil_hits'], c['kind'], note,
                 ("%d · %d · %d // %d · %d · %d" % (c['ok_known'], c['fail_known'], c['cut_known'], *c['blind'])) if c['per'] else "-"))
+    spread(table, order)
     readers(table, order)
     groggy(table, order)
     print("\n## 읽기 (16.4)")
