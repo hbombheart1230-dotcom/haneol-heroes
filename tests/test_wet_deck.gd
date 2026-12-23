@@ -136,3 +136,37 @@ func test_ice_spreads_from_the_slam_and_clears_for_the_pilsal() -> void:
 	assert_float(f.left).is_less_equal(SlipField.DRY * 0.5)
 	f.free()
 	_drop()
+
+
+## 필살이 걸려 기다리는 동안(시계가 찼지만 아직 시작 전)에는 걷히지 않는다 (통합 검토 12-24).
+func test_a_waiting_pilsal_does_not_clear_the_floor() -> void:
+	var b := _open(load(KURU), false, false)
+	var bb := BossBigBeat.of(b)
+	bb.state = BossBigBeat.State.WAIT
+	bb.clock.pending = true
+	bb.clock.gap_left = 0.0
+	assert_bool(BossBigBeat.active(b)).is_false()
+	var f := _lay(b)
+	var full := f.left
+	f._physics_process(DT)
+	assert_float(f.left).is_equal_approx(full - DT, 0.001)
+	f.free()
+	_drop()
+
+
+## 갑판 가장자리: 마른 자리가 걸을 수 없는 곳에 남지 않는다.
+func test_dry_spots_stay_on_the_deck_at_its_edge() -> void:
+	var b := _open(load(KURU), false, false)
+	player.global_position = Vector2(-60, 500)
+	sp.walk_area = PackedVector2Array([Vector2(-120, -200), Vector2(420, -200), Vector2(420, 640), Vector2(-120, 640)])
+	var f := _lay(b)
+	assert_int(f.spots.size()).is_equal(3)
+	for s in f.spots:
+		var at := f.to_global(Vector2(s.x, s.y))
+		assert_bool(WalkArea.contains(sp.walk_area, at)).override_failure_message(str(at)).is_true()
+		f._t = 2.0
+		assert_bool(f.covers(at)).is_false()
+	assert_bool(WalkArea.contains(sp.walk_area, f.nearest_dry(player.global_position))).is_true()
+	f.free()
+	sp.walk_area = PackedVector2Array()
+	_drop()
