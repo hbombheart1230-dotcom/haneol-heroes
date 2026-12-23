@@ -18,6 +18,8 @@ var textures: Array = []
 var hero_id: String = ""
 ## 기술 이름 (컷인 글씨).
 var words: PackedStringArray = PackedStringArray()
+## 그림 없이 그리는 효과의 셰이더 (FxWarmup.flow_shader): 대장이 처음 칠 때 컴파일하지 않게.
+var flow: Array = []
 ## 미리 그릴 글자 [글꼴, 글, px, 테두리 px] (글꼴은 크기·테두리마다 글자판을 따로 만든다: 싸우는 중 처음 그리면 폰이 멈칫).
 var texts: Array = []
 ## 몇 프레임 그리고 사라질지 (글이 많으면 글을 다 그릴 때까지 늘어난다).
@@ -57,6 +59,14 @@ func _ready() -> void:
 		var n := Node2D.new()
 		n.material = mat
 		n.draw.connect(_draw_set.bind(n))
+		add_child(n)
+	for sh: Shader in flow:
+		var n := Node2D.new()
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("noise_tex", InkNoise.texture())
+		n.material = m
+		n.draw.connect(_draw_flow.bind(n))
 		add_child(n)
 
 
@@ -109,6 +119,13 @@ func _draw_set(n: Node2D) -> void:
 		var st := SkillStageFeel.get_default()
 		SkillCutin.draw_name(n, Vector2(-40, 0), " ".join(words), st.cutin_font_px if st else 84, 0.05, Color.WHITE)
 	_draw_text_chunk(n)
+
+
+## 그물(세모 묶음)과 네모 두 갈래만 — 그림은 다른 재질이 데운다.
+func _draw_flow(n: Node2D) -> void:
+	if _tick <= _full:
+		n.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(4, 0), Vector2(4, 4), Vector2(0, 4)]), _cols, _uv)
+		n.draw_rect(Rect2(6, 0, 4, 4), Color.WHITE)
 
 
 ## 글은 프레임마다 한 묶음씩 (앞 묶음은 이미 글자판에), 글 갈래(재질 없음)만.

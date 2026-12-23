@@ -7,6 +7,8 @@ extends Resource
 ## 밝은 결, 짙은 테의 몫.
 @export var glow_k: float = 1.0
 @export var ink_k: float = 0.8
+## 몸을 짙게 (+ = 먹에 가까운 무거운 몸).
+@export var dark: float = 0.0
 @export_group("시간 (초)")
 ## 확 나갔다 끝에서 눌러앉는 빠르기 (작을수록 처음이 빠르다)와 다 가는 때.
 @export var settle: float = 0.045
@@ -29,6 +31,9 @@ extends Resource
 @export_group("끝에서 튀는 조각")
 ## 무기가 멈추는 끝에서 물리로 튀는 조각 (FlowBurstData의 조각 칸만 읽음). 없으면 안 튐.
 @export var debris: FlowBurstData
+@export_group("부딪치는 조각")
+## 부딪치는 순간만 얹는 그림 조각 하나. 없으면 그래픽만.
+@export var piece: FlowPieceData
 
 
 func life() -> float:

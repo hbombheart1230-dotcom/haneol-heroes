@@ -12,6 +12,7 @@ uniform float aspect = 3.0;  // 길이 : 폭
 uniform float hair_k = 1.0;    // 붓털 촘촘함
 uniform float cover = 0.0;     // 채움 더하기 (+ = 꽉 찬 물, - = 성긴 바람)
 uniform float glow_k = 1.0;    // 밝은 결
+uniform float dark = 0.0;      // 몸을 짙게
 uniform float ink_k = 0.8;     // 짙은 테
 uniform float powder_k = 0.0;  // 바깥 끝에서 흩날리는 가루
 uniform float trace_a = 0.8;   // 남는 결의 진하기
@@ -43,7 +44,7 @@ void fragment() {
 	// 농담
 	float fr = (q - 0.80) / 0.17;
 	float front = exp(-fr * fr) * smoothstep(0.25, 0.75, v);
-	float tone = 0.15 + (a2 - 0.5) * 0.95 + (a3 - 0.5) * 1.05 + (a1 - 0.5) * 0.75 - 0.10 * (1.0 - smoothstep(0.0, 0.4, f)) - burn * 0.06
+	float tone = 0.15 - dark + (a2 - 0.5) * 0.95 + (a3 - 0.5) * 1.05 + (a1 - 0.5) * 0.75 - 0.10 * (1.0 - smoothstep(0.0, 0.4, f)) - burn * 0.06
 			+ glow_k * (0.85 * front * smoothstep(0.34, 0.62, a2 * 0.6 + a3 * 0.4) + 0.42 * smoothstep(0.80, 0.95, v) * smoothstep(0.36, 0.60, a1));
 	vec3 c = mix(ink_col.rgb, heat_col(tone), smoothstep(0.02, 0.22, tone));
 	c = mix(c, ink_col.rgb, (1.0 - smoothstep(0.02, 0.12, min(f, keep * 1.5 + 0.06))) * ink_k);

@@ -65,3 +65,22 @@ func test_debris_bursts_where_the_blade_stops() -> void:
 		var s := fx.get_child(0) as FlowShards
 		assert_float(s.wait).is_greater(0.05)
 		assert_float(s.position.distance_to(fx.at(1.0, 0.7))).is_less(80.0)
+
+
+## 섞은 것 (12-23): 그림 조각은 하나, 잠깐, 작게 — 주인공은 띠. 이미 있는 그림만 쓴다.
+func test_mix_piece_is_small_and_brief() -> void:
+	var mix := load("res://data/vfx/flow/galdahap_axe_mix.tres") as FlowRibbonData
+	assert_object((load("res://data/vfx/flow/galdahap_axe.tres") as FlowRibbonData).piece).is_null()
+	assert_float(mix.piece.time).is_less_equal(0.15)
+	assert_float(mix.piece.size).is_less(0.7)
+	assert_str(mix.piece.art.resource_path).is_equal("res://assets/vfx/enemy/galdahap_hero/slam.png")
+	var parent := auto_free(Node2D.new()) as Node2D
+	add_child(parent)
+	var fx := FlowRibbonFx.cone(parent, mix, Vector2.ZERO, Vector2.DOWN, 220.0, 110.0, 1.0)
+	var p := fx.get_child(0) as FlowPieceFx
+	assert_bool(p.visible).is_false()
+	p._process(mix.piece.wait + 0.01)
+	assert_bool(p.visible).is_true()
+	assert_float(p.position.length() + 220.0 * mix.piece.size * 0.5).is_less(220.0 * 1.15)  # 판정 끝 둘레에서 뜯겨 끝난다
+	p._process(mix.piece.time)
+	assert_bool(p.is_queued_for_deletion()).is_true()

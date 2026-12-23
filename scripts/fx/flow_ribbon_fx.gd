@@ -26,6 +26,11 @@ static func cone(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2,
 	fx._w = radius * d.thick
 	fx.rotation = aim.angle()
 	fx._dress(parent, origin, radius * fx._half * 2.0)
+	if d.piece:  # 부딪치는 순간의 무게 (조각 하나, 띠 위)
+		var p := FlowPieceFx.make(d.piece, d.palette, radius)
+		p.position = fx.at(d.piece.at.x, d.piece.at.y)
+		p.rotation = p.position.angle() - PI * 0.5  # 그림의 아래 = 바깥
+		fx.add_child(p)
 	if d.debris:  # 무기가 멈추는 끝: 가던 쪽과 안쪽 사이로 튄다
 		var out := fx.at(0.96, 0.5).normalized().rotated(fx.rotation)
 		var s := FlowShards.make(d.debris, out.orthogonal() * -side - out * 0.8, radius * 0.42)
@@ -40,7 +45,7 @@ func _dress(parent: Node, at_pos: Vector2, length: float) -> void:
 	var d := data
 	var m := d.palette.material(SHADER)
 	m.set_shader_parameter("aspect", length / _w)
-	for k: String in ["hair_k", "cover", "glow_k", "ink_k", "powder_k", "trace_a"]:
+	for k: String in ["hair_k", "cover", "glow_k", "dark", "ink_k", "powder_k", "trace_a"]:
 		m.set_shader_parameter(k, d.get(k))
 	material = m
 	z_as_relative = false
