@@ -105,4 +105,4 @@ extends Resource
 @export var finisher_recover: float = -1.0
 ## 빠른 칼 (12-23 메인): 칼 카드를 익힌 장 수(quick_cards, 카드가 더함). 0보다 크면 마무리는 앞 마무리로부터 quick_min_cycle초 안에는 나가지 않고 그 탭은 평타가 된다 (0장은 하나도 안 바뀜).
 @export var quick_cards: float = 0.0
-@export var quick_min_cycle: float = 1.03
+@export var quick_min_cycle: float = 0.88
