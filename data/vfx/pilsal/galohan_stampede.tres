@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ElementStrokeData" format=3]
+
+; 갈로한 필살 마지막 타 (12-23): 화면을 가로지르는 말 떼의 흙먼지 한 획. 획 그림은 원소색이 몸 (tools/art/pilsal_strokes.py).
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/pilsal/earth.png" id="t_body"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+
+[resource]
+script = ExtResource("1_s")
+body_tex = ExtResource("t_body")
+tint = Color(1, 1, 1, 1)
+tail_w = 0.75
+tip_w = 0.6
+under_bodies = true
+grow = 1.0
+tex_end = 0.92
+twist_turns = 0.5
+dust_tex = ExtResource("t_dust")
+draw_on = 0.8
+hold = 0.2
+dry = 0.55
+dust_by_tier = PackedInt32Array(6, 6, 7, 8, 10)
+dust_size = Vector2(170, 85)
+dust_speed = Vector2(260, 520)
+dust_tint = Color(0.77, 0.63, 0.54, 0.9)

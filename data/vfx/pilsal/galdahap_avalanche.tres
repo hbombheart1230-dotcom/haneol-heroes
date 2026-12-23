@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ElementStrokeData" format=3]
+
+; 갈다합 필살 마지막 타 (12-23): 굳는 순간부터 느리게 밀려오는 눈사태 한 획. 칠 때 줄까지 덮치고 머물다 마른다. 획 그림은 원소색이 몸, 먹은 테·마르는 끝에만 (tools/art/pilsal_strokes.py, 사용자 "너무 시커멓지 않니").
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/pilsal/snow.png" id="t_body"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_dust"]
+
+[resource]
+script = ExtResource("1_s")
+body_tex = ExtResource("t_body")
+tint = Color(1, 1, 1, 1)
+tail_w = 0.7
+tip_w = 0.55
+under_bodies = true
+grow = 1.0
+tex_end = 0.92
+twist_turns = 0.5
+dust_tex = ExtResource("t_dust")
+draw_on = 1.15
+hold = 0.35
+dry = 0.6
+dust_by_tier = PackedInt32Array(7, 7, 8, 10, 12)
+dust_size = Vector2(120, 100)
+dust_speed = Vector2(140, 300)
+dust_tint = Color(0.97, 0.99, 1, 0.95)
