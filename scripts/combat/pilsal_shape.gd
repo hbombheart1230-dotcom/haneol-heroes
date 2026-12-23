@@ -203,7 +203,7 @@ static func place(kind: int, hero: Vector2, boss: Vector2, prefer: PackedFloat32
 		liked.append(Vector2.from_angle(deg_to_rad(deg)))
 	if liked.is_empty():
 		liked.append((boss - hero).normalized() if boss.distance_to(hero) > 1.0 else Vector2.UP)
-	if kind == PilsalRange.Kind.HALF:
+	if kind == PilsalRange.Kind.HALF or kind == PilsalRange.Kind.TWICE:
 		liked.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.dot(hero - boss) > b.dot(hero - boss) + 0.01)
 	elif kind == PilsalRange.Kind.FAN:  # 가까운 쪽에 뛰어내린다
 		liked.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.dot(boss - hero) > b.dot(boss - hero) + 0.01)

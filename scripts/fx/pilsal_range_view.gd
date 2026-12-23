@@ -82,7 +82,7 @@ func _shape(kind: int, c: Vector2, dir: Vector2, exit: float, size: float, outs:
 	if kind == PilsalRange.Kind.POCKET or kind == PilsalRange.Kind.FAN:
 		_wash_around(kind, c, dir, exit, size, fill)
 	else:
-		for z in PilsalShape.zones(kind, c, dir, exit, PilsalShape.VIEW):
+		for z in PilsalShape.zones(kind, c, dir, exit, PilsalShape.VIEW, size):
 			var along := z[1] - z[0]
 			draw_set_transform((z[0] + z[2]) * 0.5, along.angle(), Vector2.ONE)
 			var box := Vector2(along.length(), z[1].distance_to(z[2]))

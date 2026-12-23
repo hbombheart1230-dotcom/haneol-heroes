@@ -131,6 +131,7 @@ func test_side_is_steady_and_away_from_the_boss() -> void:
 	var s := PilsalPushPlan.Space.new()
 	var ud := PackedFloat32Array([-90, 90])
 	var half := PilsalRange.Kind.HALF
+	assert_vector(PilsalShape.place(PilsalRange.Kind.TWICE, Vector2.ZERO, Vector2(0, 100), ud, 200.0, Vector2.ZERO, s)["dir"]).is_equal_approx(Vector2.UP, Vector2.ONE * 0.001)
 	var a := PilsalShape.place(half, Vector2.ZERO, Vector2(0, -100), ud, 280.0, Vector2.ZERO, s)
 	assert_vector(a["dir"]).is_equal_approx(Vector2.DOWN, Vector2.ONE * 0.001)
 	var b := PilsalShape.place(half, Vector2.ZERO, Vector2(0, 100), ud, 280.0, a["dir"], s)
