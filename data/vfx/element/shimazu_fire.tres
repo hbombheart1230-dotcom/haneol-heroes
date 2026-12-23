@@ -238,7 +238,6 @@ fan_fill = PackedFloat32Array(0.35, 0.75)
 fan_fill_hard = PackedFloat32Array(0.25, 0.6)
 gather_r = Vector2(130, 40)
 calm_before_frenzy = true
-calm_no_impact = PackedStringArray("불판자 길")
 art_own_colour = true
 art_layers = true
 art_swap = {
