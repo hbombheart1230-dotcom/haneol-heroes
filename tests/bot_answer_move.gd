@@ -7,6 +7,7 @@ extends RefCounted
 
 ## 대숲 뒤 자리 고르기는 답을 만든 세션의 아는 손 그대로 (tools/sim/pilsal_know_hands.gd, 다시 짜지 않음).
 const KNOW := preload("res://tools/sim/pilsal_know_hands.gd")
+const STAMP_META := &"pilsal_stamp"  ## 낙관 답 표시 (PilsalStampAnswer.META — 빌드 24까지)
 const DASH_FROM := 260.0  ## 이보다 멀면 내닫아 간다 (SimAnswerWalk와 같은 값)
 const STAND := 0.5  ## 자리 반지름의 이 몫 안이면 선다 [짐작]
 ## 사람 한계 (astra 12-23 1번): 아는 손도 보이는 것만 보고 움직인다 — 새로 보인 것(침·불화살·올가미 걸림)은 그 손의 react 뒤에 알아채고,
@@ -65,19 +66,22 @@ static func tick(boss: Enemy, p: Player, now: float) -> bool:
 
 
 static func _stamp(boss: Enemy, p: Player) -> bool:
-	var s := PilsalStampAnswer.of(boss)
-	if s == null or s.bind_at < INF:
+	# 낙관 답은 빌드 25에서 덩굴 긋기로 바뀌어 클래스가 없다: 이름 대신 표시(meta)로 읽는다 (양쪽 빌드에서 돌게). 덩굴 답은 아직 못 푼다.
+	var s: Object = boss.get_meta(STAMP_META) as Object if boss.has_meta(STAMP_META) else null
+	if s == null or float(s.get(&"bind_at")) < INF:
 		return false
+	var spots: Array = Array(s.get(&"spots"))
+	var stamped: Array = Array(s.get(&"stamped"))
 	var best := -1
 	var bd := INF
-	for i in s.spots.size():
-		var d := p.global_position.distance_to(s.spots[i])
-		if not s.stamped[i] and d < bd:
+	for i in spots.size():
+		var d := p.global_position.distance_to(spots[i])
+		if not bool(stamped[i]) and d < bd:
 			bd = d
 			best = i
 	if best < 0:
 		return false
-	_go(p, s.spots[best], s.data.stamp_px * STAND, true)
+	_go(p, spots[best], float((s.get(&"data") as Object).get(&"stamp_px")) * STAND, true)
 	return true
 
 
