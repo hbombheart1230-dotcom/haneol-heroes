@@ -118,7 +118,7 @@ func test_screen_row_toggles() -> void:
 	add_child(s)
 	s.size = Vector2(720, 1280)
 	assert_str(s.label_of(0)).is_equal("열림")
-	assert_str(s.value_of(0)).is_equal("출시판처럼 (삼)")  # 둘 다 끔 = 예전 기본(기록만 보고 사야 하는 것도 열림)
+	assert_str(s.value_of(0)).is_equal("깬 만큼 (예전 기본)")  # 둘 다 끔 = 예전 기본(기록만 보고 사야 하는 것도 열림) — 있는 그대로 적는다 (12-23 검토)
 	s.press(0)
 	assert_bool(GameSettings.test_open_all).is_true()
 	assert_str(s.value_of(0)).is_equal("모두 열기")
