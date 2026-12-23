@@ -100,9 +100,11 @@ func _on_down(index: int, raw: Vector2, time: float) -> bool:
 		touch_unit = TouchUnit.of(viewport_size())
 	var pos := raw / touch_unit
 	if _cancel_wait >= 0.0:  # 새 누름: 기다리던 취소 발동은 지금 낸다 (터치 취소 = 손 떼기; 옛 타이머가 새 누름을 풀지 않게도, Codex 541a9e29)
-		_cancel_wait = -1.0
-		if skill_caster:
+		if skill_caster and _focused:  # 앱 전환이 낀 취소는 cancel_all이 이미 지웠다 (포커스가 없으면 버린다)
+			_cancel_wait = -1.0
 			skill_caster.gesture_up(_cancel_index, _cancel_time)
+		else:
+			drop_pending_release()
 	if skill_caster and skill_caster.input.is_down() and skill_caster.input.index == index:
 		skill_caster.cancel_input()  # 같은 손가락이 또 눌림 = 그 손 뗌을 놓쳤다 (판이 멈춘 동안 뗌): 옛 모으기를 내지 않고 버린다 (18.2 보고)
 	if skill_caster and skill_caster.player and skill_caster.player.hinder.struggle():  # 삼켜짐: 어느 손가락이든 누를 때마다 두드림 한 번 (걷는 손가락 자리만 잡아 둔다)
@@ -133,8 +135,6 @@ func _on_drag(index: int, pos: Vector2, time: float) -> bool:
 	var flick := touch_input.touch_move(index, pos, time, skill_caster != null and skill_caster.is_charging(), judge)  # 모으며 조준 중엔 세게 튕겨야 내닫기
 	if flick != Vector2.ZERO and skill_caster and skill_caster.is_charging():
 		skill_caster.cancel_input()  # 모으기 취소는 내닫기나 손 떼기로만: 튕기면 모으기를 버리고 내닫는다
-	if flick != Vector2.ZERO and skill_caster:
-		skill_caster.gesture_cancel(index)  # 이은 닿음에서 튕기면 새 누름이 아직 판정 중일 수 있다: 뗄 때 톡까지 나가지 않게
 	_on_flick(flick, time)
 	return true
 
@@ -166,7 +166,8 @@ func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
 			skill_caster.gesture_cancel(index)
 		return true
 	var charging := _is_charging()
-	var flick := touch_input.touch_up(index, pos, time, not charging)
+	var tap := touch_input.bridged and skill_caster != null and SkillGesture.pending(skill_caster, index)  # 이은 닿음이 톡 자리에 있다: 톡이 이긴다
+	var flick := touch_input.touch_up(index, pos, time, not charging and not tap)
 	if _replaying:
 		flick = Vector2.ZERO
 	if not charging:
