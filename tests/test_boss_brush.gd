@@ -145,15 +145,20 @@ func test_frame_layers_keep_grain() -> void:
 ## 부채를 한 번만 만들어 두어도 (12-23 세종 유성 끊김) 틀마다 다 셈하던 때와 세모·색이 같다: 바깥·둘레·나선·겨눈 결.
 func test_cached_fan_matches_direct_math() -> void:
 	var ci := RenderingServer.canvas_item_create()
-	for c: Array in [[true, 0.0, 0.12, INF], [false, 0.0, 0.1, INF], [false, 0.4, 0.0, INF], [false, 0.0, 0.0, 1.1]]:
+	for c: Array in [[true, 0.0, 0.12, INF], [false, 0.0, 0.1, INF], [false, 0.4, 0.0, INF], [false, 1.0, 0.1, INF], [false, 0.0, 0.0, 1.1]]:
 		var v: SkillVfxData = load("res://data/vfx/skill/sejong_meteor.tres").duplicate()
 		v.paint_out = c[0]
 		v.paint_spiral = c[1]
 		v.paint_from = c[2]
+		v.decal_angle_deg = 35.0
 		for k: float in [0.0, 0.2, 0.55, 1.0]:
 			BossBrush.fan(ci, v.decal, v, Vector2(30, -20), 420.0, 0.7, k, Color(0.5, 0.6, 0.1), c[3])
 			var want := _direct(v, Vector2(30, -20), 420.0, 0.7, k, c[3])
 			assert_int(BossBrush._idx.size()).is_equal(want.size())
+			for i in BossBrush._idx:  # 그림 좌표: 그림 돌림을 되돌린 자리
+				var uv := (BossBrush._pts[i] - Vector2(30, -20)).rotated(-0.7) / 420.0 + Vector2(0.5, 0.5)
+				if not BossBrush._uvs[i].is_equal_approx(uv) and BossBrush._uvs[i].distance_to(uv) > 0.001:
+					fail("그림 좌표 %s k=%s" % [c, k])
 			var got := {}
 			for i in BossBrush._idx:
 				got[_key(BossBrush._pts[i], BossBrush._cols[i].a)] = true

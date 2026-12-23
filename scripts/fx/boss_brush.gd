@@ -14,6 +14,7 @@ const REACH := 0.71
 const OUT_RINGS := 8
 
 static var _pts := PackedVector2Array()
+static var _uvs := PackedVector2Array()
 static var _cols := PackedColorArray()
 static var _idx := PackedInt32Array()
 ## 결마다 한 번만 만든 부채 (Vector4(바퀴, 섞기, 시작 몫, 조각 수) → Grain). 그림 자원 수만큼만 는다.
@@ -166,9 +167,10 @@ static func fan(ci: RID, tex: Texture2D, d: SkillVfxData, pos: Vector2, size: fl
 	if _idx.is_empty():
 		return
 	_pts = Transform2D(from, Vector2(size, size), 0.0, pos) * g.pts
+	_uvs = Transform2D(from - rot, Vector2(0.5, 0.5)) * g.pts
 	_cols.resize(0)
 	g.paint(_cols, col, front, band)
-	RenderingServer.canvas_item_add_triangle_array(ci, _idx, _pts, _cols, Transform2D(from - rot, Vector2(0.5, 0.5)) * g.pts,
+	RenderingServer.canvas_item_add_triangle_array(ci, _idx, _pts, _cols, _uvs,
 		PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
 
