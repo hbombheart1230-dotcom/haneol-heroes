@@ -62,4 +62,4 @@ func _at(from: Vector2, peak: Vector2) -> Vector2:
 	if _t < _in:
 		return from.lerp(peak, _t / _in)
 	var u := (_t - _in) / _back
-	return peak * (1.0 - u) * (1.0 - u) * (cos(PI * _sway * u) if _sway > 0.0 else 1.0)
+	return peak * (1.0 - u * u * (3.0 - 2.0 * u)) * (cos(PI * _sway * u) if _sway > 0.0 else 1.0)
