@@ -8,7 +8,7 @@ extends Resource
 @export var first_aim: PackedFloat32Array = PackedFloat32Array([2.4, 2.2, 2.0])
 @export var aim: PackedFloat32Array = PackedFloat32Array([1.4, 1.3, 1.2])
 ## 도약 (뛸 때 자리가 굳는다) · 떨어진 뒤 쉼 · 덫에 물려 고꾸라지는 시간.
-@export var leap_time: float = 0.55
+@export var leap_time: float = 0.65
 @export var rest: float = 0.35
 @export var fall: float = 0.6
 @export var leaps: int = 3
