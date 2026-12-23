@@ -76,10 +76,10 @@ func test_enemy_overshoots_on_ice() -> void:
 	var over := []
 	for on in [false, true]:
 		sp.ice = IceFloorData.new() if on else null
-		var e := _foe(Vector2(0, 0))
-		player.global_position = Vector2(600, 0)
+		var e := _foe(Vector2(0, 90000))  # 멀리: 앞 스위트가 남긴 벽·몸에 걸려 덜 미끄러지던 것으로 보임
+		player.global_position = Vector2(600, 90000)
 		_run(e, 1.0)  # 오른쪽으로 달림
-		player.global_position = Vector2(-600, 0)  # 등 뒤로
+		player.global_position = Vector2(-600, 90000)  # 등 뒤로
 		var x0 := e.global_position.x
 		var far := x0
 		for i in int(0.6 / DT):
