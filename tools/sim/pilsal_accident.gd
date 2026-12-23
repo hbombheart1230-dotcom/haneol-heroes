@@ -23,7 +23,7 @@ const OutHand := preload("res://tools/sim/pilsal_out_hand.gd")
 const RESULTS: Array[StringName] = [&"pilsal_answer_ok", &"boss_check_ok"]
 
 var _rng := RandomNumberGenerator.new()
-var _out := OutHand.new()  # out 손
+var _out_hand := OutHand.new()  # out 손
 var _dash_in := 0.0
 var _side := 1.0
 var _lock_f := 0  # out 손: 굳기 전 마지막 프레임
@@ -199,8 +199,8 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 				print("[acc-end] 되받음 %d 피함 %d " % [_refl, int(e.get_meta(PilsalRange.DODGED, 0))] + "hero %s hand %s at %.2f 무력화 %d (+%d) 지금휘청 %s 묶임 %.2f 마지막칼 %s 다리 %s" % [p.hero.id, hand, at, int(e.get_meta(BossBreak.COUNT, 0)), int(e.get_meta(BossBreak.COUNT, 0)) - breaks,
 					BossBreak.broken(e), e._stun_left, e.has_meta(PilsalCounterAnswer.SERIAL), e.attack.data.move_name])
 				if hand == "out":
-					print("[acc-trace]%s" % _out.trace)
-					print("[acc-out] %s hero %s boss %s" % [_out.said, Vector2i(p.global_position), Vector2i(e.global_position)])
+					print("[acc-trace]%s" % _out_hand.trace)
+					print("[acc-out] %s hero %s boss %s" % [_out_hand.said, Vector2i(p.global_position), Vector2i(e.global_position)])
 				if hand == "know":
 					print("[acc-miss] hero %s boss %s spot %s last_left %s knock %d" % [Vector2i(p.global_position), Vector2i(e.global_position), _spot, _left, p.knock.starts])
 				return {"ok": false, "at": at}
@@ -242,7 +242,7 @@ func _play(e: Enemy, p: Player, c: SkillCaster, hand: String, f: int) -> void:
 		p.set_move_input(to if off.length() > stand else Vector2.ZERO)
 	if hand == "know" and _go(e, p, c, f):
 		return
-	if hand == "out" and _out.go(e, p):
+	if hand == "out" and _out_hand.go(e, p):
 		return
 	if hand == "slip" and _slip(e, p, f):
 		return
