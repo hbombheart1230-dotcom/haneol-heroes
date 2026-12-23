@@ -80,8 +80,6 @@ func _shape(kind: int, c: Vector2, dir: Vector2, exit: float, size: float, outs:
 	var fill := Color(wash, wash.a * 2.4)
 	if kind == PilsalRange.Kind.POCKET or kind == PilsalRange.Kind.FAN:
 		_wash_around(kind, c, dir, exit, size, fill)
-	elif kind == PilsalRange.Kind.PAIR:
-		_wash_pair(c, dir, exit, size, fill)
 	else:
 		for z in PilsalShape.zones(kind, c, dir, exit, PilsalShape.VIEW):
 			var along := z[1] - z[0]
@@ -95,7 +93,7 @@ func _shape(kind: int, c: Vector2, dir: Vector2, exit: float, size: float, outs:
 		var ahead := Vector2(PilsalShape.VIEW - exit, PilsalShape.VIEW * 2.0)
 		InkPaint.wash_rect(self, Rect2(-ahead * 0.5, ahead), fill)
 		draw_set_transform(Vector2.ZERO)
-	if kind == PilsalRange.Kind.POCKET or kind == PilsalRange.Kind.PAIR:  # 둥근 붉은 테는 '맞는 원'으로 읽힌다: 살 곳은 한지빛 테로
+	if kind == PilsalRange.Kind.POCKET:  # 둥근 붉은 테는 '맞는 원'으로 읽힌다: 살 곳은 한지빛 테로
 		col = Color(ARROW_COL, col.a)
 	var flash := _lock_t >= 0.0 and _lock_t < FLASH_T
 	for k in (3 if flash else 2):
@@ -113,30 +111,6 @@ func _shape(kind: int, c: Vector2, dir: Vector2, exit: float, size: float, outs:
 func _fell() -> bool:
 	var e := boss.get_ref() as Enemy if boss else null
 	return e != null and e.has_meta(PilsalRange.FELL)
-
-
-## 살 곳 둘 (9): 가운데 줄에서 반씩, 저마다 제 살 곳 둘레에서 바깥으로.
-func _wash_pair(c: Vector2, dir: Vector2, exit: float, size: float, fill: Color) -> void:
-	var b := InkBatch.new()
-	var clear := Color(fill, 0.0)
-	for a: Vector2 in [dir, -dir]:
-		var at := c + a * (exit + size)
-		for i in 48:
-			var u := a.rotated(TAU * i / 48.0)
-			var w := a.rotated(TAU * (i + 1) / 48.0)
-			var m := b.points.size()
-			var ru := _to_mid(u, a, exit + size)
-			var rw := _to_mid(w, a, exit + size)
-			b.points.append_array([at + u * size, at + w * size, at + w * minf(size + 60.0, rw), at + u * minf(size + 60.0, ru), at + w * rw, at + u * ru])
-			b.colors.append_array([clear, clear, fill, fill, fill, fill])
-			b.indices.append_array([m, m + 1, m + 2, m, m + 2, m + 3, m + 3, m + 2, m + 4, m + 3, m + 4, m + 5])
-	b.flush(self)
-
-
-## 살 곳 가운데에서 u 쪽으로 가운데 줄까지의 거리 (뒤로 가지 않으면 화면 끝까지).
-static func _to_mid(u: Vector2, a: Vector2, gap: float) -> float:
-	var back := -u.dot(a)
-	return minf(gap / back, PilsalShape.VIEW * 1.5) if back > 0.01 else PilsalShape.VIEW * 1.5
 
 
 ## 살 곳을 도려낸 온 화면 바탕 (7·8): 살 곳 둘레에서 바깥으로 부채 조각을 이어 깐다. 살 곳 쪽 가장자리는 옅게 번진다. 그리기 하나.

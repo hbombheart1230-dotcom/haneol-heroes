@@ -5,7 +5,7 @@ extends RefCounted
 ## 굳을 때 영웅에서 가장 가까운 범위 끝까지 exit px — 걸어서는 못 나가고 내닫기 한 번이면 나가게 (넷 다, 셈은 boss_pilsal_plan_12-17.md):
 ## 반응 0.25초·굳은 뒤 0.8초 → 걸어서 최대 216 (순신) < 280 < 내닫기 최소 340 (광개토).
 ## 모양 (BossFrameData.pilsal_range_kind): 1 원 (영웅 둘레) · 2 돌진 띠 (우두머리→영웅 줄을 따라 긴 띠, 옆으로 나감) ·
-## 3 쓸기 띠 (그 줄을 가로지르는 띠, 앞뒤로 나감) · 4 반쪽 · 5 엇갈린 두 줄 · 6 가로지르는 띠 · 7 한 자리만 삶 · 8 등 뒤만 삶 · 9 두 자리만 삶 · 10 금 셋 · 11 두 번 떨어짐 · 12 접힘 (12-23, 셈은 PilsalShape).
+## 3 쓸기 띠 (그 줄을 가로지르는 띠, 앞뒤로 나감) · 4 반쪽 · 5 엇갈린 두 줄 · 6 가로지르는 띠 · 7 한 자리만 삶 · 8 등 뒤만 삶 · 9 골목 둘만 삶 · 10 금 셋 · 11 두 번 떨어짐 · 12 접힘 (12-23, 셈은 PilsalShape).
 
 enum Kind { NONE, CIRCLE, CHARGE, SWEEP, HALF, CROSS, LANE, POCKET, FAN, PAIR, RAYS, TWICE, FOLD }
 

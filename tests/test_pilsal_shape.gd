@@ -13,7 +13,7 @@ const FRAMES := {
 	"res://data/combat/boss_frame_galohan.tres": PilsalRange.Kind.LANE,  # 갈로한 말 떼
 	"res://data/combat/boss_frame_cc_frog.tres": PilsalRange.Kind.POCKET,  # 오이당 곁
 	"res://data/combat/boss_frame_soda.tres": PilsalRange.Kind.FAN,  # 소다 등 뒤
-	"res://data/combat/boss_frame_murongxi.tres": PilsalRange.Kind.PAIR,  # 모용희 잔잔한 자리 둘
+	"res://data/combat/boss_frame_murongxi.tres": PilsalRange.Kind.PAIR,  # 모용희 잔잔한 골목 둘
 	"res://data/combat/boss_frame_limanju.tres": PilsalRange.Kind.RAYS,  # 이만주 얼음 금 셋
 	"res://data/combat/frame_silla.tres": PilsalRange.Kind.TWICE,  # 오시와케 두 번 오는 화살 비
 	"res://data/combat/boss_frame_mukpodo_squirrel.tres": PilsalRange.Kind.FOLD,  # 묵포공 화폭 접기
@@ -23,7 +23,7 @@ const BARE := ["murongxi", "limanju", "frame_silla", "mukpodo"]  # 치는 그림
 const CROOKED := {
 	PilsalRange.Kind.HALF: Vector2(30, 30), PilsalRange.Kind.LANE: Vector2(30, 30), PilsalRange.Kind.CROSS: Vector2(8, 20),
 	PilsalRange.Kind.POCKET: Vector2(20, 24), PilsalRange.Kind.FAN: Vector2(25, 40),
-	PilsalRange.Kind.PAIR: Vector2(20, 22), PilsalRange.Kind.RAYS: Vector2(15, 25), PilsalRange.Kind.TWICE: Vector2(30, 30), PilsalRange.Kind.FOLD: Vector2(30, 30),
+	PilsalRange.Kind.PAIR: Vector2(24, 19), PilsalRange.Kind.RAYS: Vector2(15, 25), PilsalRange.Kind.TWICE: Vector2(30, 30), PilsalRange.Kind.FOLD: Vector2(20, 16),
 }
 
 
@@ -69,7 +69,7 @@ func test_a_crooked_dash_still_gets_out() -> void:
 
 
 ## 살 곳이 '저 너머'가 아니라 '자리'인 모양은 지나치지도 않는다: 내닫고 손을 안 떼도 (가장 멀리 가는 순신, 반응 0.25초) 그 안이다.
-## (12-23 재기: 묵포공 틈 220에서 순신·사임당이 달리던 손으로 지나쳐 36번에 16번 맞았다)
+## (12-23 재기: 가로로 놓인 틈 220에서 순신·사임당이 지나쳐 36번에 16번 맞았다 → 틈을 내닫는 쪽으로 길게)
 func test_a_held_dash_does_not_overshoot() -> void:
 	for path: String in FRAMES:
 		var f := load(path) as BossFrameData
