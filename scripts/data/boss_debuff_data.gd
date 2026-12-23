@@ -79,6 +79,18 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING }
 @export var lanes: PackedFloat32Array = PackedFloat32Array([2.0, 1.0, 1.0])
 @export var hurt_frac: PackedFloat32Array = PackedFloat32Array([0.02, 0.03, 0.03])
 @export var hurt_every: float = 0.5
+## 포기 사이 · 포기 하나가 차지하는 반지름 · 비워 둔 길의 반 폭 (px).
+@export var grass_gap: float = 84.0
+@export var grass_foot: float = 46.0
+@export var lane_half: float = 54.0
+## 싹이 돋아 다 자랄 때까지 (초, 안 다침) · 번지는 빠르기 (px/초).
+@export var sprout: float = 0.5
+@export var spread_speed: float = 900.0
+## 베기: 평타 앞 거리(px)와 반 각(도) · 몸 둘레(px) · 기술 둘레(px).
+@export var mow_px: float = 170.0
+@export var mow_half_deg: float = 74.5
+@export var mow_around: float = 62.0
+@export var mow_skill: float = 230.0
 @export_group("앞이 좁아짐 (BLIND)")
 ## 영웅 둘레 또렷한 반지름 (px) · 바람을 등졌을 때 더 넓어지는 몫 (px). 색은 palette.
 @export var clear_px: PackedFloat32Array = PackedFloat32Array([150.0, 125.0, 115.0])
