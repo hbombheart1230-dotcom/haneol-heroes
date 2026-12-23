@@ -5,7 +5,8 @@ param(
   [string]$Proj = (Get-Location).Path,
   [string]$Godot = "C:/Users/mush2/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe",
   [int]$Seconds = 30,
-  [int]$ProbeTimeoutSec = 600   # 판 탐침 35초(틱) = PC 헤드리스 실제 약 136초
+  [int]$ProbeTimeoutSec = 600,  # 판 탐침 35초(틱) = PC 헤드리스 실제 약 136초
+  [string]$ReleaseEngine = "$env:APPDATA/Godot/export_templates/4.7.2.stable/windows_release_x86_64.exe"
 )
 $ErrorActionPreference = "Continue"
 Set-Location $Proj
@@ -57,6 +58,47 @@ if (-not $probeDone) { Stop-Process -Id $pp.Id -Force }
 $probeRc = if ($probeDone) { $pp.ExitCode } else { -1 }
 $pline = @(Get-Content $plog -ErrorAction SilentlyContinue | Select-String -Pattern "^\[stage-probe\] stage ")
 $pline = if ($pline.Count -gt 0) { $pline[-1].Line } else { "(no summary line)" }
+# 넷째: 출시 엔진 (12-23): 출시 틀은 GDScript를 더 엄하게 본다 (free.call_deferred() = Parse Error → 기대는 스크립트 약 30개가 줄줄이 실패).
+# 위 셋은 편집기 엔진이라 못 잡는다. 출시 틀은 --main-pack·--script를 안 받으므로 틀 exe 곁에 같은 이름의 pck를 두고 돌린다:
+# 첫 화면 $Seconds초, 그다음 override.cfg 자동 로드(load_all_release.gd)로 모든 스크립트 읽기.
+if (-not (Test-Path $ReleaseEngine)) { throw "gate: release engine not found: $ReleaseEngine (export templates not installed)" }
+$rexe = Join-Path $run "hh_gate_release.exe"
+Copy-Item $ReleaseEngine $rexe
+Copy-Item $pck (Join-Path $run "hh_gate_release.pck")
+$rlog = Join-Path $Proj "build/gate/gate_release_run.log"
+$rp = Start-Process -FilePath $rexe -ArgumentList @("--headless", "--audio-driver", "Dummy") `
+  -WorkingDirectory $run -RedirectStandardOutput $rlog -RedirectStandardError "$rlog.err" -PassThru -WindowStyle Hidden
+if ($null -eq $rp) { throw "gate: release engine did not start" }
+$null = $rp.Handle
+Start-Sleep -Seconds $Seconds
+$ralive = -not $rp.HasExited
+if ($ralive) { Stop-Process -Id $rp.Id -Force }
+Start-Sleep -Seconds 2
+$rall = @(Get-Content $rlog -ErrorAction SilentlyContinue) + @(Get-Content "$rlog.err" -ErrorAction SilentlyContinue)
+$rbad = @($rall | Select-String -Pattern "SCRIPT ERROR|Parse Error")
+Copy-Item (Join-Path $PSScriptRoot "load_all_release.gd") $run
+$rloader = (Join-Path $run "load_all_release.gd") -replace "\\", "/"
+[IO.File]::WriteAllText((Join-Path $run "override.cfg"), "[autoload]`n`nHHGateLoadAll=`"*$rloader`"`n")
+$rllog = Join-Path $Proj "build/gate/gate_release_load_all.log"
+$rl = Start-Process -FilePath $rexe -ArgumentList @("--headless", "--audio-driver", "Dummy") `
+  -WorkingDirectory $run -RedirectStandardOutput $rllog -RedirectStandardError "$rllog.err" -PassThru -WindowStyle Hidden
+if ($null -eq $rl) { throw "gate: release load-all did not start" }
+$null = $rl.Handle
+$rlDone = $rl.WaitForExit(180000)
+if (-not $rlDone) { Stop-Process -Id $rl.Id -Force }
+$rloadRc = if ($rlDone) { $rl.ExitCode } else { -1 }
+$rlall = @(Get-Content $rllog -ErrorAction SilentlyContinue) + @(Get-Content "$rllog.err" -ErrorAction SilentlyContinue)
+$rlbad = @($rlall | Select-String -Pattern "SCRIPT ERROR|Parse Error|\[load-all\] FAIL")
+$rlsum = @($rlall | Select-String -Pattern "\[load-all\] scripts (\d+) failed (\d+)")
+$rlcount = if ($rlsum.Count -gt 0) { [int]$rlsum[0].Matches[0].Groups[1].Value } else { 0 }
+"gate: release engine: run errors " + $rbad.Count + ", alive at ${Seconds}s " + $ralive + ", load-all scripts " + $rlcount + ", errors " + $rlbad.Count + ", exit code " + $rloadRc
+if ($rbad.Count -gt 0 -or $rlbad.Count -gt 0) {
+  @($rbad + $rlbad) | Select-Object -First 8 | ForEach-Object { "  " + $_.Line }
+  throw "gate: script errors on the release engine"
+}
+if (-not $ralive) { throw "gate: release engine exited before ${Seconds}s" }
+if ($rlcount -lt 100) { throw "gate: release load-all saw only $rlcount scripts (loader did not run?)" }
+if ($rloadRc -ne 0) { throw "gate: release load-all exit code $rloadRc" }
 Remove-Item -Recurse -Force $run -ErrorAction SilentlyContinue
 Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue
 "gate: log lines " + $all.Count + ", SCRIPT ERROR/Parse Error " + $bad.Count + ", alive at ${Seconds}s " + $alive + ", engine banner " + $banner
