@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FlowRibbonData" format=3]
+
+; 시마즈 칼 베기(이미 있는 가까운 베기)의 칼붓 (12-23 메인): 기술 틀 = 소다 쓸기와 같은 값.
+[ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="1_f"]
+[ext_resource type="Resource" path="res://data/vfx/flow/shimazu_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_f")
+palette = ExtResource("pal")
+hold = 0.03
+dry = 0.7
+lick_k = 1.0
+glow_k = 0.92

@@ -131,14 +131,16 @@ func test_kurushima_chain() -> void:
 	assert_int((load("res://data/combat/boss_frame_kurushima.tres") as BossFrameData).pilsal_range_kind).is_equal(PilsalRange.Kind.CIRCLE)  # 마지막 타가 영웅 둘레 원
 
 
-## 12-17 큰·작은 필살: 보통은 첫 것만 큰 것, 어려움·지옥은 광폭 뒤 첫 것도 (한 번).
+## 12-23 사용자 "필살 늘려": 처음 둘(광폭 전 줄 둘) + 광폭 첫 것이 큰 것 — 모든 난이도 같은 수. 그 뒤 되풀이는 작은 것.
 func test_big_and_small_pilsal() -> void:
 	var d := PilsalAnswerData.new()
-	assert_bool(BossPilsalAnswer.big_for(1, false, 0, d, false)).is_true()
-	assert_bool(BossPilsalAnswer.big_for(2, false, 0, d, false)).is_false()
-	assert_bool(BossPilsalAnswer.big_for(3, true, 0, d, false)).is_false()  # 보통 광폭 = 작은 것
-	assert_bool(BossPilsalAnswer.big_for(3, true, 1, d, false)).is_true()  # 어려움 광폭 첫 것 = 큰 것
-	assert_bool(BossPilsalAnswer.big_for(4, true, 2, d, true)).is_false()  # 광폭 큰 것은 한 번
+	for lv in 3:
+		assert_bool(BossPilsalAnswer.big_for(1, false, lv, d, false)).is_true()
+		assert_bool(BossPilsalAnswer.big_for(2, false, lv, d, false)).is_true()
+		assert_bool(BossPilsalAnswer.big_for(3, false, lv, d, false)).is_false()  # 광폭 전 되풀이 = 작은 것
+		assert_bool(BossPilsalAnswer.big_for(3, true, lv, d, false)).is_true()  # 광폭 첫 것 = 큰 것
+		assert_bool(BossPilsalAnswer.big_for(4, true, lv, d, true)).is_false()  # 광폭 큰 것은 한 번
+		assert_bool(BossPilsalAnswer.big_for(2, true, lv, d, false)).is_true()  # 밀려 광폭 안에서 나온 둘째 줄 것도 큰 것
 
 
 ## 12-23 사용자 "화약통은 광폭되고 나오게": 소다는 광폭 전엔 몇 번째든 작은 필살, 광폭의 절정 하나만 화약통 (모든 난이도).
@@ -148,7 +150,7 @@ func test_soda_keg_only_in_frenzy() -> void:
 		for nth in range(1, 5):
 			assert_bool(BossPilsalAnswer.big_for(nth, false, lv, d, false)).is_false()
 			assert_bool(BossPilsalAnswer.big_for(nth, true, lv, d, false)).is_true()
-			assert_bool(BossPilsalAnswer.big_for(nth, true, lv, d, true)).is_false()
+			assert_bool(BossPilsalAnswer.big_for(nth, true, lv, d, true)).is_true()  # 12-23: 광폭이 길어지면 되풀이도 화약통
 		assert_float(d.time_for(lv)).is_greater(3.7)  # 처음 보는 답: 안내 글을 읽고 갈 시간
 	assert_float(d.time_for(0)).is_equal(6.0)
 	assert_str(d.hint).is_not_empty()

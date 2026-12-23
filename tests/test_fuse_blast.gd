@@ -1,10 +1,11 @@
 extends GdUnitTestSuite
 ## 광폭 도화선 폭발 (FuseBlast·FuseBlastData·FuseArt.cut, 12-21 소다 '도화선'): 광폭이 켜지면 불, first_burn초 뒤 둘레 폭발
 ## (원 안 = 큰 수 피해 + 날아감, 밖·내닫는 중 = 안 맞음), refill + burn초마다 되풀이, 그로기 동안 멈춤, 죽으면 사라짐.
-## 자료 없는 우두머리는 없음. 숫자는 데이터에서 읽는다.
+## 자료 없는 우두머리는 없음. 숫자는 데이터에서 읽는다. 12-23 소다에서 뺌 — 코드 시험은 tests/data/soda_fuse.tres를 건 사본으로.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const SODA := preload("res://data/enemies/tsushima_pirate_chief.tres")
+const FUSE := preload("res://tests/data/soda_fuse.tres")
 const OTHER := preload("res://data/enemies/waegun_commander.tres")
 const DT := 0.05
 
@@ -35,7 +36,23 @@ func after_test() -> void:
 	GameTime.reset()
 
 
-func _boss(d: EnemyData = SODA) -> Enemy:
+static func fused() -> EnemyData:
+	var d := SODA.duplicate() as EnemyData
+	d.boss_feel = SODA.boss_feel.duplicate() as BossFeelData
+	d.boss_feel.frame = SODA.boss_feel.frame.duplicate() as BossFrameData
+	d.boss_feel.frame.frenzy_fuse = FUSE
+	return d
+
+
+## 사용자 12-23: 광폭의 도화선 폭발은 뺌 (영웅 몸에 붙는 심지 디버프가 대신).
+func test_soda_no_longer_lights_a_fuse_in_frenzy() -> void:
+	assert_object(_frenzy(_boss(SODA))).is_null()
+	for sid: String in DodgeBuild.STAGES:
+		assert_object(DodgeBuild.stage(sid).boss.boss_feel.frame.frenzy_fuse).override_failure_message(sid).is_null()
+
+
+func _boss(d: EnemyData = null) -> Enemy:
+	d = d if d else fused()
 	sp.boss_data = d
 	var e := sp.spawn_boss()
 	e.set_physics_process(false)

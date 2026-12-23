@@ -1559,3 +1559,15 @@ msgstr "Saddle Bow & Axe"
 #: data/enemies/jurchen_chieftain.tres (갈다합 ② 사냥 고리 간판, 12-14 갈고리 창 대신)
 msgid "사냥 고리"
 msgstr "Hunting Ring"
+
+#: data/enemies/frenzy_skill/waki.tres (와키자카 광폭 새 기술, 12-23)
+msgid "바람 타고 세 번"
+msgstr "Riding the Wind"
+
+#: data/enemies/frenzy_skill/galdahap.tres (갈다합 광폭 새 기술, 12-23)
+msgid "왕복 돌진"
+msgstr "There and Back"
+
+#: data/enemies/frenzy_skill/mukpo.tres (묵포공 광폭 새 기술, 12-23)
+msgid "덮치고 꼬리"
+msgstr "Pounce and Tail"

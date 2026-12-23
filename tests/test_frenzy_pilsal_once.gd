@@ -56,6 +56,8 @@ func _clocked() -> Array:
 	b.attack.hold(1000.0)  # 예고를 시작하지 않게 (열린 채 = 외침·기 모으기 중)
 	var bb := BossBigBeat.attach(b, _beat())
 	bb.clock = BossPilsalClock.new(PackedFloat32Array([0.8, 0.39]), 27.0, 0.15)
+	bb.clock.min_gap = 15.0
+	bb.clock.frenzy_repeat = 27.0
 	bb.left = 0.0
 	return [b, bb]
 
@@ -71,7 +73,8 @@ func _wait(bb: BossBigBeat, secs: float) -> void:
 		t += 0.25
 
 
-func test_open_pilsal_cancelled_by_frenzy_does_not_come_back() -> void:
+## 12-23 사용자 "필살 늘려": 광폭 전에 연 필살이 광폭으로 접혀도 사라지지 않고 다시 걸린다 (외침 뒤 조금 있다가).
+func test_open_pilsal_cancelled_by_frenzy_comes_back() -> void:
 	var r := _clocked()
 	var b: Enemy = r[0]
 	var bb: BossBigBeat = r[1]
@@ -85,14 +88,10 @@ func test_open_pilsal_cancelled_by_frenzy_does_not_come_back() -> void:
 	bb.tick(0.05)
 	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
 	assert_bool(bb.clock.in_frenzy).is_true()
-	assert_bool(bb.clock.pending).is_false()  # 광폭 전 필살은 버려진 채
-	_hp(b, 0.3)
-	_wait(bb, 60.0)
-	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(1)  # 15% 전에는 필살 없음 (되풀이도)
-	_hp(b, 0.14)
-	_wait(bb, bb.data.retry + 1.0)
-	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(2)  # 끝 무렵 절정 한 번
-	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)
+	assert_bool(bb.clock.pending).is_true()  # 걸린 채 남는다
+	assert_bool(bb.clock.ready()).is_false()  # 외침 뒤 곧장은 아님
+	_wait(bb, bb.clock.min_gap * BossPilsalClock.FRENZY_HOLD + bb.data.retry + 1.0)
+	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)  # 다시 열림
 
 
 func test_climax_cancelled_before_start_is_kept() -> void:
@@ -102,6 +101,10 @@ func test_climax_cancelled_before_start_is_kept() -> void:
 	_hp(b, 0.5)
 	b.set_meta(BossFrenzy.META, true)
 	bb.tick(0.05)
+	bb.clock.pending = false  # 광폭 전 줄 것·외침 뒤 미룸은 여기서 안 본다 (절정만)
+	bb.clock.owed = 0
+	bb.clock.gap_left = 0.0
+	var n0 := int(b.get_meta(BossBigBeat.COUNT, 0))
 	_hp(b, 0.14)
 	bb.tick(0.05)
 	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)  # 절정이 열림
@@ -110,12 +113,12 @@ func test_climax_cancelled_before_start_is_kept() -> void:
 	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
 	assert_bool(bb.clock.pending).is_true()  # 절정은 잃지 않는다
 	_wait(bb, bb.data.retry + 1.0)
-	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(2)
-	bb.clock.tick(0.05, 60.0)
-	assert_bool(bb.clock.pending).is_false()  # 그 뒤로는 없음
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(n0 + 2)  # 절정 + 접힌 뒤 다시 연 것
+	bb.clock.tick(0.05, bb.clock.frenzy_repeat - 12.0)
+	assert_bool(bb.clock.pending).is_false()  # 되풀이 전에는 없음
 
 
-## 시계만 (순수 로직): 광폭 전에 연 것은 광폭 안에서 돌려받지 않고, 광폭 전·절정은 돌려받는다.
+## 시계만 (순수 로직): 접힌 필살은 언제든 돌려받는다.
 func test_clock_give_back() -> void:
 	var c := BossPilsalClock.new(PackedFloat32Array([0.8, 0.39]), 27.0, 0.15)
 	c.tick(0.79, 0.1)
@@ -125,7 +128,8 @@ func test_clock_give_back() -> void:
 	c.take()
 	c.enter_frenzy()
 	c.give_back()
-	assert_bool(c.pending).is_false()  # 광폭 전에 연 것: 버림
+	assert_bool(c.pending).is_true()  # 광폭 전에 연 것도 다시 건다 (12-23: 사라지지 않음)
+	c.take()
 	c.tick(0.5, 0.1)
 	c.tick(0.14, 0.1)
 	c.take()
@@ -161,15 +165,47 @@ func test_waki_open_banner_window_closes_at_frenzy() -> void:
 	bb.tick(0.05)
 	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
 	assert_bool(BossPilsalAnswer.answering(b)).is_false()
+	assert_bool(bb.clock.pending).is_true()  # 12-23 '필살 늘려': 접힌 군기 필살은 사라지지 않는다
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(0)  # 답을 못 본 채 접힘: 센 것을 되돌림
 	_hp(b, 0.3)
-	for i in 240:  # 창이 끝났을 시간을 한참 넘겨도 되살아나지 않음
+	for i in 80:  # 외침 뒤 조금 있다가 다시 열림 (군기 답이 있는 큰 것으로)
 		now[0] += 0.25
 		bb.tick(0.25)
-	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(1)
-	_hp(b, 0.14)
-	for i in 40:  # 절정이 열릴 때까지 (열린 뒤는 안 봄: 시험은 공격을 묶어 둬 시작 못 함)
-		now[0] += 0.25
-		bb.tick(0.25)
-		if int(b.get_meta(BossBigBeat.COUNT, 0)) > 1:
+		if int(b.get_meta(BossBigBeat.COUNT, 0)) > 0:
 			break
-	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(2)  # 끝 무렵 절정 한 번
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(1)
+	assert_bool(b.has_meta(BossPilsalAnswer.SMALL)).is_false()
+
+
+## 12-23 메인 "군기가 없어서 막히면 군기부터 꽂고 바로 필살로": 필살 차례인데 군기가 없으면 다음 공격이 군기 꽂기 (제 예고 그대로).
+func test_waki_plants_first_when_the_pilsal_is_blocked() -> void:
+	var b: Enemy = sp.spawn_at(BossModePick.apply(BOSS), Vector2.ZERO)
+	b.set_physics_process(false)
+	b.attack.state = EnemyAttack.State.READY
+	b.attack._cooldown = 0.0
+	b.attack.hold(1000.0)
+	var bb := BossBigBeat.attach(b, b.data.boss_feel.big_beat)
+	var plant := BossFlag.plant_attack(b)
+	assert_object(plant).is_not_null()
+	assert_float(plant.windup).is_greater_equal(0.5)  # 꽂기도 예고가 있어 피할 수 있다
+	assert_bool(BossFlag.pilsal_blocked(b)).is_true()
+	for other: EnemyAttackData in b.attack.patterns:
+		if other != plant and other.kind != plant.kind:
+			b.attack.data = other
+			b.attack.last_kind = other.kind
+			break
+	_hp(b, 0.79)
+	bb.tick(0.05)
+	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)  # 필살은 아직
+	assert_bool(bb.clock.pending).is_true()  # 걸린 채
+	assert_object(b.attack.data).is_same(plant)  # 다음 공격 = 군기 꽂기
+	assert_int(int(b.get_meta(BossFlag.PLANTS_FOR, 0))).is_equal(1)
+	assert_bool(BossFlag.planting_for_pilsal(b)).is_true()  # 광폭 새 기술이 이 꽂기를 덮지 않는다
+	bb.tick(0.05)
+	assert_int(int(b.get_meta(BossFlag.PLANTS_FOR, 0))).is_equal(1)  # 한 번만 센다
+	var flag: Enemy = sp.spawn_at(BOSS, Vector2(200, 0))
+	flag.set_physics_process(false)
+	b.set_meta(BossFrame.PLANTS, [weakref(flag)])
+	BossFlag.on_plant(b, flag)
+	assert_bool(BossFlag.planting_for_pilsal(b)).is_false()
+	assert_bool(BossFlag.pilsal_blocked(b)).is_false()

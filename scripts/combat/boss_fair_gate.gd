@@ -49,7 +49,7 @@ static func crowd_held(sp: Node, whole_beat: bool = true) -> bool:
 		return false
 	for n in sp.get_children():
 		var b := n as Enemy
-		if b and b.data and b.data.is_boss and big_now(b, whole_beat):
+		if b and b.data and b.data.is_boss and ((whole_beat and BossFrenzySkill.alone(b)) or big_now(b, whole_beat)):
 			return true
 	return false
 

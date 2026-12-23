@@ -1,0 +1,206 @@
+[gd_resource type="Resource" script_class="BossFrenzySkillData" format=3]
+
+; 와키자카 (순신) 광폭 새 기술 "바람 타고 세 번": 영웅을 지나쳐 뒤에서 다시 온다. 걸어서 옆으로 비킬 틈 .40 / .20 / .20초 (예고 − 반응 .35 − 걷기).
+; 어려움·지옥은 셋째 뒤 부채 한 번. 뽑기 '3연 돌진'을 가져온 것 (옆 띠 없음, 한 대 체력 12%).
+[ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="3_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_wind"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
+
+[sub_resource type="Resource" id="Third"]
+script = ExtResource("2_atk")
+kind = 4
+move_name = "바람 타고 세 번"
+anim = &"charge"
+live_anim = &"charge"
+trigger_range = 460.0
+windup = 0.7
+length = 460.0
+width = 110.0
+damage = 10
+cooldown = 2.0
+recovery = 1.6
+frame_hp_frac = 0.12
+bypass_cap = true
+chain_repeat = true
+no_lane_flanks = true
+miss_overshoot = 60.0
+miss_recovery = 1.8
+
+[sub_resource type="Resource" id="Second"]
+script = ExtResource("2_atk")
+kind = 4
+move_name = "바람 타고 세 번"
+anim = &"charge"
+live_anim = &"charge"
+trigger_range = 460.0
+windup = 0.7
+length = 460.0
+width = 110.0
+damage = 10
+cooldown = 2.0
+recovery = 0.3
+frame_hp_frac = 0.12
+bypass_cap = true
+chain_repeat = true
+no_lane_flanks = true
+follow_gap = 0.4
+follow_up = SubResource("Third")
+
+[sub_resource type="Resource" id="First"]
+script = ExtResource("2_atk")
+kind = 4
+move_name = "바람 타고 세 번"
+anim = &"charge"
+live_anim = &"charge"
+trigger_range = 460.0
+windup = 0.9
+length = 460.0
+width = 110.0
+damage = 10
+cooldown = 2.0
+recovery = 0.3
+frame_hp_frac = 0.12
+bypass_cap = true
+chain_repeat = true
+no_lane_flanks = true
+follow_gap = 0.4
+move_rank = 1
+follow_up = SubResource("Second")
+
+[sub_resource type="Resource" id="Fan"]
+script = ExtResource("2_atk")
+kind = 3
+move_name = "바람 타고 세 번"
+anim = &"attack2"
+live_anim = &"l1_fan2"
+trigger_range = 280.0
+windup = 0.9
+radius = 220.0
+angle_degrees = 110.0
+damage = 10
+cooldown = 2.0
+recovery = 1.4
+frame_hp_frac = 0.12
+bypass_cap = true
+sweep_side = -1
+
+[sub_resource type="Resource" id="Third_hard"]
+script = ExtResource("2_atk")
+kind = 4
+move_name = "바람 타고 세 번"
+anim = &"charge"
+live_anim = &"charge"
+trigger_range = 460.0
+windup = 0.7
+length = 460.0
+width = 110.0
+damage = 10
+cooldown = 2.0
+recovery = 0.3
+frame_hp_frac = 0.12
+bypass_cap = true
+chain_repeat = true
+no_lane_flanks = true
+follow_gap = 0.4
+follow_up = SubResource("Fan")
+
+[sub_resource type="Resource" id="Second_hard"]
+script = ExtResource("2_atk")
+kind = 4
+move_name = "바람 타고 세 번"
+anim = &"charge"
+live_anim = &"charge"
+trigger_range = 460.0
+windup = 0.7
+length = 460.0
+width = 110.0
+damage = 10
+cooldown = 2.0
+recovery = 0.3
+frame_hp_frac = 0.12
+bypass_cap = true
+chain_repeat = true
+no_lane_flanks = true
+follow_gap = 0.4
+follow_up = SubResource("Third_hard")
+
+[sub_resource type="Resource" id="First_hard"]
+script = ExtResource("2_atk")
+kind = 4
+move_name = "바람 타고 세 번"
+anim = &"charge"
+live_anim = &"charge"
+trigger_range = 460.0
+windup = 0.9
+length = 460.0
+width = 110.0
+damage = 10
+cooldown = 2.0
+recovery = 0.3
+frame_hp_frac = 0.12
+bypass_cap = true
+chain_repeat = true
+no_lane_flanks = true
+follow_gap = 0.4
+move_rank = 1
+follow_up = SubResource("Second_hard")
+
+[sub_resource type="Resource" id="Line"]
+script = ExtResource("3_stroke")
+body_tex = ExtResource("t_wind")
+body_color = Color(0.835, 0.902, 0.886, 1)
+rim_color = Color(0.110, 0.165, 0.173, 0.8)
+light_color = Color(1.000, 1.000, 1.000, 1)
+tint = Color(1, 1, 1, 1)
+tail_w = 0.85
+tip_w = 0.55
+tex_end = 0.92
+grow = 1.0
+under_bodies = true
+start_k = 0.35
+draw_on = 0.2
+tail_chase = 0.34
+hold = 0.3
+dry = 0.08
+strokes_by_tier = PackedInt32Array(1, 1, 2, 3, 3)
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(80, 24)
+dust_by_tier = PackedInt32Array(4, 4, 6, 8, 10)
+dust_speed = Vector2(260, 460)
+dust_life = Vector2(0.25, 0.45)
+dust_tint = Color(0.953, 0.976, 0.969, 0.95)
+
+[sub_resource type="Resource" id="Fan_stroke"]
+script = ExtResource("3_stroke")
+body_tex = ExtResource("t_wind")
+body_color = Color(0.835, 0.902, 0.886, 1)
+rim_color = Color(0.110, 0.165, 0.173, 0.8)
+light_color = Color(1.000, 1.000, 1.000, 1)
+tint = Color(1, 1, 1, 1)
+width_px = 96.0
+sweep_k = 1.0
+edge_arc = true
+fit_edge = true
+tex_end = 0.85
+tail_w = 0.7
+tip_w = 0.4
+grow = 1.0
+under_bodies = true
+start_k = 0.4
+draw_on = 0.18
+tail_chase = 0.22
+hold = 0.2
+dry = 0.06
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 2)
+echo_width_k = 0.6
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[resource]
+script = ExtResource("1_data")
+attack = SubResource("First")
+harder = Array[ExtResource("2_atk")]([SubResource("First_hard")])
+first_range = 620.0
+line = SubResource("Line")
+fan = SubResource("Fan_stroke")
