@@ -1,6 +1,7 @@
 extends SceneTree
 ## 곁 모드 촬영 (메인 12-23): ui = 전장 고르기의 단추 줄 · 펼친 모드 칸 · 결과 화면 (새 기록 / 으뜸 기록),
 ## fight = 끝없는 싸움 벌판에서 영웅이 모든 패를 끝까지 익힌 채 (순신은 형 여덟) 기술 네 칸을 차례로 쓴 순간 + 그리는 양.
+## enter = 진짜 게임의 전장 고르기에서 단추 줄 → 모드 칸(번호)을 눌러 판이 열리는지 (열린 모드·전장을 enter.txt에).
 ## godot --path . --rendering-driver opengl3 --resolution 720x1280 -s res://tools/shots/side_mode_shot.gd -- <ui|fight> <출력 폴더> [영웅 id]
 
 const AllCards := preload("res://tools/sim/all_cards.gd")
@@ -13,7 +14,9 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var dir: String = args[1] if args.size() > 1 else "user://"
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
-	if args.size() > 0 and args[0] == "fight":
+	if args.size() > 0 and args[0] == "enter":
+		_enter(dir, int(args[2]) if args.size() > 2 else 0)
+	elif args.size() > 0 and args[0] == "fight":
 		_fight(dir, args[2] if args.size() > 2 else "yi_sun_sin")
 	else:
 		_ui(dir)
@@ -185,3 +188,51 @@ func _learn(build: RunBuild, stacks: Dictionary, skip: PackedStringArray) -> int
 				stacks[u.id] = int(stacks.get(u.id, 0)) + 1
 				n += 1
 	return n
+
+
+## 진짜 게임 (main.tscn): 전장 고르기 → 곁 모드 단추 줄 → i번째 칸. 열린 판의 모드·전장을 적고 찍는다.
+func _enter(dir: String, i: int) -> void:
+	GameSettings.title_seen = true
+	GameSettings.intro_seen = true
+	GameSettings.opening_seen = true
+	GameSettings.tutorial_done = true
+	GameSettings.hero_picked = true
+	GameSettings.stage_picked = false
+	GameSettings.want_stage_list = true
+	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
+	GameSettings.hero_id = &"yi_sun_sin"
+	GameSettings.tutorial_enabled = false
+	GameSettings.story_enabled = false
+	GameSettings.save_settings()
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	current_scene = main
+	for k in 120:
+		await process_frame
+	var sel: StageSelect = main.stage_select
+	var out := PackedStringArray(["list_open %s modes %s" % [sel != null and sel.visible, ",".join(SideMode.shown().map(func(d: SideModeData) -> String: return String(d.id)))]])
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(dir.path_join("enter_1_list.png"))
+	sel.press(StageSelectSide.WHAT)
+	for k in 20:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(dir.path_join("enter_2_panel.png"))
+	var panel := StageSelectSide.panel(sel)
+	var d: SideModeData = panel.modes[i] if panel and i < panel.modes.size() else null
+	out.append("pick %d %s locked %s" % [i, d.id if d else &"?", SideMode.locked(d.id) if d else false])
+	if d:
+		panel.pick(i)
+	for k in 420:
+		await process_frame
+		main = current_scene if current_scene else main
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(dir.path_join("enter_3_run.png"))
+	var st: StageTheme = main.run_config.stage if main.get("run_config") else null
+	out.append("after: list_visible %s side_mode %s stage %s playing %s enemies %d" % [main.stage_select.visible, SideMode.of(main),
+		st.id if st else &"?", main.state.is_playing(), main.get_tree().get_nodes_in_group(Enemy.GROUP).size()])
+	var f := FileAccess.open(dir.path_join("enter.txt"), FileAccess.WRITE)
+	if f:
+		f.store_string("\n".join(out) + "\n")
+	print("\n".join(out))
+	quit()
