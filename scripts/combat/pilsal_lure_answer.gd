@@ -262,7 +262,7 @@ func _bite(now: float) -> void:
 ## 박힌 대숲을 벴나: 박힌 뒤 손으로 친 것 한 번 (대숲 곁 lure_cut_px 안). 저절로 나가는 평타는 안 셈.
 func _cut(now: float) -> bool:
 	var p := MetaRef.valid(boss.target) as Player
-	if p == null or p.is_dead() or p.global_position.distance_to(spots[caught]) > data.lure_cut_px:
+	if p == null or p.is_dead() or p.knock.active() or p.global_position.distance_to(spots[caught]) > data.lure_cut_px:
 		return false
 	var since := PilsalCounterAnswer.since_hand(p, now)
 	return since <= 0.1 and now - since > bite_at + 0.05

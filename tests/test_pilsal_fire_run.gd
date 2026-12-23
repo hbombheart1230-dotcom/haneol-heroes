@@ -41,17 +41,38 @@ func test_blowing_it_at_the_last_moment_still_counts() -> void:
 	_drop()
 
 
-## 도는 화약통이 먼저 터진 것으로: 피해 없이 다시 채우기부터.
+## 도는 화약통이 먼저 터진 것으로: 불이 닿을 때 피해 없이 다시 채우기로 넘어가고, 그 뒤 도화선이 돌아도 밀린 폭발이 나오지 않는다.
 func test_the_carried_keg_starts_over() -> void:
 	var b := _soda()
 	var f := FuseBlast.start(b)
-	f.t = 2.0
-	assert_bool(bool(f.state().lit)).is_true()
+	f.set_physics_process(false)
+	f.t = 5.5  # 붉은 예고 중이던 통
+	var keg: Enemy = (b.get_meta(BossPilsalAnswer.TARGETS) as Array)[0]
+	keg.health.current = 0
+	keg.health.died.emit(keg)
 	var hp := player.health.current
-	f.set_off()
+	for i in 70:
+		_step(b)
+		f._physics_process(DT)
+	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()
 	assert_bool(bool(f.state().lit)).is_false()
-	assert_int(player.health.current).is_equal(hp)
 	assert_int(f.blasts).is_equal(0)
+	assert_int(player.health.current).is_equal(hp)
+	_drop()
+
+
+## 다시 채우는 중에 화약통 필살이 열리면 새 통에 곧바로 불이 붙는다 (터질 통이 늘 있게).
+func test_the_keg_is_there_when_the_finisher_opens() -> void:
+	var b := _soda()
+	var f := FuseBlast.start(b)
+	f.t = f.data.first_burn + 0.4
+	assert_bool(bool(f.state().lit)).is_false()
+	FuseBlast.relight(b)
+	assert_bool(bool(f.state().lit)).is_true()
+	assert_float(float(f.state().left)).is_equal_approx(f.data.burn, 0.01)
+	var was := f.t
+	FuseBlast.relight(b)
+	assert_float(f.t).is_equal(was)
 	_drop()
 
 

@@ -88,6 +88,35 @@ func test_crossing_a_line_while_stuck_waits() -> void:
 	_wait_state(b, 0.5)
 	assert_object(PilsalLureAnswer.of(b)).is_not_null()
 	assert_float(b.phase_invuln).is_equal(0.0)
-	_wait_state(b, 2.5)
-	assert_bool(b.phase_invuln > 0.0 or b.phase_index > 0).is_true()
+	var crossed := false
+	for i in roundi(4.0 / DT):
+		_step(b)
+		crossed = crossed or b.phase_invuln > 0.0
+	assert_bool(crossed).is_true()  # 정말 넘어갔다 (phase_index는 미루는 동안에도 먼저 오른다)
+	assert_bool(b.has_meta(BossPhases.PENDING)).is_false()
+	_drop()
+
+
+## 가장 늦게 숨고 가장 늦게 베어도 필살이 저절로 접히기 전에 끝난다.
+func test_the_latest_cut_still_fits() -> void:
+	var d := load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData
+	var a := d.boss_feel.frame.pilsal_answer
+	var worst := a.time_for(0) + a.lure_stand + a.lure_dash + a.lure_cut_time + a.lure_fall_time
+	assert_float(worst).is_less(a.time_for(0) + d.boss_feel.big_beat.max_wait - 0.3)
+
+
+## 쓰러져 있는 동안 누른 것은 벤 것이 아니다.
+func test_a_tap_while_knocked_down_does_not_cut() -> void:
+	var b := _stuck()
+	var a := PilsalLureAnswer.of(b)
+	_wait_state(b, 0.4)
+	player.knock.phase = 2  # DOWN
+	assert_bool(player.knock.active()).is_true()
+	caster.hand_at = now
+	_step(b, 2)
+	assert_float(a.cut_at).is_equal(INF)
+	player.knock.phase = 0
+	caster.hand_at = now
+	_step(b, 2)
+	assert_float(a.cut_at).is_less(INF)
 	_drop()
