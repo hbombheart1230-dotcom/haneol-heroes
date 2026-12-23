@@ -82,7 +82,7 @@ func consume() -> bool:
 
 ## 맞은 쪽 (영웅 → 친 적): 지금 치고 있는 적(HitLog.cur), 모르면 보는 쪽.
 static func hit_side(p: Player) -> Vector2:
-	var src := HitLog.cur as Node2D if is_instance_valid(HitLog.cur) else null
+	var src := MetaRef.valid(HitLog.cur) as Node2D
 	var to := src.global_position - p.global_position if src and src.is_inside_tree() else p.facing
 	return to.normalized() if to.length_squared() > 1.0 or src == null else p.facing
 
