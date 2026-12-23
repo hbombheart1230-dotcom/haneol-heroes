@@ -2,29 +2,15 @@
 
 ; 갈다합 도끼 내려찍기 (12-23 덩어리 손질): 내려찍기는 원을 채우는 터짐이다 — 고리로 도는 눈 획(slam_snow)과 1.5초 남던 겹들 대신,
 ; 갈라진 바닥(가운데)과 사방으로 튀는 눈(판정 끝까지) 둘이 함께 터져 1초 안에 가루로. 새 그림 없음.
-; 첫 칸에 온전히 (at_once), 큰 눈덩이 셋이 위로 떴다 떨어진다 (입자는 겹(Core)에 — 본 그림의 입자는 안 나옴). 튀는 획 끝은 판정의 1.26배까지 가되 밖은 trim이 옅게.
+; 첫 칸에 온전히 (at_once), 움직임은 trim의 slam_burst. 눈덩이 입자는 영상에서 안 보여 뺌. 튀는 획 끝은 판정의 1.26배까지 가되 밖은 trim이 옅게.
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="2_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_ground.png" id="t_burst"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ground.png" id="t_core"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
 
 [sub_resource type="Resource" id="Core"]
 script = ExtResource("1_vfx")
-count = 3
-aim = 2
-spread_deg = 130.0
-speed = Vector2(300, 430)
-damping = 0.6
-gravity = 1100.0
-spawn_radius = 40.0
-life = Vector2(0.6, 0.75)
-size = Vector2(44, 62)
-size_end = 0.8
-spin = 6.0
-part_art = Array[Texture2D]([ExtResource("t_clump")])
-color = Color(1, 1, 1, 1)
-color_end = Color(1, 1, 1, 0)
+count = 0
 decal = ExtResource("t_core")
 decal_grow = 1.0
 decal_time = 0.9
