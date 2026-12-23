@@ -6,8 +6,8 @@ extends Node2D
 const GROW := 0.07
 const HOLD := 0.24
 const SINK := 0.3
-const DARK := Color(0.08, 0.2, 0.27)
-const BODY := Color(0.4, 0.62, 0.7)
+const DARK := Color(0.06, 0.27, 0.38)
+const BODY := Color(0.33, 0.73, 0.88)
 const LIGHT := Color(0.9, 0.97, 1.0)
 
 var r := 100.0
