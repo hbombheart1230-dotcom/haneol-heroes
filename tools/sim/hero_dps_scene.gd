@@ -77,7 +77,7 @@ func _run() -> void:
 		for id: String in FIRST:
 			if only != "" and not only.replace(".", ",").split(",").has(id):
 				continue
-			var dk_env := OS.get_environment("HH_XCHECK_DECKS_" + id) if OS.get_environment("HH_XCHECK_DECKS_" + id) != "" else OS.get_environment("HH_XCHECK_DECKS")
+			var dk_env := OS.get_environment("HH_XCHECK_DECKS_" + id.to_upper()) if OS.get_environment("HH_XCHECK_DECKS_" + id.to_upper()) != "" else OS.get_environment("HH_XCHECK_DECKS")
 			var decks := dk_env.split(".") if dk_env != "" else PackedStringArray(["none"])  # 이름-패_장수-패_장수 (hh_env는 . _ - 만 받는다)
 			var swarms := OS.get_environment("HH_XCHECK_SWARMS").split(".") if OS.get_environment("HH_XCHECK_SWARMS") != "" else PackedStringArray(["-1"])
 			for dk in decks:  # 표 재기 (12-23): 패 짜임 "이름-패_장수-패_장수" (.로 이음) × 졸병 수 (.로 이음)
@@ -329,7 +329,7 @@ func _face() -> void:
 
 ## 패 덧붙이기 (재기 전용, HH_XCHECK_CARDS=blade_3-haeryong_wide_1 (이름_장수, - 로 이음), 영웅마다 HH_XCHECK_CARDS_<영웅 id>가 있으면 그것): 판이 꾸려진 뒤 영웅 패 목록(큰 패 포함)에서 id를 찾아 장수만큼 더 입는다 (12-23).
 func _extra_cards(id: String) -> void:
-	var spec := _deck_spec if _deck_spec != "" else OS.get_environment("HH_XCHECK_CARDS_" + id)
+	var spec := _deck_spec if _deck_spec != "" else OS.get_environment("HH_XCHECK_CARDS_" + id.to_upper())
 	if spec == "" and id == "yi_sun_sin":
 		spec = OS.get_environment("HH_XCHECK_CARDS")
 	if spec == "" or _m.build == null:
