@@ -24,9 +24,14 @@ var _dirty := false
 var _main: Node
 
 
+## HitRecordLog.force(시뮬이 켠다)와 상관없이 headless에선 늘 꺼짐: 시뮬 판에 노드 하나도 더하지 않는다.
+static func enabled() -> bool:
+	return DisplayServer.get_name() != "headless" and HitRecordLog.enabled()
+
+
 static func attach(m: Node) -> TouchLog:
 	var tc := m.get_node_or_null("TouchController") as TouchController
-	if not HitRecordLog.enabled() or tc == null:
+	if tc == null or not enabled():
 		return null
 	var l := TouchLog.new()
 	l.name = "TouchLog"

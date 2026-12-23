@@ -39,8 +39,9 @@ var _cancel_wait := -1.0
 var _cancel_index := -1
 var _cancel_time := 0.0
 var _focused := true
-## 마지막 _process 시각(초).
+## 이번 이벤트에 쓸 앞 프레임 시각(초), 마지막 _process의 실제 시각.
 var _frame_at := -INF
+var _live_frame := -INF
 ## 손가락 기록 (시험판만, TouchLog.attach가 넣는다).
 var touch_log: TouchLog
 ## 판이 멈춘 동안 온 누름·뗌 (광폭 멈춤이 풀릴 때 resume_after_pause가 넣는다).
@@ -63,7 +64,9 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var now := Time.get_ticks_usec() / 1_000_000.0
 	var check := touch_input.last_check
+	note_frame(_live_frame)  # 진짜 손가락만 진짜 프레임 길이로 잰다 (시각을 직접 넣는 시험·시뮬은 실제 시계와 섞이지 않는다)
 	var used := handle_event(event, now)
+	note_frame(-INF)
 	if touch_log:
 		touch_log.note(event, now, "모음" if _is_charging() else ("쥠" if touch_input.is_active() else "-"),
 			{} if is_same(check, touch_input.last_check) else touch_input.last_check)
@@ -72,7 +75,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	note_frame(Time.get_ticks_usec() / 1_000_000.0)
+	_live_frame = Time.get_ticks_usec() / 1_000_000.0
 
 
 ## 프레임이 이벤트를 다 꺼낸 뒤 (다음 이벤트까지가 그 프레임 길이). 시험은 직접 부른다.

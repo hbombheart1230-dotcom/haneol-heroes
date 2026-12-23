@@ -90,7 +90,28 @@ func test_refused_dash_is_logged_as_refused() -> void:
 	assert_str(str(l.rows[1].back())).is_equal("나감")
 
 
-## 출시 빌드·headless에선 붙지 않는다 (HitRecordLog와 같은 조건).
-func test_off_without_the_test_build() -> void:
-	assert_bool(HitRecordLog.enabled()).is_false()
-	assert_object(TouchLog.attach(self)).is_null()
+## headless(시뮬·시험)에선 HitRecordLog.force를 켠 판에서도 붙지 않는다: 노드도 기록도 없다.
+func test_never_attaches_headless_even_when_forced() -> void:
+	if DisplayServer.get_name() != "headless":
+		return
+	var m: Node = auto_free(Node.new())
+	var tc := TouchController.new()
+	tc.name = "TouchController"
+	m.add_child(tc)
+	for force: bool in [false, true]:
+		HitRecordLog.force = force
+		assert_object(TouchLog.attach(m)).is_null()
+		assert_int(m.get_child_count()).is_equal(1)
+		assert_object(tc.touch_log).is_null()
+	HitRecordLog.force = false
+
+
+## 시각을 직접 넣는 손짓은 실제 시계(_process)의 영향을 받지 않는다: 같은 손짓 = 같은 판정.
+func test_real_clock_does_not_reach_a_scripted_touch() -> void:
+	var tc: TouchController = auto_free(TouchController.new())
+	tc._process(0.016)
+	var e := InputEventScreenTouch.new()
+	e.position = Vector2(300, 600)
+	e.pressed = true
+	tc.handle_event(e, Time.get_ticks_usec() / 1_000_000.0 + 0.1)
+	assert_float(tc.touch_input.frame_gap).is_equal(0.0)
