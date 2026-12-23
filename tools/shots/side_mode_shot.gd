@@ -128,7 +128,8 @@ func _fight(dir: String, hero: String) -> void:
 				await _step(main, dir, hero)
 				peak = maxi(peak, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_png(dir.path_join("fight_%s_%s_%d.png" % [hero, name, k]))
+			if k == 1 or OS.get_environment("HH_SHOT_FEW") != "1":  # HH_SHOT_FEW=1: 기술마다 한창인 한 장만 (그림 검사용)
+				root.get_texture().get_image().save_png(dir.path_join("fight_%s_%s_%d.png" % [hero, name, k]))
 		var sk := SkillGrowthData.get_default().scaled_def(caster.def_of(slot))
 		var reach := PackedStringArray()
 		for p in ["radius", "outer_radius", "max_radius", "length"]:
