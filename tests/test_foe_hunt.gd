@@ -21,7 +21,7 @@ func _each(f: Callable) -> void:
 
 func after_test() -> void:
 	FoeHunt.stop()
-	FoeHunt.last_result = {}
+	SideMode.stop()
 	FullUnlock.rules_override = null
 	GameSettings.stage_picked = false
 
@@ -55,7 +55,7 @@ func test_banner_says_which_step() -> void:
 	var b := WaveBanner.new()
 	b.request(1, true, h.waves.waves[1])
 	assert_str(b.title()).is_equal("중장")
-	assert_str(b._note).is_equal("아홉 칸 가운데 다섯째")
+	assert_str(b._note).is_equal("첫째 바퀴 · 다섯째 칸")
 	b.request_clear(1, h.waves.waves[1])
 	assert_str(b.title()).is_equal("중장 끝")
 	assert_str(h.zones[0].prompt).is_equal("다음은 중장 · 이쪽으로 내닫기")
@@ -109,9 +109,8 @@ func test_plain_stage_numbers_stay_the_same() -> void:
 
 
 func test_step_count_and_flow() -> void:
-	FoeHunt.start(null_main(), _hero("yi_sun_sin"))
+	FoeHunt.start(_bare("yi_sun_sin"), _hero("yi_sun_sin"))
 	assert_bool(FoeHunt.on()).is_true()
-	assert_int(FoeHunt.total_steps()).is_equal(9)
 	assert_str(String(GameSettings.stage_id)).is_equal("hansan_1592")
 	var w := WaveRunner.new(FoeHuntPlan.stage(_stage(&"hansan_1592"), FoeHunt.data(), 0).waves, 0.0)
 	assert_int(FoeHunt.steps_won(w, false)).is_equal(0)
@@ -126,12 +125,71 @@ func test_step_count_and_flow() -> void:
 	GameSettings.stage_id = &"hansan_1592"  # 장면을 새로 열면 저장된 전장이 되돌아온다: 그래도 둘째 전장
 	assert_str(String(RunPick.run_stage_id(null_main()))).is_equal("myeongnyang_1597")
 	assert_int(FoeHunt.steps_won(null, false)).is_equal(3)
-	FoeHunt.again()  # 다시 하기는 첫 칸부터, 들고 간 것 없이
-	assert_int(FoeHunt.stage_index).is_equal(0)
-	assert_dict(FoeHunt.carry).is_empty()
-	assert_str(String(GameSettings.stage_id)).is_equal("hansan_1592")
 	FoeHunt.stop()
 	assert_bool(FoeHunt.on()).is_false()
+
+
+## 둘째 바퀴부터: 네 장 전장 열둘을 한 번씩 섞고, 직전과 같은 전장은 없다. 같은 씨앗이면 같은 차례.
+func test_later_rounds_mix_all_twelve_without_repeats() -> void:
+	var m := _bare("sejong")
+	var have := m.stages.map(func(st: StageTheme) -> StringName: return st.id)
+	assert_int(have.size()).is_equal(12)
+	for seed_ in [1, 7, 99]:
+		assert_bool(FoeHunt.setup(_hero("sejong"), m.heroes, have, seed_)).is_true()
+		for i in 63:
+			FoeHunt.stage_id_at(i)
+			if i > 0:
+				assert_str(String(FoeHunt.stages[i])).is_not_equal(String(FoeHunt.stages[i - 1]))
+		assert_array(FoeHunt.stages.slice(0, 3)).is_equal([&"gyeongbokgung_1433", &"tsushima_1419", &"four_garrisons_1443"])
+		var bag := FoeHunt.stages.slice(3, 15)
+		for id: StringName in have:
+			assert_bool(bag.has(id)).override_failure_message(String(id)).is_true()
+		var again := FoeHunt.stages.duplicate()
+		FoeHunt.setup(_hero("sejong"), m.heroes, have, seed_)
+		FoeHunt.stage_id_at(62)
+		assert_array(FoeHunt.stages).is_equal(again)
+
+
+## 바퀴 배율: 첫 바퀴는 그대로, 그 뒤 곱으로. 예고 시간은 안 바뀐다.
+func test_rounds_scale_numbers_but_not_warnings() -> void:
+	var m := _bare("yi_sun_sin")
+	var d := FoeHunt.data()
+	FoeHunt.start(m, _hero("yi_sun_sin"))
+	var src := _stage(&"noryang_1598").boss
+	for r in 4:
+		FoeHunt.stage_index = r * 3
+		var sp: EnemySpawner = auto_free(EnemySpawner.new())
+		sp.boss_data = src
+		sp.elite_data = _stage(&"noryang_1598").elite
+		sp.data_scaler = func(e: EnemyData) -> EnemyData: return e
+		sp.elite_scaler = func(e: EnemyData) -> EnemyData: return e
+		sp.band_scaler = func(e: EnemyData, _n: bool) -> EnemyData: return e
+		FoeHunt.scale(sp)
+		if r == 0:
+			assert_object(sp.boss_data).is_same(src)
+			continue
+		assert_int(sp.boss_data.max_hp).is_equal(roundi(src.max_hp * pow(d.hp_growth, r)))
+		assert_float(sp.boss_data.move_speed).is_equal_approx(src.move_speed * pow(d.speed_growth, r), 0.01)
+		for i in src.patterns.size():
+			assert_float(sp.boss_data.patterns[i].windup).is_equal(src.patterns[i].windup)
+			assert_int(sp.boss_data.patterns[i].damage).is_equal(roundi(src.patterns[i].damage * pow(d.damage_growth, r)))
+		assert_int((sp.data_scaler.call(src) as EnemyData).max_hp).is_equal(sp.boss_data.max_hp)
+		assert_int((sp.band_scaler.call(src, true) as EnemyData).max_hp).is_equal(src.max_hp)  # 두 번 곱하지 않는다
+		assert_int((sp.band_scaler.call(src, false) as EnemyData).max_hp).is_equal(sp.boss_data.max_hp)
+
+
+## 곁 모드 뼈대와 맞물림: 켜면 이 판이 사냥 판으로 읽히고, 결과 값이 기록 자료의 이름과 맞는다.
+func test_side_mode_reads_the_hunt() -> void:
+	var m := _bare("yi_sun_sin")
+	assert_bool(SideMode.start(SideMode.HUNT, _hero("yi_sun_sin"))).is_true()
+	assert_bool(FoeHunt.start(m, _hero("yi_sun_sin"))).is_true()
+	assert_str(String(SideMode.of(m))).is_equal("hunt")
+	var r := FoeHunt.result(m)
+	for k in SideMode.data(SideMode.HUNT).order_keys:
+		assert_bool(r.has(k)).override_failure_message(k).is_true()
+	assert_int(int(r["n"])).is_equal(0)
+	FoeHunt.stop()
+	assert_str(String(SideMode.of(m))).is_equal("")
 
 
 func test_free_players_stop_after_the_first_stage() -> void:
@@ -145,6 +203,7 @@ func test_free_players_stop_after_the_first_stage() -> void:
 	GameSettings.full_unlocked = true
 	assert_bool(FoeHunt.next_locked()).is_false()
 	GameSettings.full_unlocked = false
+	FoeHunt.stage_index = 0
 	r.enabled = false
 	assert_bool(FoeHunt.next_locked()).is_false()
 	GameSettings.full_unlocked = owned
@@ -185,6 +244,8 @@ class Bare extends Node:
 	var state := GameState.new(0.0)
 	var stages: Array[StageTheme] = []
 	var heroes: Array[HeroData] = []
+	var spawner: EnemySpawner
+	var run_config: RunConfig
 
 
 func _bare(id: String) -> Bare:
@@ -200,6 +261,10 @@ func _bare(id: String) -> Bare:
 	m.player = p
 	m.progress = RunProgress.new(load("res://data/runs/default_run.tres") as RunConfig)
 	m.build.begin(p, null, null)
+	for hid: String in HEROES:
+		m.heroes.append(_hero(hid))
+		for slot in _hero(hid).campaign.slots:
+			m.stages.append(_stage(slot.id))
 	return m
 
 

@@ -1,6 +1,6 @@
 extends "res://tools/sim/game_autopilot.gd"
 ## 적장 사냥에서 전장을 넘는 진짜 길 (장면 새로 열기) 확인 + 낱장: 첫 칸 알림 → 중장 칸 → 대장 뒤 패 → 먹 덮기 → 둘째 전장.
-## 싸움은 건너뛴다 (적을 치우고 물결을 넘김). HH_AP_HERO. → <출력>/hunt_*.png, [hunt-travel] 줄 (맞지 않으면 끝값 1).
+## 싸움은 건너뛴다 (적을 치우고 물결을 넘김). HH_AP_HERO, HH_HUNT_AT. → <출력>/hunt_*.png, [hunt-travel] 줄 (맞지 않으면 끝값 1).
 
 var _out := ""
 var _bad := 0
@@ -17,7 +17,10 @@ func _run() -> void:
 	SceneBeat.enabled = true
 	change_scene_to_packed(load(MAIN))
 	await _wait(5)
+	SideMode.start(SideMode.HUNT, h)
 	FoeHunt.start(current_scene, h)
+	var from := int(OS.get_environment("HH_HUNT_AT"))  # 몇 번째 전장부터 (2 = 제 전장 끝 → 섞인 전장으로)
+	FoeHunt.stage_index = from
 	current_scene.restart()
 	await _wait(20)
 	var m := current_scene
@@ -56,18 +59,20 @@ func _run() -> void:
 	await _wait(6)
 	var n := current_scene
 	await _shot("6_arrive", 6)
-	_check("둘째 전장", n.run_config.stage.id == h.campaign.slots[1].id and FoeHunt.stage_index == 1)
+	_check("다음 전장 %s → %s" % [FoeHunt.stage_id_at(from), n.run_config.stage.id], n.run_config.stage.id == FoeHunt.stage_id_at(from + 1) and FoeHunt.stage_index == from + 1)
 	_check("경지 %d → %d" % [lv, n.progress.level], n.progress.level == lv)
 	_check("패 %d → %d" % [cards, _sum(n.progress.stacks)], _sum(n.progress.stacks) == cards)
 	_check("체력 몫 %.2f → %.2f" % [hp, float(n.player.health.current) / n.player.health.max], absf(hp - float(n.player.health.current) / n.player.health.max) < 0.03)
 	_check("판이 돈다", not paused and n.state.is_playing() and not n.waiting_pick)
 	await _until(func() -> bool: return n.spawner.waves.phase == WaveRunner.Phase.RUN, 900)
 	await _shot("7_fourth_step", 25)
-	_check("칸 셈", FoeHunt.steps_won(n.spawner.waves, false) == 3)
+	_check("칸 셈", FoeHunt.steps_won(n.spawner.waves, false) == (from + 1) * 3)
 	n.player.health.current = 1
 	n.state.player_died()
 	await _wait(30)
-	_check("결과 %s" % str(FoeHunt.last_result), int(FoeHunt.last_result.get("steps", -1)) == 3 and not bool(FoeHunt.last_result.get("won", true)))
+	var res: Dictionary = n.hud.side_result.get("values", {})
+	_check("결과 %s" % str(res), int(res.get("n", -1)) == (from + 1) * 3)
+	await _shot("8_result", 30)
 	RunEnd.press(n, &"replay")
 	await _wait(20)
 	_check("다시 하기 = 첫 칸", current_scene.run_config.stage.id == h.campaign.slots[0].id and current_scene.progress.level == 1 and FoeHunt.on())

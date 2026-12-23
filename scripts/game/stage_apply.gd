@@ -93,6 +93,7 @@ static func difficulty(m, st: StageTheme) -> void:
 	m.spawner.data_scaler = func(e: EnemyData) -> EnemyData: return StatBands.scaled(m.difficulty.scaled(e, tier), sid, dif)
 	m.spawner.band_scaler = func(e: EnemyData, only_new: bool) -> EnemyData: return StatBands.scaled(e, sid, dif, only_new)
 	m.spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return StatBands.scaled(m.difficulty.scaled(BossHpScale.for_hero(e, _hero(m)), tier), sid, dif)
+	FoeHunt.scale(m.spawner)  # 적장 사냥 둘째 바퀴부터
 
 
 ## 똑똑함 단계(SmartsLadder: 고른 난이도 + 지도 덤)를 스포너에 넘긴다: 적 성질(Enemy.difficulty_level).

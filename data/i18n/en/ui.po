@@ -1482,8 +1482,8 @@ msgid "대장"
 msgstr "Commander"
 
 #: data/runs/foe_hunt.tres
-msgid "아홉 칸 가운데 %s"
-msgstr "Step %s of nine"
+msgid "%s 바퀴 · %s 칸"
+msgstr "%s Round · %s Step"
 
 #: data/runs/foe_hunt.tres
 msgid "다음은 %s · 이쪽으로 내닫기"
@@ -1498,5 +1498,13 @@ msgid "중장 끝"
 msgstr "Captains Down"
 
 #: scripts/ui/wave_track_drawer.gd
-msgid "칸 %d/%d"
-msgstr "Step %d/%d"
+msgid "%d째 칸"
+msgstr "Step %d"
+
+#: data/runs/foe_hunt.tres
+msgid "%d번째"
+msgstr "No. %d"
+
+#: data/runs/foe_hunt.tres
+msgid "%s에서 쓰러짐"
+msgstr "Fell at %s"

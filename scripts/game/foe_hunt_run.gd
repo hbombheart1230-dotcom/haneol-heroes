@@ -39,12 +39,12 @@ static func of(m: Node) -> FoeHuntRun:
 	return m.get_node_or_null(NODE_NAME) as FoeHuntRun if m else null
 
 
-## 대장 처치 연출 뒤: 끝 칸이거나 다음이 잠겼으면 판을 끝내고, 아니면 채우고 고른 뒤 떠난다.
+## 대장 처치 연출 뒤: 다음이 잠겼으면(맛보기 끝) 판을 끝내고, 아니면 채우고 고른 뒤 떠난다.
 func boss_down() -> void:
 	if won_stage or not main.state.is_playing():
 		return
 	won_stage = true
-	if FoeHunt.is_last_stage() or FoeHunt.next_locked():
+	if FoeHunt.next_locked():
 		main.state.boss_defeated()
 		return
 	if main.spawner:

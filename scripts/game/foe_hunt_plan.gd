@@ -8,7 +8,7 @@ const STEPS := 3
 
 
 ## 전장 사본. 물결이 없거나 중장 물결을 못 찾으면 null (그 전장은 사냥에 못 쓴다).
-static func stage(st: StageTheme, d: FoeHuntData, stage_index: int = 0) -> StageTheme:
+static func stage(st: StageTheme, d: FoeHuntData, stage_index: int = 0, per_round: int = 3) -> StageTheme:
 	if st == null or st.waves == null:
 		return null
 	var mid := mid_wave(st.waves)
@@ -23,7 +23,7 @@ static func stage(st: StageTheme, d: FoeHuntData, stage_index: int = 0) -> Stage
 	var list: Array[WaveData] = [first, second]
 	for k in list.size():
 		list[k].title = Loc.t(d.step_names[k])
-		list[k].note = Loc.t(d.note_format) % Loc.t(WaveBannerData.default().ordinals[stage_index * STEPS + k])
+		list[k].note = Loc.t(d.note_format) % [FoeHuntData.nth(stage_index / per_round), FoeHuntData.nth((stage_index % per_round) * STEPS + k)]
 	ws.waves = list
 	ws.boss_number = last + 1
 	ws.wave_clear_heal = d.heal

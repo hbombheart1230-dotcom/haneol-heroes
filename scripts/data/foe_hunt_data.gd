@@ -14,17 +14,26 @@ extends Resource
 @export var picks_per_break: int = 3
 @export var cards_per_break: int = 6
 @export var last_break_picks: int = 5
-## 전체판이 아니면 앞에서부터 이만큼의 전장만 (전장 하나 = 칸 셋).
-@export var free_stages: int = 1
+## 바퀴(아홉 칸)마다 적의 체력·공격·걷는 속도에 곱하는 값, 한도 없음. 첫 바퀴는 그대로 (예고 시간은 안 바뀐다).
+@export var hp_growth: float = 1.6
+@export var damage_growth: float = 1.25
+@export var speed_growth: float = 1.05
 ## 전장을 넘어갈 때 먹이 덮이고 걷히는 시간(초).
 @export var cover_time: float = 0.45
 @export var uncover_time: float = 0.6
 ## 칸 이름 (전장마다 이 차례).
 @export var step_names: PackedStringArray = PackedStringArray(["정예", "중장", "대장"])
-## 알림 띠의 작은 줄 (%s = 첫째…아홉째), 다음 구역 화살 옆 글 (%s = 다음 칸 이름).
-@export var note_format: String = "아홉 칸 가운데 %s"
+## 알림 띠의 작은 줄 (몇째 바퀴, 몇째 칸), 다음 구역 화살 옆 글 (%s = 다음 칸 이름), 결과 한 줄 (%s = 쓰러진 칸).
+@export var note_format: String = "%s 바퀴 · %s 칸"
+@export var fell_format: String = "%s에서 쓰러짐"
 @export var next_format: String = "다음은 %s · 이쪽으로 내닫기"
 @export var title_time: float = 2.0
+
+
+## 첫째·둘째… (넘치면 "11번째").
+static func nth(i: int) -> String:
+	var o := WaveBannerData.default().ordinals
+	return Loc.t(o[i]) if i < o.size() else Loc.t("%d번째") % (i + 1)
 
 
 func xp_of(stage_index: int) -> float:
