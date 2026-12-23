@@ -8,6 +8,9 @@ extends SkillDef
 @export var stun_time: float = 0.5
 ## 띄운 시간 덤(초, 12-23 '혼절' 고침): 띄운 졸병이 이만큼 더 뜬다 (기절은 공중이 대신해 졸병에겐 안 먹혔다). 큰 적은 안 떠서 stun_time이 그대로 먹는다.
 @export var air_extra_time: float = 0.0
+## 혼절: 맞은 적(큰 적 포함)이 daze_time초 동안 받는 영웅 기술 피해 늘림 (DamageMark, 비율).
+@export var daze_expose: float = 0.0
+@export var daze_time: float = 2.0
 ## 우두머리에게는 기절을 이만큼만 (1 = 그대로). 광개토는 4타 마무리·반격마다 기절을 다시 걸어, 공격 속도 패가 겹치면
 ## 우두머리가 싸움의 절반을 휘청였다 (0.4.5 우두머리 균형 seeds6, 37~52%). 잡몹·정예 기절은 그대로.
 @export var boss_stun_mult: float = 1.0
@@ -111,6 +114,9 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		for b in range(1, beats):
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
+	if daze_expose > 0.0:
+		for en in targets:
+			DamageMark.put(en, daze_expose, daze_time)
 	_gather(ctx, center, targets)
 	split(ctx, center, targets, dir, float(dmg) / maxf(damage, 1.0))  # 여진이면 여진 배율·처음 방향 그대로 (독립 검토 12-16)
 	if fan:

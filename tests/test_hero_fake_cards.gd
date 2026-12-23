@@ -93,6 +93,7 @@ func test_quake_daze_adds_airtime_not_just_stun() -> void:
 	var p := _props(u)
 	assert_float((p["air_extra_time"] as StatMod).value).is_equal(0.3)
 	assert_float((p["stun_time"] as StatMod).value).is_equal(0.3)  # 뜨지 않는 큰 적은 기절 (BossBreak 몫)
+	assert_float((p["daze_expose"] as StatMod).value).is_greater(0.0)
 	var q: QuakeSkill = (load("res://data/heroes/gwanggaeto.tres") as HeroData).kit.tap.duplicate()
 	var base_h := q.air_px()
 	assert_float(base_h).is_equal(q.air_launch_px)
@@ -130,11 +131,12 @@ func test_sundial_marks_slowed_enemies_and_hero_hits_hurt_more() -> void:
 	s.expose_bonus = 0.1
 	s.expose_steady = 0.05
 	s.freeze_time = 0.5
+	s.expose_time = 0.8
 	var e := _enemy(Vector2(40, 0))
 	enemies = [e]
 	s.cast(ctx, 0.0)
 	assert_float(DamageMark.bonus_of(e)).is_equal_approx(0.15, 0.001)  # 멈춘 동안 센 표 + 느려진 내내 표
-	_t += 1.0  # 멈춤(0.5초) 끝, 느려짐(긴 표)은 계속
+	_t += 1.0  # 센 표(0.8초) 끝, 느려짐(긴 표)은 계속
 	assert_float(DamageMark.bonus_of(e)).is_equal_approx(0.05, 0.001)
 	var hp0 := e.health.current
 	ctx.hit(e, 100)

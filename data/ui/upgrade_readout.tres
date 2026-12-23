@@ -152,6 +152,7 @@ major_labels = {
 &"radial_blades": "칼날 +%s",
 &"extra_cuts": "베기 +%s",
 &"freeze_time": "멈춤 %s초",
+&"daze_expose": "맞은 적 받는 피해 +%s",
 &"echo_ratio": "다시 벰 ×%s",
 &"air_extra_time": "띄운 시간 +%s초",
 &"expose_bonus": "멈춘 적 받는 피해 +%s",

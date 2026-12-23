@@ -79,18 +79,25 @@ property = &"air_extra_time"
 op = 0
 value = 0.3
 
+[sub_resource type="Resource" id="Mod_quake_daze_2"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"daze_expose"
+op = 0
+value = 0.1
+
 [sub_resource type="Resource" id="Up_quake_daze"]
 script = ExtResource("2_up")
 id = &"quake_daze"
 title = "뇌진격 · 혼절"
 description = "띄운 시간 +0.3초
-(뜨지 않는 큰 적은 기절 +0.3초)"
+(뜨지 않는 큰 적은 기절 +0.3초)\n맞은 적이 2초간 받는 피해 +10%"
 icon = ExtResource("icon_quake_daze")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 2
 weight = 0.9
 branch = &"earth"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_daze_0"), SubResource("Mod_quake_daze_1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_daze_0"), SubResource("Mod_quake_daze_1"), SubResource("Mod_quake_daze_2")])
 
 [sub_resource type="Resource" id="Mod_quake_finish_v0"]
 script = ExtResource("3_mod")
