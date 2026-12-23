@@ -32,6 +32,8 @@ extends Resource
 @export var drops_size: float = 1.0
 @export var drops_speed: float = 1.0
 @export var drops_spread: float = -1.0
+## 먹이 나오는 자리: 몸 가운데에서 맞은 방향(영웅 반대쪽)으로 몸 반지름의 이 몫만큼 — 영웅 머리 위로 튀지 않게 (메인 12-23).
+@export var drops_origin: float = 0.0
 
 @export_group("숫자")
 ## 피해 숫자 크기·옅기 배율 (크기 0 = 숫자 없음).

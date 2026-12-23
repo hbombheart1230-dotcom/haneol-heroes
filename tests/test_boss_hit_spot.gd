@@ -44,12 +44,12 @@ func _spawn(d: EnemyData) -> Enemy:
 
 func test_values_step_up_by_tier() -> void:
 	assert_float(DATA.bounce.spot_glow).is_equal(0.0)  # 무적: 없음 (튕김)
-	assert_float(DATA.armor.spot_glow).is_between(0.2, 0.6)
-	assert_float(DATA.stagger.spot_glow).is_greater(DATA.armor.spot_glow + 0.3)
-	assert_float(DATA.groggy.spot_glow).is_greater_equal(DATA.stagger.spot_glow)
+	assert_float(DATA.armor.spot_glow).is_between(0.5, 0.7)  # 갑옷도 "맞긴 맞았다"는 읽힘
+	assert_float(DATA.stagger.spot_glow).is_greater(DATA.armor.spot_glow + 0.1)
+	assert_float(DATA.groggy.spot_glow).is_greater(DATA.stagger.spot_glow + 0.1)  # 기꺾은 크기보다 세기로
 	assert_float(DATA.armor.spot_radius).is_less(DATA.stagger.spot_radius)
 	assert_float(DATA.stagger.spot_radius).is_between(45.0, 60.0)
-	assert_float(DATA.groggy.spot_radius).is_greater(DATA.stagger.spot_radius)
+	assert_float(DATA.groggy.spot_radius).is_between(58.0, 62.0)  # 72는 몸 절반을 덮음
 	for r: BossHitTierRow in [DATA.armor, DATA.stagger, DATA.groggy]:
 		assert_float(r.spot_time).is_between(0.05, 0.12)  # 초당 12번쯤까지 매 타
 	assert_float(DATA.spot_bright_mult).is_less(0.5)

@@ -61,6 +61,12 @@ static func drop_dir(dir: Vector2, glance_deg: float, turn: int) -> Vector2:
 	return dir if glance_deg == 0.0 else dir.rotated(deg_to_rad(glance_deg) * (1.0 if turn % 2 == 0 else -1.0))
 
 
+## 순수: 먹이 나오는 자리 — 몸 가운데 pos에서 맞은 방향 dir(영웅 반대쪽)으로 몸 반지름 r × k (세로는 눕힘 ×0.5).
+static func drops_from(pos: Vector2, dir: Vector2, r: float, k: float) -> Vector2:
+	var d := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.ZERO
+	return pos + Vector2(d.x, d.y * 0.5) * r * k
+
+
 ## 맞는 순간의 숫자·먹 튐·소리 (Feedback.enemy_hit 대신, t != NONE일 때). 인자는 enemy_hit과 같다.
 static func hit(e: Enemy, t: Tier, amount: int, dir: Vector2, style: int, bonus: int, number_at: Vector2, heavy: bool) -> void:
 	var r := row(t)
@@ -80,7 +86,7 @@ static func hit(e: Enemy, t: Tier, amount: int, dir: Vector2, style: int, bonus:
 	if fb.kill_fx:
 		var n := drops(fb.feel.drops_for(amount), r.drops_mult)
 		if n > 0:
-			fb.kill_fx.drops(pos, drop_dir(dir, r.drops_glance_deg, _turn), n, Ink.INK, r.drops_size, r.drops_speed, r.drops_spread)
+			fb.kill_fx.drops(drops_from(pos, dir, e.body_radius * EnemySprite.look(e), r.drops_origin), drop_dir(dir, r.drops_glance_deg, _turn), n, Ink.INK, r.drops_size, r.drops_speed, r.drops_spread)
 	_sound(fb, r, amount, heavy)
 	if heavy and amount > 0 and r.heavy_trauma > 0.0:
 		fb.add_trauma(r.heavy_trauma, dir)

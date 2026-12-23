@@ -50,6 +50,7 @@ func _run() -> void:
 		e.health.current = int(e.health.max * 0.9)
 		if e.attack:
 			e.attack.hold(1.0)
+		e.remove_meta(BossGroggyBurst.PENDING)  # 기꺾 끝 밀쳐내기(불바닥)는 두 칸 모두 뺀다 (같은 조건)
 		for o in get_nodes_in_group(Enemy.GROUP):  # 졸개는 영상에서 뺀다
 			if o != e and o is Enemy and not (o as Enemy).health.is_dead():
 				(o as Enemy).queue_free()
