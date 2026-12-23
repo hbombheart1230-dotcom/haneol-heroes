@@ -49,14 +49,14 @@ void fragment() {
 		fd = texture(field, UV + vec2(sway * 0.55 / span.x, 0.0) * smoothstep(0.98, 0.7, fd.x)).rgb;
 	}
 	float up = (torso.y - UV.y) * span.y;  // 땅에서 오른 만큼 (솟는 거리 몫)
-	float mid = 1.15 - abs(UV.x - torso.z) / foot - 0.5 * max(up, 0.0);  // 땅 줄기: 오를수록 가운데로 모인다
-	float ground = step(-0.4, mid) * (1.0 - smoothstep(0.15, 0.8, up));
+	float u = abs(UV.x - torso.z) / foot;  // 땅 줄기: 가운데가 높고 옆은 낮은 혀 (휘장처럼 나란히 서지 않게)
+	float ground = step(u, 1.3) * step(-0.1, up) * step(up, 1.0);
 	if ((fd.x < 0.012 && ground < 0.01) || (front && fd.y < 0.3)) {
 		COLOR = vec4(0.0);
 	} else {
 		float s = 1.0 - fd.x;
 		float q = clamp((torso.y - UV.y) * span.y - 0.72, 0.0, 1.2);  // 몸 위쪽부터 휜다
-		float x = p.x - trail.x * span.x * q * q * 0.8 + sway * 0.65 * smoothstep(0.0, 0.8, q) - lean * q * q * 0.5;
+		float x = p.x - trail.x * span.x * q * q * 0.8 + sway * (0.4 * smoothstep(0.0, 0.5, up) + 0.4 * smoothstep(0.0, 0.8, q)) - lean * q * q * 0.5;
 		float k = streak * cells;
 		float fine = texture(noise_tex, vec2(x * 1.15 * k + 0.2, p.y * 0.067 * cells + t * 0.95)).r;
 		float hair = thin ? fine : texture(noise_tex, vec2(x * 0.41 * k + 0.7, p.y * 0.036 * cells + t * 0.6)).r;
@@ -82,9 +82,10 @@ void fragment() {
 			a *= mix(0.45 + 0.3 * shell, 1.0, smoothstep(0.34, 0.48, br + 0.06));  // 마른 붓 결
 			a *= (1.0 - 0.6 * wisp * smoothstep(0.3, 1.0, s)) * (1.0 - 0.75 * wisp * (1.0 - smoothstep(0.42, 0.54, br)));
 			a *= smoothstep(0.3, 0.82, fd.z + (br - 0.5) * 0.6);
-			float low = smoothstep(-0.02, 0.07, up + (br - 0.5) * 0.2);
-			float g = ground * smoothstep(0.05, 0.75, mid + (br - 0.5) * 1.4) * low * mix(0.25, 1.0, smoothstep(0.40, 0.54, br)) * 0.85;
-			e = g > a * low ? 1.2 : e;
+			float low = smoothstep(-0.02, 0.09, up - 0.1 * u * u + (br - 0.5) * 0.24);  // 밑동은 둥글게: 옆 줄기는 발 뒤에서
+			float tip = 0.62 - 0.42 * u * u + (lick - 0.5) * 1.5 + (br - 0.5) * 0.5 - up;  // 줄기마다 키가 다르다
+			float g = ground * smoothstep(0.0, 0.4, tip) * low * mix(0.2, 1.0, smoothstep(0.42, 0.56, br)) * 0.8;
+			e = g > a * low ? clamp(tip * 2.5, 0.35, 1.2) : e;
 			a = max(a * low, g);
 			float core = smoothstep(0.2, 1.6, e) * 0.55 + (br - 0.5) * 2.6 + 0.3 * burst;
 			vec3 col = mix(deep_color.rgb, main_color.rgb, smoothstep(-0.05, 0.3, core));

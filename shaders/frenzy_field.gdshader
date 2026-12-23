@@ -27,10 +27,16 @@ float body(vec2 p, sampler2D t) {
 	return texture(t, region.xy + q * region.zw).a;
 }
 
-// 옆으로 살짝 번진 몸.
-float near(vec2 p, sampler2D t) {
-	vec2 d = vec2(soft + abs(trail.x) * 0.07, 0.0);  // 많이 휠수록 넓게: 짚는 걸음 사이가 이로 보이지 않게
-	return body(p, t) * 0.3 + (body(p + d, t) + body(p - d, t)) * 0.23 + (body(p + d * 0.5, t) + body(p - d * 0.5, t)) * 0.12;
+// 옆으로, 그리고 짚는 길을 따라 한 걸음만큼(v = 반 걸음) 번진 몸: 걸음 사이에 든 가는 칼날을 건너뛰면 옆이 빗살로 보인다.
+float near(vec2 p, vec2 v, sampler2D t) {
+	vec2 d = vec2(soft, 0.0);
+	return (body(p, t) + body(p + d + v * 0.5, t) + body(p - d - v * 0.5, t) + body(p + d * 0.5 - v, t) + body(p - d * 0.5 + v, t)) * 0.2;
+}
+
+// s에서 길의 반 걸음.
+vec2 half_step(vec2 uv, float s) {
+	float dx = axis - uv.x;
+	return (vec2(abs(dx) > spread * s ? sign(dx) * spread : 0.0, reach) - trail * 2.0 * s) * 0.5 / float(STEPS);
 }
 
 // 이 자리의 기운이 s만큼 오르기 전에 있던 자리.
@@ -45,7 +51,7 @@ void fragment() {
 	float side = 0.0;
 	for (int i = 0; i <= STEPS; i++) {
 		float s = float(i) / float(STEPS);
-		float b = near(from(UV, s), body_tex);
+		float b = near(from(UV, s), half_step(UV, s), body_tex);
 		side = max(side, b);
 		if (hit > 1.0) {
 			if (b > 0.12) {
@@ -58,7 +64,7 @@ void fragment() {
 	if (hit > 0.0 && hit <= 1.0) {  // 층계가 지지 않게 윤곽을 좁혀 찾는다
 		for (int i = 0; i < 4; i++) {
 			float m = (before + hit) * 0.5;
-			if (near(from(UV, m), body_tex) > 0.12) {
+			if (near(from(UV, m), half_step(UV, m), body_tex) > 0.12) {
 				hit = m;
 			} else {
 				before = m;
