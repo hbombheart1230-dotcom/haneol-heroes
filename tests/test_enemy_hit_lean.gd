@@ -247,6 +247,22 @@ func test_only_the_corpse_picture_follows_the_blade() -> void:
 	assert_vector(HitBlow.corpse_dir(e)).is_equal(e.last_hit_dir())
 
 
+## 이어진 피해: 옆 적에게 번진 것(번짐·옮겨붙음)과 나중 피해(메아리·터짐·바닥)는 칼 쪽을 물려받지 않고 영웅 반대쪽 (통합 검토 12-23).
+func test_follow_up_damage_falls_back_to_away() -> void:
+	var a := _spawn(TRASH)
+	var b := _spawn(TRASH)
+	HitBlow.set_side(1, player.global_position, a)
+	a.health.damage(1)
+	b.health.damage(1)
+	assert_float(HitBlow.corpse_dir(a).x).is_greater(0.3)
+	assert_vector(HitBlow.corpse_dir(b)).is_equal(b.last_hit_dir())
+	var e := _spawn(SHIMAZU)
+	e.health.damage(20)  # a를 친 타 안에서 대장에게 번짐
+	assert_float(absf(_peak(e).x)).is_less(0.001)
+	HitBlow.clear()
+	assert_vector(HitBlow.corpse_dir(a)).is_equal(a.last_hit_dir())
+
+
 ## 칼바람: 같은 쪽으로 거듭 맞으면 타마다 조금 되돌아왔다 다시 넘어간다.
 func test_repeated_same_side_blows_still_read() -> void:
 	var l := HitLean.new()

@@ -101,6 +101,7 @@ func test_sees_waits_for_reaction() -> void:
 
 ## 바빴던 사이(보는 사이 끊김) 새 계기는 다시 반응한다 — 옛 계기의 반응을 물려받지 않음 (검토 12-10).
 func test_gap_means_new_cue_and_late_by() -> void:
+	EnemyAttack.active_windups = 0  # 앞 스위트가 남긴 예고 수가 있으면 반응을 놓쳐(-1) 순서에 따라 빨강 (12-23)
 	var e := _enemy(EnemyAttackData.Kind.SLAM, true)
 	EnemyAttack.clock = func() -> float: return 10.0
 	CommanderBrain.react_left(e, &"d")

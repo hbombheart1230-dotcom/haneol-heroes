@@ -12,6 +12,13 @@ static func _final(word: String) -> int:
 	return (c - 0xAC00) % 28  # 0 = 받침 없음, 8 = ㄹ
 
 
+## 은/는.
+static func eun(word: String) -> String:
+	if Loc.english:
+		return ""
+	return "은" if _final(word) != 0 else "는"
+
+
 static func reul(word: String) -> String:
 	if Loc.english:
 		return ""  # 영어엔 조사가 없다

@@ -13,6 +13,7 @@ PAL = {
     "oshiwake": "17191d 6d7883 a9b4bd dfe5e8 ffffff", "galdahap": "22323a 9fb8c4 d3e2e9 f3f8fb ffffff",
     "imanju": "0d2a38 3f93a8 86cbd6 cdeff2 ffffff", "oidang": "16240c 4f7d22 8db63a cfe07c f6fbd8",
     "jungnim": "0d2413 2e7a3c 63ad55 b8d98a f2f3c8", "mukpo": "2b1a05 a8690f e0a02a f7d06a fff4c8",
+    "soda": "24140d 7a3312 eb611a f79a4a ffe0a0",  # 그늘은 표의 잿빛 대신 탄 갈색 (모래 바닥에서 잿빛이 푸르게 묻힘), --rim=2
 }
 AT = [0.0, 0.16, 0.5, 0.86, 1.0]  # 먹은 어두운 쪽 6분의 1쯤 (테까지 더해 5분의 1)
 

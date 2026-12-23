@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyAttackData" format=3]
 
-; 와키자카 어려움+ 뽑기 (12-23): '3연 돌진'이 광폭 새 기술로 옮겨 간 빈자리. 옛 불배 흘려보내기(hansan/fire_ship)를 바람 획으로 — 영웅 자리를 가로지르는 긴 띠 하나.
+; 와키자카 어려움+ 뽑기 (12-23): '3연 돌진'이 광폭 새 기술로 옮겨 간 빈자리. 옛 불배 흘려보내기(hansan/fire_ship)를 바람 획으로 — 영웅 자리를 가로지르는 긴 띠 하나. 맞는 순간은 와키 벌의 띠 획 하나 (band_fx 끔, test_no_blank_lanes).
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="2_mark"]
 
@@ -11,7 +11,6 @@ place = 1
 count = 1
 band_length = 1500.0
 band_width = 110.0
-band_fx = true
 
 [resource]
 script = ExtResource("1_atk")

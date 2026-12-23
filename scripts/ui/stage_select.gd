@@ -326,17 +326,22 @@ func _draw() -> void:
 	DifficultyLook.backdrop(self, vp, DifficultyLook.of_level(DifficultyList.get_default().level_of(
 		DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, view_hero, progress))))  # 난이도마다 바탕 (12-08)
 	_draw_head()
+	if PurchaseLockTest.on():  # 시험판 출시판처럼 표시
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 30), ReleaseLookMode.badge(), 18, Color(UiStyle.PAPER, 0.6), vp.x, Color(0, 0, 0, 0.6), 3)
 	var top := card_rect(0).position.y
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), Loc.t("원정 · %s의 전장") % Loc.t(view_hero.display_name) if expedition else "전장",
 		60 if not expedition else 48, UiStyle.GOLD, vp.x)
 	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 38), vp.x * 0.3)
+	var low := StageCardLowered.line(self)  # 고른 난이도가 닫힌 패는 낮춰 뛴다고 말해 준다 (12-23)
 	var hint := Loc.t("%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅") % Loc.t(hero.display_name) if expedition \
+		else low if not low.is_empty() \
 		else StageCardSeal.hint_line(_seal_hint, LookTier.of(hero.id)) if _seal_hint else "앞 전장을 이기면 다음 전장이 열린다"
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - 12), hint, 20, Color(UiStyle.PAPER, 0.7), vp.x, Color(0, 0, 0, 0.6), 3)
 	for i in slot_count():
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
 		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, shown_state(i), _press_what == i, glow, i == 0,
 			seal_of(i), _press_what == -10 - i, DifficultyLook.stamp_ink(DifficultyLook.of_level(shown_level(i))), shown_level(i))
+	StageCardLowered.draw_cards(self, self)
 	StageSelectExpedition.draw(self)
 	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4, hero, view_hero, progress)
 	StageSelectRush.draw(self, vp, _press_what == -5)

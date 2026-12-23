@@ -51,7 +51,8 @@ static func on_hit(e: Enemy, applied: int, away: Vector2) -> void:
 	var r := row(e, applied, d) if applied > 0 and e.reaction != null else null
 	if r == null:
 		return
-	var dir := HitBlow.body_dir(away, d.blade_weight)
+	var mine := HitBlow.mine(e)  # 옆 적에게 번진 피해면 곧게
+	var dir := HitBlow.body_dir(away, d.blade_weight) if mine else away
 	if dir == Vector2.ZERO:
 		return
 	if e.reaction.lean == null:
@@ -60,7 +61,7 @@ static func on_hit(e: Enemy, applied: int, away: Vector2) -> void:
 		e.reaction.lean.hush(busy(e, d), d.busy_mult, 1.0, true)
 	var giant := GiantFrame.is_giant(e, GiantFrameData.get_default())
 	var k := (d.giant_deg if giant else 1.0) * (d.heavy_mult if e.heavy_pending else 1.0)
-	e.reaction.lean.hit(dir, r, e.hit_power == HitReaction.Power.BIG, k, HitBlow.down(), d, d.giant_time if giant else 1.0)
+	e.reaction.lean.hit(dir, r, e.hit_power == HitReaction.Power.BIG, k, mine and HitBlow.down(), d, d.giant_time if giant else 1.0)
 
 
 ## 뼈로 기울일 3D 몸이 있나.
