@@ -96,6 +96,7 @@ var move_flick_scale: float = 1.0
 ## 튕김은 짧아도 뾰족하다. 0이면 끔.
 var sharp_speed: float = 0.0
 var sharp_dist: float = 60.0
+var sharp_rise: float = 0.0
 
 var _move_index: int = -1
 var _anchor: Vector2 = Vector2.ZERO
@@ -359,7 +360,8 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	need_dist *= scale
 	need_speed *= maxf(scale, rest_speed_floor) if easy and not chained else scale
 	if not easy and not aiming and time - _aimed_at > flick_window * 2.0:
-		if sharp_speed > 0.0 and dist >= sharp_dist and TouchTrail.peak_speed(_samples, time, flick_window, MIN_BURST) >= sharp_speed:
+		if sharp_speed > 0.0 and dist >= sharp_dist and TouchTrail.peak_speed(_samples, time, flick_window, MIN_BURST) >= sharp_speed \
+				and (sharp_rise <= 0.0 or TouchTrail.peak_rise(_samples, time, flick_window, 0.033) >= sharp_rise):
 			need_dist = sharp_dist
 			need_speed = 0.0
 	elif easy and not chained:
