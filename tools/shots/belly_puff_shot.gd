@@ -39,7 +39,7 @@ func _run() -> void:
 		var w: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
 		var sum := {}
 		for i in bones.size():
-			var n := m.skin.get_bind_name(bones[i]) if m.skin and m.skin.get_bind_name(bones[i]) != &"" else sk.get_bone_name(m.skin.get_bind_bone(bones[i]) if m.skin else bones[i])
+			var n: Variant = m.skin.get_bind_name(bones[i]) if m.skin and m.skin.get_bind_name(bones[i]) != &"" else sk.get_bone_name(m.skin.get_bind_bone(bones[i]) if m.skin else bones[i])
 			sum[n] = float(sum.get(n, 0.0)) + w[i]
 		print("PUFF 무게 %s %s" % [m.name, sum])
 	await process_frame
