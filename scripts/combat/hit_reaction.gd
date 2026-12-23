@@ -19,6 +19,8 @@ var _age: float = INF
 ## 맞은 방향 (때린 쪽 → 적)과 움찔 크기 배율.
 var _dir: Vector2 = Vector2.ZERO
 var _k: float = 1.0
+## 맞는 쪽이 타마다 정하는 움찔 배율 (대장 네 단계, BossHitTier.flinch): on_hit이 기준 값에 한 번 곱한다 (쌓이지 않음). 1 = 그대로.
+var flinch_mult: float = 1.0
 ## 무게 등급 (EnemyData.hit_weight, 없으면 예전 그대로)과 눌림 크기 배율.
 var weight: HitWeightData
 var _sq_k: float = 1.0
@@ -54,7 +56,7 @@ func on_hit(applied: int, max_hp: int, dir: Vector2, crowd: int = 1, power: int 
 	_age = 0.0
 	if dir.length_squared() > 0.0001:
 		_dir = dir.normalized()
-	_k = 1.0 if tier == Tier.TRASH else data.heavy_flinch_scale
+	_k = (1.0 if tier == Tier.TRASH else data.heavy_flinch_scale) * flinch_mult
 	_sq_k = _k
 	if weight:  # 무게 × 타 세기
 		_k *= weight.flinch_mult * weight.power_mult(power)

@@ -5,10 +5,11 @@
 ; 12-23 사용자 "멀리 기꺾 걸리는 애들은 시간 좀 더": 6.0 → 보통 7.5 · 어려움 6.7 · 지옥 6.0.
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Resource" path="res://data/enemies/pilsal_ice_seal.tres" id="2_seal"]
+[ext_resource type="Resource" path="res://data/fx/murongxi_ice_sink.tres" id="i_sink"]
 
 [resource]
 script = ExtResource("1_pa")
-call_delay = 1.2
+call_delay = 0.9
 kind = 1
 target = ExtResource("2_seal")
 count = 2
@@ -21,7 +22,7 @@ hit_cap = 0.4
 mark_targets = true
 target_z = 6
 payoff_color = Color(0.86, 0.95, 1, 0.95)
-ice_sink = 0.16
+ice_sink = ExtResource("i_sink")
 ring_mult = 1.15
 ring_px = 46.0
 time = 7.5

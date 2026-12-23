@@ -98,7 +98,7 @@ static func why(e: Enemy, data: BossHushData = DATA) -> Why:
 		if big_tell(b, data):
 			if not BossFrenzy.on(b):
 				return Why.BIG
-			if frees_trash(b, e, data) and not trash_full(e, data):
+			if frees_trash(b, e, data) and not trash_full(e, data) and not CommanderBasic.trash_full(b, e):  # 상한 둘 다 (틀 공통 + 시마즈 대장 평타 값)
 				continue  # 광폭: 졸병은 같이 덤빈다 (동시 상한 안에서, 필살 동안은 숨죽임)
 			return Why.BIG_FRENZY
 	return Why.NONE

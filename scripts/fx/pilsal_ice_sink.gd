@@ -5,17 +5,12 @@ extends Node2D
 ## 빠짐 = 몸 그림을 내리고(depth, EnemySprite) 물 높이 아래를 안 그린다(enemy_live 셰이더 water_uv). 물은 몸 뒤 칸, 깨진 얼음 가장자리는 몸 앞.
 
 const META := &"pilsal_ice_sink"
-const DROP := 0.26  # 꺼지는 초
-const RISE := 0.4
-const CRACK_ON := 0.16  # 금 한 벌이 뻗는 초
-const RAYS := 5
-const SHARDS: Array[Vector3] = [Vector3(-0.2, 34, 0.9), Vector3(0.55, 20, 1.6), Vector3(1.75, 14, -1.2), Vector3(2.45, 27, -1.5), Vector3(3.3, 40, -0.7)]
 const INK := Color(0.05, 0.08, 0.12)
 const WATER := Color(0.06, 0.13, 0.19)
 const ICE := Color(0.9, 0.97, 1.0)
 
 var boss: WeakRef
-var frac := 0.16  # 빠지는 깊이 (그림 키의 몫)
+var data: PilsalIceSinkData  # 맞춤 값 (data/fx/murongxi_ice_sink.tres)
 var stages: Array[float] = []  # 금 벌마다 시작한 때
 var fell_at := -1.0
 var rose_at := -1.0
@@ -43,14 +38,14 @@ static func depth(e: Enemy) -> float:
 
 
 ## 도장 하나가 깨졌다.
-static func crack(e: Enemy, how_deep: float) -> void:
-	if GameTime.clock.is_valid() or e == null or e.get_parent() == null:
+static func crack(e: Enemy, how: PilsalIceSinkData) -> void:
+	if GameTime.clock.is_valid() or how == null or e == null or e.get_parent() == null:
 		return
 	var n := of(e)
 	if n == null:
 		n = PilsalIceSink.new()
 		n.boss = weakref(e)
-		n.frac = how_deep
+		n.data = how
 		e.get_parent().add_child(n)
 		n.global_position = Vector2.ZERO
 		e.set_meta(META, n)
@@ -93,25 +88,25 @@ func _boss() -> Enemy:
 
 
 ## 순수: 빠진 몫 — 확 꺼졌다가 조금 떠오르며 출렁이고(0~1.08), 끝나면 솟는다.
-static func sink_k(since_fall: float, since_rise: float) -> float:
+static func sink_k(d: PilsalIceSinkData, since_fall: float, since_rise: float) -> float:
 	if since_fall < 0.0:
 		return 0.0
 	if since_rise >= 0.0:
-		return 1.0 - ease(clampf(since_rise / RISE, 0.0, 1.0), 0.35)
-	var k := clampf(since_fall / DROP, 0.0, 1.0)
+		return 1.0 - ease(clampf(since_rise / d.rise_time, 0.0, 1.0), 0.35)
+	var k := clampf(since_fall / d.drop_time, 0.0, 1.0)
 	if k < 1.0:
-		return k * k * 1.08
-	var after := since_fall - DROP
-	return 1.0 + 0.08 * cos(after * TAU * 1.1) * exp(-after * 1.3) + 0.02 * sin(after * TAU * 0.7)
+		return k * k * (1.0 + d.bob)
+	var after := since_fall - d.drop_time
+	return 1.0 + d.bob * cos(after * TAU * d.bob_rate) * exp(-after * d.bob_calm) + 0.02 * sin(after * TAU * 0.7)
 
 
 func k_now() -> float:
-	return sink_k(_t - fell_at if fell_at >= 0.0 else -1.0, _t - rose_at if rose_at >= 0.0 else -1.0)
+	return sink_k(data, _t - fell_at if fell_at >= 0.0 else -1.0, _t - rose_at if rose_at >= 0.0 else -1.0)
 
 
 func sunk() -> float:
 	var e := _boss()
-	return _tall(e) * frac * k_now() if e else 0.0
+	return _tall(e) * data.depth * k_now() if e else 0.0
 
 
 ## 몸 그림이 보이는 키 (px). 거대해진 몸(GiantForm)도 허리까지.
@@ -131,12 +126,12 @@ func _process(delta: float) -> void:
 		return
 	z_index = PilsalPayoff.layer_of(e)
 	if fell_at < 0.0:
-		if not BossPilsalAnswer.answering(e) and not BossBreak.broken(e) and _t - stages[stages.size() - 1] > 0.6:
+		if not BossPilsalAnswer.answering(e) and not BossBreak.broken(e) and _t - stages[stages.size() - 1] > data.crack_linger:
 			queue_free()  # 못 푼 필살: 금만 남기고 사라짐
 			return
 	elif rose_at < 0.0 and not BossBreak.broken(e):
 		rose_at = _t
-	elif rose_at >= 0.0 and _t - rose_at > RISE + 0.5:
+	elif rose_at >= 0.0 and _t - rose_at > data.rise_time + data.fade_time:
 		queue_free()
 		return
 	_water_line(e, _line_uv(e) if fell_at >= 0.0 and k_now() > 0.01 else 2.0)
@@ -165,8 +160,8 @@ static func _water_line(e: Enemy, uv: float) -> void:
 
 
 ## 순수: s번째 벌 i번째 금의 꺾인 길 (난수 없음). 벌이 늘수록 길고 사이를 메운다.
-static func ray(s: int, i: int, r: float) -> PackedVector2Array:
-	var a := TAU * (float(i) + 0.5 * (s % 2)) / RAYS + 0.35
+static func ray(s: int, i: int, r: float, rays: int) -> PackedVector2Array:
+	var a := TAU * (float(i) + 0.5 * (s % 2)) / rays + 0.35
 	var long := r * (1.5 + 0.75 * s) * (0.8 + 0.2 * float((i * 3 + s) % 4) / 3.0)
 	var out := PackedVector2Array([Vector2.from_angle(a) * r * 0.35 * Vector2(1.0, 0.5)])
 	for k in range(1, 5):
@@ -182,11 +177,11 @@ func _draw_back() -> void:
 		return
 	var c := e.global_position
 	var r := e.body_radius * e.size_mult
-	var f := 1.0 - clampf((_t - rose_at - RISE) / 0.5, 0.0, 1.0) if rose_at >= 0.0 else 1.0
+	var f := 1.0 - clampf((_t - rose_at - data.rise_time) / data.fade_time, 0.0, 1.0) if rose_at >= 0.0 else 1.0
 	for s in stages.size():
-		var on := clampf((_t - stages[s]) / CRACK_ON, 0.0, 1.0) * 4.0
-		for i in RAYS:
-			var p := ray(s, i, r)
+		var on := clampf((_t - stages[s]) / data.crack_time, 0.0, 1.0) * 4.0
+		for i in data.crack_rays:
+			var p := ray(s, i, r, data.crack_rays)
 			for k in 4:
 				if on <= k:
 					break
@@ -198,7 +193,7 @@ func _draw_back() -> void:
 	if fell_at < 0.0 or k <= 0.0:
 		last_calls = _back_ink.flush(_back)
 		return
-	var wide := r * 1.75 * k
+	var wide := r * data.water_wide * k
 	for i in 7:  # 물: 가로로 쓸어 놓은 짙은 획 (위아래는 짧고 가운데가 길다)
 		var v := lerpf(-1.0, 1.0, float(i) / 6.0)
 		var half := wide * sqrt(maxf(1.0 - v * v * 0.8, 0.0))
@@ -219,32 +214,32 @@ func _draw() -> void:
 	var c := e.global_position + Vector2(0, 4.0)
 	var r := e.body_radius * e.size_mult
 	for i in 2:  # 몸을 감싸고 퍼지는 물결: 앞쪽 반 바퀴를 끊긴 붓 획으로
-		var grow := fposmod(_t * 0.7 + 0.5 * i, 1.0)
-		var rx := r * lerpf(0.95, 1.6, grow) * k
+		var grow := fposmod(_t * data.ripple_rate + 0.5 * i, 1.0)
+		var rx := r * lerpf(data.ripple_from, data.ripple_to, grow) * k
 		for h in 5:
 			if (h + i) % 3 == 2:
 				continue  # 끊긴 데
 			var a0 := lerpf(0.12, PI - 0.12, h / 5.0)
 			var from := c + Vector2(cos(a0) * rx, sin(a0) * rx * 0.36)
 			var to := c + Vector2(cos(a0 + 0.62) * rx, sin(a0 + 0.62) * rx * 0.36)
-			_front_ink.along(InkPaint.STROKE, from, to, 6.0, Color(ICE, 0.7 * k * (1.0 - grow)), 0.1)
-	for s: Vector3 in SHARDS:  # 들린 얼음 조각: 고르지 않게 다섯 (x 각, y 길이, z 기울기)
-		var at := c + Vector2(cos(s.x), sin(s.x) * 0.42) * r * 1.65
+			_front_ink.along(InkPaint.STROKE, from, to, 6.0, Color(ICE, data.ripple_alpha * k * (1.0 - grow)), 0.1)
+	for s: Vector3 in data.shards:  # 들린 얼음 조각: 고르지 않게
+		var at := c + Vector2(cos(s.x), sin(s.x) * 0.42) * r * data.shard_ring
 		var up := Vector2(s.z, -1.0).normalized() * s.y * k
 		_front_ink.along(InkPaint.BAR_FILL, at + Vector2(0, 5.0), at + up, 21.0, Color(INK, 0.85 * k))
 		_front_ink.along(InkPaint.BAR_FILL, at + Vector2(0, 3.0), at + up * 0.9, 14.0, Color(ICE.darkened(0.12), k))
-	_splash(c, r, _t - fell_at - DROP * 0.6)
+	_splash(c, r, _t - fell_at - data.drop_time * 0.6)
 	if rose_at >= 0.0:
 		_splash(c, r * 0.8, _t - rose_at)
 	last_calls += _front_ink.flush(self)
 
 
 func _splash(c: Vector2, r: float, t: float) -> void:
-	if t < 0.0 or t > 0.65:
+	if t < 0.0 or t > data.splash_time:
 		return
-	for i in 10:
-		var a := -PI * 0.5 + lerpf(-1.15, 1.15, float(i) / 9.0)
-		var v := Vector2.from_angle(a) * (430.0 + 90.0 * float((i * 7) % 4))
-		var at := c + Vector2(cos(a) * r, 0.0) + v * t + Vector2(0, 1500.0 * t * t * 0.5)
-		var way := (v + Vector2(0, 1500.0 * t)).normalized()
-		_front_ink.along(InkPaint.STROKE, at - way * 22.0, at + way * 8.0, 9.0 * (1.0 - t), Color(ICE, 0.95 * (1.0 - t / 0.65)))
+	for i in data.splash_drops:
+		var a := -PI * 0.5 + lerpf(-1.15, 1.15, float(i) / maxi(data.splash_drops - 1, 1))
+		var v := Vector2.from_angle(a) * (data.splash_speed + 90.0 * float((i * 7) % 4))
+		var at := c + Vector2(cos(a) * r, 0.0) + v * t + Vector2(0, data.splash_fall * t * t * 0.5)
+		var way := (v + Vector2(0, data.splash_fall * t)).normalized()
+		_front_ink.along(InkPaint.STROKE, at - way * 22.0, at + way * 8.0, 9.0 * (1.0 - t), Color(ICE, 0.95 * (1.0 - t / data.splash_time)))
