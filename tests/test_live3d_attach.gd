@@ -10,7 +10,7 @@ const SODA := "res://data/enemies/tsushima_pirate_chief.tres"
 func test_soda_data_has_embers_and_body_keg() -> void:
 	var l := load(SODA_3D) as Live3DHeroData
 	assert_int(l.attachments.size()).is_equal(1)  # 배 조각 대신 화약통 하나 (12-22 '둥둥 떠다녀' → 뼈에 붙음)
-	var fd := (load(SODA) as EnemyData).boss_feel.frame.frenzy_fuse
+	var fd := load("res://tests/data/soda_fuse.tres") as FuseBlastData
 	assert_object(l.attachments[0].texture).is_same(fd.keg_art)  # FuseArt가 이 그림으로 통 판을 찾는다
 	var c := l.ember_cracks
 	assert_object(c).is_not_null()
@@ -58,7 +58,7 @@ func test_live_soda_gets_embers() -> void:
 	var was: Variant = ProjectSettings.get_setting(Switch.SETTING, true)
 	ProjectSettings.set_setting(Switch.SETTING, true)
 	var e: Enemy = ENEMY_SCENE.instantiate()
-	e.data = load(SODA)
+	e.data = load("res://tests/test_fuse_blast.gd").fused()
 	add_child(auto_free(e))
 	ProjectSettings.set_setting(Switch.SETTING, was)
 	if not e.has_meta(&"live3d_rig"):
