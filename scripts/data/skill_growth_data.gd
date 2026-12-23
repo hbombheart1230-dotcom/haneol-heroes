@@ -52,6 +52,8 @@ const PATH := "res://data/feel/skill_growth.tres"
 @export var free_length_props: PackedStringArray = PackedStringArray(["length"])
 ## 그림 띠의 끝 이만큼(px)을 옅게 (화면 안에서 끝나는 띠가 네모로 잘려 보이지 않게, StripTip). 0이면 끔.
 @export var free_tip_fade: float = 60.0
+## 켜면 곁 모드가 아닌 보통 전장에도 위 범위 끝이 걸린다 (CardFree.cap_all, 사용자 12-23 '화면 밖은 안 맞게'). 패 규칙은 그대로.
+@export var cap_normal: bool = true
 
 @export_group("발동 연출")
 ## 발동 순간 화면 흔들림 (단계별, 0이면 없음).
