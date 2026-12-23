@@ -5,6 +5,7 @@ shader_type canvas_item;
 
 uniform vec2 part_at = vec2(0.5);    // 그림에서 쓰는 부분의 가운데·반 폭 (UV)
 uniform vec2 part_half = vec2(0.5);
+uniform float own_colour = 0.0;      // 1 = 그림의 제 색
 uniform float torn = 0.0;            // 찢긴 몫
 varying vec4 vcol;
 
@@ -21,5 +22,6 @@ void fragment() {
 	float outer = smoothstep(0.0, 0.10, 1.0 - r + (m - 0.5) * 0.7) * step(max(abs(p.x), abs(p.y)), 0.99);
 	float tear = smoothstep(0.0, 0.06, r * 0.8 + (m - 0.5) * 1.1 + 0.28 - 1.55 * smoothstep(0.4, 1.0, torn));
 	vec3 c = mix(ink_col.rgb, heat_col(0.02 + lum * 1.25), smoothstep(0.03, 0.22, lum));
+	c = mix(c, a.rgb, own_colour);
 	COLOR = vec4(c, a.a * outer * tear) * vcol;
 }

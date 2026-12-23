@@ -5,6 +5,8 @@ extends Node2D
 
 const SHADER := preload("res://shaders/flow_ribbon.gdshader")
 const SEGS := 40
+## 판정 밖 가루가 옆으로 번지는 몫 (길의).
+const HALO_S := 0.42
 
 var data: FlowRibbonData
 var _r := 100.0
@@ -45,8 +47,9 @@ func _dress(parent: Node, at_pos: Vector2, length: float) -> void:
 	var d := data
 	var m := d.palette.material(SHADER)
 	m.set_shader_parameter("aspect", length / _w)
-	for k: String in ["hair_k", "cover", "glow_k", "dark", "ink_k", "powder_k", "trace_a"]:
+	for k: String in ["hair_k", "cover", "glow_k", "dark", "ink_k", "powder_k", "trace_a", "uneven", "thick"]:
 		m.set_shader_parameter(k, d.get(k))
+	m.set_shader_parameter("halo", Vector2(HALO_S, d.halo / d.thick))
 	material = m
 	z_as_relative = false
 	z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
@@ -83,6 +86,7 @@ func _step() -> void:
 	m.set_shader_parameter("burn", k.y)
 	m.set_shader_parameter("trace_t", k.z)
 	m.set_shader_parameter("flow", k.w)
+	m.set_shader_parameter("age", _t)
 
 
 func _draw() -> void:
@@ -92,7 +96,9 @@ func _draw() -> void:
 	var idx := PackedInt32Array()
 	for i in SEGS + 1:
 		var s := float(i) / SEGS
-		for v: float in [0.0, 1.0]:
+		if data.halo > 0.0:
+			s = lerpf(-HALO_S, 1.0 + HALO_S, s)
+		for v: float in [0.0, 1.0 + data.halo / data.thick]:
 			pts.append(at(s, v))
 			uvs.append(Vector2(s, v))
 			cols.append(Color.WHITE)

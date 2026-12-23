@@ -25,4 +25,5 @@ trail_time = 0.12
 [resource]
 script = ExtResource("1_f")
 palette = ExtResource("pal")
+uneven = 1.0
 debris = SubResource("Debris")

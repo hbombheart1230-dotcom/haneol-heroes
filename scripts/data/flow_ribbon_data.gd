@@ -28,6 +28,10 @@ extends Resource
 ## 채움 더하기 (+ = 꽉 찬 물, - = 성긴 바람).
 @export var cover: float = 0.0
 @export var powder_k: float = 0.0
+## 결을 고르지 않게 (0~1): 굵은 줄 몇과 가는 털, 끝에서 가닥이 갈라짐.
+@export var uneven: float = 0.0
+## 판정 밖으로 흩날리는 옅은 가루의 너비 (판정 반지름의 몫). 크게 보이되 위험해 보이지 않게 — 몸은 판정 안에만.
+@export var halo: float = 0.0
 @export_group("끝에서 튀는 조각")
 ## 무기가 멈추는 끝에서 물리로 튀는 조각 (FlowBurstData의 조각 칸만 읽음). 없으면 안 튐.
 @export var debris: FlowBurstData

@@ -40,5 +40,7 @@ thick = 0.86
 dark = 0.13
 glow_k = 0.85
 powder_k = 0.9
+uneven = 0.7
+halo = 0.42
 debris = SubResource("Debris")
 piece = SubResource("Piece")
