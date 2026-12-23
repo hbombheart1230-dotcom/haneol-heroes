@@ -151,13 +151,16 @@ func _react(p: Player) -> HeroCcReact:
 	return r
 
 
-## B0: 제어가 걸리면 밀린 쪽으로 기울었다가 lean_time 뒤 돌아온다. 끄면 안 기운다.
+## B0: 제어가 걸리면 밀린 쪽으로 기울었다가 다 밀리면 돌아온다. 끄면 안 기운다.
 func test_flinch_leans_toward_push_then_returns() -> void:
 	var p := _player()
 	var r := _react(p)
 	p.apply_control(self, Vector2(120, 0), 0.25)
 	r._process(r.data.lean_time * 0.5)
 	assert_float(r.lean()).is_greater(deg_to_rad(r.data.lean_deg) * 0.5)
+	r._process(r.data.lean_time)
+	assert_float(r.lean()).is_greater(0.0)  # 밀리는 동안은 기운 채 (12-23), 다 밀리면 돌아온다
+	p.cc_guard.pull_step(1.0)
 	r._process(r.data.lean_time)
 	r._process(DT)
 	assert_float(r.lean()).is_equal(0.0)

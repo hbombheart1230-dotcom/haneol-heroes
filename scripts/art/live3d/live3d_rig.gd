@@ -4,6 +4,7 @@ extends Node
 ## 3D를 끈 엔진에서는 불러오지 않는다 (PlayerView3D가 경로로만 불러온다).
 
 const Library := preload("res://scripts/art/live3d/live3d_library.gd")
+const BodyBend := preload("res://scripts/art/live3d/live3d_body_bend.gd")
 const TreeBuilder := preload("res://scripts/art/live3d/live3d_tree.gd")
 
 var data: Live3DHeroData
@@ -18,6 +19,11 @@ var _upper_w: float = 0.0
 ## 마지막 요청 (테스트·확인용): 몸 재생 속도, 마지막 seek 시각(-1 = 없음).
 var _speed: float = 1.0
 var _seek: float = -1.0
+## 맞는 몸 (12-23): 온몸 기울기 (화면 쪽 × 라디안, 발 축), 뒤로 재주넘은 각·축 높이, 윗몸·무릎 굽히기 (처음 쓸 때 붙임).
+var _tilt := Vector2.ZERO
+var _flip := 0.0
+var _waist := 0.9
+var _bend: Node
 
 
 ## 모델 장면을 읽어 만든다. 못 읽거나(깨진 파일) 3D 노드가 아니면 null (부르는 쪽이 구운 그림으로 남는다, Codex fc6f2286).
@@ -113,7 +119,51 @@ func set_facing(v: Vector2, delta: float) -> void:
 	if v.length_squared() < 0.0001:
 		return
 	_yaw = rotate_toward(_yaw, target_yaw(v), data.turn_speed * delta)
-	pivot.rotation.y = _yaw
+	_place()
+
+
+## 몸통 놓기: 기울기(발 축) × 보는 쪽 × 재주넘기(허리 축). 둘 다 0이면 보는 쪽만 (예전 그대로).
+func _place() -> void:
+	if _flip == 0.0 and _tilt == Vector2.ZERO:
+		pivot.transform = Transform3D(Basis(Vector3.UP, _yaw), Vector3.ZERO)
+		return
+	var b := Basis(Vector3.UP, _yaw)
+	var a := _tilt.length()
+	if a > 0.0:
+		b = Basis(Vector3.UP.cross(Vector3(_tilt.x, 0.0, _tilt.y) / a).normalized(), a) * b
+	var f := Basis(Vector3.RIGHT, _flip)
+	var w := Vector3.UP * _waist
+	pivot.transform = Transform3D(b * f, b * (w - f * w))
+
+
+## 뒤로 재주넘기 (라디안, 허리 높이 waist m를 축으로). 0 = 끔.
+func set_flip(angle: float, waist: float) -> void:
+	_flip = angle
+	_waist = waist
+	_place()
+
+
+## 온몸을 화면의 tilt 쪽으로 기운다 (길이 = 라디안, 발은 제자리) + 윗몸 돌리기·허리 접기·무릎 꺾기 (라디안) + 팔다리 펴기 0~1.
+func set_body(tilt: Vector2, twist: float, bend: float, knee: float, spread: float = 0.0) -> void:
+	if tilt != _tilt:
+		_tilt = tilt
+		_place()
+	if _bend == null:
+		if twist == 0.0 and bend == 0.0 and knee == 0.0 and spread == 0.0:
+			return
+		var model := pivot.get_child(0) as Node3D
+		for f in model.find_children("*", "Skeleton3D", true, false):
+			_bend = BodyBend.attach(model, f)
+			break
+		if _bend == null:
+			return
+	_bend.set_bend(twist, bend, knee, spread)
+
+
+## 지금 보는 쪽에서 화면의 v 쪽으로 도는 방향 (+1/-1, 같은 줄이면 0).
+func turn_toward(v: Vector2) -> float:
+	var a := angle_difference(_yaw, target_yaw(v))
+	return signf(a) if absf(a) > 0.05 and absf(a) < PI - 0.05 else 0.0
 
 
 ## 숨김 (판 시작 예열 뒤 우두머리마다 하나 대기, Live3DWarmRig): 화면 그리기·동작 트리·처리를 모두 끈다 (평소 프레임 비용 0).

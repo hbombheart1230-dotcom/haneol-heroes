@@ -5,6 +5,7 @@
 
 [sub_resource type="Resource" id="Cut"]
 script = ExtResource("1_atk")
+sweep_side = 1
 kind = 3
 anim = &"attack2"
 live_anim = &"l_slash"

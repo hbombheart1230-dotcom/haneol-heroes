@@ -20,6 +20,11 @@ var _kick_px := Vector2.ZERO
 var _t := 99.0
 var _sign := 1.0
 var _leaning := false
+var _style: int = HeroBlow.Style.PLAIN
+var _dir := Vector2.ZERO  # 적장 타에 밀리는 쪽 · 끌리는 쪽
+var _k := 1.0  # 움찔 곱 (안 밀림 영웅)
+var _posed := false  # 3D 몸짓을 걸어 둔 동안
+var _drag := false  # 적 쪽으로 끌려가는 중: 다 끌려올 때까지 그쪽으로 기운 채
 var _net_a := 0.0
 var _wind_on := false  # 필살 길막기 돌풍 (HeroHinder.lean): 걸리는 순간 바람 쪽으로 한 번 기욺 (12-22 구루시마 태풍)
 
@@ -58,7 +63,7 @@ func _process(delta: float) -> void:
 			_start_wind(player.hinder.lean_dir(), wl, player.hinder.lift())
 	if player.hurt_beat.count != _seen_hurt:
 		_seen_hurt = player.hurt_beat.count
-		_start_hurt(player.hurt_beat.dir)
+		_start_hurt(player.hurt_beat.look_dir, player.hurt_beat.style)
 	if not data.show:
 		_seen = g.taken
 		_tick_lean(delta)
@@ -87,6 +92,10 @@ func _start(g: CcGuard) -> void:
 	_deg = data.lean_deg
 	_time = data.lean_time
 	_kick_px = Vector2.ZERO
+	_unpose()
+	_style = HeroBlow.Style.PLAIN
+	_dir = dir
+	_drag = g.pulling()  # 끌기·밀치기 둘 다 (오시와케 징: 뒤로 젖혀진 채 밀림)
 	if data.sfx != &"" and Feedback.instance:
 		Feedback.instance.play(data.sfx, 0.08, data.sfx_pitch)
 
@@ -97,11 +106,14 @@ func _start_wind(dir: Vector2, lean: Vector2, lift: float = 0.0) -> void:
 	_t = 0.0
 	_deg = lean.x
 	_time = maxf(lean.y, 0.05)
+	_unpose()
+	_style = HeroBlow.Style.PLAIN
+	_drag = false
 	_kick_px = Vector2(0.0, -lift)  # 큰 밀기: 날리듯 떠올랐다 내려옴
 
 
 ## 맞은 순간 움찔: 맞은 반대쪽(dir)으로 기울고 그림이 flinch_px 물러났다 돌아온다 (그림만, 밀림은 HurtBeat).
-func _start_hurt(dir: Vector2) -> void:
+func _start_hurt(dir: Vector2, style: int = 0) -> void:
 	if _t < _time and _kick_px == Vector2.ZERO:
 		return  # 제어 움찔이 이미 기울이는 중
 	var h := HurtFeelData.get_default()
@@ -113,6 +125,23 @@ func _start_hurt(dir: Vector2) -> void:
 	_deg = h.flinch_deg * k
 	_time = h.flinch_time * k
 	_kick_px = dir * h.flinch_px * k
+	_style = style
+	_dir = dir
+	_k = k
+	_drag = false
+	_unpose()
+	if style == HeroBlow.Style.PLAIN:
+		return
+	_time = h.blow_time * k
+	match style:
+		HeroBlow.Style.SWEEP:
+			_kick_px = dir * h.sweep_px * k
+		HeroBlow.Style.THRUST:
+			_kick_px = dir * h.thrust_px * k
+		HeroBlow.Style.SLAM:
+			_kick_px = Vector2(0.0, 0.01)  # 제자리 (0이면 '제어 움찔 중'으로 읽힌다)
+		HeroBlow.Style.RISE:
+			_kick_px = Vector2(0.0, -h.rise_px * k)
 
 
 func _tick_lean(delta: float) -> void:
@@ -120,24 +149,70 @@ func _tick_lean(delta: float) -> void:
 		_stop_lean()
 		return
 	_t += delta
+	if _drag:
+		if player.cc_guard.pulling() and not player.is_dead():  # 쓰러지면 끌림 시계가 멈춘다 → 기운 채 남지 않게
+			_t = minf(_t, _time * 0.5)
+		else:
+			_drag = false
 	var v := _view()
 	if v == null:
 		return
-	var k := sin(PI * clampf(_t / maxf(_time, 0.001), 0.0, 1.0))
-	v.rotation = _sign * deg_to_rad(_deg) * k
+	var u := clampf(_t / maxf(_time, 0.001), 0.0, 1.0)
+	var k := sin(PI * (pow(u, 0.55) if _style != HeroBlow.Style.PLAIN else u))  # 적장 타는 휙 나갔다 천천히 돌아온다
+	if v.has_method(&"pose_body") and (_drag or _style != HeroBlow.Style.PLAIN or _posed):
+		_body(v, k)
+	else:
+		v.rotation = _sign * deg_to_rad(_deg) * k
 	var kick := _kick_px * k
 	v.position += kick - _kick  # 더하고 빼기 (몸 움직임·구역 넘기가 같은 자리를 써도 틀어지지 않게, BodyMotion과 같은 방식)
 	_kick = kick
 	_leaning = true
 
 
+## 3D 몸짓: 그림을 기울이지 않고 몸이 그쪽으로 (쓸기 = 윗몸이 칼 쪽으로 돎, 찌르기 = 허리가 접히며 뒤로, 내려찍기 = 무릎 꺾임, 끌림 = 끌리는 쪽으로).
+func _body(v: Node2D, k: float) -> void:
+	if not _posed:
+		_posed = true
+		v.rotation = 0.0
+	var h := HurtFeelData.get_default()
+	var tilt := 0.0
+	var twist := 0.0
+	var bend := 0.0
+	var knee := 0.0
+	match _style:
+		HeroBlow.Style.SWEEP:
+			tilt = h.sweep_tilt
+			twist = h.sweep_twist
+		HeroBlow.Style.THRUST:
+			tilt = h.thrust_tilt
+			bend = h.thrust_bend
+		HeroBlow.Style.SLAM:
+			knee = h.slam_knee
+			bend = h.slam_bend
+		HeroBlow.Style.RISE:
+			tilt = h.rise_tilt
+		_:
+			tilt = data.drag_deg
+	var r := deg_to_rad(k * (_k if _style != HeroBlow.Style.PLAIN else 1.0))
+	v.call(&"pose_body", _dir * tilt * r, _dir, twist * r, bend * r, knee * r)
+
+
+func _unpose() -> void:
+	var v := _view() if _posed else null
+	_posed = false
+	if v:
+		v.call(&"pose_body", Vector2.ZERO, Vector2.ZERO, 0.0, 0.0, 0.0)
+
+
 func _stop_lean() -> void:
 	_t = 99.0
+	_drag = false
 	if _leaning:
 		var v := _view()
 		if v:
 			v.rotation = 0.0
 			v.position -= _kick
+		_unpose()
 		_kick = Vector2.ZERO
 		_leaning = false
 

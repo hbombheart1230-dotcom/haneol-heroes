@@ -40,6 +40,7 @@
 
 [sub_resource type="Resource" id="T_sweep"]
 script = ExtResource("2_attack")
+sweep_side = -1
 kind = 3
 move_name = "해적칼 쓸기"
 counter_cue = true
@@ -58,6 +59,7 @@ strike_sfx = &"e_swing"
 
 [sub_resource type="Resource" id="T_sweep2b"]
 script = ExtResource("2_attack")
+sweep_side = -1
 kind = 3
 move_name = "해적칼 쓸기"
 anim = &"attack2"
@@ -74,6 +76,7 @@ strike_sfx = &"e_swing"
 
 [sub_resource type="Resource" id="T_sweep2"]
 script = ExtResource("2_attack")
+sweep_side = -1
 kind = 3
 move_name = "해적칼 쓸기"
 counter_cue = true
@@ -113,6 +116,7 @@ resource_name = "read_far"
 
 [sub_resource type="Resource" id="T_jar"]
 script = ExtResource("2_attack")
+hero_knock = 3
 kind = 0
 move_name = "화약 항아리"
 move_rank = 1

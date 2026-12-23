@@ -50,6 +50,7 @@ strike_sfx = &"e_heavy"
 
 [sub_resource type="Resource" id="M_spin"]
 script = ExtResource("2_attack")
+sweep_side = 1
 kind = 3
 counter_cue = true
 anim = &"attack2"

@@ -66,6 +66,7 @@ level_up = SubResource("Mud_level")
 
 [sub_resource type="Resource" id="Fr_cone_b"]
 script = ExtResource("2_attack")
+sweep_side = 1
 kind = 3
 move_name = "앞발 후려치기"
 anim = &"attack2"
@@ -82,6 +83,7 @@ bypass_cap = true
 
 [sub_resource type="Resource" id="Fr_cone"]
 script = ExtResource("2_attack")
+sweep_side = 1
 kind = 3
 move_name = "앞발 후려치기"
 counter_cue = true
@@ -214,6 +216,7 @@ follow_gap = 0.4
 
 [sub_resource type="Resource" id="Fr_hell_cone"]
 script = ExtResource("2_attack")
+sweep_side = 1
 kind = 3
 move_name = "앞발 후려치기"
 counter_cue = true

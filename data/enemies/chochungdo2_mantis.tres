@@ -26,6 +26,7 @@
 
 [sub_resource type="Resource" id="T_claw_read_follow"]
 script = ExtResource("2_attack")
+sweep_side = -1
 kind = 3
 anim = &"attack"
 live_anim = &"l_claw"
@@ -46,6 +47,7 @@ follow_by_level_gap = 0.4
 
 [sub_resource type="Resource" id="T_claw2b"]
 script = ExtResource("2_attack")
+sweep_side = -1
 kind = 3
 move_name = "낫 2연 베기"
 counter_cue = true
@@ -65,6 +67,7 @@ level_up = SubResource("T_claw_read_level")
 
 [sub_resource type="Resource" id="T_claw2"]
 script = ExtResource("2_attack")
+sweep_side = -1
 kind = 3
 move_name = "낫 2연 베기"
 anim = &"attack"
@@ -118,6 +121,7 @@ marks = SubResource("T_scythe_marks")
 
 [sub_resource type="Resource" id="T_reap"]
 script = ExtResource("2_attack")
+sweep_side = -1
 strike_vfx = ExtResource("hv_jungnim_reap")
 kind = 3
 move_name = "대숲 낫질"

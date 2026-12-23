@@ -10,12 +10,15 @@ extends Resource
 const PATH := "res://data/feel/hero_knock.tres"
 
 ## EDGE: 화면 끝까지 밀침 (대장 그로기 끝 기 터뜨림, BossGroggyBurst) — 거리는 지금 카메라 화면 가장자리까지, 끝에서 벽 튕김.
-enum Knock { AUTO, NONE, FLY, LAUNCH, EDGE }
+## SLAM: 위에서 내려찍힘 — 납작하게 눌렸다가 그 자리에 눕는다 (안 뜸). PUSH: 찔려 줄을 따라 밀려나다 넘어진다 (12-23).
+enum Knock { AUTO, NONE, FLY, LAUNCH, EDGE, SLAM, PUSH }
 
 @export_group("어떤 공격이")
 ## 규칙: 이 종류(EnemyAttackData.Kind 번호)의 우두머리 큰 한 방은 날아감 / 뜸. 둘 다 아니면 없음 (큰 한 방 밀림 그대로).
-@export var fly_kinds: PackedInt32Array = PackedInt32Array([3, 4, 6])
-@export var launch_kinds: PackedInt32Array = PackedInt32Array([0, 2])
+@export var fly_kinds: PackedInt32Array = PackedInt32Array([3, 4])
+@export var launch_kinds: PackedInt32Array = PackedInt32Array([2])
+@export var slam_kinds: PackedInt32Array = PackedInt32Array([0])
+@export var push_kinds: PackedInt32Array = PackedInt32Array([6])
 ## 규칙은 우두머리(EnemyData.is_boss)에만. 공격 칸에서 FLY·LAUNCH로 정하면 누구든.
 @export var bosses_only: bool = true
 
@@ -30,11 +33,23 @@ enum Knock { AUTO, NONE, FLY, LAUNCH, EDGE }
 @export var tech_window: float = 0.22
 @export var tech_early: float = 0.12
 
+@export_group("날아가는 쪽 (HeroBlow)")
+## 쓸기: 적 반대쪽과 칼 가는 쪽을 섞는 몫 (0 = 적 반대쪽만, 1 = 칼 가는 쪽만).
+@export_range(0.0, 1.0) var sweep_weight: float = 0.55
+## 돌진: 줄 가장자리에 서 있었을 때 옆으로 비껴 나가는 몫 (줄 방향 1에 더함).
+@export var charge_side: float = 0.4
+
 @export_group("날아감")
 @export var fly_px: float = 250.0
 @export var fly_time: float = 0.36
 ## 날아가며 살짝 뜨는 높이(px, 그림만).
 @export var fly_lift: float = 22.0
+## 날아가는 시간 가운데 공중에 떠 있는 몫 (그 뒤는 땅에 닿아 미끄러진다, 그림만).
+@export var fly_air: float = 0.62
+## 날아가는 첫 stretch_time초 동안 몸이 날아가는 쪽으로 늘어나는 배 (만화처럼, 가로지르는 쪽은 그만큼 가늘게). 1 = 없음.
+@export var stretch: float = 1.2
+@export var stretch_time: float = 0.12
+@export var stretch_fade: float = 0.06
 ## 벽: 날아가다 막히면 (원래 갈 거리의 wall_block 비율 미만으로 갔으면) 박힘 멈춤 → 반대로 bounce_px를 bounce_time초에.
 @export var wall_block: float = 0.4
 @export var wall_stop: float = 0.06
@@ -46,7 +61,24 @@ enum Knock { AUTO, NONE, FLY, LAUNCH, EDGE }
 @export var launch_px: float = 50.0
 @export var launch_time: float = 0.6
 @export var launch_height: float = 120.0
+## 꼭대기에 머무는 정도 (2 = 포물선, 클수록 빨리 솟고 오래 떠 있다 — 전체 시간·높이는 그대로, 그림만).
+@export var launch_hang: float = 3.2
 @export var land_shake: float = 0.35
+
+@export_group("내려찍힘")
+## 눌렸다가 누울 때까지(초)와 누워 있는 시간(초). 합은 뜸(launch_time + down_time)과 같게 — 못 움직이는·무적 시간이 안 늘게.
+@export var slam_time: float = 0.5
+@export var slam_down: float = 0.85
+## 누운 채 친 적 반대쪽으로 미끄러지는 거리(px)와 시간(초) — 예전 뜸(launch_px)만큼 적에게서 떨어지게.
+@export var slam_px: float = 50.0
+@export var slam_skid: float = 0.25
+## 납작하게 눌린 채 버티는 시간(게임 초 — 맞는 순간 멈춤 stop초가 앞에 더해져 눈에는 0.16초)과 눌린 크기 (발 자리 고정: 가로, 세로).
+## 그 뒤 squash_back초에 squash_pop까지 튀어 올랐다가 pop_back초에 제 크기로.
+@export var squash_hold: float = 0.06
+@export var squash_back: float = 0.08
+@export var squash: Vector2 = Vector2(1.7, 0.35)
+@export var squash_pop: Vector2 = Vector2(0.84, 1.2)
+@export var pop_back: float = 0.12
 
 @export_group("화면 끝 밀침 (EDGE)")
 ## 지금 화면(흔들림 뺀 카메라 영역) 가장자리에서 이만큼(px) 안쪽 + 영웅 몸 반지름까지 민다. 위·아래는 HUD 몫(CombatFeelData)을 더 뺀다.
@@ -111,7 +143,7 @@ static func get_default() -> HeroKnockData:
 	return _cached
 
 
-## 이 공격(d, 친 적이 우두머리인지 boss, 큰 한 방인지 big)이 영웅을 어떻게 하나: NONE / FLY / LAUNCH.
+## 이 공격(d, 친 적이 우두머리인지 boss, 큰 한 방인지 big)이 영웅을 어떻게 하나: NONE / FLY / LAUNCH / SLAM / PUSH.
 func knock_for(d: EnemyAttackData, boss: bool, big: bool) -> int:
 	if d == null:
 		return Knock.NONE
@@ -125,4 +157,8 @@ func knock_for(d: EnemyAttackData, boss: bool, big: bool) -> int:
 		return Knock.FLY
 	if launch_kinds.has(int(d.kind)):
 		return Knock.LAUNCH
+	if slam_kinds.has(int(d.kind)):
+		return Knock.SLAM
+	if push_kinds.has(int(d.kind)):
+		return Knock.PUSH
 	return Knock.NONE

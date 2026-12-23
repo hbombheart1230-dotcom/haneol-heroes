@@ -31,6 +31,7 @@
 
 [sub_resource type="Resource" id="F_cut"]
 script = ExtResource("2_attack")
+sweep_side = 1
 kind = 3
 counter_cue = true
 anim = &"attack"
@@ -76,6 +77,7 @@ top_vfx = ExtResource("hv_trap")
 
 [sub_resource type="Resource" id="F_trap"]
 script = ExtResource("2_attack")
+hero_knock = 3
 kind = 0
 anim = &"shout"
 live_anim = &"l_shout"
@@ -101,6 +103,7 @@ top_vfx = ExtResource("hv_trap")
 
 [sub_resource type="Resource" id="F_trap4"]
 script = ExtResource("2_attack")
+hero_knock = 3
 kind = 0
 anim = &"shout"
 live_anim = &"l_shout"
