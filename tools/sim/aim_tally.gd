@@ -1,0 +1,128 @@
+class_name AimTally
+extends RefCounted
+## 평타가 빈 데를 치나 (자동 조작 전용, 읽기만 — 사용자 12-23 "세종이 사정거리에 적이 없으면 엄한 데다 쏜다").
+## 쏜 순간(근접은 휘두르기 시작)마다 손·자동 / 연타 번호 / 까닭:
+##   ok 눈에 보이고 맞는 적이 탄 길 쪽에 있음 · edge 겨눈 적이 지금 화면에 안 보임(발·몸 가운데가 다 밖) · hidden 땅속·뛴 몸 · rise 솟는 중
+##   · invuln 무적 · none 사거리 안에 아무도 없음. 그리고 그 탄이 끝날 때까지 맞힌 수.
+## dry = 던지는 동작만 하고 손에서 아무것도 안 나간 탭. 판마다 [aim-tally] 한 줄 (JSON).
+
+const LOOK := {"edge": 0, "hidden": 0, "rise": 0, "invuln": 0, "ok": 0, "none": 0}
+
+var rows := {}
+var out_px: Array[float] = []  # edge: 화면 밖으로 나간 거리
+var miss_px: Array[float] = []  # ok인데 못 맞힌 탄: 겨눈 적과 탄 길 거리 (쏜 순간)
+var taps := 0
+var dry := 0
+var _a: AutoAttack
+var _p: Player
+var _windup := false
+var _man := false  # 마지막 던지기가 손이었나
+
+
+func start(p: Player) -> void:
+	_p = p
+	_a = p.get_node("AutoAttack") as AutoAttack
+	_a.projectile_fired.connect(_on_fired)
+	_a.ranged_windup.connect(_on_windup)
+	_a.melee_windup.connect(_on_melee)
+	_a.melee_swung.connect(_on_swung)
+
+
+func _on_windup(_d: Vector2) -> void:
+	if _windup:
+		dry += 1
+	_windup = _a.last_manual
+	_man = _a.last_manual
+	if _a.last_manual:
+		taps += 1
+
+
+func _row(manual: bool, why: String) -> Dictionary:
+	var k := ("tap" if manual else "auto") + "_" + why
+	if not rows.has(k):
+		rows[k] = {"n": 0, "miss": 0}
+	return rows[k]
+
+
+## 방향 dir로 reach 안에서 겨눈 것으로 보이는 적과 까닭.
+func judge(from: Vector2, dir: Vector2, reach: float) -> Array:
+	var best: Enemy = null
+	var best_s := INF
+	for n in _a.enemies():
+		var e := n as Enemy
+		if e == null or not is_instance_valid(e) or e.health == null or e.health.is_dead():
+			continue
+		var to := e.global_position - from
+		if to.length() > reach:
+			continue
+		var s := absf(dir.angle_to(to)) * 400.0 + to.length() * 0.2  # 쏜 쪽에 가장 가까운 것
+		if s < best_s:
+			best_s = s
+			best = e
+	if best == null:
+		return [null, "none"]
+	if EnemyLeap.is_hidden(best):
+		return [best, "hidden"]
+	if SpawnEntry.rising(best):
+		return [best, "rise"]
+	if best.phase_invuln > 0.0:
+		return [best, "invuln"]
+	var v := CameraView.rect(_p.get_viewport())
+	var mid := best.global_position + best.data.sprite_offset * EnemySprite.look(best)
+	if v.has_area() and not v.has_point(best.global_position) and not v.has_point(mid):
+		var g := best.global_position
+		out_px.append(maxf(maxf(v.position.x - g.x, g.x - v.end.x), maxf(v.position.y - g.y, g.y - v.end.y)))
+		return [best, "edge"]
+	return [best, "ok"]
+
+
+func _on_fired(pr: Projectile) -> void:
+	_windup = false
+	var d := _a.stats()
+	var j := judge(_p.global_position, pr.direction, maxf(d.ranged_range, d.manual_aim_far if _man else 0.0))
+	var row := _row(_man, j[1])
+	row["n"] += 1
+	var off := -1.0
+	if j[0] != null:
+		var to: Vector2 = (j[0] as Enemy).global_position - pr.global_position
+		off = absf(to.cross(pr.direction))
+	var ok: bool = j[1] == "ok"
+	pr.tree_exiting.connect(func() -> void:
+		if pr.hits == 0:
+			row["miss"] += 1
+			if ok:
+				miss_px.append(off))
+
+
+var _melee_row: Dictionary
+
+
+func _on_melee(dir: Vector2) -> void:
+	_melee_row = _row(_a.last_manual, judge(_p.global_position, dir, _a.stats().ranged_range)[1])
+	_melee_row["n"] += 1
+
+
+func _on_swung(_dir: Vector2, hits: int) -> void:
+	if hits == 0 and not _melee_row.is_empty():
+		_melee_row["miss"] += 1
+
+
+static func mid_of(a: Array[float]) -> float:
+	if a.is_empty():
+		return -1.0
+	var b := a.duplicate()
+	b.sort()
+	return snappedf(b[b.size() / 2], 0.1)
+
+
+func line() -> String:
+	var keys := rows.keys()
+	keys.sort()
+	var o := {}
+	for k: String in keys:
+		o[k] = [rows[k]["n"], rows[k]["miss"]]
+	o["taps"] = taps
+	o["dry"] = dry
+	o["edge_px"] = [mid_of(out_px), snappedf(out_px.max(), 0.1) if not out_px.is_empty() else -1.0]
+	o["ok_miss_off_px"] = mid_of(miss_px)
+	return JSON.stringify(o)
