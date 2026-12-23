@@ -93,8 +93,7 @@ func test_hunt_keeps_the_share_for_after_the_boss() -> void:
 	run.main = main
 	run.set_process(false)
 	main.add_child(run)
-	if FoeHunt.next_locked():
-		return
+	assert_bool(FoeHunt.next_locked()).is_false()  # 시험은 전체판 규칙이 꺼져 있다
 	assert_bool(BossNoCards.goes_on(main)).is_true()
 	main.spawner.spawn_elite().health.kill()
 	assert_int(main.major_pending).is_equal(1)
