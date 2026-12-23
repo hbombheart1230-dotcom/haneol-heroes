@@ -6,9 +6,9 @@ const KEG := preload("res://data/combat/pilsal_answer/soda_keg.tres")
 
 
 func test_numbers() -> void:
-	assert_float(KEG.near_px).is_equal(180.0)
+	assert_float(KEG.near_px).is_equal(150.0)
 	assert_float(KEG.break_seconds).is_equal(0.6)
-	assert_float(KEG.aim_first_px).is_equal(180.0)
+	assert_float(KEG.aim_first_px).is_equal(KEG.near_px)  # 세는 거리 안에서만 먼저 겨눈다
 	assert_float(KEG.clear_px).is_equal(120.0)
 	assert_float(KEG.min_boss_px).is_greater_equal(360.0)  # 패는 손에 안 걸리게 (12-22)는 그대로
 	assert_float(KEG.aim_first_px).is_less(KEG.min_boss_px - 100.0)  # 대장 곁에서는 통을 먼저 겨누지 않는다
@@ -57,7 +57,7 @@ func test_cracks_grow_with_hits() -> void:
 func test_the_keg_is_dressed_and_troops_step_back() -> void:
 	var b := _open(SODA)
 	var keg: Enemy = (b.get_meta(BossPilsalAnswer.TARGETS) as Array)[0]
-	assert_float(float(keg.get_meta(RangedAim.AIM_FIRST, 0.0))).is_equal(180.0)
+	assert_float(float(keg.get_meta(RangedAim.AIM_FIRST, 0.0))).is_equal(KEG.aim_first_px)
 	var mob := sp.spawn_at(load("res://data/enemies/tsushima_wako.tres"), keg.global_position + Vector2(60, 0))
 	mob.set_physics_process(false)
 	var far := sp.spawn_at(load("res://data/enemies/tsushima_wako.tres"), keg.global_position + Vector2(300, 0))
