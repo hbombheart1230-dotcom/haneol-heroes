@@ -283,7 +283,9 @@ func _draw() -> void:
 		return
 	var s := 1.25 - 0.25 * k
 	InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.6 - LINE_PX * 1.3, vp.x * 1.1, LINE_PX * 1.8 + 84 * 1.2), Color(0.02, 0.02, 0.04, 0.6 * k))  # 외침·셈 뒤 먹 번짐 (깃발 알림과 같은 값, 밝은 낮 바탕에서도 읽히게 12-14)
-	UiStyle.text(self, font, Vector2(0, vp.y * 0.6), Loc.t(label), int(LINE_PX * s), Color(UiStyle.PAPER, k), vp.x, Color(UiStyle.INK, 0.95 * k), 10)
+	draw_set_transform(Vector2(vp.x * 0.5, vp.y * 0.6), 0.0, Vector2(s, s))  # 글자는 한 크기로 그려 늘린다: 틀마다 크기를 바꾸면 틀마다 글자판을 새로 만든다 (12-23)
+	UiStyle.text(self, font, Vector2(-vp.x * 0.5, 0), Loc.t(label), LINE_PX, Color(UiStyle.PAPER, k), vp.x, Color(UiStyle.INK, 0.95 * k), 10)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if shout_only or not is_instance_valid(boss) or boss.poise == null:
 		return
 	# 무력화 막대 A (메인 12-13): 위쪽 띠에 큰 막대 — 남은 게이지가 맞을 때마다 줄고, 0이 되면 필살 취소 + 그로기.

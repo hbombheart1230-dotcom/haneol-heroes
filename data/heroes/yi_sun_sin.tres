@@ -68,6 +68,7 @@ step_in_no_target_mult = 0.35
 finisher_step_in_px = 64.0
 melee_interval = 0.36
 melee_range = 155.0
+aim_keep = 1
 melee_arc_degrees = 150.0
 melee_damage = 10
 use_ranged = false

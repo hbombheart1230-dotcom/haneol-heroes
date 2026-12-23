@@ -55,8 +55,13 @@ static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, pe
 	return best
 
 
-## 평타 대상: 사거리 안 앞쪽 우선, 없으면 far_range 안 (손 탭, manual_aim_far — 0이면 사거리 안만).
+## 평타 대상: 붙잡은 적(AimKeep)이 있는 영웅이면 그 규칙, 아니면 nearest_rule.
 static func target(a: AutoAttack, nodes: Array, far_range: float = 0.0) -> Node2D:
+	return a.keep.choose(a, nodes, far_range) if AimKeep.mode(a.stats()) != AimKeep.Mode.OFF else nearest_rule(a, nodes, far_range)
+
+
+## 예전 규칙: 사거리 안 앞쪽 우선, 없으면 far_range 안 (손 탭, manual_aim_far — 0이면 사거리 안만).
+static func nearest_rule(a: AutoAttack, nodes: Array, far_range: float = 0.0) -> Node2D:
 	var d := a.stats()
 	var from := a.player.global_position
 	var ref := ref_dir(a.player)
