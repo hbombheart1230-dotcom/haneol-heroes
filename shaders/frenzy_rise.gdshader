@@ -50,7 +50,7 @@ void fragment() {
 	}
 	float up = (torso.y - UV.y) * span.y;  // 땅에서 오른 만큼 (솟는 거리 몫)
 	float u = abs(UV.x - torso.z) / foot;  // 땅 줄기: 가운데가 높고 옆은 낮은 혀 (휘장처럼 나란히 서지 않게)
-	float ground = step(u, 1.3) * step(-0.1, up) * step(up, 1.0);
+	float ground = smoothstep(1.05, 0.75, u) * step(-0.1, up) * step(up, 1.0);
 	if ((fd.x < 0.012 && ground < 0.01) || (front && fd.y < 0.3)) {
 		COLOR = vec4(0.0);
 	} else {
@@ -83,7 +83,7 @@ void fragment() {
 			a *= (1.0 - 0.6 * wisp * smoothstep(0.3, 1.0, s)) * (1.0 - 0.75 * wisp * (1.0 - smoothstep(0.42, 0.54, br)));
 			a *= smoothstep(0.3, 0.82, fd.z + (br - 0.5) * 0.6);
 			float low = smoothstep(-0.02, 0.09, up - 0.1 * u * u + (br - 0.5) * 0.24);  // 밑동은 둥글게: 옆 줄기는 발 뒤에서
-			float tip = 0.62 - 0.42 * u * u + (lick - 0.5) * 1.5 + (br - 0.5) * 0.5 - up;  // 줄기마다 키가 다르다
+			float tip = 0.62 - 0.5 * u * u + (lick - 0.5) * 1.5 + (br - 0.5) * 0.5 - up;  // 줄기마다 키가 다르다
 			float g = ground * smoothstep(0.0, 0.4, tip) * low * mix(0.2, 1.0, smoothstep(0.42, 0.56, br)) * 0.8;
 			e = g > a * low ? clamp(tip * 2.5, 0.35, 1.2) : e;
 			a = max(a * low, g);

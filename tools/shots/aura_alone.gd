@@ -7,7 +7,7 @@ const STAND := 110
 const WALK := 80
 const SWING := 110
 const SPEED := 190.0
-const ZOOM := 1.35
+const ZOOM := 1.25
 
 var _out := ""
 
@@ -39,7 +39,7 @@ func _run() -> void:
 	e.set_process(false)
 	var cam := Camera2D.new()
 	cam.zoom = Vector2.ONE * ZOOM
-	cam.position = Vector2(45, -95)
+	cam.position = Vector2(126, -110)
 	world.add_child(cam)
 	cam.make_current()
 	for i in 20:
