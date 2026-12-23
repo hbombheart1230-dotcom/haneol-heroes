@@ -81,8 +81,10 @@ static func dress(e: Enemy, w: Enemy, d: PilsalAnswerData) -> void:
 
 
 ## 답 물체 둘레 px 안의 졸병을 바깥으로 한 번 민다 (죽이지 않음, 대장·답 물체는 그대로). 민 수.
+## 줄 선 대형(궁수 줄)은 밀려도 제 자리로 돌아오니 대형 가운데를 그만큼 옮긴다 — 밀려난 자리에서 다시 선다 (대형마다 한 번).
 static func clear_around(e: Enemy, list: Array[Enemy], px: float, impulse: float = 320.0) -> int:
 	var n := 0
+	var moved: Array[FormationBrain] = []
 	if px <= 0.0 or not e.is_inside_tree():
 		return n
 	for x in e.get_tree().get_nodes_in_group(Enemy.GROUP):
@@ -92,6 +94,11 @@ static func clear_around(e: Enemy, list: Array[Enemy], px: float, impulse: float
 		for w in list:
 			var off := en.global_position - w.global_position
 			if off.length() <= px:
+				var fb := en.formation
+				if fb and not moved.has(fb):
+					moved.append(fb)
+					var step := (off.normalized() if off.length() > 1.0 else Vector2.DOWN) * (px - off.length() + 60.0)  # 이 줄꾼이 통에서 멀어지는 쪽으로 줄 전체가
+					fb.anchor = fb.spawner.bounded(fb.anchor + step) if fb.spawner else fb.anchor + step
 				en.shove((off.normalized() if off.length() > 1.0 else Vector2.RIGHT.rotated(n * 2.4)) * impulse)
 				n += 1
 				break

@@ -76,3 +76,25 @@ func test_keg_is_a_thing_the_keep_rule_lets_through() -> void:
 	var keg: Enemy = (b.get_meta(BossPilsalAnswer.TARGETS) as Array)[0]
 	assert_bool(AimKeep.is_thing(keg)).is_true()
 	_drop()
+
+
+## 통 곁에 줄 선 대형(궁수 줄)은 대형 가운데가 옮겨져 밀려난 자리에서 다시 선다 (대형마다 한 번, 메인 12-23).
+func test_a_formation_by_the_keg_moves_its_centre() -> void:
+	var b := _open(SODA)
+	var keg: Enemy = (b.get_meta(BossPilsalAnswer.TARGETS) as Array)[0]
+	var f := FormationBrain.new(FormationData.new(), null, keg.global_position + Vector2(0, 50), Vector2.UP)
+	var m: Array[Enemy] = []
+	for x: float in [-40.0, 40.0]:
+		var e := sp.spawn_at(load("res://data/enemies/tsushima_archer.tres"), keg.global_position + Vector2(x, 50))
+		e.set_physics_process(false)
+		e.formation = f
+		m.append(e)
+	var was := f.anchor
+	var list: Array[Enemy] = [keg]
+	assert_int(PilsalAnswerStart.clear_around(b, list, KEG.clear_px)).is_equal(2)
+	var d0 := m[0].global_position.distance_to(keg.global_position)
+	assert_float(f.anchor.distance_to(was)).is_equal_approx(KEG.clear_px - d0 + 60.0, 1.0)  # 한 번만 옮김
+	assert_float((f.anchor - was).dot(m[0].global_position - keg.global_position)).is_greater(0.0)  # 통에서 멀어지는 쪽
+	for e in m:
+		e.formation = null
+	_drop()
