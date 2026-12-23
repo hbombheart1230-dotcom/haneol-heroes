@@ -9,10 +9,17 @@ extends Resource
 ## 화면에 동시에 있는 졸병 최대 = 폰이 버티는 끝값 (S20 재기로 정함). 수로 못 올리는 몫은 배율과 조합이 맡는다.
 @export var cap: int = 14  # S20 12-22: 12 = 17.7ms·16 = 19.8ms (만주 17.0ms), 28·32 앱 꺼짐
 ## 앞 바퀴들 상한 비율 (바퀴 0, 1, … — 넘으면 1.0). 앞 2분 누그러뜨리기.
-@export var early_cap: PackedFloat32Array = PackedFloat32Array([0.4, 0.55, 0.7, 0.85])
+## 12-23 (메인 "와장창": 화면 안 적 가운데값 9 이상): 0.4부터 → 0.7부터 (첫 바퀴 6 → 10마리). 앞 바퀴는 약한 배율(damage_start)이 누그러뜨린다.
+@export var early_cap: PackedFloat32Array = PackedFloat32Array([0.7, 0.8, 0.9, 1.0])
+## 무리 (메인 12-23): 졸병은 하나씩 사방에서가 아니라 한 무리씩 같은 쪽에서 붙어 나온다. 무리 크기 (이 사이에서 판 씨앗으로).
+## 빈자리가 무리 크기만큼 나면 (죽으면 바로) 다음 무리가 다른 쪽에서. pack_max 0이면 끔 (예전처럼 하나씩).
+@export var pack_min: int = 3
+@export var pack_max: int = 5
+## 무리 안 흩어짐: 무리 자리에서 이 거리(월드 px) 안.
+@export var pack_spread: float = 70.0
 ## 등장 자리: 보이는 화면(CameraView.settled_rect) 가장자리에서 바깥으로 이 거리(월드 px) 사이.
-@export var edge_min: float = 80.0
-@export var edge_max: float = 160.0
+@export var edge_min: float = 40.0
+@export var edge_max: float = 100.0
 ## 무리 상황(휩쓸기·포위·떼)이 상한을 잠깐 넘겨도 되는 수 (몇 초: 넘친 동안 새 졸병은 안 섬).
 @export var burst_extra: int = 6
 ## 한 물리 틱에 새로 세우는 수 (한 프레임에 여럿을 만들면 폰에서 멈칫).

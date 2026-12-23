@@ -67,10 +67,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_tick_wave_track(delta)
 	# 패 고르기·멈춤 동안은 띠를 그리지 않으니 시간도 세지 않는다 (안 보인 채 지나가지 않게)
-	var banner_blocked := stage_title_alpha() > 0.0 or FxLayer.numbers_hidden or get_tree().paused
+	var banner_blocked := stage_title_alpha() > 0.0 or banner_hold or FxLayer.numbers_hidden or get_tree().paused
 	_wave_banner.tick(delta, banner_blocked, hold_stage_title)
 	if stage_title_alpha() > 0.0:  # 첫 띠가 위 1/3을 덮는 동안 첫 예고를 미룬다 (사용자 12-07 "저 위에서 뜬금없이")
-		TellUnderUi.hold_attacks(get_tree(), STAGE_TITLE_TIME - state.elapsed)
+		TellUnderUi.hold_attacks(get_tree(), STAGE_TITLE_TIME - state.elapsed + stage_title_from)
 		TellUnderUi.mark_banner(self)
 	badge.player = player
 	badge.tick(delta)
@@ -237,11 +237,21 @@ func wave_banner_busy() -> bool:
 	return _wave_banner.is_showing() or _wave_banner.is_pending()
 
 
+## 전장 이름 띠를 세기 시작한 판 시각 (전장을 이어 가는 판은 둘째 전장부터 0이 아니다), 칸 알림을 미루는 중인가 (적장 사냥).
+var stage_title_from := 0.0
+var banner_hold := false
+
+
+## 떠 있는 물결 끝 글을 거둔다.
+func drop_wave_clear() -> void:
+	_wave_banner.drop_clear()
+
+
 ## 무대 시작 문구: 연도 · 전장 이름 · 한 줄 설명. 처음 STAGE_TITLE_TIME초, 끝 1초 동안 흐려진다.
 func stage_title_alpha() -> float:
 	if stage == null or state == null or not state.is_playing() or hold_stage_title:
 		return 0.0
-	return clampf(STAGE_TITLE_TIME - state.elapsed, 0.0, 1.0)
+	return clampf(STAGE_TITLE_TIME - state.elapsed + stage_title_from, 0.0, 1.0)
 
 
 func _draw_stage_title(c: CanvasItem) -> void:

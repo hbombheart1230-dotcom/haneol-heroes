@@ -6,6 +6,7 @@ extends RefCounted
 var _title: String = ""
 var _note: String = ""
 var _pending: bool = false
+var _clear := false  ## 떠 있는(기다리는) 글이 물결 끝 글인가
 var _age: float = -1.0  ## 보이는 중이면 0~show_time, 아니면 -1
 
 
@@ -27,6 +28,7 @@ func request(index: int, elite: bool, w: WaveData = null) -> void:
 	if w and w.title != "":
 		_title = w.title
 		_note = w.note
+	_clear = false
 	_pending = true
 
 
@@ -37,6 +39,13 @@ func request_clear(index: int, w: WaveData = null) -> void:
 	_note = ""
 	_pending = false
 	_age = 0.0
+	_clear = true
+
+
+## 떠 있는 것이 물결 끝 글이면 거둔다.
+func drop_clear() -> void:
+	if _clear and _age >= 0.0:
+		_age = -1.0
 
 
 ## blocked = 다른 문구가 떠 있거나 조작 안내 중. cancel = 안내 중이라 대기 중인 알림을 버린다.

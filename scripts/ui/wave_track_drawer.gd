@@ -22,7 +22,7 @@ static func draw(c: CanvasItem, kinds: PackedInt32Array, states: PackedInt32Arra
 		InkPaint.ring(c, Vector2(x0 + gap * flash_at, y), st.wave_radius * scale * (1.0 + 1.4 * k), Color(st.pip_gold, flash * 0.9))
 	var label := Loc.t("물결 %d/%d") % [number, n]
 	if FoeHunt.on():  # 적장 사냥: 끝이 없으니 몇째 칸인지만
-		label = Loc.t("%d번째 칸") % (FoeHunt.stage_index * FoeHuntPlan.STEPS + number)
+		label = Loc.t("적장 %d") % (FoeHunt.stage_index * FoeHuntPlan.STEPS + number)
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x0 - st.wave_radius - 160.0, y + 7), label, st.wave_label_size,
 		Color(UiStyle.PAPER, 0.92), 150.0, Color(0, 0, 0, 0.85), 5)
 

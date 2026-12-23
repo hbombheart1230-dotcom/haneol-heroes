@@ -20,11 +20,16 @@ static func stage(st: StageTheme, d: FoeHuntData, stage_index: int = 0, per_roun
 	var first := elite_wave(st.waves, d)
 	var second := st.waves.waves[mid].duplicate() as WaveData
 	second.number = mid + 1
+	second.first_count = second.enemies.size() + second.formations.size() + second.smarts_formations.size() + 1
 	var list: Array[WaveData] = [first, second]
 	for k in list.size():
 		list[k].title = Loc.t(d.step_names[k])
-		list[k].note = Loc.t(d.note_format) % [FoeHuntData.nth(stage_index / per_round), FoeHuntData.nth((stage_index % per_round) * STEPS + k)]
+		var nth := FoeHuntData.nth(stage_index * STEPS + k)
+		var r := stage_index / per_round
+		list[k].note = Loc.t(d.first_format) % nth if r == 0 else Loc.t(d.note_format) % [FoeHuntData.nth(r), nth]
 	ws.waves = list
+	ws.refill_each = false  # 정예 칸은 무리째 (first_count씩), 중장 칸은 졸병 뒤 중장 그대로
+	ws.next_when_left = d.next_left
 	ws.boss_number = last + 1
 	ws.wave_clear_heal = d.heal
 	ws.elite_clear_heal = 0.0
@@ -36,7 +41,7 @@ static func stage(st: StageTheme, d: FoeHuntData, stage_index: int = 0, per_roun
 	return out
 
 
-## 정예 칸: 마지막 물결의 졸병 몇에, 그 전장 물결에 나오는 정예들 (나오는 차례대로).
+## 정예 칸: 마지막 물결의 졸병 몇에 그 전장 물결에 나오는 정예들 — 이 무리가 groups번. 대형은 첫 무리와 함께.
 static func elite_wave(ws: WaveSetData, d: FoeHuntData) -> WaveData:
 	var last: WaveData = ws.waves[ws.waves.size() - 1]
 	var w := last.duplicate() as WaveData
@@ -46,15 +51,20 @@ static func elite_wave(ws: WaveSetData, d: FoeHuntData) -> WaveData:
 		if e and not e.is_elite and grunts.size() < d.grunts:
 			grunts.append(e)
 	var elites := elites_of(ws, d)
-	var list: Array[EnemyData] = []
+	var one: Array[EnemyData] = []
 	var head := grunts.size() / 2
-	list.append_array(grunts.slice(0, head))
-	list.append_array(elites)
-	list.append_array(grunts.slice(head))
+	one.append_array(grunts.slice(0, head))
+	one.append_array(elites)
+	one.append_array(grunts.slice(head))
+	var list: Array[EnemyData] = []
+	for i in maxi(d.groups, 1):
+		list.append_array(one)
 	w.enemies = list
+	w.first_count = one.size()
+	w.max_alive = maxi(w.max_alive, one.size() + d.next_left)
 	w.swarm = false  # 수를 정해 뒀으니 배율로 늘리지 않는다
-	w.formation_after = _clamped(last.formation_after, list.size())
-	w.smarts_formation_after = _clamped(last.smarts_formation_after, list.size())
+	w.formation_after = _clamped(last.formation_after, one.size())
+	w.smarts_formation_after = _clamped(last.smarts_formation_after, one.size())
 	return w
 
 

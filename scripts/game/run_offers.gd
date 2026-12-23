@@ -98,7 +98,8 @@ static func offer_next(m: Node) -> void:
 			if CardFree.on and choices.is_empty() and build.hero.major_pool:  # 곁 모드: 일반 패를 다 익혔으면 남은 큰 변형 (모든 패 끝까지, 12-23)
 				var rest := FormPick.roll(build.hero.major_pool, m.rng, progress.stacks, count, pool)
 				if not rest.is_empty():
-					seal.open(rest, player.global_position, true, progress.stacks)
+					if not CardAuto.take(m, rest, true):
+						seal.open(rest, player.global_position, true, progress.stacks)
 					return
 			if SurvivalSpawn.on(m):  # 끝없는 싸움: 기본 보상 패(약초 꾸러미 = 회복) 없음, 다 익히면 고르기 창 없이 계속 싸움 (메인 12-22)
 				SurvivalSpawn.note_cards(m, choices.is_empty())
@@ -107,7 +108,8 @@ static func offer_next(m: Node) -> void:
 			else:
 				choices = FillerCards.top_up(choices, count, m.rng)  # 패가 모자라거나 바닥나면 기본 보상 패 (12-15 '나')
 		if not choices.is_empty():
-			seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
+			if not CardAuto.take(m, choices, false):
+				seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
 			return
 		progress.pending = 0
 

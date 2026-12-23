@@ -34,8 +34,8 @@ func test_every_stage_becomes_three_steps() -> void:
 		assert_object(h).override_failure_message(why).is_not_null()
 		assert_int(h.waves.waves.size()).override_failure_message(why).is_equal(2)
 		var elites := h.waves.waves[0].enemies.filter(func(e: EnemyData) -> bool: return e.is_elite)
-		assert_int(elites.size()).override_failure_message(why).is_between(d.elites_min, d.elites_max)
-		assert_int(h.waves.waves[0].enemies.size() - elites.size()).override_failure_message(why).is_equal(d.grunts)
+		assert_int(elites.size()).override_failure_message(why).is_between(d.elites_min * d.groups, d.elites_max * d.groups)
+		assert_int(h.waves.waves[0].enemies.size() - elites.size()).override_failure_message(why).is_equal(d.grunts * d.groups)
 		assert_int(h.waves.waves[1].elite_group.size()).override_failure_message(why).is_equal(3)
 		assert_object(h.boss).override_failure_message(why).is_same(st.boss)  # 대장은 그대로
 		assert_float(h.waves.wave_clear_heal).is_equal(d.heal)
@@ -50,12 +50,44 @@ func test_every_stage_becomes_three_steps() -> void:
 		assert_bool(plan.zone().has_boss_at).override_failure_message(why).is_equal(st.zones[st.zones.size() - 1].has_boss_at))
 
 
+## 정예 칸: 첫 무리가 거의 남지 않아야 둘째 무리가 나온다.
+func test_second_elite_group_waits_for_the_first() -> void:
+	var d := FoeHunt.data()
+	var h := FoeHuntPlan.stage(_stage(&"manchuria_395"), d, 0)
+	h.waves.waves[0].formations = []
+	h.waves.waves[0].smarts_formations = []
+	var w := WaveRunner.new(h.waves, 0.0)
+	w.tick(0.1, 0, false)
+	var alive := 0
+	for i in 200:
+		w.tick(0.2, alive, false)
+		if not w.next_spawn(alive, 14).is_empty():
+			alive += 1
+	var one := h.waves.waves[0].enemies.size() / d.groups
+	assert_int(alive).is_equal(one)
+	w.tick(0.2, d.next_left + 1, false)
+	assert_array(w.next_spawn(d.next_left + 1, 14)).is_empty()
+	w.tick(0.2, d.next_left, false)
+	assert_array(w.next_spawn(d.next_left, 14)).is_not_empty()
+
+
+func test_clear_text_is_dropped_but_not_the_next_step() -> void:
+	var b := WaveBanner.new()
+	b.request_clear(0)
+	b.drop_clear()
+	assert_bool(b.is_showing()).is_false()
+	b.request(1, false)
+	b.tick(0.1, false)
+	b.drop_clear()
+	assert_bool(b.is_showing()).is_true()
+
+
 func test_banner_says_which_step() -> void:
 	var h := FoeHuntPlan.stage(_stage(&"myeongnyang_1597"), FoeHunt.data(), 1)
 	var b := WaveBanner.new()
 	b.request(1, true, h.waves.waves[1])
 	assert_str(b.title()).is_equal("중장")
-	assert_str(b._note).is_equal("첫째 바퀴 · 다섯째 칸")
+	assert_str(b._note).is_equal("다섯째 적장")
 	b.request_clear(1, h.waves.waves[1])
 	assert_str(b.title()).is_equal("중장 끝")
 	assert_str(h.zones[0].prompt).is_equal("다음은 중장 · 이쪽으로 내닫기")

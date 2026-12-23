@@ -30,8 +30,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		sd.hp_start * pow(sd.hp_growth, rk) if sd else 0.0, sd.damage_start * pow(sd.damage_growth, rk) if sd else 0.0, pow(sd.speed_growth, rk) if sd else 0.0,
 		int(r.get("healed", 0)), int(r.get("max_hp", 0)), q.cards_done_at if q else -1.0])
 	print("[vs-surv-lv] %s: %s" % [tag, ",".join(Array(probe.level_at).map(func(x: float) -> String: return "%.0f" % x))])
-	print("[vs-surv-diag] %s: aim_miss %d/%d near_dist %.0f crowded %.3f" % [tag, probe.aim_miss, probe.near_ticks,
-		probe.dist_sum / maxi(probe.dist_n, 1), float(probe.crowded) / maxi(probe.ticks, 1)])
+	print("[vs-surv-diag] %s: aim_miss %d/%d near_dist %.0f crowded %.3f seen %d %d %d" % [tag, probe.aim_miss, probe.near_ticks,
+		probe.dist_sum / maxi(probe.dist_n, 1), float(probe.crowded) / maxi(probe.ticks, 1), probe.seen_at(0.25), probe.seen_at(0.5), probe.seen_at(0.75)])
 	var ty = r.get("_tally")
 	if ty and r.get("result", "") == "LOSE":
 		var by := {}

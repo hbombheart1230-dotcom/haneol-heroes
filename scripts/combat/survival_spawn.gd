@@ -83,11 +83,17 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 	sp.max_alive = cap
 	var alive := sp.alive_count()
 	var n := 0
+	var packs := d.pack_max > 0
 	while alive < cap and n < maxi(d.spawn_per_tick, 1):
+		if packs and q.pack_left <= 0:  # 빈자리가 한 무리만큼 나야 다음 무리 (화면이 비면 바로)
+			if cap - alive < mini(SurvivalQueue.pack_need(d.pack_min, d.pack_max), cap):
+				return
+			q.start_pack(d.pack_min, d.pack_max)
 		var item := q.next(sp.spawn_table, sp.spawn_weights)
 		if item.is_empty():
 			return
-		var at := spawn_point(sp, q, view, d)
+		var at := pack_point(sp, q, view, d) if packs else spawn_point(sp, q, view, d)
+		q.pack_left -= 1
 		var t0 := Time.get_ticks_usec()
 		var e := sp.spawn_at(item[0], at, func(x: Enemy) -> void: x.set_meta(META, true))
 		if e == null:
@@ -144,6 +150,19 @@ static func spawn_point(sp: EnemySpawner, q: SurvivalQueue, view: Rect2, d: Surv
 		if not view.has_point(p) and not blocked:
 			return p
 	return p
+
+
+## 무리의 자리: 무리 방향의 가장자리 밖 한 점 둘레 pack_spread 안 (걸을 곳 안으로 당김). 화면 안이거나 막혔으면 다시 흩고,
+## 그래도 안 되면 (지도 끝·벽) 무리 방향을 버리고 예전처럼 아무 쪽.
+static func pack_point(sp: EnemySpawner, q: SurvivalQueue, view: Rect2, d: SurvivalData) -> Vector2:
+	var base := ring_point(view, Vector2.from_angle(q.pack_angle), lerpf(d.edge_min, d.edge_max, q.pack_frac) + d.pack_spread)
+	for _i in TRIES:
+		var p := sp.bounded(base + q.scatter(d.pack_spread))
+		var blocked := sp.blocked_check.is_valid() and bool(sp.blocked_check.call(p, sp.spawn_clearance))
+		if not view.has_point(p) and not blocked:
+			return p
+	q.pack_angle = q.angle()  # 이 쪽은 막혔다: 남은 무리는 다른 쪽에서
+	return spawn_point(sp, q, view, d)
 
 
 ## 순수 (시험): 화면 view 가운데에서 dir로 나가 (view를 edge만큼 넓힌) 테두리에 닿는 점.

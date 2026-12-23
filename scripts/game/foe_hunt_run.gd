@@ -10,6 +10,7 @@ var won_stage := false
 var _base := 0
 var _leaving := false
 var _waiting := false
+var _elites := 0
 ## 장면을 새로 여는 일 (시뮬·시험은 바꿔 끼운다).
 static var reload: Callable
 
@@ -23,6 +24,8 @@ static func attach(m: Node) -> FoeHuntRun:
 	if m.run_config and m.run_config.levels:  # 이 판 몫 사본 (Main이 run_config를 판마다 복사한다)
 		m.run_config.levels = levels_for(m.run_config.levels, FoeHunt.data())
 	FoeHuntCarry.give(m, FoeHunt.carry)
+	if m.spawner and m.spawner.waves:
+		r._elites = m.spawner.waves.data.waves[0].enemies.filter(func(e: EnemyData) -> bool: return e.is_elite).size() / maxi(FoeHunt.data().groups, 1)
 	r._arrive()
 	return r
 
@@ -63,6 +66,9 @@ func boss_down() -> void:
 
 
 func _process(_delta: float) -> void:
+	_one_text_at_a_time()
+	if not won_stage and main.spawner and main.spawner.waves and main.spawner.waves.index == 0:
+		main.major_pending = mini(main.major_pending, _elites)  # 정예가 두 무리라도 큰 변형은 한 무리 몫
 	if _waiting and not _leaving and not main.is_choosing():
 		_leave()
 
@@ -85,6 +91,17 @@ func _leave() -> void:
 	t.tween_callback(go)
 
 
+## 글은 한 번에 하나: 구역 이름이 떠 있는 동안 칸 알림을 미루고, 패를 고르기 시작하면 '정예 끝' 띠를 거둔다
+## (고른 패 이름이 같은 자리에 떠오른다).
+func _one_text_at_a_time() -> void:
+	if main.hud == null:
+		return
+	var view := _view()
+	main.hud.banner_hold = view != null and view.title_showing()
+	if main.seal_choice and main.seal_choice.is_open():
+		main.hud.drop_wave_clear()
+
+
 ## 새 전장에 닿음: 둘째 전장부터 먹이 걷히며 전장 이름.
 func _arrive() -> void:
 	var view := _view()
@@ -93,7 +110,8 @@ func _arrive() -> void:
 	var d := FoeHunt.data()
 	view.cover = 1.0
 	create_tween().tween_property(view, "cover", 0.0, d.uncover_time)
-	view.title(main.run_config.stage.title, d.title_time)
+	if main.hud:  # 전장 이름 띠를 새 전장에서도 처음처럼 (판 시각은 이어지므로 여기서부터 센다)
+		main.hud.stage_title_from = main.state.elapsed
 
 
 func _view() -> ZoneHopView:

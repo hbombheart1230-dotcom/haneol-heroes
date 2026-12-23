@@ -13,6 +13,8 @@ var dist_sum := 0.0
 var dist_n := 0
 var crowded := 0
 var ticks := 0
+## 화면 안에 보이는 적 수 (0.25초마다 한 번) — 가운데값 (메인 12-23: 9 이상).
+var seen: PackedInt32Array = []
 var _level := 1
 var _filler_ids := {}
 
@@ -43,6 +45,8 @@ func _physics_process(_delta: float) -> void:
 	var nearest: Node2D = null
 	var best := INF
 	var close := 0
+	var view := CameraView.settled_rect(get_viewport())
+	var inside := 0
 	for e in list:
 		var en := e as Enemy
 		if en == null or en.is_queued_for_deletion():
@@ -52,6 +56,9 @@ func _physics_process(_delta: float) -> void:
 			best = d
 			nearest = en
 		close += 1 if d < NEAR else 0
+		inside += 1 if view.has_point(en.global_position) else 0
+	if ticks % 15 == 0:
+		seen.append(inside)
 	if nearest == null:
 		return
 	dist_sum += best
@@ -69,3 +76,12 @@ func level_at_time(t: float) -> int:
 	for x in level_at:
 		n += 1 if x <= t else 0
 	return n
+
+
+## 화면 안 적 수의 q 분위 (0.5 = 가운데값).
+func seen_at(q: float) -> int:
+	if seen.is_empty():
+		return 0
+	var a := Array(seen)
+	a.sort()
+	return a[clampi(int(a.size() * q), 0, a.size() - 1)]
