@@ -98,7 +98,6 @@ frenzy_cooldown_mult = 0.85
 frenzy_speed_mult = 1.15
 pilsal_must_hit = true
 pilsal_range_kind = 4
-pilsal_range_exit = 225.0
 pilsal_range_prefer = PackedFloat32Array(90, -90)
 pilsal_blow_creep = true
 pilsal_blow_stroke = ExtResource("blow_stroke")

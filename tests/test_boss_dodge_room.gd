@@ -82,6 +82,9 @@ func test_every_hero_can_dash_out_of_every_finisher() -> void:
 			PilsalRange.start(e)
 			PilsalRange.lock_now(e)
 			var out := Vector2.RIGHT.rotated(deg_to_rad(30.0)) if f.pilsal_range_kind == PilsalRange.Kind.CHARGE else Vector2.DOWN
+			var outs: PackedVector2Array = e.get_meta(PilsalRange.OUTS, PackedVector2Array())
+			if not outs.is_empty():  # 새 모양: 예고 화살이 가리키는 살 곳 쪽 (반쪽은 30도, 틈이 좁은 두 줄은 8도 빗나가도)
+				out = outs[0].normalized().rotated(deg_to_rad(30.0 if f.pilsal_range_kind == PilsalRange.Kind.HALF else 8.0))
 			p.request_dash(out)
 			await _wait(f.pilsal_range_lock - REACT - 0.02)
 			if PilsalRange.hits(e, p):
