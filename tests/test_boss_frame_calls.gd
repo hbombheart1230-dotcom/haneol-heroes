@@ -300,3 +300,30 @@ func test_late_joiner_of_left_line_dissolves() -> void:
 	assert_int(life.size()).is_equal(1)
 	assert_bool((life[0] as Lifetime).dissolve).is_true()
 	assert_bool(late.attack.start_check.is_valid() and not bool(late.attack.start_check.call(Vector2.ZERO))).is_true()  # 혼자 겨누지 않음
+
+
+## 당위성이 있는 기꺾: 무너지는 장면(call_delay) 뒤에 부른다. 수는 그대로, 예사 그로기는 바로.
+func test_payoff_break_calls_after_the_scene() -> void:
+	_hansan()
+	var b: Enemy = sp.spawn_at(WAKI, Vector2.ZERO)
+	b.set_physics_process(false)
+	var q := CallQueue.of(sp)
+	var wait := (load("res://data/combat/pilsal_answer/waki_banners.tres") as PilsalAnswerData).call_delay
+	b.set_meta(BossFrameCalls.DELAY, wait)
+	BossFrameCalls.on_groggy(b)
+	b.remove_meta(BossFrameCalls.DELAY)
+	_run(q, wait - 0.15)
+	assert_int(BossFrameCalls.pending(sp)).is_equal(0)
+	_run(q, 0.3)
+	assert_int(BossFrameCalls.pending(sp)).is_equal(CALLS.groggy_melee_count)
+	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(1)
+
+
+## 다섯만 늦춘다 (와키·모용희·죽림공·묵포공·소다).
+func test_only_the_five_payoffs_wait() -> void:
+	var five := ["waki_banners", "murongxi_seals", "jungnim_bamboo", "mukpo_stamp", "soda_keg"]
+	for f in DirAccess.get_files_at("res://data/combat/pilsal_answer"):
+		if f.ends_with(".tres"):
+			var d := load("res://data/combat/pilsal_answer/" + f) as PilsalAnswerData
+			if d:
+				assert_bool(d.call_delay > 0.0).override_failure_message(f).is_equal(five.has(f.get_basename()))
