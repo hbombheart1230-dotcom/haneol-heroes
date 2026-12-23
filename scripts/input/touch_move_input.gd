@@ -358,7 +358,7 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	var scale := flick_scale if easy and not chained else move_flick_scale  # 멈췄다 튕기기만 flick_scale (easy는 조준 중 아님)
 	need_dist *= scale
 	need_speed *= maxf(scale, rest_speed_floor) if easy and not chained else scale
-	if not easy and time - _aimed_at > flick_window * 2.0:
+	if not easy and not aiming and time - _aimed_at > flick_window * 2.0:
 		if sharp_speed > 0.0 and dist >= sharp_dist and TouchTrail.peak_speed(_samples, time, flick_window, MIN_BURST) >= sharp_speed:
 			need_dist = sharp_dist
 			need_speed = 0.0
