@@ -21,7 +21,7 @@ static func strike(a: AutoAttack, from: Vector2, enemy_list: Array) -> void:
 			en.heavy_pending = heavy
 			en.hit_power = HitReaction.Power.HEAVY if heavy else HitReaction.Power.LIGHT
 			en.hit_crowd = hits.size()  # 여럿을 한 번에 베면 경직이 짧다
-		HitBlow.set_side(HitBlow.of_step(d, a.chain_step), from)  # 이 타의 칼 쪽: 맞은 적장의 몸·쓰러진 잡몹 그림
+		HitBlow.set_side(HitBlow.of_step(d, a.chain_step), from, en)  # 이 타의 칼 쪽: 맞은 적장의 몸·쓰러진 잡몹 그림
 		if h:
 			var prev_from := HeroRally.from
 			HeroRally.from = a.player  # 되찾기: 영웅이 준 피해만 센다 (안에서 다른 피해가 나도 앞 값으로 되돌림)

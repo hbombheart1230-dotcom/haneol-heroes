@@ -11,24 +11,34 @@ static var side := 0
 static var flight := Vector2.ZERO
 ## 치는 쪽의 자리 (영웅·불려 온 영웅·남은 그림자). INF = 모름 (맞은 적이 노리던 영웅으로 셈).
 static var from := Vector2.INF
+## 이 타를 맞는 적 (instance id, 0 = 누구든). 그 안에서 옆 적에게 번진 피해(번짐·갈래·옮겨붙음)는 이 쪽을 물려받지 않고 영웅 반대쪽.
+static var target := 0
 
 
-static func set_side(s: int, at: Vector2 = Vector2.INF) -> void:
+static func set_side(s: int, at: Vector2 = Vector2.INF, en: Object = null) -> void:
 	side = s
 	flight = Vector2.ZERO
 	from = at
+	target = en.get_instance_id() if en else 0
 
 
-static func set_flight(v: Vector2, at: Vector2 = Vector2.INF) -> void:
+static func set_flight(v: Vector2, at: Vector2 = Vector2.INF, en: Object = null) -> void:
 	side = 0
 	flight = v
 	from = at
+	target = en.get_instance_id() if en else 0
+
+
+## 지금 타가 이 적을 친 것인가.
+static func mine(e: Enemy) -> bool:
+	return target == 0 or target == e.get_instance_id()
 
 
 static func clear() -> void:
 	side = 0
 	flight = Vector2.ZERO
 	from = Vector2.INF
+	target = 0
 
 
 ## 치는 쪽 → pos. 치는 자리를 모르면 fallback.
@@ -43,12 +53,12 @@ static func of_step(d: BasicAttackData, step: int) -> int:
 
 
 ## 기술 한 타: 그 기술이 정한 쪽(ctx.blow_*)이 먼저, 없으면 기술 자료(SkillDef.blow).
-static func from_skill(ctx: SkillContext) -> void:
+static func from_skill(ctx: SkillContext, en: Enemy = null) -> void:
 	var at := ctx.from_pos() if ctx.player else Vector2.INF
 	if ctx.blow_flight != Vector2.ZERO:
-		set_flight(ctx.blow_flight, at)
+		set_flight(ctx.blow_flight, at, en)
 	else:
-		set_side(ctx.blow_side if ctx.blow_side != 0 else (ctx.skill.blow if ctx.skill else 0), at)
+		set_side(ctx.blow_side if ctx.blow_side != 0 else (ctx.skill.blow if ctx.skill else 0), at, en)
 
 
 static func down() -> bool:
@@ -72,6 +82,6 @@ static func body_dir(away: Vector2, weight: float) -> Vector2:
 ## 예전처럼 영웅 반대쪽 — 싸움이 바뀌지 않게 (메인 12-23).
 static func corpse_dir(e: Enemy) -> Vector2:
 	var out := e.last_hit_dir()
-	if (side == 0 and flight == Vector2.ZERO) or e.reaction == null or e.reaction.tier != HitReaction.Tier.TRASH:
+	if not mine(e) or (side == 0 and flight == Vector2.ZERO) or e.reaction == null or e.reaction.tier != HitReaction.Tier.TRASH:
 		return out
 	return body_dir(away_of(e.global_position, out), HitLeanData.get_default().trash_weight)
