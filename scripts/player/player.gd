@@ -314,9 +314,9 @@ func compute_velocity(delta: float) -> Vector2:
 	_face_hold = maxf(_face_hold - delta, 0.0)
 	look_hold = maxf(look_hold - delta, 0.0)
 	brace.tick(delta)
+	rally.tick(hero.rally if hero else null, delta)
 	if hinder.locked():  # 삼켜짐: 손을 못 쓰고 입 쪽으로만 (12-23)
 		return hinder.carry
-	rally.tick(hero.rally if hero else null, delta)
 	if knock.active() or knock.invulnerable():
 		var kv := knock.step(delta)  # 날기·쓰러짐 동안은 걷기·내닫기 없음 (일어난 뒤 무적만 흐름)
 		if knock.active():
