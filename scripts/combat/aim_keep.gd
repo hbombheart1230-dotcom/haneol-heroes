@@ -68,13 +68,18 @@ func held(p: Player, d: BasicAttackData) -> Enemy:
 
 ## 이번 평타의 대상. far = 손 탭이 사거리 밖까지 보는 거리 (RangedAim.target과 같음).
 func choose(a: AutoAttack, nodes: Array, far: float) -> Node2D:
+	if nodes.is_empty():
+		return null
 	var d := a.stats()
 	var old := RangedAim.nearest_rule(a, nodes, far)
 	if old is Enemy and is_thing(old as Enemy):
 		return old
 	var h := held(a.player, d)
 	if mode(d) == Mode.MELEE_REACH:
-		return h if h else old
+		if h == null or a.player.move_input.length() < 0.1:
+			return h if h else old
+		var other := walked_to(a.player, d, h, nodes)  # 끌어서 이동 = 플레이어 우선 (ComboLock과 같게): 다른 적에게 걸으면 바로 예전 규칙
+		return h if other == null else (other if old == h else old)
 	var from := a.player.global_position
 	if h and (d.use_ranged or h.global_position.distance_to(from) <= d.melee_range):
 		return h
@@ -149,7 +154,7 @@ func tick(a: AutoAttack, delta: float, nodes: Array) -> void:
 		drop()
 		return
 	var p := a.player
-	if p.move_input.length() < 0.1 or p.is_dashing():
+	if mode(d) == Mode.MELEE_REACH or p.move_input.length() < 0.1 or p.is_dashing():  # 칼 영웅은 choose가 바로 옮긴다
 		_walk = 0.0
 		return
 	_since_look += delta
@@ -166,7 +171,7 @@ func tick(a: AutoAttack, delta: float, nodes: Array) -> void:
 		_walk = 0.0
 
 
-## 걷는 쪽에 있는 다른 적 (지금 대상도 그쪽이거나, 물러나는 중 더 높은 적이 아니면 null).
+## 걷는 쪽에 있는 다른 적 (지금 대상도 그쪽이면 null. 끝까지 붙잡는 영웅이 물러나는 중이면 더 높은 적만).
 static func walked_to(p: Player, d: BasicAttackData, now: Enemy, nodes: Array) -> Enemy:
 	var k := AimKeepData.get_default()
 	var dir := p.move_input.normalized()
@@ -176,7 +181,7 @@ static func walked_to(p: Player, d: BasicAttackData, now: Enemy, nodes: Array) -
 		return null
 	var reach := d.melee_range if mode(d) == Mode.MELEE_REACH else d.ranged_range
 	var e := _best(nodes, from, reach, dir, 0.0, view_of(p, d), cos(deg_to_rad(k.intent_deg)))
-	if e == null or e == now or (off >= k.retreat_deg and rank(e) <= rank(now)):
+	if e == null or e == now or (mode(d) == Mode.FULL and off >= k.retreat_deg and rank(e) <= rank(now)):
 		return null
 	return e
 

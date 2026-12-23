@@ -117,7 +117,7 @@ func test_walking_toward_another_enemy_moves_the_aim() -> void:
 	_hit(a, [first])
 	var other := _enemy(Vector2(300, 0))
 	var list := [first, other]
-	a.player.move_input = Vector2.RIGHT.rotated(deg_to_rad(k.intent_deg * 0.6))
+	a.player.move_input = Vector2.RIGHT.rotated(deg_to_rad(-k.intent_deg * 0.6))
 	_run(a, list, k.intent_sec * 0.5)
 	assert_object(a.keep.target).is_same(first)  # 스치는 걸음은 아님
 	_run(a, list, k.intent_sec + k.intent_every)
@@ -241,6 +241,9 @@ func test_melee_heroes_only_within_reach() -> void:
 		assert_object(RangedAim.target(a, [far, near])).override_failure_message(id).is_same(near)
 		_hit(a, [far])
 		assert_object(RangedAim.target(a, [far, near])).override_failure_message(id).is_same(far)
+		a.player.move_input = Vector2.DOWN  # 다른 적에게 걸으면 바로 (예전처럼 이동이 먼저)
+		assert_object(RangedAim.target(a, [far, near])).override_failure_message(id).is_same(near)
+		a.player.move_input = Vector2.ZERO
 		far.global_position = Vector2(0, -a.stats().melee_range - 30.0)
 		assert_object(RangedAim.target(a, [far, near])).override_failure_message(id).is_same(near)
 
