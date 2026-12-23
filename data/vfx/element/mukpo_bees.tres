@@ -11,6 +11,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_bees.tres" id="r_move"]
+[ext_resource type="Resource" path="res://data/vfx/element/mukpo_bee_stream.tres" id="bee_stream"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_stroke.png" id="t_band"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
@@ -142,6 +143,7 @@ script = ExtResource("1_set")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.93, 0.68, 0.22, 1)
 element = &"bees"
+stream = ExtResource("bee_stream")
 slam = SubResource("Spread")
 own_band = SubResource("OwnBand")
 gather = SubResource("Gather")
