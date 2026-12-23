@@ -1,0 +1,147 @@
+extends RefCounted
+## 만든 손짓 (내닫기·기 모으기 재생 시험대, test_touch_replay). 단위: mm·초.
+## 진짜 엄지가 아니다: 거리·빠르기·마찰 값은 짐작이고, 고치기 앞뒤와 화면·프레임 사이를 견주는 데만 쓴다.
+## 손짓 = 닿음 목록, 닿음 = [[시각, mm 자리], ...] (첫 줄 = 누름, 끝 줄 = 뗌).
+
+const HW_DT := 1.0 / 240.0
+## 화면 알갱이·떨림 (mm).
+const NOISE := 0.04
+## 마찰: size 튕김 거리(mm)·걸린 시간(초), lag = 살이 먼저 늘어나 화면엔 안 잡히는 거리(mm), shake = 누르고 있을 때 떨림(mm).
+const FRICTION := [
+	{"name": "미끄럼", "size": 13.0, "size_sd": 3.5, "time": 0.085, "time_sd": 0.015, "lag": 0.2, "shake": 0.35},
+	{"name": "보통", "size": 10.5, "size_sd": 3.0, "time": 0.095, "time_sd": 0.020, "lag": 0.5, "shake": 0.25},
+	{"name": "뻑뻑", "size": 8.0, "size_sd": 2.5, "time": 0.115, "time_sd": 0.025, "lag": 1.0, "shake": 0.20},
+]
+## 손짓 이름 → 바라는 결과. dash = 내닫기 수, tap = 탭 수, charge = 끝까지 끊기지 않고 모음, extra = 첫 내닫기 뒤 덤 내닫기 없음.
+const KINDS := {
+	"튕김": {"dash": 1}, "쉬었다 튕김": {"dash": 1}, "떼고 다시 튕김": {"dash": 2}, "걷다 튕김": {"dash": 1}, "튕김 중 끊김": {"dash": 1},
+	"걷다 뒤집기": {"dash": 0}, "천천히 끌기": {"dash": 0}, "내닫고 다시 잡아 걷기": {"extra": 0},
+	"톡": {"dash": 0, "tap": 1}, "톡톡": {"dash": 0, "tap": 2}, "꾹": {"charge": 1}, "꾹 중 끊김": {"charge": 1},
+}
+
+
+static func make(kind: String, friction: int, rng: RandomNumberGenerator) -> Array:
+	var f: Dictionary = FRICTION[friction]
+	var a := rng.randf_range(0.0, TAU)
+	var dir := Vector2.from_angle(a)
+	match kind:
+		"튕김":
+			return [_lift(_flick([[0.0, Vector2.ZERO]], rng.randf_range(0.0, 0.05), dir, 1.0, f, rng))]
+		"쉬었다 튕김":
+			return [_lift(_flick([[0.0, Vector2.ZERO]], rng.randf_range(0.11, 0.17), dir, 1.0, f, rng))]
+		"떼고 다시 튕김":
+			var one := _lift(_flick([[0.0, Vector2.ZERO]], 0.01, dir, 1.0, f, rng))
+			var t0: float = one[-1][0] + rng.randf_range(0.09, 0.16)
+			return [one, _lift(_flick([[t0, Vector2.ZERO]], 0.01, dir.rotated(rng.randf_range(-PI, PI)), 0.8, f, rng))]
+		"걷다 튕김":  # 9mm 밀어 걷다가 옆이나 뒤로 크게 튕긴다
+			var w := _slide([[0.0, Vector2.ZERO]], dir * 9.0, 0.35, 0.0)
+			w = _slide(w, dir * 2.0, 0.2, 0.0)
+			return [_lift(_flick(w, 0.0, dir.rotated(rng.randf_range(PI / 2, PI * 1.5)), 1.6, f, rng))]
+		"튕김 중 끊김":
+			var s := _flick([[0.0, Vector2.ZERO]], rng.randf_range(0.0, 0.05), dir, 1.0, f, rng)
+			var len_t: float = f["time"]
+			var cut: float = s[-1][0] - len_t * rng.randf_range(0.35, 0.65)
+			return _cut(s, cut, rng.randf_range(0.008, 0.04))
+		"걷다 뒤집기":
+			var r := _slide([[0.0, Vector2.ZERO]], dir * rng.randf_range(6.0, 10.0), rng.randf_range(0.22, 0.35), 0.0)
+			r = _wait(r, rng.randf_range(0.05, 0.4), f, rng)
+			r = _slide(r, dir.rotated(rng.randf_range(PI * 0.6, PI * 1.4)) * rng.randf_range(11.0, 16.0), rng.randf_range(0.2, 0.28), f["lag"])
+			return [_wait(r, 0.1, f, rng)]
+		"천천히 끌기":
+			return [_slide([[0.0, Vector2.ZERO]], dir * rng.randf_range(10.0, 24.0), rng.randf_range(0.5, 0.8), f["lag"])]
+		"내닫고 다시 잡아 걷기":
+			var d := _lift(_flick([[0.0, Vector2.ZERO]], 0.01, dir, 1.3, f, rng))
+			var t1: float = d[-1][0] + rng.randf_range(0.12, 0.3)
+			var g := _slide([[t1, Vector2.ZERO]], dir.rotated(rng.randf_range(-PI, PI)) * rng.randf_range(5.0, 8.0), rng.randf_range(0.2, 0.3), f["lag"])
+			return [d, _wait(g, 0.2, f, rng)]
+		"톡":
+			return [_wait([[0.0, Vector2.ZERO]], rng.randf_range(0.04, 0.11), f, rng)]
+		"톡톡":
+			var p := _wait([[0.0, Vector2.ZERO]], rng.randf_range(0.04, 0.09), f, rng)
+			var t2: float = p[-1][0] + rng.randf_range(0.06, 0.12)
+			var at := Vector2(rng.randfn(0.0, 0.8), rng.randfn(0.0, 0.8))
+			return [p, _wait([[t2, at]], rng.randf_range(0.04, 0.09), f, rng)]
+		"꾹":
+			return [_wait([[0.0, Vector2.ZERO]], 0.8, f, rng)]
+		"꾹 중 끊김":
+			return _cut(_wait([[0.0, Vector2.ZERO]], 0.8, f, rng), rng.randf_range(0.08, 0.7), rng.randf_range(0.008, 0.04))
+	return []
+
+
+## 가만히 (떨림 + 조금 밀림).
+static func _wait(s: Array, seconds: float, f: Dictionary, rng: RandomNumberGenerator) -> Array:
+	var t: float = s[-1][0]
+	var p: Vector2 = s[-1][1]
+	var drift := Vector2.from_angle(rng.randf_range(0.0, TAU)) * absf(rng.randfn(0.0, f["shake"])) * 2.0
+	var wob := Vector2.ZERO
+	var n := maxi(int(seconds / HW_DT), 1)
+	for i in range(1, n + 1):
+		wob = wob * 0.95 + Vector2(rng.randfn(0.0, 1.0), rng.randfn(0.0, 1.0)) * float(f["shake"]) * 0.12
+		s.append([t + i * HW_DT, p + drift * (float(i) / n) * minf(seconds / 0.3, 1.0) + wob])
+	return s
+
+
+## 부드럽게 밀기 (천천히 출발 → 빨라짐 → 멈춤). lag = 살이 늘어나 안 잡히는 거리.
+static func _slide(s: Array, delta: Vector2, seconds: float, lag: float) -> Array:
+	var t: float = s[-1][0]
+	var p: Vector2 = s[-1][1]
+	var n := maxi(int(seconds / HW_DT), 1)
+	var full := delta.length()
+	for i in range(1, n + 1):
+		var u := float(i) / n
+		var k := u * u * u * (10.0 - 15.0 * u + 6.0 * u * u)
+		s.append([t + i * HW_DT, p + delta / full * maxf(full * k - lag, 0.0)])
+	return s
+
+
+static func _flick(s: Array, wait: float, dir: Vector2, mult: float, f: Dictionary, rng: RandomNumberGenerator) -> Array:
+	if wait > 0.0:
+		s = _wait(s, wait, f, rng)
+	var size := maxf(rng.randfn(f["size"], f["size_sd"]), 5.0) * mult
+	var time := maxf(rng.randfn(f["time"], f["time_sd"]), 0.045) * sqrt(mult)
+	return _slide(s, dir * size, time, f["lag"])
+
+
+## 튕기며 떼기: 다 멈추기 전에 손이 뜬다 (끝 약 12ms 잘림).
+static func _lift(s: Array) -> Array:
+	return s.slice(0, maxi(s.size() - 3, 2))
+
+
+## 닿음 하나를 at초에서 gap초 동안 끊는다 (필름 밑 들뜸 등: 손은 계속 움직인다).
+static func _cut(s: Array, at: float, gap: float) -> Array:
+	var a := s.filter(func(q: Array) -> bool: return q[0] <= at)
+	var b := s.filter(func(q: Array) -> bool: return q[0] >= at + gap)
+	return [a, b] if a.size() >= 2 and b.size() >= 2 else [s]
+
+
+## 손짓 → 게임에 오는 이벤트. Godot 4.7.2 안드로이드: 끌기는 한 프레임에 하나로 합쳐지고 (use_accumulated_input),
+## 시각은 손이 움직인 때가 아니라 프레임이 이벤트를 꺼낸 때, 뗌 자리 = 마지막 끌기 자리.
+## 반환: 프레임 목록 [시각, [[종류 0 누름 1 끌기 2 뗌, px 자리], ...]].
+static func deliver(stroke: Array, fps: float, hitch: bool, px_per_mm: float, rng: RandomNumberGenerator) -> Array:
+	var hw: Array = []
+	for c: Array in stroke:
+		for i in c.size():
+			var p: Vector2 = c[i][1] + Vector2(rng.randfn(0.0, NOISE), rng.randfn(0.0, NOISE))
+			hw.append([c[i][0], 0 if i == 0 else 1, p])
+		hw.append([c[-1][0] + 0.001, 2, hw[-1][2]])
+	var end: float = hw[-1][0]
+	var hitch_at := rng.randf_range(-0.03, end) if hitch else INF
+	var hitch_len := rng.randf_range(0.05, 0.12)
+	var t := -rng.randf_range(1.0, 2.0) / fps
+	var frames: Array = []
+	var k := 0
+	while k < hw.size():
+		t += 1.0 / fps
+		if t >= hitch_at:
+			t += hitch_len
+			hitch_at = INF
+		var evs: Array = []
+		while k < hw.size() and float(hw[k][0]) <= t:
+			var at: Vector2 = Vector2(360, 800) + (hw[k][2] as Vector2) * px_per_mm
+			if hw[k][1] == 1 and not evs.is_empty() and evs[-1][0] == 1:
+				evs[-1][1] = at
+			else:
+				evs.append([hw[k][1], at])
+			k += 1
+		frames.append([t, evs])
+	return frames

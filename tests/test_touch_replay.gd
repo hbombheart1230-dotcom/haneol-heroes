@@ -1,0 +1,132 @@
+extends GdUnitTestSuite
+## 내닫기·기 모으기 재생 시험대 (touch_feel_1223): 만든 손짓(touch_strokes.gd)을 진짜 TouchController·SkillGesture에 넣어
+## 놓침(내닫기·모으기가 안 됨)과 헛나감(걷기가 내닫기로 샘) 비율을 화면 셋 × 프레임 셋 × 끊김 × 마찰 셋 × 감도로 센다.
+## 만든 손짓은 진짜 엄지가 아니다: 비율 자체가 아니라 앞뒤 차이만 본다. 표는 [touch-cell] 줄 (HH_TOUCH_N = 칸마다 손짓 수).
+
+const Strokes := preload("res://tests/touch_strokes.gd")
+const HERO := preload("res://data/heroes/yi_sun_sin.tres")
+## 뷰포트 px/mm (720x1280, expand): S20 6.2형 20:9 = 720/64.6mm, 폴드 7 바깥 6.5형 21:9 = 720/65.0mm, 안쪽 8.0형 2184x1968 = 1280/150.8mm.
+const SCREENS := {"S20": 11.15, "폴드 밖": 11.08, "폴드 안": 8.49}
+const FPS := [30.0, 60.0, 120.0]
+const LEVELS := [1, 2, 3]
+
+var caster: SkillCaster
+var ctrl: TouchController
+var _old_path := ""
+
+
+func before_test() -> void:
+	_old_path = GameSettings.settings_path
+	GameSettings.settings_path = GameSettings.test_path()
+	InputSensitivity.pin_normal()
+	InputSensitivity.unpin()
+	var player: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	caster = auto_free(SkillCaster.new())
+	caster.player = player
+	caster.kit = HERO.kit
+	caster.world = self
+	caster.projectile_scene = preload("res://scenes/projectile.tscn")
+	caster.enemy_source = func() -> Array: return []
+	add_child(caster)
+	caster.set_physics_process(false)
+	ctrl = auto_free(TouchController.new())  # 나무에 안 넣음 (설정 파일 안 읽음). player 없음 = 내닫기 판정만 센다
+	ctrl.skill_caster = caster
+
+
+func after_test() -> void:
+	GameSettings.settings_path = _old_path
+	InputSensitivity.pin_normal()
+
+
+func _reset(px_per_mm: float) -> void:
+	ctrl.cancel_all()
+	for c in get_children():  # 나간 기술이 남긴 것
+		if c != caster and c != caster.player:
+			c.free()
+	ctrl.touch_input = TouchMoveInput.new()
+	ctrl.touch_input.apply(ctrl.move_data)
+	ctrl.last_flick_time = -INF
+	caster.gesture.last_tap = -INF
+
+
+## 손짓 하나를 넣는다. 반환: {"dash", "tap", "charge"}.
+func _play(frames: Array) -> Dictionary:
+	var out := {"dash": 0, "tap": 0, "charge": 0}
+	var last_up := 0.0
+	for f: Array in frames:
+		for e: Array in f[1]:
+			if e[0] == 2:
+				last_up = f[0]
+	var held := 0.0
+	var prev: float = frames[0][0]
+	for f: Array in frames:
+		var t: float = f[0]
+		if t == last_up:  # 마지막 뗌 앞: 그때까지 이어 모으고 있었나
+			out["charge"] = int(caster.is_gesture_charging() and held >= 0.8 - caster.gesture.threshold(caster, 0.0) - 0.2)
+		for i in (f[1] as Array).size():
+			var e: Array = f[1][i]
+			var now := t + i * 0.00002
+			var flick := ctrl.last_flick_time
+			var tap := caster.gesture.last_tap
+			ctrl.handle_event(_event(e[0], e[1]), now)
+			out["dash"] += int(ctrl.last_flick_time != flick)
+			out["tap"] += int(caster.gesture.last_tap != tap)
+		caster.input.update(t)
+		held = held + t - prev if caster.is_gesture_charging() else 0.0
+		prev = t
+	return out
+
+
+func _event(kind: int, pos: Vector2) -> InputEvent:
+	if kind == 1:
+		var d := InputEventScreenDrag.new()
+		d.position = pos
+		return d
+	var e := InputEventScreenTouch.new()
+	e.position = pos
+	e.pressed = kind == 0
+	return e
+
+
+static func _bad(want: Dictionary, got: Dictionary) -> bool:
+	if want.has("extra"):
+		return got["dash"] > 1
+	if want.has("dash") and ((want["dash"] == 0 and got["dash"] > 0) or got["dash"] < want["dash"]):
+		return true
+	return (want.has("tap") and got["tap"] != want["tap"]) or (want.has("charge") and got["charge"] != 1)
+
+
+func _cell(kind: String, screen: String, fps: float, hitch: bool, friction: int, n: int) -> int:
+	var bad := 0
+	for i in n:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([kind, friction, i])  # 같은 손짓을 화면·프레임·감도마다 그대로
+		var stroke := Strokes.make(kind, friction, rng)
+		rng.seed = hash([kind, friction, i, 7])
+		_reset(SCREENS[screen])
+		bad += int(_bad(Strokes.KINDS[kind], _play(Strokes.deliver(stroke, fps, hitch, SCREENS[screen], rng))))
+	return bad
+
+
+func test_bench(timeout := 1800000) -> void:
+	var n := int(OS.get_environment("HH_TOUCH_N")) if OS.has_environment("HH_TOUCH_N") else 2
+	var total := {}
+	for level: int in LEVELS:
+		GameSettings.dash_sense = level
+		GameSettings.charge_start = level
+		for kind: String in Strokes.KINDS:
+			for screen: String in SCREENS:
+				for fps: float in FPS:
+					for hitch: bool in [false, true]:
+						for fr in 3:
+							var bad := _cell(kind, screen, fps, hitch, fr, n)
+							print("[touch-cell] %s|%s|%s|%d|%d|%s|%d|%d" % [InputSensitivity.label(level), kind, screen, fps, int(hitch), Strokes.FRICTION[fr]["name"], bad, n])
+							var key := [level, kind, screen, fps, hitch]
+							total[key] = int(total.get(key, 0)) + bad
+	# 쓸 만한 바닥: 60 프레임·끊김 없음·S20·보통에서 톡·톡톡은 늘 톡이고, 천천히 끌기는 내닫기가 아니다.
+	for kind: String in ["톡", "톡톡", "천천히 끌기"]:
+		assert_int(total[[1, kind, "S20", 60.0, false]]).override_failure_message(kind).is_equal(0)
