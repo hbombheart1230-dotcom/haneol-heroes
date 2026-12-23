@@ -165,9 +165,11 @@ func test_a_lean_already_playing_hushes_when_a_windup_starts() -> void:
 	e.attack.hold_left = 0.0
 	e.attack._cooldown = 0.0
 	e.attack.begin_windup(e.global_position, player)
+	GameTime.reset_all()
+	Engine.time_scale = 1.0  # 때린 타의 멈칫·느려짐이 남으면 물리 delta가 작아 거의 안 줄었다 (앞 스위트가 남긴 Feedback이 있을 때, 추정)
 	for i in 8:
 		EnemyHitLean.apply(e)
-	assert_float(e.reaction.lean.value().length()).is_less(before * 0.4)
+	assert_float(e.reaction.lean.value().length()).override_failure_message("기울기 %.4f → %.4f · delta %.5f · 배율 %.2f · 예고 %d" % [before, e.reaction.lean.value().length(), e.get_physics_process_delta_time(), Engine.time_scale, e.attack.state]).is_less(before * 0.4)
 	assert_vector(e.reaction.lean.step()).is_equal(Vector2.ZERO)
 
 
