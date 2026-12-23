@@ -6,8 +6,8 @@ extends RefCounted
 const TEETH := 8
 
 
-## 한 줄 (half -1 = 뒤, 1 = 앞). lit 0~1 = 밝아짐.
-static func row(b: BrushRibbons, at: Vector2, r: float, open: float, half: float, d: HuntTrapData, lit: float = 0.0, fade: float = 1.0) -> void:
+## 한 줄 (half -1 = 뒤, 1 = 앞). lit 0~1 = 다 밝아짐 (빛 번짐·이빨이 커짐). fill 0~1 = 이빨이 왼쪽부터 하나씩 밝아지는 몫.
+static func row(b: BrushRibbons, at: Vector2, r: float, open: float, half: float, d: HuntTrapData, lit: float = 0.0, fade: float = 1.0, fill: float = 0.0) -> void:
 	var flat := clampf(open, 0.0, 1.15)
 	var up := 1.0 - minf(flat, 1.0)
 	var rim := PackedVector2Array()
@@ -15,17 +15,19 @@ static func row(b: BrushRibbons, at: Vector2, r: float, open: float, half: float
 		var a := PI * i / 12.0
 		rim.append(at + Vector2(cos(a) * r, sin(a) * r * (0.5 * flat * half - 0.62 * up)))
 	if lit > 0.0:
-		b.ribbon(rim, _flat(13, 22.0), _tint(13, Color(d.frost, 0.5 * lit * fade)))
+		b.ribbon(rim, _flat(13, 46.0), _tint(13, Color(d.frost, 0.22 * lit * fade)))
+		b.ribbon(rim, _flat(13, 27.0), _tint(13, Color(d.frost, 0.5 * lit * fade)))
 	b.ribbon(rim, _flat(13, 12.0), _tint(13, Color(d.iron, fade)))
 	for i in TEETH:
 		var a := PI * (i + 0.5 + (0.25 if half > 0.0 else -0.05)) / (TEETH + 0.3)
 		var root := at + Vector2(cos(a) * r, sin(a) * r * (0.5 * flat * half - 0.62 * up))
 		var out := Vector2(cos(a) * 0.25, -0.75 + 0.35 * half)  # 누웠을 땐 위·바깥으로
 		var shut := Vector2(-cos(a) * 0.5, 0.95 if half > 0.0 else 0.8)  # 다물리면 가운데 아래로 물고 들어간다
-		var way := out.lerp(shut, up).normalized() * r * (0.42 + 0.16 * sin(a))
+		var way := out.lerp(shut, up).normalized() * r * (0.42 + 0.16 * sin(a)) * (1.0 + 0.35 * lit)
+		var on := maxf(lit, clampf(fill * TEETH - (TEETH - 1 - i), 0.0, 1.0))
 		b.ribbon(PackedVector2Array([root, root + way * 0.45, root + way]), PackedFloat32Array([15.0, 11.0, 0.0]), _tint(3, Color(d.iron, fade)))
-		b.ribbon(PackedVector2Array([root, root + way * 0.45, root + way * 0.94]), PackedFloat32Array([7.0, 5.5, 0.0]), _tint(3, Color(d.steel.lerp(d.frost, 0.25 + 0.75 * lit), fade)))
-	b.ribbon(rim, _flat(13, 3.5), _tint(13, Color(d.steel.lerp(d.frost, 0.35 + 0.65 * lit), fade)))
+		b.ribbon(PackedVector2Array([root, root + way * 0.45, root + way * 0.94]), PackedFloat32Array([7.0, 5.5, 0.0]), _tint(3, Color(d.steel.lerp(d.frost, 0.12 + 0.88 * on), fade)))
+	b.ribbon(rim, _flat(13, 3.5), _tint(13, Color(d.steel.lerp(d.frost, 0.2 + 0.8 * lit), fade)))
 
 
 ## 덫 밑 얼어붙은 바닥: 사방으로 뻗은 서릿금.

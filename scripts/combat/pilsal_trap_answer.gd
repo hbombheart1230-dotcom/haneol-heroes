@@ -84,6 +84,11 @@ func lit() -> int:
 	return armed if step == Step.LEAP or step == Step.CAUGHT else (near if near_for >= d.arm else -1)
 
 
+## 영웅 곁의 덫이 밝아지는 몫 0~1 (1 = 물 준비).
+func charge() -> float:
+	return clampf(near_for / maxf(d.arm, 0.01), 0.0, 1.0) if near >= 0 else 0.0
+
+
 func leaping() -> bool:
 	return step == Step.LEAP
 
