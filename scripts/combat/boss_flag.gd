@@ -22,6 +22,7 @@ static func data_of(e: Enemy) -> BossFlagData:
 
 ## 우두머리 e가 군기 w를 세웠다 (EnemyActions.plant). 세운 수·꺾은 수는 깃발 A가 꺼져 있어도 센다 (시뮬 비교).
 static func on_plant(e: Enemy, w: Enemy) -> void:
+	e.remove_meta(PLANT_FOR)
 	if w == null or BossFrame.of(e) == null:
 		return
 	var n := int(e.get_meta(PLANTED, 0)) + 1
@@ -59,10 +60,41 @@ static func on_broken(e: Enemy) -> void:
 	# 군기가 필살의 힘 (flag_powers_pilsal): 모으는 중에 다 꺾으면 답 (BossPilsalAnswer.tick → 기꺾), 그 밖엔 필살만 막힘 (pilsal_blocked).
 
 
+## 필살을 위해 군기 꽂기로 바꿔 둔 동안 · 그렇게 한 수 (기록).
+const PLANT_FOR := &"flag_plant_for_pilsal"
+const PLANTS_FOR := &"flag_plants_for_pilsal"
+
 ## 군기가 필살의 힘인데 살아 있는 군기가 없다 → 필살을 시작하지 못한다 (BossBigBeat._can_start, 다시 꽂을 때까지).
 static func pilsal_blocked(e: Enemy) -> bool:
 	var f := BossFrame.of(e)
 	return f != null and f.flag_powers_pilsal and not BossFrame.guarded(e)
+
+
+## 필살 차례인데 군기가 없어 막혔다 (BossBigBeat, 12-23 메인 "군기부터 꽂고 바로 필살로"): 다음 공격을 군기 꽂기로 바꾼다.
+## 꽂기는 제 예고가 그대로 있는 평소 공격이라 피할 수 있다. 쉬는 중(READY)일 때만, 같은 종류 연속 문(AttackSwap)은 지킨다.
+static func plant_for_pilsal(e: Enemy) -> bool:
+	var a := e.attack
+	if a == null or a.state != EnemyAttack.State.READY or a.is_chaining() or not pilsal_blocked(e):
+		return false
+	var plant := plant_attack(e)
+	if plant == null:
+		return false
+	if a.data != plant and not AttackSwap.to(a, plant):
+		return false
+	if not e.has_meta(PLANT_FOR):
+		e.set_meta(PLANT_FOR, true)
+		e.set_meta(PLANTS_FOR, int(e.get_meta(PLANTS_FOR, 0)) + 1)
+	return true
+
+
+## 군기 꽂기 공격 (세울 적이 있는 공격): 지금 목록 먼저, 없으면 자료의 기본 목록.
+static func plant_attack(e: Enemy) -> EnemyAttackData:
+	var lists: Array = [e.attack.patterns if e.attack else [], e.data.patterns if e.data else []]
+	for l: Array in lists:
+		for x in l:
+			if x is EnemyAttackData and (x as EnemyAttackData).spawn_on_strike != null:
+				return x
+	return null
 
 
 ## 살아 있는 군기 (답 물체 — BossPilsalAnswer.start, Kind.BANNERS).

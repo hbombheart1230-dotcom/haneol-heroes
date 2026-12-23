@@ -74,7 +74,7 @@ static func start(e: Enemy, label: String) -> float:
 static func big(e: Enemy, d: PilsalAnswerData) -> bool:
 	if d.big_first and int(e.get_meta(BossBigBeat.COUNT, 1)) <= d.big_count:
 		return _note_big(e)
-	if BossFrenzy.on(e) and e.difficulty_level >= d.big_frenzy_level and not e.has_meta(BIG_FRENZY):
+	if BossFrenzy.on(e) and e.difficulty_level >= d.big_frenzy_level and (d.big_frenzy_every or not e.has_meta(BIG_FRENZY)):
 		e.set_meta(BIG_FRENZY, true)
 		return _note_big(e)
 	return false
@@ -88,7 +88,7 @@ static func _note_big(e: Enemy) -> bool:
 
 ## 순수 (시험): 몇 번째·광폭·난이도로 큰 것인가 (광폭 큰 것은 한 번만이라 frenzy_used).
 static func big_for(nth: int, frenzy: bool, level: int, d: PilsalAnswerData, frenzy_used: bool) -> bool:
-	return (d.big_first and nth <= d.big_count) or (frenzy and level >= d.big_frenzy_level and not frenzy_used)
+	return (d.big_first and nth <= d.big_count) or (frenzy and level >= d.big_frenzy_level and (d.big_frenzy_every or not frenzy_used))
 
 
 static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Array[Enemy]) -> float:

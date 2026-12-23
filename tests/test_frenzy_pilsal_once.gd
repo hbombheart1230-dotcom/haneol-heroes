@@ -175,3 +175,36 @@ func test_waki_open_banner_window_closes_at_frenzy() -> void:
 			break
 	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(1)
 	assert_bool(b.has_meta(BossPilsalAnswer.SMALL)).is_false()
+
+
+## 12-23 메인 "군기가 없어서 막히면 군기부터 꽂고 바로 필살로": 필살 차례인데 군기가 없으면 다음 공격이 군기 꽂기 (제 예고 그대로).
+func test_waki_plants_first_when_the_pilsal_is_blocked() -> void:
+	var b: Enemy = sp.spawn_at(BossModePick.apply(BOSS), Vector2.ZERO)
+	b.set_physics_process(false)
+	b.attack.state = EnemyAttack.State.READY
+	b.attack._cooldown = 0.0
+	b.attack.hold(1000.0)
+	var bb := BossBigBeat.attach(b, b.data.boss_feel.big_beat)
+	var plant := BossFlag.plant_attack(b)
+	assert_object(plant).is_not_null()
+	assert_float(plant.windup).is_greater_equal(0.5)  # 꽂기도 예고가 있어 피할 수 있다
+	assert_bool(BossFlag.pilsal_blocked(b)).is_true()
+	for other: EnemyAttackData in b.attack.patterns:
+		if other != plant and other.kind != plant.kind:
+			b.attack.data = other
+			b.attack.last_kind = other.kind
+			break
+	_hp(b, 0.79)
+	bb.tick(0.05)
+	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)  # 필살은 아직
+	assert_bool(bb.clock.pending).is_true()  # 걸린 채
+	assert_object(b.attack.data).is_same(plant)  # 다음 공격 = 군기 꽂기
+	assert_int(int(b.get_meta(BossFlag.PLANTS_FOR, 0))).is_equal(1)
+	bb.tick(0.05)
+	assert_int(int(b.get_meta(BossFlag.PLANTS_FOR, 0))).is_equal(1)  # 한 번만 센다
+	var flag: Enemy = sp.spawn_at(BOSS, Vector2(200, 0))
+	flag.set_physics_process(false)
+	b.set_meta(BossFrame.PLANTS, [weakref(flag)])
+	BossFlag.on_plant(b, flag)
+	assert_bool(b.has_meta(BossFlag.PLANT_FOR)).is_false()
+	assert_bool(BossFlag.pilsal_blocked(b)).is_false()

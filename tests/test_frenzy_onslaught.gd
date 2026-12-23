@@ -67,13 +67,13 @@ func test_frames_climax_line() -> void:
 		var st := DodgeBuild.stage(sid)
 		var b := DodgeBuild.boss(st, DodgeBuild.home_of(st.id), 0)
 		var f := b.boss_feel.frame
-		assert_float(f.pilsal_frenzy_line).override_failure_message(sid).is_equal_approx(0.15, 0.001)
+		assert_float(f.pilsal_frenzy_line).override_failure_message(sid).is_equal_approx(0.25, 0.001)
 		for line in f.pilsal_lines:  # 줄 둘 다 광폭 뽑기(10~50%)보다 위: 광폭이 언제 와도 둘은 나온다
 			assert_float(line).override_failure_message(sid).is_greater(0.5)
 		assert_int(f.pilsal_lines.size()).is_equal(2)
 		assert_float(f.pilsal_min_gap).is_greater_equal(15.0)
 	for p: String in WAKI_FRAMES:  # 와키 틀 셋 (모드 빠름·아주 빠름 포함)
-		assert_float((load(p) as BossFrameData).pilsal_frenzy_line).is_equal_approx(0.15, 0.001)
+		assert_float((load(p) as BossFrameData).pilsal_frenzy_line).is_equal_approx(0.25, 0.001)
 
 
 func test_live_outside_attack_takes_frenzy_speed() -> void:

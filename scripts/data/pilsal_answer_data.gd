@@ -126,6 +126,8 @@ func reflect_need(level: int) -> int:
 @export var big_frenzy_level: int = 0
 ## 12-23 사용자 "필살 늘려": 처음 이 수만큼의 필살이 큰 것 (big_first일 때, 광폭 전 줄 둘) — 그 뒤 되풀이는 작은 것, 광폭 첫 것은 위 규칙으로 또 큰 것.
 @export var big_count: int = 2
+## 광폭 안의 필살은 되풀이까지 모두 큰 것 (소다 12-23: 큰 것이 광폭의 화약통뿐이라 광폭이 길어지면 27초마다 또).
+@export var big_frenzy_every: bool = false
 ## 작은 필살의 모으기 (초, 마지막 칼 예고 앞).
 @export var small_time: float = 1.6
 ## 답 창 동안 우두머리가 평소처럼 싸운다 (12-17 메인: 와키 20초 창에 대장이 안 쳐 시뮬 20초 멈춤·긴장 빠짐).

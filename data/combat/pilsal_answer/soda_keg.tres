@@ -28,6 +28,7 @@ time_by_level = PackedFloat32Array(6, 5.2, 4.4)
 time_by_mode = true
 big_first = false
 big_frenzy_level = 0
+big_frenzy_every = true
 fire_from_level = 1
 target_z = 6
 blast_art = ExtResource("3_blast")

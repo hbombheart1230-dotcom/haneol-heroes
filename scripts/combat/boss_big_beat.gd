@@ -149,6 +149,8 @@ func tick(delta: float) -> void:
 			if clock:  # 틀: 걸린 필살이 있으면 틈이 날 때까지 (접지 않음)
 				if clock.ready() and _can_start(a):
 					_arm(a)
+				elif clock.ready():
+					BossFlag.plant_for_pilsal(boss)  # 와키: 군기가 없어 막혔으면 군기부터 꽂고 필살로 (12-23)
 				return
 			waited = -left  # 시계가 찬 뒤 지난 시간
 			if waited > data.max_wait:
