@@ -249,7 +249,7 @@ func _bite(p: Player) -> void:
 	p.grant_invulnerability(d.fall)
 	EnemySprite.show_pose(boss, &"hit", d.fall)
 	BigBeatCueView.dismiss(boss)
-	BigBeatCueView.stagger(boss, data.finish_text, d.fall + 0.2, 84, 0.2)
+	BigBeatCueView.stagger(boss, data.finish_text, d.fall + 0.2, 84, 0.72)  # 아래쪽: 물린 이만주를 안 가리게
 	if is_instance_valid(view):
 		view.bite(armed, (p.global_position - boss.global_position).normalized())
 	GameTime.stop(boss.get_tree(), 0.13, 0.05, 0.0, true, 0.0, &"pilsal_trap")

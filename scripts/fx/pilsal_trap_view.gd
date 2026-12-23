@@ -6,8 +6,8 @@ extends Node2D
 ## 물리면 덫의 앞줄이 이만주 발 위로 다물려, 기꺾이 끝날 때까지 물고 있다. 그리기: 바닥 한 묶음 + 위 한 묶음 (+ 붉은 원).
 
 const HELD_MAX := 6.0
-const LOOK := 0.5  # 기울이는 몫 · 가장 많이(px)
-const LOOK_MAX := Vector2(120, 150)
+const LOOK := 0.65  # 기울이는 몫 · 가장 많이(px)
+const LOOK_MAX := Vector2(120, 230)
 
 var a: PilsalTrapAnswer
 var d: HuntTrapData
@@ -117,7 +117,7 @@ func _look(delta: float) -> void:
 	var e := _boss.get_ref() as Enemy
 	if _end < 0.0 and e and fb.player:
 		want = ((e.global_position - fb.player.global_position) * LOOK).clamp(-LOOK_MAX, LOOK_MAX)
-	fb.look = fb.look.lerp(want, 1.0 - exp(-7.0 * delta))
+	fb.look = fb.look.lerp(want, 1.0 - exp(-(14.0 if _bit >= 0 else 7.0) * delta))
 
 
 func _exit_tree() -> void:
