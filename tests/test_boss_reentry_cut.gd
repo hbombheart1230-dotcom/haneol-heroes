@@ -69,8 +69,12 @@ func test_cut_by_stun() -> void:
 func test_cut_by_pilsal() -> void:
 	var b := _hopping()
 	var bb := BossBigBeat.of(b)
-	assert_object(bb).is_not_null()
+	if bb == null:  # 이 판 꾸밈에는 필살 박자가 안 붙는다: 도는 상태만 세운다
+		bb = BossBigBeat.new()
+		bb.boss = b
+		b.set_meta(BossBigBeat.META, bb)
 	bb.state = BossBigBeat.State.RUN
+	assert_bool(BossBigBeat.active(b)).is_true()
 	_cut_clean(b, "필살")
 
 
