@@ -28,6 +28,7 @@ func _run() -> void:
 		_neutral()
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)
+	GroggyBurstData.get_default().attack = null  # 기꺾 끝 밀쳐내기(불바닥)는 두 칸 모두 뺀다 (같은 조건; 기꺾이 끝난 그 틱에 나가 버려 표시를 지우는 것으로는 못 막았음)
 	main = await ShotStage.open(self, stage, hero)
 	for i in 120:
 		await process_frame
@@ -50,7 +51,6 @@ func _run() -> void:
 		e.health.current = int(e.health.max * 0.9)
 		if e.attack:
 			e.attack.hold(1.0)
-		e.remove_meta(BossGroggyBurst.PENDING)  # 기꺾 끝 밀쳐내기(불바닥)는 두 칸 모두 뺀다 (같은 조건)
 		for o in get_nodes_in_group(Enemy.GROUP):  # 졸개는 영상에서 뺀다
 			if o != e and o is Enemy and not (o as Enemy).health.is_dead():
 				(o as Enemy).queue_free()
@@ -106,7 +106,7 @@ func _caption() -> void:
 
 
 const KEYS := ["body", "extra", "shake_mult", "flinch_mult", "drops_mult", "drops_glance_deg", "drops_size", "drops_speed", "drops_spread",
-	"number_scale", "number_alpha", "heavy_trauma", "spot_glow"]
+	"number_scale", "number_alpha", "heavy_trauma", "spot_glow", "drops_origin"]
 var _keep := {}
 
 
@@ -149,3 +149,4 @@ func _neutral() -> void:
 		r.drops_speed = 1.0
 		r.drops_spread = -1.0
 		r.spot_glow = 0.0
+		r.drops_origin = 0.0
