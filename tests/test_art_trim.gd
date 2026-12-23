@@ -66,6 +66,8 @@ func test_one_picture_no_lump_behind_the_hero() -> void:
 	assert_int(s.cone_art.piece_count).is_equal(0)
 	assert_int(s.cone_art.stack.layers.size()).is_equal(0)
 	assert_bool(s.cone.under_bodies).is_true()
+	for n in s.cone.dust_by_tier:
+		assert_int(n).is_equal(0)  # 눈 덩이가 영웅 위(z 5)에 떴다
 	assert_bool(s.mark_cone).is_false()
 	assert_bool(s.late_moves.has("도끼 휘두르기")).is_false()
 	assert_bool(s.late_moves.has("도끼 내려찍기")).is_true()

@@ -66,7 +66,7 @@ echo_delay = 0.07
 echo_width_k = 0.6
 dust_tex = ExtResource("t_clump")
 dust_size = Vector2(34, 34)
-dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 dust_tint = Color(0.95, 0.97, 1, 0.9)
 under_bodies = true
 
@@ -240,6 +240,7 @@ gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 ; 도끼 휘두르기 손질 (12-23 사용자 '갈다합은 1번이 나은데 어쩐다'): 그림의 힘은 그대로. 두 번 겹치던 같은 초승달을 한 장으로, 친 뒤 남던 회색 눈 뭉치·갈라진 바닥을 빼고,
 ; 눈발 획은 영웅 뒤로, 판정 밖은 옅게(trim), 까만 조각 대신 고운 눈가루로 사라짐.
+no_echo = PackedStringArray("도끼 휘두르기")
 trim = SubResource("Trim")
 mark_cone = false
 late_moves = PackedStringArray("도끼 내려찍기", "사냥 고리", "활 고리", "")
