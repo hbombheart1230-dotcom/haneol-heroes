@@ -104,5 +104,6 @@ plant_scale = 1.0
 pilsal_must_hit = true
 pilsal_range_kind = 4
 pilsal_range_prefer = PackedFloat32Array(0, 180)
+pilsal_blow_early = 0.16
 pilsal_blow_stroke = ExtResource("blow_stroke")
 pilsal_answer = ExtResource("pa_answer")
