@@ -136,6 +136,9 @@ func test_cone_moves_are_trimmed() -> void:
 	assert_int(s.fan_fill.size() + s.fan_fill_hard.size()).is_equal(0)
 	assert_bool(s.cone.under_bodies).is_true()
 	assert_bool(s.mark_cone).is_false()
+	assert_bool(s.no_stroke.has("칼 휘두르기")).is_true()
+	assert_bool(s.no_stroke.has("read_push")).is_false()
+	assert_float(minf(s.cone.tail_w, s.cone.tip_w)).is_greater(0.7)  # 온 둘레가 맞으니 뒤쪽도 가늘어지지 않게
 	for i in s.cone.strokes_by_tier.size():
 		assert_int(s.cone.strokes_by_tier[i]).is_equal(1)
 		assert_int(s.cone.dust_by_tier[i]).is_equal(0)

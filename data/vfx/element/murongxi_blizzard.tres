@@ -55,17 +55,17 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_bliz")
-width_px = 200.0
-radius_k = 0.95
+width_px = 120.0
+radius_k = 0.8
 sweep_k = 1.0
-tail_w = 0.55
-tip_w = 0.3
+tail_w = 0.85
+tip_w = 0.8
 tint = Color(0.9, 0.94, 0.97, 0.95)
-grow = 1.2
+grow = 1.1
 start_k = 0.0
 draw_on = 0.24
 hold = 0.3
-dry = 0.4
+dry = 0.3
 thin_to = 0.8
 strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 1)
 echo_delay = 0.07
@@ -256,6 +256,8 @@ late_moves = PackedStringArray("칼 휘두르기", "방패 성벽", "갈고리 �
 trim = SubResource("Trim")
 late_cone = SubResource("NoLate")
 mark_cone = false
+; 획은 밀어내기(온 둘레 360°)에만: 뒤쪽도 맞는다는 것을 고른 굵기로 한 바퀴. 칼 휘두르기는 초승달만.
+no_stroke = PackedStringArray("칼 휘두르기")
 art_swap = {
 ExtResource("o_spin"): SubResource("V_spin"),
 ExtResource("o_storm"): SubResource("V_storm"),
