@@ -19,7 +19,15 @@ extends SkillDef
 @export_group("겹물결 (판 안 패)")
 ## 베기 횟수. 2 이상이면 beat_interval초마다 같은 자리를 다시 한 바퀴 벤다 (한 번에 피해 damage 그대로, 고리도 다시).
 @export var beats: int = 1
-@export var beat_interval: float = 0.22
+@export var beat_interval: float = 0.10
+## 덧타 한 번의 피해 = damage × 이 비율 (12-23 사용자 '너무 많이 나와서 계속 나오는 느낌': 절반). 이름에 ratio라 성장 배율이 다시 키우지 않는다.
+@export var beat_ratio: float = 0.5
+## 덧타 번호(1부터)마다 뒤따르는 용의 크기·투명도 (갈수록 작고 옅게). 번호가 넘으면 마지막 값.
+@export var beat_look: PackedFloat32Array = PackedFloat32Array([0.85, 0.7, 0.55])
+## 거듭 베기 자국: 용 대신 바닥에 남는 옅은 물결 자국의 짙기 (피해는 그대로).
+@export var recut_trace_alpha: float = 0.4
+## 덧타 그림이 모두 끝나는 때(초, 해룡참 시작부터).
+@export var beat_end: float = 0.45
 @export_group("부채 겹")
 ## 부채 파도(용·물마루)가 나가는 순간 겹 (겹만 있는 SkillVfxData, 순신 효과 겹). 비면 없음.
 @export var fan_layers: SkillVfxData
@@ -147,7 +155,7 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		ElementEvents.emit(element, center + dir * reach * 0.5, reach * 0.5)  # 무대 장치 반응 (들불 끄기)
 	Feedback.impact_haptic()
 	for b in range(1, beats):
-		fan_again(ctx, center, dir, beat_interval * b)
+		fan_again(ctx, center, dir, beat_interval * b, b)
 	recut(ctx, center, dir)
 	var delays := PackedFloat32Array()
 	var half := deg_to_rad(fan.deg) * 0.5
@@ -193,8 +201,15 @@ func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enem
 
 
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
-func fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) -> void:
-	_fan_cut(ctx, center, dir, delay, damage, knockback * 0.4, true)
+func fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, nth: int = 1) -> void:
+	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio), 1), knockback * 0.4, true, -1, beat_look_of(nth))
+
+
+## nth번째 덧타 그림의 크기·투명도 (beat_look 비면 1).
+func beat_look_of(nth: int) -> float:
+	if beat_look.is_empty() or nth <= 0:
+		return 1.0
+	return beat_look[mini(nth - 1, beat_look.size() - 1)]
 
 
 ## 거듭 베기 (recut_time > 0): recut_interval초마다 같은 부채를 다시 (가벼운 벰, 밀기 없음). 반환: 예약한 벰 수 (시험).
@@ -204,13 +219,25 @@ func recut(ctx: SkillContext, center: Vector2, dir: Vector2) -> int:
 	var n := floori(recut_time / recut_interval + 0.001)
 	var gen := int(ctx.player.get_meta(RECUT_GEN, 0)) + 1  # 12-23 사용자 승인: 한 자리에만 — 새로 베면 앞 자리의 남은 벰은 사라진다
 	ctx.player.set_meta(RECUT_GEN, gen)
+	_recut_trace(ctx, center, dir)
 	for i in n:
 		_fan_cut(ctx, center, dir, recut_interval * (i + 1), recut_damage, 0.0, false, gen)
 	return n
 
 
+## 거듭 베기 바닥 자국 (12-23 사용자 '계속 나오는 느낌'): 벨 때마다 용 대신, 있는 물마루 그림 한 장이 recut_time 동안 옅게 남아 마른다.
+func _recut_trace(ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
+	if fan == null or fan.art == null:
+		return
+	var d := fan.duplicate() as FanWaveData
+	d.fade_time = recut_time
+	var trace := FanWaveFx.spawn(ctx, d, center, dir, fan_reach() + ring_edge_px, vfx_level)
+	if trace:
+		trace.modulate.a = recut_trace_alpha
+
+
 ## 부채 다시 베기 한 번 (겹물결·거듭 베기 공용): delay초 뒤 그때 부채 안 적. 그림: 정리판·사임당식은 칼끝 용 다시 (물마루 없음).
-func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1) -> void:
+func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0) -> void:
 	TickDelay.after(ctx.player, delay, func() -> void:
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 			return
@@ -218,8 +245,20 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 			return  # 더 새로 벤 자리가 있다
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
-		if dragon:  # 12-18 '칼질 우선': 다시 벨 때도 칼끝 용만 (물마루 뺌)
-			YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level))
+		if gen >= 0:
+			pass  # 거듭 베기: 그림 없음 — 바닥 자국은 recut()이 한 장만 깔아 둔다 (12-23)
+		elif dragon:  # 12-18 '칼질 우선': 다시 벨 때도 칼끝 용만 (물마루 뺌) — 덧타는 갈수록 작고 옅게
+			var dd := YiFinisherFrame.get_default().clean_dragon
+			if look < 1.0:  # 덧타 그림은 모두 beat_end초 안에 끝나게 (번호가 뒤일수록 짧게)
+				dd = dd.duplicate() as InkDragonData
+				var kk := clampf((beat_end - delay) / maxf(dd.sweep_time * (1.0 + dd.body_len) + dd.fade_time, 0.01), 0.3, 1.0)
+				dd.sweep_time *= kk
+				dd.fade_time *= kk
+			var dr := InkDragonFx.spawn(ctx, dd, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level)
+			YiSwingStroke.brush_node(dr)
+			if dr and look < 1.0:
+				dr.size_k *= look
+				dr.modulate.a = look
 		else:
 			HaeryongLook.get_default().shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level))
 		var hits := BeatHits.alive(fan_targets(ctx, center, dir))

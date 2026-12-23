@@ -35,6 +35,7 @@ static func levels_for(src: LevelRules, d: FoeHuntData) -> LevelRules:
 	l.picks_per_break = d.picks_per_break
 	l.cards_per_break = d.cards_per_break
 	l.last_break_picks = d.last_break_picks
+	l.boss_extra_cards = 0  # 대장을 잡은 뒤에 고르니 미리 줄 몫이 없다 (BossNoCards)
 	return l
 
 

@@ -14,6 +14,8 @@ var _since: float = INF
 var _buffer: float = 0.0
 ## 4타 자동 (AutoFinishData): 자동 3타 뒤 마무리를 기다리는 남은 시간 (0 = 없음).
 var auto_left: float = 0.0
+## 앞 마무리를 낸 시각 (빠른 칼 박자용, EnemyAttack.now_sec). 음수 = 아직 없음.
+var finish_at: float = -1000.0
 
 
 func tick(delta: float, window: float) -> void:
