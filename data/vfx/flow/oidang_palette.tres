@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 오이당 배 튕기기 (27): 청개구리 희멀건 배 + 이끼 초록 (대장 색 표 oidang).
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 1, 0.94, 1)
+core = Color(0.93, 0.93, 0.74, 1)
+body = Color(0.7, 0.78, 0.42, 1)
+deep = Color(0.31, 0.49, 0.133, 1)
+ash_dark = Color(0.4, 0.46, 0.3, 1)
+ash_light = Color(0.86, 0.9, 0.7, 1)
+ink = Color(0.086, 0.141, 0.047, 1)

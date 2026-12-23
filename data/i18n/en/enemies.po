@@ -1603,3 +1603,11 @@ msgstr "Venom grass"
 #: data/enemies/frenzy_skill/jungnim.tres
 msgid "풀을 베어라!"
 msgstr "Cut the grass!"
+
+#: data/enemies/frenzy_skill/oidang.tres
+msgid "배 튕기기"
+msgstr "Belly bounce"
+
+#: data/enemies/frenzy_skill/oidang.tres
+msgid "날아갈 때 내달아라!"
+msgstr "Dash while airborne!"

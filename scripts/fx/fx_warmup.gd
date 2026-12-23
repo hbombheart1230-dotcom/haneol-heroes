@@ -128,6 +128,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(sh)
 	if r is BossFrameData and (r as BossFrameData).pilsal_range_kind == PilsalRange.Kind.FOLD:  # 접히는 종이: 셰이더 둘과 그물 (12-23)
 		found["flow"].append_array([PilsalPaper.FACE, PilsalPaper.INK].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
+	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.FLING and not found["flow"].has(BossFlingView.DUST):  # 눌린 발밑 먼지 (27)
+		found["flow"].append(BossFlingView.DUST)
 	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO and not found["flow"].has(RopeStrand.SHADER):  # 밧줄 (12-23)
 		found["flow"].append(RopeStrand.SHADER)
 	if r is SkillDef and String((r as SkillDef).display_name) != "":
@@ -155,6 +157,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return Whiteout.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.GRASS:
 		return VenomGrass.SHADER
+	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.FLING:
+		return BossFlingView.GUST
 	if r is BossDebuffData and (r as BossDebuffData).spread_width > 0.0:
 		return IceSheet.SHADER if (r as BossDebuffData).round_floor else WetDeck.SHADER
 	if r is AcornFallData:

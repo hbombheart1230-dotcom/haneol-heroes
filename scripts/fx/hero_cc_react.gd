@@ -26,6 +26,7 @@ var _k := 1.0  # 움찔 곱 (안 밀림 영웅)
 var _posed := false  # 3D 몸짓을 걸어 둔 동안
 var _drag := false  # 적 쪽으로 끌려가는 중: 다 끌려올 때까지 그쪽으로 기운 채
 var _net_a := 0.0
+var _flung := false  # 떠서 날아가는 중 (큰 밀기 · 배 튕기기)
 var _wind_on := false  # 필살 길막기 돌풍 (HeroHinder.lean): 걸리는 순간 바람 쪽으로 한 번 기욺 (12-22 구루시마 태풍)
 
 
@@ -61,9 +62,14 @@ func _process(delta: float) -> void:
 		_wind_on = wl.x > 0.0
 		if _wind_on:
 			_start_wind(player.hinder.lean_dir(), wl, player.hinder.lift())
+			_flung = player.hinder.lift() > 0.0
+		elif _flung:  # 날아가다 내달아 섰다: 바로 똑바로
+			_flung = false
+			_stop_lean()
 	if player.hurt_beat.count != _seen_hurt:
 		_seen_hurt = player.hurt_beat.count
-		_start_hurt(player.hurt_beat.look_dir, player.hurt_beat.style)
+		if not _flung:  # 날아가는 몸짓을 맞은 움찔이 덮지 않게
+			_start_hurt(player.hurt_beat.look_dir, player.hurt_beat.style)
 	if not data.show:
 		_seen = g.taken
 		_tick_lean(delta)
@@ -73,7 +79,8 @@ func _process(delta: float) -> void:
 		return
 	if g.taken != _seen:
 		_seen = g.taken
-		_start(g)
+		if not _flung:
+			_start(g)
 	_tick_lean(delta)
 	var want := 1.0 if g.rooted() else 0.0
 	var a := move_toward(_net_a, want, delta / NET_FADE) if want < _net_a else want
