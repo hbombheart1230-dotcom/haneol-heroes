@@ -52,6 +52,8 @@ func _run() -> void:
 
 
 func _gap(e: Enemy) -> float:
+	if e.data.look_size >= 250.0:  # 거인: 발치에 바짝 (몸 그림보다 부딪히는 몸이 작다)
+		return e.body_radius * e.size_mult + 45.0
 	return e.body_radius * EnemySprite.look(e) * 0.8 + 40.0
 
 
