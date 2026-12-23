@@ -27,6 +27,8 @@ extends Resource
 @export var last_break_picks: int = 3
 ## 숨 고르기에 카드가 이보다 적으면 채워 준다 (서툴러도 물결마다 최소 보장).
 @export var min_cards_per_break: int = 1
+## 보스 직전 숨 고르기에 더 주는 카드: 대장 싸움 중엔 고르는 창이 없으니 (BossNoCards) 그 몫을 미리. 0이면 없음.
+@export var boss_extra_cards: int = 0
 
 
 func need(level: int) -> int:
@@ -55,7 +57,9 @@ func grants_stats(level: int) -> bool:
 func plan(banked: int, last: bool) -> Array[int]:
 	var cards := maxi(banked, min_cards_per_break)
 	var picks := last_break_picks if last else picks_per_break
-	if not last:
+	if last:
+		cards += maxi(boss_extra_cards, 0)
+	else:
 		cards = mini(cards, maxi(cards_per_break, 1))
 	picks = clampi(picks, 1, maxi(cards, 1))
 	var out: Array[int] = []
