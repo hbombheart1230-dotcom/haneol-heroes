@@ -22,6 +22,7 @@ var shell := 0.0
 var burst := 0.0
 var _clock := 0.0
 var _body := Vector2.ZERO
+var _feet := Vector2.ZERO
 var _mats: Array[ShaderMaterial] = []
 var _back: ColorRect
 var _front: ColorRect
@@ -36,9 +37,15 @@ static func attach(e: Enemy, d: FrenzyAuraData) -> FrenzyAuraFx:
 	n.name = NAME
 	n.enemy = e
 	n.data = d
-	n.z_index = -1  # 다른 적·영웅 모두의 몸 아래 (큰 기운이 뒤에 선 졸병을 가리지 않게)
-	e.add_child(n)
-	e.move_child(n, 0)  # 몸 뒤 (바닥 위)
+	# 광폭 고리와 같은 층(무대 장치: 바닥 위·모든 몸 아래)에서 대장을 따라간다 — 큰 기운이 뒤에 선 졸병을 가리지 않게.
+	# (z -1은 사람 몸 대장에서 바닥 밑으로 들어간다.) 그 층이 없으면 (시험) 몸 바로 뒤.
+	var host := e.get_tree().get_first_node_in_group(StageHazards.GROUP) if e.is_inside_tree() else null
+	if host:
+		host.add_child(n)
+		e.tree_exiting.connect(n.queue_free)
+	else:
+		e.add_child(n)
+		e.move_child(n, 0)
 	n._build()
 	return n
 
@@ -59,7 +66,8 @@ static func guarded(e: Enemy) -> bool:
 func _build() -> void:
 	_body = body_of(enemy)
 	var b := _body
-	position = Vector2(0, enemy.sprite.position.y + b.y / BODY.y * FEET)
+	_feet = Vector2(0, enemy.sprite.position.y + b.y / BODY.y * FEET)
+	global_position = enemy.global_position + _feet
 	if data.floor_glow > 0.0:
 		_quad(self, POOL, Rect2(-b.x * 2.2, -b.x * 0.9, b.x * 4.4, b.x * 1.8)).set_shader_parameter("strength", data.floor_glow)
 	var r := Rect2(-b.x * data.size.x * 0.5, -b.y * data.size.y, b.x * data.size.x, b.y * (data.size.y + 0.08))
@@ -67,10 +75,12 @@ func _build() -> void:
 	_back = get_child(-1)
 	_back.pivot_offset = Vector2(r.size.x * 0.5, r.size.y)
 	var over := Node2D.new()  # 무적 껍질: 몸 그림 바로 위
-	over.position = position
+	over.position = _feet
 	enemy.add_child(over)
 	enemy.move_child(over, enemy.sprite.get_index() + 1)
-	tree_exiting.connect(over.queue_free)
+	tree_exiting.connect(func() -> void:
+		if is_instance_valid(over):
+			over.queue_free())
 	_quad(over, RISE, r).set_shader_parameter("front", true)
 	_front = over.get_child(0)
 	_front.pivot_offset = _back.pivot_offset
@@ -108,9 +118,11 @@ func _quad(host: Node, sh: Shader, r: Rect2) -> ShaderMaterial:
 func _process(delta: float) -> void:
 	if not is_instance_valid(enemy) or enemy.health == null or enemy.health.is_dead():
 		visible = false
-		_front.visible = false
+		if is_instance_valid(_front):
+			_front.visible = false
 		return
 	_clock += delta
+	global_position = enemy.global_position + _feet
 	step(delta, guarded(enemy))
 	var level := smoothstep(0.0, 1.0, clampf(_clock / maxf(data.ramp, 0.01), 0.0, 1.0))
 	for m in _mats:

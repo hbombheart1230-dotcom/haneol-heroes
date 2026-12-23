@@ -57,3 +57,25 @@ func test_shell_fills_then_bursts_once() -> void:
 	for i in 60:
 		a.step(1.0 / 60.0, false)
 	assert_float(a.burst).is_equal(0.0)
+
+
+## 무대 장치 층이 있으면 거기(바닥 위·모든 몸 아래)에서 대장을 따라가고, 대장이 사라지면 같이 사라진다.
+func test_follows_from_the_floor_layer() -> void:
+	var host: StageHazards = auto_free(StageHazards.new())
+	host.add_to_group(StageHazards.GROUP)
+	add_child(host)
+	var was := GameTime.clock
+	GameTime.clock = Callable()
+	var e: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	e.data = load("res://data/enemies/waegun_commander.tres")
+	add_child(e)
+	e.set_physics_process(false)
+	var a := FrenzyAuraFx.attach(e, _el("waki").aura)
+	assert_object(a.get_parent()).is_same(host)
+	e.global_position = Vector2(120, -40)
+	a._process(0.016)
+	assert_vector(a.global_position).is_equal_approx(e.global_position + a._feet, Vector2(0.1, 0.1))
+	e.free()
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(a)).is_false()
+	GameTime.clock = was
