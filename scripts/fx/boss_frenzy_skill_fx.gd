@@ -36,26 +36,25 @@ static func strike(e: Enemy) -> bool:
 	var origin := a.aim_origin if a.aim_origin != Vector2.ZERO else e.global_position
 	match int(d.kind):
 		EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST:
-			lane(f.fx, s, origin, a.aim_dir, d.length, d.width, side, tier)
+			lane(f.fx, data, s, origin, a.aim_dir, d.length, d.width, side, tier)
 		EnemyAttackData.Kind.CONE:
 			ElementStrokeFx.cone(f.fx, s, e.global_position, a.aim_dir, d.radius, d.angle_degrees, side, tier)
 		EnemyAttackData.Kind.SLAM:
-			claws(f.fx, s, a.target_point, a.aim_dir, d.radius, side, tier)
+			claws(f.fx, data, s, a.target_point, a.aim_dir, d.radius, side, tier)
 		_:
 			ElementStrokeFx.ring(f.fx, s, e.global_position, -a.aim_dir, d.radius, d.ring_inner, tier)
 	return true
 
 
 ## 띠 하나: 굵은 획 + 등급만큼 곁 획. 곁 획도 띠 안에만.
-static func lane(parent: Node, s: ElementStrokeData, origin: Vector2, aim: Vector2, length: float, width: float, side: float, tier: int) -> Array[ElementStrokeFx]:
+static func lane(parent: Node, k: BossFrenzySkillData, s: ElementStrokeData, origin: Vector2, aim: Vector2, length: float, width: float, side: float, tier: int) -> Array[ElementStrokeFx]:
 	var out: Array[ElementStrokeFx] = []
 	for i in s.strokes(tier):
 		var w := width if i == 0 else width * SIDE_W
-		var fx := ElementStrokeFx.band(parent, s, origin, aim, length * (1.0 if i == 0 else SIDE_LEN), w)
+		var at := side * (1.0 if i % 2 == 1 else -1.0)
+		var fx := full(parent, k, s, origin, aim, length * (1.0 if i == 0 else SIDE_LEN), w, side if i == 0 else at)
 		if fx == null:
 			return out
-		var at := side * (1.0 if i % 2 == 1 else -1.0)
-		fx.side = side if i == 0 else at
 		if i > 0:
 			fx.global_position += aim.normalized().orthogonal() * width * SIDE_OFF * at
 			fx.delay = SIDE_DELAY * i
@@ -66,20 +65,29 @@ static func lane(parent: Node, s: ElementStrokeData, origin: Vector2, aim: Vecto
 
 
 ## 원 하나: 겨눈 쪽에서 비스듬히 나란한 획 셋 (발톱처럼) — 가장자리 획은 현 길이만큼 짧아 원 밖으로 안 나간다.
-static func claws(parent: Node, s: ElementStrokeData, at: Vector2, aim: Vector2, radius: float, side: float, tier: int) -> Array[ElementStrokeFx]:
+static func claws(parent: Node, k: BossFrenzySkillData, s: ElementStrokeData, at: Vector2, aim: Vector2, radius: float, side: float, tier: int) -> Array[ElementStrokeFx]:
 	var out: Array[ElementStrokeFx] = []
 	var dir := (aim.normalized() if aim != Vector2.ZERO else Vector2.DOWN).rotated(CLAW_TURN * side)  # 비스듬히: 큰 몸에 가려지지 않고 양옆으로 나온다
 	for i in CLAWS.size():
 		var off: float = CLAWS[i] * side
 		var half := radius * chord(absf(off) + CLAW_W * 0.25)
-		var fx := ElementStrokeFx.band(parent, s, at + dir.orthogonal() * off * radius - dir * half, dir, half * 2.0, radius * CLAW_W)
+		var fx := full(parent, k, s, at + dir.orthogonal() * off * radius - dir * half, dir, half * 2.0, radius * CLAW_W, side if i != 1 else -side)
 		if fx == null:
 			return out
-		fx.side = side if i != 1 else -side
 		fx.delay = CLAW_DELAY * i
 		out.append(fx)
 	ElementDustFx.along(parent, s, out[0], tier)
 	return out
+
+
+## 칠해진 데가 폭 width를 꽉 채우는 곧은 획 (side = 그림을 뒤집는 쪽).
+static func full(parent: Node, k: BossFrenzySkillData, s: ElementStrokeData, from: Vector2, aim: Vector2, length: float, width: float, side: float) -> ElementStrokeFx:
+	var w := width * k.band_fill
+	var fx := ElementStrokeFx.band(parent, s, from, aim, length, w)
+	if fx:
+		fx.side = side
+		fx.global_position -= aim.normalized().orthogonal() * side * w * k.band_shift
+	return fx
 
 
 ## 순수: 반지름 1인 원에서 가운데로부터 off 떨어진 줄의 반 길이.

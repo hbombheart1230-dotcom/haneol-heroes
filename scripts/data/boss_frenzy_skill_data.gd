@@ -23,6 +23,9 @@ extends Resource
 @export var give_up: float = 2.5
 @export var retry: float = 1.0
 @export_group("붓 획 (비면 그 대장의 지금 그림)")
+## 붓 그림(wind_stroke)은 제 폭의 절반쯤만, 한쪽으로 치우쳐 칠해져 있다: 띠·원 획의 폭 × band_fill, 폭 × band_shift만큼 옮겨 판정을 꽉 채운다.
+@export var band_fill: float = 1.7
+@export var band_shift: float = 0.14
 ## 돌진·찌르기 띠 · 부채꼴 · 내려찍기 원 · 속 빈 고리. 색은 body_color·rim_color·light_color.
 @export var line: ElementStrokeData
 @export var fan: ElementStrokeData

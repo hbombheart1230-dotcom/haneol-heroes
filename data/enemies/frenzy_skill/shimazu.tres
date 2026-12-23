@@ -2,11 +2,11 @@
 
 ; 시마즈 (순신) 광폭 새 기술 "십자 베기": 33% 단계에 있던 것을 광폭 시작으로 옮김 (12-23). 광폭 목록의 어깨 밀어 돌진 자리에 들어간다 — 기술 수는 그대로.
 ; 예고 .8 / .8초가 그대로 나온다 (예전 광폭 .576 / .468). 걸어서 비킬 틈 .31 / .10초 (예전 .08 / −.23). 피해·쉬는 틈은 예전 광폭 값과 같다 (쿨 .35배·회복 .4배 뒤).
-; 어려움·지옥은 부채 뒤 찌르기 한 번 더. 그림은 불 획(fire_stroke)을 판정 꼴대로 — 예전 그림은 찌르기인데 끝에 초승달이 떴다.
+; 어려움·지옥은 부채 뒤 찌르기 한 번 더. 그림은 주황 불 획을 판정 꼴대로 — 예전 그림은 찌르기인데 끝에 초승달이 떴다.
 [ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="3_stroke"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/fire_stroke.png" id="t_fire"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_fire"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_1.png" id="t_ember"]
 
 [sub_resource type="Resource" id="Wide"]
@@ -109,7 +109,7 @@ light_color = Color(1.000, 0.851, 0.541, 1)
 tint = Color(1, 1, 1, 1)
 tail_w = 1.0
 tip_w = 0.75
-tex_end = 0.86
+tex_end = 0.92
 grow = 1.05
 under_bodies = true
 start_k = 0.4

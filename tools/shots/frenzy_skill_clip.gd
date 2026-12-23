@@ -75,7 +75,7 @@ func _idle(e: Enemy, p: Player) -> void:
 func _film(e: Enemy, p: Player) -> void:
 	var a := e.attack
 	var times := FileAccess.open(_out + "/f/times.txt", FileAccess.WRITE)
-	var serial := a.windup_serial
+	var serial := a.windup_serial - 1  # 첫 예고는 포효가 끝나는 틱에 이미 떴다
 	var strikes := a.strikes
 	var told := 0.0
 	var way := Vector2.ZERO
