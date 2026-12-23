@@ -1,22 +1,13 @@
 class_name VenomGrass
 extends SlipField
 ## 독풀 (BossDebuffData GRASS, 죽림공 광폭 "독풀 돋우기" 27): 낫을 박은 자리에서 낮고 뾰족한 풀 포기가 번져 설 자리가 준다.
-## 싹(SPROUT초, 안 다침) → 다 자란 풀 (밟고 서 있으면 hurt_every초마다 조금씩 닳음). 영웅의 평타·기술이 닿은 포기는 베여 사라진다.
+## 싹(sprout초, 안 다침) → 다 자란 풀 (밟고 서 있으면 hurt_every초마다 조금씩 닳음). 영웅의 평타·기술이 닿은 포기는 베여 사라진다.
 ## 내닫는 동안은 안 다친다. 대장에게 가는 길 하나는 늘 비어 있다. 사는 동안·필살이 시작되면 걷힘은 SlipField와 같은 길.
 ## 봇·시험이 읽는 곳: covers(자리) = 지금 다치는 자리 · nearest_safe(자리) · standing() = 남은 포기 수.
 ## 그림: 포기 전부가 그물 하나·그리기 한 번, 꼭짓점은 처음 한 번 (자라고 흔들리고 베이는 것은 venom_grass.gdshader).
 
 const SHADER := preload("res://shaders/venom_grass.gdshader")
-const MAX := 64
-const GAP := 84.0  ## 포기 사이 (px)
-const FOOT := 46.0  ## 포기 하나가 차지하는 반지름 (px)
-const SPROUT := 0.5
-const SPREAD := 900.0  ## 번지는 빠르기 (px/초)
-const LANE := 54.0  ## 비워 둔 길의 반 폭
-const FAN := 170.0  ## 평타가 베는 거리 · 반 각 · 몸 둘레
-const FAN_HALF := 1.3
-const AROUND := 62.0
-const SKILL := 230.0  ## 기술이 베는 둘레
+const MAX := 64  ## 셰이더 칸 수 (venom_grass.gdshader tuft[64])
 
 var reach := 300.0
 ## 포기: x·y = 이 노드에서의 자리, z = 돋기 시작하는 때, w = 베인 때 (-1 = 서 있음).
@@ -34,19 +25,19 @@ func settle(area: PackedVector2Array) -> void:
 	var row := 0
 	var y := -reach
 	while y <= reach:
-		var x := -reach + (GAP * 0.5 if row % 2 == 1 else 0.0)
+		var x := -reach + (data.grass_gap * 0.5 if row % 2 == 1 else 0.0)
 		while x <= reach:
 			var p := Vector2(x + 19.0 * sin(x * 12.9 + y * 4.1), y + 17.0 * sin(x * 7.3 + y * 11.7))  # 줄 맞춰 심은 듯 보이지 않게
-			if tufts.size() < MAX and p.length() <= reach - FOOT * 0.5 and not _in_lane(p, way, lanes) and (area.size() < 3 or WalkArea.contains(area, global_position + p)):
-				tufts.append(Vector4(p.x, p.y, maxf(p.length() - length, 0.0) / SPREAD, -1.0))
-			x += GAP
-		y += GAP * 0.87
+			if tufts.size() < MAX and p.length() <= reach - data.grass_foot * 0.5 and not _in_lane(p, way, lanes, data.lane_half) and (area.size() < 3 or WalkArea.contains(area, global_position + p)):
+				tufts.append(Vector4(p.x, p.y, maxf(p.length() - length, 0.0) / data.spread_speed, -1.0))
+			x += data.grass_gap
+		y += data.grass_gap * 0.87
 		row += 1
 	_listen()
 	if GameTime.clock.is_valid() or data.palette == null:  # 시뮬: 그림 없음
 		return
 	material = data.palette.material(SHADER)
-	(material as ShaderMaterial).set_shader_parameter("sprout", SPROUT)
+	(material as ShaderMaterial).set_shader_parameter("sprout", data.sprout)
 	_send()
 	_mesh_on = true
 	var up := IceSpikes.burst(get_parent(), global_position, length * 0.9)
@@ -55,24 +46,47 @@ func settle(area: PackedVector2Array) -> void:
 
 
 ## 길: 첫째는 대장 쪽, 나머지는 고르게 돌아가며.
-static func _in_lane(p: Vector2, way: Vector2, lanes: int) -> bool:
+static func _in_lane(p: Vector2, way: Vector2, lanes: int, half: float) -> bool:
 	for i in lanes:
 		var u := way.rotated(TAU * i / lanes + (0.35 if i > 0 else 0.0))
-		if p.distance_to(u * maxf(p.dot(u), 0.0)) < LANE:
+		if p.distance_to(u * maxf(p.dot(u), 0.0)) < half:
 			return true
 	return false
 
 
+## 영웅의 평타·기술 신호를 듣는다. 이름 있는 함수로 잇고 사라질 때 끊는다 (_exit_tree).
 func _listen() -> void:
 	if not is_instance_valid(player):
 		return
 	var aa := player.get_node_or_null(^"AutoAttack") as AutoAttack
 	if aa:
-		aa.melee_swung.connect(func(way: Vector2, _n: int) -> void: mow(way))
+		aa.melee_swung.connect(_on_swung)
 		aa.ranged_windup.connect(mow)
 	var c := player.get_node_or_null(^"SkillCaster") as SkillCaster
 	if c:
-		c.skill_cast.connect(func(_s: SkillCaster.Slot, _n: int) -> void: mow(Vector2.ZERO))
+		c.skill_cast.connect(_on_cast)
+
+
+func _exit_tree() -> void:
+	if not is_instance_valid(player):
+		return
+	var aa := player.get_node_or_null(^"AutoAttack") as AutoAttack
+	if aa:
+		if aa.melee_swung.is_connected(_on_swung):
+			aa.melee_swung.disconnect(_on_swung)
+		if aa.ranged_windup.is_connected(mow):
+			aa.ranged_windup.disconnect(mow)
+	var c := player.get_node_or_null(^"SkillCaster") as SkillCaster
+	if c and c.skill_cast.is_connected(_on_cast):
+		c.skill_cast.disconnect(_on_cast)
+
+
+func _on_swung(way: Vector2, _hits: int) -> void:
+	mow(way)
+
+
+func _on_cast(_slot: SkillCaster.Slot, _hits: int) -> void:
+	mow(Vector2.ZERO)
 
 
 ## 영웅이 벤다: way = 휘두른 쪽 (0이면 둘레 전부 = 기술). 베인 수.
@@ -85,7 +99,7 @@ func mow(way: Vector2) -> int:
 		var f := tufts[i]
 		var off := Vector2(f.x, f.y) - from
 		var far := off.length()
-		var hit := far <= SKILL if way == Vector2.ZERO else far <= AROUND or (far <= FAN and absf(way.angle_to(off)) <= FAN_HALF)
+		var hit := far <= data.mow_skill if way == Vector2.ZERO else far <= data.mow_around or (far <= data.mow_px and absf(way.angle_to(off)) <= deg_to_rad(data.mow_half_deg))
 		if f.w < 0.0 and _t >= f.z and hit:
 			tufts[i].w = _t + far * 0.0004  # 가까운 것부터 차례로
 			n += 1
@@ -98,7 +112,7 @@ func mow(way: Vector2) -> int:
 
 
 func ripe(f: Vector4) -> bool:
-	return f.w < 0.0 and _t >= f.z + SPROUT
+	return f.w < 0.0 and _t >= f.z + data.sprout
 
 
 func standing() -> int:
@@ -110,7 +124,7 @@ func covers(at: Vector2) -> bool:
 	if left <= DRY * 0.5:
 		return false
 	var p := at - global_position
-	return tufts.any(func(f: Vector4) -> bool: return ripe(f) and p.distance_to(Vector2(f.x, f.y)) <= FOOT)
+	return tufts.any(func(f: Vector4) -> bool: return ripe(f) and p.distance_to(Vector2(f.x, f.y)) <= data.grass_foot)
 
 
 ## 가장 가까운 안 다칠 자리 (16방향, 20px씩).
@@ -118,7 +132,7 @@ func nearest_safe(from: Vector2) -> Vector2:
 	for r in range(0, int(reach * 2.0), 20):
 		for i in 16:
 			var p := from + Vector2.from_angle(TAU * i / 16.0) * r
-			if not tufts.any(func(f: Vector4) -> bool: return f.w < 0.0 and (p - global_position).distance_to(Vector2(f.x, f.y)) <= FOOT + 6.0):
+			if not tufts.any(func(f: Vector4) -> bool: return f.w < 0.0 and (p - global_position).distance_to(Vector2(f.x, f.y)) <= data.grass_foot + 6.0):
 				return p
 	return from
 
@@ -172,7 +186,7 @@ func _draw() -> void:
 		cols.append(Color(id, 0.0, 0.0, 0.0))
 		for i in 12:
 			var a := TAU * i / 12.0
-			pts.append(c + Vector2(cos(a), sin(a) * 0.62) * FOOT * (1.2 + 0.18 * sin(i * 2.6 + n)))
+			pts.append(c + Vector2(cos(a), sin(a) * 0.62) * data.grass_foot * (1.2 + 0.18 * sin(i * 2.6 + n)))
 			uvs.append(c)
 			cols.append(Color(id, 0.0, 1.0, 0.0))
 			idx.append_array([k, k + 1 + i, k + 1 + (i + 1) % 12])

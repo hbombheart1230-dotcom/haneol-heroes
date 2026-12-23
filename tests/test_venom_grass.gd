@@ -22,7 +22,7 @@ func test_sprouts_are_safe_then_the_grass_hurts() -> void:
 	var f := _lay(b)
 	player.global_position = _spot(f)
 	var hp := player.health.current
-	while f._t < f.tufts[0].z + VenomGrass.SPROUT - 0.05:
+	while f._t < f.tufts[0].z + f.data.sprout - 0.05:
 		f._physics_process(DT)
 	assert_int(player.health.current).is_equal(hp)
 	for i in 12:
@@ -111,3 +111,40 @@ func test_the_frenzy_skill_lays_the_grass() -> void:
 	_drop()
 	FrenzyRoll.override = null
 	BossSim.reset_globals()
+
+
+## 신호를 이름 있는 함수로 잇고, 사라질 때 다 끊는다: 거듭 깔아도 안 쌓인다 (검토 12-24).
+func test_signals_are_let_go_when_the_grass_is_gone() -> void:
+	var b := _open(load(MANTIS), false, false)
+	var aa := AutoAttack.new()
+	aa.name = "AutoAttack"
+	aa.player = player
+	player.add_child(aa)
+	aa.set_physics_process(false)
+	var c := SkillCaster.new()
+	c.name = "SkillCaster"
+	c.player = player
+	player.add_child(c)
+	c.set_physics_process(false)
+	var all := [aa.melee_swung, aa.ranged_windup, c.skill_cast]
+	var before := all.map(func(s: Signal) -> int: return s.get_connections().size())
+	for n in 3:
+		var f := _lay(b)
+		for i in all.size():
+			assert_int((all[i] as Signal).get_connections().size()).is_equal(int(before[i]) + 1)
+		for i in 60:
+			f._physics_process(DT)
+		player.global_position = _spot(f)
+		var was := f.standing()
+		aa.melee_swung.emit(Vector2.DOWN, 0)
+		assert_int(f.standing()).is_less(was)
+		was = f.standing()
+		c.skill_cast.emit(SkillCaster.Slot.CHARGE, 0)
+		assert_int(f.standing()).is_less(was)
+		f.free()
+		for i in all.size():
+			assert_int((all[i] as Signal).get_connections().size()).is_equal(int(before[i]))
+	aa.melee_swung.emit(Vector2.DOWN, 0)
+	_drop()
+	aa.free()
+	c.free()
