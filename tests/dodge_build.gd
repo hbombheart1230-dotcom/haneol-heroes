@@ -166,6 +166,7 @@ static func frenzy_list(e: EnemyData, list: Array, diff: int) -> Array:
 			list = AttackWaits.list(list, m, m)
 	else:
 		list = BossFrenzy.tune(list, BossSpeedAfter.speed_free(feel.frenzy) if after else feel.frenzy, diff)
+	list = BossFrenzySkill.swapped(list, e, diff)  # 시마즈: 어깨 밀어 돌진 → 십자 베기
 	var g := feel.giant_form
 	if g:
 		var out: Array = []

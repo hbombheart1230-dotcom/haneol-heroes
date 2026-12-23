@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 오시와케 은빛 쇠 (노트: 심 흰빛 · 몸 #a9b4bd · 테 #17191d). 삭으면 쇠가루.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 1, 1, 1)
+core = Color(0.87, 0.9, 0.91, 1)
+body = Color(0.663, 0.706, 0.741, 1)
+deep = Color(0.427, 0.47, 0.514, 1)
+ash_dark = Color(0.427, 0.47, 0.514, 1)
+ash_light = Color(0.87, 0.9, 0.91, 1)
+ink = Color(0.09, 0.098, 0.114, 1)

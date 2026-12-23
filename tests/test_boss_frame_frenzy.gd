@@ -45,6 +45,14 @@ func _boss(d: EnemyData = BOSS) -> Enemy:
 	return e
 
 
+## 첫 광폭 새 기술(12-23)이 끝난 셈: 밀고 당기기·정예 부르기가 그 뒤로 미뤄진다.
+func _skill_done(e: Enemy) -> void:
+	BossFrenzySkill.tick(e, 0.016)
+	var r := BossFrenzySkill.of(e)
+	r._drop(e.attack)
+	assert_bool(BossFrenzySkill.holds_first(e)).is_false()
+
+
 func _roar_through(e: Enemy, secs: float) -> void:
 	var t := 0.0
 	while t < secs:
@@ -85,6 +93,11 @@ func test_shove_once_on_return() -> void:
 	assert_bool(e.has_meta(BossFrenzyShove.META)).is_false()  # 무적 동안은 밀지 않음
 	_roar_through(e, FRAME.frenzy_invuln + 0.2)
 	e.attack.hold_left = 0.0
+	player.global_position = Vector2(0, 600)
+	BossFrenzyShove.tick(e, player)
+	assert_bool(e.has_meta(BossFrenzyShove.META)).is_false()  # 첫 자리는 광폭 새 기술 (12-23)
+	player.global_position = Vector2(0, 60)
+	_skill_done(e)
 	BossFrenzyShove.tick(e, player)
 	assert_bool(e.has_meta(BossFrenzyShove.META)).is_false()  # 붙어 있으면 없음: 4기술 와키자카는 광폭 밀기가 없다 (방패 밀치기는 뽑기, 12-13)
 	player.global_position = Vector2(0, 600)  # 멀리 → 갈고리 당기기 (② = 광폭 끌기)
@@ -169,6 +182,7 @@ func test_fast_frames_short_roar_then_repeat_shove() -> void:
 		_roar_through(e, 2.2)
 		assert_bool(BossFrenzyRoar.roaring(e)).is_false()
 		e.attack.hold_left = 0.0
+		_skill_done(e)
 		player.global_position = Vector2(0, 600)  # 멀리 → 갈고리 (기술 4개 12-13: 광폭 밀기 없음)
 		e.attack.last_kind = -1
 		BossFrenzyShove.tick(e, player)

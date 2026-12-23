@@ -101,7 +101,7 @@ func test_layer_draws_then_frees_itself() -> void:
 	assert_object(layer).is_not_null()
 	var bursts := layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()
 	assert_int(bursts).is_equal(2)  # 먹 튀김 입자 두 갈래 (휘두를 때·맞을 때, 12-16); 꽃잎은 사임당 판만 (아래)
-	assert_int(layer.get_child_count() - bursts).is_equal(FxWarmupLayer.materials().size())
+	assert_int(layer.get_child_count() - bursts - layer.flow.size()).is_equal(FxWarmupLayer.materials().size())  # 그림 없이 그리는 효과 셰이더는 이 판이 쓰는 만큼 자식이 더 (12-23, 평타 획도 그 자료)
 	assert_float(layer.modulate.a).is_less(0.05)
 	for i in layer.frames + 2:
 		layer._process(0.016)

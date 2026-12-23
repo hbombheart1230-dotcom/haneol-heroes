@@ -14,6 +14,14 @@ var blast := HeroBlast.new()  # 큰 밀기 한 번 (돌풍 hold와 따로 흐름
 var _lean_blast := Vector2.ZERO
 var _hush := 0.0  # 저절로 나가는 공격을 쉬는 남은 초
 var _lift := 0.0
+## 삼켜짐 (BossSwallow 12-23): 손을 아예 못 쓰는 동안. carry = 그동안 끌려 들어가는 속도(px/s), struggles = 그동안 두드린 수 (이어서 셈).
+const LOCK := 0.06
+var carry := Vector2.ZERO
+var struggles := 0
+var _lock := 0.0
+## 젖은 바닥 (SlipField 12-23): 걷던 빠르기가 죽는 데 걸리는 시간(초).
+var slip_time := 0.0
+var _slip := 0.0
 var _lean := Vector2.ZERO  # (기울 각도, 기울 시간) — 그림만, HeroCcReact가 돌풍 시작에 한 번 기울인다
 
 
@@ -40,11 +48,45 @@ func hush(seconds: float) -> void:
 
 
 func hushed() -> bool:
-	return _hush > 0.0
+	return _hush > 0.0 or locked()
+
+
+## 손을 못 쓰게 붙든다 (매 틱 다시 부르면 이어지고, 부를 이가 없으면 LOCK초 뒤 저절로 풀린다).
+func lock(vel: Vector2) -> void:
+	_lock = LOCK
+	carry = vel
+
+
+func unlock() -> void:
+	_lock = 0.0
+	carry = Vector2.ZERO
+
+
+func locked() -> bool:
+	return _lock > 0.0
+
+
+## 붙들린 동안의 손짓 한 번. 붙들려 있으면 true (부른 쪽은 하려던 것을 그만둔다).
+func struggle() -> bool:
+	if not locked():
+		return false
+	struggles += 1
+	return true
+
+
+func slip(seconds: float, stop_time: float) -> void:
+	_slip = seconds
+	slip_time = stop_time
+
+
+func slipping() -> bool:
+	return _slip > 0.0
 
 
 func tick(delta: float) -> void:
 	_hush = maxf(_hush - delta, 0.0)
+	_lock = maxf(_lock - delta, 0.0)
+	_slip = maxf(_slip - delta, 0.0)
 	blast.tick(delta)
 	if _left <= 0.0:
 		return
@@ -57,6 +99,8 @@ func tick(delta: float) -> void:
 func reset() -> void:
 	blast.stop()
 	_hush = 0.0
+	_slip = 0.0
+	unlock()
 	_drop()
 
 

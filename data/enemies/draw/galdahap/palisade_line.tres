@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+; 갈다합 어려움+ 뽑기 (12-23): '왕복 돌진'이 광폭 새 기술로 옮겨 간 빈자리. 옛 목책 세우기(gyeongbok/palisade)에 3D 몸짓을 채운 사본.
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Resource" path="res://data/enemies/gyeongbok_palisade.tres" id="2_wall"]
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"attack2"
+live_anim = &"l1_attack2"
+trigger_range = 520.0
+windup = 0.8
+radius = 70.0
+bypass_cap = true
+damage = 12
+cooldown = 3.2
+recovery = 0.4
+spawn_on_strike = ExtResource("2_wall")
+spawn_cap = 4
+spawn_count = 4
+spawn_gap = 150.0
+draw_name = "목책 세우기"
+draw_tags = PackedStringArray("wall")
+tip_event = &"boss_wall"

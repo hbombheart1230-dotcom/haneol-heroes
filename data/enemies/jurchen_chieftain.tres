@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_fx.tres" id="fx_galdahap"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_ring.tres" id="hv_gal_ring"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy_skill/galdahap.tres" id="fz_skill"]
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
 drop_weight = ExtResource("sw_weight")
@@ -277,6 +278,7 @@ big_beat = SubResource("BigBeat")
 frame = ExtResource("frame")
 frenzy = ExtResource("frenzy")
 frenzy_pull = ExtResource("fz_pull")
+frenzy_skill = ExtResource("fz_skill")
 finale_time = 3.9
 finale_slow_time = 1.65
 finale_slow_back = 0.75

@@ -49,7 +49,7 @@ static func crowd_held(sp: Node, whole_beat: bool = true) -> bool:
 		return false
 	for n in sp.get_children():
 		var b := n as Enemy
-		if b and b.data and b.data.is_boss and big_now(b, whole_beat):
+		if b and b.data and b.data.is_boss and ((whole_beat and BossFrenzySkill.alone(b)) or big_now(b, whole_beat)):
 			return true
 	return false
 
@@ -59,6 +59,8 @@ static func big_now(b: Enemy, whole_beat: bool = true) -> bool:
 	var f := BossFrame.of(b)
 	if f == null or not f.crowd_wait_big or b.health == null or b.health.is_dead():
 		return false
+	if BossDebuff.quiet(b):  # 디버프가 영웅을 붙든 동안도 (12-23)
+		return true
 	var bb := BossBigBeat.of(b)
 	var a := b.attack
 	var winding := a != null and a.state == EnemyAttack.State.WINDUP

@@ -51,7 +51,7 @@ func _bosses() -> Array[EnemyData]:
 
 ## 지금 도는 답을 게임이 세는 길 그대로 푼 것으로 만든다. 그런 길이 없는 답(날아올 것을 기다림 등)은 풀림을 바로 부른다.
 func _solve(b: Enemy) -> void:
-	for key: StringName in [&"pilsal_lob", &"pilsal_stamp", &"pilsal_lure"]:
+	for key: StringName in [&"pilsal_lob", &"pilsal_vine", &"pilsal_lure"]:
 		if b.has_meta(key):
 			(b.get_meta(key) as RefCounted).set(&"won", true)
 			return
