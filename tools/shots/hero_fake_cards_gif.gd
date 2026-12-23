@@ -91,6 +91,8 @@ func _pass(main: Node, cfg: Dictionary, which: String, spot: Vector2, secs: floa
 	for k in frames:
 		if k == 18:
 			_cast(which, caster, player)
+		if which.begins_with("sundial") and k in [40, 56, 72, 88]:  # 덤이 걸린 채 평타 넷 (금빛 숫자가 보이는지)
+			caster.cast(SkillCaster.Slot.TAP, 0.0, 1.0, caster.kit.tap.cooldown)
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
 		var center := Vector2i(player.get_global_transform_with_canvas().origin + (cfg["look"] as Vector2))
