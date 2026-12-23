@@ -152,7 +152,11 @@ func set_body(tilt: Vector2, twist: float, bend: float, knee: float) -> void:
 		if twist == 0.0 and bend == 0.0 and knee == 0.0:
 			return
 		var model := pivot.get_child(0) as Node3D
-		_bend = BodyBend.attach(model, model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
+		for f in model.find_children("*", "Skeleton3D", true, false):
+			_bend = BodyBend.attach(model, f)
+			break
+		if _bend == null:
+			return
 	_bend.set_bend(twist, bend, knee)
 
 
