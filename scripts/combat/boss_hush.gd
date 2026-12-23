@@ -71,6 +71,8 @@ static func holds(e: Enemy, data: BossHushData = DATA) -> bool:
 			continue
 		if data.radius > 0.0 and b.global_position.distance_to(e.global_position) > data.radius:
 			continue
+		if BossFrenzySkill.alone(b):  # 포효 뒤 첫 광폭 기술: 졸병까지 모두 (12-23)
+			return true
 		if big_tell(b, data):
 			if CommanderBasic.frees_trash(b, e) and not CommanderBasic.trash_full(b, e):
 				continue  # 광폭: 졸병은 같이 덤빈다 (동시 상한 안에서, 필살 동안은 숨죽임)
@@ -80,8 +82,8 @@ static func holds(e: Enemy, data: BossHushData = DATA) -> bool:
 
 ## 우두머리 b가 큰 한 방을 겨누는 중인가 (또는 친 뒤 tail초 안).
 static func big_tell(b: Enemy, data: BossHushData = DATA) -> bool:
-	if BossBigBeat.active(b):
-		return true  # 큰 박자: 외침부터 쓰러짐 창 끝까지 (BigBeatData)
+	if BossBigBeat.active(b) or BossFrenzySkill.running(b):
+		return true  # 큰 박자·광폭 새 기술: 외침부터 쓰러짐 창 끝까지 (BigBeatData)
 	var a := b.attack
 	if a == null or a.data == null or not BigHit.applies_to(b):
 		return false

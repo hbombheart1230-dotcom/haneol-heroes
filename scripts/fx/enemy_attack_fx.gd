@@ -197,8 +197,7 @@ static func windup(e: Enemy) -> void:
 		BossPilsalSky.rise(e)  # 외침 없이 시작한 필살도 하늘 (12-16)
 	var fx := _fx_of(e)
 	var v := null if CommanderBasic.is_basic(d) or BossElementFx.calm(e, fx, d) else pick(d, fx, EnemyFxSet.Slot.WINDUP)  # 평타·광폭 전: 몸 젖히는 동작이 예고 (몸 둘레 고리 없음)
-	if v and PilsalThreat.hides_tell(e.attack):
-		v = null  # 답 못 한 '반드시 맞는' 칼: 예고 꾸밈 고리도 감춤 — 어둠이 대신 (boss-rush-match 12-17 규칙 ①, 종류 가리지 않음)
+	if v and PilsalThreat.hides_tell(e.attack): v = null  # 답 못 한 '반드시 맞는' 칼: 예고 꾸밈 고리도 감춤 — 어둠이 대신 (boss-rush-match 12-17 규칙 ①, 종류 가리지 않음)
 	var sc := _scale(e, fx)
 	if v and BossElementFx.gather(e, fx, _tier_of(e, d, fx), sc) and not BossElementFx.keeps_art(fx):  # 대장 원소 예고 기운 (그림 그대로면 위에 더함)
 		v = null
@@ -216,6 +215,7 @@ static func _tier_of(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> int:
 static func strike(e: Enemy) -> void:
 	var d := e.attack.data
 	PilsalCam.boss_strike(e, d)  # 대장 필살 마지막 칼: 짧게 당김 (PilsalCamData, 예고 안 가림)
+	if BossFrenzySkillFx.strike(e): return  # 광폭 새 기술: 제 붓 획만 (12-23)
 	var fx := _fx_of(e)
 	var calm := BossElementFx.calm(e, fx, d)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)

@@ -12,8 +12,8 @@ extends RefCounted
 static func aim(e: Enemy) -> void:
 	var f := BossFrame.of(e)
 	var a := e.attack if f else null
-	if a == null or a.data == null or not a._chain_hit or a.is_shoot() or a.data.strike_at_self or BossPilsalDodge.last(e, a.data):
-		return  # 필살 마지막 칼은 예고를 줄이지 않고 늦게 다시 겨눈다 (reaim)
+	if a == null or a.data == null or not a._chain_hit or a.is_shoot() or a.data.strike_at_self or BossPilsalDodge.last(e, a.data) or BossFrenzySkill.is_move(a.data):
+		return  # 광폭 새 기술은 적힌 예고 그대로. 필살 마지막 칼은 예고를 줄이지 않고 늦게 다시 겨눈다 (reaim)
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or p.is_dead() or f.read_window <= 0.0 or not p.dashed_within(f.read_window):
 		return
