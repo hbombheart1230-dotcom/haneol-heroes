@@ -232,6 +232,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.68, 0.42, 0.27, 1)
 element = &"earth"
 keep_art = true
 cone = SubResource("Cone")
