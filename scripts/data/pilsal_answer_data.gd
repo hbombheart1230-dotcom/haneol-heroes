@@ -4,7 +4,7 @@ extends Resource
 ## BossFrameData.pilsal_answer에 건다. 필살이 걸리면 (BossBigBeat._arm) 우두머리가 time초 기를 모으는 동안 답 물체를 세우고,
 ## 다 깨면 필살 접힘 + 그로기, 시간이 지나면 남은 물체가 걷히고 마지막 칼은 피할 수 없다 (BossPilsalAnswer).
 
-enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, LASSO = 20, STILL = 21 }
+enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, LASSO = 20, STILL = 21, TRAP = 22 }
 ## BREAK 우두머리에게 먹히는 답 → 금빛 '기세를 꺾었다' + 그로기 · BLOCK 영웅만 살리는 답 (숨기) → 먹빛 '막아냈다', 필살 접힘, 그로기 없음 (12-17 '나').
 
 ## SEALS 몸 둘레 약점 도장 (모용희 얼음 燕) · FAR 멀리 있는 것 (시마즈 북 신호수)
@@ -12,6 +12,7 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 ## · BANNERS 군기 (와키, BossFlag): 세울 것 없음 — 이미 꽂힌 군기가 답 물체 (필살을 모으는 동안 다 꺾으면 기꺾)
 ## · REFLECT 되받아치기 (오시와케 신호 불화살, 12-17): 기 모으는 동안 큰 탄을 영웅에게 쏘고, 내달아 몸으로 받아 (ArrowDeflect) 우두머리를 맞히면 답.
 ## · VINE 덩굴 그리기 (묵포공, PilsalVineAnswer 12-23): 바닥의 흐린 덩굴 밑그림을 따라 걸으면 먹이 차오름, 끝까지 채우면 덩굴이 대장을 휘감음 (내닫기로 건너뛴 데는 안 참).
+## · TRAP 제 덫에 걸리게 (이만주, PilsalTrapAnswer 12-23): 벌어진 덫 곁에서 꾀다가 뛰어들 때 내달아 빠지면 대장이 제 덫을 밟음.
 ## · LOB 떨어지는 것 되돌리기 (오이당 침, PilsalLobAnswer 12-22): 빈 자리에 떨어지는 침 밑에서 때맞춰 우두머리 쪽으로 내달으면 입으로 되날아감.
 @export var kind: Kind = Kind.NONE
 ## 세울 답 물체 (서 있기만 하는 적 자료). REFLECT는 비워도 된다.
@@ -42,6 +43,17 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 ## 영웅이 답 물체에서 이만큼(px) 안에 서서 친 것만 센다 — 치는 시간(break_seconds, PilsalChainGauge)과 타 수(hits_by_hero·hits_by_level, PilsalTargetRules) 둘 다.
 ## 밖에서 닿은 것은 '팅'. 0 = 어디서든.
 @export var near_px: float = 0.0
+## '일부러 가서 치면 확실히' (사용자 12-23 "소다 화약통 겁나 안터져"):
+## 답 물체가 영웅에게서 이만큼(px) 안이면 평타 겨눔이 다른 적보다 먼저 고른다 (0 = 예전 그대로: RangedAim.CHAIN_NEAR 안에서 점수 절반).
+## 대장 몸 둘레에 서는 답 물체(도장)에는 쓰지 않는다 — 대장을 패던 손이 저절로 푼다 (12-22 모용희 63%).
+@export var aim_first_px: float = 0.0
+## 먼저 겨눔은 영웅이 그 거리 안에 이만큼(초) 머문 뒤부터 (0 = 바로). 지나가며 내닫는 손은 안 걸리고 일부러 간 손은 그대로
+## (12-24 재기: 바로 걸면 돌며 내닫는 손이 0/24 → 3/24로 저절로 풀었다).
+@export var aim_first_dwell: float = 0.0
+## near_px 밖에서 맞혀도 세는 영웅과 그 몫 (세종 0.5 = 제 평타 거리에서 절반). 없는 영웅은 '팅'.
+@export var far_share: Dictionary[StringName, float] = {}
+## 답 창이 열릴 때 답 물체에서 이만큼(px) 안의 졸병을 한 번 밀어낸다 (0 = 안 밂).
+@export var clear_px: float = 0.0
 ## 답 물체와 대장 가운데 사이 (px): 대장에게 붙어 패는 손이 닿지 않게. SEALS·FAR 자리 (PilsalFarSpot). 0 = 예전 자리.
 @export var min_boss_px: float = 0.0
 ## HOOK: 갈고리 자리와 대장 몸 사이 (px). 0 = 예전 (PilsalPushPlan.HOOK_GAP).
@@ -142,6 +154,8 @@ func reflect_need(level: int) -> int:
 @export var no_escape: bool = false
 ## no_escape: 답 창이 끝났을 때 뜨는 글 (내달려라 대신).
 @export var missed_text: String = ""
+## 답을 하다 어긋난 순간의 까닭 (PilsalWhy: 올가미 붙어 돎 · 덩굴 내달음 · 불화살 너무 가까움 · 침 너무 이름).
+@export var why_text: String = ""
 ## 큰·작은 필살 (12-17 사용자 "응"): 큰 필살 = 답 물체가 있는 것, 작은 필살 = 같은 동작에 범위 예고 + '삼·이·일'만 (내닫기로 나가면 피했다).
 ## 큰 것: 첫 필살 (big_first) + 광폭(BossFrenzy) 뒤 첫 필살 (난이도 단계 ≥ big_frenzy_level, 0 보통·1 어려움·2 지옥, 3이면 없음).
 @export var big_first: bool = true
@@ -275,6 +289,8 @@ func reflect_need(level: int) -> int:
 @export var acorn_every: float = 1.4
 @export var acorn_time: float = 0.95
 @export var acorn_px: float = 62.0
+@export_group("제 덫 (TRAP, PilsalTrapAnswer)")
+@export var trap: HuntTrapData
 @export_group("대숲에 낫 박기 (LURE, PilsalLureAnswer)")
 ## 대장에게서 대숲까지 · 겨눔 줄을 막는 반 너비 · 대숲 뒤 숨는 깊이(px) · 숨어 있어야 하는 시간(초) · 처음 영웅 쪽에서 비켜 세우는 각(도).
 @export var lure_gap: float = 235.0

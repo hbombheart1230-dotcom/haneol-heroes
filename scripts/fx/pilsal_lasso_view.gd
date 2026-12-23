@@ -56,6 +56,7 @@ static func make(e: Enemy, a: PilsalLassoAnswer) -> PilsalLassoView:
 	e.get_parent().add_child(v)
 	e.get_parent().move_child(v, 0)  # 같은 층에서 몸보다 먼저 = 몸 뒤
 	v.global_position = Vector2.ZERO
+	PilsalMidCam.start(e)
 	return v
 
 

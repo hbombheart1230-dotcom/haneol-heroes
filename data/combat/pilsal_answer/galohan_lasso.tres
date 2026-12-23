@@ -13,4 +13,7 @@ count = 1
 time = 5.6
 stand_still = true
 hint = "빙 돌아 다리를 묶어라"
+why_text = "더 멀리 돌아라"
 payoff_push = 0.0
+; 넘어진 자리에 그대로 (메인 12-24): 끌려오면 다리에 감긴 밧줄·영웅에게 간 줄과 어긋난다. 카메라만 둘 사이.
+slump_gap = 0.0

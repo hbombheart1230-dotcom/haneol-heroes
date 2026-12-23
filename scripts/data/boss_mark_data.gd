@@ -43,6 +43,8 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 @export var patch: GroundPatchData
 ## 있으면 이 자리로 진짜 도토리가 떨어져 튀고 구르다 멈춘다 (AcornFall, 12-23) — 띄우는 그림 대신. 판정·예고는 그대로.
 @export var fall: AcornFallData
+## 켜면 이 자리에 쇠덫이 벌어져 있다가 칠 때 맞물린다 (TrapSnapFx, 12-23 이만주 사냥 덫) — 띄우는 그림 대신. 주 공격 자리에도 하나.
+@export var jaws: bool = false
 @export_group("빠질 길 막기 (FLANKS)")
 ## 줄 길이(공격 length)의 flank_from~flank_to 구간에만 (0 = 우두머리, 1 = 줄 끝). 앞쪽을 비워 두면 우두머리 옆으로 비껴 들어가는 길이 남는다.
 @export var flank_from: float = 0.3

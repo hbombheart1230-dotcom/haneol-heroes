@@ -38,6 +38,9 @@ extends Resource
 @export_group("봇")
 ## 봇(시뮬)이 남은 시간 이만큼(초)부터 원 밖으로 걷는다 (사람은 도화선을 보고 미리 뜬다). 0 = 끔.
 @export var bot_lead: float = 1.6
+## 그림만 (소다 12-23 사용자 "통은 도는 건데"): 터지지 않고 광폭 동안 몸 둘레를 돌기만 한다 — 판정·바닥 예고·봇 피하기 없음, 시뮬에는 없다.
+## 필살 답의 불이 닿으면 (PilsalFireRun → set_off) 사라졌다가 refill초 뒤 (기꺾 동안은 멈춤) 돌아온다. 도는 빠르기는 orbit_w0 = orbit_w1로 고르게.
+@export var picture_only: bool = false
 
 
 ## 순수 로직: 광폭이 켜진 뒤 t초 (멈춘 시간 뺌) — {cycle: 몇 번째 주기 (0부터), lit: 불 붙었나, left: 폭발까지 남은 초 (불 없을 땐 -1),

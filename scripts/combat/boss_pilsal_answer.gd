@@ -31,7 +31,7 @@ const BIG_FRENZY := &"pilsal_answer_big_frenzy"
 const SMALLS := &"pilsal_answer_smalls"
 const BIGS := &"pilsal_answer_bigs"
 const NO_TARGET: Array[PilsalAnswerData.Kind] = [PilsalAnswerData.Kind.HOOK, PilsalAnswerData.Kind.BANNERS, PilsalAnswerData.Kind.COUNTER,
-	PilsalAnswerData.Kind.LOB, PilsalAnswerData.Kind.VINE, PilsalAnswerData.Kind.LURE]  # 세울 적 자료가 없는 답
+	PilsalAnswerData.Kind.LOB, PilsalAnswerData.Kind.VINE, PilsalAnswerData.Kind.LURE, PilsalAnswerData.Kind.TRAP]  # 세울 적 자료가 없는 답
 const OK := &"pilsal_answer_ok"
 ## 우두머리 meta: 답 창 동안 제자리에 선다 (PilsalAnswerData.stand_still, Enemy가 걷기를 멈춤).
 const STAND := &"pilsal_answer_stand"
@@ -108,7 +108,8 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 	if d.hint != "" and n < d.hint_times:
 		e.set_meta(HINTS, n + 1)
 		e.set_meta(HINT_NOW, true)
-	_top_text(e, d, list.size() + PilsalSequence.more(e), win)
+	if not PilsalHookAnswer.is_hook(d):  # 구루시마: 칠 사슬이 박힐 때 띄운다 (PilsalHookAnswer, 메인 12-24)
+		_top_text(e, d, list.size() + PilsalSequence.more(e), win)
 	return win
 
 
@@ -116,11 +117,11 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 static func _top_text(e: Enemy, d: PilsalAnswerData, n: int, secs: float) -> void:
 	var parts: PackedStringArray = []
 	if e.has_meta(HINT_NOW):
-		parts.append(d.hint)
+		parts.append(Loc.t(d.hint))
 	if d.count_text != "" and n > 0:
-		parts.append(d.count_text % n)
+		parts.append(Loc.t(d.count_text) % n)
 	if not parts.is_empty() and secs > 0.0:
-		BigBeatCueView.stagger(e, "  ·  ".join(parts), secs, d.hint_px, 0.2)
+		BigBeatCueView.stagger(e, "\n".join(parts), secs, d.hint_px, 0.2)
 
 
 ## 답 물체 하나가 꺾였다 (BossFlag.on_broken 등, 다음 틀에): 남은 수 글을 새로 쓴다.
@@ -152,7 +153,7 @@ static func spots(d: PilsalAnswerData, e: Enemy, sp: EnemySpawner) -> PackedVect
 			return out
 		var hero := MetaRef.valid(e.target) as Player
 		if d.min_boss_px > 0.0 and hero:  # 대장 반대편 멀리 (소다 12-22)
-			var at := PilsalFarSpot.pick(hero.global_position, hero.global_position - e.global_position, d.far_px, d.min_boss_px, view, PilsalPushPlan.space_of(e, hero), hero.global_position)
+			var at := PilsalFarSpot.pick(hero.global_position, hero.global_position - e.global_position, d.far_px, d.min_boss_px, view, PilsalPushPlan.space_of(e, hero), hero.global_position, AnswerView.reach(), AnswerView.strip())
 			if at.is_finite():
 				return PackedVector2Array([at])
 		var mid := BossFlagFar.fight_center(e) if d.far_from_hero else BossFlagFar.center_of(sp, e)
@@ -162,17 +163,9 @@ static func spots(d: PilsalAnswerData, e: Enemy, sp: EnemySpawner) -> PackedVect
 	return ring(e.global_position, e.body_radius * EnemySprite.look(e) * d.ring_mult + d.ring_px, d.count)
 
 
-## 지금 보이는 전장 사각 (가장자리·위 HUD·아래 단추 띠를 뺀 안쪽). 카메라가 없으면 빈 사각.
+## 답 물체를 놓을 화면 안쪽 (여백 규칙은 AnswerView 한 곳). 카메라가 없으면 빈 사각.
 static func view_rect() -> Rect2:
-	var tree := Engine.get_main_loop() as SceneTree
-	if tree == null or tree.root == null:
-		return Rect2()
-	var vp := tree.root.get_viewport()  # 캔버스 변환으로 (카메라를 Feedback이 못 쥔 판에서도, 12-18 와키 안내와 같은 탈)
-	var r := CameraView.rect(vp)  # 흔들림 뺀 화면 (연출이 판정에 새지 않게, 12-21)
-	if r.size == Vector2.ZERO:
-		r = vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
-	var size := r.size
-	return Rect2(r.position + Vector2(54, size.y * 0.2), r.size - Vector2(108, size.y * 0.36))
+	return AnswerView.rect()
 
 
 ## 순수: p가 영웅에게 gap보다 가까우면 영웅에서 멀어지는 쪽으로 gap까지 밀고 다시 사각 안으로 (12-18: 화면 안에 넣다가 북수가 영웅 곁에 붙어 서 있기만 해도 베어짐).
@@ -202,9 +195,9 @@ static func ring(center: Vector2, r: float, n: int) -> PackedVector2Array:
 	return out
 
 
-## 물체 대신 제 판정으로 푸는 답 가운데 지금 도는 것 (침 · 덩굴 · 대숲): won과 tick()을 갖는다.
+## 물체 대신 제 판정으로 푸는 답 가운데 지금 도는 것 (침 · 덩굴 · 대숲 · 제 덫): won과 tick()을 갖는다.
 static func _runs(e: Enemy) -> Array:
-	return [PilsalLobAnswer.of(e), PilsalVineAnswer.of(e), PilsalLureAnswer.of(e)].filter(func(r: Variant) -> bool: return r != null)
+	return [PilsalLobAnswer.of(e), PilsalVineAnswer.of(e), PilsalLureAnswer.of(e), PilsalTrapAnswer.of(e)].filter(func(r: Variant) -> bool: return r != null)
 
 
 ## 남은 답 물체 수 (REFLECT: 되받아 맞혔으면 0, 아니면 1).
@@ -327,7 +320,7 @@ static func fail(e: Enemy, big_missed := false) -> void:
 		PilsalRange.start(e)
 	BossPilsalSky.rise(e)
 	BigBeatCueView.fail(e)
-	if e.has_meta(SURE) and d.missed_text != "":
+	if big_missed and d and d.missed_text != "":  # 왜 못 풀었나 (12-24: 와키·묵포공도)
 		BigBeatCueView.stagger(e, d.missed_text, 1.4, 84, 0.2)
 
 
@@ -382,6 +375,7 @@ static func _clear(e: Enemy) -> void:
 	PilsalLobAnswer.clear(e)
 	PilsalVineAnswer.clear(e)
 	PilsalLureAnswer.clear(e)
+	PilsalTrapAnswer.clear(e)
 	PilsalHindranceRun.clear(e)  # 길막기 그림·영웅 값 바로 풀기
 	e.remove_meta(STAND)
 	PilsalSequence.clear(e)
