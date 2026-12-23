@@ -8,8 +8,8 @@ extends SlipField
 
 const SHADER := preload("res://shaders/venom_grass.gdshader")
 const MAX := 64
-const GAP := 70.0  ## 포기 사이 (px)
-const FOOT := 40.0  ## 포기 하나가 차지하는 반지름 (px)
+const GAP := 84.0  ## 포기 사이 (px)
+const FOOT := 46.0  ## 포기 하나가 차지하는 반지름 (px)
 const SPROUT := 0.5
 const SPREAD := 900.0  ## 번지는 빠르기 (px/초)
 const LANE := 54.0  ## 비워 둔 길의 반 폭
@@ -36,7 +36,7 @@ func settle(area: PackedVector2Array) -> void:
 	while y <= reach:
 		var x := -reach + (GAP * 0.5 if row % 2 == 1 else 0.0)
 		while x <= reach:
-			var p := Vector2(x + 9.0 * sin(x * 0.7 + y), y + 8.0 * sin(y * 0.9 + x * 0.3))
+			var p := Vector2(x + 19.0 * sin(x * 12.9 + y * 4.1), y + 17.0 * sin(x * 7.3 + y * 11.7))  # 줄 맞춰 심은 듯 보이지 않게
 			if tufts.size() < MAX and p.length() <= reach - FOOT * 0.5 and not _in_lane(p, way, lanes) and (area.size() < 3 or WalkArea.contains(area, global_position + p)):
 				tufts.append(Vector4(p.x, p.y, maxf(p.length() - length, 0.0) / SPREAD, -1.0))
 			x += GAP
@@ -172,27 +172,29 @@ func _draw() -> void:
 		cols.append(Color(id, 0.0, 0.0, 0.0))
 		for i in 12:
 			var a := TAU * i / 12.0
-			pts.append(c + Vector2(cos(a), sin(a) * 0.6) * FOOT * (1.05 + 0.18 * sin(i * 2.6 + n)))
+			pts.append(c + Vector2(cos(a), sin(a) * 0.62) * FOOT * (1.2 + 0.18 * sin(i * 2.6 + n)))
 			uvs.append(c)
 			cols.append(Color(id, 0.0, 1.0, 0.0))
 			idx.append_array([k, k + 1 + i, k + 1 + (i + 1) % 12])
 	for n in tufts.size():
 		var c := Vector2(tufts[n].x, tufts[n].y)
-		for i in 9:
-			var u := (i + 0.5) / 9.0 * 2.0 - 1.0
-			var root := c + Vector2(u * 27.0, -9.0 + 18.0 * absf(sin(i * 2.1 + n)))
-			var tall := lerpf(66.0, 40.0, absf(u)) * (0.85 + 0.3 * VfxRng.f())
-			var lean := (u * 0.75 + 0.35 * (VfxRng.f() - 0.5)) * tall
+		var big := 0.85 + 0.35 * VfxRng.f()
+		for i in 10:  # 뒷잎 여섯 · 앞잎 넷: 두툼한 칼잎이 사방으로 벌어진 포기 (마당의 가는 풀과 갈리게)
+			var front := i >= 6
+			var u := (i - 6 + 0.5) / 4.0 * 2.0 - 1.0 if front else (i + 0.5) / 6.0 * 2.0 - 1.0
+			var root := c + Vector2(u * 13.0, 7.0 if front else -3.0)
+			var tall := (lerpf(40.0, 22.0, absf(u)) if front else lerpf(84.0, 44.0, absf(u))) * big * (0.9 + 0.2 * VfxRng.f())
+			var lean := u * (58.0 if front else 52.0) * big + 12.0 * (VfxRng.f() - 0.5)
 			_blade(pts, uvs, cols, idx, root, tall, lean, n / 255.0)
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), InkNoise.texture().get_rid())
 
 
 static func _blade(pts: PackedVector2Array, uvs: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array, root: Vector2, tall: float, lean: float, id: float) -> void:
-	for part: Array in [[0.5, 0.0, 0.35], [1.0, 0.35, 0.7, 1.0]]:
+	for part: Array in [[0.5, 0.0, 0.35], [1.0, 0.35, 0.55, 0.78, 1.0]]:
 		for i in range(1, part.size()):
 			var h: float = part[i]
-			var mid := root + Vector2(lean * h * h, -tall * h)
-			var w := 6.5 * (1.0 - h) * (1.0 + 0.9 * h)
+			var mid := root + Vector2(lean * h, -tall * h * (1.25 - 0.25 * h))
+			var w := 9.0 * (1.0 - h) * (1.0 + 0.9 * h)
 			var k := pts.size()
 			for s: float in [-1.0, 1.0]:
 				pts.append(mid + Vector2(w * s, 0.0))

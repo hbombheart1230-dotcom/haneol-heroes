@@ -61,6 +61,8 @@ func _run() -> void:
 	e.health.current = int(e.health.max * 0.5)
 	BossFrenzy.check(e, 0.5)
 	for i in 1500:
+		if e.data.boss_feel.fixed_giant == null:  # 물러서다 전장 끝까지 가면 화면 끝에 잘린다
+			e.global_position = Vector2(0, -90)
 		p.global_position = e.global_position + Vector2(0, 330 if e.data.boss_feel.fixed_giant else 170)
 		await _idle(e, p)
 		if e.has_meta(BossFrame.RETURNED):

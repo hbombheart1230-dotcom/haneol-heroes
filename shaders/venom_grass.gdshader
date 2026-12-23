@@ -55,12 +55,15 @@ void fragment() {
 		// 발밑 얼룩: 축축한 짙은 풀물, 다 자라면 진해진다
 		float a = (1.0 - smoothstep(0.45, 1.0, v.y + (g - 0.5) * 0.7)) * mix(0.28, 0.55, grown);
 		o = vec4(mix(ink_col.rgb, deep_col.rgb, 0.35 * g), a);
+		// 끈끈한 독물 방울 테
+		float e = v.y + (g - 0.5) * 0.5;
+		o = over(o, core_col.rgb, smoothstep(0.56, 0.64, e) * (1.0 - smoothstep(0.68, 0.76, e)) * smoothstep(0.42, 0.6, n(at / 60.0 + seed)) * grown * 0.8);
 	} else {
 		float side = abs(v.y - 0.5) * 2.0;
 		vec3 col = mix(deep_col.rgb, body_col.rgb, smoothstep(0.1, 0.6, v.x + (g - 0.5) * 0.4));
-		col = mix(col, core_col.rgb, smoothstep(0.55, 0.95, v.x) * mix(0.35, 1.0, grown));
-		col = mix(col, hot_col.rgb, (1.0 - smoothstep(0.0, 0.35, side)) * 0.35 * v.x);
-		col = mix(col, ink_col.rgb, smoothstep(0.45, 0.8, side) * (1.0 - 0.55 * v.x));
+		col = mix(col, core_col.rgb, smoothstep(0.38, 0.8, v.x) * mix(0.2, 1.0, grown));
+		col = mix(col, hot_col.rgb, (1.0 - smoothstep(0.05, 0.3, side)) * (0.25 + 0.5 * v.x));
+		col = mix(col, ink_col.rgb, smoothstep(0.5, 0.78, side) * (1.0 - 0.35 * v.x));
 		o = vec4(col, 1.0);
 	}
 	o.a *= v.w;
