@@ -213,15 +213,3 @@ func test_off_switch() -> void:
 	assert_bool(BossReentry.after_combo(b)).is_false()
 	BossReentry.tick(b)
 	assert_bool(b.has_meta(BossReentry.NEXT_AT)).is_false()
-
-
-## 이미 멀리 달아난 영웅에게서는 더 물러나지 않는다 (와키가 1,200px에서 또 물러나 영영 못 따라붙던 것, 12-23).
-func test_no_hop_back_from_a_hero_already_far() -> void:
-	var b := _boss("noryang_1598")
-	b.global_position = player.global_position + Vector2(0, -90)
-	BossReentry.after_combo(b)
-	now += DATA.first_after + 0.1
-	b.global_position = player.global_position + Vector2(0, -DATA.back_within - 60.0)
-	assert_bool(BossReentry.after_combo(b)).is_false()
-	b.global_position = player.global_position + Vector2(0, -90)
-	assert_bool(BossReentry.after_combo(b)).is_true()  # 주기는 그대로 차 있다

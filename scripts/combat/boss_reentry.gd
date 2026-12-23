@@ -80,9 +80,6 @@ static func after_combo(e: Enemy) -> bool:
 	var d := data()
 	if not handles(e, d) or not can_start(e) or not due(e, d, FightSense.now()):
 		return false
-	var p := MetaRef.valid(e.target) as Player
-	if p == null or p.global_position.distance_to(e.global_position) > d.back_within:
-		return false
 	return start(e, d)
 
 

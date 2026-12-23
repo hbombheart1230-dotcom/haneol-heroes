@@ -20,8 +20,6 @@ extends Resource
 @export_group("물러남")
 @export var back_px_min: float = 240.0
 @export var back_px_max: float = 270.0
-## 연타 뒤 물러남은 영웅이 이 거리(px) 안일 때만 — 이미 멀리 달아난 영웅에게서 더 물러나면 영영 못 따라붙는다 (와키 1,200px에서 또 물러남, 12-23).
-@export var back_within: float = 420.0
 ## 물러나는 시간 (초): 빠르기 = 거리 ÷ 이 값.
 @export var back_time: float = 0.25
 
