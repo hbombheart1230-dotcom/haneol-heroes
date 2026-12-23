@@ -1436,6 +1436,9 @@ msgstr "Too soon — dash out"
 msgid "참았다가 받아쳐라"
 msgstr "Hold, then counter"
 
+msgid "지금 베어라!"
+msgstr "Cut it now!"
+
 msgid "못 숨었다!"
 msgstr "No cover!"
 
