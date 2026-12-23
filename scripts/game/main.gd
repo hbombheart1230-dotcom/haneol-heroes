@@ -168,7 +168,7 @@ func begin_run() -> void:
 	get_tree().paused = false
 	music_cue(&"stage")  # 다시 시작하면 무대 곡으로 (같으면 이어서)
 	var hero_id: StringName = player.hero.id if player and player.hero else &""
-	if tutorial and not FoeHunt.on() and GameSettings.tutorial_enabled and not GameSettings.tutorial_done and not GameSettings.tutorial_seen(hero_id):
+	if tutorial and not FoeHunt.on() and SideMode.of(self) == &"" and GameSettings.tutorial_enabled and not GameSettings.tutorial_done and not GameSettings.tutorial_seen(hero_id):
 		var shown := tutorial.for_returning(not GameSettings.tutorial_seen_heroes.is_empty() and GameSettings.tutorial_full_for != hero_id)  # 두 번째 영웅부터는 그 영웅만 다른 기술만
 		if GameSettings.tutorial_full_for == hero_id:
 			GameSettings.tutorial_full_for = &""

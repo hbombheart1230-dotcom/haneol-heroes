@@ -1442,7 +1442,7 @@ msgstr "Step farther back"
 msgid "더 멀리 돌아라"
 msgstr "Circle wider"
 
-msgid "남은 군기 %d"
+msgid "남은 깃발 %d"
 msgstr "Flags left: %d"
 
 msgid "가까이서"

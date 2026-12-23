@@ -10,7 +10,7 @@ extends RefCounted
 static func record(main: Node, won: bool) -> void:
 	var st: StageTheme = main.run_config.stage if main.run_config else null
 	var hero: HeroData = main.player.hero if main.player else null
-	if st == null or hero == null or BossRush.on():  # 대장 바로 판 (시험판)은 기록·이김·연패에 넣지 않는다
+	if st == null or hero == null or (BossRush.on() and SideMode.of(main) == &""):  # 대장 바로 판 (시험판)은 기록·이김·연패에 넣지 않는다 (곁 모드는 대장 바로가 아니라 제 기록)
 		return
 	if SideMode.on_run_end(main):  # 곁 모드 (끝없는 싸움·적장 사냥): 제 기록만, 이긴 전장·연패·으뜸 다섯에는 넣지 않는다
 		return

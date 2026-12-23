@@ -180,7 +180,7 @@ func test_waki_window_by_level() -> void:
 	assert_bool(d.fight_while_open).is_true()  # 긴 창 동안 와키가 싸운다 (12-17 시뮬 20초 멈춤)
 	assert_bool(PilsalAnswerData.new().fight_while_open).is_false()
 	assert_float(d.fight_gap_mult).is_equal(1.6)  # 창 동안 덜 자주 (12-18 Codex '싸움이 답을 가림')
-	assert_str(d.count_text % 2).is_equal("남은 군기 2")
+	assert_str(d.count_text % 2).is_equal("남은 깃발 2")
 	assert_float(PilsalAnswerData.new().fight_gap_mult).is_equal(1.0)
 
 
