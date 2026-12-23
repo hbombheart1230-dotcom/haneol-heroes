@@ -48,6 +48,7 @@ follow_by_level_gap = 0.4
 
 [sub_resource type="Resource" id="W_cut"]
 script = ExtResource("2_attack")
+sweep_side = 1
 kind = 3
 move_name = "칼 베기"
 counter_cue = true

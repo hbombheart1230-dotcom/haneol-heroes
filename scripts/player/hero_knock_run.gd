@@ -28,7 +28,10 @@ static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockDa
 	p._since_dash_end = 99.0
 	p.cc_guard.stop_pull()
 	p.hinder.blast.stop()  # 필살 큰 밀기·기억한 내닫기도 (일어난 뒤 이어지지 않게)
-	p.knock.start(k, away, data, edge_px(p, away, data) if k == HeroKnockData.Knock.EDGE else -1.0)
+	var to := away if k == HeroKnockData.Knock.EDGE else HeroBlow.dir_for(d, away, e.attack.aim_dir, data)  # 칼·돌진·찌르기가 가는 쪽 (12-23)
+	p.knock.start(k, to, data, edge_px(p, away, data) if k == HeroKnockData.Knock.EDGE else -1.0)
+	p.knock.turn = HeroBlow.turn_for(d, k)
+	p.knock.turn_sign = float(-d.sweep_side) if HeroBlow.sweeps(d) else 1.0
 	p.knock.hit_ids[e.get_instance_id()] = true  # 친 우두머리는 날아가는 길에서 안 맞는다 (독립 검토)
 	var tree := p.get_tree() if p.is_inside_tree() else null
 	if data.stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, p):

@@ -114,7 +114,8 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var move_tag: StringName = &""
 ## 대장 기술 이름 (예고 시작에 대장 머리 위 붓글씨, BossMoveName). 비우면 안 띄움. 화면 글은 한국어 (영어판은 Loc).
 @export var move_name: String = ""
-## 부채꼴 원소 획이 쓸리는 쪽 (와키 부채 12-22: 휘두르는 손과 같은 쪽): 1 = 적의 왼쪽 → 오른쪽, -1 = 오른쪽 → 왼쪽, 0 = 번갈아. 겉모습만.
+## 부채꼴 원소 획이 쓸리는 쪽 (와키 부채 12-22: 휘두르는 손과 같은 쪽): 1 = 적의 왼쪽 → 오른쪽, -1 = 오른쪽 → 왼쪽, 0 = 번갈아.
+## 맞은 영웅이 날아가는 쪽도 이쪽 (HeroBlow, 12-23) — 3D 동작에서 칼 든 손이 가는 쪽으로 정한다 (tools/live3d/sweep_side_probe.gd).
 @export_range(-1, 1) var sweep_side: int = 0
 ## 이름 크기 등급: 필살은 크게, 간판 기술은 작게 (판마다 처음 몇 번만 크게, MoveNameStyle).
 enum MoveRank { NONE, SIGNATURE, PILSAL }
@@ -193,8 +194,8 @@ enum LeapStyle { JUMP, BURROW }
 @export var pull_time: float = 0.25
 ## 맞은 영웅을 이 적에게서 바깥으로 미는 거리(px, 0이면 없음). 시간은 pull_time. 종류와 상관없이 (충격파 밀쳐내기).
 @export var push_distance: float = 0.0
-## 맞은 영웅을 날리나·띄우나 (HeroKnockData.Knock 번호): 규칙대로(우두머리 큰 한 방, 종류별) / 없음 / 날아감 / 뜸.
-@export_enum("규칙대로", "없음", "날아감", "뜸", "화면 끝") var hero_knock: int = 0
+## 맞은 영웅을 날리나·띄우나 (HeroKnockData.Knock 번호): 규칙대로(우두머리 큰 한 방, 종류별) / 없음 / 날아감 / 뜸 / 화면 끝 / 내려찍힘(눌려 눕기) / 밀려남(찔려 뒤로).
+@export_enum("규칙대로", "없음", "날아감", "뜸", "화면 끝", "내려찍힘", "밀려남") var hero_knock: int = 0
 ## 타격 순간 예고 자리(target_point)에 남는 느리게 장판 (끈끈이 침, GroundPatch). 비면 없음.
 @export var patch: GroundPatchData
 ## 0보다 크면 장판을 한 자리 대신 줄(돌진·찌르기) 길이를 따라 이만큼 나눠 깐다 (시마즈 돌진 뒤 불판자 자국, 12-14). 상한은 patch.cap.

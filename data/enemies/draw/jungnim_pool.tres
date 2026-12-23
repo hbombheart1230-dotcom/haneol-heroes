@@ -14,6 +14,7 @@ band_width = 100.0
 
 [sub_resource type="Resource" id="T_claw"]
 script = ExtResource("2_attack")
+sweep_side = -1
 kind = 3
 counter_cue = true
 anim = &"attack"
@@ -67,6 +68,7 @@ draw_name = "덮치기→낫"
 
 [sub_resource type="Resource" id="T_claw_pounce"]
 script = ExtResource("2_attack")
+sweep_side = -1
 kind = 3
 anim = &"attack"
 live_anim = &"l_claw"

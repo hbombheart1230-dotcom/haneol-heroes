@@ -29,6 +29,7 @@
 
 [sub_resource type="Resource" id="S_cut"]
 script = ExtResource("2_attack")
+sweep_side = 1
 kind = 3
 move_name = "칼 베기"
 counter_cue = true
@@ -79,6 +80,7 @@ resource_name = "read_far"
 
 [sub_resource type="Resource" id="S_cross2"]
 script = ExtResource("2_attack")
+sweep_side = -1
 kind = 3
 anim = &"attack2"
 live_anim = &"l_combo"
@@ -94,6 +96,8 @@ strike_sfx = &"e_swing"
 
 [sub_resource type="Resource" id="S_cross"]
 script = ExtResource("2_attack")
+hero_knock = 2
+sweep_side = 1
 kind = 6
 move_name = "십자 베기"
 anim = &"attack2"
@@ -274,6 +278,7 @@ radius = 80.0
 
 [sub_resource type="Resource" id="Beat_break1"]
 script = ExtResource("2_attack")
+hero_knock = 3
 kind = 0
 move_name = "사지 돌파"
 move_rank = 2

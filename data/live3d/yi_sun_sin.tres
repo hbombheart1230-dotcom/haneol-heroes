@@ -96,6 +96,14 @@ clips = Array[Dictionary]([{
 "key": "jump_leap",
 "loop": false,
 "start": 0.49
+}, {
+"file": "res://assets/live3d/yi_sun_sin/anims/behitflyup.res",
+"key": "knock_fly",
+"loop": false
+}, {
+"file": "res://assets/live3d/yi_sun_sin/anims/dyingbackwards.res",
+"key": "knock_fall",
+"loop": false
 }])
 ink = {
 "grain": 0.0,

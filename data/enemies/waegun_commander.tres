@@ -31,6 +31,7 @@ extra_count_by_level = PackedInt32Array(0)
 
 [sub_resource type="Resource" id="Commit_slash"]
 script = ExtResource("2_attack")
+sweep_side = 1
 resource_name = "commit_slash"
 kind = 3
 anim = &"attack2"
@@ -188,6 +189,7 @@ extra_count_by_level = PackedInt32Array(0)
 
 [sub_resource type="Resource" id="Commit_cut_x"]
 script = ExtResource("2_attack")
+sweep_side = 1
 resource_name = "hook_cut_x"
 kind = 3
 anim = &"attack2"
@@ -212,6 +214,7 @@ extra_count_by_level = PackedInt32Array(0, 1, 2)
 
 [sub_resource type="Resource" id="Hook_cut3"]
 script = ExtResource("2_attack")
+sweep_side = 1
 resource_name = "hook_cut3"
 kind = 3
 move_name = "갈고리 끝 베기"
@@ -231,6 +234,7 @@ commit = SubResource("Commit_cut")
 
 [sub_resource type="Resource" id="Hook_cut2"]
 script = ExtResource("2_attack")
+sweep_side = 1
 resource_name = "hook_cut2"
 kind = 3
 move_name = "갈고리 끝 베기"
@@ -252,6 +256,7 @@ follow_gap = 0.6
 
 [sub_resource type="Resource" id="Hook_cut1"]
 script = ExtResource("2_attack")
+sweep_side = 1
 resource_name = "hook_cut1"
 kind = 3
 move_name = "갈고리 끝 베기"

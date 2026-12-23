@@ -9,6 +9,10 @@ var count := 0
 var dir := Vector2.ZERO
 ## 마지막 반응의 움찔 곱 (HeroData.hurt_poise.flinch_mult, 없으면 1) — HeroCcReact가 기울기·물러남·시간에 곱한다.
 var flinch_k := 1.0
+## 마지막 반응의 꼴 (HeroBlow.Style): 적장의 쓸기·찌르기·내려찍기·충격파는 그 쪽으로 (12-23). 그 밖은 예전 움찔.
+var style := 0
+## 위에서 떨어진 표시(포탄·돌)에 맞는 중 (BossMark가 맞히기 앞뒤로 켜고 끈다).
+var from_above := false
 var _last_ms := -1000000
 
 
@@ -31,6 +35,10 @@ func fire(p: Player, src: Object, now_ms: int, d: HurtFeelData = null) -> bool:
 		return false
 	_last_ms = now_ms
 	dir = away_dir(p, src)
+	style = HeroBlow.small_style(src, p.hit_log.last, from_above)
+	if style == HeroBlow.Style.SWEEP or style == HeroBlow.Style.THRUST:
+		var e := src as Enemy
+		dir = HeroBlow.dir_for(e.attack.data, p.global_position - e.global_position, e.attack.aim_dir, HeroKnockData.get_default())
 	var poise: HurtPoiseData = p.hero.hurt_poise if p.hero else null  # 안 밀림 (광개토 G안 12-13)
 	flinch_k = poise.flinch_mult if poise else 1.0
 	count += 1

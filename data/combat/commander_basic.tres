@@ -12,6 +12,7 @@
 
 [sub_resource type="Resource" id="Sh_slash"]
 script = ExtResource("3_a")
+sweep_side = -1
 kind = 3
 anim = &"attack2"
 live_anim = &"l_combo"

@@ -4,12 +4,16 @@ extends RefCounted
 ## 그림(HeroKnockFx)은 starts·walls·lands 수가 늘어난 것을 보고 자취·먹 튐·먼지를 낸다 (판정과 무관).
 
 enum Phase { NONE, FLY, DOWN }
+## 공중에서 도는 꼴 (그림만, HeroKnockPose): 옆으로 빙글 / 뒤로 재주.
+enum Turn { NONE, SPIN, FLIP }
 
 var phase := Phase.NONE
 ## HeroKnockData.Knock.FLY / LAUNCH.
 var kind := 0
 var starts := 0
 var walls := 0
+var turn := Turn.NONE
+var turn_sign := 1.0
 var lands := 0
 ## 날아가는 길에서 이미 친 적 (instance id).
 var hit_ids := {}
@@ -26,13 +30,14 @@ var _down_left := 0.0
 var _invuln_left := 0.0
 var _tech_queued := false
 var _teched := false
+var _since_start := 0.0
 ## 붙잡힘 남은 초 (grab: 날기 전 그 자리).
 var _hold_left := 0.0
 ## 벽에 박혔는데 아직 부르는 쪽(HeroKnockRun)이 멈춤·흔들림·소리를 안 냈다 (take_wall).
 var _wall_fresh := false
 
 
-## dir 쪽으로 날리기 시작 (kind = FLY / LAUNCH / EDGE). 이미 날거나 쓰러져 있으면 새로 처음부터.
+## dir 쪽으로 날리기 시작 (kind = FLY / LAUNCH / EDGE / SLAM / PUSH — PUSH는 FLY와 같은 거리·시간, 그림만 다름). 이미 날거나 쓰러져 있으면 새로 처음부터.
 ## EDGE는 dist(px, 화면 끝까지 — HeroKnockRun.edge_px)를 간 뒤 그 자리에서 벽 튕김.
 func start(k: int, dir: Vector2, d: HeroKnockData, dist: float = -1.0) -> void:
 	_d = d
@@ -46,6 +51,15 @@ func start(k: int, dir: Vector2, d: HeroKnockData, dist: float = -1.0) -> void:
 		_dist = clampf(dist, d.edge_min_px, d.edge_max_px) if dist >= 0.0 else d.fly_px
 		_time = maxf(d.edge_time, 0.02)
 		_height = d.edge_lift
+	elif k == HeroKnockData.Knock.SLAM:  # 그 자리에서 눌려 눕는다 (안 뜸)
+		_dist = 0.0
+		_time = maxf(d.slam_time, 0.02)
+		_height = 0.0
+	elif k == HeroKnockData.Knock.PUSH:
+		_height = 0.0
+	turn = Turn.NONE
+	turn_sign = 1.0
+	_since_start = 0.0
 	_wall_fresh = false
 	_ease = not launch  # 날아감은 처음 빠르고 끝에서 선다, 뜸은 고르게 흐른다
 	_t = 0.0
@@ -95,7 +109,36 @@ func lift() -> float:
 	if phase != Phase.FLY:
 		return 0.0
 	var u := progress()
+	if kind == HeroKnockData.Knock.FLY and _d.fly_air > 0.0:
+		u = minf(u / _d.fly_air, 1.0)  # 먼저 땅에 닿고 나머지는 미끄러진다
 	return 4.0 * _height * u * (1.0 - u)
+
+
+## 처음 날아간 쪽 (벽에 튕겨 나오는 중에도 그대로 — 몸 방향).
+func fly_dir() -> Vector2:
+	return -_dir if _bounced else _dir
+
+
+func bounced() -> bool:
+	return _bounced
+
+
+## 맞은 뒤 / 착지 뒤 지난 초, 쓰러져 남은 초 (그림용).
+func since_start() -> float:
+	return _since_start
+
+
+func since_land() -> float:
+	return _since_land
+
+
+func down_left() -> float:
+	return _down_left
+
+
+## 눕지 않고 발로 버티는 날기인가 (화면 끝 밀침, 잡아 던지기처럼 쓰러짐 0).
+func on_feet() -> bool:
+	return kind == HeroKnockData.Knock.EDGE or (_d != null and _d.down_time <= 0.0)
 
 
 ## 낙법으로 일어났나 (마지막 쓰러짐에서).
@@ -110,6 +153,7 @@ func _s(u: float) -> float:
 ## 이번 프레임 속도 (px/s). 시간도 흐른다.
 func step(delta: float) -> Vector2:
 	_invuln_left = maxf(_invuln_left - delta, 0.0)
+	_since_start += delta
 	if phase == Phase.DOWN:
 		_since_land += delta
 		_down_left -= delta
@@ -136,7 +180,7 @@ func step(delta: float) -> Vector2:
 ## 날아가다 막혔다 (벽·전장 끝): 한 번만 반대로 살짝 튕긴다. 튕겼으면 true (부르는 쪽이 박힘 멈춤·흔들림).
 func wall_hit() -> bool:
 	var edge := kind == HeroKnockData.Knock.EDGE
-	if phase != Phase.FLY or _bounced or (kind != HeroKnockData.Knock.FLY and not edge) or _hold_left > 0.0:
+	if phase != Phase.FLY or _bounced or (kind != HeroKnockData.Knock.FLY and kind != HeroKnockData.Knock.PUSH and not edge) or _hold_left > 0.0:
 		return false
 	_bounced = true
 	_dir = -_dir
@@ -194,7 +238,11 @@ func _land() -> void:
 		_stand()
 		return
 	phase = Phase.DOWN
-	_down_left = _d.edge_stagger if kind == HeroKnockData.Knock.EDGE else _d.down_time  # 화면 끝: 짧은 비틀거림
+	_down_left = _d.down_time
+	if kind == HeroKnockData.Knock.EDGE:
+		_down_left = _d.edge_stagger  # 화면 끝: 짧은 비틀거림
+	elif kind == HeroKnockData.Knock.SLAM:
+		_down_left = _d.slam_down
 
 
 func _stand() -> void:

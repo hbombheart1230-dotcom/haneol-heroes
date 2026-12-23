@@ -7,6 +7,7 @@
 
 [sub_resource type="Resource" id="Gu_spin"]
 script = ExtResource("2_atk")
+sweep_side = -1
 kind = 3
 anim = &"attack2"
 live_anim = &"l1_attack2"
@@ -53,6 +54,7 @@ kite_while_aiming = 0.8
 
 [sub_resource type="Resource" id="Gu_sweep_combo"]
 script = ExtResource("2_atk")
+sweep_side = -1
 kind = 3
 anim = &"attack2"
 live_anim = &"l1_attack2"

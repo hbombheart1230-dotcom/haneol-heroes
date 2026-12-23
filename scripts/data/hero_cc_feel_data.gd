@@ -13,6 +13,8 @@ const PATH := "res://data/feel/hero_cc_feel.tres"
 ## 움찔: 밀린 쪽으로 몸(발 축)이 기우는 각도(도)와 나갔다 돌아오는 시간(초).
 @export var lean_deg: float = 14.0
 @export var lean_time: float = 0.12
+## 끌려가는 동안 몸(3D)이 끌리는 쪽으로 기우는 각(도): 다 끌려올 때까지 붙잡는다 (12-23).
+@export var drag_deg: float = 26.0
 ## 둔탁한 소리 (빈 이름 = 없음)와 음높이.
 @export var sfx: StringName = &"mat_blunt"
 @export var sfx_pitch: float = 0.8

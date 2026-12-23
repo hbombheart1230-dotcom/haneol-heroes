@@ -125,6 +125,7 @@ strike_sfx = &"e_bow"
 ; 이어치기 (메인 12-23 '갈다합 너무 쉬움'): 휘두른 뒤 반대로 한 번 더 (시마즈 십자 베기 뒤 타와 같은 틀, 같은 피해·같은 넓이)
 [sub_resource type="Resource" id="Ju_swing_follow"]
 script = ExtResource("2_attack")
+sweep_side = 1
 kind = 3
 anim = &"attack"
 live_anim = &"l1_attack"

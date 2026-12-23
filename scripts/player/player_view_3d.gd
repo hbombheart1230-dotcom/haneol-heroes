@@ -16,6 +16,9 @@ var _upper_left: float = 0.0
 var _upper_anim: String = ""
 var _upper_restart: bool = false
 var _upper_stop: float = 0.0
+## 큰 한 방의 몸 (HeroKnockPose)과 누운 몸이 안 잘리게 넓힌 화면.
+var _knock_pose := HeroKnockPose.new()
+var _wide := false
 var _hit_flash := HeroHitFlash.new()
 
 
@@ -56,6 +59,7 @@ func _attach_live(h: HeroData) -> void:
 		old.free()
 	StrokeReveal.register(h)  # 붓 획 그어짐 (heroes 영웅의 그림 조각, 12-16 '가')
 	ImpactExtras.attach(player)  # 기술 쓸 때 앞쪽 먹 물보라 (12-16 '라')
+	_wide = false
 	if rig:
 		rig.queue_free()
 		rig = null
@@ -132,11 +136,44 @@ func _update_sprite(delta: float) -> void:
 		speed = 0.0
 	elif hold >= 0:
 		seek = frame_time(cur, hold)  # 내닫기 자세: 구운 칸과 같은 시각에 멈춤 (speed_scale 0)
+	var kd := HeroKnockPoseData.get_default()
+	var flying := knock_posed() and _knock_pose.update(player.knock, kd)
+	_widen(flying)
+	if flying:
+		rig.set_flip(_knock_pose.flip, kd.waist)
+		rig.set_facing(_knock_pose.face, 10.0)  # 바로 그쪽
+		rig.play_body(String(_knock_pose.anim), false, _knock_pose.time, 0.0)
+		_update_upper(delta, String(_knock_pose.anim))
+		return
 	rig.set_facing(_shown_facing if _shown_facing.length_squared() > 0.0001 else player.facing, delta)  # 칠 때 적 보기 (FaceTarget, 부모가 돌린 그림 방향)
 	rig.play_body(cur, restart, seek, speed)
 	_update_upper(delta, cur)
 	if _blend:  # 2D 겹침 그림(AnimBlend)은 끈다: 3D가 진짜로 섞고, 찍어 둔 칸이 살아 있는 화면이라 겹쳐 보인다
 		_blend.visible = false
+
+
+## 큰 한 방 동안 3D 몸이 스스로 눕나 (HeroKnockFx가 그림을 돌려 눕히지 않게).
+func knock_posed() -> bool:
+	return rig != null and rig.has_anim(String(HeroKnockPoseData.get_default().fly_anim))
+
+
+## 누운·재주넘는 몸은 3D 화면을 넓혀 그린다 (크기·자리는 그대로). 끝나면 되돌린다.
+func _widen(on: bool) -> void:
+	if on == _wide:
+		return
+	_wide = on
+	rig.widen(live.wide_view if on else 1.0)
+	if not on:
+		rig.set_flip(0.0, 0.0)
+	for c in get_children():  # 그림 크기를 재어 그리는 것(본체·테두리)은 새 칸 크기로 다시
+		if c is CanvasItem:
+			(c as CanvasItem).queue_redraw()
+
+
+## 맞는 순간의 작은 몸짓 (HeroCcReact): 온몸 기울기(화면 쪽 × 라디안) + 윗몸을 look 쪽으로 돌리기·허리 접기·무릎 꺾기 (라디안).
+func pose_body(tilt: Vector2, look: Vector2, twist: float, bend: float, knee: float) -> void:
+	if rig:
+		rig.set_body(tilt, twist * (rig.turn_toward(look) if look != Vector2.ZERO else 0.0), bend, knee)
 
 
 ## 달리며 공격: 다리는 달리기, 윗몸은 공격 동작 (구운 그림은 달릴 때 공격 동작을 못 튼다).
