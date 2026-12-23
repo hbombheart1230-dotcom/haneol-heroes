@@ -43,19 +43,29 @@ static func perch(boss: Vector2, hero: Vector2, traps: PackedVector2Array, d: Hu
 	return best
 
 
-## 덫 자리 n개 (첫째 = 영웅에게서 walk_max 안).
-static func place(from: Vector2, hero: Vector2, n: int, d: HuntTrapData, view: Rect2, s: PilsalPushPlan.Space) -> PackedVector2Array:
-	var box := view if view.has_area() else Rect2(hero - Vector2(300, 380), Vector2(600, 760))
+## 덫을 놓을 수 있는 자리 (격자).
+static func _spots(box: Rect2, from: Vector2, hero: Vector2, gap: float, d: HuntTrapData, view: Rect2, s: PilsalPushPlan.Space) -> Array[Vector2]:
 	var all: Array[Vector2] = []
 	var y := box.position.y + 20.0
 	while y <= box.end.y - 10.0:
 		var x := box.position.x + 20.0
 		while x <= box.end.x - 10.0:
 			var p := Vector2(x, y)
-			if p.distance_to(hero) >= d.hero_gap and p.distance_to(from) >= d.boss_gap and off_lane(p, hero, from) >= d.lane and ok(p, view, s, 46.0):
+			if p.distance_to(hero) >= d.hero_gap and p.distance_to(from) >= gap and off_lane(p, hero, from) >= d.lane and ok(p, view, s, 46.0):
 				all.append(p)
 			x += GRID
 		y += GRID
+	return all
+
+
+## 덫 자리 n개 (첫째 = 영웅에게서 walk_max 안).
+static func place(from: Vector2, hero: Vector2, n: int, d: HuntTrapData, view: Rect2, s: PilsalPushPlan.Space) -> PackedVector2Array:
+	var box := view if view.has_area() else Rect2(hero - Vector2(300, 380), Vector2(600, 760))
+	var all: Array[Vector2] = []
+	for gap: float in [d.boss_gap, d.boss_gap * 0.8]:  # 구석이라 가까운 자리가 없으면 이만주 쪽으로 조금 더
+		all = _spots(box, from, hero, gap, d, view, s)
+		if all.any(func(p: Vector2) -> bool: return p.distance_to(hero) <= d.walk_max):
+			break
 	var out := PackedVector2Array()
 	while out.size() < n and not all.is_empty():
 		var best := -1
