@@ -62,8 +62,10 @@ static func dwell(targets: Array, hero: Vector2, d: PilsalAnswerData, now: float
 	if d.aim_first_px <= 0.0 or d.aim_first_dwell <= 0.0:
 		return
 	for x: Variant in targets:
+		if not is_instance_valid(x):  # 부서져 지워진 답 물체 (지워진 것은 as로 못 바꾼다)
+			continue
 		var w := x as Enemy
-		if not is_instance_valid(w):
+		if w == null:
 			continue
 		if w.global_position.distance_to(hero) > d.aim_first_px:
 			w.remove_meta(NEAR_SINCE)
