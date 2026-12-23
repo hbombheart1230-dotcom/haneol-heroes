@@ -2,6 +2,7 @@ extends "res://tools/shots/frenzy_turn_movie.gd"
 ## 광폭 기운이 몸에서 뜨는지 재기 (12-23 사용자 "살짝 뜬다"): 진짜 싸움에서 광폭 뒤 서 있기·걷기·휘두르기마다 PER번,
 ## 같은 틀을 기운 켬/끔으로 두 번 그려 기운 자리를 얻고, 3D 몸 그림의 알파로 몸 자리를 얻는다 (화면 720 px).
 ##  gap = 몸 윗윤곽에서 기운까지 위로 빈 px (가운데값, 안 닿으면 80) · side = 옆윤곽에서 옆으로 · front% = 기운 가운데 몸 앞에 그려진 몫
+##  rooted% = 기운 가운데 바로 아래(옆 14px, 300px 안)에 몸이 있는 몫 — 낮으면 몸과 상관없는 자리에 서 있는 판 ("살짝 뜬다")
 ##  foot% = 몸 발치 너비 가운데 기운이 닿은 몫 · lag = 기운이 몸(골반)을 늦게 따라오는 틀 수 (기록을 밀어 가장 잘 맞는 자리)
 ## 줄: [aura-root] 대장 자세 n gap side front foot | [aura-lag] 대장 틀 수. 낱장 <출력>/root_<자세>_<번>.png
 
@@ -131,10 +132,28 @@ func _measure(pose: String) -> void:
 			if aura[y * w + x] == 1:
 				foot += 1
 				break
-	(_got[pose] as Array).append([_mid(ups), _mid(sides), 100.0 * front / total, 100.0 * foot / maxi(fn, 1)])
+	(_got[pose] as Array).append([_mid(ups), _mid(sides), 100.0 * front / total, 100.0 * foot / maxi(fn, 1), _rooted(aura, body, w, h)])
 	var pad := 60
 	var r := Rect2i(box.position - Vector2i(pad, pad * 3), box.size + Vector2i(pad * 2, pad * 4)).intersection(Rect2i(0, 0, w, h))
 	on.get_region(r).save_png("%s/root_%s_%d.png" % [_out, pose, _got[pose].size()])
+
+
+func _rooted(aura: PackedByteArray, body: PackedByteArray, w: int, h: int) -> float:
+	var low := PackedInt32Array()  # 기둥마다 아래에서 올라가며 본 가장 가까운 몸 y (옆 14px까지)
+	low.resize(w)
+	low.fill(1 << 20)
+	var yes := 0
+	var all := 0
+	for y in range(h - 1, -1, -1):
+		for x in range(0, w, 2):
+			if body[y * w + x] == 1:
+				for k in range(maxi(x - 14, 0), mini(x + 15, w)):
+					low[k] = y
+		for x in range(0, w, 2):
+			if aura[y * w + x] == 1 and body[y * w + x] == 0:
+				all += 1
+				yes += int(low[x] - y < 300)
+	return 100.0 * yes / maxi(all, 1)
 
 
 ## 빈 px (NEAR 넘으면 NEAR).
@@ -209,10 +228,10 @@ func _finish() -> void:
 	var who: StringName = _boss.data.id if is_instance_valid(_boss) else &"-"
 	for pose: String in _got:
 		var a: Array = _got[pose]
-		var m := [0.0, 0.0, 0.0, 0.0]
-		for k in 4:
+		var m := [0.0, 0.0, 0.0, 0.0, 0.0]
+		for k in 5:
 			m[k] = _mid(a.map(func(r: Array) -> float: return r[k]))
-		print("[aura-root] %s %s n %d gap %.0f side %.0f front %.0f%% foot %.0f%%" % [who, pose, a.size(), m[0], m[1], m[2], m[3]])
+		print("[aura-root] %s %s n %d gap %.0f side %.0f front %.0f%% foot %.0f%% rooted %.0f%%" % [who, pose, a.size(), m[0], m[1], m[2], m[3], m[4]])
 	print("[aura-lag] %s %d" % [who, _lag()])
 	_mode = "done"
 	BossSim.reset_globals()

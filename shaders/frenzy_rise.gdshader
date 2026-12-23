@@ -82,7 +82,7 @@ void fragment() {
 			a *= (1.0 - 0.6 * wisp * smoothstep(0.3, 1.0, s)) * (1.0 - 0.75 * wisp * (1.0 - smoothstep(0.42, 0.54, br)));
 			a *= smoothstep(0.3, 0.85, fd.z + (br - 0.5) * 0.6);
 			float low = smoothstep(-0.02, 0.07, up + (br - 0.5) * 0.2);
-			float g = ground * low * smoothstep(0.44, 0.58, br) * 0.85;
+			float g = ground * low * mix(0.3, 1.0, smoothstep(0.40, 0.54, br)) * 0.85;
 			e = g > a * low ? 1.2 : e;
 			a = max(a * low, g);
 			float core = smoothstep(0.2, 1.6, e) * 0.55 + (br - 0.5) * 2.6 + 0.3 * burst;

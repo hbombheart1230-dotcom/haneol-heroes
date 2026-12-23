@@ -144,7 +144,7 @@ func _fit() -> void:
 		m.set_shader_parameter("strength", data.strength * lerpf(1.0, GIANT_STRENGTH, g))
 		m.set_shader_parameter("flow", lerpf(data.flow, GIANT_FLOW, g))
 		m.set_shader_parameter("cells", lerpf(1.0, 1.35, g))
-		m.set_shader_parameter("foot", _body.x * 0.62 / w)
+		m.set_shader_parameter("foot", _body.x * 0.78 / w)
 	_root_mat.set_shader_parameter("reach", _reach / _rect.size.y)
 	_root_mat.set_shader_parameter("soft", _reach * 0.048 / w)
 
