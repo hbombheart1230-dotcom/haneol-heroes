@@ -50,6 +50,23 @@ static func dress(m: Node, row: Dictionary, way: StringName) -> void:
 	else:
 		grow(m.progress, m.build, row)
 	RushPath.wear_extra(m.progress, m.build, RushPath.extra_cards(m.progress, row), way)
+	RushWorn.remember(m.build.hero, RushPath.title(m.build.hero, way if way != &"" else RushPath.MIXED, row), m.progress.stacks)
+	if RushPath.ask:  # 손으로 켠 판만: 싸움 전에 입은 패를 한 번 보여 준다 (누르면 시작)
+		_show_worn.call_deferred(m)
+
+
+## 입은 패 한 화면 (RushWorn): 장면이 다 선 뒤, 누르면 닫고 싸움이 이어진다.
+static func _show_worn(m: Node) -> void:
+	if not is_instance_valid(m) or not m.is_inside_tree():
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 6
+	m.add_child(layer)
+	var w := RushWorn.new()
+	layer.add_child(w)
+	w.closed.connect(layer.queue_free, CONNECT_ONE_SHOT)
+	if not w.open():
+		layer.queue_free()
 
 
 ## 싸움 전 한 화면: 아직 안 골랐으면 묻고(RushPathAsk), 고른 뒤 입는다.
@@ -69,7 +86,7 @@ static func _later(m: Node, row: Dictionary, way: StringName) -> void:
 		Feedback.ui()
 		dress(m, row, RushPath.picked)
 		layer.queue_free(), CONNECT_ONE_SHOT)
-	ask.ask(m.build.hero)
+	ask.ask(m.build.hero, row)
 
 
 ## 경지를 표까지 올리고 (오를 때마다 게임과 같은 능력치·기술 모습·회복) 표의 패를 입힌다. 남은 고르기는 버린다.

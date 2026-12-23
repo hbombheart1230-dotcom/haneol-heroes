@@ -1,0 +1,142 @@
+extends GdUnitTestSuite
+## 대장 바로 입은 패 보기 (RushWorn, 시험판, 사용자 12-24 "패가 먹는 건지 모르겠다, 둘이 차이가 없다"):
+## 1. 입은 패 목록이 판의 장 수와 같다. 2. '섞어서' 이름에 쏠린 갈래가 보인다. 3. 결과 화면 길 바꾸기가 길을 돈다.
+## 4. 영웅 넷 × 두 갈래 × 섞어서를 단추로 여는 길(BossRush._later → 물음 → dress) 그대로 입히고, 기술의 실제 값(타수·반경·간격…)이
+##    정말 다른지, 입은 패마다 값이 하나라도 바뀌는지(안 먹는 패)를 잰다. 표는 [rush-table] 줄로 나온다.
+
+const HEROES := ["yi_sun_sin/hansan_1592", "gwanggaeto/manchuria_395", "sejong/four_garrisons_1443", "shin_saimdang/chochungdo"]
+const TARGETS: Array[StringName] = [&"tap", &"dash", &"charge", &"counter", &"kit", &"hero"]
+
+
+func after_test() -> void:
+	RushPath.reset()
+	RushWorn.reset()
+	BossRush.armed = false
+	SkillGrowthData.mode = -1
+	get_tree().paused = false
+	GameTime.reset()
+
+
+class MainStub extends Node:
+	var build: RunBuild
+	var progress: RunProgress
+
+
+func _row(k: String) -> Dictionary:
+	return BossRush.table().rows[k]
+
+
+func _hero(k: String) -> HeroData:
+	return load("res://data/heroes/%s.tres" % k.get_slice("/", 0)) as HeroData
+
+
+func _stub(k: String) -> MainStub:
+	var p: Player = auto_free(Player.new())
+	p.hero = _hero(k)
+	add_child(p)
+	var m := MainStub.new()
+	add_child(auto_free(m))
+	m.build = RunBuild.new()
+	m.build.begin(p, null, null)
+	m.progress = RunProgress.new(load("res://data/runs/default_run.tres") as RunConfig)
+	SkillGrowthData.mode = 0
+	return m
+
+
+## 값 찍기: 여섯 대상(기술 넷·묶음·영웅)의 수·참거짓 속성.
+func _snap(build: RunBuild) -> Dictionary:
+	var d := {}
+	for t in TARGETS:
+		var o := build.target_of(t)
+		if o == null:
+			continue
+		for pr in o.get_property_list():
+			if int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE and int(pr["type"]) in [TYPE_INT, TYPE_FLOAT, TYPE_BOOL]:
+				d["%s.%s" % [t, pr["name"]]] = o.get(pr["name"])
+	return d
+
+
+## 단추로 여는 길 그대로: 물음 화면을 열고 그 길의 단추를 눌러 입는다.
+func _dress_by_ask(k: String, way: StringName) -> Array:
+	var m := _stub(k)
+	var base := _snap(m.build)
+	BossRush._later(m, _row(k), &"")
+	var ask: RushPathAsk = (m.get_child(m.get_child_count() - 1) as CanvasLayer).get_child(0)
+	ask.choose(ask.ways.find(way))
+	return [m, base, _snap(m.build)]
+
+
+func test_worn_list_matches_the_stacks() -> void:
+	for k in HEROES:
+		var m := _stub(k)
+		BossRush.dress(m, _row(k), RushPath.MIXED)
+		var list := RushWorn.entries(m.build.hero, m.progress.stacks)
+		var total := 0
+		for e in list:
+			total += int(e["count"])
+		var want := 0
+		for id in m.progress.stacks:
+			want += int(m.progress.stacks[id])
+		assert_int(total).override_failure_message(k).is_equal(want)
+		assert_int(list.size()).is_greater(0)
+		assert_bool(RushWorn.last.is_empty()).is_false()  # dress가 입은 것을 기억한다
+		assert_str(String(RushWorn.last["way"])).is_not_empty()
+
+
+func test_mixed_title_names_the_leaning_branch() -> void:
+	for k in HEROES:
+		var h := _hero(k)
+		var t := RushPath.title(h, RushPath.MIXED, _row(k))
+		print("[rush-table] 섞어서 이름 ", k, " = ", t)
+		assert_str(t).starts_with("평소처럼")
+	assert_str(RushPath.title(_hero(HEROES[0]), RushPath.MIXED, {})).is_equal("평소처럼")
+
+
+func test_next_way_cycles_through_all_ways() -> void:
+	var h := _hero(HEROES[0])
+	var seen: Array[StringName] = []
+	for i in RushPath.ways(h).size():
+		RushPath.picked = RushPath.next_way(h)
+		seen.append(RushPath.picked)
+	assert_array(seen).contains_exactly_in_any_order(RushPath.ways(h))
+	assert_str(String(RushPath.next_way(h))).is_equal(String(seen[0]))  # 한 바퀴 돌면 처음으로
+
+
+func test_branches_really_differ_and_every_card_takes_effect() -> void:
+	var bad: Array[String] = []
+	for k in HEROES:
+		var h := _hero(k)
+		var runs := {}
+		for br in h.upgrade_pool.branches:
+			runs[br.id] = _dress_by_ask(k, br.id)
+		runs[RushPath.MIXED] = _dress_by_ask(k, RushPath.MIXED)
+		var ids: Array = runs.keys()
+		for i in ids.size():
+			var base: Dictionary = runs[ids[i]][1]
+			var after: Dictionary = runs[ids[i]][2]
+			var m: MainStub = runs[ids[i]][0]
+			var diff := 0
+			for key in after:
+				if after[key] != base[key]:
+					diff += 1
+			print("[rush-table] %s 길=%s 바뀐 값 %d개, 입은 패 %s" % [k.get_slice("/", 0), ids[i], diff, m.progress.stacks])
+			for id in m.progress.stacks:  # 안 먹는 패: 이 패의 값 중 하나도 바뀌지 않았다
+				var u := BossRush.find(h, StringName(id))
+				var moved := false
+				for md in u.mods:
+					var key := "%s.%s" % [md.target, md.property]
+					moved = moved or (after.has(key) and after[key] != base[key])
+				if not moved and not u.mods.is_empty():
+					bad.append("%s/%s/%s" % [k.get_slice("/", 0), ids[i], id])
+		for i in ids.size():  # 두 갈래·섞어서가 서로 다른 값을 만든다 (표 한 줄: 값이 다른 속성 수와 예)
+			for j in range(i + 1, ids.size()):
+				var a: Dictionary = runs[ids[i]][2]
+				var b: Dictionary = runs[ids[j]][2]
+				var rows: Array[String] = []
+				for key in a:
+					if a[key] != b[key]:
+						rows.append("%s %s|%s" % [key, a[key], b[key]])
+				print("[rush-table] %s %s vs %s: 다른 값 %d개 → %s" % [k.get_slice("/", 0), ids[i], ids[j], rows.size(), ", ".join(rows.slice(0, 14))])
+				if ids[i] != RushPath.MIXED and ids[j] != RushPath.MIXED:
+					assert_int(rows.size()).override_failure_message("%s: 두 갈래가 같은 값" % k).is_greater(0)
+	assert_array(bad).override_failure_message("안 먹는 패: %s" % [bad]).is_empty()
