@@ -28,9 +28,9 @@ func _run() -> void:
 		var s := Sprite2D.new()
 		s.texture = r.texture()
 		s.material = EnemySprite3D.material_for(e, d, null)
-		var one := 700.0 / s.texture.get_width()
+		var one := 560.0 / s.texture.get_width()
 		s.scale = Vector2(one, one) if row < 2 else Vector2(one * (1.0 + 0.16 * k), one * (1.0 - 0.2 * k))
-		s.position = Vector2(200 + 390 * (i % PUFFS.size()), 280 + 510 * row + (0.0 if row < 2 else 50.0 * k))
+		s.position = Vector2(170 + 310 * (i % PUFFS.size()), 215 + 395 * row + (0.0 if row < 2 else 40.0 * k))
 		root.add_child(s)
 		all.append(r)
 	for f in 30:
