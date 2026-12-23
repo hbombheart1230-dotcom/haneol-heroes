@@ -130,15 +130,18 @@ func test_silla_frame_has_no_flag_traps_and_its_own_calls() -> void:
 	assert_float(c.entrance_hp).is_equal(0.0)
 	assert_int(c.frenzy_mid_slot).is_equal(1)  # elite_group 1째 = 궁대장
 	assert_bool(BigHit.is_big(d.patterns[0])).is_false()  # ① 칼 베기는 작은 수
-	assert_bool(BigHit.is_big(d.patterns[1])).is_true()  # ② 징 울림 물결 (12-14 징 울려 돌진 대신, 첫 고리 피해 20)
+	assert_bool(BigHit.is_big(d.patterns[1])).is_false()  # ② 징 울림 물결: 첫 울림은 피해 없이 밀기만 (기준 변경 12-23 사용자 "한 번 밀치고 … 내닫기로 피하게끔"), 피해는 이어지는 고리에서
 
 
-## 징 울림 물결 (12-14): 첫 물결은 가운데까지 찬 원 (붙어 싸우는 영웅도 맞음 — 속 빈 첫 고리는 시뮬 맞힘 0/56), 이어 먼 빈 고리.
-## 피하는 법 = 첫 물결 밖으로 한 걸음 → 거기 멈춤 (멀리 달아나면 둘째 고리).
+## 징 울림 물결 (기준 변경 12-23, 사용자 "원형 고리 스킬은 광개토한테 너무 꿀이야. 한 번 밀치고 스킬 걸어 내닫기로 피하게끔"):
+## 첫 울림은 곁의 영웅을 피해 없이 밀고 (가운데까지 찬 원), 밀려난 자리를 고리가 덮는다. 피하는 법 = 내닫기로 고리 안이나 밖으로 (틈은 test_boss_dodge_room).
 func test_silla_gong_ripple_near_disk_then_far_ring() -> void:
 	var gong: EnemyAttackData = (load(SILLA) as EnemyData).patterns[1]
 	assert_int(int(gong.kind)).is_equal(int(EnemyAttackData.Kind.SHOCKWAVE))
 	assert_float(gong.ring_inner).is_equal(0.0)
 	var far := gong.follow_up
 	assert_int(int(far.kind)).is_equal(int(EnemyAttackData.Kind.SHOCKWAVE))
-	assert_float(far.ring_inner - gong.radius).is_between(60.0, 120.0)  # 두 물결 사이 설 자리
+	assert_int(gong.damage).is_equal(0)
+	assert_float(gong.push_distance).is_greater(200.0)
+	assert_float(far.ring_inner).is_less(gong.radius)  # 두 물결 사이에 그냥 설 자리가 없다 (광개토가 가만히 있어도 안 맞던 것)
+	assert_float(gong.radius + gong.push_distance).is_less(far.radius)  # 가장 멀리 밀려도 고리 안
