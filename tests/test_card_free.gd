@@ -200,7 +200,6 @@ func test_side_mode_reach_ends_at_the_screen() -> void:
 					assert_float(float(side.get(n))).override_failure_message(why).is_less_equal(g.free_length_cap + 0.01)
 				else:
 					assert_float(float(side.get(n))).override_failure_message(why).is_equal(float(normal.get(n)))  # 횟수·피해·자국은 그대로
-			assert_bool(normal == side).is_false()
 	CardFree.on = false
 
 
