@@ -1,13 +1,15 @@
 class_name ArtTrim
 extends RefCounted
 ## 지금 그림을 손질해 그린다 (12-23, ArtTrimData): 그 공격의 그림만 판정을 아는 제 층(VfxDecals)에 그려, 판정 밖은 옅게·끝은 고운 가루로.
-## 층은 둘을 번갈아 쓴다 (앞 타의 그림이 다음 타의 판정으로 바뀌지 않게). 새 셰이더 없음 — ink_decal에 판정 칸만 넣는다. 판정·시간 그대로.
+## 층은 빈 것을 골라 쓰고 모자라면 하나 더 만든다 (아직 떠 있는 앞 타의 그림이 다음 타의 판정으로 바뀌지 않게, 통합 검토 12-23). 새 셰이더 없음 — ink_decal에 판정 칸만 넣는다. 판정·시간 그대로.
 
-const LAYERS := 2
+## 층 상한: 넷이 다 차 있으면 가장 먼저 쓴 층을 다시 쓴다 (그림 한 장이 1초 안에 사라져 보통은 하나로 충분하다).
+const LAYERS := 4
 const META := &"art_trim_%d"
+const USED := &"art_trim_used"
 
 static var _now: VfxDecals
-static var _turn := 0
+static var _used := 0
 
 
 static func on() -> bool:
@@ -50,17 +52,30 @@ static func _layer(t: ArtTrimData, a: Dictionary) -> VfxDecals:
 	var f := Feedback.instance
 	if f == null or f.fx == null:
 		return null
-	_turn = (_turn + 1) % LAYERS
-	var key := StringName(META % _turn)
-	var dec := MetaRef.live(f, key) as VfxDecals
+	var dec: VfxDecals = null
+	var oldest: VfxDecals = null
+	var i := 0
+	while i < LAYERS and dec == null:
+		var d := MetaRef.live(f, StringName(META % i)) as VfxDecals
+		if d == null:
+			break
+		if idle(d):
+			dec = d
+		elif oldest == null or int(d.get_meta(USED, 0)) < int(oldest.get_meta(USED, 0)):
+			oldest = d
+		i += 1
+	if dec == null and i >= LAYERS:
+		dec = oldest
 	if dec == null:
 		dec = VfxDecals.new(f.feel)
-		dec.name = "ArtTrim%d" % _turn
+		dec.name = "ArtTrim%d" % i
 		dec.paint_rank = BossBrush.rank()
 		dec.z_as_relative = false
 		dec.z_index = f.feel.skill_art_z  # 몸 아래
 		f.fx.add_child(dec)
-		f.set_meta(key, dec)
+		f.set_meta(StringName(META % i), dec)
+	_used += 1
+	dec.set_meta(USED, _used)
 	for m in materials(dec):
 		m.set_shader_parameter("area_on", true)
 		m.set_shader_parameter("area", Vector4((a["at"] as Vector2).x, (a["at"] as Vector2).y, a["r"], a["half"]))
@@ -72,6 +87,11 @@ static func _layer(t: ArtTrimData, a: Dictionary) -> VfxDecals:
 		m.set_shader_parameter("edge_ink", t.powder.a)
 		m.set_shader_parameter("ramp_cool", 0.0)  # 식으며 까매지지 않게
 	return dec
+
+
+## 이 층에 떠 있는 그림이 없나.
+static func idle(dec: VfxDecals) -> bool:
+	return dec.count() + dec.strip_count() + dec.ring_count() + dec.pieces.set_count() == 0
 
 
 ## 이 층이 그림을 그리는 재질 모두 (같은 수묵 셰이더).
