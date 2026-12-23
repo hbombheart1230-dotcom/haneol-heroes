@@ -135,6 +135,11 @@ static func free_len(from: Vector2, dir: Vector2, want: float, s: PilsalPushPlan
 	return gone
 
 
+## 대장이 설 수 있는 자리인가 (전장 안 · 단단한 소품 밖).
+static func _clear_spot(at: Vector2, s: PilsalPushPlan.Space) -> bool:
+	return WalkArea.contains(s.area, at) and not Array(s.rocks).any(func(c: Vector3) -> bool: return at.distance_to(Vector2(c.x, c.y)) < c.z + 20.0)
+
+
 ## 어디에 놓을까: {dir, exit, outs}. now = 지금 놓인 쪽 (아직 트여 있으면 그대로 — 예고가 이리저리 뒤집히지 않게, ZERO = 처음).
 ## prefer = 바라는 쪽 (도, 화면 기준, 비면 영웅에서 대장 쪽). HALF는 그 가운데 대장에게서 먼 쪽 먼저, 다 막혔으면 둘레를 훑는다.
 ## 어디로도 exit까지 못 가면 (아주 좁은 곳) 갈 수 있는 만큼으로 줄인다: 살 곳은 늘 있다.
@@ -168,7 +173,7 @@ static func place(kind: int, hero: Vector2, boss: Vector2, prefer: PackedFloat32
 			most = maxf(most, free)
 			if free >= o.length() + PAST - 0.5:
 				open.append(o)
-		if not open.is_empty() and (not hops(kind) or WalkArea.contains(s.area, hero + stand(kind, d, exit, size))):
+		if not open.is_empty() and (not hops(kind) or _clear_spot(hero + stand(kind, d, exit, size), s)):
 			return {"dir": d, "exit": exit, "outs": open}
 		if most > room:
 			room = most

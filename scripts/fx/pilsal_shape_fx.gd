@@ -56,7 +56,8 @@ static func play(e: Enemy, f: BossFrameData) -> void:
 		v = _make(e, f, 0.0)
 	if v and e.attack:
 		e.set_meta(TOOK, e.attack.windup_serial)
-	if f.pilsal_range_kind == PilsalRange.Kind.LANE and PilsalRange.active(e):
+	if f.pilsal_range_kind == PilsalRange.Kind.LANE and PilsalRange.active(e) and e.attack and e.attack.data.kind == EnemyAttackData.Kind.CHARGE \
+			and BossBigBeat.of(e) and BossBigBeat.of(e).in_chain(e.attack.data):  # 늦은 타(접힌 필살)는 이미 평소 공격: 달리지 않는다
 		var way: Vector2 = e.get_meta(PilsalRange.DIR)
 		e.set_meta(RIDE, (e.get_meta(PilsalRange.CENTER) as Vector2) + way * RIDE_PX * ride_side(e))
 	if v and Feedback.instance:

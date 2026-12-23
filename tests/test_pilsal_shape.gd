@@ -196,6 +196,17 @@ func test_hopping_bosses_land_with_the_lock() -> void:
 		p.global_position = e.global_position if id == "cc_frog" else e.global_position + (e.get_meta(PilsalRange.DIR) as Vector2) * 160.0
 		assert_bool(PilsalRange.hits(e, p)).override_failure_message(id).is_false()
 		PilsalRange.clear(e)
+		var at := e.global_position  # 늦은 타: 바로 굳어도 순간 이동하지 않고 0.3초에 뛰어가 선다
+		p.global_position = at + Vector2(0, 500)
+		PilsalRange.start(e)
+		PilsalRange.lock_now(e)
+		assert_float(e.global_position.distance_to(at)).override_failure_message(id).is_less(5.0)
+		for i in 20:
+			now[0] += 1.0 / 60.0
+			PilsalRange.tick(e)
+		assert_vector(e.global_position).override_failure_message(id).is_equal_approx(PilsalHop.goal(e, f), Vector2.ONE)
+		assert_float(EnemyLeap.lift(e)).is_equal(0.0)
+		PilsalRange.clear(e)
 	EnemyAttack.clock = Callable()
 
 

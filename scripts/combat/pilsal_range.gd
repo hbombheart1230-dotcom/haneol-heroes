@@ -117,6 +117,7 @@ static func tick(e: Enemy) -> void:
 		return
 	_countdown(e)
 	if e.has_meta(LOCKED):
+		PilsalHop.tick(e)  # 늦은 타: 바로 굳었으면 마저 뛴다
 		return
 	var p := MetaRef.valid(e.target) as Player
 	if p:
