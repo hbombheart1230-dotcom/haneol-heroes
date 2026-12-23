@@ -2,7 +2,8 @@ extends SceneTree
 ## 실시간 3D 모델의 세모를 줄인다 (S20 필살 멈칫 12-23: 정예 다람쥐 둘 + 짐승이 함께 서면 한 틀에 60만 — 몸 하나가 19~38만).
 ## 화면에서 320px 안팎인 몸이라, 처음부터 2만이던 정예들과 같은 수로 맞춘다. 뼈대·무게·UV·재질·면 순서는 그대로, 모양은 meshoptimizer(ImporterMesh)로.
 ## 줄인 것과 원래 것을 게임과 같은 리그·사진기로 나란히 찍어 판을 만들고, 실루엣과 색이 얼마나 다른지 적는다.
-## 창 모드: godot --path . -s res://tools/live3d/decimate_models.gd -- <out 폴더> <목표 세모> <이보다 많은 것만> [모델+모델…]
+## 창 모드: godot --path . -s res://tools/live3d/decimate_models.gd -- <out 폴더> <목표 세모> <이보다 많은 것만> [모델+모델…] [paint]
+## paint = 색을 꼭짓점에 옮기는 길로만 (그림이 뭉개지기 쉽다: 꼭 크게 비춰 본다, 12-23).
 ## 결과: <out>/scn/<모델>.scn (assets/live3d/<모델>/model.scn에 덮어 쓴다), <out>/board_N.png. 줄: DECI
 
 const Rig := preload("res://scripts/art/live3d/live3d_rig.gd")
@@ -47,7 +48,7 @@ func _run() -> void:
 		var off := 0.0
 		var tone := 0.0
 		var good := false
-		for step: Array in [[1.0, false], [1.7, false], [3.0, false], [1.5, true], [2.5, true], [4.0, true]]:  # 겉이 어긋나면 덜 줄이고, 그래도면 색을 꼭짓점에 옮긴다
+		for step: Array in ([[1.0, true]] if a.size() > 4 else [[1.0, false], [1.7, false], [3.0, false], [1.5, true], [2.5, true], [4.0, true]]):  # 겉이 어긋나면 덜 줄이고, 그래도면 색을 꼭짓점에 옮긴다
 			var k: float = step[0]
 			now = (load(path) as PackedScene).instantiate() as Node3D
 			for m: Node in [now] + now.find_children("*", "MeshInstance3D", true, false):
@@ -81,6 +82,8 @@ func _run() -> void:
 			row = 0
 		var shots: Array = [first, second]
 		for k in POSES.size():
+			for j in 2:
+				(shots[j][k] as Image).save_png("%s/%s_%d_%s.png" % [out, id, k, ["was", "now"][j]])
 			var pair: Array = [shots[0][k], shots[1][k]]
 			for j in 2:
 				var im: Image = pair[j].duplicate()
