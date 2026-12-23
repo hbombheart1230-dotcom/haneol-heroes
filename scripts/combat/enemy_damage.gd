@@ -50,7 +50,7 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 	var bonus := GuardIcon.label_bonus(e, e._bonus) if applied > 0 else HitBonus.NONE  # 방패가 있으면 '막힘' 글자 없이
 	var tier := BossHitTier.for_hit(e, applied)
 	if tier == BossHitTier.Tier.NONE:
-		Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, style, bonus, at)
+		Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, style, bonus, at, e)
 	else:  # 대장: 무적 튕김 / 갑옷 덜 박힘 / 휘청 박힘 / 기꺾 가장 깊게 (12-23)
 		BossHitTier.hit(e, tier, applied, e._last_hit_dir, style, bonus, at, e.heavy_pending or e.hit_power == HitReaction.Power.BIG)
 	GuardIcon.number_end(e, at)
