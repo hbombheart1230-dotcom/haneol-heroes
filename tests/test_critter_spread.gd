@@ -84,7 +84,8 @@ func test_long_life_card_adds_seconds_not_damage() -> void:
 	var one := _apply(["critter_dmg"]).kit.tap as CritterSkill
 	assert_float(one.lifetime).is_equal_approx(d.lifetime + 1.5, 0.001)
 	assert_float(three.lifetime).is_equal_approx(d.lifetime + 4.5, 0.001)
-	assert_int(three.damage).is_equal(roundi(d.damage * pow(1.25, 3)))  # 무는 힘 +25%씩 (메인 12-23 43aca882)
+	assert_int(three.damage).is_equal(d.damage)  # 무는 힘은 그대로 (보이지 않는 % 금지); 대신 마지막 한 입에 톡 터짐 (메인 12-23)
+	assert_float(three.pop_ratio).is_equal_approx(3.0, 0.001)
 
 
 func test_one_more_card_raises_the_cap_too() -> void:

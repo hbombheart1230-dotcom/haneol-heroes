@@ -69,16 +69,16 @@ value = 2.0
 [sub_resource type="Resource" id="Mod_critter_dmg_2"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"damage"
-op = 1
-value = 1.25
+property = &"pop_ratio"
+op = 0
+value = 1.0
 
 [sub_resource type="Resource" id="Up_critter_dmg"]
 script = ExtResource("2_up")
 id = &"critter_dmg"
 title = "풀벌레 · 오래 사는 벌레"
-description = "풀벌레가 두 입 더 물고, 더 아프게
-(무는 힘 +25%, 대장에게도, 1.5초 더 머문다)"
+description = "풀벌레가 두 입 더 물고, 마지막에 톡 터진다
+(마지막 한 입에 톡 터져 먹물이 튄다, 1.5초 더 머문다)"
 icon = ExtResource("icon_critter_dmg")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3

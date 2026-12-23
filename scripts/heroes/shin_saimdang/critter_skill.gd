@@ -50,6 +50,9 @@ const GROUP := &"hero_critters"
 @export var boss_shake_every: float = 0.0
 ## 맞거나 털려 사라질 때 먹물 튀김 (사용자 2026-12-01 '나', 없으면 그냥 사라짐).
 @export var swat_vfx: SkillVfxData
+## 마지막 한 입에 톡 터지는 몫 (패 '오래 사는 벌레', 장마다 pop_ratio 더함): 피해 = damage × pop_ratio, 둘레 pop_radius px의 적 모두(대장 포함). 0 = 안 터짐.
+@export var pop_ratio: float = 0.0
+@export var pop_radius: float = 60.0
 @export_group("한꺼번에 남는 수")
 ## 0보다 크면 이 영웅의 풀벌레가 한꺼번에 이만큼까지만 남는다 (새로 부르면 가장 오래된 것부터 사라진다).
 ## 사용자 2026-11-30: '한 마리 더' 패를 고를 때마다 이 상한도 같이 늘린다 (패 효과가 상한에 막히지 않게, data/upgrades).
@@ -149,6 +152,8 @@ func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D,
 	c.shake_margin = boss_shake_margin
 	c.shake_every = boss_shake_every
 	c.swat_vfx = swat_vfx
+	c.pop_dmg = roundi(damage * pop_ratio)
+	c.pop_radius = pop_radius
 	c.damage = damage
 	c.hit_interval = hit_interval
 	c.speed = speed
