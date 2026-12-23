@@ -134,7 +134,7 @@ value = 1.25
 script = ExtResource("2_up")
 id = &"meteor_wide"
 title = "유성 · 큰 별"
-description = "범위 +25%"
+description = "범위 +20%"
 icon = ExtResource("icon_meteor_wide")
 color = Color(0.3, 0.45, 0.8, 1)
 max_stacks = 2
@@ -237,7 +237,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"expose_bonus"
 op = 0
-value = 0.25
+value = 0.2
 
 [sub_resource type="Resource" id="Up_sundial_dmg"]
 script = ExtResource("2_up")

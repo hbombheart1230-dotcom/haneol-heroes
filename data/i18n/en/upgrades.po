@@ -229,8 +229,8 @@ msgid "해시계 · 짧은 멈춤"
 msgstr "Sundial · Brief Halt"
 
 #: data/upgrades/sejong.tres:description
-msgid "느려진 적이 잠깐 멈추고\n멈춘 뒤 1.5초간 받는 피해 +25%\n(멈추지 않는 큰 적도 같다)"
-msgstr "Slowed enemies freeze briefly\nand take +25% damage for 1.5s after\n(big enemies too)"
+msgid "느려진 적이 잠깐 멈추고\n멈춘 뒤 1.5초간 받는 피해 +20%\n(멈추지 않는 큰 적도 같다)"
+msgstr "Slowed enemies freeze briefly\nand take +20% damage for 1.5s after\n(big enemies too)"
 
 #: data/upgrades/sejong.tres:title
 msgid "문자탄 · 빠른 글자"
