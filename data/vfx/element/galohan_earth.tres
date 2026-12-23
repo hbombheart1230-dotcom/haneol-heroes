@@ -5,11 +5,11 @@
 ; 흙 획 = 와키 바람 획을 흙빛(먹 → 회갈 → 황토 → 흰 먼지)으로 다시 칠한 사본, 흙먼지 = 바람 가루 사본. 금빛·번개·갈라진 금 없음 (광개토 뇌진격 지진과 가름).
 ; 판정·박자·수치·예고 모양 그대로.
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/ride.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/ride_c.png" id="t_band"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/earth_stroke.png" id="t_earth"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/earth_stroke_c.png" id="t_earth"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/earth_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/chop.png" id="o_chop"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan_hero/hoof.png" id="o_hoof"]
@@ -23,9 +23,6 @@
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_earth")
-body_color = Color(0.420, 0.227, 0.157, 1)
-rim_color = Color(0.102, 0.055, 0.035, 1)
-light_color = Color(0.902, 0.839, 0.776, 1)
 width_px = 100
 radius_k = 0.5
 tint = Color(1, 1, 1, 0.95)
@@ -46,9 +43,6 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_earth")
-body_color = Color(0.420, 0.227, 0.157, 1)
-rim_color = Color(0.102, 0.055, 0.035, 1)
-light_color = Color(0.902, 0.839, 0.776, 1)
 width_px = 100
 radius_k = 0.92
 tint = Color(1, 1, 1, 0.95)
@@ -73,9 +67,6 @@ dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_earth")
-body_color = Color(0.420, 0.227, 0.157, 1)
-rim_color = Color(0.102, 0.055, 0.035, 1)
-light_color = Color(0.902, 0.839, 0.776, 1)
 width_px = 80
 radius_k = 0.7
 tint = Color(1, 1, 1, 0.95)
@@ -102,9 +93,6 @@ dust_by_tier = PackedInt32Array(4, 4, 6, 6, 8)
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_earth")
-body_color = Color(0.420, 0.227, 0.157, 1)
-rim_color = Color(0.102, 0.055, 0.035, 1)
-light_color = Color(0.902, 0.839, 0.776, 1)
 width_px = 84
 radius_k = 0.7
 tint = Color(1, 1, 1, 0.95)
@@ -135,9 +123,6 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.15)
 [sub_resource type="Resource" id="Charge"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-body_color = Color(0.420, 0.227, 0.157, 1)
-rim_color = Color(0.102, 0.055, 0.035, 1)
-light_color = Color(0.902, 0.839, 0.776, 1)
 width_px = 76.0
 width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1)
 radius_k = 1.0
@@ -234,9 +219,6 @@ sizes = PackedFloat32Array(1.0)
 ; 12-22 모양 바꾸기 (사용자 승인): 말 위 활 뒤 찌르기 = 흙 한 획, 화살처럼 끝이 날카롭게
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_earth")
-body_color = Color(0.420, 0.227, 0.157, 1)
-rim_color = Color(0.102, 0.055, 0.035, 1)
-light_color = Color(0.902, 0.839, 0.776, 1)
 tint = Color(1, 1, 1, 1)
 tail_w = 1.0
 tip_w = 0.8

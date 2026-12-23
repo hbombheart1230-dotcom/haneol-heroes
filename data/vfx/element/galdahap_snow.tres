@@ -14,7 +14,7 @@
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ground.png" id="t_ground2"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_flurry.png" id="t_snow"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_flurry_c.png" id="t_snow"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/swing.png" id="o_swing"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/slam.png" id="o_slam"]
@@ -26,9 +26,6 @@
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_snow")
-body_color = Color(0.827, 0.886, 0.914, 1)
-rim_color = Color(0.133, 0.196, 0.227, 1)
-light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 90.0
 radius_k = 0.5
 ring_span = Vector2(1.0, 0.1)
@@ -51,9 +48,6 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_snow")
-body_color = Color(0.827, 0.886, 0.914, 1)
-rim_color = Color(0.133, 0.196, 0.227, 1)
-light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 110.0
 radius_k = 0.95
 sweep_k = 1.0
@@ -77,9 +71,6 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 [sub_resource type="Resource" id="Hook"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_snow")
-body_color = Color(0.827, 0.886, 0.914, 1)
-rim_color = Color(0.133, 0.196, 0.227, 1)
-light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 64.0
 radius_k = 1.0
 twist_turns = 0.35
@@ -104,9 +95,6 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_snow")
-body_color = Color(0.827, 0.886, 0.914, 1)
-rim_color = Color(0.133, 0.196, 0.227, 1)
-light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 110.0
 radius_k = 0.7
 ring_span = Vector2(0.3, 1.05)

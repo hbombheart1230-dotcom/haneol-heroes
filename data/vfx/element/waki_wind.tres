@@ -10,9 +10,9 @@
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_band.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_band_c.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke_c.png" id="t_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_mark.png" id="t_mark"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_gale.png" id="t_gale"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_flagburst.png" id="t_flag"]
@@ -29,9 +29,6 @@
 script = ExtResource("2_stroke")
 echo_delay = 0.0
 body_tex = ExtResource("t_band")
-body_color = Color(0.835, 0.902, 0.886, 1)
-rim_color = Color(0.110, 0.165, 0.173, 1)
-light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 160.0
 radius_k = 0.6
 ring_span = Vector2(0.3, 0.62)
@@ -65,9 +62,6 @@ tint = Color(1, 1, 1, 1)
 ; 12-22 부채바람 세 자락 (사용자 승인 23): 부채꼴 베기 = 바람 한 획이 판정 부채의 바깥 끝을 따라 시작 각에서 끝 각까지 쓸고 지나감 (칠 때부터 0.3초, 앞끝이 다 간 뒤 꼬리부터 지워짐, 타마다 굵어짐). 크게 멈춘 먹 초승달(wind_fan)·옆 채움·뒤 자국 대신.
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_stroke")
-body_color = Color(0.835, 0.902, 0.886, 1)
-rim_color = Color(0.110, 0.165, 0.173, 1)
-light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 84.0
 width_ref_r = 275.0
 width_ref_pow = 1.7
@@ -99,9 +93,6 @@ script = ExtResource("2_stroke")
 echo_delay = 0.02
 vary = 1.0
 body_tex = ExtResource("t_band")
-body_color = Color(0.835, 0.902, 0.886, 1)
-rim_color = Color(0.110, 0.165, 0.173, 1)
-light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 90.0
 radius_k = 0.5
 ring_span = Vector2(1.0, 0.05)
@@ -122,9 +113,6 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 [sub_resource type="Resource" id="Hook"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-body_color = Color(0.835, 0.902, 0.886, 1)
-rim_color = Color(0.110, 0.165, 0.173, 1)
-light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 200.0
 radius_k = 1.0
 twist_turns = 0.35
@@ -151,9 +139,6 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 [sub_resource type="Resource" id="Flag"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-body_color = Color(0.835, 0.902, 0.886, 1)
-rim_color = Color(0.110, 0.165, 0.173, 1)
-light_color = Color(1.000, 1.000, 1.000, 1)
 width_px = 130.0
 radius_k = 0.7
 ring_span = Vector2(0.5, 0.8)

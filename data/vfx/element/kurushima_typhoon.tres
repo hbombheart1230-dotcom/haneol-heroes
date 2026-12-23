@@ -12,12 +12,12 @@
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rainband.png" id="t_rain"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rainband_c.png" id="t_rain"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_whirl.png" id="t_vortex"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_cannon.png" id="t_cannon"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookband.png" id="t_hook"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_spray.png" id="t_dust"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/sea_stroke.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookbite.png" id="t_bite"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/geyser.png" id="o_geyser"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/atlas_sea.png" id="o_sea"]
@@ -30,9 +30,6 @@
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_rain")
-body_color = Color(0.227, 0.451, 0.314, 1)
-rim_color = Color(0.039, 0.102, 0.063, 1)
-light_color = Color(0.969, 0.984, 0.969, 1)
 width_px = 110.0
 radius_k = 0.5
 ring_span = Vector2(1.0, 0.1)
@@ -55,9 +52,6 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-body_color = Color(0.227, 0.451, 0.314, 1)
-rim_color = Color(0.039, 0.102, 0.063, 1)
-light_color = Color(0.969, 0.984, 0.969, 1)
 width_px = 130.0
 radius_k = 0.95
 sweep_k = 1.0
@@ -86,9 +80,6 @@ dust_tint = Color(0.78, 0.84, 0.76, 0.9)
 [sub_resource type="Resource" id="Hook"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_rain")
-body_color = Color(0.227, 0.451, 0.314, 1)
-rim_color = Color(0.039, 0.102, 0.063, 1)
-light_color = Color(0.969, 0.984, 0.969, 1)
 width_px = 110.0
 radius_k = 1.0
 twist_turns = 0.35
@@ -113,9 +104,6 @@ dust_tint = Color(0.78, 0.84, 0.76, 0.9)
 [sub_resource type="Resource" id="Blast"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_rain")
-body_color = Color(0.227, 0.451, 0.314, 1)
-rim_color = Color(0.039, 0.102, 0.063, 1)
-light_color = Color(0.969, 0.984, 0.969, 1)
 width_px = 64.0
 radius_k = 0.7
 ring_span = Vector2(0.3, 1.05)
@@ -192,9 +180,6 @@ ink_shadow_size = 1.05
 ; 12-22 모양 바꾸기 (사용자 승인): 뱃칼 찌르기 = 물살 한 획
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-body_color = Color(0.227, 0.451, 0.314, 1)
-rim_color = Color(0.039, 0.102, 0.063, 1)
-light_color = Color(0.969, 0.984, 0.969, 1)
 tint = Color(0.86, 0.96, 0.95, 1)
 tail_w = 0.9
 tip_w = 0.5

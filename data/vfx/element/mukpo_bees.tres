@@ -21,7 +21,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_dust.png" id="t_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_fold.png" id="t_fold"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo_hero/fold.png" id="o_fold"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_ink"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/honey_stroke.png" id="t_ink"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -124,9 +124,6 @@ glow = 0.0
 ; 12-22 모양 바꾸기 (사용자 승인): 덮치기 = 띠를 따라 먹 한 획 (벌떼 없이)
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_ink")
-body_color = Color(0.878, 0.627, 0.165, 1)
-rim_color = Color(0.169, 0.102, 0.020, 1)
-light_color = Color(1.000, 0.957, 0.784, 1)
 tint = Color(0.94, 0.92, 0.88, 1)
 tail_w = 0.9
 tip_w = 0.5

@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_moss.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_stroke.png" id="t_band"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_band.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_burst.png" id="t_burst"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_land.png" id="t_land"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_fan.png" id="t_fan"]
@@ -20,14 +20,10 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/swipe.png" id="o_swipe"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/ground.png" id="o_ground"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_spray.png" id="t_dust"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_band.png" id="t_strip_col"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-body_color = Color(0.553, 0.714, 0.227, 1)
-rim_color = Color(0.086, 0.141, 0.047, 1)
-light_color = Color(0.965, 0.984, 0.847, 1)
 width_px = 90.0
 radius_k = 0.5
 ring_span = Vector2(1.0, 0.1)
@@ -50,9 +46,6 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Tongue"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-body_color = Color(0.553, 0.714, 0.227, 1)
-rim_color = Color(0.086, 0.141, 0.047, 1)
-light_color = Color(0.965, 0.984, 0.847, 1)
 width_px = 64.0
 radius_k = 1.0
 twist_turns = 0.35
@@ -77,9 +70,6 @@ dust_tint = Color(0.6, 0.66, 0.42, 0.9)
 [sub_resource type="Resource" id="Spread"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-body_color = Color(0.553, 0.714, 0.227, 1)
-rim_color = Color(0.086, 0.141, 0.047, 1)
-light_color = Color(0.965, 0.984, 0.847, 1)
 width_px = 64.0
 radius_k = 0.7
 ring_span = Vector2(0.3, 1.0)
@@ -138,7 +128,7 @@ ink_shadow = Color(0, 0, 0, 0.35)
 
 [sub_resource type="Resource" id="V_band"]
 script = ExtResource("3_vfx")
-strip = ExtResource("t_strip_col")
+strip = ExtResource("t_band")
 paint_sweep = 1.0
 paint_from = 0.0
 paint_out = false
