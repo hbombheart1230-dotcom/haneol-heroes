@@ -5,7 +5,7 @@ extends "res://tools/shots/boss_fight_movie.gd"
 
 const PRE := 150
 const AFTER := 330
-const LIMIT := 2400
+const LIMIT := 1300
 
 var _sets: Array = []
 var _stage_res: Resource
@@ -61,7 +61,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 
 
 func _grab() -> void:
-	if _mode != "turn":
+	if _mode != "turn" or (_lit < 0 and _n >= PRE):  # 필살이 끝나길 기다리는 동안은 안 담는다 (죽림공)
 		return
 	var n := _n
 	_n += 1
