@@ -153,6 +153,10 @@ func reflect_need(level: int) -> int:
 @export var finish_turn: float = 0.32
 @export var finish_lunge: float = 0.3
 @export var finish_text: String = ""
+## 0보다 크면 (소다 화약통, PilsalFireRun): 답 물체가 터진 자리에서 불이 바닥을 타고 이 초 동안 대장에게 달려가 그가 지닌 화약통까지 터뜨린 뒤 기꺾.
+@export var fire_run_time: float = 0.0
+## 있으면 (모용희 도장, PilsalIceSink): 답 물체가 깨질 때마다 대장 발밑 얼음에 금이 가고, 다 깨면 허리까지 빠진다 (그림만, 맞춤 값은 이 자료).
+@export var ice_sink: PilsalIceSinkData
 @export_group("답 물체 규칙 (PilsalTargetRules)")
 ## 이 난이도 단계부터 답 물체 둘레에 불이 번진다 (3 = 없음, 소다 어려움 1): fire_px까지 fire_grow초에 커지고,
 ## 그 안의 영웅은 fire_tick초마다 fire_damage — 늦게 갈수록 아프다. 물체가 터지면 꺼진다.
@@ -260,11 +264,22 @@ func reflect_need(level: int) -> int:
 @export var lure_dash: float = 0.3
 @export var lure_bite_px: float = 70.0
 @export var lure_stuck: float = 0.75
+## 0보다 크면: 박힌 뒤 이 초 안에 대숲을 손으로 한 번 쳐야 (lure_cut_px 안) 대나무가 lure_fall_time초에 쓰러져 덮치고 기꺾 (사용자 12-23 '당위성').
+## 안 치면 낫을 빼고 이어 싸운다 (기꺾도 벌도 없음). 0 = 박히면 곧 기꺾.
+## (답 창 + 덤 0.6 + lure_dash + 이것 + lure_fall_time은 BossBigBeat가 못 시작한 필살을 접는 답 창 + max_wait(4초)보다 짧아야 한다.)
+@export var lure_cut_time: float = 0.0
+@export var lure_cut_px: float = 230.0
+@export var lure_fall_time: float = 0.65
+@export var cut_text: String = ""
 ## 선·물린 대숲 그림 (Codex image_gen)과 폭(px).
 @export var lure_stand_art: Texture2D
 @export var lure_snag: Texture2D
 @export var lure_art_px: float = 165.0
 @export_group("")
 @export var hint: String = ""
+## 이 답으로 기꺾이 열리면 "막아라!" 외침과 졸병 부르기를 이 초만큼 늦춘다: 무너지는 장면(깃대·얼음·대나무·덩굴·불)을 먼저 보고 북적임 (메인 12-23).
+## 부르는 수·기꺾 길이는 그대로. 0 = 바로 (예전). 값 = 기꺾이 열린 뒤 남은 장면: 와키 1.2 (깃대 0.32 날아와 떪) · 모용희 0.9 (꺼짐·물 튐 0.81) ·
+## 소다 0.9 (터짐 0.75) · 죽림공 0.8 (밀림 0.28 + 줄기 떪) · 묵포공 0.4 (덩굴은 기꺾 앞에 감기고 0.35에 걷힘).
+@export var call_delay: float = 0.0
 @export var hint_times: int = 2
 @export var hint_px: int = 60  ## 안내 글 크기 (짧은 글은 크게)

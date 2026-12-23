@@ -300,3 +300,70 @@ func test_late_joiner_of_left_line_dissolves() -> void:
 	assert_int(life.size()).is_equal(1)
 	assert_bool((life[0] as Lifetime).dissolve).is_true()
 	assert_bool(late.attack.start_check.is_valid() and not bool(late.attack.start_check.call(Vector2.ZERO))).is_true()  # 혼자 겨누지 않음
+
+
+## 당위성이 있는 기꺾: 무너지는 장면(call_delay) 뒤에 부른다. 수는 그대로, 예사 그로기는 바로.
+func test_payoff_break_calls_after_the_scene() -> void:
+	_hansan()
+	var b := _payoff_break()
+	var q := CallQueue.of(sp)
+	_run(q, WAIT - 0.15)
+	assert_int(BossFrameCalls.pending(sp)).is_equal(0)
+	assert_int(int(b.get_meta(BossFrameCalls.SHOUTS, 0))).is_equal(0)
+	_run(q, 0.3)
+	assert_int(int(b.get_meta(BossFrameCalls.SHOUTS, 0))).is_equal(1)
+	assert_int(BossFrameCalls.pending(sp)).is_equal(CALLS.groggy_melee_count)
+	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(1)
+
+
+## 다섯만 늦춘다 (와키·모용희·죽림공·묵포공·소다), 그로기 3.2초의 반을 안 넘게.
+func test_only_the_five_payoffs_wait() -> void:
+	var five := ["waki_banners", "murongxi_seals", "jungnim_bamboo", "mukpo_stamp", "soda_keg"]
+	for f in DirAccess.get_files_at("res://data/combat/pilsal_answer"):
+		if f.ends_with(".tres"):
+			var d := load("res://data/combat/pilsal_answer/" + f) as PilsalAnswerData
+			if d:
+				assert_bool(d.call_delay > 0.0).override_failure_message(f).is_equal(five.has(f.get_basename()))
+				assert_float(d.call_delay).is_less(1.6)
+
+
+const WAIT := 1.2
+
+
+## 늦춘 부르기를 건 그로기 (3.2초).
+func _payoff_break() -> Enemy:
+	var b: Enemy = sp.spawn_at(WAKI, Vector2.ZERO)
+	b.set_physics_process(false)
+	b.set_meta(BossBreak.UNTIL, now + 3.2)
+	b.set_meta(BossFrameCalls.DELAY, WAIT)
+	BossFrameCalls.on_groggy(b)
+	b.remove_meta(BossFrameCalls.DELAY)
+	return b
+
+
+## 기다리는 사이 그로기가 일찍 끝나면 외침은 없고 무리만 온다 (통합 검토 12-23).
+func test_no_late_shout_after_he_stands_up() -> void:
+	_hansan()
+	var b := _payoff_break()
+	var q := CallQueue.of(sp)
+	_run(q, 0.4)
+	b.set_meta(BossBreak.UNTIL, now)
+	_run(q, 1.2)
+	assert_int(int(b.get_meta(BossFrameCalls.SHOUTS, 0))).is_equal(0)
+	assert_int(BossFrameCalls.pending(sp)).is_equal(CALLS.groggy_melee_count)
+
+
+## 기다리는 사이 대장이 쓰러지거나 판이 끝나면 외침도 무리도 없다.
+func test_nothing_comes_after_death_or_run_end() -> void:
+	_hansan()
+	for dies: bool in [true, false]:
+		var b := _payoff_break()
+		var q := CallQueue.of(sp)
+		_run(q, 0.4)
+		if dies:
+			b.health.current = 0
+		else:
+			sp.active = false
+		_run(q, 1.2)
+		assert_int(int(b.get_meta(BossFrameCalls.SHOUTS, 0))).is_equal(0)
+		assert_int(BossFrameCalls.pending(sp)).is_equal(0)

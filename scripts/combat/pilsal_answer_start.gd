@@ -70,5 +70,7 @@ static func dress(e: Enemy, w: Enemy, d: PilsalAnswerData) -> void:
 		var bw := wr.get_ref() as Enemy
 		if be and bw:
 			PilsalPayoff.note(be, bw.global_position)
+			if d.ice_sink:
+				PilsalIceSink.crack(be, d.ice_sink)
 		if d.count_text != "":  # 쓰러질 때마다 남은 수 글 (시마즈 북수 12-18)
 			BossPilsalAnswer.recount_ref.call_deferred(er))

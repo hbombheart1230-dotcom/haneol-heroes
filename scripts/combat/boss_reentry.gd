@@ -132,7 +132,7 @@ static func start(e: Enemy, d: BossReentryData = null) -> bool:
 	var wait := d.back_time + glare(d, frenzy, FightSense.roll(e._seed_id(), n * 3 + 2))
 	e.attack.hold(wait)
 	var now := FightSense.now()
-	e.set_meta(META, {"until": now + wait})
+	e.set_meta(META, {"until": now + wait, "back_until": now + d.back_time + 0.1})
 	e.set_meta(COUNT, n + 1)
 	e.set_meta(NEXT_AT, now + wait + gap(d, frenzy, FightSense.roll(e._seed_id(), n * 3 + 3)))
 	return true
@@ -148,7 +148,7 @@ static func _advance(e: Enemy, d: BossReentryData, now: float) -> void:
 	var gone := BossBreak.broken(e) or e.is_stunned() or BossBigBeat.active(e) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
 		or BossBreakCheck.checking(e)
 	if gone:  # 무력화·필살·외침이 끼어듦: 그만둔다 (다시 들어오기 없음)
-		_end(e, now)
+		_cut(e, now)
 		return
 	var until := float((e.get_meta(META) as Dictionary)["until"])
 	if now < until:
@@ -156,6 +156,18 @@ static func _advance(e: Enemy, d: BossReentryData, now: float) -> void:
 	# 다시 들어오기: 그 틱에 못 하면 (공격 쉼이 조금 남음 등) enter_retry초까지 다시 해 본다
 	if enter(e, d) or now >= until + d.enter_retry:
 		_end(e, now)
+
+
+## 끊김 (휘청·기꺾·기절·필살·외침·단계 전환·셈): 제가 건 것을 푼다 — 남은 공격 쉼과 물러나는 내닫기. 안 풀면 풀려난 대장이
+## 남은 쉼 동안 멍하니 서거나 뒤로 더 물러났다 (검토 12-23). 쉼은 제가 건 길이보다 길면 남의 것(그로기 등)이라 두고,
+## 내닫기는 제가 건 동안(back_until)의 것만 멈춘다.
+static func _cut(e: Enemy, now: float) -> void:
+	var st: Dictionary = e.get_meta(META)
+	if e.attack and e.attack.hold_left <= float(st["until"]) - now + 0.05:
+		e.attack.hold_left = 0.0
+	if e.has_meta(BossFrameStep.STEP) and now <= float(st.get("back_until", -INF)):
+		BossFrameStep.stop(e)
+	_end(e, now)
 
 
 static func _end(e: Enemy, now: float) -> void:
