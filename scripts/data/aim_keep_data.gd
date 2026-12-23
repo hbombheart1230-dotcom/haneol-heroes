@@ -44,15 +44,17 @@ const PATH := "res://data/feel/aim_keep.tres"
 ## 획 길이 = 몸 반지름 × mark_len_k (mark_len_min~max px), 굵기, 두 획 사이·아래로 내린 px, 기울기(도).
 @export var mark_len_k: float = 1.1
 @export var mark_len_min: float = 26.0
-@export var mark_len_max: float = 64.0
-@export var mark_thick: float = 9.0
-@export var mark_gap: float = 13.0
-@export var mark_down: float = 12.0
+@export var mark_len_max: float = 96.0
+@export var mark_thick: float = 13.0
+@export var mark_gap: float = 15.0
+@export var mark_down: float = 14.0
+## 몸이 클수록 더 내린다 (몸 반지름 몫): 제 그림자 아래 끝에 걸쳐 먹이 그림자에 묻히지 않게.
+@export var mark_down_k: float = 0.75
 @export var mark_tilt_deg: float = -14.0
 @export var mark_ink: Color = Color(0.09, 0.08, 0.1, 0.95)
 @export var mark_edge: Color = Color(0.96, 0.92, 0.82, 0.9)
 ## 옅은 테가 획 밖으로 나가는 px, 나타나는 시간(초).
-@export var mark_edge_px: float = 3.0
+@export var mark_edge_px: float = 4.0
 @export var mark_in: float = 0.1
 
 static var _cached: AimKeepData

@@ -84,7 +84,7 @@ func _draw() -> void:
 	var k := AimKeepData.get_default()
 	var body := _on.body_radius * EnemySprite.look(_on)
 	var ln := clampf(body * k.mark_len_k, k.mark_len_min, k.mark_len_max)
-	var foot := Vector2(0.0, body * 0.35 + k.mark_down)
+	var foot := Vector2(0.0, body * k.mark_down_k + k.mark_down)
 	var tilt := deg_to_rad(k.mark_tilt_deg)
 	for pass_i in 2:  # 옅은 테 둘 먼저, 먹 둘 (같은 그림 = 한 묶음)
 		var grow := k.mark_edge_px if pass_i == 0 else 0.0
