@@ -62,3 +62,11 @@ func test_trail_starts_at_the_keg_and_ends_at_him() -> void:
 	assert_float(PilsalFireRun.reach(0.0, 0.6)).is_equal(0.0)
 	assert_float(PilsalFireRun.reach(0.6, 0.6)).is_equal(1.0)
 	assert_float(PilsalFireRun.reach(0.3, 0.6)).is_between(0.25, 0.5)
+
+
+## 소다가 화면 밖이어도 통 터짐은 화면 안에서 보인다.
+func test_the_blast_stays_on_screen() -> void:
+	var view := Rect2(0, 0, 500, 800)
+	assert_vector(PilsalFireRun.on_screen(Vector2(250, -400), view)).is_equal(Vector2(250, 0))
+	assert_vector(PilsalFireRun.on_screen(Vector2(250, 300), view)).is_equal(Vector2(250, 300))
+	assert_vector(PilsalFireRun.on_screen(Vector2(9, -9), Rect2())).is_equal(Vector2(9, -9))

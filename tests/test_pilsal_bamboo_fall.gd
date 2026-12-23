@@ -40,7 +40,7 @@ func test_stems_bend_then_come_to_rest() -> void:
 		assert_float(n._ropes[i].points[6].distance_to(n.rod(i)[1])).override_failure_message("줄기 %d" % i).is_less(3.0)  # 멎음
 
 
-## 대장 것 하나만 그의 몸 위를 지난다: 어느 쪽에 서 있어도 첫 줄기는 가슴에서 25px 안, 나머지는 90px 넘게 비켜 눕는다.
+## 대장 것 하나만 그의 몸 위를 지난다: 어느 쪽에 서 있어도 첫 줄기는 가슴에서 25px 안, 나머지는 90px 넘게 비켜 눕는다 (CLEAR).
 func test_only_one_stem_lands_on_him() -> void:
 	for way: Vector2 in [Vector2(0, -1), Vector2(0, 1), Vector2(-1, 0), Vector2(1, 0), Vector2(0.7, -0.7), Vector2(-0.7, 0.7)]:
 		var n: PilsalBambooFall = auto_free(PilsalBambooFall.new())
@@ -56,5 +56,7 @@ func test_only_one_stem_lands_on_him() -> void:
 			print("[bamboo] %s 줄기 %d: %.0fpx" % [way, i, d])
 			if i == 0:
 				assert_float(d).override_failure_message(str(way)).is_less(25.0)
+			else:
+				assert_float(d).override_failure_message("%s 줄기 %d" % [way, i]).is_greater(90.0)
 			hits += int(d < 60.0)
 		assert_int(hits).override_failure_message(str(way)).is_equal(1)

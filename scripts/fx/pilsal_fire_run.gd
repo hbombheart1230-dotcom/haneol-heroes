@@ -43,8 +43,7 @@ static func _begin(e: Enemy, d: PilsalAnswerData) -> void:
 	n.boss = weakref(e)
 	n.time = d.fire_run_time
 	n.pts = trail(e.get_meta(PilsalPayoff.AT, e.global_position + Vector2(0, 200)), e.global_position)
-	n.z_as_relative = false
-	n.z_index = 5
+	# 층은 그대로 (0): 생성기 끝 자식이라 적보다 위, 영웅보다 아래 (12-23 영상: 영웅을 덮던 것)
 	e.get_parent().add_child(n)
 	n.global_position = Vector2.ZERO
 	BigBeatCueView.dismiss(e)
@@ -60,10 +59,16 @@ static func _blow(e: Enemy, d: PilsalAnswerData) -> void:
 		var keg := fuse.blast_at()
 		at = keg if keg.distance_to(fuse.global_position) > 1.0 else at
 		fuse.set_off()
+	at = on_screen(at, BossPilsalAnswer.view_rect())
 	PilsalKegBlast.play_art(e.get_parent(), at, d.blast_art, d.blast_px * 1.9, 0.75, 0.9)
 	if Feedback.instance:
 		Feedback.instance.play(&"e_explode", 0.0, 0.8)
 	GameTime.stop(e.get_tree(), 0.12, 0.05, 0.0, true, 0.0, &"pilsal_fire")
+
+
+## 순수: 대장이 화면 밖이어도 그의 통이 터지는 것은 보이게 화면 안으로.
+static func on_screen(at: Vector2, view: Rect2) -> Vector2:
+	return at.clamp(view.position, view.end) if view.has_area() else at
 
 
 ## 순수: 바닥을 타는 길 — 곧장이 아니라 도화선처럼 조금 굽는다 (난수 없음).
@@ -107,8 +112,6 @@ func _line(tex: Texture2D, w: float, col: Color) -> Line2D:
 	l.width = w
 	l.default_color = col
 	l.joint_mode = Line2D.LINE_JOINT_ROUND
-	l.z_as_relative = false
-	l.z_index = 17  # 졸병 사이로 달려도 끊겨 보이지 않게
 	add_child(l)
 	return l
 

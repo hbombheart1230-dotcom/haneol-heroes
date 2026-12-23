@@ -12,7 +12,8 @@ const GAP := 0.07  # 줄기마다 닿는 때가 조금씩 다름 (대장 것이 
 const FLAT := 0.62  # 바닥으로 누운 길이의 세로 눌림
 const STAY := 1.5
 const JOINTS := 7  # 마디 여섯
-const STIFF := Vector2(0.95, 0.2)  # 곧은 자리로 당기는 힘: 밑동 → 끝 (작을수록 휘고 떨림)
+const STIFF := Vector2(0.95, 0.12)  # 곧은 자리로 당기는 힘: 밑동 → 끝 (작을수록 휘고 떨림)
+const CLEAR := 95.0  # 옆 줄기 둘은 그의 몸에서 이만큼은 비켜 눕는다 (px)
 const BOUNCE := 9.0  # 닿을 때 끝이 튀는 px
 const STEP := 1.0 / 60.0
 const INK := Color(0.05, 0.07, 0.04)
@@ -30,6 +31,7 @@ var _t := 0.0
 var _ropes: Array[VerletRope] = []
 var _hit := [false, false, false]
 var _debt := 0.0
+var _turns: Array[float] = []
 
 
 static func play(e: Enemy, cut: Vector2, px: float, secs: float, push: float = 0.0) -> void:
@@ -67,7 +69,15 @@ static func tip(dir: Vector2, length: float, k: float) -> Vector2:
 	return Vector2(0, -length * cos(a)) + Vector2(dir.x, dir.y * FLAT) * length * sin(a)
 
 
+## 대장의 층을 따라간다: 영웅 앞에 선 대장은 층이 높아져(HeroOcclusion) 줄기가 그 뒤로 숨었다. 같은 층이면 나중에 붙은 줄기가 위.
+func _follow_layer() -> void:
+	var e := boss.get_ref() as Enemy if boss else null
+	if e and is_instance_valid(e):
+		z_index = e.z_index + (e.sprite.z_index if is_instance_valid(e.sprite) else 0)
+
+
 func _process(delta: float) -> void:
+	_follow_layer()
 	_debt = minf(_debt + delta, 0.1)
 	while _debt >= STEP:  # 늘 같은 걸음으로 (프레임이 느려도 같은 휨)
 		_debt -= STEP
@@ -108,9 +118,25 @@ func lands_at(i: int) -> float:
 	return time - (0.0 if i == 0 else GAP * i)
 
 
+## 옆 줄기가 눕는 각: 대장 몸에서 CLEAR 넘게 비킬 때까지 벌린다.
+func turn_of(i: int) -> float:
+	if _turns.is_empty():
+		_turns = TURNS.duplicate()
+		for n in range(1, TURNS.size()):
+			for tries in 12:
+				var e := _rod_at(n, 1.0, 1.0)
+				if Geometry2D.get_closest_point_to_segment(over, e[0], e[1]).distance_to(over) >= CLEAR:
+					break
+				_turns[n] += 0.2 * signf(TURNS[n])
+	return _turns[i]
+
+
 ## 휘지 않은 막대의 밑·끝.
 func rod(i: int) -> PackedVector2Array:
-	var k := tilt(_t, lands_at(i))
+	return _rod_at(i, tilt(_t, lands_at(i)), minf(_t / 0.18, 1.0))
+
+
+func _rod_at(i: int, k: float, slid: float) -> PackedVector2Array:
 	if i == 0:  # 대장 것: 옆으로 미끄러지며 넘어가 그의 몸을 비스듬히 가로지른다
 		var side := -1.0 if over.x >= base.x else 1.0
 		var at := base + Vector2(side * SIDE * minf(_t / (time * 0.75), 1.0), art_px * 0.3 * k)
@@ -118,9 +144,9 @@ func rod(i: int) -> PackedVector2Array:
 		var flat := (over - land).normalized() * LENGTHS[0]
 		var up := Vector2(0, -LENGTHS[0])
 		return PackedVector2Array([at, at + up.slerp(flat, k)])
-	var dir := aim.rotated(TURNS[i])
+	var dir := aim.rotated(turn_of(i))
 	var way := 1.0 if dir.x >= 0.0 else -1.0
-	var slide := (18.0 + 34.0 * minf(_t / 0.18, 1.0)) * (0.3 if i == 0 else 1.0)  # 벤 선(오른쪽 위로 비스듬)을 따라 미끄러짐
+	var slide := (18.0 + 34.0 * slid) * (0.3 if i == 0 else 1.0)  # 벤 선(오른쪽 위로 비스듬)을 따라 미끄러짐
 	var foot := base + Vector2((i - 1) * 30.0, 0.0) + Vector2(slide, -slide * 0.42) * way + Vector2(0, art_px * 0.3 * k)
 	return PackedVector2Array([foot, foot + tip(dir, LENGTHS[i], k)])
 
