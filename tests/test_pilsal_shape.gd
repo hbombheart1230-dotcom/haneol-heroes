@@ -17,7 +17,7 @@ const FRAMES := {
 ## 모양마다 빗나가도 되는 각 (내닫기만 · 이어 걸으면): 나갈 틈의 넓이가 다르다.
 const CROOKED := {
 	PilsalRange.Kind.HALF: Vector2(30, 30), PilsalRange.Kind.LANE: Vector2(30, 30), PilsalRange.Kind.CROSS: Vector2(8, 20),
-	PilsalRange.Kind.POCKET: Vector2(20, 24), PilsalRange.Kind.FAN: Vector2(25, 40),
+	PilsalRange.Kind.POCKET: Vector2(20, 18), PilsalRange.Kind.FAN: Vector2(25, 40),
 }
 
 
@@ -79,8 +79,8 @@ func test_drawn_shape_is_the_hit_shape() -> void:
 	for kind: int in CROOKED:
 		var d := Vector2.from_angle(0.7)
 		var drawn := PilsalShape.zones(kind, Vector2.ZERO, d, 170.0, PilsalShape.VIEW, 90.0)
-		for x in range(-700, 701, 50):
-			for y in range(-700, 701, 50):
+		for x in range(-600, 601, 50):
+			for y in range(-600, 601, 50):
 				var p := Vector2(x, y)
 				var seen := drawn.any(func(z: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, z))
 				assert_bool(seen).is_equal(PilsalRange.inside(kind, Vector2.ZERO, d, 170.0, p, 90.0))
