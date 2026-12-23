@@ -269,3 +269,22 @@ func test_lure_mirror_and_hides() -> void:
 	assert_bool(run.hides(Vector2.ZERO, Vector2(-310, 0))).is_true()  # 다른 대숲이 가려 주는 것도 봄
 	assert_bool(run.hides(Vector2.ZERO, Vector2(0, 150))).is_false()
 	assert_float(d.lure_stand).is_greater_equal(0.5)  # 뒤로 지나가는 것은 숨은 것이 아님
+
+
+## 12-23 사슬이 긴 필살: 마지막 타까지 남은 시간은 앞 타들의 예고와 쉼을 모두 더한 것. '삼·이·일'과 범위 예고가 이것을 본다.
+func test_time_left_counts_the_whole_chain() -> void:
+	var last := EnemyAttackData.new()
+	last.windup = 1.0
+	var mid := EnemyAttackData.new()
+	mid.windup = 1.2
+	mid.recovery = 0.3
+	mid.follow_gap = 0.5
+	mid.follow_up = last
+	var head := mid.duplicate() as EnemyAttackData
+	head.follow_up = mid
+	var s := EnemyAttack.State
+	assert_float(PilsalTime.chain_left(head, s.READY, 0.0, 1.6, 1.8)).is_equal_approx(1.6 + 1.2 + 0.5 + 1.2 + 0.5 + 1.8, 0.001)
+	assert_float(PilsalTime.chain_left(head, s.WINDUP, 0.4, 0.0, 1.8)).is_equal_approx(0.4 + 0.5 + 1.2 + 0.5 + 1.8, 0.001)
+	assert_float(PilsalTime.chain_left(mid, s.RECOVER, 0.3, 0.5, 1.8)).is_equal_approx(0.5 + 1.8, 0.001)
+	assert_float(PilsalTime.chain_left(last, s.WINDUP, 0.7, 0.0, 1.8)).is_equal_approx(0.7, 0.001)
+	assert_float(PilsalTime.chain_left(last, s.READY, 0.0, 0.0, 0.0)).is_equal_approx(1.0, 0.001)

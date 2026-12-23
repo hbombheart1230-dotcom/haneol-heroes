@@ -19,8 +19,7 @@ const LOCK_AT := &"pilsal_range_lock_at"
 const LOCKED := &"pilsal_range_locked"
 const VIEW := &"pilsal_range_view"
 const DODGED := &"pilsal_range_dodged"  # 기록 (시험·영상)
-## 작은 필살 '삼·이·일' (12-17): 칠 때 (추정 → 마지막 칼 예고 때 바로잡음) · 이미 띄운 수.
-const BLOW_AT := &"pilsal_range_blow_at"
+## 작은 필살 '삼·이·일' (12-17): 이미 띄운 수 (남은 시간은 PilsalTime).
 const COUNTED := &"pilsal_range_counted"
 
 
@@ -50,10 +49,7 @@ static func inside(kind: int, center: Vector2, dir: Vector2, exit: float, p: Vec
 
 ## 범위를 띄운다 (답 창 열림·셈 실패 — 반드시 맞는 필살이 걸린 동안). 모양이 없는 틀이면 아무것도 안 함.
 static func start(e: Enemy, countdown: bool = false) -> void:
-	if countdown and kind_of(e) != Kind.NONE:  # 작은 필살: 칠 때를 어림 (창 끝 + 마지막 칼 예고)
-		var f := BossFrame.of(e)
-		var d := f.pilsal_answer if f else null
-		e.set_meta(BLOW_AT, EnemyAttack.now_sec() + (d.small_time if d else 1.6) + (f.pilsal_final_windup if f and f.pilsal_final_windup > 0.0 else 1.6))
+	if countdown and kind_of(e) != Kind.NONE:
 		e.set_meta(COUNTED, 0)
 	if kind_of(e) == Kind.NONE or active(e):
 		return
@@ -65,6 +61,12 @@ static func start(e: Enemy, countdown: bool = false) -> void:
 	var v := PilsalRangeView.make(e)
 	if v:
 		e.set_meta(VIEW, v)
+
+
+## 예고를 보일 때인가: 마지막 타까지 pilsal_range_show초 안 (앞 타들의 원과 겹치지 않게). 굳었거나 시마즈 반격(제 박자)이면 늘.
+static func shown(e: Enemy) -> bool:
+	var f := BossFrame.of(e)
+	return e.has_meta(LOCKED) or PilsalCounterAnswer.on(e) or f == null or PilsalTime.left(e) <= f.pilsal_range_show
 
 
 ## 영웅 자리에 놓는다 (굳기 전 매 틱).
@@ -108,8 +110,6 @@ static func lock_before(e: Enemy, left: float) -> void:
 		return
 	var f := BossFrame.of(e)
 	e.set_meta(LOCK_AT, EnemyAttack.now_sec() + maxf(left - (f.pilsal_range_lock if f else 0.8), 0.0))
-	if e.has_meta(BLOW_AT):
-		e.set_meta(BLOW_AT, EnemyAttack.now_sec() + left)
 
 
 ## 매 틱 (BossPilsalAnswer.tick 밖에서도 — BossFrame.tick): 굳기 전엔 영웅을 따라간다.
@@ -163,12 +163,12 @@ static func lock_now(e: Enemy) -> void:
 
 ## 작은 필살: 치기 3·2·1초 전에 큰 붓 글 '삼'·'이'·'일'.
 static func _countdown(e: Enemy) -> void:
-	if not e.has_meta(BLOW_AT):
+	if not e.has_meta(COUNTED):
 		return
 	var n := int(e.get_meta(COUNTED, 0))
 	if n >= 3:
 		return
-	var left := float(e.get_meta(BLOW_AT)) - EnemyAttack.now_sec()
+	var left := PilsalTime.left(e)
 	if left <= 3.0 - float(n):
 		e.set_meta(COUNTED, n + 1)
 		BigBeatCueView.stagger(e, ["삼", "이", "일"][n], 0.85, 110, 0.2)  # 위 띠 (영웅을 가리지 않게)
@@ -194,5 +194,5 @@ static func clear(e: Enemy) -> void:
 		v.queue_free()
 	PilsalShapeFx.drop(e)
 	PilsalHop.clear(e)
-	for k in [CENTER, DIR, EXIT, OUTS, FELL, LOCK_AT, LOCKED, VIEW, BLOW_AT, COUNTED]:
+	for k in [CENTER, DIR, EXIT, OUTS, FELL, LOCK_AT, LOCKED, VIEW, COUNTED]:
 		e.remove_meta(k)

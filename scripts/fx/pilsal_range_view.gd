@@ -40,6 +40,7 @@ func _process(delta: float) -> void:
 	if e == null or not is_instance_valid(e) or not PilsalRange.active(e):
 		queue_free()
 		return
+	visible = PilsalRange.shown(e)
 	queue_redraw()
 
 
@@ -81,7 +82,7 @@ func _shape(kind: int, c: Vector2, dir: Vector2, exit: float, size: float, outs:
 	if kind == PilsalRange.Kind.POCKET or kind == PilsalRange.Kind.FAN:
 		_wash_around(kind, c, dir, exit, size, fill)
 	else:
-		for z in PilsalShape.zones(kind, c, dir, exit, PilsalShape.VIEW):
+		for z in PilsalShape.zones(kind, c, dir, exit, PilsalShape.VIEW, size):
 			var along := z[1] - z[0]
 			draw_set_transform((z[0] + z[2]) * 0.5, along.angle(), Vector2.ONE)
 			var box := Vector2(along.length(), z[1].distance_to(z[2]))
@@ -123,7 +124,7 @@ func _wash_around(kind: int, c: Vector2, dir: Vector2, exit: float, size: float,
 	var r0 := size if pocket else 0.0
 	var rings: Array[PackedVector2Array] = []
 	for r: float in [r0, r0 + 70.0, PilsalShape.VIEW * 1.5]:
-		rings.append(PilsalShape.arc(at, dir if pocket else -dir, half, r))
+		rings.append(PilsalShape.capsule(at, dir, r) if pocket else PilsalShape.arc(at, -dir, half, r))
 	for k in 2:
 		for i in rings[0].size() - 1:
 			var n := b.points.size()

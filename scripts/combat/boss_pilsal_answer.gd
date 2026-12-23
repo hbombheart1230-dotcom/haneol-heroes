@@ -91,10 +91,10 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + win)
 	if d.stand_still:
 		e.set_meta(STAND, true)
-	e.set_meta(RANGE_FOR, e.get_meta(UNTIL))
-	_show_range(e, d)
 	if d.fire_run_time > 0.0:
 		FuseBlast.relight(e)  # 불이 달려가 터뜨릴 통이 늘 있게 (소다)
+	e.set_meta(RANGE_FOR, e.get_meta(UNTIL))
+	_show_range(e, d)
 	PilsalHindranceRun.start(e)  # 원소 길막기 (구루시마 태풍 12-22, 없으면 그대로)
 	BigBeatCueView.shout(e, label)
 	var n := int(e.get_meta(HINTS, 0))
