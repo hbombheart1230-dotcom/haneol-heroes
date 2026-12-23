@@ -1,8 +1,9 @@
 [gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
 
 ; 오이당 필살 답 '침 되먹이기' (12-22 사용자 "사임당 세종 너무 쉽고 특징이 없어", 12-17 승인 표의 침 되받기): 큰 침을 높고 느리게 뱉어
-; 영웅 곁 220px 빈 자리에 떨어뜨린다. 그 자리에 가서 떨어지는 순간(0.5초 안) 우두머리 쪽으로 내달으면 침이 입으로 되날아가 꿀꺽 → 배가 부풀어 뒤집힘.
+; 영웅 곁 220px 빈 자리에 떨어뜨린다. 그 자리에 가서 떨어지는 순간(0.6초 안) 우두머리 쪽으로 내달으면 침이 입으로 되날아가 꿀꺽 → 배가 부풀어 뒤집힘.
 ; 셋 (0.6초부터 1.9초마다, 2.4초 날아감). 다 놓치면 마지막 혀가 반드시 맞는다. 사임당 걸어서 한 발에 남는 시간 약 1.3초 (1장 넉넉히).
+; 12-23 사용자 "오이당 답이 뭐야? 어떻게 받아쳐?": 글을 할 일로, 떨어질 자리 → 입 붓 길 (서면 짙게, 지금이면 환하게), 너무 일찍 내달으면 "너무 일러!".
 ; 어려움(터지는 가짜 침)·지옥(둘 동시 + 웅덩이)은 다음에.
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/spit_shot.png" id="4_art"]
@@ -17,4 +18,7 @@ shot_every = 1.9
 lob_art = ExtResource("4_art")
 blast_art = ExtResource("5_burst")
 time = 7.0
-hint = "떨어지는 침을 입으로 되돌려라"
+lob_early = 0.6
+hint = "떨어지는 자리에서
+오이당 쪽으로 내달아라"
+hint_px = 58

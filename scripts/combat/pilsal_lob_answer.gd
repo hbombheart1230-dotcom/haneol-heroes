@@ -13,7 +13,7 @@ var boss: Enemy
 var data: PilsalAnswerData
 var fired := 0
 var next_at := 0.0
-var globs: Array[Dictionary] = []  # {spot, land, view, done}
+var globs: Array[Dictionary] = []  # {spot, land, view, done, near, soon, told}
 var gulp_at := INF
 var gulped := false
 var last := -1.0  # 지난 틱 시각
@@ -59,6 +59,11 @@ static func catches(hero: Vector2, dash: Vector2, at: Vector2, to_boss: Vector2,
 		and dash.normalized().dot(to_boss.normalized()) >= d.lob_dot
 
 
+## 순수: 자리·방향은 맞는데 때가 이른 내닫기인가 (받아지기 전 — "너무 일러!"를 알려 줄 것).
+static func too_soon(hero: Vector2, dash: Vector2, at: Vector2, to_boss: Vector2, left: float, d: PilsalAnswerData) -> bool:
+	return left > d.lob_early and catches(hero, dash, at, to_boss, d.lob_early, d)
+
+
 ## 매 틱 (BossPilsalAnswer.tick).
 func tick() -> void:
 	var p := MetaRef.valid(boss.target) as Player
@@ -74,12 +79,17 @@ func tick() -> void:
 	if fired < data.count and now >= next_at:
 		_fire(p, now)
 	last = now if last < 0.0 else last
+	var lead := true  # 가장 먼저 떨어질 침에만 내달을 길
 	for g in globs:
 		if g["done"]:
 			continue
 		var left := float(g["land"]) - now
 		if not p.is_dashing():  # 떨어질 자리에 먼저 가 있던 시간
 			g["near"] = float(g["near"]) + now - last if p.global_position.distance_to(g["spot"]) <= data.lob_radius * 1.25 else 0.0
+		if _view(g):
+			_view(g).guide(lead, float(g["near"]) > 0.0)
+		lead = false
+		_note_soon(g, p, left)
 		if float(g["near"]) >= data.lob_ready and p.is_dashing() and catches(p.global_position, p.get_dash_direction(), g["spot"], boss.global_position - (g["spot"] as Vector2), left, data):
 			_catch(g, now)
 			return
@@ -92,13 +102,26 @@ func tick() -> void:
 	last = now
 
 
+## 너무 일찍 내달아 자리를 벗어났다: 그 자리에서 바로 까닭을 말해 준다 (침 하나에 한 번). 아직 안 떨어졌으니 돌아오면 다시 받을 수 있다.
+func _note_soon(g: Dictionary, p: Player, left: float) -> void:
+	if g["told"]:
+		return
+	if p.is_dashing():
+		if float(g["near"]) >= data.lob_ready and too_soon(p.global_position, p.get_dash_direction(), g["spot"], boss.global_position - (g["spot"] as Vector2), left, data):
+			g["soon"] = true
+	elif g["soon"]:
+		g["told"] = true
+		if Feedback.instance and Feedback.instance.fx and not GameTime.clock.is_valid():
+			Feedback.instance.fx.add_label(p.global_position + Vector2(0, -70), "너무 일러!", Color(0.96, 0.92, 0.82), 58, 1.5)
+
+
 func _fire(p: Player, now: float) -> void:
 	var sp := boss.get_parent() as EnemySpawner
 	var at := spot(boss.global_position, p.global_position, fired, BossPilsalAnswer.view_rect(), data)
 	at = sp.safe_point(at, at, 40.0, 160.0) if sp else at
 	fired += 1
 	next_at = now + data.shot_every
-	globs.append({"spot": at, "land": now + data.lob_flight, "done": false, "near": 0.0, "view": PilsalLobView.make(boss, mouth(boss), at, data)})
+	globs.append({"spot": at, "land": now + data.lob_flight, "done": false, "near": 0.0, "soon": false, "told": false, "view": PilsalLobView.make(boss, mouth(boss), at, data)})
 	EnemySprite.show_pose(boss, &"attack", 0.7)
 	if Feedback.instance:
 		Feedback.instance.play(&"mat_water", 0.0, 0.7)

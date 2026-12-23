@@ -110,6 +110,11 @@ func test_lob_spot_and_catch() -> void:
 	assert_bool(PilsalLobAnswer.catches(at, -to_boss, at, to_boss, 0.3, d)).is_false()  # 반대로 내달음
 	assert_bool(PilsalLobAnswer.catches(at, to_boss, at, to_boss, 1.2, d)).is_false()  # 너무 이름
 	assert_bool(PilsalLobAnswer.catches(Vector2.ZERO, to_boss, at, to_boss, 0.3, d)).is_false()  # 다른 자리
+	# 너무 일러: 자리·방향이 맞을 때만 (12-23)
+	assert_bool(PilsalLobAnswer.too_soon(at, to_boss, at, to_boss, 1.0, d)).is_true()
+	assert_bool(PilsalLobAnswer.too_soon(at, to_boss, at, to_boss, d.lob_early - 0.1, d)).is_false()
+	assert_bool(PilsalLobAnswer.too_soon(at, -to_boss, at, to_boss, 1.0, d)).is_false()
+	assert_bool(PilsalLobAnswer.too_soon(Vector2.ZERO, to_boss, at, to_boss, 1.0, d)).is_false()
 
 
 ## 12-17 구루시마 사슬 끊기: 갈고리는 영웅 옆 260px (곁이면 자동 평타로 끊김), 사슬 칠 자리는 갈고리 쪽.

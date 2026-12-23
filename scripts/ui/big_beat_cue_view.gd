@@ -249,8 +249,10 @@ func _draw() -> void:
 	var vp := get_viewport_rect().size
 	if stagger_word != "":
 		var sa := clampf(_done / 0.3, 0.0, 1.0)
-		InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - stagger_px * 1.25, vp.x * 0.7, stagger_px * 1.8), Color(0.02, 0.02, 0.04, 0.8 * sa))
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y), Loc.t(stagger_word), stagger_px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
+		var lines := Loc.t(stagger_word).split("\n")  # 긴 안내는 두 줄로 (글을 줄이지 않고 크게, 12-23)
+		InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - stagger_px * 1.25, vp.x * 0.7, stagger_px * (1.8 + 1.15 * (lines.size() - 1))), Color(0.02, 0.02, 0.04, 0.8 * sa))
+		for i in lines.size():
+			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y + stagger_px * 1.15 * i), lines[i], stagger_px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
 		return
 	var k := clampf(_t / 0.25, 0.0, 1.0)
 	var ink := Color(EDGE_INK, EDGE_INK.a * k)

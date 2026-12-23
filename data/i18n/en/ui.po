@@ -1427,6 +1427,12 @@ msgstr "Circle wide to bind his legs"
 msgid "남은 도장 %d"
 msgstr "Seals left: %d"
 
+msgid "떨어지는 자리에서\n오이당 쪽으로 내달아라"
+msgstr "Stand where it lands,\ndash at the toad"
+
+msgid "너무 일러!"
+msgstr "Too early!"
+
 msgid "물러나 불화살을 되받아쳐라"
 msgstr "Step back, dash into arrows"
 
