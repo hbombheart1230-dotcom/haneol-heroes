@@ -14,6 +14,8 @@ const UNTIL := &"pilsal_answer_until"
 const MUST_HIT := &"pilsal_must_hit"
 ## EnemyAttack meta: 이번 타는 반드시 맞는다 (마지막 칼 예고 때 MUST_HIT에서 옮김, 치면 지움).
 const ATTACK_MUST := &"pilsal_must_strike"
+## 우두머리 meta: 이번 큰 필살은 범위 밖으로 내달아도 맞는다 (PilsalAnswerData.no_escape, 답을 못 했을 때).
+const SURE := &"pilsal_answer_sure"
 const TARGETS := &"pilsal_answer_targets"
 const HINTS := &"pilsal_answer_hints"
 const HINT_NOW := &"pilsal_answer_hint_now"  # 이번 창에 안내 글을 보이는 중 (남은 수 글을 다시 쓸 때 같이)
@@ -104,6 +106,8 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 
 ## 큰 필살의 범위 예고는 답 창의 끝 무렵에만 (메인 12-23: 창 내내 영웅을 따라다녀 답 — 덩굴 밑그림·밧줄 — 을 가렸다). 창 끝이 늘었으면 (다 풀고 마무리 장면 중) 안 띄운다.
 static func _show_range(e: Enemy, d: PilsalAnswerData) -> void:
+	if d.no_escape:
+		return
 	var end := float(e.get_meta(UNTIL, INF))
 	if not PilsalRange.active(e) and end == float(e.get_meta(RANGE_FOR, -1.0)) and end - EnemyAttack.now_sec() <= d.range_lead:
 		PilsalRange.start(e)
@@ -232,7 +236,7 @@ static func tick(e: Enemy) -> void:
 	BossFlagSweep.tick(e)  # 군기 다 꺾기: 미뤄 둔 기꺾 (12-22)
 	if not answering(e):
 		return
-	_shoot_due(e)
+	PilsalReflectAnswer.tick(e)
 	_show_range(e, data_of(e))
 	for run: RefCounted in _runs(e):
 		run.call(&"tick")
@@ -253,41 +257,11 @@ static func tick(e: Enemy) -> void:
 		PilsalPayoff.play(e, data_of(e))  # 부서진 것 → 대장 (12-22). 기꺾 뒤에: 앞이면 휘청이 밀려남을 멈춘다
 	elif EnemyAttack.now_sec() >= float(e.get_meta(UNTIL)):
 		e.remove_meta(UNTIL)
-		if not e.has_meta(SMALL):
+		var big_missed := not e.has_meta(SMALL)
+		if big_missed:
 			e.set_meta(FAIL, int(e.get_meta(FAIL, 0)) + 1)
 		_clear(e)
-		fail(e)
-
-
-## REFLECT: 때가 된 답 탄을 영웅에게 쏜다 (느리고 큰 신호 불화살).
-static func _shoot_due(e: Enemy) -> void:
-	var n := int(e.get_meta(SHOTS_LEFT, 0))
-	if n <= 0 or EnemyAttack.now_sec() < float(e.get_meta(NEXT_SHOT, INF)):
-		return
-	var d := data_of(e)
-	var p := MetaRef.valid(e.target) as Player
-	if d == null or p == null or e.get_parent() == null:
-		return
-	e.set_meta(SHOTS_LEFT, n - 1)
-	e.set_meta(NEXT_SHOT, EnemyAttack.now_sec() + d.shot_every)
-	var a := EnemyArrow.new()
-	var from := e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 0.5)
-	a.direction = (p.global_position - from).normalized()
-	a.setup(p, from, d.shot)
-	a.shooter = e
-	a.volley_key = "pilsal_answer_%d_%d" % [e.get_instance_id(), n]  # 발마다 따로 (되받기 상한에 안 걸리게)
-	a.visual_scale = d.shot_scale
-	a.set_meta(SHOT, true)
-	a.add_to_group(GROUP)
-	e.get_parent().add_child(a)
-	if Feedback.instance:
-		Feedback.instance.play(d.shot.strike_sfx if d.shot.strike_sfx != &"" else &"e_bow", 0.0, 0.8)
-
-
-## 되받은 답 탄이 우두머리를 맞혔다 (ArrowDeflect._hit).
-static func reflected(e: Enemy) -> void:
-	if answering(e) and not e.has_meta(PilsalBeaconAnswer.META):  # 봉화 답: 대장에게 되받은 것은 답이 아님
-		e.set_meta(REFLECTED, true)
+		fail(e, big_missed)
 
 
 ## 우두머리에게 먹힌 답 (12-17 사용자 '나'): 금빛 '기세를 꺾었다' + 그로기, 필살 중이면 접힘. 와키 군기 셋도 (BossFlag.on_broken).
@@ -325,14 +299,20 @@ static func give_back(e: Enemy) -> void:
 
 
 ## 답 실패 (답 창 끝 · 셈 실패): 마지막 칼이 반드시 맞는다 (틀이 허락할 때). 화면 어둠은 필살 하늘.
-static func fail(e: Enemy) -> void:
+static func fail(e: Enemy, big_missed := false) -> void:
 	var f := BossFrame.of(e)
 	if f == null or not (f.pilsal_must_hit or data_of(e) != null):
 		return
 	e.set_meta(MUST_HIT, true)
-	PilsalRange.start(e)
+	var d := data_of(e)
+	if big_missed and d and d.no_escape:  # 못 나가는 필살 (죽림공 12-23): 피할 범위를 안 띄운다 — 어디로 내달아도 맞는다
+		e.set_meta(SURE, true)
+	else:
+		PilsalRange.start(e)
 	BossPilsalSky.rise(e)
 	BigBeatCueView.fail(e)
+	if e.has_meta(SURE) and d.missed_text != "":
+		BigBeatCueView.stagger(e, d.missed_text, 1.4, 84, 0.2)
 
 
 ## 마지막 칼 예고 (BossPilsalDodge.on_windup): 실패했으면 이 타는 반드시 맞는다.
@@ -349,11 +329,12 @@ static func forced(a: EnemyAttack, player: Player) -> Variant:
 	var o: Object = instance_from_id(int(a.get_meta(ATTACK_MUST)))
 	a.remove_meta(ATTACK_MUST)
 	var e: Enemy = o if is_instance_valid(o) and o is Enemy else null
+	var sure := e != null and e.has_meta(SURE)
 	if e:
-		PilsalBlowFx.play(e)  # 제 그림 마지막 타 (맞든 피하든)
+		PilsalLateBlow.blow(e, player if sure else null)  # 제 그림 마지막 타 (맞든 피하든)
 	if player == null or player.is_dead():
 		return EnemyAttack.Result.MISSED
-	if e and not PilsalRange.hits(e, player):  # 굳은 범위 밖으로 내달아 나갔다: 살기만 (12-17)
+	if e and not sure and not PilsalRange.hits(e, player):  # 굳은 범위 밖으로 내달아 나갔다: 살기만 (12-17)
 		BigBeatCueView.dodged(e)
 		PilsalRange.clear(e)
 		return EnemyAttack.Result.EVADED
@@ -368,10 +349,10 @@ static func clear(e: Enemy) -> void:
 		return
 	e.remove_meta(UNTIL)
 	e.remove_meta(MUST_HIT)
+	e.remove_meta(SURE)
 	if not e.has_meta(PilsalLateBlow.LATE):  # 늦은 타가 굳힌 범위를 쓰는 중
 		PilsalRange.clear(e)
-	e.remove_meta(SHOTS_LEFT)
-	e.remove_meta(REFLECTED)
+	PilsalReflectAnswer.clear(e)
 	PilsalCounterAnswer.clear(e)
 	if e.attack:
 		e.attack.remove_meta(ATTACK_MUST)

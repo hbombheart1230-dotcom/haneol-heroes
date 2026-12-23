@@ -316,7 +316,8 @@ func test_range_shows_only_near_the_end_of_the_window() -> void:
 	for d in _bosses():
 		var b := _open(d)
 		var ad := BossPilsalAnswer.data_of(b)
-		if not BossPilsalAnswer.answering(b) or b.has_meta(BossPilsalAnswer.SMALL) or PilsalRange.kind_of(b) == PilsalRange.Kind.NONE:
+		if not BossPilsalAnswer.answering(b) or b.has_meta(BossPilsalAnswer.SMALL) or PilsalRange.kind_of(b) == PilsalRange.Kind.NONE \
+				or ad.no_escape:  # 못 나가는 필살은 범위를 아예 안 띄운다 (test_pilsal_no_escape)
 			_drop()
 			continue
 		seen += 1

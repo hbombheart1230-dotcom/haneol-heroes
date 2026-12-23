@@ -4,18 +4,16 @@ extends RefCounted
 
 
 static func is_special(d: PilsalAnswerData) -> bool:
-	return d != null and (d.kind == PilsalAnswerData.Kind.LASSO or d.kind == PilsalAnswerData.Kind.STILL or d.kind == PilsalAnswerData.Kind.BEACON)
+	return d != null and (d.kind == PilsalAnswerData.Kind.LASSO or d.kind == PilsalAnswerData.Kind.STILL)
 
 
 static func on(e: Enemy) -> bool:
-	return e.has_meta(PilsalLassoAnswer.META) or e.has_meta(PilsalStillAnswer.META) or e.has_meta(PilsalBeaconAnswer.META)
+	return e.has_meta(PilsalLassoAnswer.META) or e.has_meta(PilsalStillAnswer.META)
 
 
 static func start(e: Enemy, d: PilsalAnswerData) -> void:
 	if d.kind == PilsalAnswerData.Kind.STILL:
 		PilsalStillAnswer.start(e, d)
-	elif d.kind == PilsalAnswerData.Kind.BEACON:
-		PilsalBeaconAnswer.start(e, d)
 	else:
 		PilsalLassoAnswer.start(e, d)
 
@@ -27,12 +25,9 @@ static func tick(e: Enemy) -> void:
 	var s := PilsalStillAnswer.of(e)
 	if s:
 		s.tick(e)
-	var b := PilsalBeaconAnswer.of(e)
-	if b:
-		b.tick(e)
 
 
-## 남은 답 (0 = 풀림). 봉화는 여기 없다: 쏘는 답이라 BossPilsalAnswer.left가 SHOTS_LEFT·REFLECTED로 먼저 답한다.
+## 남은 답 (0 = 풀림).
 static func left(e: Enemy) -> int:
 	var a := PilsalLassoAnswer.of(e)
 	var s := PilsalStillAnswer.of(e)
@@ -44,5 +39,4 @@ static func clear(e: Enemy) -> void:
 		PilsalLassoAnswer.clear(e)
 	if e.has_meta(PilsalStillAnswer.META):
 		PilsalStillAnswer.clear(e)
-	if e.has_meta(PilsalBeaconAnswer.META):
-		PilsalBeaconAnswer.clear(e)
+
