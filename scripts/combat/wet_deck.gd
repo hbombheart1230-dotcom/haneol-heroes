@@ -5,8 +5,8 @@ extends SlipField
 ## 그림은 셰이더 하나 (wet_deck.gdshader): 꼭짓점은 처음 한 번, 틀마다 값 둘만.
 
 const SHADER := preload("res://shaders/wet_deck.gdshader")
-const SWEEP_TIME := 0.25
-const SPREAD_TIME := 0.35
+const SWEEP_TIME := 0.34
+const SPREAD_TIME := 0.4
 ## 마른 자리의 차례: x = 영웅이 있던 자리에서 띠를 따라 떨어진 px, y = 쪽 (1·-1).
 const SPOTS: Array[Vector2] = [Vector2(-40.0, 1.0), Vector2(90.0, -1.0), Vector2(290.0, 1.0)]
 ## 마른 자리는 띠 시작(대장 발)에서 이만큼은 떨어진다 (px).

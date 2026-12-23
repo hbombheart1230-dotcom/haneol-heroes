@@ -34,6 +34,9 @@ func _run() -> void:
 	SkillGrowthData.mode = mode
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var p := main.get_node("Player") as Player
+	for c in main.get_children():
+		if c is ZoneHop:
+			(c as ZoneHop).jump_last()  # 우두머리 구역 바닥에서 (27)
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	sp.active = true
 	for c in sp.breather.get_connections():
@@ -46,8 +49,9 @@ func _run() -> void:
 		data.fan = null
 		data.slam = null
 		data.ring = null
-	e.global_position = Vector2(0, -90)
-	p.global_position = Vector2(0, 90)
+	if e.data.boss_feel.fixed_giant == null:  # 고정 거대형은 제자리에
+		e.global_position = Vector2(0, -90)
+	p.global_position = e.global_position + Vector2(0, 180)
 	for i in 240:
 		await _idle(e, p)
 	e.phase_index = e.data.phases.size()
@@ -57,7 +61,7 @@ func _run() -> void:
 	e.health.current = int(e.health.max * 0.5)
 	BossFrenzy.check(e, 0.5)
 	for i in 1500:
-		p.global_position = e.global_position + Vector2(0, 170)
+		p.global_position = e.global_position + Vector2(0, 330 if e.data.boss_feel.fixed_giant else 170)
 		await _idle(e, p)
 		if e.has_meta(BossFrame.RETURNED):
 			break
