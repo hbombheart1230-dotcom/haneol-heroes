@@ -28,6 +28,8 @@ func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	ShotStage.skip_menus()
 	GameSettings.enemy_hp_bars = false
+	for tip in TipList.get_default().tips:  # 첫 안내 띠가 그림자를 가리지 않게
+		GameSettings.tips_seen.append(String(tip.id))
 	GameSettings.save_settings()
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
@@ -145,6 +147,7 @@ func _reset() -> void:
 	seed(7)
 	VfxRng.seed_for_test(7)
 	player.halt()
+	caster.dash_auto.walk.reset()  # 걸음 기운: 긴 내닫기로 그림자가 화면 밖에 나가지 않게
 	player.global_position = home
 	player.facing = Vector2.UP
 	caster.aim.active = true
