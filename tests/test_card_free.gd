@@ -13,12 +13,14 @@ const HEROES := [
 
 func before_test() -> void:
 	CardFree.on = false
+	CardFree.cap_all = false  # 앞 스위트의 전장 차리기가 남김 (게임은 판마다 StageApply가 둘 다 다시 정함)
 	SkillGrowthData.mode = 0
 	SynergyState.reset()
 
 
 func after_test() -> void:
 	CardFree.on = false
+	CardFree.cap_all = false  # 앞 스위트의 전장 차리기가 남김 (게임은 판마다 StageApply가 둘 다 다시 정함)
 	SkillGrowthData.mode = -1
 	SynergyState.reset()
 	BranchRules.reset()

@@ -74,28 +74,28 @@ static func difficulty(m, st: StageTheme) -> void:
 		m._base_spawn = {"start": m.spawner.interval_start, "min": m.spawner.interval_min, "alive": m.spawner.max_alive}
 	var tier: int = m.difficulty_tier()
 	var sid: StringName = st.id if st else &""
+	var more := FoeHunt.round_mult()  # 적장 사냥 둘째 바퀴부터 (그 밖엔 빈 값)
 	var dif := maxi(BossDraw.level_of(m), 0)  # 고른 난이도: 능력치 배율 표 (StatBands, 곡선 뒤에 곱)
 	var table: Array[EnemyData] = []
 	for e in (st.spawn_table if not st.spawn_table.is_empty() else m.spawner.spawn_table):
-		table.append(StatBands.scaled(m.difficulty.scaled(e, tier), sid, dif))
+		table.append(StatBands.scaled(m.difficulty.scaled(e, tier), sid, dif, false, more))
 	m.spawner.spawn_table = table
 	var elite: EnemyData = st.elite if st.elite else m.spawner.elite_data
-	m.spawner.elite_data = StatBands.scaled(m.difficulty.scaled(BossHpScale.for_hero(elite, _hero(m)) if st.elite else elite, tier), sid, dif)  # 중간 보스면 영웅 배율 × 단계
+	m.spawner.elite_data = StatBands.scaled(m.difficulty.scaled(BossHpScale.for_hero(elite, _hero(m)) if st.elite else elite, tier), sid, dif, false, more)  # 중간 보스면 영웅 배율 × 단계
 	var boss: EnemyData = st.boss if st.boss else m.spawner.boss_data
 	if st.boss:  # 무작위 기술 뽑기 (난이도 단계별 뽑을 수, 보통 0 = 그대로). 단계 배율 전에 더해 같이 오른다
 		boss = BossModePick.apply(boss)  # 와키자카 시험 설정 (지금·빠름·아주 빠름, 12-10) — 뽑기 전에
 		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m), maxi(BossDraw.level_of(m), 0))
 		boss = BossLevels.apply(boss, maxi(BossDraw.level_of(m), 0))  # 간판 기술 어려움·지옥판 (AttackLevelData) + 단계별 이어치기 떼기 (follow_min_level, 보통도 사본일 수 있음)
 		boss = BossSpeed.apply(boss)  # 대장 빠르기 (보통·빠르게·아주 빠르게 곱하기, 12-17 첫 나눔 → 12-21 되돌림) — 뽑힌 기술·난이도판까지
-	m.spawner.boss_data = StatBands.scaled(m.difficulty.scaled(boss, tier), sid, dif)  # 영웅 배율 × 단계 × 능력치 배율
+	m.spawner.boss_data = StatBands.scaled(m.difficulty.scaled(boss, tier), sid, dif, false, more)  # 영웅 배율 × 단계 × 능력치 배율
 	_difficulty_level(m)
 	m.spawner.interval_start = m._base_spawn["start"] * m.difficulty.interval(tier)
 	m.spawner.interval_min = m._base_spawn["min"] * m.difficulty.interval(tier)
 	m.spawner.max_alive = (st.waves.max_alive if st.waves else m._base_spawn["alive"]) + m.difficulty.alive_add(tier)
-	m.spawner.data_scaler = func(e: EnemyData) -> EnemyData: return StatBands.scaled(m.difficulty.scaled(e, tier), sid, dif)
-	m.spawner.band_scaler = func(e: EnemyData, only_new: bool) -> EnemyData: return StatBands.scaled(e, sid, dif, only_new)
-	m.spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return StatBands.scaled(m.difficulty.scaled(BossHpScale.for_hero(e, _hero(m)), tier), sid, dif)
-	FoeHunt.scale(m.spawner)  # 적장 사냥 둘째 바퀴부터
+	m.spawner.data_scaler = func(e: EnemyData) -> EnemyData: return StatBands.scaled(m.difficulty.scaled(e, tier), sid, dif, false, more)
+	m.spawner.band_scaler = func(e: EnemyData, only_new: bool) -> EnemyData: return StatBands.scaled(e, sid, dif, only_new, more)
+	m.spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return StatBands.scaled(m.difficulty.scaled(BossHpScale.for_hero(e, _hero(m)), tier), sid, dif, false, more)
 
 
 ## 똑똑함 단계(SmartsLadder: 고른 난이도 + 지도 덤)를 스포너에 넘긴다: 적 성질(Enemy.difficulty_level).

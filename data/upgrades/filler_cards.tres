@@ -25,7 +25,7 @@ kind = &"block"
 guard_extra = 2
 id = &"filler_guard"
 title = "덧막기"
-description = "먹 고리 막기를 2번 더 두른다
+description = "붓 방패를 2개 더 세운다
 다음 숨 고르기까지"
 icon = ExtResource("icon_filler_guard")
 color = Color(0.2, 0.24, 0.34, 1)

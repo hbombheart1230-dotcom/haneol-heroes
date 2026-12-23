@@ -146,8 +146,14 @@ func capped_props() -> Array[StringName]:
 func aim(ctx: SkillContext) -> Vector2:
 	if charge_aim and (ctx.aim_steered or not charge_aim_auto):  # 잡은 방향 그대로 (보정 없음)
 		return ctx.aim_dir.normalized() if ctx.aim_dir.length_squared() > 0.0001 else ctx.player.facing
-	return Targeting.assist_dir(ctx.enemies(), ctx.player.global_position, ctx.player.facing,
+	var dir := Targeting.assist_dir(ctx.enemies(), ctx.player.global_position, ctx.player.facing,
 		aim_assist_deg, aim_assist_range, aim_fallback_nearest)
+	if aim_assist_deg > 0.0:  # 치던 적(AimKeep)이 보정 부채 안이거나, 어차피 가까운 적으로 돌릴 때면 그 적 쪽
+		var kept := AimKeep.skill_target(ctx.player, aim_assist_range)
+		var to := kept.global_position - ctx.player.global_position if kept else Vector2.ZERO
+		if to.length_squared() > 1.0 and (aim_fallback_nearest or absf(ctx.player.facing.angle_to(to)) <= deg_to_rad(aim_assist_deg * 0.5)):
+			return to.normalized()
+	return dir
 
 
 func cast(_ctx: SkillContext, _charge: float) -> SkillRun:

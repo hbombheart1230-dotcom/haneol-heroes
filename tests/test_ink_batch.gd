@@ -117,3 +117,57 @@ func test_shapes_after_others_keep_their_own_index_offsets() -> void:
 	assert_array(Array(b.indices.slice(6, 9))).is_equal([4, 5, 6])
 	assert_int(b.indices[6 + 5 * 3 + 2]).is_equal(5)  # 원 마지막 삼각형은 둘레 첫 점(5)으로
 	assert_int(b.colors.size()).is_equal(4 + 7)
+
+
+## 한 번 만들어 둔 세모 차례 (12-23)도 하나씩 적던 것과 같다: 네모·부채꼴이 섞여도, 두 번째부터도.
+func test_cached_indices_match_counting() -> void:
+	for round in 2:
+		var b := InkBatch.new()
+		b.stamp(Transform2D.IDENTITY, Rect2(0, 0, 2, 2), Color.RED)
+		b.blob(Vector2.ZERO, 5.0, Color.BLUE)
+		b.stamp(Transform2D.IDENTITY, Rect2(0, 0, -2, 2), Color.GREEN)
+		var want := [0, 1, 2, 0, 2, 3]
+		for i in InkBatch.BLOB_N:
+			want.append_array([4, 5 + i, 5 + (i + 1) % InkBatch.BLOB_N])
+		var k := 4 + InkBatch.BLOB_N + 1
+		want.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
+		assert_array(Array(b.indices)).is_equal(want)
+		assert_int(b.colors.size()).is_equal(b.points.size())
+		assert_object(b.colors[4]).is_equal(Color.BLUE)
+		assert_object(b.colors[k]).is_equal(Color.GREEN)
+	assert_array(Array(InkBatch.quad_run(3))).is_equal([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7, 8, 9, 10, 8, 10, 11])
+	assert_array(Array(InkBatch.quad_run(1))).is_equal([0, 1, 2, 0, 2, 3])
+
+
+## 성좌진 별빛살: 자리를 한 번만 셈해도 (12-23) 먹 그림자·빛 두 벌이 예전 셈과 같은 점이다.
+func test_star_ray_points_match_two_pass_math() -> void:
+	var fx: StarRayFx = auto_free(StarRayFx.new())
+	var d := fx.data
+	for t: float in [d.grow * 0.4, d.grow + d.break_time * 0.5]:
+		for wide: float in [1.0, 2.0]:
+			fx._ink_p.clear()
+			fx._ray_p.clear()
+			fx._ink_c.clear()
+			fx._ray_c.clear()
+			var r := PackedFloat32Array([30.0, -10.0, 0.8, 120.0, wide, t])
+			fx._ray(r)
+			for ink in [true, false]:
+				var g := clampf(t / d.grow, 0.0, 1.0)
+				var b := clampf((t - d.grow) / d.break_time, 0.0, 1.0)
+				var e := 1.0 - pow(1.0 - b, 2.0)
+				var inner := 120.0 * (0.12 + 0.95 * e)
+				var outer := maxf(120.0 * (1.0 - pow(1.0 - g, 3.0) + 0.08 * sin(PI * g) + d.drift_k * e), inner + 1.0)
+				var w := d.width_px * wide * (1.0 - 0.6 * e) * (d.ink_width_k if ink else 1.0) * 0.5
+				var dir := Vector2.from_angle(r[2])
+				var side := dir.orthogonal()
+				var o := Vector2(30, -10)
+				var p0 := o + dir * inner
+				var pm := o + dir * lerpf(inner, outer, 0.35)
+				var p1 := o + dir * outer
+				var want := [p0 - side * w * 0.3, pm - side * w, pm + side * w, p0 + side * w * 0.3,
+					pm - side * w, p1 - side * w * 0.08, p1 + side * w * 0.08, pm + side * w]
+				var got := fx._ink_p if ink else fx._ray_p
+				for i in 8:
+					assert_vector(got[i]).is_equal_approx(want[i], Vector2.ONE * 0.01)
+				var col: Color = d.ink_color if ink else (d.ray_color.lightened(d.primary_light) if wide > 1.5 else d.ray_color)
+				assert_float((fx._ink_c if ink else fx._ray_c)[7].a).is_equal_approx(col.a * (1.0 - b * b), 0.001)

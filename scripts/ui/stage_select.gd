@@ -181,8 +181,8 @@ func what_at(pos: Vector2) -> int:
 		return -1
 	if DifficultyPick.rect(_vp()).has_point(pos):
 		return -4
-	if StageSelectRush.shown() and StageSelectRush.rect(_vp()).has_point(pos):
-		return -5  # 대장 바로 (시험판)
+	if StageSelectRush.what_at(pos, _vp(), not expedition) != -99:
+		return StageSelectRush.what_at(pos, _vp(), not expedition)  # 대장 바로 -5, 그 패의 길 -7 (시험판)
 	if StageSelectSide.shown(self) and StageSelectSide.rect(_vp()).has_point(pos):
 		return StageSelectSide.WHAT
 	if expedition_rect().has_point(pos) and not expedition:
@@ -265,6 +265,9 @@ func press(w: int) -> bool:
 			return true
 		-5:
 			StageSelectRush.press()
+			return true
+		-7:
+			StageSelectRush.press_path()
 			return true
 		StageSelectSide.WHAT:
 			StageSelectSide.press(self)
@@ -353,7 +356,7 @@ func _draw() -> void:
 	StageSelectExpedition.draw(self)
 	StageSelectSide.draw(self, vp)
 	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4, hero, view_hero, progress)
-	StageSelectRush.draw(self, vp, _press_what == -5)
+	StageSelectRush.draw(self, vp, _press_what, hero, not expedition)
 	if _notice_left > 0.0:
 		var a := clampf(_notice_left, 0.0, 1.0)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 24), notice, 24, Color(UiStyle.PAPER, a), vp.x)
