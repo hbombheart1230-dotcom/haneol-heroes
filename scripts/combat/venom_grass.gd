@@ -58,7 +58,7 @@ func settle(area: PackedVector2Array) -> void:
 static func _in_lane(p: Vector2, way: Vector2, lanes: int) -> bool:
 	for i in lanes:
 		var u := way.rotated(TAU * i / lanes + (0.35 if i > 0 else 0.0))
-		if p.dot(u) > 0.0 and absf(p.dot(u.orthogonal())) < LANE:
+		if p.distance_to(u * maxf(p.dot(u), 0.0)) < LANE:
 			return true
 	return false
 
