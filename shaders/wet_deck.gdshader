@@ -43,7 +43,7 @@ void fragment() {
 	float s6 = seed * 6.283;
 	float hair = tile(vec2(p.x / 1500.0 - t * 0.05, p.y / 170.0) + seed * 1.7, 1.7);  // 물마루의 붓결
 	float m1 = tile(p / 520.0 + seed, 1.0);
-	float m2 = tile(p / 210.0 + seed * 3.0, 1.0);
+	float m2 = 1.0 - abs(fract(m1 * 2.5 + seed) * 2.0 - 1.0);  // 같은 잡음에서 더 잔 결 (읽기는 모두 두 번: S20)
 	float yk = min(abs(p.y) / band, 1.0);  // 띠 밖까지 휘면 옆으로 번진 물이 잘린다
 	float front = (len + 260.0) * clamp(t / sweep, 0.0, 1.0) - yk * yk * 130.0 + (hair - 0.5) * 150.0;  // 혀처럼 가운데가 앞선다
 	float age = max(t - p.x / len * sweep, 0.0);
@@ -71,12 +71,12 @@ void fragment() {
 	float body_k = f < 0.62 ? sin(3.1416 * f / 0.62) : 0.0;
 	float thick = 0.8 + 6.0 * body_k * (0.45 + 0.55 * r);
 	float off = abs((fract(yy / 80.0) - 0.5) * 80.0 - (r - 0.5) * 26.0);
-	float torn = smoothstep(0.38, 0.62, tile(vec2(p.x / 420.0 - t * 0.08, p.y / 60.0) + seed, 1.0) * 0.75 + body_k * 0.28);
+	float torn = smoothstep(0.38, 0.62, (0.2 + 0.62 * hair) * 0.75 + body_k * 0.28);
 	o = over(o, hot_col.rgb, wet * (1.0 - smoothstep(thick * 0.55, thick, off)) * step(0.32, hash(lane * 3.3 + floor(along) * 17.7 + 1.0)) * smoothstep(0.0, 0.25, body_k) * torn * 0.72);
 	// 가장자리: 굵기가 고르지 않은 흰 물거품 선, 바깥에 가는 그늘
 	o = over(o, ink_col.rgb, smoothstep(-7.0, -1.0, w) * (1.0 - smoothstep(-1.0, 4.0, w)) * left_k * near * 0.3);
 	float fw = 1.5 + 12.0 * smoothstep(0.42, 0.72, m1) * smoothstep(0.25, 0.6, m2);
-	float foam = smoothstep(-1.0, 2.5, w) * (1.0 - smoothstep(fw, fw * 1.5 + 4.0, w + (m2 - 0.5) * 9.0)) * smoothstep(0.30, 0.44, m1 * 0.6 + m2 * 0.4);
+	float foam = smoothstep(-1.0, 2.5, w) * (1.0 - smoothstep(fw, fw * 1.5 + 4.0, w + (hair - 0.5) * 9.0)) * smoothstep(0.30, 0.44, m1 * 0.6 + m2 * 0.4);
 	o = over(o, hot_col.rgb, foam * left_k * near * 0.9);
 	// 마른 자리: 널빤지가 조금 환하게
 	o = over(o, ash_light.rgb, (1.0 - smoothstep(-24.0, -6.0, spots)) * open * step(0.0, d) * (1.0 - dry_k) * 0.15);
