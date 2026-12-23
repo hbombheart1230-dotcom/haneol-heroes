@@ -8,6 +8,7 @@
 ; 12-23 (사용자 "추가 효과 그림들 너무 다 덩어리들이잖아"): 해적칼 쓸기 = 초승달 그림·긁힌 자국 없이 엔진이 그리는 불의 띠 하나 (cone_flow, FlowRibbonFx).
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_sweep.tres" id="flow_sweep"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_jar_mix.tres" id="flow_jar"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/powder_stroke.png" id="t_powder"]
@@ -207,4 +208,8 @@ ExtResource("o_sweep"): null,
 ExtResource("o_jar"): SubResource("N_jar"),
 ExtResource("o_smoke"): SubResource("N_smoke"),
 ExtResource("o_mark"): SubResource("N_mark")
+}
+; 화약 항아리 (12-23, 메인 확인): 화약통 폭발 그림의 속 하나 0.24초 → 사금파리 → 낮은 불줄기(장판).
+bursts = {
+"화약 항아리": ExtResource("flow_jar")
 }

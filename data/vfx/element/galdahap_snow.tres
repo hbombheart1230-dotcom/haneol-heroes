@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
+[ext_resource type="Script" path="res://scripts/data/art_trim_data.gd" id="5_trim"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ground.png" id="t_ground2"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_flurry_c.png" id="t_snow"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
@@ -67,8 +68,9 @@ echo_delay = 0.07
 echo_width_k = 0.6
 dust_tex = ExtResource("t_clump")
 dust_size = Vector2(34, 34)
-dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 dust_tint = Color(0.95, 0.97, 1, 0.9)
+under_bodies = true
 
 [sub_resource type="Resource" id="Hook"]
 script = ExtResource("2_stroke")
@@ -129,6 +131,14 @@ paint_from = -0.43
 glow = 0.15
 glow_color = Color(0.7, 0.74, 0.78, 1)
 
+[sub_resource type="Resource" id="NoStack"]
+script = ExtResource("4_stack")
+
+[sub_resource type="Resource" id="Trim"]
+script = ExtResource("5_trim")
+soft_px = 120.0
+moves = PackedStringArray("도끼 휘두르기")
+
 [sub_resource type="Resource" id="V_swing_full"]
 script = ExtResource("3_vfx")
 count = 4
@@ -146,7 +156,7 @@ color_end = Color(0.06, 0.06, 0.08, 0)
 decal = ExtResource("o_swing")
 decal_size = 560
 decal_grow = 1.1
-decal_time = 0.65
+decal_time = 0.85
 decal_fade_in = 0.04
 decal_align = true
 decal_layers = 1
@@ -155,12 +165,11 @@ paint_from = -0.43
 glow = 0.15
 glow_color = Color(0.7, 0.74, 0.78, 1)
 glow_size = 0.8
-piece_count = 4
-piece_pop = 0.25
-piece_scatter = 50.0
+piece_count = 0
+stack = SubResource("NoStack")
 flicker = 0.5
 twist = 0.35
-art_fill = 0.85
+art_fill = 0.77
 gold_ring = false
 
 [sub_resource type="Resource" id="V_ring"]
@@ -232,7 +241,12 @@ cone = SubResource("Cone")
 cone_art = SubResource("V_swing_full")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
+; 도끼 휘두르기 손질 (12-23 사용자 '갈다합은 1번이 나은데 어쩐다'): 그림의 힘은 그대로. 두 번 겹치던 같은 초승달을 한 장으로, 친 뒤 남던 회색 눈 뭉치·갈라진 바닥을 빼고,
+; 눈발 획은 영웅 뒤로, 판정 밖은 옅게(trim), 까만 조각 대신 고운 눈가루로 사라짐.
 no_echo = PackedStringArray("도끼 휘두르기")
+trim = SubResource("Trim")
+mark_cone = false
+late_moves = PackedStringArray("도끼 내려찍기", "사냥 고리", "활 고리", "")
 pull_marks = false
 art_own_colour = true
 art_life_mul = {
