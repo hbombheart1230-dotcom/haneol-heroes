@@ -65,10 +65,10 @@ static func tick(boss: Enemy, p: Player, now: float) -> void:
 	_max = maxi(boss.health.max, 1)
 	_last_hp = maxi(boss.health.current, 0)
 	if BossFrenzyRoar.roaring(boss):  # 광폭 외침 동안 고리 바깥 반지름 안에 있은 시간 (12-23 초대형 고리 살피기)
-		var outer := boss.body_radius * EnemySprite.look(boss) * FrenzyRing.ring_data().scale
+		var outer := maxf(BotRingLeave.ring_r(boss), float(c["ring"]["r"]))  # 그려진 고리의 반지름 (빌드마다 식이 달라도 같게)
 		c["ring"]["r"] = snappedf(outer, 1.0)
 		c["ring"]["roar_s"] += 1.0 / 60.0
-		if p.global_position.distance_to(boss.global_position) <= outer:
+		if outer > 0.0 and p.global_position.distance_to(boss.global_position) <= outer:
 			c["ring"]["in_s"] += 1.0 / 60.0
 	var f := BossFrame.of(boss)
 	var st := BossMomentum.stacks(boss)

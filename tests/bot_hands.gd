@@ -4,6 +4,7 @@ extends RefCounted
 ## HH_BOT=mash|sloppy|human|good|machine|dashfirst — 손의 값은 모두 tests/bot_profile.gd (BotProfile.HANDS) 한 곳에서 온다.
 ## 한 칸만 바꿔 보는 실험용 덮어쓰기 (없으면 표 값): HH_BOT_WALK=0|1, HH_BOT_COUNTER=0|1 (확률 0/1), HH_BOT_DASHATK=off|full|spam (0=off, 1=full),
 ##   HH_BOT_DASHAT=last|notice (내닫는 때), HH_BOT_ANS_REACT=reader (답 풀이의 알아챔·때·방향 오차와 창을 알아보는 시간을 읽는 손 값으로 — 갈로한 올가미 시험),
+##   HH_BOT_RING=old (7판의 고리 비키기를 끄고 예전 flee_dir로),
 ##   HH_BOT_ANSWER=always|after_fail|rare|never, HH_BOT_CARDS=first|damage|random, HH_BOT_PAD=1 (봇 주사위만 더 굴림 — 난수 분리 시험).
 ## 덮어쓴 칸은 [bot] 줄 parts의 over= 에 적힌다 (표 그대로인 판과 섞이지 않게).
 
@@ -46,6 +47,8 @@ static func _load() -> Dictionary:
 		OVER.append("dash_at=" + t)
 	if ANS_READER:
 		OVER.append("ans_react=reader")
+	if BotRingLeave.OLD:
+		OVER.append("ring=old")
 	var a := OS.get_environment("HH_BOT_ANSWER")
 	if a != "":
 		p["answer"] = a

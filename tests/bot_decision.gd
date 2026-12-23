@@ -43,7 +43,11 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		if ans:
 			target = ans
 		elif boss and (BotAnswer.solving or BotFloorSee.keep_out):
-			if not BotAnswer.solving:  # 고리가 타는 동안 띠 밖에서 기다림 (낙관·침 자리로 가는 중이면 BotAnswerMove가 움직임을 맡음)
+			var add: Enemy = BotRingLeave.pick_add(list, boss, p.global_position) if BotRingLeave.out and not BotAnswer.solving else null
+			if add:  # 7판: 외침 동안 고리 밖의 졸개는 평소대로 친다
+				target = add
+				bot._approach(add)
+			elif not BotAnswer.solving:  # 고리가 타는 동안 띠 밖에서 기다림 (낙관·침 자리로 가는 중이면 BotAnswerMove가 움직임을 맡음)
 				p.set_move_input(Vector2.ZERO)
 				p.facing = (boss.global_position - p.global_position).normalized()
 		elif boss:
