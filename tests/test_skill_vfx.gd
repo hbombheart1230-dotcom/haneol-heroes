@@ -74,10 +74,10 @@ func test_gravity_pulls_down() -> void:
 	d.gravity = 300.0
 	d.life = Vector2(2, 2)
 	v.burst(d, Vector2.ZERO)
-	var y0: float = (v._parts[0]["pos"] as Vector2).y
+	var y0: float = v._parts[0].pos.y
 	for i in 10:
 		v.step(0.05)
-	assert_float((v._parts[0]["pos"] as Vector2).y).is_greater(y0)
+	assert_float(v._parts[0].pos.y).is_greater(y0)
 
 
 func test_bolt_points_are_stored_once() -> void:
