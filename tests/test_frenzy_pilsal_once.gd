@@ -71,7 +71,8 @@ func _wait(bb: BossBigBeat, secs: float) -> void:
 		t += 0.25
 
 
-func test_open_pilsal_cancelled_by_frenzy_does_not_come_back() -> void:
+## 12-23 사용자 "필살 늘려": 광폭 전에 연 필살이 광폭으로 접혀도 사라지지 않고 다시 걸린다 (외침 뒤 조금 있다가).
+func test_open_pilsal_cancelled_by_frenzy_comes_back() -> void:
 	var r := _clocked()
 	var b: Enemy = r[0]
 	var bb: BossBigBeat = r[1]
@@ -85,14 +86,10 @@ func test_open_pilsal_cancelled_by_frenzy_does_not_come_back() -> void:
 	bb.tick(0.05)
 	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
 	assert_bool(bb.clock.in_frenzy).is_true()
-	assert_bool(bb.clock.pending).is_false()  # 광폭 전 필살은 버려진 채
-	_hp(b, 0.3)
-	_wait(bb, 60.0)
-	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(1)  # 15% 전에는 필살 없음 (되풀이도)
-	_hp(b, 0.14)
-	_wait(bb, bb.data.retry + 1.0)
-	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(2)  # 끝 무렵 절정 한 번
-	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)
+	assert_bool(bb.clock.pending).is_true()  # 걸린 채 남는다
+	assert_bool(bb.clock.ready()).is_false()  # 외침 뒤 곧장은 아님
+	_wait(bb, bb.clock.min_gap * BossPilsalClock.FRENZY_HOLD + bb.data.retry + 1.0)
+	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)  # 다시 열림
 
 
 func test_climax_cancelled_before_start_is_kept() -> void:
@@ -111,11 +108,11 @@ func test_climax_cancelled_before_start_is_kept() -> void:
 	assert_bool(bb.clock.pending).is_true()  # 절정은 잃지 않는다
 	_wait(bb, bb.data.retry + 1.0)
 	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(2)
-	bb.clock.tick(0.05, 60.0)
-	assert_bool(bb.clock.pending).is_false()  # 그 뒤로는 없음
+	bb.clock.tick(0.05, bb.clock.frenzy_repeat - 2.0)
+	assert_bool(bb.clock.pending).is_false()  # 되풀이 전에는 없음
 
 
-## 시계만 (순수 로직): 광폭 전에 연 것은 광폭 안에서 돌려받지 않고, 광폭 전·절정은 돌려받는다.
+## 시계만 (순수 로직): 접힌 필살은 언제든 돌려받는다.
 func test_clock_give_back() -> void:
 	var c := BossPilsalClock.new(PackedFloat32Array([0.8, 0.39]), 27.0, 0.15)
 	c.tick(0.79, 0.1)
@@ -125,7 +122,8 @@ func test_clock_give_back() -> void:
 	c.take()
 	c.enter_frenzy()
 	c.give_back()
-	assert_bool(c.pending).is_false()  # 광폭 전에 연 것: 버림
+	assert_bool(c.pending).is_true()  # 광폭 전에 연 것도 다시 건다 (12-23: 사라지지 않음)
+	c.take()
 	c.tick(0.5, 0.1)
 	c.tick(0.14, 0.1)
 	c.take()

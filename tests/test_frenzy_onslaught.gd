@@ -5,34 +5,53 @@ extends GdUnitTestSuite
 const WAKI_FRAMES := ["res://data/combat/boss_frame.tres", "res://data/combat/boss_frame_fast.tres", "res://data/combat/boss_frame_vfast.tres"]
 
 
-func test_clock_frenzy_one_climax() -> void:
-	var c := BossPilsalClock.new(PackedFloat32Array([0.8, 0.39]), 27.0, 0.15)
+## 12-23 사용자 "필살 늘려": 광폭 전 줄 둘 + 광폭 절정 하나, 싸움이 길면 광폭에서도 되풀이. 필살 사이는 min_gap.
+func test_clock_two_before_frenzy_one_in_frenzy_then_repeat() -> void:
+	var c := BossPilsalClock.new(PackedFloat32Array([0.8, 0.58]), 27.0, 0.3)
+	c.frenzy_repeat = 27.0
+	c.min_gap = 15.0
 	c.tick(0.79, 0.1)
-	assert_bool(c.pending).is_true()  # 첫 줄은 광폭 전 그대로
+	assert_bool(c.ready()).is_true()  # 첫 줄
 	c.take()
+	c.rest()
+	c.tick(0.57, 0.1)
+	assert_bool(c.pending).is_true()  # 둘째 줄: 걸리지만
+	assert_bool(c.ready()).is_false()  # 앞 필살이 끝난 지 15초 전에는 안 연다
+	c.tick(0.57, 15.0)
+	assert_bool(c.ready()).is_true()
+	c.take()
+	c.rest()
 	c.enter_frenzy()  # 50%에서 광폭
-	c.tick(0.38, 0.1)
-	assert_bool(c.pending).is_false()  # 둘째 줄은 광폭 안이라 없음
-	c.tick(0.3, 60.0)
-	assert_bool(c.pending).is_false()  # 되풀이도 없음
-	c.tick(0.14, 0.1)
-	assert_bool(c.pending).is_true()  # 끝 무렵 절정 한 번
+	c.tick(0.4, 60.0)
+	assert_bool(c.pending).is_false()  # 광폭 전 되풀이는 광폭 안에서 없음
+	c.tick(0.29, 0.1)
+	assert_bool(c.ready()).is_true()  # 광폭 절정
 	c.take()
-	c.tick(0.05, 60.0)
+	c.rest()
+	c.tick(0.2, 26.0)
 	assert_bool(c.pending).is_false()
+	c.tick(0.2, 1.5)
+	assert_bool(c.ready()).is_true()  # 싸움이 길어지면 27초쯤 뒤 또
 
 
-func test_clock_frenzy_drops_pending_and_waits_for_refill() -> void:
-	var c := BossPilsalClock.new(PackedFloat32Array([0.8, 0.39]), 27.0, 0.15)
-	c.tick(0.1, 0.1)  # 광폭 뽑기 10%: 두 줄 다 넘어 걸린 필살
+func test_clock_keeps_pending_through_frenzy_and_owes_each_line() -> void:
+	var c := BossPilsalClock.new(PackedFloat32Array([0.8, 0.58]), 27.0, 0.3)
+	c.min_gap = 15.0
+	c.tick(0.5, 0.1)  # 한 번에 두 줄을 넘음: 겹치지 않게 하나가 걸리고 하나는 그 뒤에
 	assert_bool(c.pending).is_true()
+	assert_int(c.owed).is_equal(1)
 	c.enter_frenzy()
-	assert_bool(c.pending).is_false()  # 외침 뒤 곧장 필살로 광폭을 먹지 않게
-	c.tick(0.1, 0.1)
-	assert_bool(c.pending).is_false()  # 아직 채우기 전 (문턱 아래에서 켜짐)
-	c.tick(0.5, 0.1)
-	c.tick(0.15, 0.1)
-	assert_bool(c.pending).is_true()
+	assert_bool(c.pending).is_true()  # 걸어 둔 필살은 광폭이 와도 사라지지 않는다
+	assert_bool(c.ready()).is_false()  # 다만 외침 뒤 곧장은 아님
+	c.tick(0.5, 15.0 * BossPilsalClock.FRENZY_HOLD + 0.1)
+	assert_bool(c.ready()).is_true()
+	c.take()
+	assert_bool(c.pending).is_true()  # 밀린 둘째 줄 것
+	assert_int(c.owed).is_equal(0)
+	c.take()
+	assert_bool(c.pending).is_false()
+	c.tick(0.29, 0.1)
+	assert_bool(c.pending).is_true()  # 그리고 광폭 절정
 
 
 func test_clock_without_frenzy_line_is_old() -> void:
@@ -48,10 +67,13 @@ func test_frames_climax_line() -> void:
 		var st := DodgeBuild.stage(sid)
 		var b := DodgeBuild.boss(st, DodgeBuild.home_of(st.id), 0)
 		var f := b.boss_feel.frame
-		assert_float(f.pilsal_frenzy_line).override_failure_message(sid).is_equal_approx(0.15, 0.001)
-		assert_float(f.pilsal_lines[0]).override_failure_message(sid).is_greater(f.frenzy_at)  # 첫 줄은 광폭 전
+		assert_float(f.pilsal_frenzy_line).override_failure_message(sid).is_equal_approx(0.3, 0.001)
+		for line in f.pilsal_lines:  # 줄 둘 다 광폭 뽑기(10~50%)보다 위: 광폭이 언제 와도 둘은 나온다
+			assert_float(line).override_failure_message(sid).is_greater(0.5)
+		assert_int(f.pilsal_lines.size()).is_equal(2)
+		assert_float(f.pilsal_min_gap).is_greater_equal(15.0)
 	for p: String in WAKI_FRAMES:  # 와키 틀 셋 (모드 빠름·아주 빠름 포함)
-		assert_float((load(p) as BossFrameData).pilsal_frenzy_line).is_equal_approx(0.15, 0.001)
+		assert_float((load(p) as BossFrameData).pilsal_frenzy_line).is_equal_approx(0.3, 0.001)
 
 
 func test_live_outside_attack_takes_frenzy_speed() -> void:

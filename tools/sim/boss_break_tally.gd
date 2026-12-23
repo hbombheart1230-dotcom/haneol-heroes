@@ -23,6 +23,12 @@ static func tick(e: Enemy, r: Dictionary, dt: float, p: Player = null) -> void:
 	r["check_fail"] = int(e.get_meta(BossBreakCheck.FAIL, 0))
 	r["flags"] = "%d/%d" % [int(e.get_meta(BossFlag.BROKEN, 0)), int(e.get_meta(BossFlag.PLANTED, 0))]
 	r["mom"] = int(e.get_meta(BossMomentum.COUNT, 0))
+	var bigs := int(e.get_meta(BossPilsalAnswer.BIGS, 0))  # 답 창이 선 큰 필살 (12-23 "필살 늘려"): 광폭 전/광폭 중으로 나눠 센다
+	if bigs > int(r.get("_bigs", 0)):
+		var k := "big_frz" if BossFrenzy.on(e) else "big_pre"
+		r[k] = int(r.get(k, 0)) + bigs - int(r.get("_bigs", 0))
+	r["_bigs"] = bigs
+	r["pil"] = "%d/%d/%d/%d" % [int(r.get("big_pre", 0)), int(r.get("big_frz", 0)), int(e.get_meta(BossPilsalAnswer.SMALLS, 0)), int(e.get_meta(BossBigBeat.COUNT, 0))]
 	r["ans"] = "%d/%d" % [int(e.get_meta(BossPilsalAnswer.OK, 0)), int(e.get_meta(BossPilsalAnswer.FAIL, 0))]  # 필살 답 성공/실패 (12-22 태풍 막이 견주기)
 	var run := float(r.get("_cc_run", 0.0)) + dt if e.is_stunned() else 0.0
 	r["_cc_run"] = run
@@ -80,9 +86,9 @@ static func line(hero: String, r: Dictionary) -> String:
 		gsum += g
 	var sb: Array = r.get("_sb", [0, 0.0, 0, 0.0])
 	var bm := maxf(float(r.get("bmax", 1)), 1.0) / 100.0
-	return "[vs-bosscc] %s fight %.1f cc %.1f max %.1f breaks %d groggy %d gap_min %.1f gap_avg %.1f sk %d/%.3f bs %d/%.3f check %d/%d flags %s hurt %d maxhp %d split %.0f/%.0f/%.0f gt %.1f dist %.0f sig %d rep %d tops %d ans %s mom %d" % [hero,
+	return "[vs-bosscc] %s fight %.1f cc %.1f max %.1f breaks %d groggy %d gap_min %.1f gap_avg %.1f sk %d/%.3f bs %d/%.3f check %d/%d flags %s hurt %d maxhp %d split %.0f/%.0f/%.0f gt %.1f dist %.0f sig %d rep %d tops %d ans %s mom %d pil %s" % [hero,
 		float(r["boss"]), float(r.get("boss_cc_t", 0.0)), float(r.get("boss_cc_max", 0.0)), at.size(), int(r.get("groggy", 0)),
 		gmin, gsum / gaps.size() if not gaps.is_empty() else -1.0, int(sb[0]), float(sb[1]), int(sb[2]), float(sb[3]),
 		int(r.get("check_ok", 0)), int(r.get("check_fail", 0)), String(r.get("flags", "0/0")), int(r.get("hurt", 0)), int(r.get("maxhp", 0)),
 		int(r.get("d_groggy", 0)) / bm, int(r.get("d_check", 0)) / bm, int(r.get("d_other", 0)) / bm, float(r.get("gt", 0.0)),
-		float(r.get("dist_sum", 0.0)) / maxf(float(r.get("dist_t", 0.0)), 0.01), int(r.get("sig", 0)), int(r.get("rep", 0)), int(r.get("tops", 0)), String(r.get("ans", "0/0")), int(r.get("mom", 0))] + "\n" + BossPressureTally.line(hero, r)
+		float(r.get("dist_sum", 0.0)) / maxf(float(r.get("dist_t", 0.0)), 0.01), int(r.get("sig", 0)), int(r.get("rep", 0)), int(r.get("tops", 0)), String(r.get("ans", "0/0")), int(r.get("mom", 0)), String(r.get("pil", "0/0/0/0"))] + "\n" + BossPressureTally.line(hero, r)

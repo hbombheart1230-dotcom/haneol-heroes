@@ -57,6 +57,8 @@ static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
 	var f := BossFrame.of(e)
 	if f:
 		b.clock = BossPilsalClock.new(f.pilsal_lines, f.pilsal_repeat, f.pilsal_frenzy_line)
+		b.clock.frenzy_repeat = f.pilsal_frenzy_repeat
+		b.clock.min_gap = f.pilsal_min_gap
 		b.left = 0.0
 	e.set_meta(META, b)
 	return b
@@ -145,7 +147,7 @@ func tick(delta: float) -> void:
 			if left > 0.0:
 				return
 			if clock:  # 틀: 걸린 필살이 있으면 틈이 날 때까지 (접지 않음)
-				if clock.pending and _can_start(a):
+				if clock.ready() and _can_start(a):
 					_arm(a)
 				return
 			waited = -left  # 시계가 찬 뒤 지난 시간
@@ -300,6 +302,8 @@ func _finish(a: EnemyAttack) -> void:
 		BreakSlump.cut(boss)  # 답을 푼 것이 아니라 많이 때려 휘청해 끊김: 왜 끝났는지 글로 (메인 12-23)
 	a.remove_meta(LOCK)
 	a.release_cue()
+	if clock:
+		clock.rest()  # 다음 필살까지 적어도 pilsal_min_gap초
 	BossPilsalAnswer.clear(boss)
 	if in_chain(a.data) and not a.patterns.is_empty():  # 예고가 끊긴 채(휘청·기절) 끝났으면 큰 기술이 평소 공격으로 남지 않게
 		AttackSwap.restore(a, a.pick_next(INF))
@@ -321,7 +325,7 @@ func _abort(a: EnemyAttack, restore: bool, fled := false) -> void:
 		AttackSwap.restore(a, a.pick_next(INF))
 	BigBeatCueView.dismiss(boss)  # 접힌 필살의 푸는 법 글이 남지 않게 (늦은 타가 띄울 글보다 먼저)
 	if clock:
-		clock.give_back()  # 시작 못 한 필살은 다시 건다 (광폭 전에 연 것이 광폭 안에서 접히면 버림)
+		clock.give_back()  # 시작 못 한 필살은 다시 건다 (광폭 안에서 접혀도)
 	if fled or not BossPilsalAnswer.unjudged(boss):  # 답을 볼 틈도 없이 접힌 필살은 칼도 거둔다 (fled = 걸어 멀리 가 못 시작: 그대로 벌)
 		PilsalLateBlow.start(boss)  # 걸린 반드시 맞는 타는 굳힌 범위에 그래도 떨어진다 (걸어 도망 막음)
 	if not fled and (clock == null or clock.pending):  # 걸어 도망한 것·버린 것(광폭)이 아니라 다시 걸릴 것만

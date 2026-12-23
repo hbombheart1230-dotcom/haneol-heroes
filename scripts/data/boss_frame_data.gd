@@ -68,6 +68,10 @@ extends Resource
 ## 광폭 중 필살 (12-22 '광폭 = 쉼 없는 몰아치기'): 0보다 크면 광폭이 켜진 뒤 남은 줄·되풀이·걸려 있던 필살은 버리고
 ## 체력 비율이 이 값 아래로 내려갈 때 마지막 한 번만 (광폭 끝 무렵 절정). 0 이하 = 예전 (줄·되풀이가 광폭 안에서도).
 @export var pilsal_frenzy_line: float = -1.0
+## 광폭 절정 뒤 이 간격(초)마다 또 (싸움이 길어질 때). 0 이하 = 절정 한 번만.
+@export var pilsal_frenzy_repeat: float = 27.0
+## 필살이 끝난 뒤 다음 필살을 여는 데까지 적어도 이만큼(초). 걸린 필살은 사라지지 않고 기다린다.
+@export var pilsal_min_gap: float = 15.0
 ## 필살 사슬 한 타 피해 = 영웅 최대 체력 × 이 값.
 @export var pilsal_hit_frac: float = 0.5
 ## 고른 난이도(0 보통·1 어려움·2 지옥, Enemy.difficulty_mode)별 필살 사슬 몫 배율 — 보통 '다 맞으면 50%'가 어려움 65·지옥 80 (사용자 12-14).
