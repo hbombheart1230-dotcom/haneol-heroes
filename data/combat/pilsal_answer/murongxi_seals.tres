@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("1_pa")
+call_delay = 1.2
 kind = 1
 target = ExtResource("2_seal")
 count = 2
