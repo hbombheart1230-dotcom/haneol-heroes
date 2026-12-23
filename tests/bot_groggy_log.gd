@@ -70,6 +70,7 @@ static func tick(boss: Enemy, p: Player, now: float) -> void:
 		c["ring"]["roar_s"] += 1.0 / 60.0
 		if outer > 0.0 and p.global_position.distance_to(boss.global_position) <= outer:
 			c["ring"]["in_s"] += 1.0 / 60.0
+	c["mom_stag"] = int(boss.get_meta(&"momentum_staggers", 0))  # 빌드 24: 기세가 차면 짧은 휘청 (BossMomentum.COUNT — 23에는 없어 0)
 	var f := BossFrame.of(boss)
 	var st := BossMomentum.stacks(boss)
 	if st != _stacks:
