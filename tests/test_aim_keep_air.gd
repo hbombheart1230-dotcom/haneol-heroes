@@ -12,10 +12,13 @@ var casts: Array = []
 var winds: Array = []
 var fired: Array[Projectile] = []
 var now := 0.0
+var _auto: bool = AutoFinishData.get_default().on
 
 
 func after_test() -> void:
 	AimKeepData.get_default().on = true
+	EnemyAttack.clock = Callable()
+	AutoFinishData.get_default().on = _auto
 	for n in get_children():
 		if n is Projectile or n is OrbitGlyphs or n is DamageZone:
 			remove_child(n)
@@ -137,3 +140,35 @@ func test_air_letter_fades_quietly() -> void:
 	_wait(0.5)
 	assert_bool(fired[0].to_edge).is_true()
 	assert_float(fired[0].harm_time).is_equal(0.0)
+
+
+## 두 규칙이 겹칠 때: 빠른 칼(kit.quick_min_cycle 안엔 마무리 없음) + 보이는 적 없음(아낌). 둘 다 풀려야 넷째가 나가고, 그동안 찬 연타는 남는다.
+func test_quick_cycle_and_empty_screen_together() -> void:
+	AutoFinishData.get_default().on = false  # 손 탭만 본다
+	_setup("sejong")
+	EnemyAttack.clock = func() -> float: return now
+	caster.kit = caster.kit.duplicate()
+	caster.kit.quick_cards = 1.0
+	var full := caster.kit.combo_hits
+	caster.combo.streak = full
+	caster.combo.finish_at = now  # 막 마무리를 냈다 + 화면이 빔
+	caster.combo_tap()
+	_wait(caster.kit.quick_min_cycle + 0.3)  # 박자는 지났지만 여전히 아무도 없다
+	assert_int(winds.size()).is_equal(1)
+	assert_bool(TapChain.finisher_armed(caster)).is_false()
+	caster.combo_tap()
+	_wait(1.0)
+	assert_int(winds.size()).is_equal(2)
+	assert_bool(casts.has(SkillCaster.Slot.TAP)).is_false()
+	assert_int(caster.combo.streak).is_equal(full)
+	_foe(player.global_position + Vector2(0, -300))  # 적은 보이지만 박자 안
+	caster.combo.finish_at = now
+	assert_bool(TapChain.finisher_armed(caster)).is_false()
+	caster.combo_tap()
+	assert_bool(casts.has(SkillCaster.Slot.TAP)).is_false()
+	assert_int(caster.combo.streak).is_equal(full)  # 평타로 돌린 탭도 마무리 자리를 지킨다
+	_wait(caster.kit.quick_min_cycle + 0.1)
+	assert_bool(TapChain.finisher_armed(caster)).is_true()
+	caster.combo_tap()
+	_wait(0.2)
+	assert_bool(casts.has(SkillCaster.Slot.TAP)).is_true()

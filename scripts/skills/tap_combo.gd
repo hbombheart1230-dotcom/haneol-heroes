@@ -14,6 +14,8 @@ var _since: float = INF
 var _buffer: float = 0.0
 ## 4타 자동 (AutoFinishData): 자동 3타 뒤 마무리를 기다리는 남은 시간 (0 = 없음).
 var auto_left: float = 0.0
+## 앞 마무리를 낸 시각 (빠른 칼 박자용, EnemyAttack.now_sec). 음수 = 아직 없음.
+var finish_at: float = -1000.0
 
 
 ## hold: 찬 연타를 아껴 두는 중 (보이는 적 없음, TapChain.saves_finisher): 연계 시간·자동 넷째 기다림이 흐르지 않는다.

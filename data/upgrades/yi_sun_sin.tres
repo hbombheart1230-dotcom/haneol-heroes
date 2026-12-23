@@ -83,7 +83,8 @@ value = 1.0
 script = ExtResource("2_up")
 id = &"haeryong_deep"
 title = "해룡참 · 겹물결"
-description = "같은 자리를 한 번 더 벤다"
+description = "뒤따르는 물결이 한 번 더 벤다
+(피해 절반)"
 icon = ExtResource("icon_haeryong_deep")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
@@ -283,7 +284,7 @@ value = 1.0
 script = ExtResource("2_up")
 id = &"vitality"
 title = "막기"
-description = "먹 고리가 공격을 한 번 막아 준다
+description = "붓 방패가 공격을 한 번 막아 준다
 숨 고르기마다 다시 찬다"
 icon = ExtResource("icon_vitality")
 color = Color(0.72, 0.13, 0.1, 1)
@@ -305,13 +306,13 @@ property = &"ranged_interval"
 op = 1
 value = 0.83
 
-; 빠른 칼 (12-23 메인): 빨라진 몸이 마무리 뒤 막힘도 장마다 10%씩 줄인다 (0장 = 지금 그대로, 곱셈이라 0장은 안 바뀐다)
+; 빠른 칼 (12-23 메인): 평타만 빨라진다. 해룡참은 패가 없을 때의 박자(kit.quick_min_cycle) 안에는 다시 나가지 않고, 남는 탭은 평타 (0장 = 그대로)
 [sub_resource type="Resource" id="Mod_blade_v2"]
 script = ExtResource("3_mod")
 target = &"kit"
-property = &"finisher_recover"
-op = 1
-value = 0.9
+property = &"quick_cards"
+op = 0
+value = 1.0
 
 [sub_resource type="Resource" id="Up_blade"]
 script = ExtResource("2_up")

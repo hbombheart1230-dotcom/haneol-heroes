@@ -14,6 +14,8 @@ var dry := 0
 ## 겨눔 셈 (12-23 붙잡기 전후): 대장·중간 우두머리가 산 동안 [타 수, 그를 겨눈 타 수, 맞은 탄, 대장에 맞은 탄], 겨눔이 산 적에서 다른 적으로 바뀐 수, 모든 타.
 var boss_n := [0, 0, 0, 0]
 var switches := 0
+## 보이는 적을 겨눈 탄 (12-23 빈 탄 까닭): 거리 칸(200px마다) → [쏨, 빗맞음, 그 가운데 나는 동안 겨눈 적이 죽음].
+var far := {}
 var aims := 0
 var _last: Enemy
 var _a: AutoAttack
@@ -98,11 +100,21 @@ func _on_fired(pr: Projectile) -> void:
 		var to: Vector2 = (j[0] as Enemy).global_position - pr.global_position
 		off = absf(to.cross(pr.direction))
 	var ok: bool = j[1] == "ok"
+	var bin := "%d" % (int(aim.global_position.distance_to(pr.global_position) / 200.0) * 200) if ok else ""
+	var ref := weakref(aim) if ok else null
+	if ok:
+		if not far.has(bin):
+			far[bin] = [0, 0, 0]
+		far[bin][0] += 1
 	pr.tree_exiting.connect(func() -> void:
 		if pr.hits == 0:
 			row["miss"] += 1
 			if ok:
-				miss_px.append(off))
+				miss_px.append(off)
+				far[bin][1] += 1
+				var t := ref.get_ref() as Enemy
+				if t == null or t.health.is_dead():
+					far[bin][2] += 1)
 
 
 var _melee_row: Dictionary
@@ -158,6 +170,7 @@ func line() -> String:
 	o["boss_aim"] = boss_n
 	o["switches"] = switches
 	o["aims"] = aims
+	o["far"] = far
 	o["dry"] = dry
 	o["edge_px"] = [mid_of(out_px), snappedf(out_px.max(), 0.1) if not out_px.is_empty() else -1.0]
 	o["ok_miss_off_px"] = mid_of(miss_px)

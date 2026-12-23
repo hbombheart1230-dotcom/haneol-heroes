@@ -14,10 +14,10 @@ static func available() -> bool:
 	return FrameLog.enabled()
 
 
-## 최근 기록(새것부터)을 한 파일로 — 프레임 기록, 그다음 맞은 기록(HitRecordLog). 보낼 기록이 없거나 못 쓰면 "".
+## 최근 기록(새것부터)을 한 파일로 — 프레임 기록, 맞은 기록(HitRecordLog), 손가락 기록(TouchLog). 보낼 기록이 없거나 못 쓰면 "".
 static func bundle() -> String:
 	var text := ""
-	for d: String in [FrameLog.dir, HitRecordLog.dir]:
+	for d: String in [FrameLog.dir, HitRecordLog.dir, TouchLog.dir]:
 		var names := Array(DirAccess.get_files_at(d)).filter(
 			func(n: String) -> bool: return n.begins_with("run_") and n.ends_with(".csv"))
 		names.sort()

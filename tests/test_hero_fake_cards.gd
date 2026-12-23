@@ -154,12 +154,20 @@ func test_critter_card_also_hits_harder() -> void:
 	assert_float((p["damage"] as StatMod).value).is_equal(1.25)
 
 
-## 빠른 칼: 마무리 뒤 막힘이 장마다 10% 줄고(곱), 0장일 때는 그대로 (12-23).
-func test_blade_cuts_finisher_recover_per_card_not_at_zero() -> void:
+## 빠른 칼 (12-23 재결정): 평타만 빨라진다 — 마무리 박자 카드(quick_cards)만 더하고 막힘은 안 바꾼다. 0장은 하나도 안 바뀜.
+func test_blade_only_arms_quick_cycle_and_not_recover() -> void:
 	var p := _props(_card("yi", "yi_sun_sin", &"blade"))
-	assert_bool(p.has("quick_recover_cards")).is_false()
-	var m: StatMod = p["finisher_recover"]
-	assert_int(m.op).is_equal(1)
-	assert_float(m.value).is_equal(0.9)
+	assert_bool(p.has("finisher_recover")).is_false()
+	assert_float((p["quick_cards"] as StatMod).value).is_equal(1.0)
 	var kit := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit
-	assert_float(kit.finisher_recover).is_equal(0.25)  # 0장 = 안 바뀜
+	assert_float(kit.finisher_recover).is_equal(0.25)
+	assert_float(kit.quick_cards).is_equal(0.0)
+
+
+func test_deep_wave_beats_are_half_and_smaller() -> void:
+	var s: HaeryongSkill = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.tap.duplicate()
+	assert_float(s.beat_ratio).is_equal(0.5)
+	assert_float(s.beat_interval).is_equal_approx(0.10, 0.0001)
+	assert_float(s.beat_look_of(1)).is_greater(s.beat_look_of(2))
+	assert_float(s.beat_look_of(3)).is_greater(s.beat_look_of(9) - 0.0001)
+	assert_float(s.beat_look_of(0)).is_equal(1.0)
