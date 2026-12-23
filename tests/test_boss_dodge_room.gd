@@ -84,7 +84,7 @@ func test_every_hero_can_dash_out_of_every_finisher() -> void:
 			var out := Vector2.RIGHT.rotated(deg_to_rad(30.0)) if f.pilsal_range_kind == PilsalRange.Kind.CHARGE else Vector2.DOWN
 			var outs: PackedVector2Array = e.get_meta(PilsalRange.OUTS, PackedVector2Array())
 			if not outs.is_empty():  # 새 모양: 예고 화살이 가리키는 살 곳 쪽 (틈이 넓은 만큼 빗나가도)
-				out = outs[0].normalized().rotated(deg_to_rad(float({PilsalRange.Kind.CROSS: 8.0, PilsalRange.Kind.POCKET: 18.0, PilsalRange.Kind.FAN: 22.0, PilsalRange.Kind.PAIR: 17.0, PilsalRange.Kind.RAYS: 13.0}.get(f.pilsal_range_kind, 30.0))))
+				out = outs[0].normalized().rotated(deg_to_rad(float({PilsalRange.Kind.CROSS: 8.0, PilsalRange.Kind.POCKET: 18.0, PilsalRange.Kind.FAN: 22.0, PilsalRange.Kind.PAIR: 22.0, PilsalRange.Kind.FOLD: 18.0, PilsalRange.Kind.RAYS: 13.0}.get(f.pilsal_range_kind, 30.0))))
 			p.request_dash(out)
 			await _wait(f.pilsal_range_lock - REACT - 0.02)
 			if PilsalRange.hits(e, p):

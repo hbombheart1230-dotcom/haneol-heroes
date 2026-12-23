@@ -106,5 +106,5 @@ pilsal_range_kind = 9
 pilsal_range_exit = 185.0
 pilsal_range_size = 130.0
 pilsal_range_prefer = PackedFloat32Array(-75, -105)
-pilsal_lock_text = "잔잔한 곳으로"
+pilsal_lock_text = "잔잔한 길로"
 pilsal_answer = ExtResource("pa_answer")

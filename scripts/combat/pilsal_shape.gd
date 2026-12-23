@@ -6,10 +6,11 @@ extends RefCounted
 ##   LANE  가로지르는 띠: dir을 따라 반 너비 exit. 양옆으로 산다 (갈로한 말 떼).
 ##   POCKET 한 자리만 빼고 온 곳: dir 쪽에 반지름 size인 살 곳 하나 (끝까지 exit). 대장이 그 한가운데로 뛰어 앉는다 (오이당).
 ##   FAN   대장이 dir 쪽 코앞에 뛰어내려 등 뒤만 빼고 모두: 꼭짓점이 exit 앞, 반각 size(도)만 산다 (소다).
-##   PAIR  살 곳 둘: dir과 그 반대쪽에 반지름 size씩 (모용희, 눈보라 속 잔잔한 자리).
+##   PAIR  안전한 골목 둘: dir과 그 반대쪽으로 exit 앞에서 시작해 끝없이, 반 너비 size (모용희, 눈보라 속 잔잔한 길).
 ##   RAYS  금 셋: 영웅 자리에서 120도씩, 반 너비 exit. 금 사이로 산다 — 끝까지 exit ÷ sin 60 (이만주).
 ##   TWICE 두 번: 살 곳 쪽 반에 먼저 떨어지고 (pilsal_range_first초), 칠 때 영웅 쪽 반에. 먼저 떨어진 쪽으로 (오시와케). 판정은 HALF.
-##   FOLD  접힘: 양쪽에서 접혀 들어오고 dir 쪽으로 비켜 난 틈(반 너비 size)만 산다 (묵포공).
+##   FOLD  접힘: 골목 하나 — 양옆에서 접혀 들어와 dir 쪽 긴 틈(반 너비 size)만 남는다 (묵포공).
+##         둘 다 살 곳이 내닫는 쪽으로 길다: 손을 안 떼고 끝까지 내달아도 지나치지 않는다 (메인 12-23).
 ##   CROSS 엇갈린 두 줄: dir과 그 직각으로 반 너비 exit인 두 줄. 네 틈이 산다 (가장 가까운 살 곳 = exit × √2).
 ## 살 곳까지는 걸어서 못 나가고 (반응 0.35초 뒤 가장 빠른 순신 177px) 내닫기 한 번이면, 그 뒤 안 걸어도 나가게 (가장 짧은 광개토 233px) 180~200에 둔다.
 ## 반쪽은 30도까지 빗나가도, 엇갈린 두 줄은 틈이 좁아 내닫기만으로는 8도, 이어 걸으면 20도까지 빗나가도 산다.
@@ -50,23 +51,19 @@ static func zones(kind: int, c: Vector2, dir: Vector2, exit: float, far: float =
 		PilsalRange.Kind.TWICE:
 			return zones(PilsalRange.Kind.HALF, c, dir, exit, far)
 		PilsalRange.Kind.FOLD:
-			var over := exit + size * 2.0
-			return [_quad(c + dir * (exit - far) * 0.5, dir, (exit + far) * 0.5, far), _quad(c + dir * (over + far) * 0.5, dir, (far - over) * 0.5, far)]
+			var out: Array[PackedVector2Array] = [_quad(c + dir * (exit - far) * 0.5, dir, (exit + far) * 0.5, far)]
+			out.append_array(_walls(c, dir, exit, size, far))
+			return out
 		PilsalRange.Kind.RAYS:
 			var out: Array[PackedVector2Array] = []
 			for i in 3:
 				var a := -dir.rotated(TAU * i / 3.0)
 				out.append(_quad(c + a * far * 0.5, a, far * 0.5, exit))
 			return out
-		PilsalRange.Kind.PAIR:  # 반씩 나눠 저마다 구멍 하나 (틈 없는 다리로 이음)
-			var out: Array[PackedVector2Array] = []
-			for a: Vector2 in [dir, -dir]:
-				var b := a.orthogonal() * far
-				var hole := arc(c + a * (exit + size), a, PI, size)
-				hole.reverse()
-				var side := PackedVector2Array([c + a * far, c + a * far - b, c - b, c + b, c + a * far + b, c + a * far])
-				side.append_array(hole)
-				out.append(side)
+		PilsalRange.Kind.PAIR:
+			var out: Array[PackedVector2Array] = [_quad(c, dir, exit, far)]
+			out.append_array(_walls(c, dir, exit, size, far))
+			out.append_array(_walls(c, -dir, exit, size, far))
 			return out
 		PilsalRange.Kind.CROSS:
 			return [_quad(c, dir, far, exit), _quad(c, dir.orthogonal(), far, exit)]
@@ -86,6 +83,20 @@ static func zones(kind: int, c: Vector2, dir: Vector2, exit: float, far: float =
 	return []
 
 
+## 골목 양옆의 두 벽: exit 앞부터 far까지, 골목 반 너비 size.
+static func _walls(c: Vector2, dir: Vector2, exit: float, size: float, far: float) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for side: float in [1.0, -1.0]:
+		out.append(_quad(c + dir * (exit + far) * 0.5 + dir.orthogonal() * side * (size + far) * 0.5, dir, (far - exit) * 0.5, (far - size) * 0.5))
+	return out
+
+
+## 골목 테 (ㄷ 꼴): 먼 쪽 한 옆 → 어귀 → 먼 쪽 다른 옆.
+static func _mouth(c: Vector2, dir: Vector2, exit: float, size: float) -> PackedVector2Array:
+	var o := dir.orthogonal() * size
+	return PackedVector2Array([c + dir * VIEW - o, c + dir * exit - o, c + dir * exit + o, c + dir * VIEW + o])
+
+
 ## 호: 가운데 at, 바라보는 쪽 dir에서 양쪽으로 half(rad), 반지름 r.
 static func arc(at: Vector2, dir: Vector2, half: float, r: float, n: int = 36) -> PackedVector2Array:
 	var pts := PackedVector2Array()
@@ -103,9 +114,9 @@ static func edges(kind: int, c: Vector2, dir: Vector2, exit: float, size: float 
 		PilsalRange.Kind.TWICE:
 			return edges(PilsalRange.Kind.HALF, c, dir, exit)
 		PilsalRange.Kind.FOLD:
-			return [edges(PilsalRange.Kind.HALF, c, dir, exit)[0], edges(PilsalRange.Kind.HALF, c, dir, exit + size * 2.0)[0]]
+			return [_mouth(c, dir, exit, size)]
 		PilsalRange.Kind.PAIR:
-			return [arc(c + dir * (exit + size), dir, PI, size, 16), arc(c - dir * (exit + size), dir, PI, size, 16)]
+			return [_mouth(c, dir, exit, size), _mouth(c, -dir, exit, size)]
 		PilsalRange.Kind.RAYS:
 			var out: Array[PackedVector2Array] = []
 			for o in outs(kind, dir, exit):
