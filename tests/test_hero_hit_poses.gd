@@ -265,6 +265,6 @@ func test_body_bend_lowers_the_hips() -> void:
 	for i in 3:
 		await get_tree().process_frame
 	assert_float((got["Hips"] as Vector3).y).is_less(hips.y - 0.05)
-	assert_float((got["LeftFoot"] as Vector3).distance_to(foot)).is_less(0.12)
+	assert_float((got["LeftFoot"] as Vector3).distance_to(foot)).is_less(0.08)
 	r.set_body(Vector2.ZERO, 0.0, 0.0, 0.0)
 	assert_bool(r._bend.active).is_false()

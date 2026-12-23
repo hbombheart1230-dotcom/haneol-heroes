@@ -51,21 +51,29 @@ func _process_modification_with_delta(_delta: float) -> void:
 			_turn(sk, i, _y, twist / SPINE.size())
 
 
-## 무릎 꺾기: 허벅지는 앞으로, 정강이는 뒤로, 발은 땅에 평평하게 — 그만큼 엉덩이를 내려 발은 제자리.
+## 무릎 꺾기: 허벅지는 앞으로, 정강이는 뒤로, 발은 땅에 평평하게 — 그만큼 엉덩이를 옮겨 두 발은 제자리.
 func _knees(sk: Skeleton3D) -> void:
 	var hips := sk.find_bone(&"Hips")
-	var foot := sk.find_bone(&"LeftFoot")
-	var top := sk.find_bone(&"LeftUpLeg")
-	if hips < 0 or foot < 0 or top < 0:
+	if hips < 0:
 		return
-	var leg := sk.get_bone_global_rest(top).origin.distance_to(sk.get_bone_global_rest(foot).origin)
-	var g := sk.get_bone_global_pose(hips)
-	g.origin -= _y * leg * (1.0 - cos(knee))
-	sk.set_bone_global_pose(hips, g)
+	var before := _feet(sk)
 	for l: Array in LEGS:
 		_turn(sk, sk.find_bone(l[0]), _x, -knee)
 		_turn(sk, sk.find_bone(l[1]), _x, knee * 2.0)
 		_turn(sk, sk.find_bone(l[2]), _x, -knee)
+	var g := sk.get_bone_global_pose(hips)
+	g.origin += before - _feet(sk)
+	sk.set_bone_global_pose(hips, g)
+
+
+## 두 발의 가운데 (뼈대 공간).
+static func _feet(sk: Skeleton3D) -> Vector3:
+	var sum := Vector3.ZERO
+	for l: Array in LEGS:
+		var b := sk.find_bone(l[2])
+		if b >= 0:
+			sum += sk.get_bone_global_pose(b).origin * 0.5
+	return sum
 
 
 static func _turn(sk: Skeleton3D, bone: int, axis: Vector3, angle: float) -> void:

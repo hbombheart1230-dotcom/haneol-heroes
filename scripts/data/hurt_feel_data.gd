@@ -20,19 +20,19 @@ const PATH := "res://data/feel/hurt_feel.tres"
 @export var flinch_time: float = 0.14
 
 @export_group("적장 타의 몸 (HeroBlow.Style, 그림만 — 못 움직이는 시간 없음)")
-## 나갔다 돌아오는 시간(초).
-@export var blow_time: float = 0.26
+## 나갔다 돌아오는 시간(초). 맞은 순간의 흰 번쩍·먹 튐이 걷힌 뒤에도 보이게 길다.
+@export var blow_time: float = 0.42
 ## 쓸기: 윗몸이 칼 가는 쪽으로 돌아가는 각(도)·온몸이 그쪽으로 기우는 각(도)·물러나는 px.
-@export var sweep_twist: float = 46.0
-@export var sweep_tilt: float = 13.0
-@export var sweep_px: float = 9.0
+@export var sweep_twist: float = 65.0
+@export var sweep_tilt: float = 20.0
+@export var sweep_px: float = 12.0
 ## 찌르기: 허리가 접히는 각(도)·뒤로 기우는 각(도)·물러나는 px.
-@export var thrust_bend: float = 32.0
-@export var thrust_tilt: float = 12.0
-@export var thrust_px: float = 13.0
+@export var thrust_bend: float = 42.0
+@export var thrust_tilt: float = 16.0
+@export var thrust_px: float = 16.0
 ## 내려찍기: 무릎이 꺾이는 각(도)·숙이는 각(도).
-@export var slam_knee: float = 40.0
-@export var slam_bend: float = 20.0
+@export var slam_knee: float = 48.0
+@export var slam_bend: float = 26.0
 ## 충격파: 발이 뜨는 px·뒤로 기우는 각(도).
 @export var rise_px: float = 12.0
 @export var rise_tilt: float = 14.0
