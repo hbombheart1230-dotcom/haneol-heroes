@@ -1,6 +1,6 @@
 extends "res://tools/sim/pilsal_accident.gd"
 ## 필살 답 영상 (12-22): 한 대장의 큰 필살 하나를 정한 손(know = 답을 아는 손, mash = 붙어 패기만)으로. 도구 pilsal_accident와 같은 판·같은 손.
-## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/pilsal_answer_clip.gd -- <out 폴더> <전장 id> <영웅 id> <know|mash|out> [cut]
+## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/pilsal_answer_clip.gd -- <out 폴더> <전장 id> <영웅 id> <know|mash|out> [cut] [mode0|mode1|mode2]
 ## cut = 필살 칼이 시작되면 무력화 막대를 거의 채워 둔다: 손의 진짜 타격이 휘청을 내 필살이 끊기는 장면 (23.1 '필살이 끊겼다' 글).
 ## f_000.png + times.txt, 끝난 뒤 1.8초 더 (HH_CLIP_TAIL = 프레임 수). 줄: ACLIP
 
@@ -14,7 +14,7 @@ func _run() -> void:
 	_folder = a[0]
 	DirAccess.make_dir_recursive_absolute(_folder)
 	_times = FileAccess.open(_folder + "/times.txt", FileAccess.WRITE)
-	var got: Dictionary = await _scene(StringName(a[1]), StringName(a[2]), a[3], 1, 0, 1000)
+	var got: Dictionary = await _scene(StringName(a[1]), StringName(a[2]), a[3], 1, int(a[-1].trim_prefix("mode")) if a[-1].begins_with("mode") else 0, 1000)
 	_times.close()
 	print("ACLIP stage %s hero %s hand %s ok %s frames %d" % [a[1], a[2], a[3], got["ok"], _n])
 	quit()

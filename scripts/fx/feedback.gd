@@ -83,6 +83,10 @@ func _ready() -> void:
 		skill_caster.skill_cast.connect(_on_skill_cast)
 
 
+## 연출이 화면을 한쪽으로 기울이는 만큼 (world px). 쓴 쪽이 0으로 되돌린다 (PilsalTrapView).
+var look := Vector2.ZERO
+
+
 func _exit_tree() -> void:
 	if instance == self:
 		instance = null
@@ -98,7 +102,7 @@ func _process(delta: float) -> void:
 	if _kick.length_squared() < 0.01:
 		_kick = Vector2.ZERO
 	if camera:
-		camera.offset = shake_offset() + _kick
+		camera.offset = shake_offset() + _kick + look  # 판정 화면(CameraView)은 offset을 빼고 본다
 		var hold := HeroKnockData.get_default().edge_follow_speed if player != null and player.knock.holds_camera() else 0.0
 		if hold > 0.0:
 			camera.position_smoothing_speed = hold  # 화면 끝 밀침: 화면이 멈춰 있어 끝에 부딪히는 것이 보이게 (끝나면 follow_return_rate로 돌아옴)

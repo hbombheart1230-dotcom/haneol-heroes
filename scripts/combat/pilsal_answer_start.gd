@@ -11,6 +11,10 @@ static func begin(e: Enemy, d: PilsalAnswerData, sp: EnemySpawner, label: String
 	if d.kind == PilsalAnswerData.Kind.VINE:  # 묵포공: 덩굴 밑그림을 따라 걸어 먹으로 (12-23)
 		PilsalVineAnswer.start(e, d)
 		return BossPilsalAnswer.open_window(e, d, label, list)
+	if d.kind == PilsalAnswerData.Kind.TRAP:  # 이만주: 제 덫에 걸리게 (12-23)
+		BossPilsalAnswer.open_window(e, d, label, list)
+		PilsalTrapAnswer.start(e, d)
+		return PilsalTrapAnswer.longest(d.trap, e.difficulty_mode) + 1.0
 	if d.kind == PilsalAnswerData.Kind.LURE:  # 죽림공: 굵은 대숲 뒤로 (12-22)
 		var win := BossPilsalAnswer.open_window(e, d, label, list)
 		PilsalLureAnswer.start(e, d, win)

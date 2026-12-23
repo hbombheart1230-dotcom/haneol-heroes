@@ -1,0 +1,203 @@
+extends "res://tests/pilsal_window_rig.gd"
+## 이만주 필살 답 '덫으로 꾀어 내닫아 피하기' (12-23): 덫 곁에서 꾀고 뛰어들 때 빠져야만 풀린다. 서 있기만, 지나가기만, 덫 없는 데서 피하기만으로는 안 풀린다.
+
+const LIMANJU := preload("res://data/enemies/four_garrisons_chief.tres")
+const D := preload("res://data/combat/limanju_trap.tres")
+const VIEW := Rect2(-240, -330, 480, 620)
+const S := PilsalTrapAnswer.Step
+
+
+func _space(boss: Vector2) -> PilsalPushPlan.Space:
+	var s := PilsalPushPlan.Space.new()
+	s.boss = boss
+	s.boss_r = 46.0
+	return s
+
+
+func test_frame_uses_the_trap() -> void:
+	var f := LIMANJU.boss_feel.frame
+	assert_int(f.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.TRAP)
+	assert_bool(f.pilsal_must_hit).is_true()
+	assert_float(f.check_time).is_equal(0.0)
+	assert_str(f.pilsal_answer.hint).is_equal("덫 앞으로 꾀어, 뛰어들 때 내달아라")
+
+
+## 어디서 시작해도: 덫 둘 이상, 하나는 가깝고, 이만주를 쫓아가는 길에는 없다.
+func test_traps_are_near_but_never_on_the_way_to_him() -> void:
+	var least := 9
+	for boss: Vector2 in [Vector2(0, -150), Vector2(150, -60), Vector2(-170, 120), Vector2(0, 0), Vector2(60, 200), Vector2(-200, -250)]:
+		for deg in range(0, 360, 45):
+			var hero := (boss + Vector2.from_angle(deg_to_rad(deg)) * 110.0).clamp(VIEW.position, VIEW.end)
+			var why := "%s %d" % [boss, deg]
+			var home := HuntTrapPlan.perch(boss, hero, PackedVector2Array(), D, VIEW, _space(boss))
+			assert_float(home.distance_to(hero)).override_failure_message(why).is_greater(200.0)
+			var traps := HuntTrapPlan.place(home, hero, 3, D, VIEW, _space(boss))
+			least = mini(least, traps.size())
+			assert_int(traps.size()).override_failure_message(why).is_greater_equal(2)
+			assert_float(traps[0].distance_to(hero)).override_failure_message(why).is_less_equal(D.walk_max)
+			for i in traps.size():
+				assert_float(HuntTrapPlan.off_lane(traps[i], hero, home)).override_failure_message(why).is_greater_equal(D.lane)
+				for j in i:
+					assert_float(traps[i].distance_to(traps[j])).override_failure_message(why).is_greater_equal(D.apart)
+	print("[trap] 가장 적은 덫 %d" % least)
+
+
+## 걸어서는 못 나가고 내닫기 한 번이면 나간다 (네 영웅).
+func test_only_a_dash_gets_out() -> void:
+	for h: String in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		var hero := load("res://data/heroes/%s.tres" % h) as HeroData
+		assert_float(hero.move_speed * (D.leap_time - 0.25)).override_failure_message(h).is_less(D.leap_r)
+		assert_float(hero.dash_distance).override_failure_message(h).is_greater(D.leap_r + 20.0)
+
+
+func _to(b: Enemy, step: int, most: int = 900) -> PilsalTrapAnswer:
+	var a := PilsalTrapAnswer.of(b)
+	for i in most:
+		if PilsalTrapAnswer.of(b) == null or a.step == step:
+			break
+		_step(b)
+	return a
+
+
+## 덫 곁에서 꾀고 away만큼 빠진다.
+func _lure(b: Enemy, at: Vector2, away: float) -> PilsalTrapAnswer:
+	var a := _to(b, S.AIM)
+	player.global_position = at
+	_to(b, S.LEAP)
+	_step(b, 15)
+	player.global_position = at + Vector2(0, away)
+	for i in 60:
+		if a.step != S.LEAP:
+			break
+		_step(b)
+	return a
+
+
+func test_lure_then_dash_springs_his_own_trap() -> void:
+	var b := _open(LIMANJU)
+	var at := PilsalTrapAnswer.of(b).live()[0]
+	var hp := player.health.current
+	var a := _lure(b, at + Vector2(30, 0), 220.0)
+	assert_int(a.step).is_equal(S.CAUGHT)
+	assert_vector(b.global_position).is_equal_approx(at, Vector2.ONE)
+	for i in 120:
+		if b.has_meta(BossFrame.GROGGY):
+			break
+		_step(b)
+	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()
+	assert_int(int(b.get_meta(BossPilsalAnswer.OK, 0))).is_equal(1)
+	assert_int(player.health.current).is_equal(hp)
+	assert_bool(b.has_meta(PilsalHop.LIFT)).is_false()
+	_drop()
+
+
+## 안 피하면 맞고 덫도 안 물린다 · 덫 없는 데로 꾀면 피하기만 한 것.
+func test_staying_is_hit_and_luring_elsewhere_only_dodges() -> void:
+	var b := _open(LIMANJU)
+	var at := PilsalTrapAnswer.of(b).live()[0]
+	var hp := player.health.current
+	var a := _lure(b, at, 0.0)
+	assert_int(a.step).is_equal(S.REST)
+	assert_int(player.health.current).is_less(hp)
+	assert_int(a.tries).is_equal(1)
+	hp = player.health.current
+	var bare := at + (at - a.live()[1]).normalized() * 260.0
+	a = _lure(b, bare, 220.0)
+	assert_int(a.step).is_equal(S.REST)
+	assert_int(player.health.current).is_equal(hp)
+	assert_int(a.tries).is_equal(2)
+	_drop()
+
+
+## 스쳐 지나간 덫은 안 밝아지고 안 문다. 밟아도 영웅은 멀쩡하다.
+func test_passing_by_does_not_arm() -> void:
+	var b := _open(LIMANJU)
+	var a := _to(b, S.AIM)
+	while now < a.leap_at - 0.15:
+		_step(b)
+	var hp := player.health.current
+	player.global_position = a.live()[0]
+	_to(b, S.LEAP)
+	assert_int(a.armed).is_equal(-1)
+	assert_int(player.health.current).is_equal(hp)
+	_drop()
+
+
+func test_three_misses_lead_to_the_last_leap() -> void:
+	var b := _open(LIMANJU)
+	var a := PilsalTrapAnswer.of(b)
+	var t := 0
+	while PilsalTrapAnswer.of(b) and t < 1200:
+		player.global_position = Vector2(4000, 4000)  # 덫과 아주 먼 데
+		_step(b)
+		t += 1
+	assert_int(a.tries).is_equal(D.leaps)
+	assert_bool(b.has_meta(BossPilsalAnswer.MUST_HIT)).is_true()
+	assert_float(b.attack.hold_left).is_less(0.6)
+	assert_float(t * DT).is_less_equal(PilsalTrapAnswer.longest(D, 0) + 0.2)
+	_drop()
+
+
+## 노림이 시작될 때 내닫기 한 칸은 늘 있다.
+func test_a_dash_is_always_there() -> void:
+	var b := _open(LIMANJU)
+	player.dash.charges = 0
+	_to(b, S.AIM)
+	assert_int(player.dash.charges).is_greater_equal(1)
+	_drop()
+
+
+func test_hard_feints_and_hell_hides_a_shut_trap() -> void:
+	assert_int(D.feint_from[0]).is_greater_equal(D.leaps)
+	assert_int(D.feint_from[1]).is_less(D.leaps)
+	assert_int(D.fakes[2]).is_greater(0)
+	assert_float(PilsalTrapAnswer.longest(D, 2)).is_less(12.0)
+
+
+## 사냥 덫 = 표시마다 쇠덫, 사냥 도약 = 얼음 송곳과 길 (메인 12-23). 옛 그림은 안 그린다.
+func test_skill_art_is_jaws_and_spikes() -> void:
+	var seen := 0
+	for m in _marks(LIMANJU, {}):
+		assert_bool(m.jaws).is_true()
+		seen += 1
+	assert_int(seen).is_equal(2)
+	var el := LIMANJU.attack_fx.element_set()
+	assert_bool(el.spike_leaps.has("사냥 도약")).is_true()
+	assert_bool(el.spike_leaps.has("beat_hunt_leap")).is_true()
+
+
+func _marks(r: Resource, seen: Dictionary) -> Array[BossMarkData]:
+	var out: Array[BossMarkData] = []
+	if r == null or seen.has(r):
+		return out
+	seen[r] = true
+	if r is BossMarkData and (r as BossMarkData).top_vfx:
+		out.append(r)
+	for pr in r.get_property_list():
+		if not (int(pr["usage"]) & PROPERTY_USAGE_STORAGE):
+			continue
+		var v: Variant = r.get(pr["name"])
+		for x: Variant in (v if v is Array else [v]):
+			if x is Resource and not (x is Script) and not (x is Texture2D):
+				out.append_array(_marks(x, seen))
+	return out
+
+
+## 기술 덫: 치면 맞물리고, 예고가 끊기면 다물리지 않고 사라진다.
+func test_skill_trap_snaps_or_fades() -> void:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var on := [true]
+	var a := TrapSnapFx.lay(host, Vector2.ZERO, 95.0, func() -> bool: return on[0])
+	var b := TrapSnapFx.lay(host, Vector2(200, 0), 95.0, func() -> bool: return on[0])
+	if a == null:  # 시계를 쥔 판에서는 그림이 없다
+		return
+	a._process(0.5)
+	assert_float(a._open()).is_greater(0.9)
+	a.snap()
+	a._process(0.06)
+	assert_float(a._open()).is_less(0.2)
+	on[0] = false
+	b._process(0.01)
+	b._process(0.3)
+	assert_bool(b.is_queued_for_deletion()).is_true()

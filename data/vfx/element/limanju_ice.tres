@@ -271,6 +271,8 @@ gather_r = Vector2(140, 44)
 mark_cone = false
 ; 12-23 덩어리 손질: 부채꼴은 얼음 칼날 한 장만 (limanju_hero_fx V_cut), 영웅 뒤, 판정 밖은 옅게.
 trim = SubResource("Trim")
+; 12-23: 도약은 길 한 획 + 얼음 송곳만
+spike_leaps = PackedStringArray("사냥 도약", "beat_hunt_leap")
 art_own_colour = true
 art_swap = {
 ExtResource("o_cut"): SubResource("V_cut"),

@@ -74,6 +74,7 @@ spread = 220.0
 radius = 95.0
 strike_delay = 0.3
 top_vfx = ExtResource("hv_trap")
+jaws = true
 
 [sub_resource type="Resource" id="F_trap"]
 script = ExtResource("2_attack")
@@ -101,6 +102,7 @@ spread = 230.0
 radius = 95.0
 strike_delay = 0.3
 top_vfx = ExtResource("hv_trap")
+jaws = true
 
 [sub_resource type="Resource" id="F_trap4"]
 script = ExtResource("2_attack")
