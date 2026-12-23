@@ -41,7 +41,7 @@ func test_near_boss_stays() -> void:
 	var b := _open(SODA)
 	var was := b.global_position
 	_solve(b)
-	assert_bool(b.has_meta(PilsalSlumpIn.MOVED)).is_false()
+	assert_bool(PilsalSlumpIn.came(b)).is_false()
 	assert_vector(b.global_position).is_equal(was)
 	_drop()
 
@@ -57,3 +57,49 @@ func test_payoff_does_not_push_him_back() -> void:
 	await get_tree().create_timer(d.slump_time + 0.15).timeout
 	assert_float(_gap(b)).is_less_equal(d.slump_gap + 2.0)
 	_drop()
+
+
+## 화면이 주어지면 몸 전체가 그 안에 (영웅이 화면 안일 때만).
+func test_spot_keeps_the_body_on_screen() -> void:
+	var view := Rect2(-200, -400, 400, 800)
+	var to := PilsalSlumpIn.spot(Vector2(900, 0), Vector2(0, 0), 60.0, 110.0, PackedVector2Array(), view)
+	assert_float(to.x).is_less_equal(140.0 + 0.01)  # 오른쪽 끝 200 - 몸 60
+	assert_vector(PilsalSlumpIn.spot(Vector2(900, 0), Vector2(0, 900), 60.0, 110.0, PackedVector2Array(), view)).is_not_equal(Vector2(140, 0))  # 영웅이 화면 밖이면 안 봄
+
+
+## 보상 장면이 있는 답 (소다 불길): 장면이 시작할 때부터 밀려와, 불이 닿아 기꺾일 때는 이미 영웅 앞.
+func test_he_comes_with_the_scene() -> void:
+	var b := _open(SODA)
+	player.global_position = Vector2(0, 700)
+	var keg: Enemy = (b.get_meta(BossPilsalAnswer.TARGETS) as Array)[0]
+	keg.health.current = 0
+	keg.health.died.emit(keg)
+	_step(b, 2)
+	assert_bool(b.has_meta(PilsalFireRun.AT)).is_true()
+	assert_bool(b.has_meta(BossFrame.GROGGY)).is_false()
+	assert_bool(PilsalSlumpIn.sliding(b)).is_true()
+	assert_vector(PilsalSlumpIn.dest(b)).is_not_equal(b.global_position)
+	_drop()
+
+
+## 길의 졸병은 옆으로 밀려난다 (죽지 않음).
+func test_troops_in_the_way_are_shoved_aside() -> void:
+	var b := _open(SODA)
+	player.global_position = Vector2(0, 700)
+	var mob := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2(8, 350))
+	mob.set_physics_process(false)
+	var away := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2(600, 350))
+	away.set_physics_process(false)
+	_solve(b)
+	assert_float(mob.knockback.x).is_greater(0.0)
+	assert_bool(mob.health.is_dead()).is_false()
+	assert_vector(away.knockback).is_equal(Vector2.ZERO)
+	_drop()
+
+
+func test_camera_shift_is_pure() -> void:
+	var view := Rect2(0, 0, 400, 800)
+	assert_vector(SlumpLook.shift(view, Rect2(100, 100, 100, 200), 130.0)).is_equal(Vector2.ZERO)
+	assert_vector(SlumpLook.shift(view, Rect2(350, 100, 100, 200), 130.0)).is_equal(Vector2(50, 0))
+	assert_vector(SlumpLook.shift(view, Rect2(-40, -30, 100, 200), 130.0)).is_equal(Vector2(-40, -30))
+	assert_float(SlumpLook.shift(view, Rect2(900, 100, 100, 200), 130.0).length()).is_equal_approx(130.0, 0.01)

@@ -56,6 +56,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 ## 기꺾인 대장이 영웅 쪽으로 무너져 온다 (PilsalSlumpIn, 12-23): 몸 끝과 영웅 사이가 이 값(px)을 넘으면 그 안으로, slump_time초에. 0 = 제자리.
 @export var slump_gap: float = 110.0
 @export var slump_time: float = 0.4
+## 무너져 오는 길의 졸병을 옆으로 미는 세기 (0 = 안 밂).
+@export var slump_shove: float = 320.0
 @export_group("올가미 감기 (LASSO, PilsalLassoAnswer)")
 ## 갈로한 (12-22 사용자 '추천'): 창 열고 lasso_at초에 올가미가 날아 lasso_flight초에 영웅에게 걸림 → 밧줄에 걸린 채 대장에게서 wrap_min_px 넘게 떨어져
 ## 어느 쪽으로든 wrap_deg도 돌면 말 다리에 감겨 넘어짐. 되돌아가면 돌아간 만큼만 풀린다. 붙어 있으면(안쪽) 감기지도 풀리지도 않는다.
