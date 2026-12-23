@@ -215,3 +215,18 @@ func test_summoned_hero_joins_the_warmup() -> void:
 	assert_bool(FxWarmup.run(holder, _hero("sejong"), null, roots)["words"].has(yi_charge)).is_true()
 	FxWarmup.skip = PackedStringArray(["extra"])
 	assert_bool(FxWarmup.run(holder, _hero("sejong"), null, roots)["words"].has(yi_charge)).is_false()
+
+
+## 그림 없이 그리는 효과의 셰이더도 판 시작에 데운다 — 그 대장이 나오는 무대에서만 (12-23).
+func test_flow_shaders_are_warmed_only_where_used() -> void:
+	var soda: Array = FxWarmup.collect([_stage("tsushima_1419")])["flow"]
+	assert_array(soda).contains([FlowRibbonFx.SHADER, FlowBurstFx.SHADER, FlowFlames.SHADER])
+	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).is_empty()
+	assert_array(FxWarmup.collect([load("res://data/vfx/flow/galdahap_axe_mix.tres")])["flow"]).contains([FlowRibbonFx.SHADER, FlowPieceFx.SHADER])
+	var layer := FxWarmupLayer.new()
+	layer.flow = soda
+	var before := FxWarmupLayer.materials().size()
+	add_child(layer)
+	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is Node2D and (c as Node2D).material is ShaderMaterial and soda.has(((c as Node2D).material as ShaderMaterial).shader)).size()).is_equal(soda.size())
+	assert_int(layer.get_child_count()).is_greater_equal(before + soda.size())
+	layer.free()
