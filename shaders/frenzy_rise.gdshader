@@ -37,29 +37,30 @@ float hash(vec2 p) {
 void fragment() {
 	float h = (1.0 - UV.y) / mix(rest, 1.0, max(shell, burst * burst));
 	float wisp = 1.0 - tongue;
+	float fill = shell * (1.0 - 0.7 * jag);  // 거인은 껍질도 봉우리 사이가 트이게 (꽉 차면 화면이 색 벽이 된다)
 	float x = (UV.x - 0.5) * 2.0;
 	float edge = smoothstep(1.0, 0.88, abs(x)) * smoothstep(1.0, 0.8, h);  // 칸 끝에서 잘려 보이지 않게
 	float t = seconds * flow;
 	float sway = texture(noise_tex, vec2(UV.x * 0.16 * (1.0 + 0.6 * jag) + 0.3, h * 0.22 - t * 0.3)).r - 0.5;
-	x += sway * (0.9 - 0.5 * shell) * smoothstep(0.15, 1.0, h) - lean * h * h;
+	x += sway * (0.9 - 0.5 * shell) * (1.0 - 0.45 * jag) * smoothstep(0.15, 1.0, h) - lean * h * h;
 	float hh = h / mix(0.4, 1.0, level);
 	float w = hh < 0.24 ? 0.42 + 0.34 * sqrt(hh / 0.24) : 0.76 * (1.0 - pow(clamp((hh - 0.24) / 0.76, 0.0, 1.0), 1.7 + 1.6 * jag));
 	w += 0.1 * jag * smoothstep(0.15, 0.4, h);
-	w *= mix(0.9, 1.12, shell);
+	w *= mix(0.9, 1.12, fill);
 	float fine = texture(noise_tex, vec2(x * 0.85 * cells * streak + 0.2, h * 0.13 * cells - t * 0.95)).r;
 	float hair = thin ? fine : texture(noise_tex, vec2(x * (0.3 - 0.1 * jag) * cells * streak + 0.7, h * 0.07 * cells - t * 0.6)).r;
 	float lick = texture(noise_tex, vec2(x * 0.5 * cells + 0.1, h * 0.24 * cells - t * 0.8)).r;
 	float br = mix(fine, hair, 0.5 + 0.12 * jag);
-	float e = (w - abs(x)) / 0.36 + (lick - 0.5) * (2.2 + 2.2 * h) * tongue * (1.0 - 0.35 * shell) + (br - 0.5) * 0.9 + 0.35 * shell;  // 0 = 가장자리. lick이 위로 핥는 혀
+	float e = (w - abs(x)) / 0.36 + (lick - 0.5) * (2.2 + 2.2 * h) * tongue * (1.0 - 0.35 * shell) + (br - 0.5) * 0.9 + 0.35 * fill;  // 0 = 가장자리. lick이 위로 핥는 혀
 	if (jag > 0.0) {
 		float n1 = texture(noise_tex, vec2(x * 0.31 + 0.15, h * 0.05 - t * 0.16)).r;
 		float n2 = texture(noise_tex, vec2(x * 0.83 + 0.55, h * 0.09 - t * 0.34)).r;
 		float top = 0.40 + 0.42 * pow(clamp(1.0 - abs(n1 - 0.5) * 4.2, 0.0, 1.0), 1.3) + 0.24 * pow(clamp(1.0 - abs(n2 - 0.5) * 4.2, 0.0, 1.0), 1.5) + 0.10 * (1.0 - x * x);
-		float k = (top * mix(0.4, 1.0, level) - h) * 4.6 + (fine - 0.5) * 3.4 * smoothstep(0.3, 0.9, h) + (lick - 0.5) * 1.4 + 0.5 * shell;
+		float k = (top * mix(0.4, 1.0, level) - h) * 4.6 + (fine - 0.5) * 3.4 * smoothstep(0.3, 0.9, h) + (lick - 0.5) * 1.4 + 0.5 * fill;
 		e = mix(e, min(e + 0.25, k), jag);
 	}
 	float a = smoothstep(0.0, 0.22 + 0.9 * wisp, e) * smoothstep(0.0, 0.14, h - 0.13 * x * x + (br - 0.5) * 0.12) * edge;
-	a *= mix(0.5 + 0.35 * shell, 1.0, smoothstep(0.33, 0.47, br + smoothstep(0.1, 0.9, e) * 0.09));  // 마른 붓 결
+	a *= mix(0.5 + 0.35 * fill, 1.0, smoothstep(0.33, 0.47, br + smoothstep(0.1, 0.9, e) * 0.09));  // 마른 붓 결
 	a *= (1.0 - 0.75 * wisp * smoothstep(0.25, 0.95, h)) * (1.0 - 0.8 * wisp * (1.0 - smoothstep(0.40, 0.52, br)));
 	float core = smoothstep(0.35, 1.7, e) * 0.62 + (br - 0.5) * (2.6 - 0.6 * jag) + 0.3 * burst;
 	vec3 col = mix(deep_color.rgb, main_color.rgb, smoothstep(0.0, 0.35, core));

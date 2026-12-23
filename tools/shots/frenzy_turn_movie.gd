@@ -5,7 +5,7 @@ extends "res://tools/shots/boss_fight_movie.gd"
 
 const PRE := 150
 const AFTER := 330
-const LIMIT := 1300
+const LIMIT := 2400
 
 var _sets: Array = []
 var _stage_res: Resource
@@ -71,9 +71,9 @@ func _grab() -> void:
 	img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
 	img.save_png("%s/turn/f_%04d.png" % [_out, n])
 	var at := _boss.get_global_transform_with_canvas().origin if is_instance_valid(_boss) else Vector2(-1, -1)
-	_lines.append("%d %d %d %d %d %d" % [n * 1000 / 60, _boss.attack.state if is_instance_valid(_boss) and _boss.attack else -1,
+	_lines.append("%d %d %d %d %d %d %d" % [n * 1000 / 60, _boss.attack.state if is_instance_valid(_boss) and _boss.attack else -1,
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
-		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), at.x, at.y])
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), at.x, at.y, int(is_instance_valid(_boss) and FrenzyAuraFx.guarded(_boss))])
 	if (_calm < 0 or _n < _calm + AFTER) and _n < LIMIT:
 		return
 	var f := FileAccess.open("%s/turn/times.txt" % _out, FileAccess.WRITE)

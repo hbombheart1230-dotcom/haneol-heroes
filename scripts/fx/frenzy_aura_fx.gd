@@ -14,7 +14,9 @@ const FEET := 0.36
 const REF_H := 245.0
 ## 몸 키가 기준의 이 배(시작, 다 됨)면 거인: 들쭉날쭉한 봉우리에 칸도 더 넓고 높게, 더 빠르게.
 const GIANT := Vector2(1.35, 1.7)
-const GIANT_SIZE := Vector2(2.7, 1.7)
+const GIANT_SIZE := Vector2(2.1, 1.6)
+## 칸 너비는 이 px(세계)를 안 넘는다: 세로 화면 너비가 330이라 양옆 바닥이 남게.
+const MAX_W := 250.0
 const GIANT_FLOW := 1.5
 
 ## 켜고 끄기 (프로젝트 설정 hh/fx/frenzy_aura): 2 = 다, 1 = 가벼운 길 (잡음 읽기 하나 줄임, 눈으로 구별 안 됨), 0 = 끔 (S20 견주기용).
@@ -30,6 +32,7 @@ var _feet := Vector2.ZERO
 var _mats: Array[ShaderMaterial] = []
 var _pool: ColorRect
 var _over: Node2D
+var _hips: Live3DBonePoints
 var _back: ColorRect
 var _front: ColorRect
 var _bounced := -1.0
@@ -91,7 +94,9 @@ func _build() -> void:
 			_over.queue_free())
 	_front = _quad(_over, RISE)
 	(_front.material as ShaderMaterial).set_shader_parameter("front", true)
+	_hips = Live3DBonePoints.new(MetaRef.live(enemy, EnemySprite3D.META), PackedStringArray(["Hips"]))
 	_fit()
+	_feet.x = _hip_x()
 	shell = 1.0 if guarded(enemy) else 0.0
 	if not enemy.health.damaged.is_connected(_on_hit):
 		enemy.health.damaged.connect(_on_hit)
@@ -102,13 +107,14 @@ func _fit() -> void:
 	_body = body_of(enemy)
 	var b := _body
 	var g := giant_of(b.y)
-	_feet = Vector2(0, enemy.sprite.position.y + b.y / BODY.y * FEET)
+	_feet = Vector2(_feet.x, enemy.sprite.position.y + b.y / BODY.y * FEET)
 	global_position = enemy.global_position + _feet
 	_over.position = _feet
 	if _pool:
 		_pool.position = Vector2(-b.x * 2.2, -b.x * 0.9)
 		_pool.size = Vector2(b.x * 4.4, b.x * 1.8)
 	var size := data.size.lerp(GIANT_SIZE, g)
+	size.x = minf(size.x, MAX_W / b.x)
 	for c: ColorRect in [_back, _front]:
 		c.position = Vector2(-b.x * size.x * 0.5, -b.y * size.y)
 		c.size = Vector2(b.x * size.x, b.y * (size.y + 0.08))
@@ -152,7 +158,9 @@ func _process(delta: float) -> void:
 	_clock += delta
 	if absf(body_of(enemy).y / maxf(_body.y, 1.0) - 1.0) > 0.03:
 		_fit()
+	_feet.x = lerpf(_feet.x, _hip_x(), 1.0 - exp(-delta * 9.0))
 	global_position = enemy.global_position + _feet
+	_over.position = _feet
 	step(delta, guarded(enemy))
 	var level := smoothstep(0.0, 1.0, clampf(_clock / maxf(data.ramp, 0.01), 0.0, 1.0))
 	for m in _mats:
@@ -163,6 +171,13 @@ func _process(delta: float) -> void:
 	_back.scale = Vector2(1.0 + 0.25 * burst, 1.0 + 0.3 * burst)
 	_front.scale = Vector2(1.0 + 0.5 * (1.0 - burst) * float(burst > 0.0), 1.0 + 0.8 * (1.0 - burst) * float(burst > 0.0))
 	_front.visible = shell > 0.01 or burst > 0.01
+
+
+## 그려진 몸의 가운데 (원점에서 옆으로 몇 px): 3D 자세는 원점에서 비껴 서서 (구루시마) 골반 뼈를 따라간다. 3D가 아니면 0.
+func _hip_x() -> float:
+	if not _hips.ready() or _hips.ids[0] < 0:
+		return 0.0
+	return clampf(_hips.to_node(enemy, enemy, _hips.px(0)).x, -_body.x, _body.x)
 
 
 ## 껍질: 무적이면 빠르게 차고, 풀리는 순간 걷힘(burst)이 1에서 0으로.
