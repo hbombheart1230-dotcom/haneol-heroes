@@ -15,9 +15,12 @@ extends Resource
 ## 전장을 넘어갈 때 먹이 덮이고 걷히는 시간(초).
 @export var cover_time: float = 0.45
 @export var uncover_time: float = 0.6
-@export var title_time: float = 2.0
 ## 칸 이름 (전장마다 이 차례).
 @export var step_names: PackedStringArray = PackedStringArray(["정예", "중장", "대장"])
+## 알림 띠의 작은 줄 (%s = 첫째…아홉째), 다음 구역 화살 옆 글 (%s = 다음 칸 이름).
+@export var note_format: String = "아홉 칸 가운데 %s"
+@export var next_format: String = "다음은 %s · 이쪽으로 내닫기"
+@export var title_time: float = 2.0
 
 
 func xp_of(stage_index: int) -> float:

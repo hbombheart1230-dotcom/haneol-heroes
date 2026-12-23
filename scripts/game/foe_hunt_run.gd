@@ -83,6 +83,7 @@ func _arrive() -> void:
 	var d := FoeHunt.data()
 	view.cover = 1.0
 	create_tween().tween_property(view, "cover", 0.0, d.uncover_time)
+	view.title(main.run_config.stage.title, d.title_time)
 
 
 func _view() -> ZoneHopView:

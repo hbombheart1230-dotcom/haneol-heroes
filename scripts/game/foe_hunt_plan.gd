@@ -21,14 +21,18 @@ static func stage(st: StageTheme, d: FoeHuntData, stage_index: int = 0) -> Stage
 	var second := st.waves.waves[mid].duplicate() as WaveData
 	second.number = mid + 1
 	var list: Array[WaveData] = [first, second]
+	for k in list.size():
+		list[k].title = Loc.t(d.step_names[k])
+		list[k].note = Loc.t(d.note_format) % Loc.t(WaveBannerData.default().ordinals[stage_index * STEPS + k])
 	ws.waves = list
 	ws.boss_number = last + 1
 	ws.wave_clear_heal = d.heal
 	ws.elite_clear_heal = 0.0
 	ws.xp_mult = st.waves.xp_mult * d.xp_of(stage_index)
+	ws.boss_xp_mult = st.waves.xp_mult  # 대장 싸움은 줄지 않았으니 전장 것 그대로
 	ws.guests = guests(st.waves.guests)
 	out.waves = ws
-	out.zones = zones(st.zones)
+	out.zones = zones(st.zones, d)
 	return out
 
 
@@ -77,13 +81,14 @@ static func mid_wave(ws: WaveSetData) -> int:
 
 
 ## 구역마다 칸 하나: 앞 두 구역은 물결 하나씩, 마지막 구역은 대장만. 구역이 셋이 아니면 한 자리에서 치른다.
-static func zones(src: Array[ZoneData]) -> Array[ZoneData]:
+static func zones(src: Array[ZoneData], d: FoeHuntData) -> Array[ZoneData]:
 	var out: Array[ZoneData] = []
 	if src.size() < STEPS:
 		return out
 	for k in STEPS:
 		var z := src[k if k < STEPS - 1 else src.size() - 1].duplicate() as ZoneData
 		z.waves = 1 if k < STEPS - 1 else 0
+		z.prompt = Loc.t(d.next_format) % Loc.t(d.step_names[k + 1]) if k < STEPS - 1 else ""
 		out.append(z)
 	return out
 

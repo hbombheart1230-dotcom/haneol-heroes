@@ -39,6 +39,7 @@ func test_every_stage_becomes_three_steps() -> void:
 		assert_int(h.waves.waves[1].elite_group.size()).override_failure_message(why).is_equal(3)
 		assert_object(h.boss).override_failure_message(why).is_same(st.boss)  # 대장은 그대로
 		assert_float(h.waves.wave_clear_heal).is_equal(d.heal)
+		assert_float(h.waves.boss_xp_mult).is_equal(st.waves.xp_mult)
 		assert_int(h.zones.size()).override_failure_message(why).is_equal(3)
 		var plan := ZonePlan.new(h.zones)
 		assert_bool(plan.ends_zone(0)).override_failure_message(why).is_true()
@@ -47,6 +48,19 @@ func test_every_stage_becomes_three_steps() -> void:
 		assert_bool(plan.ends_zone(1)).override_failure_message(why).is_true()
 		plan.advance()
 		assert_bool(plan.zone().has_boss_at).override_failure_message(why).is_equal(st.zones[st.zones.size() - 1].has_boss_at))
+
+
+func test_banner_says_which_step() -> void:
+	var h := FoeHuntPlan.stage(_stage(&"myeongnyang_1597"), FoeHunt.data(), 1)
+	var b := WaveBanner.new()
+	b.request(1, true, h.waves.waves[1])
+	assert_str(b.title()).is_equal("중장")
+	assert_str(b._note).is_equal("아홉 칸 가운데 다섯째")
+	b.request_clear(1, h.waves.waves[1])
+	assert_str(b.title()).is_equal("중장 끝")
+	assert_str(h.zones[0].prompt).is_equal("다음은 중장 · 이쪽으로 내닫기")
+	b.request(0, false, _stage(&"hansan_1592").waves.waves[0])  # 보통 판은 그대로
+	assert_str(b.title()).is_equal("첫째 물결")
 
 
 func test_source_stage_is_untouched() -> void:

@@ -5,6 +5,9 @@ extends Resource
 
 ## 원래 물결 번호 (1부터, 0 = 차례 그대로): 물결을 골라 짠 판(적장 사냥)에서도 물결 번호로 켜지는 적 성질·무대 장치가 그대로이게.
 @export var number: int = 0
+## 물결 알림 띠의 글과 작은 줄 (비면 "첫째 물결" 꼴 그대로, WaveBanner).
+@export var title: String = ""
+@export var note: String = ""
 @export var enemies: Array[EnemyData] = []
 @export var first_count: int = 4
 ## 이 물결에서 동시에 있는 적 최대 (0 = WaveSetData.max_alive). 난이도 단계의 추가 수는 여기에도 더해진다.

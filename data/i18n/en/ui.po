@@ -1468,3 +1468,31 @@ msgstr "To the side already hit"
 
 msgid "접히지 않는 틈으로"
 msgstr "Into the gap"
+
+#: data/runs/foe_hunt.tres
+msgid "정예"
+msgstr "Elites"
+
+#: data/runs/foe_hunt.tres
+msgid "중장"
+msgstr "Captains"
+
+#: data/runs/foe_hunt.tres
+msgid "대장"
+msgstr "Commander"
+
+#: data/runs/foe_hunt.tres
+msgid "아홉 칸 가운데 %s"
+msgstr "Step %s of nine"
+
+#: data/runs/foe_hunt.tres
+msgid "다음은 %s · 이쪽으로 내닫기"
+msgstr "Next: %s · Dash this way"
+
+#: data/runs/foe_hunt.tres
+msgid "정예 끝"
+msgstr "Elites Down"
+
+#: data/runs/foe_hunt.tres
+msgid "중장 끝"
+msgstr "Captains Down"

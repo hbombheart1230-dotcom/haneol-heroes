@@ -19,18 +19,21 @@ static func warm_texts() -> Array:
 	return [[UiStyle.TITLE_FONT, " ".join(titles), d.title_size, 6], [UiStyle.BODY_FONT, d.elite_note, d.note_size, 4]]
 
 
-## 알림 요청. elite면 중간 우두머리 줄을 붙인다.
-func request(index: int, elite: bool) -> void:
+## 알림 요청. elite면 중간 우두머리 줄을 붙인다. w가 제 글을 가졌으면 그 글로 (적장 사냥의 칸).
+func request(index: int, elite: bool, w: WaveData = null) -> void:
 	var d := WaveBannerData.default()
 	_title = d.title_for(index)
 	_note = d.elite_note if elite else ""
+	if w and w.title != "":
+		_title = w.title
+		_note = w.note
 	_pending = true
 
 
 ## 물결을 다 깼다 ("첫째 물결 끝"): 바로 띄운다 (패가 그 뒤에 뜨고, 패가 닫히면 남은 시간만큼 더 보인다).
-func request_clear(index: int) -> void:
+func request_clear(index: int, w: WaveData = null) -> void:
 	var d := WaveBannerData.default()
-	_title = d.clear_format % d.title_for(index)
+	_title = d.clear_format % (w.title if w and w.title != "" else d.title_for(index))
 	_note = ""
 	_pending = false
 	_age = 0.0

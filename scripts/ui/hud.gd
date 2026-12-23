@@ -134,13 +134,18 @@ func _animating() -> bool:
 ## 물결이 곧 시작됨 (EnemySpawner.wave_announce): 크게 알리고, 위쪽 점도 그 점에서 번진다.
 ## 물결 끝 글 (RunOffers.on_breather, 장면 끝 박자 동안).
 func on_wave_clear(index: int) -> void:
-	_wave_banner.request_clear(index)
+	_wave_banner.request_clear(index, _wave_data(index))
 
 
 func on_wave_announce(index: int, elite: bool) -> void:
-	_wave_banner.request(index, elite)
+	_wave_banner.request(index, elite, _wave_data(index))
 	_wave_flash = 1.0
 	_wave_flash_at = index
+
+
+func _wave_data(index: int) -> WaveData:
+	var r := _wave_runner()
+	return r.data.waves[index] if r and index >= 0 and index < r.data.waves.size() else null
 
 
 func _wave_runner() -> WaveRunner:

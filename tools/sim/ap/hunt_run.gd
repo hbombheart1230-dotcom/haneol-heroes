@@ -58,6 +58,8 @@ func _hunt(hero_path: String, s: int, miss: float) -> void:
 
 
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
+	if _go_next:  # 이미 다음 전장으로 넘긴 뒤: 이 판으로 칸을 세지 않는다
+		return
 	var run := FoeHuntRun.of(m)
 	var n := FoeHunt.steps_won(m.spawner.waves, run != null and run.won_stage)
 	while _marks.size() < n:
