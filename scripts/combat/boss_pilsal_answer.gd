@@ -102,8 +102,7 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 	return win
 
 
-## 큰 필살의 범위 예고는 답 창의 끝 무렵에만 (메인 12-23: 창 내내 영웅을 따라다녀 답 — 덩굴 밑그림·밧줄 — 을 가렸다). 짧은 창은 처음부터.
-## 창 끝이 늘었으면 (다 풀고 마무리 장면을 기다리는 중) 안 띄운다.
+## 큰 필살의 범위 예고는 답 창의 끝 무렵에만 (메인 12-23: 창 내내 영웅을 따라다녀 답 — 덩굴 밑그림·밧줄 — 을 가렸다). 창 끝이 늘었으면 (다 풀고 마무리 장면 중) 안 띄운다.
 static func _show_range(e: Enemy, d: PilsalAnswerData) -> void:
 	var end := float(e.get_meta(UNTIL, INF))
 	if not PilsalRange.active(e) and end == float(e.get_meta(RANGE_FOR, -1.0)) and end - EnemyAttack.now_sec() <= d.range_lead:
@@ -234,8 +233,7 @@ static func tick(e: Enemy) -> void:
 	if not answering(e):
 		return
 	_shoot_due(e)
-	if not e.has_meta(SMALL):
-		_show_range(e, data_of(e))
+	_show_range(e, data_of(e))
 	for run: RefCounted in _runs(e):
 		run.call(&"tick")
 	PilsalHookAnswer.tick(e)
