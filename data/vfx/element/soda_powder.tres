@@ -7,6 +7,7 @@
 
 ; 12-23 (사용자 "추가 효과 그림들 너무 다 덩어리들이잖아"): 해적칼 쓸기 = 초승달 그림·긁힌 자국 없이 칼 길을 따라 그어지는 획 하나 (시마즈 기준: 이어진 획, 머묾 0.3, 마름 0.4).
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_sweep.tres" id="flow_sweep"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/powder_stroke.png" id="t_powder"]
@@ -188,6 +189,7 @@ element = &"powder"
 keep_art = true
 mark_cone = false
 cone = SubResource("Cone")
+cone_flow = ExtResource("flow_sweep")
 ring = SubResource("Ring")
 slam = SubResource("Slam")
 gather = SubResource("Gather")

@@ -7,6 +7,8 @@ extends Resource
 @export var element: StringName = &""
 ## 부채꼴 베기 (CONE): 판정 호를 따라 휘어 쓸리는 획.
 @export var cone: ElementStrokeData
+## 부채꼴 베기를 그림 없이 엔진이 그리는 불·물결 (12-23, FlowRibbonFx). 있으면 cone 획 대신.
+@export var cone_flow: FlowRibbonData
 ## 둘레 쓸기 (SHOCKWAVE, 12-20 칼바람 쓸기): 둘레를 휘감는 바람 칼날 여러 갈래 (나선, ElementStrokeFx.ring).
 @export var ring: ElementStrokeData
 ## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokeFx.twist). 갈고리 그림은 그대로.

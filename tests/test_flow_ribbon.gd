@@ -1,0 +1,43 @@
+extends GdUnitTestSuite
+## 그림 없이 그리는 쓸기 (12-23): 바깥 끝 = 판정 끝, 길 = 판정 부채, 그려짐 → 머묾 → 삭음, 그림 파일을 안 쓴다.
+
+const SODA := preload("res://data/vfx/flow/soda_sweep.tres")
+
+
+func _fx(side: float = 1.0) -> FlowRibbonFx:
+	var parent := auto_free(Node2D.new()) as Node2D
+	add_child(parent)
+	return FlowRibbonFx.cone(parent, SODA, Vector2(30, 40), Vector2.DOWN, 310.0, 140.0, side)
+
+
+func test_mesh_is_the_hit_fan() -> void:
+	var fx := _fx()
+	for i in 21:
+		var s := i / 20.0
+		assert_float(fx.at(s, 1.0).length()).is_equal_approx(310.0, 0.01)
+		assert_float(fx.at(s, 0.0).length()).is_greater(310.0 - SODA.thick_max - 0.01)
+		assert_float(absf(rad_to_deg(fx.at(s, 1.0).angle()))).is_less_equal(70.01)
+	assert_float(rad_to_deg(fx.at(0.0, 1.0).angle())).is_equal_approx(-70.0, 0.01)
+	assert_float(rad_to_deg(_fx(-1.0).at(0.0, 1.0).angle())).is_equal_approx(70.0, 0.01)
+	assert_bool(fx.z_as_relative).is_false()
+
+
+func test_draws_then_holds_then_burns() -> void:
+	assert_float(FlowRibbonFx.at_time(SODA, 0.0).x).is_greater(0.25)  # 맞는 칸에 이미 보인다
+	assert_float(FlowRibbonFx.at_time(SODA, SODA.draw).x).is_equal(1.0)
+	assert_float(FlowRibbonFx.at_time(SODA, SODA.draw + SODA.hold).y).is_equal(0.0)
+	assert_float(FlowRibbonFx.at_time(SODA, SODA.life()).y).is_equal_approx(1.0, 0.001)
+	assert_float(SODA.life()).is_between(0.7, 1.2)
+
+
+func test_no_picture_file() -> void:
+	for p in SODA.get_property_list():
+		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			assert_bool(SODA.get(p["name"]) is Texture2D).is_false()
+	var names: Array = FlowRibbonFx.SHADER.get_shader_uniform_list().map(func(u: Dictionary) -> String: return String(u["name"]))
+	assert_array(names).contains(["head", "burn", "flow", "noise_tex"])  # 읽히는 셰이더
+	assert_object(FlowRibbonFx.noise()).is_not_null()
+
+
+func test_soda_sweep_uses_it() -> void:
+	assert_object((load("res://data/vfx/enemy/tsushima_fx.tres") as EnemyFxSet).element.cone_flow).is_same(SODA)

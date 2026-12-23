@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="FlowRibbonData" format=3]
+
+; 소다 해적칼 쓸기 (12-23 사용자 '그림이 아닌 그래픽으로'): 주황 불, 잿빛으로 삭음. 불의 값은 자료의 기본값 그대로.
+[ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="1_f"]
+
+[resource]
+script = ExtResource("1_f")
