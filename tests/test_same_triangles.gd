@@ -68,6 +68,69 @@ func test_brush_flick_ribbon_matches_old_quads() -> void:
 				fx._bt.clear()
 
 
+## 대장 원소 붓획: 보통 호·쓸려 가는 호·터져 나가는 호·꼬인 줄에서, 그어지는 중과 꼬리가 뒤쫓는 중.
+func test_element_stroke_matches_old_ribbon() -> void:
+	for kind: String in ["arc", "travel", "lead", "straight", "twist"]:
+		var fx: ElementStrokeFx = auto_free(ElementStrokeFx.new())
+		var d := ElementStrokeData.new()
+		fx.data = d
+		fx.dir = Vector2(0.6, -0.8)
+		fx.side = -1.0
+		fx.shift = 0.2
+		fx.uv = Rect2(0.1, 0.9, 0.7, -0.6)
+		match kind:
+			"travel":
+				d.travel = 0.5
+				d.travel_tail = 0.4
+				fx._t = 0.1
+			"lead":
+				fx.lead = 0.7
+			"straight":
+				d.straighten = 0.4
+			"twist":
+				fx.line_len = 800.0
+				fx.twist_amp = 30.0
+		for span: Vector2 in [Vector2(0, 0.4), Vector2(0, 1), Vector2(0.3, 0.9)]:
+			fx._build(span.x, span.y)
+			var old := _old_element(fx, span.x, span.y)
+			assert_array(Array(fx._idx)).is_equal(Array(old[3]))
+			assert_int(fx._pts.size()).is_equal(old[0].size())
+			assert_array(Array(fx._cols)).is_equal(Array(old[2]))
+			var off := 0
+			for i in fx._pts.size():
+				off += int(fx._pts[i].distance_to(old[0][i]) > 0.02) + int(fx._uvs[i].distance_to(old[1][i]) > 0.001)
+			assert_int(off).override_failure_message("%s %s" % [kind, span]).is_equal(0)
+
+
+static func _old_element(fx: ElementStrokeFx, h0: float, h: float) -> Array:
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var sw := fx.width * fx.swell()
+	var hero := fx.clear_ref.get_ref() as Node2D if fx.clear_ref else null
+	var hero_at := fx.to_local(hero.global_position) if is_instance_valid(hero) else Vector2.INF
+	var segs := ElementStrokeFx.SEGS if fx.line_len < 700.0 else ElementStrokeFx.SEGS * 3  # 긴 띠: 마디가 길면 가늘어지는 꼬리가 톱니로 꺾여 보인다
+	for i in segs + 1:
+		var u := float(i) / segs
+		var q := lerpf(h0, h, u)
+		var at := fx.point(q)
+		var tan := (fx.point(q + 0.01) - fx.point(q - 0.01)).normalized()
+		var n := Vector2(-tan.y, tan.x) * fx.side
+		var along := q / h if h0 > 0.0 else u  # 꼬리가 지워질 때 그림을 찌그러뜨리지 않게: 앞끝 기준 자리
+		var w := sw * fx.profile(along) * fx.clear_mul(at, hero_at) * (smoothstep(0.0, 0.35, u) if h0 > 0.0 else 1.0)
+		pts.append(at - n * w * 0.5)
+		pts.append(at + n * w * 0.5)
+		uvs.append(fx.uv.position + Vector2(along * fx.data.tex_end, 0.0) * fx.uv.size)
+		uvs.append(fx.uv.position + Vector2(along * fx.data.tex_end, 1.0) * fx.uv.size)
+		cols.append(fx.data.tint)
+		cols.append(fx.data.tint)
+		if i > 0:
+			var k := i * 2
+			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
+	return [pts, uvs, cols, idx]
+
+
 static func _old_bolt_strip(pts: PackedVector2Array, cols: PackedColorArray, uvs: PackedVector2Array, it: Dictionary,
 		s0: float, s1: float, width: float, col: Color, streak: bool) -> void:
 	if col.a <= 0.0 or width <= 0.0 or s1 - s0 <= 0.0005:
