@@ -63,7 +63,9 @@ static func apply(hero: HeroData, stage_id: StringName, level: int, won: bool, e
 
 
 ## 결과 화면에서 누른 곳: &"replay" (같은 전장 다시), &"list" (전장 목록), &"" (아무것도 아님).
-static func action_at(view: Vector2, pos: Vector2) -> StringName:
+static func action_at(view: Vector2, pos: Vector2, hud: Hud = null) -> StringName:
+	if SideResult.locked(hud) and SideResult.buy_rect(view).has_point(pos):
+		return &"buy"  # 곁 모드가 잠긴 칸에서 멈춤: 전장 목록으로 가 구매 창을 연다
 	if ResultDrawer.replay_rect(view).has_point(pos):
 		return &"replay"
 	if ResultDrawer.list_rect(view).has_point(pos):
@@ -80,9 +82,12 @@ static func press(main: Node, action: StringName) -> bool:
 				GameSettings.stage_picked = true
 			GameSettings.want_stage_list = false
 			GameSettings.replay_start = true  # 다시 하기로 시작한 판: 첫 물결 전에 패를 고른다 (RunConfig.replay_picks)
-		&"list":
+			SideMode.replay(main)  # 곁 모드 판: 덤 패 없이, 제 흐름은 처음부터
+		&"list", &"buy":
 			GameSettings.replay_start = false
+			var buy := SideMode.of(main) if action == &"buy" else &""
 			GameSettings.back_to_stage_list()
+			SideMode.ask_buy = buy
 		_:
 			return false
 	main.restart()

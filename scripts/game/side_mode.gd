@@ -12,6 +12,8 @@ const DIR := "res://data/modes/"
 
 ## 지금 판의 모드 (평소 판은 &""). 들어가는 화면이 켜고 (start), 전장 목록으로 돌아가면 끈다 (stop).
 static var active: StringName = &""
+## 결과 화면 "전체판 열기"를 누른 모드: 전장 목록이 열리면 구매 창을 한 번 띄운다 (StageSelectSide.on_open). 없으면 빈 이름.
+static var ask_buy: StringName = &""
 static var _cache := {}
 
 
@@ -78,6 +80,18 @@ static func flow(mode: StringName) -> Script:
 
 static func stop() -> void:
 	active = &""
+
+
+## 결과 화면 "다시 하기": 곁 모드 판이면 덤 패(다시 하기 패) 없이 같은 모드로. 제 흐름이 있으면 그 흐름을 처음부터.
+static func replay(main: Node) -> void:
+	var mode := of(main)
+	if mode == &"":
+		return
+	GameSettings.replay_start = false
+	active = mode
+	var hero: HeroData = main.player.hero if main.player else null
+	if flow(mode) and hero:
+		flow(mode).start(main, hero)
 
 
 ## 판이 끝났다 (모드 흐름이 한 번 부른다). values는 모드 자료의 order_keys·keep_keys 값 + 덤 ("locked": 잠긴 칸에서 멈춤, "note": 한 줄 더).

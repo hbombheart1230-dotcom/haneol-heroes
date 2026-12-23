@@ -12,6 +12,9 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 	cv.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.62))
 	var victory := state.result == GameState.Result.VICTORY
 	var title := (("적장 퇴각" if state.boss_retreated else "우두머리 격파") if state.boss_killed else "생존 성공") if victory else "쓰러졌다"
+	var side := SideResult.on(hud)  # 곁 모드 판 (끝없는 싸움·적장 사냥): 제 제목·값·기록 줄
+	if side:
+		title = SideResult.title(hud)
 	var panel := _panel(s)
 	UiStyle.panel(cv, panel, UiStyle.LACQUER, UiStyle.GOLD)
 	var cx := panel.position.x
@@ -22,8 +25,11 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 	var stats := Loc.t("처치 %d   ·   %d:%02d") % [state.kills, floori(state.elapsed / 60.0), floori(state.elapsed) % 60]
 	if hud.progress:
 		stats = Loc.t("경지 %d   ·   ") % hud.progress.level + stats
-	UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 205), stats, 30, UiStyle.PAPER, w)
-	if hud.stage:
+	if side:
+		SideResult.draw(hud, cv, panel)
+	else:
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 205), stats, 30, UiStyle.PAPER, w)
+	if hud.stage and not side:
 		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250),
 			"%s · %s" % [Loc.t(hud.stage.year_label), Loc.t(hud.stage.title)], 22, Color(UiStyle.PAPER, 0.7), w)
 	if not victory and hud.player:  # 쓰러짐: 마지막 한 방 (16.1 안 '다') + 가장 많이 맞은 것
@@ -34,11 +40,11 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 				y += 36
 	UiStyle.button(cv, replay_rect(s), "다시 하기", 36)
 	UiStyle.button(cv, list_rect(s), "전장 목록", 36)
-	if not victory and hud.summon_button:  # 쓰러짐: 같이 싸우기를 안 불렀으면 다시 데려오는 두 줄
+	if not victory and hud.summon_button and not side:  # 쓰러짐: 같이 싸우기를 안 불렀으면 다시 데려오는 두 줄
 		var lines := hud.summon_button.defeat_lines()
 		for i in lines.size():
 			UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 185 + i * 28), lines[i], 22, Color(UiStyle.GOLD, 0.9), w)
-	if victory:
+	if victory and not side:
 		_victory_lines(hud, cv, panel)
 		ResultRecord.draw(cv, panel, hud.run_record)  # 판 아래 기록 띠: 깬 시간·쓰러짐·맞음·새 기록·인장 (12-08)
 	if hud.perf and hud.show_touch_debug and GameSettings.show_stats:
