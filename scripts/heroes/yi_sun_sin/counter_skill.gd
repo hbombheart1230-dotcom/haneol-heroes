@@ -136,6 +136,7 @@ func _follow_after(ctx: SkillContext) -> void:
 	if not (ctx.player and ctx.player.is_inside_tree()):
 		return
 	var d := duplicate() as CounterSlashSkill
+	# 컨텍스트: HaeryongSkill.counter_follow와 같은 복사 (blow_side·aim은 벰마다 _cut이 새로 정하고, 막은 자리 aim은 쓰지 않는다)
 	d.follow_after_ratio = 0.0  # 이어 벰이 다시 이어 베지 않게
 	d.vfx_hit = null
 	d.light_follow = true

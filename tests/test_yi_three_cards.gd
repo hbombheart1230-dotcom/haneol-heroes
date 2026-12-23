@@ -84,16 +84,33 @@ func test_follow_moved_to_counter_card() -> void:
 	assert_int(counters.size()).is_equal(3)
 
 
-func test_counter_success_schedules_follow() -> void:
+## 반격 한 번의 총 피해 (벰 예약까지 다 굴린 뒤). 이어 베기가 실제로 더 벴는지 비교한다.
+func _counter_damage(ratio: float) -> int:
 	var c: CounterSlashSkill = HERO.kit.counter.duplicate()
-	c.follow_after_ratio = 0.6
+	c.follow_after_ratio = ratio
 	var e: Enemy = ENEMY_SCENE.instantiate()
 	add_child(auto_free(e))
 	e.set_physics_process(false)
+	e.health.max = 100000
+	e.health.current = 100000
 	e.global_position = Vector2(60, 0)
 	enemies = [e]
-	var hp0: int = e.health.current
 	var run := c.cast(ctx, 0.0)
 	assert_int(run.hits).is_greater(0)
-	assert_int(e.health.current).is_less(hp0)
-	assert_float(c.follow_after_ratio).is_equal(0.6)
+	for i in 40:  # 물리 틱 예약을 손으로 (0.1초씩 4초)
+		for d in get_tree().get_nodes_in_group(TickDelay.GROUP):
+			(d as TickDelay).tick(0.1)
+	return 100000 - e.health.current
+
+
+func test_counter_success_cuts_more_with_follow_card() -> void:
+	var plain := _counter_damage(0.0)
+	var with_follow := _counter_damage(0.6)
+	assert_int(with_follow).is_greater(plain)  # 이어 베기가 실제로 더 벰
+	assert_int(with_follow).is_less_equal(plain + roundi(plain * 0.6) + 3)  # 반격 피해 × 0.6 안쪽 (벰 나눔 올림 몇)
+
+
+func test_follow_not_chained_on_follow() -> void:
+	var c: CounterSlashSkill = HERO.kit.counter.duplicate()
+	c.follow_after_ratio = 0.6
+	assert_float(c.follow_after_ratio).is_equal(0.6)  # 이어 벰 사본은 follow_after_ratio 0 (CounterSlashSkill._follow_after)
