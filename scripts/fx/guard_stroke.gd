@@ -1,6 +1,6 @@
 class_name GuardStroke
 extends Node2D
-## 막은 순간 (GuardStrokeData): 맞은 쪽 앞에 굵은 붓 획 하나가 가로막고 "막았다" 한 번. 고리 없음.
+## 막은 순간 (GuardStrokeData): 맞은 쪽 앞에 휜 붓 획 하나가 가로막고 "막았다" 한 번. 고리 없음.
 ## 한 번만 그리고(같은 붓 그림 둘 = 그리기 한 묶음) 늘어남·옅어짐은 크기·투명도로만 (매 프레임 다시 그림 없음). 시뮬엔 없음.
 
 const NAME := "GuardStroke"
@@ -15,7 +15,7 @@ static func block_at(p: Player, dir: Vector2) -> void:
 		return
 	var d := GuardStrokeData.get_default()
 	add(p, dir)
-	fb.fx.add_label(p.global_position + Vector2(0.0, -d.body_up), d.word, d.word_color)
+	fb.fx.add_label(p.global_position + Vector2(0.0, -d.word_up), d.word, d.word_color)
 
 
 static func add(p: Player, dir: Vector2) -> GuardStroke:
@@ -28,9 +28,9 @@ static func add(p: Player, dir: Vector2) -> GuardStroke:
 	g.name = NAME
 	g._dir = dir.normalized() if dir.length_squared() > 0.0001 else Vector2.UP
 	g.position = Vector2(0.0, -d.body_up) + g._dir * d.out_px
-	g.rotation = g._dir.angle() + PI * 0.5  # 맞은 쪽을 가로막는 획
+	g.rotation = g._dir.angle()  # 그림은 오른쪽으로 부푼다 → 맞은 쪽으로
 	g.z_index = 6  # 몸·적 위, 맞음 섬광(20) 아래
-	g.scale = Vector2(0.25, 1.0)
+	g.scale = Vector2(0.55, 0.55)
 	p.add_child(g)
 	var tw := g.create_tween()
 	tw.tween_property(g, ^"scale", Vector2.ONE, d.draw_time).set_ease(Tween.EASE_OUT)
@@ -42,6 +42,6 @@ static func add(p: Player, dir: Vector2) -> GuardStroke:
 
 func _draw() -> void:
 	var d := GuardStrokeData.get_default()
-	var s := Vector2(d.length, d.thick)
-	InkPaint.stamp(self, InkPaint.STROKE, Vector2.ZERO, 0.0, s + Vector2.ONE * d.edge_px * 2.0, d.edge)
-	InkPaint.stamp(self, InkPaint.STROKE, Vector2.ZERO, 0.0, s, d.ink)
+	var s := Vector2(d.thick, d.length)
+	InkPaint.stamp(self, InkPaint.CRESCENT, Vector2.ZERO, 0.0, s + Vector2.ONE * d.edge_px * 2.0, d.edge)
+	InkPaint.stamp(self, InkPaint.CRESCENT, Vector2.ZERO, 0.0, s, d.ink)

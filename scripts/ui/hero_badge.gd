@@ -88,7 +88,7 @@ func draw(c: CanvasItem, kills: int) -> void:
 	var x := 20.0
 	var hp_r := Rect2(x, ORIGIN.y + R + 18, R * 2 + 30, HP_H)
 	_draw_health(c, hp_r)
-	_draw_guard(c, hp_r)
+	_draw_guard(c)
 	if progress == null:
 		return
 	_draw_cards(c, Vector2(x, hp_r.end.y + 8))
@@ -157,14 +157,14 @@ func guard_count() -> Vector2i:
 	return Vector2i(g.remaining(), maxi(g.cap(), g.remaining())) if g else Vector2i.ZERO
 
 
-## 막기: 체력 띠 오른쪽에 작은 붓 방패, 남은 만큼 또렷하게·쓴 자리는 옅게 (숨 고르기에 다시 참). 같은 그림이라 그리기 한 묶음.
-func _draw_guard(c: CanvasItem, r: Rect2) -> void:
+## 막기: 초상 옆(체력 띠 바로 위)에 작은 붓 방패, 남은 만큼 또렷하게·쓴 자리는 옅게 (숨 고르기에 다시 참). 같은 그림이라 그리기 한 묶음.
+func _draw_guard(c: CanvasItem) -> void:
 	var n := guard_count()
 	var d := GuardStrokeData.get_default()
 	if n.y <= 0 or d.icon == null:
 		return
 	for i in n.y:
-		var at := Vector2(r.end.x + d.icon_from + d.icon_gap * i, r.get_center().y)
+		var at := d.icon_at + Vector2(d.icon_gap * (i % d.icon_row), -d.icon_px * (i / d.icon_row))
 		c.draw_texture_rect(d.icon, Rect2(at - Vector2.ONE * d.icon_px * 0.5, Vector2.ONE * d.icon_px), false,
 			Color(1, 1, 1, 1.0 if i < n.x else d.spent_alpha))
 
