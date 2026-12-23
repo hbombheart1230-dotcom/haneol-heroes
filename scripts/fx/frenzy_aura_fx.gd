@@ -9,7 +9,7 @@ const NAME := "FrenzyAuraFx"
 const RISE := preload("res://shaders/frenzy_rise.gdshader")
 const FIELD := preload("res://shaders/frenzy_field.gdshader")
 ## 뿌리 지도의 크기 (작은 화면 하나, 몸 윤곽에서 오른 만큼).
-const FIELD_SIZE := Vector2i(112, 160)
+const FIELD_SIZE := Vector2i(96, 144)
 ## 스프라이트 칸에서 몸이 차지하는 몫 (너비, 키)과 칸 가운데에서 발까지.
 const BODY := Vector2(0.42, 0.72)
 const FEET := 0.36
@@ -146,7 +146,7 @@ func _fit() -> void:
 		m.set_shader_parameter("cells", lerpf(1.0, 1.35, g))
 		m.set_shader_parameter("foot", _body.x * 0.78 / w)
 	_root_mat.set_shader_parameter("reach", _reach / _rect.size.y)
-	_root_mat.set_shader_parameter("soft", _reach * 0.048 / w)
+	_root_mat.set_shader_parameter("soft", _reach * 0.06 / w)
 
 
 func _quad(host: Node) -> ColorRect:

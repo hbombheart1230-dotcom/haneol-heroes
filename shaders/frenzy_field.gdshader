@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// 광폭 기운의 뿌리 지도 (FrenzyAuraFx의 작은 화면 112×160): 칸마다 '몸 윤곽에서 위로 얼마나 피어올랐나'를 낸다.
+// 광폭 기운의 뿌리 지도 (FrenzyAuraFx의 작은 화면 96×144): 칸마다 '몸 윤곽에서 위로 얼마나 피어올랐나'를 낸다.
 // R = 1(윤곽·몸 안) → 0(끝), G = 그 자리의 몸, B = 옆으로 부드럽게 스러지는 몫. 기운이 온 길을 거꾸로 짚는다: 위로 오른 만큼 아래로, 끌린 만큼(trail) 되돌아,
 // 벌어진 만큼(spread) 몸 가운데로. 몸 그림이 곧 뿌리라 자세가 바뀌어도 틈이 없다 (12-23 사용자 "살짝 뜬다").
 
@@ -29,7 +29,8 @@ float body(vec2 p, sampler2D t) {
 
 // 옆으로 살짝 번진 몸.
 float near(vec2 p, sampler2D t) {
-	return (body(p, t) + body(p + vec2(soft, 0.0), t) + body(p - vec2(soft, 0.0), t)) / 3.0;
+	vec2 d = vec2(soft + abs(trail.x) * 0.07, 0.0);  // 많이 휠수록 넓게: 짚는 걸음 사이가 이로 보이지 않게
+	return body(p, t) * 0.3 + (body(p + d, t) + body(p - d, t)) * 0.23 + (body(p + d * 0.5, t) + body(p - d * 0.5, t)) * 0.12;
 }
 
 // 이 자리의 기운이 s만큼 오르기 전에 있던 자리.
