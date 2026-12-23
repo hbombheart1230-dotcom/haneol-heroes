@@ -92,8 +92,9 @@ const SKILL_ORDER := ["good", "human", "sloppy", "mash"]
 static func of(hand: String) -> Dictionary:
 	if hand == "dashsave":
 		return _dashsave()
+	# newcomer (봇 11, 메인 12-24) = human과 손은 같고, 대장의 평소 기술도 처음 만났을 때 잘못 짚는다 (BotFirstSight). 사람은 human과 newcomer 사이.
 	return (HANDS.get(hand, HANDS["human"]) as Dictionary).duplicate(true)
 
 
 static func has(hand: String) -> bool:
-	return HANDS.has(hand) or hand == "dashsave"
+	return HANDS.has(hand) or hand == "dashsave" or hand == "newcomer"

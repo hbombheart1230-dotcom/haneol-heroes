@@ -8,7 +8,7 @@ extends RefCounted
 ##  4) 외침이 끝나고 고리 그림이 사라지면 돌아간다.
 ## 고리 반지름: 빌드 23은 보통 대장 135~183, 초대형 653~733 (화면 반 너비 330쯤을 넘어 띠가 화면 밖). 빌드 24는 보통 300, 초대형 420으로 맞춘다.
 ## 예전 길 (HH_BOT_RING=old 또는 다른 손): StageSim의 flee_dir — 알아채는 시간 없이 가장자리까지만 나갔다가 곧장 되돌아가 고리에 스쳤다 (알려진 부풀림).
-const HANDS: Array[String] = ["human", "reader", "dashsave", "good"]
+const HANDS: Array[String] = ["human", "newcomer", "reader", "dashsave", "good"]
 const DT := 1.0 / 60.0
 const NEAR := 60.0  ## 고리 가장자리(+몸)에서 이만큼 안으로 좁혀지면 다시 물러난다 [짐작: 대장 걸음 0.35초 몫]
 const FAR := 110.0  ## 물러날 때는 이만큼 떨어질 때까지 [짐작]

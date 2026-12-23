@@ -11,6 +11,11 @@ extends RefCounted
 const TABLE := {"human": [0.45, 0.20], "reader": [0.30, 0.10], "good": [0.15, 0.05], "dashsave": [0.15, 0.05], "machine": [0.0, 0.0], "mash": [0.0, 0.0]}
 const SHAPE := "필살 범위"
 
+## 처음 온 손 (newcomer): human 값 그대로 + 대장의 평소 기술도 첫 만남에만, 이 몫의 확률로 잘못 짚는다 (1차 확인의 넓은 판을 누그러뜨린 것).
+## 사람은 human(대장의 평소 기술을 아는 사람)과 newcomer 사이 — 표에는 둘을 범위로 적는다.
+const NEW_HAND := "newcomer"
+const ORDINARY_PART := 0.5
+
 static var _met := {}
 static var c := {}
 
@@ -57,4 +62,23 @@ static func named(e: Enemy, d: EnemyAttackData) -> bool:
 		return true
 	var run: Object = e.get_meta(&"frenzy_skill_run") as Object if e.has_meta(&"frenzy_skill_run") else null
 	return run != null and int(run.get(&"state")) == 2  # BossFrenzySkill.State.RUN
+
+
+## 순수: 대장의 평소 기술을 nth번째 만났을 때 더 붙는 확률 (처음 온 손의 첫 만남에만).
+static func p_ordinary(hand: String, nth: int) -> float:
+	return p_of(hand, 1) * ORDINARY_PART if hand == NEW_HAND and nth == 1 else 0.0
+
+
+## 대장의 평소 기술 (named가 아닌 것)을 만났다: 처음 온 손만 첫 만남에 잘못 짚을 수 있다.
+static func wrong_ordinary(e: Enemy, name: String, serial: Array) -> bool:
+	if BotHands.NAME != NEW_HAND or e == null or e.data == null or not e.data.is_boss:
+		return false
+	var p := p_ordinary(BotHands.NAME, meet(name))
+	if p <= 0.0:
+		return false
+	c["first"] += 1
+	if BotRng.f(&"first_sight", serial) >= p:
+		return false
+	c["wrong"] += 1
+	return true
 

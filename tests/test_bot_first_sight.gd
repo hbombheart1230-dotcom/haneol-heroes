@@ -97,6 +97,36 @@ func test_only_drawn_debuff_and_frenzy_moves_count() -> void:
 	assert_bool(BotFirstSight.named(null, drawn)).is_false()
 
 
+func test_newcomer_also_misreads_ordinary_moves_once() -> void:
+	assert_bool(BotProfile.has("newcomer")).is_true()
+	assert_dict(BotProfile.of("newcomer")).is_equal(BotProfile.of("human"))  # 손은 human 그대로
+	assert_float(BotFirstSight.p_of("newcomer", 1)).is_equal(0.45)
+	assert_float(BotFirstSight.p_of("newcomer", 2)).is_equal(0.20)
+	assert_float(BotFirstSight.p_ordinary("newcomer", 1)).is_equal_approx(0.225, 0.0001)
+	assert_float(BotFirstSight.p_ordinary("newcomer", 2)).is_equal(0.0)
+	assert_float(BotFirstSight.p_ordinary("human", 1)).is_equal(0.0)
+	assert_float(BotFirstSight.p_ordinary("good", 1)).is_equal(0.0)
+	var keep := BotHands.NAME
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = EnemyData.new()
+	e.data.is_boss = true
+	BotRng.game_seed = 11
+	BotHands.NAME = "human"
+	BotFirstSight.reset()
+	for i in 60:
+		assert_bool(BotFirstSight.wrong_ordinary(e, "수%d" % i, [i])).is_false()
+	BotHands.NAME = "newcomer"
+	var hit := 0
+	for i in 400:
+		hit += 1 if BotFirstSight.wrong_ordinary(e, "새 수%d" % i, [i]) else 0
+	assert_int(hit).is_between(55, 125)  # 22.5%
+	for i in 60:
+		assert_bool(BotFirstSight.wrong_ordinary(e, "새 수0", [i])).is_false()  # 두 번째부터는 없음
+	e.data.is_boss = false
+	assert_bool(BotFirstSight.wrong_ordinary(e, "졸개 수", [1])).is_false()
+	BotHands.NAME = keep
+
+
 func test_trap_stands_by_the_trap() -> void:
 	assert_vector(BotTrapLure.walk_to(Vector2.ZERO, Vector2(50, 0))).is_equal(Vector2.ZERO)
 	assert_vector(BotTrapLure.walk_to(Vector2.ZERO, Vector2(300, 0))).is_equal(Vector2.RIGHT)

@@ -50,7 +50,7 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 			_info[a] = {"e": e, "serial": serial, "name": name_of(e, a), "seen": now, "notice": now + d, "delay": d,
 				"edge": BotRng.range_f(&"edge", serial, 1.0 - BotHands.f("edge_err"), 1.0 + BotHands.f("edge_err")), "plan": "", "slack": -INF,
 				"missed": BotRng.f(&"miss", serial) < miss_chance(BotHands.f("miss"), BotHands.f("crowd"), _visible_tells(sim, list))}
-			if BotFirstSight.named(e, a.data) and BotFirstSight.wrong(_info[a]["name"], serial):  # 11판: 대장의 처음 보는 수는 잘못 짚기 쉽다
+			if (BotFirstSight.wrong(_info[a]["name"], serial) if BotFirstSight.named(e, a.data) else BotFirstSight.wrong_ordinary(e, _info[a]["name"], serial)):  # 11판: 대장의 처음 보는 수는 잘못 짚기 쉽다
 				_info[a]["missed"] = true
 			BotMetrics.seen(_info[a]["name"], bool(_info[a]["missed"]))
 		var inf: Dictionary = _info[a]
