@@ -154,4 +154,5 @@ func test_cone_moves_are_trimmed() -> void:
 	assert_float(st.layers[0].fitted_size(d.radius * s.late_cone_k) * 0.5 * st.layers[0].art_fill).is_equal_approx(210.0, 0.5)  # 그림 끝 = 판정 끝
 	assert_float(st.layers[0].decal_time).is_less(1.0)
 	d.kind = EnemyAttackData.Kind.SLAM
+	d.resource_name = ""
 	assert_object(BossElementFx.late_stack(s, d)).is_same(s.late)

@@ -143,7 +143,10 @@ func test_axe_slam_fills_the_circle_and_clears() -> void:
 		assert_bool(s.no_stroke.has(BossElementFx.move_id(a)) and BossElementFx.no_mark(fx, a)).is_true()
 		var v := EnemyAttackFx.pick(a, fx, EnemyFxSet.Slot.IMPACT)
 		assert_str(v.resource_name).is_equal("galdahap slam burst")
-		assert_float(v.fitted_size(a.radius * fx.boost()) * 0.5 * 0.92).is_equal_approx(a.radius, 2.0)  # 그림 끝 = 판정 끝
+		assert_float(v.fitted_size(a.radius * fx.boost()) * 0.5 * 0.92 / a.radius).is_between(1.0, 1.3)  # 판정을 다 채우고, 튀는 끝만 밖으로 (옅게)
+		assert_bool(v.at_once and v.stack.layers[0].at_once).is_true()
+		BossBrush.adopt(v, fx)
+		assert_bool(StrokeReveal.owns(v) or StrokeReveal.owns(v.stack.layers[0])).is_false()  # 첫 칸에 온전히
 		assert_float(maxf(v.decal_time, v.stack.layers[0].decal_time)).is_less(1.0)
 	assert_int(n).is_greater(0)
 	assert_object(BossElementFx.late_stack(s, _move(EnemyAttackData.Kind.SLAM, "사냥 고리"))).is_same(s.late)

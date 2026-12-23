@@ -2,11 +2,12 @@
 
 ; 갈다합 도끼 내려찍기 (12-23 덩어리 손질): 내려찍기는 원을 채우는 터짐이다 — 고리로 도는 눈 획(slam_snow)과 1.5초 남던 겹들 대신,
 ; 갈라진 바닥(가운데)과 사방으로 튀는 눈(판정 끝까지) 둘이 함께 터져 1초 안에 가루로. 새 그림 없음.
-; art_fill 1.2 = 그림 바깥 0.92 × 벌 hit_boost 1.3 (판정 끝 = 그림 끝).
+; 첫 칸에 온전히 (at_once), 눈덩이 열이 물리로 튄다. 튀는 획 끝은 판정의 1.26배까지 가되 밖은 trim이 옅게.
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="2_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_ground.png" id="t_burst"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/ground.png" id="t_core"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
 
 [sub_resource type="Resource" id="Core"]
 script = ExtResource("1_vfx")
@@ -17,6 +18,7 @@ decal_time = 0.9
 decal_fade_in = 0.02
 glow = 0.0
 art_fill = 1.0
+at_once = true
 fit_exact = true
 fit_uncapped = true
 gold_ring = false
@@ -25,24 +27,34 @@ gold_ring = false
 script = ExtResource("2_stack")
 layers = Array[ExtResource("1_vfx")]([SubResource("Core")])
 delays = PackedFloat32Array(0.0)
-sizes = PackedFloat32Array(0.72)
+sizes = PackedFloat32Array(0.9)
 
 [resource]
 script = ExtResource("1_vfx")
 resource_name = "galdahap slam burst"
-count = 0
+count = 10
+aim = 0
+speed = Vector2(260, 560)
+damping = 3.0
+gravity = 700.0
+spawn_radius = 30.0
+life = Vector2(0.45, 0.8)
+size = Vector2(18, 34)
+size_end = 0.5
+spin = 6.0
+part_art = Array[Texture2D]([ExtResource("t_clump")])
+color = Color(1, 1, 1, 1)
+color_end = Color(1, 1, 1, 0)
 decal = ExtResource("t_burst")
 decal_size = 270.0
 decal_grow = 1.0
 decal_time = 0.85
 decal_fade_in = 0.02
-paint_sweep = 1.0
-paint_from = 0.0
-paint_out = true
+at_once = true
 glow = 0.15
 glow_color = Color(0.7, 0.74, 0.78, 1)
 glow_size = 0.8
-art_fill = 1.2
+art_fill = 0.95
 fit_exact = true
 fit_uncapped = true
 gold_ring = false
