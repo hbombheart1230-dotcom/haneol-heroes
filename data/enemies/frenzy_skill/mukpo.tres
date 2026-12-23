@@ -109,11 +109,11 @@ tip_w = 0.35
 tex_end = 0.96
 twist_turns = 0.5
 grow = 1.1
-under_bodies = true
 start_k = 0.3
-draw_on = 0.18
-hold = 0.28
-dry = 0.34
+draw_on = 0.16
+tail_chase = 0.3
+hold = 0.3
+dry = 0.08
 dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 
 [sub_resource type="Resource" id="Tail_stroke"]

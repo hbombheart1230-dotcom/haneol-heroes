@@ -12,7 +12,7 @@ const SIDE_LEN := 0.82
 const SIDE_DELAY := 0.05
 ## 원을 채우는 나란한 획: 가운데에서 떨어진 몫(반지름) · 굵기 몫(반지름).
 const CLAWS := [-0.2, 0.2, -0.6, 0.6]
-const CLAW_W := 0.36
+const CLAW_W := 0.42
 const CLAW_BOW := 0.14  # 발톱처럼 휘는 몫(반지름)
 const CLAW_DELAY := 0.04
 const CLAW_TURN := 1.05
