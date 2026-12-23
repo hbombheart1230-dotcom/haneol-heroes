@@ -46,9 +46,9 @@ void fragment() {
 	float on = smoothstep(0.0, 6.0, w) * left_k;
 
 	float km = smoothstep(0.35, 0.65, m);
-	vec4 o = over(vec4(0.0), mix(deep_col.rgb, body_col.rgb, km), on * (0.34 + 0.06 * km));
+	vec4 o = over(vec4(0.0), mix(deep_col.rgb, body_col.rgb, km), on * (0.27 + 0.05 * km));
 	// 눈 가루: 가장자리 쪽과 군데군데
-	o = over(o, core_col.rgb, on * (0.34 * smoothstep(110.0, 0.0, w) + 0.28 * smoothstep(0.66, 0.82, m)) * (0.35 + 0.65 * smoothstep(0.45, 0.6, g)));
+	o = over(o, core_col.rgb, on * (0.34 * smoothstep(110.0, 0.0, w) + 0.16 * smoothstep(0.66, 0.82, m)) * (0.35 + 0.65 * smoothstep(0.45, 0.6, g)));
 	// 유리처럼 멈춰 있는 빛
 	float s = p.x * 0.8 + p.y + 90.0 * (m - 0.5);
 	vec3 b = vec3(s + 95.0, s + 52.0, s - 170.0) / vec3(20.0, 8.0, 15.0);
