@@ -10,7 +10,7 @@ var items: Array = []
 ## 큰 지도 (한 변이 CELL_FROM보다 긴 끝없는 싸움 벌판): 칸(CELL px)마다 자식 하나가 제 칸 소품만 그린다 — 화면 밖 칸은 엔진이
 ## 안 그린다 (12-23: 한 노드가 4800² 전체를 그려 기술 없이도 draw call 650~730, 한산의 3.5배). 작은 지도는 예전처럼 이 노드 하나.
 const CELL := 800.0
-const CELL_FROM := 3000.0
+const CELL_FROM := 4000.0  # 지금 전장 가운데 가장 긴 변 3946 (경복궁)
 var cells: Array[Node2D] = []
 
 

@@ -24,6 +24,6 @@ static func line(u: UpgradeDef) -> String:
 
 static func said(m: Node, u: UpgradeDef) -> void:
 	var fb := Feedback.instance
-	var p := m.get("player") as Node2D
+	var p := MetaRef.valid(m.get("player")) as Node2D
 	if fb and fb.fx and p:
 		fb.fx.add_label(p.global_position + Vector2(0, -90), line(u), COLOR, -1, LIFE)
