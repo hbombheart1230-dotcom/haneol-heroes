@@ -104,12 +104,14 @@ static func open_window(e: Enemy, d: PilsalAnswerData, label: String, list: Arra
 	return win
 
 
-## 큰 필살의 범위 예고는 답 창의 끝 무렵에만 (메인 12-23: 창 내내 영웅을 따라다녀 답 — 덩굴 밑그림·밧줄 — 을 가렸다). 창 끝이 늘었으면 (다 풀고 마무리 장면 중) 안 띄운다.
+## 큰 필살의 범위 예고는 답 창의 끝 무렵에만 (메인 12-23: 창 내내 영웅을 따라다녀 답 — 덩굴 밑그림·밧줄 — 을 가렸다). 창 끝이 늘었으면 (다 풀고 마무리 장면 중) 걷는다.
 static func _show_range(e: Enemy, d: PilsalAnswerData) -> void:
-	if d.no_escape:
+	if d.no_escape or not e.has_meta(RANGE_FOR):
 		return
 	var end := float(e.get_meta(UNTIL, INF))
-	if not PilsalRange.active(e) and end == float(e.get_meta(RANGE_FOR, -1.0)) and end - EnemyAttack.now_sec() <= d.range_lead:
+	if end != float(e.get_meta(RANGE_FOR)):
+		PilsalRange.clear(e)
+	elif not PilsalRange.active(e) and end - EnemyAttack.now_sec() <= d.range_lead:
 		PilsalRange.start(e)
 
 
