@@ -32,6 +32,17 @@ static func find(samples: Array, dir: Vector2, now: float, lookback: float, rati
 	return maxf(float(samples[0][0]), now - lookback)
 
 
+## 느린 프레임에 합쳐진 끌기(간격 min_gap 넘음) 앞에서 손가락이 이미 움직이던 시간(초). 그런 끌기가 없으면 0.
+static func run_before_gap(samples: Array, min_gap: float, floor_speed: float) -> float:
+	for i in range(samples.size() - 1, 1, -1):
+		if float(samples[i][0]) - float(samples[i - 1][0]) > min_gap:
+			var before := samples.slice(0, i)
+			var end := float(before[-1][0])
+			var dir := ((before[-1][1] as Vector2) - (before[0][1] as Vector2)).normalized()
+			return end - find(before, dir, end, 0.2, 0.0, floor_speed)
+	return 0.0
+
+
 ## i번째 샘플 앞에서 손가락이 움직인 시간: 이어진 끌기면 두 샘플 사이, 쉬다 움직였으면 한 프레임 (느린 프레임이면 그 길이까지).
 static func _moving_time(samples: Array, i: int) -> float:
 	var dt := float(samples[i][0]) - float(samples[i - 1][0])

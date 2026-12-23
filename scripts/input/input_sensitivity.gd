@@ -31,6 +31,11 @@ static func move_flick_scale() -> float:
 	return DATA.move_scale[normal() if pinned else _clamp(GameSettings.dash_sense)]
 
 
+## 걷다가 튕기며 떼는 순간의 이동 중 기준에 곱할 값 (보통 1).
+static func move_release_scale() -> float:
+	return DATA.move_release_scale[normal() if pinned else _clamp(GameSettings.dash_sense)]
+
+
 ## 손짓 모으기 시작 시간에 더할 초 (보통 0).
 static func hold_offset() -> float:
 	return DATA.hold_offset[normal() if pinned else _clamp(GameSettings.charge_start)]

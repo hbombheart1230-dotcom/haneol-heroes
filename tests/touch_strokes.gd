@@ -17,11 +17,16 @@ const KINDS := {
 	"튕김": {"dash": 1}, "쉬었다 튕김": {"dash": 1}, "떼고 다시 튕김": {"dash": 2}, "걷다 튕김": {"dash": 1}, "튕김 중 끊김": {"dash": 1},
 	"끌다 튕김": {"dash": 1}, "모으다 멀리 튕김": {"dash": 0},
 	"걷다 뒤집기": {"dash": 0}, "느긋이 뒤집기": {"dash": 0}, "얕게 걷다 뒤집기": {"dash": 0}, "가만히 밀다 뒤집기": {"dash": 0}, "천천히 끌기": {"dash": 0}, "내닫고 다시 잡아 걷기": {"extra": 0},
-	"톡": {"dash": 0, "tap": 1}, "톡톡": {"dash": 0, "tap": 2}, "꾹": {"charge": 1}, "꾹 중 끊김": {"charge": 1},
+	"톡": {"dash": 0, "tap": 1}, "톡톡": {"dash": 0, "tap": 2}, "꾹": {"charge": 1}, "걷다 뒤집고 바로 뗌": {"dash": 0}, "밀다 바로 뗌": {"dash": 0}, "꾹 중 끊김": {"charge": 1},
 }
 
 
+## 마지막 make가 만든 튕김들 [[시작 시각, 방향], ...] (채점: 내닫기가 튕김이 시작된 뒤, 그 방향으로, 한 번 나갔나).
+static var flicks: Array = []
+
+
 static func make(kind: String, friction: int, rng: RandomNumberGenerator) -> Array:
+	flicks = []
 	var f: Dictionary = FRICTION[friction]
 	var a := rng.randf_range(0.0, TAU)
 	var dir := Vector2.from_angle(a)
@@ -47,13 +52,25 @@ static func make(kind: String, friction: int, rng: RandomNumberGenerator) -> Arr
 			return _turn(dir, rng.randf_range(6.0, 10.0), rng.randf_range(0.2, 0.28), true, f, rng)
 		"느긋이 뒤집기":
 			return _turn(dir, rng.randf_range(6.0, 9.0), rng.randf_range(0.3, 0.42), true, f, rng)
+		"걷다 뒤집고 바로 뗌":  # 꺾은 끝에서 멈추지 않고 바로 뗀다 (뗄 때 판정이 걷기를 튕김으로 읽나)
+			var q: Array = _turn(dir, rng.randf_range(6.0, 10.0), rng.randf_range(0.2, 0.28), true, f, rng)[0]
+			return [q.slice(0, q.size() - 24 - rng.randi_range(4, 16))]
+		"밀다 바로 뗌":  # 고른 빠르기(약 400~500px/s)로 7~10mm 밀고 바로 뗀다
+			var far := rng.randf_range(7.0, 10.0)
+			var speed := rng.randf_range(36.0, 45.0)
+			var e := [[0.0, Vector2.ZERO]]
+			for i in range(1, int(far / speed / HW_DT) + 1):
+				e.append([i * HW_DT, dir * speed * i * HW_DT])
+			return [e]
 		"얕게 걷다 뒤집기":  # 최고 속도 거리(50px = 4.5mm) 안쪽에서 걷다가
 			return _turn(dir, rng.randf_range(3.3, 4.4), rng.randf_range(0.2, 0.28), true, f, rng)
 		"가만히 밀다 뒤집기":  # 멈춘 손가락은 이벤트가 없다 (Godot은 같은 자리 끌기를 안 보낸다)
 			return _turn(dir, rng.randf_range(6.0, 10.0), rng.randf_range(0.2, 0.28), false, f, rng)
 		"끌다 튕김":  # 뻑뻑한 필름: 천천히 끌리다가 (약 200px/s) 짧고 빠르게 13~15mm
 			var c := _slide([[0.0, Vector2.ZERO]], dir * 4.0, 0.3, 0.0)
-			return [_slide(c, dir.rotated(rng.randf_range(-0.6, 0.6)) * rng.randf_range(13.0, 15.0) * (1.0 + 0.04 * friction), rng.randf_range(0.06, 0.085), 0.0)]
+			var to := dir.rotated(rng.randf_range(-0.6, 0.6))
+			flicks.append([c[-1][0], to])
+			return [_slide(c, to * rng.randf_range(13.0, 15.0) * (1.0 + 0.04 * friction), rng.randf_range(0.06, 0.085), 0.0)]
 		"모으다 멀리 튕김":  # 모으기가 시작된 뒤 (첫 마디 전) 겨누느라 휙 8~11mm
 			return [_slide(_wait([[0.0, Vector2.ZERO]], 0.45, f, rng), dir * rng.randf_range(8.0, 11.0), rng.randf_range(0.09, 0.14), f["lag"])]
 		"천천히 끌기":
@@ -117,6 +134,7 @@ static func _flick(s: Array, wait: float, dir: Vector2, mult: float, f: Dictiona
 		s = _wait(s, wait, f, rng)
 	var size := maxf(rng.randfn(f["size"], f["size_sd"]), 5.0) * mult
 	var time := maxf(rng.randfn(f["time"], f["time_sd"]), 0.045) * sqrt(mult)
+	flicks.append([s[-1][0], dir])
 	return _slide(s, dir * size, time, f["lag"])
 
 

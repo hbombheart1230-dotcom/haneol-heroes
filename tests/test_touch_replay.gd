@@ -24,6 +24,7 @@ var ctrl: ScreenCtrl
 var _old_path := ""
 var _keep: Array = []
 var _sets := {}
+var _release: PackedFloat32Array = []
 
 
 func before_test() -> void:
@@ -47,9 +48,13 @@ func before_test() -> void:
 	ctrl = auto_free(ScreenCtrl.new())  # 나무에 안 넣음 (설정 파일 안 읽음). player 없음 = 내닫기 판정만 센다
 	ctrl.skill_caster = caster
 	_keep = get_children()
+	if "move_release_scale" in InputSensitivity.DATA:
+		_release = InputSensitivity.DATA.move_release_scale
 
 
 func after_test() -> void:
+	if not _release.is_empty():
+		InputSensitivity.DATA.move_release_scale = _release
 	GameSettings.settings_path = _old_path
 	InputSensitivity.pin_normal()
 
@@ -61,6 +66,9 @@ func _use_set(line: String) -> void:
 	for kv in line.split("..", false):
 		if "-" in kv:
 			_sets[kv.get_slice("-", 0)] = float(kv.get_slice("-", 1))
+	# release_same-1: 아주 민감의 '떼는 순간' 배수를 끔 (이동 중 배수 그대로)
+	if "move_release_scale" in InputSensitivity.DATA:
+		InputSensitivity.DATA.move_release_scale = InputSensitivity.DATA.move_scale if _sets.has("release_same") else _release
 	ctrl.move_data = DATA.duplicate()
 	_poke(ctrl.move_data)
 
@@ -80,13 +88,14 @@ func _reset() -> void:
 	ctrl.touch_input.apply(ctrl.move_data)
 	_poke(ctrl.touch_input)
 	ctrl.last_flick_time = -INF
-	ctrl.note_frame(-INF)
+	if ctrl.has_method(&"note_frame"):
+		ctrl.call(&"note_frame", -INF)
 	caster.gesture.last_tap = -INF
 
 
-## 손짓 하나를 넣는다. 반환: {"dash", "tap", "charge"}.
+## 손짓 하나를 넣는다. 반환: {"dash" 수, "tap", "charge", "at" 내닫기 [[시각, 방향], ...]}.
 func _play(frames: Array) -> Dictionary:
-	var out := {"dash": 0, "tap": 0, "charge": 0}
+	var out := {"dash": 0, "tap": 0, "charge": 0, "at": []}
 	var last_up := 0.0
 	for f: Array in frames:
 		for e: Array in f[1]:
@@ -104,10 +113,13 @@ func _play(frames: Array) -> Dictionary:
 			var flick := ctrl.last_flick_time
 			var tap := caster.gesture.last_tap
 			ctrl.handle_event(_event(e[0], e[1]), now)
-			out["dash"] += int(ctrl.last_flick_time != flick)
+			if ctrl.last_flick_time != flick:
+				out["dash"] += 1
+				out["at"].append([now, ctrl.last_flick_dir])
 			out["tap"] += int(caster.gesture.last_tap != tap)
 		caster.input.update(t)
-		ctrl.note_frame(t)
+		if ctrl.has_method(&"note_frame"):
+			ctrl.call(&"note_frame", t)
 		held = held + t - prev if caster.is_gesture_charging() else 0.0
 		prev = t
 	return out
@@ -124,10 +136,21 @@ func _event(kind: int, pos: Vector2) -> InputEvent:
 	return e
 
 
+## 튕김마다: 시작된 뒤(다음 튕김 앞까지) 그 방향 45도 안으로 꼭 한 번 나갔나. 앞선 걷기가 낸 내닫기를 맞힘으로 세지 않는다 (12-23 채점 고침).
+static func _missed(at: Array) -> bool:
+	for i in Strokes.flicks.size():
+		var f: Array = Strokes.flicks[i]
+		var until: float = Strokes.flicks[i + 1][0] if i + 1 < Strokes.flicks.size() else INF
+		var mine := at.filter(func(d: Array) -> bool: return d[0] >= f[0] and d[0] < until)
+		if mine.size() != 1 or absf((mine[0][1] as Vector2).angle_to(f[1])) > PI / 4:
+			return true
+	return false
+
+
 static func _bad(want: Dictionary, got: Dictionary) -> bool:
 	if want.has("extra"):
 		return got["dash"] > 1
-	if want.has("dash") and ((want["dash"] == 0 and got["dash"] > 0) or got["dash"] < want["dash"]):
+	if want.has("dash") and (_missed(got["at"]) if want["dash"] > 0 else got["dash"] > 0):
 		return true
 	return (want.has("tap") and got["tap"] != want["tap"]) or (want.has("charge") and got["charge"] != 1)
 
@@ -176,19 +199,28 @@ func test_bench(timeout := 1800000) -> void:
 		var total := _table(line, n)
 		# 쓸 만한 바닥: 60 프레임·끊김 없음·S20·보통에서 톡·톡톡은 늘 톡이고 내닫기가 아니다.
 		for kind: String in ["톡", "톡톡", "꾹"]:
-			for level: int in LEVELS:
+			for level: int in _levels():
 				assert_int(total[[level, kind, "S20", 60.0, false]]).override_failure_message("%s 감도 %d" % [kind, level]).is_equal(0)
+
+
+## HH_TOUCH_LEVELS=3 · HH_TOUCH_FPS=60: 여러 묶음을 견줄 때 줄여서 잰다 (비우면 전부).
+static func _levels() -> Array:
+	return [int(OS.get_environment("HH_TOUCH_LEVELS"))] if OS.has_environment("HH_TOUCH_LEVELS") else LEVELS
+
+
+static func _fps() -> Array:
+	return [float(OS.get_environment("HH_TOUCH_FPS"))] if OS.has_environment("HH_TOUCH_FPS") else FPS
 
 
 ## 칸마다 [touch-cell] 묶음|감도|손짓|화면|fps|끊김|마찰|나쁜 수|손짓 수. 반환: 마찰을 합친 나쁜 수.
 func _table(line: String, n: int) -> Dictionary:
 	var total := {}
-	for level: int in LEVELS:
+	for level: int in _levels():
 		GameSettings.dash_sense = level
 		GameSettings.charge_start = level
 		for kind: String in Strokes.KINDS:
 			for screen: String in SCREENS:
-				for fps: float in FPS:
+				for fps: float in _fps():
 					for hitch: bool in [false, true]:
 						for fr in 3:
 							var bad := _cell(kind, screen, fps, hitch, fr, n)

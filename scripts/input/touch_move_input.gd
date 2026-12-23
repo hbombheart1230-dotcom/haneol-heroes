@@ -78,6 +78,10 @@ var _bridge_from := Vector2.ZERO
 ## 이 이벤트 앞 프레임의 길이(초, TouchController가 넣는다). Godot 안드로이드는 이벤트 시각을 주지 않아 우리가 재는 시각 = 프레임이 꺼낸 때:
 ## 느린 프레임 하나에 끌기 여러 개가 하나로 합쳐져 온다. 그 공백은 멈춤이 아니다. 0 = 모름 (예전과 같음).
 var frame_gap: float = 0.0
+## 느린 프레임 안에서 뗀 손짓을 더 앞까지 보는 것은, 그 프레임 앞에 움직이던 시간이 이보다(초) 짧을 때만 (튕김은 짧다).
+var late_run: float = INF
+## 다시 잡아 튕기기(retouch)의 속도 기준 배수 바닥, 시작점부터 잰 빠르기로 본다. 0이면 예전.
+var regrip_floor: float = 0.0
 ## 한 손가락에서 연속 플릭 사이 최소 간격(초).
 var flick_cooldown: float = 0.12
 ## 플릭 직후 앵커를 손가락 위치로 재설정해 대시 후 이동이 튀지 않게 한다.
@@ -88,6 +92,8 @@ var flick_scale: float = 1.0
 ## move_flick_scale: 그 밖의 기준(이동 중·꺾어 잇기·다시 잡기·조준, 조준 바깥 거리)에 곱한다.
 ## 아주 민감은 멈춤만 더 낮추고 이쪽은 민감 그대로 둬서 걷다 꺾기·대시 뒤 다시 잡아 걷기가 대시로 새지 않게 한다.
 var move_flick_scale: float = 1.0
+## 걷다가 튕기며 떼는 순간만의 이동 중 기준 배수 (연속·모으다 푼 직후는 아님).
+var move_release_scale: float = 1.0
 
 var _move_index: int = -1
 var _anchor: Vector2 = Vector2.ZERO
@@ -298,6 +304,8 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 		return Vector2.ZERO
 	# 느린 프레임 안에서 튕기고 뗐다: 손은 이미 멎어 창 끝이 비었으니 그만큼 앞까지 본다.
 	var late := frame_gap if releasing and frame_gap > max_event_gap else 0.0
+	if late > 0.0 and FlickOnset.run_before_gap(_samples, max_event_gap, rest_speed) > late_run:
+		late = 0.0  # 느린 프레임 앞부터 오래 밀고 있었다: 튕김이 아니라 밀던 손가락
 	var base := TouchTrail.point_at(_samples, time - flick_window - late)
 	var dt := time - float(base[0])
 	if late > 0.0:
@@ -346,10 +354,15 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 		need_dist = chain_min_distance
 		need_speed = chain_min_speed
 	var scale := flick_scale if easy and not chained else move_flick_scale  # 멈췄다 튕기기만 flick_scale (easy는 조준 중 아님)
+	if releasing and not easy and time - _aimed_at > flick_window * 2.0:
+		scale = move_release_scale
 	need_dist *= scale
 	need_speed *= maxf(scale, rest_speed_floor) if easy and not chained else scale
 	if easy and not chained:
 		speed = rest_pace
+	elif retouch and regrip_floor > 0.0:
+		speed = rest_pace
+		need_speed *= maxf(regrip_floor / scale, 1.0)
 	var check := {"dist": dist, "speed": speed, "need": need_speed, "prev": prev_speed, "result": ""}
 	var reason := ""
 	if dist < need_dist:
