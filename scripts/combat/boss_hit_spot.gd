@@ -5,7 +5,7 @@ extends RefCounted
 ## 단계(BossHitTierRow.spot_*): 평소(갑옷) 작고 짧고 어둡게, 휘청 크게 밝게, 기꺾 가장 크게, 무적 없음.
 ## 몸 전체가 이미 밝으면 (예고 번쩍·받아치기 번쩍·몸 전체 맞음 번쩍) 약하게. 시각은 GameTime.now_ms (멈춤과 무관, BossFlash와 같게).
 
-## 진행 중 {t0: 시작 ms, ms: 길이, glow: 세기}.
+## 진행 중 {t0: 시작 ms, ms: 마르는 길이, glow: 세기, hold: 머무는 ms}.
 const META := &"boss_hit_spot"
 ## 켠 수 (시험·영상 기록).
 const COUNT := &"boss_hit_spots"
@@ -17,11 +17,16 @@ static func spot_at(center: Vector2, dir: Vector2, r: float, inset: float) -> Ve
 	return center - Vector2(d.x, d.y * 0.5) * r * inset
 
 
-## 순수: 남은 세기 (0~1 × glow) — 처음 1/4은 그대로, 그 뒤 마른다.
-static func glow_at(elapsed_ms: float, total_ms: float, glow: float) -> float:
-	if total_ms <= 0.0 or elapsed_ms >= total_ms or elapsed_ms < 0.0:
+## 순수: 남은 세기 (0~1 × glow) — hold_ms 동안은 그대로 (획이 지나갈 때까지), 그 뒤 total_ms의 처음 1/4은 그대로였다가 마른다.
+static func glow_at(elapsed_ms: float, total_ms: float, glow: float, hold_ms: float = 0.0) -> float:
+	if elapsed_ms < 0.0:
 		return 0.0
-	return glow * clampf((total_ms - elapsed_ms) / (total_ms * 0.75), 0.0, 1.0)
+	if elapsed_ms < hold_ms:
+		return glow
+	var t := elapsed_ms - hold_ms
+	if total_ms <= 0.0 or t >= total_ms:
+		return 0.0
+	return glow * clampf((total_ms - t) / (total_ms * 0.75), 0.0, 1.0)
 
 
 ## 맞는 순간 (BossHitTier.hit): 단계 줄 r의 값으로 켠다.
@@ -35,7 +40,7 @@ static func hit(e: Enemy, r: BossHitTierRow, dir: Vector2, d: BossHitTierData) -
 	var glow := r.spot_glow * (d.spot_bright_mult if bright(e) else 1.0)
 	m.set_shader_parameter(&"hit_spot", Vector3(local.x, local.y, r.spot_radius / gs))
 	m.set_shader_parameter(&"hit_glow", glow)
-	e.set_meta(META, {"t0": GameTime.now_ms(), "ms": r.spot_time * 1000.0, "glow": glow})
+	e.set_meta(META, {"t0": GameTime.now_ms(), "ms": r.spot_time * 1000.0, "glow": glow, "hold": r.spot_hold * 1000.0})
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
 
 
@@ -44,7 +49,7 @@ static func tick(e: Enemy) -> void:
 	if not e.has_meta(META):
 		return
 	var st: Dictionary = e.get_meta(META)
-	var g := glow_at(float(GameTime.now_ms() - int(st["t0"])), float(st["ms"]), float(st["glow"]))
+	var g := glow_at(float(GameTime.now_ms() - int(st["t0"])), float(st["ms"]), float(st["glow"]), float(st.get("hold", 0.0)))
 	var m := _mat(e)
 	if m:
 		m.set_shader_parameter(&"hit_glow", g)

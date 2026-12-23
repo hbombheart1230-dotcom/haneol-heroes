@@ -28,15 +28,11 @@ layer_pitch = 1.2
 layer_db = -3.0
 shake_mult = 0.7
 flinch_mult = 0.5
-drops_mult = 0.4
-drops_glance_deg = 80.0
-drops_size = 0.75
-drops_spread = 0.3
-drops_origin = 0.5
 number_scale = 0.8
 number_alpha = 0.7
 spot_radius = 36.0
 spot_time = 0.07
+spot_hold = 0.06
 spot_glow = 0.6
 
 [sub_resource type="Resource" id="stagger"]
@@ -47,15 +43,11 @@ extra_db = -2.0
 extra_gap = 0.08
 shake_mult = 1.6
 flinch_mult = 1.5
-drops_mult = 4.0
-drops_size = 1.2
-drops_speed = 1.6
-drops_spread = 0.45
-drops_origin = 0.7
 number_scale = 1.25
 heavy_trauma = 0.05
 spot_radius = 56.0
 spot_time = 0.1
+spot_hold = 0.09
 spot_glow = 0.8
 
 [sub_resource type="Resource" id="groggy"]
@@ -65,15 +57,11 @@ extra_pitch = 0.75
 extra_gap = 0.1
 shake_mult = 2.2
 flinch_mult = 2.0
-drops_mult = 5.0
-drops_size = 1.35
-drops_speed = 1.8
-drops_spread = 0.55
-drops_origin = 0.7
 number_scale = 1.45
 heavy_trauma = 0.08
 spot_radius = 60.0
 spot_time = 0.11
+spot_hold = 0.09
 spot_glow = 1.0
 
 [resource]

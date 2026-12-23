@@ -49,3 +49,5 @@ extends Resource
 @export var spot_radius: float = 0.0
 @export var spot_time: float = 0.08
 @export var spot_glow: float = 0.0
+## 맞은 데 번쩍이 온 세기로 머무는 시간 (초) — 그 뒤 spot_time 동안 마른다. 영웅의 하얀 획이 옅어진 뒤에도 몸이 밝은 것이 보이게 (메인 12-23).
+@export var spot_hold: float = 0.0

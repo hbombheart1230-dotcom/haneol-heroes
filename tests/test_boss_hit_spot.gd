@@ -53,6 +53,9 @@ func test_values_step_up_by_tier() -> void:
 	for r: BossHitTierRow in [DATA.armor, DATA.stagger, DATA.groggy]:
 		assert_float(r.spot_time).is_between(0.05, 0.12)  # 초당 12번쯤까지 매 타
 	assert_float(DATA.spot_bright_mult).is_less(0.5)
+	assert_float(DATA.stagger.spot_hold).is_between(0.05, 0.12)  # 영웅 획이 옅어진 뒤에도 보이게
+	assert_float(BossHitSpot.glow_at(50.0, 100.0, 0.8, 80.0)).is_equal(0.8)
+	assert_float(BossHitSpot.glow_at(190.0, 100.0, 0.8, 80.0)).is_equal(0.0)
 	assert_bool(DATA.body_flash_big_only).is_true()
 
 
@@ -84,7 +87,10 @@ func test_every_hit_lights_then_dries() -> void:
 	var s1: Vector3 = m.get_shader_parameter(&"hit_spot")
 	assert_float(s1.z).is_greater(s0.z)  # 휘청이 더 크다
 	assert_float(float(m.get_shader_parameter(&"hit_glow"))).is_equal_approx(DATA.stagger.spot_glow, 0.001)
-	now_ms += int(DATA.stagger.spot_time * 1000.0 * 0.6)
+	now_ms += int(DATA.stagger.spot_hold * 1000.0 * 0.9)
+	BossHitSpot.tick(b)
+	assert_float(float(m.get_shader_parameter(&"hit_glow"))).is_equal_approx(DATA.stagger.spot_glow, 0.001)  # 획이 지나갈 때까지 그대로
+	now_ms += int(DATA.stagger.spot_hold * 1000.0 * 0.1 + DATA.stagger.spot_time * 1000.0 * 0.6) + 1
 	BossHitSpot.tick(b)
 	assert_float(float(m.get_shader_parameter(&"hit_glow"))).is_between(0.01, DATA.stagger.spot_glow - 0.01)
 	now_ms += 200

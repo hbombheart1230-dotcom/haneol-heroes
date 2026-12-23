@@ -65,7 +65,6 @@ func test_rows_climb() -> void:
 		var hi: BossHitTierRow = pair[1]
 		assert_float(hi.shake_mult).is_greater(lo.shake_mult)
 		assert_float(hi.flinch_mult).is_greater(lo.flinch_mult)
-		assert_float(hi.drops_mult).is_greater(lo.drops_mult)
 		assert_float(hi.number_scale).is_greater(lo.number_scale)
 		assert_float(hi.heavy_trauma).is_greater_equal(lo.heavy_trauma)
 	assert_float(d.armor.shake_mult).is_greater(0.0)
@@ -73,17 +72,14 @@ func test_rows_climb() -> void:
 	assert_float(d.armor.number_scale).is_greater(0.0)
 	assert_float(d.armor.number_alpha).is_greater_equal(0.6)
 	assert_bool(d.armor.heavy_body).is_true()  # 결정타 소리는 그대로
-	assert_float(d.armor.drops_glance_deg).is_greater(0.0)  # 옆으로 비껴 나감
-	assert_float(d.stagger.drops_glance_deg).is_equal(0.0)  # 맞은 쪽 뒤로
-	# 12-23 메인 "낱장으로도 보이게": 평소는 가늘게 몇 점, 휘청부터 굵고 빠른 먹이 좁게 뿜음
-	assert_float(d.armor.drops_size).is_less(1.0)
-	assert_float(d.stagger.drops_size).is_between(1.0, 1.5)  # 덩어리는 작게 여러 개 (메인 12-23 "순신 머리를 덮음·시커멓다")
-	assert_float(d.stagger.drops_origin).is_greater_equal(0.6)  # 대장 몸 바깥쪽(영웅 반대쪽)에서 나온다
+	# 12-23 메인 "다 덩어리들·시커멓다": 세게 만든 먹 튐은 뺌 — 틀 대장 먹 튐은 단계와 상관없이 23의 원래 양·굵기·방향 (차이는 번쩍·숫자·멈칫·소리로)
+	for r: BossHitTierRow in [d.armor, d.stagger, d.groggy]:
+		assert_float(r.drops_mult).is_equal(1.0)
+		assert_float(r.drops_size).is_equal(1.0)
+		assert_float(r.drops_speed).is_equal(1.0)
+		assert_float(r.drops_glance_deg).is_equal(0.0)
+		assert_float(r.drops_origin).is_equal(0.0)
 	assert_vector(BossHitTier.drops_from(Vector2(0, 0), Vector2.UP, 40.0, 0.5)).is_equal_approx(Vector2(0, -10), Vector2(0.01, 0.01))
-	assert_float(d.stagger.drops_speed).is_greater(1.0)
-	assert_float(d.stagger.drops_spread).is_between(0.0, 0.6)
-	assert_float(d.stagger.drops_mult / d.armor.drops_mult).is_greater_equal(5.0)
-	assert_float(d.groggy.drops_size).is_greater(d.stagger.drops_size)
 	assert_bool(d.stagger.body and d.groggy.body).is_true()
 	assert_float(d.bounce.number_scale).is_equal(0.0)  # 무적: 숫자 없음
 	assert_float(d.bounce.flinch_mult).is_equal(0.0)
