@@ -29,7 +29,7 @@ void fragment() {
 	float edge = tile(p / 420.0 + seed * 2.3, 2.6, 2.2);  // 물 가장자리
 	float hair = tile(vec2(p.x / 1500.0 - t * 0.05, p.y / 170.0) + seed * 1.7, 0.0, 1.7);  // 띠를 따라 흐르는 붓결
 	float rough = (big - 0.5) * 90.0 + (edge - 0.5) * 50.0;
-	float yk = p.y / band;
+	float yk = min(abs(p.y) / band, 1.0);  // 띠 밖까지 휘면 옆으로 번진 물이 잘린다
 	float front = (len + 260.0) * clamp(t / sweep, 0.0, 1.0) - yk * yk * 130.0 + (hair - 0.5) * 150.0;  // 혀처럼 가운데가 앞선다
 	float age = max(t - p.x / len * sweep, 0.0);
 	float open = smoothstep(0.0, 1.0, clamp(age / spread, 0.0, 1.0));
