@@ -90,11 +90,13 @@ var look := Vector2.ZERO
 func _exit_tree() -> void:
 	if instance == self:
 		instance = null
+		HitSpread.clear()
 		GameTime.merge_gap_ms = 0  # 묶기는 이 연출과 함께 (시험·장면이 바뀌어도 남지 않게)
 		GameTime.merge_keep_s = 0.2
 
 
 func _process(delta: float) -> void:
+	HitSpread.flush(player)  # 이 틀에 맞은 적들의 먹 방울·입자 (여럿이면 가까운 넷만 지금)
 	trauma = maxf(trauma - shake_decay * delta, 0.0)
 	_kick = _kick * maxf(1.0 - feel.kick_return * delta, 0.0)
 	if _kick.length_squared() < 0.01:
@@ -205,8 +207,10 @@ func skill_trauma_for(slot: SkillCaster.Slot, hits: int) -> float:
 
 ## dir: 맞은 방향 (공격자 → 적). 먹물이 그쪽으로 튄다. style: 피해 숫자 모양 (EnemyHits.number_style),
 ## bonus: 반격·뒤치기 글자 (HitBonus 깃발).
+## who: 맞은 적 (있으면 먹 튐을 HitSpread가 나눔).
 ## number_at: 피해 숫자만 다른 자리에 (막는 적은 머리 위 방패 옆, GuardIcon.number_begin). 먹 튐·글자는 pos.
-static func enemy_hit(pos: Vector2, amount: int, dir: Vector2 = Vector2.ZERO, style: int = -1, bonus: int = 0, number_at: Vector2 = Vector2.INF) -> void:
+static func enemy_hit(pos: Vector2, amount: int, dir: Vector2 = Vector2.ZERO, style: int = -1, bonus: int = 0, number_at: Vector2 = Vector2.INF,
+		who: Enemy = null) -> void:
 	if amount > 0:
 		hit_serial += 1
 	if instance == null:
@@ -215,7 +219,7 @@ static func enemy_hit(pos: Vector2, amount: int, dir: Vector2 = Vector2.ZERO, st
 		instance.fx.add_number(pos if number_at == Vector2.INF else number_at, amount, style if style >= 0 else int(amount >= instance.feel.big_hit_damage))
 		ImpactFx.hit_label(instance, pos, bonus)
 	if instance.kill_fx:
-		instance.kill_fx.drops(pos, dir, instance.feel.drops_for(amount))
+		HitSpread.put(who, instance.kill_fx.drops.bind(pos, dir, instance.feel.drops_for(amount)))
 	instance._play_hit(amount)
 
 

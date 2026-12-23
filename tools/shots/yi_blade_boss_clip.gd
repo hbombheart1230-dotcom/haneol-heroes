@@ -3,7 +3,7 @@ extends SceneTree
 ## 프레임 → <출력 폴더>/f_000.png…, times.txt (두 칸에 한 칸 저장). 표시: s = 해룡참 시작, h = 피해.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/yi_blade_boss_clip.gd -- <출력 폴더> [secs=10] [slow=1.0]
 
-const CROP := Vector2i(560, 560)
+const CROP := Vector2i(480, 480)
 const TAP_GAP := 0.2
 
 
@@ -19,7 +19,7 @@ func _run() -> void:
 	var slow := float(a[2]) if a.size() > 2 else 1.0
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = "user://yi_blade_clip_none.cfg"
-	var main: Node = await ShotStage.open(self, &"manchuria_395", &"yi_sun_sin")
+	var main: Node = await ShotStage.open(self, &"noryang_1598", &"yi_sun_sin")
 	await _wait(3.2)
 	var hud := main.get_node_or_null("HUD") as CanvasLayer
 	if hud:
@@ -35,22 +35,25 @@ func _run() -> void:
 			continue
 		for i in int(pr[1]):
 			build.apply(u)
-	var spot := ShotStage.brazier_spot(main) + Vector2(-80, 160)
+	var spot := ShotStage.dark_spot(main, 700.0)  # 어두운 바닥: 그림이 묻히지 않게
 	ShotStage.move_hero(main, spot)
 	player.grant_invulnerability(999.0)
 	player.facing = Vector2.RIGHT
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	sp.active = false
-	var e := sp.spawn_at(load("res://data/enemies/waegun_elite.tres"), spot + Vector2(130, 0))
-	e.health.max = 9999999
-	e.health.current = 9999999
-	e.data = e.data.duplicate()
-	e.data.move_speed = 0.0
-	e.data.attack = null
 	var hurt := [0]
-	e.health.damaged.connect(func(_a: Variant, _b: Variant, _c: Variant, _d: Variant, _e: Variant, applied: int) -> void:
-		if applied > 0:
-			hurt[0] += 1)
+	for foe: Array in [[Vector2(150, 0), true], [Vector2(70, -200), false], [Vector2(200, 190), false]]:  # 큰 적 하나 + 졸병 둘, 떨어뜨려
+		var path := "res://data/enemies/waegun_elite.tres" if foe[1] else "res://data/enemies/waegun_soldier.tres"
+		var e := sp.spawn_at(load(path), spot + (foe[0] as Vector2))
+		e.health.max = 9999999
+		e.health.current = 9999999
+		e.data = e.data.duplicate()
+		e.data.move_speed = 0.0
+		e.data.attack = null
+		e.set_physics_process(false)  # 허수아비: 공격·예고·걷기 없음
+		e.health.damaged.connect(func(_a: Variant, _b: Variant, _c: Variant, _d: Variant, _e: Variant, applied: int) -> void:
+			if applied > 0:
+				hurt[0] += 1)
 	var casts := [0]
 	caster.skill_started.connect(func(slot: int, _d: SkillDef) -> void:
 		if slot == SkillCaster.Slot.TAP:
@@ -82,7 +85,7 @@ func _run() -> void:
 				tag += "h"
 				last_hurt = hurt[0]
 			var img := root.get_texture().get_image()
-			var center := Vector2i(player.get_global_transform_with_canvas().origin + Vector2(110, -40))
+			var center := Vector2i(player.get_global_transform_with_canvas().origin + Vector2(100, 0))
 			var r := Rect2i(center - CROP / 2, CROP).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 			shots.append(img.get_region(r))
 			lines.append("%d %s" % [int(clock[0] * 1000.0), tag])

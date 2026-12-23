@@ -44,10 +44,12 @@ static func begin(m: Node) -> bool:
 static func dress(m: Node, row: Dictionary, way: StringName) -> void:
 	if way == RushPath.HAND:
 		RushPath.by_hand(m, row)
-	elif RushPath.branch(m.build.hero, way):
+		return
+	if RushPath.branch(m.build.hero, way):
 		RushPath.grow(m.progress, m.build, row, way)
 	else:
 		grow(m.progress, m.build, row)
+	RushPath.wear_extra(m.progress, m.build, RushPath.extra_cards(m.progress, row), way)
 
 
 ## 싸움 전 한 화면: 아직 안 골랐으면 묻고(RushPathAsk), 고른 뒤 입는다.

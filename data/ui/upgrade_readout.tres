@@ -154,6 +154,7 @@ major_labels = {
 &"freeze_time": "멈춤 %s초",
 &"daze_expose": "맞은 적 받는 피해 +%s",
 &"echo_ratio": "다시 벰 ×%s",
+&"pop_ratio": "마지막 한 입 터짐 ×%s",
 &"air_extra_time": "띄운 시간 +%s초",
 &"expose_bonus": "멈춘 적 받는 피해 +%s",
 &"expose_steady": "느려진 적 받는 피해 +%s",

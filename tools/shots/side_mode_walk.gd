@@ -32,7 +32,7 @@ func _run() -> void:
 	await _wait(30)
 	await _playing(mode, "판이 열린다")
 	await _shot("walk_3_run", 60)
-	await _fall()
+	await _fall(true)  # 진짜로 맞아서: 까닭 줄이 있는 결과 화면
 	await _shot("walk_4_result", 20)
 	_check("결과 값이 있다 %s" % str(current_scene.hud.side_result.get("values", {})), not current_scene.hud.side_result.is_empty())
 	var id := current_scene.get_instance_id()
@@ -67,11 +67,15 @@ func _playing(mode: StringName, what: String) -> void:
 		SideMode.of(m) == mode and m.state.is_playing() and not m.waiting_pick and not paused)
 
 
-func _fall() -> void:
+func _fall(by_enemy: bool = false) -> void:
 	var m := current_scene
 	m.player.health.current = 1
-	m.player.health.damage(9999)
-	await _until(func() -> bool: return not m.state.is_playing() and not m.hud.result_hold and paused, 600)
+	if not by_enemy:
+		m.player.health.damage(9999)
+	await _until(func() -> bool:
+		if by_enemy and m.is_choosing():
+			_pick(m)
+		return not m.state.is_playing() and not m.hud.result_hold and paused, 3600)
 	for i in 60:  # 결과 화면이 누름을 받기까지 (restart_delay)
 		await process_frame
 

@@ -11,7 +11,16 @@ var final_cause: StringName = &""
 ## 마지막에 친 적 (맞은 기록 HitRecordLog용, 없으면 null — 장판·불길·우두머리 표시 등). 맞을 때 cur를 옮겨 둔다.
 var src: Object = null
 ## 지금 치고 있는 적: 적 공격·화살·몸통 닿기가 맞히기 바로 앞에 넣고 바로 뒤에 비운다 (동작에는 안 쓰임).
-static var cur: Object = null
+static var cur: Object = null:
+	set(v):
+		cur = v
+		_cur_frame = Engine.get_physics_frames()
+static var _cur_frame := -1
+
+
+## 바로 이번 타에 넣은 적만 (같은 물리 틱): 비우지 못하고 남은 옛 적이면 null (막기 획의 쪽, PlayerGuard).
+static func fresh() -> Object:
+	return MetaRef.valid(cur) if _cur_frame == Engine.get_physics_frames() else null
 
 
 func note(cause: StringName) -> void:

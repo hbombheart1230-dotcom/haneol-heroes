@@ -5,8 +5,8 @@ extends Node2D
 
 var _en: WeakRef
 var _tex: Texture2D
-var _size := 90.0
-var _tint := Color(1, 1, 1, 0.7)
+var _size := 130.0
+var _tint := Color(1, 1, 1, 0.9)
 var _life := 2.0
 var _t := 0.0
 
@@ -20,7 +20,7 @@ static func attach(ctx: SkillContext, en: Enemy, d: EarthCrackData, secs: float)
 	var n := DazeFootMark.new()
 	n._en = weakref(en)
 	n._tex = d.slam_tex
-	n._tint = Color(d.tint, 0.7)
+	n._tint = Color(d.tint, 0.9)
 	n._life = secs
 	n.z_as_relative = false
 	var f := Feedback.instance

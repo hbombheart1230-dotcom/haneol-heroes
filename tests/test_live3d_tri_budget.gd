@@ -1,12 +1,13 @@
 extends GdUnitTestSuite
 ## 실시간 3D 몸의 세모 상한 (S20 12-23: 정예 몸 하나가 19~38만이라 셋이 함께 서면 한 틀 60만, 필살 때 163~177ms 멈칫).
 ## 새 모델이 넘으면 tools/live3d/decimate_models.gd로 줄인다 (모습은 앞뒤 판으로 확인).
+## 무늬가 뭉개지면 색을 점으로 옮기지 말고 그림을 다시 굽는다: rebake_prep.gd → rebake_albedo.py.
 
 const MOST := 50000
 ## 사람과 말이 함께인 몸.
 const RIDER := {"fg_rider": 75000}
-## 아직 못 줄인 몸 (12-23): 색만 점으로 옮기니 얼굴·갑옷 무늬가 뭉개져 원래대로 돌렸다. 그림을 다시 구워 줄이면 여기서 뺀다.
-const WAITING := {"yodong_archer": 153000, "yodong_rider_horse": 377000, "mk_squirrel": 193000, "noryang_ninja": 90000, "noryang_ironclad": 71000, "tsushima_chief": 66000, "myeong_shadow": 54000}
+## 원래대로 둔 몸 (12-23): 줄이면 활 당길 때 활 안쪽 면에 어두운 줄이 남는다 (그림을 다시 구워도).
+const WAITING := {"yodong_archer": 153000}
 
 
 func test_every_live_body_is_within_budget() -> void:

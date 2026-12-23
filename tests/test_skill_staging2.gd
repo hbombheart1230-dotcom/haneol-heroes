@@ -233,11 +233,11 @@ func test_part_art_replaces_particle_shapes() -> void:
 	var d := SkillVfxData.new()
 	d.count = 4
 	p.burst(d, Vector2.ZERO)
-	assert_object(p._parts[0]["tex"]).is_null()
+	assert_object(p._parts[0].tex).is_null()
 	d.part_art = [_sheet(1, 1), _sheet(2, 1)] as Array[Texture2D]
 	p.burst(d, Vector2.ZERO)
-	assert_object(p._parts[4]["tex"]).is_same(d.part_art[0])
-	assert_object(p._parts[5]["tex"]).is_same(d.part_art[1])
+	assert_object(p._parts[4].tex).is_same(d.part_art[0])
+	assert_object(p._parts[5].tex).is_same(d.part_art[1])
 	await get_tree().process_frame
 	p.free()
 

@@ -52,6 +52,8 @@ var shot_manual: bool = false
 var aimless: bool = false  # 겨눈 적 없이 나가는 손 탭 한 발 (RangedShot.release)
 ## 연타 대상 고정 (HeroData.combo_lock): 1타가 맞힌 몹을 연타 동안 겨냥.
 var lock := ComboLock.new()
+var keep := AimKeep.new()  # 겨눈 적 붙잡기 (BasicAttackData.aim_keep)
+var mark: AimMark  # 맞는 적 발밑 표시
 ## 연타 흐름: 마지막으로 칼이 닿은 뒤 흐른 시간 (캔슬 구간), 이번 원거리 연타 번호와 손에 든 탄의 번호·동작.
 var _since_strike: float = INF
 var ranged_step: int = 0
@@ -106,6 +108,8 @@ func tick(delta: float, enemy_list: Array) -> void:
 		_stepin_left = -1.0
 		_release_data = null
 		return
+	keep.tick(self, delta, enemy_list)
+	AimMark.tick(self, delta, enemy_list)
 	if _stepin_left >= 0.0:
 		_stepin_left -= delta
 		if _stepin_left < 0.0 and not player.is_dashing() and player.hurt_time_left() <= 0.0:
@@ -132,12 +136,14 @@ func tick(delta: float, enemy_list: Array) -> void:
 	if dist <= d.melee_range and d.use_melee:
 		_hold = 0.0
 		if _melee_cd <= 0.0:
+			keep.commit(player, d, nearest)
 			_melee(from, to_nearest, enemy_list)
 	elif d.use_ranged and _ranged_cd <= 0.0:
 		if d.use_melee and dist <= d.melee_range * d.engage_mult and _hold < d.engage_hold_max:
 			_hold += delta  # 곧 붙는다: 원거리를 참고 칼을 기다린다
 			return
 		_hold = 0.0
+		keep.commit(player, d, nearest)
 		_fire(from, to_nearest.normalized(), to_nearest)
 
 
@@ -173,6 +179,7 @@ func manual_strike(step: int, ranged: bool, enemy_list: Array = []) -> void:
 	var nearest := RangedAim.target(self, list, stats().manual_aim_far)
 	if not ranged and player.hero:  # 연타 중이면 처음 때린 몹 (ComboLock)
 		nearest = lock.pick(player.hero.combo_lock, player, step, stats().melee_range * ComboSteps.at(stats().step_range_mults, step, 1.0), nearest)
+	keep.commit(player, stats(), nearest)
 	var to: Vector2 = nearest.global_position - from if nearest else player.facing
 	if nearest and not ranged:  # 지금 치고 있는 대상 (백스텝 기준)
 		player.strike_target = nearest

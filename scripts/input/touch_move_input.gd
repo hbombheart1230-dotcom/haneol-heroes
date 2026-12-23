@@ -5,9 +5,13 @@ extends RefCounted
 ## - 화면 어디든 처음 닿은 손가락 하나가 "이동 손가락"이 된다. 다른 터치 ID는 이동에 영향을 주지 않는다.
 ## - 이동 방향 = 터치 시작점(앵커) 기준 상대 벡터. 고정 조이스틱 UI 없음.
 ## - 플릭 = 짧은 시간 창 안의 빠른 이동. 드래그 도중 또는 손을 뗄 때 판정한다.
-## - 좌표 단위는 뷰포트 픽셀(720x1280 기준), 시간 단위는 초.
+## - 좌표 단위는 전화기 화면의 뷰포트 픽셀(720x1280, 11.1px/mm; 펼친 화면은 TouchUnit이 맞춘다), 시간 단위는 초.
 
 signal flicked(direction: Vector2)
+
+## TouchMoveData에서 이름 그대로 옮겨 오는 튕김 판정 값 (손맛 연구 12-23).
+const FLICK_VALUES: Array[StringName] = [&"walk_push_radius", &"onset_judge", &"onset_ratio", &"min_burst", &"sharp_rise", &"sharp_dist",
+	&"rise_window", &"late_run", &"bridge_time", &"bridge_radius", &"bridge_min_move"]
 
 ## 이 거리(px) 미만 드래그는 이동 0.
 var dead_zone: float = 12.0
@@ -19,6 +23,16 @@ var anchor_follow_radius: float = 140.0
 var curve_exponent: float = 1.0
 ## 최고 속도 거리 밖에 멈춰 있던 손가락은 쉬운 기준을 쓰지 않는다 (걷는 중 방향 전환이 내닫기로 새지 않게, F2).
 var rest_ignores_full_push: bool = false
+## 앵커에서 이만큼(px) 넘게 밀고 있으면 걷는 중으로 본다 (rest_ignores_full_push). 0이면 full_speed_radius.
+var walk_push_radius: float = 0.0
+## 튕기기 시작점(FlickOnset)부터 잰 빠르기도 본다: 걷다가 짧고 빠르게 튕기면 앞의 느린 끌기를 빼고, 멈췄다 튕기면 멈춰 있던 앞부분을 뺀다.
+## 끄면 예전 (창 0.1초 평균만).
+var onset_judge: bool = false
+var onset_ratio: float = 0.3
+## 시작점부터 잰 빠르기는 튕김이 이만큼(초) 이어진 뒤에만 믿는다 (두 이벤트의 튐으로 재지 않게).
+var min_burst: float = 0.03
+## 가파름을 재는 이어진 두 구간의 길이(초, 60프레임 두 장씩).
+var rise_window: float = 0.033
 ## 플릭 판정: 최근 flick_window 초 안의 이동 거리·속도. 손가락 상태에 따라 기준이 다르다
 ## (실기기 피드백: "처음 터치 후 튕기기는 잘 안 되고, 이동 중 방향 전환은 너무 쉽게 대시된다").
 var flick_window: float = 0.10
@@ -53,6 +67,21 @@ var retouch_min_speed: float = 600.0
 ## 손가락이 움직이는 동안 터치 이벤트 간격의 상한(초). 이보다 긴 공백은 "정지"로 본다.
 ## Android 터치 샘플링은 보통 60~240Hz(4~17ms).
 var max_event_gap: float = 0.05
+## 닿음 끊김 잇기 (필름 들뜸·얇은 닿음): 뗀 뒤 이 시간(초) 안에 손가락이 가던 자리 bridge_radius(px) 안을 다시 누르면 '튕김 거리·빠르기'만
+## 앞 손짓에서 이어 잰다. 누름 자체는 늘 새 누름이다: 톡·모으기·걷기 자리는 처음부터 (진짜 다시 누름이었어도 잃는 것이 없다).
+## 뗌은 늘 바로 처리한다 (기다리지 않음). 0이면 끔.
+var bridge_time: float = 0.0
+var bridge_radius: float = 40.0
+## 이은 닿음은 새로 이만큼(px, 톡의 흔들림 허용과 같음) 움직여야 튕김이 된다: 그 자리 톡이 앞 손짓의 거리로 내닫지 않게.
+var bridge_min_move: float = 14.0
+## 이번 누름이 앞 튕김을 이은 것인지, 이은 자리.
+var bridged := false
+var _bridge_from := Vector2.ZERO
+## 이 이벤트 앞 프레임의 길이(초, TouchController가 넣는다). Godot 안드로이드는 이벤트 시각을 주지 않아 우리가 재는 시각 = 프레임이 꺼낸 때:
+## 느린 프레임 하나에 끌기 여러 개가 하나로 합쳐져 온다. 그 공백은 멈춤이 아니다. 0 = 모름 (예전과 같음).
+var frame_gap: float = 0.0
+## 느린 프레임 안에서 뗀 손짓을 더 앞까지 보는 것은, 그 프레임 앞에 움직이던 시간이 이보다(초) 짧을 때만 (튕김은 짧다).
+var late_run: float = 0.07
 ## 한 손가락에서 연속 플릭 사이 최소 간격(초).
 var flick_cooldown: float = 0.12
 ## 플릭 직후 앵커를 손가락 위치로 재설정해 대시 후 이동이 튀지 않게 한다.
@@ -63,6 +92,12 @@ var flick_scale: float = 1.0
 ## move_flick_scale: 그 밖의 기준(이동 중·꺾어 잇기·다시 잡기·조준, 조준 바깥 거리)에 곱한다.
 ## 아주 민감은 멈춤만 더 낮추고 이쪽은 민감 그대로 둬서 걷다 꺾기·대시 뒤 다시 잡아 걷기가 대시로 새지 않게 한다.
 var move_flick_scale: float = 1.0
+## 천천히 밀기 가려내기 (멈췄다 튕기기 / 다시 잡아 튕기기): 이보다(px/초²) 완만하게 빨라졌으면 튕김이 아니라 밀기. 약하고 짧은 튕김도 밀기보다는 가파르다. 0이면 끔 (감도 표: 아주 민감만).
+var rest_rise: float = 0.0
+var regrip_rise: float = 0.0
+## 걷다가 튕기기: 이보다 가파르게(px/초²) 빨라졌으면 짧아도(sharp_dist px) 내닫기. 방향 전환은 길어도 완만하고 튕김은 짧아도 가파르다. 0이면 끔.
+var sharp_rise: float = 0.0
+var sharp_dist: float = 60.0
 
 var _move_index: int = -1
 var _anchor: Vector2 = Vector2.ZERO
@@ -80,8 +115,14 @@ var _last_flick_dir: Vector2 = Vector2.ZERO
 var _full_since: float = INF
 var _full_push_time: float = -INF
 var _was_full := false
-## 최근 샘플 [time, position] 목록 (flick_window 동안만 유지).
+## 마지막 뗌 때의 손짓 (bridge_time 안에 다시 누르면 되살린다).
+var _lift: Dictionary = {}
+## 마지막으로 튕김을 보지 않고 자리만 따라간 시각 (모으며 조준).
+var _aimed_at := -INF
+## 최근 샘플 [time, position, 앞 샘플과의 간격이 이 안이면 계속 움직이던 중] 목록 (판정에 쓰는 동안만 유지).
 var _samples: Array = []
+## 마지막 튕김 바로 앞 상태 (undo_flick이 되돌린다).
+var _before_flick: Dictionary = {}
 
 
 func is_active() -> bool:
@@ -121,36 +162,56 @@ func apply(d: TouchMoveData) -> void:
 	curve_exponent = d.curve_exponent
 	anchor_follow_radius = d.anchor_follow_radius
 	rest_ignores_full_push = d.rest_ignores_full_push
+	for k: StringName in FLICK_VALUES:
+		set(k, d.get(k))
 
 
 ## 반환: 이 터치가 이동 손가락으로 채택됐으면 true.
 func touch_down(index: int, pos: Vector2, time: float) -> bool:
 	if _move_index != -1:
 		return false
-	_stroke_flick_time = -INF
+	var before := _bridge(pos, time)
+	bridged = not before.is_empty()
+	_bridge_from = pos
+	_stroke_flick_time = before.get("stroke", -INF)
 	_full_push_time = -INF
 	_full_since = INF
 	_was_full = false
+	_aimed_at = -INF
 	_retouch_chain = time - _last_flick_time <= retouch_chain_window
 	_move_index = index
 	_anchor = pos
 	_current = pos
-	_samples.clear()
+	_samples = before.get("samples", [])
 	_push_sample(time, pos)
 	return true
 
 
 ## 반환: 플릭이 발생하면 방향(단위벡터), 아니면 Vector2.ZERO. aiming: 기술을 모으며 조준 중 (charge_min_* 기준).
-func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false) -> Vector2:
+## judge = false: 자리만 따라가고 튕김은 보지 않는다 (손짓으로 모으는 중 = 떼기 전까지 조준만). 그동안의 빠른 끌기가 다음 내닫기 기준을
+## 낮추거나 앵커를 손가락으로 옮겨 조준 방향이 뒤집히지 않게. 모으기가 풀린 직후(판정 두 구간)는 이동 중 기준으로 잰다.
+func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false, judge: bool = true) -> Vector2:
 	if index != _move_index:
 		return Vector2.ZERO
 	_current = pos
+	if not judge:
+		_aimed_at = time
+		_samples.clear()  # 조준한(또는 M1로 모으기를 푼) 움직임은 여기서 끝: 이어지는 끌기·뗌이 같은 거리로 내닫지 않게
+		_push_sample(time, pos)
+		var off := _current - _anchor
+		if off.length() > anchor_follow_radius:
+			_anchor = _current - off.normalized() * anchor_follow_radius
+		return Vector2.ZERO
 	_push_sample(time, pos)
 	var held := _anchor  # 따라붙기 전 앵커 (바깥으로 멀어졌는지 재는 기준)
 	var offset := _current - _anchor
 	var prev_t := float(_samples[_samples.size() - 2][0])
-	var full := (_samples[_samples.size() - 2][1] as Vector2).distance_to(_anchor) >= full_speed_radius
-	if full:
+	var full := (_samples[_samples.size() - 2][1] as Vector2).distance_to(_anchor) >= (walk_push_radius if walk_push_radius > 0.0 else full_speed_radius)
+	if full and walk_push_radius > 0.0:
+		if not _was_full and time - _full_push_time > flick_window * 2.0:  # 방향을 틀며 가운데를 지나는 동안은 걷기가 이어진다
+			_full_since = prev_t
+		_full_push_time = time  # 멈춘 손가락은 이벤트가 없다: 직전 자리에 지금까지 있었다
+	elif full:
 		if not _was_full:  # 안쪽에 있다가 다시 밀기 시작 (가운데로 돌아와 멈췄다가 튕김 = 새로 셈). 가만히 누르고 있는 동안은 이벤트가 없어도 이어진다
 			_full_since = prev_t
 		_full_push_time = prev_t  # 마지막으로 밀던 시각: 방향을 틀며 앵커 안쪽을 지나는 동안(두 구간 안)도 걷는 중으로 본다.
@@ -159,6 +220,8 @@ func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false) -> 
 	if offset.length() > anchor_follow_radius:
 		_anchor = _current - offset.normalized() * anchor_follow_radius
 	var dir := _detect_flick(time, false, aiming, held)
+	if dir != Vector2.ZERO:
+		_before_flick.merge({"anchor": _anchor, "samples": _samples.duplicate(), "since": _full_since, "push": _full_push_time, "full": _was_full})
 	if dir != Vector2.ZERO and reanchor_after_flick:
 		_anchor = _current
 		_full_since = INF  # 내닫은 뒤엔 걷던 기억도 새로
@@ -170,39 +233,85 @@ func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false) -> 
 
 
 ## 반환: 손을 떼는 순간의 플릭 방향 또는 Vector2.ZERO. 이동은 멈춘다.
-func touch_up(index: int, pos: Vector2, time: float) -> Vector2:
+func touch_up(index: int, pos: Vector2, time: float, judge: bool = true) -> Vector2:
 	if index != _move_index:
 		return Vector2.ZERO
 	_current = pos
 	_push_sample(time, pos)
-	var dir := _detect_flick(time, true)
+	var dir := _detect_flick(time, true) if judge else Vector2.ZERO
+	var lift := {} if not judge or bridge_time <= 0.0 else {"time": time, "pos": pos, "vel": TouchTrail.velocity(_samples),
+		"samples": _samples.duplicate() if dir == Vector2.ZERO else _samples.slice(-1), "stroke": _stroke_flick_time}
 	reset()
+	_lift = lift
 	return dir
+
+
+## 방금 뗀 손짓을 잇는 누름이면 그 손짓, 아니면 빈 것.
+func _bridge(pos: Vector2, time: float) -> Dictionary:
+	var l := _lift
+	_lift = {}
+	var gap := time - float(l.get("time", -INF))
+	if gap > bridge_time or gap + frame_gap > bridge_time + 0.018:  # 느린 프레임에선 진짜 틈이 더 길 수 있다
+		return {}
+	var from: Vector2 = l["pos"]
+	var ahead: Vector2 = from + (l["vel"] as Vector2) * bridge_time * 1.5
+	return l if pos.distance_to(Geometry2D.get_closest_point_to_segment(pos, from, ahead)) <= bridge_radius else {}
+
+
+## 방금 튕김이 내닫기로 이어지지 않았다 (충전 없음 등): 없던 일로 한다. 연속·다시 잡기의 쉬운 기준이 열리지 않고,
+## 앵커도 그대로라 손가락을 민 쪽으로 걷는다. 같은 손가락의 튕김 사이 간격(flick_cooldown)만 남긴다 (한 튕김이 매 이벤트 다시 부탁하지 않게).
+func undo_flick() -> void:
+	if _before_flick.is_empty():
+		return
+	_last_flick_time = _before_flick["time"]
+	_last_flick_dir = _before_flick["dir"]
+	_retouch_chain = _before_flick["retouch"]
+	if is_active() and _before_flick.has("anchor"):
+		_anchor = _before_flick["anchor"]
+		_samples = _before_flick["samples"]
+		_full_since = _before_flick["since"]
+		_full_push_time = _before_flick["push"]
+		_was_full = _before_flick["full"]
+	_before_flick = {}
 
 
 ## 앱 포커스 상실 등으로 터치가 취소될 때.
 func reset() -> void:
 	_move_index = -1
-	_samples.clear()
+	_lift = {}
+	_samples = []
 	_anchor = Vector2.ZERO
 	_current = Vector2.ZERO
+
+
+## 추정점 at 앞 flick_window초 동안 손가락이 지나간 빠르기 (px/초).
+func _speed_before(at: Array) -> float:
+	var prev := TouchTrail.point_at(_samples, float(at[0]) - flick_window)
+	var dt := float(at[0]) - float(prev[0])
+	return TouchTrail.path_length(_samples, prev, at) / dt if dt > 0.0 else 0.0
 
 
 ## 판정 구간 2개(현재 + 직전) 분량의 샘플과, 그 이전 기준점 1개를 남긴다.
 ## 터치 이벤트는 손가락이 움직일 때만 오므로, 정지 후 첫 이동 이벤트도 기준점과 비교할 수 있어야 한다.
 func _push_sample(time: float, pos: Vector2) -> void:
-	_samples.append([time, pos])
-	while _samples.size() >= 2 and float(_samples[1][0]) <= time - flick_window * 2.0:
+	_samples.append([time, pos, maxf(max_event_gap, frame_gap + 0.02 if frame_gap > 0.0 else 0.0)])
+	while _samples.size() >= 2 and float(_samples[1][0]) <= time - flick_window * 2.0 - frame_gap:
 		_samples.pop_front()
 
 
 func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, held := Vector2.ZERO) -> Vector2:
 	if time - _stroke_flick_time < flick_cooldown:
 		return Vector2.ZERO
-	if _samples.size() < 2:
+	if _samples.size() < 2 or (bridged and _current.distance_to(_bridge_from) < bridge_min_move):
 		return Vector2.ZERO
-	var base := _point_at(time - flick_window)
+	# 느린 프레임 안에서 튕기고 뗐다: 손은 이미 멎어 창 끝이 비었으니 그만큼 앞까지 본다.
+	var late := frame_gap if releasing and frame_gap > max_event_gap else 0.0
+	if late > 0.0 and FlickOnset.run_before_gap(_samples, max_event_gap, rest_speed) > late_run:
+		late = 0.0  # 느린 프레임 앞부터 오래 밀고 있었다: 튕김이 아니라 밀던 손가락
+	var base := TouchTrail.point_at(_samples, time - flick_window - late)
 	var dt := time - float(base[0])
+	if late > 0.0:
+		dt = minf(dt, flick_window)
 	if dt <= 0.0:
 		return Vector2.ZERO
 	var delta: Vector2 = _current - (base[1] as Vector2)
@@ -211,9 +320,7 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 		return Vector2.ZERO
 	var speed := dist / dt
 	# 직전 구간 속도 (실제 이동 경로 길이 기준: 방향을 꺾어도 작아지지 않음).
-	var prev := _point_at(float(base[0]) - flick_window)
-	var prev_dt := float(base[0]) - float(prev[0])
-	var prev_speed := _path_length(prev, base) / prev_dt if prev_dt > 0.0 else 0.0
+	var prev_speed := _speed_before(base)
 	var turned := time - _last_flick_time <= chain_window and (delta / dist).dot(_last_flick_dir) < chain_max_dot
 	var retouch := _retouch_chain and time - _last_flick_time <= retouch_chain_window + 0.3
 	var chained := (turned or retouch) and not aiming
@@ -221,7 +328,17 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	# 이번 튕김 안에서 처음 최고 속도 거리를 넘은 것(멈춰 있다가 바로 튕김)은 걷기가 아니다: 판정 두 구간보다 먼저부터 밀고 있었어야.
 	var walking := rest_ignores_full_push and time - _full_push_time <= flick_window * 2.0
 	walking = walking and _full_since <= time - flick_window * 2.0
+	walking = walking or time - _aimed_at <= flick_window * 2.0
 	var easy := ((prev_speed < rest_speed and not walking) or chained) and not aiming
+	if onset_judge and not easy:  # 걷다가 짧고 빠르게 튕김: 앞의 느린 끌기를 뺀 빠르기
+		var start := TouchTrail.point_at(_samples, FlickOnset.find(_samples, delta / dist, time, flick_window, onset_ratio, rest_speed))
+		var burst: Vector2 = _current - (start[1] as Vector2)
+		var burst_dt := time - float(start[0])
+		if burst_dt >= min_burst and burst.length() / burst_dt > speed:
+			delta = burst
+			dist = burst.length()
+			speed = dist / burst_dt
+			prev_speed = _speed_before(start)
 	var need_dist := rest_min_distance if easy else move_min_distance
 	var need_speed := rest_min_speed if easy else move_min_speed
 	if aiming:  # 급가속 조건도 함께 (아래 not easy): 조준을 돌리던 속도에서 확 빨라져야 내닫기
@@ -236,12 +353,23 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	var scale := flick_scale if easy and not chained else move_flick_scale  # 멈췄다 튕기기만 flick_scale (easy는 조준 중 아님)
 	need_dist *= scale
 	need_speed *= scale
+	var gentle := false
+	if easy and not aiming:
+		var rise := rest_rise if not chained else (regrip_rise if retouch else 0.0)
+		gentle = rise > 0.0 and not TouchTrail.has_gap(_samples, max_event_gap + 0.02) \
+				and TouchTrail.peak_rise(_samples, time, flick_window * 1.5, rise_window) < rise
+	elif sharp_rise > 0.0 and not aiming and time - _aimed_at > flick_window * 2.0 \
+			and dist >= sharp_dist and TouchTrail.peak_rise(_samples, time, flick_window, rise_window) >= sharp_rise:
+		need_dist = sharp_dist
+		need_speed = 0.0
 	var check := {"dist": dist, "speed": speed, "need": need_speed, "prev": prev_speed, "result": ""}
 	var reason := ""
 	if dist < need_dist:
 		reason = "거리 부족"
 	elif speed < need_speed:
 		reason = "속도 부족"
+	elif gentle:
+		reason = "천천히 밀기"
 	elif not easy and flick_burst_ratio > 0.0 and speed < prev_speed * flick_burst_ratio:
 		reason = "급가속 부족"
 	elif aiming and _current.distance_to(held) - (base[1] as Vector2).distance_to(held) < charge_min_outward * move_flick_scale:
@@ -251,6 +379,7 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 			check["result"] = reason + ("" if easy else " (이동 중)")
 			last_check = check
 		return Vector2.ZERO
+	_before_flick = {"time": _last_flick_time, "dir": _last_flick_dir, "retouch": _retouch_chain}
 	_last_flick_time = time
 	_stroke_flick_time = time
 	_retouch_chain = false
@@ -260,41 +389,3 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	last_check = check
 	flicked.emit(dir)
 	return dir
-
-
-## 시각 t의 손가락 [시간, 위치]를 샘플에서 추정한다. (시간은 추정에 쓴 유효 시각)
-## - t가 첫 샘플보다 이르면 첫 샘플 그대로.
-## - t 전후 샘플 간격이 max_event_gap 이하이면 손가락이 계속 움직이던 중이므로 선형 보간
-##   (연속 이동의 속도를 부풀리지 않음).
-## - 간격이 그보다 크면 그 사이에 이벤트가 없었다 = 손가락이 정지해 있었다.
-##   다음 샘플 직전 max_event_gap 동안만 움직였다고 본다 (정지 후 첫 플릭을 놓치지 않음).
-func _point_at(t: float) -> Array:
-	var first: Array = _samples[0]
-	if t <= float(first[0]):
-		return first
-	for i in range(_samples.size() - 2, -1, -1):
-		var s0: Array = _samples[i]
-		var t0 := float(s0[0])
-		if t0 > t:
-			continue
-		var s1: Array = _samples[i + 1]
-		var t1 := float(s1[0])
-		if t1 - t0 <= max_event_gap:
-			var w := clampf((t - t0) / maxf(t1 - t0, 0.000001), 0.0, 1.0)
-			return [t, (s0[1] as Vector2).lerp(s1[1] as Vector2, w)]
-		return [maxf(t, t1 - max_event_gap), s0[1]]
-	return _samples[_samples.size() - 1]
-
-
-## 두 추정점 [시간, 위치] 사이 손가락이 실제로 지나간 경로 길이.
-func _path_length(from: Array, to: Array) -> float:
-	var t0 := float(from[0])
-	var t1 := float(to[0])
-	var last: Vector2 = from[1]
-	var total := 0.0
-	for smp in _samples:
-		var t := float(smp[0])
-		if t > t0 and t < t1:
-			total += last.distance_to(smp[1] as Vector2)
-			last = smp[1]
-	return total + last.distance_to(to[1] as Vector2)

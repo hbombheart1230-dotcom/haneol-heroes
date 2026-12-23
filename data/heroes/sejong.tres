@@ -69,6 +69,7 @@ ranged_range = 600.0
 manual_aim_far = 1100.0
 aim_on_screen_margin = 40.0
 aim_back_penalty = 1.5
+aim_keep = 2
 throw_face_time = 0.3
 skill_face_time = 0.3
 face_turn_speed = 900.0
