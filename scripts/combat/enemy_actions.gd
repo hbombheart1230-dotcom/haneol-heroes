@@ -16,6 +16,9 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	elif d.kind == EnemyAttackData.Kind.CHARGE:
 		var extra := (d.miss_overshoot if r != EnemyAttack.Result.HIT else 0.0) + d.slide_px  # 끝에서 늘 미끄러짐 (경복궁 추장)
 		var end := e.attack.charge_end() + e.attack.aim_dir * extra
+		if PilsalShapeFx.took(e) and e.has_meta(PilsalShapeFx.RIDE):  # 말 떼와 함께 띠를 따라 (갈로한 필살)
+			end = e.get_meta(PilsalShapeFx.RIDE)
+			e.remove_meta(PilsalShapeFx.RIDE)
 		var stop := charge_stop(e, end) if e.data and e.data.boss_feel else end
 		e.attack.last_charge_clipped = stop.distance_to(end) > 1.0  # 벽에 막혔으면 이어 달리는 돌진은 꺾임 제한 없이 다시 겨눈다
 		MountStride.note_charge(e, stop, d.charge_time)  # 기마 다리 재생을 돌진 빠르기에 맞추려고 (그림만)

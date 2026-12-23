@@ -95,13 +95,18 @@ extends Resource
 ## 답(셈 포함)을 못 하면 마지막 칼이 반드시 맞는다 (12-17 사용자 "필살기가 발동되면 무조건 맞는다"). 답 자료가 있으면 늘 켜짐.
 @export var pilsal_must_hit: bool = false
 ## 반드시 맞는 타의 범위 (PilsalRange, 12-17 사용자 "범위 밖으로 내닫기로 뛰쳐나가면 살려는 드릴게"): 0 없음 (어디서든 맞음) ·
-## 1 원 · 2 돌진 띠 · 3 쓸기 띠 · 4 반쪽 · 5 엇갈린 두 줄 (12-23 PilsalShape, exit = 반 너비). 굳을 때 영웅에서 가장 가까운 끝까지 exit px, 치기 lock초 전에 굳음.
+## 1 원 · 2 돌진 띠 · 3 쓸기 띠 · 4 반쪽 · 5 엇갈린 두 줄 (12-23 PilsalShape, exit = 반 너비) · 6 가로지르는 띠 · 7 한 자리만 삶 · 8 등 뒤만 삶 (7·8은 대장이 범위에 맞춰 뛰어 앉음). 굳을 때 영웅에서 가장 가까운 끝까지 exit px, 치기 lock초 전에 굳음.
 @export var pilsal_range_kind: int = 0
 ## 280 → 200 (사용자 23 "필살 피하기가 잘 안 먹히는 듯"): 내닫기 한 번이 실제로 가는 거리는 순신 311 · 사임당 287 · 세종 263 · 광개토 233
 ## (끝 미끄러짐까지) — 280이면 세종·광개토는 내닫기만으로 못 나갔다. 새 모양도 광개토 233에서 30도 빗나감(202)을 보고 정한다.
 @export var pilsal_range_exit: float = 200.0
 @export var pilsal_range_lock: float = 0.8
-## 새 모양 (4·5)의 바라는 쪽 (도, 화면 기준: 0 오른쪽·90 아래). 반쪽 = 살 곳 쪽, 두 줄 = 첫 줄의 방향. 막히면 다른 쪽.
+## 살 곳의 크기: 7 = 반지름 (px), 8 = 등 뒤 반각 (도).
+@export var pilsal_range_size: float = 0.0
+## 7·8: 굳기 전 이만큼(초) 동안 뛰어 굳는 순간 내려앉는다 · 뛰는 높이 (px).
+@export var pilsal_hop_time: float = 0.55
+@export var pilsal_hop_px: float = 240.0
+## 새 모양 (4~8)의 바라는 쪽 (도, 화면 기준: 0 오른쪽·90 아래). 반쪽 = 살 곳 쪽, 두 줄 = 첫 줄의 방향, 띠 = 달리는 방향, 7·8 = 내려앉는 쪽 (비면 지금 대장 쪽). 막히면 다른 쪽.
 @export var pilsal_range_prefer: PackedFloat32Array = PackedFloat32Array([90.0, -90.0])
 ## 새 모양의 치는 획 (PilsalShapeFx): 큰 붓 획 하나가 길을 따라 그어지고 머물다 마른다. 비면 획 없음.
 @export var pilsal_blow_stroke: ElementStrokeData

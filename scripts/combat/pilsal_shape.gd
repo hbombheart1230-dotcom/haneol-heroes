@@ -3,6 +3,9 @@ extends RefCounted
 ## 필살 마지막 타의 새 모양 (12-23 사용자 "필살기도 다 똑같네 대장들, 원형 피하기"): 순수 계산 한 곳.
 ## 판정(PilsalRange.hits) · 예고 그림(PilsalRangeView) · 치는 획(PilsalShapeFx)이 모두 zones()의 같은 다각형을 쓴다 — 그림과 판정이 어긋나지 않게.
 ##   HALF  반쪽: 가운데에서 dir 쪽 exit px에 그은 줄 뒤가 모두 위험. dir 쪽으로만 산다.
+##   LANE  가로지르는 띠: dir을 따라 반 너비 exit. 양옆으로 산다 (갈로한 말 떼).
+##   POCKET 한 자리만 빼고 온 곳: dir 쪽에 반지름 size인 살 곳 하나 (끝까지 exit). 대장이 그 한가운데로 뛰어 앉는다 (오이당).
+##   FAN   대장이 dir 쪽 코앞에 뛰어내려 등 뒤만 빼고 모두: 꼭짓점이 exit 앞, 반각 size(도)만 산다 (소다).
 ##   CROSS 엇갈린 두 줄: dir과 그 직각으로 반 너비 exit인 두 줄. 네 틈이 산다 (가장 가까운 살 곳 = exit × √2).
 ## 살 곳까지는 걸어서 못 나가고 (반응 0.35초 뒤 가장 빠른 순신 177px) 내닫기 한 번이면, 그 뒤 안 걸어도 나가게 (가장 짧은 광개토 233px) 180~200에 둔다.
 ## 반쪽은 30도까지 빗나가도, 엇갈린 두 줄은 틈이 좁아 내닫기만으로는 8도, 이어 걸으면 20도까지 빗나가도 산다.
@@ -10,6 +13,8 @@ extends RefCounted
 ## 다각형 반 길이 (판정: 전장보다 넉넉히) · 그림용 (화면보다 넉넉히).
 const FAR := 4000.0
 const VIEW := 1200.0
+## 소다: 꼭짓점에서 영웅 쪽으로 이만큼 앞에 선다 (꼭짓점은 등 뒤).
+const FAN_STAND := 65.0
 ## 살 곳 줄을 넘어 이만큼 더 갈 수 있어야 트인 쪽.
 const PAST := 40.0
 const STEP := 20.0
@@ -18,16 +23,73 @@ const TURN := 15.0
 
 ## 이 파일이 셈하는 모양인가 (원·띠는 예전 PilsalRange 그대로).
 static func made(kind: int) -> bool:
-	return kind == PilsalRange.Kind.HALF or kind == PilsalRange.Kind.CROSS
+	return kind >= PilsalRange.Kind.HALF
+
+
+## 대장이 범위에 맞춰 뛰어 앉는 모양인가: 옮겨 서는 것이 곧 예고다 (PilsalHop).
+static func hops(kind: int) -> bool:
+	return kind == PilsalRange.Kind.POCKET or kind == PilsalRange.Kind.FAN
+
+
+## 뛰어 앉을 자리 (범위 가운데에서).
+static func stand(kind: int, dir: Vector2, exit: float, size: float) -> Vector2:
+	return dir * (exit + size if kind == PilsalRange.Kind.POCKET else exit - FAN_STAND)
 
 
 ## 위험한 다각형들. far = 반 길이.
-static func zones(kind: int, c: Vector2, dir: Vector2, exit: float, far: float = FAR) -> Array[PackedVector2Array]:
+static func zones(kind: int, c: Vector2, dir: Vector2, exit: float, far: float = FAR, size: float = 0.0) -> Array[PackedVector2Array]:
 	match kind:
 		PilsalRange.Kind.HALF:
 			return [_quad(c + dir * (exit - far) * 0.5, dir, (exit + far) * 0.5, far)]
 		PilsalRange.Kind.CROSS:
 			return [_quad(c, dir, far, exit), _quad(c, dir.orthogonal(), far, exit)]
+		PilsalRange.Kind.LANE:
+			return [_quad(c, dir, far, exit)]
+		PilsalRange.Kind.POCKET:  # 바깥 원과 살 곳 원을 틈 없는 다리로 이은 한 다각형
+			var hole := arc(c + dir * (exit + size), dir, PI, size)
+			hole.reverse()
+			var out := arc(c + dir * (exit + size), dir, PI, far)
+			out.append_array(hole)
+			return [out]
+		PilsalRange.Kind.FAN:
+			var tip := c + dir * exit
+			var pie := PackedVector2Array([tip])
+			pie.append_array(arc(tip, -dir, PI - deg_to_rad(size), far))
+			return [pie]
+	return []
+
+
+## 호: 가운데 at, 바라보는 쪽 dir에서 양쪽으로 half(rad), 반지름 r.
+static func arc(at: Vector2, dir: Vector2, half: float, r: float, n: int = 36) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in n + 1:
+		pts.append(at + dir.rotated(lerpf(-half, half, float(i) / n)) * r)
+	return pts
+
+
+## 예고 테를 그을 줄들 (살 곳과 맞닿은 데만 — 화면 밖 끝은 뺀다).
+static func edges(kind: int, c: Vector2, dir: Vector2, exit: float, size: float = 0.0) -> Array[PackedVector2Array]:
+	match kind:
+		PilsalRange.Kind.HALF:
+			var o := dir.orthogonal() * VIEW
+			return [PackedVector2Array([c + dir * exit - o, c + dir * exit + o])]
+		PilsalRange.Kind.LANE:
+			var o := dir.orthogonal() * exit
+			return [PackedVector2Array([c + o - dir * VIEW, c + o + dir * VIEW]), PackedVector2Array([c - o - dir * VIEW, c - o + dir * VIEW])]
+		PilsalRange.Kind.CROSS:
+			var out: Array[PackedVector2Array] = []
+			for i in 4:  # 틈마다 ㄱ자 하나
+				var a := dir.rotated(PI * 0.5 * i)
+				var b := a.orthogonal() * -1.0
+				var v := c + (a + b) * exit
+				out.append(PackedVector2Array([v + a * VIEW, v, v + b * VIEW]))
+			return out
+		PilsalRange.Kind.POCKET:
+			return [arc(c + dir * (exit + size), dir, PI, size)]
+		PilsalRange.Kind.FAN:
+			var tip := c + dir * exit
+			var h := deg_to_rad(size)
+			return [PackedVector2Array([tip + dir.rotated(-h) * VIEW, tip, tip + dir.rotated(h) * VIEW])]
 	return []
 
 
@@ -37,8 +99,8 @@ static func _quad(c: Vector2, along: Vector2, half_len: float, half_width: float
 	return PackedVector2Array([c - a - b, c + a - b, c + a + b, c - a + b])
 
 
-static func inside(kind: int, c: Vector2, dir: Vector2, exit: float, p: Vector2) -> bool:
-	for z in zones(kind, c, dir, exit):
+static func inside(kind: int, c: Vector2, dir: Vector2, exit: float, p: Vector2, size: float = 0.0) -> bool:
+	for z in zones(kind, c, dir, exit, FAR, size):
 		if Geometry2D.is_point_in_polygon(p, z):
 			return true
 	return false
@@ -47,8 +109,10 @@ static func inside(kind: int, c: Vector2, dir: Vector2, exit: float, p: Vector2)
 ## 가운데에서 살 곳 끝까지의 벡터들 (가장 가까운 길).
 static func outs(kind: int, dir: Vector2, exit: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
-	if kind == PilsalRange.Kind.HALF:
+	if kind == PilsalRange.Kind.HALF or hops(kind):
 		out.append(dir * exit)
+	elif kind == PilsalRange.Kind.LANE:
+		out.append_array([dir.orthogonal() * exit, dir.orthogonal() * -exit])
 	elif kind == PilsalRange.Kind.CROSS:
 		for i in 4:
 			out.append(dir.rotated(PI * 0.25 + PI * 0.5 * i) * exit * sqrt(2.0))
@@ -70,19 +134,21 @@ static func free_len(from: Vector2, dir: Vector2, want: float, s: PilsalPushPlan
 
 
 ## 어디에 놓을까: {dir, exit, outs}. now = 지금 놓인 쪽 (아직 트여 있으면 그대로 — 예고가 이리저리 뒤집히지 않게, ZERO = 처음).
-## prefer = 바라는 쪽 (도, 화면 기준). HALF는 그 가운데 대장에게서 먼 쪽 먼저, 다 막혔으면 둘레를 훑는다.
+## prefer = 바라는 쪽 (도, 화면 기준, 비면 영웅에서 대장 쪽). HALF는 그 가운데 대장에게서 먼 쪽 먼저, 다 막혔으면 둘레를 훑는다.
 ## 어디로도 exit까지 못 가면 (아주 좁은 곳) 갈 수 있는 만큼으로 줄인다: 살 곳은 늘 있다.
-static func place(kind: int, hero: Vector2, boss: Vector2, prefer: PackedFloat32Array, exit: float, now: Vector2, s: PilsalPushPlan.Space) -> Dictionary:
+static func place(kind: int, hero: Vector2, boss: Vector2, prefer: PackedFloat32Array, exit: float, now: Vector2, s: PilsalPushPlan.Space, size: float = 0.0) -> Dictionary:
 	var dirs: Array[Vector2] = []
 	if now != Vector2.ZERO:
 		dirs.append(now)
 	var liked: Array[Vector2] = []
 	for deg in prefer:
 		liked.append(Vector2.from_angle(deg_to_rad(deg)))
+	if liked.is_empty():
+		liked.append((boss - hero).normalized() if boss.distance_to(hero) > 1.0 else Vector2.UP)
 	if kind == PilsalRange.Kind.HALF:
 		liked.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.dot(hero - boss) > b.dot(hero - boss) + 0.01)
 	dirs.append_array(liked)
-	var first := liked[0] if not liked.is_empty() else Vector2.UP
+	var first := liked[0]
 	for i in int(360.0 / TURN):
 		dirs.append(first.rotated(deg_to_rad(TURN * (ceili(i * 0.5) * (1 if i % 2 == 1 else -1)))))
 	var best := {}
@@ -96,7 +162,7 @@ static func place(kind: int, hero: Vector2, boss: Vector2, prefer: PackedFloat32
 			most = maxf(most, free)
 			if free >= o.length() + PAST - 0.5:
 				open.append(o)
-		if not open.is_empty():
+		if not open.is_empty() and (not hops(kind) or WalkArea.contains(s.area, hero + stand(kind, d, exit, size))):
 			return {"dir": d, "exit": exit, "outs": open}
 		if most > room:
 			room = most

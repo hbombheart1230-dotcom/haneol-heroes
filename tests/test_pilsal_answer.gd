@@ -83,7 +83,7 @@ func test_oidang_lob_frame() -> void:
 	var f := (load("res://data/enemies/cc_frog.tres") as EnemyData).boss_feel.frame
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
-	assert_int(f.pilsal_range_kind).is_equal(PilsalRange.Kind.CIRCLE)
+	assert_int(f.pilsal_range_kind).is_equal(PilsalRange.Kind.POCKET)  # 12-23: 개구리 곁만 산다
 	var d := f.pilsal_answer
 	assert_int(d.kind).is_equal(PilsalAnswerData.Kind.LOB)
 	assert_object(d.lob_art).is_not_null()

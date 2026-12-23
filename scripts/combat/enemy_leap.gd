@@ -89,6 +89,8 @@ static func can_start(d: EnemyAttackData) -> bool:
 
 ## 뛰기 몸이 떠 있는 높이(px, EnemySprite가 그림을 올린다): 따라가는 동안 jump_rise 몫에 꼭대기까지 오르고, 끝 멈춤(leap_lock) 동안 떨어진다.
 static func lift(e: Enemy) -> float:
+	if e and e.has_meta(PilsalHop.LIFT):
+		return float(e.get_meta(PilsalHop.LIFT))
 	var s := of(e)
 	var a := e.attack if e else null
 	if s == null or s.style != EnemyAttackData.LeapStyle.JUMP or a == null or a.state != EnemyAttack.State.WINDUP:

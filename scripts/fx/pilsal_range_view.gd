@@ -72,27 +72,50 @@ func _draw() -> void:
 			_band(c, dir.orthogonal(), dir, exit, col, wash)
 		_:
 			if PilsalShape.made(PilsalRange.kind_of(e)):
-				_shape(PilsalRange.kind_of(e), c, dir, exit, e.get_meta(PilsalRange.OUTS, PackedVector2Array()), col, wash)
+				_shape(PilsalRange.kind_of(e), c, dir, exit, PilsalRange.size_of(e), e.get_meta(PilsalRange.OUTS, PackedVector2Array()), col, wash)
 
 
 ## 새 모양 (PilsalShape.zones = 판정과 같은 다각형): 속은 옅게, 하나로 합친 둘레만 붓 획. 화살은 트인 살 곳만 가리킨다.
-func _shape(kind: int, c: Vector2, dir: Vector2, exit: float, outs: PackedVector2Array, col: Color, wash: Color) -> void:
-	var zs := PilsalShape.zones(kind, c, dir, exit, PilsalShape.VIEW)
-	for z in zs:
-		var along := z[1] - z[0]
-		draw_set_transform((z[0] + z[2]) * 0.5, along.angle(), Vector2.ONE)
-		var size := Vector2(along.length(), z[1].distance_to(z[2]))
-		InkPaint.wash_rect(self, Rect2(-size * 0.5, size), Color(wash, wash.a * 2.4))
-	draw_set_transform(Vector2.ZERO)
-	var edge := zs[0] if zs.size() == 1 else Geometry2D.merge_polygons(zs[0], zs[1])[0]
+func _shape(kind: int, c: Vector2, dir: Vector2, exit: float, size: float, outs: PackedVector2Array, col: Color, wash: Color) -> void:
+	var fill := Color(wash, wash.a * 2.4)
+	if kind == PilsalRange.Kind.POCKET or kind == PilsalRange.Kind.FAN:
+		_wash_around(kind, c, dir, exit, size, fill)
+	else:
+		for z in PilsalShape.zones(kind, c, dir, exit, PilsalShape.VIEW):
+			var along := z[1] - z[0]
+			draw_set_transform((z[0] + z[2]) * 0.5, along.angle(), Vector2.ONE)
+			var box := Vector2(along.length(), z[1].distance_to(z[2]))
+			InkPaint.wash_rect(self, Rect2(-box * 0.5, box), fill)
+		draw_set_transform(Vector2.ZERO)
 	var w := 18.0 if _lock_t >= 0.0 else 13.0
 	var flash := _lock_t >= 0.0 and _lock_t < FLASH_T
 	for k in (3 if flash else 2):
 		var ink: Color = [Color(0.02, 0.01, 0.02, 0.55 * col.a), col, Color(ARROW_COL, 0.9 * (1.0 - _lock_t / FLASH_T))][k]
-		for i in edge.size():
-			_hand_line(edge[i], edge[(i + 1) % edge.size()], w * [1.9, 1.0, 2.2][k], ink)
+		for line in PilsalShape.edges(kind, c, dir, exit, size):
+			for i in line.size() - 1:
+				_hand_line(line[i], line[i + 1], w * [1.9, 1.0, 2.2][k], ink)
 	for o in outs:
 		_out_arrow(c, o.normalized(), o.length())
+
+
+## 살 곳을 도려낸 온 화면 바탕 (7·8): 살 곳 둘레에서 바깥으로 부채 조각을 이어 깐다. 살 곳 쪽 가장자리는 옅게 번진다. 그리기 하나.
+func _wash_around(kind: int, c: Vector2, dir: Vector2, exit: float, size: float, fill: Color) -> void:
+	var pocket := kind == PilsalRange.Kind.POCKET
+	var at := c + dir * (exit + size if pocket else exit)
+	var half := PI if pocket else PI - deg_to_rad(size)
+	var b := InkBatch.new()
+	var clear := Color(fill, 0.0)
+	var r0 := size if pocket else 0.0
+	var rings: Array[PackedVector2Array] = []
+	for r: float in [r0, r0 + 70.0, PilsalShape.VIEW * 1.5]:
+		rings.append(PilsalShape.arc(at, dir if pocket else -dir, half, r))
+	for k in 2:
+		for i in rings[0].size() - 1:
+			var n := b.points.size()
+			b.points.append_array([rings[k][i], rings[k][i + 1], rings[k + 1][i + 1], rings[k + 1][i]])
+			b.colors.append_array([clear if k == 0 else fill, clear if k == 0 else fill, fill, fill])
+			b.indices.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
+	b.flush(self)
 
 
 ## 긴 축 along, 나가는 축 out, 반폭 exit.

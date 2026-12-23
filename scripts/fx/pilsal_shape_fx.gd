@@ -3,10 +3,18 @@ extends Node2D
 ## 새 모양 필살의 치는 순간 (12-23 사용자 "그림 붙이는 거 어색해", 기준 = 시마즈): 큰 붓 획(ElementStrokeFx)이 길을 따라 그어지고
 ## 머물다 꼬리부터 마른다. 획은 PilsalShape의 위험한 곳 안에만 — 바깥 끝이 곧 판정 끝.
 ##   HALF  반쪽: 살 곳 줄과 나란한 큰 획이 줄 앞까지 밀려오고, 그 뒤를 둘째 획이 잇는다. creep이면 굳는 순간부터 천천히 (갈다합 눈사태).
+##   LANE  말 떼: 화면을 가로지르는 한 획, 대장도 그 띠를 따라 달린다 (RIDE).
+##   POCKET·FAN 살 곳에서 바깥으로 뻗는 큰 획 여럿 (넘친 못물 · 등 뒤만 뺀 불길).
 ##   CROSS 엇갈린 두 줄: 낫 한 획, 한 박자 뒤 가로지르는 또 한 획.
 ## 획은 BossFrameData.pilsal_blow_stroke, 몸 아래 층 (under_bodies).
 
 const TOOK := &"pilsal_shape_took"
+const RIDE := &"pilsal_shape_ride"  # 우두머리 meta: 돌진이 끝날 자리 (LANE, EnemyActions)
+const RIDE_PX := 460.0
+const RAY_LEN := 950.0
+const RAY_W := 235.0
+const POCKET_RAYS := 8
+const FAN_RAYS := 5
 const CREEP := &"pilsal_shape_creep"
 const LONG := 1500.0  # 획 길이 (양 끝은 화면 밖)
 const SCYTHE := 1250.0  # 낫 획 길이 (양 끝 뾰족한 데가 화면 가장자리에)
@@ -64,6 +72,10 @@ static func play(e: Enemy, f: BossFrameData) -> void:
 		v = _make(e, f, 0.0)
 	if v and e.attack:
 		e.set_meta(TOOK, e.attack.windup_serial)
+	if f.pilsal_range_kind == PilsalRange.Kind.LANE and PilsalRange.active(e):
+		var way: Vector2 = e.get_meta(PilsalRange.DIR)
+		var mid: Vector2 = e.get_meta(PilsalRange.CENTER)
+		e.set_meta(RIDE, mid + way * RIDE_PX * (1.0 if (e.global_position - mid).dot(way) <= 0.0 else -1.0))
 	if v and Feedback.instance:
 		Feedback.instance.add_trauma(Feedback.instance.feel.poise_trauma * 1.4)
 
@@ -89,7 +101,7 @@ static func _make(e: Enemy, f: BossFrameData, wait: float) -> PilsalShapeFx:
 		v._slide = dir * FROM
 		v.position = v._slide
 	var tier := TierLookData.tier(e.data)
-	for s in strokes(f.pilsal_range_kind, e.get_meta(PilsalRange.CENTER), dir, PilsalRange.exit_of(e)):
+	for s in strokes(f.pilsal_range_kind, e.get_meta(PilsalRange.CENTER), dir, PilsalRange.exit_of(e), f.pilsal_range_size):
 		var aim: Vector2 = s["aim"]
 		var w: float = float(s["w"]) / INK_K
 		var fx := ElementStrokeFx.band(v, d, Vector2.ZERO, aim, float(s["len"]), w)
@@ -98,7 +110,7 @@ static func _make(e: Enemy, f: BossFrameData, wait: float) -> PilsalShapeFx:
 		var n := -aim.orthogonal()  # 그림의 v가 커지는 쪽 (ElementStrokeFx._draw)
 		fx.position = (s["a"] as Vector2) + aim * float(s["len"]) + n * w * (0.5 - INK_MID)
 		fx.twist_amp = float(s["bow"])
-		if f.pilsal_range_kind == PilsalRange.Kind.HALF:
+		if s.get("wall", false):
 			fx.uv = WALL_UV
 		fx.delay = float(s["late"])
 		if not d.whole_fade:
@@ -108,7 +120,7 @@ static func _make(e: Enemy, f: BossFrameData, wait: float) -> PilsalShapeFx:
 
 
 ## 획들의 길 (순수, 시험용): [{a 시작, aim, w 먹 폭, bow 휨, late 늦음}]. 먹은 위험한 곳을 넘지 않는다.
-static func strokes(kind: int, c: Vector2, dir: Vector2, exit: float) -> Array[Dictionary]:
+static func strokes(kind: int, c: Vector2, dir: Vector2, exit: float, size: float = 0.0) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if kind == PilsalRange.Kind.HALF:
 		var aim := dir.orthogonal()
@@ -116,13 +128,26 @@ static func strokes(kind: int, c: Vector2, dir: Vector2, exit: float) -> Array[D
 			aim = -aim  # 위에서 아래로, 왼쪽에서 오른쪽으로 긋는다
 		for i in 2:
 			var mid := c + dir * (exit - HALF_W * 0.5 - BOW * 0.5 - BEHIND * i)
-			out.append({"a": mid - aim * LONG * 0.5, "aim": aim, "len": LONG, "w": HALF_W, "bow": BOW * 0.5, "late": 0.05 * i})
+			out.append({"a": mid - aim * LONG * 0.5, "aim": aim, "len": LONG, "w": HALF_W, "wall": true, "bow": BOW * 0.5, "late": 0.05 * i})
 	elif kind == PilsalRange.Kind.CROSS:
 		for i in 2:
 			var aim := dir if i == 0 else dir.orthogonal()
 			if aim.y < 0.0:
 				aim = -aim
 			out.append({"a": c - aim * SCYTHE * 0.5, "aim": aim, "len": SCYTHE, "w": exit * 2.0 * SCYTHE_W, "bow": 0.0, "late": NEXT * i})
+	elif kind == PilsalRange.Kind.LANE:
+		out.append({"a": c - dir * LONG * 0.5, "aim": dir, "len": LONG, "w": exit * 2.0 * 0.9, "wall": true, "bow": 0.0, "late": 0.0})
+	elif kind == PilsalRange.Kind.POCKET:
+		var at := c + dir * (exit + size)
+		for i in POCKET_RAYS:
+			var way := dir.rotated(TAU * (i + 0.5) / POCKET_RAYS)
+			out.append({"a": at + way * (size + 12.0), "aim": way, "len": RAY_LEN, "w": RAY_W, "bow": 0.0, "late": 0.02 * (i % 3)})
+	elif kind == PilsalRange.Kind.FAN:
+		var tip := c + dir * exit
+		var step := (TAU - deg_to_rad(size) * 2.0) / FAN_RAYS
+		for i in FAN_RAYS:
+			var way := (-dir).rotated(step * (i - (FAN_RAYS - 1) * 0.5))
+			out.append({"a": tip + way * 45.0, "aim": way, "len": RAY_LEN, "w": RAY_W, "bow": 0.0, "late": 0.025 * absi(i - FAN_RAYS / 2)})
 	return out
 
 

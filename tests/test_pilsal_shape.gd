@@ -10,6 +10,14 @@ const FRAMES := {
 	"res://data/combat/frame_gyeongbok.tres": PilsalRange.Kind.HALF,  # 갈다합 눈사태
 	"res://data/combat/boss_frame_kurushima.tres": PilsalRange.Kind.HALF,  # 구루시마 물결
 	"res://data/combat/boss_frame_chochungdo2_mantis.tres": PilsalRange.Kind.CROSS,  # 죽림공 엇갈린 낫
+	"res://data/combat/boss_frame_galohan.tres": PilsalRange.Kind.LANE,  # 갈로한 말 떼
+	"res://data/combat/boss_frame_cc_frog.tres": PilsalRange.Kind.POCKET,  # 오이당 곁
+	"res://data/combat/boss_frame_soda.tres": PilsalRange.Kind.FAN,  # 소다 등 뒤
+}
+## 모양마다 빗나가도 되는 각 (내닫기만 · 이어 걸으면): 나갈 틈의 넓이가 다르다.
+const CROOKED := {
+	PilsalRange.Kind.HALF: Vector2(30, 30), PilsalRange.Kind.LANE: Vector2(30, 30), PilsalRange.Kind.CROSS: Vector2(8, 20),
+	PilsalRange.Kind.POCKET: Vector2(20, 24), PilsalRange.Kind.FAN: Vector2(25, 40),
 }
 
 
@@ -44,38 +52,38 @@ func test_walking_is_not_enough_but_one_dash_is() -> void:
 func test_a_crooked_dash_still_gets_out() -> void:
 	for path: String in FRAMES:
 		var f := load(path) as BossFrameData
-		var half: bool = FRAMES[path] == PilsalRange.Kind.HALF
+		var deg: Vector2 = CROOKED[FRAMES[path]]
 		for hd in _heroes():
 			for o in PilsalShape.outs(f.pilsal_range_kind, Vector2.UP, f.pilsal_range_exit):
 				for side: float in [-1.0, 1.0]:
-					var only := o.normalized().rotated(deg_to_rad(side * (30.0 if half else 8.0))) * float(DASH_ONLY[String(hd.id)])
-					var on := o.normalized().rotated(deg_to_rad(side * (30.0 if half else 20.0))) * _dash(hd)
+					var only := o.normalized().rotated(deg_to_rad(side * deg.x)) * float(DASH_ONLY[String(hd.id)])
+					var on := o.normalized().rotated(deg_to_rad(side * deg.y)) * _dash(hd)
 					for end: Vector2 in [only, on]:
-						assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, Vector2.UP, f.pilsal_range_exit, end)).override_failure_message("%s %s %s" % [path, hd.id, end]).is_false()
+						assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, Vector2.UP, f.pilsal_range_exit, end, f.pilsal_range_size)).override_failure_message("%s %s %s" % [path, hd.id, end]).is_false()
 
 
 ## 살 곳 끝은 정말 위험한 곳의 끝이다: 바로 앞은 맞고 바로 뒤는 산다. 가운데는 늘 맞는다.
 func test_outs_end_at_the_edge() -> void:
 	var c := Vector2(300, -200)
-	for kind: int in [PilsalRange.Kind.HALF, PilsalRange.Kind.CROSS]:
+	for kind: int in CROOKED:
 		for deg in range(0, 360, 30):
 			var d := Vector2.from_angle(deg_to_rad(deg))
-			assert_bool(PilsalRange.inside(kind, c, d, 200.0, c)).is_true()
+			assert_bool(PilsalRange.inside(kind, c, d, 200.0, c, 80.0)).is_true()
 			for o in PilsalShape.outs(kind, d, 200.0):
-				assert_bool(PilsalRange.inside(kind, c, d, 200.0, c + o * 0.98)).is_true()
-				assert_bool(PilsalRange.inside(kind, c, d, 200.0, c + o * 1.02)).is_false()
+				assert_bool(PilsalRange.inside(kind, c, d, 200.0, c + o * 0.98, 80.0)).is_true()
+				assert_bool(PilsalRange.inside(kind, c, d, 200.0, c + o * 1.02, 80.0)).is_false()
 
 
 ## 그림에 쓰는 짧은 다각형도 화면 안에서는 판정과 같다.
 func test_drawn_shape_is_the_hit_shape() -> void:
-	for kind: int in [PilsalRange.Kind.HALF, PilsalRange.Kind.CROSS]:
+	for kind: int in CROOKED:
 		var d := Vector2.from_angle(0.7)
-		var drawn := PilsalShape.zones(kind, Vector2.ZERO, d, 170.0, PilsalShape.VIEW)
+		var drawn := PilsalShape.zones(kind, Vector2.ZERO, d, 170.0, PilsalShape.VIEW, 90.0)
 		for x in range(-700, 701, 50):
 			for y in range(-700, 701, 50):
 				var p := Vector2(x, y)
 				var seen := drawn.any(func(z: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, z))
-				assert_bool(seen).is_equal(PilsalRange.inside(kind, Vector2.ZERO, d, 170.0, p))
+				assert_bool(seen).is_equal(PilsalRange.inside(kind, Vector2.ZERO, d, 170.0, p, 90.0))
 
 
 ## 치는 획의 먹도 위험한 곳 안에만 (살 곳에 획이 떨어지면 거짓말이 된다), 대장마다 획 자료가 있다.
@@ -86,15 +94,16 @@ func test_strokes_stay_in_the_danger() -> void:
 		assert_object(f.pilsal_blow_stroke.body_tex).is_not_null()
 		for deg in range(0, 360, 45):
 			var d := Vector2.from_angle(deg_to_rad(deg))
-			var all := PilsalShapeFx.strokes(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit)
-			assert_int(all.size()).is_equal(2)
+			var all := PilsalShapeFx.strokes(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit, f.pilsal_range_size)
+			assert_int(all.size()).is_greater(0)
 			for s in all:
 				var aim: Vector2 = s["aim"]
 				for i in 11:
 					for side: float in [-1.0, 1.0]:
 						var p: Vector2 = s["a"] + aim * float(s["len"]) * i / 10.0 + aim.orthogonal() * side * (float(s["w"]) * 0.5 + float(s["bow"]) - 1.0)
-						if f.pilsal_range_kind == PilsalRange.Kind.HALF or i in [0, 10]:
-							assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit, p)).override_failure_message("%s %d도 %s" % [path, deg, p]).is_true()
+						var ends := f.pilsal_range_kind == PilsalRange.Kind.CROSS or PilsalShape.hops(f.pilsal_range_kind)  # 엇갈리는 가운데·획이 시작하는 데는 획 폭이 서로 덮는다
+						if not ends or i in [0, 10] and not (i == 0 and PilsalShape.hops(f.pilsal_range_kind)):
+							assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit, p, f.pilsal_range_size)).override_failure_message("%s %d도 %s" % [path, deg, p]).is_true()
 
 
 ## 놓인 쪽은 트여 있는 한 그대로 (예고가 뒤집히지 않게), 막히면 옮긴다. 반쪽은 대장에게서 먼 쪽을 먼저 비운다.
@@ -145,6 +154,47 @@ func test_creeping_avalanche_never_outlives_its_range() -> void:
 	assert_bool(PilsalShapeFx.took(e)).is_false()
 
 
+## 뛰어 앉는 대장: 굳는 순간 살 곳에 맞춰 서 있고, 오이당은 살 곳 한가운데, 소다는 꼭짓점과 영웅 사이. 그림 높이는 땅에서 시작해 땅에서 끝난다.
+func test_hopping_bosses_land_with_the_lock() -> void:
+	var now := [10.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	for id: String in ["cc_frog", "tsushima_pirate_chief"]:
+		var p: Player = auto_free(Player.new())
+		var h := Health.new()
+		h.name = "Health"
+		p.add_child(h)
+		p.hero = load("res://data/heroes/sejong.tres")
+		add_child(p)
+		p.set_physics_process(false)
+		var sp: EnemySpawner = auto_free(EnemySpawner.new())
+		sp.enemy_scene = load("res://scenes/enemy.tscn")
+		sp.target = p
+		add_child(sp)
+		sp.set_physics_process(false)
+		var e := sp.spawn_at(load("res://data/enemies/%s.tres" % id), Vector2(90, -120))
+		e.set_physics_process(false)
+		var f := BossFrame.of(e)
+		PilsalRange.start(e)
+		PilsalRange.lock_before(e, 1.8)
+		var top := 0.0
+		for i in 120:
+			now[0] += 1.0 / 60.0
+			PilsalRange.tick(e)
+			top = maxf(top, EnemyLeap.lift(e))
+			if e.has_meta(PilsalRange.LOCKED):
+				break
+		assert_bool(e.has_meta(PilsalRange.LOCKED)).is_true()
+		assert_float(top).override_failure_message(id).is_greater(f.pilsal_hop_px * 0.8)
+		assert_float(EnemyLeap.lift(e)).is_equal_approx(0.0, 0.01)
+		var want := PilsalShape.stand(f.pilsal_range_kind, e.get_meta(PilsalRange.DIR), PilsalRange.exit_of(e), f.pilsal_range_size)
+		assert_vector(e.global_position - p.global_position).override_failure_message(id).is_equal_approx(want, Vector2.ONE)
+		assert_bool(PilsalRange.hits(e, p)).is_true()
+		p.global_position = e.global_position if id == "cc_frog" else e.global_position + (e.get_meta(PilsalRange.DIR) as Vector2) * 160.0
+		assert_bool(PilsalRange.hits(e, p)).override_failure_message(id).is_false()
+		PilsalRange.clear(e)
+	EnemyAttack.clock = Callable()
+
+
 ## 모든 전장·구역의 바닥 칸과 모서리·바위 곁에서: 가장 느린 광개토가 내닫기 한 번으로 살 곳에 닿는다.
 func test_a_way_out_from_everywhere() -> void:
 	var reach := _dash(_heroes()[0])
@@ -169,14 +219,14 @@ func test_a_way_out_from_everywhere() -> void:
 			for p in _spots(s):
 				for path: String in FRAMES:
 					var fr := load(path) as BossFrameData
-					var at := PilsalShape.place(fr.pilsal_range_kind, p, p + Vector2(0, -120), fr.pilsal_range_prefer, fr.pilsal_range_exit, Vector2.ZERO, s)
+					var at := PilsalShape.place(fr.pilsal_range_kind, p, p + Vector2(0, -120), fr.pilsal_range_prefer, fr.pilsal_range_exit, Vector2.ZERO, s, fr.pilsal_range_size)
 					n += 1
 					if float(at["exit"]) < fr.pilsal_range_exit - 0.5:
 						tight += 1
 					var ok := false
 					for o: Vector2 in at["outs"]:
 						var end := p + o.normalized() * minf(PilsalShape.free_len(p, o.normalized(), reach, s), reach)
-						ok = ok or not PilsalRange.inside(fr.pilsal_range_kind, p, at["dir"], at["exit"], end)
+						ok = ok or not PilsalRange.inside(fr.pilsal_range_kind, p, at["dir"], at["exit"], end, fr.pilsal_range_size)
 					if not ok:
 						bad.append("%s %s %s %s" % [st.id, field[0], Vector2i(p), path.get_file()])
 	print("[shape-out] %d자리, 좁아서 줄인 곳 %d, 못 나가는 곳 %d" % [n, tight, bad.size()])

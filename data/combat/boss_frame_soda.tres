@@ -4,6 +4,7 @@
 ; 못 하면 마지막 타 반드시 맞음 (범위 밖으로 내달아 나가면 피했다).
 ; 12-21 사용자 '도화선' (배 조각 변신 대체): 광폭이 켜지면 등 화약통 도화선에 불 → 6초 뒤 둘레 330 폭발 (큰 수 + 날아감), 1.5초 채우고 5.5초마다 되풀이 (frenzy_fuse).
 
+[ext_resource type="Resource" path="res://data/vfx/pilsal/soda_fire.tres" id="blow_stroke"]
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
@@ -123,6 +124,10 @@ control_grace = 0.6
 control_grace_windup = 0.8
 crowd_wait_big = true
 pilsal_must_hit = true
-pilsal_range_kind = 1
+pilsal_range_kind = 8
+pilsal_range_exit = 182.0
+pilsal_range_size = 78.0
+pilsal_range_prefer = PackedFloat32Array()
+pilsal_blow_stroke = ExtResource("blow_stroke")
 pilsal_answer = ExtResource("pa_answer")
 frenzy_fuse = SubResource("Fuse")
