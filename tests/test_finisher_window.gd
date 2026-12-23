@@ -11,10 +11,10 @@ func after_test() -> void:
 	BossSim.reset_globals()
 
 
-func _finisher_damage(blades: int, gap: float) -> float:
+func _finisher_damage(blades: int, gap: float, hero_id: String = "yi_sun_sin", card_id: StringName = &"blade") -> float:
 	BossSim.reset_globals()
 	await get_tree().physics_frame
-	var hero := ResourceLoader.load("res://data/heroes/yi_sun_sin.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
+	var hero := ResourceLoader.load("res://data/heroes/%s.tres" % hero_id, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
 	var rig = Rig.new(self)
 	rig.setup(hero)
 	rig.tap_gap = gap
@@ -22,7 +22,7 @@ func _finisher_damage(blades: int, gap: float) -> float:
 	rig.build.begin(rig.p, rig.caster, rig.atk)
 	var card: UpgradeDef = null
 	for u in hero.upgrade_pool.upgrades:
-		if u.id == &"blade":
+		if u.id == card_id:
 			card = u
 	for i in blades:
 		rig.build.apply(card)
@@ -45,3 +45,12 @@ func test_finisher_not_starved_by_fast_blade() -> void:
 		assert_float(one).is_greater(0.0)
 		assert_float(two).is_greater_equal(one * 0.5)
 		assert_float(three).is_greater_equal(one * 0.5)
+
+
+## 네 영웅 모두: 공속 패 세 장(최대)에서도 마무리가 한 장의 절반 아래로 굶지 않는다 (메인 12-23 '네 영웅의 빠르기 패 최대').
+func test_every_hero_max_speed_cards_keep_finisher() -> void:
+	for hc: Array in [["yi_sun_sin", &"blade"], ["gwanggaeto", &"blade"], ["sejong", &"letters"], ["shin_saimdang", &"brush"]]:
+		var one: float = await _finisher_damage(1, 0.2, hc[0], hc[1])
+		var three: float = await _finisher_damage(3, 0.2, hc[0], hc[1])
+		print("[finisher-window] hero=%s card=%s finisher damage x1=%.0f x3=%.0f" % [hc[0], hc[1], one, three])
+		assert_float(three).override_failure_message("%s: 공속 패 3장 마무리 %.0f < 1장 %.0f의 절반" % [hc[0], three, one]).is_greater_equal(one * 0.5)
