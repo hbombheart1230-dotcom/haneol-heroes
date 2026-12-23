@@ -31,6 +31,7 @@ var _top: Node2D
 var _must_hidden: bool = false
 var paper: FoldPaper  # 접히는 종이 폭 (fold_paper)
 var acorns: AcornFall  # 떨어지는 도토리 (fall)
+var jaws: TrapSnapFx  # 맞물리는 쇠덫 (jaws)
 
 
 ## 공격 예고 시작 때 (EnemyActions.on_windup): 그 공격의 marks대로 표시들을 놓는다. 남은 예고 시간에 함께 터진다.
@@ -84,8 +85,13 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 			m.paper = FoldPaper.attach(m)
 		if d.fall:
 			m.acorns = AcornFall.attach(m)
+		if d.jaws:
+			var ref := weakref(m)
+			m.jaws = TrapSnapFx.lay(parent, p, d.radius, func() -> bool: return ref.get_ref() != null and not (ref.get_ref() as BossMark).struck)
 		m._was_inside = m.player != null and m.contains(m.player.global_position)
 		out.append(m)
+	if d.jaws:
+		TrapSnapFx.lay_center(e, a.data.radius)
 	if d.place == BossMarkData.Place.FLANKS and not leaves_way(a, out, MetaRef.valid(e.target) as Player, parent as EnemySpawner):
 		for m in out:  # 벽·가장자리·바위 때문에 빠질 길이 하나도 없으면 띠를 깔지 않는다 (줄 공격만, Codex 9bacc8ea)
 			m.struck = true
@@ -253,6 +259,8 @@ func _strike() -> void:
 		paper.fold()
 	elif is_instance_valid(acorns):
 		acorns.land()
+	elif is_instance_valid(jaws):
+		jaws.snap()
 	else:
 		EnemyAttackFx.mark(data, global_position, dir, source if is_instance_valid(source) else null, 0.0 if _must_hidden else band_len())  # 지휘관 붓 그림 (겉모습만)
 	if is_instance_valid(source):  # 장판에 있던 풀벌레도 (주인 공격과 같은 한 방)
