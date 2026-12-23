@@ -7,7 +7,8 @@ extends Resource
 ## TETHER 계속 끌기 (BossTether): 줄에 걸려 대장 쪽으로 끌린다. 걷기·공격은 되고, 내닫기 한 번이면 끊기며 대장이 비틀거린다.
 ## SWALLOW 삼킴 (BossSwallow): 뱃속에 들어가 손을 못 쓴다 (안 다침). 두드릴수록 빨리 뱉고, 뱉은 뒤에도 잠깐 안 다침.
 ## WET 미끄러운 바닥 (SlipField): 친 띠가 젖어 남는다. 느려지지 않고 서려 해도 밀려 나감. 내닫기로 건너거나 나오면 끝. 맞지 않아도 깔린다.
-enum Kind { TETHER, SWALLOW, WET }
+## BLIND 앞이 좁아짐 (Whiteout): 화면 가장자리부터 하얘지고 영웅 둘레만 또렷하다. 바람을 등지면 넓어진다. 맞지 않아도 온다.
+enum Kind { TETHER, SWALLOW, WET, BLIND }
 
 @export var kind: Kind = Kind.TETHER
 ## 걸려 있는 시간 · WET은 바닥이 남는 시간 (초).
@@ -61,6 +62,11 @@ enum Kind { TETHER, SWALLOW, WET }
 ## 젖지 않고 남는 자리 수(3까지)와 반지름 (px).
 @export var dry_spots: int = 0
 @export var dry_radius: float = 90.0
+
+@export_group("앞이 좁아짐 (BLIND)")
+## 영웅 둘레 또렷한 반지름 (px) · 바람을 등졌을 때 더 넓어지는 몫 (px). 색은 palette.
+@export var clear_px: PackedFloat32Array = PackedFloat32Array([240.0, 200.0, 185.0])
+@export var back_px: float = 220.0
 
 
 static func at(a: PackedFloat32Array, mode: int) -> float:

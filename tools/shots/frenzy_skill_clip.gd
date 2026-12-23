@@ -129,6 +129,8 @@ var _wet := 0.0
 
 ## 미끄러운 바닥 (27): 반 초 서 있다가 0.7초 가로질러 걷고, 손을 떼 밀려가고, 그다음 가장 가까운 마른 자리로 내닫는다.
 func _on_wet(f: SlipField, p: Player) -> Vector2:
+	if f is Whiteout:  # 눈보라: 1초 대장을 보고 서 있다가 바람을 등지고 걷는다
+		return f.dir * 0.6 if _wet > 1.1 and _wet < 2.0 else Vector2.ZERO
 	if _wet < 0.5:
 		return Vector2.ZERO
 	var s := signf((p.global_position - f.global_position).dot(f.dir.orthogonal()))

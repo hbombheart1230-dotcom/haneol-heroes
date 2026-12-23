@@ -1,0 +1,106 @@
+class_name Whiteout
+extends SlipField
+## 디버프 BLIND 앞이 좁아지는 눈보라 (모용희 광폭 "눈보라 장막" 27): 화면 가장자리부터 하얘지고 영웅 둘레만 또렷하다.
+## 바람은 대장 쪽에서 영웅 쪽으로 분다. 바람을 등지면(대장에게 등을 보이고 바람 가는 쪽을 보면) 또렷한 자리가 넓어진다.
+## 대장·지금 떠 있는 예고 자리는 늘 뚫려 있고, 예고의 테·채움은 이 그림보다 위 층이다 (TelegraphRim 21·22). 걷기·내닫기는 그대로.
+## 사는 동안·필살이 시작되면 걷힘은 SlipField와 같은 길. 그림: 셰이더 하나, 꼭짓점 한 번 (틀마다 값만).
+
+const SHADER := preload("res://shaders/whiteout.gdshader")
+const RISE := 0.45  ## 차오르는 시간(초)
+const BACK_DOT := 0.35  ## 바람을 등졌다고 보는 문턱 (바라보는 쪽 · 바람)
+const EASE := 5.0  ## 또렷한 반지름이 따라가는 빠르기 (1/초)
+const BOSS_CLEAR := 1.9  ## 대장 둘레: 몸 반지름의 배
+const TELL_PAD := 30.0
+
+var clear := 230.0
+
+
+func settle(_area: PackedVector2Array) -> void:
+	clear = 700.0  # 넓은 데서 좁아진다
+	if GameTime.clock.is_valid() or data.palette == null:  # 시뮬: 그림 없음
+		return
+	z_as_relative = false
+	z_index = ShotTrailData.default().shot_z - 3  # 몸·기술 그림 위, 날아오는 탄·예고 아래
+	var m := data.palette.material(SHADER)
+	m.set_shader_parameter("wind", dir)
+	material = m
+	_look()
+
+
+## 미끄러운 바닥이 아니다.
+func covers(_at: Vector2) -> bool:
+	return false
+
+
+## 바람을 등졌나 (순수에 가까움: 바라보는 쪽만 본다).
+func backed() -> bool:
+	return is_instance_valid(player) and player.facing.dot(dir) >= BACK_DOT
+
+
+func want_clear() -> float:
+	var r := BossDebuffData.at(data.clear_px, boss.difficulty_mode if is_instance_valid(boss) else 0)
+	return r + data.back_px if backed() else r
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	clear = lerpf(clear, want_clear(), 1.0 - exp(-EASE * delta))
+	if not _told and _t > RISE and is_instance_valid(boss):
+		_told = true
+		BossDebuff.say(boss, data, 1.2)
+
+
+## 지금 떠 있는 예고 자리들 [자리.x, 자리.y, 반지름]: 영웅에게 가까운 것부터 셋.
+func tells() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var host := get_parent()
+	for c in host.get_children() if host else []:
+		var e := c as Enemy
+		if e and e.attack and e.attack.state == EnemyAttack.State.WINDUP and e.attack.data:
+			out.append(area_of(e))
+		elif c is BossMark and not (c as BossMark)._must_hidden:
+			var b := c as BossMark
+			out.append(Vector3(b.global_position.x, b.global_position.y, (b.data.radius if b.data.shape == 0 else b.band_len() * 0.35) + TELL_PAD))
+	var at := player.global_position if is_instance_valid(player) else global_position
+	out.sort_custom(func(a: Vector3, b: Vector3) -> bool: return Vector2(a.x, a.y).distance_squared_to(at) < Vector2(b.x, b.y).distance_squared_to(at))
+	return out.slice(0, 3)
+
+
+static func area_of(e: Enemy) -> Vector3:
+	var a := e.attack
+	var d := a.data
+	var at := a.target_point
+	var r := d.radius
+	match int(d.kind):
+		EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.PULL:
+			at = a.aim_origin + a.aim_dir * d.length * 0.5
+			r = d.length * 0.4
+		EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.SHOCKWAVE:
+			at = a.aim_origin
+	return Vector3(at.x, at.y, maxf(r, 60.0) + TELL_PAD)
+
+
+func _look() -> void:
+	var m := material as ShaderMaterial
+	if m == null or not is_inside_tree():
+		return
+	var cam := get_viewport().get_camera_2d()
+	global_position = cam.get_screen_center_position() if cam else player.global_position
+	var h := player.global_position if is_instance_valid(player) else global_position
+	m.set_shader_parameter("mid", global_position)
+	m.set_shader_parameter("t", _t)
+	m.set_shader_parameter("open_k", clampf(_t / RISE, 0.0, 1.0) * clampf(left / DRY, 0.0, 1.0))
+	m.set_shader_parameter("hero", Vector3(h.x, h.y, clear))
+	if is_instance_valid(boss):
+		m.set_shader_parameter("boss", Vector3(boss.global_position.x, boss.global_position.y - boss.body_radius * 0.6, boss.body_radius * boss.size_mult * BOSS_CLEAR))
+	var list := tells()
+	for i in 3:
+		m.set_shader_parameter(["tell_a", "tell_b", "tell_c"][i], list[i] if i < list.size() else Vector3.ZERO)
+
+
+func _draw() -> void:
+	if material == null:
+		return
+	var s := CameraView.half(get_viewport(), get_viewport().get_camera_2d()) + Vector2(80, 80) if get_viewport().get_camera_2d() else Vector2(500, 800)
+	var quad := PackedVector2Array([-s, Vector2(s.x, -s.y), s, Vector2(-s.x, s.y)])
+	draw_polygon(quad, PackedColorArray([Color.WHITE]), quad, InkNoise.texture())

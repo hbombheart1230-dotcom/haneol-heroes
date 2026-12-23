@@ -1587,3 +1587,11 @@ msgstr "Ground freeze"
 #: data/enemies/frenzy_skill/limanju.tres
 msgid "얼음 밖으로!"
 msgstr "Off the ice!"
+
+#: data/enemies/frenzy_skill/murongxi.tres
+msgid "눈보라 장막"
+msgstr "Blizzard veil"
+
+#: data/enemies/frenzy_skill/murongxi.tres
+msgid "바람을 등져라!"
+msgstr "Turn your back to the wind!"

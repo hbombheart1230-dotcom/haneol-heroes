@@ -117,6 +117,8 @@ static func busy(e: Enemy) -> bool:
 		return true
 	if not is_instance_valid(e) or MetaRef.live(e, FIELD) == null:
 		return false
+	if floor_of(e) is Whiteout:
+		return true
 	var p := MetaRef.valid(e.target) as Player
 	return p != null and p.hinder.slipping()
 
@@ -155,7 +157,7 @@ static func on_windup(e: Enemy) -> void:
 
 ## 치는 그림을 제가 그리는 디버프인가 (사슬·혀). 바닥은 대장의 치는 그림 그대로.
 static func own_art(d: EnemyAttackData) -> bool:
-	return d.debuff != null and d.debuff.kind != BossDebuffData.Kind.WET
+	return d.debuff != null and not laid(d.debuff)
 
 
 ## 쳤다 (EnemyActions.on_attack_result, 맞든 안 맞든): 바닥을 깔고, 안 맞았으면 그림이 헛나간다.
@@ -164,7 +166,7 @@ static func on_result(e: Enemy, hit: bool) -> void:
 	var b := a.data.debuff
 	if b == null:
 		return
-	if b.kind == BossDebuffData.Kind.WET:
+	if laid(b):
 		e.set_meta(SERIAL, int(e.get_meta(SERIAL, 0)) + 1)
 		if b.round_floor:
 			e.set_meta(FIELD, SlipField.lay(e, b, a.target_point, a.aim_dir, a.data.radius, a.data.radius))
@@ -179,7 +181,7 @@ static func on_result(e: Enemy, hit: bool) -> void:
 ## 맞았다 (EnemyActions.control): 걸면 true. 이미 걸린 것이 있거나 버팀 중이면 피해만.
 static func land(e: Enemy, d: EnemyAttackData, p: Player) -> bool:
 	var b := d.debuff
-	if b.kind == BossDebuffData.Kind.WET:
+	if laid(b):
 		return false  # 바닥은 on_result가 깐다
 	var secs := BossDebuffData.at(b.seconds, e.difficulty_mode)
 	if p.is_dead() or held(p) or of(e) != null or p.cc_guard.active() or not p.cc_guard.take(e, secs, Feedback.feel_data().cc_guard_time):
@@ -205,6 +207,11 @@ static func say(e: Enemy, b: BossDebuffData, secs: float) -> void:
 	if b.word != "" and n < b.word_times:
 		e.set_meta(TIMES, n + 1)
 		BigBeatCueView.stagger(e, b.word, maxf(secs, 0.8), b.word_px, 0.2)
+
+
+## 영웅을 붙드는 것이 아니라 친 뒤 전장에 깔리는 디버프인가 (젖은 바닥 · 눈보라): 맞지 않아도 온다.
+static func laid(b: BossDebuffData) -> bool:
+	return b.kind == BossDebuffData.Kind.WET or b.kind == BossDebuffData.Kind.BLIND
 
 
 ## 지금 깔린 바닥 (없으면 null) — 봇·시험이 읽는 한 곳: covers(자리) · nearest_dry(자리) · left.

@@ -1,0 +1,63 @@
+extends PilsalWindowRig
+## 앞이 좁아지는 눈보라 (Whiteout, 모용희 광폭 "눈보라 장막" 27): 맞지 않아도 오고, 바람을 등지면 넓어지고, 미끄럽지 않고, 필살이 시작되면 걷힌다.
+## 예고 자리는 늘 뚫린다.
+
+const MURONG := "res://data/enemies/yodong_murongxi.tres"
+
+
+func _veil(b: Enemy) -> Whiteout:
+	b.attack.data = BossFrenzySkill.built(b.data.boss_feel.frenzy_skill, b)
+	b.attack.aim_origin = b.global_position
+	b.attack.aim_dir = Vector2.DOWN
+	BossDebuff.on_result(b, false)
+	var f := BossDebuff.floor_of(b) as Whiteout
+	if f:
+		f.set_physics_process(false)
+	return f
+
+
+func test_narrows_and_opens_with_the_back_to_the_wind() -> void:
+	var b := _open(load(MURONG), false, false)
+	var f := _veil(b)
+	assert_object(f).is_not_null()
+	player.facing = Vector2.UP  # 대장(바람 오는 쪽)을 본다
+	for i in 80:
+		f._physics_process(DT)
+	assert_float(f.clear).is_equal_approx(BossDebuffData.at(f.data.clear_px, 0), 12.0)
+	assert_bool(player.hinder.slipping()).is_false()
+	player.facing = Vector2.DOWN  # 등진다
+	for i in 40:
+		f._physics_process(DT)
+	assert_float(f.clear).is_greater(BossDebuffData.at(f.data.clear_px, 0) + f.data.back_px * 0.8)
+	assert_bool(BossDebuff.busy(b)).is_true()  # 큰 것 하나만
+	f.free()
+	assert_bool(BossDebuff.busy(b)).is_false()
+	_drop()
+
+
+func test_tell_areas_stay_open_and_the_pilsal_clears_it() -> void:
+	var b := _open(load(MURONG), false, false)
+	var f := _veil(b)
+	var e := sp.spawn_at(load("res://data/enemies/waegun_elite.tres"), Vector2(300, 0))
+	e.set_physics_process(false)
+	assert_array(f.tells()).is_empty()
+	e.attack.state = EnemyAttack.State.WINDUP
+	assert_int(f.tells().size()).is_equal(1)
+	assert_float(f.tells()[0].z).is_greater_equal(60.0)
+	e.attack.state = EnemyAttack.State.READY
+	BossBigBeat.of(b).state = BossBigBeat.State.FIGHT
+	f._physics_process(DT)
+	assert_float(f.left).is_less_equal(SlipField.DRY * 0.5)
+	f.free()
+	_drop()
+
+
+func test_difficulty_steps() -> void:
+	var s := (load(MURONG) as EnemyData).boss_feel.frenzy_skill
+	for mode in 3:
+		var a := BossDebuff.fit_chain(s.attack_for(mode), mode)
+		assert_float(a.windup).is_greater_equal(0.9)
+		assert_object(a.follow_up).is_equal(a.debuff.hell_follow if mode == 2 else null)
+	var d := s.attack.debuff
+	assert_float(BossDebuffData.at(d.seconds, 0)).is_less_equal(2.5)
+	assert_float(BossDebuffData.at(d.clear_px, 0)).is_greater(BossDebuffData.at(d.clear_px, 2))
