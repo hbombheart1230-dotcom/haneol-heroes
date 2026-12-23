@@ -19,7 +19,7 @@ void fragment() {
 	float r = length(p);
 	float m = soft_n(p * 0.22 + vec2(seed, seed * 3.0)) * 0.6 + n(p * 0.16 + vec2(seed * 2.0, 0.0)) * 0.4;
 	float outer = smoothstep(0.0, 0.10, 1.0 - r + (m - 0.5) * 0.7) * step(max(abs(p.x), abs(p.y)), 0.99);
-	float tear = smoothstep(0.0, 0.06, r * 0.8 + (m - 0.5) * 1.1 + 0.28 - 1.55 * smoothstep(0.25, 1.0, torn));
-	vec3 c = mix(ink_col.rgb, heat_col(0.12 + lum), smoothstep(0.03, 0.22, lum));
+	float tear = smoothstep(0.0, 0.06, r * 0.8 + (m - 0.5) * 1.1 + 0.28 - 1.55 * smoothstep(0.4, 1.0, torn));
+	vec3 c = mix(ink_col.rgb, heat_col(0.02 + lum * 1.25), smoothstep(0.03, 0.22, lum));
 	COLOR = vec4(c, a.a * outer * tear) * vcol;
 }
