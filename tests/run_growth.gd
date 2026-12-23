@@ -50,7 +50,7 @@ func _on_kill(e: Enemy) -> void:
 	if e.data == null:
 		return
 	feed.kill(e, spawner.xp_mult())
-	if e.data.is_elite:
+	if e.data.is_elite and not BossNoCards.living_boss(spawner):  # 대장 싸움 중 정예는 패가 아니라 작은 보상 (게임과 같게)
 		major_pending += 1
 
 
@@ -73,6 +73,9 @@ func _on_breather(_slow: bool) -> void:
 	var guard := build.player.get_node_or_null(PlayerGuard.NODE_NAME) as PlayerGuard if build.player else null
 	if guard:
 		guard.refill()  # 막기: 숨 고르기마다 (RunLevels.plan_break와 같게)
+	if BossNoCards.living_boss(spawner):  # 대장 싸움 중엔 고르지 않는다 (BossNoCards)
+		progress.pending = 0
+		return
 	var r := progress.rules()
 	var gains: Array[int] = r.plan(progress.pending, last) if r else [1]
 	progress.pending = maxi(progress.pending - LevelRules.used(gains), 0)

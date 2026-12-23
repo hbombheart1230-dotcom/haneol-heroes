@@ -1518,3 +1518,11 @@ msgstr "Widest"
 
 msgid "익힘"
 msgstr "Learned"
+
+#: scripts/game/boss_no_cards.gd
+msgid "내닫기 한 칸"
+msgstr "+1 dash"
+
+#: scripts/game/boss_no_cards.gd
+msgid "부르기 다시 찼다"
+msgstr "Call ready again"
