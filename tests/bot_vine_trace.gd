@@ -13,6 +13,7 @@ const META := &"pilsal_vine"
 const STEER := 0.25  ## 방향을 고쳐 잡는 사이 (초) [짐작: 눈으로 보고 손가락을 고치는 한 번 — 그 손 react의 아래쪽]
 const SLOW := 0.85  ## 가장 느린 창의 빠르기 [짐작]
 const LOOK := 2  ## 이만큼 앞 마디를 보고 걷는다 [짐작: 발밑이 아니라 조금 앞]
+const ACORN_PAD := 15.0  ## 도토리 예고 테에서 이만큼 더 나간다 [짐작: 몸 반지름]
 const OFF := 50.0  ## 가장 가까운 마디가 이보다 멀면 '선 밖'으로 센다 (셈만)
 
 static var _win := -1
@@ -124,3 +125,20 @@ static func off_line(pos: Vector2, cells: PackedVector2Array) -> bool:
 		if pos.distance_squared_to(at) <= OFF * OFF:
 			return false
 	return true
+
+
+## 11판: 도토리 (덩굴 창 동안 영웅 자리에 떨어지는 둥근 예고 — 적 공격이 아니라 BotEyes에는 안 보인다). 떨어질 자리 안에 서 있으면
+## 그 손의 react 뒤에 걸어서 비킨다. 비킬 방향 (없으면 ZERO). 덩굴을 긋는 손은 걷고 있어 거의 걸리지 않는다.
+static func acorn_dir(boss: Enemy, p: Player, now: float) -> Vector2:
+	var v: Object = boss.get_meta(META) as Object if boss != null and is_instance_valid(boss) and boss.has_meta(META) else null
+	if v == null or float(v.get(&"bind_at")) < INF:
+		return Vector2.ZERO
+	var r := float((v.get(&"data") as Object).get(&"acorn_px")) + ACORN_PAD
+	for a: Dictionary in Array(v.get(&"acorns")):
+		var at: Vector2 = a["at"]
+		var off := p.global_position - at
+		if off.length() > r or not BotAnswerMove.noticed("acorn%.2f" % float(a["land"]), [roundi(float(a["land"]) * 100.0)], now):
+			continue
+		return off.normalized() if off.length_squared() > 1.0 else Vector2.RIGHT
+	return Vector2.ZERO
+

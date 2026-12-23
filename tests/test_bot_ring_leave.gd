@@ -124,4 +124,4 @@ func test_adds_outside_the_ring_are_fought() -> void:
 
 
 func test_version_is_nine() -> void:
-	assert_int(BotFloorSee.VER).is_equal(11 if BotFloorSee.ON else 10)
+	assert_int(BotFloorSee.VER).is_equal(12 if BotFloorSee.ON else 11)

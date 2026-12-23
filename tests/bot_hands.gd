@@ -87,6 +87,9 @@ static func bind(bot: BossSim) -> bool:
 	BotEyes.reset()
 	BotAnswer.reset()
 	BotFloorSee.reset()
+	BotFirstSight.reset()
+	BotDebuffOut.reset()
+	BotCounterHold.reset()
 	BotMetrics.begin(bot)
 	return true
 

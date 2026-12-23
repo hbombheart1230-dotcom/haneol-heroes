@@ -1,0 +1,87 @@
+extends GdUnitTestSuite
+## 손 봇 11판 (12-24): 처음 보는 수 (BotFirstSight) · 디버프에서 빠져나오기 (BotDebuffOut) · 시마즈 참았다 반격 (BotCounterHold)의 순수 시험.
+
+
+class FakeTether:
+	extends RefCounted
+	var broken := false
+
+
+class FakeSwallow:
+	extends RefCounted
+	func inside() -> bool:
+		return true
+
+
+func after_test() -> void:
+	BotFirstSight.reset()
+
+
+func test_first_and_second_meeting_are_worse_then_base() -> void:
+	assert_float(BotFirstSight.p_of("human", 1)).is_equal(0.45)
+	assert_float(BotFirstSight.p_of("human", 2)).is_equal(0.20)
+	assert_float(BotFirstSight.p_of("human", 3)).is_equal(0.0)
+	assert_float(BotFirstSight.p_of("reader", 1)).is_equal(0.30)
+	assert_float(BotFirstSight.p_of("good", 1)).is_equal(0.15)
+	assert_float(BotFirstSight.p_of("dashsave", 2)).is_equal(0.05)
+	assert_float(BotFirstSight.p_of("sloppy", 1)).is_equal(0.45)  # 표에 없는 손은 사람 손 값
+	assert_float(BotFirstSight.p_of("machine", 1)).is_equal(0.0)
+	for hand: String in ["human", "reader", "good", "dashsave"]:
+		assert_float(BotFirstSight.p_of(hand, 1)).is_greater(BotFirstSight.p_of(hand, 2))
+	assert_float(BotFirstSight.p_of("human", 1)).is_greater(BotFirstSight.p_of("reader", 1))
+	assert_float(BotFirstSight.p_of("reader", 1)).is_greater(BotFirstSight.p_of("good", 1))
+
+
+func test_meetings_are_counted_per_move() -> void:
+	BotFirstSight.reset()
+	assert_int(BotFirstSight.meet("가")).is_equal(1)
+	assert_int(BotFirstSight.meet("가")).is_equal(2)
+	assert_int(BotFirstSight.meet("나")).is_equal(1)
+	assert_int(int(BotFirstSight.c["moves"])).is_equal(2)
+	BotFirstSight.reset()
+	assert_int(BotFirstSight.meet("가")).is_equal(1)
+
+
+## 같은 씨앗·같은 열쇠면 같은 값, 세 번째부터는 더 붙지 않는다.
+func test_wrong_is_keyed_and_stops_at_the_third() -> void:
+	var keep := BotHands.NAME
+	BotHands.NAME = "human"
+	BotRng.game_seed = 11
+	var hit := 0
+	for i in 400:
+		BotFirstSight.reset()
+		hit += 1 if BotFirstSight.wrong("수", [i]) else 0
+	assert_int(hit).is_between(140, 220)  # 45%
+	BotFirstSight.reset()
+	var a := BotFirstSight.wrong("수", [7])
+	BotFirstSight.reset()
+	assert_bool(BotFirstSight.wrong("수", [7])).is_equal(a)
+	BotFirstSight.meet("셋")
+	BotFirstSight.meet("셋")
+	for i in 50:
+		assert_bool(BotFirstSight.wrong("셋", [i])).is_false()
+	BotHands.NAME = keep
+
+
+func test_debuff_notice_and_kind() -> void:
+	assert_float(BotDebuffOut.notice(0.3, 1, 0.3)).is_equal_approx(0.6, 0.0001)
+	assert_float(BotDebuffOut.notice(0.3, 2, 0.3)).is_equal_approx(0.6, 0.0001)
+	assert_float(BotDebuffOut.notice(0.3, 3, 0.3)).is_equal_approx(0.3, 0.0001)
+	assert_str(BotDebuffOut.kind_of(FakeTether.new())).is_equal("tether")
+	assert_str(BotDebuffOut.kind_of(FakeSwallow.new())).is_equal("swallow")
+	assert_str(BotDebuffOut.kind_of(RefCounted.new())).is_equal("")
+	assert_str(BotDebuffOut.kind_of(null)).is_equal("")
+
+
+func test_counter_only_when_the_band_is_full() -> void:
+	assert_bool(BotCounterHold.full(5.0, 4.9, 1.0)).is_true()
+	assert_bool(BotCounterHold.full(4.8, 4.9, 1.0)).is_false()  # 아직 차는 중
+	assert_bool(BotCounterHold.full(9.0, 4.9, 0.55)).is_false()  # 페인트: 중간에 멎는 띠
+	assert_bool(BotCounterHold.full(9.0, 4.9, 0.0)).is_false()  # 속았거나 서둘러 창이 없는 띠
+	assert_bool(BotCounterHold.may_counter(null, 1.0)).is_true()  # 시마즈 답이 아니면 그대로
+	assert_bool(BotCounterHold.hold(null, 1.0)).is_false()
+	assert_vector(BotVineTrace.acorn_dir(null, null, 1.0)).is_equal(Vector2.ZERO)
+
+
+func test_version_is_eleven() -> void:
+	assert_int(BotFloorSee.VER).is_equal(12 if BotFloorSee.ON else 11)

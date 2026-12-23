@@ -88,4 +88,4 @@ func test_point_traces_the_vine_within_the_window() -> void:
 
 
 func test_version_counts_the_vine() -> void:
-	assert_int(BotFloorSee.VER).is_equal(11 if BotFloorSee.ON else 10)
+	assert_int(BotFloorSee.VER).is_equal(12 if BotFloorSee.ON else 11)

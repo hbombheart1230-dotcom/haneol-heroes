@@ -26,6 +26,11 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	BotPilsalLog.tick(boss, now)
 	BotGroggyLog.tick(boss, p, now)
 	var seen := BotEyes.update(bot, list, now)
+	var held := BotDebuffOut.tick(bot, boss, now) if BotHands.b("dodge") else ""  # 11판: 대장 디버프에 걸렸다
+	if held == "swallow":  # 뱃속: 손을 못 쓴다 (알아챈 뒤의 두드림은 BotDebuffOut이 냄)
+		p.set_move_input(Vector2.ZERO)
+		BotMetrics.walk_step(false, p)
+		return true
 	var off := boss != null and BotAnswer.hands_off(boss, p, now)
 	if boss:
 		BotAnswer.still_charge(boss, bot.charge, bot, off)  # 숨죽이기: 쥐고 있던 4번도 놓는다 (손가락을 뗌) + 그 상태가 얼마나 나오나 셈
@@ -41,6 +46,12 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 		BotFloorSee.moving = false
 	elif BotHands.b("dodge"):
 		hz = BotFloorSee.tick(bot, boss, now)  # 예고를 안 보는 손은 무대 장치·장판·광폭 고리도 안 비킨다 (astra 3차: 진짜 바닥)
+	if act == "" and not hz and BotHands.b("dodge"):
+		var acorn := BotVineTrace.acorn_dir(boss, p, now)  # 11판: 묵포공 도토리 떨어질 자리에서 걸어 나간다
+		if acorn != Vector2.ZERO:
+			p.set_move_input(acorn)
+			hz = true
+			BotFloorSee.moving = true
 	if act == "" and not hz and not p.is_dashing():
 		act = _dodge(bot, BotPilsalOut.keep(seen, boss), now)
 	var target: Enemy = boss if boss else bot._nearest(list)
@@ -69,14 +80,15 @@ static func tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dictio
 	# 한 엄지 (astra 12-23 2번, 2차): 답을 풀러 실제로 걷는 동안만 (낙관·침 자리, 답 물체·군기로) 그 손가락이 이동에 쓰인다 — 반격·모으기·탭 없음,
 	# 쥐고 있던 모으기는 놓는다 (danger). 자리에 닿아 서서 기다리는 동안은 평소대로 친다.
 	var busy := one_thumb(boss != null, BotAnswer.walking, act, hz)
-	var countered := false if busy else SimSkilled.tick(bot.caster)
-	var danger := hz or act == "walk" or busy or bot._standing_danger()
+	var hush := BotCounterHold.hold(boss, now)  # 11판: 시마즈 '참았다가' — 박자 띠가 보이는 동안 아는 손은 손을 뗀다
+	var countered := false if busy or not BotCounterHold.may_counter(boss, now) else SimSkilled.tick(bot.caster)
+	var danger := hz or act == "walk" or busy or hush or bot._standing_danger()
 	if BotHands.CHARGE_BOSS:
 		bot.aim = target if boss else null  # 4번 우두머리 규칙 (SimCharge._head) — 없으면 대장에 붙은 채 4번을 안 씀
 	var charging := not countered and BotHands.b("charge") and bot.charge.tick(bot, list, false, DT, danger)  # 쓰는 손은 늘 부른다 (모으는 중이면 위험에 놓음)
 	(r["_tell"] as TellLog).tick(wave, list, p, charging, bot.tap_range)
 	tap[0] -= DT
-	var may := SimHuman.may_hit(boss, now) if boss else true
+	var may := (SimHuman.may_hit(boss, now) if boss else true) and not hush
 	# 반격 창이 열린 동안은 탭하지 않는다: 게임은 그때 탭을 반격으로 바꾼다 (SkillCaster._instant_slot) — 반격 끔 칸이 진짜 0이 되게, 켬 칸은 SimSkilled가 사람 지연 뒤에 냄
 	if target and act != "walk" and not busy and not (hz and BotFloorSee.moving) and not countered and not charging and may and tap[0] <= 0.0 and (not bot.caster.is_counter_open() or not SimSkilled.on) \
 			and p.global_position.distance_to(target.global_position) <= bot.tap_range:
