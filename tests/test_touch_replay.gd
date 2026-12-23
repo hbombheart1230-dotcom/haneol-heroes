@@ -202,7 +202,7 @@ func test_bench(timeout := 1800000) -> void:
 		# 쓸 만한 바닥: 60 프레임·끊김 없음·S20·보통에서 톡·톡톡은 늘 톡이고 내닫기가 아니다.
 		for kind: String in ["톡", "톡톡", "꾹"]:
 			for level: int in _levels():
-				assert_int(total[[level, kind, "S20", 60.0, false]]).override_failure_message("%s 감도 %d" % [kind, level]).is_equal(0)
+				assert_int(total[[level, kind, "S20", _fps().back() if _fps().size() == 1 else 60.0, false]]).override_failure_message("%s 감도 %d" % [kind, level]).is_equal(0)
 
 
 ## HH_TOUCH_LEVELS=3 · HH_TOUCH_FPS=60: 여러 묶음을 견줄 때 줄여서 잰다 (비우면 전부).
