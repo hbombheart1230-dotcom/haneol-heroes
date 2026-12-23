@@ -429,8 +429,8 @@ msgid "해룡참 · 겹물결"
 msgstr "Dragon Cleave · Twin Wave"
 
 #: data/upgrades/yi_sun_sin.tres:description
-msgid "같은 자리를 한 번 더 벤다"
-msgstr "Slashes the same spot once more"
+msgid "뒤따르는 물결이 한 번 더 벤다\n(피해 절반)"
+msgstr "A following wave slashes once more\n(half damage)"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "해룡참 · 날려 보냄"
