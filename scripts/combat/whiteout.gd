@@ -6,16 +6,14 @@ extends SlipField
 ## 사는 동안·필살이 시작되면 걷힘은 SlipField와 같은 길. 그림: 셰이더 하나, 꼭짓점 한 번 (틀마다 값만).
 
 const SHADER := preload("res://shaders/whiteout.gdshader")
-const RISE := 0.45  ## 차오르는 시간(초)
-const BACK_DOT := 0.35  ## 바람을 등졌다고 보는 문턱 (바라보는 쪽 · 바람)
-const EASE := 5.0  ## 또렷한 반지름이 따라가는 빠르기 (1/초)
 const BOSS_CLEAR := 1.9  ## 대장 둘레: 몸 반지름의 배
 const TELL_PAD := 30.0
 
 ## 눈보라 속에서 뜬 예고: 끝까지 보인다 (공격 meta, 그 예고의 차례).
 const TOLD := &"whiteout_tell"
 
-static var _live: WeakRef
+## 지금 화면에 있는 눈보라 수. 들고 날 때 세므로 걷히거나 장면이 바뀌면 저절로 0, 둘이 겹쳐도 하나가 걷혔다고 꺼지지 않는다.
+static var _up := 0
 
 var clear := 230.0
 
@@ -23,15 +21,21 @@ var clear := 230.0
 ## 어려움·지옥은 바닥 예고를 늦게만 보이거나 숨긴다 (TellShowData). 앞이 좁은 동안에는 그 규칙을 풀어 모든 예고를 처음부터 다 보인다
 ## (메인 12-24 "예고가 안 보이면 디버프가 아니라 억울함"). 한 번 보인 예고는 눈보라가 걷혀도 끝까지.
 static func keeps_tell(a: EnemyAttack) -> bool:
-	var w := _live.get_ref() as Whiteout if _live else null
-	if w and not w.is_queued_for_deletion():
+	if _up > 0:
 		a.set_meta(TOLD, a.windup_serial)
 		return true
 	return int(a.get_meta(TOLD, -1)) == a.windup_serial
 
 
+func _enter_tree() -> void:
+	_up += 1
+
+
+func _exit_tree() -> void:
+	_up -= 1
+
+
 func settle(_area: PackedVector2Array) -> void:
-	_live = weakref(self)
 	clear = 700.0  # 넓은 데서 좁아진다
 	if GameTime.clock.is_valid() or data.palette == null:  # 시뮬: 그림 없음
 		return
@@ -50,7 +54,7 @@ func covers(_at: Vector2) -> bool:
 
 ## 바람을 등졌나 (순수에 가까움: 바라보는 쪽만 본다).
 func backed() -> bool:
-	return is_instance_valid(player) and player.facing.dot(dir) >= BACK_DOT
+	return is_instance_valid(player) and player.facing.dot(dir) >= data.back_dot
 
 
 func want_clear() -> float:
@@ -60,8 +64,8 @@ func want_clear() -> float:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	clear = lerpf(clear, want_clear(), 1.0 - exp(-EASE * delta))
-	if not _told and _t > RISE and is_instance_valid(boss):
+	clear = lerpf(clear, want_clear(), 1.0 - exp(-data.clear_ease * delta))
+	if not _told and _t > data.rise_time and is_instance_valid(boss):
 		_told = true
 		BossDebuff.say(boss, data, 1.2)
 
@@ -105,7 +109,7 @@ func _look() -> void:
 	var h := player.global_position if is_instance_valid(player) else global_position
 	m.set_shader_parameter("mid", global_position)
 	m.set_shader_parameter("t", _t)
-	m.set_shader_parameter("open_k", clampf(_t / RISE, 0.0, 1.0) * clampf(left / DRY, 0.0, 1.0))
+	m.set_shader_parameter("open_k", clampf(_t / data.rise_time, 0.0, 1.0) * clampf(left / DRY, 0.0, 1.0))
 	m.set_shader_parameter("hero", Vector3(h.x, h.y, clear))
 	if is_instance_valid(boss):
 		m.set_shader_parameter("boss", Vector3(boss.global_position.x, boss.global_position.y - boss.body_radius * 0.6, boss.body_radius * boss.size_mult * BOSS_CLEAR))
