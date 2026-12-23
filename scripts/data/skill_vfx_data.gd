@@ -71,7 +71,7 @@ func has_bolt() -> bool:
 @export var decal_angle_deg: float = 0.0
 ## 붓으로 칠해지지 않고 맞는 칸에 온전히 나온다 (대장 내려찍기처럼 첫 칸에 힘이 있어야 하는 그림, BossBrush.adopt가 건너뜀).
 @export var at_once: bool = false
-## 부채꼴 기술의 그림을 겨눈 쪽이 아니라 몸 가운데에 (온 둘레 360°가 맞는 기술의 둥근 그림).
+## 온 둘레(360°)가 맞는 부채꼴 기술의 둥근 그림: 겨눈 쪽으로 밀지 않고 몸 가운데에, 칠해진 끝(art_fill)을 판정 끝에 (fit_exact·fit_uncapped와 함께).
 @export var at_body: bool = false
 ## true면 돌리지 않고 그림 그대로 세운다 (내리꽂는 벼락·유성).
 @export var decal_upright: bool = false

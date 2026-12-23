@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SkillVfxData" format=3]
 
 ; 묵포공 꼬리 휘두르기 (12-23): 온 둘레(360°)가 맞는데 앞쪽 발톱 그림만 나와 뒤가 안전해 보이던 것 → 금빛 꼬리털이 몸을 한 바퀴 돈다.
-; 그림 폭 접기가 안 쓰게 된 bee_fold를 다시 씀, 새 그림 없음. art_fill 0.8 = 그림 바깥 0.95 × 부채꼴 크기 0.65 × 벌 hit_boost 1.3 (판정 끝 = 그림 끝).
+; 그림 폭 접기가 안 쓰게 된 bee_fold를 다시 씀, 새 그림 없음. at_body: 그림 끝(0.95) = 판정 끝.
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="2_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/bee_fold.png" id="t_tail"]
@@ -23,7 +23,7 @@ paint_sweep = 1.0
 paint_from = 0.0
 at_body = true
 glow = 0.0
-art_fill = 0.8
+art_fill = 0.95
 fit_exact = true
 fit_uncapped = true
 gold_ring = false

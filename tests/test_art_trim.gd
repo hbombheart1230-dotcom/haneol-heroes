@@ -235,7 +235,48 @@ func test_mukpo_tail_shows_the_whole_circle() -> void:
 	var v := EnemyAttackFx.pick(tail, fx, EnemyFxSet.Slot.STRIKE)
 	assert_str(v.resource_name).is_equal("mukpo tail")
 	assert_bool(v.at_body).is_true()
-	var fit := float(EnemyAttackFx.plan(EnemyFxSet.Slot.STRIKE, tail, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)["fit"])
-	assert_float(v.fitted_size(fit * fx.boost()) * 0.5 * 0.95).is_equal_approx(tail.radius, 3.0)  # 그림 끝 = 판정 끝
+	assert_float(v.fitted_size(tail.radius) * 0.5 * 0.95).is_equal_approx(tail.radius, 1.0)  # 그림 끝 = 판정 끝
 	assert_object(ArtTrim.trims(fx, tail)).is_not_null()
 	assert_object(ArtTrim.trims(fx, _move(EnemyAttackData.Kind.CONE, "앞발 할퀴기"))).is_null()
+
+
+## 온 둘레(360°)가 맞는 부채꼴 기술은 그림도 몸 가운데의 둥근 그림 (한쪽으로 74px 밀리거나 앞쪽 초승달만 나와 뒤가 안전해 보이던 것, 12-23).
+## 새 기술도 걸리게 자료를 모두 훑는다. 갈로한 = 몸 둘레를 도는 획, 모용희 = 판정 원 회오리(late_cone)라 뺀다.
+func test_full_circle_cones_draw_on_the_body() -> void:
+	var skip := ["boss_general", "galohan_pool", "yodong_murongxi", "murongxi_four_pool"]
+	var seen := 0
+	for path in _files("res://data/enemies"):
+		if skip.has(path.get_file().get_basename()) or not FileAccess.get_file_as_string(path).contains("angle_degrees = 360"):
+			continue
+		var todo: Array = [load(path)]
+		var done := {}
+		while not todo.is_empty():
+			var r: Resource = todo.pop_back()
+			if r == null or done.has(r):
+				continue
+			done[r] = true
+			var a := r as EnemyAttackData
+			if a and a.kind == EnemyAttackData.Kind.CONE and a.angle_degrees >= 360.0:
+				seen += 1
+				var v := EnemyAttackFx.pick(a, null, EnemyFxSet.Slot.STRIKE)
+				assert_object(v).override_failure_message(path).is_not_null()
+				if v:
+					assert_bool(v.at_body and v.fit_exact and v.fit_uncapped).override_failure_message(path).is_true()
+			for p in r.get_property_list():
+				if not (int(p["usage"]) & PROPERTY_USAGE_STORAGE):
+					continue
+				var x: Variant = r.get(p["name"])
+				for y: Variant in (x if x is Array else [x]):
+					if y is EnemyAttackData or y is EnemyTraitData or y is BossPhaseData:
+						todo.append(y)
+	assert_int(seen).is_greater(10)
+
+
+func _files(dir: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in DirAccess.get_files_at(dir):
+		if f.trim_suffix(".remap").ends_with(".tres"):
+			out.append(dir.path_join(f.trim_suffix(".remap")))
+	for d in DirAccess.get_directories_at(dir):
+		out.append_array(_files(dir.path_join(d)))
+	return out
