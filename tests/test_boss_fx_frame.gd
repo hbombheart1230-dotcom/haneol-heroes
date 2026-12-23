@@ -69,6 +69,9 @@ func test_every_framed_art_meets_tier_three() -> void:
 			assert_float(d.decal_time).override_failure_message(tag).is_greater_equal(f.main_time)
 			assert_int(d.decal_layers).override_failure_message(tag).is_equal(1)
 			assert_object(d.stack).override_failure_message(tag).is_not_null()
+			if v.stack and v.stack.layers.is_empty():  # 시험 기준 변경 (12-23 덩어리 손질): 한 장이라고 적은 그림은 잔향으로 1.4초를 채우지 않는다
+				assert_float(BossFxFrame.end_time(d)).override_failure_message(tag).is_less(1.0)
+				continue
 			var last := 0.0
 			for i in d.stack.layers.size():
 				assert_float(d.stack.delays[i]).override_failure_message(tag).is_greater(last)
