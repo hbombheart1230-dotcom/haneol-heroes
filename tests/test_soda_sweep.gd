@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 소다 (12-23): 해적칼 쓸기에 초승달 그림·긁힌 자국 없음 (띠는 test_flow_ribbon), 불길 바닥 = 누운 불 획 (갈색 원·고리 없음). 판정·피해·시간은 그대로.
 
 
-func _set() -> EnemyFxSet:
+func _fxset() -> EnemyFxSet:
 	return load("res://data/vfx/enemy/tsushima_fx.tres") as EnemyFxSet
 
 
@@ -10,8 +10,8 @@ func test_sweep_has_no_picture() -> void:
 	var d := EnemyAttackData.new()
 	d.kind = EnemyAttackData.Kind.CONE
 	d.radius = 310.0
-	assert_object(EnemyAttackFx.pick(d, _set(), EnemyFxSet.Slot.STRIKE)).is_null()
-	assert_bool(_set().element.mark_cone).is_false()
+	assert_object(EnemyAttackFx.pick(d, _fxset(), EnemyFxSet.Slot.STRIKE)).is_null()
+	assert_bool(_fxset().element.mark_cone).is_false()
 
 
 func test_floor_is_flame_strokes() -> void:
