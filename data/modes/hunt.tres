@@ -1,21 +1,21 @@
 [gd_resource type="Resource" script_class="SideModeData" format=3]
 
-; 적장 사냥 (12-23): 정예 → 중장 → 대장을 차례로. 전체판, 앞 3칸 맛보기. 기록 = 이긴 칸 수 → 짧은 시간.
+; 적장 사냥 (12-23): 정예 → 중장 → 대장을 차례로, 끝없이 (사용자 12-23 "적장전도 무한"). 전체판, 앞 3칸 맛보기. 기록 = 이긴 칸 수(한도 없음) → 짧은 시간.
 ; 칸 흐름이 준비될 때까지 ready = false (들어가는 화면에 안 보임). 흐름을 만드는 쪽이 flow_script(예: res://scripts/game/foe_hunt.gd)를 적고 ready를 켠다.
-; 판 끝 값 = 흐름의 result(main): steps 0~9 · secs · difficulty 0~2 · won · locked · next. 기록은 영웅 × 난이도마다.
+; 판 끝 값 = 흐름의 result(main): n 이긴 칸 · t 초 · difficulty 0~2 (+ 덤 locked · note). 기록은 영웅 × 난이도마다.
 [ext_resource type="Script" path="res://scripts/data/side_mode_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 id = &"hunt"
 title = "적장 사냥"
-blurb = "정예, 중장, 대장을 차례로 꺾는다."
+blurb = "정예, 중장, 대장이 끝없이 차례로 온다."
 ready = false
 free = false
 free_steps = 3
-order_keys = PackedStringArray("steps", "secs")
+order_keys = PackedStringArray("n", "t")
 order_sign = PackedInt32Array(1, -1)
 by_difficulty = true
-line = "이긴 적장 {steps}   ·   {secs}"
-clock_keys = PackedStringArray("secs")
+line = "이긴 적장 {n}   ·   {t}"
+clock_keys = PackedStringArray("t")
 end_title = "사냥 끝"

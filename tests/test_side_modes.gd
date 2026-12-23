@@ -113,18 +113,18 @@ func test_endless_longer_then_more_kills() -> void:
 ## 적장 사냥: 이긴 칸이 많은 판이 앞, 같으면 더 빨리 끝낸 판. 영웅 × 난이도마다 따로.
 func test_hunt_more_steps_then_shorter() -> void:
 	var d := SideMode.data(SideMode.HUNT)
-	assert_bool(d.better({"steps": 4, "secs": 900.0}, {"steps": 3, "secs": 100.0})).is_true()
-	assert_bool(d.better({"steps": 3, "secs": 100.0}, {"steps": 4, "secs": 900.0})).is_false()
-	assert_bool(d.better({"steps": 4, "secs": 300.0}, {"steps": 4, "secs": 400.0})).is_true()
-	assert_bool(d.better({"steps": 4, "secs": 400.0}, {"steps": 4, "secs": 300.0})).is_false()
-	SideRecords.submit(d, &"sejong", {"mode": &"hunt", "hero": &"sejong", "difficulty": 0, "steps": 3, "secs": 410.0, "won": false, "locked": true, "next": "x"})
-	assert_dict(SideRecords.best(SideMode.HUNT, &"sejong", 0)).is_equal({"steps": 3, "secs": 410.0})
+	assert_bool(d.better({"n": 4, "t": 900.0}, {"n": 3, "t": 100.0})).is_true()
+	assert_bool(d.better({"n": 3, "t": 100.0}, {"n": 4, "t": 900.0})).is_false()
+	assert_bool(d.better({"n": 4, "t": 300.0}, {"n": 4, "t": 400.0})).is_true()
+	assert_bool(d.better({"n": 4, "t": 400.0}, {"n": 4, "t": 300.0})).is_false()
+	SideRecords.submit(d, &"sejong", {"mode": &"hunt", "hero": &"sejong", "difficulty": 0, "n": 3, "t": 410.0, "locked": true, "note": "x"})
+	assert_dict(SideRecords.best(SideMode.HUNT, &"sejong", 0)).is_equal({"n": 3, "t": 410.0})
 	assert_dict(SideRecords.best(SideMode.HUNT, &"sejong", 1)).is_empty()  # 난이도마다 따로
-	SideRecords.submit(d, &"sejong", {"difficulty": 1, "steps": 1, "secs": 90.0})
-	assert_int(int(SideRecords.best(SideMode.HUNT, &"sejong", 1)["steps"])).is_equal(1)
-	assert_int(int(SideRecords.best(SideMode.HUNT, &"sejong", 0)["steps"])).is_equal(3)
+	SideRecords.submit(d, &"sejong", {"difficulty": 1, "n": 1, "t": 90.0})
+	assert_int(int(SideRecords.best(SideMode.HUNT, &"sejong", 1)["n"])).is_equal(1)
+	assert_int(int(SideRecords.best(SideMode.HUNT, &"sejong", 0)["n"])).is_equal(3)
 	assert_dict(SideRecords.best(SideMode.ENDLESS, &"sejong")).is_empty()  # 모드마다 따로
-	assert_str(d.line_for({"steps": 3, "secs": 410.0})).contains("6:50")
+	assert_str(d.line_for({"n": 3, "t": 410.0})).contains("6:50")
 	assert_that(SideMode.flow(SideMode.ENDLESS)).is_null()  # 끝없는 싸움은 전장을 그냥 연다
 
 
