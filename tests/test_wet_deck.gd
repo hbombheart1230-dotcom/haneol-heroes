@@ -64,13 +64,13 @@ func test_walk_slides_but_the_dash_answers() -> void:
 func test_dries_when_the_pilsal_starts_or_the_boss_falls() -> void:
 	var b := _open(load(KURU), false, false)
 	for how in 2:
+		BossBigBeat.of(b).state = BossBigBeat.State.WAIT
 		var f := _lay(b)
 		f._physics_process(DT)
 		assert_float(f.left).is_greater(1.5)
 		if how == 0:
 			BossBigBeat.of(b).state = BossBigBeat.State.FIGHT
 		else:
-			BossBigBeat.of(b).state = BossBigBeat.State.WAIT
 			b.health.current = 0
 		f._physics_process(DT)
 		assert_float(f.left).is_less_equal(SlipField.DRY * 0.5)
