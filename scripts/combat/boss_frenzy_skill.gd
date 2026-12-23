@@ -137,7 +137,7 @@ func _may_arm(a: EnemyAttack) -> bool:
 	if a.state != EnemyAttack.State.READY or a.is_chaining() or a.has_meta(BossBigBeat.LOCK) or boss.has_meta(BossPhases.PENDING):
 		return false
 	var b := BossBigBeat.of(boss)
-	if b and (b.state != BossBigBeat.State.WAIT or (b.clock and b.clock.pending)):
+	if b and (b.state != BossBigBeat.State.WAIT or (b.clock and b.clock.pending and not BossFlag.pilsal_blocked(boss))):  # 군기가 없어 못 거는 와키 필살은 안 기다린다
 		return false
 	if BossFrenzyRoar.roaring(boss):
 		return first

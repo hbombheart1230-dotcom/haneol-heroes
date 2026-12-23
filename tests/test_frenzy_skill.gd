@@ -110,6 +110,7 @@ func test_later_ones_come_by_the_clock_but_never_with_the_finisher() -> void:
 	b.attack._chained = false
 	r.left = 0.0
 	var bb := BossBigBeat.of(b)
+	b.set_meta(BossFrame.PLANTS, [weakref(sp.spawn_at(load(SOLDIER), Vector2(200, 0)))])  # 와키 필살은 군기가 서 있어야
 	bb.clock.pending = true
 	BossFrenzySkill.tick(b, DT)
 	assert_int(r.state).is_equal(BossFrenzySkill.State.WAIT)
@@ -139,7 +140,6 @@ func test_later_ones_come_by_the_clock_but_never_with_the_finisher() -> void:
 	bb.left = 0.0
 	b.attack._cooldown = 9.0
 	b.attack.last_kind = -1
-	b.set_meta(BossFrame.PLANTS, [weakref(sp.spawn_at(load(SOLDIER), Vector2(200, 0)))])  # 와키 필살은 군기가 서 있어야
 	bb.tick(DT)
 	assert_int(bb.state).is_not_equal(BossBigBeat.State.WAIT)  # 필살이 먼저
 	BossFrenzySkill.tick(b, DT)
