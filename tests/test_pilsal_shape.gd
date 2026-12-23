@@ -97,14 +97,14 @@ func test_strokes_stay_in_the_danger() -> void:
 			var all := PilsalShapeFx.strokes(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit, f.pilsal_range_size)
 			assert_int(all.size()).is_equal(2 if f.pilsal_range_kind == PilsalRange.Kind.CROSS else 1)  # 큰 획 하나 (낫만 둘)
 			for st in all:
-				var path := PilsalStroke.smooth(st["path"], 48)
+				var line := PilsalStroke.smooth(st["path"], 48)
 				for i in range(1, 48):
 					if f.pilsal_range_kind == PilsalRange.Kind.CROSS and i > 6 and i < 42:
 						continue  # 엇갈리는 가운데: 한 줄의 폭이 다른 줄 위에 있다
-					var n := (path[i + 1] - path[i - 1]).normalized().orthogonal()
+					var n := (line[i + 1] - line[i - 1]).normalized().orthogonal()
 					for side: float in [-1.0, 1.0]:
-						var p := path[i] + n * side * float(st["w"]) * 0.5
-						assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit, p, f.pilsal_range_size)).override_failure_message("%s %d도 %d %s" % [path[i], deg, i, p]).is_true()
+						var p := line[i] + n * side * float(st["w"]) * 0.5
+						assert_bool(PilsalRange.inside(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit, p, f.pilsal_range_size)).override_failure_message("%s %d도 %d %s" % [line[i], deg, i, p]).is_true()
 
 
 ## 놓인 쪽은 트여 있는 한 그대로 (예고가 뒤집히지 않게), 막히면 옮긴다. 반쪽은 대장에게서 먼 쪽을 먼저 비운다.
