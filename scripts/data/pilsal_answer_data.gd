@@ -260,6 +260,12 @@ func reflect_need(level: int) -> int:
 @export var lure_dash: float = 0.3
 @export var lure_bite_px: float = 70.0
 @export var lure_stuck: float = 0.75
+## 0보다 크면: 박힌 뒤 이 초 안에 대숲을 손으로 한 번 쳐야 (lure_cut_px 안) 대나무가 lure_fall_time초에 쓰러져 덮치고 기꺾 (사용자 12-23 '당위성').
+## 안 치면 낫을 빼고 이어 싸운다 (기꺾도 벌도 없음). 0 = 박히면 곧 기꺾.
+@export var lure_cut_time: float = 0.0
+@export var lure_cut_px: float = 230.0
+@export var lure_fall_time: float = 0.45
+@export var cut_text: String = ""
 ## 선·물린 대숲 그림 (Codex image_gen)과 폭(px).
 @export var lure_stand_art: Texture2D
 @export var lure_snag: Texture2D

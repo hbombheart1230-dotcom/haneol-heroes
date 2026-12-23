@@ -229,6 +229,8 @@ static func tick(e: Enemy) -> void:
 	PilsalReflectAnswer.tick(e)
 	for run: RefCounted in _runs(e):
 		run.call(&"tick")
+	if not answering(e):  # 답이 스스로 놓아줌 (let_go)
+		return
 	PilsalHookAnswer.tick(e)
 	PilsalHindranceRun.tick(e)
 	PilsalTargetRules.tick(e, data_of(e), e.get_meta(TARGETS, []))
@@ -251,6 +253,15 @@ static func tick(e: Enemy) -> void:
 			e.set_meta(FAIL, int(e.get_meta(FAIL, 0)) + 1)
 		_clear(e)
 		fail(e, big_missed)
+
+
+## 답도 벌도 없이 필살을 접는다 (죽림공이 낫을 빼고 이어감, 12-23): 기꺾·반드시 맞는 타·쓰러짐 창 없음.
+static func let_go(e: Enemy) -> void:
+	var b := BossBigBeat.of(e)
+	if b:
+		b.fold()
+	else:
+		clear(e)
 
 
 ## 우두머리에게 먹힌 답 (12-17 사용자 '나'): 금빛 '기세를 꺾었다' + 그로기, 필살 중이면 접힘. 와키 군기 셋도 (BossFlag.on_broken).

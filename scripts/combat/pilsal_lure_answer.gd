@@ -22,6 +22,7 @@ var shift_to := Vector2.ZERO
 var bite_at := INF
 var caught := -1
 var bitten := false
+var cut_at := INF  # 박힌 대숲을 벤 때 (lure_cut_time > 0)
 var won := false
 var view: PilsalLureView
 
@@ -207,8 +208,9 @@ func _catch(p: Player, now: float) -> void:
 	caught = hid
 	bite_at = now + data.lure_dash
 	p.grant_invulnerability(data.lure_dash + 0.4)  # 대숲이 막아 준다
-	boss.set_meta(BossPilsalAnswer.UNTIL, bite_at + data.lure_stuck + 1.0)
-	BossPilsalAnswer.hold_back(boss, data.lure_dash + data.lure_stuck + 0.3)
+	var stay := data.lure_stuck if data.lure_cut_time <= 0.0 else data.lure_cut_time + data.lure_fall_time
+	boss.set_meta(BossPilsalAnswer.UNTIL, bite_at + stay + 1.0)
+	BossPilsalAnswer.hold_back(boss, data.lure_dash + stay + 0.3)
 	EnemySprite.show_pose(boss, &"attack", data.lure_dash + 0.25)
 	BigBeatCueView.dismiss(boss)
 	if Feedback.instance:
@@ -231,9 +233,37 @@ func _bite(now: float) -> void:
 		if fb:
 			fb.play(&"gugak_buk", 0.0, 0.7)
 			fb.add_trauma(0.6)
-		BigBeatCueView.stagger(boss, data.finish_text, data.lure_stuck + 0.1, 70, 0.2)
+		if data.lure_cut_time > 0.0:
+			BigBeatCueView.stagger(boss, data.cut_text, data.lure_cut_time, 92, 0.2)
+		else:
+			BigBeatCueView.stagger(boss, data.finish_text, data.lure_stuck + 0.1, 70, 0.2)
 	boss.global_position = stop + way.orthogonal() * sin((now - bite_at) * TAU * 5.0) * 6.0
-	won = won or now >= bite_at + data.lure_stuck
+	if data.lure_cut_time <= 0.0:
+		won = won or now >= bite_at + data.lure_stuck
+	elif cut_at == INF:
+		if _cut(now):
+			cut_at = now
+			BigBeatCueView.dismiss(boss)
+			if is_instance_valid(view):
+				view.fell()
+			if Feedback.instance:
+				Feedback.instance.play(&"slash", 0.0, 0.9)
+		elif now >= bite_at + data.lure_cut_time:  # 안 벴다: 낫을 빼고 그냥 이어 싸운다 (벌 없음)
+			BossPilsalAnswer.let_go(boss)
+	elif now >= cut_at + data.lure_fall_time and not won:
+		won = true
+		if Feedback.instance:
+			Feedback.instance.play(&"e_heavy", 0.0, 0.6)
+			Feedback.instance.add_trauma(0.7, (boss.global_position - spots[caught]).normalized())
+
+
+## 박힌 대숲을 벴나: 박힌 뒤 손으로 친 것 한 번 (대숲 곁 lure_cut_px 안). 저절로 나가는 평타는 안 셈.
+func _cut(now: float) -> bool:
+	var p := MetaRef.valid(boss.target) as Player
+	if p == null or p.is_dead() or p.global_position.distance_to(spots[caught]) > data.lure_cut_px:
+		return false
+	var since := PilsalCounterAnswer.since_hand(p, now)
+	return since <= 0.1 and now - since > bite_at + 0.05
 
 
 static func clear(e: Enemy) -> void:

@@ -12,6 +12,11 @@ var _t := 0.0
 var _bite := -1
 var _bite_t := 0.0
 var _end := -1.0
+var _fall_t := -1.0  # 벤 뒤 지난 초
+var _landed := false
+var _down := Vector2.ZERO  # 대나무가 덮치는 자리 (대장 몸)
+const LEAF := preload("res://assets/vfx/enemy/jungnim/leaves/leaf_burst.png")
+const SNAP_Y := 0.6  # 꺾인 그림에서 갈라진 자리 (위에서부터의 몫)
 var _top: Node2D
 
 
@@ -42,13 +47,31 @@ func bite(i: int) -> void:
 
 
 func finish(won: bool) -> void:
-	_end = 0.6 if won else 0.3
+	_end = (1.8 if _fall_t >= 0.0 else 0.6) if won else 0.3  # 쓰러진 대나무는 기꺾 동안 대장 위에 남는다
+
+
+## 벴다: 갈라진 자리 위가 떨어져 나와 대장을 덮친다.
+func fell() -> void:
+	_fall_t = 0.0
+	_down = a.boss.global_position
+	PilsalKegBlast.play_art(get_parent(), spots[_bite] + Vector2(0, -_size().y * 0.4), LEAF, data.lure_art_px * 1.1, 0.4, 0.25)
+
+
+func _size() -> Vector2:
+	var tex := data.lure_snag
+	var w := data.lure_art_px * 1.2
+	return Vector2(w, w * tex.get_height() / tex.get_width()) if tex else Vector2(w, w)
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	if _bite >= 0:
 		_bite_t += delta
+	if _fall_t >= 0.0:
+		_fall_t += delta
+		if not _landed and _fall_t >= data.lure_fall_time:
+			_landed = true
+			PilsalKegBlast.play_art(get_parent(), _down, LEAF, data.lure_art_px * 1.7, 0.6, 0.0)
 	if _end >= 0.0:
 		_end -= delta
 		if _end < 0.0:
@@ -100,8 +123,12 @@ func _draw_top() -> void:
 	var m := AnswerMark.DEFAULT
 	var p := _hero()
 	for i in spots.size():
-		if i == _bite:
+		if i == _bite and _fall_t >= 0.0:
+			_falling(i, f)
+		elif i == _bite:
 			_bamboo(_top, i, f)
+			if data.lure_cut_time > 0.0:
+				_cut_here(i, f)
 		elif p and p.global_position.y < spots[i].y:
 			_bamboo(_top, i, f * (0.6 if p.global_position.distance_to(spots[i]) < data.lure_art_px * 0.8 else 1.0))
 	if p and _bite < 0 and a.caught < 0 and is_instance_valid(a.boss):
@@ -115,6 +142,39 @@ func _draw_top() -> void:
 			var bar := (to - from).normalized().orthogonal() * data.lure_px
 			InkPaint.along(_top, InkPaint.STROKE, to - bar * 1.1, to + bar * 1.1, 40.0, Color(0.02, 0.03, 0.02, 0.9 * f))
 			InkPaint.along(_top, InkPaint.STROKE, to - bar, to + bar, 26.0, Color(m.color, f))
+
+
+## 벨 자리: 갈라진 곳을 가로지르는 한지빛 붓 획이 숨 쉰다 (고리 아님 — 베라는 뜻이라 획).
+func _cut_here(i: int, f: float) -> void:
+	var at := spots[i] + Vector2(0, 18 - _size().y * (1.0 - SNAP_Y))
+	var k := 0.5 + 0.5 * sin(_bite_t * TAU * 2.5)
+	var half := Vector2(data.lure_art_px * (0.5 + 0.08 * k), -data.lure_art_px * 0.2)
+	InkPaint.along(_top, InkPaint.STROKE, at - half, at + half, 30.0, Color(0.02, 0.03, 0.02, 0.8 * f))
+	InkPaint.along(_top, InkPaint.STROKE, at - half, at + half, 17.0, Color(AnswerMark.DEFAULT.color, (0.7 + 0.3 * k) * f))
+
+
+## 벤 뒤: 밑동은 서 있고, 윗동이 갈라진 자리에서 떨어져 나와 대장 위에 가로로 눕는다 (처음엔 천천히, 끝에 확).
+func _falling(i: int, f: float) -> void:
+	var tex := data.lure_snag
+	if tex == null:
+		return
+	var s := _size()
+	var th := float(tex.get_height())
+	var tw := float(tex.get_width())
+	var side := -1.0 if a.home.x > spots[i].x else 1.0
+	var base := spots[i] + Vector2(0, 18)
+	_top.draw_set_transform(base, 0.0, Vector2(side, 1.0))
+	_top.draw_texture_rect_region(tex, Rect2(-s.x * 0.5, -s.y * (1.0 - SNAP_Y), s.x, s.y * (1.0 - SNAP_Y)), Rect2(0, th * SNAP_Y, tw, th * (1.0 - SNAP_Y)), Color(1, 1, 1, f))
+	var k := clampf(_fall_t / data.lure_fall_time, 0.0, 1.0)
+	var go := k * k * k
+	var bounce := sin(clampf((_fall_t - data.lure_fall_time) / 0.18, 0.0, 1.0) * PI) * 14.0 if k >= 1.0 else 0.0
+	var from := base + Vector2(0, -s.y * (1.0 - SNAP_Y))
+	var at := from.lerp(_down + Vector2(0, 6.0), go) - Vector2(0, sin(k * PI) * 40.0 + bounce)
+	var turn := (1.0 if _down.x >= spots[i].x else -1.0) * lerpf(0.0, PI * 0.47, go)
+	_top.draw_set_transform(at, turn, Vector2(side, 1.0))
+	var h := s.y * SNAP_Y
+	_top.draw_texture_rect_region(tex, Rect2(-s.x * 0.5, lerpf(-h, -h * 0.5, go), s.x, h), Rect2(0, 0, tw, th * SNAP_Y), Color(1, 1, 1, f))
+	_top.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _bamboo(c: CanvasItem, i: int, f: float) -> void:
