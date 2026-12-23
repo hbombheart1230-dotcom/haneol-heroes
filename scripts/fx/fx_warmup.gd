@@ -153,6 +153,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return FlowBurstFx.SHADER if (r as FlowBurstData).fire else null
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.BLIND:
 		return Whiteout.SHADER
+	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.GRASS:
+		return VenomGrass.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).spread_width > 0.0:
 		return IceSheet.SHADER if (r as BossDebuffData).round_floor else WetDeck.SHADER
 	if r is AcornFallData:

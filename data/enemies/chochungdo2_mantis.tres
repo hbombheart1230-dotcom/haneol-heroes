@@ -23,6 +23,7 @@
 [ext_resource type="Resource" path="res://data/combat/boss_frame_chochungdo2_mantis.tres" id="frame"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_fx.tres" id="fx_jungnim"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_reap.tres" id="hv_jungnim_reap"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy_skill/jungnim.tres" id="fz_skill"]
 
 [sub_resource type="Resource" id="T_claw_read_follow"]
 script = ExtResource("2_attack")
@@ -304,6 +305,7 @@ break_gauge_mult = 1.2
 big_beat = SubResource("BigBeat")
 frame = ExtResource("frame")
 frenzy = ExtResource("frenzy")
+frenzy_skill = ExtResource("fz_skill")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 finale_slow_time = 1.65

@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="BossFrenzySkillData" format=3]
+
+; 죽림공 (사임당) 광폭 새 기술 "독풀 돋우기" (27, 사용자 12-23): 낫을 박은 자리에서 독풀이 번져 설 자리가 준다. 베면 사라진다.
+; 보통 2.4초 약하게 · 어려움 3.2초 · 지옥은 돋은 동안 뛰어 덮치기 한 번 (예고 1.1초). 필살(대숲 답)이 시작되면 걷힌다.
+[ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_debuff_data.gd" id="3_debuff"]
+[ext_resource type="Resource" path="res://data/vfx/flow/venom_palette.tres" id="venom"]
+
+[sub_resource type="Resource" id="Pounce"]
+script = ExtResource("2_atk")
+kind = 4
+move_name = "뛰어 덮치기"
+anim = &"attack2"
+live_anim = &"l_pounce"
+trigger_range = 900.0
+windup = 1.1
+length = 460.0
+width = 110.0
+damage = 10
+frame_hp_frac = 0.12
+cooldown = 2.4
+recovery = 1.0
+bypass_cap = true
+no_lane_flanks = true
+
+[sub_resource type="Resource" id="Grass"]
+script = ExtResource("3_debuff")
+kind = 4
+seconds = PackedFloat32Array(2.4, 3.2, 3.6)
+hell_follow = SubResource("Pounce")
+word = "풀을 베어라!"
+spread_width = 600.0
+round_floor = true
+palette = ExtResource("venom")
+lanes = PackedFloat32Array(2, 1, 1)
+hurt_frac = PackedFloat32Array(0.02, 0.03, 0.03)
+
+[sub_resource type="Resource" id="Sow"]
+script = ExtResource("2_atk")
+kind = 0
+move_name = "독풀 돋우기"
+move_rank = 1
+anim = &"attack"
+live_anim = &"l_claw"
+trigger_range = 420.0
+windup = 1.0
+radius = 150.0
+damage = 10
+frame_hp_frac = 0.12
+cooldown = 2.4
+recovery = 1.2
+bypass_cap = true
+no_lane_flanks = true
+strike_sfx = &"e_heavy"
+debuff = SubResource("Grass")
+
+[resource]
+script = ExtResource("1_data")
+attack = SubResource("Sow")
+first_range = 700.0
+every = 11.0

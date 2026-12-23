@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 죽림공 독풀 (27): 대나무 초록 몸에 끝만 시큼한 연두 (보라 = 사임당이라 안 씀). 묵포공 덩굴(먹)·대숲(큰 대)과 갈리게 밝고 뾰족하게.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(0.97, 1, 0.78, 1)
+core = Color(0.85, 0.93, 0.3, 1)
+body = Color(0.388, 0.678, 0.333, 1)
+deep = Color(0.18, 0.478, 0.235, 1)
+ash_dark = Color(0.3, 0.42, 0.26, 1)
+ash_light = Color(0.8, 0.88, 0.6, 1)
+ink = Color(0.051, 0.141, 0.075, 1)
