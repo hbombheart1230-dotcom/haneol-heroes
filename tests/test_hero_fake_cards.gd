@@ -152,7 +152,7 @@ func test_critter_card_bites_once_more() -> void:
 func test_critter_card_pops_on_last_bite_without_hidden_percent() -> void:
 	var p := _props(_card("sd", "shin_saimdang", &"critter_dmg"))
 	assert_bool(p.has("damage")).is_false()  # 보이지 않는 공격력 % 없음 (12-01 규칙)
-	assert_float((p["pop_ratio"] as StatMod).value).is_equal(1.0)
+	assert_float((p["pop_ratio"] as StatMod).value).is_equal(2.4)
 
 
 ## 빠른 칼 (12-23 재결정): 평타만 빨라진다 — 마무리 박자 카드(quick_cards)만 더하고 막힘은 안 바꾼다. 0장은 하나도 안 바뀜.
