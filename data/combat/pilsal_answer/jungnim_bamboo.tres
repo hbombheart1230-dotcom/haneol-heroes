@@ -3,7 +3,9 @@
 ; 죽림공 필살 답 '대숲에 낫 박기' (12-22 사용자 "사임당 세종 너무 쉽고 특징이 없어", 12-17 승인 표): 굵은 대숲 둘 가운데 하나 뒤에 숨으면
 ; 영웅을 겨누고 달려들던 낫이 대숲에 박혀 못 빠짐 → 기세 꺾임 + 그로기. 못 숨으면 마지막 낫이 반드시 맞는다.
 ; 저절로 안 풀리게: 붙어 치면 대숲 뒤일 수 없고, 지나가다 겹친 것은 안 셈 (lure_stand 0.6초 — 0.3초일 때 대장을 쫓아 뛰던 손이 대숲 뒤를 지나다 5% 풀었음, 12-23). 처음부터 막아 주는 자리에는 안 세움 (lure_off_deg).
-; 창 4.0초 (두 번째부터 3.5) — 대숲은 영웅 반대쪽에 서서 돌아가야 하고, 가장 나쁜 자리에서 걸어 돌기 약 660px (사임당 남는 시간 1.2초쯤). 어려움(가는 대는 베임)·지옥(낫 두 번)은 다음에.
+; 12-23 사용자 "대나무 좀 크고, 못 피하면 100퍼 맞게": 대숲 그림 165 → 248 · 막는 반 너비 58 → 87 (둘 다 1.5배), 못 숨으면 내닫기로 멀리 가도 맞음,
+; 대신 창 4.0/3.5 → 5.0/4.5초. 대숲이 넓어져 75도 돌아서는 그대로 숨겨졌다 → 100도. 마지막 낫 = 최대 체력의 34% (어려움 44 · 지옥 54), 앞 세 낫(16%)은 내닫기로 피할 수 있다.
+; (아래는 앞 값) 창 4.0초 (두 번째부터 3.5) — 대숲은 영웅 반대쪽에 서서 돌아가야 하고, 가장 나쁜 자리에서 걸어 돌기 약 660px (사임당 남는 시간 1.2초쯤). 어려움(가는 대는 베임)·지옥(낫 두 번)은 다음에.
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim_hero/bamboo_stand.png" id="2_stand"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim_hero/bamboo_snag.png" id="3_snag"]
@@ -15,7 +17,15 @@ count = 2
 lure_stand_art = ExtResource("2_stand")
 lure_snag = ExtResource("3_snag")
 finish_text = "낫이 대숲에 박혔다!"
-time = 4.0
-time_again = 3.5
+time = 5.0
+time_again = 4.5
+no_escape = true
+missed_text = "못 숨었다!"
+lure_gap = 250.0
+lure_shift_deg = 100.0
+lure_px = 87.0
+lure_behind = 150.0
+lure_bite_px = 95.0
+lure_art_px = 248.0
 hint = "대숲 뒤에 숨어라"
 hint_px = 92

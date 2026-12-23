@@ -19,10 +19,9 @@ static func begin(e: Enemy, d: PilsalAnswerData, sp: EnemySpawner, label: String
 		PilsalLobAnswer.start(e, d)
 		return BossPilsalAnswer.open_window(e, d, label, list)
 	if d.kind == PilsalAnswerData.Kind.REFLECT:  # 세울 것 없음: 탄을 쏜다 (tick)
-		e.set_meta(BossPilsalAnswer.SHOTS_LEFT, d.count)
-		e.set_meta(BossPilsalAnswer.NEXT_SHOT, EnemyAttack.now_sec() + d.shot_first)
-		e.remove_meta(BossPilsalAnswer.REFLECTED)
-		return BossPilsalAnswer.open_window(e, d, label, list)
+		var secs := BossPilsalAnswer.open_window(e, d, label, list)
+		PilsalReflectAnswer.start(e, d)
+		return secs
 	if d.kind == PilsalAnswerData.Kind.BANNERS:  # 와키: 꽂혀 있는 군기가 답 물체 (없으면 필살이 시작되지 않음 — BossFlag.pilsal_blocked)
 		list = BossFlag.live(e)
 		if list.is_empty():

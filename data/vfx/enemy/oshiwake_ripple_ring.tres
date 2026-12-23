@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/aura.png" id="t_arc"]
 
 ; 오시와케 징 둘째 물결 (12-22 메인): 판정이 도넛 310~480인데 가운데 터짐이 나왔다 → 쇠 칼날 호 셋 + 60도 돌린 셋으로 바깥 띠만.
+; 12-23: 판정이 190~545로 넓어짐 → 안쪽부터 물결 셋 (228~289 · 327~414 · 430~545)이 맞는 띠를 채운다.
 ; art_fill 1.144 = 그림 바깥 0.88 × 벌 hit_boost 1.3 (판정 끝 = 그림 끝), 안쪽 0.69 → 376 (안전한 310 밖).
 [sub_resource type="Resource" id="Arc2"]
 script = ExtResource("1_vfx")
@@ -22,11 +23,43 @@ fit_exact = true
 fit_uncapped = true
 gold_ring = false
 
+[sub_resource type="Resource" id="Mid"]
+script = ExtResource("1_vfx")
+count = 0
+decal = ExtResource("t_arc")
+decal_size = 460.0
+decal_grow = 1.0
+decal_time = 0.45
+decal_fade_in = 0.05
+decal_align = true
+decal_angle_deg = 20.0
+glow = 0.0
+art_fill = 1.144
+fit_exact = true
+fit_uncapped = true
+gold_ring = false
+
+[sub_resource type="Resource" id="Inner"]
+script = ExtResource("1_vfx")
+count = 0
+decal = ExtResource("t_arc")
+decal_size = 460.0
+decal_grow = 1.0
+decal_time = 0.4
+decal_fade_in = 0.05
+decal_align = true
+decal_angle_deg = 40.0
+glow = 0.0
+art_fill = 1.144
+fit_exact = true
+fit_uncapped = true
+gold_ring = false
+
 [sub_resource type="Resource" id="S"]
 script = ExtResource("2_stack")
-layers = Array[ExtResource("1_vfx")]([SubResource("Arc2")])
-delays = PackedFloat32Array(0.05)
-sizes = PackedFloat32Array(1.0)
+layers = Array[ExtResource("1_vfx")]([SubResource("Inner"), SubResource("Mid"), SubResource("Arc2")])
+delays = PackedFloat32Array(0, 0.03, 0.06)
+sizes = PackedFloat32Array(0.53, 0.76, 1)
 
 [resource]
 script = ExtResource("1_vfx")
