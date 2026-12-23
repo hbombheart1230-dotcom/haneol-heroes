@@ -29,7 +29,7 @@ func test_wave_spreads_and_leaves_dry_spots() -> void:
 		f._physics_process(DT)
 	assert_bool(f.covers(Vector2(0, 400))).is_true()
 	assert_bool(f.covers(Vector2(300, 700))).is_true()  # 맞는 띠 밖까지 번졌다
-	assert_bool(f.covers(Vector2(400, 700))).is_false()
+	assert_bool(f.covers(Vector2(500, 700))).is_false()
 	for s in f.spots:
 		var at := f.to_global(Vector2(s.x, s.y))
 		assert_bool(f.covers(at)).is_false()

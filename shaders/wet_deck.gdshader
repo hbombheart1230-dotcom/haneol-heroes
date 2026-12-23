@@ -43,14 +43,15 @@ void fragment() {
 
 	// 얇은 물: 갑판이 비치고, 붓결을 따라 빛줄기가 흐른다
 	float line = 1.0 - abs(hair * 2.0 - 1.0);
-	vec4 o = over(vec4(0.0), mix(deep_col.rgb, body_col.rgb, 0.3 + 0.55 * smoothstep(0.25, 0.75, big)), wet * (0.42 + 0.16 * smoothstep(0.0, 70.0, w)));
-	o = over(o, core_col.rgb, wet * smoothstep(0.72, 0.97, line) * mix(0.25, 0.6, big));
+	vec4 o = over(vec4(0.0), mix(deep_col.rgb, body_col.rgb, 0.3 + 0.55 * smoothstep(0.25, 0.75, big)), wet * (0.5 + 0.18 * smoothstep(0.0, 70.0, w)));
+	o = over(o, core_col.rgb, wet * smoothstep(0.72, 0.97, line) * mix(0.4, 0.8, big));
 	// 가장자리: 가는 먹 안쪽에 끊어진 물거품
-	float broken = smoothstep(0.42, 0.66, edge * 0.45 + hair * 0.55);
+	float isle = 1.0 - smoothstep(20.0, 60.0, abs(spots));  // 마른 자리 둘레는 덜 끊겨 섬으로 읽힌다
+	float broken = smoothstep(0.42 - 0.22 * isle, 0.66 - 0.22 * isle, edge * 0.45 + hair * 0.55);
 	o = over(o, ink_col.rgb, smoothstep(0.0, 4.0, w) * (1.0 - smoothstep(4.0, 12.0, w)) * left_k * broken * 0.45);
 	o = over(o, hot_col.rgb, smoothstep(7.0, 12.0, w) * (1.0 - smoothstep(13.0, 30.0, w)) * left_k * broken * 0.9);
 	// 마른 자리: 젖은 갑판보다 밝은 마른 나무
-	o = over(o, ash_light.rgb, (1.0 - smoothstep(-34.0, -6.0, spots)) * open * step(0.0, d) * (1.0 - dry_k) * 0.22);
+	o = over(o, ash_light.rgb, (1.0 - smoothstep(-34.0, -6.0, spots)) * open * step(0.0, d) * (1.0 - dry_k) * 0.4);
 
 	// 지나가는 물마루: 앞은 흰 거품이 붓끝처럼 갈라지고, 뒤는 짙은 몸
 	float back = front - p.x;

@@ -21,7 +21,7 @@ hero_top_vfx = ExtResource("fx_hero_cannon")
 [sub_resource type="Resource" id="Cannon"]
 script = ExtResource("2_atk")
 kind = 0
-move_name = "갑판 덮는 파도"
+move_name = "화포 한 방"
 anim = &"shout"
 live_anim = &"l_cast"
 trigger_range = 1200.0
@@ -41,10 +41,10 @@ seconds = PackedFloat32Array(2.2, 3.2, 3.4)
 slip = PackedFloat32Array(0.34, 0.5, 0.53)
 hell_follow = SubResource("Cannon")
 word = "마른 자리로!"
-spread_width = 640.0
+spread_width = 940.0
 palette = ExtResource("sea")
 dry_spots = 3
-dry_radius = 90.0
+dry_radius = 95.0
 
 [sub_resource type="Resource" id="Wave"]
 script = ExtResource("2_atk")
