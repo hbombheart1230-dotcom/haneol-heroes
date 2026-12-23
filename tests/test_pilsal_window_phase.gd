@@ -283,3 +283,27 @@ func test_dying_in_the_window_is_immediate() -> void:
 		_drop()
 	assert_int(seen).is_greater_equal(10)
 	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()
+
+
+## 소다 (12-23): 광폭 전 첫 필살은 화약통 없는 작은 것. 광폭의 절정은 화약통이 서고, 접혀도 다시 화약통이 선다 (첫 필살로 센 때도).
+func test_soda_keg_stands_only_at_the_climax_and_comes_back() -> void:
+	var b := _open(load("res://data/enemies/tsushima_pirate_chief.tres"), false, false)
+	var bb := BossBigBeat.of(b)
+	_arm(b)
+	assert_bool(b.has_meta(BossPilsalAnswer.SMALL)).is_true()
+	assert_array(b.get_meta(BossPilsalAnswer.TARGETS, [])).is_empty()
+	bb._abort(b.attack, false)
+	b.set_meta(BossBigBeat.COUNT, 0)
+	b.set_meta(BossFrenzy.META, true)
+	bb.clock.enter_frenzy()
+	for i in 2:
+		b.attack.cancel()
+		b.attack._cooldown = 0.0
+		b.attack.last_kind = -1
+		_arm(b)
+		bb.clock._took_climax = true
+		assert_bool(_waiting(b)).override_failure_message("%d번째" % i).is_true()
+		assert_int((b.get_meta(BossPilsalAnswer.TARGETS, []) as Array).size()).is_equal(1)
+		if i == 0:
+			bb._abort(b.attack, false)
+	_drop()

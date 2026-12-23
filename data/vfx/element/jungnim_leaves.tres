@@ -118,6 +118,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.36, 0.7, 0.38, 1)
 element = &"leaves"
 own_band = SubResource("OwnBand")
 own_band_thrust = false

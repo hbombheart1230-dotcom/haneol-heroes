@@ -22,4 +22,3 @@ under_alpha = 0.0
 burst_tex = ExtResource("t_burst")
 burst_tint = Color(0.36, 0.72, 0.7, 0.9)
 burst_thick = 0.12
-ring_color = Color(0.5, 0.86, 0.82, 0.95)

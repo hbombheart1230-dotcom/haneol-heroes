@@ -221,6 +221,7 @@ sizes = PackedFloat32Array(1.0, 0.9)
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.95, 0.97, 1.0, 1)
 element = &"snow"
 pull = SubResource("Hook")
 slam = SubResource("Slam")
@@ -228,6 +229,8 @@ cone = SubResource("Cone")
 cone_art = SubResource("V_swing_full")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
+no_echo = PackedStringArray("도끼 휘두르기")
+pull_marks = false
 art_own_colour = true
 art_life_mul = {
 ExtResource("o_slam"): 1.7

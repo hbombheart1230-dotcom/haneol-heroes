@@ -193,6 +193,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+frenzy_ring = Color(0.2, 0.58, 0.46, 1)
 element = &"typhoon"
 cone = SubResource("Cone")
 pull = SubResource("Hook")
@@ -200,6 +201,7 @@ slam = SubResource("Blast")
 own_band = SubResource("OwnBand")
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
+no_stroke = PackedStringArray("화포 한 방")
 mark_cone = false
 art_layers = true
 ; 12-22 (멈춰 있는 큰 초승달, 판정 끝의 1.40배): 뱃칼 초승달과 그 곁 채움·뒤 자국을 뺌 (영웅보다 큰 검은 초승달이 0.8초 넘게 머물렀다) — 비바람 획 한 번 0.32초만

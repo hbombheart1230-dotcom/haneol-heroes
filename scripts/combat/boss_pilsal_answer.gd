@@ -309,8 +309,8 @@ static func give_back(e: Enemy) -> void:
 	if not unjudged(e):
 		return
 	var n := int(e.get_meta(BossBigBeat.COUNT, 0))
-	if n > 1:
-		e.remove_meta(BIG_FRENZY)  # 첫 필살이 아닌데 컸다 = 광폭 몫
+	if n > 1 or not data_of(e).big_first:
+		e.remove_meta(BIG_FRENZY)  # 첫 필살이라 큰 것이 아니다 = 광폭 몫 (소다는 첫 필살도 작은 것, 12-23)
 	e.set_meta(BossBigBeat.COUNT, maxi(n - 1, 0))
 
 

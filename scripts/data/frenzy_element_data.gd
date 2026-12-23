@@ -28,13 +28,3 @@ extends Resource
 @export var burst_tint: Color = Color(1, 1, 1, 0.95)
 ## 획 두께 = 길이 × 이 몫.
 @export var burst_thick: float = 0.3
-
-@export_group("퍼지는 고리")
-## 고리 색 (12-23 사용자 "광폭 고리 원소색은?"): 먹 고리 위에 이 색 붓 고리를 겹쳐 긋는다. 알파 0 = 안 씀. ring_tex가 있으면 그쪽.
-@export var ring_color: Color = Color(0, 0, 0, 0)
-## 고리 그림 (FxLayer 고리 대신). 그림 지름 = 고리 바깥 반지름 × 2 × ring_fit — 그림 띠 바깥(알파 90%)이 다치는 띠 바깥에 맞게.
-@export var ring_tex: Texture2D
-@export var ring_fit: float = 1.1
-## 그림 밑 한지빛 테 (어두운 바닥에서 띠가 보이게): 색(알파 0 = 없음)·크기 몫.
-@export var ring_paper: Color = Color(0.95, 0.92, 0.84, 0.35)
-@export var ring_paper_scale: float = 1.04

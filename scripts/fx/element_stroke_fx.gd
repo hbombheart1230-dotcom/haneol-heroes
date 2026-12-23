@@ -185,6 +185,16 @@ func _attach() -> void:
 	m.set_shader_parameter("reveal", 1.0)
 	m.set_shader_parameter("erode", 0.0)
 	material = m
+	if data and data.body_color.a > 0.0:
+		colour(data.body_color, data.rim_color, data.light_color)
+
+
+## 세 색으로 칠한다: 몸(원소색)·테(가는 먹)·밝은 결. 자료의 body_color와 같은 일 — 그림마다 색이 다른 곳(띠)이 직접 부른다.
+func colour(body: Color, rim: Color, light: Color) -> void:
+	var m := material as ShaderMaterial
+	m.set_shader_parameter("body_col", body)
+	m.set_shader_parameter("rim_col", rim)
+	m.set_shader_parameter("light_col", light)
 
 
 func age() -> float:

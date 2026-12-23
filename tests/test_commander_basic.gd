@@ -227,6 +227,9 @@ func test_swings_yield_at_the_strike_cap() -> void:
 	var e := _boss()
 	e.set_meta(BossFrenzy.META, true)
 	e.attack.age = 25.0
+	var on := _row().duplicate() as CommanderBasicData  # 지금 자료는 광폭 평타 0 (12-23) — 천장은 켰을 때를 본다
+	on.frenzy_swings = 1
+	e.attack.basic.data = on
 	e.attack.basic._struck = full
 	_landed(e, _solo(e.data.patterns[1]))
 	assert_bool(CommanderBasic.is_basic(e.attack.data)).is_false()
@@ -298,3 +301,14 @@ func test_lane_cut_starts_and_hits_only_its_lane() -> void:
 	for i in 50:
 		a.tick(1.0 / 60.0, e.global_position, p)
 	assert_int(a.strikes).is_equal(1)
+
+
+## 23.1은 23보다 어려워지지 않게 (12-23 사용자 "살짝 빡세다"): 광폭 동안 평타를 끼우지 않는다, 광폭 전에는 끼운다.
+func test_no_swings_in_frenzy() -> void:
+	var e := _boss()
+	_landed(e, _solo(e.data.patterns[1]))
+	assert_bool(CommanderBasic.is_basic(e.attack.data)).is_true()
+	var f := _boss()
+	f.set_meta(BossFrenzy.META, true)
+	_landed(f, _solo(f.data.patterns[1]))
+	assert_bool(CommanderBasic.is_basic(f.attack.data)).is_false()

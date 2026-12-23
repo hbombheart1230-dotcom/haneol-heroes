@@ -99,6 +99,8 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 			print("[acc-hurt] 숨죽이기 창 안에서 맞음 %d hero %s hand %s" % [applied, hero, hand]))
 	for i in 240:  # 등장 연출
 		await process_frame
+	if not BossPilsalAnswer.data_of(e).big_first:  # 광폭의 절정에만 답이 있는 대장 (소다 12-23): 광폭까지 보낸 뒤 절정을 거듭
+		await _into_frenzy(main, e, p)
 	for k in tries:
 		var r: Dictionary = await _one(main, e, p, c, hand)
 		if r.is_empty():
@@ -110,6 +112,23 @@ func _scene(stage: StringName, hero: StringName, hand: String, tries: int, mode:
 		print("[acc-hurt-sum] hero %s hand %s hits %d" % [hero, hand, _still_hurt])
 	await _close(main)
 	return out
+
+
+## 게임 길로 광폭까지 (문턱 아래로 깎고 외침이 끝나길 기다림).
+func _into_frenzy(main: Node, e: Enemy, p: Player) -> void:
+	for i in 1800:
+		p.health.current = p.health.max
+		if main.call("is_choosing"):  # 고르는 판이 뜨면 싸움이 멈춘다
+			(main.get("seal_choice") as SealChoice).pick(0)
+		if not BossFrenzy.on(e):
+			e.health.current = maxi(roundi(e.health.max * 0.08), 1)
+			BossPhases.on_damaged(e)
+		elif not e.has_meta(BossFrenzy.PENDING) and not BossFrenzyRoar.roaring(e) and e.phase_invuln <= 0.0:
+			print("[acc-frenzy] %d틀 뒤 광폭" % i)
+			return
+		await process_frame
+	print("[acc-frenzy] 광폭이 안 켜짐: 켜짐 %s 미룸 %s 외침 %s 무적 %.1f 공격 %d 이어치기 %s 쉼 %.1f 멈춤 %s" % [BossFrenzy.on(e), e.has_meta(BossFrenzy.PENDING), BossFrenzyRoar.roaring(e), e.phase_invuln,
+		e.attack.state, e.attack.is_chaining(), e.attack.hold_left, paused])
 
 
 func _close(main: Node) -> void:
@@ -153,6 +172,7 @@ func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dict
 				t0 = EnemyAttack.now_sec()
 			elif bb.state == BossBigBeat.State.WAIT:
 				e.set_meta(BossBigBeat.COUNT, 0)  # 늘 첫 필살 = 큰 것
+				e.remove_meta(BossPilsalAnswer.BIG_FRENZY)  # 광폭의 절정에만 답이 있는 대장도 늘 큰 것
 				bb.clock.pending = true
 				bb.left = 0.0
 				if f % 300 == 299 and OS.get_environment("HH_ACC_DEBUG") == "1":

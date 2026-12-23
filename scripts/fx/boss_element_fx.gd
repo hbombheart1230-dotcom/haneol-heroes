@@ -41,7 +41,7 @@ static func spread(lines: Array[ElementStrokeFx], a: EnemyAttack) -> void:
 
 ## 원소 획을 걸었으면 true (부르는 쪽은 그 꼴의 휘두름 그림을 그리지 않는다).
 static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2, tier: int, size_k: float) -> bool:
-	if fx == null or fx.element_set() == null or d == null:
+	if fx == null or fx.element_set() == null or d == null or fx.element_set().no_stroke.has(move_id(d)):
 		return false
 	var s := fx.element_set().strike_for(int(d.kind))
 	var f := Feedback.instance
@@ -68,6 +68,34 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 		return not ElementStrokeFx.ring(f.fx, s, e.attack.target_point, e.attack.aim_dir, d.radius, 0.0, tier,
 			size_k).is_empty()
 	return false
+
+
+## 덜어 내기 목록에서 찾는 이름 (move_name, 비었으면 resource_name).
+static func move_id(d: EnemyAttackData) -> String:
+	return d.move_name if d.move_name != "" else String(d.resource_name)
+
+
+static var _no_echo := {}
+
+
+## 잔향을 뺀 사본 (BossElementSet.no_echo): 틀이 세운 겹(밝은 심 → 잔향)에서 늦게 나오는 것만 뺀다. 목록에 없으면 그대로.
+static func drop_echo(fx: EnemyFxSet, d: EnemyAttackData, v: SkillVfxData) -> SkillVfxData:
+	if v == null or v.stack == null or d == null or not on(fx) or not fx.element_set().no_echo.has(move_id(d)):
+		return v
+	var out: SkillVfxData = _no_echo.get(v)
+	if out == null:
+		out = v.duplicate() as SkillVfxData
+		out.stack = v.stack.duplicate() as VfxStackData
+		var ls: Array[SkillVfxData] = []
+		for i in v.stack.layers.size():
+			if i >= v.stack.delays.size() or v.stack.delays[i] <= 0.0:
+				ls.append(v.stack.layers[i])
+		out.stack.layers = ls
+		out.stack.delays = PackedFloat32Array()
+		out.stack.delays.resize(ls.size())
+		out.stack.sizes = v.stack.sizes.slice(0, ls.size())
+		_no_echo[v] = out
+	return out
 
 
 ## 원소 획이 그 꼴의 휘두름 그림을 갈아 끼우나 (부채꼴·둘레). 당기기·내려찍기는 갈고리·깃발 그림 위에 바람만 더한다.
@@ -145,7 +173,8 @@ static func own_band(fx: EnemyFxSet, d: EnemyAttackData) -> ElementStrokeData:
 
 ## 예고 자리 자국을 안 까나: 부채꼴은 mark_cone을 끈 벌, 띠는 제 띠 획이 있는 벌 (자국 원이 띠 밖으로 넘쳤음).
 static func no_mark(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
-	return (on(fx) and d != null and d.kind == EnemyAttackData.Kind.CONE and not fx.element_set().mark_cone) or own_band(fx, d) != null
+	return (on(fx) and d != null and d.kind == EnemyAttackData.Kind.CONE and not fx.element_set().mark_cone) or own_band(fx, d) != null \
+		or (on(fx) and d != null and d.kind == EnemyAttackData.Kind.PULL and not fx.element_set().pull_marks)
 
 
 static var _donuts := {}
@@ -181,6 +210,8 @@ static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Ve
 			or fx.element_set().calm_before_frenzy:  # 차분한 벌: 바닥에 남는 불은 판정이 있을 때만 (불길 GroundPatch)
 		return
 	if d.kind == EnemyAttackData.Kind.PULL:
+		if not fx.element_set().pull_marks:
+			return
 		_late_band(fx.element_set(), d, origin, aim)
 		return
 	if d.radius <= 0.0:
