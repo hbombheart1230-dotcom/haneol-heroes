@@ -96,7 +96,7 @@ static func stage_id_at(i: int) -> StringName:
 		var bag := _pool.duplicate()
 		for k in range(bag.size() - 1, 0, -1):
 			var j := _rng.randi_range(0, k)
-			var t := bag[k]
+			var t: StringName = bag[k]
 			bag[k] = bag[j]
 			bag[j] = t
 		if bag.size() > 1 and bag[0] == stages[stages.size() - 1]:
