@@ -8,4 +8,6 @@ labels = PackedStringArray("둔감", "보통", "민감", "아주 민감")
 normal_step = 1
 flick_scale = PackedFloat32Array(1.25, 1, 0.8, 0.65)
 move_scale = PackedFloat32Array(1.25, 1, 0.8, 0.8)
+rest_rise = PackedFloat32Array(0, 0, 0, 13000)
+regrip_rise = PackedFloat32Array(0, 0, 0, 13000)
 hold_offset = PackedFloat32Array(0.1, 0, -0.1, -0.17)

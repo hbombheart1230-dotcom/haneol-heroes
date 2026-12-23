@@ -19,9 +19,11 @@ var _s_t := PackedFloat32Array()
 var _s_r := PackedFloat32Array()
 var _s_seed := PackedFloat32Array()
 var _s_next: int = 0
-var _pts := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
-var _uvs := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
-var _cols := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
+## 획 하나의 마디: 옆 방향(부채·고리는 바깥쪽), 길 가운데 자리, 굵기 몫, 그림 좌표 (먹·윤기 두 겹이 같이 쓴다).
+var _m_side := PackedVector2Array()
+var _m_mid := PackedVector2Array()
+var _m_taper := PackedFloat32Array()
+var _m_u := PackedFloat32Array()
 
 
 func _init(p_data: BrushFlickData = null, p_stroke: Texture2D = null) -> void:
@@ -160,57 +162,53 @@ func _draw_stroke(i: int) -> void:
 	var ink := Color(d.ink_color, d.ink_color.a * fade)
 	var sheen := Color(_color[i].lightened(0.3).lerp(Color.WHITE, d.sheen_mix), d.sheen_alpha * fade)
 	var thin := lerpf(0.55, 1.0, fade)  # 풀릴 때 가늘어진다
-	for pass_i in 2:  # 먹 → 젖은 윤기 (가운데 가늘게)
-		var col := ink if pass_i == 0 else sheen
-		var wk := thin * (1.0 if pass_i == 0 else 0.35)
-		for j in n:
-			var u0 := float(j) / n
-			var u1 := float(j + 1) / n
-			if u0 >= shown:
-				break
-			u1 = minf(u1, shown)
-			_quad(i, u0, u1, wk, col)
-			_bt.tex_quad(_pts, _cols, _uvs)
+	_marks(i, n, shown)
+	_ribbon(i, thin, ink)
+	_ribbon(i, thin * 0.35, sheen)  # 젖은 윤기 (가운데 가늘게)
 
 
-## u0~u1 구간의 획 조각 꼭짓점 (붓 끝은 가늘게: 양 끝으로 갈수록 폭이 줄어든다).
-func _quad(i: int, u0: float, u1: float, wk: float, col: Color) -> void:
+## 획의 마디를 한 번만 셈한다 (12-23: 조각마다 양 끝을, 두 겹마다 다시 셈하던 것).
+func _marks(i: int, n: int, shown: float) -> void:
 	var d := data
+	_m_side.clear()
+	_m_mid.clear()
+	_m_taper.clear()
+	_m_u.clear()
 	var o := _origin[i]
 	var r := _range[i]
-	var taper0 := pow(sin(PI * clampf(u0, 0.02, 0.98)), 0.6)
-	var taper1 := pow(sin(PI * clampf(u1, 0.02, 0.98)), 0.6)
-	match _shape[i]:
-		1:  # 한 줄 곧은 획
-			var dir := Vector2.from_angle(_angle[i])
-			var side := dir.orthogonal()
-			var a := o + dir * r * lerpf(d.streak_from, 1.0, u0)
-			var b := o + dir * r * lerpf(d.streak_from, 1.0, u1)
-			var h0 := d.streak_width * 0.5 * wk * taper0
-			var h1 := d.streak_width * 0.5 * wk * taper1
-			_pts[0] = a - side * h0
-			_pts[1] = b - side * h1
-			_pts[2] = b + side * h1
-			_pts[3] = a + side * h0
-		_:  # 부채꼴·고리: 판정 각도를 따라 휘어진 획
-			var ring := _shape[i] == 2
-			var mid := r * (d.ring_mid if ring else d.arc_mid)
-			var w := (d.ring_width if ring else d.arc_width) * 0.5 * wk
-			if ring:
-				taper0 = 0.6 + 0.4 * taper0
-				taper1 = 0.6 + 0.4 * taper1
-			var start := _angle[i] - _arc[i] * 0.5 if not ring else _angle[i]
-			var a0 := start + _arc[i] * u0
-			var a1 := start + _arc[i] * u1
-			var v0 := Vector2.from_angle(a0)
-			var v1 := Vector2.from_angle(a1)
-			_pts[0] = o + v0 * (mid - w * taper0)
-			_pts[1] = o + v1 * (mid - w * taper1)
-			_pts[2] = o + v1 * (mid + w * taper1)
-			_pts[3] = o + v0 * (mid + w * taper0)
-	_uvs[0] = Vector2(u0, 1.0)
-	_uvs[1] = Vector2(u1, 1.0)
-	_uvs[2] = Vector2(u1, 0.0)
-	_uvs[3] = Vector2(u0, 0.0)
-	for k in 4:
-		_cols[k] = col
+	var ring := _shape[i] == 2
+	var line := _shape[i] == 1
+	var dir := Vector2.from_angle(_angle[i])
+	var start := _angle[i] if ring else _angle[i] - _arc[i] * 0.5
+	var mid := r * (d.ring_mid if ring else d.arc_mid)
+	for j in n + 1:
+		var u := minf(float(j) / n, shown)
+		var taper := pow(sin(PI * clampf(u, 0.02, 0.98)), 0.6)
+		if line:
+			_m_side.append(dir.orthogonal())
+			_m_mid.append(o + dir * r * lerpf(d.streak_from, 1.0, u))
+		else:  # 부채꼴·고리: 판정 각도를 따라 휘어진 획
+			var v := Vector2.from_angle(start + _arc[i] * u)
+			_m_side.append(v)
+			_m_mid.append(o + v * mid)
+		_m_taper.append(0.6 + 0.4 * taper if ring else taper)
+		_m_u.append(u)
+		if u >= shown:
+			return
+
+
+## 마디를 이은 띠 한 겹 (붓 끝은 가늘게: 양 끝으로 갈수록 폭이 줄어든다).
+func _ribbon(i: int, wk: float, col: Color) -> void:
+	var w := (data.streak_width if _shape[i] == 1 else (data.ring_width if _shape[i] == 2 else data.arc_width)) * 0.5 * wk
+	var k := _bt.points.size()
+	for j in _m_u.size():
+		var side := _m_side[j] * w * _m_taper[j]
+		_bt.points.append(_m_mid[j] - side)
+		_bt.points.append(_m_mid[j] + side)
+		_bt.uvs.append(Vector2(_m_u[j], 1.0))
+		_bt.uvs.append(Vector2(_m_u[j], 0.0))
+		_bt.colors.append(col)
+		_bt.colors.append(col)
+		if j > 0:
+			_bt.indices.append_array(InkBatch.ladder_idx(k))
+			k += 2

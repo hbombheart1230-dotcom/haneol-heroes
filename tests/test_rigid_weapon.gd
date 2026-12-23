@@ -76,7 +76,7 @@ func test_kurushima_blade_is_bound_to_the_hilt_bone() -> void:
 ## 12-16 사용자 "4군6진 기마병 창이 휜다": 다라치 활이 손뼈와 말 엉덩이 상자(Hips, 키 1.0 아래)에 반씩 묶여 Z로 꺾임
 ## → rigid 목록 둘째(손)가 활대·주먹을 다시 손뼈에. 하한 = 12-16 가공 때 손에 묶인 정점(활 678 중 캡슐 안)보다 조금 낮게.
 func test_four_garrisons_rider_bow_is_bound_to_the_hand() -> void:
-	assert_int(_bound_in_packed("fg_rider", "fg_rider", 1)).is_greater(600)
+	assert_int(_bound_in_packed("fg_rider", "fg_rider", 1)).is_greater(200)  # 12-23 세모를 줄여 정점이 677 → 216
 
 
 ## 굽기 설정의 rigid 캡슐 안 정점이 모두 그 뼈 100%인지 보고 그 수를 돌려준다 (rigid가 목록이면 at번째).
@@ -162,11 +162,11 @@ func test_grow_takes_the_connected_blade_but_not_the_body() -> void:
 
 ## 12-16 휜 창 (실시간 3D): 요동 나팔수 창·신라 무당 지팡이·여진 족장 철퇴가 손뼈에 (자루 아래가 다리·발끝에 묶여 휘던 것).
 func test_horn_spear_is_bound_to_the_hand() -> void:
-	assert_int(_bound_in_packed("yodong_horn", "yodong_horn")).is_greater(9000)
+	assert_int(_bound_in_packed("yodong_horn", "yodong_horn")).is_greater(2200)  # 12-23 세모를 줄여 2310
 
 
 func test_shaman_staff_is_bound_to_the_hand() -> void:
-	assert_int(_bound_in_packed("silla_shaman", "silla_shaman")).is_greater(850)
+	assert_int(_bound_in_packed("silla_shaman", "silla_shaman")).is_greater(180)  # 12-23 세모를 줄여 187
 
 
 func test_chieftain_mace_is_bound_to_the_hand() -> void:

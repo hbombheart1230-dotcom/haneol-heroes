@@ -28,6 +28,15 @@ func is_fighting() -> bool:
 	return phase == Phase.RUN
 
 
+## 지금 물결 번호 (1부터, 물결 전 0): 적 성질·무대 장치가 보는 값. 골라 짠 판은 원래 번호 (WaveData.number).
+func number() -> int:
+	if index < 0 or index >= data.waves.size():
+		return index + 1
+	if phase == Phase.BOSS and data.boss_number > 0:
+		return data.boss_number
+	return data.waves[index].number if data.waves[index].number > 0 else index + 1
+
+
 func is_last() -> bool:
 	return index >= data.waves.size() - 1
 

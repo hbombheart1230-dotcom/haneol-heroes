@@ -12,10 +12,28 @@ func _paper(dir: Vector2) -> PilsalPaper:
 
 func _ribs(v: PilsalPaper, side: int, i: int) -> PackedVector2Array:
 	var at := PackedVector2Array()
-	var ang := PackedFloat32Array()
 	for s: float in [-1.0, -0.4, 0.0, 0.7, 1.0]:
-		v.rib(side, i, s, at, ang)
+		_rib(v, side, i, s, at)
 	return at
+
+
+## shaders/pilsal_paper.gdshaderinc의 fold_at과 같은 셈 (셰이더는 시험에서 못 돌리므로) — 바꾸면 함께 바꾼다.
+func _rib(v: PilsalPaper, side: int, i: int, s: float, at: PackedVector2Array) -> void:
+	var d := v.d
+	var out := v.out_of(side)
+	var far := absf(s) if side == 2 else (s + 1.0) * 0.5
+	var th := v.turn(i, v._t - far * d.spread * v._lock)
+	var deep := d.panel * (d.lands.size() - i)
+	var high := 0.0
+	var step := d.panel / PilsalPaper.CROSS
+	for j in PilsalPaper.CROSS + 1:
+		var a := clampf(th + v._bend[i] * (float(j) / PilsalPaper.CROSS - 0.2) * 1.4, -0.1, PI + 0.3)
+		if j > 0:
+			deep += cos(a) * step
+			high = maxf(high + sin(a) * step, 0.0)
+		var p := v.line_of(side) + out * deep + Vector2(0.0, -high * d.lift)
+		p -= out * minf((p - v.line_of(side)).dot(out), 0.0)
+		at.append(p + v.along_of(side) * s * d.length * 0.5)
 
 
 func test_never_enters_the_gap() -> void:
@@ -65,3 +83,22 @@ func test_let_go_only_before_the_blow() -> void:
 	var w := _paper(Vector2.DOWN)
 	w.let_go()
 	assert_int(w.phase).is_equal(PilsalPaper.Phase.LEAVE)
+
+
+## 그물은 한 번만 만들고, 자리 부호를 풀면 장 셋 × 폭 넷이 다 있다. 폭 수는 셰이더(LAST)와 같다.
+func test_meshes_are_built_once_and_coded() -> void:
+	assert_object(PilsalPaper.meshes()[0]).is_same(PilsalPaper.meshes()[0])
+	assert_int(PilsalPaper.DATA.lands.size()).is_equal(4)
+	assert_str(FileAccess.get_file_as_string("res://shaders/pilsal_paper.gdshaderinc")).contains("const int LAST = 3;")
+	var tris := 0
+	for mesh in PilsalPaper.meshes():
+		tris += (mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		var seen := {}
+		for p: Vector2 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var side := floori((p.x + 2.0) / 4.0)
+			var i := floori((p.y + 1.0) / 4.0)
+			assert_float(absf(p.x - side * 4.0)).is_less(1.1)
+			assert_float(p.y - i * 4.0).is_between(-0.1, 1.1)
+			seen[Vector2i(side, i)] = true
+		assert_int(seen.size()).is_equal(12)
+	assert_int(tris).is_less(10000)  # 폰에서 한 틀에 그리는 조각 (S20 12-23)

@@ -98,6 +98,7 @@ strip_time = 0.48
 strip_reveal = 0.1
 gold_ring = false
 
+; 칼3 한 바퀴 베기 (12-23): 겨눈 쪽으로 반지름의 35%(74px) 밀려 그려져 뒤쪽 100px가 안전해 보이던 것 → 몸 가운데, 그림 끝 = 판정 끝.
 [sub_resource type="Resource" id="M_k3"]
 script = ExtResource("2_vfx")
 count = 0
@@ -108,6 +109,9 @@ decal_time = 0.4
 decal_fade_in = 0.05
 decal_spin = 1.6
 art_fill = 0.9
+at_body = true
+fit_exact = true
+fit_uncapped = true
 gold_ring = false
 
 [sub_resource type="Resource" id="M_k4"]

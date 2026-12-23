@@ -9,5 +9,12 @@ extends Resource
 ## 사라지는 가루의 고움 (잡음 배율, 클수록 잘다)과 색 (알파 = 물드는 몫).
 @export var grain: float = 6.0
 @export var powder: Color = Color(1, 1, 1, 0.5)
-## 손질할 기술 (move_name, 비었으면 resource_name). 비면 모든 부채꼴·내려찍기·둘레 기술.
+## 손질할 기술 (move_name, 비었으면 resource_name).
 @export var moves: PackedStringArray = PackedStringArray()
+## 부채꼴 기술은 이름과 상관없이 모두 손질한다 (이어 치기·어려움 뽑기 기술은 이름이 없어 목록에서 빠졌다, 12-23).
+@export var all_cones: bool = false
+## 끄면 손질하는 기술에 원소 획을 긋지 않는다 (그림 한 장만).
+@export var strokes: bool = true
+@export_group("움직임 (12-23)")
+## 기술(move_name, 비었으면 resource_name) → ArtMotionData: 이 기술은 그림이 그어지지 않고 온전히 나와 움직인다. 없으면 제자리.
+@export var motions: Dictionary = {}

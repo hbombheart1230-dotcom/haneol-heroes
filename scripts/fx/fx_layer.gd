@@ -235,15 +235,20 @@ static func layer_of(kind: String) -> int:
 
 
 func _draw() -> void:
+	for list in _by_layer:
+		list.clear()
+	for f in _fx:  # 겹마다 다시 훑지 않고 한 번에 나눠 담는다 (12-23)
+		_by_layer[layer_of(f["kind"])].append(f)
 	for layer in 4:
-		for f in _fx:
-			if layer_of(f["kind"]) == layer:
-				_draw_record(f)
+		for f: Dictionary in _by_layer[layer]:
+			_draw_record(f)
 	if not numbers_hidden:
 		for outline in [true, false]:
-			for f in _fx:
-				if f["kind"] == "number":
-					_draw_number(f, outline)
+			for f: Dictionary in _by_layer[4]:
+				_draw_number(f, outline)
+
+
+var _by_layer: Array[Array] = [[], [], [], [], []]
 
 
 func _draw_number(f: Dictionary, outline: bool) -> void:

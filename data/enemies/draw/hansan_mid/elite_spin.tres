@@ -10,6 +10,7 @@ trigger_range = 210.0
 windup = 0.8
 radius = 210.0
 angle_degrees = 360.0
+move_tag = &"칼3"
 damage = 20
 cooldown = 3.4
 recovery = 0.8

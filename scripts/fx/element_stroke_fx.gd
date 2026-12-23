@@ -283,35 +283,66 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 이번 틀의 띠: 마디마다 두 점과 그림 좌표 (세모 차례·색은 안 변해 그대로 쓴다).
+var _pts := PackedVector2Array()
+var _uvs := PackedVector2Array()
+var _cols := PackedColorArray()
+var _idx := PackedInt32Array()
+
+
 func _draw() -> void:
 	var h := tip()
 	var h0 := tail()
 	if h - h0 <= 0.001:
 		return
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
+	_build(h0, h)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _idx, _pts, _cols, _uvs, PackedInt32Array(),
+		PackedFloat32Array(), tex.get_rid())
+
+
+## 꼬리 h0 ~ 앞끝 h의 띠를 셈한다. 곧게 편·터져 나가는·꼬인 줄이 아닌 보통 호는 각과 반지름이 길 몫에 곧은 비례라
+## 마디마다 point()를 세 번 부르지 않고 바로 셈한다 (12-23 틀마다 스크립트 2.8ms까지, 답은 같다).
+func _build(h0: float, h: float) -> void:
 	var sw := width * swell()
 	var hero := clear_ref.get_ref() as Node2D if clear_ref else null
 	var hero_at := to_local(hero.global_position) if is_instance_valid(hero) else Vector2.INF
+	var clears := data.clear_r > 0.0 and hero_at != Vector2.INF
 	var segs := SEGS if line_len < 700.0 else SEGS * 3  # 긴 띠: 마디가 길면 가늘어지는 꼬리가 톱니로 꺾여 보인다
+	var arc := line_len <= 0.0 and data.straighten <= 0.0 and lead <= 0.0
+	var a0 := dir.angle() + shift + moved(0.0) - side * half
+	var a1 := moved(1.0) - moved(0.0) + side * half * 2.0
+	var r0 := radius * spiral_in
+	var r1 := radius * (spiral_out - spiral_in)
+	var tag := data.tint
+	if _cols.size() != (segs + 1) * 2 or _cols[0] != tag:
+		_cols.resize((segs + 1) * 2)
+		_cols.fill(tag)
+	if _idx.size() != segs * 6:
+		_idx.clear()
+		for i in segs:
+			var k := i * 2
+			_idx.append_array([k, k + 1, k + 2, k + 1, k + 3, k + 2])
+	_pts.clear()
+	_uvs.clear()
 	for i in segs + 1:
 		var u := float(i) / segs
 		var q := lerpf(h0, h, u)
-		var at := point(q)
-		var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
-		var n := Vector2(-tan.y, tan.x) * side
+		var at: Vector2
+		var tan: Vector2
+		if arc:
+			at = Vector2.from_angle(a0 + a1 * q) * (r0 + r1 * q)
+			tan = Vector2.from_angle(a0 + a1 * (q + 0.01)) * (r0 + r1 * (q + 0.01)) \
+				- Vector2.from_angle(a0 + a1 * (q - 0.01)) * (r0 + r1 * (q - 0.01))
+		else:
+			at = point(q)
+			tan = point(q + 0.01) - point(q - 0.01)
 		var along := q / h if h0 > 0.0 else u  # 꼬리가 지워질 때 그림을 찌그러뜨리지 않게: 앞끝 기준 자리
-		var w := sw * profile(along) * clear_mul(at, hero_at) * (smoothstep(0.0, 0.35, u) if h0 > 0.0 else 1.0)
-		pts.append(at - n * w * 0.5)
-		pts.append(at + n * w * 0.5)
-		uvs.append(uv.position + Vector2(along * data.tex_end, 0.0) * uv.size)
-		uvs.append(uv.position + Vector2(along * data.tex_end, 1.0) * uv.size)
-		cols.append(data.tint)
-		cols.append(data.tint)
-		if i > 0:
-			var k := i * 2
-			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
-		PackedFloat32Array(), tex.get_rid())
+		var w := sw * profile(along) * (smoothstep(0.0, 0.35, u) if h0 > 0.0 else 1.0)
+		if clears:
+			w *= clear_mul(at, hero_at)
+		var n := tan.normalized().orthogonal() * (-0.5 * side * w)
+		_pts.append(at - n)
+		_pts.append(at + n)
+		var x := uv.position.x + along * data.tex_end * uv.size.x
+		_uvs.append(Vector2(x, uv.position.y))
+		_uvs.append(Vector2(x, uv.end.y))

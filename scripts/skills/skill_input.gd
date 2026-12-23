@@ -45,6 +45,12 @@ func consume() -> void:
 		state = State.CONSUMED
 
 
+## 아직 판정 중이면 모으기 시작을 빨라야 at으로 미룬다 (손가락이 움직이는 동안은 모으기가 아니다). 누른 시각은 그대로.
+func start_no_sooner(at: float) -> void:
+	if state == State.PRESSED:
+		_threshold = maxf(_threshold, at - _press_time)
+
+
 ## 반환: 이번 호출에서 충전 상태로 들어갔으면 true.
 func update(time: float) -> bool:
 	if state == State.PRESSED and time - _press_time >= _threshold:

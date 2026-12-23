@@ -15,6 +15,15 @@ extends Resource
 @export var anchor_follow_radius: float = 70.0
 ## 최고 속도 거리 밖에 멈춰 있던 손가락 (= 걷는 중)은 '멈춰 있다가 튕김'의 쉬운 기준 대신 걷는 중 기준으로 내닫기를 잰다.
 @export var rest_ignores_full_push: bool = true
+## 걷는 중으로 보는 밀기 거리(px, TouchMoveInput.walk_push_radius). 40px만 밀어도 최고 속도의 85%로 걷는데 50px 밖만 걷기로 봐서,
+## 얕게 걷다 꺾거나 가만히 밀다 꺾으면 쉬운 기준으로 내닫았다 (손맛 연구 12-23). 0이면 예전 (full_speed_radius, 가운데를 지나면 새로 셈).
+@export var walk_push_radius: float = 0.0
+## 튕기기 시작점부터 잰 빠르기도 본다 (FlickOnset). 끄면 예전 0.1초 창 평균만.
+@export var onset_judge: bool = false
+## 걷다가 가파르게(px/초²) 튕기면 짧아도 내닫기 (TouchMoveInput.sharp_rise). 0이면 끔.
+@export var sharp_rise: float = 0.0
+## 닿음이 이 시간(초) 안으로 끊겼다 이어지면 같은 손짓으로 본다 (TouchMoveInput.bridge_time). 0이면 끔.
+@export var bridge_time: float = 0.0
 ## 손짓(제자리 꾹)으로 모으는 중 세게 튕기면 모으기를 버리고 내닫기 (2026-11-24 결정). 끄면(기본, 사용자 2026-11-30 시험판 5:
 ## "모으기가 시작된 뒤에는 손가락이 움직여도 떼기 전까지 조준, 취소 안 됨") 튕겨도 조준만, 기기가 터치를 취소해도 손 떼기처럼 발동.
 @export var charge_flick_dashes: bool = false

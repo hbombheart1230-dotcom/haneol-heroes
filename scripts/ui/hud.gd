@@ -26,6 +26,8 @@ var result_hold := false
 var look_line: String = ""
 ## 이긴 판 기록 (RunRecords.submit 결과 + stage·level, RunEnd가 넣는다). 비면 결과 화면 기록 띠 없음.
 var run_record: Dictionary = {}
+## 곁 모드 판의 결과 (SideMode.finish: mode·values·new·best·before). 비면 평소 판.
+var side_result: Dictionary = {}
 var look_at_ms: int = 0
 ## 같이 싸우기 단추 (쓰러짐 화면 안내가 읽는다, MainWiring이 붙인다).
 var summon_button: HomeSummonButton
@@ -65,10 +67,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_tick_wave_track(delta)
 	# 패 고르기·멈춤 동안은 띠를 그리지 않으니 시간도 세지 않는다 (안 보인 채 지나가지 않게)
-	var banner_blocked := stage_title_alpha() > 0.0 or FxLayer.numbers_hidden or get_tree().paused
+	var banner_blocked := stage_title_alpha() > 0.0 or banner_hold or FxLayer.numbers_hidden or get_tree().paused
 	_wave_banner.tick(delta, banner_blocked, hold_stage_title)
 	if stage_title_alpha() > 0.0:  # 첫 띠가 위 1/3을 덮는 동안 첫 예고를 미룬다 (사용자 12-07 "저 위에서 뜬금없이")
-		TellUnderUi.hold_attacks(get_tree(), STAGE_TITLE_TIME - state.elapsed)
+		TellUnderUi.hold_attacks(get_tree(), STAGE_TITLE_TIME - state.elapsed + stage_title_from)
 		TellUnderUi.mark_banner(self)
 	badge.player = player
 	badge.tick(delta)
@@ -134,13 +136,18 @@ func _animating() -> bool:
 ## 물결이 곧 시작됨 (EnemySpawner.wave_announce): 크게 알리고, 위쪽 점도 그 점에서 번진다.
 ## 물결 끝 글 (RunOffers.on_breather, 장면 끝 박자 동안).
 func on_wave_clear(index: int) -> void:
-	_wave_banner.request_clear(index)
+	_wave_banner.request_clear(index, _wave_data(index))
 
 
 func on_wave_announce(index: int, elite: bool) -> void:
-	_wave_banner.request(index, elite)
+	_wave_banner.request(index, elite, _wave_data(index))
 	_wave_flash = 1.0
 	_wave_flash_at = index
+
+
+func _wave_data(index: int) -> WaveData:
+	var r := _wave_runner()
+	return r.data.waves[index] if r and index >= 0 and index < r.data.waves.size() else null
 
 
 func _wave_runner() -> WaveRunner:
@@ -230,11 +237,21 @@ func wave_banner_busy() -> bool:
 	return _wave_banner.is_showing() or _wave_banner.is_pending()
 
 
+## 전장 이름 띠를 세기 시작한 판 시각 (전장을 이어 가는 판은 둘째 전장부터 0이 아니다), 칸 알림을 미루는 중인가 (적장 사냥).
+var stage_title_from := 0.0
+var banner_hold := false
+
+
+## 떠 있는 물결 끝 글을 거둔다.
+func drop_wave_clear() -> void:
+	_wave_banner.drop_clear()
+
+
 ## 무대 시작 문구: 연도 · 전장 이름 · 한 줄 설명. 처음 STAGE_TITLE_TIME초, 끝 1초 동안 흐려진다.
 func stage_title_alpha() -> float:
 	if stage == null or state == null or not state.is_playing() or hold_stage_title:
 		return 0.0
-	return clampf(STAGE_TITLE_TIME - state.elapsed, 0.0, 1.0)
+	return clampf(STAGE_TITLE_TIME - state.elapsed + stage_title_from, 0.0, 1.0)
 
 
 func _draw_stage_title(c: CanvasItem) -> void:
@@ -289,9 +306,10 @@ func _draw_dash_pips(cv: CanvasItem) -> void:
 func _draw_touch_debug(c: CanvasItem) -> void:
 	var t := controller.touch_input
 	if t.is_active():
-		c.draw_arc(t.get_anchor(), t.full_speed_radius, 0, TAU, 32, Color(Ink.INK, 0.12), 2.0)
-		c.draw_circle(t.get_anchor(), 6, Color(Ink.INK, 0.25))
-		c.draw_circle(t.get_current(), 10, Color(Ink.INK, 0.3))
+		var u := controller.touch_unit  # 손가락 px로 되돌림
+		c.draw_arc(t.get_anchor() * u, t.full_speed_radius * u, 0, TAU, 32, Color(Ink.INK, 0.12), 2.0)
+		c.draw_circle(t.get_anchor() * u, 6, Color(Ink.INK, 0.25))
+		c.draw_circle(t.get_current() * u, 10, Color(Ink.INK, 0.3))
 	var font := get_theme_default_font()
 	var enemies := get_tree().get_nodes_in_group(Enemy.GROUP).size()
 	var info := "초당 %d장 · 적 %d" % [Engine.get_frames_per_second(), enemies]

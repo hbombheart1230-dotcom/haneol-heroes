@@ -201,7 +201,12 @@ func targets_at(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enemy
 
 ## 닿는 끝 (px, 성장 배율 전): 부채면 radius × reach_mult.
 func reach() -> float:
-	return radius * (fan.reach_mult if fan else 1.0)
+	return radius * reach_scale()
+
+
+## 반지름보다 얼마나 멀리 닿나 (앞 금 가르기, SkillGrowthData.free_cap이 본다).
+func reach_scale() -> float:
+	return fan.reach_mult if fan else 1.0
 
 
 ## 충격파 고리 + 흔들림 (박자마다, 마지막이 크다).

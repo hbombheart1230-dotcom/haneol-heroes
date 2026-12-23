@@ -126,6 +126,10 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 	var sh := flow_shader(r)
 	if sh and not found["flow"].has(sh):
 		found["flow"].append(sh)
+	if r is BossFrameData and (r as BossFrameData).pilsal_range_kind == PilsalRange.Kind.FOLD:  # 접히는 종이: 셰이더 둘과 그물 (12-23)
+		found["flow"].append_array([PilsalPaper.FACE, PilsalPaper.INK].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
+	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO and not found["flow"].has(RopeStrand.SHADER):  # 밧줄 (12-23)
+		found["flow"].append(RopeStrand.SHADER)
 	if r is SkillDef and String((r as SkillDef).display_name) != "":
 		found["words"].append(String((r as SkillDef).display_name))
 	for p in r.get_property_list():
@@ -147,6 +151,10 @@ static func flow_shader(r: Resource) -> Shader:
 		return FlowRibbonFx.SHADER
 	if r is FlowBurstData:
 		return FlowBurstFx.SHADER if (r as FlowBurstData).fire else null
+	if r is AcornFallData:
+		return AcornFall.SHADER
+	if r is BeeStreamData:
+		return BeeStream.SHADER
 	if r is FlowFlamesData:
 		return FlowFlames.SHADER
 	return FlowPieceFx.SHADER if r is FlowPieceData else null
@@ -165,4 +173,6 @@ static func prepare(found: Dictionary) -> void:
 		for shape in SkillVfxData.Shape.values():
 			VfxTextures.get_texture(shape)
 	if not skip.has("flow"):
+		if found.get("flow", []).has(PilsalPaper.FACE):
+			PilsalPaper.meshes()
 		Projectile.flow_material()
