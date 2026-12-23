@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/charge.png" id="t_charge"]
 
 ; 12-23 덩어리 손질 (갈다합 도끼와 같게): 같은 초승달을 한 장만 (번쩍 겹·잔향·조각 흩기 없음).
+; decal_angle_deg: 그림의 불룩한 쪽이 왼쪽 위(-135°)라, 겨눈 쪽에서 135° 빗나가 그려지던 것 (겹쳐 있어 안 보였음).
 [sub_resource type="Resource" id="NoStack"]
 script = ExtResource("4_stack")
 
@@ -30,6 +31,7 @@ decal_grow = 1.1
 decal_time = 0.85
 decal_fade_in = 0.04
 decal_align = true
+decal_angle_deg = -135.0
 decal_layers = 1
 glow = 0.15
 glow_color = Color(0.62, 0.78, 1, 1)

@@ -131,6 +131,7 @@ func test_cone_moves_are_trimmed() -> void:
 	var s := fx.element_set()
 	var spin := fx.hero.strike[EnemyAttackData.Kind.CONE] as SkillVfxData
 	assert_int(spin.piece_count).is_equal(0)
+	assert_float(spin.decal_angle_deg).is_equal(-135.0)  # 불룩한 쪽이 겨눈 쪽으로
 	assert_int(spin.stack.layers.size()).is_equal(0)
 	assert_int(s.fan_fill.size() + s.fan_fill_hard.size()).is_equal(0)
 	assert_bool(s.cone.under_bodies).is_true()
