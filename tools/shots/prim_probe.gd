@@ -1,8 +1,8 @@
 extends "res://tools/shots/pilsal_answer_clip.gd"
 ## 조각 수(primitives)를 누가 그리나 (S20 필살 멈칫 12-23): 필살 장면을 찍는 대신, 틀마다 조각 수를 세고
 ## 뛰는 틀에서 판을 멈춘 채 노드를 하나씩 숨겨 줄어드는 만큼을 그 노드의 몫으로 적는다 (5천 넘으면 그 자식까지 내려간다).
-## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/prim_probe.gd -- <out 폴더> <전장 id> <영웅 id> <know|mash|out>[~적 id+적 id…]
-## ~ 뒤의 적들은 필살이 시작될 때 대장 곁에 함께 세운다 (S20의 북적이는 판처럼).
+## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/prim_probe.gd -- <out 폴더> <전장 id> <영웅 id> <know|mash|out>[+적 id+적 id…]
+## + 뒤의 적들은 필살이 시작될 때 대장 곁에 함께 세운다 (S20의 북적이는 판처럼).
 ## 줄: PRIM t 틀 조각 그리기 · PROBE = 멈춰 나눈 표
 
 const PP_STEP := 5000
@@ -16,10 +16,10 @@ var _pp_top := 0
 
 func _one(main: Node, e: Enemy, p: Player, c: SkillCaster, hand: String) -> Dictionary:
 	var i := 0
-	for id in hand.get_slice("~", 1).split("+") if hand.contains("~") else PackedStringArray():
+	for id in hand.split("+").slice(1):
 		(e.get_parent() as EnemySpawner).spawn_at(load("res://data/enemies/%s.tres" % id), e.global_position + Vector2.from_angle(i * 1.9) * 170.0)
 		i += 1
-	return await super(main, e, p, c, hand.get_slice("~", 0))
+	return await super(main, e, p, c, hand.split("+")[0])
 
 
 func _pp_prims() -> int:
