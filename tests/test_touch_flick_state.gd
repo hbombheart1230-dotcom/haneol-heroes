@@ -245,7 +245,7 @@ func test_restless_finger_inside_the_slop_still_charges() -> void:
 					off = Vector2(sin(s * TAU * 5.0) * 9.0, 0)
 				2:  # 크게 맴돌기 (봐주는 거리에 닿을 듯)
 					off = Vector2.from_angle(s * TAU * 2.0) * 13.0 - Vector2(13, 0)
-			rig.frame(rig.AT + off * minf(s / 0.15, 1.0))
+			rig.frame(rig.AT + off * minf(s / 0.3, 1.0))  # 처음 0.12초의 좁은 허용(14px)은 안 넘게 서서히 (넘으면 바로 걷기)
 			if start == 0.0 and rig.caster.is_gesture_charging():
 				start = rig.t - from
 		assert_float(start).override_failure_message("손짓 %d 시작 %.2f" % [how, start]).is_between(0.34, 0.63)
