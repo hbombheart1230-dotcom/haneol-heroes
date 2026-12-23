@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 소다 (12-23): 해적칼 쓸기에 초승달 그림·긁힌 자국 없음 (띠는 test_flow_ribbon), 불길 바닥 = 누운 불 획 (갈색 원·고리 없음). 판정·피해·시간은 그대로.
+## 소다 (12-23): 해적칼 쓸기에 초승달 그림·긁힌 자국 없음 (띠는 test_flow_ribbon), 불길 바닥 = 누운 불의 띠 (갈색 원·고리 없음). 판정·피해·시간은 그대로.
 
 
 func _fxset() -> EnemyFxSet:
@@ -25,4 +25,4 @@ func test_floor_is_flame_strokes() -> void:
 	for f in DirAccess.get_files_at("res://data/enemies/patch"):
 		var o := load("res://data/enemies/patch/" + f.trim_suffix(".remap")) as GroundPatchData
 		if o and o != d:
-			assert_object(o.flame_piece).override_failure_message(f).is_null()
+			assert_object(o.flame).override_failure_message(f).is_null()

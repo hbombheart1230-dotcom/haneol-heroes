@@ -5,8 +5,8 @@ extends Resource
 @export var palette: FlowPaletteData
 @export_group("시간 (초)")
 @export var pop: float = 0.026
-@export var burn_from: float = 0.08
-@export var burn_time: float = 0.38
+@export var burn_from: float = 0.1
+@export var burn_time: float = 0.42
 @export var smoke_from: float = 0.1
 @export var smoke_time: float = 0.8
 @export_group("꼴")
@@ -18,7 +18,7 @@ extends Resource
 @export_group("조각 (사금파리·얼음·돌)")
 @export var shards: int = 6
 @export var sparks: int = 3
-@export var shard_px: Vector2 = Vector2(7, 14)
+@export var shard_px: Vector2 = Vector2(10, 18)
 @export var shard_color: Color = Color(0.62, 0.38, 0.245)
 @export var shard_edge: Color = Color(0.84, 0.61, 0.44)
 @export var shard_dark: Color = Color(0.2, 0.12, 0.085)

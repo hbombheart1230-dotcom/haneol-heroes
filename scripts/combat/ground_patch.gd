@@ -36,7 +36,7 @@ static func lay(parent: Node, d: GroundPatchData, at: Vector2, p: Player, src: O
 	parent.move_child(g, 0)  # 몸 아래: 같은 z에서 먼저 그린다 (z -1이면 전장 바닥 Arena 밑에 깔려 안 보인다)
 	g.global_position = at
 	g.add_to_group(GROUP)
-	if d.flame_piece and d.flame_stroke:
+	if d.flame:
 		g._light()
 	return g
 
@@ -52,21 +52,12 @@ static func rows(radius: float, spec: PackedVector2Array) -> Array[Dictionary]:
 	return out
 
 
-## 불길 획을 깐다 (겉모습만): 장판이 사라질 때까지 머물고 마른다.
+## 불길 띠를 깐다 (겉모습만): 장판이 사라질 때까지 타다 삭는다.
 func _light() -> void:
-	var s := data.flame_stroke.duplicate() as ElementStrokeData
-	s.hold = maxf(data.duration - data.flame_delay - s.draw_on - s.dry, 0.0)
 	for r in rows(data.radius, data.flame_rows):
 		var turn := deg_to_rad(VfxRng.range_f(-data.flame_turn, data.flame_turn))
-		var fx := ElementStrokeFx.band(self, s, global_position + (r["a"] as Vector2).rotated(turn), (r["aim"] as Vector2).rotated(turn), r["len"],
-			data.radius * data.flame_width)
-		if fx == null:
-			continue
-		fx.twist_amp = data.radius * data.flame_bend * (r["aim"] as Vector2).x
-		fx.delay = data.flame_delay
-		BandMarkFx.dress(fx, data.flame_piece)
-		(fx.material as ShaderMaterial).set_shader_parameter("boil", data.flame_boil)
-		(fx.material as ShaderMaterial).set_shader_parameter("step_fps", 9.0)
+		FlowRibbonFx.strip(self, data.flame, global_position + (r["a"] as Vector2).rotated(turn), (r["aim"] as Vector2).rotated(turn), r["len"],
+			data.duration - data.flame.draw - data.flame.dry)
 
 
 func _physics_process(delta: float) -> void:
@@ -86,7 +77,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if data.flame_piece:
+	if data.flame:
 		return
 	var k := clampf((data.duration - _age) / maxf(data.fade, 0.001), 0.0, 1.0)
 	var st := InkUiStyle.default()

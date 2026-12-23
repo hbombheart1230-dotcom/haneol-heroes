@@ -14,6 +14,14 @@ float n(vec2 p) {
 	return texture(noise_tex, p * 1.8).r;
 }
 
+// 잔 결을 거른 잡음 (네 자리 평균, 대비를 되살림): 덩이가 부스러기로 흩어지지 않게.
+float soft_n(vec2 p) {
+	const float e = 0.022;
+	float a = texture(noise_tex, p * 1.8 + vec2(e, 0.0)).r + texture(noise_tex, p * 1.8 - vec2(e, 0.0)).r
+			+ texture(noise_tex, p * 1.8 + vec2(0.0, e)).r + texture(noise_tex, p * 1.8 - vec2(0.0, e)).r;
+	return clamp((a * 0.25 - 0.5) * 1.45 + 0.5, 0.0, 1.0);
+}
+
 // 뜨거움 → 색: 짙은 끝 → 몸 → 노랑 → 하얀 심.
 vec3 heat_col(float h) {
 	vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.18, 0.40, h));

@@ -27,19 +27,19 @@ void fragment() {
 	vec2 dir = p / max(r, 0.001);
 	float side = clamp(0.5 + 0.5 * dot(dir, lean), 0.0, 1.0);
 	float far = smoothstep(0.18, 0.55, r);  // 가운데로 모이는 가는 줄 없음
-	float spike = pow(smoothstep(0.52, 0.86, n(dir * 0.34 + vec2(seed * 3.1, seed * 5.3))), 1.3) * spike_k;
-	float fine = n(dir * 0.95 + vec2(seed * 5.3 + 0.2, seed * 9.0));
-	float len = clamp(0.36 + 0.16 * fine + 0.55 * spike * (0.25 + 0.75 * side) + 0.36 * pow(side, 2.2), 0.0, 1.0);
+	float spike = pow(smoothstep(0.52, 0.86, soft_n(dir * 0.34 + vec2(seed * 3.1, seed * 5.3))), 1.3) * spike_k;
+	float fine = soft_n(dir * 0.95 + vec2(seed * 5.3 + 0.2, seed * 9.0));
+	float len = clamp(0.52 + 0.20 * fine + 0.50 * spike * (0.25 + 0.75 * side) + 0.30 * pow(side, 2.0), 0.0, 1.0);
 	vec2 g = p / (1.0 + 0.30 * clamp(t / 0.6, 0.0, 1.0));
-	float bil = n(g * 0.40 + vec2(seed, seed * 1.3));
-	float bil2 = n(g + vec2(0.4 + seed, seed));
+	float bil = soft_n(g * 0.40 + vec2(seed, seed * 1.3));
+	float bil2 = soft_n(g * 0.9 + vec2(0.4 + seed, seed));
 	float th = atan(p.y, p.x) / TAU;
 	float hair = texture(noise_tex, vec2(th * 7.0 + seed, r - t * 1.6)).r;  // 정수 배라 이음매가 없다
 	float e = (0.42 + 0.58 * (1.0 - exp(-t / pop))) * (1.0 + 0.05 * clamp(t / 0.4, 0.0, 1.0));
 	float reach = max(e * len * 0.97, 0.02);
 	float q = r / reach;
 	float burn = clamp((t - burn_from) / burn_time, 0.0, 1.0);
-	float f = 1.0 - q + ((hair - 0.5) * 0.70 * smoothstep(0.35, 1.0, q) + (bil2 - 0.5) * 0.55) * far * rough + (bil - 0.5) * 0.30;
+	float f = 1.0 - q + ((hair - 0.5) * 0.70 * smoothstep(0.35, 1.0, q) + (bil2 - 0.5) * 0.45) * far * rough + (bil - 0.5) * 0.30;
 	f = min(f, (1.0 - r) * 8.0);
 	float hole = burn * 1.85 - 0.62 * min(q, 1.2) - 0.30 + (bil - 0.5) * 1.25 + (bil2 - 0.5) * 0.65;
 	vec4 c = vec4(0.0);
@@ -48,8 +48,8 @@ void fragment() {
 	float k = t - smoke_from;
 	if (k > 0.0) {
 		vec2 s = p / (1.0 + 0.55 * (1.0 - exp(-k * 3.2))) - vec2(0.0, 0.10 * k);
-		float p1 = n(s * 0.62 + vec2(seed + 0.6, seed));
-		float p2 = n(s * 1.5 + vec2(0.2, seed));
+		float p1 = soft_n(s * 0.62 + vec2(seed + 0.6, seed));
+		float p2 = soft_n(s * 1.3 + vec2(0.2, seed));
 		float puff = p1 * 0.62 + p2 * 0.38 + 0.20 * side - 0.06 - abs(length(s) - 0.36) * 0.45;
 		float thr = 0.47 + 0.40 * pow(clamp(k / smoke_time, 0.0, 1.0), 1.3);
 		float am = smoothstep(thr, thr + 0.10, puff) * (1.0 - smoothstep(0.86, 0.99, r));
