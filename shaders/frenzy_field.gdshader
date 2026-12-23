@@ -13,7 +13,7 @@ uniform float reach = 0.4;
 uniform vec2 trail = vec2(0.0);
 uniform float axis = 0.5;
 // 위로 갈수록 옆으로 벌어지는 폭 (칸 너비의 몫): 옆윤곽에서도 기운이 나온다.
-uniform float spread = 0.13;
+uniform float spread = 0.17;
 // 옆윤곽을 부드럽게 하는 폭 (칸 너비의 몫).
 uniform float soft = 0.025;
 

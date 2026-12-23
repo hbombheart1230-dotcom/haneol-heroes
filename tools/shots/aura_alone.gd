@@ -26,18 +26,20 @@ func _run() -> void:
 	root.add_child(world)
 	var floor_pic := Sprite2D.new()
 	floor_pic.texture = load(st.background_path)
+	floor_pic.modulate = Color(0.42, 0.40, 0.46)  # 기운이 바닥 색에 묻히지 않게
 	world.add_child(floor_pic)
 	var fb := Feedback.new()
 	world.add_child(fb)
 	var e: Enemy = load("res://scenes/enemy.tscn").instantiate()
-	e.data = load("res://data/enemies/%s.tres" % p[0])
+	e.data = (load("res://data/enemies/%s.tres" % p[0]) as EnemyData).duplicate()
+	e.data.display_name = ""  # 이름표는 빼고
 	e.ai_seed = 1
 	world.add_child(e)
 	e.set_physics_process(false)
 	e.set_process(false)
 	var cam := Camera2D.new()
 	cam.zoom = Vector2.ONE * ZOOM
-	cam.position = Vector2(0, -95)
+	cam.position = Vector2(45, -95)
 	world.add_child(cam)
 	cam.make_current()
 	for i in 20:
@@ -78,5 +80,8 @@ func _run() -> void:
 			if i % 60 == 30:
 				img.save_png("%s/z_%04d.png" % [_out, i])
 		await process_frame
+	var t := FileAccess.open("%s/turn/times.txt" % _out, FileAccess.WRITE)
+	t.store_string("\n".join(range(total).map(func(k: int) -> String: return "%d 0" % (k * 1000 / 60))))
+	t.close()
 	print("[alone] %s %d틀" % [p[0], total])
 	quit()

@@ -49,7 +49,7 @@ void fragment() {
 		fd = texture(field, UV + vec2(sway * 0.55 / span.x, 0.0) * smoothstep(0.98, 0.7, fd.x)).rgb;
 	}
 	float up = (torso.y - UV.y) * span.y;  // 땅에서 오른 만큼 (솟는 거리 몫)
-	float ground = smoothstep(0.0, 0.7, 1.0 - abs(UV.x - torso.z) / foot) * (1.0 - smoothstep(0.1, 0.5, up));
+	float ground = smoothstep(0.0, 0.7, 1.0 - abs(UV.x - torso.z) / foot) * (1.0 - smoothstep(0.15, 0.85, up));
 	if ((fd.x < 0.012 && ground < 0.01) || (front && fd.y < 0.3)) {
 		COLOR = vec4(0.0);
 	} else {
@@ -80,7 +80,7 @@ void fragment() {
 			a *= mix(0.55, 1.0, smoothstep(0.0, 0.14, s));  // 뿌리는 옅게
 			a *= mix(0.45 + 0.3 * shell, 1.0, smoothstep(0.34, 0.48, br + 0.06));  // 마른 붓 결
 			a *= (1.0 - 0.6 * wisp * smoothstep(0.3, 1.0, s)) * (1.0 - 0.75 * wisp * (1.0 - smoothstep(0.42, 0.54, br)));
-			a *= smoothstep(0.3, 0.85, fd.z + (br - 0.5) * 0.6);
+			a *= smoothstep(0.2, 0.7, fd.z + (br - 0.5) * 0.6);
 			float low = smoothstep(-0.02, 0.07, up + (br - 0.5) * 0.2);
 			float g = ground * low * mix(0.3, 1.0, smoothstep(0.40, 0.54, br)) * 0.85;
 			e = g > a * low ? 1.2 : e;
