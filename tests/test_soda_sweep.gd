@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 소다 (12-23): 해적칼 쓸기에 초승달 그림·긁힌 자국 없음 (띠는 test_flow_ribbon), 불길 바닥 = 누운 불의 띠 (갈색 원·고리 없음). 판정·피해·시간은 그대로.
+## 소다 (12-23): 해적칼 쓸기에 초승달 그림·긁힌 자국 없음 (띠는 test_flow_ribbon), 불길 바닥 = 땅 위 낮은 불길 (갈색 원·고리 없음). 판정·피해·시간은 그대로.
 
 
 func _fxset() -> EnemyFxSet:
@@ -14,14 +14,14 @@ func test_sweep_has_no_picture() -> void:
 	assert_bool(_fxset().element.mark_cone).is_false()
 
 
-func test_floor_is_flame_strokes() -> void:
+func test_floor_is_live_flames() -> void:
 	var d := load("res://data/enemies/patch/soda_burning_deck.tres") as GroundPatchData
 	assert_float(d.radius).is_equal(105.0)
 	assert_float(d.hurt_frac).is_equal(0.015)
 	assert_float(d.duration).is_equal(5.0)
-	for r in GroundPatch.rows(d.radius, d.flame_rows):
-		for p: Vector2 in [r["a"], (r["a"] as Vector2) + (r["aim"] as Vector2) * float(r["len"])]:
-			assert_float(p.length()).is_equal_approx(d.radius, 0.1)
+	for row in d.flame.rows:
+		for p in FlowFlames.ends(d.radius, row, 5.0):
+			assert_float(p.length()).is_equal_approx(d.radius, 0.1)  # 두 끝 = 판정 끝
 	for f in DirAccess.get_files_at("res://data/enemies/patch"):
 		var o := load("res://data/enemies/patch/" + f.trim_suffix(".remap")) as GroundPatchData
 		if o and o != d:

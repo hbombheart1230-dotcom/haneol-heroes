@@ -37,27 +37,8 @@ static func lay(parent: Node, d: GroundPatchData, at: Vector2, p: Player, src: O
 	g.global_position = at
 	g.add_to_group(GROUP)
 	if d.flame:
-		g._light()
+		FlowFlames.light(g, d.flame, d.radius, d.duration)
 	return g
-
-
-## 획 자리 (순수, 시험용): [{a, aim, len}] — 원의 가로 현을 번갈아 오가며, 두 끝이 원 안.
-static func rows(radius: float, spec: PackedVector2Array) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for i in spec.size():
-		var y := spec[i].x * radius
-		var half := sqrt(maxf(radius * radius - y * y, 1.0))
-		var side := 1.0 if i % 2 == 0 else -1.0
-		out.append({"a": Vector2(-half * side, y), "aim": Vector2(side, 0.0), "len": half * 2.0 * spec[i].y})
-	return out
-
-
-## 불길 띠를 깐다 (겉모습만): 장판이 사라질 때까지 타다 삭는다.
-func _light() -> void:
-	for r in rows(data.radius, data.flame_rows):
-		var turn := deg_to_rad(VfxRng.range_f(-data.flame_turn, data.flame_turn))
-		FlowRibbonFx.strip(self, data.flame, global_position + (r["a"] as Vector2).rotated(turn), (r["aim"] as Vector2).rotated(turn), r["len"],
-			data.duration - data.flame.draw - data.flame.dry)
 
 
 func _physics_process(delta: float) -> void:

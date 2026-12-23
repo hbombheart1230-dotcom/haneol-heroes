@@ -18,10 +18,6 @@ extends Resource
 ## 피격 무적·밀쳐내기 없이 (서 있으면 계속 닳는다). 내닫기 중엔 안 걸림. 사용자 2026-12-02 "독은 풀고" (초충도 어려움·지옥).
 @export var hurt_frac: float = 0.0
 @export var hurt_every: float = 0.5
-@export_group("불길 띠 (12-23 소다)")
-## 켜면 물든 원과 둘레 고리 대신 땅에 누운 불길 띠 몇 (그림 없이 엔진이 그림, FlowRibbonFx.strip): 두 끝이 판정 원의 끝이라 고리 없이도 자리가 보인다.
-@export var flame: FlowRibbonData
-## 띠마다 (가운데에서 위아래 자리, 길이 = 그 높이에서 원 폭의 몫) — 반지름 1 기준.
-@export var flame_rows: PackedVector2Array = PackedVector2Array()
-## 띠마다 가운데를 축으로 돌림(°) ± (가로줄처럼 쌓이지 않게; 원의 현이라 돌려도 원 안).
-@export var flame_turn: float = 16.0
+@export_group("불길 (12-23 소다)")
+## 켜면 물든 원과 둘레 고리 대신 땅 위 낮은 불길 (그림 없이 엔진이 그림, FlowFlames): 불줄기의 두 끝이 판정 원의 끝이라 고리 없이도 자리가 보인다.
+@export var flame: FlowFlamesData

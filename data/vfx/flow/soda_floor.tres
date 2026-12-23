@@ -1,15 +1,9 @@
-[gd_resource type="Resource" script_class="FlowRibbonData" format=3]
+[gd_resource type="Resource" script_class="FlowFlamesData" format=3]
 
-; 소다 불길 바닥: 쓸기와 같은 불의 띠를 땅에 눕힌 것. 천천히 흐르며 타고, 판정이 사라질 때 삭는다.
-[ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="1_f"]
+; 소다 불길 바닥 (12-23): 쏟아진 화약에 붙은 낮은 불줄기 셋.
+[ext_resource type="Script" path="res://scripts/data/flow_flames_data.gd" id="1_f"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
 
 [resource]
 script = ExtResource("1_f")
 palette = ExtResource("pal")
-draw = 0.35
-dry = 0.6
-start_k = 0.1
-flow_speed = 0.7
-thick_max = 46.0
-tongue_k = 1.25

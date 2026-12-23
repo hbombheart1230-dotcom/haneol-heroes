@@ -13,6 +13,7 @@ uniform float aspect = 8.0;  // 길이 : 폭
 uniform float hair_k = 1.0;    // 붓털 촘촘함
 uniform float tongue_k = 1.0;  // 불혀 (안쪽 가장자리가 갈라지는 세기)
 uniform float gap_k = 1.0;     // 마른 붓 틈
+uniform float lick_k = 0.0;    // 바깥 불혀: 가장자리를 조금 물리고 두세 군데만 판정 끝까지 뻗는다
 uniform float ink_k = 0.85;
 uniform float glow_k = 1.0;    // 밝은 심의 몫
 varying vec4 vcol;
@@ -34,7 +35,8 @@ void fragment() {
 	float fc = clamp(f, 0.0, 1.0);
 	float gap = mix(1.0, smoothstep(0.30, 0.62, hair + fc * 0.42 + 0.06 - 0.30 * burn), gap_k);
 	float rag = (tongue - 0.5) * 1.7 * tongue_k * (1.0 - fc * 0.8) + (hair - 0.5) * 0.7;
-	float shape = min(f + rag * 0.55 + 0.02, (1.0 - v) * 7.0 + (hair - 0.42) * 1.6);
+	float room = 0.16 * lick_k * (1.0 - smoothstep(0.48, 0.66, soft_n(vec2(s * aspect * 0.075 - flow * 0.16 + seed * 2.0, seed + 0.3))));
+	float shape = min(f + rag * 0.55 + 0.02, (1.0 - room - v) * 7.0 + (hair - 0.42) * 1.6);
 	shape = min(shape, (head - s) * 9.0 + (hair - 0.5) * 2.2);
 	shape = min(shape, q * 6.0 + (hair - 0.62) * 2.2);
 	float keep = hair * 0.55 + wisp * 0.45 + 0.02 - (burn * 1.62 - 0.62 * q - 0.10 * fc);

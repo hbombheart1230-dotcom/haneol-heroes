@@ -43,16 +43,12 @@ func test_soda_sweep_uses_it() -> void:
 	assert_object((load("res://data/vfx/enemy/tsushima_fx.tres") as EnemyFxSet).element.cone_flow).is_same(SODA)
 
 
-## 곧은 띠 (불길 바닥): 오래 머물고, 결은 끝까지 앞으로만 흐른다.
-func test_strip_stays_and_flows_forward() -> void:
-	var parent := auto_free(Node2D.new()) as Node2D
-	add_child(parent)
-	var d := load("res://data/vfx/flow/soda_floor.tres") as FlowRibbonData
-	var fx := FlowRibbonFx.strip(parent, d, Vector2.ZERO, Vector2.RIGHT, 200.0, 4.0)
-	assert_vector(fx.at(1.0, 0.5)).is_equal_approx(Vector2(200, 0), Vector2(0.01, 0.01))
-	assert_float(FlowRibbonFx.at_time(d, 4.0, 4.0).y).is_equal(0.0)
+## 결은 끝까지 앞으로만 흐르고, 다 그어지면 머물지 않고 곧 꼬리부터 삭기 시작한다 (메인 12-23).
+func test_flows_forward_and_starts_burning_at_once() -> void:
+	var fx := _fx()
 	var last := -1.0
-	for i in 48:
-		fx._process(0.1)
+	for i in 40:
+		fx._process(0.02)
 		assert_float(fx._flow).is_greater(last)
 		last = fx._flow
+	assert_float(FlowRibbonFx.at_time(SODA, SODA.draw + 0.1).y).is_greater(0.0)

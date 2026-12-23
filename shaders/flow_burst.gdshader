@@ -56,8 +56,8 @@ void fragment() {
 		vec3 sc = mix(ash_dark.rgb, ash_light.rgb, smoothstep(0.38, 0.66, p2 * 0.6 + p1 * 0.4 - p.y * 0.12));
 		c = over(c, sc, am * smoke_a * smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.75, 1.1, k / smoke_time)));
 	}
-	float heat = 1.18 - 0.66 * q + (bil - 0.5) * 0.95 + (bil2 - 0.5) * 0.60 + (hair - 0.5) * 0.35 * far - burn * 0.30
-			- 0.34 * smoothstep(0.0, 0.16, t) + 0.35 * (1.0 - smoothstep(0.0, 0.05, t));
+	float heat = 1.18 - 0.66 * q + (bil - 0.5) * 0.95 + (bil2 - 0.5) * 0.60 + (hair - 0.5) * 0.35 * far - burn * 0.12
+			- 0.30 * smoothstep(0.0, 0.16, t) + 0.35 * (1.0 - smoothstep(0.0, 0.05, t));
 	vec3 fc = mix(heat_col(heat), ink_col.rgb, (1.0 - smoothstep(0.02, 0.13, min(f, 0.03 - hole))) * 0.8);
 	c = over(c, fc, smoothstep(0.0, 0.09, f) * (1.0 - smoothstep(0.0, 0.08, hole)));
 	COLOR = c * vcol;

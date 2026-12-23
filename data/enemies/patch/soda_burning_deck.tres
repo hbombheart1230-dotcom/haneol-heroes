@@ -16,4 +16,3 @@ fade = 0.5
 hurt_frac = 0.015
 hurt_every = 0.5
 flame = ExtResource("2_f")
-flame_rows = PackedVector2Array(-0.52, 1, 0.04, 1, 0.6, 1)

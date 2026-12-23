@@ -21,6 +21,8 @@ extends Resource
 @export var hair_k: float = 1.0
 @export var tongue_k: float = 1.0
 @export var gap_k: float = 1.0
+## 바깥 가장자리에서 불규칙하게 뻗는 혀 (0 = 매끈). 뻗은 혀의 끝이 판정 끝.
+@export var lick_k: float = 0.0
 
 
 func life() -> float:

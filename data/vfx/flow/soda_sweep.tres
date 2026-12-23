@@ -7,3 +7,7 @@
 [resource]
 script = ExtResource("1_f")
 palette = ExtResource("pal")
+hold = 0.03
+dry = 0.7
+lick_k = 1.0
+glow_k = 0.92
