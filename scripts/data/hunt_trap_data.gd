@@ -24,8 +24,8 @@ extends Resource
 @export var lure: float = 120.0
 @export var arm: float = 0.35
 @export var hero_gap: float = 180.0
-## 이만주가 노리는 자리에서 떨어진 거리: 붙어 패는 손(몸 + 칼 거리 100 안팎)이 저절로 덫 곁(lure)에 서지 않게.
-@export var boss_gap: float = 240.0
+## 이만주가 노리는 자리에서 떨어진 거리: 붙어 패는 손(몸 + 칼 거리 100, 멀리서 치는 영웅 200 안팎)이 저절로 덫 곁(lure)에 서지 않게.
+@export var boss_gap: float = 290.0
 @export var apart: float = 190.0
 ## 영웅이 이만주에게 곧장 가는 길에서 비켜 두는 거리.
 @export var lane: float = 150.0
