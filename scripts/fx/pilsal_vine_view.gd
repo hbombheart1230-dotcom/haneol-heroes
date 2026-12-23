@@ -1,7 +1,8 @@
 class_name PilsalVineView
 extends Node2D
 ## 묵포공 '덩굴 그리기' 그림 (12-23, PilsalVineAnswer): 흐린 밑그림 한 줄이 그어짐 → 걸은 마디에 젖은 먹이 차올라 짙은 풀빛으로 마르고 잎·덩굴손이 돋음
-## → 다 이으면 줄기가 땅에서 들려 꿈틀대고 → 묵포공에게 채찍처럼 날아가 앞뒤로 세 바퀴 휘감아 죈다. 못 이으면 누렇게 시듦.
+## → 다 이으면 줄기가 땅에서 들려 꿈틀대고 → 묵포공에게 채찍처럼 날아가 앞뒤로 세 바퀴 휘감아 죈다. 기꺾 내내 묶인 채 버둥대다
+## 풀릴 때 묵포공이 떨쳐 내며 줄기가 끊기고 잎이 흩어진다. 못 이으면 누렇게 시듦.
 ## 모두 코드로 긋는 붓 (줄기·덩굴손 BrushRibbons, 잎 VineSprouts 메시 — 층마다 그리기 두 번). 보라·금·빨강 없음 (도토리 예고 원만 적 예고 그대로).
 
 const ACORN := preload("res://assets/vfx/enemy/mukpo_hero/acorn.png")
@@ -12,7 +13,9 @@ const DRY := Color(0.035, 0.1, 0.055)
 const STRAND := Color(0.08, 0.19, 0.095)  ## 줄기를 감고 도는 가는 가닥
 const SHEEN := Color(0.3, 0.46, 0.2)
 const WITHER := Color(0.36, 0.29, 0.17)
-const SKETCH_SEC := 0.55
+const SKETCH_SEC := 0.4
+const SCATTER_SEC := 0.6
+const HELD_MAX := 5.0  ## 기꺾이 안 열렸거나 끝을 놓쳐도 이만큼 뒤엔 걷힌다
 const LEAF_EVERY := 5
 const LEAF_PX := 76.0
 const COILS := 3.0
@@ -29,6 +32,8 @@ var _wake_sec := 0.35
 var _bind_sec := 0.75
 var _end := -1.0
 var _won := false
+var _held := -1.0  # 묶어 둔 시간 (0 이상 = 기꺾 동안 묶는 중)
+var _burst := 0.0  # 떨쳐 낸 정도 0~1
 var _boss: WeakRef
 var _top: Node2D
 var _brush := BrushRibbons.new()
@@ -85,7 +90,10 @@ func wake(wake_sec: float, bind_sec: float) -> void:
 
 func finish(won: bool) -> void:
 	_won = won
-	_end = 0.35 if won else 0.5  # 기꺾 글이 뜨기 전에 걷는다
+	if won:
+		_held = 0.0  # 기꺾이 끝날 때까지 묶어 둔다 (메인 12-23 "내가 묶었다")
+	else:
+		_end = 0.5
 
 
 func _process(delta: float) -> void:
@@ -94,8 +102,16 @@ func _process(delta: float) -> void:
 		d["t"] += delta
 		if d["t"] >= float(d["secs"]) + 0.2:
 			_drops.erase(d)
+	if _held >= 0.0:
+		_held += delta
+		var e := _boss.get_ref() as Enemy if _boss else null
+		if e == null or _held > HELD_MAX or (_held > 0.25 and not BossBreak.broken(e)):
+			_held = -1.0
+			_end = SCATTER_SEC
+			_shed(e)
 	if _end >= 0.0:
 		_end -= delta
+		_burst = clampf(1.0 - _end / SCATTER_SEC, 0.0, 1.0) if _won else 0.0
 		if _end < 0.0:
 			queue_free()
 			return
@@ -107,7 +123,17 @@ func _process(delta: float) -> void:
 
 
 func _fade() -> float:
+	if _won:
+		return 1.0 - _burst * _burst
 	return 1.0 if _end < 0.0 else clampf(_end / 0.35, 0.0, 1.0)
+
+
+## 떨쳐 냄: 뜯기는 소리와 흔들림.
+func _shed(e: Enemy) -> void:
+	var fb := Feedback.instance
+	if fb and e:
+		fb.play(&"mat_brush", 0.0, 0.75)
+		fb.add_trauma(0.25)
 
 
 func _hero() -> Node2D:
@@ -134,6 +160,7 @@ func _draw() -> void:
 		_sketch()
 		_stem(cells, -1.0)
 	_brush.flush(self)
+	_ends()
 	for d in _drops:
 		var k := clampf(float(d["t"]) / float(d["secs"]), 0.0, 1.0)
 		if k < 1.0:
@@ -161,6 +188,8 @@ func _sketch() -> void:
 		var lit := maxf(1.0 - absf(i - run) / 6.0, 0.0)
 		if p:
 			lit = maxf(lit, 0.8 * (1.0 - smoothstep(60.0, 190.0, cells[i].distance_to(p.global_position))))  # 발 앞 몇 마디는 또렷하게
+		lit = maxf(lit, 1.0 - (_t - 0.6) / 0.8)  # 처음엔 온 줄이 또렷하게
+		lit = clampf(lit, 0.0, 1.0)
 		var full := _born[i] < INF
 		glow.append((34.0 if full else 30.0 + 12.0 * lit) * _press(i) * on)
 		c1.append(Color(PAPER, (0.5 if full else 0.42 + 0.35 * lit) * f))
@@ -227,7 +256,7 @@ func _leaf_cell(k: int) -> int:
 
 
 func _sway(k: int) -> float:
-	return 0.07 * sin(_t * 2.6 + k * 1.7) + (0.3 * sin(_t * 21.0 + k * 2.0) if _t >= _wake_at else 0.0)
+	return 0.07 * sin(_t * 2.6 + k * 1.7) + (0.3 * sin(_t * 21.0 + k * 2.0) if _t >= _wake_at and _held < 0.0 and not _won else 0.0)
 
 
 ## 잎: 밑그림 땐 둘레만, 줄기가 차면 톡 돋고, 휘감는 동안 몸 앞·뒤 층으로 나뉜다.
@@ -248,6 +277,11 @@ func _grow_leaves() -> void:
 		var age := _t - _born[i] - 0.14 if full else -1.0
 		var grow := _back(age / 0.3) * (1.0 - 0.35 * wilt) if age > 0.0 else 0.0
 		var front := live and _front[i] > 0.5
+		if _burst > 0.0:  # 끊긴 줄기에서 잎이 흩날려 떨어진다
+			var away := Vector2.from_angle(k * 2.4)
+			root += away * 190.0 * ease(_burst, 0.45) + Vector2(0.0, -70.0 * _burst + 210.0 * _burst * _burst)
+			out = out.rotated(_burst * (5.0 if k % 2 == 0 else -4.0))
+			px *= 1.35
 		VineSprouts.put(_leaves[0], k, root, out, 0.0 if front else px * grow, f * (1.0 - 0.5 * wilt))
 		VineSprouts.put(_leaves[1], k, root, out, px * grow if front else 0.0, f)
 
@@ -258,14 +292,16 @@ func _move_live() -> void:
 	var n := cells.size()
 	_front.resize(n)
 	if e == null:
-		_live = cells.duplicate()
-		return
+		if _live.is_empty():
+			_live = cells.duplicate()
+		return  # 묶인 채 쓰러짐: 그 자리에서 흩어진다
 	_live.resize(n)
 	var k0 := clampf((_t - _wake_at) / maxf(_wake_sec, 0.01), 0.0, 1.0)
 	var k1 := clampf((_t - _wake_at - _wake_sec) / maxf(_bind_sec, 0.01), 0.0, 1.0)
 	var tight := lerpf(1.18, 0.86, _back((k1 - 0.78) / 0.22)) if k1 > 0.78 else 1.18
-	if _won and _end >= 0.0:
-		tight += 0.5 * (1.0 - _fade())  # 풀려 흩어짐
+	if _held >= 0.0:
+		tight += 0.045 * sin(_t * 9.0) * absf(sin(_t * 2.1))  # 묶인 채 버둥댐
+	tight += 1.5 * ease(_burst, 0.4)  # 떨쳐 냄
 	for i in n:
 		var u := float(i) / n
 		var ground := cells[i]
@@ -278,6 +314,21 @@ func _move_live() -> void:
 		var fly := smoothstep(0.0, 1.0, (k1 - u * 0.42) / 0.36)
 		_live[i] = ground.lerp(ring, fly) + side * 70.0 * sin(PI * fly) * (1.0 - u)
 		_front[i] = 1.0 if (fly > 0.02 and fly < 0.9) or (fly >= 0.9 and sin(ang) > -0.1) else 0.0
+
+
+## 두 끝의 붓끝 자국: 한지빛 번짐 위에 먹 한 점, 아직 안 그은 끝만 숨쉰다 — 어디서 시작할지.
+func _ends() -> void:
+	if _t >= _wake_at or _end >= 0.0 or cells.size() < 2:
+		return
+	for i: int in [0, cells.size() - 1]:
+		if _born[i] < INF:
+			continue
+		var pulse := 0.9 + 0.12 * sin(_t * TAU * 1.6)
+		var pop := _back(_t / 0.25)
+		InkPaint.wash(self, cells[i], 62.0 * pulse * pop, Color(PAPER, 0.8))
+		var way := (cells[i + 1] - cells[i]) if i == 0 else (cells[i - 1] - cells[i])
+		InkPaint.stamp(self, InkPaint.DOT, cells[i], way.angle(), Vector2(50.0, 40.0) * pulse * pop, Color(WET, 0.95))
+		InkPaint.along(self, InkPaint.STROKE, cells[i], cells[i] + way.normalized() * 74.0 * pop, 24.0, Color(WET, 0.85))
 
 
 ## 위 층: 그을 데 화살 · 떨어지는 도토리 · 몸 앞으로 도는 줄기.
