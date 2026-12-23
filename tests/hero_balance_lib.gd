@@ -36,6 +36,8 @@ static func run_part(suite: Node, id: String) -> void:
 		await reach(suite, id)
 	if parts.has("flags"):
 		await flags(suite, id)
+	if parts.has("blade"):
+		await blade(suite, id)
 	if parts.has("cards"):
 		await cards(suite, id)
 	if parts.has("rewards"):
@@ -49,6 +51,7 @@ static func make(suite: Node, id: String, row: Dictionary, sd: int, gap: float, 
 	await suite.get_tree().physics_frame
 	var rig = Rig.new(suite)
 	rig.tap_gap = gap
+	rig.taps = gap > 0.0  # 간격 0 = 자동 평타만 (12-23 빠른 칼 재기)
 	rig.setup(hero_of(id), row)
 	FightRng.seed_run(sd)
 	VfxRng.seed_for_test(sd)
@@ -119,6 +122,15 @@ static func spread_refill(rig) -> void:
 			rig.list[i] = rig.enemy(rig._soldier, spread_pos(rig, i + rig.kills * 5))
 
 
+## 빠른 칼 0~3장 × 손 간격 0.13·0.2초·자동 평타 (대장). 한 바퀴 초 ≈ 30 ÷ (1번 기술 쓴 수), 해룡참 수는 uses의 1번.
+static func blade(suite: Node, id: String) -> void:
+	var base := {"level": CARD_BASE_LEVEL, "stacks": {}}
+	for gap: float in [0.13, 0.2, 0.0]:
+		for n in 4:
+			for sd: int in seeds():
+				line("blade", id, "blade_x%d" % n, "boss", sd, gap, await fight(suite, id, base, "boss", sd, gap, {"blade": n} if n > 0 else {}))
+
+
 static func src_text(t: Dictionary) -> String:
 	var tot := 0.0
 	for k in t:
@@ -140,7 +152,7 @@ static func uses_text(u: Dictionary) -> String:
 
 
 static func line(part: String, id: String, label: String, target: String, sd: int, gap: float, r: Dictionary) -> void:
-	print("[bal-%s] hero=%s build=%s target=%s gap=%.1f seed=%d dps=%.2f kills=%.3f hp=%d picked=%d cards=%d atk=%d src=%s uses=%s" % [part, id, label, target, gap, sd,
+	print("[bal-%s] hero=%s build=%s target=%s gap=%.2f seed=%d dps=%.2f kills=%.3f hp=%d picked=%d cards=%d atk=%d src=%s uses=%s" % [part, id, label, target, gap, sd,
 		float(r["dps"]), float(r["kills"]), int(r["hp"]), int(r["picked"]), int(r["ncards"]), int(r["atk"]), src_text(r["tally"]), uses_text(r["uses"])])
 
 

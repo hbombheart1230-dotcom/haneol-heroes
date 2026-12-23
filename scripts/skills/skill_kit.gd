@@ -103,3 +103,6 @@ extends Resource
 ## 마무리(넷째 탭 기술) 동안 평타(손·자동)가 끼어들지 못하는 시간(초). 음수면 마무리 시전 동작이 끝날 때까지 (CastAnim).
 ## 그 사이 탭은 한 번만 기억했다가 풀리면 1타로 나간다. 대시는 언제든 끊는다.
 @export var finisher_recover: float = -1.0
+## 빠른 칼 여운 (12-23 메인): 칼 카드를 한 장이라도 익히면(quick_recover_cards > 0) 마무리 뒤 막힘에 총 이만큼(초) 한 번만 더한다 — 장 수와 상관없이.
+@export var quick_recover_secs: float = 0.09
+@export var quick_recover_cards: float = 0.0

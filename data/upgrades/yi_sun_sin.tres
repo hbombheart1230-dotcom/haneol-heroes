@@ -305,13 +305,13 @@ property = &"ranged_interval"
 op = 1
 value = 0.83
 
-; 해룡참 여운 (사용자 12-23 '가'): 빨라진 칼 한 장마다 마무리를 친 뒤 다음 1타가 이만큼 늦게 시작 — 박자(3타→4타)는 그대로, 빨라진 몫에만 붙는다 (0장 = 지금 그대로)
+; 해룡참 여운 (사용자 12-23 '가'): 칼 카드가 한 장이라도 있으면 마무리를 친 뒤 다음 1타가 0.09초 늦게 시작 (장 수와 상관없이 한 번만) — 박자(3타→4타)는 그대로, 빨라진 몫에만 붙는다 (0장 = 지금 그대로)
 [sub_resource type="Resource" id="Mod_blade_v2"]
 script = ExtResource("3_mod")
 target = &"kit"
-property = &"finisher_recover"
+property = &"quick_recover_cards"
 op = 0
-value = 0.09
+value = 1.0
 
 [sub_resource type="Resource" id="Up_blade"]
 script = ExtResource("2_up")

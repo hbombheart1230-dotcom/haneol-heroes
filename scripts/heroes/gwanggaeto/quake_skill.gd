@@ -116,7 +116,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	if daze_expose > 0.0:
 		for en in targets:
-			DamageMark.put(en, daze_expose, daze_time)
+			if DamageMark.put(en, daze_expose, daze_time):
+				DazeFootMark.attach(ctx, en, earth, daze_time)
 	_gather(ctx, center, targets)
 	split(ctx, center, targets, dir, float(dmg) / maxf(damage, 1.0))  # 여진이면 여진 배율·처음 방향 그대로 (독립 검토 12-16)
 	if fan:

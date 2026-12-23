@@ -147,3 +147,18 @@ func test_critter_card_bites_once_more() -> void:
 	var p := _props(_card("sd", "shin_saimdang", &"critter_dmg"))
 	assert_float((p["bites"] as StatMod).value).is_equal(2.0)
 	assert_bool(p.has("lifetime")).is_true()
+
+
+func test_critter_card_also_hits_harder() -> void:
+	var p := _props(_card("sd", "shin_saimdang", &"critter_dmg"))
+	assert_float((p["damage"] as StatMod).value).is_equal(1.25)
+
+
+## 빠른 칼 여운은 장 수와 상관없이 총 한 번 (12-23): 0장 = 예전, 1장·3장 = 같은 값.
+func test_blade_recover_is_once_not_per_card() -> void:
+	var u := _card("yi", "yi_sun_sin", &"blade")
+	var p := _props(u)
+	assert_bool(p.has("finisher_recover")).is_false()
+	assert_float((p["quick_recover_cards"] as StatMod).value).is_greater(0.0)
+	var kit := SkillKit.new()
+	assert_float(kit.quick_recover_secs).is_equal(0.09)
