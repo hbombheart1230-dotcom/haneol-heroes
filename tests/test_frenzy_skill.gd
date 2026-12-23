@@ -137,6 +137,7 @@ func test_later_ones_come_by_the_clock_but_never_with_the_finisher() -> void:
 	assert_bool(AttackSwap.to(b.attack, other)).is_false()  # 끼운 동안 버릇 읽기·털기가 덮지 못한다
 	assert_bool(BossFrenzySkill.is_move(b.attack.data)).is_true()
 	bb.clock.pending = true
+	bb.clock.gap_left = 0.0  # 외침 뒤 미룸·필살 사이 쉼이 지나 열 수 있는 때
 	bb.left = 0.0
 	b.attack._cooldown = 9.0
 	b.attack.last_kind = -1
