@@ -57,10 +57,10 @@ func _run() -> void:
 	e.health.current = int(e.health.max * 0.5)
 	BossFrenzy.check(e, 0.5)
 	for i in 1500:
+		p.global_position = e.global_position + Vector2(0, 170)
 		await _idle(e, p)
 		if e.has_meta(BossFrame.RETURNED):
 			break
-	p.global_position = e.global_position + Vector2(0, 170)
 	await _film(e, p)
 	quit()
 
@@ -98,15 +98,16 @@ func _film(e: Enemy, p: Player) -> void:
 		await RenderingServer.frame_post_draw
 		at += 1.0 / 60.0
 		var img := root.get_texture().get_image()
-		img.save_png("%s/f/f_%03d.png" % [_out, _n])
+		if i % 2 == 0:  # 30장/초 (60장이면 gif가 100MB를 넘었다)
+			img.save_png("%s/f/f_%03d.png" % [_out, _n])
+			times.store_line("%d f" % roundi(i * 1000.0 / 60.0))
+			_n += 1
 		if _since >= 0.1 and _since < 0.1 + 1.0 / 60.0 and a.last_struck and BossFrenzySkill.is_move(a.last_struck):
 			img.save_png("%s/z_%03d.png" % [_out, _n])
 		var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		_draws.append(calls)
 		if _since < 0.7:
 			_hot.append(calls)
-		times.store_line("%d f" % roundi(_n * 1000.0 / 60.0))
-		_n += 1
 		if p.health.current < hp:
 			print("FSKILL %.2f초 영웅 체력 -%d" % [at, hp - p.health.current])
 		p.health.current = p.health.max

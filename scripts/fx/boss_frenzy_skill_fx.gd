@@ -14,6 +14,7 @@ const SIDE_DELAY := 0.05
 const CLAWS := [0.0, -0.58, 0.58]
 const CLAW_W := 0.62
 const CLAW_DELAY := 0.04
+const CLAW_TURN := 1.05
 
 
 ## 친 순간 (EnemyAttackFx.strike가 맨 먼저 묻는다). 제 획을 그었으면 true — 그 대장의 평소 그림은 그리지 않는다.
@@ -64,10 +65,10 @@ static func lane(parent: Node, s: ElementStrokeData, origin: Vector2, aim: Vecto
 	return out
 
 
-## 원 하나: 겨눈 쪽으로 나란한 획 셋 (발톱처럼) — 가장자리 획은 현 길이만큼 짧아 원 밖으로 안 나간다.
+## 원 하나: 겨눈 쪽에서 비스듬히 나란한 획 셋 (발톱처럼) — 가장자리 획은 현 길이만큼 짧아 원 밖으로 안 나간다.
 static func claws(parent: Node, s: ElementStrokeData, at: Vector2, aim: Vector2, radius: float, side: float, tier: int) -> Array[ElementStrokeFx]:
 	var out: Array[ElementStrokeFx] = []
-	var dir := aim.normalized() if aim != Vector2.ZERO else Vector2.DOWN
+	var dir := (aim.normalized() if aim != Vector2.ZERO else Vector2.DOWN).rotated(CLAW_TURN * side)  # 비스듬히: 큰 몸에 가려지지 않고 양옆으로 나온다
 	for i in CLAWS.size():
 		var off: float = CLAWS[i] * side
 		var half := radius * chord(absf(off) + CLAW_W * 0.25)

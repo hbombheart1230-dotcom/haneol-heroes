@@ -1,7 +1,7 @@
 class_name BossFrenzySkill
 extends RefCounted
 ## 광폭 새 기술 진행 (BossFrenzySkillData, 사용자 12-23 '추천'): 광폭이 켜진 대장에 하나, BossStaging이 매 틱 tick.
-##   첫 번째: 포효가 끝나는 순간 곧장, 혼자 (alone — 정예·중장 부르기·졸병 새 공격·다른 적 사격이 기다림), 이름과 함께.
+##   첫 번째: 포효가 끝나는 순간 곧장, 혼자 (alone — 정예·중장 부르기·졸병 새 공격이 기다림), 이름과 함께.
 ##   그 뒤: every초마다 한 번 (swap_out이 있으면 광폭 목록에 들어 있어 고르기가 낸다).
 ## 끼운 동안은 큰 박자와 같은 잠금(BossBigBeat.LOCK)을 걸어 버릇 읽기·털기·밀고 당기기가 덮지 못한다.
 ## 필살(기 모으기·답 창·쓰러짐 창)이 돌거나 걸려 있으면 시작하지 않는다. 필살이 먼저 잠그면 물러났다 다시 본다.
@@ -11,6 +11,7 @@ const META := &"frenzy_skill_run"
 const MARK := &"frenzy_skill_move"
 ## 지난 기록 (시험·시뮬): 끝까지 친 횟수.
 const ALONE_MAX := 12.0
+const QUIET_LEAD := 1.0
 const COUNT := &"frenzy_skill_count"
 
 ## 대장 디버프(BossDebuff, 다른 가지)가 도는 동안 우두머리에 붙는 표 — 이름만 본다.
@@ -47,6 +48,13 @@ static func of(e: Enemy) -> BossFrenzySkill:
 static func alone(e: Enemy) -> bool:
 	var r := of(e)
 	return r != null and r.first and r._waited < ALONE_MAX and not BossFrenzyRoar.roaring(e) and e.health != null and not e.health.is_dead()
+
+
+## 다른 적이 새로 겨누지 않는 동안: 포효가 끝나기 QUIET_LEAD초 전부터 (그 전에 날린 화살이 첫 기술과 겹치지 않게) 첫 번째가 끝날 때까지.
+static func quiet(e: Enemy) -> bool:
+	if alone(e):
+		return true
+	return BossFrenzyRoar.roaring(e) and holds_first(e) and float((e.get_meta(BossFrenzyRoar.ROAR) as Dictionary)["left"]) <= QUIET_LEAD
 
 
 ## 광폭 첫 자리는 이 기술 몫인가 (BossFrenzyShove가 뒤로 미룬다).

@@ -215,7 +215,7 @@ static func frees_trash(b: Enemy, e: Enemy) -> bool:
 	var c := of(b)
 	if c == null or not c.data.frenzy_trash_free or not c.frenzy() or e.data == null:
 		return false
-	return e.data.boss_feel == null and not e.data.is_elite and not BossBigBeat.active(b) and not BossFrenzySkill.alone(b)  # 포효 뒤 첫 광폭 기술도 혼자 (12-23)
+	return e.data.boss_feel == null and not e.data.is_elite and not BossBigBeat.active(b) and not BossFrenzySkill.quiet(b)  # 포효 뒤 첫 광폭 기술도 혼자 (12-23)
 
 
 ## 풀린 졸병의 동시 예고 상한: 지금 예고 중인 졸병이 상한이면 true (새로 시작하지 않는다).

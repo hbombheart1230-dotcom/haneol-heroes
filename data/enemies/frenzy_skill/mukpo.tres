@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="3_stroke"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="t_line"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_tail"]
 
 [sub_resource type="Resource" id="Tail"]
@@ -100,20 +99,20 @@ follow_up = SubResource("Tail_hard")
 
 [sub_resource type="Resource" id="Slam_stroke"]
 script = ExtResource("3_stroke")
-body_tex = ExtResource("t_line")
+body_tex = ExtResource("t_tail")
 body_color = Color(0.878, 0.627, 0.165, 1)
 rim_color = Color(0.169, 0.102, 0.020, 0.8)
 light_color = Color(1.000, 0.957, 0.784, 1)
-tint = Color(0.36, 0.36, 0.36, 1)
+tint = Color(1, 1, 1, 1)
 tail_w = 0.8
-tip_w = 0.55
-tex_end = 0.9
-grow = 1.15
+tip_w = 0.5
+tex_end = 0.94
+grow = 1.1
 under_bodies = true
 start_k = 0.3
-draw_on = 0.16
-hold = 0.18
-dry = 0.32
+draw_on = 0.18
+hold = 0.26
+dry = 0.34
 dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 
 [sub_resource type="Resource" id="Tail_stroke"]

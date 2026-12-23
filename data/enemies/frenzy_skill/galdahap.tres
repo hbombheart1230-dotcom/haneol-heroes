@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_frenzy_skill_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="3_stroke"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="t_snow"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t_snow"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
 [ext_resource type="Resource" path="res://data/enemies/gyeongbok_palisade.tres" id="path_wall"]
 
@@ -126,22 +126,22 @@ body_tex = ExtResource("t_snow")
 body_color = Color(0.827, 0.886, 0.914, 1)
 rim_color = Color(0.133, 0.196, 0.227, 0.75)
 light_color = Color(1.000, 1.000, 1.000, 1)
-tint = Color(0.38, 0.38, 0.38, 1)
-tail_w = 0.7
-tip_w = 0.8
-tex_end = 0.8
-grow = 1.25
+tint = Color(1, 1, 1, 1)
+tail_w = 0.95
+tip_w = 0.7
+tex_end = 0.9
+grow = 1.1
 under_bodies = true
-start_k = 0.1
-draw_on = 0.3
-hold = 0.2
-dry = 0.34
-strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 3)
-dust_by_tier = PackedInt32Array(6, 6, 10, 14, 16)
+start_k = 0.15
+draw_on = 0.28
+hold = 0.3
+dry = 0.4
+strokes_by_tier = PackedInt32Array(1, 1, 3, 3, 3)
+dust_by_tier = PackedInt32Array(8, 8, 14, 18, 20)
 dust_speed = Vector2(120, 300)
 dust_life = Vector2(0.4, 0.7)
 dust_tex = ExtResource("t_clump")
-dust_size = Vector2(40, 40)
+dust_size = Vector2(52, 52)
 dust_tint = Color(0.953, 0.973, 0.984, 0.95)
 
 [sub_resource type="Resource" id="Slam_stroke"]
@@ -150,11 +150,11 @@ body_tex = ExtResource("t_snow")
 body_color = Color(0.827, 0.886, 0.914, 1)
 rim_color = Color(0.133, 0.196, 0.227, 0.75)
 light_color = Color(1.000, 1.000, 1.000, 1)
-tint = Color(0.38, 0.38, 0.38, 1)
+tint = Color(1, 1, 1, 1)
 tail_w = 0.8
-tip_w = 0.6
-tex_end = 0.85
-grow = 1.2
+tip_w = 0.5
+tex_end = 0.92
+grow = 1.1
 under_bodies = true
 start_k = 0.3
 draw_on = 0.18
@@ -162,7 +162,7 @@ hold = 0.2
 dry = 0.34
 dust_by_tier = PackedInt32Array(4, 4, 8, 8, 10)
 dust_tex = ExtResource("t_clump")
-dust_size = Vector2(40, 40)
+dust_size = Vector2(52, 52)
 dust_tint = Color(0.953, 0.973, 0.984, 0.95)
 
 [resource]
