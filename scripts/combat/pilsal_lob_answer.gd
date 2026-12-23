@@ -111,8 +111,7 @@ func _note_soon(g: Dictionary, p: Player, left: float) -> void:
 			g["soon"] = true
 	elif g["soon"]:
 		g["told"] = true
-		if Feedback.instance and Feedback.instance.fx and not GameTime.clock.is_valid():
-			Feedback.instance.fx.add_label((g["spot"] as Vector2) + Vector2(0, 150), "너무 일러!", Color(0.98, 0.95, 0.86), 80, 1.6)  # 빈 땅 쪽
+		PilsalWhy.say(data, (g["spot"] as Vector2) + Vector2(0, 150))  # 빈 땅 쪽
 
 
 func _fire(p: Player, now: float) -> void:

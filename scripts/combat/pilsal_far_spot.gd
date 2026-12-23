@@ -7,9 +7,9 @@ const TURN := 15.0
 const SCALES: Array[float] = [1.0, 0.85, 1.15, 0.7]
 
 
-## 자리가 없으면 화면 조건, 그다음 곧은 길 조건을 풀고, 그래도 없으면 Vector2.INF. walker = 걸어갈 영웅 자리 (INF = 길은 안 봄).
-static func pick(from: Vector2, dir: Vector2, px: float, min_boss: float, view: Rect2, s: PilsalPushPlan.Space, walker := Vector2.INF) -> Vector2:
-	for step: Array in [[view, walker], [Rect2(), walker], [view, Vector2.INF], [Rect2(), Vector2.INF]]:
+## 자리가 없으면 화면 → 전장 여백(wide, AnswerView.reach) → 곧은 길 조건을 차례로 풀고, 그래도 없으면 Vector2.INF. walker = 걸어갈 영웅 자리 (INF = 길은 안 봄).
+static func pick(from: Vector2, dir: Vector2, px: float, min_boss: float, view: Rect2, s: PilsalPushPlan.Space, walker := Vector2.INF, wide := Rect2()) -> Vector2:
+	for step: Array in [[view, walker], [wide, walker], [view, Vector2.INF], [wide, Vector2.INF], [Rect2(), walker], [Rect2(), Vector2.INF]]:
 		var at := _scan(from, dir, px, min_boss, step[0], s, step[1])
 		if at.is_finite():
 			return at

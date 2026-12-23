@@ -1412,6 +1412,39 @@ msgstr "Boss rush: On"
 msgid "대장 바로: 끔"
 msgstr "Boss rush: Off"
 
+msgid "사슬 곁에 가서 쳐라"
+msgstr "Get close and strike the chain"
+
+msgid "화살표를 따라가 깃발을 쳐라"
+msgstr "Follow the arrows, hit the flags"
+
+msgid "화약통 곁에 가서 쳐라"
+msgstr "Get close and hit the keg"
+
+msgid "도장 곁에 가서 쳐라"
+msgstr "Get close and hit the seal"
+
+msgid "덩굴을 따라 걸어라"
+msgstr "Walk along the vine"
+
+msgid "깃발이 남았다"
+msgstr "Flags still stand"
+
+msgid "덩굴을 못 이었다"
+msgstr "The vine was not finished"
+
+msgid "걸어야 그어진다"
+msgstr "Walk, do not dash"
+
+msgid "더 물러나라"
+msgstr "Step farther back"
+
+msgid "더 멀리 돌아라"
+msgstr "Circle wider"
+
+msgid "남은 군기 %d"
+msgstr "Flags left: %d"
+
 msgid "가까이서"
 msgstr "Get closer"
 
@@ -1421,8 +1454,8 @@ msgstr "Blocked"
 msgid "들켰다"
 msgstr "Spotted!"
 
-msgid "움직이지 마라"
-msgstr "Do not move"
+msgid "손을 떼고 가만히 있어라"
+msgstr "Let go and stay still"
 
 msgid "빙 돌아 다리를 묶어라"
 msgstr "Circle him to bind his legs"
@@ -1436,7 +1469,7 @@ msgstr "Stand where it lands,\ndash at the toad"
 msgid "너무 일러!"
 msgstr "Too early!"
 
-msgid "물러나 불화살을 되받아쳐라"
+msgid "물러나 불화살로 내달아라"
 msgstr "Step back, dash into arrows"
 
 msgid "되받아쳐라 %d/%d"
@@ -1445,8 +1478,8 @@ msgstr "Return them %d/%d"
 msgid "서둘렀다 — 내달려라"
 msgstr "Too soon — dash out"
 
-msgid "참았다가 받아쳐라"
-msgstr "Hold, then counter"
+msgid "길이 다 차오르면 쳐라"
+msgstr "Strike when the path fills"
 
 msgid "지금 베어라!"
 msgstr "Cut it now!"

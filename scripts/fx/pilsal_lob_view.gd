@@ -24,6 +24,7 @@ var _brush := BrushRibbons.new()
 ## 붓 길의 털 가닥: 가로 자리 · 굵기 몫 · 늦게 시작하는 몫.
 const HAIRS: Array[Vector3] = [Vector3(-0.36, 0.28, 0.12), Vector3(-0.08, 0.36, 0.0), Vector3(0.20, 0.30, 0.06), Vector3(0.42, 0.18, 0.2)]
 const PATH_WIDE := 74.0
+const GOLD := Color(1.0, 0.78, 0.26)
 const PATH_LONG := 290.0  ## 길이 (px): 입까지는 화면 밖이라 내달을 쪽만큼만
 const PATH_INK := Color(0.02, 0.03, 0.02)
 
@@ -120,6 +121,11 @@ func _draw() -> void:
 				draw_texture_rect(data.blast_art, Rect2(to - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color(1, 1, 1, 1.0 - k * k))
 
 
+## 길·화살 빛: 한지빛 → 자리에 서면 금빛 → 받을 때 흰빛 (메인 12-24: 회색이 큰 몸 앞에서 묻힘).
+func _tone() -> Color:
+	return AnswerMark.DEFAULT.color.lerp(GOLD, _dark).lerp(Color.WHITE, _lit)
+
+
 ## 자리 끝 → 입 쪽: 꼬리가 가늘고 앞이 부푼 뒤 뾰족한 마른 붓 획 하나 (그리기 한 번). 바닥에 깔면 개구리 몸·범위 그늘에 묻혀 안 보여 그 위에.
 func _path() -> void:
 	if _path_in <= 0.0:
@@ -146,7 +152,7 @@ func _path() -> void:
 			if under:
 				col.append(Color(PATH_INK, lerpf(0.4, 0.95, maxf(_dark, _lit))))
 			else:
-				col.append(Color(AnswerMark.DEFAULT.color.lerp(Color.WHITE, _lit), lerpf(lerpf(0.55, 0.8, _dark), 1.0, _lit)))
+				col.append(Color(_tone(), lerpf(lerpf(0.6, 0.98, _dark), 1.0, _lit)))
 		_brush.ribbon(at, wide, col, h * 130.0)
 	_brush.flush(_mark)
 
@@ -164,7 +170,7 @@ func _draw_mark() -> void:
 	var at := to + dir * (data.lob_radius * 0.85 + PATH_LONG * _path_in * 0.92 + 14.0 * pulse)  # 길 끝
 	var px := m.near_arrow * (1.35 if near else 0.95)
 	InkPaint.stamp(_mark, InkPaint.ARROW_HEAD, at, dir.angle(), Vector2.ONE * px * 1.25, Color(0.02, 0.03, 0.02, 0.8))
-	InkPaint.stamp(_mark, InkPaint.ARROW_HEAD, at, dir.angle(), Vector2.ONE * px, Color(m.color.lerp(Color.WHITE, _lit), (1.0 if near else 0.75) * pulse))
+	InkPaint.stamp(_mark, InkPaint.ARROW_HEAD, at, dir.angle(), Vector2.ONE * px, Color(_tone(), (1.0 if near else 0.75) * pulse))
 
 
 func _draw_top() -> void:

@@ -135,6 +135,8 @@ func reflect_need(level: int) -> int:
 @export var no_escape: bool = false
 ## no_escape: 답 창이 끝났을 때 뜨는 글 (내달려라 대신).
 @export var missed_text: String = ""
+## 답을 하다 어긋난 순간의 까닭 (PilsalWhy: 올가미 붙어 돎 · 덩굴 내달음 · 불화살 너무 가까움 · 침 너무 이름).
+@export var why_text: String = ""
 ## 큰·작은 필살 (12-17 사용자 "응"): 큰 필살 = 답 물체가 있는 것, 작은 필살 = 같은 동작에 범위 예고 + '삼·이·일'만 (내닫기로 나가면 피했다).
 ## 큰 것: 첫 필살 (big_first) + 광폭(BossFrenzy) 뒤 첫 필살 (난이도 단계 ≥ big_frenzy_level, 0 보통·1 어려움·2 지옥, 3이면 없음).
 @export var big_first: bool = true

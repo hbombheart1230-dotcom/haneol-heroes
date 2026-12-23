@@ -40,5 +40,6 @@ shot_first = 0.7
 shot_every = 1.4
 shot_scale = 3.0
 time = 6.6
-hint = "물러나 불화살을 되받아쳐라"
+hint = "물러나 불화살로 내달아라"
+why_text = "더 물러나라"
 hint_px = 52

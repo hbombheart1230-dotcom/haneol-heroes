@@ -1,0 +1,14 @@
+class_name PilsalWhy
+extends RefCounted
+## 필살 답을 하다 어긋난 그 순간의 까닭 한 줄 (PilsalAnswerData.why_text, 메인 12-24): 너무 일러! · 더 멀리 돌아라 · 걸어야 그어진다 · 더 물러나라.
+## 글은 자료에만 있고 글자 예열(BossTextWarm)도 거기서 읽는다. 시뮬에서는 없음.
+
+const PX := 70
+const COLOR := Color(0.98, 0.95, 0.86)
+
+
+static func say(d: PilsalAnswerData, at: Vector2) -> void:
+	var fb := Feedback.instance
+	if d == null or d.why_text == "" or fb == null or fb.fx == null or GameTime.clock.is_valid():
+		return
+	fb.fx.add_label(at, d.why_text, COLOR, PX, 1.6)

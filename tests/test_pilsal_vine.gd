@@ -38,7 +38,7 @@ func test_frame_uses_the_vine() -> void:
 	assert_float(f.check_time).is_equal(0.0)
 	assert_bool(f.pilsal_must_hit).is_true()
 	assert_int(f.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.VINE)
-	assert_str(f.pilsal_answer.hint).is_equal("덩굴을 따라 그려라")
+	assert_str(f.pilsal_answer.hint).is_equal("덩굴을 따라 걸어라")
 
 
 func test_path_is_walkable_and_long_enough() -> void:

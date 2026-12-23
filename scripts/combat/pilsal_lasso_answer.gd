@@ -14,6 +14,9 @@ var start_angle := 0.0
 var open_side := 1.0  # 달릴 길을 그어 보일 쪽 (더 멀리 돌 수 있는 쪽, 답은 어느 쪽이든)
 var _last := 0.0
 var _view: PilsalLassoView
+var _wasted := 0.0  # 붙어서 헛돈 각
+
+const WASTE := 0.7  ## 붙어서 이만큼(라디안) 돌 때마다 까닭을 알린다
 
 
 static func of(e: Enemy) -> PilsalLassoAnswer:
@@ -125,10 +128,23 @@ func tick(e: Enemy) -> void:
 		return  # 다 감김: 더 안 움직인다 (이 틱에 답이 끝남)
 	var a := off.angle()
 	turned = wind(turned, _last, a, off.length(), rule.wrap_min_px)
+	_too_close(p, off.length(), absf(wrapf(a - _last, -PI, PI)))
 	_last = a
 	var b := PilsalLassoBody.of(e)
 	if b and b.wrap(layers(share()), off.x) and is_instance_valid(_view):
 		_view.tug(b.tugs)
+
+
+## 붙어서 돌면 안 감긴다: 그 까닭을 바로 (메인 12-24).
+func _too_close(p: Player, dist: float, step: float) -> void:
+	if dist >= rule.wrap_min_px:
+		_wasted = 0.0
+		return
+	_wasted += step
+	if _wasted < WASTE:
+		return
+	_wasted = -WASTE  # 다음 글은 두 배 돌고 나서
+	PilsalWhy.say(rule, p.global_position + Vector2(0, 90))
 
 
 ## 순수: 다리에 조인 겹 (1/3마다 하나).

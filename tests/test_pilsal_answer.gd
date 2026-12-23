@@ -295,3 +295,27 @@ func test_time_left_counts_the_whole_chain() -> void:
 	assert_float(PilsalTime.chain_left(mid, s.RECOVER, 0.3, 0.5, 1.8)).is_equal_approx(0.5 + 1.8, 0.001)
 	assert_float(PilsalTime.chain_left(last, s.WINDUP, 0.7, 0.0, 1.8)).is_equal_approx(0.7, 0.001)
 	assert_float(PilsalTime.chain_left(last, s.READY, 0.0, 0.0, 0.0)).is_equal_approx(1.0, 0.001)
+
+
+## 답 물체 여백은 한 곳 (AnswerView, 12-24): 화면 아래 22%(기술 단추·내닫기 칸)와 위 20%를 비운다. 전장 끝에 다가서도.
+func test_answer_objects_keep_off_the_buttons() -> void:
+	var r := AnswerView.inset(Rect2(0, 0, 720, 1280))
+	assert_float(r.end.y).is_equal_approx(1280.0 * 0.78, 0.1)
+	assert_float(r.position.y).is_equal_approx(256.0, 0.1)
+	var w := AnswerView.reach_in(Rect2(-1000, -1500, 2000, 3000), Vector2(360, 640))
+	assert_float(w.end.y).is_equal_approx(1500.0 - 1280.0 * 0.22, 0.1)
+	assert_bool(AnswerView.reach_in(Rect2(-1e7, -1e7, 2e7, 2e7), Vector2(360, 640)).has_area()).is_false()  # 한계 없음
+	var s := PilsalPushPlan.Space.new()
+	s.boss = Vector2(0, 800)
+	var at := PilsalFarSpot.pick(s.boss, Vector2.DOWN, 400.0, 380.0, Rect2(), s, Vector2.INF, w)
+	assert_bool(w.has_point(at)).is_true()
+
+
+## 글은 '이렇게 움직여라' (12-24). 구루시마 안내는 칠 사슬이 박힌 뒤에.
+func test_words_say_what_to_do() -> void:
+	var want := {"kurushima_hook": "사슬 곁에 가서 쳐라", "waki_banners": "화살표를 따라가 깃발을 쳐라", "murongxi_seals": "도장 곁에 가서 쳐라",
+		"galdahap_still": "손을 떼고 가만히 있어라", "oshiwake_fire_arrow": "물러나 불화살로 내달아라", "shimazu_counter": "길이 다 차오르면 쳐라"}
+	for id: String in want:
+		assert_str((load("res://data/combat/pilsal_answer/%s.tres" % id) as PilsalAnswerData).hint).is_equal(want[id])
+	assert_str((load("res://data/combat/pilsal_answer/waki_banners.tres") as PilsalAnswerData).missed_text).is_not_empty()
+	assert_str((load("res://data/combat/pilsal_answer/mukpo_vine.tres") as PilsalAnswerData).missed_text).is_not_empty()

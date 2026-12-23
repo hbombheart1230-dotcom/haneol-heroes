@@ -28,5 +28,5 @@ ring_px = 46.0
 time = 7.5
 time_by_level = PackedFloat32Array(7.5, 6.7, 6)
 time_by_mode = true
-hint = "도장을 깨라"
+hint = "도장 곁에 가서 쳐라"
 count_text = "남은 도장 %d"
