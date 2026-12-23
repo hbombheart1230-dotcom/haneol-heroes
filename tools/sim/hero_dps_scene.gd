@@ -50,6 +50,9 @@ var _echo: CountEcho
 var _gate_seen := {}
 var _gate_opened := {}
 var _swarm: Array[Enemy] = []
+var _deck_label := ""
+var _deck_spec := ""
+var _swarm_n := -1
 
 
 ## 노도 메아리 그대로 + 낸 수 셈 (값·동작은 원래 짝 자료 그대로).
@@ -74,10 +77,18 @@ func _run() -> void:
 		for id: String in FIRST:
 			if only != "" and not only.split(",").has(id):
 				continue
-			var sum := 0
-			for s: int in SEEDS:
-				sum += await _one_dummy(id, s, mode)
-			print("[xcheck-scene-mean] mode=%s hero=%s total=%.0f" % [mode, id, float(sum) / SEEDS.size()])
+			var dk_env := OS.get_environment("HH_XCHECK_DECKS_" + id) if OS.get_environment("HH_XCHECK_DECKS_" + id) != "" else OS.get_environment("HH_XCHECK_DECKS")
+			var decks := dk_env.split("|") if dk_env != "" else PackedStringArray([":"])
+			var swarms := OS.get_environment("HH_XCHECK_SWARMS").split("|") if OS.get_environment("HH_XCHECK_SWARMS") != "" else PackedStringArray(["-1"])
+			for dk in decks:  # 표 재기 (12-23): 패 짜임 "이름:패-패_장수" × 졸병 수
+				for sw in swarms:
+					_deck_label = dk.get_slice(":", 0)
+					_deck_spec = dk.get_slice(":", 1)
+					_swarm_n = int(sw)
+					var sum := 0
+					for s: int in SEEDS:
+						sum += await _one_dummy(id, s, mode)
+					print("[xcheck-scene-mean] mode=%s hero=%s deck=%s swarm=%s total=%.0f" % [mode, id, _deck_label, sw, float(sum) / SEEDS.size()])
 	print("[xcheck-scene] done")
 	BossRush.armed = false
 	if current_scene:
@@ -176,6 +187,7 @@ func _one_dummy(id: String, s: int, mode: String) -> int:
 	if _echo_def:
 		SynergyState.active.erase(_echo_def)
 	var dealt: int = _d.health.max - _d.health.current if is_instance_valid(_d) else -1
+	print("[xcheck-table] hero=%s deck=%s swarm=%d seed=%d total=%d haeryong_or_finisher_share_in=%s" % [id, _deck_label, _swarm.size(), s, spy.total(), spy.shares()])
 	print("[xcheck-scene] mode=%s hero=%s stage=%s seed=%d ticks=%d elapsed=%.2f total=%d spy=%d level=%d picked=%d atk=%d hp=%d extra=%d choices=%d | %s" % [
 		mode, id, _stage, s, _n, _m.state.elapsed - e0, dealt, spy.total(), level, picked,
 		int(_atk.data.melee_damage) if _atk.data else -1, _p.health.max, _extra, _choices, spy.shares()])
@@ -312,7 +324,7 @@ func _face() -> void:
 ## 졸병 떼 (재기 전용, HH_XCHECK_SWARM=N): 허수아비 곁에 안 죽는 졸병 N마리를 영웅 앞 부채꼴로 세운다 (움직임·밀림 없음). 피해는 모두 spy 몫에 더해진다 (해룡참 몫·온 피해 표, 12-23).
 func _make_swarm(spy) -> void:
 	_swarm.clear()
-	var n := int(OS.get_environment("HH_XCHECK_SWARM"))
+	var n := _swarm_n if _swarm_n >= 0 else int(OS.get_environment("HH_XCHECK_SWARM"))
 	for i in n:
 		var d := (ResourceLoader.load(SOLDIER_PATH, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData).duplicate() as EnemyData
 		d.max_hp = 1000000
@@ -331,7 +343,7 @@ func _make_swarm(spy) -> void:
 
 ## 패 덧붙이기 (재기 전용, HH_XCHECK_CARDS=blade_3-haeryong_wide_1 (이름_장수, - 로 이음), 영웅마다 HH_XCHECK_CARDS_<영웅 id>가 있으면 그것): 판이 꾸려진 뒤 영웅 패 목록(큰 패 포함)에서 id를 찾아 장수만큼 더 입는다 (12-23).
 func _extra_cards(id: String) -> void:
-	var spec := OS.get_environment("HH_XCHECK_CARDS_" + id)
+	var spec := _deck_spec if _deck_spec != "" else OS.get_environment("HH_XCHECK_CARDS_" + id)
 	if spec == "" and id == "yi_sun_sin":
 		spec = OS.get_environment("HH_XCHECK_CARDS")
 	if spec == "" or _m.build == null:
