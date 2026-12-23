@@ -7,6 +7,8 @@ extends RefCounted
 ## 필살 사슬이 이 거리(px) 안이면 먼저 겨눈다 (12-22 재기: 사임당이 사슬 곁에서 대장을 겨눠 3대면 될 것을 9대).
 ## 240이면 대장을 패던 칼이 멀리 선 답 물체를 겨누고 칠 때마다 내딛어 저절로 곁까지 끌려갔다 (모용희 도장, 패는 손 63%) → 곁(near_px 115)에서만.
 const CHAIN_NEAR := 130.0
+## 답 물체 meta: 이 거리(px) 안이면 다른 적보다 먼저 겨눈다 (PilsalAnswerData.aim_first_px, 소다 화약통 12-23).
+const AIM_FIRST := &"answer_aim_first"
 
 
 ## 겨누는 기준 방향: 걷는 중이면 걷는 쪽, 서 있으면 몸 방향.
@@ -29,7 +31,7 @@ static func score(to: Vector2, ref: Vector2, penalty: float) -> float:
 
 ## max_range(실제 거리) 안에서 점수가 가장 낮은 적. alive_only면 막 죽어 아직 지워지기 전인 적은 뺀다. view가 있으면 그 안만 (AimView). 없으면 null.
 static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, penalty: float, alive_only: bool = false, view := Rect2(),
-		chain_near: float = CHAIN_NEAR) -> Node2D:
+		chain_near: float = CHAIN_NEAR, first_cap: float = INF) -> Node2D:
 	var best: Node2D = null
 	var best_s := INF
 	var r2 := max_range * max_range
@@ -49,10 +51,17 @@ static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, pe
 		var s := score(to, ref, penalty)
 		if to.length_squared() <= chain_near * chain_near and node.has_meta(PilsalChainGauge.LEFT):
 			s *= 0.5  # 구루시마 사슬 곁: 옆에 선 대장보다 사슬을 먼저 친다 (멀리서는 그대로)
+		if first(to.length(), float(node.get_meta(AIM_FIRST, 0.0)), first_cap):
+			s -= 1000000.0  # 곁의 답 물체가 먼저 (그 가운데서는 가까운 것)
 		if s <= best_s:  # 같으면 뒤의 것 (Targeting.nearest와 같게: 벌점 0이면 예전과 똑같은 적)
 			best_s = s
 			best = node
 	return best
+
+
+## 순수: 답 물체를 먼저 겨누나 — 그 물체의 거리(px, 0 = 없음) 안이고, 칼만 쓰는 영웅은 칼이 닿는 곳(cap) 안일 때만.
+static func first(dist: float, px: float, cap: float) -> bool:
+	return px > 0.0 and dist <= minf(px, cap)
 
 
 ## 평타 대상: 사거리 안 앞쪽 우선, 없으면 far_range 안 (손 탭, manual_aim_far — 0이면 사거리 안만).
@@ -64,9 +73,10 @@ static func target(a: AutoAttack, nodes: Array, far_range: float = 0.0) -> Node2
 	# 원거리 없는 영웅은 칼 닿는 곳 안의 사슬만 먼저 (밖의 사슬을 고르면 auto_attack이 아무것도 안 친다 — 근접 판정과 같은 식 dist <= melee_range)
 	# 23: 사임당처럼 칼이 먼 영웅도 곁(CHAIN_NEAR) 안에서만 — 먼 답 물체를 겨누면 칠 때마다 내딛어 저절로 끌려간다
 	var near := CHAIN_NEAR if d.use_ranged else minf(d.melee_range, CHAIN_NEAR)
-	var n := pick(nodes, from, d.ranged_range, ref, d.aim_back_penalty, false, view, near)
+	var cap := INF if d.use_ranged else d.melee_range  # 칼이 안 닿는 답 물체를 고르면 아무것도 안 친다
+	var n := pick(nodes, from, d.ranged_range, ref, d.aim_back_penalty, false, view, near, cap)
 	if n == null and far_range > d.ranged_range:
-		n = pick(nodes, from, far_range, ref, 0.0, false, view, near)  # 사거리 안에 없으면 화면 안 가장 가까운 적 (사용자 12-23)
+		n = pick(nodes, from, far_range, ref, 0.0, false, view, near, cap)  # 사거리 안에 없으면 화면 안 가장 가까운 적 (사용자 12-23)
 	return n
 
 

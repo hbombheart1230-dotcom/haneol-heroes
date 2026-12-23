@@ -39,13 +39,14 @@ static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: f
 	if w == null or not is_instance_valid(w) or w.health.is_dead():
 		return
 	var p := pref.get_ref() as Player
-	if not close_enough(d, w, p):
+	var share := share_of(d, close_enough(d, w, p), p.hero.id if p and p.hero else &"")
+	if share <= 0.0:
 		w.health.current = maxi(roundi(FULL * float(w.get_meta(LEFT))), 1)  # 멀리서 닿은 것은 안 깎인다
 		ting(w)
 		return
 	var aa := p.get_node_or_null("AutoAttack") as AutoAttack if p else null
 	var now := EnemyAttack.now_sec()
-	var r := take(float(w.get_meta(LEFT)), float(w.get_meta(POOL)), now - float(w.get_meta(AT)), float(applied), dps(aa.stats() if aa else null), d)
+	var r := take(float(w.get_meta(LEFT)), float(w.get_meta(POOL)), now - float(w.get_meta(AT)), float(applied) * share, dps(aa.stats() if aa else null), d)
 	w.set_meta(LEFT, r.x)
 	w.set_meta(POOL, r.y)
 	w.set_meta(AT, now)
@@ -53,6 +54,11 @@ static func _on_hit(_entity: Node, _type: int, _amount: int, _inc: int, _mult: f
 		w.health.current = 0  # kill()을 부르지 않는다: 이 신호 뒤에 Health._damage가 스스로 died를 낸다 (부르면 두 번 쓰러져 처치도 둘)
 	else:
 		w.health.current = maxi(roundi(FULL * r.x), 1)
+
+
+## 순수: 이 타가 깎는 몫의 배율 — 곁이면 1, 멀면 그 영웅의 far_share (없으면 0 = '팅').
+static func share_of(d: PilsalAnswerData, close: bool, hero: StringName) -> float:
+	return 1.0 if close else float(d.far_share.get(hero, 0.0))
 
 
 ## 곁에 서서 쳤나 (near_px 0 = 늘).
