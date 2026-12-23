@@ -5,6 +5,7 @@ extends RefCounted
 
 const PX := 70
 const BELOW := Vector2(0, 170)  ## 영웅·자리 아래 빈 땅에 (대장 몸 앞에서 묻히지 않게)
+const SIDE := 150.0
 const COLOR := Color(0.98, 0.95, 0.86)
 
 
@@ -12,4 +13,7 @@ static func say(d: PilsalAnswerData, at: Vector2) -> void:
 	var fb := Feedback.instance
 	if d == null or d.why_text == "" or fb == null or fb.fx == null or GameTime.clock.is_valid():
 		return
+	var view := AnswerView.rect()
+	if view.size.x > SIDE * 2.0:
+		at.x = clampf(at.x, view.position.x + SIDE, view.end.x - SIDE)  # 화면 옆에서 잘리지 않게
 	fb.fx.add_label(at, d.why_text, COLOR, PX, 1.6)

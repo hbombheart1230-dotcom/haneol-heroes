@@ -153,7 +153,7 @@ static func spots(d: PilsalAnswerData, e: Enemy, sp: EnemySpawner) -> PackedVect
 			return out
 		var hero := MetaRef.valid(e.target) as Player
 		if d.min_boss_px > 0.0 and hero:  # 대장 반대편 멀리 (소다 12-22)
-			var at := PilsalFarSpot.pick(hero.global_position, hero.global_position - e.global_position, d.far_px, d.min_boss_px, view, PilsalPushPlan.space_of(e, hero), hero.global_position, AnswerView.reach())
+			var at := PilsalFarSpot.pick(hero.global_position, hero.global_position - e.global_position, d.far_px, d.min_boss_px, view, PilsalPushPlan.space_of(e, hero), hero.global_position, AnswerView.reach(), AnswerView.strip())
 			if at.is_finite():
 				return PackedVector2Array([at])
 		var mid := BossFlagFar.fight_center(e) if d.far_from_hero else BossFlagFar.center_of(sp, e)

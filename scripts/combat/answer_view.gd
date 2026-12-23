@@ -33,6 +33,20 @@ static func rect() -> Rect2:
 	return inset(r)
 
 
+## 순수: 보이지만 단추에 걸리는 아래 띠 (화면 안에 놓을 데가 없을 때 여기만은 피한다 — 옆이나 화면 밖이 낫다, 걸어가면 가운데로 온다).
+static func strip_of(screen: Rect2) -> Rect2:
+	var from := 1.0 - BOTTOM - 0.06  # 영웅이 대장 쪽으로 몇 걸음 가면 화면이 따라 올라간다
+	return Rect2(screen.position + Vector2(0, screen.size.y * from), Vector2(screen.size.x, screen.size.y * (1.06 - from)))
+
+
+static func strip() -> Rect2:
+	var r := rect()
+	if not r.has_area():
+		return Rect2()
+	var tall := r.size.y / (1.0 - TOP - BOTTOM)
+	return strip_of(Rect2(r.position - Vector2(SIDE, tall * TOP), Vector2(r.size.x + SIDE * 2.0, tall)))
+
+
 ## 화면 밖에 놓을 때의 자리 한계 (카메라가 없거나 한계가 없으면 빈 사각).
 static func reach() -> Rect2:
 	var tree := Engine.get_main_loop() as SceneTree

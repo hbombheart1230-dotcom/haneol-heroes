@@ -9,7 +9,7 @@ const LAST := &"pilsal_seq_last"  # 마지막에 선 자리
 
 static func start(e: Enemy, d: PilsalAnswerData, sp: EnemySpawner, p: Player) -> Array[Enemy]:
 	var s := PilsalPushPlan.space_of(e, p)
-	var at := PilsalFarSpot.pick(e.global_position, p.global_position - e.global_position, d.min_boss_px, d.min_boss_px * 0.95, BossPilsalAnswer.view_rect(), s, p.global_position, AnswerView.reach())
+	var at := PilsalFarSpot.pick(e.global_position, p.global_position - e.global_position, d.min_boss_px, d.min_boss_px * 0.95, BossPilsalAnswer.view_rect(), s, p.global_position, AnswerView.reach(), AnswerView.strip())
 	var list: Array[Enemy] = []
 	var w := _spawn(e, d, sp, at if at.is_finite() else p.global_position)
 	if w:

@@ -309,6 +309,14 @@ func test_answer_objects_keep_off_the_buttons() -> void:
 	s.boss = Vector2(0, 800)
 	var at := PilsalFarSpot.pick(s.boss, Vector2.DOWN, 400.0, 380.0, Rect2(), s, Vector2.INF, w)
 	assert_bool(w.has_point(at)).is_true()
+	# 화면 안에 자리가 없으면 단추에 걸리는 띠를 피해 옆으로
+	var screen := Rect2(-360, -640, 720, 1280)
+	var strip := AnswerView.strip_of(screen)
+	assert_bool(strip.has_point(Vector2(0, 400))).is_true()
+	s.boss = Vector2.ZERO
+	var side := PilsalFarSpot.pick(s.boss, Vector2.DOWN, 400.0, 380.0, Rect2(-10, -10, 20, 20), s, Vector2.INF, Rect2(-2000, -2000, 4000, 4000), strip)
+	assert_bool(side.is_finite()).is_true()
+	assert_bool(strip.has_point(side)).is_false()
 
 
 ## 글은 '이렇게 움직여라' (12-24). 구루시마 안내는 칠 사슬이 박힌 뒤에.
