@@ -6,7 +6,7 @@ extends Node2D
 const STROKES := 6
 const PRINT_GAP := 44.0  ## 발자국 사이 (px)
 const EVERY := 3  ## 이 틀마다 한 번만 다시 그림
-const PALE := Color(0.96, 0.88, 0.70)
+const PALE := Color(1.0, 0.94, 0.78)
 const DEEP := Color(0.13, 0.075, 0.04)
 const DRAW_ON := 0.35
 
@@ -60,7 +60,7 @@ func _draw() -> void:
 func _shade(u: float, soft: float, hard: float) -> Color:
 	if u <= share:
 		return Color(DEEP, hard * fade)
-	return Color(PALE, soft * (0.62 + 0.38 * glow(u, _t, share)) * fade)
+	return Color(PALE, soft * (0.55 + 0.45 * clampf(maxf(glow(u, _t, share), 1.0 - (_t - 0.9) / 0.6), 0.0, 1.0)) * fade)  # 처음 1초는 온 길이 또렷
 
 
 ## 꼬리는 가늘고 앞이 부푼 뒤 뾰족하게 맺는 획.
@@ -68,14 +68,19 @@ func _stroke(a: float, b: float, shown: float) -> void:
 	var at := PackedVector2Array()
 	var wide := PackedFloat32Array()
 	var col := PackedColorArray()
+	var under := PackedFloat32Array()
+	var dark := PackedColorArray()
 	for i in 10:
 		var w := i / 9.0
 		var u := lerpf(a, b, w)
 		if u > shown:
 			break
 		at.append(spot(u, radius + 5.0 * sin(u * 37.0)))
-		wide.append(46.0 * (0.12 + 0.88 * smoothstep(0.0, 0.74, w)) * (1.0 - smoothstep(0.76, 1.0, w)) + 1.0)
-		col.append(_shade(u, 0.62, 0.72))
+		wide.append(64.0 * (0.14 + 0.86 * smoothstep(0.0, 0.58, w)) * (1.0 - clampf((w - 0.58) / 0.42, 0.0, 1.0)) + 1.0)
+		under.append(wide[i] + 9.0)
+		col.append(_shade(u, 0.95, 0.8))
+		dark.append(Color(DEEP, 0.0 if u <= share else 0.55 * fade))
+	_brush.ribbon(at, under, dark, a * 900.0)  # 밝은 땅에서도 읽히게 먹흙 테
 	_brush.ribbon(at, wide, col, a * 900.0)
 
 
@@ -83,10 +88,10 @@ func _stroke(a: float, b: float, shown: float) -> void:
 func _print(u: float, foot: float, shown: float) -> void:
 	if u > shown:
 		return
-	var at := spot(u, radius + foot * 17.0)
+	var at := spot(u, radius + foot * 30.0)
 	var way := (spot(u + 0.01, radius) - spot(u, radius)).angle()
-	var c := Color(DEEP, (0.95 if u <= share else 0.5 + 0.35 * glow(u, _t, share)) * fade)
+	var c := Color(DEEP, (0.95 if u <= share else 0.62 + 0.33 * glow(u, _t, share)) * fade)
 	var shoe := PackedVector2Array()
 	for i in 6:
-		shoe.append(at + (Vector2.from_angle(lerpf(-2.35, 2.35, i / 5.0)) * Vector2(13.0, 10.0)).rotated(way))
+		shoe.append(at + (Vector2.from_angle(lerpf(-2.35, 2.35, i / 5.0)) * Vector2(15.0, 11.0)).rotated(way))
 	_brush.ribbon(shoe, PackedFloat32Array([4.0, 6.5, 8.0, 8.0, 6.5, 4.0]), PackedColorArray([c, c, c, c, c, c]), u * 700.0)

@@ -7,7 +7,7 @@ extends Node2D
 const WIDE := 21.0  ## 먹 테까지 (밧줄 몸은 이 2/3)
 const JOINTS := 15
 const STEP := 1.0 / 60.0
-const WAIST := Vector2(0, -40)
+const WAIST := Vector2(0, -50)
 const COIL_FLAT := 0.34
 const SNAP := 0.24  ## 고리 한 겹이 조여드는 시간
 const LET_GO := 0.42
@@ -183,7 +183,7 @@ func _advance() -> void:
 		rope = DragRope.make(head, tail, JOINTS)
 	var speed := p.velocity.length()
 	_taut = maxf(_taut - STEP, 0.0)
-	var want := 1.0 if _taut > 0.0 else (1.03 if speed > 120.0 else 1.14)
+	var want := 1.0 if _taut > 0.0 or p.is_dashing() else (1.10 if speed > 120.0 else 1.16)  # 내닫기·채일 때 팽팽, 달리면 끌림
 	_slack = move_toward(_slack, want, STEP * (1.6 if want < _slack else 0.35))
 	if _end < 0.0:
 		rope.set_length(head.distance_to(tail) * _slack)
@@ -195,7 +195,7 @@ func _advance() -> void:
 	rope.drag(STEP, head, tail, feet() + Vector2(0, 2), ground, 0.35)
 	if answer.latched and _end < 0.0 and speed > 120.0 and _t - last_dust > 0.055 and not rope.touching.is_empty():
 		last_dust = _t
-		_puff(rope.points[rope.touching[VfxRng.range_i(0, rope.touching.size() - 1)]], 34.0, 0.5)
+		_puff(rope.points[rope.touching[VfxRng.range_i(0, rope.touching.size() - 1)]], 46.0, 0.55)
 
 
 ## 올가미 고리의 가운데: 머리 위에서 돌다가 허리로.
