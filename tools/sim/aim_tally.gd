@@ -11,7 +11,7 @@ var out_px: Array[float] = []  # edge: 화면 밖으로 나간 거리
 var miss_px: Array[float] = []  # ok인데 못 맞힌 탄: 겨눈 적과 탄 길 거리 (쏜 순간)
 var taps := 0
 var dry := 0
-## 겨눔 셈 (12-23 붙잡기 전후): 대장이 산 동안 [타 수, 대장을 겨눈 타 수, 맞은 탄, 대장에 맞은 탄], 겨눔이 산 적에서 다른 적으로 바뀐 수, 모든 타.
+## 겨눔 셈 (12-23 붙잡기 전후): 대장·중간 우두머리가 산 동안 [타 수, 그를 겨눈 타 수, 맞은 탄, 대장에 맞은 탄], 겨눔이 산 적에서 다른 적으로 바뀐 수, 모든 타.
 var boss_n := [0, 0, 0, 0]
 var switches := 0
 var aims := 0
@@ -87,7 +87,7 @@ func _on_fired(pr: Projectile) -> void:
 	pr.action_applied.connect(func(hb: HurtBox2D) -> void:
 		if _boss_alive() and hb and hb.get_parent() is Enemy:
 			boss_n[2] += 1
-			boss_n[3] += 1 if (hb.get_parent() as Enemy).data.is_boss else 0)
+			boss_n[3] += 1 if AimKeep.rank(hb.get_parent() as Enemy) >= 2 else 0)
 	var aim := RangedAim.target(_a, _a.enemies(), d.manual_aim_far if _man else 0.0) as Enemy  # 게임이 고르는 그 적 (놓는 순간과 같은 식)
 	_note(aim)
 	var j := why_of(aim) if aim else [null, "free"]  # free = 겨눈 적 없이 앞으로 (탭만)
@@ -110,7 +110,7 @@ var _melee_row: Dictionary
 
 func _boss_alive() -> bool:
 	for b in _p.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
-		if b is Enemy and (b as Enemy).health and not (b as Enemy).health.is_dead():
+		if b is Enemy and AimKeep.rank(b as Enemy) >= 2 and not (b as Enemy).health.is_dead() and not EnemyLeap.is_hidden(b as Enemy):
 			return true
 	return false
 
@@ -124,7 +124,7 @@ func _note(aim: Enemy) -> void:
 	_last = aim
 	if _boss_alive():
 		boss_n[0] += 1
-		boss_n[1] += 1 if aim.data.is_boss else 0
+		boss_n[1] += 1 if AimKeep.rank(aim) >= 2 else 0
 
 
 func _on_melee(dir: Vector2) -> void:
