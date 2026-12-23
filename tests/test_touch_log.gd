@@ -66,6 +66,30 @@ func test_writes_a_file_with_header_and_rows() -> void:
 	assert_str(text).contains("플릭,90")
 
 
+## 막힌 내닫기(충전 없음)는 기록에 '막힘'으로 남는다.
+func test_refused_dash_is_logged_as_refused() -> void:
+	var tc: TouchController = auto_free(TouchController.new())
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	tc.player = p
+	for charges: int in [0, 1]:
+		p.dash.charges = charges
+		var e := InputEventScreenTouch.new()
+		e.position = Vector2(300, 600)
+		e.pressed = true
+		tc.handle_event(e, 1.0 + charges)
+		var up := InputEventScreenTouch.new()
+		up.position = Vector2(400, 600)
+		tc.handle_event(up, 1.07 + charges)
+		l.note(up, 1.07 + charges, "-", tc.touch_input.last_check)
+	assert_int((l.rows[0] as Array).size()).is_equal(13)
+	assert_str(str(l.rows[0].back())).is_equal("막힘")
+	assert_str(str(l.rows[1].back())).is_equal("나감")
+
+
 ## 출시 빌드·headless에선 붙지 않는다 (HitRecordLog와 같은 조건).
 func test_off_without_the_test_build() -> void:
 	assert_bool(HitRecordLog.enabled()).is_false()

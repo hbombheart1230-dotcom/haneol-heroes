@@ -112,36 +112,104 @@ func test_tremble_does_not_delay_the_charge() -> void:
 	assert_float(start).is_between(0.34, 0.375)
 
 
-## 톡 → 튕겨 떼기 → 30ms 만에 다시 닿음(끊김): 앞선 톡의 누른 시각을 잇지 않는다 (곧바로 모으기가 되지 않음).
-func test_bridge_after_a_flick_does_not_reuse_an_old_tap() -> void:
+func _press_gap(at: Vector2, gap: float) -> void:
+	rig.touch(at, false)
+	rig.t += gap
+	rig.touch(at, true)
+
+
+## 걷다가 떼고 30ms 만에 다시 누름 (끊김일 수도, 진짜 누름일 수도): 톡도 모으기도 그대로 된다 (astra 2차 ①).
+func test_repress_right_after_walking_still_taps_and_charges() -> void:
+	rig.ctrl.touch_input.apply(rig.ctrl.move_data)
+	for hold in [false, true]:
+		rig.touch(rig.AT, true)
+		for i in range(1, 25):
+			rig.frame(rig.AT + Vector2(3.0 * i, 0))
+		_press_gap(rig.AT + Vector2(72, 0), 0.03)
+		if hold:
+			for i in 48:
+				rig.frame(null)
+			assert_bool(rig.caster.is_gesture_charging()).is_true()
+			assert_vector(rig.ctrl.touch_input.get_move_vector()).is_equal(Vector2.ZERO)  # 앞 걷기 쪽으로 겨눠지지 않음
+		else:
+			rig.frame(null)
+			var at := rig.t
+			rig.touch(rig.AT + Vector2(72, 0), false)
+			assert_float(rig.caster.gesture.last_tap).is_equal(at)
+			rig.t += 1.0
+
+
+## 튕기듯 빨리 걷다 뗀 자리를 20ms 뒤 톡: 앞 손짓의 거리로 내닫기가 되지 않는다.
+func test_tap_after_a_fast_push_is_not_a_dash() -> void:
 	rig.ctrl.touch_input.apply(rig.ctrl.move_data)
 	rig.touch(rig.AT, true)
-	rig.t += 0.06
-	rig.touch(rig.AT, false)
-	rig.t += 0.5
+	for i in range(1, 5):
+		rig.frame(rig.AT + Vector2(16.0 * i, 0))  # 64px: 70px에 못 미침
+	rig.touch(rig.AT + Vector2(64, 0), false)
+	rig.t += 0.02
+	rig.touch(rig.AT + Vector2(74, 0), true)
+	rig.t += 0.02
+	rig.touch(rig.AT + Vector2(75, 0), false)
+	assert_bool(rig.player.is_dashing()).is_false()
+	assert_float(rig.caster.gesture.last_tap).is_equal(rig.t)
+
+
+## 내닫은 바로 뒤 다시 누름도 모으기가 된다.
+func test_repress_right_after_a_dash_still_charges() -> void:
+	rig.ctrl.touch_input.apply(rig.ctrl.move_data)
 	_flick(Vector2(90, 0), 0.07)
 	rig.t += 0.03
 	rig.touch(rig.AT + Vector2(100, 0), true)
-	assert_bool(rig.ctrl.touch_input.bridged).is_true()
-	rig.tick()
-	assert_bool(rig.caster.is_gesture_charging()).is_false()
-
-
-## 누르고 있다가 30ms 끊겨도 처음 누른 때부터 이어 세어 모으기가 제때 시작한다.
-func test_hold_across_a_contact_gap_charges_on_time() -> void:
-	rig.ctrl.touch_input.apply(rig.ctrl.move_data)
-	rig.touch(rig.AT, true)
-	for i in 12:
-		rig.frame(null)
-	rig.touch(rig.AT, false)
-	rig.t += 0.03
-	rig.touch(rig.AT + Vector2(3, 2), true)
-	for i in 9:  # 처음부터 0.38초
+	for i in 48:
 		rig.frame(null)
 	assert_bool(rig.caster.is_gesture_charging()).is_true()
 
 
-## 아주 빠른 두 번 톡(틈 35ms)은 이어졌더라도 두 번 톡: 아주 민감에서도 둘째가 모으기로 먹히지 않는다.
+## M1로 모으기를 푼 끌기(160px/50ms)를 그대로 떼도 그 움직임이 내닫기가 되지 않는다 (astra 2차 ②).
+func test_release_after_a_charge_cancel_drag_is_not_a_dash() -> void:
+	rig.touch(rig.AT, true)
+	while not rig.caster.is_gesture_charging():
+		rig.frame(null)
+	for i in range(1, 4):
+		rig.frame(rig.AT + Vector2(53.4 * i, 0))
+	assert_bool(rig.caster.is_gesture_charging()).is_false()
+	rig.t += 0.01
+	rig.touch(rig.AT + Vector2(160.2, 0), false)
+	assert_bool(rig.player.is_dashing()).is_false()
+
+
+## 0.25초 누르다 20ms 끊김: 첫 뗌은 바로 톡, 다시 닿은 것은 새 누름 — 앞 시간을 이어 받아 곧 모으기가 되지 않는다 (astra 2차 ④).
+func test_cut_hold_is_a_tap_and_then_a_fresh_hold() -> void:
+	rig.ctrl.touch_input.apply(rig.ctrl.move_data)
+	rig.touch(rig.AT, true)
+	for i in 15:
+		rig.frame(null)
+	_press_gap(rig.AT, 0.02)
+	assert_float(rig.caster.gesture.last_tap).is_greater(0.0)
+	for i in 12:  # 새로 0.2초 = 처음부터는 0.47초 (시작 0.35)
+		rig.frame(null)
+	assert_bool(rig.caster.is_gesture_charging()).is_false()
+	for i in 30:
+		rig.frame(null)
+	assert_bool(rig.caster.is_gesture_charging()).is_true()
+
+
+## 튕기다 끊겨 이어진 내닫기: 이은 닿음의 누름이 남아 뗄 때 톡까지 나가지 않는다.
+func test_bridged_flick_dashes_without_an_extra_tap() -> void:
+	rig.ctrl.touch_input.apply(rig.ctrl.move_data)
+	rig.touch(rig.AT, true)
+	for i in range(1, 4):
+		rig.frame(rig.AT + Vector2(17.0 * i, 0))
+	rig.touch(rig.AT + Vector2(51, 0), false)
+	rig.t += 0.02
+	rig.touch(rig.AT + Vector2(71, 0), true)
+	rig.frame(rig.AT + Vector2(88, 0))
+	assert_bool(rig.player.is_dashing()).is_true()
+	rig.touch(rig.AT + Vector2(88, 0), false)
+	assert_float(rig.caster.gesture.last_tap).is_equal(-INF)
+
+
+## 아주 빠른 두 번 톡(틈 35ms)은 두 번 톡: 아주 민감에서도 둘째가 모으기로 먹히지 않는다.
 func test_very_fast_double_tap_stays_two_taps() -> void:
 	InputSensitivity.unpin()
 	GameSettings.charge_start = 3
