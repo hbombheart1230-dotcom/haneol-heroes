@@ -65,8 +65,8 @@ enum Kind { TETHER, SWALLOW, WET, BLIND }
 
 @export_group("앞이 좁아짐 (BLIND)")
 ## 영웅 둘레 또렷한 반지름 (px) · 바람을 등졌을 때 더 넓어지는 몫 (px). 색은 palette.
-@export var clear_px: PackedFloat32Array = PackedFloat32Array([240.0, 200.0, 185.0])
-@export var back_px: float = 220.0
+@export var clear_px: PackedFloat32Array = PackedFloat32Array([150.0, 125.0, 115.0])
+@export var back_px: float = 170.0
 
 
 static func at(a: PackedFloat32Array, mode: int) -> float:
