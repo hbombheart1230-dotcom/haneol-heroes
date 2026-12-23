@@ -169,6 +169,7 @@ static func _force_row() -> void:
 ## HH_AP_RUSH_CARDS=speed3 (12-23 메인: 순신·세종 대장은 표를 두 번 — 고정 패와 '빠른 평타 세 장' 패): 대장 바로의 패 한 벌을
 ## tools/sim/rush_speed3.json의 줄로 바꾼다 (메모리만, 표 파일 그대로). 그 줄 = 고정 패에서 빠른 평타를 3장으로 올리고 그만큼
 ## 막기 → 발놀림 → (평타 빠르기·4타 기술·큰 패가 아닌 것 가운데 단계가 많은 것) 차례로 뺀 것 — 장 수와 경지는 같다. 줄이 없는 영웅·전장은 그대로.
+## HH_AP_RUSH_CARDS=speedonly (12-23 짝 실험): 고정 패 그대로에 빠른 평타만 3장 (rush_speedonly.json — 뺀 패 없음, 장 수가 는다).
 const CARDS_PATH := "res://tools/sim/rush_%s.json"
 
 
