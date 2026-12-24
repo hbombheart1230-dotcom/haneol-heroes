@@ -145,16 +145,11 @@ func _read_cuts() -> void:
 		queue_redraw()
 
 
-## 막힘 방패와 같은 자리 (거인은 머리 옆으로). 북 표시가 있으면 오른쪽으로 한 칸.
+## 막힘 방패와 같은 자리 (GuardIcon.spot). 북 표시가 있으면 오른쪽으로 한 칸.
 func _place(g: GuardIconData) -> void:
 	var d := HeadMarkData.get_default()
 	var inv := Vector2.ONE / _e.global_scale.abs().max(Vector2(0.01, 0.01))
-	var off := Vector2(0, GuardIcon.head_y(_e, g))
-	var vp := get_viewport()
-	var ct := vp.get_canvas_transform() if vp else Transform2D.IDENTITY
-	var zoom := ct.get_scale().y
-	off = GuardIcon.hud_nudge(off, GuardIcon.head_top(_e, g), GuardIcon.half_width(_e, g), (ct * (_e.global_position + off)).y - g.size_px * 0.5 * zoom,
-		vp.get_visible_rect().size.y if vp else 0.0, zoom, g)
+	var off := GuardIcon.spot(_e, g)
 	if BufferMark.of(_e) and BufferMark.of(_e).visible:
 		off.x += g.size_px * 1.15
 	var s := 1.0 + (d.pop_scale - 1.0) * _pop / maxf(d.pop_time, 0.01)

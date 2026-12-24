@@ -53,3 +53,16 @@ func test_colours_keep_the_rules() -> void:
 	for c: Color in [d.hurt_color, d.cut_color, d.cut_ready, d.pair_color]:
 		assert_bool(c.r > 0.6 and c.g < 0.4 and c.b < 0.4).is_false()  # 빨강은 예고만
 		assert_bool(c.r > 0.4 and c.b > 0.5 and c.g < c.r * 0.7).is_false()  # 보라는 사임당 나비만
+
+
+## 거인의 표식도 화면 안에 선다 (12-24: 방패가 폰 화면 오른쪽 밖에 떠 있었다).
+func test_marks_stay_on_screen() -> void:
+	var g := GuardIconData.get_default()
+	for id in ["waegun_elite", "tsushima_pirate_chief", "cc_frog"]:
+		var e := _enemy(id)
+		var view := e.get_viewport().get_visible_rect().size
+		for at: Vector2 in [Vector2(view.x * 0.5, view.y * 0.6), Vector2(view.x - 10.0, view.y * 0.6), Vector2(10.0, view.y * 0.6)]:
+			e.global_position = e.get_viewport().get_canvas_transform().affine_inverse() * at
+			var p: Vector2 = e.get_viewport().get_canvas_transform() * (e.global_position + GuardIcon.spot(e, g))
+			assert_float(p.x).override_failure_message("%s %s" % [id, p]).is_between(0.0, view.x)
+			assert_float(p.y).override_failure_message("%s %s" % [id, p]).is_between(0.0, view.y)

@@ -24,7 +24,7 @@ func _run() -> void:
 	create_timer(240.0, true, false, true).timeout.connect(quit)  # 어디서 멈춰도 끝나게
 	p.visible = false
 	var rule := (load("res://data/upgrades/branch_rules/yi_sun_sin_cut.tres") as Resource).get("effect") as BranchRuleCut
-	await _set_of(sp, p, {"waegun_elite": Vector2(-150, -40), "waegun_commander": Vector2(20, 60), "waegun_soldier": Vector2(160, -40)}, rule, out, "a")
+	await _set_of(sp, p, {"waegun_elite": Vector2(-190, 40), "waegun_commander": Vector2(30, 200), "waegun_soldier": Vector2(190, 60)}, rule, out, "a")
 	await _set_of(sp, p, {"tsushima_pirate_chief": Vector2(0, 150)}, rule, out, "b")
 	quit()
 
@@ -63,7 +63,7 @@ func _set_of(sp: EnemySpawner, p: Player, at: Dictionary, rule: BranchRuleCut, o
 			await process_frame
 	for e in es:
 		if is_instance_valid(e):
-			print("[marks-at] %s %s %s" % [label, e.data.id, e.get_viewport().get_canvas_transform() * (e.global_position + Vector2(0, GuardIcon.head_y(e, GuardIconData.get_default())))])
+			print("[marks-at] %s %s %s" % [label, e.data.id, e.get_viewport().get_canvas_transform() * (e.global_position + GuardIcon.spot(e, GuardIconData.get_default()))])
 
 
 func _mark(e: Enemy, kind: String, rule: BranchRuleCut) -> void:
