@@ -33,6 +33,8 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var overlap: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0])
 ## 걸린 순간 위 띠 글 (언제 뜨는지는 HintRule) · 크기.
 @export var word: String = ""
+## 걸린 뒤 이만큼(초) 늦게 뜬다 (오이당: 혀가 입까지 가는 것을 글이 덮지 않게). 두드림은 걸린 순간부터 받는다.
+@export var word_delay: float = 0.0
 @export var word_px: int = 84
 @export var word_y: float = 0.2  ## 화면 높이의 몫
 @export_group("계속 끌기 (TETHER)")
@@ -78,7 +80,7 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var stick_walk: PackedFloat32Array = PackedFloat32Array([0.55, 0.42, 0.42])
 @export_group("삼킴 (SWALLOW)")
 ## 입까지 끌려 들어가는 시간 · 한 번 두드리면 줄어드는 시간 · 아무리 두드려도 뱃속에 있는 가장 짧은 시간(초).
-@export var gulp: float = 0.16
+@export var gulp: float = 0.25
 @export var tap_cut: float = 0.1
 @export var least: float = 0.4
 ## 뱉어 날아가는 거리(px)·시간(초) · 뱉은 뒤 안 다치는 시간(초).
