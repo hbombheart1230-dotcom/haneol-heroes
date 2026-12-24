@@ -31,15 +31,16 @@ static func _beat(e: Enemy, n: int, d: PilsalFallData) -> void:
 	var k := 1.0 if n == 2 else d.small
 	if host == null:
 		return
-	var dust := lay(host, DUST, at, d.dust_time * (1.0 if n == 2 else 0.7), 560.0)
+	var dust := lay(host, DUST, at, d.dust_time * (1.0 if n == 2 else 0.7), 860.0)
 	(dust.material as ShaderMaterial).set_shader_parameter("power", d.dust * k)
+	(dust.material as ShaderMaterial).set_shader_parameter("from", d.dust_from * (1.0 if n == 2 or n == 3 else d.small))
+	(dust.material as ShaderMaterial).set_shader_parameter("clods", 1.0 if n == 2 else 0.0)
 	dust.z_as_relative = false
 	dust.z_index = 6  # 거인 발 앞으로
 	if n == 2:
-		var crack := lay(host, CRACK, at, d.crack_time, d.crack_px + 6.0)
+		var crack := lay(e, CRACK, at, d.crack_time, d.crack_px + 6.0)
 		(crack.material as ShaderMaterial).set_shader_parameter("reach", d.crack_px)
-		host.move_child(crack, 0)  # 적·영웅 몸 아래
-		Feedback.vfx_burst(d.clods, at, Vector2.UP)
+		e.move_child(crack, 0)  # 제 그늘 위, 제 몸 아래 (누워 있는 동안은 움직이지 않는다)
 	if fb == null:
 		return
 	fb.add_trauma(d.trauma * k * (1.0 if n == 2 or n == 3 else 0.5), Vector2.DOWN)

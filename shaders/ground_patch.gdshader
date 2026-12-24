@@ -90,7 +90,7 @@ void fragment() {
 	c = mix(c, deep_col.rgb, smoothstep(0.5, 1.0, pool));
 	// 스밈: 가장자리에서 bleed px에 걸쳐 짙어진다, 번진 폭은 자리마다 다르게
 	float soak = smoothstep(-0.25, 1.0, e / (bleed * (0.55 + 0.9 * g2)));
-	float a = cover * mix(0.88, 1.1, pool) * mix(0.42, 1.0, soak);
+	float a = cover * mix(0.88, 1.1, pool) * mix(0.34, 1.0, soak);
 	float bright = 0.0;
 	// 빛: 흐르는 짧은 붓결 셋
 	for (int i = 0; i < 3; i++) {
