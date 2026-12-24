@@ -10,7 +10,7 @@ const CASES := [[0, "첫 승전", true, "일어선 자"], [1, "서슬 퍼런", f
 
 ## 인자 둘째가 six면 여섯 장만 (칭호 큰 글 확인용 검사 한도): 한글 폰 셋, 영어 폰 금박, 한글 폴드 바깥·안쪽 금박.
 const SIX := ["ko_phone_result_L0_new", "ko_phone_result_L1_known", "ko_phone_result_L2_new", "en_phone_result_L2_new",
-	"ko_fold_outer_result_L2_new", "ko_fold_inner_result_L2_new"]
+	"ko_fold_outer_result_L2_new", "ko_fold_inner_result_L2_new", "ko_phone_rows1", "ko_phone_rows2", "en_phone_rows1", "en_phone_rows2"]
 var six := false
 var sv: SubViewport
 var _lines: PackedStringArray = []
@@ -86,6 +86,25 @@ func _one(dir: String, lang: String, sname: String, sz: Vector2i, s0: StringName
 				await process_frame
 			await _shot(dir.path_join("%s_%s_result_L2_carved.png" % [lang, sname]), "%s %s carved" % [lang, sname])
 		hud.free()
+	if sname == "phone":  # 판 아래 줄이 더 있는 판: 영웅 열림 한 줄 (rows1), 영웅 열림 + 전장 이긴 말 (rows2, 초충도2)
+		for rows in [1, 2]:
+			var hud2 := Hud.new()
+			hud2.size = Vector2(sz)
+			sv.add_child(hud2)
+			var st2 := GameState.new()
+			st2.result = GameState.Result.VICTORY
+			st2.boss_killed = true
+			st2.elapsed = 224.0
+			st2.kills = 187
+			hud2.state = st2
+			hud2.stage = load("res://data/stages/%s.tres" % ("chochungdo2_garden" if rows == 2 else s0))
+			hud2.unlock_line = "한얼이 광개토를 불렀습니다" if lang == "ko" else "Haneol called Gwanggaeto"
+			var r2 := {"t": 224.0, "f": 0, "x": 0, "rank": 0, "nofall": true, "nohit": true, "new_best": true, "stage": s0, "level": 2,
+				"title": "한 영웅 열두 전장", "title_new": true, "goal": "푸른 해류의 검", "title_at": Time.get_ticks_msec() - 120}
+			hud2.run_record = r2
+			hud2.add_child(InitialsCarve.make(hud2, r2))
+			await _shot(dir.path_join("%s_phone_rows%d.png" % [lang, rows]), "%s rows%d" % [lang, rows])
+			hud2.free()
 	var lost := Hud.new()  # 진 판: 칭호 없이 '다음에 노릴 것'만
 	lost.size = Vector2(sz)
 	sv.add_child(lost)

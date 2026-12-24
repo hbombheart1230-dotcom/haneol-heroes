@@ -9,20 +9,19 @@ const GOLD_LEAF := Color(0.55, 0.41, 0.08, 0.92)
 ## 새 칭호가 도장 찍히듯 번지는 시간 (초).
 const BLOOM := 0.7
 const BIG_PX := 44
-const COMPACT_PX := 30
 
 
 static func color(level: int) -> Color:
 	return GOLD_LEAF if level >= 2 else (VERMILION if level == 1 else INK)
 
 
-## 결과 판(panel) 위쪽 큰 칭호. compact = 판 아래 줄이 이미 있을 때의 작은 꼴 (글 한 줄만, 다음 목표 없음).
-static func draw_big(c: CanvasItem, panel: Rect2, r: Dictionary, compact: bool = false) -> void:
+## 결과 판(panel) 위쪽 큰 칭호 (늘 44px). title_off·goal_off = 판 위에서 잰 글줄 y (goal_off < 0이면 다음 목표는 뺀다).
+static func draw_big(c: CanvasItem, panel: Rect2, r: Dictionary, title_off: float = 296.0, goal_off: float = -1.0) -> void:
 	if not r.has("title"):
 		return
 	var level := int(r.get("level", 0))
-	var px := COMPACT_PX if compact else BIG_PX
-	var y := panel.position.y + (346.0 if compact else 296.0)
+	var px := BIG_PX
+	var y := panel.position.y + title_off
 	var name := Loc.t(String(r["title"]))
 	var room := panel.size.x - 190.0
 	var fpx := UiStyle.fit_px(UiStyle.TITLE_FONT, name, px, room, 24)
@@ -41,8 +40,8 @@ static func draw_big(c: CanvasItem, panel: Rect2, r: Dictionary, compact: bool =
 		var x0: float = cx + s * (w * 0.5 + (62.0 if s < 0.0 else 18.0))
 		Ink.stroke(c, Vector2(x0, my), Vector2(x0 + s * 52.0, my), 5.0, Color(UiStyle.GOLD, 0.6))
 	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(panel.position.x, y), name, fpx, UiStyle.GOLD, panel.size.x, Color(0, 0, 0, 0.8), 6)
-	if not compact:
-		draw_goal(c, panel, r, y + 30.0)
+	if goal_off > 0.0:
+		draw_goal(c, panel, r, panel.position.y + goal_off)
 
 
 ## 다음에 노릴 것 한 줄 (작은 글).

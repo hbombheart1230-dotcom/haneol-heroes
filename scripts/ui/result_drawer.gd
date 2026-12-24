@@ -19,7 +19,7 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 	UiStyle.panel(cv, panel, UiStyle.LACQUER, UiStyle.GOLD)
 	var cx := panel.position.x
 	var w := panel.size.x
-	UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 110), title, UiStyle.fit_px(UiStyle.TITLE_FONT, title, 96, w - 24.0, 44),
+	UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 110), title, UiStyle.fit_px(UiStyle.TITLE_FONT, title, 96, w - 64.0, 44),
 		UiStyle.GOLD if victory or side else Color(0.9, 0.3, 0.25), w)  # 곁 모드는 이김·짐이 없다: 금빛
 	UiStyle.gold_rule(cv, Vector2(panel.get_center().x, panel.position.y + 145), w * 0.34)
 	var stats := Loc.t("처치 %d   ·   %d:%02d") % [state.kills, floori(state.elapsed / 60.0), floori(state.elapsed) % 60]
@@ -107,24 +107,30 @@ static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 		rows.append("look")
 	if hud.stage and hud.stage.victory_line != "" and rows.size() < 2:  # 셋은 단추 위에 안 들어간다 (글자 높이로 재면 겹침, Codex 18) — 드문 판이라 전장 이긴 말을 뺀다
 		rows.append("stage")
-	var rec: Dictionary = hud.run_record  # 칭호: 위쪽 큰 칭호 (판 아래 줄이 있으면 작게 그 줄 자리에, 둘이면 생략)
-	var big := rows.is_empty() and rec.has("title")
-	var compact := rows.size() == 1 and rec.has("title")
-	if big or compact:
-		TitleSeal.draw_big(cv, panel, rec, compact)
-	if hud.stage and rows.size() < 2 and not compact:
-		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - (156.0 if big else 170.0)), "전장 목록에서 다음 전장이 열렸다", 22,
+	# 칭호는 늘 44px로 보인다 (새로 딴 것이 안 보이는 판 없음). 줄이 더 있으면 칭호를 조금 위로, 줄을 아래로 내리고 글을 줄인다.
+	# 줄이는 차례: '전장 목록에서 다음 전장이 열렸다' → '다음에 노릴 것' → 다른 줄 글자 (칭호는 마지막, 12-24 메인).
+	var rec: Dictionary = hud.run_record
+	var n := rows.size()
+	var has_title := rec.has("title")
+	var row_cap := 99 if n == 0 else (30 if n == 1 else 26)
+	if has_title:
+		var title_y := 296.0 if n == 0 else (290.0 if n == 1 else 288.0)
+		TitleSeal.draw_big(cv, panel, rec, title_y, 326.0 if n == 0 else (316.0 if n == 1 else -1.0))
+	if hud.stage and n == 0:
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - (156.0 if has_title else 170.0)), "전장 목록에서 다음 전장이 열렸다", 22,
 			Color(UiStyle.GOLD, 0.85), w)
 	for i in rows.size():
 		var y := panel.position.y + 300.0 + 48.0 * i  # 떠오르는 둘째 줄 위 끝 ≥ 첫 줄 아래 끝 +1px, 단추 윗변 y+370 (Codex 18 글자 높이)
+		if has_title:
+			y = panel.position.y + (350.0 if n == 1 else 326.0 + 30.0 * i)
 		match rows[i]:
 			"unlock":  # 순서대로 열기: 다음 영웅이 열렸다
-				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.unlock_line, 34, UiStyle.GOLD, w, Color(0, 0, 0, 0.7), 4)
+				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.unlock_line, mini(34, row_cap), UiStyle.GOLD, w, Color(0, 0, 0, 0.7), 4)
 			"look":  # 붓글씨 한 줄이 1.2초 동안 떠오르고 금빛 줄이 펼쳐진다
 				var k := clampf(float(Time.get_ticks_msec() - hud.look_at_ms) / 1200.0, 0.0, 1.0)
 				var e := 1.0 - pow(1.0 - k, 3.0)
 				y -= 10.0 * (1.0 - e)
-				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.look_line, 30, Color(UiStyle.GOLD, e), w, Color(0, 0, 0, 0.7 * e), 4)
+				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.look_line, mini(30, row_cap), Color(UiStyle.GOLD, e), w, Color(0, 0, 0, 0.7 * e), 4)
 				UiStyle.gold_rule(cv, Vector2(panel.get_center().x, y + 16.0), w * 0.3 * e, e)
 			"stage":
-				UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, y), hud.stage.victory_line, 26, UiStyle.PAPER, w)
+				UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, y), hud.stage.victory_line, mini(26, row_cap), UiStyle.PAPER, w)
