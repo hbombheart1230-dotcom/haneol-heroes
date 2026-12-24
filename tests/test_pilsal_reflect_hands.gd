@@ -11,6 +11,7 @@ var _t := 100.0
 
 
 func before_test() -> void:
+	BossSim.reset_globals()  # 같은 조각의 앞 스위트가 남긴 멈춤·예고 상태에 걸려 되받기가 0이던 것 (28)
 	_t = 100.0
 	EnemyAttack.clock = func() -> float: return _t
 
