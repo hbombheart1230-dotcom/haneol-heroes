@@ -909,7 +909,7 @@ msgstr "Meteor · Wandering Stars"
 
 #: data/upgrades/sejong.tres:description
 msgid "유성이 떨어지면 작은 별 셋이\n4초간 둘레를 돌며 적을 친다"
-msgstr "When the meteor lands, three small stars\ncircle you for 4 seconds, striking enemies"
+msgstr "Each meteor leaves 3 small stars\ncircling you for 4s, striking foes"
 
 #: data/upgrades/sejong.tres:title
 msgid "정음진 · 스물여덟 자"
@@ -1001,3 +1001,27 @@ msgstr "The hand sweeps once more,\nstriking everyone again"
 
 msgid "한 방"
 msgstr "Big Hit"
+
+#: data/ui/upgrade_readout.tres
+msgid "거듭 반짝임"
+msgstr "Extra twinkles"
+
+#: data/ui/upgrade_readout.tres
+msgid "글자 %s"
+msgstr "Letters %s"
+
+#: data/ui/upgrade_readout.tres
+msgid "되울림 +%s"
+msgstr "Echo +%s"
+
+#: data/ui/upgrade_readout.tres
+msgid "도는 별 %s"
+msgstr "Orbiting stars %s"
+
+#: data/ui/upgrade_readout.tres
+msgid "별자리 +%s"
+msgstr "Constellation +%s"
+
+#: data/ui/upgrade_readout.tres
+msgid "한 바퀴 +%s"
+msgstr "Sweeps +%s"
