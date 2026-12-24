@@ -128,7 +128,7 @@ func _draw() -> void:
 	var left := (vp.x - col_w * cols) * 0.5
 	for i in list.size():
 		var e: Dictionary = list[i]
-		var r := Rect2(left + (i / ROWS_PER_COL) * col_w, 230.0 + (i % ROWS_PER_COL) * ROW_H, col_w - 8.0, ROW_H - 8.0)
+		var r := Rect2(left + (i / ROWS_PER_COL) * col_w, 250.0 + (i % ROWS_PER_COL) * ROW_H, col_w - 8.0, ROW_H - 8.0)
 		InkPaint.wash_rect(self, r, Color(0.05, 0.05, 0.07, 0.85 * k))
 		var ir := Rect2(r.position + Vector2(8, 8), Vector2.ONE * (r.size.y - 16.0))
 		if e["icon"]:
@@ -139,4 +139,4 @@ func _draw() -> void:
 		var px := UiStyle.fit_px(UiStyle.BODY_FONT, e["title"], 26, r.end.x - nx - 70.0, 16)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, r.position.y + r.size.y * 0.5 + 9.0), e["title"], px, Color(UiStyle.PAPER, k), -1.0, Color(0, 0, 0, 0.9 * k), 5)
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.end.x - 64.0, r.position.y + r.size.y * 0.5 + 12.0), "%d장" % int(e["count"]), 30, Color(UiStyle.GOLD, k), 56.0, Color(0, 0, 0, 0.9 * k), 5)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 90), "누르면 닫는다", 30, Color(UiStyle.PAPER, 0.8 * k), vp.x)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 214), "누르면 닫힌다", 26, Color(UiStyle.PAPER, 0.75 * k), vp.x)
