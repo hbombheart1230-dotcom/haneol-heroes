@@ -35,4 +35,4 @@ func test_spot_is_outside_for_every_new_shape() -> void:
 
 
 func test_version_counts_the_range_reading() -> void:
-	assert_int(BotFloorSee.VER).is_equal(12 if BotFloorSee.ON else 11)
+	assert_int(BotFloorSee.VER).is_equal(111 if BotFloorSee.ON else 11)

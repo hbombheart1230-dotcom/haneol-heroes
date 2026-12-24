@@ -47,7 +47,7 @@ static func _field(bot: Object, p: Player) -> Object:
 static func tick(bot: Object, p: Player, now: float) -> bool:
 	if c.is_empty():
 		reset()
-	if p.health == null or float(p.health.current) > float(p.health.max) * LOW or now < _rest_until:
+	if p.health == null or float(p.health.current) > float(p.health.max) * float(BotHands.P.get("potion_low", LOW)) or now < _rest_until:
 		return false
 	var f := _field(bot, p)
 	if f == null or f.get(&"data") == null:

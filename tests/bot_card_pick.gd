@@ -17,7 +17,7 @@ const AREA_PROPS := [&"radius", &"width", &"length", &"cone_deg", &"cut_len_k"]
 ## 손 봇이 켜져 있으면 손 표의 cards 칸 (HH_BOT_CARDS가 있으면 그것이 덮어씀 — BotHands), 아니면 HH_BOT_CARDS.
 static func mode() -> String:
 	var m := BotHands.s("cards") if BotHands.ON else OS.get_environment("HH_BOT_CARDS")
-	return m if m in ["damage", "random"] else "first"
+	return m if m in ["damage", "random", "branch"] else "first"
 
 
 ## HH_BUILD=<갈래 id> (다른 세션의 tests/build_pick.gd BuildPick과 같은 규칙, 12-22): 내놓은 패에 그 갈래가 있으면 그 장이 먼저.
@@ -39,6 +39,7 @@ static func pick(sc: SealChoice, r: Dictionary) -> void:
 	var i := branch_index(sc.choices, StringName(OS.get_environment("HH_BUILD")))
 	if i < 0:
 		i = choose(sc.choices, mode(), int(r["_card_n"]))
+	note_branch(sc.choices[i] if i < sc.choices.size() else null, int(r["_card_n"]))
 	r["_card_n"] = int(r["_card_n"]) + 1
 	VsTally.note_cards(r, sc.choices, i)
 	sc.pick(i)
@@ -49,6 +50,9 @@ static func choose(choices: Array, how: String, serial: int) -> int:
 		return 0
 	if how == "random":
 		return mini(int(BotRng.f(&"card", [serial]) * choices.size()), choices.size() - 1)
+	if how == "branch":  # 봇 12: 한 갈래로 모으는 손 — 지금까지 가장 많이 고른 갈래가 나오면 그 장, 없으면 무작위
+		var bi := branch_index(choices, top_branch())
+		return bi if bi >= 0 else choose(choices, "random", serial)
 	if how != "damage":
 		return 0
 	var best := 0
@@ -58,6 +62,27 @@ static func choose(choices: Array, how: String, serial: int) -> int:
 		if s > best_s:
 			best = i
 			best_s = s
+	return best
+
+
+## 갈래 → 고른 수 (이 판).
+static var _picked := {}
+
+
+static func note_branch(u: Variant, serial: int) -> void:
+	if serial == 0:
+		_picked.clear()
+	var b := StringName(u.get("branch")) if u != null and u.get("branch") != null else &""
+	if b != &"":
+		_picked[b] = int(_picked.get(b, 0)) + 1
+
+
+## 순수에 가까움: 가장 많이 고른 갈래 (같으면 먼저 고른 것), 없으면 빈 이름.
+static func top_branch() -> StringName:
+	var best := &""
+	for b: StringName in _picked:
+		if best == &"" or int(_picked[b]) > int(_picked[best]):
+			best = b
 	return best
 
 

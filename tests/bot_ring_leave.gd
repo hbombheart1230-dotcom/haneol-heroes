@@ -32,7 +32,7 @@ static var _last_out := false
 
 
 static func on() -> bool:
-	return not OLD and HANDS.has(BotHands.NAME)
+	return not OLD and (HANDS.has(BotHands.NAME) or BotPersona.index_of(BotHands.NAME) >= 0)
 
 
 static func reset() -> void:

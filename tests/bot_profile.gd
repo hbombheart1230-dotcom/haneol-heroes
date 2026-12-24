@@ -34,6 +34,8 @@ const READ_P := 0.7
 
 static func read_p() -> float:
 	var v := OS.get_environment("HH_BOT_READ_P")
+	if v == "" and BotHands.P.has("read_p"):
+		return float(BotHands.P["read_p"])  # 봇 12: 사람마다
 	return clampf(float(v), 0.0, 1.0) if v != "" else READ_P
 
 const HANDS := {
@@ -93,8 +95,10 @@ static func of(hand: String) -> Dictionary:
 	if hand == "dashsave":
 		return _dashsave()
 	# newcomer (봇 11, 메인 12-24) = human과 손은 같고, 대장의 평소 기술도 처음 만났을 때 잘못 짚는다 (BotFirstSight). 사람은 human과 newcomer 사이.
+	if BotPersona.index_of(hand) >= 0:
+		return BotPersona.sample(BotPersona.index_of(hand))  # 봇 12: 집단의 한 사람
 	return (HANDS.get(hand, HANDS["human"]) as Dictionary).duplicate(true)
 
 
 static func has(hand: String) -> bool:
-	return HANDS.has(hand) or hand == "dashsave" or hand == "newcomer"
+	return HANDS.has(hand) or hand == "dashsave" or hand == "newcomer" or BotPersona.index_of(hand) >= 0

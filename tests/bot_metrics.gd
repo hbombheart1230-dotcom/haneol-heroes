@@ -32,6 +32,7 @@ static var _bot: BossSim
 
 
 static func begin(bot: BossSim) -> void:
+	_relook = 0
 	_c = {"dash_req": 0, "dash_ok": 0, "dash_rej": 0, "dash_all": 0, "walk": 0, "walk_ok": 0, "walk_fb": 0, "walk_hit": 0, "walk_fb_aim": 0, "walk_px": 0.0, "walk_want_px": 0.0,
 		"evade": 0, "ctr_open": 0, "ctr_cast": 0, "hits": 0, "dmg": 0, "seen": 0, "threat": 0, "missed": 0, "panic": 0,
 		"walk_nodash": 0, "attr_same": 0, "attr_diff": 0, "hits_pre": 0, "hits_fz": 0, "s_pre": 0.0, "s_fz": 0.0, "last_hit": "",
@@ -173,6 +174,14 @@ static func _struck_mark(pos: Vector2) -> BossMark:
 	return best
 
 
+static var _relook := 0
+
+
+## 봇 12: 놓쳤다가 늦게 알아챈 예고 수.
+static func relooked() -> void:
+	_relook += 1
+
+
 static func seen(name: String, missed := false) -> void:
 	_c["seen"] += 1
 	_a(name)["seen"] += 1
@@ -264,6 +273,9 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 	d["vine"] = BotVineTrace.c
 	d["first_sight"] = BotFirstSight.c
 	d["potion"] = BotPotion.c
+	d["mood"] = BotMood.stats()
+	d["thumb"] = BotThumb.c
+	d["relook"] = _relook
 	d["draw"] = BotFirstSight.draw
 	d["trap"] = BotTrapLure.c
 	d["debuff_out"] = BotDebuffOut.c
