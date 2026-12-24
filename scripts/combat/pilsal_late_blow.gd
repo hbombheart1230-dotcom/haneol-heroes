@@ -48,12 +48,24 @@ static func _land(ref: WeakRef, dmg: int, sure := false) -> void:
 	blow(e, p if sure else null)
 	if p and not p.is_dead():
 		if sure:
-			p._take_hit(dmg, &"pilsal")
+			deal(e, p, dmg)
 		elif PilsalRange.hits(e, p):
-			p.apply_hit(dmg)
+			if dmg > 0 and not p.is_invulnerable():
+				deal(e, p, dmg)
 		else:
-			BigBeatCueView.dodged(e)
+			PilsalResult.dodged(e, p)
 	PilsalRange.clear(e)
+
+
+## 마지막 타를 먹이고 끝을 보여 준다 (맞음 · 막음, PilsalResult).
+static func deal(e: Enemy, p: Player, dmg: int) -> EnemyAttack.Result:
+	var guards := PilsalResult.guards(p)
+	var before := p.health.current if p.health else 0
+	GuardStroke.small = false  # 막으면 큰 획과 글이 따로 (PilsalResult)
+	var hit := p._take_hit(dmg, &"pilsal")
+	GuardStroke.small = true
+	PilsalResult.show(e, p, hit, before - (p.health.current if p.health else 0), PilsalResult.guards(p) < guards)
+	return EnemyAttack.Result.HIT if hit else EnemyAttack.Result.MISSED
 
 
 ## 마지막 타 그림. at_hero가 있으면 (못 나가는 필살: 띄운 범위가 없음) 영웅 자리에.

@@ -3,20 +3,17 @@
 ; 끝없는 싸움 (사용자 12-22): 졸병·대형이 끝없이, 회복 없음, 대장 없음. 네 영웅이 지도 하나, 무료. 기록 = 버틴 시간 → 처치 수.
 [ext_resource type="Script" path="res://scripts/data/side_mode_data.gd" id="1"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/stage_cards/four_garrisons_1443.png" id="2_art"]
-
 [resource]
 script = ExtResource("1")
 id = &"endless"
 title = "끝없는 싸움"
-art = ExtResource("2_art")
-art_focus = 0.5
-blurb = "쓰러질 때까지 몰려온다. 숨 돌릴 약은 없다."
+blurb = "쓰러질 때까지, 약 없음"
 stage_id = &"survival_field"
 free = true
 order_keys = PackedStringArray("t", "k")
 order_sign = PackedInt32Array(1, 1)
 keep_keys = PackedStringArray("r")
 line = "버틴 시간 {t}   ·   처치 {k}   ·   {r}바퀴"
+best = "최고 {t} · 처치 {k}"
 clock_keys = PackedStringArray("t")
 end_title = "쓰러졌다"

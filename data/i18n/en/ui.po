@@ -487,8 +487,12 @@ msgid "이번엔 %s%s 부르지 못했습니다"
 msgstr "You never called %s%s this time"
 
 #: scripts/run/defeat_hint.gd:11
-msgid "충전이 차면 초상을 누르세요"
-msgstr "Tap the portrait when it's charged"
+msgid "오른쪽 아래 둥근 단추를 누르면 같이 싸웁니다"
+msgstr "Tap the round button at the bottom right to fight together"
+
+#: scripts/data/ally_call_data.gd:refill_text
+msgid "아군이 다시 왔다"
+msgstr "Your allies are ready again"
 
 #: scripts/run/defeat_hint.gd:14
 msgid "몸으로 부딪힌 적"
@@ -1611,17 +1615,20 @@ msgstr "Break it!"
 msgid "피하라!"
 msgstr "Dodge!"
 
-msgid "쓰러질 때까지 몰려온다. 숨 돌릴 약은 없다."
-msgstr "They come until you fall. No medicine, no rest."
+msgid "쓰러질 때까지, 약 없음"
+msgstr "Until you fall, no medicine"
 
-msgid "정예, 중장, 대장만 끝없이 온다. 졸병은 없다."
-msgstr "Only elites, captains and commanders, without end. No foot soldiers."
+msgid "정예·중장·대장만"
+msgstr "Elites, captains, commanders only"
+
+msgid "최고 {t} · 처치 {k}"
+msgstr "Best {t} · Kills {k}"
+
+msgid "최고 적장 {n} · {t}"
+msgstr "Best {n} beaten · {t}"
 
 msgid "으뜸: %s"
 msgstr "Best: %s"
-
-msgid "아직 기록 없음"
-msgstr "No record yet"
 
 msgid "버틴 시간 {t}   ·   처치 {k}   ·   {r}바퀴"
 msgstr "Survived {t}   ·   Kills {k}   ·   Round {r}"
@@ -1629,8 +1636,8 @@ msgstr "Survived {t}   ·   Kills {k}   ·   Round {r}"
 msgid "이긴 적장 {n}   ·   {t}"
 msgstr "Commanders beaten {n}   ·   {t}"
 
-msgid "%d번째까지 열림 · 그 뒤는 전체판"
-msgstr "Open up to no. %d · the rest in the full game"
+msgid "앞 %d칸까지 열림"
+msgstr "First %d open"
 
 msgid "사냥 끝"
 msgstr "Hunt over"

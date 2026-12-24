@@ -19,7 +19,7 @@ static func of(kind: StringName) -> ArrayMesh:
 	return m
 
 
-const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2}
+const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2, &"run": 3, &"trail": 3}
 const STRANDS := 8  ## 큰 기둥에 넣어 두는 곁줄기 (셰이더가 수만큼만 그린다)
 
 static var _ways: Dictionary = {}  # 큰 갈라짐 벌 → 갈래 길들 (틈에서 솟는 빛이 같은 길을 탄다)
@@ -39,6 +39,10 @@ static func _make(kind: StringName) -> ArrayMesh:
 				b.ribbon(jag(Vector2.ZERO, way, 0.26, 4), 0.9, 0.5, 0.0, 1.0, 1.0)
 			&"arc":  # 길이 1인 사슬: (0,0) → (1,0)
 				b.ribbon(jag(Vector2.ZERO, Vector2.RIGHT, 0.16, 4), 0.7, 0.7, 0.0, 1.0, 1.0)
+			&"run":
+				_run(b, 0.07, 7, 0.2, 0.42)
+			&"trail":
+				_run(b, 0.045, 9, 0.13, 0.4)
 			&"crack":
 				_crack(b, VfxRng.range_i(4, 5), 3, 0.75)
 			&"big_crack":
@@ -92,6 +96,20 @@ static func _bolt(b: Ribbons, height: float, thick: float, n: int, lean: float =
 		var mid := limb.size() / 2
 		var twig := dir.rotated(way * deg_to_rad(VfxRng.range_f(25.0, 50.0)))
 		b.ribbon(jag(limb[mid], limb[mid] + twig * length * 0.45, 0.18, 3), thick * 0.26, 0.0, s0 + length * 0.5 / height, minf(s0 + length / height, 1.0), 0.0)
+
+
+## 누운 길 (0,0) → (1,0): 뒤가 뾰족한 굵은 줄기 + 앞으로 비스듬히 갈라지는 뾰족한 가지 n개 (벽력돌파의 벼락과 갈라진 길).
+static func _run(b: Ribbons, amp: float, n: int, limb: float, limb_w: float) -> void:
+	var trunk := jag(Vector2.ZERO, Vector2.RIGHT, amp, 5)
+	b.ribbon(trunk.slice(0, 5), 0.1, 0.85, 0.0, 4.0 / (trunk.size() - 1), 1.0)
+	b.ribbon(trunk.slice(4), 0.85, 1.0, 4.0 / (trunk.size() - 1), 1.0, 1.0)
+	for i in n:
+		var at := clampi(int(trunk.size() * (i + VfxRng.range_f(0.5, 1.0)) / n), 1, trunk.size() - 2)
+		var way := 1.0 if i % 2 == 0 else -1.0
+		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(28.0, 62.0)))
+		var length := limb * VfxRng.range_f(0.55, 1.0)
+		var s0 := float(at) / (trunk.size() - 1)
+		b.ribbon(jag(trunk[at], trunk[at] + dir * length, 0.16, 3), limb_w, 0.0, s0, minf(s0 + length, 1.0), 0.0)
 
 
 ## 큰 기둥: 굵은 줄기 + 옆으로 뻗는 가지 + 맞는 순간 끌려드는 곁줄기 + 땅에 부딪혀 옆으로 터지는 갈래.

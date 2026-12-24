@@ -34,6 +34,8 @@ var _burst: GwStormLayer
 var _big_cracks: GwStormLayer
 var _sparks: GwStormLayer
 var _stones: GwStormLayer
+var _trails: GwStormLayer
+var _runs: GwStormLayer
 
 
 ## fx(FxLayer)에 붙은 것 (없으면 만든다).
@@ -58,6 +60,8 @@ static func warm(parent: Node) -> void:
 	s.land(Vector2.ZERO, 40.0)
 	s.land_big(Vector2.ZERO, 40.0)
 	s.arc(Vector2.ZERO, Vector2(40, 0))
+	s.path_run(Vector2.ZERO, Vector2(40, 0))
+	s.path_burn(Vector2.ZERO, Vector2(40, 0), 40.0)
 
 
 func _ready() -> void:
@@ -72,11 +76,13 @@ func _ready() -> void:
 	_glow = _layer(_under, &"glow", CRACK, 14, {})
 	_cracks = _layer(_under, &"crack", CRACK, 24, hot)
 	_big_cracks = _layer(_under, &"big_crack", CRACK, 3, hot)
+	_trails = _layer(_under, &"trail", CRACK, 6, hot.merged({"line_px": 5.0}))
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
 	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
+	_runs = _layer(_over, &"run", BOLT, 3, hot)
 	_big = _layer(_over, &"big", BOLT, 3, hot)
 	_burst = _layer(_over, &"glow", CRACK, 3, {})
 	_sparks = _layer(_over, &"spark", DEBRIS, 20, hot)
@@ -88,7 +94,7 @@ func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: 
 
 func _process(delta: float) -> void:
 	_now += delta
-	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _crawl, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks]:
+	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks]:
 		l.tick(_now)
 	if _big.live() > 0 and Feedback.instance and is_instance_valid(Feedback.instance.player):
 		(_big.material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
@@ -137,8 +143,50 @@ func _light(at: Vector2, r: float, life: float) -> void:
 
 ## 적에서 적으로 건너뛰는 사슬.
 func arc(a: Vector2, b: Vector2) -> void:
+	_arcs.put(_along(a, b), _now, FALL * 0.5, _pick(&"arc"), 3.0, VfxRng.f(), 0.26)
+
+
+## 벽력돌파 1: 내닫는 순간 지나온 길 a→b가 어두워지며 가늘게 쩍 갈라진다 (밝은 바닥에서도 뒤에 달릴 벼락이 살게). width = 판정 폭.
+func path_open(a: Vector2, b: Vector2, width: float) -> void:
+	_scorch(a, b, width * 0.8, 1.1)
+	_trails.put(_along(a, b), _now, 0.0, _pick(&"trail"), 0.0, 1.3, 1.3)
+
+
+## 벽력돌파 2: 굵은 벼락이 길을 따라 뒤쫓아 달린다 (FALL초에 끝까지, 쾅보다 그만큼 앞서 부른다). 넓은 길은 벼락도 굵다 (1.25배까지: 더 굵으면 빛 덩어리로 적과 영웅을 덮는다).
+func path_run(a: Vector2, b: Vector2, width: float = 110.0) -> void:
+	_runs.put(_along(a, b), _now, 0.0, _pick(&"run"), 4.0, clampf(roundf(width / 110.0 * 4.0), 3.0, 5.0) + VfxRng.f() * 0.99, 0.5)
+
+
+## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
+func path_burn(a: Vector2, b: Vector2, width: float) -> void:
+	_scorch(a, b, width * 1.15, 1.7)
+	_trails.put(_along(a, b), _now, 0.0, _pick(&"trail"), 1.0, 1.5, 1.5)
+	for k: float in [0.3, 0.65, 1.0]:
+		_sparks.put(_at(a.lerp(b, k)), _now, 0.0, _pick(&"spark"), 0.8 + 0.7 * k, 0.36, 0.36)
+	_light(b, width * 1.1, 0.35)
+	for i in 3:
+		_crawl.put(Transform2D(0.0, Vector2(width, width * SQUASH) * VfxRng.range_f(0.9, 1.2), 0.0, b), _now, 0.0, i * 2, 2.0, VfxRng.f(), 0.7)
+
+
+## 벼락 밭 (벽력돌파 큰 변형): 지대가 한 번 칠 때마다 안쪽 한 곳에 작은 벼락 + 땅을 기는 전기. r = 지대 반경.
+func field_tick(at: Vector2, r: float) -> void:
+	var spot := at + Vector2.from_angle(VfxRng.f() * TAU) * r * sqrt(VfxRng.f()) * 0.8 * Vector2(1.0, SQUASH)
+	fall(spot, 0.0, false)
+	land(spot, 46.0)
+	for i in 2:
+		_crawl.put(Transform2D(0.0, Vector2(r, r * SQUASH) * 0.9, 0.0, at), _now, 0.0, _pick(&"crawl"), 2.0, VfxRng.f(), 0.7)
+
+
+## 길 a→b를 따라 길쭉한 그을음 (반 폭 half).
+func _scorch(a: Vector2, b: Vector2, half: float, life: float) -> void:
 	var d := b - a
-	_arcs.put(Transform2D(d, d.orthogonal() * -1.0, a), _now, FALL * 0.5, _pick(&"arc"), 3.0, VfxRng.f(), 0.26)
+	_glow.put(Transform2D(d * 0.5 + d.normalized() * half, d.normalized().orthogonal() * half, (a + b) * 0.5), _now, 0.0, 0, 3.0, life, life)
+
+
+## 길이 1 그물을 a→b에 (비틀지 않고 고르게 늘린다).
+func _along(a: Vector2, b: Vector2) -> Transform2D:
+	var d := b - a
+	return Transform2D(d, d.orthogonal() * (1.0 if VfxRng.f() < 0.5 else -1.0), a)
 
 
 ## 벼락 소리·떨림·무대 장치만 남긴 기술 그림 자료 (SkillContext.impact에 줄 것): 그림은 GwStorm이 맡는다.

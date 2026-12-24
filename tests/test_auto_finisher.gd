@@ -170,8 +170,8 @@ func test_not_while_pressed_and_dash_clears() -> void:
 	assert_float(caster.combo.auto_left).is_equal(0.0)
 
 
-## 부른 동료 영웅(auto_finish_on 끔)은 자동 평타만으로 마무리가 없다.
-func test_ally_caster_off() -> void:
+## auto_finish_on을 끈 기술 노드는 자동 평타만으로 마무리가 없다.
+func test_caster_switch_off() -> void:
 	AutoFinishData.get_default().on = true
 	_setup("yi_sun_sin", Vector2(60, 0))
 	caster.auto_finish_on = false

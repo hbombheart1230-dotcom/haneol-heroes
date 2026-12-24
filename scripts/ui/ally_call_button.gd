@@ -209,6 +209,9 @@ func _physics_process(delta: float) -> void:
 func _announce() -> void:
 	announces += 1
 	_flash = data.flash_time
+	var sb: Variant = main.hud.get(&"summon_button") if main and main.hud else null
+	if _refill_line and is_instance_valid(sb) and sb is HomeSummonButton and (sb as HomeSummonButton).saying_refill():
+		return  # 두 단추가 함께 다시 찼다: 줄과 소리는 함께 싸우기 단추가 한 번만
 	_hint_left = data.hint_time
 	if Feedback.instance and not GameTime.clock.is_valid():
 		Feedback.instance.play(data.ready_sfx, 0.1)

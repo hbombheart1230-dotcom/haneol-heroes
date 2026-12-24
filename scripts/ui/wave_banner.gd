@@ -35,7 +35,7 @@ func request(index: int, elite: bool, w: WaveData = null) -> void:
 ## 물결을 다 깼다 ("첫째 물결 끝"): 바로 띄운다 (패가 그 뒤에 뜨고, 패가 닫히면 남은 시간만큼 더 보인다).
 func request_clear(index: int, w: WaveData = null) -> void:
 	var d := WaveBannerData.default()
-	_title = d.clear_format % (w.title if w and w.title != "" else d.title_for(index))
+	_title = Loc.t(d.clear_format) % Loc.t(w.title if w and w.title != "" else d.title_for(index))  # 영어: 틀과 제목을 따로 옮긴 뒤 조립
 	_note = ""
 	_pending = false
 	_age = 0.0

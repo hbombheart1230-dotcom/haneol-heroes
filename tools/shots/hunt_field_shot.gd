@@ -27,16 +27,7 @@ func _initialize() -> void:
 	for k in 120:
 		await process_frame
 	var sel: StageSelect = main.stage_select
-	StageSelectSide.last = 1
-	sel.press(StageSelectSide.WHAT)
-	for k in 10:
-		await process_frame
-	var panel := StageSelectSide.panel(sel)
-	var at := -1
-	for i in panel.modes.size():
-		if panel.modes[i].id == SideMode.HUNT:
-			at = i
-	panel.pick(at)
+	StageSelectSide.pick(sel, SideMode.HUNT)
 	var t := 0.0
 	var shots := {0.8: "hunt_field_title.png", 3.0: "hunt_field_03s.png", 7.0: "hunt_field_07s.png"}
 	while not shots.is_empty() and t < 60.0:

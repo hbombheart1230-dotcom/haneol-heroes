@@ -179,7 +179,7 @@ func test_sweep_stroke_stays_inside_the_band() -> void:
 
 ## 공정함 (메인 12-24): 이어치기 하나 = 내닫기 1번 + 걸음. 첫 타를 내달아 피한 뒤, 둘째·셋째는 내닫지 않고 걷기만으로 벗어난다.
 ## 예고가 뜬 뒤 REACT초에 걷기 시작해 한 방향으로 계속 걷는다. 대장은 그동안 영웅 쪽으로 내딛는다 (AttackTrack.step_velocity와 같은 규칙).
-const REACT := 0.3
+const REACT := 0.35
 
 
 func _walks_out(d: EnemyAttackData, dist: float, speed: float, way: float) -> bool:
@@ -200,6 +200,20 @@ func _walks_out(d: EnemyAttackData, dist: float, speed: float, way: float) -> bo
 	return not a.contains(player.global_position)
 
 
+## 뛰기: REACT초 뒤부터 곧게 걸을 때 내려칠 원 가장자리에서 남는 px (음수 = 맞음).
+func _leap_room(d: EnemyAttackData, dist: float, speed: float) -> float:
+	var shadow := 0.0
+	var hero := dist
+	var t := 0.0
+	while t < d.windup:
+		t += DT
+		if t > REACT:
+			hero += speed * DT
+		if d.windup - t > d.leap_lock:
+			shadow = move_toward(shadow, hero, d.leap_follow_speed * DT)
+	return hero - shadow - d.radius
+
+
 func test_later_hits_can_be_walked_out_of() -> void:
 	var cases := [[_named(OSHIWAKE, "칼 베기"), "res://data/heroes/gwanggaeto.tres"], [_named(OIDANG, "앞발 후려치기"), "res://data/heroes/shin_saimdang.tres"],
 		[_named(load("res://data/enemies/yodong_murongxi.tres"), "칼 휘두르기"), "res://data/heroes/gwanggaeto.tres"],
@@ -214,8 +228,11 @@ func test_later_hits_can_be_walked_out_of() -> void:
 					var ways := [0.0, 45.0, -45.0, 90.0, -90.0].filter(func(w: float) -> bool: return _walks_out(d, dist, speed, w))
 					print("[walk-out] %s %s %d px 되는 쪽 %s" % [c[1].get_file(), d.resource_scene_unique_id, dist, str(ways)])
 					assert_array(ways).override_failure_message("%s %d px: 걸어서 못 벗어남" % [d.resource_scene_unique_id, dist]).is_not_empty()
-			else:  # 배로 덮치기: 그림자가 굳은 뒤 (leap_lock) 가운데서 가장자리까지 — 걷던 채로
-				assert_float(speed * d.leap_lock).is_greater_equal(d.radius)
+			else:  # 배로 덮치기: 그림자가 따라오다 굳는다 (EnemyLeap.tick)
+				for dist: float in [0.0, 120.0, 200.0]:
+					var room := _leap_room(d, dist, speed)
+					print("[walk-out] %s %s %d px 덮치기 여유 %d px" % [c[1].get_file(), d.resource_scene_unique_id, dist, room])
+					assert_float(room).override_failure_message("%s %d px: 걸어서 못 벗어남" % [d.resource_scene_unique_id, dist]).is_greater(0.0)
 			d = d.follow_up
 
 

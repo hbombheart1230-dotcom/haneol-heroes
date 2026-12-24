@@ -3,6 +3,7 @@ usage: python tools/i18n/extract_strings.py <inventory.json>   -> {category: {ms
        python tools/i18n/extract_strings.py --check            -> list strings missing from data/i18n/en/*.po (exit 1 if any)
 Run from the repo root."""
 import os, re, sys, json, collections
+if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(encoding='utf-8')
 H = re.compile(r'[가-힣]')
 STR = re.compile(r'"((?:[^"\\]|\\.)*)"', re.S)
 BS = chr(92)
@@ -86,7 +87,9 @@ if sys.argv[1:] == ['--check']:
     have = set()
     for p in glob.glob('data/i18n/en/*.po'):
         have |= set(re.findall(r'^msgid "(.*)"$', open(p, encoding='utf-8').read(), re.M))
-    miss = [(k, src[0]) for items in inv.values() for k, src in items.items() if esc(k) not in have]
+    # 개발 메모·시험 글·내부 표식은 영어가 필요 없다: 목록(tools/i18n/allow_ko.txt, 한 줄에 JSON 문자열 하나)에 있는 것만 건너뛴다
+    allow = set(json.loads(l) for l in open('tools/i18n/allow_ko.txt', encoding='utf-8') if l.strip()) if os.path.exists('tools/i18n/allow_ko.txt') else set()
+    miss = [(k, src[0]) for items in inv.values() for k, src in items.items() if esc(k) not in have and k not in allow]
     for k, src in miss:
         print('missing: %r  (%s)' % (k, src))
     print('missing', len(miss))
