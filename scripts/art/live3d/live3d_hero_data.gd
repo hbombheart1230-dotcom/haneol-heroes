@@ -8,6 +8,7 @@ extends Resource
 @export var model_path: String = ""
 ## 동작 목록: {key, file ("" = 모델), src, start, end, loop, times(칸마다 원본 시각, 있으면)}. 구간이 없으면 전체.
 ## beats = [[결과 초, 원본 초], …]: 구간·times 대신 쓰는 박자표 (ClipSlicer.beat_source), blend = 이 동작으로 섞어 드는 초 (없으면 blend_time).
+## hop = [[결과 초, px], …]: 그림만 위로 솟는 높이, 마지막 점 = 땅에 닿음 (서서 칠 때, PlayerView3D._hop).
 @export var clips: Array[Dictionary] = []
 ## 카메라 (굽기와 같은 각도): 직교 크기(m), 위치, 바라보는 점. 화면 크기(px)는 구운 칸과 같다.
 @export var ortho_size: float = 2.0
@@ -36,6 +37,8 @@ extends Resource
 @export var walk_px_per_sec: float = 0.0
 ## 영웅: 옆으로 달릴 때 걸음 재생 배율 (PlayerView3D.stride_fit, 디딘 발이 땅에 붙게. 1 = 예전 그대로).
 @export var run_side_mult: float = 1.0
+## 걸으며 기술: 시전 동작 중 걷기 시작하면 다리는 달리기, 윗몸만 시전 동작을 잇는다 (세종이 마무리 뒤 앉은 자세로 미끄러지던 것).
+@export var walk_casts: bool = false
 ## 달리며 공격: 이 뼈들만 공격 동작을 따르고 다리는 달리기 그대로 (빈 배열이면 끔).
 @export var upper_bones: PackedStringArray = PackedStringArray()
 ## 2D 예비 시트를 얼림 (12-16 사용자): 3D로 그리는 영웅은 3D 동작이 바뀌어도 시트를 다시 굽지 않는다.

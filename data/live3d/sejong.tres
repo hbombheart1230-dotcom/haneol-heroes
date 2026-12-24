@@ -9,6 +9,7 @@ sheets_frozen = true
 ; 12-24 "빨리감기 느낌" (feel/hero-tempo-28): 던지기 셋 = 붓질 세 획 (앞으로 긋기 → 내려긋기 → 낮게서 올려 삐침), 기술 넷도 beats [결과 초, 원본 초] — 좋은 조각만 1.3~1.7배, 긋는 끝 자세 3~4칸 붙잡기.
 ; 글자가 손을 떠나는 시각·간격·피해는 시트·AttackTiming 그대로.
 run_side_mult = 0.76
+walk_casts = true
 clips = Array[Dictionary]([{
 "file": "res://assets/live3d/sejong/anims/idle.res",
 "key": "idle",

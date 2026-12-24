@@ -18,6 +18,9 @@ var _upper_left: float = 0.0
 var _upper_anim: String = ""
 var _upper_restart: bool = false
 var _upper_stop: float = 0.0
+var _upper_from: float = 0.0
+var _stepping := false  # 시전 동작을 윗몸으로 잇는 중 (walk_casts)
+var _hop_up := 0.0  # 지난 틱의 솟은 높이 (hop)
 ## 큰 한 방의 몸 (HeroKnockPose)과 누운 몸이 안 잘리게 넓힌 화면.
 var _knock_pose := HeroKnockPose.new()
 var _wide := false
@@ -129,6 +132,21 @@ func _update_sprite(delta: float) -> void:
 	var seek := frame_time(cur, from) if restart else -1.0
 	var back := BackHop.anim_3d(player, rig)  # 뒤로 빠지기: 구운 시트에 없어도 3D 동작이 있으면 그것 (순신 동작을 나눠 씀)
 	var speed := _sprite.speed_scale
+	if live.walk_casts:
+		var step := cur == _oneshot and cur.begins_with("cast") and _oneshot_left > 0.0 and back == "" and hold_free() and is_moving()
+		if step:
+			if restart or not _stepping:
+				_upper_anim = cur
+				_upper_restart = true
+				_upper_from = oneshot_time()
+			_upper_left = _oneshot_left
+			cur = "run"
+			seek = -1.0
+			restart = false
+			speed = run_anim_speed()
+		elif _stepping and cur == _oneshot and not restart:
+			seek = oneshot_time()  # 멈춰 섰다: 온몸이 같은 순간부터 잇는다 (처음부터 다시 틀지 않게)
+		_stepping = step
 	if cur == "run":
 		speed *= stride_fit(player.walk_velocity(), live.run_side_mult)
 	if _posing:
@@ -155,6 +173,7 @@ func _update_sprite(delta: float) -> void:
 	rig.set_facing(_shown_facing if _shown_facing.length_squared() > 0.0001 else player.facing, delta)  # 칠 때 적 보기 (FaceTarget, 부모가 돌린 그림 방향)
 	rig.play_body(cur, restart, seek, speed)
 	_update_upper(delta, cur)
+	_hop(cur)
 	if _blend:  # 2D 겹침 그림(AnimBlend)은 끈다: 3D가 진짜로 섞고, 찍어 둔 칸이 살아 있는 화면이라 겹쳐 보인다
 		_blend.visible = false
 
@@ -189,8 +208,33 @@ func _update_upper(delta: float, cur: String) -> void:
 	_upper_left = maxf(_upper_left - delta, 0.0)
 	_upper_stop = maxf(_upper_stop - delta, 0.0)
 	var on := _upper_left > 0.0 and cur == "run"
-	rig.set_upper(_upper_anim, _upper_restart, on, 0.0 if _upper_stop > 0.0 else swing_speed(), delta)
+	rig.set_upper(_upper_anim, _upper_restart, on, 0.0 if _upper_stop > 0.0 else swing_speed(), delta, _upper_from)
 	_upper_restart = false
+	_upper_from = 0.0
+
+
+## 모으는·내닫는 자세로 멈춰 있지 않은가.
+func hold_free() -> bool:
+	return not _posing and not player.is_dashing()
+
+
+## 지금 한 번 동작의 동작 시각 (시트 초): 시작 칸 + 지난 시간 × 재생 배율.
+func oneshot_time() -> float:
+	return frame_time(_oneshot, _oneshot_from) + maxf(_oneshot_total - _oneshot_left, 0.0) * _oneshot_speed
+
+
+## 솟았다 내려찍기 (clip "hop", 순신 3타 12-24): 그림만 위로, 그림자는 땅에. 땅에 닿는 순간 = 맞는 순간, 몸이 한 번 눌린다 (착지 눌림).
+func _hop(cur: String) -> void:
+	var up := 0.0
+	var pts: Array = live.clip(cur).get("hop", []) if cur == _oneshot and _oneshot_left > 0.0 else []
+	if pts.size() >= 2:
+		var from := frame_time(_oneshot, _oneshot_from)
+		var t := oneshot_time()
+		up = ClipSlicer.beat_source(t, pts) * clampf((t - from) / 0.05, 0.0, 1.0)  # 중간 칸부터 틀어도 뚝 뜨지 않게
+		_sprite.position.y -= up
+		if up <= 0.0 and _hop_up > 0.0 and player.hero:
+			_land_left = player.hero.land_time
+	_hop_up = up
 
 
 ## 달리기 발놀림을 실제로 가는 땅 거리에 맞추는 배율 (12-24 "빨리감기 느낌": 옆으로 달릴 때 발이 25~30% 빨리 돌아 종종거렸다).

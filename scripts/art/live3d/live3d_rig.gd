@@ -283,10 +283,10 @@ func play_body(anim: String, restart: bool, seek: float, speed: float) -> void:
 
 
 ## 윗몸 겹치기: on이면 윗몸 뼈만 anim을 따른다 (달리며 공격). 무게는 upper_blend_time에 걸쳐 바뀐다.
-func set_upper(anim: String, restart: bool, on: bool, speed: float, delta: float) -> void:
+func set_upper(anim: String, restart: bool, on: bool, speed: float, delta: float, from: float = 0.0) -> void:
 	if on and has_anim(anim) and (anim != _upper or restart):
 		tree.set("parameters/upper/transition_request", anim)
-		tree.set(TreeBuilder.seek_param("upper", anim), 0.0)
+		tree.set(TreeBuilder.seek_param("upper", anim), from)
 		_upper = anim
 	var step := delta / maxf(data.upper_blend_time, 0.001)
 	_upper_w = move_toward(_upper_w, 1.0 if on else 0.0, step)

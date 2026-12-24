@@ -57,3 +57,18 @@ func test_run_steps_match_the_ground_sideways() -> void:
 	assert_float(view.call("stride_fit", Vector2.ZERO, 0.8)).is_equal_approx(1.0, 0.0001)
 	for id: String in SWINGS:
 		assert_float(_live(id).run_side_mult).override_failure_message(id).is_between(0.6, 0.95)
+
+
+## 순신 3타: 짧게 솟았다가 맞는 순간엔 땅에 (그림만).
+func test_yi_third_hop_lands_on_the_hit() -> void:
+	var c := _live("yi_sun_sin").clip("attack3")
+	var hop: Array = c["hop"]
+	var contact := float(c["beats"][1][0])
+	assert_float(ClipSlicer.beat_source(0.0, hop)).is_equal(0.0)
+	assert_float(ClipSlicer.beat_source(contact, hop)).is_equal(0.0)
+	assert_float(ClipSlicer.beat_source(0.08, hop)).is_between(15.0, 45.0)
+
+
+func test_only_sejong_walks_through_casts() -> void:
+	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang", "sejong"]:
+		assert_bool(_live(id).walk_casts).override_failure_message(id).is_equal(id == "sejong")
