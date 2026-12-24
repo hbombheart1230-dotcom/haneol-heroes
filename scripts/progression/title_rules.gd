@@ -61,14 +61,14 @@ static func pick(list: TitleList, ctx: Dictionary, earned: Array) -> Dictionary:
 	return {} if best == null else {"def": best, "is_new": fresh}
 
 
-## 다음에 노릴 것 하나: 목록 순서로 처음 못 딴 것. 닫힌 난이도(전체판이 아닐 때)의 칭호는 권하지 않는다. locked = 단계 -> 닫힘.
+## 다음에 노릴 것 하나: 목록 순서로 처음 못 딴 것. 닫힌 난이도(전체판이 아닐 때)의 칭호는 권하지 않는다. locked = 칭호 -> 지금 닿을 수 없음(닫힘).
 static func next_goal(list: TitleList, earned: Array, locked: Callable) -> TitleDef:
 	if list == null:
 		return null
 	for d in list.titles:
 		if earned.has(String(d.id)):
 			continue
-		if d.level > 0 and bool(locked.call(d.level)):
+		if bool(locked.call(d)):
 			continue
 		return d
 	return null

@@ -26,9 +26,16 @@ static func award(ctx: Dictionary, r: Dictionary, list: TitleList = null) -> voi
 	if not shown.is_empty():
 		r["title"] = (shown["def"] as TitleDef).title
 		r["title_new"] = bool(shown["is_new"])
-	var goal := TitleRules.next_goal(l, earned(), func(lv: int) -> bool: return FullUnlock.difficulty_locked(lv))
+	var goal := TitleRules.next_goal(l, earned(), unreachable)
 	if goal:
 		r["goal"] = goal.title
+
+
+## 지금 닿을 수 없는 칭호 (권하지 않는다): 전체판 전에 닫힌 난이도, 닫힌 원정(한 영웅 열두 전장은 다른 영웅의 전장까지 이겨야 함).
+static func unreachable(d: TitleDef) -> bool:
+	if d.level > 0 and FullUnlock.difficulty_locked(d.level):
+		return true
+	return d.kind == &"stages" and d.amount > 3 and FullUnlock.expedition_locked()
 
 
 ## 이긴 판의 기록 r(RunRecords.submit 결과)과 앞 개인 기록 prev로 ctx를 만든다 (판정에 필요한 값만, 새로 재는 것 없음).

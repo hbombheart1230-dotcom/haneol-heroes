@@ -4,10 +4,21 @@ extends GdUnitTestSuite
 var list: TitleList
 
 
+var _kept: Array
+
+
 func before_test() -> void:
+	_kept = [GameSettings.run_records, GameSettings.hero_cleared, GameSettings.level_cleared]
 	list = TitleList.get_default()
 	GameSettings.run_records = {}
 	GameSettings.hero_cleared = {}
+
+
+func after_test() -> void:
+	PurchaseLockTest.clear()
+	GameSettings.run_records = _kept[0]
+	GameSettings.hero_cleared = _kept[1]
+	GameSettings.level_cleared = _kept[2]
 
 
 func _ctx(over := {}) -> Dictionary:
@@ -80,9 +91,9 @@ func test_next_goal_skips_locked_difficulty() -> void:
 	for d in list.titles:
 		if d.level == 0:
 			all.append(String(d.id))
-	assert_int(TitleRules.next_goal(list, all, func(_lv: int) -> bool: return false).level).is_greater(0)
-	assert_object(TitleRules.next_goal(list, all, func(lv: int) -> bool: return lv > 0)).is_null()
-	assert_str(TitleRules.next_goal(list, [], func(_lv: int) -> bool: return false).title).is_equal("첫 새김")
+	assert_int(TitleRules.next_goal(list, all, func(_d: TitleDef) -> bool: return false).level).is_greater(0)
+	assert_object(TitleRules.next_goal(list, all, func(d: TitleDef) -> bool: return d.level > 0)).is_null()
+	assert_str(TitleRules.next_goal(list, [], func(_d: TitleDef) -> bool: return false).title).is_equal("첫 새김")
 
 
 func test_scroll_entry_gets_the_title_tag() -> void:
@@ -91,3 +102,41 @@ func test_scroll_entry_gets_the_title_tag() -> void:
 	assert_str(String(RunRecords.board(&"hansan_1592", 0)[0]["n"])).is_equal("털끝 하나")
 	RunRecords.tag_entry(&"hansan_1592", 0, 9, "x")  # 자리 밖은 무시
 	assert_float(TitleSeal.color(2).g).is_not_equal(TitleSeal.color(0).g)
+
+
+## 무료 판(전체판 전)에서는 닫힌 난이도와 원정이 걸린 칭호를 '다음에 노릴 것'으로 권하지 않는다.
+func test_free_build_does_not_suggest_locked_titles() -> void:
+	ReleaseLookMode.set_mode(ReleaseLookMode.Mode.LAUNCH_NOT_BOUGHT)
+	for d in list.titles:
+		if d.level > 0 or d.kind == &"stages":
+			assert_bool(TitleBook.unreachable(d)).override_failure_message(String(d.id)).is_true()
+		else:
+			assert_bool(TitleBook.unreachable(d)).override_failure_message(String(d.id)).is_false()
+	var done := []
+	for d in list.titles:
+		if not TitleBook.unreachable(d):
+			done.append(String(d.id))
+	assert_object(TitleRules.next_goal(list, done, TitleBook.unreachable)).is_null()
+	PurchaseLockTest.clear()
+	ReleaseLookMode.set_mode(ReleaseLookMode.Mode.OPEN_ALL)
+	assert_bool(TitleBook.unreachable(list.by_id(&"hair2"))).is_false()
+
+
+## 영웅 칭호는 그 영웅 자기 전장 셋 기준, '한 영웅 열두 전장'은 원정(다른 영웅 전장)까지 열두 곳.
+func test_campaigns_have_three_stages_and_twelve_counts_expedition() -> void:
+	var all := {}
+	for h in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		var hero: HeroData = load("res://data/heroes/%s.tres" % h)
+		assert_int(hero.campaign.ids().size()).is_equal(3)
+		for id in hero.campaign.ids():
+			all[String(id)] = true
+	assert_int(all.size()).is_equal(12)
+	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	GameSettings.hero_cleared = {"yi_sun_sin": PackedStringArray(all.keys())}
+	var own := PackedStringArray(yi.campaign.ids().map(func(i: StringName) -> String: return String(i)))
+	GameSettings.level_cleared = {DifficultyUnlock.OPENED: PackedStringArray(), "yi_sun_sin/2": own}
+	var c := TitleBook.ctx_for(yi, 2, {"t": 200.0}, {})
+	assert_int(int(c["stages"])).is_equal(12)
+	assert_bool(c["hero_hell"]).is_true()  # 자기 전장 셋만 지옥으로 이기면
+	GameSettings.hero_cleared = {"yi_sun_sin": own}
+	assert_int(int(TitleBook.ctx_for(yi, 0, {"t": 200.0}, {})["stages"])).is_equal(3)  # 자기 전장만으로는 열두가 아님
