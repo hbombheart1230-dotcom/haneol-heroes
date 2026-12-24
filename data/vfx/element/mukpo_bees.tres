@@ -155,6 +155,7 @@ element = &"bees"
 stream = ExtResource("bee_stream")
 slam = SubResource("Spread")
 no_stroke = PackedStringArray("앞발 할퀴기#0")
+no_echo = PackedStringArray("앞발 할퀴기")
 own_band = SubResource("OwnBand")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
