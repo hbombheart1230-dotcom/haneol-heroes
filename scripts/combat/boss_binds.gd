@@ -13,7 +13,7 @@ static func wall_slam(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 		return
 	var from := p.global_position
 	var want := d.push_distance * p.cc_taken_scale()  # 실제로 민 거리 (광개토 가 버티기면 줄어든 만큼 — 빈 땅에서 '덜 밀림'으로 묶지 않게, 검토 12-08)
-	var ref := weakref(e)  # 밀친 적이 먼저 지워질 수 있다
+	var ref: WeakRef = weakref(e)  # 밀친 적이 먼저 지워질 수 있다
 	TickDelay.after(p, d.pull_time + 0.05, func() -> void:  # 물리 틱으로 (SceneTree 타이머는 시뮬에서 안 돎, sim_parity #5)
 		if not is_instance_valid(p) or p.is_dead():
 			return

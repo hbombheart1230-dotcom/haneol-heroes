@@ -139,7 +139,7 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 		pile[i].queue_free()
 	if on_launch.is_valid():
 		on_launch.call(ctx, en, n, from, r.slam_delay)
-	var ref := weakref(en)  # 기다리는 사이 적이 지워진다: 람다가 노드를 쥐면 오류 줄 (끝없는 싸움 10분에 79줄)
+	var ref: WeakRef = weakref(en)  # 기다리는 사이 적이 지워진다: 람다가 노드를 쥐면 오류 줄 (끝없는 싸움 10분에 79줄)
 	var land := func() -> void:  # 큰 나비가 내리꽂는 순간 (날아오른 slam_delay 뒤). 그사이 적이 쓰러졌으면 피해도 on_slam도 없다.
 		var to := ref.get_ref() as Enemy
 		if to == null or not to.health.is_alive():
@@ -153,7 +153,7 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 
 
 static func _land(ctx: SkillContext, r: BranchRuleEgg, en: Enemy, n: int, dmg: int, cap: int, beats: int) -> void:
-	var ref := weakref(en)
+	var ref: WeakRef = weakref(en)
 	_butterfly(ctx, en, n, dmg)
 	ctx.hit(en, dmg)
 	if r.boost_time > 0.0:  # 터진 뒤 잠깐 그 적에 붙는 벌레는 제 물기로

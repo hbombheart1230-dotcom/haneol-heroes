@@ -32,7 +32,7 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 		w.set_meta(NO_SLOW, true)  # 와키가 꽂은 군기 둘레는 영웅을 늦추지 않는다 (12-22, 아군 빨라짐은 그대로)
 	if BossFrame.of(e).flag_far_px > 0.0:
 		BossFlagGuide.track(e, w)  # 멀리 군기: 와키까지 줄 + 화면 밖이면 가장자리 붓 화살표
-	var ref := weakref(e)  # 대장이 군기보다 먼저 지워질 수 있다
+	var ref: WeakRef = weakref(e)  # 대장이 군기보다 먼저 지워질 수 있다
 	w.killed.connect(func(fw: Enemy) -> void:
 		var o := ref.get_ref() as Enemy
 		if not fw.has_meta(NO_CREDIT):  # 영웅이 꺾었을 때만 (정리·적 화살은 아님)

@@ -171,7 +171,7 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 			Lifetime.attach(sp, w, d.spawn_on_strike.lifetime)
 		if w and d.spawn_on_strike.break_reels_owner > 0.0:  # 명량 대장기: 부서지면 세운 우두머리가 휘청
 			var t := d.spawn_on_strike.break_reels_owner
-			var ref := weakref(e)
+			var ref: WeakRef = weakref(e)
 			w.killed.connect(func(_w: Enemy) -> void:
 				var o := ref.get_ref() as Enemy
 				if o:  # 우두머리가 먼저 사라졌으면 없음
