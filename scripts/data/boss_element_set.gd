@@ -11,7 +11,7 @@ extends Resource
 @export var cone_flow: FlowRibbonData
 ## 가로로 쓰는 띠(EnemyAttackData.swept, 12-24)를 따라 지나가는 엔진 획. 비면 지금 그림 (CommanderBasicFx).
 @export var sweep_flow: FlowRibbonData
-## 가로·비스듬한 띠를 따라 긋는 제 원소 붓 한 획 (갈로한 말 위 도끼, 29). 있으면 sweep_flow보다 먼저, 다른 그림 없이 이것만.
+## 가로·비스듬한 띠를 따라 긋는 제 원소 붓 한 획 (죽림공 낫 2연, 29). 있으면 sweep_flow보다 먼저, 다른 그림 없이 이것만.
 @export var own_sweep: ElementStrokeData
 ## 둘레 쓸기 (SHOCKWAVE, 12-20 칼바람 쓸기): 둘레를 휘감는 바람 칼날 여러 갈래 (나선, ElementStrokeFx.ring).
 @export var ring: ElementStrokeData

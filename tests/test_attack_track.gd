@@ -248,13 +248,13 @@ func test_pilsal_can_start_after_any_link() -> void:
 				d = d.follow_up
 
 
-## 비스듬한 띠 (29, 갈로한 말 위 도끼): 예고 네 귀퉁이 = 판정 끝, 앞에 선 영웅은 가까워도 멀어도 맞고, 칼은 sweep_side 쪽 옆구리 뒤로 빠진다.
+## 비스듬한 띠 (29, 죽림공 낫 2연): 예고 네 귀퉁이 = 판정 끝, 앞에 선 영웅은 가까워도 멀어도 맞고, 두 타는 양옆에서 가운데 앞으로 엇갈린다.
 func test_tilted_band_matches_its_picture_and_hits_the_front() -> void:
 	var d: EnemyAttackData = null
-	for p: EnemyAttackData in (load("res://data/enemies/boss_general.tres") as EnemyData).patterns:
+	for p: EnemyAttackData in (load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData).patterns:
 		var x := p
 		while x:
-			if x.band_tilt_deg != 0.0:
+			if d == null and x.band_tilt_deg != 0.0:
 				d = x
 			x = x.follow_up
 	assert_object(d).is_not_null()
@@ -273,5 +273,7 @@ func test_tilted_band_matches_its_picture_and_hits_the_front() -> void:
 			var mid := ((ax[0] as Vector2) + (ax[1] as Vector2)) * 0.5
 			assert_bool(a.contains(corner.lerp(mid, 0.02))).is_true()
 			assert_bool(a.contains(corner.lerp(mid, -0.02))).is_false()
-	assert_float(way.dot(Vector2.DOWN)).is_less(0.0)  # 뒤쪽으로 빠진다
+	assert_float(way.dot(Vector2.DOWN)).is_greater(0.0)  # 몸 옆에서 앞으로
+	assert_float(d.band_tilt_deg).is_equal(d.follow_up.band_tilt_deg)
+	assert_int(d.follow_up.sweep_side).is_equal(-d.sweep_side)  # 둘째는 반대쪽에서
 	assert_float(way.dot(HeroBlow.blade_dir(Vector2.DOWN, d.sweep_side))).is_greater(0.0)
