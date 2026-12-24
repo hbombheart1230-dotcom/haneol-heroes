@@ -9,7 +9,8 @@ var _kept: Array
 
 func before_test() -> void:
 	_kept = [GameSettings.run_records, GameSettings.hero_cleared, GameSettings.level_cleared, HitRecordLog.force, GameSettings.settings_path,
-		GameSettings.test_open_all, FullUnlock.rules_override]
+		GameSettings.test_open_all, FullUnlock.rules_override, RunRecords.recording]
+	RunRecords.recording = true  # 같은 묶음의 시뮬이 꺼 두었을 수 있다 (순서 의존, 12-24)
 	list = TitleList.get_default()
 	GameSettings.run_records = {}
 	GameSettings.hero_cleared = {}
@@ -24,6 +25,7 @@ func after_test() -> void:
 	GameSettings.settings_path = _kept[4]
 	GameSettings.test_open_all = _kept[5]
 	FullUnlock.rules_override = _kept[6]
+	RunRecords.recording = _kept[7]
 
 
 func _ctx(over := {}) -> Dictionary:
