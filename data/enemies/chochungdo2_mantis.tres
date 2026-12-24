@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_wing_cut.tres" id="wing_cut"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Resource" path="res://data/enemies/intro/chochungdo2_mantis.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
@@ -25,6 +24,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_fx.tres" id="fx_jungnim"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_reap.tres" id="hv_jungnim_reap"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy_skill/jungnim.tres" id="fz_skill"]
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_wing_cut.tres" id="wing_cut"]
 
 [sub_resource type="Resource" id="T_claw_read_follow"]
 script = ExtResource("2_attack")

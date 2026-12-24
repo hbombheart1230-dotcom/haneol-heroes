@@ -9,7 +9,6 @@
 
 ; art_own_colour (misc 12-21): 새 그림(갈아 끼운 그림)만 제 색. 남기는 원래 그림 본은 그림 없이 결만 옮겨 틀 띠 색 그대로.
 
-[ext_resource type="Resource" path="res://data/vfx/flow/galdahap_cut.tres" id="own_cut"]
 [ext_resource type="Resource" path="res://data/vfx/flow/galdahap_axe.tres" id="sweep_flow"]
 [ext_resource type="Resource" path="res://data/vfx/motion/slam_burst.tres" id="mo_slam"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
@@ -28,6 +27,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/hook.png" id="o_hook"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/galdahap.tres" id="frenzy_el"]
+[ext_resource type="Resource" path="res://data/vfx/flow/galdahap_cut.tres" id="own_cut"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
