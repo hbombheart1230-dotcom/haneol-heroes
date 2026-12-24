@@ -33,7 +33,7 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 줄 시작을 몸 뒤로 얼마나(px) 물리나. 음수 = 폭의 반 (지금까지). 폭이 길이보다 넓은 '가로로 쓰는 띠'(12-24)는 몸 뒤가 맞지 않게 작게.
 @export var band_back: float = -1.0
 ## 비스듬한 띠 (29, 찌르기 꼴): 0이 아니면 띠가 몸 앞 band_ahead(px) 자리를 비스듬히 가로지른다. 0에 가까우면 가로, 90이면 겨눈 줄과 나란히 —
-## 칼이 앞쪽 먼 데서 시작해 sweep_side 쪽 옆구리로 곧게 빠진다 (갈로한 말 위 도끼). length = 띠 길이, width = 폭.
+## (죽림공 낫 2연: 음수라 몸 옆에서 앞으로 나간다). length = 띠 길이, width = 폭.
 @export var band_tilt_deg: float = 0.0
 @export var band_ahead: float = 110.0
 ## 따라 겨눔 (AttackTrackData, 12-24): 겨눔이 끝 lock초까지 영웅을 따라간다. 비면 예고 첫 틱에 굳는다.

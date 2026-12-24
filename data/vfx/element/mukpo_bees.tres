@@ -143,7 +143,7 @@ dry = 0.05
 script = ExtResource("5_trim")
 soft_px = 60.0
 powder = Color(1, 0.86, 0.5, 0.4)
-moves = PackedStringArray("tail_swipe", "앞발 할퀴기")
+moves = PackedStringArray("tail_swipe")
 
 [resource]
 script = ExtResource("1_set")
@@ -154,8 +154,6 @@ frenzy_ring = Color(0.93, 0.68, 0.22, 1)
 element = &"bees"
 stream = ExtResource("bee_stream")
 slam = SubResource("Spread")
-no_stroke = PackedStringArray("앞발 할퀴기#0")
-no_echo = PackedStringArray("앞발 할퀴기")
 own_band = SubResource("OwnBand")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)

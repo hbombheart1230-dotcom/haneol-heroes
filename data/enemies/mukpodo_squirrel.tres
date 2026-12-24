@@ -1,8 +1,5 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-[ext_resource type="Resource" path="res://data/vfx/enemy/quiet.tres" id="quiet_vfx"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_paw.tres" id="paw_vfx"]
-[ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="track"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Resource" path="res://data/enemies/intro/mukpodo_squirrel.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/combat/acorn_fall.tres" id="acorn_fall"]
@@ -92,66 +89,26 @@ strike_sfx = &"e_heavy"
 level_up = SubResource("Q_claw_read_level")
 no_lane_flanks = true
 
-[sub_resource type="Resource" id="Track_paw_l"]
-script = ExtResource("track")
-side_px = 45.0
-slide_speed = 420.0
-reach_px = 260.0
-brace_jolt = 0.11
-lock = 0.4
-
-[sub_resource type="Resource" id="Track_paw_r"]
-script = ExtResource("track")
-side_px = -45.0
-slide_speed = 420.0
-reach_px = 260.0
-brace_jolt = 0.11
-lock = 0.4
-
-[sub_resource type="Resource" id="Q_claw_r"]
-script = ExtResource("2_attack")
-kind = 0
-move_name = "앞발 할퀴기"
-anim = &"attack"
-live_anim = &"l_claw"
-trigger_range = 220.0
-windup = 0.8
-damage = 10
-cooldown = 1.6
-recovery = 0.35
-bypass_cap = true
-chain_repeat = true
-radius = 110.0
-track = SubResource("Track_paw_r")
-strike_vfx = ExtResource("paw_vfx")
-impact_vfx = ExtResource("quiet_vfx")
-pick_kind = 3
-strike_sfx = &"e_heavy"
-follow_up = SubResource("Q_claw_b")
-follow_gap = 0.59
-
 [sub_resource type="Resource" id="Q_claw"]
 script = ExtResource("2_attack")
-kind = 0
+sweep_side = -1
+kind = 3
 move_name = "앞발 할퀴기"
 counter_cue = true
 anim = &"attack"
 live_anim = &"l_claw"
 trigger_range = 220.0
 windup = 0.85
-damage = 10
+radius = 230.0
+angle_degrees = 110.0
+damage = 20
 cooldown = 1.6
 recovery = 0.35
 bypass_cap = true
+strike_sfx = &"e_swing"
 chain_repeat = true
-radius = 110.0
-track = SubResource("Track_paw_l")
-strike_vfx = ExtResource("paw_vfx")
-impact_vfx = ExtResource("quiet_vfx")
-pick_kind = 3
-strike_sfx = &"e_heavy"
-follow_up = SubResource("Q_claw_r")
-follow_gap = 0.3
+follow_up = SubResource("Q_claw_b")
+follow_gap = 0.59
 
 [sub_resource type="Resource" id="Q_pounce_lead"]
 script = ExtResource("2_attack")

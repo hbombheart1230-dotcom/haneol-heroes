@@ -237,7 +237,7 @@ func test_mukpo_tail_shows_the_whole_circle() -> void:
 	assert_bool(v.at_body).is_true()
 	assert_float(v.fitted_size(tail.radius) * 0.5 * 0.95).is_equal_approx(tail.radius, 1.0)  # 그림 끝 = 판정 끝
 	assert_object(ArtTrim.trims(fx, tail)).is_not_null()
-	assert_object(ArtTrim.trims(fx, _move(EnemyAttackData.Kind.SLAM, "앞발 할퀴기"))).is_not_null()  # 29: 앞발이 찍는 원, 발톱 자국 한 장만 판정 안에
+	assert_object(ArtTrim.trims(fx, _move(EnemyAttackData.Kind.CONE, "앞발 할퀴기"))).is_null()
 
 
 ## 온 둘레(360°)가 맞는 부채꼴 기술은 그림도 몸 가운데의 둥근 그림 (한쪽으로 74px 밀리거나 앞쪽 초승달만 나와 뒤가 안전해 보이던 것, 12-23).
