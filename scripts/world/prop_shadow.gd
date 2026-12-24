@@ -1,0 +1,43 @@
+class_name PropShadow
+extends RefCounted
+## 소품 바닥 그림자 (사용자 12-24 "평면이라 떠 보인다" → 물건에 그림자가 없어서였다): 소품 그림마다 구워 둔 그림자 한 장을
+## 소품 바로 밑에 깐다 — 닿는 밑변을 따라 짙고 좁은 것 + 옅고 넓은 것 (tools/art/prop_shadows.py가 만든다, 색 = 전장 바닥을 어둡게).
+## 소품 그림은 그대로라 자리·판정이 안 바뀐다. 그림자 그림은 assets/props_shadow/<같은 길>, 소품 영역을 양옆 SIDE·아래 BELOW만큼 넓힌 캔버스.
+## 그림자 그림이 없는 소품 (누운 것·매달린 것·물 위의 것)은 null — 부르는 쪽이 예전 번짐을 쓰거나 안 그린다.
+
+const SIDE := 0.25
+const BELOW := 0.2
+const FROM := "res://assets/props/"
+const TO := "res://assets/props_shadow/"
+
+static var _cache := {}
+
+
+## 소품 그림 tex의 그림자 그림 (없으면 null). 길로 찾고 한 번만 읽는다.
+static func of(tex: Texture2D) -> Texture2D:
+	if tex == null:
+		return null
+	var path := tex.resource_path
+	if _cache.has(path):
+		return _cache[path]
+	var out: Texture2D = null
+	if path.begins_with(FROM):
+		var sp := TO + path.trim_prefix(FROM)
+		if ResourceLoader.exists(sp):
+			out = load(sp) as Texture2D
+	_cache[path] = out
+	return out
+
+
+## 순수: 소품이 그려지는 영역 rect → 그림자 그림이 그려지는 영역.
+static func rect_of(rect: Rect2) -> Rect2:
+	return rect.grow_individual(rect.size.x * SIDE, 0.0, rect.size.x * SIDE, rect.size.y * BELOW)
+
+
+## 소품 영역 rect 밑에 그림자를 깐다. 그렸으면 true.
+static func draw(c: CanvasItem, tex: Texture2D, rect: Rect2, alpha: float = 1.0) -> bool:
+	var s := of(tex)
+	if s == null or alpha <= 0.0:
+		return false
+	c.draw_texture_rect(s, rect_of(rect), false, Color(1, 1, 1, minf(alpha, 1.0)))
+	return true

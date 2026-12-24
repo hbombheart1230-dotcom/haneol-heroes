@@ -1,18 +1,12 @@
 class_name EnemyStatusArt
 extends RefCounted
-## 적 상태 표시 (enemy.gd가 400줄을 넘지 않게 나눔): 느려짐 번짐, 기절 고리, 정예 갑옷·보스 경직 막대.
+## 적 상태 표시 (enemy.gd가 400줄을 넘지 않게 나눔): 기절 고리, 정예 갑옷·보스 경직 막대.
 
 
-## slow_amount = 느려진 정도 (0~1, 1 - 속도 배율), _slow_left = 남은 시간 비율 (지금은 안 그림).
-static func draw(e: Enemy, slowed: bool, stunned: bool, slow_amount: float = 0.5, _slow_left: float = 1.0) -> void:
+## _slowed·_slow_amount·_slow_left: 느려짐 (지금은 안 그림, 부르는 쪽은 그대로).
+static func draw(e: Enemy, _slowed: bool, stunned: bool, _slow_amount: float = 0.5, _slow_left: float = 1.0) -> void:
 	var r := e.body_radius
-	if slowed:  # 느려짐: 발밑 한지색 번짐(짙기 = 느려진 정도)만. 남은 시간 바닥 호는 뺐다 (12-24: 발밑의 뜻 모를 작대기 — 느려진 것은 움직임으로 보인다)
-		var ai := Enemy.ai_data()
-		var m := r * ai.slow_mark_scale
-		var foot := Vector2(0, r * 0.7)
-		e.draw_set_transform(foot, 0.0, Vector2(1.0, 0.6))  # 바닥에 눕힌 붓 번짐
-		InkPaint.wash(e, Vector2.ZERO, m, Color(ai.slow_color, ai.slow_wash_alpha * clampf(slow_amount, 0.0, 1.0)))
-		e.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# 느려짐은 발밑에 아무것도 그리지 않는다 (12-24: 바닥 호도 번짐도 뺌 — 느린 것은 움직임으로 보인다)
 	if stunned:  # 기절: 머리 위 번개 고리
 		var top := Vector2(0, -r * 2.2)
 		var spin := Time.get_ticks_msec() * 0.008
