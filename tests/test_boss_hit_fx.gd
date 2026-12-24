@@ -70,7 +70,7 @@ func test_replaced_picture_is_found_by_resource() -> void:
 ## 걸린 이름과 그림이 그 적의 자료에 정말 있다 (이름을 바꾸면 조용히 옛 그림으로 돌아가지 않게).
 func test_keys_are_real_moves() -> void:
 	const OWNERS := {"oidang": ["cc_frog"], "mukpo": ["mukpodo_squirrel", "draw/mukpo_pool"], "galdahap": ["jurchen_chieftain"],
-		"oshiwake": ["silla_relief_chief"], "waki": ["waegun_commander"], "garden_mid": ["cc_beetle_drummer", "cc2_frog", "cc2_mantis", "cc2_toad", "cc_mantis", "gu_ink_rain_frog", "gu_painted_toad", "mk_frog", "mk_mantis_chief"]}
+		"oshiwake": ["silla_relief_chief"], "waki": ["waegun_commander"], "garden_mid": ["cc_beetle_drummer", "cc2_frog", "cc2_mantis", "cc2_toad", "cc_mantis", "cc_hopper_captain", "gu_ink_rain_frog", "gu_painted_toad", "mk_frog", "mk_mantis_chief"]}
 	for id: String in OWNERS:
 		var text := ""
 		for o: String in OWNERS[id]:
