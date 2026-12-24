@@ -113,7 +113,10 @@ func write(res: Dictionary) -> void:
 ## 지금부터 영웅이 맞은 피해를 res["damage"]에 더한다 (2026-12-24). 전엔 끝났을 때 모자란 체력을 적었다: 물결마다 10%씩 회복하는 판은
 ## (WaveBreath) 늘 0에 가깝고, 물결에서 깎인 채 시작한 대장전(BossSim.start_hp_ratio)은 그 몫까지 '대장전에서 받은 피해'로 부풀었다.
 static func count_hurt(p: Player, res: Dictionary) -> Callable:
-	var c := func(_e: Node, _k: HealthActionType.Enum, _a: int, _i: int, _m: float, applied: int) -> void: res["damage"] += applied
+	res["hurts"] = 0
+	var c := func(_e: Node, _k: HealthActionType.Enum, _a: int, _i: int, _m: float, applied: int) -> void:
+		res["damage"] += applied
+		res["hurts"] += 1 if applied > 0 else 0  # 맞은 횟수 (한 번 맞을 때 몫: hit_share)
 	p.health.damaged.connect(c)
 	return c
 
@@ -122,3 +125,14 @@ static func count_hurt(p: Player, res: Dictionary) -> Callable:
 static func end_hurt(p: Player, res: Dictionary, counter: Callable) -> void:
 	p.health.damaged.disconnect(counter)
 	res["short"] = p.health.max - p.health.current
+
+
+## 적에게 한 번 맞을 때 깎이는 몫 (장치 피해는 뺌, 여러 판 합쳐서). 맞은 합은 판마다 크게 흔들려 피해가 두 배가 되어도
+## 기준을 안 넘는 일이 있다 — 이 값은 거의 안 흔들려 그 구멍을 막는다.
+static func hit_share(rs: Array, hp: float) -> float:
+	var dmg := 0
+	var n := 0
+	for r: Dictionary in rs:
+		dmg += int(r["damage"]) - int(r.get("hz_taken", 0))
+		n += int(r["hurts"]) - int(r.get("hz_ticks", 0))
+	return dmg / maxf(n, 1) / hp
