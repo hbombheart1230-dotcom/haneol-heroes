@@ -136,6 +136,20 @@ func _repick(a: EnemyAttack, p: Node, delta: float) -> void:
 	if _far_left >= data.repick_after:
 		_far_left = 0.0
 		a._next_pattern(dist, false)
+		if dist > a.data.trigger_range:
+			_take_reaching(a, dist)
+
+
+## 다시 골라도 닿지 않을 때: 닿는 다른 수를 다시 쓰기 기다림(reuse_after)을 넘어 바로 쓴다. 걷는 대장은 닿지 않는 수를 골라도 다가가지만 거인은 못 간다 —
+## 영웅이 뱃칼(260px) 바로 밖에 서면 화포는 방금 친 종류, 갈고리는 기다림이라 뱃칼만 다시 골라 갈고리가 풀릴 때까지 5~6초 서 있었다 (진짜 판, 12-25).
+## 같은 종류 연달아 금지가 먼저, 그것밖에 없으면 같은 종류라도.
+static func _take_reaching(a: EnemyAttack, dist: float) -> void:
+	var ok: Array = a.patterns.filter(func(d: EnemyAttackData) -> bool: return dist <= d.trigger_range and dist >= d.min_range)
+	for d: EnemyAttackData in ok:
+		if AttackSwap.to(a, d):
+			return
+	if not ok.is_empty():
+		AttackSwap.basic(a, ok[0])
 
 
 static func _reach(a: EnemyAttack) -> float:
