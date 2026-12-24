@@ -5,7 +5,7 @@ extends RefCounted
 ## feedback.gd에서 나눔 (400줄, 동작 같음).
 
 
-## 소리 부탁을 엿보는 곳 (tools/audit/sound_trace.gd·시험만 채운다, 게임에선 늘 비어 있음): (종류, 최소 간격, 음높이, 더한 dB).
+## 소리 부탁을 엿보는 곳 (tools/audit/sound_trace.gd·시험만 채운다, 게임에선 늘 비어 있음): (종류, 최소 간격, 음높이, 더한 dB, 중요).
 ## 거르기(간격·한 틀 상한·목소리 수) 전에 불러, 묻히거나 잘린 부탁도 보인다. 큰 순간은 종류 앞에 "moment:"가 붙는다.
 static var probe: Callable
 
@@ -34,37 +34,49 @@ static func setup(f: Feedback) -> void:
 	Feedback._music.volume_db = f.music_volume_db
 
 
+const KEY_PRIO := 4
+
 ## pitch = 음높이 배율 (연타 1 → 2 → 3타로 올라가는 퍽 소리 등).
-static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, min_pitch: float, db_add: float = 0.0) -> AudioStreamPlayer:
+## key = 중요한 순간의 소리: 떼 버스를 거치지 않고(낮아지지 않음) 떼에 밀려 잘리지 않는다.
+static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, min_pitch: float, db_add: float = 0.0, key: bool = false) -> AudioStreamPlayer:
 	if probe.is_valid():
-		probe.call(kind, min_gap, pitch, db_add)
+		probe.call(kind, min_gap, pitch, db_add, key)
 	var bank := f.bank
+	var crowd := bank != null and not key and bank.crowd.has(kind)
+	if crowd and min_gap > 0.0:
+		min_gap = maxf(min_gap, f._rng.randf_range(bank.crowd_gap.x, bank.crowd_gap.y))
 	if not f.sfx_enabled or not (f._sounds.has(kind) or (bank and bank.has(kind))):
 		return null
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(f._last_played.get(kind, -INF)) < min_gap:
 		return null
-	if bank and not f._voices.admit(kind, bank.prio(kind), Engine.get_process_frames(), bank.frame_max_same,
+	var prio := bank.prio(kind) if bank else 1
+	if key:
+		prio = maxi(prio, KEY_PRIO)
+	if bank and not f._voices.admit(kind, prio, Engine.get_process_frames(), bank.frame_max_same,
 			bank.frame_max_total, bank.frame_keep_prio):
 		return null  # 이 프레임에 이미 많이 시작함: 건너뜀
 	for k in f._players.size():  # 미리 만든 배열을 채워 쓴다 (소리마다 새 배열을 만들지 않게)
 		f._playing[k] = f._players[k].playing
-	var i := f._voices.pick(kind, bank.prio(kind) if bank else 1, bank.max_of(kind) if bank else 0, now, f._playing)
+	var i := f._voices.pick(kind, prio, bank.max_of(kind) if bank else 0, now, f._playing)
 	if i < 0:
 		return null  # 더 중요한 소리로 꽉 참
 	if bank:
-		f._voices.note(kind, bank.prio(kind), bank.frame_keep_prio)
+		f._voices.note(kind, prio, bank.frame_keep_prio)
 	f._last_played[kind] = now
 	var p := f._players[i]
 	if bank and bank.has(kind):
 		p.stream = bank.pick(kind, f._rng)
-		p.volume_db = f.sfx_volume_db + bank.db(kind)
+		p.volume_db = f.sfx_volume_db + bank.db(kind) + bank.picked_trim(kind)
 		p.pitch_scale = bank.pitch_of(kind, f._rng)
+		if crowd:
+			_spread(p, bank, f._voices.stacked(kind, now, bank.stack_time))
 	else:
 		p.stream = f._sounds[kind]
 		p.volume_db = f.sfx_volume_db
 		p.pitch_scale = 1.0
 	p.volume_db += db_add
+	p.bus = SfxFocus.BUS if crowd and SfxFocus.has_bus() else &"SFX"
 	p.pitch_scale = maxf(p.pitch_scale * pitch, min_pitch)  # min_pitch: 무작위 폭으로 이 밑으로 내려가지 않게 (낮은 음 끊김)
 	p.play()
 	if bank:
@@ -72,6 +84,32 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 			if StringName(l[0]) != kind:
 				play(f, StringName(l[0]), 0.0, pitch * float(l[1]), 0.0)
 	return p
+
+
+## 같은 떼 소리가 잇따를 때 n번째(0 = 처음): 높낮이를 아래·위로 번갈아 벌리고 조금씩 작게 (셋까지) — 같은 파일이 겹쳐 하나로 커지지 않게.
+static func _spread(p: AudioStreamPlayer, bank: SoundBank, n: int) -> void:
+	p.pitch_scale *= stack_pitch(n, bank.stack_pitch)
+	p.volume_db -= mini(n, 3) * bank.stack_db
+
+
+static func stack_pitch(n: int, step: float) -> float:
+	return 1.0 + step * ((n + 1) / 2) * (1.0 if n % 2 == 0 else -1.0)
+
+
+## 장면이 곧 바뀌는 단추 소리: 트리 루트의 한 번짜리 재생기로 내어 판을 다시 읽어도 끊기지 않게 (끝나면 스스로 사라짐).
+static func play_over_scene(f: Feedback, kind: StringName) -> void:
+	if not f.sfx_enabled or not f.is_inside_tree() or f.bank == null or not f.bank.has(kind):
+		return
+	if probe.is_valid():
+		probe.call(kind, 0.0, 1.0, 0.0, true)
+	var p := AudioStreamPlayer.new()
+	p.stream = f.bank.pick(kind, f._rng)
+	p.volume_db = f.sfx_volume_db + f.bank.db(kind) + f.bank.picked_trim(kind)
+	p.bus = &"SFX"
+	p.process_mode = Node.PROCESS_MODE_ALWAYS
+	p.autoplay = true
+	p.finished.connect(p.queue_free)
+	f.get_tree().root.add_child.call_deferred(p)
 
 
 ## 명중 소리 겹 (S1·S2): 공통 몸통 + 영웅 재질 (HeroData.hit_sfx) + 큰 타격 확인음·국악 양념.

@@ -3,9 +3,12 @@ extends Resource
 ## 큰 순간 소리·진동 (12-16 '썰렁' 점검 → 메인 승인 시험판): 평소 칼 소리(−8 dB) 위로 북·징을 올리고,
 ## 큰 순간에만 음악을 잠깐 낮추고, 진동이 없던 큰 순간에 한 번짜리 진동을 준다 (진동 무늬 HapticBook은 쓰지 않음 —
 ## 12-09 사용자가 가·나를 고르지 않아 뺀 것 그대로). 있는 소리만 (새 소리 없음).
-## moments: 상황 id → {"snd": [[소리, 더할 dB, 음높이], …], "hap": [ms, 세기], "duck": [음악 dB, 유지 초], "replace": 참이면 그 자리 예전 소리 대신}
+## moments: 상황 id → {"snd": [[소리, 더할 dB, 음높이], …], "hap": [ms, 세기], "duck": [음악을 낮출 dB(양수), 유지 초],
+## "focus": [떼 소리를 낮출 dB(양수), 유지 초] (SfxFocus), "replace": 참이면 그 자리 예전 소리 대신}
 ## id: pilsal_arm 필살 예고 · pilsal_last 마지막 칼 · pilsal_fail 못 깸 · phase 국면 · frenzy 광폭 · groggy 그로기(휘청) ·
-##     groggy_end 일어섬 · call 부르기 외침 · big_beat 큰 박자 외침 · elite 정예 등장 · dash 내닫기 · counter 반격 · kill 잡몹 처치
+##     groggy_end 일어섬 · call 부르기 외침 · big_beat 큰 박자 외침 · elite 정예 등장 ·
+##     pilsal_ok 답 성공(기세를 꺾음) · pilsal_dodge 살아 넘김 · pilsal_hit 필살에 맞음 · pilsal_block 필살을 막음 · pilsal_small 피하는 필살 ·
+##     hurt_big 크게 맞음 · hero_down 영웅 쓰러짐 · ally_ready 지원·함께 싸우기 참 · ally_call 지원 부름 · dash 내닫기 · counter 반격 · kill 잡몹 처치
 const PATH := "res://data/audio/big_moments.tres"
 
 @export var moments: Dictionary = {}
@@ -13,6 +16,9 @@ const PATH := "res://data/audio/big_moments.tres"
 @export var keep_stops: bool = true
 ## 큰 순간 뒤 평타 진동 쉼 (초, 연구 12-17 4번: 큰 진동이 평타 진동에 묻히지 않게). 0이면 안 쉼.
 @export var quiet_after: float = 0.25
+
+## 이 몫(최대 체력) 이상을 한 번에 잃으면 "hurt_big".
+@export var hurt_big_share: float = 0.18
 
 @export_group("싸움이 바뀌는 것 (12-seed 짝)")
 ## 대장·정예가 큰 타(3타·기술)를 맞으면 멈춤 동안 몸 그림만 ±px에서 0으로 떨기 (연구 12-17 4번, 그림만).

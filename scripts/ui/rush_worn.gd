@@ -109,6 +109,7 @@ func handle_touch(pressed: bool) -> bool:
 		return false
 	if not pressed and _age >= 0.4:
 		close()
+		Feedback.ui()
 	return true
 
 

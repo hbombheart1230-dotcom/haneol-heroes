@@ -3,6 +3,7 @@
 ; 큰 순간 소리·진동 (12-16 '썰렁' 점검 feel_audit_12-16 → 메인 승인 시험판). 최종 dB = −8 + 소리 묶음 dB + 여기 더할 dB.
 ; 평소 칼 slash −8, 명중 hit −15 → 큰 순간 북·징을 −5 안팎으로 (예전 −12 ~ −18). gugak_kill 하나가 일곱 자리에 쓰이던 것을 나눔:
 ; 국면 = 낮은 북+징, 부르기 = 방울(gugak_bang), 큰 박자 = 큰북, 그로기 = 확인음+북, 필살 예고 = 징+큰북 (처치는 gugak_kill 그대로).
+; 12-24 소리 점검: duck이 음수(-6)라 음악이 한 번도 안 낮아졌다 (duck_music은 0 밑을 무시) → 양수로. focus = 떼 소리만 낮춤 (SfxFocus).
 ; 진동은 한 번짜리만 (진동 무늬 HapticBook은 사용자가 12-09에 고르지 않아 꺼 둔 그대로). 잡몹 처치는 진동 없음.
 
 [ext_resource type="Script" path="res://scripts/data/big_moment_data.gd" id="1_bm"]
@@ -12,10 +13,20 @@ script = ExtResource("1_bm")
 moments = {
 &"big_beat": {
 "hap": [40, 0.7],
+"focus": [8.0, 0.6],
 "replace": true,
 "snd": [["gugak_big", 7.0, 0.9]]
 },
+&"ally_call": {
+"focus": [5.0, 0.4],
+"snd": [["gugak_bang", 10.0, 0.9], ["gugak_buk", 6.0, 1.1]]
+},
+&"ally_ready": {
+"replace": true,
+"snd": [["gugak_bang", 8.0, 1.2]]
+},
 &"call": {
+"focus": [6.0, 0.5],
 "replace": true,
 "snd": [["gugak_bang", 10.0, 1.0]]
 },
@@ -26,14 +37,17 @@ moments = {
 "hap": [8, 0.35]
 },
 &"elite": {
+"focus": [5.0, 0.4],
 "hap": [40, 0.8],
 "snd": [["gugak_buk", 6.0, 0.85], ["e_heavy", 2.0, 0.85]]
 },
 &"frenzy": {
+"focus": [12.0, 1.2],
 "hap": [120, 1.0]
 },
 &"groggy": {
-"duck": [-5.0, 0.4],
+"duck": [5.0, 0.4],
+"focus": [8.0, 0.5],
 "hap": [40, 0.9],
 "replace": true,
 "snd": [["confirm_kill", 3.0, 1.0], ["gugak_buk", 9.0, 1.0]]
@@ -42,28 +56,69 @@ moments = {
 "hap": [30, 0.7],
 "snd": [["e_heavy", 3.0, 0.8]]
 },
+&"hero_down": {
+"duck": [10.0, 1.0],
+"focus": [14.0, 1.5],
+"snd": [["gugak_jing", 8.0, 0.75], ["boom_sub", 4.0, 0.9]]
+},
+&"hurt_big": {
+"duck": [5.0, 0.25],
+"focus": [9.0, 0.45],
+"snd": [["boom_sub", 2.0, 1.0]]
+},
 &"phase": {
-"duck": [-6.0, 0.5],
+"duck": [6.0, 0.5],
+"focus": [10.0, 0.8],
 "hap": [80, 1.0],
 "replace": true,
 "snd": [["gugak_buk", 9.0, 0.75], ["gugak_jing", 8.0, 1.0]]
 },
 &"pilsal_arm": {
-"duck": [-6.0, 0.5],
+"duck": [6.0, 0.5],
+"focus": [10.0, 0.8],
 "hap": [50, 0.8],
 "replace": true,
 "snd": [["gugak_jing", 10.0, 1.0], ["gugak_big", 8.0, 0.85]]
 },
+&"pilsal_block": {
+"duck": [5.0, 0.3],
+"focus": [9.0, 0.5],
+"replace": true,
+"snd": [["gugak_pyeon", 12.0, 0.8], ["confirm_big", 6.0, 0.8]]
+},
+&"pilsal_dodge": {
+"focus": [7.0, 0.4],
+"replace": true,
+"snd": [["evade", 3.0, 0.75], ["gugak_buk", 6.0, 0.8]]
+},
 &"pilsal_fail": {
-"duck": [-8.0, 0.6],
+"duck": [8.0, 0.6],
+"focus": [10.0, 0.7],
 "hap": [60, 1.0],
 "replace": true,
 "snd": [["gugak_buk", 9.0, 0.7], ["e_heavy", 4.0, 0.7]]
 },
+&"pilsal_hit": {
+"duck": [8.0, 0.5],
+"focus": [12.0, 0.7],
+"replace": true,
+"snd": [["thud", 9.0, 0.55], ["gugak_big", 10.0, 0.7], ["boom_sub", 5.0, 0.85]]
+},
 &"pilsal_last": {
-"duck": [-6.0, 0.3],
+"duck": [6.0, 0.3],
+"focus": [10.0, 0.5],
 "hap": [70, 1.0],
 "replace": true,
 "snd": [["e_heavy", 5.0, 0.8], ["gugak_buk", 9.0, 0.9]]
+},
+&"pilsal_ok": {
+"duck": [6.0, 0.5],
+"focus": [10.0, 0.7],
+"replace": true,
+"snd": [["gugak_big", 10.0, 1.0], ["gugak_pyeon", 13.0, 1.26]]
+},
+&"pilsal_small": {
+"focus": [7.0, 0.5],
+"snd": [["gugak_buk", 8.0, 1.15]]
 }
 }

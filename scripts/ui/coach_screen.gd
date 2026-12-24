@@ -100,6 +100,7 @@ func handle_touch(index: int, _pos: Vector2, pressed: bool) -> bool:
 		return false
 	_press_index = -1
 	close()
+	Feedback.ui()
 	return true
 
 

@@ -1,7 +1,7 @@
 extends "res://tools/sim/game_autopilot.gd"
 ## 소리 점검 (12-24, 측정만): 진짜 판 한 번을 봇이 도는 동안 소리 부탁을 하나도 빠짐없이 [snd] 줄로 남긴다.
 ## 거르기 전 부탁이라 (FeedbackAudio.probe) 실제 시각·기계 빠르기와 상관없다 — 간격·상한·목소리 다툼은 tools/audio/mix_trace.py가 게임 시각으로 다시 센다.
-## 줄: [snd] 판 시각(초) 물리틱 종류 최소간격 음높이 더한dB 부른곳  ·  [snd-ev] 시각 일 (내닫기·피함·맞음·기술·쓰러뜨림)
+## 줄: [snd] 판 시각(초) 물리틱 종류 최소간격 음높이 더한dB 부른곳 중요(0·1)  ·  [snd-ev] 시각 일 (내닫기·피함·맞음·기술·쓰러뜨림)
 ## 돌리기: gdunit.yml scripts=res://tools/audit/sound_trace.gd hh_env=HH_AP_STAGE=…,HH_AP_SEEDS=11,HH_AP_MISS=0.2,HH_FIXED_FPS=240
 
 var _hooked: Object = null
@@ -17,8 +17,8 @@ func _t() -> String:
 	return "%.3f %d" % [Engine.get_physics_frames() / 60.0, Engine.get_physics_frames()]
 
 
-func _on_sound(kind: StringName, gap: float, pitch: float, db: float) -> void:
-	print("[snd] %s %s %.3f %.3f %.1f %s" % [_t(), kind, gap, pitch, db, _caller()])
+func _on_sound(kind: StringName, gap: float, pitch: float, db: float, key: bool) -> void:
+	print("[snd] %s %s %.3f %.3f %.1f %s %d" % [_t(), kind, gap, pitch, db, _caller(), int(key)])
 
 
 ## 소리 파일들(feedback*)을 뺀 첫 부른 곳.

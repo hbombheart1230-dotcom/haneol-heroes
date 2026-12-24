@@ -61,10 +61,12 @@ func handle_touch(pos: Vector2, pressed: bool) -> void:
 	for i in CHOICES.size():
 		if choice_rect(i).has_point(pos):
 			choice = CHOICES[i]
+			Feedback.ui()
 			queue_redraw()
 			return
 	if ok_rect().has_point(pos):
 		hide()
+		Feedback.ui()
 		picked.emit(choice)
 
 

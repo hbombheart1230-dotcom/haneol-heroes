@@ -68,7 +68,8 @@ static func dodged(e: Enemy, p: Player) -> void:
 		along = -along
 	var at := p.global_position + Vector2(0, -46)
 	fb.fx.add_brush(GUST, at + along * 40.0, along, 430.0, 74.0, 0.42, Color(WORD, 0.95))
-	fb.play(&"evade", 0.0, 0.75)
+	if not BigMoment.fire(&"pilsal_dodge"):
+		fb.play(&"evade", 0.0, 0.75)
 
 
 ## 막기 수를 재 둔다 (치기 앞) → 줄었으면 막은 것.
@@ -148,8 +149,9 @@ static func _hit(e: Enemy, p: Player, lost: int, away: Vector2, fb: Feedback, d:
 	HurtVignette.tint_all(p.get_tree(), Color(pal.body, 0.5), d.edge_mult)  # 먹이 짙게 조이고 원소색은 맨 끝만  # 4
 	fb.fx.add_label(p.global_position + Vector2(0, -120), "-%d" % lost, pal.core.lerp(Color.WHITE, 0.4), d.number_px, 1.5)
 	HpViewState.hold_chunk(d.chunk_time)
-	fb.play(&"thud", 0.0, 0.55)
-	fb.play(&"gugak_big", 0.0, 0.7)
+	if not BigMoment.fire(&"pilsal_hit"):
+		fb.play(&"thud", 0.0, 0.55)
+		fb.play(&"gugak_big", 0.0, 0.7)
 	fb.haptic(d.haptic_ms, d.haptic_amp)
 
 
@@ -158,6 +160,7 @@ static func _blocked(p: Player, fb: Feedback, d: PilsalHitLookData) -> void:
 		GameTime.stop_world(p.get_tree(), d.block_stop, 0.05, 0.0, true, 0.0, &"pilsal_block")
 	PilsalShieldBreak.play(p, PlayerGuard.hit_side(p))
 	fb.fx.add_label(p.global_position + Vector2(0, -120), GuardStrokeData.get_default().word, WORD, d.number_px, 1.4)
-	fb.play(&"gugak_pyeon", 0.0, 0.8)  # 맞음의 낮은 북과 다르게: 돌 소리
-	fb.play(&"confirm_big", 0.0, 0.8)
+	if not BigMoment.fire(&"pilsal_block"):  # 맞음의 낮은 북과 다르게: 돌 소리
+		fb.play(&"gugak_pyeon", 0.0, 0.8)
+		fb.play(&"confirm_big", 0.0, 0.8)
 	fb.add_trauma(d.trauma * 0.5)

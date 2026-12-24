@@ -20,7 +20,8 @@ const FEEL_PATH := "res://data/feel/combat_feel.tres"
 ## 녹음된 효과음 (CC0). 없는 종류는 SfxSynth 합성음.
 @export var bank: SoundBank
 ## 동시에 울릴 수 있는 효과음 수 (명중 몸통 + 영웅 재질 겹 + 확인음).
-@export var sfx_voices: int = 12
+## 12 → 16 (소리 점검 12-24): 무리 싸움에서 12칸이 늘 차 한 판에 수백 소리가 빠지거나 중간에 잘렸다.
+@export var sfx_voices: int = 16
 ## 배경 음악 음량(dB).
 @export var music_volume_db: float = -14.0
 ## 타격감 공통 수치 (멈춤·처치 날림·먹물·방향 흔들림).
@@ -91,11 +92,13 @@ func _exit_tree() -> void:
 	if instance == self:
 		instance = null
 		HitSpread.clear()
+		SfxFocus.reset()
 		GameTime.merge_gap_ms = 0  # 묶기는 이 연출과 함께 (시험·장면이 바뀌어도 남지 않게)
 		GameTime.merge_keep_s = 0.2
 
 
 func _process(delta: float) -> void:
+	SfxFocus.tick(delta / maxf(Engine.time_scale, 0.001))
 	HitSpread.flush(player)  # 이 틀에 맞은 적들의 먹 방울·입자 (여럿이면 가까운 넷만 지금)
 	trauma = maxf(trauma - shake_decay * delta, 0.0)
 	_kick = _kick * maxf(1.0 - feel.kick_return * delta, 0.0)
@@ -148,9 +151,9 @@ func play(kind: StringName, min_gap: float = 0.04, pitch: float = 1.0, min_pitch
 	FeedbackAudio.play(self, kind, min_gap, pitch, min_pitch)
 
 
-## 큰 순간 소리 (BigMoment): 소리 묶음 dB에 db_add를 더해 (평소 칼 소리 위로).
+## 큰 순간 소리 (BigMoment): 소리 묶음 dB에 db_add를 더해 (평소 칼 소리 위로), 떼에 밀리지 않게.
 func play_db(kind: StringName, db_add: float, pitch: float = 1.0) -> void:
-	FeedbackAudio.play(self, kind, 0.0, pitch, 0.0, db_add)
+	FeedbackAudio.play(self, kind, 0.0, pitch, 0.0, db_add, true)
 
 
 ## 무대 음악 (FeedbackAudio.play_music: 같은 곡이면 이어서, fade > 0이면 겹쳐 바꾸기). null이면 멈춘다.
@@ -362,6 +365,12 @@ static func ui() -> void:
 		instance.play(&"ui", 0.0)
 
 
+## 단추 소리인데 곧 장면이 바뀐다 (다시 하기·전장 목록·나가기).
+static func ui_leaving() -> void:
+	if instance:
+		FeedbackAudio.play_over_scene(instance, &"ui")
+
+
 ## 가벼운 맞음 (불길·독 늪, PlayerHurt.light): 흔들림 없이 작은 소리·짧은 진동만 (DeathBeatData).
 static func player_light_hurt() -> void:
 	if instance:
@@ -370,8 +379,11 @@ static func player_light_hurt() -> void:
 		HapticPlayer.cue(instance, &"burn", d.light_haptic_ms, d.light_haptic_amp)
 
 
-static func player_hurt() -> void:
+## share = 이번에 잃은 최대 체력 몫 (0~1). 크게 맞으면 낮은 쿵을 더하고 떼 소리를 낮춘다 (작은 맞음과 귀로도 다르게).
+static func player_hurt(share: float = 0.0) -> void:
 	if instance:
 		instance.play(&"hurt", 0.0)
+		if share >= BigMomentData.get_default().hurt_big_share:
+			BigMoment.fire(&"hurt_big")
 		instance.add_trauma(instance.feel.hurt_trauma)
 		HapticPlayer.cue(instance, &"hurt", instance.feel.haptic_hurt_ms, instance.feel.haptic_hurt_amp)

@@ -105,5 +105,6 @@ static func press(main: Node, action: StringName) -> bool:
 			SideMode.ask_buy = buy
 		_:
 			return false
+	Feedback.ui_leaving()  # 장면을 다시 읽어도 끊기지 않게
 	main.restart()
 	return true

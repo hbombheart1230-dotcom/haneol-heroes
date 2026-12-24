@@ -121,7 +121,8 @@ func _strike() -> void:
 		PilsalKegBlast.play_art(get_parent(), at, data.blast_art, data.radius * data.keg_burst_scale, data.keg_burst_time, 0.0)
 	PilsalKegBlast.play_art(get_parent(), global_position, data.blast_art, data.radius * data.blast_scale, data.blast_time, data.blast_trauma)
 	if Feedback.instance:
-		Feedback.instance.play(&"e_explode", 0.0)
+		Feedback.instance.play_db(&"boom_low", 4.0)
+		Feedback.instance.play(&"e_gun", 0.0, 0.6)  # 터짐 = 낮은 쿵 + 화약 (예전 이름 e_explode는 묶음에 없어 소리가 안 났다)
 	CritterSwat.swat(source, contains)
 	var p := player
 	if p == null or not is_instance_valid(p) or p.is_dead() or data.hit == null:

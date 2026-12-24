@@ -26,6 +26,8 @@ static var _cached: DeathBeatData
 @export_range(0.0, 1.0, 0.01) var heartbeat_below: float = 0.3
 @export var heartbeat_sfx: StringName = &"gugak_buk"
 @export var heartbeat_pitch: float = 0.55
+## 심장 소리에 더할 dB (소리 점검 12-24: 음악보다 5dB쯤 작아 폰에서 거의 안 들렸다).
+@export var heartbeat_db: float = 6.0
 
 @export_group("가장자리 두 겹")
 ## 맞음·낮은 체력 가장자리를 두 겹으로: 바깥 먹빛 띠(밝은 바닥에서 보임) + 안쪽 금빛 띠(어두운 바닥에서 보임).

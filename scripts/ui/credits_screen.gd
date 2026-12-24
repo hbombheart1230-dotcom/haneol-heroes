@@ -177,6 +177,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 	_press_index = -1
 	if _dragged < 20.0 and close_rect().has_point(pos):
 		close()
+		Feedback.ui()
 
 
 func handle_drag(index: int, rel: Vector2) -> void:

@@ -73,10 +73,7 @@ static func on_windup(e: Enemy) -> void:
 		e.attack.aim_origin = e.global_position
 		e.attack.walkup_px = 0.0
 	var own := TellShowData.get_default().windup_sfx_for(e.attack.data, e.attack.tell_level)  # ② 가: 종류별 예고 소리 (고른 난이도로, 똑똑함 단계 아님)
-	if own != &"" and Feedback.instance:
-		Feedback.instance.play(own, 0.06)
-	else:
-		play_sfx(e.attack.data, true)  # 예고 소리 (E1)
+	TellSound.play(e, own if own != &"" else sfx_for(e.attack.data, true))  # 급(졸병·정예·대장)마다 크기·높낮이 (예고 소리 E1)
 	BossPilsalDodge.on_windup(e)  # 필살 마지막 칼: 예고 길이 손잡이 (내닫기 읽기보다 먼저 — 마지막 칼은 읽기가 건너뜀)
 	BossFrameRead.aim(e)  # 보스 틀: 내닫기 끝 자리 다시 겨눔·무적 끝에 맞춘 예고 (띠도 그 자리에 깔리게 먼저)
 	if BossMark.marks_for(e):

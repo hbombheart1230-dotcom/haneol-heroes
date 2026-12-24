@@ -139,6 +139,7 @@ func call_ally() -> bool:
 	if not shown() or ev == null or not rules.use():
 		return false
 	ev.set_piece.ask()
+	BigMoment.fire(&"ally_call")  # 누른 순간 부름 방울 (장면 소리는 예고 뒤에 온다)
 	_flash = data.flash_time
 	_hint_left = 0.0
 	called.emit(ev)
@@ -213,7 +214,7 @@ func _announce() -> void:
 	if _refill_line and is_instance_valid(sb) and sb is HomeSummonButton and (sb as HomeSummonButton).saying_refill():
 		return  # 두 단추가 함께 다시 찼다: 줄과 소리는 함께 싸우기 단추가 한 번만
 	_hint_left = data.hint_time
-	if Feedback.instance and not GameTime.clock.is_valid():
+	if Feedback.instance and not GameTime.clock.is_valid() and not BigMoment.fire(&"ally_ready"):  # 처치 확인음과 구별
 		Feedback.instance.play(data.ready_sfx, 0.1)
 
 

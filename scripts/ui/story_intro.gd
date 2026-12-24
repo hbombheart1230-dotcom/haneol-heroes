@@ -73,6 +73,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 	if index != _press_index:
 		return
 	_press_index = -1
+	Feedback.ui()
 	if skip_rect().grow(16.0).has_point(pos):
 		finish()
 	else:

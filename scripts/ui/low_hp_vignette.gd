@@ -30,7 +30,7 @@ func _heartbeat(real_delta: float) -> void:
 	if _beat_left <= 0.0:
 		_beat_left = maxf(data.breath_period, 0.5)
 		if Feedback.instance:
-			Feedback.instance.play(d.heartbeat_sfx, 0.0, d.heartbeat_pitch)
+			Feedback.instance.play_db(d.heartbeat_sfx, d.heartbeat_db, d.heartbeat_pitch)
 
 
 static func want_heartbeat(p: Player, below: float) -> bool:
