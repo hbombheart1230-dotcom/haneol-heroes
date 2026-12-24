@@ -103,6 +103,20 @@ paint_from = 0.0
 paint_out = false
 glow = 0.0
 
+[sub_resource type="Resource" id="OwnSweep"]
+; 29 낫 2연 베기: 양옆에서 가운데로 모이는 띠를 따라 붓 한 획씩 (왼, 오른)
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_ownband")
+tint = Color(0.93, 0.86, 0.72, 1)
+tail_w = 0.45
+tip_w = 0.8
+grow = 1.0
+under_bodies = true
+start_k = 0.45
+draw_on = 0.12
+hold = 0.14
+dry = 0.28
+
 [sub_resource type="Resource" id="OwnBand"]
 ; 12-22 (사용자 '예고와 효과가 안 맞는다'): 뛰어 덮치기 = 띠를 따라 먹 한 획 (양옆 띠는 흩날리는 잎, BandScatterFx)
 script = ExtResource("2_stroke")
@@ -124,6 +138,7 @@ frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.36, 0.7, 0.38, 1)
 element = &"leaves"
 own_band = SubResource("OwnBand")
+own_sweep = SubResource("OwnSweep")
 own_band_thrust = false
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)

@@ -48,16 +48,14 @@ follow_by_level_gap = 0.4
 
 [sub_resource type="Resource" id="T_claw2b"]
 script = ExtResource("2_attack")
-sweep_side = -1
-kind = 3
+sweep_side = 1
+kind = 6
 move_name = "낫 2연 베기"
 counter_cue = true
 anim = &"attack"
 live_anim = &"l_combo"
 trigger_range = 220.0
 windup = 0.8
-radius = 230.0
-angle_degrees = 110.0
 damage = 20
 cooldown = 1.8
 recovery = 1.0
@@ -65,18 +63,23 @@ momentum_big = true
 bypass_cap = true
 strike_sfx = &"e_swing"
 level_up = SubResource("T_claw_read_level")
+length = 320.0
+width = 150.0
+band_tilt_deg = -35.0
+band_ahead = 120.0
+no_lane_flanks = true
+pick_kind = 3
+hurt_style = 1
 
 [sub_resource type="Resource" id="T_claw2"]
 script = ExtResource("2_attack")
 sweep_side = -1
-kind = 3
+kind = 6
 move_name = "낫 2연 베기"
 anim = &"attack"
 live_anim = &"l_combo"
 trigger_range = 220.0
 windup = 0.85
-radius = 230.0
-angle_degrees = 110.0
 damage = 20
 cooldown = 1.8
 recovery = 0.35
@@ -85,6 +88,13 @@ strike_sfx = &"e_swing"
 chain_repeat = true
 follow_up = SubResource("T_claw2b")
 follow_gap = 0.3
+length = 320.0
+width = 150.0
+band_tilt_deg = -35.0
+band_ahead = 120.0
+no_lane_flanks = true
+pick_kind = 3
+hurt_style = 1
 
 [sub_resource type="Resource" id="T_scythe_marks"]
 script = ExtResource("9_mark")
