@@ -67,8 +67,10 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export_group("붙잡아 던짐 (GRAB)")
 ## 들고 있는 시간(초, seconds에 든다) · 대장 발에서 손까지 (px) · 들린 높이 (px, 그림만).
 @export var grab_time: float = 0.5
-@export var grab_hand: Vector2 = Vector2(46.0, 10.0)
-@export var grab_lift: float = 96.0
+@export var grab_hand: Vector2 = Vector2(-98.0, 6.0)
+@export var grab_lift: float = 104.0
+## 매달려 버둥거리는 각 (도, 그림만).
+@export var grab_wriggle: float = 13.0
 @export_group("끈끈한 꿀 (STICKY)")
 ## 다 번진 지름 (px) · 밟은 동안 걷기 배율.
 @export var pool_px: PackedFloat32Array = PackedFloat32Array([420.0, 540.0, 580.0])
