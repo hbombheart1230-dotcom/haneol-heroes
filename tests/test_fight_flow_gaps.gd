@@ -19,6 +19,7 @@ class FakeMain extends Node:
 	var player: Player
 	var spawner: EnemySpawner
 	var run_config: RunConfig
+	var progress: RunProgress
 	var state := FakeState.new()
 
 	func is_choosing() -> bool:
@@ -203,3 +204,21 @@ func test_ally_hush_does_not_count_as_fleeing_the_finisher() -> void:
 		now += 1.0 / 60.0
 		bb.tick(1.0 / 60.0)
 	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
+
+
+## 영웅을 친 적이 같은 틀에 지워지면 맞은 기록이 오류로 끊기고, 그 한 대(쓰러뜨린 한 대까지)가 기록에서 빠졌다 (훑기에서 잡음).
+func test_hit_record_survives_a_striker_that_is_gone() -> void:
+	var m: FakeMain = auto_free(FakeMain.new())
+	add_child(m)
+	m.player = _player(m)
+	m.spawner = _spawner(m, m.player)
+	var e := m.spawner.spawn_at(SOLDIER, Vector2(40, 0))
+	m.player.hit_log.src = e
+	e.free()
+	var log := HitRecordLog.new()
+	log._main = m
+	m.add_child(log)
+	log._pending.append([5, 1])
+	log._flush()
+	assert_array(log._pending).is_empty()
+	assert_int(log.lines.size()).is_equal(1)

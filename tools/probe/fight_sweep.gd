@@ -4,8 +4,7 @@ extends SceneTree
 ##  windup·answer·floor·calls : 광폭 뒤 그 순간(예고 중 · 필살 답 창 · 디버프 바닥/끌기 · 부르기 줄)에 대장을 쓰러뜨림 → 승리까지 남는 것.
 ##  hero  : 필살 답 창(없으면 예고) 중에 영웅이 쓰러짐 → 결과 화면.
 ## 판 사이는 게임의 "다시 하기" 길 그대로라, 새 판 시작 때의 static 값을 첫 판과 견준다 ([sweep-static]).
-## env: HH_SWEEP_STAGES (_ 대신 . 로 나눈 전장 번호 0~11, 기본 모두), HH_SWEEP_MODE (normal·hard·hell), HH_SWEEP_AWAY=1 (다른 영웅으로, 함께 싸우기+아군 지원을 함께).
-## godot --headless --path . -s res://tools/probe/fight_sweep.gd
+## env: HH_SWEEP_STAGES (. 로 나눈 전장 번호 0~11, 기본 모두), HH_SWEEP_CASES (. 로 나눈 때 이름, 기본 모두), HH_SWEEP_MODE (normal·hard·hell), HH_SWEEP_AWAY=1 (다른 영웅으로, 함께 싸우기+아군 지원을 함께).
 
 const MAIN := "res://scenes/main.tscn"
 const STAGES := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo", "myeongnyang_1597", "noryang_1598",
@@ -33,13 +32,11 @@ func _initialize() -> void:
 
 func _say(ok: bool, what: String) -> void:
 	print(("[sweep] ok " if ok else "[sweep] BAD ") + what)
-	if not ok:
-		_bad += 1
+	_bad += 0 if ok else 1
 
 
 func _ticks(n: int) -> void:
-	for i in n:
-		await physics_frame
+	for i in n: await physics_frame
 
 
 func _run() -> void:
@@ -88,7 +85,8 @@ func _stage(id: String) -> void:
 	_settings(st)
 	change_scene_to_file(MAIN)
 	await _ticks(20)
-	for c in CASES:
+	var only := OS.get_environment("HH_SWEEP_CASES").split(".", false)
+	for c: String in (only if not only.is_empty() else PackedStringArray(CASES)):
 		await _case(id, c)
 		var m := current_scene
 		if m == null or m.state == null or m.state.is_playing():
@@ -198,6 +196,7 @@ func _walk(m: Node, b: Enemy, tag: String) -> void:
 	var gap := 0.0
 	var worst := 0.0
 	var why := ""
+	var shut := {}
 	var out := 0.0
 	var serial := -1
 	for t in 60 * 100:
@@ -216,15 +215,47 @@ func _walk(m: Node, b: Enemy, tag: String) -> void:
 		if a.windup_serial != serial or a.is_busy() or busy:
 			serial = a.windup_serial
 			gap = 0.0
+			shut.clear()
 		else:
 			gap += 1.0 / 60.0
+			var g := _gate(b)
+			shut[g] = int(shut.get(g, 0)) + 1
 			if gap > worst:
 				worst = gap
-				why = _why(b)
+				why = "%s | 닫힌 문(틱) %s, %.0f초째" % [_why(b), str(shut), t / 60.0]
 		var sp: EnemySpawner = m.spawner
 		out = maxf(out, WalkArea.clamp_point(sp.walk_area, b.global_position).distance_to(b.global_position))
 	_say(worst < 9.0, "%s: 공격 없는 가장 긴 틈 %.1f초 [%s]" % [tag, worst, why])
 	_say(out < 60.0, "%s: 걸을 곳 밖으로 나간 거리 %.0f" % [tag, out])
+
+
+## 지금 공격 시작을 막는 첫 문.
+func _gate(b: Enemy) -> String:
+	var a := b.attack
+	var p := MetaRef.valid(b.target) as Player
+	if b.is_frozen():
+		return "멈춤"
+	if a.hold_left > 0.0:
+		return "붙잡힘"
+	if a._cooldown > 0.0:
+		return "쉼"
+	if p == null or not (a._chained or b.global_position.distance_to(p.global_position) <= a.data.trigger_range + a._walkup()):
+		return "거리"
+	if a.start_check.is_valid() and not bool(a.start_check.call(b.global_position)):
+		return "화면밖·내닫기"
+	if TellUnderUi.banner_holding():
+		return "글 띠"
+	if SetPieceHush.holding():
+		return "아군 고요"
+	if not EnemyLeap.can_start(a.data):
+		return "뛰기 상한"
+	if BossBigBeat.active(b):
+		return "필살 %d" % BossBigBeat.of(b).state
+	if a.big_defer.is_valid() and bool(a.big_defer.call()):
+		return "미루기"
+	if not a.data.bypass_cap and EnemyAttack.active_windups + WindupReserve.slots() >= EnemyAttack.max_concurrent:
+		return "동시 상한"
+	return "없음"
 
 
 func _why(b: Enemy) -> String:
@@ -339,10 +370,8 @@ func _find_statics(dir: String) -> void:
 	var re := RegEx.create_from_string("(?m)^static var (\\w+)")
 	for f in DirAccess.get_files_at(dir):
 		if f.ends_with(".gd"):
-			for r in re.search_all(FileAccess.get_file_as_string(dir + "/" + f)):
-				_vars.append([dir + "/" + f, r.get_string(1)])
-	for d in DirAccess.get_directories_at(dir):
-		_find_statics(dir + "/" + d)
+			for r in re.search_all(FileAccess.get_file_as_string(dir + "/" + f)): _vars.append([dir + "/" + f, r.get_string(1)])
+	for d in DirAccess.get_directories_at(dir): _find_statics(dir + "/" + d)
 
 
 func _statics(tag: String) -> void:
