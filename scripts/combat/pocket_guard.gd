@@ -171,7 +171,8 @@ static func shot_ok(p: Vector2, e: Enemy) -> bool:
 ## 다치지 않는 몸짓·부르기 · 뛰어내림 (영웅 곁에 그림자가 보인다) · 화면 밖 동작이 의도된 적.
 static func free_offscreen(e: Enemy) -> bool:
 	var d := e.attack.data
-	return e.data == null or e.data.is_boss or e.data.offscreen_exempt or d.damage <= 0 or d.leap or d.land_behind
+	return e.data == null or e.data.is_boss or e.data.offscreen_exempt or d.damage <= 0 or d.leap or d.land_behind \
+		or (d.marks != null and d.radius <= 0.0)  # 제 몸은 안 치고 바닥 표시만 까는 수 (꽂힌 칼 터짐 등): 표시가 보인다
 
 
 ## a→b 선이 막는 원(반지름 × shot_cover_frac 안)을 지나지 않는지. 원이 없으면 true.

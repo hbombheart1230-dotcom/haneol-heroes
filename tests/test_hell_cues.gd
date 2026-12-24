@@ -123,7 +123,10 @@ func test_melee_does_not_start_off_the_screen() -> void:
 	e.attack._chained = true
 	assert_bool(e.attack.begin_windup(p.global_position + far, p)).is_false()
 	assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
-	assert_bool(e.attack._chained).is_true()  # 화면에 들어오면 이어서 친다
+	assert_bool(e.attack._chained).is_true()  # 바로 화면에 들어오면 이어서 친다
+	e.attack._since_strike = 5.0
+	assert_bool(e.attack.begin_windup(p.global_position + far, p)).is_false()
+	assert_bool(e.attack._chained).is_false()  # 오래 묵으면 버린다
 	assert_bool(e.attack.begin_windup(p.global_position + Vector2(100, 0), p)).is_true()
 
 
@@ -135,6 +138,11 @@ func test_who_may_still_start_off_the_screen() -> void:
 		d.set(k, true)
 		e.attack.data = d
 		assert_bool(PocketGuard.free_offscreen(e)).override_failure_message(k).is_true()
+	var marks_only := SOLDIER.attack.duplicate() as EnemyAttackData
+	marks_only.marks = BossMarkData.new()
+	marks_only.radius = 0.0
+	e.attack.data = marks_only
+	assert_bool(PocketGuard.free_offscreen(e)).is_true()
 	var call_only := SOLDIER.attack.duplicate() as EnemyAttackData
 	call_only.damage = 0
 	e.attack.data = call_only
@@ -145,17 +153,19 @@ func test_who_may_still_start_off_the_screen() -> void:
 func test_edge_mark_for_melee_only_when_it_reaches_the_hero() -> void:
 	var p: Node2D = auto_free(Node2D.new())
 	add_child(p)
-	p.global_position = Vector2(200, 200)
+	await get_tree().process_frame  # 앞 시험의 카메라가 빠진 뒤
+	var world := get_viewport().get_canvas_transform().affine_inverse()  # 화면 자리 → 전장 자리
+	p.global_position = world * Vector2(200, 200)
 	var cue: OffscreenShotCue = auto_free(OffscreenShotCue.new())
 	cue.player = p
 	add_child(cue)
 	cue.size = Vector2(720, 1280)
 	var e := _enemy(SOLDIER, 0)
-	e.global_position = Vector2(-300, 200)
+	e.global_position = world * Vector2(-300, 200)
 	e.attack.state = EnemyAttack.State.WINDUP
 	e.attack.target_point = p.global_position
 	assert_int(cue.marks().size()).is_equal(1)
-	e.attack.target_point = Vector2(-300, 200)
+	e.attack.target_point = e.global_position
 	assert_int(cue.marks().size()).is_equal(0)
 
 
@@ -179,6 +189,29 @@ func test_shadow_copy_raises_and_sounds_before_it_strikes() -> void:
 	assert_float(seen[45]).is_greater(seen[20])
 	assert_float(seen[59]).is_equal(0.0)  # 친 뒤
 	assert_int(hp - p.health.current).is_equal(SHADOW.mirror_copy.damage)
+
+
+## 잇달아 내달아도 하나하나 제 0.35초 전에 소리가 난다 (독립 검토: 앞 내닫기가 칠 때까지 뒤 것의 소리가 밀리던 것).
+func test_shadow_copy_cues_every_dash_in_time() -> void:
+	for gap: int in [12, 25]:
+		var p := _player()
+		var e := _enemy(SHADOW, 0)
+		e.target = p
+		var m := ShadowMirror.attach(e, SHADOW.mirror_copy)
+		m.set_physics_process(false)
+		m._physics_process(0.01)
+		var at: Array = []
+		for i in 80:
+			if i == 0 or i == gap:
+				m._on_dash_ended()
+			var was := m.cues
+			m._physics_process(0.01)
+			if m.cues > was:
+				at.append(i)
+		assert_int(at.size()).override_failure_message(str(at)).is_greater_equal(1)
+		assert_int(at[0]).is_between(14, 17)
+		if at.size() > 1:  # 첫 것에 맞아 쉬는 동안(hit_cooldown)이면 둘째는 안 다치니 소리도 없다
+			assert_int(at[1] - at[0]).is_equal(gap)
 
 
 func test_shadow_copy_is_quiet_when_the_hero_is_far_or_just_hit() -> void:
