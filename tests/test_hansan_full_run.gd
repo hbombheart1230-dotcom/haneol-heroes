@@ -49,7 +49,13 @@ func test_hansan_full_run_report() -> void:
 				var sim := RunSim.new(self)
 				sim.use_hazards = true
 				await sim.setup_run(st, s, [], true)
+				if OS.get_environment("HH_DIFF") != "":  # 난이도 (0 보통 · 1 어려움), 기본 보통
+					SkillGrowthData.mode = int(OS.get_environment("HH_DIFF"))
+				else:
+					SkillGrowthData.mode = 0
 				var r := sim.run_full(miss)
+				var sc: Dictionary = r.get("scar", {})
+				print("[scar] %s %s seed %d %s v3=%s every0=%s pick=%s diff=%d | %s boss %.1fs waves %.1fs picks %d merged %d top %d three %d first3 %d level %d | %s" % [stage, hero, s, "dodge" if miss == 0.0 else "sloppy", OS.get_environment("HH_V3"), OS.get_environment("HH_VFX_EVERY0"), OS.get_environment("HH_PICK"), SkillGrowthData.mode, "WIN" if r["won"] else "LOSE", r["boss_time"], r["wave_time"], int(sc.get("picks", -1)), int(sc.get("merged", -1)), int(sc.get("top", -1)), int(sc.get("three", -1)), int(sc.get("first3", -1)), int(sc.get("level", -1)), str(sc.get("per", ""))])
 				print(RunSim.growth_line("%s %s seed %d %s" % [stage, hero, s, "dodge" if miss == 0.0 else "sloppy"], r)
 					+ " | trio %.1fs | dmg %d | spawn widened %d stuck %d" % [r["mid_time"], RunSim.taken(r), sim.spawner.spawn_widened, sim.spawner.spawn_stuck])
 				sim.free_all()

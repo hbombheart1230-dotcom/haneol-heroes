@@ -179,6 +179,7 @@ func run_full(miss: float = 0.0) -> Dictionary:
 	out["died_in"] = _wave_key() if player.is_dead() else ""
 	out["level"] = growth.progress.level if growth else 1
 	out["picks"] = growth.picks.duplicate() if growth else []
+	out["scar"] = growth.summary() if growth else {}
 	out["max_hp"] = player.health.max
 	out["disabled"] = _dis_t / maxf(_alive_t, 0.01)
 	out["starts_per_s"] = _starts / maxf(_alive_t, 0.01)
