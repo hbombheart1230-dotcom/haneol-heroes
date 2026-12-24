@@ -13,7 +13,7 @@ var _hero := 0.0
 
 
 ## at0 = 접힌 선 위 영웅 자리까지의 거리 (선 가운데에서, px).
-## band = 맞는 띠의 반폭: 줄기와 그 끝에 뭉친 먹까지 여기를 넘지 않는다 (방울만 옅게 넘는다).
+## band = 맞는 띠의 반폭: 줄기와 그 끝에 뭉친 먹까지 여기를 넘지 않는다 (방울만 25px 안에서 옅어지며 넘는다).
 static func play(parent: Node2D, dir: Vector2, length: float, hero: float, band: float) -> PaperBurst:
 	var n := PaperBurst.new()
 	n._dir = dir

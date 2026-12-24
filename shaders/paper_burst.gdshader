@@ -49,7 +49,7 @@ vec2 jet(float id, vec2 p, float side) {
 		float q = rnd(id * 3.0 + float(i) * 7.0 + side * 11.0);
 		float r = mix(2.0, 11.0, q * q) * power;
 		vec2 d = vec2(x - (rnd(q * 91.0 + id) - 0.5) * 46.0 * go, p.y - head * (1.08 + 0.22 * float(i) + 0.2 * q));
-		body = max(body, sm(r, r * 0.6, length(d * vec2(1.0, 0.5))));
+		body = max(body, sm(r, r * 0.6, length(d * vec2(1.0, 0.5))) * sm(reach_px + 25.0, reach_px, p.y));  // 띠를 넘는 방울은 곧 옅어진다
 	}
 	return vec2(body * sm(half_px, half_px - 18.0, p.y), wash);  // 네모 끝에서 잘려 보이지 않게
 }

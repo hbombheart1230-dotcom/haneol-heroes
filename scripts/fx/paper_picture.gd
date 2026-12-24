@@ -57,6 +57,7 @@ func read(arena: Arena) -> void:
 		for g in arena.hazards.get_children():
 			if g is GrassHide:
 				_read_grass(g)
+	thin()
 
 
 ## 칸이 띠에 걸치는 넓이 (어림: 칸을 6×6으로 훑음).
@@ -69,10 +70,22 @@ func overlap(box: Rect2) -> float:
 	return box.get_area() * n / 36.0
 
 
+## 풀잎이 BLADES보다 많으면 고르게 솎는다 (앞 덩이부터 채우면 종이 한쪽에만 풀이 난다).
+func thin() -> void:
+	var all: int = blades[0].size() + blades[1].size()
+	if all <= BLADES:
+		return
+	for side in 2:
+		var was: Array = blades[side]
+		var keep := floori(float(was.size()) * BLADES / all)
+		var out: Array = []
+		for i in keep:
+			out.append(was[floori(float(i) * was.size() / keep)])
+		blades[side] = out
+
+
 func _read_grass(g: GrassHide) -> void:
 	for b: Array in g.blades():
-		if blades[0].size() + blades[1].size() >= BLADES:
-			return
 		var a := spot(b[0])
 		var e := spot(b[1])
 		if a.z > 0.98 or a.y < 0.01 or a.y > 0.99:

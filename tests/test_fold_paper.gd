@@ -107,19 +107,55 @@ func test_floor_lands_on_the_paper_where_it_stands() -> void:
 	assert_float(pic.overlap(Rect2(0, 400, 80, 80))).is_equal(0.0)
 
 
-## 먹 줄기와 그 끝에 뭉친 먹은 맞는 띠(반폭)를 넘지 않는다: 안전한 자리에 그림이 닿으면 맞은 것으로 보인다. 셰이더와 같은 식을 셈해 본다.
+## 먹 줄기와 그 끝에 뭉친 먹은 맞는 띠(반폭)를 넘지 않는다: 안전한 자리에 그림이 닿으면 맞은 것으로 보인다.
+## 셰이더와 같은 식을 여기서 셈하고, 식이 바뀌면 떨어지게 셰이더의 그 줄들을 함께 묶는다.
 func test_ink_stays_in_the_band() -> void:
 	var code := FileAccess.get_file_as_string("res://shaders/paper_burst.gdshader")
-	assert_str(code).contains("float fat = mix(4.0, 21.0, big * big) * power * 1.25;")
-	assert_str(code).contains("reach = min(reach, reach_px - fat / 0.72);")
-	assert_str(code).contains("float ball = fat * (0.6 + 0.4 * tear);")
-	assert_bool(code.contains("pow(id") or code.contains("pow(p.x")).is_false()  # 음수의 pow는 폰에서 NaN
+	for line: String in ["float power = mix(0.40, 1.0, exp(-off * off));", "float fat = mix(4.0, 21.0, big * big) * power * 1.25;",
+			"float reach = max(reach_px * power * (0.42 + 0.70 * big * sqrt(big)) - fat / 0.72, 8.0);", "reach = min(reach, reach_px - fat / 0.72);",
+			"float head = reach * go;", "float ball = fat * (0.6 + 0.4 * tear);", "length(vec2(x, (p.y - head) * 0.72))", "* sm(reach_px + 25.0, reach_px, p.y));"]:
+		assert_str(code).contains(line)
+	for bad: String in ["pow(id", "pow(p.x", "pow(away", "pow(off"]:  # 음수의 pow는 폰에서 NaN
+		assert_bool(code.contains(bad)).override_failure_message(bad).is_false()
 	var f := _paper()
 	add_child(f)
 	f.set_process(false)
 	f.fold()
 	var b := f.find_children("*", "PaperBurst", true, false)[0] as PaperBurst
-	assert_float((b.material as ShaderMaterial).get_shader_parameter("reach_px")).is_equal(f.half)
+	var band := float((b.material as ShaderMaterial).get_shader_parameter("reach_px"))
+	assert_float(band).is_equal(f.half)
+	for i in 21:
+		for j in 13:
+			var big := i / 20.0
+			var power := lerpf(0.4, 1.0, j / 12.0)
+			var fat := lerpf(4.0, 21.0, big * big) * power * 1.25
+			var reach := minf(maxf(band * power * (0.42 + 0.7 * big * sqrt(big)) - fat / 0.72, 8.0), band - fat / 0.72)
+			assert_float(reach).is_greater(0.0)
+			assert_float(reach + fat / 0.72).is_less_equal(band + 0.001)
+
+
+## 풀잎이 많아도 띠 전체에 고르게 비치고, 숨긴 구역의 소품은 비치지 않는다.
+func test_grass_is_thinned_evenly_and_hidden_props_stay_hidden() -> void:
+	var pic := PaperPicture.new(Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN, 1000.0, 110.0)
+	for i in 300:
+		pic.blades[i % 2].append([i / 300.0, 0.5, i / 300.0, 0.2, Color.WHITE])
+	pic.thin()
+	assert_int(pic.blades[0].size() + pic.blades[1].size()).is_between(PaperPicture.BLADES - 2, PaperPicture.BLADES)
+	for side in 2:
+		assert_float(pic.blades[side][0][0]).is_less(0.05)
+		assert_float(pic.blades[side][-1][0]).is_greater(0.95)
+	var arena: Arena = auto_free(Arena.new())
+	add_child(arena)
+	var mark := ZoneLandmarkData.new()
+	mark.texture = PlaceholderTexture2D.new()
+	(mark.texture as PlaceholderTexture2D).size = Vector2(200, 200)
+	mark.height = 200.0
+	arena.landmarks.setup([mark] as Array[ZoneLandmarkData])
+	pic.read(arena)
+	assert_int(pic.pictures.size()).is_equal(1)
+	arena.landmarks.visible = false
+	pic.read(arena)
+	assert_int(pic.pictures.size()).is_equal(0)
 
 
 ## 종이가 읽는 바닥은 띠가 놓인 자리다 (판 한가운데가 아니라).
