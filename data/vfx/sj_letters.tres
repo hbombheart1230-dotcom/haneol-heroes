@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="SjLetterData" format=3]
+
+; 세종의 붓 글자 (28): 기본 공격과 정음진이 함께 쓴다.
+[ext_resource type="Script" path="res://scripts/data/sj_letter_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
