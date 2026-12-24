@@ -69,6 +69,17 @@ func note(event: InputEvent, time: float, state: String, check: Dictionary) -> v
 		row[5] = g.position.y
 	else:
 		return
+	_push(row)
+
+
+## 톡으로 적을 골랐다 (TapTarget, 그 뗌 줄 바로 앞): ev p, 손가락 -1 (튕김 의심 찾기가 읽지 않게), 상태 = 새적/같은적, 판정 = 적 id,
+## dist = 앞 탭에서 옮긴 px, need = 등급. 우연히 고른 것 세기: tools/perf/tap_pick_count.py.
+func note_pick(at: Vector2, time: float, what: Dictionary) -> void:
+	_push([time * 1000.0, 0.0, "p", -1, at.x, at.y, "같은적" if what.get("same", false) else "새적", what.get("id", ""),
+		what.get("moved", 0.0), 0.0, float(what.get("rank", 0)), 0.0, ""])
+
+
+func _push(row: Array) -> void:
 	if rows.size() < MAX_ROWS:
 		rows.append(row)
 	else:

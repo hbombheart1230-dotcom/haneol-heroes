@@ -13,6 +13,8 @@ var _lift := Vector2.INF
 var _lift_at := -INF
 var _found: Enemy
 var _down := Vector2.ZERO
+## 마지막 톡이 고른 것 (손가락 기록용, 고르지 않았으면 빈 것): {id, rank, same = 이미 겨누던 적, moved = 앞 탭에서 옮긴 px}.
+var note := {}
 
 
 ## 손가락이 닿은 순간. raw = 화면 px, unit = 손가락 단위(TouchUnit).
@@ -41,11 +43,14 @@ func moved(at_px: Vector2, time: float) -> bool:
 func tapped(p: Player, time: float) -> Enemy:
 	var e := _found if is_instance_valid(_found) else null
 	_found = null
+	note = {}
 	if e:
 		var k := AimKeep.of(p)
 		if k == null or not AimKeep.seen(e, p.global_position, AimKeep.view_of(p, p.hero.attack)):
 			e = null
 		else:
+			note = {"id": String(e.data.id), "rank": AimKeep.rank(e), "same": is_same(k.struck, e),
+				"moved": _down.distance_to(_taps[-1][0]) if not _taps.is_empty() else 0.0}
 			k.pick(e)
 			_taps.clear()  # 고른 뒤엔 그 자리만 앞 자리 (다른 적으로 바로 또 옮길 수 있게)
 	_taps.append([_down, time])
