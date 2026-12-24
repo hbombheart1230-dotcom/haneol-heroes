@@ -185,10 +185,13 @@ func _tick_lean(delta: float) -> void:
 		return
 	var u := clampf(_t / maxf(_time, 0.001), 0.0, 1.0)
 	var k := sin(PI * (pow(u, 0.55) if _style != HeroBlow.Style.PLAIN else u))  # 적장 타는 휙 나갔다 천천히 돌아온다
+	var held := player.hinder.wriggle if player.hinder and player.hinder.active() else 0.0
+	if held > 0.0:  # 손에 매달림: 0.12초에 다 들려 그대로, 몸은 버둥거린다
+		k = smoothstep(0.0, 0.12, _t)
 	if v.has_method(&"pose_body") and (_drag or _style != HeroBlow.Style.PLAIN or _posed):
 		_body(v, k)
 	else:
-		v.rotation = _sign * deg_to_rad(_deg) * k
+		v.rotation = _sign * deg_to_rad(_deg) * k + deg_to_rad(held) * sin(_t * 25.0)
 	var kick := _kick_px * k
 	v.position += kick - _kick  # 더하고 빼기 (몸 움직임·구역 넘기가 같은 자리를 써도 틀어지지 않게, BodyMotion과 같은 방식)
 	_kick = kick

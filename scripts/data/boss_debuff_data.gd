@@ -69,8 +69,10 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export_group("붙잡아 던짐 (GRAB)")
 ## 들고 있는 시간(초, seconds에 든다) · 대장 발에서 손까지 (px) · 들린 높이 (px, 그림만).
 @export var grab_time: float = 0.5
-@export var grab_hand: Vector2 = Vector2(46.0, 10.0)
-@export var grab_lift: float = 96.0
+@export var grab_hand: Vector2 = Vector2(-108.0, 6.0)
+@export var grab_lift: float = 72.0
+## 매달려 버둥거리는 각 (도, 그림만).
+@export var grab_wriggle: float = 13.0
 @export_group("끈끈한 꿀 (STICKY)")
 ## 다 번진 지름 (px) · 밟은 동안 걷기 배율.
 @export var pool_px: PackedFloat32Array = PackedFloat32Array([420.0, 540.0, 580.0])
@@ -125,6 +127,11 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var press_shape: Vector2 = Vector2(0.2, 0.3)
 @export var spring_shape: Vector2 = Vector2(0.1, 0.17)
 @export var bump_px: float = 74.0
+## 배가 영웅에게 닿을 때까지 들이받는 가장 먼 거리(px) · 배 가운데 높이 (몸 그림 가운데 높이의 몫) · 배 부푼 정도 (꽉 눌렸을 때, 치는 순간) · 닿은 곳 김이 남는 초.
+@export var bump_max: float = 330.0
+@export var belly_high: float = 0.8
+@export var belly: Vector2 = Vector2(1.3, 1.9)
+@export var steam_time: float = 0.42
 @export var spring_time: float = 0.8
 @export var dust_time: float = 0.55
 @export_group("독풀 (GRASS)")
@@ -155,6 +162,10 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 ## 0보다 크면 바람 대신 내닫기로 헤친다 (화약 연기): 내달은 뒤 dash_clear_time초 동안 이만큼 넓어진다 (px).
 @export var dash_clear_px: float = 0.0
 @export var dash_clear_time: float = 0.9
+## 화약 터짐: 이 그림이 대장에게서 겨눈 쪽 burst_px 앞에 burst_r 크기로 터지고, 연기가 거기서 화면 끝까지 퍼진다 (없으면 화면 가장자리부터).
+@export var burst: FlowBurstData
+@export var burst_px: float = 80.0
+@export var burst_r: float = 150.0
 ## 연기를 그리는 해상도 몫 (1 = 온 해상도, 0.5 = 반: 작은 화면에 그려 늘린다, 폰에서 무거울 때).
 @export_range(0.25, 1.0) var smoke_res: float = 1.0
 
