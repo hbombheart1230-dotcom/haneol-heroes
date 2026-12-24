@@ -16,6 +16,8 @@ extends Resource
 @export var bow: float = 0.55
 @export var depth: float = 0.62
 @export var edge_px: float = 6.0
+## 안쪽 붓결 채움 더하기 (+ = 무거운 도끼, 0 = 날렵한 낫).
+@export var cover: float = 0.0
 @export_group("튀는 조각 (풀잎·눈·얼음)")
 @export var leaves: int = 5
 @export var leaf_px: float = 13.0

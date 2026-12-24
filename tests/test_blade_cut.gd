@@ -89,3 +89,22 @@ func test_wing_cuts_face_outward() -> void:
 		var fx := BladeCutFx.play(world, c, Vector2(side * 200.0, 0), Vector2(side * 200.0, 460), 240.0, Vector2(side, 0))
 		fx.set_process(false)
 		assert_float(absf(fx.to_global(fx.at(0.5, 0.0)).x)).is_greater(300.0)
+
+
+## 갈다합 도끼: 내려베기와 이어 치는 가로 타 둘 다 벤 자국, 다음 예고(이어치기 틈) 언저리에서 다 마른다. 붓 그림은 안 나온다.
+func test_galdahap_axe_cuts_dry_before_the_next_tell() -> void:
+	var e: EnemyData = load("res://data/enemies/jurchen_chieftain.tres")
+	var s: BossElementSet = load("res://data/vfx/element/galdahap_snow.tres")
+	var n := 0
+	for p: EnemyAttackData in e.patterns:
+		if p.move_name != "도끼 휘두르기":
+			continue
+		var x := p
+		while x and x.move_name == "도끼 휘두르기":
+			var c := s.cut_for(x.move_name, x)
+			assert_object(c).is_not_null()
+			if x.follow_up:
+				assert_float(c.draw + c.hold + c.dry).is_less_equal(x.follow_gap + 0.1)
+			n += 1
+			x = x.follow_up
+	assert_int(n).is_greater_equal(2)

@@ -66,7 +66,7 @@ func _dress(d: BladeCutData, parent: Node, at_pos: Vector2, turn: float) -> void
 	m.set_shader_parameter("len", _len)
 	m.set_shader_parameter("band_w", _w)
 	m.set_shader_parameter("draw_t", d.draw)
-	for k: String in ["depth", "edge_px", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
+	for k: String in ["depth", "edge_px", "cover", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
 		m.set_shader_parameter(k, d.get(k))
 	material = m
 	z_as_relative = false
