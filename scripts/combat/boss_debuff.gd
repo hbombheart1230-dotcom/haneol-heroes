@@ -137,7 +137,27 @@ static func defers(e: Enemy) -> bool:
 			if d.debuff == null and AttackSwap.to(a, d):
 				break
 		return true
+	if too_near(e, a.data):  # 멀 때 고른 사슬을 걸어와 코앞에서 던지면 대장 몸이 영웅과 사슬을 가린다 → 다른 수로
+		return _swap_near(e, a)
 	return (a.data.debuff != null or BigHit.is_big(a.data)) and quiet(e)
+
+
+## 이 거리에서 쓸 수 있는 디버프 아닌 수로 바꾼다. 바꿨으면 true = 이 틱은 쉬고 다음 틱에 모든 문을 새 수로 다시 지난다.
+## 모두 바로 전과 같은 종류면 그래도 하나를 쓴다 (서서 멈추지 않게). 잠긴 수(필살 등)는 그대로 둔다 (false).
+static func _swap_near(e: Enemy, a: EnemyAttack) -> bool:
+	var dist := e.global_position.distance_to((MetaRef.valid(e.target) as Node2D).global_position)
+	var fits := a.patterns.filter(func(d: EnemyAttackData) -> bool: return d.debuff == null and dist >= d.min_range)
+	for d: EnemyAttackData in fits:
+		if AttackSwap.to(a, d):
+			return true
+	return not fits.is_empty() and AttackSwap.basic(a, fits[0])
+
+
+## 사슬(TETHER)을 던지기엔 너무 가까운가 (EnemyAttackData.min_range — 고를 때만 보던 거리를 던지는 순간에도).
+static func too_near(e: Enemy, d: EnemyAttackData) -> bool:
+	var p := MetaRef.valid(e.target) as Node2D
+	return d.debuff != null and d.debuff.kind == BossDebuffData.Kind.TETHER and d.min_range > 0.0 and p != null \
+			and e.global_position.distance_to(p.global_position) < d.min_range
 
 
 ## 지금 예고가 디버프에 이어진 겹치는 수라 바닥 예고를 숨기지 않나 (EnemyArt).
@@ -213,6 +233,7 @@ static func land(e: Enemy, d: EnemyAttackData, p: Player) -> bool:
 	say(e, b, secs)
 	hold_boss(e, secs - BossDebuffData.at(b.overlap, e.difficulty_mode))
 	run.call(&"start", e, b, p, secs)
+	DashCue.attach(e, p, run)  # 내닫기로 푸는 것이면 화살촉
 	return true
 
 
