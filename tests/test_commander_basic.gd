@@ -40,9 +40,9 @@ func _solo(d: EnemyAttackData) -> EnemyAttackData:
 	return c
 
 
-## 표에는 시마즈·오시와케만 (12-23), 다른 대장·정예·중장은 기술만.
-func test_only_shimazu_and_oshiwake() -> void:
-	assert_array(CommanderBasic.table().rows.keys()).is_equal([&"noryang_shimazu", &"silla_relief_chief"])
+## 표에는 시마즈·오시와케 (12-23)·이만주 (12-24)만, 다른 대장·정예·중장은 기술만.
+func test_only_the_listed_commanders() -> void:
+	assert_array(CommanderBasic.table().rows.keys()).is_equal([&"noryang_shimazu", &"silla_relief_chief", &"four_garrisons_chief"])
 	assert_object(_boss().attack.basic).is_not_null()
 	var o: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
 	o.data = load("res://data/enemies/waegun_soldier.tres")
@@ -88,13 +88,14 @@ func test_switch_off_by_data() -> void:
 
 ## 걸어서 피할 여유가 3장 띠 (.10~.25초) 안, 큰 한 방 문턱 아래 (숨죽임을 안 부름).
 func test_walkable_and_small() -> void:
-	var d := _row()
-	for s in d.swings:
-		assert_float(CommanderBasicData.walk_margin(s, 393.0, d.react)).is_between(0.10, 0.25)
-		assert_float(CommanderBasicData.walk_margin(s, SLOWEST, d.react)).is_between(0.10, 0.25)
-		assert_bool(BigHit.is_big(s)).is_false()
-	for lv in 3:
-		assert_int(d.damage_at(lv)).is_less(20)
+	for id: StringName in [&"noryang_shimazu", &"four_garrisons_chief"]:
+		var d := CommanderBasic.table().row(id)
+		for s in d.swings:
+			assert_float(CommanderBasicData.walk_margin(s, 393.0, d.react)).is_between(0.10, 0.25)
+			assert_float(CommanderBasicData.walk_margin(s, SLOWEST, d.react)).is_between(0.10, 0.25)
+			assert_bool(BigHit.is_big(s)).is_false()
+		for lv in 3:
+			assert_int(d.damage_at(lv)).is_less(20)
 
 
 ## 기술 → 칼질 하나 → 기술. 칼질은 '바로 전 종류'를 덮지 않는다 (칼 베기가 이어서 나올 수 있게).
