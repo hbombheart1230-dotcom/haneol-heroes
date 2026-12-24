@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 죽림공 대숲 낫질의 잘리는 대 (30, BambooReapFx): 예고 때 서고, 낫날이 지나는 차례대로 베이고, 한 박자 늦게 넘어가고, 다음 공격 전에 비운다.
+## 죽림공 대숲 낫질의 잘리는 대 (30, BambooReapFx): 예고 때 서고, 낫날이 지나는 차례대로 베이고, 한 박자 늦게 넘어가고, 윗동은 뒤 굳음 안에 비운다 (낮은 밑동과 잎은 조금 더 남는다).
 
 const CUT := "res://data/vfx/flow/jungnim_reap_cut.tres"
 const R := 240.0
@@ -47,7 +47,7 @@ func test_each_stem_is_cut_when_the_blade_gets_there() -> void:
 
 
 ## 한 박자가 있고, 마지막 대까지 치고 나서 0.9초 (이 기술의 뒤 굳음) 안에 눕고 옅어진다.
-func test_the_beat_comes_late_but_clears_before_the_next_move() -> void:
+func test_the_beat_comes_late_but_the_tops_clear_in_the_recovery() -> void:
 	var c := _cut()
 	var g := c.grove
 	assert_float(g.beat).is_between(0.1, 0.2)
@@ -77,12 +77,71 @@ func test_leaves_when_the_windup_is_gone_or_done() -> void:
 	assert_bool(m.is_queued_for_deletion()).is_true()
 
 
+## 무대에서 자료를 따라가면 대숲까지 닿아 셰이더가 미리 데워진다.
 func test_warmed_up_with_the_stage() -> void:
-	assert_object(FxWarmup.flow_shader(_cut().grove)).is_same(BambooReapFx.SHADER)
+	var found := FxWarmup.collect([load("res://data/stages/chochungdo2_garden.tres")])
+	assert_array(found["flow"]).contains([BambooReapFx.SHADER])
 
 
-## 대가 선 예고에는 몸 둘레를 도는 잎 장식이 없다 (붉은 원이 묻히지 않게). 끊긴 뒤에는 없는 것으로 센다.
-func test_standing_only_while_the_windup_is_held() -> void:
-	var who: Node2D = auto_free(Node2D.new())
-	assert_bool(is_instance_valid(MetaRef.live(who, BambooReapFx.META))).is_false()
-	assert_str(FileAccess.get_file_as_string("res://scripts/fx/boss_element_fx.gd")).contains("if BambooReapFx.standing(e) or")
+func _mantis(world: Node2D) -> Enemy:
+	var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	e.data = load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData
+	world.add_child(e)
+	e.set_physics_process(false)
+	e.set_process(false)
+	for p: EnemyAttackData in e.data.patterns:
+		for x: EnemyAttackData in [p, p.follow_up, p.follow_up.follow_up if p.follow_up else null]:
+			if x and x.move_name == "대숲 낫질" and x.kind == EnemyAttackData.Kind.CONE:
+				e.attack.data = x
+	return e
+
+
+func _windup(e: Enemy, serial: int) -> BambooReapFx:
+	e.attack.windup_serial = serial
+	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack.aim_dir = Vector2.DOWN
+	BossElementFx.windup(e)
+	var n := MetaRef.live(e, BambooReapFx.META) as BambooReapFx
+	if n:
+		n.set_process(false)
+	return n
+
+
+## 진짜 대장으로: 예고에 서고, 끊기면 도로 들어가고, 치면 베이고, 대장이 없어지면 함께 치운다.
+func test_real_boss_stands_cuts_and_clears() -> void:
+	var was := Feedback.instance
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	add_child(fb)
+	Feedback.instance = fb
+	var world: Node2D = auto_free(Node2D.new())
+	add_child(world)
+	var e := _mantis(world)
+	assert_int(e.attack.data.kind).is_equal(EnemyAttackData.Kind.CONE)
+	assert_str(e.attack.data.move_name).is_equal("대숲 낫질")
+	var n := _windup(e, 5)
+	assert_object(n).is_not_null()
+	assert_bool(BambooReapFx.standing(e)).is_true()
+	e.attack.state = EnemyAttack.State.READY  # 끊김
+	assert_bool(BambooReapFx.standing(e)).is_false()
+	n._process(0.01)
+	n._process(BambooReapFx.WITHER + 0.01)
+	assert_bool(n.is_queued_for_deletion()).is_true()
+	var m := _windup(e, 6)
+	assert_object(m).is_not_same(n)
+	assert_bool(BladeCutFx.strike(e, e.attack.data)).is_true()
+	assert_float(m._hit).is_equal(0.0)
+	e.attack.state = EnemyAttack.State.RECOVER
+	m._process(0.3)
+	assert_bool(m.is_queued_for_deletion()).is_false()
+	var k := _windup(e, 7)
+	e.attack.state = EnemyAttack.State.RECOVER  # 낫 말고 다른 그림이 대신 친 때
+	k._process(0.01)
+	assert_float(k._gone).is_greater_equal(0.0)
+	var l := _windup(e, 8)
+	e.free()
+	l._process(0.01)
+	l._process(BambooReapFx.WITHER + 0.01)
+	assert_bool(l.is_queued_for_deletion()).is_true()
+	Feedback.instance = was

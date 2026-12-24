@@ -132,10 +132,10 @@ func _process(delta: float) -> void:
 	_step()
 
 
-## 아직 이 예고 중인가 (끊기거나 새 예고면 베이지 않고 도로 들어간다).
+## 아직 이 예고 중인가 (끊기거나, 새 예고거나, 이 낫 말고 다른 그림이 대신 쳤으면 베이지 않고 도로 들어간다. 치는 순간은 cut이 먼저 온다).
 func _held() -> bool:
 	var e := _who.get_ref() as Enemy if _who else null
-	return e != null and e.attack != null and e.attack.windup_serial == _serial and e.attack.state != EnemyAttack.State.READY
+	return e != null and e.attack != null and e.attack.windup_serial == _serial and e.attack.state == EnemyAttack.State.WINDUP
 
 
 func _step() -> void:
@@ -168,6 +168,10 @@ func _draw() -> void:
 	for i in feet.size():
 		for k in LOOSE:
 			_quad(feet[i], Color(talls[i] / 256.0, VfxRng.f(), VfxRng.f(), Part.LOOSE_LEAF / 8.0), leaf)
+	var box := Rect2(Vector2.ZERO, Vector2.ZERO)  # 꼭짓점은 모두 밑동이라, 키와 넘어가는 길이만큼 넓혀 둔다 (밑동이 화면 밖이어도 윗동은 보이게)
+	for f in feet:
+		box = box.expand(f)
+	RenderingServer.canvas_item_set_custom_rect(get_canvas_item(), true, box.grow(data.tall.y + 60.0))
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _idx, _pts, _cols, _uvs)
 
 
