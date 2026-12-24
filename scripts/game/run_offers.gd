@@ -9,7 +9,11 @@ static func on_enemy_killed(m: Node, e: Enemy) -> void:
 	m.state.add_kill()
 	if e.data and e.data.is_boss:
 		m.state.boss_retreated = e.data.defeat_retreat
-		BossStaging.finish(e, func() -> void: HeroVictory.play(m, m.player, FoeHunt.after_boss(m)))  # 처치 연출 → 영웅 승리 동작 → 승리
+		var hunt := FoeHuntRun.of(m) if FoeHunt.on() else null
+		if hunt:  # 적장 사냥: 칸의 적장이 모두 쓰러져야 끝난다 (대장이 둘일 수 있다)
+			hunt.commander_down(e)
+		else:
+			BossStaging.finish(e, func() -> void: HeroVictory.play(m, m.player, m.state.boss_defeated))  # 처치 연출 → 영웅 승리 동작 → 승리
 	if e.data == null or not m.state.is_playing():
 		return
 	var in_boss := BossNoCards.fighting(m)  # 대장 싸움 중엔 창을 안 연다 (12-23)
