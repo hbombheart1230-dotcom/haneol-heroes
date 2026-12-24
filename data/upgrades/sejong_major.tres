@@ -1,32 +1,75 @@
 [gd_resource type="Resource" script_class="UpgradePool" format=3]
 
+; 큰 변형 여덟 (패 v4, 12-24): 기술마다 둘 중 하나 (form_of). 새 그림 없이 그 기술의 획·별·바늘을 한 번 더.
 [ext_resource type="Script" path="res://scripts/run/upgrade_pool.gd" id="1_pool"]
 [ext_resource type="Script" path="res://scripts/run/upgrade_def.gd" id="2_up"]
 [ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="3_mod"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/major_double.png" id="icon_major_double"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/glyph_burst.png" id="icon_glyph_burst"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/jeong_long.png" id="icon_jeong_long"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/orbit_stars.png" id="icon_orbit_stars"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/major_shower.png" id="icon_major_shower"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/major_big_dipper.png" id="icon_major_big_dipper"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/jeong_quick.png" id="icon_jeong_quick"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/major_stopped.png" id="icon_major_stopped"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/sundial_long.png" id="icon_sundial_long"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/major_double.png" id="icon_major_double"]
 
-[sub_resource type="Resource" id="Mod_major_double_0"]
+[sub_resource type="Resource" id="Mod_glyph_burst_0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"outer_radius"
+property = &"burst_glyphs"
 op = 0
-value = 190.0
+value = 28.0
 
-[sub_resource type="Resource" id="Up_major_double"]
+[sub_resource type="Resource" id="Up_glyph_burst"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
-id = &"major_double"
-title = "정음진 · 두 겹 고리"
-description = "바깥에 글자 고리가 하나 더\n반대로 돈다"
-icon = ExtResource("icon_major_double")
+id = &"glyph_burst"
+title = "정음진 · 스물여덟 자"
+description = "글자 고리가 끝날 때\n스물여덟 자가 사방으로 날아간다"
+icon = ExtResource("icon_glyph_burst")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 1
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_double_0")])
-branch = &"letter"
+form_of = &"tap"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_glyph_burst_0")])
+
+[sub_resource type="Resource" id="Mod_jeong_echo_0"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"echo_hits"
+op = 0
+value = 1.0
+
+[sub_resource type="Resource" id="Up_jeong_echo"]
+script = ExtResource("2_up")
+id = &"jeong_echo"
+title = "정음진 · 되울림"
+description = "글자에 맞은 자리에 획이 한 번 더 그어져\n작게 치고 졸병을 밀어낸다"
+icon = ExtResource("icon_jeong_long")
+color = Color(0.86, 0.68, 0.32, 1)
+max_stacks = 1
+weight = 1.0
+form_of = &"tap"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_echo_0")])
+
+[sub_resource type="Resource" id="Mod_orbit_stars_0"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"orbit_stars"
+op = 0
+value = 3.0
+
+[sub_resource type="Resource" id="Up_orbit_stars"]
+script = ExtResource("2_up")
+id = &"orbit_stars"
+title = "유성 · 떠도는 별"
+description = "유성이 떨어지면 작은 별 셋이\n4초간 둘레를 돌며 적을 친다"
+icon = ExtResource("icon_orbit_stars")
+color = Color(0.3, 0.45, 0.8, 1)
+max_stacks = 1
+weight = 1.0
+form_of = &"dash"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_orbit_stars_0")])
 
 [sub_resource type="Resource" id="Mod_major_shower_0"]
 script = ExtResource("3_mod")
@@ -37,7 +80,6 @@ value = 4.0
 
 [sub_resource type="Resource" id="Up_major_shower"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
 id = &"major_shower"
 title = "유성 · 유성우"
 description = "주변에 작은 별 넷이 더 떨어진다"
@@ -45,8 +87,8 @@ icon = ExtResource("icon_major_shower")
 color = Color(0.3, 0.45, 0.8, 1)
 max_stacks = 1
 weight = 1.0
+form_of = &"dash"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_shower_0")])
-branch = &"star"
 
 [sub_resource type="Resource" id="Mod_major_big_dipper_0"]
 script = ExtResource("3_mod")
@@ -57,7 +99,6 @@ value = 70.0
 
 [sub_resource type="Resource" id="Up_major_big_dipper"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
 id = &"major_big_dipper"
 title = "성좌진 · 북두칠성"
 description = "별마다 터진다"
@@ -65,8 +106,27 @@ icon = ExtResource("icon_major_big_dipper")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 1
 weight = 1.0
+form_of = &"charge"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_big_dipper_0")])
-branch = &"star"
+
+[sub_resource type="Resource" id="Mod_star_redraw_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"redraws"
+op = 0
+value = 1.0
+
+[sub_resource type="Resource" id="Up_star_redraw"]
+script = ExtResource("2_up")
+id = &"star_redraw"
+title = "성좌진 · 거듭 별자리"
+description = "별자리를 처음부터 한 번 더 긋는다"
+icon = ExtResource("icon_jeong_quick")
+color = Color(0.86, 0.68, 0.32, 1)
+max_stacks = 1
+weight = 1.0
+form_of = &"charge"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_redraw_0")])
 
 [sub_resource type="Resource" id="Mod_major_stopped_0"]
 script = ExtResource("3_mod")
@@ -77,7 +137,6 @@ value = 0.8
 
 [sub_resource type="Resource" id="Up_major_stopped"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
 id = &"major_stopped"
 title = "해시계 · 멈춘 시간"
 description = "느려진 적이 잠시 완전히 멈춘다"
@@ -85,9 +144,47 @@ icon = ExtResource("icon_major_stopped")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 1
 weight = 1.0
+form_of = &"counter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_stopped_0")])
-branch = &"letter"
+
+[sub_resource type="Resource" id="Mod_sundial_again_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"more_sweeps"
+op = 0
+value = 1.0
+
+[sub_resource type="Resource" id="Up_sundial_again"]
+script = ExtResource("2_up")
+id = &"sundial_again"
+title = "해시계 · 거듭 쓸기"
+description = "바늘이 한 바퀴 더 돌며\n모두 다시 친다"
+icon = ExtResource("icon_sundial_long")
+color = Color(0.72, 0.15, 0.12, 1)
+max_stacks = 1
+weight = 1.0
+form_of = &"counter"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_again_0")])
+
+[sub_resource type="Resource" id="Mod_major_double_0"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"outer_radius"
+op = 0
+value = 190.0
+
+[sub_resource type="Resource" id="Up_major_double"]
+script = ExtResource("2_up")
+id = &"major_double"
+title = "정음진 · 두 겹 고리"
+description = "바깥에 글자 고리가 하나 더\n반대로 돈다"
+icon = ExtResource("icon_major_double")
+color = Color(0.86, 0.68, 0.32, 1)
+max_stacks = 1
+weight = 0.0
+form_of = &"tap"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_double_0")])
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_double"), SubResource("Up_major_shower"), SubResource("Up_major_big_dipper"), SubResource("Up_major_stopped")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_glyph_burst"), SubResource("Up_jeong_echo"), SubResource("Up_orbit_stars"), SubResource("Up_major_shower"), SubResource("Up_major_big_dipper"), SubResource("Up_star_redraw"), SubResource("Up_major_stopped"), SubResource("Up_sundial_again"), SubResource("Up_major_double")])

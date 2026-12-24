@@ -21,7 +21,7 @@ static func reach(node: Node, origin: Vector2, dir: Vector2, margin: float, wide
 	var b := box(node, margin, wide)
 	if not b.has_area() or dir.length_squared() < 0.0001:
 		return INF
-	var k := ConstellationSkill.fit_scale(origin, PackedVector2Array([origin + dir.normalized() * 100000.0]), b.position, b.end)
+	var k := fit_scale(origin, PackedVector2Array([origin + dir.normalized() * 100000.0]), b.position, b.end)
 	return maxf(k * 100000.0, 0.0)
 
 
@@ -35,10 +35,36 @@ static func edge_mark(canvas: Node2D, end_world: Vector2, margin: float, d: Char
 	var dir := end_world - from
 	if dir.length_squared() < 0.0001:
 		return false
-	var k := ConstellationSkill.fit_scale(from.clamp(b.position, b.end), PackedVector2Array([from.clamp(b.position, b.end) + dir]), b.position, b.end)
+	var k := fit_scale(from.clamp(b.position, b.end), PackedVector2Array([from.clamp(b.position, b.end) + dir]), b.position, b.end)
 	var at := from.clamp(b.position, b.end) + dir * k - from
 	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
 	var sz := Vector2.ONE * d.aim_line_width * 20.0
 	InkPaint.stamp(canvas, InkPaint.SPLAT, at, dir.angle(), sz * 1.3, Color(d.aim_fill, minf(d.aim_fill.a * a * 2.5, 0.8)))
 	InkPaint.stamp(canvas, InkPaint.ARROW_HEAD, at, dir.angle(), sz, Color(d.aim_ink, d.aim_ink.a * a))
 	return true
+
+
+## 앞 n개 중 [lo, hi] 상자 밖 별을 뺀다 (n 뒤 별은 그대로). 앞 n개가 다 빠지면 첫 별을 상자 가장자리로 당겨 하나 남긴다.
+static func drop_outside(pts: PackedVector2Array, n: int, lo: Vector2, hi: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in n:
+		if pts[i] == pts[i].clamp(lo, hi):
+			out.append(pts[i])
+	if out.is_empty() and n > 0:
+		out.append(pts[0].clamp(lo, hi))
+	for i in range(n, pts.size()):
+		out.append(pts[i])
+	return out
+
+
+## origin에서 pts로 뻗은 별자리를 같은 비율 k(0~1)로 줄여 모두 [lo, hi] 상자 안에 들게 하는 가장 큰 k.
+static func fit_scale(origin: Vector2, pts: PackedVector2Array, lo: Vector2, hi: Vector2) -> float:
+	var k := 1.0
+	for p in pts:
+		var v := p - origin
+		for ax in 2:
+			if v[ax] > 0.001:
+				k = minf(k, (hi[ax] - origin[ax]) / v[ax])
+			elif v[ax] < -0.001:
+				k = minf(k, (lo[ax] - origin[ax]) / v[ax])
+	return clampf(k, 0.0, 1.0)

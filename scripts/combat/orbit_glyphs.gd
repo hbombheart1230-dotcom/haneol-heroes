@@ -76,6 +76,9 @@ var tangent: bool = false
 ## 따라가는 적(가운데)도 hit_interval마다 친다. 두 겹 고리의 바깥 고리는 끈다 (피해가 두 배가 되지 않게).
 var hit_core: bool = true
 
+## 큰 변형 되울림 (GlyphEcho): 맞힌 자리와 그 글자를 알려 준다. 비면 없음.
+var echo: GlyphEcho
+
 var hits: int = 0
 ## 고리가 끝나는 순간 한 번 부른다 (끝난 자리, Vector2) — 세종 글자 갈래 간판 '스물여덟 자'. 비면 없음.
 var finale: Callable = Callable()
@@ -92,6 +95,11 @@ func _hit(en: Enemy, now: float) -> bool:
 		en.soft_hit = false
 		return ok
 	return ctx.tick_hit(en, damage, last)
+
+
+func _note_echo(en: Enemy, i: int) -> void:
+	if echo and is_instance_valid(echo) and glyphs != "":
+		echo.note(en, glyphs[i % glyphs.length()])
 
 
 func age() -> float:
@@ -135,8 +143,9 @@ func _physics_process(delta: float) -> void:
 		global_position = follow.global_position
 	if ctx and not show_only:
 		var now := _age
-		for p in glyph_positions():
-			for en in ctx.enemies_in_radius(p, glyph_radius):
+		var spots := glyph_positions()
+		for gi in spots.size():
+			for en in ctx.enemies_in_radius(spots[gi], glyph_radius):
 				if not en.health.is_alive():
 					continue
 				var id := en.get_instance_id()
@@ -145,6 +154,7 @@ func _physics_process(delta: float) -> void:
 				_last_hit[id] = now
 				if _hit(en, now):
 					hits += 1
+					_note_echo(en, gi)
 		var core: Enemy = follow as Enemy if follow and is_instance_valid(follow) else null  # 적에게 씌운 고리 (세종 SkillAim): 가운데 그 적도 같은 간격으로 맞는다
 		if hit_core and core and core.health and core.health.is_alive():
 			var cid := core.get_instance_id()
@@ -152,6 +162,7 @@ func _physics_process(delta: float) -> void:
 				_last_hit[cid] = now
 				if _hit(core, now):  # 글자와 같은 연속 타격감 (마지막은 크게)
 					hits += 1
+					_note_echo(core, _last_hit.size())
 	if _age >= duration:
 		end_now()
 	if _strokes_on():

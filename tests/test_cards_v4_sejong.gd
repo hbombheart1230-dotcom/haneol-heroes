@@ -1,0 +1,194 @@
+extends GdUnitTestSuite
+## 패 v4 세종 (12-24): 기술마다 넓게 3 + 많이 3 + 큰 변형 둘. 패마다 "켜면 정말 달라짐"을 실제로 쳐서 확인하고, 숨은 피해 %가 없음을 자료로 확인한다.
+
+const HERO := "res://data/heroes/sejong.tres"
+const SOLDIER := "res://data/enemies/waegun_soldier.tres"
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const DT := 1.0 / 60.0
+const WIDE := {&"tap": &"jeong_wide", &"dash": &"meteor_wide", &"charge": &"star_dmg", &"counter": &"sundial_long"}
+const MANY := {&"tap": &"jeong_dmg", &"dash": &"meteor_dmg", &"charge": &"star_more", &"counter": &"sundial_dmg"}
+const FORMS := {&"tap": [&"glyph_burst", &"jeong_echo"], &"dash": [&"orbit_stars", &"major_shower"],
+	&"charge": [&"major_big_dipper", &"star_redraw"], &"counter": [&"major_stopped", &"sundial_again"]}
+const GONE: Array[StringName] = [&"jeong_long", &"jeong_quick", &"letters_splash", &"major_double"]
+
+var _now := 100.0
+
+
+func before_test() -> void:
+	BossSim.reset_globals()
+	_now = 100.0
+	EnemyAttack.clock = func() -> float: return _now
+
+
+func after_test() -> void:
+	BossSim.reset_globals()
+	EnemyAttack.clock = Callable()
+
+
+func _pool(major: bool) -> UpgradePool:
+	return load("res://data/upgrades/sejong%s.tres" % ("_major" if major else "")) as UpgradePool
+
+
+func _card(id: StringName) -> UpgradeDef:
+	for p in [_pool(false), _pool(true)]:
+		for u: UpgradeDef in p.upgrades:
+			if u.id == id:
+				return u
+	return null
+
+
+## 패를 입힌 기술 사본 (RunBuild.apply와 같은 셈: 값 바꾸고 짝 피해까지).
+func _skill(slot: StringName, cards: Array = []) -> SkillDef:
+	var sk := (load(HERO) as HeroData).kit.get(slot).duplicate() as SkillDef
+	for id in cards:
+		for m: StatMod in _card(id).mods:
+			assert_str(String(m.target)).is_equal(String(slot))
+			var old: Variant = sk.get(m.property)
+			assert_that(old).override_failure_message("%s: 없는 속성 %s" % [id, m.property]).is_not_null()
+			sk.set(m.property, m.apply_to(old))
+			if m.scale_with != &"":
+				sk.set(m.scale_with, StatMod.scaled(sk.get(m.scale_with), float(old), float(sk.get(m.property))))
+	return sk
+
+
+## 그 기술을 한 번 내어 적마다 잃은 체력.
+func _lost(slot: StringName, cards: Array, at: Array, seconds := 5.0) -> Array:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load(HERO)
+	add_child(p)
+	p.set_physics_process(false)
+	p.facing = Vector2.RIGHT
+	var d := (load(SOLDIER) as EnemyData).duplicate() as EnemyData
+	d.max_hp = 100000
+	var list: Array = []
+	for pos in at:
+		var e: Enemy = auto_free(ENEMY_SCENE.instantiate())
+		e.data = d
+		e.target = p
+		add_child(e)
+		e.set_physics_process(false)
+		e.global_position = pos
+		list.append(e)
+	var box: Node2D = auto_free(Node2D.new())
+	add_child(box)
+	var ctx := SkillContext.new()
+	ctx.player = p
+	ctx.world = box
+	ctx.hit_stop_enabled = false
+	ctx.enemy_source = func() -> Array: return list
+	ctx.projectile_scene = preload("res://scenes/projectile.tscn")
+	var sk := _skill(slot, cards)
+	ctx.skill = sk
+	var run := sk.cast(ctx, 1.0)
+	var t := 0.0
+	while t < seconds:
+		t += DT
+		_now += DT
+		if run and not run.finished:
+			run.tick(DT)
+		for n in box.find_children("*", "Node", true, false) + get_children():
+			if is_instance_valid(n) and not n.is_queued_for_deletion() and (n is OrbitGlyphs or n is WaveRake or n is OrbitStars):
+				n.set_physics_process(false)
+				n._physics_process(DT)
+		for n in get_tree().get_nodes_in_group(TickDelay.GROUP):
+			(n as TickDelay).set_physics_process(false)
+			(n as TickDelay).tick(DT)
+	return list.map(func(e: Enemy) -> int: return e.health.max - e.health.current)
+
+
+func _sum(a: Array) -> int:
+	return a.reduce(func(s: int, v: int) -> int: return s + v, 0)
+
+
+func test_every_skill_has_the_same_shelf() -> void:
+	for slot in WIDE:
+		for id in [WIDE[slot], MANY[slot]]:
+			var u := _card(id)
+			assert_int(u.max_stacks).override_failure_message(id).is_equal(3)
+			assert_float(u.weight).override_failure_message(id).is_greater(0.0)
+		for id in FORMS[slot]:
+			var u := _card(id)
+			assert_object(u).override_failure_message(id).is_not_null()
+			assert_str(String(u.form_of)).override_failure_message(id).is_equal(String(slot))
+			assert_int(u.max_stacks).is_equal(1)
+			assert_int(u.vfx_level_gain).is_equal(1)
+	for id in GONE:  # id는 남고 나오지 않는다
+		assert_float(_card(id).weight).override_failure_message(id).is_equal(0.0)
+
+
+func test_no_hidden_damage_percent() -> void:
+	for p in [_pool(false), _pool(true)]:
+		for u: UpgradeDef in p.upgrades:
+			for m: StatMod in u.mods:
+				var prop := String(m.property)
+				assert_bool(prop.contains("damage") or prop.contains("expose") or prop.contains("bonus")).override_failure_message("%s %s" % [u.id, prop]).is_false()
+
+
+func test_speed_cards_stop_at_the_user_limits() -> void:
+	assert_float(pow(_card(&"letters").mods[0].value, 3)).is_equal_approx(1.0 / 1.4, 0.01)
+	assert_float(pow(_card(&"star_fast").mods[0].value, 3)).is_equal_approx(0.6, 0.01)
+
+
+func test_user_shrunk_things_stay() -> void:
+	for cards in [[&"jeong_wide", &"jeong_wide", &"jeong_wide"], [&"jeong_dmg", &"jeong_dmg", &"jeong_dmg"], [&"jeong_echo"], [&"glyph_burst"]]:
+		var s := _skill(&"tap", cards) as JeongeumSkill
+		assert_float(s.glyph_scale).is_equal(0.525)
+		assert_float(s.spin).is_equal(1.9)
+		assert_float(s.duration).is_equal(2.5)
+
+
+func test_wide_cards_reach_further_each_time() -> void:
+	for slot in WIDE:
+		var prop: StringName = _card(WIDE[slot]).mods[0].property
+		var last := float(_skill(slot).get(prop))
+		for n in range(1, 4):
+			var ids := []
+			ids.resize(n)
+			ids.fill(WIDE[slot])
+			var v := float(_skill(slot, ids).get(prop))
+			assert_float(v).override_failure_message("%s %d장" % [WIDE[slot], n]).is_greater(last + 0.01)
+			last = v
+
+
+func test_many_cards_hit_more_each_time() -> void:
+	var near := [Vector2(150, 0)]
+	for slot: StringName in [&"tap", &"dash", &"charge"]:
+		var last := _sum(_lost(slot, [], near))
+		assert_int(last).override_failure_message(slot).is_greater(0)
+		for n in range(1, 4):
+			var ids := []
+			ids.resize(n)
+			ids.fill(MANY[slot])
+			var v := _sum(_lost(slot, ids, near))
+			assert_int(v).override_failure_message("%s %d장: %d → %d" % [MANY[slot], n, last, v]).is_greater(last)
+			last = v
+
+
+func test_forms_do_what_the_text_says() -> void:
+	var near := [Vector2(150, 0), Vector2(190, 40)]
+	for id: StringName in [&"jeong_echo", &"star_redraw", &"major_big_dipper", &"sundial_again"]:
+		var slot := _card(id).form_of
+		var plain := _sum(_lost(slot, [], near))
+		var with := _sum(_lost(slot, [id], near))
+		assert_int(with).override_failure_message("%s %d → %d" % [id, plain, with]).is_greater(plain)
+	assert_int((_skill(&"dash", [&"orbit_stars"]) as MeteorSkill).orbit_stars).is_equal(3)
+	assert_int((_skill(&"dash", [&"major_shower"]) as MeteorSkill).extra_stars).is_equal(4)
+	assert_int((_skill(&"tap", [&"glyph_burst"]) as JeongeumSkill).burst_glyphs).is_equal(28)
+	assert_float((_skill(&"counter", [&"major_stopped"]) as SundialSkill).freeze_time).is_equal_approx(0.8, 0.001)
+
+
+## 한 바퀴 더 = 정확히 앞 바퀴만큼 더 (4단계에서 바퀴를 나눠도).
+func test_second_sweep_deals_a_full_turn() -> void:
+	var near := [Vector2(80, 0)]
+	var one := _sum(_lost(&"counter", [], near))
+	assert_int(_sum(_lost(&"counter", [&"sundial_again"], near))).is_equal(one * 2)
+
+
+func test_pairs_need_cards_that_still_come_up() -> void:
+	for s: SynergyDef in _pool(false).synergies:
+		for id in s.needs:
+			assert_float(_card(id).weight).override_failure_message("%s ← %s" % [s.id, id]).is_greater(0.0)
+	assert_array(_pool(false).synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"sj_noon")[0].needs).contains_exactly([&"sundial_long", &"jeong_dmg"])

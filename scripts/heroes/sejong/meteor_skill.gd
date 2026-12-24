@@ -17,6 +17,9 @@ extends SkillDef
 ## 별이 떨어진 자리의 적마다 타수 (1이면 예전처럼 한 번에): 첫 타가 본 충격(가장 크다), 뒤 타는 땅이 울리는 여진.
 ## 타 사이(초), 첫 타 비중 (BeatHits: 음수 = 첫 타가 크다).
 @export var beats: int = 3
+## 이 타수까지는 땅의 여진, 그 위(거듭 별 패)는 타마다 작은 별이 정말 하나씩 더 떨어진다 (같은 별 그림, again_scale 크기).
+@export var tremor_beats: int = 3
+@export var again_scale: float = 0.6
 @export var beat_interval: float = 0.14
 @export var beat_first_weight: float = 2.0
 @export var beat_sfx: StringName = &"thud"
@@ -55,7 +58,10 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 		for en in targets:  # 맡긴 뒤 묶는다 (처벌 배율을 먼저 잡는다)
 			en.stun(stun_time)
 		for b in range(1, beats):
-			rake.schedule_fx(beat_interval * b, func() -> void: _tremor(ctx, at, r))
+			if b < tremor_beats:
+				rake.schedule_fx(beat_interval * b, func() -> void: _tremor(ctx, at, r))
+			else:  # 거듭 별: 흔들림은 더하지 않는다
+				rake.schedule_fx(beat_interval * b, func() -> void: Feedback.vfx_burst(vfx_hit, again_spot(at, b, r)))
 		n = targets.size()
 	else:
 		for en in ctx.enemies_in_radius(at, r):
@@ -73,6 +79,11 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 			ctx.fx.add_ring(at, r, 0.35, Color(1, 1, 1))
 	ctx.shake(0.2)
 	return n
+
+
+## 순수: b번째 타에 더 떨어지는 작은 별의 자리 (맞는 범위 안에서 돌아가며).
+static func again_spot(at: Vector2, b: int, r: float) -> Vector2:
+	return at + Vector2.from_angle(2.4 * b) * r * 0.45
 
 
 ## 별 갈래 간판: 영웅 둘레를 도는 작은 별 (이미 돌고 있으면 새로 바꾼다 — 겹쳐 쌓이지 않게). 반환: 만든 고리 (시험).
@@ -111,6 +122,11 @@ class StarRun extends SkillRun:
 		at = p_at
 		left = p_skill.delay
 		extra = p_skill.extra_stars
+		if ctx.fx and skill.fall_art:  # 거듭 별: 타마다 하나씩 더
+			for b in range(skill.tremor_beats, skill.beats):
+				var to := MeteorSkill.again_spot(at, b, skill.radius)
+				SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.fall_art, to + skill.fall_from * skill.again_scale, to,
+					skill.delay + skill.beat_interval * b, skill.fall_size * skill.again_scale, skill.fall_angle_deg))
 		if ctx.fx and skill.fall_art:  # 작은 별도 하늘에서 떨어진다 (본 별 뒤로 시차를 두고)
 			for i in extra:
 				var d := skill.delay + skill.extra_stagger * (i + 1)

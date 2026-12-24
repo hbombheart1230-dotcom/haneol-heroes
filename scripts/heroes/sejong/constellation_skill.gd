@@ -49,6 +49,11 @@ extends SkillDef
 @export var twinkle_interval: float = 0.08
 @export var twinkle_last_weight: float = 1.0
 @export var twinkle_sfx: StringName = &"mat_glyph"
+## 거듭 반짝임 (많이 패, v4): 선에 닿은 적을 이만큼 더 친다. 한 타 피해는 그대로라 타마다 선이 다시 반짝인다.
+@export var more_twinkles: int = 0
+## 큰 변형 "거듭 별자리" (v4): 다 그은 뒤 처음부터 이만큼 더 긋는다 (선 피해만 다시, 별비·큰 별은 한 번). redraw_k = 다시 그을 때 별 사이 시간 배.
+@export var redraws: int = 0
+@export var redraw_k: float = 0.35
 @export_group("남는 별자리 (사용자 2026-12-07 '성좌진 더 시간 늘려줘, 비루해')")
 ## 별이 다 박힌 뒤 별자리가 더 남는 시간(초), 모으기 마디(0 조금·1 반·2 거의·3 다)마다 (비면 0 = 예전처럼 바로 끝).
 ## 그동안 hold_pulse초마다 선에 닿은 적에게 한 타 (damage × hold_hit_ratio = 별빛 한 타 몫), 끝나면 hold_fade초 여운 (ConstellationHold).
@@ -209,30 +214,12 @@ func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false, wid
 	return pts
 
 
-## 앞 n개 중 [lo, hi] 상자 밖 별을 뺀다 (n 뒤 별은 그대로). 앞 n개가 다 빠지면 첫 별을 상자 가장자리로 당겨 하나 남긴다.
 static func drop_outside(pts: PackedVector2Array, n: int, lo: Vector2, hi: Vector2) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	for i in n:
-		if pts[i] == pts[i].clamp(lo, hi):
-			out.append(pts[i])
-	if out.is_empty() and n > 0:
-		out.append(pts[0].clamp(lo, hi))
-	for i in range(n, pts.size()):
-		out.append(pts[i])
-	return out
+	return ConstellationView.drop_outside(pts, n, lo, hi)
 
 
-## origin에서 pts로 뻗은 별자리를 같은 비율 k(0~1)로 줄여 모두 [lo, hi] 상자 안에 들게 하는 가장 큰 k.
 static func fit_scale(origin: Vector2, pts: PackedVector2Array, lo: Vector2, hi: Vector2) -> float:
-	var k := 1.0
-	for p in pts:
-		var v := p - origin
-		for ax in 2:
-			if v[ax] > 0.001:
-				k = minf(k, (hi[ax] - origin[ax]) / v[ax])
-			elif v[ax] < -0.001:
-				k = minf(k, (lo[ax] - origin[ax]) / v[ax])
-	return clampf(k, 0.0, 1.0)
+	return ConstellationView.fit_scale(origin, pts, lo, hi)
 
 
 ## 모으기 마디 값 (표가 비거나 마디 정보가 없으면 dflt).
@@ -259,7 +246,10 @@ func _is_full(charge: float) -> bool:
 ## rake가 있으면 선에 닿은 적은 twinkle_hits타로 (피해 나눔, 멈춤은 별자리가 다 끝난 뒤 한 번).
 func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake: WaveRake = null) -> int:
 	var hits := 0
-	var pl := WaveRake.plan(damage, twinkle_hits, twinkle_last_weight, 0.0, 0.0) if rake else []
+	var n := maxi(twinkle_hits, 1) + more_twinkles
+	var pl := WaveRake.plan(roundi(damage * float(n) / maxi(twinkle_hits, 1)), n, twinkle_last_weight, 0.0, 0.0) if rake else []
+	for i in more_twinkles if rake and ctx.fx else 0:
+		rake.schedule_fx(twinkle_interval * (maxi(twinkle_hits, 1) + i), func() -> void: ctx.fx.add_slash(prev, p, line_core, 0.3, fx_color))
 	ctx.blow_flight = p - prev  # 별 줄이 그어지는 쪽 (끝나면 지움)
 	for en in ctx.enemies_near_segment(prev, p, line_width * 0.5):
 		if struck.has(en.get_instance_id()) or not en.health.is_alive():
@@ -305,6 +295,7 @@ class StarChainRun extends SkillRun:
 	var near := false
 	## 별이 다 박힌 뒤 남는 별자리 (ConstellationHold), 영웅 자리(첫 선 시작), 모은 정도.
 	var hold: ConstellationHold = null
+	var again := 0  # 지금 몇 번째 다시 긋는 중인가 (0 = 처음)
 	var origin: Vector2
 	var charge := 1.0
 
@@ -319,7 +310,7 @@ class StarChainRun extends SkillRun:
 		charge = p_charge
 		if p_skill.twinkle_hits > 1:
 			rake = BeatHits.open(p_ctx, prev, p_skill.twinkle_interval, false, p_skill.twinkle_sfx); rake.along = true  # 별 줄이 가는 쪽으로
-			rake.schedule_fx(p_skill.star_step * p_pts.size() + 0.02, Callable())  # 별이 다 박힐 때까지 열어 둔다
+			rake.schedule_fx(p_skill.star_step * p_pts.size() * (1.0 + p_skill.redraws * p_skill.redraw_k) + 0.02, Callable())  # 별이 다 박힐 때까지 열어 둔다
 		if p_skill.shower:
 			shower = StarShower.new(p_skill, p_ctx, p_charge)
 			if full and rake:
@@ -344,6 +335,11 @@ class StarChainRun extends SkillRun:
 		if shower:
 			hits += shower.tick(delta)
 		while not finished and wait <= 0.0:
+			if next >= pts.size() and again < skill.redraws:  # 거듭 별자리: 처음 별부터 다시
+				again += 1
+				next = 0
+				prev = origin
+				struck.clear()
 			if next >= pts.size():
 				if hold == null and (shower == null or shower.done()):
 					var chain := PackedVector2Array([origin])
@@ -357,7 +353,7 @@ class StarChainRun extends SkillRun:
 			if not is_instance_valid(rake):  # 타 나눔 노드가 먼저 풀렸다 (구역 넘기·적 정리): 남은 별은 바로 친다
 				rake = null
 			hits += skill.link(ctx, prev, pts[next], struck, rake)
-			if shower:
+			if shower and again == 0:
 				shower.add_star(pts[next], next)
 				if full and next == pts.size() - 1:
 					shower.add_core(pts[next])  # 다 모았으면 겨눈 별에 큰 별
@@ -367,7 +363,7 @@ class StarChainRun extends SkillRun:
 				skill.link_light.on_done(origin, pts, skill.vfx_level)
 			prev = pts[next]
 			next += 1
-			wait += skill.star_step
+			wait += skill.star_step * (skill.redraw_k if again > 0 else 1.0)
 		return finished
 
 
