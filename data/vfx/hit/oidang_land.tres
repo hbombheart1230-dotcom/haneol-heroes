@@ -27,3 +27,4 @@ life = 0.95
 fly = 0.5
 chip_rise = 0.8
 chip_size = 0.14
+peak = 1.5

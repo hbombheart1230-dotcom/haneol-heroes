@@ -9,6 +9,11 @@ extends Resource
 @export var life: float = 0.75
 ## 켜면 띠 표시에서 물 면 하나가 띠를 가로질러 밀고 간다 (TideBandFx). 다른 겹은 그리지 않는다.
 @export var surge: bool = false
+@export_group("봉우리와 식음 (30)")
+## 맞는 틀에 가운데가 한 번 가장 밝고 크다 (반지름의 몫, 0 = 없음). 대장 1 안팎, 거인 1.3~1.5 (몸 밖으로), 중장 0.7, 졸병은 0.
+@export var peak: float = 0.0
+## 봉우리 뒤 조각·막이 어두워지는 몫 — 밝은 것은 가운데 심 하나만 남게.
+@export_range(0.0, 0.8) var cool: float = 0.35
 @export_group("솟는 줄기 (물·진흙·눈·흙)")
 @export var jets: bool = true
 ## 솟는 높이 (판정 반지름의 몫), 나는 초, 줄기가 끄는 초, 굵기 (반지름의 몫).

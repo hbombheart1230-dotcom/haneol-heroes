@@ -19,3 +19,4 @@ thick = 0.2
 trail = 0.18
 shade_life = 0.6
 life = 0.75
+peak = 0.5

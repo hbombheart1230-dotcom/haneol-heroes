@@ -6,6 +6,7 @@ render_mode blend_premul_alpha;
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform float now = 0.0;
+uniform float cool = 0.35;  // 봉우리가 꺼진 뒤 어두워지는 몫
 uniform vec4 hot : source_color = vec4(1.0);
 uniform vec4 core : source_color = vec4(0.9, 0.9, 0.9, 1.0);
 uniform vec4 body : source_color = vec4(0.6, 0.6, 0.6, 1.0);
@@ -73,5 +74,6 @@ void fragment() {
 	c = mix(c, hot.rgb, sm(0.7, 1.0, lit + (n - 0.5) * 0.5) * near * (1.0 - 0.5 * u));
 	c = mix(ink.rgb, c, sm(0.03, 0.17, cut));
 	float a = cover * (1.0 - sm(0.75, 1.0, u));
+	c *= 1.0 - cool * sm(0.085, 0.245, age);
 	COLOR = vec4(c * a, a);
 }

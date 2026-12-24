@@ -22,3 +22,4 @@ chip_long = 1.6
 chip_rise = 0.3
 chip_dark = Color(0.55, 0.44, 0.26, 1)
 chip_light = Color(1, 0.95, 0.76, 1)
+peak = 0.5

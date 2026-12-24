@@ -115,7 +115,7 @@ func test_warmup_collects_hits() -> void:
 	var host: Node2D = auto_free(Node2D.new())
 	add_child(host)
 	BossHitFx.warm(host)
-	assert_int((host.get_child(0) as BossHitFx).layers().size()).is_equal(7)
+	assert_int((host.get_child(0) as BossHitFx).layers().size()).is_equal(9)
 
 
 func test_no_global_random() -> void:
@@ -131,7 +131,7 @@ func test_heavy_slam_has_a_floor() -> void:
 	for id: StringName in [&"wood", &"earth", &"ice", &"paper"]:
 		var h := GroundHitData.get_default().kind(id).heavy
 		assert_object(h).is_not_null()
-		assert_int(_node(h).layers().size()).is_between(2, 6)
+		assert_int(_node(h).layers().size()).is_between(2, 8)
 
 
 ## 중장의 비: 양옆 표시도 한가운데와 같은 부품으로 터진다 (예전엔 양옆 원에 맞아도 아무 그림이 없었다).
@@ -188,3 +188,29 @@ func test_mid_blades_differ_by_shape() -> void:
 			for f: String in ["draw", "dry", "depth", "edge_px", "cover", "blunt", "spiral", "lines", "leaves", "leaf_px", "leaf_fat", "leaf_out"]:
 				n += 1 if absf(float(all[i].get(f)) - float(all[j].get(f))) > 0.001 else 0
 			assert_int(n).override_failure_message("%s ~ %s" % [all[i].resource_path, all[j].resource_path]).is_greater_equal(3)
+
+
+## 봉우리: 미리 어두워진 자리에는 그늘을 또 깔지 않고, 가운데 심은 0.15초 안에 사라진다.
+func test_peak_is_one_short_beat() -> void:
+	var d := load("res://data/vfx/hit/floor_wood.tres") as BossHitData
+	assert_float(d.peak).is_greater(0.0)
+	var n := _node(d)
+	n._braced = n._now
+	n.hit(Vector2.ZERO, 100.0)
+	assert_int(n._shade.live()).is_equal(0)
+	assert_int(n._peak.live()).is_equal(1)
+	for i in 10:
+		n._process(1.0 / 60.0)
+	assert_int(n._peak.live()).is_equal(0)
+	assert_int(n._chips.live()).is_equal(1)
+	n.hit(Vector2.ZERO, 100.0)
+	assert_int(n._shade.live()).is_equal(1)
+
+
+## 예고가 끊긴 적은 바닥을 어둡게 하지 않고 놓아 준다.
+func test_brace_lets_go_when_the_windup_is_gone() -> void:
+	var n := _node(load("res://data/vfx/hit/floor_wood.tres") as BossHitData)
+	n._brace = {"who": weakref(auto_free(Node.new())), "serial": 1, "r": 100.0}
+	n._process(1.0 / 60.0)
+	assert_bool(n._brace.is_empty()).is_true()
+	assert_int(n._shade.live()).is_equal(0)
