@@ -116,7 +116,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	if daze_expose > 0.0:
 		for en in targets:
-			DamageMark.put(en, daze_expose, daze_time)
+			DamageMark.put(en, daze_expose, daze_time)  # 표시는 머리 위 표식 (HeadMark) — 발밑 돌무더기는 몸을 덮어 뺌 (메인 12-24)
 	_gather(ctx, center, targets)
 	split(ctx, center, targets, dir, float(dmg) / maxf(damage, 1.0))  # 여진이면 여진 배율·처음 방향 그대로 (독립 검토 12-16)
 	if fan:

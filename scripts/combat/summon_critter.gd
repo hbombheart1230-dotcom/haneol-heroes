@@ -1,7 +1,6 @@
 class_name SummonCritter
 extends Node2D
-## 내 편 소환물 (사임당 풀벌레): 가까운 적에게 날아가 닿으면 hit_interval초마다 피해. bites번 물면 사라진다
-## (lifetime은 물 적이 없을 때의 안전 상한).
+## 내 편 소환물 (사임당 풀벌레): 가까운 적에게 날아가 닿으면 hit_interval초마다 피해. bites번 물면 사라진다 (lifetime은 물 적이 없을 때의 안전 상한).
 ## 그림 속 생물처럼 먹선으로 그린다 (나비·방아깨비).
 
 enum Kind { BUTTERFLY, GRASSHOPPER }
@@ -20,13 +19,14 @@ var flinch: int = 0
 var seek_radius: float = 520.0
 var touch_radius: float = 34.0
 var color: Color = Color(0.85, 0.4, 0.55)
-## 그려 넣은 벌레 그림 (B안 부품 그림, 위에서 본 모습·머리 = 위). 있으면 꽃잎 모양 대신 이 그림이 붓으로 그려지듯 나타나
-## 날갯짓(가로 눌림)·뜀(세로 눌림)을 한다. 크기(px).
+## 그려 넣은 벌레 그림 (B안 부품 그림, 위에서 본 모습·머리 = 위). 있으면 꽃잎 모양 대신 이 그림이 붓으로 그려지듯 나타나 날갯짓(가로 눌림)·뜀(세로 눌림)을 한다. 크기(px).
 var art: Texture2D
 var art_size: float = 64.0
 
 ## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets).
 var spread: bool = false
+## 켜면 같은 주인의 벌레가 모두 한 적만 문다 (CritterSkill.one_target).
+var one: bool = false
 ## 지금 노리는 적 (다른 풀벌레가 피해 가는 기준).
 var target: Enemy
 ## 적 → 그 적을 맡은 풀벌레 (퍼짐 켠 풀벌레끼리 나눠 갖는 표, 한 번 만들어 계속 씀: 틱마다 무리를 훑지 않는다).
@@ -105,7 +105,7 @@ func soft_bite(t: Enemy) -> bool:
 ## 모든 적에게 bite_scale배를 먼저 곱한다 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려" → ×0.5).
 func bite_damage(t: Enemy) -> int:
 	var boss := t != null and t.data != null and (t.data.is_boss or t.data.boss_feel != null)
-	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0) * CritterPile.bite_k(t)
+	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0)
 	if scale >= 1.0 or t == null:
 		return damage
 	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
@@ -125,7 +125,12 @@ func bite_damage(t: Enemy) -> int:
 
 ## 이번 물기가 마지막인지 (횟수를 다 쓰거나, 안전 상한 전 마지막 간격).
 func is_last_bite() -> bool:
-	return (bites > 0 and hits + 1 >= bites) or _age + hit_interval > lifetime
+	return (bites > 0 and hits + 1 >= bites) or _age + bite_gap(target) > lifetime
+
+
+## 다음 물기까지 (초): 모으는 센 적은 같은 세기로 천천히 문다 (CritterPileData.focus_bite_k) — 모두 문 피해는 같고 오래 붙어 쌓인다.
+func bite_gap(t: Enemy) -> float:
+	return hit_interval / maxf(CritterPile.bite_k(t, owner_node), 0.05)
 
 
 func _ready() -> void:
@@ -178,8 +183,8 @@ func pick_target() -> Enemy:
 				best_d = d
 				best = en
 	var pick := best if best else any
-	var rule := CritterPile.rule()
-	if rule != null and rule.focus:  # 벌레 갈래: 대장 > 중장 > 정예가 보이면 그 적 하나에 몰림 (졸병뿐이면 예전 그대로 — 흩어진 떼에서 세지지 않게)
+	var rule := CritterPile.rule(owner_node)
+	if rule != null and rule.focus:  # 모으기: 대장 > 중장 > 정예가 보이면 그 적 하나에 몰림 (졸병뿐이면 예전 그대로 — 흩어진 떼에서 세지지 않게)
 		var top := 0
 		var focus_pick: Enemy = null
 		for en in ctx.enemies_in_radius(global_position, seek_radius):
@@ -189,6 +194,8 @@ func pick_target() -> Enemy:
 				focus_pick = en
 		if focus_pick != null:
 			pick = focus_pick
+	if one:
+		pick = CritterPile.one_target(owner_node, pick)
 	if spread and pick != target:
 		_release_claim()
 		if pick and not _taken_by_other(pick):
@@ -234,8 +241,8 @@ func _physics_process(delta: float) -> void:
 	_cd = maxf(_cd - delta, 0.0)
 	var t := pick_target()
 	if t and owner_node:
-		CritterPile.open_on_stagger(owner_node, t)  # 벌레 갈래: 쌓인 센 적이 휘청이면 매화 창
-		CritterPile.note_stack(owner_node)  # 벌레 갈래: 쌓임 수 소식 (문턱 표식)
+		CritterPile.open_on_stagger(owner_node, t)  # 쌓인 센 적이 휘청이면 매화 창
+		CritterPile.note_stack(owner_node)  # 쌓임 수 소식 (문턱 표식)
 	var goal := t.global_position if t else (owner_node.global_position + Vector2(0, -60) if owner_node else global_position)
 	var to := goal - global_position
 	var wob := Vector2.from_angle(_age * 9.0 + _wobble) * 40.0
@@ -259,7 +266,7 @@ func _physics_process(delta: float) -> void:
 			ctx.impact(t.global_position)  # 문 자리에 매화 꽃잎
 			if bite_vfx:
 				Feedback.vfx_burst(bite_vfx, t.global_position, t.global_position - global_position, 0)  # 작은 먹 꽃
-		_cd = hit_interval
+		_cd = bite_gap(t)
 	_trail_step(delta)
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()

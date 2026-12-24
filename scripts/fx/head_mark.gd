@@ -63,9 +63,8 @@ static func cuts(e: Enemy, rule: BranchRuleCut) -> bool:
 
 
 ## 사임당 벌레가 가장 많이 쌓인 적과 그 수 (CritterPile.on_stack, 0.1초마다): 문턱을 넘은 동안만. 소식이 끊기면 (벌레가 떠남·터짐·다른 적으로) 스스로 꺼진다.
-static func on_pile(e: Enemy, n: int) -> void:
-	var r := CritterPile.rule()
-	if e and r and n >= r.pile_need:
+static func on_pile(e: Enemy, n: int, need: int) -> void:
+	if e and n >= need:
 		put(e, Kind.BUGS, PILE_KEEP)
 
 

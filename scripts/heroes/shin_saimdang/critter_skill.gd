@@ -30,6 +30,10 @@ const GROUP := &"hero_critters"
 ## 켜면 풀벌레가 서로 다른 적을 고른다 (남는 적이 없으면 가장 가까운 적). 사용자 2026-11-30 (시험판 6 "풀벌레 너무 셈"):
 ## 우두머리 하나에 다 몰리지 않게, 떼를 물어뜯는 맛은 그대로.
 @export var spread_targets: bool = false
+## 0보다 크면 부른 벌레가 모두 한 적만 문다 (패 v4 변형 한 놈 물기, 쓰러지면 다음 적). spread_targets보다 앞선다.
+@export var one_target: int = 0
+## 늘 있는 능력 모아 터뜨리기 값 (CritterPile, 비면 없음).
+@export var pile: CritterPileData
 ## 우두머리·중간 우두머리를 물 때 피해 배율 (1 = 그대로). 사용자 2026-12-01 "풀벌레 아직도 우두머리한테 강력" → 나 안 0.5:
 ## 붙는 마리는 그대로라 마릿수·턱 패가 우두머리에게도 같은 비율로 듬 (한 적 상한 안은 패를 무의미하게 해서 버림). 물결 정예·잡몹은 그대로.
 @export var boss_bite_scale: float = 1.0
@@ -144,7 +148,8 @@ func make_critter(ctx: SkillContext, kind: SummonCritter.Kind, p_art: Texture2D,
 	c.lifetime = life
 	c.bites = p_bites
 	c.flinch = flinch
-	c.spread = spread_targets
+	c.spread = spread_targets and one_target <= 0
+	c.one = one_target > 0
 	c.boss_scale = boss_bite_scale
 	c.bite_scale = bite_scale
 	c.swat_max = boss_swat_max

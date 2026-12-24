@@ -17,7 +17,6 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/plum_dmg.png" id="icon_plum_dmg"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/guard.png" id="icon_vitality"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/brush.png" id="icon_brush"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/ink_splash.png" id="icon_ink_splash"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/flower_bees.png" id="icon_flower_bees"]
 
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
@@ -26,6 +25,7 @@
 [ext_resource type="Resource" path="res://data/upgrades/branch_rules/shin_saimdang_egg.tres" id="rule_egg"]
 [ext_resource type="Resource" path="res://data/upgrades/branch_rules/shin_saimdang_pool.tres" id="rule_pool"]
 [ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/plum_wide.png" id="icon_plum_wide"]
 [sub_resource type="Resource" id="Mod_critter_more_0"]
 script = ExtResource("3_mod")
 target = &"tap"
@@ -44,11 +44,10 @@ value = 2.0
 script = ExtResource("2_up")
 id = &"critter_more"
 title = "풀벌레 · 한 마리 더"
-description = "부를 때 한 마리 더 · 한꺼번에 남는 수 +2"
-style_tag = "한 방"
+description = "벌레가 한 마리 더 나온다"
 icon = ExtResource("icon_critter_more")
 color = Color(0.85, 0.4, 0.55, 1)
-max_stacks = 2
+max_stacks = 3
 weight = 1.0
 branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_more_0"), SubResource("Mod_critter_more_1")])
@@ -80,11 +79,10 @@ id = &"critter_dmg"
 title = "풀벌레 · 오래 사는 벌레"
 description = "풀벌레가 두 입 더 물고, 마지막에 톡 터진다
 (마지막 한 입에 톡 터져 먹물이 튄다, 1.5초 더 머문다)"
-style_tag = "한 방"
 icon = ExtResource("icon_critter_dmg")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3
-weight = 1.0
+weight = 0.0
 branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_dmg_v0"), SubResource("Mod_critter_dmg_1"), SubResource("Mod_critter_dmg_2")])
 
@@ -99,11 +97,10 @@ value = 1.0
 script = ExtResource("2_up")
 id = &"critter_long"
 title = "풀벌레 · 한 입 더"
-description = "무는 횟수 +1"
-style_tag = "한 방"
+description = "벌레가 한 입 더 문다"
 icon = ExtResource("icon_critter_long")
 color = Color(0.85, 0.4, 0.55, 1)
-max_stacks = 2
+max_stacks = 3
 weight = 1.0
 branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_long_0")])
@@ -134,11 +131,10 @@ script = ExtResource("2_up")
 id = &"critter_quick"
 title = "풀벌레 · 빠른 붓"
 description = "풀벌레가 20% 더 빨리 날고 자주 물며 한 번 더 문다"
-style_tag = "한 방"
 icon = ExtResource("icon_critter_quick")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 2
-weight = 1.0
+weight = 0.0
 branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_quick_0"), SubResource("Mod_critter_quick_1"), SubResource("Mod_critter_quick_2")])
 
@@ -153,11 +149,10 @@ value = 1.0
 script = ExtResource("2_up")
 id = &"ink_long"
 title = "발묵 · 깊은 먹"
-description = "번짐 지속 +1초"
-style_tag = "범위"
+description = "먹이 1초 더 남는다"
 icon = ExtResource("icon_ink_long")
 color = Color(0.2, 0.2, 0.25, 1)
-max_stacks = 2
+max_stacks = 3
 weight = 1.0
 branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_long_0")])
@@ -174,11 +169,10 @@ script = ExtResource("2_up")
 id = &"ink_heavy"
 title = "발묵 · 진한 먹"
 description = "더 느리게 (속도 -20%)"
-style_tag = "범위"
 icon = ExtResource("icon_ink_heavy")
 color = Color(0.2, 0.2, 0.25, 1)
 max_stacks = 2
-weight = 1.0
+weight = 0.0
 branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_heavy_0")])
 
@@ -187,15 +181,13 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"width"
 op = 1
-value = 1.25
+value = 1.2
 
 [sub_resource type="Resource" id="Up_ink_dmg"]
 script = ExtResource("2_up")
 id = &"ink_dmg"
 title = "발묵 · 넓은 먹"
-description = "번짐 폭 +25%"
-style_tag = "범위"
-style_tag = "범위"
+description = "먹이 더 넓게 번진다"
 icon = ExtResource("icon_ink_dmg")
 color = Color(0.2, 0.2, 0.25, 1)
 max_stacks = 3
@@ -207,19 +199,17 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_dmg_v0")])
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_radius"
-op = 1
-value = 1.2
+op = 0
+value = 15.0
 
 [sub_resource type="Resource" id="Up_canvas_wide"]
 script = ExtResource("2_up")
 id = &"canvas_wide"
 title = "화폭 · 넓은 화폭"
-description = "최대 반경 +20%"
-style_tag = "범위"
-style_tag = "범위"
+description = "화폭이 더 넓게 펼쳐진다"
 icon = ExtResource("icon_canvas_wide")
 color = Color(0.55, 0.3, 0.62, 1)
-max_stacks = 2
+max_stacks = 3
 weight = 1.0
 branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_wide_0")])
@@ -236,11 +226,10 @@ script = ExtResource("2_up")
 id = &"canvas_hold"
 title = "화폭 · 오래 가둠"
 description = "최대 가둠 +0.5초"
-style_tag = "범위"
 icon = ExtResource("icon_canvas_hold")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 2
-weight = 1.0
+weight = 0.0
 branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_hold_0")])
 
@@ -257,7 +246,6 @@ script = ExtResource("2_up")
 id = &"canvas_dmg"
 title = "화폭 · 조임"
 description = "가둔 적을 한 번 더 조인다"
-style_tag = "범위"
 icon = ExtResource("icon_canvas_dmg")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 3
@@ -280,7 +268,7 @@ description = "반격 회복 +4"
 icon = ExtResource("icon_plum_heal")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 2
-weight = 1.0
+weight = 0.0
 branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_heal_0")])
 
@@ -297,7 +285,6 @@ script = ExtResource("2_up")
 id = &"plum_dmg"
 title = "매화 · 거듭 꽃잎"
 description = "꽃잎이 한 번 더 친다"
-style_tag = "한 방"
 icon = ExtResource("icon_plum_dmg")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3
@@ -329,47 +316,25 @@ script = ExtResource("3_mod")
 target = &"attack"
 property = &"melee_interval"
 op = 1
-value = 0.83
+value = 0.894
 
 [sub_resource type="Resource" id="Mod_brush_v1"]
 script = ExtResource("3_mod")
 target = &"attack"
 property = &"ranged_interval"
 op = 1
-value = 0.83
+value = 0.894
 
 [sub_resource type="Resource" id="Up_brush"]
 script = ExtResource("2_up")
 id = &"brush"
 title = "붓 · 빠른 붓끝"
-description = "기본 공격 속도 +20%"
+description = "기본 공격이 더 빨라진다"
 icon = ExtResource("icon_brush")
 color = Color(0.5, 0.5, 0.55, 1)
 max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_brush_v0"), SubResource("Mod_brush_v1")])
-
-[sub_resource type="Resource" id="Mod_ink_splash_0"]
-script = ExtResource("3_mod")
-target = &"dash"
-property = &"splash_drops"
-op = 0
-value = 4.0
-
-[sub_resource type="Resource" id="Up_ink_splash"]
-script = ExtResource("2_up")
-vfx_level_gain = 3
-id = &"ink_splash"
-title = "발묵 · 먹 튀김"
-description = "번진 먹에서 방울 넷이 튀어
-떨어진 자리마다 먹이 번진다"
-style_tag = "범위"
-icon = ExtResource("icon_ink_splash")
-color = Color(0.78, 0.8, 0.86, 1)
-max_stacks = 1
-weight = 1.0
-branch = &"ink"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_splash_0")])
 
 [sub_resource type="Resource" id="Mod_flower_bees_0"]
 script = ExtResource("3_mod")
@@ -388,7 +353,7 @@ description = "매화가 필 때마다
 icon = ExtResource("icon_flower_bees")
 color = Color(0.62, 0.88, 0.48, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_flower_bees_0")])
 
@@ -398,7 +363,6 @@ id = &"ink"
 title = "먹"
 color = Color(0.78, 0.8, 0.86, 1)
 frame = Color(0.5, 0.52, 0.6, 1)
-reward = SubResource("Up_ink_splash")
 reward_at = 6
 rule = ExtResource("rule_pool")
 
@@ -408,12 +372,29 @@ id = &"critter"
 title = "벌레"
 color = Color(0.62, 0.88, 0.48, 1)
 frame = Color(0.48, 0.7, 0.36, 1)
-reward = SubResource("Up_flower_bees")
 reward_at = 6
 rule = ExtResource("rule_egg")
 
+[sub_resource type="Resource" id="Mod_plum_wide_0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"radius"
+op = 0
+value = 21.0
+
+[sub_resource type="Resource" id="Up_plum_wide"]
+script = ExtResource("2_up")
+id = &"plum_wide"
+title = "매화 · 넓은 꽃"
+description = "꽃이 더 넓게 핀다"
+icon = ExtResource("icon_plum_wide")
+color = Color(0.85, 0.4, 0.55, 1)
+max_stacks = 3
+weight = 1.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_wide_0")])
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_critter_more"), SubResource("Up_critter_dmg"), SubResource("Up_critter_long"), SubResource("Up_critter_quick"), SubResource("Up_ink_long"), SubResource("Up_ink_heavy"), SubResource("Up_ink_dmg"), SubResource("Up_canvas_wide"), SubResource("Up_canvas_hold"), SubResource("Up_canvas_dmg"), SubResource("Up_plum_heal"), SubResource("Up_plum_dmg"), SubResource("Up_vitality"), SubResource("Up_brush")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_critter_more"), SubResource("Up_critter_dmg"), SubResource("Up_critter_long"), SubResource("Up_critter_quick"), SubResource("Up_ink_long"), SubResource("Up_ink_heavy"), SubResource("Up_ink_dmg"), SubResource("Up_canvas_wide"), SubResource("Up_canvas_hold"), SubResource("Up_canvas_dmg"), SubResource("Up_plum_heal"), SubResource("Up_plum_dmg"), SubResource("Up_vitality"), SubResource("Up_brush"), SubResource("Up_plum_wide"), SubResource("Up_flower_bees")])
 synergies = Array[ExtResource("9_syn")]([ExtResource("syn_a"), ExtResource("syn_b")])
 branches = Array[ExtResource("5_branch")]([SubResource("Branch_ink"), SubResource("Branch_critter")])

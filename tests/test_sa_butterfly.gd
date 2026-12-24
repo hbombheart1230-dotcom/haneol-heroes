@@ -121,23 +121,22 @@ func test_warm_draws_all_three_shaders() -> void:
 	assert_bool(fx._strokes.visible).is_true()
 
 
-## 쌓임 소식은 규칙이 켜졌을 때만, STACK_EVERY틱에 한 번만 센다.
-func test_stack_news_needs_the_rule() -> void:
+## 쌓임 소식은 사임당일 때만, STACK_EVERY틱에 한 번만 센다.
+func test_stack_news_needs_saimdang() -> void:
 	var was := CritterPile.on_stack
 	var heard := []
-	CritterPile.on_stack = func(e: Enemy, n: int) -> void: heard.append([e, n])
-	var p: Node2D = auto_free(Node2D.new())
-	add_child(p)
-	SynergyState.reset()
-	CritterPile._stack_at = -1000
-	CritterPile.note_stack(p)
-	assert_array(heard).is_empty()
-	var tag := SynergyDef.new()
-	tag.effect = BranchRuleEgg.new()
-	SynergyState.active.append(tag)
-	CritterPile.note_stack(p)
-	CritterPile.note_stack(p)
-	assert_int(heard.size()).is_equal(1)
+	CritterPile.on_stack = func(e: Enemy, n: int, _need: int) -> void: heard.append([e, n])
+	for id: String in ["gwanggaeto", "shin_saimdang"]:
+		var p: Player = auto_free(Player.new())
+		var h := Health.new()
+		h.name = "Health"
+		p.add_child(h)
+		p.hero = load("res://data/heroes/%s.tres" % id)
+		add_child(p)
+		p.set_physics_process(false)
+		CritterPile._stack_at = -1000
+		CritterPile.note_stack(p)
+		CritterPile.note_stack(p)
+		assert_int(heard.size()).override_failure_message(id).is_equal(1 if id == "shin_saimdang" else 0)
 	assert_int(heard[0][1]).is_equal(0)
-	SynergyState.reset()
 	CritterPile.on_stack = was
