@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_wet.tres" id="syn_wet"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_surge.tres" id="syn_surge"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_tide_form.tres" id="syn_tide_form"]
 [ext_resource type="Resource" path="res://data/upgrades/branch_rules/yi_sun_sin_tide.tres" id="rule_tide"]
 [ext_resource type="Resource" path="res://data/upgrades/branch_rules/yi_sun_sin_cut.tres" id="rule_cut"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeryong_wide.png" id="icon_haeryong_wide"]
@@ -62,13 +63,12 @@ value = 1.1
 script = ExtResource("2_up")
 id = &"haeil_more"
 title = "칼바람 · 잔칼"
-description = "칼바람 베기 세 번 더,
-칼줄 10% 더 길게"
+description = "칼바람이 세 번 더 벤다"
 icon = ExtResource("icon_haeil_more")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_haeil_more_v0"), SubResource("Mod_haeil_more_v1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_haeil_more_v0")])
 
 [sub_resource type="Resource" id="Mod_haeryong_deep_v0"]
 script = ExtResource("3_mod")
@@ -185,7 +185,7 @@ value = 0.843
 [sub_resource type="Resource" id="Up_haeil_fast"]
 script = ExtResource("2_up")
 id = &"haeil_fast"
-title = "칼바람 · 빠른 충전"
+title = "빠른 충전"
 description = "충전 시간 -16%"
 icon = ExtResource("icon_haeil_fast")
 color = Color(0.3, 0.6, 1, 1)
@@ -236,7 +236,7 @@ value = 0.35
 [sub_resource type="Resource" id="Up_counter_window"]
 script = ExtResource("2_up")
 id = &"counter_window"
-title = "울돌목 · 기회"
+title = "반격 기회"
 description = "반격 가능 시간 +0.35초"
 icon = ExtResource("icon_counter_window")
 color = Color(0.95, 0.75, 0.3, 1)
@@ -414,5 +414,5 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_counter_more_0")])
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_haeryong_wide"), SubResource("Up_haeil_more"), SubResource("Up_haeryong_deep"), SubResource("Up_haeryong_finish"), SubResource("Up_pado_more"), SubResource("Up_pado_long"), SubResource("Up_haeil_big"), SubResource("Up_haeil_fast"), SubResource("Up_counter_power"), SubResource("Up_counter_more"), SubResource("Up_counter_window"), SubResource("Up_dash_breath"), SubResource("Up_vitality"), SubResource("Up_blade"), SubResource("Up_swift")])
-synergies = Array[ExtResource("4_syn")]([ExtResource("syn_wet"), ExtResource("syn_surge")])
+synergies = Array[ExtResource("4_syn")]([ExtResource("syn_wet"), ExtResource("syn_surge"), ExtResource("syn_tide_form")])
 branches = Array[ExtResource("5_branch")]([])

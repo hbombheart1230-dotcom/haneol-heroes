@@ -9,7 +9,7 @@ const BUILDS := {
 	"yi_sun_sin": {
 		"blade": {12: {"haeryong_wide": 3, "haeryong_deep": 3, "counter_power": 2, "blade": 2, "sign_storm": 1, "major_whirl": 1},
 			6: {"haeryong_wide": 2, "haeryong_deep": 2, "counter_power": 1, "blade": 1}},
-		"wave": {12: {"pado_more": 3, "pado_long": 2, "haeil_more": 2, "haeil_fast": 2, "reward_path": 1, "major_burst": 1, "haeil_big": 1},
+		"wave": {12: {"pado_more": 3, "pado_long": 2, "haeil_more": 2, "haeil_fast": 2, "major_trail": 1, "major_tide": 1, "haeil_big": 1},
 			6: {"pado_more": 2, "pado_long": 1, "haeil_more": 1, "haeil_fast": 1, "haeil_big": 1}},
 		"allin_tap": {12: {"haeryong_wide": 3, "haeryong_deep": 3, "blade": 3, "sign_storm": 1, "major_whirl": 1, "major_follow": 1},
 			6: {"haeryong_wide": 2, "haeryong_deep": 2, "blade": 2}},

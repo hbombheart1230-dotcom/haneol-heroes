@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_syn"]
+[ext_resource type="Script" path="res://scripts/run/branch_rule_tide.gd" id="2_tide"]
+[ext_resource type="Script" path="res://scripts/data/enemy_fling_data.gd" id="3_fling"]
+[ext_resource type="Texture2D" path="res://assets/vfx/dash_spray.png" id="4_spray"]
+[ext_resource type="Texture2D" path="res://assets/vfx/foam.png" id="5_foam"]
+
+; 순신 파도격 큰 변형 '물살' (패 v4, 12-24): 갈래 규칙이던 것을 파도격 큰 변형 하나로. 켜는 길 = 짝 (needs major_tide 하나).
+[sub_resource type="Resource" id="Fling_tide"]
+script = ExtResource("3_fling")
+fling_px = 220.0
+fling_time = 0.45
+fling_hold = 0.03
+fling_lift = 0.0
+path_pad = 10.0
+path_damage_mult = 0.5
+path_knock = 200.0
+wall_stun = 0.5
+wall_shake = 0.12
+trail_tex = ExtResource("4_spray")
+trail_gap = 34.0
+trail_width = 24.0
+trail_life = 0.45
+splat_tex = ExtResource("5_foam")
+splat_size = 96.0
+splat_life = 0.5
+ink = Color(0.2, 0.3, 0.5, 0.35)
+
+[sub_resource type="Resource" id="Rule_tide"]
+script = ExtResource("2_tide")
+skills = Array[StringName]([&"pado"])
+fling = SubResource("Fling_tide")
+dist_mult = 1.0
+dist_per_card = 0.0
+dist_max_mult = 1.0
+cooldown = 1.2
+max_live = 4
+min_damage = 1
+
+[resource]
+script = ExtResource("1_syn")
+id = &"yi_form_tide"
+title = "물살"
+description = "맞은 졸병이 미끄러져 다른 적과 부딪힌다"
+needs = Array[StringName]([&"major_tide"])
+effect = SubResource("Rule_tide")

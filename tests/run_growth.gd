@@ -16,12 +16,22 @@ var spawner: EnemySpawner
 var major_pending: int = 0
 var picks: Array[String] = []
 var count: int = 3
+## 부족함 재기 (12-24 메인 v3·v4): HH_PICK=conc 한 기술로 모음 (기본 = 늘 첫 장), HH_VFX_EVERY0=1 경지로 저절로 오름 끔,
+## HH_V3=1 = 저절로 오름 끔 + 단계는 그 기술 패 1·3·5·7장 = 1·2·3·4단계 (자료 덮어쓰기 흉내).
+var slot_cards := {&"tap": 0, &"dash": 0, &"charge": 0, &"counter": 0}  ## 기술마다 고른 패 수 (큰 변형 포함, 이 재기가 센다)
+var ordinary_picks := 0  ## 고르기 횟수 (한 번에 여러 단계 합친 것도 한 번)
+var merged_steps := 0  ## 합쳐서 오른 단계 수 합
+var first3_wave := -1  ## 어느 기술이든 3단계에 처음 닿은 숨 고르기 차례 (1부터)
+var _breaks := 0
+const V3_RAW := [0, 1, 1, 3, 3, 6, 6, 9, 9, 9, 9, 9, 9, 9, 9, 9]
 
 
 func begin(player: Player, caster: SkillCaster, atk: AutoAttack, sp: EnemySpawner, seed_value: int, clock: Callable) -> void:
 	var cfg := ResourceLoader.load(RUN_PATH, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as RunConfig
 	count = cfg.choice_count
 	progress = RunProgress.new(cfg)
+	if OS.get_environment("HH_VFX_EVERY0") == "1" or OS.get_environment("HH_V3") == "1":
+		progress.rules().vfx_every = 0
 	SkillGrowthData.top_open = false  # 앞 판이 경지 15에서 연 맨 위 단계가 남지 않게 (게임은 GrowthApply가 판마다)
 	build = RunBuild.new()
 	build.begin(player, caster, atk)
@@ -87,6 +97,7 @@ func _on_breather(_slow: bool) -> void:
 			break
 		var m: UpgradeDef = majors[0]  # 형 순서는 FormPick.roll이 굴린다 (게임·자동 조작과 같게 첫 장)
 		build.apply(m)
+		_after(m)
 		progress.stacks[m.id] = int(progress.stacks.get(m.id, 0)) + 1
 		picks.append("*" + String(m.id))
 	for g in gains:
@@ -95,9 +106,11 @@ func _on_breather(_slow: bool) -> void:
 		choices = FillerCards.top_up(choices, count, rng) if pool else choices  # main과 같게 (모자라면 기본 보상 패, 12-15 '나')
 		if choices.is_empty():
 			break
-		var u: UpgradeDef = choices[0]
+		var u: UpgradeDef = _choose(choices)
 		var top := BranchLock.top(build.hero.upgrade_pool, u, progress.stacks)  # main과 같게 (고르기 전 값)
 		build.apply(u)
+		ordinary_picks += 1
+		_after(u)
 		if u is FillerCard:
 			(u as FillerCard).use(build.player)  # main과 같게 (판 안에서 바로)
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
@@ -105,5 +118,69 @@ func _on_breather(_slow: bool) -> void:
 			if build.card_capped(u, 1):  # 난이도 맨 위 단계 문턱 앞에서 멈춤 (main과 같게)
 				break
 			build.apply(u)
+			merged_steps += 1
+			_after(u)
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 		picks.append("%s×%d<%s>" % [u.id, g, "/".join(choices.map(func(x: UpgradeDef) -> String: return String(x.id)))])  # 고른 것<제시된 것> (늘 첫 장, 12-20)
+	_breaks += 1
+	if first3_wave < 0 and stage_counts()[1] > 0:
+		first3_wave = _breaks
+
+
+## 패가 건드린 기술 (칸 이름 목록).
+func slots_of(u: UpgradeDef) -> Array:
+	var out: Array = []
+	for m in u.mods:
+		if slot_cards.has(m.target) and not out.has(m.target):
+			out.append(m.target)
+	return out
+
+
+func _choose(choices: Array[UpgradeDef]) -> UpgradeDef:
+	if OS.get_environment("HH_PICK") != "conc":
+		return choices[0]
+	var best := choices[0]
+	var bs := -1
+	for c in choices:
+		var sc := 0
+		for sl in slots_of(c):
+			sc = maxi(sc, int(slot_cards[sl]))
+		if c is FillerCard:
+			sc = -1
+		if sc > bs:
+			bs = sc
+			best = c
+	return best
+
+
+func _after(u: UpgradeDef) -> void:
+	for sl in slots_of(u):
+		slot_cards[sl] = int(slot_cards[sl]) + 1
+		if OS.get_environment("HH_V3") == "1":
+			var sk := build.hero.kit.get(sl) as SkillDef
+			build._set_raw(sk, V3_RAW[mini(int(slot_cards[sl]), V3_RAW.size() - 1)])
+
+
+## [끝 모습 단계(이번 난이도 맨 위 이상) 기술 수, 3단계 이상 기술 수] — 지금 기술 단계 기준.
+func stage_counts() -> Array:
+	var top := 0
+	var three := 0
+	var g := SkillGrowthData.get_default()
+	for sl in slot_cards:
+		var sk := build.hero.kit.get(sl) as SkillDef
+		if sk == null:
+			continue
+		var st := g.stage_of(sk.vfx_level)
+		top += 1 if st >= 3 + (1 if SkillGrowthData.mode != 0 else 0) else 0
+		three += 1 if st >= 3 else 0
+	return [top, three]
+
+
+## 한 줄 요약 (재기용): 고르기 횟수·합침 단계·기술별 (패 수/단계)·맨 위 기술 수·3단계 첫 숨.
+func summary() -> Dictionary:
+	var g := SkillGrowthData.get_default()
+	var per := []
+	for sl in slot_cards:
+		var sk := build.hero.kit.get(sl) as SkillDef
+		per.append("%s %d/%d" % [sl, int(slot_cards[sl]), g.stage_of(sk.vfx_level) if sk else -1])
+	return {"picks": ordinary_picks, "merged": merged_steps, "per": " ".join(per), "top": stage_counts()[0], "three": stage_counts()[1], "first3": first3_wave, "level": progress.level}

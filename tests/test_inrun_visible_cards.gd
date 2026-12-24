@@ -120,7 +120,7 @@ func test_hero_boss_mult_only_for_real_bosses() -> void:
 func test_level_heal_and_top_stage_from_15() -> void:
 	var r := load("res://data/runs/level_rules.tres") as LevelRules
 	assert_float(r.level_heal).is_greater(0.0)
-	assert_int(r.top_stage_level).is_equal(15)
+	assert_int(r.top_stage_level).is_equal(0)  # 패 v4: 경지 15 문턱 없음
 	assert_int(r.stats_every).is_equal(0)  # 경지 오름은 능력치를 안 올린다 (공격 속도도 패로만, 사용자 2026-12-01)
 	for id in HEROES:
 		assert_array(_hero(id).level_up.mods).override_failure_message(id).is_empty()
