@@ -46,8 +46,8 @@ script = ExtResource("2_up")
 vfx_level_gain = 1
 id = &"major_field"
 title = "벽력돌파 · 감전 지대"
-description = "벼락이 친 길에 2.5초 동안
-작은 벼락이 계속 떨어진다"
+description = "벼락이 친 길에 전기가 남아
+2.5초 동안 계속 친다"
 icon = ExtResource("icon_major_field")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 1

@@ -16,6 +16,7 @@ var hit_interval: float = 0.5
 var bites: int = 0
 ## 멈칫하게 하는 물기 (CritterSkill.flinch): 0 = 모두, 1 = 첫·마지막만, 2 = 잡몹 모두·정예 이상 마지막만.
 var flinch: int = 0
+var on_second: Callable  # 두 번째 입에 한 번 (물린 적): 화접도가 옆 적으로 번진다 (CritterSkill.spill)
 var seek_radius: float = 520.0
 var touch_radius: float = 34.0
 var color: Color = Color(0.85, 0.4, 0.55)
@@ -255,6 +256,8 @@ func _physics_process(delta: float) -> void:
 		t.soft_hit = false
 		if bit:  # 사라지기 전 마지막 물기는 크게
 			hits += 1
+			if hits == 2 and on_second.is_valid():
+				on_second.call(t)
 			if boss_bite_slow < 1.0 and boss_soft and CritterSwat.is_boss_tier(t):
 				var by_was := BossBreak.by
 				BossBreak.by = MetaRef.valid(ctx.player) as Player  # 무력화 몫은 벌레 주인의 배율로 (부른 사임당)

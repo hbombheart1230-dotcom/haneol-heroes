@@ -230,9 +230,10 @@ class TrailRun extends SkillRun:
 			if storm:  # 벼락 밭: 치는 순간마다 작은 벼락 (웅덩이 그림 대신)
 				z.no_art = true
 				var r := z.radius
+				var along := (b - a).normalized() if a.distance_squared_to(b) > 1.0 else Vector2.RIGHT
 				z.on_tick = func(_n: int) -> void:
 					if is_instance_valid(storm):
-						storm.field_tick(at, r)
+						storm.field_tick(at, r, along)
 			ctx.add_to_world(z, at)
 		finished = true
 		return finished

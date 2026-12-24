@@ -178,13 +178,16 @@ func path_burn(a: Vector2, b: Vector2, width: float) -> void:
 		_crawl.put(Transform2D(0.0, Vector2(width, width * SQUASH) * VfxRng.range_f(0.9, 1.2), 0.0, b), _now, 0.0, i * 2, 2.0, VfxRng.f(), 0.7)
 
 
-## 벼락 밭 (벽력돌파 큰 변형): 지대가 한 번 칠 때마다 안쪽 한 곳에 작은 벼락 + 땅을 기는 전기. r = 지대 반경.
-func field_tick(at: Vector2, r: float) -> void:
-	var spot := at + Vector2.from_angle(VfxRng.f() * TAU) * r * sqrt(VfxRng.f()) * 0.8 * Vector2(1.0, SQUASH)
-	fall(spot, 0.0, false)
-	land(spot, 46.0)
-	for i in 2:
-		_crawl.put(Transform2D(0.0, Vector2(r, r * SQUASH) * 0.9, 0.0, at), _now, 0.0, _pick(&"crawl"), 2.0, VfxRng.f(), 0.7)
+## 감전 지대 (벽력돌파 큰 변형): 한 번 칠 때마다 길을 따라 낮은 전기가 한 번 달리고 세 곳에서 땅을 기며 튄다. 하늘 벼락은 없다
+## (하늘에서 떨어지는 것은 '벼락 길' 변형: 둘이 똑같아 보였다, 메인 12-24). at = 길 가운데, r = 지대 반경, dir = 길 방향.
+func field_tick(at: Vector2, r: float, dir: Vector2 = Vector2.RIGHT) -> void:
+	_runs.put(_along(at - dir * r, at + dir * r), _now, 0.0, _pick(&"run"), 4.0, 3.0 + VfxRng.f() * 0.99, 0.4)  # 길 전체에 낮은 전기가 한 번 달린다
+	for i in 3:
+		var spot := at + dir * r * (float(i - 1) * 0.6 + VfxRng.range_f(-0.12, 0.12)) + dir.orthogonal() * VfxRng.range_f(-26.0, 26.0)
+		_cracks.put(Transform2D(0.0, Vector2(70.0, 70.0 * SQUASH), 0.0, spot), _now, 0.0, _pick(&"crack"), 0.0, 0.8, 0.45)
+		_light(spot, 110.0, 0.3)
+		_sparks.put(_at(spot), _now, 0.0, _pick(&"spark"), 0.8, 0.3, 0.3)
+		_crawl.put(Transform2D(0.0, Vector2(r, r * SQUASH) * 0.5, 0.0, spot), _now, 0.0, _pick(&"crawl"), 2.0, VfxRng.f(), 0.6)
 
 
 ## 길 a→b를 따라 길쭉한 그을음 (반 폭 half).

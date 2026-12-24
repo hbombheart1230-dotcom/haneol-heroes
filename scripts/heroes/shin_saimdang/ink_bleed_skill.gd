@@ -178,7 +178,8 @@ class BurstRun extends SkillRun:
 			for en in ctx.enemies_near_segment(a, b, skill.width * 0.6):
 				if ctx.hit(en, skill.burst_damage):
 					hits += 1
-			ctx.strip(a, b)
+			for k in 3:  # 길을 따라 속이 찬 먹 얼룩 셋이 한꺼번에 크게 터진다 (맞는 폭 끝까지). 흰 조각 하나만 튀던 것 (12-25)
+				InkSplat.spawn(ctx, a.lerp(b, k * 0.5), skill.width * 0.6 + 20.0)
 			ctx.impact(b, b - a)
 			finished = true
 		return finished

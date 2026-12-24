@@ -15,7 +15,7 @@ const STRICT := [&"critter_more"]  ## 센 적 앞에서도 꼭 달라져야 하�
 
 const TIMES := {&"sign_storm": 3, &"major_trail": 2}  ## 여러 번 써야 켜지는 패: 셋째 해룡참 · 앞 파도격이 남긴 길 (견주는 판도 같은 번 쓴다)
 const GAP := 90  ## 거듭 쓰는 사이 틀
-const THIN := [&"pado_long", &"jeong_wide"]  ## 한 장 차이가 적 간격(10px)보다 얇은 패: 세 장을 한꺼번에 얹어 견준다
+const THIN := [&"pado_long", &"jeong_wide", &"star_dmg"]  ## 한 장 차이가 적 간격(10px)보다 얇은 패: 세 장을 한꺼번에 얹어 견준다
 
 var _base := {}
 var _top := false

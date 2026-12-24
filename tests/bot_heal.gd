@@ -74,7 +74,7 @@ static func view_of(p: Player) -> Rect2:
 
 
 ## 보이는 것을 기억에 넣고, 보이는 자리인데 없어진 것은 잊는다.
-static func _look(f: Object, view: Rect2, now: float) -> void:
+static func _look(f: Object, view: Rect2, now: float, boss: Enemy = null, from: Vector2 = Vector2.ZERO) -> void:
 	var real := {}
 	for j: Vector2 in f.get(&"jars"):
 		real[j] = false
@@ -82,7 +82,7 @@ static func _look(f: Object, view: Rect2, now: float) -> void:
 		real[d["pos"]] = true
 	var re: Array = BotHands.P["react"]
 	for at: Vector2 in real:
-		if not view.has_point(at):
+		if not view.has_point(at) or (boss != null and BotHints.on() and not BotFloorOut.sees(boss, from, at)):
 			continue
 		if not _mem.has(at) or bool(_mem[at]["pot"]) != bool(real[at]):  # 항아리가 깨져 그 자리에 탕약이 나온 것도 새로 본 것
 			_n += 1
@@ -134,7 +134,7 @@ static func tick(bot: BossSim, p: Player, seen: Array, boss: Enemy, act: String,
 		_mem = {}  # 구역을 넘었다: 앞 구역의 자리는 잊는다
 	_last = p.global_position
 	var view := view_of(p)
-	_look(f, view, now)
+	_look(f, view, now, boss, p.global_position)
 	var to := _pick(f, p, view, now)
 	if to == Vector2.INF:
 		_to = Vector2.INF

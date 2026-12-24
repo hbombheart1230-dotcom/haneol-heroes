@@ -143,7 +143,8 @@ func test_dash_path_uses_its_own_layers_and_empties() -> void:
 	assert_int(s._big.live() + s._bolts.live()).is_equal(0)
 	assert_vector(s._along(Vector2(10, 0), Vector2(200, 40)) * Vector2.RIGHT).is_equal_approx(Vector2(200, 40), Vector2(0.1, 0.1))
 	s.field_tick(Vector2.ZERO, 200.0)
-	assert_int(s._bolts.live()).is_equal(1)
+	assert_int(s._bolts.live()).is_equal(0)  # 감전 지대: 하늘 벼락 없이 땅의 전기만 (벼락 길과 갈리게, 12-25)
+	assert_int(s._cracks.live()).is_equal(3)
 	s._process(GwStormLayer.WRAP)
 	for l: GwStormLayer in [s._runs, s._trails, s._glow, s._sparks, s._crawl, s._bolts, s._cracks]:
 		assert_int(l.live()).is_equal(0)
