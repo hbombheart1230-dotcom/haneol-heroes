@@ -16,6 +16,7 @@ paint_sweep = 1.0
 paint_from = 0.3
 paint_out = true
 fit_exact = true
+fit_uncapped = true
 art_fill = 1.05
 gold_ring = false
 glow = 0.1
