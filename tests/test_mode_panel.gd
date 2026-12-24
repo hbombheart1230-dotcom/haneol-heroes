@@ -51,16 +51,66 @@ func _tap(sel: StageSelect, pos: Vector2) -> void:
 	sel.handle_touch(0, pos, false)
 
 
-## 단추 글: 준비된 모드가 하나면 그 이름, 둘이면 둘 다 (메인 12-23).
-func test_button_reads_every_ready_mode() -> void:
+## 단추: 준비된 모드마다 큰 단추 하나 (하나면 줄 전체, 둘이면 나란히 · 겹치지 않음 · 높이 96 · 글씨가 다 들어감, 사용자 12-24).
+func test_one_big_button_for_every_ready_mode() -> void:
 	var was: bool = SideMode.data(SideMode.HUNT).ready
 	SideMode.data(SideMode.HUNT).ready = false
-	assert_str(StageSelectSide.label()).is_equal("끝없는 싸움")
+	var row := StageSelectSide.rect(VIEW)
+	assert_bool(StageSelectSide.rect_of(VIEW, 0).is_equal_approx(row)).is_true()
 	SideMode.data(SideMode.HUNT).ready = true
-	assert_str(StageSelectSide.label()).is_equal("끝없는 싸움 · 적장 사냥")
-	var r := StageSelectSide.rect(VIEW)
-	assert_int(UiStyle.fit_px(UiStyle.TITLE_FONT, StageSelectSide.label(), StageSelectSide.PX, r.size.x - 32.0, 18)).is_greater_equal(24)
+	var a := StageSelectSide.rect_of(VIEW, 0)
+	var b := StageSelectSide.rect_of(VIEW, 1)
+	assert_bool(a.intersects(b)).is_false()
+	assert_bool(row.encloses(a) and row.encloses(b)).is_true()
+	assert_float(a.size.y).is_greater_equal(96.0)
+	assert_float(a.size.x).is_equal_approx(b.size.x, 0.5)
+	for en: bool in [false, true]:
+		Loc.english = en
+		for d in SideMode.shown():
+			var px := UiStyle.fit_px(UiStyle.TITLE_FONT, Loc.t(d.title), StageSelectSide.PX, a.size.x - 28.0, 20)
+			assert_int(px).is_greater_equal(34)
+			assert_float(UiStyle.TITLE_FONT.get_string_size(Loc.t(d.title), HORIZONTAL_ALIGNMENT_LEFT, -1, int(px * 0.85)).x).is_less_equal(a.size.x - 28.0)
+	Loc.english = false
+	assert_bool(StageSelectSide.hit(VIEW, b.get_center())).is_true()  # 짚은 단추를 기억: 창이 그 모드에 빛을 둔다
+	assert_int(StageSelectSide.last).is_equal(1)
+	assert_bool(StageSelectSide.hit(VIEW, a.get_center())).is_true()
+	assert_int(StageSelectSide.last).is_equal(0)
+	assert_bool(StageSelectSide.hit(VIEW, Vector2(a.end.x + StageSelectSide.GAP * 0.5, a.get_center().y))).is_false()  # 틈
 	SideMode.data(SideMode.HUNT).ready = was
+
+
+## 창의 패: 앞의 1.6배 높이·1.4배 글씨, 있는 그림을 어둡게 깔고, 세 화면 (보통·폴드 바깥·안쪽)에서 화면 안에 들어간다.
+func test_panel_cards_are_big_and_fit_every_screen() -> void:
+	SideMode.data(SideMode.HUNT).ready = true
+	assert_float(ModePanel.CARD_H).is_greater_equal(168.0 * 1.6)
+	assert_int(ModePanel.TITLE_PX).is_greater_equal(int(38 * 1.39))
+	assert_int(ModePanel.BLURB_PX).is_equal(28)
+	assert_float(ModePanel.ART_SHADE).is_less(0.5)
+	for d in SideMode.shown():
+		assert_object(d.art).is_not_null()
+		var src := ModePanel.art_src(d.art.get_size(), Vector2(608, 253), d.art_focus)
+		assert_bool(Rect2(Vector2.ZERO, d.art.get_size()).encloses(src)).is_true()
+		assert_float(src.size.x / src.size.y).is_equal_approx(608.0 / 253.0, 0.01)  # 찌그러지지 않는다
+	for vp: Vector2 in [VIEW, Vector2(720, 1680), Vector2(1152, 1280)]:
+		var p: ModePanel = auto_free(ModePanel.new())
+		add_child(p)
+		p.size = vp
+		p.open(YI, 1)
+		assert_int(p.focus).is_equal(1)
+		assert_bool(Rect2(Vector2.ZERO, vp).encloses(p.paper_rect())).is_true()
+		assert_bool(p.paper_rect().encloses(p.card_rect(0)) and p.paper_rect().encloses(p.card_rect(1))).is_true()
+		assert_bool(p.card_rect(0).intersects(p.card_rect(1))).is_false()
+		for en: bool in [false, true]:
+			Loc.english = en
+			for d in p.modes:
+				var w := p.card_rect(0).size.x - 32.0
+				for line: Array in [[d.blurb, ModePanel.BLURB_PX, 18]]:
+					var px := UiStyle.fit_px(UiStyle.BODY_FONT, line[0], line[1], w, line[2])
+					assert_float(UiStyle.BODY_FONT.get_string_size(Loc.t(line[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x).is_less_equal(w)
+		Loc.english = false
+		p.queue_free()
+	var long := "으뜸: 버틴 시간 13:52   ·   처치 1140   ·   12바퀴"
+	assert_float(UiStyle.BODY_FONT.get_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, -1, ModePanel._fit(long, ModePanel.RECORD_PX, 608.0)).x).is_less_equal(609.0)
 
 
 ## 단추 줄은 전장 패와 아래 줄 사이에 있고 서로 겹치지 않는다. 패는 그만큼 위로, 위쪽 이름·성장 줄을 덮지 않는다.
@@ -70,7 +120,7 @@ func test_button_row_sits_between_cards_and_bottom_row() -> void:
 	var last := sel.card_rect(sel.slot_count() - 1)
 	assert_float(last.end.y).is_less_equal(r.position.y)
 	assert_float(r.end.y).is_less_equal(sel.change_rect().position.y)
-	assert_float(r.size.y).is_greater_equal(60.0)  # 손가락 닿는 높이
+	assert_float(r.size.y).is_greater_equal(96.0)  # 큰 단추 (사용자 12-24)
 	assert_float(sel.card_rect(0).position.y - 62.0 - 60.0).is_greater_equal(178.0)  # 제목 글자 위 끝이 성장 줄 아래
 	assert_int(sel.what_at(r.get_center())).is_equal(StageSelectSide.WHAT)
 	sel.set_expedition(true)  # 원정 보기: 다른 영웅의 전장 목록이라 단추 없음

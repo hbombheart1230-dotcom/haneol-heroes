@@ -11,14 +11,24 @@ signal flow_picked(mode: StringName)
 ## 전체판에서 열리는 모드를 눌렀다: 구매 창에 띄울 글.
 signal buy_asked(why: String)
 
-const W := 640.0
-const CARD_H := 168.0
+const W := 664.0
+## 패 높이·글씨: 앞의 1.6배·1.4배 (사용자 12-24 "너무 칸이 작다").
+const CARD_H := 269.0
 const GAP := 18.0
 const HEAD_H := 96.0
+const TITLE_PX := 53
+const BLURB_PX := 28
+const RECORD_PX := 31
+const LOCK_PX := 25
+## 패 뒤 그림을 누르는 어둠 (글이 읽히게) · 잠긴 패는 더 어둡게.
+const ART_SHADE := 0.42
+const ART_SHUT := 0.24
 
 var hero: HeroData
 var modes: Array[SideModeData] = []
 var _press := -1
+## 단추에서 짚고 온 모드 (금빛 테 한 겹 더). 없으면 -1.
+var focus := -1
 
 
 func _ready() -> void:
@@ -28,8 +38,9 @@ func _ready() -> void:
 	hide()
 
 
-func open(h: HeroData) -> void:
+func open(h: HeroData, at: int = -1) -> void:
 	hero = h
+	focus = at
 	modes = SideMode.shown()
 	_press = -1
 	show()
@@ -108,17 +119,43 @@ func _draw() -> void:
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(p.position.x, p.position.y + 62.0), hero.display_name if hero else "", 40, UiStyle.GOLD, W)
 	UiStyle.gold_rule(self, Vector2(p.get_center().x, p.position.y + 78.0), W * 0.3)
 	for i in modes.size():
-		var d := modes[i]
-		var r := card_rect(i)
-		var shut := SideMode.locked(d.id)
-		UiStyle.press_panel(self, r, _press == i, UiStyle.GOLD_DIM if shut else UiStyle.GOLD)
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 50.0), d.title, 38,
-			UiStyle.GOLD_DIM if shut else UiStyle.GOLD, r.size.x)
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 86.0), d.blurb, 20, Color(UiStyle.PAPER, 0.8), r.size.x,
-			Color(0, 0, 0, 0.6), 3)
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 120.0), record_line(d), 22, Color(UiStyle.PAPER, 0.95), r.size.x,
-			Color(0, 0, 0, 0.6), 3)
-		var lock := lock_line(d)
-		if lock != "":
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 150.0), lock, 18, Color(UiStyle.GOLD, 0.8), r.size.x,
-				Color(0, 0, 0, 0.6), 3)
+		_card(i)
+
+
+## 순수: 그림에서 패 모양(가로세로 비)으로 잘라 쓸 자리 — 너비는 다, 높이는 focus를 가운데로.
+static func art_src(tex_size: Vector2, card: Vector2, focus_y: float) -> Rect2:
+	var h := minf(tex_size.x * card.y / maxf(card.x, 1.0), tex_size.y)
+	return Rect2(0.0, clampf(tex_size.y * focus_y - h * 0.5, 0.0, tex_size.y - h), tex_size.x, h)
+
+
+func _card(i: int) -> void:
+	var d := modes[i]
+	var r := card_rect(i)
+	var shut := SideMode.locked(d.id)
+	var gold := UiStyle.GOLD_DIM if shut else UiStyle.GOLD
+	UiStyle.press_panel(self, r, _press == i, gold)
+	if d.art:
+		var k := (ART_SHUT if shut else ART_SHADE) * (0.75 if _press == i else 1.0)
+		var inner := r.grow(-8.0)
+		draw_texture_rect_region(d.art, inner, art_src(d.art.get_size(), inner.size, d.art_focus), Color(k, k, k))
+		draw_rect(Rect2(inner.position.x, inner.position.y + inner.size.y * 0.42, inner.size.x, inner.size.y * 0.58), Color(0, 0, 0, 0.35))  # 설명·기록 줄 밑
+	if focus == i and not shut:
+		for k in 2:
+			draw_rect(r.grow(4.0 + k * 4.0), Color(UiStyle.GOLD, 0.3 - k * 0.12), false, 4.0)
+	var x := r.position.x + 16.0
+	var w := r.size.x - 32.0
+	var y := r.position.y
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(x, y + 82.0), d.title, UiStyle.fit_px(UiStyle.TITLE_FONT, d.title, TITLE_PX, w, 30), gold, w)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(x, y + 136.0), d.blurb, UiStyle.fit_px(UiStyle.BODY_FONT, d.blurb, BLURB_PX, w, 18), Color(UiStyle.PAPER, 0.9), w,
+		Color(0, 0, 0, 0.75), 5)
+	var rec := record_line(d)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(x, y + 190.0), rec, _fit(rec, RECORD_PX, w), Color(UiStyle.PAPER, 0.98), w, Color(0, 0, 0, 0.75), 5)
+	var lock := lock_line(d)
+	if lock != "":
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(x, y + 236.0), lock, _fit(lock, LOCK_PX, w), Color(UiStyle.GOLD, 0.9), w, Color(0, 0, 0, 0.75), 5)
+
+
+## 긴 줄은 한 줄에 들어가게 줄인다 (기록 줄은 한글도 길다: fit_px는 영어에서만 줄인다).
+static func _fit(s: String, px: int, w: float) -> int:
+	var got := UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	return px if got <= w else maxi(int(px * w / got), 16)

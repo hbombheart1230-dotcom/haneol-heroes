@@ -183,7 +183,7 @@ func what_at(pos: Vector2) -> int:
 		return -4
 	if StageSelectRush.what_at(pos, _vp(), not expedition) != -99:
 		return StageSelectRush.what_at(pos, _vp(), not expedition)  # 대장 바로 -5, 그 패의 길 -7 (시험판)
-	if StageSelectSide.shown(self) and StageSelectSide.rect(_vp()).has_point(pos):
+	if StageSelectSide.shown(self) and StageSelectSide.hit(_vp(), pos):
 		return StageSelectSide.WHAT
 	if expedition_rect().has_point(pos) and not expedition:
 		return -2
