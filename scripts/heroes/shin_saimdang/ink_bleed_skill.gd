@@ -128,6 +128,8 @@ func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int) -> int
 				var z := DamageZone.new()
 				z.ctx = ctx
 				z.radius = width * grow_from
+				if not is_equal_approx(grow_to, grow_from):
+					z.radius_end = width * grow_to
 				z.duration = duration
 				z.interval = interval
 				z.damage = dmg
