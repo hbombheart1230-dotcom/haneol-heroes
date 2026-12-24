@@ -75,6 +75,9 @@ static var opening_seen: bool = false
 static var intro_seen: bool = false
 ## 공통 이야기는 한 번만 (사용자 12-07). 영웅 이야기는 story_once를 따로 본다.
 static var prologue_once: bool = true
+## 처음 하는 사람은 싸움 먼저 (안 가, 12-24 사용자께 여쭙는 중 — 기본 끔 = 지금대로): 켜면 맨 처음 한 번은 이야기 둘 없이 바로 첫 전장으로 가고,
+## 공통 이야기는 첫 판 뒤 전장 목록 앞에 나온다 (StartFlow). 저장 안 함.
+static var fight_first: bool = false
 ## 설정 "이야기 다시 보기"를 눌렀다 (저장 안 함): 다음 입장 뒤 이야기를 꺼 뒀어도 공통 이야기를 한 번 보여 준다.
 static var story_replay: bool = false
 ## 이야기를 이미 본 영웅 id들 (영웅 이야기는 영웅마다 처음 한 번).

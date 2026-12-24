@@ -22,6 +22,8 @@ var stage: StageTheme
 var unlock_line: String = ""
 ## 이 승리로 다음 전장이 새로 열렸나 (RunEnd.record).
 var next_opened := false
+## 진 판: 다시 하면 먼저 받는 패를 알리는 한 줄 (DefeatHint.lesson_line, RunEnd.record가 넣는다). 비면 없음.
+var lesson_line: String = ""
 ## 쓰러지는 한 박자(DeathBeat) 동안 결과 판을 숨긴다 (판은 이미 끝났다).
 var result_hold := false
 ## 이긴 판에서 기술 모습 단계가 올랐을 때 결과 화면 한 줄 (LookTier.rise_line)과 뜬 때(ms).

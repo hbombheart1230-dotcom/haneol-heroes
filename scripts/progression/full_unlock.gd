@@ -49,10 +49,10 @@ static func expedition_locked() -> bool:
 
 
 ## 이 난이도가 사면 바로 열리는지 (산 것으로 치고 원래 조건을 본다). 구매 창을 띄울지 정할 때.
-static func would_open(e: DifficultyData, hero: HeroData, owner: HeroData, progress: CampaignProgress) -> bool:
+static func would_open(e: DifficultyData, hero: HeroData, owner: HeroData, progress: CampaignProgress, stage_id: StringName = &"") -> bool:
 	var records := GameSettings.level_cleared.duplicate(true)
 	_preview = true
-	var ok := DifficultyUnlock.is_open(e, hero, owner, progress)
+	var ok := DifficultyUnlock.is_open(e, hero, owner, progress, null, stage_id)
 	_preview = false
 	GameSettings.level_cleared = records  # 미리 보기는 연 기록을 남기지 않는다
 	return ok

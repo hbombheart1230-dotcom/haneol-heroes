@@ -9,32 +9,8 @@ msgid "체력 · 경지"
 msgstr "HP · Mastery"
 
 #: data/coach/first_run.tres:sub
-msgid "띠가 체력, 숫자가 경지"
-msgstr "Bar: HP · Number: Mastery"
-
-#: data/coach/first_run.tres:title
-msgid "끌면 걷기"
-msgstr "Drag to Walk"
-
-#: data/coach/first_run.tres:sub
-msgid "화면 아무 데나 대고 끕니다"
-msgstr "Touch anywhere and drag"
-
-#: data/coach/first_run.tres:title
-msgid "톡 → 치기"
-msgstr "Tap → Attack"
-
-#: data/coach/first_run.tres:sub
-msgid "제자리에서 톡톡톡"
-msgstr "Tap, tap, tap in place"
-
-#: data/coach/first_run.tres:title
-msgid "튕기면 내닫기"
-msgstr "Flick to Dash"
-
-#: data/coach/first_run.tres:sub
-msgid "빠르게 튕기면 내닫습니다"
-msgstr "A quick flick makes you Dash"
+msgid "띠가 체력, 숫자가 경지\n경지가 오르면 새 힘을 고릅니다"
+msgstr "Bar: HP. Number: Mastery\nMastery Up: new power"
 
 #: data/coach/first_run.tres:title
 msgid "기술"
@@ -149,8 +125,8 @@ msgid "반격"
 msgstr "Counter"
 
 #: data/tutorial/controls.tres:hint
-msgid "예고를 보고 내닫기로 피한 뒤\n곧바로 톡 치면 강한 반격이 나갑니다"
-msgstr "Read the warning and dash out of it\nTap right away for a strong Counter"
+msgid "예고를 보고 내닫기로 피한 뒤\n곧바로 아무 데나 톡 치면 반격이 나갑니다"
+msgstr "Read the warning and dash out of it\nTap anywhere right away to Counter"
 
 #: data/tutorial/controls.tres:button_hint
 msgid "예고를 보고 내닫기로 피한 뒤\n곧바로 기술 단추를 누르면 반격이 나갑니다"
@@ -165,12 +141,12 @@ msgid "강화 고르기"
 msgstr "Choose a Talisman"
 
 #: data/tutorial/controls.tres:hint
-msgid "경지가 오르면 패 한 장이 나옵니다\n셋 중 하나를 눌러 고르세요"
-msgstr "Each Mastery Up brings a Talisman\nTap one of the three to choose"
+msgid "적을 물리치면 경지가 올라 패를 받습니다\n셋 중 마음에 드는 하나를 누르세요"
+msgstr "Beat enemies for Mastery and a Talisman\nTap the one you like of the three"
 
 #: data/tutorial/controls.tres:wave_hint
-msgid "공력이 차면 경지가 오르고 패 한 장\n패는 물결 사이 숨 고르기에서 고른다"
-msgstr "Full power: Mastery Up and a Talisman\nPick Talismans in the Breather between Waves"
+msgid "적을 물리치면 경지가 올라 패를 받습니다\n물결이 끝날 때 셋 중 하나를 고르세요"
+msgstr "Beat enemies for Mastery and a Talisman\nPick one of three when the Wave ends"
 
 #: data/tutorial/practice_dummy.tres:display_name
 msgid "허수아비"
@@ -179,3 +155,39 @@ msgstr "Scarecrow"
 #: data/tutorial/practice_enemy.tres:display_name
 msgid "연습 망령"
 msgstr "Practice Ghost"
+
+#: data/tips/tips.tres:text
+msgid "왼쪽 아래 노란 칸만큼 내닫습니다\n다 쓰면 잠깐 뒤 다시 찹니다"
+msgstr "Yellow dots at the bottom left are your Dashes\nSpent ones refill in a moment"
+
+#: data/tips/tips.tres:text
+msgid "통·항아리·수박에 내달으면 깨집니다\n탕약이 나오면 다가가 마시세요"
+msgstr "Dash into barrels, jars or melons to break them\nWalk over a Tonic to drink it"
+
+#: data/tips/tips.tres:text
+msgid "체력 아래 푸른 막대도 깎입니다\n다 깎이면 우두머리가 무너집니다"
+msgstr "Your hits also drain the blue bar under HP\nEmpty it and the boss breaks down"
+
+#: data/tips/tips.tres:text
+msgid "먼저 치고 싶은 적을 콕 찍으세요\n그 적부터 칩니다"
+msgstr "Tap the enemy you want to hit first\nYou will strike that one"
+
+#: scripts/run/defeat_hint.gd
+msgid "다시 하면 패 %d장을 먼저 받을 수 있습니다"
+msgstr "Play again: %d Talisman(s) before the fight"
+
+#: scripts/ui/result_drawer.gd
+msgid "다음 전장은 전체판에서 이어집니다"
+msgstr "The next Battlefield is in the full version"
+
+#: scripts/progression/hero_unlock.gd
+msgid "새 영웅 {hero} · 아래 '영웅 고르기'에서 만나세요"
+msgstr "New hero: {hero} · Tap Choose Hero below"
+
+#: scripts/ui/stage_card_seal.gd
+msgid "%s 차례 · 전체판에서 열림"
+msgstr "%s is next · Full version"
+
+#: scripts/ui/stage_card_seal.gd
+msgid "%s 이겨서 %s 차례입니다 · 전체판에서 열립니다"
+msgstr "You won %s: %s is next · Opens in the full version"

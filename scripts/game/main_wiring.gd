@@ -54,9 +54,16 @@ static func connect_run(m: Node) -> void:
 			spawner.wave_announce.connect(hud.on_wave_announce)
 
 
-## 처음 안내(FirstTimeTip)가 기다리는 일들을 잇는다: 걸음 기운이 처음 찼을 때·써 봤을 때.
+## 처음 안내(FirstTimeTip)가 기다리는 일들을 잇는다: 걸음 기운이 처음 찼을 때·써 봤을 때, 무력화 막대가 있는 첫 우두머리, 세종·사임당의 첫 정예.
 static func _connect_tips(m: Node) -> void:
 	var sc := m.player.get_node_or_null("SkillCaster") as SkillCaster if m.player else null
 	if sc and sc.dash_auto and sc.dash_auto.walk:
 		sc.dash_auto.walk.filled.connect(func() -> void: FirstTimeTip.notify(&"walk_filled"))
 		sc.dash_auto.walk.spent_full.connect(func() -> void: FirstTimeTip.notify(&"walk_spent"))
+	if m.spawner:
+		m.spawner.boss_spawned.connect(func(b: Enemy) -> void:
+			if BossBreak.ratio(b) >= 0.0:  # 무력화 막대가 있는 우두머리만
+				FirstTimeTip.notify(&"boss_break"))
+		m.spawner.elite_spawned.connect(func(_e: Enemy) -> void:
+			if m.player and m.player.hero and AimKeep.mode(m.player.hero.attack) == AimKeep.Mode.FULL and AimKeepData.get_default().tap_pad_px > 0.0:
+				FirstTimeTip.notify(&"foe_pick"))  # 세종·사임당: 졸병 사이 센 적이 처음 섞일 때

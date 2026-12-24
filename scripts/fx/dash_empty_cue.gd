@@ -37,6 +37,7 @@ func _allowed() -> bool:
 func _on_blocked(dir: Vector2) -> void:
 	if not _allowed() or not player.dash.empty_gate.try_fire(data.gap, data.duration):
 		return
+	FirstTimeTip.notify(&"dash_empty")  # 처음 한 번: 내닫기에 칸이 있다는 것
 	if data.sfx != &"" and Feedback.instance:
 		Feedback.instance.play(data.sfx, 0.0, data.sfx_pitch)
 	HapticPlayer.cue(Feedback.instance, &"dash_empty", data.haptic_ms, data.haptic_amp)

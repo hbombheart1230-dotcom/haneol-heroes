@@ -39,6 +39,8 @@ var _press_index: int = -1
 var _press_what: int = -99  # 칸 번호, -1 영웅 고르기/내 전장, -2 원정, -3 초상(원정 다음 영웅), -4 난이도, -10-i 칸 i 인장, -100-i 칸 i 기록 줄
 ## 칸마다 인장 단추의 단계 (없으면 null): 열 때·보는 영웅이 바뀔 때 다시 센다.
 var _seals: Array[DifficultyData] = []
+## 칸마다 자물쇠 인장 (이겼지만 전체판에서 열리는 다음 단계, 없으면 null).
+var _shut: Array[DifficultyData] = []
 ## 이번에 띄울 처음 한 번 인장 안내 (없으면 null).
 var _seal_hint: DifficultyData = null
 var _t: float = 0.0
@@ -59,6 +61,7 @@ func _ready() -> void:
 	purchase_panel = PurchasePanel.new()
 	purchase_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(purchase_panel)
+	purchase_panel.closed.connect(_refresh_seals)  # 샀으면 자물쇠 인장이 풀린다
 	purchase_panel.bought_waiting.connect(_say)  # 조건이 남은 채 산 직후: 무엇을 이기면 열리는지
 	scroll = RecordScroll.new()
 	add_child(scroll)
@@ -78,14 +81,7 @@ func open(h: HeroData, p: CampaignProgress, all_heroes: Array[HeroData] = []) ->
 	_press_what = -99
 	notice = ""
 	_refresh_seals()
-	_seal_hint = null
-	if GameSettings.tips_enabled and not GameSettings.tips_seen.has(String(StageCardSeal.TIP)):
-		for e in _seals:
-			if e:
-				_seal_hint = e
-				GameSettings.mark_tip_seen(StageCardSeal.TIP)
-				GameSettings.save_settings()
-				break
+	_seal_hint = StageCardSeal.first_hint(_seals) if HeroUnlock.waiting_line(others) == "" else null  # 새 영웅 줄이 먼저: 못 본 안내를 본 것으로 적지 않는다
 	show()
 	queue_redraw()
 	StageSelectSide.on_open(self)
@@ -129,8 +125,15 @@ func seal_of(i: int) -> DifficultyData:
 	return _seals[i] if i >= 0 and i < _seals.size() else null
 
 
+## 자물쇠 인장 (seal_of와 겹치지 않는다). 목록이 떠 있는 사이 산 것이 확인되면 (늦은 답·복원) 바로 다시 센다.
+func shut_seal_of(i: int) -> DifficultyData:
+	if not FullUnlock.enforcing() and _shut.any(func(e: DifficultyData) -> bool: return e != null): _refresh_seals()
+	return _shut[i] if i >= 0 and i < _shut.size() else null
+
+
 func _refresh_seals() -> void:
 	_seals.clear()
+	_shut.clear()
 	if progress == null or hero == null:  # 열기 전 (난이도 단추만 누르는 시험)
 		return
 	for i in slot_count():
@@ -138,6 +141,7 @@ func _refresh_seals() -> void:
 		if shown_state(i) == CampaignProgress.State.CLEARED:  # 보이는 단계로 이긴 패에 그 위 단계 인장
 			e = StageCardSeal.next_level(hero, view_hero, progress, view_hero.campaign.slots[i].id, shown_level(i))
 		_seals.append(e)
+		_shut.append(null if e else StageCardSeal.shut_level(self, i))
 	if _seal_hint and not _seals.has(_seal_hint):  # 난이도를 바꾸면 처음 한 번 안내도 지금 인장에 맞춘다 (독립 검토)
 		var left := _seals.filter(func(x: DifficultyData) -> bool: return x != null)
 		_seal_hint = left[0] if not left.is_empty() else null
@@ -173,7 +177,7 @@ func next_rect() -> Rect2:
 
 func what_at(pos: Vector2) -> int:
 	for i in slot_count():  # 인장이 패보다 먼저 (패 안에 있다)
-		if seal_of(i) and StageCardSeal.rect(card_rect(i)).has_point(pos):
+		if (seal_of(i) or shut_seal_of(i)) and StageCardSeal.rect(card_rect(i)).has_point(pos):
 			return -10 - i
 	for i in slot_count():  # 기록 줄 (으뜸 다섯이 있을 때만 두루마리를 펼친다, 없으면 패 누름)
 		if StageCardRecord.rect(card_rect(i)).has_point(pos) and StageCardRecord.has_board(view_hero.campaign.slots[i].id, shown_level(i)):
@@ -227,6 +231,9 @@ func press(w: int) -> bool:
 		return true
 	if w <= -10:  # 인장: 그 단계로 바꿔 저장하고 바로 그 전장에 (난이도 단추에도 보인다)
 		var e := seal_of(-10 - w)
+		if e == null and shut_seal_of(-10 - w):  # 구매 창은 띄우지 않는다 (12-24)
+			_say(StageCardSeal.shut_note(shut_seal_of(-10 - w), progress.stage_of(view_hero.campaign.slots[-10 - w].id)))
+			return false
 		if e == null or shown_state(-10 - w) != CampaignProgress.State.CLEARED:  # 연 뒤 환불 등으로 잠겼으면 인장도 못 씀
 			_refresh_seals()
 			queue_redraw()
@@ -351,15 +358,17 @@ func _draw() -> void:
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), head, head_px, UiStyle.GOLD, vp.x)
 	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 44), minf(vp.x * 0.3, room - vp.x * 0.5))
 	var low := StageCardLowered.line(self)  # 고른 난이도가 닫힌 패는 낮춰 뛴다고 말해 준다 (12-23)
+	var wait := HeroUnlock.waiting_line(others)  # 새로 열린 영웅을 아직 안 만났다 (12-24)
 	var hint := Loc.t("%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅") % Loc.t(hero.display_name) if expedition \
 		else low if not low.is_empty() \
+		else wait if wait != "" \
 		else StageCardSeal.hint_line(_seal_hint, LookTier.of(hero.id)) if _seal_hint else "앞 전장을 이기면 다음 전장이 열린다" if _some_locked() else ""
-	StageSelectRush.draw_hint(self, Vector2(0, top - HINT_UP), hint, room, vp.x)
+	StageSelectRush.draw_hint(self, Vector2(0, top - HINT_UP), hint, room, vp.x, wait != "" and hint == wait)
 	for i in slot_count():
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
 		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, shown_state(i), _press_what == i, glow, i == 0,
-			seal_of(i), _press_what == -10 - i, DifficultyLook.stamp_ink(DifficultyLook.of_level(shown_level(i))), shown_level(i),
-			StageCardLowered.note(self, i) if StageCardLowered.closed(self, i) else "")
+			seal_of(i) if seal_of(i) else shut_seal_of(i), _press_what == -10 - i, DifficultyLook.stamp_ink(DifficultyLook.of_level(shown_level(i))), shown_level(i),
+			StageCardLowered.note(self, i) if StageCardLowered.closed(self, i) else "", shut_seal_of(i) != null)
 	StageSelectExpedition.draw(self)
 	StageSelectSide.draw(self, vp)
 	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4, hero, view_hero, progress)

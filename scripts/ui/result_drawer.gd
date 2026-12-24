@@ -32,27 +32,40 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 	if hud.stage and not side:
 		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250),
 			"%s · %s" % [Loc.t(hud.stage.year_label), Loc.t(hud.stage.title)], 22, Color(UiStyle.PAPER, 0.7), w)
-	if not victory and hud.player:  # 쓰러짐: 마지막 한 방 (16.1 안 '다') + 가장 많이 맞은 것
-		var y := panel.position.y + 292
-		for line in [DefeatHint.final_line(hud.player.hit_log), "" if side else DefeatHint.cause_line(hud.player.hit_log)]:  # 곁 모드: 둘째 줄 자리는 기록 줄 (겹쳤다, 12-23 촬영)
-			if line != "":
-				UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, y), line, 24, UiStyle.PAPER, w)
-				y += 36
+	if not victory:
+		_defeat_lines(hud, cv, panel, side)
 	if path_shown(hud):
 		var pl := path_label(hud)
 		UiStyle.button(cv, path_rect(s), pl, UiStyle.fit_px(UiStyle.TITLE_FONT, pl, 28, path_rect(s).size.x - 24.0, 16))
 	UiStyle.button(cv, replay_rect(s), "다시 하기", 36)
 	UiStyle.button(cv, list_rect(s), "전장 목록", 36)
-	if not victory and hud.summon_button and not side:  # 쓰러짐: 같이 싸우기를 안 불렀으면 다시 데려오는 두 줄
-		var lines := hud.summon_button.defeat_lines()
-		for i in lines.size():
-			UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 185 + i * 28), lines[i], 22, Color(UiStyle.GOLD, 0.9), w)
 	if victory and not side:
 		_victory_lines(hud, cv, panel)
 		ResultRecord.draw(cv, panel, hud.run_record)  # 판 아래 기록 띠: 깬 시간·쓰러짐·맞음·새 기록·인장 (12-08)
 	if hud.perf and hud.show_touch_debug and GameSettings.show_stats:
 		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 30), hud.perf.summary(), 18,
 			Color(1, 1, 0.6, 0.8), w, Color(0, 0, 0, 0.6), 3)
+
+
+## 진 판 줄들: 마지막 한 방 (16.1 안 '다') + 가장 많이 맞은 것 (흰 글), 그 아래 다음에 할 것 (금빛) —
+## 같이 싸우기를 안 불렀으면 그 두 줄, 아니면 다시 하면 먼저 받는 패. 한 줄씩 차례로 놓아 겹치지 않는다 (예전엔 원정에서 둘이 겹쳤다).
+static func _defeat_lines(hud: Hud, cv: CanvasItem, panel: Rect2, side: bool) -> void:
+	var next := PackedStringArray()
+	if not side:
+		if hud.summon_button:
+			next = hud.summon_button.defeat_lines()
+		if next.is_empty() and hud.lesson_line != "":
+			next.append(hud.lesson_line)
+	var rows: Array = []
+	if hud.player:
+		for line in [DefeatHint.final_line(hud.player.hit_log), "" if side or next.size() > 1 else DefeatHint.cause_line(hud.player.hit_log)]:  # 곁 모드: 둘째 줄 자리는 기록 줄 (겹쳤다, 12-23 촬영)
+			if line != "":
+				rows.append([line, UiStyle.PAPER])
+	for line in next:
+		rows.append([line, UiStyle.GOLD])
+	for i in rows.size():
+		var px := 24 if rows.size() <= 2 else 22
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(panel.position.x, panel.position.y + DefeatHint.row_y(i, rows.size())), rows[i][0], px, rows[i][1], panel.size.x)
 
 
 ## 결과 판 위쪽 끝 y (영웅 대사가 판을 가리지 않게 그 위에 뜬다).
@@ -93,6 +106,19 @@ static func list_rect(view: Vector2) -> Rect2:
 	return Rect2(p.end.x - 285.0, p.end.y - 140.0, 255.0, 84.0)
 
 
+## 이긴 뒤 '다음 전장' 한 줄: 제 전장이고 다음 칸이 있을 때만. 다음 칸이 전체판 몫이면 열렸다고 하지 않는다 (예전엔 마지막 전장·원정·잠긴 칸에서도 열렸다고 했다).
+## fresh = 이번에 처음 이겨 정말 열렸나 (Hud.next_opened): 다시 이긴 판에는 '열렸다'고 하지 않는다.
+static func next_line(hero: HeroData, stage: StageTheme, fresh: bool = true) -> String:
+	if hero == null or stage == null:
+		return ""
+	var id := CampaignProgress.next_of(hero, stage.id)
+	if id == &"":
+		return ""
+	if FullUnlock.slot_locked(hero.id, hero.campaign.ids().find(id)) and not OpenAll.on():
+		return "다음 전장은 전체판에서 이어집니다"
+	return "전장 목록에서 다음 전장이 열렸다" if fresh else ""
+
+
 ## 이긴 판 아래 줄 두 자리 (겹쳤다, Codex 18): 다음 영웅 열림(HeroUnlock) > 기술 모습 성장(LookTier) > 전장 이긴 말(victory_line).
 ## 둘이면 '다음 전장이 열렸다' 안내는 뺀다 (그 자리 y+340을 줄이 쓴다).
 static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
@@ -105,9 +131,9 @@ static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 		rows.append("look")
 	if hud.stage and hud.stage.victory_line != "" and rows.size() < 2:  # 셋은 단추 위에 안 들어간다 (글자 높이로 재면 겹침, Codex 18) — 드문 판이라 전장 이긴 말을 뺀다
 		rows.append("stage")
-	if hud.next_opened and rows.size() < 2:  # 이번에 정말 새로 열렸을 때만 (다시 이긴 판·마지막 전장·원정에서도 떴다, 12-24)
-		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
-			Color(UiStyle.GOLD, 0.85), w)
+	var next := next_line(hud.player.hero if hud.player else null, hud.stage, hud.next_opened)
+	if next != "" and rows.size() < 2:
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), next, 22, Color(UiStyle.GOLD, 0.85), w)
 	for i in rows.size():
 		var y := panel.position.y + 300.0 + 48.0 * i  # 떠오르는 둘째 줄 위 끝 ≥ 첫 줄 아래 끝 +1px, 단추 윗변 y+370 (Codex 18 글자 높이)
 		match rows[i]:

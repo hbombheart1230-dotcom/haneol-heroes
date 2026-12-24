@@ -86,6 +86,8 @@ static func skill_event(slot: SkillCaster.Slot) -> StringName:
 
 func _on_skill(slot: SkillCaster.Slot, _hits: int) -> void:
 	var ev := skill_event(slot)
+	if ev == &"skill_tap" and run and run.current() and run.current().event == ev:
+		sparring.burst()  # 단계를 넘기기 전에: 둘레 허수아비가 한 방에 날아간다
 	if ev != &"" and run:
 		run.notify(ev)
 
@@ -103,6 +105,9 @@ func tick(delta: float) -> void:
 			if _offer_left <= 0.0:
 				_maybe_offer_practice()
 		run.elapse(delta)
+		var s := run.current()
+		if s and s.max_time > 0.0 and run.step_time >= s.max_time and not run.held():
+			run.pass_step()  # 오래 막혔다: 배우다 떠나지 않게 다음으로
 	sparring.tick(delta)
 
 

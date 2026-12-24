@@ -9,6 +9,8 @@ signal finished
 
 var timeline: IntroTimeline
 var t: float = 0.0
+## 마지막으로 연 이야기를 "건너뛰기"로 끝냈나 (끝까지 본 것·장면마다 넘긴 것은 거짓). StartFlow가 읽는다.
+var skipped := false
 var _press_index: int = -1
 var _press_on_skip := false
 
@@ -30,6 +32,7 @@ func open(d: IntroData = null) -> void:
 		durs.append(s.duration)
 	timeline = IntroTimeline.new(durs, data.fade)
 	t = 0.0
+	skipped = false
 	_press_index = -1
 	show()
 	if data.music and Feedback.instance:
@@ -74,6 +77,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 		return
 	_press_index = -1
 	if skip_rect().grow(16.0).has_point(pos):
+		skipped = true
 		finish()
 	else:
 		t = timeline.skip_target(t)
