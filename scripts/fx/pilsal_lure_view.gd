@@ -18,6 +18,18 @@ var _fall_t := -1.0  # 벤 뒤 지난 초
 const SNAP_Y := 0.6  # 베는 높이 (선 대숲 그림 위에서부터의 몫)
 const SLOPE := 0.43  # 베는 획의 기울기 (PilsalBambooFall._slash와 같음)
 var _top: Node2D
+## 12-24 '진짜 물건': 풀빛을 전장 쪽으로 낮추는 색 (곱한다, 전장 빛 StageLook.object_light와 함께) · 줄기 도막 수 · 휘는 세기.
+const TONE := Color(0.90, 0.66, 0.72)
+const SLICES := 5
+const STEP := 1.0 / 60.0
+const SWAY_HIDE := 9.0  ## 영웅이 뒤로 들어갈 때 끝이 흔들리는 px
+const SWAY_BITE := 54.0  ## 낫이 박힐 때 끝이 휘는 px
+const LEAF_TIME := 0.9
+var _stalks: Array[StiffRope] = []  # 대숲마다 밑동 → 끝 (휘고 떤다)
+var _debt := 0.0
+var _hid_was := -1
+var _leaf_i := -1
+var _leaf_t := 0.0
 
 
 static func make(ans: PilsalLureAnswer) -> PilsalLureView:
@@ -44,6 +56,8 @@ func _ready() -> void:
 
 func bite(i: int) -> void:
 	_bite = i
+	if i >= 0 and i < _stalks.size():  # 낫이 박힌 쪽 반대로 크게 휜다
+		_stalks[i].jolt(Vector2(SWAY_BITE * (1.0 if spots[i].x >= a.home.x else -1.0), 0))
 
 
 func finish(won: bool) -> void:
@@ -73,8 +87,33 @@ func _process(delta: float) -> void:
 		if _end < 0.0:
 			queue_free()
 			return
+	_sway(delta)
 	queue_redraw()
 	_top.queue_redraw()
+
+
+## 줄기 줄 (StiffRope): 밑동에 박힌 채 끝이 흔들린다. 영웅이 뒤로 들어서면 살짝 흔들리고 잎 두 장이 떨어진다.
+func _sway(delta: float) -> void:
+	var h := _size().y
+	if _stalks.size() != spots.size():
+		_stalks.clear()
+		for at in spots:
+			_stalks.append(StiffRope.make(at, at - Vector2(0, h), SLICES + 1, Vector2(0.97, 0.16)))
+	_debt = minf(_debt + delta, 0.1)
+	while _debt >= STEP:
+		_debt -= STEP
+		for i in spots.size():
+			_stalks[i].follow(STEP, spots[i], spots[i] - Vector2(0, h))
+	if a.hid != _hid_was:
+		_hid_was = a.hid
+		if a.hid >= 0 and _bite < 0:
+			_stalks[a.hid].jolt(Vector2(SWAY_HIDE * (1.0 if fmod(_t, 0.2) < 0.1 else -1.0), 0))
+			_leaf_i = a.hid
+			_leaf_t = 0.0
+	if _leaf_i >= 0:
+		_leaf_t += delta
+		if _leaf_t >= LEAF_TIME:
+			_leaf_i = -1
 
 
 func _fade() -> float:
@@ -124,9 +163,9 @@ func _ground(at: Vector2, f: float) -> void:
 
 ## 숨을 자리: 금빛 큰 붓 화살촉이 아래로 까딱인다 (대숲 그림 위 층, 고리 대신, 숨으면 사라짐).
 func _point(at: Vector2, f: float) -> void:
-	var y := -52.0 + 14.0 * sin(_t * TAU * 1.3)
-	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, at + Vector2(0, y + 4.0), PI * 0.5, Vector2(108, 100), Color(0.02, 0.03, 0.02, 0.85 * f))
-	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, at + Vector2(0, y), PI * 0.5, Vector2(86, 78), Color(GOLD, f))
+	var y := -36.0 + 10.0 * sin(_t * TAU * 1.3)  # 12-24: 화살촉 반쯤 작게
+	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, at + Vector2(0, y + 2.0), PI * 0.5, Vector2(56, 52), Color(0.02, 0.03, 0.02, 0.85 * f))
+	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, at + Vector2(0, y), PI * 0.5, Vector2(43, 39), Color(GOLD, f))
 
 
 ## 몸 위: 겨눔 획 · 영웅을 가려 주는 앞쪽 대숲 (옅게) · 박힌 대숲 (대장 몸 위, 물린 것이 보이게).
@@ -204,7 +243,28 @@ func _bamboo(c: CanvasItem, i: int, f: float) -> void:
 	var h := w * tex.get_height() / tex.get_width()
 	var side := -1.0 if bit and a.home.x > spots[i].x else 1.0  # 그림은 왼쪽에서 물린 것
 	var shake := sin(_bite_t * TAU * 9.0) * 0.07 * maxf(1.0 - _bite_t / 0.6, 0.15) if bit else sin(_t * 1.7 + i) * 0.012 + (sin(_bite_t * TAU * 11.0) * 0.02 * maxf(1.0 - _bite_t / 0.5, 0.0) if i == _bite else 0.0)
+	var lit := StageLook.light_now() * TONE
+	var col := Color(lit.r, lit.g, lit.b, f)
 	PropShadow.blot(c, spots[i] + Vector2(0, 10), w * 0.44, f)  # 발밑 그림자 (12-24: 대숲이 바닥에서 떠 보였다)
-	c.draw_set_transform(spots[i] + Vector2(0, 18), shake, Vector2(side, 1.0))
-	c.draw_texture_rect(tex, Rect2(-w * 0.5, -h, w, h), false, Color(StageLook.light_now(), f))  # 전장 빛으로 살짝 물들임
-	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if bit or i >= _stalks.size():
+		c.draw_set_transform(spots[i] + Vector2(0, 18), shake, Vector2(side, 1.0))
+		c.draw_texture_rect(tex, Rect2(-w * 0.5, -h, w, h), false, col)
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:  # 선 대숲: 가로 도막으로 나눠 줄기 줄을 따라 휜다 (그리기 한 번)
+		var pts := _stalks[i].points
+		var cols := PackedColorArray([col, col, col, col])
+		for k in SLICES:
+			var u0 := float(k) / SLICES
+			var u1 := float(k + 1) / SLICES
+			var lo := Vector2(pts[k].x, spots[i].y + 18.0 - h * u0)
+			var hi := Vector2(pts[k + 1].x, spots[i].y + 18.0 - h * u1)
+			_ink.tex_quad(PackedVector2Array([hi - Vector2(w * 0.5, 0), hi + Vector2(w * 0.5, 0), lo + Vector2(w * 0.5, 0), lo - Vector2(w * 0.5, 0)]), cols,
+				PackedVector2Array([Vector2(0, 1.0 - u1), Vector2(1, 1.0 - u1), Vector2(1, 1.0 - u0), Vector2(0, 1.0 - u0)]))
+		_ink.flush(c, tex)
+	InkPaint.stain(c, spots[i] + Vector2(0, 17), w * 0.40, Color(StageLook.shade_now(), 0.5 * f), 0.2)  # 밑동이 흙과 낙엽에 묻힌다
+	if i == _leaf_i:  # 떨어지는 잎 두 장 (붓 획)
+		var k := _leaf_t / LEAF_TIME
+		for j in 2:
+			var at := spots[i] + Vector2((j * 2 - 1) * w * 0.22 + sin(_leaf_t * 6.0 + j * 2.0) * 9.0, -h * (0.8 - 0.75 * k) + j * 14.0)
+			var leaf := Vector2.from_angle(0.5 + j * 1.9 + _leaf_t * 2.2) * 9.0
+			InkPaint.along(c, InkPaint.STROKE, at - leaf, at + leaf, 8.0, Color(lit.r * 0.55, lit.g * 0.75, lit.b * 0.4, (1.0 - k * k) * f))
