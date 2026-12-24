@@ -13,6 +13,11 @@ const DEFAULT_VIEW_W := 720.0
 const TOP_LEVEL := 1 << 20
 
 
+## 넓게 패를 고른 기술의 그림을 터뜨리는 동안만: 화면 상한도 맞는 자리가 넓어진 만큼 늘린다 (SkillDef.wide_k, SkillContext.impact가 넣고 되돌림).
+## 상한 때문에 넓게 3장을 골라도 그림이 그대로이던 것 (메인 12-24). 패가 없으면 1 = 그대로.
+static var cap_k := 1.0
+
+
 static func view_width(node: Node) -> float:
 	if node == null or not node.is_inside_tree():
 		return DEFAULT_VIEW_W
@@ -35,7 +40,7 @@ static func capped(size: float, grow: float, st: SkillStageFeel, view_w: float, 
 	var c := st.screen_cap if cap < 0.0 else cap
 	if c <= 0.0:
 		return size
-	return minf(size, c * view_w / maxf(grow, 1.0))
+	return minf(size, c * cap_k * view_w / maxf(grow, 1.0))
 
 
 ## 화면 너비의 big_from 이상을 덮는 "큰" 이펙트인지 (빛·시간을 줄이고 가운데를 먼저 비움).
@@ -47,7 +52,7 @@ static func is_big(size: float, grow: float, st: SkillStageFeel, view_w: float) 
 static func limit_scale(want: float, size: float, st: SkillStageFeel, view_w: float) -> float:
 	if st.screen_cap <= 0.0 or size <= 0.0:
 		return want
-	return minf(want, st.screen_cap * view_w / size)
+	return minf(want, st.screen_cap * cap_k * view_w / size)
 
 
 ## 이 이펙트가 가장 넓게 덮는 지름: 다 커진 그림, 빛(glow_k = 그림 대비), 다 모인 순간 번쩍(flash_k), 바닥 자국 중 큰 것.
@@ -77,7 +82,7 @@ static func plan(d: SkillVfxData, level: int, fit_radius: float, st: SkillStageF
 	var ground_k := size / maxf(d.decal_size * d.size_mult(level), 1.0)
 	var ground := d.ground_size * d.size_mult(level) * ground_k if d.ground_time > 0.0 else 0.0
 	if ground > 0.0 and st.screen_cap > 0.0:
-		var lim := st.screen_cap * view_w / ground
+		var lim := st.screen_cap * cap_k * view_w / ground
 		if lim < 1.0:
 			ground_k *= lim
 			ground *= lim

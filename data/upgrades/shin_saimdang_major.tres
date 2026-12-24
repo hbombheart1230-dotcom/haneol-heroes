@@ -79,10 +79,31 @@ description = "가둔 적을 세 번 더 조인다"
 icon = ExtResource("icon_major_screen")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 1
-weight = 1.0
+weight = 0.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_screen_0")])
 branch = &"ink"
 form_of = &"charge"
+
+[sub_resource type="Resource" id="Mod_major_twin_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"twin"
+op = 0
+value = 1.0
+
+[sub_resource type="Resource" id="Up_major_twin"]
+script = ExtResource("2_up")
+vfx_level_gain = 1
+id = &"major_twin"
+form_of = &"charge"
+title = "화폭 · 겹화폭"
+description = "작은 화폭 하나가 옆 무리에
+한 번 더 펼쳐진다"
+icon = ExtResource("icon_major_screen")
+color = Color(0.55, 0.3, 0.62, 1)
+max_stacks = 1
+weight = 1.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_twin_0")])
 
 [sub_resource type="Resource" id="Mod_major_petals_0"]
 script = ExtResource("3_mod")
@@ -211,4 +232,4 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_petal_hop_0")])
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_butterflies"), SubResource("Up_major_cloud"), SubResource("Up_major_screen"), SubResource("Up_major_twin"), SubResource("Up_major_petals"), SubResource("Up_ink_splash"), SubResource("Up_major_focus"), SubResource("Up_major_long_hold"), SubResource("Up_major_petal_hop")])

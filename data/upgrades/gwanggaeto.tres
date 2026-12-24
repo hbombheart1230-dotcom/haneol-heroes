@@ -345,7 +345,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"radius"
 op = 0
-value = 18.0
+value = 21.0
 
 [sub_resource type="Resource" id="Up_conq_wide"]
 script = ExtResource("2_up")

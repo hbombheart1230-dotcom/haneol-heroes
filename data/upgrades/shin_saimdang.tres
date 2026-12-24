@@ -200,14 +200,14 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_radius"
 op = 0
-value = 13.0
+value = 21.0
 
 [sub_resource type="Resource" id="Mod_canvas_wide_1"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"min_radius"
 op = 0
-value = 25.0
+value = 35.0
 
 [sub_resource type="Resource" id="Up_canvas_wide"]
 script = ExtResource("2_up")
@@ -387,7 +387,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"radius"
 op = 0
-value = 15.0
+value = 22.0
 
 [sub_resource type="Resource" id="Up_plum_wide"]
 script = ExtResource("2_up")

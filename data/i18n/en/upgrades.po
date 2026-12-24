@@ -1184,3 +1184,9 @@ msgstr "Wave Strike: Tide"
 
 msgid "맞은 졸병이 미끄러져\n다른 적과 부딪힌다"
 msgstr "Struck grunts slide\nand crash into others"
+
+msgid "화폭 · 겹화폭"
+msgstr "Canvas · Twin Canvas"
+
+msgid "작은 화폭 하나가 옆 무리에\n한 번 더 펼쳐진다"
+msgstr "A smaller canvas also opens\non the crowd beside it"

@@ -18,6 +18,8 @@ extends SkillDef
 ## 0보다 크면 넉백 대신 이만큼(px) 바깥으로 크게 날린다 (큰 기술 = 크게 날림, EnemyLaunch).
 @export var launch_px: float = 0.0
 ## 그림 끝 = 닿는 끝 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of): 원이면 고리 그림(vfx_impact), 부채면 금 길이 — 해룡참·반격과 같음.
+## 패 없을 때의 반경 (wide_k).
+@export var radius_base: float = 180.0
 @export var ring_edge_px: float = 20.0
 ## 앞 금 가르기 (사용자 12-09 '1번·3번 둘 다 제자리 원 + 날리기'): 있으면 원 대신 겨눈 쪽(SkillAim.cone_dir) 부채만 친다 —
 ## 닿는 끝 radius × fan.reach_mult (성장 배율 그대로), 뒤는 못 맞힘. 그림은 FanWaveFx 금(radial). 비면 예전 원.
@@ -63,6 +65,11 @@ extends SkillDef
 @export var split_width: float = 44.0
 @export var split_ratio: float = 0.6
 @export var split_art: FanWaveData
+
+
+func wide_k() -> float:
+	return wider_than(radius, radius_base)
+
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if land_delay() > 0.0 and BodyMotion.owns(ctx.player, self):  # 집 소환으로 빌려 쓰면 뛰지 않으니 누르는 순간
@@ -128,7 +135,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		if ring_crack:
 			FanWaveFx.spawn(ctx, ring_crack, center, Vector2.RIGHT, radius + ring_edge_px, vfx_level)
 		FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, Vector2.RIGHT, radius + ring_edge_px)
-		QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level)
+		QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level, wide_k())
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
