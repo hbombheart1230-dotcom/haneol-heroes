@@ -11,7 +11,14 @@ const HP := 10_000_000
 var _hits: Array[int] = []
 
 
+## 앞 묶음이 남긴 값 대신 게임(StageApply)과 같게: 보통 전장, 맞는 범위 끝은 화면까지 (이 값에 따라 낙뢰 하나가 더 맞았다: 50 / 66).
+func before_test() -> void:
+	CardFree.on = false
+	CardFree.cap_all = SkillGrowthData.get_default().cap_normal
+
+
 func after_test() -> void:
+	CardFree.cap_all = false
 	BossSim.reset_globals()
 
 
