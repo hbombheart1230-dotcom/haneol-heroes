@@ -188,6 +188,8 @@ func test_walk_signals_from_the_hero_reach_the_tip_in_a_real_run() -> void:
 	GameSettings.opening_seen = true
 	GameSettings.hero_picked = true
 	GameSettings.hero_id = &"yi_sun_sin"
+	GameSettings.stage_picked = false  # 앞 묶음이 남의 전장을 골라 두면 원정 안내(summon_ready)가 먼저 뜬다
+	GameSettings.hero_stages = {}
 	GameSettings.tutorial_enabled = false  # 조작 안내가 안내 띠를 막지 않게
 	GameSettings.tutorial_done = true
 	var main: Node = load("res://scenes/main.tscn").instantiate()
