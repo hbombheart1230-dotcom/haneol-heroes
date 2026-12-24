@@ -241,7 +241,7 @@ msgstr "Move Speed"
 
 #: data/ui/upgrade_readout.tres:
 msgid "범위"
-msgstr "Range"
+msgstr "Area"
 
 #: data/ui/upgrade_readout.tres:
 msgid "번짐 범위"

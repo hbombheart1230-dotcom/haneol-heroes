@@ -458,7 +458,7 @@ msgstr "Blade Gale · Wide Gale"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "칼바람 범위 +15%"
-msgstr "Blade Gale range +15%"
+msgstr "Blade Gale area +15%"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "칼바람 · 빠른 충전"
