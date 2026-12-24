@@ -184,8 +184,8 @@ func _process(delta: float) -> void:
 	_shape()
 	_ground.queue_redraw()
 	for side in 2:
-		(_faces[side].material as ShaderMaterial).set_shader_parameter("crumple", smoothstep(0.0, 0.1, _t) if phase == Phase.FOLD else 0.0)
-		(_faces[side].material as ShaderMaterial).set_shader_parameter("flash", exp(-_t / 0.035) if phase == Phase.FOLD else 0.0)
+		(_faces[side].material as ShaderMaterial).set_shader_parameter("crumple", smoothstep(-0.02, 0.03, _t) if phase == Phase.FOLD else 0.0)
+		(_faces[side].material as ShaderMaterial).set_shader_parameter("flash", exp(-_t / 0.05) if phase == Phase.FOLD else 0.0)
 		(_faces[side].material as ShaderMaterial).set_shader_parameter("fold", clampf(_angle[side][int(hero_s * (STATIONS - 1))] / 1.3, 0.0, 1.0))
 		_faces[side].queue_redraw()
 	queue_redraw()
@@ -334,9 +334,9 @@ func _tones(side: int) -> PackedColorArray:
 ## 면 위의 먹 그림과 가장자리 테. 등을 돌린 앞쪽엔 그림이 안 보인다.
 func _paint(c: CanvasItem, side: int) -> void:
 	_brush.clear()
-	if side == 0 or _angle[1][int(hero_s * (STATIONS - 1))] < 0.8:
-		_vine(side)
-		_grass(side)
+	var back := side == 1 and _angle[1][int(hero_s * (STATIONS - 1))] >= 0.8  # 선 앞쪽은 뒷면: 먹이 옅게 배어 보인다
+	_vine(side, 0.4 if back else 1.0)
+	_grass(side, 0.4 if back else 1.0)
 	for line: Array in [[1.0, 5.0, d.ink], [0.9, 2.2, d.wood]]:
 		var at := PackedVector2Array()
 		var wide := PackedFloat32Array()
@@ -350,7 +350,7 @@ func _paint(c: CanvasItem, side: int) -> void:
 
 
 ## 종이에 그려진 먹 넝쿨 (종이와 함께 휜다): 굽이지는 줄기와 넓은 붓 잎.
-func _vine(side: int) -> void:
+func _vine(side: int, dim: float = 1.0) -> void:
 	var at := PackedVector2Array()
 	var wide := PackedFloat32Array()
 	var col := PackedColorArray()
@@ -358,7 +358,7 @@ func _vine(side: int) -> void:
 		var s := i / 40.0
 		at.append(on(side, s, 0.45 + 0.2 * sin(s * 31.0 + side * 1.7)))
 		wide.append(5.0 + 2.5 * sin(s * 47.0))
-		col.append(Color(d.ink, 0.85))
+		col.append(Color(d.ink, 0.85 * dim))
 	_brush.ribbon(at, wide, col)
 	for i in 14:
 		var s := (i + 0.5) / 14.0
@@ -368,17 +368,18 @@ func _vine(side: int) -> void:
 			var ds := (blade - 1) * 0.011 + 0.006
 			var dr := turn * (0.34 - 0.1 * absf(blade - 1))
 			_brush.ribbon(PackedVector2Array([on(side, s, r), on(side, s + ds * 0.6, r + dr * 0.55), on(side, s + ds, r + dr)]),
-				PackedFloat32Array([3.0, 15.0, 0.0]), PackedColorArray([Color(d.ink, 0.8), Color(d.ink, 0.72), Color(d.ink, 0.6)]))
+				PackedFloat32Array([3.0, 15.0, 0.0]), PackedColorArray([Color(d.ink, 0.8 * dim), Color(d.ink, 0.72 * dim), Color(d.ink, 0.6 * dim)]))
 
 
 ## 띠 자리의 풀숲이 종이에 비쳐 함께 접힌다.
-func _grass(side: int) -> void:
+func _grass(side: int, dim: float = 1.0) -> void:
 	if _picture == null:
 		return
 	for b: Array in _picture.blades[side]:
 		var a := on(side, b[0], b[1])
 		var e := on(side, b[2], b[3])
-		_brush.ribbon(PackedVector2Array([a, a.lerp(e, 0.5), e]), PackedFloat32Array([6.0, 5.0, 0.0]), PackedColorArray([b[4], b[4], b[4]]))
+		var c := Color(b[4], (b[4] as Color).a * dim)
+		_brush.ribbon(PackedVector2Array([a, a.lerp(e, 0.5), e]), PackedFloat32Array([6.0, 5.0, 0.0]), PackedColorArray([c, c, c]))
 
 
 ## 두 끝의 축: 구르며 벌어지고, 끝날 때 도로 말아 온다.

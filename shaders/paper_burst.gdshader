@@ -35,13 +35,15 @@ vec2 jet(float id, vec2 p, float side) {
 	float dry = sm(0.22, 0.85, age / life);
 	float k = clamp(p.y / max(head, 1.0), 0.0, 1.0);
 	float tear = texture(noise_tex, vec2(p.y * 0.016 + id * 0.17, id * 0.31 + seed + x * 0.004)).r;
-	float w = mix(34.0, 3.0, pow(k, 0.62)) * mix(0.55, 1.2, big) * power * (0.45 + 1.1 * tear);
+	float w = mix(40.0, 4.0, pow(k, 0.5)) * mix(0.55, 1.2, big) * power * (0.45 + 1.1 * tear);
 	float on = p.y < head ? 1.0 : 0.0;
 	float body = on * sm(w, w * 0.62, abs(x)) * sm(head * dry * 1.05 - 10.0, head * dry * 1.05 + 6.0, p.y);
+	float ball = mix(4.0, 21.0, big * big) * power * (0.75 + 0.5 * tear);  // 끝에 뭉친 먹 (가시가 아니라 튄 먹물)
+	body = max(body, sm(ball, ball * 0.72, length(vec2(x, (p.y - head) * 0.72))) * sm(0.96, 0.7, dry));
 	float wash = on * sm(w * 1.75 + 3.0, w * 0.8, abs(x)) * (1.0 - dry);
 	for (int i = 0; i < 3; i++) {
 		float q = rnd(id * 3.0 + float(i) * 7.0 + side * 11.0);
-		float r = mix(1.6, 7.5, q * q) * power;
+		float r = mix(2.0, 11.0, q * q) * power;
 		vec2 d = vec2(x - (rnd(q * 91.0 + id) - 0.5) * 46.0 * go, p.y - head * (1.08 + 0.22 * float(i) + 0.2 * q));
 		body = max(body, sm(r, r * 0.6, length(d * vec2(1.0, 0.5))));
 	}
@@ -62,7 +64,7 @@ void fragment() {
 	a.x = max(a.x, pool > 1.0 ? sm(pool, pool * 0.75, p.y) : 0.0);
 	float gone = 1.0 - sm(0.70, 1.0, age / life);
 	float along = exp(-pow(p.x / (near_px * 1.9), 2.0));
-	float wide = mix(8.0, 52.0, along * along) * (0.70 + 0.5 * texture(noise_tex, vec2(p.x * 0.0016, seed)).r) * (1.0 - sm(0.03, 0.13, age));
+	float wide = mix(10.0, 78.0, along * along) * (0.70 + 0.5 * texture(noise_tex, vec2(p.x * 0.0016, seed)).r) * (1.0 - sm(0.03, 0.13, age));
 	float core = sm(1.0, 0.12, p.y / max(wide, 0.01)) * (1.0 - sm(0.055, 0.13, age)) * sm(0.05, 0.4, along);
 	float cover = max(a.x, a.y * 0.34) * gone;
 	vec3 c = mix(mix(ink.rgb * 3.4, ink.rgb, a.x), lit.rgb, core);
