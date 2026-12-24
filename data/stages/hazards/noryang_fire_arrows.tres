@@ -7,6 +7,7 @@
 
 [resource]
 script = ExtResource("1_ev")
+ground_burst = 0.8
 first_delay = 22.0
 period = 26.0
 boss_period_mult = 1.6

@@ -158,6 +158,8 @@ func strike() -> void:
 	_flash = data.flash_time
 	for s in spots:
 		Feedback.vfx_burst(data.strike_vfx, s, Vector2.UP, 1)
+		if data.line_bursts > 0 and data.shape == BattleEventData.Shape.LINE:
+			_line_bursts(s)
 		if data.ground_burst > 0.0 and data.shape == BattleEventData.Shape.CIRCLE:
 			GroundHitFx.burst(s, data.radius * data.ground_burst, true)
 	_play(data.strike_sfx, data.strike_pitch)
@@ -229,3 +231,18 @@ func _shape_fill(ci: CanvasItem, s: Vector2, col: Color, seed: float) -> void:
 	ci.draw_set_transform(s, angle if data.shape == BattleEventData.Shape.LINE else 0.0, Vector2.ONE)
 	InkPaint.brush_fill(ci, Rect2(-half, half * 2.0), col, seed)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 줄 사건이 떨어진 순간: 줄을 따라 화면 안 자리 몇 곳에서 그 바닥이 튄다 (GroundHitFx, 크게). 자리는 줄 안에서 흩는다 (VfxRng).
+func _line_bursts(center: Vector2) -> void:
+	var dir := Vector2.from_angle(angle)
+	var view := host.view_rect().grow(40.0)
+	var a := -data.length * 0.5
+	var left := data.line_bursts
+	for i in 24:  # 화면 안 구간을 훑어 자리 고르기 (줄이 화면보다 길다)
+		var along := lerpf(a, -a, (i + VfxRng.f()) / 24.0)
+		var at := center + dir * along + dir.orthogonal() * data.half_width * VfxRng.range_f(-0.6, 0.6)
+		if left > 0 and view.has_point(at) and i % 3 == 0:
+			left -= 1
+			GroundHitFx.burst(at, data.half_width, true)
+
