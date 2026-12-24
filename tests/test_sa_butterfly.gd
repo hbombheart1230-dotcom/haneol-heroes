@@ -58,7 +58,9 @@ func test_launched_butterfly_is_the_one_that_slams() -> void:
 func test_scatters_when_no_slam_comes() -> void:
 	_place(Vector2.ZERO)
 	var fx := SaButterflyFx.launch(ctx, en, 9, [Vector2.ZERO], 0.5)
-	fx._process(1.0)
+	fx._process(0.8)
+	assert_bool(fx.is_queued_for_deletion()).is_false()
+	fx._process(0.2)
 	fx._process(0.35)
 	assert_bool(fx.is_queued_for_deletion()).is_true()
 	assert_bool(fx.hit).is_false()
@@ -87,3 +89,49 @@ func test_rise_mesh_has_one_stroke_per_critter() -> void:
 	assert_object(SaButterflyFx.rise_mesh([], Vector2.ZERO, Vector2(0, -200))).is_null()
 	var one := SaButterflyFx.rise_mesh([Vector2.ZERO], Vector2.ZERO, Vector2(0, -200)).surface_get_array_len(0)
 	assert_int(SaButterflyFx.rise_mesh([Vector2.ZERO, Vector2(30, 0), Vector2(-30, 0)], Vector2.ZERO, Vector2(0, -200)).surface_get_array_len(0)).is_equal(one * 3)
+
+
+## 그림은 시간을 멈추지 않는다 (맞는 순간의 멈춤은 규칙의 것).
+func test_picture_never_stops_time() -> void:
+	ctx.hit_stop_enabled = true
+	_place(Vector2.ZERO)
+	var fx := SaButterflyFx.launch(ctx, en, 9, [Vector2.ZERO], 0.42)
+	for i in 30:
+		fx._process(0.016)
+	assert_bool(GameTime.is_stopped()).is_false()
+
+
+func test_slam_on_a_freed_target_is_safe() -> void:
+	_place(Vector2.ZERO)
+	var fx := SaButterflyFx.launch(ctx, en, 9, [Vector2.ZERO], 0.42)
+	en.free()
+	fx._process(0.1)
+	assert_bool(fx.hit).is_false()
+	fx._process(0.35)
+	assert_bool(fx.is_queued_for_deletion()).is_true()
+
+
+func test_warm_draws_all_three_shaders() -> void:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	SaButterflyFx.warm(host)
+	var fx := host.get_child(0) as SaButterflyFx
+	assert_bool(fx._strokes.visible and fx._body.visible and fx._burst.visible).is_true()
+	fx._process(0.01)
+	assert_bool(fx._strokes.visible).is_true()
+
+
+## 문턱 빛은 소식이 있을 때만 켜지고, 끊기면 꺼진다.
+func test_pile_glow_follows_the_news() -> void:
+	var g: SaPileGlow = auto_free(SaPileGlow.new())
+	add_child(g)
+	_place(Vector2.ZERO)
+	assert_bool(g.visible).is_false()
+	g.target = en
+	g._keep = SaPileGlow.KEEP
+	g._process(0.1)
+	assert_bool(g.visible).is_true()
+	g._process(SaPileGlow.KEEP)
+	g._process(SaPileGlow.FADE)
+	assert_bool(g.visible).is_false()
+	assert_float(SaPileGlow.KEEP).is_greater(float(CritterPile.STACK_EVERY) / 60.0 * 2.0)

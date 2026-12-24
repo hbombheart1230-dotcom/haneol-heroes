@@ -1,8 +1,9 @@
 class_name SaButterflyFx
 extends Node2D
 ## 사임당 벌레 갈래의 큰 나비 (28, CritterPile 그림 자리): 쌓인 벌레가 붓 획으로 날아올라 한 점에 모이고 → 큰 나비가 그어지고 →
-## 날개를 접고 숨을 멈췄다가 → 내리꽂혀 매화로 터지고, 땅에 나비 모양 먹 자국이 잠깐 남았다 마른다.
-## 모으는 데까지는 사임당식 (그어짐 → 진함 → 마름), 꽂히는 데는 낙뢰식 (숨 멈춤 → 하나 → 땅이 받음). 그림은 사임당의 나비·꽃잎 그대로 (새 그림 없음).
+## 날개를 접고 숨을 멈췄다가 → 내리꽂혀 매화로 터진다.
+## 모으는 데까지는 사임당식 (그어짐 → 진함 → 마름), 꽂히는 데는 낙뢰식 (숨 멈춤 → 하나). 그림은 사임당의 나비·꽃잎 그대로 (새 그림 없음).
+## 땅에 남는 자국은 없다 (사용자가 바닥 자국을 여러 번 뺌). 꽃잎이 마무리한다.
 ## 그림만: 치는 시각과 피해는 CritterPile. launch가 부른 뒤 lead초에 slam이 온다. 난수는 VfxRng만.
 
 const ART := preload("res://assets/vfx/butterfly.png")
@@ -13,13 +14,12 @@ const PETALS := preload("res://shaders/sa_petal.gdshader")
 const META := &"sa_butterfly"
 
 const HIGH := 168.0       ## 날아오르는 높이 px (적 가슴 위)
-const LEAD := 0.4        ## 날아올라 꽂힐 때까지 초 (메인 12-24: 0.35~0.45)
+const LEAD := 0.42       ## 날아올라 꽂힐 때까지 초 (메인 12-24: 0.35~0.45)
 const PAINT_AT := 0.07    ## 나비가 그어지기 시작하는 초, 그어지는 초
 const PAINT := 0.17
 const FALL := 0.07        ## 내리꽂히는 초
-const HOLD := 0.07         ## 꽂히기 전 날개를 접고 멈춰 있는 초
-const STILL := 0.07       ## 그 끝의 숨 멈춤 (실제 초)
-const BLOOM := 0.2         ## 꽂힌 나비가 펴지며 부서지는 초
+const HOLD := 0.09         ## 꽂히기 전 날개를 접고 멈춰 있는 초 (숨 멈춤은 그림으로만: 시간을 멈추면 기술 한 번에 한 번뿐인 맞는 멈춤을 빼앗는다)
+const BLOOM := 0.1         ## 꽂힌 나비가 펴지며 부서지는 초 (짧게: 대장 몸과 예고를 가리지 않게)
 const AFTER := 1.05       ## 터진 뒤 사는 초
 const CHEST := Vector2(0, -34)
 const SIZE := Vector2(150.0, 214.0)  ## 날개 폭 px: 문턱(8마리) → 상한(12마리)
@@ -30,14 +30,13 @@ static var _petal: ArrayMesh
 var target: Enemy
 var lead := LEAD
 var size := 180.0
+var _chest := CHEST  # 큰 적은 가슴도 나는 높이도 위로
+var _high := HIGH
 var hit := false
 var _age := 0.0
 var _since := 0.0  # 꽂힌 뒤
-var _stilled := false
-var _stops := true
 var _strokes: Node2D
 var _body: Node2D
-var _mark: Node2D
 var _burst: Node2D
 
 
@@ -71,7 +70,9 @@ static func _spawn(ctx: SkillContext, en: Enemy, n: int) -> SaButterflyFx:
 	var fx := SaButterflyFx.new()
 	fx.target = en
 	fx.size = lerpf(SIZE.x, SIZE.y, clampf((n - 8) / 4.0, 0.0, 1.0))
-	fx._stops = ctx.hit_stop_enabled
+	var up: float = (en.data.sprite_offset.y if en.data else -24.0) * EnemySprite.look(en)
+	fx._chest = Vector2(0, clampf(up, -120.0, CHEST.y))
+	fx._high = HIGH + (absf(fx._chest.y) - absf(CHEST.y)) * 0.7
 	ctx.fx.add_child(fx)
 	fx.global_position = en.global_position
 	return fx
@@ -84,21 +85,16 @@ static func warm(parent: Node2D) -> void:
 	fx.size = 1.0
 	fx._rise([Vector2.ZERO])
 	fx.land()
+	fx._strokes.visible = true  # land가 숨기면 획 셰이더가 데워지지 않는다
 
 
 func _ready() -> void:
-	_mark = _layer(WING, {"tex": ART, "mark": 1.0, "size": size, "seed": VfxRng.f()})
-	_mark.z_as_relative = false
-	var f := Feedback.instance
-	_mark.z_index = f.feel.skill_art_z if f and f.feel else 0
-	_mark.visible = false
 	_strokes = _layer(RISE, {})
 	_strokes.visible = false
 	_body = _layer(WING, {"tex": ART, "size": size, "paint": 0.0, "seed": VfxRng.f()})
 	_burst = _layer(PETALS, {"tex": PETAL, "life": AFTER, "power": size / 180.0})
 	_burst.visible = false
 	_body.draw.connect(func() -> void: _body.draw_mesh(wing_mesh(), null))
-	_mark.draw.connect(func() -> void: _mark.draw_mesh(wing_mesh(), null))
 	_burst.draw.connect(func() -> void: _burst.draw_mesh(petal_mesh(), null))
 
 
@@ -120,7 +116,7 @@ func _set_on(n: Node2D, key: String, v: Variant) -> void:
 
 ## 벌레 자리마다 휘어 오르는 획 하나 (낼 때 한 번만 만든다).
 func _rise(from: Array) -> void:
-	var mesh := rise_mesh(from, global_position, Vector2(0, -HIGH) + CHEST)
+	var mesh := rise_mesh(from, global_position, Vector2(0, -_high) + _chest)
 	if mesh == null:
 		return
 	_strokes.visible = true
@@ -142,10 +138,9 @@ func _process(delta: float) -> void:
 		return
 	var open := clampf(_since / BLOOM, 0.0, 1.0)  # 날개가 활짝 펴지며 꽃잎으로 부서진다
 	_body.visible = open < 1.0
-	_set_on(_body, "size", size * lerpf(0.9, 1.4, 1.0 - (1.0 - open) * (1.0 - open)))
+	_set_on(_body, "size", size * lerpf(0.8, 1.2, 1.0 - (1.0 - open) * (1.0 - open)))
 	_set_on(_body, "flash", 1.0 - open)
 	_set_on(_body, "gone", open * open)
-	_set_on(_mark, "gone", clampf((_since - 0.25) / (AFTER - 0.35), 0.0, 1.0))
 	_set_on(_burst, "age", _since)
 
 
@@ -157,35 +152,29 @@ func _fly() -> void:
 	var p := clampf((_age - PAINT_AT) / PAINT, 0.0, 1.0)
 	_set_on(_body, "paint", 1.0 - (1.0 - p) * (1.0 - p))
 	var fold_at := lead - FALL - HOLD
-	var fold := clampf((_age - fold_at) / HOLD, 0.0, 1.0)
+	var fold := clampf((_age - fold_at) / (HOLD * 0.5), 0.0, 1.0)  # 앞 절반에 접고, 나머지는 꼼짝 않는다
 	var beat := 0.5 + 0.35 * sin(maxf(_age - PAINT_AT, 0.0) * 26.0)
 	_set_on(_body, "flap", lerpf(beat, 1.22, fold * fold))
 	var down := clampf((_age - (lead - FALL)) / FALL, 0.0, 1.0)
 	_set_on(_body, "dive", down)
-	_body.position = CHEST + Vector2(0, lerpf(-HIGH - 16.0 * fold, 0.0, down * down))
-	if not _stilled and _age >= lead - FALL - 0.01:
-		_stilled = true
-		if _stops and is_inside_tree():
-			GameTime.stop(get_tree(), STILL, 0.05, 0.0, true, 0.0, &"sa_butterfly_pre")
+	_body.position = _chest + Vector2(0, lerpf(-_high - 16.0 * fold, 0.0, down * down))
 
 
-## 꽂힘: 나비는 번쩍이며 사라지고, 땅에 자국, 꽃잎이 터진다.
+## 꽂힘: 나비는 번쩍이며 사라지고, 꽃잎이 터진다.
 func land() -> void:
 	hit = true
 	_since = 0.0
 	if is_instance_valid(target) and target.is_inside_tree():
 		global_position = target.global_position
 	_strokes.visible = false
-	for n: Node2D in [_body, _mark]:
-		_set_on(n, "size", size * (1.18 if n == _mark else 1.0))
+	_set_on(_body, "size", size)
 	_set_on(_body, "paint", 1.0)
 	_set_on(_body, "dive", 0.0)
 	_set_on(_body, "flap", 0.0)
 	_set_on(_body, "flash", 1.0)
-	_body.position = CHEST
-	_mark.visible = true
+	_body.position = _chest
 	_burst.visible = true
-	_burst.position = CHEST
+	_burst.position = _chest
 	_set_on(_burst, "power", size / 180.0)
 
 
@@ -220,8 +209,10 @@ static func petal_mesh() -> ArrayMesh:
 		var p := PackedVector2Array()
 		var c := PackedColorArray()
 		var idx := PackedInt32Array()
+		var rng := RandomNumberGenerator.new()  # 한 번만 만드는 그물이라 제 난수 줄로 (몇 번째 판이든 VfxRng 차례가 같게)
+		rng.seed = 28
 		for i in 58:
-			var col := Color(VfxRng.f(), VfxRng.range_f(0.05, 1.0), VfxRng.f(), VfxRng.f())
+			var col := Color(rng.randf(), rng.randf_range(0.05, 1.0), rng.randf(), rng.randf())
 			for at: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
 				p.append(at)
 				c.append(col)

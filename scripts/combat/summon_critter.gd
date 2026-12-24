@@ -235,6 +235,7 @@ func _physics_process(delta: float) -> void:
 	var t := pick_target()
 	if t and owner_node:
 		CritterPile.open_on_stagger(owner_node, t)  # 벌레 갈래: 쌓인 센 적이 휘청이면 매화 창
+		CritterPile.note_stack(owner_node)  # 벌레 갈래: 문턱을 넘으면 붙은 벌레가 은은히 빛남
 	var goal := t.global_position if t else (owner_node.global_position + Vector2(0, -60) if owner_node else global_position)
 	var to := goal - global_position
 	var wob := Vector2.from_angle(_age * 9.0 + _wobble) * 40.0
@@ -319,6 +320,12 @@ static func part_progress(age: float, j: int, step: float = 0.09, stroke: float 
 	return clampf((age - step * j) / maxf(stroke, 0.01), 0.0, 1.0)
 
 
+## 지금 날갯짓·뜀의 눌림 (그림 배율, SaPileGlow도 같은 모양으로 따라 그린다).
+func pose() -> Vector2:
+	var flap := absf(sin(_age * 22.0))
+	return Vector2(0.55 + 0.45 * flap, 1.0) if kind == Kind.BUTTERFLY else Vector2(1.0, 0.85 + 0.15 * flap)
+
+
 func _draw() -> void:
 	var a := clampf((lifetime - _age) / 0.5, 0.0, 1.0)
 	var flap := sin(_age * 22.0)
@@ -336,7 +343,7 @@ func _draw() -> void:
 		draw_texture_rect(blot, Rect2(-Vector2.ONE * bs * 0.5, Vector2.ONE * bs), false, Color(0.08, 0.07, 0.06, 0.6 * (1.0 - bk)))
 	if art:
 		var pa := part_progress(_age, 0, 0.0, 0.3)
-		var sq := Vector2(0.55 + 0.45 * absf(flap), 1.0) if kind == Kind.BUTTERFLY else Vector2(1.0, 0.85 + 0.15 * absf(flap))
+		var sq := pose()
 		var h := art_size * art.get_height() / maxf(art.get_width(), 1.0)
 		if reveal_time > 0.0 and _age < reveal_time:  # 위에서 아래로 그려지는 중: 그려진 만큼만 + 붓 끝 먹 획
 			var k := clampf(_age / reveal_time, 0.0, 1.0)

@@ -9,7 +9,9 @@ extends RefCounted
 ##   on_slam.call(ctx, en: Enemy, n: int, damage: int)       큰 나비가 내리꽂히는 순간 (크기 = n)
 ##   on_boost.call(en: Enemy, secs: float)                   터진 뒤 secs초 동안 그 적에 붙는 벌레가 제 물기로 문다 (한눈에: 적 몸이 달아오름)
 
-static var on_stack: Callable
+static var on_stack: Callable = SaPileGlow.on_stack  # 문턱 빛 (28)
+const STACK_EVERY := 6  ## 쌓임을 세어 알리는 간격 (물리 틱)
+static var _stack_at: int = -1000
 static var on_launch: Callable = SaButterflyFx.launch  # 큰 나비 (28)
 static var on_slam: Callable = SaButterflyFx.slam
 static var on_boost: Callable
@@ -45,6 +47,17 @@ static func fullest(tree: SceneTree, player: Node2D) -> Enemy:
 			best_n = k
 			best = en
 	return best
+
+
+## 쌓임 수 알림 (붙은 벌레가 부름, STACK_EVERY틱마다 한 번만 센다): 가장 많이 쌓인 적과 그 수를 on_stack에. 규칙이 없으면 아무것도 안 함.
+static func note_stack(player: Node2D) -> void:
+	var now := Engine.get_physics_frames()
+	if absi(now - _stack_at) < STACK_EVERY or not on_stack.is_valid() or rule() == null or player == null or not player.is_inside_tree():
+		return
+	_stack_at = now
+	var tree := player.get_tree()
+	var en := fullest(tree, player)
+	on_stack.call(en, on_body(tree, player, en).size() if en else 0)
 
 
 ## 쌓임 순위: 대장 3 > 중장(boss_feel) 2 > 정예 1 > 졸병 0 (벌레가 이 순서로 한 적에 몰린다).

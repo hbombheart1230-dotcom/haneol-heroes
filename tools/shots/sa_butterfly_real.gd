@@ -1,6 +1,6 @@
 extends SceneTree
 ## 사임당 큰 나비 실제 규칙으로 (28): 벌레 갈래를 잠근 판에서 풀벌레를 내어 센 적에 쌓고, 문턱을 넘으면 매화. 그림만 찍는 것은 sa_butterfly_clip: 대장급 적 하나에 벌레 자리 n곳 → 날아오름 → 꽂힘을 틀마다. 규칙 없이 그림 자리 함수만 부른다.
-## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/sa_butterfly_real.gd -- <출력> [무대] [갈래 id]
+## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/sa_butterfly_real.gd -- <출력> [무대] [갈래 id] [one|crowd|giant]  (crowd = 졸병 열넷이 둘러쌈, giant = 오이당)
 
 const LEAD := SaButterflyFx.LEAD
 
@@ -38,8 +38,18 @@ func _run() -> void:
 	sp.max_alive = 99
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	var foes: Array[Enemy] = []
-	for at: Vector2 in [Vector2(120, -30), Vector2(215, 60), Vector2(30, 130)]:
-		var d := load("res://data/enemies/%s.tres" % ("waegun_elite" if foes.is_empty() else "waegun_soldier")).duplicate() as EnemyData
+	var mode := a[3] if a.size() > 3 else "one"
+	var spots: Array[Vector2] = [Vector2(120, -30), Vector2(215, 60), Vector2(30, 130)]
+	if mode == "crowd":
+		for i in 14:
+			spots.append(Vector2.from_angle(TAU * i / 14.0) * (95.0 + (i * 37) % 120))
+	if mode == "giant":
+		spots[0] = Vector2(130, -60)
+	for at: Vector2 in spots:
+		var first := "waegun_elite"
+		if mode == "giant":
+			first = OS.get_environment("HH_GIANT") if OS.has_environment("HH_GIANT") else "tsushima_pirate_chief"
+		var d := load("res://data/enemies/%s.tres" % (first if foes.is_empty() else "waegun_soldier")).duplicate() as EnemyData
 		d.xp = 0
 		var e := sp.spawn_at(d, spot + at)
 		e.target = null
@@ -70,7 +80,7 @@ func _run() -> void:
 			print("[bf-real] cast plum pile=%d" % n)
 			caster.cast(SkillCaster.Slot.COUNTER, 0.0, 1.0, 0.0)
 		await RenderingServer.frame_post_draw
-		if fired >= 0 and f >= fired - 6:
+		if fired >= 0 and f >= fired - 18:
 			draws.append(_draws())
 			root.get_texture().get_image().save_jpg("%s/j_%03d.jpg" % [out, shot], 0.9)
 			shot += 1
