@@ -66,7 +66,7 @@ func test_thin_health_rows_for_two_bosses() -> void:
 	var a := _open(load("res://data/enemies/boss_general.tres"), false, false)
 	assert_int(BossBarRows.bosses(get_tree()).size()).is_equal(1)
 	var b := _second("res://data/enemies/silla_relief_chief.tres")
-	var mid := sp.spawn_elite(load("res://data/enemies/elite_warrior.tres"), Vector2(-200, 0))
+	var mid := sp.spawn_elite(Vector2(-200, 0), load("res://data/enemies/elite_warrior.tres"))
 	if mid:
 		mid.set_physics_process(false)
 	assert_array(BossBarRows.bosses(get_tree())).is_equal([a, b])
