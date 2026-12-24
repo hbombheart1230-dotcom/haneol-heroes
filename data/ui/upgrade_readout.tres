@@ -116,6 +116,7 @@ labels = {
 &"gather_px": "끌어모으는 폭",
 &"radial_blades": "칼날",
 &"cuts": "베기",
+&"extra_cuts": "베기",
 &"blade_life": "검기 길이",
 &"cut_len_k": "칼줄 길이",
 &"crackle_hits": "지직임",
