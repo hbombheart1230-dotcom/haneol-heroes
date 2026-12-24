@@ -39,6 +39,8 @@ const PATH := "res://data/combat/oidang_fall.tres"
 @export var wide: float = 1.5
 @export var face: Vector2 = Vector2(0.08, 1.0)
 @export var turn: float = 2.0
+## 누워 있는 동안 카메라가 위를 보는 거리(px, 머리가 화면 위 막대에 안 가리게).
+@export var look_up: float = 80.0
 ## 쿵: 화면 흔들림 · 땅 갈라짐 반지름(px) · 먼지 세기 · 등이 닿는 자리(발에서 px). 둘째 튕김·발걸음은 몫만.
 @export var trauma: float = 0.6
 @export var crack_px: float = 520.0

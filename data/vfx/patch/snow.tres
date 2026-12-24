@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PatchLookData" format=3]
+
+; 눈: 소복한 흰 바탕에 푸른 그늘, 낟알이 반짝인다.
+[ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+deep = Color(0.68, 0.76, 0.86, 1)
+body = Color(0.87, 0.91, 0.95, 1)
+light = Color(0.97, 0.98, 1, 1)
+shine = Color(1, 1, 1, 1)
+ink = Color(0.42, 0.51, 0.62, 1)
+cover = 0.85
+ragged = 0.09
+bleed = 26.0
+line = 0.5
+grain_px = 85.0
+flow = 0.0
+grain = 0.7
+gloss = 0.0
+specks = 0.5
+tide = 0.45

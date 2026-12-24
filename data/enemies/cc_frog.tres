@@ -29,6 +29,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_flood.tres" id="hv_oidang_flood"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_land_mud.tres" id="land_mud"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_hop_thud.tres" id="hop_thud"]
+[ext_resource type="Resource" path="res://data/vfx/patch/swamp.tres" id="swamp_look"]
 [ext_resource type="Resource" path="res://data/enemies/patch/oidang_puddle.tres" id="puddle"]
 [ext_resource type="Resource" path="res://data/enemies/behaviour/oidang_giant_hop.tres" id="giant_hop"]
 [ext_resource type="Script" path="res://scripts/data/fixed_giant_data.gd" id="giant_script"]
@@ -225,6 +226,7 @@ stagger_immune = 8.0
 script = ExtResource("9_aura")
 radius = 220.0
 field_slow_mult = 0.8
+field_look = ExtResource("swamp_look")
 
 [sub_resource type="Resource" id="Fr_hell_slam"]
 script = ExtResource("2_attack")
