@@ -10,7 +10,7 @@ const IDS: Array[String] = ["language", "title", "story_0", "story_1", "story_la
 	"hero_locked", "hero_locked_notice", "hero_open",
 	"stage_new", "stage_new_notice", "stage_mid", "stage_mid_hard", "stage_hell", "stage_seal_hint", "stage_test", "stage_lock",
 	"stage_gwanggaeto", "stage_sejong", "stage_shin_saimdang", "expedition", "expedition_far",
-	"buy_difficulty", "buy_expedition", "buy_slot", "buy_owned",
+	"buy_difficulty", "buy_expedition", "buy_slot", "buy_owned", "buy_notice",
 	"settings", "settings_exit", "settings_quit", "settings_replay", "settings_test", "credits", "scroll_empty", "scroll_full"]
 
 
@@ -123,7 +123,7 @@ static func _stage(id: String, sv: Node) -> Control:
 			BossRush.armed = true
 		"expedition", "expedition_far":
 			State.clear_slots(who, 3)
-		"stage_lock", "buy_difficulty", "buy_expedition", "buy_slot", "buy_owned":
+		"stage_lock", "buy_difficulty", "buy_expedition", "buy_slot", "buy_owned", "buy_notice":
 			who = "sejong"
 			if id == "buy_slot" or id == "stage_lock":
 				State.clear_slots(who, 1)
@@ -147,6 +147,9 @@ static func _stage(id: String, sv: Node) -> Control:
 			s.press(-2)
 		"buy_slot":
 			s.press(1)
+		"buy_notice":
+			s.press(-2)
+			s.purchase_panel.service.notice = PurchaseService.PENDING
 		"buy_owned":
 			s.press(-2)
 			PurchaseLockTest.set_bought(true)
