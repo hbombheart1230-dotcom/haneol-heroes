@@ -125,7 +125,7 @@ func test_warmup_collects_hits() -> void:
 	add_child(host)
 	BossHitFx.warm(host)
 	var warmed := {}
-	for c in host.get_children():
+	for c in host.find_children("*", "BossHitFx", true, false):
 		for l in (c as BossHitFx).layers():
 			warmed[l.multimesh.mesh] = true
 	for m: Mesh in [BossHitMesh.chips(), BossHitMesh.chips(true), BossHitMesh.jets(), BossHitMesh.crown(), BossHitMesh.wave(), BossHitMesh.shots(), BossHitMesh.disc(),
