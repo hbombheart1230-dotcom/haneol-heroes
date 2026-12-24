@@ -2,30 +2,30 @@
 
 ; 갈로한 도끼 내려찍기 (30): 도끼가 박힌 자리가 눌리고 금이 가며 굵은 흙덩이가 솟는다 (갈색 털뭉치 대신).
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
-[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="2_pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_deep_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
 fly = 0.46
 trail = 0.12
-life = 0.75
+life = 0.85
 from = 0.06
-crack = 0.95
-crack_life = 0.6
-shade_life = 0.6
-thick = 0.28
-rise = 0.85
+crack = 1.0
+crack_life = 0.95
+shade_life = 0.95
+thick = 0.32
+rise = 1.0
 chips = true
 chip_long = 1.15
-chip_size = 0.34
-chip_rise = 0.8
+chip_size = 0.36
+chip_rise = 1.0
 chip_from = 0.24
 chip_dark = Color(0.42, 0.29, 0.17, 1)
 chip_light = Color(1, 0.86, 0.6, 1)
 dust = 12
-dust_size = 0.6
+dust_size = 0.62
 dust_time = 0.6
-dust_rise = 0.2
-dust_alpha = 0.85
+dust_rise = 0.3
+dust_alpha = 0.9
 own_floor = true
