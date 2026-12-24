@@ -7,10 +7,12 @@ extends RefCounted
 ##   on_stack.call(en: Enemy, n: int)                        쌓임 수가 바뀔 때 (몸에 쌓인 벌레, 문턱이면 은은히 빛남: n >= need)
 ##   on_launch.call(ctx, en: Enemy, n: int, from: Array)     날아오르는 순간 (from = 쌓인 벌레 자리들)
 ##   on_slam.call(ctx, en: Enemy, n: int, damage: int)       큰 나비가 내리꽂히는 순간 (크기 = n)
+##   on_boost.call(en: Enemy, secs: float)                   터진 뒤 secs초 동안 그 적에 붙는 벌레가 제 물기로 문다 (한눈에: 적 몸이 달아오름)
 
 static var on_stack: Callable
 static var on_launch: Callable
 static var on_slam: Callable
+static var on_boost: Callable
 const BOOST := &"pile_boost"
 
 
@@ -119,6 +121,8 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 	ctx.hit(en, dmg)
 	if r.boost_time > 0.0:  # 터진 뒤 잠깐 그 적에 붙는 벌레는 제 물기로
 		en.set_meta(BOOST, true)
+		if on_boost.is_valid():
+			on_boost.call(en, r.boost_time)
 		TickDelay.after(ctx.player, r.boost_time, func() -> void:
 			if is_instance_valid(en):
 				en.remove_meta(BOOST))
