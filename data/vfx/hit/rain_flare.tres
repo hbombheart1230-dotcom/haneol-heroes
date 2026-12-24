@@ -2,7 +2,7 @@
 
 ; 조명 화살 (30): 불붙은 살이 박히며 불씨가 솟는다.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
-[ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="2_pal"]
+[ext_resource type="Resource" path="res://data/vfx/flow/flare_amber_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")
