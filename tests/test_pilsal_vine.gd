@@ -50,7 +50,7 @@ func test_path_is_walkable_and_long_enough() -> void:
 			var p := PilsalVinePath.make(at[1], at[0], d.vine_length(mode), d.vine_boss_gap, VIEW, _space(at[0]))
 			slow = maxi(slow, Time.get_ticks_usec() - t0)
 			var why := "%d %s" % [mode, at]
-			assert_int(PilsalVinePath.bad_count(p, at[0], d.vine_boss_gap, VIEW, _space(at[0]))).override_failure_message(why).is_less_equal(2)  # 한두 마디가 대장에게 조금 가까운 것은 괜찮다 (폭 50 안이라 채워진다)
+			assert_int(PilsalVinePath.bad_count(p, at[0], d.vine_boss_gap, VIEW, _space(at[0]))).override_failure_message(why).is_less_equal(2)  # 한두 마디가 대장에게 조금 가까운 것은 괜찮다 (폭 75 안이라 채워진다)
 			assert_float((p.size() - 1) * PilsalVinePath.STEP).override_failure_message(why).is_between(d.vine_length(mode) * 0.8, d.vine_length(mode) + 1.0)
 			assert_float(p[0].distance_to(at[1])).override_failure_message(why).is_less(340.0)
 			assert_float(p[0].distance_to(at[1])).override_failure_message(why).is_less_equal(p[-1].distance_to(at[1]) + 0.1)
@@ -149,7 +149,7 @@ func _walk_it(r: PilsalVineAnswer, from: Vector2, speed: float) -> float:
 	return t
 
 
-## 대장 둘레를 떠돌며 아무 쪽으로나 내닫는 손: 7.5초에 한 번도 못 푼다.
+## 대장 둘레를 떠돌며 아무 쪽으로나 내닫는 손: 보통 창(10초) 안에 한 번도 못 푼다.
 func test_wandering_does_not_solve_it() -> void:
 	var d := _data()
 	var rng := RandomNumberGenerator.new()
