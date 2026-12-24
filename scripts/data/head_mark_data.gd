@@ -20,6 +20,8 @@ const PATH := "res://data/feel/head_mark.tres"
 ## 협공 짝: 마주 기댄 금빛 두 획.
 @export var pair_tex: Texture2D
 @export var pair_color: Color = Color(1.0, 0.82, 0.36)
+## 손가락으로 찍어 고른 적 (TapTarget): 아래로 모이는 흰 두 획.
+@export var pick_color: Color = Color(1.0, 0.98, 0.9)
 @export var ink: Color = Color(0.05, 0.045, 0.06, 0.95)
 ## 젖음 · 느려짐: 자리만 (그림이 없으면 뜨지 않는다 — 사용자가 고른 뒤).
 @export var wet_tex: Texture2D

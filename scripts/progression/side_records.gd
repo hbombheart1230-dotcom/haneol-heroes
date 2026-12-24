@@ -23,6 +23,19 @@ static func _level(d: SideModeData, difficulty: int) -> int:
 	return maxi(difficulty, 0) if d and d.by_difficulty else -1
 
 
+## 그 판의 기록 자리 (난이도까지 붙인 이름).
+static func key_of(d: SideModeData, hero_id: StringName, values: Dictionary) -> String:
+	return key(d.id, hero_id, _level(d, int(values.get("difficulty", 0))))
+
+
+## 기록 자리를 그대로 되돌린다 ({} = 비움). 도중 기록을 거두고 판 끝 기록을 새로 견줄 때 (SideMode.finish).
+static func put_back(k: String, value: Dictionary) -> void:
+	if value.is_empty():
+		_root().erase(k)
+	else:
+		_root()[k] = value
+
+
 ## 이 영웅의 가장 좋은 기록 (사본, 없으면 {}).
 static func best(mode: StringName, hero_id: StringName, difficulty: int = 0) -> Dictionary:
 	var v: Variant = _root().get(key(mode, hero_id, _level(SideMode.data(mode), difficulty)), {})

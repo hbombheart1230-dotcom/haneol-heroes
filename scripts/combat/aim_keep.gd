@@ -20,6 +20,8 @@ var _dash_left := 0.0
 ## 방금 걸어서 떠난 큰 적과 남은 초 (저절로 다시 고르지 않음).
 var _left_big: Enemy
 var _left_sec := 0.0
+## 손가락으로 찍어 고른 졸병 (TapTarget): 쓰러지거나 안 보일 때까지. 큰 적은 target에 그대로 붙잡는다.
+var picked: Enemy
 var _walk := 0.0
 var _since_look := 0.0
 
@@ -69,11 +71,26 @@ static func on_screen(e: Enemy, view: Rect2) -> bool:
 
 func drop() -> void:
 	target = null
+	picked = null
 	_walk = 0.0
+
+
+## 이 적을 찍었다: 이 탭부터 이 적 (내닫기 뒤 첫 발·걸어 떠난 큰 적보다 먼저).
+func pick(e: Enemy) -> void:
+	_dash = Vector2.ZERO
+	_left_sec = 0.0
+	_walk = 0.0
+	struck = e
+	target = e if rank(e) > 0 else null
+	picked = null if rank(e) > 0 else e
+	HeadMark.put(e, HeadMark.Kind.PICK, AimKeepData.get_default().tap_mark_sec)
 
 
 ## 붙잡은 적이 아직 쓸 만하면 그 적, 아니면 null.
 func held(p: Player, d: BasicAttackData, remember := false) -> Enemy:
+	if is_instance_valid(picked) and p != null and mode(d) == Mode.FULL:
+		if seen(picked, p.global_position, view_of(p, d, remember)):
+			return picked
 	if not is_instance_valid(target) or p == null:
 		return null
 	var m := mode(d)
@@ -229,6 +246,8 @@ func tick(a: AutoAttack, delta: float, nodes: Array) -> void:
 		struck = null
 	var h := held(a.player, d, true)  # 화면 끝을 살짝 넘나드는 큰 적은 잊지 않는다
 	var p := a.player
+	if not is_instance_valid(picked) or h != picked:
+		picked = null
 	if h == null:
 		target = null
 		if mode(d) == Mode.FULL and last and seen(last, p.global_position, view_of(p, d)):
@@ -257,6 +276,7 @@ func tick(a: AutoAttack, delta: float, nodes: Array) -> void:
 			target = other
 			_left_sec = 0.0
 		struck = other
+		picked = null  # 큰 적 쪽으로 밀면 찍은 졸병을 놓는다
 		_walk = 0.0
 
 
