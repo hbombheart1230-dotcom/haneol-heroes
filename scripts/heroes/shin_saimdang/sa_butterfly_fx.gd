@@ -13,10 +13,11 @@ const PETALS := preload("res://shaders/sa_petal.gdshader")
 const META := &"sa_butterfly"
 
 const HIGH := 168.0       ## 날아오르는 높이 px (적 가슴 위)
-const PAINT_AT := 0.12    ## 나비가 그어지기 시작하는 초, 그어지는 초
-const PAINT := 0.24
+const LEAD := 0.42       ## 날아올라 꽂힐 때까지 초 (메인 12-24: 0.35~0.45)
+const PAINT_AT := 0.07    ## 나비가 그어지기 시작하는 초, 그어지는 초
+const PAINT := 0.17
 const FALL := 0.07        ## 내리꽂히는 초
-const HOLD := 0.1         ## 꽂히기 전 날개를 접고 멈춰 있는 초
+const HOLD := 0.07         ## 꽂히기 전 날개를 접고 멈춰 있는 초
 const STILL := 0.07       ## 그 끝의 숨 멈춤 (실제 초)
 const BLOOM := 0.2         ## 꽂힌 나비가 펴지며 부서지는 초
 const AFTER := 1.05       ## 터진 뒤 사는 초
@@ -27,7 +28,7 @@ static var _wing: ArrayMesh
 static var _petal: ArrayMesh
 
 var target: Enemy
-var lead := 0.55
+var lead := LEAD
 var size := 180.0
 var hit := false
 var _age := 0.0
@@ -41,7 +42,7 @@ var _burst: Node2D
 
 
 ## 쌓인 벌레가 날아오르는 순간 (CritterPile.on_launch). from = 벌레 자리들. p_lead = 꽂힐 때까지 초.
-static func launch(ctx: SkillContext, en: Enemy, n: int, from: Array, p_lead: float = 0.55) -> SaButterflyFx:
+static func launch(ctx: SkillContext, en: Enemy, n: int, from: Array, p_lead: float = LEAD) -> SaButterflyFx:
 	var fx := _spawn(ctx, en, n)
 	if fx:
 		fx.lead = maxf(p_lead, PAINT_AT + PAINT)
@@ -239,7 +240,7 @@ static func rise_mesh(from: Array, at: Vector2, top: Vector2) -> ArrayMesh:
 		var a: Vector2 = from[i] - at
 		var side := 1.0 if a.x >= 0.0 else -1.0
 		var mid := a.lerp(top, 0.45) + Vector2(side * VfxRng.range_f(46.0, 104.0), VfxRng.range_f(-20.0, 26.0))
-		var col := Color(0.012 * i, VfxRng.f(), 0.0, 1.0)
+		var col := Color(0.007 * i, VfxRng.f(), 0.0, 1.0)
 		var half := VfxRng.range_f(4.0, 7.5)
 		for k in STEPS + 1:
 			var s := float(k) / STEPS

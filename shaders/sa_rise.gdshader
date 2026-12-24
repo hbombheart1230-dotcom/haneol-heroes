@@ -5,8 +5,8 @@ render_mode blend_premul_alpha;
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform float age = 0.0;
-uniform float draw = 0.24;
-uniform float dry = 0.2;
+uniform float draw = 0.17;
+uniform float dry = 0.17;
 uniform vec4 light : source_color = vec4(0.86, 0.68, 0.95, 1.0);
 uniform vec4 body : source_color = vec4(0.5, 0.24, 0.66, 1.0);
 uniform vec4 ink : source_color = vec4(0.07, 0.03, 0.11, 1.0);

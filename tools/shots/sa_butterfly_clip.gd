@@ -2,7 +2,7 @@ extends SceneTree
 ## 사임당 큰 나비 그림만 (28): 대장급 적 하나에 벌레 자리 n곳 → 날아오름 → 꽂힘을 틀마다. 규칙 없이 그림 자리 함수만 부른다.
 ## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/sa_butterfly_clip.gd -- <출력> <수 8~12> [무대]
 
-const LEAD := 0.55
+const LEAD := SaButterflyFx.LEAD
 
 
 func _initialize() -> void:
