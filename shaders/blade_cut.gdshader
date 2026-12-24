@@ -11,6 +11,9 @@ uniform float band_w = 150.0;
 uniform float len = 320.0;
 uniform float depth = 0.62; // 획 깊이 (띠 폭의 몫)
 uniform float edge_px = 6.0;
+uniform float blunt = 0.0;  // 양 끝의 뭉툭함
+uniform float crack = 0.0;  // 남는 가는 금의 진하기
+uniform float cracked = 0.0; // 금이 사라진 몫
 uniform float span = 2.0;   // 한 번에 보이는 길이 (길의 몫)
 uniform float cover = 0.0;  // 안쪽 붓결 채움
 uniform float draw_t = 0.08;
@@ -47,7 +50,7 @@ void fragment() {
 		float s = UV.x;
 		float d = UV.y;
 		float hump = sin(PI * pow(clamp(s, 0.0, 1.0), 1.25));
-		float q = d / (band_w * depth * pow(max(hump, 0.0), 0.85) + 1.0);
+		float q = d / (band_w * depth * pow(max(hump, 0.0), mix(0.85, 0.3, blunt)) + 1.0);
 		float x = s * len / band_w;
 		float wob = n(vec2(x * 0.10 + seed, seed * 3.0)) - 0.5;
 		float st = n(vec2(x * 0.030 + seed + wob * 0.05, q * 1.25 + seed * 2.0));  // 굵은 가닥
@@ -62,11 +65,23 @@ void fragment() {
 		vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.0, 0.35, tone));
 		c = mix(c, core_col.rgb, smoothstep(0.42, 0.75, tone));
 		// 날 선: 양 끝으로 가늘어지는 밝은 줄, 바깥에 가는 먹 한 올
-		float taper = sqrt(max(sin(PI * clamp(s, 0.0, 1.0)), 0.0));
+		float taper = pow(max(sin(PI * clamp(s, 0.0, 1.0)), 0.0), mix(0.5, 0.18, blunt));
 		float ew = max(edge_px * taper * mix(0.7, 1.25, s) * (0.7 + 0.6 * st), 0.01);  // 꼬리는 가늘고 끝 쪽이 굵게
 		float line = (1.0 - smoothstep(ew * 0.55, ew, abs(d - ew * 0.6))) * tip * smoothstep(0.0, 0.12, keep + 0.22) * step(0.6, ew);
 		float rim = (1.0 - smoothstep(1.2, 2.6, abs(d + 1.2))) * tip * taper * (1.0 - smoothstep(0.55, 1.0, burn + (fi - 0.5) * 0.5));
-		vec4 o = vec4(c, al);
+		vec4 o = vec4(0.0);
+		if (crack > 0.0) {  // 언 금: 날에서 안쪽으로 비스듬히 뻗는 꺾인 가는 줄 몇 (자국보다 늦게 사라진다)
+			float cell = s * len / 46.0;
+			float id = floor(cell);
+			float r1 = fract(sin(id * 12.9898 + seed * 78.233) * 43758.5453);
+			float reach = band_w * depth * (0.35 + 0.65 * r1) * hump;
+			float bend = (abs(fract(d / 22.0 + r1) - 0.5) - 0.25) * 0.34;
+			float lx = abs(fract(cell) - 0.5 - (r1 - 0.5) * 0.5 - bend - d * 0.006 * (r1 > 0.5 ? 1.0 : -1.0)) * 46.0;
+			float w = mix(1.7, 0.4, clamp(d / max(reach, 1.0), 0.0, 1.0));
+			float vein = (1.0 - smoothstep(w * 0.5, w + 0.6, lx)) * step(0.0, d) * (1.0 - smoothstep(reach * 0.8, reach, d));
+			o = over(o, mix(deep_col.rgb, hot_col.rgb, 0.45 + 0.4 * r1), vein * crack * step(s, head) * (1.0 - smoothstep(0.35, 1.0, cracked)));
+		}
+		o = over(o, c, al);
 		o = over(o, ink_col.rgb, rim * 0.8);
 		COLOR = over(o, hot_col.rgb, line);
 	}

@@ -66,7 +66,7 @@ func _dress(d: BladeCutData, parent: Node, at_pos: Vector2, turn: float) -> void
 	m.set_shader_parameter("len", _len)
 	m.set_shader_parameter("band_w", _w)
 	m.set_shader_parameter("draw_t", d.draw)
-	for k: String in ["depth", "edge_px", "cover", "span", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
+	for k: String in ["depth", "edge_px", "cover", "span", "blunt", "crack", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
 		m.set_shader_parameter(k, d.get(k))
 	material = m
 	z_as_relative = false
@@ -99,7 +99,7 @@ static func edge(d: BladeCutData, s: float, width: float) -> float:
 
 ## 획 깊이 (px, 셰이더와 같은 식): 끝 쪽이 두껍고 양 끝은 뾰족하다.
 static func thickness(d: BladeCutData, s: float, width: float) -> float:
-	return width * d.depth * pow(maxf(sin(PI * pow(s, 1.25)), 0.0), 0.85) + 1.0
+	return width * d.depth * pow(maxf(sin(PI * pow(s, 1.25)), 0.0), lerpf(0.85, 0.3, d.blunt)) + 1.0
 
 
 func _process(delta: float) -> void:
@@ -115,6 +115,7 @@ func _step() -> void:
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("head", k.x)
 	m.set_shader_parameter("burn", k.y)
+	m.set_shader_parameter("cracked", clampf((_t - data.draw - data.hold) / maxf(data.crack_time, 0.001), 0.0, 1.0))
 	m.set_shader_parameter("age", _t)
 
 

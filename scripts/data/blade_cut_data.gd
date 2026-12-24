@@ -21,6 +21,11 @@ extends Resource
 ## 부채꼴에서 안쪽에서 시작해 바깥으로 감기는 몫 (반지름의): 한 바퀴 도는 베기가 고리로 읽히지 않게. 0 = 판정 끝만 따라감.
 @export var spiral: float = 0.0
 @export var edge_px: float = 6.0
+## 양 끝의 뭉툭함 (0 = 뾰족한 낫·칼, 1 = 뭉툭한 도끼).
+@export var blunt: float = 0.0
+## 날이 지나간 자리에 잠깐 남는 가는 금: 진하기 (0 = 없음)와 남는 초 (자국이 마르기 시작한 때부터).
+@export var crack: float = 0.0
+@export var crack_time: float = 0.35
 ## 안쪽 붓결 채움 더하기 (+ = 무거운 도끼, 0 = 날렵한 낫).
 @export var cover: float = 0.0
 @export_group("튀는 조각 (풀잎·눈·얼음)")
@@ -35,4 +40,4 @@ extends Resource
 
 
 func life() -> float:
-	return maxf(draw + hold + dry, leaf_life + draw if leaves > 0 else 0.0)
+	return maxf(draw + hold + maxf(dry, crack_time if crack > 0.0 else 0.0), leaf_life + draw if leaves > 0 else 0.0)
