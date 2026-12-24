@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FlowRibbonData" format=3]
+
+; 이만주 쌍칼의 한 획 (12-24): 오시와케와 같은 틀, 푸른 얼음 색.
+[ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="1_f"]
+[ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_f")
+palette = ExtResource("pal")
+hold = 0.03
+dry = 0.7
+lick_k = 1.0
+glow_k = 0.92
