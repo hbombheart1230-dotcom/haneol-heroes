@@ -208,7 +208,7 @@ func test_old_latin_initials_stay_readable() -> void:
 	assert_str(String(RunRecords.board(&"hansan_1592", 0)[0]["i"])).is_equal("ABC")
 	var c: InitialsCarve = auto_free(InitialsCarve.make(null, {"stage": &"hansan_1592", "level": 0, "rank": 0}))
 	assert_str(c.initials()).is_equal("ㄱㄱㄱ")  # 영문 시작 글자는 첫 초성부터
-	GameSettings.run_records = {"initials": 5}
+	GameSettings.run_records = {"initials": "zz9"}
 	assert_str(RunRecords.last_initials()).is_equal("ㄱㄱㄱ")  # 깨진 값
 	GameSettings.run_records = {}
 	assert_str(RunRecords.last_initials()).is_equal("ㄱㄱㄱ")
