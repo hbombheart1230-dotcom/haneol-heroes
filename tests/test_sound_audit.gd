@@ -135,8 +135,9 @@ func test_tell_is_ranked() -> void:
 	var boss: Enemy = auto_free(Enemy.new())
 	boss.data = load("res://data/enemies/boss_general.tres")
 	heard = []
-	TellSound.strike(boss, boss.data.attack)  # 치는 소리도 대장은 떼 위로
-	assert_array(heard).is_equal([[EnemyActions.sfx_for(boss.data.attack, false), true]])
+	var a := EnemyAttackData.new()
+	TellSound.strike(boss, a)  # 치는 소리도 대장은 떼 위로
+	assert_array(heard).is_equal([[EnemyActions.sfx_for(a, false), true]])
 	var d := TellShowData.get_default()
 	assert_bool(d.boss_db > d.elite_db and d.elite_db > 0.0 and d.boss_pitch < d.elite_pitch).is_true()
 
