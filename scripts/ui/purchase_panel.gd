@@ -42,6 +42,7 @@ func open(why: String = "", waiting: String = "", after: String = "") -> void:
 		service = _new_trial()  # 진짜 창구를 갈아 끼움 (돈이 나가지 않는다)
 	show()
 	if service:
+		service.notice = ""  # 지난번 창의 결과 글은 남기지 않는다
 		if not service.changed.is_connected(_on_changed):
 			service.changed.connect(_on_changed)
 		if service.status == PurchaseService.Status.UNAVAILABLE:
@@ -152,6 +153,11 @@ func _fit(s: String, width: float) -> int:
 	return px
 
 
+## 맨 아래 상태 줄 글자 크기: 결과 글은 크게, 폭을 넘으면 줄인다.
+func status_px(width: float) -> int:
+	return mini(_fit(status_line(), width), 30 if has_notice() else 22)
+
+
 func price_line() -> String:
 	var price := service.price_text if service and service.price_text != "" else ""
 	var head := "전체판 값" if condition != "" else "한 번만 사면 모두 열립니다"  # 조건이 남으면 '바로 모두 열림'으로 읽히지 않게
@@ -175,7 +181,14 @@ func status_line() -> String:
 	return Loc.t(_status_key())  # 화면 글 언어로 (Codex 18.3)
 
 
+## 구매 복원·사기의 결과 글이 떠 있나 (크고 밝게 그린다).
+func has_notice() -> bool:
+	return service != null and (service.restoring or service.notice != "")
+
+
 func _status_key() -> String:
+	if has_notice():
+		return PurchaseService.FINDING if service.restoring else service.notice
 	if FullUnlock.owned():
 		return "전체판이 열려 있습니다"
 	if service == null:
@@ -229,5 +242,5 @@ func _draw() -> void:
 	UiStyle.button(self, button_rect(BUY), "전체판 사기" if not FullUnlock.owned() else "열려 있음", 44, _press == BUY)
 	UiStyle.button(self, button_rect(RESTORE), "구매 복원", UiStyle.fit_px(UiStyle.TITLE_FONT, "구매 복원", 30, button_rect(RESTORE).size.x - 24.0, 18), _press == RESTORE)
 	UiStyle.button(self, button_rect(CLOSE), "닫기", 34, _press == CLOSE)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.end.y - 40), status_line(), 22, Color(UiStyle.PAPER, 0.85), p.size.x,
-		Color(0, 0, 0, 0.6), 3)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 16, p.end.y - 40), status_line(), status_px(p.size.x - 32.0),
+		UiStyle.GOLD if has_notice() else Color(UiStyle.PAPER, 0.85), p.size.x - 32.0, Color(0, 0, 0, 0.6), 3)
