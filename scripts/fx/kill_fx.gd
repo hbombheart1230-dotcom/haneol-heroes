@@ -81,8 +81,6 @@ func death_burst(pos: Vector2, style: StringName, finisher: bool = false) -> voi
 			_bits.append({"kind": "smoke", "pos": pos + _jitter(), "t": 0.0,
 				"vel": Vector2(VfxRng.range_f(-_b.smoke_drift_x, _b.smoke_drift_x), _rand(_b.smoke_rise)),
 				"life": _rand(_b.smoke_life), "r": _rand(_b.smoke_size), "seed": VfxRng.f() * 10.0})
-	if finisher:
-		_bits.append({"kind": "ring", "pos": pos, "t": 0.0, "life": _b.ring_time, "r": _b.ring_radius})
 	while _bits.size() > maxi(feel.max_kill_bits, 1):  # 가장 오래된 조각부터 제자리에서 지운다
 		_bits.pop_front()
 
@@ -242,8 +240,4 @@ func _draw() -> void:
 				var edge := Color(Ink.INK, _b.paper_edge_alpha * (1.0 - k))
 				for i in 4:  # 테두리: 네 변을 붓 획으로 (같은 묶음이라 그리는 횟수가 늘지 않는다)
 					_ib.stroke(_quad[i], _quad[(i + 1) % 4], _b.paper_edge_width * 2.2, edge)
-			"ring":
-				_ib.flush(self)  # 선 앞
-				Ink.ring(self, b["pos"], float(b["r"]) * lerpf(_b.ring_start_scale, 1.0, k),
-					lerpf(_b.ring_width, _b.ring_width_min, k), Color(Ink.GOLD, 1.0 - k))
 	_ib.flush(self)

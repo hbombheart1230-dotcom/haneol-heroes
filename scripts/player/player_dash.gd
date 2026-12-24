@@ -18,6 +18,7 @@ static func request(p: Player, direction: Vector2) -> bool:
 	if p.is_dashing():
 		# 연속 대시: 충전이 남아 있으면 지금 대시를 끊고 즉시 새 방향으로 (기다리지 않음, 실기기 피드백).
 		if not p.dash.can_consume():
+			blocked(p, direction)
 			return false
 		p._dash_time_left = 0.0
 		p._since_dash_end = 0.0
@@ -27,6 +28,7 @@ static func request(p: Player, direction: Vector2) -> bool:
 	if dir.length_squared() < 0.0001:
 		dir = p.move_input if p.move_input.length_squared() > 0.0001 else p.facing
 	if not p.dash.try_consume():
+		blocked(p, dir)
 		return false
 	p._dash_dir = dir.normalized()
 	p._dash_time_left = p.dash_duration
@@ -46,6 +48,14 @@ static func request(p: Player, direction: Vector2) -> bool:
 	p.dash_started.emit(p._dash_dir)
 	HapticPlayer.cue(Feedback.instance, &"dash")  # 지금(설정 0)은 진동 없음
 	return true
+
+
+## 칸이 없어 안 나갔다고만 알린다 (그림·소리 신호, 판정·칸은 그대로). 방향이 0이면 움직이는 쪽, 그것도 없으면 바라보는 쪽.
+static func blocked(p: Player, direction: Vector2) -> void:
+	var dir := direction
+	if dir.length_squared() < 0.0001:
+		dir = p.move_input if p.move_input.length_squared() > 0.0001 else p.facing
+	p.dash_blocked.emit(dir)
 
 
 ## 내닫기를 그 자리에서 끊는다 (삼켜짐): 끝 미끄러짐·도착 효과 없이, 끝났다고만 알린다.

@@ -124,5 +124,6 @@ func _draw() -> void:
 	if data.edge_a > 0.0:  # 둘레는 더 어둡게 (같은 그림 네 번, 바닥 층이라 적·영웅은 안 덮는다)
 		var ec := Color(data.sky_color, minf(sky_a / maxf(data.sky_max, 0.001) * data.edge_fast, 1.0) * data.edge_a)  # 둘레가 하늘보다 먼저 찬다 (시작부터 읽히게)
 		var w := vp * data.edge_share
-		for r: Rect2 in [Rect2(-w.x, -w.y, vp.x + w.x * 2.0, w.y * 2.0), Rect2(-w.x, vp.y - w.y, vp.x + w.x * 2.0, w.y * 2.0), Rect2(-w.x, -w.y, w.x * 2.0, vp.y + w.y * 2.0), Rect2(vp.x - w.x, -w.y, w.x * 2.0, vp.y + w.y * 2.0)]:
+		# 위·아래는 온 너비, 옆은 그 사이만: 모서리에서 두 겹이 겹쳐 네모로 끊겨 보이지 않게
+		for r: Rect2 in [Rect2(-w.x, -w.y, vp.x + w.x * 2.0, w.y * 2.0), Rect2(-w.x, vp.y - w.y, vp.x + w.x * 2.0, w.y * 2.0), Rect2(-w.x, w.y, w.x * 2.0, vp.y - w.y * 2.0), Rect2(vp.x - w.x, w.y, w.x * 2.0, vp.y - w.y * 2.0)]:
 			draw_texture_rect(data.sky_art, r, false, ec)
