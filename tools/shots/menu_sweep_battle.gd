@@ -95,17 +95,31 @@ func _one(stage: StringName, hero: StringName) -> void:
 	(main.settings as SettingsScreen).open()
 	await _shoot("pause")
 	main.settings.close()
+	await _cards_pause()
 	paused = false
 	player.hit_log.total = 7
 	player.hit_log.counts = {&"attack": 5, &"contact": 2}
 	player.hit_log.final_cause = &"mark"
 	main.state.result = GameState.Result.DEFEAT
 	hud.result_hold = false
+	(main.get_node("HUD/ComboCounter") as ComboCounter).stop()  # 진짜 판 끝처럼
 	await _shoot("defeat")
 	paused = false
 	main.free()
 	sv.free()
 	await _frames(2)
+
+
+## 패 고르는 중 → 그 위에 설정 (SettingsCover: 패가 비켰다 돌아온다).
+func _cards_pause() -> void:
+	var ups: Array[UpgradeDef] = main.build.hero.upgrade_pool.upgrades.slice(0, 3)
+	main.seal_choice.open(ups, main.player.global_position, false, {})
+	main.seal_choice.cards._age = 1.0
+	await _shoot("cards")
+	main.settings.open()
+	await _shoot("cards_pause")
+	main.settings.close()
+	main.seal_choice.close()
 
 
 ## 크기 넷으로 (찍기 직전마다 set_up으로 그 순간을 다시 만든다).

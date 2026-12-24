@@ -28,7 +28,7 @@ static func text(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, wi
 	var got := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var x := pos.x if width < 0.0 else pos.x + (width - got) * 0.5
 	log.append({"kind": "text", "owner": c, "text": s, "px": px, "rect": Rect2(x, pos.y - px * 0.78, got, px * 0.95),
-		"width": width, "clip": width >= 0.0 and got > width + 0.5, "alpha": alpha})
+		"base": pos.y, "width": width, "clip": width >= 0.0 and got > width + 0.5, "alpha": alpha})
 
 
 static func box(c: CanvasItem, r: Rect2, kind: String = "panel") -> void:

@@ -69,7 +69,7 @@ static func _branch(h: HeroData, id: StringName) -> BranchDef:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	UiStyle.fill(self)
 	hide()
 
 

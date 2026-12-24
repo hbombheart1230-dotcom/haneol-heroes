@@ -16,7 +16,7 @@ static func run(log: Array[Dictionary], vp: Vector2, gear: bool) -> Array[Dictio
 	var screen := Rect2(Vector2.ZERO, vp).grow(0.5)
 	var texts := []
 	for i in log.size():
-		if log[i]["kind"] == "text" and not _hidden(log, i, out):
+		if log[i]["kind"] == "text" and not _floating(log[i]) and not _hidden(log, i, out):
 			texts.append(i)
 	for i: int in texts:
 		_one(log, i, screen, vp, gear, out)
@@ -35,6 +35,11 @@ static func run(log: Array[Dictionary], vp: Vector2, gear: bool) -> Array[Dictio
 		if minf(r.size.x, r.size.y) < TAP_MIN * minf(1.0, 720.0 / vp.x * 1.17 if vp.x > 720.0 else 1.0):
 			_add(out, "작음", _label(log, r), "%d×%d" % [r.size.x, r.size.y], false)
 	return out
+
+
+## 자리를 알 수 없는 글: 원점(기준선 y ≤ 0)에 그려 놓고 옮기는 글(튀어나오는 글)·적 머리 위 이름·예열 글자.
+static func _floating(e: Dictionary) -> bool:
+	return float(e["base"]) <= 0.5
 
 
 ## 뒤에 그린 판이 글을 덮었나: 다 덮으면 안 보이는 글이라 빼고(true), 일부만 덮으면 문제로 적는다.

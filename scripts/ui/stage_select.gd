@@ -146,7 +146,7 @@ func _refresh_seals() -> void:
 func card_rect(i: int) -> Rect2:
 	var vp := _vp()
 	var n := maxi(slot_count(), 1)
-	var top := vp.y - 190.0 - StageSelectSide.lift() - n * CARD_H - (n - 1) * GAP  # 곁 모드 단추 줄만큼 위로
+	var top := vp.y - 190.0 - (0.0 if expedition else StageSelectSide.lift()) - n * CARD_H - (n - 1) * GAP  # 곁 모드 단추 줄만큼 위로 (원정 보기엔 그 줄이 없다)
 	return Rect2(24, top + i * (CARD_H + GAP), vp.x - 48, CARD_H)
 
 

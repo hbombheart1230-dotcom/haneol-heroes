@@ -178,7 +178,7 @@ func _draw_wave_track(c: CanvasItem) -> void:
 	var runner := _wave_runner()
 	var cx := (BossBarDrawer.TOP_FREE.x + size.x - 70.0) * 0.5  # 우두머리 막대와 같은 가운데
 	WaveTrackDrawer.draw(c, WaveTrack.kinds(runner.data), WaveTrack.states(runner), WaveTrack.shown_number(runner),
-		cx, _wave_flash, _wave_flash_at, _wave_clock)
+		cx, _wave_flash, _wave_flash_at, _wave_clock, size.x)
 
 
 ## 위쪽 띠의 주인 (BossBarOwner: 대장, 없으면 겨눈 중장). 없으면 null.

@@ -26,6 +26,15 @@ const SEAL_INK := Color(0.14, 0.11, 0.09)
 const SEAL := Color(0.75, 0.14, 0.1)
 
 
+## 화면을 가득 채워 따라가게 (_ready에서 부름). 트리 안에서 앵커만 바꾸면 지금 크기(0)가 남아, 판 중에 화면 크기가 바뀌면
+## (폴드 접고 펴기) 크기가 '새 폭 - 옛 폭'이 되어 단추가 화면 밖으로 나갔다 (12-24 메뉴 훑기). 시험이 크기를 미리 정했으면 그대로 둔다.
+static func fill(c: Control) -> void:
+	if c.size.x > 0.0:
+		c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	else:
+		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
 ## 옻칠 판: 어두운 바탕 + 금박 겹테두리 + 네 모서리 장식.
 static func panel(c: CanvasItem, r: Rect2, fill: Color = LACQUER, border: Color = GOLD) -> void:
 	if UiProbe.on:
