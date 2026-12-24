@@ -54,7 +54,7 @@ func _ctx(d: SkillDef, enemies: Array) -> SkillContext:
 func test_surge_pair_data() -> void:
 	assert_bool(YI.upgrade_pool.synergies.has(SURGE)).is_true()
 	assert_bool(SURGE.met({&"counter_power": 1})).is_false()
-	assert_bool(SURGE.met({&"counter_power": 1, &"haeryong_finish": 1})).is_true()
+	assert_bool(SURGE.met({&"counter_power": 1, &"haeryong_deep": 1})).is_true()
 	var e := SURGE.effect as SynergyEcho
 	assert_str(String(e.trigger_skill)).is_equal(String(YI.kit.counter.id))
 	assert_str(String(e.echo_skill)).is_equal(String(YI.kit.tap.id))
@@ -64,7 +64,7 @@ func test_surge_pair_data() -> void:
 
 
 func test_haeryong_after_counter_sweeps_once_more() -> void:
-	SynergyState.refresh(YI.upgrade_pool, {&"counter_power": 1, &"haeryong_finish": 1})
+	SynergyState.refresh(YI.upgrade_pool, {&"counter_power": 1, &"haeryong_deep": 1})
 	var tap: SkillDef = YI.kit.tap
 	var en := _enemy(Vector2(80, 0))
 	var list := [en]
@@ -86,7 +86,7 @@ func test_echo_window_expires_and_needs_pair() -> void:
 	var tap: SkillDef = YI.kit.tap
 	SynergyState.on_cast(_ctx(YI.kit.counter, []), 0.0)  # 짝이 없으면 아무 일 없음
 	assert_object(SynergyState.on_cast(_ctx(tap, []), 0.0)).is_null()
-	SynergyState.refresh(YI.upgrade_pool, {&"counter_power": 1, &"haeryong_finish": 1})
+	SynergyState.refresh(YI.upgrade_pool, {&"counter_power": 1, &"haeryong_deep": 1})
 	SynergyState.on_cast(_ctx(YI.kit.counter, []), 0.0)
 	var e := SURGE.effect as SynergyEcho
 	player.set_meta(e._key(), SynergyMark.now() - 0.01)  # 창이 지났다
@@ -113,7 +113,7 @@ func test_partner_weight_and_completes() -> void:
 
 
 func test_banner_queue_one_at_a_time() -> void:
-	SynergyState.refresh(YI.upgrade_pool, {&"pado_more": 1, &"haeil_big": 1, &"counter_power": 1, &"haeryong_finish": 1})
+	SynergyState.refresh(YI.upgrade_pool, {&"pado_more": 1, &"haeil_big": 1, &"counter_power": 1, &"haeryong_deep": 1})
 	assert_int(SynergyState.announce.size()).is_equal(2)
 	var b := SynergyBanner.new()
 	add_child(auto_free(b))
@@ -129,7 +129,7 @@ func test_banner_queue_one_at_a_time() -> void:
 
 ## Codex a7f168cb: 휘감는 중에 영웅이 쓰러지면 이어 치기가 멈춘다.
 func test_echo_stops_when_hero_dies_mid_sweep() -> void:
-	SynergyState.refresh(YI.upgrade_pool, {&"counter_power": 1, &"haeryong_finish": 1})
+	SynergyState.refresh(YI.upgrade_pool, {&"counter_power": 1, &"haeryong_deep": 1})
 	var tap: SkillDef = YI.kit.tap
 	var near := _enemy(Vector2(80, 0))
 	var list := [near]

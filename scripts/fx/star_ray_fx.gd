@@ -10,7 +10,7 @@ const EXTRAS := preload("res://data/vfx/impact_extras.tres")
 static var _layer: StarRayFx
 
 var data: StarRayData = DATA
-var _rays: Array[PackedFloat32Array] = []  # [x, y, 각, 길이, 폭 몫, 나이]
+var _rays: Array[PackedFloat32Array] = []  # [x, y, 각, 길이, 폭 몫, 나이, 빠르기]
 var _sparks: Array[PackedFloat32Array] = []  # [x, y, vx, vy, 크기, 수명, 나이, 위상]
 ## 빛살 네모들: 먹 그림자 점·색, 빛 점·색, 그림 좌표 (둘이 같다). 그릴 때 먹 뒤에 빛을 이어 붙여 한 번에.
 var _ink_p := PackedVector2Array()
@@ -25,10 +25,10 @@ static var _ray_uv := PackedVector2Array([Vector2(0, 0), Vector2(0.5, 0), Vector
 
 
 ## 별 터짐 그림: 코드 빛살·부스러기 (판정과 무관, 그림만).
-static func burst(pos: Vector2, edge: float) -> void:
+static func burst(pos: Vector2, edge: float, life: float = 0.0) -> void:
 	var l := layer()
 	if l:
-		l.add(pos, edge)
+		l.add(pos, edge, life)
 
 
 ## 성좌진 별 하나 맞음: ctx.impact 그대로 (별가루만, 그림 별 없음) + 코드 빛살.
@@ -51,15 +51,17 @@ static func layer() -> StarRayFx:
 	return _layer
 
 
-func add(pos: Vector2, r: float) -> void:
+## life = 빛살이 사는 초 (0이면 자료 그대로).
+func add(pos: Vector2, r: float, life: float = 0.0) -> void:
 	var d := data
+	var pace := (d.grow + d.break_time) / life if life > 0.0 else 1.0
 	var base := VfxRng.f() * TAU
 	for i in d.rays:
 		var a := base + TAU * i / d.rays + deg_to_rad(VfxRng.range_f(-d.angle_jitter_deg, d.angle_jitter_deg))
 		var minor := lerpf(d.minor_k, 1.0, VfxRng.f())  # 길이·굵기 고르지 않게 (Codex 12-17 '바큇살처럼 고름')
 		var main := i % 2 == 0 and i < d.primary * 2  # 주 빛살 (하나 걸러 고르게 돌아가며): 넓고 짧고 밝게, 나머지는 곁 조각
 		var length := r * (VfxRng.range_f(d.primary_len_k.x, d.primary_len_k.y) if main else VfxRng.range_f(d.len_k.x, d.len_k.y) * minor)
-		_rays.append(PackedFloat32Array([pos.x, pos.y, a, length, d.primary_width_k if main else minor * d.minor_width_k, 0.0]))
+		_rays.append(PackedFloat32Array([pos.x, pos.y, a, length, d.primary_width_k if main else minor * d.minor_width_k, 0.0, pace]))
 	for i in d.sparks:
 		var v := Vector2.from_angle(VfxRng.f() * TAU) * VfxRng.range_f(d.spark_speed.x, d.spark_speed.y)
 		_sparks.append(PackedFloat32Array([pos.x, pos.y, v.x, v.y, VfxRng.range_f(d.spark_size.x, d.spark_size.y),
@@ -85,7 +87,7 @@ func _process(delta: float) -> void:
 func step(delta: float) -> void:
 	var life := data.grow + data.break_time
 	for i in range(_rays.size() - 1, -1, -1):
-		_rays[i][5] += delta
+		_rays[i][5] += delta * _rays[i][6]
 		if _rays[i][5] >= life:
 			_rays.remove_at(i)
 	var damp := exp(-data.spark_damping * delta)

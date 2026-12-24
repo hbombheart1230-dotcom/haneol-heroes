@@ -4,6 +4,7 @@ extends RefCounted
 ## 씨앗 수 HH_BAL_SEEDS (기본 3). 손 탭 간격 0.2초 (builds의 12장 짜임은 0.3초도).
 
 const Rig := preload("res://tests/hero_dps_rig.gd")
+const ValueLib := preload("res://tests/hero_value_lib.gd")
 const Builds := preload("res://tests/hero_balance_builds.gd")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const SOLDIER_PATH := "res://data/enemies/waegun_soldier.tres"
@@ -38,6 +39,8 @@ static func run_part(suite: Node, id: String) -> void:
 		await flags(suite, id)
 	if parts.has("blade"):
 		await blade(suite, id)
+	if parts.has("wide"):
+		await ValueLib.wide(suite, id)
 	if parts.has("cards"):
 		await cards(suite, id)
 	if parts.has("rewards"):
@@ -298,6 +301,10 @@ static func reach_one(suite: Node, id: String, cfg: Dictionary, slot: SkillCaste
 	for mode in ["line", "crowd"]:
 		var rig = await make(suite, id, {"level": int(cfg["level"]), "stacks": {}}, 11, 0.2, cfg["cards"])
 		force_stage(rig, int(cfg["vfx"]))
+		if cfg.get("cap", false):
+			CardFree.cap_all = true  # 게임처럼 맞는 범위 끝 340/700 (보통 전장도, SkillGrowthData.cap_normal)
+		if cfg.get("mode", -1) >= 0:
+			SkillGrowthData.mode = int(cfg["mode"])
 		var dummies: Array = []
 		if mode == "line":
 			for i in range(1, 71):

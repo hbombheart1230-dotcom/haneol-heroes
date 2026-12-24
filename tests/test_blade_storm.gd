@@ -159,11 +159,11 @@ func test_card_and_growth_widen_the_reach() -> void:
 		if u.id == &"haeil_big":
 			big = u
 	assert_object(big).is_not_null()
-	assert_str(String(big.mods[0].property)).is_equal("radius")
+	assert_str(String(big.mods[0].property)).is_equal("cone_deg")  # 패 v4: 넓은 바람 = 베는 폭 (닿는 거리는 단계 곡선 몫)
 	var s := HERO.kit.charge.duplicate() as BladeStormSkill
-	s.vfx_level = 6
+	s.vfx_level = 7
 	var g := SkillGrowthData.get_default().scaled_def(s) as BladeStormSkill
-	assert_float(g.radius).is_greater(s.radius)
+	assert_float(g.radius).is_greater(s.radius)  # 4단계 = 바탕 ×1.03 (칼바람 곡선)
 
 
 ## 원정 도움으로 불려 온 순신도 칼바람 (제 모으기 기술 그대로, 12-24).
@@ -279,4 +279,4 @@ func test_flurry_card_adds_cuts_and_keeps_gaps_readable() -> void:
 	var e := _enemy_at(Vector2(0, -150))
 	s.cast(ctx, 1.0)
 	_run(s.cut_total(1.0) + 0.2)
-	assert_int(_taken(e)).is_equal(s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0))
+	assert_int(_taken(e)).is_greater(s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0))  # 12-25 '잔칼'은 정말 더 맞는다 (한 칼 피해는 그대로, 칼 수만큼 총 피해가 는다)

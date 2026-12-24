@@ -18,6 +18,8 @@ extends SkillDef
 ## 0보다 크면 넉백 대신 이만큼(px) 바깥으로 크게 날린다 (큰 기술 = 크게 날림, EnemyLaunch).
 @export var launch_px: float = 0.0
 ## 그림 끝 = 닿는 끝 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of): 원이면 고리 그림(vfx_impact), 부채면 금 길이 — 해룡참·반격과 같음.
+## 패 없을 때의 반경 (wide_k).
+@export var radius_base: float = 180.0
 @export var ring_edge_px: float = 20.0
 ## 앞 금 가르기 (사용자 12-09 '1번·3번 둘 다 제자리 원 + 날리기'): 있으면 원 대신 겨눈 쪽(SkillAim.cone_dir) 부채만 친다 —
 ## 닿는 끝 radius × fan.reach_mult (성장 배율 그대로), 뒤는 못 맞힘. 그림은 FanWaveFx 금(radial). 비면 예전 원.
@@ -54,13 +56,20 @@ extends SkillDef
 @export var aftershock_ratio: float = 0.7
 
 @export_group("갈래 간판 · 땅 가르기 (땅 갈래 6장, 메인 12-16)")
-## 0보다 크면 내리칠 때마다 땅이 이 수만큼 갈래로 split_len까지 갈라져, 갈라진 줄 위 적(맞는 원 안 적 빼고)을 split_ratio배 피해로 친다.
-## 갈래는 바라보는 쪽에서 고르게 (4 = 앞 양옆 대각·뒤 양옆 대각). 그림은 split_art (FanWaveFx 둘레 금, 흔들기 없음 = 판정 줄과 같은 자리).
+## 0보다 크면 내리칠 때마다 땅이 이 수만큼 갈래로 갈라져, 갈라진 줄 위 적을 한 번씩 더 친다 (피해 split_ratio배, 갈래가 겹쳐도 한 번).
+## 길이는 split_len, 뇌진격이 넓어지면 맞는 원보다 split_over만큼 더 나간다 (12-24: 원이 갈래보다 커지고 이미 맞은 적은 건너뛰어
+## 3단계부터 거의, 4단계에선 아무 일도 없었다).
 @export var split_lines: int = 0
 @export var split_len: float = 320.0
+@export var split_over: float = 80.0
 @export var split_width: float = 44.0
 @export var split_ratio: float = 0.6
 @export var split_art: FanWaveData
+
+
+func wide_k() -> float:
+	return wider_than(radius, radius_base)
+
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if land_delay() > 0.0 and BodyMotion.owns(ctx.player, self):  # 집 소환으로 빌려 쓰면 뛰지 않으니 누르는 순간
@@ -116,7 +125,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	if daze_expose > 0.0:
 		for en in targets:
-			DamageMark.put(en, daze_expose, daze_time)
+			DamageMark.put(en, daze_expose, daze_time)  # 표시는 머리 위 표식 (HeadMark) — 발밑 돌무더기는 몸을 덮어 뺌 (메인 12-24)
 	_gather(ctx, center, targets)
 	split(ctx, center, targets, dir, float(dmg) / maxf(damage, 1.0))  # 여진이면 여진 배율·처음 방향 그대로 (독립 검토 12-16)
 	if fan:
@@ -126,34 +135,33 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		if ring_crack:
 			FanWaveFx.spawn(ctx, ring_crack, center, Vector2.RIGHT, radius + ring_edge_px, vfx_level)
 		FlipbookFx.cue(flip_cue, GrowthStep.stage(vfx_level), center, Vector2.RIGHT, radius + ring_edge_px)
-		QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level)
+		QuakeEarthFx.spawn(ctx, earth, center, radius + ring_edge_px, vfx_level, wide_k())
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
 
 
-## 땅 갈래 간판: 갈라진 줄 split_lines개 (바라보는 쪽 기준 고르게), 줄 위 적(이미 맞은 적 빼고)을 한 번씩. 반환: 맞힌 수 (시험).
-func split(ctx: SkillContext, center: Vector2, hit: Array[Enemy], dir: Vector2 = Vector2.ZERO, scale: float = 1.0) -> int:
+## 땅 가르기 변형: 갈라진 줄 split_lines개 (바라보는 쪽 기준 고르게), 줄 위 적을 (이미 맞았어도) 한 번씩 더. 반환: 맞힌 수 (시험).
+func split(ctx: SkillContext, center: Vector2, _hit: Array[Enemy], dir: Vector2 = Vector2.ZERO, scale: float = 1.0) -> int:
 	if split_lines <= 0 or ctx == null or ctx.player == null:
 		return 0
 	var face := dir.normalized() if dir.length_squared() > 0.0001 else ctx.player.facing
 	if face.length_squared() < 0.0001:
 		face = Vector2.RIGHT
 	var done := {}
-	for en in hit:
-		done[en.get_instance_id()] = true
 	var n := 0
+	var far := maxf(split_len, radius + split_over)
 	var dmg := maxi(roundi(damage * split_ratio * scale), 1)
 	for i in split_lines:
 		var d := face.rotated(lerpf(-PI, PI, (i + 0.5) / split_lines))  # FanWaveFx.crack_layout (deg 360, 흔들기 없음)과 같은 각
-		for en in ctx.enemies_near_segment(center, center + d * split_len, split_width * 0.5):
+		for en in ctx.enemies_near_segment(center, center + d * far, split_width * 0.5):
 			if done.has(en.get_instance_id()) or not en.health.is_alive():
 				continue
 			done[en.get_instance_id()] = true
-			if ctx.hit(en, dmg):
+			if ctx.hit(en, dmg, false):
 				n += 1
 	if split_art:
-		FanWaveFx.spawn(ctx, split_art, center, face, split_len, 0)
+		FanWaveFx.spawn(ctx, split_art, center, face, far, 0)
 	return n
 
 
@@ -231,7 +239,18 @@ class AftershockRun extends SkillRun:
 		dir = p_dir
 		left = p_skill.aftershock_delay
 
+	## 구역 넘기: 옛 자리에 여진이 오지 않는다.
+	func cancel() -> bool:
+		if finished:
+			return false
+		finished = true
+		cancelled = true
+		return true
+
 	func tick(delta: float) -> bool:
+		if not finished and (not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead()):
+			cancel()
+			return true
 		left -= delta
 		if left <= 0.0 and not finished:
 			hits += skill.strike(ctx, center, roundi(skill.damage * skill.aftershock_ratio), dir)
