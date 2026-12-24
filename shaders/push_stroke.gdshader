@@ -7,9 +7,9 @@ uniform float head = 1.0;   // 앞날이 간 몫
 uniform float burn = 0.0;   // 마른 몫 (몸 쪽부터)
 uniform float len = 300.0;
 uniform float band_w = 120.0;
-uniform float bow = 0.8;    // 두 끝이 뒤로 젖혀진 정도 (띠 폭의 몫)
-uniform float depth = 0.5;  // 붓결의 깊이 (띠 폭의 몫)
-uniform float edge_px = 8.0;
+uniform float bow = 0.5;    // 두 끝이 뒤로 젖혀진 정도 (띠 폭의 몫)
+uniform float depth = 0.95; // 붓결의 깊이 (띠 폭의 몫)
+uniform float edge_px = 11.0;
 varying vec2 at;
 
 void vertex() {
@@ -20,7 +20,7 @@ void fragment() {
 	float v = at.y / (band_w * 0.5);
 	float av = min(abs(v), 1.0);
 	float d = head * len - bow * band_w * pow(av, 1.8) - at.x;   // 이 줄의 앞날에서 뒤로 (px)
-	float taper = pow(max(1.0 - v * v, 0.0), 0.6);
+	float taper = pow(max(1.0 - v * v, 0.0), 0.3);
 	float x = at.x / band_w;
 	float st = n(vec2(x * 0.045 + seed, v * 0.30 + seed * 2.0));       // 굵은 가닥 (앞뒤로 길게)
 	float fi = n(vec2(x * 0.030 + seed * 4.0, v * 0.90 + seed));       // 가는 털
