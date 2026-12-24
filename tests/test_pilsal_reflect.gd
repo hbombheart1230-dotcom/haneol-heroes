@@ -73,28 +73,48 @@ func test_the_count_is_shown() -> void:
 	BigBeatCueView.dismiss(e)
 
 
-## 높이 뜬 동안은 붙어 있는 영웅 위로 지나가고 (내닫아도 못 되받음), 낮아지면 되받아진다. 제 방패·졸병은 답 탄을 막지 않는다.
-func test_the_arrow_passes_over_a_hero_beside_the_boss() -> void:
+## 대장 곁에서 내달으면 불화살은 높이 지나가고 (못 되받음), 물러난 자리에서 내달으면 불화살을 대장 코앞에서 만나도 되받아진다.
+func test_where_the_dash_starts_decides() -> void:
+	var far := _d().reflect_min_px + 5.0
+	for start: float in [60.0, _d().reflect_min_px - 5.0, far]:
+		var r := _boss_with_hero()
+		var p: Player = r[0]
+		var e: Enemy = r[2]
+		e.global_position = Vector2.ZERO
+		p.global_position = Vector2(0, start)
+		var a := EnemyArrow.new()
+		a.direction = Vector2.DOWN
+		a.setup(p, Vector2(0, 50), _d().shot)
+		a.shooter = e
+		a.low_from = _d().reflect_min_px
+		a.set_meta(BossPilsalAnswer.SHOT, true)
+		r[1].add_child(a)
+		a.set_physics_process(false)
+		p.dash = DashCharges.new(2, 1.0)
+		p.request_dash(Vector2.UP)
+		p.global_position = Vector2(0, 60)  # 내달아 대장 코앞
+		a.step(1.0 / 60.0)
+		assert_bool(a.evaded).override_failure_message("%d px에서 시작" % start).is_equal(start == far)
+		assert_bool(a.lift() > 0.0).is_equal(start != far)
+		a.free()
+
+
+## 바닥 금빛과 판정은 같은 식: 금빛이면 되받아지고, 아니면 안 된다.
+func test_gold_means_it_can_be_returned() -> void:
 	var r := _boss_with_hero()
 	var p: Player = r[0]
-	var a := EnemyArrow.new()
-	a.setup(p, p.global_position, _d().shot)
-	a.shooter = r[2]
-	a.low_from = _d().reflect_min_px
-	a.set_meta(BossPilsalAnswer.SHOT, true)
-	r[1].add_child(a)
-	a.set_physics_process(false)
-	a.direction = Vector2.DOWN
-	p.dash = DashCharges.new(2, 1.0)
-	p.request_dash(Vector2.DOWN)
-	assert_float(a.lift()).is_equal_approx(EnemyArrow.HIGH_PX, 0.1)
-	assert_bool(a.step(1.0 / 60.0)).is_false()
-	assert_bool(a.evaded).is_false()
-	a.traveled = _d().reflect_min_px
-	a.global_position = p.global_position
-	assert_float(a.lift()).is_equal(0.0)  # 이때부터 종이빛 테두리도 켜진다 (ShotTrailLayer)
-	a.step(1.0 / 60.0)
-	assert_bool(a.evaded).is_true()
+	var e: Enemy = r[2]
+	e.global_position = Vector2.ZERO
+	e.set_meta(BossPilsalAnswer.UNTIL, EnemyAttack.now_sec() + 6.0)
+	var v := PilsalReflectView.make(e, _d().reflect_min_px)
+	assert_float(v.radius).is_equal(_d().reflect_min_px)
+	for at: float in [80.0, 195.0, 201.0, 320.0]:
+		p.global_position = Vector2(0, at)
+		v._process(1.0)
+		assert_bool(v._ok >= 1.0).override_failure_message("%d px" % at).is_equal(PilsalReflectAnswer.in_place(e, p, _d().reflect_min_px))
+		assert_bool(v._ok >= 1.0).is_equal(at >= 200.0)
+	BossPilsalAnswer.clear(e)
+	v.free()
 
 
 ## 필살이 거듭돼도 화살마다 열쇠가 다르다 (같으면 되받기 상한 둘에 걸려 셋째 필살부터 안 튕김).

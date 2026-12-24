@@ -2,7 +2,8 @@ class_name PilsalReflectAnswer
 extends RefCounted
 ## 필살 답 REFLECT (오시와케 신호 불화살): 기 모으는 동안 느리고 큰 불화살을 count발 쏜다. 내달아 몸으로 받으면 튕겨내기(ArrowDeflect)로
 ## 되날아가고, 그렇게 reflect_need번 우두머리를 맞히면 답이다 (사용자 23 "두세 개 정도": 한 발이면 패다가 저절로 풀렸다).
-## 불화살은 높이 떠서 나와 reflect_min_px부터 낮아진다: 대장에게 붙어 패는 손 위로는 지나가고, 물러난 손만 되받는다 (붙어 패기 저절로 39%).
+## 대장에게서 reflect_min_px 물러난 손만 되받는다 (붙어 패기 저절로 39%). 재는 것은 **내닫기를 시작한 자리** — 불화살을 어디서 만나든 (in_place).
+## 12-24: 불화살이 날아온 거리로 재니 글대로 불화살 쪽으로 내달으면 아직 높아서 지나갔고, 서 있으면 낮아지는 순간 맞았다 (사용자 "기꺾 안 걸려").
 ## 풀림은 BossPilsalAnswer.REFLECTED로 알린다 (left가 읽음).
 
 const HITS := &"pilsal_reflect_hits"
@@ -10,6 +11,12 @@ const COUNT_AT := &"pilsal_reflect_count_at"  # 푸는 법 글 뒤 수 글로 �
 const HINT_SEC := 1.8
 const OVER := &"pilsal_reflect_over"
 const OVER_PX := 60.0
+## 내닫는 몸이 불화살에 닿는 덤 (px): 곁에 왔을 때 옆·뒤로 내달아도 받아진다. AFTER_DASH = 막 끝난 내닫기도 받는 시간(초).
+const CATCH_PX := 60.0
+const AFTER_DASH := 0.1
+const COUNT_PX := 96  # 하나라도 되받은 뒤의 수 글
+const MARK_PX := 120  # 대장 머리 위 1/2
+const GOLD := Color(1.0, 0.82, 0.35)
 
 
 ## 답 창을 연 뒤 (푸는 법 글이 이미 떠 있으면 HINT_SEC초 뒤 수 글로).
@@ -31,12 +38,35 @@ static func tick(e: Enemy) -> void:
 	_shoot_due(e)
 
 
-## 아직 높이 뜬 불화살이 영웅 위로 지나간다: 너무 가까워서 못 받는 것 (EnemyArrow.step, 발마다 한 번).
-static func passes_over(a: EnemyArrow) -> void:
-	if a.has_meta(OVER) or not a.has_meta(BossPilsalAnswer.SHOT) or a.target.is_dashing() or a.global_position.distance_to(a.target.global_position) > OVER_PX:
+## 지금 이 영웅이 불화살을 되받을 자리인가: 대장에게서 px 물러나 있거나, 거기서 내닫기 시작했다. 바닥 금빛(PilsalReflectView)·불화살 높이·판정이 다 이것을 본다.
+static func in_place(boss: Variant, p: Player, px: float) -> bool:
+	var e := MetaRef.valid(boss) as Enemy
+	if e == null or p.global_position.distance_to(e.global_position) >= px:
+		return true
+	return p.in_dash_link(AFTER_DASH) and p.dash_start_position().distance_to(e.global_position) >= px
+
+
+## 못 받은 까닭 (발마다 한 번, EnemyArrow.step): 높이 뜬 채 머리 위로 = 너무 가까움 · 낮은데 곁을 지나감 = 불화살로 내달아야.
+static func watch(a: EnemyArrow, low: bool) -> void:
+	if a.has_meta(OVER) or not a.has_meta(BossPilsalAnswer.SHOT):
 		return
+	var off := a.target.global_position - a.global_position
+	if not low and off.length() <= OVER_PX:
+		_say(a, false)
+	elif low and a.traveled > 60.0 and off.dot(a.direction) < 0.0 and off.length() < 200.0:
+		_say(a, true)
+
+
+## 물러났는데 서서 맞았다.
+static func stood(a: EnemyArrow) -> void:
+	if not a.has_meta(OVER):
+		_say(a, true)
+
+
+static func _say(a: EnemyArrow, stood_there: bool) -> void:
 	a.set_meta(OVER, true)
-	PilsalWhy.say(BossPilsalAnswer.data_of(MetaRef.valid(a.shooter) as Enemy), a.target.global_position + PilsalWhy.BELOW)
+	var d := BossPilsalAnswer.data_of(MetaRef.valid(a.shooter) as Enemy)
+	PilsalWhy.say(d, a.target.global_position + PilsalWhy.BELOW, d.why_text_2 if d and stood_there else "")
 
 
 ## 되받은 답 탄이 우두머리를 맞혔다 (ArrowDeflect._hit).
@@ -49,6 +79,16 @@ static func hit(e: Enemy) -> void:
 	if n >= d.reflect_need(e.difficulty_mode):
 		e.set_meta(BossPilsalAnswer.REFLECTED, true)
 	_show(e, d)
+	_mark(e, n, d.reflect_need(e.difficulty_mode))
+
+
+## 되받은 불화살이 꽂힌 대장 머리 위에 크게 '1/2' (12-24: 위 띠 작은 글만으로는 셈이 안 보였다).
+static func _mark(e: Enemy, n: int, need: int) -> void:
+	var fb := Feedback.instance
+	if fb == null or fb.fx == null or GameTime.clock.is_valid():
+		return
+	fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 2.2), "%d/%d" % [mini(n, need), need], GOLD, MARK_PX, 2.0)
+	fb.add_trauma(0.25)
 
 
 ## 위 띠 글 '되받아쳐라 1/2' (답 창 끝까지).
@@ -58,6 +98,9 @@ static func _show(e: Enemy, d: PilsalAnswerData) -> void:
 	if d and secs > 0.0:
 		var word := Loc.t("되받아쳐라 %d/%d") % [int(e.get_meta(HITS, 0)), d.reflect_need(e.difficulty_mode)]
 		var teach := e.has_meta(BossPilsalAnswer.HINT_NOW)  # 처음 몇 번은 푸는 법을 창 끝까지 같이 (12-24: 1.8초 뒤 수만 남아 어떻게인지 사라짐)
+		if int(e.get_meta(HITS, 0)) > 0:  # 하나 되받았으면 푸는 법은 안다: 수만 크게
+			BigBeatCueView.stagger(e, word, secs, COUNT_PX, 0.2)
+			return
 		BigBeatCueView.stagger(e, Loc.t(d.hint) + "\n" + word if teach else word, secs, d.hint_px if teach else 76, 0.2)
 
 

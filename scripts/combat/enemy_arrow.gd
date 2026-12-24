@@ -28,9 +28,12 @@ var slow_time: float = 0.0
 var shooter: Object
 ## 0보다 크면 이만큼 날아가 빗나간 채면 그 자리에 꽂힌다 (EnemyAttackData.stick_on_miss, StuckBlade).
 var stick_at: float = -1.0
-## 필살 답 탄 (PilsalReflectAnswer): 이만큼 날 때까지는 높이 떠서 영웅 위로 지나간다 (못 맞히고 못 되받음). 0 = 처음부터 낮음.
+## 필살 답 탄 (PilsalReflectAnswer): 영웅이 쏜 대장에게서 이만큼 물러나 있거나 거기서 내닫기 시작했을 때만 낮게 날아 닿는다 (맞고, 되받는다).
+## 아니면 높이 떠서 영웅 위로 지나간다. 0 = 늘 낮음.
 var low_from: float = 0.0
 const HIGH_PX := 120.0
+const SINK_SEC := 0.12
+var _up := 0.0  # 뜬 몫 0~1 (답 탄)
 
 
 func setup(p_target: Player, origin: Vector2, data: EnemyAttackData) -> void:
@@ -60,15 +63,17 @@ func step(delta: float) -> bool:
 	global_position += move
 	traveled += move.length()
 	var answer := has_meta(BossPilsalAnswer.SHOT)  # 답 탄은 제 방패·졸병에 막히지 않는다 (12-23: 되받을 것이 안 와서 아는 손도 39%)
-	if low_from > 0.0:
+	var low := true
+	if low_from > 0.0 and is_instance_valid(target):
+		low = PilsalReflectAnswer.in_place(shooter, target, low_from)
+		_up = move_toward(_up, 0.0 if low else 1.0, delta / SINK_SEC)
 		queue_redraw()
-		if traveled < low_from and is_instance_valid(target):
-			PilsalReflectAnswer.passes_over(self)
+		PilsalReflectAnswer.watch(self, low)
 	if not answer and is_inside_tree() and ShotCover.blocks(get_tree(), global_position, radius):
 		return true  # 방패 뒤로 숨음 (엄폐)
-	if traveled >= low_from and target and is_instance_valid(target) and not target.is_dead() \
+	if low and target and is_instance_valid(target) and not target.is_dead() \
 			and global_position.distance_to(target.global_position) <= radius + player_radius + _catch():
-		if target.is_dashing():
+		if _dashing():
 			if not evaded:
 				evaded = true
 				target.register_evade(false, true)  # 원거리 회피: 반격 시간·둘레 휘청 없음 (사용자 2026-12-05 '다')
@@ -77,6 +82,8 @@ func step(delta: float) -> bool:
 		elif VolleyBeat.can_hit(volley_key) and _hit(target):
 			VolleyBeat.note_hit(volley_key)
 			on_hit()
+			if answer:
+				PilsalReflectAnswer.stood(self)
 			return true
 	if not answer and FriendlyFire.check(self):  # 적끼리 맞기: 날아가다 다른 적 몸에 닿으면 (FriendlyFireData)
 		return true
@@ -119,11 +126,18 @@ func _draw() -> void:
 	draw_texture_rect(InkPaint.ARROW, Rect2(-96.0, -15.0, 120.0, 30.0), false)
 
 
-## 지금 뜬 높이 (px): low_from까지 서서히 내려온다.
+## 지금 뜬 높이 (px): 영웅이 물러난 자리에 있으면 낮게 (0 = 지금 되받을 수 있다).
 func lift() -> float:
-	return HIGH_PX * (1.0 - clampf(traveled / low_from, 0.0, 1.0)) if low_from > 0.0 else 0.0
+	return HIGH_PX * _up if low_from > 0.0 else 0.0
 
 
-## 내닫는 영웅이면 닿는 거리 덤 (ArrowDeflectData.dash_catch_px, 12-09 A).
+## 내닫는 중인가 (답 탄은 막 끝난 내닫기도).
+func _dashing() -> bool:
+	return target.in_dash_link(PilsalReflectAnswer.AFTER_DASH) if low_from > 0.0 else target.is_dashing()
+
+
+## 내닫는 영웅이면 닿는 거리 덤 (ArrowDeflectData.dash_catch_px, 12-09 A · 답 탄은 PilsalReflectAnswer.CATCH_PX).
 func _catch() -> float:
-	return ArrowDeflect.catch_px() if target and is_instance_valid(target) and target.is_dashing() else 0.0
+	if target == null or not is_instance_valid(target) or not _dashing():
+		return 0.0
+	return PilsalReflectAnswer.CATCH_PX if low_from > 0.0 else ArrowDeflect.catch_px()
