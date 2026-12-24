@@ -144,9 +144,8 @@ static func drive(e: Enemy, rig: Node, d: PilsalFallData = null) -> bool:
 		p = rising((now - float(e.get_meta(UP))) / d.rise, d)
 	elif e.has_meta(FLIP):
 		p = down(now - float(e.get_meta(FLIP)), p, d)
-	else:
-		var side := e.target.global_position.x < e.global_position.x if is_instance_valid(e.target) else false
-		rig.set_facing(Vector2(-d.face.x if side else d.face.x, d.face.y), e.get_physics_process_delta_time())  # 배와 얼굴이 보이게 넘어갈 쪽
+	if not e.has_meta(UP):  # 앞을 보고 똑바로 뒤로: 비스듬하면 거인의 머리가 화면 옆으로 나간다. 넘어가는 동안에도 마저 돈다
+		rig.set_facing(d.face, e.get_physics_process_delta_time() * d.turn)
 	rig.play_body("run" if p.walk >= 0.0 else "idle", false, maxf(p.walk, 0.0), 0.0)
 	rig.set_fall(p.angle, d.back, p.lift, p.roll, p.slide)
 	rig.set_body(Vector2.ZERO, p.twist, p.bend, p.knee, p.spread)

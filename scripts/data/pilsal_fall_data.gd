@@ -35,9 +35,10 @@ const PATH := "res://data/combat/oidang_fall.tres"
 @export var spread: float = 0.75
 ## 일어날 때 옆으로 구르는 각(라디안).
 @export var roll: float = 1.35
-## 누운 몸이 잘리지 않게 넓히는 3D 칸 배율 · 바라보는 쪽 (영웅 쪽 좌우로 x만 뒤집음).
+## 누운 몸이 잘리지 않게 넓히는 3D 칸 배율 · 바라보는 쪽과 그리로 도는 빠르기(배).
 @export var wide: float = 1.5
-@export var face: Vector2 = Vector2(0.15, 1.0)
+@export var face: Vector2 = Vector2(0.08, 1.0)
+@export var turn: float = 2.0
 ## 쿵: 화면 흔들림 · 땅 갈라짐 반지름(px) · 먼지 세기 · 등이 닿는 자리(발에서 px). 둘째 튕김·발걸음은 몫만.
 @export var trauma: float = 0.6
 @export var crack_px: float = 520.0
@@ -46,7 +47,7 @@ const PATH := "res://data/combat/oidang_fall.tres"
 @export var dust_from: float = 210.0
 @export var dust_time: float = 1.15
 @export var dust_at: Vector2 = Vector2(0, -60)
-@export var small: float = 0.4
+@export var small: float = 0.3
 
 static var _d: PilsalFallData
 
