@@ -132,7 +132,7 @@ static func defers(e: Enemy) -> bool:
 	var a := e.attack
 	if a == null or a.data == null:
 		return false
-	if a.data.debuff and (BossBigBeat.active(e) or BossPilsalAnswer.answering(e) or held(MetaRef.valid(e.target) as Player)):
+	if a.data.debuff and (BossBigBeat.active(e) or BossPilsalAnswer.answering(e) or held(MetaRef.valid(e.target) as Player) or BossTurns.big_waits(e)):
 		for d in a.patterns:  # 필살 창 내내 기다리느라 대장이 멈춰 서지 않게 다른 수로 (와키는 20초 창 동안 싸운다)
 			if d.debuff == null and AttackSwap.to(a, d):
 				break
