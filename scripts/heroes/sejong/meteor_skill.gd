@@ -14,6 +14,8 @@ extends SkillDef
 @export var fall_size: float = 220.0
 @export var fall_from: Vector2 = Vector2(320, -620)
 @export var fall_angle_deg: float = 135.0
+## 떨어진 자리 (30, BossHitFx): 땅이 갈라지며 달아올랐다 식고, 금빛 줄기와 돌이 솟는다. 비면 예전 터짐 그림과 고리.
+@export var land_hit: BossHitData
 @export_group("박자 (BeatHits, 본 충격 + 여진)")
 ## 별이 떨어진 자리의 적마다 타수 (1이면 예전처럼 한 번에): 첫 타가 본 충격(가장 크다), 뒤 타는 땅이 울리는 여진.
 ## 타 사이(초), 첫 타 비중 (BeatHits: 음수 = 첫 타가 크다).
@@ -78,13 +80,14 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 				en.stun(stun_time)
 				n += 1
 	var keep := vfx_impact
-	vfx_impact = SejongBrush.meteor_art(vfx_impact)  # 유성 그림만 사임당 칠함 값으로 (그림만, 12-20)
+	var drawn := BossHitFx.play(land_hit, at, r + ring_edge_px) != null
+	vfx_impact = GwStorm.quiet(vfx_impact) if drawn else SejongBrush.meteor_art(vfx_impact)  # 유성 그림만 사임당 칠함 값으로 (그림만, 12-20)
 	ctx.impact(at, Vector2.ZERO, r, r + ring_edge_px)
 	vfx_impact = keep
 	if ctx.fx:
 		if fall_art == null:
 			ctx.fx.add_slash(at + Vector2(-120, -420), at, 12.0, 0.25, fx_color)
-		if range_rings:
+		if range_rings and not drawn:
 			ctx.fx.add_ring(at, r, 0.35, Color(1, 1, 1))
 	if shake_once > 0.0:
 		shake_land()  # 별 하나에 흔들림 한 번 (더하지 않음)
@@ -130,7 +133,7 @@ func orbit(ctx: SkillContext) -> OrbitStars:
 
 ## 여진: 떨어진 자리에서 작은 고리 + 살짝 흔들림.
 func _tremor(ctx: SkillContext, at: Vector2, r: float) -> void:
-	if ctx.fx and range_rings:
+	if ctx.fx and range_rings and land_hit == null:
 		ctx.fx.add_ring(at, r * 0.8, 0.3, Color(fx_color, 0.7))
 	if shake_once <= 0.0:
 		ctx.shake(0.1)
