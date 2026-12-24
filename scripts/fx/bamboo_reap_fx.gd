@@ -7,11 +7,12 @@ extends Node2D
 const SHADER := preload("res://shaders/bamboo_reap.gdshader")
 const META := &"bamboo_reap"
 const PARTS := 4  # 윗동 한 줄기의 토막 (넘어가며 휜다)
-const HUNG := 4  # 줄기에 달린 잎
-const LOOSE := 2  # 뒤늦게 흩날리는 잎
+const HUNG := 11  # 우듬지에 달린 잎
+const LOOSE := 4  # 뒤늦게 흩날리는 잎 (반은 닿을 때 튀어 오른다)
+const PUFFS := 2  # 닿는 자리의 먼지
 const FLAT := 0.62  # 바닥으로 누운 길이의 세로 눌림 (PilsalBambooFall과 같다)
 const WITHER := 0.15
-enum Part { SHADOW, STUMP, TOP, HUNG_LEAF, LOOSE_LEAF }
+enum Part { SHADOW, STUMP, TOP, HUNG_LEAF, LOOSE_LEAF, DUST }
 
 var data: BambooReapData
 var side := -1.0
@@ -23,6 +24,7 @@ var _who: WeakRef
 var _serial := 0
 var feet := PackedVector2Array()
 var talls := PackedFloat32Array()
+var halves := PackedFloat32Array()
 var _pts := PackedVector2Array()
 var _uvs := PackedVector2Array()
 var _cols := PackedColorArray()
@@ -68,7 +70,7 @@ static func make(d: BambooReapData, radius: float, sweep: float) -> BambooReapFx
 	n.side = sweep
 	n._plant(radius)
 	var m := d.palette.material(SHADER)
-	for k: String in ["stem_tex", "tint", "half_px", "cut_px", "slope", "leaf_px", "rise", "beat", "slide", "fall", "fade", "stump", "leaves_time", "slide_px"]:
+	for k: String in ["stem_tex", "tint", "taper", "dull", "dust", "rest", "cut_px", "slope", "leaf_px", "rise", "beat", "slide", "fall", "fade", "stump", "leaves_time", "slide_px"]:
 		m.set_shader_parameter(k, d.get(k))
 	m.set_shader_parameter("side", sweep)
 	m.set_shader_parameter("flatten", FLAT)
@@ -106,8 +108,8 @@ static func fall_dir(foot: Vector2, sweep: float) -> Vector2:
 func _plant(radius: float) -> void:
 	var spots: Array[Vector3] = []
 	for i in data.count:
-		var a := TAU * (i + VfxRng.range_f(-0.28, 0.28)) / data.count
-		var p := Vector2.from_angle(a) * radius * ((data.ring.x if i % 2 == 0 else data.ring.y) + VfxRng.range_f(-0.05, 0.05))
+		var a := TAU * (i + VfxRng.range_f(-0.15, 0.15)) / data.count
+		var p := Vector2.from_angle(a) * radius * ((data.ring.x if i % 2 == 0 else data.ring.y) + VfxRng.range_f(-0.04, 0.04))
 		var h := lerpf(data.tall.x, data.tall.y, VfxRng.f())
 		if p.y > 0.0 and absf(p.x) < 90.0:  # 앞쪽에 선 대는 짧게: 몸 뒤로 비쳐 앞뒤가 뒤집혀 보이지 않게
 			h = minf(h, maxf(p.y * 0.8, data.cut_px * 1.9))
@@ -116,6 +118,7 @@ func _plant(radius: float) -> void:
 	for s in spots:
 		feet.append(Vector2(s.x, s.y))
 		talls.append(s.z)
+		halves.append(lerpf(data.half_px.x, data.half_px.y, VfxRng.f()))
 
 
 func _process(delta: float) -> void:
@@ -145,33 +148,37 @@ func _step() -> void:
 	m.set_shader_parameter("gone", clampf(_gone / WITHER, 0.0, 1.0))
 
 
-## 꼭짓점 = 밑동 자리 (한 줄기의 모든 점이 같다), UV = 줄기 안의 자리 (옆, 높이 px. 잎은 길이·폭의 몫), COLOR = (키 ÷ 256, 줄기 씨앗, 잎 씨앗, 무엇 ÷ 8).
+## 꼭짓점 = 밑동 자리 (한 줄기의 모든 점이 같다), UV = 줄기 안의 자리 (옆, 높이 px. 잎은 길이·폭의 몫), COLOR = (키 ÷ 256, 줄기 씨앗, 잎 씨앗 또는 굵기의 반 ÷ 32, 무엇 ÷ 8).
 func _draw() -> void:
 	_pts.clear()
 	_uvs.clear()
 	_cols.clear()
 	_idx.clear()
 	var leaf := PackedVector2Array([Vector2(0, -1), Vector2(1, -1), Vector2(0, 1), Vector2(1, 1)])
-	var w := data.half_px + 1.5
+	var box4 := PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)])
 	for i in feet.size():
-		_quad(feet[i], Color(talls[i] / 256.0, 0.0, 0.0, Part.SHADOW / 8.0), PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]))
+		_quad(feet[i], Color(talls[i] / 256.0, 0.0, halves[i] / 32.0, Part.SHADOW / 8.0), box4)
 	for i in feet.size():
 		var stem := VfxRng.f()
 		var h := talls[i] / 256.0
+		var w := halves[i] + 1.5
+		var thick := halves[i] / 32.0
 		var lean := -signf(fall_dir(feet[i], side).x) * data.slope * w  # 벤 빗금: 넘어가는 쪽이 낮다
-		_quad(feet[i], Color(h, stem, 0.0, Part.STUMP / 8.0), _slab(w, 0.0, data.cut_px, 0.0, lean))
+		_quad(feet[i], Color(h, stem, thick, Part.STUMP / 8.0), _slab(w, 0.0, data.cut_px, 0.0, lean))
 		for k in PARTS:
-			_quad(feet[i], Color(h, stem, 0.0, Part.TOP / 8.0), _slab(w, lerpf(data.cut_px, talls[i], float(k) / PARTS),
+			_quad(feet[i], Color(h, stem, thick, Part.TOP / 8.0), _slab(w, lerpf(data.cut_px, talls[i], float(k) / PARTS),
 				lerpf(data.cut_px, talls[i], float(k + 1) / PARTS), lean if k == 0 else 0.0, 0.0))
 		for k in HUNG:
 			_quad(feet[i], Color(h, stem, (k + VfxRng.f()) / HUNG, Part.HUNG_LEAF / 8.0), leaf)
 	for i in feet.size():
 		for k in LOOSE:
-			_quad(feet[i], Color(talls[i] / 256.0, VfxRng.f(), VfxRng.f(), Part.LOOSE_LEAF / 8.0), leaf)
+			_quad(feet[i], Color(talls[i] / 256.0, VfxRng.f(), (k + VfxRng.f()) / LOOSE, Part.LOOSE_LEAF / 8.0), leaf)
+		for k in PUFFS:
+			_quad(feet[i], Color(talls[i] / 256.0, VfxRng.f(), (k + VfxRng.f()) / PUFFS, Part.DUST / 8.0), box4)
 	var box := Rect2(Vector2.ZERO, Vector2.ZERO)  # 꼭짓점은 모두 밑동이라, 키와 넘어가는 길이만큼 넓혀 둔다 (밑동이 화면 밖이어도 윗동은 보이게)
 	for f in feet:
 		box = box.expand(f)
-	RenderingServer.canvas_item_set_custom_rect(get_canvas_item(), true, box.grow(data.tall.y + 60.0))
+	RenderingServer.canvas_item_set_custom_rect(get_canvas_item(), true, box.grow(data.tall.y + 80.0))
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _idx, _pts, _cols, _uvs)
 
 

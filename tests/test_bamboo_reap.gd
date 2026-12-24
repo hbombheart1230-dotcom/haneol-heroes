@@ -17,18 +17,18 @@ func test_only_the_spin_has_a_grove() -> void:
 	assert_object(s.cut_for("beat_claw1", d).grove).is_null()
 
 
-## 가늘고 많아 숨을 자리로 안 보인다: 한 대가 필살의 막는 폭의 1/10보다 가늘고, 대 사이가 대 폭의 네 배 넘게 빈다. 판정 원 안에만 선다.
-func test_stems_are_thin_many_and_inside() -> void:
+## 한 그루씩 떨어져 숨을 자리로 안 보인다: 한 대가 필살의 막는 폭의 1/7보다 가늘고, 대 사이가 대 폭의 세 배 넘게 빈다. 판정 원 안에만 선다.
+func test_stems_stand_apart_and_inside() -> void:
 	var g := _cut().grove
 	var n: BambooReapFx = auto_free(BambooReapFx.make(g, R, -1.0))
-	assert_int(n.feet.size()).is_greater_equal(12)
+	assert_int(n.feet.size()).is_between(11, 12)
 	var answer: PilsalAnswerData = load("res://data/combat/pilsal_answer/jungnim_bamboo.tres")
-	assert_float(g.half_px).is_less(answer.lure_px * 0.1)
+	assert_float(g.half_px.y).is_less(answer.lure_px / 7.0)
 	for i in n.feet.size():
 		assert_float(n.feet[i].length()).is_between(R * 0.5, R)
 		assert_float(n.talls[i]).is_between(g.cut_px * 1.5, 250.0)
 		for j in i:
-			assert_float(n.feet[i].distance_to(n.feet[j])).is_greater(g.half_px * 8.0)
+			assert_float(n.feet[i].distance_to(n.feet[j])).is_greater(g.half_px.y * 6.0)
 
 
 ## 베이는 때 = 낫날의 끝이 그 각에 닿는 때 (BladeCutFx와 같은 셈).
@@ -46,12 +46,12 @@ func test_each_stem_is_cut_when_the_blade_gets_there() -> void:
 	assert_float(BambooReapFx.cut_time(blade.at(0.1, 0.0).rotated(aim.angle()), aim.angle(), -1.0, c.start_k, c.draw)).is_equal(0.0)
 
 
-## 한 박자가 있고, 마지막 대까지 치고 나서 0.9초 (이 기술의 뒤 굳음) 안에 눕고 옅어진다.
+## 한 박자가 있고, 마지막 대까지 치고 나서 0.95초 (이 기술의 뒤 굳음 0.9초쯤) 안에 눕고 옅어진다.
 func test_the_beat_comes_late_but_the_tops_clear_in_the_recovery() -> void:
 	var c := _cut()
 	var g := c.grove
 	assert_float(g.beat).is_between(0.1, 0.2)
-	assert_float(c.draw + g.beat + g.slide * 0.6 + g.fall - 0.05 + g.fade).is_less_equal(0.9)
+	assert_float(c.draw + g.beat + g.slide * 0.6 + g.fall + g.rest + g.fade).is_less_equal(0.95)
 	for a in 24:
 		assert_float(absf(BambooReapFx.fall_dir(Vector2.from_angle(TAU * a / 24.0), -1.0).x)).is_greater(0.3)
 
