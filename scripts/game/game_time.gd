@@ -45,7 +45,7 @@ static var film_ms := -1
 
 
 static func now_ms() -> int:
-	if film_ms >= 0:
+	if film_ms >= 0 and OS.is_debug_build():  # 출시판은 보지 않는다
 		return film_ms
 	return int(clock.call()) if clock.is_valid() else Time.get_ticks_msec()
 

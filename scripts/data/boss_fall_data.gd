@@ -20,8 +20,8 @@ const PATH := "res://data/feel/boss_fall.tres"
 @export var small: float = 0.55
 @export var element_time: float = 1.25
 ## 하얀 화면: 진하기, 시간 (예전 0.7, 2.1).
-@export var flash_alpha: float = 0.3
-@export var flash_time: float = 0.18
+@export var flash_alpha: float = 0.28
+@export var flash_time: float = 0.1
 ## 글 띠·'승리'가 나오는 때 (사라지기 시작한 뒤), 놓을 수 있는 높이 (화면 몫) — 대장과 영웅에게서 가장 먼 곳.
 @export var word_at: float = 1.95
 @export var band_ys: PackedFloat32Array = PackedFloat32Array([0.24, 0.5, 0.78])
