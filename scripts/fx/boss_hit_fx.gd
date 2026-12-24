@@ -90,6 +90,10 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	if h == null:  # 이름 없는 이어치기는 제 맞닿음 그림으로 찾는다
 		h = found(fx, a.impact_vfx)
 	var f := Feedback.instance
+	if a.kind == EnemyAttackData.Kind.CONE:  # 중장의 베기: 무기마다 다른 벤 자국 (이름 없는 부채꼴도), 휘두를 때마다 반대쪽으로
+		var cut := found(fx, "cone@%s" % e.data.id) as BladeCutData
+		if cut and f and f.fx:
+			return BladeCutFx.cone(f.fx, cut, e.global_position, e.attack.aim_dir, a.radius, a.angle_degrees, 1.0 if e.attack.windup_serial % 2 == 0 else -1.0) != null
 	if h == null or f == null or f.fx == null:
 		return false
 	if h is ElementStrokeData:  # 무기가 지나간 길 한 획 (꼬리 휘두르기: 등 뒤에서 한 바퀴)

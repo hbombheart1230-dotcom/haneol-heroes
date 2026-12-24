@@ -137,3 +137,22 @@ func test_tide_comes_from_the_striker_and_leaves() -> void:
 	for i in 60:
 		n._process(1.0 / 60.0)
 	assert_bool(n.is_queued_for_deletion()).is_true()
+
+
+## 중장 여덟의 베기: 무기마다 자료가 따로 있고, 휨·깊이·굵기·끝·때·조각 가운데 셋 넘게 서로 다르다 (색만 다른 같은 획 막기).
+func test_mid_blades_differ_by_shape() -> void:
+	var all: Array[BladeCutData] = []
+	for id: String in ["waegun_mid", "north_mid", "garden_mid"]:
+		var h := _fx(id).hits
+		for k: Variant in h:
+			if k is String and (k as String).begins_with("cone@"):
+				assert_bool(ResourceLoader.exists("res://data/enemies/%s.tres" % (k as String).trim_prefix("cone@"))).is_true()
+				all.append(h[k])
+	assert_int(all.size()).is_equal(8)
+	for i in all.size():
+		assert_object(all[i].palette).is_not_null()
+		for j in i:
+			var n := 0
+			for f: String in ["draw", "dry", "depth", "edge_px", "cover", "blunt", "spiral", "lines", "leaves", "leaf_px", "leaf_fat", "leaf_out"]:
+				n += 1 if absf(float(all[i].get(f)) - float(all[j].get(f))) > 0.001 else 0
+			assert_int(n).override_failure_message("%s ~ %s" % [all[i].resource_path, all[j].resource_path]).is_greater_equal(3)

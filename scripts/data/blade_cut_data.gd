@@ -30,6 +30,9 @@ extends Resource
 @export var crack_reach: float = 0.6
 ## 안쪽 붓결 채움 더하기 (+ = 무거운 도끼, 0 = 날렵한 낫).
 @export var cover: float = 0.0
+## 나란히 긋는 줄 수와 사이 (부채꼴만, 반지름의 몫): 쌍낫 2, 발톱 3. 줄마다 그리기 한 번.
+@export var lines: int = 1
+@export var line_gap: float = 0.2
 @export_group("튀는 조각 (풀잎·눈·얼음)")
 @export var leaves: int = 5
 @export var leaf_px: float = 13.0

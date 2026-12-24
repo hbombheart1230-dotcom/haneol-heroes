@@ -38,6 +38,12 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 static func cone(parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float) -> BladeCutFx:
 	if parent == null or d == null or d.palette == null or radius <= 1.0:
 		return null
+	for i in range(1, d.lines):  # 나란한 줄 (발톱): 안쪽일수록 조금 짧다
+		_arc(parent, d, origin, aim, radius * (1.0 - d.line_gap * i), deg * (1.0 - 0.08 * i), side)
+	return _arc(parent, d, origin, aim, radius, deg, side)
+
+
+static func _arc(parent: Node, d: BladeCutData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float) -> BladeCutFx:
 	var fx := BladeCutFx.new()
 	fx._half = deg_to_rad(deg) * 0.5
 	fx._side = side
