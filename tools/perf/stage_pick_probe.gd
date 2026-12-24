@@ -26,12 +26,11 @@ func _run() -> void:
 	var boot: Node = (load("res://scenes/boot.tscn") as PackedScene).instantiate()
 	root.add_child(boot)
 	current_scene = boot
-	boot.set_process(true)
-	boot._ask_stage()
-	ResourceLoader.load_threaded_request(boot.main_scene)
-	boot._begin()
 	var m: Node = await _main_after(null)
 	_check(m != null, "본 장면이 안 뜸")
+	if m == null:
+		quit(1)
+		return
 	_check(not root.has_meta(StageShelf.BOOT_META), "미리 읽은 전장을 안 받음")
 	_check(m.run_config.stage != null and m.run_config.stage.id == &"hansan_1592", "깔린 전장이 다름")
 	m.title_screen.entered.emit()
@@ -74,8 +73,12 @@ func _pick(m: Node, slot: int, want: StringName) -> void:
 
 
 func _main_after(old: Node) -> Node:
-	for i in 3000:
+	var t0 := Time.get_ticks_msec()
+	for i in 6000:
 		await process_frame
+		if i % 300 == 299 and old == null and is_instance_valid(current_scene) and "main_scene" in current_scene:
+			print("[pick] boot %d ms: 본 장면 %d, 전장 '%s' %d, 영상 끝 %s" % [Time.get_ticks_msec() - t0, ResourceLoader.load_threaded_get_status(current_scene.main_scene), current_scene._stage_path,
+				ResourceLoader.load_threaded_get_status(current_scene._stage_path) if current_scene._stage_path != "" else -1, current_scene._video_done])
 		if current_scene and current_scene != old and is_instance_valid(current_scene) and "run_config" in current_scene and current_scene.is_node_ready():
 			return current_scene
 	return null
