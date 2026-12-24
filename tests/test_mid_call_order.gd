@@ -5,12 +5,18 @@ extends GdUnitTestSuite
 
 const STAGES := ["hansan_1592", "myeongnyang_1597", "noryang_1598", "manchuria_395", "yodong_402", "silla_relief_400",
 	"gyeongbokgung_1433", "tsushima_1419", "four_garrisons_1443", "chochungdo", "chochungdo2_garden", "mukpodo_garden"]
-## 전장 → [체력 문턱에 오는 중장, 광폭에 오는 중장] (각 대장 커밋 글에 적힌 뜻).
+## 전장 → [체력 문턱에 오는 중장, 광폭에 오는 중장] (각 대장 커밋 글·boss_mid_elite_design_12-13.md에 적힌 뜻, "" = 문턱에 안 부름).
 const WANT := {
 	"manchuria_395": ["khitan_bow_captain", "khitan_shaman"],
 	"noryang_1598": ["noryang_ninja", "noryang_lantern"],
 	"tsushima_1419": ["tsushima_crossbow", "tsushima_sand"],
 	"chochungdo2_garden": ["cc2_toad", "cc2_old_frog"],
+	"silla_relief_400": ["", "silla_archer"],
+	"four_garrisons_1443": ["fg_rider", "fg_archer"],
+	"gyeongbokgung_1433": ["jurchen_elite", "jurchen_bow_captain"],
+	"yodong_402": ["yodong_rider", "yodong_archer"],
+	"chochungdo": ["cc_mantis", "cc_hopper_captain"],
+	"mukpodo_garden": ["", "mk_frog"],
 	"hansan_1592": ["waegun_gunner_captain", "waegun_drummer"],
 	"myeongnyang_1597": ["my_vice_admiral", "myeong_shadow"],
 }
@@ -29,6 +35,7 @@ func _picks(id: String) -> Array:
 
 
 func test_each_boss_calls_the_mids_it_was_written_for() -> void:
+	assert_int(WANT.size()).is_equal(STAGES.size())  # 열두 전장 모두
 	var bad := PackedStringArray()
 	for id: String in WANT:
 		var got := _picks(id)

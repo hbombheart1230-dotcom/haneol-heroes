@@ -291,7 +291,7 @@ func _until(m: Node, b: Enemy, what: String) -> bool:
 		if not is_instance_valid(b) or b.health.is_dead():
 			return false
 		_move(m, b, t)
-		b.health.current = maxi(b.health.current, int(b.health.max * (0.12 if t > 600 else 0.4)))
+		b.health.current = clampi(b.health.current, int(b.health.max * (0.12 if t > 600 else 0.4)), int(b.health.max * (0.14 if t > 600 else 1.0)))  # 10초 뒤 광폭 절정 필살 줄 아래로
 		match what:
 			"windup", "walk":
 				if b.attack.state == EnemyAttack.State.WINDUP:
