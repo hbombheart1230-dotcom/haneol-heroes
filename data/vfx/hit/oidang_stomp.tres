@@ -30,4 +30,4 @@ chip_dark = Color(0.27, 0.18, 0.09, 1)
 chip_light = Color(0.8, 0.64, 0.4, 1)
 fill = 0.3
 reach = 1.1
-crown_to = 1.0
+crown_to = 0.9

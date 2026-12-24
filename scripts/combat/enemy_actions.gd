@@ -129,6 +129,12 @@ static func big_push(e: Enemy, p: Player, to_enemy: Vector2) -> bool:
 	return p.cc_guard.push(-to_enemy * c.big_push_px * p.cc_taken_scale(), c.big_push_time)
 
 
+## 세우는 것들의 밑자리: 영웅 발밑에서 세우는 쪽으로 (spawn_toward_px), 우두머리 발밑까지는 안 감. 그림(BossHitFx.spot)도 이 자리를 쓴다.
+static func plant_base(e: Enemy, d: EnemyAttackData) -> Vector2:
+	var room := maxf(e.attack.target_point.distance_to(e.global_position) - (e.data.body_radius if e.data else 0.0) * 2.0, 0.0)
+	return e.attack.target_point.move_toward(e.global_position, minf(d.spawn_toward_px, room))
+
+
 ## 예고 자리(target_point)에 적을 세운다 (깃발 꽂기). 같은 적이 spawn_cap 이상 살아 있으면 세우지 않는다.
 static func plant(e: Enemy, d: EnemyAttackData) -> void:
 	var sp := e.get_parent() as EnemySpawner
@@ -143,8 +149,7 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 	var count := maxi(far.flag_count if far else d.spawn_count, 1)
 	var cap := count if far else d.spawn_cap
 	var far_at := BossFlagFar.points(BossFlagFar.fight_center(e), e.global_position, far.flag_far_px, count) if far else PackedVector2Array()  # 싸움 자리 둘레 (12-17 '안 보임')
-	var room := maxf(e.attack.target_point.distance_to(e.global_position) - (e.data.body_radius if e.data else 0.0) * 2.0, 0.0)  # 우두머리 발밑까지는 안 감 (독립 검토)
-	var base := e.attack.target_point.move_toward(e.global_position, minf(d.spawn_toward_px, room))  # 영웅 발밑에서 세우는 쪽으로 (spawn_toward_px)
+	var base := plant_base(e, d)
 	for i in count:  # 여럿이면 예고 자리에서 보스→영웅 방향에 가로로 나란히, 사이 빈틈 spawn_gap (방패벽)
 		if n >= cap:
 			break
