@@ -22,7 +22,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out.path_join("clip"))
 	GameSettings.settings_path = OS.get_user_data_dir() + "/quake_calm_%d.cfg" % OS.get_process_id()
 	ShotFixed.pin(self, 7)
-	var main: Node = await ShotStage.open(self, &"manchuria_395", hero)
+	var main: Node = await ShotStage.open(self, &"manchuria_395", hero, 7)
 	for i in 200:
 		await process_frame
 	var player := main.get_node("Player") as Player

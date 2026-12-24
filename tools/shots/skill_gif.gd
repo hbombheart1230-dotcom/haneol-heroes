@@ -70,6 +70,7 @@ func _run() -> void:
 	if gi.x >= 0.0:  # 졸병 먹 윤곽 견본 1 = 1.5px·0.75, 2 = 2px·0.9 (BossInkData.grunt_outline_* 덮어씀, 0 = 끔; 클라우드 입력은 숫자만)
 		BossInk.data().grunt_outline_px = gi.x
 		BossInk.data().grunt_outline_alpha = gi.y
+	FightRng.seed_run(7)  # 항아리는 장면이 열릴 때 놓인다
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 200:
