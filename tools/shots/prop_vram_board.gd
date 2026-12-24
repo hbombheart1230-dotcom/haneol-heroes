@@ -5,8 +5,8 @@ extends SceneTree
 ## 수치: PSNR, 가장 큰 차이. '잡음' = 원본을 두 번 찍은 차이.
 
 const Rig := preload("res://scripts/art/live3d/live3d_rig.gd")
-const WHO := ["ny_twin_blade", "ny_fire_warrior", "my_raid_warrior", "silla_elite_captain", "tsushima_elite_captain", "yodong_elite_captain", "yodong_horn", "fg_horn_driver", "gu_jurchen_horn", "pilsal_horn_caller"]
-const POSES := [["idle", 0.3, Vector2(0.3, 1.0)], ["attack", 0.35, Vector2(-1.0, 0.4)]]
+const WHO := ["ny_twin_blade", "ny_fire_warrior", "my_raid_warrior", "silla_elite_captain", "tsushima_elite_captain", "yodong_elite_captain", "yodong_horn"]
+const POSES := [["idle", 0.3, Vector2(0.3, 1.0)], ["attack", 0.35, Vector2(-1.0, 0.4)], ["shout", 0.9, Vector2(0.6, 1.0)]]
 const PROPS := "res://assets/live3d/props/"
 
 var _made := {}
@@ -98,13 +98,23 @@ func _tex(path: String, kind: String) -> Texture2D:
 		else:
 			var cfg := ConfigFile.new()
 			cfg.load(path + ".import")
-			var t := CompressedTexture2D.new()
-			t.load_path = str(cfg.get_value("remap", "path.etc2"))
-			img = t.get_image()
-			if img.is_compressed():
-				img.decompress()
+			img = _ctex(str(cfg.get_value("remap", "path.etc2")))
+			img.decompress()
 		_made[key] = ImageTexture.create_from_image(img)
 	return _made[key]
+
+
+## .ctex 파일을 바로 읽는다 (그래픽 카드를 거치면 PC에서는 ETC2가 깨진 값으로 돌아온다).
+func _ctex(path: String) -> Image:
+	var f := FileAccess.open(path, FileAccess.READ)
+	f.seek(36)  # "GST2" 머리
+	f.get_32()
+	var w := f.get_16()
+	var h := f.get_16()
+	var mips := f.get_32()
+	var fmt := f.get_32()
+	print("[prop] ctex %s %dx%d mips %d format %d" % [path.get_file(), w, h, mips, fmt])
+	return Image.create_from_data(w, h, mips > 0, fmt as Image.Format, f.get_buffer(f.get_length() - f.get_position()))
 
 
 func _diff(a: Image, b: Image) -> Image:

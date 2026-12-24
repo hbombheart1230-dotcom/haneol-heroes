@@ -66,6 +66,8 @@ func _stage(stage: String, hero: String, out: String) -> void:
 	for f in 4:
 		await process_frame
 	_line("after_free %s" % stage, {})
+	if OS.get_environment("HH_MEM_AFTER") != "":
+		_statics()
 
 
 func _warming(main: Node) -> bool:
@@ -111,10 +113,77 @@ func _report(name: String, main: Node, out: String, warm: int) -> void:
 		vp += (v as SubViewport).size.x * (v as SubViewport).size.y
 	_line("STAGE " + name, {"warm_frames": warm, "file_tex_mb": _mb(total), "file_tex_n": rows.size(), "viewports": vps,
 		"viewport_mpx": snappedf(vp / 1.0e6, 0.01), "cached": kinds, "nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))})
+	_statics()
 	var gs := by.keys()
 	gs.sort_custom(func(x: String, y: String) -> bool: return by[x] > by[y])
 	for g in gs.slice(0, 40):
 		print("[mem]   %8.1f MB  %s" % [by[g] / 1048576.0, g])
+
+
+## 스크립트의 정적 변수가 쥔 그림 (파일 그림·코드로 만든 그림 따로): 장면을 내려도 남는 것.
+func _statics() -> void:
+	var rows: Array = []
+	var re := RegEx.create_from_string("(?m)^static var (\\w+)")
+	var all := {}
+	for c in ProjectSettings.get_global_class_list() + [{"path": "res://scripts/art/live3d/live3d_warm_rig.gd"}, {"path": "res://scripts/art/live3d/live3d_library.gd"}]:
+		var path := String(c["path"])
+		if not path.begins_with("res://scripts/") or not ResourceLoader.has_cached(path):
+			continue
+		var sc := load(path) as Script
+		for m in re.search_all(FileAccess.get_file_as_string(path)):
+			var seen := {}
+			var got := {}
+			_walk(sc.get(m.get_string(1)), seen, got, 0)
+			var files := 0
+			var made := 0
+			for t: Texture2D in got.values():
+				all[t.get_instance_id()] = t
+				if t.resource_path == "" or t.resource_path.contains("::"):
+					made += int(_tex(t)["bytes"])
+				else:
+					files += int(_tex(t)["bytes"])
+			if files + made > 524288:
+				rows.append([files + made, "%s.%s" % [path.get_file(), m.get_string(1)], files, made, got.size()])
+	rows.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+	for r in rows.slice(0, 40):
+		print("[mem] static %8.1f MB (파일 %.1f, 만든 것 %.1f, %d장) %s" % [r[0] / 1048576.0, r[2] / 1048576.0, r[3] / 1048576.0, r[4], r[1]])
+	var font := 0
+	for p in _paths["other"]:
+		if p.get_extension() in ["ttf", "otf"] and ResourceLoader.has_cached(p):
+			var ff := load(p) as FontFile
+			for i in ff.get_cache_count():
+				for sz in ff.get_size_cache_list(i):
+					for k in ff.get_texture_count(i, sz):
+						var im := ff.get_texture_image(i, sz, k)
+						font += im.get_data_size() if im else 0
+	print("[mem] font_atlas %.1f MB" % (font / 1048576.0))
+
+
+func _walk(v: Variant, seen: Dictionary, got: Dictionary, depth: int) -> void:
+	if depth > 14:
+		return
+	if v is Array:
+		for x in v:
+			_walk(x, seen, got, depth + 1)
+		return
+	if v is Dictionary:
+		for x in (v as Dictionary).values():
+			_walk(x, seen, got, depth + 1)
+		return
+	if not (v is Object) or not is_instance_valid(v) or v is Script or v is Node:
+		return
+	var id := (v as Object).get_instance_id()
+	if seen.has(id):
+		return
+	seen[id] = true
+	if v is Texture2D and not (v is AtlasTexture) and not (v is ViewportTexture):
+		got[id] = v
+		return
+	if not (v is Resource):
+		return
+	for p in (v as Object).get_property_list():
+		if p["type"] in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY] and int(p["usage"]) & (PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_SCRIPT_VARIABLE):
+			_walk((v as Object).get(p["name"]), seen, got, depth + 1)
 
 
 func _line(what: String, more: Dictionary) -> void:
