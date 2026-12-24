@@ -132,6 +132,8 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		TelegraphPaint.turn_stamp(c, tip, ts_k, (tip - e.to_local(e.global_position)).normalized(), BossHell.turn_stamp_ahead(e) * 0.6, BossHell.turn_stamp_alpha(e))
 	var ts := TellShowData.get_default()
 	if not ts.floor_visible(a, a.tell_level) and not Whiteout.keeps_tell(a) and not BossDebuff.keeps_tell(a):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
+		if part & RIM != 0 and ts.tip_on(a):
+			_tip_stroke(e, c, a, ts)
 		if part & RIM != 0 and ts.no_floor(a.tell_level) and ts.slam_mark and a.data.kind == EnemyAttackData.Kind.SLAM and a.data.radius > 0.0:  # 반지름 0 = 부르기 (떨어지는 것 없음)
 			_slam_mark(c, e.to_local(a.target_point), ts.slam_mark_radius, a.windup_ratio())  # ④ 떨어질 자리 작은 표시
 		return
@@ -176,6 +178,16 @@ static func _slam_mark(c: CanvasItem, at: Vector2, r: float, k: float) -> void:
 	var dot := r * (0.45 + 0.35 * k) * 2.5
 	InkPaint.stamp(c, InkPaint.DOT, at, 0.0, Vector2(dot, dot), Color(0.08, 0.07, 0.08, 0.55 + 0.4 * k))
 	InkPaint.ring(c, at, r * 1.25, Color(0.08, 0.07, 0.08, 0.8))
+
+
+## ⑤ 가: 무기 끝에서 치는 쪽으로 뻗는 짧은 붓빛 — 먹 밑획 위에 한지빛 한 줄, 끝으로 갈수록 가늘다 (빨강 아님). 치는 순간까지 뻗는다.
+static func _tip_stroke(e: Enemy, c: CanvasItem, a: EnemyAttack, ts: TellShowData) -> void:
+	var dir := a.data.tilt_dir(a.aim_dir) if a.data.band_tilt_deg != 0.0 else a.aim_dir.normalized()
+	var k := 1.0 - clampf(a.strike_left() / ts.flash_time, 0.0, 1.0)
+	var from := e.to_local(EnemySprite.weapon_tip(e, String(a.data.anim), dir))
+	var reach := ts.tip_length * lerpf(0.35, 1.0, sqrt(k))
+	InkPaint.tail(c, from - dir * 6.0, dir, reach * 1.08, ts.tip_width * 1.7, Color(Ink.INK, 0.7))
+	InkPaint.tail(c, from, dir, reach, ts.tip_width, Color(ts.tip_color, 0.75 + 0.25 * k))
 
 
 ## 붓 그림 한 장을 a→b로 늘여 그린다 (기본 도형 대신, 불붙은 널판).

@@ -299,6 +299,8 @@ static func flash_color(e: Enemy) -> Color:
 		c = Color(v, v, v)
 	elif striking:  # 공통 규칙: 맞기 직전 번쩍 (③ 가: 더 일찍)
 		c = base * Enemy.ai_data().strike_flash
+		if TellShowData.get_default().no_floor(e.difficulty_mode):  # 안: 맞은 번쩍과 다른 빛 (기본 흰빛 = 그대로)
+			c *= TellShowData.get_default().strike_tint
 	c *= BossCounter.glow(e)  # 카운터 신호 금빛 번쩍 (창 동안)
 	c.a = e.brain.alpha() if e.brain else 1.0
 	return c

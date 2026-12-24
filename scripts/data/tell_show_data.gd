@@ -56,6 +56,13 @@ enum Mode { NOW, NONE, SHORT, LATE }
 ## ④ 영웅 자리에 떨어지는 공격(SLAM)은 큰 원 대신 떨어질 자리에 작은 표시 (반지름 px, 먹 점 + 한지 테).
 @export var slam_mark: bool = true
 @export var slam_mark_radius: float = 14.0
+## [안, 기본 끔 — 사용자가 전후를 보고 정함] ⑤ 가: 바닥도 점도 없는 찌르기·돌진·부채 베기는 번쩍이는 동안만 무기 끝에서 치는 쪽으로 짧은 붓빛 한 줄.
+@export var tip_stroke: bool = false
+@export var tip_length: float = 92.0
+@export var tip_width: float = 20.0
+@export var tip_color: Color = Color(1.0, 0.94, 0.78)
+## [안, 기본 흰빛 = 지금] ⑥ 가: 치기 직전 번쩍의 색. 맞은 번쩍(흰빛)과 갈라 보이게 하려면 호박빛 (1.0, 0.68, 0.28).
+@export var strike_tint: Color = Color.WHITE
 
 static var _cached: TellShowData
 
@@ -65,7 +72,16 @@ static func get_default() -> TellShowData:
 		_cached = load(PATH) as TellShowData
 		if _cached == null:
 			_cached = TellShowData.new()
+		if OS.get_environment("HH_TIP") == "1":  # 짝 재기용
+			_cached.tip_stroke = true
 	return _cached
+
+
+## ⑤ 이 공격에 무기 끝 붓빛을 그리나 (바닥이 안 보이는 띠·부채만, 다치지 않는 몸짓은 빼고).
+func tip_on(a: EnemyAttack) -> bool:
+	return tip_stroke and no_floor(a.tell_level) and a.data.damage > 0 and not a.data.leap \
+		and a.data.kind in [EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.CONE] \
+		and not floor_visible(a, a.tell_level) and a.is_flashing(flash_time)
 
 
 func mode_for(level: int) -> Mode:
