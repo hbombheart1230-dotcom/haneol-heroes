@@ -24,7 +24,7 @@ static func of(e: Enemy) -> BossPilsalSky:
 ## 필살 시작 (외침·예고). 이미 있으면 붙잡는 시간만 늘린다.
 static func rise(e: Enemy) -> void:
 	var d := BossPilsalLookData.data()
-	if not d.enabled or d.sky_art == null or GameTime.clock.is_valid() or e == null or not e.is_inside_tree():
+	if not d.enabled or d.sky_art == null or GameTime.clock.is_valid() or e == null or not e.is_inside_tree() or PilsalTell.plain(e):  # 그냥 필살은 어두워지지 않는다 (12-24)
 		return
 	var s := of(e)
 	var had := s != null
@@ -121,3 +121,8 @@ func _draw() -> void:
 	draw_set_transform_matrix(global_transform.affine_inverse() * get_viewport().get_canvas_transform().affine_inverse())
 	var vp := get_viewport_rect().size
 	draw_texture_rect(data.sky_art, Rect2(-vp * 0.15, vp * 1.3), false, Color(data.sky_color, sky_a))
+	if data.edge_a > 0.0:  # 둘레는 더 어둡게 (같은 그림 네 번, 바닥 층이라 적·영웅은 안 덮는다)
+		var ec := Color(data.sky_color, minf(sky_a / maxf(data.sky_max, 0.001) * data.edge_fast, 1.0) * data.edge_a)  # 둘레가 하늘보다 먼저 찬다 (시작부터 읽히게)
+		var w := vp * data.edge_share
+		for r: Rect2 in [Rect2(-w.x, -w.y, vp.x + w.x * 2.0, w.y * 2.0), Rect2(-w.x, vp.y - w.y, vp.x + w.x * 2.0, w.y * 2.0), Rect2(-w.x, -w.y, w.x * 2.0, vp.y + w.y * 2.0), Rect2(vp.x - w.x, -w.y, w.x * 2.0, vp.y + w.y * 2.0)]:
+			draw_texture_rect(data.sky_art, r, false, ec)

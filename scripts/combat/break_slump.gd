@@ -31,7 +31,8 @@ static func time(e: Enemy, clip: Dictionary, d: BreakSlumpData = DATA) -> float:
 		return -1.0
 	var secs := float(e.get_meta(SECS))
 	var t := EnemyAttack.now_sec() - float(e.get_meta(FROM))
-	return pose_at(t, secs, float(clip.get("from", 0.0)), float(clip.get("hold", 0.8)), e.has_meta(BossFrame.GROGGY), d)
+	var from := float(clip.get("from", 0.0))
+	return pose_at(t, secs, from, lerpf(from, float(clip.get("hold", 0.8)), PilsalIceSink.pose(e)), e.has_meta(BossFrame.GROGGY), d)
 
 
 ## 순수 셈: 지난 t초, 전체 secs초, 쓰러짐 동작의 선 자세 시각 from → 주저앉은 시각 hold, 그로기인지.
