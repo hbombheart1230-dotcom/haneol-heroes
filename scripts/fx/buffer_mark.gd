@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 	var inv := Vector2.ONE / _e.global_scale.abs().max(Vector2(0.01, 0.01))
 	var px := g.size_px * d.size_k
 	var top := GuardIcon.head_top(_e, g) * d.head_k - d.lift_px - float(d.lifts.get(_e.data.id, 0.0))
-	var off := Vector2(0, top - g.gap_px - px * 0.5)
+	var off := Vector2(0, top - g.gap_px - px * 0.5 - EnemyNameTag.stack(_e))
 	var vp := get_viewport()
 	var ct := vp.get_canvas_transform() if vp else Transform2D.IDENTITY
 	var zoom := ct.get_scale().y

@@ -60,22 +60,8 @@ static func draw(c: CanvasItem, b: Enemy, chip: float, width: float, top: float 
 			c.draw_arc(p, PIP_R - 1.0, 0.0, TAU, 16, Color(TICK, 0.7), 2.0)
 	var name_w := r.size.x - (130.0 if BossFrenzy.on(b) and not b.has_meta(BossFrenzy.PENDING) else 0.0)  # 광폭 중엔 오른쪽에 '광폭' 자리를 비운다
 	var name_text := BossIntroDraw.name_only(b.data.display_name) if b.data and b.data.display_name != "" else "우두머리"  # 칭호는 소개 카드에만
-	var more := _others_alive(b)
-	if more > 0:  # 같이 나온 중간 우두머리가 더 있다: "이름 외 2"
-		name_text = Loc.t(WaveBannerData.default().more_format) % [Loc.t(name_text), more]
 	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y - 16), name_text, BossBanner.fit_px(name_text, 46, name_w), EnemyNameTag.BOSS_COLOR, name_w,
 		Color(0, 0, 0, 0.95), 10)
-
-
-## 막대 주인 말고 아직 살아 있는 우두머리 수.
-static func _others_alive(b: Enemy) -> int:
-	if not b.is_inside_tree():
-		return 0
-	var n := 0
-	for o in b.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
-		if o != b and is_instance_valid(o) and (o as Enemy).health != null and not (o as Enemy).health.is_dead():
-			n += 1
-	return n
 
 
 ## 영웅 체력 띠(옻칠·금)와 한 벌: 막대 아래 얇은 금선과 양 끝의 작은 금 마름모.
