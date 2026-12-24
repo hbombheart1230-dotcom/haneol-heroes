@@ -3,10 +3,16 @@ extends GdUnitTestSuite
 ## 일찍 내달아 빠져나간 것은 그대로 피한 것. 오시와케·오이당은 부채꼴 대신 띠·앞발 자리. track이 비면 지금까지와 같다.
 
 const DT := 1.0 / 60.0
-const OSHIWAKE := preload("res://data/enemies/silla_relief_chief.tres")
-const OIDANG := preload("res://data/enemies/cc_frog.tres")
 
 var player: Player
+## preload 대신 여기서 (이 묶음이 맨 먼저 열리면 자료 → 스크립트가 돌고 돌아 못 읽는다).
+var OSHIWAKE: EnemyData
+var OIDANG: EnemyData
+
+
+func before() -> void:
+	OSHIWAKE = load("res://data/enemies/silla_relief_chief.tres")
+	OIDANG = load("res://data/enemies/cc_frog.tres")
 
 
 func before_test() -> void:
@@ -169,3 +175,42 @@ func test_sweep_stroke_stays_inside_the_band() -> void:
 	var fx: FlowLineFx = auto_free(FlowLineFx.line(self, flow, ax[0], way.normalized(), way.length(), float(ax[2])))
 	assert_vector(fx.position + fx.at(1.0, 0.5).rotated(fx.rotation)).is_equal_approx(ax[1], Vector2(0.5, 0.5))
 	assert_float(fx.at(0.5, 1.0).y * 2.0).is_less_equal(float(ax[2]))
+
+
+## 공정함 (메인 12-24): 이어치기 하나 = 내닫기 1번 + 걸음. 첫 타를 내달아 피한 뒤, 둘째·셋째는 내닫지 않고 걷기만으로 벗어난다.
+## 예고가 뜬 뒤 REACT초에 걷기 시작해 한 방향으로 계속 걷는다. 대장은 그동안 영웅 쪽으로 내딛는다 (AttackTrack.step_velocity와 같은 규칙).
+const REACT := 0.3
+
+
+func _walks_out(d: EnemyAttackData, dist: float, speed: float, way: float) -> bool:
+	EnemyAttack.active_windups = 0
+	var boss := Vector2.ZERO
+	player.global_position = Vector2(0, dist)
+	var a := EnemyAttack.new(d, 0.0)
+	a.tick(DT, boss, player)
+	var t := 0.0
+	while a.state == EnemyAttack.State.WINDUP and a.windup_left() > DT:
+		t += DT
+		var to := player.global_position - boss
+		if t > REACT:
+			player.global_position += to.normalized().rotated(deg_to_rad(way)) * speed * DT
+		if d.track.step_speed > 0.0 and not a.has_meta(AttackTrack.LOCKED) and to.length() > d.track.step_keep:
+			boss += to.normalized() * d.track.step_speed * DT
+		a.tick(DT, boss, player)
+	return not a.contains(player.global_position)
+
+
+func test_later_hits_can_be_walked_out_of() -> void:
+	var cases := [[_named(OSHIWAKE, "칼 베기"), "res://data/heroes/gwanggaeto.tres"], [_named(OIDANG, "앞발 후려치기"), "res://data/heroes/shin_saimdang.tres"]]
+	for c: Array in cases:
+		var speed: float = (load(c[1]) as HeroData).move_speed
+		var d := (c[0] as EnemyAttackData).follow_up
+		while d:
+			if d.track:
+				for dist: float in [120.0, 200.0]:  # 내닫은 뒤 가까이·멀리 선 자리
+					var ways := [0.0, 45.0, -45.0, 90.0, -90.0].filter(func(w: float) -> bool: return _walks_out(d, dist, speed, w))
+					print("[walk-out] %s %s %d px 되는 쪽 %s" % [c[1].get_file(), d.resource_scene_unique_id, dist, str(ways)])
+					assert_array(ways).override_failure_message("%s %d px: 걸어서 못 벗어남" % [d.resource_scene_unique_id, dist]).is_not_empty()
+			else:  # 배로 덮치기: 그림자가 굳은 뒤 (leap_lock) 가운데서 가장자리까지 — 걷던 채로
+				assert_float(speed * d.leap_lock).is_greater_equal(d.radius)
+			d = d.follow_up
