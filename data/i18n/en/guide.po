@@ -10,7 +10,7 @@ msgstr "HP · Mastery"
 
 #: data/coach/first_run.tres:sub
 msgid "띠가 체력, 숫자가 경지\n경지가 오르면 새 힘을 고릅니다"
-msgstr "Bar: HP. Number: Mastery\nMastery Up: new power"
+msgstr "Bar: HP · Number: Mastery\nMastery Up brings new power"
 
 #: data/coach/first_run.tres:title
 msgid "기술"
@@ -18,7 +18,7 @@ msgstr "Skill"
 
 #: data/coach/first_run.tres:sub
 msgid "오른쪽 아래, 쓸 수 있으면 밝아집니다"
-msgstr "Bottom right; lights up when ready"
+msgstr "Bottom right. Lit means ready"
 
 #: data/coach/first_run.tres:title
 msgid "설정"
@@ -34,19 +34,19 @@ msgstr "Touch the screen to begin"
 
 #: data/tips/tips.tres:text
 msgid "기운이 찼습니다\n내닫으면 길게 나갑니다"
-msgstr "Energy full\nYour Dash now goes farther"
+msgstr "Full stride!\nYour next Dash goes farther"
 
 #: data/tips/tips.tres:text
 msgid "금실 테두리 패는 짝이 있습니다\n이으면 더 센 힘이 깨어납니다"
-msgstr "Gold-trimmed Talismans have a Pair\nLink them to awaken greater power"
+msgstr "A gold-trimmed Talisman completes a Pair\nMatch them to awaken a greater power"
 
 #: data/tips/tips.tres:text
 msgid "전장 주인이 부름을 기다립니다\n오른쪽 아래 둥근 단추를 누르면 같이 싸웁니다"
-msgstr "This Battlefield's hero awaits your Call\nTap the round button at the bottom right to Fight Together"
+msgstr "This Battlefield's hero awaits your Call\nTap the round button, bottom right"
 
 #: data/tips/tips.tres:text
 msgid "벽 사이 빈틈으로\n빠져나가세요"
-msgstr "Slip out through\nthe gap in the walls"
+msgstr "Slip through\nthe gap in the walls"
 
 #: data/tutorial/controls.tres:caption
 msgid "걷기"
@@ -54,7 +54,7 @@ msgstr "Walk"
 
 #: data/tutorial/controls.tres:hint
 msgid "화면에 손가락을 대고 끌면\n그쪽으로 걸어갑니다"
-msgstr "Put a finger on the screen and drag\nto walk that way"
+msgstr "Touch anywhere and drag\nto walk that way"
 
 #: data/tutorial/controls.tres:caption
 msgid "연타 마무리"
@@ -62,27 +62,27 @@ msgstr "Combo Finisher"
 
 #: data/tutorial/controls.tres:hint
 msgid "톡톡톡 이어 치고 한 번 더 톡\n기술로 마무리합니다"
-msgstr "Tap, tap, tap to chain hits, then Tap again\nto finish with a Skill"
+msgstr "Tap three times to combo,\nthen once more to finish with a Skill"
 
 #: data/tutorial/controls.tres:button_hint
 msgid "기술 단추를 톡 누르면\n기술이 바로 나갑니다"
-msgstr "Tap the Skill Button\nto use the Skill at once"
+msgstr "Tap the Skill Button\nto use a Skill at once"
 
 #: data/tutorial/controls.tres:
 msgid "톡톡톡 창으로 세 번 찌른 뒤 또 톡\n기술로 마무리합니다"
-msgstr "Tap x3 to thrust the spear, then Tap again\nto finish with a Skill"
+msgstr "Tap three times to thrust your spear,\nthen once more to finish with a Skill"
 
 #: data/tutorial/controls.tres:
 msgid "톡톡톡 글자를 던진 뒤 또 톡\n기술로 마무리합니다"
-msgstr "Tap x3 to hurl letters, then Tap again\nto finish with a Skill"
+msgstr "Tap three times to hurl letters,\nthen once more to finish with a Skill"
 
 #: data/tutorial/controls.tres:
 msgid "톡톡톡 붓으로 먹을 날린 뒤 또 톡\n기술로 마무리합니다"
-msgstr "Tap x3 to fling ink, then Tap again\nto finish with a Skill"
+msgstr "Tap three times to fling ink,\nthen once more to finish with a Skill"
 
 #: data/tutorial/controls.tres:
 msgid "톡톡톡 칼로 세 번 벤 뒤 또 톡\n기술로 마무리합니다"
-msgstr "Tap x3 to slash, then Tap again\nto finish with a Skill"
+msgstr "Tap three times to slash,\nthen once more to finish with a Skill"
 
 #: data/tutorial/controls.tres:caption
 msgid "내닫기"
@@ -90,15 +90,15 @@ msgstr "Dash"
 
 #: data/tutorial/controls.tres:hint
 msgid "적 쪽으로 화면을 빠르게 튕기면\n내닫으며 기술이 저절로 나갑니다"
-msgstr "Flick quickly toward an enemy\nto Dash and auto-cast a Skill"
+msgstr "Flick toward an enemy to Dash\nA Skill fires on its own"
 
 #: data/tutorial/controls.tres:
 msgid "적 쪽으로 튕기면 닿지 않아도\n내달으며 기술이 저절로 나갑니다"
-msgstr "Flick toward an enemy, even out of reach,\nto Dash and auto-cast a Skill"
+msgstr "Flick toward an enemy to Dash\nA Skill fires even if you don't reach it"
 
 #: data/tutorial/controls.tres:
 msgid "적 쪽으로 튕기면 베며 내닫고 기술이 저절로,\n반대쪽으로 튕기면 뒤로 빠지기"
-msgstr "Flick at a foe to slash-Dash and auto-Skill;\nflick away to fall back"
+msgstr "Flick at an enemy to Dash through with a Skill\nFlick away to slip back"
 
 #: data/tutorial/controls.tres:caption
 msgid "모아 치기"
@@ -106,11 +106,11 @@ msgstr "Charged Strike"
 
 #: data/tutorial/controls.tres:hint
 msgid "꾹 눌렀다 떼면 모은 힘으로 칩니다\n오래 누를수록 더 셉니다"
-msgstr "Hold, then release for a charged strike\nThe longer you Hold, the stronger"
+msgstr "Hold, then release to strike\nThe longer you hold, the harder it hits"
 
 #: data/tutorial/controls.tres:button_hint
 msgid "단추를 꾹 눌렀다 떼면 칩니다\n오래 누를수록 더 셉니다"
-msgstr "Hold the button, then release to strike\nThe longer you Hold, the stronger"
+msgstr "Hold the button, then release to strike\nThe longer you hold, the harder it hits"
 
 #: data/tutorial/controls.tres:caption
 msgid "회피"
@@ -118,7 +118,7 @@ msgstr "Dodge"
 
 #: data/tutorial/controls.tres:hint
 msgid "바닥에 붉은 먹이 번지면 곧 칩니다\n번쩍이기 전에 내달려 빠져나가세요"
-msgstr "Red ink spreading on the ground = attack\nDash out before it flashes"
+msgstr "Red ink on the ground means an attack\nDash out before it flashes"
 
 #: data/tutorial/controls.tres:caption
 msgid "반격"
@@ -126,15 +126,15 @@ msgstr "Counter"
 
 #: data/tutorial/controls.tres:hint
 msgid "예고를 보고 내닫기로 피한 뒤\n곧바로 아무 데나 톡 치면 반격이 나갑니다"
-msgstr "Read the warning and dash out of it\nTap anywhere right away to Counter"
+msgstr "Dash out of the red ink,\nthen tap anywhere at once to Counter"
 
 #: data/tutorial/controls.tres:button_hint
 msgid "예고를 보고 내닫기로 피한 뒤\n곧바로 기술 단추를 누르면 반격이 나갑니다"
-msgstr "Read the warning and dash out of it\nPress the Skill Button right away to Counter"
+msgstr "Dash out of the red ink,\nthen hit the Skill Button at once to Counter"
 
 #: data/tutorial/controls.tres:done_hint
 msgid "번쩍! 이것이 반격입니다\n피한 뒤 바로 톡 치면 나갑니다"
-msgstr "Flash! That's a Counter\nTap right after a dodge to trigger it"
+msgstr "That's a Counter!\nTap right after you dodge"
 
 #: data/tutorial/controls.tres:caption
 msgid "강화 고르기"
@@ -142,15 +142,15 @@ msgstr "Choose a Talisman"
 
 #: data/tutorial/controls.tres:hint
 msgid "적을 물리치면 경지가 올라 패를 받습니다\n셋 중 마음에 드는 하나를 누르세요"
-msgstr "Beat enemies for Mastery and a Talisman\nTap the one you like of the three"
+msgstr "Beat enemies to raise your Mastery\nThen pick one of three Talismans"
 
 #: data/tutorial/controls.tres:wave_hint
 msgid "적을 물리치면 경지가 올라 패를 받습니다\n물결이 끝날 때 셋 중 하나를 고르세요"
-msgstr "Beat enemies for Mastery and a Talisman\nPick one of three when the Wave ends"
+msgstr "Beat enemies to raise your Mastery\nPick one of three Talismans after each Wave"
 
 #: data/tutorial/practice_dummy.tres:display_name
 msgid "허수아비"
-msgstr "Scarecrow"
+msgstr "Straw Dummy"
 
 #: data/tutorial/practice_enemy.tres:display_name
 msgid "연습 망령"
@@ -158,31 +158,31 @@ msgstr "Practice Ghost"
 
 #: data/tips/tips.tres:text
 msgid "왼쪽 아래 노란 칸만큼 내닫습니다\n다 쓰면 잠깐 뒤 다시 찹니다"
-msgstr "Yellow dots at the bottom left are your Dashes\nSpent ones refill in a moment"
+msgstr "Each gold dot, bottom left, is one Dash\nThey refill in a moment"
 
 #: data/tips/tips.tres:text
 msgid "통·항아리·수박에 내달으면 깨집니다\n탕약이 나오면 다가가 마시세요"
-msgstr "Dash into barrels, jars or melons to break them\nWalk over a Tonic to drink it"
+msgstr "Dash into barrels, jars and melons to smash them\nWalk over a Tonic to heal"
 
 #: data/tips/tips.tres:text
 msgid "체력 아래 푸른 막대도 깎입니다\n다 깎이면 우두머리가 무너집니다"
-msgstr "Your hits also drain the blue bar under HP\nEmpty it and the boss breaks down"
+msgstr "Your hits also drain the blue Break bar\nEmpty it to Break the Warlord"
 
 #: data/tips/tips.tres:text
 msgid "먼저 치고 싶은 적을 콕 찍으세요\n그 적부터 칩니다"
-msgstr "Tap the enemy you want to hit first\nYou will strike that one"
+msgstr "Tap an enemy\nto make it your target"
 
 #: scripts/run/defeat_hint.gd
 msgid "다시 하면 패 %d장을 먼저 받을 수 있습니다"
-msgstr "Play again: %d Talisman(s) before the fight"
+msgstr "Retry with a head start: up to %d Talisman(s)"
 
 #: scripts/ui/result_drawer.gd
 msgid "다음 전장은 전체판에서 이어집니다"
-msgstr "The next Battlefield is in the full version"
+msgstr "The next Battlefield awaits in the full version"
 
 #: scripts/progression/hero_unlock.gd
 msgid "새 영웅 {hero} · 아래 '영웅 고르기'에서 만나세요"
-msgstr "New hero: {hero} · Tap Choose Hero below"
+msgstr "New hero: {hero} · Meet them in Choose Hero below"
 
 #: scripts/ui/stage_card_seal.gd
 msgid "%s 차례 · 전체판에서 열림"
@@ -190,4 +190,4 @@ msgstr "%s is next · Full version"
 
 #: scripts/ui/stage_card_seal.gd
 msgid "%s 이겨서 %s 차례입니다 · 전체판에서 열립니다"
-msgstr "You won %s: %s is next · Opens in the full version"
+msgstr "%s won. %s is next, in the full version"
