@@ -8,19 +8,20 @@ static func colour(e: Enemy) -> Color:
 	return PilsalResult.palette(e).core
 
 
-static func play(e: Enemy, size: float) -> void:
+static func play(e: Enemy, size: float, wide: float = 1.0) -> void:
 	var fb := Feedback.instance
 	if GameTime.clock.is_valid() or fb == null or fb.fx == null or e == null or not e.is_inside_tree() or e.sprite == null:
 		return
 	var d := BossFallData.get_default()
-	var body := FrenzyAuraFx.body_of(e)
+	var body := FrenzyAuraFx.body_of(e) / maxf(wide, 0.1)
 	var pal := PilsalResult.palette(e)
 	var el := BossFrenzyAura.element_of(e)
 	if el and el.aura:
-		FrenzyAuraFx.release(e, el.aura, d.element_time * lerpf(0.7, 1.0, size), lerpf(0.9, d.tall, size))
+		FrenzyAuraFx.release(e, el.aura, d.element_time * lerpf(0.7, 1.0, size), lerpf(0.9, d.tall, size), wide)
 	var b := PilsalResult.bits(e, pal, 1.1)
 	b.shards = roundi(b.shards * d.bits_mult * size)
 	b.up *= 1.4
+	b.trail_time = 0.04
 	var out := FlowBurstFx.play(fb.fx, b, e.global_position + Vector2(0, e.sprite.position.y), Vector2.UP, body.y * d.bits_reach * size)
 	if out:
 		out.z_index = 19

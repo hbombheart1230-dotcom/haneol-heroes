@@ -54,6 +54,8 @@ var _turn := 0
 ## 빠져나감 (BossRelease): 전체 초 (0 = 늘 타는 광폭 기운), 솟는 거리의 배.
 var _leave := 0.0
 var _tall := 1.0
+## 누운 몸이 안 잘리게 3D 칸을 넓힌 배 (Live3DRig.widen): 그만큼 칸에서 몸이 작다.
+var _wide := 1.0
 
 
 static func attach(e: Enemy, d: FrenzyAuraData) -> FrenzyAuraFx:
@@ -77,12 +79,13 @@ static func attach(e: Enemy, d: FrenzyAuraData) -> FrenzyAuraFx:
 
 
 ## 몸에서 한 번 크게 피어올랐다가 사라진다 (쓰러짐·기꺾, BossRelease). 쓰러진 몸에도 붙는다.
-static func release(e: Enemy, d: FrenzyAuraData, secs: float, tall: float) -> FrenzyAuraFx:
+static func release(e: Enemy, d: FrenzyAuraData, secs: float, tall: float, wide: float = 1.0) -> FrenzyAuraFx:
 	var n := attach(e, d)
 	if n:
 		n.name = NAME + "Leave"
 		n._leave = secs
 		n._tall = tall
+		n._wide = maxf(wide, 0.1)
 		n._fit()
 	return n
 
@@ -147,7 +150,7 @@ func _build() -> void:
 
 ## 지금 몸 크기에 맞춘다: 붙을 때와 몸이 바뀔 때 (모용희 얼음 거인 변신 등).
 func _fit() -> void:
-	_body = body_of(enemy)
+	_body = body_of(enemy) / _wide
 	var b := _body
 	var g := giant_of(b.y)
 	_reach = b.y * lerpf(REACH.x, REACH.y, g) * _tall
@@ -227,7 +230,7 @@ func _step_leave(delta: float) -> void:
 		m.set_shader_parameter("seconds", _clock)
 		m.set_shader_parameter("level", leaving(_clock, _leave))
 		m.set_shader_parameter("shell", 1.0)
-		m.set_shader_parameter("burst", 1.0 - _clock / _leave)
+		m.set_shader_parameter("burst", 0.6 * maxf(1.0 - _clock / 0.25, 0.0))  # 피어나는 순간만 확 밝게 (오래 두면 빛이 바랜다)
 
 
 ## 몸 그림에 붙는다: 칸 자리, 칸 → 몸 그림 자리, 끌림. 몸은 늘 지금 자리 (늦는 것은 기운의 끝뿐).

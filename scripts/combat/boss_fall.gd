@@ -47,7 +47,7 @@ func _process(_delta: float) -> void:
 	var s := BossFallData.get_default().at((GameTime.now_ms() - _start_ms) / 1000.0, _k)
 	if s.z > 0.0 and not _let_go:
 		_let_go = true
-		BossRelease.play(enemy, 1.0)
+		BossRelease.play(enemy, 1.0, (_rig.data as Live3DHeroData).wide_view)
 	_apply(s.x, s.y)
 	if (GameTime.now_ms() - _start_ms) / 1000.0 >= BossFallData.get_default().end() * _k:  # 몸이 사라진 뒤 남은 기운까지
 		enemy.queue_free()
