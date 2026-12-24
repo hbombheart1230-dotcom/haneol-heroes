@@ -190,7 +190,7 @@ func test_mid_blades_differ_by_shape() -> void:
 		assert_object(all[i].palette).is_not_null()
 		for j in i:
 			var n := 0
-			for f: String in ["draw", "dry", "depth", "edge_px", "cover", "blunt", "spiral", "lines", "leaves", "leaf_px", "leaf_fat", "leaf_out"]:
+			for f: String in ["draw", "dry", "depth", "edge_px", "cover", "blunt", "spiral", "straight", "lines", "leaves", "leaf_px", "leaf_fat", "leaf_out"]:
 				n += 1 if absf(float(all[i].get(f)) - float(all[j].get(f))) > 0.001 else 0
 			assert_int(n).override_failure_message("%s ~ %s" % [all[i].resource_path, all[j].resource_path]).is_greater_equal(3)
 

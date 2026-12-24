@@ -156,8 +156,8 @@ func _ready() -> void:
 	var p := d.palette
 	var cols := {"hot": p.hot, "core": p.core, "body": p.body, "deep": p.deep, "ink": p.ink}
 	if d.press:
-		_press = GwStormLayer.make(self, BossHitMesh.disc(), PRESS, CAP, cols.merged({"run": d.press_run, "lift": d.press_lift, "cracks": d.press_cracks,
-			"dust": d.press_dust, "wet": d.press_wet, "fleck": d.press_fleck, "squash": d.squash}))
+		_press = GwStormLayer.make(self, BossHitMesh.disc(), PRESS, CAP, cols.merged({"run": d.press_run, "wide": d.press_wide, "cracks": d.press_cracks,
+			"soft": d.press_soft, "fleck": d.press_fleck}))
 	if d.shade:
 		_shade = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"ink": p.core if d.shade_lit else p.deep.lerp(p.ink, 0.3)})
 	if d.crack > 0.0:
