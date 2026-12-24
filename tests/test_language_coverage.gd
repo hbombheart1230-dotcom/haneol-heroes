@@ -21,8 +21,11 @@ func _run_check() -> Array:
 func test_every_visible_korean_string_has_english() -> void:
 	var r := _run_check()
 	if r[0] == -1:
-		push_warning("파이썬이 없어 영어 빠진 글 검사를 건너뜀 (Actions에는 있다)")
+		# 러너(CI)에서는 파이썬이 없으면 검사가 조용히 빠지지 않게 실패시킨다. 개인 PC에서만 건너뜀.
+		assert_bool(OS.get_environment("GITHUB_ACTIONS") != "true").override_failure_message("파이썬을 못 찾아 영어 빠진 글 검사를 못 돌렸다").is_true()
+		push_warning("파이썬이 없어 영어 빠진 글 검사를 건너뜀 (개인 PC)")
 		return
+	print("[coverage] python exit=%d" % r[0])
 	assert_int(r[0]).override_failure_message("영어 번역이 빠진 화면 글이 있다 (PO에 더하거나 개발 메모면 allow_ko.txt에):\n%s" % String(r[1]).left(1500)).is_equal(0)
 
 

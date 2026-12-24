@@ -5,14 +5,19 @@ extends SceneTree
 ## shouts (우두머리 외침·뽑기 기술·물결 띠), story (이야기 줄).
 
 const HEROES: Array[StringName] = [&"yi_sun_sin", &"gwanggaeto", &"sejong", &"shin_saimdang"]
-const W := 720
-const H := 1280
+## 크기: HH_SHOT_SIZE=WxH (기본 720x1280). 접이식 겉 화면(길쭉) 480x1200, 안쪽(정사각형에 가까움) 840x900.
+var W := 720
+var H := 1280
 
 var sv: SubViewport
 var dir := ""
 
 
 func _initialize() -> void:
+	var sz := OS.get_environment("HH_SHOT_SIZE").split("x")
+	if sz.size() == 2:
+		W = int(sz[0])
+		H = int(sz[1])
 	_run()
 
 
@@ -67,6 +72,10 @@ func _run() -> void:
 	await _stages()
 	await _shouts()
 	await _story()
+	await _title()
+	await _intro()
+	await _buy()
+	await _result()
 	quit()
 
 
@@ -247,3 +256,83 @@ func _slide_len(s: IntroSlide) -> int:
 	for l in s.lines:
 		m = maxi(m, Loc.t(l).length())
 	return m * 10 + s.lines.size()
+
+
+## 제목 화면.
+func _title() -> void:
+	_fresh_viewport()
+	var t := TitleScreen.new()
+	t.size = Vector2(W, H)
+	sv.add_child(t)
+	t.open()
+	await _frames(40)
+	_sheet("title", [await _grab()])
+
+
+## 우두머리 등장 카드: 영어 이름이 가장 긴 소개 셋을 한 카드에 (무리 카드) + 혼자 가장 긴 것.
+func _intro() -> void:
+	var list: Array[EnemyData] = []
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		if f.ends_with(".tres"):
+			var d := load("res://data/enemies/" + f) as EnemyData
+			if d and d.intro:
+				list.append(d)
+	list.sort_custom(func(a: EnemyData, b: EnemyData) -> bool:
+		return (Loc.t(a.display_name) + Loc.t(a.intro.title) + Loc.t(a.intro.line)).length() > (Loc.t(b.display_name) + Loc.t(b.intro.title) + Loc.t(b.intro.line)).length())
+	var shots: Array = []
+	for group in [list.slice(0, 3), list.slice(0, 1)]:
+		_fresh_viewport()
+		var card := BossIntroCard.new()
+		card.size = Vector2(W, H)
+		card.apply_effects = false
+		sv.add_child(card)
+		card.set_process(false)
+		card.entries.assign(group)
+		card._start_ms = 0
+		card._len = card.feel.total()
+		card._elapsed = card._len * 0.55
+		card.queue_redraw()
+		shots.append(await _grab())
+	_sheet("intro", shots)
+
+
+## 사지 않은 영웅 전장·난이도·원정을 눌렀을 때 구매 물음 (영어 글).
+func _buy() -> void:
+	_fresh_viewport()
+	var screen := StageSelect.new()
+	screen.size = Vector2(W, H)
+	sv.add_child(screen)
+	await _frames()
+	screen._ask_to_buy(Loc.t("%s의 나머지는 전체판에서 열립니다") % Loc.t("순신"))
+	await _frames(4)
+	_sheet("buy", [await _grab()])
+
+
+## 결과 판: 우두머리 격파 승리와 쓰러짐.
+func _result() -> void:
+	var shots: Array = []
+	for victory in [true, false]:
+		GameSettings.settings_path = GameSettings.test_path()
+		GameSettings.title_seen = true
+		GameSettings.opening_seen = true
+		GameSettings.hero_picked = true
+		GameSettings.hero_id = &"yi_sun_sin"
+		GameSettings.tutorial_enabled = false
+		GameSettings.tutorial_done = true
+		GameSettings.story_enabled = false
+		GameSettings.language = Loc.EN
+		_fresh_viewport()
+		var main: Node = load("res://scenes/main.tscn").instantiate()
+		sv.add_child(main)
+		await _frames(30)
+		var st: GameState = main.state
+		st.result = GameState.Result.VICTORY if victory else GameState.Result.DEFEAT
+		st.boss_killed = victory
+		st.kills = 187
+		st.elapsed = 212.0
+		main.hud.result_hold = false
+		main.hud.queue_redraw()
+		shots.append(await _grab())
+		main.queue_free()
+		await _frames(2)
+	_sheet("result", shots)
