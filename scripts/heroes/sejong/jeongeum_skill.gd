@@ -33,6 +33,8 @@ extends SkillDef
 @export var glyph_hit_radius: float = 30.0
 ## 0보다 크면 이 영웅의 글자 고리가 한꺼번에 이만큼까지 (넘으면 오래된 것부터 지움): 4타가 연타 끝마다 나와도 겹쳐 쌓이지 않게.
 @export var max_rings: int = 0
+## 켜면 고리가 겹치지 않는다 (GlyphSingle, 사용자 12-24): 걸린 적에게 또 쓰면 있던 고리를 잇고, 가까운 앞 고리는 스러지고, 한 적은 한 고리에만.
+@export var single: bool = false
 ## 켜면 우두머리·중간 우두머리는 글자에 맞아도 멈칫·경직 없이 피해만 (사용자 2026-12-06 "몰아 패고 경직시키고").
 @export var boss_soft: bool = false
 @export_group("붓 글자 줄 (28)")
@@ -103,16 +105,31 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		for en in ctx.enemies_in_radius(center, radius):
 			if en != foe:
 				ComboSteps.push_out(en, center, launch_px, 0.0)
+	if single and ctx.player.is_inside_tree():
+		var old := GlyphSingle.same(GlyphSingle.live(ctx.player.get_tree()), self, follow, center)
+		if old:
+			GlyphSingle.renew(old, self, ctx)
+			return _opened(ctx, center)
 	if max_rings > 0:
 		_trim(ctx, max_rings - (2 if outer_radius > 0.0 else 1))
 	var inner := _ring(ctx, radius, spin, center, follow)
 	if burst_glyphs > 0:
 		inner.finale = func(at: Vector2) -> void: burst(ctx, at)
 	if outer_radius > 0.0:  # 바깥 고리는 가운데 적을 따로 치지 않는다 (두 겹이어도 가운데 적은 한 번씩)
-		_ring(ctx, outer_radius, -spin * 0.75, center, follow).hit_core = false
+		var wide := _ring(ctx, outer_radius, -spin * 0.75, center, follow)
+		wide.hit_core = false
+		wide.outer = true
+		wide.partner = inner
+		inner.partner = wide
 	echo_rings(ctx, inner, center, follow)
+	if single:
+		GlyphSingle.settle(inner)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.3, fx_color)
+	return _opened(ctx, center)
+
+
+func _opened(ctx: SkillContext, center: Vector2) -> SkillRun:
 	# 펼치는 순간 고리 안 적 수를 맞은 수로 알린다 (예전 0 → 4타가 헛친 흔들림 0.12·국악 강조음 없음).
 	# 피해는 그대로 고리 긁기가 넣는다 (첫 긁기는 같은 순간, 진동 30ms는 SkillDef.first_tick_buzz).
 	var caught := ctx.enemies_in_radius(center, maxf(radius, outer_radius)).size()
@@ -156,6 +173,8 @@ func _ring(ctx: SkillContext, r: float, turn: float, at: Vector2, follow: Node2D
 	if band_gap > 0.0 and is_equal_approx(r, radius):  # 띠의 판정 줄 (판정은 radius·글자 수 그대로)
 		_band_row(o, glyphs, 0.0, 0)
 		o.row_line = band_line
+	o.single = single
+	o.born = GlyphSingle.next_born()
 	o.add_to_group(OrbitGlyphs.GROUP)
 	ctx.add_to_world(o, at)
 	return o

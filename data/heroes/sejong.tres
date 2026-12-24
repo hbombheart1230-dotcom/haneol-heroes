@@ -111,6 +111,7 @@ top_plus_text = "ㅈ"
 launch_px = 0.0
 glyph_hit_radius = 46.0
 max_rings = 2
+single = true
 boss_soft = true
 sfx = &"magic"
 icon = ExtResource("i_jeongeum")
