@@ -349,12 +349,12 @@ static func forced(a: EnemyAttack, player: Player) -> Variant:
 	if player == null or player.is_dead():
 		return EnemyAttack.Result.MISSED
 	if e and not sure and not PilsalRange.hits(e, player):  # 굳은 범위 밖으로 내달아 나갔다: 살기만 (12-17)
-		BigBeatCueView.dodged(e)
+		PilsalResult.dodged(e, player)
 		PilsalRange.clear(e)
 		return EnemyAttack.Result.EVADED
 	if e:
 		PilsalRange.clear(e)
-	return EnemyAttack.Result.HIT if player._take_hit(a.damage_for(player), &"pilsal") else EnemyAttack.Result.MISSED
+	return PilsalLateBlow.deal(e, player, a.damage_for(player))
 
 
 ## 사슬 끝·접힘 (BossBigBeat._finish·_abort): 모두 지운다.

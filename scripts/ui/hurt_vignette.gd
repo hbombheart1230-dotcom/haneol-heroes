@@ -10,6 +10,8 @@ var _left: float = 0.0
 var _mult: float = 1.0
 ## 번짐(spread): 이 시간(실제 초) 동안 가장자리 먹이 차오르다 끝에 빠진다 (물결 끝·쓰러짐 장면 끝 박자). 0이면 맞음 물듦.
 var _span: float = 0.0
+## 안쪽 겹의 색 (알파 0 = 평소 색): 필살에 맞으면 그 대장 원소 빛 (12-24).
+var _tint := Color(0, 0, 0, 0)
 
 
 func _ready() -> void:
@@ -29,6 +31,7 @@ func flash(mult: float = 1.0) -> void:
 		return
 	_mult = mult
 	_span = 0.0
+	_tint = Color(0, 0, 0, 0)
 	_left = Feedback.feel_data().reaction_data().vignette_time
 	queue_redraw()
 
@@ -39,6 +42,7 @@ func spread(seconds: float, mult: float) -> void:
 		return
 	_mult = mult
 	_span = seconds
+	_tint = Color(0, 0, 0, 0)
 	_left = seconds
 	queue_redraw()
 
@@ -48,6 +52,14 @@ static func spread_all(tree: SceneTree, seconds: float, mult: float) -> void:
 	if tree:
 		for v in tree.get_nodes_in_group(GROUP):
 			(v as HurtVignette).spread(seconds, mult)
+
+
+## 필살에 맞음: 가장자리에 그 대장 원소 빛 (없으면 아무 일도 없음).
+static func tint_all(tree: SceneTree, color: Color, mult: float) -> void:
+	if tree:
+		for v in tree.get_nodes_in_group(GROUP):
+			(v as HurtVignette).flash(mult)
+			(v as HurtVignette)._tint = color
 
 
 ## 지금 진하기 (0~1 × vignette_alpha).
@@ -71,7 +83,10 @@ func step(real_delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	step(delta / maxf(Engine.time_scale, 0.001))
+	var real := delta / maxf(Engine.time_scale, 0.001)
+	if _tint.a > 0.0:  # 세상이 멈추는 첫 틀은 delta가 아직 제 빠르기라 0.8초로 셈해져 물듦이 나오자마자 꺼진다 (평소 맞음도 그렇다: 세기를 새로 정할 때 같이)
+		real = minf(real, 1.0 / 30.0)
+	step(real)
 
 
 func _draw() -> void:
@@ -81,4 +96,4 @@ func _draw() -> void:
 	var vp := size if size.x > 0.0 else get_viewport_rect().size
 	var db := DeathBeatData.get_default()  # 두 겹: 바깥 먹빛(밝은 바닥) + 안쪽 금빛(어두운 바닥)
 	BossBanner.draw_edge_glow(self, vp, db.edge_dark, a * db.edge_dark_mult, db.hurt_dark_depth)
-	BossBanner.draw_edge_glow(self, vp, Feedback.feel_data().reaction_data().edge_color(), a, db.hurt_gold_depth)
+	BossBanner.draw_edge_glow(self, vp, _tint if _tint.a > 0.0 else Feedback.feel_data().reaction_data().edge_color(), a * (_tint.a if _tint.a > 0.0 else 1.0), db.hurt_gold_depth)

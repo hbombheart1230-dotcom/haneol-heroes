@@ -131,6 +131,8 @@ extends Resource
 @export var pilsal_blow_stroke: ElementStrokeData
 ## 치기 이만큼(초) 전부터 긋는다: 칠 때 붓끝이 영웅 자리를 지나게 (한꺼번에 나타나지 않게). 0.3보다 크면 고른 빠르기로 느리게 (갈다합 눈사태).
 @export var pilsal_blow_early: float = 0.0
+## 8 (등 뒤만 삶): 불붙은 칼을 한 번 크게 휘두름 (PilsalFireSweep, 12-24 소다). 있으면 위의 획 대신.
+@export var pilsal_sweep: PilsalSweepData
 ## 6 (가로지르는 띠): 획 앞을 달리는 떼의 몸 (PilsalHerd, 그 적의 걸음 그림). 비면 획만.
 @export var pilsal_herd: EnemyData
 ## 마지막 타 겉 (PilsalBlowFx): 대장마다 제 그림 한 장 (오른쪽이 앞). 비면 없음.

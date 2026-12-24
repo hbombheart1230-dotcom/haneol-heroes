@@ -7,12 +7,16 @@ extends Node2D
 const NAME := "GuardStroke"
 
 var _dir := Vector2.UP
+## 끄면 그리지 않는다 (필살을 막을 때는 깨지는 큰 획과 글이 따로, PilsalShieldBreak).
+static var small := true
 
 
 ## 영웅에게 하나만: 앞 획이 남아 있으면 치우고 새로.
 static func block_at(p: Player, dir: Vector2) -> void:
 	var fb := Feedback.instance
 	if fb == null or fb.fx == null or p == null or not p.is_inside_tree() or GameTime.clock.is_valid():
+		return
+	if not small:
 		return
 	var d := GuardStrokeData.get_default()
 	add(p, dir)

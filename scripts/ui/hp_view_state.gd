@@ -16,6 +16,14 @@ func _init(d: HeroHpViewData = null) -> void:
 	data = d if d else HeroHpViewData.get_default()
 
 
+static var _hold_until := -1000000
+
+
+## 필살에 맞음: seconds(실제 초) 동안 깎인 몫을 그대로 보여 준 뒤 줄인다 (뭉텅 깎인 것이 보이게).
+static func hold_chunk(seconds: float) -> void:
+	_hold_until = GameTime.now_ms() + int(seconds * 1000.0)
+
+
 ## 실제 체력과 지난 실제 시간(초)으로 한 걸음.
 func tick(delta: float, current: int, maximum: int) -> void:
 	var r := clampf(float(current) / maxf(float(maximum), 1.0), 0.0, 1.0)
@@ -30,7 +38,7 @@ func tick(delta: float, current: int, maximum: int) -> void:
 	_clock += delta
 	if shown < ratio:
 		shown = minf(shown + data.rise_speed * delta, ratio)
-	elif shown > ratio:
+	elif shown > ratio and GameTime.now_ms() >= _hold_until:
 		shown = maxf(shown - data.fall_speed * delta, ratio)
 	if not is_equal_approx(shown, ratio):
 		_since = 0.0  # 따라가는 동안은 계속 보인다

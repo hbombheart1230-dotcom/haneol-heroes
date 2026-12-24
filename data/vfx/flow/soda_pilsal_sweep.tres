@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="PilsalSweepData" format=3]
+
+; 소다 필살 마지막 타 (12-24): 불붙은 칼을 한 번 크게 휘두른다. 불길은 칼을 따라 0.36초에 번지고 (절반이 치기 앞), 지나간 자리마다 화약이 터진다.
+[ext_resource type="Script" path="res://scripts/data/pilsal_sweep_data.gd" id="1_s"]
+[ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="2_f"]
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="3_b"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
+
+[sub_resource type="Resource" id="Ribbon"]
+script = ExtResource("2_f")
+palette = ExtResource("pal")
+uneven = 1.0
+settle = 3.0
+draw = 0.36
+hold = 0.12
+dry = 0.5
+trace = 0.7
+start_k = 0.02
+thick = 0.96
+cover = 0.42
+
+[sub_resource type="Resource" id="Pop"]
+script = ExtResource("3_b")
+palette = ExtResource("pal")
+shards = 5
+sparks = 2
+shard_px = Vector2(6, 13)
+shard_color = Color(0.894, 0.333, 0.102, 1)
+shard_edge = Color(1.000, 0.682, 0.259, 1)
+shard_dark = Color(0.227, 0.110, 0.063, 1)
+smoke_time = 0.6
+smoke_a = 0.6
+
+[resource]
+script = ExtResource("1_s")
+ribbon = SubResource("Ribbon")
+pop = SubResource("Pop")
+blade = ExtResource("pal")
