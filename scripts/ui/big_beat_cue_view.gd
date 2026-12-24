@@ -212,7 +212,7 @@ func _close() -> void:
 	_fx_dim(false)
 	if not _cam_left:
 		_cam_left = true
-		if cam and is_instance_valid(cam) and _tw and cam.get_meta(&"zoom_tween", null) == _tw:  # 마무리 줌 등이 가져갔으면 그대로
+		if cam and is_instance_valid(cam) and _tw and cam.has_meta(&"zoom_tween") and cam.get_meta(&"zoom_tween") == _tw:  # 마무리 줌 등이 가져갔으면 그대로
 			_tw = push(1.0, 0.2, 0.0, 0.0, cam)
 	if is_instance_valid(boss) and of(boss) == self:
 		boss.remove_meta(META)

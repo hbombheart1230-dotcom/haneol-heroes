@@ -114,6 +114,11 @@ func _boss_of(m: Node) -> Enemy:
 
 
 func _case(id: String, what: String) -> void:
+	for i in 600:  # 첫 장면은 읽느라 늦게 선다
+		var c := current_scene
+		if c and "state" in c and c.state != null and not c.waiting_pick and c.spawner != null:
+			break
+		await physics_frame
 	var m := current_scene
 	var tag := "%s/%s %s" % [id, _mode, what]
 	if m == null or not ("spawner" in m) or not m.state.is_playing():
@@ -133,13 +138,15 @@ func _case(id: String, what: String) -> void:
 		_check_place(m, b, tag)
 		await _walk(m, b, tag)
 		if not is_instance_valid(b) or b.health.is_dead():
+			await _to_end(m)
+			_say(m.state.result == GameState.Result.VICTORY, tag + ": 싸우다 쓰러뜨림 → 승리로 끝남")
 			return
 	await _to_frenzy(m, b)
 	var ok := await _until(m, b, what)
 	if what == "hero":
-		p.health.current = 1
-		p._take_hit(10, &"attack")
-		await _ticks(60 * K)
+		GameTime.set_base(1.0)
+		p.health.damage(BIG_HP * 10)
+		await _ticks(60 * K * 3)
 		_say(m.state.result == GameState.Result.DEFEAT and paused, tag + ": 쓰러지고 결과 화면 (때 %s)" % ok)
 		return
 	await _kill(m, b, tag + " (때 %s)" % ok)
@@ -240,9 +247,10 @@ func _to_frenzy(m: Node, b: Enemy) -> void:
 		_move(m, b, t)
 		if b.health.killable and BossFrenzy.on(b) and not BossFrenzyRoar.roaring(b) and not b.has_meta(BossFrenzy.PENDING):
 			return
-		if not BossFrenzy.on(b) and t % 60 == 0 and b.phase_invuln <= 0.0:
-			b.health.current = mini(b.health.current, maxi(int(b.health.max * 0.09), 2))
-			b.health.damage(1000)
+		if not BossFrenzy.on(b) and t % 60 == 0 and b.phase_invuln <= 0.0:  # 광폭 문턱 바로 위로 내리고 작은 한 방 (게임 길 그대로)
+			var line := FrenzyRoll.floor_hp(FrenzyRoll.line(b), b.health.max)
+			b.health.current = mini(b.health.current, line + 2)
+			b.health.damage(maxi(ceili(5.0 / maxf(b.damage_mult(), 0.05)), 1))
 		await physics_frame
 
 
@@ -274,8 +282,13 @@ func _kill(m: Node, b: Enemy, tag: String) -> void:
 	var p: Player = m.player
 	var sp: EnemySpawner = m.spawner
 	p.health.current = p.health.max
-	b.health.killable = true
-	b.health.kill()
+	for i in 60 * 10:  # 무적(단계 넘김)이 끝나면 그 자리에서 쓰러뜨린다
+		b.health.current = mini(b.health.current, 1)
+		b.health.damage(BIG_HP)
+		if b.health.is_dead():
+			break
+		await physics_frame
+	GameTime.set_base(1.0)  # 처치 연출은 실제 시간, 무적은 판 시간이라 배속을 풀고 본다
 	if not b.health.is_dead():
 		_say(false, tag + ": 대장이 안 쓰러짐")
 		return
@@ -309,6 +322,15 @@ func _kill(m: Node, b: Enemy, tag: String) -> void:
 	_say(m.state.result == GameState.Result.VICTORY, tag + ": 승리로 끝남")
 	_say(left.is_empty(), tag + ": 남은 것 [%s]" % ", ".join(left))
 	await _ticks(5)
+
+
+## 결과가 날 때까지 (연출은 실제 시간).
+func _to_end(m: Node) -> void:
+	GameTime.set_base(1.0)
+	for i in 60 * 40:
+		if not m.state.is_playing():
+			return
+		await physics_frame
 
 
 # --- static 값 ---
