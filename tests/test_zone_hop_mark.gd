@@ -12,7 +12,7 @@ const STAGES := {
 
 func _feel_of(id: String) -> ZoneHopFeel:
 	var st := load("res://data/stages/%s.tres" % id) as StageTheme
-	return st.zone_hop if st.zone_hop else ZoneHop.default_feel()
+	return st.zone_hop if st.zone_hop else ZoneHop.DEFAULT_FEEL
 
 
 func test_every_zoned_stage_uses_brush_steps_with_its_ground_stroke() -> void:

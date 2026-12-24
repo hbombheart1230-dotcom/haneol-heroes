@@ -9,7 +9,7 @@ extends RefCounted
 ##     중간 우두머리는 이어치기 없는 큰 근접 공격 모두, 정예는 큰 공격 하나만.
 ## 우두머리는 건드리지 않는다 (우두머리 세션 몫). 값은 CommanderThreatData.
 
-const DATA_PATH := "res://data/combat/commander_threat.tres"
+const DATA := preload("res://data/combat/commander_threat.tres")
 ## 공격 사본 표시: 영웅 최대 체력 대비 피해 (난이도별 배열). BigHit.damage가 본다.
 const FRAC := &"threat_frac"
 ## 큰 공격 표시 (늦게 치기·졸병 함께 치기가 본다).
@@ -21,12 +21,12 @@ const SMALL := &"threat_small"
 
 enum Tier { NONE, ELITE, MID }
 
-## 시험·측정용으로 갈아 끼울 수 있다 (null = DATA_PATH의 자료).
+## 시험·측정용으로 갈아 끼울 수 있다 (null = DATA).
 static var override: CommanderThreatData = null
 
 
 static func data() -> CommanderThreatData:
-	return override if override else _table()
+	return override if override else DATA
 
 
 static func tier_of(e: Enemy) -> Tier:
@@ -203,13 +203,3 @@ static func with_read(a: EnemyAttackData, d: CommanderThreatData) -> EnemyAttack
 	c.follow_gap = d.read_gap
 	c.recovery = minf(a.recovery, d.read_base_recovery)
 	return c
-
-
-## 처음 쓸 때 읽는다 (preload면 자료 → 그 스크립트 → … → 여기로 도는 읽기 고리: 편집기 가져오기 오류 133줄, 12-24. tools/ci/preload_cycles.py)
-static var _kept: CommanderThreatData
-
-
-static func _table() -> CommanderThreatData:
-	if _kept == null:
-		_kept = load(DATA_PATH)
-	return _kept

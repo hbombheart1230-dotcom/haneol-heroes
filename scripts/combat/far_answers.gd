@@ -8,7 +8,7 @@ extends RefCounted
 ## 켜는 곳: 세종 전장 셋의 StageTheme.grunt_traits (for_ids, 보통 normal_from_wave 1).
 
 const AT := &"far_hit_at"
-const DUST_PATH := "res://data/vfx/enemy/hoof_dust.tres"
+const DUST := preload("res://data/vfx/enemy/hoof_dust.tres")
 
 
 static func _now() -> float:
@@ -44,7 +44,7 @@ static func _start(e: Enemy, t: EnemyTraitData) -> void:
 	match t.kind:
 		EnemyTraitData.Kind.FAR_RUSH:
 			e.boost(t.rush_mult, t.answer_time)
-			Feedback.vfx_burst(_dust(), e.global_position, (e.global_position - e.target.global_position).normalized())
+			Feedback.vfx_burst(DUST, e.global_position, (e.global_position - e.target.global_position).normalized())
 		EnemyTraitData.Kind.FAR_DUCK:
 			if e.sprite:  # 몸을 낮춤 (잠깐 납작하게)
 				var base := e.sprite.scale
@@ -89,13 +89,3 @@ static func shield_blocks(e: Enemy, dir: Vector2) -> bool:
 		return false
 	var front := (e.target.global_position - e.global_position).normalized()
 	return dir.normalized().dot(-front) >= cos(deg_to_rad(t.shield_front_deg * 0.5))
-
-
-## 처음 쓸 때 읽는다 (preload면 자료 → 그 스크립트 → … → 여기로 도는 읽기 고리: 편집기 가져오기 오류 133줄, 12-24. tools/ci/preload_cycles.py)
-static var _kept_dust: SkillVfxData
-
-
-static func _dust() -> SkillVfxData:
-	if _kept_dust == null:
-		_kept_dust = load(DUST_PATH)
-	return _kept_dust

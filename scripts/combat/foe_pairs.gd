@@ -10,9 +10,9 @@ enum Step { REST, CALL, HERD, AMBUSH }
 
 const NODE_NAME := "FoePairs"
 const MINE := &"foe_pair_attack"  # 협공 공격의 사본 (피해를 그 적의 배율로)
-const DATA_PATH := "res://data/pairs/herd_ambush.tres"
+const DATA: FoePairData = preload("res://data/pairs/herd_ambush.tres")
 
-var data: FoePairData = table()
+var data: FoePairData = DATA
 var sp: EnemySpawner
 var herder: Enemy
 var waiter: Enemy
@@ -337,13 +337,3 @@ func _start(e: Enemy, d: EnemyAttackData, hero: Node2D) -> bool:
 static func _restore(e, was: EnemyAttackData) -> void:
 	if was and _alive(e) and e.attack and e.attack.state != EnemyAttack.State.WINDUP:
 		AttackSwap.restore(e.attack, was)
-
-
-## 처음 쓸 때 읽는다 (preload면 자료 → 그 스크립트 → … → 여기로 도는 읽기 고리: 편집기 가져오기 오류 133줄, 12-24. tools/ci/preload_cycles.py)
-static var _table: FoePairData
-
-
-static func table() -> FoePairData:
-	if _table == null:
-		_table = load(DATA_PATH)
-	return _table

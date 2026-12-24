@@ -11,13 +11,13 @@ signal entered(zone: ZoneData)
 
 enum State { FIGHT, AWAIT, HOP }
 
-const DEFAULT_FEEL_PATH := "res://data/stages/zones/zone_hop_feel.tres"
+const DEFAULT_FEEL := preload("res://data/stages/zones/zone_hop_feel.tres")
 
 var main: Node
 var plan := ZonePlan.new()
 ## 다음 구역 배 그림을 뒤에서 읽어 둔다 (ZonePreload, 물결 전환 멈칫).
 var preload_tex := ZonePreload.new()
-var feel: ZoneHopFeel = default_feel()
+var feel: ZoneHopFeel = DEFAULT_FEEL
 var state: State = State.FIGHT
 var view: ZoneHopView
 var _stage: StageTheme
@@ -99,7 +99,7 @@ func _reset(st: StageTheme) -> void:
 	preload_tex.clear()
 	var list: Array[ZoneData] = st.zones if st else []
 	plan = ZonePlan.new(list)
-	feel = st.zone_hop if st and st.zone_hop else default_feel()
+	feel = st.zone_hop if st and st.zone_hop else DEFAULT_FEEL
 	state = State.FIGHT
 	_wants_hop = false
 	if main and main.get("spawner"):
@@ -329,13 +329,3 @@ func _freeze_input(on: bool) -> void:
 
 func _player() -> Player:
 	return MetaRef.valid(main.get("player") if main else null) as Player
-
-
-## 처음 쓸 때 읽는다 (preload면 자료 → 그 스크립트 → … → 여기로 도는 읽기 고리: 편집기 가져오기 오류 133줄, 12-24. tools/ci/preload_cycles.py)
-static var _feel_kept: ZoneHopFeel
-
-
-static func default_feel() -> ZoneHopFeel:
-	if _feel_kept == null:
-		_feel_kept = load(DEFAULT_FEEL_PATH)
-	return _feel_kept
