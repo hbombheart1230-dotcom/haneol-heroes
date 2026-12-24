@@ -73,6 +73,7 @@ func test_chase_eases_toward_want() -> void:
 
 ## 영웅이 적 뒤로 넘어가면: 얼음 위 적은 한동안 원래 쪽으로 더 미끄러져 간다 (지나침), 맨땅 적은 곧장 돌아선다.
 func test_enemy_overshoots_on_ice() -> void:
+	await get_tree().physics_frame  # 물리 프레임 안에서: 밖이면 move_and_slide가 앞 그리기 틀 길이를 써 적이 거의 안 움직였다 (28)
 	var over := []
 	var why := []  # 덜 달리는 까닭을 잡으려는 값 (12-23 순서에 따라 3~16px)
 	for on in [false, true]:

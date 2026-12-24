@@ -15,6 +15,8 @@ static var active: StringName = &""
 ## 결과 화면 "전체판 열기"를 누른 모드: 전장 목록이 열리면 구매 창을 한 번 띄운다 (StageSelectSide.on_open). 없으면 빈 이름.
 static var ask_buy: StringName = &""
 static var _cache := {}
+## 이 판이 도중에 남긴 기록 (checkpoint): {"key", "before": 이 판 전의 기록}. 판이 끝나면 거두고 판 끝 값으로 다시 견준다.
+static var _held := {}
 
 
 static func data(mode: StringName) -> SideModeData:
@@ -63,6 +65,7 @@ static func start(mode: StringName, hero: HeroData) -> bool:
 	if d == null or not d.ready or locked(mode) or (st == &"" and flow(mode) == null):
 		return false
 	active = mode
+	_held = {}
 	if st == &"":  # 제 흐름이 전장·난이도를 정한다 (부른 쪽이 flow(mode).start(main, hero) → StartFlow.next())
 		return true
 	GameSettings.stage_id = st
@@ -80,6 +83,7 @@ static func flow(mode: StringName) -> Script:
 
 static func stop() -> void:
 	active = &""
+	_held = {}
 
 
 ## 켜 둔 모드가 고른 전장(GameSettings.stage_id)을 이번 판의 전장 목록에 넣는다 (RunPick이 판마다 부른다).
@@ -105,6 +109,7 @@ static func replay(main: Node) -> void:
 		return
 	GameSettings.replay_start = false
 	active = mode
+	_held = {}
 	var hero: HeroData = main.player.hero if main.player else null
 	if flow(mode) and hero:
 		flow(mode).start(main, hero)
@@ -119,25 +124,52 @@ static func finish(main: Node, values: Dictionary) -> Dictionary:
 		return {}
 	var hero: HeroData = main.player.hero if main and main.player else null
 	var guide: bool = main != null and main.get("tutorial_director") != null
+	var held := not _held.is_empty()
+	if held:  # 도중 기록은 없던 것으로 하고 견준다: 결과 화면의 '새 기록'·앞 기록이 뒤로 갔다 오지 않은 판과 같게
+		SideRecords.put_back(_held["key"], _held["before"])
+		_held = {}
 	var out := {"new": false, "best": {}, "before": {}} if hero == null or guide else SideRecords.submit(d, hero.id, values)
 	out["mode"] = mode
 	out["values"] = values.duplicate()
 	if main and main.get("hud"):
 		main.hud.side_result = out
-	if bool(out["new"]):
+	if bool(out["new"]) or held:
 		GameSettings.save_settings()
 	return out
 
 
+## 판 도중에 지금까지의 기록을 남긴다 (전장 나가기 · 앱이 뒤로 감 — 그대로 꺼질 수 있다). 더 좋을 때만 바뀐다. 곁 모드가 아니면 아무것도 안 한다.
+static func checkpoint(main: Node) -> void:
+	var mode := of(main)
+	var d := data(mode)
+	var hero: HeroData = main.player.hero if main and main.player else null
+	if d == null or hero == null or main.state == null or not main.state.is_playing() or main.tutorial_director != null:
+		return
+	var values := _values(main, mode)
+	if values.is_empty() or float(values.get(d.order_keys[0], 0.0)) <= 0.0:
+		return
+	var r := SideRecords.submit(d, hero.id, values)
+	if not bool(r["new"]):
+		return
+	if _held.is_empty():
+		_held = {"key": SideRecords.key_of(d, hero.id, values), "before": r["before"]}
+	GameSettings.save_settings()
+
+
+## 지금 판의 기록 값. 끝없는 싸움은 여기서 모으고, 제 흐름이 있는 모드(적장 사냥)는 그 흐름의 result(main).
+static func _values(main: Node, mode: StringName) -> Dictionary:
+	if mode == ENDLESS:
+		var q := SurvivalSpawn.last
+		return {"t": float(main.state.elapsed), "k": q.killed if q else int(main.state.kills), "r": maxi(q.at_round, 0) + 1 if q else 0}  # 몇째 바퀴에서 쓰러졌나 (첫 바퀴 = 1, 12-23 사진에 "0바퀴")
+	return flow(mode).result(main) if flow(mode) else {}
+
+
 ## 판 끝 (RunEnd.record 맨 앞): 곁 모드 판이면 평소 기록 대신 여기서 끝낸다 → true.
-## 끝없는 싸움은 값을 여기서 모으고, 제 흐름이 있는 모드(적장 사냥)는 그 흐름의 result(main)을 받아 finish.
 static func on_run_end(main: Node) -> bool:
 	var mode := of(main)
 	if mode == &"":
 		return false
-	if mode == ENDLESS:
-		var q := SurvivalSpawn.last
-		finish(main, {"t": float(main.state.elapsed), "k": q.killed if q else int(main.state.kills), "r": maxi(q.at_round, 0) + 1 if q else 0})  # 몇째 바퀴에서 쓰러졌나 (첫 바퀴 = 1, 12-23 사진에 "0바퀴")
-	elif flow(mode):
-		finish(main, flow(mode).result(main))
+	var values := _values(main, mode)
+	if not values.is_empty():
+		finish(main, values)
 	return true
