@@ -25,6 +25,8 @@ extends Resource
 @export_group("밀려 솟는 막 (진흙·물·눈처럼 이어진 것만)")
 ## 둘러 솟는 왕관 하나. 높이·때·시작 자리·눕힘은 줄기와 같은 값. 단단한 바닥(널·흙·얼음)은 끄고 조각으로.
 @export var crown: bool = false
+## 막의 밑이 밀려 나가는 자리 (반지름 × reach의 몫).
+@export var crown_to: float = 0.72
 ## 끝이 갈라지는 수, 부서짐 (0 = 매끈한 물, 1 = 푸석한 가루).
 @export var fingers: float = 9.0
 @export_range(0.0, 1.0) var crumble: float = 0.0
