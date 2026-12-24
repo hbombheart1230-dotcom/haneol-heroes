@@ -13,7 +13,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,17 +37,25 @@ BBOX_ALPHA = 10  # 이보다 옅은 번짐은 크기 맞출 때 무시
 # 밝은 살·붓털·흰 치마는 흰 바탕과 색이 가까워 함께 뚫렸다 (12-24: 세종 코·입·턱과 두루마리, 사임당 붓털·치마): 이 칸(원본 좌표)에서는
 # 바탕에서 KEEP_REACH px까지만 빼고, 둘러싸인 순백도 몸으로 둔다.
 KEEP_BOX = {
-    "yi_sun_sin": [(600, 230, 730, 330)],  # 주먹
-    "sejong": [(320, 160, 560, 480), (60, 350, 410, 750), (770, 250, 990, 440)],  # 얼굴, 두루마리, 손
+    "yi_sun_sin": [(640, 312, 674, 352)],  # 주먹
+    "sejong": [(320, 160, 560, 480), (60, 350, 410, 750), (770, 246, 990, 440)],  # 얼굴, 두루마리, 손
     # 얼굴, 붓털 둘, 치마 접힌 흰 단 (비스듬해서 나눔), 치마 왼쪽 자락
     "shin_saimdang": [(373, 107, 610, 440), (560, 410, 730, 520), (620, 520, 730, 560),
         (176, 675, 300, 720), (205, 671, 300, 675), (232, 667, 300, 671), (256, 655, 300, 667), (30, 950, 300, 1250)],
 }
 KEEP_REACH = 2
+# 비스듬한 밝은 칼날 (순신): 이 여러모꼴 안은 통째로 몸.
+SOLID_POLY = {
+    "yi_sun_sin": [(704, 283), (741, 234), (781, 191), (834, 134), (929, 60),
+        (922, 99), (859, 171), (832, 198), (807, 216), (773, 244), (740, 278), (714, 305)],
+}
+# 손바닥 위 별빛 (세종): 둘러싸여 흰 덩어리로 남던 심을 흰색을 뺀 빛으로.
+GLOW_BOX = {"sejong": [(740, 180, 860, 246)]}
+GLOW_FROM = 225
 # 깃털·머리카락·술 사이에 갇힌 흰 바탕 (구멍 기준 HOLE_MIN보다 작아 남던 흰 점): 이 칸에 통째로 든
 # 무채색 흰 덩어리는 바탕으로 본다 (칸 밖으로 이어진 번개 심·옷은 그대로).
 POCKET_BOX = {
-    "yi_sun_sin": [(0, 80, 460, 400), (80, 333, 300, 533), (300, 413, 367, 500), (597, 400, 640, 523)],
+    "yi_sun_sin": [(0, 80, 460, 400), (80, 333, 367, 533), (597, 400, 640, 523)],
     "gwanggaeto": [(173, 133, 460, 587), (704, 113, 1024, 467), (440, 133, 627, 287)],
     "shin_saimdang": [(60, 530, 380, 900), (300, 440, 390, 530)],  # 왼쪽 띠와 치마 사이
 }
@@ -55,6 +63,13 @@ POCKET_FROM = 238  # 이보다 밝고
 POCKET_SAT = 14  # 색이 이보다 옅은 점
 POCKET_MIN = {"shin_saimdang": 300}  # 이보다 작은 덩어리는 그대로 (띠의 흰 무늬)
 POCKET_REACH = 4  # 갇힌 흰 바탕 둘레를 반투명으로 빼는 깊이
+
+
+def solid(shape: tuple, hero: str) -> np.ndarray:
+    m = Image.new("1", (shape[1], shape[0]))
+    if hero in SOLID_POLY:
+        ImageDraw.Draw(m).polygon(SOLID_POLY[hero], fill=1)
+    return np.asarray(m)
 
 
 def in_boxes(shape: tuple, boxes: list) -> np.ndarray:
@@ -124,6 +139,10 @@ def cut_soft(img: Image.Image, reach: int, light_from: int, ink_box: tuple = Non
     if ink_box:
         gaps = ink_gaps(a, lightish & ~bg & ~keep_in, ink_box)
         soft |= ndimage.binary_dilation(gaps) & lightish & ~keep_in
+    soft |= in_boxes(lo.shape, GLOW_BOX.get(hero, [])) & (lo >= GLOW_FROM)
+    body = solid(lo.shape, hero)
+    soft &= ~body
+    bg &= ~body
     # 흰색 빼기 (color to alpha): alpha = 가장 어두운 채널이 흰색에서 떨어진 정도
     al = np.where(soft, (255.0 - lo) / 255.0, 1.0)
     al = np.where(bg, np.minimum(al, (255.0 - lo) / 255.0), al)
