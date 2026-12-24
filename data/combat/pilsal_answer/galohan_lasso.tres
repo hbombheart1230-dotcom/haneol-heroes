@@ -17,11 +17,13 @@ time_by_level = PackedFloat32Array(7.5, 6.5, 5.6)
 time_by_mode = true
 wrap_deg_by_mode = PackedFloat32Array(200, 240, 240)
 wrap_min_px = 150.0
+wrap_slip_deg = 60.0
 wrap_room_px = 175.0
 stand_still = true
 hint = "밖으로 크게 돌아
 다리를 묶어라"
 why_text = "더 멀리 돌아라"
 payoff_push = 0.0
+call_delay = 0.9
 ; 넘어진 자리에 그대로 (메인 12-24): 끌려오면 다리에 감긴 밧줄·영웅에게 간 줄과 어긋난다. 카메라만 둘 사이.
 slump_gap = 0.0

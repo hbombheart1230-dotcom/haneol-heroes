@@ -85,6 +85,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 @export var wrap_deg: float = 240.0
 @export var wrap_deg_by_mode: PackedFloat32Array = PackedFloat32Array()  ## 고른 난이도마다 (비면 wrap_deg)
 @export var wrap_min_px: float = 200.0
+@export var wrap_slip_deg: float = 0.0  ## 안쪽에 wrap_slip_after초 넘게 머물면 초당 이만큼(도) 풀린다 (0 = 안 풀림)
+@export var wrap_slip_after: float = 0.4
 ## 돌 자리: 시작할 때 이 반지름 둘레가 전장 안에 들도록 대장이 물러선다 (끝에 붙어 있을 때).
 @export var wrap_room_px: float = 235.0
 @export_group("숨죽이기 (STILL, PilsalStillAnswer)")
