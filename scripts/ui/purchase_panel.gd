@@ -153,12 +153,11 @@ func _fit(s: String, width: float) -> int:
 
 
 func price_line() -> String:
-	var rules := FullUnlock.rules()
 	var price := service.price_text if service and service.price_text != "" else ""
 	var head := "전체판 값" if condition != "" else "한 번만 사면 모두 열립니다"  # 조건이 남으면 '바로 모두 열림'으로 읽히지 않게
 	if price != "":
 		return "%s · %s" % [Loc.t(head), price]
-	return "%s · %s" % [Loc.t(head), Loc.t("출시 기념 %s (원래 %s)") % [Loc.t(rules.launch_price_fallback), Loc.t(rules.price_fallback)]]
+	return Loc.t(head)  # Play가 값을 주기 전에는 값 글을 보이지 않는다 (지어낸 출시가·원래 값을 보이지 않게)
 
 
 ## 값 줄: 한 줄에 안 들어가면(영어) 머리말과 값을 두 줄로.

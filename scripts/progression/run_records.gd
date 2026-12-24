@@ -68,7 +68,8 @@ static func default_initials() -> String:
 
 ## 마지막으로 새긴 이니셜 (없으면 첫 글자 세 개).
 static func last_initials() -> String:
-	var s := String(_root().get("initials", ""))
+	var v: Variant = _root().get("initials", "")
+	var s: String = v if v is String else ""  # 저장에 숫자 등이 있으면 String(v)가 오류
 	return s if valid_initials(s) else default_initials()
 
 

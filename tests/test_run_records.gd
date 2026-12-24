@@ -210,6 +210,8 @@ func test_old_latin_initials_stay_readable() -> void:
 	assert_str(c.initials()).is_equal("ㄱㄱㄱ")  # 영문 시작 글자는 첫 초성부터
 	GameSettings.run_records = {"initials": "zz9"}
 	assert_str(RunRecords.last_initials()).is_equal("ㄱㄱㄱ")  # 깨진 값
+	GameSettings.run_records = {"initials": 5}
+	assert_str(RunRecords.last_initials()).is_equal("ㄱㄱㄱ")  # 숫자 값 (원래 시험 입력)
 	GameSettings.run_records = {}
 	assert_str(RunRecords.last_initials()).is_equal("ㄱㄱㄱ")
 
