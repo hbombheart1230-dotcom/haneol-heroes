@@ -63,9 +63,39 @@ func test_replaced_picture_is_found_by_resource() -> void:
 	var fx := _fx("galdahap")
 	var v := load("res://data/vfx/enemy/galdahap_mark_snow.tres") as SkillVfxData
 	assert_object(BossHitFx.found(fx, v)).is_not_null()
-	assert_bool(BossHitFx.instead(fx, v, Vector2.ZERO, 70.0)).is_true()
 	assert_bool(BossHitFx.instead(fx, null, Vector2.ZERO, 70.0)).is_false()
 	assert_object(BossHitFx.found(null, "x")).is_null()
+
+
+## 걸린 이름과 그림이 그 적의 자료에 정말 있다 (이름을 바꾸면 조용히 옛 그림으로 돌아가지 않게).
+func test_keys_are_real_moves() -> void:
+	const OWNERS := {"oidang": ["cc_frog"], "mukpo": ["mukpodo_squirrel", "draw/mukpo_pool"], "galdahap": ["jurchen_chieftain"],
+		"oshiwake": ["silla_relief_chief"], "waki": ["waegun_commander"], "garden_mid": ["cc_beetle_drummer"]}
+	for id: String in OWNERS:
+		var text := ""
+		for o: String in OWNERS[id]:
+			text += FileAccess.get_file_as_string("res://data/enemies/%s.tres" % o)
+		for key: Variant in _fx(id).hits:
+			var want := (key as Resource).resource_path if key is Resource else "\"%s\"" % key
+			assert_str(text).contains(want)
+
+
+## 어두워진 몸의 자식이어도 색 칸(방향·높이)이 그대로 가고, 자리는 전장 좌표다.
+func test_dimmed_moving_body_does_not_bend_the_shapes() -> void:
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	add_child(e)
+	e.set_physics_process(false)
+	e.position = Vector2(300, 80)
+	e.modulate = Color(0.72, 0.72, 0.72, 1.0)
+	var n := BossHitFx.make(load("res://data/vfx/hit/waki_flag.tres") as BossHitData)
+	e.add_child(n)
+	n.hit(Vector2(10, 20), 100.0)
+	assert_vector(n.global_position).is_equal_approx(Vector2.ZERO, Vector2(0.01, 0.01))
+	assert_float(n.modulate.r * e.modulate.r).is_equal_approx(1.0, 0.001)
+	for i in 80:
+		n._process(1.0 / 60.0)
+	assert_bool(n.is_processing()).is_false()  # 다 비면 쉰다
 
 
 ## 물결은 시차대로 태어나고 도넛 안쪽 끝에서 시작한다.

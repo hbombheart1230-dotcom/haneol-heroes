@@ -41,8 +41,7 @@ static func found(fx: EnemyFxSet, key: Variant) -> Resource:
 static func instead(fx: EnemyFxSet, v: SkillVfxData, at: Vector2, radius: float, body: Enemy = null) -> bool:
 	if fx == null or v == null or not fx.hits.has(v):
 		return false
-	play(fx.hits[v] as BossHitData, at, radius, 0.0, body)
-	return true
+	return fx.hits[v] == null or play(fx.hits[v] as BossHitData, at, radius, 0.0, body) != null
 
 
 ## 치는 순간 (BossElementFx.burst): 기술 이름에 걸린 것이 붓 획이면 그 획, 아니면 맞는 순간.
@@ -95,7 +94,7 @@ static func _below_bodies(host: Node, n: BossHitFx) -> void:
 			return
 
 
-## 판 시작 예열 (FxWarmupLayer): 모든 겹을 켠 자료 하나로 거의 안 보이게 한 번 — 셰이더와 그물은 자료가 달라도 같다.
+## 판 시작 예열 (FxWarmupLayer): 모든 겹을 켠 자료 하나로 아주 작게 한 번 — 셰이더와 그물은 자료가 달라도 같다.
 static func warm(parent: Node) -> void:
 	var all := BossHitData.new()
 	all.palette = FlowPaletteData.new()
@@ -104,9 +103,8 @@ static func warm(parent: Node) -> void:
 	all.crack = 1.0
 	all.waves = 1
 	var n := make(all)
-	n.modulate = Color(0.01, 0.01, 0.01, 0.01)
 	parent.add_child(n)
-	n.hit(Vector2.ZERO, 40.0, 0.0)
+	n.hit(Vector2.ZERO, 1.5, 0.0)  # 부모(예열 층)의 옅음만 — 더 옅게 하면 엔진이 아예 안 그린다 (0.007 아래). 대신 아주 작게
 
 
 func _ready() -> void:
@@ -130,7 +128,8 @@ func _ready() -> void:
 
 
 func hit(at: Vector2, radius: float, inner: float = 0.0) -> void:
-	global_transform = Transform2D.IDENTITY  # 자리는 전장 좌표 (움직이는 몸의 자식이어도)
+	_steady()
+	set_process(true)
 	var xf := Transform2D(0.0, Vector2(radius, radius), 0.0, at)
 	if _shade:
 		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, 0.0, 0, 3.0, d.shade_life, d.shade_life)
@@ -158,6 +157,16 @@ func layers() -> Array[GwStormLayer]:
 
 func _process(delta: float) -> void:
 	_now += delta
-	global_transform = Transform2D.IDENTITY
+	_steady()
+	var live := 0
 	for l in layers():
 		l.tick(_now)
+		live += l.live()
+	set_process(live > 0)
+
+
+## 움직이고 어두워지는 몸의 자식이어도 자리는 전장 좌표, 색은 제대로: 그물의 COLOR가 방향·높이라 몸의 modulate가 곱해지면 조각이 엉뚱한 데로 간다.
+func _steady() -> void:
+	global_transform = Transform2D.IDENTITY
+	var m := (get_parent() as CanvasItem).modulate if get_parent() is Enemy else Color.WHITE
+	modulate = Color(1.0 / maxf(m.r, 0.01), 1.0 / maxf(m.g, 0.01), 1.0 / maxf(m.b, 0.01), 1.0 / maxf(m.a, 0.01))
