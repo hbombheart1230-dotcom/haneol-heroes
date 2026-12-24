@@ -98,6 +98,18 @@ func test_he_springs_back_so_he_is_never_in_his_own_cage() -> void:
 	assert_vector(BossCage.back_off(b)).is_equal(Vector2.ZERO)
 
 
+func test_the_hell_thrust_is_always_shown() -> void:
+	var c := _hit(2)
+	var b := _boss()
+	var a := b.attack
+	assert_vector(EnemySteer.chase(b, [])).is_equal(Vector2.ZERO)  # 제 우리 안으로 걸어 들지 않는다
+	a.last_struck = a.data
+	assert_bool(BossDebuff.keeps_tell(a)).is_false()
+	a.data = a.data.follow_up
+	assert_object(a.data).is_same(c.d.hell_follow)
+	assert_bool(BossDebuff.keeps_tell(a)).is_true()
+
+
 func test_data_keeps_the_rules() -> void:
 	var s := (load(OSHI) as EnemyData).boss_feel.frenzy_skill
 	var d := s.attack.debuff

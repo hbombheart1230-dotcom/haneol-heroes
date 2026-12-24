@@ -31,6 +31,7 @@ overlap = PackedFloat32Array(0, 0, 0.4)
 walk_mult = 0.6
 break_reel = 1.4
 hell_follow = SubResource("Chop")
+follow_shown = true
 word = "반대로 내달아라!"
 
 [sub_resource type="Resource" id="Throw"]

@@ -22,6 +22,8 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE }
 @export var width: PackedFloat32Array = PackedFloat32Array()
 ## 지옥에서만 겹치는 정해진 수 하나 (이어치기 대신 들어감). 비면 원래 이어치기. 예고는 이 공격 자료의 windup 그대로 (0.9초 이상).
 @export var hell_follow: EnemyAttackData
+## 겹치는 수의 바닥 예고는 어려움·지옥에서도 늘 보인다 (메인 12-24 "예고가 안 보이면 디버프가 아니라 억울함", Whiteout.keeps_tell와 같은 까닭).
+@export var follow_shown: bool = false
 ## 풀리기 이만큼(초) 앞서 이어지는 수의 예고를 연다 (0 = 다 풀린 뒤). 지옥 칸만 쓴다.
 @export var overlap: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0])
 ## 걸린 순간 위 띠 글 (판마다 처음 word_times번) · 크기.

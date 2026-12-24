@@ -9,6 +9,8 @@ const RANGE_BAND := 40.0
 
 ## 이번 프레임 이동 속도. neighbors는 분리 계산용 주변 적 목록.
 static func chase(e: Enemy, neighbors: Array) -> Vector2:
+	if e.has_meta(BossDebuff.META) and BossDebuff.of(e) is BossCage:  # 제가 세운 방패 우리 안으로 걸어 들어가지 않는다 (29)
+		return Vector2.ZERO
 	if e.target == null or not is_instance_valid(e.target) or e.health.is_dead():
 		return Vector2.ZERO
 	var dash := BossChaseDash.velocity_of(e)  # 따라붙는 내닫기 중 (우두머리·중간 우두머리)

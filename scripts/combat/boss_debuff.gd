@@ -140,6 +140,12 @@ static func defers(e: Enemy) -> bool:
 	return (a.data.debuff != null or BigHit.is_big(a.data)) and quiet(e)
 
 
+## 지금 예고가 디버프에 이어진 겹치는 수라 바닥 예고를 숨기지 않나 (EnemyArt).
+static func keeps_tell(a: EnemyAttack) -> bool:
+	var was := a.last_struck
+	return was != null and was.debuff != null and was.debuff.follow_shown and a.data == was.follow_up
+
+
 # --- 걸고 풀기 ---
 
 ## 예고 시작 (EnemyActions.on_windup): 제 예고 그림.
