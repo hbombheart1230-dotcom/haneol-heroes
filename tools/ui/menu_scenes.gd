@@ -8,7 +8,7 @@ const Play := preload("res://tools/ui/menu_scenes_play.gd")
 
 const IDS: Array[String] = ["language", "title", "story_0", "story_1", "story_last", "story_yi_sun_sin", "story_shin_saimdang",
 	"hero_locked", "hero_locked_notice", "hero_open",
-	"stage_new", "stage_new_notice", "stage_mid", "stage_mid_hard", "stage_hell", "stage_seal_hint", "stage_test", "stage_lock",
+	"stage_new", "stage_new_notice", "stage_mid", "stage_mid_hard", "stage_hell", "stage_seal_hint", "stage_test", "stage_lock", "stage_lock_first",
 	"stage_gwanggaeto", "stage_sejong", "stage_shin_saimdang", "expedition", "expedition_far",
 	"buy_difficulty", "buy_expedition", "buy_slot", "buy_owned", "buy_notice",
 	"settings", "settings_exit", "settings_quit", "settings_replay", "settings_test", "credits", "scroll_empty", "scroll_full"]
@@ -123,10 +123,12 @@ static func _stage(id: String, sv: Node) -> Control:
 			BossRush.armed = true
 		"expedition", "expedition_far":
 			State.clear_slots(who, 3)
-		"stage_lock", "buy_difficulty", "buy_expedition", "buy_slot", "buy_owned", "buy_notice":
+		"stage_lock", "stage_lock_first", "buy_difficulty", "buy_expedition", "buy_slot", "buy_owned", "buy_notice":
 			who = "sejong"
 			if id == "buy_slot" or id == "stage_lock":
 				State.clear_slots(who, 1)
+			elif id == "buy_difficulty":  # 다른 영웅으로 이겨 본 사람 (한 번도 못 이겼으면 구매 창 대신 한 줄: stage_lock_first)
+				State.clear_slots("yi_sun_sin", 1)
 			HitRecordLog.force = true
 			PurchaseLockTest.toggle()
 	var h := State.hero(who)
@@ -141,7 +143,7 @@ static func _stage(id: String, sv: Node) -> Control:
 			if id == "expedition_far":
 				s.press(-3)
 				s.press(-3)
-		"buy_difficulty":
+		"buy_difficulty", "stage_lock_first":
 			s.press(-4)
 		"buy_expedition":
 			s.press(-2)

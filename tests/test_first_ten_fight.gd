@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
-## 첫 10분 둘째 묶음 (12-24): 연타 마무리에 허수아비 여럿이 한 방에, 싸움 먼저 값 (기본 끔), 새 안내 띠가 정말 그때 뜨는지, 이긴 패의 자물쇠 인장.
+## 첫 10분 둘째 묶음 (12-24): 연타 마무리에 허수아비 여럿이 한 방에, 새 안내 띠가 정말 그때 뜨는지, 이긴 패의 자물쇠 인장.
 
 const KEYS := ["title_seen", "opening_seen", "intro_seen", "hero_picked", "hero_id", "hero_cleared", "cleared_stages", "hero_clears",
 	"level_cleared", "stage_picked", "stage_id", "hero_stages", "tutorial_enabled", "tutorial_done", "tutorial_seen_heroes", "coach_seen",
-	"story_enabled", "want_stage_list", "seen_stories", "tips_seen", "tips_enabled", "full_unlocked", "fight_first", "difficulty_id", "test_open_all"]
+	"story_enabled", "want_stage_list", "seen_stories", "tips_seen", "tips_enabled", "full_unlocked", "difficulty_id", "test_open_all"]
 
 var _saved := {}
 
@@ -103,67 +103,9 @@ func test_skipping_during_the_crowd_clears_it() -> void:
 	await _close(main)
 
 
-# --- 싸움 먼저 (안 가, 기본 끔) ---
-
 func _tap(screen: Node, at: Vector2) -> void:
 	screen.handle_touch(0, at, true)
 	screen.handle_touch(0, at, false)
-
-
-func _fresh() -> Node:
-	GameSettings.title_seen = false
-	GameSettings.opening_seen = true
-	GameSettings.intro_seen = false
-	GameSettings.hero_picked = false
-	GameSettings.hero_id = &""
-	GameSettings.hero_cleared = {}
-	GameSettings.cleared_stages = PackedStringArray()
-	GameSettings.level_cleared = {}
-	GameSettings.stage_picked = false
-	GameSettings.hero_stages = {}
-	GameSettings.want_stage_list = false
-	GameSettings.tutorial_enabled = true
-	GameSettings.tutorial_done = false
-	GameSettings.tutorial_seen_heroes = PackedStringArray()
-	GameSettings.coach_seen = true
-	GameSettings.story_enabled = true
-	GameSettings.save_settings()
-	var main: Node = load("res://scenes/main.tscn").instantiate()
-	add_child(main)
-	await get_tree().process_frame
-	main.title_screen._process(0.5)
-	_tap(main.title_screen, main.title_screen.button_rect().get_center())
-	return main
-
-
-func test_fight_first_is_off_by_default() -> void:
-	assert_bool(GameSettings.fight_first).is_false()
-	var main: Node = await _fresh()
-	assert_bool(main.story_intro.is_open()).is_true()
-	await _close(main)
-
-
-func test_fight_first_moves_the_prologue_behind_the_first_fight() -> void:
-	GameSettings.fight_first = true
-	var main: Node = await _fresh()
-	assert_bool(main.story_intro.is_open()).is_false()
-	assert_bool(main.hero_select.is_open()).is_true()
-	_tap(main.hero_select, main.hero_select.slot_rect(0).get_center())
-	assert_bool(main.story_intro.is_open()).is_false()
-	assert_bool(main.waiting_pick).is_false()  # 바로 첫 전장
-	assert_bool(GameSettings.intro_seen).is_false()
-	await _close(main)
-	GameSettings.back_to_stage_list()  # 결과 화면 "전장 목록"
-	GameSettings.save_settings()
-	var again: Node = load("res://scenes/main.tscn").instantiate()
-	add_child(again)
-	await get_tree().process_frame
-	assert_bool(again.story_intro.is_open()).is_true()  # 이제 한얼 이야기
-	assert_object(again.story_intro.data).is_same(again.flow.prologue)
-	again.story_intro.finish()
-	assert_bool(GameSettings.intro_seen).is_true()
-	assert_bool(again.stage_select.is_open()).is_true()
-	await _close(again)
 
 
 # --- 새 안내 띠가 그때 뜬다 (실제 판의 신호로) ---
@@ -316,3 +258,14 @@ func test_breaking_a_thing_takes_a_waiting_tip_out_of_the_line() -> void:
 	main.breakables.break_at(0)
 	assert_str(_shown()).is_empty()
 	await _close(main)
+
+
+func test_difficulty_button_shows_only_the_condition_until_the_first_win() -> void:
+	var sel := _list(false, [])
+	sel.press(-4)
+	assert_bool(sel.purchase_panel.visible).is_false()
+	assert_str(sel.notice).contains("보통으로 이긴 전장부터 열림")
+	assert_str(String(GameSettings.difficulty_id)).is_equal("normal")
+	var won := _list(false, ["hansan_1592"])  # 이긴 뒤에는 예전처럼 구매 창
+	won.press(-4)
+	assert_bool(won.purchase_panel.visible).is_true()

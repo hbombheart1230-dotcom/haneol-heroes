@@ -265,7 +265,7 @@ func press(w: int) -> bool:
 			var list := DifficultyList.get_default()
 			var before := list.level_of(DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, view_hero, progress, list))
 			var now := list.level_of(DifficultyPick.press(hero, view_hero, progress))  # 보이는 전장(내 전장·원정)의 열린 단계만
-			if shut and FullUnlock.difficulty_locked(shut.level):
+			if shut and FullUnlock.difficulty_locked(shut.level) and StageSelectBuy.won_any(progress):  # 아직 못 이겼으면 아래 여는 조건 한 줄만 (사용자 12-24)
 				StageSelectBuy.difficulty(self, shut, FullUnlock.would_open(shut, hero, view_hero, progress))
 			elif shut and now <= before:  # 닫힌 단계 앞에서 돌아옴 (사용자 18.2 "난이도 안 눌러지네"): 왜 잠겼는지 아래 줄에
 				_say("%s: %s" % [Loc.t(shut.title), Loc.t(shut.unlock_hint)])

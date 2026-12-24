@@ -326,7 +326,7 @@ func test_difficulty_button_asks_to_buy_and_shows_the_condition_first() -> void:
 	add_child(sel)
 	var yi := _hero("yi_sun_sin")
 	var all: Array[HeroData] = [yi]
-	sel.open(yi, _progress(), all)  # 보통을 하나도 못 깼다: 그래도 사 둘 수 있고, 사기 전에 조건이 보인다 (사용자 12-22)
+	sel.open(yi, _progress({"sejong": PackedStringArray(["gyeongbokgung_1433"])}), all)  # 이 영웅으로는 아직 (다른 영웅으로 이겨 본 사람): 그래도 사 둘 수 있고, 사기 전에 조건이 보인다 (사용자 12-22)
 	sel.press(-4)
 	assert_bool(sel.purchase_panel.visible).is_true()
 	assert_str(sel.purchase_panel.condition).contains("보통으로 이기면")

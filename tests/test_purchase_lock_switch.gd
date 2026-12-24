@@ -75,7 +75,7 @@ func test_on_locks_and_all_three_places_ask() -> void:
 	assert_bool(FullUnlock.enforcing()).is_true()
 	assert_bool((load(FullUnlock.RULES_PATH) as FullUnlockRules).enabled).is_false()
 
-	var sel := _screen()
+	var sel := _screen({"yi_sun_sin": PackedStringArray(["hansan_1592"])})  # 다른 영웅으로 이겨 본 사람
 	sel.press(-4)  # 난이도
 	assert_bool(sel.purchase_panel.visible).is_true()
 	assert_str(sel.purchase_panel.condition).contains("이기면 열립니다")
