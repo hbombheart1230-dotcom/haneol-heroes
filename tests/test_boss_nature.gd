@@ -216,3 +216,17 @@ func test_element_ramps_rows_and_colours() -> void:
 		for c in r.gradient.colors:
 			var warm := c.s > 0.3 and c.v > 0.25 and (c.h < 70.0 / 360.0 or c.h > 335.0 / 360.0)
 			assert_bool(warm).override_failure_message("%s %s" % [n, c]).is_false()
+
+
+## 오이당 앞발 (30): 풀 터짐 대신 손이 지나간 길 한 획. 획은 판정 원 안 (끝 귀퉁이만 5% 남짓), 침은 그대로.
+func test_oidang_paw_is_one_mud_stroke() -> void:
+	var e := _fx("oidang").element
+	assert_object(e.swipes.get("앞발 후려치기")).is_instanceof(FlowRibbonData)
+	assert_int(e.swipes.size()).is_equal(1)
+	var fx: FlowRibbonFx = FlowRibbonFx.cone(get_tree().root, e.swipes["앞발 후려치기"], Vector2.ZERO, Vector2.DOWN,
+		130.0 * BossElementFx.SWIPE_OUT, BossElementFx.SWIPE_DEG, 1.0)
+	var mid := Vector2.RIGHT * 130.0 * BossElementFx.SWIPE_BACK  # 판정 원 가운데 (겨눈 쪽 = 제 x축)
+	for i in 21:
+		for v: float in [0.0, 1.0]:
+			assert_float(fx.at(i / 20.0, v).distance_to(mid)).is_less_equal(130.0 * 1.08)
+	fx.free()
