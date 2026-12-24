@@ -230,7 +230,7 @@ msgstr "Sundial · Held Moment"
 
 #: data/upgrades/sejong.tres:description
 msgid "느려진 적이 잠깐 멈추고\n멈춘 뒤 1.5초간 받는 피해 +20%\n(멈추지 않는 큰 적도 같다)"
-msgstr "Slowed foes freeze briefly,\nthen take +20% damage for\n1.5s (big foes just take it)"
+msgstr "Slowed foes freeze,\nthen take +20% damage\nfor 1.5s (big foes too)"
 
 #: data/upgrades/sejong.tres:title
 msgid "문자탄 · 빠른 글자"
