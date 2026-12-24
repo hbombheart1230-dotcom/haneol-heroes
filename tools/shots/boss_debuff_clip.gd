@@ -111,6 +111,10 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 		if a.state == EnemyAttack.State.RECOVER and _from != Vector2.INF:
 			print("DCLIP 친 순간: 예고 뒤 %.0fpx 옮김, 과녁까지 %.0f (반지름 %.0f), %.2f초" % [p.global_position.distance_to(_from), p.global_position.distance_to(a.target_point), a.data.radius, t])
 			_from = Vector2.INF
+		var line := "상태 %d %s kind %d 예고 %.2f 잇기 %s 디버프 %s" % [a.state, a.data.move_name, a.data.kind, a.data.windup, a.is_chaining() or a.is_chain_hit(), run != null]
+		if line != _line:
+			_line = line
+			print("DCLIP [%d] %.2f초 %s" % [_n, t, line])
 		if t > 4.2:
 			return
 
@@ -132,6 +136,7 @@ func _skate(e: Enemy, p: Player, _d: EnemyAttackData) -> void:
 var _wet := 0.0
 var _held := 0
 var _from := Vector2.INF
+var _line := ""
 
 
 var _draws := PackedInt32Array()
