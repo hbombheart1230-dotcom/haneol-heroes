@@ -193,6 +193,8 @@ const MARK_K := 1.15  ## 튐 그림 반 폭 = 자국 반지름 × 이 값 (예�
 const DOT_K := 1.12  ## 먹 방울 그림은 판의 약 89%를 채운다
 var _marks := InkBatch.new()
 var _dots := InkBatch.new()
+var _smoke := InkBatch.new()
+const SMOKE_K := 1.7  ## 번짐 판은 가장자리가 옅게 빠진다: 예전 덩어리와 비슷한 크기로 보이게
 
 
 static func _stamp(into: InkBatch, at: Vector2, half: float, turn: float, color: Color) -> void:
@@ -228,9 +230,8 @@ func _draw() -> void:
 	for b in _bits:
 		var k := float(b["t"]) / float(b["life"])
 		match b["kind"]:
-			"smoke":
-				_ib.blob(b["pos"], float(b["r"]) * (1.0 + _b.smoke_grow * k), Color(_b.smoke_color, _b.smoke_alpha * (1.0 - k)),
-					float(b["seed"]))
+			"smoke":  # 번지는 먹 연기 (단색 다각형 덩어리 대신 번짐 판, 12-24 '파란 덩어리')
+				_stamp(_smoke, b["pos"], float(b["r"]) * (1.0 + _b.smoke_grow * k) * SMOKE_K, float(b["seed"]), Color(_b.smoke_color, _b.smoke_alpha * (1.0 - k)))
 			"paper":
 				var r := float(b["r"])
 				var rot := float(b["rot"])
@@ -240,4 +241,5 @@ func _draw() -> void:
 				var edge := Color(Ink.INK, _b.paper_edge_alpha * (1.0 - k))
 				for i in 4:  # 테두리: 네 변을 붓 획으로 (같은 묶음이라 그리는 횟수가 늘지 않는다)
 					_ib.stroke(_quad[i], _quad[(i + 1) % 4], _b.paper_edge_width * 2.2, edge)
+	_smoke.flush(self, InkPaint.WASH)  # 연기가 종이 조각 밑에
 	_ib.flush(self)
