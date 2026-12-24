@@ -258,7 +258,7 @@ func _put_away() -> void:
 	if view:
 		view.queue_free()  # 안 보이는 3D 화면이 계속 그려지지 않게
 	body.process_mode = Node.PROCESS_MODE_DISABLED
-	body.get_tree().create_timer(data.ally_linger, false).timeout.connect(body.queue_free)
+	TickDelay.after(body.get_parent(), data.ally_linger, body.queue_free)  # 물리 틱으로 (싸움 코드는 SceneTree 타이머 금지); 몸은 멈춰 있어 부모에 건다
 
 
 ## 내달려 물러가는 중: 공격 없이 미끄러지며 흐려진다.

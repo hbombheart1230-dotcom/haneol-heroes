@@ -113,6 +113,8 @@ func shown_level(i: int) -> int:
 
 
 func shown_state(i: int) -> CampaignProgress.State:
+	if StageCardLowered.closed(self, i):
+		return CampaignProgress.State.LOCKED  # 고른 난이도가 이 패에선 닫혀 있다 (보통으로 이겨야 열림): 잠긴 패로 보이고 누르면 시작 안 함
 	return StageClearShown.state(state_of(i), hero, shown_level(i), view_hero.campaign.slots[i].id)
 
 
@@ -276,6 +278,9 @@ func press(w: int) -> bool:
 			view_hero = others[(others.find(view_hero) + 1) % others.size()]
 			_refresh_seals()
 			return true
+	if w >= 0 and StageCardLowered.closed(self, w):
+		_say(StageCardLowered.note(self, w))  # 조용히 보통으로 낮춰 시작하지 않는다
+		return false
 	match state_of(w):
 		CampaignProgress.State.PAID:
 			_ask_to_buy("이 전장은 전체판에서 열립니다")
@@ -353,8 +358,8 @@ func _draw() -> void:
 	for i in slot_count():
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
 		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, shown_state(i), _press_what == i, glow, i == 0,
-			seal_of(i), _press_what == -10 - i, DifficultyLook.stamp_ink(DifficultyLook.of_level(shown_level(i))), shown_level(i))
-	StageCardLowered.draw_cards(self, self)
+			seal_of(i), _press_what == -10 - i, DifficultyLook.stamp_ink(DifficultyLook.of_level(shown_level(i))), shown_level(i),
+			StageCardLowered.note(self, i) if StageCardLowered.closed(self, i) else "")
 	StageSelectExpedition.draw(self)
 	StageSelectSide.draw(self, vp)
 	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4, hero, view_hero, progress)

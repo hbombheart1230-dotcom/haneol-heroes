@@ -13,3 +13,5 @@ extends Resource
 @export var band_dry: float = 0.7
 ## 줄이 써지는 데 걸리는 시간의 몫 (1 = 예전): 치는 첫 순간부터 글자가 보이게 빨리 쓰고, 나머지 시간은 그대로 머문다.
 @export_range(0.1, 1.0) var band_quick: float = 0.35
+## 판 시작에 미리 만들 글자 묶음 (줄마다 하나: JeongeumSkill.glyphs, 4단계에 더하는 글자까지, echo_glyphs).
+@export var warm_rows: PackedStringArray = PackedStringArray(["ㄱㄴㄷㅁㅅㅇ", "ㄱㄴㄷㅁㅅㅇㅈ", "ㅏㅓㅗㅜㅡㅣ", "ㅋㅌㅍㅎㅊㅈ"])

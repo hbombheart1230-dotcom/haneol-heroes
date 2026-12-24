@@ -1,30 +1,41 @@
 class_name SjLetterMesh
 extends RefCounted
-## 훈민정음 스물여덟 자의 붓 획 그물 (SjBand, 28): 획 길은 JamoStrokes(바른 획순) 그대로, 글자마다 띠로 만들어 그물 하나에 모두 담는다.
+## 훈민정음 글자의 붓 획 그물 (SjBand, 28): 획 길은 JamoStrokes(바른 획순) 그대로, 글자마다 띠로 만들어 묶음 하나에 담는다.
 ## 셰이더가 제 글자만 남기고, 길 몫으로 그어 나간다 — 그물은 한 번만 만든다.
 ## 점: 자리 = 획 가운데 길(칸 −0.5~0.5), UV.x = 옆(−1~1) + 4 × 글자 번호, UV.y = 글자 전체에서의 길 몫, COLOR.rg = 옆 방향, b = 굵기 몫 ÷ 2, a = 그 획 안의 몫.
 
-const STEP := 0.035  # 점 사이 (칸 몫)
-const ROUND := 9  # 모서리를 둥글리는 횟수: 붓을 눌러 돌린 자국
+const STEP := 0.08  # 점 사이 (칸 몫)
+const ROUND := 2  # 모서리를 둥글리는 횟수: 붓을 눌러 돌린 자국
 const TURN := 0.5  # 모서리에서 붓이 눌리는 만큼
 const TILT := 0.055  # 라디안
 const BOW := 0.018  # 칸 몫
 const LIFT := 0.12  # 획과 획 사이 붓을 드는 만큼 (길이 몫처럼 셈)
 const FAR := AABB(Vector3(-900, -900, -1), Vector3(1800, 1800, 2))
 
-static var _mesh: ArrayMesh
+static var _made := {}  # 글자 묶음 → 그물 (판을 넘어 쥔다)
 
 
-## 글자 번호 (없으면 0 = ㄱ).
-static func index(ch: String) -> int:
-	return maxi(JamoStrokes.STROKES.keys().find(ch), 0)
+## chars에 나오는 글자들 (겹침 없이, 나온 차례). 줄마다 제 글자만 담은 그물을 쓴다: 글자 하나를 그릴 때 그물의 모든 점을 셈하므로 작을수록 싸다.
+static func letters_of(chars: String) -> String:
+	var out := ""
+	for ch in chars:
+		if JamoStrokes.has(ch) and not out.contains(ch):
+			out += ch
+	return out
 
 
-static func mesh() -> ArrayMesh:
-	if _mesh == null:
-		_mesh = _build()
-		_mesh.custom_aabb = FAR
-	return _mesh
+## 묶음에서의 글자 번호 (없으면 0).
+static func index(ch: String, letters: String) -> int:
+	return maxi(letters.find(ch), 0)
+
+
+## 그 글자 묶음의 그물 (letters_of의 결과로 부른다). 처음 한 번만 만든다.
+static func mesh(letters: String) -> ArrayMesh:
+	if not _made.has(letters):
+		var m := _build(letters)
+		m.custom_aabb = FAR
+		_made[letters] = m
+	return _made[letters]
 
 
 ## 획 하나의 고른 점들: 꺾인 데를 붓처럼 살짝 둥글린다 (끝점은 그대로).
@@ -61,24 +72,23 @@ static func press(t: float) -> float:
 	return lerpf(1.15, 0.8, pow((t - 0.82) / 0.18, 1.6))  # 든다 (뾰족하게 모으지 않는다: 털이 몰려 몽당연필처럼 보였다)
 
 
-## 그 점에서 꺾인 정도 0~1 (직각이면 1쯤, 앞뒤 세 점으로 고르게).
+## 그 점에서 꺾인 정도 0~1 (직각이면 1쯤, 앞뒤 점으로).
 static func turn(w: PackedVector2Array, i: int) -> float:
-	var a := w[i] - w[maxi(i - 3, 0)]
-	var b := w[mini(i + 3, w.size() - 1)] - w[i]
+	var a := w[i] - w[maxi(i - 1, 0)]
+	var b := w[mini(i + 1, w.size() - 1)] - w[i]
 	return clampf(absf(a.angle_to(b)) / (PI * 0.5) * 1.3, 0.0, 1.0) if a.length() > 0.001 and b.length() > 0.001 else 0.0
 
 
-static func _build() -> ArrayMesh:
+static func _build(letters: String) -> ArrayMesh:
 	var v := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var col := PackedColorArray()
 	var tri := PackedInt32Array()
-	var keys := JamoStrokes.STROKES.keys()
-	for li in keys.size():
+	for li in letters.length():
 		var ways: Array[PackedVector2Array] = []
 		var lens := PackedFloat32Array()
 		var total := 0.0
-		for s: Array in JamoStrokes.STROKES[keys[li]]:
+		for s: Array in JamoStrokes.STROKES[letters[li]]:
 			var w := path(s)
 			var l := 0.0
 			for i in range(1, w.size()):

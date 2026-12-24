@@ -229,7 +229,8 @@ func _strokes_on() -> bool:
 func _write_sounds() -> int:
 	var n := maxi(glyphs.length(), 1)
 	var every := maxi(n / hit_count, 1) if hit_count > 0 else 1  # 촘촘한 띠: '탁'은 판정 점 수만큼만
-	while _written < n and write_progress(_age, _written, glyph_stagger, glyph_write) > 0.0:
+	var gap := glyph_stagger * (band_look.band_quick if band_look else 1.0)  # 붓 줄은 빨리 써진다: 소리도 같이
+	while _written < n and write_progress(_age, _written, gap, glyph_write) > 0.0:
 		if write_sfx != &"" and Feedback.instance and _written % every == 0:
 			Feedback.instance.play(write_sfx, 0.0, 1.0 + write_pitch_step * (_written / every))
 		_written += 1

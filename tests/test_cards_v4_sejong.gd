@@ -192,3 +192,25 @@ func test_pairs_need_cards_that_still_come_up() -> void:
 		for id in s.needs:
 			assert_float(_card(id).weight).override_failure_message("%s ← %s" % [s.id, id]).is_greater(0.0)
 	assert_array(_pool(false).synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"sj_noon")[0].needs).contains_exactly([&"sundial_long", &"jeong_dmg"])
+
+
+## 되울림은 정음진과 같은 글자 획으로 (새 그림 없음), 고리가 끝나고 남은 것까지 울린 뒤 스스로 지워진다.
+func test_echo_writes_the_same_letters_and_cleans_up() -> void:
+	var s := _skill(&"tap", [&"jeong_echo"]) as JeongeumSkill
+	assert_object(s.letters).is_not_null()
+	var ctx := SkillContext.new()
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	ctx.player = p
+	ctx.world = self
+	ctx.enemy_source = func() -> Array: return []
+	var g := GlyphEcho.make(ctx, s)
+	g._strike(Vector2(50, 0), "ㅅ")
+	assert_object(g._band).is_not_null()
+	assert_int(g._band.multimesh.instance_count).is_equal(GlyphEcho.SLOTS)
+	assert_str(g._band._letters).is_equal(SjLetterMesh.letters_of(s.glyphs))
+	g._left = 0
+	g.close()
+	for i in 40:
+		g._physics_process(DT)
+	assert_bool(g.is_queued_for_deletion()).is_true()

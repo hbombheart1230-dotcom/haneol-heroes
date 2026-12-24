@@ -88,7 +88,7 @@ func _write(ch: String, at: Vector2) -> void:
 	if skill.letters == null:
 		return
 	if _band == null:
-		_band = SjBand.make(self, skill.letters, "ㄱ".repeat(SLOTS), OrbitGlyphs.GLYPH_PX * skill.glyph_scale, 0.0, LIFE * 0.3, 1.0)
+		_band = SjBand.make(self, skill.letters, "ㄱ".repeat(SLOTS), OrbitGlyphs.GLYPH_PX * skill.glyph_scale, 0.0, LIFE * 0.3, 1.0, skill.glyphs)
 		(_band.material as ShaderMaterial).set_shader_parameter("life", LIFE)
 		for i in SLOTS:
 			_band.multimesh.set_instance_transform_2d(i, Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO))

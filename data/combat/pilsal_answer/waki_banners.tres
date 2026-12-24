@@ -2,15 +2,15 @@
 
 ; 와키 필살 답 (12-17 사용자 '오키'): 군기가 필살의 힘. 필살을 모으는 동안 남은 군기를 다 꺾으면 기세를 꺾었다 + 그로기, 못 하면 마지막 칼 반드시 맞음
 ; (굳은 돌진 띠 밖으로 내달아 나가면 살기만 — PilsalRange). 모으기 전에 다 꺾으면 다시 꽂을 때까지 필살 없음 (BossFlag.pilsal_blocked).
-; 보통: 넉넉한 20초 (어려움 16·지옥 13, 메인 12-17 가안 — 걸어서 셋 ~20초 잼) (560px·체력 ×1 — 사용자 "깃발거리는 왜줄여?", 12-17 합의값, 내닫기면 짧음) + 처음 두 번 큰 글.
+; 보통 12초 · 어려움 11 · 지옥 10 (사용자 12-24 "깃발 체력 평타 두세 방, 맞춰서 허용시간도 줄이고": 체력 90 → 24. 앞은 20 · 16 · 15). 560px·처음 두 번 큰 글은 그대로.
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
 
 [resource]
 script = ExtResource("1_pa")
 call_delay = 1.2
 kind = 5
-time = 20.0
-time_by_level = PackedFloat32Array(20, 16, 15)
+time = 12.0
+time_by_level = PackedFloat32Array(12, 11, 10)
 fight_while_open = true
 fight_gap_mult = 1.6
 count_text = "남은 깃발 %d"
