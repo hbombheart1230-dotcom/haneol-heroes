@@ -10,6 +10,7 @@ extends SceneTree
 ## HH_FLOW=0 = 흐름 섞기 끔. HH_BOARD_ONLY=<기술 이름 | resource_name | sub_resource id(M_hook 등)> = 그 기술만 (판의 기술 번호 0). HH_BOARD_CLIP=1 = 예고부터 2칸마다 한 장
 ## (<out>/clip<n>/f0000.png …, 30장/초 — ffmpeg로 영상; hit.txt = 친 순간의 칸 번호(60/초), 전후 판 element_pair_board.py). HH_BOARD_TAIL=<칸> = 친 뒤 칸 더, HH_BLADE_TRAIL=0 = 칼끝 붓 띠 끔,
 ## HH_FXVOL=1 = 기술마다 효과 볼륨·영웅 단계 대비 % 줄 (FXVOL, docs/fx_volume.md). HH_BOARD_GIANT=1 = 거인 변신 뒤 크기로 (GiantFormData look_mult·body_mult, 모용희 등 12-20).
+## HH_BOARD_ROOT=1 = 묶는 기술이면 치는 순간 정말 묶음 (30).
 ## HH_BOARD_READS=1 = 버릇 읽기 기술(traits의 habit_near/far_attack)과 그 이어치기(follow_up)도 찍음 (12-21).
 
 const TIMES := [0.05, 0.3, 0.6, 0.9, 1.2, 1.5]
@@ -149,6 +150,8 @@ func _run() -> void:
 			await (RenderingServer.frame_post_draw if clip or vol else process_frame)
 			_clip(clip, cdir, cn)
 			_vol(tell, vbase, vn)
+		if OS.get_environment("HH_BOARD_ROOT") == "1" and (m[1] as EnemyAttackData).root_time > 0.0:  # 무적이라 안 걸리는 묶기를 건다 (걸린 뒤의 그림)
+			player.cc_guard.root(e, (m[1] as EnemyAttackData).root_time, 0.5)
 		if clip:  # 친 순간 = 예고 고리의 마지막 칸(상태가 바뀐 뒤 찍힘): 전후 판이 칸 이름(ms)을 맞추게 (12-21)
 			var fh := FileAccess.open(cdir.path_join("hit.txt"), FileAccess.WRITE)
 			fh.store_string(str(int(cn[0]) - 1))

@@ -13,6 +13,7 @@ static func windup(e: Enemy) -> void:
 	EnemyBladeTrail.ensure(e)
 	BossHitFx.brace(e)
 	BambooReapFx.stand(e)
+	LassoSnareFx.stand(e)
 	if e.attack and e.attack.data and e.attack.data.leap:
 		e.set_meta(LEAP_FROM, e.global_position)
 
@@ -88,7 +89,7 @@ const LEAP_FROM := &"leap_from"  # 뛴 자리 (예고 시작)
 
 ## 이 기술이 그래픽 터짐(BossElementSet.bursts)을 쓰면 그리고 true — 부르는 쪽은 다른 그림을 그리지 않는다. 쏠리는 쪽 = 던져진 쪽.
 static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
-	if BossHitFx.strike(e, d, fx):
+	if LassoSnareFx.strike(e, d) or BossHitFx.strike(e, d, fx):
 		return true
 	var f := Feedback.instance
 	if d.marks and d.marks.jaws and TrapSnapFx.hit(e):  # 놓아 둔 쇠덫이 맞물린다
