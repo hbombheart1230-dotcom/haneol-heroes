@@ -35,7 +35,7 @@ func level() -> int:
 
 ## 이 명중이 이 규칙 몫인지: 규칙 기술이고 고른 영웅의 명중.
 func mine(ctx: SkillContext) -> bool:
-	return UpgradeFormsData.get_default().rules_on and ctx != null and ctx.skill != null and skills.has(ctx.skill.id) and ctx.player != null \
+	return ctx != null and ctx.skill != null and skills.has(ctx.skill.id) and ctx.player != null \
 		and not ctx.player.has_meta(&"ally_hero")
 
 

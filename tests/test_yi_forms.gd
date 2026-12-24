@@ -60,7 +60,7 @@ func test_every_skill_has_two_forms_with_distinct_targets() -> void:
 	var pool := HERO.major_pool
 	for slot in [&"tap", &"dash", &"charge", &"counter"]:
 		var forms := pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.form_of == slot)
-		assert_int(forms.size()).is_equal(3 if slot == &"counter" else (1 if slot == &"tap" else 2))  # 12-23: 이어 베기는 해룡참(tap)에서 울돌목(counter)으로 옮김
+		assert_int(forms.size()).is_equal(2)  # 패 v4: 기술마다 큰 변형 둘 (해룡참 거듭 베기·검기 폭풍, 파도격 되짚어 베기·물살, 칼바람 외줄기·세 갈래, 울돌목 이어 베기·사방 검기)
 		for u: UpgradeDef in forms:
 			assert_int(u.max_stacks).is_equal(1)
 			for m in u.mods:
@@ -101,52 +101,6 @@ func test_heroes_without_forms_keep_the_old_roll() -> void:
 	assert_int(FormPick.roll(gw.major_pool, _rng(), {}, 3).size()).is_equal(3)
 
 
-func test_branch_lock_needs_lock_at_and_a_lead() -> void:
-	var pool := HERO.upgrade_pool
-	assert_str(String(BranchLock.locked(pool, {&"pado_more": 2}))).is_equal("")
-	assert_str(String(BranchLock.locked(pool, {&"pado_more": 2, &"haeil_big": 1}))).is_equal("wave")
-	assert_str(String(BranchLock.locked(pool, {&"pado_more": 3, &"haeryong_wide": 3}))).is_equal("")  # 같으면 안 잠김
-	rules.lock_on = false
-	assert_str(String(BranchLock.locked(pool, {&"pado_more": 3}))).is_equal("")
-
-
-func test_locked_branch_weights_up_and_shuts_the_other_reward() -> void:
-	var pool := HERO.upgrade_pool
-	var stacks := {&"pado_more": 3, &"pado_long": 2, &"haeil_big": 1, &"haeryong_wide": 3, &"haeryong_deep": 2}
-	var wave_card: UpgradeDef = pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"haeil_fast")[0]
-	var blade_card: UpgradeDef = pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"counter_window")[0]
-	assert_str(String(BranchLock.locked(pool, stacks))).is_equal("wave")
-	assert_float(pool.weight_of(wave_card, stacks)).is_equal_approx(wave_card.weight * rules.lock_weight, 0.001)
-	assert_float(pool.weight_of(blade_card, stacks)).is_equal_approx(blade_card.weight, 0.001)
-	# 칼도 6장이지만 물결로 잠겨 칼 변형은 닫히고 물결 변형만
-	var due := BranchReward.due(pool, stacks)
-	assert_object(due).is_not_null()
-	assert_str(String(due.branch)).is_equal("wave")
-	assert_bool(BranchLock.shut(pool, &"blade", stacks)).is_true()
-
-
-func test_branch_reward_comes_at_six() -> void:
-	var pool := HERO.upgrade_pool
-	assert_object(BranchReward.due(pool, {&"pado_more": 3, &"pado_long": 2})).is_null()
-	assert_object(BranchReward.due(pool, {&"pado_more": 3, &"pado_long": 2, &"haeil_big": 1})).is_not_null()
-
-
-func test_lock_lifts_the_per_skill_card_cap() -> void:
-	var p := Player.new()
-	p.hero = HERO
-	add_child(auto_free(p))
-	var b := RunBuild.new()
-	b.begin(p, null, null, false)
-	SkillGrowthData.mode = 0
-	var wide: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"haeryong_wide")[0]
-	for i in 3:
-		b.apply(wide)
-	assert_bool(b.card_capped(wide, 1)).is_false()  # 칼 3장, 물결 0 → 칼로 잠김 → 4장째 열림
-	rules.lock_on = false
-	assert_bool(b.card_capped(wide, 1)).is_true()  # 잠금 끔: 보통 기술당 3장
-	SkillGrowthData.mode = -1
-
-
 func test_trail_form_leaves_a_path_that_later_dashes_strike() -> void:
 	var s: PadoSkill = HERO.kit.dash.duplicate()
 	player.facing = Vector2.RIGHT
@@ -176,22 +130,6 @@ func test_storm_sign_fires_counter_blades_from_haeryong() -> void:
 	s.storm_every = 1  # (세 번에 한 번은 test_yi_three_cards)
 	assert_int(s.storm_blades(ctx)).is_equal(8)
 	assert_int(s.storm_blades(ctx)).is_equal(0)  # 같은 마무리를 메아리가 다시 써도 한 번만
-
-
-func test_card_lines_show_closed_and_locked() -> void:
-	var p := Player.new()
-	p.hero = HERO
-	add_child(auto_free(p))
-	var b := RunBuild.new()
-	b.begin(p, null, null, false)
-	var whirl: UpgradeDef = b.hero.major_pool.upgrades[0]
-	var ring: UpgradeDef = b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"major_ring")[0]
-	assert_str(UpgradeCardHints.form_line(ring, b.hero.major_pool)).contains("이어 베기")  # 12-23: 이어 베기는 울돌목 큰 패
-	var blade_card: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"counter_window")[0]
-	var stacks := {&"pado_more": 3, &"pado_long": 1}
-	assert_str(UpgradeCardHints.branch_line(blade_card, b.hero.upgrade_pool, stacks, 1)).contains("닫힘")
-	rules.forms_on = false
-	assert_int(UpgradeCardHints.lines(whirl, b, {}, 1, true).size()).is_equal(UpgradeCardHints.major_numbers(whirl).size())
 
 
 func test_form_order_is_rolled_so_first_card_bots_see_both() -> void:

@@ -222,6 +222,19 @@ max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_sign_storm_0")])
 
+[sub_resource type="Resource" id="Up_major_tide"]
+script = ExtResource("2_up")
+vfx_level_gain = 1
+id = &"major_tide"
+form_of = &"dash"
+title = "파도격 · 물살"
+description = "맞은 졸병이 미끄러져
+다른 적과 부딪힌다"
+icon = ExtResource("icon_major_burst")
+color = Color(0.2, 0.5, 0.9, 1)
+max_stacks = 1
+weight = 1.0
+
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_whirl"), SubResource("Up_sign_storm"), SubResource("Up_major_triple"), SubResource("Up_major_lance"), SubResource("Up_major_follow"), SubResource("Up_major_radial"), SubResource("Up_major_trail")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_whirl"), SubResource("Up_sign_storm"), SubResource("Up_major_triple"), SubResource("Up_major_lance"), SubResource("Up_major_follow"), SubResource("Up_major_radial"), SubResource("Up_major_trail"), SubResource("Up_major_tide")])
