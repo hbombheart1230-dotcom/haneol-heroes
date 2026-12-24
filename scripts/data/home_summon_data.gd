@@ -1,8 +1,7 @@
 class_name HomeSummonData
 extends Resource
 ## 주인 영웅 부르기 (원정 전장에서만): 그 전장의 주인 영웅이 나타나 ally_time초 동안 같이 싸운다 (AllyHero).
-## 충전: 시간으로 찬다 (recharge_time초에 한 번, 최대 charges_max번 보관, 판 시작 때 charges_start번 차 있음,
-## 우두머리가 나오면 charges_boss번 더 — 지금 0). 단추는 오른쪽 아래 기술 표시 줄 왼쪽 (#239).
+## 충전: 판 시작 때 charges_start번 차 있고, 다시 차는 때는 recharge_rule이 정한다 (지금 = 아군 지원과 같음). 단추는 오른쪽 아래 기술 표시 줄 왼쪽 (#239).
 ## 누가 주인인지는 영웅 전장 목록(HeroData.campaign)이 정한다. 어떤 기술인지는 entries. 피해는 그 영웅 그대로 (따로 맞춘 값 없음, 12-24).
 
 const PATH := "res://data/summon/home_summon.tres"
@@ -13,8 +12,8 @@ const PATH := "res://data/summon/home_summon.tres"
 @export var charges_max: int = 2
 ## 다시 차는 규칙 (12-24, 이 한 칸으로 바꾼다): &"clock" = recharge_time초마다 + 체력 25% 아래 + 대장전 정예 처치,
 ## &"events" = 아군 지원(AllyCallData)과 같음: 처음부터 참, 대장이 나타날 때와 체력이 처음 25% 아래로 갈 때 이미 썼으면 다시 참 (판에 많아야 세 번).
-@export var recharge_rule: StringName = &"clock"
-## 다음 한 번이 차는 시간(초). 0이면 시간으로 차지 않는다.
+@export var recharge_rule: StringName = &"events"
+## (clock일 때만) 다음 한 번이 차는 시간(초). 0이면 시간으로 차지 않는다.
 @export var recharge_time: float = 60.0
 ## 기술을 모은 정도 (1 = 다 모음).
 @export_range(0.0, 1.0) var charge: float = 1.0

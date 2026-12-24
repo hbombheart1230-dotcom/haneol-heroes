@@ -17,6 +17,10 @@ func _ally() -> AllyCallRules:
 	return AllyCallRules.new(AllyCallData.get_default())
 
 
+func test_the_game_uses_the_ally_call_rule() -> void:
+	assert_str(String(HomeSummonData.get_default().recharge_rule)).is_equal("events")
+
+
 ## 같은 순서로 쓰고 채우면 두 단추가 늘 같은 때 차 있다. 판에 많아야 세 번.
 func test_events_rule_matches_the_ally_call_at_every_step() -> void:
 	for boss_first: bool in [true, false]:

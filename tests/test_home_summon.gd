@@ -61,10 +61,12 @@ func test_each_home_hero_uses_its_full_charge_skill() -> void:
 	assert_float(HomeSummonData.get_default().charge).is_equal(1.0)
 
 
-## 충전은 시간으로 (사용자 2026-11-26 "시간에 따라 충전되는 형태로"): 판 시작 때 한 번 차 있고, 쓰면 recharge_time초에 다시 한 번,
+## 시계 규칙 (recharge_rule clock, 12-24까지의 값 — 지금 값은 test_summon_recharge_rule): 판 시작 때 한 번 차 있고, 쓰면 recharge_time초에 다시 한 번,
 ## 최대 한 번 보관. 우두머리 덤은 없다 (charges_boss 0).
 func test_charges_refill_by_time() -> void:
-	var r := HomeSummonRules.new()
+	var d := HomeSummonData.get_default().duplicate() as HomeSummonData
+	d.recharge_rule = &"clock"
+	var r := HomeSummonRules.new(d)
 	var hs := _heroes()
 	var t := r.data.recharge_time
 	assert_float(t).is_equal(60.0)
@@ -160,8 +162,14 @@ func test_button_press_summons_once_and_is_consumed() -> void:
 	assert_object(b.ally).is_not_null()  # 같이 싸우는 주인 영웅 (AllyHero)
 	assert_bool(b.ally.body.is_invulnerable()).is_true()  # 불려 온 영웅은 맞지 않는다
 	assert_object(b.ally.body.walk_area).is_equal(b.main.player.walk_area)  # 걸을 수 있는 곳 (#216) 그대로
-	b.rules.tick(b.data.recharge_time + 0.1)  # 시간이 지나면 다시 찬다
+	b.rules.tick(b.data.recharge_time + 0.1)  # 시간으로는 안 찬다
+	assert_int(b.rules.charges).is_equal(0)
+	b.on_boss()  # 대장이 나타나면 다시 찬다. 알림은 아군 지원 단추와 같은 때·같은 줄
 	assert_int(b.rules.charges).is_equal(1)
+	assert_float(b._refill_wait).is_equal(AllyCallData.get_default().refill_delay)
+	b._tick_refill(AllyCallData.get_default().refill_delay + 0.1)
+	assert_bool(b.saying_refill()).is_true()
+	assert_float(b._flash).is_greater(0.0)
 
 
 func test_button_hidden_on_own_stage_and_during_tutorial_or_pick() -> void:

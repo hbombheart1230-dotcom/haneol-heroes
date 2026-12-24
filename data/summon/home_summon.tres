@@ -24,6 +24,8 @@ script = ExtResource("1_data")
 charges_start = 1
 charges_boss = 0
 charges_max = 1
+; 다시 차는 규칙: 아군 지원과 똑같이 처음 / 대장이 나타날 때 / 체력이 처음 25% 아래로 (사용자·메인 12-24). clock이면 60초 시계
+recharge_rule = &"events"
 recharge_time = 60.0
 hint_text = "%s 부르기 · 누르면 같이 싸운다"
 hint_more_text = "%s 부르기 다시 찼다"

@@ -2,7 +2,7 @@ class_name HomeSummonButton
 extends Control
 ## 주인 영웅 부르기 단추 (원정 전장에서만, HomeSummonData): 오른쪽 아래 기술 표시 줄 왼쪽 둥근 초상 단추 (그 전장 주인 영웅 얼굴).
 ## 누르면 주인 영웅이 나타나 같이 싸운다 (AllyHero: 컷인 + 대사 HeroLines.Case.SUMMON + 부르기 기술 + 연타).
-## 충전은 시간으로 (HomeSummonRules.tick): 테두리 고리가 차오르고, 다 차면 번쩍임·소리·한 줄 안내. 쓸 수 없으면 어둡게.
+## 다시 차는 때는 HomeSummonData.recharge_rule (지금 = 아군 지원과 같음): 번쩍임·소리·한 줄 안내. 쓸 수 없으면 어둡게.
 ## 숨김: 판 중이 아님, 영웅 고르기, 패 고르기(BATTLE_TEXT), 조작 안내 중.
 
 signal summoned(home: HeroData)
@@ -78,6 +78,8 @@ func begin() -> void:
 		if not _ally_is_3d(rules.home) and rules.home.sprite_sheet:  # 2D로 그려질 영웅이면 시트 전체를 지금 (누르는 틀에 읽으면 끊김, Codex 15.1)
 			rules.home.sprite_sheet.preload_textures()
 		_say_hint(data.hint_text)
+		if not rules.by_clock():
+			FirstTimeTip.notify(&"summon_ready")  # 처음부터 차 있으니 첫 원정 시작에 두 줄 안내 (한 번만)
 
 
 ## 불려 올 영웅이 3D로 그려지는지 (Live3DSwitch가 켜져 있고 그 영웅 3D 자료·모델이 있음). 3D면 구운 칸은 내닫기 잔상 한 장만 쓴다.

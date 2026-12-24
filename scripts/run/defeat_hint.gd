@@ -8,7 +8,7 @@ extends RefCounted
 static func summon_lines(offered: bool, used: bool, home_name: String) -> PackedStringArray:
 	if not offered or used or home_name == "":
 		return PackedStringArray()
-	return PackedStringArray([Loc.t("이번엔 %s%s 부르지 못했습니다") % [Loc.t(home_name), object_particle(home_name)], "충전이 차면 초상을 누르세요"])
+	return PackedStringArray([Loc.t("이번엔 %s%s 부르지 못했습니다") % [Loc.t(home_name), object_particle(home_name)], "오른쪽 아래 둥근 단추를 누르면 같이 싸웁니다"])
 
 
 const CAUSE_LABELS := {&"contact": "몸으로 부딪힌 적", &"arrow": "날아온 화살", &"attack": "적의 예고된 공격",
