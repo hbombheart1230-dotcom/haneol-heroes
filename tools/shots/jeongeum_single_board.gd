@@ -31,7 +31,11 @@ func _run() -> void:
 		for on: bool in [false, true]:
 			ShotStage.move_hero(main, spot)
 			var half := 45.0 if kind == "pair" else 85.0
-			var at: Array[Vector2] = [Vector2(0, -230)] if kind == "boss" else [Vector2(-half, -230), Vector2(half, -230)]
+			var at: Array[Vector2] = []
+			if kind == "boss":
+				at.append(Vector2(0, -230))
+			else:
+				at.append_array([Vector2(-half, -230), Vector2(half, -230)])
 			var foes: Array[Enemy] = []
 			for q in at:
 				var d := load("res://data/enemies/boss_general.tres" if kind == "boss" else "res://data/enemies/waegun_soldier.tres").duplicate() as EnemyData
