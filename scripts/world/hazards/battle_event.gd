@@ -238,11 +238,11 @@ func _line_bursts(center: Vector2) -> void:
 	var dir := Vector2.from_angle(angle)
 	var view := host.view_rect().grow(40.0)
 	var a := -data.length * 0.5
-	var left := data.line_bursts
-	for i in 24:  # 화면 안 구간을 훑어 자리 고르기 (줄이 화면보다 길다)
-		var along := lerpf(a, -a, (i + VfxRng.f()) / 24.0)
-		var at := center + dir * along + dir.orthogonal() * data.half_width * VfxRng.range_f(-0.6, 0.6)
-		if left > 0 and view.has_point(at) and i % 3 == 0:
-			left -= 1
-			GroundHitFx.burst(at, data.half_width, true)
-
+	var seen: Array[Vector2] = []  # 화면 안 자리 (줄이 화면보다 길다)
+	for i in 24:
+		var at := center + dir * lerpf(a, -a, (i + VfxRng.f()) / 24.0) + dir.orthogonal() * data.half_width * VfxRng.range_f(-0.6, 0.6)
+		if view.has_point(at):
+			seen.append(at)
+	var n := mini(data.line_bursts, seen.size())
+	for k in n:  # 화면 안 구간에 고르게
+		GroundHitFx.burst(seen[int((k + 0.5) * seen.size() / n)], data.half_width, true)
