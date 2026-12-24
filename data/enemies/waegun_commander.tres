@@ -210,6 +210,7 @@ chain_repeat = true
 commit = SubResource("Commit_cut_step")
 pick_kind = 3
 strike_vfx = ExtResource("chain_bite")
+hurt_style = 1
 
 [sub_resource type="Resource" id="Chain_cut1"]
 script = ExtResource("2_attack")
@@ -235,6 +236,7 @@ follow_min_level = 1
 solo_recovery = 0.9
 pick_kind = 3
 strike_vfx = ExtResource("chain_bite")
+hurt_style = 1
 
 [sub_resource type="Resource" id="Chain_cut_hell"]
 script = ExtResource("2_attack")
@@ -258,6 +260,7 @@ follow_up = SubResource("Chain_cut2")
 follow_gap = 0.6
 pick_kind = 3
 strike_vfx = ExtResource("chain_bite")
+hurt_style = 1
 
 [sub_resource type="Resource" id="Chain_debuff"]
 script = ExtResource("debuff")
