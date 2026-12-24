@@ -52,7 +52,7 @@ func tick(list: Array, p: Node2D, view: Rect2, now: float) -> void:
 				r["ctr"] = "%s+%s" % [r["ctr"], tag]
 		r["vis"] = bool(r["vis"]) or vis
 		if vis:
-			r["floor"] = bool(r["floor"]) or TellShowData.get_default().floor_visible(a, a.tell_level)
+			r["floor"] = bool(r["floor"]) or TellShowData.get_default().floor_visible(a, a.tell_level) or BossDebuff.keeps_tell(a)
 		if not bool(r["hid"]):
 			r["hid"] = hidden(e, p, list)
 	if rec.size() > 3000:

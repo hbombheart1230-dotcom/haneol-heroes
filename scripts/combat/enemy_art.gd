@@ -131,7 +131,7 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		var tip := e.to_local(e.global_position + a.aim_dir * BossHell.turn_stamp_ahead(e))
 		TelegraphPaint.turn_stamp(c, tip, ts_k, (tip - e.to_local(e.global_position)).normalized(), BossHell.turn_stamp_ahead(e) * 0.6, BossHell.turn_stamp_alpha(e))
 	var ts := TellShowData.get_default()
-	if not ts.floor_visible(a, a.tell_level) and not Whiteout.keeps_tell(a):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
+	if not ts.floor_visible(a, a.tell_level) and not Whiteout.keeps_tell(a) and not BossDebuff.keeps_tell(a):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
 		if part & RIM != 0 and ts.no_floor(a.tell_level) and ts.slam_mark and a.data.kind == EnemyAttackData.Kind.SLAM and a.data.radius > 0.0:  # 반지름 0 = 부르기 (떨어지는 것 없음)
 			_slam_mark(c, e.to_local(a.target_point), ts.slam_mark_radius, a.windup_ratio())  # ④ 떨어질 자리 작은 표시
 		return
