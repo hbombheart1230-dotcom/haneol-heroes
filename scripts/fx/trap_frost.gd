@@ -1,13 +1,17 @@
 class_name TrapFrost
 extends Node2D
 ## '사냥 덫'이 문 순간 (이만주 30, 메인: 무는 순간이 약함): 다물린 앞턱의 두 경첩에서 얼음이 톱니를 따라 꼭대기로 달려 만나고, 지난 자리마다
-## 결정이 다리 쪽으로 기울어 자란다. 턱의 자리는 SteelTrapMesh와 같은 셈. 몸 위(앞턱과 같은 층), 그리기 한 번. 겉모습만.
+## 결정이 들쭉날쭉 돋고, 만난 얼음이 두 다리를 감싸 얼린다 (LEGS). 턱의 자리는 SteelTrapMesh와 같은 셈. 몸 위(앞턱과 같은 층), 그리기 한 번. 겉모습만.
 
 const RUN := 0.09  # 경첩 → 꼭대기
 const GROW := 0.05
-const TEETH := 15  # 홀수: 꼭대기에 하나
-const RISE := Vector2(0.34, 0.78)  # 결정 키 (턱 반지름의 몫): 경첩 쪽 ~ 꼭대기
+const TEETH := 9  # 턱에 돋는 결정 (홀수: 꼭대기에 하나)
+const RISE := Vector2(0.2, 0.46)  # 결정 키 (턱 반지름의 몫): 경첩 쪽 ~ 꼭대기
 const HUG := 0.5  # 다리(가운데) 쪽으로 기우는 몫
+## 다리를 감싼 얼음: x 뿌리 자리 · y 뿌리 높이 · z 키 (턱 반지름의 몫), 뒤에서 앞 차례. 안쪽으로 기대어 선다.
+const LEGS: Array[Vector3] = [Vector3(-0.3, 0.02, 0.62), Vector3(0.32, 0.03, 0.7), Vector3(-0.1, 0.06, 0.5), Vector3(0.14, 0.08, 0.42),
+	Vector3(-0.42, 0.12, 0.36), Vector3(0.45, 0.13, 0.32), Vector3(-0.22, 0.17, 0.3), Vector3(0.24, 0.18, 0.26), Vector3(0.0, 0.19, 0.34)]
+const LEG_AT := 0.05  # 다리가 얼기 시작하는 때 (초)
 const DARK := Color(0.051, 0.165, 0.22)
 const BODY := Color(0.33, 0.73, 0.88)
 const LIGHT := Color(0.93, 0.98, 1.0)
@@ -25,7 +29,7 @@ static func bite(parent: Node2D, jaw_r: float) -> TrapFrost:
 	f.r = jaw_r
 	f.z_as_relative = false
 	f.z_index = SteelTrap.OVER_Z + 1
-	for i in TEETH * 2:
+	for i in TEETH * 2 + LEGS.size():
 		f._rand.append(VfxRng.f())
 	parent.add_child(f)
 	return f
@@ -46,7 +50,7 @@ static func grown(u: float, t: float) -> float:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _t <= RUN + GROW + delta:  # 다 자라면 다시 그리지 않는다
+	if _t <= RUN + GROW * 2.0 + delta:  # 다 자라면 다시 그리지 않는다
 		queue_redraw()
 
 
@@ -65,17 +69,28 @@ func _draw() -> void:
 		for lay: Array in [[1.35, DARK], [1.0, BODY], [0.4, LIGHT]]:
 			_brush.ribbon(crust, _scaled(wide, lay[0]), _same(lay[1], crust.size()))
 	for i in TEETH:
-		var u := float(i) / (TEETH - 1)
-		var k := grown(u, _t)
-		if k <= 0.0:
-			continue
+		var u := clampf((i + 0.7 * (_rand[i] - 0.5)) / (TEETH - 1), 0.02, 0.98)
+		var big := 0.45 + 1.1 * _rand[TEETH + i] * _rand[TEETH + i]  # 큰 것 몇, 잔 것 많이
 		var root := on_jaw(u, r)
-		var tall := r * lerpf(RISE.x, RISE.y, 1.0 - absf(u - 0.5) * 2.0) * (0.7 + 0.5 * _rand[i]) * k
-		var tip := root + Vector2(-root.x * HUG * (0.6 + 0.6 * _rand[TEETH + i]) * k, -tall)
-		var w := r * 0.15 * (0.75 + 0.5 * _rand[TEETH + i])
-		for lay: Array in [[1.0, DARK], [0.66, BODY], [0.26, LIGHT]]:
-			_brush.ribbon(PackedVector2Array([root, root.lerp(tip, 0.35), tip]), PackedFloat32Array([w * float(lay[0]) * 0.8, w * float(lay[0]), 0.0]), _same(lay[1], 3))
+		var tall := r * lerpf(RISE.x, RISE.y, 1.0 - absf(u - 0.5) * 2.0) * big * grown(u, _t)
+		_crystal(root, Vector2(root.x * 0.25 - root.x * HUG * _rand[i], -tall), r * 0.2 * big)
+	for i in LEGS.size():
+		var g: Vector3 = LEGS[i] * r
+		var k := clampf((_t - LEG_AT - 0.006 * i) / GROW, 0.0, 1.0)
+		var tall := g.z * (0.85 + 0.35 * _rand[TEETH * 2 + i]) * k * (1.0 + 0.22 * sin(k * PI))
+		_crystal(Vector2(g.x, g.y), Vector2(-g.x * 0.45, -tall), r * 0.27)
 	_brush.flush(self)
+
+
+## 결정 하나: 뿌리에서 way만큼 뻗는 뾰족한 덩이 (먹 테 · 몸 · 빛 받는 면은 한쪽으로 치우침).
+func _crystal(root: Vector2, way: Vector2, w: float) -> void:
+	if way.length() < 2.0:
+		return
+	var tip := root + way
+	var lit := Vector2(-w * 0.16, 0.0)
+	for lay: Array in [[1.0, DARK, 0.0], [0.72, BODY, 0.0], [0.34, LIGHT, 1.0]]:
+		var off := lit * float(lay[2])
+		_brush.ribbon(PackedVector2Array([root + off, root.lerp(tip, 0.45) + off, tip]), PackedFloat32Array([w * float(lay[0]) * 0.85, w * float(lay[0]), 0.0]), _same(lay[1], 3))
 
 
 static func _scaled(a: PackedFloat32Array, k: float) -> PackedFloat32Array:
