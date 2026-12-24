@@ -75,8 +75,13 @@ static func shared() -> GroundHitFx:
 	return l
 
 
-## 전투 화면에서 한 번: at = 맞은 자리, reach = 맞은 넓이 반지름(px), big = 포격·낙석.
-static func burst(at: Vector2, reach: float, big: bool = false) -> void:
+## 전투 화면에서 한 번: at = 맞은 자리, reach = 맞은 넓이 반지름(px), big = 포격·낙석, heavy = 중갑 졸병의 무기 (바닥이 눌리는 무게, 30).
+static func burst(at: Vector2, reach: float, big: bool = false, heavy: bool = false) -> void:
+	var k := GroundHitData.get_default().kind(floor_kind())
+	if k and k.heavy and (heavy or (big and k.heavy_only)):
+		BossHitFx.play(k.heavy, at, reach)
+		if k.heavy_only:
+			return
 	var l := shared()
 	if l:
 		l.hit(floor_kind(), at, reach, big)

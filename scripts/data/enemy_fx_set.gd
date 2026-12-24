@@ -72,6 +72,11 @@ func element_set() -> BossElementSet:
 @export var ground_tint: Color = Color(0.1, 0.08, 0.12, 0.7)
 
 
+## 맞는 순간을 그림 대신 그물·셰이더로 (30, BossHitFx): 기술(move_name, 비었으면 resource_name)이나 갈아 끼울 원래 그림(표시·착지 SkillVfxData)
+## → BossHitData, 무기가 도는 한 획이면 ElementStrokeData. 그림에 null을 걸면 그 그림을 안 그린다. 걸린 기술은 옛 그림·획·자국을 그리지 않는다.
+@export var hits: Dictionary = {}
+
+
 @export_group("대장 효과 새로 (12-17, BossFxFrame.fresh)")
 ## 바닥 밝기 → 빛/먹: 0 = 밝은 바닥(먹 그대로, 밝은 심 작게) ~ 1 = 어두운 바닥(빛: 그림 제 색·밝은 심 크게·빛 상한 높게).
 @export_range(0.0, 1.0) var light: float = 0.0
