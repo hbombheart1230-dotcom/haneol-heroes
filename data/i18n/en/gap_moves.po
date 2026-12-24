@@ -1,0 +1,347 @@
+# 한얼: 영웅들 — English (빠진 화면 글 채움, 빌드 28). msgid = 한국어 원문. 용어: data/ui/wording_en.json
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "배 울림"
+msgstr "Belly Drum"
+
+msgid "몸 밀치기"
+msgstr "Body Shove"
+
+msgid "창 3연"
+msgstr "Triple Thrust"
+
+msgid "풀숲 덮치기"
+msgstr "Grass Pounce"
+
+msgid "낫 베고 들이치기"
+msgstr "Scythe Rush"
+
+msgid "땅 솟기"
+msgstr "Ground Burst"
+
+msgid "꺾어 달리기"
+msgstr "Cutting Run"
+
+msgid "뿔피리 울림"
+msgstr "Horn Blast"
+
+msgid "돌진 되돌아오기"
+msgstr "Charge and Return"
+
+msgid "말 위 베기"
+msgstr "Mounted Slash"
+
+msgid "말 위 회전 베기"
+msgstr "Mounted Spin"
+
+msgid "3연 화살"
+msgstr "Triple Arrow"
+
+msgid "갈고리 창"
+msgstr "Hook Spear"
+
+msgid "도끼 휘두르기"
+msgstr "Axe Swing"
+
+msgid "방패 돌진"
+msgstr "Shield Charge"
+
+msgid "방패 밀쳐내기"
+msgstr "Shield Shove"
+
+msgid "뿔나팔"
+msgstr "War Horn"
+
+msgid "방울 울림"
+msgstr "Bell Toll"
+
+msgid "늪 장판"
+msgstr "Swamp Zone"
+
+msgid "앞발 내려찍기"
+msgstr "Paw Slam"
+
+msgid "몸 찍기"
+msgstr "Body Slam"
+
+msgid "3연 먹물"
+msgstr "Triple Ink"
+
+msgid "먹비 장막"
+msgstr "Ink Rain"
+
+msgid "뱃칼 베기"
+msgstr "Deck Slash"
+
+msgid "돌진"
+msgstr "Charge"
+
+msgid "불길 바닥"
+msgstr "Flame Floor"
+
+msgid "삿갓 내려찍기"
+msgstr "Hat Slam"
+
+msgid "발도 일섬"
+msgstr "Draw Slash"
+
+msgid "쌍칼 일섬"
+msgstr "Twin Slash"
+
+msgid "칼 던지기"
+msgstr "Blade Throw"
+
+msgid "북 박자"
+msgstr "Drum Beat"
+
+msgid "그림자 덮치기"
+msgstr "Shadow Pounce"
+
+msgid "표창 3연"
+msgstr "Triple Shuriken"
+
+msgid "방패벽"
+msgstr "Shield Wall"
+
+msgid "징 울림"
+msgstr "Gong Toll"
+
+msgid "창대 내려찍기"
+msgstr "Spear Slam"
+
+msgid "조명 화살"
+msgstr "Signal Arrow"
+
+msgid "쇠뇌 3연"
+msgstr "Triple Bolt"
+
+msgid "들이닥치기"
+msgstr "Rush In"
+
+msgid "녹슨 칼"
+msgstr "Rusty Blade"
+
+msgid "발도"
+msgstr "Draw Strike"
+
+msgid "북채 밀쳐내기"
+msgstr "Drumstick Shove"
+
+msgid "뱃전 돌진"
+msgstr "Deck Charge"
+
+msgid "베고 들이치기"
+msgstr "Slash Rush"
+
+msgid "뱃전 뛰어들기"
+msgstr "Deck Leap"
+
+msgid "철포 3연"
+msgstr "Triple Musket"
+
+msgid "철환 비"
+msgstr "Iron Shot Rain"
+
+msgid "덮치기→낫"
+msgstr "Pounce to Scythe"
+
+msgid "앞발 세우기 3연"
+msgstr "Triple Rear-Up"
+
+msgid "그림 찢기 띠"
+msgstr "Painting Tear"
+
+msgid "물살 띠"
+msgstr "Current Band"
+
+msgid "꺾인 물살"
+msgstr "Broken Current"
+
+msgid "화포 세 발"
+msgstr "Three Cannons"
+
+msgid "꼬리 휘두르기"
+msgstr "Tail Swing"
+
+msgid "포도알"
+msgstr "Grape Shot"
+
+msgid "뛰어 내려찍기"
+msgstr "Leap Slam"
+
+msgid "배로 내려찍기"
+msgstr "Belly Slam"
+
+msgid "먼 돌진 충격파"
+msgstr "Far Charge Shockwave"
+
+msgid "북 울려 올챙이 부르기"
+msgstr "Drum Call Tadpoles"
+
+msgid "쇠똥 장판"
+msgstr "Dung Zone"
+
+msgid "몸통 박치기"
+msgstr "Head Ram"
+
+msgid "창 한 줄"
+msgstr "Spear Line"
+
+msgid "뛰어 찍기"
+msgstr "Leap Stab"
+
+msgid "풀잎 그늘"
+msgstr "Leaf Shade"
+
+msgid "낫 내려찍기"
+msgstr "Scythe Slam"
+
+msgid "낫 한 바퀴 베기"
+msgstr "Scythe Spin"
+
+msgid "풀줄기 끌기"
+msgstr "Vine Drag"
+
+msgid "돌진 내려찍기"
+msgstr "Charge Slam"
+
+msgid "징 울려 화살 비"
+msgstr "Gong Arrow Rain"
+
+msgid "나팔 불러 화살 비"
+msgstr "Horn Arrow Rain"
+
+msgid "창 베고 들이치기"
+msgstr "Spear Rush"
+
+msgid "말 위 베고 들이치기"
+msgstr "Mounted Rush"
+
+msgid "얼음 화살 한 줄"
+msgstr "Ice Arrow Line"
+
+msgid "활대 밀치기"
+msgstr "Bow Shove"
+
+msgid "얼어붙은 돌"
+msgstr "Frozen Stones"
+
+msgid "문 앞 얼음 땅"
+msgstr "Gate Ice"
+
+msgid "방패 내려찍기"
+msgstr "Shield Slam"
+
+msgid "방패 한 바퀴 치기"
+msgstr "Shield Spin"
+
+msgid "표식 부르기"
+msgstr "Mark Call"
+
+msgid "나팔 얼음 땅"
+msgstr "Horn Ice"
+
+msgid "나팔 밀쳐내기"
+msgstr "Horn Shove"
+
+msgid "북 울려 조총병 부르기"
+msgstr "Drum Call Musketeers"
+
+msgid "화약 단지 던지기"
+msgstr "Powder Jar Throw"
+
+msgid "북 연기 장판"
+msgstr "Drum Smoke"
+
+msgid "뱃전 일섬"
+msgstr "Deck Slash"
+
+msgid "뱃전 내려찍기"
+msgstr "Deck Slam"
+
+msgid "뱃전 한 바퀴 베기"
+msgstr "Deck Spin"
+
+msgid "개머리판 밀치기"
+msgstr "Gun Butt"
+
+msgid "철포 한 줄"
+msgstr "Musket Line"
+
+msgid "화약 연기"
+msgstr "Powder Smoke"
+
+msgid "흙먼지 화살"
+msgstr "Dust Arrow"
+
+msgid "올가미 화살"
+msgstr "Snare Arrow"
+
+msgid "방울 울려 부르기"
+msgstr "Bell Call"
+
+msgid "방울 밀쳐내기"
+msgstr "Bell Shove"
+
+msgid "돌 던지기"
+msgstr "Stone Throw"
+
+msgid "쇠갈고리 창"
+msgstr "Iron Hook Spear"
+
+msgid "창 찌르기"
+msgstr "Spear Thrust"
+
+msgid "불 베고 들이치기"
+msgstr "Fire Slash Rush"
+
+msgid "쌍칼 두 번 들이치기"
+msgstr "Twin Blade Rush"
+
+msgid "쌍칼 한 바퀴 베기"
+msgstr "Twin Blade Spin"
+
+msgid "등불 기름 장판"
+msgstr "Lantern Oil Zone"
+
+msgid "그림자 두 번 들이치기"
+msgstr "Double Shadow Rush"
+
+msgid "침 비"
+msgstr "Spit Rain"
+
+msgid "말 위 내려찍기"
+msgstr "Mounted Slam"
+
+msgid "앞발 베고 덮치기"
+msgstr "Paw Slash Pounce"
+
+msgid "녹슨 칼 내려찍기"
+msgstr "Rusty Slam"
+
+msgid "모래 단지 던지기"
+msgstr "Sand Jar Throw"
+
+msgid "창 2연 찌르기"
+msgstr "Double Thrust"
+
+msgid "3단 찌르기"
+msgstr "Triple Stab"
+
+msgid "방패벽 베기"
+msgstr "Wall Cut"
+
+msgid "가로지르는 바람"
+msgstr "Crosswind"
+
+msgid "긴 혀 끌기"
+msgstr "Tongue Pull"
+
+msgid "도끼 자루 밀치기"
+msgstr "Axe Handle Shove"
+
+msgid "방패 밀치기"
+msgstr "Shield Push"

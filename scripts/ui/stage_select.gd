@@ -340,9 +340,10 @@ func _draw() -> void:
 	if PurchaseLockTest.on():  # 시험판 출시판처럼 표시
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 30), ReleaseLookMode.badge(), 18, Color(UiStyle.PAPER, 0.6), vp.x, Color(0, 0, 0, 0.6), 3)
 	var top := card_rect(0).position.y
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), Loc.t("원정 · %s의 전장") % Loc.t(view_hero.display_name) if expedition else "전장",
-		60 if not expedition else 48, UiStyle.GOLD, vp.x)
 	var room := StageSelectRush.left_of(vp, top) if StageSelectRush.shown() and not expedition else vp.x  # 시험판 '대장 바로' 단추 옆까지만
+	var head := Loc.t("원정 · %s의 전장") % Loc.t(view_hero.display_name) if expedition else "전장"
+	var head_px := UiStyle.fit_px(UiStyle.TITLE_FONT, head, 60 if not expedition else 48, (minf(room, vp.x) - vp.x * 0.5) * 2.0 - 24.0, 30)  # 영어 제목이 옆 단추에 닿지 않게
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), head, head_px, UiStyle.GOLD, vp.x)
 	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 38), minf(vp.x * 0.3, room - vp.x * 0.5))
 	var low := StageCardLowered.line(self)  # 고른 난이도가 닫힌 패는 낮춰 뛴다고 말해 준다 (12-23)
 	var hint := Loc.t("%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅") % Loc.t(hero.display_name) if expedition \

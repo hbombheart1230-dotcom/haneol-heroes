@@ -4,6 +4,16 @@ extends RefCounted
 ## 글씨는 줄이지 않는다. 값 줄이 많으면 패가 길어지고(UpgradeCards가 needed_height로 키움),
 ## "지금 → 뒤"가 패 폭보다 넓으면 "지금" / "→ 뒤" 두 줄로 나눈다. 단계 글("새 강화")은 패 맨 아래.
 
+## 설명 줄 수: 한국어는 3줄 그대로, 영어는 말이 길어 4줄까지 (한국어 패 모습은 그대로).
+static func desc_lines() -> int:
+	return 4 if Loc.english else 3
+
+
+## 미리 보기 한 줄의 줄 수 상한: 한국어는 2줄 그대로, 영어는 말이 길어 4줄까지.
+static func hint_lines() -> int:
+	return 4 if Loc.english else 2
+
+
 enum Role { BAND, SKILL, NAME, DESC, LABEL, VALUE, LEVEL, HINT }
 
 ## 미리 보기 줄 색 (UpgradeCardHints): 값과 갈리게 옅은 옥색.
@@ -43,7 +53,7 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 	st["y"] += c.block_gap
 	var vals := c.values_of(u)
 	if vals.is_empty():
-		for line in UpgradeCards.wrap_lines(UiStyle.BODY_FONT, Loc.t(u.description).replace("\n", " "), c.desc_px, w - 24.0, 3):
+		for line in UpgradeCards.wrap_lines(UiStyle.BODY_FONT, Loc.t(u.description).replace("\n", " "), c.desc_px, w - 24.0, desc_lines()):
 			add.call(Role.DESC, line, UiStyle.BODY_FONT, c.desc_px, UiStyle.PAPER, c.row_gap)
 	for v in vals:  # 값 이름은 작게, "지금 → 뒤"는 크게 금색
 		add.call(Role.LABEL, v["label"], UiStyle.BODY_FONT, c.value_label_px, UiStyle.PAPER, c.row_gap)
@@ -55,7 +65,7 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 			add.call(Role.VALUE, String(v["from"]), UiStyle.BODY_FONT, c.value_px, UiStyle.GOLD, c.row_gap)
 			add.call(Role.VALUE, "→ %s" % v["to"], UiStyle.BODY_FONT, c.value_px, UiStyle.GOLD, c.value_gap)
 	for hint in c.hints_of(u):  # 고르기 전 미리 보기 (12-08 카드 개편 '나')
-		for line in UpgradeCards.wrap_lines(UiStyle.BODY_FONT, hint, c.value_label_px, w - 20.0, 2):
+		for line in UpgradeCards.wrap_lines(UiStyle.BODY_FONT, hint, c.value_label_px, w - 20.0, hint_lines()):
 			add.call(Role.HINT, line, UiStyle.BODY_FONT, c.value_label_px, HINT_COLOR, c.row_gap)
 	var lv := c.level_text(u)
 	if lv != "":
