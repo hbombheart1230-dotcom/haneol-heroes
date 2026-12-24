@@ -61,6 +61,8 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		var side := float(a.sweep_side) if a.sweep_side != 0 else 1.0
 		return not ElementStrokeFx.cone(f.fx, h, e.global_position, -e.attack.aim_dir if a.angle_degrees >= 360.0 else e.attack.aim_dir,
 			a.radius, a.angle_degrees, side, 0).is_empty()
+	if h is FlowRibbonData:  # 손바닥이 둥근 자리를 쓸고 간 한 획 (오이당 앞발)
+		return BossElementFx.swipe(e, a, h)
 	var on_target := a.kind == EnemyAttackData.Kind.SLAM and not a.leap
 	return play(h, e.attack.target_point if on_target else e.global_position, a.radius, a.ring_inner, e) != null
 

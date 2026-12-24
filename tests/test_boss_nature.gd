@@ -220,10 +220,9 @@ func test_element_ramps_rows_and_colours() -> void:
 
 ## 오이당 앞발 (30): 풀 터짐 대신 손이 지나간 길 한 획. 획은 판정 원 안 (끝 귀퉁이만 10% 안), 침은 그대로.
 func test_oidang_paw_is_one_mud_stroke() -> void:
-	var e := _fx("oidang").element
-	assert_object(e.swipes.get("앞발 후려치기")).is_instanceof(FlowRibbonData)
-	assert_int(e.swipes.size()).is_equal(1)
-	var fx: FlowRibbonFx = FlowRibbonFx.cone(get_tree().root, e.swipes["앞발 후려치기"], Vector2.ZERO, Vector2.DOWN,
+	var hits := _fx("oidang").hits
+	assert_object(hits.get("앞발 후려치기")).is_instanceof(FlowRibbonData)
+	var fx: FlowRibbonFx = FlowRibbonFx.cone(get_tree().root, hits["앞발 후려치기"], Vector2.ZERO, Vector2.DOWN,
 		130.0 * BossElementFx.SWIPE_OUT, BossElementFx.SWIPE_DEG, 1.0)
 	var mid := Vector2.RIGHT * 130.0 * BossElementFx.SWIPE_BACK  # 판정 원 가운데 (겨눈 쪽 = 제 x축)
 	for i in 21:

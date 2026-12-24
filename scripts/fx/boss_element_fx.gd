@@ -94,8 +94,6 @@ static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		var way: Vector2 = land - (e.get_meta(LEAP_FROM, land) as Vector2)
 		LeapTrail.play(e.get_parent(), land - way.limit_length(300.0), land)
 		return IceSpikes.burst(e.get_parent(), land, d.radius * 0.95, way.normalized()) != null
-	if swipe(e, d, fx):
-		return true
 	if not on(fx) or f == null or f.fx == null or not fx.element_set().bursts.has(move_id(d)):
 		return false
 	var at := e.attack.target_point if d.kind == EnemyAttackData.Kind.SLAM and not EnemyAttackFx.lands_on_self(d) else e.global_position
@@ -103,20 +101,20 @@ static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	return FlowBurstFx.play(f.fx, fx.element_set().bursts[move_id(d)], at, aim if aim.length() > 1.0 else Vector2.DOWN, d.radius) != null
 
 
-## 둥근 자리를 후려친 길 (BossElementSet.swipes): 몸 쪽에서 볼 때 판정 원을 옆으로 가로지르는 휜 획. 손이 온 쪽(track.side_px)에서 반대쪽으로.
+## 둥근 자리를 후려친 길 (EnemyFxSet.hits에 FlowRibbonData, 30 오이당 앞발): 몸 쪽에서 볼 때 판정 원을 옆으로 가로지르는 휜 획. 손이 온 쪽(track.side_px)에서 반대쪽으로.
 const SWIPE_BACK := 1.2  # 휘두르는 축이 원 가운데에서 몸 쪽으로 물러난 만큼, 획 바깥 끝, 벌어진 각 (원 반지름의 몫, 도)
 const SWIPE_OUT := 2.0
 const SWIPE_DEG := 56.0
 
 
-static func swipe(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
+static func swipe(e: Enemy, d: EnemyAttackData, look: FlowRibbonData) -> bool:
 	var f := Feedback.instance
-	if fx == null or fx.element == null or f == null or f.fx == null or d.kind != EnemyAttackData.Kind.SLAM or not fx.element.swipes.has(move_id(d)):
+	if f == null or f.fx == null:
 		return false
 	var aim := e.attack.target_point - e.global_position
 	aim = aim.normalized() if aim.length() > 1.0 else Vector2.DOWN
 	var side := signf(d.track.side_px) if d.track and d.track.side_px != 0.0 else next_side(e)
-	return FlowRibbonFx.cone(f.fx, fx.element.swipes[move_id(d)], e.attack.target_point - aim * d.radius * SWIPE_BACK, aim, d.radius * SWIPE_OUT, SWIPE_DEG, side) != null
+	return FlowRibbonFx.cone(f.fx, look, e.attack.target_point - aim * d.radius * SWIPE_BACK, aim, d.radius * SWIPE_OUT, SWIPE_DEG, side) != null
 
 
 ## 덜어 내기 목록에서 찾는 이름 (move_name, 비었으면 resource_name).

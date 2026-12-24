@@ -22,7 +22,6 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_spray.png" id="t_dust"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/oidang.tres" id="frenzy_el"]
-[ext_resource type="Resource" path="res://data/vfx/flow/oidang_paw.tres" id="paw"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -140,10 +139,6 @@ glow = 0.0
 [resource]
 script = ExtResource("1_set")
 frenzy = ExtResource("frenzy_el")
-; 앞발 후려치기 (30): 침과 같은 풀 터짐 대신 손바닥이 지나간 길을 따라 진흙 한 획.
-swipes = {
-"앞발 후려치기": ExtResource("paw")
-}
 frenzy_ring = Color(0.66, 0.84, 0.34, 1)
 element = &"moss"
 pull = SubResource("Tongue")

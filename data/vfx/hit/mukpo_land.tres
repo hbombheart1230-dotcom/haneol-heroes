@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 묵포공 덩굴 숨기 착지 (30): 벌 도장 대신, 제 몸무게에 눌린 먹이 몸 밖으로 솟고 뜯긴 풀잎이 튀었다 떨어진다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/mukpo_ink_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+crown = true
+fingers = 10.0
+crumble = 0.2
+fly = 0.48
+trail = 0.13
+thick = 0.09
+from = 0.6
+reach = 1.35
+rise = 0.62
+life = 0.8
+shade_life = 0.5
+chips = true
+chip_long = 9.0
+chip_size = 0.07
+chip_from = 0.75
+chip_rise = 0.7
+chip_fly = 0.55
+chip_dark = Color(0.19, 0.29, 0.13, 1)
+chip_light = Color(0.52, 0.65, 0.33, 1)

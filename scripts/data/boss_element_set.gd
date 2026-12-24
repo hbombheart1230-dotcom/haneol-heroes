@@ -54,8 +54,6 @@ extends Resource
 @export_group("그래픽 터짐 (12-23)")
 ## 기술(move_name, 비었으면 resource_name) → FlowBurstData: 이 기술은 맞닿음 그림·원소 획·바닥 자국 대신 엔진이 그리는 터짐만.
 @export var bursts: Dictionary = {}
-## 둥근 자리를 치는 휘두름(손바닥·발)의 기술 이름 → FlowRibbonData: 터짐 그림 대신 손이 지나간 길을 따라 휜 획 하나 (30, 오이당 앞발). 이 원소를 빌리는 정예·중장에는 안 쓴다.
-@export var swipes: Dictionary = {}
 ## 이 도약 기술은 지나온 길 한 획(LeapTrail)과 내려찍은 자리의 얼음 송곳(IceSpikes)만 (12-23 이만주, 바위 화환 그림 대신).
 @export var spike_leaps: PackedStringArray = PackedStringArray()
 @export_group("덜어 내기 (12-23 사용자 '허접한 건 과감히 잘라')")
