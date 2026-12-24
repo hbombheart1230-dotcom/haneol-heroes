@@ -65,6 +65,7 @@ func _may_heal(p: Player) -> bool:
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
+	CritterPile.slam(ctx, beats)  # 벌레 갈래: 쌓인 벌레가 문턱을 넘었으면 큰 나비 한 방 (아니면 지금 그대로)
 	var hits := 0
 	if beats <= 1:
 		for en in ctx.enemies_in_radius(center, radius):

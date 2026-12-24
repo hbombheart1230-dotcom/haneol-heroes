@@ -21,32 +21,10 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/arrow_ring.png" id="n_arrows"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/wall.png" id="n_wall"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/burst.png" id="n_burst"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/aura.png" id="n_aura"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/crescent.png" id="n_cres"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oshiwake/iron/cut.png" id="n_cut"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/oshiwake.tres" id="frenzy_el"]
-
-[sub_resource type="Resource" id="Gather"]
-script = ExtResource("2_stroke")
-body_tex = ExtResource("t_iron")
-width_px = 90
-radius_k = 0.5
-tint = Color(1, 1, 1, 0.95)
-draw_on = 0.24
-ring_span = Vector2(1.0, 0.15)
-vary = 0.3
-tail_w = 0.5
-tip_w = 0.3
-grow = 1.0
-hold = 0.04
-dry = 0.16
-thin_to = 0.6
-echo_width_k = 0.9
-straighten = 0.6
-strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
-echo_delay = 0.07
-dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
@@ -56,8 +34,8 @@ radius_k = 0.92
 tint = Color(1, 1, 1, 0.95)
 draw_on = 0.24
 sweep_k = 0.95
-tail_w = 0.5
-tip_w = 0.3
+tail_w = 0.12
+tip_w = 0.05
 grow = 1.2
 hold = 0.28
 dry = 0.4
@@ -73,63 +51,6 @@ dust_life = Vector2(0.35, 0.6)
 dust_tint = Color(1, 1, 1, 0.9)
 dust_by_tier = PackedInt32Array(3, 3, 5, 5, 7)
 width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.2)
-
-[sub_resource type="Resource" id="Ring"]
-script = ExtResource("2_stroke")
-body_tex = ExtResource("t_iron")
-width_px = 80
-radius_k = 0.7
-tint = Color(1, 1, 1, 0.95)
-draw_on = 0.24
-ring_span = Vector2(0.78, 0.92)
-straighten = 0.5
-sweep_k = 1.1
-vary = 0.25
-tail_w = 0.5
-tip_w = 0.35
-grow = 1.15
-hold = 0.2
-dry = 0.35
-thin_to = 0.8
-echo_width_k = 0.9
-strokes_by_tier = PackedInt32Array(3, 3, 3, 3, 4)
-echo_delay = 0.07
-dust_tex = ExtResource("t_spark")
-dust_size = Vector2(40, 12)
-dust_speed = Vector2(50, 130)
-dust_life = Vector2(0.35, 0.6)
-dust_tint = Color(1, 1, 1, 0.9)
-dust_by_tier = PackedInt32Array(4, 4, 6, 6, 8)
-
-[sub_resource type="Resource" id="Slam"]
-script = ExtResource("2_stroke")
-body_tex = ExtResource("t_iron")
-width_px = 74
-radius_k = 0.7
-tint = Color(1, 1, 1, 0.95)
-draw_on = 0.24
-ring_span = Vector2(0.25, 0.85)
-sweep_k = 1.0
-vary = 0.25
-tail_w = 0.45
-tip_w = 0.3
-grow = 1.15
-hold = 0.3
-dry = 0.4
-travel = 0.3
-travel_time = 0.2
-travel_tail = 0.5
-thin_to = 0.7
-echo_width_k = 0.9
-straighten = 0.8
-strokes_by_tier = PackedInt32Array(3, 3, 4, 4, 5)
-echo_delay = 0.07
-dust_tex = ExtResource("t_spark")
-dust_size = Vector2(40, 12)
-dust_speed = Vector2(50, 130)
-dust_life = Vector2(0.35, 0.6)
-dust_tint = Color(1, 1, 1, 0.9)
-dust_by_tier = PackedInt32Array(3, 3, 5, 5, 7)
 
 [sub_resource type="Resource" id="G_sweep"]
 script = ExtResource("3_vfx")
@@ -185,12 +106,6 @@ decal = ExtResource("n_burst")
 paint_sweep = 0.5
 paint_from = -0.4
 
-[sub_resource type="Resource" id="N_aura"]
-script = ExtResource("3_vfx")
-decal = ExtResource("n_aura")
-paint_sweep = 1.0
-paint_from = 0.0
-
 [sub_resource type="Resource" id="N_cres"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_cres")
@@ -220,18 +135,16 @@ frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.8, 0.83, 0.87, 1)
 element = &"iron"
 keep_art = true
+; 12-24 사용자 27 폰 화면 (오시와케 둘레에 톱니로 잘린 잿빛 띠 셋): 모든 예고마다 몸 둘레로 감기던 예고 기운(gather)이었다. 무슨 뜻인지 안 읽히고 영웅 몸을 덮어 뺐다.
+; 물결·털기·방패벽이 칠 때 같은 띠를 둥글게 서넛 찍던 ring·slam도 뺌 (장부: 같은 조각을 둥글게 찍지 않음) — 칠 때는 제 그림(징 물결·땅 터짐·방패벽)만.
+; 남은 cone은 이 원소를 빌리는 중장·정예의 베기만 쓰고, 끝을 붓처럼 가늘게 (비스듬히 잘린 칼끝이 휘면서 톱니로 보였다).
 cone = SubResource("Cone")
-ring = SubResource("Ring")
-slam = SubResource("Slam")
-gather = SubResource("Gather")
 ; 12-23 덩어리 손질 (칼 베기·밀어내기·징 울림 물결, 갈다합 도끼와 같게): 옆 칸 칼깃(fan_fill)과 쇠 획을 빼고 그림 한 장만, 영웅 뒤에. 판정 밖은 옅게, 친 뒤 자국 없음.
 trim = SubResource("Trim")
-gather_r = Vector2(130, 40)
 art_own_colour = true
 ; 도넛(둘째 물결 310~480) 가운데엔 바닥 자국 안 깖 (12-22)
 donut_clear = true
 art_swap = {
-"res://assets/vfx/enemy/oshiwake_fx.png@0,0": SubResource("N_aura"),
 "res://assets/vfx/enemy/oshiwake_fx.png@512,0": SubResource("N_burst"),
 "res://assets/vfx/enemy/oshiwake_fx.png@0,512": SubResource("N_cres"),
 ExtResource("o_cut"): SubResource("N_cut"),

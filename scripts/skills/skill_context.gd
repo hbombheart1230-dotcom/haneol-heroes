@@ -23,8 +23,7 @@ var aim_dir: Vector2 = Vector2.ZERO
 var aim_steered: bool = false
 ## 끈 세기 0~1 (ChargeAim.power): 거리를 고르는 기술(세종 성좌진)이 끝점 거리로.
 var aim_power: float = 1.0
-## 손가락으로 끌어 거리까지 골랐는지 (SkillFlow 모으기만). 부르기(HomeSummonCast)는 방향만 잡아 aim_steered는 켜도 이건 끈다
-## — 켜 두면 성좌진이 끈 세기 1(820px)로 화면 끝까지 뻗어 우두머리 위로 몰렸다 (부르기 18.8%, 14.1 e870a96f부터).
+## 손가락으로 끌어 거리까지 골랐는지 (SkillFlow 모으기만).
 var aim_reach_chosen: bool = false
 var _thud_done: bool = false
 ## 계속 치는 기술의 첫 닿음 진동을 냈는지 (first_tick_buzz; _thud_done과 따로 → 마지막 닿음 hit()의 퍽·진동이 남는다).
@@ -38,7 +37,7 @@ var _vfx_hit_done: Dictionary = {}
 var rout: FormationRout
 ## 기술 무력화 종류 (BossSkillBreak.Kind, SkillFlow.cast_def가 칸·다 모음으로 넣음): 맞는 우두머리 게이지 배율. 0이면 기술 밖.
 var break_kind: int = 0
-## 같이 싸우는 영웅 부르기(HomeSummonCast)의 기술: 틀 우두머리 갑옷 없이 (BossFrame.SUMMON).
+## 사임당 알에서 깬 벌레 (BranchRuleEgg)의 물기: 틀 우두머리 갑옷 없이 (BossFrame.SUMMON). 함께 싸우기로 불려 온 영웅은 쓰지 않는다 (12-24).
 var summon: bool = false
 ## 기술이 나가는 자리를 고정 (칼바람: 영웅이 떠나고 그림자가 시전 자리에서 이어 벨 때). INF = 영웅 자리.
 var origin := Vector2.INF
@@ -109,7 +108,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	dmg = DamageMark.adjust(en, dmg)  # 해시계 표 같은 '받는 피해 늘림' (12-23)
 	BossSkillBreak.mark(en, break_kind)  # 틀 우두머리: 기술 종류별 무력화 몫
 	if summon:
-		BossFrame.summon_begin(en)  # 부르기: 갑옷 없이 제 몫, 그로기 상한 안에서
+		BossFrame.summon_begin(en)  # 깬 벌레: 갑옷 없이 제 몫, 그로기 상한 안에서
 		dmg = BossFrame.summon_clamp(en, dmg)
 	var prev_from := HeroRally.from
 	HeroRally.from = player  # 되찾기: 영웅이 준 피해만 센다 (안에서 다른 피해가 나도 앞 값으로 되돌림)
@@ -297,7 +296,7 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 	p.by = player  # 되찾기에 센다 (근접과 같게)
 	configure.call(p)
 	if summon:
-		p.set_meta(BossFrame.SUMMON, true)  # 부르기 탄도 갑옷 없이 (Projectile이 맞을 때)
+		p.set_meta(BossFrame.SUMMON, true)  # 탄도 갑옷 없이 (Projectile이 맞을 때)
 	if break_kind != 0:
 		p.set_meta(BossSkillBreak.KIND, break_kind)  # 기술 탄도 기술 무력화 (Projectile이 맞을 때 적에 붙임)
 	if skill and skill.element != &"":

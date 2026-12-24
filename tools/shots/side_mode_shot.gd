@@ -51,17 +51,13 @@ func _ui(dir: String) -> void:
 	await process_frame
 	sel.open(yi, CampaignProgress.new(real, {}), all)
 	await _shot(dir.path_join("side_1_stage_list.png"))
-	sel.press(StageSelectSide.WHAT)
-	await _shot(dir.path_join("side_2_panel_first_time.png"))
 	RunRecords.recording = true
 	SideRecords.submit(SideMode.data(SideMode.ENDLESS), yi.id, {"t": 343.8, "k": 931, "r": 5})
-	StageSelectSide.panel(sel).open(yi)
-	await _shot(dir.path_join("side_3_panel_with_record.png"))
-	SideMode.data(SideMode.HUNT).ready = true  # 적장 사냥이 준비됐을 때의 모습 (지금 판에는 안 보인다)
-	StageSelectSide.panel(sel).hide()
+	sel.queue_redraw()
+	await _shot(dir.path_join("side_3_list_with_record.png"))
+	SideMode.data(SideMode.HUNT).ready = true
+	sel.queue_redraw()
 	await _shot(dir.path_join("side_4_stage_list_two_modes.png"))
-	StageSelectSide.panel(sel).open(yi)
-	await _shot(dir.path_join("side_5_panel_two_modes.png"))
 	SideMode.data(SideMode.HUNT).ready = false
 	sel.free()
 	var hud := Hud.new()
@@ -214,16 +210,10 @@ func _enter(dir: String, i: int) -> void:
 	var out := PackedStringArray(["list_open %s modes %s" % [sel != null and sel.visible, ",".join(SideMode.shown().map(func(d: SideModeData) -> String: return String(d.id)))]])
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(dir.path_join("enter_1_list.png"))
-	sel.press(StageSelectSide.WHAT)
-	for k in 20:
-		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(dir.path_join("enter_2_panel.png"))
-	var panel := StageSelectSide.panel(sel)
-	var d: SideModeData = panel.modes[i] if panel and i < panel.modes.size() else null
+	var d: SideModeData = SideMode.shown()[i] if i < SideMode.shown().size() else null
 	out.append("pick %d %s locked %s" % [i, d.id if d else &"?", SideMode.locked(d.id) if d else false])
 	if d:
-		panel.pick(i)
+		StageSelectSide.pick(sel, d.id)  # 고르는 창 없이 바로 시작
 	for k in 420:
 		await process_frame
 		main = current_scene if current_scene else main

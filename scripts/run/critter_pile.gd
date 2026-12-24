@@ -1,0 +1,175 @@
+class_name CritterPile
+extends RefCounted
+## 사임당 벌레 갈래 '모아 터뜨리기' (12-24 메인·사용자: 벌레 = 적장 한 방): 풀벌레가 흩어지지 않고 가장 센 적 하나에 달라붙어 (쌓임),
+## 매화(반격)를 내면 쌓인 것이 한꺼번에 날아올라 큰 나비 하나로 그 적에게 내리꽂힌다 (한 번, 큰 숫자 하나, 모은 수만큼 셈).
+## 쌓임이 문턱(pile_need) 아래면 매화는 지금 그대로. 매화를 안 쓰면 지금보다 세지면 안 되므로 붙은 벌레의 물기는 focus_bite_k로 약하다.
+## 판정·값 = BranchRuleEgg (자료), 그림 = 아래 세 자리 (비어 있으면 매화 꽃잎 터짐을 크게). 그림 쪽이 채움:
+##   on_stack.call(en: Enemy, n: int)                        STACK_EVERY틱마다 가장 많이 쌓인 적과 그 수 (문턱 표식: n >= pile_need). 벌레가 없으면 안 부르고, en이 null일 수 있다
+##   on_launch.call(ctx, en: Enemy, n: int, from: Array, secs: float)  날아오르는 순간 (from = 쌓인 벌레 자리들, secs초 뒤 on_slam)
+##   on_slam.call(ctx, en: Enemy, n: int, damage: int)       큰 나비가 내리꽂히는 순간 (크기 = n)
+##   on_boost.call(en: Enemy, secs: float)                   터진 뒤 secs초 동안 그 적에 붙는 벌레가 제 물기로 문다 (한눈에: 적 몸이 달아오름)
+
+static var on_stack: Callable  # 문턱 표식 (머리 위 표식 HeadMark가 채움, 28)
+const STACK_EVERY := 6  ## 쌓임을 세어 알리는 간격 (물리 틱)
+static var _stack_at: int = -1000
+static var on_launch: Callable = SaButterflyFx.launch  # 큰 나비 (28)
+static var on_slam: Callable = SaButterflyFx.slam
+static var on_boost: Callable
+const BOOST := &"pile_boost"
+
+
+## 이 영웅의 풀벌레 중 en에 붙어 있는(닿는 거리) 것들.
+static func on_body(tree: SceneTree, player: Node2D, en: Enemy) -> Array[SummonCritter]:
+	var out: Array[SummonCritter] = []
+	if tree == null or en == null or not is_instance_valid(en):
+		return out
+	for n in tree.get_nodes_in_group(CritterSkill.GROUP):
+		var c := n as SummonCritter
+		if c == null or c.owner_node != player or c.is_queued_for_deletion() or c.target != en:
+			continue
+		if en.global_position.distance_to(c.global_position) <= c.touch_radius + en.body_radius + 12.0:
+			out.append(c)
+	return out
+
+
+## 쌓임이 가장 많은 적 (없으면 null).
+static func fullest(tree: SceneTree, player: Node2D) -> Enemy:
+	var by: Dictionary = {}
+	for n in tree.get_nodes_in_group(CritterSkill.GROUP):
+		var c := n as SummonCritter
+		if c != null and c.owner_node == player and not c.is_queued_for_deletion() and is_instance_valid(c.target):
+			by[c.target] = int(by.get(c.target, 0)) + 1
+	var best: Enemy = null
+	var best_n := 0
+	for en: Enemy in by:
+		var k := on_body(tree, player, en).size()
+		if k > best_n:
+			best_n = k
+			best = en
+	return best
+
+
+## 쌓임 수 알림 (붙은 벌레가 부름, STACK_EVERY틱마다 한 번만 센다): 가장 많이 쌓인 적과 그 수를 on_stack에. 규칙이 없으면 아무것도 안 함.
+static func note_stack(player: Node2D) -> void:
+	var now := Engine.get_physics_frames()
+	if absi(now - _stack_at) < STACK_EVERY or not on_stack.is_valid() or rule() == null or player == null or not player.is_inside_tree():
+		return
+	_stack_at = now
+	var tree := player.get_tree()
+	var en := fullest(tree, player)
+	on_stack.call(en, on_body(tree, player, en).size() if en else 0)
+
+
+## 쌓임 순위: 대장 3 > 중장(boss_feel) 2 > 정예 1 > 졸병 0 (벌레가 이 순서로 한 적에 몰린다).
+static func rank(en: Enemy) -> int:
+	if en == null or en.data == null:
+		return 0
+	if en.data.is_boss:
+		return 3
+	if en.data.boss_feel != null or en.data.super_armor:
+		return 2
+	return 1 if en.data.is_elite else 0
+
+
+## 갈래 규칙이 켜졌나 (없으면 null).
+static func rule() -> BranchRuleEgg:
+	if not UpgradeFormsData.get_default().rules_on:
+		return null
+	for s in SynergyState.active:
+		if s.effect is BranchRuleEgg:
+			return s.effect as BranchRuleEgg
+	return null
+
+
+## 붙은 벌레의 물기 배율: 모으는 쪽이라 (매화 없이는 지금보다 세지면 안 됨) 센 적에게는 약하다. 규칙 없으면 1.
+static func bite_k(t: Enemy) -> float:
+	var r := rule()
+	if r == null or not r.focus or rank(t) < 2:
+		return 1.0
+	return r.boost_bite_k if t.has_meta(BOOST) else r.focus_bite_k
+
+
+## 쌓인 적이 휘청(경직)이면 매화 창을 잠깐 연다 (12-24: 피하지 않아도 그 틈에 큰 나비를 낼 수 있게). 쌓임이 문턱 아래거나 규칙이 없으면 아무것도 안 함. 반환: 열었나 (시험).
+static func open_on_stagger(player: Node, en: Enemy) -> bool:
+	var r := rule()
+	if r == null or player == null or en == null or not is_instance_valid(en) or en.reaction == null or not en.reaction.is_staggered() or rank(en) < 2:
+		return false
+	var caster := player.get_node_or_null("SkillCaster") as SkillCaster
+	if caster == null or caster.is_counter_open() or on_body(player.get_tree(), player, en).size() < r.pile_need:
+		return false
+	caster.open_counter(r.stagger_open)
+	return true
+
+
+## 한 방 상한 (순수, 시험용): 그 적의 실제 최대 체력 × 대장 cap_boss / 그 밖 cap_mid.
+static func cap_of(r: BranchRuleEgg, max_hp: int, boss: bool) -> int:
+	return maxi(roundi(float(max_hp) * (r.cap_boss if boss else r.cap_mid)), 1)
+
+
+## 한 방 피해 (순수, 시험용): 모은 수(상한 pile_cap) × 한 입 피해 × slam_k. 문턱 아래면 0.
+static func slam_damage(r: BranchRuleEgg, n: int, per_bite: float) -> int:
+	if r == null or n < r.pile_need:
+		return 0
+	return roundi(float(mini(n, r.pile_cap)) * per_bite * r.slam_k)
+
+
+## 매화를 낼 때: 문턱을 넘은 쌓임이 있으면 터뜨린다. 반환: 준 피해 (0 = 터지지 않음, 매화는 지금 그대로).
+static func slam(ctx: SkillContext, beats: int = 0) -> int:
+	var r := rule()
+	if r == null or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return 0
+	var tree := ctx.player.get_tree()
+	var en := fullest(tree, ctx.player)
+	if en == null:
+		return 0
+	var pile := on_body(tree, ctx.player, en)
+	var per := 0.0
+	for c in pile:
+		per += float(c.damage) * c.bite_scale
+	per = per / maxf(float(pile.size()), 1.0)
+	var dmg := slam_damage(r, pile.size(), per)
+	if dmg <= 0:
+		return 0
+	var cap := cap_of(r, en.health.max, rank(en) >= 3)
+	dmg = mini(dmg, cap)
+	var from: Array = []
+	var n := mini(pile.size(), r.pile_cap)
+	for i in n:
+		from.append(pile[i].global_position)
+		pile[i].queue_free()
+	if on_launch.is_valid():
+		on_launch.call(ctx, en, n, from, r.slam_delay)
+	var land := func() -> void:  # 큰 나비가 내리꽂는 순간 (날아오른 slam_delay 뒤). 그사이 적이 쓰러졌으면 피해도 on_slam도 없다.
+		if not is_instance_valid(en) or not en.health.is_alive():
+			return
+		_land(ctx, r, en, n, dmg, cap, beats)
+	if r.slam_delay > 0.0:
+		TickDelay.after(ctx.player, r.slam_delay, land)
+	else:
+		land.call()
+	return dmg
+
+
+static func _land(ctx: SkillContext, r: BranchRuleEgg, en: Enemy, n: int, dmg: int, cap: int, beats: int) -> void:
+	_butterfly(ctx, en, n, dmg)
+	ctx.hit(en, dmg)
+	if r.boost_time > 0.0:  # 터진 뒤 잠깐 그 적에 붙는 벌레는 제 물기로
+		en.set_meta(BOOST, true)
+		if on_boost.is_valid():
+			on_boost.call(en, r.boost_time)
+		TickDelay.after(ctx.player, r.boost_time, func() -> void:
+			if is_instance_valid(en):
+				en.remove_meta(BOOST))
+	if r.second_beats > 0 and beats >= r.second_beats:  # 거듭 꽃잎: 큰 나비 한 번 더 (절반)
+		var again := mini(maxi(roundi(dmg * r.second_share), 1), cap - dmg)  # 합쳐 상한 안
+		TickDelay.after(ctx.player, r.second_delay, func() -> void:
+			if again > 0 and is_instance_valid(en) and en.health.is_alive():
+				_butterfly(ctx, en, n, again)
+				ctx.hit(en, again))
+
+
+static func _butterfly(ctx: SkillContext, en: Enemy, n: int, damage: int) -> void:
+	if on_slam.is_valid():
+		on_slam.call(ctx, en, n, damage)
+	else:  # 그림 자리가 비어 있으면: 쌓인 수만큼 큰 매화 꽃잎 터짐
+		ctx.impact(en.global_position, Vector2.ZERO, 70.0 + 10.0 * n, 90.0 + 10.0 * n)

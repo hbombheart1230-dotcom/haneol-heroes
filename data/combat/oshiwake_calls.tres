@@ -18,3 +18,4 @@ entrance_mid_slot = 0
 frenzy_mid_slot = 1
 melee_mix = ExtResource("3_shield")
 melee_mix_every = 4
+fall_back_time = 2.5

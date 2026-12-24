@@ -45,7 +45,7 @@ static func _bands(tree: SceneTree) -> Array:
 			continue
 		var a := e.attack
 		var dir := a.aim_dir
-		out.append({"id": e.get_instance_id(), "a": a.aim_origin - dir * a.data.width * 0.5,
+		out.append({"id": e.get_instance_id(), "a": a.aim_origin - dir * a.data.back_px(),
 			"b": a.aim_origin + dir * a.data.length, "half": a.data.width * 0.5, "left": a.windup_left()})
 	return out
 
