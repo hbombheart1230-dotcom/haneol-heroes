@@ -276,10 +276,10 @@ static func say(e: Enemy, b: BossDebuffData, secs: float) -> void:
 			return
 		var run := of(e)
 		var ref: WeakRef = weakref(e)
-		e.get_tree().create_timer(b.word_delay, false).timeout.connect(func() -> void:  # 그 사이 풀렸으면 안 뜬다
+		e.get_tree().create_timer(b.word_delay, false).timeout.connect(func() -> void:  # 그 사이 풀렸으면 안 뜬다. 늦게 떠도 읽을 만큼은 (0.7초)
 			var o := ref.get_ref() as Enemy
 			if o and run != null and of(o) == run:
-				BigBeatCueView.stagger(o, b.word, maxf(secs, 0.8) - b.word_delay, b.word_px, b.word_y))
+				BigBeatCueView.stagger(o, b.word, maxf(maxf(secs, 0.8) - b.word_delay, 0.7), b.word_px, b.word_y))
 
 
 ## 지금 걸린 것의 안내 정도 (화살촉을 그리는 쪽이 읽는다). 모르면 다 보인다.

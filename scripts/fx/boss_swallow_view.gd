@@ -23,6 +23,7 @@ var phase := Phase.WAIT
 var _t := 0.0
 var _gulp := 0.16
 var _kick := 1.0
+var _early := false  # 말려 드는 동안 두드렸다: 배에 들어간 순간 보인다
 var _dir := Vector2.DOWN
 var _far := Vector2.ZERO
 var _serial := 0
@@ -70,6 +71,7 @@ func miss(at: Vector2) -> void:
 ## 두드렸다.
 func kick() -> void:
 	_kick = 0.0
+	_early = phase == Phase.GULP
 
 
 func spit(to: Vector2) -> void:
@@ -123,6 +125,8 @@ func _process(delta: float) -> void:
 		_carry(clampf(_t / _gulp, 0.0, 1.0), mouth_now(e))
 	if phase == Phase.GULP and _t >= _gulp:
 		_go(Phase.IN)
+		if _early:
+			_kick = 0.0
 	if phase == Phase.IN:
 		_tumble()
 	_lash(e, delta)

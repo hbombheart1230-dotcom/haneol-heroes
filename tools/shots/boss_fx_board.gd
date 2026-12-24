@@ -119,6 +119,8 @@ func _run() -> void:
 			print("SKIP ", m[0])
 			continue
 		var old := "" if free_clock else hidden_art(m[1], d.attack_fx)
+		if not free_clock and d.boss_feel and d.boss_feel.big_beat and m[1] == d.boss_feel.big_beat.attack:
+			old += " BossPilsalSky"  # 필살의 하늘·답 그림
 		if old != "":
 			print("BOSSFX_OLD_PICTURE %s %s: 시계를 묶으면 옛 그림이 나온다. HH_BOARD_FREE=1로 다시" % [m[0], old])
 			refused += 1
@@ -208,8 +210,12 @@ func _run() -> void:
 
 
 ## 시계를 묶으면 안 그려지는 이 기술의 그림 이름 (없으면 빈 글, 시험 test_shot_board_guard).
-static func hidden_art(a: EnemyAttackData, fx: EnemyFxSet) -> String:
+static func hidden_art(a: EnemyAttackData, fx: EnemyFxSet, deep: int = 0) -> String:
 	var out := PackedStringArray()
+	if a.follow_up and deep < 8:  # 이어치기까지 찍힌다
+		var next := hidden_art(a.follow_up, fx, deep + 1)
+		if next != "":
+			out.append(next)
 	if a.debuff:
 		out.append("BossDebuff")
 	if a.marks:

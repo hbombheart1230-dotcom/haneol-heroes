@@ -74,3 +74,54 @@ func test_tip_arrives_when_the_blow_lands() -> void:
 
 func test_tongue_is_warmed() -> void:
 	assert_array(FxWarmup.collect([FROG])["flow"]).contains([FrogTongue.SHADER])
+
+
+func _pose(p: Player) -> Array:
+	var v := p.get_node("PlayerView") as Node2D
+	return [v.position, v.scale, v.modulate, v.z_index, v.rotation]
+
+
+## 붙잡힌 영웅의 그림은 뱉을 때도, 대장이나 판이 사라질 때도 처음 그대로 돌아온다.
+func test_hero_picture_always_comes_back() -> void:
+	if rig.player.get_node_or_null("PlayerView") == null:
+		var stand := Node2D.new()
+		stand.name = "PlayerView"
+		rig.player.add_child(stand)
+	var was := _pose(rig.player)
+	for how: String in ["spit", "free"]:
+		var b := rig.boss(FROG)
+		b.set_process(false)
+		b.attack.data = _tongue_move()
+		var v := BossSwallowView.make(b)
+		v.set_process(false)
+		v.gulp(rig.player, 0.25)
+		for i in 8:
+			v._process(DT)
+		assert_array(_pose(rig.player)).is_not_equal(was)
+		if how == "spit":
+			v.spit(Vector2.DOWN)
+		v.free()
+		assert_array(_pose(rig.player)).is_equal(was)
+
+
+## 예고가 끊기면 나가던 혀도 없어지고, 늦게 치기는 그 한 박자까지 기다린다.
+func test_tongue_follows_the_windup() -> void:
+	var b := rig.boss(FROG)
+	b.set_process(false)
+	b.attack.data = _tongue_move()
+	b.attack.state = EnemyAttack.State.WINDUP
+	b.attack.aim_dir = Vector2.DOWN
+	b.attack._holding = false
+	b.attack._chain_hit = false
+	b.attack.late_hold = 0.3
+	b.attack._timer = 0.02
+	var v := BossSwallowView.make(b)
+	v.set_process(false)
+	v._process(0.06)
+	assert_bool(v._tongue.visible).is_false()
+	b.attack.late_hold = 0.0
+	v._process(DT)
+	assert_bool(v._tongue.visible).is_true()
+	b.attack.state = EnemyAttack.State.READY
+	v._process(DT)
+	assert_bool(v.is_queued_for_deletion()).is_true()

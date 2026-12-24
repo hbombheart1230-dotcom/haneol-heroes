@@ -25,6 +25,7 @@ var _stuck := -1.0  # 붙은 뒤 초 (음수 = 아직)
 var _spot := Vector2.ZERO  # 붙은 바닥 자리
 var _strands: Array = []  # [바닥 자리, 끝의 어느 쪽 (-1~1), 끊긴 뒤 초 (음수 = 이어짐)]
 var _drops: Array = []  # [자리, 빠르기, 크기]
+var _damp := 0.82
 var _hook := 1.0  # 끝이 말리는 쪽
 var _bulge := 0.0  # 살 덩이가 지나는 자리 (0 뿌리 → 1 끝)
 var _pts := PackedVector2Array()
@@ -47,7 +48,7 @@ func shoot(from: Vector2, toward: Vector2) -> void:
 	tip = from
 	visible = true
 	_rope.gravity = Vector2(0, 260.0)
-	_rope.damping = 0.82
+	_damp = 0.82
 	_rope.iterations = 12
 	_rope.pin_tail = true
 	_rope.reset(from, from + (toward - from).normalized() * 12.0, N)
@@ -60,7 +61,7 @@ func shoot(from: Vector2, toward: Vector2) -> void:
 ## 끝이 붙었다: 바닥 자리 ground에 실이 남는다.
 func stick(ground: Vector2) -> void:
 	_stuck = 0.0
-	_rope.damping = 0.6  # 당길 때 몸이 밖으로 크게 말리지 않게
+	_damp = 0.6  # 당길 때 몸이 밖으로 크게 말리지 않게
 	_spot = ground
 	for i in SNAP.size():
 		var u := (i / float(SNAP.size() - 1)) * 2.0 - 1.0
@@ -83,6 +84,7 @@ func step(delta: float, from: Vector2, to: Vector2, bulge: float) -> void:
 	if _stuck >= 0.0:
 		_stuck += delta
 	_rope.set_length(from.distance_to(to) * 1.02)
+	_rope.damping = pow(_damp, delta * 60.0)  # 120Hz 화면에서도 같은 휨
 	_rope.step(clampf(delta, 0.001, 0.034), from, to)
 	for i in _strands.size():
 		var s: Array = _strands[i]
