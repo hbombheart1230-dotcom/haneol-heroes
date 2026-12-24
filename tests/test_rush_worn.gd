@@ -160,6 +160,7 @@ func test_result_path_button_is_clear_and_the_chosen_way_is_worn() -> void:
 	assert_bool(pr.intersects(ResultDrawer.list_rect(view))).is_false()
 	assert_bool(Rect2(Vector2.ZERO, view).encloses(pr)).is_true()
 	BossRush.armed = true
+	HitRecordLog.force = true  # 시험판 켜짐 (BossRush.on)
 	var k := HEROES[0]
 	var m := _stub(k)
 	var hud: Hud = auto_free(Hud.new())
@@ -183,3 +184,4 @@ func test_result_path_button_is_clear_and_the_chosen_way_is_worn() -> void:
 		var m2 := _stub(k)
 		BossRush.dress(m2, _row(k), RushPath.way_for(m2.build.hero))
 		assert_str(String(BranchLock.locked(m2.build.hero.upgrade_pool, m2.progress.stacks))).is_equal(String(br.id))
+	HitRecordLog.force = false
