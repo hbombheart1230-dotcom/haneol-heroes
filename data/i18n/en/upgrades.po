@@ -996,8 +996,8 @@ msgid "해시계 · 거듭 쓸기"
 msgstr "Sundial · Second Sweep"
 
 #: data/upgrades/sejong.tres
-msgid "바늘이 한 바퀴 더 돌며\n모두 다시 친다"
-msgstr "The hand sweeps once more,\nstriking everyone again"
+msgid "바늘이 한 바퀴 더 돌며\n작게 또 친다"
+msgstr "The hand sweeps once more,\nwith smaller hits"
 
 msgid "한 방"
 msgstr "Big Hit"

@@ -13,8 +13,10 @@ extends SkillDef
 ## 바늘이 도는 바퀴 수 (4단계 '하나 더', 사용자 2026-12-07 — SkillDef.top_plus_props): 바퀴마다 같은 적을 한 번씩,
 ## 총 피해는 그대로 나눔 (남는 몫은 마지막 바퀴). 뒤 바퀴는 발동 순간의 피해 배율을 지킨다 (반격 배율이 도중에 풀려도).
 @export var sweeps: int = 1
-## 많이 패 "거듭 쓸기" (패 v4): 바늘이 이 수만큼 더 돈다. sweeps와 달리 피해를 나누지 않는다 — 더 도는 바퀴도 앞 바퀴와 같은 피해.
+## 많이 패 "거듭 쓸기" (패 v4): 바늘이 이 수만큼 더 돈다. 더 도는 바퀴는 damage의 more_frac만큼 작게 치고, 숫자도 more_number배로 작게 뜬다 (메인 12-24: 3장 = 2.2배).
 @export var more_sweeps: int = 0
+@export var more_frac: float = 0.4
+@export var more_number: float = 0.75
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
@@ -90,20 +92,25 @@ func _striker(ctx: SkillContext, targets: Array[Enemy]) -> Callable:
 	var turns := maxi(sweeps, 1) + more_sweeps
 	if turns == 1:
 		return func(en: Enemy) -> bool: return ctx.hit(en, damage)
+	var base := maxi(sweeps, 1)
 	var seen := {}
 	var mults := {}
 	for en in targets:
 		mults[en.get_instance_id()] = en._damage_mult
-	var total := roundi(damage * float(turns) / maxi(sweeps, 1))
 	return func(en: Enemy) -> bool:
 		var id := en.get_instance_id()
 		var k := int(seen.get(id, 0))
 		seen[id] = k + 1
-		var dmg := turn_damage(total, turns, k)
+		var dmg := turn_damage(damage, base, k) if k < base else maxi(roundi(damage * more_frac), 1)
 		var m0 := float(mults.get(id, en._damage_mult))
 		if k > 0 and m0 > 0.0 and en._damage_mult > 0.0:  # 발동 때 무적(배율 0)이었으면 지금 배율 그대로
 			dmg = roundi(dmg * m0 / en._damage_mult)
-		return ctx.hit(en, dmg)
+		if k < base or ctx.fx == null:
+			return ctx.hit(en, dmg)
+		ctx.fx.number_scale = more_number
+		var ok := ctx.hit(en, dmg)
+		ctx.fx.number_scale = 1.0
+		return ok
 
 
 ## k번째 바퀴(0부터)의 몫: 총 피해를 바퀴 수로 나누고 남는 몫은 마지막 바퀴에 (순수 계산, 시험).

@@ -180,12 +180,12 @@ func test_forms_do_what_the_text_says() -> void:
 	assert_float((_skill(&"counter", [&"major_stopped"]) as SundialSkill).freeze_time).is_equal_approx(0.8, 0.001)
 
 
-## 한 바퀴 더 = 정확히 앞 바퀴만큼 더 (4단계에서 바퀴를 나눠도).
-func test_second_sweep_deals_a_full_turn() -> void:
+## 거듭 쓸기: 더 도는 바퀴마다 앞 바퀴의 40%, 3장 = 2.2배 (메인 12-24).
+func test_more_sweeps_hit_smaller() -> void:
 	var near := [Vector2(80, 0)]
 	var one := _sum(_lost(&"counter", [], near))
-	assert_int(_sum(_lost(&"counter", [&"sundial_again"], near))).is_equal(one * 2)
-	assert_int(_sum(_lost(&"counter", [&"sundial_again", &"sundial_again", &"sundial_again"], near))).is_equal(one * 4)
+	assert_int(_sum(_lost(&"counter", [&"sundial_again"], near))).is_equal(roundi(one * 1.4))
+	assert_int(_sum(_lost(&"counter", [&"sundial_again", &"sundial_again", &"sundial_again"], near))).is_equal(roundi(one * 2.2))
 
 
 func _ctx(list: Array) -> SkillContext:
