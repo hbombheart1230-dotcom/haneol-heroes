@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 한 번 열린 난이도는 다시 잠그지 않는다 (메인 2026-12-04): v05에서 2·3장이 만든 칸이 되면
-## 1장만 깨서 연 어려움이 다시 닫혀 보이던 것. 새로 여는 조건(만든 칸 다 깸)은 그대로.
+## 1장만 깨서 연 어려움이 다시 닫혀 보이던 것. 이긴 칸만 — 옛 '전장 통째' 열림은 믿지 않는다 (사용자 12-24, test_legacy_open_28).
 
 ## load_settings가 덮는 값들 (test_save_migration과 같은 꼴로 되돌린다).
 const STATE_FIELDS := [
@@ -90,9 +90,10 @@ func test_new_save_opens_hard_per_won_slot() -> void:
 func test_old_save_with_only_chapter_one_keeps_hard_open() -> void:
 	_write_047_save({"yi_sun_sin/0": PackedStringArray(["hansan_1592"])}, {"yi_sun_sin": PackedStringArray(["hansan_1592"])})
 	GameSettings.load_settings()
-	assert_bool(_open()).is_true()  # 그때는 한산만 만든 칸이라 어려움이 열려 있었다
-	for id in [&"hansan_1592", &"myeongnyang_1597", &"noryang_1598"]:
-		assert_bool(_open_at(id)).is_true()  # 그때 규칙(전장 통째)대로 세 칸 모두 (독립 검토)
+	assert_bool(_open()).is_true()
+	assert_bool(_open_at(&"hansan_1592")).is_true()  # 이긴 칸은 그대로
+	for id in [&"myeongnyang_1597", &"noryang_1598"]:
+		assert_bool(_open_at(id)).is_false()  # 안 이긴 칸은 새 저장과 같이 닫힘
 
 
 func test_old_save_keeps_its_slots_and_new_wins_open_their_own() -> void:
@@ -106,12 +107,12 @@ func test_old_save_keeps_its_slots_and_new_wins_open_their_own() -> void:
 			assert_bool(DifficultyUnlock.is_open(_hard, _sj, _sj, _progress, null, id)).is_false()  # 안 이긴 칸은 닫힘
 
 
-## 칸마다 규칙 전에 전장 통째로 열어 둔 저장(18.2까지의 "영웅|주인|단계")은 세 칸 모두 그대로 열림.
-func test_whole_battlefield_open_record_keeps_all_slots() -> void:
+## 칸마다 규칙 전에 전장 통째로 열어 둔 저장(18.2까지의 "영웅|주인|단계")은 이긴 칸 없이는 아무것도 열지 않는다.
+func test_whole_battlefield_open_record_opens_nothing() -> void:
 	GameSettings.level_cleared[DifficultyUnlock.OPENED] = PackedStringArray(["yi_sun_sin|yi_sun_sin|hard"])
 	_reload()
 	for id in [&"hansan_1592", &"myeongnyang_1597", &"noryang_1598"]:
-		assert_bool(_open_at(id)).is_true()
+		assert_bool(_open_at(id)).is_false()
 
 
 func test_once_open_stays_open_after_save_and_reload() -> void:

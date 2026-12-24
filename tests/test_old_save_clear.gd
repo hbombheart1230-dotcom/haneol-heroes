@@ -33,11 +33,16 @@ func _diff(id: String) -> DifficultyData:
 	return DifficultyList.get_default().entry(StringName(id))
 
 
-## 옛 저장을 불러온 것처럼 (mark_legacy까지) 만든다.
+## 옛 저장을 12-04~12-24 판이 불러온 것처럼 (그때 적던 ~legacy·전장 통째 열쇠까지) 만든다.
 func _load_old(level_cleared: Dictionary, hero_cleared: Dictionary) -> void:
 	GameSettings.hero_cleared = hero_cleared
 	var lc := level_cleared.duplicate(true)
-	DifficultyUnlock.mark_legacy(lc, hero_cleared)
+	var snap := PackedStringArray()
+	for h: String in hero_cleared:
+		for id in PackedStringArray(hero_cleared[h]):
+			snap.append("%s/0/%s" % [h, id])
+	lc[DifficultyUnlock.LEGACY] = snap
+	lc[DifficultyUnlock.OPENED] = PackedStringArray(["yi_sun_sin|yi_sun_sin|hard", "yi_sun_sin|sejong|hard"])
 	GameSettings.level_cleared = lc
 
 
@@ -101,7 +106,7 @@ func test_only_first_slot_won_second_closes() -> void:
 	var ids := _hero("yi_sun_sin").campaign.ids()
 	_load_old({}, {"yi_sun_sin": PackedStringArray([String(ids[0])])})
 	var owner := _hero("yi_sun_sin")
-	assert_bool(DifficultyUnlock.is_open(_diff("hard"), owner, owner, null, null, ids[1])).is_true()  # 옛 열쇠가 전장 통째를 연다
+	assert_bool(DifficultyUnlock.is_open(_diff("hard"), owner, owner, null, null, ids[1])).is_false()  # 옛 통째 열쇠는 믿지 않는다 (12-24)
 	DifficultyUnlock.drop_whole_open()
 	assert_bool(DifficultyUnlock.is_open(_diff("hard"), owner, owner, null, null, ids[0])).is_true()
 	assert_bool(DifficultyUnlock.is_open(_diff("hard"), owner, owner, null, null, ids[1])).is_false()
