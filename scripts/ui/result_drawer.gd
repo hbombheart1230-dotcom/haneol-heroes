@@ -50,19 +50,21 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 ## 진 판 줄들: 마지막 한 방 (16.1 안 '다') + 가장 많이 맞은 것 (흰 글), 그 아래 다음에 할 것 (금빛) —
 ## 같이 싸우기를 안 불렀으면 그 두 줄, 아니면 다시 하면 먼저 받는 패. 한 줄씩 차례로 놓아 겹치지 않는다 (예전엔 원정에서 둘이 겹쳤다).
 static func _defeat_lines(hud: Hud, cv: CanvasItem, panel: Rect2, side: bool) -> void:
-	var rows: Array = []
-	if hud.player:
-		for line in [DefeatHint.final_line(hud.player.hit_log), "" if side else DefeatHint.cause_line(hud.player.hit_log)]:  # 곁 모드: 둘째 줄 자리는 기록 줄 (겹쳤다, 12-23 촬영)
-			if line != "":
-				rows.append([line, UiStyle.PAPER])
+	var next := PackedStringArray()
 	if not side:
-		var next := hud.summon_button.defeat_lines() if hud.summon_button else PackedStringArray()
+		if hud.summon_button:
+			next = hud.summon_button.defeat_lines()
 		if next.is_empty() and hud.lesson_line != "":
 			next.append(hud.lesson_line)
-		for line in next:
-			rows.append([line, UiStyle.GOLD])
+	var rows: Array = []
+	if hud.player:
+		for line in [DefeatHint.final_line(hud.player.hit_log), "" if side or next.size() > 1 else DefeatHint.cause_line(hud.player.hit_log)]:  # 곁 모드: 둘째 줄 자리는 기록 줄 (겹쳤다, 12-23 촬영)
+			if line != "":
+				rows.append([line, UiStyle.PAPER])
+	for line in next:
+		rows.append([line, UiStyle.GOLD])
 	for i in rows.size():
-		var px := 24 if rows.size() <= 3 else 20
+		var px := 24 if rows.size() <= 2 else 22
 		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(panel.position.x, panel.position.y + DefeatHint.row_y(i, rows.size())), rows[i][0], px, rows[i][1], panel.size.x)
 
 

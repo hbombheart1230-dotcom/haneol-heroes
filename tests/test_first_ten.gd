@@ -203,6 +203,23 @@ func test_breakable_tip_comes_when_hurt_and_only_if_never_broken() -> void:
 	assert_bool(GameSettings.tips_seen.has("low_hp_thing")).is_true()  # 스스로 부순 사람은 이미 안다
 
 
+func test_tip_band_leaves_when_the_run_ends() -> void:
+	var t := _tip()
+	t.on_event(&"boss_break")
+	t._process(0.016)
+	assert_bool(t.is_showing()).is_true()
+	var hud: Hud = auto_free(Hud.new())
+	hud.state = GameState.new(0.0)
+	add_child(hud)
+	t.reparent(hud)
+	t._process(0.016)
+	assert_bool(t.is_showing()).is_true()  # 싸우는 동안은 그대로
+	hud.state.player_died()
+	get_tree().paused = true  # 결과 판은 나무를 멈춘다
+	t._process(0.016)
+	assert_bool(t.is_showing()).is_false()
+
+
 func test_new_tips_are_translated_and_have_an_event() -> void:
 	var was := Loc.english
 	Loc.apply(Loc.EN)
@@ -219,11 +236,11 @@ func test_new_tips_are_translated_and_have_an_event() -> void:
 func test_defeat_says_what_the_next_try_gives() -> void:
 	assert_str(DefeatHint.lesson_line(0)).is_empty()
 	assert_str(DefeatHint.lesson_line(2)).contains("2")
-	for n in range(1, 5):  # 줄이 서로·단추(370)와 겹치지 않는다
+	for n in range(1, 4):  # 줄이 서로·단추(370)와 겹치지 않는다
 		for i in n:
-			assert_float(DefeatHint.row_y(i, n)).is_between(284.0, 356.0)
+			assert_float(DefeatHint.row_y(i, n)).is_between(282.0, 344.0)
 			if i > 0:
-				assert_float(DefeatHint.row_y(i, n) - DefeatHint.row_y(i - 1, n)).is_greater_equal(24.0)
+				assert_float(DefeatHint.row_y(i, n) - DefeatHint.row_y(i - 1, n)).is_greater_equal(28.0)
 
 
 func test_win_line_tells_the_truth_about_the_next_battlefield() -> void:

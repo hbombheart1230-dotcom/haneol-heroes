@@ -351,11 +351,12 @@ func _draw() -> void:
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), head, head_px, UiStyle.GOLD, vp.x)
 	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 44), minf(vp.x * 0.3, room - vp.x * 0.5))
 	var low := StageCardLowered.line(self)  # 고른 난이도가 닫힌 패는 낮춰 뛴다고 말해 준다 (12-23)
+	var wait := HeroUnlock.waiting_line(others)  # 새로 열린 영웅을 아직 안 만났다 (12-24)
 	var hint := Loc.t("%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅") % Loc.t(hero.display_name) if expedition \
 		else low if not low.is_empty() \
-		else HeroUnlock.waiting_line(others) if HeroUnlock.waiting_line(others) != "" \
+		else wait if wait != "" \
 		else StageCardSeal.hint_line(_seal_hint, LookTier.of(hero.id)) if _seal_hint else "앞 전장을 이기면 다음 전장이 열린다"
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - HINT_UP), hint, StageSelectRush.hint_px(hint, 20, room), Color(UiStyle.PAPER, 0.7), room, Color(0, 0, 0, 0.6), 3)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - HINT_UP), hint, StageSelectRush.hint_px(hint, 20, room), UiStyle.GOLD if hint == wait else Color(UiStyle.PAPER, 0.7), room, Color(0, 0, 0, 0.6), 3)
 	for i in slot_count():
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
 		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, shown_state(i), _press_what == i, glow, i == 0,

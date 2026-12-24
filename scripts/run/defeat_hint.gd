@@ -16,9 +16,9 @@ static func lesson_line(cards: int) -> String:
 	return Loc.t("다시 하면 패 %d장을 먼저 받을 수 있습니다") % cards if cards > 0 else ""
 
 
-## 진 판 안내 줄들의 글자 크기와 아랫줄 자리 (결과 판 위 끝부터 px): 단추(370) 위에 넷까지 겹치지 않게 좁힌다.
+## 진 판 안내 줄들의 글자 크기와 아랫줄 자리 (결과 판 위 끝부터 px): 단추(370)에 닿지 않게, 셋이면 좁힌다 (많아야 셋).
 static func row_y(i: int, n: int) -> float:
-	return 292.0 + 36.0 * i if n <= 2 else 284.0 + (72.0 / (n - 1)) * i
+	return 292.0 + 36.0 * i if n <= 2 else 282.0 + (60.0 / (n - 1)) * i
 
 
 const CAUSE_LABELS := {&"contact": "몸으로 부딪힌 적", &"arrow": "날아온 화살", &"attack": "적의 예고된 공격",
