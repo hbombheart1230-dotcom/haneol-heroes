@@ -71,7 +71,7 @@ func _run() -> void:
 	_check("패 %d → %d" % [cards, _sum(n.progress.stacks)], _sum(n.progress.stacks) == cards)
 	_check("체력 몫 %.2f → %.2f" % [hp, float(n.player.health.current) / n.player.health.max], absf(hp - float(n.player.health.current) / n.player.health.max) < 0.03)
 	_check("판이 돈다", not paused and n.state.is_playing() and not n.waiting_pick)
-	await _until(func() -> bool: return n.spawner.waves.phase == WaveRunner.Phase.RUN, 900)
+	await _until(func() -> bool: return n.spawner.waves.phase != WaveRunner.Phase.GAP, 900)  # 중장 칸은 물결, 대장 칸은 바로 대장 기다림
 	await _shot("7_fourth_step", 25)
 	n.player.grant_invulnerability(600.0)
 	await _until(func() -> bool: return n.hud.stage_title_alpha() <= 0.0, 600)
