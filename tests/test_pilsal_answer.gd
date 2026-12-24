@@ -165,7 +165,7 @@ func test_soda_keg_only_in_frenzy() -> void:
 func test_mukpo_window_by_mode() -> void:
 	var d: PilsalAnswerData = load("res://data/combat/pilsal_answer/mukpo_vine.tres")
 	assert_bool(d.time_by_mode).is_true()
-	for row: Array in [[0, 7.5, 6.5], [1, 6.4, 6.4], [2, 5.4, 5.4]]:
+	for row: Array in [[0, 10.0, 9.0], [1, 8.5, 8.5], [2, 7.0, 7.0]]:
 		assert_float(d.time_for(row[0])).is_equal_approx(row[1], 0.001)
 		assert_float(d.time_for(row[0], 2)).is_equal_approx(row[2], 0.001)
 

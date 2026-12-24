@@ -151,7 +151,19 @@ func _walk_it(r: PilsalVineAnswer, from: Vector2, speed: float) -> float:
 
 ## 대장 둘레를 떠돌며 아무 쪽으로나 내닫는 손: 보통 창(10초) 안에 한 번도 못 푼다.
 func test_wandering_does_not_solve_it() -> void:
-	var d := _data()
+	var most := _wander_most(_data())
+	print("[vine] 떠도는 손이 가장 많이 채운 몫 %.2f" % most)
+	assert_float(most).is_less(_data().vine_enough)  # 대장 둘레만 도는 가장 나쁜 자리에서도 (진짜 판에서 패는 손·떠도는 손 48번은 0번 풀림, tools/sim/pilsal_accident 12-23)
+
+
+func test_probe_widths() -> void:
+	for w in [50.0, 60.0, 65.0, 70.0, 75.0]:
+		var d := _data().duplicate() as PilsalAnswerData
+		d.vine_width = w
+		print("[probe] width %.0f time %.1f most %.3f" % [w, d.time, _wander_most(d)])
+
+
+func _wander_most(d: PilsalAnswerData) -> float:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 23
 	var most := 0.0
@@ -168,8 +180,7 @@ func test_wandering_does_not_solve_it() -> void:
 			r.walk(p, next)
 			p = next
 		most = maxf(most, r.share())
-	print("[vine] 떠도는 손이 가장 많이 채운 몫 %.2f" % most)
-	assert_float(most).is_less(d.vine_enough)  # 대장 둘레만 도는 가장 나쁜 자리에서도 (진짜 판에서 패는 손·떠도는 손 48번은 0번 풀림, tools/sim/pilsal_accident 12-23)
+	return most
 
 
 func test_either_end_and_broken_off_strokes_count() -> void:
