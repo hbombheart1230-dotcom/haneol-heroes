@@ -106,7 +106,7 @@ func let_go(broken: bool, blew: bool) -> void:
 		_slips.clear()
 		FlowBurstFx.play(get_parent(), BLAST, _ground + Vector2(0, -20), Vector2.DOWN, BLAST_PX)
 		if Feedback.instance:
-			Feedback.instance.play(&"e_explode", 0.0)
+			Feedback.instance.play(&"e_gun", 0.0, 0.6)  # 터짐 = 낮은 쿵 + 화약 (e_explode는 소리 묶음에 없다)
 			Feedback.instance.add_trauma(0.45, Vector2.DOWN)
 	elif broken and Feedback.instance:
 		Feedback.instance.play(&"mat_blunt", 0.0, 1.0)

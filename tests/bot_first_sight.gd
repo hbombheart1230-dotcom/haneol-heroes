@@ -50,8 +50,8 @@ static func meet(name: String) -> int:
 
 
 ## 이 만남에서 잘못 짚는가 (만남마다 한 번 굴림). serial = 그 만남의 난수 열쇠.
-static func wrong(name: String, serial: Array) -> bool:
-	var nth := meet(name)
+static func wrong(name: String, serial: Array, prior: int = 0) -> bool:
+	var nth := meet(name) + prior  # 봇 14: 앞 난이도에서 겪고 온 수 (BotHints.prior)
 	var p := p_of(BotHands.NAME, nth)
 	if nth <= 2:
 		c["first"] += 1
@@ -79,10 +79,10 @@ static func p_ordinary(hand: String, nth: int) -> float:
 
 
 ## 대장의 평소 기술 (named가 아닌 것)을 만났다: 처음 온 손만 첫 만남에 잘못 짚을 수 있다.
-static func wrong_ordinary(e: Enemy, name: String, serial: Array) -> bool:
+static func wrong_ordinary(e: Enemy, name: String, serial: Array, prior: int = 0) -> bool:
 	if (BotHands.NAME != NEW_HAND and BotPersona.index_of(BotHands.NAME) < 0) or e == null or e.data == null or not e.data.is_boss:
 		return false
-	var p := p_ordinary(BotHands.NAME, meet(name))
+	var p := p_ordinary(BotHands.NAME, meet(name) + prior)
 	if p <= 0.0:
 		return false
 	c["first"] += 1

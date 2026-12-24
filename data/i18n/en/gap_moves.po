@@ -271,9 +271,6 @@ msgstr "Gun Butt"
 msgid "철포 한 줄"
 msgstr "Musket Line"
 
-msgid "화약 연기"
-msgstr "Powder Smoke"
-
 msgid "흙먼지 화살"
 msgstr "Dust Arrow"
 

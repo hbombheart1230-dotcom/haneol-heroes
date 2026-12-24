@@ -87,7 +87,7 @@ static func tick(bot: StageSim, boss: Enemy, now: float) -> String:
 		_on = true
 		_serial += 1
 		_go_at = INF
-		_miss = BotRng.f(&"po_miss", [_serial]) < BotHands.f("miss") or BotFirstSight.wrong(BotFirstSight.SHAPE, [_serial])  # 11판: 처음 보는 모양은 살 곳을 잘못 짚기 쉽다
+		_miss = BotRng.f(&"po_miss", [_serial]) < BotHands.f("miss") or BotFirstSight.wrong(BotFirstSight.SHAPE, [_serial], BotHints.prior(boss))  # 11판: 처음 보는 모양은 살 곳을 잘못 짚기 쉽다
 		c["n"] += 1
 		c["miss"] += 1 if _miss else 0
 	if _miss or not boss.has_meta(LOCKED):

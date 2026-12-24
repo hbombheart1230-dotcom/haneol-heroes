@@ -8,6 +8,7 @@ extends RefCounted
 const META := &"survival_grunt"
 const TRIES := 6
 const RECALL_EVERY := 15
+const RUSH_HOLD := 0.3  # 훑기 간격(0.25초)보다 조금 길게
 
 ## 측정 판(tools/bench/bench_loop.gd)만 넣는다. 게임에는 이 값을 바꾸는 곳이 없다.
 ## bench_cap > 0: 화면 상한을 이 수로 고정. bench_recall 0/1: 되돌리기 끔/켬 (-1 = 데이터). bench_god: 영웅 체력을 늘 가득.
@@ -65,6 +66,8 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 	var view := _view(sp, hero)
 	if recall_on(d) and Engine.get_physics_frames() % RECALL_EVERY == 0:  # 뒤처짐 훑기는 0.25초마다 (매 틱 훑을 까닭 없음)
 		recall_far(sp, q, view, d)
+	if d.rush_in > 1.0 and Engine.get_physics_frames() % RECALL_EVERY == 0:
+		rush(sp, view, d.rush_in)
 	var cap := cap_of(d)
 	var run := sp.survival_run if bench_cap <= 0 else null  # 재기 판(상한 고정)은 바퀴 없이 무대 표로
 	if run:
@@ -189,6 +192,14 @@ static func ring_point(view: Rect2, dir: Vector2, edge: float) -> Vector2:
 ## 순수 (시험): 되돌릴 만큼 먼지 — 화면을 (크기 × beyond)만큼 넓힌 사각 밖.
 static func too_far(view: Rect2, p: Vector2, beyond: float) -> bool:
 	return not view.grow_individual(view.size.x * beyond, view.size.y * beyond, view.size.x * beyond, view.size.y * beyond).has_point(p)
+
+
+## 화면 밖의 졸병은 들어올 때까지 조금 빨리 걷는다 (Enemy.boost, 다음 훑기까지만 — 들어오면 저절로 풀린다).
+static func rush(sp: EnemySpawner, view: Rect2, mult: float) -> void:
+	for c in sp.get_children():
+		var e := c as Enemy
+		if e and e.has_meta(META) and not e.is_queued_for_deletion() and not view.has_point(e.global_position):
+			e.boost(mult, RUSH_HOLD)
 
 
 ## 뒤처진 졸병을 지우고 줄에 (체력째). 이 길로 나온 졸병(META)만, 한 틱 recall_per_tick까지.

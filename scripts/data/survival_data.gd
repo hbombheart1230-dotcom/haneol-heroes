@@ -13,6 +13,8 @@ extends Resource
 @export var early_cap: PackedFloat32Array = PackedFloat32Array([0.7, 0.8, 0.9, 1.0])
 ## 무리 (메인 12-23): 졸병은 하나씩 사방에서가 아니라 한 무리씩 같은 쪽에서 붙어 나온다. 무리 크기 (이 사이에서 판 씨앗으로).
 ## 빈자리가 무리 크기만큼 나면 (죽으면 바로) 다음 무리가 다른 쪽에서. pack_max 0이면 끔 (예전처럼 하나씩).
+## 표가 끝난 뒤의 바퀴: 켜면 표의 마지막 값에 머문다 (1.0을 넘는 표 = 뒤로 갈수록 여럿, 메인 12-24 "초반엔 적게, 나중엔 다수로"). 끄면 1.0.
+@export var cap_holds: bool = false
 @export var pack_min: int = 3
 @export var pack_max: int = 5
 ## 무리 안 흩어짐: 무리 자리에서 이 거리(월드 px) 안.
@@ -28,6 +30,8 @@ extends Resource
 @export var recall: bool = true
 @export var recall_beyond: float = 1.0
 @export var recall_per_tick: int = 3
+## 화면 밖에서 걸어 들어오는 동안의 빠르기 배율 (들어오면 제 빠르기). 1.0이면 끔. 화면 안 몫 높이기 (메인 12-24).
+@export var rush_in: float = 1.0
 
 ## 경지 오를 때 회복 몫 (판 기본 LevelRules.level_heal 대신). 사용자: 끝없는 싸움은 회복 없음 → 0.
 ## 약초 꾸러미(기본 보상 패)도 이 모드엔 없다 (RunOffers). 영웅 고유 회복(사임당 매화 반격·광개토 되찾기)은 그대로.
@@ -69,6 +73,12 @@ extends Resource
 @export var hp_growth: float = 1.15
 @export var damage_growth: float = 1.1
 @export var speed_growth: float = 1.03
+## 바퀴마다 한 마리의 경험 몫 (표가 끝나면 마지막 값, 비면 1.0): 적이 늘어난 만큼 낮춰 경지가 예전 빠르기로 오르게 (메인 12-24, 패 바닥).
+@export var xp_by_round: PackedFloat32Array = PackedFloat32Array()
+
+
+func xp_at(k: int) -> float:
+	return 1.0 if xp_by_round.is_empty() else xp_by_round[clampi(k, 0, xp_by_round.size() - 1)]
 
 
 ## 바퀴 k에 나오는 정예 수 (쉬운 앞 바퀴·정예 목록이 비면 0).
@@ -85,7 +95,9 @@ func events_at(k: int) -> int:
 
 
 func cap_scale(k: int) -> float:
-	return early_cap[k] if k < early_cap.size() else 1.0
+	if k < early_cap.size():
+		return early_cap[k]
+	return early_cap[-1] if cap_holds and not early_cap.is_empty() else 1.0
 
 
 ## 판 시작에 미리 읽을 적: 없음 (바퀴마다 SurvivalLoad가 이번·다음 바퀴 것만 뒤에서 읽는다).
