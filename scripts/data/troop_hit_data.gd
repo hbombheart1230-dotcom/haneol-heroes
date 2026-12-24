@@ -67,6 +67,12 @@ const PATH := "res://data/feel/troop_hit.tres"
 ## 곧은 붓 한 획 그림 (왼쪽 갈라진 털 → 오른쪽 붓끝): 물살 띠가 쓸고 가는 획 (LaneStrike).
 @export var stroke_art: Texture2D
 
+## 화살·탄이 닿는 순간: 토막 길이(px, 0 = 없음)·튀는 빠르기·시간·색 (옅은 나무빛).
+@export var shot_hit_size: float = 26.0
+@export var shot_hit_speed: float = 240.0
+@export var shot_hit_time: float = 0.2
+@export var shot_hit_color: Color = Color(0.93, 0.86, 0.72, 0.95)
+
 static var _cached: TroopHitData
 
 
