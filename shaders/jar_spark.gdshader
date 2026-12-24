@@ -28,14 +28,14 @@ void fragment() {
 		float o = h(vec2(c, t + float(k) * 31.0));
 		float far = mix(0.25, k == 0 ? 0.95 : 0.7, o);
 		float off = abs(fract(a * n) - 0.3 - 0.4 * h(vec2(t, c + 5.0))) / n * TAU * r;
-		float wide = (k == 0 ? 0.045 : 0.028) * (1.0 - r / far);
-		ray = max(ray, step(r, far) * smoothstep(wide, wide * 0.35, off));
+		float wide = max((k == 0 ? 0.045 : 0.028) * (1.0 - r / far), 0.001);
+		ray = max(ray, step(r, far) * (1.0 - smoothstep(wide * 0.35, wide, off)));
 	}
 	float seed = 1.0 - smoothstep(0.10, 0.17, r);
 	float glow = pow(max(1.0 - r, 0.0), 2.6) * 0.75 * beat;
-	vec3 c = mix(body.rgb, core.rgb, smoothstep(0.55, 0.1, r));
+	vec3 c = mix(body.rgb, core.rgb, 1.0 - smoothstep(0.1, 0.55, r));
 	vec4 o = vec4(c * glow, glow * 0.55);
 	float s = max(ray, seed);
-	vec3 sc = mix(core.rgb, hot.rgb, smoothstep(0.55, 0.12, r));
+	vec3 sc = mix(core.rgb, hot.rgb, 1.0 - smoothstep(0.12, 0.55, r));
 	COLOR = vec4(mix(o.rgb, sc, s), mix(o.a, 1.0, s));
 }

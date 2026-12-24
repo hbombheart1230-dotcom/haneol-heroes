@@ -35,7 +35,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 	var more := extra.filter(func(r: Variant) -> bool: return r != null) if not skip.has("extra") else []
 	var found := collect(roots(hero, stage) + more)
 	prepare(found)
-	if found["flow"].has(PowderSmoke.SMOKE):
+	if found["flow"].has(PowderSmoke.SMOKE) or found["flow"].has(PowderJarFx.JAR):
 		PowderSmoke.warm()  # 연기 무늬는 뒤 일꾼이 (이 틀을 안 잡는다)
 	if not skip.has("draw"):
 		var layer := FxWarmupLayer.new()

@@ -34,7 +34,10 @@ var _up := 0.0  # 땅에서 뜬 높이
 var _v := 0.0
 var _thrown := false
 var _rot := Basis.IDENTITY
+var _hand := Vector2.ZERO  # 손을 떠난 자리와 그때의 발밑 (떠난 뒤에는 손을 따라가지 않는다)
+var _foot := Vector2.ZERO
 var _jar: MeshInstance2D
+var _shade: MeshInstance2D  # 땅 그늘 (몸 아래)
 var _cord: Node2D
 var _spark: MeshInstance2D
 var _strand := RopeStrand.new()
@@ -59,6 +62,8 @@ static func start(e: Enemy) -> PowderJarFx:
 	e.get_parent().add_child(n)
 	n.global_position = Vector2.ZERO
 	e.set_meta(META, n)
+	e.get_parent().add_child(n._shade)
+	BossHitFx.below_bodies(e.get_parent(), n._shade)
 	n._fly()
 	n._show()
 	return n
@@ -71,10 +76,13 @@ static func make(look: PowderJarData) -> PowderJarFx:
 	n._cord = Node2D.new()
 	n._cord.material = RopeStrand.material()
 	n._cord.draw.connect(n._draw_cord)
-	n._jar = _piece(PowderJarMesh.jar(true), JAR, {"noise_tex": InkNoise.texture(), "part": PowderJarMesh.parts(), "px": look.px, "life": look.shard_life})
+	n._jar = _piece(PowderJarMesh.jar(), JAR, {"noise_tex": InkNoise.texture(), "part": PowderJarMesh.parts(), "px": look.px, "life": look.shard_life})
+	n._shade = MeshInstance2D.new()
+	n._shade.mesh = PowderJarMesh.shade()
+	n._shade.material = n._jar.material
 	n._spark = _piece(PowderJarMesh.quad(), SPARK, {"hot": look.palette.hot, "core": look.palette.core, "body": look.palette.body})
 	n._spark.visible = false
-	for c: Node in [n._cord, n._jar, n._spark]:
+	for c: Node in [n._jar, n._cord, n._spark]:
 		n.add_child(c)
 	return n
 
@@ -139,7 +147,7 @@ static func _play(sound: StringName, pitch: float) -> void:
 
 
 func _exit_tree() -> void:
-	for n in [_fire, _smoke]:
+	for n in [_fire, _smoke, _shade]:
 		if is_instance_valid(n):
 			n.queue_free()
 
@@ -177,15 +185,16 @@ func _fly(delta: float = 0.0) -> void:
 			crack(_at, d.px * 4.0, false)
 		return
 	_r = a.strike_progress()
-	var foot := e.global_position
-	var hand := _legs.hand()
-	var spot := path(hand, a.target_point + Vector2(0, -d.px * 0.5), flown(_r, d.throw_at), d.lift)
 	var k := flown(_r, d.throw_at)
+	if not _thrown:
+		_hand = _legs.hand()
+		_foot = e.global_position
+	var spot := path(_hand, a.target_point + Vector2(0, -d.px * 0.5), k, d.lift)
 	if k > 0.0 and not _thrown:
 		_thrown = true
 		_play(&"e_swing", 0.8)
 	_at = spot
-	_up = maxf(foot.lerp(a.target_point, k).y - spot.y - d.px * 0.5, 0.0)
+	_up = maxf(_foot.lerp(a.target_point, k).y - spot.y - d.px * 0.5, 0.0)
 	_rot = tumble(k, d.turns)
 
 
@@ -227,19 +236,26 @@ func _swing() -> void:
 	_rope.set_length(maxf(fuse_left(_r, d.fuse), 3.0))
 	_rope.step(STEP, mouth, mouth)
 	_rope.points[1] = _rope.points[1].lerp(mouth + out.normalized() * _rope.seg, 0.7)  # 마개에서 곧게 나온다
+	_rope.points = taut(_rope.points, _rope.seg)
+
+
+## 순수: 손 쪽부터 마디를 seg까지로 — 빨리 나는 옹기에 끌려 늘어나면 남은 심지가 남은 때보다 길어 보인다.
+static func taut(pts: PackedVector2Array, seg: float) -> PackedVector2Array:
+	var out := pts.duplicate()
+	for i in range(1, out.size()):
+		out[i] = out[i - 1] + (out[i] - out[i - 1]).limit_length(seg)
+	return out
 
 
 func _show() -> void:
 	_jar.position = _at
+	if _shade.is_inside_tree():
+		_shade.global_position = _at
 	var m := _jar.material as ShaderMaterial
 	m.set_shader_parameter("rot", _rot)
 	m.set_shader_parameter("up", _up)
 	m.set_shader_parameter("broke", broke)
 	if broke < 0.0:
-		var near := (_rot * Vector3(0, 0, 1)).dot(SteelTrapMesh.EYE) >= 0.0
-		_jar.mesh = PowderJarMesh.jar(near)
-		if (_cord.get_index() > _jar.get_index()) != near:  # 입이 저쪽을 보면 심지는 옹기 뒤에서 나온다
-			move_child(_cord, _jar.get_index())
 		m.set_shader_parameter("glow", smoothstep(0.55, 1.0, _r) * (0.8 + 0.2 * sin(_clock * 43.0)))
 		_cord.queue_redraw()
 		_spark.visible = _rope != null and not dud
@@ -269,7 +285,7 @@ func _draw_cord() -> void:
 ## 판 시작 예열 (FxWarmupLayer): 네 셰이더와 그물을 아주 작게 한 번.
 static func warm(parent: Node) -> void:
 	var first: MeshInstance2D = null  # 예열 층에서는 셰이더 하나에 노드 하나로 센다: 나머지는 첫 옹기의 아이로
-	for x: Array in [[PowderJarMesh.jar(true), JAR, {"part": PowderJarMesh.parts(), "px": 1.0}], [PowderJarMesh.jar(false), JAR, {"part": PowderJarMesh.parts(), "px": 1.0}],
+	for x: Array in [[PowderJarMesh.jar(), JAR, {"part": PowderJarMesh.parts(), "px": 1.0}],
 			[PowderJarMesh.fire(), FIRE, {"age": 0.1}], [PowderJarMesh.smoke(), SMOKE, {"age": 0.3}], [PowderJarMesh.quad(), SPARK, {}]]:
 		var n := _piece(x[0], x[1], x[2])
 		(n.material as ShaderMaterial).set_shader_parameter("noise_tex", InkNoise.texture())

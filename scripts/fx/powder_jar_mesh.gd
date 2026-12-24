@@ -17,17 +17,24 @@ const FAR := AABB(Vector3(-900, -900, -1), Vector3(1800, 1800, 2))
 
 enum Kind { SHADOW, INK, OUT, IN, EDGE, PLUG }
 
-static var _jar: Array[ArrayMesh] = []
+static var _jar: ArrayMesh
+static var _shade: ArrayMesh
 static var _parts := PackedVector4Array()
 static var _fire: ArrayMesh
 static var _smoke: ArrayMesh
 static var _quad: ArrayMesh
 
 
-## 입이 이쪽을 보면 입을 나중에, 저쪽을 보면 밑을 나중에 그린다 (깊이를 안 재는 2D라 그물이 둘).
-static func jar(mouth_near: bool) -> ArrayMesh:
+## 깊이를 안 재는 2D라 밑에서 입 쪽으로 그린다: 나는 동안 입이 늘 이쪽을 본다 (PowderJarFx.tumble).
+static func jar() -> ArrayMesh:
 	_ready_jar()
-	return _jar[0 if mouth_near else 1]
+	return _jar
+
+
+## 땅 그늘만 (같은 셰이더, 몸 아래에 따로).
+static func shade() -> ArrayMesh:
+	_ready_jar()
+	return _shade
 
 
 ## 조각마다 가운데 (옹기 자리)와 제비.
@@ -37,7 +44,7 @@ static func parts() -> PackedVector4Array:
 
 
 static func _ready_jar() -> void:
-	if not _jar.is_empty():
+	if _jar != null:
 		return
 	var grid: Array = []  # 줄마다 점 {p, n}
 	var turn: Array[Vector2] = []  # 옆모습 점마다 면이 보는 쪽 (반지름, 높이)
@@ -92,15 +99,16 @@ static func _ready_jar() -> void:
 	for i in PARTS:
 		_parts[i] /= float(maxi(count[i], 1))
 		_parts[i].w = fposmod(i * 0.618 + 0.13, 1.0)
-	for near: bool in [true, false]:
-		tris.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["z"] < b["z"] if near else a["z"] > b["z"])
-		_jar.append(_build(tris, grid))
+	tris.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["z"] < b["z"])
+	_jar = _build(tris, grid)
+	var low := _Bag.new()
+	for i in PARTS:
+		low.quad(i * 8 + Kind.SHADOW)
+	_shade = low.commit()
 
 
 static func _build(tris: Array, grid: Array) -> ArrayMesh:
 	var m := _Bag.new()
-	for i in PARTS:
-		m.quad(i * 8 + Kind.SHADOW)
 	for t: Dictionary in tris:
 		m.tri(t, grid, Kind.INK, 0.0)
 	for t: Dictionary in tris:

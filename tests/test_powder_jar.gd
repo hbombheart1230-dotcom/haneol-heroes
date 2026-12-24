@@ -42,7 +42,7 @@ func test_colours_and_short_smoke() -> void:
 
 
 func test_mesh_is_one_pot_made_of_pieces() -> void:
-	var m := PowderJarMesh.jar(true)
+	var m := PowderJarMesh.jar()
 	assert_int(m.get_surface_count()).is_equal(1)
 	var uv: PackedVector2Array = m.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
 	var pieces := {}
@@ -51,7 +51,6 @@ func test_mesh_is_one_pot_made_of_pieces() -> void:
 			pieces[roundi(u.y) / 8] = true
 	assert_int(pieces.size()).is_equal(PowderJarMesh.PARTS)
 	assert_int((m.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3).is_less(2000)
-	assert_object(PowderJarMesh.jar(false)).is_not_same(m)
 
 
 func test_breaks_with_fire_or_as_a_dud() -> void:
@@ -75,10 +74,7 @@ func test_mouth_never_turns_away() -> void:
 		assert_float((PowderJarFx.tumble(i / 20.0, 1.4) * Vector3(0, 0, 1)).dot(SteelTrapMesh.EYE)).is_greater(0.05)
 
 
-## 치는 순간 던진 항아리를 찾아 깬다 (메타로 이어짐), 두 번 깨지지 않는다.
-func test_hit_finds_the_thrown_jar_once() -> void:
-	var host: Node2D = auto_free(Node2D.new())
-	add_child(host)
+func _thrower(host: Node2D) -> Enemy:
 	var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
 	e.data = load("res://data/enemies/tsushima_pirate_chief.tres") as EnemyData
 	host.add_child(e)
@@ -89,9 +85,95 @@ func test_hit_finds_the_thrown_jar_once() -> void:
 				e.attack.data = p
 	assert_str(e.attack.data.move_name).is_equal("화약 항아리")
 	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack.late_hold = 0.0
+	e.attack._windup_total = 1.0
+	e.attack._timer = 1.0
+	e.attack.target_point = e.global_position + Vector2(0, 400)
+	return e
+
+
+func _host() -> Node2D:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	return host
+
+
+## 예고가 끝날 때까지 한 틀씩: 그려진 심지의 길이가 남은 때와 같다 (끌려 늘어나지 않는다), 끝에 과녁의 땅에 있다.
+func test_drawn_fuse_is_the_time_left_and_lands_on_the_target() -> void:
+	var e := _thrower(_host())
 	var n := PowderJarFx.start(e)
-	assert_object(n).is_not_null()
+	n.set_process(false)
+	for i in 59:
+		e.attack._timer -= 1.0 / 60.0
+		n._process(1.0 / 60.0)
+		var drawn := 0.0
+		for k in range(1, n._rope.points.size()):
+			drawn += n._rope.points[k].distance_to(n._rope.points[k - 1])
+		var want := maxf(PowderJarFx.fuse_left(e.attack.strike_progress(), n.d.fuse), 3.0)
+		assert_float(drawn).override_failure_message("%d칸: %.0f, 남은 때 %.0f" % [i, drawn, want]).is_less_equal(want + 0.5)
+		if i > 10:
+			assert_float(drawn).override_failure_message("%d칸: %.0f, 남은 때 %.0f" % [i, drawn, want]).is_greater(want * 0.8)
+	assert_float(n._at.distance_to(e.attack.target_point)).is_less(n.d.px)
+
+
+## 손을 떠난 뒤에는 대장이 밀려나도 길이 휘지 않는다.
+func test_let_go_of_the_hand() -> void:
+	var e := _thrower(_host())
+	var n := PowderJarFx.start(e)
+	n.set_process(false)
+	e.attack._timer = 0.5
+	n._process(1.0 / 60.0)
+	var was := n._at
+	e.global_position += Vector2(300, 0)
+	n._process(1.0 / 60.0)
+	assert_vector(n._at).is_equal_approx(was, Vector2(0.5, 0.5))
+
+
+## 치는 순간 던진 항아리를 찾아 깬다 (메타로 이어짐), 두 번 깨지지 않는다. 깨지는 동안 새 항아리를 또 던질 수 있다.
+func test_hit_finds_the_thrown_jar_once() -> void:
+	var e := _thrower(_host())
+	var n := PowderJarFx.start(e)
 	assert_bool(PowderJarFx.hit(e, Vector2(300, 0), 165.0)).is_true()
 	assert_bool(n.dud).is_false()
-	assert_bool(is_instance_valid(n._fire) and is_instance_valid(n._smoke)).is_true()
+	assert_vector(n._fire.global_position).is_equal(Vector2(300, 0))
+	assert_bool(is_instance_valid(n._smoke)).is_true()
 	assert_bool(PowderJarFx.hit(e, Vector2(300, 0), 165.0)).is_false()
+	var again := PowderJarFx.start(e)
+	assert_bool(PowderJarFx.hit(e, Vector2(-300, 0), 165.0)).is_true()
+	assert_vector(n._at).is_equal(Vector2(300, 0))
+	assert_vector(again._at).is_equal(Vector2(-300, 0))
+
+
+## 끊기거나 (휘청·새 예고) 대장이 사라지면 떨어져 불 없이 깨지고, 남는 것이 없다.
+func test_cut_short_falls_without_fire() -> void:
+	for how in 3:
+		var host := _host()
+		var e := _thrower(host)
+		var n := PowderJarFx.start(e)
+		n.set_process(false)
+		e.attack._timer = 0.5
+		n._process(1.0 / 60.0)
+		match how:
+			0: e.attack.cancel()
+			1: e.attack.windup_serial += 1
+			2: e.free()
+		for i in 90:
+			if not n.is_queued_for_deletion():
+				n._process(1.0 / 60.0)
+			if i == 40:
+				assert_bool(n.dud).is_true()
+				assert_float(n.broke).is_greater_equal(0.0)
+		assert_object(n._fire).is_null()
+		assert_bool(n.is_queued_for_deletion()).is_true()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_int(host.get_children().filter(func(c: Node) -> bool: return c is PowderJarFx or c is MeshInstance2D).size()).is_equal(0)
+
+
+## 시뮬(시계를 끼운 싸움)에는 그림을 안 만든다.
+func test_none_in_simulation() -> void:
+	var e := _thrower(_host())
+	GameTime.clock = func() -> float: return 0.0
+	var n := PowderJarFx.start(e)
+	GameTime.clock = Callable()
+	assert_object(n).is_null()
