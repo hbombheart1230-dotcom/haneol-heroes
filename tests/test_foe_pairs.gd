@@ -73,7 +73,7 @@ func test_who_can_pair() -> void:
 
 
 func test_where_pairs_stand() -> void:
-	pairs.data = FoePairs.DATA.duplicate()
+	pairs.data = FoePairs.table().duplicate()
 	pairs.data.in_story = false
 	_run(1.0)
 	assert_bool(pairs.paired(a)).override_failure_message("본편을 끄면 짝이 없다").is_false()
@@ -86,7 +86,7 @@ func test_where_pairs_stand() -> void:
 	_run(1.0)
 	assert_bool(pairs.paired(a)).override_failure_message("첫 전장의 보통에는 짝이 없다").is_false()
 	pairs.calm = false
-	var d := FoePairs.DATA
+	var d := FoePairs.table()
 	for id in ["hansan_1592", "manchuria_395", "four_garrisons_1443", "chochungdo"]:
 		assert_bool(ResourceLoader.exists("res://data/stages/%s.tres" % id)).is_true()
 		assert_bool(d.calm(id, 0) and not d.calm(id, 1)).override_failure_message(id).is_true()
