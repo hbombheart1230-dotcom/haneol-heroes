@@ -80,7 +80,7 @@ func death_burst(pos: Vector2, style: StringName, finisher: bool = false) -> voi
 		for i in _b.smoke_count * mul:
 			_bits.append({"kind": "smoke", "pos": pos + _jitter(), "t": 0.0,
 				"vel": Vector2(VfxRng.range_f(-_b.smoke_drift_x, _b.smoke_drift_x), _rand(_b.smoke_rise)),
-				"life": _rand(_b.smoke_life), "r": _rand(_b.smoke_size), "seed": VfxRng.f() * 10.0})
+				"life": _rand(_b.smoke_life), "r": _rand(_b.smoke_size), "h": _rand(_b.smoke_height), "seed": i + VfxRng.f() + 2.0 * VfxRng.range_i(0, 4)})  # i = 휘는 쪽이 갈림
 	while _bits.size() > maxi(feel.max_kill_bits, 1):  # 가장 오래된 조각부터 제자리에서 지운다
 		_bits.pop_front()
 
@@ -229,8 +229,7 @@ func _draw() -> void:
 		var k := float(b["t"]) / float(b["life"])
 		match b["kind"]:
 			"smoke":
-				_ib.blob(b["pos"], float(b["r"]) * (1.0 + _b.smoke_grow * k), Color(_b.smoke_color, _b.smoke_alpha * (1.0 - k)),
-					float(b["seed"]))
+				SmokeWisp.add(_ib, b["pos"], k, float(b.get("h", 60.0)), float(b["r"]), float(b["seed"]), Color(_b.smoke_color, _b.smoke_alpha))
 			"paper":
 				var r := float(b["r"])
 				var rot := float(b["rot"])

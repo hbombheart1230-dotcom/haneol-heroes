@@ -16,7 +16,7 @@ const HERO_SLOTS := {
 }
 ## 공격 제 칸 (간판·필살): [공격 id, 속성, 그림 파일]
 const OWN := {
-	"oshiwake": [["W_wall", "impact_vfx", "oshiwake_wall"], ["Beat_gong_walls", "strike_vfx", "oshiwake_wall"]],  # 화살 비는 표시 원마다 (test_mark_fx, 12-22)
+	"oshiwake": [],  # 방패벽 = 박히며 흙이 튐 (PlantKickFx, 30: 큰 쇠 초승달을 뺌)  # 화살 비는 표시 원마다 (test_mark_fx, 12-22)
 	"galdahap": [["Beat_ring3", "strike_vfx", "galdahap_ring"]],  # 앞 두 고리는 표시 원마다 눈 터짐 (test_mark_fx, 12-22)
 }
 ## 영웅급에서 실제로 그려지는 그림 (12-22 대장 원소 늘 켬: 제 칸 그림을 원소 그림으로 갈아 끼운 사본). 갈다합 고리는 그림 그대로, 나타남만.

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PushStrokeData" format=3]
+
+; 오시와케 밀어내기 (30): 둥근 쇠빛 앞날이 앞으로 밀고 나감. 쇠 깃 넷의 부채 대신.
+[ext_resource type="Script" path="res://scripts/data/push_stroke_data.gd" id="1_p"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_p")
+palette = ExtResource("pal")
