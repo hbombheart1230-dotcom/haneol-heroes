@@ -2,17 +2,21 @@ class_name FoeHuntData
 extends Resource
 ## 적장 사냥의 수치 (data/runs/foe_hunt.tres). 적의 수치·기술은 전장 것 그대로 — 여기는 칸 짜임·회복·경험치만.
 
-## 정예 칸: 같은 무리가 groups번 (앞 무리가 next_left 이하로 남으면 다음). 한 무리 = 전장 마지막 물결의 졸병 몇 + 정예 몇
-## (정예가 모자라면 되풀이해 최소를 채운다). 고를 큰 변형 수는 한 무리의 정예 수까지만 (FoeHuntRun).
+## 모든 칸을 치르는 지도 (사용자 12-24 "맵도 바꿔, 공통 맵으로"): 이 전장의 바닥·테두리·소품만 쓰고, 적·대장·음악은 제 전장 것.
+@export_file("*.tres") var field: String = "res://data/stages/survival_field.tres"
+## 정예 칸 (졸병 없음, 사용자 12-24): 같은 정예 무리가 groups번 (앞 무리가 next_left 이하로 남으면 다음). 한 무리 = 그 전장의 정예 몇
+## (모자라면 되풀이해 최소를 채운다). 고를 큰 변형 수는 한 무리의 정예 수까지만 (FoeHuntRun).
 @export var groups: int = 2
-@export var next_left: int = 3
-@export var grunts: int = 12
+@export var next_left: int = 1
 @export var elites_min: int = 2
 @export var elites_max: int = 3
+## 바퀴가 돌 때마다 겹쳐 나오는 적장: 정예 무리에 하나씩 더 (elite_more까지), 중장 무리에 하나씩 더 (mid_more까지).
+@export var elite_more: int = 2
+@export var mid_more: int = 1
 ## 칸을 깰 때마다 채우는 체력 (최대 체력의 몫).
 @export_range(0.0, 1.0, 0.01) var heal: float = 0.2
-## 전장 차례마다 처치 경험치에 곱하는 값: 물결이 여섯에서 둘로 줄어든 만큼 (모자라면 마지막 값).
-@export var xp_scale: PackedFloat32Array = PackedFloat32Array([3.5, 1.4, 1.4])
+## 전장 차례마다 처치 경험치에 곱하는 값: 물결이 여섯에서 둘로 줄고 졸병이 없는 만큼 (모자라면 마지막 값). 졸병을 뺀 뒤 값은 어림 (재지 않음, 12-24).
+@export var xp_scale: PackedFloat32Array = PackedFloat32Array([4.5, 1.8, 1.8])
 ## 숨 고르기의 패 고르기 (LevelRules와 같은 뜻): 숨 고르기가 여섯에서 둘로 줄어, 전장 규칙 그대로면 적립한 패를 거의 버린다.
 @export var picks_per_break: int = 3
 @export var cards_per_break: int = 6

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PatchLookData" format=3]
+
+; 모래먼지: 바람에 옆으로 쓸린 모래 결과 낟알.
+[ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+deep = Color(0.5, 0.37, 0.2, 1)
+body = Color(0.7, 0.55, 0.33, 1)
+light = Color(0.87, 0.74, 0.51, 1)
+shine = Color(1, 0.95, 0.8, 1)
+ink = Color(0.34, 0.24, 0.12, 1)
+cover = 0.7
+ragged = 0.09
+bleed = 44.0
+line = 0.5
+grain_px = 80.0
+stretch = 3.2
+flow = 0.35
+grain = 0.95
+gloss = 0.0
+specks = 0.45
+tide = 0.4

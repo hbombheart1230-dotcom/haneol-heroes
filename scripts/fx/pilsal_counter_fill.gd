@@ -59,12 +59,13 @@ func _draw() -> void:
 	var a := e.global_position + dir * e.body_radius * EnemySprite.look(e) * 0.8  # 몸 가장자리부터 (몸을 덮지 않게, astra 1차 '가림')
 	var reach := e.attack.data.length if e.attack.data and e.attack.data.length > 0.0 else 0.0
 	var b := e.global_position + dir * maxf(reach, e.global_position.distance_to(c) + 60.0)  # 돌진 길이 끝까지 (12-20 영상: 영웅까지만이면 몸에 가려 짧음)
+	b = in_sight(a, b, BossPilsalAnswer.view_rect())
 	var head := a.lerp(b, k)
 	var full := stop >= 1.0 and now >= to_t
 	var halted := stop < 1.0 and k >= stop - 0.001
 	var dry := 0.0
 	if halted:  # 멎은 때부터 머리 불빛이 먹으로 마른다
-		var t_stop := from_t + (to_t - from_t) * (1.0 - sqrt(1.0 - clampf(stop, 0.0, 1.0)))  # ease_out 역
+		var t_stop := from_t + (to_t - from_t) * clampf(stop, 0.0, 1.0)
 		dry = clampf((now - t_stop) / DRY_T, 0.0, 1.0)
 	var ang := (b - a).angle()
 	InkPaint.along(self, InkPaint.STROKE, a, b, W * 0.5, TRACK)  # 마른 붓 자국: 남은 길이 (astra 1차 '남은 거리')
@@ -80,3 +81,18 @@ func _draw() -> void:
 	if full:  # 빛: 다 찬 순간 길 전체 한지·금빛 한 번, 그 뒤 옅은 금빛이 남는다 (창 열림 동안)
 		var u := clampf((now - to_t - HOLD_T) / FLASH_T, 0.0, 1.0)
 		InkPaint.along(self, InkPaint.STROKE, a, b, W * lerpf(1.9, 0.8, u), Color(LIGHT, lerpf(0.95, 0.5, u)))
+
+
+## 순수: 띠 끝을 화면 안으로 — 길이 화면 밖까지 뻗으면 다 찬 순간이 안 보였다 (12-24 영상). 너무 짧아지지는 않게 (MIN_LONG).
+const MIN_LONG := 150.0
+
+
+static func in_sight(a: Vector2, b: Vector2, view: Rect2) -> Vector2:
+	if not view.has_area() or view.has_point(b) or not view.has_point(a):
+		return b
+	var long := a.distance_to(b)
+	for i in range(1, 40):
+		var q := a.lerp(b, 1.0 - i / 40.0)
+		if view.has_point(q) or a.distance_to(q) <= MIN_LONG:
+			return q
+	return a + (b - a) / long * minf(long, MIN_LONG)

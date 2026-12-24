@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PatchLookData" format=3]
+
+; 얼음: 흰 금이 간 푸른 판, 하늘빛이 매끈하게 눕는다.
+[ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+deep = Color(0.4, 0.6, 0.74, 1)
+body = Color(0.62, 0.8, 0.89, 1)
+light = Color(0.84, 0.94, 0.97, 1)
+shine = Color(1, 1, 1, 1)
+ink = Color(0.2, 0.36, 0.48, 1)
+crack = Color(1, 1, 1, 1)
+cover = 0.62
+ragged = 0.09
+bleed = 16.0
+grain_px = 150.0
+flow = 0.0
+grain = 0.5
+gloss = 0.7
+sky = 0.6
+cracks = 0.85
+crack_px = 62.0
+tide = 0.45

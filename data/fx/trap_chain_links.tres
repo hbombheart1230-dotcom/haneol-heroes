@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ChainLinksData" format=3]
+
+; 이만주 쇠덫의 사슬 (12-24): 구루시마 사슬과 같은 고리 이음, 가늘고 땅에 누워 있다 (처지지 않음).
+[ext_resource type="Script" path="res://scripts/data/chain_links_data.gd" id="1_cl"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kur_link_atlas.png" id="2_at"]
+
+[resource]
+script = ExtResource("1_cl")
+atlas = ExtResource("2_at")
+link_px = 24.0
+max_links = 40
+points = 10
+gravity = 0.0
+slack_bite = 1.0
+bite_shake = 9.0
+bite_shake_t = 0.35
+shadow_alpha = 0.5

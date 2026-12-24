@@ -10,6 +10,8 @@ extends Resource
 @export var note: String = ""
 @export var enemies: Array[EnemyData] = []
 @export var first_count: int = 4
+## 맨 첫 무리만 이 수 (0 = first_count 그대로): 적장 사냥의 첫 정예는 혼자 (메인 12-24).
+@export var lead_count: int = 0
 ## 이 물결에서 동시에 있는 적 최대 (0 = WaveSetData.max_alive). 난이도 단계의 추가 수는 여기에도 더해진다.
 ## 하데스: 상한 = 2.3 + 0.35 × 방 깊이 (docs/research/hades_data.md) → 한산 3 · 4 · 5.
 @export var max_alive: int = 0

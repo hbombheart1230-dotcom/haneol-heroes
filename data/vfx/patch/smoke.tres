@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PatchLookData" format=3]
+
+; 화약 연기: 땅에 깔려 옆으로 흐르는 잿빛.
+[ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+deep = Color(0.27, 0.27, 0.3, 1)
+body = Color(0.48, 0.48, 0.51, 1)
+light = Color(0.7, 0.7, 0.72, 1)
+shine = Color(0.9, 0.9, 0.9, 1)
+ink = Color(0.17, 0.17, 0.2, 1)
+cover = 0.68
+ragged = 0.09
+bleed = 54.0
+line = 0.35
+grain_px = 130.0
+stretch = 1.9
+flow = 0.5
+grain = 1.15
+gloss = 0.0
+tide = 0.2

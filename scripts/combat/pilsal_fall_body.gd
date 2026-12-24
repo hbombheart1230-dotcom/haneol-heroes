@@ -105,6 +105,7 @@ static func step(e: Enemy, d: PilsalFallData) -> bool:
 	if not e.has_meta(FLIP):
 		if BossBreak.broken(e):
 			e.set_meta(FLIP, now)
+			_look_up(float(e.get_meta(BossBreak.UNTIL, now)) - now, d)
 		elif now - float(e.get_meta(BODY)) > 3.0:  # 무력화가 안 열렸다 (죽음 등)
 			finish(e)
 			return false
@@ -151,6 +152,18 @@ static func drive(e: Enemy, rig: Node, d: PilsalFallData = null) -> bool:
 	rig.set_body(Vector2.ZERO, p.twist, p.bend, p.knee, p.spread)
 	PilsalFallThud.beats(e, now, d)
 	return true
+
+
+## 누운 머리가 화면 위 막대에 가리지 않게 카메라가 조금 위를 본다 (그림만: 판정 화면은 offset을 빼고 본다). 정해진 시간 뒤 스스로 돌아와,
+## 누운 채 쓰러져도 화면이 올라간 채 남지 않는다.
+static func _look_up(hold: float, d: PilsalFallData) -> void:
+	var fb := Feedback.instance
+	if GameTime.clock.is_valid() or fb == null or d.look_up <= 0.0:
+		return
+	var tw := fb.create_tween()
+	tw.tween_property(fb, "look", Vector2(0.0, -d.look_up), d.fall).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(maxf(hold - d.fall - d.rise_before, 0.0))
+	tw.tween_property(fb, "look", Vector2.ZERO, d.rise).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## 넘어진 몸이 3D 칸 밖으로 잘리지 않게. 스프라이트는 화면 크기가 바뀐 것을 모른다 → 칸을 다시 단다 (EnemyDeathPose와 같음).
