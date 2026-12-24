@@ -188,7 +188,7 @@ class Ribbons:
 
 	func shard(rim: PackedVector2Array, size: float, c: Color) -> void:
 		for pass_i in 2:  # 먹 테 (조금 크게) → 몸
-			var grow := 1.0 + 3.0 / size if pass_i == 0 else 1.0
+			var grow := 1.0 + 2.0 / size if pass_i == 0 else 1.0
 			var peak := Vector2(-0.18, -0.24)
 			for k in rim.size():
 				var a := rim[k] * grow

@@ -132,6 +132,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(BossFlingView.DUST)
 	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO and not found["flow"].has(RopeStrand.SHADER):  # 밧줄 (12-23)
 		found["flow"].append(RopeStrand.SHADER)
+	if r is LightningSkill and not found["flow"].has(GwStorm.BOLT):  # 광개토 낙뢰 (27): 표시만 — 그물째 GwStorm.warm이 데운다
+		found["flow"].append(GwStorm.BOLT)
 	if r is SkillDef and String((r as SkillDef).display_name) != "":
 		found["words"].append(String((r as SkillDef).display_name))
 	for p in r.get_property_list():

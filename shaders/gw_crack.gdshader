@@ -8,10 +8,10 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform float now = 0.0;
 uniform float core = 0.0;
 uniform vec4 gold : source_color = vec4(1.0, 0.9, 0.3, 1.0);
-uniform vec4 deep : source_color = vec4(1.0, 0.5, 0.06, 1.0);
+uniform vec4 deep : source_color = vec4(1.0, 0.74, 0.12, 1.0);
 uniform vec4 hot : source_color = vec4(1.0, 0.98, 0.86, 1.0);
 uniform vec4 ink : source_color = vec4(0.05, 0.035, 0.025, 1.0);
-uniform vec2 half_px = vec2(0.03, 0.08);  // 반경에 대한 반 굵기 (작은 · 큰)
+uniform vec2 half_px = vec2(0.032, 0.115);  // 반경에 대한 반 굵기 (작은 · 큰)
 
 varying flat vec4 inst;
 varying flat float age;
@@ -59,7 +59,7 @@ void fragment() {
 	float b = body * (0.5 + 0.55 * n1 + 0.4 * n2);
 	float aa = fwidth(d) + 0.0001;
 	float fill = smoothstep(b + aa, b - aa, d);
-	float heat = exp(-max(age - mix(0.02, 0.16, big) - 0.2 * big * (1.0 - s), 0.0) * mix(14.0, 2.6, big));  // 끝부터 식는다
+	float heat = exp(-max(age - mix(0.02, 0.16, big) - 0.2 * big * (1.0 - s), 0.0) * mix(8.0, 2.6, big));  // 끝부터 식는다
 	float seam = smoothstep(b * 0.72, b * 0.3, d);
 	vec3 lava = mix(mix(deep.rgb, gold.rgb, seam), hot.rgb, smoothstep(b * 0.4, 0.0, d) * mix(0.35, 0.8, core) * heat);
 	float keep = smoothstep(0.0, 0.12, (1.0 - k) * 1.35 - s * 0.35 - n2 * 0.2);  // 끝부터 아묾

@@ -38,10 +38,8 @@ extends SkillDef
 @export var last_gap: float = 0.0
 @export var last_shake: float = 0.0
 @export var last_sfx: StringName = &""
-@export var last_vfx_gain: int = 0
-## 광개토 축 '무게' (메인 12-07): 끝 큰 벼락에 멈칫(초, 멈춤 끈 쪽은 없음)·땅울림 그림(반경 = 큰 벼락 판정)·땅울림 소리.
+## 광개토 축 '무게' (메인 12-07): 끝 큰 벼락에 멈칫(초, 멈춤 끈 쪽은 없음)·땅울림 소리.
 @export var last_stop: float = 0.0
-@export var last_ground_vfx: SkillVfxData
 @export var last_ground_sfx: StringName = &""
 ## 기 모았다 쾅 (사용자 2026-12-08): 모으는 동안 번개 기운·어두워지는 하늘·차오르는 소리, 끝 큰 벼락 직전 멈칫, 쾅에 번쩍임.
 ## 그림만. 비면 예전. 판정·피해는 그대로 (큰 벼락의 멈춤·흔들림·북·땅 자국은 위 last_* 그대로).
@@ -176,7 +174,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 			ctx.fx.add_slash(at + Vector2(0, -420), at, 10.0, 0.22, fx_color)  # 하늘에서 내리꽂힘
 		var keep := vfx_impact
 		if storm:  # 그림은 GwStorm이 맡고, 여기서는 소리·떨림·무대 장치만
-			vfx_impact = GwBolt.mark_art(keep)
+			vfx_impact = GwStorm.quiet(keep)
 		ctx.impact(at, Vector2.ZERO, sr, sr + splash_edge_px)
 		vfx_impact = keep
 		if storm and big:
@@ -187,7 +185,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 			ctx.shake(last_shake)
 			if last_sfx != &"" and Feedback.instance:
 				Feedback.instance.play(last_sfx, 0.0)
-			_weight(ctx, at, sr)
+			_weight(ctx)
 			ChargeBuildupFx.boom(ctx.player)  # 쾅 번쩍 + 하늘이 밝아진다
 		if ctx.fx and range_rings:
 			ctx.fx.add_ring(at, sr, 0.3, Color(1, 1, 1))
@@ -216,12 +214,10 @@ func bolts_along(ctx: SkillContext, a: Vector2, b: Vector2, n: int, beat: float)
 	return hits
 
 
-## 끝 큰 벼락의 무게: 멈칫 + 땅울림 그림·소리 (데이터가 비면 없음).
-func _weight(ctx: SkillContext, at: Vector2, sr: float) -> void:
+## 끝 큰 벼락의 무게: 멈칫 + 땅울림 소리 (데이터가 비면 없음. 땅 그림은 GwStorm.land_big).
+func _weight(ctx: SkillContext) -> void:
 	if last_stop > 0.0 and ctx.hit_stop_enabled and is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
 		GameTime.stop(ctx.player.get_tree(), last_stop, 0.05, 0.0, true, 0.0, &"gw_lightning_last")
-	if last_ground_vfx and vfx_impact == null:
-		Feedback.vfx_burst(last_ground_vfx, at, Vector2.ZERO, vfx_level, sr + splash_edge_px)
 	if last_ground_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(last_ground_sfx, 0.0, 0.8)
 
@@ -244,7 +240,7 @@ func _linger(ctx: SkillContext, at: Vector2, big_at: float) -> int:
 				return
 			var keep := vfx_impact
 			if is_instance_valid(storm):
-				vfx_impact = GwBolt.mark_art(keep)
+				vfx_impact = GwStorm.quiet(keep)
 				storm.land(at, r * 0.8 + splash_edge_px, true)
 			ctx.impact(at, Vector2.ZERO, r * 0.8, r * 0.8 + splash_edge_px)
 			vfx_impact = keep

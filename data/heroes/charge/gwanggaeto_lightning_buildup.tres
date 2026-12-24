@@ -1,18 +1,14 @@
 [gd_resource type="Resource" script_class="ChargeBuildupData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/charge_buildup_data.gd" id="1_cb"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_bolt.png" id="2_spark"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_wash_rect.png" id="3_sky"]
 
 [resource]
 resource_name = "기 모았다 쾅"
 script = ExtResource("1_cb")
-spark_art = ExtResource("2_spark")
-spark_count = Vector2i(2, 9)
-spark_radius = Vector2(34, 110)
-spark_size = Vector2(36, 96)
+spark_count = Vector2i(1, 3)
+spark_radius = Vector2(50, 150)
 spark_flicker = 0.07
-spark_color = Color(1, 0.93, 0.3, 0.9)
 sky_art = ExtResource("3_sky")
 sky_color = Color(0.02, 0.018, 0.035, 1)
 sky_max = 0.84

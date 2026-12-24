@@ -45,6 +45,18 @@ static func of(fx: Node) -> GwStorm:
 	return s
 
 
+## 판 시작 예열: 그물을 만들고 겹마다 하나씩 거의 안 보이게 그려 셰이더를 미리 짠다 (parent = FxWarmupLayer, 두어 틀 뒤 같이 사라진다).
+static func warm(parent: Node) -> void:
+	var s := GwStorm.new()
+	s.modulate = Color(0.01, 0.01, 0.01, 0.01)  # 더하는 빛은 색도 낮춰야 안 보인다
+	parent.add_child(s)
+	s.fall(Vector2.ZERO, 0.0, false)
+	s.fall(Vector2.ZERO, 0.0, true)
+	s.land(Vector2.ZERO, 40.0)
+	s.land_big(Vector2.ZERO, 40.0)
+	s.arc(Vector2.ZERO, Vector2(40, 0))
+
+
 func _ready() -> void:
 	var f := Feedback.instance
 	_under = Node2D.new()
@@ -60,7 +72,7 @@ func _ready() -> void:
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
-	_arcs = _layer(_over, &"arc", BOLT, 12, hot)
+	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
 	_big = _layer(_over, &"big", BOLT, 3, hot)
 	_sparks = _layer(_over, &"spark", DEBRIS, 20, hot)
 
@@ -114,6 +126,26 @@ func _light(at: Vector2, r: float, life: float) -> void:
 func arc(a: Vector2, b: Vector2) -> void:
 	var d := b - a
 	_arcs.put(Transform2D(d, d.orthogonal() * -1.0, a), _now, FALL * 0.5, _pick(&"arc"), 3.0, VfxRng.f(), 0.26)
+
+
+## 벼락 소리·떨림·무대 장치만 남긴 기술 그림 자료 (SkillContext.impact에 줄 것): 그림은 GwStorm이 맡는다.
+static func quiet(d: SkillVfxData) -> SkillVfxData:
+	if d == null:
+		return null
+	var c: SkillVfxData = _quiet.get(d.get_instance_id())
+	if c == null:
+		c = d.duplicate() as SkillVfxData
+		c.bolt_segments = 0
+		c.decal = null
+		c.count = 0
+		c.ground_time = 0.0
+		c.stage_look = null
+		c.stack = null
+		_quiet[d.get_instance_id()] = c
+	return c
+
+
+static var _quiet: Dictionary = {}
 
 
 ## 좌우를 뒤집어 같은 벌도 달라 보이게.

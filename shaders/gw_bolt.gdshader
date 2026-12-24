@@ -9,7 +9,7 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform float now = 0.0;
 uniform float core = 0.0;  // 0 = 가 (금빛 몸에 먹 결), 1 = 나 (뜨거운 심)
 uniform vec4 gold : source_color = vec4(1.0, 0.93, 0.3, 1.0);
-uniform vec4 deep : source_color = vec4(1.0, 0.66, 0.1, 1.0);
+uniform vec4 deep : source_color = vec4(1.0, 0.8, 0.16, 1.0);
 uniform vec4 hot : source_color = vec4(1.0, 0.99, 0.9, 1.0);
 uniform vec4 ink : source_color = vec4(0.05, 0.035, 0.02, 1.0);
 uniform vec4 half_px = vec4(9.5, 46.0, 3.6, 5.0);  // 종류마다 줄기 반 굵기

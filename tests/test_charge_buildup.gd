@@ -42,10 +42,9 @@ func _data() -> ChargeBuildupData:
 func test_data_is_brush_and_not_red() -> void:
 	var d := _data()
 	assert_object(d).is_not_null()
-	assert_object(d.spark_art).is_not_null()
 	assert_object(d.sky_art).is_not_null()
-	assert_float(d.sky_max).is_between(0.1, 0.6)  # 적 예고가 읽히게 너무 어둡지 않게
-	for c: Color in [d.spark_color, d.flash_color]:
+	assert_float(d.sky_max).is_between(0.6, 0.9)  # 번개가 돋보이게 확실히 어둡게 (27, 사용자 "강력하게"). 적·예고는 하늘 위에 그대로 그려진다
+	for c: Color in [d.flash_color]:
 		assert_float(c.r - c.g).is_less(0.25)  # 빨강은 적 예고 전용
 
 
@@ -56,14 +55,13 @@ func test_charging_builds_sky_and_sparks() -> void:
 	fx.charge(0.2)
 	fx._process(DT)
 	var low := fx.sky_a
-	var low_n := fx._sparks.size()
 	fx.charge(1.0)
 	fx._flicker_left = 0.0
 	fx._process(DT)
 	assert_float(fx.sky_a).is_equal_approx(d.sky_max, 0.001)
 	assert_float(low).is_less(fx.sky_a)
-	assert_int(fx._sparks.size()).is_equal(d.spark_count.y)
-	assert_int(low_n).is_less(fx._sparks.size())
+	assert_int(fx.strands(1.0)).is_equal(d.spark_count.y)
+	assert_int(fx.strands(0.0)).is_less(fx.strands(1.0))
 	assert_object(fx._sky.get_parent()).is_same(arena)
 	assert_vector(fx.global_position).is_equal(player.global_position)
 
