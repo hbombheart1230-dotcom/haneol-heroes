@@ -3,7 +3,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 찍기 전까지는 4배속 + 그리지 않음 (빠름), 찍는 동안은 1배속 · 30칸/초로 돌며 EVERY칸마다 한 장만 그려 담는다.
 ## 게임 코드·자료는 그대로. 영웅 체력만 바닥에 닿기 전에 채운다 (도중에 지지 않게). 싸움 화면에는 시험판 글씨가 없다 (고르기·설정 화면에만 있음).
 ## 클라우드: capture.yml -f resolution=1440x2560 -f fixed_fps=30 -f hh_env=HH_AP_STAGE=..,HH_AP_HERO=..,HH_AP_SEEDS=11,HH_AP_MISS=0,HH_LANG=ko
-## 인자: <출력 폴더> <waves|boss|cards|major> <찍을 초> [waves: 몇째 물결(1부터) · boss: 나온 뒤 몇 초 · cards·major: 몇 번째 고르기]
+## 인자: <출력 폴더> <waves|boss|frenzy|cards|major> <찍을 초> [waves: 몇째 물결(1부터) · boss: 나온 뒤 몇 초 · frenzy: 대장 광폭 뒤 몇 초 · cards·major: 몇 번째 고르기]
 ## env: HH_AP_SUMMON=1 (원정: 찍는 동안 주인 영웅 부르기), HH_SHOT_BOSS_HP=0.6 (찍기 시작할 때 대장 체력을 이 몫까지 깎고 시작)
 ## 결과: big/s_0000.jpg …, 작은 그림 small/t_0000.jpg …, meta.csv (칸, 판 초, 화면 안 적 수, 처치 수, 대장 거리·체력)
 
@@ -110,6 +110,16 @@ func _wait_for(m: Node, bot: StageSim) -> void:
 				var part := OS.get_environment("HH_SHOT_BOSS_HP")
 				if part != "":
 					b.health.current = mini(b.health.current, int(b.health.max * float(part)))
+				_start(m)
+		"frenzy":
+			var f := _boss(m)
+			if f == null:
+				return
+			if BossFrenzy.on(f):
+				_boss_t += 1.0 / 60.0
+			else:  # 광폭이 켜질 때까지 체력을 낮춰 둔다 (쓰러지지는 않게)
+				f.health.current = clampi(f.health.current, 1, int(f.health.max * 0.09))
+			if _boss_t >= _at:
 				_start(m)
 
 
