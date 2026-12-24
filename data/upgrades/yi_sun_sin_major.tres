@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/run/upgrade_pool.gd" id="1_pool"]
 [ext_resource type="Script" path="res://scripts/run/upgrade_def.gd" id="2_up"]
 [ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="3_mod"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/sign_storm.png" id="icon_sign_storm"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/major_whirl.png" id="icon_major_whirl"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/major_burst.png" id="icon_major_burst"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/major_triple.png" id="icon_major_triple"]
@@ -21,7 +22,7 @@ value = 2.0
 
 [sub_resource type="Resource" id="Up_major_whirl"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
+vfx_level_gain = 1
 id = &"major_whirl"
 form_of = &"tap"
 title = "해룡참 · 거듭 베기"
@@ -32,7 +33,6 @@ color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_whirl_0")])
-branch = &"blade"
 
 [sub_resource type="Resource" id="Mod_major_burst_0"]
 script = ExtResource("3_mod")
@@ -50,7 +50,7 @@ value = 30.0
 
 [sub_resource type="Resource" id="Up_major_burst"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
+vfx_level_gain = 1
 id = &"major_burst"
 form_of = &"dash"
 title = "파도격 · 넓은 파도"
@@ -61,7 +61,6 @@ color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_burst_0"), SubResource("Mod_major_burst_1")])
-branch = &"wave"
 
 [sub_resource type="Resource" id="Mod_major_triple_0"]
 script = ExtResource("3_mod")
@@ -72,7 +71,7 @@ value = 2.0
 
 [sub_resource type="Resource" id="Up_major_triple"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
+vfx_level_gain = 1
 id = &"major_triple"
 form_of = &"charge"
 title = "칼바람 · 세 갈래"
@@ -82,7 +81,6 @@ color = Color(0.3, 0.6, 1, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_triple_0")])
-branch = &"wave"
 
 [sub_resource type="Resource" id="Mod_major_radial_0"]
 script = ExtResource("3_mod")
@@ -93,7 +91,7 @@ value = 8.0
 
 [sub_resource type="Resource" id="Up_major_radial"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
+vfx_level_gain = 1
 id = &"major_radial"
 form_of = &"counter"
 title = "울돌목 · 사방 검기"
@@ -104,7 +102,6 @@ color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_radial_0")])
-branch = &"blade"
 
 [sub_resource type="Resource" id="Mod_major_follow_0"]
 script = ExtResource("3_mod")
@@ -115,7 +112,7 @@ value = 0.6
 
 [sub_resource type="Resource" id="Up_major_follow"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
+vfx_level_gain = 1
 id = &"major_follow"
 form_of = &"counter"
 title = "울돌목 · 이어 베기"
@@ -126,7 +123,6 @@ color = Color(0.92, 0.86, 0.6, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_0")])
-branch = &"blade"
 
 [sub_resource type="Resource" id="Mod_major_trail_0"]
 script = ExtResource("3_mod")
@@ -137,7 +133,7 @@ value = 4.0
 
 [sub_resource type="Resource" id="Up_major_trail"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
+vfx_level_gain = 1
 id = &"major_trail"
 form_of = &"dash"
 title = "파도격 · 되짚어 베기"
@@ -148,7 +144,6 @@ color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_0")])
-branch = &"wave"
 
 [sub_resource type="Resource" id="Mod_major_lance_0"]
 script = ExtResource("3_mod")
@@ -166,7 +161,7 @@ value = 264.0
 
 [sub_resource type="Resource" id="Up_major_lance"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
+vfx_level_gain = 1
 id = &"major_lance"
 form_of = &"charge"
 title = "칼바람 · 외줄기"
@@ -177,7 +172,6 @@ color = Color(0.3, 0.6, 1, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_lance_0"), SubResource("Mod_major_lance_1")])
-branch = &"wave"
 
 [sub_resource type="Resource" id="Mod_major_ring_0"]
 script = ExtResource("3_mod")
@@ -195,7 +189,7 @@ value = 3.0
 
 [sub_resource type="Resource" id="Up_major_ring"]
 script = ExtResource("2_up")
-vfx_level_gain = 3
+vfx_level_gain = 1
 id = &"major_ring"
 form_of = &"counter"
 title = "울돌목 · 여섯 칼"
@@ -206,8 +200,41 @@ color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_ring_0"), SubResource("Mod_major_ring_1")])
-branch = &"blade"
+
+[sub_resource type="Resource" id="Mod_sign_storm_0"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"finish_blades"
+op = 0
+value = 8.0
+
+[sub_resource type="Resource" id="Up_sign_storm"]
+script = ExtResource("2_up")
+vfx_level_gain = 1
+id = &"sign_storm"
+form_of = &"tap"
+title = "해룡참 · 검기 폭풍"
+description = "세 번째 해룡참마다
+앞으로 곧은 검기 여덟 줄"
+icon = ExtResource("icon_sign_storm")
+color = Color(0.92, 0.86, 0.6, 1)
+max_stacks = 1
+weight = 1.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sign_storm_0")])
+
+[sub_resource type="Resource" id="Up_major_tide"]
+script = ExtResource("2_up")
+vfx_level_gain = 1
+id = &"major_tide"
+form_of = &"dash"
+title = "파도격 · 물살"
+description = "맞은 졸병이 미끄러져
+다른 적과 부딪힌다"
+icon = ExtResource("icon_major_burst")
+color = Color(0.2, 0.5, 0.9, 1)
+max_stacks = 1
+weight = 1.0
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_whirl"), SubResource("Up_major_burst"), SubResource("Up_major_triple"), SubResource("Up_major_radial"), SubResource("Up_major_follow"), SubResource("Up_major_trail"), SubResource("Up_major_lance"), SubResource("Up_major_ring")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_major_whirl"), SubResource("Up_sign_storm"), SubResource("Up_major_triple"), SubResource("Up_major_lance"), SubResource("Up_major_follow"), SubResource("Up_major_radial"), SubResource("Up_major_trail"), SubResource("Up_major_tide")])

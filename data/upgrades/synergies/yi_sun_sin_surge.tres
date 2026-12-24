@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://scripts/run/synergy_echo.gd" id="2_echo"]
 
-; 순신 짝 노도 마무리: 반격 · 노도 + 해룡참 · 마무리 베기 → 반격 뒤 3초 안 해룡참(4타 마무리)이 한 번 더 휘감는다.
+; 순신 짝 노도 마무리: 울돌목 · 칼물결 + 해룡참 · 겹물결 → 반격 뒤 3초 안 해룡참(4타 마무리)이 한 번 더 휘감는다.
 [sub_resource type="Resource" id="Echo_surge"]
 script = ExtResource("2_echo")
 trigger_skill = &"counter"
@@ -21,6 +21,6 @@ id = &"yi_surge_finish"
 title = "노도 마무리"
 description = "반격 뒤 3초 안에 낸 해룡참이
 한 번 더 휘감는다 (피해 60%)."
-needs = Array[StringName]([&"counter_power", &"haeryong_finish"])
+needs = Array[StringName]([&"counter_power", &"haeryong_deep"])
 partner_weight = 1.3
 effect = SubResource("Echo_surge")

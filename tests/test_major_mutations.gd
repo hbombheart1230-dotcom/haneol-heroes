@@ -141,18 +141,6 @@ func test_blade_cards_stay_in_a_fan() -> void:
 		by[u.id] = u
 	var power: Resource = by[&"counter_power"]
 	var props := (power.get("mods") as Array).map(func(m: Resource) -> StringName: return m.get("property"))
-	assert_array(props).contains([&"radial_blades", &"blade_life"])
-	var ring: Resource = by[&"major_ring"]
-	for m in ring.get("mods"):
-		assert_str(String(m.get("property"))).is_not_equal("cone_deg")
-	var cuts := 0.0
-	var reach := 0.0
-	for m in ring.get("mods"):
-		if m.get("property") == &"cuts":
-			cuts = m.get("value")
-		if m.get("property") == &"radius":
-			reach = m.get("value")
+	assert_array(props).contains([&"blade_life"])  # 패 v4: 칼물결은 범위·검기 길이만 (줄 수는 사방 검기 몫)
 	var c := HERO.kit.counter as CounterSlashSkill
-	assert_int(c.cuts + int(cuts)).is_equal(6)
-	assert_float(c.radius + reach).is_equal_approx(320.0, 0.01)
 	assert_float(c.blade_fan_deg).is_less(360.0)
