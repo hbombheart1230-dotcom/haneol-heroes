@@ -3,6 +3,7 @@
 #    androidx가 붙이는 <패키지>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION). VIBRATE·BILLING이 없거나 다른 권한이 붙으면 실패 (2026-12-07 전체판 구매)
 #  - android.hardware.screen.portrait 는 선택사항 (세로 고정이 넣는 필수 기능 선언 때문에 기기가 걸러지지 않게)
 #  - 대상 SDK 36 이상 (Play 2026-08-31부터), 64비트 라이브러리 있음, 16KB 메모리 쪽 (Play 2027-02-01부터: arm64 ELF 정렬 0x4000 + 묶음 설정 16K) (2026-12-24)
+#  - 백업 켬 + 규칙 둘 다 (규칙이 빠지면 구매 파일·로그까지 백업된다, patch_android_manifest.ps1)
 #  - 필수 하드웨어 기능 목록을 찍는다 (GLES 3.0 은 엔진에 필요해서 필수로 둔다)
 # AAB 의 매니페스트는 proto 형식이라 aapt2 가 읽을 수 있게 임시 zip 으로 옮겨 dump badging 한다.
 #   powershell -ExecutionPolicy Bypass -File tools/build/check_aab_manifest.ps1 [-Aab build/android/haneol-heroes.aab]
@@ -57,8 +58,15 @@ try {
         }
     }
 } finally { $dst.Dispose(); $src.Dispose() }
-try { $badging = & $aapt2 dump badging $probe 2>&1 | ForEach-Object { "$_" } }
+try {
+    $badging = & $aapt2 dump badging $probe 2>&1 | ForEach-Object { "$_" }
+    $tree = (& $aapt2 dump xmltree --file AndroidManifest.xml $probe 2>&1 | ForEach-Object { "$_" }) -join "`n"
+}
 finally { Remove-Item $probe -ErrorAction SilentlyContinue }
+if ($tree -notmatch "android:allowBackup\([^)]*\)=true") { $fail += "백업이 꺼져 있습니다 (user_data_backup/allow)" }
+foreach ($rule in @("fullBackupContent", "dataExtractionRules")) {
+    if ($tree -notmatch "android:$rule\(") { $fail += "백업 규칙 $rule 이 없습니다 (구매 파일까지 백업됨)" }
+}
 if ($arm64 -eq 0) { $fail += "arm64-v8a 라이브러리가 없습니다 (64비트 필수)" }
 if (-not $page16) { $fail += "묶음 설정이 16KB 쪽 정렬이 아닙니다 (BundleConfig PAGE_ALIGNMENT_16K)" }
 $perms = @($badging | Select-String "^uses-permission: name='([^']+)'" | ForEach-Object { $_.Matches[0].Groups[1].Value })

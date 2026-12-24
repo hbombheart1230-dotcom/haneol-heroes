@@ -41,18 +41,7 @@ try {
             [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Resolve-Path (Split-Path $libDst)).Path + "\" + (Split-Path $libDst -Leaf), $true)
         }
     } finally { $zip.Dispose() }
-    # 세로 고정은 android.hardware.screen.portrait 를 필수 기능으로 끼워 넣는다 (Play 사전 점검: 기기 제한).
-    # 명시적으로 선택사항이라고 적어 두면 그 암묵 선언이 빠진다. 화면 방향(portrait)은 그대로다.
-    # android/ 는 깃 제외라 다시 풀어도 여기서 매번 넣는다 (src/release 매니페스트는 Godot 가 내보낼 때마다 새로 쓴다).
-    $mf = "android/build/src/main/AndroidManifest.xml"
-    $mfText = [System.IO.File]::ReadAllText((Resolve-Path $mf).Path)
-    if ($mfText -notmatch 'android\.hardware\.screen\.portrait') {
-        $decl = "    <uses-feature`r`n        android:name=`"android.hardware.screen.portrait`"`r`n        android:required=`"false`" />`r`n`r`n    <application"
-        $idx = $mfText.IndexOf("    <application")
-        if ($idx -lt 0) { throw "$mf 에 <application 이 없습니다" }
-        $mfText = $mfText.Substring(0, $idx) + $decl + $mfText.Substring($idx + "    <application".Length)
-        [System.IO.File]::WriteAllText((Resolve-Path $mf).Path, $mfText, (New-Object System.Text.UTF8Encoding $false))
-    }
+    & (Join-Path $PSScriptRoot "patch_android_manifest.ps1") -Proj (Get-Location).Path  # 세로 화면 선택사항 + 백업 규칙
     # 출시 관문 (ReleaseGate): 전체판 잠금 켜짐·상품 id·가짜 구매/모두 열기 막힘. 시험판 AAB는 -Trial로 건너뛴다.
     if ($Trial) { Write-Warning "-Trial: 출시 관문을 건너뜁니다 (시험판 AAB)" }
     else {

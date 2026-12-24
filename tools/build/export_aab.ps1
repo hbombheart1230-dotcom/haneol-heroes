@@ -33,6 +33,7 @@ try {
         if (-not (Test-Path (Split-Path $libDst))) { throw "android/build가 없습니다 (README의 gradle 템플릿 설치 참고)" }
         Copy-Item -Force $tpl $libDst
     }
+    & (Join-Path $PSScriptRoot "patch_android_manifest.ps1") -Proj (Get-Location).Path  # 세로 화면 선택사항 + 백업 규칙
     # 출시 관문 (ReleaseGate): 전체판 잠금 켜짐·상품 id·가짜 구매/모두 열기 막힘. 시험판 AAB는 -Trial로 건너뛴다.
     if ($Trial -or $Apk) { Write-Warning "-Trial: 출시 관문을 건너뜁니다 (시험판 AAB·원격 APK)" }
     else {
