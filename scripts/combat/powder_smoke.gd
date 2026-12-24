@@ -46,3 +46,14 @@ func _look() -> void:
 	if is_instance_valid(boss):
 		m.set_shader_parameter("fire_a", Vector3(boss.global_position.x, boss.global_position.y - 60.0, FIRE_PX))
 	m.set_shader_parameter("fire_b", _lamp)
+
+
+## 네모에 그림을 안 건다: 셰이더가 읽는 잡음과 같은 그림을 걸면 그 그림의 읽기 설정(되풀이·흐린 단계)이 네모 쪽 것으로 바뀌어
+## 연기가 줄로 번지고 금 간 돌처럼 날카로워졌다 (12-24).
+func _draw() -> void:
+	if material == null:
+		return
+	var cam := get_viewport().get_camera_2d()
+	var s := CameraView.half(get_viewport(), cam) + Vector2(80, 80) if cam else Vector2(500, 800)
+	var quad := PackedVector2Array([-s, Vector2(s.x, -s.y), s, Vector2(-s.x, s.y)])
+	draw_polygon(quad, PackedColorArray([Color.WHITE]), quad)

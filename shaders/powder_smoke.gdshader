@@ -21,7 +21,7 @@ float hole(vec2 w, vec3 s) {
 }
 
 float lump(vec2 p, float lod) { // 0~1로 편 둥근 덩이. 거울처럼 접어 읽는다 (잡음 그림이 끝에서 안 이어져 줄로 번지던 것)
-	return smoothstep(0.30, 0.70, textureLod(noise_tex, abs(fract(p * 0.9) * 2.0 - 1.0), lod).r);
+	return smoothstep(0.34, 0.66, textureLod(noise_tex, abs(fract(p * 0.9) * 2.0 - 1.0), lod).r);
 }
 
 float glow(vec2 w, vec3 f) {
@@ -52,12 +52,12 @@ void fragment() {
 
 		// 가까운 겹: 크고 흐리게
 		vec2 pn = q / 880.0 - t * vec2(0.075, -0.052) + seed;
-		float a1 = lump(pn, 5.0);
-		float b1 = lump(pn + vec2(-0.030, -0.075), 5.0); // 빛 쪽으로 넉넉히 떨어진 자리와 견준다 (가까우면 잡음 그림의 한 눈금이 금처럼 드러남)
+		float a1 = lump(pn, 4.0);
+		float b1 = lump(pn + vec2(-0.030, -0.075), 4.0); // 빛 쪽으로 넉넉히 떨어진 자리와 견준다 (가까우면 잡음 그림의 한 눈금이 금처럼 드러남)
 		// 먼 겹: 작고 짙게, 가까운 겹에 떠밀린다
 		vec2 pf = q / 430.0 - t * vec2(-0.045, -0.085) + seed * 2.7 + (a1 - 0.5) * 0.16;
-		float a2 = lump(pf, 4.1);
-		float b2 = lump(pf + vec2(-0.034, -0.085), 4.1);
+		float a2 = lump(pf, 3.2);
+		float b2 = lump(pf + vec2(-0.034, -0.085), 3.2);
 		float lit1 = clamp(0.5 + (a1 - b1) * 0.95, 0.0, 1.0);
 		float lit2 = clamp(0.5 + (a2 - b2) * 0.85, 0.0, 1.0);
 
