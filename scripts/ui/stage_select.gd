@@ -200,8 +200,6 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 		return purchase_panel.handle_touch(index, pos, pressed)
 	if scroll and scroll.visible:
 		return scroll.handle_touch(pressed)
-	if StageSelectSide.busy(self):
-		return StageSelectSide.panel(self).handle_touch(pos, pressed)
 	if pressed:
 		_press_index = index
 		_press_what = what_at(pos)
