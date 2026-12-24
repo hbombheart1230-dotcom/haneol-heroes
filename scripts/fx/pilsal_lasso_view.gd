@@ -228,7 +228,7 @@ func _ropes(s: RopeStrand, front: bool) -> void:
 			_flying(s, p)
 		return
 	if not front and rope and _end < 0.0:  # 그림자는 두 끝 발밑을 잇는 땅에
-		s.cast(rope.points, rope.floors, WIDE, 0.5)  # 뜬 만큼 떨어져 옅어지는 그림자 띠 (RopeStrand, 12-24)
+		s.cast(rope.points, rope.floors, WIDE, 0.62)  # 뜬 만큼 떨어져 옅어지는 그림자 띠 (RopeStrand, 12-24)
 	if rope and gone < 1.0 and front == (p.global_position.y >= boss.global_position.y):
 		s.line(rope.points, WIDE, tint)
 	_wraps(s, front)

@@ -179,7 +179,7 @@ func _draw() -> void:
 	var a := 1.0 - pow(clampf(_t / FADE, 0.0, 1.0), 2.0) if phase == Phase.GONE else 1.0
 	var tint := Color(CORD, a)
 	if rope:
-		_strand.cast(rope.points, rope.floors, WIDE, 0.45 * a)  # 땅에 끌리는 꼬리의 그림자 (같은 묶음, 줄보다 먼저)
+		_strand.cast(rope.points, rope.floors, WIDE, 0.6 * a)  # 땅에 끌리는 꼬리의 그림자 (같은 묶음, 줄보다 먼저)
 		_strand.line(rope.points, WIDE, tint)
 	if phase == Phase.ON and run:
 		for i in run.loops:

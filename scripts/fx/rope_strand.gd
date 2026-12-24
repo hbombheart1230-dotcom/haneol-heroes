@@ -32,8 +32,8 @@ func clear() -> void:
 const LIGHT := Vector2(-0.45, -0.89)
 ## 그림자: 뜬 높이 1px마다 옆으로 밀리는 몫 · 이 높이에서 굵기 2배 · 이 높이에서 진하기 절반 · 닿은 자리에서 줄 밑으로 삐져나오는 몫 (굵기의 배).
 const CAST_SLIDE := 0.28
-const CAST_SPREAD := 110.0
-const CAST_FADE := 55.0
+const CAST_SPREAD := 220.0
+const CAST_FADE := 150.0
 const CAST_PEEK := 0.3
 const SHADE := Color(0.07, 0.045, 0.035)  ## 그림자 색 (먹빛 갈색)
 const TAIL_U := 4096.0  ## from_tail 줄의 끝 점 UV (음수 UV는 흙먼지 표시라 양수로 민다)
