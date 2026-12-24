@@ -248,6 +248,7 @@ func test_landing_lays_ice_under_the_spikes() -> void:
 		var e := _puller(true)
 		e.reparent(spawner)
 		e.attack.data = leap
+		e.set_meta(BossElementFx.LEAP_FROM, e.global_position + Vector2(0, -250))
 		if special:
 			e.set_meta(PilsalRange.CENTER, Vector2(200, 300))
 			e.set_meta(PilsalRange.DIR, Vector2.DOWN)
@@ -258,6 +259,8 @@ func test_landing_lays_ice_under_the_spikes() -> void:
 		var ice: Array = spawner.get_children().filter(func(n: Node) -> bool: return n is RoadFx and (n as RoadFx).data.disc)
 		var up: Array = spawner.get_children().filter(func(n: Node) -> bool: return n is IceSpikes)
 		assert_int(ice.size()).is_equal(1)
+		var paths: Array = spawner.get_children().filter(func(n: Node) -> bool: return n is RoadFx and not (n as RoadFx).data.disc)
+		assert_int(paths.size()).is_equal(0 if special else 1)  # 필살에는 뛰어온 길이 없다
 		assert_int(up.size()).is_equal(1)
 		assert_object((ice[0] as RoadFx).data).is_same(LeapTrail.FINALE if special else LeapTrail.LAND)
 		assert_vector((up[0] as Node2D).global_position).is_equal(Vector2(200, 300) if special else e.global_position)

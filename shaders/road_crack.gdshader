@@ -22,6 +22,7 @@ uniform vec4 ink : source_color = vec4(0.05, 0.16, 0.22, 1.0);
 const vec2 PLATE = vec2(64.0, 42.0);  // 판 하나의 크기 px
 const float RAYS = 9.0;                // 퍼지는 꼴: 한 바퀴의 조각 수
 const float CORNERS = 13.0;            // 둥근 판의 꼭짓점 수
+const float SPIKES = 22.0;             // 필살의 끝(snap): 뾰족한 자락과 파인 골이 번갈아 (짝수)
 
 varying vec2 px;
 varying flat float face;
@@ -58,6 +59,15 @@ vec2 spot(vec2 c) {
 	return 0.08 + 0.84 * fract(sin(vec2(dot(c, vec2(12.9898, 78.233)) + seed * 37.7, dot(c, vec2(39.346, 11.135)) + seed * 17.3)) * 43758.5453);
 }
 
+// 둥근 판의 꼭짓점 k의 반지름 (몫). 필살의 끝은 자락(짝수)과 골(홀수)이 크게 갈린다.
+float corner(float k) {
+	float h = h1(k * 4.17 + seed * 23.0);
+	if (snap <= 0.0) {
+		return 1.0 - 0.26 * h;
+	}
+	return mod(k, 2.0) < 0.5 ? 1.0 - 0.2 * h : 0.56 + 0.18 * h;
+}
+
 void fragment() {
 	if (face > 0.5) {
 		vec3 c = face < 1.5 ? ink.rgb : (face < 2.5 ? mix(deep.rgb, body.rgb, 0.25 + 0.35 * tone.g) : mix(core.rgb, hot.rgb, tone.g));
@@ -71,11 +81,13 @@ void fragment() {
 		vec2 mid = px - vec2(half_px.x, 0.0);
 		float rim;
 		if (disc > 0.5) {  // 모난 판: 둘레의 꼭짓점 CORNERS개를 곧은 변으로 잇는다 (각마다 반지름만 섞으면 꽃잎처럼 둥글다)
-			float turn = (atan(mid.y, mid.x) / TAU + 0.5) * CORNERS;
-			float k = min(floor(turn), CORNERS - 1.0);
-			float r0 = 1.0 - 0.26 * h1(k * 4.17 + seed * 23.0);
-			float r1 = 1.0 - 0.26 * h1((k + 1.5 > CORNERS ? 0.0 : k + 1.0) * 4.17 + seed * 23.0);
-			float wedge = TAU / CORNERS;
+			float corners = snap > 0.0 ? SPIKES : CORNERS;
+			float turn = (atan(mid.y, mid.x) / TAU + 0.5) * corners;
+			float k = min(floor(turn), corners - 1.0);
+			float k_next = k + 1.5 > corners ? 0.0 : k + 1.0;
+			float r0 = corner(k);
+			float r1 = corner(k_next);
+			float wedge = TAU / corners;
 			float part = (turn - k) * wedge;
 			rim = half_px.y * r0 * r1 * sin(wedge) / max(r0 * sin(part) + r1 * sin(wedge - part), 0.01) - length(mid);
 		} else {
@@ -122,6 +134,13 @@ void fragment() {
 			a.xy = turned * a.xy;
 			b.xy = turned * b.xy;
 		}
+		float after = snap > 0.0 ? max(age - snap, 0.0) : 0.0;
+		float heave = after > 0.0 ? exp(-7.0 * after) * abs(cos(17.0 * after)) : 0.0;  // 깨진 뒤 두어 번 들썩이고 멎는다
+		if (after > 0.0) {
+			float push = h1(a.z * 5.31 + a.w * 8.77 + seed * 61.0) * TAU;
+			vec2 off = (b.xy - a.xy) / max(length(b.xy - a.xy), 0.01);
+			edge = max(edge + dot(vec2(cos(push), sin(push)), off) * (9.0 * heave + 2.0), 0.0);  // 한쪽 틈은 벌어지고 한쪽은 물린다
+		}
 		vec2 ca = px + a.xy - vec2(half_px.x, 0.0);
 		vec2 cb = px + b.xy - vec2(half_px.x, 0.0);
 		float ra = h1(a.z * 7.13 + a.w * 3.71 + seed * 91.0);
@@ -138,18 +157,26 @@ void fragment() {
 		float melt = smoothstep(life * (0.45 + 0.28 * ra), life * (0.7 + 0.28 * ra), age);  // 판마다 따로 스러진다
 		float keep = on && age > born ? 1.0 - melt : 0.0;
 		float broken = snap > 0.0 ? smoothstep(snap, snap + 0.035, age) : 1.0;
+		float flash = snap > 0.0 ? broken * (1.0 - smoothstep(snap + 0.02, snap + 0.055, age)) : 0.0;  // 모든 틈이 한 번에 하얗게
 		float fresh = max(1.0 - smoothstep(0.0, 0.09, age - born), snap > 0.0 ? broken * (1.0 - smoothstep(snap + 0.02, snap + 0.13, age)) : 0.0);  // 생길 때, 깨질 때 번쩍
 		// 틈의 굵기: 가운데(뿌리) 6, 중간 3, 끝 1. 틈마다 달라 몇은 실금
 		float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
 		float w = next ? (6.2 * (1.0 - smoothstep(0.0, disc > 0.5 ? 1.5 : 0.85, (far + far_b) * 0.5)) + 1.0) * (0.35 + 0.9 * pair) * (pair < 0.18 ? 0.25 : 1.0) : 1.0;
-		w *= broken * (disc > 0.5 ? 2.0 : 1.0);
+		w *= broken * (disc > 0.5 ? 2.0 : 1.0) * (1.0 + 0.9 * flash);
 		float light = clamp(-(a.x * 0.5 + a.y * 0.8) / 40.0, -1.0, 1.0);  // 판마다 한쪽이 밝다
-		vec4 o = vec4(mix(body.rgb, hot.rgb, 0.5), 1.0) * clamp(0.16 + 0.12 * ra + 0.08 * light + 0.42 * fresh + 0.3 * (1.0 - broken), 0.0, 0.72);  // 깨지기 전의 온전한 얼음은 또렷하게
+		vec4 o = vec4(mix(body.rgb, hot.rgb, 0.5), 1.0) * clamp(0.16 + 0.12 * ra + 0.08 * light + 0.42 * fresh + 0.3 * (1.0 - broken) + 0.16 * heave * (ra - 0.3), 0.0, 0.72);  // 깨지기 전의 온전한 얼음은 또렷하게
 		float lip = (1.0 - smoothstep(w * 0.5 + 0.5, w * 0.5 + 2.4, edge)) * (light > 0.0 ? 0.9 : 0.5) * mix(0.0, 1.0, broken);
 		lip = max(lip, (1.0 - smoothstep(0.6, 2.6, rim)) * 0.7);
 		o = vec4(hot.rgb * lip, lip) + o * (1.0 - lip);
 		float gap = (1.0 - smoothstep(w * 0.5 - 0.5, w * 0.5 + 0.6, edge)) * smoothstep(1.1, 2.0, w) * 0.95;
-		o = vec4(mix(ink.rgb, deep.rgb, 0.45) * gap, gap) + o * (1.0 - gap);
+		o = vec4(mix(mix(ink.rgb, deep.rgb, 0.45), hot.rgb, flash) * gap, gap) + o * (1.0 - gap);
+		if (snap > 0.0 && age < snap) {  // 얼 때: 가운데에서 바깥으로 서리가 깃털처럼 번진다
+			float grow = mix(0.3, 1.25, clamp(age / (snap * 0.9), 0.0, 1.0));
+			float r = length(mid) / half_px.y + (texture(noise_tex, px / 130.0 + seed).r - 0.5) * 0.5;
+			float front = 1.0 - smoothstep(grow - 0.09, grow, r);
+			float bloom = front * smoothstep(grow - 0.3, grow - 0.05, r) * 0.6;
+			o = (vec4(hot.rgb * bloom, bloom) + o * (1.0 - bloom)) * front;
+		}
 		COLOR = o * keep;
 	}
 }
