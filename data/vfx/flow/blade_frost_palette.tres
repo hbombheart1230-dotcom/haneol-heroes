@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 중장 곡도 (다라치): 서리 낀 흰 쇠
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+hot = Color(1, 1, 1, 1)
+core = Color(0.93, 0.96, 0.99, 1)
+body = Color(0.72, 0.79, 0.85, 1)
+deep = Color(0.42, 0.51, 0.59, 1)
+ink = Color(0.16, 0.22, 0.28, 1)
