@@ -156,8 +156,8 @@ func test_button_press_summons_once_and_is_consumed() -> void:
 	assert_bool(b.handle_touch(0, c, false)).is_true()
 	assert_int(got[0]).is_equal(1)
 	assert_int(b.rules.charges).is_equal(0)
-	assert_bool(b.handle_touch(0, c, true)).is_true()  # 다 써도 단추 위 누름은 먹는다 (영웅이 엉뚱하게 움직이지 않게)
-	b.handle_touch(0, c, false)
+	assert_bool(b.spent()).is_true()
+	assert_bool(b.handle_touch(0, c, true)).is_false()  # 다 쓴 흐린 단추는 누름을 안 먹는다 (아군 지원 단추와 같게)
 	assert_int(got[0]).is_equal(1)
 	assert_object(b.ally).is_not_null()  # 같이 싸우는 주인 영웅 (AllyHero)
 	assert_bool(b.ally.body.is_invulnerable()).is_true()  # 불려 온 영웅은 맞지 않는다
@@ -169,6 +169,7 @@ func test_button_press_summons_once_and_is_consumed() -> void:
 	assert_float(b._refill_wait).is_equal(AllyCallData.get_default().refill_delay)
 	b._tick_refill(AllyCallData.get_default().refill_delay + 0.1)
 	assert_bool(b.saying_refill()).is_true()
+	assert_bool(b.spent()).is_false()
 	assert_float(b._flash).is_greater(0.0)
 
 

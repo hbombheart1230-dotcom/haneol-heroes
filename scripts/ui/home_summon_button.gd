@@ -124,6 +124,11 @@ func shown() -> bool:
 	return not (main.tutorial_director and main.tutorial_director.running())
 
 
+## 다 써서 흐린 모습인가 (아군 지원 단추와 같은 모습: 고리·횟수 없이 흐리게 기다린다). 시계 규칙이면 예전처럼 고리가 찬다.
+func spent() -> bool:
+	return not rules.by_clock() and not rules.can_use()
+
+
 func center() -> Vector2:
 	return data.button_center(_view_size(), GameSettings.skill_button_enabled)
 
@@ -139,9 +144,9 @@ func is_on(pos: Vector2) -> bool:
 ## 누름 처리 (테스트에서 직접 부른다). 단추 위의 누름이면 true (영웅 조작으로 넘기지 않음).
 func handle_touch(index: int, pos: Vector2, pressed: bool, time: float = -1.0) -> bool:
 	var now := time if time >= 0.0 else Time.get_ticks_msec() / 1000.0
-	if not visible or not shown():
+	if not visible or not shown() or spent():
 		_press_index = -1
-		return false
+		return false  # 다 쓴 흐린 단추는 누름을 먹지 않는다 (아군 지원 단추와 같게: 손가락은 영웅 움직이기로)
 	if pressed:
 		if not is_on(pos):
 			return false
@@ -290,16 +295,14 @@ func _draw() -> void:
 	var ok := rules.can_use()
 	var pressed := _press_index != -1
 	var s := 0.92 if pressed else 1.0 + 0.15 * _flash / 0.35
-	draw_circle(c, (r + HomeSummonData.RIM) * s, UiStyle.LACQUER)
-	_draw_face(c, r * s, ok)
-	draw_arc(c, (r + HomeSummonData.RIM) * s, 0.0, TAU, 48, UiStyle.GOLD if ok else UiStyle.GOLD_DIM, 3.0 if ok else 2.0)
+	var mod := Color(1, 1, 1, AllyCallData.get_default().spent_alpha) if spent() else Color.WHITE  # 아군 지원 단추와 같은 흐림
+	draw_circle(c, (r + HomeSummonData.RIM) * s, UiStyle.LACQUER * mod)
+	_draw_face(c, r * s, ok, mod)
+	draw_arc(c, (r + HomeSummonData.RIM) * s, 0.0, TAU, 48, (UiStyle.GOLD if ok else UiStyle.GOLD_DIM) * mod, 3.0 if ok else 2.0)
 	if not ok and rules.fill() > 0.0:  # 차오르는 고리 (위에서 시계 방향)
 		draw_arc(c, (r + HomeSummonData.RIM) * s, -PI * 0.5, -PI * 0.5 + TAU * rules.fill(), 48, UiStyle.GOLD, 4.0)
-	var st := c + Vector2(r * 0.72, r * 0.72) * s  # 남은 횟수 도장
-	draw_circle(st, 17.0, UiStyle.GOLD if ok else UiStyle.GOLD_DIM)
-	draw_circle(st, 14.5, UiStyle.SEAL_INK if ok else Color(0.3, 0.25, 0.22))
-	UiStyle.text(self, UiStyle.TITLE_FONT, st + Vector2(-14.5, 8.0), str(rules.charges), 22, Ink.PAPER, 29.0,
-		Color(0, 0, 0, 0.0), 0)
+	if rules.by_clock():
+		_draw_count(c + Vector2(r * 0.72, r * 0.72) * s, ok)
 	var ty := c.y - r - HomeSummonData.RIM - data.text_gap  # 단추 위, 오른쪽 끝 맞춤 (오른쪽 기술 줄 위)
 	if _line_left > 0.0:
 		var a := clampf(_line_left / 0.4, 0.0, 1.0)
@@ -309,6 +312,14 @@ func _draw() -> void:
 		_text_right(UiStyle.BODY_FONT, ty, hint, data.font_px, Color(UiStyle.GOLD, a), Color(0, 0, 0, 0.8 * a), 5)
 
 
+## 남은 횟수 도장 (시계 규칙만: 아군 지원 단추에는 없다).
+func _draw_count(st: Vector2, ok: bool) -> void:
+	draw_circle(st, 17.0, UiStyle.GOLD if ok else UiStyle.GOLD_DIM)
+	draw_circle(st, 14.5, UiStyle.SEAL_INK if ok else Color(0.3, 0.25, 0.22))
+	UiStyle.text(self, UiStyle.TITLE_FONT, st + Vector2(-14.5, 8.0), str(rules.charges), 22, Ink.PAPER, 29.0,
+		Color(0, 0, 0, 0.0), 0)
+
+
 ## 오른쪽 끝을 화면 오른쪽 - text_right에 맞춘 한 줄 (넘치면 왼쪽 끝 16px에서 시작).
 func _text_right(font: Font, y: float, s: String, px: int, col: Color, outline: Color, outline_px: int) -> void:
 	var w := font.get_string_size(Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
@@ -316,12 +327,12 @@ func _text_right(font: Font, y: float, s: String, px: int, col: Color, outline: 
 	UiStyle.text(self, font, Vector2(x, y), s, px, col, -1, outline, outline_px)
 
 
-func _draw_face(c: Vector2, r: float, ok: bool) -> void:
+func _draw_face(c: Vector2, r: float, ok: bool, mod: Color = Color.WHITE) -> void:
 	var hero := rules.home
-	var tint := Color.WHITE if ok else Color(0.45, 0.45, 0.45)
+	var tint := (Color.WHITE if ok else Color(0.45, 0.45, 0.45)) * mod
 	if hero.portrait:
 		_build_circle()
-		draw_circle(c, r, hero.body_color.darkened(0.55))
+		draw_circle(c, r, hero.body_color.darkened(0.55) * mod)
 		draw_set_transform(c, 0.0, Vector2.ONE * (r / 50.0))
 		draw_polygon(_circle_pts, PackedColorArray([tint]), _circle_uvs, hero.portrait)
 		draw_set_transform(Vector2.ZERO)
