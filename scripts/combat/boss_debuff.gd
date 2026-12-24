@@ -158,7 +158,7 @@ static func _swap_near(e: Enemy, a: EnemyAttack) -> bool:
 	if a.data.follow_up and a.data.follow_up.debuff == null:
 		fits.append(a.data.follow_up)
 	var was: Variant = BossPatternPicker.key_of(a.last_struck) if a.last_struck else null
-	fits.sort_custom(func(x: EnemyAttackData, y: EnemyAttackData) -> bool: return BossPatternPicker.key_of(x) != was and BossPatternPicker.key_of(y) == was)
+	fits.sort_custom(func(x: EnemyAttackData, y: EnemyAttackData) -> bool: return not is_same(BossPatternPicker.key_of(x), was) and is_same(BossPatternPicker.key_of(y), was))  # 열쇠는 이름(글) 또는 자료: 형이 달라 ==로 견주면 오류
 	return not fits.is_empty() and AttackSwap.basic(a, fits[0])
 
 
