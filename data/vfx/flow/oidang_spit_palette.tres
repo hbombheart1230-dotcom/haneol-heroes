@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 오이당 끈끈이 침 (30): 희멀건 침에 연두 그늘 (맑은 초록은 풀잎으로 읽혔다).
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 1, 0.96, 1)
+core = Color(0.93, 0.95, 0.8, 1)
+body = Color(0.76, 0.82, 0.56, 1)
+deep = Color(0.42, 0.52, 0.27, 1)
+ink = Color(0.13, 0.18, 0.08, 1)

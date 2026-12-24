@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 언 바닥이 무거운 무기에 맞음 (30): 얼음 조각과 눈가루.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+fly = 0.36
+trail = 0.12
+from = 0.08
+life = 0.6
+chip_dark = Color(0.42, 0.62, 0.74, 1)
+chip_light = Color(0.95, 0.98, 1, 1)
+crack = 0.9
+crack_life = 0.55
+chips = true
+chip_long = 1.5
+chip_size = 0.2
+thick = 0.17
+rise = 0.42

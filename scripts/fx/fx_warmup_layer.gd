@@ -70,6 +70,9 @@ func _ready() -> void:
 		if sh == GwStorm.BOLT:  # 여러 개를 한 번에 그리는 길(MultiMesh)이라 네모로는 안 데워진다
 			GwStorm.warm(self)
 			continue
+		if sh == BossHitFx.JET:
+			BossHitFx.warm(self)
+			continue
 		if sh == SaButterflyFx.WING:
 			SaButterflyFx.warm(self)
 			continue

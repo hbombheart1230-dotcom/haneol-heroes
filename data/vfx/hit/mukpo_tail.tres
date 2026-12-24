@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ElementStrokeData" format=3]
+
+; 묵포공 꼬리 휘두르기 (30): 등 뒤에서 시작해 꼬리 끝이 지나간 길을 붓 한 획이 돈다 (노란 화환 그림 대신). 꼬리가 앞끝을 뒤쫓아 고리로 서지 않는다.
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="1_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/mukpo/bees/honey_stroke.png" id="t_ink"]
+
+[resource]
+script = ExtResource("1_stroke")
+body_tex = ExtResource("t_ink")
+width_px = 78.0
+radius_k = 1.0
+sweep_k = 0.97
+fit_edge = true
+edge_arc = true
+under_bodies = true
+tail_w = 0.3
+tip_w = 0.55
+start_k = 0.12
+draw_on = 0.3
+hold = 0.05
+dry = 0.22
+tail_chase = 0.17
+grow = 1.0
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 1)
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
