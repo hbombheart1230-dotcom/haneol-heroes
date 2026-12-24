@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="PilsalTellData" format=3]
+
+; 필살의 두 얼굴 (메인 12-24): 꺾을 수 있는 필살 = 하늘·둘레 어두워짐 + 몸 가장자리 금빛 테 + '꺾어라!', 그냥 필살 = '피하라!'만.
+
+[ext_resource type="Script" path="res://scripts/data/pilsal_tell_data.gd" id="1_pt"]
+
+[resource]
+script = ExtResource("1_pt")
