@@ -157,3 +157,15 @@ func test_paws_are_their_own_kind_for_the_picker() -> void:
 	assert_bool(BossPatternPicker.repeats(paw, BossPatternPicker.shape_of(spit))).is_false()
 	assert_object(BossPatternPicker.pick([paw, spit], BossPatternPicker.shape_of(spit), 100.0, 0.99)).is_same(paw)
 	assert_bool(BossPatternPicker.repeats(paw, BossPatternPicker.shape_of(paw))).is_true()
+
+
+## 가로 띠의 획: 오시와케 자료에 그릴 획이 있고, 띠의 한쪽 끝에서 반대쪽 끝까지, 두께는 띠 깊이 안.
+func test_sweep_stroke_stays_inside_the_band() -> void:
+	var d := _named(OSHIWAKE, "칼 베기")
+	var flow := CommanderBasic.table().raw(OSHIWAKE.id).skill_flow
+	assert_object(flow).is_not_null()
+	var ax := d.long_axis(Vector2.ZERO, Vector2.DOWN)
+	var way := (ax[1] as Vector2) - (ax[0] as Vector2)
+	var fx: FlowLineFx = auto_free(FlowLineFx.line(self, flow, ax[0], way.normalized(), way.length(), float(ax[2])))
+	assert_vector(fx.position + fx.at(1.0, 0.5).rotated(fx.rotation)).is_equal_approx(ax[1], Vector2(0.5, 0.5))
+	assert_float(fx.at(0.5, 1.0).y * 2.0).is_less_equal(float(ax[2]))
