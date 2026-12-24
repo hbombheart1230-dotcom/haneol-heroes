@@ -9,6 +9,7 @@ const EDGE_INK := Color(0.03, 0.03, 0.05, 0.62)
 const LINE_PX := 58
 const MAX_STEP := 0.05
 const DONE_PX := 64
+const FIT := 0.94  # 띠 글이 차지할 수 있는 화면 너비 몫
 const BAR_W := 0.8
 const BAR_H := 36.0
 const BAR_Y := 0.17  # 위쪽 띠 (우두머리 체력 막대 아래, 메인 12-13 '크게')
@@ -37,6 +38,7 @@ var stagger_y := 0.62  # 화면 높이 비율 (12-17: 필살 셈·안내는 위 
 ## 필살 범위 밖으로 피함 (12-17 사용자 '내닫기로 뛰쳐나가면 살려는 드릴게'): 작은 먹빛 '피했다' — 금빛은 기꺾 전용.
 var done_dodge := false
 var stagger_px := 44
+var _fit := ["", 0.0, 0, 0]  # 띠 글을 화면 너비에 맞춘 크기 [글, 너비, 청한 px, 맞춘 px]
 ## 머리 글 (PilsalTell '꺾어라!', 금빛 = 기꺾으로 이어지는 것): head_left초 동안 혼자 크게, 그 뒤 그 자리에 본문만 (거인 몸을 세 줄이 덮던 것, 12-24).
 var gold_first := false
 var head := ""
@@ -267,6 +269,19 @@ func _plate(vp: Vector2, px: int, rows: int, a: float) -> void:
 	InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - px * 1.25, vp.x * 0.7, px * (1.8 + 1.15 * (rows - 1))), Color(0.02, 0.02, 0.04, 0.8 * a))
 
 
+## 띠 글이 width 너비 화면에 다 들어가는 크기: 가장 긴 줄에 맞춘다 (영어만 줄고 한국어는 그대로, UiStyle.fit_px).
+static func fit_line(shown: String, px: int, width: float) -> int:
+	for line in shown.split("\n"):
+		px = UiStyle.fit_px(UiStyle.TITLE_FONT, line, px, width * FIT)
+	return px
+
+
+func _fitted(width: float) -> int:
+	if _fit[0] != stagger_word or _fit[1] != width or _fit[2] != stagger_px:
+		_fit = [stagger_word, width, stagger_px, fit_line(Loc.t(stagger_word), stagger_px, width)]
+	return _fit[3]
+
+
 func _draw() -> void:
 	var vp := get_viewport_rect().size
 	if stagger_word != "" or head != "":
@@ -279,9 +294,10 @@ func _draw() -> void:
 		if stagger_word == "":
 			return
 		var lines := Loc.t(stagger_word).split("\n")  # 긴 안내는 두 줄로 (글을 줄이지 않고 크게, 12-23)
-		_plate(vp, stagger_px, lines.size(), sa)
+		var px := _fitted(vp.x)
+		_plate(vp, px, lines.size(), sa)
 		for i in lines.size():
-			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y + stagger_px * 1.15 * i), lines[i], stagger_px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
+			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y + px * 1.15 * i), lines[i], px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
 		return
 	var k := clampf(_t / 0.25, 0.0, 1.0)
 	var ink := Color(EDGE_INK, EDGE_INK.a * k)

@@ -111,7 +111,8 @@ static func has_gear(sv: Node) -> bool:
 	return sv.get_children().any(func(c: Node) -> bool: return c is SettingsButton)
 
 
-## 한 틀을 새로 그리게 하고 적힌 것을 돌려준다.
+## 한 틀을 새로 그리게 하고 sv 안에서 적힌 것만 돌려준다. (UiProbe는 온 앱의 글을 적는다: 앞 스위트가 뿌리에 남긴 대장 싸움 글이
+## 뿌리 창 1280 너비로 재여 720 화면 밖이라고 걸렸다, 12-25)
 static func capture(sv: Node) -> Array[Dictionary]:
 	var tree := sv.get_tree()
 	await tree.process_frame
@@ -119,7 +120,8 @@ static func capture(sv: Node) -> Array[Dictionary]:
 	redraw(sv)
 	await tree.process_frame
 	await tree.process_frame
-	var log := UiProbe.stop()
+	var log := UiProbe.stop().filter(func(e: Dictionary) -> bool:
+		return e["owner"] == null or (is_instance_valid(e["owner"]) and sv.is_ancestor_of(e["owner"])))
 	return _once(log)
 
 
