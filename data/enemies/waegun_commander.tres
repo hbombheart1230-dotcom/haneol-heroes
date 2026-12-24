@@ -292,6 +292,7 @@ script = ExtResource("debuff")
 seconds = PackedFloat32Array(0.9, 1.2, 1.4)
 pull_px = PackedFloat32Array(300, 440, 440)
 overlap = PackedFloat32Array(0)
+word = "내달려 끊어라"
 
 [sub_resource type="Resource" id="Boss_hook"]
 script = ExtResource("2_attack")

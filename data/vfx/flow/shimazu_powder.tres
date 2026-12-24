@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FlowBurstData" format=3]
+
+; 시마즈 화약 연기의 터짐 (29): 총구에서 번쩍 하고 바로 연기로 바뀐다. 불덩이로 오래 남지 않는다 — 연기가 여기서 퍼져 나간다 (PowderSmoke.from).
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="1_b"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_b")
+palette = ExtResource("pal")
+flash = 0.09
+burn_from = 0.0
+burn_time = 0.09
+smoke_a = 0.0
+shade_a = 0.0
+shards = 0
+sparks = 7

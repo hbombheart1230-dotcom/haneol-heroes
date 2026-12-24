@@ -183,7 +183,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	var stun_gap := 0.0  # 이번 간격 동안 보스가 칠 수 없던 시간 (막힘에서 뺀다, FightRhythm.cant_act)
 	var stage_gap := 0.0  # 그 가운데 무대 무적 박자만 (맨 간격·묶임에서 뺀다, FightRhythm.staged)
 	var rhythm_of: Enemy = boss  # 지금 박자를 재는 상대 (아래 rb)
-	var t0 := _t
+	var t0 := _t; var on_hurt := SimCounters.count_hurt(player, res)  # damage = 싸움 동안 맞은 합
 	var ctr := SimCounters.new()  # B6 칸: 제어 시간·멈춤 최장
 	floor_bot.reset()
 	var walks0 := floor_bot.walks
@@ -281,7 +281,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	charge.stop(self)  # 쥔 모으기를 판 밖으로 가져가지 않는다
 	res["lost"] = player.is_dead()
 	res["won"] = (not is_instance_valid(boss) or boss.health.is_dead()) and _next_alive() == null
-	res["damage"] = player.health.max - player.health.current
+	SimCounters.end_hurt(player, res, on_hurt)
 	res["boss_hp"] = boss.health.current if is_instance_valid(boss) else 0
 	res["phase"] = boss.phase_index if is_instance_valid(boss) else -1
 	var cd: Node = boss.get_meta(BossChaseDash.META) if is_instance_valid(boss) and boss.has_meta(BossChaseDash.META) else null

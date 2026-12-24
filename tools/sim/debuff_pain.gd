@@ -2,6 +2,7 @@ extends SceneTree
 ## 대장 디버프에 일부러 걸렸을 때의 아픔 (메인 12-24): 난이도 셋 × 손 둘 × 12번. 진짜 main 장면·진짜 난이도 배율.
 ## 손: stand = 걸리고 가만히 · free = 걸린 뒤 0.4초에 빠져나옴. 졸병은 치운다.
 ## 잃은 몫 = 디버프 타 + 터짐 + 지옥의 겹치는 수 (own). 바닥이 깔린 동안 대장의 다른 수에 맞은 것은 따로 (other).
+## walk = 예고 원 안에서 걸어 다니다 맞음 · walkraw = 무적·버팀을 지우지 않고 그대로 (안 걸린 까닭을 적는다). HH_PAIN_HANDS=walk-walkraw 로 고른다.
 ## env: HH_PAIN = galohan · oshiwake · soda · galdahap · mukpo · shimazu.  줄: PAIN (판마다), PAINSUM (모음)
 
 const BOSS := {
@@ -58,7 +59,8 @@ func _run() -> void:
 			return
 		print("PAIN %s 난이도 %d (대장 %d) 영웅 체력 %d" % [who, mode, e.difficulty_mode, p.health.max])
 		var hit := _attack(e)
-		for hand: String in ["stand", "free"]:
+		var hands := OS.get_environment("HH_PAIN_HANDS")
+		for hand: String in (hands.split("-", false) if hands != "" else PackedStringArray(["stand", "free"])):
 			var own: Array[float] = []
 			var other: Array[float] = []
 			var held: Array[float] = []
@@ -123,15 +125,17 @@ func _try(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String, i: 
 		a.hold(0.2)
 		await physics_frame
 	p.global_position = WalkArea.clamp_point(p.walk_area, e.global_position + Vector2.from_angle(TAU * i / TRIES) * reach) if p.walk_area.size() >= 3 else e.global_position + Vector2.from_angle(TAU * i / TRIES) * reach
-	p.cc_guard = CcGuard.new()
+	if hand != "walkraw":
+		p.cc_guard = CcGuard.new()
 	p.dash.charges = p.dash.max_charges
 	p.health.current = p.health.max
 	a.last_kind = -1
 	var began := false
 	for f in 240:
 		_clean(main, e)
-		p._hurt_cd = 0.0
-		p._skill_invuln = 0.0
+		if hand != "walkraw":
+			p._hurt_cd = 0.0
+			p._skill_invuln = 0.0
 		p.health.current = p.health.max
 		if a.state == EnemyAttack.State.WINDUP and a.data == d:
 			began = true
@@ -157,8 +161,15 @@ func _try(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String, i: 
 	var near := 0  # 대장이 친 뒤 몇 틀 안인가
 	var was_on := false
 	var log := PackedStringArray()
+	var why := ""
 	for f in 720:
 		_clean(main, e)
+		if hand.begins_with("walk") and not struck:  # 과녁 둘레 40px 안을 오간다
+			var aim := a.target_point if d.kind == EnemyAttackData.Kind.SLAM else p.global_position
+			var off := p.global_position - aim
+			p.set_move_input(-off.normalized() if off.length() > 40.0 else Vector2.from_angle(f / 9.0))
+			why = "맞음직전: 안 %s 과녁까지 %.0f 빠르기 %.0f 버팀 %.2f 맞은뒤무적 %.2f 기술무적 %.2f 내닫는중 %s 날아감 %s 피함 %s" % [a.contains(p.global_position), off.length(), p.velocity.length(),
+				p.cc_guard._left, p._hurt_cd, p.skill_invuln_left(), p.is_dashing(), p.knock.active(), a._evaded]
 		await physics_frame
 		var run := BossDebuff.of(e)
 		var fl := BossDebuff.floor_of(e)
@@ -189,6 +200,8 @@ func _try(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String, i: 
 		if tail > 20:
 			break
 	print("PAIN %s %d 걸림 %s 붙들림 %.2f own %.1f%% other %.1f%% %s" % [hand, i, caught, held, own * 100.0, other * 100.0, ", ".join(log)])
+	if hand.begins_with("walk"):
+		print("PAIN 까닭 %s %d 걸림 %s 맞음 %s | %s" % [hand, i, caught, a.last_hit, why])
 	return [own, other, held] if caught else []
 
 

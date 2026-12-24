@@ -11,7 +11,7 @@ const META := &"boss_debuff"  # 우두머리 meta: 지금 도는 실행
 const VIEW := &"boss_debuff_view"
 const FIELD := &"boss_debuff_field"  # 우두머리 meta: 마지막에 깐 바닥
 const HELD := &"boss_debuffed"  # 영웅 meta: 건 우두머리 (WeakRef)
-const TIMES := &"boss_debuff_words"
+const HINT := &"boss_debuff_hint"  # 마지막에 건 것의 안내 정도 (HintRule)
 const LANDED := &"boss_debuff_landed"  # 기록 (시험·영상): 걸린 수 · 빠져나온 수
 const BROKEN := &"boss_debuff_broken"
 const SERIAL := &"boss_debuff_serial"
@@ -138,7 +138,35 @@ static func defers(e: Enemy) -> bool:
 			if d.debuff == null and AttackSwap.to(a, d):
 				break
 		return true
+	if too_near(e, a.data) and _swap_near(e, a):  # 멀 때 고른 사슬을 걸어와 코앞에서 던지면 대장 몸이 영웅과 사슬을 가린다 → 다른 수로
+		return true
 	return (a.data.debuff != null or BigHit.is_big(a.data)) and quiet(e)
+
+
+## 이 거리에서 쓸 수 있는 디버프 아닌 수로 바꾼다. 바꿨으면 true = 이 틱은 쉬고 다음 틱에 모든 문을 새 수로 다시 지난다.
+## 다시 쓰기를 기다리는 수(군기 40초)는 안 고른다.
+## 남은 것이 모두 바로 전과 같은 종류면 사슬에 딸린
+## 이어치기(사슬 끝 베기)까지 넣어 방금 친 것이 아닌 쪽을 쓴다 — 같은 기술이 잇달아 나오지도, 서서 멈추지도 않게. 잠긴 수(필살 등)는 그대로 둔다 (false).
+static func _swap_near(e: Enemy, a: EnemyAttack) -> bool:
+	var dist := e.global_position.distance_to((MetaRef.valid(e.target) as Node2D).global_position)
+	var fits := a.patterns.filter(func(d: EnemyAttackData) -> bool: return d.debuff == null and dist >= d.min_range and BossPatternPicker._ready(d, a.used_at, a.age))
+	for d: EnemyAttackData in fits:
+		if AttackSwap.to(a, d):
+			return true
+	if a.has_meta(BossBigBeat.LOCK):
+		return false
+	if a.data.follow_up and a.data.follow_up.debuff == null:
+		fits.append(a.data.follow_up)
+	var was: Variant = BossPatternPicker.key_of(a.last_struck) if a.last_struck else null
+	fits.sort_custom(func(x: EnemyAttackData, y: EnemyAttackData) -> bool: return BossPatternPicker.key_of(x) != was and BossPatternPicker.key_of(y) == was)
+	return not fits.is_empty() and AttackSwap.basic(a, fits[0])
+
+
+## 사슬(TETHER)을 던지기엔 너무 가까운가 (EnemyAttackData.min_range — 고를 때만 보던 거리를 던지는 순간에도).
+static func too_near(e: Enemy, d: EnemyAttackData) -> bool:
+	var p := MetaRef.valid(e.target) as Node2D
+	return d.debuff != null and d.debuff.kind == BossDebuffData.Kind.TETHER and d.min_range > 0.0 and p != null \
+			and e.global_position.distance_to(p.global_position) < d.min_range
 
 
 ## 지금 예고가 디버프에 이어진 겹치는 수라 바닥 예고를 숨기지 않나 (EnemyArt).
@@ -214,6 +242,7 @@ static func land(e: Enemy, d: EnemyAttackData, p: Player) -> bool:
 	say(e, b, secs)
 	hold_boss(e, secs - BossDebuffData.at(b.overlap, e.difficulty_mode))
 	run.call(&"start", e, b, p, secs)
+	DashCue.attach(e, p, run)  # 내닫기로 푸는 것이면 화살촉 (난이도마다 HintRule)
 	return true
 
 
@@ -234,12 +263,20 @@ static func _runner(k: BossDebuffData.Kind) -> RefCounted:
 	return BossTether.new()
 
 
-## 위 띠에 벗어나는 법 한마디 (판마다 처음 word_times번).
+## 위 띠에 벗어나는 법 한마디 (난이도와 처음인지에 따라, HintRule).
 static func say(e: Enemy, b: BossDebuffData, secs: float) -> void:
-	var n := int(e.get_meta(TIMES, 0)) if is_instance_valid(e) else b.word_times
-	if b.word != "" and n < b.word_times:
-		e.set_meta(TIMES, n + 1)
+	if not is_instance_valid(e):
+		return
+	var rule := HintRule.meet(e, HintRule.debuff_id(b), b.word != "")  # 글이 없는 것은 본 것으로 안 친다
+	rule.secs = secs
+	e.set_meta(HINT, rule)
+	if b.word != "" and rule.word():
 		BigBeatCueView.stagger(e, b.word, maxf(secs, 0.8), b.word_px, b.word_y)
+
+
+## 지금 걸린 것의 안내 정도 (화살촉을 그리는 쪽이 읽는다). 모르면 다 보인다.
+static func hint(e: Enemy) -> HintRule:
+	return e.get_meta(HINT) as HintRule if is_instance_valid(e) and e.has_meta(HINT) else HintRule.new()
 
 
 ## 영웅을 붙드는 것이 아니라 친 뒤 전장에 깔리는 디버프인가 (젖은 바닥 · 눈보라): 맞지 않아도 온다.
