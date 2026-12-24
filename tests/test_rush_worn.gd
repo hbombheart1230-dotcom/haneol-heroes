@@ -79,6 +79,10 @@ func test_worn_list_matches_the_stacks() -> void:
 			want += int(m.progress.stacks[id])
 		assert_int(total).override_failure_message(k).is_equal(want)
 		assert_int(list.size()).is_greater(0)
+		assert_bool(list[0].has("header")).is_true()  # 갈래마다 머리 줄로 묶는다
+		for j in range(1, list.size() - 1):  # 한 묶음 안에서 큰 패가 일반 패보다 앞
+			if not list[j].has("header") and not list[j + 1].has("header") and list[j + 1]["major"]:
+				assert_bool(list[j]["major"]).override_failure_message(k).is_true()
 		assert_bool(RushWorn.last.is_empty()).is_false()  # dress가 입은 것을 기억한다
 		assert_str(String(RushWorn.last["way"])).is_not_empty()
 
@@ -140,3 +144,42 @@ func test_branches_really_differ_and_every_card_takes_effect() -> void:
 				if ids[i] != RushPath.MIXED and ids[j] != RushPath.MIXED:
 					assert_int(rows.size()).override_failure_message("%s: 두 갈래가 같은 값" % k).is_greater(0)
 	assert_array(bad).override_failure_message("안 먹는 패: %s" % [bad]).is_empty()
+
+
+class ResultStub extends Node:
+	var player: Player
+	var hud: Hud
+
+
+## 결과 화면 패 길 단추 (대장 바로 판, 시험판): 다시 하기·전장 목록과 안 겹치고, 누를 때마다 다음 길로 돌며 (판은 그대로),
+## 그 길로 다시 열면 정말 그 갈래로 입는다.
+func test_result_path_button_is_clear_and_the_chosen_way_is_worn() -> void:
+	var view := Vector2(720, 1280)
+	var pr := ResultDrawer.path_rect(view)
+	assert_bool(pr.intersects(ResultDrawer.replay_rect(view))).is_false()
+	assert_bool(pr.intersects(ResultDrawer.list_rect(view))).is_false()
+	assert_bool(Rect2(Vector2.ZERO, view).encloses(pr)).is_true()
+	BossRush.armed = true
+	var k := HEROES[0]
+	var m := _stub(k)
+	var hud: Hud = auto_free(Hud.new())
+	hud.player = m.build.player
+	var rs := ResultStub.new()
+	add_child(auto_free(rs))
+	rs.player = m.build.player
+	rs.hud = hud
+	assert_bool(ResultDrawer.path_shown(hud)).is_true()
+	assert_str(String(RunEnd.action_at(view, pr.get_center(), hud))).is_equal("path")
+	assert_str(String(RunEnd.action_at(view, ResultDrawer.replay_rect(view).get_center(), hud))).is_equal("replay")
+	assert_str(String(RunEnd.action_at(view, ResultDrawer.list_rect(view).get_center(), hud))).is_equal("list")
+	var h := m.build.hero
+	var seen: Array[StringName] = []
+	for i in RushPath.ways(h).size():
+		assert_bool(RunEnd.press(rs, &"path")).is_true()  # 판을 다시 열지 않는다 (restart가 없는 stub이라 부르면 오류)
+		seen.append(RushPath.picked)
+	assert_array(seen).contains_exactly_in_any_order(RushPath.ways(h))
+	for br in h.upgrade_pool.branches:  # 그 길로 다시 열면 그 갈래로 입는다
+		RushPath.picked = br.id
+		var m2 := _stub(k)
+		BossRush.dress(m2, _row(k), RushPath.way_for(m2.build.hero))
+		assert_str(String(BranchLock.locked(m2.build.hero.upgrade_pool, m2.progress.stacks))).is_equal(String(br.id))

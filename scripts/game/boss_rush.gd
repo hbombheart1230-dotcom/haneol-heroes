@@ -65,7 +65,7 @@ static func _show_worn(m: Node) -> void:
 	var w := RushWorn.new()
 	layer.add_child(w)
 	w.closed.connect(layer.queue_free, CONNECT_ONE_SHOT)
-	if not w.open():
+	if not w.open(true):
 		layer.queue_free()
 
 
