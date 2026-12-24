@@ -141,15 +141,15 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_quick_0"), SubResou
 [sub_resource type="Resource" id="Mod_ink_long_0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"duration"
+property = &"rebloom"
 op = 0
 value = 1.0
 
 [sub_resource type="Resource" id="Up_ink_long"]
 script = ExtResource("2_up")
 id = &"ink_long"
-title = "발묵 · 깊은 먹"
-description = "먹이 1초 더 남는다"
+title = "발묵 · 거듭 번짐"
+description = "먹이 한 번 더 번진다"
 icon = ExtResource("icon_ink_long")
 color = Color(0.2, 0.2, 0.25, 1)
 max_stacks = 3
