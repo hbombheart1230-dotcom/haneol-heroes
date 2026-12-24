@@ -9,6 +9,9 @@ extends Resource
 @export var life: float = 0.75
 ## 켜면 띠 표시에서 물 면 하나가 띠를 가로질러 밀고 간다 (TideBandFx). 다른 겹은 그리지 않는다.
 @export var surge: bool = false
+## 세우는 기술(깃발·방패, EnemyAttackData.spawn_toward_px)이 터지는 자리. 세운 것이 맞는 원 밖에 서면 (모용희 방패 성벽: 반지름 70, 90 비껴 섬)
+## 꼭 "맞는 원"으로 — 아니면 그림 없는 곳에서 맞는다. 세우지 않는 기술은 늘 맞는 원.
+@export_enum("꽂힌 점", "맞는 원") var at: int = 0
 @export_group("봉우리와 식음 (30)")
 ## 맞는 틀에 가운데가 한 번 가장 밝고 크다 (반지름의 몫, 0 = 없음). 대장 1 안팎, 거인 1.3~1.5 (몸 밖으로), 중장 0.7, 졸병은 0.
 @export var peak: float = 0.0

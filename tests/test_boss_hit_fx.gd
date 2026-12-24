@@ -269,3 +269,28 @@ func test_picture_reaches_the_hit_edge() -> void:
 			best = maxf(best, far[k])
 		assert_float(best).override_failure_message("%s 가로 %s" % [f, far]).is_between(0.9, maxf(1.05, 0.97 * d.reach + 0.001))
 		assert_float(best * d.squash).override_failure_message("%s 세로 %s" % [f, far]).is_between(0.9, maxf(1.05, 0.97 * d.reach + 0.001))
+
+
+## 세우는 기술: "꽂힌 점"이면 세운 쪽으로, "맞는 원"이면 맞는 자리 그대로. 세운 것이 원 밖에 서는 기술은 "맞는 원"이어야 한다 (안 보이는 것에 맞지 않게).
+func test_planting_moves_draw_where_they_hit() -> void:
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	add_child(e)
+	e.set_physics_process(false)
+	e.global_position = Vector2.ZERO
+	e.attack.target_point = Vector2(300, 0)
+	var a := EnemyAttackData.new()
+	a.kind = EnemyAttackData.Kind.SLAM
+	a.radius = 70.0
+	a.spawn_on_strike = e.data
+	a.spawn_toward_px = 90.0
+	var h := BossHitData.new()
+	assert_vector(BossHitFx.spot(e, a, h)).is_equal_approx(Vector2(210, 0), Vector2(0.1, 0.1))
+	h.at = 1
+	assert_vector(BossHitFx.spot(e, a, h)).is_equal_approx(Vector2(300, 0), Vector2(0.1, 0.1))
+	for id: String in ["waegun_commander", "yodong_murongxi"]:  # spawn_toward_px를 쓰는 대장 모두
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		for p: EnemyAttackData in d.phases[0].patterns + ([d.attack] if d.attack else []):
+			if p and p.spawn_on_strike and p.spawn_toward_px > p.radius:
+				var hit := BossHitFx.found(d.attack_fx, BossElementFx.move_id(p)) as BossHitData
+				assert_bool(hit == null or hit.at == 1).override_failure_message("%s %s" % [id, p.move_name]).is_true()

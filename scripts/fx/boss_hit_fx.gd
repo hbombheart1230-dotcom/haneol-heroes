@@ -113,13 +113,13 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		var side := float(a.sweep_side) if a.sweep_side != 0 else 1.0
 		return not ElementStrokeFx.cone(f.fx, h, e.global_position, -e.attack.aim_dir if a.angle_degrees >= 360.0 else e.attack.aim_dir,
 			a.radius, a.angle_degrees, side, 0).is_empty()
-	return play(h, _spot(e, a), a.radius, a.ring_inner, e) != null
+	return play(h, spot(e, a, h as BossHitData), a.radius, a.ring_inner, e) != null
 
 
-## 이 공격이 맞는 자리.
-static func _spot(e: Enemy, a: EnemyAttackData) -> Vector2:
+## 이 공격의 그림이 터지는 자리: 맞는 자리, 또는 자료가 고르면 (BossHitData.at) 세운 것이 꽂힌 점.
+static func spot(e: Enemy, a: EnemyAttackData, h: BossHitData) -> Vector2:
 	var at := e.attack.target_point if a.kind == EnemyAttackData.Kind.SLAM and not a.leap else e.global_position
-	if a.spawn_on_strike and a.spawn_toward_px > 0.0:  # 세운 것이 꽂힌 점에서 (EnemyActions와 같은 자리)
+	if h != null and h.at == 0 and a.spawn_on_strike and a.spawn_toward_px > 0.0:  # EnemyActions와 같은 자리
 		at = at.move_toward(e.global_position, a.spawn_toward_px)
 	return at
 
@@ -280,7 +280,7 @@ func _darken() -> void:
 		return
 	if e.attack.windup_left() <= DARK:
 		var r := float(_brace["r"])
-		_shade.put(Transform2D(0.0, Vector2(r, r * d.squash), 0.0, _spot(e, e.attack.data)), _now, 0.0, 0, 3.0, d.shade_life + DARK, d.shade_life + DARK)
+		_shade.put(Transform2D(0.0, Vector2(r, r * d.squash), 0.0, spot(e, e.attack.data, d)), _now, 0.0, 0, 3.0, d.shade_life + DARK, d.shade_life + DARK)
 		_braced = _now
 		_brace = {}
 
