@@ -47,7 +47,7 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 		out.append(row(role, text, font, px, col, x, w, base))
 		st["y"] = base + font.get_descent(px) + gap_after
 	if parts.size() > 1:  # "기술 · 강화 이름": 기술 이름은 본문 글꼴, 강화 이름만 붓글씨
-		add.call(Role.SKILL, parts[0] + ("  ·  %s" % u.style_tag if u.style_tag != "" else ""), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, c.row_gap)
+		add.call(Role.SKILL, parts[0] + ("  ·  %s" % Loc.t(u.style_tag) if u.style_tag != "" else ""), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, c.row_gap)
 	for line in UpgradeCards.wrap_lines(UiStyle.TITLE_FONT, parts[-1], c.name_px, w - 20.0, 2):
 		add.call(Role.NAME, line, UiStyle.TITLE_FONT, c.name_px, UiStyle.GOLD, c.row_gap)
 	st["y"] += c.block_gap
