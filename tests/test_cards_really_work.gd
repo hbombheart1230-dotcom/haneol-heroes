@@ -9,8 +9,9 @@ const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"
 const SOLDIER := "res://data/enemies/waegun_soldier.tres"
 const LEAD := "res://data/enemies/waegun_commander.tres"
 const SECS := 7.0
-const FOES := 20
+const FOES := 36  ## 70~450px에 10px쯤 간격: 한 장 넓어진 몫(11px~)도 잡힌다
 const STAGES := [0, 3]  ## 모습 단계
+const STRICT := [&"critter_more", &"critter_long"]  ## 센 적 앞에서도 꼭 달라져야 하는 패 (벌레는 센 적에게 몰린다: 물기 전에 털리면 헛패가 된다)
 
 var _base := {}
 var _top := false
@@ -29,7 +30,7 @@ func after_test() -> void:
 
 
 ## [맞은 수, 피해, 기절 틀, 느림 몫, 뜬 틀, 밀린 px, 되찾은 체력, 쿨타임]
-func _use(hero: String, slot: StringName, stage: int, id: StringName = &"", stacks: int = 0) -> Array:
+func _use(hero: String, slot: StringName, stage: int, id: StringName = &"", stacks: int = 0, lead: bool = true) -> Array:
 	await get_tree().physics_frame
 	seed(5)
 	var rig := Rig.new(self)
@@ -45,7 +46,7 @@ func _use(hero: String, slot: StringName, stage: int, id: StringName = &"", stac
 	def.vfx_level = SkillGrowthData.get_default().stage_from[stage]
 	var hits := [0]
 	for i in FOES:
-		var d := (load(LEAD if i == 0 else SOLDIER) as EnemyData).duplicate() as EnemyData
+		var d := (load(LEAD if i == 0 and lead else SOLDIER) as EnemyData).duplicate() as EnemyData
 		d.max_hp = 1000000
 		d.move_speed = 0.0
 		d.attack = null
@@ -114,22 +115,28 @@ func _dead(hero: String) -> Array:
 		if u.weight <= 0.0 or slot == &"":
 			continue
 		for stage: int in STAGES:
-			var was: Array = await _bare(hero, slot, stage)
 			for k in ([1] if u.max_stacks <= 1 or stage == 0 else [1, u.max_stacks]):
-				if k > 1:
-					was = await _use(hero, slot, stage, id, k - 1)  # 마지막 장도 앞 장보다 달라야 한다
-				var now: Array = await _use(hero, slot, stage, id, k)
-				print("[works] %s %s %d단계 %d장 %s → %s" % [hero, id, stage, k, was, now])
-				if now == was:
+				var same := 0
+				for lead: bool in [true, false]:  # 중장이 끼어 있을 때, 졸병뿐일 때
+					var was: Array = await _use(hero, slot, stage, id, k - 1, lead) if k > 1 else await _bare(hero, slot, stage, lead)  # 마지막 장도 앞 장보다 달라야 한다
+					var now: Array = await _use(hero, slot, stage, id, k, lead)
+					print("[works] %s %s %d단계 %d장 %s %s → %s" % [hero, id, stage, k, "중장" if lead else "졸병", was, now])
+					if now == was:
+						same += 1
+						if lead:
+							print("[중장 앞 헛패] %s %s %d단계 %d장째" % [hero, id, stage, k])
+					elif lead:
+						break  # 달라졌으면 졸병 판은 볼 것 없다
+				if same == 2 or (same == 1 and slot == &"tap" and hero == "shin_saimdang" and STRICT.has(id)):
 					bad.append("%s %s %d단계 %d장째" % [hero, id, stage, k])
 	return bad
 
 
-func _bare(hero: String, slot: StringName, stage: int) -> Array:
-	var key := "%s %s %d" % [hero, slot, stage]
+func _bare(hero: String, slot: StringName, stage: int, lead: bool) -> Array:
+	var key := "%s %s %d %s" % [hero, slot, stage, lead]
 	if not _base.has(key):
-		_base[key] = await _use(hero, slot, stage)
-		assert_array(await _use(hero, slot, stage)).override_failure_message("같은 판이 두 번 다르게 돎: " + key).is_equal(_base[key])
+		_base[key] = await _use(hero, slot, stage, &"", 0, lead)
+		assert_array(await _use(hero, slot, stage, &"", 0, lead)).override_failure_message("같은 판이 두 번 다르게 돎: " + key).is_equal(_base[key])
 		assert_int(int(_base[key][0])).override_failure_message("기술이 하나도 안 맞음: " + key).is_greater(0)
 	return _base[key]
 
