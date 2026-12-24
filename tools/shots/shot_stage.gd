@@ -22,6 +22,7 @@ static func skip_menus(stage: StringName = &"hansan_1592", hero: StringName = &"
 ## main 장면을 붙이고 적 생성을 멈춘다 (몇 프레임 기다린 뒤 돌려준다).
 static func open(tree: SceneTree, stage: StringName = &"hansan_1592", hero: StringName = &"yi_sun_sin") -> Node:
 	skip_menus(stage, hero)
+	FightRng.seed_run(5)  # 항아리 자리가 실행마다 같게 (전후 비교)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	tree.root.add_child(main)
 	for i in 10:

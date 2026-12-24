@@ -97,7 +97,7 @@ func _run() -> void:
 	for c in spawner.get_children():
 		if c is Enemy:
 			c.free()
-	seed(7)
+	FightRng.seed_run(7)
 	VfxRng.seed_for_test(7)
 	_ring(8)
 	for i in 30:
@@ -156,7 +156,7 @@ func _reset_scene(slot: SkillCaster.Slot) -> void:
 	for c in spawner.get_children():
 		if c is Enemy:
 			c.free()
-	seed(7)
+	FightRng.seed_run(7)
 	VfxRng.seed_for_test(7)
 	_ring(8)
 	for i in 30:

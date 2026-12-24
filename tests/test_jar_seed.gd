@@ -57,3 +57,29 @@ func test_stage_jars_follow_the_run() -> void:
 	assert_str(seen[0]).is_equal(seen[1])
 	assert_str(seen[0]).is_not_equal(seen[2])
 	assert_bool(FileAccess.get_file_as_string("res://scripts/game/stage_apply.gd").contains("jars(m.breakables, st, arena.rect)")).is_true()
+
+
+## 일찍 지고 다시 하기: 싸움 난수를 한 번도 안 뽑은 채 장면을 새로 열어도 항아리는 달라진다. 한 판 안에서 무대를 두 번 입혀도 그대로다.
+func test_restart_without_any_fight_roll_still_changes_the_jars() -> void:
+	FightRng.seed_run(11)
+	FightRng.new_run()
+	var one := FightRng.fork(BreakableField.SEED_SALT)
+	assert_int(FightRng.fork(BreakableField.SEED_SALT)).is_equal(one)
+	FightRng.new_run()
+	assert_int(FightRng.fork(BreakableField.SEED_SALT)).is_not_equal(one)
+	FightRng.seed_run(11)  # 고정하면 처음부터 그대로
+	FightRng.new_run()
+	assert_int(FightRng.fork(BreakableField.SEED_SALT)).is_equal(one)
+
+
+## 진짜 장면이 열릴 때마다 새 판으로 센다.
+func test_main_scene_counts_a_new_run() -> void:
+	FightRng.seed_run(11)
+	var before := FightRng._run
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	get_tree().root.add_child(main)
+	await get_tree().process_frame
+	assert_int(FightRng._run).is_equal(before + 1)
+	main.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
