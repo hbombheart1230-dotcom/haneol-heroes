@@ -7,6 +7,7 @@ const INK := Color(0.07, 0.05, 0.05)
 const SHOOT := 0.11  ## 치기 이만큼(초) 앞서 혀끝이 떠난다 — 맞는 때에 닿게 (판정·예고는 그대로)
 const CHEST := Vector2(0, -42)  ## 혀끝이 붙는 자리 (영웅 발에서)
 const MISS := Vector2(0.06, 0.34)  ## 빗나가면 여기까지 뻗고 · 이때 다 돌아온다 (초)
+const LIPS := Vector2(0.85, 6.0)  ## 머리뼈에서 얼굴뼈 쪽으로 이만큼 · 그 아래로 px
 const LICK := 0.34  ## 삼킨 뒤 혀끝이 되튀며 낼름거리는 때
 const SPIT := Color(0.36, 0.44, 0.24)
 const SHADE := Color(0.03, 0.07, 0.04, 0.72)  ## 배에 비치는 영웅 그림자
@@ -25,9 +26,11 @@ var _kick := 1.0
 var _dir := Vector2.DOWN
 var _far := Vector2.ZERO
 var _serial := 0
-var _mouth := Vector2.ZERO
+var _mouth := Vector2.ZERO  # 자료의 입 자리 (머리뼈가 없을 때, 배 자리의 바탕)
+var _head: Live3DBonePoints
 var _brush := BrushRibbons.new()
 var _tongue: FrogTongue
+var _in := Vector2.ZERO  # 삼켜질 때의 입 자리
 var _from_tip := Vector2.ZERO  # 빗나갔을 때 혀끝이 있던 자리
 var _pose := []  # 영웅 그림의 원래 [자리, 크기, 색, 층, 기울기]
 
@@ -43,6 +46,7 @@ static func make(e: Enemy) -> BossSwallowView:
 	e.get_parent().add_child(v)
 	v.global_position = Vector2.ZERO
 	v._tongue = FrogTongue.make(v)
+	v._head = Live3DBonePoints.new(EnemySprite3D.rig_of(e), PackedStringArray(["headfront", "Head"]))
 	return v
 
 
@@ -116,7 +120,7 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	if phase == Phase.GULP:
-		_carry(clampf(_t / _gulp, 0.0, 1.0))
+		_carry(clampf(_t / _gulp, 0.0, 1.0), mouth_now(e))
 	if phase == Phase.GULP and _t >= _gulp:
 		_go(Phase.IN)
 	if phase == Phase.IN:
@@ -125,15 +129,25 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 지금 입 자리 (대장 발에서, px): 3D 몸은 얼굴뼈를 따라간다 — 옆을 보면 입도 옆에. 뼈가 없으면 자료의 자리.
+func mouth_now(e: Enemy) -> Vector2:
+	if not is_instance_valid(_head.rig) or not _head.ready() or _head.ids[0] < 0:
+		return _mouth
+	var front := _head.to_node(e, e, _head.px(0))
+	var skull := _head.to_node(e, e, _head.px(1)) if _head.ids[1] >= 0 else front
+	return (skull.lerp(front, LIPS.x) + Vector2(0, LIPS.y)) * e.global_scale.abs()
+
+
 func _launch(toward: Vector2) -> void:
 	var e := boss.get_ref() as Enemy if boss else null
 	if e and not _tongue.visible:
-		_tongue.shoot(e.global_position + _mouth, toward)
+		_tongue.shoot(e.global_position + mouth_now(e), toward)
 
 
 ## 혀의 자리 (그림만): 치기 SHOOT초 앞에 겨눈 줄을 따라 영웅 거리까지 → 붙어 당김 → 되튐 / 빗나가면 띠 끝까지 뻗었다 돌아옴.
 func _lash(e: Enemy, delta: float) -> void:
-	var from := e.global_position + _mouth
+	var m := mouth_now(e)
+	var from := e.global_position + m
 	match phase:
 		Phase.WAIT:
 			var left := EnemyAttackPhase.strike_left(e.attack)
@@ -150,7 +164,7 @@ func _lash(e: Enemy, delta: float) -> void:
 				return
 			var k := clampf(_t / _gulp, 0.0, 1.0)
 			_tongue.open = 1.0
-			_tongue.step(delta, from, p.global_position + CHEST * (1.0 - 0.6 * k * k) + _mouth * k * k, 1.0 - k)
+			_tongue.step(delta, from, p.global_position + CHEST * (1.0 - 0.6 * k * k) + m * k * k, 1.0 - k)
 		Phase.IN:
 			if _t > LICK and _tongue.bare():
 				_tongue.visible = false
@@ -177,13 +191,14 @@ static func aim_point(e: Enemy, p: Node2D) -> Vector2:
 
 
 ## 혀끝에 말려 입까지: 판정 자리는 대장 발밑으로 미끄러지고, 그림만 입 높이로 떠오르며 작아진다.
-func _carry(k: float) -> void:
+func _carry(k: float, m: Vector2) -> void:
 	var v := _hero_view()
 	if v == null:
 		return
 	_keep_pose(v)
 	v.z_index = z_index + 1
-	v.position = (_pose[0] as Vector2) + _mouth * k * k
+	v.position = (_pose[0] as Vector2) + m * k * k
+	_in = m
 	v.scale = (_pose[1] as Vector2) * lerpf(1.0, 0.4, k * k)
 
 
@@ -197,7 +212,7 @@ func _tumble() -> void:
 	var push := exp(-_kick * 10.0)
 	v.z_index = z_index + 1
 	v.modulate = (_pose[2] as Color).lerp(SHADE, down)
-	v.position = (_pose[0] as Vector2) + _mouth * lerpf(1.0, BELLY, down) + Vector2(9.0 * sin(_t * 11.0) + 16.0 * push * sin(_kick * 40.0), 5.0 * cos(_t * 13.0))
+	v.position = (_pose[0] as Vector2) + _in.lerp(_mouth * BELLY, down) + Vector2(9.0 * sin(_t * 11.0) + 16.0 * push * sin(_kick * 40.0), 5.0 * cos(_t * 13.0))
 	v.scale = (_pose[1] as Vector2) * (lerpf(0.4, BELLY_SCALE, down) + 0.14 * push)
 	v.rotation = (_pose[4] as float) + 0.28 * sin(_t * 8.0) + 0.3 * push
 
@@ -206,7 +221,7 @@ func _draw() -> void:
 	var e := boss.get_ref() as Enemy if boss else null
 	if e == null or phase == Phase.WAIT:
 		return
-	var from := e.global_position + _mouth
+	var from := e.global_position + mouth_now(e)
 	_brush.clear()
 	if phase == Phase.OUT and _dir != Vector2.ZERO:  # 뱉는 침 획
 		var k := clampf(_t / FADE, 0.0, 1.0)

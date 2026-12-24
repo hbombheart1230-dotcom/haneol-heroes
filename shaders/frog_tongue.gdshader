@@ -31,21 +31,21 @@ void fragment() {
 		float wob = texture(noise_tex, vec2(UV.y * 0.012, 0.37)).r - 0.5;
 		float q = ax + wob * 0.10;
 		float half_x = (ax - 0.5) * 2.0;
-		float lobe = 0.58 + 0.42 * sqrt(max(1.0 - half_x * half_x, 0.0));  // 끝 = 둥근 갈래 둘
+		float lobe = 0.40 + 0.60 * sqrt(max(1.0 - half_x * half_x, 0.0));  // 끝 = 둥근 갈래 둘
 		float tip = k.r / lobe;
 		float rim = max(q, tip);
 		float n = sqrt(max(1.0 - rim * rim, 0.0));
 		float hair = texture(noise_tex, vec2(UV.y * 0.006, x * 0.55 + 0.2)).r - 0.5;  // 길이로 흐르는 살결
 		float bump = texture(noise_tex, vec2(UV.y * 0.045, x * 1.7)).r;  // 돌기
-		float lamb = clamp(0.24 + 0.62 * n - 0.42 * x + hair * 0.55, 0.0, 1.0);
+		float lamb = clamp(0.14 + 0.62 * n - 0.42 * x + hair * 0.55, 0.0, 1.0);
 		vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.08, 0.50, lamb));
 		c = mix(c, core_col.rgb, smoothstep(0.50, 0.92, lamb + k.b * 0.22));
-		float groove = exp(-x * x / 0.012) * (1.0 - k.b * 0.6) * (1.0 - 0.5 * smoothstep(0.6, 1.0, tip));  // 가운데 골
-		c = mix(c, deep_col.rgb, groove * 0.62);
+		float groove = exp(-x * x / 0.012) * smoothstep(0.0, 0.5, k.r);  // 가운데 골
+		c = mix(c, deep_col.rgb, groove * 0.7);
 		c = mix(c, core_col.rgb, smoothstep(0.62, 0.78, bump) * 0.45 * smoothstep(0.0, 0.4, k.r));
 		float wet = texture(noise_tex, vec2(UV.y * 0.010 - t * 0.5, x * 0.35)).r;  // 번들거림: 끊기며 흐르는 윤기 한 줄과 반대쪽 짧은 점
-		float line = smoothstep(0.17, 0.05, abs(x + 0.46 + 0.10 * (hair + wob))) * smoothstep(0.38, 0.52, wet);
-		float spot = smoothstep(0.10, 0.02, abs(x - 0.40)) * smoothstep(0.60, 0.70, wet);
+		float line = smoothstep(0.20, 0.06, abs(x + 0.44 + 0.14 * (hair + wob))) * smoothstep(0.34, 0.46, wet);
+		float spot = smoothstep(0.12, 0.03, abs(x - 0.34)) * smoothstep(0.52, 0.60, wet);
 		c = mix(c, hot_col.rgb, clamp(line * 0.95 + spot * 0.6, 0.0, 1.0));
 		c = mix(c, ink_col.rgb, smoothstep(0.84 - 0.10 * smoothstep(-0.4, 0.8, x), 0.95, rim));  // 테는 그늘 쪽이 굵다
 		COLOR = vec4(c, k.a * smoothstep(1.02, 0.96, rim));

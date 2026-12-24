@@ -7,9 +7,9 @@ extends Node2D
 const SHADER := preload("res://shaders/frog_tongue.gdshader")
 const PALETTE := preload("res://data/vfx/flow/oidang_tongue_palette.tres")
 const N := 19
-const BASE := 50.0  ## 뿌리 굵기 (px, 늘어나지 않았을 때)
-const NECK := 34.0
-const PAD := 84.0  ## 끝의 넓이
+const BASE := 36.0  ## 뿌리 굵기 (px, 늘어나지 않았을 때)
+const NECK := 40.0
+const PAD := 88.0  ## 끝의 넓이
 const REST := 250.0  ## 이 길이에서 제 굵기: 더 길면 가늘고 짧으면 굵다 (살의 부피)
 const PAD_PART := 0.2  ## 끝이 차지하는 길이의 몫 (px로 PAD 둘레)
 const SPLAT := 0.09  ## 납작하게 퍼졌다 돌아오는 때 (초)
@@ -45,8 +45,8 @@ func shoot(from: Vector2, toward: Vector2) -> void:
 	tip = from
 	visible = true
 	_rope.gravity = Vector2(0, 260.0)
-	_rope.damping = 0.9
-	_rope.iterations = 5
+	_rope.damping = 0.82
+	_rope.iterations = 12
 	_rope.pin_tail = true
 	_rope.reset(from, from + (toward - from).normalized() * 12.0, N)
 	var side := (toward - from).orthogonal().normalized() * VfxRng.range_f(5.0, 8.0) * (1.0 if VfxRng.f() > 0.5 else -1.0)
@@ -57,6 +57,7 @@ func shoot(from: Vector2, toward: Vector2) -> void:
 ## 끝이 붙었다: 바닥 자리 ground에 실이 남는다.
 func stick(ground: Vector2) -> void:
 	_stuck = 0.0
+	_rope.damping = 0.6  # 당길 때 몸이 밖으로 크게 말리지 않게
 	_spot = ground
 	for i in SNAP.size():
 		var u := (i / float(SNAP.size() - 1)) * 2.0 - 1.0
@@ -122,13 +123,15 @@ func _draw() -> void:
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _idx, _pts, _cols, _uvs)
 
 
+## 벌어진 입: 혀가 나가는 쪽에 가로로 (작게 — 몸 그림의 입은 다물려 있다).
 func _mouth() -> void:
+	var out := (tip - mouth).normalized() if tip.distance_to(mouth) > 4.0 else Vector2.DOWN
 	var line := PackedVector2Array()
 	var wide := PackedFloat32Array()
 	for i in 9:
 		var u := i / 8.0 * 2.0 - 1.0
-		line.append(mouth + Vector2(u * 62.0, -7.0 * u * u))
-		wide.append(46.0 * open * sqrt(maxf(1.0 - u * u, 0.0)))
+		line.append(mouth + out.orthogonal() * u * 40.0 + out * 5.0 * (1.0 - u * u))
+		wide.append(30.0 * open * sqrt(maxf(1.0 - u * u, 0.0)))
 	_ribbon(line, wide, Color(0, 1, 0, 0.92))
 
 
@@ -152,8 +155,8 @@ func _ropes() -> void:
 			for j in 9:
 				var u := lerpf(half[0], half[1], j / 8.0)
 				line.append(a.lerp(b, u) + Vector2(0, 16.0 * (1.0 - k) * sin(u * PI)))
-				wide.append(lerpf(15.0, 4.0, sqrt(maxf(sin(clampf(u, 0.0, 1.0) * PI), 0.0)) * lerpf(0.5, 1.0, k)))
-			_ribbon(line, wide, Color(0, 0.5, 0, 0.95))
+				wide.append(lerpf(9.0, 2.6, sqrt(maxf(sin(clampf(u, 0.0, 1.0) * PI), 0.0)) * lerpf(0.5, 1.0, k)))
+			_ribbon(line, wide, Color(0, 0.5, 0, 0.95 * (1.0 - clampf(gone / 0.16, 0.0, 1.0))))
 
 
 func _flesh(far: float) -> void:
@@ -173,8 +176,8 @@ func _flesh(far: float) -> void:
 		var r := clampf(1.0 - (1.0 - u) * far / pad_px, 0.0, 1.0)
 		line.append(_along(pts, walked, u))
 		var w := lerpf(BASE, NECK, smoothstep(0.0, 0.55, u)) * fat
-		w += 20.0 * exp(-pow((u - _bulge) / 0.13, 2.0))
-		w = lerpf(w, PAD * lerpf(0.9, 1.12, minf(fat, 1.2) - 0.2) * (1.0 + 0.62 * flat), smoothstep(0.0, 0.45, r))
+		w += 12.0 * exp(-pow((u - _bulge) / 0.13, 2.0))
+		w = lerpf(w, PAD * lerpf(0.9, 1.12, minf(fat, 1.2) - 0.2) * (1.0 + 0.62 * flat), smoothstep(0.0, 0.7, r))
 		wide.append(w * lerpf(0.55, 1.0, smoothstep(0.0, 0.08, u)))
 		tone.append(Color(r, 0.0, tight * (1.0 - r), 1.0))
 	_ribbon(line, wide, Color.WHITE, tone)
