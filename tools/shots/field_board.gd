@@ -12,6 +12,7 @@ var sp: EnemySpawner
 var host: StageHazards
 var home := Vector2.ZERO
 var _draws := 0
+var _free_foes := false
 
 
 func _initialize() -> void:
@@ -61,6 +62,7 @@ func _item(id: String, foe: EnemyData) -> void:
 	for c in get_nodes_in_group(Enemy.GROUP):
 		if c is Enemy:
 			c.queue_free()
+	_free_foes = false
 	var list: Array[StageHazardData] = [d]
 	host.setup(list)
 	p.global_position = home
@@ -87,6 +89,7 @@ func _item(id: String, foe: EnemyData) -> void:
 				best = i
 		spot = Vector2(places[best].x, places[best].y)
 		p.global_position = spot + Vector2(0, 200)
+	_free_foes = kind == "grass"  # 풀숲: 적이 영웅을 놓치는지 보이게 움직인다
 	var cam := p.get_node_or_null("Camera2D") as Camera2D
 	if cam:
 		cam.reset_smoothing()
@@ -96,7 +99,6 @@ func _item(id: String, foe: EnemyData) -> void:
 			q = spot + Vector2((i % 4 - 1.5) * 80.0, -230.0 - (i / 4) * 70.0)
 		var e := sp.spawn_at(foe, q)
 		if e:
-			e.speed_mult = 0.0
 			if e.attack and kind != "cover":
 				e.attack.hold(9999.0)
 	for i in 40:
@@ -158,6 +160,9 @@ func _item(id: String, foe: EnemyData) -> void:
 
 
 func _tick() -> void:
+	for e in get_nodes_in_group(Enemy.GROUP):  # 세운 졸병은 제자리 (맞고 밀리는 것은 그대로)
+		if e is Enemy and not _free_foes:
+			(e as Enemy).speed_mult = 0.0
 	if main.is_choosing():
 		main.seal_choice.pick(0)
 		paused = false

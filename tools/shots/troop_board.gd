@@ -31,8 +31,8 @@ func _run() -> void:
 	SkillGrowthData.mode = mode
 	DirAccess.make_dir_recursive_absolute(a[0])
 	main = await ShotStage.open(self, StringName(a[1]), StringName(a[2]))
-	for i in 150:
-		await process_frame
+	for i in 300:  # 물결 글 띠가 걷힐 때까지
+		await _tick()
 	sp = main.get_node("EnemySpawner") as EnemySpawner
 	p = main.get_node("Player") as Player
 	p.health.max = 999999
