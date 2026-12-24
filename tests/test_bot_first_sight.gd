@@ -135,6 +135,12 @@ func test_wrong_difficulty_fails_the_game() -> void:
 	assert_str(RushAp.verdict("TIMEOUT", -1, 1)).is_equal("TIMEOUT")  # 대장을 못 만난 판
 
 
+func test_potion_picks_the_nearest_in_sight() -> void:
+	assert_vector(BotPotion.nearest(Vector2.ZERO, [Vector2(300, 0), Vector2(100, 0)], 420.0)).is_equal(Vector2(100, 0))
+	assert_vector(BotPotion.nearest(Vector2.ZERO, [Vector2(900, 0)], 420.0)).is_equal(Vector2.INF)
+	assert_vector(BotPotion.nearest(Vector2.ZERO, [], 420.0)).is_equal(Vector2.INF)
+
+
 func test_trap_stands_by_the_trap() -> void:
 	assert_vector(BotTrapLure.walk_to(Vector2.ZERO, Vector2(50, 0))).is_equal(Vector2.ZERO)
 	assert_vector(BotTrapLure.walk_to(Vector2.ZERO, Vector2(300, 0))).is_equal(Vector2.RIGHT)
