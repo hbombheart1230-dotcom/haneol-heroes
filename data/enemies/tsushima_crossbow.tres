@@ -10,9 +10,11 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark_script"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waegun_mid_fx.tres" id="fx_waegun"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rain_flare.tres" id="h_rain_flare"]
 
 [sub_resource type="Resource" id="Flare_m"]
 script = ExtResource("mark_script")
+hit = ExtResource("h_rain_flare")
 shape = 0
 place = 0
 count = 3

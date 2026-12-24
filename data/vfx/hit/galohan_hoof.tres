@@ -28,3 +28,4 @@ dust_rise = 0.35
 dust_alpha = 1.0
 step_px = 78.0
 step_r = 58.0
+slots = 40

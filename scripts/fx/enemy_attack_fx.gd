@@ -216,7 +216,7 @@ static func _tier_of(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> int:
 static func strike(e: Enemy) -> void:
 	var d := e.attack.data
 	PilsalCam.boss_strike(e, d)  # 대장 필살 마지막 칼: 짧게 당김 (PilsalCamData, 예고 안 가림)
-	if BossFrenzySkillFx.strike(e): return  # 광폭 새 기술: 제 붓 획만 (12-23)
+	if BossFrenzySkillFx.strike(e) or BladeCutFx.strike(e, d): return  # 광폭 새 기술: 제 붓 획만 (12-23)
 	var fx := _fx_of(e)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
@@ -361,7 +361,7 @@ static func phase_vfx(fx: EnemyFxSet) -> SkillVfxData:
 ## 우두머리 표시(BossMark)가 터질 때 (BossMarkData.top_vfx): 몸 위 층에, 원은 표시 반지름에 맞춰.
 ## source = 표시를 깐 우두머리 (그 벌의 맞는 순간 세기·영웅급 표시 그림).
 static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = null, band_len: float = 0.0) -> void:
-	if m == null:
+	if m == null or BossHitFx.marked(m, pos, dir, band_len, source if is_instance_valid(source) else null):
 		return
 	var fx := _fx_of(source) if is_instance_valid(source) else null
 	if m.shape == BossMarkData.Shape.BAND and BandMarkFx.fill(m, fx, source, pos, dir, band_len):  # 띠는 늘 띠를 채운다 (12-23)

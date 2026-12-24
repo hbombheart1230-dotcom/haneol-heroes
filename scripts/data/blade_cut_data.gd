@@ -1,26 +1,45 @@
 class_name BladeCutData
 extends Resource
-## 낫·칼이 벤 자국 한 획 (29, BladeCutFx + shaders/blade_cut): 그림 없이 엔진이 긋는다. 띠(EnemyAttackData.swept)를 따라 휜 날 하나.
+## 벤 자국 한 획 (29, BladeCutFx + shaders/blade_cut): 그림 없이 엔진이 긋는다. 대장마다 이 자료와 색(FlowPaletteData)만 새로.
+## 색: hot = 날 선, core → body → deep = 안쪽으로 갈수록, ink = 날 바깥 먹 한 올.
 @export var palette: FlowPaletteData
 @export_group("시간 (초)")
 ## 한쪽 끝 → 다른 끝.
 @export var draw: float = 0.08
+## 다 그어진 뒤 마르기까지. 음수면 긋는 동안 꼬리가 먼저 마른다 (도는 베기).
 @export var hold: float = 0.05
 ## 꼬리부터 마르는 초.
 @export var dry: float = 0.38
+## 한 번에 보이는 길이의 한도 (길의 몫): 끝이 더 가면 꼬리가 그만큼 뒤쫓는다. 한 바퀴 도는 베기가 고리로 안 보이게 0.83 = 300도. 2 = 한도 없음.
+@export var span: float = 2.0
 ## 맞는 칸에 이미 그어진 몫.
 @export var start_k: float = 0.35
 @export_group("꼴")
 ## 날이 휜 정도, 획 깊이 (띠 폭의 몫), 밝은 날 선 굵기 (px).
 @export var bow: float = 0.55
 @export var depth: float = 0.62
+## 부채꼴에서 안쪽에서 시작해 바깥으로 감기는 몫 (반지름의): 한 바퀴 도는 베기가 고리로 읽히지 않게. 0 = 판정 끝만 따라감.
+@export var spiral: float = 0.0
 @export var edge_px: float = 6.0
-@export_group("잘린 풀잎")
+## 양 끝의 뭉툭함 (0 = 뾰족한 낫·칼, 1 = 뭉툭한 도끼).
+@export var blunt: float = 0.0
+## 날이 지나간 자리에 잠깐 남는 가는 금: 진하기 (0 = 없음)와 남는 초 (자국이 마르기 시작한 때부터).
+@export var crack: float = 0.0
+@export var crack_time: float = 0.35
+## 금이 안쪽으로 뻗는 길이 (띠 폭의 몫).
+@export var crack_reach: float = 0.6
+## 안쪽 붓결 채움 더하기 (+ = 무거운 도끼, 0 = 날렵한 낫).
+@export var cover: float = 0.0
+@export_group("튀는 조각 (풀잎·눈·얼음)")
 @export var leaves: int = 5
 @export var leaf_px: float = 13.0
+## 조각의 통통함 (폭 ÷ 길이): 풀잎 0.17, 눈·얼음 조각 0.5쯤.
+@export var leaf_fat: float = 0.17
 @export var leaf_fly: float = 110.0
 @export var leaf_life: float = 0.6
+## 조각이 밀려나는 쪽: 0 = 칼이 가는 쪽, 1 = 날 앞쪽 (무거운 도끼가 앞으로 밀어냄).
+@export var leaf_out: float = 0.0
 
 
 func life() -> float:
-	return maxf(draw + hold + dry, leaf_life + draw if leaves > 0 else 0.0)
+	return maxf(draw + hold + maxf(dry, crack_time if crack > 0.0 else 0.0), leaf_life + draw if leaves > 0 else 0.0)

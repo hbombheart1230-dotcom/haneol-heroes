@@ -9,7 +9,10 @@ const CROWN := preload("res://shaders/boss_hit_crown.gdshader")
 const CHIP := preload("res://shaders/boss_hit_chip.gdshader")
 const WAVE := preload("res://shaders/boss_hit_wave.gdshader")
 const DUST := preload("res://shaders/boss_hit_dust.gdshader")
-const CAP := 40  ## 돌진 길 하나(8) + 양옆 띠 둘(12씩)의 발굽이 함께 살 만큼
+const SHOT := preload("res://shaders/boss_hit_shot.gdshader")
+const CAP := 16
+const BAND_R := 0.62  ## 띠에서 하나의 반지름 ÷ 띠 폭
+const BAND_ROLL := 0.14  ## 띠의 처음에서 끝까지 솟는 틈 (초)
 const EARLY := 0.045  ## 맞는 순간 이미 솟아 있게 (초)
 
 var d: BossHitData
@@ -23,6 +26,7 @@ var _waves: GwStormLayer
 var _dust: Node2D
 var _strand: RopeStrand
 var _puffs: Array[Vector4] = []  # 자리, 반지름, 시작 때
+var _shots: GwStormLayer
 
 
 static func make(data: BossHitData) -> BossHitFx:
@@ -45,14 +49,45 @@ static func found(fx: EnemyFxSet, key: Variant) -> Resource:
 static func instead(fx: EnemyFxSet, v: SkillVfxData, at: Vector2, radius: float, body: Enemy = null) -> bool:
 	if fx == null or v == null or not fx.hits.has(v):
 		return false
-	play(fx.hits[v] as BossHitData, at, radius, 0.0, body)
+	return fx.hits[v] == null or play(fx.hits[v] as BossHitData, at, radius, 0.0, body) != null
+
+
+## 표시(BossMark)가 터질 때 표시에 걸린 맞는 순간 (BossMarkData.hit)을 그리고 true. 띠는 띠를 따라 차례로 솟는다.
+static func marked(m: BossMarkData, at: Vector2, dir: Vector2, band_len: float, source: Enemy = null) -> bool:
+	if m == null or m.hit == null:
+		return false
+	if m.shape != BossMarkData.Shape.BAND:
+		play(m.hit, at, m.radius)
+		return true
+	if band_len <= 1.0:  # 가려진 띠 (필살): 그리지 않는다
+		return true
+	if m.hit.surge:
+		TideBandFx.play(m.hit, at, dir, band_len, m.band_width, source.global_position if is_instance_valid(source) else at + Vector2.UP)
+		return true
+	var spots := along(at, dir, band_len, m.band_width)
+	for i in spots.size():
+		play(m.hit, spots[i], m.band_width * BAND_R, 0.0, null, BAND_ROLL * i / spots.size())
 	return true
 
 
 ## 이 기술의 맞는 순간이 떨어지는 추의 바닥 자국까지 대신하나 (SlamWeight.land).
 static func owns_floor(e: Enemy, a: EnemyAttackData) -> bool:
-	var h := found(e.data.attack_fx if e.data else null, BossElementFx.move_id(a)) as BossHitData
+	var fx: EnemyFxSet = e.data.attack_fx if e.data else null
+	var h := found(fx, "%s@%s" % [BossElementFx.move_id(a), e.data.id]) as BossHitData if e.data else null
+	if h == null:
+		h = found(fx, BossElementFx.move_id(a)) as BossHitData
 	return h != null and h.own_floor
+
+
+## 띠를 채우는 자리들 (순수, 시험용): 띠 밖으로 나가지 않고 CAP보다 하나 적게까지.
+static func along(at: Vector2, dir: Vector2, length: float, width: float) -> PackedVector2Array:
+	var r := width * BAND_R
+	var n := clampi(ceili((length - 2.0 * r) / (r * 0.95)) + 1, 1, CAP - 1)
+	var half := maxf(length * 0.5 - r, 0.0)
+	var out := PackedVector2Array()
+	for i in n:
+		out.append(at + dir.normalized() * lerpf(-half, half, float(i) / maxi(n - 1, 1) if n > 1 else 0.5))
+	return out
 
 
 ## 치는 순간 (BossElementFx.burst): 기술 이름에 걸린 것이 붓 획이면 그 획, 아니면 맞는 순간.
@@ -61,9 +96,13 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		return false
 	if a.leap and a.leap_land_vfx and fx.hits.has(a.leap_land_vfx):  # 착지(EnemyLeap.land)가 이미 그렸다
 		return true
-	var h := found(fx, BossElementFx.move_id(a))
+	var h := found(fx, "%s@%s" % [BossElementFx.move_id(a), e.data.id])  # 군대 한 벌을 나눠 쓰는 중장: 같은 이름의 기술을 적마다 따로
+	if h == null:
+		h = found(fx, BossElementFx.move_id(a))
 	if h == null:  # 이름 없는 이어치기는 제 맞닿음 그림으로 찾는다
 		h = found(fx, a.impact_vfx)
+	if h == null and a.kind == EnemyAttackData.Kind.SLAM and a.marks and a.marks.hit and not a.marks.hit.surge:  # 한가운데도 양옆 표시와 같은 것으로 (뽑기로 나오는 비)
+		h = a.marks.hit
 	var f := Feedback.instance
 	if h == null or f == null or f.fx == null:
 		return false
@@ -79,10 +118,10 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 
 
 ## body = 친 대장: 큰 발밑 그늘·늪 위, 몸 그림 아래에 (거인의 그늘이 넓어 바닥 층에 두면 다 묻혔다). 없으면 적들과 같은 층의 맨 아래.
-static func play(data: BossHitData, at: Vector2, radius: float, inner: float = 0.0, body: Enemy = null) -> BossHitFx:
+static func play(data: BossHitData, at: Vector2, radius: float, inner: float = 0.0, body: Enemy = null, wait: float = 0.0) -> BossHitFx:
 	var n := _place(data, radius, body)
 	if n:
-		n.hit(at, maxf(radius, data.min_r), inner)
+		n.hit(at, maxf(radius, data.min_r), inner, wait)
 	return n
 
 
@@ -137,12 +176,12 @@ static func _place(data: BossHitData, radius: float, body: Enemy) -> BossHitFx:
 	if on_boss:
 		host.move_child(n, 0)
 	else:
-		_below_bodies(host, n)
+		below_bodies(host, n)
 	return n
 
 
 ## 장판·예고 위, 첫 적 아래로 (장판은 늘 맨 앞에 끼어들어 FxLayer에 두면 늪과 침 웅덩이가 덮었다).
-static func _below_bodies(host: Node, n: BossHitFx) -> void:
+static func below_bodies(host: Node, n: Node) -> void:
 	for c in host.get_children():
 		if c is Enemy:
 			if n.get_index() > c.get_index():
@@ -150,7 +189,7 @@ static func _below_bodies(host: Node, n: BossHitFx) -> void:
 			return
 
 
-## 판 시작 예열 (FxWarmupLayer): 모든 겹을 켠 자료 하나로 거의 안 보이게 한 번 — 셰이더와 그물은 자료가 달라도 같다.
+## 판 시작 예열 (FxWarmupLayer): 모든 겹을 켠 자료 하나로 아주 작게 한 번 — 셰이더와 그물은 자료가 달라도 같다.
 static func warm(parent: Node) -> void:
 	var all := BossHitData.new()
 	all.palette = FlowPaletteData.new()
@@ -159,21 +198,21 @@ static func warm(parent: Node) -> void:
 	all.crack = 1.0
 	all.waves = 1
 	all.dust = 1
+	all.shots = 1
 	var n := make(all)
-	n.modulate = Color(0.01, 0.01, 0.01, 0.01)
 	parent.add_child(n)
-	n.hit(Vector2.ZERO, 40.0, 0.0)
+	n.hit(Vector2.ZERO, 1.5, 0.0)  # 부모(예열 층)의 옅음만 — 더 옅게 하면 엔진이 아예 안 그린다 (0.007 아래). 대신 아주 작게
 
 
 func _ready() -> void:
 	var p := d.palette
 	var cols := {"hot": p.hot, "core": p.core, "body": p.body, "deep": p.deep, "ink": p.ink}
 	if d.shade:
-		_shade = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"ink": p.deep.lerp(p.ink, 0.3)})
+		_shade = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, d.slots, {"ink": p.core if d.shade_lit else p.deep.lerp(p.ink, 0.3)})
 	if d.crack > 0.0:
-		_cracks = GwStormLayer.make(self, GwStormMesh.of(&"crack"), GwStorm.CRACK, CAP, {"gold": p.deep, "deep": p.deep, "hot": p.body, "ink": p.ink})
+		_cracks = GwStormLayer.make(self, GwStormMesh.of(&"crack"), GwStorm.CRACK, d.slots, {"gold": p.deep, "deep": p.deep, "hot": p.body, "ink": p.ink})
 	if d.waves > 0:
-		_waves = GwStormLayer.make(self, BossHitMesh.wave(), WAVE, CAP, cols.merged({"thick": d.wave_thick, "run": d.wave_time}))
+		_waves = GwStormLayer.make(self, BossHitMesh.wave(), WAVE, d.slots, cols.merged({"thick": d.wave_thick, "run": d.wave_time}))
 	if d.dust > 0:
 		_strand = RopeStrand.new()
 		_dust = Node2D.new()
@@ -185,37 +224,43 @@ func _ready() -> void:
 		_dust.visible = false
 		add_child(_dust)
 	if d.crown:
-		_crown = GwStormLayer.make(self, BossHitMesh.crown(), CROWN, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "from": d.from,
+		_crown = GwStormLayer.make(self, BossHitMesh.crown(), CROWN, d.slots, cols.merged({"rise": d.rise, "fly": d.fly, "from": d.from,
 			"squash": d.squash, "reach": d.reach, "fingers": d.fingers, "crumble": d.crumble, "sticky": d.sticky}))
 	if d.jets:
-		_jets = GwStormLayer.make(self, BossHitMesh.jets(), JET, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "trail": d.trail,
+		_jets = GwStormLayer.make(self, BossHitMesh.jets(), JET, d.slots, cols.merged({"rise": d.rise, "fly": d.fly, "trail": d.trail,
 			"thick": d.thick, "from": d.from, "squash": d.squash, "reach": d.reach, "sticky": d.sticky}))
 	if d.chips:
-		_chips = GwStormLayer.make(self, BossHitMesh.chips(), CHIP, CAP, {"dark": d.chip_dark, "light": d.chip_light, "ink": p.ink, "size": d.chip_size,
+		_chips = GwStormLayer.make(self, BossHitMesh.chips(), CHIP, d.slots, {"dark": d.chip_dark, "light": d.chip_light, "ink": p.ink, "size": d.chip_size,
 			"longer": d.chip_long, "rise": d.chip_rise, "fly": d.chip_fly, "from": d.chip_from, "squash": d.squash})
+	if d.shots > 0:
+		_shots = GwStormLayer.make(self, BossHitMesh.shots(), SHOT, d.slots, {"kind": d.shots, "dark": d.shot_dark, "light": d.shot_light, "feather": p.core,
+			"ink": p.ink, "tall": d.shot_tall, "wide": d.shot_wide, "lean": d.shot_lean, "scatter": d.shot_scatter, "squash": d.squash})
 
 
-## late = 이만큼 뒤에 시작 (초).
-func hit(at: Vector2, radius: float, inner: float = 0.0, late: float = 0.0) -> void:
-	global_transform = Transform2D.IDENTITY  # 자리는 전장 좌표 (움직이는 몸의 자식이어도)
+## wait = 이만큼(초) 뒤에 솟는다 (띠를 따라 차례로).
+func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0) -> void:
+	_steady()
+	set_process(true)
 	var xf := Transform2D(0.0, Vector2(radius, radius), 0.0, at)
 	if _shade:
-		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash) * d.shade_k, 0.0, at), _now, -late, 0, 3.0, d.shade_life, d.shade_life)
+		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash) * d.shade_k, 0.0, at), _now, -wait, 0, 3.0, d.shade_life, d.shade_life)
 	if _cracks:
-		_cracks.put(Transform2D(0.0, Vector2(radius, radius * GwStorm.SQUASH) * d.crack, 0.0, at), _now, -late,
+		_cracks.put(Transform2D(0.0, Vector2(radius, radius * GwStorm.SQUASH) * d.crack, 0.0, at), _now, -wait,
 			VfxRng.range_i(0, int(GwStormMesh.SETS[&"crack"]) - 1), 0.0, d.crack_life, d.crack_life)
 	if _dust:
-		_puffs.append(Vector4(at.x, at.y, radius, _now + late - EARLY))
+		_puffs.append(Vector4(at.x, at.y, radius, _now + wait - EARLY))
 		_dust.visible = true
 	if _crown:  # z = 씨앗: 자리마다 손가락이 다르다
-		_crown.put(xf, _now, EARLY - late, 0, VfxRng.f(), d.life, d.life)
+		_crown.put(xf, _now, EARLY - wait, 0, VfxRng.f(), d.life, d.life)
 	if _jets:
-		_jets.put(xf, _now, EARLY - late, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.life, d.life)
+		_jets.put(xf, _now, EARLY - wait, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.life, d.life)
 	if _chips:
-		_chips.put(xf, _now, EARLY - late, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, 1.0, 1.0)
+		_chips.put(xf, _now, EARLY - wait, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, 1.0, 1.0)
 	for i in (d.waves if _waves else 0):
-		_waves.put(xf, _now, -d.wave_gap * i - late, (VfxRng.range_i(0, 3) + i) % BossHitMesh.SETS, clampf(inner / radius, 0.02, 0.9) if d.wave_from_inner else 0.02,
+		_waves.put(xf, _now, -wait - d.wave_gap * i, (VfxRng.range_i(0, 3) + i) % BossHitMesh.SETS, clampf(inner / radius, 0.02, 0.9) if d.wave_from_inner else 0.02,
 			d.life, d.life)
+	if _shots:
+		_shots.put(xf, _now, EARLY - wait, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.shot_life, d.shot_life)
 
 
 ## 먼지: 맞는 순간 가장 밝고 빽빽하게 확 밀려나고, 식으며 넓게 옅어진다. 뭉치마다 밑에 짙은 그늘을 먼저 깔아 밝은 바닥에서도 덩이로 읽힌다
@@ -246,7 +291,7 @@ func _draw_dust() -> void:
 
 func layers() -> Array[GwStormLayer]:
 	var out: Array[GwStormLayer] = []
-	for l: GwStormLayer in [_shade, _cracks, _waves, _crown, _jets, _chips]:
+	for l: GwStormLayer in [_shade, _cracks, _waves, _crown, _jets, _chips, _shots]:
 		if l:
 			out.append(l)
 	return out
@@ -254,10 +299,21 @@ func layers() -> Array[GwStormLayer]:
 
 func _process(delta: float) -> void:
 	_now += delta
-	global_transform = Transform2D.IDENTITY
+	_steady()
+	var live := 0
 	for l in layers():
 		l.tick(_now)
-	if _dust and _dust.visible:
+		live += l.live()
+	if _dust:
 		_puffs = _puffs.filter(func(h: Vector4) -> bool: return _now - h.w < d.dust_time)
 		_dust.visible = not _puffs.is_empty()
 		_dust.queue_redraw()
+		live += _puffs.size()
+	set_process(live > 0)
+
+
+## 움직이고 어두워지는 몸의 자식이어도 자리는 전장 좌표, 색은 제대로: 그물의 COLOR가 방향·높이라 몸의 modulate가 곱해지면 조각이 엉뚱한 데로 간다.
+func _steady() -> void:
+	global_transform = Transform2D.IDENTITY
+	var m := (get_parent() as CanvasItem).modulate if get_parent() is Enemy else Color.WHITE
+	modulate = Color(1.0 / maxf(m.r, 0.01), 1.0 / maxf(m.g, 0.01), 1.0 / maxf(m.b, 0.01), 1.0 / maxf(m.a, 0.01))

@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="g_lead_shot"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waegun_mid_fx.tres" id="fx_waegun"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rain_ball.tres" id="h_rain_ball"]
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
 kind = 1
@@ -90,6 +91,7 @@ move_tag = &"원1"
 
 [sub_resource type="Resource" id="Ball_marks"]
 script = ExtResource("mark")
+hit = ExtResource("h_rain_ball")
 shape = 0
 place = 0
 count = 3

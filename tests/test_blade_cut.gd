@@ -35,3 +35,98 @@ func test_both_hits_put_the_edge_on_the_far_side() -> void:
 		fx.set_process(false)
 		var mid := fx.to_global(Vector2(fx._len * 0.5, BladeCutFx.edge(el.own_cut, 0.5, 150.0)))
 		assert_float(mid.y).is_greater(100.0)
+
+
+## 부채꼴 (공용 부품): 날이 판정 끝을 따라 돌고 밖으로 안 나간다.
+func test_cone_edge_follows_the_hit_rim() -> void:
+	var world: Node2D = auto_free(Node2D.new())
+	add_child(world)
+	var fx := BladeCutFx.cone(world, load(CUT), Vector2.ZERO, Vector2.DOWN, 200.0, 100.0, 1.0)
+	fx.set_process(false)
+	for i in 11:
+		var p := fx.to_global(fx.at(i / 10.0, 0.0))
+		assert_float(p.length()).is_equal_approx(200.0, 0.1)
+		assert_float(absf(p.angle_to(Vector2.DOWN))).is_less_equal(deg_to_rad(50.1))
+
+
+## 이름으로 고르기: cuts가 먼저, null이면 그 기술만 뺀다. 띠가 아닌 기술은 이름이 있어야만.
+func test_cuts_are_picked_by_name() -> void:
+	var c: BladeCutData = load(CUT)
+	var s := BossElementSet.new()
+	s.own_cut = c
+	s.cuts = {"뺄 것": null, "부채 베기": c}
+	var band := EnemyAttackData.new()
+	band.kind = EnemyAttackData.Kind.THRUST
+	band.length = 100.0
+	band.width = 300.0
+	var fan := EnemyAttackData.new()
+	fan.kind = EnemyAttackData.Kind.CONE
+	assert_object(s.cut_for("아무 띠", band)).is_same(c)
+	assert_object(s.cut_for("뺄 것", band)).is_null()
+	assert_object(s.cut_for("부채 베기", fan)).is_same(c)
+	assert_object(s.cut_for("다른 부채", fan)).is_null()
+
+
+## 대숲 낫질은 도는 베기(부채꼴 360°)만 벤 자국, 같은 이름의 자세 잡기·움켜잡기는 그대로. 꼬리는 다 돌고 곧 마른다.
+func test_reap_circles_once_only_for_the_spin() -> void:
+	var s: BossElementSet = load("res://data/vfx/element/jungnim_leaves.tres")
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.CONE
+	var c := s.cut_for("대숲 낫질", d)
+	assert_object(c).is_not_null()
+	assert_float(c.draw + c.hold + c.dry).is_less_equal(0.65)
+	assert_float(BladeCutFx.at_time(c, c.draw).y).is_greater(0.3)  # 다 돌았을 땐 꼬리가 이미 마르는 중 (고리로 안 보이게)
+	var world: Node2D = auto_free(Node2D.new())
+	add_child(world)
+	var fx := BladeCutFx.cone(world, c, Vector2.ZERO, Vector2.DOWN, 240.0, 360.0, -1.0)
+	fx.set_process(false)
+	assert_float(c.span * 360.0).is_less_equal(300.0)  # 가장 많이 보일 때도 온 고리가 아니다 (메인 12-24)
+	assert_float(fx.at(0.0, 0.0).length()).is_less(200.0)
+	assert_float(fx.at(0.9, 0.0).length()).is_equal_approx(240.0, 0.1)
+	for k: int in [EnemyAttackData.Kind.SLAM, EnemyAttackData.Kind.THRUST]:
+		d.kind = k
+		assert_object(s.cut_for("대숲 낫질", d)).is_null()
+
+
+## 갈다합 도끼: 내려베기와 이어 치는 가로 타 둘 다 벤 자국, 다음 예고(이어치기 틈) 언저리에서 다 마른다. 붓 그림은 안 나온다.
+func test_galdahap_axe_cuts_dry_before_the_next_tell() -> void:
+	var e: EnemyData = load("res://data/enemies/jurchen_chieftain.tres")
+	var s: BossElementSet = load("res://data/vfx/element/galdahap_snow.tres")
+	var n := 0
+	for p: EnemyAttackData in e.patterns:
+		if p.move_name != "도끼 휘두르기":
+			continue
+		var x := p
+		while x and x.move_name == "도끼 휘두르기":
+			var c := s.cut_for(x.move_name, x)
+			assert_object(c).is_not_null()
+			if x.follow_up:
+				assert_float(c.draw + c.hold + c.dry).is_less_equal(x.follow_gap + 0.1)
+			n += 1
+			x = x.follow_up
+	assert_int(n).is_greater_equal(2)
+
+
+## 도끼 (갈다합): 날이 띠 밖으로 안 나가면서 낫보다 깊고 굵다.
+func test_axe_is_heavier_than_the_scythe_and_stays_in_band() -> void:
+	var axe: BladeCutData = load("res://data/vfx/flow/galdahap_cut.tres")
+	var scythe: BladeCutData = load(CUT)
+	assert_float(axe.depth * (1.0 + axe.cover)).is_greater(scythe.depth * 1.4)
+	assert_float(axe.edge_px).is_greater(scythe.edge_px)
+	for i in 21:
+		var s := i / 20.0
+		assert_float(BladeCutFx.edge(axe, s, 175.0)).is_less_equal(87.5)
+
+
+## 셋이 색만 다른 같은 획이 아니게 (메인 12-24): 낫 = 휘고 뾰족, 도끼 = 두껍고 느리고 뭉툭, 칼 = 거의 곧고 얇고 금이 남음.
+func test_three_bosses_cut_differently() -> void:
+	var scythe: BladeCutData = load(CUT)
+	var axe: BladeCutData = load("res://data/vfx/flow/galdahap_cut.tres")
+	var blade: BladeCutData = load("res://data/vfx/flow/limanju_blade.tres")
+	assert_float(blade.bow).is_less(scythe.bow * 0.4)
+	assert_float(blade.depth).is_less(scythe.depth)
+	assert_float(blade.crack).is_greater(0.0)
+	assert_float(axe.blunt).is_greater(0.5)
+	assert_float(axe.draw).is_greater(scythe.draw * 1.4)
+	assert_float(scythe.blunt + scythe.crack + axe.crack).is_equal(0.0)
+	assert_object((load("res://data/vfx/element/limanju_ice.tres") as BossElementSet).own_cut).is_same(blade)
