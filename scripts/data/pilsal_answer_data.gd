@@ -39,6 +39,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 ## HOOK 사슬 끊는 데 '붙어서 치는 시간' (초, PilsalChainGauge). 0 = target 체력대로 · 한 대가 깎을 수 있는 몫 상한.
 @export var break_seconds: float = 0.0
 @export_range(0.05, 1.0) var hit_cap: float = 0.34
+## HOOK: 칠 자리가 사슬을 따라 영웅에게 가장 가까운 데로 미끄러진다 — 대장에게서 이만큼(px) 떨어진 데까지 (0 = 한 자리). 붙어 패는 손에는 안 닿게.
+@export var chain_slide_px: float = 0.0
 @export_group("알고 하는 답 (12-22 사용자 '그냥 뚜까패다보면 얻어걸림')")
 ## 영웅이 답 물체에서 이만큼(px) 안에 서서 친 것만 센다 — 치는 시간(break_seconds, PilsalChainGauge)과 타 수(hits_by_hero·hits_by_level, PilsalTargetRules) 둘 다.
 ## 밖에서 닿은 것은 '팅'. 0 = 어디서든.
@@ -158,6 +160,8 @@ func reflect_need(level: int) -> int:
 @export var why_text: String = ""
 ## 어긋남이 두 가지인 답의 다른 까닭 (불화살: 물러났는데 서 있기만 함).
 @export var why_text_2: String = ""
+## COUNTER: 반격 창이 열린 순간의 글.
+@export var open_text: String = ""
 ## 큰·작은 필살 (12-17 사용자 "응"): 큰 필살 = 답 물체가 있는 것, 작은 필살 = 같은 동작에 범위 예고 + '삼·이·일'만 (내닫기로 나가면 피했다).
 ## 큰 것: 첫 필살 (big_first) + 광폭(BossFrenzy) 뒤 첫 필살 (난이도 단계 ≥ big_frenzy_level, 0 보통·1 어려움·2 지옥, 3이면 없음).
 @export var big_first: bool = true

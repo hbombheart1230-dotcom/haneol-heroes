@@ -175,7 +175,7 @@ func test_waki_window_by_level() -> void:
 	var d: PilsalAnswerData = load("res://data/combat/pilsal_answer/waki_banners.tres")
 	assert_float(d.time_for(0)).is_equal(20.0)
 	assert_float(d.time_for(1)).is_equal(16.0)
-	assert_float(d.time_for(2)).is_equal(13.0)
+	assert_float(d.time_for(2)).is_equal(15.0)  # 12-24 '터치는 빡쎄' +15%
 	assert_float(PilsalAnswerData.new().time_for(2)).is_equal(4.0)
 	assert_bool(d.fight_while_open).is_true()  # 긴 창 동안 와키가 싸운다 (12-17 시뮬 20초 멈춤)
 	assert_bool(PilsalAnswerData.new().fight_while_open).is_false()

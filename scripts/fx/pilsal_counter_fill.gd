@@ -64,7 +64,7 @@ func _draw() -> void:
 	var halted := stop < 1.0 and k >= stop - 0.001
 	var dry := 0.0
 	if halted:  # 멎은 때부터 머리 불빛이 먹으로 마른다
-		var t_stop := from_t + (to_t - from_t) * (1.0 - sqrt(1.0 - clampf(stop, 0.0, 1.0)))  # ease_out 역
+		var t_stop := from_t + (to_t - from_t) * clampf(stop, 0.0, 1.0)
 		dry = clampf((now - t_stop) / DRY_T, 0.0, 1.0)
 	var ang := (b - a).angle()
 	InkPaint.along(self, InkPaint.STROKE, a, b, W * 0.5, TRACK)  # 마른 붓 자국: 남은 길이 (astra 1차 '남은 거리')

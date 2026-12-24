@@ -1439,6 +1439,9 @@ msgstr "Walk, do not dash"
 msgid "더 물러나라"
 msgstr "Step farther back"
 
+msgid "지금 반격!"
+msgstr "Counter now!"
+
 msgid "불화살로 내달아라"
 msgstr "Dash into the arrow"
 
