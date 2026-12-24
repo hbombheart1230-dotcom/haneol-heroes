@@ -166,13 +166,14 @@ func test_band_spots_stay_inside() -> void:
 	assert_bool(BossHitFx.marked(BossMarkData.new(), Vector2.ZERO, Vector2.RIGHT, 100.0)).is_false()
 
 
-## 물마루: 물은 띠 안에만, 친 적 쪽에서 들어와 스스로 없어진다.
+## 물마루: 물은 띠를 끝까지 채우고, 친 적 쪽에서 들어와 스스로 없어진다.
 func test_tide_comes_from_the_striker_and_leaves() -> void:
 	var d := load("res://data/vfx/hit/tide.tres") as BossHitData
 	assert_bool(d.surge).is_true()
 	var n := TideBandFx.make(d, 1500.0, 110.0)
 	add_child(n)
-	assert_vector(n.polygon[2]).is_equal(Vector2(750, 55))
+	assert_vector(n.polygon[0]).is_equal(Vector2(-750, -55))
+	assert_float(n.polygon[2].y).is_between(55.0 + 110.0 * 0.1, 55.0 + 110.0 * 0.15)  # 나가는 쪽만 물결의 여유 (물마루 가운데 줄은 판정 끝)
 	for i in 60:
 		n._process(1.0 / 60.0)
 	assert_bool(n.is_queued_for_deletion()).is_true()
