@@ -15,41 +15,141 @@ Play Console에 붙여 넣을 문구와 설문 답변 초안이다. 정책 문�
 
 ## 짧은 설명 (80자 이내)
 
-한 손 엄지로 내닫고 베어라. 순신과 광개토가 몰려오는 적을 휩쓰는 수묵 액션.
+셋 가운데 하나를 고른다. 첫째가 권하는 안.
+
+| 안 | 한국어 | English |
+|---|---|---|
+| 가 | 엄지 하나로 내닫고 벤다. 순신·광개토·세종·사임당과 열두 전장을 헤치는 액션. | Dash, strike, counter with one thumb. Four Korean heroes, twelve battlefields. |
+| 나 | 몰려오는 적을 엄지 하나로 쓸어 버리세요. 네 영웅의 한국 판타지 액션. | Sweep away the horde with one thumb. A Korean fantasy action game. |
+| 다 | 튕겨 내닫고, 피하고, 되받아친다. 역사 속 네 영웅의 한 손 액션. | Flick to dash, dodge, strike back. One-thumb action with four heroes of Korea. |
 
 ## 자세한 설명 (4000자 이내)
 
-한얼의 힘을 깨운 영웅들이 하나의 전장에 섰다.
+### 한국어
 
-《한얼: 영웅들》은 오른손 엄지 하나로 즐기는 쿼터뷰 액션 게임입니다.
-화면을 튕겨 내닫고, 적의 공격을 아슬아슬하게 피한 순간 강력한 반격을 꽂아 넣으세요.
+《한얼: 영웅들》은 엄지 하나로 즐기는 쿼터뷰 액션 게임입니다.
+화면을 튕겨 적진으로 내닫고, 적의 예고를 보고 피한 뒤 곧바로 반격을 꽂아 넣으세요.
 
-■ 엄지 하나로 끝내는 조작
-- 적 쪽으로 튕기면 내닫으며 둘째 기술이 저절로, 빈 쪽으로 튕기면 피하기
-- 톡 치면 연타와 마무리 기술, 꾹 누르면 충전 공격
-- 적의 예고 공격을 내닫아 벗어나면 1초간 강화 반격
+■ 엄지 하나로 싸우기
+- 끌면 걷고, 빠르게 튕기면 내닫습니다. 적 쪽으로 튕기면 기술이 함께 나갑니다.
+- 톡톡톡 이어 치고 한 번 더 톡, 기술로 마무리합니다.
+- 꾹 눌렀다 떼면 모은 힘으로 칩니다. 오래 누를수록 더 셉니다.
+- 적의 예고를 보고 내닫아 피하면 반격할 틈이 열립니다.
+- 처음에는 조작을 하나씩 익히는 연습이 있습니다.
 
-■ 매 판 달라지는 성장
-- 레벨이 오르면 시간이 느려지고 주변에 먹 인장이 떨어진다. 내닫아 낚아채 성장하라
-- 정예를 쓰러뜨리면 기술 자체가 바뀌는 큰 변형을 얻는다
+■ 네 영웅
+- 순신: 푸른 물결의 검. 적진을 가로지르며 벱니다.
+- 광개토: 천둥의 정복자. 파고들어 벼락을 내리꽂습니다.
+- 세종: 문자와 별의 마법. 글자를 던지고 별을 떨어뜨립니다.
+- 사임당: 붓과 먹의 술법. 먹과 꽃, 나비로 적을 쓸어 냅니다.
 
-■ 서로 다른 영웅
-- 순신: 푸른 해류의 검. 빠르게 누비며 벤다
-- 광개토: 천둥의 정복자. 들어가서 터뜨린다
-- 세종과 사임당도 준비 중
+■ 열두 전장, 열두 대장
+- 한산도와 명량, 요동과 경복궁, 초충도 그림 속까지. 영웅마다 전장이 셋입니다.
+- 전장의 끝에는 저마다 다른 기술을 쓰는 대장이 기다립니다. 몸집이 집채만 한 거인도 있습니다.
+- 자기 첫 전장을 이긴 영웅은 다른 영웅의 전장으로 원정을 떠날 수 있고, 그곳에서는 전장의 주인 영웅을 불러 함께 싸웁니다.
 
-■ 수묵으로 그린 전장
-- 3D로 만든 영웅을 먹선과 담채로 다시 그린 한국풍 화면
+■ 판마다 다른 성장
+- 싸우다 경지가 오르면 패 셋 가운데 하나를 골라 기술을 키웁니다.
+- 정예를 쓰러뜨리면 기술의 모습이 바뀌는 큰 변형을 고릅니다.
 
-※ 역사 속 인물을 판타지로 재해석한 작품이며, 역사적 사실을 그대로 다루지 않습니다.
+■ 더 싸우고 싶다면
+- 난이도는 보통, 어려움, 지옥 셋입니다. 어려울수록 대장이 더 많은 기술을 씁니다.
+- 끝없는 싸움: 쓰러질 때까지 밀려오는 적과 싸웁니다.
+- 적장 사냥: 정예와 중장, 대장을 차례로 상대합니다.
+
+■ 무료로 할 수 있는 것
+- 순신의 전장 셋과 다른 세 영웅의 첫 전장 (보통 난이도), 끝없는 싸움, 적장 사냥의 앞 세 싸움.
+- 순신으로 시작해, 앞 영웅의 첫 전장을 이기면 다음 영웅이 열립니다.
+
+■ 전체판 (한 번 구매)
+- 나머지 전장, 원정, 어려움과 지옥 난이도, 적장 사냥 전부가 풀리고 네 영웅을 바로 고를 수 있습니다.
+- 전장은 앞에서부터 차례로, 어려움과 지옥은 그 전장을 한 단계 아래 난이도로 이기면 열립니다.
+- 광고와 구독이 없습니다.
+
+한국어와 영어로 즐길 수 있습니다.
+
+※ 역사 속 인물을 존중하며 판타지로 다시 그린 작품으로, 역사적 사실을 그대로 다루지 않습니다.
+
+### English
+
+Haneol: Heroes is a quarter-view action game you play with one thumb.
+Flick to dash into the enemy ranks, read the warning, slip out of the way, and strike back at once.
+
+FIGHT WITH ONE THUMB
+- Drag to walk, flick to dash. Flick toward an enemy and a skill comes with it.
+- Tap, tap, tap, then tap once more to finish with a skill.
+- Hold and release to strike with stored power. The longer you hold, the harder it hits.
+- Dash out of an attack you saw coming and you get an opening to counter.
+- A short practice teaches the controls one at a time.
+
+FOUR HEROES
+- Yi Sun-sin, the admiral of the 1590s: a sword of blue waves that cuts straight through the ranks.
+- Gwanggaeto, king of Goguryeo: a conqueror of thunder who charges in and calls down lightning.
+- Sejong, the king who created the Korean alphabet: throws glowing letters and brings down stars.
+- Shin Saimdang, the 16th-century painter: sweeps enemies away with ink, blossoms and butterflies.
+
+TWELVE BATTLEFIELDS, TWELVE WARLORDS
+- From the sea off Hansan Island to the walls of Yodong, Gyeongbokgung Palace and the inside of a painting. Three battlefields for each hero.
+- At the end of each one waits a warlord with skills of its own. Some are giants.
+- Once a hero wins their first battlefield, they can set out on an Expedition to the other heroes' battlefields and call the home hero to fight at their side.
+
+GROW A DIFFERENT WAY EVERY RUN
+- Your Mastery rises as you fight. Pick one of three Talismans to strengthen your skills.
+- Defeat an Elite and choose a Transformation that reshapes a skill.
+
+WHEN YOU WANT MORE
+- Three difficulties: Normal, Hard and Hell. The harder it is, the more skills the warlords use.
+- Endless Battle: hold out against the horde for as long as you can.
+- Commander Hunt: face Elites, Lieutenants and Warlords one after another.
+
+WHAT YOU CAN PLAY FOR FREE
+- All three of Yi Sun-sin's battlefields and the first battlefield of the other three heroes (Normal), Endless Battle, and the first three fights of Commander Hunt.
+- You start with Yi Sun-sin. Win a hero's first battlefield and the next hero opens.
+
+FULL GAME (ONE PURCHASE)
+- Unlocks the remaining battlefields, Expedition, Hard and Hell, and all of Commander Hunt, and lets you pick any of the four heroes right away.
+- Battlefields open in order. Hard and Hell open on a battlefield once you win it one difficulty below.
+- No ads and no subscription.
+
+Playable in Korean and English.
+
+This is a fantasy that reimagines historical figures with respect. It does not present history as fact.
+
+### 코드에서 확인한 곳 (test/28 4dfaefb3, 2026-12-24)
+
+| 문구 | 근거 |
+|---|---|
+| 무료 전장·난이도, 원정 유료 | `data/monetization/full_unlock_rules.tres` (free_slots, free_difficulty_levels, expedition_free) |
+| 전체판을 사면 네 영웅이 바로 | `scripts/progression/hero_unlock.gd` (bought면 순서 규칙 풀림) |
+| 영웅이 열리는 차례 | `data/progression/hero_unlock_order.tres` (순신 → 광개토 → 사임당 → 세종, 첫 전장을 보통으로) |
+| 어려움·지옥은 한 단계 아래로 이긴 전장부터 | `scripts/progression/difficulty_unlock.gd`, `data/difficulty/hard.tres`·`hell.tres` |
+| 원정은 자기 첫 전장을 이긴 뒤 | `data/campaigns/*.tres` (expedition_needs = 1), `scripts/run/campaign_progress.gd` |
+| 끝없는 싸움 무료, 적장 사냥 앞 3칸 | `data/modes/endless.tres`, `data/modes/hunt.tres` |
+| 정예를 쓰러뜨리면 큰 변형 | `scripts/game/run_offers.gd` (is_elite → major_pending) |
+| 조작 | `data/tutorial/controls.tres` |
+
+**올리기 전 조건**: test/28에서는 전체판 잠금이 꺼져 있다 (`enabled = false`). 정식 판에서 켜져 있어야 '무료로 할 수 있는 것'이 맞다.
+
+### 일회성 상품 `full_unlock`
+
+| | 이름 | 설명 |
+|---|---|---|
+| 한국어 | 전체판 열기 | 한 번 구매로 나머지 전장, 원정, 어려움·지옥 난이도, 적장 사냥 전부를 엽니다. |
+| English | Full Game Unlock | One purchase. Unlocks the remaining battlefields, Expedition, Hard and Hell, and all of Commander Hunt. |
 
 ## 그래픽
 
-| 항목 | 규격 | 파일 |
+규격은 [Play Console 도움말: 미리보기 애셋](https://support.google.com/googleplay/android-developer/answer/9866151) (2026-12-24 확인).
+
+| 항목 | 규격 | 준비 |
 |---|---|---|
 | 앱 아이콘 | 512×512 PNG | `build/release/store/icon_512.png` (`tools/art/make_app_icon.py`) |
-| 대표 그래픽 | 1024×500 | `build/release/store/feature_graphic_1024x500.png` |
-| 휴대전화 스크린샷 | 2~8장, 세로 | 실제 플레이 화면에서 캡처 예정 |
+| 대표 그래픽 | 1024×500, JPEG나 24비트 PNG (알파 없음), 순위·값·할인 글 금지 | 안 셋, 한글·영어 |
+| 휴대전화 화면 | 2~8장, JPEG나 24비트 PNG (알파 없음), 한 장 8MB까지, 한 변 320~3840px, 긴 변이 짧은 변의 2.3배까지. 추천에 오르려면 게임은 9:16 세로 1080×1920 이상 셋 넘게 | 1080×1920 여덟 장씩 |
+| 태블릿 화면 | 4장 이상, 한 변 1080~7680px, 세로 9:16 | 1440×2560 여덟 장씩 |
+| 그림 위 글 | 그림의 20%를 넘지 않게. 언어마다 따로 | 있는 벌·없는 벌 |
+
+찍는 법: `tools/shots/store_ap.gd` (진짜 판을 자동 조작이 하고, 고른 때부터 연속 칸을 남긴다. 고르는 것은 사람 눈). 쓰는 법은 파일 머리글.
 
 ## 콘텐츠 등급 설문 (IARC) 예상 답변
 
@@ -63,7 +163,7 @@ Play Console에 붙여 넣을 문구와 설문 답변 초안이다. 정책 문�
 | 약물·술·담배 | 없음 | |
 | 사용자 간 소통·공유 | 없음 | 온라인 기능 없음 |
 | 위치 공유·개인정보 공유 | 없음 | |
-| 디지털 상품 구매 | 없음 (현재) | 결제 기능 없음 |
+| 디지털 상품 구매 | **있음** | 일회성 상품 `full_unlock` (전체판). 무작위 뽑기 상품은 없음 |
 
 ## 데이터 보안 (Data safety) 예상 답변
 
@@ -74,7 +174,7 @@ Play Console에 붙여 넣을 문구와 설문 답변 초안이다. 정책 문�
 - 광고 포함: 아니요
 - 대상 연령: 13세 이상 권장 (아동 대상 정책 적용을 피하고, 판타지 전투가 있으므로)
 
-광고·분석·결제를 붙이면 이 답을 다시 써야 한다.
+광고·분석을 붙이면 이 답을 다시 써야 한다. **결제(Google Play)와 인터넷·진동 권한이 이미 들어갔으므로 위 "요청하는 권한: 없음"과 아래 방침의 "인터넷에 연결하지 않으며"는 옛 글이다. 콘솔의 지금 답과 맞춰 확인할 것 (여기서는 고치지 않음).**
 
 ## 개인정보처리방침 (초안)
 

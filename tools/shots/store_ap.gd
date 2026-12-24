@@ -5,7 +5,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 클라우드: capture.yml -f resolution=1440x2560 -f fixed_fps=30 -f hh_env=HH_AP_STAGE=..,HH_AP_HERO=..,HH_AP_SEEDS=11,HH_AP_MISS=0,HH_LANG=ko
 ## 인자: <출력 폴더> <waves|boss|cards|major> <찍을 초> [waves: 몇째 물결(1부터) · boss: 나온 뒤 몇 초 · cards·major: 몇 번째 고르기]
 ## env: HH_AP_SUMMON=1 (원정: 찍는 동안 주인 영웅 부르기), HH_SHOT_BOSS_HP=0.6 (찍기 시작할 때 대장 체력을 이 몫까지 깎고 시작)
-## 결과: s_0000.jpg …, meta.csv (칸, 판 초, 화면 안 적 수, 처치 수, 대장 거리·체력)
+## 결과: s_0000.jpg …, 작은 그림 t_0000.jpg …, meta.csv (칸, 판 초, 화면 안 적 수, 처치 수, 대장 거리·체력)
 
 const EVERY := 3
 const FPS := 30.0
@@ -85,7 +85,11 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		h.current = int(h.max * 0.75)
 	if not _rec:
 		_wait_for(m, bot)
-	elif _summon and m.hud and m.hud.summon_button:
+	else:
+		var b := _boss(m)
+		if b:  # 찍는 동안 대장이 쓰러져 장면이 끊기지 않게
+			b.health.current = maxi(b.health.current, int(b.health.max * 0.06))
+	if _rec and _summon and m.hud and m.hud.summon_button:
 		m.hud.summon_button.summon()
 	super(m, bot, zh, tally, tap, miss, r)
 
@@ -162,6 +166,8 @@ func _on_drawn() -> void:
 	_armed = false
 	var img := root.get_texture().get_image()
 	img.save_jpg("%s/s_%04d.jpg" % [_out, _n], 0.95)
+	img.resize(360, 360 * img.get_height() / img.get_width(), Image.INTERPOLATE_BILINEAR)
+	img.save_jpg("%s/t_%04d.jpg" % [_out, _n], 0.8)  # 고르기용 작은 그림 (이것만 받아 보고 큰 그림은 고른 것만)
 	if is_instance_valid(_main):
 		var b := _boss(_main)
 		_csv.append("%d,%.2f,%d,%d,%.0f,%.2f" % [_n, _main.state.elapsed, _alive(_main), _main.state.kills,
