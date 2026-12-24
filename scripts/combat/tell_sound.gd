@@ -8,11 +8,24 @@ enum Rank { TROOP, ELITE, BOSS }
 
 
 static func rank(e: Enemy) -> Rank:
-	if e == null or e.data == null:
-		return Rank.TROOP
-	if e.data.is_boss:
-		return Rank.BOSS
-	return Rank.ELITE if e.data.is_elite or e.data.boss_feel != null else Rank.TROOP
+	match CommanderMoves.tier_of(e):
+		CommanderMoves.Tier.BOSS:
+			return Rank.BOSS
+		CommanderMoves.Tier.NONE:
+			return Rank.TROOP
+	return Rank.ELITE
+
+
+## 치는 순간: 졸병은 예전 그대로 (대형은 한 묶음 소리), 정예·대장의 칼과 내려침은 떼 위로.
+static func strike(e: Enemy, d: EnemyAttackData) -> void:
+	var r := rank(e)
+	var kind := EnemyActions.sfx_for(d, false)
+	if r == Rank.TROOP:
+		EnemyActions.play_sfx(d, false, e != null and e.formation != null)
+	elif Feedback.instance and kind != &"":
+		var s := TellShowData.get_default()
+		var boss := r == Rank.BOSS
+		FeedbackAudio.play(Feedback.instance, kind, 0.06, 0.88 if boss else 0.95, 0.0, s.boss_strike_db if boss else s.elite_strike_db, true)
 
 
 static func play(e: Enemy, kind: StringName) -> void:

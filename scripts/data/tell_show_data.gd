@@ -43,6 +43,8 @@ enum Mode { NOW, NONE, SHORT, LATE }
 @export var elite_pitch: float = 0.92
 @export var boss_db: float = 11.0
 @export var boss_pitch: float = 0.82
+@export var elite_strike_db: float = 3.0
+@export var boss_strike_db: float = 6.0
 @export var boss_focus_db: float = 7.0
 @export var boss_focus_time: float = 0.35
 ## ③ 맞기 직전 번쩍·떨림을 더 일찍(초)·세게(px) — 지금은 0.15초·3px.
