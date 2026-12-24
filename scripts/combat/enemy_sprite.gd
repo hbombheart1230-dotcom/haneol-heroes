@@ -236,7 +236,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	if e.has_meta(PilsalLobAnswer.BODY):  # 오이당: 침을 삼켜 부풀고 뒤집힘 (12-22)
 		var gulp := PilsalLobAnswer.body(e)
 		turn += gulp.x
-		size *= gulp.y
+		size *= Vector2(gulp.y, gulp.z)
 	if e.has_meta(BossSwallow.BODY):  # 영웅을 삼킨 동안 불룩, 두드리면 들썩 (12-23)
 		var full := BossSwallow.body(e)
 		turn += full.x

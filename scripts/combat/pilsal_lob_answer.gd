@@ -7,7 +7,7 @@ extends RefCounted
 
 const META := &"pilsal_lob"
 ## 우두머리 meta: 삼킨 때 (몸 부풂·뒤집힘 그림, EnemySprite.pose).
-const BODY := &"pilsal_lob_body"
+const BODY := PilsalFallBody.BODY
 
 var boss: Enemy
 var data: PilsalAnswerData
@@ -179,25 +179,22 @@ static func clear(e: Enemy) -> void:
 	e.remove_meta(META)
 
 
-## 몸 그림 (EnemySprite.pose): [기울기, 배율]. 삼키면 부풀고 떨다가, 무력화 동안 배를 보이며 뒤집혀 있고, 풀리면 돌아온다.
-static func body(e: Enemy) -> Vector2:
-	var at := float(e.get_meta(BODY))
-	var t := EnemyAttack.now_sec() - at
-	var swell := 1.0 + 0.18 * smoothstep(0.0, 0.4, t)
-	if BossBreak.broken(e):
-		if not e.has_meta(&"pilsal_lob_flip"):
-			e.set_meta(&"pilsal_lob_flip", EnemyAttack.now_sec())
-		var k := clampf((EnemyAttack.now_sec() - float(e.get_meta(&"pilsal_lob_flip"))) / 0.4, 0.0, 1.0)
-		return Vector2(PI * ease(k, 0.4) + 0.05 * sin(t * 7.0) * k, lerpf(swell, 1.04, k))
-	if e.has_meta(&"pilsal_lob_flip"):  # 다시 일어남
-		if not e.has_meta(&"pilsal_lob_up"):
-			e.set_meta(&"pilsal_lob_up", EnemyAttack.now_sec())
-		var u := clampf((EnemyAttack.now_sec() - float(e.get_meta(&"pilsal_lob_up"))) / 0.35, 0.0, 1.0)
-		if u >= 1.0:
-			for m: StringName in [BODY, &"pilsal_lob_flip", &"pilsal_lob_up"]:
-				e.remove_meta(m)
-			return Vector2(0, 1)
-		return Vector2(PI * (1.0 - ease(u, 0.5)), 1.0)
-	if t > 3.0:  # 무력화가 안 열렸다 (죽음 등)
-		e.remove_meta(BODY)
-	return Vector2(0.07 * sin(t * 34.0), swell)
+## 몸 그림 (EnemySprite.pose): [기울기, 가로 배율, 세로 배율]. 3D 몸은 PilsalFallBody가 눕히고 여기서는 부풂·출렁임만. 구운 그림이면 옆으로 눕힌다.
+static func body(e: Enemy) -> Vector3:
+	var d := PilsalFallData.get_default()
+	var live := EnemySprite3D.rig_of(e) != null
+	if not live and not PilsalFallBody.step(e, d) or not e.has_meta(BODY):
+		return Vector3(0, 1, 1)
+	var now := EnemyAttack.now_sec()
+	var t := now - float(e.get_meta(BODY))
+	if not e.has_meta(PilsalFallBody.FLIP):
+		var swell := 1.0 + 0.12 * smoothstep(0.0, d.gulp, t)
+		return Vector3(0.03 * sin(t * 34.0), swell, swell)
+	var f := now - float(e.get_meta(PilsalFallBody.FLIP))
+	var sq := PilsalFallBody.squash(f - d.fall, d) * lerpf(1.12, 1.0, clampf(f / d.fall, 0.0, 1.0))
+	var lie := 0.0
+	if not live:
+		lie = PI * 0.5 * pow(clampf(f / d.fall, 0.0, 1.0), 2.2)
+		if e.has_meta(PilsalFallBody.UP):
+			lie *= 1.0 - smoothstep(0.0, 1.0, (now - float(e.get_meta(PilsalFallBody.UP))) / d.rise)
+	return Vector3(lie, sq.x, sq.y)

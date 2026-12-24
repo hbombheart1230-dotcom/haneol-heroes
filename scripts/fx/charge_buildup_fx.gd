@@ -1,7 +1,7 @@
 class_name ChargeBuildupFx
 extends Node2D
 ## 모으기 '기 모았다 쾅' 그림·소리 (ChargeBuildupData, 사용자 2026-12-08). 영웅마다 하나 (player 메타).
-## 이 노드(더하기 빛, z 6 = 영웅 위): 몸 둘레 붓 번개 획 + 쾅 번쩍임. 하늘(SkyDim, 섞기): 바닥 바로 위(Arena, LowHpVignette 옆)라
+## 이 노드(더하기 빛, z 6 = 영웅 위): 쾅 번쩍임. 몸으로 튀는 번개는 GwStorm. 하늘(SkyDim, 섞기): 바닥 바로 위(Arena, LowHpVignette 옆)라
 ## 적·영웅·적 예고는 그 위에 그대로 보인다. 시간은 실제 초 (멈춤·느린 시간 중에도 차오름·번쩍임이 멈추지 않게).
 ## 모으는 동안 ChargeView.tick이 drive, 놓을 때 LightningSkill이 release, 끝 큰 벼락에서 boom.
 
@@ -19,7 +19,6 @@ var _fade_from: float = 0.0
 var _fade_t: float = 0.0
 var _flicker_left: float = 0.0
 var _sound_left: float = 0.0
-var _sparks: Array = []  # [위치, 각도, 길이]
 var _sky: SkyDim
 
 
@@ -125,7 +124,7 @@ func _process(delta: float) -> void:
 				fade()
 		State.FADE:
 			_fade_t += dt
-			sky_a = _fade_from * clampf(1.0 - _fade_t / maxf(data.fade_time, 0.001), 0.0, 1.0)
+			sky_a = _fade_from * (1.0 - pow(clampf(_fade_t / maxf(data.fade_time, 0.001), 0.0, 1.0), 2.0))  # 쾅의 빛이 다 보이고 나서 밝아진다
 			if sky_a <= 0.0 and _flash_left <= 0.0:
 				queue_free()
 				return
@@ -147,27 +146,25 @@ func _sound(dt: float) -> void:
 	Feedback.instance.play(data.rise_sfx, 0.02, lerpf(data.rise_pitch.x, data.rise_pitch.y, k))
 
 
-## 번개 획을 새 자리에 (모으는 중·붙잡는 중만, 밝아지는 동안은 없음).
+## 모으는 동안 땅에서 몸으로 튀어 오르는 번개 (GwStorm 사슬): 모일수록 많고 멀리서.
 func _scatter() -> void:
-	_sparks.clear()
-	if state == State.FADE:
+	var f := Feedback.instance
+	var storm := GwStorm.of(f.fx) if f and state == State.CHARGE else null
+	if storm == null:
 		return
-	var n := roundi(lerpf(data.spark_count.x, data.spark_count.y, k))
-	for i in n:
-		var a := VfxRng.f() * TAU
-		var r := lerpf(data.spark_radius.x, data.spark_radius.y, k) * VfxRng.range_f(0.6, 1.0)
-		_sparks.append([Vector2.from_angle(a) * r + Vector2(0, -30), a + PI * 0.5 + VfxRng.range_f(-0.5, 0.5),
-			lerpf(data.spark_size.x, data.spark_size.y, k) * VfxRng.range_f(0.7, 1.1)])
+	for i in strands(k):
+		var way := Vector2.from_angle(VfxRng.f() * TAU)
+		var r := lerpf(data.spark_radius.x, data.spark_radius.y, k) * VfxRng.range_f(0.7, 1.1)
+		storm.arc(player.global_position + way * r * Vector2(1.0, GwStorm.SQUASH),
+			player.global_position + way * 14.0 + Vector2(0, VfxRng.range_f(-70.0, -20.0)))
+
+
+## 순수: 한 번에 튀는 줄기 수.
+func strands(ratio: float) -> int:
+	return roundi(lerpf(data.spark_count.x, data.spark_count.y, ratio))
 
 
 func _draw() -> void:
-	var tex := data.spark_art
-	if tex:
-		for s: Array in _sparks:
-			var len: float = s[2]
-			var h := len * tex.get_height() / maxf(tex.get_width(), 1.0)
-			draw_set_transform(s[0], s[1], Vector2.ONE)
-			draw_texture_rect(tex, Rect2(Vector2(-len * 0.5, -h * 0.5), Vector2(len, h)), false, data.spark_color)
 	if _flash_left > 0.0 and data.sky_art:  # 화면 전체 번쩍 (화면 좌표 → 이 노드 좌표)
 		draw_set_transform_matrix(global_transform.affine_inverse() * get_viewport().get_canvas_transform().affine_inverse())
 		var vp := get_viewport_rect().size

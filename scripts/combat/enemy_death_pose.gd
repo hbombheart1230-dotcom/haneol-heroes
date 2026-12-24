@@ -103,6 +103,7 @@ func _still(e: Enemy) -> void:
 		e.sprite.rotation = 0.0
 		e.sprite.modulate = Color.WHITE
 	if _rig:
+		_rig.set_fall(0.0, 0.0)  # 비틀거리던 몸이면 곧게 (누운 몸은 _apply가 다시 눕힌다)
 		_rig.widen((_rig.data as Live3DHeroData).wide_view)  # 누운 몸이 3D 칸 밖으로 잘리지 않게
 		if e.sprite:  # 스프라이트는 화면 크기가 바뀐 것을 모른다 (옛 크기 사각형에 그려 확대·잘림) → 칸을 다시 단다
 			var an := e.sprite.animation
@@ -126,7 +127,9 @@ func _process(_delta: float) -> void:
 
 
 func _apply(fall: float, fade: float) -> void:
-	if _rig:
+	if _rig and PilsalFallBody.lying(enemy):  # 이미 뒤로 누운 오이당 (27): 일으켜 다시 엎지 않고 누운 채
+		_rig.set_fall(PI * 0.5, PilsalFallData.get_default().back)
+	elif _rig:
 		_rig.play_body(ANIM, false, fall * _clip_len, 0.0)
 	elif enemy.sprite:
 		var n := enemy.data.sprite_sheet.frame_count(ANIM)

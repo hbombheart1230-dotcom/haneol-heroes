@@ -6,15 +6,11 @@ extends Resource
 ## 그림만 (판정·피해 그대로). LightningSkill.buildup에 붙인다. 비면 예전. 실행은 ChargeBuildupFx.
 
 @export_group("번개 기운 (몸 둘레)")
-## 붓 번개 획 (가로로 긴 그림).
-@export var spark_art: Texture2D
-## 모은 정도 0 → 1에 따라: 획 수, 몸에서의 거리(px), 획 길이(px).
-@export var spark_count: Vector2i = Vector2i(2, 9)
-@export var spark_radius: Vector2 = Vector2(34, 110)
-@export var spark_size: Vector2 = Vector2(36, 96)
-## 획을 새 자리에 다시 뿌리는 간격(초): 지지직 떨림.
+## 모은 정도 0 → 1에 따라: 한 번에 튀는 줄기 수, 튀어 오르는 땅까지의 거리(px).
+@export var spark_count: Vector2i = Vector2i(1, 3)
+@export var spark_radius: Vector2 = Vector2(50, 150)
+## 다시 튀는 간격(초): 지지직 떨림.
 @export var spark_flicker: float = 0.07
-@export var spark_color: Color = Color(1, 0.85, 0.4, 0.9)
 @export_group("어두워지는 하늘 (바닥 위·적 아래)")
 ## 화면을 덮는 먹 씻김 그림. 적·영웅·적 예고는 이 위에 그려진다 (LowHpVignette와 같은 층).
 @export var sky_art: Texture2D

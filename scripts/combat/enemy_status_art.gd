@@ -25,17 +25,28 @@ static func draw(e: Enemy, slowed: bool, stunned: bool, slow_amount: float = 0.5
 ## 발밑 작대기로 보였다 (사용자 12-24). 대장·중장은 그리지 않는다 (대장은 위쪽 띠에 무력화 막대가 있다). 경직 규칙은 그대로.
 const REDRAW := &"poise_bar_redraw"
 
+## 순수: 마지막으로 맞은 때 seen_ms, 지금 now_ms → 막대가 더 보일 초 (0 이하 = 안 보임).
+static func bar_left(seen_ms: int, now_ms: int, show: float) -> float:
+	return show - float(now_ms - seen_ms) / 1000.0
+
+
+## 순수: 걸어 둔 다시 그리기(armed_ms에 옴)가 아직 안 왔으면 새로 걸지 않는다.
+static func needs_timer(armed_ms: int, now_ms: int) -> bool:
+	return armed_ms <= now_ms
+
+
 static func _draw_poise(e: Enemy) -> void:
 	var p := e.poise
 	if p == null or p.armor_max <= 0.0 or BossInk.tier(e.data) > 0:
 		return
 	var ai := Enemy.ai_data()
 	var now := GameTime.now_ms()
-	var left := ai.poise_bar_show - float(now - p.seen_ms) / 1000.0
+	var left := bar_left(p.seen_ms, now, ai.poise_bar_show)
 	if p.is_armored():
 		if left <= 0.0:
 			return
-		if int(e.get_meta(REDRAW, 0)) <= now and e.is_inside_tree():  # 다 보인 뒤 한 번 지운다 (적은 맞을 때만 다시 그린다)
+		# 보일 끝에 다시 그려 지운다 (적은 맞을 때만 다시 그린다). 그 사이 또 맞아 끝이 미뤄졌으면 그 다시 그리기가 여기로 와 새 끝에 또 건다.
+		if needs_timer(int(e.get_meta(REDRAW, 0)), now) and e.is_inside_tree():
 			e.set_meta(REDRAW, now + int(left * 1000.0))
 			e.get_tree().create_timer(left + 0.05, false).timeout.connect(e.queue_redraw)
 	var ratio := p.bar_ratio()

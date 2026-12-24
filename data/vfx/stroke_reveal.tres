@@ -14,19 +14,6 @@ paint = {
 "pieces_on": 0.24,
 "rank": 0.6
 },
-"gwanggaeto_bolt": {
-"dot_alpha": 0.85,
-"dot_px": 46.0,
-"draw_on": 0.42,
-"glow": 0.25,
-"grow": 1.35,
-"line_alpha": 1.0,
-"line_on": 0.24,
-"mark_alpha": 0.55,
-"mark_life": 0.4,
-"mark_start": 0.18,
-"rank": 0.6
-},
 "sejong_meteor": {
 "draw_on": 0.24,
 "rank": 0.6
