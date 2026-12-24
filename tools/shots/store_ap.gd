@@ -5,7 +5,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 클라우드: capture.yml -f resolution=1440x2560 -f fixed_fps=30 -f hh_env=HH_AP_STAGE=..,HH_AP_HERO=..,HH_AP_SEEDS=11,HH_AP_MISS=0,HH_LANG=ko
 ## 인자: <출력 폴더> <waves|boss|cards|major> <찍을 초> [waves: 몇째 물결(1부터) · boss: 나온 뒤 몇 초 · cards·major: 몇 번째 고르기]
 ## env: HH_AP_SUMMON=1 (원정: 찍는 동안 주인 영웅 부르기), HH_SHOT_BOSS_HP=0.6 (찍기 시작할 때 대장 체력을 이 몫까지 깎고 시작)
-## 결과: s_0000.jpg …, 작은 그림 t_0000.jpg …, meta.csv (칸, 판 초, 화면 안 적 수, 처치 수, 대장 거리·체력)
+## 결과: big/s_0000.jpg …, 작은 그림 small/t_0000.jpg …, meta.csv (칸, 판 초, 화면 안 적 수, 처치 수, 대장 거리·체력)
 
 const EVERY := 3
 const FPS := 30.0
@@ -42,7 +42,8 @@ func _initialize() -> void:
 	_mode = _arg(1, "waves")
 	_secs = float(_arg(2, "20"))
 	_at = float(_arg(3, "1"))
-	DirAccess.make_dir_recursive_absolute(_out)
+	for d in ["big", "small"]:
+		DirAccess.make_dir_recursive_absolute(_out.path_join(d))
 	RenderingServer.frame_post_draw.connect(_on_drawn)
 	process_frame.connect(_on_frame)
 	super()
@@ -165,9 +166,9 @@ func _on_drawn() -> void:
 		return
 	_armed = false
 	var img := root.get_texture().get_image()
-	img.save_jpg("%s/s_%04d.jpg" % [_out, _n], 0.95)
+	img.save_jpg("%s/big/s_%04d.jpg" % [_out, _n], 0.95)
 	img.resize(360, 360 * img.get_height() / img.get_width(), Image.INTERPOLATE_BILINEAR)
-	img.save_jpg("%s/t_%04d.jpg" % [_out, _n], 0.8)  # 고르기용 작은 그림 (이것만 받아 보고 큰 그림은 고른 것만)
+	img.save_jpg("%s/small/t_%04d.jpg" % [_out, _n], 0.8)  # 고르기용 작은 그림 (이것만 받아 보고 큰 그림은 고른 것만)
 	if is_instance_valid(_main):
 		var b := _boss(_main)
 		_csv.append("%d,%.2f,%d,%d,%.0f,%.2f" % [_n, _main.state.elapsed, _alive(_main), _main.state.kills,
