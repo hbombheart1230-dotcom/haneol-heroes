@@ -79,3 +79,12 @@ func test_every_hero_raises_a_shield_in_its_own_colour() -> void:
 		assert_object(s).is_not_null()
 		assert_float(s.position.x).is_less(0.0)  # 맞은 쪽 앞에
 		assert_bool(s.color.r > 0.6 and s.color.g < 0.35 and s.color.b < 0.35).override_failure_message(id).is_false()  # 빨강은 예고만
+
+
+func test_shield_cracks_are_jagged_and_do_not_cross() -> void:
+	for u in PilsalShieldBreak.DEEP + 1:
+		assert_float(PilsalShieldBreak.cut(0, u)).is_equal(0.0)
+		assert_float(PilsalShieldBreak.cut(PilsalShieldBreak.PIECES, u)).is_equal(1.0)
+		for j in PilsalShieldBreak.PIECES:
+			assert_float(PilsalShieldBreak.cut(j + 1, u)).is_greater(PilsalShieldBreak.cut(j, u))
+	assert_float(PilsalShieldBreak.cut(2, 0)).is_not_equal(PilsalShieldBreak.cut(2, 1))
