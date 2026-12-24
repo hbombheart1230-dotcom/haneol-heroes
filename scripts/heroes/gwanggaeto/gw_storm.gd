@@ -50,10 +50,10 @@ static func of(fx: Node) -> GwStorm:
 	return s
 
 
-## 판 시작 예열: 그물을 만들고 겹마다 하나씩 거의 안 보이게 그려 셰이더를 미리 짠다 (parent = FxWarmupLayer, 두어 틀 뒤 같이 사라진다).
+## 판 시작 예열: 그물을 만들고 겹마다 하나씩 그려 셰이더를 미리 짠다 (parent = FxWarmupLayer, 두어 틀 뒤 같이 사라진다).
+## 옅음은 부모(예열 층)의 0.012만 쓴다 — 여기서 더 낮추면 합이 0.007 아래로 가 엔진이 아예 안 그려 셰이더가 안 데워진다 (BossHitFx.warm 12-25와 같은 고침).
 static func warm(parent: Node) -> void:
 	var s := GwStorm.new()
-	s.modulate = Color(0.01, 0.01, 0.01, 0.01)  # 더하는 빛은 색도 낮춰야 안 보인다
 	parent.add_child(s)
 	s.fall(Vector2.ZERO, 0.0, false)
 	s.fall(Vector2.ZERO, 0.0, true)
