@@ -21,19 +21,28 @@ static func draw(e: Enemy, slowed: bool, stunned: bool, slow_amount: float = 0.5
 	_draw_poise(e)
 
 
-## 발밑 막대: 정예 갑옷 (은빛, 깨지면 비었다가 다시 찬다), 보스 경직 게이지 (금빛, 차면 휘청).
+## 발밑 막대: 정예 갑옷만 (은빛, 깨지면 비었다가 다시 찬다). 맞은 뒤 poise_bar_show초만 보이고 사라진다 — 빈 막대의 검은 바탕 획이
+## 발밑 작대기로 보였다 (사용자 12-24). 대장·중장은 그리지 않는다 (대장은 위쪽 띠에 무력화 막대가 있다). 경직 규칙은 그대로.
+const REDRAW := &"poise_bar_redraw"
+
 static func _draw_poise(e: Enemy) -> void:
 	var p := e.poise
-	if p == null:
-		return
-	var ratio := p.bar_ratio()
-	if ratio < 0.0:
+	if p == null or p.armor_max <= 0.0 or BossInk.tier(e.data) > 0:
 		return
 	var ai := Enemy.ai_data()
+	var now := GameTime.now_ms()
+	var left := ai.poise_bar_show - float(now - p.seen_ms) / 1000.0
+	if p.is_armored():
+		if left <= 0.0:
+			return
+		if int(e.get_meta(REDRAW, 0)) <= now and e.is_inside_tree():  # 다 보인 뒤 한 번 지운다 (적은 맞을 때만 다시 그린다)
+			e.set_meta(REDRAW, now + int(left * 1000.0))
+			e.get_tree().create_timer(left + 0.05, false).timeout.connect(e.queue_redraw)
+	var ratio := p.bar_ratio()
 	var w := maxf(e.body_radius * EnemySprite.look(e) * 2.2, 36.0)  # 그림 크기를 따라 (크기 기준표)
 	var at := Vector2(-w * 0.5, e.body_radius * EnemySprite.look(e) + 6.0)
-	var col := ai.armor_bar_color if p.armor_max > 0.0 else ai.stagger_bar_color
-	if p.armor_max > 0.0 and not p.is_armored():
+	var col := ai.armor_bar_color
+	if not p.is_armored():
 		col = Color(col, 0.35)  # 깨짐: 흐리게 (다시 차는 중)
 		ratio = 1.0 - p.regen_left / maxf(ai.armor_regen_delay, 0.01)
 	InkPaint.bar(e, Rect2(at, Vector2(w, ai.poise_bar_height)), ratio, col, Color(1, 1, 1, 0.55), 2.0)
