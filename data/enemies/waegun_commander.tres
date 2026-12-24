@@ -29,6 +29,10 @@
 [ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="track"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waki_chain_bite.tres" id="chain_bite"]
 
+[sub_resource type="Resource" id="Cut_fair_level"]
+script = ExtResource("lvl")
+windup_by_level = PackedFloat32Array(0, 0, 0.7)
+
 [sub_resource type="Resource" id="Commit_lunge"]
 script = ExtResource("sc_commit")
 extra_count_by_level = PackedInt32Array(0)
@@ -226,6 +230,7 @@ commit = SubResource("Commit_cut_step")
 pick_kind = 3
 strike_vfx = ExtResource("chain_bite")
 hurt_style = 1
+level_up = SubResource("Cut_fair_level")
 
 [sub_resource type="Resource" id="Chain_cut1"]
 script = ExtResource("2_attack")
