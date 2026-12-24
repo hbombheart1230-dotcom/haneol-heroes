@@ -100,7 +100,7 @@ func test_twin_canvas_opens_on_the_crowd_beside() -> void:
 	for i in 4:
 		_foe(Vector2(440, 30 * i), SOLDIER)  # 화면 옆 밖: 더 많아도 안 고른다
 	var s := rb.hero.kit.charge as CanvasSkill
-	assert_vector(s.twin_spot(ctx, Vector2.ZERO, 300.0, 180.0)).is_equal(beside.global_position)
+	assert_vector(s.twin_spot(ctx, Vector2.ZERO, 300.0, 180.0)).is_equal_approx(beside.global_position + Vector2(30, 0), Vector2.ONE * 0.1)
 	assert_float(s.small_one(1.0).max_radius).is_equal_approx(s.radius_for(1.0) * 0.6, 0.01)
 	await _use(rb, &"charge", 2.4)
 	assert_int(int(beside.get_meta(&"n"))).is_greater(0)

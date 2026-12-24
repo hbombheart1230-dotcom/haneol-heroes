@@ -152,10 +152,12 @@ func twin_spot(ctx: SkillContext, center: Vector2, r: float, small: float) -> Ve
 			continue
 		if absf(en.global_position.x - ctx.player.global_position.x) > SCREEN_HALF_W:
 			continue  # 화면 옆 밖의 무리에는 펼치지 않는다
-		var n := ctx.enemies_in_radius(en.global_position, small).size()
-		if n > most:
-			most = n
-			best = en.global_position
+		var crowd := ctx.enemies_in_radius(en.global_position, small * 0.8)
+		if crowd.size() > most:
+			most = crowd.size()
+			best = Vector2.ZERO
+			for o in crowd:
+				best += o.global_position / float(most)  # 무리의 가운데
 	return best
 
 
