@@ -7,6 +7,7 @@ extends Resource
 ## 모델 장면 (Meshy .glb, gitignore — PC에만 있음).
 @export var model_path: String = ""
 ## 동작 목록: {key, file ("" = 모델), src, start, end, loop, times(칸마다 원본 시각, 있으면)}. 구간이 없으면 전체.
+## beats = [[결과 초, 원본 초], …]: 구간·times 대신 쓰는 박자표 (ClipSlicer.beat_source), blend = 이 동작으로 섞어 드는 초 (없으면 blend_time).
 @export var clips: Array[Dictionary] = []
 ## 카메라 (굽기와 같은 각도): 직교 크기(m), 위치, 바라보는 점. 화면 크기(px)는 구운 칸과 같다.
 @export var ortho_size: float = 2.0

@@ -7,6 +7,8 @@ extends PlayerView
 
 const RIG_SCRIPT := "res://scripts/art/live3d/live3d_rig.gd"
 const INK_SHADER := "res://shaders/ink_live.gdshader"
+## 카메라가 내려다보는 각 (Live3DHeroData.cam_pos): 땅의 앞뒤 거리가 화면 세로에서 줄어 보이는 배율.
+const DEPTH_SQUASH := 0.59
 const WARM_RIG := "res://scripts/art/live3d/live3d_warm_rig.gd"
 
 var live: Live3DHeroData
@@ -187,6 +189,30 @@ func _update_upper(delta: float, cur: String) -> void:
 	var on := _upper_left > 0.0 and cur == "run"
 	rig.set_upper(_upper_anim, _upper_restart, on, 0.0 if _upper_stop > 0.0 else swing_speed(), delta)
 	_upper_restart = false
+
+
+## 달리기 발놀림을 실제로 가는 빠르기에 맞춘다 (12-24 "빨리감기 느낌": 옆으로 달릴 때 발이 25~30% 빨리 돌아 종종거렸다).
+## live.run_px_per_sec = 달리기 동작 1배속일 때 옆으로 가는 화면 px/초. 위아래는 카메라가 눕혀 보여 같은 화면 px가 더 먼 땅이다.
+## 예전 빠르기보다 빨라지지는 않는다 (위아래까지 다 맞추면 발이 1.5배로 돌아 도리어 빨리감기).
+func run_anim_speed() -> float:
+	var was := super()
+	if rig == null or live.run_px_per_sec <= 0.0:
+		return was
+	var v := player.walk_velocity()
+	var ground := Vector2(v.x, v.y / DEPTH_SQUASH).length()
+	return clampf(ground / live.run_px_per_sec, minf(Feedback.feel_data().run_anim_min * 0.8, was), was)
+
+
+## 걸으며 던지기 (세종): 다리는 달리기 그대로, 윗몸만 붓질 (서서 던지는 자세로 미끄러지지 않게). 서 있으면 몸 전체.
+func _on_ranged_windup(d: Vector2) -> void:
+	var atk := player.hero.attack if player.hero else null
+	if not (rig and atk and atk.throw_while_moving and _attack and is_moving() and not live.upper_bones.is_empty()
+			and player.hurt_time_left() <= 0.0):
+		super(d)
+		return
+	_upper_anim = _attack.ranged_anim_now()
+	_upper_left = anim_seconds(_upper_anim, 0.35) + Feedback.feel_data().combo_hold_time * 0.5
+	_upper_restart = true
 
 
 ## 움직이는 중 공격은 윗몸만 (다리는 달리기 그대로). 부모는 손 평타를 움직이는 중에도 몸 전체로 틀지만(M1),
