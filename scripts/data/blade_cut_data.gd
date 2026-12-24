@@ -28,6 +28,10 @@ extends Resource
 @export var crack_time: float = 0.35
 ## 금이 안쪽으로 뻗는 길이 (띠 폭의 몫).
 @export var crack_reach: float = 0.6
+## 날 뒤로 따라붙어 흩날리는 눈발: 진하기 (0 = 없음), 안쪽으로 번지는 길이 (띠 폭의 몫), 자국이 마르기 시작한 뒤 남는 초.
+@export var drift: float = 0.0
+@export var drift_reach: float = 0.9
+@export var drift_time: float = 0.45
 ## 안쪽 붓결 채움 더하기 (+ = 무거운 도끼, 0 = 날렵한 낫).
 @export var cover: float = 0.0
 @export_group("튀는 조각 (풀잎·눈·얼음)")
@@ -42,4 +46,4 @@ extends Resource
 
 
 func life() -> float:
-	return maxf(draw + hold + maxf(dry, crack_time if crack > 0.0 else 0.0), leaf_life + draw if leaves > 0 else 0.0)
+	return maxf(draw + hold + maxf(dry, maxf(crack_time if crack > 0.0 else 0.0, drift_time if drift > 0.0 else 0.0)), leaf_life + draw if leaves > 0 else 0.0)

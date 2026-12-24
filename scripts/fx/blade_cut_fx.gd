@@ -66,7 +66,7 @@ func _dress(d: BladeCutData, parent: Node, at_pos: Vector2, turn: float) -> void
 	m.set_shader_parameter("len", _len)
 	m.set_shader_parameter("band_w", _w)
 	m.set_shader_parameter("draw_t", d.draw)
-	for k: String in ["depth", "edge_px", "cover", "span", "blunt", "crack", "crack_reach", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
+	for k: String in ["depth", "edge_px", "cover", "span", "blunt", "crack", "crack_reach", "drift", "drift_reach", "leaf_life", "leaf_px", "leaf_fly", "leaf_fat"]:
 		m.set_shader_parameter(k, d.get(k))
 	material = m
 	z_as_relative = false
@@ -116,6 +116,7 @@ func _step() -> void:
 	m.set_shader_parameter("head", k.x)
 	m.set_shader_parameter("burn", k.y)
 	m.set_shader_parameter("cracked", clampf((_t - data.draw - data.hold) / maxf(data.crack_time, 0.001), 0.0, 1.0))
+	m.set_shader_parameter("settled", clampf((_t - data.draw - data.hold) / maxf(data.drift_time, 0.001), 0.0, 1.0))
 	m.set_shader_parameter("age", _t)
 
 
@@ -127,8 +128,8 @@ func _draw() -> void:
 	for i in SEGS + 1:
 		var s := float(i) / SEGS
 		var deep := thickness(data, s, _w)
-		if data.crack > 0.0:  # 금이 획보다 안쪽으로 더 뻗는다
-			deep = maxf(deep, _w * data.crack_reach * maxf(sin(PI * pow(s, 1.25)), 0.0) + 1.0)
+		var far := maxf(data.crack_reach if data.crack > 0.0 else 0.0, data.drift_reach if data.drift > 0.0 else 0.0)  # 금·눈발은 획보다 안쪽으로 더 뻗는다
+		deep = maxf(deep, _w * far * maxf(sin(PI * pow(s, 1.25)), 0.0) + 1.0)
 		for px: float in [-OUT_PX, deep]:
 			pts.append(at(s, px))
 			uvs.append(Vector2(s, px))

@@ -130,3 +130,14 @@ func test_three_bosses_cut_differently() -> void:
 	assert_float(axe.draw).is_greater(scythe.draw * 1.4)
 	assert_float(scythe.blunt + scythe.crack + axe.crack).is_equal(0.0)
 	assert_object((load("res://data/vfx/element/limanju_ice.tres") as BossElementSet).own_cut).is_same(blade)
+
+
+## 모용희: 눈발이 따라붙는 네 번째 꼴. 다른 셋에는 눈발이 없다.
+func test_murong_blade_trails_snow() -> void:
+	var m: BladeCutData = (load("res://data/vfx/element/murongxi_blizzard.tres") as BossElementSet).own_cut
+	assert_object(m).is_not_null()
+	assert_float(m.drift).is_greater(0.5)
+	assert_float(m.cover).is_less(0.0)
+	assert_float(m.life()).is_greater_equal(m.draw + m.hold + m.drift_time)
+	for f: String in [CUT, "res://data/vfx/flow/galdahap_cut.tres", "res://data/vfx/flow/limanju_blade.tres"]:
+		assert_float((load(f) as BladeCutData).drift).is_equal(0.0)

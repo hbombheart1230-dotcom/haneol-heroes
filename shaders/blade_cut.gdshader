@@ -14,6 +14,9 @@ uniform float edge_px = 6.0;
 uniform float blunt = 0.0;  // 양 끝의 뭉툭함
 uniform float crack = 0.0;  // 남는 가는 금의 진하기
 uniform float crack_reach = 0.6; // 금이 안쪽으로 뻗는 길이 (띠 폭의 몫)
+uniform float drift = 0.0;  // 날 뒤로 따라붙는 눈발의 진하기
+uniform float drift_reach = 0.9;
+uniform float settled = 0.0; // 눈발이 가라앉은 몫
 uniform float cracked = 0.0; // 금이 사라진 몫
 uniform float span = 2.0;   // 한 번에 보이는 길이 (길의 몫)
 uniform float cover = 0.0;  // 안쪽 붓결 채움
@@ -86,6 +89,17 @@ void fragment() {
 			o = over(o, mix(deep_col.rgb, hot_col.rgb, 0.0 + 0.8 * (1.0 - smoothstep(w * 0.12, w * 0.34, lx))), vein * crack * step(s, head) * (1.0 - smoothstep(0.35, 1.0, cracked)));
 		}
 		o = over(o, c, al);
+		if (drift > 0.0) {  // 눈발: 날이 지나간 뒤에서 칼 쪽으로 끌려가며 흩날린다. 안쪽·꼬리로 갈수록 성기다
+			float behind = head - s;
+			float far = d / (band_w * drift_reach * hump + 1.0);
+			float go = age * 0.55;
+			float y = d / band_w;
+			float zone = smoothstep(-0.02, 0.06, behind) * (1.0 - smoothstep(0.45, 1.05, behind)) * (1.0 - smoothstep(0.55, 1.0, far)) * step(0.0, d);
+			float big = smoothstep(0.66, 0.72, n(vec2(x * 0.30 - go + seed, y * 0.85 + go * 0.35)));
+			float small = smoothstep(0.68, 0.73, n(vec2(x * 0.62 - go * 1.7 + seed * 3.0, y * 1.7 + go * 0.6 + 0.3)));
+			float haze = smoothstep(0.45, 0.8, soft_n(vec2(x * 0.16 - go * 0.6 + seed, y * 0.5))) * 0.35;
+			o = over(o, mix(core_col.rgb, hot_col.rgb, big), min(max(big * 0.95, small * 0.8) + haze, 1.0) * zone * drift * (1.0 - smoothstep(0.3, 1.0, settled + far * 0.25)));
+		}
 		o = over(o, ink_col.rgb, rim * 0.8);
 		COLOR = over(o, hot_col.rgb, line);
 	}
