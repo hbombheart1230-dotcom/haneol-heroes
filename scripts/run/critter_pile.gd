@@ -78,7 +78,9 @@ static func rank(en: Enemy) -> int:
 
 ## 이 영웅의 모으기 값 (없으면 null): 풀벌레 기술이 가진 것 (CritterSkill.pile). 패·갈래·짝과 상관없이 늘 있다.
 ## player를 안 주면 지금 판의 고른 영웅. 같이 싸우러 온 영웅에는 없다.
-static func rule(player: Node = null) -> CritterPileData:
+static func rule(player: Variant = null) -> CritterPileData:
+	if typeof(player) == TYPE_OBJECT and not is_instance_valid(player):
+		return null  # 영웅이 먼저 지워지고 벌레만 남은 틀
 	var p := player as Player
 	if player == null and Feedback.instance:
 		p = Feedback.instance.player
@@ -89,7 +91,7 @@ static func rule(player: Node = null) -> CritterPileData:
 
 
 ## 붙은 벌레의 물기 빠르기 배율: 센 적은 천천히, 그만큼 오래 문다 (SummonCritter.bite_gap). 값이 없으면 1.
-static func bite_k(t: Enemy, player: Node = null) -> float:
+static func bite_k(t: Enemy, player: Variant = null) -> float:
 	var r := rule(player)
 	if r == null or not r.focus or rank(t) < 2:
 		return 1.0
@@ -97,8 +99,8 @@ static func bite_k(t: Enemy, player: Node = null) -> float:
 
 
 ## '한 놈 물기' (패 v4 변형, CritterSkill.one_target): 영웅의 벌레가 모두 무는 적 하나. 살아 있는 동안 그 적, 쓰러지면 pick으로 바꾼다.
-static func one_target(player: Node2D, pick: Enemy) -> Enemy:
-	if player == null:
+static func one_target(player: Variant, pick: Enemy) -> Enemy:
+	if not is_instance_valid(player):
 		return pick
 	var held: Variant = player.get_meta(ONE) if player.has_meta(ONE) else null  # get_meta의 기본값이 null이면 오류를 적는다
 	if is_instance_valid(held) and (held as Enemy).health.is_alive() and player.global_position.distance_to((held as Enemy).global_position) <= ONE_FAR and (pick == null or rank(held) >= rank(pick)):

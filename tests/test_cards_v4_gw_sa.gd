@@ -167,6 +167,24 @@ func test_wide_reaches_the_screen_edge_only_at_the_top() -> void:
 		assert_float(r0).override_failure_message("%s 없이 %s" % [row[1], r0]).is_less(EDGE - 30.0)
 
 
+## 패 0장은 26의 첫 물결(바탕 × 0.88)보다 작지 않다 (메인 12-24 밤). 26 값은 여기 적어 둔다.
+func test_bare_reach_is_not_smaller_than_build_26() -> void:
+	SkillGrowthData.top_open = true
+	SkillGrowthData.mode = -1
+	var g := SkillGrowthData.get_default()
+	for row: Array in [[GW, &"tap", "radius", 180.0], [GW, &"dash", "width", 110.0], [GW, &"charge", "splash_radius", 80.0], [GW, &"counter", "radius", 250.0],
+			[SA, &"dash", "width", 120.0], [SA, &"charge", "max_radius", 320.0], [SA, &"charge", "min_radius", 160.0], [SA, &"counter", "radius", 260.0]]:
+		var line := []
+		for lv: int in [0, 1, 3, 6, 7]:
+			var d := _build(row[0]).hero.kit.get(row[1]) as SkillDef
+			d.vfx_level = lv
+			line.append(float(g.scaled_def(d).get(row[2])))
+		print("[reach] %s %s.%s 26=%.0f v4=%s" % [row[0].id, row[1], row[2], float(row[3]) * 0.88, line])
+		assert_float(line[0]).override_failure_message("%s %s" % [row[1], line]).is_greater_equal(float(row[3]) * 0.88 - 0.01)
+		for i in 4:
+			assert_float(line[i + 1]).is_greater(line[i])
+
+
 ## 속도 패는 한도까지: 공격 1.4배, 모으기 0.6배.
 func test_speed_cards_stop_at_the_limit() -> void:
 	var gw := _build(GW, {&"blade": 3, &"bolt_fast": 3}).hero
@@ -352,6 +370,21 @@ func test_one_target_lets_go_when_far() -> void:
 	CritterPile.one_target(player, a)
 	a.global_position = Vector2(CritterPile.ONE_FAR + 50.0, 0)
 	assert_object(CritterPile.one_target(player, b)).is_same(b)
+
+
+## 영웅이 먼저 지워지고 벌레만 남아도 오류 없이 돈다.
+func test_critter_outlives_its_hero() -> void:
+	var rb := _build(SA)
+	_foe(Vector2(50, 0))
+	var p := Player.new()
+	ctx.skill = rb.hero.kit.tap
+	var c := (rb.hero.kit.tap as CritterSkill).make_critter(ctx, SummonCritter.Kind.BUTTERFLY, null, 9.0, 4)
+	c.owner_node = p
+	add_child(c)
+	p.free()
+	assert_object(CritterPile.rule(c.owner_node)).is_null()
+	assert_object(c.pick_target()).is_not_null()
+	assert_float(c.bite_gap(enemies[0])).is_equal(c.hit_interval)
 
 
 func test_ally_saimdang_has_no_pile() -> void:
