@@ -30,6 +30,8 @@ extends Resource
 @export var leaf_fat: float = 0.17
 @export var leaf_fly: float = 110.0
 @export var leaf_life: float = 0.6
+## 조각이 밀려나는 쪽: 0 = 칼이 가는 쪽, 1 = 날 앞쪽 (무거운 도끼가 앞으로 밀어냄).
+@export var leaf_out: float = 0.0
 
 
 func life() -> float:

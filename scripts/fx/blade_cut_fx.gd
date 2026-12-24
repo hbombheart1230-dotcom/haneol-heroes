@@ -136,7 +136,7 @@ func _draw() -> void:
 	for i in data.leaves:  # 잘린 풀잎: 날 둘레에서 칼이 가는 쪽으로
 		var s := lerpf(0.25, 0.95, (i + VfxRng.f()) / data.leaves)
 		var from := at(s, 6.0)
-		var along := (at(s + 0.02, 6.0) - at(s - 0.02, 6.0)).angle() / TAU  # 칼이 가는 쪽
+		var along := lerp_angle((at(s + 0.02, 6.0) - at(s - 0.02, 6.0)).angle(), (at(s, 0.0) - at(s, 20.0)).angle(), data.leaf_out) / TAU  # 칼이 가는 쪽 → 날 앞쪽
 		var c := Color(fposmod(along + VfxRng.range_f(-0.13, 0.2), 1.0), VfxRng.f(), VfxRng.f(), VfxRng.f())
 		var n := pts.size()
 		for j in 4:

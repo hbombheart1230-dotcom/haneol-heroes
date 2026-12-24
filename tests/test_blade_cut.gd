@@ -105,3 +105,14 @@ func test_galdahap_axe_cuts_dry_before_the_next_tell() -> void:
 			n += 1
 			x = x.follow_up
 	assert_int(n).is_greater_equal(2)
+
+
+## 도끼 (갈다합): 날이 띠 밖으로 안 나가면서 낫보다 깊고 굵다.
+func test_axe_is_heavier_than_the_scythe_and_stays_in_band() -> void:
+	var axe: BladeCutData = load("res://data/vfx/flow/galdahap_cut.tres")
+	var scythe: BladeCutData = load(CUT)
+	assert_float(axe.depth * (1.0 + axe.cover)).is_greater(scythe.depth * 1.4)
+	assert_float(axe.edge_px).is_greater(scythe.edge_px)
+	for i in 21:
+		var s := i / 20.0
+		assert_float(BladeCutFx.edge(axe, s, 175.0)).is_less_equal(87.5)
