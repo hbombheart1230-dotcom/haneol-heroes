@@ -1,0 +1,334 @@
+extends GdUnitTestSuite
+## 패 v4 광개토·사임당 (메인 12-24): 패마다 '켜면 정말 달라짐'. 넓게·많이는 장마다 늘고, 변형은 실제로 쳐서 견준다.
+## 큰 나비는 패·갈래와 상관없이 늘 있는 능력.
+
+const GW := preload("res://data/heroes/gwanggaeto.tres")
+const SA := preload("res://data/heroes/shin_saimdang.tres")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const HEAVY := preload("res://data/enemies/heavy.tres")
+const ELITE := preload("res://data/enemies/waegun_elite.tres")
+const BOSS := preload("res://data/enemies/boss_general.tres")
+const EDGE := 340.0  ## 화면 끝 (넓게 3장 + 맨 위 단계)
+
+var player: Player
+var enemies: Array = []
+var ctx: SkillContext
+var _top := false
+var _mode := -1
+
+
+func before_test() -> void:
+	SynergyState.reset()
+	enemies = []
+	_top = SkillGrowthData.top_open
+	_mode = SkillGrowthData.mode
+
+
+func after_test() -> void:
+	SkillGrowthData.top_open = _top
+	SkillGrowthData.mode = _mode
+	SynergyState.reset()
+	for c in get_children():
+		if c is DamageZone or c is SummonCritter or c is WaveRake:
+			c.free()
+
+
+func _build(hero: HeroData, cards: Dictionary = {}) -> RunBuild:
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	player.hero = hero
+	add_child(player)
+	player.set_physics_process(false)
+	var rb := RunBuild.new()
+	rb.begin(player, null, null)
+	for id: StringName in cards:
+		for i in int(cards[id]):
+			rb.apply(_card(rb.hero, id))
+	ctx = SkillContext.new()
+	ctx.player = player
+	ctx.world = self
+	ctx.hit_stop_enabled = false
+	ctx.enemy_source = func() -> Array: return enemies.filter(func(e: Variant) -> bool: return is_instance_valid(e))
+	return rb
+
+
+func _card(h: HeroData, id: StringName) -> UpgradeDef:
+	for u: UpgradeDef in h.upgrade_pool.upgrades + h.major_pool.upgrades:
+		if u.id == id:
+			return u
+	fail("패 없음: %s" % id)
+	return null
+
+
+func _foe(at: Vector2, data: EnemyData = HEAVY) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = data
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = at
+	e.health.max = 9999999
+	e.health.current = 9999999
+	e.set_meta(&"n", 0)
+	e.health.damaged.connect(func(_a: Variant = null, _b: Variant = null) -> void: e.set_meta(&"n", int(e.get_meta(&"n")) + 1))
+	enemies.append(e)
+	return e
+
+
+## slot 기술을 한 번 내고 secs초 돌린다. 반환: 모든 적이 맞은 횟수.
+func _use(rb: RunBuild, slot: StringName, secs: float, charge: float = 1.0) -> int:
+	var d := rb.hero.kit.get(slot) as SkillDef
+	ctx.skill = d
+	var run := d.cast(ctx, charge)
+	for i in ceili(secs * 60.0):
+		await get_tree().physics_frame
+		if run and not run.finished:
+			run.tick(1.0 / 60.0)
+	return enemies.reduce(func(n: int, e: Enemy) -> int: return n + int(e.get_meta(&"n")), 0)
+
+
+# --- 넓게·많이: 장마다 는다
+
+func test_every_wide_and_many_card_grows_on_every_stack() -> void:
+	var measure := {
+		GW: {&"quake_wide": func(k: SkillKit) -> float: return (k.tap as QuakeSkill).reach(),
+			&"quake_heavy": func(k: SkillKit) -> float: return (k.tap as QuakeSkill).beats,
+			&"trail_wide": func(k: SkillKit) -> float: return (k.dash as ThunderTrailSkill).width,
+			&"trail_power": func(k: SkillKit) -> float: return (k.dash as ThunderTrailSkill).beats,
+			&"bolt_more": func(k: SkillKit) -> float: return (k.charge as LightningSkill).bolt_count(1.0),
+			&"bolt_power": func(k: SkillKit) -> float: return (k.charge as LightningSkill).crackle_hits,
+			&"conq_wide": func(k: SkillKit) -> float: return (k.counter as ConquerorSkill).radius,
+			&"conq_power": func(k: SkillKit) -> float: return (k.counter as ConquerorSkill).beats},
+		SA: {&"critter_more": func(k: SkillKit) -> float: return mini((k.tap as CritterSkill).count, (k.tap as CritterSkill).max_alive),
+			&"critter_long": func(k: SkillKit) -> float: return (k.tap as CritterSkill).bites,
+			&"ink_dmg": func(k: SkillKit) -> float: return (k.dash as InkBleedSkill).width,
+			&"ink_long": func(k: SkillKit) -> float: return (k.dash as InkBleedSkill).duration,
+			&"canvas_wide": func(k: SkillKit) -> float: return (k.charge as CanvasSkill).radius_for(1.0),
+			&"canvas_dmg": func(k: SkillKit) -> float: return (k.charge as CanvasSkill).hits_for(1.0),
+			&"plum_wide": func(k: SkillKit) -> float: return (k.counter as PlumBlossomSkill).radius,
+			&"plum_dmg": func(k: SkillKit) -> float: return (k.counter as PlumBlossomSkill).beats},
+	}
+	for hero: HeroData in measure:
+		for id: StringName in measure[hero]:
+			var rb := _build(hero)
+			var u := _card(rb.hero, id)
+			assert_int(u.max_stacks).override_failure_message("%s 장 수" % id).is_equal(3)
+			assert_float(u.weight).override_failure_message("%s 나옴" % id).is_greater(0.0)
+			var was: float = measure[hero][id].call(rb.hero.kit)
+			for i in 3:
+				rb.apply(u)
+				var now: float = measure[hero][id].call(rb.hero.kit)
+				assert_float(now).override_failure_message("%s %d장: %s → %s" % [id, i + 1, was, now]).is_greater(was)
+				was = now
+
+
+## 기술마다 넓게 3 + 많이 3 + 큰 변형 둘 중 하나. 빠진 패는 id만 남고 나오지 않는다.
+func test_each_skill_has_two_cards_and_two_majors() -> void:
+	for hero: HeroData in [GW, SA]:
+		var small := {}
+		for u: UpgradeDef in hero.upgrade_pool.upgrades:
+			if u.weight > 0.0 and u.mods[0].target in [&"tap", &"dash", &"charge", &"counter"]:
+				small[u.mods[0].target] = int(small.get(u.mods[0].target, 0)) + 1
+		var big := {}
+		for u: UpgradeDef in hero.major_pool.upgrades:
+			assert_str(String(u.form_of)).override_failure_message(String(u.id)).is_equal(String(u.mods[0].target))
+			assert_int(u.vfx_level_gain).override_failure_message(String(u.id)).is_equal(1)
+			big[u.form_of] = int(big.get(u.form_of, 0)) + 1
+		for slot: StringName in [&"tap", &"dash", &"charge", &"counter"]:
+			assert_int(int(small.get(slot, 0))).override_failure_message("%s 작은 패" % slot).is_equal(2)
+			assert_int(int(big.get(slot, 0))).override_failure_message("%s 큰 변형" % slot).is_equal(2)
+	for id: StringName in [&"quake_daze", &"quake_finish"]:
+		assert_float(_card(GW, id).weight).is_equal(0.0)
+	for id: StringName in [&"critter_dmg", &"critter_quick", &"ink_heavy", &"canvas_hold", &"plum_heal", &"flower_bees"]:
+		assert_float(_card(SA, id).weight).is_equal(0.0)
+
+
+## 넓게 3장 + 맨 위 단계 = 화면 끝. 그 전엔 넘지 않아 넓게가 끝까지 보인다.
+func test_wide_reaches_the_screen_edge_only_at_the_top() -> void:
+	SkillGrowthData.top_open = true
+	SkillGrowthData.mode = -1
+	var g := SkillGrowthData.get_default()
+	for row: Array in [[GW, &"quake_wide", &"tap", "radius"], [GW, &"conq_wide", &"counter", "radius"], [SA, &"canvas_wide", &"charge", "max_radius"], [SA, &"plum_wide", &"counter", "radius"]]:
+		var bare := _build(row[0]).hero.kit.get(row[2]) as SkillDef
+		bare.vfx_level = 99
+		var full := _build(row[0], {row[1]: 3}).hero.kit.get(row[2]) as SkillDef
+		full.vfx_level = 99
+		var r0 := float(g.scaled_def(bare).get(row[3]))
+		var r3 := float(g.scaled_def(full).get(row[3]))
+		assert_float(r3).override_failure_message("%s 끝 %s" % [row[1], r3]).is_between(EDGE - 8.0, EDGE + 2.0)
+		assert_float(r0).override_failure_message("%s 없이 %s" % [row[1], r0]).is_less(EDGE - 30.0)
+
+
+## 속도 패는 한도까지: 공격 1.4배, 모으기 0.6배.
+func test_speed_cards_stop_at_the_limit() -> void:
+	var gw := _build(GW, {&"blade": 3, &"bolt_fast": 3}).hero
+	assert_float(GW.attack.melee_interval / gw.attack.melee_interval).is_equal_approx(1.4, 0.02)
+	assert_float(gw.kit.full_charge_time / GW.kit.full_charge_time).is_equal_approx(0.6, 0.01)
+	var sa := _build(SA, {&"brush": 3}).hero
+	assert_float(SA.attack.melee_interval / sa.attack.melee_interval).is_equal_approx(1.4, 0.02)
+
+
+## 숨은 피해 %: 새로 나오는 패는 피해를 혼자 올리지 않는다 (횟수를 따라가는 짝 피해만).
+func test_no_hidden_damage_cards() -> void:
+	for hero: HeroData in [GW, SA]:
+		for u: UpgradeDef in hero.upgrade_pool.upgrades + hero.major_pool.upgrades:
+			if u.weight <= 0.0:
+				continue
+			for m in u.mods:
+				assert_bool(m.property in [&"damage", &"damage_mult", &"daze_expose", &"last_bonus_damage"]).override_failure_message(String(u.id)).is_false()
+
+
+# --- 큰 변형: 실제로 쳐서 견준다
+
+func test_restamp_slams_the_same_spot_again() -> void:
+	var rb := _build(GW)
+	_foe(Vector2(90, 0))
+	var once := await _use(rb, &"counter", 1.4)
+	enemies.clear()
+	rb = _build(GW, {&"major_restamp": 1})
+	_foe(Vector2(90, 0))
+	assert_int(await _use(rb, &"counter", 1.4)).is_equal(once * 2)
+
+
+func test_pillar_strikes_three_more_times() -> void:
+	var rb := _build(GW)
+	_foe(Vector2(90, 0))
+	var bare := await _use(rb, &"charge", 3.2)
+	enemies.clear()
+	rb = _build(GW, {&"major_pillar": 1})
+	_foe(Vector2(90, 0))
+	assert_int(await _use(rb, &"charge", 3.2)).is_equal(bare + 3)
+
+
+func test_petals_bounce_to_neighbours_and_back_on_a_lone_foe() -> void:
+	var rb := _build(SA)
+	_foe(Vector2(90, 0))
+	var bare := await _use(rb, &"counter", 1.2)
+	enemies.clear()
+	rb = _build(SA, {&"major_petal_hop": 1})
+	_foe(Vector2(90, 0))
+	assert_int(await _use(rb, &"counter", 1.2)).is_equal(bare + 2)  # 혼자면 되돌아와 친다 (헛패 아님)
+	enemies.clear()
+	rb = _build(SA, {&"major_petal_hop": 1})
+	_foe(Vector2(200, 0))
+	var out := _foe(Vector2(340, 0))  # 매화 밖, 맞은 적 옆
+	await _use(rb, &"counter", 1.2)
+	assert_int(int(out.get_meta(&"n"))).is_equal(1)
+
+
+func test_petals_are_capped_in_a_crowd() -> void:
+	_build(SA)
+	for i in 30:
+		_foe(Vector2.from_angle(TAU * i / 30.0) * 120.0)
+	ctx.skill = SA.kit.counter
+	assert_int(PetalHop.throw(ctx, enemies, 2, 5)).is_equal(PetalHop.MAX_PETALS)
+
+
+func test_long_hold_traps_one_second_more_at_any_charge() -> void:
+	var a := _build(SA).hero.kit.charge as CanvasSkill
+	var b := _build(SA, {&"major_long_hold": 1}).hero.kit.charge as CanvasSkill
+	for c: float in [0.0, 0.5, 1.0]:
+		assert_float(b.hold_for(c) - a.hold_for(c)).is_equal_approx(1.0, 0.001)
+
+
+func test_folding_screen_squeezes_three_more_times() -> void:
+	var a := _build(SA).hero.kit.charge as CanvasSkill
+	var b := _build(SA, {&"major_screen": 1}).hero.kit.charge as CanvasSkill
+	assert_int(b.hits_for(1.0) - a.hits_for(1.0)).is_equal(3)
+	assert_float(float(b.damage) / b.hits_for(1.0)).is_equal_approx(float(a.damage) / a.hits_for(1.0), 0.8)  # 한 번의 세기는 그대로
+	assert_float(b.damage_mult).is_equal(1.0)
+
+
+func test_one_target_puts_every_critter_on_one_foe() -> void:
+	for on: bool in [false, true]:
+		enemies.clear()
+		var rb := _build(SA, {&"major_focus": 1} if on else {})
+		for i in 4:
+			_foe(Vector2(70 + 40 * i, 60 * (i % 2)))
+		var s := rb.hero.kit.tap as CritterSkill
+		ctx.skill = s
+		var picked := {}
+		var made: Array = []
+		for i in 4:
+			var c := s.make_critter(ctx, SummonCritter.Kind.BUTTERFLY, null, 9.0, s.bites)
+			add_child(c)
+			c.set_physics_process(false)
+			c.global_position = Vector2(60 * i, 30)
+			made.append(c)
+			picked[c.pick_target()] = true
+		assert_int(picked.size()).override_failure_message("한 놈 물기 %s" % on).is_equal(1 if on else 4)
+		assert_int(s.bites).is_equal((SA.kit.tap as CritterSkill).bites + (2 if on else 0))
+		for c: Node in made:
+			c.free()
+
+
+func test_one_target_moves_on_when_it_falls() -> void:
+	_build(SA)
+	var a := _foe(Vector2(50, 0))
+	var b := _foe(Vector2(90, 0))
+	assert_object(CritterPile.one_target(player, a)).is_same(a)
+	assert_object(CritterPile.one_target(player, b)).is_same(a)
+	a.health.current = 0
+	assert_object(CritterPile.one_target(player, b)).is_same(b)
+
+
+# --- 짝패
+
+func test_pairs_need_only_cards_that_still_appear() -> void:
+	for hero: HeroData in [GW, SA]:
+		for s: SynergyDef in hero.upgrade_pool.synergies:
+			for id in s.needs:
+				assert_float(_card(hero, id).weight).override_failure_message("%s → %s" % [s.id, id]).is_greater(0.0)
+
+
+# --- 큰 나비: 늘 있는 능력
+
+func test_big_butterfly_needs_no_card_no_branch_no_rule() -> void:
+	var f := UpgradeFormsData.get_default()
+	var was := [f.rules_on, f.lock_on]
+	f.rules_on = false
+	f.lock_on = false
+	var rb := _build(SA)
+	assert_object(CritterPile.rule(player)).is_not_null()
+	var boss := _foe(Vector2(120, 0), BOSS)
+	var s := rb.hero.kit.tap as CritterSkill
+	assert_int(s.max_alive).is_greater_equal(CritterPile.rule(player).pile_need)  # 패 없이 남는 벌레로 문턱에 닿는다
+	for i in s.max_alive:
+		var c := s.make_critter(ctx, SummonCritter.Kind.BUTTERFLY, null, 9.0, s.bites)
+		c.add_to_group(CritterSkill.GROUP)
+		add_child(c)
+		c.set_physics_process(false)
+		c.global_position = boss.global_position
+		c.target = boss
+	ctx.skill = rb.hero.kit.counter
+	var dmg := CritterPile.slam(ctx, 5)
+	assert_int(dmg).is_greater(0)
+	for i in 40:
+		await get_tree().physics_frame
+	assert_int(int(boss.get_meta(&"n"))).is_equal(1)
+	f.rules_on = was[0]
+	f.lock_on = was[1]
+
+
+## 센 적에게는 반만 세게, 두 배로 오래 문다: 모두 문 피해는 그대로.
+func test_slow_bites_on_strong_foes_keep_the_total() -> void:
+	_build(SA)
+	assert_float(CritterPile.bite_k(_foe(Vector2.ZERO, HEAVY), player)).is_equal(1.0 if CritterPile.rank(enemies[0]) < 2 else 0.5)
+	var boss := _foe(Vector2(10, 0), BOSS)
+	assert_float(CritterPile.bite_k(boss, player)).is_equal(0.5)
+	var c: SummonCritter = auto_free(SummonCritter.new())
+	c.owner_node = player
+	c.target = boss
+	c.bites = 1
+	c.lifetime = 99.0
+	assert_bool(c.is_last_bite()).is_false()  # 앞 번
+	c._half = true
+	assert_bool(c.is_last_bite()).is_true()
+
+
+func test_ally_saimdang_has_no_pile() -> void:
+	_build(SA)
+	player.set_meta(&"ally_hero", true)
+	assert_object(CritterPile.rule(player)).is_null()
+	assert_object(CritterPile.rule(_build(GW).player)).is_null()
