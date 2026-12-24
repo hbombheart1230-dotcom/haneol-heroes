@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 오이당 끈끈이 침 (30): 떨어진 자리에서 끈적한 줄기가 늘어지며 사방으로 튄다 (초록 실뭉치 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oidang_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+sticky = 1.0
+fly = 0.5
+trail = 0.17
+life = 0.8
+rise = 0.42
+fingers = 7.0
+from = 0.12
+crown = true
+thick = 0.11
