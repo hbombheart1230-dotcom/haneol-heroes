@@ -232,3 +232,9 @@ func test_failing_everything_costs_half() -> void:
 	while last.follow_up:
 		last = last.follow_up
 	assert_float(D.leap_frac * D.leaps + last.frame_hp_frac).is_equal_approx(0.5, 0.01)
+
+
+## 착지 송곳: 작은 착지(덫 뒤 도약)도 몸 밖으로 보이되 판정의 1.3배를 안 넘고, 큰 착지는 그대로 (30).
+func test_landing_spikes_show_past_the_body() -> void:
+	assert_float(BossElementFx.spike_radius(98.0)).is_between(98.0 * 1.2, 98.0 * 1.3 + 0.01)
+	assert_float(BossElementFx.spike_radius(150.0)).is_equal_approx(150.0 * 0.95, 0.01)

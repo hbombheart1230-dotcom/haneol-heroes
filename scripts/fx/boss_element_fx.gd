@@ -79,23 +79,29 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 	return false
 
 
+## 착지 송곳의 반지름: 작은 착지(덫 뒤 도약 98)도 큰 몸에 가리지 않게 판정의 1.3배까지만 키운다. 큰 착지는 그대로.
+const SPIKE_MIN := 124.0
+
+
+static func spike_radius(hit: float) -> float:
+	return maxf(hit * 0.95, minf(SPIKE_MIN, hit * 1.3))
+
+
 const LEAP_FROM := &"leap_from"  # 뛴 자리 (예고 시작)
 
 
 ## 이 기술이 그래픽 터짐(BossElementSet.bursts)을 쓰면 그리고 true — 부르는 쪽은 다른 그림을 그리지 않는다. 쏠리는 쪽 = 던져진 쪽.
 static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
-	var spiky := on(fx) and fx.element_set().spike_leaps.has(move_id(d)) and not GameTime.clock.is_valid()
-	var land := e.global_position
-	var way: Vector2 = land - (e.get_meta(LEAP_FROM, land) as Vector2)
-	if spiky:
-		LeapTrail.play(e.get_parent(), land - way.limit_length(300.0), land)
 	if BossHitFx.strike(e, d, fx):
 		return true
 	var f := Feedback.instance
 	if d.marks and d.marks.jaws and TrapSnapFx.hit(e):  # 놓아 둔 쇠덫이 맞물린다
 		return true
-	if spiky:
-		return IceSpikes.burst(e.get_parent(), land, d.radius * 0.95, way.normalized()) != null
+	if on(fx) and fx.element_set().spike_leaps.has(move_id(d)) and not GameTime.clock.is_valid():
+		var land := e.global_position
+		var way: Vector2 = land - (e.get_meta(LEAP_FROM, land) as Vector2)
+		LeapTrail.play(e.get_parent(), land - way.limit_length(300.0), land)
+		return IceSpikes.burst(e.get_parent(), land, spike_radius(d.radius), way.normalized()) != null
 	if not on(fx) or f == null or f.fx == null or not fx.element_set().bursts.has(move_id(d)):
 		return false
 	var at := e.attack.target_point if d.kind == EnemyAttackData.Kind.SLAM and not EnemyAttackFx.lands_on_self(d) else e.global_position
