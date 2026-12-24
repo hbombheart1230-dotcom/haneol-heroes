@@ -104,6 +104,7 @@ func test_pose_only_where_the_floor_is_hidden() -> void:
 	assert_float(BotPose.known(0.2, 0)).is_equal(0.0)
 	assert_float(BotPose.known(0.2, 8)).is_greater(BotPose.known(0.2, 2))
 	assert_str(BotHands.base_of("v15persona7")).is_equal("persona7")
+	assert_str(BotHands.base_of("v16persona7")).is_equal("persona7")
 	assert_float(BotPersona.axis_of(20, "pose_react", BotPose.AXES["pose_react"])).is_less(BotPersona.axis_of(21, "pose_react", BotPose.AXES["pose_react"]))
 
 
@@ -204,3 +205,10 @@ func test_missed_tell_is_mended_by_the_flash_only() -> void:
 	var plain := {"missed": true, "notice": 5.0}
 	BotCue.tick(e, e.attack, plain, 9.0)
 	assert_bool(plain["missed"]).is_true()
+
+
+func test_bot16_dashes_in_only_from_beyond_its_stand() -> void:
+	assert_float(BotHands.dash_from(false, 130.0, 280.0)).is_equal(130.0)  # 봇 15까지: 세종도 130px부터
+	assert_float(BotHands.dash_from(true, 130.0, 280.0)).is_equal(280.0)
+	for want: float in [90.0, 110.0]:  # 순신·광개토: 봇 15와 같다
+		assert_float(BotHands.dash_from(true, 130.0, want)).is_equal(130.0)

@@ -13,7 +13,10 @@ extends RefCounted
 static var RAW: String = _raw()
 ## 봇 14 = v14<손>: 봇 13 + 안내가 보이나·겪은 수에 따라 아는 것이 달라짐 (BotHints).
 ## 봇 15 = v15<손>: 봇 14 + 안 보이는 바닥 예고는 몸짓으로 (BotPose).
-static var V15: bool = RAW.begins_with("v15")
+## 봇 16 = v16<손>: 봇 15 + 대장·적 쪽으로 내닫아 치기는 제가 서는 거리보다 멀 때만 (dash_from). 앞 봇은 130~320px이면 내달아, 280px에 서는
+## 세종이 내닫기를 차는 대로 다 써 피할 몫이 없었다 (원정 46/108 → 84/108, 12-25). 서는 거리가 130px 아래인 순신·광개토는 봇 15와 같다.
+static var V16: bool = RAW.begins_with("v16")
+static var V15: bool = RAW.begins_with("v15") or V16
 static var V14: bool = RAW.begins_with("v14") or V15
 static var V13: bool = RAW.begins_with("v13") or V14
 static var NAME: String = base_of(RAW)
@@ -32,7 +35,7 @@ static var _bound := 0
 
 ## 순수: 판 번호를 뗀 손 이름.
 static func base_of(raw: String) -> String:
-	return raw.trim_prefix("v13").trim_prefix("v14").trim_prefix("v15")
+	return raw.trim_prefix("v13").trim_prefix("v14").trim_prefix("v15").trim_prefix("v16")
 
 
 static func _raw() -> String:
@@ -122,7 +125,7 @@ static func allowed(tree: SceneTree) -> bool:
 	var where := String((tree.get_script() as Script).resource_path)
 	if not refuses(RAW, where):
 		return true
-	push_error("[bot] HH_BOT=%s: 재기에는 손 이름이 있어야 한다 (정본 = v13persona0~23, 옛 봇은 plain)" % RAW)
+	push_error("[bot] HH_BOT=%s: 재기에는 손 이름이 있어야 한다 (정본 = v16persona0~23의 기준 여덟, 옛 봇은 plain)" % RAW)
 	print("[bot] REFUSED HH_BOT=%s" % RAW)
 	tree.quit(1)
 	return false
@@ -133,6 +136,11 @@ static func refuses(raw: String, where: String) -> bool:
 	return where.begins_with("res://tools/sim/") and raw != "plain" and not BotProfile.has(base_of(raw))
 
 
+## 순수: 내닫아 칠 가장 가까운 거리 (px). base = 봇의 바탕 값, want = 그 영웅이 서는 거리.
+static func dash_from(v16: bool, base: float, want: float) -> float:
+	return maxf(base, want) if v16 else base
+
+
 ## 판마다 한 번 (봇 인스턴스가 바뀌면): 판 상태를 비운다.
 static func bind(bot: BossSim) -> bool:
 	var id := bot.get_instance_id()
@@ -141,6 +149,7 @@ static func bind(bot: BossSim) -> bool:
 	_bound = id
 	bot.dash_attack = s("dash_atk") != "off"
 	bot.dash_spam = s("dash_atk") == "spam"
+	bot.dash_attack_range.x = dash_from(V16, bot.dash_attack_range.x, bot.want)
 	SimSkilled.on = f("counter") > 0.0
 	SimSkilled.prob = f("counter")
 	SimSkilled.delay = P["counter_delay"]
@@ -174,7 +183,7 @@ static func parts() -> String:
 		if P.has(k):
 			a.append("%s=%s" % [k, str(P[k]).replace(" ", "")])
 	a.append("charge-boss" if CHARGE_BOSS else "nocharge-boss")
-	a.append("ver=%d" % ((15 if V15 else 14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
+	a.append("ver=%d" % ((16 if V16 else 15 if V15 else 14 if V14 else 13 if V13 else (12 if BotPersona.index_of(NAME) >= 0 else 11)) + (100 if BotFloorSee.ON else 0)))
 	a.append("over=%s" % ("/".join(OVER) if not OVER.is_empty() else "none"))
 	if PAD:
 		a.append("pad")
