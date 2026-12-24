@@ -9,7 +9,7 @@ const TILE := Vector2(96, 120)
 const STEP_PX := 46.0  # 이만큼 밀면 한 글자
 const TAP_SLOP := 14.0  # 이만큼 안 움직이고 떼면 누름 (윗쪽 = 다음, 아랫쪽 = 앞)
 const STAMP_TIME := 0.45
-const SEAL_INK := Color(0.1, 0.07, 0.05, 0.92)
+const SEAL_INK := TitleSeal.INK  # 이김 먹빛 (어려움 주홍·지옥 금박은 TitleSeal.color)
 
 var hud: Hud
 var record: Dictionary = {}
@@ -180,7 +180,7 @@ func _tile(i: int, k: float) -> void:
 	if carved:  # 붓 도장: 먹 번짐 판 위 금빛 글자, 크게 찍혀 제자리로
 		var s := lerpf(1.6, 1.0, k)
 		var c := t.get_center()
-		InkPaint.wash(self, c, TILE.x * 0.62 * s, Color(SEAL_INK, k))
+		InkPaint.wash(self, c, TILE.x * 0.62 * s, Color(TitleSeal.color(int(record.get("level", 0))), k))
 		InkPaint.ring(self, c, TILE.x * 0.6 * s, Color(UiStyle.GOLD, 0.9 * k))
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(t.position.x - 20, c.y + 26 * s), ch, int(72 * s), Color(UiStyle.GOLD, k),
 			TILE.x + 40)

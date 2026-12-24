@@ -3,7 +3,7 @@ extends RefCounted
 ## 이긴 판 결과 화면 아래 기록 띠 (사용자 12-08): "깬 시간 3:52 · 쓰러짐 0 · 맞음 3" + 새 기록 · 첫 도전에 이김 · 한 대도 안 맞음 (쉬운 말, 메인 12-08).
 ## 쓰러짐 = 이 전장·난이도에서 이기기 전 진 판 수, 맞음 = 이 판에 맞은 수 (RunRecords). 으뜸 다섯에 들면 그 아래 InitialsCarve.
 
-const H := 124.0
+const H := 164.0
 const GAP := 16.0
 
 
@@ -39,3 +39,4 @@ static func draw(c: CanvasItem, panel: Rect2, r: Dictionary) -> void:
 	for i in marks.size():  # 금빛 붓글씨 + 붓 밑줄, 가운데 맞춤
 		StageCardRecord.tag(c, Vector2(x, b.position.y + 94), marks[i], 24, UiStyle.GOLD)
 		x += widths[i] + 28.0
+	TitleSeal.draw(c, b, r)  # 칭호 한 줄·다음 목표 (12-24)

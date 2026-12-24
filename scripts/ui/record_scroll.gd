@@ -78,10 +78,12 @@ func _draw() -> void:
 func _row(i: int, e: Dictionary, at: Vector2) -> void:
 	var no := Color(0, 0, 0, 0)
 	UiStyle.text(self, UiStyle.TITLE_FONT, at, "%d" % (i + 1), 34, Color(INK, 0.6), -1, no, 0)
-	UiStyle.text(self, UiStyle.TITLE_FONT, at + Vector2(52, 0), str(e.get("i", "")), 36, INK, -1, no, 0)
+	UiStyle.text(self, UiStyle.TITLE_FONT, at + Vector2(52, 0), str(e.get("i", "")), 36, TitleSeal.color(level).darkened(0.1) if level > 0 else INK, -1, no, 0)
 	UiStyle.text(self, UiStyle.BODY_FONT, at + Vector2(170, 0), RunRecords.clock(float(e.get("t", 0.0))), 28, INK, -1, no, 0)
 	UiStyle.text(self, UiStyle.BODY_FONT, at + Vector2(270, 0), _hero_name(String(e.get("h", ""))), 22, Color(INK, 0.75), -1, no, 0)
-	if int(e.get("x", 1)) <= 0:
+	if str(e.get("n", "")) != "":  # 칭호 (12-24, 이 줄의 도장 색은 이 두루마리의 난이도)
+		StageCardRecord.tag(self, at + Vector2(400, -2), str(e["n"]), 18, TitleSeal.color(level).lightened(0.1))
+	elif int(e.get("x", 1)) <= 0:
 		StageCardRecord.tag(self, at + Vector2(400, -2), "안 맞음", 18, Color(0.45, 0.3, 0.1))
 
 

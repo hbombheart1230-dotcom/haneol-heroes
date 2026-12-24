@@ -48,9 +48,14 @@ static func _record_time(main: Node, hero: HeroData, stage_id: StringName, diffi
 	if not won or main.tutorial_director != null or main.hud == null or not RunRecords.recording:
 		return
 	var falls := DefeatLesson.streak(DefeatLesson.key(hero.id, stage_id, difficulty))
+	var prev := RunRecords.best(hero.id, stage_id, difficulty)  # 앞 개인 기록 (칭호 '첫 승전'·'한 번 더')
 	var r := RunRecords.submit(hero.id, stage_id, difficulty, main.state.elapsed, falls, main.player.hit_log.total)
 	r["stage"] = stage_id
 	r["level"] = difficulty
+	TitleBook.award(TitleBook.ctx_for(hero, difficulty, r, prev), r)  # 판 끝 칭호 한 줄·다음 목표
+	if r.has("title") and int(r["rank"]) >= 0:
+		RunRecords.tag_entry(stage_id, difficulty, int(r["rank"]), String(r["title"]))
+	r["title_at"] = Time.get_ticks_msec()
 	main.hud.run_record = r
 	if int(r["rank"]) >= 0:
 		main.hud.add_child(InitialsCarve.make(main.hud, r))
