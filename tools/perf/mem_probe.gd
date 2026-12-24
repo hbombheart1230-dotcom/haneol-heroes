@@ -111,6 +111,7 @@ func _report(name: String, main: Node, out: String, warm: int) -> void:
 	for v in main.find_children("*", "SubViewport", true, false):
 		vps += 1
 		vp += (v as SubViewport).size.x * (v as SubViewport).size.y
+	_nodes(main)
 	_line("STAGE " + name, {"warm_frames": warm, "file_tex_mb": _mb(total), "file_tex_n": rows.size(), "viewports": vps,
 		"viewport_mpx": snappedf(vp / 1.0e6, 0.01), "cached": kinds, "nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))})
 	_statics()
@@ -118,6 +119,28 @@ func _report(name: String, main: Node, out: String, warm: int) -> void:
 	gs.sort_custom(func(x: String, y: String) -> bool: return by[x] > by[y])
 	for g in gs.slice(0, 40):
 		print("[mem]   %8.1f MB  %s" % [by[g] / 1048576.0, g])
+
+
+## 장면 노드(스크립트 변수·재질 값)가 쥔, 파일이 아닌 그림.
+func _nodes(main: Node) -> void:
+	print("[mem] rs_debug ", RenderingServer.has_method("texture_debug_usage"))
+	var by := {}
+	var seen_t := {}
+	for n in [root] + root.find_children("*", "", true, false):
+		var seen := {}
+		var got := {}
+		for p in n.get_property_list():
+			if p["type"] in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY] and int(p["usage"]) & (PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_SCRIPT_VARIABLE):
+				_walk(n.get(p["name"]), seen, got, 0)
+		for t: Texture2D in got.values():
+			if (t.resource_path == "" or t.resource_path.contains("::")) and not seen_t.has(t.get_instance_id()):
+				seen_t[t.get_instance_id()] = true
+				var k := "%s %s" % [n.name, t.get_class()]
+				by[k] = int(by.get(k, 0)) + int(_tex(t)["bytes"])
+	var ks := by.keys()
+	ks.sort_custom(func(x: String, y: String) -> bool: return by[x] > by[y])
+	for k in ks.slice(0, 25):
+		print("[mem] node %8.1f MB %s" % [by[k] / 1048576.0, k])
 
 
 ## 스크립트의 정적 변수가 쥔 그림 (파일 그림·코드로 만든 그림 따로): 장면을 내려도 남는 것.
@@ -144,10 +167,15 @@ func _statics() -> void:
 					files += int(_tex(t)["bytes"])
 			if files + made > 524288:
 				rows.append([files + made, "%s.%s" % [path.get_file(), m.get_string(1)], files, made, got.size()])
+				if files + made > 20971520:
+					var top := got.values()
+					top.sort_custom(func(x: Texture2D, y: Texture2D) -> bool: return _tex(x)["bytes"] > _tex(y)["bytes"])
+					print("[mem] top %s: %s" % [m.get_string(1), ", ".join(top.slice(0, 14).map(func(t: Texture2D) -> String: return "%s %.1f" % [t.resource_path.trim_prefix("res://assets/"), _tex(t)["bytes"] / 1048576.0]))])
 	rows.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
 	for r in rows.slice(0, 40):
 		print("[mem] static %8.1f MB (파일 %.1f, 만든 것 %.1f, %d장) %s" % [r[0] / 1048576.0, r[2] / 1048576.0, r[3] / 1048576.0, r[4], r[1]])
 	var font := 0
+	var sizes := {}
 	for p in _paths["other"]:
 		if p.get_extension() in ["ttf", "otf"] and ResourceLoader.has_cached(p):
 			var ff := load(p) as FontFile
@@ -156,11 +184,12 @@ func _statics() -> void:
 					for k in ff.get_texture_count(i, sz):
 						var im := ff.get_texture_image(i, sz, k)
 						font += im.get_data_size() if im else 0
-	print("[mem] font_atlas %.1f MB" % (font / 1048576.0))
+						sizes["%s i%d %d/%d" % [p.get_file().left(4), i, sz.x, sz.y]] = "%s %dx%d%s" % [sizes.get("%s i%d %d/%d" % [p.get_file().left(4), i, sz.x, sz.y], ""), im.get_width(), im.get_height(), "m" if im.has_mipmaps() else ""]
+	print("[mem] font_atlas %.1f MB %s" % [font / 1048576.0, JSON.stringify(sizes)])
 
 
 func _walk(v: Variant, seen: Dictionary, got: Dictionary, depth: int) -> void:
-	if depth > 14:
+	if depth > 14 or (typeof(v) == TYPE_OBJECT and not is_instance_valid(v)):
 		return
 	if v is Array:
 		for x in v:
@@ -170,7 +199,7 @@ func _walk(v: Variant, seen: Dictionary, got: Dictionary, depth: int) -> void:
 		for x in (v as Dictionary).values():
 			_walk(x, seen, got, depth + 1)
 		return
-	if not (v is Object) or not is_instance_valid(v) or v is Script or v is Node:
+	if typeof(v) != TYPE_OBJECT or not is_instance_valid(v) or v is Script or v is Node:
 		return
 	var id := (v as Object).get_instance_id()
 	if seen.has(id):
