@@ -248,9 +248,9 @@ func test_open_all_beats_the_paid_expedition_lock() -> void:
 	assert_str(sel.progress.expedition_reason(yi)).is_empty()
 
 
-func test_panel_price_line_uses_play_price_else_the_fallback() -> void:
+func test_panel_price_line_uses_play_price_and_never_invents_one() -> void:
 	var panel: PurchasePanel = auto_free(PurchasePanel.new())
-	assert_str(panel.price_line()).contains("3,900원")  # Play 응답이 없으면 출시 기념 대체 글
+	assert_str(panel.price_line()).does_not_contain("3,900").does_not_contain("4,900").does_not_contain("원래")  # Play 응답이 없으면 값 글 없음 (지어낸 출시 기념가 금지)
 	var svc: PurchaseService = auto_free(PurchaseService.new())
 	svc.price_text = "₩4,900"
 	panel.service = svc

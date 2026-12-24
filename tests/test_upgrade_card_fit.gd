@@ -126,3 +126,25 @@ func test_melee_and_ranged_interval_lines() -> void:
 			assert_array(names).override_failure_message(pair[0]).contains_exactly(["평타 간격"])
 		for l in lines:
 			assert_float(String(l["to"]).to_float()).is_less(String(l["from"]).to_float())  # 간격이 짧아진다 = 빨라진다
+
+
+## 영어: 모든 영웅의 모든 패(처음·큰 변형) 설명이 잘리지 않고 허용 줄 수(4)에 다 들어가며, 글 자리는 한국어와 같은 검사를 통과한다.
+func test_english_descriptions_are_never_cut() -> void:
+	Loc.apply(Loc.EN)
+	var cut := PackedStringArray()
+	var bad := PackedStringArray()
+	for h in HEROES:
+		var b := _build(h)
+		for pool in [b.hero.upgrade_pool.upgrades, b.hero.major_pool.upgrades]:
+			for u: UpgradeDef in pool:
+				var c := _cards(b, SCREENS[0])
+				var pick: Array[UpgradeDef] = [u, u, u]
+				c.open(pick, pool == b.hero.major_pool.upgrades, {})
+				if c.values_of(u).is_empty():
+					var full := UpgradeCards.wrap_lines(UiStyle.BODY_FONT, u.description.replace("\n", " "), c.desc_px, c.card_rect(0).size.x - 24.0, 99)
+					if full.size() > UpgradeCardLayout.desc_lines():
+						cut.append("%s %s (%d줄) %s" % [h, u.id, full.size(), Loc.t(u.description)])
+				bad.append_array(_problems(c, "en %s %s" % [h, u.id]))
+	Loc.apply(Loc.KO)
+	assert_array(Array(cut)).override_failure_message("영어 설명이 잘림:\n" + "\n".join(cut)).is_empty()
+	assert_array(Array(bad)).is_empty()

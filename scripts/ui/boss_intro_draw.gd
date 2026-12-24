@@ -143,13 +143,19 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 			continue
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, yy), parts[1], px, Color(gold, gold.a * late), cell, Color(shade, shade.a * late), 10)
 		var sub := parts[0] if parts[0] != "" else c.title_of(e)  # 칭호가 있으면 칭호, 없으면 별호
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, yy + px * 0.9), sub, _sm(sub, feel.small_px, cell), Color(paper, paper.a * late), cell, Color(shade, shade.a * late), 6)
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, yy + _sub_gap(px, feel.small_px)), sub, _sm(sub, feel.small_px, cell), Color(paper, paper.a * late), cell, Color(shade, shade.a * late), 6)
 	var intros: Array = c.entries.map(func(x: EnemyData) -> BossIntroData: return x.intro)
 	var line := BossIntroPlan.group_line(intros)
 	if line != "":
 		var ly := y + d.group_name_px * 2.0 + (vp.y * feel.flank_drop if n >= 3 else 0.0)  # 셋이면 내려간 양옆 이름 아래로
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, ly), BossIntroCard.typed_text(Loc.t(line), typed),
 			_sm(line, feel.small_px, vp.x), paper, vp.x, shade, 6)
+
+
+## 큰 이름 아래 작은 줄까지의 간격: 한국어는 그대로, 영어는 이름이 줄어 작아도 작은 줄이 이름에 붙지 않게 (작은 줄 높이만큼은 띄움).
+static func _sub_gap(name_px_: int, small_px: int) -> float:
+	var gap := name_px_ * 0.9
+	return maxf(gap, name_px_ * 0.55 + small_px * 1.05) if Loc.english else gap
 
 
 ## 영어 작은 글이 칸을 넘으면 맞춰 줄인다 (한국어는 그대로). 아래 14가 최소.
