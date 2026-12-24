@@ -78,7 +78,10 @@ func _foe(at: Vector2, data: EnemyData = HEAVY) -> Enemy:
 	e.health.max = 9999999
 	e.health.current = 9999999
 	e.set_meta(&"n", 0)
-	e.health.damaged.connect(func(_e: Node, _t: HealthActionType.Enum, _a: int, _i: int, _m: float, _ap: int) -> void: e.set_meta(&"n", int(e.get_meta(&"n")) + 1))
+	e.set_meta(&"raw", 0)
+	e.health.damaged.connect(func(_e: Node, _t: HealthActionType.Enum, a: int, _i: int, _m: float, _ap: int) -> void:
+		e.set_meta(&"n", int(e.get_meta(&"n")) + 1)
+		e.set_meta(&"raw", int(e.get_meta(&"raw")) + a))
 	enemies.append(e)
 	return e
 
@@ -351,14 +354,14 @@ func test_slow_bites_on_strong_foes_keep_the_total() -> void:
 		add_child(c)
 		c.set_physics_process(false)
 		c.global_position = boss.global_position
-		var was := boss.health.current
+		boss.set_meta(&"raw", 0)  # 갑옷 곱하기 전 (작은 수는 갑옷에서 반올림된다)
 		var ticks := 0
 		while not c.is_queued_for_deletion() and ticks < 1200:
 			c._physics_process(1.0 / 60.0)
 			c.global_position = boss.global_position
 			ticks += 1
 		assert_int(int(boss.get_meta(&"n"))).is_equal(s.bites)
-		sums.append([was - boss.health.current, ticks])
+		sums.append([int(boss.get_meta(&"raw")), ticks])
 	assert_int(sums[0][0]).is_equal(sums[1][0])
 	assert_float(float(sums[0][1])).is_greater(sums[1][1] * 1.7)
 
