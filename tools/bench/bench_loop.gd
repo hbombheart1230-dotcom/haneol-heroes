@@ -8,7 +8,6 @@ extends "res://tools/sim/game_autopilot.gd"
 ##   tog=oidang_fx/0;move_fx/1 (시험 스위치 id/차례, 저장 안 함 — 비용 나눠 재기)  split=1 (프레임 시간 나눠 재기, BenchSplit)
 ##   끝없는 싸움 (12-22): stages=survival_field@12,survival_field@16 … (@ 뒤 = 화면 상한 고정)  surv_recall=1|0 (뒤처진 졸병 되돌리기)
 ##   surv_god=1 (영웅 안 죽음). 판마다 <이름>_surv.csv (SurvBenchLog). limit=90이면 상한마다 90초.
-##   surv_caps=0.8_1_1.3_1.7 (바퀴마다 상한 비율, 마지막 값에 머묾 — @ 없이 바퀴째로 잴 때)  surv_edge=10_30_30 (등장 거리 min_max_흩어짐)  surv_rush=1.5
 ##   surv_cards=1 (판 시작에 모든 패를 끝까지 — 곁 모드에서 가장 무거운 판, tools/sim/all_cards.gd, 12-23).
 ## 판마다 FrameLog 파일을 user://bench/NN_<전장>_<난이도>.csv로 옮겨 적고, 끝나면 user://bench/done을 만든다.
 
@@ -19,7 +18,7 @@ const SurvBenchLog := preload("res://tools/bench/surv_bench_log.gd")
 const OUT := "user://bench"
 const DEFAULTS := {"stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo", "difficulty": "normal",
 	"runs": "1", "limit": "420", "miss": "0.0", "tog": "", "split": "0", "fixed": "0", "aura": "",
-	"surv_recall": "1", "surv_god": "1", "surv_cards": "0", "surv_caps": "", "surv_edge": "", "surv_rush": ""}
+	"surv_recall": "1", "surv_god": "1", "surv_cards": "0"}
 
 var _cfg: Dictionary = {}
 var _trace: RefCounted  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
@@ -88,7 +87,6 @@ func _run() -> void:
 			_label = stage
 			SurvivalSpawn.bench_cap = int(spec[1]) if spec.size() > 1 else 0
 			SurvivalSpawn.bench_recall = int(_cfg["surv_recall"]) if st.survival else -1
-			_surv_variant(st.survival)
 			SurvivalSpawn.bench_god = st.survival != null and _cfg["surv_god"] == "1"
 			if st.survival and _cfg["surv_cards"] == "1" and root.get_node_or_null("AllCards") == null:  # 모든 패 끝까지 (가장 무거운 판)
 				var ac: Node = load("res://tools/sim/all_cards.gd").new()
@@ -136,19 +134,3 @@ func _keep_log(n: int, started: float, r: Dictionary) -> String:
 	f.store_string(FileAccess.get_file_as_string(log.path))
 	f.close()
 	return name
-
-
-## 끝없는 싸움 변형 (12-24 화면 안 수 재기): 바퀴마다 상한 비율 · 등장 거리 · 들어올 때 빠르기. 빈 값은 데이터 그대로.
-func _surv_variant(d: SurvivalData) -> void:
-	if d == null:
-		return
-	if _cfg["surv_caps"] != "":
-		d.early_cap = PackedFloat32Array(Array(String(_cfg["surv_caps"]).split("_")).map(func(x: String) -> float: return float(x)))
-		d.cap_holds = true
-	if _cfg["surv_edge"] != "":
-		var e := String(_cfg["surv_edge"]).split("_")
-		d.edge_min = float(e[0])
-		d.edge_max = float(e[1])
-		d.pack_spread = float(e[2])
-	if _cfg["surv_rush"] != "":
-		d.rush_in = float(_cfg["surv_rush"])

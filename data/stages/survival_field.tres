@@ -24,9 +24,11 @@
 [sub_resource type="Resource" id="Surv"]
 script = ExtResource("2_surv")
 cap = 14
-early_cap = PackedFloat32Array(1)
-edge_min = 20.0
-edge_max = 60.0
+early_cap = PackedFloat32Array(0.6, 0.75, 0.9, 1)
+edge_min = 10.0
+edge_max = 30.0
+pack_spread = 30.0
+rush_in = 1.5
 pack_min = 2
 pack_max = 4
 pool = PackedStringArray("res://data/enemies/cc_mouse.tres", "res://data/enemies/cc_grasshopper.tres", "res://data/enemies/cc_beetle.tres", "res://data/enemies/cc2_mouse.tres", "res://data/enemies/cc2_hopper_a.tres", "res://data/enemies/cc2_beetle.tres", "res://data/enemies/fg_soldier.tres", "res://data/enemies/fg_hunt_archer.tres", "res://data/enemies/fg_heavy.tres", "res://data/enemies/jurchen_soldier.tres", "res://data/enemies/jurchen_archer.tres", "res://data/enemies/jurchen_heavy.tres", "res://data/enemies/waegun_soldier.tres", "res://data/enemies/waegun_gunner.tres", "res://data/enemies/waegun_heavy.tres", "res://data/enemies/chaser.tres", "res://data/enemies/archer.tres", "res://data/enemies/heavy.tres", "res://data/enemies/mk_mouse.tres", "res://data/enemies/mk_hopper.tres", "res://data/enemies/mk_beetle.tres", "res://data/enemies/myeong_ashigaru.tres", "res://data/enemies/noryang_ashigaru.tres", "res://data/enemies/noryang_gunner.tres", "res://data/enemies/silla_wae_soldier.tres", "res://data/enemies/silla_wae_archer.tres", "res://data/enemies/silla_wae_heavy.tres", "res://data/enemies/tsushima_wako_c.tres", "res://data/enemies/tsushima_archer.tres", "res://data/enemies/tsushima_wako_heavy.tres", "res://data/enemies/yodong_soldier.tres", "res://data/enemies/yodong_bowman.tres", "res://data/enemies/yodong_heavy.tres", "res://data/enemies/cc2_insect.tres", "res://data/enemies/cc2_stalker.tres", "res://data/enemies/fg_shieldman.tres", "res://data/enemies/myeong_dark_ninja.tres", "res://data/enemies/myeong_skull_ninja.tres", "res://data/enemies/noryang_assassin.tres", "res://data/enemies/noryang_dark_ninja.tres", "res://data/enemies/silla_call_archer.tres", "res://data/enemies/silla_shieldman.tres", "res://data/enemies/silla_wae_jumper.tres", "res://data/enemies/silla_wae_veteran.tres", "res://data/enemies/tsushima_wako.tres", "res://data/enemies/tsushima_wako_a.tres", "res://data/enemies/yodong_sapper.tres", "res://data/enemies/yodong_shieldman.tres", "res://data/enemies/yodong_spear.tres")

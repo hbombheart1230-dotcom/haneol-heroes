@@ -66,7 +66,7 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 	var view := _view(sp, hero)
 	if recall_on(d) and Engine.get_physics_frames() % RECALL_EVERY == 0:  # 뒤처짐 훑기는 0.25초마다 (매 틱 훑을 까닭 없음)
 		recall_far(sp, q, view, d)
-	if d.rush_in > 1.0 and Engine.get_physics_frames() % RECALL_EVERY == 0:
+	if Engine.get_physics_frames() % RECALL_EVERY == 0:
 		rush(sp, view, d.rush_in)
 	var cap := cap_of(d)
 	var run := sp.survival_run if bench_cap <= 0 else null  # 재기 판(상한 고정)은 바퀴 없이 무대 표로

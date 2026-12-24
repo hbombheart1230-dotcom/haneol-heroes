@@ -87,13 +87,36 @@ func test_next_pack_waits_for_a_packs_worth_of_room() -> void:
 	assert_int(sp.survival.spawned).is_equal(12)
 
 
-## 벌판 자료: 상한은 그대로 14, 무리 켜짐, 첫 바퀴부터 화면에 열 마리 (가운데값 9 이상을 겨눔).
-func test_field_data_keeps_cap_and_fills_early() -> void:
+## 벌판 자료: 적게 시작해 넷째 바퀴에 14, 그 뒤로도 14 (S20에서 20·24는 떨어짐). 무리 켜짐, 등장 자리는 화면 바로 밖.
+func test_field_data_climbs_to_the_cap_and_stays() -> void:
 	var s: SurvivalData = (load(FIELD) as StageTheme).survival
-	assert_int(s.cap).is_equal(14)
 	assert_int(s.pack_max).is_greater_equal(s.pack_min)
 	assert_int(s.pack_min).is_greater(1)
-	assert_int(ceili(s.cap * s.cap_scale(0))).is_greater_equal(10)
+	var caps := range(9).map(func(k: int) -> int: return ceili(s.cap * s.cap_scale(k)))
+	assert_array(caps).is_equal([9, 11, 13, 14, 14, 14, 14, 14, 14])
+	assert_float(s.edge_min).is_greater(0.0)
+	assert_float(s.edge_max).is_less_equal(30.0)
+	assert_float(s.rush_in).is_greater(1.0)
+
+
+## 화면 밖의 졸병만 들어올 때까지 빨리 걷는다. 이 길로 나온 졸병이 아니면 (정예·대장) 그대로, 들어오면 저절로 풀린다.
+func test_only_grunts_outside_the_view_hurry_in() -> void:
+	_rig(4)
+	for i in 2:
+		SurvivalSpawn.tick(sp, 1.0 / 60.0)
+	var list := _enemies()
+	assert_int(list.size()).is_equal(4)
+	for e in list:
+		e.set_physics_process(false)
+		e._boost_left = 0.0  # 등장하는 틱에 이미 걸렸을 수 있다
+	list[1].global_position = Vector2.ZERO
+	list[2].remove_meta(SurvivalSpawn.META)
+	SurvivalSpawn.rush(sp, Rect2(-360, -640, 720, 1280), 1.5)
+	assert_float(list[0].speed_scale()).is_equal_approx(1.5, 0.001)
+	assert_float(list[1].speed_scale()).is_equal_approx(1.0, 0.001)
+	assert_float(list[2].speed_scale()).is_equal_approx(1.0, 0.001)
+	list[0]._boost_left = maxf(list[0]._boost_left - SurvivalSpawn.RUSH_HOLD, 0.0)
+	assert_float(list[0].speed_scale()).is_equal_approx(1.0, 0.001)
 
 
 ## 띠 끝 옅어짐: 꺼지면 토막 하나 (예전 그리기 그대로), 켜지면 끝 px 안이 계단으로 옅어지고 그 앞은 그대로.
