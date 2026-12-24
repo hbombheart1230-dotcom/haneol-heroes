@@ -7,8 +7,6 @@ const INK := Color(0.07, 0.05, 0.05)
 const SHOOT := 0.11  ## 치기 이만큼(초) 앞서 혀끝이 떠난다 — 맞는 때에 닿게 (판정·예고는 그대로)
 const CHEST := Vector2(0, -42)  ## 혀끝이 붙는 자리 (영웅 발에서)
 const MISS := Vector2(0.06, 0.34)  ## 빗나가면 여기까지 뻗고 · 이때 다 돌아온다 (초)
-const SPLASH := preload("res://data/vfx/hit/oidang_spit.tres")  ## 붙는 순간 발밑에서 튀는 침 (봉우리)
-const SPLASH_R := 105.0
 const LIPS := Vector2(0.85, 6.0)  ## 머리뼈에서 얼굴뼈 쪽으로 이만큼 · 그 아래로 px
 const LICK := 0.34  ## 삼킨 뒤 혀끝이 되튀며 낼름거리는 때
 const SPIT := Color(0.36, 0.44, 0.24)
@@ -58,7 +56,6 @@ func gulp(p: Player, secs: float) -> void:
 	_launch(p.global_position + CHEST)
 	_tongue.tip = p.global_position + CHEST
 	_tongue.stick(p.global_position)
-	BossHitFx.play(SPLASH, p.global_position, SPLASH_R)
 	_go(Phase.GULP)
 
 
