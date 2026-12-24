@@ -54,7 +54,7 @@ func test_values_rank_fourth_above_third() -> void:
 	var d := HitImpact.data()
 	assert_float(b.finisher_stop).is_equal_approx(0.18, 0.001)  # 12-07 4타 '다': 0.12 → 0.18초·0.02배
 	assert_float(b.finisher_stop_scale).is_equal_approx(0.02, 0.001)
-	assert_float(b.finisher_cast_stop).is_equal_approx(0.1, 0.001)  # 누르는 순간 멈칫
+	assert_float(b.finisher_cast_stop).is_equal_approx(0.0, 0.001)  # 시안 A (feel/hit-29): 누르는 순간 멈칫 0.1 → 0, 그 한 번을 칼이 닿을 때로
 	assert_float(b.finisher_min_gap).is_equal_approx(0.2, 0.001)
 	assert_float(b.finisher_cast_trauma).is_equal_approx(0.12, 0.001)
 	assert_float(b.finisher_contact_trauma).is_greater(0.3)  # 3타 흔들림 0.30
