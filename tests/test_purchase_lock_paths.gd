@@ -111,7 +111,7 @@ func _all_three(english: bool) -> void:
 	_asks(sel, "expedition after 1장", english)
 	# 난이도 단추: 순신 1장 (칸마다 열림 — 1장 보통을 이기면 1장 어려움 차례)
 	GameSettings.level_cleared = {}
-	sel = _select(yi, {})
+	sel = _select(yi, {"sejong": PackedStringArray(["gyeongbokgung_1433"])})  # 다른 영웅으로는 이겨 본 사람
 	sel.notice = ""
 	sel.press(-4)
 	_asks_waiting(sel, "difficulty before 보통", english)
