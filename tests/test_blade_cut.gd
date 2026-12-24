@@ -65,3 +65,27 @@ func test_cuts_are_picked_by_name() -> void:
 	assert_object(s.cut_for("뺄 것", band)).is_null()
 	assert_object(s.cut_for("부채 베기", fan)).is_same(c)
 	assert_object(s.cut_for("다른 부채", fan)).is_null()
+
+
+## 대숲 낫질은 도는 베기(부채꼴 360°)만 벤 자국, 같은 이름의 자세 잡기·움켜잡기는 그대로. 꼬리는 다 돌고 곧 마른다.
+func test_reap_circles_once_only_for_the_spin() -> void:
+	var s: BossElementSet = load("res://data/vfx/element/jungnim_leaves.tres")
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.CONE
+	var c := s.cut_for("대숲 낫질", d)
+	assert_object(c).is_not_null()
+	assert_float(c.draw + c.hold + c.dry).is_less_equal(0.65)
+	for k: int in [EnemyAttackData.Kind.SLAM, EnemyAttackData.Kind.THRUST]:
+		d.kind = k
+		assert_object(s.cut_for("대숲 낫질", d)).is_null()
+
+
+## 덮치기 양옆 띠: 두 날이 서로 거울 (날은 바깥쪽).
+func test_wing_cuts_face_outward() -> void:
+	var c: BladeCutData = load("res://data/vfx/flow/jungnim_wing_cut.tres")
+	var world: Node2D = auto_free(Node2D.new())
+	add_child(world)
+	for side: float in [-1.0, 1.0]:
+		var fx := BladeCutFx.play(world, c, Vector2(side * 200.0, 0), Vector2(side * 200.0, 460), 240.0, Vector2(side, 0))
+		fx.set_process(false)
+		assert_float(absf(fx.to_global(fx.at(0.5, 0.0)).x)).is_greater(300.0)

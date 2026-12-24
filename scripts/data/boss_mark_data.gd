@@ -32,6 +32,8 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 @export var top_floor := false
 ## true면 띠(BAND)가 터질 때 그 적의 띠 그림을 띠를 따라 폭에 맞춰 긋는다 (BandMarkFx, 12-22 메인 '맞는데 효과가 없음') — top_vfx 한 장 대신.
 @export var band_fx := false
+## 띠를 벤 자국 한 획으로 (BladeCutFx, 죽림공 덮치기 양옆 띠 29): 날은 바깥쪽. 있으면 다른 띠 그림보다 먼저.
+@export var cut: BladeCutData
 ## band_fx에서 띠를 채워 흩날릴 조각 그림 (BandScatterFx, 12-22 죽림공 잎). 비면 띠 획 (BandMarkFx).
 @export var scatter_tex: Texture2D
 @export var scatter_count: int = 22

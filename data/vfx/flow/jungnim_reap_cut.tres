@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 죽림공 대숲 낫질 (29): 몸 둘레를 낫 한 획이 한 바퀴. 날 = 판정 끝, 꼬리부터 말라 고리로 남지 않는다.
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.16
+hold = 0.03
+dry = 0.42
+start_k = 0.3
+depth = 0.34
+edge_px = 7.0
+leaves = 10
+leaf_px = 21.0
+leaf_fly = 130.0
+leaf_life = 0.7

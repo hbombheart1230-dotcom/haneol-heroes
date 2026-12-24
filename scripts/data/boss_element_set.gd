@@ -11,7 +11,7 @@ extends Resource
 @export var cone_flow: FlowRibbonData
 ## 가로로 쓰는 띠(EnemyAttackData.swept, 12-24)를 따라 지나가는 엔진 획. 비면 지금 그림 (CommanderBasicFx).
 @export var sweep_flow: FlowRibbonData
-## 벤 자국 (BladeCutFx, 29): own_cut = 가로·비스듬한 띠와 따라 겨누는 내려베기 띠 모두에 (죽림공 낫 2연). cuts = 이름으로 고른 기술에 {"기술 이름": BladeCutData}
+## 벤 자국 (BladeCutFx, 29): own_cut = 가로·비스듬한 띠와 따라 겨누는 내려베기 띠 모두에 (죽림공 낫 2연). cuts = 이름으로 고른 기술에 {"기술 이름": BladeCutData}, 이름이 같은 다른 꼴이 있으면 "이름#종류"
 ## (부채꼴도 됨, null을 적으면 그 기술만 뺌). 걸린 기술은 다른 치는 그림 없이 이 획만.
 @export var own_cut: BladeCutData
 @export var cuts: Dictionary = {}
@@ -130,8 +130,9 @@ func move_time_k(tag: StringName) -> float:
 
 ## 이 기술의 벤 자국 (없으면 null).
 func cut_for(move: String, d: EnemyAttackData) -> BladeCutData:
-	if cuts.has(move):
-		return cuts[move]
+	for key: String in ["%s#%d" % [move, d.kind], move]:
+		if cuts.has(key):
+			return cuts[key]
 	return own_cut if d.swept() or (d.kind == EnemyAttackData.Kind.THRUST and d.track != null) else null
 
 

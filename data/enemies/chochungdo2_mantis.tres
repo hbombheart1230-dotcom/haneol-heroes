@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_wing_cut.tres" id="wing_cut"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Resource" path="res://data/enemies/intro/chochungdo2_mantis.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
@@ -108,6 +109,7 @@ flank_from = 0.2
 flank_to = 1.0
 flank_gap = 0.0
 strike_delay = 0.3
+cut = ExtResource("wing_cut")
 ; 12-23: 흩날리는 잎(같은 낱장을 줄 맞춰 찍은 무늬로 보임) → 벌의 대나무 초록 획 하나 (BandMarkFx.stroke)
 
 [sub_resource type="Resource" id="T_pounce"]

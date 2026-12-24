@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 죽림공 뛰어 덮치기 양옆 띠 (29): 스쳐 지나며 양쪽을 베고 간 두 날.
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.1
+hold = 0.04
+dry = 0.4
+bow = 0.5
+depth = 0.5
+edge_px = 6.0
+leaves = 5
+leaf_px = 21.0
+leaf_fly = 130.0
+leaf_life = 0.7
