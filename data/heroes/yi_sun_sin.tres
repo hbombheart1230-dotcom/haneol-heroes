@@ -113,6 +113,7 @@ top_plus_props = PackedStringArray("beats")
 launch_px = 110.0
 shake_once = 0.66
 shake_on_contact = true
+storm_look_k = 1.45
 id = &"haeryong"
 display_name = "해룡참"
 element = &"water"
