@@ -43,3 +43,24 @@ func test_sim_keeps_the_old_way() -> void:
 	GameTime.clock = func() -> int: return 0
 	assert_bool(BossFall.start(null)).is_false()
 	GameTime.clock = Callable()
+
+
+func test_body_is_wiped_from_the_feet_not_ghosted() -> void:
+	for wide: float in [1.0, 1.6]:
+		assert_float(BossFall.wipe(0.0, wide)).is_greater(0.5)
+		assert_float(BossFall.wipe(0.5, wide)).is_equal_approx(0.5, 0.001)
+		assert_float(BossFall.wipe(1.0, wide)).is_less(0.5)
+	assert_float(BossFallData.get_default().gone).is_less_equal(0.4)
+
+
+## 중간 우두머리·정예는 이 길이 아니다 (판을 멈추거나 화면을 옮기지 않는다).
+func test_mid_bosses_do_not_take_the_big_scene() -> void:
+	var n := 0
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		var d := load("res://data/enemies/" + f.trim_suffix(".remap")) as EnemyData if f.trim_suffix(".remap").ends_with(".tres") else null
+		if d and d.boss_feel and not d.is_boss:
+			n += 1
+			var e: Enemy = auto_free(Enemy.new())
+			e.data = d
+			assert_bool(BossFall.start(e)).override_failure_message(f).is_false()
+	assert_int(n).is_greater(5)

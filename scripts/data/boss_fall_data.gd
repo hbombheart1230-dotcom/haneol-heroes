@@ -11,7 +11,7 @@ const PATH := "res://data/feel/boss_fall.tres"
 @export var fall: float = 0.75
 ## 쓰러진 몸이 또렷이 보이는 시간, 사라지는 시간.
 @export var rest: float = 0.45
-@export var gone: float = 0.85
+@export var gone: float = 0.4
 ## 빠져나가는 원소: 광폭 기운의 솟는 거리 배, 피어 있는 초 (물러나는 넷만).
 @export var tall: float = 1.45
 @export var element_time: float = 1.35

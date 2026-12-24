@@ -1,7 +1,8 @@
 class_name BossFall
 extends EnemyDeathPose
 ## 대장이 쓰러지는 순간 (BossFallData, 12-24 점수표 '몸이 사라지고 글 띠만'): 3D 몸이 있는 우두머리는 이 길로.
-## 기록상 살아남은 장수(defeat_retreat, '적장 퇴각')는 무릎을 꿇고 원소에 싸여 사라지고, 나머지 여덟은 지금 있는 쓰러짐과 흩어짐 그대로 — 하얀 화면과 글 띠만 치워 몸이 보이게.
+## 기록상 살아남은 장수(defeat_retreat, '적장 퇴각')는 무릎을 꿇고 원소에 싸여 사라지고, 나머지 여덟은 지금 있는 쓰러짐 그대로 — 하얀 화면과 글 띠만 치워 몸이 보이게.
+## 중간 우두머리·정예(is_boss 아님)는 이 길이 아니다: 판을 멈추지도 화면을 옮기지도 않는다.
 ## 죽는 순간의 일(killed 신호·처치 연출·승리)은 EnemyDeathPose처럼 그대로 그 순간에 — 몸만 남는다.
 
 var _k := 1.0
@@ -41,6 +42,12 @@ static func on(e: Enemy) -> BossFall:
 	return MetaRef.live(e, META) as BossFall if e else null
 
 
+## 순수: 이 높이(그림 UV) 아래는 안 그린다. 넓힌 칸(wide)에서 몸이 있는 띠를 발에서 머리로.
+static func wipe(fade: float, wide: float) -> float:
+	var half := 0.46 / maxf(wide, 0.1)
+	return lerpf(0.5 + half, 0.5 - half, clampf(fade, 0.0, 1.0))
+
+
 func _process(_delta: float) -> void:
 	if not is_instance_valid(enemy):
 		return
@@ -50,7 +57,7 @@ func _process(_delta: float) -> void:
 		if _kneel.x >= 0.0:
 			BossRelease.play(enemy, (_rig.data as Live3DHeroData).wide_view)
 		else:
-			Feedback.enemy_dissolved(enemy)  # 쓰러진 대장은 지금 게임의 흩어짐 그대로
+			BossRelease.specks(enemy)
 	_apply(s.x, s.y)
 	if (GameTime.now_ms() - _start_ms) / 1000.0 >= BossFallData.get_default().end() * _k:  # 몸이 사라진 뒤 남은 기운까지
 		enemy.queue_free()
@@ -61,5 +68,8 @@ func _apply(fall: float, fade: float) -> void:
 		super(fall, fade)
 	else:
 		_rig.play_body(BreakSlump.KEY, false, lerpf(_kneel.x, _kneel.y, ease(fall, 0.6)), 0.0)
-	if enemy.sprite:
-		enemy.sprite.modulate.a = 1.0 - fade * fade
+	if enemy.sprite:  # 비치지 않고 발쪽부터 붓 자국처럼 지워진다 (적은 불투명, 뒤의 영웅이 유령처럼 비치지 않게)
+		enemy.sprite.modulate.a = 1.0 if fade < 1.0 else 0.0
+		var m := enemy.sprite.material as ShaderMaterial
+		if m and fade > 0.0:
+			m.set_shader_parameter(&"water_uv", wipe(fade, (_rig.data as Live3DHeroData).wide_view))

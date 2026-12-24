@@ -12,3 +12,11 @@ static func play(e: Enemy, wide: float = 1.0) -> void:
 	FrenzyAuraFx.release(e, el.aura, d.element_time, d.tall, wide)
 	if Feedback.instance:
 		Feedback.instance.play(&"gugak_jing", 0.0, 0.7)
+
+
+## 쓰러진 대장이 지워질 때: 제 원소색 작은 먹 방울 몇 (예전엔 모든 적 공용 연기라 대장 크기에서 흐린 푸른 공으로 떴다, 12-24).
+static func specks(e: Enemy) -> void:
+	var fb := Feedback.instance
+	if GameTime.clock.is_valid() or fb == null or fb.kill_fx == null or e == null or e.sprite == null:
+		return
+	fb.kill_fx.drops(e.global_position + Vector2(0, e.sprite.position.y * 0.4), Vector2.UP, 14, PilsalResult.palette(e).body, 1.2, 1.2, PI * 0.6)
