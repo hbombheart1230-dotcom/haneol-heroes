@@ -15,3 +15,5 @@ life = 0.6
 waves = 2
 wave_gap = 0.1
 wave_thick = 0.16
+peak = 0.8
+fill = 0.5

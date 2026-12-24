@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 모용희 내려찍기 (30): 내리찍은 자리에서 눈기둥이 솟았다가 푸석하게 부서진다 (물 소용돌이로 읽히던 것 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/blizzard_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+life = 0.85
+; 그늘 끔: 같은 이름의 첫째(가로 타) 예고 때도 준비돼 엉뚱한 원이 어두워진다. 바닥이 이미 어두운 언 땅.
+shade = false
+peak = 1.1
+fill = 0.5
+fly = 0.5
+trail = 0.16
+from = 0.25
+rise = 1.0
+thick = 0.2
+crown = true
+crown_to = 0.8
+fingers = 14.0
+crumble = 0.95
+crack = 0.95
+crack_life = 0.6

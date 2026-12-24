@@ -31,7 +31,7 @@ void vertex() {
 	k = age / max(life, 0.01);
 	side = VERTEX.x;
 	s = VERTEX.y;
-	float far = 0.86 * sqrt(COLOR.g);
+	float far = 0.95 * sqrt(COLOR.g);
 	vec2 land = vec2(cos(COLOR.r * TAU), sin(COLOR.r * TAU) * squash) * far;
 	float shake = kind == 3 ? 0.0 : 0.12 * sin(t * 70.0) * exp(-t * 11.0) * step(FALL, t);
 	vec2 dir = normalize(vec2(lean + (COLOR.b - 0.5) * 0.3 + shake, 1.0));

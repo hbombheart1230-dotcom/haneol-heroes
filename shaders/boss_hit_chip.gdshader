@@ -6,6 +6,7 @@ render_mode blend_premul_alpha;
 // COLOR: r = 방향, g = 멀리, b = 높이, a = 돎. INSTANCE_CUSTOM: x = 태어난 때, y = 벌, w = 수명 초.
 
 uniform float now = 0.0;
+uniform float cool = 0.35;  // 봉우리가 꺼진 뒤 어두워지는 몫
 uniform vec4 dark : source_color = vec4(0.45, 0.3, 0.17, 1.0);
 uniform vec4 light : source_color = vec4(0.95, 0.75, 0.45, 1.0);
 uniform vec4 ink : source_color = vec4(0.08, 0.05, 0.03, 1.0);
@@ -54,6 +55,7 @@ void fragment() {
 		COLOR = vec4(ink.rgb * a, a);
 	} else {
 		vec3 c = shade < 0.05 ? ink.rgb : mix(dark.rgb, light.rgb, clamp(shade, 0.0, 1.0));
+		c *= 1.0 - cool * smoothstep(0.085, 0.245, age);
 		COLOR = vec4(c * out_a, out_a);
 	}
 }

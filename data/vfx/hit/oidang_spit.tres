@@ -17,3 +17,5 @@ thick = 0.15
 crumble = 0.3
 fingers = 9.0
 trail = 0.2
+peak = 1.0
+fill = 0.4

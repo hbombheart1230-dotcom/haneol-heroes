@@ -21,3 +21,6 @@ chip_size = 0.27
 thick = 0.24
 rise = 0.5
 chip_rise = 0.62
+peak = 1.05
+fill = 0.58
+shade_life = 0.6

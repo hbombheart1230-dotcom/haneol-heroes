@@ -21,3 +21,5 @@ chip_long = 3.2
 jets = true
 thick = 0.17
 chip_size = 0.13
+peak = 0.85
+fill = 0.45

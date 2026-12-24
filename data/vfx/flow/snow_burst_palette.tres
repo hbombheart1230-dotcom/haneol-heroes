@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 갈다합 눈이 솟는 순간 (30): 눈은 하얗게, 그늘만 옅은 잿빛 (snow_palette의 몸은 솟는 막에 쓰면 쇠꽃처럼 어두웠다).
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 1, 1, 1)
+core = Color(0.98, 0.985, 0.99, 1)
+body = Color(0.88, 0.9, 0.915, 1)
+deep = Color(0.64, 0.67, 0.7, 1)
+ink = Color(0.3, 0.32, 0.35, 1)

@@ -238,3 +238,11 @@ func test_failing_everything_costs_half() -> void:
 func test_landing_spikes_show_past_the_body() -> void:
 	assert_float(BossElementFx.spike_radius(98.0)).is_between(98.0 * 1.2, 98.0 * 1.3 + 0.01)
 	assert_float(BossElementFx.spike_radius(150.0)).is_equal_approx(150.0 * 0.95, 0.01)
+
+
+## 기술 덫: 다물리는 순간 쇠가 한 번 번쩍이고 곧 꺼진다 (30).
+func test_snap_glints_once() -> void:
+	assert_float(TrapSnapFx.glint(-0.01)).is_equal(0.0)
+	assert_float(TrapSnapFx.glint(0.0)).is_equal(1.0)
+	assert_float(TrapSnapFx.glint(0.06)).is_between(0.2, 0.6)
+	assert_float(TrapSnapFx.glint(TrapSnapFx.GLINT)).is_equal(0.0)

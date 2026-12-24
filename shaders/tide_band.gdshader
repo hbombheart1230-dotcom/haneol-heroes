@@ -26,7 +26,8 @@ void fragment() {
 	float wob = (nz(vec2(x * 0.22, 0.13)) - 0.5) * 0.7 + (nz(vec2(x * 0.9, 0.61 + age * 0.3)) - 0.5) * 0.45 + (nz(vec2(x * 2.6, 0.2 + age * 0.5)) - 0.5) * 0.14;
 	float go = 1.0 - pow(1.0 - clamp(age / run, 0.0, 1.0), 1.7);
 	float front = mix(0.12, 0.84, go) + wob * 0.8;          // 앞머리
-	float back = mix(-0.25, 0.86, smoothstep(run * 0.55, life, age)) + (nz(vec2(x * 0.35, 0.37)) - 0.5) * 0.5;  // 빠지는 꼬리
+	float ripple = (nz(vec2(x * 0.35, 0.37)) - 0.5) * 0.5 + (nz(vec2(x * 1.2, 0.81 + age * 0.2)) - 0.5) * 0.34;
+	float back = max(mix(0.1, 0.86, smoothstep(run * 0.55, life, age)) + ripple, 0.0);  // 빠지는 꼬리: 처음부터 띠 안에서 물결 (네모의 곧은 변이 안 보이게)
 	float d = front - UV.y;                                // 앞머리 뒤로 얼마
 	float h = 0.2 * (1.0 - 0.55 * smoothstep(run, life, age));  // 물마루 두께
 	float in_water = smoothstep(0.0, 0.02, d) * smoothstep(0.0, 0.14, UV.y - back + (nz(q * vec2(0.9, 1.1) + q.yx * vec2(0.4, 0.35)) - 0.5) * 0.35);

@@ -14,3 +14,4 @@ wave_gap = 0.12
 wave_time = 0.38
 wave_thick = 0.085
 life = 0.65
+peak = 0.0
