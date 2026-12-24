@@ -96,6 +96,8 @@ static var stage_line_mult: float = 1.0
 @export var elite_rim: Color = Color(0.97, 0.93, 0.84)
 @export var mid_rim: Color = Color(0.98, 0.97, 0.93)
 @export var owner_rim_width: float = 10.0
+## 정예 테는 중간 우두머리 테의 이만큼 (12-24 메인: 색이 같아져 굵기로 가른다)
+@export_range(0.2, 1.0) var elite_rim_width_mult: float = 0.6
 ## 원·고리 예고 세로 눌림 (1 = 둥글게). 맞는 판정(EnemyAttackHit)은 둥근 원이라 1이면 그림 경계 = 판정 경계 (12-22 "바닥 예고와 효과가 안 맞음" 고침 가). 기본 0.6 = 지금.
 @export_range(0.3, 1.0) var circle_squash: float = 0.6
 ## 주인 테 바깥 가는 먹 선 (밝은 바닥·기술 효과 위에서도 테가 뜨게, Codex 12-10 '테가 너무 옅다').

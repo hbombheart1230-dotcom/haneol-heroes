@@ -54,5 +54,15 @@ func test_unknown_floor_falls_back_and_stages_name_a_known_kind() -> void:
 		assert_bool(d.kinds.has(t.floor_kind)).override_failure_message(id).is_true()
 
 
+func test_zone_floor_overrides_the_stage_floor() -> void:
+	GroundHitFx.stage = load("res://data/stages/myeongnyang_1597.tres") as StageTheme
+	GroundHitFx.zone_kind = &""
+	assert_str(String(GroundHitFx.floor_kind())).is_equal("earth")  # 뭍 (무대 그림)
+	GroundHitFx.zone_kind = &"wood"  # 난파선·대장선 갑판 (ZoneLook.apply)
+	assert_str(String(GroundHitFx.floor_kind())).is_equal("wood")
+	GroundHitFx.zone_kind = &""
+	GroundHitFx.stage = null
+
+
 func after_test() -> void:
 	VfxRng.reset()  # 고정한 연출 난수를 다음 묶음에 넘기지 않는다

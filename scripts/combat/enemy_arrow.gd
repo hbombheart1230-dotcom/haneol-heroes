@@ -103,7 +103,6 @@ func _hit(t: Player) -> bool:
 
 ## 맞은 뒤: 발 묶는 화살이면 느리게 (버팀 CcGuard 따름).
 func on_hit() -> void:
-	TroopHitFx.shot_hit(global_position, direction)  # 닿는 순간: 부러져 튀는 토막 둘 + 짧은 번쩍 (그림만)
 	if slow < 1.0 and slow_time > 0.0 and target:
 		target.apply_slow_control(shooter if is_instance_valid(shooter) else null, slow_time, slow)  # 쏜 적이 먼저 쓰러졌어도 화살은 날아간다
 

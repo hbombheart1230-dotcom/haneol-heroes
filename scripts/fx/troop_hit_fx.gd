@@ -85,18 +85,3 @@ static func play(l: PaintFlashLayer, e: Enemy) -> void:
 	l.put(L.FLOOR, d.splat_art, at - lift, Vector2.ZERO, Vector2(1.0, 0.5) * r * (d.mark_k if big else d.grunt_mark_k),
 		VfxRng.f() * TAU, 0.25, d.mark_time if big else d.grunt_mark_time, d.mark_color if big else d.grunt_mark_color)
 
-
-## 화살·탄이 영웅에 닿는 순간 (12-24 troops-29, "쏘기는 닿는 그림이 없다"): 부러진 토막 둘이 뒤로 튀고 짧게 번쩍. 전투 화면에서만.
-static func shot_hit(at: Vector2, dir: Vector2) -> void:
-	var d := TroopHitData.get_default()
-	var l := PaintFlashLayer.shared() if d.shot_hit_size > 0.0 and d.stroke_art else null
-	if l == null:
-		return
-	var r := d.shot_hit_size
-	at.y -= d.shot_hit_lift
-	l.put(L.ADD, d.flash_art, at, Vector2.ZERO, Vector2.ONE * r * 1.3, 0.0, 0.3, d.shot_hit_time * 0.6, d.flash_color)
-	for side: float in [-1.0, 1.0]:
-		var back := (-dir).rotated(side * VfxRng.range_f(0.5, 1.0))
-		l.put(L.TOP, d.stroke_art, at + back * r * 0.4, back * d.shot_hit_speed + Vector2(0, -40.0), Vector2(r, r * 0.16),
-			back.angle() + VfxRng.range_f(-0.6, 0.6), 0.1, d.shot_hit_time * VfxRng.range_f(0.8, 1.0), d.shot_hit_color)
-

@@ -10,6 +10,8 @@ const SHADE := Color(0.07, 0.045, 0.035)
 
 ## 지금 전장 (Arena.apply_theme가 둔다).
 static var stage: StageTheme
+## 지금 구역의 바닥 종류 (ZoneLook.apply, 비면 무대 것)
+static var zone_kind: StringName = &""
 
 var _d: GroundHitData
 var _n := 0
@@ -79,7 +81,7 @@ static func burst(at: Vector2, reach: float, big: bool = false) -> void:
 
 
 static func floor_kind() -> StringName:
-	return stage.floor_kind if stage else &""
+	return zone_kind if zone_kind != &"" else (stage.floor_kind if stage else &"")
 
 
 func live_count() -> int:

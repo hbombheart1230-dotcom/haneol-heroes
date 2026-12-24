@@ -17,6 +17,7 @@ static func apply(arena: Arena, z: ZoneData, st: StageTheme, pre: ZonePreload = 
 		return
 	var path := path_of(z, st)
 	var look := z.look if z.look else st.look
+	GroundHitFx.zone_kind = z.floor_kind
 	if arena.map and path != "" and ResourceLoader.exists(path):
 		arena.map.texture = pre.take(path) if pre else load(path) as Texture2D
 		arena.map.grade(st.floor_value, st.floor_saturation, look)  # 배마다 색 입힘 (무대 하나로 입히면 세 배가 같은 빛이 된다)
