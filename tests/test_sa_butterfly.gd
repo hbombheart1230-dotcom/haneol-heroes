@@ -64,6 +64,25 @@ func test_scatters_when_no_slam_comes() -> void:
 	assert_bool(fx.hit).is_false()
 
 
+func test_scatters_at_once_when_the_target_falls() -> void:
+	_place(en, Vector2.ZERO)
+	var fx := SaButterflyFx.launch(ctx, en, 9, [Vector2.ZERO], 0.4)
+	fx._process(0.1)
+	en.health.current = 0
+	fx._process(0.05)
+	assert_float(fx._since).is_greater(0.0)
+	fx._process(0.3)
+	assert_bool(fx.is_queued_for_deletion()).is_true()
+
+
+func test_follows_a_moving_target() -> void:
+	_place(en, Vector2.ZERO)
+	var fx := SaButterflyFx.launch(ctx, en, 9, [Vector2.ZERO], 0.4)
+	en.global_position = Vector2(80, 30)
+	fx._process(0.1)
+	assert_vector(fx.global_position).is_equal(Vector2(80, 30))
+
+
 func test_rise_mesh_has_one_stroke_per_critter() -> void:
 	assert_object(SaButterflyFx.rise_mesh([], Vector2.ZERO, Vector2(0, -200))).is_null()
 	var one := SaButterflyFx.rise_mesh([Vector2.ZERO], Vector2.ZERO, Vector2(0, -200)).surface_get_array_len(0)

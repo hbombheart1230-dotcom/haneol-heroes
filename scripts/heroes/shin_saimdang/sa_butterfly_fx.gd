@@ -13,7 +13,7 @@ const PETALS := preload("res://shaders/sa_petal.gdshader")
 const META := &"sa_butterfly"
 
 const HIGH := 168.0       ## 날아오르는 높이 px (적 가슴 위)
-const LEAD := 0.42       ## 날아올라 꽂힐 때까지 초 (메인 12-24: 0.35~0.45)
+const LEAD := 0.4        ## 날아올라 꽂힐 때까지 초 (메인 12-24: 0.35~0.45)
 const PAINT_AT := 0.07    ## 나비가 그어지기 시작하는 초, 그어지는 초
 const PAINT := 0.17
 const FALL := 0.07        ## 내리꽂히는 초
@@ -130,14 +130,11 @@ func _rise(from: Array) -> void:
 func _process(delta: float) -> void:
 	_age += delta
 	if not hit:
-		if is_instance_valid(target) and target.is_inside_tree():
-			global_position = target.global_position
-		elif _age > lead:  # 그사이 쓰러짐: 꽂히지 않고 흩어진다
+		if _since > 0.0 or not _alive() or _age > lead + 0.4:  # 그사이 쓰러졌거나 slam이 오지 않았다: 꽂히지 않고 조용히 흩어진다
 			_scatter(delta)
 			return
+		global_position = target.global_position  # 움직이면 따라간다
 		_fly()
-		if _age > lead + 0.4:  # slam이 오지 않았다
-			_scatter(delta)
 		return
 	_since += delta
 	if _since >= AFTER:
@@ -190,6 +187,10 @@ func land() -> void:
 	_burst.visible = true
 	_burst.position = CHEST
 	_set_on(_burst, "power", size / 180.0)
+
+
+func _alive() -> bool:
+	return is_instance_valid(target) and target.is_inside_tree() and target.health != null and target.health.is_alive()
 
 
 func _scatter(delta: float) -> void:

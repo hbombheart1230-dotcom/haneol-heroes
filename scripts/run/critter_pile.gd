@@ -5,7 +5,7 @@ extends RefCounted
 ## 쌓임이 문턱(pile_need) 아래면 매화는 지금 그대로. 매화를 안 쓰면 지금보다 세지면 안 되므로 붙은 벌레의 물기는 focus_bite_k로 약하다.
 ## 판정·값 = BranchRuleEgg (자료), 그림 = 아래 세 자리 (비어 있으면 매화 꽃잎 터짐을 크게). 그림 쪽이 채움:
 ##   on_stack.call(en: Enemy, n: int)                        쌓임 수가 바뀔 때 (몸에 쌓인 벌레, 문턱이면 은은히 빛남: n >= need)
-##   on_launch.call(ctx, en: Enemy, n: int, from: Array)     날아오르는 순간 (from = 쌓인 벌레 자리들)
+##   on_launch.call(ctx, en: Enemy, n: int, from: Array, secs: float)  날아오르는 순간 (from = 쌓인 벌레 자리들, secs초 뒤 on_slam)
 ##   on_slam.call(ctx, en: Enemy, n: int, damage: int)       큰 나비가 내리꽂히는 순간 (크기 = n)
 ##   on_boost.call(en: Enemy, secs: float)                   터진 뒤 secs초 동안 그 적에 붙는 벌레가 제 물기로 문다 (한눈에: 적 몸이 달아오름)
 
@@ -125,7 +125,7 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 		from.append(pile[i].global_position)
 		pile[i].queue_free()
 	if on_launch.is_valid():
-		on_launch.call(ctx, en, n, from)
+		on_launch.call(ctx, en, n, from, r.slam_delay)
 	var land := func() -> void:  # 큰 나비가 내리꽂는 순간 (날아오른 slam_delay 뒤). 그사이 적이 쓰러졌으면 피해도 on_slam도 없다.
 		if not is_instance_valid(en) or not en.health.is_alive():
 			return
