@@ -130,3 +130,19 @@ func test_three_bosses_cut_differently() -> void:
 	assert_float(axe.draw).is_greater(scythe.draw * 1.4)
 	assert_float(scythe.blunt + scythe.crack + axe.crack).is_equal(0.0)
 	assert_object((load("res://data/vfx/element/limanju_ice.tres") as BossElementSet).own_cut).is_same(blade)
+
+
+## 당랑거철 네 번 (30): 풀 덩어리 대신 벤 자국, 앞 셋은 다음 예고(0.8초) 전에 다 마르고, 쪽이 안 정해진 부채라 번갈아 스친다.
+func test_mantis_beat_claws_are_cuts() -> void:
+	var el: BossElementSet = load("res://data/vfx/element/jungnim_leaves.tres")
+	var a := (load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData).boss_feel.big_beat.attack.follow_up
+	for i in 4:
+		assert_int(a.kind).is_equal(EnemyAttackData.Kind.CONE)
+		assert_int(a.sweep_side).is_equal(0)
+		var c := el.cut_for(BossElementFx.move_id(a), a)
+		assert_object(c).is_not_null()
+		assert_bool(c.alternate).is_true()
+		if a.follow_up:
+			assert_float(c.life()).is_less(a.follow_gap + a.follow_up.windup)
+		a = a.follow_up
+	assert_object(a).is_null()

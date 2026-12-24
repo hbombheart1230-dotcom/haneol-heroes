@@ -323,3 +323,12 @@ func test_mud_lines_survive_the_next_leap() -> void:
 	assert_bool(under.visible).is_true()
 	EnemyLeap.of(e)._restore()
 	EnemyLeap.live = 0
+
+
+## 오이당은 예고 때 초록 끈을 안 긋는다 (30) — 이끼를 빌리는 정예·중장은 그대로.
+func test_oidang_windup_is_quiet() -> void:
+	assert_bool(_fx("oidang").element.quiet_windup).is_true()
+	assert_object(_fx("oidang").element.gather).is_not_null()
+	for boss in ["jungnim", "mukpo"]:
+		assert_bool(_fx(boss).element.quiet_windup).is_false()
+	assert_bool(BossElementFx.gather(null, _fx("oidang"), 0, 1.0)).is_true()  # 획 없이 바로 끝

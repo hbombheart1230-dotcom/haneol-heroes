@@ -141,6 +141,7 @@ script = ExtResource("1_set")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.66, 0.84, 0.34, 1)
 element = &"moss"
+quiet_windup = true
 pull = SubResource("Tongue")
 slam = SubResource("Spread")
 gather = SubResource("Gather")
