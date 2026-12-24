@@ -203,3 +203,22 @@ func test_only_the_throwing_heroes() -> void:
 	_tap(_win(e.global_position))
 	assert_object(aa.keep.picked).is_null()
 	assert_object(_aim()).is_same(near)
+
+
+## 손가락 기록에 고른 순간이 한 줄 (tools/perf/tap_pick_count.py가 우연을 센다), 튕김 의심 찾기는 그 줄에 흔들리지 않는다.
+func test_picks_are_written_to_the_touch_log() -> void:
+	await _open()
+	_foe(Vector2(0, -110))
+	var e := _foe(Vector2(120, -260))
+	var l: TouchLog = auto_free(TouchLog.new())
+	tc.touch_log = l
+	_tap(_win(p.global_position + Vector2(-60, 330)))
+	_tap(_win(e.global_position))
+	tc.touch_log = null
+	var picks := l.rows.filter(func(r: Array) -> bool: return r[2] == "p")
+	assert_int(picks.size()).is_equal(1)
+	assert_str(picks[0][6]).is_equal("새적")
+	assert_str(picks[0][7]).is_equal(String(e.data.id))
+	assert_float(picks[0][8]).is_greater(AimKeepData.get_default().tap_move_px)
+	assert_array(l.rows[0]).has_size(picks[0].size())
+	assert_array(TouchLogScan.find(l.rows)).is_equal(TouchLogScan.find(l.rows.filter(func(r: Array) -> bool: return r[2] != "p")))
