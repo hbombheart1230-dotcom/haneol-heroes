@@ -19,6 +19,7 @@ func _go(from_deg: float, by_deg: float, dist: float, a: PilsalLassoAnswer) -> v
 func _answer() -> PilsalLassoAnswer:
 	var a := PilsalLassoAnswer.new()
 	a.rule = _d()
+	a.need = deg_to_rad(240.0)
 	a.latched = true
 	return a
 
@@ -63,7 +64,7 @@ func test_room_to_circle_everywhere() -> void:
 			areas.append(z.walk_area)
 	assert_int(areas.size()).is_greater_equal(3)
 	var d := _d()
-	var need := ceili(d.wrap_deg / 360.0 * PilsalLassoAnswer.AROUND)
+	var need := ceili(240.0 / 360.0 * PilsalLassoAnswer.AROUND)  # 가장 많이 도는 난이도
 	var far := 0.0
 	var n := 0
 	for area in areas:
@@ -121,11 +122,15 @@ func test_galohan_uses_the_lasso_not_the_bar() -> void:
 	assert_int(f.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.LASSO)
 	var d := _d()
 	assert_float(d.wrap_room_px).is_greater(d.wrap_min_px)
-	# 가장 느린 영웅이 엄지로 흔들린 250px 둘레를 걸어서만: 걸림 뒤 알아채고 나가는 1초를 빼고도 0.8초 남는다 (12-23)
-	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
-		var h := load("res://data/heroes/%s.tres" % id) as HeroData
-		var walk := deg_to_rad(d.wrap_deg) * 250.0 / h.move_speed
-		assert_float(d.time - d.lasso_at - d.lasso_flight - 1.0 - walk).override_failure_message(id).is_greater(0.8)
+	assert_array(Array(d.wrap_deg_by_mode)).is_equal([200.0, 240.0, 240.0])
+	for mode in 3:  # 걸림 뒤 1초 만에 알아채고, 걷기만으로, 감기는 거리보다 40px 바깥(엄지로 흔들린 길)을
+		for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+			var h := load("res://data/heroes/%s.tres" % id) as HeroData
+			var ring := d.wrap_min_px + 40.0
+			var walk := ((ring - 80.0) + deg_to_rad(d.wrap_deg_at(mode)) * ring) / h.move_speed
+			var left := d.time_for(mode) - d.lasso_at - d.lasso_flight - 1.0 - walk
+			print("[lasso-walk] mode %d %s walk %.2f left %.2f" % [mode, id, walk, left])
+			assert_float(left).override_failure_message("%d %s" % [mode, id]).is_greater([2.5, 1.5, 0.8][mode])
 
 
 ## 달릴 길은 막히지 않은 쪽으로 그어 보인다. 둘 다 트였으면 가던 쪽.
@@ -179,7 +184,7 @@ func test_slack_rope_lies_on_the_ground() -> void:
 
 ## 창 동안 카메라는 둘 사이 가운데 (메인 12-24). 갈로한은 넘어진 자리에 그대로.
 func test_camera_goes_midway_and_he_stays_down() -> void:
-	assert_vector(PilsalMidCam.at(Vector2(100, 0), Vector2(100, -240), 1.0)).is_equal(Vector2(0, -120))
+	assert_vector(PilsalMidCam.at(Vector2(100, 0), Vector2(100, -240), 1.0)).is_equal(Vector2(0, (-240.0 - PilsalMidCam.BOSS_TALL) * 0.5 - PilsalMidCam.LOW))  # 두 몸의 머리까지
 	assert_vector(PilsalMidCam.at(Vector2(100, 0), Vector2(100, -240), 0.0)).is_equal(Vector2.ZERO)
 	assert_float(_d().slump_gap).is_equal(0.0)
 
@@ -196,3 +201,68 @@ func test_groggy_camera_takes_over() -> void:
 	cam.add_child(n)
 	assert_bool(PilsalMidCam.hand_over(cam)).is_true()
 	assert_object(cam.get_node_or_null(PilsalMidCam.NODE)).is_null()
+
+
+## 고리는 두 정강이를 함께 두른다: 어느 쪽을 보고 서도, 벌려 서도, 누워도 (12-24 사용자 "얼라인이 잘 안맞네").
+func test_the_ring_goes_round_both_shins() -> void:
+	var stands := {
+		"앞": [Vector2(-22, 0), Vector2(-18, -50), Vector2(24, 3), Vector2(19, -48)],
+		"옆": [Vector2(-34, -4), Vector2(-14, -52), Vector2(30, 8), Vector2(16, -46)],
+		"뒤": [Vector2(20, 2), Vector2(17, -50), Vector2(-22, -3), Vector2(-18, -50)],
+		"누움": [Vector2(-80, -8), Vector2(-32, -14), Vector2(-78, -30), Vector2(-30, -34)],
+	}
+	for k: String in stands:
+		var s := PackedVector2Array(stands[k])
+		for level in 3:
+			var hull := PackedVector2Array()
+			for i in 24:
+				hull.append(LassoLegs.ring(s, 16.0, TAU * i / 24.0, level))
+			var t := lerpf(LassoLegs.UP.x, LassoLegs.UP.y, level / 2.0)
+			for at: Vector2 in [s[0].lerp(s[1], t), s[2].lerp(s[3], t)]:
+				assert_bool(Geometry2D.is_point_in_polygon(at, hull)).override_failure_message("%s 겹 %d" % [k, level]).is_true()
+
+
+## 앞쪽 반은 몸 앞(보는 쪽, 아래)에 온다.
+func test_the_front_half_is_in_front() -> void:
+	var s := PackedVector2Array([Vector2(-22, 0), Vector2(-18, -50), Vector2(24, 0), Vector2(19, -50)])
+	assert_float(LassoLegs.ring(s, 16.0, PI * 0.5, 0.0).y).is_greater(LassoLegs.ring(s, 16.0, -PI * 0.5, 0.0).y)
+	assert_float(LassoLegs.ring(s, 16.0, 0.0, 0.0).x).is_greater(LassoLegs.ring(s, 16.0, PI, 0.0).x)
+
+
+## 길은 영웅 발밑에서 시작해 둘레에 닿고, 줄곧 바깥으로 나간다.
+func test_the_path_leads_out_from_the_feet() -> void:
+	for way: float in [1.0, -1.0]:
+		var feet := Vector2(30, 80)
+		assert_vector(LassoPathArt.lead_spot(feet, 175.0, way, 0.0)).is_equal_approx(feet, Vector2.ONE * 0.01)
+		assert_float(LassoPathArt.lead_spot(feet, 175.0, way, 1.0).length()).is_equal_approx(175.0, 0.01)
+		var was := feet.length()
+		for i in range(1, 11):
+			var at := LassoPathArt.lead_spot(feet, 175.0, way, i / 10.0)
+			assert_float(at.length()).is_greater(was)
+			was = at.length()
+
+
+## 안쪽에서 헛돈 각만큼 시작 각이 따라 옮겨 온다: 밧줄·길은 늘 지금 영웅 쪽에서 이어진다.
+func test_the_start_follows_wasted_turns() -> void:
+	var b := auto_free(load("res://scenes/enemy.tscn").instantiate()) as Enemy
+	b.data = load("res://data/enemies/boss_general.tres")
+	add_child(b)
+	b.set_physics_process(false)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	b.target = p
+	var a := _answer()
+	for deg: float in [0.0, 40.0, 80.0]:  # 붙어서 80도 헛돎
+		p.global_position = b.global_position + Vector2.from_angle(deg_to_rad(deg)) * 90.0
+		a.tick(b)
+	assert_float(a.turned).is_equal(0.0)
+	assert_float(rad_to_deg(a.start_angle)).is_equal_approx(80.0, 0.5)
+	for deg: float in [80.0, 100.0, 130.0]:  # 밖에서 50도
+		p.global_position = b.global_position + Vector2.from_angle(deg_to_rad(deg)) * 180.0
+		a.tick(b)
+	assert_float(rad_to_deg(a.start_angle + a.turned)).is_equal_approx(130.0, 0.5)
+	assert_float(rad_to_deg(a.start_angle)).is_equal_approx(80.0, 0.5)

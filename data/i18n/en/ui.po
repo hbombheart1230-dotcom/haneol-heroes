@@ -1457,8 +1457,8 @@ msgstr "Spotted!"
 msgid "손을 떼고 가만히 있어라"
 msgstr "Let go and stay still"
 
-msgid "빙 돌아 다리를 묶어라"
-msgstr "Circle him to bind his legs"
+msgid "밖으로 크게 돌아\n다리를 묶어라"
+msgstr "Run a wide circle\nto bind his legs"
 
 msgid "남은 도장 %d"
 msgstr "Seals left: %d"
