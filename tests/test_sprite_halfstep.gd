@@ -62,8 +62,8 @@ func test_lively_just_before_the_strike() -> void:
 	e.attack.state = EnemyAttack.State.WINDUP
 	e.attack._timer = 5.0
 	assert_bool(EnemySprite.lively(e)).is_false()
-	for level in [0, 1, 2, 3]:  # 난이도마다 번쩍임이 시작되는 때에는 벌써 매 걸음
-		e.difficulty_level = level
+	for level in [0, 1, 2]:  # 고른 난이도마다 번쩍임이 시작되는 때에는 벌써 매 걸음
+		e.difficulty_mode = level
 		e.attack._timer = TellShowData.get_default().flash_time_for(level, Enemy.ai_data().strike_flash_time) + 0.01
 		assert_bool(e.attack.is_flashing(e.attack._timer)).is_true()
 		assert_bool(EnemySprite.lively(e)).is_true()
