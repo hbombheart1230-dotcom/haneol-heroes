@@ -9,9 +9,9 @@
 script = ExtResource("2_h")
 palette = ExtResource("pal")
 life = 0.4
-peak = 0.8
+peak = 1.05
 fill = 0.45
-peak_time = 0.12
+peak_time = 0.15
 jets = false
 shade = false
 

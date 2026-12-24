@@ -11,6 +11,7 @@ const SPARK := preload("res://shaders/jar_spark.gdshader")
 const META := &"powder_jar"
 const OVER := 7  ## 몸 위 (심지와 같은 층)
 const LAID := 0.42  ## 조각이 눕고 나면 몸 아래로
+const POP := 0.025  ## 맞는 틀에 조각이 이미 벌어져 있게 (초)
 const MOUTH := Vector3(0, 0, 1.24)
 const JOINTS := 9
 const STEP := 1.0 / 60.0
@@ -254,7 +255,7 @@ func _show() -> void:
 	var m := _jar.material as ShaderMaterial
 	m.set_shader_parameter("rot", _rot)
 	m.set_shader_parameter("up", _up)
-	m.set_shader_parameter("broke", broke)
+	m.set_shader_parameter("broke", broke + POP if broke >= 0.0 else broke)
 	if broke < 0.0:
 		m.set_shader_parameter("glow", smoothstep(0.55, 1.0, _r) * (0.8 + 0.2 * sin(_clock * 43.0)))
 		_cord.queue_redraw()

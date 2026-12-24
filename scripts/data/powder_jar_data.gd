@@ -17,9 +17,9 @@ extends Resource
 @export_group("불과 연기")
 @export var fire_life: float = 0.5
 @export var smoke_life: float = 0.95
-@export_range(0.0, 1.0) var smoke_thick: float = 0.8
-@export var smoke_dark: Color = Color(0.13, 0.12, 0.12)
-@export var smoke_light: Color = Color(0.44, 0.42, 0.41)
+@export_range(0.0, 1.0) var smoke_thick: float = 0.72
+@export var smoke_dark: Color = Color(0.19, 0.18, 0.18)
+@export var smoke_light: Color = Color(0.49, 0.47, 0.46)
 
 
 func life() -> float:
