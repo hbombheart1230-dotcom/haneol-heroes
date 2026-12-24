@@ -192,6 +192,29 @@ func test_hunt_on_an_unreadable_stage_goes_back_to_the_list() -> void:
 	_assert_list(await _main(ids))
 	assert_bool(FoeHunt.on()).is_false()
 	assert_str(String(SideMode.active)).is_empty()
+	assert_dict(SideRecords.best(SideMode.HUNT, &"yi_sun_sin", 0)).is_empty()  # 첫 칸: 이긴 칸이 없다
+
+
+## 사냥 도중 다음 칸을 못 읽어도 그때까지 이긴 칸은 기록에 남고 (저장까지), 더 좋은 옛 기록은 덮지 않는다.
+func test_hunt_keeps_the_rungs_already_won() -> void:
+	var probe: Node = auto_free((load(MAIN) as PackedScene).instantiate())
+	var ids: Array = probe.stages.map(func(st: StageTheme) -> StringName: return st.id)
+	for won in [4, 2]:
+		assert_bool(FoeHunt.setup(State.hero("yi_sun_sin"), probe.heroes, ids, 7)).is_true()
+		SideMode.active = SideMode.HUNT
+		FoeHunt.stage_index = won - 1
+		FoeHunt.advance({"elapsed": 100.0 + won})  # 못 읽는 칸이라 나머지는 입힐 일이 없다
+		GameSettings.save_settings()
+		var m := await _main(ids)
+		_assert_list(m)
+		m.queue_free()
+		await get_tree().process_frame
+		var best := SideRecords.best(SideMode.HUNT, &"yi_sun_sin", 0)
+		assert_int(int(best.get("n", 0))).is_equal(4)
+		assert_float(float(best.get("t", 0.0))).is_equal_approx(104.0, 0.01)
+	GameSettings.run_records = {}
+	GameSettings.load_settings()
+	assert_int(int(SideRecords.best(SideMode.HUNT, &"yi_sun_sin", 0).get("n", 0))).is_equal(4)
 
 
 func _assert_list(m: Node) -> void:
