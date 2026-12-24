@@ -13,6 +13,7 @@ uniform vec4 deep : source_color = vec4(1.0, 0.74, 0.12, 1.0);
 uniform vec4 hot : source_color = vec4(1.0, 0.98, 0.86, 1.0);
 uniform vec4 ink : source_color = vec4(0.05, 0.035, 0.025, 1.0);
 uniform float rise_px = 78.0;  // 솟는 높이
+uniform float line_px = 0.0;  // 0보다 크면 반 굵기를 px로 (길이 1 그물을 길이만큼 늘려 놓는 길 금, 벽력돌파)
 uniform vec2 half_px = vec2(0.034, 0.088);  // 반경에 대한 반 굵기 (작은 · 큰)
 
 // 거꾸로 된 끝(a > b)도 되는 smoothstep: 엔진 것은 그때 값을 약속하지 않는다 (폰마다 다를 수 있음).
@@ -38,6 +39,10 @@ void vertex() {
 	float open = min(age / mix(0.04, 0.07, big), 1.0);
 	body = mix(half_px.x, half_px.y, big) * COLOR.b * (0.4 + 0.6 * open);
 	ext = body * 3.2 + mix(0.02, 0.05, big) * COLOR.b;
+	if (line_px > 0.0) {
+		body = line_px * mix(0.5, 1.0, big) * COLOR.b * (0.4 + 0.6 * open) / max(length(MODEL_MATRIX[0].xy), 0.001);
+		ext = body * 3.4;
+	}
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
 	if (inst.z > 1.5) {
 		n = vec2(0.0);
