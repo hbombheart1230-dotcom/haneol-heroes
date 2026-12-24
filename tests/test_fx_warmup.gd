@@ -223,7 +223,7 @@ func test_flow_shaders_are_warmed_only_where_used() -> void:
 	assert_array(soda).contains([FlowRibbonFx.SHADER, FlowFlames.SHADER, FlowPieceFx.SHADER])  # 쓸기와 불길 바닥
 	assert_array(soda).contains([FlowBurstFx.SHADER])  # 착지 흙먼지 (12-24)
 	assert_array(FxWarmup.collect([load("res://data/vfx/flow/soda_floor.tres"), load("res://data/vfx/flow/soda_jar.tres")])["flow"]).contains([FlowFlames.SHADER, FlowBurstFx.SHADER])
-	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).contains_exactly([FlowFlames.SHADER])  # 필살에 맞은 영웅을 휩싸는 것만 (모든 대장)
+	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).contains_exactly_in_any_order([FlowFlames.SHADER, BossHitFx.JET, BladeCutFx.SHADER])  # 필살에 맞은 영웅을 휩싸는 것만 (모든 대장)
 	assert_array(FxWarmup.collect([load("res://data/vfx/flow/galdahap_axe_mix.tres")])["flow"]).contains([FlowRibbonFx.SHADER, FlowPieceFx.SHADER])
 	var layer := FxWarmupLayer.new()
 	soda = soda.filter(func(s: Shader) -> bool: return s != BossHitFx.JET)  # 맞는 순간 부품은 그물째 데운다 (BossHitFx.warm)
