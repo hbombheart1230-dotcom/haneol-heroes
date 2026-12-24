@@ -134,14 +134,15 @@ func test_the_body_presses_three_times_holds_and_springs() -> void:
 ## 배 (29): 예고 동안 눌린 만큼 불룩해지고, 치는 순간이 가장 크고, 끝나면 제 크기. 틈 없이 이어진다.
 func test_the_belly_swells_then_thrusts_and_goes_back() -> void:
 	var d := BossDebuffData.new()
-	assert_float(BossFlingView.belly(0.0, 1.2, -1.0, d)).is_equal_approx(0.0, 0.01)
-	assert_float(BossFlingView.belly(1.0, 1.2, -1.0, d)).is_equal_approx(d.belly.x, 0.01)
-	assert_float(BossFlingView.belly(1.0, 1.2, 0.0, d)).is_equal_approx(d.belly.x, 0.01)
-	assert_float(BossFlingView.belly(1.0, 1.2, 0.08, d)).is_equal_approx(d.belly.y, 0.01)
-	assert_float(BossFlingView.belly(1.0, 1.2, d.spring_time, d)).is_equal_approx(0.0, 0.01)
-	var was := d.belly.x
+	assert_float(BossFlingView.belly(0.0, 1.2, 1.2, -1.0, d)).is_equal_approx(0.0, 0.01)
+	assert_float(BossFlingView.belly(1.0, 1.2, BossFlingView.THRUST, -1.0, d)).is_equal_approx(d.belly.x, 0.02)
+	assert_float(BossFlingView.belly(1.0, 1.2, 0.0, -1.0, d)).is_equal_approx(d.belly.y, 0.01)  # 맞는 틀에 이미 닿아 있다
+	assert_float(BossFlingView.thrust(0.0)).is_equal_approx(BossFlingView.back(0.0), 0.01)
+	assert_float(BossFlingView.belly(1.0, 1.2, INF, 0.0, d)).is_equal_approx(d.belly.y, 0.01)
+	assert_float(BossFlingView.belly(1.0, 1.2, INF, d.spring_time, d)).is_equal_approx(0.0, 0.01)
+	var was := d.belly.y
 	for i in 60:
-		var v := BossFlingView.belly(1.0, 1.2, i / 60.0, d)
+		var v := BossFlingView.belly(1.0, 1.2, INF, i / 60.0, d)
 		assert_float(absf(v - was)).is_less(0.25)
 		was = v
 

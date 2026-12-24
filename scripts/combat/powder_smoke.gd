@@ -95,6 +95,7 @@ func settle(area: PackedVector2Array) -> void:
 	super(area)
 	if data.burst and is_instance_valid(boss):
 		_from = muzzle(boss, data)
+		clear = want_clear()  # 넓은 데서 좁아지지 않는다: 터진 연기가 스치고 지나가며 열린다
 	if material == null:
 		return
 	material = data.palette.material(SMOKE)

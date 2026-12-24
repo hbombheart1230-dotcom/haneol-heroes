@@ -8,10 +8,9 @@
 script = ExtResource("1_b")
 palette = ExtResource("pal")
 flash = 0.09
-burn_from = 0.03
-burn_time = 0.2
-smoke_from = 0.02
-smoke_time = 0.5
+burn_from = 0.0
+burn_time = 0.09
+smoke_a = 0.0
 shade_a = 0.0
 shards = 0
 sparks = 7

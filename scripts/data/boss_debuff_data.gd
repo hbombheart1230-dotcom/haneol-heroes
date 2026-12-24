@@ -125,9 +125,9 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var press_shape: Vector2 = Vector2(0.2, 0.3)
 @export var spring_shape: Vector2 = Vector2(0.1, 0.17)
 @export var bump_px: float = 74.0
-## 배가 영웅에게 닿을 때까지 들이받는 가장 먼 거리(px) · 몸 반지름의 몇 배 앞에서 닿나 · 배 부푼 정도 (꽉 눌렸을 때, 치는 순간) · 닿은 곳 김이 남는 초.
-@export var bump_max: float = 250.0
-@export var belly_reach: float = 0.75
+## 배가 영웅에게 닿을 때까지 들이받는 가장 먼 거리(px) · 배 가운데 높이 (몸 그림 가운데 높이의 몫) · 배 부푼 정도 (꽉 눌렸을 때, 치는 순간) · 닿은 곳 김이 남는 초.
+@export var bump_max: float = 330.0
+@export var belly_high: float = 0.8
 @export var belly: Vector2 = Vector2(0.6, 1.0)
 @export var steam_time: float = 0.42
 @export var spring_time: float = 0.8
@@ -162,8 +162,8 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var dash_clear_time: float = 0.9
 ## 화약 터짐: 이 그림이 대장에게서 겨눈 쪽 burst_px 앞에 burst_r 크기로 터지고, 연기가 거기서 화면 끝까지 퍼진다 (없으면 화면 가장자리부터).
 @export var burst: FlowBurstData
-@export var burst_px: float = 120.0
-@export var burst_r: float = 170.0
+@export var burst_px: float = 80.0
+@export var burst_r: float = 150.0
 ## 연기를 그리는 해상도 몫 (1 = 온 해상도, 0.5 = 반: 작은 화면에 그려 늘린다, 폰에서 무거울 때).
 @export_range(0.25, 1.0) var smoke_res: float = 1.0
 

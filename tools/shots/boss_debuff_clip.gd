@@ -95,6 +95,8 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 	p.cc_guard = CcGuard.new()
 	if hand == "mute":  # 글을 가리고 가만히 (12-24 읽히는지 판): 벗어나는 법 한마디를 안 띄운다
 		e.set_meta(BossDebuff.TIMES, 99)
+	for sk in EnemySprite3D.rig_of(e).find_children("*", "Skeleton3D", true, false) if EnemySprite3D.rig_of(e) else []:
+		print("DCLIP 척추 뼈 Hips·Spine02·Spine01·Spine = ", [&"Hips", &"Spine02", &"Spine01", &"Spine"].map(func(b: StringName) -> int: return (sk as Skeleton3D).find_bone(b)))
 	var began := -1
 	for f in 1500:
 		if main.call("is_choosing"):
