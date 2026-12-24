@@ -45,8 +45,6 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		layer.flow = found["flow"]
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
 		parent.add_child(layer)
-		for h: BossHitData in found["hits"]:
-			BossHitFx.warm(layer, h)
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	last_counts = "%s textures %d vfx %d sheets %d words %d" % [hero.id if hero else &"-", found["textures"].size(),
 		found["vfx"].size(), found["sheets"].size(), found["words"].size()]
@@ -94,7 +92,7 @@ static func lazy_paths() -> PackedStringArray:
 ## 자원 그래프를 따라가며 모은다: textures (Texture2D), vfx (SkillVfxData), sheets ([시트, 칸 수(Vector2i), 장 수]),
 ## words (기술 이름 — 컷인 글씨), flow (그림 없이 그리는 효과의 셰이더 — 이 판 대장이 쓰는 것만, 12-23). 순수 계산 (그리기·만들기 없음).
 static func collect(start: Array) -> Dictionary:
-	var found := {"textures": [], "vfx": [], "sheets": [], "words": PackedStringArray(), "flow": [], "hits": []}
+	var found := {"textures": [], "vfx": [], "sheets": [], "words": PackedStringArray(), "flow": []}
 	var seen := {}
 	for r in start:
 		_walk(r, found, seen, 0)
@@ -127,8 +125,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		return
 	if r is SkillVfxData:
 		found["vfx"].append(r)
-	if r is BossHitData:  # 대장 기술이 맞는 순간 (30): 그물째 BossHitFx.warm이 데운다
-		found["hits"].append(r)
+	if r is BossHitData and not found["flow"].has(BossHitFx.JET):  # 맞는 순간 (30): 표시만 — 그물째 BossHitFx.warm이 데운다
+		found["flow"].append(BossHitFx.JET)
 	var sh := flow_shader(r)
 	if sh and not found["flow"].has(sh):
 		found["flow"].append(sh)

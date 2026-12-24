@@ -77,9 +77,15 @@ static func play(data: BossHitData, at: Vector2, radius: float, inner: float = 0
 	return n
 
 
-## 판 시작 예열 (FxWarmupLayer): 거의 안 보이게 한 번.
-static func warm(parent: Node, data: BossHitData) -> void:
-	var n := make(data)
+## 판 시작 예열 (FxWarmupLayer): 모든 겹을 켠 자료 하나로 거의 안 보이게 한 번 — 셰이더와 그물은 자료가 달라도 같다.
+static func warm(parent: Node) -> void:
+	var all := BossHitData.new()
+	all.palette = FlowPaletteData.new()
+	all.crown = true
+	all.chips = true
+	all.crack = 1.0
+	all.waves = 1
+	var n := make(all)
 	n.modulate = Color(0.01, 0.01, 0.01, 0.01)
 	parent.add_child(n)
 	n.hit(Vector2.ZERO, 40.0, 0.0)

@@ -79,7 +79,11 @@ func test_waves_start_at_the_safe_edge() -> void:
 
 
 func test_warmup_collects_hits() -> void:
-	assert_int(FxWarmup.collect([_fx("oidang")])["hits"].size()).is_equal(3)
+	assert_int(FxWarmup.collect([_fx("oidang")])["flow"].count(BossHitFx.JET)).is_equal(1)
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	BossHitFx.warm(host)
+	assert_int((host.get_child(0) as BossHitFx).layers().size()).is_equal(6)
 
 
 func test_no_global_random() -> void:

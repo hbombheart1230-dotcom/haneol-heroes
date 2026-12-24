@@ -19,5 +19,5 @@ crack_life = 0.45
 chips = true
 chip_long = 3.2
 jets = true
-chip_size = 0.19
 thick = 0.17
+chip_size = 0.13

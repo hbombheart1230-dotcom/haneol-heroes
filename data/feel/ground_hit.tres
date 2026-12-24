@@ -24,6 +24,7 @@ piece_shade = Color(0.36, 0.23, 0.13, 1)
 [sub_resource type="Resource" id="K_earth"]
 script = ExtResource("2_k")
 heavy = ExtResource("h_earth")
+heavy_only = true
 piece_art = ExtResource("t_dot")
 pieces = Vector2i(4, 5)
 piece_size = Vector2(13, 22)

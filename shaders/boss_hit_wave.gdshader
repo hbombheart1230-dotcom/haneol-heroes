@@ -47,7 +47,7 @@ void fragment() {
 	float hair = texture(noise_tex, vec2(around * 0.18 + seed, side * 0.55 + seed)).r;
 	float gap = texture(noise_tex, vec2(turn * 2.0 + seed * 3.0, seed)).r;  // 크게 끊기는 자리
 	float edge = 1.0 - abs(side);
-	float cut = edge - max(hair - 0.44, 0.0) * (0.8 + 2.4 * k) - max(n - 0.4, 0.0) * 1.6 * k - max(gap - 0.52 + k * 0.25, 0.0) * 3.0;
+	float cut = edge - max(hair - 0.44, 0.0) * (0.8 + 2.4 * k) - max(n - 0.4, 0.0) * 1.6 * k - max(gap - 0.68 + k * 0.3, 0.0) * 3.0;
 	float cover = sm(0.0, fwidth(edge) + 0.06, cut);
 	float front = side * 0.5 + 0.5;  // 바깥이 밝은 마루
 	vec3 c = mix(deep.rgb, body.rgb, sm(0.1, 0.5, front + (hair - 0.5) * 0.5));
