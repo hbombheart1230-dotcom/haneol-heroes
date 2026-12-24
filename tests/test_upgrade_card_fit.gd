@@ -128,23 +128,40 @@ func test_melee_and_ranged_interval_lines() -> void:
 			assert_float(String(l["to"]).to_float()).is_less(String(l["from"]).to_float())  # 간격이 짧아진다 = 빨라진다
 
 
-## 영어: 모든 영웅의 모든 패(처음·큰 변형) 설명이 잘리지 않고 허용 줄 수(4)에 다 들어가며, 글 자리는 한국어와 같은 검사를 통과한다.
+const EN_SCREENS := [Vector2(720, 1680), Vector2(720, 1280), Vector2(1229, 1280)]  # 커버 · 폰 · 안쪽
+
+
+## 영어: 모든 영웅·모든 패(처음·큰 변형)·모든 단계에서 패가 실제로 그리는 설명 줄과 미리 보기 줄이 잘리지 않는다.
+## 그리는 줄 수(UpgradeCardLayout.rows)를 줄 수 제한 없이 나눈 줄 수와 맞대어 본다 (번역한 뒤 나눔: 그리기와 같은 순서).
 func test_english_descriptions_are_never_cut() -> void:
 	Loc.apply(Loc.EN)
 	var cut := PackedStringArray()
 	var bad := PackedStringArray()
 	for h in HEROES:
 		var b := _build(h)
-		for pool in [b.hero.upgrade_pool.upgrades, b.hero.major_pool.upgrades]:
-			for u: UpgradeDef in pool:
-				var c := _cards(b, SCREENS[0])
-				var pick: Array[UpgradeDef] = [u, u, u]
-				c.open(pick, pool == b.hero.major_pool.upgrades, {})
-				if c.values_of(u).is_empty():
-					var full := UpgradeCards.wrap_lines(UiStyle.BODY_FONT, u.description.replace("\n", " "), c.desc_px, c.card_rect(0).size.x - 24.0, 99)
-					if full.size() > UpgradeCardLayout.desc_lines():
-						cut.append("%s %s (%d줄) %s" % [h, u.id, full.size(), Loc.t(u.description)])
-				bad.append_array(_problems(c, "en %s %s" % [h, u.id]))
+		var lists: Array = [[b.hero.upgrade_pool.upgrades, false], [b.hero.major_pool.upgrades, true]]
+		for entry in lists:
+			for u: UpgradeDef in entry[0]:
+				for have in maxi(u.max_stacks, 1):
+					for vp in EN_SCREENS:
+						var c := _cards(b, vp)
+						var pick: Array[UpgradeDef] = [u, u, u]
+						c.open(pick, entry[1], {u.id: have} if have > 0 else {})
+						var w := c.card_rect(0).size.x
+						var drawn := UpgradeCardLayout.rows(c, u, c.card_rect(0))
+						var n_desc := drawn.filter(func(it: Dictionary) -> bool: return it["role"] == UpgradeCardLayout.Role.DESC).size()
+						var tag := "%s %s 단계%d %s" % [h, u.id, have, vp]
+						if c.values_of(u).is_empty():
+							var full := UpgradeCards.wrap_lines(UiStyle.BODY_FONT, Loc.t(u.description).replace("\n", " "), c.desc_px, w - 24.0, 99)
+							if full.size() > n_desc:
+								cut.append("%s 설명 %d줄 중 %d줄: %s" % [tag, full.size(), n_desc, Loc.t(u.description).replace("\n", " ")])
+						var n_hint := drawn.filter(func(it: Dictionary) -> bool: return it["role"] == UpgradeCardLayout.Role.HINT).size()
+						var want := 0
+						for hint in c.hints_of(u):
+							want += UpgradeCards.wrap_lines(UiStyle.BODY_FONT, hint, c.value_label_px, w - 20.0, 99).size()
+						if want > n_hint:
+							cut.append("%s 미리 보기 %d줄 중 %d줄" % [tag, want, n_hint])
+						bad.append_array(_problems(c, "en " + tag))
 	Loc.apply(Loc.KO)
-	assert_array(Array(cut)).override_failure_message("영어 설명이 잘림:\n" + "\n".join(cut)).is_empty()
+	assert_array(Array(cut)).override_failure_message("영어 글이 잘림:\n" + "\n".join(cut)).is_empty()
 	assert_array(Array(bad)).is_empty()
