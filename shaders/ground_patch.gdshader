@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// 바닥 장판 (PatchFloor, 27): 점액·독진흙·연못·물웅덩이·흙·얼음·연기를 값만 바꿔 그린다. UV = 가운데에서의 px. 네모 하나, 그리기 한 번.
+// 바닥 장판 (PatchFloor, 27): 점액·독진흙·연못·물웅덩이·흙·얼음·연기를 값만 바꿔 그린다. 꼭짓점 = 가운데에서의 px. 네모 하나, 그리기 한 번.
 // 모양: 붓이 번진 들쭉날쭉한 가장자리(안쪽으로만 — 끝 = 판정 끝) → 볼록한 턱의 빛 → 안의 결과 흐름 → 방울·거품·파문·개구리밥.
 uniform vec4 deep_col : source_color = vec4(0.12, 0.2, 0.08, 1.0);
 uniform vec4 body_col : source_color = vec4(0.3, 0.45, 0.18, 1.0);
@@ -26,6 +26,12 @@ uniform float grow = 1.0;
 uniform float dry = 0.0;
 uniform vec2 foot = vec2(0.0);
 uniform float step_age = 9.0;
+
+varying vec2 pos;  // UV는 반정밀이라 높이의 기울기에 빗금이 생긴다 → 꼭짓점 자리 그대로
+
+void vertex() {
+	pos = VERTEX;
+}
 
 float hash1(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -68,8 +74,14 @@ float inside(vec2 p) {
 }
 
 void fragment() {
-	vec2 p = UV;
+	vec2 p = pos;
 	float e = inside(p);
+	float ang = atan(p.y, p.x);
+	vec2 rim_dir = vec2(cos(ang), sin(ang));
+	// 마른 붓털: 가장자리 몇 px가 가는 결로 갈라져 번진다 (안쪽으로만)
+	float hair = vn(rim_dir * 34.0 + seed * 50.0) * 0.6 + vn(rim_dir * 71.0 + length(p) * 0.03) * 0.4;
+	float feather = 3.0 + 9.0 * vn(rim_dir * 3.0 + seed * 70.0);
+	e -= hair * feather;
 	if (e < -1.5) {
 		discard;
 	}
@@ -126,11 +138,11 @@ void fragment() {
 	float lit = dot(nrm, sun);
 	float spec = pow(max(dot(reflect(-sun, nrm), vec3(0.0, 0.0, 1.0)), 0.0), sharp) * gloss;
 
-	float tone = clamp(0.5 + (g1 - 0.5) * 1.5 * grain + (lit - 0.6) * 0.9, 0.0, 1.0);
+	float tone = clamp(0.5 + (g1 - 0.5) * 1.5 * grain + (lit - 0.6) * 0.65, 0.0, 1.0);
 	vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.1, 0.5, tone));
 	c = mix(c, light_col.rgb, smoothstep(0.52, 0.95, tone));
 	c = mix(c, light_col.rgb, dome * 0.35 + pop * 0.8);
-	float a = mix(cover * 0.8, cover, smoothstep(0.2, 0.7, g1)) * smoothstep(-1.0, 2.0, e);
+	float a = cover * mix(0.92, 1.0, g1) * smoothstep(-1.0, 2.0, e);
 	a = mix(a, min(a * 1.2, 1.0), 1.0 - lip);
 	// 개구리밥: 둥근 잎에 쐐기 하나, 물결에 살짝 떠다닌다
 	if (weeds > 0.0) {
