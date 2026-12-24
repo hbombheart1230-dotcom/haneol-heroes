@@ -55,6 +55,11 @@ func _run() -> void:
 		walker.global_position = o + Vector2(320.0 - fmod(t, 4.0) * 160.0, 260)
 		if f == int(8.5 * FPS):
 			boss = _foe(sp, "waegun_commander", p.global_position + Vector2(60, -360))
+		for q: Array in [[front, Vector2(20, -170)], [side, Vector2(190, -90)], [elite, Vector2(-140, -330)]]:
+			(q[0] as Enemy).global_position = o + q[1]
+		if boss:
+			boss.global_position = o + Vector2(110, -380)
+		p.global_position = o  # 자리를 붙들어 겨눔만 보이게
 		var to_screen := root.get_canvas_transform()
 		if t < 3.0 or (t >= 8.5 and t < 9.6):
 			spot = to_screen * (o + Vector2(10, 260))
@@ -65,9 +70,8 @@ func _run() -> void:
 		elif f == int(9.6 * FPS):
 			spot = to_screen * (boss.global_position + Vector2(0, -60))
 		var k := f % 11
-		if k == 0:
+		if k == 0:  # 느린 촬영 기계에서 실제 시각으로 '꾹'이 되지 않게 누름·뗌을 한 틀에
 			_touch(spot, true)
-		elif k == 4:
 			_touch(spot, false)
 		finger.at = spot
 		finger.down = k < 4
