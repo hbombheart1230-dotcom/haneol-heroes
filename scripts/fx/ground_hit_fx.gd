@@ -34,6 +34,7 @@ var _life := PackedFloat32Array()
 var _color := PackedColorArray()
 var _g := PackedFloat32Array()
 var _bounce := PackedFloat32Array()
+var _under := PackedColorArray()  # 조각 아랫면 색 (알파 0 = 없음)
 var _aux := PackedFloat32Array()  # 한 번: 들썩 px (눕힘) 또는 -1 (세움)
 
 
@@ -56,6 +57,7 @@ func _init(data: GroundHitData = null) -> void:
 	_g.resize(_n)
 	_bounce.resize(_n)
 	_aux.resize(_n)
+	_under.resize(_n)
 	_t.fill(-1.0)
 
 
@@ -102,7 +104,7 @@ func hit(kind_id: StringName, at: Vector2, reach: float, big: bool = false) -> v
 	var sq := TelegraphStyleData.default().circle_squash
 	if k.piece_art:
 		for i in (k.pieces.y if big else k.pieces.x):
-			var ang := VfxRng.f() * TAU
+			var ang := VfxRng.f() * (PI if k.down_only else TAU)  # 0~PI = 화면 아래쪽
 			var dir := Vector2(cos(ang), sin(ang) * sq)
 			var s := VfxRng.range_f(k.piece_size.x, k.piece_size.y) * sz
 			var c := k.piece_light.lerp(k.piece_shade, VfxRng.f()) * light
@@ -114,6 +116,7 @@ func hit(kind_id: StringName, at: Vector2, reach: float, big: bool = false) -> v
 			_spin[j] = VfxRng.range_f(-1.0, 1.0) * k.spin
 			_g[j] = k.gravity
 			_bounce[j] = k.bounce
+			_under[j] = k.piece_under * Color(light, 1.0)
 	if k.dust_art:
 		for i in (k.dust.y if big else k.dust.x):
 			var ang := VfxRng.f() * TAU
@@ -155,6 +158,7 @@ func _put(tex: Texture2D, mode: int, pos: Vector2, size: Vector2, c: Color, life
 	_g[i] = 0.0
 	_bounce[i] = 0.0
 	_aux[i] = 0.0
+	_under[i] = Color(0, 0, 0, 0)
 	return i
 
 
@@ -221,6 +225,8 @@ func _draw() -> void:
 				p.y -= s.x * 0.5
 			else:
 				p.y -= _aux[i] * arc
+		if _under[i].a > 0.0:  # 아랫면: 같은 조각을 조금 아래에 짙게
+			_batches[_tex[i]].stamp(inv * Transform2D(_rot[i], p + Vector2(0.0, s.y * 0.22)), Rect2(-s * 0.5, s), Color(_under[i], _under[i].a * c.a))
 		_batches[_tex[i]].stamp(inv * Transform2D(_rot[i], p), Rect2(-s * 0.5, s), c)
 	for j in _batches.size():
 		_batches[j].flush(self, _texs[j])

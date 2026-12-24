@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/ground_hit_kind.gd" id="2_k"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="t_line"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="t_dot"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="t_splat"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="t_wash"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_bolt.png" id="t_bolt"]
 
 [sub_resource type="Resource" id="K_wood"]
@@ -15,27 +15,24 @@ piece_size = Vector2(14, 30)
 piece_ratio = 0.24
 piece_light = Color(0.86, 0.68, 0.44, 1)
 piece_shade = Color(0.36, 0.23, 0.13, 1)
-once_art = ExtResource("t_line")
-once_size = Vector2(0.75, 0.06)
-once_time = 0.1
-once_color = Color(0.22, 0.14, 0.08, 0.5)
-once_lift = 5.0
 
 [sub_resource type="Resource" id="K_earth"]
 script = ExtResource("2_k")
 piece_art = ExtResource("t_dot")
-pieces = Vector2i(6, 7)
-piece_size = Vector2(15, 28)
-piece_ratio = 0.8
-piece_light = Color(0.5, 0.37, 0.24, 1)
-piece_shade = Color(0.2, 0.13, 0.08, 1)
-out_speed = Vector2(70, 190)
-up_speed = Vector2(240, 380)
-dust_art = ExtResource("t_splat")
-dust = Vector2i(5, 7)
-dust_size = Vector2(56, 96)
-dust_speed = 170.0
-dust_color = Color(0.93, 0.85, 0.7, 0.7)
+pieces = Vector2i(4, 5)
+piece_size = Vector2(13, 22)
+piece_ratio = 0.7
+piece_light = Color(0.86, 0.72, 0.5, 1)
+piece_shade = Color(0.74, 0.58, 0.38, 1)
+piece_under = Color(0.46, 0.33, 0.2, 1)
+out_speed = Vector2(70, 180)
+up_speed = Vector2(240, 360)
+spin = 7.0
+dust_art = ExtResource("t_wash")
+dust = Vector2i(3, 4)
+dust_size = Vector2(70, 110)
+dust_speed = 120.0
+dust_color = Color(0.9, 0.8, 0.62, 0.34)
 
 [sub_resource type="Resource" id="K_ice"]
 script = ExtResource("2_k")
@@ -69,17 +66,15 @@ once_upright = true
 [sub_resource type="Resource" id="K_paper"]
 script = ExtResource("2_k")
 piece_art = ExtResource("t_dot")
-pieces = Vector2i(6, 9)
-piece_size = Vector2(10, 22)
+pieces = Vector2i(3, 5)
+piece_size = Vector2(8, 16)
 piece_ratio = 0.85
 piece_light = Color(0.2, 0.18, 0.2, 1)
 piece_shade = Color(0.05, 0.05, 0.06, 1)
-out_speed = Vector2(70, 200)
+out_speed = Vector2(90, 220)
+up_speed = Vector2(60, 140)
 bounce = 0.2
-dust_art = ExtResource("t_splat")
-dust = Vector2i(2, 3)
-dust_size = Vector2(22, 38)
-dust_color = Color(0.08, 0.07, 0.09, 0.55)
+down_only = true
 
 [resource]
 script = ExtResource("1_d")

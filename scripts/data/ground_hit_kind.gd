@@ -22,6 +22,10 @@ extends Resource
 @export_group("먼지 (낮게 퍼짐)")
 @export var dust_art: Texture2D
 @export var dust: Vector2i = Vector2i(0, 0)
+## 조각 아랫면 색 (알파 0 = 없음): 같은 조각을 조금 아래에 이 색으로 한 번 더 — 윗면 밝고 아랫면 짙은 덩이 (흙).
+@export var piece_under: Color = Color(0, 0, 0, 0)
+## 조각이 화면 아래쪽 (바닥 쪽) 으로만 튄다 — 맞은 이의 몸 위로 안 올라가게 (종이 먹 방울).
+@export var down_only: bool = false
 @export var dust_size: Vector2 = Vector2(26, 44)
 @export var dust_speed: float = 170.0
 @export var dust_color: Color = Color(0.78, 0.7, 0.58, 0.5)

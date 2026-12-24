@@ -16,7 +16,8 @@ func test_every_kind_throws_six_to_ten_pieces_and_clears_in_time() -> void:
 	for id: StringName in d.kinds:
 		var k := d.kind(id)
 		assert_object(k.piece_art).override_failure_message(id).is_not_null()
-		assert_int(k.pieces.x).override_failure_message(id).is_greater_equal(6)
+		# 12-24 메인: 흙은 각진 덩이 4~5, 종이 먹 방울은 반 (3~5) — 나머지는 여섯에서 열
+		assert_int(k.pieces.x).override_failure_message(id).is_greater_equal(3 if id in [&"earth", &"paper"] else 6)
 		assert_int(k.pieces.y).override_failure_message(id).is_less_equal(10)
 		assert_float(k.once_time).override_failure_message(id).is_less_equal(d.life)
 		var fx := _fx()
@@ -62,6 +63,15 @@ func test_zone_floor_overrides_the_stage_floor() -> void:
 	assert_str(String(GroundHitFx.floor_kind())).is_equal("wood")
 	GroundHitFx.zone_kind = &""
 	GroundHitFx.stage = null
+
+
+func test_paper_drops_stay_on_the_floor_side() -> void:
+	var fx := _fx()
+	var at := Vector2(200, 200)
+	fx.hit(&"paper", at, 60.0, true)
+	for i in fx._n:
+		if fx._t[i] >= 0.0 and fx._mode[i] == 0:
+			assert_float(fx._vel[i].y).is_greater_equal(0.0)  # 화면 아래쪽으로만 (치마 위에 먹점이 안 앉게)
 
 
 func after_test() -> void:
