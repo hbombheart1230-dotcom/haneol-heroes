@@ -19,7 +19,8 @@ uniform vec4 hot : source_color = vec4(1.0);
 uniform vec4 core : source_color = vec4(0.97, 0.98, 1.0, 1.0);
 uniform vec4 body : source_color = vec4(0.86, 0.92, 0.96, 1.0);
 uniform vec4 deep : source_color = vec4(0.6, 0.74, 0.85, 1.0);
-uniform vec4 ink : source_color = vec4(0.05, 0.13, 0.22, 1.0);
+
+const vec3 DARK = vec3(0.03, 0.06, 0.1);  // 줄·쇠의 먹 테와 파인 골 (눈 팔레트의 먹은 옅어 묻힌다)
 
 varying vec2 px;
 varying vec2 spot;
@@ -65,7 +66,7 @@ void fragment() {
 			float on = step(px.x, hook_x) * smoothstep(end - 1.0, end + 10.0, px.x) * (1.0 - smoothstep(life * 0.7, life, age));
 			for (int i = 0; i < 2; i++) {
 				float y = px.y - (i == 0 ? -11.0 : 12.0) - 3.0 * sin(px.x * 0.05 + float(i) * 2.0 + seed * 6.0);
-				o = over(o, ink.rgb, (1.0 - smoothstep(2.6, 4.6, abs(y))) * on * 0.75);
+				o = over(o, DARK, (1.0 - smoothstep(2.6, 4.6, abs(y))) * on * 0.75);
 				o = over(o, core.rgb, (1.0 - smoothstep(1.2, 3.2, abs(y - 5.0))) * on * smoothstep(0.4, 0.5, nz(vec2(px.x / 190.0, float(i) * 0.4 + seed))));
 			}
 		}
@@ -87,14 +88,14 @@ void fragment() {
 		float kx = hook_x + 34.0 - go * (caught > 0.5 ? drag_px : hook_x - 40.0);
 		float keep = 1.0 - smoothstep(run + 0.14, run + 0.3, age);
 		float line = step(px.x, kx - 13.0) * keep;
-		o = over(o, ink.rgb, (1.0 - smoothstep(5.0, 6.2, abs(px.y))) * line);
+		o = over(o, DARK, (1.0 - smoothstep(5.0, 6.2, abs(px.y))) * line);
 		o = over(o, rope.rgb * (0.62 + 0.38 * step(0.0, sin(px.x * 0.55 + px.y * 0.9))), (1.0 - smoothstep(3.4, 4.4, abs(px.y))) * line);
 		vec2 q = vec2(px.x - kx + 5.0, px.y - 12.0);
 		float r = length(q);
 		float turn = atan(q.y, q.x);
 		float arc = step(-1.75, turn) * keep;
 		float thick = 6.6 * clamp((3.3 - turn) / 3.2, 0.12, 1.0);  // 끝으로 갈수록 뾰족
-		o = over(o, ink.rgb, (1.0 - smoothstep(thick + 1.6, thick + 2.8, abs(r - 17.0))) * arc);
+		o = over(o, DARK, (1.0 - smoothstep(thick + 1.6, thick + 2.8, abs(r - 17.0))) * arc);
 		o = over(o, iron.rgb, (1.0 - smoothstep(thick - 1.0, thick, abs(r - 17.0))) * arc);
 		o = over(o, hot.rgb, (1.0 - smoothstep(0.8, 1.8, abs(r - 19.0))) * arc * step(turn, 0.8));
 		COLOR = o;

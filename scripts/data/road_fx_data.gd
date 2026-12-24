@@ -22,7 +22,7 @@ const SHADERS: Array[Shader] = [preload("res://shaders/road_crack.gdshader"), pr
 @export var flakes: int = 0
 ## 줄·쇠의 색.
 @export var rope: Color = Color(0.62, 0.53, 0.4)
-@export var iron: Color = Color(0.55, 0.62, 0.7)
+@export var iron: Color = Color(0.34, 0.38, 0.45)
 
 
 func shader() -> Shader:
