@@ -280,8 +280,16 @@ func _leave() -> void:
 	_leaving = true
 	if is_instance_valid(body):
 		_ink(body.global_position)
-		body.queue_free()
+		_put_away()
 	queue_free()
+
+
+## 몸은 감춘 채 ally_linger초 더 둔다: 남은 풀벌레·도는 글자가 그 영웅의 것으로 끝까지 친다
+## (바로 지우면 남은 것이 닿을 때마다 오류로 피해가 0이었다, 12-24). 움직임·기술·부딪힘은 모두 끈다.
+func _put_away() -> void:
+	body.visible = false
+	body.process_mode = Node.PROCESS_MODE_DISABLED
+	body.get_tree().create_timer(data.ally_linger, false).timeout.connect(body.queue_free)
 
 
 ## 내달려 물러가는 중: 공격 없이 미끄러지며 흐려진다.
@@ -301,7 +309,7 @@ func _ink_then_free() -> void:
 	_leaving = true
 	if is_instance_valid(body):
 		_ink(body.global_position)
-		body.queue_free()
+		_put_away()
 	queue_free()
 
 
