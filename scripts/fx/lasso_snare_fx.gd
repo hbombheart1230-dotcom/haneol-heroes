@@ -33,6 +33,9 @@ var caught := false  # 이번에 정말 묶었다
 var stood := Vector2.ZERO  # 묶인 순간 영웅의 발 (원의 가운데가 아닐 수 있다)
 var floor_y := 0.0  # 고리 밑 땅의 높이 (그림자)
 var radius := 100.0
+var rough := 0.5  # 고리 꼴의 세기 (돌 땐 반, 누우면 온전히, 조이면 0)
+var kin := 0.0  # 던질 때마다 다른 꼴
+var mark_knot := 0.0  # 누웠을 때의 매듭 쪽 (자국의 꼴)
 var _flown := 0.0  # 날아간 몫
 var _hold_max := 1.0  # 묶는 시간 + 조금: 영웅의 시계가 멈춰 있어도 줄이 끝없이 남지 않게
 var _low := false  # 날아가던 고리가 땅에 가까워졌다
@@ -63,6 +66,7 @@ static func stand(e: Enemy) -> LassoSnareFx:
 	e.get_parent().add_child(v)
 	e.get_parent().move_child(v, 0)  # 바닥 층은 몸보다 먼저
 	v.global_position = Vector2.ZERO
+	v.kin = VfxRng.f() * TAU
 	v._see(e)
 	v.loop = d.loop_from
 	v.tip = v._above(e)
@@ -102,6 +106,9 @@ func _close(p: Player) -> void:
 	tip = land
 	floor_y = land.y
 	loop = Vector2(radius, radius)
+	rough = 1.0
+	turn = 0.0
+	mark_knot = knot_angle()
 	_hero = weakref(p) if p else null
 	for i in 12:  # 고리에 쓸려 안으로 몰리는 흙먼지
 		var a := TAU * (i + VfxRng.range_f(-0.3, 0.3)) / 12.0
@@ -120,8 +127,12 @@ func held() -> Player:
 
 ## 줄이 붙은 매듭: 고리에서 손 쪽 (돌릴 땐 고리와 함께 돈다).
 func knot() -> Vector2:
-	var a := lerp_angle(_ang, (_from - tip).angle(), _flown) if phase <= Phase.FLY else (_from - tip).angle()
-	return tip + (Vector2.from_angle(a) * loop).rotated(turn)
+	var a := knot_angle()
+	return tip + (Vector2.from_angle(a) * loop * LassoSnarePaint.bend(a, 0.0, rough, kin)).rotated(turn)
+
+
+func knot_angle() -> float:
+	return lerp_angle(_ang, (_from - tip).angle(), _flown) if phase <= Phase.FLY else (_from - tip).angle()
 
 
 func _process(delta: float) -> void:
@@ -139,6 +150,7 @@ func _process(delta: float) -> void:
 			var k := clampf(_t / maxf(data.cinch, 0.01), 0.0, 1.0)
 			var p := held()
 			var pull := pow(k, 2.4)
+			rough = 1.0 - pull
 			floor_y = lerpf(land.y, p.global_position.y if p else land.y, pull)
 			tip = land.lerp(_legs.waist(p) if p else land, pull)
 			loop = Vector2(radius, radius).lerp(data.held if p else data.held * 0.7, pull)
@@ -199,6 +211,7 @@ func _wind(e: Enemy, delta: float) -> void:
 	loop = _aim_loop.lerp(Vector2(radius, radius), u * u * (3.0 - 2.0 * u))  # 풀리며 벌어진다
 	turn = lerpf(turn, 0.0, u)
 	_flown = u
+	rough = lerpf(0.5, 1.0, u)
 	_low = u > 0.7
 	floor_y = lerpf(_foot.y, land.y, u)
 

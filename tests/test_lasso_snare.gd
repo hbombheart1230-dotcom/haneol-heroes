@@ -188,6 +188,29 @@ func test_the_rope_never_stays_on_the_wrong_hero() -> void:
 	assert_int(w.phase).is_equal(LassoSnareFx.Phase.DROP)
 
 
+## 누운 고리는 자로 그린 원이 아니지만 맞는 넓이를 그대로 말한다: 어디서나 판정 반지름의 90~105%, 평균은 97~101%, 가장 넓은 곳과 좁은 곳이 6% 넘게 다르다.
+func test_the_noose_is_uneven_but_tells_the_true_width() -> void:
+	for s in 40:
+		var kin := TAU * s / 40.0
+		for knot_at: float in [0.0, 1.7, -2.6]:
+			var lo := INF
+			var hi := 0.0
+			var sum := 0.0
+			var pts := LassoSnarePaint.ring(Vector2(30, 40), Vector2(130, 130), 0.0, 0.0, TAU, 0.0, 0.0, knot_at, 1.0, kin)
+			for i in pts.size() - 1:
+				var r := pts[i].distance_to(Vector2(30, 40)) / 130.0
+				lo = minf(lo, r)
+				hi = maxf(hi, r)
+				sum += r
+			assert_float(lo).is_greater_equal(0.9)
+			assert_float(hi).is_less_equal(1.05)
+			assert_float(sum / (pts.size() - 1)).is_between(0.97, 1.01)
+			assert_float(hi - lo).is_greater(0.06)
+			assert_vector(pts[0]).is_equal_approx(pts[-1], Vector2(0.1, 0.1))  # 이음매가 없다
+	var c := LassoSnarePaint.coarse(0.0, TAU, 33, 1.0, 1.0, 2.0)
+	assert_float(c[0].x).is_equal_approx(c[32].x, 0.001)
+
+
 ## 늦게 치기면 그만큼 더 돌리다 던진다.
 func test_a_late_strike_keeps_spinning() -> void:
 	var e := _boss()
