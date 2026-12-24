@@ -52,6 +52,7 @@ static func hit(e: Enemy) -> bool:
 func snap() -> void:
 	_snap = _t
 	_trap.snap_burst(Vector2.DOWN, true)
+	TrapFrost.bite(self, r)
 
 
 func _ready() -> void:

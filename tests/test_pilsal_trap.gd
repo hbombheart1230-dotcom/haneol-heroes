@@ -246,3 +246,15 @@ func test_snap_glints_once() -> void:
 	assert_float(TrapSnapFx.glint(0.0)).is_equal(1.0)
 	assert_float(TrapSnapFx.glint(0.06)).is_between(0.2, 0.6)
 	assert_float(TrapSnapFx.glint(TrapSnapFx.GLINT)).is_equal(0.0)
+
+
+## 문 순간의 얼음 (30): 경첩에서 먼저 자라 꼭대기에서 만나고, 자리는 다물린 턱 위 (꼭대기가 경첩보다 높다). 다물리기 전엔 없다.
+func test_frost_climbs_the_jaw_from_both_hinges() -> void:
+	assert_float(TrapFrost.on_jaw(0.0, 70.0).x).is_equal_approx(-70.0, 0.1)
+	assert_float(TrapFrost.on_jaw(1.0, 70.0).x).is_equal_approx(70.0, 0.1)
+	assert_float(TrapFrost.on_jaw(0.5, 70.0).y).is_less(-30.0)
+	assert_float(TrapFrost.grown(0.0, 0.03)).is_greater(0.0)
+	assert_float(TrapFrost.grown(0.5, 0.03)).is_equal(0.0)
+	for u: float in [0.0, 0.25, 0.5, 1.0]:
+		assert_float(TrapFrost.grown(u, TrapFrost.RUN + TrapFrost.GROW)).is_equal_approx(1.0, 0.001)
+	assert_float(TrapFrost.RUN + TrapFrost.GROW).is_less(TrapSnapFx.HOLD * 0.5)  # 다 자란 모습을 볼 틈이 있다
