@@ -4,6 +4,7 @@
 ; 모양·색·크기 그대로, 나타나는 방식만 붓 결로 — 호는 한 끝 → 다른 끝, 올가미는 둘레를 따라, 발굽 고리는 안 → 밖. 그 위에 흙먼지 획을 더함 (keep_art).
 ; 흙 획 = 와키 바람 획을 흙빛(먹 → 회갈 → 황토 → 흰 먼지)으로 다시 칠한 사본, 흙먼지 = 바람 가루 사본. 금빛·번개·갈라진 금 없음 (광개토 뇌진격 지진과 가름).
 ; 판정·박자·수치·예고 모양 그대로.
+[ext_resource type="Resource" path="res://data/vfx/flow/galohan_axe.tres" id="sweep_flow"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/ride_c.png" id="t_band"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
@@ -234,6 +235,7 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+sweep_flow = ExtResource("sweep_flow")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.68, 0.42, 0.27, 1)
 element = &"earth"

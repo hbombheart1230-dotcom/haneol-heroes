@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FlowRibbonData" format=3]
+
+; 갈로한 말 위 도끼 (29): 앞에서 옆구리로 곧게 빠지는 흙빛 한 획. 비스듬한 띠(band_tilt_deg)를 따라 긋는다 (FlowLineFx).
+[ext_resource type="Script" path="res://scripts/data/flow_ribbon_data.gd" id="1_f"]
+[ext_resource type="Resource" path="res://data/vfx/flow/galohan_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_f")
+palette = ExtResource("pal")
+hold = 0.05
+dry = 0.65
+thick = 0.86
+cover = 0.3
+glow_k = 1.0
+uneven = 0.5
