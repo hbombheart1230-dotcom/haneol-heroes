@@ -35,6 +35,9 @@ extends SkillDef
 @export var max_rings: int = 0
 ## 켜면 우두머리·중간 우두머리는 글자에 맞아도 멈칫·경직 없이 피해만 (사용자 2026-12-06 "몰아 패고 경직시키고").
 @export var boss_soft: bool = false
+@export_group("붓 글자 줄 (28)")
+## 있으면 글자 줄을 붓 그물로 그린다 (SjBand): 크기·겹·빠르기는 이 자료 그대로, 써지는 법과 박자만. 비면 예전 그림.
+@export var letters: SjLetterData
 @export_group("큰 변형 · 두 겹 고리")
 ## 0보다 크면 이 반경으로 바깥 고리가 하나 더 (반대로 돈다).
 @export var outer_radius: float = 0.0
@@ -152,6 +155,7 @@ func _ring(ctx: SkillContext, r: float, turn: float, at: Vector2, follow: Node2D
 	o.glyph_scale = glyph_scale
 	o.write_sfx = write_sfx if turn > 0.0 else &""  # 바깥 고리는 소리 없이 (두 번 울리지 않게)
 	o.write_pitch_step = write_pitch_step
+	o.band_look = letters
 	o.glyph_radius = glyph_hit_radius
 	o.boss_soft = boss_soft
 	o.stroke_write = stroke_write
@@ -204,8 +208,15 @@ func echo_rings(ctx: SkillContext, inner: OrbitGlyphs, at: Vector2, follow: Node
 		o.bloom_rest = bloom_rest
 		o.bloom_chase = -bloom_chase if k % 2 == 0 else bloom_chase
 		o.bloom_boost = bloom_boost
-		o.set("_age", -echo_delay * (k + 1))  # 가운데 고리 뒤에 차례로 써진다
+		var late := echo_delay * (k + 1) * (letters.band_quick if letters else 1.0)
+		o.set("_age", -late)  # 가운데 고리 뒤에 차례로 써진다
 		ctx.add_to_world(o, at)
+		o.band_look = letters
+		o.hit_interval = hit_interval
+		o.row = k + 1
+		o.rows = n + 1
+		o.row_late = late
+		inner.rows = n + 1
 		inner.echoes.append(o)
 	return n
 

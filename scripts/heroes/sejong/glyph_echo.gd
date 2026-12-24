@@ -2,9 +2,10 @@ class_name GlyphEcho
 extends Node2D
 ## 정음진 큰 변형 '되울림' (패 v4, 12-24): 글자에 맞은 자리에 조금 뒤 같은 글자의 획이 한 번 더 그어져 다시 친다. 졸병은 세종 반대쪽으로 밀린다.
 ## 예전 갈래 규칙(BranchRuleEcho)의 박자·자리 규칙 그대로: 한 자리에 하나, 같은 적은 enemy_gap초마다, 기다리는 것은 max_pending개까지.
-## 새 그림 없음: 글자는 정음진과 같은 붓 획(GlyphInk)·같은 크기, 닿는 끝도 도는 글자와 같다 (따로 그리던 호 셋은 뺐다).
+## 새 그림 없음: 글자는 정음진과 같은 붓 획(SjBand)·같은 크기, 닿는 끝도 도는 글자와 같다 (따로 그리던 호 셋은 뺐다).
 
-const LIFE := 0.45  # 획이 써지고 옅어지는 시간(초)
+const LIFE := 0.45  # 획이 써지고 마르는 시간(초)
+const SLOTS := 12
 
 var ctx: SkillContext
 var skill: JeongeumSkill
@@ -12,7 +13,10 @@ var pending: Array[Dictionary] = []  # {at, pos}
 ## 친 수 (시험·기록).
 var hits := 0
 var _gate := {}  # 적 → 마지막으로 되울린 때
-var _shown: Array[Dictionary] = []  # {core, under, age}
+var _band: SjBand
+var _slot := 0
+var _age := 0.0
+var _last := -INF  # 마지막으로 쓴 때
 var _left := 0  # 아직 안 친 되울림
 var _over := false  # 고리가 끝남: 남은 것만 울리고 지운다
 
@@ -51,8 +55,10 @@ func close() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_draw_letters(delta)
-	if _over and _left <= 0 and _shown.is_empty():
+	_age += delta
+	if _band:
+		(_band.material as ShaderMaterial).set_shader_parameter("age", _age)
+	if _over and _left <= 0 and _age - _last > LIFE:
 		queue_free()
 
 
@@ -74,24 +80,18 @@ func _strike(at: Vector2, ch: String) -> void:
 		if not big and en.health.is_alive() and en.launch and not en.launch.active():
 			var way := en.global_position - ctx.player.global_position
 			ComboSteps.launch(en, way.normalized() if way.length_squared() > 0.01 else Vector2.UP, skill.echo_push)
-	var d := skill.stroke_write
-	if d and d.dot_tex:
-		var px := OrbitGlyphs.GLYPH_PX * skill.glyph_scale
-		_shown.append({"under": GlyphInk.make(self, ch, px, d, GlyphInk.Kind.UNDER), "core": GlyphInk.make(self, ch, px, d, GlyphInk.Kind.CORE),
-			"at": at, "age": 0.0})
+	_write(ch, at)
 
 
-func _draw_letters(delta: float) -> void:
-	var d := skill.stroke_write
-	for s in _shown.duplicate():
-		s["age"] = float(s["age"]) + delta
-		var k := float(s["age"]) / LIFE
-		if k >= 1.0:
-			(s["under"] as Node).queue_free()
-			(s["core"] as Node).queue_free()
-			_shown.erase(s)
-			continue
-		var w := clampf(k / 0.3, 0.0, 1.0)
-		var a := 1.0 - clampf((k - 0.5) / 0.5, 0.0, 1.0)
-		(s["under"] as GlyphInk).show_at(s["at"], w, Color(d.ink, d.ink.a * a))
-		(s["core"] as GlyphInk).show_at(s["at"], w, Color(skill.glyph_color, a))
+## 정음진과 같은 붓 획으로 그 글자를 한 번 더 (SjBand, 칸을 돌려 쓴다 — 되울림이 몇이든 그리기 한 번).
+func _write(ch: String, at: Vector2) -> void:
+	if skill.letters == null:
+		return
+	if _band == null:
+		_band = SjBand.make(self, skill.letters, "ㄱ".repeat(SLOTS), OrbitGlyphs.GLYPH_PX * skill.glyph_scale, 0.0, LIFE * 0.3, 1.0)
+		(_band.material as ShaderMaterial).set_shader_parameter("life", LIFE)
+		for i in SLOTS:
+			_band.multimesh.set_instance_transform_2d(i, Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO))
+	_band.put(_slot, ch, at, _age)
+	_slot = (_slot + 1) % SLOTS
+	_last = _age

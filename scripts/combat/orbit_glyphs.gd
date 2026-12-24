@@ -59,6 +59,13 @@ var bloom_flash: float = 0.25
 var bloom_chase: float = 6.0
 var bloom_boost: float = 0.6
 var _bloom: GlyphBloom
+## 작은 글자 줄을 붓 그물로 (세종 28, SjBand). 비면 예전 그림 (GlyphInk·GlyphBloom).
+var band_look: SjLetterData
+## 작은 글자 줄: 몇 번째 줄인가 / 줄 수 (박자마다 한 줄씩 진해진다), 가운데 줄보다 늦게 태어난 초.
+var row := 0
+var rows := 1
+var row_late := 0.0
+var _band: SjBand
 
 ## 글자 띠 (사용자 12-18 "글자 크기 확 줄이고 띠를 늘려줘"): 판정 점 수 (0 = 글자 수). 그림 글자를 촘촘히 늘려도 판정은 예전 자리·수 그대로.
 var hit_count: int = 0
@@ -102,6 +109,26 @@ func _note_echo(en: Enemy, i: int) -> void:
 		echo.note(en, glyphs[i % glyphs.length()])
 
 
+## 작은 글자 줄을 붓 그물로 그리나 (SjBand): 자리·크기·빠르기는 이 고리의 것 그대로.
+func band_on() -> bool:
+	return band_look != null
+
+
+func _show_band() -> void:
+	var n := glyphs.length()
+	if n == 0:
+		return
+	if _band == null:
+		_band = SjBand.make(self, band_look, glyphs, GLYPH_PX * glyph_scale, glyph_stagger * band_look.band_quick, glyph_write * 0.6, glyph_color.a)
+	var pts := PackedVector2Array()
+	var rot := PackedFloat32Array()
+	for i in n:
+		pts.append(_glyph_at(i, n))
+		if tangent:
+			rot.append(_glyph_angle(i, n) + PI * 0.5)
+	_band.show_at(pts, rot, _age, SjBand.since(_age + row_late, hit_interval, row, rows), duration - _age)
+
+
 func age() -> float:
 	return _age
 
@@ -123,7 +150,7 @@ func _ready() -> void:
 	if over_z >= 0:
 		z_as_relative = false
 		z_index = over_z
-	if bloom.a > 0.0:  # 글자 조각(GlyphInk)보다 먼저 붙여 그 밑에
+	if bloom.a > 0.0 and band_look == null:  # 글자 조각(GlyphInk)보다 먼저 붙여 그 밑에
 		_bloom = GlyphBloom.new()
 		_bloom.color = bloom
 		_bloom.size_px = GLYPH_PX * glyph_scale * bloom_k
@@ -165,6 +192,9 @@ func _physics_process(delta: float) -> void:
 					_note_echo(core, _last_hit.size())
 	if _age >= duration:
 		end_now()
+	if band_on():
+		_show_band()
+		return
 	if _strokes_on():
 		_draw_strokes(glyphs.length(), clampf((duration - _age) / 0.4, 0.0, 1.0))
 	_show_bloom()
@@ -207,6 +237,8 @@ func _write_sounds() -> int:
 
 
 func _draw() -> void:
+	if band_on():
+		return
 	var fade := clampf((duration - _age) / 0.4, 0.0, 1.0)
 	var grow := 1.0 - pow(1.0 - clampf(_age / maxf(draw_in, 0.01), 0.0, 1.0), 3.0)
 	if art:  # 고리 그림: 감겨 들며 펼쳐진다
