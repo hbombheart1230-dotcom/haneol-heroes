@@ -212,8 +212,7 @@ func _check_rhythm(r: Dictionary, label: String, stall: float, bd: EnemyData) ->
 	var w: Array = r["struck"]
 	for i in range(1, w.size()):
 		var prev: EnemyAttackData = w[i - 1]
-		if prev.follow_up != w[i]:
-			assert_int(int((w[i] as EnemyAttackData).kind)).override_failure_message("%s same attack twice: %s(%s) → %s(%s) at %d" % [label, prev.move_name, prev.resource_scene_unique_id, (w[i] as EnemyAttackData).move_name, (w[i] as EnemyAttackData).resource_scene_unique_id, i]).is_not_equal(int(prev.kind))
+		assert_bool(FightRhythm.same_attack(prev, w[i])).override_failure_message("%s same attack twice: %s(%s) → %s(%s) at %d" % [label, prev.move_name, prev.resource_scene_unique_id, (w[i] as EnemyAttackData).move_name, (w[i] as EnemyAttackData).resource_scene_unique_id, i]).is_false()
 	assert_array(FightRhythm.problems(r, label, stall)).is_empty()  # 막힘 (휘청 뺀 간격) · 묶임 (맨 간격) · 휘청 비율
 	assert_int(minion_peak(r, bd)).override_failure_message("%s minions %d > cap %d" % [label, minion_peak(r, bd), minion_cap(bd)]).is_less_equal(minion_cap(bd))
 

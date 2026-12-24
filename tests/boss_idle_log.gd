@@ -3,10 +3,12 @@ extends RefCounted
 ## 대장이 공격 없이 있는 틈을 까닭과 함께 적는다 (12-25, 읽기만): 진짜 판(tools/sim/ap/boss_idle_run.gd)과 시뮬(BossSim)이 같은 자를 쓴다.
 ##  - 틈 = 마지막 타 뒤 다음 예고까지. 5초(SAY)부터 [boss-idle] 한 줄: 길이, 그 가운데 까닭마다 초, 영웅까지 거리, 걸은 거리, 끝에 고른 공격.
 ##  - 까닭은 틱마다 하나 (why): 답 창·외침·무력화·기절·단계 무적은 게임이 일부러 연 때, 나머지는 공격 시작을 막는 첫 문(gate).
-##    '멍함' = 일부러 연 때를 뺀 나머지 (free).
+##    '멍함' = 일부러 연 때를 뺀 나머지 (free). 그 가운데 제자리에 선 시간(still, 초속 STEP_PX 밑)이 사람이 보는 멍함이다 —
+##    멀리 달아난 영웅을 뒤쫓거나 빠졌다 다시 들어오는 것은 걷는 중이다.
 ##  - 같은 공격 연달아 = 이어치기가 아닌데 바로 앞과 같은 공격(이름·데이터) → [boss-same]. 종류만 같고 다른 공격이면 kind로 따로 센다.
 
 const SAY := 5.0
+const STEP_PX := 40.0
 const STAGED := ["답 창", "셈", "외침", "무력화", "기절", "단계 무적", "쓰러짐 창"]
 
 var boss: Enemy
@@ -14,6 +16,7 @@ var label := ""
 var now := 0.0
 var worst := 0.0       ## 가장 긴 틈 (초)
 var worst_free := 0.0  ## 그 가운데 멍함이 가장 긴 것
+var worst_still := 0.0 ## 그 가운데 제자리에 선 것이 가장 긴 것
 var long := 0          ## 멍함이 SAY초를 넘은 수
 var strikes := 0
 var same := 0
@@ -21,11 +24,13 @@ var same_kind := 0
 var lines: PackedStringArray = []
 var _strikes := -1
 var _last: EnemyAttackData
+var _last_at := 0.0
 var _ready := false  # 첫 예고 뒤부터 센다
 var _gap := {}
 var _from := 0.0
 var _far := Vector2(INF, 0.0)
 var _walk := 0.0
+var _still := 0.0
 var _pos := Vector2.ZERO
 
 
@@ -41,7 +46,8 @@ func tick(e: Enemy, p: Player, dt: float) -> void:
 		_pos = e.global_position
 		_clear()
 	var a := e.attack
-	_walk += e.global_position.distance_to(_pos)
+	var moved := e.global_position.distance_to(_pos)
+	_walk += moved
 	_pos = e.global_position
 	if a.strikes != _strikes:
 		_strikes = a.strikes
@@ -54,6 +60,8 @@ func tick(e: Enemy, p: Player, dt: float) -> void:
 		return
 	var w := why(e, p)
 	_gap[w] = float(_gap.get(w, 0.0)) + dt
+	if not w in STAGED and moved < STEP_PX * dt:
+		_still += dt
 	var d := e.global_position.distance_to(p.global_position)
 	_far = Vector2(minf(_far.x, d), maxf(_far.y, d))
 
@@ -63,6 +71,7 @@ func _clear() -> void:
 	_from = now
 	_far = Vector2(INF, 0.0)
 	_walk = 0.0
+	_still = 0.0
 
 
 func _close(a: EnemyAttack) -> void:
@@ -73,13 +82,14 @@ func _close(a: EnemyAttack) -> void:
 		free += 0.0 if k in STAGED else float(_gap[k])
 	worst = maxf(worst, all)
 	worst_free = maxf(worst_free, free)
+	worst_still = maxf(worst_still, _still)
 	if free >= SAY:
 		long += 1
 	if all >= SAY:
 		var parts := PackedStringArray()
 		for k: String in _gap:
 			parts.append("%s %.1f" % [k, _gap[k]])
-		lines.append("[boss-idle] %s %.0f초째: 틈 %.1f초, 멍함 %.1f초 {%s} 거리 %.0f~%.0f, 걸음 %.0f, 광폭 %s, 다음 %s" % [label, _from, all, free,
+		lines.append("[boss-idle] %s %.0f초째: 틈 %.1f초, 멍함 %.1f초 (제자리 %.1f초) {%s} 거리 %.0f~%.0f, 걸음 %.0f, 광폭 %s, 다음 %s" % [label, _from, all, free, _still,
 			", ".join(parts), _far.x, _far.y, _walk, BossFrenzy.on(boss), name_of(a.data)])
 	_clear()
 
@@ -94,7 +104,9 @@ func _struck(d: EnemyAttackData, a: EnemyAttack) -> void:
 			lines.append("[boss-same] %s %.0f초째: %s → %s" % [label, now, name_of(_last), name_of(d)])
 		elif _last.kind == d.kind:
 			same_kind += 1
+			lines.append("[boss-kind] %s %.0f초째 (%.1f초 만에): %s → %s" % [label, now, now - _last_at, name_of(_last), name_of(d)])
 	_last = d
+	_last_at = now
 
 
 static func name_of(d: EnemyAttackData) -> String:
@@ -104,8 +116,8 @@ static func name_of(d: EnemyAttackData) -> String:
 
 
 func total() -> String:
-	return "[boss-idle-sum] %s %.0f초: 타 %d, 가장 긴 틈 %.1f초, 가장 긴 멍함 %.1f초, 멍함 5초 넘음 %d번, 같은 공격 연달아 %d번, 종류만 같음 %d번" % [
-		label, now, strikes, worst, worst_free, long, same, same_kind]
+	return "[boss-idle-sum] %s %.0f초: 타 %d, 가장 긴 틈 %.1f초, 가장 긴 멍함 %.1f초, 가장 긴 제자리 %.1f초, 멍함 5초 넘음 %d번, 같은 공격 연달아 %d번, 종류만 같음 %d번" % [
+		label, now, strikes, worst, worst_free, worst_still, long, same, same_kind]
 
 
 ## 지금 새 예고를 시작하지 못하는 까닭 하나.
@@ -136,6 +148,10 @@ static func gate(e: Enemy, p: Player) -> String:
 		return "쓰러짐 창"
 	if e.is_frozen():
 		return "멈춤"
+	if BossReentry.active(e):
+		return "빠졌다 다시 들어옴"
+	if BossFallBack.active(e):
+		return "물러나 부름"
 	if a.hold_left > 0.0:
 		return "붙잡힘"
 	if a._cooldown > 0.0:
