@@ -22,8 +22,12 @@ func after_test() -> void:
 
 func _open(hero := &"sejong") -> void:
 	GameSettings.settings_path = GameSettings.test_path()
-	for k: String in ["hero_picked", "title_seen", "opening_seen", "intro_seen", "tutorial_done", "stage_picked"]:
-		GameSettings.set(k, true)
+	GameSettings.hero_picked = true
+	GameSettings.title_seen = true
+	GameSettings.opening_seen = true
+	GameSettings.intro_seen = true
+	GameSettings.tutorial_done = true
+	GameSettings.stage_picked = true
 	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
 	GameSettings.stage_id = &"gyeongbokgung_1433"
 	GameSettings.hero_id = hero
