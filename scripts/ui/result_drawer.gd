@@ -157,6 +157,7 @@ static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 				var e := 1.0 - pow(1.0 - k, 3.0)
 				y -= 10.0 * (1.0 - e)
 				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.look_line, mini(30, row_cap), Color(UiStyle.GOLD, e), w, Color(0, 0, 0, 0.7 * e), 4)
-				UiStyle.gold_rule(cv, Vector2(panel.get_center().x, y + 16.0), w * 0.3 * e, e)
+				if not has_title:  # 칭호와 함께면 자리가 좁아 금선이 단추 위에 얹힌다
+					UiStyle.gold_rule(cv, Vector2(panel.get_center().x, y + 16.0), w * 0.3 * e, e)
 			"stage":
 				UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, y), hud.stage.victory_line, mini(26, row_cap), UiStyle.PAPER, w)

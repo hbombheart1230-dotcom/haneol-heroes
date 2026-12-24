@@ -570,7 +570,7 @@ msgstr "Constellation leaves foes Starlit for 3s.\nTrue Sounds deals 1.5x to Sta
 
 #: data/upgrades/synergies/shin_saimdang_inked.tres:mark_label
 msgid "먹"
-msgstr "Inked"
+msgstr "Ink"
 
 #: data/upgrades/synergies/shin_saimdang_inked.tres:bonus_label
 msgid "먹 먹은 적"
@@ -948,4 +948,4 @@ msgid "같은 졸병 0.4초 빨리 다시 밀림"
 msgstr "The same grunt can slide again 0.4s sooner"
 
 msgid "한 방"
-msgstr "One Big Hit"
+msgstr "Burst"
