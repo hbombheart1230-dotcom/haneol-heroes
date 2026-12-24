@@ -4,7 +4,7 @@ extends SceneTree
 ## 결과: <now|amber>_<때>.png (때 = 치기 0.31·0.25·0.12·0.02초 전), hit.png = 가운데 적만 맞은 흰 번쩍.
 
 const TIMES := [0.31, 0.25, 0.12, 0.02]
-const AT := [Vector2(-170, -60), Vector2(20, -190), Vector2(180, -40), Vector2(0, 190)]
+const AT := [Vector2(-170, -40), Vector2(-60, -140), Vector2(170, -60), Vector2(0, 190)]
 
 
 func _initialize() -> void:
@@ -46,16 +46,18 @@ func _run() -> void:
 	foes[1].attack.state = EnemyAttack.State.READY
 	foes[1].reaction.on_hit(5, 40, Vector2.LEFT)
 	foes[1]._flash = Feedback.feel_data().flash_time
-	await _shot(foes, out + "/hit.png")
+	await _shot(foes, out + "/hit.png", false, true)
 	quit()
 
 
-func _shot(foes: Array[Enemy], path: String, old := false) -> void:
+func _shot(foes: Array[Enemy], path: String, old := false, hit := false) -> void:
 	for e in foes:
 		EnemySprite.tick(e, true)
 		EnemySprite.pose(e, 0.0)
 		if old:  # 예전 규칙: 몸 전체 1.6배 밝게
 			e.sprite.modulate = Color(e.data.sprite_tint * Enemy.ai_data().strike_flash, 1.0)
+		if hit and e == foes[1]:  # 맞은 흰 번쩍 (가장 셀 때)
+			e.sprite.modulate = Color(1, 1, 1, EnemySprite.FLASH_BASE + 0.85)
 		e.queue_redraw()
 	await process_frame
 	await process_frame
