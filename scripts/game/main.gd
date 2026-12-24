@@ -123,6 +123,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		BackKey.press(self)  # 맨 위 창부터 닫고, 없으면 설정
+	elif what == NOTIFICATION_APPLICATION_PAUSED and flow:
+		flow.app_paused()
 	elif what == NOTIFICATION_EXIT_TREE:
 		GrowthApply.reset()
 		EnemyLook.clarity = null  # 어두운 전장의 또렷하게 값이 Main 밖(시험)으로 새지 않게
@@ -267,6 +269,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if tutorial_director and tutorial_director.running():
 		tutorial_director.tick(delta)
+		return
+	if get_tree().paused:  # Main은 멈춤 중에도 돈다: 설정·패 고르기 동안 깬 시간·버틴 시간이 늘지 않게
 		return
 	state.tick(delta)
 

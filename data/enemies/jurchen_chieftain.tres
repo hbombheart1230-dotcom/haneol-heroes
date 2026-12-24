@@ -129,7 +129,7 @@ bypass_cap = true
 marks = SubResource("Ju_ring_marks")
 strike_sfx = &"e_bow"
 
-; 12-24 (사용자 "갈다합 쉬움", 세종 1장 = 보통): 부채꼴 두 번 대신 내딛으며 찍는 짧은 띠 → 가로 띠. 앞 타를 피했을 때만 잇고 맞으면 거기서 끝.
+; 12-24 (사용자 갈다합 쉬움, 세종 1장 = 보통): 부채꼴 두 번 대신 내딛으며 찍는 짧은 띠 → 가로 띠. 앞 타를 피했을 때만 잇고 맞으면 거기서 끝.
 ; 1장이라 굳는 때가 이르다: 찍기는 걸어서, 가로 띠는 내닫기 한 번. 끝까지 피하면 큰 빈틈.
 [sub_resource type="Resource" id="Track_chop"]
 script = ExtResource("track")

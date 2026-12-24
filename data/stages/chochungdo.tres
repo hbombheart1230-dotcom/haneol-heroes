@@ -99,6 +99,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource(
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_form")])
+formation_after = PackedInt32Array(20)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_form")])
 smarts_formation_after = PackedInt32Array(14)
