@@ -76,7 +76,7 @@ func test_keys_are_real_moves() -> void:
 		for o: String in OWNERS[id]:
 			text += FileAccess.get_file_as_string("res://data/enemies/%s.tres" % o)
 		for key: Variant in _fx(id).hits:
-			var want := (key as Resource).resource_path if key is Resource else "\"%s\"" % key
+			var want := (key as Resource).resource_path if key is Resource else "\"%s\"" % String(key).trim_suffix("+")  # "+" = 획과 같이 튀는 것
 			assert_str(text).contains(want)
 
 
