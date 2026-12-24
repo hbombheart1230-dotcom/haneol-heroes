@@ -145,7 +145,6 @@ cooldown = 1.6
 momentum_big = true
 bypass_cap = true
 kind = 0
-windup = 0.8
 hero_knock = 2
 track = SubResource("Track_paw_r")
 radius = 130.0
@@ -155,6 +154,7 @@ follow_up = SubResource("Fr_cone_c")
 follow_gap = 0.35
 follow_if_evaded = true
 chain_repeat = true
+windup = 0.75
 
 [sub_resource type="Resource" id="Fr_cone"]
 script = ExtResource("2_attack")

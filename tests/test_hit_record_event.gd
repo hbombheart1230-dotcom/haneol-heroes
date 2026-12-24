@@ -195,6 +195,7 @@ func test_real_run_logs_heal_and_guard() -> void:
 	var p: Player = main.player
 	PlayerGuard.add_bonus(p, 2)
 	await get_tree().process_frame
+	await get_tree().process_frame  # 늘어난 막기를 기록이 본 뒤에 막는다
 	var n0 := log.lines.size()
 	p.health.current = 10
 	p.health.heal(7)

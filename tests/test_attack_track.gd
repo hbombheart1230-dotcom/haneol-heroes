@@ -95,6 +95,7 @@ func test_sideways_band_covers_front_not_back() -> void:
 	assert_bool(a.contains(Vector2(60, 0))).is_true()  # 바로 앞
 	assert_bool(a.contains(Vector2(60, d.width * 0.45))).is_true()
 	assert_bool(a.contains(Vector2(-d.band_back - 5.0, 0))).is_false()  # 등 뒤
+	assert_float(d.width).is_greater(d.length * 2.0)  # 비스듬히 서도 띠로 읽히게
 	assert_bool(a.contains(Vector2(d.length + 5.0, 0))).is_false()
 	var ax := d.long_axis(Vector2.ZERO, Vector2.RIGHT)
 	assert_float((ax[0] as Vector2).distance_to(ax[1])).is_equal_approx(d.width, 0.01)
@@ -146,3 +147,13 @@ func test_combos_end_on_hit_and_open_up_when_dodged() -> void:
 			n += 1
 		assert_int(n).is_equal(3)
 		assert_float(maxf(d.recovery, d.miss_recovery)).is_greater_equal(1.5)
+
+
+## 앞발은 고르기에서 침·뛰기와 다른 종류다 (같은 내려치기 꼴이라 밀리던 것).
+func test_paws_are_their_own_kind_for_the_picker() -> void:
+	var paw := _named(OIDANG, "앞발 후려치기")
+	var spit := _named(OIDANG, "끈끈이 침")
+	assert_int(BossPatternPicker.shape_of(spit)).is_equal(int(spit.kind))
+	assert_bool(BossPatternPicker.repeats(paw, BossPatternPicker.shape_of(spit))).is_false()
+	assert_object(BossPatternPicker.pick([paw, spit], BossPatternPicker.shape_of(spit), 100.0, 0.99)).is_same(paw)
+	assert_bool(BossPatternPicker.repeats(paw, BossPatternPicker.shape_of(paw))).is_true()

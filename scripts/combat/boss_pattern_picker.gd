@@ -9,13 +9,22 @@ extends RefCounted
 ## 정예 바탕이 [내려치기, 뛰어들기]뿐일 때 둘 다 같은 종류로 빠져 같은 공격을 연달아 고르던 것 (1장 한 수, test_mid_boss_fights).
 ## 뛰지 않는 공격은 종류 번호 그대로 (옛 last_kind와 같음), leap은 100·200을 더한다.
 static func shape_of(a: EnemyAttackData) -> int:
-	return int(a.kind) + (100 * (1 + int(a.leap_style)) if a.leap else 0)
+	return kind_of(a) + (100 * (1 + int(a.leap_style)) if a.leap else 0)
+
+
+## 고르기에서 보는 종류. 옆으로 비켜 떨어지는 앞발(AttackTrackData.side_px)은 내려치기라도 제 종류다 — 침·뛰기와 한 종류로 묶여
+## 고르기에서 밀리던 것 (오이당 앞발 판당 1.8 → 1.3번, 12-24). 그 밖은 종류 번호 그대로.
+const PAW := 50
+
+
+static func kind_of(a: EnemyAttackData) -> int:
+	return PAW if a.track and a.track.side_px != 0.0 else int(a.kind)
 
 
 ## a가 바로 전 공격(last_kind = shape_of, -1 = 없음)과 같은 종류인가 — 고르기 밖에서 공격을 바로 넣는 곳(버릇 읽기 등)도
 ## 같은 종류 연속 금지를 지키게 (test_boss_sim 'same attack twice').
 static func repeats(a: EnemyAttackData, last_kind: int) -> bool:
-	return a != null and last_kind >= 0 and int(a.kind) == last_kind % 100
+	return a != null and last_kind >= 0 and kind_of(a) == last_kind % 100
 
 
 ## 다시 쓰기 기다림 (EnemyAttackData.reuse_after): used_at[공격] = 마지막으로 친 때(now와 같은 시계). 다 걸리면 list 그대로.
@@ -46,7 +55,7 @@ static func pick(list: Array, last_kind: int, dist: float, roll: float, used_at:
 	# 같은 종류 먼저 뺀다 (뛰어들기도 내려치기 종류 — 초충도 개구리 땅 파고 덮치기↔내려치기가 번갈아 '같은 공격 두 번',
 	# test_boss_balance_sim 18.1b). 다 같은 종류뿐일 때만 꼴로 뺀다 (정예 바탕 [내려치기, 뛰어들기]는 번갈아).
 	var last_k := last_kind % 100 if last_kind >= 0 else -1
-	var pool: Array = usable.filter(func(a: EnemyAttackData) -> bool: return int(a.kind) != last_k)
+	var pool: Array = usable.filter(func(a: EnemyAttackData) -> bool: return kind_of(a) != last_k)
 	if pool.is_empty():
 		pool = usable.filter(func(a: EnemyAttackData) -> bool: return shape_of(a) != last_kind)
 	if pool.is_empty():
@@ -54,7 +63,7 @@ static func pick(list: Array, last_kind: int, dist: float, roll: float, used_at:
 	if not used_at.is_empty():  # 다시 쓰기 기다림: 기다리는 것만 남으면 거리 조건(min_range) 없이 다른 종류 중 준비된 것 — 그것도 없으면 그대로
 		var ok: Array = pool.filter(func(a: EnemyAttackData) -> bool: return _ready(a, used_at, now))
 		if ok.is_empty():
-			ok = list.filter(func(a: EnemyAttackData) -> bool: return int(a.kind) != last_k and _ready(a, used_at, now))
+			ok = list.filter(func(a: EnemyAttackData) -> bool: return kind_of(a) != last_k and _ready(a, used_at, now))
 		if not ok.is_empty():
 			pool = ok
 	var near: Array = pool.filter(func(a: EnemyAttackData) -> bool: return dist <= a.trigger_range)

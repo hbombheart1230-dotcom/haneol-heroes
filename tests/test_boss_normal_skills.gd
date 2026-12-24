@@ -103,6 +103,11 @@ func test_late_phase_chases_the_dodge() -> void:
 const HIT_TO_HIT := Vector2(1.0, 1.8)
 
 
+## 이어치기까지 실제 틈: 피했을 때만 잇는 수(12-24)는 빗나갔을 때의 경직을 기다린다.
+static func _gap(d: EnemyAttackData) -> float:
+	return maxf(d.miss_recovery if d.follow_if_evaded and d.miss_recovery > 0.0 else d.recovery, d.follow_gap)
+
+
 func test_late_phase_follow_gaps_leave_room_to_dodge() -> void:
 	var s := (load(BossSpeed.PATH) as BossSpeedSet).duplicate() as BossSpeedSet
 	s.pick = load("res://data/combat/boss_speed/normal.tres") as BossSpeedData
@@ -117,8 +122,8 @@ func test_late_phase_follow_gaps_leave_room_to_dodge() -> void:
 			var x: EnemyAttackData = raw_list[i]
 			var g: EnemyAttackData = game_list[i]
 			while x.follow_up:
-				var raw := maxf(x.recovery, x.follow_gap)
-				var gap := maxf(g.recovery, g.follow_gap)
+				var raw := _gap(x)
+				var gap := _gap(g)
 				var hit := gap + g.follow_up.windup
 				var lo := 0.2 if x.kind == EnemyAttackData.Kind.SHOOT else 0.3
 				var msg := "%s %s → %s 실제 틈 %.2f + 예고 %.2f = %.2f초" % [boss, x.resource_scene_unique_id, x.follow_up.resource_scene_unique_id, gap, g.follow_up.windup, hit]
@@ -151,9 +156,9 @@ func test_report_gap_rules_all_bosses() -> void:
 				var x: EnemyAttackData = pair[0][i]
 				var g: EnemyAttackData = pair[1][i]
 				while x and x.follow_up:
-					var raw := maxf(x.recovery, x.follow_gap)
+					var raw := _gap(x)
 					var lo := 0.2 if x.kind == EnemyAttackData.Kind.SHOOT else 0.3
-					var hit := maxf(g.recovery, g.follow_gap) + g.follow_up.windup
+					var hit := _gap(g) + g.follow_up.windup
 					print("[gap-rule-all] %s %s → %s raw_gap=%.3f raw_rule=%s hit_to_hit=%.2f game_rule=%s" % [bd.id, x.resource_scene_unique_id,
 						x.follow_up.resource_scene_unique_id, raw, "ok" if raw >= lo and raw <= 0.7 else "FAIL", hit,
 						"ok" if hit >= HIT_TO_HIT.x and hit <= HIT_TO_HIT.y else "FAIL"])
