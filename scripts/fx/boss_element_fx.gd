@@ -108,7 +108,7 @@ const SWIPE_OUT := 1.32
 const SWIPE_GAP := 0.35
 ## 줄마다 벌어진 각 (안쪽 줄은 원 안에 들게 짧다), 굵기 배, 늦음 (초).
 const SWIPE_DEGS: Array[float] = [108.0, 92.0, 74.0]
-const SWIPE_W: Array[float] = [0.9, 1.0, 0.8]
+const SWIPE_W: Array[float] = [1.0, 1.0, 0.9]
 const SWIPE_LATE: Array[float] = [0.02, 0.0, 0.035]
 
 
