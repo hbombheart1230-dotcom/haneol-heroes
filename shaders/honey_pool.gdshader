@@ -5,9 +5,10 @@ shader_type canvas_item;
 #include "res://shaders/flow_common.gdshaderinc"
 
 uniform float t = 0.0;
-uniform float hit = 130.0;
+uniform float core = 100.0;
+uniform vec3 drop[5];
+uniform float shrink = 0.0;
 uniform float reach = 260.0;
-uniform float grow = 0.7;
 uniform float dry_k = 0.0;
 uniform vec2 foot = vec2(9999.0);   // 영웅 발 (이 노드 자리): 밟은 데가 오목하게 눌린다
 uniform float pour = 0.0;           // 줄기가 붙고 있는 몫 1 → 0
@@ -19,21 +20,14 @@ float smax(float a, float b, float k) { // 두 방울이 닿으면 목이 이어
 	return mix(b, a, h) + k * h * (1.0 - h);
 }
 
-// 테 안쪽으로 몇 px 들어왔나: 가운데 웅덩이에서 혀 다섯이 차례로 흘러나와 붙는다. HoneyPool.depth와 같은 셈 (밟는 자리 = 보이는 자리).
+// 테 안쪽으로 몇 px 들어왔나. 가운데 웅덩이(core)와 혀 다섯(drop: 자리, 반지름)은 HoneyPool이 틱마다 한 번 셈해 준다 —
+// 밟는 자리(HoneyPool.depth)가 같은 값을 읽으니 보이는 자리와 어긋나지 않는다.
 float inside(vec2 p) {
-	float k = 1.0 - clamp(t / grow, 0.0, 1.0);
-	float open = 1.0 - k * k * k;
-	float best = mix(hit * 0.4, reach * 0.68, open) - length(p);
+	float best = core - length(p);
 	for (int i = 0; i < 5; i++) {
-		float f = float(i);
-		float h = fract(seed * 7.13 + f * 0.618);
-		float late = clamp((t - 0.10 * f) / (grow * 1.25), 0.0, 1.0);
-		late = 1.0 - (1.0 - late) * (1.0 - late);
-		float a = 6.28318 * (f + 0.85 * h) / 5.0 + seed * 6.28318;
-		vec2 c = vec2(cos(a), sin(a)) * reach * mix(0.25, 0.44 + 0.24 * h, late);
-		best = smax(best, reach * (0.17 + 0.25 * fract(h * 5.7)) * late - length(p - c), 30.0);
+		best = smax(best, drop[i].z - length(p - drop[i].xy), 30.0);
 	}
-	return best - dry_k * dry_k * 130.0;
+	return best - shrink;
 }
 
 void fragment() {
@@ -53,8 +47,9 @@ void fragment() {
 		vec2 lean = -grad * slope;             // 바깥으로 기운 표면
 		vec2 fd = p - foot;
 		float fr = length(fd * vec2(1.0, 1.55));
-		float dent = exp(-pow(fr / 34.0, 2.0));
-		float ring = exp(-pow((fr - 52.0) / 15.0, 2.0));
+		float ring_k = (fr - 52.0) / 15.0;
+		float dent = exp(-fr * fr / 1156.0);
+		float ring = exp(-ring_k * ring_k);
 		lean += normalize(fd + vec2(0.001)) * ring * sign(fr - 52.0) * 0.45;
 		// 줄기가 붙는 동안 가운데서 퍼지는 물결, 그 뒤엔 아주 느린 숨
 		float r = length(p);
@@ -82,8 +77,9 @@ void fragment() {
 		o = over(o, hot_col.rgb, on * smoothstep(0.972, 0.994, sheen) * 0.95);
 		o = over(o, hot_col.rgb, on * smoothstep(0.86, 0.985, sheen) * 0.24);
 		// 테를 따라 도는 둘째 빛: 끊기며 느리게 미끄러진다 (곧은 줄은 유리처럼 굳어 보인다)
-		float turn = atan(p.y, p.x);
-		float arc = exp(-pow((w - 33.0 - 5.0 * sin(turn * 3.0 + t * 0.7)) / 4.6, 2.0));
+		float turn = atan(p.y, p.x + 0.001);
+		float ak = (w - 33.0 - 5.0 * sin(turn * 3.0 + t * 0.7)) / 4.6;
+		float arc = exp(-ak * ak);
 		arc *= smoothstep(0.35, 0.85, dot(-grad, SUN)) * smoothstep(-0.25, 0.35, sin(turn * 5.0 + t * 0.45 + seed * 9.0));
 		o = over(o, hot_col.rgb, on * arc * 0.62);
 		// 속에서 일렁이는 빛 그물

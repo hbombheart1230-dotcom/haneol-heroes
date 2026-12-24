@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // 화약 연기 (PowderSmoke, 29 시마즈): 먼 겹은 작고 짙게 천천히, 가까운 겹은 크고 흐리게 빨리 흐른다. 가장자리가 뭉게뭉게 밀려든다.
-// UV = 화면 가운데에서의 px. 네모 하나, 그리기 한 번. 또렷한 자리는 잡음을 안 읽고 끝낸다. 무늬 읽기 네 번.
+// UV = 화면 가운데에서의 px. 네모 하나, 그리기 한 번. 또렷한 자리는 잡음을 안 읽고 끝낸다. 무늬 읽기 두 번.
 #include "res://shaders/flow_common.gdshaderinc"
 
 uniform sampler2D puff_tex : repeat_enable, filter_linear;
@@ -21,8 +21,8 @@ float hole(vec2 w, vec3 s) {
 	return s.z <= 0.0 ? 9999.0 : length(w - s.xy) - s.z;
 }
 
-float puff(vec2 p) { // 뭉게구름 무늬 (PowderSmoke.pattern): 1 = 덩이 꼭대기
-	return textureLod(puff_tex, p, 0.0).r;
+vec2 puff(vec2 p) { // 뭉게구름 무늬 (PowderSmoke): r = 덩이 높이, g = 빛을 보는 정도 (미리 셈해 담음)
+	return textureLod(puff_tex, p, 0.0).rg;
 }
 
 float glow(vec2 w, vec3 f) {
@@ -47,19 +47,21 @@ void fragment() {
 		vec2 rel = w - cut.xy;
 		float off = dot(rel, nor);
 		float far_k = length(rel - dir * clamp(dot(rel, dir), 0.0, len));
-		float curl = cut_k * exp(-pow((far_k - 115.0) / 95.0, 2.0));
+		float ck = (far_k - 115.0) / 95.0;
+		float curl = cut_k * exp(-ck * ck);
 		float turn = curl * 1.5 * sign(off);
 		vec2 q = w + (dir * cos(turn) + nor * sin(turn)) * curl * 60.0;
 
-		// 먼 겹: 작고 짙게, 위로 피어오른다. 빛 쪽으로 조금 떨어진 자리와 견줘 덩이의 밝은 쪽을 안다.
-		const vec2 LIT = vec2(-0.022, -0.045);
+		// 먼 겹: 작고 짙게, 위로 피어오른다
 		vec2 pf = q / 300.0 + vec2(t * 14.0, t * 32.0) / 300.0 + seed;
-		float a2 = puff(pf);
-		float lit2 = clamp(0.5 + (a2 - puff(pf + LIT)) * 1.7, 0.0, 1.0);
+		vec2 far_p = puff(pf);
+		float a2 = far_p.x;
+		float lit2 = far_p.y;
 		// 가까운 겹: 크고 흐리게, 옆으로 빨리 흐른다
 		vec2 pn = q / 620.0 + vec2(-t * 52.0, t * 26.0) / 620.0 + seed * 2.7 + (a2 - 0.5) * 0.02;
-		float a1 = puff(pn);
-		float lit1 = clamp(0.5 + (a1 - puff(pn + LIT)) * 1.7, 0.0, 1.0);
+		vec2 near_p = puff(pn);
+		float a1 = near_p.x;
+		float lit1 = near_p.y;
 
 		float gap = cut_k * (1.0 - smoothstep(30.0, 130.0, far_k + (a2 - 0.6) * 90.0));
 		float back = smoothstep(-20.0, 70.0, s + (a2 - 0.6) * 110.0) * (1.0 - gap);

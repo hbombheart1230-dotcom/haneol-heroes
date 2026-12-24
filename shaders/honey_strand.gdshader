@@ -13,6 +13,7 @@ void fragment() {
 	float round_k = sqrt(max(1.0 - ax * ax, 0.0));
 	vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.15, 0.8, round_k));
 	c = mix(c, core_col.rgb, smoothstep(0.15, 0.65, x) * (1.0 - smoothstep(0.70, 0.95, ax)) * 0.75);
-	c = mix(c, hot_col.rgb, exp(-pow((x + 0.42) / 0.13, 2.0)) * 0.9);
+	float sk = (x + 0.42) / 0.13;
+	c = mix(c, hot_col.rgb, exp(-sk * sk) * 0.9);
 	COLOR = vec4(c, (1.0 - smoothstep(0.92, 1.0, ax)) * mix(0.96, 0.80, round_k * 0.4) * COLOR.a);
 }

@@ -8,36 +8,71 @@ const SMOKE := preload("res://shaders/powder_smoke.gdshader")
 const FIRE_PX := 250.0
 const CLOSE := 1.1  ## 갈라진 길이 다시 메워지는 초
 
+const SIDE := 256
+const PAD := Vector2(80, 80)  ## 화면 밖 여유 (흔들림)
+const ROLL := 3.2  ## 걷히고 밀려드는 가장 빠른 몫 (1/초): 대장이 쓰러지거나 필살이 시작돼도 한 틀에 사라지지 않게
+
 static var _pattern: ImageTexture
+static var _image: Image
+static var _job := -1
 
 var _cut := Vector4.ZERO  # 내달은 길 (처음 자리, 끝 자리)
 var _cut_k := 0.0
 ## 재기용: 0보다 크면 자료 대신 이 해상도 몫 (HH_SMOKE_RES=0.5).
 static var force_res := float(OS.get_environment("HH_SMOKE_RES"))
 
+var _open := 0.0
+var _size := Vector2.ZERO  # 지금 그린 반 크기
+var _res := 1.0
 var _small: SubViewport  # 반 해상도일 때만
 var _sheet: Node2D
 var _lamp := Vector3.ZERO  # 가장 가까운 불빛 웅덩이 (자리, 반지름)
 
 
-## 뭉게구름 무늬 한 칸 (이어지는 256²): 엔진 잡음의 둥근 칸을 세 겹 겹치고 살짝 비튼 것. 그림 파일이 아니라 한 번 만들어 쥐고 있는다 (FxWarmup이 판 시작에).
+## 뭉게구름 무늬 한 칸 (이어지는 256²): 엔진 잡음의 둥근 칸을 세 겹 겹치고 살짝 비튼 것. 그림 파일이 아니라 한 번 만들어 쥐고 있는다.
+## 판 시작에 뒤 일꾼이 만든다 (FxWarmup.run → warm): 싸움 중에도 판 시작 틀에도 멈칫하지 않게. 아직이면 여기서 기다린다.
+static func warm() -> void:
+	if _pattern == null and _job < 0:
+		_job = WorkerThreadPool.add_task(_bake)
+
+
 static func pattern() -> ImageTexture:
 	if _pattern == null:
-		var n := FastNoiseLite.new()
-		n.seed = 5
-		n.noise_type = FastNoiseLite.TYPE_CELLULAR
-		n.cellular_distance_function = FastNoiseLite.DISTANCE_EUCLIDEAN_SQUARED
-		n.cellular_return_type = FastNoiseLite.RETURN_DISTANCE
-		n.frequency = 4.0 / 256.0
-		n.fractal_type = FastNoiseLite.FRACTAL_FBM
-		n.fractal_octaves = 3
-		n.fractal_gain = 0.5
-		n.domain_warp_enabled = true
-		n.domain_warp_type = FastNoiseLite.DOMAIN_WARP_SIMPLEX
-		n.domain_warp_frequency = 5.0 / 256.0
-		n.domain_warp_amplitude = 16.0
-		_pattern = ImageTexture.create_from_image(n.get_seamless_image(256, 256, true))
+		if _job >= 0:
+			WorkerThreadPool.wait_for_task_completion(_job)
+			_job = -1
+		else:
+			_bake()
+		_pattern = ImageTexture.create_from_image(_image)
+		_image = null
 	return _pattern
+
+
+## r = 덩이 높이, g = 빛(왼쪽 위)을 보는 정도 — 빛 쪽으로 조금 떨어진 자리와 견준 값을 미리 담아 화면에서는 한 번만 읽는다.
+static func _bake() -> void:
+	var n := FastNoiseLite.new()
+	n.seed = 5
+	n.noise_type = FastNoiseLite.TYPE_CELLULAR
+	n.cellular_distance_function = FastNoiseLite.DISTANCE_EUCLIDEAN_SQUARED
+	n.cellular_return_type = FastNoiseLite.RETURN_DISTANCE
+	n.frequency = 4.0 / SIDE
+	n.fractal_type = FastNoiseLite.FRACTAL_FBM
+	n.fractal_octaves = 3
+	n.fractal_gain = 0.5
+	n.domain_warp_enabled = true
+	n.domain_warp_type = FastNoiseLite.DOMAIN_WARP_SIMPLEX
+	n.domain_warp_frequency = 5.0 / SIDE
+	n.domain_warp_amplitude = 16.0
+	var high := n.get_seamless_image(SIDE, SIDE, true).get_data()
+	var both := PackedByteArray()
+	both.resize(SIDE * SIDE * 2)
+	for y in SIDE:
+		var up := posmod(y - 12, SIDE) * SIDE
+		for x in SIDE:
+			var h := high[y * SIDE + x]
+			both[(y * SIDE + x) * 2] = h
+			both[(y * SIDE + x) * 2 + 1] = clampi(roundi(127.5 + (h - high[up + posmod(x - 6, SIDE)]) * 1.7), 0, 255)
+	_image = Image.create_from_data(SIDE, SIDE, false, Image.FORMAT_RG8, both)
 
 
 func settle(area: PackedVector2Array) -> void:
@@ -46,9 +81,10 @@ func settle(area: PackedVector2Array) -> void:
 		return
 	material = data.palette.material(SMOKE)
 	(material as ShaderMaterial).set_shader_parameter("puff_tex", pattern())
-	var res := force_res if force_res > 0.0 else data.smoke_res
-	if res < 0.99:
-		_go_small(res)
+	_res = force_res if force_res > 0.0 else data.smoke_res
+	_size = _half()
+	if _res < 0.99:
+		_go_small()
 	var host := get_parent().get_parent() if get_parent() else null
 	var arena := host.get_node_or_null(^"Arena") as Arena if host else null
 	if arena and arena.lights and is_instance_valid(player):
@@ -64,30 +100,35 @@ func settle(area: PackedVector2Array) -> void:
 ## 화면 안쪽 반 크기 + 흔들림 여유 (이 노드 자리의 px).
 func _half() -> Vector2:
 	var cam := get_viewport().get_camera_2d()
-	return CameraView.half(get_viewport(), cam) + Vector2(80, 80) if cam else Vector2(500, 800)
+	return CameraView.half(get_viewport(), cam) + PAD if cam else Vector2(500, 800)
 
 
 ## 연기 네모를 작은 화면으로 옮기고, 이 노드는 그 그림 한 장만 늘려 건다 (작은 화면의 색은 알파가 이미 곱해져 있다).
-func _go_small(res: float) -> void:
-	var s := _half()
-	var on_screen := get_viewport().get_visible_rect().size * res * s / (s - Vector2(80, 80)).max(Vector2.ONE)
+func _go_small() -> void:
 	_small = SubViewport.new()
-	_small.size = Vector2i(on_screen.ceil()).max(Vector2i(16, 16))
 	_small.transparent_bg = true
 	_small.disable_3d = true
 	_small.gui_disable_input = true
-	_small.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_small.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	_sheet = Node2D.new()
 	_sheet.material = material
-	_sheet.position = Vector2(_small.size) * 0.5
-	_sheet.scale = Vector2(_small.size) / (s * 2.0)
-	_sheet.draw.connect(func() -> void: _quad(_sheet, s))
+	_sheet.draw.connect(func() -> void: _quad(_sheet, _size))
 	_small.add_child(_sheet)
+	_fit_small()
 	add_child(_small)
 	var flat := CanvasItemMaterial.new()
 	flat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	material = flat
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
+
+## 작은 화면 크기 = 진짜 화면 px × 몫 (늘어난 논리 px가 아니라 — 0.5면 가로세로 반, 넷에 하나).
+func _fit_small() -> void:
+	var real := Vector2(get_window().size) * _res
+	_small.size = Vector2i((real * _size / (_size - PAD).max(Vector2.ONE)).ceil()).max(Vector2i(16, 16))
+	_sheet.position = Vector2(_small.size) * 0.5
+	_sheet.scale = Vector2(_small.size) / (_size * 2.0)
+	_sheet.queue_redraw()
 
 
 func _paint() -> ShaderMaterial:
@@ -97,6 +138,11 @@ func _paint() -> ShaderMaterial:
 func _look() -> void:
 	super()
 	var m := _paint()
+	if m and is_inside_tree() and (_half() - _size).abs()[(_half() - _size).abs().max_axis_index()] > 8.0:  # 접고 펴기·화면 확대가 바뀜: 네모를 다시
+		_size = _half()
+		if _small:
+			_fit_small()
+		queue_redraw()
 	if m == null or not is_inside_tree():
 		return
 	if is_instance_valid(player) and player.is_dashing():
@@ -105,6 +151,8 @@ func _look() -> void:
 		_cut_k = 1.0
 	else:
 		_cut_k = maxf(_cut_k - get_physics_process_delta_time() / CLOSE, 0.0)
+	_open = move_toward(_open, clampf(_t / data.rise_time, 0.0, 1.0) * clampf(left / DRY, 0.0, 1.0), get_physics_process_delta_time() * ROLL)
+	m.set_shader_parameter("open_k", _open)
 	m.set_shader_parameter("cut", _cut)
 	m.set_shader_parameter("cut_k", _cut_k)
 	if is_instance_valid(boss):
@@ -117,11 +165,10 @@ func _look() -> void:
 func _draw() -> void:
 	if material == null:
 		return
-	var s := _half()
 	if _small:
-		draw_texture_rect(_small.get_texture(), Rect2(-s, s * 2.0), false)
+		draw_texture_rect(_small.get_texture(), Rect2(-_size, _size * 2.0), false)
 	else:
-		_quad(self, s)
+		_quad(self, _size)
 
 
 static func _quad(c: CanvasItem, s: Vector2) -> void:

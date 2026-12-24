@@ -35,6 +35,8 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 	var more := extra.filter(func(r: Variant) -> bool: return r != null) if not skip.has("extra") else []
 	var found := collect(roots(hero, stage) + more)
 	prepare(found)
+	if found["flow"].has(PowderSmoke.SMOKE):
+		PowderSmoke.warm()  # 연기 무늬는 뒤 일꾼이 (이 틀을 안 잡는다)
 	if not skip.has("draw"):
 		var layer := FxWarmupLayer.new()
 		layer.textures = found["textures"]
@@ -167,10 +169,7 @@ static func flow_shader(r: Resource) -> Shader:
 	if r is FlowBurstData:
 		return FlowBurstFx.SHADER if (r as FlowBurstData).fire else null
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.BLIND:
-		if (r as BossDebuffData).dash_clear_px > 0.0:
-			PowderSmoke.pattern()  # 무늬를 싸움 중에 처음 만들지 않게
-			return PowderSmoke.SMOKE
-		return Whiteout.SHADER
+		return PowderSmoke.SMOKE if (r as BossDebuffData).dash_clear_px > 0.0 else Whiteout.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.GRASS:
 		return VenomGrass.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.STICKY:
