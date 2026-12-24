@@ -214,4 +214,4 @@ func test_slam_mark_draws_in_no_floor_mode() -> void:
 	add_child(r)
 	r.queue_redraw()
 	await get_tree().process_frame
-	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy_art.gd").contains("_slam_mark(c, e.to_local(a.target_point)")).is_true()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy_art.gd").contains("_slam_mark(c, e.to_local(LockCue.spot(a) if tracked else a.target_point)")).is_true()
