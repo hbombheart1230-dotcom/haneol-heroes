@@ -1,15 +1,21 @@
 extends GdUnitTestSuite
 ## 만주 들불이 판을 얼마나 바꾸나 (tests/hazard_runs.gd): 장치 없음 ↔ 들불, 같은 씨앗. 로그 [hazard-sim].
 ## 봇은 불을 피하지 않는다 (불 위에 서 있어도 싸운다 = 영웅이 가장 많이 타는 쪽).
+## 짝 재기(전·후 견주기)는 한 프로세스에 한 판이 규칙: 앞 판이 뒤 판에 남기는 것이 있어, 같은 씨앗도 묶음 속과 혼자 돌린 값이 다를 수 있다.
 
 const STAGE := "manchuria_395"
 const SEEDS := [11, 23, 37]
+## 들불 판에서 맞은 피해 몫 (재는 법은 HazardRuns). 씨앗 열둘 평균 순신 0.31 · 광개토 0.75 · 세종 0.37 · 사임당 0.63 (그중 불은 0.04~0.14).
+const SHARE_MAX := {"yi_sun_sin": 1.05, "gwanggaeto": 1.4, "sejong": 0.85, "shin_saimdang": 1.25}
+## 불 한 틱에 깎이는 몫 (잰 값 0.02): 불은 맞은 합의 일부라 두 배가 되어도 합으로는 안 보인다.
+const TICK_MAX := 0.03
 
 
 ## 장치 시험은 봇 4번 기 모으기를 끄고 잰다: 장치가 판을 망치는지를 보는 시험이라, 봇 버릇 변화가 섞이면 원인을 못 가린다
 ## (메인 2026-12-01, B6 v2: 켜면 순신 만주 불 씨앗 23이 적에게 쓰러짐 — 불 1틱). 띠·우두머리 균형 시험은 켬 그대로.
 func before() -> void:
 	SimCharge.ENABLED = false
+	HazardRuns.start_suite()
 
 
 func after() -> void:
@@ -45,7 +51,16 @@ func _check(hero: String, off: Array, on: Array, slack: float) -> void:
 	# 시간은 들불 있음·없음 둘 다 우두머리에 닿은 씨앗끼리만 (메인 2026-12-07 (가)): 없음 판이 일찍 지면(씨앗 37 62초 LOSE,
 	# run 47584380133) 없음 평균이 짧아져 들불 탓이 아닌 실패가 났다. 잣대 ×slack 그대로.
 	_assert_paired_time(hero, off, on, slack)
-	assert_float(HazardRuns.mean(on, "share")).override_failure_message(hero).is_less(0.6)
+	_check_share(hero, on)
+
+
+func _check_share(hero: String, on: Array) -> void:
+	var share := HazardRuns.mean(on, "share")
+	assert_float(share).override_failure_message("%s 들불 맞은 몫 %.2f" % [hero, share]).is_less(SHARE_MAX[hero])
+	for r: Dictionary in on:
+		if r["hz_ticks"] > 0:
+			var tick := float(r["hz_taken"]) / float(r["hz_ticks"]) / float(r["hp"])
+			assert_float(tick).override_failure_message("%s 불 한 틱에 체력의 %.3f" % [hero, tick]).is_less(TICK_MAX)
 
 
 func test_gwanggaeto_home_with_fire() -> void:
@@ -58,7 +73,7 @@ func test_sun_sin_expedition_with_fire() -> void:
 
 func test_other_heroes_on_manchuria_with_fire() -> void:
 	# 씨앗 하나 → 셋 평균 (메인 결정 2026-12-02 7번 '받아들임', 잣대를 바꿈): 씨앗 하나로는 사임당 만주 불이 221.8/174.2 = ×1.27
-	# (46833247101)처럼 한 판 흔들림이 판정을 정했다. 원정은 셋 중 둘 이상 우두머리 도달·평균 피해 몫 0.6 아래·평균 시간 ×1.2 안.
+	# (46833247101)처럼 한 판 흔들림이 판정을 정했다. 원정은 셋 중 둘 이상 우두머리 도달·평균 피해 몫 SHARE_MAX 아래·평균 시간 ×1.2 안.
 	for hero in ["sejong", "shin_saimdang"]:
 		var off: Array = []
 		var on: Array = []
@@ -66,7 +81,7 @@ func test_other_heroes_on_manchuria_with_fire() -> void:
 			off.append(await HazardRuns.run(self, STAGE, hero, s, false))
 			on.append(await HazardRuns.run(self, STAGE, hero, s, true))
 		assert_int(on.filter(func(r: Dictionary) -> bool: return r["boss"]).size()).override_failure_message(hero).is_greater_equal(2)
-		assert_float(HazardRuns.mean(on, "share")).override_failure_message(hero).is_less(0.6)
+		_check_share(hero, on)
 		_assert_paired_time(hero, off, on, 1.2)  # 둘 다 우두머리 닿은 씨앗끼리 (메인 12-07 (가), 위와 같음)
 
 
@@ -80,3 +95,7 @@ func _assert_paired_time(hero: String, off: Array, on: Array, slack: float) -> v
 			pair_on.append(on[i])
 	assert_int(pair_off.size()).override_failure_message("%s 둘 다 우두머리 닿은 씨앗 없음" % hero).is_greater_equal(1)
 	assert_float(HazardRuns.mean(pair_on, "time")).override_failure_message(hero).is_less_equal(HazardRuns.mean(pair_off, "time") * slack)
+
+## 앞 시험들의 판을 합쳐 본다: 늘 마지막에 둔다.
+func test_zz_enemy_hits_are_not_too_heavy() -> void:
+	HazardRuns.check_hits(self)
