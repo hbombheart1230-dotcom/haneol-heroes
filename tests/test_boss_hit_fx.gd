@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 대장 기술이 맞는 순간 (30, BossHitFx): 자료가 걸린 기술은 그물·셰이더로만, 칸은 스스로 비고, 난수는 VfxRng만.
 
-const SETS := ["oidang", "mukpo", "galdahap", "oshiwake", "waki", "garden"]
+const SETS := ["oidang", "mukpo", "galdahap", "oshiwake", "waki", "garden_mid"]
 
 
 func _fx(id: String) -> EnemyFxSet:
@@ -37,7 +37,7 @@ func test_layers_fill_once_and_empty_themselves() -> void:
 	for d in _hits():
 		var n := _node(d)
 		n.hit(Vector2.ZERO, 120.0, 40.0)
-		assert_int(n.layers().size()).is_between(1, 4)  # 겹 = 그리기 수
+		assert_int(n.layers().size()).is_between(1, 5)  # 겹 = 그리기 수
 		for l in n.layers():
 			assert_int(l.live()).is_greater(0)
 		for i in 60 * 3:
@@ -95,4 +95,4 @@ func test_heavy_slam_has_a_floor() -> void:
 	for id: StringName in [&"wood", &"earth", &"ice", &"paper"]:
 		var h := GroundHitData.get_default().kind(id).heavy
 		assert_object(h).is_not_null()
-		assert_int(_node(h).layers().size()).is_between(2, 4)
+		assert_int(_node(h).layers().size()).is_between(2, 5)

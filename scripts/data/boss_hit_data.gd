@@ -27,8 +27,14 @@ extends Resource
 @export var crack: float = 0.0
 @export var crack_life: float = 0.5
 @export_group("튀는 조각 (돌·널·얼음)")
-## 세기 (0 = 없음, 1 = 낙뢰의 큰 벼락).
-@export var chips: float = 0.0
+## 켜면 조각 아홉이 맞은 자리 둘레에서 솟는다 (한가운데 뭉치지 않게 chip_from부터).
+@export var chips: bool = false
+## 크기·솟는 높이·솟는 자리 (반지름의 몫), 길쭉함 (1 = 돌, 3 = 널).
+@export var chip_size: float = 0.17
+@export var chip_long: float = 1.0
+@export var chip_rise: float = 0.55
+@export var chip_from: float = 0.28
+@export var chip_fly: float = 0.42
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)
 @export var chip_light: Color = Color(1.0, 0.78, 0.42)
 @export_group("퍼지는 물결 (판정이 고리일 때만)")

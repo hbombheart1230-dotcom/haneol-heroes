@@ -5,14 +5,16 @@ extends RefCounted
 ## 줄기 COLOR: r = 방향, g = 멀리, b = 높이·나는 초, a = 굵기 (0.3 아래 = 잔 방울).
 
 const SETS := 4
-const JETS := 13
-const DROPS := 13
+const JETS := 9
+const DROPS := 10
+const CHIPS := 9
 const SEGS := 9
 const RIM := 96
 const FAR := AABB(Vector3(-900, -1200, -1), Vector3(1800, 2100, 2))
 
 static var _jets: ArrayMesh
 static var _wave: ArrayMesh
+static var _chips: ArrayMesh
 
 
 static func jets() -> ArrayMesh:
@@ -28,6 +30,24 @@ static func jets() -> ArrayMesh:
 				b.strip(s, SEGS, c)
 		_jets = b.commit()
 	return _jets
+
+
+## 조각: 땅 그늘 → 먹 테 → 면마다 밝기가 다른 몸 (벌마다 CHIPS개).
+static func chips() -> ArrayMesh:
+	if _chips == null:
+		var b := _Strip.new()
+		for s in SETS:
+			var turn := VfxRng.f()
+			for i in CHIPS:
+				var c := Color(fposmod(turn + (i + VfxRng.range_f(-0.35, 0.35)) / CHIPS, 1.0), VfxRng.f(), VfxRng.range_f(0.1, 1.0), VfxRng.f())
+				var size := VfxRng.range_f(0.8, 1.25) if i % 3 == 0 else VfxRng.range_f(0.35, 0.7)
+				var rim := PackedVector2Array()
+				var n := VfxRng.range_i(5, 6)
+				for k in n:
+					rim.append(Vector2.from_angle(TAU * (k + VfxRng.range_f(-0.28, 0.28)) / n) * VfxRng.range_f(0.68, 1.0) * 0.5)
+				b.chip(s, rim, size, c)
+		_chips = b.commit()
+	return _chips
 
 
 static func wave() -> ArrayMesh:
@@ -54,6 +74,20 @@ class _Strip:
 			if k > 0:
 				var v := _p.size() - 4
 				_i.append_array(PackedInt32Array([v, v + 1, v + 3, v, v + 3, v + 2]))
+
+	func chip(set_no: int, rim: PackedVector2Array, size: float, c: Color) -> void:
+		for pass_i in 3:
+			var peak := Vector2(-0.08, -0.1) if pass_i > 0 else Vector2.ZERO
+			for k in rim.size():
+				var a := rim[k] * (1.3 if pass_i == 1 else 1.0)
+				var z := rim[(k + 1) % rim.size()] * (1.3 if pass_i == 1 else 1.0)
+				var shade := 2.0 if pass_i == 0 else (0.0 if pass_i == 1 else clampf(0.5 + 0.55 * ((a + z) * 0.5).normalized().dot(Vector2(-0.45, -0.9)), 0.1, 1.0))
+				var v := _p.size()
+				for at: Vector2 in [peak, a, z]:
+					_p.append(at)
+					_u.append(Vector2(shade + 4.0 * set_no, size))
+					_c.append(c)
+				_i.append_array(PackedInt32Array([v, v + 1, v + 2]))
 
 	func commit() -> ArrayMesh:
 		var arr := []

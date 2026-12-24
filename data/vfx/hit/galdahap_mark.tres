@@ -10,5 +10,5 @@ palette = ExtResource("2_pal")
 rise = 0.95
 fly = 0.42
 trail = 0.13
-thick = 0.13
+thick = 0.2
 life = 0.7

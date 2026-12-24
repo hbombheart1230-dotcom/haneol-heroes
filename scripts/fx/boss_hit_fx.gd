@@ -2,9 +2,10 @@ class_name BossHitFx
 extends Node2D
 ## 대장 기술이 맞는 순간 (30, BossHitData): 같은 그림을 둥글게 찍던 덩어리 대신 그물 + 셰이더 + 던진 물체 셈.
 ## 겹마다 그리기 한 번 (GwStormLayer를 그대로 씀) — 표시 여덟이 한꺼번에 터져도 수는 같다. 자료 하나에 노드 하나, FxLayer 아래.
-## 줄기·그늘은 몸 아래, 튀는 조각만 몸 위. 난수는 VfxRng, 판정은 읽기만.
+## 모두 몸 아래 (영웅과 적을 덮지 않게). 난수는 VfxRng, 판정은 읽기만.
 
 const JET := preload("res://shaders/boss_hit_jet.gdshader")
+const CHIP := preload("res://shaders/boss_hit_chip.gdshader")
 const WAVE := preload("res://shaders/boss_hit_wave.gdshader")
 const CAP := 12
 const EARLY := 0.045  ## 맞는 순간 이미 솟아 있게 (초)
@@ -99,9 +100,9 @@ func _ready() -> void:
 	if d.jets:
 		_jets = GwStormLayer.make(under, BossHitMesh.jets(), JET, CAP, cols.merged({"rise": d.rise, "fly": d.fly, "trail": d.trail,
 			"thick": d.thick, "from": d.from, "squash": d.squash, "sticky": d.sticky}))
-	if d.chips > 0.0:
-		_chips = GwStormLayer.make(self, GwStormMesh.of(&"stone"), GwStorm.DEBRIS, CAP,
-			{"stones": true, "ink": p.ink, "soil": d.chip_dark, "soil_light": d.chip_light, "deep": Color.BLACK})
+	if d.chips:
+		_chips = GwStormLayer.make(under, BossHitMesh.chips(), CHIP, CAP, {"dark": d.chip_dark, "light": d.chip_light, "ink": p.ink, "size": d.chip_size,
+			"longer": d.chip_long, "rise": d.chip_rise, "fly": d.chip_fly, "from": d.chip_from, "squash": d.squash})
 
 
 func hit(at: Vector2, radius: float, inner: float = 0.0) -> void:
@@ -114,7 +115,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0) -> void:
 	if _jets:
 		_jets.put(xf, _now, EARLY, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.life, d.life)
 	if _chips:
-		_chips.put(Transform2D(0.0, at), _now, 0.0, 0, d.chips * clampf(radius / 180.0, 0.35, 1.6), 1.0, 1.0)
+		_chips.put(xf, _now, EARLY, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, 1.0, 1.0)
 	for i in (d.waves if _waves else 0):
 		_waves.put(xf, _now, -d.wave_gap * i, (VfxRng.range_i(0, 3) + i) % BossHitMesh.SETS, clampf(inner / radius, 0.02, 0.9) if d.wave_from_inner else 0.02,
 			d.life, d.life)

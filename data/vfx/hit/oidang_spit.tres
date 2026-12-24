@@ -11,5 +11,5 @@ sticky = 1.0
 rise = 0.62
 fly = 0.5
 trail = 0.17
-thick = 0.105
+thick = 0.17
 life = 0.8
