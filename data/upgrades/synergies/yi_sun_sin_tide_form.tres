@@ -43,5 +43,6 @@ script = ExtResource("1_syn")
 id = &"yi_form_tide"
 title = "물살"
 description = "맞은 졸병이 미끄러져 다른 적과 부딪힌다"
+partner_weight = 1.2
 needs = Array[StringName]([&"major_tide"])
 effect = SubResource("Rule_tide")
