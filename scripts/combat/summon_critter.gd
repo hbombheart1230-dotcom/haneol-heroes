@@ -105,7 +105,7 @@ func soft_bite(t: Enemy) -> bool:
 ## 모든 적에게 bite_scale배를 먼저 곱한다 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려" → ×0.5).
 func bite_damage(t: Enemy) -> int:
 	var boss := t != null and t.data != null and (t.data.is_boss or t.data.boss_feel != null)
-	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0)
+	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0) * CritterPile.bite_k(t)
 	if scale >= 1.0 or t == null:
 		return damage
 	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
@@ -178,6 +178,12 @@ func pick_target() -> Enemy:
 				best_d = d
 				best = en
 	var pick := best if best else any
+	if CritterPile.rule() != null and CritterPile.rule().focus:  # 벌레 갈래: 가장 센 적 하나에 몰림 (대장 > 중장 > 정예 > 가까운 적)
+		var top := -1
+		for en in ctx.enemies_in_radius(global_position, seek_radius):
+			if en.health.is_alive() and (CritterPile.rank(en) > top or (CritterPile.rank(en) == top and pick != null and en.global_position.distance_to(global_position) < pick.global_position.distance_to(global_position))):
+				top = CritterPile.rank(en)
+				pick = en
 	if spread and pick != target:
 		_release_claim()
 		if pick and not _taken_by_other(pick):

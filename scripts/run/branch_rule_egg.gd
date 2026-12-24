@@ -22,6 +22,15 @@ const LAID := &"egg_laid"
 ## 깬 벌레 크기 = 풀벌레 × size_mult (작게: 화면 혼잡 줄이기, 메인 12-14 주의 2).
 @export var size_mult: float = 0.75
 @export var look: BranchEggLook
+@export_group("모아 터뜨리기 (CritterPile, 12-24)")
+## 켜면 풀벌레가 흩어지지 않고 가장 센 적 하나(대장 > 중장 > 정예 > 가까운 적)에 몰려 붙는다.
+@export var focus: bool = true
+## 센 적(중장 이상)에 붙은 벌레의 물기 배율 (매화를 안 쓰면 지금보다 세지면 안 됨).
+@export var focus_bite_k: float = 0.5
+## 매화가 터뜨리는 문턱 (붙은 벌레 수), 한 방 몫 상한 수, 한 입 피해 대비 배율 (한 방 = 수 × 한 입 × 이 값).
+@export var pile_need: int = 5
+@export var pile_cap: int = 12
+@export var slam_k: float = 3.0
 
 ## 알: {rule, pos, born, at, ctx, tpl}. 난 차례.
 static var eggs: Array = []

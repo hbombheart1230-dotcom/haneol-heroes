@@ -1,0 +1,110 @@
+class_name CritterPile
+extends RefCounted
+## 사임당 벌레 갈래 '모아 터뜨리기' (12-24 메인·사용자: 벌레 = 적장 한 방): 풀벌레가 흩어지지 않고 가장 센 적 하나에 달라붙어 (쌓임),
+## 매화(반격)를 내면 쌓인 것이 한꺼번에 날아올라 큰 나비 하나로 그 적에게 내리꽂힌다 (한 번, 큰 숫자 하나, 모은 수만큼 셈).
+## 쌓임이 문턱(pile_need) 아래면 매화는 지금 그대로. 매화를 안 쓰면 지금보다 세지면 안 되므로 붙은 벌레의 물기는 focus_bite_k로 약하다.
+## 판정·값 = BranchRuleEgg (자료), 그림 = 아래 세 자리 (비어 있으면 매화 꽃잎 터짐을 크게). 그림 쪽이 채움:
+##   on_stack.call(en: Enemy, n: int)                        쌓임 수가 바뀔 때 (몸에 쌓인 벌레, 문턱이면 은은히 빛남: n >= need)
+##   on_launch.call(ctx, en: Enemy, n: int, from: Array)     날아오르는 순간 (from = 쌓인 벌레 자리들)
+##   on_slam.call(ctx, en: Enemy, n: int, damage: int)       큰 나비가 내리꽂히는 순간 (크기 = n)
+
+static var on_stack: Callable
+static var on_launch: Callable
+static var on_slam: Callable
+
+
+## 이 영웅의 풀벌레 중 en에 붙어 있는(닿는 거리) 것들.
+static func on_body(tree: SceneTree, player: Node2D, en: Enemy) -> Array[SummonCritter]:
+	var out: Array[SummonCritter] = []
+	if tree == null or en == null or not is_instance_valid(en):
+		return out
+	for n in tree.get_nodes_in_group(CritterSkill.GROUP):
+		var c := n as SummonCritter
+		if c == null or c.owner_node != player or c.is_queued_for_deletion() or c.target != en:
+			continue
+		if en.global_position.distance_to(c.global_position) <= c.touch_radius + en.body_radius + 12.0:
+			out.append(c)
+	return out
+
+
+## 쌓임이 가장 많은 적 (없으면 null).
+static func fullest(tree: SceneTree, player: Node2D) -> Enemy:
+	var by: Dictionary = {}
+	for n in tree.get_nodes_in_group(CritterSkill.GROUP):
+		var c := n as SummonCritter
+		if c != null and c.owner_node == player and not c.is_queued_for_deletion() and is_instance_valid(c.target):
+			by[c.target] = int(by.get(c.target, 0)) + 1
+	var best: Enemy = null
+	var best_n := 0
+	for en: Enemy in by:
+		var k := on_body(tree, player, en).size()
+		if k > best_n:
+			best_n = k
+			best = en
+	return best
+
+
+## 쌓임 순위: 대장 3 > 중장(boss_feel) 2 > 정예 1 > 졸병 0 (벌레가 이 순서로 한 적에 몰린다).
+static func rank(en: Enemy) -> int:
+	if en == null or en.data == null:
+		return 0
+	if en.data.is_boss:
+		return 3
+	if en.data.boss_feel != null or en.data.super_armor:
+		return 2
+	return 1 if en.data.is_elite else 0
+
+
+## 갈래 규칙이 켜졌나 (없으면 null).
+static func rule() -> BranchRuleEgg:
+	if not UpgradeFormsData.get_default().rules_on:
+		return null
+	for s in SynergyState.active:
+		if s.effect is BranchRuleEgg:
+			return s.effect as BranchRuleEgg
+	return null
+
+
+## 붙은 벌레의 물기 배율: 모으는 쪽이라 (매화 없이는 지금보다 세지면 안 됨) 센 적에게는 약하다. 규칙 없으면 1.
+static func bite_k(t: Enemy) -> float:
+	var r := rule()
+	return r.focus_bite_k if r != null and r.focus and rank(t) >= 2 else 1.0
+
+
+## 한 방 피해 (순수, 시험용): 모은 수(상한 pile_cap) × 한 입 피해 × slam_k. 문턱 아래면 0.
+static func slam_damage(r: BranchRuleEgg, n: int, per_bite: float) -> int:
+	if r == null or n < r.pile_need:
+		return 0
+	return roundi(float(mini(n, r.pile_cap)) * per_bite * r.slam_k)
+
+
+## 매화를 낼 때: 문턱을 넘은 쌓임이 있으면 터뜨린다. 반환: 준 피해 (0 = 터지지 않음, 매화는 지금 그대로).
+static func slam(ctx: SkillContext) -> int:
+	var r := rule()
+	if r == null or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return 0
+	var tree := ctx.player.get_tree()
+	var en := fullest(tree, ctx.player)
+	if en == null:
+		return 0
+	var pile := on_body(tree, ctx.player, en)
+	var per := 0.0
+	for c in pile:
+		per += float(c.damage) * c.bite_scale
+	per = per / maxf(float(pile.size()), 1.0)
+	var dmg := slam_damage(r, pile.size(), per)
+	if dmg <= 0:
+		return 0
+	var from: Array = []
+	var n := mini(pile.size(), r.pile_cap)
+	for i in n:
+		from.append(pile[i].global_position)
+		pile[i].queue_free()
+	if on_launch.is_valid():
+		on_launch.call(ctx, en, n, from)
+	if on_slam.is_valid():
+		on_slam.call(ctx, en, n, dmg)
+	else:  # 그림 자리가 비어 있으면: 쌓인 수만큼 큰 매화 꽃잎 터짐
+		ctx.impact(en.global_position, Vector2.ZERO, 70.0 + 10.0 * n, 90.0 + 10.0 * n)
+	ctx.hit(en, dmg)
+	return dmg
