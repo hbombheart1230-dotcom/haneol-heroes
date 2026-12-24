@@ -4,9 +4,9 @@ render_mode unshaded;
 // COLOR.r = 방패마다 다른 값, g = 상한 몫 0~1, b = 맞은 번쩍 0~1, a = 짙기. 세로 쇠판 셋 + 가로 띠 둘, 가장자리만 가는 먹.
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
-uniform vec4 steel : source_color = vec4(0.60, 0.67, 0.73, 1.0);
-uniform vec4 pale : source_color = vec4(0.95, 0.98, 1.0, 1.0);
-uniform vec4 deep : source_color = vec4(0.27, 0.32, 0.38, 1.0);
+uniform vec4 steel : source_color = vec4(0.33, 0.35, 0.37, 1.0);
+uniform vec4 pale : source_color = vec4(0.84, 0.86, 0.86, 1.0);
+uniform vec4 deep : source_color = vec4(0.14, 0.15, 0.17, 1.0);
 uniform vec4 ink : source_color = vec4(0.06, 0.07, 0.09, 1.0);
 
 varying vec4 v;
@@ -38,15 +38,15 @@ void fragment() {
 	float round_k = 0.5 + 0.5 * cos((lane - 0.32) * 3.4);
 	float seam = smoothstep(0.075, 0.03, min(lane, 1.0 - lane));
 	vec3 c = mix(deep.rgb, steel.rgb, clamp(0.25 + round_k * 0.85 + hair * 0.9, 0.0, 1.0));
-	c = mix(c, pale.rgb, smoothstep(0.72, 1.0, round_k + hair * 0.8) * (0.85 - 0.5 * p.y));
+	c = mix(c, pale.rgb, smoothstep(0.72, 1.0, round_k + hair * 0.8) * (0.34 - 0.24 * p.y)); // 몸은 어둡게, 은빛은 가장자리에만
 	c = mix(c, deep.rgb * 0.7, seam * 0.8);
 	// 가로 띠 둘
 	float band = min(abs(p.y - 0.30 - 0.04 * p.x * p.x), abs(p.y - 0.74 + 0.03 * p.x * p.x));
 	float strap = 1.0 - smoothstep(0.040, 0.050, band + big * 0.01);
-	c = mix(c, mix(steel.rgb, pale.rgb, 0.45 + hair) * 0.92, strap);
+	c = mix(c, mix(steel.rgb, pale.rgb, 0.16 + hair * 0.8), strap);
 	c = mix(c, ink.rgb, (smoothstep(0.050, 0.043, band) - smoothstep(0.043, 0.034, band)) * 0.6);
 	// 테: 밝은 쇠, 맨 끝은 가는 먹
-	c = mix(c, mix(steel.rgb, pale.rgb, 0.55 + hair * 0.9), rim);
+	c = mix(c, mix(steel.rgb, pale.rgb, clamp(0.72 + hair * 1.1, 0.0, 1.0)), rim);
 	c = mix(c, ink.rgb, edge * 0.9);
 	c *= 1.0 - 0.28 * smoothstep(0.55, 1.0, p.y);
 	// 금: 상할수록 벌어진다

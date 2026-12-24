@@ -14,6 +14,8 @@ const THIN := 0.5  ## 옆을 보는 방패의 가장 좁은 폭 몫
 const ARROW := Color(0.98, 0.98, 0.94, 0.95)
 const ARROW_INK := Color(0.05, 0.06, 0.09, 0.75)
 const ARROW_PX := 86.0
+const ARROW_OUT := Vector2(1.12, 1.36)  ## 화살촉이 오가는 자리 (우리 반지름의 배): 틈 바로 바깥
+const ARROW_HEAD_ROOM := 40.0  ## 위쪽 틈이면 머리를 비켜 더 멀리
 
 static var _mat: ShaderMaterial
 
@@ -163,7 +165,7 @@ func _paint(c: CanvasItem, front: bool) -> void:
 		var col := Color(fposmod(i * 0.37 + 0.11, 1.0), clampf(1.0 - cage.hp[i] / full, 0.0, 1.0) if _hit[i] >= 0.0 else 0.0, jolt, minf(k * 4.0, 1.0) * (1.0 - smoothstep(0.6, 1.0, fall)))
 		var base := cage.center + way * cage.d.cage_px
 		var since := _t - LAG * i - DROP
-		_blob(pts, uvs, cols, idx, base + Vector2(7, 3), Vector2(absf(half.x) * 2.5, 34.0 + absf(half.y) * 1.6), Color(col.r, 0.0, 0.0, 0.5 * k * k * (1.0 - fall)))
+		_blob(pts, uvs, cols, idx, base + Vector2(9, 5), Vector2(absf(half.x) * 2.9, 44.0 + absf(half.y) * 1.8), Color(col.r, 0.0, 0.0, 0.8 * k * k * (1.0 - fall)))
 		if since > 0.0 and since < DUST_TIME:
 			var u := since / DUST_TIME
 			_blob(pts, uvs, cols, idx, base + way * 14.0 * u - Vector2(0, 12.0 * u), Vector2(120, 62) * (0.55 + 0.75 * ease(u, 0.4)), Color(col.r, 1.0, 0.0, 0.75 * (1.0 - u)))
@@ -192,7 +194,7 @@ func _draw_arrow() -> void:
 		return
 	var way := cage.way_out()
 	var k := fmod(_t * 2.4, 1.0)
-	var at := cage.center + way * cage.d.cage_px * lerpf(0.78, 1.14, ease(k, 0.4))
+	var at := cage.center + way * cage.d.cage_px * lerpf(ARROW_OUT.x, ARROW_OUT.y, ease(k, 0.4)) + way * ARROW_HEAD_ROOM * maxf(-way.y, 0.0)
 	var sz := Vector2(ARROW_PX, ARROW_PX * 0.9)
 	var a := minf((_t - DROP) / 0.1, 1.0) * lerpf(1.0, 0.75, k)
 	InkPaint.stamp(_arrow, InkPaint.ARROW_HEAD, at, way.angle(), sz * 1.25, Color(ARROW_INK, ARROW_INK.a * a))
