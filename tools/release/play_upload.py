@@ -137,8 +137,8 @@ def main() -> None:
     kp = key_path(a.key)
     if not kp.is_file():
         sys.exit(f"열쇠 파일이 없습니다: {kp}")
-    if a.track in ("production", "internal"):
-        sys.exit("이 스크립트는 비공개 테스트 트랙만 다룬다")
+    if a.track not in ("alpha", "internal"):
+        sys.exit("이 스크립트는 비공개 테스트(alpha)와 내부 테스트(internal) 트랙만 다룬다")
     edit = Edit(access_token(kp), a.package)
     try:
         print(f"[play] {a.package} {a.track} 지금: {summarize(edit.get_track(a.track))}")
