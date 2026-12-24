@@ -19,6 +19,7 @@ var waiter: Enemy
 var step := Step.REST
 ## 짝을 세우지 않는 판 (시험이 켠다. 끝없는 싸움은 생성기를 보고 안다).
 var side := false
+var calm := false  # 이 판은 협공을 쉰다 (첫 전장의 보통, FoePairData.calm)
 static var sim_off := false  # 봇 전후 재기용 (HH_AP_NO_PAIR): 협공 끔
 var left := 0.0
 ## 이번 협공에서 깨졌다고 알린 수 (시험·촬영이 읽는다).
@@ -167,14 +168,18 @@ static func helper(d: EnemyData) -> bool:
 static func begin(m: Node) -> FoePairs:
 	if m == null or m.spawner == null or m.tutorial_director != null or BossRush.on():
 		return null
-	return attach(m.spawner)
+	var p := attach(m.spawner)
+	var rc: Object = m.get("run_config")
+	var st := (rc.get("stage") if rc else null) as StageTheme
+	p.calm = p.data.calm(st.id if st else &"", BossDraw.level_of(m))
+	return p
 
 
 ## 지금 판에서 짝이 서나: 적장 사냥 in_hunt · 본편 in_story · 다른 곁 모드 (끝없는 싸움)는 아님.
 func open() -> bool:
 	if FoeHunt.on():
 		return data.in_hunt
-	return data.in_story and not side and not sim_off and sp.survival == null
+	return data.in_story and not side and not calm and not sim_off and sp.survival == null
 
 
 ## 대장도 짝이 되나 (적장 사냥에서만).

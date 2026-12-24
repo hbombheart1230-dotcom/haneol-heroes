@@ -9,6 +9,9 @@ extends Resource
 @export var in_hunt: bool = true
 @export var in_story: bool = true
 ## 대장이 살아 있는 동안에도 협공을 시작하나. 끔 = 대장의 큰 예고 (필살)와 겹치지 않는다 (검토 12-24: 협공 시작은 예고 문을 안 거친다).
+## 본편에서 협공이 없는 전장 (처음 하는 사람의 자리: 영웅마다 첫 전장) — 난이도 calm_below 아래에서만 (0 보통 · 1 어려움 · 2 지옥). 메인 12-24.
+@export var calm_stages: PackedStringArray = PackedStringArray(["hansan_1592", "manchuria_395", "four_garrisons_1443", "chochungdo"])
+@export var calm_below: int = 1
 @export var with_boss: bool = false
 ## 적장 사냥에서는 대장도 짝이 되고 (대장 + 중장, 대장 둘), 대장이 살아 있어도 협공한다 (필살이 없는 모드, 메인 12-24).
 @export var hunt_bosses: bool = true
@@ -48,3 +51,8 @@ extends Resource
 @export var break_up: float = 132.0
 ## 외치는 순간 두 적 머리 위에 같은 표식 (HeadMark PAIR)이 떠 있는 시간 (초). 늘 떠 있는 표시는 없다 (사용자 12-24).
 @export var mark_time: float = 0.6
+
+
+## 이 전장·난이도의 본편에서 협공을 쉬나.
+func calm(stage_id: StringName, level: int) -> bool:
+	return level < calm_below and calm_stages.has(String(stage_id))

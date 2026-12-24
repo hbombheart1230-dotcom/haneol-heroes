@@ -82,6 +82,15 @@ func test_where_pairs_stand() -> void:
 	_run(1.0)
 	assert_bool(pairs.paired(a)).override_failure_message("끝없는 싸움에는 짝이 없다").is_false()
 	pairs.side = false
+	pairs.calm = true
+	_run(1.0)
+	assert_bool(pairs.paired(a)).override_failure_message("첫 전장의 보통에는 짝이 없다").is_false()
+	pairs.calm = false
+	var d := FoePairs.DATA
+	for id in ["hansan_1592", "manchuria_395", "four_garrisons_1443", "chochungdo"]:
+		assert_bool(ResourceLoader.exists("res://data/stages/%s.tres" % id)).is_true()
+		assert_bool(d.calm(id, 0) and not d.calm(id, 1)).override_failure_message(id).is_true()
+	assert_bool(d.calm(&"myeongnyang_1597", 0)).is_false()
 	_run(0.2)
 	assert_bool(pairs.paired(a) and pairs.paired(b)).override_failure_message("본편: 함께 있는 적장 둘이 짝").is_true()
 	assert_object(pairs.herder).override_failure_message("영웅에게 가까운 쪽이 몰이").is_same(a)
