@@ -35,14 +35,16 @@ func test_charge_draws_from_body() -> void:
 	fx.free()
 
 
-## 친 뒤 남는 시간 (그어진 뒤 머묾 + 마름) ≥ 0.6초 — 칼 베기·내려찍기·돌진 (영웅 3단계 본 그림 0.6초).
+## 친 뒤 남는 시간 (그어진 뒤 머묾 + 마름): 칼 베기·내려찍기는 0.6초 이상 읽히되 (영웅 3단계 본 그림 0.6초) 다음 예고 위까지 남지 않게 0.8초 아래.
+## 돌진은 0.3 ~ 0.6초 — 1.3초 남던 흙 획이 다음 예고를 덮고 영웅을 꿰뚫은 말뚝처럼 보였다 (메인 12-24).
 func test_linger() -> void:
 	for boss: String in SETS:
 		var e := _el(boss)
-		for s: ElementStrokeData in [e.cone, e.slam, e.charge]:
-			if s == null:
-				continue
-			assert_float(s.hold + s.dry).override_failure_message(boss).is_greater_equal(0.6)
+		for s: ElementStrokeData in [e.cone, e.slam]:
+			if s:
+				assert_float(s.hold + s.dry).override_failure_message(boss).is_between(0.599, 0.801)
+		if e.charge:
+			assert_float(e.charge.hold + e.charge.dry).override_failure_message(boss + " 돌진").is_between(0.299, 0.601)
 
 
 ## 칼 베기 옆 칸 채우기 (시마즈): 보통 + 어려움 한 겹 더. 오시와케는 12-23 덩어리 손질로 한 장만 (아래 시험).
