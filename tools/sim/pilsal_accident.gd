@@ -317,12 +317,12 @@ func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 		if c0 >= 0.2 and c0 < 0.5 and c.preview_slot() == SkillCaster.Slot.COUNTER:
 			c.cast(SkillCaster.Slot.COUNTER)
 		return true
-	if e.has_meta(&"pilsal_reflect_hits"):  # 되받기를 아는 손: 낮게 온 불화살이 130px 안이면 그쪽으로 내닫고, 그 사이엔 대장에게서 330px까지 물러난다
+	if e.has_meta(&"pilsal_reflect_hits"):  # 되받기를 아는 손 (글대로, 12-24): 바닥 금빛 자리 + 30px까지 물러나 서 있다가, 불화살이 내닫기 거리 안에 오면 그쪽으로 내닫는다
 		var away := p.global_position - e.global_position
-		p.set_move_input(away.normalized() if away.length() < 330.0 else Vector2.ZERO)
+		p.set_move_input(away.normalized() if away.length() < BossPilsalAnswer.data_of(e).reflect_min_px + 30.0 else Vector2.ZERO)
 		_spot = "reflect %d" % int(e.get_meta(&"pilsal_reflect_hits", 0))
 		for n in e.get_parent().get_children():
-			if n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT) and (n as EnemyArrow).traveled + 60.0 >= (n as EnemyArrow).low_from and (n as Node2D).global_position.distance_to(p.global_position) < 130.0 and not p.is_dashing():
+			if n is EnemyArrow and n.has_meta(BossPilsalAnswer.SHOT) and away.length() >= BossPilsalAnswer.data_of(e).reflect_min_px and (n as Node2D).global_position.distance_to(p.global_position) < p.dash_distance and not p.is_dashing():
 				p.request_dash(((n as Node2D).global_position - p.global_position).normalized())
 				break
 		return true
@@ -374,7 +374,7 @@ func _go(e: Enemy, p: Player, c: SkillCaster, f: int) -> bool:
 	return true
 
 
-## 올가미 감기를 아는 손: 걸리고 0.45초 뒤 222px 둘레를 한쪽으로 돈다 (막히면 반대로), 내닫기 한 번.
+## 올가미 감기를 아는 손: 걸리고 0.45초 뒤 감기는 거리 바로 밖을 한쪽으로 돈다 (막히면 반대로), 내닫기 한 번.
 func _circle(e: Enemy, p: Player, f: int) -> bool:
 	var a: Object = e.get_meta(&"pilsal_lasso")
 	var id := a.get_instance_id()
@@ -389,11 +389,12 @@ func _circle(e: Enemy, p: Player, f: int) -> bool:
 	_spot = "dist %d turned %.0f" % [off.length(), rad_to_deg(float(a.get("turned")))]
 	var out := off.normalized()
 	var along := out.orthogonal() * _side
-	var ahead := e.global_position + out.rotated(-0.5 * _side) * 222.0
+	var ring := BossPilsalAnswer.data_of(e).wrap_min_px + 25.0  # 감기는 거리 바로 밖
+	var ahead := e.global_position + out.rotated(-0.5 * _side) * ring
 	if not WalkArea.contains(p.walk_area, ahead) and absf(float(a.get("turned"))) < 0.6:
 		_side = -_side
 		along = -along
-	p.set_move_input((along + out * clampf((222.0 - off.length()) / 30.0, -1.0, 1.0)).normalized())
-	if off.length() > 205.0 and _went != id and not p.is_dashing() and p.request_dash(along):
+	p.set_move_input((along + out * clampf((ring - off.length()) / 30.0, -1.0, 1.0)).normalized())
+	if off.length() > ring - 15.0 and _went != id and not p.is_dashing() and p.request_dash(along):
 		_went = id
 	return true

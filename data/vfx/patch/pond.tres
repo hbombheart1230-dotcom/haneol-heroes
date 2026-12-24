@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PatchLookData" format=3]
+
+; 연못: 깊은 물, 끊긴 물결과 개구리밥 몇 잎.
+[ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+deep = Color(0.09, 0.24, 0.27, 1)
+body = Color(0.17, 0.38, 0.4, 1)
+light = Color(0.36, 0.57, 0.56, 1)
+shine = Color(0.95, 1, 1, 1)
+ink = Color(0.05, 0.13, 0.15, 1)
+cover = 0.63
+ragged = 0.09
+bleed = 34.0
+grain_px = 150.0
+flow = 0.1
+grain = 0.6
+gloss = 0.8
+ripples = 0.9
+weeds = 0.2
+sky = 0.25

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PatchLookData" format=3]
+
+; 불탄 바닥: 숯이 된 땅, 갈라진 금 속이 주황으로 달아오른다 (예고의 붉은빛 아님).
+[ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+deep = Color(0.08, 0.06, 0.05, 1)
+body = Color(0.17, 0.12, 0.09, 1)
+light = Color(0.34, 0.24, 0.16, 1)
+shine = Color(1, 0.86, 0.5, 1)
+ink = Color(0.05, 0.03, 0.02, 1)
+crack = Color(1, 0.6, 0.16, 1)
+cover = 0.76
+ragged = 0.09
+bleed = 24.0
+grain_px = 90.0
+flow = 0.0
+grain = 0.8
+gloss = 0.0
+cracks = 1.0
+crack_px = 44.0
+glow = 1.0
+tide = 0.3

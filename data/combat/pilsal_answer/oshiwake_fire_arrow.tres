@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="PilsalAnswerData" format=3]
 
 ; 12-23 사용자 "화살 두세 개 정도 받아치기 하면 기꺾": 네 발 가운데 보통 둘, 어려움·지옥 셋을 되받아 맞혀야 풀린다 (한 발이면 저절로 풀림 43~57%).
+; 12-24 사용자 "기꺾 안 걸려": 물러날 거리 230 → 200 (붙어 패는 자리 밖), 불화살 300 → 260 (물러난 자리에 서서 0.6초 볼 틈), 간격 1.4 → 1.35 (넷째도 창 안).
 ; 하루 쓴 봉화(불화살을 끌어 불붙이기)는 걷음.
 ; (아래는 예전 답의 내력) 오시와케 필살 답 6 '되받아치기' (12-17 사용자 승인: 셈 대신 되받기, 셈은 갈로한·갈다합만): 활 부대 총대장의 신호 불화살.
 ; 기 모으는 동안 크고 느린 불화살을 영웅에게 쏜다 (0.7초에 첫 발, 1.7초마다, 셋까지). 내달아 몸으로 받으면 있는 튕겨내기(ArrowDeflect)로
@@ -21,7 +22,7 @@ script = ExtResource("2_atk")
 resource_name = "pilsal_signal_arrow"
 kind = 1
 damage = 4
-projectile_speed = 300.0
+projectile_speed = 260.0
 projectile_range = 900.0
 projectile_radius = 22.0
 strike_sfx = &"e_bow"
@@ -32,14 +33,15 @@ script = ExtResource("1_pa")
 kind = 3
 shot = SubResource("Shot")
 reflect_by_level = PackedInt32Array(2, 3, 3)
-reflect_min_px = 230.0
+reflect_min_px = 200.0
 stand_still = true
 payoff_push = 90.0
 count = 4
 shot_first = 0.7
-shot_every = 1.4
+shot_every = 1.35
 shot_scale = 3.0
 time = 6.6
 hint = "물러나 불화살로 내달아라"
 why_text = "더 물러나라"
+why_text_2 = "불화살로 내달아라"
 hint_px = 52

@@ -1,13 +1,12 @@
 class_name PilsalReflectView
 extends Node2D
-## 오시와케 불화살: 물러날 자리의 붓 자국 (메인 12-24 — 어디까지 물러날지 안 보였다). 불화살이 낮아지는 거리에 영웅 쪽 휜 마른 획 하나 +
+## 오시와케 불화살: 물러날 자리의 붓 자국 (메인 12-24 — 어디까지 물러날지 안 보였다). 되받아지는 거리(PilsalReflectAnswer.in_place)에 영웅 쪽 휜 마른 획 하나 +
 ## 바깥을 가리키는 짧은 획 셋. 안쪽이면 바깥으로 흐르며 부르고, 다 물러나면 금빛으로 자리를 알린다. 그리기 한 번, 새 그림 없음.
 
 const PALE := Color(0.96, 0.92, 0.82)
 const GOLD := Color(0.98, 0.80, 0.34)
 const INK := Color(0.05, 0.04, 0.03)
 const HALF := 0.62  ## 휜 획의 반 각 (라디안)
-const PAST := 34.0  ## 낮아지는 거리보다 이만큼 바깥에 (그 자리에 서면 받아진다)
 
 var boss: Enemy
 var radius := 230.0
@@ -22,7 +21,7 @@ static func make(e: Enemy, low_px: float) -> PilsalReflectView:
 		return null
 	var v := PilsalReflectView.new()
 	v.boss = e
-	v.radius = low_px + PAST
+	v.radius = low_px
 	e.get_parent().add_child(v)
 	e.get_parent().move_child(v, 0)  # 몸 아래 바닥
 	v.global_position = Vector2.ZERO
@@ -34,12 +33,12 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(boss) or not BossPilsalAnswer.answering(boss):
 		queue_free()
 		return
-	var p := MetaRef.valid(boss.target) as Node2D
+	var p := MetaRef.valid(boss.target) as Player
 	if p:
 		var off := p.global_position - boss.global_position
 		if off.length() > 1.0:
 			_way = _way.slerp(off.normalized(), minf(delta * 8.0, 1.0)) if _t > delta else off.normalized()
-		_ok = move_toward(_ok, 1.0 if off.length() >= radius - PAST else 0.0, delta / 0.15)
+		_ok = move_toward(_ok, 1.0 if PilsalReflectAnswer.in_place(boss, p, radius) else 0.0, delta / 0.08)  # 판정과 같은 식: 금빛이면 정말 받아진다
 	queue_redraw()
 
 

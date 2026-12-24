@@ -132,8 +132,12 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append_array([FlowFlames.SHADER].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.FLING and not found["flow"].has(BossFlingView.DUST):  # 눌린 발밑 먼지 (27)
 		found["flow"].append(BossFlingView.DUST)
+	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LOB and not found["flow"].has(PilsalFallThud.DUST):  # 넘어지는 몸의 먼지·꺼진 땅 (27)
+		found["flow"].append_array([PilsalFallThud.DUST, PilsalFallThud.CRACK])
 	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO and not found["flow"].has(RopeStrand.SHADER):  # 밧줄 (12-23)
 		found["flow"].append(RopeStrand.SHADER)
+	if r is LightningSkill and not found["flow"].has(GwStorm.BOLT):  # 광개토 낙뢰 (27): 표시만 — 그물째 GwStorm.warm이 데운다
+		found["flow"].append(GwStorm.BOLT)
 	if r is SkillDef and String((r as SkillDef).display_name) != "":
 		found["words"].append(String((r as SkillDef).display_name))
 	for p in r.get_property_list():
@@ -167,6 +171,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return AcornFall.SHADER
 	if r is BeeStreamData:
 		return BeeStream.SHADER
+	if r is PatchLookData:  # 바닥 장판 (27)
+		return PatchFloor.SHADER
 	if r is FlowFlamesData:
 		return FlowFlames.SHADER
 	return FlowPieceFx.SHADER if r is FlowPieceData else null
