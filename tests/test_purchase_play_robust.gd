@@ -89,6 +89,7 @@ func _play() -> Array:  # [backend, stub, events, scheduled]
 	b.connect_failed.connect(func(m: String) -> void: ev["failed_conn"].append(m))
 	b.bought.connect(func() -> void: ev["bought"] += 1)
 	b.buy_failed.connect(func(m: String) -> void: ev["failed"].append(m))
+	b.query_failed.connect(func(m: String) -> void: ev["failed"].append(m))
 	b.ownership.connect(func(o: bool) -> void: ev["owned"].append(o))
 	b.pending.connect(func(o: bool) -> void: ev["pending"].append(o))
 	b.unacked_changed.connect(func(t: PackedStringArray) -> void: ev["unacked"].append(t))

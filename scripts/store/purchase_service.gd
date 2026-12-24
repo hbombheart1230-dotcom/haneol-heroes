@@ -20,6 +20,21 @@ var backend: PurchaseBackend
 ## 보류된 결제가 있다 (끝나기를 기다림, 다시 사지 않음).
 var waiting: bool = false
 var _hooked: bool = false
+## 구매 창에 보일 마지막 결과 글 (구매 복원·사기 실패). 창을 새로 열거나 다시 사기를 누르면 비운다. "" = 없음.
+var notice: String = ""
+## 구매 복원을 눌러 답을 기다리는 중 (그동안 다시 눌러도 조회하지 않는다).
+var restoring: bool = false
+## 답을 기다리는 가장 긴 시간 (초). 지나면 닿지 못한 것으로 말한다.
+const RESTORE_WAIT := 20.0
+const FINDING := "산 것을 찾는 중입니다…"
+const FOUND := "되찾았습니다. 전체판이 열려 있습니다"
+const NOT_FOUND := "이 계정에는 산 것이 없습니다"
+const UNREACHED := "Play에 닿지 못했습니다. 다시 눌러 주세요"
+const PENDING := "결제 대기 중입니다. 끝나면 구매 복원을 눌러 주세요"
+const NOT_DONE := "구매가 끝나지 않았습니다"
+var _restore_timer: Timer
+## 지난 복원이 답 없이 끝났다: 연결 중이어도 다음엔 다시 묻는다.
+var _gave_up: bool = false
 ## 연결 실패 뒤 다시 조회하기까지 (초). 실패가 이어질수록 길게, 끝 값에서 멈춘다.
 const RETRY_DELAYS: Array[float] = [5.0, 15.0, 60.0, 180.0]
 var _retry_count: int = 0
@@ -92,6 +107,11 @@ func reconnect() -> void:
 
 
 func buy() -> void:
+	notice = ""
+	if restoring:  # 사기를 누르면 복원 기다림은 그만 (오는 답은 그대로 반영된다)
+		restoring = false
+		if _restore_timer:
+			_restore_timer.stop()
 	if status == Status.UNAVAILABLE:
 		reconnect()
 		return
@@ -103,17 +123,52 @@ func buy() -> void:
 		return
 	if waiting:  # 보류된 결제가 끝나기를 기다린다 (두 번 결제하지 않게)
 		backend.restore()
-		_become(status, "결제 대기 중입니다. 끝나면 구매 복원을 눌러 주세요")
+		_become(status, PENDING)
 		return
 	_become(Status.BUYING, "")
 	backend.buy()
 
 
+## 구매 복원: 누르면 곧바로 '찾는 중', 답이 오면 되찾음 · 산 것 없음 · 닿지 못함 중 하나를 notice에 남긴다. 기다리는 동안 다시 눌러도 조회는 하나.
 func restore() -> void:
-	if status == Status.UNAVAILABLE:
+	if restoring:
+		return
+	restoring = true
+	notice = ""
+	_start_restore_timer()
+	changed.emit()
+	if backend == null or status == Status.UNAVAILABLE:
 		reconnect()
-	elif backend:
+		if backend == null and restoring:  # 이 기기에 창구가 없음
+			_end_restore(message)
+	elif status != Status.CONNECTING or backend.reachable() or _gave_up:  # 연결하는 중이면 연결된 뒤 스스로 조회한다
 		backend.restore()
+
+
+func _start_restore_timer() -> void:
+	if not is_inside_tree():
+		return
+	if _restore_timer == null:
+		_restore_timer = Timer.new()
+		_restore_timer.one_shot = true
+		_restore_timer.ignore_time_scale = true
+		_restore_timer.timeout.connect(_on_restore_timeout)
+		add_child(_restore_timer)
+	_restore_timer.start(RESTORE_WAIT)
+
+
+func _on_restore_timeout() -> void:
+	if restoring:
+		_gave_up = true
+		_end_restore(UNREACHED)
+
+
+func _end_restore(text: String) -> void:
+	restoring = false
+	notice = text
+	if _restore_timer:
+		_restore_timer.stop()
+	changed.emit()
 
 
 ## 가짜 구매 시험용: 샀던 것을 되돌린다 (환불된 것처럼).
@@ -133,6 +188,7 @@ func _hook() -> void:
 	backend.ownership.connect(_on_ownership)
 	backend.bought.connect(_on_bought)
 	backend.buy_failed.connect(_on_buy_failed)
+	backend.query_failed.connect(_on_query_failed)
 
 
 func _on_connected(price: String) -> void:
@@ -144,6 +200,8 @@ func _on_connected(price: String) -> void:
 ## 연결·상품 조회 실패: 사기 단추를 끄고 (가격 글도 지움) 잠시 뒤 다시 조회한다.
 func _on_connect_failed(reason: String) -> void:
 	price_text = ""
+	if restoring and not backend.reachable():  # 상품만 못 받은 것이면 구매 조회 답을 마저 기다린다
+		_end_restore(UNREACHED)
 	_become(Status.UNAVAILABLE, reason)
 	_schedule_retry()
 
@@ -201,6 +259,13 @@ func _on_unacked(tokens: PackedStringArray) -> void:
 
 func _on_ownership(owned: bool) -> void:
 	_save(owned, true)
+	_gave_up = false
+	if restoring:
+		_end_restore(FOUND if owned else (PENDING if waiting else NOT_FOUND))
+	elif owned:
+		notice = ""  # 뒤늦게 열렸다: 앞의 실패 글을 남기지 않는다
+	elif status == Status.BUYING:  # 구매 창이 답 없이 닫혔고 산 것도 없다
+		notice = PENDING if waiting else NOT_DONE
 	if status == Status.BUYING:  # 이미 가진 것을 사려던 경우 등: 조회 결과가 오면 사기 단추를 다시 쓸 수 있게
 		_become(Status.READY, "")
 	else:
@@ -208,11 +273,20 @@ func _on_ownership(owned: bool) -> void:
 
 
 func _on_bought() -> void:
+	notice = ""
 	_save(true)
 	_become(Status.READY, "전체판이 열렸습니다")
 
 
 func _on_buy_failed(reason: String) -> void:
+	notice = reason  # 돌아온 뒤 다시 조회·연결해도 까닭이 창에 남게
+	_become(Status.READY if status == Status.BUYING else status, reason)
+
+
+## 구매 조회가 답을 못 받음 (소유는 그대로).
+func _on_query_failed(reason: String) -> void:
+	if restoring:
+		_end_restore(UNREACHED)
 	_become(Status.READY if status == Status.BUYING else status, reason)
 
 

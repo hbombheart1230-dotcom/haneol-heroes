@@ -9,6 +9,8 @@ signal connect_failed(reason: String)
 signal ownership(owned: bool)
 signal bought()
 signal buy_failed(reason: String)
+## 구매 조회가 답을 못 받았다 (소유는 그대로). 사기 실패와 따로: 구매 창 안내가 다르다.
+signal query_failed(reason: String)
 ## 보류된 결제(통신사·현금 결제 등)가 있는지 바뀌었다. 있으면 다시 사지 않고 끝나기를 기다린다.
 signal pending(on: bool)
 ## 확인(acknowledge)이 아직 안 된 구매 토큰 목록이 바뀌었다 (PurchaseService가 구매 저장에 남긴다).
@@ -30,6 +32,11 @@ func buy() -> void:
 
 func restore() -> void:
 	pass
+
+
+## 지금 스토어에 닿아 있나 (상품만 못 받은 것과 아예 못 닿은 것을 가린다).
+func reachable() -> bool:
+	return false
 
 
 ## 나무에 붙여야 하는 노드가 있으면 (Play 플러그인의 BillingClient), 아니면 null.

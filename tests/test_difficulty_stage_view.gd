@@ -74,17 +74,16 @@ func test_lock_on_closes_hard_everywhere() -> void:
 		assert_bool(DifficultyUnlock.is_open(_hard(), _yi(), _yi(), p, null, id)).is_false()
 
 
-## 옛 저장(연 기록 전): 첫 칸을 보통으로 깼으면 그때 규칙으로 전장 통째가 열려 있었다 → 둘째 칸 어려움도 열림. 시험판 '옛 열림 기록 지우기'가 이를 되돌린다.
-func test_legacy_save_opens_whole_battlefield_until_dropped() -> void:
+## 옛 저장의 '전장 통째' 자국이 있어도 첫 칸만 깼으면 둘째 칸 어려움은 닫힘 (사용자 12-24). 지우면 자국도 없다.
+func test_legacy_marks_do_not_open_the_second_slot() -> void:
 	var first: StringName = _yi().campaign.ids()[0]
 	var second: StringName = _yi().campaign.ids()[1]
 	GameSettings.hero_cleared = {"yi_sun_sin": PackedStringArray([String(first)])}
-	var lc := {}
-	DifficultyUnlock.mark_legacy(lc, GameSettings.hero_cleared)
-	GameSettings.level_cleared = lc
+	GameSettings.level_cleared = {"~legacy": PackedStringArray(["yi_sun_sin/0/%s" % first]),
+		"~opened": PackedStringArray(["yi_sun_sin|yi_sun_sin|hard"])}
 	var p := _progress(GameSettings.hero_cleared)
-	assert_bool(DifficultyUnlock.is_open(_hard(), _yi(), _yi(), p, null, second)).is_true()  # 옛 열쇠가 전장 통째를 연다
-	assert_int(DifficultyUnlock.drop_whole_open()).is_greater(0)
+	assert_bool(DifficultyUnlock.is_open(_hard(), _yi(), _yi(), p, null, second)).is_false()
+	assert_int(DifficultyUnlock.drop_whole_open()).is_equal(2)
 	assert_bool(DifficultyUnlock.is_open(_hard(), _yi(), _yi(), p, null, second)).is_false()
 	assert_bool(DifficultyUnlock.is_open(_hard(), _yi(), _yi(), p, null, first)).is_true()  # 첫 칸은 이긴 기록으로 다시 센다
 
