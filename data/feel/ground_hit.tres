@@ -25,15 +25,16 @@ once_lift = 5.0
 script = ExtResource("2_k")
 piece_art = ExtResource("t_dot")
 pieces = Vector2i(6, 9)
-piece_size = Vector2(6, 13)
-piece_ratio = 0.8
-piece_light = Color(0.74, 0.62, 0.46, 1)
-piece_shade = Color(0.3, 0.23, 0.16, 1)
+piece_size = Vector2(8, 17)
+piece_ratio = 0.75
+piece_light = Color(0.6, 0.47, 0.33, 1)
+piece_shade = Color(0.24, 0.17, 0.11, 1)
 out_speed = Vector2(80, 220)
 up_speed = Vector2(260, 400)
 dust_art = ExtResource("t_splat")
 dust = Vector2i(3, 5)
-dust_color = Color(0.8, 0.72, 0.58, 0.45)
+dust_size = Vector2(34, 58)
+dust_color = Color(0.96, 0.91, 0.8, 0.6)
 
 [sub_resource type="Resource" id="K_ice"]
 script = ExtResource("2_k")
@@ -45,9 +46,9 @@ piece_light = Color(0.95, 0.98, 1, 1)
 piece_shade = Color(0.55, 0.72, 0.86, 1)
 bounce = 0.5
 once_art = ExtResource("t_bolt")
-once_size = Vector2(1.6, 0.5)
-once_time = 0.14
-once_color = Color(0.9, 0.97, 1, 0.9)
+once_size = Vector2(0.9, 0.2)
+once_time = 0.12
+once_color = Color(0.82, 0.92, 1, 0.65)
 
 [sub_resource type="Resource" id="K_water"]
 script = ExtResource("2_k")
