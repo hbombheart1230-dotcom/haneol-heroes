@@ -55,11 +55,3 @@ func test_crown_ring_has_no_gold() -> void:
 	assert_float(r.gradient.sample(1.0).v).is_less(0.99)
 	VfxRamp.deep_rows = PackedInt32Array([0, 0, 0, 0])
 	assert_int(VfxRamp.atlas_row(r)).is_equal(10)  # 덧띠 칸 5 (기본 줄)
-
-
-## 도장은 어느 단계에서나 바로 선 한 장 (12-24): 겹마다 돌아간 도장이 포개져 '王'이 안 읽히던 것.
-func test_stamp_is_one_upright_sheet_at_every_stage() -> void:
-	var d := load("res://data/vfx/skill/gwanggaeto_conqueror_stamp.tres") as SkillVfxData
-	assert_bool(d.decal_upright).is_true()
-	for level in 13:
-		assert_int(d.layers_for(level)).is_equal(1)

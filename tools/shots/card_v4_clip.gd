@@ -1,6 +1,6 @@
 extends SceneTree
 ## 패 v4 광개토·사임당: 패를 얹은 기술 한 번을 네 틀마다 (12-24). 패마다 같은 씨·같은 적 자리라 나란히 놓을 수 있다.
-## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/card_v4_clip.gd -- <출력> <영웅> <기술:패id 또는 기술:none[:장수[:적 id]]> …  (적 id = 졸병 대신 그 적 하나를 영웅 바로 뒤에, - = 졸병. 다섯째 = 모습 단계 값 vfx_level: 26과 같은 단계로 견줄 때)
+## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/card_v4_clip.gd -- <출력> <영웅> <기술:패id 또는 기술:none[:장수[:적 id]]> …  (적 id = 졸병 대신 그 적 하나를 영웅 바로 뒤에, - = 졸병. 다섯째 = 모습 단계 값 vfx_level: 26과 같은 단계로 견줄 때. 여섯째 = 몇 틀마다)
 
 const FRAMES := 150
 const EVERY := 4
@@ -76,7 +76,7 @@ func _one(out: String, hero: StringName, spec: String) -> void:
 			caster.cast(SLOTS[parts[0]], 1.0 if parts[0] == "charge" else 0.0, 1.0, 0.0)
 		await RenderingServer.frame_post_draw
 		most = maxi(most, int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
-		if f % EVERY == 0:
+		if f % (int(parts[5]) if parts.size() > 5 else EVERY) == 0:
 			root.get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, spec.replace(":", "-"), f], 0.88)
 	print("[card-v4] %s draws_max=%d" % [spec, most])
 	GameTime.clock = Callable()
