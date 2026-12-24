@@ -62,7 +62,7 @@ static func note_stack(player: Node2D) -> void:
 	_stack_at = now
 	var tree := player.get_tree()
 	var en := fullest(tree, player)
-	on_stack.call(en, on_body(tree, player, en).size() if en else 0, rule(player).pile_need)
+	on_stack.call(en, strength(on_body(tree, player, en), player) if en else 0, rule(player).pile_need)
 
 
 ## 쌓임 순위: 대장 3 > 중장(boss_feel) 2 > 정예 1 > 졸병 0 (벌레가 이 순서로 한 적에 몰린다).
@@ -91,6 +91,16 @@ static func rule(player: Variant = null) -> CritterPileData:
 	return c.pile if c and c.pile and c.worm_cards() >= c.pile.cards_need else null
 
 
+## 모인 힘 = 붙은 벌레들의 입을 모두 더해 패 없는 벌레 몇 마리 몫인지 (한 입 더 고른 벌레는 1마리보다 크게 센다). 문턱·나비 세기·크기가 이것으로.
+## 센 적은 벌레가 다 물기 전에 털어 내므로, 늘어난 입이 나비로 돌아온다.
+static func strength(pile: Array[SummonCritter], player: Node2D) -> int:
+	var c := (player as Player).hero.kit.tap as CritterSkill if player is Player and (player as Player).hero else null
+	var bites := 0
+	for s in pile:
+		bites += s.bites
+	return floori(float(bites) / maxf(c.bites_base if c else 4, 1.0) + 0.001)
+
+
 ## 붙은 벌레의 물기 빠르기 배율: 센 적은 천천히, 그만큼 오래 문다 (SummonCritter.bite_gap). 값이 없으면 1.
 static func bite_k(t: Enemy, player: Variant = null) -> float:
 	var r := rule(player)
@@ -117,7 +127,7 @@ static func open_on_stagger(player: Node, en: Enemy) -> bool:
 	if r == null or player == null or en == null or not is_instance_valid(en) or en.reaction == null or not en.reaction.is_staggered() or rank(en) < 2:
 		return false
 	var caster := player.get_node_or_null("SkillCaster") as SkillCaster
-	if caster == null or caster.is_counter_open() or on_body(player.get_tree(), player, en).size() < r.pile_need:
+	if caster == null or caster.is_counter_open() or strength(on_body(player.get_tree(), player, en), player) < r.pile_need:
 		return false
 	caster.open_counter(r.stagger_open)
 	return true
@@ -128,7 +138,7 @@ static func cap_of(r: CritterPileData, max_hp: int, boss: bool) -> int:
 	return maxi(roundi(float(max_hp) * (r.cap_boss if boss else r.cap_mid)), 1)
 
 
-## 한 방 피해 (순수, 시험용): 모은 수(상한 pile_cap) × 한 입 피해 × slam_k. 문턱 아래면 0, pile_full보다 적게 모았으면 모자란 만큼 더 약하다
+## 한 방 피해 (순수, 시험용): 모인 힘(strength, 상한 pile_cap) × 한 입 피해 × slam_k. 문턱 아래면 0, pile_full보다 적게 모았으면 모자란 만큼 더 약하다
 ## (넷 = 여덟의 ¼: 패 없이도 나오되 모을수록 훨씬 크게).
 static func slam_damage(r: CritterPileData, n: int, per_bite: float) -> int:
 	if r == null or n < r.pile_need:
@@ -147,18 +157,17 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 		return 0
 	var pile := on_body(tree, ctx.player, en)
 	var per := 0.0
-	var base := float((ctx.player.hero.kit.tap as CritterSkill).bites_base)
+	var n := mini(strength(pile, ctx.player), r.pile_cap)
 	for c in pile:
-		per += float(c.damage) * c.bite_scale * float(c.bites) / maxf(base, 1.0)  # 입이 많은 벌레일수록 나비도 세다 (한 입 더: 센 적은 다 물기 전에 털어 낸다)
+		per += float(c.damage) * c.bite_scale
 	per = per / maxf(float(pile.size()), 1.0)
-	var dmg := slam_damage(r, pile.size(), per)
+	var dmg := slam_damage(r, n, per)
 	if dmg <= 0:
 		return 0
 	var cap := cap_of(r, en.health.max, rank(en) >= 3)
 	dmg = mini(dmg, cap)
 	var from: Array = []
-	var n := mini(pile.size(), r.pile_cap)
-	for i in n:
+	for i in mini(pile.size(), r.pile_cap):
 		from.append(pile[i].global_position)
 		pile[i].queue_free()
 	if on_launch.is_valid():

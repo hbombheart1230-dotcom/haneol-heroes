@@ -56,7 +56,10 @@ func test_one_more_bite_makes_a_stronger_butterfly() -> void:
 		assert_int(int(more["dmg"])).override_failure_message(boss).is_greater(int(plain["dmg"]))
 
 
-func test_mixed_and_focus_report() -> void:
-	for boss: String in BOSSES:
-		for cards: Dictionary in [{&"critter_more": 1, &"critter_long": 1}, {&"critter_long": 3}, {&"major_focus": 1}, {&"major_focus": 1, &"critter_more": 1}]:
-			assert_int(int((await _fight(boss, cards))["max"])).is_greater(0)
+## 모으기가 켜지는 조합이면 (벌레 패 두 장, 한 놈 물기) 몰리기만 하고 끝나지 않는다: 나비가 정말 나온다.
+func test_every_way_to_turn_it_on_brings_a_butterfly() -> void:
+	for cards: Dictionary in [{&"critter_more": 1, &"critter_long": 1}, {&"critter_long": 2}, {&"critter_long": 3}, {&"major_focus": 1}, {&"major_focus": 1, &"critter_more": 1}]:
+		var n := 0
+		for boss: String in BOSSES:
+			n += int((await _fight(boss, cards))["slam"])
+		assert_int(n).override_failure_message(str(cards)).is_greater(0)

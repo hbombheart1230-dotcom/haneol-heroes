@@ -9,8 +9,8 @@ extends Resource
 @export var focus: bool = true
 ## 센 적(중장 이상)에 붙은 벌레의 물기 빠르기. 0.5 = 두 배 천천히 문다: 한 입과 횟수는 그대로라 모두 문 피해는 같고, 붙어 있는 시간이 길어 모인다.
 @export var focus_bite_k: float = 0.5
-## 매화가 터뜨리는 문턱 (붙은 벌레 수). 한 마리 더 두 장이면 한 번에 넷이 나와 4.
-@export var pile_need: int = 4
+## 매화가 터뜨리는 문턱 (모인 힘 CritterPile.strength: 패 없는 벌레 몇 마리 몫). 3이면 한 입 더 세 장·한 놈 물기처럼 두 마리뿐이어도 닿는다.
+@export var pile_need: int = 3
 ## 이만큼 모이면 제 세기 (그 아래는 모자란 만큼 더 약하게), 한 방 몫 상한 수, 한 입 피해 대비 배율 (한 방 = 수 × 한 입 × slam_k).
 @export var pile_full: int = 8
 @export var pile_cap: int = 12

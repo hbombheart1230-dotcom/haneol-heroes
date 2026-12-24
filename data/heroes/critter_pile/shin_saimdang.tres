@@ -5,7 +5,7 @@
 ; 사임당 '모아 터뜨리기' (벌레 패 두 장부터, 패 v4). 값의 뜻은 critter_pile_data.gd.
 [resource]
 script = ExtResource("1_pile")
-pile_need = 4
+pile_need = 3
 pile_full = 8
 pile_cap = 12
 slam_k = 80.0
