@@ -94,8 +94,8 @@ func test_table_cards_match_real_runs() -> void:
 			var u := BossRush.find(h, StringName(id))
 			assert_object(u).override_failure_message("%s: 없어진 패 %s" % [k, id]).is_not_null()
 			if u:
-				assert_int(int(stacks[id])).override_failure_message("%s: %s %d장 (최대 %d)" % [k, id, stacks[id], BranchLock.top(h.upgrade_pool, want, u)]) \
-					.is_less_equal(BranchLock.top(h.upgrade_pool, want, u))
+				assert_int(int(stacks[id])).override_failure_message("%s: %s %d장 (최대 %d)" % [k, id, stacks[id], BranchLock.top(h.upgrade_pool, u, want)]) \
+					.is_less_equal(BranchLock.top(h.upgrade_pool, u, want))
 		assert_int(absi(n - int(row.get("cards", 0)))).override_failure_message("%s: 표 %d장, 진짜 판 평균 %d장" % [k, n, row.get("cards", 0)]).is_less_equal(2)
 		var chapter := h.campaign.ids().find(StringName(k.get_slice("/", 1)))
 		by_chapter[chapter] = by_chapter.get(chapter, []) + [n]
