@@ -114,7 +114,7 @@ func _strike_fx(r: Vector3) -> void:
 			if view.has_point(at):
 				Feedback.vfx_burst(data.splinter_vfx, at, Vector2.UP)
 				if data.ground_burst > 0.0:
-					TroopHitFx.ground_burst(null, at + Vector2(0.0, VfxRng.range_f(-0.4, 0.4) * data.half_width), data.ground_burst * VfxRng.range_f(0.65, 1.2), PaintFlashLayer.Layer.TOP)
+					TroopHitFx.ground_burst(null, at + Vector2(0.0, VfxRng.range_f(-0.4, 0.4) * data.half_width), data.ground_burst * VfxRng.range_f(0.65, 1.2), PaintFlashLayer.Layer.TOP, false)  # 흙먼지 없이 (자리 여럿: 조각 상한 PaintFlashLayer.CAP 안)
 			x += data.hit_spacing
 
 
@@ -159,7 +159,6 @@ func _draw_rim() -> void:
 	_draw_lobs(r)
 
 
-## 포탄: 양 끝 대포에서 번갈아 줄 위 고른 자리로 (CannonLob, 붓 그림 셋 ShotInk = 그리기 호출 많아야 셋).
 ## 물살이 줄을 쓸고 감: 띠 안 높이마다 긴 붓 획이 한쪽으로 흘러간다 (판 번쩍 대신 움직임, 12-24 troops-29).
 func _sweep(r: Vector3) -> void:
 	var l := PaintFlashLayer.shared() if data.sweep_streaks > 0 else null
@@ -177,6 +176,7 @@ func _sweep(r: Vector3) -> void:
 			Vector2(span, span * 0.06), 0.0, 0.4, data.sweep_time * VfxRng.range_f(0.7, 1.0), data.sweep_color)
 
 
+## 포탄: 양 끝 대포에서 번갈아 줄 위 고른 자리로 (CannonLob, 붓 그림 셋 ShotInk = 그리기 호출 많아야 셋).
 func _draw_lobs(r: Vector3) -> void:
 	var t := CannonLob.progress(clock.warn, data.lob)
 	if t < 0.0:
