@@ -55,7 +55,7 @@ func _play(sim: BossSim, p: Player, a: AutoAttack, c: SkillCaster, secs: float, 
 ## [직접 고른 영웅의 피해, 부른 영웅의 피해, 직접 고른 쪽 가장 큰 한 대, 부른 쪽 가장 큰 한 대]
 func _pair(id: String, taps: bool) -> Array:
 	var data := HomeSummonData.get_default()
-	var secs := 5.0 if taps else 4.0
+	var secs := 5.0 if taps else 7.0  # 기술: 남는 별자리의 마지막 닿음까지 (4초면 끝 틀 하나 차이로 한 번 빠졌다)
 	var at := data.ally_offset
 	# 직접 고른 영웅
 	var sim := await _setup(_load(id))
