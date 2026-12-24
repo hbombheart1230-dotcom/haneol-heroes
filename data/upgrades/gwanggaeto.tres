@@ -321,7 +321,6 @@ id = &"thunder"
 title = "벼락"
 color = Color(0.78, 0.72, 1.0, 1)
 frame = Color(0.6, 0.52, 0.88, 1)
-reward = SubResource("Up_path_bolts")
 reward_at = 6
 rule = ExtResource("rule_bolt")
 
@@ -331,7 +330,6 @@ id = &"earth"
 title = "땅"
 color = Color(0.88, 0.7, 0.42, 1)
 frame = Color(0.58, 0.42, 0.3, 1)
-reward = SubResource("Up_earth_split")
 reward_at = 6
 rule = ExtResource("rule_crack")
 

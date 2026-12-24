@@ -363,7 +363,6 @@ id = &"ink"
 title = "먹"
 color = Color(0.78, 0.8, 0.86, 1)
 frame = Color(0.5, 0.52, 0.6, 1)
-reward = SubResource("Up_ink_splash")
 reward_at = 6
 rule = ExtResource("rule_pool")
 
@@ -373,7 +372,6 @@ id = &"critter"
 title = "벌레"
 color = Color(0.62, 0.88, 0.48, 1)
 frame = Color(0.48, 0.7, 0.36, 1)
-reward = SubResource("Up_flower_bees")
 reward_at = 6
 rule = ExtResource("rule_egg")
 
