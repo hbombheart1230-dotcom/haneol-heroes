@@ -57,13 +57,13 @@ func test_every_blade_captain_draws_its_own_cut() -> void:
 		assert_object(_cuts()[-1].data).is_same(want)
 
 
-## 한 바퀴 도는 베기는 어느 순간에도 온 고리가 아니다 (300도까지) — 꼬리가 먼저 마르고 안에서 감겨 나온다.
+## 한 바퀴 도는 베기는 어느 순간에도 온 고리가 아니다 (200도까지) — 꼬리가 먼저 마르고 안에서 감겨 나온다.
 func test_full_spins_never_close_into_a_ring() -> void:
 	for id: String in SPINS:
 		var e := _enemy(id)
 		var c := BossHitFx.blade(e.data.attack_fx, e.data.id, 360.0)
 		assert_object(c).override_failure_message(id).is_not_same(BossHitFx.blade(e.data.attack_fx, e.data.id, 110.0))
-		assert_float(c.span * 360.0).is_less_equal(300.0)
+		assert_float(c.span * 360.0).is_less_equal(200.0)  # 가는 획은 300도여도 고리로 보였다 (12-25 화면)
 		assert_float(c.hold).is_less(0.0)
 		assert_float(c.spiral).is_greater(0.2)
 		assert_int(c.lines).is_equal(1)
