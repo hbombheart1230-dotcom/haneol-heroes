@@ -9,17 +9,17 @@ extends Resource
 @export var light: Color = Color(0.6, 0.72, 0.35)
 @export var shine: Color = Color(0.97, 1.0, 0.86)
 @export var ink: Color = Color(0.07, 0.09, 0.05)
-## 진하기 (1 = 바닥이 안 비침) · 가장자리 들쭉날쭉한 몫 (반지름의, 안쪽으로만) · 두께감(px, 볼록한 턱의 폭).
+## 진하기 (1 = 바닥이 안 비침) · 가장자리 들쭉날쭉한 몫 (반지름의, 안쪽으로만, 0.1까지 = 그림 끝과 판정 끝의 차이) · 가장자리가 바닥에 스며 옅어지는 폭(px).
 @export_range(0.0, 1.0) var cover: float = 0.85
-@export_range(0.0, 0.4) var ragged: float = 0.14
-@export var thick: float = 26.0
+@export_range(0.0, 0.1) var ragged: float = 0.08
+@export var bleed: float = 34.0
 ## 결: 크기(px) · 흐르는 빠르기 · 세기.
 @export var grain_px: float = 120.0
 @export var flow: float = 0.12
 @export var grain: float = 0.5
-## 빛 반사 세기 · 날카로움.
+## 흐르는 빛 붓결 세기 · 밟은 발에 늘어붙는 실 (0 = 방울만 튐).
 @export var gloss: float = 0.9
-@export var sharp: float = 26.0
+@export_range(0.0, 1.0) var sticky: float = 0.0
 ## 올라오는 방울 (칸마다 하나가 부풀다 터짐): 많음 0~1 · 가장 큰 반지름(px) · 거품처럼 뭉침 0~1.
 @export_range(0.0, 1.0) var bubbles: float = 0.0
 @export var bubble_px: float = 13.0
@@ -34,6 +34,6 @@ func material() -> ShaderMaterial:
 	m.shader = PatchFloor.SHADER
 	for k: String in ["deep", "body", "light", "shine", "ink"]:
 		m.set_shader_parameter(k + "_col", get(k))
-	for k: String in ["cover", "ragged", "thick", "grain_px", "flow", "grain", "gloss", "sharp", "bubbles", "bubble_px", "foam", "ripples", "weeds"]:
+	for k: String in ["cover", "ragged", "bleed", "grain_px", "flow", "grain", "gloss", "sticky", "bubbles", "bubble_px", "foam", "ripples", "weeds"]:
 		m.set_shader_parameter(k, get(k))
 	return m

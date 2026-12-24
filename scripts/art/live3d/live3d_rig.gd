@@ -25,6 +25,7 @@ var _flip := 0.0
 var _waist := 0.9
 ## 뒤로 넘어진 정도 (set_fall): 각(라디안, 0 = 섬, PI/2 = 등이 땅에), 등 두께(m), 튄 높이(m), 옆으로 구른 각.
 var _fall := Vector4.ZERO
+var _slide := 0.0  # 보는 쪽 앞뒤로 밀린 거리(m), 넘어짐 자세일 때만
 var _bend: Node
 var _spine := -1  # 돌릴 척추가 있나 (-1 = 아직 안 봄)
 
@@ -129,6 +130,7 @@ func set_facing(v: Vector2, delta: float) -> void:
 func _place() -> void:
 	if _fall != Vector4.ZERO:
 		pivot.transform = fall_pose(_yaw, _fall)
+		pivot.position += Basis(Vector3.UP, _yaw) * Vector3(0.0, 0.0, _slide)
 		return
 	if _flip == 0.0 and _tilt == Vector2.ZERO:
 		pivot.transform = Transform3D(Basis(Vector3.UP, _yaw), Vector3.ZERO)
@@ -143,8 +145,9 @@ func _place() -> void:
 
 
 ## 뒤로 넘어짐: 발뒤꿈치를 축으로 등 쪽으로 눕고, 등이 땅에 닿게 등 두께만큼 띄운다. roll = 누운 채 옆으로 구름. 모두 0이면 끔.
-func set_fall(angle: float, back: float, bounce: float = 0.0, roll: float = 0.0) -> void:
+func set_fall(angle: float, back: float, bounce: float = 0.0, roll: float = 0.0, slide: float = 0.0) -> void:
 	_fall = Vector4(angle, back, bounce, roll)
+	_slide = slide
 	_place()
 
 
@@ -240,6 +243,8 @@ func reset_for_reuse() -> void:
 	_upper_w = 0.0
 	tree.set("parameters/layer/blend_amount", 0.0)
 	set_lean(Vector2.ZERO, 0.0, 0.0, 0.0)
+	set_fall(0.0, 0.0)
+	set_body(Vector2.ZERO, 0.0, 0.0, 0.0)
 	park()
 
 

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 오이당이 등으로 떨어질 때 튀는 흙덩이와 이끼 (27): 위로 솟았다 무겁게 떨어진다. 그림 없음.
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
+
+[resource]
+script = ExtResource("2_vfx")
+resource_name = "oidang fall clods"
+shape = 3
+count = 22
+aim = 2
+spread_deg = 150.0
+speed = Vector2(320, 760)
+damping = 1.2
+gravity = 1500.0
+spawn_radius = 120.0
+life = Vector2(0.5, 0.95)
+size = Vector2(12, 30)
+size_end = 0.7
+spin = 9.0
+color = Color(0.3, 0.32, 0.2, 1)
+color_end = Color(0.16, 0.15, 0.1, 0)
+accent_every = 3
+accent_color = Color(0.5, 0.58, 0.26, 1)
+glow = 0.0
