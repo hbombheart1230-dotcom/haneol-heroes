@@ -38,7 +38,7 @@ func test_each_title_met_and_not_met() -> void:
 	assert_array(_ids(_ctx({"nofall": true}))).contains_exactly(["at_once"])
 	assert_array(_ids(_ctx({"nohit": true}))).contains_exactly(["hair0"])
 	assert_array(_ids(_ctx({"nohit": true, "level": 1}))).contains_exactly(["hair1"])
-	assert_array(_ids(_ctx({"nohit": true, "level": 2}))).contains_exactly(["hair2", "hell_win"])
+	assert_array(_ids(_ctx({"nohit": true, "level": 2}))).contains_exactly(["hell_win", "hair2"])
 	assert_array(_ids(_ctx({"rank": 0}))).contains_exactly(["first_carve", "first_place"])
 	assert_array(_ids(_ctx({"prev_t": 215.0}))).contains_exactly(["beat_self"])
 	assert_array(_ids(_ctx({"prev_t": 205.0}))).is_empty()  # 십 초 못 미침
