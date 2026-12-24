@@ -6,11 +6,11 @@ extends Resource
 ## 터지는 틀의 봉우리 (BossHitFx).
 @export var hit: BossHitData
 @export_group("항아리와 심지")
-@export var px: float = 40.0  ## 배 반지름
+@export var px: float = 45.0  ## 배 반지름
 @export_range(0.05, 0.6) var throw_at: float = 0.14  ## 예고의 이 몫에서 손을 떠난다
 @export var lift: float = 60.0  ## 포물선의 가장 높은 곳 (손과 땅을 이은 줄 위로). 거인의 손은 화면 위 끝이라 높이 던지면 심지가 안 보인다
-@export var turns: float = 1.15  ## 날아가며 도는 바퀴
-@export var fuse: float = 118.0  ## 다 안 탄 심지. 남은 길이 = 남은 때
+@export var turns: float = 1.4  ## 날아가며 도는 바퀴
+@export var fuse: float = 170.0  ## 다 안 탄 심지. 남은 길이 = 남은 때
 @export_group("깨진 조각")
 @export var shard_life: float = 1.1
 @export var shard_reach: float = 0.8  ## 판정 반지름의 몫

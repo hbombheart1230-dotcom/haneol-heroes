@@ -67,3 +67,31 @@ func test_breaks_with_fire_or_as_a_dud() -> void:
 		assert_int(n.z_index).is_equal(0)  # 누운 조각은 몸 아래
 		n._process(1.0)
 		assert_bool(n.is_queued_for_deletion()).is_true()
+
+
+## 입과 심지가 늘 보인다: 나는 동안 옹기 입이 보는 이 쪽(위)을 향한다.
+func test_mouth_never_turns_away() -> void:
+	for i in 21:
+		assert_float((PowderJarFx.tumble(i / 20.0, 1.4) * Vector3(0, 0, 1)).dot(SteelTrapMesh.EYE)).is_greater(0.0)
+
+
+## 치는 순간 던진 항아리를 찾아 깬다 (메타로 이어짐), 두 번 깨지지 않는다.
+func test_hit_finds_the_thrown_jar_once() -> void:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	e.data = load("res://data/enemies/tsushima_pirate_chief.tres") as EnemyData
+	host.add_child(e)
+	e.set_physics_process(false)
+	for ph in e.data.phases:
+		for p: EnemyAttackData in ph.patterns:
+			if p and p.move_name == "화약 항아리":
+				e.attack.data = p
+	assert_str(e.attack.data.move_name).is_equal("화약 항아리")
+	e.attack.state = EnemyAttack.State.WINDUP
+	var n := PowderJarFx.start(e)
+	assert_object(n).is_not_null()
+	assert_bool(PowderJarFx.hit(e, Vector2(300, 0), 165.0)).is_true()
+	assert_bool(n.dud).is_false()
+	assert_bool(is_instance_valid(n._fire) and is_instance_valid(n._smoke)).is_true()
+	assert_bool(PowderJarFx.hit(e, Vector2(300, 0), 165.0)).is_false()

@@ -7,6 +7,7 @@ extends Node2D
 const JAR := preload("res://shaders/powder_jar.gdshader")
 const FIRE := preload("res://shaders/jar_fire.gdshader")
 const SMOKE := preload("res://shaders/jar_smoke.gdshader")
+const SPARK := preload("res://shaders/jar_spark.gdshader")
 const META := &"powder_jar"
 const OVER := 7  ## 몸 위 (심지와 같은 층)
 const LAID := 0.42  ## 조각이 눕고 나면 몸 아래로
@@ -16,7 +17,8 @@ const STEP := 1.0 / 60.0
 const WIDE := 11.0
 const CORD := Color(0.93, 0.80, 0.66)
 const FALL := 2400.0
-const SPARKS := 9
+const LEAN := 0.95  ## 돌 때 입이 기우는 각 (입과 심지가 늘 보이게 곤두박질치지 않는다)
+const GLOW := 46.0  ## 심지 불의 반 크기
 
 var d: PowderJarData
 var boss: WeakRef
@@ -30,12 +32,11 @@ var _debt := 0.0
 var _at := Vector2.ZERO  # 옹기 가운데 (세계)
 var _up := 0.0  # 땅에서 뜬 높이
 var _v := 0.0
-var _axis := Vector3.RIGHT  # 도는 축
 var _thrown := false
 var _rot := Basis.IDENTITY
 var _jar: MeshInstance2D
 var _cord: Node2D
-var _spark: Node2D
+var _spark: MeshInstance2D
 var _strand := RopeStrand.new()
 var _rope: VerletRope
 var _fire: MeshInstance2D
@@ -57,7 +58,7 @@ static func start(e: Enemy) -> PowderJarFx:
 	n._legs = LassoLegs.new(e)
 	e.get_parent().add_child(n)
 	n.global_position = Vector2.ZERO
-	e.set_meta(META, weakref(n))
+	e.set_meta(META, n)
 	n._fly()
 	n._show()
 	return n
@@ -71,8 +72,8 @@ static func make(look: PowderJarData) -> PowderJarFx:
 	n._cord.material = RopeStrand.material()
 	n._cord.draw.connect(n._draw_cord)
 	n._jar = _piece(PowderJarMesh.jar(true), JAR, {"noise_tex": InkNoise.texture(), "part": PowderJarMesh.parts(), "px": look.px, "life": look.shard_life})
-	n._spark = Node2D.new()
-	n._spark.draw.connect(n._draw_spark)
+	n._spark = _piece(PowderJarMesh.quad(), SPARK, {"hot": look.palette.hot, "core": look.palette.core, "body": look.palette.body})
+	n._spark.visible = false
 	for c: Node in [n._cord, n._jar, n._spark]:
 		n.add_child(c)
 	return n
@@ -179,16 +180,20 @@ func _fly(delta: float = 0.0) -> void:
 	var foot := e.global_position
 	var hand := _legs.hand()
 	var spot := path(hand, a.target_point + Vector2(0, -d.px * 0.5), flown(_r, d.throw_at), d.lift)
-	var way := a.target_point - foot
 	var k := flown(_r, d.throw_at)
 	if k > 0.0 and not _thrown:
 		_thrown = true
-		_axis = Vector3(-way.y, way.x, 0.0).normalized() if way.length() > 1.0 else Vector3.UP
 		_play(&"e_swing", 0.8)
 	_at = spot
 	_up = maxf(foot.lerp(a.target_point, k).y - spot.y - d.px * 0.5, 0.0)
-	var lean := 0.16 * sin(_clock * 9.0) * (1.0 - k)
-	_rot = Basis(Vector3(0, 1, 0), lean) if k <= 0.0 else Basis(_axis, TAU * d.turns * k)
+	_rot = tumble(k, d.turns)
+
+
+## 순수: 날아가는 옹기의 몸놀림 — 제 몸도 돌고 (물결무늬가 지나감), 기운 입이 한 바퀴 넘게 휘돈다 (심지가 채찍처럼).
+static func tumble(k: float, turns: float) -> Basis:
+	var up := Vector3(0, 0, 1)
+	var round := TAU * turns * k
+	return Basis(up, round) * Basis(Vector3(1, 0, 0), -LEAN * smoothstep(0.0, 0.2, k)) * Basis(up, round * 0.7)
 
 
 ## 순수: 손을 떠난 뒤의 몫 (0 = 아직 손, 1 = 땅).
@@ -236,7 +241,13 @@ func _show() -> void:
 			move_child(_cord, _jar.get_index())
 		m.set_shader_parameter("glow", smoothstep(0.55, 1.0, _r) * (0.8 + 0.2 * sin(_clock * 43.0)))
 		_cord.queue_redraw()
-		_spark.queue_redraw()
+		_spark.visible = _rope != null and not dud
+		if _rope:
+			var grow := lerpf(1.0, 1.6, _r * _r)
+			_spark.transform = Transform2D(0.0, Vector2.ONE * GLOW * grow, 0.0, _rope.points[-1])
+			var s := _spark.material as ShaderMaterial
+			s.set_shader_parameter("t", floorf(fposmod(_clock * lerpf(20.0, 40.0, _r), 900.0)))
+			s.set_shader_parameter("beat", 0.85 + 0.15 * sin(_clock * 41.0))
 		return
 	m.set_shader_parameter("hot", 0.0 if dud else 1.0 - smoothstep(0.03, 0.34, broke))
 	for n: MeshInstance2D in [_fire, _smoke]:
@@ -254,30 +265,13 @@ func _draw_cord() -> void:
 	_strand.flush(_cord)
 
 
-## 타는 끝: 빛 번짐 · 불똥 줄기 · 흰 심. 짧아질수록 크고 빠르다.
-func _draw_spark() -> void:
-	if _rope == null or dud:
-		return
-	var pal := d.palette
-	var tip := _rope.points[-1]
-	var grow := lerpf(1.0, 1.7, _r * _r)
-	var tick := floorf(_clock * lerpf(20.0, 40.0, _r))
-	InkPaint.wash(_spark, tip, 30.0 * grow * (0.85 + 0.15 * sin(_clock * 41.0)), Color(pal.core, 0.8))
-	for i in SPARKS:
-		var way := Vector2.from_angle(TAU * (i + FuseArt._hash(tick, 3.0 + i)) / SPARKS)
-		var far := grow * (12.0 + 34.0 * FuseArt._hash(tick, 7.0 + i))
-		InkPaint.tail(_spark, tip + way * 4.0, way + Vector2(0, 0.25), far, 6.0, pal.core if i % 3 else pal.hot)
-	InkPaint.stamp(_spark, InkPaint.DOT, tip, _clock * 3.0, Vector2.ONE * 20.0 * grow, pal.body)
-	InkPaint.stamp(_spark, InkPaint.DOT, tip, -_clock * 5.0, Vector2.ONE * 12.0 * grow, pal.hot)
-
-
-## 판 시작 예열 (FxWarmupLayer): 세 셰이더와 그물을 아주 작게 한 번.
+## 판 시작 예열 (FxWarmupLayer): 네 셰이더와 그물을 아주 작게 한 번.
 static func warm(parent: Node) -> void:
 	var all := Node2D.new()  # 예열 층에서는 셰이더 하나에 노드 하나로 센다
 	all.material = CanvasItemMaterial.new()
 	parent.add_child(all)
 	for x: Array in [[PowderJarMesh.jar(true), JAR, {"part": PowderJarMesh.parts(), "px": 1.0}], [PowderJarMesh.jar(false), JAR, {"part": PowderJarMesh.parts(), "px": 1.0}],
-			[PowderJarMesh.fire(), FIRE, {"age": 0.1}], [PowderJarMesh.smoke(), SMOKE, {"age": 0.3}]]:
+			[PowderJarMesh.fire(), FIRE, {"age": 0.1}], [PowderJarMesh.smoke(), SMOKE, {"age": 0.3}], [PowderJarMesh.quad(), SPARK, {}]]:
 		var n := _piece(x[0], x[1], x[2])
 		(n.material as ShaderMaterial).set_shader_parameter("noise_tex", InkNoise.texture())
 		all.add_child(n)

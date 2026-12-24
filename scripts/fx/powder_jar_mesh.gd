@@ -21,6 +21,7 @@ static var _jar: Array[ArrayMesh] = []
 static var _parts := PackedVector4Array()
 static var _fire: ArrayMesh
 static var _smoke: ArrayMesh
+static var _quad: ArrayMesh
 
 
 ## 입이 이쪽을 보면 입을 나중에, 저쪽을 보면 밑을 나중에 그린다 (깊이를 안 재는 2D라 그물이 둘).
@@ -156,6 +157,17 @@ static func smoke() -> ArrayMesh:
 			m.i.append_array([v, v + 1, v + 2, v, v + 2, v + 3])
 		_smoke = m.commit()
 	return _smoke
+
+
+## 네모 하나 (심지 불).
+static func quad() -> ArrayMesh:
+	if _quad == null:
+		var m := _Bag.new()
+		for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			m.point(q, q, Color.WHITE)
+		m.i.append_array([0, 1, 2, 0, 2, 3])
+		_quad = m.commit()
+	return _quad
 
 
 class _Bag:
