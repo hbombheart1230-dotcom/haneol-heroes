@@ -12,11 +12,11 @@ extends Resource
 @export var flash_radius: float = 60.0
 
 
-## 별 하나를 이었다 (prev → p). 반환: 그었는지 (시험).
-func on_link(prev: Vector2, p: Vector2, level: int) -> bool:
+## 별 하나를 이었다 (prev → p). thick = 맞는 폭이 굵어진 배. 반환: 그었는지 (시험).
+func on_link(prev: Vector2, p: Vector2, level: int, thick: float = 1.0) -> bool:
 	if link == null or prev.distance_squared_to(p) < 1.0:
 		return false
-	Feedback.vfx_strip_for(link, prev, p, level, link_width)
+	Feedback.vfx_strip_for(link, prev, p, level, link_width * thick)
 	return true
 
 

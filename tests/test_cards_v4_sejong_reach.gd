@@ -1,12 +1,12 @@
 extends GdUnitTestSuite
-## 세종 패 v4의 크기 (12-24 밤 규칙): 패 0장 = 26의 첫 물결 크기 이상, 4단계 + 넓게 3장 = 둥근 끝 340, 넓게는 어느 단계에서도 헛패가 아님.
+## 세종 패 v4의 크기 (12-24 밤 규칙): 패 0장 = 26의 2단계 (경지만으로 오르던) 크기 이상, 4단계 + 넓게 3장 = 둥근 끝 340, 넓게는 어느 단계에서도 헛패가 아님.
 ## 정음진 글자 크기·회전·지속은 패로도 그대로. 표 줄: [sj-size] (판정 값), [sj-hit] (실제로 쳐서 닿은 끝·맞은 수, 졸병 스물넷).
 
 const Lib := preload("res://tests/hero_balance_lib.gd")
 const WIDE := {"tap": "jeong_wide", "dash": "meteor_wide", "charge": "star_dmg", "counter": "sundial_long"}
 const SLOT := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
-## 26의 첫 물결 크기 (바탕 × 0.88, 끝 340).
-const FIRST := {"tap": 96.8, "dash": 114.4, "charge": 54.56, "counter": 316.8}
+## 26에서 패 없이 경지만으로 오르던 크기 (바탕 × 1.0, 끝 340).
+const FIRST := {"tap": 110.0, "dash": 130.0, "charge": 62.0, "counter": 340.0}
 
 
 func after_test() -> void:
@@ -55,11 +55,30 @@ func test_hit_table() -> void:
 	assert_bool(true).is_true()
 
 
-func test_no_cards_not_smaller_than_first_wave_of_26() -> void:
+func test_no_cards_not_smaller_than_26() -> void:
 	for slot: String in FIRST:
 		var d := await _def(slot, 0, 0)
 		var v := float(d.get("line_width" if slot == "charge" else "radius"))
 		assert_float(v).override_failure_message("%s %.1f" % [slot, v]).is_greater_equal(FIRST[slot] - 0.1)
+
+
+## 넓게 3장(2단계)이면 그림이 패 없을 때보다 25% 넘게 커 보인다. 해시계는 지름이 이미 화면 끝이라 적 머리 위 바늘이 커진다.
+func test_wide_three_looks_bigger() -> void:
+	for slot: String in WIDE:
+		var v: Array[float] = []
+		for c: Array in [[0, 0], [1, 1], [2, 3]]:
+			var d := await _def(slot, c[0], c[1])
+			v.append((d as ConstellationSkill).thick() if slot == "charge" else float(d.get("mark_size" if slot == "counter" else "radius")))
+		print("[sj-look] %s 0장 %.2f 1장 %.2f 3장 %.2f = %.2f배" % [slot, v[0], v[1], v[2], v[2] / v[0]])
+		assert_float(v[2] / v[0]).override_failure_message(slot).is_greater_equal(1.25)
+		assert_float(v[1]).is_greater(v[0])
+
+
+## 성좌진 세기: 26은 패 없이도 2단계 몫(1.2배)까지 저절로 올랐다.
+func test_no_cards_charge_power_as_26() -> void:
+	var sk := (load("res://data/heroes/sejong.tres") as HeroData).kit.charge as ConstellationSkill
+	assert_float(sk.charge_scaling.growth_damage[0]).is_greater_equal(1.2)
+	assert_float(sk.thick()).is_equal_approx(1.0, 0.001)
 
 
 func test_top_with_wide_reaches_the_edge() -> void:
