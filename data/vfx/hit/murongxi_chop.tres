@@ -32,6 +32,5 @@ chip_rise = 0.75
 chip_from = 0.3
 chip_fly = 0.55
 chip_long = 1.0
-chip_soft = 0.6
 chip_dark = Color(0.74, 0.85, 0.93, 1)
 chip_light = Color(1, 1, 1, 1)
