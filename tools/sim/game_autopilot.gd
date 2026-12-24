@@ -81,7 +81,7 @@ func _initialize() -> void:
 	# 엔진 인자(--fixed-fps)는 get_cmdline_args에 안 남는다 → 워크플로가 넘긴 HH_FIXED_FPS로 알림. CPU 이름: 다른 기계끼리는 수학 함수
 	# (FMA 여부)가 끝자리까지 달라 판이 갈릴 수 있다 — 같은 기계 안에서 같은 씨앗 두 번으로 확인.
 	print("[vs-det] fixed-fps %s, cpu %s" % [OS.get_environment("HH_FIXED_FPS") if OS.get_environment("HH_FIXED_FPS") != "" else "OFF", OS.get_processor_name()])
-	_run()
+	if BotHands.allowed(self): _run()  # 재기는 손 이름(HH_BOT)이 있어야 (12-24)
 
 
 func _list(name: String, fallback: Array) -> Array:
@@ -353,8 +353,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			r["_await"] = float(r.get("_await", 0.0)) + dt
 			var p := bot.player.global_position
 			var ex: Vector2 = zh.plan.nearest_exit(p)
-			var dir: Vector2 = zh._exit_dir(p)
 			var reach: float = zh.plan.zone().exit_reach if zh.plan.zone() else 480.0
+			var dir: Vector2 = BotHop.steer(zh._exit_dir(p), p.distance_to(ex), reach, dt)
 			if ex == Vector2.INF or p.distance_to(ex) < reach * 0.8 or float(r["_await"]) > 3.0:
 				if not bot.player.is_dashing():
 					bot.player.request_dash(dir)

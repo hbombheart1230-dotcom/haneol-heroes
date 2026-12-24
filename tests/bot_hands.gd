@@ -78,6 +78,23 @@ static func s(key: String) -> String:
 	return String(P[key])
 
 
+## 재기 도구(tools/sim/)는 손을 적어야 돈다 (12-24): 이름이 없거나 틀리면 옛 봇·human 값으로 조용히 돌아, 같은 묵포도 보통이 11/12와 3/12로 갈렸다.
+## 옛 봇을 일부러 볼 때만 HH_BOT=plain. 영상·끊김 도구(tools/sim/ 밖)는 그대로 둔다. 안 되면 실패로 끝낸다.
+static func allowed(tree: SceneTree) -> bool:
+	var where := String((tree.get_script() as Script).resource_path)
+	if not refuses(RAW, where):
+		return true
+	push_error("[bot] HH_BOT=%s: 재기에는 손 이름이 있어야 한다 (정본 = v13persona0~23, 옛 봇은 plain)" % RAW)
+	print("[bot] REFUSED HH_BOT=%s" % RAW)
+	tree.quit(1)
+	return false
+
+
+## 순수: 이 이름·이 도구면 돌리지 않는가.
+static func refuses(raw: String, where: String) -> bool:
+	return where.begins_with("res://tools/sim/") and raw != "plain" and not BotProfile.has(raw.trim_prefix("v13"))
+
+
 ## 판마다 한 번 (봇 인스턴스가 바뀌면): 판 상태를 비운다.
 static func bind(bot: BossSim) -> bool:
 	var id := bot.get_instance_id()

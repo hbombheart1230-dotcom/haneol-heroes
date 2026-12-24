@@ -22,6 +22,7 @@ static var _diff_got := -1
 
 static func apply_if_asked(tree: SceneTree, game_seed: int) -> void:
 	BotRng.game_seed = game_seed  # 손 봇 난수 (HH_BOT, 판 씨앗에서 따로)
+	BotHop.reset()
 	BotHands._bound = 0  # 판마다 봇 상태를 꼭 비운다 (새 봇이 앞 판 봇과 같은 인스턴스 id를 받으면 bind가 건너뛰던 틈, 12-22)
 	WakiRelief.reset(tree, game_seed)  # 와키 군기 완화 후보 HH_AP_WAKI_RELIEF (12-22 제안용)
 	_seed = game_seed

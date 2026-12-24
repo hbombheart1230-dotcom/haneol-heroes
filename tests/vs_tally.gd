@@ -217,9 +217,9 @@ static func meta(kind: String, miss: float, r: Dictionary) -> String:
 	var m: Dictionary = r.get("_meta", {})
 	var env := func(k: String) -> String: return OS.get_environment(k) if OS.get_environment(k) != "" else "-"
 	var build: String = OS.get_environment("GITHUB_SHA") if OS.get_environment("GITHUB_SHA") != "" else env.call("HH_BUILD")
-	return " | meta build=%s run=%s mode=%s diff=%s miss=%s human=%s view=%s speed=%s limit=%s cards=%s" % [String(build).left(12),
+	return " | meta build=%s run=%s mode=%s diff=%s miss=%s human=%s view=%s speed=%s limit=%s cards=%s hand=%s" % [String(build).left(12),
 		env.call("GITHUB_RUN_ID"), m.get("mode", kind), m.get("diff", env.call("HH_AP_DIFFICULTY")), str(miss), m.get("human", env.call("HH_HUMAN")),
-		m.get("view", "-"), m.get("speed", "-"), m.get("limit", "-"), m.get("cards", "first")]
+		m.get("view", "-"), m.get("speed", "-"), m.get("limit", "-"), m.get("cards", "first"), env.call("HH_BOT")]
 
 
 func write(r: Dictionary) -> void:

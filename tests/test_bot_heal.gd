@@ -23,6 +23,27 @@ func test_only_bot13_has_the_cells() -> void:
 	assert_float(BotPersona.axis_of(20, "heal_eye", BotHeal.AXES["heal_eye"])).is_greater(BotPersona.axis_of(21, "heal_eye", BotHeal.AXES["heal_eye"]))
 
 
+func test_measuring_needs_a_known_hand() -> void:
+	var ap := "res://tools/sim/ap/stages_run.gd"
+	for raw: String in ["", "humann", "v13", "persona24"]:
+		assert_bool(BotHands.refuses(raw, ap)).is_true()
+	for raw: String in ["plain", "human", "persona0", "v13persona23", "v13human"]:
+		assert_bool(BotHands.refuses(raw, ap)).is_false()
+	assert_bool(BotHands.refuses("", "res://tools/shots/boss_fight_movie.gd")).is_false()
+
+
+func test_hop_turns_only_when_stuck() -> void:
+	BotHop.reset()
+	for i in 120:  # 가까워지는 동안은 받은 방향 그대로
+		assert_vector(BotHop.steer(Vector2.UP, 900.0 - i * 3.0, 480.0, 1.0 / 60.0)).is_equal(Vector2.UP)
+	var turned := false
+	for i in 90:  # 1초 넘게 그 자리
+		turned = turned or BotHop.steer(Vector2.UP, 616.0, 480.0, 1.0 / 60.0) != Vector2.UP
+	assert_bool(turned).is_true()
+	assert_vector(BotHop.steer(Vector2.UP, 300.0, 480.0, 1.0 / 60.0)).is_equal(Vector2.UP)  # 닿는 거리면 난간 쪽
+	BotHop.reset()
+
+
 func test_why_order() -> void:
 	assert_str(BotHealLog.why(true, "dash", true, true, true, true, true)).is_equal("go")
 	assert_str(BotHealLog.why(false, "dash", true, false, false, false, false)).is_equal("dodge")
