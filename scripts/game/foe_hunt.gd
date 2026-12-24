@@ -5,7 +5,7 @@ extends RefCounted
 ##  - 칸마다 적장 수가 는다 (FoeHuntData.ladder): 중장 하나 → 중장 둘 → 대장 하나 → 대장 + 중장 → 대장 둘 → 대장 둘 + 중장.
 ##    그 뒤는 마지막 모양 그대로, 칸마다 적의 체력·공격·속도가 곱으로.
 ##  - 열두 전장을 모두 섞는다 (그 영웅의 전장부터 나오는 차례 없음). 대장도 중장도 한 바구니를 다 돌 때까지 되풀이 없이.
-##  - 대장 둘 칸에 안 나오는 대장 (solo_bosses) · 거인은 한 칸에 하나 (giants).
+##  - 빼는 대장 없이 그냥 무작위. 큰 대장은 줄이고 필살은 끈다 (FoeHuntBody).
 ## 졸병 없음 (FoeHuntOnly), 지도는 공통 벌판 하나 (FoeHuntPlan.on_field).
 ## 다음 칸으로 넘어갈 때는 '다시 하기'와 같이 장면을 새로 연다 (앞 적장의 장치·예고·정적 상태가 남지 않게).
 ## 그 사이 영웅의 경지·패·체력·시간은 carry에 담아 넘긴다 (FoeHuntCarry). 켬은 저장하지 않는다.
@@ -111,13 +111,11 @@ static func _make(step: int) -> Dictionary:
 	var d := data()
 	var sh := d.shape(step)
 	var bosses: Array[StringName] = []
-	var giant := false
 	for k in sh.x:
-		var id := _draw_boss(sh.x > 1, bosses, giant)
+		var id := _draw_boss(bosses)
 		if id == &"":
 			break
 		bosses.append(id)
-		giant = giant or d.giants.has(boss_of(id))
 	var mids: Array[EnemyData] = []
 	for k in sh.y:
 		var e := _draw_mid(bosses, mids)
@@ -133,16 +131,14 @@ static func boss_of(stage: StringName) -> StringName:
 	return st.boss.id if st and st.boss else &""
 
 
-## 바구니에서 대장 하나 (전장 id): 이 칸에 이미 있는 것, 대장 둘 칸의 혼자만 나오는 대장, 둘째 거인은 건너뛴다. 없으면 빈 이름.
-static func _draw_boss(many: bool, taken: Array[StringName], giant: bool) -> StringName:
-	var d := data()
+## 바구니에서 대장 하나 (전장 id): 그냥 무작위, 이 칸에 이미 있는 것만 건너뛴다. 없으면 빈 이름.
+static func _draw_boss(taken: Array[StringName]) -> StringName:
 	for again in 2:
 		if _boss_bag.is_empty():
 			_boss_bag.assign(_shuffled(_pool))
 		for i in _boss_bag.size():
 			var id := _boss_bag[i]
-			var b := boss_of(id)
-			if taken.has(id) or (many and d.solo_bosses.has(b)) or (giant and d.giants.has(b)):
+			if taken.has(id):
 				continue
 			_boss_bag.remove_at(i)
 			return id

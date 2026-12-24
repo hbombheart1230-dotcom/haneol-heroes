@@ -49,6 +49,7 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 	if not pats.is_empty():
 		var shoots := pats[0].kind == EnemyAttackData.Kind.SHOOT  # 원거리 대장: 나오자마자 (값 EnemyAIData.ranged_first_wait_*)
 		e.attack = EnemyAttack.new(pats[0], FirstWait.of(e.ai_seed, Enemy.AI, true) if shoots else 1.0)
+		e.attack.area_mult = data.attack_area
 		e.attack.set_patterns(pats)
 	elif atk:
 		# 첫 공격 시점을 흩어 놓아 한꺼번에 예고하지 않게 한다.
@@ -64,7 +65,6 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 		e.attack.hit_damage = func(d: EnemyAttackData, p: Player) -> int: return BossFrame.hit_damage(e, d, p)
 	if e.attack and data.is_boss:  # 다른 적 예고가 떠 있으면 큰 한 방 예고를 잠깐 미룸 (BossHushData.defer_max, 안 '가')
 		e.attack.big_defer = func() -> bool: return BossDebuff.defers(e) or BossHush.defer(e) or BossFairGate.unread_held(e)  # + 끌어온 뒤 못 읽는 수 잠깐 없음 (틀만)
-		e.attack.hush_hold = func() -> bool: return BossTurns.pilsal_elsewhere(e)  # 다른 대장이 필살 중이면 새 예고 없음 (대장 둘, 적장 사냥)
 	if e.attack and not data.is_boss:  # 우두머리 큰 한 방 동안 새 공격 멈춤 (BossHushData)
 		e.attack.hush_hold = func() -> bool: return BossHush.gate(e) or CommanderSpacing.holds(e)  # + 적장끼리 같은 순간 치지 않게 (12-10)
 		e.attack.fire_hold = func() -> bool: return BossFairGate.fire_held(e)  # 틀 우두머리 큰 수 예고 동안 쏘지 않고 기다림 (12-13)

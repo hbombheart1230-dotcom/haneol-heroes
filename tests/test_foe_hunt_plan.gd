@@ -48,7 +48,7 @@ func test_shapes_and_format() -> void:
 	assert_vector(Vector2(d.shape(99))).is_equal(Vector2(2, 1))
 	assert_float(d.xp_of(0)).is_greater(d.xp_of(2))  # 적장이 적은 앞 칸일수록 경험치를 더 쳐 준다
 	assert_bool(d.more_format.contains("%s") and d.more_format.contains("%d")).is_true()
-	for id in d.solo_bosses + d.giants:
+	for id in d.walk_speed:
 		assert_bool(ResourceLoader.exists("res://data/enemies/%s.tres" % id)).override_failure_message(String(id)).is_true()
 
 
@@ -70,4 +70,59 @@ func test_guest_commanders_are_warmed_with_the_host() -> void:
 	var m := FoeHuntPlan.stage(host, {"host": host.id, "bosses": [], "mids": [mid]}, d, 0)
 	assert_array(m.also_warm).is_empty()
 	assert_array(host.also_warm).is_empty()  # 원본은 그대로
+
+
+## 대장 차림 (사용자 12-24 "큰 대장들은 줄이고 필살 답은 없애고 싸움만", "태생이 거인형은 없어"): 열두 대장 모두 필살·거인 변신·
+## 고정 거대형이 꺼지고, 큰 몸은 사람 대장보다 조금 큰 크기로 — 그림·몸·공격 넓이가 같은 비. 걸어 다닌다. 원본은 그대로.
+func test_hunt_bosses_are_small_walking_and_without_pilsal() -> void:
+	var d := FoeHunt.data()
+	assert_bool(d.pilsal).is_false()
+	var shrunk := 0
+	for path in DirAccess.get_files_at("res://data/stages"):
+		var st := load("res://data/stages/" + path) as StageTheme
+		if st == null or st.boss == null or not FoeHuntPlan.usable(st) or st.survival:
+			continue
+		var src := st.boss
+		var had_beat := src.boss_feel.big_beat != null
+		var fixed := src.boss_feel.fixed_giant != null
+		var b := FoeHuntBody.fit(src, d)
+		var why := String(src.id)
+		assert_object(b.boss_feel.big_beat).override_failure_message(why).is_null()
+		assert_object(b.boss_feel.giant_form).override_failure_message(why).is_null()
+		assert_object(b.boss_feel.fixed_giant).override_failure_message(why).is_null()
+		assert_float(b.look_size).override_failure_message(why).is_less(d.small_over)
+		assert_float(b.body_radius).override_failure_message(why).is_greater_equal(minf(src.body_radius, d.small_body))
+		var k := FoeHuntBody.ratio(src, d)
+		assert_float(b.art_scale).override_failure_message(why).is_equal_approx(src.art_scale * k, 0.001)
+		assert_float(b.attack_area).override_failure_message(why).is_equal_approx(k, 0.001)
+		shrunk += 1 if k < 1.0 else 0
+		if fixed and d.walk_speed.has(src.id):
+			assert_float(b.move_speed).override_failure_message(why).is_greater(0.0)
+		assert_bool(src.boss_feel.big_beat != null).override_failure_message(why + " 원본").is_equal(had_beat)  # 원본은 그대로
+		assert_bool(src.boss_feel.fixed_giant != null).override_failure_message(why + " 원본").is_equal(fixed)
+		assert_float(src.attack_area).is_equal(1.0)
+	assert_int(shrunk).is_greater_equal(3)  # 소다 · 오이당 · 구루시마
+	assert_float(FoeHuntBody.fit(load("res://data/enemies/myeongnyang_kurushima.tres"), d).move_speed).is_equal(85.0)
+
+
+## 공격 넓이: 줄인 대장의 공격 목록은 같은 비의 사본 (이어치기까지), 같은 원본은 같은 사본. 배율 1이면 원본 그대로.
+func test_attack_area_scales_pattern_lists() -> void:
+	var src: EnemyData = load("res://data/enemies/myeongnyang_kurushima.tres")
+	var a := EnemyAttack.new(src.patterns[0], 1.0)
+	a.set_patterns(src.patterns)
+	assert_object(a.patterns[0]).is_same(src.patterns[0])
+	a.area_mult = 0.5
+	a.set_patterns(src.patterns)
+	assert_int(a.patterns.size()).is_equal(src.patterns.size())
+	for i in src.patterns.size():
+		assert_float(a.patterns[i].radius).is_equal_approx(src.patterns[i].radius * 0.5, 0.01)
+		assert_float(a.patterns[i].length).is_equal_approx(src.patterns[i].length * 0.5, 0.01)
+		assert_float(a.patterns[i].windup).is_equal(src.patterns[i].windup)
+		if src.patterns[i].follow_up:
+			assert_float(a.patterns[i].follow_up.length).is_equal_approx(src.patterns[i].follow_up.length * 0.5, 0.01)
+	var first := a.patterns[0]
+	a.set_patterns(src.patterns)
+	assert_object(a.patterns[0]).is_same(first)
+	a.set_patterns(a.patterns)  # 이미 줄인 목록을 다시 넣어도 두 번 줄지 않는다
+	assert_object(a.patterns[0]).is_same(first)
 

@@ -101,7 +101,8 @@ static func boss_kit(m, boss: EnemyData) -> EnemyData:
 	boss = BossModePick.apply(boss)  # 와키자카 시험 설정 (지금·빠름·아주 빠름, 12-10) — 뽑기 전에
 	boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m), maxi(BossDraw.level_of(m), 0))
 	boss = BossLevels.apply(boss, maxi(BossDraw.level_of(m), 0))  # 간판 기술 어려움·지옥판 (AttackLevelData) + 단계별 이어치기 떼기 (follow_min_level, 보통도 사본일 수 있음)
-	return BossSpeed.apply(boss)  # 대장 빠르기 (보통·빠르게·아주 빠르게 곱하기, 12-17 첫 나눔 → 12-21 되돌림) — 뽑힌 기술·난이도판까지
+	boss = BossSpeed.apply(boss)  # 대장 빠르기 (보통·빠르게·아주 빠르게 곱하기, 12-17 첫 나눔 → 12-21 되돌림) — 뽑힌 기술·난이도판까지
+	return FoeHuntBody.fit(boss, FoeHunt.data()) if FoeHunt.on() else boss  # 적장 사냥: 필살 끔 · 큰 대장 줄임 · 걷기
 
 
 ## 똑똑함 단계(SmartsLadder: 고른 난이도 + 지도 덤)를 스포너에 넘긴다: 적 성질(Enemy.difficulty_level).

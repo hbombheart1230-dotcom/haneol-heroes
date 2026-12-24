@@ -7,12 +7,16 @@ extends Resource
 ## 늘어나는 차례 (사용자 12-24 "초반엔 적게 나중엔 다수로"): 칸마다 (대장 수, 중장 수). 중장 하나 → 중장 둘 → 대장 하나 →
 ## 대장 + 중장 → 대장 둘 → 대장 둘 + 중장. 끝을 넘으면 마지막 모양 그대로, 넘은 칸마다 적 수치가 곱으로 (아래 growth).
 @export var ladder: Array[Vector2i] = [Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, 0), Vector2i(2, 1)]
-## 대장이 둘 이상인 칸에는 안 나오는 대장 (적 id): 안 움직이는 거인 구루시마 (물살이 영웅을 늘 민다), 다른 적을 모두 멈추는 갈다합,
-## 10초 걸어 푸는 묵포공 — 답을 바꾸기 전까지 (메인 12-24).
-@export var solo_bosses: Array[StringName] = [&"myeongnyang_kurushima", &"jurchen_chieftain", &"mukpodo_squirrel"]
-## 거인 (화면을 넓히는 대장): 한 칸에 하나까지.
-@export var giants: Array[StringName] = [&"myeongnyang_kurushima", &"yodong_murongxi", &"tsushima_pirate_chief", &"cc_frog", &"chochungdo2_mantis",
-	&"mukpodo_squirrel"]
+## 필살 (큰 박자: 외침·답·절정)을 이 모드에서 쓰나. 끔 = 평소 공격만으로 싸운다 (사용자 12-24 "필살 답은 없애고 싸움만").
+@export var pilsal: bool = false
+## 큰 대장 줄이기 (사용자 12-24 "큰 대장들은 줄이고", "태생이 거인형은 없어"): 크기 기준표 값 (EnemyData.look_size)이 small_over 이상인
+## 대장은 small_look으로 — 그림·몸 판정·공격 넓이를 같은 비로. 몸 판정은 small_body 아래로는 안 줄인다 (사람 대장 46).
+@export var small_over: float = 250.0
+@export var small_look: float = 185.0
+@export var small_body: float = 46.0
+## 제자리에 박힌 대장 (고정 거대형)을 걷게 할 때의 걷는 빠르기 (적 id → px/초). 구루시마 85 = 거인이 되기 전 (2026-12-08 0409d24fb 앞) 값.
+## 여기 없는 고정 거대형은 제 움직임 (오이당 깡충 뛰기) 그대로.
+@export var walk_speed: Dictionary = {&"myeongnyang_kurushima": 85.0}
 ## 대장 칸에서 같이 오는 적장이 대장 뒤에 나타나는 틈(초)과 대장에게서 떨어진 거리.
 @export var join_gap: float = 0.5
 @export var join_apart: float = 260.0

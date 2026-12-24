@@ -225,7 +225,7 @@ func test_step_count_and_flow() -> void:
 
 
 ## 늘어나는 차례와 섞기 (사용자 12-24): 중장 하나 → 중장 둘 → 대장 하나 → 대장 + 중장 → 대장 둘 → 대장 둘 + 중장, 그 뒤 그대로.
-## 열두 전장을 모두 섞고 (제 전장부터 나오는 차례 없음), 대장 둘 칸에는 혼자만 나오는 대장이 없고 거인은 하나까지.
+## 열두 전장을 모두 그냥 무작위로 섞는다 (제 전장부터 나오는 차례 없음, 빼는 대장 없음).
 ## 같은 씨앗이면 같은 차례.
 func test_ladder_grows_and_mixes_all_twelve() -> void:
 	var m := _bare("sejong")
@@ -247,21 +247,16 @@ func test_ladder_grows_and_mixes_all_twelve() -> void:
 			var ms: Array = g["mids"]
 			assert_int(bs.size()).override_failure_message(why).is_equal(d.shape(i).x)
 			assert_int(ms.size()).override_failure_message(why).is_equal(d.shape(i).y)
-			var giants := 0
 			for k in bs.size():
-				var b := FoeHunt.boss_of(bs[k])
 				assert_bool(bs.find(bs[k]) == k).override_failure_message(why + " 같은 대장 둘").is_true()
-				assert_bool(bs.size() > 1 and d.solo_bosses.has(b)).override_failure_message("%s %s" % [why, b]).is_false()
-				giants += 1 if d.giants.has(b) else 0
 				bosses_seen[bs[k]] = true
-			assert_int(giants).override_failure_message(why).is_less_equal(1)
 			for k in ms.size():
 				assert_bool(ms.find(ms[k]) == k).override_failure_message(why + " 같은 중장 둘").is_true()
 				assert_bool(bs.has(FoeHunt._mid_home[ms[k]])).override_failure_message(why + " 대장과 같은 전장 중장").is_false()
 				mids_seen[ms[k]] = true
 				homes[FoeHunt._mid_home[ms[k]]] = true
 			assert_str(String(g["host"])).override_failure_message(why).is_equal(String(bs[0] if not bs.is_empty() else FoeHunt._mid_home[ms[0]]))
-		assert_int(bosses_seen.size()).override_failure_message("seed %d 대장 %d" % [seed_, bosses_seen.size()]).is_greater_equal(9)  # 혼자만 나오는 셋은 한 대장 칸에서만
+		assert_int(bosses_seen.size()).override_failure_message("seed %d 대장 %d" % [seed_, bosses_seen.size()]).is_equal(12)  # 빼는 대장 없이 열둘 다
 		assert_int(mids_seen.size()).is_greater_equal(30)
 		assert_int(homes.size()).is_equal(12)
 		var again := JSON.stringify(FoeHunt.rungs.map(func(g: Dictionary) -> Array: return [g["host"], g["bosses"], (g["mids"] as Array).map(func(e: EnemyData) -> StringName: return e.id)]))
