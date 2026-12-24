@@ -208,7 +208,8 @@ func test_missed_tell_is_mended_by_the_flash_only() -> void:
 
 
 func test_bot16_dashes_in_only_from_beyond_its_stand() -> void:
-	assert_float(BotHands.dash_from(false, 130.0, 280.0)).is_equal(130.0)  # 봇 15까지: 세종도 130px부터
-	assert_float(BotHands.dash_from(true, 130.0, 280.0)).is_equal(280.0)
+	var base := Vector2(130, 320)
+	assert_vector(BotHands.dash_window(false, base, 280.0)).is_equal(base)  # 봇 15까지: 세종도 130px부터
+	assert_vector(BotHands.dash_window(true, base, 280.0)).is_equal(Vector2(280, 470))
 	for want: float in [90.0, 110.0]:  # 순신·광개토: 봇 15와 같다
-		assert_float(BotHands.dash_from(true, 130.0, want)).is_equal(130.0)
+		assert_vector(BotHands.dash_window(true, base, want)).is_equal(base)
