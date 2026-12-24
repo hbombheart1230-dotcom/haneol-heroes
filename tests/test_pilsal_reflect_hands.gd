@@ -11,7 +11,6 @@ var _t := 100.0
 
 
 func before_test() -> void:
-	await get_tree().physics_frame  # 물리 프레임 안에서 굴린다: 밖이면 move_and_slide가 앞 스위트가 남긴 그리기 틀 길이(아주 짧음)를 써 안 움직였다 (28)
 	BossSim.reset_globals()  # 같은 조각의 앞 스위트가 남긴 멈춤·예고 상태에 걸려 되받기가 0이던 것 (28)
 	_t = 100.0
 	EnemyAttack.clock = func() -> float: return _t
@@ -51,6 +50,7 @@ func _hero(id: String, at: Vector2) -> Player:
 
 ## 답 창 하나를 hand로 끝까지: {hits 되받아 맞힌 수, left 남은 것 (0 = 풀림), hurt 불화살에 맞은 수}.
 func _window(id: String, hand: Callable, from_px: float = 110.0) -> Dictionary:
+	await get_tree().physics_frame  # 물리 프레임 안에서 굴린다: 밖이면 move_and_slide가 앞 그리기 틀 길이를 써 영웅이 거의 안 움직였다 (28)
 	var p := _hero(id, Vector2(0, from_px))
 	var sp: EnemySpawner = auto_free(EnemySpawner.new())
 	sp.enemy_scene = load("res://scenes/enemy.tscn")
@@ -119,7 +119,7 @@ func _as_told(p: Player, e: Enemy, _i: int) -> void:
 
 func test_doing_what_the_text_says_breaks_him_with_every_hero() -> void:
 	for id: String in HEROES:
-		var r := _window(id, _as_told)
+		var r := await _window(id, _as_told)
 		assert_int(r["left"]).override_failure_message("%s 글대로 했는데 안 풀림: %s" % [id, r]).is_equal(0)
 		assert_int(r["hits"]).is_equal(2)
 
@@ -128,7 +128,7 @@ func test_doing_what_the_text_says_breaks_him_with_every_hero() -> void:
 func test_dashing_back_or_sideways_works_too() -> void:
 	for id: String in HEROES:
 		for turn: float in [PI, PI * 0.5, -PI * 0.5]:
-			var r := _window(id, func(p: Player, e: Enemy, _i: int) -> void:
+			var r := await _window(id, func(p: Player, e: Enemy, _i: int) -> void:
 				var there := _back_off(p, e)
 				var a := _arrow(e)
 				if there and a and not p.is_dashing() and a.global_position.distance_to(p.global_position) < 95.0:
@@ -140,7 +140,7 @@ func test_dashing_back_or_sideways_works_too() -> void:
 func test_a_hand_that_only_brawls_returns_nothing() -> void:
 	for id: String in HEROES:
 		for every: int in [40, 63, 97]:
-			var r := _window(id, func(p: Player, e: Enemy, i: int) -> void:
+			var r := await _window(id, func(p: Player, e: Enemy, i: int) -> void:
 				var off := e.global_position - p.global_position
 				p.set_move_input(off.normalized() if off.length() > 150.0 else Vector2.ZERO)
 				if i % every == every - 1 and not p.is_dashing():
@@ -153,7 +153,7 @@ func test_standing_still_gives_time_to_react() -> void:
 	var d := _d()
 	var reach := d.shot.projectile_radius + 22.0
 	assert_float((d.reflect_min_px - reach) / d.shot.projectile_speed).is_greater(0.55)
-	var r := _window("yi_sun_sin", func(p: Player, e: Enemy, _i: int) -> void: _back_off(p, e))
+	var r := await _window("yi_sun_sin", func(p: Player, e: Enemy, _i: int) -> void: _back_off(p, e))
 	assert_int(r["hits"]).is_equal(0)
 	assert_int(r["hurt"]).is_greater(0)
 
