@@ -95,8 +95,8 @@ void fragment() {
 			float go = age * 0.55;
 			float y = d / band_w;
 			float zone = smoothstep(-0.02, 0.06, behind) * (1.0 - smoothstep(0.45, 1.05, behind)) * (1.0 - smoothstep(0.55, 1.0, far)) * step(0.0, d);
-			float big = smoothstep(0.66, 0.72, n(vec2(x * 0.30 - go + seed, y * 0.85 + go * 0.35)));
-			float small = smoothstep(0.68, 0.73, n(vec2(x * 0.62 - go * 1.7 + seed * 3.0, y * 1.7 + go * 0.6 + 0.3)));
+			float big = smoothstep(0.68, 0.73, n(vec2(x * 0.62 - go + seed, y * 1.75 + go * 0.35)));
+			float small = smoothstep(0.66, 0.72, n(vec2(x * 1.25 - go * 1.7 + seed * 3.0, y * 3.4 + go * 0.6 + 0.3)));
 			float haze = smoothstep(0.45, 0.8, soft_n(vec2(x * 0.16 - go * 0.6 + seed, y * 0.5))) * 0.35;
 			o = over(o, mix(core_col.rgb, hot_col.rgb, big), min(max(big * 0.95, small * 0.8) + haze, 1.0) * zone * drift * (1.0 - smoothstep(0.3, 1.0, settled + far * 0.25)));
 		}
