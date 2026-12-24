@@ -187,6 +187,7 @@ func begin_run() -> void:
 			if tutorial_overlay and coach_screen.is_open():  # 아래 조작 안내 띠가 밝힌 기술 단추 위로 비친다: 닫힐 때까지 감춤
 				tutorial_overlay.modulate.a = 0.0
 				coach_screen.closed.connect(func() -> void: tutorial_overlay.modulate.a = 1.0, CONNECT_ONE_SHOT)
+	FoePairs.begin(self)  # 협공: 본편과 적장 사냥
 	if FoeHunt.begin(self):  # 적장 사냥: 넘겨받은 것을 입고, 덤·가르침 패 없이
 		GameSettings.replay_start = false
 		return

@@ -14,7 +14,7 @@ static func draw(c: CanvasItem, kinds: PackedInt32Array, states: PackedInt32Arra
 	var gap := minf(st.wave_spacing, st.wave_max_width / maxf(n - 1, 1))
 	var label := Loc.t("물결 %d/%d") % [number, n]
 	if FoeHunt.on():  # 적장 사냥: 끝이 없으니 몇째 칸인지만
-		label = Loc.t("적장 %d") % (FoeHunt.stage_index * FoeHuntPlan.STEPS + number)
+		label = Loc.t("적장 %d") % (FoeHunt.stage_index + 1)
 	var x0 := center_x - gap * (n - 1) * 0.5
 	var lw := UiStyle.BODY_FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, st.wave_label_size).x
 	var lx := x0 - st.wave_radius - 85.0 - lw * 0.5  # 이름표 왼쪽 끝
