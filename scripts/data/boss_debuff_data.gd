@@ -153,6 +153,8 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 ## 0보다 크면 바람 대신 내닫기로 헤친다 (화약 연기): 내달은 뒤 dash_clear_time초 동안 이만큼 넓어진다 (px).
 @export var dash_clear_px: float = 0.0
 @export var dash_clear_time: float = 0.9
+## 연기를 그리는 해상도 몫 (1 = 온 해상도, 0.5 = 반: 작은 화면에 그려 늘린다, 폰에서 무거울 때).
+@export_range(0.25, 1.0) var smoke_res: float = 1.0
 
 
 static func at(a: PackedFloat32Array, mode: int) -> float:

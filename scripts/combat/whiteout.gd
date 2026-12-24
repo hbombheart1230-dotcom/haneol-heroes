@@ -102,8 +102,13 @@ static func area_of(e: Enemy) -> Vector3:
 	return Vector3(at.x, at.y, maxf(r, 60.0) + TELL_PAD)
 
 
+## 값을 받는 재질 (연기는 반 해상도일 때 작은 화면 쪽 것 — PowderSmoke).
+func _paint() -> ShaderMaterial:
+	return material as ShaderMaterial
+
+
 func _look() -> void:
-	var m := material as ShaderMaterial
+	var m := _paint()
 	if m == null or not is_inside_tree():
 		return
 	var cam := get_viewport().get_camera_2d()

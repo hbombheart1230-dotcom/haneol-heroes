@@ -2,7 +2,7 @@ class_name PowderSmoke
 extends Whiteout
 ## 화약 연기 (시마즈 광폭 29): 앞이 좁아지는 규칙은 눈보라(Whiteout)와 같고, 바람을 등지는 대신 내달으면 잠깐 넓어진다 (dash_clear_px).
 ## 그림: 서로 다른 빠르기로 흐르는 두 겹의 뭉게구름. 내달은 길로 갈라져 휘말렸다 메워지고, 불빛(시마즈·가까운 화톳불) 쪽은 주황으로 물든다.
-## 셰이더 하나, 네모 하나, 그리기 한 번.
+## 셰이더 하나, 네모 하나, 그리기 한 번. BossDebuffData.smoke_res를 1보다 작게 하면 그 몫의 작은 화면(SubViewport)에 그려 늘린다 (덩이가 무르니 눈에 잘 안 띈다).
 
 const SMOKE := preload("res://shaders/powder_smoke.gdshader")
 const FIRE_PX := 250.0
@@ -12,6 +12,11 @@ static var _pattern: ImageTexture
 
 var _cut := Vector4.ZERO  # 내달은 길 (처음 자리, 끝 자리)
 var _cut_k := 0.0
+## 재기용: 0보다 크면 자료 대신 이 해상도 몫 (HH_SMOKE_RES=0.5).
+static var force_res := float(OS.get_environment("HH_SMOKE_RES"))
+
+var _small: SubViewport  # 반 해상도일 때만
+var _sheet: Node2D
 var _lamp := Vector3.ZERO  # 가장 가까운 불빛 웅덩이 (자리, 반지름)
 
 
@@ -41,6 +46,9 @@ func settle(area: PackedVector2Array) -> void:
 		return
 	material = data.palette.material(SMOKE)
 	(material as ShaderMaterial).set_shader_parameter("puff_tex", pattern())
+	var res := force_res if force_res > 0.0 else data.smoke_res
+	if res < 0.99:
+		_go_small(res)
 	var host := get_parent().get_parent() if get_parent() else null
 	var arena := host.get_node_or_null(^"Arena") as Arena if host else null
 	if arena and arena.lights and is_instance_valid(player):
@@ -53,9 +61,42 @@ func settle(area: PackedVector2Array) -> void:
 	_look()
 
 
+## 화면 안쪽 반 크기 + 흔들림 여유 (이 노드 자리의 px).
+func _half() -> Vector2:
+	var cam := get_viewport().get_camera_2d()
+	return CameraView.half(get_viewport(), cam) + Vector2(80, 80) if cam else Vector2(500, 800)
+
+
+## 연기 네모를 작은 화면으로 옮기고, 이 노드는 그 그림 한 장만 늘려 건다 (작은 화면의 색은 알파가 이미 곱해져 있다).
+func _go_small(res: float) -> void:
+	var s := _half()
+	var on_screen := get_viewport().get_visible_rect().size * res * s / (s - Vector2(80, 80)).max(Vector2.ONE)
+	_small = SubViewport.new()
+	_small.size = Vector2i(on_screen.ceil()).max(Vector2i(16, 16))
+	_small.transparent_bg = true
+	_small.disable_3d = true
+	_small.gui_disable_input = true
+	_small.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_sheet = Node2D.new()
+	_sheet.material = material
+	_sheet.position = Vector2(_small.size) * 0.5
+	_sheet.scale = Vector2(_small.size) / (s * 2.0)
+	_sheet.draw.connect(func() -> void: _quad(_sheet, s))
+	_small.add_child(_sheet)
+	add_child(_small)
+	var flat := CanvasItemMaterial.new()
+	flat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	material = flat
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
+
+func _paint() -> ShaderMaterial:
+	return _sheet.material as ShaderMaterial if _sheet else material as ShaderMaterial
+
+
 func _look() -> void:
 	super()
-	var m := material as ShaderMaterial
+	var m := _paint()
 	if m == null or not is_inside_tree():
 		return
 	if is_instance_valid(player) and player.is_dashing():
@@ -76,7 +117,13 @@ func _look() -> void:
 func _draw() -> void:
 	if material == null:
 		return
-	var cam := get_viewport().get_camera_2d()
-	var s := CameraView.half(get_viewport(), cam) + Vector2(80, 80) if cam else Vector2(500, 800)
+	var s := _half()
+	if _small:
+		draw_texture_rect(_small.get_texture(), Rect2(-s, s * 2.0), false)
+	else:
+		_quad(self, s)
+
+
+static func _quad(c: CanvasItem, s: Vector2) -> void:
 	var quad := PackedVector2Array([-s, Vector2(s.x, -s.y), s, Vector2(-s.x, s.y)])
-	draw_polygon(quad, PackedColorArray([Color.WHITE]), quad)
+	c.draw_polygon(quad, PackedColorArray([Color.WHITE]), quad)
