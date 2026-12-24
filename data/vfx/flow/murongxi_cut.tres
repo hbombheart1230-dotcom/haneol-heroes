@@ -19,3 +19,4 @@ drift = 1.0
 drift_reach = 0.95
 drift_time = 0.85
 flakes = 34
+big_flakes = 4

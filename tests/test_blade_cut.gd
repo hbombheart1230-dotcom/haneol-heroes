@@ -137,6 +137,8 @@ func test_murong_blade_trails_snow() -> void:
 	var m: BladeCutData = (load("res://data/vfx/element/murongxi_blizzard.tres") as BossElementSet).own_cut
 	assert_object(m).is_not_null()
 	assert_float(m.drift).is_greater(0.5)
+	assert_int(m.big_flakes).is_between(3, 5)  # 큰 것 몇, 잔 것 많이 (메인 12-25)
+	assert_int(m.flakes).is_greater(m.big_flakes * 5)
 	assert_float(m.cover).is_less(0.0)
 	assert_float(m.life()).is_greater_equal(m.draw + m.hold + m.drift_time)
 	for f: String in [CUT, "res://data/vfx/flow/galdahap_cut.tres", "res://data/vfx/flow/limanju_blade.tres"]:

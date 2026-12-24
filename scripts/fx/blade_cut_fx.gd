@@ -161,6 +161,8 @@ func _draw() -> void:
 		var s := lerpf(0.06, 0.58, VfxRng.f())
 		var from := at(s, VfxRng.range_f(0.0, 14.0))
 		var c := Color(VfxRng.f(), VfxRng.f(), VfxRng.f(), VfxRng.f())
+		if i < data.big_flakes:
+			c.a = lerpf(0.94, 1.0, c.a)
 		var n := pts.size()
 		for j in 4:
 			pts.append(from)
