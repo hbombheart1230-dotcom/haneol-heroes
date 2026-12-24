@@ -155,6 +155,7 @@ color = Color(0.0573, 0.884, 0.931, 1)
 fx_color = Color(0.456, 0.689, 0.715, 1)
 length = 600.0
 width = 45.0
+body_from = 46.0
 strip_edge_px = 10.0
 hit_band_gap = 8.0
 hit_count = 3
