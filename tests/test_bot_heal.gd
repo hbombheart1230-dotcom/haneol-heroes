@@ -94,6 +94,19 @@ func test_floor_way_out_is_the_nearest_dry_walkable_spot() -> void:
 	assert_float(BotFloorOut.way_out(Vector2(70, 0), pool, left).x).is_less(0.0)
 
 
+## 봇 15: 보통은 어림이 없고 (봇 14와 같음), 어려움·지옥은 남기는 규칙이 아닌 것만 어림. 볼수록 익는다.
+func test_pose_only_where_the_floor_is_hidden() -> void:
+	var m := TellShowData.Mode
+	assert_bool(BotPose.hidden_of(m.NOW, false)).is_false()
+	assert_bool(BotPose.hidden_of(m.LATE, false)).is_true()
+	assert_bool(BotPose.hidden_of(m.NONE, false)).is_true()
+	assert_bool(BotPose.hidden_of(m.NONE, true)).is_false()
+	assert_float(BotPose.known(0.2, 0)).is_equal(0.0)
+	assert_float(BotPose.known(0.2, 8)).is_greater(BotPose.known(0.2, 2))
+	assert_str(BotHands.base_of("v15persona7")).is_equal("persona7")
+	assert_float(BotPersona.axis_of(20, "pose_react", BotPose.AXES["pose_react"])).is_less(BotPersona.axis_of(21, "pose_react", BotPose.AXES["pose_react"]))
+
+
 func test_why_order() -> void:
 	assert_str(BotHealLog.why(true, "dash", true, true, true, true, true)).is_equal("go")
 	assert_str(BotHealLog.why(false, "dash", true, false, false, false, false)).is_equal("dodge")
@@ -141,3 +154,53 @@ func test_goes_breaks_and_drinks() -> void:
 	assert_bool(BotHeal.tick(bot, p, [], null, "walk", now)).is_false()  # 피하는 틱에는 맡지 않는다
 	BotHands.P = keep
 	BotHeal.reset()
+
+
+## 봇 15의 귀와 번쩍 (BotCue).
+func test_who_hears_which_tell() -> void:
+	var r := TellSound.Rank
+	assert_bool(BotCue.hears(true, false, r.BOSS, false, 5)).is_true()  # 대장 소리는 떼 위로
+	assert_bool(BotCue.hears(true, false, r.TROOP, true, 1)).is_true()
+	assert_bool(BotCue.hears(true, false, r.TROOP, true, 2)).is_false()  # 여럿이면 누구 것인지 모름
+	assert_bool(BotCue.hears(true, false, r.TROOP, false, 1)).is_false()  # 종류 없는 소리
+	assert_bool(BotCue.hears(false, false, r.BOSS, true, 1)).is_false()  # 귀 없는 사람
+	assert_bool(BotCue.hears(true, true, r.BOSS, true, 1)).is_false()  # 소리가 없는 공격
+
+
+func test_two_of_the_eight_play_without_sound_and_their_skill_cancels() -> void:
+	var deaf := [0, 1, 2, 3, 20, 21, 22, 23].filter(func(i: int) -> bool: return not BotCue.ears(i))
+	assert_array(deaf).is_equal([1, 2])
+	assert_int(range(24).filter(func(i: int) -> bool: return not BotCue.ears(i)).size()).is_equal(6)
+
+
+func test_the_earliest_cue_wins_and_flash_fixes_the_timing() -> void:
+	assert_array(BotCue.first(1.2, 1.5)).is_equal(["sound", 1.2])
+	assert_array(BotCue.first(INF, 1.5)).is_equal(["flash", 1.5])
+	var inf := {"pose": {"late": 0.2}, "flash_at": 2.0}
+	assert_float(BotPose.left_of(inf, 0.3, 1.9)).is_equal_approx(0.5, 0.001)
+	assert_float(BotPose.left_of(inf, 0.3, 2.0)).is_equal_approx(0.3, 0.001)
+	assert_float(BotPose.left_of({"pose": {"late": 0.2}}, 0.3, 9.0)).is_equal_approx(0.5, 0.001)
+
+
+## 진짜 적·지옥: 소리도 놓친 예고를 치기 0.32초 전 번쩍으로 뒤늦게 안다. 보통이면 아무 일도 없다 (소리·번쩍 표가 없음).
+func test_missed_tell_is_mended_by_the_flash_only() -> void:
+	var e: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
+	e.data = load("res://data/enemies/jurchen_soldier.tres")
+	add_child(e)
+	e.set_physics_process(false)
+	e.difficulty_mode = 2
+	e.attack.state = EnemyAttack.State.WINDUP
+	BotCue.reset()
+	var inf := {"missed": true, "notice": 5.0, "sound_at": INF, "flash_react": 0.1}
+	e.attack._timer = 0.5
+	BotCue.tick(e, e.attack, inf, 1.0)
+	assert_bool(inf.has("flash_at")).is_false()
+	e.attack._timer = 0.3
+	BotCue.tick(e, e.attack, inf, 1.2)
+	assert_bool(inf["missed"]).is_true()
+	BotCue.tick(e, e.attack, inf, 1.31)
+	assert_bool(inf["missed"]).is_false()
+	assert_str(inf["cue"]).is_equal("flash")
+	var plain := {"missed": true, "notice": 5.0}
+	BotCue.tick(e, e.attack, plain, 9.0)
+	assert_bool(plain["missed"]).is_true()
