@@ -213,7 +213,7 @@ func test_drawn_rains_use_the_new_hit() -> void:
 		assert_int(a.kind).override_failure_message(p).is_equal(EnemyAttackData.Kind.SLAM)
 
 
-## 봉우리: 미리 어두워진 자리에는 그늘을 또 깔지 않고, 가운데 심은 0.15초 안에 사라진다.
+## 봉우리: 미리 어두워진 자리에는 그늘을 또 깔지 않고, 가운데 심은 0.3초 안에 사라진다.
 func test_peak_is_one_short_beat() -> void:
 	var d := load("res://data/vfx/hit/floor_wood.tres") as BossHitData
 	assert_float(d.peak).is_greater(0.0)
@@ -222,7 +222,8 @@ func test_peak_is_one_short_beat() -> void:
 	n.hit(Vector2.ZERO, 100.0)
 	assert_int(n._shade.live()).is_equal(0)
 	assert_int(n._peak.live()).is_equal(1)
-	for i in 10:
+	assert_float(d.peak_time).is_less(0.3)
+	for i in 14:
 		n._process(1.0 / 60.0)
 	assert_int(n._peak.live()).is_equal(0)
 	assert_int(n._chips.live()).is_equal(1)

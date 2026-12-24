@@ -214,7 +214,7 @@ func _ready() -> void:
 			"longer": d.chip_long, "rise": d.chip_rise, "fly": d.chip_fly, "from": d.chip_from, "squash": d.squash, "cool": d.cool})
 	if d.peak > 0.0:
 		_light = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, CAP, {"gold": p.core, "deep": p.body})
-		_peak = GwStormLayer.make(self, GwStormMesh.of(&"glow"), PEAK, CAP, cols.merged({"fill": d.fill}))
+		_peak = GwStormLayer.make(self, GwStormMesh.of(&"glow"), PEAK, CAP, cols.merged({"fill": d.fill, "span": d.peak_time}))
 		move_child(_light, _shade.get_index() + 1 if _shade else (_press.get_index() + 1 if _press else 0))  # 그늘 → 빛 → 봉우리 → 막·줄기·조각
 		move_child(_peak, _light.get_index() + 1)
 	if d.shots > 0:
@@ -233,8 +233,8 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0) -> v
 		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, DARK - wait if d.peak > 0.0 else -wait, 0, 3.0, d.shade_life, d.shade_life)
 	if _peak:
 		var r := radius * d.peak
-		_light.put(Transform2D(0.0, Vector2(r, r * d.squash) * 1.9, 0.0, at), _now, -wait, 0, 2.0, 0.22, 0.22)
-		_peak.put(Transform2D(0.0, Vector2(r, r * d.squash), 0.0, at), _now, -wait, 0, VfxRng.f(), 0.15, 0.15)
+		_light.put(Transform2D(0.0, Vector2(r, r * d.squash) * 1.9, 0.0, at), _now, -wait, 0, 2.0, d.peak_time + 0.08, d.peak_time + 0.08)
+		_peak.put(Transform2D(0.0, Vector2(r, r * d.squash), 0.0, at), _now, -wait, 0, VfxRng.f(), d.peak_time + 0.01, d.peak_time + 0.01)
 	if _cracks:
 		_cracks.put(Transform2D(0.0, Vector2(radius, radius * d.squash) * d.crack, 0.0, at), _now, -wait,
 			VfxRng.range_i(0, int(GwStormMesh.SETS[&"big_crack" if d.crack_hot else &"crack"]) - 1), 1.0 if d.crack_hot else 0.0, d.crack_life, d.crack_life)
