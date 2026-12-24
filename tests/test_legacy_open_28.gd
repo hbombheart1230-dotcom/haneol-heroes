@@ -21,6 +21,7 @@ const FIELDS := ["skill_button_enabled", "dash_sense", "charge_start", "sfx_volu
 
 var _old := {}
 var _old_store: Array
+var _heroes := {}  # 붙잡아 둔다: 놓으면 물을 때마다 영웅 자료를 새로 읽어 한 시험이 3분 걸렸다
 
 
 func before_test() -> void:
@@ -56,7 +57,9 @@ func _forget() -> void:
 
 
 func _hero(id: StringName) -> HeroData:
-	return load("res://data/heroes/%s.tres" % id)
+	if not _heroes.has(id):
+		_heroes[id] = load("res://data/heroes/%s.tres" % id)
+	return _heroes[id]
 
 
 ## 네 영웅 × 네 전장 주인 × 단계 × 칸의 열림표.
