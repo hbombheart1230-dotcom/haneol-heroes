@@ -165,7 +165,7 @@ heroes = {
 "tip": Vector3(-75.45, 59.63, -37.28)
 },
 "yi_sun_sin": {
-"blade_share": 0.16,
+"blade_share": 0.12,
 "bone": "RightHand",
 "color": Color(0.28, 0.415, 0.46, 0.95),
 "edge": Color(0.11, 0.16, 0.18, 1),
