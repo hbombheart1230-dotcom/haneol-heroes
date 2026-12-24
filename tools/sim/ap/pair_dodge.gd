@@ -109,7 +109,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			_n["ambush"] += 1
 	_hp = hp
 	var run := FoeHuntRun.of(m)
-	if FoeHunt.steps_won(m.spawner.waves, run != null and run.won_stage) >= _stop_at:  # 정예 칸·중장 칸까지만 (대장은 협공과 무관)
+	if FoeHunt.steps_won(m.spawner.waves, run != null and run.won_stage) - FoeHunt.stage_index * FoeHuntPlan.STEPS >= _stop_at:  # 정예 칸·중장 칸까지만 (대장은 협공과 무관)
 		_limit = 0.0
 		return
 	if _film != "" and _film_from >= 0.0 and now - _film_from > float(OS.get_environment("HH_PAIR_FILM_SECS") if OS.get_environment("HH_PAIR_FILM_SECS") != "" else "14"):
