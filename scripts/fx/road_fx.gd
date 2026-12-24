@@ -173,7 +173,7 @@ func shards() -> Array[Dictionary]:
 		var tall := lerpf(data.shard_px.x, data.shard_px.y, VfxRng.f())
 		var at := Vector2(x, side * width * VfxRng.range_f(0.3, 0.42))
 		if data.disc:  # 둥근 판: 둘레를 돌아가며
-			at = Vector2(length * 0.5, 0) + Vector2.from_angle(TAU * (i + VfxRng.range_f(-0.3, 0.3)) / n) * width * VfxRng.range_f(0.24, 0.42)
+			at = Vector2(length * 0.5, 0) + Vector2.from_angle(TAU * (i + VfxRng.range_f(-0.3, 0.3)) / n) * width * (VfxRng.range_f(0.16, 0.27) if data.snap > 0.0 else VfxRng.range_f(0.24, 0.42))  # 파인 골(0.56) 안쪽에
 		out.append({"at": at, "h": tall, "lean": Vector2(0.25, side * 0.3) * tall * VfxRng.range_f(0.5, 1.0)})
 	return out
 

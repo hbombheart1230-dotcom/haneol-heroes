@@ -224,7 +224,7 @@ func test_finale_is_the_biggest_ice_and_leaves_the_way_out() -> void:
 	var n: RoadFx = auto_free(RoadFx.make(r, 352.0, 352.0, 0.0))
 	assert_int(n.shards().size()).is_between(10, RoadFx.SHARD_MAX)
 	for s in n.shards():
-		assert_float((s["at"] as Vector2).distance_to(Vector2(176, 0))).is_less_equal(176.0)
+		assert_float((s["at"] as Vector2).distance_to(Vector2(176, 0))).is_less_equal(176.0 * 0.56)  # 파인 골 안쪽: 얼음 없는 데 서지 않는다
 
 
 ## 도약이 내려서면 정말 얼음판과 기둥이 놓인다: 필살은 굳은 자리에 큰 판, 평소는 내려선 자리에 작은 판. 기둥은 판 위에 (독립 검토 12-25).

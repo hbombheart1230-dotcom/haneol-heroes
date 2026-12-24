@@ -156,8 +156,8 @@ void fragment() {
 		float born = run * (spread ? min(far, 1.0) * 0.9 : clamp((ca.x + half_px.x) / size_px.x, 0.0, 1.0));
 		float melt = smoothstep(life * (0.45 + 0.28 * ra), life * (0.7 + 0.28 * ra), age);  // 판마다 따로 스러진다
 		float keep = on && age > born ? 1.0 - melt : 0.0;
-		float broken = snap > 0.0 ? smoothstep(snap, snap + 0.035, age) : 1.0;
-		float flash = snap > 0.0 ? broken * (1.0 - smoothstep(snap + 0.02, snap + 0.055, age)) : 0.0;  // 모든 틈이 한 번에 하얗게
+		float broken = snap > 0.0 ? smoothstep(snap, snap + 0.01, age) : 1.0;
+		float flash = snap > 0.0 ? broken * (1.0 - smoothstep(snap + 0.045, snap + 0.08, age)) : 0.0;  // 모든 틈이 한 번에 하얗게 (30틀 폰에서도 한 틀은 온전히)
 		float fresh = max(1.0 - smoothstep(0.0, 0.09, age - born), snap > 0.0 ? broken * (1.0 - smoothstep(snap + 0.02, snap + 0.13, age)) : 0.0);  // 생길 때, 깨질 때 번쩍
 		// 틈의 굵기: 가운데(뿌리) 6, 중간 3, 끝 1. 틈마다 달라 몇은 실금
 		float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
