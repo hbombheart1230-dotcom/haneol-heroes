@@ -108,7 +108,8 @@ static func draw_form_stamp(c: CanvasItem, r: Rect2, band_h: float, u: UpgradeDe
 	var ctr := Vector2(r.end.x - d.stamp_r - 8.0, r.position.y + band_h * 0.5 + 6.0)  # 띠 오른쪽 끝 (그림을 가리지 않게)
 	InkPaint.wash(c, ctr, d.stamp_r * 1.25, Color(d.form_frame.darkened(0.35), 0.95 * k))
 	InkPaint.ring(c, ctr, d.stamp_r, Color(d.form_frame.lightened(0.3), 0.9 * k))
-	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(ctr.x - d.stamp_r, ctr.y + d.stamp_px * 0.36), Loc.t(d.form_word), d.stamp_px,
+	var px := UiStyle.fit_px(UiStyle.TITLE_FONT, d.form_word, d.stamp_px, d.stamp_r * 2.0 - 8.0)
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(ctr.x - d.stamp_r, ctr.y + px * 0.36), Loc.t(d.form_word), px,
 		Color(UiStyle.PAPER, k), d.stamp_r * 2.0, Color(0, 0, 0, 0.6 * k), 3)
 
 

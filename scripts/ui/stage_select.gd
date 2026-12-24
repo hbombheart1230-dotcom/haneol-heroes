@@ -17,7 +17,7 @@ const HEAD_R := 64.0
 const CHANGE_W := 190.0
 const CHANGE_PX := 30
 ## 원정 보기 "다음 영웅의 전장" 단추 (손가락 닿는 크기: 높이 88 이상, 글 약 32px).
-const NEXT_W := 360.0
+const NEXT_W := 264.0
 const NEXT_H := 88.0
 const NEXT_PX := 38
 ## 안내 한 줄의 밑줄이 첫 전장 패 위로 뜨는 높이: 패의 금빛 숨 테두리 (밖으로 14px)에 글 아래쪽이 잘리지 않게 (메인 12-24).
@@ -120,7 +120,7 @@ func shown_state(i: int) -> CampaignProgress.State:
 
 ## 새로 열린 다음 전장 패가 빛난다 (처음 하는 사람에겐 첫 전장, 앞 전장을 이긴 뒤엔 그다음 전장).
 func highlight(i: int) -> bool:
-	return not expedition and state_of(i) == CampaignProgress.State.OPEN \
+	return not expedition and state_of(i) == CampaignProgress.State.OPEN and not StageCardLowered.closed(self, i) \
 		and (i == 0 or state_of(i - 1) == CampaignProgress.State.CLEARED)
 
 
@@ -353,8 +353,8 @@ func _draw() -> void:
 	var low := StageCardLowered.line(self)  # 고른 난이도가 닫힌 패는 낮춰 뛴다고 말해 준다 (12-23)
 	var hint := Loc.t("%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅") % Loc.t(hero.display_name) if expedition \
 		else low if not low.is_empty() \
-		else StageCardSeal.hint_line(_seal_hint, LookTier.of(hero.id)) if _seal_hint else "앞 전장을 이기면 다음 전장이 열린다"
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - HINT_UP), hint, StageSelectRush.hint_px(hint, 20, room), Color(UiStyle.PAPER, 0.7), room, Color(0, 0, 0, 0.6), 3)
+		else StageCardSeal.hint_line(_seal_hint, LookTier.of(hero.id)) if _seal_hint else "앞 전장을 이기면 다음 전장이 열린다" if _some_locked() else ""
+	StageSelectRush.draw_hint(self, Vector2(0, top - HINT_UP), hint, room, vp.x)
 	for i in slot_count():
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
 		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, shown_state(i), _press_what == i, glow, i == 0,
@@ -367,6 +367,10 @@ func _draw() -> void:
 	if _notice_left > 0.0:
 		var a := clampf(_notice_left, 0.0, 1.0)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 24), notice, 24, Color(UiStyle.PAPER, a), vp.x)
+
+
+func _some_locked() -> bool:
+	return range(slot_count()).any(func(i: int) -> bool: return state_of(i) == CampaignProgress.State.LOCKED)
 
 
 ## 아래 줄 왼쪽 단추 글: 영웅 고르기 화면으로 (원정 보기에서는 내 전장으로).

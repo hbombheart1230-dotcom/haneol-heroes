@@ -1597,11 +1597,11 @@ msgstr "Straight to the boss"
 
 #: scripts/ui/rush_path_ask.gd
 msgid "어떤 패로 싸울까?"
-msgstr "Which cards?"
+msgstr "Which Talismans?"
 
 #: scripts/ui/rush_path_ask.gd
 msgid "전장 고르기의 단추로 바꿀 수 있다"
-msgstr "Change it with the button on the stage list"
+msgstr "Change it with the button on the Battlefields screen"
 
 #: data/feel/pilsal_tell.tres
 msgid "꺾어라!"

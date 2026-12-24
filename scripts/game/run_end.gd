@@ -17,6 +17,7 @@ static func record(main: Node, won: bool) -> void:
 	var level: int = main.progress.level if main.progress else 0
 	var difficulty: int = maxi(int(main.run_config.difficulty_level), 0) if main.run_config else 0
 	var was_open := HeroUnlock.open_ids(main.heroes)
+	var fresh := won and PackedStringArray(GameSettings.hero_cleared.get(String(hero.id), PackedStringArray())).find(String(st.id)) < 0
 	var look_before := LookTier.of(hero.id)
 	apply(hero, st.id, level, won, main.state.elapsed, difficulty)
 	var look := LookTier.rise_line(hero, look_before) if won else ""
@@ -30,6 +31,8 @@ static func record(main: Node, won: bool) -> void:
 		main.hud.unlock_line = HeroUnlock.call_line(called)
 		if Feedback.instance:
 			Feedback.instance.play(HeroUnlock.rules().call_sound, 0.0)
+	if main.hud:  # 자기 전장을 처음 이겼고 다음 칸이 있으면
+		main.hud.next_opened = fresh and CampaignProgress.next_of(hero, st.id) != &"" and CampaignProgress.new(main.stages, GameSettings.hero_cleared).state(hero, hero.campaign.ids().find(st.id) + 1) == CampaignProgress.State.OPEN
 	_record_time(main, hero, st.id, difficulty, won)  # 깬 시간·쓰러짐·맞음 (연패를 지우기 전에 센다)
 	DefeatLesson.record(DefeatLesson.key(hero.id, st.id, difficulty), won, guiding(main.tutorial_director),
 		main.lesson_skipped)  # 지면 연패 +1 (다음 판 맨 처음 패), 이기면 0 (조작 안내 판은 빼고)

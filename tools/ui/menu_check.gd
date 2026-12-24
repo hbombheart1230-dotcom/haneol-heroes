@@ -8,7 +8,9 @@ extends RefCounted
 const TAP_MIN := 84.0
 const SLACK := 2.0
 ## 언어를 고르는 글은 두 말을 함께 쓴다.
-const BOTH := ["언어 · Language", "한국어", "확인 · OK"]
+const BOTH := ["언어 · Language", "한국어", "확인 · OK", "한", "얼"]  # 끝 둘은 첫 화면 낙관
+## 시험판에만 있는 글은 옮기지 않아도 된다.
+const TEST_ONLY := ["출시판처럼"]
 
 
 static func run(log: Array[Dictionary], vp: Vector2, gear: bool) -> Array[Dictionary]:
@@ -76,7 +78,8 @@ static func _one(log: Array[Dictionary], i: int, screen: Rect2, vp: Vector2, gea
 		var c := SettingsButton.center_in(vp)
 		if Rect2(c - Vector2.ONE * 36.0, Vector2.ONE * 72.0).intersects(r):
 			_add(out, "톱니", e["text"], str(r))
-	if Loc.english and not BOTH.has(e["text"]) and has_hangul(e["text"]):
+	if Loc.english and not BOTH.has(e["text"]) and has_hangul(e["text"]) and not e["owner"] is TestSettingsScreen \
+			and not TEST_ONLY.any(func(t: String) -> bool: return String(e["text"]).begins_with(t)):
 		_add(out, "한글", e["text"], "")
 
 

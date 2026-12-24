@@ -72,6 +72,8 @@ static func record_line(player: HeroData, id: StringName) -> String:
 
 static func _draw_state(c: CanvasItem, r: Rect2, s: CampaignProgress.State, stamp: Color = INK_RED) -> void:
 	var ctr := r.get_center()
+	if s != CampaignProgress.State.OPEN:
+		ctr.y -= 12.0  # 도장·"잠김" 글이 아래 칸 점에 닿지 않게
 	match s:
 		CampaignProgress.State.CLEARED:  # 인주 도장
 			c.draw_rect(Rect2(ctr - Vector2(46, 46), Vector2(92, 92)), Color(stamp, 0.9))

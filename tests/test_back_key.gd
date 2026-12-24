@@ -73,6 +73,20 @@ func test_worn_list_over_the_test_settings_closes_alone() -> void:
 	assert_bool(m.settings.is_open()).is_true()
 
 
+## 폴드를 접고 펴면 (판 중 화면 크기 바뀜) 화면을 채우던 것들이 새 크기를 그대로 따라간다.
+func test_full_screen_controls_follow_a_fold() -> void:
+	var sv: SubViewport = auto_free(SubViewport.new())
+	sv.size = Vector2i(720, 1680)
+	add_child(sv)
+	var list: Array[Control] = [LessonAsk.new(), UpgradeCards.new(), BossIntroCard.new(), CoachScreen.new(), RushWorn.new()]
+	for c in list:
+		sv.add_child(c)
+	sv.size = Vector2i(1153, 1280)
+	await get_tree().process_frame
+	for c in list:
+		assert_vector(c.size).override_failure_message(str(c)).is_equal(Vector2(1153, 1280))
+
+
 ## 패 고르는 중·물음 중에 설정을 열면 그 화면이 비켰다가 닫으면 그대로 돌아온다.
 func test_settings_is_not_buried_under_cards() -> void:
 	var m := _main()

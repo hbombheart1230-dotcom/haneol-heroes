@@ -187,7 +187,7 @@ func _draw() -> void:
 		_gradient(0.0, art_h * (0.24 if s.fit_width else 0.3), 0.7 if s.fit_width else 0.6, 0.0, vp.x)
 	if s.caption != "":
 		var ca := clampf((local - data.fade * 0.5) / 1.0, 0.0, 1.0)
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, cap_y), s.caption, 64, Color(UiStyle.GOLD, ca), vp.x, Color(0, 0, 0, 0.9), 9)
+		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, cap_y), s.caption, UiStyle.fit_px(UiStyle.TITLE_FONT, s.caption, 64, vp.x - 200.0, 40), Color(UiStyle.GOLD, ca), vp.x, Color(0, 0, 0, 0.9), 9)
 		UiStyle.gold_rule(self, Vector2(vp.x * 0.5, cap_y + 26.0), vp.x * 0.22 * ca, ca)
 	if i == 0 and data.heading != "":  # 첫 장면: 어떤 이야기인지 (영웅 이야기와 갈리게)
 		var ha := clampf((local - data.fade * 0.5) / 1.0, 0.0, 1.0)

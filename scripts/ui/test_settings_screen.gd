@@ -154,6 +154,7 @@ func _draw() -> void:
 	if not visible:
 		return
 	var vp := _vp()
+	draw_rect(Rect2(Vector2.ZERO, vp), Color(0.05, 0.04, 0.04))  # 밑의 설정 글이 비쳐 겹쳐 읽히지 않게
 	UiStyle.panel(self, Rect2(Vector2.ZERO, vp), UiStyle.LACQUER, UiStyle.GOLD)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, 110), "시험 설정", 60, UiStyle.GOLD, vp.x)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 160), "시험판에만 있음 · 값은 다음 판부터", 24, Color(UiStyle.PAPER, 0.7), vp.x)

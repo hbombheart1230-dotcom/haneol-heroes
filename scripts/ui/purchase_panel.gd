@@ -157,6 +157,8 @@ func price_line() -> String:
 	var head := "전체판 값" if condition != "" else "한 번만 사면 모두 열립니다"  # 조건이 남으면 '바로 모두 열림'으로 읽히지 않게
 	if price != "":
 		return "%s · %s" % [Loc.t(head), price]
+	if condition != "":
+		return ""  # 값 없이 "전체판 값"만 덩그러니 남지 않게
 	return Loc.t(head)  # Play가 값을 주기 전에는 값 글을 보이지 않는다 (출시 기념가·원래 값 대체 글은 실제 상품과 달라 뺌)
 
 

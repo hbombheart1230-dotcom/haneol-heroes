@@ -257,7 +257,7 @@ msgid "길: %s   ·   %d종 %d장"
 msgstr "Path: %s   ·   %d kinds %d cards"
 
 msgid "큰 패"
-msgstr "Major Talisman"
+msgstr "Major"
 
 msgid "누르면 싸움을 시작한다"
 msgstr "Tap to start the fight"

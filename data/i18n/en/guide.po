@@ -10,7 +10,7 @@ msgstr "HP · Mastery"
 
 #: data/coach/first_run.tres:sub
 msgid "띠가 체력, 숫자가 경지"
-msgstr "The bar is HP, the number is Mastery"
+msgstr "Bar: HP · Number: Mastery"
 
 #: data/coach/first_run.tres:title
 msgid "끌면 걷기"
@@ -18,7 +18,7 @@ msgstr "Drag to Walk"
 
 #: data/coach/first_run.tres:sub
 msgid "화면 아무 데나 대고 끕니다"
-msgstr "Touch anywhere on the screen and drag"
+msgstr "Touch anywhere and drag"
 
 #: data/coach/first_run.tres:title
 msgid "톡 → 치기"

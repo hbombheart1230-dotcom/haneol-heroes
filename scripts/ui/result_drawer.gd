@@ -105,7 +105,7 @@ static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 		rows.append("look")
 	if hud.stage and hud.stage.victory_line != "" and rows.size() < 2:  # 셋은 단추 위에 안 들어간다 (글자 높이로 재면 겹침, Codex 18) — 드문 판이라 전장 이긴 말을 뺀다
 		rows.append("stage")
-	if hud.stage and rows.size() < 2:
+	if hud.next_opened and rows.size() < 2:  # 이번에 정말 새로 열렸을 때만 (다시 이긴 판·마지막 전장·원정에서도 떴다, 12-24)
 		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
 			Color(UiStyle.GOLD, 0.85), w)
 	for i in rows.size():

@@ -192,6 +192,7 @@ static func _result(which: String, sv: Node) -> Control:
 	hud.stage = load("res://data/stages/%s.tres" % sid)
 	hud.progress = RunProgress.new(load("res://data/runs/default_run.tres"))
 	var side := which.begins_with("endless") or which.begins_with("hunt")
+	hud.next_opened = which == "win"
 	match which:
 		"carve", "carved":
 			State.fill_board(h, sid, 0)
