@@ -38,10 +38,10 @@ static func found(fx: EnemyFxSet, key: Variant) -> Resource:
 
 
 ## 원래 그림 v 대신 그리고 true (표시 터짐·착지).
-static func instead(fx: EnemyFxSet, v: SkillVfxData, at: Vector2, radius: float) -> bool:
+static func instead(fx: EnemyFxSet, v: SkillVfxData, at: Vector2, radius: float, body: Enemy = null) -> bool:
 	if fx == null or v == null or not fx.hits.has(v):
 		return false
-	play(fx.hits[v] as BossHitData, at, radius)
+	play(fx.hits[v] as BossHitData, at, radius, 0.0, body)
 	return true
 
 
@@ -62,19 +62,25 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		return not ElementStrokeFx.cone(f.fx, h, e.global_position, -e.attack.aim_dir if a.angle_degrees >= 360.0 else e.attack.aim_dir,
 			a.radius, a.angle_degrees, side, 0).is_empty()
 	var on_target := a.kind == EnemyAttackData.Kind.SLAM and not a.leap
-	return play(h, e.attack.target_point if on_target else e.global_position, a.radius, a.ring_inner) != null
+	return play(h, e.attack.target_point if on_target else e.global_position, a.radius, a.ring_inner, e) != null
 
 
-static func play(data: BossHitData, at: Vector2, radius: float, inner: float = 0.0) -> BossHitFx:
+## body = 친 대장: 큰 발밑 그늘·늪 위, 몸 그림 아래에 (거인의 그늘이 넓어 바닥 층에 두면 다 묻혔다). 없으면 적들과 같은 층의 맨 아래.
+static func play(data: BossHitData, at: Vector2, radius: float, inner: float = 0.0, body: Enemy = null) -> BossHitFx:
 	var f := Feedback.instance
 	if data == null or data.palette == null or f == null or f.fx == null or not f.fx.is_inside_tree() or radius <= 1.0:
 		return null
-	var host := f.fx.get_parent().get_node_or_null(^"EnemySpawner") if f.fx.get_parent() else null
-	var n := (host if host else f.fx).get_node_or_null(NodePath(_name_of(data))) as BossHitFx
+	var on_boss := body != null and body.is_inside_tree() and body.data != null and body.data.is_boss
+	var host: Node = body if on_boss else (f.fx.get_parent().get_node_or_null(^"EnemySpawner") if f.fx.get_parent() else null)
+	if host == null:
+		host = f.fx
+	var n := host.get_node_or_null(NodePath(_name_of(data))) as BossHitFx
 	if n == null:
 		n = make(data)
-		(host if host else f.fx).add_child(n)
-	if host:
+		host.add_child(n)
+	if on_boss:
+		host.move_child(n, 0)
+	else:
 		_below_bodies(host, n)
 	n.hit(at, radius, inner)
 	return n
@@ -124,6 +130,7 @@ func _ready() -> void:
 
 
 func hit(at: Vector2, radius: float, inner: float = 0.0) -> void:
+	global_transform = Transform2D.IDENTITY  # 자리는 전장 좌표 (움직이는 몸의 자식이어도)
 	var xf := Transform2D(0.0, Vector2(radius, radius), 0.0, at)
 	if _shade:
 		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, 0.0, 0, 3.0, d.shade_life, d.shade_life)
@@ -151,5 +158,6 @@ func layers() -> Array[GwStormLayer]:
 
 func _process(delta: float) -> void:
 	_now += delta
+	global_transform = Transform2D.IDENTITY
 	for l in layers():
 		l.tick(_now)

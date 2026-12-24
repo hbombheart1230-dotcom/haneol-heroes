@@ -12,5 +12,5 @@ shade = false
 waves = 2
 wave_gap = 0.12
 wave_time = 0.38
-wave_thick = 0.06
+wave_thick = 0.085
 life = 0.65
