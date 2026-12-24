@@ -44,7 +44,7 @@ func test_numbers_and_all_frames() -> void:
 	assert_int(CALLS.entrance_melee_count).is_equal(12)
 	assert_int(CALLS.entrance_gunners.count).is_equal(5)
 	assert_float(CALLS.fall_back_px).is_equal(270.0)
-	assert_float(CALLS.fall_back_time).is_equal(4.0)
+	assert_float(CALLS.fall_back_time).is_equal(2.5)  # 4 → 2.5 (12-25 메인): 제자리 5.1초 멍함
 	assert_int(CALLS.melee_cap).is_equal(24)
 	assert_bool(CALLS.groggy_gunners.member.id == &"waegun_gunner").is_true()
 
@@ -85,12 +85,12 @@ func test_fall_back_then_returns() -> void:
 	b.set_physics_process(false)
 	b.attack.state = EnemyAttack.State.READY
 	BossFallBack.start(b, CALLS)
-	assert_float(b.attack.hold_left).is_equal_approx(4.0, 0.01)
+	assert_float(b.attack.hold_left).is_equal_approx(CALLS.fall_back_time, 0.01)
 	var v := BossFallBack.steer(b, Vector2(0, 100))
 	assert_float(v.y).is_less(0.0)  # 영웅(아래) 반대쪽으로
 	b.global_position = Vector2(0, -280)
 	assert_object(BossFallBack.steer(b, Vector2(0, 100))).is_equal(Vector2.ZERO)  # 다 물러나 섬
-	now += 4.1
+	now += CALLS.fall_back_time + 0.1
 	assert_bool(BossFallBack.active(b)).is_false()
 	assert_object(BossFallBack.steer(b, Vector2(0, 100))).is_equal(Vector2(0, 100))
 
@@ -159,7 +159,7 @@ func test_fall_back_then_leaps_in() -> void:
 	b.global_position = player.global_position + Vector2(0, -900)
 	c.tick(0.1)
 	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)  # 쉬는 동안은 안 뜀
-	now += 4.1
+	now += CALLS.fall_back_time + 0.1
 	b.attack.tick(4.1, b.global_position, player)
 	assert_bool(BossFallBack.active(b)).is_false()
 	var t := 0.0
