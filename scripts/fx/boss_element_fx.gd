@@ -121,7 +121,7 @@ static func swipe(e: Enemy, d: EnemyAttackData, look: ElementStrokeData, splash:
 	var side := signf(d.track.side_px) if d.track and d.track.side_px != 0.0 else next_side(e)
 	for i in SWIPE_DEGS.size():
 		var from := e.attack.target_point - aim * d.radius * (SWIPE_BACK + SWIPE_GAP * i)
-		for s in ElementStrokeFx.cone(f.fx, look, from, aim, d.radius * SWIPE_OUT, SWIPE_DEGS[i], side, 0, SWIPE_W[i]):
+		for s in ElementStrokeFx.cone(UnderBody.of(e), look, from, aim, d.radius * SWIPE_OUT, SWIPE_DEGS[i], side, 0, SWIPE_W[i]):
 			s.delay = SWIPE_LATE[i]
 	if splash:  # 손 앞머리가 멈출 때
 		var head := swipe_head(e.attack.target_point, aim, d.radius, side)

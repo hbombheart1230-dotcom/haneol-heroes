@@ -9,7 +9,7 @@
 script = ExtResource("1_stroke")
 body_tex = ExtResource("t_earth")
 width_px = 45.0
-tint = Color(0.94, 0.72, 0.46, 1)
+tint = Color(1, 0.8, 0.54, 1)
 radius_k = 1.0
 fit_edge = true
 edge_arc = true
@@ -21,6 +21,6 @@ draw_on = 0.2
 hold = 0.16
 dry = 0.4
 grow = 1.0
-thin_to = 0.85
+thin_to = 1.0
 strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 1)
 dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)

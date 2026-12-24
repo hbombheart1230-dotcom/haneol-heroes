@@ -236,3 +236,20 @@ func test_oidang_paw_is_three_mud_lines() -> void:
 			for out: float in [r * BossElementFx.SWIPE_OUT, r * BossElementFx.SWIPE_OUT - w]:
 				assert_float((way * out).distance_to(mid)).is_less_equal(r * 1.08)
 	assert_float(BossElementFx.swipe_head(Vector2.ZERO, Vector2.DOWN, r, 1.0).length()).is_less(r * 0.7)
+
+
+## 획은 대장의 자식이어도 전장 좌표에 머문다 (다음 손이 미끄러져 갈 때 끌려가지 않게).
+func test_under_body_stays_put() -> void:
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	add_child(e)
+	e.set_physics_process(false)
+	e.position = Vector2(300, 80)
+	e.modulate = Color(0.5, 0.5, 0.5, 1.0)
+	var n := UnderBody.of(e)
+	assert_object(UnderBody.of(e)).is_same(n)
+	assert_int(n.get_index()).is_equal(0)
+	e.position = Vector2(500, 90)
+	n._process(0.0)
+	assert_vector(n.global_position).is_equal_approx(Vector2.ZERO, Vector2(0.01, 0.01))
+	assert_float(n.modulate.r * e.modulate.r).is_equal_approx(1.0, 0.001)
