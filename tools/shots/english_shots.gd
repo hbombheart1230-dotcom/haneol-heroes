@@ -303,6 +303,12 @@ func _buy() -> void:
 	screen.size = Vector2(W, H)
 	sv.add_child(screen)
 	await _frames()
+	var hero: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	var stages: Array[StageTheme] = []
+	for sl in hero.campaign.slots:
+		stages.append(load("res://data/stages/%s.tres" % sl.id))
+	screen.open(hero, CampaignProgress.new(stages, {}), [hero])
+	await _frames()
 	screen._ask_to_buy(Loc.t("%s의 나머지는 전체판에서 열립니다") % Loc.t("순신"))
 	await _frames(4)
 	_sheet("buy", [await _grab()])
