@@ -73,7 +73,23 @@ func next() -> void:
 		sel.open(player.hero, progress, HeroUnlock.open_heroes(main.playable_heroes()))  # 잠긴 영웅의 전장은 원정에 없음
 		StageShelf.request(RunPick.card_by_id(main, progress.current(player.hero)))  # 이어 갈 전장을 뒤에서 미리
 	else:
+		_run_or_list()
+
+
+## 판을 연다. 전장 자료를 끝내 못 읽으면 (StageShelf.full이 null) 빈 전장 대신 전장 목록으로 돌아가 까닭을 알린다.
+## 고른 전장·원정·다시 하기·적장 사냥 칸이 모두 여기를 지난다.
+func _run_or_list() -> void:
+	var card := RunPick.card_by_id(main, main.run_stage_id())
+	if card == null or StageShelf.full(card) != null:
 		main.begin_run()
+		return
+	push_warning("[HH] 전장을 못 읽음: %s" % card.id)
+	GameSettings.back_to_stage_list()
+	if not wants_stage_list():  # 목록이 없는 판 (시험): 예전 그대로
+		main.begin_run()
+		return
+	next()
+	main.stage_select._say("전장을 열지 못했습니다. 다시 골라 주세요", 5.0)
 
 
 ## 다음에 띄울 화면이 영웅 고르기인지 (next()의 순서와 같게: 입장·공통 이야기 뒤).
@@ -173,7 +189,7 @@ func _on_stage_picked(id: StringName) -> void:
 	next()
 
 
-## 고른 전장이 아직 안 읽혔으면 목록을 띄운 채 기다린다 (멈춘 화면 대신). 다 읽혔거나 시험이면 바로 돌아온다.
+## 고른 전장이 아직 안 읽혔으면 목록을 띄운 채 기다린다 (멈춘 화면 대신). 그동안의 누름·뒤로 가기는 StageWait가 모두 막는다. 다 읽혔거나 시험이면 바로 돌아온다.
 func _wait_for_stage(id: StringName) -> void:
 	var card := RunPick.card_by_id(main, id)
 	StageShelf.request(card)
@@ -181,9 +197,9 @@ func _wait_for_stage(id: StringName) -> void:
 		return
 	var sel: StageSelect = main.stage_select
 	sel.show()
-	sel.set_process_input(false)
+	var wait := StageWait.begin(main)
 	await StageShelf.arrive(main.get_tree(), card)
-	sel.set_process_input(true)
+	wait.finish()
 	sel.hide()
 
 

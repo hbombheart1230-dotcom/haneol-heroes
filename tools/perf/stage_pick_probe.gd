@@ -64,6 +64,12 @@ func _pick(m: Node, slot: int, want: StringName) -> void:
 		await process_frame
 		longest = maxi(longest, Time.get_ticks_msec() - a)
 		frames += 1
+		if m.waiting_pick and StageWait.on(m):
+			BackKey.press(m)  # 읽는 동안은 설정이 열리지 않아야 한다
+			_check(not m.settings.is_open(), "%s 읽는 동안 설정이 열림" % want)
+			if frames == 1 and not OS.get_cmdline_user_args().is_empty():
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_png("%s_%s.png" % [OS.get_cmdline_user_args()[0], want])
 	print("[pick] %s: %d ms, 틀 %d, 가장 긴 틀 %d ms, 기다리는 동안 목록 보임 %s" % [want, Time.get_ticks_msec() - t0, frames, longest, shown])
 	_check(not m.waiting_pick, "%s 판이 안 열림" % want)
 	_check(m.run_config.stage.id == want, "%s 대신 %s" % [want, m.run_config.stage.id])

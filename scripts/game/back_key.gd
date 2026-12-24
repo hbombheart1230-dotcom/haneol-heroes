@@ -5,6 +5,8 @@ extends RefCounted
 
 
 static func press(main: Node) -> void:
+	if StageWait.on(main):  # 고른 전장을 읽는 중: 아무것도 열거나 닫지 않는다
+		return
 	if not close_top(main) and main.settings:
 		main.settings.back()
 
