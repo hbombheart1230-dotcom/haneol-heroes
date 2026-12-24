@@ -1,0 +1,163 @@
+extends SceneTree
+## 한 판이 무엇을 메모리에 쥐는지 표로 (출시 점검 12-24, 4GB 폰 문턱 2.25GB). 창 모드 (텍스처가 실제로 올라가야 한다):
+##   capture.yml -f script=res://tools/perf/mem_probe.gd -f args='{OUT}/mem hansan_1592:yi_sun_sin manju_north:gwanggaeto …'
+## 판을 차례로 한 프로세스에서 연다 (앱에서 전장을 이어 하는 것과 같게): 뒤 판에 앞 판 것이 남으면 그대로 보인다.
+## 판마다 <출력>_<번호>.csv (그림 한 장에 한 줄: 경로, 크기, 꼴, 밉, 바이트)와 요약 줄 [mem] 을 낸다.
+## 엔진 수치(TEXTURE_MEM_USED)에서 파일 그림 합을 뺀 나머지 = 코드로 만든 그림 + 화면(SubViewport)·글자판.
+## RssAnon: 소프트웨어 그리기라 텍스처도 이 프로세스 메모리에 있다 (폰의 Anonymous RSS와 같은 뜻, 값은 폰과 다름).
+
+const SETTLE := 40
+const IMG := ["png", "jpg", "jpeg", "webp", "svg"]
+const OTHER := ["scn", "glb", "res", "tres", "tscn", "ogg", "wav", "ttf", "otf"]
+
+var _paths := {"img": PackedStringArray(), "other": PackedStringArray()}
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var a := OS.get_cmdline_user_args()
+	for top in ["res://assets", "res://data", "res://scenes"]:
+		_scan(top)
+	print("[mem] files img %d other %d" % [_paths["img"].size(), _paths["other"].size()])
+	_line("start", {})
+	GameSettings.settings_path = "user://mem_probe_%d.cfg" % OS.get_process_id()
+	var i := 0
+	for job in a.slice(1):
+		i += 1
+		await _stage(job.get_slice(":", 0), job.get_slice(":", 1), "%s_%02d" % [a[0], i])
+	GameSettings.remove_save_files()
+	quit()
+
+
+func _stage(stage: String, hero: String, out: String) -> void:
+	GameSettings.title_seen = true
+	GameSettings.intro_seen = true
+	GameSettings.opening_seen = true
+	GameSettings.coach_seen = true
+	GameSettings.tutorial_done = true
+	GameSettings.tutorial_enabled = false
+	GameSettings.story_enabled = false
+	GameSettings.hero_picked = true
+	GameSettings.stage_picked = true
+	GameSettings.want_stage_list = false
+	GameSettings.hero_id = StringName(hero)
+	GameSettings.stage_id = StringName(stage)
+	GameSettings.heroes_all_open = true
+	GameSettings.save_settings()
+	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	for f in 10:
+		await process_frame
+	var player := main.get_node_or_null("Player")
+	if player:
+		player.call("grant_invulnerability", 600.0)
+	var warm := 0
+	while warm < 900 and _warming(main):  # 3D 몸 예열이 끝날 때까지 (대장·중장까지 다 올라온 뒤가 꼭대기)
+		warm += 1
+		await process_frame
+	for f in SETTLE:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	_report("%s:%s" % [stage, hero], main, out, warm)
+	main.queue_free()
+	for f in 4:
+		await process_frame
+	_line("after_free %s" % stage, {})
+
+
+func _warming(main: Node) -> bool:
+	for n in main.get_children():
+		if n.get_script() and String((n.get_script() as Script).resource_path).ends_with("live3d_warm_rig.gd"):
+			return n.is_processing()
+	return false
+
+
+func _report(name: String, main: Node, out: String, warm: int) -> void:
+	var rows: Array = []
+	var by := {}
+	var total := 0
+	for p in _paths["img"]:
+		if not ResourceLoader.has_cached(p):
+			continue
+		var t := load(p) as Texture2D
+		if t == null:
+			continue
+		var r := _tex(t)
+		rows.append([r["bytes"], p, r])
+		total += r["bytes"]
+		var g := _group(p)
+		by[g] = int(by.get(g, 0)) + int(r["bytes"])
+	rows.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+	var f := FileAccess.open(out + "_tex.csv", FileAccess.WRITE)
+	f.store_line("bytes,path,w,h,format,mips")
+	for r in rows:
+		f.store_line("%d,%s,%d,%d,%s,%s" % [r[0], r[1], r[2]["w"], r[2]["h"], r[2]["fmt"], r[2]["mips"]])
+	f.close()
+	var res := FileAccess.open(out + "_res.csv", FileAccess.WRITE)
+	res.store_line("ext,path")
+	var kinds := {}
+	for p in _paths["other"]:
+		if ResourceLoader.has_cached(p):
+			res.store_line("%s,%s" % [p.get_extension(), p])
+			kinds[p.get_extension()] = int(kinds.get(p.get_extension(), 0)) + 1
+	res.close()
+	var vp := 0
+	var vps := 0
+	for v in main.find_children("*", "SubViewport", true, false):
+		vps += 1
+		vp += (v as SubViewport).size.x * (v as SubViewport).size.y
+	_line("STAGE " + name, {"warm_frames": warm, "file_tex_mb": _mb(total), "file_tex_n": rows.size(), "viewports": vps,
+		"viewport_mpx": snappedf(vp / 1.0e6, 0.01), "cached": kinds, "nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))})
+	var gs := by.keys()
+	gs.sort_custom(func(x: String, y: String) -> bool: return by[x] > by[y])
+	for g in gs.slice(0, 40):
+		print("[mem]   %8.1f MB  %s" % [by[g] / 1048576.0, g])
+
+
+func _line(what: String, more: Dictionary) -> void:
+	more["texture_mb"] = _mb(int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)))
+	more["buffer_mb"] = _mb(int(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED)))
+	more["static_mb"] = _mb(int(Performance.get_monitor(Performance.MEMORY_STATIC)))
+	var st := FileAccess.open("/proc/self/status", FileAccess.READ)
+	if st:
+		while not st.eof_reached():
+			var l := st.get_line()
+			if l == "":
+				break
+			if l.begins_with("RssAnon") or l.begins_with("VmSwap"):
+				more[l.get_slice(":", 0)] = int(l.get_slice(":", 1).strip_edges().get_slice(" ", 0)) / 1024
+	print("[mem] %s %s" % [what, JSON.stringify(more)])
+
+
+## 그림 한 장이 GPU에서 차지하는 크기 (꼴·밉에서 셈). RGB8은 드라이버가 4바이트로 채우기도 한다 — 여기서는 3바이트.
+func _tex(t: Texture2D) -> Dictionary:
+	var img := t.get_image()
+	if img == null:
+		return {"bytes": t.get_width() * t.get_height() * 4, "w": t.get_width(), "h": t.get_height(), "fmt": "?", "mips": false}
+	return {"bytes": img.get_data_size(), "w": img.get_width(), "h": img.get_height(), "fmt": _fmt(img), "mips": img.has_mipmaps()}
+
+
+func _fmt(img: Image) -> String:
+	return ("vram%d" if img.is_compressed() else "raw%d") % img.get_format()
+
+
+func _group(p: String) -> String:
+	return "/".join(p.trim_prefix("res://").split("/").slice(0, 3))
+
+
+func _mb(b: int) -> float:
+	return snappedf(b / 1048576.0, 0.1)
+
+
+func _scan(dir: String) -> void:
+	for f in DirAccess.get_files_at(dir):
+		var ext := f.get_extension().to_lower()
+		if ext in IMG:
+			_paths["img"].append(dir.path_join(f))
+		elif ext in OTHER:
+			_paths["other"].append(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		_scan(dir.path_join(d))
