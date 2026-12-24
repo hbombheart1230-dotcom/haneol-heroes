@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 배율 뒤 빈틈이 0.6~1.0초로 줄고, 내닫기를 읽히면 둘째 타 예고가 0.45초가 되던 것.
 
 ## fair_link를 켠 이어치기는 전장·대장을 가리지 않고 모두 훑는다 (켜기만 하면 여기서 본다).
-const HAVE := ["four_garrisons_1443", "yodong_402", "gyeongbokgung_1433"]
+const HAVE := ["four_garrisons_1443", "yodong_402", "gyeongbokgung_1433", "silla_relief_400", "chochungdo"]
 
 
 func _built(sid: String, diff: int) -> EnemyData:
