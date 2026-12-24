@@ -11,6 +11,7 @@ call_delay = 1.2
 kind = 5
 time = 12.0
 time_by_level = PackedFloat32Array(12, 11, 10)
+time_by_mode = true
 fight_while_open = true
 fight_gap_mult = 1.6
 count_text = "남은 깃발 %d"
