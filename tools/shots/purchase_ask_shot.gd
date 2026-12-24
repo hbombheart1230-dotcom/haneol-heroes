@@ -48,5 +48,35 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			sv.get_texture().get_image().save_png(dir.path_join("ask_%s_%s.png" % [sz[0], "ready" if ready else "wait"]))
 			sv.queue_free()
+	await _notices(dir)
 	GameSettings.remove_save_files()
 	quit()
+
+
+## 구매 복원·사기 결과 글 (12-24): 창 맨 아래 줄. 글마다 한 장, 가장 긴 글은 영어로도.
+func _notices(dir: String) -> void:
+	for it: Array in [["finding", "", "ko"], ["none", PurchaseService.NOT_FOUND, "ko"], ["cannot", PlayPurchaseBackend.fail_text(5, ""), "ko"],
+			["cannot", PlayPurchaseBackend.fail_text(5, ""), "en"]]:
+		Loc.apply(it[2])
+		var sv := SubViewport.new()
+		sv.size = Vector2i(720, 1280)
+		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		root.add_child(sv)
+		var panel := PurchasePanel.new()
+		panel.size = Vector2(720, 1280)
+		sv.add_child(panel)
+		panel.service = PurchaseService.new()
+		panel.service.price_text = "₩4,900"
+		panel.service.status = PurchaseService.Status.READY
+		await process_frame
+		panel.open("어려움은 전체판에서 열립니다")
+		panel.service.restoring = it[1] == ""
+		panel.service.notice = it[1]
+		panel.queue_redraw()
+		for i in 4:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		sv.get_texture().get_image().save_png(dir.path_join("notice_%s_%s.png" % [it[0], it[2]]))
+		panel.service.free()
+		sv.queue_free()
+	Loc.apply(Loc.KO)
