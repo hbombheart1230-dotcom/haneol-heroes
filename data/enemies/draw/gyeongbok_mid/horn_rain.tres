@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="2_mark"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rain_arrow.tres" id="h_rain_arrow"]
 
 [sub_resource type="Resource" id="M"]
 script = ExtResource("2_mark")
+hit = ExtResource("h_rain_arrow")
 shape = 0
 place = 0
 count = 3

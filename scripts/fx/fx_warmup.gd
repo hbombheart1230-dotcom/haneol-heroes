@@ -125,6 +125,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		return
 	if r is SkillVfxData:
 		found["vfx"].append(r)
+	if r is BossHitData and (r as BossHitData).surge and not found["flow"].has(TideBandFx.SHADER):
+		found["flow"].append(TideBandFx.SHADER)
 	if r is BossHitData and not found["flow"].has(BossHitFx.JET):  # 맞는 순간 (30): 표시만 — 그물째 BossHitFx.warm이 데운다
 		found["flow"].append(BossHitFx.JET)
 	var sh := flow_shader(r)
@@ -186,6 +188,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return BeeStream.SHADER
 	if r is PatchLookData:  # 바닥 장판 (27)
 		return PatchFloor.SHADER
+	if r is EnemyAttackData and (r as EnemyAttackData).curtain_px > 0.0:  # 먹비 장막 (30)
+		return RainCurtain.RAIN
 	if r is SjLetterData:  # 세종 붓 글자 (28): 표시만 — 그물째 SjBand가 데운다
 		return SjBand.SHADER
 	if r is FlowFlamesData:

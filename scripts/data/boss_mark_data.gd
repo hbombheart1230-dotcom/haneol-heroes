@@ -26,6 +26,8 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 ## 터질 때 붓 그림을 몸 위 층(지휘관 이펙트 층, EnemyAttackFx.layer)에 — 원 표시는 반지름에 맞춤. 명량 갑판처럼
 ## 바닥 층이 덮이는 무대에서도 보이게 (구루시마 기술 세트 12-13). 비면 없음.
 @export var top_vfx: SkillVfxData
+## 터질 때 맞는 순간 부품 (BossHitFx, 30): 있으면 top_vfx·띠 획 대신. 띠는 띠를 따라 여러 자리에.
+@export var hit: BossHitData
 ## 영웅급 단계(EnemyFxSet.grade)에서 top_vfx 대신 쓸 그림 (비면 벌의 hero_mark). 구루시마 화포(포탄 터짐) ≠ 물때 포격(물기둥), 12-14.
 @export var hero_top_vfx: SkillVfxData
 ## true면 top_vfx를 몸 아래 바닥 층에 (EnemyFxSet.art_under_bodies와 같은 층, 영웅을 덮지 않음). false = 몸 위 (지금 그대로).

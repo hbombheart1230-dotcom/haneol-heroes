@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+hot = Color(0.93, 0.95, 0.97, 1)
+core = Color(0.6, 0.65, 0.71, 1)
+body = Color(0.27, 0.3, 0.36, 1)
+deep = Color(0.13, 0.14, 0.18, 1)
+ink = Color(0.04, 0.04, 0.06, 1)

@@ -24,6 +24,7 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/noryang_lantern_feel.tres" id="pr_feel"]
 [ext_resource type="Resource" path="res://data/enemies/intro/ny_flagship_captain.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waegun_mid_fx.tres" id="fx_waegun"]
+[ext_resource type="Resource" path="res://data/vfx/hit/tide.tres" id="h_tide"]
 
 [sub_resource type="Resource" id="K_cone_read_follow"]
 script = ExtResource("2_attack")
@@ -141,6 +142,7 @@ move_tag = &"창2"
 
 [sub_resource type="Resource" id="Tide"]
 script = ExtResource("9_mark")
+hit = ExtResource("h_tide")
 shape = 1
 place = 1
 count = 1
@@ -165,6 +167,7 @@ draw_tags = PackedStringArray("lane")
 
 [sub_resource type="Resource" id="Tide_turned"]
 script = ExtResource("9_mark")
+hit = ExtResource("h_tide")
 shape = 1
 place = 1
 count = 1
