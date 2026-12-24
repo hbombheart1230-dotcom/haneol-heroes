@@ -13,6 +13,8 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	var flow: FlowRibbonData = null
 	if row:
 		flow = row.flow if CommanderBasic.is_basic(d) else (row.skill_flow if d.swept() or row.skill_moves.has(StringName(d.move_name)) else null)
+	if flow == null and d.swept() and e.data and e.data.attack_fx and e.data.attack_fx.element_set():
+		flow = e.data.attack_fx.element_set().sweep_flow  # 평타 표에 줄이 없는 대장
 	if flow == null or f == null or f.fx == null or e.attack == null:
 		return false
 	var aim := e.attack.aim_dir
