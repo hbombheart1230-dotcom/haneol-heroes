@@ -118,7 +118,7 @@ func test_each_has_its_own_bar_before_and_after_damage() -> void:
 func test_overlapping_names_dim_except_the_aimed_one() -> void:
 	var m := _three()
 	for e in m:
-		e.global_position = Vector2(randf() * 4.0, -200)
+		e.global_position = Vector2(m.find(e) * 2.0, -200)
 	aa.keep.commit(p, aa.stats(), m[1])
 	bars.bars()
 	assert_float(float(m[1].get_meta(EnemyBars.DIM, 1.0))).is_equal(1.0)
@@ -128,3 +128,17 @@ func test_overlapping_names_dim_except_the_aimed_one() -> void:
 	bars.bars()
 	for e in m:
 		assert_float(float(e.get_meta(EnemyBars.DIM, 1.0))).is_equal(1.0)
+
+
+## 뭉쳐도 막대 셋은 서로 안 겹치고, 겨눈 것이 맨 위.
+func test_stacked_bars_do_not_overlap() -> void:
+	var m := _three()
+	for i in 3:
+		m[i].global_position = Vector2(10.0 * i, -200 - 12.0 * i)
+	aa.keep.commit(p, aa.stats(), m[0])
+	bars.bars()
+	var ys: Array = m.map(func(e: Enemy) -> float: return e.global_position.y + EnemyNameTag.base_y(e))
+	for i in 3:
+		for j in i:
+			assert_float(absf(ys[i] - ys[j])).is_greater_equal(26.0)
+	assert_float(ys[0]).is_equal(ys.min())

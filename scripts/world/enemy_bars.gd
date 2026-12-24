@@ -14,8 +14,13 @@ const MID := Vector2(1.8, 1.45)
 const FADED := 0.7
 const NAME_FADED := 0.3
 const RIM := Color(1.0, 0.86, 0.42)
-## 막대 아랫변과 그림 머리 사이 (px).
-const HEAD_GAP := 6.0
+## 막대 아랫변과 그림 머리 사이 (px), 그림 칸 위 끝 → 진짜 머리 (3D 그림 칸은 머리 위가 비어 있다).
+const HEAD_GAP := 4.0
+const HEAD_K := 0.76
+## 화면 위 이 몫은 HUD (체력 띠·물결 줄): 이름이 그 아래에 남게. 이름 줄 높이와 겹친 막대 사이 (px).
+const HUD_FRAC := 0.132
+const NAME_ROOM := 40.0
+const STEP := 12.0
 ## 적에게 다는 표: 이름표 진하기 (없으면 1).
 const DIM := &"name_dim"
 
@@ -54,21 +59,46 @@ func bars() -> Array:
 			continue
 		if mid and EnemyLeap.is_hidden(e):
 			continue
-		if mid:
-			_seat(e)
-		out.append([e.global_position + Vector2(0, EnemyNameTag.base_y(e)), r, e.data != null and e.data.is_elite, mid, e])
+		out.append([e.global_position, r, e.data != null and e.data.is_elite, mid, e])
 	_aim()
 	for b: Array in out:
+		b[0] += Vector2(0, EnemyNameTag.base_y(b[4]))
 		b[4] = is_same(b[4], _aimed)
 	return out
 
 
-## 중장의 막대·이름 자리: 그림 머리 위 (그림 칸이 바뀌어 조금 움직이는 것은 따라가지 않는다).
-func _seat(e: Enemy) -> void:
-	var y := GuardIcon.head_top(e, GuardIconData.get_default()) - InkUiStyle.default().enemy_bar_height * MID.y - HEAD_GAP
-	if absf(float(e.get_meta(EnemyNameTag.TAG_Y, INF)) - y) > 8.0:
-		e.set_meta(EnemyNameTag.TAG_Y, y)
-		e.queue_redraw()
+## 중장들의 막대·이름 자리: 그림 머리 위, 화면 위 칸(HUD) 아래. 뭉쳐서 막대가 겹치면 뒤에 정하는 것을 한 칸씩 위로 (겨눈 것을 맨 나중에 = 맨 위,
+## 이름이 남의 막대에 안 가림).
+func _seat_all() -> void:
+	var h := InkUiStyle.default().enemy_bar_height * MID.y
+	var w := width * 1.4 * MID.x
+	var order := _mids.duplicate()
+	order.sort_custom(func(x: Enemy, y: Enemy) -> bool:
+		return is_same(y, _aimed) if (is_same(x, _aimed) or is_same(y, _aimed)) else x.global_position.y > y.global_position.y)
+	var vp := get_viewport()
+	var ct := vp.get_canvas_transform() if vp else Transform2D.IDENTITY
+	var limit := (vp.get_visible_rect().size.y * HUD_FRAC if vp else 0.0)
+	var used: Array[Rect2] = []
+	for e: Enemy in order:
+		var y := GuardIcon.head_top(e, GuardIconData.get_default()) * HEAD_K - h - HEAD_GAP
+		var lowest := (limit - ct.origin.y) / maxf(ct.get_scale().y, 0.01) + NAME_ROOM - e.global_position.y  # 이름까지 위 칸 아래로
+		y = maxf(y, lowest)
+		var r := Rect2(e.global_position + Vector2(-w * 0.5, y), Vector2(w, h)).grow(STEP * 0.5)
+		for k in used.size():
+			for u in used:
+				if r.intersects(u):
+					r.position.y = u.position.y - r.size.y - 0.5
+		if r.position.y + STEP * 0.5 - e.global_position.y < lowest:  # 위로 밀 자리가 없으면 아래로
+			r.position.y = e.global_position.y + lowest - STEP * 0.5
+			for k in used.size():
+				for u in used:
+					if r.intersects(u):
+						r.position.y = u.end.y + 0.5
+		used.append(r)
+		y = r.position.y + STEP * 0.5 - e.global_position.y
+		if absf(float(e.get_meta(EnemyNameTag.TAG_Y, INF)) - y) > 5.0:
+			e.set_meta(EnemyNameTag.TAG_Y, y)
+			e.queue_redraw()
 
 
 ## 겨눈 중장과, 이름표가 겹칠 때 누구의 이름을 옅게 할지.
@@ -79,6 +109,7 @@ func _aim() -> void:
 	var p := MetaRef.valid(_mids[0].target) as Player
 	_aimed = BossBarOwner.mid(_mids, BossBarOwner.struck_by(p) if p else null, _aimed if is_instance_valid(_aimed) else null,
 		p.global_position if p else Vector2.ZERO)
+	_seat_all()
 	for e in _mids:
 		var dim := 1.0
 		if e != _aimed:
