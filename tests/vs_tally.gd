@@ -21,6 +21,7 @@ var taken := 0
 var over := 0
 var healed := 0
 var heal_by := {}
+var heals := VsHealLog.new()  # 회복 한 건마다 (출처·그때 체력)
 ## 화면 크기 출처 (EnemySpawner.view_half). 없거나 카메라가 없으면 offscreen은 미측정 (-1).
 var spawner: EnemySpawner
 var _unmeasured := 0
@@ -63,6 +64,7 @@ func tick(list: Array, p: Player) -> void:
 		_p = p
 		p.health.damaged.connect(_on_damaged)  # 무거운 맞음(take)·가벼운 맞음(light) 모두 — applied = 실제로 깎인 몫
 		p.health.healed.connect(_on_healed)
+		heals.bind(p)
 		_wall0 = Time.get_ticks_msec()
 	now = float(clock.call()) if clock.is_valid() else now + 1.0 / 60.0
 	if wave != "" and not wave_at.has(wave):
@@ -133,6 +135,7 @@ func record_damage(dealt: int, applied: int) -> int:
 func _on_healed(_ent: Node, _type: int, _amount: int, _inc: int, _mult: float, applied: int) -> void:
 	healed += applied
 	heal_by[wave] = int(heal_by.get(wave, 0)) + applied  # 물결별 회복 (12-24 메인)
+	heals.note(now, wave, applied)
 
 
 ## 맞음 하나 (Health.damaged): applied = 실제로 깎인 몫, 넘친 몫 = 들어온 피해 − applied.
@@ -255,6 +258,6 @@ static func cards_line(kind: String, stage: String, miss: float, s: int, r: Dict
 ## 결과 줄 뒤에 붙는 줄들 (게임 판): hits·waves·cards·kills·boss·death (빈 줄은 뺀다).
 func report_lines(kind: String, stage: String, miss: float, s: int, r: Dictionary) -> String:
 	var k60 := "[vs-kills] %s %s miss %d%% seed %d: k60 %d" % [kind, stage, roundi(miss * 100.0), s, int(r.get("kills60", -1))]
-	var all := [hits_line(kind, stage, miss, s), heal_line(kind, stage, miss, s), waves_line(kind, stage, miss, s), cards_line(kind, stage, miss, s, r), k60,
+	var all := [hits_line(kind, stage, miss, s), heal_line(kind, stage, miss, s), heals.line(kind, stage, miss, s), waves_line(kind, stage, miss, s), cards_line(kind, stage, miss, s, r), k60,
 		boss_line(kind, stage, miss, s), death_line(kind, stage, miss, s)]
 	return "\n".join(all.filter(func(x: String) -> bool: return x != ""))

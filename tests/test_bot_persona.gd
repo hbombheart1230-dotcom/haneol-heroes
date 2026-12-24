@@ -109,6 +109,13 @@ func test_heal_by_wave() -> void:
 	assert_str(t.heal_line("game", "x", 0.0, 11)).contains('"w3": 12').contains('"w4": 2')
 
 
+func test_heal_rows_keep_source_and_health() -> void:
+	assert_array(VsHealLog.row([12.3, "boss", 9, false, 61, 100], "potion")).is_equal([12.3, "boss", 9, "potion", 61, 100])
+	var h := VsHealLog.new()
+	h.note(1.0, "w1", 5)  # 영웅이 없으면 적지 않는다
+	assert_str(h.line("game", "x", 0.0, 11)).is_equal("[vs-heals] game x miss 0% seed 11: []")
+
+
 func test_cards_frozen_from_a_wave() -> void:
 	assert_bool(BotCardPick.frozen("w5", "")).is_false()
 	assert_bool(BotCardPick.frozen("w4", "5")).is_false()
