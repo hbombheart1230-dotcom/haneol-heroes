@@ -5,8 +5,9 @@ extends PilsalWindowRig
 
 func test_break_word_leads_the_task_text() -> void:
 	var d := PilsalTell.DATA
-	assert_str(PilsalTell.lines(PackedStringArray())).is_equal(d.break_word)
-	assert_str(PilsalTell.lines(PackedStringArray(["길이 다 차오르면 쳐라", ""]))).is_equal(d.break_word + "\n길이 다 차오르면 쳐라")
+	assert_str(PilsalTell.lines(PackedStringArray())).is_equal("")  # 머리 글은 따로 (0.7초 혼자 크게)
+	assert_str(PilsalTell.lines(PackedStringArray(["길이 다 차오르면 쳐라", ""]))).is_equal("길이 다 차오르면 쳐라")
+	assert_float(d.head_secs).is_between(0.5, 1.0)
 	assert_str(d.break_word).is_not_equal(d.dodge_word)
 
 

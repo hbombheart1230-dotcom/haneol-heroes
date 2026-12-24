@@ -124,7 +124,7 @@ static func _top_text(e: Enemy, d: PilsalAnswerData, n: int, secs: float) -> voi
 	if d.count_text != "" and n > 0:
 		parts.append(Loc.t(d.count_text) % n)
 	if secs > 0.0:
-		PilsalTell.word(e, parts, secs if not parts.is_empty() else minf(secs, PilsalTell.DATA.word_secs), d.hint_px)  # 첫 줄은 늘 금빛 '꺾어라!' (할 일 글이 다 나온 셋째 큰 것도)
+		PilsalTell.word(e, parts, secs if not parts.is_empty() else 0.0, d.hint_px)  # 첫 줄은 늘 금빛 '꺾어라!' (할 일 글이 다 나온 셋째 큰 것도)
 
 
 ## 답 물체 하나가 꺾였다 (BossFlag.on_broken 등, 다음 틀에): 남은 수 글을 새로 쓴다.

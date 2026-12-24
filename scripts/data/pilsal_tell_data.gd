@@ -8,8 +8,8 @@ extends Resource
 ## 그냥 필살의 띠 글 (한지빛, 짧게).
 @export var dodge_word: String = "피하라!"
 @export var dodge_secs: float = 0.9
-## 할 일 글 없이 '꺾어라!'만 뜰 때 (셋째 큰 것 · 제 박자에 글을 띄우는 답)의 길이·크기.
-@export var word_secs: float = 1.6
+## '꺾어라!'가 혼자 크게 떠 있는 초 — 그 뒤 그 자리에 할 일 글만 (거인 몸을 세 줄이 덮던 것, 메인 12-24).
+@export var head_secs: float = 0.7
 @export var word_px: int = 84
 
 @export_group("몸 금빛 테")
