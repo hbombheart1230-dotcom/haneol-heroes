@@ -5,10 +5,14 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 클라우드: capture.yml -f resolution=1440x2560 -f fixed_fps=30 -f hh_env=HH_AP_STAGE=..,HH_AP_HERO=..,HH_AP_SEEDS=11,HH_AP_MISS=0,HH_LANG=ko
 ## 인자: <출력 폴더> <waves|boss|frenzy|cards|major> <찍을 초> [waves: 몇째 물결(1부터) · boss: 나온 뒤 몇 초 · frenzy: 대장 광폭 뒤 몇 초 · cards·major: 몇 번째 고르기]
 ## env: HH_AP_SUMMON=1 (원정: 찍는 동안 주인 영웅 부르기), HH_SHOT_BOSS_HP=0.6 (찍기 시작할 때 대장 체력을 이 몫까지 깎고 시작)
-## 결과: big/s_0000.jpg …, 작은 그림 small/t_0000.jpg …, meta.csv (칸, 판 초, 화면 안 적 수, 처치 수, 대장 거리·체력)
+##      영상: HH_SHOT_EVERY=1, HH_SHOT_FPS=60 (--fixed-fps 60과 같게) → 모든 칸. HH_SHOT_FIT=1 = 창이 화면보다 크면 9:16으로 줄여 맞춤
+##      HH_SHOT_PICK=2 (cards·major): 2초 보여 준 뒤 가운데 패를 고르고 싸움까지 이어 찍음
+## 결과: big/s_0000.jpg …, 작은 그림 small/t_0000.jpg …, meta.csv (StoreMarks). 칸 추리기: python tools/shots/store_pick.py <결과 폴더> <장면>
 
-const EVERY := 3
-const FPS := 30.0
+## 화면 크기 후보 (HH_SHOT_FIT=1): 창이 화면보다 커서 줄어들면 다음 것으로 (갤럭시북 화면이 낮다). 모두 9:16.
+const SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(900, 1600), Vector2i(720, 1280), Vector2i(540, 960)]
+## 촬영 가지(shots/store-video-28)에만 있는 시계: 실제 시각 = 그린 칸 수 (등장 카드·컷인이 영상 속에서 제 속도).
+const CLOCK := "res://scripts/game/promo_clock.gd"
 
 var _out := ""
 var _mode := "waves"
@@ -22,7 +26,12 @@ var _frame := 0
 var _boss_t := 0.0
 var _choices := 0
 var _main: Node
-var _csv := PackedStringArray(["i,elapsed,on_screen,kills,boss_dist,boss_hp"])
+var _csv := PackedStringArray([StoreMarks.HEAD])
+var _marks := StoreMarks.new()
+var _every := maxi(int(OS.get_environment("HH_SHOT_EVERY")), 1) if OS.get_environment("HH_SHOT_EVERY") != "" else 3
+var _fps := float(OS.get_environment("HH_SHOT_FPS")) if OS.get_environment("HH_SHOT_FPS") != "" else 30.0
+var _pick_at := float(OS.get_environment("HH_SHOT_PICK")) if OS.get_environment("HH_SHOT_PICK") != "" else 0.0
+var _held: Array[UpgradeDef] = []
 var _summon := OS.get_environment("HH_AP_SUMMON") == "1"
 
 
@@ -46,7 +55,28 @@ func _initialize() -> void:
 		DirAccess.make_dir_recursive_absolute(_out.path_join(d))
 	RenderingServer.frame_post_draw.connect(_on_drawn)
 	process_frame.connect(_on_frame)
+	if ResourceLoader.exists(CLOCK):
+		var pc: GDScript = load(CLOCK)
+		pc.set("fake", true)
+		pc.set("fps", int(_fps))
+	print("[store] clock %s every %d fps %.0f" % ["frames" if ResourceLoader.exists(CLOCK) else "real", _every, _fps])
+	Engine.physics_jitter_fix = 0.0
+	if OS.get_environment("HH_SHOT_FIT") == "1":
+		_fit()
 	super()
+
+
+## 테두리 없는 창으로 큰 것부터 (테두리 있는 창은 윈도우가 화면 크기로 줄인다).
+func _fit() -> void:
+	root.borderless = true
+	for s in SIZES:
+		root.size = s
+		for i in 3:
+			await process_frame
+		if root.size == s:
+			print("[store] window %s" % str(s))
+			return
+	print("[store] window NOT 9:16: %s" % str(root.size))
 
 
 func _settings(hero_path: String) -> void:
@@ -80,6 +110,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if _done:
 		return
 	_main = m
+	_marks.watch(m.player, bot.caster)
 	bot.dash_attack = true
 	var h: Node = bot.player.health
 	if h.current < h.max * 0.35:
@@ -132,7 +163,18 @@ func _on_cards(sc: SealChoice) -> void:
 	_choices += 1
 	if _choices >= int(_at):
 		_start(current_scene)
+		_held = sc.choices
 		sc.choices = [] as Array[UpgradeDef]
+		if _pick_at > 0.0:
+			_pick_later(sc)
+
+
+func _pick_later(sc: SealChoice) -> void:
+	for i in int(_pick_at * _fps):
+		await process_frame
+	if is_instance_valid(sc) and not _done:
+		sc.choices = _held
+		sc.pick(mini(1, _held.size() - 1))
 
 
 func _start(m: Node) -> void:
@@ -167,7 +209,7 @@ func _boss(m: Node) -> Enemy:
 
 func _on_frame() -> void:
 	_frame += 1
-	_armed = _rec and not _done and _frame % EVERY == 0
+	_armed = _rec and not _done and _frame % _every == 0
 	RenderingServer.render_loop_enabled = _armed or _frame < 30
 
 
@@ -177,14 +219,19 @@ func _on_drawn() -> void:
 	_armed = false
 	var img := root.get_texture().get_image()
 	img.save_jpg("%s/big/s_%04d.jpg" % [_out, _n], 0.95)
+	if _every == 1 and _n % 6 != 0:  # 영상: 작은 그림은 초당 열 장이면 된다
+		_next()
+		return
 	img.resize(360, 360 * img.get_height() / img.get_width(), Image.INTERPOLATE_BILINEAR)
 	img.save_jpg("%s/small/t_%04d.jpg" % [_out, _n], 0.8)  # 고르기용 작은 그림 (이것만 받아 보고 큰 그림은 고른 것만)
+	_next()
+
+
+func _next() -> void:
 	if is_instance_valid(_main):
-		var b := _boss(_main)
-		_csv.append("%d,%.2f,%d,%d,%.0f,%.2f" % [_n, _main.state.elapsed, _alive(_main), _main.state.kills,
-			_main.player.global_position.distance_to(b.global_position) if b else -1.0, float(b.health.current) / b.health.max if b else -1.0])
+		_csv.append(_marks.row(_n, _main, root, _boss(_main), _alive(_main)))
 	_n += 1
-	if _n >= int(_secs * FPS / EVERY):
+	if _n >= int(_secs * _fps / _every):
 		_finish()
 
 
