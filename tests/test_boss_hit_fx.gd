@@ -83,7 +83,7 @@ func test_keys_are_real_moves() -> void:
 				var move := (key as String).get_slice("@", 0)
 				assert_str(own).contains("kind = 3" if move == "cone" else "\"%s\"" % move)
 				continue
-			var want := (key as Resource).resource_path if key is Resource else "\"%s\"" % key
+			var want := (key as Resource).resource_path if key is Resource else "\"%s\"" % String(key).trim_suffix("+")  # "+" = 획과 같이 튀는 것
 			if key is String and (key as String).begins_with("cone@"):  # 그 적의 베기 (30 중장)
 				want = "&\"%s\"" % (key as String).trim_prefix("cone@")
 			assert_str(text).contains(want)
@@ -318,8 +318,8 @@ func test_two_enemies_do_not_mix_their_shades() -> void:
 
 
 ## 떨어지는 자리의 끝 = 판정 끝 (가로·세로 90~105%): 그림이 좁거나 납작하면 빈 곳에서 맞는다 (12-25, 화살이 넓이의 59%였음).
-## 일부러 넘기는 것만 이름과 한도를 적는다. 겹마다 따로 잰다. 봉우리의 뾰족한 끝과 솟은 막의 윗부분은 재지 않는다 (화면으로 본다).
-const OVER := {"galdahap_mark": 1.45, "galdahap_ring": 1.2, "oidang_land": 1.42, "oidang_stomp": 1.07, "waki_flag": 1.15}
+## 일부러 넘기는 것만 이름과 한도를 적는다 (묵포공·오이당 착지: 큰 몸이 원을 거의 덮어, 튀는 줄기만 몸 밖으로 — 막은 원 안). 겹마다 따로 잰다. 봉우리의 뾰족한 끝과 솟은 막의 윗부분은 재지 않는다 (화면으로 본다).
+const OVER := {"galdahap_mark": 1.45, "galdahap_ring": 1.2, "mukpo_land": 1.31, "oidang_land": 1.42, "oidang_stomp": 1.07, "shove_wood": 1.07, "waki_flag": 1.15}
 
 
 func test_picture_reaches_the_hit_edge() -> void:

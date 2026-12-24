@@ -112,6 +112,8 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 				a.angle_degrees, 1.0 if e.attack.windup_serial % 2 == 0 else -1.0) != null
 	if h == null or f == null or f.fx == null:
 		return false
+	if h is ElementStrokeData and a.kind == EnemyAttackData.Kind.SLAM:  # 손바닥이 둥근 자리를 쓸고 간 세 줄 (오이당 앞발). "기술 이름+"에 걸린 것은 손 앞머리에서 튀어 오른다
+		return PawSwipeFx.strike(e, a, h, found(fx, BossElementFx.move_id(a) + "+") as BossHitData)
 	if h is BladeCutData:  # 무기가 지나간 길 (꼬리 휘두르기: 등 뒤에서 한 바퀴)
 		return BladeCutFx.cone(f.fx, h, e.global_position, -e.attack.aim_dir if a.angle_degrees >= 360.0 else e.attack.aim_dir, a.radius, a.angle_degrees,
 			float(a.sweep_side) if a.sweep_side != 0 else 1.0) != null

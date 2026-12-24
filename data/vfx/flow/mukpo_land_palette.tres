@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 묵포공 착지의 먹 (30, 비·튐에 쓰는 mukpo_ink_palette보다 검다): 젖은 먹에 종이빛 마루. 보라·벌 노랑 없음.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(0.8, 0.82, 0.76, 1)
+core = Color(0.31, 0.31, 0.3, 1)
+body = Color(0.135, 0.135, 0.13, 1)
+deep = Color(0.07, 0.07, 0.068, 1)
+ink = Color(0.03, 0.03, 0.03, 1)

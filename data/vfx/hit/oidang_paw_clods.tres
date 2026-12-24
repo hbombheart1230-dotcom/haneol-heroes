@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 오이당 앞발 (30): 긁는 손의 앞머리가 멈출 때 진흙 덩이가 한 번 튀어 오른다 (솟는 막은 작게 두면 부러진 통처럼 읽혀 뺌. 판정 반지름의 0.55배로 놓음, 줄은 oidang_paw; 조각은 줄 위에 놓이므로 줄을 덮는 그늘은 끔).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oidang_mud_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+shade = false
+jets = false
+fly = 0.44
+life = 0.75
+chips = true
+chip_long = 1.2
+chip_size = 0.19
+cool = 0.05
+chip_soft = 1.0
+chip_from = 0.35
+chip_rise = 1.0
+chip_dark = Color(0.4, 0.28, 0.15, 1)
+chip_light = Color(0.8, 0.64, 0.4, 1)

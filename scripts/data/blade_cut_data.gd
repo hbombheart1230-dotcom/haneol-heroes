@@ -21,6 +21,8 @@ extends Resource
 ## 부채꼴에서 안쪽에서 시작해 바깥으로 감기는 몫 (반지름의): 한 바퀴 도는 베기가 고리로 읽히지 않게. 0 = 판정 끝만 따라감.
 @export var spiral: float = 0.0
 @export var edge_px: float = 6.0
+## 쓸고 가는 쪽이 안 정해진(sweep_side 0) 부채꼴 연타를 한 번씩 반대로 (당랑거철: 두 앞발이 번갈아).
+@export var alternate: bool = false
 ## 부채꼴의 획을 곧게 펴는 몫 (0 = 판정 끝을 따라 둥글게, 1 = 양 끝을 잇는 곧은 줄): 창의 긴 후리기. 판정은 그대로.
 @export_range(0.0, 1.0) var straight: float = 0.0
 ## 양 끝의 뭉툭함 (0 = 뾰족한 낫·칼, 1 = 뭉툭한 도끼).

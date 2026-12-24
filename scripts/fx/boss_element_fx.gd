@@ -20,6 +20,8 @@ static func windup(e: Enemy) -> void:
 static func gather(e: Enemy, fx: EnemyFxSet, tier: int, size_k: float) -> bool:
 	if fx == null or fx.element_set() == null or fx.element_set().gather == null:
 		return false
+	if fx.element != null and fx.element.quiet_windup:
+		return true
 	if fx.element != null and fx.element.stream != null:
 		if e.attack.data.leap:
 			BeeStream.start(e, fx.element.stream)
@@ -236,129 +238,9 @@ static func clears_donut(fx: EnemyFxSet, d: EnemyAttackData, drawn: SkillVfxData
 	return (drawn != null and drawn.donut_out > 0.0) or (on(fx) and fx.element_set().donut_clear)
 
 
-## 친 뒤 바닥 자국 (BossElementSet.late, 12-22 효과 볼륨): 바닥 층에 시차를 두고 깔림.
-static func late(fx: EnemyFxSet, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2, drawn: SkillVfxData = null) -> void:
-	if not on(fx) or d == null or fx.element_set().late == null or clears_donut(fx, d, drawn):
-		return
-	if d.kind == EnemyAttackData.Kind.PULL:
-		if not fx.element_set().pull_marks:
-			return
-		_late_band(fx.element_set(), d, origin, aim)
-		return
-	if d.radius <= 0.0 or late_stack(fx.element_set(), d) == null:
-		return
-	var pos: Variant = late_pos(fx.element_set(), d, origin, target, aim)
-	var dec := ArtTrim.layer_or(EnemyAttackFx.floor_layer()) if pos != null else null
-	if dec != null:
-		var k := fx.element_set().late_k
-		if d.kind == EnemyAttackData.Kind.CONE and fx.element_set().late_cone_k > 0.0:
-			k = fx.element_set().late_cone_k
-		VfxStack.play(late_stack(fx.element_set(), d), dec, pos, aim, d.radius * k)
-
-
-## 이 기술 뒤에 깔 자국 (부채꼴은 late_cone이 있으면 그것). 손질한 기술(ArtTrim)은 late_cone 말고는 안 깐다 (null).
-static func late_stack(s: BossElementSet, d: EnemyAttackData) -> VfxStackData:
-	if s.late_cone and d.kind == EnemyAttackData.Kind.CONE:
-		return s.late_cone
-	return null if ArtTrim.listed(s, d) else s.late
-
-
-## late 자리 (안 깔면 null): late_moves에 없는 기술·그 밖 모양은 null. 온 둘레(360°) 부채꼴은 몸 자리 (12-22 죽림공 대숲 낫질).
-static func late_pos(s: BossElementSet, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2) -> Variant:
-	if not s.late_moves.is_empty() and not s.late_moves.has(d.move_name):
-		return null
-	match int(d.kind):
-		EnemyAttackData.Kind.SLAM:
-			return target
-		EnemyAttackData.Kind.CONE:
-			return origin if d.angle_degrees >= 360.0 else origin + aim * d.radius * EnemyAttackFx.FAN_CENTER_K
-		EnemyAttackData.Kind.SHOCKWAVE:
-			return origin
-	return null
-
-
 ## 이 적의 다음 쓸 쪽 (+1, -1, +1 …).
 static func next_side(e: Node) -> float:
 	var s := float(e.get_meta(SIDE_META)) if e.has_meta(SIDE_META) else -1.0
 	s = -s
 	e.set_meta(SIDE_META, s)
 	return s
-
-
-## 당기기 띠 late 자리 (12-22 갈고리 볼륨): late_moves에 든 당기기면 띠 길이를 따라 띠 폭 간격의 점들, 아니면 빈 배열.
-## 반지름 = 띠 폭 반 (판정 띠 안에만).
-static func late_band_points(s: BossElementSet, d: EnemyAttackData, origin: Vector2, aim: Vector2) -> Array[Vector2]:
-	var out: Array[Vector2] = []
-	if d.kind != EnemyAttackData.Kind.PULL or d.width <= 0.0 or d.length <= 0.0:
-		return out
-	if not s.late_moves.is_empty() and not s.late_moves.has(d.move_name):
-		return out
-	var dir := aim.normalized() if aim != Vector2.ZERO else Vector2.RIGHT
-	var n := clampi(int(d.length / d.width), 1, 8)
-	for i in n:
-		out.append(origin + dir * d.length * (float(i) + 0.5) / float(n))
-	return out
-
-
-static func _late_band(s: BossElementSet, d: EnemyAttackData, origin: Vector2, aim: Vector2) -> void:
-	var pts := late_band_points(s, d, origin, aim)
-	var dec := EnemyAttackFx.floor_layer() if not pts.is_empty() else null
-	if dec == null:
-		return
-	for p in pts:
-		VfxStack.play(s.late, dec, p, aim, d.width * 0.5)
-
-
-## 정예·중장 공용 기술 그림(MoveVfxTable) 색 띠 (12-22): 무대 원소를 빌리는 벌(제 원소 없음)이고 원소에 move_ramp가 있으면 그것,
-## 아니면 군대 색(EnemyFxSet.move_ramp) 그대로.
-static func move_ramp(fx: EnemyFxSet) -> VfxRamp:
-	if fx == null:
-		return null
-	var el := _borrowed(fx)
-	return el.move_ramp if el and el.move_ramp else fx.move_ramp
-
-
-## 기술 그림 시간 배율 (빌린 무대 원소의 move_time, 서랍 번호마다, 없으면 1).
-static func move_time_k(fx: EnemyFxSet, tag: StringName) -> float:
-	var el := _borrowed(fx) if fx else null
-	return el.move_time_k(tag) if el else 1.0
-
-
-static func _borrowed(fx: EnemyFxSet) -> BossElementSet:
-	return fx.element_set() if fx.element == null and on(fx) else null
-
-
-static var _timed := {}
-
-
-## 무대 원소를 빌리는 정예·중장 기술 그림 시간 (12-22 효과 볼륨): 틀(BossFxFrame)이 세운 본 그림·잔향·바닥 먹의 시간과 시차에
-## move_time 배율 (그 공격의 서랍 번호). 크기·판정·예고는 그대로. 1이면 그대로 (한 번 만들어 둠).
-static func timed(fx: EnemyFxSet, d: EnemyAttackData, v: SkillVfxData) -> SkillVfxData:
-	if v == null or d == null:
-		return v
-	var k := move_time_k(fx, d.move_tag)
-	if k == 1.0:
-		return v
-	var key := [v, k]
-	var out: SkillVfxData = _timed.get(key)
-	if out == null:
-		out = _scaled(v, k)
-		if v.stack:
-			out.stack = v.stack.duplicate() as VfxStackData
-			var ls: Array[SkillVfxData] = []
-			for l in v.stack.layers:
-				ls.append(_scaled(l, k) if l else null)
-			out.stack.layers = ls
-			var dl := PackedFloat32Array()
-			for x in v.stack.delays:
-				dl.append(x * k)
-			out.stack.delays = dl
-		_timed[key] = out
-	return out
-
-
-static func _scaled(v: SkillVfxData, k: float) -> SkillVfxData:
-	var o := v.duplicate() as SkillVfxData
-	for f in ["decal_time", "strip_time", "ground_time"]:
-		o.set(f, float(o.get(f)) * k)
-	return o

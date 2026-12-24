@@ -197,11 +197,11 @@ func test_late_does_nothing_without_data_or_radius() -> void:
 	fx.element = BossElementSet.new()
 	var d := _kind(EnemyAttackData.Kind.SLAM)
 	d.radius = 100.0
-	BossElementFx.late(fx, d, Vector2.ZERO, Vector2(50, 0), Vector2.RIGHT)  # late 비어 있음
+	BossLateMark.lay(fx, d, Vector2.ZERO, Vector2(50, 0), Vector2.RIGHT)  # late 비어 있음
 	fx.element.late = VfxStackData.new()
-	BossElementFx.late(fx, _kind(EnemyAttackData.Kind.THRUST), Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
+	BossLateMark.lay(fx, _kind(EnemyAttackData.Kind.THRUST), Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
 	d.radius = 0.0
-	BossElementFx.late(fx, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
+	BossLateMark.lay(fx, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
 	assert_float(fx.element.late_k).is_equal(1.0)
 
 
@@ -212,13 +212,13 @@ func test_late_pos_moves_and_full_circle() -> void:
 	d.radius = 200.0
 	d.angle_degrees = 120.0
 	d.move_name = "낫 2연 베기"
-	var fan: Variant = BossElementFx.late_pos(set, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
+	var fan: Variant = BossLateMark.spot(set, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
 	assert_float((fan as Vector2).x).is_equal_approx(200.0 * EnemyAttackFx.FAN_CENTER_K, 0.01)
 	set.late_moves = PackedStringArray(["대숲 낫질"])
-	assert_object(BossElementFx.late_pos(set, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)).is_null()
+	assert_object(BossLateMark.spot(set, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)).is_null()
 	d.move_name = "대숲 낫질"
 	d.angle_degrees = 360.0
-	assert_vector(BossElementFx.late_pos(set, d, Vector2(5, 7), Vector2.ZERO, Vector2.RIGHT)).is_equal(Vector2(5, 7))
+	assert_vector(BossLateMark.spot(set, d, Vector2(5, 7), Vector2.ZERO, Vector2.RIGHT)).is_equal(Vector2(5, 7))
 
 
 ## 12-22 당기기 띠 late: 고른 당기기만, 띠를 따라 띠 폭 간격, 띠 안에.
@@ -228,17 +228,17 @@ func test_late_band_points() -> void:
 	d.length = 480.0
 	d.width = 90.0
 	d.move_name = "갈고리 당기기"
-	var pts := BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT)
+	var pts := BossLateMark.band_points(set, d, Vector2.ZERO, Vector2.RIGHT)
 	assert_int(pts.size()).is_equal(5)
 	for p in pts:
 		assert_float(p.y).is_equal_approx(0.0, 0.01)
 		assert_bool(p.x > 0.0 and p.x < 480.0).is_true()
 	set.late_moves = PackedStringArray(["군기 꽂기"])
-	assert_int(BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(0)
+	assert_int(BossLateMark.band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(0)
 	set.late_moves = PackedStringArray(["갈고리 당기기"])
-	assert_int(BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(5)
+	assert_int(BossLateMark.band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(5)
 	d.kind = EnemyAttackData.Kind.SLAM
-	assert_int(BossElementFx.late_band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(0)
+	assert_int(BossLateMark.band_points(set, d, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(0)
 
 
 ## 12-22 갈고리 영웅 둘레 비움: clear_r 안은 clear_k, 1.5배 밖은 그대로, 끄면(0) 늘 1.

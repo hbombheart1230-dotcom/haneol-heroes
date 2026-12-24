@@ -80,16 +80,16 @@ func test_move_ramp_default_is_now() -> void:
 	assert_object(v.ramp).is_same(el.move_ramp)
 	var fr := BossFxFrame.tier_frame(2)
 	var st := EnemyAttackFx.framed(v, mid, 2, fr)
-	var tm := BossElementFx.timed(mid, d, st)
+	var tm := BorrowedMoveLook.timed(mid, d, st)
 	assert_float(tm.decal_time).is_equal_approx(st.decal_time * 0.5, 0.0001)  # 틀이 세운 시간에 배율
 	if st.stack:
 		assert_float(tm.stack.delays[0]).is_equal_approx(st.stack.delays[0] * 0.5, 0.0001)
 	var other := EnemyAttackData.new()
 	other.move_tag = &"칼1"
-	assert_object(BossElementFx.timed(mid, other, st)).is_same(st)  # 없는 번호 = 그대로
+	assert_object(BorrowedMoveLook.timed(mid, other, st)).is_same(st)  # 없는 번호 = 그대로
 	var own := mid.duplicate() as EnemyFxSet  # 제 원소가 있는 벌(대장)은 빌리기 아님
 	own.element = el
-	assert_object(BossElementFx.move_ramp(own)).is_same(mid.move_ramp)
+	assert_object(BorrowedMoveLook.move_ramp(own)).is_same(mid.move_ramp)
 	EnemyFxSet.stage_now = null  # 무대 원소 없음 = 군대 색 그대로 (12-22 스위치 없앰)
 	EnemyAttackFx._tinted.clear()
 	assert_object(EnemyAttackFx.move_pick(d, mid, EnemyFxSet.Slot.STRIKE).ramp).is_same(mid.move_ramp)
