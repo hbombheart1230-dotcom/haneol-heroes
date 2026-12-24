@@ -18,6 +18,7 @@ uniform float squash = 0.8;
 uniform float reach = 1.0;
 uniform float fingers = 9.0;
 uniform float crumble = 0.0;
+uniform float sticky = 0.0;  // 클수록 끝이 뭉툭하다 (진흙·침)
 
 varying flat float seed;
 varying flat float age;
@@ -36,7 +37,7 @@ float finger(float a) {
 	float x = a / TAU * fingers + 0.42 * sin(a * 2.0 + seed * 9.0) + 0.2 * sin(a * 5.0 + seed * 5.0) + seed;
 	float w = abs(fract(x) - 0.5) * 2.0;
 	float lobe = fract(abs(sin((mod(floor(x), fingers) + 1.0) * 12.9898 + seed * 78.2)) * 43.7585);
-	return (0.42 + 0.58 * pow(1.0 - w, 1.6)) * (0.45 + 0.75 * lobe);
+	return (0.42 + 0.58 * pow(1.0 - w, mix(1.6, 0.55, sticky))) * (0.45 + 0.75 * lobe);
 }
 
 void vertex() {
@@ -53,7 +54,7 @@ void vertex() {
 	float f = finger(a);
 	float h = rise * (0.75 + 0.6 * fract(seed * 7.13)) * 1.15 * 4.0 * up * (1.0 - up) * v * f;
 	float base = mix(from, 0.72 * reach, go) * (1.0 + 0.13 * sin(a * 2.0 + seed * 17.0) + 0.07 * sin(a * 5.0 + seed * 31.0));
-	float out_r = base + (0.08 + 0.3 * go) * v * sqrt(f);
+	float out_r = base + (0.08 + 0.3 * go) * (1.0 - 0.65 * max(front, 0.0)) * v * sqrt(f);
 	VERTEX = u < 1.0 && age < INSTANCE_CUSTOM.w ? vec2(cos(a) * out_r, sin(a) * out_r * squash - h) : vec2(0.0);
 }
 
