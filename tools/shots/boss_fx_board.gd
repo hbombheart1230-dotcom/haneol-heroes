@@ -131,16 +131,20 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			vbase = root.get_texture().get_image()
-		if OS.get_environment("HH_BOARD_FAR") == "1":  # 기다리는 동안 다가온 대장을 HH_BOARD_SPOT 거리로 되돌림 (줄·탄처럼 사이가 보여야 하는 기술)
-			for i in 400:  # 안내 띠 동안은 예고가 안 시작돼 그새 걸어온다
-				if not TellUnderUi.banner_holding():
-					break
-				player.global_position = at
-				await process_frame
-			e.global_position = at - spot
 		e.attack.hold_left = 0.0
 		e.attack.state = EnemyAttack.State.READY
-		e.attack.begin_windup(e.global_position, player)
+		if OS.get_environment("HH_BOARD_FAR") == "1":  # 사이가 보여야 하는 기술 (줄·탄): 예고가 정말 시작될 때까지 (안내 띠·이름 띠 동안은 안 시작돼 그새 걸어왔다) 거리를 붙든다
+			e.global_position = at - spot
+			for i in 600:
+				if e.attack.begin_windup(e.global_position, player):
+					break
+				e.attack.hold(1.0)
+				await process_frame
+				player.global_position = at
+				e.global_position = at - spot
+				e.attack.data = m[1]
+		else:
+			e.attack.begin_windup(e.global_position, player)
 		EnemyActions.on_windup(e)
 		if vol:  # 겨냥이 정해진 뒤 화면을 공격 자리 가운데로 다시 세우고, 예고를 숨긴 채 바탕을 다시 찍음 (한 칸)
 			FxVolumeMeter.show_tell(e, false)
