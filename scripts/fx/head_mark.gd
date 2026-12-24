@@ -40,13 +40,13 @@ static func of(e: Enemy) -> HeadMark:
 
 ## secs초 동안 (이미 떠 있으면 더 긴 쪽). 달았으면 true.
 static func put(e: Enemy, kind: Kind, secs: float) -> bool:
-	return secs > 0.0 and _set(e, kind, EnemyAttack.now_sec() + secs)
+	return secs > 0.0 and _add_mark(e, kind, EnemyAttack.now_sec() + secs)
 
 
 ## 켜고 끔.
 static func hold(e: Enemy, kind: Kind, on: bool) -> bool:
 	if on:
-		return _set(e, kind, INF)
+		return _add_mark(e, kind, INF)
 	var m := of(e)
 	if m:
 		m._until.erase(kind)
@@ -55,13 +55,13 @@ static func hold(e: Enemy, kind: Kind, on: bool) -> bool:
 
 ## 칼자국 (BranchCutLayer.note): 수는 규칙에서 읽는다. 맡았으면 true → 예전 줄은 그 적에게 안 그린다.
 static func cuts(e: Enemy, rule: BranchRuleCut) -> bool:
-	if not _set(e, Kind.CUTS, INF):
+	if not _add_mark(e, Kind.CUTS, INF):
 		return false
 	of(e)._rule = rule
 	return true
 
 
-static func _set(e: Enemy, kind: Kind, till: float) -> bool:
+static func _add_mark(e: Enemy, kind: Kind, till: float) -> bool:
 	if not eligible(e) or art(kind) == null:
 		return false
 	var m := of(e)
