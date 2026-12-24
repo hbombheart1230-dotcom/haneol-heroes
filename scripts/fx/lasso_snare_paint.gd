@@ -54,7 +54,7 @@ static func over(v: LassoSnareFx) -> void:
 		var k := float(x["t"]) / float(x["life"])
 		_strand.puff((x["at"] as Vector2) + (x["go"] as Vector2) * ease(k, 0.35), float(x["px"]) * (0.6 + 0.8 * ease(k, 0.5)), Color(d.dust, d.dust.a * (1.0 - k)))
 	var hold := v.phase == LassoSnareFx.Phase.HOLD
-	var lit := 1.0 + 0.55 * (1.0 - clampf(v._t / 0.09, 0.0, 1.0)) if hold else 1.0  # 팽팽해지는 틀: 줄이 번쩍 밝다
+	var lit := _lit(v)
 	var tint := Color(lit, lit, lit, v.fade())
 	if v.rope:
 		var cut := behind_from(v)
@@ -90,8 +90,13 @@ static func under(v: LassoSnareFx, canvas: Node2D) -> void:
 	elif hold or (cinch and v.held() != null):
 		_strand.line(ring(v.tip, v.loop, v.turn, PI, PI, 0.0, v._t), _wide(v), Color(0.74, 0.7, 0.66, a))
 	if v.rope and behind_from(v) < v.rope.points.size() - 1:
-		_strand.line(v.rope.points.slice(behind_from(v)), d.wide * TAUT, Color(1, 1, 1, a), 0.0, Vector2.ZERO, true)
+		_strand.line(v.rope.points.slice(behind_from(v)), d.wide * TAUT, Color(_lit(v), _lit(v), _lit(v), a), 0.0, Vector2.ZERO, true)
 	_strand.flush(canvas)
+
+
+## 팽팽해지는 틀: 줄이 번쩍 밝다.
+static func _lit(v: LassoSnareFx) -> float:
+	return 1.0 + 0.55 * (1.0 - clampf(v._t / 0.09, 0.0, 1.0)) if v.phase == LassoSnareFx.Phase.HOLD else 1.0
 
 
 ## 고리 굵기: 조이는 순간 가장 굵다.

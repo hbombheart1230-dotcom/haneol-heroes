@@ -146,6 +146,8 @@ func test_a_catch_holds_until_the_root_ends() -> void:
 	v._process(0.1)
 	assert_int(v.phase).is_equal(LassoSnareFx.Phase.HOLD)
 	assert_float(v.floor_y).is_equal_approx(p.global_position.y, 0.1)
+	v._process(e.attack.data.root_time - v.data.cinch - 0.1)  # 묶인 동안은 끝까지 쥔다
+	assert_int(v.phase).is_equal(LassoSnareFx.Phase.HOLD)
 	p.cc_guard.free_root()  # 내닫기로 풀림
 	v._process(0.01)
 	assert_int(v.phase).is_equal(LassoSnareFx.Phase.DROP)
