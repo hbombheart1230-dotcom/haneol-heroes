@@ -10,7 +10,7 @@ msgstr "HP · Mastery"
 
 #: data/coach/first_run.tres:sub
 msgid "띠가 체력, 숫자가 경지\n경지가 오르면 새 힘을 고릅니다"
-msgstr "Bar: HP. Number: Mastery\nEach Mastery Up brings new power"
+msgstr "Bar: HP. Number: Mastery\nMastery Up: new power"
 
 #: data/coach/first_run.tres:title
 msgid "기술"

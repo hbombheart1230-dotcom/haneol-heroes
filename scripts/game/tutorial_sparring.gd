@@ -8,6 +8,8 @@ extends RefCounted
 ## 상대의 수치: 허수아비 data/tutorial/practice_dummy.tres (공격 없음), 회피 상대 practice_enemy.tres (피해 0 예고).
 
 const PRACTICE_META := &"tutorial_practice"
+## 연습 상대를 쓰러뜨리는 마지막 한 대의 피해 숫자.
+const FELL_DAMAGE := 40
 
 var main: Node
 var data: TutorialData
@@ -108,7 +110,14 @@ func burst() -> void:
 	for e: Enemy in all:
 		e._last_hit_dir = Vector2.ZERO  # 영웅에게서 바깥으로 (EnemyFling.kill)
 		e.hit_power = HitReaction.Power.HEAVY
-		e.health.damage(e.health.max)
+		_fell(e)
+	EnemyFling.kill_live = maxi(EnemyFling.kill_live, 0)  # 날지 못한 몸이 있어도 셈이 밑에 남지 않게
+
+
+## 연습 상대를 쓰러뜨린다: 튼튼한 체력만큼의 큰 피해 숫자(1200)가 뜨지 않게 남은 체력을 줄여 두고 친다 (진짜 싸움의 숫자와 달라 헷갈린다).
+static func _fell(e: Enemy) -> void:
+	e.health.current = mini(e.health.current, FELL_DAMAGE)
+	e.health.damage(FELL_DAMAGE)
 
 
 func _drop_crowd() -> void:
@@ -142,7 +151,7 @@ func _on_killed(e: Enemy) -> void:
 func _remove() -> void:
 	if _alive():
 		if _wanted == null and enemy.data.attack != null and not enemy.health.is_dead():
-			enemy.health.damage(enemy.health.max)  # 공격하던 상대는 단계를 마치면 쓰러진다
+			_fell(enemy)  # 공격하던 상대는 단계를 마치면 쓰러진다
 		else:
 			enemy.queue_free()
 	enemy = null
