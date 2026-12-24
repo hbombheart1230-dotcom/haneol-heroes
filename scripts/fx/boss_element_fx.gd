@@ -105,7 +105,7 @@ static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 ## 손이 온 쪽(track.side_px)에서 반대쪽으로. 자는 원 반지름: 휘두르는 축이 원 가운데에서 몸 쪽으로 물러난 만큼, 바깥 줄의 바깥 끝, 줄마다 몸 쪽으로 물러남.
 const SWIPE_BACK := 0.9
 const SWIPE_OUT := 1.32
-const SWIPE_GAP := 0.35
+const SWIPE_GAP := 0.37
 ## 줄마다 벌어진 각 (안쪽 줄은 원 안에 들게 짧다), 굵기 배, 늦음 (초).
 const SWIPE_DEGS: Array[float] = [108.0, 92.0, 74.0]
 const SWIPE_W: Array[float] = [1.0, 1.0, 0.9]
@@ -125,7 +125,11 @@ static func swipe(e: Enemy, d: EnemyAttackData, look: ElementStrokeData, splash:
 			s.delay = SWIPE_LATE[i]
 	if splash:  # 손 앞머리가 멈출 때
 		var head := swipe_head(e.attack.target_point, aim, d.radius, side)
-		TickDelay.after(f.fx, 0.1, func() -> void: BossHitFx.play(splash, head, d.radius * 0.55, 0.0, e if is_instance_valid(e) else null))
+		var who := weakref(e)
+		var r := d.radius * 0.55
+		TickDelay.after(f.fx, 0.1, func() -> void:
+			var body := who.get_ref() as Enemy
+			UnderBody.above(body, BossHitFx.play(splash, head, r, 0.0, body)))
 	return true
 
 

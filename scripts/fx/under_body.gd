@@ -15,6 +15,13 @@ static func of(e: Enemy) -> UnderBody:
 	return n
 
 
+## n(같은 대장의 자식)을 획 바로 위로: 튀는 조각이 제 획에 가리지 않게.
+static func above(e: Enemy, n: Node) -> void:
+	var u := e.get_node_or_null(^"UnderBody") if e else null
+	if u and n and n.get_parent() == e:
+		e.move_child(n, u.get_index() + (0 if n.get_index() < u.get_index() else 1))
+
+
 func _process(_delta: float) -> void:
 	global_transform = Transform2D.IDENTITY
 	var m := (get_parent() as CanvasItem).modulate

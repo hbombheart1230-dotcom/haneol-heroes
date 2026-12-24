@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 오이당 앞발 (30): 긁는 손의 앞머리가 멈출 때 진흙 덩이가 한 번 튀어 오른다 (솟는 막은 작게 두면 부러진 통처럼 읽혀 뺌. 판정 반지름의 0.55배로 놓음, 줄은 oidang_paw; 그늘은 줄 위에 덮여 끔).
+; 오이당 앞발 (30): 긁는 손의 앞머리가 멈출 때 진흙 덩이가 한 번 튀어 오른다 (솟는 막은 작게 두면 부러진 통처럼 읽혀 뺌. 판정 반지름의 0.55배로 놓음, 줄은 oidang_paw; 조각은 줄 위에 놓이므로 줄을 덮는 그늘은 끔).
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oidang_mud_palette.tres" id="2_pal"]
 

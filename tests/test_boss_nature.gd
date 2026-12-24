@@ -230,7 +230,7 @@ func test_oidang_paw_is_three_mud_lines() -> void:
 	for n in 3:
 		var mid := Vector2.RIGHT * r * (BossElementFx.SWIPE_BACK + BossElementFx.SWIPE_GAP * n)  # 판정 원 가운데 (겨눈 쪽 = x축)
 		var w := look.width_px * BossElementFx.SWIPE_W[n]
-		assert_float(w).is_less(r * BossElementFx.SWIPE_GAP + 1.0)  # 줄 사이가 붙지 않는다
+		assert_float(w).is_less(r * BossElementFx.SWIPE_GAP)  # 줄 사이가 붙지 않는다
 		for i in 21:
 			var way := Vector2.from_angle(deg_to_rad(lerpf(-0.5, 0.5, i / 20.0) * BossElementFx.SWIPE_DEGS[n]))
 			for out: float in [r * BossElementFx.SWIPE_OUT, r * BossElementFx.SWIPE_OUT - w]:
@@ -253,3 +253,73 @@ func test_under_body_stays_put() -> void:
 	n._process(0.0)
 	assert_vector(n.global_position).is_equal_approx(Vector2.ZERO, Vector2(0.01, 0.01))
 	assert_float(n.modulate.r * e.modulate.r).is_equal_approx(1.0, 0.001)
+
+
+func _boss(path: String) -> Enemy:
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load(path) as EnemyData
+	add_child(e)
+	e.set_physics_process(false)
+	return e
+
+
+## 진짜 치는 길(BossHitFx.strike)로: 줄 셋이 대장 자식 칸(UnderBody)에, 왼손과 오른손은 서로 반대로. 튀는 덩이는 줄보다 위.
+func test_paw_strike_draws_three_lines_from_the_hand_side() -> void:
+	var was := Feedback.instance
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	add_child(fb)
+	Feedback.instance = fb
+	var e := _boss("res://data/enemies/cc_frog.tres")
+	var paw: EnemyAttackData = null
+	for a: EnemyAttackData in e.data.patterns:
+		if a and a.move_name == "앞발 후려치기":
+			paw = a
+	assert_object(paw).is_not_null()
+	var sides: Array[float] = []
+	for a: EnemyAttackData in [paw, paw.follow_up]:
+		e.attack.data = a
+		e.attack.target_point = Vector2(0, 260)
+		for c in UnderBody.of(e).get_children():
+			c.free()
+		assert_bool(BossHitFx.strike(e, a, e.data.attack_fx)).is_true()
+		var lines := UnderBody.of(e).get_children().filter(func(c: Node) -> bool: return c is ElementStrokeFx)
+		assert_int(lines.size()).is_equal(3)
+		sides.append((lines[0] as ElementStrokeFx).side)
+		assert_float(sides[-1]).is_equal(signf(a.track.side_px))
+	assert_float(sides[0] * sides[1]).is_equal(-1.0)
+	var clods := BossHitFx.play(e.data.attack_fx.hits["앞발 후려치기+"], Vector2(0, 260), 70.0, 0.0, e)
+	UnderBody.above(e, clods)
+	assert_int(clods.get_index()).is_equal(UnderBody.of(e).get_index() + 1)
+	Feedback.instance = was
+
+
+## 묵포공이 솟아 내려치면 검은 금이 없고 (먹이 대신), 예고가 끊겨 나타나면 금이 남는다. 제 그림이 없는 땅굴 적은 늘 금.
+func test_vine_landing_leaves_no_black_cracks() -> void:
+	var count := func() -> int: return get_children().filter(func(c: Node) -> bool: return c is CrackMark).size()
+	var hide: EnemyAttackData = (load("res://data/enemies/mukpodo_squirrel.tres") as EnemyData).boss_feel.big_beat.attack
+	assert_str(BossElementFx.move_id(hide)).is_equal("beat_hide")
+	for row: Array in [["res://data/enemies/mukpodo_squirrel.tres", true, false], ["res://data/enemies/mukpodo_squirrel.tres", false, true], ["res://data/enemies/waegun_soldier.tres", true, true]]:
+		var e := _boss(row[0])
+		e.attack.data = hide
+		EnemyLeap.start(e)
+		var s := EnemyLeap.of(e)
+		assert_object(s).is_not_null()
+		var before: int = count.call()
+		s._restore(row[1])
+		assert_bool(int(count.call()) > before).override_failure_message(str(row)).is_equal(row[2])
+	EnemyLeap.live = 0
+
+
+## 앞발 뒤 바로 뛰어도 진흙 줄은 숨지 않고 마저 마른다.
+func test_mud_lines_survive_the_next_leap() -> void:
+	var e := _boss("res://data/enemies/cc_frog.tres")
+	var under := UnderBody.of(e)
+	var leap := EnemyAttackData.new()
+	leap.leap = true
+	e.attack.data = leap
+	EnemyLeap.start(e)
+	assert_bool(under.visible).is_true()
+	EnemyLeap.of(e)._restore()
+	EnemyLeap.live = 0
