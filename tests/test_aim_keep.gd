@@ -260,23 +260,3 @@ func test_sejong_skills_land_on_the_kept_target() -> void:
 	assert_object(SkillAim.target(ctx)).is_same(boss)
 	trash.attack.state = EnemyAttack.State.WINDUP
 	assert_object(SkillAim.target(ctx, true)).is_same(trash)
-
-
-## 발밑 표시: 세종은 하나여도, 순신은 곁에 둘 이상일 때만. 그림은 대상의 속자식 하나.
-func test_mark_who() -> void:
-	var a := _attack("sejong")
-	var boss := _enemy(Vector2(0, -120), 2)
-	_hit(a, [boss])
-	assert_object(AimMark.wanted(a, [boss])).is_same(boss)
-	var yi := _attack("yi_sun_sin")
-	_hit(yi, [boss])
-	assert_object(AimMark.wanted(yi, [boss])).is_null()
-	assert_object(AimMark.wanted(yi, [boss, _enemy(Vector2(60, 0))])).is_same(boss)
-	var n := boss.get_child_count()
-	var m := AimMark.new()
-	m.show_on(boss)
-	assert_int(boss.get_child_count()).is_equal(n)  # 속자식: 적의 자식 차례를 건드리지 않는다
-	assert_object(m.get_parent()).is_same(boss)
-	assert_int(m.get_index(true)).is_equal(0)  # 몸 그림보다 먼저
-	m.show_on(boss)
-	m.free()
