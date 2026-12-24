@@ -332,3 +332,5 @@ func test_oidang_windup_is_quiet() -> void:
 	for boss in ["jungnim", "mukpo"]:
 		assert_bool(_fx(boss).element.quiet_windup).is_false()
 	assert_bool(BossElementFx.gather(null, _fx("oidang"), 0, 1.0)).is_true()  # 획 없이 바로 끝
+	var elite := load("res://data/vfx/enemy/garden_fx.tres") as EnemyFxSet  # 이끼를 빌리는 쪽은 제 원소가 비어 있어 이 스위치에 안 걸린다
+	assert_object(elite.element).is_null()

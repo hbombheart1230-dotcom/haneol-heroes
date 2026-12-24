@@ -132,17 +132,34 @@ func test_three_bosses_cut_differently() -> void:
 	assert_object((load("res://data/vfx/element/limanju_ice.tres") as BossElementSet).own_cut).is_same(blade)
 
 
-## 당랑거철 네 번 (30): 풀 덩어리 대신 벤 자국, 앞 셋은 다음 예고(0.8초) 전에 다 마르고, 쪽이 안 정해진 부채라 번갈아 스친다.
-func test_mantis_beat_claws_are_cuts() -> void:
-	var el: BossElementSet = load("res://data/vfx/element/jungnim_leaves.tres")
-	var a := (load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData).boss_feel.big_beat.attack.follow_up
+## 당랑거철 (30): 풀 덩어리 대신 벤 자국, 다음 타가 들어오기 전에 다 마르고, 진짜 치는 길에서 한 번씩 반대쪽으로. 획의 가운데 = 판정의 가운데.
+func test_mantis_beat_claws_are_alternating_cuts() -> void:
+	var was := Feedback.instance
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	add_child(fb)
+	Feedback.instance = fb
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData
+	add_child(e)
+	e.set_physics_process(false)
+	e.attack.aim_origin = Vector2(12, 34)
+	e.attack.aim_dir = Vector2.DOWN
+	var a := e.data.boss_feel.big_beat.attack.follow_up
+	var last := 0.0
 	for i in 4:
 		assert_int(a.kind).is_equal(EnemyAttackData.Kind.CONE)
 		assert_int(a.sweep_side).is_equal(0)
-		var c := el.cut_for(BossElementFx.move_id(a), a)
-		assert_object(c).is_not_null()
-		assert_bool(c.alternate).is_true()
+		assert_bool(BladeCutFx.strike(e, a)).is_true()
+		var fx := fb.fx.get_children().filter(func(c: Node) -> bool: return c is BladeCutFx)[-1] as BladeCutFx
+		assert_float(absf(fx._side)).is_equal(1.0)
+		if i > 0:
+			assert_float(fx._side).is_equal(-last)
+		last = fx._side
+		assert_vector(fx.global_position).is_equal_approx(Vector2(12, 34), Vector2(0.01, 0.01))
 		if a.follow_up:
-			assert_float(c.life()).is_less(a.follow_gap + a.follow_up.windup)
+			assert_float(fx.data.life()).is_less(a.follow_gap + a.follow_up.windup)
 		a = a.follow_up
 	assert_object(a).is_null()
+	Feedback.instance = was

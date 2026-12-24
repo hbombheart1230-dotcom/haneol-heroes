@@ -25,7 +25,6 @@
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/jungnim.tres" id="frenzy_el"]
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_reap_cut.tres" id="reap_cut"]
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_claw_cut.tres" id="claw_cut"]
-[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_claw_last.tres" id="claw_last"]
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_scythe.tres" id="own_cut"]
 
 [sub_resource type="Resource" id="Gather"]
@@ -134,7 +133,7 @@ cuts = {
 "beat_claw1": ExtResource("claw_cut"),
 "beat_claw2": ExtResource("claw_cut"),
 "beat_claw3": ExtResource("claw_cut"),
-"beat_claw4": ExtResource("claw_last")
+"beat_claw4": ExtResource("claw_cut")
 }
 own_band_thrust = false
 gather = SubResource("Gather")
