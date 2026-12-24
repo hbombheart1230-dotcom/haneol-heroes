@@ -49,6 +49,7 @@ func test_list_gives_each_person_four_seeds() -> void:
 	assert_str(BotHands.hand_of("persona0.v13persona1", 32)).is_equal("persona0")
 	assert_str(BotHands.hand_of("persona0.v13persona1", 39)).is_equal("v13persona1")
 	assert_str(BotHands.hand_of("persona0.v13persona1", 67)).is_equal("")
+	assert_str(BotHands.hand_of("persona0.v13persona1", 25, 2)).is_equal("v13persona1")
 
 
 ## 봇 14: 안내가 보이면 읽고 알고, 없으면 기억·그림, 셋 다 아니면 헤맨다. 화살촉이 먼저 뜨면 그때.
