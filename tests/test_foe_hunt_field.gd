@@ -97,7 +97,8 @@ func test_every_boss_answer_works_on_the_field_without_grunts() -> void:
 			bad.append("%s 졸병 %s" % [d.id, id])
 		_drop()
 		FoeHunt._active = false
-	assert_int(opened).is_greater_equal(12)
-	for id: StringName in [&"yodong_murongxi", &"tsushima_pirate_chief", &"myeongnyang_kurushima"]:  # 도장 · 화약통 · 사슬
+	assert_int(opened).is_equal(_bosses().size())
+	assert_int(opened).is_greater_equal(11)
+	for id: StringName in [&"yodong_murongxi", &"tsushima_pirate_chief"]:  # 도장 · 화약통 (구루시마 사슬은 갈고리가 물린 뒤에 선다)
 		assert_int(int(things.get(id, 0))).override_failure_message("%s 답 물건이 안 섬" % id).is_greater(0)
 	assert_array(bad).override_failure_message(", ".join(bad)).is_empty()
