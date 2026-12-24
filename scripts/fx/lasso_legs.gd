@@ -13,6 +13,8 @@ var _b: Live3DBonePoints
 var _h: Live3DBonePoints
 var _hero_rig: Node
 var _now := PackedVector2Array()  # 이 틀의 네 자리
+var _down := 0.0  # 누운 몫
+var _turn := 0.0  # 몸 기울기
 
 
 func _init(e: Enemy) -> void:
@@ -66,6 +68,9 @@ func _guess() -> PackedVector2Array:
 ## 틀마다 한 번 (그리기 앞에).
 func refresh() -> void:
 	_now = shins()
+	var b := PilsalLassoBody.of(boss)
+	_down = 1.0 - b.standing(EnemyAttack.now_sec()) if b else 0.0
+	_turn = PilsalLassoBody.pose(boss).x
 
 
 ## 두 다리 사이 땅 (끌리는 밧줄이 눕는 줄).
@@ -79,8 +84,7 @@ static func ring(s: PackedVector2Array, thick: float, angle: float, level: float
 	var l := s[0].lerp(s[1], t)
 	var r := s[2].lerp(s[3], t)
 	var up := ((s[1] + s[3]) - (s[0] + s[2])).normalized()
-	if up.length_squared() < 0.5:
-		up = Vector2.UP
+	up = (up + Vector2.UP * 1.3).normalized() if up.length_squared() > 0.5 and up.y < 0.2 else Vector2.UP  # 옆으로 벌려 선 다리에 고리가 가파르게 눕지 않게
 	var ax := -up.orthogonal()
 	var gap := (r - l) * 0.5
 	var wide := absf(gap.dot(ax)) + thick
@@ -88,8 +92,17 @@ static func ring(s: PackedVector2Array, thick: float, angle: float, level: float
 	return (l + r) * 0.5 + (ax * cos(angle) * wide - up * sin(angle) * deep) * open
 
 
+## 순수: 넘어져 다리를 접은 몸의 고리 — 네 자리의 가운데를 몸이 누운 방향으로 나란히 두른다 (무릎이 접히면 정강이 방향은 쓸 수 없다).
+static func lying(s: PackedVector2Array, wide: float, turn: float, angle: float, level: float, open: float = 1.0) -> Vector2:
+	var up := Vector2.UP.rotated(turn)
+	var ax := -up.orthogonal()
+	var mid := (s[0] + s[1] + s[2] + s[3]) * 0.25 + up * (level - 1.0) * 17.0
+	return mid + (ax * cos(angle) * wide - up * sin(angle) * wide * FLAT) * open
+
+
 func leg(angle: float, level: float, open: float = 1.0) -> Vector2:
-	return ring(_now, _girth() * THICK, angle, level, open)
+	var up_at := ring(_now, _girth() * THICK, angle, level, open)
+	return up_at if _down <= 0.0 else up_at.lerp(lying(_now, _girth() * 0.66, _turn, angle, level, open), _down)
 
 
 ## 올가미를 쥔 손.

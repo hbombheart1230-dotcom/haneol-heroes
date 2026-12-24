@@ -256,7 +256,7 @@ func _wraps(s: RopeStrand, front: bool) -> void:
 		var tight := 1.0 + 2.7 * u * u * u + 1.7 * u * u  # 살짝 지나쳤다 조임
 		var half := PackedVector2Array()
 		for i in 13:
-			var a := PI * i / 12.0 + (0.0 if front else PI)
+			var a := lerpf(-0.2, PI + 0.2, i / 12.0) if front else PI + PI * i / 12.0  # 앞쪽 반은 옆을 조금 지나 뒤쪽 끝을 덮는다
 			half.append(legs.leg(a, n + 0.10 * cos(a), open * lerpf(1.9, 1.0, tight)))
 		s.line(half, WIDE, tint, n * 7.0)
 	if _end >= 0.0 or _coils.size() >= 3:

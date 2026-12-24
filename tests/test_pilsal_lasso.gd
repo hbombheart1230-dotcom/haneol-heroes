@@ -209,7 +209,6 @@ func test_the_ring_goes_round_both_shins() -> void:
 		"앞": [Vector2(-22, 0), Vector2(-18, -50), Vector2(24, 3), Vector2(19, -48)],
 		"옆": [Vector2(-34, -4), Vector2(-14, -52), Vector2(30, 8), Vector2(16, -46)],
 		"뒤": [Vector2(20, 2), Vector2(17, -50), Vector2(-22, -3), Vector2(-18, -50)],
-		"누움": [Vector2(-80, -8), Vector2(-32, -14), Vector2(-78, -30), Vector2(-30, -34)],
 	}
 	for k: String in stands:
 		var s := PackedVector2Array(stands[k])
@@ -220,6 +219,16 @@ func test_the_ring_goes_round_both_shins() -> void:
 			var t := lerpf(LassoLegs.UP.x, LassoLegs.UP.y, level / 2.0)
 			for at: Vector2 in [s[0].lerp(s[1], t), s[2].lerp(s[3], t)]:
 				assert_bool(Geometry2D.is_point_in_polygon(at, hull)).override_failure_message("%s 겹 %d" % [k, level]).is_true()
+
+
+## 넘어져 다리를 접어도 네 자리의 가운데를 몸이 누운 방향으로 두른다.
+func test_the_ring_lies_down_with_him() -> void:
+	var s := PackedVector2Array([Vector2(-60, -10), Vector2(-20, -30), Vector2(-50, -34), Vector2(-14, -8)])
+	var mid := (s[0] + s[1] + s[2] + s[3]) * 0.25
+	var a := LassoLegs.lying(s, 32.0, 1.38, 0.0, 1.0)
+	var b := LassoLegs.lying(s, 32.0, 1.38, PI, 1.0)
+	assert_vector((a + b) * 0.5).is_equal_approx(mid, Vector2.ONE * 0.01)
+	assert_float(absf(a.y - b.y)).is_greater(absf(a.x - b.x))  # 누운 몸엔 세로 고리
 
 
 ## 앞쪽 반은 몸 앞(보는 쪽, 아래)에 온다.
