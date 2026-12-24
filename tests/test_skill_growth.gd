@@ -9,6 +9,7 @@ func _g() -> SkillGrowthData:
 
 
 func test_stage_thresholds() -> void:
+	SkillGrowthData.mode = -1  # 앞 스위트가 남긴 난이도 상한(맨 위 단계)이면 문턱이 달라 보였다 (순서 의존)
 	var g := _g()
 	assert_int(g.stage_of(0)).is_equal(0)
 	assert_int(g.stage_of(1)).is_equal(1)

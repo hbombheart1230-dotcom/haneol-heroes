@@ -91,3 +91,4 @@
 "북 박자@tsushima_sand"
 "북 박자@noryang_lantern"
 "몰이 발굽"
+"앞발 후려치기+"
