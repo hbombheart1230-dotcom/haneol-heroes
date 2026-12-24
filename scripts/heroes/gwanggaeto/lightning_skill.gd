@@ -38,6 +38,9 @@ extends SkillDef
 @export var last_gap: float = 0.0
 @export var last_shake: float = 0.0
 @export var last_sfx: StringName = &""
+## 끝 큰 벼락 그림 (27, "확실히 한 방"): 맞는 순간 가운데 기둥으로 끌려드는 곁줄기 수 (0~8), 기둥 굵기 배율. 판정과 무관.
+@export var big_strands: int = 3
+@export var big_thick: float = 1.0
 ## 광개토 축 '무게' (메인 12-07): 끝 큰 벼락에 멈칫(초, 멈춤 끈 쪽은 없음)·땅울림 소리.
 @export var last_stop: float = 0.0
 @export var last_ground_sfx: StringName = &""
@@ -168,7 +171,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 	var sr := splash_radius * (last_radius_mult if big else 1.0)
 	var storm := GwStorm.of(ctx.fx) if vfx_impact else null
 	if storm:  # 맞기 앞서 하늘에서 꽂기 시작해 맞는 순간 땅에 닿는다
-		rake.schedule_fx(maxf(delay - GwStorm.FALL, 0.0), func() -> void: storm.fall(at, delay, big))
+		rake.schedule_fx(maxf(delay - GwStorm.FALL, 0.0), func() -> void: storm.fall(at, delay, big, false, big_strands, big_thick))
 	var draw := func() -> void:
 		if vfx_impact == null and ctx.fx:
 			ctx.fx.add_slash(at + Vector2(0, -420), at, 10.0, 0.22, fx_color)  # 하늘에서 내리꽂힘

@@ -17,6 +17,12 @@ uniform vec4 soil : source_color = vec4(0.5, 0.33, 0.17, 1.0);
 uniform vec4 soil_light : source_color = vec4(1.0, 0.78, 0.42, 1.0);
 uniform float gravity = 1500.0;
 
+// 거꾸로 된 끝(a > b)도 되는 smoothstep: 엔진 것은 그때 값을 약속하지 않는다 (폰마다 다를 수 있음).
+float sm(float a, float b, float x) {
+	float t = clamp((x - a) / (abs(b - a) < 0.00001 ? 0.00001 : b - a), 0.0, 1.0);
+	return t * t * (3.0 - 2.0 * t);
+}
+
 varying flat float age;
 varying flat float life;
 varying vec2 at;
@@ -60,13 +66,13 @@ void fragment() {
 	if (stones) {
 		float n = texture(noise_tex, at * 0.23 + 0.4).r;
 		vec3 c = shade < 0.05 ? ink.rgb : mix(soil.rgb * 0.7, soil_light.rgb, clamp(shade + (n - 0.5) * 0.5, 0.0, 1.0));
-		c += deep.rgb * (1.0 - smoothstep(0.05, 0.45, age)) * step(0.05, shade) * 0.55;  // 막 튀어나온 돌은 벼락 빛을 받는다
-		float a = 1.0 - smoothstep(0.72, 1.0, k);
+		c += deep.rgb * (1.0 - sm(0.05, 0.45, age)) * step(0.05, shade) * 0.55;  // 막 튀어나온 돌은 벼락 빛을 받는다
+		float a = 1.0 - sm(0.72, 1.0, k);
 		COLOR = vec4(c * a, a);
 	} else {
-		float a = (1.0 - k * k) * smoothstep(0.0, 0.25, at.y);
+		float a = (1.0 - k * k) * sm(0.0, 0.25, at.y);
 		vec3 c = mix(deep.rgb, gold.rgb, at.y);
-		c = mix(c, hot.rgb, smoothstep(0.7, 1.0, at.y) * mix(0.5, 1.0, core) * (1.0 - k));
+		c = mix(c, hot.rgb, sm(0.7, 1.0, at.y) * mix(0.5, 1.0, core) * (1.0 - k));
 		COLOR = vec4(c * a, a * 0.75);
 	}
 }

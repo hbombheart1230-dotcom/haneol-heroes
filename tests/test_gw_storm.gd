@@ -61,9 +61,19 @@ func test_layers_empty_themselves() -> void:
 	assert_bool(s._stones.visible).is_true()
 	for i in 60 * 5:
 		s._process(1.0 / 60.0)
-	for l: GwStormLayer in [s._glow, s._cracks, s._big_cracks, s._crawl, s._stones, s._bolts, s._arcs, s._big, s._sparks]:
+	for l: GwStormLayer in [s._glow, s._cracks, s._big_cracks, s._crawl, s._stones, s._bolts, s._arcs, s._big, s._sparks, s._shafts, s._burst]:
 		assert_int(l.live()).is_equal(0)
 		assert_bool(l.visible).is_false()
+
+
+## 큰 기둥의 곁줄기 수·굵기는 자료에서: 셰이더에는 수 + 굵기/8로 싣는다.
+func test_big_pillar_takes_strands_and_width_from_data() -> void:
+	var s := _storm()
+	s.fall(Vector2.ZERO, GwStorm.FALL, true, false, 5, 2.0)
+	assert_float(s._big.multimesh.get_instance_custom_data(0).a).is_equal_approx(5.25, 0.01)
+	s.fall(Vector2.ZERO, GwStorm.FALL, true, false, 99, 1.0)
+	assert_float(s._big.multimesh.get_instance_custom_data(1).a).is_equal_approx(GwStormMesh.STRANDS + 0.125, 0.01)
+	assert_int(_skill().big_strands).is_between(1, GwStormMesh.STRANDS)
 
 
 ## 칸보다 많이 놓으면 가장 오래된 칸을 다시 쓴다.

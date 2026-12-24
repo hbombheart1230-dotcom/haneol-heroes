@@ -19,7 +19,10 @@ static func of(kind: StringName) -> ArrayMesh:
 	return m
 
 
-const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1}
+const SETS := {&"bolt": 5, &"big": 2, &"crawl": 6, &"arc": 3, &"crack": 4, &"big_crack": 2, &"spark": 4, &"stone": 1, &"glow": 1, &"shaft": 2}
+const STRANDS := 8  ## 큰 기둥에 넣어 두는 곁줄기 (셰이더가 수만큼만 그린다)
+
+static var _ways: Dictionary = {}  # 큰 갈라짐 벌 → 갈래 길들 (틈에서 솟는 빛이 같은 길을 탄다)
 
 
 static func _make(kind: StringName) -> ArrayMesh:
@@ -39,11 +42,15 @@ static func _make(kind: StringName) -> ArrayMesh:
 			&"crack":
 				_crack(b, VfxRng.range_i(4, 5), 3, 0.75)
 			&"big_crack":
-				_crack(b, 11, 4, 0.8)
+				_crack(b, 11, 4, 0.8, true)
 			&"spark":
 				_sparks(b, 15)
 			&"stone":
 				_stones(b, 40)
+			&"shaft":
+				of(&"big_crack")  # 길을 먼저 정한다
+				for way: PackedVector2Array in _ways[i]:
+					b.curtain(way)
 			&"glow":
 				b.quad(Color(0.5, 0.5, 1.0, 1.0), true)
 	return b.commit()
@@ -87,7 +94,7 @@ static func _bolt(b: Ribbons, height: float, thick: float, n: int, lean: float =
 		b.ribbon(jag(limb[mid], limb[mid] + twig * length * 0.45, 0.18, 3), thick * 0.26, 0.0, s0 + length * 0.5 / height, minf(s0 + length / height, 1.0), 0.0)
 
 
-## 큰 기둥: 굵은 줄기 + 옆으로 뻗는 가지 + 곁에 떨어지는 가는 줄기 둘.
+## 큰 기둥: 굵은 줄기 + 옆으로 뻗는 가지 + 맞는 순간 끌려드는 곁줄기 + 땅에 부딪혀 옆으로 터지는 갈래.
 static func _big(b: Ribbons) -> void:
 	var trunk := jag(Vector2(VfxRng.range_f(-60.0, 60.0), -1300.0), Vector2.ZERO, 0.06, 5)
 	b.ribbon(trunk, 1.0, 1.0, 0.0, 1.0, 1.0)
@@ -103,19 +110,28 @@ static func _big(b: Ribbons) -> void:
 		b.ribbon(limb, 0.2, 0.0, s0, minf(s0 + length / 1300.0, 1.0), 0.0)
 		var mid := limb.size() / 2
 		b.ribbon(jag(limb[mid], limb[mid] + dir.rotated(way * 0.7) * length * 0.5, 0.18, 3), 0.11, 0.0, s0 + 0.08, minf(s0 + 0.2, 1.0), 0.0)
-	for w: float in [-1.0, 1.0]:  # 곁에 따로 떨어지는 가는 줄기 둘 (기둥을 감지 않는다: 감으면 나무뿌리로 읽혔다)
-		var foot := Vector2(w * VfxRng.range_f(70.0, 115.0), VfxRng.range_f(-18.0, 26.0))
-		b.ribbon(jag(Vector2(w * VfxRng.range_f(150.0, 260.0), -1300.0), foot, 0.08, 5), 0.13, 0.15, 0.0, 1.0, 0.0)
+	for i in STRANDS:  # 곁줄기: 좌우 번갈아, 갈수록 멀리서. 감지 않는다 (감으면 나무뿌리로 읽혔다)
+		var w := 1.0 if i % 2 == 0 else -1.0
+		var far := 70.0 + 38.0 * i + VfxRng.range_f(0.0, 26.0)
+		b.ribbon(jag(Vector2(w * far * 2.0, -1300.0), Vector2(w * far, VfxRng.range_f(-22.0, 22.0)), 0.08, 5), 0.14, 0.17, 0.0, 1.0, 0.3 + 0.05 * i)
+	for i in 9:  # 땅에 부딪혀 옆으로 터지는 갈래 (낮고 납작하게)
+		var a := lerpf(-PI + 0.12, -0.12, (i + VfxRng.range_f(0.1, 0.9)) / 9.0)
+		var length := VfxRng.range_f(70.0, 165.0) * lerpf(1.0, 0.55, absf(sin(a)))
+		b.ribbon(jag(Vector2(0, -4), Vector2.from_angle(a) * length * Vector2(1.0, 0.6), 0.16, 3), 0.34, 0.0, 0.985, 1.0, 0.0)
 
 
 ## 땅 갈라짐: 반경 1 안에 n갈래, 갈래마다 곁가지. reach_min = 짧은 갈래의 몫.
-static func _crack(b: Ribbons, n: int, deep: int, reach_min: float) -> void:
+static func _crack(b: Ribbons, n: int, deep: int, reach_min: float, keep: bool = false) -> void:
+	if keep:
+		_ways[b.set_no] = []
 	var turn := VfxRng.f() * TAU
 	for i in n:
 		var a := turn + TAU * (i + VfxRng.range_f(-0.28, 0.28)) / n
 		var r := VfxRng.range_f(reach_min * 0.8, 1.0)
 		var pts := jag(Vector2.from_angle(a) * 0.03, Vector2.from_angle(a) * r, 0.15, deep)
 		b.ribbon(pts, 1.0, 0.0, 0.0, r, 1.0)
+		if keep:
+			_ways[b.set_no].append(pts)
 		for f in 2:
 			var at := clampi(int(pts.size() * VfxRng.range_f(0.3, 0.7)), 1, pts.size() - 2)
 			var fa := a + deg_to_rad(VfxRng.range_f(28.0, 55.0)) * (1.0 if f == 0 else -1.0)
@@ -185,6 +201,18 @@ class Ribbons:
 			_u.append(Vector2(at.x + 4.0 * set_no, at.y))
 			_c.append(c)
 		_i.append_array(PackedInt32Array([v, v + 1, v + 2, v, v + 2, v + 3]))
+
+	## 길 위로 솟는 빛 막: 아래 끝은 땅, 위 끝은 셰이더가 px로 올린다 (UV.y = 땅 0 → 위 1, UV.x = 길 몫).
+	func curtain(pts: PackedVector2Array) -> void:
+		var n := pts.size() - 1
+		for i in n + 1:
+			for up in [0.0, 1.0]:
+				_p.append(pts[i])
+				_u.append(Vector2(minf(pts[i].length(), 1.0) * 2.0 - 1.0 + 4.0 * set_no, up))
+				_c.append(Color(0.5, 0.5, 1.0, float(i) / n))
+			if i > 0:
+				var v := _p.size() - 4
+				_i.append_array(PackedInt32Array([v, v + 1, v + 3, v, v + 3, v + 2]))
 
 	func shard(rim: PackedVector2Array, size: float, c: Color) -> void:
 		for pass_i in 2:  # 먹 테 (조금 크게) → 몸

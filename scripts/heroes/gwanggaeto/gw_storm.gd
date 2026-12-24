@@ -13,6 +13,7 @@ const DEBRIS := preload("res://shaders/gw_debris.gdshader")
 ## 하늘에서 땅까지 (초). 셰이더 fall과 같다: 맞기 이만큼 앞서 놓으면 맞는 순간 땅에 닿는다.
 const FALL := 0.06
 const MAIN_EVERY := 3  ## 작은 벼락 몇에 하나를 뚜렷하게
+const GROUND_K := 1.9  ## 큰 벼락의 갈라짐이 판정 끝의 몇 배까지 뻗나 (기둥 폭의 두세 배, 끝은 가늘다)
 const SQUASH := 0.62  ## 땅 그림을 바닥에 눕히는 비율 (VfxGround와 같게)
 
 ## 그림 안: ga = 금빛 몸에 먹 결, na = 가운데만 뜨거운 심.
@@ -28,6 +29,8 @@ var _arcs: GwStormLayer
 var _crawl: GwStormLayer
 var _cracks: GwStormLayer
 var _glow: GwStormLayer
+var _shafts: GwStormLayer
+var _burst: GwStormLayer
 var _big_cracks: GwStormLayer
 var _sparks: GwStormLayer
 var _stones: GwStormLayer
@@ -73,7 +76,9 @@ func _ready() -> void:
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
+	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
 	_big = _layer(_over, &"big", BOLT, 3, hot)
+	_burst = _layer(_over, &"glow", CRACK, 3, {})
 	_sparks = _layer(_over, &"spark", DEBRIS, 20, hot)
 
 
@@ -83,15 +88,19 @@ func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: 
 
 func _process(delta: float) -> void:
 	_now += delta
-	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _crawl, _stones, _bolts, _arcs, _big, _sparks]:
+	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _crawl, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks]:
 		l.tick(_now)
+	if _big.live() > 0 and Feedback.instance and is_instance_valid(Feedback.instance.player):
+		(_big.material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
 
 
 ## 맞기까지 left초 남았을 때 하늘에서 꽂기 시작 (left < FALL이면 그만큼 건너뛴다).
-func fall(at: Vector2, left: float, big: bool, faint: bool = false) -> void:
+## strands = 큰 기둥으로 끌려드는 곁줄기 수 (0~8), thick = 기둥 굵기 배율 — 자료(LightningSkill.big_strands·big_thick)에서 와서 패가 키울 수 있다.
+func fall(at: Vector2, left: float, big: bool, faint: bool = false, strands: int = 3, thick: float = 1.0) -> void:
 	var early := FALL - clampf(left, 0.0, FALL)
 	if big:
-		_big.put(_at(at), _now, early, _pick(&"big"), 1.0, 0.0, 0.55)
+		_big.put(_at(at), _now, early, _pick(&"big"), 1.0,
+			clampi(strands, 0, GwStormMesh.STRANDS) + clampf(thick, 0.2, 7.5) / 8.0, 0.55)
 		return
 	var main := not faint and _count % MAIN_EVERY == 0
 	_count += 1
@@ -107,9 +116,13 @@ func land(at: Vector2, reach: float, faint: bool = false) -> void:
 
 ## 큰 벼락이 맞은 순간: 크게 갈라지는 땅, 솟는 흙·돌, 사방 불꽃, 땅을 기는 전기.
 func land_big(at: Vector2, reach: float) -> void:
-	_glow.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 1.7, 0.0, at), _now, 0.0, 0, 3.0, 1.7, 1.7)
+	_glow.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 2.0, 0.0, at), _now, 0.0, 0, 3.0, 1.7, 1.7)
 	_light(at, reach * 3.2, 0.75)
-	_big_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 1.5, 0.0, at), _now, 0.0, _pick(&"big_crack"), 1.0, 1.6, 1.6)
+	var set_no := _pick(&"big_crack")
+	var ground := Transform2D(0.0, Vector2(reach, reach * SQUASH) * GROUND_K, 0.0, at)
+	_big_cracks.put(ground, _now, 0.0, set_no, 1.0, 1.6, 1.6)
+	_shafts.put(ground, _now, 0.0, set_no, 4.0, 0.62, 0.62)
+	_burst.put(Transform2D(0.0, Vector2(reach * 1.5, reach * 0.5), 0.0, at), _now, 0.0, 0, 2.0, 0.22, 0.22)
 	_stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
 	for i in 3:
 		_sparks.put(_at(at), _now, 0.0, (i + _count) % int(GwStormMesh.SETS[&"spark"]), 1.9 - 0.3 * i, 0.42, 0.42)
