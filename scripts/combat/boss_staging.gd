@@ -254,7 +254,11 @@ func play_finale(done: Callable, final: bool = true) -> void:
 			c.queue_free()
 	var tree := get_tree()
 	if final:  # 승리 연출(느린 시간·확대·번쩍·북·먹·붓글씨 '승리')은 마지막 우두머리만 (사용자 2026-11-30: 중간 우두머리는 빼)
-		GameTime.stop_world(tree, feel.finale_slow_time + feel.finale_slow_back, feel.finale_slow_scale, feel.finale_slow_back, true, 0.0, &"boss_finale")
+		if BossFall.on(boss):  # 쓰러지는 몸이 보이는 대장: 숨 한 번 멈추고 제 빠르기로 (12-24)
+			var bd := BossFallData.get_default()
+			GameTime.stop_world(tree, bd.hush + bd.hush_back, bd.hush_scale, bd.hush_back, true, 0.0, &"boss_finale")
+		else:
+			GameTime.stop_world(tree, feel.finale_slow_time + feel.finale_slow_back, feel.finale_slow_scale, feel.finale_slow_back, true, 0.0, &"boss_finale")
 		BossFinaleFx.play(Feedback.instance, feel)
 	tree.create_timer(feel.finale_time, false, false, true).timeout.connect(func() -> void:
 		if done.is_valid():
