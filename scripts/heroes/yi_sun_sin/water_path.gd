@@ -49,8 +49,8 @@ static func strike_all(ctx: SkillContext, damage: int, flash_tex: Texture2D, fla
 				hits += 1
 		if flash_tex:  # 되짚어 베기 (12-18 '칼질 우선'): 그 길을 띠 한 줄(폭 × flash_w_k)이 다시 벤다
 			YiSwingStroke.strip(ctx, flash_tex, w.a, w.b, w.width * flash_w_k, 0.35, 0.08)
-		if ctx.fx and ctx.skill:  # 지난 길이 푸른 먹빛 붓 한 줄로 다시 그어진다 (띠 그림은 가는 줄기뿐이라 두 번째 내닫기에서 안 보였다, 12-24; add_slash는 폭×2.4)
-			ctx.fx.add_slash(w.a, w.b, w.width / 2.4, 0.45, ctx.skill.fx_color)
+		if ctx.fx:  # 지난 길이 푸른 먹빛 붓 한 줄로 다시 그어진다 (띠 그림은 가는 줄기뿐이라 두 번째 내닫기에서 안 보였다, 12-24; add_slash는 폭×2.4)
+			ctx.fx.add_slash(w.a, w.b, w.width / 2.4, 0.5, Color(0.06, 0.22, 0.45))
 	return hits
 
 
