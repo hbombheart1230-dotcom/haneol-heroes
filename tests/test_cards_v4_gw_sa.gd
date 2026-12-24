@@ -71,7 +71,7 @@ func _foe(at: Vector2, data: EnemyData = HEAVY) -> Enemy:
 	e.health.max = 9999999
 	e.health.current = 9999999
 	e.set_meta(&"n", 0)
-	e.health.damaged.connect(func(_a: Variant = null, _b: Variant = null) -> void: e.set_meta(&"n", int(e.get_meta(&"n")) + 1))
+	e.health.damaged.connect(func(_e: Node, _t: HealthActionType.Enum, _a: int, _i: int, _m: float, _ap: int) -> void: e.set_meta(&"n", int(e.get_meta(&"n")) + 1))
 	enemies.append(e)
 	return e
 
