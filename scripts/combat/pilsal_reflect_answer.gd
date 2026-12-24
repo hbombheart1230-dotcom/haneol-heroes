@@ -15,7 +15,7 @@ const OVER_PX := 60.0
 const CATCH_PX := 60.0
 const AFTER_DASH := 0.1
 const COUNT_PX := 96  # 하나라도 되받은 뒤의 수 글
-const MARK_PX := 120  # 대장 머리 위 1/2
+const MARK_PX := 120  # 대장 곁 1/2
 const GOLD := Color(1.0, 0.82, 0.35)
 
 
@@ -83,12 +83,14 @@ static func hit(e: Enemy) -> void:
 	_mark(e, n, d.reflect_need(e.difficulty_mode))
 
 
-## 되받은 불화살이 꽂힌 대장 머리 위에 크게 '1/2' (12-24: 위 띠 작은 글만으로는 셈이 안 보였다).
+## 되받은 불화살이 꽂힌 대장 곁(영웅 반대쪽)에 크게 '1/2' (12-24: 위 띠 작은 글만으로는 셈이 안 보였다).
 static func _mark(e: Enemy, n: int, need: int) -> void:
 	var fb := Feedback.instance
 	if fb == null or fb.fx == null or GameTime.clock.is_valid():
 		return
-	fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 2.2), "%d/%d" % [mini(n, need), need], GOLD, MARK_PX, 2.0)
+	var p := MetaRef.valid(e.target) as Node2D
+	var side := 1.6 if p and p.global_position.y < e.global_position.y else -2.2  # 영웅 반대쪽: '받아치기!' 글과 겹치지 않게
+	fb.fx.add_label(e.global_position + Vector2(0, e.body_radius * EnemySprite.look(e) * side), "%d/%d" % [mini(n, need), need], GOLD, MARK_PX, 2.0)
 	fb.add_trauma(0.25)
 
 
