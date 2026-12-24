@@ -4,6 +4,16 @@ extends GdUnitTestSuite
 const CUT := "res://data/vfx/flow/jungnim_reap_cut.tres"
 const R := 240.0
 
+var _was: Feedback
+
+
+func before_test() -> void:
+	_was = Feedback.instance
+
+
+func after_test() -> void:
+	Feedback.instance = _was
+
 
 func _cut() -> BladeCutData:
 	return load(CUT)
@@ -17,7 +27,7 @@ func test_only_the_spin_has_a_grove() -> void:
 	assert_object(s.cut_for("beat_claw1", d).grove).is_null()
 
 
-## 한 그루씩 떨어져 숨을 자리로 안 보인다: 한 대가 필살의 막는 폭의 1/7보다 가늘고, 대 사이가 대 폭의 세 배 넘게 빈다. 판정 원 안에만 선다.
+## 한 그루씩 떨어져 숨을 자리로 안 보인다: 한 대가 필살의 막는 폭의 1/7보다 가늘고, 대 사이가 대 폭의 두 배 넘게 빈다. 판정 원 안에만 선다.
 func test_stems_stand_apart_and_inside() -> void:
 	var g := _cut().grove
 	var n: BambooReapFx = auto_free(BambooReapFx.make(g, R, -1.0))
@@ -109,7 +119,6 @@ func _windup(e: Enemy, serial: int) -> BambooReapFx:
 
 ## 진짜 대장으로: 예고에 서고, 끊기면 도로 들어가고, 치면 베이고, 대장이 없어지면 함께 치운다.
 func test_real_boss_stands_cuts_and_clears() -> void:
-	var was := Feedback.instance
 	var fb: Feedback = auto_free(Feedback.new())
 	fb.fx = auto_free(FxLayer.new())
 	add_child(fb.fx)
@@ -139,9 +148,13 @@ func test_real_boss_stands_cuts_and_clears() -> void:
 	e.attack.state = EnemyAttack.State.RECOVER  # 낫 말고 다른 그림이 대신 친 때
 	k._process(0.01)
 	assert_float(k._gone).is_greater_equal(0.0)
-	var l := _windup(e, 8)
+	var old := _windup(e, 8)
+	var l := _windup(e, 9)  # 한 프레임 안에 끊기고 바로 새 예고: 옛 대숲만 들어간다
+	old._process(0.01)
+	l._process(0.01)
+	assert_float(old._gone).is_greater_equal(0.0)
+	assert_float(l._gone).is_less(0.0)
 	e.free()
 	l._process(0.01)
 	l._process(BambooReapFx.WITHER + 0.01)
 	assert_bool(l.is_queued_for_deletion()).is_true()
-	Feedback.instance = was
