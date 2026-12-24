@@ -19,6 +19,7 @@ const RANGE_FOR := &"pilsal_answer_range_for"  # 범위 예고를 띄울 창 끝
 const LOCK_AT := &"pilsal_range_lock_at"
 const LOCKED := &"pilsal_range_locked"
 const VIEW := &"pilsal_range_view"
+const HIT_AT := &"pilsal_range_hit_at"  # [예고 번호, 가운데]: 걷힌 뒤에 그리는 그림이 읽는다 (struck_at)
 const DODGED := &"pilsal_range_dodged"  # 기록 (시험·영상)
 ## 작은 필살 '삼·이·일' (12-17): 이미 띄운 수 (남은 시간은 PilsalTime).
 const COUNTED := &"pilsal_range_counted"
@@ -209,6 +210,14 @@ static func hits(e: Enemy, p: Player) -> bool:
 	return hit
 
 
+## 이번 타의 굳은 범위 가운데 (필살의 굳은 범위로 친 타가 아니면 null). 범위가 걷힌 뒤에도 같은 타 동안은 읽힌다.
+static func struck_at(e: Enemy) -> Variant:
+	if active(e) and e.has_meta(LOCKED):
+		return e.get_meta(CENTER)
+	var was: Array = e.get_meta(HIT_AT, [])
+	return was[1] if not was.is_empty() and e.attack and int(was[0]) == e.attack.windup_serial else null
+
+
 static func clear(e: Enemy) -> void:
 	if e == null or not is_instance_valid(e):
 		return
@@ -217,5 +226,7 @@ static func clear(e: Enemy) -> void:
 		v.queue_free()
 	PilsalShapeFx.drop(e)
 	PilsalHop.clear(e)
+	if e.has_meta(LOCKED) and active(e) and e.attack:  # 치는 그림(EnemyAttackFx.strike)은 범위가 걷힌 뒤에 그려진다: 맞은 자리를 남긴다
+		e.set_meta(HIT_AT, [e.attack.windup_serial, e.get_meta(CENTER)])
 	for k in [CENTER, DIR, EXIT, OUTS, FELL, LOCK_AT, LOCKED, VIEW, COUNTED, COUNT_FROM]:
 		e.remove_meta(k)

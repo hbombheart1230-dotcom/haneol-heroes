@@ -90,7 +90,8 @@ static func spike_radius(hit: float) -> float:
 
 ## 착지 송곳이 솟는 자리: 내려선 자리. 필살의 마지막 도약은 굳은 범위의 가운데 = 정말 맞는 자리 (대장 몸 뒤에 몰려 맞는 순간이 약했다, 메인 12-25).
 static func spike_spot(e: Enemy, land: Vector2) -> Vector2:
-	return e.get_meta(PilsalRange.CENTER) if PilsalRange.active(e) and e.has_meta(PilsalRange.LOCKED) else land
+	var hit: Variant = PilsalRange.struck_at(e)
+	return hit if hit != null else land
 
 
 const LEAP_FROM := &"leap_from"  # 뛴 자리 (예고 시작)

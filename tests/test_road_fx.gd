@@ -165,6 +165,11 @@ func test_special_spikes_rise_where_it_hits() -> void:
 	assert_vector(BossElementFx.spike_spot(e, land)).is_equal(land)  # 아직 안 굳었다
 	e.set_meta(PilsalRange.LOCKED, true)
 	assert_vector(BossElementFx.spike_spot(e, land)).is_equal(Vector2(200, 300))
+	PilsalRange.clear(e)  # 게임에서는 그리기 직전에 범위가 걷힌다 (BossPilsalAnswer.forced): 같은 타 동안은 그 자리를 안다
+	assert_bool(PilsalRange.active(e)).is_false()
+	assert_vector(BossElementFx.spike_spot(e, land)).is_equal(Vector2(200, 300))
+	e.attack.windup_serial += 1  # 다음 타는 평소대로
+	assert_vector(BossElementFx.spike_spot(e, land)).is_equal(land)
 	var leap := (load("res://data/enemies/four_garrisons_chief.tres") as EnemyData).boss_feel.big_beat.attack.follow_up
 	var frame := load("res://data/combat/boss_frame_limanju.tres") as BossFrameData
 	assert_float(BossElementFx.spike_radius(leap.radius)).is_less(frame.pilsal_range_exit)
