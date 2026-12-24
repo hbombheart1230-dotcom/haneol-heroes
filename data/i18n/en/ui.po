@@ -1655,3 +1655,21 @@ msgstr "The purchase wasn't completed"
 
 msgid "지금은 살 수 없습니다. Play에서 받은 앱인지 봐 주세요"
 msgstr "Can't buy right now. Check that this app came from Google Play"
+
+msgid "베기"
+msgstr "Cuts"
+
+msgid "한 바퀴"
+msgstr "Extra turn"
+
+msgid "베는 폭"
+msgstr "Arc width"
+
+msgid "꽃벌"
+msgstr "Flower bees"
+
+msgid "꽃벌 +%s"
+msgstr "Flower bees +%s"
+
+msgid "곧은 검기 %s줄"
+msgstr "Straight blades: %s"

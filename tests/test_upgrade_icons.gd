@@ -32,8 +32,8 @@ func test_no_two_upgrades_of_a_hero_share_an_icon() -> void:
 		var hero: HeroData = load(path)
 		var seen := {}
 		for u in _all_upgrades(hero):
-			if u.icon == null:
-				continue
+			if u.icon == null or u.weight <= 0.0:
+				continue  # 더 안 나오는 패는 그림만 남은 것
 			var file := u.icon.resource_path
 			assert_bool(seen.has(file)).override_failure_message(
 				"%s: %s 와 %s 가 같은 그림 %s" % [path, seen.get(file, ""), u.id, file]).is_false()
