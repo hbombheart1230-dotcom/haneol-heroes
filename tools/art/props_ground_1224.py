@@ -34,19 +34,25 @@ BITS = {
 JOBS = {
     'four_garrisons/scaffold': [('f_leaf', 84, 121, 0.3, False), ('f_leaf2', 185, 133, 0.3, True), ('f_leaf', 48, 150, 0.4, False), ('f_leaf2', 150, 160, 0.4, False)],
     'silla/wattle_fence': [('s_stone2', 208, 119, 0.36, False), ('s_stone', 148, 137, 0.42, True), ('s_stone2', 93, 151, 0.42, False), ('s_stone', 40, 165, 0.5, False)],
-    'hansan/banner_dragon': [('h_rope', 19, 240, 0.2, False)],
-    'hansan/banner_phoenix': [('h_rope', 19, 240, 0.2, True)],
-    'hansan/banner_blue': [('h_rope', 19, 240, 0.2, False)],
+    'hansan/banner_dragon': [('h_rope', 19, 247, 0.36, False)],
+    'hansan/banner_phoenix': [('h_rope', 19, 247, 0.36, True)],
+    'hansan/banner_blue': [('h_rope', 19, 247, 0.36, False)],
     'manchuria/gate_intact': [('m_tuft', 60, 470, 0.4, False), ('m_tuft', 700, 470, 0.4, True), ('m_tuft', 270, 480, 0.42, True), ('m_tuft', 480, 480, 0.42, False),
         ('m_tuft', 370, 478, 0.3, False), ('m_rock', 150, 506, 1.0, False), ('m_rock2', 600, 508, 1.0, True), ('m_rock2', 20, 476, 0.6, False), ('m_rock', 748, 476, 0.6, True)],
 }
 JOBS['manchuria/gate_broken'] = JOBS['manchuria/gate_intact']
+# 깃대는 그림 왼쪽 끝에 붙어 있어 받침 (사린 밧줄)이 들어갈 자리가 없다 → 캔버스를 양옆 같은 만큼·아래로 넓힌다 (가운데와 물건 크기는 그대로)
+PAD = {'hansan/banner_dragon': (30, 10), 'hansan/banner_phoenix': (30, 10), 'hansan/banner_blue': (30, 10)}
 
 def run(write):
     out = {}
     for p, stamps in JOBS.items():
         im = Image.open(R + p + '.png').convert('RGBA')
+        px, py = PAD.get(p, (0, 0))
+        if px or py:
+            big = Image.new('RGBA', (im.width + px * 2, im.height + py), (0, 0, 0, 0)); big.paste(im, (px, 0)); im = big
         for name, x, y, k, f in stamps:
+            x += px
             b = BITS[name](k, f)
             layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); layer.paste(b, (round(x - b.width / 2), round(y - b.height)))
             im = Image.alpha_composite(im, layer)
@@ -62,6 +68,8 @@ if __name__ == '__main__':
         for p, im in o.items():
             k = 3 if im.width < 300 else 1.6
             a = Image.open(R + p + '.png').convert('RGBA')
+            if p in PAD:
+                big = Image.new('RGBA', im.size, (0, 0, 0, 0)); big.paste(a, (PAD[p][0], 0)); a = big
             for v in (a, im):
                 bg = Image.new('RGBA', v.size, (176, 140, 84, 255)); bg.alpha_composite(v)
                 h0 = int(v.height * 0.45); c = bg.crop((0, h0, v.width, v.height)); cells.append(c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS))
