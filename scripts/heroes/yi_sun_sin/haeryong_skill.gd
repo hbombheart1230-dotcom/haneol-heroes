@@ -82,7 +82,7 @@ func storm_blades(ctx: SkillContext) -> int:
 	if n < every:  # 아직 아님: 센 수를 보인다
 		ctx.player.set_meta(STORM_COUNT, n)
 		if ctx.fx:
-			ctx.fx.add_label(ctx.player.global_position + Vector2(0, -60), "검기 %d/%d" % [n, every], storm_label_color, storm_label_size, 0.7)
+			ctx.fx.add_label(ctx.player.global_position + Vector2(0, -60), Loc.t("검기 %d/%d") % [n, every], storm_label_color, storm_label_size, 0.7)
 		return 0
 	ctx.player.set_meta(STORM_COUNT, 0)
 	var caster := ctx.player.get_node_or_null("SkillCaster") as SkillCaster if ctx.player.is_inside_tree() else null

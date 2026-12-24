@@ -35,9 +35,10 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 	var year := st.year_label if st else slot.year_label
 	var title := st.title if st else slot.title
 	var col := UiStyle.GOLD if lit else Color(UiStyle.PAPER, 0.45)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 50), Loc.t("%d번째 전장%s") % [i + 1, "  ·  " + Loc.t(year) if year != "" else ""],
-		20, Color(UiStyle.PAPER, 0.7 if lit else 0.4), -1, Color(0, 0, 0, 0.6), 3)
 	var room := r.end.x - 150.0 - x  # 오른쪽 이김 도장·칸 앞까지 (영어만 줄인다)
+	var head_line := Loc.t("%d번째 전장%s") % [i + 1, "  ·  " + Loc.t(year) if year != "" else ""]
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 50), head_line, UiStyle.fit_px(UiStyle.BODY_FONT, head_line, 20, room, 14),
+		Color(UiStyle.PAPER, 0.7 if lit else 0.4), -1, Color(0, 0, 0, 0.6), 3)
 	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, r.position.y + 112), title if title != "" else "· · ·",
 		UiStyle.fit_px(UiStyle.TITLE_FONT, title, 50, room), col, -1)
 	if s == CampaignProgress.State.LOCKED:  # 왜 잠겼는지 카드에 바로
