@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 배율 뒤 빈틈이 0.6~1.0초로 줄고, 내닫기를 읽히면 둘째 타 예고가 0.45초가 되던 것.
 
 ## fair_link를 켠 이어치기는 전장·대장을 가리지 않고 모두 훑는다 (켜기만 하면 여기서 본다).
-const HAVE := ["four_garrisons_1443", "yodong_402", "gyeongbokgung_1433"]
+const HAVE := ["four_garrisons_1443", "yodong_402", "gyeongbokgung_1433", "silla_relief_400", "chochungdo"]
 
 
 func _built(sid: String, diff: int) -> EnemyData:
@@ -57,13 +57,28 @@ func test_trap_chain_waits_for_the_outer_jaws() -> void:
 			assert_float(maxf(a.miss_recovery, a.follow_gap)).is_greater(a.marks.strike_delay)
 
 
-## 배율은 끝 타의 빈틈만 비껴간다: 표시가 없으면 예전대로 줄어든다.
-func test_plain_attacks_still_scale() -> void:
+## 대장 맞추기 곱은 공정한 끝 타의 빈틈을 비껴가고, 빠르기 단계(빠르게·광폭 몰아침)는 예전대로 줄인다 (12-24: 광폭 뒤에도 1.65초로 남던 것).
+func test_only_the_tuning_skips_the_opening() -> void:
 	var v := BossSpeedData.new()
 	v.recovery_mult = 0.5
 	var a := EnemyAttackData.new()
 	a.recovery = 1.6
 	a.windup = 1.0
-	assert_float(BossSpeed.attack_at(a, v, Vector2(0.45, 0.45)).recovery).is_equal_approx(0.8, 0.01)
+	var lo := Vector2(0.45, 0.45)
+	assert_float(BossSpeed._attack(a, v, lo, {}, true).recovery).is_equal_approx(0.8, 0.01)
 	a.fair_link = true
-	assert_float(BossSpeed.attack_at(a, v, Vector2(0.45, 0.45)).recovery).is_equal_approx(1.6, 0.01)
+	assert_float(BossSpeed._attack(a, v, lo, {}, true).recovery).is_equal_approx(1.6, 0.01)
+	assert_float(BossSpeed.attack_at(a, v, lo).recovery).is_equal_approx(0.8, 0.01)
+
+
+## 광폭 뒤(몰아침)엔 세 대장의 빈틈도 짧아진다: 판에서 쓰는 표시(PRE → POST)로 옮긴 값.
+func test_frenzy_still_shortens_the_opening() -> void:
+	for sid: String in HAVE:
+		var b := _built(sid, 0)
+		for a: EnemyAttackData in BossSpeedAfter.list_for(b.patterns):
+			if not _is_fair(a):
+				continue
+			var d := a
+			while d.follow_up:
+				d = d.follow_up
+			assert_float(d.recovery).override_failure_message("%s %s 광폭 빈틈 %.2f" % [sid, a.move_name, d.recovery]).is_less(1.0)

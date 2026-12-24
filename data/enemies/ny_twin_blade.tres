@@ -5,12 +5,10 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/ny_twin_blade/ny_twin_blade.tres" id="3_sheet"]
-[ext_resource type="Resource" path="res://data/vfx/enemy_muzzle.tres" id="muzzle"]
 [ext_resource type="Resource" path="res://data/enemies/feel/myeong_shadow_feel.tres" id="feel"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 
-[ext_resource type="Resource" path="res://data/vfx/musket_smoke.tres" id="smoke"]
-[ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
+[ext_resource type="Resource" path="res://data/enemies/look/shuriken.tres" id="ball"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark_script"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
 [sub_resource type="Resource" id="Stuck_marks"]
@@ -51,9 +49,7 @@ follow_gap = 0.65
 projectile_speed = 820.0
 projectile_range = 650.0
 projectile_radius = 14.0
-strike_sfx = &"e_gun"
-fire_vfx = ExtResource("muzzle")
-smoke_vfx = ExtResource("smoke")
+strike_sfx = &"e_swing"
 shot_look = ExtResource("ball")
 stick_on_miss = true
 move_tag = &"원1"
@@ -75,9 +71,7 @@ follow_gap = 0.2
 projectile_speed = 820.0
 projectile_range = 650.0
 projectile_radius = 14.0
-strike_sfx = &"e_gun"
-fire_vfx = ExtResource("muzzle")
-smoke_vfx = ExtResource("smoke")
+strike_sfx = &"e_swing"
 shot_look = ExtResource("ball")
 stick_on_miss = true
 move_tag = &"원1"
@@ -100,9 +94,7 @@ projectile_speed = 820.0
 projectile_range = 650.0
 projectile_radius = 14.0
 kite_while_aiming = 0.5
-strike_sfx = &"e_gun"
-fire_vfx = ExtResource("muzzle")
-smoke_vfx = ExtResource("smoke")
+strike_sfx = &"e_swing"
 shot_look = ExtResource("ball")
 stick_on_miss = true
 move_tag = &"원1"
@@ -147,5 +139,5 @@ body_contrast = 1.05
 color_fix = true
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 1.6
-fire_color = Color(1, 0.3, 0.75, 0.6)
+fire_color = Color(0.45, 0.7, 1, 0.6)
 sat_override = 1.3

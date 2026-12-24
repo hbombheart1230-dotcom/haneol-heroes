@@ -201,7 +201,16 @@ func exit(mode: StringName) -> void:
 	main.restart()  # 판을 버리고 장면을 새로 (그 영웅의 전장 목록부터)
 
 
-## 나가기 전에 떠 있는 강화 카드를 닫는다 (카드가 걸어 둔 멈춤을 되돌린다).
+## 앱이 뒤로 감 (전화·홈·화면 끔): 돌아오지 못하고 꺼질 수 있으니 곁 모드 기록을 먼저 남기고, 싸우던 판은 설정을 열어 멈춰 둔다
+## (돌아오자마자 맞지 않게). 이미 멈춘 화면(패 고르기·안내 등) 위에는 열지 않는다.
+func app_paused() -> void:
+	SideMode.checkpoint(main)
+	if main.settings and main.state and main.state.is_playing() and not main.waiting_pick and not main.get_tree().paused:
+		main.settings.open()
+
+
+## 나가기 전에 곁 모드 기록을 남기고, 떠 있는 강화 카드를 닫는다 (카드가 걸어 둔 멈춤을 되돌린다).
 func prepare_exit() -> void:
+	SideMode.checkpoint(main)
 	if main.seal_choice and main.seal_choice.is_open():
 		main.seal_choice.close()

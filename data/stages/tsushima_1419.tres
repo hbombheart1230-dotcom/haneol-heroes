@@ -108,6 +108,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_c"), ExtResource("e
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(6, 30)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(12)
@@ -118,6 +120,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_c"), ExtResource("e
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(16, 20, 24)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(12)
@@ -181,6 +185,7 @@ boss_at = Vector2(61, -1367)
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"earth"
 element = ExtResource("stage_el")
 grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gt_1"), ExtResource("far_0"), ExtResource("far_1"), ExtResource("far_2")])
 tier_look = ExtResource("tier_look")

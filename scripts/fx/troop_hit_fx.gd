@@ -66,7 +66,9 @@ static func play(l: PaintFlashLayer, e: Enemy) -> void:
 		at = EnemySprite.weapon_tip(e, String(a.anim), aim)
 	l.put(L.TOP, d.splat_art, at, Vector2.ZERO, Vector2.ONE * r * d.ink_k, VfxRng.f() * TAU, 0.5, d.ink_time, d.ink_color)
 	l.put(L.ADD, d.flash_art, at, Vector2.ZERO, Vector2.ONE * r * d.flash_k, 0.0, 0.3, d.flash_time, d.flash_color)
-	if a.kind != EnemyAttackData.Kind.SHOOT:
+	if a.kind == EnemyAttackData.Kind.SLAM and not (e.data.is_elite or e.data.boss_feel != null):
+		GroundHitFx.burst(at - lift, maxf(a.radius, r))  # 졸병 내려찍기: 그 바닥이 맞아 튄다 (정예·중장은 제 기술 그림)
+	elif a.kind != EnemyAttackData.Kind.SHOOT:
 		l.put(L.TOP, d.arc_art, at + aim * r * 0.4, Vector2.ZERO, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), 0.35,
 			d.arc_time, d.arc_color)
 	if e.data.super_armor:  # 중갑·방패: 부딪힘 불똥
@@ -82,3 +84,4 @@ static func play(l: PaintFlashLayer, e: Enemy) -> void:
 	var big := e.data.is_elite or e.data.boss_feel != null  # 정예·중장: 크고 오래 남는 자국, 졸개: 짧은 자국
 	l.put(L.FLOOR, d.splat_art, at - lift, Vector2.ZERO, Vector2(1.0, 0.5) * r * (d.mark_k if big else d.grunt_mark_k),
 		VfxRng.f() * TAU, 0.25, d.mark_time if big else d.grunt_mark_time, d.mark_color if big else d.grunt_mark_color)
+

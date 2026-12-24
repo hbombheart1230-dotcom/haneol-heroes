@@ -96,6 +96,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_skull"), ExtResource("e_
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(6, 30)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(12)
@@ -106,6 +108,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource(
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(16, 20, 24)
 
 smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
 smarts_formation_after = PackedInt32Array(12)
@@ -141,6 +145,7 @@ walk_area = PackedVector2Array(-623, -1180, 281, -1202, 414, -1025, 634, -1003, 
 entry = Vector2(-1, 1025)
 prompt = "대장선으로 내닫기"
 background_path = "res://assets/backgrounds/myeongnyang_wreck.png"
+floor_kind = &"wood"
 props = false
 exits = PackedVector2Array(414, -1114)
 
@@ -153,12 +158,14 @@ waves = 2
 walk_area = PackedVector2Array(-568, -893, -237, -893, -237, -1180, 226, -1180, 226, -893, 568, -893, 810, -651, 921, -298, 987, 143, 965, 584, 855, 915, 634, 1091, 105, 1201, -468, 1091, -733, 915, -909, 584, -954, 143, -909, -298, -777, -651)
 entry = Vector2(-1, 1069)
 background_path = "res://assets/backgrounds/myeongnyang_flagship.png"
+floor_kind = &"wood"
 props = false
 has_boss_at = true
 boss_at = Vector2(-1, -1114)
 
 [resource]
 script = ExtResource("1_theme")
+floor_kind = &"earth"
 enemy_clarity = ExtResource("clarity")
 tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")

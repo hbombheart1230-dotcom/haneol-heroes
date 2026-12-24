@@ -6,9 +6,12 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="t_splat"]
 [ext_resource type="Texture2D" path="res://assets/vfx/dash_spark.png" id="t_spark"]
 
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="t_line"]
+
 [resource]
 script = ExtResource("1_s")
 flash_art = ExtResource("t_dot")
 arc_art = ExtResource("t_arc")
 splat_art = ExtResource("t_splat")
 spark_art = ExtResource("t_spark")
+stroke_art = ExtResource("t_line")
