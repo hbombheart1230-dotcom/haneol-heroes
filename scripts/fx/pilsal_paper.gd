@@ -238,8 +238,10 @@ static func _face_mesh() -> ArrayMesh:
 	var pts := PackedVector2Array()
 	var idx := PackedInt32Array()
 	var n := ROWS + 1
+	var data: PilsalPaperData = DATA  # DATA.lands.size()라고 바로 쓰면 읽을 때 미리 셈하는데, 편집기에서는 자료 스크립트가 안 돌아 빈 값이라 깨진다 (가져오기 오류 132줄, 12-24)
+	var lands := data.lands.size()
 	for side in 3:
-		for i in DATA.lands.size():
+		for i in lands:
 			var base := pts.size()
 			for m in STATIONS:
 				for j in n:
