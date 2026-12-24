@@ -91,3 +91,15 @@ func test_shimazu_full_means_now() -> void:
 	assert_str(word).is_equal(BossPilsalAnswer.data_of(b).open_text)
 	assert_str(word).is_equal("지금 반격!")
 	_drop()
+
+
+## 시마즈: 띠 끝이 화면 안에 있어 다 차는 것이 보인다.
+func test_shimazu_bar_ends_on_screen() -> void:
+	var view := Rect2(-306, -384, 612, 819)
+	for deg in range(0, 360, 15):
+		var a := Vector2(40, -60)
+		var b := a + Vector2.from_angle(deg_to_rad(deg)) * 1200.0
+		var q := PilsalCounterFill.in_sight(a, b, view)
+		assert_bool(view.has_point(q)).override_failure_message(str(deg)).is_true()
+		assert_float(a.distance_to(q)).is_greater(149.0)
+	assert_vector(PilsalCounterFill.in_sight(Vector2.ZERO, Vector2(100, 0), view)).is_equal(Vector2(100, 0))
