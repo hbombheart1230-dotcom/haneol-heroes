@@ -94,9 +94,10 @@ static func start(e: Enemy, d: PilsalAnswerData) -> float:
 ## 안내 글은 마지막 칼 예고가 뜰 때 (걸릴 때 띄우면 필살 이름 외침이 같은 자리에서 곧바로 지움, 12-23 영상). 길이 굳으면 '참거나 내달려라'가 잇는다.
 static func _hint(e: Enemy, d: PilsalAnswerData) -> void:
 	var n := int(e.get_meta(BossPilsalAnswer.HINTS, 0))
-	if d.hint != "" and n < d.hint_times:
-		e.set_meta(BossPilsalAnswer.HINTS, n + 1)
-		PilsalTell.word(e, PackedStringArray([d.hint]), maxf(e.attack._timer, 1.2), 60)
+	if d.hint != "":
+		e.set_meta(BossPilsalAnswer.HINTS, maxi(n, mini(n + 1, d.hint_times)))
+		if HintRule.meet(e, HintRule.answer_id(d)).answer():
+			PilsalTell.word(e, PackedStringArray([d.hint]), maxf(e.attack._timer, 1.2), 60)
 
 
 static func _leg(e: Enemy) -> int:
