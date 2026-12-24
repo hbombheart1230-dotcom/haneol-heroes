@@ -82,6 +82,7 @@ strike_sfx = &"e_heavy"
 move_name = "칼 휘두르기"
 hero_knock = 2
 track = SubResource("Track_chop")
+pick_kind = 3
 
 [sub_resource type="Resource" id="M_spin"]
 script = ExtResource("2_attack")
@@ -110,6 +111,7 @@ follow_if_evaded = true
 follow_up = SubResource("M_spin_chop")
 follow_gap = 0.4
 track = SubResource("Track_sweep")
+pick_kind = 3
 
 [sub_resource type="Resource" id="M_snow_c"]
 script = ExtResource("2_attack")
