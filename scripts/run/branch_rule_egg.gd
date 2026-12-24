@@ -28,9 +28,13 @@ const LAID := &"egg_laid"
 ## 센 적(중장 이상)에 붙은 벌레의 물기 배율 (매화를 안 쓰면 지금보다 세지면 안 됨).
 @export var focus_bite_k: float = 0.5
 ## 매화가 터뜨리는 문턱 (붙은 벌레 수), 한 방 몫 상한 수, 한 입 피해 대비 배율 (한 방 = 수 × 한 입 × 이 값).
-@export var pile_need: int = 5
+@export var pile_need: int = 8
 @export var pile_cap: int = 12
-@export var slam_k: float = 36.0
+@export var slam_k: float = 80.0
+## 거듭 꽃잎(매화 타수)이 이 수 이상이면 큰 나비가 한 번 더 (둘째는 second_share 몫, 같은 적, second_delay초 뒤).
+@export var second_beats: int = 6
+@export var second_share: float = 0.5
+@export var second_delay: float = 0.4
 
 ## 알: {rule, pos, born, at, ctx, tpl}. 난 차례.
 static var eggs: Array = []

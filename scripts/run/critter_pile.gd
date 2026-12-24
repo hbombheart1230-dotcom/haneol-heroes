@@ -79,7 +79,7 @@ static func slam_damage(r: BranchRuleEgg, n: int, per_bite: float) -> int:
 
 
 ## 매화를 낼 때: 문턱을 넘은 쌓임이 있으면 터뜨린다. 반환: 준 피해 (0 = 터지지 않음, 매화는 지금 그대로).
-static func slam(ctx: SkillContext) -> int:
+static func slam(ctx: SkillContext, beats: int = 0) -> int:
 	var r := rule()
 	if r == null or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return 0
@@ -107,4 +107,13 @@ static func slam(ctx: SkillContext) -> int:
 	else:  # 그림 자리가 비어 있으면: 쌓인 수만큼 큰 매화 꽃잎 터짐
 		ctx.impact(en.global_position, Vector2.ZERO, 70.0 + 10.0 * n, 90.0 + 10.0 * n)
 	ctx.hit(en, dmg)
+	if r.second_beats > 0 and beats >= r.second_beats:  # 거듭 꽃잎: 큰 나비 한 번 더 (절반)
+		var again := maxi(roundi(dmg * r.second_share), 1)
+		TickDelay.after(ctx.player, r.second_delay, func() -> void:
+			if is_instance_valid(en) and en.health.is_alive():
+				if on_slam.is_valid():
+					on_slam.call(ctx, en, n, again)
+				else:
+					ctx.impact(en.global_position, Vector2.ZERO, 70.0 + 10.0 * n, 90.0 + 10.0 * n)
+				ctx.hit(en, again))
 	return dmg

@@ -39,3 +39,10 @@ func test_branch_tags_worm_is_one_big_hit_ink_is_area() -> void:
 		assert_str((by[id] as UpgradeDef).style_tag).override_failure_message(String(id)).is_equal("한 방")
 	for id in [&"ink_long", &"ink_heavy", &"ink_dmg", &"canvas_wide", &"canvas_hold", &"canvas_dmg"]:
 		assert_str((by[id] as UpgradeDef).style_tag).override_failure_message(String(id)).is_equal("범위")
+
+
+func test_second_butterfly_needs_extra_petals() -> void:  # 거듭 꽃잎(매화 타수 +1) = 큰 나비 한 번 더, 둘째는 절반
+	var r := _rule()
+	assert_int(r.second_beats).is_greater(5)
+	assert_float(r.second_share).is_less(1.0)
+	assert_int(r.pile_need).is_greater_equal(8)  # 귀하게: 12~15초에 한 번쯤
