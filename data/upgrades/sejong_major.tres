@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/major_big_dipper.png" id="icon_major_big_dipper"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/jeong_quick.png" id="icon_jeong_quick"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/major_stopped.png" id="icon_major_stopped"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/sundial_long.png" id="icon_sundial_long"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/sundial_shade.png" id="icon_sundial_shade"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/major_double.png" id="icon_major_double"]
 
 [sub_resource type="Resource" id="Mod_glyph_burst_0"]
@@ -160,7 +160,7 @@ script = ExtResource("2_up")
 id = &"sundial_shade"
 title = "해시계 · 남는 그늘"
 description = "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
-icon = ExtResource("icon_sundial_long")
+icon = ExtResource("icon_sundial_shade")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 1
 weight = 1.0
