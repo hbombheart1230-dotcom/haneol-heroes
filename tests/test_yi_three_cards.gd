@@ -81,7 +81,7 @@ func test_follow_moved_to_counter_card() -> void:
 	assert_bool(&"follow_after_ratio" in (HERO.kit.counter as CounterSlashSkill)).is_true()
 	assert_float(float(HERO.kit.tap.counter_follow_ratio)).is_equal(0.0)
 	var counters := pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.form_of == &"counter")
-	assert_int(counters.size()).is_equal(3)
+	assert_int(counters.size()).is_equal(2)  # 12-24: 이어 베기·사방 검기 (둘)
 
 
 ## 반격 한 번의 총 피해 (벰 예약까지 다 굴린 뒤). 이어 베기가 실제로 더 벴는지 비교한다.

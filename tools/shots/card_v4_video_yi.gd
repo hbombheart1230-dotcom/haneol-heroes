@@ -49,6 +49,8 @@ func _one(out: String, hero: StringName, spec: String) -> void:
 		if String(u.id) == parts[1]:
 			for i in (int(parts[2]) if parts.size() > 2 else 1):
 				build.apply(u)
+			if String(u.id) == "major_tide":  # 짝이 켜는 큰 변형 (물살): 짝 자료를 켠다
+				SynergyState.active.append(load("res://data/upgrades/synergies/yi_sun_sin_tide_form.tres") as SynergyDef)
 	player.facing = Vector2.RIGHT
 	var one := parts.size() > 3 and parts[3] != "-"
 	var foe := parts[3] if one else "waegun_soldier"
@@ -82,6 +84,8 @@ func _one(out: String, hero: StringName, spec: String) -> void:
 	for f in (int(parts[6]) if parts.size() > 6 else FRAMES):
 		clock[0] += 1000.0 / 60.0
 		if f in CASTS[parts[0]]:
+			if parts[0] == "dash" and f > 6:  # 두 번째 내닫기는 다른 쪽으로 (되짚기: 지난 길이 새 길과 겹치지 않게)
+				player.facing = Vector2.from_angle(deg_to_rad(55.0))
 			if parts[0] == "dash":
 				player.set("_dash_start_pos", player.global_position + Vector2(-260, 60))
 			caster.cast(SLOTS[parts[0]], 1.0 if parts[0] == "charge" else 0.0, 1.0, 0.0)
