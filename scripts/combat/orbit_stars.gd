@@ -7,8 +7,9 @@ var star_art: Texture2D
 var star_px: float = 56.0
 ## 별 뒤로 끌리는 붓 꼬리 (라디안, 0이면 없음)와 굵기(px).
 var tail: float = 0.0
-var tail_px: float = 30.0
-var tail_color := Color(1.0, 0.86, 0.5, 0.85)
+var tail_px: float = 88.0
+var tail_color := Color(1.0, 0.82, 0.4, 1.0)
+var tail_ink := Color(0.08, 0.06, 0.05, 0.75)  # 밑 먹 그림자 (별 터짐 빛살과 같은 붓 결)
 
 
 ## n개 별 고리 (glyphs는 수만 센다: 글자로 그리지 않는다).
@@ -53,13 +54,15 @@ func _draw_tails(n: int, fade: float) -> void:
 	var cols := PackedColorArray()
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
-	for i in n:
-		var head := _glyph_angle(i, n)
+	for q in n * 2:  # 먹 그림자를 모두, 그다음 빛
+		var ink := q < n
+		var head := _glyph_angle(q % n, n)
 		for k in SEG + 1:
 			var f := float(k) / SEG
 			var d := Vector2.from_angle(head - signf(spin_speed) * tail * f)
-			var w := tail_px * 0.5 * (1.0 - f)
-			var c := Color(tail_color, tail_color.a * fade * (1.0 - f))
+			var w := tail_px * 0.5 * (1.0 - f) * (1.35 if ink else 1.0)
+			var base := tail_ink if ink else tail_color
+			var c := Color(base, base.a * fade * (1.0 - f * f))
 			var at := pts.size()
 			pts.append_array([d * (radius - w), d * (radius + w)])
 			cols.append_array([c, c])

@@ -73,9 +73,15 @@ func _draw() -> void:
 		var d0 := Vector2.from_angle(a0)
 		var d1 := Vector2.from_angle(a0 + dir_sign * TAU / PIECES)
 		var c := Color(skill.shade_color, skill.shade_color.a * a)
-		idx.append_array([pts.size(), pts.size() + 1, pts.size() + 2])
-		pts.append_array([Vector2.ZERO, d0 * r, d1 * r])
-		cols.append_array([c, c, c])
-		uvs.append_array([Vector2.ONE * 0.5, Vector2.ONE * 0.5 + d0 * 0.46, Vector2.ONE * 0.5 + d1 * 0.46])
+		var m := pts.size()  # 가운데 옅게 → 띠에서 짙게 → 끝은 풀린다 (칼로 자른 원이 아니라 번진 그늘)
+		pts.append(Vector2.ZERO)
+		uvs.append(Vector2.ONE * 0.5)
+		cols.append(Color(c, c.a * 0.5))
+		for ring: Vector2 in [Vector2(0.78, 1.0), Vector2(1.0, 0.0)]:
+			for d: Vector2 in [d0, d1]:
+				pts.append(d * r * ring.x)
+				uvs.append(Vector2.ONE * 0.5 + d * 0.5 * ring.x)
+				cols.append(Color(c, c.a * ring.y))
+		idx.append_array([m, m + 1, m + 2, m + 1, m + 3, m + 2, m + 2, m + 3, m + 4])
 	if not idx.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())

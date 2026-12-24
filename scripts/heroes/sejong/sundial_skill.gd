@@ -21,7 +21,7 @@ extends SkillDef
 @export_group("큰 변형 · 남는 그늘 (패 v4)")
 ## 0보다 크면 바늘이 쓸고 간 자리가 이 초 동안 남아 들어온 적도 느리게 한다 (SundialShade). 색 = 판 그림에 곱하는 먹빛.
 @export var shade_time: float = 0.0
-@export var shade_color: Color = Color(0.12, 0.1, 0.14, 0.5)
+@export var shade_color: Color = Color(0.42, 0.37, 0.32, 0.62)
 @export_group("")
 ## 12-23 헛패 고침 (느려짐·멈춤만으로는 피해가 안 늘었다): 느려진 적이 받는 영웅 기술 피해 늘림 (DamageMark).
 ## 짧은 멈춤 = expose_bonus: 멈춘 동안 (멈추지 않는 큰 적은 느려진 동안) 세게. 긴 그림자 = expose_steady: 느려진 내내 약하게.
