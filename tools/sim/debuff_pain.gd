@@ -35,6 +35,9 @@ func _run() -> void:
 		var st := load("res://data/stages/%s.tres" % BOSS[who][0]) as StageTheme
 		if not main.stages.has(st):  # 장면 목록에 없는 전장은 어려움·지옥이 닫힌다 (game_autopilot과 같은 길)
 			main.stages.append(st)
+		main.run_config = main.run_config.duplicate()  # 여는 규칙을 안 거치고 이 난이도로 (오시와케·시마즈 전장은 순서가 뒤라 닫혀 있다)
+		main.run_config.difficulty_level = mode
+		main._difficulty_auto = false
 		root.add_child(main)
 		for i in 10:
 			await process_frame
