@@ -54,3 +54,6 @@ func test_the_circle_keeps_up_with_the_drag_on_every_difficulty() -> void:
 		assert_object(cut.track).is_not_null()
 		assert_float(cut.track.slide_speed).is_greater(speed)
 		assert_float(cut.track.lock * speed).override_failure_message("난이도 %d" % mode).is_less(cut.radius)
+		# 억울하게 맞지 않게: 치는 순간까지 사슬이 걸려 있으면 내닫기 한 번이 예고째 끊고 (BossDebuff.broke_free), 먼저 풀리면 0.4초는 보고 비킨다
+		if h.follow_gap + cut.windup > BossDebuffData.at(h.debuff.seconds, mode) + 0.001:
+			assert_float(cut.track.lock).override_failure_message("난이도 %d: 풀린 뒤 볼 틈" % mode).is_greater_equal(0.4)
