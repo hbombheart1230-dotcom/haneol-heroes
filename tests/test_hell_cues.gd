@@ -83,10 +83,20 @@ func test_hell_pilsal_window_glow_wins_over_the_flash() -> void:
 	assert_float(EnemySprite.windup_shake(e)).is_equal(0.0)
 
 
-func _field() -> Array:
-	var p: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+func _player() -> Player:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
 	add_child(p)
 	p.set_physics_process(false)
+	p.health.max = 100
+	p.health.current = 100
+	return p
+
+
+func _field() -> Array:
+	var p := _player()
 	var cam := p.get_node_or_null("Camera2D") as Camera2D
 	if cam == null:
 		cam = Camera2D.new()
@@ -151,9 +161,7 @@ func test_edge_mark_for_melee_only_when_it_reaches_the_hero() -> void:
 
 ## 그림자 사본: 치기 0.35초 전부터 치켜들고, 예고 소리는 내닫기 하나에 한 번. 피해·시각은 그대로.
 func test_shadow_copy_raises_and_sounds_before_it_strikes() -> void:
-	var p: Player = auto_free(load("res://scenes/player.tscn").instantiate())
-	add_child(p)
-	p.set_physics_process(false)
+	var p := _player()
 	var e := _enemy(SHADOW, 0)
 	e.target = p
 	var m := ShadowMirror.attach(e, SHADOW.mirror_copy)
@@ -174,9 +182,7 @@ func test_shadow_copy_raises_and_sounds_before_it_strikes() -> void:
 
 
 func test_shadow_copy_is_quiet_when_the_hero_is_far_or_just_hit() -> void:
-	var p: Player = auto_free(load("res://scenes/player.tscn").instantiate())
-	add_child(p)
-	p.set_physics_process(false)
+	var p := _player()
 	var e := _enemy(SHADOW, 0)
 	e.target = p
 	var m := ShadowMirror.attach(e, SHADOW.mirror_copy)
