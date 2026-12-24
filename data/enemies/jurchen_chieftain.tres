@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="track"]
 [ext_resource type="Resource" path="res://assets/sprites/jurchen_chieftain/jurchen_chieftain.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/jurchen_soldier.tres" id="5_soldier"]
@@ -128,43 +129,70 @@ bypass_cap = true
 marks = SubResource("Ju_ring_marks")
 strike_sfx = &"e_bow"
 
-; 이어치기 (메인 12-23 '갈다합 너무 쉬움'): 휘두른 뒤 반대로 한 번 더 (시마즈 십자 베기 뒤 타와 같은 틀, 같은 피해·같은 넓이)
+; 12-24 (사용자 "갈다합 쉬움", 세종 1장 = 보통): 부채꼴 두 번 대신 내딛으며 찍는 짧은 띠 → 가로 띠. 앞 타를 피했을 때만 잇고 맞으면 거기서 끝.
+; 1장이라 굳는 때가 이르다: 찍기는 걸어서, 가로 띠는 내닫기 한 번. 끝까지 피하면 큰 빈틈.
+[sub_resource type="Resource" id="Track_chop"]
+script = ExtResource("track")
+lock = 0.5
+brace_jolt = 0.11
+turn_deg = 200.0
+step_speed = 320.0
+step_keep = 110.0
+
+[sub_resource type="Resource" id="Track_sweep"]
+script = ExtResource("track")
+lock = 0.5
+brace_jolt = 0.11
+turn_deg = 200.0
+step_speed = 320.0
+step_keep = 115.0
+
 [sub_resource type="Resource" id="Ju_swing_follow"]
 script = ExtResource("2_attack")
 sweep_side = 1
-kind = 3
+kind = 6
 anim = &"attack"
 live_anim = &"l1_attack"
-trigger_range = 220.0
-windup = 0.65
-radius = 220.0
-angle_degrees = 110.0
+trigger_range = 300.0
+windup = 0.9
+length = 175.0
+width = 420.0
+band_back = 0.0
+no_lane_flanks = true
 damage = 16
-cooldown = 1.8
-recovery = 0.9
+cooldown = 1.6
+recovery = 1.5
 bypass_cap = true
 strike_sfx = &"e_swing"
+move_name = "도끼 휘두르기"
+hero_knock = 6
+hurt_style = 1
+track = SubResource("Track_sweep")
 
-; 반대로 한 번 더는 일부러 잇는 연속이라 chain_repeat (리듬 시험의 '종류 다름' 규칙에서 빠지는 기존 길, 메인 12-23)
 [sub_resource type="Resource" id="Ju_swing"]
 script = ExtResource("2_attack")
-sweep_side = -1
-kind = 3
+kind = 6
 move_name = "도끼 휘두르기"
 anim = &"attack2"
 live_anim = &"l1_attack2"
-trigger_range = 220.0
-windup = 0.8
-radius = 220.0
-angle_degrees = 110.0
+trigger_range = 230.0
+windup = 0.9
+length = 230.0
+width = 112.0
+band_back = 20.0
+no_lane_flanks = true
 damage = 16
-cooldown = 1.8
-recovery = 0.2
+cooldown = 1.6
+recovery = 0.9
+miss_recovery = 0.4
 bypass_cap = true
 strike_sfx = &"e_swing"
+hero_knock = 6
+follow_if_evaded = true
 follow_up = SubResource("Ju_swing_follow")
-follow_gap = 0.65
+follow_gap = 0.4
 chain_repeat = true
+track = SubResource("Track_chop")
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
@@ -293,6 +321,9 @@ finale_zoom_in = 0.35
 finale_zoom_hold = 1.65
 finale_zoom_out = 1.2
 finale_flash_time = 2.1
+intro_hold = 1.7
+transition_hold = 1.3
+summon_cue = 0.4
 summon_every = 15.0
 summon_first = 8.0
 cap_counts_group = false
