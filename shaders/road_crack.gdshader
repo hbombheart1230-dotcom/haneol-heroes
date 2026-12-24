@@ -22,7 +22,7 @@ uniform vec4 ink : source_color = vec4(0.05, 0.16, 0.22, 1.0);
 const vec2 PLATE = vec2(64.0, 42.0);  // 판 하나의 크기 px
 const float RAYS = 9.0;                // 퍼지는 꼴: 한 바퀴의 조각 수
 const float CORNERS = 13.0;            // 둥근 판의 꼭짓점 수
-const float SPIKES = 22.0;             // 필살의 끝(snap): 뾰족한 자락과 파인 골이 번갈아 (짝수)
+const float SPIKES = 18.0;             // 필살의 끝(snap): 뾰족한 자락과 파인 골이 번갈아 (짝수)
 
 varying vec2 px;
 varying flat float face;
@@ -65,7 +65,7 @@ float corner(float k) {
 	if (snap <= 0.0) {
 		return 1.0 - 0.26 * h;
 	}
-	return mod(k, 2.0) < 0.5 ? 1.0 - 0.2 * h : 0.56 + 0.18 * h;
+	return mod(k, 2.0) < 0.5 ? 1.0 - 0.42 * h * h : 0.56 + 0.26 * h;  // 길게 뻗은 것 몇, 나머지는 짧고 얕게 (고르면 만화의 "쾅"처럼 보였다)
 }
 
 void fragment() {
@@ -82,7 +82,11 @@ void fragment() {
 		float rim;
 		if (disc > 0.5) {  // 모난 판: 둘레의 꼭짓점 CORNERS개를 곧은 변으로 잇는다 (각마다 반지름만 섞으면 꽃잎처럼 둥글다)
 			float corners = snap > 0.0 ? SPIKES : CORNERS;
-			float turn = (atan(mid.y, mid.x) / TAU + 0.5) * corners;
+			float around = atan(mid.y, mid.x);
+			if (snap > 0.0) {
+				around += 0.13 * sin(around * 3.0 + seed * 40.0) + 0.07 * sin(around * 5.0 + seed * 71.0);  // 자락 사이를 고르지 않게 (한 바퀴 이음매는 그대로)
+			}
+			float turn = mod(around / TAU + 0.5, 1.0) * corners;
 			float k = min(floor(turn), corners - 1.0);
 			float k_next = k + 1.5 > corners ? 0.0 : k + 1.0;
 			float r0 = corner(k);
@@ -162,7 +166,7 @@ void fragment() {
 		// 틈의 굵기: 가운데(뿌리) 6, 중간 3, 끝 1. 틈마다 달라 몇은 실금
 		float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
 		float w = next ? (6.2 * (1.0 - smoothstep(0.0, disc > 0.5 ? 1.5 : 0.85, (far + far_b) * 0.5)) + 1.0) * (0.35 + 0.9 * pair) * (pair < 0.18 ? 0.25 : 1.0) : 1.0;
-		w *= broken * (disc > 0.5 ? 2.0 : 1.0) * (1.0 + 0.9 * flash);
+		w *= broken * (disc > 0.5 ? (snap > 0.0 ? 1.45 : 2.0) : 1.0) * (1.0 + 0.9 * flash);
 		float light = clamp(-(a.x * 0.5 + a.y * 0.8) / 40.0, -1.0, 1.0);  // 판마다 한쪽이 밝다
 		vec4 o = vec4(mix(body.rgb, hot.rgb, 0.5), 1.0) * clamp(0.16 + 0.12 * ra + 0.08 * light + 0.42 * fresh + 0.3 * (1.0 - broken) + 0.16 * heave * (ra - 0.3), 0.0, 0.72);  // 깨지기 전의 온전한 얼음은 또렷하게
 		float lip = (1.0 - smoothstep(w * 0.5 + 0.5, w * 0.5 + 2.4, edge)) * (light > 0.0 ? 0.9 : 0.5) * mix(0.0, 1.0, broken);
