@@ -33,7 +33,7 @@ static func met(d: TitleDef, ctx: Dictionary) -> bool:
 		&"hell_win":
 			return lv >= 2
 		&"hero_hell":
-			return d.hero == StringName(ctx.get("hero", &"")) and bool(ctx.get("hero_hell", false))
+			return lv >= d.level and d.hero == StringName(ctx.get("hero", &"")) and bool(ctx.get("hero_hell", false))  # 지옥 판에서만 (나중 보통 판에 다시 뜨지 않게)
 	return false
 
 

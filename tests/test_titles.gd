@@ -65,9 +65,10 @@ func test_each_title_met_and_not_met() -> void:
 
 
 func test_hero_title_needs_that_hero_and_all_hell_stages() -> void:
-	assert_array(_ids(_ctx({"hero_hell": true}))).contains_exactly(["hh_yi"])
-	assert_array(_ids(_ctx({"hero_hell": true, "hero": &"sejong"}))).contains_exactly(["hh_sejong"])
+	assert_array(_ids(_ctx({"hero_hell": true, "level": 2}))).contains_exactly(["hell_win", "hh_yi"])
+	assert_array(_ids(_ctx({"hero_hell": true, "level": 2, "hero": &"sejong"}))).contains_exactly(["hell_win", "hh_sejong"])
 	assert_array(_ids(_ctx({"hero_hell": false}))).is_empty()
+	assert_array(_ids(_ctx({"hero_hell": true}))).is_empty()  # 보통 판에선 안 뜸
 
 
 func test_only_one_is_shown_and_known_ones_are_quiet() -> void:
