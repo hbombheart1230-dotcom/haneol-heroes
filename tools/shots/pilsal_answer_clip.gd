@@ -25,17 +25,13 @@ func _shot() -> void:
 	HeroHitFlash.fake_ms = roundi(_n * 1000.0 / 60.0)  # 흰 실루엣은 찍힌 틀의 시각으로 (러너가 느려도)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/f_%03d.png" % [_folder, _n])
-<<<<<<< HEAD
 	var locked := is_instance_valid(_boss) and _boss.has_meta(PilsalRange.LOCKED)
 	if _was_locked and not locked:
 		print("ACLIP-STRIKE %d" % _n)
 	_was_locked = locked
 	_times.store_line("%d f %d" % [roundi(_n * 1000.0 / 60.0), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
-=======
 	if _n % 15 == 0:
 		print("ACLIP draws %d %d" % [_n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
-	_times.store_line("%d f" % roundi(_n * 1000.0 / 60.0))
->>>>>>> origin/test/27
 	_n += 1
 
 
