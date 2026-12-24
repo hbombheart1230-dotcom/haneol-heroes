@@ -70,36 +70,46 @@ charge_time_by_level = PackedFloat32Array(1, 1, 0.8)
 ; 12-22 피할 틈 1장: 예고 .50 → .73, 회복 1.1 → .90·쿨 1.8 → 1.6 (실판 1.59 → 1.36)
 script = ExtResource("2_attack")
 sweep_side = 1
-kind = 3
+kind = 6
 move_name = "말 위 활·도끼"
 anim = &"attack"
 live_anim = &"l1_attack"
 trigger_range = 300.0
 windup = 0.73
-radius = 210.0
-angle_degrees = 140.0
 damage = 16
 cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
 strike_sfx = &"e_swing"
+length = 420.0
+width = 200.0
+band_tilt_deg = 50.0
+band_ahead = 110.0
+no_lane_flanks = true
+pick_kind = 3
+hurt_style = 1
 
 [sub_resource type="Resource" id="Gu_ride_axe"]
 ; 12-22 피할 틈 1장: 예고 .50 → .73, 회복 1.1 → .90·쿨 1.8 → 1.6 (실판 1.59 → 1.36, 제 박자 그대로)
 script = ExtResource("2_attack")
 sweep_side = 1
-kind = 3
+kind = 6
 anim = &"attack"
 live_anim = &"l1_attack"
 trigger_range = 320.0
 windup = 0.73
-radius = 210.0
-angle_degrees = 140.0
 damage = 16
 cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
 strike_sfx = &"e_swing"
+length = 420.0
+width = 200.0
+band_tilt_deg = 50.0
+band_ahead = 110.0
+no_lane_flanks = true
+pick_kind = 3
+hurt_style = 1
 
 [sub_resource type="Resource" id="Gu_ride1"]
 script = ExtResource("2_attack")

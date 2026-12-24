@@ -101,7 +101,7 @@ func test_ride_ends_with_axe_fan() -> void:
 	var ride: EnemyAttackData = _named(_d())["말 돌진"]
 	var axe := ride.follow_up
 	assert_object(axe).is_not_null()
-	assert_int(int(axe.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
+	assert_int(BossPatternPicker.kind_of(axe)).is_equal(int(EnemyAttackData.Kind.CONE))  # 29: 모양은 옆구리로 빠지는 곧은 띠
 	assert_float(maxf(ride.recovery, ride.follow_gap)).is_between(0.3, 0.7)  # 도착하고 바로 (빗나간 긴 빈틈은 도끼 뒤로)
 	assert_float(ride.miss_recovery).is_equal(0.0)
 	assert_float(axe.windup).is_greater_equal(UnframedBoss.min_windup(_d(), axe))
@@ -140,6 +140,6 @@ func test_second_slot_has_far_bow_and_near_axe_fan() -> void:
 			if a.min_range < 120.0 and a.kind != EnemyAttackData.Kind.SLAM:
 				near_other = true
 		assert_bool(near_other).is_true()
-		var fan: EnemyAttackData = slot.filter(func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.CONE)[0]
+		var fan: EnemyAttackData = slot.filter(func(a: EnemyAttackData) -> bool: return BossPatternPicker.kind_of(a) == EnemyAttackData.Kind.CONE)[0]
 		assert_float(fan.trigger_range).is_less_equal(320.0)  # 가까울 때만
 		assert_float(fan.recovery).is_greater_equal(0.9)
