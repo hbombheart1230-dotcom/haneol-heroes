@@ -14,6 +14,8 @@ const SERIAL := &"boss_counter_serial"
 const ARMED := &"boss_counter_armed"
 ## 반격을 낸 뒤 이만큼(초) 안에 닿은 기술이 '받아침'.
 const ARM_TIME := 1.0
+## 덮치기가 내려앉은 뒤 이 안에(초) 신호를 연다 (같은 덮치기에 한 번).
+const LAND_WINDOW := 0.2
 ## 성공한 반격 수 (시험·시뮬 기록), 열린 창 수.
 const HITS := &"boss_counters"
 const CUES := &"boss_counter_cues"
@@ -25,10 +27,19 @@ static func open_now(e: Enemy) -> bool:
 	return e != null and is_instance_valid(e) and EnemyAttack.now_sec() < float(e.get_meta(UNTIL, -INF))
 
 
+## 지금이 신호를 열 때인가 (순수): 예고 시작. 뛰어 덮치기(leap)는 떠 있는 동안 맞지 않으니, 피했으면 내려앉은 바로 뒤 (오이당 이어치기 끝, 12-24).
+static func cue_time(a: EnemyAttack) -> bool:
+	if a.data == null or not a.data.counter_cue:
+		return false
+	if a.data.leap:
+		return a.state == EnemyAttack.State.RECOVER and a.since_strike() < LAND_WINDOW and not a.last_hit
+	return a.state == EnemyAttack.State.WINDUP
+
+
 ## 매 틱 (BossStaging): 금빛 창 열기.
 static func tick(e: Enemy, sp: EnemySpawner, d: BossCounterData = DATA) -> void:
 	var a := e.attack if e else null
-	if a == null or a.data == null or a.state != EnemyAttack.State.WINDUP or not a.data.counter_cue:
+	if a == null or not cue_time(a):
 		return
 	if int(e.get_meta(SERIAL, -1)) == a.windup_serial:
 		return
