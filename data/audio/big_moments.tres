@@ -13,9 +13,9 @@ script = ExtResource("1_bm")
 moments = {
 &"big_beat": {
 "hap": [40, 0.7],
-"focus": [8.0, 0.6],
+"focus": [10.0, 0.6],
 "replace": true,
-"snd": [["gugak_big", 7.0, 0.9]]
+"snd": [["gugak_big", 11.0, 0.9]]
 },
 &"ally_call": {
 "focus": [5.0, 0.4],
@@ -53,13 +53,17 @@ moments = {
 "snd": [["confirm_kill", 3.0, 1.0], ["gugak_buk", 9.0, 1.0]]
 },
 &"groggy_end": {
+"focus": [7.0, 0.4],
 "hap": [30, 0.7],
-"snd": [["e_heavy", 3.0, 0.8]]
+"snd": [["e_heavy", 6.0, 0.8]]
 },
 &"hero_down": {
 "duck": [10.0, 1.0],
 "focus": [14.0, 1.5],
 "snd": [["gugak_jing", 8.0, 0.75], ["boom_sub", 4.0, 0.9]]
+},
+&"hurt": {
+"focus": [5.0, 0.25]
 },
 &"hurt_big": {
 "duck": [5.0, 0.25],

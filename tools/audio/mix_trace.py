@@ -231,8 +231,7 @@ def mix(played, ducks, focus, bank, music, a, b, music_at=20.0):
     sfx = main + crowd * envelope(n, a, focus, 0.03, 0.25)
     mu = np.zeros(n)
     if music:
-        x, sr = sf.read(os.path.join(ROOT, music), dtype="float32", always_2d=True, start=int(music_at * 44100))
-        x = np.resize(x.mean(axis=1), n)
+        x = np.resize(load(music)[int(music_at * SR):], n)
         mu = x * 10 ** ((MUSIC_DB + SETTING) / 20) * envelope(n, a, ducks, 0.05, 0.4)
     return main, crowd, sfx, mu
 

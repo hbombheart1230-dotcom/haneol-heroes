@@ -379,11 +379,10 @@ static func player_light_hurt() -> void:
 		HapticPlayer.cue(instance, &"burn", d.light_haptic_ms, d.light_haptic_amp)
 
 
-## share = 이번에 잃은 최대 체력 몫 (0~1). 크게 맞으면 낮은 쿵을 더하고 떼 소리를 낮춘다 (작은 맞음과 귀로도 다르게).
+## share = 이번에 잃은 최대 체력 몫 (0~1). 맞으면 떼 소리가 잠깐 비키고, 크게 맞으면 낮은 쿵까지 (작은 맞음과 귀로도 다르게).
 static func player_hurt(share: float = 0.0) -> void:
 	if instance:
 		instance.play(&"hurt", 0.0)
-		if share >= BigMomentData.get_default().hurt_big_share:
-			BigMoment.fire(&"hurt_big")
+		BigMoment.fire(&"hurt_big" if share >= BigMomentData.get_default().hurt_big_share else &"hurt")
 		instance.add_trauma(instance.feel.hurt_trauma)
 		HapticPlayer.cue(instance, &"hurt", instance.feel.haptic_hurt_ms, instance.feel.haptic_hurt_amp)

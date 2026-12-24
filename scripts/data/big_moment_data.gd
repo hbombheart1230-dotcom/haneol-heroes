@@ -8,7 +8,7 @@ extends Resource
 ## id: pilsal_arm 필살 예고 · pilsal_last 마지막 칼 · pilsal_fail 못 깸 · phase 국면 · frenzy 광폭 · groggy 그로기(휘청) ·
 ##     groggy_end 일어섬 · call 부르기 외침 · big_beat 큰 박자 외침 · elite 정예 등장 ·
 ##     pilsal_ok 답 성공(기세를 꺾음) · pilsal_dodge 살아 넘김 · pilsal_hit 필살에 맞음 · pilsal_block 필살을 막음 · pilsal_small 피하는 필살 ·
-##     hurt_big 크게 맞음 · hero_down 영웅 쓰러짐 · ally_ready 지원·함께 싸우기 참 · ally_call 지원 부름 · dash 내닫기 · counter 반격 · kill 잡몹 처치
+##     hurt 맞음 · hurt_big 크게 맞음 · hero_down 영웅 쓰러짐 · ally_ready 지원·함께 싸우기 참 · ally_call 지원 부름 · dash 내닫기 · counter 반격 · kill 잡몹 처치
 const PATH := "res://data/audio/big_moments.tres"
 
 @export var moments: Dictionary = {}
